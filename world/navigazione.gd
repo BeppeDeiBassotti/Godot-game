@@ -7,10 +7,14 @@ extends NavigationRegion3D
 ## Fotogrammi fisici da aspettare prima di cuocere: la pineta pianta gli alberi dopo due.
 @export var wait_physics_frames := 4
 
+## true quando la navmesh è cotta: prima gli NPC aspettano fermi (vedi npc.gd).
+var baked := false
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint() or navigation_mesh == null:
 		return
+	add_to_group(&"navigazione")
 	for i in wait_physics_frames:
 		await get_tree().physics_frame
 	# la mappa di navigazione deve usare le stesse celle della navmesh
@@ -24,4 +28,5 @@ func _ready() -> void:
 
 
 func _on_bake_finished() -> void:
+	baked = true
 	print("Navmesh del paese pronta: %d poligoni" % navigation_mesh.get_polygon_count())
