@@ -9,9 +9,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Mondo
+- Valle a zone: un torrente scende lungo il fondovalle; sotto boschi di castagni, faggi, betulle e querce, più in alto abeti rossi, abeti bianchi e larici, pioppi lungo l'acqua. Le zone e gli alberi sono dati (`data/terreno/valle.json`) che il gioco legge con `TerrainZones` per sapere dove nascono funghi e animali (PR #13).
+- Cascina a ovest del paese con stalla, fienile, letamaio, pascoli concimati, recinto, mucche e capre; nuovi luoghi `cascina` e `pascolo` (PR #13).
 - Il paese vero nella scena di gioco al posto dei blocchi grigi (`world/paese.tscn`, generata da `tools/modelli/genera_paese.py`): valle, piazza, strade, otto edifici attorno alla fontana, luoghi degli NPC dentro le case e davanti a stalla, bosco, miniera e fermata (PR #11).
 
 ### Modelli e asset
+- Nuovi alberi (betulla, faggio, castagno con i ricci, quercia, pioppo), cascina, recinto del pascolo, mucca e capra (PR #13).
 - Osteria "Al Cervo" con bancone e tavolate, chiesetta con campanile e banchi, ingresso della miniera, fermata della corriera; mobili dentro le case (tavolo, panche, stufa, lavello, letto, cassapanca) (PR #11).
 - Valle vera attorno al paese: terreno con versanti, strada che arriva da sud e una che riparte a nord, cime innevate, migliaia di abeti e larici, arredo della piazza (panchine, lampioni, tigli, bacheca, carretto, botti) (PR #3).
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
