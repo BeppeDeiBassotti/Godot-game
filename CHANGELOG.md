@@ -38,6 +38,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Dormono nel proprio letto al piano di sopra, la luce di casa si accende la sera e si spegne quando dormono o escono (PR #18).
 - Abitudini con le chiavi: porta aperta di giorno (Rosa, Don Livio), sempre chiusa (Ernesto, Giulia), chiave sotto lo zerbino (Ottavio); chiave di scorta nascosta in casa (PR #18).
 - Chiacchiere tra NPC al massimo una volta all'ora con la stessa persona (debito D4) (PR #18).
+- Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti, e chi sente forzare o scassinare una serratura se lo ricorda: diventano ricordi e voci (PR #17).
 - Gli NPC non si incastrano più negli angoli delle case: all'avvio aspettano che la navmesh sia pronta, se restano bloccati ricalcolano il percorso e il loro corpo è un po' più snello della distanza che la navmesh tiene dai muri (PR #12).
 - Gli NPC camminano sulla navmesh del paese, cotta all'avvio: girano attorno alle case ed entrano dalle porte (PR #11).
 - Nuovi bisogni (sete, igiene, divertimento, scopo), soddisfazione generale come umore, scelta della fonte d'acqua più vicina (casa, fontana, osteria aperta), interruzione per bisogni urgenti (PR #2).
@@ -48,6 +49,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Gli NPC hanno le stesse due mani e lo stesso zaino del giocatore: tengono in mano quello che raccolgono e si vede addosso (PR #10).
 
 ### Interazione
+- Serrature e chiavi: ogni casa ha la sua chiave in due copie (una la porta addosso il proprietario, l'altra è nascosta in casa); F guardando una porta la chiude o la apre a chiave, la scassina con un grimaldello in mano o la forza con un attrezzo (piccone, accetta, martello...), che rompe la serratura e si sente da lontano. Il fabbro fa le copie. Parti con la chiave di casa e un grimaldello (PR #17).
+- Contenitori: aprendo un comodino, un baule o un frigo l'inventario mostra anche le sue caselle, per prendere o mettere dentro (PR #17).
+- Vista 3D di ogni oggetto dall'inventario (Esamina): gira da solo, si ruota trascinando col mouse, zoom con la rotellina (PR #17).
 - Inventario con Tab: caselle disponibili, peso, dettagli dell'oggetto; si sceglie cosa tenere nella mano principale e in quella secondaria (anche col clic destro), si posa a terra. Uno zaino trovato nel mondo, indossato sulla schiena, aggiunge 12 caselle e 15 kg (PR #10).
 - Dialogo a scelta multipla in stile gioco di ruolo: premendo E su un NPC il giocatore si ferma e lo guarda, in basso compare la finestra con la battuta dell'NPC e le risposte numerate (1–9 o clic, Esc chiude). Risposte in `data/dialogue/scelte_base.tres`: come va, cosa fa, novità (racconta le voci che conosce), domanda personale (serve affetto), insulto (ricordato e rinfacciato), arrivederci (PR #9).
 - Pannello di debug (F3) compatto all'avvio: orologio e una riga per NPC; F3 passa a dettagli completi e poi lo nasconde. Testo delle mani più piccolo che non esce dallo schermo (PR #9).

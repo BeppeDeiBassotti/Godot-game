@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chiave_casa_rosa"
+display_name = "Chiave di casa Rosa"
+description = "Chiave semplice, legata a un tappo di sughero dell'osteria."
+weight = 0.05
+scene_path = "res://world/items/chiave.tscn"
+tags = Array[StringName]([&"chiave"])
+opens_lock = &"casa_rosa"

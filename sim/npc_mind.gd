@@ -39,6 +39,8 @@ var phrase_book: PhraseBook
 var agent: AgentState
 ## La sua casa (dispensa, luci, porta). WorldState la registra in `households`.
 var household: Household
+## Chiavi sparite di cui si è già accorto (uid -> true): vedi LockRules.newly_noticed().
+var noticed_missing_keys: Dictionary = {}
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente

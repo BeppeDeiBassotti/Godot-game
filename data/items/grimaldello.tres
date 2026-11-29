@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"grimaldello"
+display_name = "Grimaldello"
+description = "Due ferretti piegati legati con lo spago. Tenuto in mano, col tasto F si prova ad aprire una serratura senza chiave. Fa poco rumore, ma a volte si spezza."
+weight = 0.1
+scene_path = "res://world/items/grimaldello.tscn"
+tags = Array[StringName]([&"attrezzo", &"scasso"])

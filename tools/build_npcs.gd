@@ -193,6 +193,9 @@ static func definition(id: StringName, name: String, age: int, desc: String, p: 
 	d.key_habit = habit
 	d.spare_key_spot = spare
 	d.initial_relationships = rel
+	var key_path := "res://data/items/chiave_%s.tres" % home
+	if ResourceLoader.exists(key_path):
+		d.starting_items = [load(key_path)]  # la chiave di casa, sempre addosso
 	return d
 
 

@@ -179,6 +179,17 @@ var ANIMATIONS: Dictionary = {
 	&"caduta": {"length": 0.8, "loop": true, "keys": [
 		_pose(0.0, _fall_pose(0.0)), _pose(0.4, _fall_pose(1.0)), _pose(0.8, _fall_pose(0.0))]},
 	&"raccogliere": {"length": 1.0, "loop": false, "keys": _pick_up_keys()},
+	# Armeggiare con una serratura (chiave, grimaldello) e forzarla con un attrezzo:
+	# in loop, Character li ferma con CharacterModel.stop_action().
+	&"armeggiare": {"length": 1.0, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_SPINE: Vector3(-12, 0, 0), J_HEAD: Vector3(-10, 0, 0), J_SH_R: Vector3(55, 0, -8), J_EL_R: Vector3(75, 0, 0), J_SH_L: Vector3(50, 0, 10), J_EL_L: Vector3(80, 0, 0)}),
+		_pose(0.25, ARMS_REST, {J_SPINE: Vector3(-12, 0, 0), J_HEAD: Vector3(-12, 4, 0), J_SH_R: Vector3(58, 0, -4), J_EL_R: Vector3(68, 0, 0), J_SH_L: Vector3(50, 0, 10), J_EL_L: Vector3(80, 0, 0)}),
+		_pose(0.5, ARMS_REST, {J_SPINE: Vector3(-12, 0, 0), J_HEAD: Vector3(-10, 0, 0), J_SH_R: Vector3(52, 0, -12), J_EL_R: Vector3(80, 0, 0), J_SH_L: Vector3(53, 0, 8), J_EL_L: Vector3(76, 0, 0)}),
+		_pose(1.0, ARMS_REST, {J_SPINE: Vector3(-12, 0, 0), J_HEAD: Vector3(-10, 0, 0), J_SH_R: Vector3(55, 0, -8), J_EL_R: Vector3(75, 0, 0), J_SH_L: Vector3(50, 0, 10), J_EL_L: Vector3(80, 0, 0)})]},
+	&"forzare": {"length": 0.8, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_SPINE: Vector3(5, 0, 0), J_SH_R: Vector3(150, 0, -10), J_EL_R: Vector3(30, 0, 0), J_SH_L: Vector3(140, 0, 10), J_EL_L: Vector3(35, 0, 0)}),
+		_pose(0.35, ARMS_REST, {J_SPINE: Vector3(-25, 0, 0), J_SH_R: Vector3(60, 0, -5), J_EL_R: Vector3(10, 0, 0), J_SH_L: Vector3(55, 0, 5), J_EL_L: Vector3(12, 0, 0)}),
+		_pose(0.8, ARMS_REST, {J_SPINE: Vector3(5, 0, 0), J_SH_R: Vector3(150, 0, -10), J_EL_R: Vector3(30, 0, 0), J_SH_L: Vector3(140, 0, 10), J_EL_L: Vector3(35, 0, 0)})]},
 	# --- Attività: animazioni in loop usate dalle azioni (NpcAction.animation) ---
 	&"seduto": {"length": 3.0, "loop": true, "keys": [
 		_pose(0.0, SIT), _pose(1.5, SIT, {J_SPINE: Vector3(-7, 0, 0), J_HEAD: Vector3(-3, -8, 0)}), _pose(3.0, SIT)]},

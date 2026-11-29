@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chiave_cantina_ernesto"
+display_name = "Chiave della cantina di Ernesto"
+description = "Piccola, arrugginita, con la punta limata a mano. Chissà cosa tiene in cantina."
+weight = 0.05
+scene_path = "res://world/items/chiave.tscn"
+tags = Array[StringName]([&"chiave"])
+opens_lock = &"cantina_ernesto"

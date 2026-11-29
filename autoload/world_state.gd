@@ -5,6 +5,10 @@ extends Node
 ## Secondi reali tra due tick cognitivi di uno stesso NPC (sfalsati a caso).
 const TICK_MIN_SECONDS := 0.5
 const TICK_MAX_SECONDS := 2.0
+const LOCKS_DIR := "res://data/locks/"
+
+## Un rumore (scasso, colpi): per l'audio e per chi vuole reagire. `kind`: &"scasso", &"forzare".
+signal noise_made(position: Vector3, radius: float, kind: StringName)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
@@ -16,13 +20,33 @@ var rng := RandomNumberGenerator.new()
 var agents: Dictionary = {}
 ## Registro degli oggetti: assegna id unici e salvabili.
 var items := ItemRegistry.new()
+## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
+var locks := LockRegistry.new()
+## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
+var containers: Dictionary = {}
 
 var _next_tick_in: Dictionary = {}     # npc_id -> secondi reali
 var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
 
 
+func _ready() -> void:
+	for file in DirAccess.get_files_at(LOCKS_DIR):
+		var path := LOCKS_DIR + file.trim_suffix(".remap")
+		if path.ends_with(".tres"):
+			locks.register(load(path) as LockDefinition)
+
+
 func register_place(info: PlaceInfo) -> void:
 	places[info.id] = info
+
+
+## Il luogo con `tag` più vicino a `pos` entro `radius` metri (null se nessuno).
+func place_with_tag_near(pos: Vector3, tag: StringName, radius: float) -> PlaceInfo:
+	var best: PlaceInfo = null
+	for p: PlaceInfo in places.values():
+		if p.tags.has(tag) and p.position.distance_to(pos) <= radius and (best == null or p.position.distance_to(pos) < best.position.distance_to(pos)):
+			best = p
+	return best
 
 
 func place_position(place_id: StringName, fallback: Vector3) -> Vector3:
@@ -53,6 +77,32 @@ func register_npc(mind: NpcMind) -> void:
 	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
 
 
+## Un contenitore si registra qui all'avvio. L'Inventory deve avere owner_id = `id`,
+## così la storia di un oggetto dice in quale contenitore sta.
+func register_container(id: StringName, inventory: Inventory, place_id: StringName, owner_id: StringName) -> void:
+	containers[id] = {"inventory": inventory, "place": place_id, "owner": owner_id}
+
+
+## id contenitore -> id proprietario.
+func container_owners() -> Dictionary:
+	var out := {}
+	for id: StringName in containers:
+		out[id] = containers[id]["owner"]
+	return out
+
+
+## Un rumore in `pos`: lo sentono gli NPC entro `radius` metri, e `fact`
+## (se c'è) diventa un loro ricordo (R6: passa da RumorBus.report()).
+func make_noise(pos: Vector3, radius: float, kind: StringName, fact: Memory = null) -> void:
+	noise_made.emit(pos, radius, kind)
+	var witnesses: Array[StringName] = []
+	for npc_id: StringName in npc_positions:
+		if pos.distance_to(npc_positions[npc_id]) <= radius:
+			witnesses.append(npc_id)
+	if fact != null and not witnesses.is_empty():
+		RumorBus.report(fact, witnesses)
+
+
 func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 	npc_places[npc_id] = place_id
 
@@ -62,12 +112,21 @@ func set_npc_position(npc_id: StringName, pos: Vector3) -> void:
 
 
 ## Aggiorna luci e serratura della casa di un NPC (chiamata dopo ogni suo tick).
+var _doors_synced: Dictionary = {}  # npc_id -> true dopo il primo allineamento della porta
+
+
 func _update_household(mind: NpcMind) -> void:
 	if mind.household == null:
 		return
 	var here: PlaceInfo = places.get(npc_places.get(mind.npc_id, &""))
 	var at_home := here != null and here.owner_id == mind.npc_id
+	var was_locked := mind.household.door_locked
 	mind.household.update(GameClock.time.hour(), at_home, mind.is_asleep())
+	# La porta vera (LockRegistry) segue l'abitudine solo quando il padrone decide di
+	# chiudere o aprire: se nel frattempo qualcuno l'ha aperta o forzata, resta così.
+	if mind.household.door_locked != was_locked or not _doors_synced.has(mind.npc_id):
+		_doors_synced[mind.npc_id] = true
+		locks.set_locked(mind.household.house_id, mind.household.door_locked)
 
 
 func make_context() -> WorldContext:
@@ -95,6 +154,16 @@ func _process(delta: float) -> void:
 		_last_tick_hours[npc_id] = now
 		minds[npc_id].tick(delta_hours, make_context())
 		_update_household(minds[npc_id])
+		_check_missing_keys(minds[npc_id])
+
+
+## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.
+func _check_missing_keys(mind: NpcMind) -> void:
+	var missing := LockRules.missing_keys(mind.npc_id, locks, items, container_owners())
+	var at_home: bool = mind.home_place != &"" and npc_places.get(mind.npc_id, &"") == mind.home_place
+	for key in LockRules.newly_noticed(missing, at_home, mind.noticed_missing_keys):
+		var fact := RumorBus.make_fact(mind.npc_id, &"missing_key", key.item_id, mind.home_place, -30.0)
+		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 
 
 # --- Indicatori del paese (vedi GDD, "Stati del paese") ---

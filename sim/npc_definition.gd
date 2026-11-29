@@ -17,6 +17,8 @@ extends Resource
 @export var initial_relationships: Dictionary = {}
 ## Frasi dell'NPC. Se vuoto usa solo il frasario comune (data/dialogue/base_phrases.tres).
 @export var phrase_book: PhraseBook
+## Oggetti che ha addosso all'inizio (es. le chiavi di casa).
+@export var starting_items: Array[ItemDefinition] = []
 
 @export_group("Casa")
 ## Abitudine con la porta e le chiavi (vedi Household.KeyHabit).
