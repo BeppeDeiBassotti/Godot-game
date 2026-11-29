@@ -1,0 +1,58 @@
+class_name MemoryStore
+extends RefCounted
+## Memoria episodica di un NPC: inserimento, decadimento, oblio, ricerca.
+
+## Salienza persa per ora di gioco da un ricordo emotivamente neutro.
+const SALIENCE_DECAY_PER_HOUR := 0.02
+## Sotto questa salienza un ricordo viene dimenticato.
+const FORGET_THRESHOLD := 0.05
+
+var memories: Array[Memory] = []
+
+
+## Aggiunge un ricordo. Se l'NPC conosce già lo stesso fatto, lo rinfresca
+## tenendo la versione più affidabile.
+func add(m: Memory) -> void:
+	var existing := find_by_key(m.key())
+	if existing == null:
+		memories.append(m)
+		return
+	existing.salience = 1.0
+	if m.reliability > existing.reliability:
+		memories.erase(existing)
+		memories.append(m)
+
+
+func find_by_key(k: String) -> Memory:
+	for m in memories:
+		if m.key() == k:
+			return m
+	return null
+
+
+func knows(k: String) -> bool:
+	return find_by_key(k) != null
+
+
+func about(subject: StringName) -> Array[Memory]:
+	return memories.filter(func(m: Memory) -> bool: return m.subject == subject)
+
+
+## I ricordi forti emotivamente decadono più lentamente.
+func decay(delta_hours: float) -> void:
+	for m in memories:
+		var resistance := 1.0 + absf(m.emotional_weight) / 25.0
+		m.salience -= SALIENCE_DECAY_PER_HOUR * delta_hours / resistance
+	memories = memories.filter(func(m: Memory) -> bool: return m.salience >= FORGET_THRESHOLD)
+	# TODO(milestone 3): comprimere i ricordi dimenticati in opinioni generiche.
+
+
+## Quanto è "interessante da raccontare" un ricordo (0..~2).
+static func interest(m: Memory) -> float:
+	return m.salience * (0.5 + absf(m.emotional_weight) / 100.0) * (0.5 + m.reliability * 0.5)
+
+
+func most_interesting(count: int) -> Array[Memory]:
+	var sorted := memories.duplicate()
+	sorted.sort_custom(func(a: Memory, b: Memory) -> bool: return interest(a) > interest(b))
+	return sorted.slice(0, count)
