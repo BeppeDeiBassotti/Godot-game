@@ -10,6 +10,11 @@ signal interacted(target: Node)
 @export var stand_eye_height := 1.6
 @export var crouch_eye_height := 1.0
 
+## Velocità con cui la visuale si gira verso chi ci parla (vedi face_point()).
+const FACE_TURN_SPEED := 6.0
+
+var _face_target: Variant = null
+
 @onready var head: Node3D = $Head
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 
@@ -67,11 +72,34 @@ func _physics_process(delta: float) -> void:
 		wants_crouch = Input.is_action_pressed("crouch")
 		if Input.is_action_just_pressed("jump"):
 			jump()
+	_turn_to_face(delta)
 	super._physics_process(delta)
 	var eye := crouch_eye_height if is_crouching else stand_eye_height
 	if is_busy():
 		eye -= 0.35  # mentre raccoglie si china un po' anche la visuale
 	head.position.y = move_toward(head.position.y, eye, delta * 4.0)
+
+
+## Gira dolcemente corpo e visuale verso un punto del mondo (es. la testa
+## dell'NPC con cui si parla). null = smetti di girarti.
+func face_point(world_pos: Variant) -> void:
+	_face_target = world_pos
+
+
+func _turn_to_face(delta: float) -> void:
+	if _face_target == null:
+		return
+	var target: Vector3 = _face_target
+	var to := target - head.global_position
+	var flat := Vector2(to.x, to.z)
+	if flat.length() < 0.05:
+		return
+	var weight := clampf(delta * FACE_TURN_SPEED, 0.0, 1.0)
+	# Il corpo guarda verso -Z: l'angolo giusto è quello che porta -Z sul bersaglio.
+	var yaw := atan2(-to.x, -to.z)
+	rotation.y = lerp_angle(rotation.y, yaw, weight)
+	var pitch := clampf(atan2(to.y, flat.length()), deg_to_rad(-60.0), deg_to_rad(60.0))
+	head.rotation.x = lerp_angle(head.rotation.x, pitch, weight)
 
 
 ## Ciò che il giocatore sta guardando (entro la portata del raggio), o null.

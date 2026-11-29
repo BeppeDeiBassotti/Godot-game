@@ -45,6 +45,9 @@ var _started := false                # NpcAction.start() già chiamata per l'azi
 var last_scores: Dictionary = {}     # StringName -> float
 ## Ora di gioco (totale) dell'ultima volta che ha parlato col giocatore; -1 = mai.
 var last_player_talk: float = -1.0
+## Ora di gioco (totale) dell'ultimo aumento di affetto verso il giocatore
+## dovuto a una chiacchierata; -1 = mai (vedi PlayerTalk.gain_affection()).
+var last_player_affection_gain: float = -1.0
 var recent_lines: Array[StringName] = []
 
 
@@ -69,6 +72,12 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.phrase_book = def.phrase_book
 	mind.agent = AgentState.create(def.id)
 	return mind
+
+
+## Affetto verso `other_id` senza creare la relazione se non c'è (per leggere soltanto).
+func affection_for(other_id: StringName) -> float:
+	var r: Relationship = relationships.get(other_id)
+	return r.affection if r != null else 0.0
 
 
 func relationship_with(other_id: StringName) -> Relationship:
