@@ -61,6 +61,35 @@ Gli alberi si spargono con il nodo `world/pineta.gd`: scegli i modelli, quanti a
 
 Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6** (esegui la scena corrente): si gira a piedi come nel gioco.
 
+## Oggetti raccoglibili e armi
+
+`tools/modelli/genera_oggetti.py` crea 28 oggetti. Per ognuno scrive:
+
+- `assets/modelli/oggetti/<id>.glb`: il modello;
+- `data/items/<id>.tres`: il tipo di oggetto (`ItemDefinition`: nome, descrizione, peso, scena, tag). La categoria è il primo tag (`cibo`, `attrezzo`, `arma_bianca`, `arma_da_fuoco`, `munizioni`) e decide come lo si impugna e cosa fa il clic;
+- `assets/oggetti/<id>.tscn`: la scena da mettere nel mondo (RigidBody3D con lo script `Pickup` di `world/items/pickup.gd` e `definition` che punta al `.tres`, collisione e modello);
+- `data/armi/<id>.tres`: i numeri dell'arma (`WeaponData`), solo per ciò che colpisce o spara.
+
+| Categoria | Oggetti |
+| --- | --- |
+| Frutta e verdura | mela, pera, uva, patata, carota, cipolla, cavolo, zucca, pomodoro, porcino |
+| Attrezzi | martello, sega, pala, rastrello, forcone, cacciavite, chiave inglese, secchio |
+| Armi bianche | coltello, accetta, roncola, randello, piccone, falcetto |
+| Armi da fuoco | pistola (8 colpi), fucile da caccia a due canne (2 colpi, 9 pallini) |
+| Munizioni | scatola di proiettili, scatola di cartucce |
+
+Comandi con un oggetto in mano (`actors/player/hands.gd`, nodo `Mani` sotto la camera del giocatore):
+
+- **E** guardando un oggetto: lo raccoglie nell'inventario (`Character.pick_up`); se hai le mani vuote lo impugni subito.
+- **Q** o **rotellina del mouse**: passa all'oggetto successivo dell'inventario (dopo l'ultimo, mani vuote).
+- **clic sinistro**: spara, colpisce oppure mangia (il cibo mangiato esce dall'inventario e nella sua storia resta "consumato").
+- **R**: ricarica. Quando la scorta è finita apre una scatola di munizioni giuste presa dall'inventario.
+- **G**: posa l'oggetto in mano (`Character.drop`).
+
+Qualsiasi nodo con un metodo `take_hit(damage, point, dir, item_id)` reagisce ai colpi (vedi `world/bersaglio.gd`); gli oggetti fisici vengono spinti. Le regole di caricatore, cadenza, ricarica e dispersione dei pallini stanno in `sim/items/firearm_state.gd` e hanno i loro test (`tests/unit/test_firearm_state.gd`). Per cambiare un'arma modifica il suo `.tres` in `data/armi/` dall'editor.
+
+Per provarli apri `res://world/anteprima_oggetti.tscn` e premi **F6**: tavoli con tutti gli oggetti, bersagli che contano i colpi, zucche da far volare.
+
 ## Prossimi modelli (in ordine di priorità)
 
 1. Osteria "Al Cervo" (con l'insegna) e il negozio, sulla piazzetta.
@@ -68,5 +97,5 @@ Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6
 3. Arredi interni: tavolo, sedie, letto, stufa, credenza, camino (servono agli NPC per mangiare, dormire, lavarsi).
 4. Vegetazione: cespugli, rocce, muretti a secco lungo le strade.
 5. Ingresso della miniera, fermata della corriera, lampioni, panchine.
-6. Oggetti raccoglibili (frutta e verdura, attrezzi, armi) e la capra Ginevra.
+6. La capra Ginevra e gli oggetti della trama (la lampada con il nome inciso, lettere, chiavi).
 7. Varianti "ristrutturate" della casa della zia, legate ai lavori del giocatore.

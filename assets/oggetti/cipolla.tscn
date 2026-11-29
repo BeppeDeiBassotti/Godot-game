@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://assets/oggetti/oggetto.gd" id="1_ogg"]
-[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/cipolla.glb" id="2_mod"]
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
+[ext_resource type="Resource" path="res://data/items/cipolla.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/cipolla.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
 size = Vector3(0.0722, 0.0870, 0.0741)
@@ -10,13 +11,10 @@ size = Vector3(0.0722, 0.0870, 0.0741)
 mass = 0.15
 continuous_cd = true
 script = ExtResource("1_ogg")
-item_id = &"cipolla"
-display_name = "Cipolla"
-weight = 0.15
-metadata/categoria = &"cibo"
+definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0019, 0.0115, 0.0000)
 shape = SubResource("BoxShape3D_ogg")
 
-[node name="Modello" parent="." instance=ExtResource("2_mod")]
+[node name="Modello" parent="." instance=ExtResource("3_mod")]

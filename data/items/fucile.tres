@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fucile"
+display_name = "Fucile da caccia"
+description = "Una doppietta da caccia. Due colpi, poi bisogna ricaricare."
+weight = 3.2
+scene_path = "res://assets/oggetti/fucile.tscn"
+tags = Array[StringName]([&"arma_da_fuoco", &"arma"])

@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Script" path="res://assets/oggetti/oggetto.gd" id="1_ogg"]
-[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/rastrello.glb" id="2_mod"]
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
+[ext_resource type="Resource" path="res://data/items/rastrello.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/rastrello.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
 size = Vector3(0.4400, 1.4100, 0.0400)
@@ -10,13 +11,10 @@ size = Vector3(0.4400, 1.4100, 0.0400)
 mass = 1.2
 continuous_cd = true
 script = ExtResource("1_ogg")
-item_id = &"rastrello"
-display_name = "Rastrello"
-weight = 1.2
-metadata/categoria = &"attrezzo"
+definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.3550, 0.0000)
 shape = SubResource("BoxShape3D_ogg")
 
-[node name="Modello" parent="." instance=ExtResource("2_mod")]
+[node name="Modello" parent="." instance=ExtResource("3_mod")]

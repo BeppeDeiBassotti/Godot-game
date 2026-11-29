@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"martello"
+display_name = "Martello"
+description = "Un martello da carpentiere."
+weight = 0.6
+scene_path = "res://assets/oggetti/martello.tscn"
+tags = Array[StringName]([&"attrezzo", &"arma"])

@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from lowpoly import Mesh, by_normal, save_glb  # noqa: E402
+from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
 from terreno import build_terrain  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
@@ -219,6 +219,7 @@ def cartello() -> tuple[Mesh, Mesh]:
 
 
 def main() -> None:
+	write_palette(Path(__file__).resolve().parents[2] / "assets" / "modelli" / "palette.png")
 	OUT.mkdir(parents=True, exist_ok=True)
 	trees = {
 		"abete_alto": abete(14.0, 5, "abete", 1),
