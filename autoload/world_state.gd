@@ -11,6 +11,10 @@ var places: Dictionary = {}       # place_id -> PlaceInfo
 var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
 var npc_positions: Dictionary = {}  # npc_id -> Vector3
 var rng := RandomNumberGenerator.new()
+## Giocatore e NPC: id -> AgentState (inventario e, in futuro, bisogni).
+var agents: Dictionary = {}
+## Registro degli oggetti: assegna id unici e salvabili.
+var items := ItemRegistry.new()
 
 var _next_tick_in: Dictionary = {}     # npc_id -> secondi reali
 var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
@@ -25,8 +29,21 @@ func place_position(place_id: StringName, fallback: Vector3) -> Vector3:
 	return p.position if p != null else fallback
 
 
+func register_agent(agent: AgentState) -> void:
+	agents[agent.id] = agent
+
+
+## L'AgentState di `id`, creato e registrato se non c'è ancora (es. il giocatore).
+func agent_for(id: StringName) -> AgentState:
+	if not agents.has(id):
+		register_agent(AgentState.create(id))
+	return agents[id]
+
+
 func register_npc(mind: NpcMind) -> void:
 	minds[mind.npc_id] = mind
+	if mind.agent != null:
+		register_agent(mind.agent)
 	npc_places[mind.npc_id] = &""
 	_next_tick_in[mind.npc_id] = rng.randf_range(0.0, TICK_MAX_SECONDS)
 	_last_tick_hours[mind.npc_id] = GameClock.time.total_hours

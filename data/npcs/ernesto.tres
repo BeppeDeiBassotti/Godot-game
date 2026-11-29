@@ -173,6 +173,7 @@ home_preference = 0.6
 duration_hours = 2.0
 interruptible = true
 animation = &"intagliare"
+consumes_item = &"legna"
 
 [sub_resource type="Resource" id="Resource_q3rtu"]
 script = ExtResource("3_xpe4c")

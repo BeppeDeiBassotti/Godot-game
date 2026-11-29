@@ -33,11 +33,14 @@ var relationships: Dictionary = {}   # StringName -> Relationship
 var actions: Array[NpcAction] = []
 var secrets: Array[Secret] = []
 var phrase_book: PhraseBook
+## La parte comune col giocatore: id e inventario (vedi AgentState).
+var agent: AgentState
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
 var current_elapsed: float = 0.0     # ore passate sul posto
 var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
+var _started := false                # NpcAction.start() già chiamata per l'azione corrente
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
 ## Ora di gioco (totale) dell'ultima volta che ha parlato col giocatore; -1 = mai.
@@ -64,6 +67,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
 	mind.phrase_book = def.phrase_book
+	mind.agent = AgentState.create(def.id)
 	return mind
 
 
@@ -115,6 +119,9 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	if current != null:
 		current_total += delta_hours
 		if ctx.is_at(npc_id, current_target):
+			if not _started:
+				_started = true
+				current.start(self, ctx)
 			current_elapsed += delta_hours
 			current.perform(self, delta_hours, ctx)
 
@@ -158,6 +165,7 @@ func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 	current_target = action.choose_target(self, ctx) if action != null else &""
 	current_elapsed = 0.0
 	current_total = 0.0
+	_started = false
 	action_changed.emit(action)
 
 

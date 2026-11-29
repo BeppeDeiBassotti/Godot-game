@@ -32,8 +32,9 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	character_id = definition.id
-	super._ready()
 	mind = NpcMind.from_definition(definition)
+	agent = mind.agent  # inventario condiviso tra mente e corpo
+	super._ready()
 	mind.action_changed.connect(_on_action_changed)
 	WorldState.register_npc(mind)
 	if model != null:
@@ -75,7 +76,7 @@ func _think(delta: float) -> void:
 ## Arrivato sul posto, se l'azione chiede di raccogliere qualcosa va a prenderlo.
 ## Restituisce true finché se ne sta occupando.
 func _fetch_item(delta: float) -> bool:
-	if _fetch_done or mind.current.pick_up_item == &"":
+	if _fetch_done or not mind.current.wants_to_pick_up(mind):
 		return false
 	if is_busy():
 		return true
@@ -140,7 +141,7 @@ func interact(_player: Node) -> void:
 	var books: Array[PhraseBook] = [mind.phrase_book, BASE_PHRASES]
 	# TODO(milestone 4): aprire il dialogo a scelta multipla (ui/dialogue.tscn).
 	_say(PlayerTalk.respond(mind, WorldState.make_context(), books, WorldState.rng))
-	RumorBus.report(RumorBus.make_fact(&"player", &"talked_to", mind.npc_id, WorldState.npc_places.get(mind.npc_id, &"")), [mind.npc_id])
+	RumorBus.report(RumorBus.make_fact(AgentState.PLAYER_ID, &"talked_to", mind.npc_id, WorldState.npc_places.get(mind.npc_id, &"")), [mind.npc_id])
 
 
 func _say(text: String) -> void:
