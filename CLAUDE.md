@@ -66,6 +66,7 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 - Descrizione della PR **in italiano**, con una sezione "Come provarla" passo passo pensata per un principiante (aprire Godot, importare, premere Play, cosa guardare).
 - Non committare `.godot/` (è nel `.gitignore`).
 - Le scene `.tscn`/`.tres` si possono scrivere a mano, ma verifica sempre che Godot le carichi.
+- **Ogni PR aggiorna `CHANGELOG.md`**: una riga per novità in cima, sotto "In arrivo", nella sezione del sistema giusto, con il numero della PR. Ricorda nella risposta all'utente di aggiornare anche il registro online (link in testa a `CHANGELOG.md`).
 
 ## Stato attuale (aggiornalo quando cambia)
 
