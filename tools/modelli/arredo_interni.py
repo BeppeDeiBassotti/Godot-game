@@ -1,0 +1,152 @@
+"""Mobili per l'interno delle case: tavolo, panche, stufa, lavello, letto, bancone.
+
+Ogni funzione disegna il mobile in `m` (visibile) e la sua collisione in `col`.
+`arreda_casa()` mette i mobili in una casa del kit e restituisce i punti utili
+agli NPC (ingresso, centro della stanza, lavello, letto) in coordinate del modello:
+il generatore della scena del paese li usa per piazzare i Marker3D dei luoghi.
+"""
+from __future__ import annotations
+
+from kit_casa import House
+from lowpoly import Mesh, by_normal
+
+
+def tavolo(m: Mesh, col: Mesh, cx: float, cz: float, half_x: float = 0.4, half_z: float = 0.7, h: float = 0.78) -> None:
+	"""Tavolo di legno con quattro gambe, lungo l'asse Z."""
+	m.box((cx - half_x, h - 0.06, cz - half_z), (cx + half_x, h, cz + half_z), by_normal("legno_chiaro", "legno"))
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			x = cx + sx * (half_x - 0.08)
+			z = cz + sz * (half_z - 0.08)
+			m.box((x - 0.04, 0, z - 0.04), (x + 0.04, h - 0.06, z + 0.04), "legno")
+	col.box((cx - half_x, 0, cz - half_z), (cx + half_x, h, cz + half_z), "legno")
+
+
+def panca(m: Mesh, col: Mesh, cx: float, cz: float, half_z: float = 0.65, along_z: bool = True) -> None:
+	"""Panca bassa senza schienale."""
+	hx, hz = (0.15, half_z) if along_z else (half_z, 0.15)
+	m.box((cx - hx, 0.4, cz - hz), (cx + hx, 0.46, cz + hz), "legno")
+	for s in (-1, 1):
+		if along_z:
+			m.box((cx - hx + 0.03, 0, cz + s * (hz - 0.1) - 0.04), (cx + hx - 0.03, 0.4, cz + s * (hz - 0.1) + 0.04), "legno_scuro")
+		else:
+			m.box((cx + s * (hx - 0.1) - 0.04, 0, cz - hz + 0.03), (cx + s * (hx - 0.1) + 0.04, 0.4, cz + hz - 0.03), "legno_scuro")
+	col.box((cx - hx, 0, cz - hz), (cx + hx, 0.46, cz + hz), "legno")
+
+
+def tavolata(m: Mesh, col: Mesh, cx: float, cz: float, half_z: float = 0.7) -> None:
+	"""Tavolo con una panca per lato."""
+	tavolo(m, col, cx, cz, half_z=half_z)
+	for s in (-1, 1):
+		panca(m, col, cx + s * 0.65, cz, half_z=half_z - 0.05)
+
+
+def stufa(m: Mesh, col: Mesh, cx: float, cz: float, h_ceiling: float) -> None:
+	"""Stufa di ghisa con il tubo che sale fino al soffitto."""
+	m.box((cx - 0.3, 0, cz - 0.3), (cx + 0.3, 0.12, cz + 0.3), "pietra_scura")
+	m.box((cx - 0.26, 0.12, cz - 0.26), (cx + 0.26, 0.85, cz + 0.26), by_normal("ferro", "brunito"))
+	m.box((cx - 0.15, 0.3, cz + 0.26), (cx + 0.15, 0.5, cz + 0.27), "ruggine")
+	m.prism_y((cx, 0, cz - 0.08), 0.07, 6, 0.85, h_ceiling, "brunito")
+	col.box((cx - 0.3, 0, cz - 0.3), (cx + 0.3, 0.85, cz + 0.3), "pietra")
+
+
+def lavello(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> None:
+	"""Lavello di pietra contro il muro, con il rubinetto di rame. facing: verso dove guarda (+1 = +Z)."""
+	z0, z1 = sorted((z_wall, z_wall + facing * 0.55))
+	m.box((cx - 0.45, 0, z0), (cx + 0.45, 0.85, z1), by_normal("pietra_chiara", "pietra"))
+	m.box((cx - 0.35, 0.7, z0 + 0.08), (cx + 0.35, 0.86, z1 - 0.08), "acqua")
+	zt = z_wall + facing * 0.08
+	m.box((cx - 0.03, 0.85, zt - 0.03), (cx + 0.03, 1.15, zt + 0.03), "rame")
+	m.box((cx - 0.03, 1.1, min(zt, zt + facing * 0.2)), (cx + 0.03, 1.15, max(zt, zt + facing * 0.2)), "rame")
+	# mensola con le stoviglie
+	m.box((cx - 0.5, 1.5, min(z_wall, z_wall + facing * 0.25)), (cx + 0.5, 1.55, max(z_wall, z_wall + facing * 0.25)), "legno")
+	for i in range(3):
+		x = cx - 0.3 + i * 0.3
+		m.prism_y((x, 0, z_wall + facing * 0.12), 0.08, 6, 1.55, 1.72, "crema")
+	col.box((cx - 0.45, 0, z0), (cx + 0.45, 0.85, z1), "pietra")
+
+
+def letto(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: float, y: float) -> None:
+	"""Letto di legno con materasso, coperta e cuscino (la testata è verso z0)."""
+	m.box((x0, y, z0), (x1, y + 0.35, z1), "legno_scuro")
+	m.box((x0 + 0.05, y + 0.35, z0 + 0.05), (x1 - 0.05, y + 0.5, z1 - 0.05), "crema")
+	m.box((x0 + 0.03, y + 0.45, z0 + 0.55), (x1 - 0.03, y + 0.55, z1 - 0.03), "rosso_scuri")
+	m.box((x0 + 0.15, y + 0.5, z0 + 0.1), (x1 - 0.15, y + 0.62, z0 + 0.45), "bianco")
+	m.box((x0, y, z0 - 0.06), (x1, y + 1.0, z0), "legno_scuro")
+	col.box((x0, y, z0 - 0.06), (x1, y + 0.55, z1), "legno")
+
+
+def cassapanca(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0) -> None:
+	m.box((cx - 0.5, y, cz - 0.25), (cx + 0.5, y + 0.5, cz + 0.25), by_normal("legno", "legno_scuro"))
+	m.box((cx - 0.08, y + 0.3, cz + 0.25), (cx + 0.08, y + 0.42, cz + 0.26), "ottone")
+	col.box((cx - 0.5, y, cz - 0.25), (cx + 0.5, y + 0.5, cz + 0.25), "legno")
+
+
+def bottiglie(m: Mesh, x0: float, x1: float, y: float, z: float) -> None:
+	colors = ["verde_cavolo", "uva", "legno_chiaro", "edera"]
+	x = x0
+	i = 0
+	while x < x1:
+		m.prism_y((x, 0, z), 0.04, 6, y, y + 0.22, colors[i % len(colors)])
+		m.prism_y((x, 0, z), 0.015, 5, y + 0.22, y + 0.3, colors[i % len(colors)])
+		x += 0.14
+		i += 1
+
+
+def bancone(m: Mesh, col: Mesh, x0: float, x1: float, z_front: float, z_back_wall: float) -> None:
+	"""Bancone dell'osteria con le mensole delle bottiglie sul muro dietro."""
+	z0, z1 = z_front - 0.6, z_front
+	m.box((x0, 0, z0), (x1, 1.0, z1), by_normal("legno_scuro", "legno"))
+	m.box((x0 - 0.05, 1.0, z0 - 0.05), (x1 + 0.05, 1.08, z1 + 0.08), "legno_chiaro")
+	# poggiapiedi d'ottone
+	m.box((x0, 0.15, z1 + 0.1), (x1, 0.2, z1 + 0.15), "ottone")
+	# spina della birra e un paio di bicchieri
+	m.box((x1 - 0.8, 1.08, z0 + 0.2), (x1 - 0.7, 1.45, z0 + 0.3), "ottone")
+	for i in range(3):
+		m.prism_y((x0 + 0.5 + i * 0.25, 0, z0 + 0.35), 0.04, 6, 1.08, 1.2, "bianco")
+	col.box((x0, 0, z0), (x1, 1.08, z1), "legno")
+	# mensole sul muro di fondo
+	for y in (1.3, 1.75):
+		m.box((x0, y, z_back_wall), (x1, y + 0.04, z_back_wall + 0.25), "legno")
+		bottiglie(m, x0 + 0.1, x1 - 0.1, y + 0.04, z_back_wall + 0.12)
+	# botte sul cavalletto all'estremità
+	m.lathe([(0.0, 0.0), (0.3, 0.0), (0.36, 0.35), (0.3, 0.7), (0.0, 0.7)], 10, "legno", center=(x1 - 0.4, 0.0, z_back_wall + 0.4))
+
+
+def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dict:
+	"""Arreda il piano terra (e il letto di sopra) di una casa del kit.
+
+	kind: "casa" (completa), "stalla" (niente stufa: c'è il fieno), "rovina" (solo un tavolo).
+	Restituisce i punti per i luoghi, in coordinate del modello (x, y, z).
+	"""
+	st = house.st
+	W, D, t = st.width, st.depth, st.wall_t
+	xi, zi = W / 2 - t, D / 2 - t
+	s = -st.stair_side  # lato della stanza libero dalla scala
+	sx0, sx1 = house.stair_x()
+	# striscia libera dalla scala, in x
+	fx0, fx1 = (sx1, xi) if st.stair_side < 0 else (-xi, sx0)
+	mid = (fx0 + fx1) / 2
+	door_x = -W / 2 + st.door_s * W
+	punti = {
+		"ingresso": (door_x, 0.0, D / 2 + 1.2),
+		"dentro": (door_x, 0.0, zi - 1.2),
+	}
+	if kind == "rovina":
+		tavolo(extra, col, mid + s * 0.3, -0.4)
+		panca(extra, col, mid + s * 0.95, -0.4)
+		return punti
+	tavolata(extra, col, mid + s * 0.4, -0.3)
+	if kind != "stalla":
+		stufa(extra, col, s * (xi - 0.4), -zi + 0.4, st.h_ground - 0.2)
+	sink_x = mid - s * 0.5
+	lavello(extra, col, sink_x, -zi, facing=1)
+	punti["acqua"] = (sink_x, 0.0, -zi + 1.0)
+	# letto e cassapanca al piano di sopra, contro il muro di fondo
+	bx1 = s * xi
+	bx0 = bx1 - s * 1.0
+	lo, hi = sorted((bx0, bx1))
+	letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, st.h_ground)
+	cassapanca(extra, col, (lo + hi) / 2, -zi + 2.4, st.h_ground)
+	punti["letto"] = ((lo + hi) / 2 - s * 0.9, st.h_ground, -zi + 1.0)
+	return punti

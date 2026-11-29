@@ -8,11 +8,16 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- Il paese vero nella scena di gioco al posto dei blocchi grigi (`world/paese.tscn`, generata da `tools/modelli/genera_paese.py`): valle, piazza, strade, otto edifici attorno alla fontana, luoghi degli NPC dentro le case e davanti a stalla, bosco, miniera e fermata (PR #11).
+
 ### Modelli e asset
+- Osteria "Al Cervo" con bancone e tavolate, chiesetta con campanile e banchi, ingresso della miniera, fermata della corriera; mobili dentro le case (tavolo, panche, stufa, lavello, letto, cassapanca) (PR #11).
 - Valle vera attorno al paese: terreno con versanti, strada che arriva da sud e una che riparte a nord, cime innevate, migliaia di abeti e larici, arredo della piazza (panchine, lampioni, tigli, bacheca, carretto, botti) (PR #3).
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
+- Gli NPC camminano sulla navmesh del paese, cotta all'avvio: girano attorno alle case ed entrano dalle porte (PR #11).
 - Nuovi bisogni (sete, igiene, divertimento, scopo), soddisfazione generale come umore, scelta della fonte d'acqua più vicina (casa, fontana, osteria aperta), interruzione per bisogni urgenti (PR #2).
 - Frasi di base comuni a tutti gli NPC più frasario per NPC, scelte per situazione, umore, ora e affetto (PR #2).
 - Un'animazione per ogni azione degli NPC (dormire, bere, lavarsi, orto, intagliare, mangiare, osteria, giro in piazza, stare seduto), colori e statura nella scheda `.tres` (PR #5).

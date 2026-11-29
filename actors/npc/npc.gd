@@ -21,6 +21,8 @@ var _stuck_time := 0.0
 ## Oggetto da raccogliere per l'azione corrente (null = nessuno / già fatto).
 var _fetch_target: Pickup
 var _fetch_done := false
+## Trova la strada sulla navmesh del paese (world/navigazione.gd).
+var _nav: NavigationAgent3D
 ## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
 var conversation_partner: Node3D
 
@@ -37,6 +39,13 @@ func _ready() -> void:
 	mind = NpcMind.from_definition(definition)
 	agent = mind.agent  # inventario condiviso tra mente e corpo
 	super._ready()
+	_nav = NavigationAgent3D.new()
+	_nav.path_desired_distance = 0.6
+	_nav.target_desired_distance = arrive_distance * 0.8
+	_nav.radius = 0.35
+	_nav.height = 1.8
+	_nav.path_max_distance = 3.0
+	add_child(_nav)
 	mind.action_changed.connect(_on_action_changed)
 	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
@@ -65,9 +74,8 @@ func _think(delta: float) -> void:
 	var to_target := _target_position() - global_position
 	to_target.y = 0.0
 	if mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
-		# TODO(milestone 2): usare NavigationAgent3D al posto della linea retta.
 		WorldState.set_npc_place(mind.npc_id, &"")
-		move_input = to_target.normalized()
+		move_input = _steer_to(_target_position())
 		_jump_if_stuck(delta)
 		return
 	if mind.current == null:
@@ -94,7 +102,7 @@ func _fetch_item(delta: float) -> bool:
 	var to_item := _fetch_target.global_position - global_position
 	to_item.y = 0.0
 	if to_item.length() > reach * 0.6:
-		move_input = to_item.normalized()
+		move_input = _steer_to(_fetch_target.global_position)
 		_jump_if_stuck(delta)
 		return true
 	if pick_up(_fetch_target):
@@ -117,6 +125,24 @@ func _find_pickup(item_id: StringName) -> Pickup:
 			best_dist = d
 			best = p
 	return best
+
+
+## Direzione in cui camminare per arrivare a `target`: segue la navmesh del paese
+## (gira attorno alle case, entra dalle porte). Se la navmesh non c'è ancora,
+## o non trova una strada, va dritto come prima.
+func _steer_to(target: Vector3) -> Vector3:
+	var direct := target - global_position
+	direct.y = 0.0
+	if _nav == null:
+		return direct.normalized()
+	if not _nav.target_position.is_equal_approx(target):
+		_nav.target_position = target
+	var next := _nav.get_next_path_position()
+	var to_next := next - global_position
+	to_next.y = 0.0
+	if _nav.get_current_navigation_path().is_empty() or to_next.length() < 0.05:
+		return direct.normalized()
+	return to_next.normalized()
 
 
 ## Se vuole camminare ma non avanza (sasso, gradino), salta.

@@ -14,7 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from kit_casa import House, Style  # noqa: E402
+from arredo_interni import arreda_casa, bancone, stufa, tavolata  # noqa: E402
+from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
@@ -219,6 +220,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
+	h.punti = arreda_casa(h, extra, col, "casa")
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
 	banco(extra, col, -1.0, st.depth / 2 + 1.6)
 	orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
@@ -238,6 +240,7 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
+	h.punti = arreda_casa(h, extra, col, "casa")
 	y = st.h_ground + 1.0
 	z = st.depth / 2 + 1.1
 	gerani(extra, -1.9, -0.6, y, z + 0.14)
@@ -261,6 +264,7 @@ def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
+	h.punti = arreda_casa(h, extra, col, "casa")
 	meridiana(extra, 0.0, st.h_ground + 1.3, st.depth / 2)
 	# panchina di pietra accanto alla porta
 	extra.box((1.0, 0, st.depth / 2 + 0.1), (2.4, 0.45, st.depth / 2 + 0.5), "pietra_chiara")
@@ -279,6 +283,7 @@ def casa_giulia() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
+	h.punti = arreda_casa(h, extra, col, "casa")
 	rastrelliere_fieno(extra, h)
 	pannello_solare(extra, h)
 	antenna(extra, h)
@@ -298,6 +303,7 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
+	h.punti = arreda_casa(h, extra, col, "stalla")
 	rascard(extra, col, st.width / 2 + 3.2, -1.5)
 	recinto(extra, col, -st.width / 2 - 6.5, -3.5, -st.width / 2 - 1.0, 3.5, gap=(-st.width / 2 - 4.5, -st.width / 2 - 3.0))
 	# mangiatoia e balle di fieno
@@ -322,10 +328,153 @@ def casa_giocatore() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
+	h.punti = arreda_casa(h, extra, col, "rovina")
 	edera(extra, h)
 	# piode cadute a terra
 	for x, z, a in ([(2.4, 4.2, 0.3), (3.4, 3.0, 1.1), (-3.6, -2.0, 2.0), (3.6, -1.0, 0.7)]):
 		extra.prism_y((x, 0, z), 0.35, 5, 0.0, 0.07, "piode_scura", rot=a)
+	return h, extra, col
+
+
+def osteria() -> tuple[House, Mesh, Mesh]:
+	"""Osteria "Al Cervo": grande, intonaco ocra, insegna con le corna sopra la porta."""
+	st = Style(
+		width=9.0, depth=8.0, h_ground=3.0, h_upper=2.4, pitch_deg=26,
+		ground_mat="intonaco_ocra", upper_mat="intonaco_ocra", gable_mat="intonaco_ocra",
+		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
+		floor_mat="cotto", upper_floor_mat="legno",
+		shutter_mat="rosso_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
+		balcony=False, stair_side=-1, door_s=0.5,
+		windows={"front": 2, "back": 1, "left": 1, "right": 2},
+		upper_windows={"front": 3, "back": 2, "left": 1, "right": 1},
+	)
+	h = House(st).build()
+	extra, col = Mesh(), Mesh()
+	W, D, t = st.width, st.depth, st.wall_t
+	xi, zi = W / 2 - t, D / 2 - t
+	# bancone sul fondo a destra, tavolate nella sala, stufa nell'angolo
+	bancone(extra, col, 0.7, xi - 0.05, -zi + 1.5, -zi)
+	tavolata(extra, col, -1.8, -0.7)
+	tavolata(extra, col, -1.8, 1.8)
+	tavolata(extra, col, 3.0, 1.5, half_z=0.6)
+	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
+	# insegna sopra la porta, con le corna del cervo
+	y = 2.62
+	extra.box((-1.2, y - 0.25, D / 2), (1.2, y + 0.25, D / 2 + 0.06), by_normal("legno_scuro", "legno_scuro"))
+	extra.box((-1.25, y - 0.3, D / 2), (1.25, y - 0.25, D / 2 + 0.08), "legno")
+	for sx in (-1, 1):
+		base = (sx * 0.3, y + 0.25, D / 2 + 0.04)
+		extra.obox((base[0] + sx * 0.12, base[1] + 0.2, base[2]), (sx * 0.5, 1, 0), (0, 0, 1), 0.06, 0.45, 0.06, "crema")
+		extra.obox((base[0] + sx * 0.32, base[1] + 0.3, base[2]), (sx, 0.2, 0), (0, 0, 1), 0.3, 0.05, 0.05, "crema")
+		extra.obox((base[0] + sx * 0.2, base[1] + 0.48, base[2]), (sx * 0.3, 1, 0), (0, 0, 1), 0.05, 0.25, 0.05, "crema")
+	# panca e tavolino fuori, contro la facciata
+	extra.box((2.0, 0, D / 2 + 0.1), (3.8, 0.45, D / 2 + 0.5), "legno")
+	col.box((2.0, 0, D / 2 + 0.1), (3.8, 0.45, D / 2 + 0.5), "legno")
+	h.punti = {
+		"ingresso": (0.0, 0.0, D / 2 + 1.2),
+		"dentro": (0.0, 0.0, zi - 1.2),
+		"bancone": (2.4, 0.0, -zi + 2.3),
+		"insegna": (0.0, y, D / 2 + 0.08),
+	}
+	return h, extra, col
+
+
+class Chiesa(House):
+	"""Navata unica alta, senza piano di sopra: porta grande e finestre lunghe."""
+
+	def build(self) -> "Chiesa":
+		st = self.st
+		W, D, t = st.width, st.depth, st.wall_t
+		ops: dict[str, list[Opening]] = {k: [] for k in self.walls}
+		ops["front"].append(Opening(W / 2 - 0.75, W / 2 + 0.75, 0.0, 2.8, "porta"))
+		for side in ("left", "right"):
+			for s in _slots(self.walls[side].length, 3):
+				ops[side].append(Opening(s - 0.3, s + 0.3, 2.4, 4.4))
+		for side, wall in self.walls.items():
+			self.wall_segment(wall, 0.0, st.h_ground, ops[side], st.ground_mat, st.inner_mat)
+			for o in ops[side]:
+				(self.door if o.kind == "porta" else self.window)(wall, o)
+		self.gables()
+		xi, zi = W / 2 - t, D / 2 - t
+		self.vis.box((-xi, 0, -zi), (xi, 0.04, zi), st.floor_mat)
+		self.col.box((-xi - t, -0.2, -zi - t), (xi + t, 0.04, zi + t), "pietra")
+		self.roof()
+		if st.quoins:
+			self.quoin_stones()
+		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		return self
+
+
+def campanile(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
+	"""Torre campanaria in pietra con la cella aperta, la campana e il tetto a punta."""
+	a = 1.2
+	cell0, cell1 = 9.5, 11.6
+	m.box((cx - a, 0, cz - a), (cx + a, cell0, cz + a), "pietra")
+	col.box((cx - a, 0, cz - a), (cx + a, 12.2, cz + a), "pietra")
+	# cornici
+	for y in (4.0, cell0 - 0.2):
+		m.box((cx - a - 0.08, y, cz - a - 0.08), (cx + a + 0.08, y + 0.2, cz + a + 0.08), "pietra_chiara")
+	# cella: quattro pilastri, campana e architrave
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			m.box((cx + sx * a - (0.45 if sx > 0 else 0), cell0, cz + sz * a - (0.45 if sz > 0 else 0)), (cx + sx * a + (0.45 if sx < 0 else 0), cell1, cz + sz * a + (0.45 if sz < 0 else 0)), "pietra")
+	m.box((cx - a, cell0 - 0.05, cz - a), (cx + a, cell0 + 0.1, cz + a), "pietra_scura")
+	m.lathe([(0.0, cell1 - 0.25), (0.12, cell1 - 0.3), (0.35, cell1 - 0.9), (0.5, cell1 - 1.3), (0.0, cell1 - 1.3)], 10, "rame", center=(cx, 0, cz))
+	m.box((cx - 0.6, cell1 - 0.3, cz - 0.05), (cx + 0.6, cell1 - 0.2, cz + 0.05), "trave")
+	m.box((cx - a - 0.1, cell1, cz - a - 0.1), (cx + a + 0.1, cell1 + 0.5, cz + a + 0.1), "pietra_chiara")
+	m.frustum((cx, 0, cz), (a + 0.3) * 1.414, 0.0, cell1 + 0.5, cell1 + 3.4, 4, "piode", rot=math.pi / 4)
+	m.box((cx - 0.03, cell1 + 3.3, cz - 0.03), (cx + 0.03, cell1 + 4.2, cz + 0.03), "ferro")
+	m.box((cx - 0.25, cell1 + 3.85, cz - 0.03), (cx + 0.25, cell1 + 3.91, cz + 0.03), "ferro")
+	# orologio sulla faccia davanti
+	m.obox((cx, 7.0, cz + a + 0.03), (1, 0, 0), UP, 1.0, 1.0, 0.05, "bianco")
+	m.obox((cx, 7.15, cz + a + 0.07), (1, 0, 0), UP, 0.06, 0.35, 0.03, "nero")
+	m.obox((cx + 0.1, 7.0, cz + a + 0.07), (1, 0, 0), UP, 0.25, 0.05, 0.03, "nero")
+	# porticina
+	m.obox((cx, 1.0, cz + a + 0.02), (1, 0, 0), UP, 0.8, 2.0, 0.05, "legno_scuro")
+
+
+def chiesa() -> tuple[House, Mesh, Mesh]:
+	"""Chiesetta bianca a navata unica con il campanile di pietra."""
+	st = Style(
+		width=7.0, depth=12.0, h_ground=6.0, h_upper=0.0, pitch_deg=32, overhang=0.5,
+		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
+		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco", floor_mat="pietra_chiara",
+		shutter_mat=None, frame_mat="pietra_chiara", log_corners=False, quoins=True,
+		balcony=False, chimney=False, door_s=0.5,
+	)
+	h = Chiesa(st).build()
+	extra, col = Mesh(), Mesh()
+	W, D, t = st.width, st.depth, st.wall_t
+	xi, zi = W / 2 - t, D / 2 - t
+	# rosone sopra la porta
+	extra.obox((0, 4.3, D / 2 + 0.03), (1, 0, 0), UP, 1.0, 1.0, 0.06, "pietra_chiara")
+	extra.obox((0, 4.3, D / 2 + 0.06), (1, 0, 0), UP, 0.75, 0.75, 0.04, "azzurro")
+	extra.obox((0, 4.3, D / 2 + 0.07), (1, 1, 0), (-1, 1, 0), 0.75, 0.75, 0.04, "azzurro")
+	# presbiterio: gradino, altare, candele e croce
+	extra.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
+	col.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
+	extra.box((-0.9, 0.2, -zi + 0.6), (0.9, 1.15, -zi + 1.3), by_normal("bianco", "pietra_chiara"))
+	col.box((-0.9, 0.2, -zi + 0.6), (0.9, 1.15, -zi + 1.3), "pietra")
+	for x in (-0.6, 0.6):
+		extra.prism_y((x, 0, -zi + 0.95), 0.04, 6, 1.15, 1.45, "crema")
+	extra.box((-0.06, 2.0, -zi), (0.06, 3.8, -zi + 0.06), "legno_scuro")
+	extra.box((-0.5, 3.1, -zi), (0.5, 3.22, -zi + 0.06), "legno_scuro")
+	# banchi ai due lati della navata
+	z = -zi + 3.0
+	while z < zi - 1.6:
+		for sx in (-1, 1):
+			x0, x1 = sorted((sx * 0.65, sx * (xi - 0.25)))
+			extra.box((x0, 0.42, z), (x1, 0.48, z + 0.4), "legno")
+			extra.box((x0, 0.48, z + 0.38), (x1, 0.95, z + 0.45), "legno_scuro")
+			for x in (x0 + 0.05, x1 - 0.1):
+				extra.box((x, 0, z), (x + 0.05, 0.42, z + 0.4), "legno_scuro")
+			col.box((x0, 0, z), (x1, 0.95, z + 0.45), "legno")
+		z += 1.05
+	campanile(extra, col, W / 2 + 1.5, -D / 2 + 1.5)
+	h.punti = {
+		"ingresso": (0.0, 0.0, D / 2 + 1.2),
+		"dentro": (0.0, 0.0, 0.5),
+	}
 	return h, extra, col
 
 
@@ -400,6 +549,8 @@ def main() -> None:
 		"casa_giulia": casa_giulia,
 		"casa_ottavio": casa_ottavio,
 		"casa_giocatore": casa_giocatore,
+		"osteria": osteria,
+		"chiesa": chiesa,
 	}
 	for name, fn in houses.items():
 		tris = save_house(name, fn())

@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
+from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
 from terreno import build_terrain  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
@@ -218,6 +218,88 @@ def cartello() -> tuple[Mesh, Mesh]:
 	return m, c
 
 
+def miniera(seed: int = 1974) -> tuple[Mesh, Mesh]:
+	"""Ingresso della vecchia miniera: sperone di roccia, portale di travi, binari e un carrello.
+
+	L'origine è sul pavimento del portale; la roccia scende sotto lo zero per
+	appoggiarsi bene anche su un pendio.
+	"""
+	rng = random.Random(seed)
+	m, c = Mesh(), Mesh()
+	# sperone di roccia: due prismi irregolari dietro al portale
+	for (cx, cz, r, h) in [(0.0, -4.2, 4.6, 6.5), (-3.2, -2.6, 2.6, 3.4), (3.4, -3.0, 2.8, 4.2)]:
+		bot, top = [], []
+		n = 7
+		for i in range(n):
+			a = math.tau * i / n
+			rr = r * rng.uniform(0.8, 1.1)
+			bot.append((cx + math.cos(a) * rr, -2.0, cz + math.sin(a) * rr))
+			top.append((cx + math.cos(a) * rr * 0.55, h * rng.uniform(0.85, 1.1), cz + math.sin(a) * rr * 0.55))
+		col = by_normal("pietra", "pietra_scura")
+		center = (cx, (h - 2.0) / 2, cz)
+		quads = [bot, top] + [[bot[i], bot[(i + 1) % n], top[(i + 1) % n], top[i]] for i in range(n)]
+		for quad in quads:
+			mid = [sum(p[k] for p in quad) / len(quad) for k in range(3)]
+			out = [mid[k] - center[k] for k in range(3)]
+			nrm = newell(quad)
+			if sum(nrm[k] * out[k] for k in range(3)) < 0:
+				quad = list(reversed(quad))
+			m.face(quad, col)
+		c.prism_y((cx, 0, cz), r * 0.8, 7, -2.0, h * 0.85, "pietra")
+	# buio della galleria e portale di travi
+	m.box((-1.0, 0.0, -1.2), (1.0, 2.3, -0.1), "nero")
+	m.box((-1.4, -0.5, -0.4), (1.4, 0.02, 0.6), "terra")
+	for x in (-1.15, 1.0):
+		m.box((x, 0, -0.15), (x + 0.15, 2.45, 0.05), "trave")
+	m.box((-1.35, 2.4, -0.2), (1.35, 2.62, 0.08), "trave")
+	# assi inchiodate di traverso: la miniera è chiusa dal 1974
+	for sign in (1, -1):
+		ang = math.atan2(1.6, 2.0) * sign
+		m.obox((0.0, 1.2, 0.1), (math.cos(ang), math.sin(ang), 0), (-math.sin(ang), math.cos(ang), 0), 2.3, 0.18, 0.04, "legno_vecchio")
+	m.obox((0.0, 1.9, 0.12), (1, 0, 0), (0, 1, 0), 2.1, 0.2, 0.04, "legno_vecchio")
+	c.box((-1.35, -0.5, -1.2), (1.35, 2.62, 0.1), "pietra")
+	# binari che escono dalla galleria
+	for z in [0.4 + i * 0.6 for i in range(8)]:
+		m.box((-0.75, 0.0, z), (0.75, 0.08, z + 0.18), "legno_vecchio")
+	for x in (-0.5, 0.45):
+		m.box((x, 0.08, -0.5), (x + 0.05, 0.14, 5.2), "ruggine")
+	# carrello rovesciato a metà, pieno di sassi
+	cx, cz = 0.0, 3.4
+	m.box((cx - 0.5, 0.3, cz - 0.7), (cx + 0.5, 0.95, cz + 0.7), by_normal("ruggine", "ferro"))
+	m.box((cx - 0.42, 0.9, cz - 0.6), (cx + 0.42, 1.0, cz + 0.6), "pietra_scura")
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			m.obox((cx + sx * 0.52, 0.2, cz + sz * 0.45), (0, 0, 1), (0, 1, 0), 0.34, 0.34, 0.06, "ferro")
+	c.box((cx - 0.55, 0, cz - 0.7), (cx + 0.55, 1.0, cz + 0.7), "ferro")
+	# cartello di pericolo
+	m.box((1.7, 0, 0.4), (1.78, 1.5, 0.48), "legno_vecchio")
+	m.box((1.45, 1.1, 0.48), (2.05, 1.5, 0.5), "giallo")
+	m.box((1.7, 1.18, 0.5), (1.78, 1.42, 0.51), "nero")
+	return m, c
+
+
+def fermata() -> tuple[Mesh, Mesh]:
+	"""Fermata della corriera: palo con il cartello tondo e una panchina di legno."""
+	m, c = Mesh(), Mesh()
+	m.box((-0.04, 0, -0.04), (0.04, 2.6, 0.04), "ferro")
+	m.prism_y((0, 0, 0), 0.32, 10, 2.2, 2.22, "giallo")
+	m.obox((0, 2.3, 0.05), (1, 0, 0), (0, 1, 0), 0.6, 0.6, 0.03, "giallo")
+	m.obox((0, 2.3, 0.07), (1, 0, 0), (0, 1, 0), 0.46, 0.18, 0.02, "azzurro")
+	m.box((-0.12, 1.3, 0.04), (0.12, 1.6, 0.08), "bianco")
+	c.box((-0.06, 0, -0.06), (0.06, 2.6, 0.06), "ferro")
+	# panchina con il tettuccio
+	x0, x1, z0, z1 = 0.6, 2.4, -0.6, -0.2
+	m.box((x0, 0.42, z0), (x1, 0.47, z1), "legno")
+	m.box((x0, 0.47, z0 - 0.05), (x1, 0.9, z0), "legno")
+	for x in (x0 + 0.05, x1 - 0.1):
+		m.box((x, 0, z0), (x + 0.06, 0.42, z1), "legno_scuro")
+	for x in (x0 - 0.05, x1 - 0.05):
+		m.box((x, 0, z0 - 0.15), (x + 0.1, 2.2, z0 - 0.05), "legno_scuro")
+	m.box((x0 - 0.2, 2.2, z0 - 0.3), (x1 + 0.2, 2.3, z1 + 0.35), by_normal("piode", "legno_scuro"))
+	c.box((x0, 0, z0 - 0.15), (x1, 0.9, z1), "legno")
+	return m, c
+
+
 def main() -> None:
 	write_palette(Path(__file__).resolve().parents[2] / "assets" / "modelli" / "palette.png")
 	OUT.mkdir(parents=True, exist_ok=True)
@@ -236,6 +318,7 @@ def main() -> None:
 	arredo = {
 		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "tiglio": tiglio,
 		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello,
+		"miniera": miniera, "fermata": fermata,
 	}
 	for name, fn in arredo.items():
 		vis, col = fn()
