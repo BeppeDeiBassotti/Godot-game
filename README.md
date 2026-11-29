@@ -23,6 +23,7 @@ Gioco in prima persona, low-poly, fatto con **Godot 4**. Una frazione di montagn
 | Spazio | Saltare |
 | E | Interagire: parlare (prova con Ernesto) o raccogliere un oggetto |
 | G | Posare l'oggetto che hai in mano (o l'ultimo raccolto) |
+| F | Serratura della porta o del contenitore guardato: chiudi/apri a chiave, scassina (grimaldello in mano) o forza (piccone, accetta, martello in mano) |
 | Tab | Apre/chiude l'inventario: caselle, peso, cosa tenere nella mano principale e in quella secondaria, zaino |
 | Q / rotellina | Cambia l'oggetto nella mano principale |
 | Clic sinistro | Usa l'oggetto in mano (sparare, colpire, mangiare) |

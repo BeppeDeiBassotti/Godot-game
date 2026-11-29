@@ -90,6 +90,8 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 
 | Cambiamento | Unica porta |
 | --- | --- |
+| Una serratura si chiude, si apre o si rompe | `LockRegistry.set_locked()` / `break_lock()` (in `WorldState.locks`), con le regole di `LockRules` |
+| Un rumore che gli NPC possono sentire | `WorldState.make_noise()` (ricordo via `RumorBus.report()` per chi è nel raggio) |
 | Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
 | Un personaggio impugna un oggetto o si mette lo zaino | `AgentState.equip()` / `AgentState.unequip()` |
 | Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |
