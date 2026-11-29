@@ -107,6 +107,14 @@ func play_action(action: StringName, speed: float = 1.0) -> float:
 	return anim.get_animation(action).length / speed
 
 
+## Ferma un'azione in loop (es. &"armeggiare") e torna alla locomozione.
+func stop_action() -> void:
+	if _action == &"":
+		return
+	_action = &""
+	anim.speed_scale = 1.0
+
+
 func is_playing_action() -> bool:
 	return _action != &""
 

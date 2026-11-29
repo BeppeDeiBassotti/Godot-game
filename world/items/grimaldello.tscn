@@ -1,0 +1,59 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_pickup"]
+[ext_resource type="Resource" path="res://data/items/grimaldello.tres" id="2_def"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.03, 0.012, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_0"]
+albedo_color = Color(0.42, 0.4, 0.37, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Box_0"]
+material = SubResource("Mat_0")
+size = Vector3(0.004, 0.004, 0.11)
+
+[sub_resource type="BoxMesh" id="Box_1"]
+material = SubResource("Mat_0")
+size = Vector3(0.004, 0.012, 0.004)
+
+[sub_resource type="BoxMesh" id="Box_2"]
+material = SubResource("Mat_0")
+size = Vector3(0.004, 0.004, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.6, 0.52, 0.38, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Box_3"]
+material = SubResource("Mat_1")
+size = Vector3(0.022, 0.01, 0.016)
+
+[node name="Grimaldello" type="RigidBody3D"]
+mass = 0.1
+script = ExtResource("1_pickup")
+definition = ExtResource("2_def")
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Forma" type="Node3D" parent="."]
+
+[node name="Ferretto1" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006, 0, 0)
+mesh = SubResource("Box_0")
+
+[node name="Punta1" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006, -0.004, -0.055)
+mesh = SubResource("Box_1")
+
+[node name="Ferretto2" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.006, 0, 0.01)
+mesh = SubResource("Box_2")
+
+[node name="Spago" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+mesh = SubResource("Box_3")

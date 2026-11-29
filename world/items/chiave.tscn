@@ -1,0 +1,44 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_pickup"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.04, 0.01, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_0"]
+albedo_color = Color(0.72, 0.58, 0.3, 1)
+metallic = 0.6
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Box_0"]
+material = SubResource("Mat_0")
+size = Vector3(0.04, 0.008, 0.035)
+
+[sub_resource type="BoxMesh" id="Box_1"]
+material = SubResource("Mat_0")
+size = Vector3(0.008, 0.008, 0.07)
+
+[sub_resource type="BoxMesh" id="Box_2"]
+material = SubResource("Mat_0")
+size = Vector3(0.008, 0.016, 0.014)
+
+[node name="Chiave" type="RigidBody3D"]
+mass = 0.05
+script = ExtResource("1_pickup")
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape")
+
+[node name="Forma" type="Node3D" parent="."]
+
+[node name="Anello" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.035)
+mesh = SubResource("Box_0")
+
+[node name="Fusto" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.015)
+mesh = SubResource("Box_1")
+
+[node name="Mappa" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.008, -0.04)
+mesh = SubResource("Box_2")

@@ -27,6 +27,9 @@ var display_name: String:
 
 func _ready() -> void:
 	add_to_group(&"pickup")
+	# Scene condivise (es. chiave.tscn) prendono il tipo dall'oggetto posato.
+	if definition == null and instance != null:
+		definition = instance.definition
 	if definition == null:
 		push_warning("%s: Pickup senza ItemDefinition" % name)
 

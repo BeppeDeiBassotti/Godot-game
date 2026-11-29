@@ -35,6 +35,8 @@ var secrets: Array[Secret] = []
 var phrase_book: PhraseBook
 ## La parte comune col giocatore: id e inventario (vedi AgentState).
 var agent: AgentState
+## Chiavi sparite di cui si è già accorto (uid -> true): vedi LockRules.newly_noticed().
+var noticed_missing_keys: Dictionary = {}
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente

@@ -17,6 +17,8 @@ extends Resource
 @export var initial_relationships: Dictionary = {}
 ## Frasi dell'NPC. Se vuoto usa solo il frasario comune (data/dialogue/base_phrases.tres).
 @export var phrase_book: PhraseBook
+## Oggetti che ha addosso all'inizio (es. le chiavi di casa).
+@export var starting_items: Array[ItemDefinition] = []
 
 @export_group("Aspetto")
 ## Colori del corpo low-poly (actors/character/character_model.tscn).

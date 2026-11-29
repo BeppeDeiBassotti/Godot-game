@@ -40,6 +40,7 @@ func _ready() -> void:
 	character_id = definition.id
 	mind = NpcMind.from_definition(definition)
 	agent = mind.agent  # inventario condiviso tra mente e corpo
+	starting_items = definition.starting_items  # es. le chiavi di casa
 	super._ready()
 	_nav = NavigationAgent3D.new()
 	_nav.path_desired_distance = 0.6

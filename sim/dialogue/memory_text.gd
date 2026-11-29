@@ -14,6 +14,9 @@ const VERBS := {
 	&"went_to": "hanno visto {s} andare verso {o}",
 	&"lied_about": "{s} ha mentito su {o}",
 	&"gave": "{s} ha regalato {o}{luogo}",
+	&"missing_key": "{s} non trova più la {o}",
+	&"forced_lock": "{s} ha forzato la serratura{luogo}",
+	&"picked_lock": "{s} armeggiava con la serratura{luogo}",
 }
 
 
