@@ -1,0 +1,41 @@
+class_name MemoryText
+extends RefCounted
+## Trasforma un ricordo (Memory) in una frase da dire, per raccontare le voci
+## nel dialogo: "il forestiero ha parlato con Ernesto in piazza".
+## Logica pura: i nomi arrivano da fuori (id -> nome visibile).
+
+## Come si dice ogni verbo. {s} = chi, {o} = cosa/chi, {luogo} = " in piazza" o "".
+## Un verbo nuovo usato con RumorBus.make_fact() va aggiunto qui.
+const VERBS := {
+	&"talked_to": "{s} ha parlato con {o}{luogo}",
+	&"insulted": "{s} ha insultato {o}{luogo}",
+	&"took": "{s} ha preso {o}{luogo}",
+	&"stole": "{s} ha rubato {o}{luogo}",
+	&"went_to": "hanno visto {s} andare verso {o}",
+	&"lied_about": "{s} ha mentito su {o}",
+	&"gave": "{s} ha regalato {o}{luogo}",
+}
+
+
+## `names`: id -> nome da mostrare (gli NPC). Il giocatore è sempre "il forestiero".
+static func describe(m: Memory, names: Dictionary) -> String:
+	var template: String = VERBS.get(m.verb, "{s} e {o}: qualcosa è successo{luogo}")
+	var place := "" if m.place == &"" else " (%s)" % pretty(m.place)
+	return template.format({
+		"s": name_of(m.subject, names),
+		"o": name_of(m.object, names),
+		"luogo": place,
+	})
+
+
+static func name_of(id: StringName, names: Dictionary) -> String:
+	if id == AgentState.PLAYER_ID:
+		return "il forestiero"
+	if names.has(id):
+		return String(names[id])
+	return pretty(id)
+
+
+## &"casa_ernesto" -> "casa ernesto"
+static func pretty(id: StringName) -> String:
+	return String(id).replace("_", " ")

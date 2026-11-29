@@ -20,6 +20,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Durante un dialogo (o un'altra interfaccia che blocca i comandi) mirino e suggerimenti spariscono.
+	var locked: bool = _player != null and _player.has_method("controls_locked") and _player.controls_locked()
+	visible = not locked
+	if locked:
+		return
 	if _message_left > 0.0:
 		_message_left -= delta
 		hint.text = _message

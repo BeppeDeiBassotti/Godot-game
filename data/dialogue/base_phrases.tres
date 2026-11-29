@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="PhraseBook" load_steps=40 format=3]
+[gd_resource type="Resource" script_class="PhraseBook" load_steps=63 format=3]
 
 [ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_0pdjw"]
 [ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_lj1vu"]
@@ -669,6 +669,140 @@ min_axis = 0.0
 max_axis = 100.0
 weight = 1.0
 
+[sub_resource type="Resource" id="Resource_dlg0"]
+script = ExtResource("1_0pdjw")
+situation = &"come_va"
+text = "Non mi lamento. Qui si tira avanti."
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg1"]
+script = ExtResource("1_0pdjw")
+situation = &"come_va"
+text = "Bene, bene! Oggi mi sento come un ragazzino."
+min_satisfaction = 75.0
+
+[sub_resource type="Resource" id="Resource_dlg2"]
+script = ExtResource("1_0pdjw")
+situation = &"come_va"
+text = "Come vuole che vada. Male, va."
+max_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg3"]
+script = ExtResource("1_0pdjw")
+situation = &"come_va"
+text = "Meglio, da quando c'è qualcuno con cui scambiare due parole."
+min_affection = 30.0
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg4"]
+script = ExtResource("1_0pdjw")
+situation = &"cosa_fai"
+text = "Non vede? Sto {azione}."
+
+[sub_resource type="Resource" id="Resource_dlg5"]
+script = ExtResource("1_0pdjw")
+situation = &"cosa_fai"
+text = "Eh, sto {azione}. Qualcuno lo deve pur fare."
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg6"]
+script = ExtResource("1_0pdjw")
+situation = &"cosa_fai"
+text = "Fatti miei."
+max_affection = -20.0
+
+[sub_resource type="Resource" id="Resource_dlg7"]
+script = ExtResource("1_0pdjw")
+situation = &"voce"
+text = "Ho sentito dire che {voce}. Ma io non le ho detto niente."
+
+[sub_resource type="Resource" id="Resource_dlg8"]
+script = ExtResource("1_0pdjw")
+situation = &"voce"
+text = "Non lo dica in giro, ma {voce}."
+min_affection = 10.0
+
+[sub_resource type="Resource" id="Resource_dlg9"]
+script = ExtResource("1_0pdjw")
+situation = &"voce"
+text = "In paese si dice che {voce}. Sarà vero? Mah."
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg10"]
+script = ExtResource("1_0pdjw")
+situation = &"niente_voci"
+text = "Novità? Qui? Niente, come sempre."
+
+[sub_resource type="Resource" id="Resource_dlg11"]
+script = ExtResource("1_0pdjw")
+situation = &"niente_voci"
+text = "Se anche sapessi qualcosa, non lo verrei a dire a lei."
+max_affection = -10.0
+
+[sub_resource type="Resource" id="Resource_dlg12"]
+script = ExtResource("1_0pdjw")
+situation = &"niente_voci"
+text = "Le novità le sa la nebbia, mica io."
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg13"]
+script = ExtResource("1_0pdjw")
+situation = &"confidenza"
+text = "Mh. Va bene, ma resti tra noi. Ci sono cose, qui, di cui non si parla."
+
+[sub_resource type="Resource" id="Resource_dlg14"]
+script = ExtResource("1_0pdjw")
+situation = &"confidenza"
+text = "Ormai lei è quasi uno del paese. Chieda pure."
+min_affection = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg15"]
+script = ExtResource("1_0pdjw")
+situation = &"offeso"
+text = "Come si permette?"
+
+[sub_resource type="Resource" id="Resource_dlg16"]
+script = ExtResource("1_0pdjw")
+situation = &"offeso"
+text = "Ah, sì? Allora siamo in due."
+max_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg17"]
+script = ExtResource("1_0pdjw")
+situation = &"offeso"
+text = "Questa non me l'aspettavo. Da lei, poi."
+min_affection = 20.0
+
+[sub_resource type="Resource" id="Resource_dlg18"]
+script = ExtResource("1_0pdjw")
+situation = &"congedo"
+text = "Arrivederci."
+
+[sub_resource type="Resource" id="Resource_dlg19"]
+script = ExtResource("1_0pdjw")
+situation = &"congedo"
+text = "Vada, vada. E stia attento quando scende la nebbia."
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_dlg20"]
+script = ExtResource("1_0pdjw")
+situation = &"congedo"
+text = "Torni presto, eh!"
+min_affection = 20.0
+
+[sub_resource type="Resource" id="Resource_dlg21"]
+script = ExtResource("1_0pdjw")
+situation = &"congedo"
+text = "Finalmente."
+max_affection = -20.0
+
+[sub_resource type="Resource" id="Resource_dlg22"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "Ancora lei. Non ho dimenticato quello che mi ha detto."
+remembers_verb = &"insulted"
+max_affection = 10.0
+
 [resource]
 script = ExtResource("2_lj1vu")
-lines = Array[ExtResource("1_0pdjw")]([SubResource("Resource_u3o7r"), SubResource("Resource_aaxhx"), SubResource("Resource_op8x3"), SubResource("Resource_s406h"), SubResource("Resource_ejvj6"), SubResource("Resource_j3o0a"), SubResource("Resource_rup01"), SubResource("Resource_v5sqg"), SubResource("Resource_2fc8n"), SubResource("Resource_y7tiw"), SubResource("Resource_e6ko3"), SubResource("Resource_64ibc"), SubResource("Resource_pi8r4"), SubResource("Resource_5k4v7"), SubResource("Resource_gb33t"), SubResource("Resource_y6emy"), SubResource("Resource_6mr1a"), SubResource("Resource_kkeku"), SubResource("Resource_oqb5x"), SubResource("Resource_din3f"), SubResource("Resource_35jvv"), SubResource("Resource_m7rh4"), SubResource("Resource_hv7gs"), SubResource("Resource_vm7kc"), SubResource("Resource_yhsfw"), SubResource("Resource_0575p"), SubResource("Resource_frefk"), SubResource("Resource_wkpna"), SubResource("Resource_lscu7"), SubResource("Resource_7ixlt"), SubResource("Resource_4msyp"), SubResource("Resource_v78mb"), SubResource("Resource_s0plq"), SubResource("Resource_gk4hc"), SubResource("Resource_ouyt7"), SubResource("Resource_kgmdp"), SubResource("Resource_5n6py")])
+lines = Array[ExtResource("1_0pdjw")]([SubResource("Resource_u3o7r"), SubResource("Resource_aaxhx"), SubResource("Resource_op8x3"), SubResource("Resource_s406h"), SubResource("Resource_ejvj6"), SubResource("Resource_j3o0a"), SubResource("Resource_rup01"), SubResource("Resource_v5sqg"), SubResource("Resource_2fc8n"), SubResource("Resource_y7tiw"), SubResource("Resource_e6ko3"), SubResource("Resource_64ibc"), SubResource("Resource_pi8r4"), SubResource("Resource_5k4v7"), SubResource("Resource_gb33t"), SubResource("Resource_y6emy"), SubResource("Resource_6mr1a"), SubResource("Resource_kkeku"), SubResource("Resource_oqb5x"), SubResource("Resource_din3f"), SubResource("Resource_35jvv"), SubResource("Resource_m7rh4"), SubResource("Resource_hv7gs"), SubResource("Resource_vm7kc"), SubResource("Resource_yhsfw"), SubResource("Resource_0575p"), SubResource("Resource_frefk"), SubResource("Resource_wkpna"), SubResource("Resource_lscu7"), SubResource("Resource_7ixlt"), SubResource("Resource_4msyp"), SubResource("Resource_v78mb"), SubResource("Resource_s0plq"), SubResource("Resource_gk4hc"), SubResource("Resource_ouyt7"), SubResource("Resource_kgmdp"), SubResource("Resource_5n6py"), SubResource("Resource_dlg0"), SubResource("Resource_dlg1"), SubResource("Resource_dlg2"), SubResource("Resource_dlg3"), SubResource("Resource_dlg4"), SubResource("Resource_dlg5"), SubResource("Resource_dlg6"), SubResource("Resource_dlg7"), SubResource("Resource_dlg8"), SubResource("Resource_dlg9"), SubResource("Resource_dlg10"), SubResource("Resource_dlg11"), SubResource("Resource_dlg12"), SubResource("Resource_dlg13"), SubResource("Resource_dlg14"), SubResource("Resource_dlg15"), SubResource("Resource_dlg16"), SubResource("Resource_dlg17"), SubResource("Resource_dlg18"), SubResource("Resource_dlg19"), SubResource("Resource_dlg20"), SubResource("Resource_dlg21"), SubResource("Resource_dlg22")])

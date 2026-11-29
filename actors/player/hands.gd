@@ -383,14 +383,18 @@ func _build_hud() -> void:
 	_label.anchor_top = 1.0
 	_label.anchor_bottom = 1.0
 	_label.offset_left = -420.0
-	_label.offset_top = -90.0
-	_label.offset_right = -24.0
-	_label.offset_bottom = -20.0
+	_label.offset_top = -60.0
+	_label.offset_right = -16.0
+	_label.offset_bottom = -12.0
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_label.add_theme_font_size_override("font_size", 20)
+	# Cresce verso sinistra e verso l'alto: un testo lungo non esce dallo schermo.
+	_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_label.add_theme_font_size_override("font_size", 13)
+	_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_label.add_theme_constant_override("outline_size", 6)
+	_label.add_theme_constant_override("outline_size", 4)
 	layer.add_child(_label)
 
 
