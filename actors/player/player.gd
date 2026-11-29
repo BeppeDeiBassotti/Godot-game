@@ -1,7 +1,7 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere, G posare, Esc libera il mouse.
+## Spazio saltare, E interagire/raccogliere, G posare, Tab inventario, Esc libera il mouse.
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -13,6 +13,22 @@ signal interacted(target: Node)
 @onready var head: Node3D = $Head
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 
+var _locks: Dictionary = {}  # sorgente -> true (es. &"inventario", &"dialogo")
+
+
+## Blocca i comandi (movimento, visuale, interazione) finché almeno una sorgente
+## li tiene bloccati; il mouse è libero per l'interfaccia. Usato da inventario e dialoghi.
+func lock_controls(source: StringName, locked: bool) -> void:
+	if locked:
+		_locks[source] = true
+	else:
+		_locks.erase(source)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if controls_locked() else Input.MOUSE_MODE_CAPTURED
+
+
+func controls_locked() -> bool:
+	return not _locks.is_empty()
+
 
 func _ready() -> void:
 	super._ready()
@@ -22,6 +38,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if controls_locked():
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
@@ -38,12 +56,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	# Il cervello del giocatore: trasforma i tasti in intenzioni per Character.
-	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	move_input = transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
-	wants_sprint = Input.is_action_pressed("sprint")
-	wants_crouch = Input.is_action_pressed("crouch")
-	if Input.is_action_just_pressed("jump"):
-		jump()
+	if controls_locked():
+		move_input = Vector3.ZERO
+		wants_sprint = false
+		wants_crouch = false
+	else:
+		var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		move_input = transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
+		wants_sprint = Input.is_action_pressed("sprint")
+		wants_crouch = Input.is_action_pressed("crouch")
+		if Input.is_action_just_pressed("jump"):
+			jump()
 	super._physics_process(delta)
 	var eye := crouch_eye_height if is_crouching else stand_eye_height
 	if is_busy():

@@ -36,6 +36,7 @@ func _ready() -> void:
 	agent = mind.agent  # inventario condiviso tra mente e corpo
 	super._ready()
 	mind.action_changed.connect(_on_action_changed)
+	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
@@ -155,3 +156,10 @@ func _update_label(delta: float) -> void:
 		return
 	var doing := mind.current.display_name if mind.current != null else "..."
 	label.text = "%s\n%s" % [mind.display_name, doing]
+
+
+## Come il giocatore: ciò che raccoglie lo tiene in mano, se la mano è libera
+## (Ernesto torna dal bosco con la legna in mano).
+func _on_picked_up(item: ItemInstance) -> void:
+	if equipped == null and slot_of(item) == &"":
+		equip(item, AgentState.SLOT_MAIN)

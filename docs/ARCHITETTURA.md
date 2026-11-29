@@ -90,7 +90,8 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 
 | Cambiamento | Unica porta |
 | --- | --- |
-| Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` |
+| Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
+| Un personaggio impugna un oggetto o si mette lo zaino | `AgentState.equip()` / `AgentState.unequip()` |
 | Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |
 | Un NPC cambia luogo | `WorldState.set_npc_place()` |
 | Il tempo scorre | `GameClock` |
