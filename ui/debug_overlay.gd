@@ -1,24 +1,59 @@
 extends CanvasLayer
-## Modalità debug (F3): orologio, bisogni, azione corrente e punteggi utility
-## di ogni NPC, più gli indicatori del paese. Solo per sviluppo.
+## Modalità debug (F3): strumento di design, solo per sviluppo.
+## F3 passa da una modalità all'altra:
+##   COMPATTA (all'avvio): orologio e una riga per NPC, piccola, in alto a sinistra;
+##   COMPLETA: bisogni, punteggi utility, inventari e animazioni;
+##   NASCOSTA.
 ## TODO(milestone 2): grafo delle relazioni e memorie sopra la testa degli NPC.
 
+enum Mode { COMPATTA, COMPLETA, NASCOSTA }
+
+var mode: Mode = Mode.COMPATTA
+
+@onready var panel: PanelContainer = $Panel
 @onready var label: Label = $Panel/Label
 
 
 func _ready() -> void:
-	visible = OS.is_debug_build()
+	mode = Mode.COMPATTA if OS.is_debug_build() else Mode.NASCOSTA
+	_apply_mode()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_debug"):
-		visible = not visible
+		mode = ((mode + 1) % Mode.size()) as Mode
+		_apply_mode()
+
+
+func _apply_mode() -> void:
+	visible = mode != Mode.NASCOSTA
+	# Riduce il pannello alla dimensione del testo nuovo.
+	panel.reset_size()
 
 
 func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var lines: PackedStringArray = []
+	if mode == Mode.COMPATTA:
+		_compact(lines)
+	else:
+		_full(lines)
+	var text := "\n".join(lines)
+	if text != label.text:
+		label.text = text
+		panel.reset_size()
+
+
+func _compact(lines: PackedStringArray) -> void:
+	lines.append("%s  x%.0f" % [GameClock.time.formatted(), GameClock.speed])
+	for mind: NpcMind in WorldState.minds.values():
+		var doing := mind.current.display_name if mind.current != null else "-"
+		lines.append("%s: %s · umore %.0f · affetto %.0f" % [mind.display_name.get_slice(" ", 0), doing, mind.satisfaction, mind.affection_for(AgentState.PLAYER_ID)])
+	lines.append("F3 dettagli")
+
+
+func _full(lines: PackedStringArray) -> void:
 	lines.append("%s   (velocità x%.0f)" % [GameClock.time.formatted(), GameClock.speed])
 	lines.append("Coesione %.0f   Verità emersa %.0f" % [WorldState.cohesion(), WorldState.truth_emerged()])
 	var player := get_tree().get_first_node_in_group(&"player") as Character
@@ -33,7 +68,12 @@ func _process(_delta: float) -> void:
 		lines.append("")
 		var doing := mind.current.display_name if mind.current != null else "-"
 		lines.append("[%s] %s -> %s  (ora @%s)" % [mind.display_name, doing, mind.current_target, WorldState.npc_places.get(mind.npc_id, &"")])
-		lines.append("  soddisfazione: %.0f  (tende a %.0f)   affetto verso di te: %.0f" % [mind.satisfaction, mind.satisfaction_target(), mind.relationship_with(&"player").affection])
+		var cooldown := ""
+		if mind.last_player_affection_gain >= 0.0:
+			var left := PlayerTalk.AFFECTION_COOLDOWN_HOURS - (GameClock.time.total_hours - mind.last_player_affection_gain)
+			if left > 0.0:
+				cooldown = " (prossimo aumento tra %.0f min di gioco)" % (left * 60.0)
+		lines.append("  soddisfazione %.0f (tende a %.0f) · affetto %.0f%s" % [mind.satisfaction, mind.satisfaction_target(), mind.affection_for(AgentState.PLAYER_ID), cooldown])
 		var needs: PackedStringArray = []
 		for n: Need in mind.needs.values():
 			needs.append("%s %.0f" % [n.id, n.value])
@@ -46,7 +86,6 @@ func _process(_delta: float) -> void:
 		var body: Character = bodies.get(mind.npc_id)
 		if body != null and body.inventory != null:
 			var anim_name: StringName = body.model.anim.assigned_animation if body.model != null else &""
-			lines.append("  inventario: %s   animazione: %s" % [body.inventory.summary(), anim_name])
+			lines.append("  inventario: %s · animazione: %s" % [body.inventory.summary(), anim_name])
 	lines.append("")
 	lines.append("F3 nascondi · E raccogli/parla · G posa · Esc libera il mouse")
-	label.text = "\n".join(lines)

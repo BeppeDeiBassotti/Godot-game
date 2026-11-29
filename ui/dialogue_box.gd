@@ -1,0 +1,191 @@
+class_name DialogueBox
+extends CanvasLayer
+## Finestra di dialogo con un NPC, in stile gioco di ruolo: il giocatore si
+## ferma e guarda l'NPC, in basso compaiono il nome, la battuta dell'NPC e le
+## risposte numerate. Si sceglie col mouse o coi tasti 1–9; Esc chiude.
+##
+## Qui c'è solo la presentazione: la conversazione è DialogueSession (sim/),
+## le risposte possibili sono in data/dialogue/scelte_base.tres.
+
+const SCENE_PATH := "res://ui/dialogue_box.tscn"
+const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
+## Caratteri al secondo con cui compare la battuta dell'NPC.
+const TYPE_SPEED := 70.0
+## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
+const MAX_DISTANCE := 4.0
+
+var session: DialogueSession
+var npc: Node3D
+var player: Node3D
+var _choices: Array[DialogueChoice] = []
+var _typing := false
+
+@onready var root: Control = $Root
+@onready var name_label: Label = $Root/Panel/Margin/VBox/Nome
+@onready var line_label: Label = $Root/Panel/Margin/VBox/Battuta
+@onready var choices_box: VBoxContainer = $Root/Panel/Margin/VBox/Scelte
+@onready var hint_label: Label = $Root/Panel/Margin/VBox/Aiuto
+
+
+## Apre il dialogo con `p_npc` (un nodo con `mind`, actors/npc/npc.gd).
+## Crea la finestra la prima volta che serve: non va messa a mano nelle scene.
+static func open_for(p_npc: Node3D, p_player: Node) -> void:
+	var tree := p_npc.get_tree()
+	var box := tree.get_first_node_in_group(&"dialogue_box") as DialogueBox
+	if box == null:
+		box = (load(SCENE_PATH) as PackedScene).instantiate() as DialogueBox
+		tree.current_scene.add_child(box)
+	box.start(p_npc, p_player as Node3D)
+
+
+func _ready() -> void:
+	add_to_group(&"dialogue_box")
+	root.visible = false
+
+
+func is_open() -> bool:
+	return session != null
+
+
+func start(p_npc: Node3D, p_player: Node3D) -> void:
+	if is_open() or p_npc == null or p_player == null:
+		return
+	npc = p_npc
+	player = p_player
+	var mind: NpcMind = npc.mind
+	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names())
+	_report_facts()
+	if player.has_method("lock_controls"):
+		player.lock_controls(&"dialogo", true)
+	npc.begin_conversation(player)
+	name_label.text = mind.display_name
+	root.visible = true
+	_show_line()
+
+
+func close() -> void:
+	if not is_open():
+		return
+	session = null
+	root.visible = false
+	if is_instance_valid(npc):
+		npc.end_conversation()
+	if is_instance_valid(player):
+		if player.has_method("face_point"):
+			player.face_point(null)
+		if player.has_method("lock_controls"):
+			player.lock_controls(&"dialogo", false)
+	npc = null
+
+
+func choose(index: int) -> void:
+	if not is_open() or _typing:
+		return
+	if session.over:
+		close()
+		return
+	if index < 0 or index >= _choices.size():
+		return
+	session.choose(_choices[index], WorldState.make_context(), WorldState.rng)
+	_report_facts()
+	_show_line()
+
+
+func _process(delta: float) -> void:
+	if not is_open():
+		return
+	if not is_instance_valid(npc) or not is_instance_valid(player) \
+			or npc.global_position.distance_to(player.global_position) > MAX_DISTANCE:
+		close()
+		return
+	if player.has_method("face_point"):
+		player.face_point(npc.head_position())
+	if _typing:
+		var total := line_label.get_total_character_count()
+		line_label.visible_characters = mini(total, line_label.visible_characters + maxi(1, int(TYPE_SPEED * delta)))
+		if line_label.visible_characters >= total:
+			_finish_typing()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_open():
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+		return
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	var n := -1
+	if key.keycode >= KEY_1 and key.keycode <= KEY_9:
+		n = key.keycode - KEY_1
+	elif key.keycode >= KEY_KP_1 and key.keycode <= KEY_KP_9:
+		n = key.keycode - KEY_KP_1
+	elif key.keycode == KEY_SPACE or key.keycode == KEY_ENTER or key.keycode == KEY_E:
+		if _typing:
+			_finish_typing()
+		elif session.over:
+			close()
+		get_viewport().set_input_as_handled()
+		return
+	if n < 0:
+		return
+	get_viewport().set_input_as_handled()
+	if _typing:
+		_finish_typing()
+	else:
+		choose(n)
+
+
+## Mostra la battuta dell'NPC lettera per lettera; le risposte arrivano alla fine.
+func _show_line() -> void:
+	line_label.text = "«%s»" % session.npc_line
+	line_label.visible_characters = 0
+	_typing = true
+	for c in choices_box.get_children():
+		choices_box.remove_child(c)
+		c.queue_free()
+	hint_label.text = "Spazio: salta"
+
+
+func _finish_typing() -> void:
+	if not _typing:
+		return
+	_typing = false
+	line_label.visible_characters = -1
+	_choices = session.available_choices()
+	var labels: PackedStringArray = []
+	for c in _choices:
+		labels.append(PlayerTalk.fill(c.text, session.mind, WorldState.make_context().hour))
+	if session.over or labels.is_empty():
+		labels = ["(Fine)"]
+		session.over = true
+	for i in labels.size():
+		var b := Button.new()
+		b.text = "%d.  %s" % [i + 1, labels[i]]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override(&"font_size", 15)
+		b.add_theme_color_override(&"font_color", Color(0.85, 0.82, 0.74))
+		b.add_theme_color_override(&"font_hover_color", Color(1.0, 0.85, 0.45))
+		b.pressed.connect(choose.bind(i))
+		choices_box.add_child(b)
+	hint_label.text = "1–%d o clic: rispondi · Esc: chiudi" % labels.size()
+
+
+func _report_facts() -> void:
+	var place: StringName = WorldState.npc_places.get(session.mind.npc_id, &"")
+	for fact in session.take_facts():
+		fact.place = place
+		# TODO(milestone 3): testimoni = chi è vicino e sente (percezione), non solo l'NPC.
+		var witnesses: Array[StringName] = [session.mind.npc_id]
+		RumorBus.report(fact, witnesses)
+
+
+func _names() -> Dictionary:
+	var names := {}
+	for mind: NpcMind in WorldState.minds.values():
+		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
+	return names

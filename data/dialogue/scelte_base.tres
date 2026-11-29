@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="DialogueMenu" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_menu.gd" id="2_menu"]
+
+[sub_resource type="Resource" id="Resource_come_va"]
+script = ExtResource("1_choice")
+id = &"come_va"
+text = "Come va?"
+reply_situation = &"come_va"
+reply = 1
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_cosa_fai"]
+script = ExtResource("1_choice")
+id = &"cosa_fai"
+text = "Cosa sta facendo?"
+reply_situation = &"cosa_fai"
+
+[sub_resource type="Resource" id="Resource_novita"]
+script = ExtResource("1_choice")
+id = &"novita"
+text = "Novità in paese?"
+reply_situation = &"niente_voci"
+reply = 2
+
+[sub_resource type="Resource" id="Resource_paese"]
+script = ExtResource("1_choice")
+id = &"paese"
+text = "Mi racconti un po' di questo posto."
+reply_situation = &"chiacchiera"
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_personale"]
+script = ExtResource("1_choice")
+id = &"personale"
+text = "Posso chiederle una cosa personale?"
+reply_situation = &"confidenza"
+min_affection = 15.0
+trust_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_insulto"]
+script = ExtResource("1_choice")
+id = &"insulto"
+text = "Sa che lei mi sta proprio antipatico?"
+reply_situation = &"offeso"
+affection_delta = -8.0
+trust_delta = -3.0
+fact_verb = &"insulted"
+fact_weight = -40.0
+
+[sub_resource type="Resource" id="Resource_arrivederci"]
+script = ExtResource("1_choice")
+id = &"arrivederci"
+text = "Arrivederci."
+reply_situation = &"congedo"
+ends_dialogue = true
+
+[sub_resource type="Resource" id="Resource_lascia_stare"]
+script = ExtResource("1_choice")
+id = &"lascia_stare"
+text = "(Lascialo stare)"
+reply_situation = &"occupato"
+when = 1
+ends_dialogue = true
+
+[resource]
+script = ExtResource("2_menu")
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_come_va"), SubResource("Resource_cosa_fai"), SubResource("Resource_novita"), SubResource("Resource_paese"), SubResource("Resource_personale"), SubResource("Resource_insulto"), SubResource("Resource_arrivederci"), SubResource("Resource_lascia_stare")])
