@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"zaino"
+display_name = "Zaino"
+description = "Un vecchio zaino di tela con le cinghie di cuoio. Indossato, fa portare molte più cose."
+weight = 1.2
+scene_path = "res://world/items/zaino.tscn"
+tags = Array[StringName]([&"zaino", &"contenitore"])
+extra_slots = 12
+extra_weight = 15.0

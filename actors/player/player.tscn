@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://actors/character/character_model.tscn" id="2_model"]
 [ext_resource type="Script" path="res://actors/player/hands.gd" id="3_hands"]
+[ext_resource type="PackedScene" path="res://ui/inventory_screen.tscn" id="4_inv"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -33,3 +34,5 @@ target_position = Vector3(0, 0, -2.5)
 
 [node name="Mani" type="Node3D" parent="Head/Camera3D"]
 script = ExtResource("3_hands")
+
+[node name="Inventario" parent="." instance=ExtResource("4_inv")]

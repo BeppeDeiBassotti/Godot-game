@@ -42,6 +42,7 @@ var _item: ItemInstance
 var _camera: Camera3D
 var _label: Label
 var _marks: Array[Node3D] = []
+var _off_view: Node3D
 
 
 func _ready() -> void:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_character = n as Character
 	if _character != null:
 		_character.equipped_changed.connect(_on_equipped_changed)
+		_character.equipment_changed.connect(_on_equipment_changed)
 		_character.picked_up.connect(_on_picked_up)
 	_ensure_action(&"attack", _mouse(MOUSE_BUTTON_LEFT))
 	_ensure_action(&"reload", _key(KEY_R))
@@ -145,7 +147,11 @@ func cycle(step: int) -> void:
 	if _character == null or _busy > 0.0:
 		return
 	var choices: Array = [null]
-	choices.append_array(_character.inventory.items)
+	for it in _character.inventory.items:
+		# salta ciò che è già nella mano secondaria o sulla schiena (zaino)
+		var where := _character.slot_of(it)
+		if where == &"" or where == AgentState.SLOT_MAIN:
+			choices.append(it)
 	var i := choices.find(_character.equipped)
 	_character.equip(choices[posmod(i + step, choices.size())])
 
@@ -158,9 +164,37 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 	hold(load(path), item)
 
 
+## La mano secondaria si limita a mostrare l'oggetto a sinistra (non si usa ancora).
+## TODO(milestone 4): usare l'oggetto della mano secondaria (lanterna, scudo...).
+func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
+	if slot != AgentState.SLOT_OFF:
+		return
+	if _off_view != null:
+		_off_view.queue_free()
+		_off_view = null
+	var path := _scene_path(item)
+	if path == "":
+		return
+	var sample := (load(path) as PackedScene).instantiate()
+	var holder := sample.get_node_or_null("Modello") as Node3D
+	var model_path := holder.scene_file_path if holder != null else ""
+	sample.free()
+	if model_path == "":
+		return
+	var model := (load(model_path) as PackedScene).instantiate() as Node3D
+	_off_view = Node3D.new()
+	_off_view.name = "ManoSecondaria"
+	# la posa della mano destra, specchiata a sinistra
+	_off_view.transform = Transform3D(Basis.from_euler(Vector3(0.2, -0.4, 0.0)), Vector3(-0.24, -0.22, -0.45))
+	add_child(_off_view)
+	_off_view.add_child(model)
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 ## Appena raccolto un oggetto, se le mani sono vuote lo si impugna.
 func _on_picked_up(item: ItemInstance) -> void:
-	if _character.equipped == null:
+	if _character.equipped == null and _character.slot_of(item) == &"":
 		_character.equip(item)
 	else:
 		_refresh_hud()
@@ -383,14 +417,18 @@ func _build_hud() -> void:
 	_label.anchor_top = 1.0
 	_label.anchor_bottom = 1.0
 	_label.offset_left = -420.0
-	_label.offset_top = -90.0
-	_label.offset_right = -24.0
-	_label.offset_bottom = -20.0
+	_label.offset_top = -60.0
+	_label.offset_right = -16.0
+	_label.offset_bottom = -12.0
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_label.add_theme_font_size_override("font_size", 20)
+	# Cresce verso sinistra e verso l'alto: un testo lungo non esce dallo schermo.
+	_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_label.add_theme_font_size_override("font_size", 13)
+	_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_label.add_theme_constant_override("outline_size", 6)
+	_label.add_theme_constant_override("outline_size", 4)
 	layer.add_child(_label)
 
 

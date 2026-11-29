@@ -13,7 +13,10 @@ signal jumped
 signal landed
 signal picked_up(item: ItemInstance)
 signal dropped(item: ItemInstance)
+## Cambia l'oggetto nella mano principale (compatibilità: lo usano le mani in prima persona).
 signal equipped_changed(item: ItemInstance)
+## Cambia qualcosa in uno slot qualsiasi (mano principale, mano secondaria, schiena).
+signal equipment_changed(slot: StringName, item: ItemInstance)
 
 ## Durata dell'animazione di raccolta (a velocità 1) e momento in cui la mano afferra.
 const PICK_UP_TIME := 1.0
@@ -55,8 +58,10 @@ var agent: AgentState
 var inventory: Inventory:
 	get:
 		return agent.inventory if agent != null else null
-## Oggetto in mano (null = mani vuote). È anche nell'inventario.
-var equipped: ItemInstance
+## Oggetto nella mano principale (null = mano vuota). È anche nell'inventario.
+var equipped: ItemInstance:
+	get:
+		return agent.equipped_in(AgentState.SLOT_MAIN) if agent != null else null
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var _busy_left := 0.0      # secondi di azione "una tantum" rimasti
@@ -74,6 +79,11 @@ func _ready() -> void:
 	if agent == null:
 		var world := get_node_or_null(^"/root/WorldState")
 		agent = world.agent_for(character_id) if world != null else AgentState.create(character_id)
+	agent.equipment_changed.connect(_on_equipment_changed)
+	# Se l'AgentState aveva già qualcosa addosso (es. dopo un caricamento), mostralo.
+	for slot in AgentState.SLOTS:
+		if agent.equipped_in(slot) != null:
+			_on_equipment_changed(slot, agent.equipped_in(slot))
 	# Copia della forma: accovacciarsi non deve restringere gli altri personaggi.
 	if collision.shape is CapsuleShape3D:
 		_capsule = collision.shape.duplicate()
@@ -158,10 +168,8 @@ func drop(item: ItemInstance = null) -> Pickup:
 		push_warning("%s: la scena %s non ha uno script Pickup" % [name, item.definition.scene_path])
 		return null
 	if not Inventory.transfer(item, inventory, null, character_id, _game_hour()):
-		node.free()
+		node.free()  # es. lo zaino non si toglie se le cose non ci starebbero più
 		return null
-	if item == equipped:
-		equip(null)
 	node.instance = item
 	get_tree().current_scene.add_child(node)
 	var forward := -global_transform.basis.z
@@ -171,16 +179,25 @@ func drop(item: ItemInstance = null) -> Pickup:
 	return node
 
 
-## Prende in mano un oggetto dell'inventario (null = mani vuote).
-func equip(item: ItemInstance) -> void:
-	if item != null and not inventory.has(item):
-		return
-	equipped = item
+## Prende in mano (o indossa) un oggetto dell'inventario; null = svuota lo slot.
+## Di default la mano principale. Restituisce false se non si può (es. togliere
+## lo zaino quando le cose non ci starebbero più).
+func equip(item: ItemInstance, slot: StringName = AgentState.SLOT_MAIN) -> bool:
+	return agent != null and agent.equip(item, slot)
+
+
+## In quale slot è l'oggetto (&"" = solo nell'inventario).
+func slot_of(item: ItemInstance) -> StringName:
+	return agent.slot_of(item) if agent != null else &""
+
+
+func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	if model != null:
 		var path := item.definition.scene_path if item != null and item.definition != null else ""
-		var scene: PackedScene = load(path) if path != "" else null
-		model.set_held_item(scene)
-	equipped_changed.emit(item)
+		model.set_slot_item(slot, load(path) as PackedScene if path != "" and ResourceLoader.exists(path) else null)
+	equipment_changed.emit(slot, item)
+	if slot == AgentState.SLOT_MAIN:
+		equipped_changed.emit(item)
 
 
 # --- Domande sullo stato ----------------------------------------------------
@@ -237,6 +254,9 @@ func _finish_pick_up() -> void:
 	var item := target.preview_item()
 	if Inventory.transfer(item, null, inventory, character_id, _game_hour()):
 		target.queue_free()
+		# Uno zaino raccolto si indossa subito, se la schiena è libera.
+		if item.definition != null and item.definition.is_backpack() and agent.equipped_in(AgentState.SLOT_BACK) == null:
+			equip(item, AgentState.SLOT_BACK)
 		picked_up.emit(item)
 	else:
 		target.release()

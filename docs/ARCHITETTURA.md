@@ -90,7 +90,8 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 
 | Cambiamento | Unica porta |
 | --- | --- |
-| Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` |
+| Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
+| Un personaggio impugna un oggetto o si mette lo zaino | `AgentState.equip()` / `AgentState.unequip()` |
 | Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |
 | Un NPC cambia luogo | `WorldState.set_npc_place()` |
 | Il tempo scorre | `GameClock` |
@@ -182,9 +183,7 @@ Problemi trovati nella revisione del 29/11/2026. Non bloccano le PR aperte, ma v
 | --- | --- | --- | --- | --- |
 | D1 | Inventario già in `AgentState` (PR #7), ma bisogni e soddisfazione stanno ancora in `NpcMind`: vanno spostati in `AgentState` per darli anche al giocatore | `sim/npc_mind.gd`, `sim/agent_state.gd` | bisogni del giocatore, salvataggio | R1, R2 |
 | D4 | `TalkAction` emette `talked_with` a ogni tick (ogni 0,5–2 s): le voci passano decine di volte per chiacchierata, e da tutte e due le parti | `sim/actions/talk_action.gd` | secondo e terzo NPC (le voci correranno troppo in fretta) | R10 |
-| D5 | Premere E di continuo su un NPC fa salire l'affetto di 1 a ogni pressione, fino a 100 | `sim/dialogue/player_talk.gd` | dialogo a scelta multipla | R10 |
 | D6 | Il luogo dell'NPC viene dall'intenzione, non dalla posizione; un'azione senza luogo lo mette "da nessuna parte" | `actors/npc/npc.gd` | percezione, più NPC nello stesso luogo | R9 |
-| D8 | `relationship_with()` crea una relazione anche quando la si legge soltanto (es. per scegliere una frase) | `sim/npc_mind.gd` | salvataggio (relazioni vuote salvate per niente) | R7 |
-| D9 | L'id `&"player"` è ancora scritto a mano in alcuni file (usare `AgentState.PLAYER_ID`) | `player_talk.gd`, `dialogue_line.gd`, `debug_overlay.gd` | — (pulizia) | R7 |
+| D8 | `relationship_with()` crea una relazione anche quando la si legge soltanto. Per leggere l'affetto c'è ora `NpcMind.affection_for()` (usato da frasi, dialogo e debug); resta da fare per la fiducia in `RumorExchange` | `sim/npc_mind.gd` | salvataggio (relazioni vuote salvate per niente) | R7 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.

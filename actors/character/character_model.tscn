@@ -1,104 +1,104 @@
 [gd_scene load_steps=44 format=3]
 
-[ext_resource type="Script" path="res://actors/character/character_model.gd" id="1_b6e7d"]
+[ext_resource type="Script" path="res://actors/character/character_model.gd" id="1_vxxhr"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mexfb"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_em2ev"]
 albedo_color = Color(0.27, 0.24, 0.22, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_6k52d"]
-material = SubResource("StandardMaterial3D_mexfb")
+[sub_resource type="BoxMesh" id="BoxMesh_d8vnv"]
+material = SubResource("StandardMaterial3D_em2ev")
 size = Vector3(0.34, 0.16, 0.2)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_muoa3"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4emoa"]
 albedo_color = Color(0.36, 0.42, 0.33, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_hv0a2"]
-material = SubResource("StandardMaterial3D_muoa3")
+[sub_resource type="BoxMesh" id="BoxMesh_q24ec"]
+material = SubResource("StandardMaterial3D_4emoa")
 size = Vector3(0.38, 0.5, 0.22)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bkho3"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o3rfj"]
 albedo_color = Color(0.87, 0.69, 0.56, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_wfufg"]
-material = SubResource("StandardMaterial3D_bkho3")
+[sub_resource type="BoxMesh" id="BoxMesh_83kyu"]
+material = SubResource("StandardMaterial3D_o3rfj")
 size = Vector3(0.1, 0.06, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_vsv60"]
-material = SubResource("StandardMaterial3D_bkho3")
+[sub_resource type="BoxMesh" id="BoxMesh_idxwv"]
+material = SubResource("StandardMaterial3D_o3rfj")
 size = Vector3(0.22, 0.24, 0.22)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jcku5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ufmtk"]
 albedo_color = Color(0.25, 0.18, 0.12, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_eq4g4"]
-material = SubResource("StandardMaterial3D_jcku5")
+[sub_resource type="BoxMesh" id="BoxMesh_mnt0u"]
+material = SubResource("StandardMaterial3D_ufmtk")
 size = Vector3(0.24, 0.07, 0.24)
 
-[sub_resource type="BoxMesh" id="BoxMesh_dob5b"]
-material = SubResource("StandardMaterial3D_jcku5")
+[sub_resource type="BoxMesh" id="BoxMesh_lt6qd"]
+material = SubResource("StandardMaterial3D_ufmtk")
 size = Vector3(0.24, 0.16, 0.05)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ghaxj"]
-material = SubResource("StandardMaterial3D_bkho3")
+[sub_resource type="BoxMesh" id="BoxMesh_31i2c"]
+material = SubResource("StandardMaterial3D_o3rfj")
 size = Vector3(0.04, 0.05, 0.05)
 
-[sub_resource type="BoxMesh" id="BoxMesh_s8sqt"]
-material = SubResource("StandardMaterial3D_muoa3")
+[sub_resource type="BoxMesh" id="BoxMesh_4w7s5"]
+material = SubResource("StandardMaterial3D_4emoa")
 size = Vector3(0.1, 0.3, 0.11)
 
-[sub_resource type="BoxMesh" id="BoxMesh_d53lk"]
-material = SubResource("StandardMaterial3D_bkho3")
+[sub_resource type="BoxMesh" id="BoxMesh_vbxya"]
+material = SubResource("StandardMaterial3D_o3rfj")
 size = Vector3(0.085, 0.24, 0.09)
 
-[sub_resource type="BoxMesh" id="BoxMesh_qepdr"]
-material = SubResource("StandardMaterial3D_bkho3")
+[sub_resource type="BoxMesh" id="BoxMesh_ncw43"]
+material = SubResource("StandardMaterial3D_o3rfj")
 size = Vector3(0.09, 0.08, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_7ugeh"]
-material = SubResource("StandardMaterial3D_muoa3")
+[sub_resource type="BoxMesh" id="BoxMesh_quoio"]
+material = SubResource("StandardMaterial3D_4emoa")
 size = Vector3(0.1, 0.3, 0.11)
 
-[sub_resource type="BoxMesh" id="BoxMesh_p3plu"]
-material = SubResource("StandardMaterial3D_bkho3")
+[sub_resource type="BoxMesh" id="BoxMesh_14rbr"]
+material = SubResource("StandardMaterial3D_o3rfj")
 size = Vector3(0.085, 0.24, 0.09)
 
-[sub_resource type="BoxMesh" id="BoxMesh_itlx6"]
-material = SubResource("StandardMaterial3D_bkho3")
+[sub_resource type="BoxMesh" id="BoxMesh_or77a"]
+material = SubResource("StandardMaterial3D_o3rfj")
 size = Vector3(0.09, 0.08, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_fu045"]
-material = SubResource("StandardMaterial3D_mexfb")
+[sub_resource type="BoxMesh" id="BoxMesh_1ma8u"]
+material = SubResource("StandardMaterial3D_em2ev")
 size = Vector3(0.14, 0.42, 0.15)
 
-[sub_resource type="BoxMesh" id="BoxMesh_8ktd0"]
-material = SubResource("StandardMaterial3D_mexfb")
+[sub_resource type="BoxMesh" id="BoxMesh_kw5g4"]
+material = SubResource("StandardMaterial3D_em2ev")
 size = Vector3(0.12, 0.4, 0.13)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sihb2"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jlu05"]
 albedo_color = Color(0.18, 0.14, 0.11, 1)
 roughness = 0.9
 
-[sub_resource type="BoxMesh" id="BoxMesh_1e8qs"]
-material = SubResource("StandardMaterial3D_sihb2")
+[sub_resource type="BoxMesh" id="BoxMesh_kxsu7"]
+material = SubResource("StandardMaterial3D_jlu05")
 size = Vector3(0.12, 0.07, 0.24)
 
-[sub_resource type="BoxMesh" id="BoxMesh_oxoke"]
-material = SubResource("StandardMaterial3D_mexfb")
+[sub_resource type="BoxMesh" id="BoxMesh_bo1kx"]
+material = SubResource("StandardMaterial3D_em2ev")
 size = Vector3(0.14, 0.42, 0.15)
 
-[sub_resource type="BoxMesh" id="BoxMesh_n6dbv"]
-material = SubResource("StandardMaterial3D_mexfb")
+[sub_resource type="BoxMesh" id="BoxMesh_e20sf"]
+material = SubResource("StandardMaterial3D_em2ev")
 size = Vector3(0.12, 0.4, 0.13)
 
-[sub_resource type="BoxMesh" id="BoxMesh_f1u8r"]
-material = SubResource("StandardMaterial3D_sihb2")
+[sub_resource type="BoxMesh" id="BoxMesh_xmf3y"]
+material = SubResource("StandardMaterial3D_jlu05")
 size = Vector3(0.12, 0.07, 0.24)
 
-[sub_resource type="Animation" id="Animation_ts1ay"]
+[sub_resource type="Animation" id="Animation_o3wg7"]
 length = 3.0
 loop_mode = 1
 tracks/0/type = "value"
@@ -270,7 +270,7 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_xn78s"]
+[sub_resource type="Animation" id="Animation_7l8wh"]
 length = 1.1
 loop_mode = 1
 tracks/0/type = "value"
@@ -442,7 +442,7 @@ tracks/13/keys = {
 "values": [Vector3(0.261799, 0, 0), Vector3(0.174533, 0, 0), Vector3(-0.174533, 0, 0), Vector3(0, 0, 0), Vector3(0.261799, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_5jpj4"]
+[sub_resource type="Animation" id="Animation_dqnx5"]
 length = 0.7
 loop_mode = 1
 tracks/0/type = "value"
@@ -614,7 +614,7 @@ tracks/13/keys = {
 "values": [Vector3(0.261799, 0, 0), Vector3(0.174533, 0, 0), Vector3(-0.174533, 0, 0), Vector3(0, 0, 0), Vector3(0.261799, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_sd8hp"]
+[sub_resource type="Animation" id="Animation_e2a0k"]
 length = 2.0
 loop_mode = 1
 tracks/0/type = "value"
@@ -786,7 +786,7 @@ tracks/13/keys = {
 "values": [Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_48kcv"]
+[sub_resource type="Animation" id="Animation_bklfg"]
 length = 1.2
 loop_mode = 1
 tracks/0/type = "value"
@@ -958,7 +958,7 @@ tracks/13/keys = {
 "values": [Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_j57h2"]
+[sub_resource type="Animation" id="Animation_qeg5r"]
 length = 0.3
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -1129,7 +1129,7 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_8rpe7"]
+[sub_resource type="Animation" id="Animation_p6vul"]
 length = 0.8
 loop_mode = 1
 tracks/0/type = "value"
@@ -1301,7 +1301,7 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_u0qwg"]
+[sub_resource type="Animation" id="Animation_sy2kq"]
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -1471,7 +1471,7 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.261799, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_gap6i"]
+[sub_resource type="Animation" id="Animation_2ydj8"]
 length = 3.0
 loop_mode = 1
 tracks/0/type = "value"
@@ -1643,7 +1643,7 @@ tracks/13/keys = {
 "values": [Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_hv7dd"]
+[sub_resource type="Animation" id="Animation_rg5pk"]
 length = 4.0
 loop_mode = 1
 tracks/0/type = "value"
@@ -1815,7 +1815,7 @@ tracks/13/keys = {
 "values": [Vector3(-1.0472, 0, 0), Vector3(-1.0472, 0, 0), Vector3(-1.0472, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_dvkxm"]
+[sub_resource type="Animation" id="Animation_r0kxs"]
 length = 2.5
 loop_mode = 1
 tracks/0/type = "value"
@@ -1987,7 +1987,7 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_6f8gw"]
+[sub_resource type="Animation" id="Animation_hgxcn"]
 length = 1.2
 loop_mode = 1
 tracks/0/type = "value"
@@ -2159,7 +2159,7 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_vbfqe"]
+[sub_resource type="Animation" id="Animation_vxhbu"]
 length = 1.6
 loop_mode = 1
 tracks/0/type = "value"
@@ -2331,7 +2331,7 @@ tracks/13/keys = {
 "values": [Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0), Vector3(0.610865, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_y36rj"]
+[sub_resource type="Animation" id="Animation_vgfpa"]
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -2502,7 +2502,7 @@ tracks/13/keys = {
 "values": [Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_ngpv4"]
+[sub_resource type="Animation" id="Animation_1flqx"]
 length = 2.4
 loop_mode = 1
 tracks/0/type = "value"
@@ -2674,7 +2674,7 @@ tracks/13/keys = {
 "values": [Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0), Vector3(-0.523599, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_4h3m7"]
+[sub_resource type="Animation" id="Animation_ijl3h"]
 length = 3.0
 loop_mode = 1
 tracks/0/type = "value"
@@ -2846,7 +2846,7 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_4lcwt"]
+[sub_resource type="Animation" id="Animation_mlyyn"]
 length = 6.0
 loop_mode = 1
 tracks/0/type = "value"
@@ -3018,29 +3018,29 @@ tracks/13/keys = {
 "values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_mtamj"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_r5nke"]
 _data = {
-"accovacciato": SubResource("Animation_sd8hp"),
-"accovacciato_cammina": SubResource("Animation_48kcv"),
-"bere": SubResource("Animation_dvkxm"),
-"caduta": SubResource("Animation_8rpe7"),
-"cammina": SubResource("Animation_xn78s"),
-"corsa": SubResource("Animation_5jpj4"),
-"dormire": SubResource("Animation_hv7dd"),
-"estirpare": SubResource("Animation_vbfqe"),
-"fermo": SubResource("Animation_ts1ay"),
-"guardarsi_intorno": SubResource("Animation_4lcwt"),
-"intagliare": SubResource("Animation_y36rj"),
-"lavarsi": SubResource("Animation_6f8gw"),
-"mangiare": SubResource("Animation_ngpv4"),
-"parlare": SubResource("Animation_4h3m7"),
-"raccogliere": SubResource("Animation_u0qwg"),
-"salto": SubResource("Animation_j57h2"),
-"seduto": SubResource("Animation_gap6i")
+"accovacciato": SubResource("Animation_e2a0k"),
+"accovacciato_cammina": SubResource("Animation_bklfg"),
+"bere": SubResource("Animation_r0kxs"),
+"caduta": SubResource("Animation_p6vul"),
+"cammina": SubResource("Animation_7l8wh"),
+"corsa": SubResource("Animation_dqnx5"),
+"dormire": SubResource("Animation_rg5pk"),
+"estirpare": SubResource("Animation_vxhbu"),
+"fermo": SubResource("Animation_o3wg7"),
+"guardarsi_intorno": SubResource("Animation_mlyyn"),
+"intagliare": SubResource("Animation_vgfpa"),
+"lavarsi": SubResource("Animation_hgxcn"),
+"mangiare": SubResource("Animation_1flqx"),
+"parlare": SubResource("Animation_ijl3h"),
+"raccogliere": SubResource("Animation_sy2kq"),
+"salto": SubResource("Animation_qeg5r"),
+"seduto": SubResource("Animation_2ydj8")
 }
 
 [node name="CharacterModel" type="Node3D"]
-script = ExtResource("1_b6e7d")
+script = ExtResource("1_vxxhr")
 skin_color = Color(0.87, 0.69, 0.56, 1)
 shirt_color = Color(0.36, 0.42, 0.33, 1)
 pants_color = Color(0.27, 0.24, 0.22, 1)
@@ -3052,7 +3052,7 @@ shadow_only = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 
 [node name="Bacino" type="MeshInstance3D" parent="Hips"]
-mesh = SubResource("BoxMesh_6k52d")
+mesh = SubResource("BoxMesh_d8vnv")
 metadata/part = "pants"
 
 [node name="Spine" type="Node3D" parent="Hips"]
@@ -3060,35 +3060,38 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 
 [node name="Busto" type="MeshInstance3D" parent="Hips/Spine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-mesh = SubResource("BoxMesh_hv0a2")
+mesh = SubResource("BoxMesh_q24ec")
 metadata/part = "shirt"
+
+[node name="Schiena" type="Node3D" parent="Hips/Spine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.13)
 
 [node name="Head" type="Node3D" parent="Hips/Spine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
 
 [node name="Collo" type="MeshInstance3D" parent="Hips/Spine/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("BoxMesh_wfufg")
+mesh = SubResource("BoxMesh_83kyu")
 metadata/part = "skin"
 
 [node name="Testa" type="MeshInstance3D" parent="Hips/Spine/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
-mesh = SubResource("BoxMesh_vsv60")
+mesh = SubResource("BoxMesh_idxwv")
 metadata/part = "skin"
 
 [node name="Capelli" type="MeshInstance3D" parent="Hips/Spine/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0.01)
-mesh = SubResource("BoxMesh_eq4g4")
+mesh = SubResource("BoxMesh_mnt0u")
 metadata/part = "hair"
 
 [node name="Nuca" type="MeshInstance3D" parent="Hips/Spine/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.11)
-mesh = SubResource("BoxMesh_dob5b")
+mesh = SubResource("BoxMesh_lt6qd")
 metadata/part = "hair"
 
 [node name="Naso" type="MeshInstance3D" parent="Hips/Spine/Head"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -0.13)
-mesh = SubResource("BoxMesh_ghaxj")
+mesh = SubResource("BoxMesh_31i2c")
 metadata/part = "skin"
 
 [node name="ShoulderL" type="Node3D" parent="Hips/Spine"]
@@ -3096,7 +3099,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, 0.46, 0)
 
 [node name="BraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-mesh = SubResource("BoxMesh_s8sqt")
+mesh = SubResource("BoxMesh_4w7s5")
 metadata/part = "shirt"
 
 [node name="ElbowL" type="Node3D" parent="Hips/Spine/ShoulderL"]
@@ -3104,20 +3107,23 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
 [node name="AvambraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-mesh = SubResource("BoxMesh_d53lk")
+mesh = SubResource("BoxMesh_vbxya")
 metadata/part = "skin"
 
 [node name="ManoL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
-mesh = SubResource("BoxMesh_qepdr")
+mesh = SubResource("BoxMesh_ncw43")
 metadata/part = "skin"
+
+[node name="PresaL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.03)
 
 [node name="ShoulderR" type="Node3D" parent="Hips/Spine"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, 0.46, 0)
 
 [node name="BraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-mesh = SubResource("BoxMesh_7ugeh")
+mesh = SubResource("BoxMesh_quoio")
 metadata/part = "shirt"
 
 [node name="ElbowR" type="Node3D" parent="Hips/Spine/ShoulderR"]
@@ -3125,12 +3131,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
 [node name="AvambraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
-mesh = SubResource("BoxMesh_p3plu")
+mesh = SubResource("BoxMesh_14rbr")
 metadata/part = "skin"
 
 [node name="ManoR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
-mesh = SubResource("BoxMesh_itlx6")
+mesh = SubResource("BoxMesh_or77a")
 metadata/part = "skin"
 
 [node name="Presa" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR"]
@@ -3141,7 +3147,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, -0.04, 0)
 
 [node name="CosciaL" type="MeshInstance3D" parent="Hips/LegL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("BoxMesh_fu045")
+mesh = SubResource("BoxMesh_1ma8u")
 metadata/part = "pants"
 
 [node name="KneeL" type="Node3D" parent="Hips/LegL"]
@@ -3149,7 +3155,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
 [node name="StincoL" type="MeshInstance3D" parent="Hips/LegL/KneeL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("BoxMesh_8ktd0")
+mesh = SubResource("BoxMesh_kw5g4")
 metadata/part = "pants"
 
 [node name="AnkleL" type="Node3D" parent="Hips/LegL/KneeL"]
@@ -3157,7 +3163,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
 [node name="PiedeL" type="MeshInstance3D" parent="Hips/LegL/KneeL/AnkleL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.05)
-mesh = SubResource("BoxMesh_1e8qs")
+mesh = SubResource("BoxMesh_kxsu7")
 metadata/part = "shoes"
 
 [node name="LegR" type="Node3D" parent="Hips"]
@@ -3165,7 +3171,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, -0.04, 0)
 
 [node name="CosciaR" type="MeshInstance3D" parent="Hips/LegR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("BoxMesh_oxoke")
+mesh = SubResource("BoxMesh_bo1kx")
 metadata/part = "pants"
 
 [node name="KneeR" type="Node3D" parent="Hips/LegR"]
@@ -3173,7 +3179,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
 [node name="StincoR" type="MeshInstance3D" parent="Hips/LegR/KneeR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("BoxMesh_n6dbv")
+mesh = SubResource("BoxMesh_e20sf")
 metadata/part = "pants"
 
 [node name="AnkleR" type="Node3D" parent="Hips/LegR/KneeR"]
@@ -3181,11 +3187,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
 [node name="PiedeR" type="MeshInstance3D" parent="Hips/LegR/KneeR/AnkleR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.05)
-mesh = SubResource("BoxMesh_f1u8r")
+mesh = SubResource("BoxMesh_xmf3y")
 metadata/part = "shoes"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries = {
-"": SubResource("AnimationLibrary_mtamj")
+"": SubResource("AnimationLibrary_r5nke")
 }
 autoplay = "fermo"

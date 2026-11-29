@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_pickup"]
+[ext_resource type="Resource" path="res://data/items/zaino.tres" id="2_def"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zaino"]
+size = Vector3(0.32, 0.42, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tela"]
+albedo_color = Color(0.36, 0.4, 0.26, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cuoio"]
+albedo_color = Color(0.4, 0.25, 0.14, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_corpo"]
+material = SubResource("StandardMaterial3D_tela")
+size = Vector3(0.32, 0.42, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_patta"]
+material = SubResource("StandardMaterial3D_tela")
+size = Vector3(0.33, 0.14, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cinghia"]
+material = SubResource("StandardMaterial3D_cuoio")
+size = Vector3(0.04, 0.3, 0.02)
+
+[node name="Zaino" type="RigidBody3D"]
+mass = 1.2
+script = ExtResource("1_pickup")
+definition = ExtResource("2_def")
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_zaino")
+
+[node name="Forma" type="Node3D" parent="."]
+
+[node name="Corpo" type="MeshInstance3D" parent="Forma"]
+mesh = SubResource("BoxMesh_corpo")
+
+[node name="Patta" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0.01)
+mesh = SubResource("BoxMesh_patta")
+
+[node name="CinghiaSx" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.02, -0.1)
+mesh = SubResource("BoxMesh_cinghia")
+
+[node name="CinghiaDx" type="MeshInstance3D" parent="Forma"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.02, -0.1)
+mesh = SubResource("BoxMesh_cinghia")

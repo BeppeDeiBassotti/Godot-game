@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="PhraseBook" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="PhraseBook" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_3wubo"]
 [ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_lj2mc"]
@@ -75,6 +75,19 @@ min_axis = 0.0
 max_axis = 100.0
 weight = 1.0
 
+[sub_resource type="Resource" id="Resource_dlg0"]
+script = ExtResource("1_3wubo")
+situation = &"confidenza"
+npc_id = &"ernesto"
+text = "Nel '74 eravamo in sette, giù in galleria. Ne sono usciti sei. Non mi chieda chi mancava."
+
+[sub_resource type="Resource" id="Resource_dlg1"]
+script = ExtResource("1_3wubo")
+situation = &"cosa_fai"
+npc_id = &"ernesto"
+action_id = &"intagliare"
+text = "Una capra. O un camoscio. Dipende da cosa vuole uscire dal legno."
+
 [resource]
 script = ExtResource("2_lj2mc")
-lines = Array[ExtResource("1_3wubo")]([SubResource("Resource_t50nk"), SubResource("Resource_pr40e"), SubResource("Resource_73idh"), SubResource("Resource_0qrhn")])
+lines = Array[ExtResource("1_3wubo")]([SubResource("Resource_t50nk"), SubResource("Resource_pr40e"), SubResource("Resource_73idh"), SubResource("Resource_0qrhn"), SubResource("Resource_dlg0"), SubResource("Resource_dlg1")])

@@ -1,0 +1,164 @@
+extends TestCase
+## Dialogo a scelta multipla (sim/dialogue/dialogue_session.gd) e tempo di
+## attesa dell'affetto (PlayerTalk.gain_affection, debito D5).
+
+const BASE: PhraseBook = preload("res://data/dialogue/base_phrases.tres")
+const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
+
+var mind: NpcMind
+var ctx: WorldContext
+var books: Array[PhraseBook] = []
+
+
+func _init() -> void:
+	mind = NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))
+	mind.satisfaction = 70.0
+	ctx = WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.hour = 10.0
+	books = [mind.phrase_book, BASE]
+
+
+func _start() -> DialogueSession:
+	return DialogueSession.start(mind, ctx, books, MENU, ctx.rng, {&"rosa": "Rosa"})
+
+
+func _choice(s: DialogueSession, id: StringName) -> DialogueChoice:
+	for c in s.available_choices():
+		if c.id == id:
+			return c
+	return null
+
+
+func _affection() -> float:
+	return mind.affection_for(AgentState.PLAYER_ID)
+
+
+func test_spamming_dialogue_does_not_raise_affection_forever() -> void:
+	for i in 50:
+		var s := _start()
+		s.choose(_choice(s, &"come_va"), ctx, ctx.rng)
+	assert_true(_affection() <= 1.0, "50 dialoghi nello stesso momento: affetto %s" % _affection())
+
+
+func test_affection_grows_again_after_cooldown() -> void:
+	_start()
+	var first := _affection()
+	assert_true(first > 0.0, "la prima chiacchierata conta")
+	ctx.hour += PlayerTalk.AFFECTION_COOLDOWN_HOURS * 0.5
+	_start()
+	assert_almost(_affection(), first, 0.001, "troppo presto: niente aumento")
+	ctx.hour += PlayerTalk.AFFECTION_COOLDOWN_HOURS
+	_start()
+	assert_true(_affection() > first, "dopo l'attesa l'affetto cresce di nuovo")
+
+
+func test_reading_affection_does_not_create_relationship() -> void:
+	mind.relationships.clear()
+	assert_almost(mind.affection_for(AgentState.PLAYER_ID), 0.0)
+	assert_false(mind.relationships.has(AgentState.PLAYER_ID), "leggere non crea la relazione")
+
+
+func test_choice_used_once_per_conversation() -> void:
+	var s := _start()
+	assert_not_null(_choice(s, &"come_va"))
+	s.choose(_choice(s, &"come_va"), ctx, ctx.rng)
+	assert_eq(_choice(s, &"come_va"), null, "già chiesto")
+	assert_not_null(_choice(s, &"cosa_fai"), "le altre restano")
+
+
+func test_goodbye_ends_dialogue() -> void:
+	var s := _start()
+	var text := s.choose(_choice(s, &"arrivederci"), ctx, ctx.rng)
+	assert_true(s.over, "il dialogo è finito")
+	assert_true(text != "" and text != "...", "l'NPC saluta: %s" % text)
+	assert_true(s.available_choices().is_empty(), "niente più scelte")
+
+
+func test_sleeping_npc_only_offers_leave_alone() -> void:
+	for a in mind.actions:
+		if a.id == &"dormire":
+			mind.current = a
+	var s := _start()
+	assert_true(s.busy, "dorme")
+	var ids: Array[StringName] = []
+	for c in s.available_choices():
+		ids.append(c.id)
+	assert_eq(ids, [&"lascia_stare"] as Array[StringName], "scelte con l'NPC che dorme")
+
+
+func test_personal_question_needs_affection() -> void:
+	var s := _start()
+	assert_eq(_choice(s, &"personale"), null, "da sconosciuti non si fanno domande personali")
+	mind.relationship_with(AgentState.PLAYER_ID).affection = 30.0
+	assert_not_null(_choice(s, &"personale"), "con un po' di affetto sì")
+	var text := s.choose(_choice(s, &"personale"), ctx, ctx.rng)
+	assert_true(text != "...", "risponde con una confidenza: %s" % text)
+
+
+func test_insult_hurts_and_is_remembered() -> void:
+	var s := _start()
+	s.take_facts()
+	var before := _affection()
+	s.choose(_choice(s, &"insulto"), ctx, ctx.rng)
+	assert_true(_affection() < before, "l'insulto fa calare l'affetto anche durante l'attesa")
+	var facts := s.take_facts()
+	assert_eq(facts.size(), 1, "un fatto da ricordare")
+	assert_eq(facts[0].verb, &"insulted")
+	assert_true(facts[0].emotional_weight < 0.0, "un ricordo spiacevole")
+
+
+func test_greeting_mentions_remembered_insult() -> void:
+	var rng := seeded_rng()
+	for i in 20:
+		var line := PhraseBook.pick(books, &"saluto", mind, 10.0, rng)
+		assert_eq(line.remembers_verb, &"", "senza ricordo non ne parla: %s" % line.text)
+	var m := Memory.new()
+	m.subject = AgentState.PLAYER_ID
+	m.verb = &"insulted"
+	m.object = mind.npc_id
+	m.emotional_weight = -40.0
+	mind.memory.add(m)
+	var found := false
+	for i in 30:
+		var line := PhraseBook.pick(books, &"saluto", mind, 10.0, rng)
+		found = found or line.remembers_verb == &"insulted"
+	assert_true(found, "ricordando l'insulto, a volte lo rinfaccia")
+
+
+func test_tells_rumors_but_not_about_the_player() -> void:
+	mind.relationship_with(AgentState.PLAYER_ID).affection = 100.0
+	var mine := Memory.new()
+	mine.subject = AgentState.PLAYER_ID
+	mine.verb = &"took"
+	mine.object = &"lampada"
+	mine.emotional_weight = 90.0
+	mind.memory.add(mine)
+	var rumor := Memory.new()
+	rumor.subject = &"rosa"
+	rumor.verb = &"went_to"
+	rumor.object = &"bosco"
+	rumor.emotional_weight = 30.0
+	mind.memory.add(rumor)
+	var told := 0
+	for i in 10:
+		var s := _start()
+		var text := s.choose(_choice(s, &"novita"), ctx, ctx.rng)
+		assert_false(text.contains("forestiero"), "non racconta al giocatore cosa ha fatto lui: %s" % text)
+		if text.contains("hanno visto Rosa andare verso bosco"):
+			told += 1
+	assert_true(told >= 5, "con molto affetto racconta quasi sempre: %d su 10" % told)
+
+
+func test_no_rumors_gives_fallback_line() -> void:
+	var s := _start()
+	var text := s.choose(_choice(s, &"novita"), ctx, ctx.rng)
+	assert_true(text != "...", "senza voci risponde comunque: %s" % text)
+
+
+func test_every_choice_has_a_reply_in_the_phrase_book() -> void:
+	for c in MENU.choices:
+		var found := false
+		for line in BASE.lines:
+			found = found or line.situation == c.reply_situation
+		assert_true(found, "manca una frase per la situazione %s (scelta %s)" % [c.reply_situation, c.id])
