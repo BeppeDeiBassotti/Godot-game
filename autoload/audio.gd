@@ -47,6 +47,7 @@ var _last_pos: Dictionary = {}        # Character -> Vector3
 var _bell_left := 0
 var _bell_timer := 0.0
 var _warned: Dictionary = {}
+var _loops: Array[AudioStreamPlayer3D] = []  # suoni continui attaccati ai nodi
 
 
 func _ready() -> void:
@@ -78,6 +79,11 @@ func _exit_tree() -> void:
 	for p in _pool:
 		p.stop()
 		p.stream = null
+	for l in _loops:
+		if is_instance_valid(l):
+			l.stop()
+			l.stream = null
+	_loops.clear()
 
 
 # --- Agganci pubblici --------------------------------------------------------
@@ -130,6 +136,12 @@ func attach_loop(node: Node3D, id: StringName, volume_db := 0.0, max_distance :=
 	p.unit_size = 3.0
 	p.autoplay = true
 	node.add_child(p)
+	_loops.append(p)
+	p.tree_exiting.connect(func() -> void:
+		# fermato e svuotato quando il nodo esce: altrimenti all'uscita resta in memoria
+		p.stop()
+		p.stream = null
+		_loops.erase(p))
 	return p
 
 
