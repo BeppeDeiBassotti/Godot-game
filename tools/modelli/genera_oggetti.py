@@ -3,6 +3,8 @@
 Uso (dalla cartella del progetto):
     python3 tools/modelli/genera_oggetti.py
 
+I funghi (compreso il porcino), i fiori e i frutti del bosco li genera genera_natura.py.
+
 Per ogni oggetto crea:
 - assets/modelli/oggetti/<id>.glb  il modello;
 - data/items/<id>.tres              il tipo di oggetto (ItemDefinition: nome, peso, scena, tags);
@@ -123,13 +125,6 @@ def pomodoro() -> Mesh:
 	for a in range(5):
 		ang = a * math.tau / 5
 		m.obox((math.cos(ang) * 0.01, 0.03, math.sin(ang) * 0.01), (math.cos(ang), 0, math.sin(ang)), (-math.sin(ang), 0, math.cos(ang)), 0.02, 0.006, 0.002, "verde_foglia")
-	return m
-
-
-def porcino() -> Mesh:
-	m = Mesh()
-	m.lathe([(0.0, -0.05), (0.025, -0.045), (0.03, -0.02), (0.022, 0.02)], 7, "crema")
-	m.lathe([(0.02, 0.01), (0.055, 0.015), (0.055, 0.03), (0.04, 0.05), (0.0, 0.058)], 8, "porcino")
 	return m
 
 
@@ -355,7 +350,6 @@ CATALOGO = [
 	Item("cavolo", "Cavolo", "cibo", 1.0, cavolo),
 	Item("zucca", "Zucca", "cibo", 4.0, zucca),
 	Item("pomodoro", "Pomodoro", "cibo", 0.12, pomodoro),
-	Item("porcino", "Porcino", "cibo", 0.15, porcino),
 	Item("martello", "Martello", "attrezzo", 0.6, martello, melee(15, 1.6, 0.6)),
 	Item("sega", "Sega", "attrezzo", 0.7, sega, melee(8, 1.7, 0.7)),
 	Item("pala", "Pala", "attrezzo", 2.0, pala, melee(14, 2.2, 0.9, 7)),
@@ -394,7 +388,6 @@ DESCRIZIONI = {
 	"cavolo": ("Un cavolo verza, pesante e fresco.", ("verdura",)),
 	"zucca": ("Una zucca arancione. Pesa parecchio.", ("verdura",)),
 	"pomodoro": ("Un pomodoro maturo, l'ultimo della stagione.", ("verdura",)),
-	"porcino": ("Un porcino del bosco. Chi sa dove trovarli non lo dice.", ("fungo",)),
 	"martello": ("Un martello da carpentiere.", ("arma",)),
 	"sega": ("Una sega a mano per la legna.", ("arma",)),
 	"pala": ("Una pala con il manico consumato.", ("arma",)),

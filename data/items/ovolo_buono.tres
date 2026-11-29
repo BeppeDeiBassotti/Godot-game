@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ovolo_buono"
+display_name = "Amanita caesarea - ovolo buono"
+description = "Il côcôn dei piemontesi: arancio vivo, lamelle e gambo giallo uovo, volva bianca a sacco. Querce e castagni assolati. Vietato raccoglierlo ancora chiuso."
+weight = 0.1
+scene_path = "res://assets/oggetti/ovolo_buono.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

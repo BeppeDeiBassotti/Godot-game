@@ -107,9 +107,68 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("quercia_scura", (96, 80, 36)),
 	("pioppo", (200, 176, 66)),
 ]
+# Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
+# aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).
+NATURA_START = 192
+PALETTE_NATURA: list[tuple[str, tuple[int, int, int]]] = [
+	("porcino_chiaro", (176, 124, 72)),
+	("porcino_scuro", (74, 46, 30)),
+	("porcino_nero", (48, 34, 28)),
+	("pori_gialli", (206, 190, 96)),
+	("pori_rossi", (190, 60, 40)),
+	("verde_oliva", (150, 150, 92)),
+	("rosso_amanita", (214, 40, 30)),
+	("arancio_ovolo", (236, 128, 24)),
+	("tuorlo", (240, 196, 60)),
+	("bianco_volva", (238, 234, 222)),
+	("bruno_pantera", (120, 92, 64)),
+	("bruno_psilo", (150, 118, 70)),
+	("crema_steccherino", (232, 186, 120)),
+	("giallo_gallinaccio", (236, 168, 40)),
+	("baio", (110, 64, 36)),
+	("grigio_leccino", (124, 108, 92)),
+	("arancio_leccino", (210, 96, 40)),
+	("ruggine_leccino", (168, 74, 40)),
+	("squame_nere", (40, 36, 34)),
+	("grigio_grifola", (130, 120, 108)),
+	("giallo_laricino", (214, 150, 40)),
+	("bruno_mazza", (120, 92, 70)),
+	("grigio_satana", (206, 204, 190)),
+	("miele", (190, 140, 60)),
+	("zolfo", (206, 196, 70)),
+	("nero_trombetta", (44, 40, 46)),
+	("fulvo_cortinario", (176, 98, 46)),
+	("rosa_tilopilo", (196, 160, 150)),
+	("rosso_russula", (220, 30, 50)),
+	("ocra_sclerodermo", (196, 164, 90)),
+	("tartufo", (196, 178, 130)),
+	("castagna", (112, 58, 30)),
+	("riccio", (150, 160, 70)),
+	("mirtillo", (52, 56, 110)),
+	("fragola", (214, 36, 40)),
+	("blu_genziana", (40, 70, 190)),
+	("feltro", (220, 222, 210)),
+	("arnica", (240, 170, 30)),
+	("rododendro", (200, 50, 110)),
+	("carne", (176, 64, 60)),
+	("osso", (226, 214, 186)),
+	("pelo_cinghiale", (70, 56, 46)),
+	("pelo_lepre", (150, 124, 92)),
+	("pelo_gatto", (200, 130, 60)),
+	("pelo_cane", (60, 44, 34)),
+	("rosa_maiale", (226, 160, 150)),
+	("pezzato_mucca", (240, 236, 228)),
+	("pelo_capra", (200, 190, 170)),
+	("muso", (60, 50, 50)),
+	("corno", (210, 200, 170)),
+	("collare_rosso", (180, 30, 30)),
+]
 GRID = 16  # caselle per lato (fino a 256 colori)
 CELL = 8  # pixel per casella
+assert len(PALETTE) <= NATURA_START, "PALETTE ha raggiunto le caselle riservate alla natura"
+assert NATURA_START + len(PALETTE_NATURA) <= GRID * GRID
 _INDEX = {name: i for i, (name, _c) in enumerate(PALETTE)}
+_INDEX.update({name: NATURA_START + i for i, (name, _c) in enumerate(PALETTE_NATURA)})
 
 # Colori che non usano la palette ma un materiale a parte.
 GLASS = "vetro"
@@ -127,7 +186,8 @@ def write_palette(path: Path) -> None:
 	size = GRID * CELL
 	img = Image.new("RGB", (size, size), (255, 0, 255))
 	draw = ImageDraw.Draw(img)
-	for i, (_name, rgb) in enumerate(PALETTE):
+	cells = list(enumerate(PALETTE)) + [(NATURA_START + i, c) for i, c in enumerate(PALETTE_NATURA)]
+	for i, (_name, rgb) in cells:
 		x, y = (i % GRID) * CELL, (i // GRID) * CELL
 		draw.rectangle([x, y, x + CELL - 1, y + CELL - 1], fill=rgb)
 	img.save(path)

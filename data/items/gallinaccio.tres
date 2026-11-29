@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"gallinaccio"
+display_name = "Cantharellus cibarius - gallinaccio"
+description = "Il galèt: giallo tuorlo, a imbuto, con pieghe che scendono sul gambo. Profuma di albicocca. Terreni acidi sotto faggi, castagni e abeti."
+weight = 0.04
+scene_path = "res://assets/oggetti/gallinaccio.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

@@ -40,6 +40,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Il raggio non deve colpire il proprio corpo.
 	interact_ray.add_exception(self)
+	# Malesseri (funghi velenosi): effetti a schermo e morte.
+	add_child(preload("res://ui/condition_overlay.gd").new())
 
 
 func _unhandled_input(event: InputEvent) -> void:

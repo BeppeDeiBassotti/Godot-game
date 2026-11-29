@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chiodino"
+display_name = "Armillaria mellea - chiodino"
+description = "A cespi sulle ceppaie, color miele con un anello. Commestibile solo dopo una lunga bollitura: crudo fa stare male."
+weight = 0.03
+scene_path = "res://assets/oggetti/chiodino.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

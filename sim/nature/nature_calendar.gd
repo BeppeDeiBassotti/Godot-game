@@ -1,0 +1,28 @@
+class_name NatureCalendar
+extends RefCounted
+## Il mese di gioco per funghi e fiori. Se GameTime ha un calendario (month()),
+## usa quello; altrimenti parte da START_MONTH e conta DAYS_PER_MONTH giorni al mese.
+## TODO(milestone 2): togliere il ripiego quando il calendario degli NPC è in main.
+
+const START_MONTH := 9  # settembre: il mese dei funghi
+const DAYS_PER_MONTH := 30
+
+const MONTH_NAMES := ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+	"agosto", "settembre", "ottobre", "novembre", "dicembre"]
+
+
+static func month_of(time: Object) -> int:
+	if time == null:
+		return START_MONTH
+	if time.has_method("month"):
+		return int(time.call("month"))
+	var day: int = time.call("day") if time.has_method("day") else 1
+	return month_for_day(day)
+
+
+static func month_for_day(day: int) -> int:
+	return (START_MONTH - 1 + (maxi(day, 1) - 1) / DAYS_PER_MONTH) % 12 + 1
+
+
+static func month_name(month: int) -> String:
+	return MONTH_NAMES[clampi(month, 1, 12) - 1]

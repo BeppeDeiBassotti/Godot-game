@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="3_player"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
 [ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="9_prompt"]
 [ext_resource type="PackedScene" path="res://world/paese.tscn" id="11_paese"]
+[ext_resource type="PackedScene" path="res://world/natura.tscn" id="20_natura"]
 [ext_resource type="Script" path="res://world/items/item_spawner.gd" id="10_spawner"]
 [ext_resource type="PackedScene" path="res://world/items/zaino.tscn" id="11_zaino"]
 
@@ -45,6 +46,8 @@ directional_shadow_max_distance = 150.0
 script = ExtResource("2_sun")
 
 [node name="Paese" parent="." instance=ExtResource("11_paese")]
+
+[node name="Natura" parent="." instance=ExtResource("20_natura")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.1, 22)
