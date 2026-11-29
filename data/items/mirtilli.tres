@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mirtilli"
+display_name = "Vaccinium myrtillus - mirtillo nero"
+description = "Un rametto di mirtilli neri, dal sottobosco delle conifere in quota. Tingono le dita di viola."
+weight = 0.03
+scene_path = "res://assets/oggetti/mirtilli.tscn"
+tags = Array[StringName]([&"cibo", &"frutto", &"commestibile"])

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"porcino"
-display_name = "Porcino"
-description = "Un porcino del bosco. Chi sa dove trovarli non lo dice."
-weight = 0.15
+display_name = "Boletus edulis - porcino"
+description = "Il re del bosco: cappello bruno, pori bianchi poi gialli, gambo panciuto con un reticolo chiaro. Faggete, castagneti e abetaie, da fine estate."
+weight = 0.2
 scene_path = "res://assets/oggetti/porcino.tscn"
-tags = Array[StringName]([&"cibo", &"fungo"])
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

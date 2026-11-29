@@ -212,14 +212,7 @@ def main() -> None:
 	put("cascina", "Cascina", cx, cz, c_th)
 	rx, rz = valle.RECINTO
 	put("recinto_pascolo", "RecintoPascolo", rx, rz, 0.0)
-	import random as _r
-	rng = _r.Random(7)
-	for k in range(4):
-		x, z = rx + rng.uniform(-9, 9), rz + rng.uniform(-6, 6)
-		put("mucca", f"Mucca{k + 1}", x, z, rng.uniform(0, math.tau))
-	for k in range(5):
-		x, z = rx + rng.uniform(-10, 10), rz + rng.uniform(-7, 7)
-		put("capra", f"Capra{k + 1}", x, z, rng.uniform(0, math.tau))
+	# mucche e capre sono animali vivi: world/natura.tscn (actors/animal/)
 	# davanti alle arcate della stalla e dentro il pascolo
 	dx, dz = rot_y(c_th, 0.0, 6.0)
 	sc.place("cascina", cx + dx, ground(cx + dx, cz + dz), cz + dz, [])

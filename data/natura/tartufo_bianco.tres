@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="NatureSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/nature_species.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+item_id = &"tartufo_bianco"
+scientific_name = "Tuber magnatum"
+common_name = "tartufo bianco"
+kind = &"fungo"
+edibility = &"commestibile"
+months = Array[int]([9, 10, 11, 12])
+min_altitude = 800.0
+max_altitude = 920.0
+hosts = Array[StringName]([&"quercia", &"pioppo"])
+needs_pasture = false
+avoids_pasture = false
+river = 1
+river_distance = 60.0
+abundance = 0.3
+cluster_min = 1
+cluster_max = 1
+found_by = &"maiale_tartufo"
+effect = &""
+onset_hours = 0.0
+duration_hours = 0.0
+damage = 0.0

@@ -313,6 +313,9 @@ func _finish_eating() -> void:
 	item_used.emit(item_id)
 	# TODO(milestone 3): il cibo riduce la fame del giocatore (quando il giocatore avrà dei bisogni).
 	var item := _item
+	if _character != null and _character.agent != null:
+		# funghi velenosi e simili: l'effetto sta nei dati (data/natura/*.tres)
+		FoodEffects.eat(_character.agent.condition, item_id, _character._game_hour())
 	if _character != null and item != null:
 		_character.equip(null)
 		Inventory.consume(item, _character.inventory, _character.character_id, _character._game_hour())

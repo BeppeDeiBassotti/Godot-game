@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"falso_chiodino"
+display_name = "Hypholoma fasciculare - falso chiodino"
+description = "TOSSICO. A cespi sulle ceppaie come il chiodino, ma giallo zolfo, lamelle verdastre, niente anello e sapore amarissimo."
+weight = 0.02
+scene_path = "res://assets/oggetti/falso_chiodino.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"tossico"])

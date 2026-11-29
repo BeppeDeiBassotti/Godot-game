@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="NatureSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/nature_species.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+item_id = &"porcino_amaro"
+scientific_name = "Tylopilus felleus"
+common_name = "porcino amaro"
+kind = &"fungo"
+edibility = &"non_commestibile"
+months = Array[int]([7, 8, 9, 10])
+min_altitude = 800.0
+max_altitude = 1500.0
+hosts = Array[StringName]([&"abete_rosso", &"abete_bianco", &"castagno", &"faggio"])
+needs_pasture = false
+avoids_pasture = false
+river = 0
+river_distance = 40.0
+abundance = 0.4
+cluster_min = 1
+cluster_max = 2
+found_by = &""
+effect = &"amaro"
+onset_hours = 0.0
+duration_hours = 0.5
+damage = 0.0

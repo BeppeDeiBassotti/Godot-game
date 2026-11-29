@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cortinario_orellano"
+display_name = "Cortinarius orellanus - cortinario orellano"
+description = "MORTALE. Un fungo fulvo qualunque, senza segni particolari. Nessun sintomo per giorni, poi i reni smettono di funzionare."
+weight = 0.04
+scene_path = "res://assets/oggetti/cortinario_orellano.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"mortale"])
