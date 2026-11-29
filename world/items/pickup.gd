@@ -1,24 +1,34 @@
 class_name Pickup
 extends RigidBody3D
 ## Un oggetto del mondo che chiunque (giocatore o NPC) può raccogliere.
-## Una scena oggetto = RigidBody3D con questo script + CollisionShape3D + mesh.
+## Una scena oggetto = RigidBody3D con questo script + CollisionShape3D + mesh,
+## con `definition` che punta al suo tipo in data/items/*.tres.
 ## Il giocatore lo raccoglie premendo E; un NPC con Character.pick_up().
 
-## Tipo di oggetto, in italiano minuscolo: &"mela", &"legna", &"martello", ...
-@export var item_id: StringName
-@export var display_name: String
-## Peso in kg.
-@export var weight: float = 0.5
+## Il tipo di oggetto (nome, peso, scena): data/items/mela.tres, ...
+@export var definition: ItemDefinition
 ## Proprietario legittimo (&"" = di nessuno). Prenderlo non lo rende tuo.
 @export var owner_id: StringName = &""
 
-## L'oggetto "vero" (con la sua storia), se era già stato raccolto e poi posato.
+## L'oggetto "vero" (con id e storia). Creato la prima volta che serve, oppure
+## già presente se l'oggetto era stato raccolto e poi posato.
 var instance: ItemInstance
 var _reserved_by: Node
 
 
+var item_id: StringName:
+	get:
+		return definition.id if definition != null else &""
+
+var display_name: String:
+	get:
+		return definition.display_name if definition != null else name
+
+
 func _ready() -> void:
 	add_to_group(&"pickup")
+	if definition == null:
+		push_warning("%s: Pickup senza ItemDefinition" % name)
 
 
 ## Chiamato dal giocatore quando preme E guardandolo.
@@ -34,7 +44,7 @@ func interaction_hint() -> String:
 
 ## Vero se nessuno lo sta già raccogliendo.
 func is_available() -> bool:
-	return _reserved_by == null or not is_instance_valid(_reserved_by)
+	return definition != null and (_reserved_by == null or not is_instance_valid(_reserved_by))
 
 
 func reserve(by: Node) -> void:
@@ -45,8 +55,11 @@ func release() -> void:
 	_reserved_by = null
 
 
-## L'ItemInstance che finirà nell'inventario (creata la prima volta).
+## L'ItemInstance che finirà nell'inventario. L'id lo assegna il registro
+## degli oggetti di WorldState, così resta stabile nei salvataggi.
 func preview_item() -> ItemInstance:
 	if instance == null:
-		instance = ItemInstance.create(item_id, display_name, weight, owner_id, scene_file_path)
+		var world := get_node_or_null(^"/root/WorldState")
+		var registry: ItemRegistry = world.items if world != null else ItemRegistry.new()
+		instance = registry.create(definition, owner_id)
 	return instance

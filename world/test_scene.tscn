@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://world/place_marker.gd" id="1_place"]
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://world/items/mela.tscn" id="7_mela"]
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
 [ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="9_prompt"]
+[ext_resource type="Script" path="res://world/items/item_spawner.gd" id="10_spawner"]
 
 [sub_resource type="StandardMaterial3D" id="mat_grass"]
 albedo_color = Color(0.3, 0.37, 0.27, 1)
@@ -378,20 +379,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, 8.5)
 [node name="Mela4" parent="Oggetti" instance=ExtResource("7_mela")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.2, 7.6)
 
-[node name="Legna1" parent="Oggetti" instance=ExtResource("8_legna")]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -27.5, 0.2, -24.0)
-
-[node name="Legna2" parent="Oggetti" instance=ExtResource("8_legna")]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -30.0, 0.2, -23.5)
-
-[node name="Legna3" parent="Oggetti" instance=ExtResource("8_legna")]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -28.5, 0.2, -26.5)
-
-[node name="Legna4" parent="Oggetti" instance=ExtResource("8_legna")]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -31.0, 0.2, -25.5)
-
-[node name="Legna5" parent="Oggetti" instance=ExtResource("8_legna")]
-transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -26.8, 0.2, -26.0)
+[node name="CatastaBosco" type="Node3D" parent="Oggetti"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0, -24.5)
+script = ExtResource("10_spawner")
+item_scene = ExtResource("8_legna")
+count = 4
+radius = 1.8
 
 [node name="DebugOverlay" parent="." instance=ExtResource("6_debug")]
 
