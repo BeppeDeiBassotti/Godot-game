@@ -101,7 +101,7 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 	_item = item
 	item_id = sample.get("item_id")
 	display_name = sample.get("display_name")
-	category = sample.get_meta(&"categoria", &"cibo")
+	category = _category_of(sample.get("definition") as ItemDefinition)
 	var holder := sample.get_node_or_null("Modello") as Node3D
 	var model_path := holder.scene_file_path if holder != null else ""
 	sample.queue_free()
@@ -151,10 +151,11 @@ func cycle(step: int) -> void:
 
 
 func _on_equipped_changed(item: ItemInstance) -> void:
-	if item == null or item.scene_path == "" or not ResourceLoader.exists(item.scene_path):
+	var path := _scene_path(item)
+	if path == "":
 		clear()
 		return
-	hold(load(item.scene_path), item)
+	hold(load(path), item)
 
 
 ## Appena raccolto un oggetto, se le mani sono vuote lo si impugna.
@@ -163,6 +164,24 @@ func _on_picked_up(item: ItemInstance) -> void:
 		_character.equip(item)
 	else:
 		_refresh_hud()
+
+
+## Scena dell'oggetto nel mondo, o "" se il tipo non ne ha una valida.
+static func _scene_path(item: ItemInstance) -> String:
+	if item == null or item.definition == null:
+		return ""
+	var path := item.definition.scene_path
+	return path if path != "" and ResourceLoader.exists(path) else ""
+
+
+## Categoria dalle tag del tipo (data/items/<id>.tres): decide la posa e l'uso.
+static func _category_of(def: ItemDefinition) -> StringName:
+	if def == null:
+		return &"attrezzo"
+	for tag in [&"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo"]:
+		if def.has_tag(tag):
+			return tag
+	return &"attrezzo"
 
 
 # --- usare ---------------------------------------------------------------------------------
@@ -198,12 +217,13 @@ func _open_ammo_box() -> void:
 	if box == null:
 		return
 	var rounds := 10
-	if box.scene_path != "" and ResourceLoader.exists(box.scene_path):
-		var sample := (load(box.scene_path) as PackedScene).instantiate()
+	var path := _scene_path(box)
+	if path != "":
+		var sample := (load(path) as PackedScene).instantiate()
 		rounds = int(sample.get_meta(&"munizioni", rounds))
 		sample.free()
-	# la scatola vuota si butta: esce dall'inventario
-	if Inventory.transfer(box, _character.inventory, null, _character.character_id, _character._game_hour()):
+	# la scatola si apre e sparisce: nella sua storia resta "consumato"
+	if Inventory.consume(box, _character.inventory, _character.character_id, _character._game_hour()):
 		firearm.add_ammo(rounds)
 
 
@@ -258,7 +278,7 @@ func _finish_eating() -> void:
 	var item := _item
 	if _character != null and item != null:
 		_character.equip(null)
-		Inventory.transfer(item, _character.inventory, null, _character.character_id, _character._game_hour())
+		Inventory.consume(item, _character.inventory, _character.character_id, _character._game_hour())
 	else:
 		clear()
 

@@ -66,7 +66,8 @@ Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6
 `tools/modelli/genera_oggetti.py` crea 28 oggetti. Per ognuno scrive:
 
 - `assets/modelli/oggetti/<id>.glb`: il modello;
-- `assets/oggetti/<id>.tscn`: la scena da mettere nel mondo (RigidBody3D con lo script `Pickup` di `world/items/pickup.gd`, collisione e modello, metadato `categoria`);
+- `data/items/<id>.tres`: il tipo di oggetto (`ItemDefinition`: nome, descrizione, peso, scena, tag). La categoria è il primo tag (`cibo`, `attrezzo`, `arma_bianca`, `arma_da_fuoco`, `munizioni`) e decide come lo si impugna e cosa fa il clic;
+- `assets/oggetti/<id>.tscn`: la scena da mettere nel mondo (RigidBody3D con lo script `Pickup` di `world/items/pickup.gd` e `definition` che punta al `.tres`, collisione e modello);
 - `data/armi/<id>.tres`: i numeri dell'arma (`WeaponData`), solo per ciò che colpisce o spara.
 
 | Categoria | Oggetti |
@@ -81,7 +82,7 @@ Comandi con un oggetto in mano (`actors/player/hands.gd`, nodo `Mani` sotto la c
 
 - **E** guardando un oggetto: lo raccoglie nell'inventario (`Character.pick_up`); se hai le mani vuote lo impugni subito.
 - **Q** o **rotellina del mouse**: passa all'oggetto successivo dell'inventario (dopo l'ultimo, mani vuote).
-- **clic sinistro**: spara, colpisce oppure mangia (il cibo mangiato esce dall'inventario).
+- **clic sinistro**: spara, colpisce oppure mangia (il cibo mangiato esce dall'inventario e nella sua storia resta "consumato").
 - **R**: ricarica. Quando la scorta è finita apre una scatola di munizioni giuste presa dall'inventario.
 - **G**: posa l'oggetto in mano (`Character.drop`).
 

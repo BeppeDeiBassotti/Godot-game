@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- Valle vera attorno al paese: terreno con versanti, strada che arriva da sud e una che riparte a nord, cime innevate, migliaia di abeti e larici, arredo della piazza (panchine, lampioni, tigli, bacheca, carretto, botti) (PR #3).
+- 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
+
 ### IA NPC
 - Nuovi bisogni (sete, igiene, divertimento, scopo), soddisfazione generale come umore, scelta della fonte d'acqua più vicina (casa, fontana, osteria aperta), interruzione per bisogni urgenti (PR #2).
 - Frasi di base comuni a tutti gli NPC più frasario per NPC, scelte per situazione, umore, ora e affetto (PR #2).
@@ -16,6 +20,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Interazione
 - Base comune `Character` per giocatore e NPC: stesso corpo low-poly animato, stesse azioni fisiche, inventario a peso e posti; raccogliere (E) e posare (G) oggetti (PR #5).
+- Mani in prima persona: l'oggetto equipaggiato si vede e si usa; Q/rotellina per cambiarlo, clic per sparare, colpire o mangiare, R per ricaricare (anche aprendo una scatola di munizioni dall'inventario). Pistola e fucile funzionanti, con caricatore, ricarica, pallini e rinculo (PR #8).
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
 
 ### Strumenti

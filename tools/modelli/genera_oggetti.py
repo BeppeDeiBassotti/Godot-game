@@ -5,6 +5,7 @@ Uso (dalla cartella del progetto):
 
 Per ogni oggetto crea:
 - assets/modelli/oggetti/<id>.glb  il modello;
+- data/items/<id>.tres              il tipo di oggetto (ItemDefinition: nome, peso, scena, tags);
 - assets/oggetti/<id>.tscn         la scena da mettere nel mondo (Pickup: RigidBody3D + collisione + modello);
 - data/armi/<id>.tres              i numeri dell'arma (solo per armi e attrezzi che colpiscono).
 
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT_GLB = ROOT / "assets" / "modelli" / "oggetti"
 OUT_SCN = ROOT / "assets" / "oggetti"
 OUT_ARMI = ROOT / "data" / "armi"
+OUT_ITEMS = ROOT / "data" / "items"
 
 
 def sfera(m: Mesh, c, r: float, color, sides: int = 8, squash: float = 1.0) -> None:
@@ -344,7 +346,7 @@ def melee(damage: float, reach: float, interval: float, impulse: float = 4.0) ->
 
 
 CATALOGO = [
-	Item("mela", "Mela", "cibo", 0.18, mela),
+	Item("mela", "Mela", "cibo", 0.2, mela),
 	Item("pera", "Pera", "cibo", 0.2, pera),
 	Item("uva", "Grappolo d'uva", "cibo", 0.3, uva),
 	Item("patata", "Patata", "cibo", 0.2, patata),
@@ -381,6 +383,37 @@ CATALOGO = [
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
 	Item("scatola_cartucce", "Scatola di cartucce", "munizioni", 0.5, scatola_cartucce),
 ]
+# Descrizione e tag in più (oltre alla categoria) di ogni oggetto, per data/items/<id>.tres.
+DESCRIZIONI = {
+	"mela": ("Una mela rossa, un po' acerba.", ("frutta",)),
+	"pera": ("Una pera gialla, dolce e un po' farinosa.", ("frutta",)),
+	"uva": ("Un grappolo d'uva nera, dell'ultima vendemmia.", ("frutta",)),
+	"patata": ("Una patata di montagna, ancora sporca di terra.", ("verdura",)),
+	"carota": ("Una carota dell'orto, con il ciuffo.", ("verdura",)),
+	"cipolla": ("Una cipolla dorata. Fa piangere.", ("verdura",)),
+	"cavolo": ("Un cavolo verza, pesante e fresco.", ("verdura",)),
+	"zucca": ("Una zucca arancione. Pesa parecchio.", ("verdura",)),
+	"pomodoro": ("Un pomodoro maturo, l'ultimo della stagione.", ("verdura",)),
+	"porcino": ("Un porcino del bosco. Chi sa dove trovarli non lo dice.", ("fungo",)),
+	"martello": ("Un martello da carpentiere.", ("arma",)),
+	"sega": ("Una sega a mano per la legna.", ("arma",)),
+	"pala": ("Una pala con il manico consumato.", ("arma",)),
+	"rastrello": ("Un rastrello di legno per il fieno.", ("arma",)),
+	"forcone": ("Un forcone a quattro denti, da stalla.", ("arma",)),
+	"cacciavite": ("Un cacciavite col manico rosso.", ("arma",)),
+	"chiave_inglese": ("Una chiave inglese regolabile.", ("arma",)),
+	"secchio": ("Un secchio di latta.", ("arma",)),
+	"coltello": ("Un coltello da cucina, ben affilato.", ("arma",)),
+	"accetta": ("Un'accetta per spaccare la legna.", ("arma",)),
+	"roncola": ("Il pennato di montagna, per i rovi e i rami.", ("arma",)),
+	"randello": ("Un bastone nodoso.", ("arma",)),
+	"piccone": ("Un piccone da minatore. Sul manico qualcuno ha inciso delle tacche.", ("arma",)),
+	"falcetto": ("Un falcetto per l'erba.", ("arma",)),
+	"pistola": ("Una pistola semiautomatica da otto colpi.", ("arma",)),
+	"fucile": ("Una doppietta da caccia. Due colpi, poi bisogna ricaricare.", ("arma",)),
+	"scatola_proiettili": ("Una scatola di proiettili per pistola.", ()),
+	"scatola_cartucce": ("Una scatola di cartucce da caccia.", ()),
+}
 # Quanti colpi contiene una scatola di munizioni.
 MUNIZIONI = {"scatola_proiettili": 16, "scatola_cartucce": 10}
 
@@ -391,10 +424,11 @@ def _scene(item: Item, mesh: Mesh) -> str:
 	center = [(mx[i] + mn[i]) / 2 for i in range(3)]
 	cls = "".join(w.capitalize() for w in item.id.split("_"))
 	extra = f'metadata/munizioni = {MUNIZIONI[item.id]}\n' if item.id in MUNIZIONI else ""
-	return f'''[gd_scene load_steps=4 format=3]
+	return f'''[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
-[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/{item.id}.glb" id="2_mod"]
+[ext_resource type="Resource" path="res://data/items/{item.id}.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/{item.id}.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
 size = Vector3({size[0]:.4f}, {size[1]:.4f}, {size[2]:.4f})
@@ -403,16 +437,31 @@ size = Vector3({size[0]:.4f}, {size[1]:.4f}, {size[2]:.4f})
 mass = {item.weight}
 continuous_cd = true
 script = ExtResource("1_ogg")
-item_id = &"{item.id}"
-display_name = "{item.name}"
-weight = {item.weight}
-metadata/categoria = &"{item.category}"
+definition = ExtResource("2_def")
 {extra}
 [node name="Collisione" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {center[0]:.4f}, {center[1]:.4f}, {center[2]:.4f})
 shape = SubResource("BoxShape3D_ogg")
 
-[node name="Modello" parent="." instance=ExtResource("2_mod")]
+[node name="Modello" parent="." instance=ExtResource("3_mod")]
+'''
+
+
+def _definition_tres(item: Item) -> str:
+	desc, extra_tags = DESCRIZIONI.get(item.id, ("", ()))
+	tag_list = ", ".join(f'&"{t}"' for t in (item.category, *extra_tags))
+	return f'''[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"{item.id}"
+display_name = "{item.name}"
+description = "{desc}"
+weight = {item.weight}
+scene_path = "res://assets/oggetti/{item.id}.tscn"
+tags = Array[StringName]([{tag_list}])
 '''
 
 
@@ -449,12 +498,13 @@ def _weapon_tres(item: Item) -> str:
 
 def main() -> None:
 	write_palette(Path(__file__).resolve().parents[2] / "assets" / "modelli" / "palette.png")
-	for d in (OUT_GLB, OUT_SCN, OUT_ARMI):
+	for d in (OUT_GLB, OUT_SCN, OUT_ARMI, OUT_ITEMS):
 		d.mkdir(parents=True, exist_ok=True)
 	for item in CATALOGO:
 		mesh = item.model()
 		save_glb(OUT_GLB / f"{item.id}.glb", [("Modello", mesh, True)], "../palette.png")
 		(OUT_SCN / f"{item.id}.tscn").write_text(_scene(item, mesh))
+		(OUT_ITEMS / f"{item.id}.tres").write_text(_definition_tres(item))
 		if item.weapon:
 			(OUT_ARMI / f"{item.id}.tres").write_text(_weapon_tres(item))
 		print(f"{item.id}: {mesh.triangle_count()} triangoli")

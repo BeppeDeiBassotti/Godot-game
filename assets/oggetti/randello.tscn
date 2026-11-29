@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
-[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/randello.glb" id="2_mod"]
+[ext_resource type="Resource" path="res://data/items/randello.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/randello.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
 size = Vector3(0.1023, 0.6600, 0.0993)
@@ -10,13 +11,10 @@ size = Vector3(0.1023, 0.6600, 0.0993)
 mass = 1.0
 continuous_cd = true
 script = ExtResource("1_ogg")
-item_id = &"randello"
-display_name = "Randello"
-weight = 1.0
-metadata/categoria = &"arma_bianca"
+definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0055, 0.2300, -0.0003)
 shape = SubResource("BoxShape3D_ogg")
 
-[node name="Modello" parent="." instance=ExtResource("2_mod")]
+[node name="Modello" parent="." instance=ExtResource("3_mod")]

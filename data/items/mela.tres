@@ -8,5 +8,5 @@ id = &"mela"
 display_name = "Mela"
 description = "Una mela rossa, un po' acerba."
 weight = 0.2
-scene_path = "res://world/items/mela.tscn"
+scene_path = "res://assets/oggetti/mela.tscn"
 tags = Array[StringName]([&"cibo", &"frutta"])
