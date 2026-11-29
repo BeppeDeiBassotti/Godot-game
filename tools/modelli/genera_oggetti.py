@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from lowpoly import Mesh, by_normal, save_glb  # noqa: E402
+from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_GLB = ROOT / "assets" / "modelli" / "oggetti"
@@ -375,7 +375,7 @@ CATALOGO = [
 	}),
 	Item("fucile", "Fucile da caccia", "arma_da_fuoco", 3.2, fucile, {
 		"kind": "fuoco", "damage": 12, "fire_interval": 0.35, "magazine_size": 2, "reload_time": 2.2,
-		"pellets": 9, "spread_deg": 4.5, "range_m": 45, "impulse": 3, "ammo_id": "scatola_cartucce",
+		"pellets": 9, "spread_deg": 3.5, "range_m": 45, "impulse": 3, "ammo_id": "scatola_cartucce",
 		"start_reserve": 10, "recoil_deg": 9.0,
 	}),
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
@@ -448,6 +448,7 @@ def _weapon_tres(item: Item) -> str:
 
 
 def main() -> None:
+	write_palette(Path(__file__).resolve().parents[2] / "assets" / "modelli" / "palette.png")
 	for d in (OUT_GLB, OUT_SCN, OUT_ARMI):
 		d.mkdir(parents=True, exist_ok=True)
 	for item in CATALOGO:

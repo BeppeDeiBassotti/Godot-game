@@ -63,5 +63,6 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 
 - Milestone 1 (fondamenta) impostata: controller FPS, scena greybox, orologio, giorno/notte.
 - Milestone 2 avviata: Ernesto (`data/npcs/ernesto.tres`) con bisogni, utility e routine; cammina in linea retta (manca `NavigationAgent3D`).
-- Modelli 3D: le sei case visitabili (5 NPC + giocatore) e la fontana, generate da codice; anteprima in `world/anteprima_modelli.tscn`. Non ancora messe in `test_scene.tscn` (ci sono ancora i blocchi greybox).
+- Modelli 3D generati da codice (`tools/modelli/`, vedi `docs/MODELLI.md`): sei case visitabili, fontana, valle con terreno, strade, bosco, montagne e arredo della piazza (anteprima `world/anteprima_modelli.tscn`). Non ancora messi in `test_scene.tscn`.
+- Oggetti: 28 oggetti raccoglibili (`assets/oggetti/`), mani del giocatore (`actors/player/hands.gd`) con armi bianche, pistola e fucile funzionanti (`sim/items/`, `data/armi/`); anteprima `world/anteprima_oggetti.tscn`. La raccolta è provvisoria (`assets/oggetti/oggetto.gd`) in attesa dell'inventario condiviso.
 - Solo stub: percezione, compressione dei ricordi, deformazione dei dettagli delle voci, segreti dinamici, storylet concreti, salvataggio, taccuino, dialoghi.
