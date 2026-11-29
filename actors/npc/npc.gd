@@ -23,6 +23,8 @@ var _fetch_target: Pickup
 var _fetch_done := false
 ## Trova la strada sulla navmesh del paese (world/navigazione.gd).
 var _nav: NavigationAgent3D
+## Da quanto cammina senza avanzare: dopo un po' ricalcola il percorso.
+var _repath_time := 0.0
 ## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
 var conversation_partner: Node3D
 
@@ -42,7 +44,7 @@ func _ready() -> void:
 	_nav = NavigationAgent3D.new()
 	_nav.path_desired_distance = 0.6
 	_nav.target_desired_distance = arrive_distance * 0.8
-	_nav.radius = 0.35
+	_nav.radius = 0.25
 	_nav.height = 1.8
 	_nav.path_max_distance = 3.0
 	add_child(_nav)
@@ -76,7 +78,8 @@ func _think(delta: float) -> void:
 	if mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
 		WorldState.set_npc_place(mind.npc_id, &"")
 		move_input = _steer_to(_target_position())
-		_jump_if_stuck(delta)
+		if move_input != Vector3.ZERO:
+			_jump_if_stuck(delta)
 		return
 	if mind.current == null:
 		return
@@ -128,15 +131,28 @@ func _find_pickup(item_id: StringName) -> Pickup:
 
 
 ## Direzione in cui camminare per arrivare a `target`: segue la navmesh del paese
-## (gira attorno alle case, entra dalle porte). Se la navmesh non c'è ancora,
-## o non trova una strada, va dritto come prima.
+## (gira attorno alle case, entra dalle porte). Mentre la navmesh si cuoce aspetta;
+## se la scena non ha navmesh, o non trova una strada, va dritto come prima.
 func _steer_to(target: Vector3) -> Vector3:
 	var direct := target - global_position
 	direct.y = 0.0
 	if _nav == null:
 		return direct.normalized()
+	# se il paese ha una navmesh ancora in cottura (circa un secondo all'avvio), aspetta fermo
+	var region := get_tree().get_first_node_in_group(&"navigazione")
+	if region != null and not region.get(&"baked"):
+		return Vector3.ZERO
 	if not _nav.target_position.is_equal_approx(target):
 		_nav.target_position = target
+	if horizontal_speed() < walk_speed * 0.25:
+		_repath_time += get_physics_process_delta_time()
+		if _repath_time > 1.5:
+			# bloccato (spinto contro un muro prima che la navmesh fosse pronta, o urtato):
+			# nuovo percorso dalla posizione attuale
+			_repath_time = 0.0
+			_nav.target_position = target + Vector3(0.01, 0.0, 0.0)
+	else:
+		_repath_time = 0.0
 	var next := _nav.get_next_path_position()
 	var to_next := next - global_position
 	to_next.y = 0.0

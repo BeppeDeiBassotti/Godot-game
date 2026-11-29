@@ -216,10 +216,10 @@ def main() -> None:
 	body = [
 		'[sub_resource type="NavigationMesh" id="navmesh"]',
 		"geometry_parsed_geometry_type = 1",
-		"cell_size = 0.125",
+		"cell_size = 0.1",
 		"cell_height = 0.1",
 		"agent_height = 1.7",
-		"agent_radius = 0.25",
+		"agent_radius = 0.3",
 		"agent_max_climb = 0.3",
 		"agent_max_slope = 40.0",
 		"filter_baking_aabb = AABB(-75, -10, -90, 150, 60, 145)",

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://actors/character/character_model.tscn" id="3_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npc"]
-radius = 0.35
+radius = 0.25
 height = 1.8
 
 [node name="Npc" type="CharacterBody3D" groups=["npc"]]
