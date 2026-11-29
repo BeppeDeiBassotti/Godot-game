@@ -23,6 +23,7 @@ WorldState="*res://autoload/world_state.gd"
 RumorBus="*res://autoload/rumor_bus.gd"
 Director="*res://autoload/director.gd"
 SaveSystem="*res://autoload/save_system.gd"
+Audio="*res://autoload/audio.gd"
 
 [debug]
 
