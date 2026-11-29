@@ -63,13 +63,21 @@ func _ready() -> void:
 		a.stream = _stream(id)
 		a.volume_db = -80.0
 		add_child(a)
-		if a.stream != null:
-			a.play()
 		_ambience[id] = a
 	GameClock.hour_changed.connect(_on_hour_changed)
 	get_tree().node_added.connect(_on_node_added)
 	# la scena principale può essere entrata prima di questo autoload: la si guarda a fine frame
 	_scan.call_deferred(get_tree().root)
+
+
+## All'uscita si fermano i loop: un suono ancora in riproduzione resterebbe in memoria.
+func _exit_tree() -> void:
+	for a: AudioStreamPlayer in _ambience.values():
+		a.stop()
+		a.stream = null
+	for p in _pool:
+		p.stop()
+		p.stream = null
 
 
 # --- Agganci pubblici --------------------------------------------------------
@@ -282,6 +290,13 @@ func _surface_under(c: Character) -> StringName:
 
 
 func _update_ambience(delta: float) -> void:
+	# i loop partono solo quando c'è una scena di gioco: il runner dei test
+	# (nessuna scena) esce subito e non deve lasciare suoni a metà in memoria
+	if get_tree().current_scene == null:
+		return
+	for a: AudioStreamPlayer in _ambience.values():
+		if not a.playing and a.stream != null:
+			a.play()
 	var mix := SoundRules.ambience_mix(GameClock.time.hour())
 	for id: StringName in _ambience:
 		var a: AudioStreamPlayer = _ambience[id]
