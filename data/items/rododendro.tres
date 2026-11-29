@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rododendro"
+display_name = "Rhododendron ferrugineum - rododendro rosso"
+description = "Un rametto di rododendro: fiori rosa acceso e foglie ruggine sotto. Copre i versanti sopra il bosco a inizio estate."
+weight = 0.04
+scene_path = "res://assets/oggetti/rododendro.tscn"
+tags = Array[StringName]([&"fiore", &"non_commestibile"])

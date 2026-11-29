@@ -1,0 +1,225 @@
+class_name Animal
+extends CharacterBody3D
+## Il corpo di un animale: cammina, scappa, segue il padrone, dorme, muore e
+## lascia il bottino. Decide AnimalBrain (sim/nature/animal_brain.gd); il tipo
+## (velocità, paura, bottino) è un AnimalDefinition in data/animali/*.tres.
+## Reagisce alle armi come il bersaglio: take_hit(damage, point, dir, item_id).
+
+signal died(animal: Animal)
+
+@export var definition: AnimalDefinition
+## Ogni quanto (secondi reali) il cervello ripensa.
+@export var think_interval := 0.4
+
+var brain: AnimalBrain
+var _rng := RandomNumberGenerator.new()
+var _think_left := 0.0
+var _model: Node3D
+var _step := 0.0
+var _owner_node: Node3D
+var _last_attacker: Node3D
+var _dig_left := 0.0
+var _hours_since_dig := 0.0
+var _label: Label3D
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+
+func _ready() -> void:
+	add_to_group(&"animal")
+	if definition == null:
+		push_warning("%s: Animal senza AnimalDefinition" % name)
+		set_physics_process(false)
+		return
+	_rng.seed = hash(name) ^ hash(definition.id)
+	brain = AnimalBrain.create(definition, global_position)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = definition.body_size
+	shape.shape = box
+	shape.position.y = definition.body_size.y / 2.0
+	add_child(shape)
+	var scene := load(definition.model_path) as PackedScene
+	if scene != null:
+		_model = scene.instantiate()
+		add_child(_model)
+	_label = Label3D.new()
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.font_size = 28
+	_label.outline_size = 6
+	_label.position.y = definition.body_size.y + 0.4
+	_label.visible = false
+	add_child(_label)
+	var clock := NatureWorld.clock()
+	if clock != null and definition.truffle_finder:
+		clock.hour_changed.connect(_on_hour_changed)
+	_snap_to_ground()
+
+
+## Nella scena basta mettere x e z: all'avvio si appoggia sul terreno.
+func _snap_to_ground() -> void:
+	set_physics_process(false)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var from := Vector3(global_position.x, 2000.0, global_position.z)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4000.0)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		global_position = hit.position + Vector3.UP * 0.1
+	brain.home = global_position
+	brain.target = global_position
+	set_physics_process(true)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	if brain.mode == AnimalBrain.Mode.DEAD:
+		velocity.x = move_toward(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
+		move_and_slide()
+		return
+	_think_left -= delta
+	if _think_left <= 0.0:
+		_think_left = think_interval
+		_think()
+	var dir := Vector3.ZERO
+	var spd := brain.speed()
+	if _dig_left > 0.0:
+		_dig_left -= delta
+		spd = 0.0
+		if _dig_left <= 0.0:
+			_label.visible = false
+	if spd > 0.0:
+		dir = brain.target - global_position
+		dir.y = 0.0
+		if dir.length() < 0.4:
+			dir = Vector3.ZERO
+		else:
+			dir = dir.normalized()
+	velocity.x = move_toward(velocity.x, dir.x * spd, 12.0 * delta)
+	velocity.z = move_toward(velocity.z, dir.z * spd, 12.0 * delta)
+	move_and_slide()
+	if dir != Vector3.ZERO:
+		var yaw := atan2(-dir.x, -dir.z)
+		rotation.y = lerp_angle(rotation.y, yaw, 1.0 - exp(-8.0 * delta))
+		# contro un muro: cambia idea
+		if get_real_velocity().length() < spd * 0.2 and is_on_wall():
+			brain.target = global_position - dir * 4.0 + Vector3(_rng.randf_range(-3, 3), 0, _rng.randf_range(-3, 3))
+	if brain.mode == AnimalBrain.Mode.CHARGE and _last_attacker != null \
+			and global_position.distance_to(_last_attacker.global_position) < definition.body_size.z:
+		_hit_attacker()
+	_animate(delta)
+
+
+func _think() -> void:
+	var threat: Variant = null
+	var best := INF
+	for c in get_tree().get_nodes_in_group(&"character"):
+		var n := c as Node3D
+		if n == null or n == _owner_node:
+			continue
+		var d := global_position.distance_to(n.global_position)
+		if d < best:
+			best = d
+			threat = n.global_position
+	if definition.owner_id != &"" and not is_instance_valid(_owner_node):
+		_owner_node = _find_owner()
+	var owner_pos: Variant = _owner_node.global_position if is_instance_valid(_owner_node) else null
+	if brain.mode == AnimalBrain.Mode.CHARGE and _last_attacker != null:
+		threat = _last_attacker.global_position
+	brain.think(global_position, threat, owner_pos, NatureWorld.hour(), NatureWorld.now(),
+		think_interval, _rng)
+
+
+func _find_owner() -> Node3D:
+	for c in get_tree().get_nodes_in_group(&"character"):
+		if c.get("character_id") == definition.owner_id:
+			return c
+	return null
+
+
+## Bob e beccheggio quando cammina; sdraiato quando dorme.
+func _animate(delta: float) -> void:
+	if _model == null:
+		return
+	var v := Vector2(velocity.x, velocity.z).length()
+	_step += delta * v * 6.0
+	var bob := absf(sin(_step)) * minf(v, 3.0) * 0.02
+	if brain.mode == AnimalBrain.Mode.SLEEP:
+		bob = -definition.body_size.y * 0.2  # accucciato
+	if _dig_left > 0.0:
+		_model.rotation.x = deg_to_rad(-15.0) + sin(_step + _dig_left * 20.0) * 0.08
+	else:
+		_model.rotation.x = lerpf(_model.rotation.x, sin(_step * 2.0) * minf(v, 3.0) * 0.03, 0.3)
+	_model.position.y = lerpf(_model.position.y, bob, 0.3)
+
+
+## Le armi chiamano questo (vedi actors/player/hands.gd, _apply_hit).
+func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName) -> void:
+	if brain == null or brain.mode == AnimalBrain.Mode.DEAD:
+		return
+	# TODO(milestone 4): sapere chi ha colpito; oggi le armi le usa solo il giocatore.
+	for c in get_tree().get_nodes_in_group(&"character"):
+		if c.get("character_id") == AgentState.PLAYER_ID:
+			_last_attacker = c
+	velocity += dir * 2.0
+	if brain.hurt(damage, NatureWorld.now()):
+		_die()
+	# TODO(milestone 3): ferire o uccidere un animale di qualcuno è un fatto (RumorBus.report).
+
+
+func _hit_attacker() -> void:
+	if _last_attacker.has_method("take_hit"):
+		_last_attacker.take_hit(definition.charge_damage, global_position, -global_basis.z, definition.id)
+	# TODO(milestone 4): il giocatore non ha ancora salute: per ora la carica lo spinge via.
+	if _last_attacker is CharacterBody3D:
+		(_last_attacker as CharacterBody3D).velocity += (-global_basis.z + Vector3.UP * 0.5) * 6.0
+	brain.angry_until = -1.0
+	brain.mode = AnimalBrain.Mode.FLEE
+	brain.target = global_position + global_basis.z * 15.0
+
+
+func _die() -> void:
+	died.emit(self)
+	collision_layer = 0
+	if _model != null:
+		var t := create_tween()
+		t.tween_property(_model, "rotation:z", deg_to_rad(90.0), 0.5)
+	for item_id in definition.loot:
+		var def := ItemDefinition.find(StringName(item_id))
+		if def == null:
+			continue
+		var scene := load(def.scene_path) as PackedScene
+		for i in int(definition.loot[item_id]):
+			var p := scene.instantiate() as Node3D
+			get_parent().add_child(p)
+			p.global_position = global_position + Vector3(_rng.randf_range(-0.4, 0.4), 0.4 + i * 0.1, _rng.randf_range(-0.4, 0.4))
+	get_tree().create_timer(90.0).timeout.connect(queue_free)
+
+
+# --- tartufi -------------------------------------------------------------------------------
+func _on_hour_changed(_day: int, _hour: int) -> void:
+	_hours_since_dig += 1.0
+	if brain.mode == AnimalBrain.Mode.DEAD or brain.mode == AnimalBrain.Mode.SLEEP or _hours_since_dig < 3.0:
+		return
+	var truffles: Array = NatureSpecies.all().filter(func(s: NatureSpecies) -> bool:
+		return s.found_by == &"maiale_tartufo")
+	if truffles.is_empty():
+		return
+	var h := NatureWorld.habitat_at(global_position)
+	var c := ForageLogic.candidates(truffles, h, NatureWorld.month(), true)
+	if c.is_empty() or _rng.randf() > 0.5:
+		return
+	var s: NatureSpecies = c.keys()[0]
+	_hours_since_dig = 0.0
+	_dig_left = 4.0
+	_label.text = "Il maiale raspa la terra..."
+	_label.visible = true
+	get_tree().create_timer(4.0).timeout.connect(func() -> void:
+		var def := ItemDefinition.find(s.item_id)
+		if def == null or not is_inside_tree():
+			return
+		var p := (load(def.scene_path) as PackedScene).instantiate() as Node3D
+		get_parent().add_child(p)
+		p.global_position = global_position - global_basis.z * (definition.body_size.z * 0.7) + Vector3.UP * 0.2)

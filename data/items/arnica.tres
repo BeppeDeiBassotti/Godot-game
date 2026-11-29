@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"arnica"
+display_name = "Arnica montana - arnica"
+description = "Un fiore giallo arruffato dei pascoli magri di montagna. Buono per le contusioni, velenoso da mangiare."
+weight = 0.01
+scene_path = "res://assets/oggetti/arnica.tscn"
+tags = Array[StringName]([&"fiore", &"non_commestibile"])

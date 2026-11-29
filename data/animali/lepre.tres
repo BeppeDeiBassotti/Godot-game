@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AnimalDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/animal_definition.gd" id="1_anim"]
+
+[resource]
+script = ExtResource("1_anim")
+id = &"lepre"
+display_name = "Lepre"
+model_path = "res://assets/modelli/animali/lepre.glb"
+body_size = Vector3(0.18, 0.3, 0.5)
+walk_speed = 1.0
+run_speed = 9.0
+health = 15.0
+flee_distance = 10.0
+wander_radius = 20.0
+sleep_from = 10
+sleep_to = 16
+loot = {"carne_cruda": 1, "pelle_di_lepre": 1}

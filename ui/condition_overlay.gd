@@ -1,0 +1,111 @@
+extends CanvasLayer
+## Mostra a schermo i malesseri del giocatore (AgentState.condition, sim/nature/):
+## nausea (verde e ondeggiare), allucinazioni (colori che girano), fegato o reni
+## che cedono (buio ai bordi), e la morte. Creato da player.gd, non va nelle scene.
+## Fa anche scorrere il tempo della condizione (update) a ogni frame.
+
+const SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform float nausea = 0.0;
+uniform float trip = 0.0;
+uniform float dark = 0.0;
+uniform float time = 0.0;
+
+vec3 hue_shift(vec3 c, float a) {
+	const vec3 k = vec3(0.57735);
+	float ca = cos(a);
+	return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
+}
+
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	uv.x += sin(uv.y * 6.0 + time * 1.3) * 0.006 * nausea;
+	uv.y += cos(uv.x * 5.0 + time * 0.9) * 0.004 * nausea;
+	uv += vec2(sin(uv.y * 20.0 + time * 2.0), cos(uv.x * 18.0 + time * 1.7)) * 0.004 * trip;
+	vec3 c = textureLod(screen_tex, uv, 0.0).rgb;
+	c = mix(c, c * vec3(0.8, 1.05, 0.7), nausea * 0.6);
+	c = mix(c, hue_shift(c, time * 0.8 + uv.x * 3.0), trip * 0.7);
+	c = mix(c, c * 1.3, trip * 0.2);
+	float v = smoothstep(0.25, 0.85, length(SCREEN_UV - 0.5) * 1.4);
+	c *= 1.0 - v * dark;
+	COLOR = vec4(c, 1.0);
+}
+"""
+
+var _rect: ColorRect
+var _mat: ShaderMaterial
+var _message: Label
+var _message_left := 0.0
+var _seen: Array[StringName] = []
+var _dead_left := -1.0
+var _t := 0.0
+
+
+func _ready() -> void:
+	layer = 5
+	_rect = ColorRect.new()
+	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mat = ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = SHADER
+	_mat.shader = sh
+	_rect.material = _mat
+	_rect.visible = false
+	add_child(_rect)
+	_message = Label.new()
+	_message.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_message.position.y -= 160
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_message.add_theme_font_size_override("font_size", 26)
+	_message.add_theme_constant_override("outline_size", 8)
+	_message.add_theme_color_override("font_outline_color", Color.BLACK)
+	_message.visible = false
+	add_child(_message)
+
+
+func _process(delta: float) -> void:
+	var player := get_parent() as Character
+	if player == null or player.agent == null:
+		return
+	var cond := player.agent.condition
+	var now := NatureWorld.now()
+	cond.update(now)
+	_t += delta
+	var active := cond.active_effects(now)
+	for e in active:
+		if not _seen.has(e):
+			_say("Ti senti strano: %s." % AgentCondition.SYMPTOMS.get(e, String(e)))
+	_seen = active
+	var nausea := 1.0 if active.has(&"gastro") or active.has(&"epatico") or active.has(&"panterinico") else 0.0
+	var trip := 1.0 if active.has(&"allucinazioni") else (0.6 if active.has(&"panterinico") else 0.0)
+	var dark := clampf((60.0 - cond.health) / 60.0, 0.0, 1.0)
+	_mat.set_shader_parameter("nausea", nausea)
+	_mat.set_shader_parameter("trip", trip)
+	_mat.set_shader_parameter("dark", dark)
+	_mat.set_shader_parameter("time", _t)
+	_rect.visible = nausea > 0.0 or trip > 0.0 or dark > 0.0
+	if cond.is_dead() and _dead_left < 0.0:
+		_dead_left = 6.0
+		player.lock_controls(&"morte", true)
+		var s := NatureSpecies.for_item(cond.cause_of_death)
+		_say("Sei morto. %s" % (s.label() if s != null else String(cond.cause_of_death)), 6.0)
+	if _dead_left >= 0.0:
+		_dead_left -= delta
+		_mat.set_shader_parameter("dark", 1.0)
+		if _dead_left < 0.0:
+			# TODO(milestone 5): la morte è permanente? Per ora ci si risveglia, malconci.
+			cond.revive(40.0)
+			player.lock_controls(&"morte", false)
+			_say("Ti risvegli dolorante. Forse non era un fungo buono.")
+	if _message_left > 0.0:
+		_message_left -= delta
+		_message.visible = _message_left > 0.0
+
+
+func _say(text: String, seconds: float = 4.0) -> void:
+	_message.text = text
+	_message.visible = true
+	_message_left = seconds

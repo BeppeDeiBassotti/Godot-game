@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="NatureSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/nature_species.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+item_id = &"tignosa_bruna"
+scientific_name = "Amanita pantherina"
+common_name = "tignosa bruna"
+kind = &"fungo"
+edibility = &"tossico"
+months = Array[int]([6, 7, 8, 9, 10])
+min_altitude = 800.0
+max_altitude = 1300.0
+hosts = Array[StringName]([&"faggio", &"quercia", &"castagno", &"abete_rosso"])
+needs_pasture = false
+avoids_pasture = false
+river = 0
+river_distance = 40.0
+abundance = 0.3
+cluster_min = 1
+cluster_max = 1
+found_by = &""
+effect = &"panterinico"
+onset_hours = 0.5
+duration_hours = 10.0
+damage = 45.0

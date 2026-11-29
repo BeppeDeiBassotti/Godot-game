@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AnimalDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/animal_definition.gd" id="1_anim"]
+
+[resource]
+script = ExtResource("1_anim")
+id = &"cane_ottavio"
+display_name = "Il cane di Ottavio"
+model_path = "res://assets/modelli/animali/cane_ottavio.glb"
+body_size = Vector3(0.22, 0.55, 0.75)
+walk_speed = 1.4
+run_speed = 6.0
+health = 40.0
+wander_radius = 6.0
+owner_id = &"ottavio"
+sleep_from = 23
+sleep_to = 6
+loot = {"collare": 1}

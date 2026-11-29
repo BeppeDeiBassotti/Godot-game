@@ -26,6 +26,8 @@ const BASE_WEIGHT := 20.0
 ## &"player", &"ernesto", ...
 var id: StringName
 var inventory: Inventory
+## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
+var condition := AgentCondition.new()
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
 var _hands: Dictionary = {SLOT_MAIN: null, SLOT_OFF: null}
 var _last_back: ItemInstance  # per accorgersi quando lo zaino cambia
