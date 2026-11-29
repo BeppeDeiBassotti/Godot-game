@@ -1,0 +1,304 @@
+extends Node
+## Autoload "Audio": un piccolo gestore dei suoni, guidato dagli eventi.
+##
+## I suoni sono i .wav in res://assets/audio/ (generati da tools/audio/genera_suoni.py).
+## L'id di un suono è il nome del file senza estensione; le varianti si chiamano
+## nome_1, nome_2, ... e rispondono tutte all'id "nome" (ne suona una a caso).
+##
+## Si aggancia da solo ai segnali che esistono già (niente modifiche alle scene):
+## - ogni Character: passi (con la superficie sotto i piedi), salto, atterraggio,
+##   raccogliere, posare;
+## - le mani del giocatore: spari, fendenti, colpi, mangiare;
+## - GameClock: la campana della chiesa suona le ore, l'ambiente cambia tra giorno e notte.
+##
+## AGGANCI per gli altri sistemi (porte, animali, fiume, ...):
+##   Audio.play_at(&"porta_apri", global_position)      # suono nel mondo, una volta
+##   Audio.play_ui(&"raccogli")                          # suono "in testa", senza posizione
+##   Audio.attach_loop(self, &"amb_fiume", -6.0, 25.0)   # suono continuo attaccato a un nodo
+## Suoni pronti: porta_apri, porta_chiudi, porta_bloccata, chiave, scasso, campana,
+## cane, mucca, capra, maiale, gatto, cinghiale (vedi docs/AUDIO.md).
+
+const SOUND_DIR := "res://assets/audio/"
+const POOL_SIZE := 24
+## Distanza oltre la quale un suono nel mondo non si sente più (metri).
+const DEFAULT_MAX_DISTANCE := 40.0
+const BELL_INTERVAL := 2.2
+const BELL_MAX_DISTANCE := 400.0
+const AMBIENCE_DB := -14.0
+## Nodi del mondo che ricevono da soli un suono continuo (nome del nodo -> [id, dB, distanza]).
+const AUTO_LOOPS := {
+	"Fontana": [&"amb_fiume", -16.0, 14.0],
+}
+
+## Falso = silenzio totale (utile per i test o per chi gioca senza audio).
+var enabled := true:
+	set(value):
+		enabled = value
+		AudioServer.set_bus_mute(0, not value)
+
+var _sounds: Dictionary = {}          # StringName -> Array[AudioStream]
+var _last_variant: Dictionary = {}    # StringName -> int
+var _pool: Array[AudioStreamPlayer3D] = []
+var _next_in_pool := 0
+var _rng := RandomNumberGenerator.new()
+var _ambience: Dictionary = {}        # StringName -> AudioStreamPlayer
+var _walkers: Dictionary = {}         # Character -> metri percorsi dall'ultimo passo
+var _last_pos: Dictionary = {}        # Character -> Vector3
+var _bell_left := 0
+var _bell_timer := 0.0
+var _warned: Dictionary = {}
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_load_sounds()
+	for i in POOL_SIZE:
+		var p := AudioStreamPlayer3D.new()
+		p.max_distance = DEFAULT_MAX_DISTANCE
+		p.unit_size = 4.0
+		add_child(p)
+		_pool.append(p)
+	for id: StringName in SoundRules.ambience_mix(12.0):
+		var a := AudioStreamPlayer.new()
+		a.stream = _stream(id)
+		a.volume_db = -80.0
+		add_child(a)
+		_ambience[id] = a
+	GameClock.hour_changed.connect(_on_hour_changed)
+	get_tree().node_added.connect(_on_node_added)
+	# la scena principale può essere entrata prima di questo autoload: la si guarda a fine frame
+	_scan.call_deferred(get_tree().root)
+
+
+## All'uscita si fermano i loop: un suono ancora in riproduzione resterebbe in memoria.
+func _exit_tree() -> void:
+	for a: AudioStreamPlayer in _ambience.values():
+		a.stop()
+		a.stream = null
+	for p in _pool:
+		p.stop()
+		p.stream = null
+
+
+# --- Agganci pubblici --------------------------------------------------------
+
+## Vero se esiste un suono con questo id.
+func has_sound(id: StringName) -> bool:
+	return _sounds.has(id)
+
+
+## Suona `id` una volta nel punto `pos` del mondo. `pitch_jitter` varia un po'
+## l'intonazione, così lo stesso suono ripetuto non sembra una macchinetta.
+func play_at(id: StringName, pos: Vector3, volume_db := 0.0, max_distance := DEFAULT_MAX_DISTANCE, pitch_jitter := 0.08) -> void:
+	var stream := _stream(id)
+	if stream == null:
+		return
+	var p := _pool[_next_in_pool]
+	_next_in_pool = (_next_in_pool + 1) % _pool.size()
+	p.stream = stream
+	p.global_position = pos
+	p.volume_db = volume_db
+	p.max_distance = max_distance
+	p.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
+	p.play()
+
+
+## Suona `id` senza posizione (interfaccia, suoni del giocatore stesso).
+func play_ui(id: StringName, volume_db := 0.0) -> void:
+	var stream := _stream(id)
+	if stream == null:
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.volume_db = volume_db
+	p.finished.connect(p.queue_free)
+	add_child(p)
+	p.play()
+
+
+## Attacca a `node` un suono continuo (fiume, fontana, stalla...). Si ferma da solo
+## quando il nodo sparisce. Restituisce il player per cambiarne il volume.
+func attach_loop(node: Node3D, id: StringName, volume_db := 0.0, max_distance := 25.0) -> AudioStreamPlayer3D:
+	var stream := _stream(id)
+	if stream == null or node == null:
+		return null
+	var p := AudioStreamPlayer3D.new()
+	p.name = "Audio_" + String(id)
+	p.stream = stream
+	p.volume_db = volume_db
+	p.max_distance = max_distance
+	p.unit_size = 3.0
+	p.autoplay = true
+	node.add_child(p)
+	return p
+
+
+# --- Caricamento -------------------------------------------------------------
+
+func _load_sounds() -> void:
+	var names: Dictionary = {}
+	for file in DirAccess.get_files_at(SOUND_DIR):
+		# nel gioco esportato restano solo i .import: si legge il nome da lì
+		var f := file.trim_suffix(".import")
+		if f.ends_with(".wav"):
+			names[f] = true
+	var files: Array = names.keys()
+	files.sort()
+	for f: String in files:
+		var stream := load(SOUND_DIR + f) as AudioStream
+		if stream == null:
+			continue
+		var base := f.get_basename()
+		var id := StringName(_strip_variant(base))
+		if not _sounds.has(id):
+			_sounds[id] = []
+		(_sounds[id] as Array).append(stream)
+
+
+## "passo_erba_2" -> "passo_erba"; "campana" resta "campana".
+static func _strip_variant(name: String) -> String:
+	var cut := name.rfind("_")
+	if cut > 0 and name.substr(cut + 1).is_valid_int():
+		return name.substr(0, cut)
+	return name
+
+
+func _stream(id: StringName) -> AudioStream:
+	var list: Array = _sounds.get(id, [])
+	if list.is_empty():
+		if not _warned.has(id):
+			_warned[id] = true
+			push_warning("Audio: nessun suono \"%s\" in %s" % [id, SOUND_DIR])
+		return null
+	var i := SoundRules.pick_variant(list.size(), _rng, _last_variant.get(id, -1))
+	_last_variant[id] = i
+	return list[i]
+
+
+# --- Eventi del mondo -------------------------------------------------------
+
+func _scan(node: Node) -> void:
+	_on_node_added(node)
+	for child in node.get_children():
+		_scan(child)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is Character:
+		_watch_character(node as Character)
+	elif node.has_signal(&"shot_fired"):
+		_watch_hands(node)
+	if node is Node3D and AUTO_LOOPS.has(String(node.name)):
+		var cfg: Array = AUTO_LOOPS[String(node.name)]
+		# a fine frame: il nodo deve essere già nel mondo con la sua posizione
+		attach_loop.call_deferred(node, cfg[0], cfg[1], cfg[2])
+
+
+func _watch_character(c: Character) -> void:
+	if _walkers.has(c):
+		return
+	_walkers[c] = 0.0
+	c.tree_exiting.connect(func() -> void:
+		_walkers.erase(c)
+		_last_pos.erase(c))
+	c.jumped.connect(func() -> void: play_at(&"salto", c.global_position, -6.0, 15.0))
+	var watched_at := Time.get_ticks_msec()
+	c.landed.connect(func() -> void:
+		# niente "tonfo" quando i personaggi si posano a terra all'avvio della scena
+		if Time.get_ticks_msec() - watched_at > 1500:
+			play_at(&"atterraggio", c.global_position, -4.0, 20.0))
+	c.picked_up.connect(func(_i: ItemInstance) -> void: play_at(&"raccogli", c.global_position, -4.0, 10.0))
+	c.dropped.connect(func(_i: ItemInstance) -> void: play_at(&"posa", c.global_position, -4.0, 12.0))
+
+
+func _watch_hands(hands: Node) -> void:
+	if hands.is_connected(&"shot_fired", _on_shot):
+		return
+	hands.connect(&"shot_fired", _on_shot)
+	if hands.has_signal(&"swung"):
+		hands.connect(&"swung", func(_id: StringName) -> void: play_ui(&"fendente", -6.0))
+	if hands.has_signal(&"item_used"):
+		hands.connect(&"item_used", func(_id: StringName) -> void: play_ui(&"mangia", -4.0))
+	if hands.has_signal(&"target_hit"):
+		hands.connect(&"target_hit", func(target: Node, _dmg: float, _id: StringName) -> void:
+			if target is Node3D:
+				play_at(&"colpo", (target as Node3D).global_position, -2.0, 25.0))
+
+
+func _on_shot(origin: Vector3, item_id: StringName) -> void:
+	# "sparo_<arma>" se esiste (sparo_fucile), altrimenti quello della pistola
+	var id := StringName("sparo_" + String(item_id))
+	if not has_sound(id):
+		id = &"sparo_pistola"
+	play_at(id, origin, 0.0, 300.0, 0.04)
+
+
+func _on_hour_changed(_day: int, hour: int) -> void:
+	_bell_left = SoundRules.bell_strokes(hour)
+	_bell_timer = 0.0
+
+
+func _process(delta: float) -> void:
+	_update_ambience(delta)
+	if _bell_left > 0:
+		_bell_timer -= delta
+		if _bell_timer <= 0.0:
+			_bell_left -= 1
+			_bell_timer = BELL_INTERVAL
+			var pos := WorldState.place_position(&"chiesa", Vector3.ZERO)
+			play_at(&"campana", pos + Vector3.UP * 8.0, 6.0, BELL_MAX_DISTANCE, 0.0)
+
+
+func _physics_process(_delta: float) -> void:
+	for c: Character in _walkers.keys():
+		if not is_instance_valid(c) or not c.is_inside_tree():
+			continue
+		var pos := c.global_position
+		var prev: Vector3 = _last_pos.get(c, pos)
+		_last_pos[c] = pos
+		var noise := c.noise_level()
+		if noise <= 0.0:
+			_walkers[c] = SoundRules.step_length(0.5) * 0.6  # il primo passo arriva presto
+			continue
+		var walked: float = _walkers[c] + Vector2(pos.x - prev.x, pos.z - prev.z).length()
+		if walked >= SoundRules.step_length(noise):
+			walked = 0.0
+			var id := StringName("passo_" + String(_surface_under(c)))
+			play_at(id, pos, SoundRules.step_volume_db(noise) - 4.0, 12.0 + 10.0 * noise, 0.1)
+		_walkers[c] = walked
+
+
+## Superficie sotto i piedi: dal collisore del pavimento (metadato "superficie"
+## o nome del nodo e dei suoi genitori, vedi SoundRules.NAME_HINTS).
+func _surface_under(c: Character) -> StringName:
+	for i in c.get_slide_collision_count():
+		var col := c.get_slide_collision(i)
+		if col.get_normal().y < 0.6:
+			continue
+		var node := col.get_collider() as Node
+		var names := PackedStringArray()
+		var meta := ""
+		var depth := 0
+		while node != null and depth < 6:
+			if meta == "" and node.has_meta(&"superficie"):
+				meta = str(node.get_meta(&"superficie"))
+			names.append(String(node.name))
+			node = node.get_parent()
+			depth += 1
+		return SoundRules.surface_from_names(names, meta)
+	return SoundRules.DEFAULT_SURFACE
+
+
+func _update_ambience(delta: float) -> void:
+	# i loop partono solo quando c'è una scena di gioco: il runner dei test
+	# (nessuna scena) esce subito e non deve lasciare suoni a metà in memoria
+	if get_tree().current_scene == null:
+		return
+	for a: AudioStreamPlayer in _ambience.values():
+		if not a.playing and a.stream != null:
+			a.play()
+	var mix := SoundRules.ambience_mix(GameClock.time.hour())
+	for id: StringName in _ambience:
+		var a: AudioStreamPlayer = _ambience[id]
+		var target := AMBIENCE_DB + linear_to_db(maxf(float(mix[id]), 0.001))
+		a.volume_db = move_toward(a.volume_db, target, delta * 10.0)

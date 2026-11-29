@@ -89,6 +89,23 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("manico_rosso", (160, 40, 36)),
 	("cartone", (170, 136, 90)),
 	("verde_cavolo", (120, 160, 96)),
+	# latifoglie, torrente, cascina e animali
+	("betulla_corteccia", (226, 222, 210)),
+	("betulla", (212, 182, 70)),
+	("faggio", (180, 104, 46)),
+	("faggio_scuro", (138, 78, 38)),
+	("castagno", (118, 116, 50)),
+	("castagno_scuro", (88, 86, 40)),
+	("riccio", (156, 150, 72)),
+	("letame", (70, 52, 36)),
+	("acqua_torrente", (70, 120, 130)),
+	("mucca", (236, 228, 214)),
+	("muso_rosa", (206, 150, 140)),
+	("capra", (150, 120, 86)),
+	("corno", (210, 200, 170)),
+	("quercia", (122, 104, 44)),
+	("quercia_scura", (96, 80, 36)),
+	("pioppo", (200, 176, 66)),
 ]
 # Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
 # aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).

@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import genera_case  # noqa: E402
+import valle  # noqa: E402
 from terreno import height  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -206,13 +207,27 @@ def main() -> None:
 	sc.place("miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, [])
 	sc.place("fermata", FERMATA[0] - 1.0, 0.0, FERMATA[1] + 1.2, [])
 
+	# --- cascina con il pascolo ------------------------------------------------
+	cx, cz, c_th = valle.CASCINA
+	put("cascina", "Cascina", cx, cz, c_th)
+	rx, rz = valle.RECINTO
+	put("recinto_pascolo", "RecintoPascolo", rx, rz, 0.0)
+	import random as _r
+	rng = _r.Random(7)
+	for k in range(4):
+		x, z = rx + rng.uniform(-9, 9), rz + rng.uniform(-6, 6)
+		put("mucca", f"Mucca{k + 1}", x, z, rng.uniform(0, math.tau))
+	for k in range(5):
+		x, z = rx + rng.uniform(-10, 10), rz + rng.uniform(-7, 7)
+		put("capra", f"Capra{k + 1}", x, z, rng.uniform(0, math.tau))
+	# davanti alle arcate della stalla e dentro il pascolo
+	dx, dz = rot_y(c_th, 0.0, 6.0)
+	sc.place("cascina", cx + dx, ground(cx + dx, cz + dz), cz + dz, [])
+	sc.place("pascolo", rx, ground(rx, rz), rz, [])
+
 	# --- scena ------------------------------------------------------------------
-	trees = [sc.res(P + f"{k}.glb") for k in ["abete_alto", "abete_medio", "abete_basso", "larice"]]
-	clearings = [
-		(*where["casa_ottavio"][:2], 13.0),
-		(MINIERA[0], MINIERA[1], 9.0),
-		(BOSCO[0], BOSCO[1], 3.0),
-	]
+	valle.export()
+	trees = [sc.res(P + f"{k}.glb") for k in valle.TREE_KINDS]
 	body = [
 		'[sub_resource type="NavigationMesh" id="navmesh"]',
 		"geometry_parsed_geometry_type = 1",
@@ -222,7 +237,7 @@ def main() -> None:
 		"agent_radius = 0.3",
 		"agent_max_climb = 0.3",
 		"agent_max_slope = 40.0",
-		"filter_baking_aabb = AABB(-75, -10, -90, 150, 60, 145)",
+		"filter_baking_aabb = AABB(-100, -10, -90, 175, 60, 175)",
 		"",
 		'[node name="Paese" type="Node3D"]',
 		"",
@@ -241,13 +256,7 @@ def main() -> None:
 		f'[node name="Pineta" type="Node3D" parent="{nav}"]',
 		f'script = ExtResource("{sc.res("res://world/pineta.gd", "Script")}")',
 		"tree_scenes = Array[PackedScene]([" + ", ".join(f'ExtResource("{t}")' for t in trees) + "])",
-		"weights = PackedFloat32Array(3, 4, 2, 1.5)",
-		"count = 2600",
-		"inner_radius = 34.0",
-		"outer_radius = 480.0",
-		"clearings = Array[Vector3]([" + ", ".join(f"Vector3({a:.2f}, {b:.2f}, {c:.2f})" for a, b, c in clearings) + "])",
-		"min_scale = 0.6",
-		"max_scale = 1.2",
+		'layout_json = "res://data/terreno/valle.json"',
 		"",
 		f'[node name="Montagne" parent="." instance=ExtResource("{sc.res(P + "montagne.glb")}")]',
 		"",
