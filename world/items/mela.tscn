@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_pickup"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_mela"]
+radius = 0.06
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mela"]
+albedo_color = Color(0.75, 0.12, 0.1, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_mela"]
+material = SubResource("StandardMaterial3D_mela")
+radius = 0.06
+height = 0.12
+radial_segments = 7
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_picciolo"]
+size = Vector3(0.012, 0.035, 0.012)
+
+[node name="Mela" type="RigidBody3D"]
+mass = 0.2
+script = ExtResource("1_pickup")
+item_id = &"mela"
+display_name = "Mela"
+weight = 0.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_mela")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_mela")
+
+[node name="Picciolo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("BoxMesh_picciolo")

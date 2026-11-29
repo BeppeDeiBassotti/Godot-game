@@ -1,30 +1,25 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://actors/npc/npc.gd" id="1_npc"]
 [ext_resource type="Script" path="res://actors/npc/perception.gd" id="2_perception"]
+[ext_resource type="PackedScene" path="res://actors/character/character_model.tscn" id="3_model"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npc"]
 radius = 0.35
-height = 1.75
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_npc"]
-albedo_color = Color(0.55, 0.42, 0.32, 1)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_npc"]
-material = SubResource("StandardMaterial3D_npc")
-radius = 0.35
-height = 1.75
+height = 1.8
 
 [node name="Npc" type="CharacterBody3D" groups=["npc"]]
 script = ExtResource("1_npc")
+walk_speed = 1.6
+sprint_speed = 3.5
+crouch_speed = 0.9
+face_movement = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_npc")
 
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
-mesh = SubResource("CapsuleMesh_npc")
+[node name="Model" parent="." instance=ExtResource("3_model")]
 
 [node name="Perception" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)

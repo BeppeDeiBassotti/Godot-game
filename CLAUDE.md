@@ -24,14 +24,16 @@ Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una fraz
 
 | Cartella | Cosa contiene | Regole |
 | --- | --- | --- |
-| `sim/` | Logica pura: `NpcMind`, `Need`, `Memory`, `MemoryStore`, `Relationship`, `Secret`, `NpcAction`, `Consideration`, `Storylet`, `RumorExchange`, `DirectorLogic`, `GameTime`, `WorldContext` | Solo `RefCounted`/`Resource`. **Mai** `Node`, `get_tree()`, autoload o `randf()` globale: la casualità passa da `ctx.rng` / un `RandomNumberGenerator` passato come argomento, così i test sono deterministici. |
+| `sim/` | Logica pura: `NpcMind`, `Need`, `Memory`, `MemoryStore`, `Relationship`, `Secret`, `NpcAction`, `Consideration`, `Storylet`, `RumorExchange`, `DirectorLogic`, `GameTime`, `WorldContext`, `PlaceInfo`, `dialogue/` (`DialogueLine`, `PhraseBook`, `PlayerTalk`), `inventory/` (`Inventory`, `ItemInstance`) | Solo `RefCounted`/`Resource`. **Mai** `Node`, `get_tree()`, autoload o `randf()` globale: la casualità passa da `ctx.rng` / un `RandomNumberGenerator` passato come argomento, così i test sono deterministici. |
 | `autoload/` | `GameClock`, `WorldState`, `RumorBus`, `Director`, `SaveSystem` | Sottili: tengono lo stato condiviso, emettono segnali e chiamano la logica di `sim/`. Niente regole di gioco complesse qui. |
-| `actors/` | Corpi: `player/`, `npc/` (`npc.gd` legge `mind.current` e lo esegue) | Niente decisioni sociali: solo movimento, animazione, percezione, input. |
-| `data/` | `.tres` modificabili dall'editor: `npcs/*.tres` (`NpcDefinition`), `storylets/*.tres` | Contenuto, non codice. Un nuovo NPC = un nuovo `.tres`, non una nuova classe. |
-| `world/` | Scene di livello (`test_scene.tscn` greybox con CSG), `place_marker.gd`, `day_night.gd` | I luoghi si registrano con un `Marker3D` + `place_marker.gd` (`place_id`). |
+| `actors/` | Corpi: `character/` (`Character`, base comune con movimento, azioni fisiche e inventario; `CharacterModel`, omino low-poly animato), `player/` (`player.gd` estende `Character`, cervello = input), `npc/` (`npc.gd` estende `Character`, cervello = `mind.current`) | Niente decisioni sociali: solo movimento, animazione, percezione, input. Una nuova azione fisica va in `Character`, così la sanno fare sia il giocatore sia gli NPC. |
+| `data/` | `.tres` modificabili dall'editor: `npcs/*.tres` (`NpcDefinition`), `dialogue/*.tres` (`PhraseBook`), `storylets/*.tres` | Contenuto, non codice. Un nuovo NPC = un nuovo `.tres`, non una nuova classe. |
+| `world/` | Scene di livello (`test_scene.tscn` greybox con CSG), `place_marker.gd`, `day_night.gd`, `items/` (`Pickup` + scene degli oggetti raccoglibili) | I luoghi si registrano con un `Marker3D` + `place_marker.gd` (`place_id`, `tags` come `&"acqua"`, orari di apertura). |
 | `ui/` | `debug_overlay` (F3) e in futuro taccuino/dialoghi | La modalità debug è uno strumento di design: aggiornala quando aggiungi un sistema. |
 | `tests/` | `run_tests.gd` (runner), `test_case.gd` (base), `unit/test_*.gd` | Nessun addon. Ogni metodo `test_*` gira su un'istanza nuova. |
-| `docs/` | `GDD.md` e altra documentazione | |
+| `assets/modelli/` | `.glb` low-poly generati + `palette.png` (unica texture condivisa) | Non modificarli a mano: rigenerali con `tools/modelli/`. Vedi `docs/MODELLI.md`. |
+| `tools/` | Strumenti di sviluppo: Python per generare i modelli (`tools/modelli/`, non caricato da Godot), `build_character_model.gd` (genera `character_model.tscn`), `animation_gallery.tscn` (tutte le animazioni in fila, F6) | Rigenerare un modello sovrascrive i ritocchi fatti a mano o nell'editor. |
+| `docs/` | `GDD.md`, `MODELLI.md` e altra documentazione | |
 
 Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco) → `WorldState` fa i tick cognitivi sfalsati (0,5–2 s reali) di ogni `NpcMind` → il nodo `Npc` cammina verso `mind.current.target_place` e segnala l'arrivo con `WorldState.set_npc_place()` → `TalkAction` emette `talked_with` → `RumorBus.conversation()` → `RumorExchange.exchange()`. `Director` controlla gli storylet a ogni ora.
 
@@ -45,6 +47,16 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 - Lascia i punti non ancora fatti come `# TODO(milestone N): ...` con il numero della milestone del GDD.
 - Le azioni sono generiche e guidate dai dati (`NpcAction` con `target_place`, `satisfies`, `considerations`, `routine_bonus`). Crea una sottoclasse solo se serve un comportamento nuovo (come `TalkAction`).
 
+## Sistemi NPC: regole di design già decise
+
+- **Bisogni** (0..100, 100 = soddisfatto): fame, sete, energia, igiene, socialità, divertimento, scopo (sentirsi utili: lavoro, progetti). Ogni `Need` ha un `weight` nella soddisfazione.
+- **Soddisfazione** (`NpcMind.satisfaction`): umore generale, insegue lentamente la media pesata dei bisogni, con penalità per ogni bisogno sotto 20. Controlla gli altri sistemi tramite `satisfaction_factor()` (voglia di raccontare voci) e le condizioni delle frasi. Nuovi sistemi che dipendono dall'umore devono leggere questo valore.
+- **Acqua**: "bere" usa `target_tag = &"acqua"`: va alla fonte APERTA più vicina, preferendo quella di casa (`home_preference`). Fonti: fontanella di casa, fontana pubblica in piazza, bancone dell'osteria (gratis, solo negli orari di apertura).
+- **Interruzioni**: un bisogno sotto 15 interrompe un'azione lunga interrompibile che non lo soddisfa. Dormire non è interrompibile.
+- **Corpo e animazioni**: giocatore e NPC sono lo stesso `Character` (stesse azioni, stesso `Inventory`). Ogni `NpcAction` ha `animation` (es. `&"intagliare"`) e facoltativo `pick_up_item` (es. `&"legna"`). `test_character_animations.gd` verifica che ogni azione di ogni NPC in `data/npcs/` abbia un'animazione esistente: aggiungendo un'azione, scegline una o creane una nuova nel generatore.
+- **Oggetti**: istanze uniche (`ItemInstance`) con proprietario, stato e storia; si spostano solo con `Inventory.transfer()`. Un oggetto nel mondo è un `RigidBody3D` con `world/items/pickup.gd`.
+- **Frasi**: frasario comune `data/dialogue/base_phrases.tres` valido per ogni NPC, più un frasario per NPC (`NpcDefinition.phrase_book`). Le frasi più specifiche (NPC, umore, ora, affetto, personalità) vincono su quelle generiche. Situazioni: `saluto`, `chiacchiera`, `lamentela`, `occupato`. Per aggiungere frasi si modifica il `.tres`, non il codice.
+
 ## Test
 
 - Ogni modifica a `sim/` deve avere o aggiornare un test in `tests/unit/`. Pattern: costruisci a mano `NpcMind` / `WorldContext`, usa `seeded_rng()`, simula ore di gioco con `mind.tick()`.
@@ -57,9 +69,13 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 - Descrizione della PR **in italiano**, con una sezione "Come provarla" passo passo pensata per un principiante (aprire Godot, importare, premere Play, cosa guardare).
 - Non committare `.godot/` (è nel `.gitignore`).
 - Le scene `.tscn`/`.tres` si possono scrivere a mano, ma verifica sempre che Godot le carichi.
+- **Ogni PR aggiorna `CHANGELOG.md`**: una riga per novità in cima, sotto "In arrivo", nella sezione del sistema giusto, con il numero della PR. Ricorda nella risposta all'utente di aggiornare anche il registro online (link in testa a `CHANGELOG.md`).
 
 ## Stato attuale (aggiornalo quando cambia)
 
 - Milestone 1 (fondamenta) impostata: controller FPS, scena greybox, orologio, giorno/notte.
-- Milestone 2 avviata: Ernesto (`data/npcs/ernesto.tres`) con bisogni, utility e routine; cammina in linea retta (manca `NavigationAgent3D`).
+- Milestone 2 avviata: Ernesto (`data/npcs/ernesto.tres`) con 7 bisogni, soddisfazione, utility, routine e scelta della fonte d'acqua; cammina in linea retta (manca `NavigationAgent3D`).
+- Frasi di base (premere E su un NPC) attive; il dialogo a scelta multipla è ancora da fare.
+- Corpo low-poly animato condiviso da giocatore e NPC (fermo, cammina, corsa, accovacciato, salto, raccogliere + un'animazione per ogni azione di Ernesto). Raccogliere (E) e posare (G) oggetti con inventario a peso e posti. Mancano: lancio, contenitori, interfaccia dell'inventario, bisogni del giocatore.
+- Modelli 3D: le sei case visitabili (5 NPC + giocatore) e la fontana, generate da codice; anteprima in `world/anteprima_modelli.tscn`. Non ancora messe in `test_scene.tscn` (ci sono ancora i blocchi greybox).
 - Solo stub: percezione, compressione dei ricordi, deformazione dei dettagli delle voci, segreti dinamici, storylet concreti, salvataggio, taccuino, dialoghi.

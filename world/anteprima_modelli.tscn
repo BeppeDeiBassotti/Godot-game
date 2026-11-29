@@ -1,0 +1,244 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_ernesto.glb" id="r0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="r1"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_don_livio.glb" id="r2"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_giulia.glb" id="r3"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_ottavio.glb" id="r4"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="r5"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/panchina.glb" id="r6"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/lampione.glb" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/fioriera.glb" id="r8"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/tiglio.glb" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/bacheca.glb" id="r10"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/carretto.glb" id="r11"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/botte.glb" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/cartello.glb" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/larice.glb" id="r14"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_medio.glb" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="r16"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/terreno.glb" id="r18"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="r19"]
+[ext_resource type="Script" path="res://world/pineta.gd" id="r20"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_alto.glb" id="r21"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_medio.glb" id="r22"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_basso.glb" id="r23"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/larice.glb" id="r24"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.42, 0.54, 0.66, 1)
+sky_horizon_color = Color(0.74, 0.77, 0.78, 1)
+ground_bottom_color = Color(0.25, 0.27, 0.26, 1)
+ground_horizon_color = Color(0.74, 0.77, 0.78, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.62, 0.67, 0.72, 1)
+fog_density = 0.0009
+fog_aerial_perspective = 0.4
+fog_sky_affect = 0.3
+
+[node name="AnteprimaModelli" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sole" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 20, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 250.0
+
+[node name="Terreno" parent="." instance=ExtResource("r18")]
+
+[node name="Montagne" parent="." instance=ExtResource("r19")]
+
+[node name="Pineta" type="Node3D" parent="."]
+script = ExtResource("r20")
+tree_scenes = Array[PackedScene]([ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24")])
+weights = PackedFloat32Array(3, 4, 2, 1.5)
+count = 2600
+inner_radius = 34.0
+outer_radius = 480.0
+min_scale = 0.6
+max_scale = 1.2
+
+[node name="Fontana" parent="." instance=ExtResource("r16")]
+
+[node name="Case" type="Node3D" parent="."]
+
+[node name="Arredo" type="Node3D" parent="."]
+
+[node name="Etichette" type="Node3D" parent="."]
+
+[node name="casa_ernesto" parent="Case" instance=ExtResource("r0")]
+transform = Transform3D(-0.8660, 0, -0.5000, 0, 1.0000, 0, 0.5000, 0, -0.8660, 8.500, 0.000, 14.722)
+
+[node name="Etichetta_casa_ernesto" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.250, 2.6, 9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa di Ernesto"
+
+[node name="casa_rosa" parent="Case" instance=ExtResource("r1")]
+transform = Transform3D(-0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, -0.0000, 17.000, 0.000, 0.000)
+
+[node name="Etichetta_casa_rosa" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.500, 2.6, -0.000)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa di Rosa"
+
+[node name="casa_don_livio" parent="Case" instance=ExtResource("r2")]
+transform = Transform3D(0.8660, 0, -0.5000, 0, 1.0000, 0, 0.5000, 0, 0.8660, 8.500, 0.000, -14.722)
+
+[node name="Etichetta_casa_don_livio" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.250, 2.6, -9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Canonica di Don Livio"
+
+[node name="casa_giulia" parent="Case" instance=ExtResource("r3")]
+transform = Transform3D(0.8660, 0, 0.5000, 0, 1.0000, 0, -0.5000, 0, 0.8660, -8.500, 0.000, -14.722)
+
+[node name="Etichetta_casa_giulia" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.250, 2.6, -9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa di Giulia"
+
+[node name="casa_ottavio" parent="Case" instance=ExtResource("r4")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -17.000, 0.000, -0.000)
+
+[node name="Etichetta_casa_ottavio" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.500, 2.6, -0.000)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa e stalla di Ottavio"
+
+[node name="casa_giocatore" parent="Case" instance=ExtResource("r5")]
+transform = Transform3D(-0.8660, 0, 0.5000, 0, 1.0000, 0, -0.5000, 0, -0.8660, -8.500, 0.000, 14.722)
+
+[node name="Etichetta_casa_giocatore" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.250, 2.6, 9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa della zia (giocatore)"
+
+[node name="Panchina1" parent="Arredo" instance=ExtResource("r6")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1.0000, 0, -0.7071, 0, 0.7071, 3.253, 0.000, 3.253)
+
+[node name="Panchina2" parent="Arredo" instance=ExtResource("r6")]
+transform = Transform3D(-0.7071, 0, 0.7071, 0, 1.0000, 0, -0.7071, 0, -0.7071, 3.253, 0.000, -3.253)
+
+[node name="Panchina3" parent="Arredo" instance=ExtResource("r6")]
+transform = Transform3D(-0.7071, 0, -0.7071, 0, 1.0000, 0, 0.7071, 0, -0.7071, -3.253, 0.000, -3.253)
+
+[node name="Panchina4" parent="Arredo" instance=ExtResource("r6")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1.0000, 0, 0.7071, 0, 0.7071, -3.253, 0.000, 3.253)
+
+[node name="Lampione1" parent="Arredo" instance=ExtResource("r7")]
+transform = Transform3D(0.9397, 0, 0.3420, 0, 1.0000, 0, -0.3420, 0, 0.9397, 3.420, 0.000, 9.397)
+
+[node name="Lampione2" parent="Arredo" instance=ExtResource("r7")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, -0.1736, 9.848, 0.000, -1.736)
+
+[node name="Lampione3" parent="Arredo" instance=ExtResource("r7")]
+transform = Transform3D(-0.9397, 0, 0.3420, 0, 1.0000, 0, -0.3420, 0, -0.9397, 3.420, 0.000, -9.397)
+
+[node name="Lampione4" parent="Arredo" instance=ExtResource("r7")]
+transform = Transform3D(-0.3420, 0, -0.9397, 0, 1.0000, 0, 0.9397, 0, -0.3420, -9.397, 0.000, -3.420)
+
+[node name="Lampione5" parent="Arredo" instance=ExtResource("r7")]
+transform = Transform3D(0.9397, 0, -0.3420, 0, 1.0000, 0, 0.3420, 0, 0.9397, -3.420, 0.000, 9.397)
+
+[node name="Lampione6" parent="Arredo" instance=ExtResource("r7")]
+transform = Transform3D(-0.9397, 0, -0.3420, 0, 1.0000, 0, 0.3420, 0, -0.9397, -3.420, 0.000, -9.397)
+
+[node name="Tiglio1" parent="Arredo" instance=ExtResource("r9")]
+transform = Transform3D(-0.9524, 0, -0.3048, 0, 1.0000, 0, 0.3048, 0, -0.9524, 9.959, 0.000, 5.750)
+
+[node name="Tiglio2" parent="Arredo" instance=ExtResource("r9")]
+transform = Transform3D(0.3258, 0, 0.9454, 0, 1.0000, 0, -0.9454, 0, 0.3258, -9.959, 0.000, -5.750)
+
+[node name="Fioriera1" parent="Arredo" instance=ExtResource("r8")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 8.314, 0.000, -4.800)
+
+[node name="Fioriera2" parent="Arredo" instance=ExtResource("r8")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -8.314, 0.000, 4.800)
+
+[node name="Bacheca" parent="Arredo" instance=ExtResource("r10")]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -2.329, 0.000, 8.693)
+
+[node name="Carretto" parent="Arredo" instance=ExtResource("r11")]
+transform = Transform3D(0.8660, 0, 0.5000, 0, 1.0000, 0, -0.5000, 0, 0.8660, -3.235, 0.000, -12.074)
+
+[node name="Botte1" parent="Arredo" instance=ExtResource("r12")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 11.542, 0.000, 2.453)
+
+[node name="Botte2" parent="Arredo" instance=ExtResource("r12")]
+transform = Transform3D(0.5403, 0, 0.8415, 0, 1.0000, 0, -0.8415, 0, 0.5403, 12.279, 0.000, 1.726)
+
+[node name="Botte3" parent="Arredo" instance=ExtResource("r12")]
+transform = Transform3D(-0.4161, 0, 0.9093, 0, 1.0000, 0, -0.9093, 0, -0.4161, 11.572, 0.000, 0.809)
+
+[node name="Albero1" parent="Arredo" instance=ExtResource("r14")]
+transform = Transform3D(0.8000, 0, 0.0000, 0, 0.8000, 0, -0.0000, 0, 0.8000, 14.913, 0.000, 21.298)
+
+[node name="Albero2" parent="Arredo" instance=ExtResource("r15")]
+transform = Transform3D(0.2140, 0, 0.7708, 0, 0.8000, 0, -0.7708, 0, 0.2140, -15.487, 0.000, 22.117)
+
+[node name="Albero3" parent="Arredo" instance=ExtResource("r14")]
+transform = Transform3D(-0.6855, 0, 0.4124, 0, 0.8000, 0, -0.4124, 0, -0.6855, -12.500, 0.000, -21.651)
+
+[node name="Albero4" parent="Arredo" instance=ExtResource("r15")]
+transform = Transform3D(-0.5807, 0, -0.5502, 0, 0.8000, 0, 0.5502, 0, -0.5807, 14.838, 0.000, -23.745)
+
+[node name="Albero5" parent="Arredo" instance=ExtResource("r15")]
+transform = Transform3D(0.3748, 0, -0.7068, 0, 0.8000, 0, 0.7068, 0, 0.3748, -21.191, 0.000, 11.267)
+
+[node name="Albero6" parent="Arredo" instance=ExtResource("r14")]
+transform = Transform3D(0.7813, 0, 0.1721, 0, 0.8000, 0, -0.1721, 0, 0.7813, 22.074, 0.000, 11.737)
+
+[node name="CartelloPaese" parent="Arredo" instance=ExtResource("r13")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 3.400, 0.000, 48.000)
+
+[node name="NomePaese" type="Label3D" parent="Arredo/CartelloPaese"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.02)
+pixel_size = 0.004
+modulate = Color(0.1, 0.1, 0.12, 1)
+font_size = 64
+text = "PIANVECCHIO"
+
+[node name="CartelloUscita" parent="Arredo" instance=ExtResource("r13")]
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, -1.0000, -3.400, 0.000, -45.000)
+
+[node name="Uscita" type="Label3D" parent="Arredo/CartelloUscita"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.02)
+pixel_size = 0.004
+modulate = Color(0.1, 0.1, 0.12, 1)
+font_size = 48
+text = "Miniera  ·  Passo"
+
+[node name="Player" parent="." instance=ExtResource("r17")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)

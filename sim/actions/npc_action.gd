@@ -16,12 +16,32 @@ extends Resource
 @export var routine_strength: float = 4.0
 ## need_id -> punti recuperati per ora di gioco mentre l'azione è in corso.
 @export var satisfies: Dictionary = {}
-## Luogo dove l'azione si svolge (&"" = ovunque).
+## Luogo fisso dove l'azione si svolge (&"" = ovunque).
 @export var target_place: StringName = &""
+## In alternativa al luogo fisso: va nel luogo APERTO più vicino con questo tag
+## (es. &"acqua": la fontanella di casa, la fontana in piazza, il bancone dell'osteria).
+@export var target_tag: StringName = &""
+## Con target_tag: la distanza verso casa propria viene moltiplicata per questo valore,
+## così l'NPC preferisce casa anche se è un po' più lontana (0.6 = fino a ~1,7 volte la distanza).
+@export_range(0.1, 1.0) var home_preference: float = 0.6
 @export var duration_hours: float = 1.0
+## Se falso, l'azione non si interrompe per parlare col giocatore (es. dormire).
+@export var interruptible: bool = true
+
+@export_group("Corpo")
+## Animazione del corpo mentre l'azione si svolge sul posto (vedi le animazioni
+## di actors/character/character_model.tscn): &"dormire", &"bere", &"lavarsi",
+## &"estirpare", &"intagliare", &"mangiare", &"seduto", &"parlare",
+## &"guardarsi_intorno", &"accovacciato", ... &"" = in piedi fermo.
+@export var animation: StringName = &""
+## Se non vuoto, arrivato sul posto l'NPC cerca lì vicino un oggetto di questo
+## tipo (es. &"legna") e lo raccoglie, con la stessa animazione del giocatore.
+@export var pick_up_item: StringName = &""
 
 
 func score(mind: NpcMind, ctx: WorldContext) -> float:
+	if target_tag != &"" and choose_target(mind, ctx) == &"":
+		return 0.0  # nessun luogo adatto aperto
 	var s := base_weight
 	for c in considerations:
 		s *= c.evaluate(mind, ctx)
@@ -30,6 +50,23 @@ func score(mind: NpcMind, ctx: WorldContext) -> float:
 	if routine_bonus != null:
 		s *= 1.0 + routine_strength * routine_bonus.sample(fposmod(ctx.hour, 24.0) / 24.0)
 	return s * ctx.rng.randf_range(0.95, 1.05)  # rumore anti-robot
+
+
+## Dove andare per questa azione. &"" = ovunque (o nessun luogo disponibile, con target_tag).
+func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
+	if target_tag == &"":
+		return target_place
+	var here: Vector3 = ctx.npc_positions.get(mind.npc_id, Vector3.ZERO)
+	var best: StringName = &""
+	var best_cost := INF
+	for p in ctx.open_places_with_tag(target_tag):
+		var cost := here.distance_to(p.position)
+		if p.id == mind.home_place:
+			cost *= home_preference
+		if cost < best_cost:
+			best_cost = cost
+			best = p.id
+	return best
 
 
 ## Chiamata a ogni tick mentre l'azione è in corso e l'NPC è sul posto.

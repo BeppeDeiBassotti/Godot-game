@@ -7,7 +7,16 @@ var day: int = 1
 var hour: float = 8.0            # 0..24, con frazioni
 ## npc_id -> luogo in cui si trova ora (&"" se in cammino).
 var npc_places: Dictionary = {}
+## npc_id -> posizione nel mondo (serve a scegliere il luogo più vicino).
+var npc_positions: Dictionary = {}
+## place_id -> PlaceInfo
+var places: Dictionary = {}
 var rng := RandomNumberGenerator.new()
+
+
+## Ore di gioco totali dall'inizio (come GameTime.total_hours).
+func total_hours() -> float:
+	return (day - 1) * 24.0 + hour
 
 
 func place_of(npc_id: StringName) -> StringName:
@@ -16,6 +25,15 @@ func place_of(npc_id: StringName) -> StringName:
 
 func is_at(npc_id: StringName, place: StringName) -> bool:
 	return place == &"" or place_of(npc_id) == place
+
+
+## Luoghi aperti adesso che hanno il tag richiesto (es. &"acqua").
+func open_places_with_tag(tag: StringName) -> Array[PlaceInfo]:
+	var result: Array[PlaceInfo] = []
+	for p: PlaceInfo in places.values():
+		if p.has_tag(tag) and p.is_open(hour):
+			result.append(p)
+	return result
 
 
 ## Altri NPC nello stesso luogo di `npc_id`.

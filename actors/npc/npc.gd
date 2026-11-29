@@ -1,15 +1,26 @@
-extends CharacterBody3D
-## Il "corpo" di un NPC: legge mind.current e lo esegue (cammina verso il luogo).
-## Tutta la decisione sta in NpcMind (sim/), qui niente logica sociale.
+extends Character
+## Un NPC: un Character il cui "cervello" è NpcMind (sim/), l'Utility AI.
+## Qui si traduce la decisione della mente in intenzioni per il corpo:
+## camminare verso il luogo, saltare gli ostacoli bassi, fare l'animazione
+## dell'azione (NpcAction.animation), raccogliere oggetti (NpcAction.pick_up_item).
+## Corpo, inventario e azioni fisiche sono gli stessi del giocatore.
+
+const BASE_PHRASES: PhraseBook = preload("res://data/dialogue/base_phrases.tres")
+## Raggio entro cui cerca l'oggetto da raccogliere, attorno al luogo dell'azione.
+const PICK_UP_SEARCH_RADIUS := 8.0
+## Se cammina ma resta fermo per questo tempo, prova a saltare l'ostacolo.
+const STUCK_JUMP_SECONDS := 0.5
 
 @export var definition: NpcDefinition
-@export var walk_speed := 1.6
 ## Distanza entro cui l'NPC è considerato "arrivato" in un luogo.
 @export var arrive_distance := 1.2
 
 var mind: NpcMind
-var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _say_timer := 0.0
+var _stuck_time := 0.0
+## Oggetto da raccogliere per l'azione corrente (null = nessuno / già fatto).
+var _fetch_target: Pickup
+var _fetch_done := false
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -20,51 +31,121 @@ func _ready() -> void:
 		push_error("%s: manca la NpcDefinition" % name)
 		set_physics_process(false)
 		return
+	character_id = definition.id
+	super._ready()
 	mind = NpcMind.from_definition(definition)
+	mind.action_changed.connect(_on_action_changed)
 	WorldState.register_npc(mind)
+	if model != null:
+		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
+		model.scale = Vector3.ONE * definition.height_scale
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-	var target := _target_position()
-	var to_target := target - global_position
-	to_target.y = 0.0
-	if mind.current != null and mind.current.target_place != &"" and to_target.length() > arrive_distance:
-		# TODO(milestone 2): usare NavigationAgent3D al posto della linea retta.
-		WorldState.set_npc_place(mind.npc_id, &"")
-		var dir := to_target.normalized()
-		velocity.x = dir.x * walk_speed
-		velocity.z = dir.z * walk_speed
-		look_at(global_position + dir, Vector3.UP)
-	else:
-		if mind.current != null:
-			WorldState.set_npc_place(mind.npc_id, mind.current.target_place)
-		velocity.x = 0.0
-		velocity.z = 0.0
-	move_and_slide()
+	_think(delta)
+	super._physics_process(delta)
 	_update_label(delta)
 
 
+## Il "cervello" del corpo: legge mind.current e imposta le intenzioni.
+func _think(delta: float) -> void:
+	WorldState.set_npc_position(mind.npc_id, global_position)
+	move_input = Vector3.ZERO
+	wants_sprint = false
+	wants_crouch = false
+	activity = &""
+	var to_target := _target_position() - global_position
+	to_target.y = 0.0
+	if mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
+		# TODO(milestone 2): usare NavigationAgent3D al posto della linea retta.
+		WorldState.set_npc_place(mind.npc_id, &"")
+		move_input = to_target.normalized()
+		_jump_if_stuck(delta)
+		return
+	if mind.current == null:
+		return
+	WorldState.set_npc_place(mind.npc_id, mind.current_target)
+	if _fetch_item(delta):
+		return
+	activity = mind.current.animation
+	wants_crouch = activity == &"accovacciato"
+
+
+## Arrivato sul posto, se l'azione chiede di raccogliere qualcosa va a prenderlo.
+## Restituisce true finché se ne sta occupando.
+func _fetch_item(delta: float) -> bool:
+	if _fetch_done or mind.current.pick_up_item == &"":
+		return false
+	if is_busy():
+		return true
+	if _fetch_target == null or not is_instance_valid(_fetch_target) or not _fetch_target.is_available():
+		_fetch_target = _find_pickup(mind.current.pick_up_item)
+		if _fetch_target == null:
+			_fetch_done = true  # niente da raccogliere qui: pazienza
+			return false
+	var to_item := _fetch_target.global_position - global_position
+	to_item.y = 0.0
+	if to_item.length() > reach * 0.6:
+		move_input = to_item.normalized()
+		_jump_if_stuck(delta)
+		return true
+	if pick_up(_fetch_target):
+		_fetch_done = true
+		_fetch_target = null
+		return true
+	_fetch_done = true  # non ci sta nell'inventario o non raggiungibile
+	return false
+
+
+func _find_pickup(item_id: StringName) -> Pickup:
+	var best: Pickup = null
+	var best_dist := PICK_UP_SEARCH_RADIUS
+	for node in get_tree().get_nodes_in_group(&"pickup"):
+		var p := node as Pickup
+		if p == null or p.item_id != item_id or not p.is_available():
+			continue
+		var d := global_position.distance_to(p.global_position)
+		if d < best_dist:
+			best_dist = d
+			best = p
+	return best
+
+
+## Se vuole camminare ma non avanza (sasso, gradino), salta.
+func _jump_if_stuck(delta: float) -> void:
+	if is_on_floor() and horizontal_speed() < walk_speed * 0.25:
+		_stuck_time += delta
+		if _stuck_time > STUCK_JUMP_SECONDS:
+			_stuck_time = 0.0
+			jump()
+	else:
+		_stuck_time = 0.0
+
+
+func _on_action_changed(_action: NpcAction) -> void:
+	_fetch_done = false
+	_fetch_target = null
+
+
 func _target_position() -> Vector3:
-	if mind.current == null or mind.current.target_place == &"":
+	if mind.current == null or mind.current_target == &"":
 		return global_position
-	return WorldState.places.get(mind.current.target_place, global_position)
+	return WorldState.place_position(mind.current_target, global_position)
 
 
 ## Chiamato dal giocatore quando preme E guardando l'NPC.
 func interact(_player: Node) -> void:
-	var rel := mind.relationship_with(&"player")
-	var line := "Mh." if rel.affection < 10.0 else "Buongiorno."
+	# Frasario dell'NPC + frasario comune a tutti.
+	var books: Array[PhraseBook] = [mind.phrase_book, BASE_PHRASES]
 	# TODO(milestone 4): aprire il dialogo a scelta multipla (ui/dialogue.tscn).
-	_say(line)
+	_say(PlayerTalk.respond(mind, WorldState.make_context(), books, WorldState.rng))
 	RumorBus.report(RumorBus.make_fact(&"player", &"talked_to", mind.npc_id, WorldState.npc_places.get(mind.npc_id, &"")), [mind.npc_id])
 
 
 func _say(text: String) -> void:
 	label.text = "%s: %s" % [mind.display_name, text]
-	_say_timer = 3.0
+	_say_timer = 4.0
 
 
 func _update_label(delta: float) -> void:

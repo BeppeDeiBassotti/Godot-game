@@ -8,8 +8,22 @@ extends Resource
 @export var age: int
 @export_multiline var description: String
 @export var personality: Personality
+## Il luogo di casa (preferito per bere, lavarsi, dormire).
+@export var home_place: StringName
 @export var needs: Array[Need] = []
 @export var actions: Array[NpcAction] = []
 @export var secrets: Array[Secret] = []
 ## Relazioni iniziali: altro_id -> Vector2(affetto, fiducia).
 @export var initial_relationships: Dictionary = {}
+## Frasi dell'NPC. Se vuoto usa solo il frasario comune (data/dialogue/base_phrases.tres).
+@export var phrase_book: PhraseBook
+
+@export_group("Aspetto")
+## Colori del corpo low-poly (actors/character/character_model.tscn).
+@export var skin_color := Color(0.87, 0.69, 0.56)
+@export var shirt_color := Color(0.36, 0.42, 0.33)
+@export var pants_color := Color(0.27, 0.24, 0.22)
+@export var hair_color := Color(0.25, 0.18, 0.12)
+@export var shoes_color := Color(0.18, 0.14, 0.11)
+## Statura rispetto a quella di base (circa 1,8 m).
+@export_range(0.8, 1.2) var height_scale: float = 1.0
