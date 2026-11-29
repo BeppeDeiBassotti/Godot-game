@@ -1,0 +1,61 @@
+# Modelli 3D: come sono fatti e come si modificano
+
+## In breve
+
+- I modelli **non si disegnano a mano**: li crea uno script Python, `tools/modelli/genera_case.py`, che scrive file `.glb` in `assets/modelli/`.
+- Tutti i modelli usano **una sola texture**, `assets/modelli/palette.png`: una griglia di caselle di colore pieno. Ogni faccia di un modello "pesca" il colore di una casella. Risultato: stile low-poly a colori pieni, come chiede il GDD ("poligoni pieni senza texture").
+- I `.glb` si aprono anche in **Blender** (File → Import → glTF), se un giorno vuoi ritoccarne uno a mano.
+
+## Rigenerare i modelli
+
+Serve Python 3 con Pillow (`pip install pillow`). Dalla cartella del progetto:
+
+```
+python3 tools/modelli/genera_case.py
+```
+
+Poi apri Godot: si accorge che i file sono cambiati e li reimporta da solo.
+
+## Cambiare una casa
+
+Ogni casa è una funzione in `tools/modelli/genera_case.py` (`casa_ernesto()`, `casa_rosa()`, ...) che riempie uno `Style` con i parametri: misure, materiali dei muri, colore degli scuri, balcone sì/no, lato della scala, posizione della porta, casa in rovina. Cambia un numero, rilancia lo script, guarda il risultato nella scena di anteprima.
+
+I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camino) stanno in `tools/modelli/kit_casa.py`. La scrittura del `.glb` sta in `tools/modelli/lowpoly.py`.
+
+## Palette
+
+I nomi dei colori sono in `PALETTE` dentro `tools/modelli/lowpoly.py` (per esempio `pietra`, `piode`, `legno_scuro`, `intonaco_rosa`, `verde_scuri`). Per cambiare un colore in **tutti** i modelli basta cambiare il suo valore RGB e rigenerare. Per aggiungerne uno, aggiungilo **in fondo** alla lista, così le caselle esistenti non si spostano.
+
+L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compress_to=0`) e i modelli usano il filtro "nearest": così i colori restano esatti anche da lontano.
+
+## Convenzioni
+
+- Unità in metri, asse Y in alto.
+- La porta di ogni casa guarda verso **+Z**, il "davanti" dei modelli in Godot. Per orientare una casa nella scena ruotala sull'asse Y.
+- L'origine è al centro della pianta, a livello del pavimento (y = 0): la casa va appoggiata sul terreno.
+- Ogni `.glb` contiene un nodo visibile (`Casa` o `Fontana`) e un nodo `Collisione-colonly`: Godot lo trasforma da solo in un corpo statico invisibile (muri, pavimenti, tetto, una rampa sotto la scala per salire senza incastrarsi).
+- Le case sono **visitabili**: muri spessi 35 cm, porta aperta (100 × 210 cm), piano terra alto circa 2,8 m, scala interna fino al piano di sopra, porta-finestra sul balcone.
+
+## Le case di Pianvecchio
+
+| File | Chi ci abita | Stile |
+| --- | --- | --- |
+| `casa_ernesto.glb` | Ernesto | Baita tutta in pietra con tetto in piode; legnaia, banco da intaglio, orto recintato |
+| `casa_rosa.glb` | Rosa | Intonaco rosa antico, cantonali in pietra, balcone in ferro con gerani, cassetta della posta gialla |
+| `casa_don_livio.glb` | Don Livio | Canonica bianca e simmetrica, meridiana dipinta, panchina di pietra |
+| `casa_giulia.glb` | Giulia | Casa walser del nonno: base in pietra, tronchi scuri, pertiche per il fieno, pannello solare e antenna |
+| `casa_ottavio.glb` | Ottavio | Stalla in pietra con abitazione sopra, rascard su "funghi" di pietra, recinto delle capre, fieno |
+| `casa_giocatore.glb` | Il giocatore | La casa della zia, in rovina: tetto bucato, finestre sbarrate, scuri rotti, edera |
+| `fontana.glb` | — | Fontana ottagonale della piazzetta con catino e quattro cannelle; nodo `Acqua` separato |
+
+Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6** (esegui la scena corrente): si gira a piedi come nel gioco.
+
+## Prossimi modelli (in ordine di priorità)
+
+1. Osteria "Al Cervo" (con l'insegna) e il negozio, sulla piazzetta.
+2. Chiesetta di San Rocco con campanile.
+3. Arredi interni: tavolo, sedie, letto, stufa, credenza, camino (servono agli NPC per mangiare, dormire, lavarsi).
+4. Vegetazione: abeti e larici, cespugli, rocce, muretti a secco.
+5. Ingresso della miniera, fermata della corriera, lampioni, panchine.
+6. Oggetti raccoglibili (frutta e verdura, attrezzi, armi) e la capra Ginevra.
+7. Varianti "ristrutturate" della casa della zia, legate ai lavori del giocatore.

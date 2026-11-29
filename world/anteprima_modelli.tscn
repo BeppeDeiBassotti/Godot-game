@@ -1,0 +1,136 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_ernesto.glb" id="m0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_don_livio.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_giulia.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_ottavio.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="p"]
+
+[sub_resource type="StandardMaterial3D" id="mat_grass"]
+albedo_color = Color(0.3, 0.42, 0.28, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mat_ghiaia"]
+albedo_color = Color(0.5, 0.49, 0.45, 1)
+roughness = 0.95
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.45, 0.55, 0.65, 1)
+sky_horizon_color = Color(0.72, 0.74, 0.74, 1)
+ground_bottom_color = Color(0.25, 0.27, 0.26, 1)
+ground_horizon_color = Color(0.72, 0.74, 0.74, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.55, 0.6, 0.64, 1)
+fog_density = 0.006
+fog_sky_affect = 0.4
+
+[node name="AnteprimaModelli" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sole" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 20, 0)
+shadow_enabled = true
+
+[node name="Terreno" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(120, 1, 120)
+material = SubResource("mat_grass")
+
+[node name="Piazzetta" type="CSGCylinder3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.49, 0)
+use_collision = true
+radius = 9.0
+height = 1.0
+sides = 16
+material = SubResource("mat_ghiaia")
+
+[node name="Fontana" parent="." instance=ExtResource("m6")]
+
+[node name="Modelli" type="Node3D" parent="."]
+
+[node name="Etichette" type="Node3D" parent="."]
+
+[node name="casa_ernesto" parent="Modelli" instance=ExtResource("m0")]
+transform = Transform3D(-0.8660, 0, -0.5000, 0, 1, 0, 0.5000, 0, -0.8660, 8.500, 0, 14.722)
+
+[node name="Etichetta_casa_ernesto" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.250, 2.6, 9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa di Ernesto"
+
+[node name="casa_rosa" parent="Modelli" instance=ExtResource("m1")]
+transform = Transform3D(-0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, -0.0000, 17.000, 0, 0.000)
+
+[node name="Etichetta_casa_rosa" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.500, 2.6, -0.000)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa di Rosa"
+
+[node name="casa_don_livio" parent="Modelli" instance=ExtResource("m2")]
+transform = Transform3D(0.8660, 0, -0.5000, 0, 1, 0, 0.5000, 0, 0.8660, 8.500, 0, -14.722)
+
+[node name="Etichetta_casa_don_livio" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.250, 2.6, -9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Canonica di Don Livio"
+
+[node name="casa_giulia" parent="Modelli" instance=ExtResource("m3")]
+transform = Transform3D(0.8660, 0, 0.5000, 0, 1, 0, -0.5000, 0, 0.8660, -8.500, 0, -14.722)
+
+[node name="Etichetta_casa_giulia" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.250, 2.6, -9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa di Giulia"
+
+[node name="casa_ottavio" parent="Modelli" instance=ExtResource("m4")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, -17.000, 0, -0.000)
+
+[node name="Etichetta_casa_ottavio" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.500, 2.6, -0.000)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa e stalla di Ottavio"
+
+[node name="casa_giocatore" parent="Modelli" instance=ExtResource("m5")]
+transform = Transform3D(-0.8660, 0, 0.5000, 0, 1, 0, -0.5000, 0, -0.8660, -8.500, 0, 14.722)
+
+[node name="Etichetta_casa_giocatore" type="Label3D" parent="Etichette"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.250, 2.6, 9.093)
+billboard = 1
+pixel_size = 0.01
+font_size = 64
+outline_size = 10
+text = "Casa della zia (giocatore)"
+
+[node name="Player" parent="." instance=ExtResource("p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 5)
