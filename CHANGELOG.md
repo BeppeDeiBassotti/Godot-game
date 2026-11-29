@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Audio
+- Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
+
 ### Mondo
 - Valle a zone: un torrente scende lungo il fondovalle; sotto boschi di castagni, faggi, betulle e querce, più in alto abeti rossi, abeti bianchi e larici, pioppi lungo l'acqua. Le zone e gli alberi sono dati (`data/terreno/valle.json`) che il gioco legge con `TerrainZones` per sapere dove nascono funghi e animali (PR #13).
 - Cascina a ovest del paese con stalla, fienile, letamaio, pascoli concimati, recinto, mucche e capre; nuovi luoghi `cascina` e `pascolo` (PR #13).
