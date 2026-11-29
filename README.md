@@ -22,7 +22,12 @@ Gioco in prima persona, low-poly, fatto con **Godot 4**. Una frazione di montagn
 | Ctrl | Accovacciarsi |
 | Spazio | Saltare |
 | E | Interagire: parlare (prova con Ernesto) o raccogliere un oggetto |
-| G | Posare l'ultimo oggetto raccolto |
+| G | Posare l'oggetto che hai in mano (o l'ultimo raccolto) |
+| Tab | Apre/chiude l'inventario: caselle, peso, cosa tenere nella mano principale e in quella secondaria, zaino |
+| Q / rotellina | Cambia l'oggetto nella mano principale |
+| Clic sinistro | Usa l'oggetto in mano (sparare, colpire, mangiare) |
+| R | Ricaricare |
+| N | Taccuino (non ancora fatto) |
 | F3 | Mostra/nasconde la modalità debug |
 | Esc | Libera il mouse (clic per riprenderlo) |
 

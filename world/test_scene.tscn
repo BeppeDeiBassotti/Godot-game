@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://world/place_marker.gd" id="1_place"]
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
 [ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="9_prompt"]
 [ext_resource type="Script" path="res://world/items/item_spawner.gd" id="10_spawner"]
+[ext_resource type="PackedScene" path="res://world/items/zaino.tscn" id="11_zaino"]
 
 [sub_resource type="StandardMaterial3D" id="mat_grass"]
 albedo_color = Color(0.3, 0.37, 0.27, 1)
@@ -366,6 +367,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.1, 6)
 definition = ExtResource("5_ernesto")
 
 [node name="Oggetti" type="Node3D" parent="."]
+
+[node name="Zaino" parent="Oggetti" instance=ExtResource("11_zaino")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.3, 8.6)
 
 [node name="Mela1" parent="Oggetti" instance=ExtResource("7_mela")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.2, 8.0)

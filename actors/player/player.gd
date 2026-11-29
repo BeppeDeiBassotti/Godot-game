@@ -1,7 +1,7 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere, G posare, Esc libera il mouse.
+## Spazio saltare, E interagire/raccogliere, G posare, Tab inventario, Esc libera il mouse.
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)

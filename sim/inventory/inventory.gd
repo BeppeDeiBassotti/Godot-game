@@ -9,19 +9,58 @@ signal changed
 
 ## Di chi è l'inventario: &"player", &"ernesto", &"cassapanca_rosa", ...
 var owner_id: StringName
-## Peso massimo in kg.
-var max_weight: float = 20.0
-## Numero massimo di oggetti.
-var max_slots: int = 12
+## Capacità senza zaino: peso in kg e numero di caselle.
+var base_weight: float = 20.0
+var base_slots: int = 12
+## Lo zaino indossato (è anche tra gli oggetti): aggiunge caselle e peso
+## (ItemDefinition.extra_slots / extra_weight). null = nessuno.
+## Lo imposta AgentState.equip(zaino, AgentState.SLOT_BACK).
+var capacity_item: ItemInstance
 var items: Array[ItemInstance] = []
+
+## Peso massimo in kg, zaino compreso.
+var max_weight: float:
+	get:
+		return base_weight + (capacity_item.definition.extra_weight if capacity_item != null and capacity_item.definition != null else 0.0)
+
+## Numero massimo di oggetti (caselle), zaino compreso.
+var max_slots: int:
+	get:
+		return base_slots + (capacity_item.definition.extra_slots if capacity_item != null and capacity_item.definition != null else 0)
 
 
 static func create(p_owner_id: StringName, p_max_weight: float = 20.0, p_max_slots: int = 12) -> Inventory:
 	var inv := Inventory.new()
 	inv.owner_id = p_owner_id
-	inv.max_weight = p_max_weight
-	inv.max_slots = p_max_slots
+	inv.base_weight = p_max_weight
+	inv.base_slots = p_max_slots
 	return inv
+
+
+## Vero se l'oggetto si può togliere. Lo zaino indossato si può togliere solo
+## se tutto il resto entra nella capacità senza zaino.
+func can_remove(item: ItemInstance) -> bool:
+	if not has(item):
+		return false
+	if item != capacity_item:
+		return true
+	return items.size() - 1 <= base_slots and total_weight() - item.weight <= base_weight + 0.0001
+
+
+## Indossa (o toglie, con null) lo zaino. Toglierlo fallisce se le cose non ci starebbero più.
+func set_capacity_item(item: ItemInstance) -> bool:
+	if item != null and not has(item):
+		return false
+	if item == null and capacity_item != null and (items.size() > base_slots or total_weight() > base_weight + 0.0001):
+		return false
+	capacity_item = item
+	changed.emit()
+	return true
+
+
+## Caselle libere.
+func free_slots() -> int:
+	return max_slots - items.size()
 
 
 func total_weight() -> float:
@@ -68,12 +107,14 @@ func last() -> ItemInstance:
 static func transfer(item: ItemInstance, from: Inventory, to: Inventory, by: StringName, hour: float) -> bool:
 	if item == null:
 		return false
-	if from != null and not from.has(item):
+	if from != null and not from.can_remove(item):
 		return false
 	if to != null and not to.can_add(item):
 		return false
 	if from != null:
 		from.items.erase(item)
+		if from.capacity_item == item:
+			from.capacity_item = null
 		from.changed.emit()
 	if to != null:
 		to.items.append(item)
@@ -90,9 +131,11 @@ static func transfer(item: ItemInstance, from: Inventory, to: Inventory, by: Str
 ## L'oggetto viene usato e sparisce (legna intagliata, mela mangiata).
 ## Resta nella sua storia come passato a &"consumato".
 static func consume(item: ItemInstance, from: Inventory, by: StringName, hour: float) -> bool:
-	if item == null or from == null or not from.has(item):
+	if item == null or from == null or not from.can_remove(item):
 		return false
 	from.items.erase(item)
+	if from.capacity_item == item:
+		from.capacity_item = null
 	from.changed.emit()
 	item.history.append({"by": by, "from": from.owner_id, "to": &"consumato", "hour": hour})
 	return true

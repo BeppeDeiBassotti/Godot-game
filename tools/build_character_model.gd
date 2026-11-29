@@ -98,6 +98,8 @@ func _build_body(root: Node3D) -> void:
 
 	var spine := _joint(hips, root, "Spine", Vector3(0, 0.07, 0))
 	_box(spine, root, "Busto", Vector3(0.38, 0.5, 0.22), Vector3(0, 0.25, 0), "shirt")
+	# Punto d'aggancio dello zaino indossato (AgentState.SLOT_BACK), dietro la schiena (+Z).
+	_joint(spine, root, "Schiena", Vector3(0, 0.28, 0.13))
 
 	var head := _joint(spine, root, "Head", Vector3(0, 0.52, 0))
 	_box(head, root, "Collo", Vector3(0.1, 0.06, 0.1), Vector3(0, 0.02, 0), "skin")
@@ -113,9 +115,9 @@ func _build_body(root: Node3D) -> void:
 		var elbow := _joint(shoulder, root, "Elbow" + side, Vector3(0, -0.27, 0))
 		_box(elbow, root, "Avambraccio" + side, Vector3(0.085, 0.24, 0.09), Vector3(0, -0.12, 0), "skin")
 		_box(elbow, root, "Mano" + side, Vector3(0.09, 0.08, 0.1), Vector3(0, -0.27, 0), "skin")
-		if side == "R":
-			# Punto d'aggancio dell'oggetto impugnato (Character.equipped).
-			_joint(elbow, root, "Presa", Vector3(0, -0.3, -0.03))
+		# Punti d'aggancio degli oggetti in mano: Presa = mano principale (destra),
+		# PresaL = mano secondaria (sinistra). Vedi AgentState.SLOT_MAIN / SLOT_OFF.
+		_joint(elbow, root, "Presa" if side == "R" else "PresaL", Vector3(0, -0.3, -0.03))
 
 		var leg := _joint(hips, root, "Leg" + side, Vector3(0.095 * sx, -0.04, 0))
 		_box(leg, root, "Coscia" + side, Vector3(0.14, 0.42, 0.15), Vector3(0, -0.2, 0), "pants")

@@ -23,12 +23,17 @@ const CROUCH_ANIM_SPEED := 1.0
 ## proietta l'ombra.
 @export var shadow_only := false
 
+## Punti d'aggancio per slot di AgentState: mano principale, mano secondaria, schiena.
+const SOCKETS := {
+	&"mano_principale": ^"Hips/Spine/ShoulderR/ElbowR/Presa",
+	&"mano_secondaria": ^"Hips/Spine/ShoulderL/ElbowL/PresaL",
+	&"schiena": ^"Hips/Spine/Schiena",
+}
+
 @onready var anim: AnimationPlayer = $AnimationPlayer
-## Dove compare l'oggetto impugnato.
-@onready var hand_socket: Node3D = $Hips/Spine/ShoulderR/ElbowR/Presa
 
 var _action := &""  # animazione "una tantum" in corso (es. raccogliere)
-var _held: Node3D
+var _shown: Dictionary = {}  # slot -> Node3D mostrato
 
 
 func _ready() -> void:
@@ -106,26 +111,30 @@ func is_playing_action() -> bool:
 	return _action != &""
 
 
-## Mostra in mano la scena di un oggetto (o niente, con null).
-func set_held_item(scene: PackedScene) -> void:
-	if _held != null:
-		_held.queue_free()
-		_held = null
-	if scene == null:
+## Mostra in uno slot (AgentState.SLOT_MAIN / SLOT_OFF / SLOT_BACK) la scena
+## di un oggetto, o niente con null.
+func set_slot_item(slot: StringName, scene: PackedScene) -> void:
+	var old: Node3D = _shown.get(slot)
+	if old != null:
+		old.queue_free()
+	_shown.erase(slot)
+	var socket := get_node_or_null(SOCKETS.get(slot, ^"")) as Node3D
+	if scene == null or socket == null:
 		return
 	var node := scene.instantiate()
-	# In mano è solo un'immagine: niente fisica.
+	if not node is Node3D:
+		node.free()
+		return
+	# In mano o sulla schiena è solo un'immagine: niente fisica, non si raccoglie.
 	if node is RigidBody3D:
 		(node as RigidBody3D).freeze = true
 		(node as RigidBody3D).collision_layer = 0
 		(node as RigidBody3D).collision_mask = 0
-	if node is Node3D:
-		_held = node
-		hand_socket.add_child(_held)
-		for mi in _meshes(_held):
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	else:
-		node.free()
+	socket.add_child(node)
+	node.remove_from_group(&"pickup")
+	_shown[slot] = node
+	for mi in _meshes(node):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _play(anim_name: StringName, scale: float) -> void:

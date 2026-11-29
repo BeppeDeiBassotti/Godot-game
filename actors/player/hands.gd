@@ -42,6 +42,7 @@ var _item: ItemInstance
 var _camera: Camera3D
 var _label: Label
 var _marks: Array[Node3D] = []
+var _off_view: Node3D
 
 
 func _ready() -> void:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_character = n as Character
 	if _character != null:
 		_character.equipped_changed.connect(_on_equipped_changed)
+		_character.equipment_changed.connect(_on_equipment_changed)
 		_character.picked_up.connect(_on_picked_up)
 	_ensure_action(&"attack", _mouse(MOUSE_BUTTON_LEFT))
 	_ensure_action(&"reload", _key(KEY_R))
@@ -145,7 +147,11 @@ func cycle(step: int) -> void:
 	if _character == null or _busy > 0.0:
 		return
 	var choices: Array = [null]
-	choices.append_array(_character.inventory.items)
+	for it in _character.inventory.items:
+		# salta ciò che è già nella mano secondaria o sulla schiena (zaino)
+		var where := _character.slot_of(it)
+		if where == &"" or where == AgentState.SLOT_MAIN:
+			choices.append(it)
 	var i := choices.find(_character.equipped)
 	_character.equip(choices[posmod(i + step, choices.size())])
 
@@ -158,9 +164,37 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 	hold(load(path), item)
 
 
+## La mano secondaria si limita a mostrare l'oggetto a sinistra (non si usa ancora).
+## TODO(milestone 4): usare l'oggetto della mano secondaria (lanterna, scudo...).
+func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
+	if slot != AgentState.SLOT_OFF:
+		return
+	if _off_view != null:
+		_off_view.queue_free()
+		_off_view = null
+	var path := _scene_path(item)
+	if path == "":
+		return
+	var sample := (load(path) as PackedScene).instantiate()
+	var holder := sample.get_node_or_null("Modello") as Node3D
+	var model_path := holder.scene_file_path if holder != null else ""
+	sample.free()
+	if model_path == "":
+		return
+	var model := (load(model_path) as PackedScene).instantiate() as Node3D
+	_off_view = Node3D.new()
+	_off_view.name = "ManoSecondaria"
+	# la posa della mano destra, specchiata a sinistra
+	_off_view.transform = Transform3D(Basis.from_euler(Vector3(0.2, -0.4, 0.0)), Vector3(-0.24, -0.22, -0.45))
+	add_child(_off_view)
+	_off_view.add_child(model)
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 ## Appena raccolto un oggetto, se le mani sono vuote lo si impugna.
 func _on_picked_up(item: ItemInstance) -> void:
-	if _character.equipped == null:
+	if _character.equipped == null and _character.slot_of(item) == &"":
 		_character.equip(item)
 	else:
 		_refresh_hud()

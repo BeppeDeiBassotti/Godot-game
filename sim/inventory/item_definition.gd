@@ -18,12 +18,23 @@ const ITEMS_DIR := "res://data/items/"
 @export_file("*.tscn") var scene_path: String
 ## Categorie: &"cibo", &"attrezzo", &"arma", &"combustibile", ...
 @export var tags: Array[StringName] = []
+@export_group("Zaino")
+## Se > 0 l'oggetto si indossa sulla schiena (AgentState.SLOT_BACK) e aggiunge
+## queste caselle all'inventario.
+@export var extra_slots: int = 0
+## Peso in più (kg) che si può portare indossandolo.
+@export var extra_weight: float = 0.0
 
 static var _catalog: Dictionary = {}  # StringName -> ItemDefinition
 
 
 func has_tag(tag: StringName) -> bool:
 	return tags.has(tag)
+
+
+## Vero se si indossa sulla schiena (uno zaino, una gerla...).
+func is_backpack() -> bool:
+	return extra_slots > 0 or extra_weight > 0.0
 
 
 ## Trova un tipo per id cercandolo in data/items/ (null se non esiste).

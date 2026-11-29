@@ -18,8 +18,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Un'animazione per ogni azione degli NPC (dormire, bere, lavarsi, orto, intagliare, mangiare, osteria, giro in piazza, stare seduto), colori e statura nella scheda `.tres` (PR #5).
 - Le chiacchiere col giocatore fanno salire l'affetto al massimo una volta all'ora di gioco: aprire il dialogo di continuo non serve più (PR #9).
 - Ernesto va nel bosco a prendere la legna solo se ne ha poca e la consuma intagliando; la catasta nel bosco si riforma (PR #7).
+- Gli NPC hanno le stesse due mani e lo stesso zaino del giocatore: tengono in mano quello che raccolgono e si vede addosso (PR #10).
 
 ### Interazione
+- Inventario con Tab: caselle disponibili, peso, dettagli dell'oggetto; si sceglie cosa tenere nella mano principale e in quella secondaria (anche col clic destro), si posa a terra. Uno zaino trovato nel mondo, indossato sulla schiena, aggiunge 12 caselle e 15 kg (PR #10).
 - Dialogo a scelta multipla in stile gioco di ruolo: premendo E su un NPC il giocatore si ferma e lo guarda, in basso compare la finestra con la battuta dell'NPC e le risposte numerate (1–9 o clic, Esc chiude). Risposte in `data/dialogue/scelte_base.tres`: come va, cosa fa, novità (racconta le voci che conosce), domanda personale (serve affetto), insulto (ricordato e rinfacciato), arrivederci (PR #9).
 - Pannello di debug (F3) compatto all'avvio: orologio e una riga per NPC; F3 passa a dettagli completi e poi lo nasconde. Testo delle mani più piccolo che non esce dallo schermo (PR #9).
 - Base comune `Character` per giocatore e NPC: stesso corpo low-poly animato, stesse azioni fisiche, inventario a peso e posti; raccogliere (E) e posare (G) oggetti (PR #5).
