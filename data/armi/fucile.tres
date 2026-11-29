@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/items/weapon_data.gd" id="1_arma"]
+
+[resource]
+script = ExtResource("1_arma")
+item_id = &"fucile"
+kind = &"fuoco"
+damage = 12.0
+fire_interval = 0.35
+impulse = 3.0
+magazine_size = 2
+reload_time = 2.2
+pellets = 9
+spread_deg = 4.5
+range_m = 45.0
+ammo_id = &"scatola_cartucce"
+start_reserve = 10
+recoil_deg = 9.0

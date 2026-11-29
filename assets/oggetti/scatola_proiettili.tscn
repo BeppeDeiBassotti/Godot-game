@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://assets/oggetti/oggetto.gd" id="1_ogg"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/scatola_proiettili.glb" id="2_mod"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
+size = Vector3(0.1020, 0.0400, 0.0720)
+
+[node name="ScatolaProiettili" type="RigidBody3D"]
+mass = 0.3
+continuous_cd = true
+script = ExtResource("1_ogg")
+item_id = &"scatola_proiettili"
+display_name = "Scatola di proiettili"
+weight = 0.3
+metadata/categoria = &"munizioni"
+metadata/munizioni = 16
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.0000, 0.0000)
+shape = SubResource("BoxShape3D_ogg")
+
+[node name="Modello" parent="." instance=ExtResource("2_mod")]
