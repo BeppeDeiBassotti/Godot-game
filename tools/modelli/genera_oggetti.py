@@ -330,6 +330,52 @@ def scatola_cartucce() -> Mesh:
 	return m
 
 
+# --- Carte e ricordi (oggetti che raccontano chi abita una casa) ------------------------------
+# Origine al centro, appoggiati in piano.
+
+def lettera() -> Mesh:
+	m = Mesh()
+	m.box((-0.08, -0.002, -0.055), (0.08, 0.002, 0.055), "crema")
+	# lembo della busta e francobollo
+	m.extrude([(-0.08, 0.002, -0.055), (0.08, 0.002, -0.055), (0.0, 0.002, 0.01)], (0, 0.001, 0), "bianco")
+	m.box((0.05, 0.002, 0.02), (0.07, 0.004, 0.045), "rosso_scuri")
+	return m
+
+
+def fotografia() -> Mesh:
+	"""Fotografia in una cornicetta, appoggiata sul retro."""
+	m = Mesh()
+	m.box((-0.065, -0.006, -0.05), (0.065, 0.006, 0.05), by_normal("legno_scuro", "noce"))
+	m.box((-0.05, 0.006, -0.037), (0.05, 0.008, 0.037), "pietra")
+	m.box((-0.02, 0.008, -0.025), (0.0, 0.009, 0.015), "pietra_scura")
+	m.box((0.01, 0.008, -0.02), (0.03, 0.009, 0.02), "pietra_scura")
+	return m
+
+
+def diario() -> Mesh:
+	m = Mesh()
+	m.box((-0.07, -0.012, -0.1), (0.07, 0.012, 0.1), by_normal("rosso_scuri", "crema"))
+	m.box((-0.072, -0.013, -0.1), (-0.06, 0.013, 0.1), "nero")
+	m.box((0.0, 0.012, 0.06), (0.06, 0.014, 0.075), "crema")  # nastrino
+	return m
+
+
+def banconote() -> Mesh:
+	"""Un rotolo di banconote legato con un elastico."""
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.022, -0.065, 0.065, "verde_cavolo", 8)
+	cil_z(m, (0, 0, 0), 0.024, -0.01, 0.01, "rosso_scuri", 8)
+	return m
+
+
+def barattolo() -> Mesh:
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.05, -0.06, 0.05, "acqua", 8)
+	cil_y(m, (0, 0, 0), 0.04, -0.055, 0.0, "ottone", 8)  # le monete dentro
+	cil_y(m, (0, 0, 0), 0.052, 0.05, 0.065, "ruggine", 8)
+	return m
+
+
 # --- Catalogo -------------------------------------------------------------------------------
 @dataclass
 class Item:
@@ -339,6 +385,7 @@ class Item:
 	weight: float
 	model: object
 	weapon: dict = field(default_factory=dict)
+	glb: str = ""  # modello condiviso (es. tutte le lettere usano "lettera"); vuoto = id
 
 
 def melee(damage: float, reach: float, interval: float, impulse: float = 4.0) -> dict:
@@ -383,6 +430,31 @@ CATALOGO = [
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
 	Item("scatola_cartucce", "Scatola di cartucce", "munizioni", 0.5, scatola_cartucce),
 ]
+# Carte e ricordi chiusi nei contenitori delle case (vedi CONTENUTI in genera_paese.py).
+RICORDI = [
+	# Ernesto
+	("lettera_ines", "Lettera mai spedita", "lettera", "Datata novembre 1974: \"Cara Ines, non posso dirti cosa è successo laggiù. Ho fatto quello che dovevo.\" Il resto è cancellato a penna, con forza."),
+	("foto_squadra_1974", "Fotografia della squadra", "fotografia", "Sei minatori davanti all'imbocco, estate 1974. Uno dei volti è stato grattato via con un'unghia."),
+	("rotolo_banconote", "Rotolo di banconote", "banconote", "Banconote vecchie strette da un elastico. Troppi soldi per una pensione da minatore."),
+	# Rosa
+	("lettere_altrui", "Lettere degli altri", "lettera", "Lettere indirizzate a mezzo paese, aperte col vapore e richiuse con cura."),
+	("offerta_societa", "Lettera della società", "lettera", "Carta intestata Alpi Turismo S.r.l.: un'offerta per l'osteria \"e per i terreni dell'ex miniera\". Firmata, ma non ancora spedita."),
+	("cassa_osteria", "Cassa dell'osteria", "banconote", "Pochi spiccioli e un biglietto: \"debiti: vino, luce, Ottavio (formaggio)\"."),
+	# Don Livio
+	("diario_parroco", "Diario del parroco", "diario", "\"Ho pregato anche stanotte. Nessuno ha risposto. La campana invece ha suonato alle tre, e io ero qui, sveglio.\""),
+	("foto_seminario", "Fotografia del seminario", "fotografia", "Seminaristi in fila, 1978. Un giovane Don Livio è l'unico che non sorride."),
+	("busta_offerte", "Busta delle offerte", "lettera", "Le offerte di tre domeniche. Ne manca una parte, e c'è un biglietto: \"restituirò\"."),
+	# Giulia
+	("taccuino_giulia", "Taccuino di Giulia", "diario", "Appunti fitti: i nomi dei minatori del 1974, orari, e una riga sottolineata due volte: \"chi era il caposquadra?\""),
+	("foto_nonno", "Fotografia del nonno", "fotografia", "Un minatore giovane con il casco in mano. Dietro, a matita: \"Papà, 1973\"."),
+	("lettera_licenziamento", "Lettera da Milano", "lettera", "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\" Spiegazzata e poi stirata con la mano."),
+	# Ottavio
+	("foto_ginevra", "Fotografia di Ginevra", "fotografia", "Una capra in posa, con un fiocco rosso. Dietro: \"Ginevra, che sa le cose\"."),
+	("barattolo_monete", "Barattolo di monete", "barattolo", "Pieno di monete. Sul coperchio: \"per il veterinario di Ginevra\"."),
+	# la casa della zia (il giocatore)
+	("lettera_zia", "Lettera della zia", "lettera", "\"Se leggi questa lettera la casa è tua. Aggiustala piano piano, e non dare retta a quello che dicono della miniera.\""),
+]
+
 # Descrizione e tag in più (oltre alla categoria) di ogni oggetto, per data/items/<id>.tres.
 DESCRIZIONI = {
 	"mela": ("Una mela rossa, un po' acerba.", ("frutta",)),
@@ -414,6 +486,12 @@ DESCRIZIONI = {
 	"scatola_proiettili": ("Una scatola di proiettili per pistola.", ()),
 	"scatola_cartucce": ("Una scatola di cartucce da caccia.", ()),
 }
+MODELLI_RICORDI = {"lettera": lettera, "fotografia": fotografia, "diario": diario, "banconote": banconote, "barattolo": barattolo}
+for _id, _name, _glb, _desc in RICORDI:
+	_peso = 0.3 if _glb in ("diario", "barattolo") else 0.05
+	CATALOGO.append(Item(_id, _name, "ricordo", _peso, MODELLI_RICORDI[_glb], glb=_glb))
+	DESCRIZIONI[_id] = (_desc, ("carta",) if _glb in ("lettera", "diario") else ("soldi",) if _glb in ("banconote", "barattolo") else ())
+
 # Quanti colpi contiene una scatola di munizioni.
 MUNIZIONI = {"scatola_proiettili": 16, "scatola_cartucce": 10}
 
@@ -428,7 +506,7 @@ def _scene(item: Item, mesh: Mesh) -> str:
 
 [ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
 [ext_resource type="Resource" path="res://data/items/{item.id}.tres" id="2_def"]
-[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/{item.id}.glb" id="3_mod"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/{item.glb or item.id}.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
 size = Vector3({size[0]:.4f}, {size[1]:.4f}, {size[2]:.4f})
@@ -449,6 +527,7 @@ shape = SubResource("BoxShape3D_ogg")
 
 def _definition_tres(item: Item) -> str:
 	desc, extra_tags = DESCRIZIONI.get(item.id, ("", ()))
+	desc = desc.replace('"', '\\"')
 	tag_list = ", ".join(f'&"{t}"' for t in (item.category, *extra_tags))
 	return f'''[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
 
@@ -502,7 +581,7 @@ def main() -> None:
 		d.mkdir(parents=True, exist_ok=True)
 	for item in CATALOGO:
 		mesh = item.model()
-		save_glb(OUT_GLB / f"{item.id}.glb", [("Modello", mesh, True)], "../palette.png")
+		save_glb(OUT_GLB / f"{item.glb or item.id}.glb", [("Modello", mesh, True)], "../palette.png")
 		(OUT_SCN / f"{item.id}.tscn").write_text(_scene(item, mesh))
 		(OUT_ITEMS / f"{item.id}.tres").write_text(_definition_tres(item))
 		if item.weapon:

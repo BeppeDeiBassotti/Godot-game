@@ -106,6 +106,8 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("quercia", (122, 104, 44)),
 	("quercia_scura", (96, 80, 36)),
 	("pioppo", (200, 176, 66)),
+	("macchia", (74, 34, 30)),
+	("vetro_lume", (236, 214, 150)),
 ]
 GRID = 16  # caselle per lato (fino a 256 colori)
 CELL = 8  # pixel per casella

@@ -59,6 +59,7 @@ class Style:
 	door_s: float = 0.65  # posizione della porta lungo la facciata (0..1)
 	chimney: bool = True
 	ruined: bool = False
+	cellar: bool = False  # cantina chiusa nel sottoscala (scala vuota sotto, con la porta)
 	glass: bool = True
 	windows: dict = field(default_factory=lambda: {"front": 2, "back": 1, "left": 1, "right": 1})
 	upper_windows: dict = field(default_factory=lambda: {"back": 1, "left": 1, "right": 1})
@@ -82,6 +83,11 @@ class House:
 		self.vis = Mesh()
 		self.col = Mesh()
 		self.glass = Mesh()  # vetri a parte, così il materiale trasparente resta separato
+		# porte d'ingresso apribili: cardine, assi del muro, misure e colore dell'anta
+		self.doors: list[dict] = []
+		self.cellar: dict = {}
+		# contenitori apribili: {"kind", "pos" (x, y, z), "rot" (radianti attorno a Y)}
+		self.contenitori: list[dict] = []
 		W, D, t = st.width, st.depth, st.wall_t
 		self.walls = {
 			"front": Wall((-W / 2, 0, D / 2), (1, 0, 0), (0, 0, 1), W),
@@ -188,11 +194,20 @@ class House:
 		if o.kind == "porta":
 			# soglia
 			self.vis.obox(wall.point(cs, 0.02, -t / 2), wall.u, UP, w, 0.04, t + 0.1, "pietra_chiara")
-		# anta aperta verso l'interno, ruotata di 90° sul cardine
-		# TODO(milestone 3): anta interattiva (apri/chiudi, chiave) quando ci saranno gli oggetti e le chiavi.
 		leaf = leaf_mat or st.door_mat
 		if st.ruined and o.kind == "porta":
 			leaf = "legno_vecchio"
+		if o.kind == "porta":
+			# la porta d'ingresso è un nodo a parte (world/porta.gd) che si apre e si chiude:
+			# qui si annota solo dove sta il cardine. L'anta chiusa sta a filo del muro interno
+			# e si apre ruotando verso l'interno.
+			self.doors.append({
+				"hinge": wall.point(o.s0 + 0.03, o.y0, -t + 0.04),
+				"u": wall.u, "n": wall.n,
+				"width": w - 0.06, "height": h - 0.02, "mat": leaf,
+			})
+			return
+		# porta del balcone: anta aperta verso l'interno, ruotata di 90° sul cardine
 		hinge = wall.point(o.s0 + 0.03, o.y0 + h / 2, -t)
 		c = add(hinge, mul(wall.n, -(w - 0.06) / 2))
 		self.vis.obox(add(c, mul(wall.u, 0.03)), wall.n, UP, w - 0.06, h - 0.02, 0.05, leaf)
@@ -327,6 +342,9 @@ class House:
 		n = round(st.h_ground / STEP_RISE)
 		rise = st.h_ground / n
 		run = (sz1 - sz0) / n
+		if st.cellar:
+			self.sottoscala(n, rise, run)
+			return
 		# gradini pieni: si sale andando verso il retro (−Z)
 		for i in range(n):
 			z_front = sz1 - i * run
@@ -334,6 +352,54 @@ class House:
 		# collisione a rampa: il giocatore sale senza incastrarsi nei gradini
 		ramp = [(sx0, 0.0, sz1 + 0.05), (sx0, 0.0, sz0), (sx0, st.h_ground, sz0)]
 		self.col.extrude(ramp, (sx1 - sx0, 0, 0), "pietra")
+
+	def sottoscala(self, n: int, rise: float, run: float) -> None:
+		"""Scala vuota sotto, chiusa da assi: dentro c'è una cantina con la porta sul lato
+		della stanza. Annota in self.cellar la porta, la botola e lo spazio interno."""
+		st = self.st
+		sx0, sx1 = self.stair_x()
+		sz0, sz1 = self.stair_range()
+		h = st.h_ground
+		# gradini a dente di sega: da sotto si vede la scala vera
+		for i in range(n):
+			z_front = sz1 - i * run
+			self.vis.box((sx0, max(0.0, (i - 1) * rise), z_front - run), (sx1, (i + 1) * rise, z_front), by_normal("legno", "legno_scuro"))
+		# collisione: una rampa spessa 25 cm, così sotto resta lo spazio della cantina
+		slab = [(sx0, 0.0, sz1 + 0.05), (sx0, h, sz0), (sx0, h - 0.25, sz0), (sx0, -0.25, sz1 + 0.05)]
+		self.col.extrude(slab, (sx1 - sx0, 0, 0), "pietra")
+		# lato verso la stanza: assi di legno fino alla scala
+		room = sx1 if st.stair_side < 0 else sx0
+		side = 1 if st.stair_side < 0 else -1  # verso la stanza, in x
+		x0, x1 = sorted((room, room + side * 0.08))
+		tri = [(x0, 0.0, sz1), (x0, 0.0, sz0), (x0, h - rise, sz0)]
+		self.vis.extrude(tri, (x1 - x0, 0, 0), by_normal("legno_vecchio", "legno_scuro"))
+		self.col.extrude(tri, (x1 - x0, 0, 0), "pietra")
+		for k in range(1, 7):
+			z = sz1 - k * (sz1 - sz0) / 7
+			top = (h - rise) * (sz1 - z) / (sz1 - sz0)
+			self.vis.box((x0 - 0.01, 0.0, z - 0.015), (x1 + 0.01, top, z + 0.015), "legno_scuro")
+		# testata verso il retro, con il vano della porta (largo 0.7, alto 1.9)
+		ex0, ex1 = sorted((sx0 if st.stair_side < 0 else sx1, x1 if st.stair_side < 0 else x0))
+		ze0, ze1 = sz0 - 0.08, sz0
+		top = h - FLOOR_T
+		dx0 = (ex0 + ex1) / 2 - 0.35
+		dx1 = dx0 + 0.7
+		for a, b in ((ex0, dx0), (dx1, ex1)):
+			self.vis.box((a, 0.0, ze0), (b, top, ze1), by_normal("legno_vecchio", "legno_scuro"))
+			self.col.box((a, 0.0, ze0), (b, top, ze1), "pietra")
+		self.vis.box((dx0, 1.9, ze0), (dx1, top, ze1), by_normal("legno_vecchio", "legno_scuro"))
+		self.col.box((dx0, 1.9, ze0), (dx1, top, ze1), "pietra")
+		self.vis.box((dx0 - 0.06, 1.9, ze0 - 0.02), (dx1 + 0.06, 1.98, ze1 + 0.02), "trave")
+		# porta: cardine sul lato del muro esterno, si apre verso la stanza (−Z)
+		hinge_x = dx0 if st.stair_side < 0 else dx1
+		u = (1, 0, 0) if st.stair_side < 0 else (-1, 0, 0)
+		cx = (ex0 + ex1) / 2
+		self.cellar = {
+			"door": {"hinge": (hinge_x + u[0] * 0.01, 0.0, ze0 + 0.02), "u": u, "open": (0, 0, -1), "width": 0.68, "height": 1.88, "mat": "legno_vecchio"},
+			# botola nel pavimento, a metà: ci si arriva chinati
+			"trapdoor": {"hinge": (cx - 0.35, 0.05, sz0 + 1.6), "u": (0, 0, -1), "axis": (1, 0, 0), "width": 0.7, "height": 0.7},
+			"inside": (ex0, sz0, ex1, sz1),
+		}
 
 	def roof(self) -> None:
 		st = self.st

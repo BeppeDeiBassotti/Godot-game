@@ -1,0 +1,233 @@
+class_name Door
+extends AnimatableBody3D
+## Porta con il cardine nell'origine del nodo: l'anta va verso +X locale e si apre
+## ruotando attorno a +Y locale (open_angle_deg > 0: l'anta va verso −Z locale).
+##
+## - E (interact) la apre e la chiude.
+## - Se `lock_id` è chiusa a chiave (WorldState.locks) non si apre: il giocatore deve
+##   prima aprire la serratura (F, vedi Character). Un lock_id sconosciuto conta come aperto.
+## - Gli NPC che vanno verso la porta la aprono da soli (se è chiusa a chiave, solo
+##   se hanno la chiave) e la richiudono quando si sono allontanati.
+## - Una porta `sealed` non si apre mai (la botola nella cantina di Ernesto).
+## Generata da tools/modelli/genera_paese.py: si registra nel gruppo &"porte".
+
+signal opened(by: Node)
+signal closed(by: Node)
+## Qualcuno ha provato ad aprirla ma è chiusa a chiave (o sigillata).
+signal blocked(by: Node)
+
+@export var door_id: StringName
+## Serratura (WorldState.locks). Vuoto = nessuna serratura.
+@export var lock_id: StringName
+@export var display_name := "Porta"
+@export var open_angle_deg := 95.0
+## Secondi per aprirsi o chiudersi del tutto.
+@export var swing_time := 0.5
+@export var start_open := false
+## Non si apre in nessun modo.
+@export var sealed := false
+## Cosa si legge provando ad aprire una porta sigillata.
+@export_multiline var sealed_text := "Non si apre."
+## Gli NPC la aprono passando.
+@export var npc_auto_open := true
+## Secondi dopo che l'ultimo NPC si è allontanato prima di richiuderla.
+@export var auto_close_delay := 1.2
+## Profondità della zona davanti e dietro la porta in cui un NPC la apre.
+@export var npc_sense_depth := 1.6
+
+var _open := false
+var _t := 0.0  # 0 = chiusa, 1 = aperta
+var _closed_basis: Basis
+var _width := 1.0
+var _height := 2.0
+## NPC vicini alla porta, e quelli che non sono riusciti ad aprirla (non riprovano finché restano lì).
+var _npcs_near: Array[Node3D] = []
+var _npcs_refused: Array[Node3D] = []
+var _opened_by_npc := false
+var _close_timer := 0.0
+var _label: Label3D
+var _label_time := 0.0
+
+
+func _ready() -> void:
+	add_to_group(&"porte")
+	_closed_basis = transform.basis
+	for child in get_children():
+		var shape := child as CollisionShape3D
+		if shape != null and shape.shape is BoxShape3D:
+			var size: Vector3 = (shape.shape as BoxShape3D).size
+			_width = size.x
+			_height = size.y
+			break
+	if start_open:
+		_open = true
+		_t = 1.0
+		_apply()
+	if npc_auto_open and not sealed:
+		_make_sensor.call_deferred()
+
+
+func is_open() -> bool:
+	return _open
+
+
+func is_locked() -> bool:
+	if lock_id == &"":
+		return false
+	var locks: Variant = WorldState.get(&"locks")
+	return locks != null and locks.is_locked(lock_id)
+
+
+## E sulla porta: la apre o la chiude.
+func interact(by: Node) -> void:
+	if _open:
+		close(by)
+	else:
+		try_open(by)
+
+
+## Prova ad aprirla: no se è sigillata o chiusa a chiave (gli NPC con la chiave passano).
+func try_open(by: Node = null) -> bool:
+	if _open:
+		return true
+	if sealed:
+		_refuse(by, sealed_text)
+		return false
+	if is_locked() and not _npc_can_unlock(by):
+		_refuse(by, "Chiusa a chiave.")
+		return false
+	open(by)
+	return true
+
+
+## La apre senza controllare la serratura.
+func open(by: Node = null) -> void:
+	if _open:
+		return
+	_open = true
+	Audio.play_at(&"porta_apri", _handle_position(), -4.0, 18.0)
+	opened.emit(by)
+
+
+func close(by: Node = null) -> void:
+	if not _open:
+		return
+	_open = false
+	_opened_by_npc = false
+	Audio.play_at(&"porta_chiudi", _handle_position(), -4.0, 20.0)
+	closed.emit(by)
+
+
+func _physics_process(delta: float) -> void:
+	var target := 1.0 if _open else 0.0
+	if not is_equal_approx(_t, target):
+		_t = move_toward(_t, target, delta / maxf(swing_time, 0.01))
+		_apply()
+	_update_npcs(delta)
+	if _label != null and _label.visible:
+		_label_time -= delta
+		_label.modulate.a = clampf(_label_time, 0.0, 1.0)
+		if _label_time <= 0.0:
+			_label.visible = false
+
+
+func _apply() -> void:
+	var angle := deg_to_rad(open_angle_deg) * smoothstep(0.0, 1.0, _t)
+	transform.basis = _closed_basis * Basis(Vector3.UP, angle)
+
+
+# --- NPC -------------------------------------------------------------------------
+
+func _update_npcs(delta: float) -> void:
+	if _npcs_near.is_empty():
+		if _opened_by_npc:
+			_close_timer -= delta
+			if _close_timer <= 0.0:
+				close()
+		return
+	_close_timer = auto_close_delay
+	if _open:
+		return
+	var center := _center_position()
+	for npc in _npcs_near:
+		if npc in _npcs_refused or not is_instance_valid(npc):
+			continue
+		# solo chi cammina verso la porta: chi passa davanti alla casa la lascia chiusa
+		var to_door := center - npc.global_position
+		to_door.y = 0.0
+		var vel := (npc as CharacterBody3D).velocity if npc is CharacterBody3D else Vector3.ZERO
+		vel.y = 0.0
+		if vel.length() < 0.3 or vel.normalized().dot(to_door.normalized()) < 0.5:
+			continue
+		if try_open(npc):
+			_opened_by_npc = true
+			return
+		_npcs_refused.append(npc)
+
+
+func _npc_can_unlock(by: Node) -> bool:
+	if by == null or by.get(&"mind") == null:
+		return false  # il giocatore apre la serratura da sé (F)
+	var locks: Variant = WorldState.get(&"locks")
+	var agent: Variant = by.get(&"agent")
+	return locks != null and agent != null and locks.can_unlock(agent, lock_id)
+
+
+func _make_sensor() -> void:
+	var area := Area3D.new()
+	area.name = "%s_sensore" % name
+	area.monitorable = false
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(_width + 0.6, 2.0, npc_sense_depth * 2.0)
+	shape.shape = box
+	area.add_child(shape)
+	# la zona non ruota con l'anta: sta nel genitore, dove sta la porta chiusa
+	get_parent().add_child(area)
+	area.transform = Transform3D(_closed_basis, transform.origin) * Transform3D(Basis.IDENTITY, Vector3(_width / 2.0, 1.0, 0.0))
+	area.body_entered.connect(_on_body_entered)
+	area.body_exited.connect(_on_body_exited)
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body.get(&"mind") != null and body not in _npcs_near:
+		_npcs_near.append(body)
+
+
+func _on_body_exited(body: Node3D) -> void:
+	_npcs_near.erase(body)
+	_npcs_refused.erase(body)
+
+
+# --- aspetto ---------------------------------------------------------------------
+
+func _refuse(by: Node, text: String) -> void:
+	Audio.play_at(&"porta_bloccata", _handle_position(), -4.0, 15.0)
+	blocked.emit(by)
+	if by != null and by.get(&"mind") == null:
+		_say(text)
+
+
+## Scritta che compare per un paio di secondi accanto alla maniglia.
+func _say(text: String) -> void:
+	if _label == null:
+		_label = Label3D.new()
+		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_label.pixel_size = 0.0025
+		_label.font_size = 40
+		_label.outline_size = 8
+		_label.no_depth_test = true
+		_label.top_level = true
+		add_child(_label)
+	_label.text = text
+	_label.global_position = _handle_position() + Vector3(0.0, 0.35, 0.0)
+	_label.visible = true
+	_label_time = 2.5
+
+
+func _handle_position() -> Vector3:
+	return global_transform * Vector3(_width - 0.1, minf(1.0, _height * 0.5), 0.0)
+
+
+func _center_position() -> Vector3:
+	return get_parent().global_transform * Transform3D(_closed_basis, transform.origin) * Vector3(_width / 2.0, 0.0, 0.0)

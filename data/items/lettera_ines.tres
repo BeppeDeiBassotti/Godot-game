@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"lettera_ines"
+display_name = "Lettera mai spedita"
+description = "Datata novembre 1974: \"Cara Ines, non posso dirti cosa è successo laggiù. Ho fatto quello che dovevo.\" Il resto è cancellato a penna, con forza."
+weight = 0.05
+scene_path = "res://assets/oggetti/lettera_ines.tscn"
+tags = Array[StringName]([&"ricordo", &"carta"])
