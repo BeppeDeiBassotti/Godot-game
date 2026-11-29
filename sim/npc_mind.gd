@@ -1,8 +1,8 @@
 class_name NpcMind
 extends RefCounted
-## Il cervello di un NPC: bisogni + memoria + relazioni + decisione (Utility AI).
+## Il cervello di un NPC: bisogni + soddisfazione + memoria + relazioni + decisione (Utility AI).
 ## Non conosce nodi né scene: si testa da solo (vedi tests/unit/).
-## Il corpo (actors/npc/npc.gd) legge `current` e lo esegue.
+## Il corpo (actors/npc/npc.gd) legge `current` e `current_target` e li esegue.
 
 signal action_changed(action: NpcAction)
 ## Emesso da TalkAction: RumorBus lo usa per far passare le voci.
@@ -10,21 +10,39 @@ signal talked_with(other_id: StringName)
 
 ## Ore di gioco oltre la durata dopo cui un'azione viene abbandonata (es. NPC bloccato).
 const GIVE_UP_EXTRA_HOURS := 3.0
+## Punti di soddisfazione per ora con cui l'umore insegue lo stato dei bisogni.
+const SATISFACTION_RATE := 8.0
+## Sotto questa soglia un bisogno è "critico" e pesa molto di più sull'umore.
+const CRITICAL_NEED := 20.0
+## Sotto questa soglia un bisogno può interrompere un'azione lunga che non lo soddisfa.
+const URGENT_NEED := 15.0
+## Nella scelta pesata entrano solo le azioni con almeno questa frazione del punteggio migliore.
+const PICK_WITHIN := 0.5
 
 var npc_id: StringName
 var display_name: String
+var home_place: StringName
 var personality: Personality
 var needs: Dictionary = {}           # StringName -> Need
+## Soddisfazione generale 0..100: l'umore dell'NPC. Segue lentamente i bisogni
+## e a sua volta controlla il resto: voglia di parlare, tono delle frasi,
+## quanto racconta in giro (vedi satisfaction_factor()).
+var satisfaction: float = 70.0
 var memory := MemoryStore.new()
 var relationships: Dictionary = {}   # StringName -> Relationship
 var actions: Array[NpcAction] = []
 var secrets: Array[Secret] = []
+var phrase_book: PhraseBook
 
 var current: NpcAction
+var current_target: StringName = &""  # luogo scelto per l'azione corrente
 var current_elapsed: float = 0.0     # ore passate sul posto
 var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
+## Ora di gioco (totale) dell'ultima volta che ha parlato col giocatore; -1 = mai.
+var last_player_talk: float = -1.0
+var recent_lines: Array[StringName] = []
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non
@@ -33,16 +51,19 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	var mind := NpcMind.new()
 	mind.npc_id = def.id
 	mind.display_name = def.display_name
+	mind.home_place = def.home_place
 	mind.personality = def.personality.duplicate() if def.personality else Personality.new()
 	for n in def.needs:
 		var copy: Need = n.duplicate()
 		mind.needs[copy.id] = copy
+	mind.satisfaction = mind.satisfaction_target()
 	mind.actions = def.actions.duplicate()
 	for s in def.secrets:
 		mind.secrets.append(s.duplicate())
 	for other: Variant in def.initial_relationships:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
+	mind.phrase_book = def.phrase_book
 	return mind
 
 
@@ -50,6 +71,37 @@ func relationship_with(other_id: StringName) -> Relationship:
 	if not relationships.has(other_id):
 		relationships[other_id] = Relationship.create(0.0, 0.0)
 	return relationships[other_id]
+
+
+## Il valore verso cui tende la soddisfazione: media pesata dei bisogni,
+## abbassata da ogni bisogno critico (chi ha una sete terribile non è
+## contento anche se tutto il resto va bene).
+func satisfaction_target() -> float:
+	var total := 0.0
+	var weights := 0.0
+	var penalty := 0.0
+	for n: Need in needs.values():
+		total += n.value * n.weight
+		weights += n.weight
+		if n.value < CRITICAL_NEED:
+			penalty += (CRITICAL_NEED - n.value) * n.weight
+	if weights <= 0.0:
+		return satisfaction
+	return clampf(total / weights - penalty, 0.0, 100.0)
+
+
+## 0.5..1.5: moltiplicatore generico per i sistemi che dipendono dall'umore.
+func satisfaction_factor() -> float:
+	return lerpf(0.5, 1.5, satisfaction / 100.0)
+
+
+## Il bisogno più basso (per lamentarsene o per il debug).
+func lowest_need() -> Need:
+	var lowest: Need = null
+	for n: Need in needs.values():
+		if lowest == null or n.value < lowest.value:
+			lowest = n
+	return lowest
 
 
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
@@ -62,12 +114,36 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 
 	if current != null:
 		current_total += delta_hours
-		if ctx.is_at(npc_id, current.target_place):
+		if ctx.is_at(npc_id, current_target):
 			current_elapsed += delta_hours
 			current.perform(self, delta_hours, ctx)
 
+	satisfaction = move_toward(satisfaction, satisfaction_target(), SATISFACTION_RATE * delta_hours)
+
 	if _current_is_finished():
-		_set_current(choose_action(ctx))
+		_set_current(choose_action(ctx), ctx)
+	elif current.interruptible:
+		_interrupt_for_urgent_need(ctx)
+
+
+## Se un bisogno è diventato urgente e l'azione in corso non lo soddisfa,
+## l'NPC molla tutto (es. smette di zappare l'orto perché muore di sete).
+func _interrupt_for_urgent_need(ctx: WorldContext) -> void:
+	if current.duration_hours - current_elapsed < 0.5:
+		return  # le azioni brevi si finiscono
+	var urgent := lowest_need()
+	if urgent == null or urgent.value >= URGENT_NEED or _satisfies(current, urgent.id):
+		return
+	var alternative := choose_action(ctx)
+	if alternative != null and _satisfies(alternative, urgent.id):
+		_set_current(alternative, ctx)
+
+
+static func _satisfies(action: NpcAction, need_id: StringName) -> bool:
+	for key: Variant in action.satisfies:
+		if StringName(key) == need_id:
+			return true
+	return false
 
 
 func _current_is_finished() -> bool:
@@ -77,8 +153,9 @@ func _current_is_finished() -> bool:
 		or current_total >= current.duration_hours + GIVE_UP_EXTRA_HOURS
 
 
-func _set_current(action: NpcAction) -> void:
+func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 	current = action
+	current_target = action.choose_target(self, ctx) if action != null else &""
 	current_elapsed = 0.0
 	current_total = 0.0
 	action_changed.emit(action)
@@ -96,7 +173,9 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	if scored.is_empty():
 		return null
 	scored.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
-	return _weighted_pick(scored.slice(0, 3), ctx.rng)
+	var best: float = scored[0][0]
+	var top := scored.slice(0, 3).filter(func(x: Array) -> bool: return x[0] >= best * PICK_WITHIN)
+	return _weighted_pick(top, ctx.rng)
 
 
 static func _weighted_pick(candidates: Array, rng: RandomNumberGenerator) -> NpcAction:

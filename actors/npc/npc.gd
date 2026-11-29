@@ -2,6 +2,8 @@ extends CharacterBody3D
 ## Il "corpo" di un NPC: legge mind.current e lo esegue (cammina verso il luogo).
 ## Tutta la decisione sta in NpcMind (sim/), qui niente logica sociale.
 
+const BASE_PHRASES: PhraseBook = preload("res://data/dialogue/base_phrases.tres")
+
 @export var definition: NpcDefinition
 @export var walk_speed := 1.6
 ## Distanza entro cui l'NPC è considerato "arrivato" in un luogo.
@@ -31,7 +33,8 @@ func _physics_process(delta: float) -> void:
 	var target := _target_position()
 	var to_target := target - global_position
 	to_target.y = 0.0
-	if mind.current != null and mind.current.target_place != &"" and to_target.length() > arrive_distance:
+	WorldState.set_npc_position(mind.npc_id, global_position)
+	if mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
 		# TODO(milestone 2): usare NavigationAgent3D al posto della linea retta.
 		WorldState.set_npc_place(mind.npc_id, &"")
 		var dir := to_target.normalized()
@@ -40,7 +43,7 @@ func _physics_process(delta: float) -> void:
 		look_at(global_position + dir, Vector3.UP)
 	else:
 		if mind.current != null:
-			WorldState.set_npc_place(mind.npc_id, mind.current.target_place)
+			WorldState.set_npc_place(mind.npc_id, mind.current_target)
 		velocity.x = 0.0
 		velocity.z = 0.0
 	move_and_slide()
@@ -48,23 +51,23 @@ func _physics_process(delta: float) -> void:
 
 
 func _target_position() -> Vector3:
-	if mind.current == null or mind.current.target_place == &"":
+	if mind.current == null or mind.current_target == &"":
 		return global_position
-	return WorldState.places.get(mind.current.target_place, global_position)
+	return WorldState.place_position(mind.current_target, global_position)
 
 
 ## Chiamato dal giocatore quando preme E guardando l'NPC.
 func interact(_player: Node) -> void:
-	var rel := mind.relationship_with(&"player")
-	var line := "Mh." if rel.affection < 10.0 else "Buongiorno."
+	# Frasario dell'NPC + frasario comune a tutti.
+	var books: Array[PhraseBook] = [mind.phrase_book, BASE_PHRASES]
 	# TODO(milestone 4): aprire il dialogo a scelta multipla (ui/dialogue.tscn).
-	_say(line)
+	_say(PlayerTalk.respond(mind, WorldState.make_context(), books, WorldState.rng))
 	RumorBus.report(RumorBus.make_fact(&"player", &"talked_to", mind.npc_id, WorldState.npc_places.get(mind.npc_id, &"")), [mind.npc_id])
 
 
 func _say(text: String) -> void:
 	label.text = "%s: %s" % [mind.display_name, text]
-	_say_timer = 3.0
+	_say_timer = 4.0
 
 
 func _update_label(delta: float) -> void:

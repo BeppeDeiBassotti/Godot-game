@@ -153,6 +153,12 @@ use_collision = true
 size = Vector3(3, 3, 0.2)
 material = SubResource("mat_dark")
 
+[node name="FontanellaErnesto" type="CSGBox3D" parent="Greybox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.5, 10.2)
+use_collision = true
+size = Vector3(0.6, 1, 0.4)
+material = SubResource("mat_stone")
+
 [node name="Bosco" type="Node3D" parent="Greybox"]
 
 [node name="Albero1" type="CSGCylinder3D" parent="Greybox/Bosco"]
@@ -297,11 +303,15 @@ material = SubResource("mat_leaf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
 script = ExtResource("1_place")
 place_id = &"piazzetta"
+tags = Array[StringName]([&"acqua"])
 
 [node name="osteria" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0.5)
 script = ExtResource("1_place")
 place_id = &"osteria"
+tags = Array[StringName]([&"acqua"])
+open_hour = 11.0
+close_hour = 24.0
 
 [node name="chiesa" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8)
@@ -312,6 +322,7 @@ place_id = &"chiesa"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, 8)
 script = ExtResource("1_place")
 place_id = &"casa_ernesto"
+tags = Array[StringName]([&"acqua", &"casa"])
 
 [node name="casa_rosa" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 12)

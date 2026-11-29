@@ -24,7 +24,8 @@ func _process(_delta: float) -> void:
 	for mind: NpcMind in WorldState.minds.values():
 		lines.append("")
 		var doing := mind.current.display_name if mind.current != null else "-"
-		lines.append("[%s] %s  @%s" % [mind.display_name, doing, WorldState.npc_places.get(mind.npc_id, &"")])
+		lines.append("[%s] %s -> %s  (ora @%s)" % [mind.display_name, doing, mind.current_target, WorldState.npc_places.get(mind.npc_id, &"")])
+		lines.append("  soddisfazione: %.0f  (tende a %.0f)   affetto verso di te: %.0f" % [mind.satisfaction, mind.satisfaction_target(), mind.relationship_with(&"player").affection])
 		var needs: PackedStringArray = []
 		for n: Need in mind.needs.values():
 			needs.append("%s %.0f" % [n.id, n.value])

@@ -1,0 +1,674 @@
+[gd_resource type="Resource" script_class="PhraseBook" load_steps=40 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_0pdjw"]
+[ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_lj1vu"]
+
+[sub_resource type="Resource" id="Resource_u3o7r"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "{saluto}."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_aaxhx"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "{saluto}. Tutto bene?"
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 40.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_op8x3"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "Ah. Lei."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = -20.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_s406h"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "Non è giornata. Vada pure."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = -20.0
+min_satisfaction = 0.0
+max_satisfaction = 40.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_ejvj6"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "{saluto}! Come va, forestiero?"
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = 20.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_j3o0a"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "Eccolo qua. {saluto}, amico mio."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = 50.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_rup01"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "Mh. {saluto}, se si può dire."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 30.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_v5sqg"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "{saluto}! Bella giornata, no? Anche con la nebbia."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 75.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_2fc8n"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "A quest'ora in giro? Qui di notte non gira nessuno. Quasi nessuno."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 22.0
+to_hour = 5.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_y7tiw"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "Già in piedi? Qui si comincia presto."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 5.0
+to_hour = 8.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_e6ko3"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "Mh."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &"sociability"
+min_axis = 0.0
+max_axis = 35.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_64ibc"]
+script = ExtResource("1_0pdjw")
+situation = &"saluto"
+text = "{saluto}! Venga, venga, che si fa due chiacchiere."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &"sociability"
+min_axis = 70.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_pi8r4"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "Eh, qui le giornate sono tutte uguali. Finché non lo sono più."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_5k4v7"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "Adesso sono qui a {azione}. Ma due parole si fanno."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 40.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_gb33t"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "La nebbia sale dal fondovalle tutte le sere. Dicono che porti le voci."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_y6emy"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "Una volta qui eravamo in duecento. Adesso ci conosciamo fin troppo bene."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_6mr1a"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "La sera si va all'osteria. Cosa vuole fare, se no?"
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 16.0
+to_hour = 23.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_kkeku"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "Non ho voglia di parlare, oggi."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 35.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_oqb5x"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "A lei lo posso dire: in questo paese nessuno dice tutto."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = 40.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_din3f"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "Ha finito? Ho da fare."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = -20.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_35jvv"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "E lei da dove viene, di preciso? Perché proprio qui?"
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &"curiosity"
+min_axis = 70.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_m7rh4"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "Ha sentito la campana stanotte? No? Meglio così."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_hv7gs"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "..."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &"sociability"
+min_axis = 0.0
+max_axis = 30.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_vm7kc"]
+script = ExtResource("1_0pdjw")
+situation = &"chiacchiera"
+text = "Si sta bene, oggi. Non succede niente, ed è una fortuna."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 70.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_yhsfw"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Ho una fame che mangerei la capra di Ottavio. Non glielo dica."
+npc_id = &""
+action_id = &""
+need_id = &"fame"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_0575p"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Lo stomaco brontola. È ora di mettere qualcosa sotto i denti."
+npc_id = &""
+action_id = &""
+need_id = &"fame"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_frefk"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Ho la gola secca. Devo passare da una fontana."
+npc_id = &""
+action_id = &""
+need_id = &"sete"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_wkpna"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Che sete. L'acqua di qui è la più buona della valle, sa?"
+npc_id = &""
+action_id = &""
+need_id = &"sete"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_lscu7"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Sono stanco morto. Le gambe non sono più quelle di una volta."
+npc_id = &""
+action_id = &""
+need_id = &"energia"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_7ixlt"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Mi si chiudono gli occhi."
+npc_id = &""
+action_id = &""
+need_id = &"energia"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_4msyp"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Non parlo con nessuno da ore. Meno male che è passato lei."
+npc_id = &""
+action_id = &""
+need_id = &"socialita"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_v78mb"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Mi sento inutile, oggi. Devo trovarmi qualcosa da fare."
+npc_id = &""
+action_id = &""
+need_id = &"scopo"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_s0plq"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Scusi l'odore. Devo darmi una lavata."
+npc_id = &""
+action_id = &""
+need_id = &"igiene"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_gk4hc"]
+script = ExtResource("1_0pdjw")
+situation = &"lamentela"
+text = "Che noia. Qui l'unico spettacolo è la nebbia."
+npc_id = &""
+action_id = &""
+need_id = &"divertimento"
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_ouyt7"]
+script = ExtResource("1_0pdjw")
+situation = &"occupato"
+text = "Adesso no, sono qui a {azione}."
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_kgmdp"]
+script = ExtResource("1_0pdjw")
+situation = &"occupato"
+text = "Non vede che ho da fare?"
+npc_id = &""
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 0.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_5n6py"]
+script = ExtResource("1_0pdjw")
+situation = &"occupato"
+text = "Zzz..."
+npc_id = &""
+action_id = &"dormire"
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[resource]
+script = ExtResource("2_lj1vu")
+lines = Array[ExtResource("1_0pdjw")]([SubResource("Resource_u3o7r"), SubResource("Resource_aaxhx"), SubResource("Resource_op8x3"), SubResource("Resource_s406h"), SubResource("Resource_ejvj6"), SubResource("Resource_j3o0a"), SubResource("Resource_rup01"), SubResource("Resource_v5sqg"), SubResource("Resource_2fc8n"), SubResource("Resource_y7tiw"), SubResource("Resource_e6ko3"), SubResource("Resource_64ibc"), SubResource("Resource_pi8r4"), SubResource("Resource_5k4v7"), SubResource("Resource_gb33t"), SubResource("Resource_y6emy"), SubResource("Resource_6mr1a"), SubResource("Resource_kkeku"), SubResource("Resource_oqb5x"), SubResource("Resource_din3f"), SubResource("Resource_35jvv"), SubResource("Resource_m7rh4"), SubResource("Resource_hv7gs"), SubResource("Resource_vm7kc"), SubResource("Resource_yhsfw"), SubResource("Resource_0575p"), SubResource("Resource_frefk"), SubResource("Resource_wkpna"), SubResource("Resource_lscu7"), SubResource("Resource_7ixlt"), SubResource("Resource_4msyp"), SubResource("Resource_v78mb"), SubResource("Resource_s0plq"), SubResource("Resource_gk4hc"), SubResource("Resource_ouyt7"), SubResource("Resource_kgmdp"), SubResource("Resource_5n6py")])
