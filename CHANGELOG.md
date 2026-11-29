@@ -1,0 +1,30 @@
+# Registro aggiornamenti — Pianvecchio
+
+Cosa è entrato in `main`, una riga per novità, dal più recente.
+Registro completo per sistema (anche PR aperte e cose da fare): [documento online](https://claude.ai/artifact/GVw2NydtohzizCYVFdWNHw).
+
+Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, raggruppate per sistema
+(Mondo, IA NPC, Interazione, Modelli e asset, Strumenti). Quando si prepara una versione, **In arrivo** diventa una data.
+
+## In arrivo
+
+### Strumenti
+- Registro aggiornamenti (`CHANGELOG.md`) e regola in `CLAUDE.md` per tenerlo aggiornato (PR #4).
+
+## 2026-11-29
+
+### Mondo
+- Piazza di Pianvecchio in greybox (CSG), ciclo giorno/notte, orologio di gioco (1 min reale = 1 ora) (PR #1).
+- Luoghi registrati con `Marker3D` + `place_marker.gd` (PR #1).
+
+### IA NPC
+- Ernesto, primo NPC, definito come dati (`data/npcs/ernesto.tres`) (PR #1).
+- Bisogni, scelta delle azioni con Utility AI, routine come "spinta" (PR #1).
+- Memoria, relazioni e voci che passano tra NPC (`RumorExchange`) (PR #1).
+
+### Interazione
+- Controller in prima persona (PR #1).
+
+### Strumenti
+- Simulazione separata dalle scene (`sim/`), schermata di debug (F3) (PR #1).
+- 15 test automatici e CI che li esegue su ogni PR (PR #1).
