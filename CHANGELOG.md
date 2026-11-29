@@ -17,10 +17,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Frasi di base comuni a tutti gli NPC più frasario per NPC, scelte per situazione, umore, ora e affetto (PR #2).
 - Un'animazione per ogni azione degli NPC (dormire, bere, lavarsi, orto, intagliare, mangiare, osteria, giro in piazza, stare seduto), colori e statura nella scheda `.tres` (PR #5).
 - Ernesto va nel bosco a prendere la legna solo se ne ha poca e la consuma intagliando; la catasta nel bosco si riforma (PR #7).
-- Gli NPC hanno le stesse due mani e lo stesso zaino del giocatore: tengono in mano quello che raccolgono e si vede addosso (PR #9).
+- Gli NPC hanno le stesse due mani e lo stesso zaino del giocatore: tengono in mano quello che raccolgono e si vede addosso (PR #10).
 
 ### Interazione
-- Inventario con Tab: caselle disponibili, peso, dettagli dell'oggetto; si sceglie cosa tenere nella mano principale e in quella secondaria (anche col clic destro), si posa a terra. Uno zaino trovato nel mondo, indossato sulla schiena, aggiunge 12 caselle e 15 kg (PR #9).
+- Inventario con Tab: caselle disponibili, peso, dettagli dell'oggetto; si sceglie cosa tenere nella mano principale e in quella secondaria (anche col clic destro), si posa a terra. Uno zaino trovato nel mondo, indossato sulla schiena, aggiunge 12 caselle e 15 kg (PR #10).
 - Base comune `Character` per giocatore e NPC: stesso corpo low-poly animato, stesse azioni fisiche, inventario a peso e posti; raccogliere (E) e posare (G) oggetti (PR #5).
 - Mani in prima persona: l'oggetto equipaggiato si vede e si usa; Q/rotellina per cambiarlo, clic per sparare, colpire o mangiare, R per ricaricare (anche aprendo una scatola di munizioni dall'inventario). Pistola e fucile funzionanti, con caricatore, ricarica, pallini e rinculo (PR #8).
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
