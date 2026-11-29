@@ -21,6 +21,8 @@ var _stuck_time := 0.0
 ## Oggetto da raccogliere per l'azione corrente (null = nessuno / già fatto).
 var _fetch_target: Pickup
 var _fetch_done := false
+## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
+var conversation_partner: Node3D
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -56,6 +58,9 @@ func _think(delta: float) -> void:
 	wants_sprint = false
 	wants_crouch = false
 	activity = &""
+	if conversation_partner != null:
+		_face(conversation_partner.global_position, delta)
+		return
 	var to_target := _target_position() - global_position
 	to_target.y = 0.0
 	if mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
@@ -135,13 +140,37 @@ func _target_position() -> Vector3:
 	return WorldState.place_position(mind.current_target, global_position)
 
 
-## Chiamato dal giocatore quando preme E guardando l'NPC.
-func interact(_player: Node) -> void:
-	# Frasario dell'NPC + frasario comune a tutti.
+## Chiamato dal giocatore quando preme E guardando l'NPC: apre il dialogo.
+func interact(player: Node) -> void:
+	DialogueBox.open_for(self, player)
+
+
+## Frasario dell'NPC + frasario comune a tutti.
+func dialogue_books() -> Array[PhraseBook]:
 	var books: Array[PhraseBook] = [mind.phrase_book, BASE_PHRASES]
-	# TODO(milestone 4): aprire il dialogo a scelta multipla (ui/dialogue.tscn).
-	_say(PlayerTalk.respond(mind, WorldState.make_context(), books, WorldState.rng))
-	RumorBus.report(RumorBus.make_fact(AgentState.PLAYER_ID, &"talked_to", mind.npc_id, WorldState.npc_places.get(mind.npc_id, &"")), [mind.npc_id])
+	return books
+
+
+## Punto da guardare quando gli si parla (più o meno gli occhi).
+func head_position() -> Vector3:
+	var h := 1.55 * (definition.height_scale if definition != null else 1.0)
+	return global_position + Vector3(0.0, h, 0.0)
+
+
+func begin_conversation(partner: Node3D) -> void:
+	conversation_partner = partner
+	label.visible = false  # nome e battute sono già nella finestra di dialogo
+
+
+func end_conversation() -> void:
+	conversation_partner = null
+	label.visible = true
+
+
+func _face(point: Vector3, delta: float) -> void:
+	var to := point - global_position
+	if Vector2(to.x, to.z).length() > 0.05:
+		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), clampf(turn_speed * delta, 0.0, 1.0))
 
 
 func _say(text: String) -> void:
@@ -150,6 +179,8 @@ func _say(text: String) -> void:
 
 
 func _update_label(delta: float) -> void:
+	if conversation_partner != null:
+		return  # le battute sono nella finestra di dialogo
 	if _say_timer > 0.0:
 		_say_timer -= delta
 		return

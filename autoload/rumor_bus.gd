@@ -10,6 +10,8 @@ signal rumor_spread(from_id: StringName, to_id: StringName, memory: Memory)
 ## Registra un fatto visto da `witnesses` (id degli NPC).
 func report(fact: Memory, witnesses: Array[StringName]) -> void:
 	fact.game_time = GameClock.time.total_hours
+	if fact.id == &"":
+		fact.id = StringName("%s_%s_%s_%d" % [fact.subject, fact.verb, fact.object, Time.get_ticks_msec()])
 	fact_created.emit(fact)
 	for w in witnesses:
 		var mind: NpcMind = WorldState.minds.get(w)

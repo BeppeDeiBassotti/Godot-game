@@ -6,7 +6,9 @@ extends Resource
 ## Segnaposto nel testo: {saluto} (Buongiorno/Buonasera/... secondo l'ora),
 ## {npc} (nome dell'NPC), {azione} (cosa sta facendo, in minuscolo).
 
-## Situazioni: &"saluto", &"chiacchiera", &"lamentela", &"occupato".
+## Situazioni: &"saluto", &"chiacchiera", &"lamentela", &"occupato" e quelle
+## delle risposte nel dialogo (&"come_va", &"cosa_fai", &"voce", &"niente_voci",
+## &"confidenza", &"offeso", &"congedo": vedi data/dialogue/scelte_base.tres).
 @export var situation: StringName = &"saluto"
 @export_multiline var text: String
 ## Solo per questo NPC (&"" = vale per tutti).
@@ -28,6 +30,9 @@ extends Resource
 @export var personality_axis: StringName = &""
 @export_range(0, 100) var min_axis: float = 0.0
 @export_range(0, 100) var max_axis: float = 100.0
+## Solo se l'NPC ricorda che il giocatore gli ha fatto questo (es. &"insulted"):
+## un ricordo "player <verbo> <npc>" nella sua memoria.
+@export var remembers_verb: StringName = &""
 @export var weight: float = 1.0
 
 
@@ -40,12 +45,14 @@ func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: S
 		return false
 	if need_id != &"" and need_id != about_need:
 		return false
-	var affection := mind.relationship_with(&"player").affection
+	var affection := mind.affection_for(AgentState.PLAYER_ID)
 	if affection < min_affection or affection > max_affection:
 		return false
 	if mind.satisfaction < min_satisfaction or mind.satisfaction > max_satisfaction:
 		return false
 	if not _in_hours(hour):
+		return false
+	if remembers_verb != &"" and not mind.memory.knows(remembered_key(mind)):
 		return false
 	if personality_axis != &"":
 		var v := mind.personality.get_axis(personality_axis)
@@ -63,7 +70,13 @@ func effective_weight() -> float:
 	if min_satisfaction > 0.0 or max_satisfaction < 100.0: specificity += 1
 	if from_hour > 0.0 or to_hour < 24.0: specificity += 1
 	if personality_axis != &"": specificity += 1
+	if remembers_verb != &"": specificity += 3
 	return weight * (1.0 + specificity)
+
+
+## Chiave del ricordo richiesto da `remembers_verb` (vedi Memory.key()).
+func remembered_key(mind: NpcMind) -> String:
+	return "%s|%s|%s" % [AgentState.PLAYER_ID, remembers_verb, mind.npc_id]
 
 
 func _in_hours(hour: float) -> bool:
