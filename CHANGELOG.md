@@ -8,7 +8,15 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- Nuovi bisogni (sete, igiene, divertimento, scopo), soddisfazione generale come umore, scelta della fonte d'acqua più vicina (casa, fontana, osteria aperta), interruzione per bisogni urgenti (PR #2).
+- Frasi di base comuni a tutti gli NPC più frasario per NPC, scelte per situazione, umore, ora e affetto (PR #2).
+
+### Interazione
+- Base comune `Character` per giocatore e NPC: stesso corpo low-poly animato, stesse azioni fisiche, inventario a peso e posti; raccogliere (E) e posare (G) oggetti (PR #5).
+
 ### Strumenti
+- Guida di architettura `docs/ARCHITETTURA.md`: regole R1–R13 e debiti tecnici noti (PR #6).
 - Registro aggiornamenti (`CHANGELOG.md`) e regola in `CLAUDE.md` per tenerlo aggiornato (PR #4).
 
 ## 2026-11-29

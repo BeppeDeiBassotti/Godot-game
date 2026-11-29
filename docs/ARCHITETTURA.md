@@ -1,0 +1,193 @@
+# Architettura di Pianvecchio: le regole per aggiungere funzioni
+
+Questo documento dice **dove va il codice nuovo e come deve parlare con quello che c'è**, così che le funzioni future (percezione, furti, salvataggio, dialoghi, lavori sulla casa) si possano aggiungere senza riscrivere tutto.
+
+`CLAUDE.md` dice *come* scrivere il codice (stile, test, Git). Questo documento dice *dove* metterlo e *perché*. Se i due sembrano in contrasto, vale questo documento per l'architettura e `CLAUDE.md` per lo stile; poi si sistema il punto in contrasto.
+
+Lo tiene aggiornato il thread di revisione. Chiunque cambi una regola lo scrive qui nella stessa PR.
+
+---
+
+## 1. Il quadro in una figura
+
+```
+  data/  (.tres)                 sim/  (RefCounted)                     scene (Node)
+  ─────────────                  ──────────────────                     ────────────
+  NpcDefinition    ──copia──▶    NpcMind (stato vivo di un NPC)  ◀─legge─  actors/npc  (corpo)
+  NpcAction, Need                Inventory, ItemInstance          ◀─legge─  actors/player
+  PhraseBook                     Relationship, Memory                     world/  (luoghi, oggetti)
+  (in futuro ItemDefinition)     WorldContext (foto del mondo)            ui/     (debug, prompt)
+        ▲                                 ▲
+        │ modelli condivisi,              │ stato salvabile e testabile
+        │ MAI modificati a runtime        │
+                                autoload/: GameClock, WorldState, RumorBus, Director, SaveSystem
+                                (la colla: tengono il registro, fanno i tick, emettono segnali)
+```
+
+Tre strati, con una regola per capire dove va una cosa:
+
+| Domanda | Se la risposta è sì, va in |
+| --- | --- |
+| È un **modello** che l'editor deve poter modificare (un tipo di oggetto, un NPC, una frase)? | `data/` (`.tres`) + la classe `Resource` in `sim/` |
+| Va **salvata** nel salvataggio, oppure un **NPC ci deve ragionare sopra**? | `sim/` (stato vivo) |
+| È qualcosa che si **vede, si sente o si tocca** (movimento, animazione, fisica, input, interfaccia)? | `actors/`, `world/`, `ui/` |
+| Collega le parti tra loro o tiene un registro globale? | `autoload/` (sottile) |
+
+**La regola più importante:** lo stato di gioco vive in `sim/`. I nodi lo *leggono* e mandano *intenzioni*, ma non ne sono i padroni. Se un dato vive solo dentro un nodo, l'IA non lo vede, il salvataggio non lo trova e i test non lo possono controllare.
+
+---
+
+## 2. Le regole (numerate, per poterle citare nelle revisioni)
+
+### R1. Lo stato vive in `sim/`, i nodi tengono solo un riferimento
+
+Bisogni, soddisfazione, inventario, relazioni, ricordi, azione in corso: tutto in oggetti di `sim/`. Un nodo (`Character`, `Npc`, `Player`) può tenere un **riferimento** a quell'oggetto, ma non lo crea per conto suo in `_ready()` in un modo che il resto del gioco non può raggiungere.
+
+Perché: un NPC deve poter decidere "vado a prendere la legna *se non ne ho già*". Se l'inventario sta solo nel nodo, la mente non lo vede.
+
+### R2. Giocatore e NPC sono lo stesso tipo di "agente"
+
+L'utente ha deciso che giocatore e NPC condividono azioni, bisogni e inventario. Quindi in `sim/` ci deve essere **un'unica parte comune** che entrambi hanno (id, bisogni, soddisfazione, inventario). Per gli NPC ci si aggiunge il cervello (`NpcMind`: utility, memoria, relazioni); per il giocatore il cervello sono tastiera e mouse.
+
+Forma consigliata (da fare quando si toccano i bisogni del giocatore, vedi la sezione 5):
+
+```gdscript
+# sim/agent_state.gd
+class_name AgentState
+extends RefCounted
+var id: StringName              # &"player", &"ernesto", ...
+var needs: Dictionary = {}      # StringName -> Need
+var satisfaction: float = 70.0
+var inventory: Inventory
+```
+
+`NpcMind` ha un `AgentState` (o lo estende), il giocatore ne ha uno registrato in `WorldState`, e `Character` riceve quello giusto invece di crearsi un `Inventory` da solo. Tutto ciò che oggi si chiama `mind.needs` o `body.inventory` passa da lì.
+
+### R3. Tre livelli di "azione", ognuno al suo posto
+
+| Livello | Esempi | Dove | Chi lo usa |
+| --- | --- | --- | --- |
+| **Azione fisica** | camminare, saltare, raccogliere, posare, impugnare | `Character` (`actors/character/`) | giocatore e NPC |
+| **Attività** | bere, dormire, intagliare, mangiare all'osteria | `NpcAction` (`data/` + `sim/actions/`): luogo, durata, cosa soddisfa, animazione | oggi solo NPC; in futuro anche il giocatore |
+| **Decisione** | "ho sete e la fontana è vicina, vado" | `Consideration`, `NpcMind.choose_action()` | solo NPC |
+
+Una nuova azione fisica va in `Character`. Una nuova attività è un nuovo `NpcAction` in un `.tres`, non codice. Quando il giocatore dovrà bere alla fontana, la fontana gli offrirà **la stessa attività** che usano gli NPC (stesso `satisfies`, stessa animazione) applicata al suo `AgentState`. Non si scrive un "bere del giocatore" separato.
+
+### R4. I tipi stanno in `data/`, le istanze in `sim/`
+
+- **Tipo**: "la mela", "la legna", "Ernesto". È un `.tres` condiviso: nome, peso, scena, tag. Non cambia mai durante il gioco.
+- **Istanza**: "questa mela, raccolta da Rosa alle 10". Vive in `sim/`, ha un id unico, un proprietario e una storia.
+
+Per gli oggetti serve quindi un `ItemDefinition` (`data/items/*.tres`) e `ItemInstance` deve riferirsi al suo tipo per id, invece di copiarsi nome e peso. `Pickup` esporta solo il tipo. Così aggiungere un oggetto = aggiungere un `.tres` e una scena, e un domani si potrà dire "la mela soddisfa la fame" in un solo posto.
+
+### R5. Le risorse condivise non hanno stato
+
+`NpcAction`, `Need` (il modello), `DialogueLine`, `PhraseBook`, `NpcDefinition` sono condivisi tra tutti. **Non si scrive mai un campo su di loro a runtime.** Tutto ciò che riguarda un NPC preciso (luogo scelto, tempo passato, oggetto da prendere) va nella mente o nel corpo di quell'NPC.
+
+Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto, invece di scriverlo dentro l'`NpcAction`. Se una risorsa deve diventare "viva", la si duplica come fa `NpcMind.from_definition()` per i `Need`.
+
+### R6. Ogni tipo di cambiamento passa da una sola porta
+
+| Cambiamento | Unica porta |
+| --- | --- |
+| Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` |
+| Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |
+| Un NPC cambia luogo | `WorldState.set_npc_place()` |
+| Il tempo scorre | `GameClock` |
+
+Perché: quando arriverà la percezione (milestone 3), basterà agganciarla a queste porte per sapere *chi ha visto cosa*. Se un oggetto si sposta con `items.append()` diretto, il furto non verrà mai notato. Mai modificare `inventory.items` o `mind.memory` dall'esterno.
+
+### R7. Riferimenti per id, non per oggetto, in tutto ciò che si salva
+
+Dentro `sim/`, un'informazione che va salvata indica le altre cose **per id** (`StringName` o `int`), non tenendo l'oggetto o il nodo: relazioni per `npc_id`, proprietario di un oggetto per id, luogo per `place_id`. Mai un `Node` dentro `sim/`.
+
+Gli id devono essere **stabili tra un salvataggio e l'altro**. Un contatore `static var` che riparte da 1 a ogni avvio (come `ItemInstance._next_uid` oggi) non va bene: l'id va dato da un registro (in `WorldState`) che lo salva insieme al resto.
+
+L'id del giocatore è `&"player"`: usarlo sempre da una costante (es. `WorldState.PLAYER_ID`) invece di riscriverlo a mano in ogni file.
+
+### R8. Ogni classe di `sim/` deve potersi salvare
+
+Il salvataggio (milestone 5) salverà solo `sim/` e ricostruirà le scene. Quindi chi aggiunge una classe con stato in `sim/` pensa subito a come trasformarla in un `Dictionary` e ritorno (`to_dict()` / `from_dict()`). Non è obbligatorio scriverle subito, ma è obbligatorio **non rendere impossibile scriverle**: niente nodi, niente `Callable` salvate come stato, niente dati che esistono solo nella scena.
+
+### R9. Il luogo di un personaggio si ricava da dove si trova
+
+Oggi `npc.gd` dice "sono in `casa_ernesto`" in base a dove *vuole* andare. Funziona finché c'è un solo NPC, ma si rompe quando l'NPC si allontana per raccogliere un oggetto o quando un'azione non ha un luogo (finisce "in nessun posto" anche se è in piazza). La regola per il codice nuovo: il luogo attuale si calcola dalla **posizione** (il luogo più vicino entro il suo raggio). Vale anche per il giocatore, che servirà alla percezione.
+
+### R10. I tick non sono eventi
+
+La mente "pensa" ogni 0,5–2 secondi reali. Tutto ciò che deve succedere **una volta** (una conversazione, una voce raccontata, un saluto) non va scatenato a ogni tick: serve un tempo di attesa in ore di gioco (es. "con la stessa persona al massimo una chiacchierata ogni ora"). Allo stesso modo, un'azione del giocatore che si può ripetere premendo un tasto (parlare, regalare) deve avere un effetto che non cresce all'infinito se si preme di continuo.
+
+### R11. Casualità e tempo solo da fonti controllate
+
+In `sim/`: casualità solo da un `RandomNumberGenerator` passato come argomento (`ctx.rng`), tempo solo in ore di gioco (`ctx.hour`, `ctx.total_hours()`). Mai `randf()`, `Time.get_ticks_msec()` o `OS` in `sim/`. Così i test simulano giornate intere in modo ripetibile.
+
+### R12. I file generati non si toccano a mano
+
+Sono generati da uno strumento: `assets/modelli/*.glb` (da `tools/modelli/*.py`) e `actors/character/character_model.tscn` (da `tools/build_character_model.gd`). Per cambiarli si cambia il generatore e si rigenera, e si fanno entrare **generatore e risultato nella stessa PR**. Un ritocco fatto nell'editor si perde alla prossima rigenerazione.
+
+### R13. I luoghi e gli oggetti si mettono nelle scene con i loro mattoncini
+
+- Un luogo = `Marker3D` + `world/place_marker.gd` (`place_id`, `tags`, orari).
+- Un oggetto raccoglibile = scena con `RigidBody3D` + `world/items/pickup.gd`.
+- Un edificio = istanza del `.glb` (che ha già la sua collisione) + i `Marker3D` dei luoghi che offre (letto, tavolo, fontanella), così gli NPC sanno dove andare.
+
+Niente logica di gioco dentro i modelli importati.
+
+---
+
+## 3. File "caldi": come lavorare in più thread senza pestarsi i piedi
+
+Alcuni file li toccano quasi tutti. Sono la prima causa di conflitti:
+
+| File | Rischio | Come comportarsi |
+| --- | --- | --- |
+| `CLAUDE.md` | ogni PR aggiorna tabella e "Stato attuale" | Aggiungere righe, non riscrivere quelle degli altri. Le regole di architettura nuove vanno qui in `docs/ARCHITETTURA.md`, in `CLAUDE.md` solo un rimando. |
+| `world/test_scene.tscn` | file lungo, ogni modifica sposta gli id | Mettere i gruppi nuovi in una **sotto-scena** (es. `world/piazzetta.tscn`, `world/oggetti_prova.tscn`) e istanziarla, invece di aggiungere decine di nodi alla scena principale. |
+| `data/npcs/ernesto.tres` | bisogni, azioni, animazioni e aspetto nello stesso file | Una PR alla volta su Ernesto. Se due thread devono cambiarlo, uno aspetta il merge dell'altro. |
+| `project.godot` | mappa dei tasti, autoload | Aggiungere i tasti nuovi nella stessa PR della funzione e scriverli nella sezione "Comandi" della descrizione della PR. |
+| `autoload/world_state.gd` | registro di tutto | Aggiungere funzioni, non cambiare la firma di quelle esistenti senza aggiornare tutti i chiamanti. |
+| `CHANGELOG.md` | ogni PR aggiunge righe in cima | Aggiungere sempre in cima sotto "In arrivo": i conflitti sono banali da risolvere (tenere entrambe le righe). |
+
+**Branch impilati.** Se un lavoro parte dal branch di un'altra PR ancora aperta (es. il corpo degli NPC parte dalla PR degli NPC), va scritto nella descrizione della PR ("da unire **dopo** la #N") e la PR si apre solo quando la base è unita, oppure si apre puntando al branch base.
+
+**Ordine di merge.** Prima le PR che cambiano `sim/` e i dati, poi quelle che ci costruiscono sopra (corpi, interfaccia), per ultime quelle di sola documentazione.
+
+---
+
+## 4. Checklist per una funzione nuova
+
+Prima di scrivere codice:
+
+1. Rileggi la sezione del GDD e questo documento.
+2. Decidi per ogni dato nuovo: è un **tipo** (`data/`), uno **stato** (`sim/`) o **presentazione** (scena)? (sezione 1)
+3. Se cambia qualcosa che un NPC dovrebbe notare, passa dalla porta giusta (R6).
+4. Se è un'azione: è fisica, un'attività o una decisione? (R3)
+
+Prima di aprire la PR:
+
+5. Test in `tests/unit/` per ogni cambiamento in `sim/`, deterministici (R11).
+6. Import headless + test verdi + caricamento della scena (`CLAUDE.md`, sezione Test).
+7. La modalità debug (F3) mostra il sistema nuovo.
+8. `CHANGELOG.md`, `CLAUDE.md` ("Stato attuale") e, se cambia una regola, questo documento.
+9. Descrizione in italiano con "Come provarla" e, se serve, "Da unire dopo la #N".
+
+---
+
+## 5. Debiti tecnici noti (in ordine di priorità)
+
+Problemi trovati nella revisione del 29/11/2026. Non bloccano le PR aperte, ma vanno sistemati **prima** delle funzioni indicate, altrimenti quelle funzioni sbattono contro un muro.
+
+| # | Problema | Dove | Va sistemato prima di | Regola |
+| --- | --- | --- | --- | --- |
+| D1 | L'inventario nasce dentro il nodo `Character`: la mente dell'NPC non lo vede e il salvataggio non lo trova | `actors/character/character.gd` | bisogni del giocatore, NPC che usano oggetti, salvataggio | R1, R2 |
+| D2 | Non c'è un tipo di oggetto in `data/`: nome e peso sono copiati in ogni `Pickup` e in ogni `ItemInstance` | `world/items/pickup.gd`, `sim/inventory/item_instance.gd` | oggetti che soddisfano bisogni (mangiare la mela), negozio | R4 |
+| D3 | `ItemInstance.uid` viene da un contatore statico che riparte a ogni avvio | `sim/inventory/item_instance.gd` | salvataggio | R7 |
+| D4 | `TalkAction` emette `talked_with` a ogni tick (ogni 0,5–2 s): le voci passano decine di volte per chiacchierata, e da tutte e due le parti | `sim/actions/talk_action.gd` | secondo e terzo NPC (le voci correranno troppo in fretta) | R10 |
+| D5 | Premere E di continuo su un NPC fa salire l'affetto di 1 a ogni pressione, fino a 100 | `sim/dialogue/player_talk.gd` | dialogo a scelta multipla | R10 |
+| D6 | Il luogo dell'NPC viene dall'intenzione, non dalla posizione; un'azione senza luogo lo mette "da nessuna parte" | `actors/npc/npc.gd` | percezione, più NPC nello stesso luogo | R9 |
+| D7 | Ernesto raccoglie legna ogni giorno ma non la usa mai: dopo qualche giorno la legna nella scena finisce e l'inventario si riempie | `data/npcs/ernesto.tres` | simulazioni di più giorni | — |
+| D8 | `relationship_with()` crea una relazione anche quando la si legge soltanto (es. per scegliere una frase) | `sim/npc_mind.gd` | salvataggio (relazioni vuote salvate per niente) | R7 |
+| D9 | L'id `&"player"` è scritto a mano in più file | `npc.gd`, `player_talk.gd`, `dialogue_line.gd`, `character.gd` | — (pulizia) | R7 |
+| D10 | Le case di PR #3 non sono ancora nella scena di gioco e non hanno i `Marker3D` dei luoghi interni | `world/` | NPC che entrano in casa | R13 |
+
+Quando un debito viene sistemato, la PR lo toglie da questa tabella.
