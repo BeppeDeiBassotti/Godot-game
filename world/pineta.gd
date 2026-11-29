@@ -24,6 +24,10 @@ extends Node3D
 @export var max_slope_deg := 38.0
 ## Distanza minima dalle strade (metri).
 @export var road_margin := 5.0
+## Se impostato, gli alberi non sono casuali: si leggono dal JSON di tools/modelli/valle.py
+## (chiave "trees": [x, y, z, indice in tree_scenes, scala, rotazione]). Così la simulazione
+## (TerrainZones) sa esattamente dove sono gli alberi.
+@export_file("*.json") var layout_json := ""
 
 
 func _ready() -> void:
@@ -52,6 +56,10 @@ func build() -> void:
 	var trunk := CylinderShape3D.new()
 	trunk.radius = 0.3
 	trunk.height = 4.0
+	if layout_json != "":
+		_build_from_layout(body, trunk, transforms)
+		_make_multimeshes(meshes, transforms)
+		return
 	var placed := 0
 	var attempts := 0
 	while placed < count and attempts < count * 20:
@@ -75,6 +83,29 @@ func build() -> void:
 		shape.position = pos + Vector3(0, 2.0, 0)
 		body.add_child(shape)
 		placed += 1
+	_make_multimeshes(meshes, transforms)
+
+
+func _build_from_layout(body: StaticBody3D, trunk: Shape3D, transforms: Array) -> void:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(layout_json))
+	if not data is Dictionary:
+		push_error("Pineta: non riesco a leggere %s" % layout_json)
+		return
+	for t: Array in data.get("trees", []):
+		var kind := int(t[3])
+		if kind < 0 or kind >= transforms.size():
+			continue
+		var pos := Vector3(t[0], t[1], t[2])
+		var s := float(t[4])
+		var basis := Basis(Vector3.UP, float(t[5])).scaled(Vector3(s, s, s))
+		transforms[kind].append(Transform3D(basis, pos))
+		var shape := CollisionShape3D.new()
+		shape.shape = trunk
+		shape.position = pos + Vector3(0, 2.0, 0)
+		body.add_child(shape)
+
+
+func _make_multimeshes(meshes: Array[Mesh], transforms: Array) -> void:
 	for i in meshes.size():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

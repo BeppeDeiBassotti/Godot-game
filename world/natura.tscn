@@ -1,0 +1,86 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://world/nature/bosco_natura.gd" id="1_bosco"]
+[ext_resource type="PackedScene" path="res://actors/animal/animal.tscn" id="2_animale"]
+[ext_resource type="Resource" path="res://data/animali/cane_ottavio.tres" id="3_cane_ottavio"]
+[ext_resource type="Resource" path="res://data/animali/capra.tres" id="4_capra"]
+[ext_resource type="Resource" path="res://data/animali/cinghiale.tres" id="5_cinghiale"]
+[ext_resource type="Resource" path="res://data/animali/gatto.tres" id="6_gatto"]
+[ext_resource type="Resource" path="res://data/animali/lepre.tres" id="7_lepre"]
+[ext_resource type="Resource" path="res://data/animali/maiale_ernesto.tres" id="8_maiale_ernesto"]
+[ext_resource type="Resource" path="res://data/animali/mucca.tres" id="9_mucca"]
+
+[node name="Natura" type="Node3D"]
+
+[node name="BoscoNatura" type="Node3D" parent="."]
+script = ExtResource("1_bosco")
+
+[node name="Fauna" type="Node3D" parent="."]
+
+[node name="Gatto" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 7)
+definition = ExtResource("6_gatto")
+
+[node name="CaneOttavio" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 4)
+definition = ExtResource("3_cane_ottavio")
+
+[node name="MaialeErnesto" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 15)
+definition = ExtResource("8_maiale_ernesto")
+
+[node name="Cinghiale1" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 0, -120)
+definition = ExtResource("5_cinghiale")
+
+[node name="Cinghiale2" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -115, 0, -60)
+definition = ExtResource("5_cinghiale")
+
+[node name="Cinghiale3" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 125, 0, 85)
+definition = ExtResource("5_cinghiale")
+
+[node name="Lepre1" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 95)
+definition = ExtResource("7_lepre")
+
+[node name="Lepre2" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, -70)
+definition = ExtResource("7_lepre")
+
+[node name="Lepre3" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, 0, -130)
+definition = ExtResource("7_lepre")
+
+[node name="Lepre4" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 0, 125)
+definition = ExtResource("7_lepre")
+
+[node name="Mucca1" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 0, 58)
+definition = ExtResource("9_mucca")
+
+[node name="Mucca2" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 0, 62)
+definition = ExtResource("9_mucca")
+
+[node name="Mucca3" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, 64)
+definition = ExtResource("9_mucca")
+
+[node name="Mucca4" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 57)
+definition = ExtResource("9_mucca")
+
+[node name="Capra1" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 66)
+definition = ExtResource("4_capra")
+
+[node name="Capra2" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, 0, 64)
+definition = ExtResource("4_capra")
+
+[node name="Capra3" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 60)
+definition = ExtResource("4_capra")

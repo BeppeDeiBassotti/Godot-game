@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"porcinello_grigio"
+display_name = "Leccinum scabrum - porcinello grigio"
+description = "Una delle crave: cappello bruno grigio, gambo alto e bianco con squamette nere. Solo sotto le betulle."
+weight = 0.08
+scene_path = "res://assets/oggetti/porcinello_grigio.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

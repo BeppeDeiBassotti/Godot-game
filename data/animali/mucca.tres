@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AnimalDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/animal_definition.gd" id="1_anim"]
+
+[resource]
+script = ExtResource("1_anim")
+id = &"mucca"
+display_name = "Mucca"
+model_path = "res://assets/modelli/animali/mucca.glb"
+body_size = Vector3(0.6, 1.35, 1.9)
+walk_speed = 0.5
+run_speed = 2.5
+health = 200.0
+wander_radius = 7.0
+sound = &"mucca"
+sleep_from = 21
+sleep_to = 5
+loot = {"carne_cruda": 8}

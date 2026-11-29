@@ -63,6 +63,8 @@ func _full(lines: PackedStringArray) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Character
 	if player != null and player.inventory != null:
 		lines.append("Il tuo inventario: %s" % player.inventory.summary())
+	if player != null:
+		_nature(lines, player)
 	var bodies: Dictionary = {}  # npc_id -> Character
 	for node in get_tree().get_nodes_in_group(&"npc"):
 		var c := node as Character
@@ -93,3 +95,23 @@ func _full(lines: PackedStringArray) -> void:
 			lines.append("  inventario: %s · animazione: %s" % [body.inventory.summary(), anim_name])
 	lines.append("")
 	lines.append("F3 nascondi · E raccogli/parla · G posa · Esc libera il mouse")
+
+
+## Natura: mese, com'è il posto dove sei e cosa ci può nascere adesso; la tua salute.
+func _nature(lines: PackedStringArray, player: Character) -> void:
+	var month := NatureWorld.month()
+	var h := NatureWorld.habitat_at(player.global_position)
+	lines.append("Natura: %s · %s%s" % [NatureCalendar.month_name(month), h.describe(),
+		"" if NatureWorld.terrain() != null else " (zone stimate: manca TerrainZones)"])
+	var c := ForageLogic.candidates(NatureSpecies.all(), h, month, true)
+	var names: PackedStringArray = []
+	for s: NatureSpecies in c:
+		names.append(s.common_name)
+	lines.append("  qui ora: " + (", ".join(names) if not names.is_empty() else "niente"))
+	if player.agent != null:
+		var cond := player.agent.condition
+		var eff: PackedStringArray = []
+		for e in cond.active_effects(GameClock.time.total_hours):
+			eff.append(String(e))
+		lines.append("  salute %.0f%s%s" % [cond.health, (" · " + ", ".join(eff)) if not eff.is_empty() else "",
+			" · qualcosa in incubazione" if cond.incubating(GameClock.time.total_hours) else ""])

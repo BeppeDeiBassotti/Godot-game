@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"trombetta_dei_morti"
+display_name = "Craterellus cornucopioides - trombetta dei morti"
+description = "La trômbëtta dij mort: una tromba nera e cava, quasi invisibile tra le foglie. In gruppi sotto faggi e castagni."
+weight = 0.02
+scene_path = "res://assets/oggetti/trombetta_dei_morti.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

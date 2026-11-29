@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -22,13 +22,20 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/miniera.glb" id="20_miniera"]
 [ext_resource type="Script" path="res://world/place_marker.gd" id="21_place_marker"]
 [ext_resource type="Script" path="res://world/house_light.gd" id="22_house_light"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_alto.glb" id="23_abete_alto"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_basso.glb" id="24_abete_basso"]
-[ext_resource type="Script" path="res://world/navigazione.gd" id="25_navigazione"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/terreno.glb" id="26_terreno"]
-[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="27_fontana"]
-[ext_resource type="Script" path="res://world/pineta.gd" id="28_pineta"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="29_montagne"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/cascina.glb" id="23_cascina"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/recinto_pascolo.glb" id="24_recinto_pascolo"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_alto.glb" id="25_abete_alto"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_basso.glb" id="26_abete_basso"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/betulla.glb" id="27_betulla"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/faggio.glb" id="28_faggio"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/castagno.glb" id="29_castagno"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/quercia.glb" id="30_quercia"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/pioppo.glb" id="31_pioppo"]
+[ext_resource type="Script" path="res://world/navigazione.gd" id="32_navigazione"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/terreno.glb" id="33_terreno"]
+[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="34_fontana"]
+[ext_resource type="Script" path="res://world/pineta.gd" id="35_pineta"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="36_montagne"]
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
@@ -38,34 +45,28 @@ agent_height = 1.7
 agent_radius = 0.3
 agent_max_climb = 0.3
 agent_max_slope = 40.0
-filter_baking_aabb = AABB(-75, -10, -90, 150, 60, 145)
+filter_baking_aabb = AABB(-100, -10, -90, 175, 60, 175)
 
 [node name="Paese" type="Node3D"]
 
 [node name="Navigazione" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("navmesh")
-script = ExtResource("25_navigazione")
+script = ExtResource("32_navigazione")
 
-[node name="Terreno" parent="Navigazione" instance=ExtResource("26_terreno")]
+[node name="Terreno" parent="Navigazione" instance=ExtResource("33_terreno")]
 
-[node name="Fontana" parent="Navigazione" instance=ExtResource("27_fontana")]
+[node name="Fontana" parent="Navigazione" instance=ExtResource("34_fontana")]
 
 [node name="Case" type="Node3D" parent="Navigazione"]
 
 [node name="Arredo" type="Node3D" parent="Navigazione"]
 
 [node name="Pineta" type="Node3D" parent="Navigazione"]
-script = ExtResource("28_pineta")
-tree_scenes = Array[PackedScene]([ExtResource("23_abete_alto"), ExtResource("17_abete_medio"), ExtResource("24_abete_basso"), ExtResource("16_larice")])
-weights = PackedFloat32Array(3, 4, 2, 1.5)
-count = 2600
-inner_radius = 34.0
-outer_radius = 480.0
-clearings = Array[Vector3]([Vector3(30.98, 1.08, 13.00), Vector3(-22.00, -72.00, 9.00), Vector3(-29.70, -26.80, 3.00)])
-min_scale = 0.6
-max_scale = 1.2
+script = ExtResource("35_pineta")
+tree_scenes = Array[PackedScene]([ExtResource("25_abete_alto"), ExtResource("17_abete_medio"), ExtResource("26_abete_basso"), ExtResource("16_larice"), ExtResource("27_betulla"), ExtResource("28_faggio"), ExtResource("29_castagno"), ExtResource("30_quercia"), ExtResource("31_pioppo")])
+layout_json = "res://data/terreno/valle.json"
 
-[node name="Montagne" parent="." instance=ExtResource("29_montagne")]
+[node name="Montagne" parent="." instance=ExtResource("36_montagne")]
 
 [node name="Luoghi" type="Node3D" parent="."]
 
@@ -377,10 +378,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.437, 0.000, -6.331)
 script = ExtResource("21_place_marker")
 place_id = &"stalla"
 
-[node name="pascolo" type="Marker3D" parent="Luoghi"]
+[node name="prato_capre" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.458, 0.000, -12.759)
 script = ExtResource("21_place_marker")
-place_id = &"pascolo"
+place_id = &"prato_capre"
 
 [node name="bosco" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.700, 0.000, -26.800)
@@ -396,3 +397,19 @@ place_id = &"miniera"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.600, 0.000, 37.200)
 script = ExtResource("21_place_marker")
 place_id = &"fermata"
+
+[node name="Cascina" parent="Navigazione/Arredo" instance=ExtResource("23_cascina")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -62.000, 2.198, 40.000)
+
+[node name="RecintoPascolo" parent="Navigazione/Arredo" instance=ExtResource("24_recinto_pascolo")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -62.000, 3.127, 62.000)
+
+[node name="cascina" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.000, 0.939, 40.000)
+script = ExtResource("21_place_marker")
+place_id = &"cascina"
+
+[node name="pascolo" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.000, 3.127, 62.000)
+script = ExtResource("21_place_marker")
+place_id = &"pascolo"

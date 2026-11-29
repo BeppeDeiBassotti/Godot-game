@@ -18,7 +18,7 @@ static func village() -> Dictionary:
 		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"spesa"], 7.0, 24.0),
 		PlaceInfo.create(&"chiesa", Vector3(-13.7, 0, -15.2)),
 		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3)),
-		PlaceInfo.create(&"pascolo", Vector3(21.5, 0, -12.8)),
+		PlaceInfo.create(&"prato_capre", Vector3(21.5, 0, -12.8)),
 		PlaceInfo.create(&"fermata", Vector3(2.6, 0, 37.2)),
 		PlaceInfo.create(&"bosco", Vector3(-29.7, 0, -26.8)),
 		PlaceInfo.create(&"miniera", Vector3(-15.4, 1.2, -71.1)),

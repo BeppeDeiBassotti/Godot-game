@@ -12,6 +12,8 @@ extends Node3D
 
 signal shot_fired(origin: Vector3, item_id: StringName)
 signal item_used(item_id: StringName)
+## Un colpo con un'arma bianca parte (anche a vuoto): serve all'audio.
+signal swung(item_id: StringName)
 signal target_hit(target: Node, damage: float, item_id: StringName)
 
 ## Pose davanti alla camera (−Z è avanti) per categoria di oggetto.
@@ -277,12 +279,13 @@ func _shoot() -> void:
 	_flash()
 	_recoil()
 	shot_fired.emit(origin, item_id)
-	# TODO(milestone 3): far sentire lo sparo agli NPC (percezione) e suonare un effetto audio.
+	# TODO(milestone 3): far sentire lo sparo agli NPC (percezione). Il suono lo fa l'autoload Audio.
 	_refresh_hud()
 
 
 func _swing() -> void:
 	_busy = weapon.fire_interval
+	swung.emit(item_id)
 	var rest := _view.transform
 	var t := create_tween()
 	t.tween_property(_view, "rotation", rest.basis.get_euler() + Vector3(-1.0, 0.6, 0.3), 0.12)
@@ -310,6 +313,9 @@ func _finish_eating() -> void:
 	item_used.emit(item_id)
 	# TODO(milestone 3): il cibo riduce la fame del giocatore (quando il giocatore avrà dei bisogni).
 	var item := _item
+	if _character != null and _character.agent != null:
+		# funghi velenosi e simili: l'effetto sta nei dati (data/natura/*.tres)
+		FoodEffects.eat(_character.agent.condition, item_id, _character._game_hour())
 	if _character != null and item != null:
 		_character.equip(null)
 		Inventory.consume(item, _character.inventory, _character.character_id, _character._game_hour())

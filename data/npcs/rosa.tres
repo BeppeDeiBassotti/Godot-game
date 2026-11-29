@@ -1,44 +1,44 @@
 [gd_resource type="Resource" script_class="NpcDefinition" load_steps=61 format=3]
 
-[ext_resource type="Script" path="res://sim/actions/npc_action.gd" id="1_l4mmi"]
-[ext_resource type="Script" path="res://sim/considerations/consideration.gd" id="2_2n50a"]
-[ext_resource type="Script" path="res://sim/considerations/need_consideration.gd" id="3_h844d"]
-[ext_resource type="Script" path="res://sim/considerations/time_window_consideration.gd" id="4_jf56v"]
-[ext_resource type="Script" path="res://sim/considerations/pantry_consideration.gd" id="5_dmnky"]
-[ext_resource type="Script" path="res://sim/actions/talk_action.gd" id="6_uksjg"]
-[ext_resource type="Script" path="res://sim/considerations/weekday_consideration.gd" id="7_ab5er"]
-[ext_resource type="Script" path="res://sim/need.gd" id="8_itwpb"]
-[ext_resource type="Script" path="res://sim/personality.gd" id="9_awf41"]
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="10_0r5x0"]
-[ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="11_ri7lh"]
-[ext_resource type="Script" path="res://sim/npc_definition.gd" id="12_r47cf"]
-[ext_resource type="Script" path="res://sim/secret.gd" id="13_h68rb"]
+[ext_resource type="Script" path="res://sim/actions/npc_action.gd" id="1_6xxhd"]
+[ext_resource type="Script" path="res://sim/considerations/consideration.gd" id="2_s2isu"]
+[ext_resource type="Script" path="res://sim/considerations/need_consideration.gd" id="3_qn04l"]
+[ext_resource type="Script" path="res://sim/considerations/time_window_consideration.gd" id="4_jxow8"]
+[ext_resource type="Script" path="res://sim/considerations/pantry_consideration.gd" id="5_jhlpc"]
+[ext_resource type="Script" path="res://sim/actions/talk_action.gd" id="6_2k5wu"]
+[ext_resource type="Script" path="res://sim/considerations/weekday_consideration.gd" id="7_v5rty"]
+[ext_resource type="Script" path="res://sim/need.gd" id="8_xx7lx"]
+[ext_resource type="Script" path="res://sim/personality.gd" id="9_prbsx"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="10_502ei"]
+[ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="11_3tqfu"]
+[ext_resource type="Script" path="res://sim/npc_definition.gd" id="12_l66gq"]
+[ext_resource type="Script" path="res://sim/secret.gd" id="13_ln56r"]
 
-[sub_resource type="Curve" id="Curve_th0gj"]
+[sub_resource type="Curve" id="Curve_xsehf"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 0), 0.0, 0.0, 0, 0, Vector2(0.6, 0.1), 0.0, 0.0, 0, 0, Vector2(0.8, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 5
 
-[sub_resource type="Resource" id="Resource_ue2wx"]
-script = ExtResource("3_h844d")
+[sub_resource type="Resource" id="Resource_bhcuh"]
+script = ExtResource("3_qn04l")
 need_id = &"energia"
-curve = SubResource("Curve_th0gj")
+curve = SubResource("Curve_xsehf")
 
-[sub_resource type="Resource" id="Resource_5f11f"]
-script = ExtResource("4_jf56v")
+[sub_resource type="Resource" id="Resource_vljlv"]
+script = ExtResource("4_jxow8")
 open_hour = 19.0
 close_hour = 10.0
 
-[sub_resource type="Curve" id="Curve_3ljvv"]
+[sub_resource type="Curve" id="Curve_sunsb"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.291667, 1), 0.0, -24.0, 1, 1, Vector2(0.333333, 0), -24.0, 0.0, 1, 1, Vector2(0.9375, 0), 0.0, 24.0, 1, 1, Vector2(0.979167, 1), 24.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[sub_resource type="Resource" id="Resource_nas4u"]
-script = ExtResource("1_l4mmi")
+[sub_resource type="Resource" id="Resource_r1rxj"]
+script = ExtResource("1_6xxhd")
 id = &"dormire"
 display_name = "Dormire"
 base_weight = 1.0
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_ue2wx"), SubResource("Resource_5f11f")])
-routine_bonus = SubResource("Curve_3ljvv")
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_bhcuh"), SubResource("Resource_vljlv")])
+routine_bonus = SubResource("Curve_sunsb")
 routine_strength = 4.0
 satisfies = {
 "energia": 14.0
@@ -56,16 +56,16 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_hn50n"]
-script = ExtResource("3_h844d")
+[sub_resource type="Resource" id="Resource_wh6tn"]
+script = ExtResource("3_qn04l")
 need_id = &"sete"
 
-[sub_resource type="Resource" id="Resource_7obrs"]
-script = ExtResource("1_l4mmi")
+[sub_resource type="Resource" id="Resource_u11xw"]
+script = ExtResource("1_6xxhd")
 id = &"bere"
 display_name = "Bere"
 base_weight = 1.5
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_hn50n")])
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_wh6tn")])
 routine_strength = 4.0
 satisfies = {
 "sete": 300.0
@@ -83,21 +83,21 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_w25w5"]
-script = ExtResource("3_h844d")
+[sub_resource type="Resource" id="Resource_hgwfo"]
+script = ExtResource("3_qn04l")
 need_id = &"fame"
 
-[sub_resource type="Curve" id="Curve_tim38"]
+[sub_resource type="Curve" id="Curve_bhoi5"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.270833, 0), 0.0, 24.0, 1, 1, Vector2(0.3125, 1), 24.0, 0.0, 1, 1, Vector2(0.354167, 1), 0.0, -24.0, 1, 1, Vector2(0.395833, 0), -24.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[sub_resource type="Resource" id="Resource_f3au8"]
-script = ExtResource("1_l4mmi")
+[sub_resource type="Resource" id="Resource_h8fuf"]
+script = ExtResource("1_6xxhd")
 id = &"mangiare"
 display_name = "Mangiare a casa"
 base_weight = 1.0
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_w25w5")])
-routine_bonus = SubResource("Curve_tim38")
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_hgwfo")])
+routine_bonus = SubResource("Curve_bhoi5")
 routine_strength = 4.0
 satisfies = {
 "fame": 60.0
@@ -115,25 +115,25 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Curve" id="Curve_ly7r7"]
+[sub_resource type="Curve" id="Curve_mu7ou"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5, 0.1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="Resource" id="Resource_4u26w"]
-script = ExtResource("5_dmnky")
-curve = SubResource("Curve_ly7r7")
+[sub_resource type="Resource" id="Resource_dojif"]
+script = ExtResource("5_jhlpc")
+curve = SubResource("Curve_mu7ou")
 
-[sub_resource type="Resource" id="Resource_6gfwr"]
-script = ExtResource("4_jf56v")
+[sub_resource type="Resource" id="Resource_bg1it"]
+script = ExtResource("4_jxow8")
 open_hour = 8.0
 close_hour = 19.0
 
-[sub_resource type="Resource" id="Resource_t4d1w"]
-script = ExtResource("6_uksjg")
+[sub_resource type="Resource" id="Resource_7ygfi"]
+script = ExtResource("6_2k5wu")
 id = &"spesa"
 display_name = "Fare la spesa"
 base_weight = 1.2
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_4u26w"), SubResource("Resource_6gfwr")])
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_dojif"), SubResource("Resource_bg1it")])
 routine_strength = 4.0
 satisfies = {
 "socialita": 10.0
@@ -151,21 +151,21 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_53nc1"]
-script = ExtResource("3_h844d")
+[sub_resource type="Resource" id="Resource_mycpg"]
+script = ExtResource("3_qn04l")
 need_id = &"igiene"
 
-[sub_resource type="Curve" id="Curve_7krol"]
+[sub_resource type="Curve" id="Curve_kiagm"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.25, 0), 0.0, 24.0, 1, 1, Vector2(0.291667, 1), 24.0, 0.0, 1, 1, Vector2(0.333333, 1), 0.0, -24.0, 1, 1, Vector2(0.375, 0), -24.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[sub_resource type="Resource" id="Resource_vwfad"]
-script = ExtResource("1_l4mmi")
+[sub_resource type="Resource" id="Resource_lrh7p"]
+script = ExtResource("1_6xxhd")
 id = &"lavarsi"
 display_name = "Lavarsi"
 base_weight = 1.0
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_53nc1")])
-routine_bonus = SubResource("Curve_7krol")
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_mycpg")])
+routine_bonus = SubResource("Curve_kiagm")
 routine_strength = 4.0
 satisfies = {
 "igiene": 100.0
@@ -183,12 +183,12 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_wht56"]
-script = ExtResource("1_l4mmi")
+[sub_resource type="Resource" id="Resource_p0hnm"]
+script = ExtResource("1_6xxhd")
 id = &"riposare"
 display_name = "Stare seduto"
 base_weight = 0.1
-considerations = Array[ExtResource("2_2n50a")]([])
+considerations = Array[ExtResource("2_s2isu")]([])
 routine_strength = 4.0
 satisfies = {
 "energia": 2.0
@@ -206,26 +206,26 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_1pk6j"]
-script = ExtResource("3_h844d")
+[sub_resource type="Resource" id="Resource_tjios"]
+script = ExtResource("3_qn04l")
 need_id = &"fame"
 
-[sub_resource type="Resource" id="Resource_ihgge"]
-script = ExtResource("4_jf56v")
+[sub_resource type="Resource" id="Resource_rhj7t"]
+script = ExtResource("4_jxow8")
 open_hour = 11.0
 close_hour = 23.0
 
-[sub_resource type="Curve" id="Curve_5m6w8"]
+[sub_resource type="Curve" id="Curve_8sbyq"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.479167, 0), 0.0, 24.0, 1, 1, Vector2(0.520833, 1), 24.0, 0.0, 1, 1, Vector2(0.604167, 1), 0.0, -24.0, 1, 1, Vector2(0.645833, 0), -24.0, 0.0, 1, 1, Vector2(0.770833, 0), 0.0, 24.0, 1, 1, Vector2(0.8125, 1), 24.0, 0.0, 1, 1, Vector2(0.875, 1), 0.0, -24.0, 1, 1, Vector2(0.916667, 0), -24.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 10
 
-[sub_resource type="Resource" id="Resource_jwq8y"]
-script = ExtResource("6_uksjg")
+[sub_resource type="Resource" id="Resource_wi4mv"]
+script = ExtResource("6_2k5wu")
 id = &"pranzo_osteria"
 display_name = "Mangiare all'osteria"
 base_weight = 1.0
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_1pk6j"), SubResource("Resource_ihgge")])
-routine_bonus = SubResource("Curve_5m6w8")
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_tjios"), SubResource("Resource_rhj7t")])
+routine_bonus = SubResource("Curve_8sbyq")
 routine_strength = 4.0
 satisfies = {
 "fame": 60.0
@@ -243,26 +243,26 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_ypuo2"]
-script = ExtResource("7_ab5er")
+[sub_resource type="Resource" id="Resource_4wtuv"]
+script = ExtResource("7_v5rty")
 days = Array[int]([0, 1, 2, 3, 4, 5])
 
-[sub_resource type="Resource" id="Resource_5ln3s"]
-script = ExtResource("4_jf56v")
+[sub_resource type="Resource" id="Resource_3g3fv"]
+script = ExtResource("4_jxow8")
 open_hour = 8.5
 close_hour = 10.5
 
-[sub_resource type="Curve" id="Curve_lvjx4"]
+[sub_resource type="Curve" id="Curve_p1w4k"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.333333, 0), 0.0, 24.0, 1, 1, Vector2(0.375, 1), 24.0, 0.0, 1, 1, Vector2(0.416667, 1), 0.0, -24.0, 1, 1, Vector2(0.458333, 0), -24.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[sub_resource type="Resource" id="Resource_co3n2"]
-script = ExtResource("6_uksjg")
+[sub_resource type="Resource" id="Resource_rpx18"]
+script = ExtResource("6_2k5wu")
 id = &"posta"
 display_name = "Ritirare la posta alla corriera"
 base_weight = 1.0
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_ypuo2"), SubResource("Resource_5ln3s")])
-routine_bonus = SubResource("Curve_lvjx4")
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_4wtuv"), SubResource("Resource_3g3fv")])
+routine_bonus = SubResource("Curve_p1w4k")
 routine_strength = 4.0
 satisfies = {
 "scopo": 15.0,
@@ -281,22 +281,22 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_1ve58"]
-script = ExtResource("4_jf56v")
+[sub_resource type="Resource" id="Resource_ql6gs"]
+script = ExtResource("4_jxow8")
 open_hour = 10.0
 close_hour = 24.0
 
-[sub_resource type="Curve" id="Curve_k1bmp"]
+[sub_resource type="Curve" id="Curve_0ccpk"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.395833, 0), 0.0, 24.0, 1, 1, Vector2(0.4375, 1), 24.0, 0.0, 1, 1, Vector2(0.583333, 1), 0.0, -24.0, 1, 1, Vector2(0.625, 0), -24.0, 0.0, 1, 1, Vector2(0.666667, 0), 0.0, 24.0, 1, 1, Vector2(0.708333, 1), 24.0, 0.0, 1, 1, Vector2(0.979167, 1), 0.0, -48.0, 1, 1, Vector2(1, 0), -48.0, 0.0, 1, 1]
 point_count = 9
 
-[sub_resource type="Resource" id="Resource_nmf7g"]
-script = ExtResource("6_uksjg")
+[sub_resource type="Resource" id="Resource_f5b6h"]
+script = ExtResource("6_2k5wu")
 id = &"servire"
 display_name = "Servire all'osteria"
 base_weight = 1.2
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_1ve58")])
-routine_bonus = SubResource("Curve_k1bmp")
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_ql6gs")])
+routine_bonus = SubResource("Curve_0ccpk")
 routine_strength = 4.0
 satisfies = {
 "divertimento": 10.0,
@@ -317,26 +317,26 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_duf7x"]
-script = ExtResource("7_ab5er")
+[sub_resource type="Resource" id="Resource_g8cwj"]
+script = ExtResource("7_v5rty")
 days = Array[int]([6])
 
-[sub_resource type="Resource" id="Resource_2juvf"]
-script = ExtResource("4_jf56v")
+[sub_resource type="Resource" id="Resource_10vcn"]
+script = ExtResource("4_jxow8")
 open_hour = 9.5
 close_hour = 11.0
 
-[sub_resource type="Curve" id="Curve_3vhld"]
+[sub_resource type="Curve" id="Curve_7o8rc"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.354167, 0), 0.0, 24.0, 1, 1, Vector2(0.395833, 1), 24.0, 0.0, 1, 1, Vector2(0.458333, 1), 0.0, -24.0, 1, 1, Vector2(0.5, 0), -24.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[sub_resource type="Resource" id="Resource_ss4nn"]
-script = ExtResource("6_uksjg")
+[sub_resource type="Resource" id="Resource_3talc"]
+script = ExtResource("6_2k5wu")
 id = &"messa"
 display_name = "Messa della domenica"
 base_weight = 1.0
-considerations = Array[ExtResource("2_2n50a")]([SubResource("Resource_duf7x"), SubResource("Resource_2juvf")])
-routine_bonus = SubResource("Curve_3vhld")
+considerations = Array[ExtResource("2_s2isu")]([SubResource("Resource_g8cwj"), SubResource("Resource_10vcn")])
+routine_bonus = SubResource("Curve_7o8rc")
 routine_strength = 4.0
 satisfies = {
 "scopo": 8.0,
@@ -355,72 +355,72 @@ pick_up_item = &""
 pick_up_limit = 2
 consumes_item = &""
 
-[sub_resource type="Resource" id="Resource_mghy6"]
-script = ExtResource("8_itwpb")
+[sub_resource type="Resource" id="Resource_8vuge"]
+script = ExtResource("8_xx7lx")
 id = &"fame"
 value = 70.0
 decay_per_hour = 4.0
 personality_axis = &""
 weight = 1.2
 
-[sub_resource type="Resource" id="Resource_wwnlr"]
-script = ExtResource("8_itwpb")
+[sub_resource type="Resource" id="Resource_7fex3"]
+script = ExtResource("8_xx7lx")
 id = &"sete"
 value = 75.0
 decay_per_hour = 6.0
 personality_axis = &""
 weight = 1.2
 
-[sub_resource type="Resource" id="Resource_ck6oe"]
-script = ExtResource("8_itwpb")
+[sub_resource type="Resource" id="Resource_dvhxc"]
+script = ExtResource("8_xx7lx")
 id = &"energia"
 value = 80.0
 decay_per_hour = 3.0
 personality_axis = &""
 weight = 1.0
 
-[sub_resource type="Resource" id="Resource_r7cq1"]
-script = ExtResource("8_itwpb")
+[sub_resource type="Resource" id="Resource_p7lj4"]
+script = ExtResource("8_xx7lx")
 id = &"igiene"
 value = 60.0
 decay_per_hour = 2.5
 personality_axis = &""
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_xbeo3"]
-script = ExtResource("8_itwpb")
+[sub_resource type="Resource" id="Resource_fyi6d"]
+script = ExtResource("8_xx7lx")
 id = &"socialita"
 value = 60.0
 decay_per_hour = 3.0
 personality_axis = &"sociability"
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_yoyur"]
-script = ExtResource("8_itwpb")
+[sub_resource type="Resource" id="Resource_anvlp"]
+script = ExtResource("8_xx7lx")
 id = &"divertimento"
 value = 60.0
 decay_per_hour = 3.0
 personality_axis = &""
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_bul6r"]
-script = ExtResource("8_itwpb")
+[sub_resource type="Resource" id="Resource_gcmn7"]
+script = ExtResource("8_xx7lx")
 id = &"scopo"
 value = 50.0
 decay_per_hour = 5.0
 personality_axis = &""
 weight = 1.0
 
-[sub_resource type="Resource" id="Resource_dkndy"]
-script = ExtResource("9_awf41")
+[sub_resource type="Resource" id="Resource_4eq4j"]
+script = ExtResource("9_prbsx")
 sociability = 90.0
 trust = 55.0
 curiosity = 85.0
 impulsivity = 50.0
 morality = 45.0
 
-[sub_resource type="Resource" id="Resource_mcutp"]
-script = ExtResource("10_0r5x0")
+[sub_resource type="Resource" id="Resource_1lpp1"]
+script = ExtResource("10_502ei")
 situation = &"saluto"
 text = "{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no."
 npc_id = &"rosa"
@@ -438,8 +438,8 @@ max_axis = 100.0
 remembers_verb = &""
 weight = 1.0
 
-[sub_resource type="Resource" id="Resource_ha66q"]
-script = ExtResource("10_0r5x0")
+[sub_resource type="Resource" id="Resource_mgaeb"]
+script = ExtResource("10_502ei")
 situation = &"chiacchiera"
 text = "Qui all'osteria passa tutto il paese. Tutto, eh."
 npc_id = &"rosa"
@@ -457,8 +457,8 @@ max_axis = 100.0
 remembers_verb = &""
 weight = 1.0
 
-[sub_resource type="Resource" id="Resource_kjo7m"]
-script = ExtResource("10_0r5x0")
+[sub_resource type="Resource" id="Resource_djg3t"]
+script = ExtResource("10_502ei")
 situation = &"chiacchiera"
 text = "La posta è arrivata. Niente per lei, mi pare. Mi pare."
 npc_id = &"rosa"
@@ -476,8 +476,8 @@ max_axis = 100.0
 remembers_verb = &""
 weight = 1.0
 
-[sub_resource type="Resource" id="Resource_vpf4s"]
-script = ExtResource("10_0r5x0")
+[sub_resource type="Resource" id="Resource_wxuuw"]
+script = ExtResource("10_502ei")
 situation = &"occupato"
 text = "Un attimo che servo, poi sono tutta sua."
 npc_id = &"rosa"
@@ -495,12 +495,12 @@ max_axis = 100.0
 remembers_verb = &""
 weight = 1.0
 
-[sub_resource type="Resource" id="Resource_m7ek3"]
-script = ExtResource("11_ri7lh")
-lines = Array[ExtResource("10_0r5x0")]([SubResource("Resource_mcutp"), SubResource("Resource_ha66q"), SubResource("Resource_kjo7m"), SubResource("Resource_vpf4s")])
+[sub_resource type="Resource" id="Resource_4bx2m"]
+script = ExtResource("11_3tqfu")
+lines = Array[ExtResource("10_502ei")]([SubResource("Resource_1lpp1"), SubResource("Resource_mgaeb"), SubResource("Resource_djg3t"), SubResource("Resource_wxuuw")])
 
-[sub_resource type="Resource" id="Resource_0jexy"]
-script = ExtResource("13_h68rb")
+[sub_resource type="Resource" id="Resource_pdtal"]
+script = ExtResource("13_ln56r")
 id = &"posta_aperta"
 owner_id = &"rosa"
 description = "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera."
@@ -508,23 +508,23 @@ exposure = 5.0
 clues = Array[StringName]([])
 
 [resource]
-script = ExtResource("12_r47cf")
+script = ExtResource("12_l66gq")
 id = &"rosa"
 display_name = "Rosa Pedrazzini"
 age = 58
 description = "Ostessa. Calorosa, pettegola, calcolatrice. È l'hub delle voci."
-personality = SubResource("Resource_dkndy")
+personality = SubResource("Resource_4eq4j")
 home_place = &"casa_rosa"
-needs = Array[ExtResource("8_itwpb")]([SubResource("Resource_mghy6"), SubResource("Resource_wwnlr"), SubResource("Resource_ck6oe"), SubResource("Resource_r7cq1"), SubResource("Resource_xbeo3"), SubResource("Resource_yoyur"), SubResource("Resource_bul6r")])
-actions = Array[ExtResource("1_l4mmi")]([SubResource("Resource_nas4u"), SubResource("Resource_7obrs"), SubResource("Resource_f3au8"), SubResource("Resource_t4d1w"), SubResource("Resource_vwfad"), SubResource("Resource_wht56"), SubResource("Resource_jwq8y"), SubResource("Resource_co3n2"), SubResource("Resource_nmf7g"), SubResource("Resource_ss4nn")])
-secrets = Array[ExtResource("13_h68rb")]([SubResource("Resource_0jexy")])
+needs = Array[ExtResource("8_xx7lx")]([SubResource("Resource_8vuge"), SubResource("Resource_7fex3"), SubResource("Resource_dvhxc"), SubResource("Resource_p7lj4"), SubResource("Resource_fyi6d"), SubResource("Resource_anvlp"), SubResource("Resource_gcmn7")])
+actions = Array[ExtResource("1_6xxhd")]([SubResource("Resource_r1rxj"), SubResource("Resource_u11xw"), SubResource("Resource_h8fuf"), SubResource("Resource_7ygfi"), SubResource("Resource_lrh7p"), SubResource("Resource_p0hnm"), SubResource("Resource_wi4mv"), SubResource("Resource_rpx18"), SubResource("Resource_f5b6h"), SubResource("Resource_3talc")])
+secrets = Array[ExtResource("13_ln56r")]([SubResource("Resource_pdtal")])
 initial_relationships = {
 "don_livio": Vector2(10, 30),
 "ernesto": Vector2(30, 20),
 "giulia": Vector2(40, 10),
 "ottavio": Vector2(-10, 20)
 }
-phrase_book = SubResource("Resource_m7ek3")
+phrase_book = SubResource("Resource_4bx2m")
 key_habit = 0
 spare_key_spot = &"cassetto_credenza"
 pantry_start = 4

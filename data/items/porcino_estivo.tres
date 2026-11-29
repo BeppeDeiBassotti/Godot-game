@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"porcino_estivo"
+display_name = "Boletus aestivalis - porcino estivo"
+description = "Il primo porcino dell'anno: cappello nocciola chiaro e vellutato, gambo tutto reticolato. Querce e castagni dopo i temporali."
+weight = 0.18
+scene_path = "res://assets/oggetti/porcino_estivo.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

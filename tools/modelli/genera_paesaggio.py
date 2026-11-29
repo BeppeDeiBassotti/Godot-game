@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
-from terreno import build_terrain  # noqa: E402
+from terreno import build_river, build_terrain  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
 PALETTE_URI = "../palette.png"
@@ -300,6 +300,197 @@ def fermata() -> tuple[Mesh, Mesh]:
 	return m, c
 
 
+def betulla(height: float, seed: int) -> Mesh:
+	"""Betulla: tronco bianco con le macchie nere, chioma stretta e gialla d'autunno."""
+	rng = random.Random(seed)
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.14 * height / 10, 0.07 * height / 10, 0.0, height * 0.8, 6, "betulla_corteccia")
+	for i in range(5):
+		y = height * (0.12 + i * 0.13)
+		m.obox((0.0, y, 0.0), (rng.uniform(-1, 1), 0, 1), (0, 1, 0), 0.12 * height / 10 + 0.06, 0.08, 0.3 * height / 10, "nero")
+	for i, (y0, r, h) in enumerate([(0.35, 0.17, 0.35), (0.55, 0.15, 0.3), (0.72, 0.1, 0.28)]):
+		off = (rng.uniform(-0.15, 0.15), 0, rng.uniform(-0.15, 0.15))
+		color = "betulla" if i != 1 else "larice"
+		m.frustum(off, r * height, r * height * 0.55, height * y0, height * (y0 + h), 7, color, rot=rng.uniform(0, 1))
+		m.frustum(off, r * height * 0.55, 0.0, height * (y0 + h), height * (y0 + h + 0.06), 7, color, rot=rng.uniform(0, 1))
+	return m
+
+
+def latifoglia(height: float, seed: int, trunk: str, colors: tuple[str, str], width: float, blobs: int, extra=None) -> Mesh:
+	"""Albero a chioma tonda: tronco con due rami e grumi di foglie a tronco di cono."""
+	rng = random.Random(seed)
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.26 * height / 10, 0.16 * height / 10, 0.0, height * 0.5, 7, trunk)
+	for sx in (-1, 1):
+		m.obox((sx * 0.5, height * 0.45, 0.0), (sx * 0.8, 1, 0), (0, 0, 1), 0.18, height * 0.25, 0.18, trunk)
+	for i in range(blobs):
+		a = math.tau * i / blobs + rng.uniform(-0.3, 0.3)
+		rr = width * rng.uniform(0.25, 0.45) if i else 0.0
+		cx, cz = math.cos(a) * rr, math.sin(a) * rr
+		y0 = height * rng.uniform(0.42, 0.55) + (0.0 if i else height * 0.1)
+		r = width * rng.uniform(0.45, 0.6)
+		h = height * rng.uniform(0.3, 0.4)
+		color = colors[i % 2]
+		m.frustum((cx, 0, cz), r * 0.7, r, y0, y0 + h * 0.4, 7, color, rot=rng.uniform(0, 1))
+		m.frustum((cx, 0, cz), r, r * 0.45, y0 + h * 0.4, y0 + h, 7, color, rot=rng.uniform(0, 1))
+	if extra:
+		extra(m, rng, height, width)
+	return m
+
+
+def _ricci(m: Mesh, rng: random.Random, height: float, width: float) -> None:
+	"""Ricci di castagne appesi sotto la chioma."""
+	for _i in range(10):
+		a = rng.uniform(0, math.tau)
+		r = width * rng.uniform(0.5, 0.85)
+		m.prism_y((math.cos(a) * r, 0, math.sin(a) * r), 0.12, 5, height * 0.45, height * 0.45 + 0.2, "riccio")
+
+
+def faggio(height: float, seed: int) -> Mesh:
+	return latifoglia(height, seed, "pietra", ("faggio", "faggio_scuro"), height * 0.3, 5)
+
+
+def castagno(height: float, seed: int) -> Mesh:
+	return latifoglia(height, seed, "corteccia", ("castagno", "castagno_scuro"), height * 0.42, 6, _ricci)
+
+
+def quercia(height: float, seed: int) -> Mesh:
+	"""Quercia (rovere): tronco grosso e chioma larga e bassa, foglie brune d'autunno."""
+	return latifoglia(height, seed, "corteccia", ("quercia", "quercia_scura"), height * 0.5, 7)
+
+
+def pioppo(height: float, seed: int) -> Mesh:
+	"""Pioppo cipressino lungo il torrente: alto e stretto, giallo."""
+	rng = random.Random(seed)
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.2 * height / 10, 0.08 * height / 10, 0.0, height * 0.5, 6, "pietra")
+	for i in range(4):
+		y0 = height * (0.15 + i * 0.18)
+		r = height * 0.09 * (1.0 - i * 0.15)
+		m.frustum((rng.uniform(-0.1, 0.1), 0, rng.uniform(-0.1, 0.1)), r * 0.6, r, y0, y0 + height * 0.12, 6, "pioppo" if i % 2 == 0 else "betulla")
+		m.frustum((0, 0, 0), r, r * 0.4, y0 + height * 0.12, y0 + height * 0.26, 6, "pioppo")
+	return m
+
+
+def mucca() -> tuple[Mesh, Mesh]:
+	"""Mucca pezzata bianca e nera, ferma a pascolare (il muso verso +Z)."""
+	m, c = Mesh(), Mesh()
+	m.box((-0.35, 0.7, -0.9), (0.35, 1.35, 0.8), "mucca")
+	for x0, z0, x1, z1 in [(-0.36, -0.5, -0.1, 0.0), (0.1, 0.2, 0.36, 0.6), (-0.2, -0.88, 0.2, -0.6)]:
+		m.box((x0, 0.9, z0), (x1, 1.36, z1), "nero")
+	m.box((-0.2, 0.75, 0.8), (0.2, 1.15, 1.25), "mucca")
+	m.box((-0.17, 0.72, 1.2), (-0.0 + 0.17, 0.92, 1.38), "muso_rosa")
+	for sx in (-1, 1):
+		m.box((sx * 0.18 - 0.03, 1.12, 0.95), (sx * 0.18 + 0.03, 1.32, 1.0), "corno")
+		m.box((sx * 0.2 - 0.06 + sx * 0.06, 1.0, 0.9), (sx * 0.2 + 0.06 + sx * 0.06, 1.08, 1.0), "mucca")
+		for z in (-0.7, 0.6):
+			m.box((sx * 0.22 - 0.07, 0.0, z - 0.07), (sx * 0.22 + 0.07, 0.72, z + 0.07), "mucca")
+			m.box((sx * 0.22 - 0.07, 0.0, z - 0.07), (sx * 0.22 + 0.07, 0.08, z + 0.07), "nero")
+	m.box((-0.1, 0.62, 0.1), (0.1, 0.72, 0.35), "muso_rosa")
+	m.box((-0.03, 0.6, -0.95), (0.03, 1.3, -0.9), "nero")
+	c.box((-0.4, 0, -0.95), (0.4, 1.35, 1.3), "mucca")
+	return m, c
+
+
+def capra() -> tuple[Mesh, Mesh]:
+	"""Capra marrone con le corna all'indietro e la barbetta."""
+	m, c = Mesh(), Mesh()
+	m.box((-0.18, 0.45, -0.4), (0.18, 0.78, 0.35), "capra")
+	m.box((-0.11, 0.65, 0.3), (0.11, 0.9, 0.62), "capra")
+	m.box((-0.07, 0.58, 0.5), (0.07, 0.66, 0.58), "corteccia")
+	for sx in (-1, 1):
+		m.obox((sx * 0.06, 0.98, 0.38), (0, 0.5, -1), (1, 0, 0), 0.04, 0.25, 0.04, "corno")
+		for z in (-0.3, 0.25):
+			m.box((sx * 0.11 - 0.04, 0.0, z - 0.04), (sx * 0.11 + 0.04, 0.46, z + 0.04), "capra")
+	m.box((-0.03, 0.72, -0.48), (0.03, 0.85, -0.4), "capra")
+	c.box((-0.2, 0, -0.45), (0.2, 0.9, 0.62), "capra")
+	return m, c
+
+
+def cascina() -> tuple[Mesh, Mesh]:
+	"""Cascina: stalla lunga in pietra con le arcate aperte, fienile di legno sopra, abbeveratoio e letamaio.
+
+	Il davanti (arcate) guarda +Z; origine al centro del pavimento.
+	"""
+	m, c = Mesh(), Mesh()
+	W, D, H, H2 = 14.0, 7.0, 3.0, 2.6
+	t = 0.4
+	# muri: retro e fianchi pieni, davanti a pilastri
+	for mn, mx in [((-W / 2, 0, -D / 2), (W / 2, H, -D / 2 + t)), ((-W / 2, 0, -D / 2), (-W / 2 + t, H, D / 2)), ((W / 2 - t, 0, -D / 2), (W / 2, H, D / 2))]:
+		m.box(mn, mx, "pietra")
+		c.box(mn, mx, "pietra")
+	n = 4
+	for i in range(n + 1):
+		x = -W / 2 + i * W / n
+		x0, x1 = max(-W / 2, x - 0.35), min(W / 2, x + 0.35)
+		m.box((x0, 0, D / 2 - t), (x1, H, D / 2), "pietra_chiara")
+		c.box((x0, 0, D / 2 - t), (x1, H, D / 2), "pietra")
+	m.box((-W / 2, H - 0.5, D / 2 - t), (W / 2, H, D / 2), "pietra_chiara")
+	# pavimento e solaio del fienile (si entra nella stalla da sotto le arcate)
+	m.box((-W / 2 + t, 0, -D / 2 + t), (W / 2 - t, 0.05, D / 2 - t), "paglia")
+	c.box((-W / 2, -0.2, -D / 2), (W / 2, 0.05, D / 2), "pietra")
+	m.box((-W / 2, H, -D / 2), (W / 2, H + 0.2, D / 2), by_normal("legno", "legno_scuro", "trave"))
+	c.box((-W / 2, H, -D / 2), (W / 2, H + 0.2, D / 2), "pietra")
+	# fienile: listelli di legno radi e fieno dentro
+	y0 = H + 0.2
+	for x in [-W / 2 + 0.1 + i * 0.5 for i in range(int(W / 0.5))]:
+		for z in (-D / 2, D / 2 - 0.08):
+			m.box((x, y0, z), (x + 0.3, y0 + H2, z + 0.08), "legno_vecchio")
+	for z in [-D / 2 + i * 0.5 for i in range(int(D / 0.5) + 1)]:
+		for x in (-W / 2, W / 2 - 0.08):
+			m.box((x, y0, z), (x + 0.08, y0 + H2, z + 0.3), "legno_vecchio")
+	m.box((-W / 2 + 0.3, y0, -D / 2 + 0.3), (W / 2 - 0.3, y0 + 1.6, D / 2 - 0.3), "fieno")
+	# tetto a due falde in piode, colmo lungo X
+	y_e = y0 + H2
+	ov = 0.7
+	for sz in (-1, 1):
+		prof = [(-W / 2 - ov, y_e - 0.3, sz * (D / 2 + ov)), (-W / 2 - ov, y_e + 2.2, 0.0), (-W / 2 - ov, y_e + 2.4, 0.0), (-W / 2 - ov, y_e - 0.1, sz * (D / 2 + ov))]
+		m.extrude(prof, (W + 2 * ov, 0, 0), by_normal("piode", "piode_scura", "legno_scuro"))
+		c.extrude(prof, (W + 2 * ov, 0, 0), "pietra")
+	for sx in (-1, 1):
+		tri = [(sx * W / 2, y_e, -D / 2), (sx * W / 2, y_e, D / 2), (sx * W / 2, y_e + 2.2, 0.0)]
+		m.extrude(tri, (-sx * 0.1, 0, 0), "legno_vecchio")
+	# poste dentro: divisori e mangiatoia contro il muro di fondo
+	for i in range(1, 8):
+		x = -W / 2 + i * W / 8
+		m.box((x - 0.05, 0, -D / 2 + t), (x + 0.05, 1.2, -D / 2 + 2.4), "legno_vecchio")
+	m.box((-W / 2 + t, 0, -D / 2 + t), (W / 2 - t, 0.7, -D / 2 + t + 0.6), by_normal("fieno", "legno_vecchio"))
+	c.box((-W / 2 + t, 0, -D / 2 + t), (W / 2 - t, 0.7, -D / 2 + t + 0.6), "pietra")
+	# abbeveratoio di pietra davanti e letamaio sul fianco
+	m.box((2.0, 0, D / 2 + 1.2), (4.4, 0.6, D / 2 + 1.9), "pietra")
+	m.box((2.1, 0.45, D / 2 + 1.3), (4.3, 0.55, D / 2 + 1.8), "acqua")
+	c.box((2.0, 0, D / 2 + 1.2), (4.4, 0.6, D / 2 + 1.9), "pietra")
+	m.frustum((W / 2 + 2.6, 0, 1.0), 1.8, 0.6, 0.0, 1.1, 7, "letame")
+	c.prism_y((W / 2 + 2.6, 0, 1.0), 1.4, 7, 0.0, 1.0, "pietra")
+	# carriola e forca appoggiata
+	m.box((W / 2 + 0.6, 0.3, 2.6), (W / 2 + 1.3, 0.6, 3.6), "ferro")
+	m.obox((W / 2 + 0.15, 1.0, 2.0), (0, 1, 0.2), (1, 0, 0), 0.05, 1.9, 0.05, "legno")
+	return m, c
+
+
+def recinto_pascolo(w: float, d: float, gap: float = 3.0) -> tuple[Mesh, Mesh]:
+	"""Steccato rettangolare del pascolo, centrato nell'origine, con il cancello aperto a +Z."""
+	m, c = Mesh(), Mesh()
+	sides = [((-w / 2, -d / 2), (w / 2, -d / 2)), ((-w / 2, -d / 2), (-w / 2, d / 2)), ((w / 2, -d / 2), (w / 2, d / 2)),
+		((-w / 2, d / 2), (-gap / 2, d / 2)), ((gap / 2, d / 2), (w / 2, d / 2))]
+	for (ax, az), (bx, bz) in sides:
+		length = math.hypot(bx - ax, bz - az)
+		k = max(1, int(length / 2.0))
+		for i in range(k + 1):
+			px, pz = ax + (bx - ax) * i / k, az + (bz - az) * i / k
+			m.box((px - 0.06, -0.3, pz - 0.06), (px + 0.06, 1.2, pz + 0.06), "legno_vecchio")
+		for y in (0.5, 1.0):
+			if az == bz:
+				m.box((ax, y, az - 0.03), (bx, y + 0.1, az + 0.03), "legno_vecchio")
+			else:
+				m.box((ax - 0.03, y, az), (ax + 0.03, y + 0.1, bz), "legno_vecchio")
+		if az == bz:
+			c.box((ax, -0.3, az - 0.06), (bx, 1.2, az + 0.06), "legno")
+		else:
+			c.box((ax - 0.06, -0.3, az), (ax + 0.06, 1.2, bz), "legno")
+	return m, c
+
+
 def main() -> None:
 	write_palette(Path(__file__).resolve().parents[2] / "assets" / "modelli" / "palette.png")
 	OUT.mkdir(parents=True, exist_ok=True)
@@ -308,6 +499,11 @@ def main() -> None:
 		"abete_medio": abete(10.0, 4, "abete_chiaro", 2),
 		"abete_basso": abete(6.5, 3, "abete", 3),
 		"larice": larice(11.0, 4),
+		"betulla": betulla(11.0, 5),
+		"faggio": faggio(13.0, 6),
+		"castagno": castagno(12.0, 7),
+		"quercia": quercia(12.0, 8),
+		"pioppo": pioppo(16.0, 9),
 	}
 	for name, mesh in trees.items():
 		save_glb(OUT / f"{name}.glb", [("Albero", mesh, True)], PALETTE_URI)
@@ -318,7 +514,8 @@ def main() -> None:
 	arredo = {
 		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "tiglio": tiglio,
 		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello,
-		"miniera": miniera, "fermata": fermata,
+		"miniera": miniera, "fermata": fermata, "cascina": cascina, "mucca": mucca, "capra": capra,
+		"recinto_pascolo": lambda: recinto_pascolo(26.0, 20.0),
 	}
 	for name, fn in arredo.items():
 		vis, col = fn()
@@ -326,7 +523,8 @@ def main() -> None:
 		print(f"{name}.glb: {vis.triangle_count()} triangoli")
 	# Il suffisso "-col" crea anche la collisione con la forma esatta del terreno.
 	terrain, roads, road_col = build_terrain()
-	save_glb(OUT / "terreno.glb", [("Terreno-col", terrain, True), ("Strade", roads, True), ("StradeCollisione-colonly", road_col, False)], PALETTE_URI)
+	river = build_river()
+	save_glb(OUT / "terreno.glb", [("Terreno-col", terrain, True), ("Strade", roads, True), ("StradeCollisione-colonly", road_col, False), ("Torrente", river, True)], PALETTE_URI)
 	print(f"terreno.glb: {terrain.triangle_count() + roads.triangle_count()} triangoli")
 
 
