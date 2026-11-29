@@ -48,6 +48,12 @@ L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compre
 | `casa_giocatore.glb` | Il giocatore | La casa della zia, in rovina: tetto bucato, finestre sbarrate, scuri rotti, edera |
 | `fontana.glb` | — | Fontana ottagonale della piazzetta con catino e quattro cannelle; nodo `Acqua` separato |
 
+## Paesaggio
+
+`tools/modelli/genera_paesaggio.py` crea in `assets/modelli/paesaggio/` quattro alberi (`abete_alto`, `abete_medio`, `abete_basso`, `larice` con i colori d'autunno) e `montagne.glb`, una corona di tre file di montagne tra 300 e 600 m (colline boscose, roccia, cime innevate).
+
+Gli alberi si spargono con il nodo `world/pineta.gd`: scegli i modelli, quanti alberi, l'anello in cui metterli e le radure da lasciare libere. Stesso seme = stesso bosco. Usa una MultiMesh (centinaia di alberi costano pochissimo) e un cilindro di collisione per tronco.
+
 Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6** (esegui la scena corrente): si gira a piedi come nel gioco.
 
 ## Prossimi modelli (in ordine di priorità)
@@ -55,7 +61,7 @@ Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6
 1. Osteria "Al Cervo" (con l'insegna) e il negozio, sulla piazzetta.
 2. Chiesetta di San Rocco con campanile.
 3. Arredi interni: tavolo, sedie, letto, stufa, credenza, camino (servono agli NPC per mangiare, dormire, lavarsi).
-4. Vegetazione: abeti e larici, cespugli, rocce, muretti a secco.
+4. Vegetazione: cespugli, rocce, muretti a secco (abeti, larici e montagne ci sono già).
 5. Ingresso della miniera, fermata della corriera, lampioni, panchine.
 6. Oggetti raccoglibili (frutta e verdura, attrezzi, armi) e la capra Ginevra.
 7. Varianti "ristrutturate" della casa della zia, legate ai lavori del giocatore.

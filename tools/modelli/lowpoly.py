@@ -61,6 +61,15 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("bianco", (245, 245, 240)),
 	("ruggine", (130, 66, 40)),
 	("ottone", (190, 156, 72)),
+	# vegetazione e montagne (aggiunti in fondo per non spostare le caselle)
+	("abete", (38, 70, 56)),
+	("abete_chiaro", (56, 92, 66)),
+	("larice", (200, 146, 52)),
+	("larice_scuro", (164, 104, 40)),
+	("corteccia", (84, 62, 50)),
+	("roccia_monte", (104, 112, 128)),
+	("roccia_monte_scura", (76, 84, 102)),
+	("prato_monte", (74, 96, 76)),
 ]
 GRID = 8  # caselle per lato
 CELL = 8  # pixel per casella
@@ -176,6 +185,30 @@ class Mesh:
 			poly.append((center[0] + math.cos(a) * radius, y0, center[2] + math.sin(a) * radius))
 		self.extrude(poly, (0, y1 - y0, 0), color)
 
+	def frustum(self, center, r0: float, r1: float, y0: float, y1: float, sides: int, color, rot: float = 0.0) -> None:
+		"""Tronco di cono (r1 = 0 per un cono) attorno all'asse Y."""
+		bot, top = [], []
+		for i in range(sides):
+			a = rot + math.tau * i / sides
+			c, s = math.cos(a), math.sin(a)
+			bot.append((center[0] + c * r0, y0, center[2] + s * r0))
+			top.append((center[0] + c * r1, y1, center[2] + s * r1))
+		self.face(list(reversed(bot)) if newell(bot)[1] > 0 else bot, color)
+		if r1 > 1e-4:
+			self.face(top if newell(top)[1] > 0 else list(reversed(top)), color)
+		for i in range(sides):
+			j = (i + 1) % sides
+			if r1 > 1e-4:
+				quad = [bot[i], bot[j], top[j], top[i]]
+			else:
+				quad = [bot[i], bot[j], (center[0], y1, center[2])]
+			# orienta verso l'esterno
+			mid = mul(add(bot[i], bot[j]), 0.5)
+			out = (mid[0] - center[0], 0.0, mid[2] - center[2])
+			if dot(newell(quad), out) < 0:
+				quad = list(reversed(quad))
+			self.face(quad, color)
+
 	def add_mesh(self, other: "Mesh", offset=(0, 0, 0), angle: float = 0.0) -> None:
 		for pts, name in other.faces:
 			self.faces.append(([add(rot_y(p, angle), offset) for p in pts], name))
@@ -251,7 +284,7 @@ def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool) ->
 	return prim
 
 
-def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]]) -> None:
+def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str = "palette.png") -> None:
 	"""nodes: (nome nodo, mesh, è_visibile). I nodi non visibili sono collisioni.
 
 	Godot riconosce il suffisso "-colonly" nel nome e crea un corpo statico
@@ -294,7 +327,7 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]]) -> None:
 		],
 		"textures": [{"sampler": 0, "source": 0}],
 		"samplers": [{"magFilter": 9728, "minFilter": 9728, "wrapS": 33071, "wrapT": 33071}],
-		"images": [{"uri": "palette.png"}],
+		"images": [{"uri": palette_uri}],
 		"accessors": w.accessors,
 		"bufferViews": w.views,
 		"buffers": [{"byteLength": len(w.bin)}],
