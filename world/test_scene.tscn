@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://world/place_marker.gd" id="1_place"]
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://actors/npc/npc.tscn" id="4_npc"]
 [ext_resource type="Resource" path="res://data/npcs/ernesto.tres" id="5_ernesto"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6_debug"]
+[ext_resource type="PackedScene" path="res://world/items/mela.tscn" id="7_mela"]
+[ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
+[ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="9_prompt"]
 
 [sub_resource type="StandardMaterial3D" id="mat_grass"]
 albedo_color = Color(0.3, 0.37, 0.27, 1)
@@ -361,9 +364,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.1, 6)
 definition = ExtResource("5_ernesto")
 
+[node name="Oggetti" type="Node3D" parent="."]
+
+[node name="Mela1" parent="Oggetti" instance=ExtResource("7_mela")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0.2, 8.0)
+
+[node name="Mela2" parent="Oggetti" instance=ExtResource("7_mela")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.2, 8.3)
+
+[node name="Mela3" parent="Oggetti" instance=ExtResource("7_mela")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, 8.5)
+
+[node name="Mela4" parent="Oggetti" instance=ExtResource("7_mela")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.2, 7.6)
+
+[node name="Legna1" parent="Oggetti" instance=ExtResource("8_legna")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -27.5, 0.2, -24.0)
+
+[node name="Legna2" parent="Oggetti" instance=ExtResource("8_legna")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -30.0, 0.2, -23.5)
+
+[node name="Legna3" parent="Oggetti" instance=ExtResource("8_legna")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -28.5, 0.2, -26.5)
+
+[node name="Legna4" parent="Oggetti" instance=ExtResource("8_legna")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -31.0, 0.2, -25.5)
+
+[node name="Legna5" parent="Oggetti" instance=ExtResource("8_legna")]
+transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -26.8, 0.2, -26.0)
+
 [node name="DebugOverlay" parent="." instance=ExtResource("6_debug")]
 
 [node name="Mirino" type="CanvasLayer" parent="."]
+script = ExtResource("9_prompt")
 
 [node name="Center" type="CenterContainer" parent="Mirino"]
 anchors_preset = 15
@@ -376,3 +409,18 @@ mouse_filter = 2
 [node name="Dot" type="Label" parent="Mirino/Center"]
 layout_mode = 2
 text = "+"
+
+[node name="Suggerimento" type="Label" parent="Mirino"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -120.0
+offset_right = 200.0
+offset_bottom = -90.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+horizontal_alignment = 1

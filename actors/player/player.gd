@@ -1,27 +1,24 @@
-extends CharacterBody3D
-## Controller in prima persona minimale: WASD, mouse, corsa, accovacciarsi,
-## salto e interazione (E) con tutto ciò che ha un metodo interact(player).
-## Esc libera il mouse, un clic lo ricattura.
+extends Character
+## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
+## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
+## Spazio saltare, E interagire/raccogliere, G posare, Esc libera il mouse.
+## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
 
-@export var walk_speed := 3.5
-@export var sprint_speed := 6.0
-@export var crouch_speed := 1.8
-@export var jump_velocity := 4.2
 @export var mouse_sensitivity := 0.0025
-@export var stand_height := 1.6
-@export var crouch_height := 1.0
+@export var stand_eye_height := 1.6
+@export var crouch_eye_height := 1.0
 
 @onready var head: Node3D = $Head
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 
-var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-var is_crouching := false
-
 
 func _ready() -> void:
+	super._ready()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Il raggio non deve colpire il proprio corpo.
+	interact_ray.add_exception(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -35,42 +32,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("interact"):
 		_try_interact()
+	elif event.is_action_pressed("drop"):
+		drop()
 
 
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-	elif Input.is_action_just_pressed("jump") and not is_crouching:
-		velocity.y = jump_velocity
-
-	is_crouching = Input.is_action_pressed("crouch")
-	var target_height := crouch_height if is_crouching else stand_height
-	head.position.y = move_toward(head.position.y, target_height, delta * 4.0)
-
-	var speed := walk_speed
-	if is_crouching:
-		speed = crouch_speed
-	elif Input.is_action_pressed("sprint"):
-		speed = sprint_speed
-
+	# Il cervello del giocatore: trasforma i tasti in intenzioni per Character.
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-	if direction != Vector3.ZERO:
-		velocity.x = direction.x * speed
-		velocity.z = direction.z * speed
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, speed)
-		velocity.z = move_toward(velocity.z, 0.0, speed)
-	move_and_slide()
-
-
-## Rumore che fa il giocatore (0..1): servirà alla percezione degli NPC.
-func noise_level() -> float:
-	if is_crouching:
-		return 0.2
-	if Input.is_action_pressed("sprint"):
-		return 1.0
-	return 0.5
+	move_input = transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
+	wants_sprint = Input.is_action_pressed("sprint")
+	wants_crouch = Input.is_action_pressed("crouch")
+	if Input.is_action_just_pressed("jump"):
+		jump()
+	super._physics_process(delta)
+	var eye := crouch_eye_height if is_crouching else stand_eye_height
+	if is_busy():
+		eye -= 0.35  # mentre raccoglie si china un po' anche la visuale
+	head.position.y = move_toward(head.position.y, eye, delta * 4.0)
 
 
 ## Ciò che il giocatore sta guardando (entro la portata del raggio), o null.

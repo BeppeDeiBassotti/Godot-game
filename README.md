@@ -21,7 +21,8 @@ Gioco in prima persona, low-poly, fatto con **Godot 4**. Una frazione di montagn
 | Shift | Correre |
 | Ctrl | Accovacciarsi |
 | Spazio | Saltare |
-| E | Interagire (prova con Ernesto) |
+| E | Interagire: parlare (prova con Ernesto) o raccogliere un oggetto |
+| G | Posare l'ultimo oggetto raccolto |
 | F3 | Mostra/nasconde la modalità debug |
 | Esc | Libera il mouse (clic per riprenderlo) |
 

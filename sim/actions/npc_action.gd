@@ -28,6 +28,16 @@ extends Resource
 ## Se falso, l'azione non si interrompe per parlare col giocatore (es. dormire).
 @export var interruptible: bool = true
 
+@export_group("Corpo")
+## Animazione del corpo mentre l'azione si svolge sul posto (vedi le animazioni
+## di actors/character/character_model.tscn): &"dormire", &"bere", &"lavarsi",
+## &"estirpare", &"intagliare", &"mangiare", &"seduto", &"parlare",
+## &"guardarsi_intorno", &"accovacciato", ... &"" = in piedi fermo.
+@export var animation: StringName = &""
+## Se non vuoto, arrivato sul posto l'NPC cerca lì vicino un oggetto di questo
+## tipo (es. &"legna") e lo raccoglie, con la stessa animazione del giocatore.
+@export var pick_up_item: StringName = &""
+
 
 func score(mind: NpcMind, ctx: WorldContext) -> float:
 	if target_tag != &"" and choose_target(mind, ctx) == &"":

@@ -1,0 +1,147 @@
+class_name CharacterModel
+extends Node3D
+## Il corpo visibile di un personaggio (giocatore o NPC): un omino low-poly a
+## parallelepipedi con le sue animazioni. Non decide nulla: Character gli dice
+## come si sta muovendo e lui sceglie l'animazione giusta.
+##
+## La scena character_model.tscn è generata da tools/build_character_model.gd,
+## ma si può aprire e ritoccare nell'editor (pannello Animazione in basso).
+
+## Tempo di dissolvenza tra un'animazione e l'altra (secondi).
+const BLEND := 0.2
+## Velocità (m/s) a cui le animazioni di camminata/corsa sono state create.
+const WALK_ANIM_SPEED := 1.6
+const RUN_ANIM_SPEED := 4.5
+const CROUCH_ANIM_SPEED := 1.0
+
+@export var skin_color := Color(0.87, 0.69, 0.56)
+@export var shirt_color := Color(0.36, 0.42, 0.33)
+@export var pants_color := Color(0.27, 0.24, 0.22)
+@export var hair_color := Color(0.25, 0.18, 0.12)
+@export var shoes_color := Color(0.18, 0.14, 0.11)
+## Per il giocatore: il corpo non si vede (la camera è dentro la testa) ma
+## proietta l'ombra.
+@export var shadow_only := false
+
+@onready var anim: AnimationPlayer = $AnimationPlayer
+## Dove compare l'oggetto impugnato.
+@onready var hand_socket: Node3D = $Hips/Spine/ShoulderR/ElbowR/Presa
+
+var _action := &""  # animazione "una tantum" in corso (es. raccogliere)
+var _held: Node3D
+
+
+func _ready() -> void:
+	apply_appearance(skin_color, shirt_color, pants_color, hair_color, shoes_color)
+	set_shadow_only(shadow_only)
+	anim.animation_finished.connect(_on_animation_finished)
+
+
+## Ricolora il corpo. Ogni pezzo ha il metadato "part" (skin/shirt/pants/hair/shoes).
+func apply_appearance(skin: Color, shirt: Color, pants: Color, hair: Color, shoes: Color) -> void:
+	skin_color = skin
+	shirt_color = shirt
+	pants_color = pants
+	hair_color = hair
+	shoes_color = shoes
+	var colors := {&"skin": skin, &"shirt": shirt, &"pants": pants, &"hair": hair, &"shoes": shoes}
+	var materials: Dictionary = {}
+	for mi in _meshes(self):
+		var part := StringName(mi.get_meta(&"part", &"skin"))
+		if not materials.has(part):
+			var m := StandardMaterial3D.new()
+			m.albedo_color = colors.get(part, skin)
+			m.roughness = 0.9
+			materials[part] = m
+		mi.material_override = materials[part]
+
+
+func set_shadow_only(value: bool) -> void:
+	shadow_only = value
+	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if value else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for mi in _meshes(self):
+		mi.cast_shadow = mode
+
+
+## Sceglie l'animazione in base al movimento. `activity` è l'animazione
+## dell'azione in corso (es. &"intagliare"), usata quando si sta fermi.
+func update_locomotion(speed: float, crouching: bool, on_floor: bool, vertical_speed: float, sprinting: bool, activity: StringName) -> void:
+	if _action != &"":
+		return
+	var target := &"fermo"
+	var scale := 1.0
+	if not on_floor:
+		target = &"salto" if vertical_speed > 0.0 else &"caduta"
+	elif speed > 0.15:
+		if crouching:
+			target = &"accovacciato_cammina"
+			scale = speed / CROUCH_ANIM_SPEED
+		elif sprinting and speed > WALK_ANIM_SPEED * 1.5:
+			target = &"corsa"
+			scale = speed / RUN_ANIM_SPEED
+		else:
+			target = &"cammina"
+			scale = speed / WALK_ANIM_SPEED
+	elif crouching:
+		target = &"accovacciato"
+	elif activity != &"" and anim.has_animation(activity):
+		target = activity
+	_play(target, clampf(scale, 0.6, 2.5))
+
+
+## Animazione "una tantum" (es. &"raccogliere"): blocca le altre finché non finisce.
+## `speed` > 1 la accelera. Restituisce la durata reale in secondi.
+func play_action(action: StringName, speed: float = 1.0) -> float:
+	if not anim.has_animation(action):
+		push_warning("CharacterModel: animazione mancante %s" % action)
+		return 0.0
+	_action = action
+	anim.speed_scale = speed
+	anim.play(action, BLEND)
+	anim.seek(0.0, true)
+	return anim.get_animation(action).length / speed
+
+
+func is_playing_action() -> bool:
+	return _action != &""
+
+
+## Mostra in mano la scena di un oggetto (o niente, con null).
+func set_held_item(scene: PackedScene) -> void:
+	if _held != null:
+		_held.queue_free()
+		_held = null
+	if scene == null:
+		return
+	var node := scene.instantiate()
+	# In mano è solo un'immagine: niente fisica.
+	if node is RigidBody3D:
+		(node as RigidBody3D).freeze = true
+		(node as RigidBody3D).collision_layer = 0
+		(node as RigidBody3D).collision_mask = 0
+	if node is Node3D:
+		_held = node
+		hand_socket.add_child(_held)
+		for mi in _meshes(_held):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	else:
+		node.free()
+
+
+func _play(anim_name: StringName, scale: float) -> void:
+	if anim.assigned_animation != anim_name or not anim.is_playing() and anim.get_animation(anim_name).loop_mode != Animation.LOOP_NONE:
+		anim.play(anim_name, BLEND)
+	anim.speed_scale = scale
+
+
+func _on_animation_finished(anim_name: StringName) -> void:
+	if anim_name == _action:
+		_action = &""
+		anim.speed_scale = 1.0
+
+
+static func _meshes(root: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for child in root.find_children("*", "MeshInstance3D", true, false):
+		out.append(child as MeshInstance3D)
+	return out
