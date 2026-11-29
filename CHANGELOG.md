@@ -16,12 +16,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Nuovi bisogni (sete, igiene, divertimento, scopo), soddisfazione generale come umore, scelta della fonte d'acqua più vicina (casa, fontana, osteria aperta), interruzione per bisogni urgenti (PR #2).
 - Frasi di base comuni a tutti gli NPC più frasario per NPC, scelte per situazione, umore, ora e affetto (PR #2).
 - Un'animazione per ogni azione degli NPC (dormire, bere, lavarsi, orto, intagliare, mangiare, osteria, giro in piazza, stare seduto), colori e statura nella scheda `.tres` (PR #5).
-- Le chiacchiere col giocatore fanno salire l'affetto al massimo una volta all'ora di gioco: aprire il dialogo di continuo non serve più (PR #PRNUM).
+- Le chiacchiere col giocatore fanno salire l'affetto al massimo una volta all'ora di gioco: aprire il dialogo di continuo non serve più (PR #9).
 - Ernesto va nel bosco a prendere la legna solo se ne ha poca e la consuma intagliando; la catasta nel bosco si riforma (PR #7).
 
 ### Interazione
-- Dialogo a scelta multipla in stile gioco di ruolo: premendo E su un NPC il giocatore si ferma e lo guarda, in basso compare la finestra con la battuta dell'NPC e le risposte numerate (1–9 o clic, Esc chiude). Risposte in `data/dialogue/scelte_base.tres`: come va, cosa fa, novità (racconta le voci che conosce), domanda personale (serve affetto), insulto (ricordato e rinfacciato), arrivederci (PR #PRNUM).
-- Pannello di debug (F3) compatto all'avvio: orologio e una riga per NPC; F3 passa a dettagli completi e poi lo nasconde. Testo delle mani più piccolo che non esce dallo schermo (PR #PRNUM).
+- Dialogo a scelta multipla in stile gioco di ruolo: premendo E su un NPC il giocatore si ferma e lo guarda, in basso compare la finestra con la battuta dell'NPC e le risposte numerate (1–9 o clic, Esc chiude). Risposte in `data/dialogue/scelte_base.tres`: come va, cosa fa, novità (racconta le voci che conosce), domanda personale (serve affetto), insulto (ricordato e rinfacciato), arrivederci (PR #9).
+- Pannello di debug (F3) compatto all'avvio: orologio e una riga per NPC; F3 passa a dettagli completi e poi lo nasconde. Testo delle mani più piccolo che non esce dallo schermo (PR #9).
 - Base comune `Character` per giocatore e NPC: stesso corpo low-poly animato, stesse azioni fisiche, inventario a peso e posti; raccogliere (E) e posare (G) oggetti (PR #5).
 - Mani in prima persona: l'oggetto equipaggiato si vede e si usa; Q/rotellina per cambiarlo, clic per sparare, colpire o mangiare, R per ricaricare (anche aprendo una scatola di munizioni dall'inventario). Pistola e fucile funzionanti, con caricatore, ricarica, pallini e rinculo (PR #8).
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
