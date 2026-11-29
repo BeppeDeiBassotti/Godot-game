@@ -16,6 +16,9 @@ CELL = 8.0
 FLAT_R = 45.0  # raggio della conca piatta del paese
 ROAD_W = 4.0
 SEED = 1974
+RIVER_OFF = 48.0  # il torrente scorre sul fondovalle, 48 m a est della strada
+RIVER_DEPTH = 1.8
+RIVER_W = 5.0  # larghezza dell'acqua
 
 
 def _smooth(e0: float, e1: float, x):
@@ -72,7 +75,28 @@ def floor_y(z):
 	return np.where(z < 0, -z * 0.06, -z * 0.03) * _smooth(30.0, 120.0, np.abs(z))
 
 
+def river_x(z):
+	"""Centro del torrente: segue l'asse della valle, spostato a est."""
+	return valley_x(z) + RIVER_OFF
+
+
 def height(x, z):
+	"""Quota del terreno, con il letto del torrente scavato."""
+	return _base_height(x, z) - river_carve(x, z)
+
+
+def river_carve(x, z):
+	d = np.abs(np.asarray(x, dtype=float) - river_x(z))
+	return RIVER_DEPTH * (1.0 - _smooth(4.0, 9.0, d))
+
+
+def river_level(z):
+	"""Quota dell'acqua del torrente."""
+	z = np.asarray(z, dtype=float)
+	return _base_height(river_x(z), z) - 1.1
+
+
+def _base_height(x, z):
 	x = np.asarray(x, dtype=float)
 	z = np.asarray(z, dtype=float)
 	d = np.abs(x - valley_x(z))
@@ -140,6 +164,21 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 			roads.faces.append((pts, color))
 	_fix_up(roads)
 	return terrain, roads, road_col
+
+
+def build_river(step: float = 6.0) -> Mesh:
+	"""Superficie dell'acqua del torrente: una striscia che segue il fondovalle."""
+	water = Mesh()
+	half = RIVER_W / 2
+	zs = np.arange(-SIZE / 2 + 10, SIZE / 2 - 10, step)
+	pts = [(float(river_x(z)), float(river_level(z)), float(z)) for z in zs]
+	for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
+		dx, dz = x1 - x0, z1 - z0
+		length = math.hypot(dx, dz)
+		px, pz = -dz / length * half, dx / length * half
+		water.faces.append(([(x0 - px, y0, z0 - pz), (x0 + px, y0, z0 + pz), (x1 + px, y1, z1 + pz), (x1 - px, y1, z1 - pz)], "acqua_torrente"))
+	_fix_up(water)
+	return water
 
 
 def _fix_up(m: Mesh) -> None:
