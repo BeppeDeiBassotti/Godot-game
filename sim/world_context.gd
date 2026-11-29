@@ -12,6 +12,20 @@ var npc_positions: Dictionary = {}
 ## place_id -> PlaceInfo
 var places: Dictionary = {}
 var rng := RandomNumberGenerator.new()
+## place_id della casa -> Household (dispensa, luci, porta).
+var households: Dictionary = {}
+
+
+## 0 = lunedì ... 6 = domenica (vedi GameTime).
+func weekday() -> int:
+	return GameTime.weekday_of(day)
+
+
+func household_of(npc_id: StringName) -> Household:
+	for h: Household in households.values():
+		if h.owner_id == npc_id:
+			return h
+	return null
 
 
 ## Ore di gioco totali dall'inizio (come GameTime.total_hours).
