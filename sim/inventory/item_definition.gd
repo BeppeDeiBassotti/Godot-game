@@ -24,6 +24,10 @@ const ITEMS_DIR := "res://data/items/"
 @export var extra_slots: int = 0
 ## Peso in più (kg) che si può portare indossandolo.
 @export var extra_weight: float = 0.0
+@export_group("Chiave")
+## Se non è vuoto, l'oggetto è una chiave e apre la serratura con questo id
+## (vedi data/locks/ e LockRegistry). Più copie = più ItemInstance dello stesso tipo.
+@export var opens_lock: StringName = &""
 
 static var _catalog: Dictionary = {}  # StringName -> ItemDefinition
 
@@ -35,6 +39,20 @@ func has_tag(tag: StringName) -> bool:
 ## Vero se si indossa sulla schiena (uno zaino, una gerla...).
 func is_backpack() -> bool:
 	return extra_slots > 0 or extra_weight > 0.0
+
+
+## Vero se è una chiave (apre una serratura).
+func is_key() -> bool:
+	return opens_lock != &""
+
+
+## Tutti i tipi di data/items/.
+static func all() -> Array[ItemDefinition]:
+	find(&"")  # riempie il catalogo
+	var out: Array[ItemDefinition] = []
+	for def: ItemDefinition in _catalog.values():
+		out.append(def)
+	return out
 
 
 ## Trova un tipo per id cercandolo in data/items/ (null se non esiste).

@@ -17,6 +17,7 @@ func _ready() -> void:
 		var c := _player as Character
 		c.picked_up.connect(func(item: ItemInstance) -> void: _show("Hai raccolto: %s" % item.display_name))
 		c.dropped.connect(func(item: ItemInstance) -> void: _show("Hai posato: %s" % item.display_name))
+		c.lock_message.connect(func(text: String) -> void: _show(text, 3.5))
 
 
 func _process(delta: float) -> void:
@@ -37,8 +38,12 @@ func _process(delta: float) -> void:
 		hint.text = target.interaction_hint()
 	elif target != null and target.has_method("interact"):
 		hint.text = "E: parla"
+	if target != null and _player is Character:
+		var lock_text := (_player as Character).lock_hint(target)
+		if lock_text != "":
+			hint.text = lock_text if hint.text == "" else "%s   ·   %s" % [hint.text, lock_text]
 
 
-func _show(text: String) -> void:
+func _show(text: String, seconds := MESSAGE_SECONDS) -> void:
 	_message = text
-	_message_left = MESSAGE_SECONDS
+	_message_left = seconds

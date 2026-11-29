@@ -7,6 +7,10 @@ extends CanvasLayer
 ##
 ## Comandi: Tab o Esc chiude · clic su una casella la seleziona · tasto destro la
 ## mette nella mano principale · i pulsanti in basso fanno il resto.
+##
+## Aperta da un contenitore (open_container, chiamata da Player.show_container)
+## mostra a destra anche le sue caselle: si prende e si mette dentro.
+## "Esamina" apre la vista 3D dell'oggetto (ItemInspector).
 
 const LOCK_SOURCE := &"inventario"
 const CELL_SIZE := Vector2(68, 68)
@@ -60,6 +64,20 @@ var _btn_off: Button
 var _btn_back: Button
 var _btn_drop: Button
 var _status_left := 0.0
+var _title: Label
+var _btn_take: Button
+var _btn_put: Button
+var _btn_inspect: Button
+var _btn_copy: Button
+var _inspector: ItemInspector
+## Contenitore aperto (comodino, baule...) o null.
+var _container: Inventory
+var _container_title := ""
+var _selected_in_container := false
+var _container_box: VBoxContainer
+var _container_label: Label
+var _container_grid: GridContainer
+var _container_capacity: Label
 
 
 func _ready() -> void:
@@ -77,7 +95,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"inventory"):
+	if is_open and _inspector.visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"inventory")):
+		_inspector.close()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"inventory"):
 		toggle()
 		get_viewport().set_input_as_handled()
 	elif is_open and event.is_action_pressed(&"ui_cancel"):
@@ -105,17 +126,43 @@ func open() -> void:
 		character.equipment_changed.connect(_on_equipment_changed)
 	if character.has_method("lock_controls"):
 		character.lock_controls(LOCK_SOURCE, true)
+	_title.text = "Inventario" if _container == null else "Inventario  ·  %s" % _container_title
+	_container_box.visible = _container != null
 	_refresh()
+
+
+## Apre l'inventario affiancato a un contenitore (comodino, baule, frigo...).
+func open_container(inventory: Inventory, title: String) -> void:
+	if is_open:
+		close()
+	_container = inventory
+	_container_title = title
+	if not _container.changed.is_connected(_refresh):
+		_container.changed.connect(_refresh)
+	open()
+	if not is_open:
+		_forget_container()
 
 
 func close() -> void:
 	is_open = false
 	_root.visible = false
+	_inspector.close()
+	_forget_container()
 	if character != null and character.has_method("lock_controls"):
 		character.lock_controls(LOCK_SOURCE, false)
 
 
 # --- Costruzione dell'interfaccia --------------------------------------------
+
+func _forget_container() -> void:
+	if _container != null and _container.changed.is_connected(_refresh):
+		_container.changed.disconnect(_refresh)
+	_container = null
+	if _selected_in_container:
+		_selected = null
+		_selected_in_container = false
+
 
 func _build() -> void:
 	_root = Control.new()
@@ -144,10 +191,10 @@ func _build() -> void:
 	main.add_theme_constant_override("separation", 10)
 	panel.add_child(main)
 
-	var title := Label.new()
-	title.text = "Inventario"
-	title.add_theme_font_size_override("font_size", 20)
-	main.add_child(title)
+	_title = Label.new()
+	_title.text = "Inventario"
+	_title.add_theme_font_size_override("font_size", 20)
+	main.add_child(_title)
 
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 16)
@@ -191,6 +238,21 @@ func _build() -> void:
 	_hint_backpack.add_theme_font_size_override("font_size", 13)
 	right.add_child(_hint_backpack)
 
+	# Colonna del contenitore aperto (nascosta se non c'è).
+	_container_box = VBoxContainer.new()
+	_container_box.add_theme_constant_override("separation", 6)
+	body.add_child(_container_box)
+	_container_label = Label.new()
+	_container_label.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+	_container_box.add_child(_container_label)
+	_container_grid = GridContainer.new()
+	_container_grid.columns = 4
+	_container_grid.add_theme_constant_override("h_separation", 4)
+	_container_grid.add_theme_constant_override("v_separation", 4)
+	_container_box.add_child(_container_grid)
+	_container_capacity = Label.new()
+	_container_box.add_child(_container_capacity)
+
 	main.add_child(HSeparator.new())
 
 	# Dettaglio dell'oggetto selezionato e azioni.
@@ -210,15 +272,22 @@ func _build() -> void:
 	_btn_off = _action_button(actions, "In mano (secondaria)", _on_off_pressed)
 	_btn_back = _action_button(actions, "Indossa", _on_back_pressed)
 	_btn_drop = _action_button(actions, "Posa a terra", _on_drop_pressed)
+	_btn_take = _action_button(actions, "Prendi", func() -> void: _take(_selected))
+	_btn_put = _action_button(actions, "Metti dentro", func() -> void: _put(_selected))
+	_btn_inspect = _action_button(actions, "Esamina", _on_inspect_pressed)
+	_btn_copy = _action_button(actions, "Fai una copia", _on_copy_pressed)
 
 	_status = Label.new()
 	_status.add_theme_color_override("font_color", Color(1.0, 0.75, 0.4))
 	main.add_child(_status)
 	var help := Label.new()
-	help.text = "Tab o Esc: chiudi  ·  clic: seleziona  ·  tasto destro: in mano"
+	help.text = "Tab o Esc: chiudi  ·  clic: seleziona  ·  tasto destro: in mano (o prendi dal contenitore)  ·  Esamina: vista 3D"
 	help.add_theme_font_size_override("font_size", 12)
 	help.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
 	main.add_child(help)
+
+	_inspector = ItemInspector.new()
+	_root.add_child(_inspector)
 
 
 func _action_button(parent: Control, text: String, callback: Callable) -> Button:
@@ -235,8 +304,9 @@ func _refresh() -> void:
 	if not is_open or character == null or character.agent == null:
 		return
 	var inv := character.inventory
-	if _selected != null and not inv.has(_selected):
+	if _selected != null and not (_container.has(_selected) if _selected_in_container and _container != null else inv.has(_selected)):
 		_selected = null
+		_selected_in_container = false
 	# Caselle: una per posto disponibile, piene o vuote.
 	for child in _grid.get_children():
 		child.queue_free()
@@ -253,10 +323,18 @@ func _refresh() -> void:
 	_weight_bar.value = inv.total_weight()
 	_capacity_label.text = "%d / %d caselle   ·   %.1f / %.0f kg" % [inv.items.size(), inv.max_slots, inv.total_weight(), inv.max_weight]
 	_hint_backpack.visible = character.agent.equipped_in(AgentState.SLOT_BACK) == null
+	if _container != null:
+		for child in _container_grid.get_children():
+			child.queue_free()
+		for i in maxi(_container.max_slots, _container.items.size()):
+			var item: ItemInstance = _container.items[i] if i < _container.items.size() else null
+			_container_grid.add_child(_make_cell(item, true))
+		_container_label.text = _container_title
+		_container_capacity.text = "%d / %d caselle" % [_container.items.size(), _container.max_slots]
 	_refresh_detail()
 
 
-func _make_cell(item: ItemInstance) -> Button:
+func _make_cell(item: ItemInstance, in_container := false) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = CELL_SIZE
 	b.clip_text = true
@@ -273,13 +351,13 @@ func _make_cell(item: ItemInstance) -> Button:
 		style.bg_color = _color_for(item)
 		b.text = item.display_name
 		b.tooltip_text = "%s (%.1f kg)" % [item.display_name, item.weight]
-		var slot := character.slot_of(item)
+		var slot := character.slot_of(item) if not in_container else &""
 		if slot != &"":
 			style.border_color = SLOT_COLORS[slot]
 		if item == _selected:
 			style.border_color = Color.WHITE
 			style.set_border_width_all(3)
-		b.gui_input.connect(_on_cell_input.bind(item))
+		b.gui_input.connect(_on_cell_input.bind(item, in_container))
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var st := style.duplicate() as StyleBoxFlat
 		if state == "hover" and item != null:
@@ -300,16 +378,24 @@ func _color_for(item: ItemInstance) -> Color:
 func _refresh_detail() -> void:
 	var item := _selected
 	var has_item := item != null
+	var mine := not _selected_in_container
 	_btn_main.disabled = not has_item
 	_btn_off.disabled = not has_item
 	_btn_drop.disabled = not has_item
-	_btn_back.visible = has_item and item.definition != null and item.definition.is_backpack()
+	_btn_main.visible = mine
+	_btn_off.visible = mine
+	_btn_drop.visible = mine
+	_btn_take.visible = has_item and not mine
+	_btn_put.visible = has_item and mine and _container != null
+	_btn_inspect.disabled = not has_item or item.definition == null or item.definition.scene_path == ""
+	_btn_back.visible = has_item and mine and item.definition != null and item.definition.is_backpack()
+	_btn_copy.visible = has_item and mine and item.definition != null and item.definition.is_key() and character.can_copy_keys_here()
 	if not has_item:
 		_detail_title.text = "Nessun oggetto selezionato"
 		_detail_text.text = "Clicca una casella per vedere l'oggetto e decidere cosa farne."
 		return
-	var slot := character.slot_of(item)
-	var where := " — %s" % SLOT_WHERE[slot] if slot != &"" else ""
+	var slot := character.slot_of(item) if mine else &""
+	var where := " — %s" % SLOT_WHERE[slot] if slot != &"" else (" — in %s" % _container_title.to_lower() if not mine else "")
 	_detail_title.text = "%s%s" % [item.display_name, where]
 	var lines: PackedStringArray = []
 	if item.definition != null and item.definition.description != "":
@@ -317,6 +403,10 @@ func _refresh_detail() -> void:
 	lines.append("Peso %.1f kg" % item.weight)
 	if item.definition != null and item.definition.is_backpack():
 		lines.append("Indossato dà +%d caselle e +%.0f kg." % [item.definition.extra_slots, item.definition.extra_weight])
+	if item.definition != null and item.definition.is_key():
+		lines.append("Tienila addosso e premi F guardando la porta per chiudere o aprire a chiave. Il fabbro ne fa le copie.")
+	elif LockRules.pick_skill(item) > 0.0 or LockRules.force_power(item) > 0.0:
+		lines.append("In mano, col tasto F su una serratura chiusa: %s." % ("prova a scassinarla" if LockRules.pick_skill(item) > 0.0 else "la forza, ma fa molto rumore"))
 	if item.owner_id != &"" and item.owner_id != character.character_id:
 		lines.append("Non è tuo: appartiene a %s." % String(item.owner_id).capitalize())
 	_detail_text.text = "   ".join(lines)
@@ -332,22 +422,65 @@ func _show_status(text: String) -> void:
 
 # --- Azioni -------------------------------------------------------------------
 
-func _on_cell_input(event: InputEvent, item: ItemInstance) -> void:
+func _on_cell_input(event: InputEvent, item: ItemInstance, in_container: bool) -> void:
 	if not (event is InputEventMouseButton and event.pressed):
 		return
 	var mb := event as InputEventMouseButton
 	if mb.button_index == MOUSE_BUTTON_LEFT:
 		_selected = item
+		_selected_in_container = in_container
 		_refresh()
 	elif mb.button_index == MOUSE_BUTTON_RIGHT:
 		_selected = item
-		_toggle_slot(item, AgentState.SLOT_MAIN)
+		_selected_in_container = in_container
+		if in_container:
+			_take(item)
+		else:
+			_toggle_slot(item, AgentState.SLOT_MAIN)
+
+
+## Dal contenitore all'inventario.
+func _take(item: ItemInstance) -> void:
+	if item == null or _container == null:
+		return
+	if Inventory.transfer(item, _container, character.inventory, character.character_id, character._game_hour()):
+		_selected_in_container = false
+		if item.definition != null and item.definition.is_backpack() and character.agent.equipped_in(AgentState.SLOT_BACK) == null:
+			character.equip(item, AgentState.SLOT_BACK)
+	else:
+		_show_status("Non ci sta: posa qualcosa o trova uno zaino.")
+	_refresh()
+
+
+## Dall'inventario al contenitore.
+func _put(item: ItemInstance) -> void:
+	if item == null or _container == null:
+		return
+	if Inventory.transfer(item, character.inventory, _container, character.character_id, character._game_hour()):
+		_selected_in_container = true
+	elif not character.inventory.can_remove(item):
+		_show_status("Senza zaino non ci sta tutto: posa prima qualcosa.")
+	else:
+		_show_status("Dentro non c'è più posto.")
+	_refresh()
+
+
+func _on_copy_pressed() -> void:
+	if character.copy_key(_selected) == null:
+		_show_status("Non c'è posto per la copia.")
+	_refresh()
+
+
+func _on_inspect_pressed() -> void:
+	if _selected != null and _selected.definition != null:
+		_inspector.show_item(_selected.definition)
 
 
 func _on_slot_pressed(slot: StringName) -> void:
 	var item := character.agent.equipped_in(slot)
 	if item != null:
 		_selected = item
+		_selected_in_container = false
 		_refresh()
 
 
