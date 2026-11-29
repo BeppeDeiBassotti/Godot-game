@@ -15,4 +15,5 @@ wander_radius = 6.0
 owner_id = &"ottavio"
 sleep_from = 23
 sleep_to = 6
+sound = &"cane"
 loot = {"collare": 1}

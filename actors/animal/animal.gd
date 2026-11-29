@@ -21,6 +21,7 @@ var _last_attacker: Node3D
 var _dig_left := 0.0
 var _hours_since_dig := 0.0
 var _label: Label3D
+var _sound_left := 0.0
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -128,8 +129,21 @@ func _think() -> void:
 	var owner_pos: Variant = _owner_node.global_position if is_instance_valid(_owner_node) else null
 	if brain.mode == AnimalBrain.Mode.CHARGE and _last_attacker != null:
 		threat = _last_attacker.global_position
+	var before := brain.mode
 	brain.think(global_position, threat, owner_pos, NatureWorld.hour(), NatureWorld.now(),
 		think_interval, _rng)
+	# un verso ogni tanto, e subito quando si spaventa
+	_sound_left -= think_interval
+	var scared := brain.mode == AnimalBrain.Mode.FLEE and before != AnimalBrain.Mode.FLEE
+	if brain.mode != AnimalBrain.Mode.SLEEP and (_sound_left <= 0.0 or scared):
+		_sound_left = _rng.randf_range(20.0, 60.0)
+		_play_sound()
+
+
+func _play_sound() -> void:
+	var audio := get_node_or_null(^"/root/Audio")
+	if audio != null and definition.sound != &"":
+		audio.play_at(definition.sound, global_position + Vector3.UP * definition.body_size.y * 0.7)
 
 
 func _find_owner() -> Node3D:

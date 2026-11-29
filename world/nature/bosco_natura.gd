@@ -66,8 +66,10 @@ func _ground(pos: Vector3) -> Variant:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return null
+	# solo sul terreno (il corpo statico del .glb sta sotto il nodo "Terreno"), non sulle strade
 	var n := String(hit.collider.name)
-	if n.contains("Strade") or not (n.contains("Terreno") or n.contains("terreno")):
+	var parent := String(hit.collider.get_parent().name)
+	if n.contains("Strade") or not (n.contains("Terreno") or parent.contains("Terreno")):
 		return null
 	if hit.normal.angle_to(Vector3.UP) > deg_to_rad(max_slope_deg):
 		return null

@@ -58,29 +58,29 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75, 0, 125)
 definition = ExtResource("7_lepre")
 
 [node name="Mucca1" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, 60)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 0, 58)
 definition = ExtResource("9_mucca")
 
 [node name="Mucca2" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66, 0, 64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69, 0, 62)
 definition = ExtResource("9_mucca")
 
 [node name="Mucca3" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, 64)
 definition = ExtResource("9_mucca")
 
 [node name="Mucca4" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, 68)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 57)
 definition = ExtResource("9_mucca")
 
 [node name="Capra1" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, 38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 66)
 definition = ExtResource("4_capra")
 
 [node name="Capra2" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, 0, 44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67, 0, 64)
 definition = ExtResource("4_capra")
 
 [node name="Capra3" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 60)
 definition = ExtResource("4_capra")

@@ -16,4 +16,5 @@ owner_id = &"ernesto"
 sleep_from = 21
 sleep_to = 6
 truffle_finder = true
+sound = &"maiale"
 loot = {"carne_cruda": 5}

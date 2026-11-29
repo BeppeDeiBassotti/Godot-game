@@ -17,4 +17,5 @@ sleep_from = 9
 sleep_to = 17
 charges_when_hurt = true
 charge_damage = 20.0
+sound = &"cinghiale"
 loot = {"carne_cruda": 4, "zanna_di_cinghiale": 2}

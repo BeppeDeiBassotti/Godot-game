@@ -8,6 +8,14 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Natura
+- Funghi del Piemonte: 26 specie con nome "Nome scientifico - nome comune" (porcini edulis, pinophilus, aestivalis e il rarissimo aereus, ovolo buono e malefico, tignose, psilocibe, steccherino, gallinaccio, boleto baio, tre porcinelli, grifola, laricino, mazza di tamburo, porcino malefico, chiodino e falso chiodino, trombetta dei morti, cortinario orellano, porcino amaro, colombina rossa, falso tartufo). Nascono per mese, quota, alberi ospiti, vicinanza al torrente e pascoli concimati, e marciscono dopo tre giorni (`data/natura/`, `sim/nature/`) (PR #N).
+- Mangiare funghi ha conseguenze: tossici e allucinogeni deformano la vista, i mortali (Amanita phalloides, Cortinarius orellanus) colpiscono dopo ore o giorni e uccidono; ci si risveglia malconci (PR #N).
+- Castagne sotto i castagni, mirtilli sotto le conifere, fragoline, genziana, stella alpina, arnica e rododendro in quota (PR #N).
+- Animali: cinghiali (caricano se feriti), lepri, il gatto della piazza, il cane di Ottavio, mucche e capre nel recinto della cascina; scappano, gironzolano, dormono, fanno il loro verso e lasciano bottino (carne, zanne, pelle, collare) (PR #N).
+- Il maiale di Ernesto lo segue e raspa la terra dove c'è il tartufo bianco (Tuber magnatum): l'unico modo di trovarlo (PR #N).
+- Pannello F3 completo: mese, com'è il posto dove sei, cosa ci può nascere adesso, la tua salute (PR #N).
+
 ### Audio
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 

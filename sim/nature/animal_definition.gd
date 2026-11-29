@@ -29,6 +29,9 @@ extends Resource
 ## Se vero cerca tartufi dove ce ne sono (il maiale di Ernesto).
 @export var truffle_finder: bool = false
 
+## Verso (id di autoload/audio.gd, docs/AUDIO.md). &"" = muto.
+@export var sound: StringName = &""
+
 @export_group("Bottino")
 ## Cosa lascia se muore: item_id -> quanti.
 @export var loot: Dictionary = {}
