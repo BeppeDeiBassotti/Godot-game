@@ -46,7 +46,11 @@ L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compre
 | `casa_giulia.glb` | Giulia | Casa walser del nonno: base in pietra, tronchi scuri, pertiche per il fieno, pannello solare e antenna |
 | `casa_ottavio.glb` | Ottavio | Stalla in pietra con abitazione sopra, rascard su "funghi" di pietra, recinto delle capre, fieno |
 | `casa_giocatore.glb` | Il giocatore | La casa della zia, in rovina: tetto bucato, finestre sbarrate, scuri rotti, edera |
+| `osteria.glb` | Rosa (ci lavora) | Osteria "Al Cervo": intonaco ocra, insegna con le corna, bancone con le bottiglie, tre tavolate, stufa |
+| `chiesa.glb` | Don Livio | Chiesetta bianca a navata unica, rosone, banchi, altare; campanile di pietra con campana e orologio |
 | `fontana.glb` | — | Fontana ottagonale della piazzetta con catino e quattro cannelle; nodo `Acqua` separato |
+
+Dentro ogni casa `tools/modelli/arredo_interni.py` mette tavolo e panche, stufa, lavello con il rubinetto, e al piano di sopra letto e cassapanca (la casa della zia ha solo un tavolo). `arreda_casa()` restituisce anche i punti utili agli NPC (ingresso, centro della stanza, lavello, letto), che il generatore del paese usa per i luoghi.
 
 ## Paesaggio
 
@@ -55,11 +59,23 @@ L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compre
 - `terreno.glb`: la valle, 1 × 1 km. Il paese sta in una conca piatta (raggio 45 m), i versanti salgono subito fino a 200–300 m con roccia e neve in cima. Una strada arriva da sud e una riparte verso nord lungo il fondovalle (per ora non portano da nessuna parte). Contiene anche la piazza lastricata. La logica è in `tools/modelli/terreno.py` (rumore deterministico: stesso seme, stessa valle). Il nodo `Terreno-col` ha la collisione esatta, quindi ci si cammina sopra.
 - `montagne.glb`: cime innevate di sfondo, tra 1 e 1,6 km.
 - alberi: `abete_alto`, `abete_medio`, `abete_basso`, `larice` (giallo d'autunno).
-- arredo: `panchina`, `lampione`, `fioriera`, `tiglio` (l'albero della piazza), `bacheca` (per avvisi e biglietti), `carretto`, `botte`, `cartello`.
+- arredo: `panchina`, `lampione`, `fioriera`, `tiglio` (l'albero della piazza), `bacheca` (per avvisi e biglietti), `carretto`, `botte`, `cartello`, `fermata` (palo della corriera con panchina) e `miniera` (sperone di roccia con il portale sbarrato, binari e carrello).
 
 Gli alberi si spargono con il nodo `world/pineta.gd`: scegli i modelli, quanti alberi e l'anello in cui metterli. Ogni albero si appoggia al terreno con un raggio verso il basso e salta strade, pendii troppo ripidi e quote sopra il limite del bosco. Stesso seme = stesso bosco. Usa una MultiMesh (migliaia di alberi costano pochissimo) e un cilindro di collisione per tronco.
 
 Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6** (esegui la scena corrente): si gira a piedi come nel gioco.
+
+## Il paese montato: `world/paese.tscn`
+
+`tools/modelli/genera_paese.py` scrive `world/paese.tscn`, che la scena di gioco (`world/test_scene.tscn`) istanzia:
+
+- **`Navigazione`** (NavigationRegion3D con `world/navigazione.gd`): terreno, fontana, edifici, arredo e pineta. All'avvio cuoce la navmesh dalle loro collisioni (circa 1 secondo), così gli NPC girano attorno alle case ed entrano dalle porte.
+- **`Montagne`** di sfondo.
+- **`Luoghi`**: i `Marker3D` con `place_marker.gd`. `piazzetta` (fontana, acqua), `osteria` (al bancone, acqua, 11–24), `chiesa`, una per ogni casa (al centro della stanza; quella di Ernesto davanti al lavello, con l'acqua), `stalla` (davanti al recinto delle capre), `bosco`, `miniera`, `fermata`.
+
+Gli edifici stanno in cerchio attorno alla fontana e la guardano; le strade passano libere a sud e a nord. Per spostare un edificio cambia `LAYOUT` in cima allo script e rilancialo: i luoghi lo seguono. Rigenerare **sovrascrive** le modifiche fatte a mano a `paese.tscn`.
+
+Ordine per rigenerare tutto: `genera_case.py`, `genera_paesaggio.py`, `genera_paese.py`.
 
 ## Oggetti raccoglibili e armi
 
@@ -92,10 +108,8 @@ Per provarli apri `res://world/anteprima_oggetti.tscn` e premi **F6**: tavoli co
 
 ## Prossimi modelli (in ordine di priorità)
 
-1. Osteria "Al Cervo" (con l'insegna) e il negozio, sulla piazzetta.
-2. Chiesetta di San Rocco con campanile.
-3. Arredi interni: tavolo, sedie, letto, stufa, credenza, camino (servono agli NPC per mangiare, dormire, lavarsi).
-4. Vegetazione: cespugli, rocce, muretti a secco lungo le strade.
-5. Ingresso della miniera, fermata della corriera, lampioni, panchine.
-6. La capra Ginevra e gli oggetti della trama (la lampada con il nome inciso, lettere, chiavi).
-7. Varianti "ristrutturate" della casa della zia, legate ai lavori del giocatore.
+1. Il negozio sulla piazzetta e lo zaino (modello vero per `data/items/zaino.tres`).
+2. Vegetazione: cespugli, rocce, muretti a secco lungo le strade.
+3. Più arredi interni: credenza, camino, sedie, il tavolo di Ernesto all'osteria.
+4. La capra Ginevra e gli oggetti della trama (la lampada con il nome inciso, lettere, chiavi).
+5. Varianti "ristrutturate" della casa della zia, legate ai lavori del giocatore.

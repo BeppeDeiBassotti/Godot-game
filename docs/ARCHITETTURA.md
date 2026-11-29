@@ -129,7 +129,8 @@ Sono generati da uno strumento: `assets/modelli/*.glb` (da `tools/modelli/*.py`)
 
 - Un luogo = `Marker3D` + `world/place_marker.gd` (`place_id`, `tags`, orari).
 - Un oggetto raccoglibile = scena con `RigidBody3D` + `world/items/pickup.gd`.
-- Un edificio = istanza del `.glb` (che ha già la sua collisione) + i `Marker3D` dei luoghi che offre (letto, tavolo, fontanella), così gli NPC sanno dove andare.
+- Un edificio = istanza del `.glb` (che ha già la sua collisione) + i `Marker3D` dei luoghi che offre (letto, tavolo, fontanella), così gli NPC sanno dove andare. Nel paese lo fa `tools/modelli/genera_paese.py`: i punti interni vengono da `arreda_casa()` e seguono la casa se la sposti.
+- Ogni cosa con una collisione statica che gli NPC devono aggirare va **sotto il nodo `Navigazione`** di `world/paese.tscn`: la navmesh si cuoce da lì all'avvio.
 
 Niente logica di gioco dentro i modelli importati.
 
@@ -185,6 +186,5 @@ Problemi trovati nella revisione del 29/11/2026. Non bloccano le PR aperte, ma v
 | D6 | Il luogo dell'NPC viene dall'intenzione, non dalla posizione; un'azione senza luogo lo mette "da nessuna parte" | `actors/npc/npc.gd` | percezione, più NPC nello stesso luogo | R9 |
 | D8 | `relationship_with()` crea una relazione anche quando la si legge soltanto (es. per scegliere una frase) | `sim/npc_mind.gd` | salvataggio (relazioni vuote salvate per niente) | R7 |
 | D9 | L'id `&"player"` è ancora scritto a mano in alcuni file (usare `AgentState.PLAYER_ID`) | `player_talk.gd`, `dialogue_line.gd`, `debug_overlay.gd` | — (pulizia) | R7 |
-| D10 | Le case di PR #3 non sono ancora nella scena di gioco e non hanno i `Marker3D` dei luoghi interni | `world/` | NPC che entrano in casa | R13 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.

@@ -1,6 +1,5 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=14 format=3]
 
-[ext_resource type="Script" path="res://world/place_marker.gd" id="1_place"]
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://actors/npc/npc.tscn" id="4_npc"]
@@ -9,41 +8,14 @@
 [ext_resource type="PackedScene" path="res://assets/oggetti/mela.tscn" id="7_mela"]
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
 [ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="9_prompt"]
+[ext_resource type="PackedScene" path="res://world/paese.tscn" id="11_paese"]
 [ext_resource type="Script" path="res://world/items/item_spawner.gd" id="10_spawner"]
 
-[sub_resource type="StandardMaterial3D" id="mat_grass"]
-albedo_color = Color(0.3, 0.37, 0.27, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat_stone"]
-albedo_color = Color(0.45, 0.46, 0.47, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat_wall"]
-albedo_color = Color(0.6, 0.56, 0.5, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat_wood"]
-albedo_color = Color(0.45, 0.32, 0.22, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat_dark"]
-albedo_color = Color(0.12, 0.11, 0.1, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat_leaf"]
-albedo_color = Color(0.2, 0.33, 0.24, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat_roof"]
-albedo_color = Color(0.4, 0.22, 0.18, 1)
-roughness = 0.95
-
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.45, 0.55, 0.65, 1)
-sky_horizon_color = Color(0.72, 0.74, 0.74, 1)
+sky_top_color = Color(0.42, 0.54, 0.66, 1)
+sky_horizon_color = Color(0.74, 0.77, 0.78, 1)
 ground_bottom_color = Color(0.25, 0.27, 0.26, 1)
-ground_horizon_color = Color(0.72, 0.74, 0.74, 1)
+ground_horizon_color = Color(0.74, 0.77, 0.78, 1)
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
@@ -52,12 +24,13 @@ sky_material = SubResource("sky_mat")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
-ambient_light_energy = 0.4
+ambient_light_energy = 0.5
 tonemap_mode = 2
 fog_enabled = true
-fog_light_color = Color(0.55, 0.6, 0.64, 1)
-fog_density = 0.012
-fog_sky_affect = 0.4
+fog_light_color = Color(0.62, 0.67, 0.72, 1)
+fog_density = 0.0009
+fog_aerial_perspective = 0.4
+fog_sky_affect = 0.3
 
 [node name="TestScene" type="Node3D"]
 
@@ -67,302 +40,16 @@ environment = SubResource("env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 20, 0)
 shadow_enabled = true
+directional_shadow_max_distance = 150.0
 script = ExtResource("2_sun")
 
-[node name="Greybox" type="Node3D" parent="."]
-
-[node name="Terreno" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-use_collision = true
-size = Vector3(160, 1, 160)
-material = SubResource("mat_grass")
-
-[node name="Fontana" type="CSGCylinder3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-use_collision = true
-radius = 1.2
-height = 0.8
-sides = 8
-material = SubResource("mat_stone")
-
-[node name="Osteria" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 2.5, -4)
-use_collision = true
-size = Vector3(8, 5, 6)
-material = SubResource("mat_wall")
-
-[node name="OsteriaTetto" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.4, -4)
-use_collision = true
-size = Vector3(8.6, 0.8, 6.6)
-material = SubResource("mat_roof")
-
-[node name="Chiesetta" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3, -14)
-use_collision = true
-size = Vector3(6, 6, 10)
-material = SubResource("mat_wall")
-
-[node name="Campanile" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5.5, -7.5)
-use_collision = true
-size = Vector3(2, 11, 2)
-material = SubResource("mat_stone")
-
-[node name="CasaErnesto" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2, 8)
-use_collision = true
-size = Vector3(6, 4, 6)
-material = SubResource("mat_wall")
-
-[node name="CasaErnestoTetto" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 4.4, 8)
-use_collision = true
-size = Vector3(6.6, 0.8, 6.6)
-material = SubResource("mat_roof")
-
-[node name="CasaRosa" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, 12)
-use_collision = true
-size = Vector3(6, 4, 6)
-material = SubResource("mat_wall")
-
-[node name="CasaGiulia" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, 20)
-use_collision = true
-size = Vector3(6, 4, 6)
-material = SubResource("mat_wall")
-
-[node name="Stalla" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 2, 18)
-use_collision = true
-size = Vector3(8, 4, 6)
-material = SubResource("mat_wood")
-
-[node name="FermataCorriera" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 44)
-use_collision = true
-size = Vector3(0.2, 2.4, 0.2)
-material = SubResource("mat_wood")
-
-[node name="Roccia" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 4, -42)
-use_collision = true
-size = Vector3(14, 8, 6)
-material = SubResource("mat_stone")
-
-[node name="IngressoMiniera" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 1.5, -38.9)
-use_collision = true
-size = Vector3(3, 3, 0.2)
-material = SubResource("mat_dark")
-
-[node name="FontanellaErnesto" type="CSGBox3D" parent="Greybox"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.5, 10.2)
-use_collision = true
-size = Vector3(0.6, 1, 0.4)
-material = SubResource("mat_stone")
-
-[node name="Bosco" type="Node3D" parent="Greybox"]
-
-[node name="Albero1" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0.75, -20)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma1" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 3.5, -20)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Albero2" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 0.75, -24)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma2" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33, 3.5, -24)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Albero3" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0.75, -29)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma3" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 3.5, -29)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Albero4" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0.75, -30)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma4" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 3.5, -30)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Albero5" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0.75, -34)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma5" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 3.5, -34)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Albero6" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.75, -35)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma6" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 3.5, -35)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Albero7" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0.75, -22)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma7" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 3.5, -22)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Albero8" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.75, -26)
-use_collision = true
-radius = 0.25
-height = 1.5
-sides = 6
-material = SubResource("mat_wood")
-
-[node name="Chioma8" type="CSGCylinder3D" parent="Greybox/Bosco"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 3.5, -26)
-use_collision = true
-radius = 1.6
-height = 4.5
-sides = 6
-cone = true
-material = SubResource("mat_leaf")
-
-[node name="Luoghi" type="Node3D" parent="."]
-
-[node name="piazzetta" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
-script = ExtResource("1_place")
-place_id = &"piazzetta"
-tags = Array[StringName]([&"acqua"])
-
-[node name="osteria" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0.5)
-script = ExtResource("1_place")
-place_id = &"osteria"
-tags = Array[StringName]([&"acqua"])
-open_hour = 11.0
-close_hour = 24.0
-
-[node name="chiesa" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -8)
-script = ExtResource("1_place")
-place_id = &"chiesa"
-
-[node name="casa_ernesto" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0, 8)
-script = ExtResource("1_place")
-place_id = &"casa_ernesto"
-tags = Array[StringName]([&"acqua", &"casa"])
-
-[node name="casa_rosa" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 12)
-script = ExtResource("1_place")
-place_id = &"casa_rosa"
-
-[node name="casa_giulia" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 16.2)
-script = ExtResource("1_place")
-place_id = &"casa_giulia"
-
-[node name="stalla" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 14.2)
-script = ExtResource("1_place")
-place_id = &"stalla"
-
-[node name="bosco" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -25)
-script = ExtResource("1_place")
-place_id = &"bosco"
-
-[node name="miniera" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -37)
-script = ExtResource("1_place")
-place_id = &"miniera"
-
-[node name="fermata" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 43)
-script = ExtResource("1_place")
-place_id = &"fermata"
+[node name="Paese" parent="." instance=ExtResource("11_paese")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.1, 22)
 
 [node name="Ernesto" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.1, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.1, 7.5)
 definition = ExtResource("5_ernesto")
 
 [node name="Oggetti" type="Node3D" parent="."]
@@ -380,7 +67,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.2, 8.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.2, 7.6)
 
 [node name="CatastaBosco" type="Node3D" parent="Oggetti"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.5, 0, -24.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 0, -25.5)
 script = ExtResource("10_spawner")
 item_scene = ExtResource("8_legna")
 count = 4

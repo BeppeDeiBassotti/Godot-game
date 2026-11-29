@@ -1,14 +1,14 @@
 class_name TestPlaces
 extends RefCounted
-## Luoghi finti per i test, con le stesse posizioni della scena di prova.
+## Luoghi finti per i test, con le stesse posizioni della scena del paese (world/paese.tscn).
 
 
 static func village() -> Dictionary:
 	var list: Array[PlaceInfo] = [
-		PlaceInfo.create(&"casa_ernesto", Vector3(-10, 0, 8), [&"acqua", &"casa"]),
-		PlaceInfo.create(&"piazzetta", Vector3(2, 0, 2), [&"acqua"]),
-		PlaceInfo.create(&"osteria", Vector3(12, 0, 0.5), [&"acqua"], 11.0, 24.0),
-		PlaceInfo.create(&"bosco", Vector3(-29, 0, -25)),
+		PlaceInfo.create(&"casa_ernesto", Vector3(-16.3, 0, 11.5), [&"acqua", &"casa"]),
+		PlaceInfo.create(&"piazzetta", Vector3(0, 0, 2.8), [&"acqua"]),
+		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua"], 11.0, 24.0),
+		PlaceInfo.create(&"bosco", Vector3(-29.7, 0, -26.8)),
 	]
 	var d := {}
 	for p in list:
