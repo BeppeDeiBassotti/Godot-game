@@ -17,7 +17,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
-- Gli NPC non si incastrano più negli angoli delle case: all'avvio aspettano che la navmesh sia pronta, se restano bloccati ricalcolano il percorso e il loro corpo è un po' più snello della distanza che la navmesh tiene dai muri (PR #NN).
+- Gli NPC non si incastrano più negli angoli delle case: all'avvio aspettano che la navmesh sia pronta, se restano bloccati ricalcolano il percorso e il loro corpo è un po' più snello della distanza che la navmesh tiene dai muri (PR #12).
 - Gli NPC camminano sulla navmesh del paese, cotta all'avvio: girano attorno alle case ed entrano dalle porte (PR #11).
 - Nuovi bisogni (sete, igiene, divertimento, scopo), soddisfazione generale come umore, scelta della fonte d'acqua più vicina (casa, fontana, osteria aperta), interruzione per bisogni urgenti (PR #2).
 - Frasi di base comuni a tutti gli NPC più frasario per NPC, scelte per situazione, umore, ora e affetto (PR #2).
