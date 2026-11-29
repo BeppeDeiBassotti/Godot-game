@@ -1,0 +1,40 @@
+class_name RumorExchange
+extends RefCounted
+## Logica pura della propagazione delle voci tra due NPC che chiacchierano.
+## L'autoload RumorBus la chiama; i test la chiamano direttamente.
+
+## Probabilità base che un dettaglio si deformi a ogni passaggio.
+const BASE_DISTORTION := 0.15
+
+
+## `speaker` racconta a `listener` il ricordo più interessante che il listener
+## non conosce ancora. Restituisce il ricordo trasmesso, o null.
+static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator) -> Memory:
+	# Più socievole = più propenso a raccontare (Rosa quasi tutto, Ernesto quasi niente).
+	var willingness := speaker.personality.sociability / 100.0
+	if rng.randf() > willingness:
+		return null
+	for m in speaker.memory.most_interesting(5):
+		if listener.memory.knows(m.key()):
+			continue
+		# TODO(milestone 4): proteggere i propri segreti e le persone amate.
+		var distortion := BASE_DISTORTION * (0.5 + speaker.personality.impulsivity / 100.0)
+		var heard := m.retold(speaker.npc_id, distortion, rng)
+		# La fiducia nella fonte pesa sull'affidabilità percepita.
+		var trust := listener.relationship_with(speaker.npc_id).trust
+		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
+		listener.memory.add(heard)
+		return heard
+	return null
+
+
+## Una chiacchierata: ognuno può raccontare qualcosa all'altro.
+static func exchange(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator) -> Array[Memory]:
+	var told: Array[Memory] = []
+	for pair in [[a, b], [b, a]]:
+		var m := tell(pair[0], pair[1], rng)
+		if m != null:
+			told.append(m)
+	a.relationship_with(b.npc_id).adjust(1.0, 0.0)
+	b.relationship_with(a.npc_id).adjust(1.0, 0.0)
+	return told

@@ -1,0 +1,77 @@
+extends Node
+## Autoload "WorldState": registro di NPC, luoghi e indicatori del paese.
+## Fa anche i tick cognitivi degli NPC, sfalsati nel tempo.
+
+## Secondi reali tra due tick cognitivi di uno stesso NPC (sfalsati a caso).
+const TICK_MIN_SECONDS := 0.5
+const TICK_MAX_SECONDS := 2.0
+
+var minds: Dictionary = {}        # npc_id -> NpcMind
+var places: Dictionary = {}       # place_id -> Vector3
+var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
+var rng := RandomNumberGenerator.new()
+
+var _next_tick_in: Dictionary = {}     # npc_id -> secondi reali
+var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
+
+
+func register_place(place_id: StringName, position: Vector3) -> void:
+	places[place_id] = position
+
+
+func register_npc(mind: NpcMind) -> void:
+	minds[mind.npc_id] = mind
+	npc_places[mind.npc_id] = &""
+	_next_tick_in[mind.npc_id] = rng.randf_range(0.0, TICK_MAX_SECONDS)
+	_last_tick_hours[mind.npc_id] = GameClock.time.total_hours
+	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
+
+
+func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
+	npc_places[npc_id] = place_id
+
+
+func make_context() -> WorldContext:
+	var ctx := WorldContext.new()
+	ctx.day = GameClock.time.day()
+	ctx.hour = GameClock.time.hour()
+	ctx.npc_places = npc_places.duplicate()
+	ctx.rng = rng
+	return ctx
+
+
+func _process(delta: float) -> void:
+	if GameClock.paused:
+		return
+	for npc_id: StringName in minds:
+		_next_tick_in[npc_id] -= delta
+		if _next_tick_in[npc_id] > 0.0:
+			continue
+		_next_tick_in[npc_id] = rng.randf_range(TICK_MIN_SECONDS, TICK_MAX_SECONDS)
+		var now := GameClock.time.total_hours
+		var delta_hours: float = now - _last_tick_hours[npc_id]
+		_last_tick_hours[npc_id] = now
+		minds[npc_id].tick(delta_hours, make_context())
+
+
+# --- Indicatori del paese (vedi GDD, "Stati del paese") ---
+
+## Media dell'affetto tra NPC (-100..100).
+func cohesion() -> float:
+	var total := 0.0
+	var count := 0
+	for mind: NpcMind in minds.values():
+		for other: StringName in mind.relationships:
+			if minds.has(other):
+				total += mind.relationships[other].affection
+				count += 1
+	return total / count if count > 0 else 0.0
+
+
+## Somma dell'esposizione di tutti i segreti.
+func truth_emerged() -> float:
+	var total := 0.0
+	for mind: NpcMind in minds.values():
+		for s in mind.secrets:
+			total += s.exposure
+	return total

@@ -1,0 +1,39 @@
+extends CanvasLayer
+## Modalità debug (F3): orologio, bisogni, azione corrente e punteggi utility
+## di ogni NPC, più gli indicatori del paese. Solo per sviluppo.
+## TODO(milestone 2): grafo delle relazioni e memorie sopra la testa degli NPC.
+
+@onready var label: Label = $Panel/Label
+
+
+func _ready() -> void:
+	visible = OS.is_debug_build()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_debug"):
+		visible = not visible
+
+
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	var lines: PackedStringArray = []
+	lines.append("%s   (velocità x%.0f)" % [GameClock.time.formatted(), GameClock.speed])
+	lines.append("Coesione %.0f   Verità emersa %.0f" % [WorldState.cohesion(), WorldState.truth_emerged()])
+	for mind: NpcMind in WorldState.minds.values():
+		lines.append("")
+		var doing := mind.current.display_name if mind.current != null else "-"
+		lines.append("[%s] %s  @%s" % [mind.display_name, doing, WorldState.npc_places.get(mind.npc_id, &"")])
+		var needs: PackedStringArray = []
+		for n: Need in mind.needs.values():
+			needs.append("%s %.0f" % [n.id, n.value])
+		lines.append("  bisogni: " + ", ".join(needs))
+		var scores: PackedStringArray = []
+		for id: StringName in mind.last_scores:
+			scores.append("%s %.2f" % [id, mind.last_scores[id]])
+		lines.append("  utility: " + ", ".join(scores))
+		lines.append("  ricordi: %d" % mind.memory.memories.size())
+	lines.append("")
+	lines.append("F3 nascondi · Esc libera il mouse")
+	label.text = "\n".join(lines)

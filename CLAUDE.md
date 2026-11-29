@@ -1,0 +1,64 @@
+# CLAUDE.md — Pianvecchio
+
+Istruzioni per chi (umano o Claude) lavora su questo repository. Leggile prima di toccare il codice.
+
+## Il progetto
+
+Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una frazione di montagna del nord Italia (*Pianvecchio*). Pochi NPC (5) simulati in profondità: bisogni, Utility AI, memoria, relazioni, voci che si propagano deformandosi, segreti, storylet. Mondo in tempo reale, tono misterioso/assurdo, sandbox sociale.
+
+- **Design:** `docs/GDD.md` (esportato dal documento online, che resta la fonte di verità). Prima di implementare un sistema, rileggi la sezione corrispondente.
+- **Utente:** scrive in italiano ed è alle prime armi con GitHub. Rispondi e spiega in italiano, con istruzioni passo passo.
+
+## Versione e comandi
+
+- **Godot 4.3** (minimo). Il progetto si apre anche con 4.4+, che aggiornerà i file da solo: non committare aggiornamenti di formato non richiesti.
+- Prima esecuzione headless (genera la cache delle classi in `.godot/`):
+  `godot --headless --path . --import`
+- **Test:** `godot --headless --path . --script res://tests/run_tests.gd` (esce con 0 se tutto passa). La CI (`.github/workflows/tests.yml`) esegue lo stesso comando su ogni PR.
+- Avvio del gioco: `godot --path .` (scena principale `res://world/test_scene.tscn`).
+
+## Architettura (regola d'oro)
+
+**La simulazione vive in `sim/` ed è separata dalle scene.**
+
+| Cartella | Cosa contiene | Regole |
+| --- | --- | --- |
+| `sim/` | Logica pura: `NpcMind`, `Need`, `Memory`, `MemoryStore`, `Relationship`, `Secret`, `NpcAction`, `Consideration`, `Storylet`, `RumorExchange`, `DirectorLogic`, `GameTime`, `WorldContext` | Solo `RefCounted`/`Resource`. **Mai** `Node`, `get_tree()`, autoload o `randf()` globale: la casualità passa da `ctx.rng` / un `RandomNumberGenerator` passato come argomento, così i test sono deterministici. |
+| `autoload/` | `GameClock`, `WorldState`, `RumorBus`, `Director`, `SaveSystem` | Sottili: tengono lo stato condiviso, emettono segnali e chiamano la logica di `sim/`. Niente regole di gioco complesse qui. |
+| `actors/` | Corpi: `player/`, `npc/` (`npc.gd` legge `mind.current` e lo esegue) | Niente decisioni sociali: solo movimento, animazione, percezione, input. |
+| `data/` | `.tres` modificabili dall'editor: `npcs/*.tres` (`NpcDefinition`), `storylets/*.tres` | Contenuto, non codice. Un nuovo NPC = un nuovo `.tres`, non una nuova classe. |
+| `world/` | Scene di livello (`test_scene.tscn` greybox con CSG), `place_marker.gd`, `day_night.gd` | I luoghi si registrano con un `Marker3D` + `place_marker.gd` (`place_id`). |
+| `ui/` | `debug_overlay` (F3) e in futuro taccuino/dialoghi | La modalità debug è uno strumento di design: aggiornala quando aggiungi un sistema. |
+| `tests/` | `run_tests.gd` (runner), `test_case.gd` (base), `unit/test_*.gd` | Nessun addon. Ogni metodo `test_*` gira su un'istanza nuova. |
+| `docs/` | `GDD.md` e altra documentazione | |
+
+Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco) → `WorldState` fa i tick cognitivi sfalsati (0,5–2 s reali) di ogni `NpcMind` → il nodo `Npc` cammina verso `mind.current.target_place` e segnala l'arrivo con `WorldState.set_npc_place()` → `TalkAction` emette `talked_with` → `RumorBus.conversation()` → `RumorExchange.exchange()`. `Director` controlla gli storylet a ogni ora.
+
+## Convenzioni di codice
+
+- GDScript con **tipizzazione statica** ovunque (`var x: float`, `-> void`, `:=`). Indentazione con **tab**.
+- Nomi di classi, variabili e funzioni **in inglese** (`NpcMind`, `emotional_weight`); **commenti, docstring (`##`) e testi a schermo in italiano**.
+- Id di contenuto come `StringName` in minuscolo con underscore, in italiano: `&"ernesto"`, `&"casa_ernesto"`, `&"fame"`, `&"miniera_1974"`.
+- Le chiavi dei `Dictionary` letti da `.tres` possono arrivare come `String`: normalizza con `StringName(key)`.
+- Le risorse in `data/` sono modelli condivisi: una mente viva ne fa una copia (`NpcMind.from_definition()` duplica). Non modificare a runtime una risorsa caricata.
+- Lascia i punti non ancora fatti come `# TODO(milestone N): ...` con il numero della milestone del GDD.
+- Le azioni sono generiche e guidate dai dati (`NpcAction` con `target_place`, `satisfies`, `considerations`, `routine_bonus`). Crea una sottoclasse solo se serve un comportamento nuovo (come `TalkAction`).
+
+## Test
+
+- Ogni modifica a `sim/` deve avere o aggiornare un test in `tests/unit/`. Pattern: costruisci a mano `NpcMind` / `WorldContext`, usa `seeded_rng()`, simula ore di gioco con `mind.tick()`.
+- `test_ernesto_day.gd` simula due giornate di Ernesto: se cambi i parametri in `data/npcs/ernesto.tres`, rilancialo.
+- Prima di aprire una PR: import headless + test verdi. Se possibile carica anche la scena (`godot --headless --path . --quit-after 300`) per scoprire errori di parsing nelle scene. L'errore `Parameter "m" is null` da `mesh_get_surface_count` in headless è innocuo (CSG col renderer fittizio).
+
+## Lavorare con Git e le PR
+
+- Lavora su un branch, mai direttamente su `main`. Una PR per argomento.
+- Descrizione della PR **in italiano**, con una sezione "Come provarla" passo passo pensata per un principiante (aprire Godot, importare, premere Play, cosa guardare).
+- Non committare `.godot/` (è nel `.gitignore`).
+- Le scene `.tscn`/`.tres` si possono scrivere a mano, ma verifica sempre che Godot le carichi.
+
+## Stato attuale (aggiornalo quando cambia)
+
+- Milestone 1 (fondamenta) impostata: controller FPS, scena greybox, orologio, giorno/notte.
+- Milestone 2 avviata: Ernesto (`data/npcs/ernesto.tres`) con bisogni, utility e routine; cammina in linea retta (manca `NavigationAgent3D`).
+- Solo stub: percezione, compressione dei ricordi, deformazione dei dettagli delle voci, segreti dinamici, storylet concreti, salvataggio, taccuino, dialoghi.

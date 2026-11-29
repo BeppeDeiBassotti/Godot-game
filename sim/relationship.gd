@@ -1,0 +1,39 @@
+class_name Relationship
+extends RefCounted
+## Cosa pensa un NPC di un altro personaggio (giocatore compreso).
+## Asimmetrica: Rosa->Ernesto è diversa da Ernesto->Rosa.
+
+var affection: float = 0.0   # -100..100: mi piace / non mi piace
+var trust: float = 0.0       # -100..100: credo a quello che dice
+var tags: Array[StringName] = []  # &"owes_me_a_favor", &"lied_to_me", &"knows_my_secret"
+var baseline_affection: float = 0.0
+var baseline_trust: float = 0.0
+
+
+static func create(start_affection: float, start_trust: float) -> Relationship:
+	var r := Relationship.new()
+	r.affection = start_affection
+	r.trust = start_trust
+	r.baseline_affection = start_affection
+	r.baseline_trust = start_trust
+	return r
+
+
+func adjust(d_affection: float, d_trust: float) -> void:
+	affection = clampf(affection + d_affection, -100.0, 100.0)
+	trust = clampf(trust + d_trust, -100.0, 100.0)
+
+
+## Lento ritorno verso i valori di base se non succede niente.
+func drift_to_baseline(delta_hours: float, rate_per_hour: float = 0.5) -> void:
+	affection = move_toward(affection, baseline_affection, rate_per_hour * delta_hours)
+	trust = move_toward(trust, baseline_trust, rate_per_hour * delta_hours)
+
+
+func has_tag(tag: StringName) -> bool:
+	return tag in tags
+
+
+func add_tag(tag: StringName) -> void:
+	if not has_tag(tag):
+		tags.append(tag)
