@@ -13,6 +13,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## 2026-11-29
 
+### Modelli e asset
+- Modelli low-poly generati da codice (`tools/modelli/`, guida in `docs/MODELLI.md`): sei case visitabili dentro (5 NPC + giocatore) e la fontana, con anteprima in `world/anteprima_modelli.tscn` (PR #3).
+
 ### Mondo
 - Piazza di Pianvecchio in greybox (CSG), ciclo giorno/notte, orologio di gioco (1 min reale = 1 ora) (PR #1).
 - Luoghi registrati con `Marker3D` + `place_marker.gd` (PR #1).
