@@ -101,9 +101,9 @@ Perché: quando arriverà la percezione (milestone 3), basterà agganciarla a qu
 
 Dentro `sim/`, un'informazione che va salvata indica le altre cose **per id** (`StringName` o `int`), non tenendo l'oggetto o il nodo: relazioni per `npc_id`, proprietario di un oggetto per id, luogo per `place_id`. Mai un `Node` dentro `sim/`.
 
-Gli id devono essere **stabili tra un salvataggio e l'altro**. Un contatore `static var` che riparte da 1 a ogni avvio (come `ItemInstance._next_uid` oggi) non va bene: l'id va dato da un registro (in `WorldState`) che lo salva insieme al resto.
+Gli id devono essere **stabili tra un salvataggio e l'altro**. Un contatore `static var` che riparte da 1 a ogni avvio non va bene: l'id va dato da un registro che lo salva insieme al resto (per gli oggetti: `WorldState.items`, un `ItemRegistry`).
 
-L'id del giocatore è `&"player"`: usarlo sempre da una costante (es. `WorldState.PLAYER_ID`) invece di riscriverlo a mano in ogni file.
+L'id del giocatore è `&"player"`: usarlo sempre dalla costante `AgentState.PLAYER_ID` invece di riscriverlo a mano in ogni file.
 
 ### R8. Ogni classe di `sim/` deve potersi salvare
 
@@ -179,15 +179,12 @@ Problemi trovati nella revisione del 29/11/2026. Non bloccano le PR aperte, ma v
 
 | # | Problema | Dove | Va sistemato prima di | Regola |
 | --- | --- | --- | --- | --- |
-| D1 | L'inventario nasce dentro il nodo `Character`: la mente dell'NPC non lo vede e il salvataggio non lo trova | `actors/character/character.gd` | bisogni del giocatore, NPC che usano oggetti, salvataggio | R1, R2 |
-| D2 | Non c'è un tipo di oggetto in `data/`: nome e peso sono copiati in ogni `Pickup` e in ogni `ItemInstance` | `world/items/pickup.gd`, `sim/inventory/item_instance.gd` | oggetti che soddisfano bisogni (mangiare la mela), negozio | R4 |
-| D3 | `ItemInstance.uid` viene da un contatore statico che riparte a ogni avvio | `sim/inventory/item_instance.gd` | salvataggio | R7 |
+| D1 | Inventario già in `AgentState` (PR #7), ma bisogni e soddisfazione stanno ancora in `NpcMind`: vanno spostati in `AgentState` per darli anche al giocatore | `sim/npc_mind.gd`, `sim/agent_state.gd` | bisogni del giocatore, salvataggio | R1, R2 |
 | D4 | `TalkAction` emette `talked_with` a ogni tick (ogni 0,5–2 s): le voci passano decine di volte per chiacchierata, e da tutte e due le parti | `sim/actions/talk_action.gd` | secondo e terzo NPC (le voci correranno troppo in fretta) | R10 |
 | D5 | Premere E di continuo su un NPC fa salire l'affetto di 1 a ogni pressione, fino a 100 | `sim/dialogue/player_talk.gd` | dialogo a scelta multipla | R10 |
 | D6 | Il luogo dell'NPC viene dall'intenzione, non dalla posizione; un'azione senza luogo lo mette "da nessuna parte" | `actors/npc/npc.gd` | percezione, più NPC nello stesso luogo | R9 |
-| D7 | Ernesto raccoglie legna ogni giorno ma non la usa mai: dopo qualche giorno la legna nella scena finisce e l'inventario si riempie | `data/npcs/ernesto.tres` | simulazioni di più giorni | — |
 | D8 | `relationship_with()` crea una relazione anche quando la si legge soltanto (es. per scegliere una frase) | `sim/npc_mind.gd` | salvataggio (relazioni vuote salvate per niente) | R7 |
-| D9 | L'id `&"player"` è scritto a mano in più file | `npc.gd`, `player_talk.gd`, `dialogue_line.gd`, `character.gd` | — (pulizia) | R7 |
+| D9 | L'id `&"player"` è ancora scritto a mano in alcuni file (usare `AgentState.PLAYER_ID`) | `player_talk.gd`, `dialogue_line.gd`, `debug_overlay.gd` | — (pulizia) | R7 |
 | D10 | Le case di PR #3 non sono ancora nella scena di gioco e non hanno i `Marker3D` dei luoghi interni | `world/` | NPC che entrano in casa | R13 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.

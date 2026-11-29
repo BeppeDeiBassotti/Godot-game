@@ -19,8 +19,8 @@ signal equipped_changed(item: ItemInstance)
 const PICK_UP_TIME := 1.0
 const GRAB_AT := 0.45
 
-## Chi è: &"player", &"ernesto", ... (proprietario dell'inventario, nella storia degli oggetti).
-@export var character_id: StringName = &"player"
+## Chi è: &"player" (AgentState.PLAYER_ID), &"ernesto", ...
+@export var character_id: StringName = AgentState.PLAYER_ID
 @export_group("Movimento")
 @export var walk_speed := 3.5
 @export var sprint_speed := 6.0
@@ -38,9 +38,6 @@ const GRAB_AT := 0.45
 @export var action_speed := 1.0
 ## Distanza massima per raccogliere un oggetto (m).
 @export var reach := 2.2
-@export_group("Inventario")
-@export var max_carry_weight := 20.0
-@export var max_slots := 12
 
 # --- Intenzioni: le scrive il cervello a ogni frame -------------------------
 ## Direzione in cui vuole camminare (spazio del mondo, lunghezza 0..1).
@@ -52,7 +49,12 @@ var activity: StringName = &""
 
 # --- Stato ------------------------------------------------------------------
 var is_crouching := false
-var inventory: Inventory
+## Lo stato in sim/ (inventario, in futuro bisogni). Il corpo ne tiene solo il
+## riferimento: lo possiede WorldState (docs/ARCHITETTURA.md, R1).
+var agent: AgentState
+var inventory: Inventory:
+	get:
+		return agent.inventory if agent != null else null
 ## Oggetto in mano (null = mani vuote). È anche nell'inventario.
 var equipped: ItemInstance
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -69,7 +71,9 @@ var _capsule: CapsuleShape3D
 
 func _ready() -> void:
 	add_to_group(&"character")
-	inventory = Inventory.create(character_id, max_carry_weight, max_slots)
+	if agent == null:
+		var world := get_node_or_null(^"/root/WorldState")
+		agent = world.agent_for(character_id) if world != null else AgentState.create(character_id)
 	# Copia della forma: accovacciarsi non deve restringere gli altri personaggi.
 	if collision.shape is CapsuleShape3D:
 		_capsule = collision.shape.duplicate()
@@ -144,14 +148,14 @@ func drop(item: ItemInstance = null) -> Pickup:
 		return null
 	if item == null:
 		item = equipped if equipped != null else inventory.last()
-	if item == null or item.scene_path == "" or not inventory.has(item):
+	if item == null or item.definition == null or item.definition.scene_path == "" or not inventory.has(item):
 		return null
-	var scene: PackedScene = load(item.scene_path)
+	var scene: PackedScene = load(item.definition.scene_path)
 	if scene == null:
 		return null
 	var node := scene.instantiate() as Pickup
 	if node == null:
-		push_warning("%s: la scena %s non ha uno script Pickup" % [name, item.scene_path])
+		push_warning("%s: la scena %s non ha uno script Pickup" % [name, item.definition.scene_path])
 		return null
 	if not Inventory.transfer(item, inventory, null, character_id, _game_hour()):
 		node.free()
@@ -173,7 +177,8 @@ func equip(item: ItemInstance) -> void:
 		return
 	equipped = item
 	if model != null:
-		var scene: PackedScene = load(item.scene_path) if item != null and item.scene_path != "" else null
+		var path := item.definition.scene_path if item != null and item.definition != null else ""
+		var scene: PackedScene = load(path) if path != "" else null
 		model.set_held_item(scene)
 	equipped_changed.emit(item)
 
