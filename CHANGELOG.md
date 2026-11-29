@@ -8,7 +8,16 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- Corpo low-poly animato per gli NPC (colori e statura nella scheda `.tres`) e un'animazione per ogni azione: dormire, bere, lavarsi, orto, intagliare, mangiare, osteria, giro in piazza, stare seduto (PR #5).
+- Gli NPC raccolgono e usano oggetti: Ernesto va nel bosco a prendere la legna e la consuma intagliando; la catasta si riforma (PR #5).
+
+### Interazione
+- Giocatore e NPC condividono la stessa base `Character`: camminare, correre, accovacciarsi, saltare, raccogliere (E), posare (G), tenere in mano (PR #5).
+- Inventario comune con limite di peso e di posti; tipi di oggetto in `data/items/*.tres`, ogni oggetto unico con proprietario e storia (PR #5).
+
 ### Strumenti
+- Generatore dell'omino e delle sue animazioni (`tools/build_character_model.gd`) e galleria delle animazioni (`tools/animation_gallery.tscn`, F6) (PR #5).
 - Registro aggiornamenti (`CHANGELOG.md`) e regola in `CLAUDE.md` per tenerlo aggiornato (PR #4).
 
 ## 2026-11-29
