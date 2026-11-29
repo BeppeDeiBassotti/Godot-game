@@ -1,15 +1,32 @@
 class_name TestPlaces
 extends RefCounted
-## Luoghi finti per i test, con le stesse posizioni della scena del paese (world/paese.tscn).
+## Luoghi finti per i test, con le stesse posizioni, tag, orari e proprietari
+## della scena del paese (world/paese.tscn, generata da tools/modelli/genera_paese.py).
+
+const HOMES := {
+	&"ernesto": [Vector3(-16.3, 0, 11.5), Vector3(-16.9, 2.8, 10.6)],
+	&"rosa": [Vector3(18.8, 0, 7.7), Vector3(19.4, 2.9, 6.3)],
+	&"don_livio": [Vector3(-19.9, 0, -3.5), Vector3(-19.6, 3.0, -5.1)],
+	&"giulia": [Vector3(10.8, 0, -17.4), Vector3(12.2, 2.7, -16.5)],
+	&"ottavio": [Vector3(33.6, 0, 1.1), Vector3(33.6, 2.8, 2.9)],
+}
 
 
 static func village() -> Dictionary:
 	var list: Array[PlaceInfo] = [
-		PlaceInfo.create(&"casa_ernesto", Vector3(-16.3, 0, 11.5), [&"acqua", &"casa"]),
 		PlaceInfo.create(&"piazzetta", Vector3(0, 0, 2.8), [&"acqua"]),
-		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua"], 11.0, 24.0),
+		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"spesa"], 7.0, 24.0),
+		PlaceInfo.create(&"chiesa", Vector3(-13.7, 0, -15.2)),
+		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3)),
+		PlaceInfo.create(&"prato_capre", Vector3(21.5, 0, -12.8)),
+		PlaceInfo.create(&"fermata", Vector3(2.6, 0, 37.2)),
 		PlaceInfo.create(&"bosco", Vector3(-29.7, 0, -26.8)),
+		PlaceInfo.create(&"miniera", Vector3(-15.4, 1.2, -71.1)),
 	]
+	for owner: StringName in HOMES:
+		var pos: Array = HOMES[owner]
+		list.append(PlaceInfo.create(StringName("casa_" + owner), pos[0], [&"acqua", &"casa"], 0.0, 24.0, owner))
+		list.append(PlaceInfo.create(StringName("letto_" + owner), pos[1], [&"letto"], 0.0, 24.0, owner))
 	var d := {}
 	for p in list:
 		d[p.id] = p

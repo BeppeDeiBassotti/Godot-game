@@ -37,6 +37,8 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 	var b: NpcMind = WorldState.minds.get(b_id)
 	if a == null or b == null:
 		return
+	# R10: la chiacchierata vale per tutti e due (b non la ricomincia subito con a).
+	b.last_talk_with[a_id] = GameClock.time.total_hours
 	for m in RumorExchange.exchange(a, b, WorldState.rng):
 		var to_id := b_id if m.heard_from == a_id else a_id
 		rumor_spread.emit(m.heard_from, to_id, m)

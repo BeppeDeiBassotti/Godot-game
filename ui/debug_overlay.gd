@@ -54,7 +54,11 @@ func _compact(lines: PackedStringArray) -> void:
 
 
 func _full(lines: PackedStringArray) -> void:
-	lines.append("%s   (velocità x%.0f)" % [GameClock.time.formatted(), GameClock.speed])
+	lines.append("%s, %s   (velocità x%.0f)" % [GameClock.time.formatted(), GameClock.time.season(), GameClock.speed])
+	var houses: PackedStringArray = []
+	for h: Household in WorldState.households.values():
+		houses.append("%s: dispensa %d%s%s" % [h.owner_id, h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])
+	lines.append("Case: " + "  |  ".join(houses))
 	lines.append("Coesione %.0f   Verità emersa %.0f" % [WorldState.cohesion(), WorldState.truth_emerged()])
 	var player := get_tree().get_first_node_in_group(&"player") as Character
 	if player != null and player.inventory != null:

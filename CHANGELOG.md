@@ -32,6 +32,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
+- Quattro nuovi abitanti con la loro giornata: Rosa (posta alla corriera, osteria a pranzo e la sera), Don Livio (messa del mattino, visite alle case, canonica, campana, briscola), Giulia (lavora in piazza dove c'è segnale, foto al bosco e alla miniera, domande all'osteria), Ottavio (stalla all'alba, capre al prato, la sera parla con Ginevra). La domenica quasi tutti a messa (PR #18).
+- Calendario: giorni della settimana, mesi e stagioni (si parte lunedì 1 ottobre); le azioni possono valere solo certi giorni (PR #18).
+- Ogni casa ha una dispensa che si svuota mangiando e si riempie facendo la spesa all'osteria; se è vuota si mangia all'osteria (PR #18).
+- Dormono nel proprio letto al piano di sopra, la luce di casa si accende la sera e si spegne quando dormono o escono (PR #18).
+- Abitudini con le chiavi: porta aperta di giorno (Rosa, Don Livio), sempre chiusa (Ernesto, Giulia), chiave sotto lo zerbino (Ottavio); chiave di scorta nascosta in casa (PR #18).
+- Chiacchiere tra NPC al massimo una volta all'ora con la stessa persona (debito D4) (PR #18).
 - Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti, e chi sente forzare o scassinare una serratura se lo ricorda: diventano ricordi e voci (PR #17).
 - Gli NPC non si incastrano più negli angoli delle case: all'avvio aspettano che la navmesh sia pronta, se restano bloccati ricalcolano il percorso e il loro corpo è un po' più snello della distanza che la navmesh tiene dai muri (PR #12).
 - Gli NPC camminano sulla navmesh del paese, cotta all'avvio: girano attorno alle case ed entrano dalle porte (PR #11).

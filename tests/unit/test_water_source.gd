@@ -31,7 +31,7 @@ func test_bar_water_only_when_open() -> void:
 	var near_bar := Vector3(14, 0, -1)
 	var open := _setup(near_bar, 20.0)
 	assert_eq(open[2].choose_target(open[0], open[1]), &"osteria", "osteria aperta: acqua gratis al bancone")
-	var closed := _setup(near_bar, 8.0)
+	var closed := _setup(near_bar, 6.0)
 	assert_eq(closed[2].choose_target(closed[0], closed[1]), &"piazzetta", "osteria chiusa: fontana")
 
 

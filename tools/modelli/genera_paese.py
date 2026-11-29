@@ -45,16 +45,22 @@ LAYOUT = [
 ]
 
 # Luoghi dentro le case: (place_id, edificio, punto dell'edificio, tag, apertura, chiusura)
+# All'osteria si beve gratis e si fa la spesa (la piccola bottega di Rosa al bancone).
 LUOGHI_CASE = [
-	("osteria", "osteria", "bancone", ["acqua"], 11.0, 24.0),
+	("osteria", "osteria", "bancone", ["acqua", "spesa"], 7.0, 24.0),
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
-	# la fontanella di casa di Ernesto è il lavello: tag acqua, la preferisce alle altre
-	("casa_ernesto", "casa_ernesto", "acqua", ["acqua", "casa"], 0.0, 24.0),
-	("casa_rosa", "casa_rosa", "dentro", ["casa"], 0.0, 24.0),
-	("casa_don_livio", "casa_don_livio", "dentro", ["casa"], 0.0, 24.0),
-	("casa_giulia", "casa_giulia", "dentro", ["casa"], 0.0, 24.0),
-	("casa_ottavio", "casa_ottavio", "dentro", ["casa"], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
+]
+
+# Case degli NPC: (proprietario, edificio). Per ognuna: "casa_<id>" al lavello (tag acqua e casa:
+# la fontanella di casa, preferita alle altre fonti) e "letto_<id>" accanto al letto, entrambi
+# del proprietario (owner_id), più una luce che la simulazione accende e spegne (world/house_light.gd).
+CASE_NPC = [
+	("ernesto", "casa_ernesto"),
+	("rosa", "casa_rosa"),
+	("don_livio", "casa_don_livio"),
+	("giulia", "casa_giulia"),
+	("ottavio", "casa_ottavio"),
 ]
 
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
@@ -111,7 +117,7 @@ class Scene:
 			f'pixel_size = {pixel}\nmodulate = {color}\nfont_size = {size}\noutline_size = 0\ntext = "{text}"'
 		)
 
-	def place(self, place_id: str, x: float, y: float, z: float, tags: list[str], open_h: float = 0.0, close_h: float = 24.0) -> None:
+	def place(self, place_id: str, x: float, y: float, z: float, tags: list[str], open_h: float = 0.0, close_h: float = 24.0, owner: str = "") -> None:
 		lines = [
 			f'[node name="{place_id}" type="Marker3D" parent="Luoghi"]',
 			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})",
@@ -123,7 +129,29 @@ class Scene:
 		if open_h != 0.0 or close_h != 24.0:
 			lines.append(f"open_hour = {open_h}")
 			lines.append(f"close_hour = {close_h}")
+		if owner:
+			lines.append(f'owner_id = &"{owner}"')
 		self.node("\n".join(lines))
+
+	def stair_link(self, name: str, a: tuple, b: tuple) -> None:
+		"""Collegamento di navigazione lungo la scala: gli NPC salgono al letto anche
+		se la navmesh cotta non unisce i due piani (scala stretta tra muro e ringhiera)."""
+		self.node(
+			f'[node name="{name}" type="NavigationLink3D" parent="Scale"]\n'
+			f"start_position = Vector3({a[0]:.3f}, {a[1]:.3f}, {a[2]:.3f})\n"
+			f"end_position = Vector3({b[0]:.3f}, {b[1]:.3f}, {b[2]:.3f})\n"
+			# costa meno della navmesh: si sale dal piede della scala, non dal fianco
+			"travel_cost = 0.3"
+		)
+
+	def house_light(self, name: str, house_id: str, x: float, y: float, z: float) -> None:
+		self.node(
+			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
+			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})\n"
+			"visible = false\nlight_color = Color(1, 0.78, 0.5, 1)\nlight_energy = 1.4\nomni_range = 6.0\n"
+			f'script = ExtResource("{self.res("res://world/house_light.gd", "Script")}")\n'
+			f'house_id = &"{house_id}"'
+		)
 
 
 def main() -> None:
@@ -199,9 +227,21 @@ def main() -> None:
 	for place_id, building, point, tags, o, c in LUOGHI_CASE:
 		x, y, z = world(building, where[building][3][point])
 		sc.place(place_id, x, y, z, tags, o, c)
+	for owner, building in CASE_NPC:
+		punti = where[building][3]
+		x, y, z = world(building, punti["acqua"])
+		sc.place(building, x, y, z, ["acqua", "casa"], owner=owner)
+		x, y, z = world(building, punti["letto"])
+		sc.place(f"letto_{owner}", x, y, z, ["letto"], owner=owner)
+		sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
+		x, y, z = world(building, punti["dentro"])
+		sc.house_light(f"Luce_{owner}", building, x, y + 2.2, z)
 	ow = genera_case.casa_ottavio()[0].st.width
 	x, y, z = world("casa_ottavio", (-ow / 2 - 3.75, 0.0, 4.8))
 	sc.place("stalla", x, y, z, [])
+	# pascolo delle capre di Ottavio, oltre la stalla
+	x, y, z = world("casa_ottavio", (-ow / 2 - 10.0, 0.0, 10.0))
+	sc.place("prato_capre", x, ground(x, z), z, [])
 	sc.place("bosco", BOSCO[0], ground(*BOSCO), BOSCO[1], [])
 	dx, dz = rot_y(m_th, 1.6, 6.5)
 	sc.place("miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, [])
@@ -254,6 +294,10 @@ def main() -> None:
 		f'[node name="Montagne" parent="." instance=ExtResource("{sc.res(P + "montagne.glb")}")]',
 		"",
 		'[node name="Luoghi" type="Node3D" parent="."]',
+		"",
+		'[node name="Luci" type="Node3D" parent="."]',
+		"",
+		'[node name="Scale" type="Node3D" parent="."]',
 		"",
 	]
 	# l'intestazione si scrive alla fine, quando tutte le risorse esterne sono note

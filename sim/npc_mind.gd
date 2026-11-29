@@ -18,6 +18,8 @@ const CRITICAL_NEED := 20.0
 const URGENT_NEED := 15.0
 ## Nella scelta pesata entrano solo le azioni con almeno questa frazione del punteggio migliore.
 const PICK_WITHIN := 0.5
+## Mentre dorme i bisogni calano più piano (di notte non si ha fame né sete come di giorno).
+const SLEEP_DECAY := 0.4
 
 var npc_id: StringName
 var display_name: String
@@ -35,6 +37,8 @@ var secrets: Array[Secret] = []
 var phrase_book: PhraseBook
 ## La parte comune col giocatore: id e inventario (vedi AgentState).
 var agent: AgentState
+## La sua casa (dispensa, luci, porta). WorldState la registra in `households`.
+var household: Household
 ## Chiavi sparite di cui si è già accorto (uid -> true): vedi LockRules.newly_noticed().
 var noticed_missing_keys: Dictionary = {}
 
@@ -42,6 +46,8 @@ var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
 var current_elapsed: float = 0.0     # ore passate sul posto
 var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
+## other_id -> ora di gioco (totale) dell'ultima chiacchierata (vedi TalkAction).
+var last_talk_with: Dictionary = {}
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
@@ -73,6 +79,8 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
 	mind.phrase_book = def.phrase_book
 	mind.agent = AgentState.create(def.id)
+	if def.home_place != &"":
+		mind.household = Household.create(def.home_place, def.id, def.key_habit, def.spare_key_spot, def.pantry_start)
 	return mind
 
 
@@ -119,10 +127,16 @@ func lowest_need() -> Need:
 	return lowest
 
 
+## Dorme adesso (azione in corso con l'animazione del sonno, già iniziata sul posto).
+func is_asleep() -> bool:
+	return current != null and _started and current.animation == &"dormire"
+
+
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
+	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	for n: Need in needs.values():
-		n.decay(delta_hours, personality)
+		n.decay(decay_hours, personality)
 	memory.decay(delta_hours)
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)

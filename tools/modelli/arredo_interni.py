@@ -149,4 +149,8 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, st.h_ground)
 	cassapanca(extra, col, (lo + hi) / 2, -zi + 2.4, st.h_ground)
 	punti["letto"] = ((lo + hi) / 2 - s * 0.9, st.h_ground, -zi + 1.0)
+	# piede e cima della scala (si sale verso il retro, −Z): per i NavigationLink3D degli NPC
+	sz0, sz1 = house.stair_range()
+	punti["scala_giu"] = ((sx0 + sx1) / 2, 0.0, sz1 + 0.4)
+	punti["scala_su"] = ((sx0 + sx1) / 2, st.h_ground, sz0 - 0.4)
 	return punti
