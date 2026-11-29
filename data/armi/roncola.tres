@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/items/weapon_data.gd" id="1_arma"]
+
+[resource]
+script = ExtResource("1_arma")
+item_id = &"roncola"
+kind = &"corpo_a_corpo"
+damage = 26.0
+fire_interval = 0.6
+impulse = 4.0
+reach = 1.7

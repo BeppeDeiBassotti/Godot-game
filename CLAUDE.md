@@ -30,7 +30,9 @@ Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una fraz
 | `world/` | Scene di livello (`test_scene.tscn` greybox con CSG), `place_marker.gd`, `day_night.gd` | I luoghi si registrano con un `Marker3D` + `place_marker.gd` (`place_id`). |
 | `ui/` | `debug_overlay` (F3) e in futuro taccuino/dialoghi | La modalità debug è uno strumento di design: aggiornala quando aggiungi un sistema. |
 | `tests/` | `run_tests.gd` (runner), `test_case.gd` (base), `unit/test_*.gd` | Nessun addon. Ogni metodo `test_*` gira su un'istanza nuova. |
-| `docs/` | `GDD.md` e altra documentazione | |
+| `assets/modelli/` | `.glb` low-poly generati + `palette.png` (unica texture condivisa) | Non modificarli a mano: rigenerali con `tools/modelli/`. Vedi `docs/MODELLI.md`. |
+| `tools/` | Script di sviluppo fuori dal gioco (Python per generare i modelli) | Non vengono caricati da Godot. |
+| `docs/` | `GDD.md`, `MODELLI.md` e altra documentazione | |
 
 Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco) → `WorldState` fa i tick cognitivi sfalsati (0,5–2 s reali) di ogni `NpcMind` → il nodo `Npc` cammina verso `mind.current.target_place` e segnala l'arrivo con `WorldState.set_npc_place()` → `TalkAction` emette `talked_with` → `RumorBus.conversation()` → `RumorExchange.exchange()`. `Director` controlla gli storylet a ogni ora.
 
@@ -61,4 +63,5 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 
 - Milestone 1 (fondamenta) impostata: controller FPS, scena greybox, orologio, giorno/notte.
 - Milestone 2 avviata: Ernesto (`data/npcs/ernesto.tres`) con bisogni, utility e routine; cammina in linea retta (manca `NavigationAgent3D`).
+- Modelli 3D: le sei case visitabili (5 NPC + giocatore) e la fontana, generate da codice; anteprima in `world/anteprima_modelli.tscn`. Non ancora messe in `test_scene.tscn` (ci sono ancora i blocchi greybox).
 - Solo stub: percezione, compressione dei ricordi, deformazione dei dettagli delle voci, segreti dinamici, storylet concreti, salvataggio, taccuino, dialoghi.
