@@ -395,7 +395,7 @@ func _refresh_detail() -> void:
 		_detail_text.text = "Clicca una casella per vedere l'oggetto e decidere cosa farne."
 		return
 	var slot := character.slot_of(item) if mine else &""
-	var where := " — %s" % SLOT_WHERE[slot] if slot != &"" else (" — in %s" % _container_title.to_lower() if not mine else "")
+	var where := " — %s" % SLOT_WHERE[slot] if slot != &"" else (" — nel contenitore" if not mine else "")
 	_detail_title.text = "%s%s" % [item.display_name, where]
 	var lines: PackedStringArray = []
 	if item.definition != null and item.definition.description != "":
