@@ -1,0 +1,413 @@
+"""Genera le case del paese e la fontana in assets/modelli/.
+
+Uso (dalla cartella del progetto):
+    python3 tools/modelli/genera_case.py
+
+Rigenera anche palette.png. Per cambiare una casa modifica il suo Style qui
+sotto e rilancia lo script: Godot reimporta i .glb da solo.
+"""
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+from kit_casa import House, Style  # noqa: E402
+from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
+
+
+# --- Accessori ----------------------------------------------------------------
+def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool = True) -> None:
+	"""Catasta di legna con tettoia, appoggiata a un muro."""
+	d, h = 0.6, 1.6
+	if along_z:
+		mn, mx = (x - d, 0, z - length / 2), (x, h, z + length / 2)
+	else:
+		mn, mx = (x - length / 2, 0, z - d), (x + length / 2, h, z)
+	m.box(mn, mx, by_normal("legno_scuro", "ceppi"))
+	m.box((mn[0] - 0.15, h + 0.15, mn[2] - 0.15), (mx[0] + 0.1, h + 0.22, mx[2] + 0.15), "piode_scura")
+	for px, pz in [(mn[0] - 0.1, mn[2] - 0.1), (mn[0] - 0.1, mx[2] + 0.02)] if along_z else [(mn[0] - 0.1, mn[2] - 0.1), (mx[0] + 0.02, mn[2] - 0.1)]:
+		m.box((px, 0, pz), (px + 0.08, h + 0.15, pz + 0.08), "trave")
+	col.box(mn, mx, "pietra")
+
+
+def banco(m: Mesh, col: Mesh, x: float, z: float) -> None:
+	"""Banco da intaglio con un ciocco e qualche scheggia."""
+	m.box((x - 0.8, 0.75, z - 0.3), (x + 0.8, 0.85, z + 0.3), "legno_chiaro")
+	for dx in (-0.7, 0.62):
+		for dz in (-0.22, 0.14):
+			m.box((x + dx, 0, z + dz), (x + dx + 0.08, 0.75, z + dz + 0.08), "legno")
+	m.prism_y((x + 1.3, 0, z), 0.25, 7, 0.0, 0.5, by_normal("ceppi", "legno"))
+	m.box((x - 0.3, 0.85, z - 0.05), (x - 0.05, 0.95, z + 0.05), "ceppi")
+	col.box((x - 0.8, 0, z - 0.3), (x + 0.8, 0.85, z + 0.3), "pietra")
+
+
+def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float) -> None:
+	"""Orto recintato: terra, file di ortaggi e steccato."""
+	m.box((x0, 0, z0), (x1, 0.12, z1), "terra")
+	z = z0 + 0.4
+	while z < z1 - 0.3:
+		x = x0 + 0.3
+		while x < x1 - 0.2:
+			m.prism_y((x, 0, z), 0.16, 5, 0.12, 0.32, by_normal("erba", "erba_scura"))
+			x += 0.45
+		z += 0.6
+	for (ax, az, bx, bz) in [(x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)]:
+		length = math.hypot(bx - ax, bz - az)
+		n = max(2, int(length / 0.5))
+		for i in range(n + 1):
+			px = ax + (bx - ax) * i / n
+			pz = az + (bz - az) * i / n
+			m.box((px - 0.03, 0, pz - 0.03), (px + 0.03, 0.8, pz + 0.03), "legno_vecchio")
+		if az == bz:
+			m.box((ax, 0.6, az - 0.02), (bx, 0.66, az + 0.02), "legno_vecchio")
+			col.box((ax, 0, az - 0.03), (bx, 0.8, az + 0.03), "pietra")
+		else:
+			m.box((ax - 0.02, 0.6, az), (ax + 0.02, 0.66, bz), "legno_vecchio")
+			col.box((ax - 0.03, 0, az), (ax + 0.03, 0.8, bz), "pietra")
+
+
+def gerani(m: Mesh, x0: float, x1: float, y: float, z: float) -> None:
+	"""Fioriera con gerani rossi sul parapetto di un balcone."""
+	m.box((x0, y, z - 0.12), (x1, y + 0.18, z + 0.12), "cotto")
+	x = x0 + 0.12
+	while x < x1 - 0.05:
+		m.prism_y((x, 0, z), 0.12, 5, y + 0.18, y + 0.32, "edera")
+		m.prism_y((x + 0.03, 0, z), 0.07, 5, y + 0.32, y + 0.4, "geranio")
+		x += 0.25
+
+
+def cassetta_posta(m: Mesh, x: float, y: float, z: float) -> None:
+	m.box((x - 0.18, y, z), (x + 0.18, y + 0.3, z + 0.14), "giallo")
+	m.box((x - 0.12, y + 0.24, z + 0.14), (x + 0.12, y + 0.26, z + 0.15), "nero")
+
+
+def meridiana(m: Mesh, x: float, y: float, z: float) -> None:
+	"""Meridiana dipinta in facciata, con lo gnomone di ferro."""
+	m.box((x - 0.7, y - 0.55, z), (x + 0.7, y + 0.55, z + 0.02), "intonaco_ocra")
+	m.box((x - 0.65, y + 0.45, z + 0.02), (x + 0.65, y + 0.5, z + 0.025), "rosso_scuri")
+	for i in range(7):
+		a = math.radians(-60 + i * 20)
+		length = 0.5
+		m.obox((x + math.sin(a) * length / 2, y + 0.3 - math.cos(a) * length / 2, z + 0.025), (math.sin(a), -math.cos(a), 0), (math.cos(a), math.sin(a), 0), length, 0.025, 0.005, "nero")
+	m.obox((x, y + 0.2, z + 0.15), (0, -0.5, 0.5), (1, 0, 0), 0.4, 0.02, 0.02, "ferro")
+
+
+def pannello_solare(m: Mesh, house: House) -> None:
+	st = house.st
+	tan = house.tan
+	x0, x1 = st.width * 0.12, st.width * 0.4
+	for z0 in (-1.2, 0.2):
+		z1 = z0 + 1.0
+		y0 = house.h_ridge - x1 * tan + st.roof_t + 0.06
+		y1 = house.h_ridge - x0 * tan + st.roof_t + 0.06
+		prof = [(x1, y0, z0), (x0, y1, z0), (x0, y1 + 0.05, z0), (x1, y0 + 0.05, z0)]
+		m.extrude(prof, (0, 0, z1 - z0), by_normal("pannello", "ferro"))
+
+
+def antenna(m: Mesh, house: House) -> None:
+	y = house.h_ridge + house.st.roof_t
+	z = house.st.depth / 2 - 0.5
+	m.box((-0.03, y, z - 0.03), (0.03, y + 1.4, z + 0.03), "ferro")
+	for i, w in enumerate((0.9, 0.7, 0.5)):
+		m.box((-w / 2, y + 0.9 + i * 0.18, z - 0.015), (w / 2, y + 0.93 + i * 0.18, z + 0.015), "ferro")
+
+
+def rastrelliere_fieno(m: Mesh, house: House) -> None:
+	"""Pertiche orizzontali sotto la gronda, dove i walser seccavano il fieno."""
+	st = house.st
+	for sx in (-1, 1):
+		x = sx * (st.width / 2 + 0.35)
+		for i in range(3):
+			y = st.h_ground + 0.5 + i * 0.6
+			m.box((x - 0.04, y, -st.depth / 2), (x + 0.04, y + 0.08, st.depth / 2), "legno_chiaro")
+		for z in (-st.depth / 2 + 0.3, 0.0, st.depth / 2 - 0.3):
+			m.box((x - 0.05 - sx * 0.15, st.h_ground + 0.3, z - 0.05), (x + 0.05, st.h_ground + 0.38, z + 0.05), "trave")
+		if sx > 0:
+			m.box((x - 0.12, st.h_ground + 1.2, -1.5), (x + 0.12, st.h_ground + 1.6, 1.0), "fieno")
+
+
+def rascard(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
+	"""Granaio valdostano su 'funghi' di pietra: pilastrini con una lastra in cima."""
+	w, d = 3.0, 3.4
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			x, z = cx + sx * (w / 2 - 0.3), cz + sz * (d / 2 - 0.3)
+			m.prism_y((x, 0, z), 0.16, 6, 0.0, 0.8, "pietra")
+			m.prism_y((x, 0, z), 0.42, 8, 0.8, 0.9, "pietra_chiara", rot=0.2)
+	y0 = 0.9
+	m.box((cx - w / 2, y0, cz - d / 2), (cx + w / 2, y0 + 2.0, cz + d / 2), by_normal("legno_scuro", "legno_scuro"))
+	# righe dei tronchi
+	y = y0 + 0.2
+	while y < y0 + 2.0:
+		m.box((cx - w / 2 - 0.02, y, cz - d / 2 - 0.02), (cx + w / 2 + 0.02, y + 0.03, cz + d / 2 + 0.02), "trave")
+		y += 0.25
+	m.box((cx - 0.4, y0 + 0.1, cz + d / 2), (cx + 0.4, y0 + 1.6, cz + d / 2 + 0.04), "legno_vecchio")
+	# tetto
+	ridge = y0 + 2.0 + 0.9
+	for sign in (-1, 1):
+		prof = [(cx + sign * (w / 2 + 0.4), y0 + 1.8, cz - d / 2 - 0.4), (cx, ridge, cz - d / 2 - 0.4), (cx, ridge + 0.15, cz - d / 2 - 0.4), (cx + sign * (w / 2 + 0.4), y0 + 1.95, cz - d / 2 - 0.4)]
+		m.extrude(prof, (0, 0, d + 0.8), by_normal("piode", "piode_scura", "legno_scuro"))
+	for sz in (-1, 1):
+		z = cz + sz * d / 2
+		m.extrude([(cx - w / 2, y0 + 2.0, z), (cx + w / 2, y0 + 2.0, z), (cx, ridge, z)], (0, 0, -sz * 0.05), "legno_scuro")
+	col.box((cx - w / 2, 0, cz - d / 2), (cx + w / 2, ridge, cz + d / 2), "pietra")
+
+
+def recinto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float, gap: tuple | None = None) -> None:
+	"""Staccionata a due traversi (per le capre)."""
+	sides = [((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))]
+	for (ax, az), (bx, bz) in sides:
+		length = math.hypot(bx - ax, bz - az)
+		n = max(1, int(length / 1.5))
+		for i in range(n + 1):
+			px, pz = ax + (bx - ax) * i / n, az + (bz - az) * i / n
+			if gap and gap[0] <= px <= gap[1] and abs(pz - z1) < 1e-3:
+				continue
+			m.box((px - 0.06, 0, pz - 0.06), (px + 0.06, 1.1, pz + 0.06), "legno_vecchio")
+		segs = [((ax, az), (bx, bz))]
+		if gap and az == bz == z1:
+			lo, hi = sorted((ax, bx))
+			segs = [((lo, az), (gap[0], az)), ((gap[1], az), (hi, az))]
+		for (sx0, sz0), (sx1, sz1) in segs:
+			for y in (0.45, 0.9):
+				if sz0 == sz1:
+					lo, hi = sorted((sx0, sx1))
+					m.box((lo, y, sz0 - 0.03), (hi, y + 0.08, sz0 + 0.03), "legno_vecchio")
+				else:
+					lo, hi = sorted((sz0, sz1))
+					m.box((sx0 - 0.03, y, lo), (sx0 + 0.03, y + 0.08, hi), "legno_vecchio")
+			if sz0 == sz1:
+				lo, hi = sorted((sx0, sx1))
+				col.box((lo, 0, sz0 - 0.05), (hi, 1.1, sz0 + 0.05), "pietra")
+			else:
+				lo, hi = sorted((sz0, sz1))
+				col.box((sx0 - 0.05, 0, lo), (sx0 + 0.05, 1.1, hi), "pietra")
+
+
+def edera(m: Mesh, house: House, seed: int = 3) -> None:
+	"""Chiazze d'edera sui muri della casa abbandonata."""
+	import random
+
+	rng = random.Random(seed)
+	st = house.st
+	for side in ("left", "back", "front"):
+		wall = house.walls[side]
+		for _i in range(4):
+			s = rng.uniform(0.3, wall.length - 0.6)
+			y = rng.uniform(0.0, 2.2)
+			w, h = rng.uniform(0.4, 1.0), rng.uniform(0.6, 1.8)
+			color = "edera" if rng.random() < 0.7 else "muschio"
+			m.obox(wall.point(s + w / 2, y + h / 2, 0.04), wall.u, (0, 1, 0), w, h, 0.05, color)
+
+
+# --- Le case ------------------------------------------------------------------
+def casa_ernesto() -> tuple[House, Mesh, Mesh]:
+	"""Baita in pietra a secco, bassa e chiusa come il suo padrone."""
+	st = Style(
+		width=5.6, depth=6.6, h_upper=1.9, pitch_deg=30,
+		upper_mat="pietra", gable_mat="pietra", upper_inner_mat="intonaco_sporco",
+		inner_mat="intonaco_sporco", floor_mat="pietra_chiara",
+		shutter_mat="legno", frame_mat="pietra_chiara", log_corners=False, balcony=False,
+		windows={"front": 1, "back": 1, "left": 1, "right": 1},
+		upper_windows={"front": 1, "back": 1},
+		door_s=0.66,
+	)
+	h = House(st).build()
+	extra, col = Mesh(), Mesh()
+	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
+	banco(extra, col, -1.0, st.depth / 2 + 1.6)
+	orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
+	return h, extra, col
+
+
+def casa_rosa() -> tuple[House, Mesh, Mesh]:
+	"""Casa intonacata color rosa antico, balcone in ferro con i gerani."""
+	st = Style(
+		width=6.4, depth=7.4, h_ground=2.9, h_upper=2.5, pitch_deg=28,
+		ground_mat="intonaco_rosa", upper_mat="intonaco_rosa", gable_mat="intonaco_rosa",
+		upper_inner_mat="intonaco_bianco", floor_mat="cotto", upper_floor_mat="legno_chiaro",
+		shutter_mat="verde_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
+		balcony=True, balcony_mat="ferro", stair_side=1, door_s=0.3,
+		windows={"front": 1, "back": 2, "left": 2, "right": 1},
+		upper_windows={"front": 2, "back": 2, "left": 1, "right": 1},
+	)
+	h = House(st).build()
+	extra, col = Mesh(), Mesh()
+	y = st.h_ground + 1.0
+	z = st.depth / 2 + 1.1
+	gerani(extra, -1.9, -0.6, y, z + 0.14)
+	gerani(extra, 0.6, 1.9, y, z + 0.14)
+	ds = -st.width / 2 + st.door_s * st.width
+	cassetta_posta(extra, ds + 0.95, 1.2, st.depth / 2)
+	return h, extra, col
+
+
+def casa_don_livio() -> tuple[House, Mesh, Mesh]:
+	"""Canonica bianca e simmetrica, con la meridiana in facciata."""
+	st = Style(
+		width=6.8, depth=7.0, h_ground=3.0, h_upper=2.6, pitch_deg=26,
+		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
+		inner_mat="intonaco_ocra", upper_inner_mat="intonaco_bianco",
+		floor_mat="pietra_chiara", upper_floor_mat="legno",
+		shutter_mat="verde_scuri", frame_mat="pietra_chiara", log_corners=False, quoins=True,
+		balcony=False, door_s=0.5, stair_side=-1,
+		windows={"front": 2, "back": 2, "left": 1, "right": 1},
+		upper_windows={"front": 2, "back": 2, "left": 1, "right": 1},
+	)
+	h = House(st).build()
+	extra, col = Mesh(), Mesh()
+	meridiana(extra, 0.0, st.h_ground + 1.3, st.depth / 2)
+	# panchina di pietra accanto alla porta
+	extra.box((1.0, 0, st.depth / 2 + 0.1), (2.4, 0.45, st.depth / 2 + 0.5), "pietra_chiara")
+	col.box((1.0, 0, st.depth / 2 + 0.1), (2.4, 0.45, st.depth / 2 + 0.5), "pietra")
+	return h, extra, col
+
+
+def casa_giulia() -> tuple[House, Mesh, Mesh]:
+	"""Casa walser del nonno: base in pietra, tronchi scuri, mezza ristrutturata."""
+	st = Style(
+		width=6.6, depth=7.6, h_ground=2.7, h_upper=2.5, pitch_deg=34, overhang=0.8,
+		ground_mat="pietra", upper_mat="legno_scuro", gable_mat="legno_scuro",
+		upper_inner_mat="legno", floor_mat="legno_chiaro", upper_floor_mat="legno_chiaro",
+		shutter_mat=None, frame_mat="legno_chiaro", log_corners=True, balcony=True,
+		balcony_mat="legno", stair_side=-1, door_s=0.68,
+	)
+	h = House(st).build()
+	extra, col = Mesh(), Mesh()
+	rastrelliere_fieno(extra, h)
+	pannello_solare(extra, h)
+	antenna(extra, h)
+	return h, extra, col
+
+
+def casa_ottavio() -> tuple[House, Mesh, Mesh]:
+	"""Stalla in pietra con l'abitazione sopra, il rascard e il recinto delle capre."""
+	st = Style(
+		width=7.0, depth=8.0, h_ground=2.8, h_upper=2.2, pitch_deg=30, overhang=0.7,
+		ground_mat="pietra", upper_mat="legno_vecchio", gable_mat="legno_vecchio",
+		inner_mat="pietra", upper_inner_mat="legno_vecchio", floor_mat="paglia",
+		upper_floor_mat="legno", shutter_mat="rosso_scuri", frame_mat="legno_vecchio",
+		log_corners=True, balcony=True, balcony_mat="legno_vecchio", door_s=0.6,
+		windows={"front": 1, "back": 0, "left": 1, "right": 1},
+		upper_windows={"back": 1, "left": 1},
+	)
+	h = House(st).build()
+	extra, col = Mesh(), Mesh()
+	rascard(extra, col, st.width / 2 + 3.2, -1.5)
+	recinto(extra, col, -st.width / 2 - 6.5, -3.5, -st.width / 2 - 1.0, 3.5, gap=(-st.width / 2 - 4.5, -st.width / 2 - 3.0))
+	# mangiatoia e balle di fieno
+	extra.box((-st.width / 2 - 4.0, 0, -3.0), (-st.width / 2 - 2.2, 0.6, -2.4), by_normal("fieno", "legno_vecchio"))
+	for i in range(3):
+		x = st.width / 2 + 1.0 + i * 1.1
+		extra.box((x, 0, 2.2), (x + 1.0, 0.5, 2.8), "fieno")
+	extra.box((st.width / 2 + 1.5, 0.5, 2.2), (st.width / 2 + 2.5, 1.0, 2.8), "fieno")
+	col.box((st.width / 2 + 1.0, 0, 2.2), (st.width / 2 + 4.3, 1.0, 2.8), "pietra")
+	return h, extra, col
+
+
+def casa_giocatore() -> tuple[House, Mesh, Mesh]:
+	"""La casa della zia: stessa struttura, ma in rovina. Da ristrutturare."""
+	# TODO(milestone 5): varianti "ristrutturate" di tetto, scuri e vetri, legate ai lavori del giocatore.
+	st = Style(
+		width=6.0, depth=7.0, ground_mat="pietra", upper_mat="legno_vecchio",
+		gable_mat="legno_vecchio", inner_mat="intonaco_sporco", upper_inner_mat="legno_vecchio",
+		floor_mat="pietra", upper_floor_mat="legno_vecchio", shutter_mat="verde_scuri",
+		frame_mat="intonaco_sporco", balcony=True, balcony_mat="legno_vecchio",
+		ruined=True, glass=False, door_s=0.35, stair_side=1,
+	)
+	h = House(st).build()
+	extra, col = Mesh(), Mesh()
+	edera(extra, h)
+	# piode cadute a terra
+	for x, z, a in ([(2.4, 4.2, 0.3), (3.4, 3.0, 1.1), (-3.6, -2.0, 2.0), (3.6, -1.0, 0.7)]):
+		extra.prism_y((x, 0, z), 0.35, 5, 0.0, 0.07, "piode_scura", rot=a)
+	return h, extra, col
+
+
+# --- Fontana ------------------------------------------------------------------
+def anello(m: Mesh, r_out: float, r_in: float, y0: float, y1: float, sides: int, color, rot: float = 0.0) -> None:
+	for i in range(sides):
+		a0 = rot + math.tau * i / sides
+		a1 = rot + math.tau * (i + 1) / sides
+		quad = [
+			(math.cos(a0) * r_in, y0, math.sin(a0) * r_in),
+			(math.cos(a0) * r_out, y0, math.sin(a0) * r_out),
+			(math.cos(a1) * r_out, y0, math.sin(a1) * r_out),
+			(math.cos(a1) * r_in, y0, math.sin(a1) * r_in),
+		]
+		m.extrude(quad, (0, y1 - y0, 0), color)
+
+
+def fontana() -> list[tuple[str, Mesh, bool]]:
+	"""Fontana ottagonale della piazzetta: vasca, colonna con catino e quattro cannelle."""
+	m, water, col = Mesh(), Mesh(), Mesh()
+	rot = math.pi / 8
+	# gradino attorno
+	anello(m, 2.05, 1.55, 0.0, 0.12, 8, by_normal("pietra_scura", "pietra_scura"), rot)
+	# vasca: fondo, pareti e bordo largo dove ci si siede
+	m.prism_y((0, 0, 0), 1.55, 8, 0.0, 0.1, "pietra_scura", rot)
+	anello(m, 1.55, 1.35, 0.0, 0.55, 8, "pietra", rot)
+	anello(m, 1.62, 1.3, 0.55, 0.65, 8, by_normal("pietra_chiara", "pietra_chiara"), rot)
+	water.prism_y((0, 0, 0), 1.36, 8, 0.1, 0.46, by_normal("acqua", "acqua"), rot)
+	# colonna centrale
+	m.prism_y((0, 0, 0), 0.28, 8, 0.1, 1.25, "pietra_chiara", rot)
+	m.prism_y((0, 0, 0), 0.36, 8, 0.75, 0.85, "pietra", rot)
+	# catino in alto, con l'acqua dentro
+	m.prism_y((0, 0, 0), 0.3, 8, 1.25, 1.32, "pietra", rot)
+	anello(m, 0.62, 0.5, 1.32, 1.5, 8, "pietra_chiara", rot)
+	m.prism_y((0, 0, 0), 0.5, 8, 1.32, 1.34, "pietra", rot)
+	water.prism_y((0, 0, 0), 0.5, 8, 1.34, 1.44, by_normal("acqua", "acqua"), rot)
+	# pigna in cima
+	m.prism_y((0, 0, 0), 0.12, 6, 1.44, 1.75, "pietra_chiara")
+	m.prism_y((0, 0, 0), 0.07, 6, 1.75, 1.9, "pietra_chiara")
+	# cannelle di rame e getti d'acqua
+	for i in range(4):
+		a = i * math.pi / 2
+		dx, dz = math.cos(a), math.sin(a)
+		m.obox((dx * 0.45, 0.98, dz * 0.45), (dx, 0, dz), (0, 1, 0), 0.36, 0.06, 0.06, "rame_verde")
+		water.box((dx * 0.63 - 0.025, 0.46, dz * 0.63 - 0.025), (dx * 0.63 + 0.025, 0.96, dz * 0.63 + 0.025), "acqua")
+	col.prism_y((0, 0, 0), 1.62, 8, 0.0, 0.65, "pietra", rot)
+	col.prism_y((0, 0, 0), 0.36, 8, 0.65, 1.9, "pietra", rot)
+	# TODO(milestone 2): punto d'acqua per il bisogno "sete" (place_id "fontana"), da registrare nella scena.
+	return [("Fontana", m, True), ("Acqua", water, True), ("Collisione-colonly", col, False)]
+
+
+def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
+	house, extra, extra_col = built
+	vis = Mesh()
+	vis.add_mesh(house.vis)
+	vis.add_mesh(extra)
+	vis.add_mesh(house.glass)
+	col = Mesh()
+	col.add_mesh(house.col)
+	col.add_mesh(extra_col)
+	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Collisione-colonly", col, False)])
+	return vis.triangle_count()
+
+
+def main() -> None:
+	OUT.mkdir(parents=True, exist_ok=True)
+	write_palette(OUT / "palette.png")
+	houses = {
+		"casa_ernesto": casa_ernesto,
+		"casa_rosa": casa_rosa,
+		"casa_don_livio": casa_don_livio,
+		"casa_giulia": casa_giulia,
+		"casa_ottavio": casa_ottavio,
+		"casa_giocatore": casa_giocatore,
+	}
+	for name, fn in houses.items():
+		tris = save_house(name, fn())
+		print(f"{name}.glb: {tris} triangoli")
+	nodes = fontana()
+	save_glb(OUT / "fontana.glb", nodes)
+	print(f"fontana.glb: {sum(m.triangle_count() for _n, m, v in nodes if v)} triangoli")
+
+
+if __name__ == "__main__":
+	main()

@@ -30,8 +30,9 @@ Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una fraz
 | `world/` | Scene di livello (`test_scene.tscn` greybox con CSG), `place_marker.gd`, `day_night.gd`, `items/` (`Pickup` + scene degli oggetti raccoglibili) | I luoghi si registrano con un `Marker3D` + `place_marker.gd` (`place_id`, `tags` come `&"acqua"`, orari di apertura). |
 | `ui/` | `debug_overlay` (F3) e in futuro taccuino/dialoghi | La modalità debug è uno strumento di design: aggiornala quando aggiungi un sistema. |
 | `tests/` | `run_tests.gd` (runner), `test_case.gd` (base), `unit/test_*.gd` | Nessun addon. Ogni metodo `test_*` gira su un'istanza nuova. |
-| `docs/` | `GDD.md` e altra documentazione | |
-| `tools/` | `build_character_model.gd` (genera `character_model.tscn`), `animation_gallery.tscn` (tutte le animazioni in fila, F6) | Rigenerare il modello sovrascrive i ritocchi fatti nell'editor. |
+| `assets/modelli/` | `.glb` low-poly generati + `palette.png` (unica texture condivisa) | Non modificarli a mano: rigenerali con `tools/modelli/`. Vedi `docs/MODELLI.md`. |
+| `tools/` | Strumenti di sviluppo: Python per generare i modelli (`tools/modelli/`, non caricato da Godot), `build_character_model.gd` (genera `character_model.tscn`), `animation_gallery.tscn` (tutte le animazioni in fila, F6) | Rigenerare un modello sovrascrive i ritocchi fatti a mano o nell'editor. |
+| `docs/` | `GDD.md`, `MODELLI.md` e altra documentazione | |
 
 Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco) → `WorldState` fa i tick cognitivi sfalsati (0,5–2 s reali) di ogni `NpcMind` → il nodo `Npc` cammina verso `mind.current.target_place` e segnala l'arrivo con `WorldState.set_npc_place()` → `TalkAction` emette `talked_with` → `RumorBus.conversation()` → `RumorExchange.exchange()`. `Director` controlla gli storylet a ogni ora.
 
@@ -67,6 +68,7 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 - Descrizione della PR **in italiano**, con una sezione "Come provarla" passo passo pensata per un principiante (aprire Godot, importare, premere Play, cosa guardare).
 - Non committare `.godot/` (è nel `.gitignore`).
 - Le scene `.tscn`/`.tres` si possono scrivere a mano, ma verifica sempre che Godot le carichi.
+- **Ogni PR aggiorna `CHANGELOG.md`**: una riga per novità in cima, sotto "In arrivo", nella sezione del sistema giusto, con il numero della PR. Ricorda nella risposta all'utente di aggiornare anche il registro online (link in testa a `CHANGELOG.md`).
 
 ## Stato attuale (aggiornalo quando cambia)
 
@@ -74,4 +76,5 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 - Milestone 2 avviata: Ernesto (`data/npcs/ernesto.tres`) con 7 bisogni, soddisfazione, utility, routine e scelta della fonte d'acqua; cammina in linea retta (manca `NavigationAgent3D`).
 - Frasi di base (premere E su un NPC) attive; il dialogo a scelta multipla è ancora da fare.
 - Corpo low-poly animato condiviso da giocatore e NPC (fermo, cammina, corsa, accovacciato, salto, raccogliere + un'animazione per ogni azione di Ernesto). Raccogliere (E) e posare (G) oggetti con inventario a peso e posti. Mancano: lancio, contenitori, interfaccia dell'inventario, bisogni del giocatore.
+- Modelli 3D: le sei case visitabili (5 NPC + giocatore) e la fontana, generate da codice; anteprima in `world/anteprima_modelli.tscn`. Non ancora messe in `test_scene.tscn` (ci sono ancora i blocchi greybox).
 - Solo stub: percezione, compressione dei ricordi, deformazione dei dettagli delle voci, segreti dinamici, storylet concreti, salvataggio, taccuino, dialoghi.
