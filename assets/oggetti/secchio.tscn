@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://assets/oggetti/oggetto.gd" id="1_ogg"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/secchio.glb" id="2_mod"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
+size = Vector3(0.2800, 0.3460, 0.2663)
+
+[node name="Secchio" type="RigidBody3D"]
+mass = 1.0
+continuous_cd = true
+script = ExtResource("1_ogg")
+item_id = &"secchio"
+display_name = "Secchio"
+weight = 1.0
+metadata/categoria = &"attrezzo"
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.1670, 0.0000)
+shape = SubResource("BoxShape3D_ogg")
+
+[node name="Modello" parent="." instance=ExtResource("2_mod")]
