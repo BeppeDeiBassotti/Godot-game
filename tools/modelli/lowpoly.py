@@ -70,6 +70,25 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("roccia_monte", (104, 112, 128)),
 	("roccia_monte_scura", (76, 84, 102)),
 	("prato_monte", (74, 96, 76)),
+	# oggetti
+	("mela", (176, 36, 40)),
+	("pera", (186, 176, 72)),
+	("uva", (86, 40, 92)),
+	("patata", (176, 140, 92)),
+	("carota", (220, 110, 40)),
+	("cipolla", (196, 150, 90)),
+	("verde_foglia", (92, 150, 60)),
+	("zucca", (222, 120, 30)),
+	("pomodoro", (206, 48, 36)),
+	("porcino", (120, 72, 40)),
+	("crema", (230, 214, 176)),
+	("acciaio", (150, 156, 164)),
+	("acciaio_scuro", (90, 96, 104)),
+	("brunito", (40, 42, 48)),
+	("noce", (100, 58, 34)),
+	("manico_rosso", (160, 40, 36)),
+	("cartone", (170, 136, 90)),
+	("verde_cavolo", (120, 160, 96)),
 ]
 GRID = 8  # caselle per lato
 CELL = 8  # pixel per casella
@@ -208,6 +227,35 @@ class Mesh:
 			if dot(newell(quad), out) < 0:
 				quad = list(reversed(quad))
 			self.face(quad, color)
+
+	def lathe(self, profile, sides: int, color, center=(0, 0, 0), rot: float = 0.0) -> None:
+		"""Solido di rotazione attorno all'asse Y: profile è una lista di (raggio, y) dal basso in alto."""
+		for (r0, y0), (r1, y1) in zip(profile, profile[1:]):
+			if r0 < 1e-4 and r1 < 1e-4:
+				continue
+			if r0 < 1e-4:
+				# cono rovesciato: lo costruisco al contrario e lo capovolgo
+				tmp = Mesh()
+				tmp.frustum((0, 0, 0), r1, 0.0, -y1, -y0, sides, color, rot)
+				for pts, name in tmp.faces:
+					self.faces.append(([(center[0] + p[0], center[1] - p[1], center[2] + p[2]) for p in reversed(pts)], name))
+				continue
+			self.frustum((center[0], 0, center[2]), r0, r1, center[1] + y0, center[1] + y1, sides, color, rot)
+
+	def transformed(self, fn) -> "Mesh":
+		"""Nuova mesh con ogni vertice passato per fn(p) -> p."""
+		out = Mesh()
+		for pts, name in self.faces:
+			new = [fn(p) for p in pts]
+			# se la trasformazione specchia, l'ordine dei vertici va invertito
+			out.faces.append((new, name))
+		return out
+
+	def bounds(self):
+		pts = [p for f, _n in self.faces for p in f]
+		mn = tuple(min(p[i] for p in pts) for i in range(3))
+		mx = tuple(max(p[i] for p in pts) for i in range(3))
+		return mn, mx
 
 	def add_mesh(self, other: "Mesh", offset=(0, 0, 0), angle: float = 0.0) -> None:
 		for pts, name in other.faces:

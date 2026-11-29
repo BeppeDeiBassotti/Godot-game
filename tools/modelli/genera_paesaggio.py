@@ -12,7 +12,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from lowpoly import Mesh, save_glb  # noqa: E402
+from lowpoly import Mesh, by_normal, save_glb  # noqa: E402
+from terreno import build_terrain  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
 PALETTE_URI = "../palette.png"
@@ -49,17 +50,13 @@ def larice(height: float, seed: int) -> Mesh:
 
 
 def montagne(seed: int = 7) -> Mesh:
-	"""Corona di montagne attorno al paese, tra 300 e 600 m di distanza.
-
-	Tre file: colline boscose vicine, montagne di roccia, cime innevate lontane.
-	"""
+	"""Cime innevate di sfondo, oltre i versanti della valle (tra 1 e 1,6 km)."""
 	rng = random.Random(seed)
 	m = Mesh()
 	rows = [
 		# (raggio, profondità, altezza min, max, segmenti, neve sopra)
-		(320.0, 60.0, 40.0, 90.0, 60, 999.0),
-		(420.0, 90.0, 90.0, 180.0, 48, 150.0),
-		(560.0, 120.0, 160.0, 300.0, 36, 190.0),
+		(1150.0, 220.0, 300.0, 560.0, 40, 360.0),
+		(1500.0, 260.0, 480.0, 800.0, 32, 480.0),
 	]
 	for radius, depth, hmin, hmax, segs, snow in rows:
 		heights = [rng.uniform(hmin, hmax) for _ in range(segs)]
@@ -92,8 +89,6 @@ def montagne(seed: int = 7) -> Mesh:
 				avg = sum(v[1] for v in tri) / 3
 				if top > snow and avg > snow * 0.55:
 					color = "neve"
-				elif radius < 350:
-					color = "abete" if rng.random() < 0.6 else "prato_monte"
 				else:
 					color = "roccia_monte" if rng.random() < 0.6 else "roccia_monte_scura"
 				m.face(_facing_center(tri), color)
@@ -106,6 +101,121 @@ def _facing_center(tri):
 
 	n = newell(tri)
 	return tri if n[1] >= 0 else list(reversed(tri))
+
+
+# --- Arredo della piazza ----------------------------------------------------------
+def panchina() -> tuple[Mesh, Mesh]:
+	m, c = Mesh(), Mesh()
+	for x in (-0.75, 0.75):
+		m.box((x - 0.06, 0, -0.22), (x + 0.06, 0.42, 0.22), "pietra")
+	for i in range(3):
+		z = -0.2 + i * 0.14
+		m.box((-0.95, 0.42, z), (0.95, 0.46, z + 0.12), "legno")
+	for i in range(2):
+		y = 0.6 + i * 0.16
+		m.box((-0.95, y, 0.24), (0.95, y + 0.12, 0.28), "legno")
+	for x in (-0.7, 0.7):
+		m.box((x - 0.04, 0.42, 0.24), (x + 0.04, 0.9, 0.3), "legno_scuro")
+	c.box((-0.95, 0, -0.22), (0.95, 0.46, 0.3), "pietra")
+	return m, c
+
+
+def lampione() -> tuple[Mesh, Mesh]:
+	m, c = Mesh(), Mesh()
+	m.frustum((0, 0, 0), 0.14, 0.12, 0.0, 0.3, 8, "ferro")
+	m.frustum((0, 0, 0), 0.05, 0.04, 0.3, 3.2, 6, "ferro")
+	m.box((-0.03, 3.1, -0.03), (0.03, 3.16, 0.5), "ferro")
+	m.frustum((0, 0, 0.5), 0.04, 0.18, 2.95, 3.12, 6, "ferro")
+	m.frustum((0, 0, 0.5), 0.1, 0.1, 2.9, 2.96, 6, "giallo")
+	c.box((-0.14, 0, -0.14), (0.14, 3.2, 0.14), "ferro")
+	return m, c
+
+
+def fioriera() -> tuple[Mesh, Mesh]:
+	m, c = Mesh(), Mesh()
+	m.frustum((0, 0, 0), 0.45, 0.55, 0.0, 0.5, 8, "pietra_chiara")
+	m.frustum((0, 0, 0), 0.48, 0.48, 0.5, 0.52, 8, "terra")
+	import random
+	rng = random.Random(5)
+	for _ in range(9):
+		a, r = rng.random() * math.tau, rng.random() * 0.35
+		x, z = math.cos(a) * r, math.sin(a) * r
+		m.frustum((x, 0, z), 0.1, 0.05, 0.5, 0.7, 5, "edera")
+		m.frustum((x, 0, z), 0.06, 0.0, 0.7, 0.8, 5, "geranio" if rng.random() < 0.6 else "giallo")
+	c.box((-0.55, 0, -0.55), (0.55, 0.55, 0.55), "pietra")
+	return m, c
+
+
+def tiglio() -> tuple[Mesh, Mesh]:
+	"""Il grande albero della piazza, con le foglie d'autunno."""
+	m, c = Mesh(), Mesh()
+	m.frustum((0, 0, 0), 0.35, 0.25, 0.0, 3.2, 7, "corteccia")
+	for a in (0.3, 2.4, 4.4):
+		m.obox((math.cos(a) * 0.6, 3.3, math.sin(a) * 0.6), (math.cos(a), 1.1, math.sin(a)), (-math.sin(a), 0, math.cos(a)), 1.6, 0.18, 0.18, "corteccia")
+	crown = [((0, 5.2, 0), 2.8, "larice"), ((1.4, 4.6, 0.6), 1.8, "larice_scuro"), ((-1.3, 4.8, -0.5), 1.9, "giallo"), ((0.2, 6.4, -0.3), 1.8, "larice")]
+	for (x, y, z), r, color in crown:
+		m.lathe([(0.0, -r * 0.8), (r * 0.8, -r * 0.4), (r, 0.0), (r * 0.7, r * 0.5), (0.0, r * 0.8)], 7, color, center=(x, y, z), rot=x)
+	# foglie cadute a terra
+	for i in range(10):
+		a = i * 2.4
+		rr = 1.2 + (i % 4) * 0.7
+		m.prism_y((math.cos(a) * rr, 0, math.sin(a) * rr), 0.35, 5, 0.0, 0.02, "larice_scuro" if i % 2 else "larice", rot=a)
+	c.prism_y((0, 0, 0), 0.35, 7, 0.0, 3.4, "corteccia")
+	return m, c
+
+
+def bacheca() -> tuple[Mesh, Mesh]:
+	"""Bacheca degli avvisi: qui finiranno i biglietti e gli annunci del paese."""
+	m, c = Mesh(), Mesh()
+	for x in (-0.65, 0.65):
+		m.box((x - 0.05, 0, -0.05), (x + 0.05, 2.2, 0.05), "legno_scuro")
+	m.box((-0.6, 0.9, -0.03), (0.6, 1.9, 0.03), "legno_chiaro")
+	m.extrude([(-0.8, 2.05, -0.3), (0.8, 2.05, -0.3), (0.8, 2.25, 0.0), (-0.8, 2.25, 0.0)], (0, 0.04, 0), "piode_scura")
+	m.extrude([(-0.8, 2.25, 0.0), (0.8, 2.25, 0.0), (0.8, 2.05, 0.3), (-0.8, 2.05, 0.3)], (0, 0.04, 0), "piode_scura")
+	for (x, y, w, h, col) in [(-0.35, 1.5, 0.3, 0.35, "bianco"), (0.05, 1.6, 0.25, 0.2, "intonaco_ocra"), (0.3, 1.25, 0.3, 0.4, "bianco"), (-0.2, 1.1, 0.35, 0.25, "azzurro")]:
+		m.box((x - w / 2, y - h / 2, 0.03), (x + w / 2, y + h / 2, 0.036), col)
+	c.box((-0.7, 0, -0.06), (0.7, 2.2, 0.06), "legno")
+	return m, c
+
+
+def carretto() -> tuple[Mesh, Mesh]:
+	m, c = Mesh(), Mesh()
+	m.box((-0.6, 0.45, -0.9), (0.6, 0.52, 0.9), "legno")
+	for sx in (-1, 1):
+		m.box((sx * 0.6 - 0.04, 0.52, -0.9), (sx * 0.6 + 0.04, 0.85, 0.9), "legno_vecchio")
+	for sz in (-1, 1):
+		m.box((-0.6, 0.52, sz * 0.9 - 0.04), (0.6, 0.85, sz * 0.9 + 0.04), "legno_vecchio")
+	for sx in (-1, 1):
+		tmp = Mesh()
+		tmp.frustum((0, 0, 0), 0.45, 0.45, -0.05, 0.05, 10, by_normal("legno_scuro", "ferro"))
+		for pts, name in tmp.faces:
+			m.faces.append(([(sx * 0.7 + p[1], 0.45 + p[0], p[2]) for p in pts], name))
+	for sx in (-0.3, 0.3):
+		m.box((sx - 0.03, 0.4, 0.9), (sx + 0.03, 0.46, 2.0), "legno_vecchio")
+	m.box((-0.55, 0.52, -0.85), (0.55, 0.75, 0.2), "fieno")
+	c.box((-0.75, 0, -0.9), (0.75, 0.9, 0.9), "legno")
+	return m, c
+
+
+def botte() -> tuple[Mesh, Mesh]:
+	m, c = Mesh(), Mesh()
+	m.lathe([(0.26, 0.0), (0.32, 0.25), (0.32, 0.5), (0.26, 0.75)], 10, by_normal("legno_chiaro", "legno"))
+	for y in (0.08, 0.66):
+		m.frustum((0, 0, 0), 0.3, 0.3, y, y + 0.04, 10, "ferro")
+	c.prism_y((0, 0, 0), 0.32, 8, 0.0, 0.75, "legno")
+	return m, c
+
+
+def cartello() -> tuple[Mesh, Mesh]:
+	"""Cartello d'ingresso del paese (il nome si scrive con un Label3D nella scena)."""
+	m, c = Mesh(), Mesh()
+	for x in (-0.55, 0.55):
+		m.box((x - 0.04, 0, -0.04), (x + 0.04, 2.2, 0.04), "ferro")
+	m.box((-0.75, 1.5, -0.03), (0.75, 2.1, 0.0), "bianco")
+	m.box((-0.72, 1.53, 0.0), (0.72, 2.07, 0.005), "nero")
+	m.box((-0.7, 1.55, 0.005), (0.7, 2.05, 0.01), "bianco")
+	c.box((-0.6, 0, -0.05), (0.6, 2.2, 0.05), "ferro")
+	return m, c
 
 
 def main() -> None:
@@ -122,6 +232,18 @@ def main() -> None:
 	mesh = montagne()
 	save_glb(OUT / "montagne.glb", [("Montagne", mesh, True)], PALETTE_URI)
 	print(f"montagne.glb: {mesh.triangle_count()} triangoli")
+	arredo = {
+		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "tiglio": tiglio,
+		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello,
+	}
+	for name, fn in arredo.items():
+		vis, col = fn()
+		save_glb(OUT / f"{name}.glb", [("Modello", vis, True), ("Collisione-colonly", col, False)], PALETTE_URI)
+		print(f"{name}.glb: {vis.triangle_count()} triangoli")
+	# Il suffisso "-col" crea anche la collisione con la forma esatta del terreno.
+	terrain, roads, road_col = build_terrain()
+	save_glb(OUT / "terreno.glb", [("Terreno-col", terrain, True), ("Strade", roads, True), ("StradeCollisione-colonly", road_col, False)], PALETTE_URI)
+	print(f"terreno.glb: {terrain.triangle_count() + roads.triangle_count()} triangoli")
 
 
 if __name__ == "__main__":

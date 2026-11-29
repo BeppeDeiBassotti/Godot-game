@@ -1,5 +1,7 @@
 extends Node3D
 ## Sparge tanti alberi attorno al paese, in modo deterministico (stesso seme = stesso bosco).
+## Ogni albero viene appoggiato sul terreno con un raggio verso il basso: niente alberi
+## sulle strade (corpi con "Strade" nel nome), sui pendii troppo ripidi o sopra il limite del bosco.
 ## Usa una MultiMesh per ogni tipo di albero (veloce da disegnare) e un solo
 ## StaticBody3D con un cilindro per tronco, così non si attraversano.
 
@@ -16,9 +18,18 @@ extends Node3D
 @export var min_scale := 0.7
 @export var max_scale := 1.4
 @export var random_seed := 1974
+## Sopra questa quota non crescono alberi (metri).
+@export var tree_line := 190.0
+## Pendenza massima su cui crescono alberi (gradi).
+@export var max_slope_deg := 38.0
+## Distanza minima dalle strade (metri).
+@export var road_margin := 5.0
 
 
 func _ready() -> void:
+	# il terreno deve essere già nel mondo fisico prima di lanciare i raggi
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	build()
 
 
@@ -51,6 +62,10 @@ func build() -> void:
 		var pos := Vector3(cos(a) * r, 0.0, sin(a) * r)
 		if _in_clearing(pos):
 			continue
+		var ground: Variant = _ground(pos)
+		if ground == null:
+			continue
+		pos = ground
 		var kind := _pick(rng)
 		var s := rng.randf_range(min_scale, max_scale)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.15), s))
@@ -71,6 +86,29 @@ func build() -> void:
 		inst.name = "Alberi%d" % i
 		inst.multimesh = mm
 		add_child(inst)
+
+
+## Punto del terreno sotto pos, o null se lì non va un albero.
+func _ground(pos: Vector3) -> Variant:
+	var origin := global_transform * Vector3(pos.x, 2000.0, pos.z)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + Vector3.DOWN * 4000.0)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return Vector3(pos.x, 0.0, pos.z)
+	if String(hit.collider.name).contains("Strade"):
+		return null
+	# niente alberi a bordo strada: controllo anche quattro punti attorno
+	for offset in [Vector3(road_margin, 0, 0), Vector3(-road_margin, 0, 0), Vector3(0, 0, road_margin), Vector3(0, 0, -road_margin)]:
+		var q := PhysicsRayQueryParameters3D.create(origin + offset, origin + offset + Vector3.DOWN * 4000.0)
+		var h := get_world_3d().direct_space_state.intersect_ray(q)
+		if not h.is_empty() and String(h.collider.name).contains("Strade"):
+			return null
+	if hit.normal.angle_to(Vector3.UP) > deg_to_rad(max_slope_deg):
+		return null
+	var local: Vector3 = global_transform.affine_inverse() * hit.position
+	if local.y > tree_line:
+		return null
+	return local - Vector3(0, 0.3, 0)
 
 
 func _in_clearing(pos: Vector3) -> bool:

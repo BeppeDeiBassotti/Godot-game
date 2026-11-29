@@ -50,9 +50,14 @@ L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compre
 
 ## Paesaggio
 
-`tools/modelli/genera_paesaggio.py` crea in `assets/modelli/paesaggio/` quattro alberi (`abete_alto`, `abete_medio`, `abete_basso`, `larice` con i colori d'autunno) e `montagne.glb`, una corona di tre file di montagne tra 300 e 600 m (colline boscose, roccia, cime innevate).
+`tools/modelli/genera_paesaggio.py` crea in `assets/modelli/paesaggio/`:
 
-Gli alberi si spargono con il nodo `world/pineta.gd`: scegli i modelli, quanti alberi, l'anello in cui metterli e le radure da lasciare libere. Stesso seme = stesso bosco. Usa una MultiMesh (centinaia di alberi costano pochissimo) e un cilindro di collisione per tronco.
+- `terreno.glb`: la valle, 1 × 1 km. Il paese sta in una conca piatta (raggio 45 m), i versanti salgono subito fino a 200–300 m con roccia e neve in cima. Una strada arriva da sud e una riparte verso nord lungo il fondovalle (per ora non portano da nessuna parte). Contiene anche la piazza lastricata. La logica è in `tools/modelli/terreno.py` (rumore deterministico: stesso seme, stessa valle). Il nodo `Terreno-col` ha la collisione esatta, quindi ci si cammina sopra.
+- `montagne.glb`: cime innevate di sfondo, tra 1 e 1,6 km.
+- alberi: `abete_alto`, `abete_medio`, `abete_basso`, `larice` (giallo d'autunno).
+- arredo: `panchina`, `lampione`, `fioriera`, `tiglio` (l'albero della piazza), `bacheca` (per avvisi e biglietti), `carretto`, `botte`, `cartello`.
+
+Gli alberi si spargono con il nodo `world/pineta.gd`: scegli i modelli, quanti alberi e l'anello in cui metterli. Ogni albero si appoggia al terreno con un raggio verso il basso e salta strade, pendii troppo ripidi e quote sopra il limite del bosco. Stesso seme = stesso bosco. Usa una MultiMesh (migliaia di alberi costano pochissimo) e un cilindro di collisione per tronco.
 
 Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6** (esegui la scena corrente): si gira a piedi come nel gioco.
 
@@ -61,7 +66,7 @@ Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6
 1. Osteria "Al Cervo" (con l'insegna) e il negozio, sulla piazzetta.
 2. Chiesetta di San Rocco con campanile.
 3. Arredi interni: tavolo, sedie, letto, stufa, credenza, camino (servono agli NPC per mangiare, dormire, lavarsi).
-4. Vegetazione: cespugli, rocce, muretti a secco (abeti, larici e montagne ci sono già).
+4. Vegetazione: cespugli, rocce, muretti a secco lungo le strade.
 5. Ingresso della miniera, fermata della corriera, lampioni, panchine.
 6. Oggetti raccoglibili (frutta e verdura, attrezzi, armi) e la capra Ginevra.
 7. Varianti "ristrutturate" della casa della zia, legate ai lavori del giocatore.
