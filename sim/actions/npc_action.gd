@@ -37,6 +37,11 @@ extends Resource
 ## Se non vuoto, arrivato sul posto l'NPC cerca lì vicino un oggetto di questo
 ## tipo (es. &"legna") e lo raccoglie, con la stessa animazione del giocatore.
 @export var pick_up_item: StringName = &""
+## Con pick_up_item: non raccoglie se ne porta già almeno questi.
+@export var pick_up_limit: int = 2
+## Se non vuoto, all'inizio dell'azione sul posto l'NPC usa (e consuma) un
+## oggetto di questo tipo, se ce l'ha (es. intagliare consuma &"legna").
+@export var consumes_item: StringName = &""
 
 
 func score(mind: NpcMind, ctx: WorldContext) -> float:
@@ -67,6 +72,21 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 			best_cost = cost
 			best = p.id
 	return best
+
+
+## Chiamata una volta, al primo tick in cui l'NPC è sul posto.
+func start(mind: NpcMind, ctx: WorldContext) -> void:
+	if consumes_item != &"" and mind.agent != null:
+		var item := mind.agent.inventory.find(consumes_item)
+		if item != null:
+			Inventory.consume(item, mind.agent.inventory, mind.npc_id, ctx.total_hours())
+
+
+## Vero se, per questa azione, ha senso andare a raccogliere qualcosa.
+func wants_to_pick_up(mind: NpcMind) -> bool:
+	if pick_up_item == &"":
+		return false
+	return mind.agent == null or mind.agent.inventory.count(pick_up_item) < pick_up_limit
 
 
 ## Chiamata a ogni tick mentre l'azione è in corso e l'NPC è sul posto.

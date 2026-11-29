@@ -87,6 +87,17 @@ static func transfer(item: ItemInstance, from: Inventory, to: Inventory, by: Str
 	return true
 
 
+## L'oggetto viene usato e sparisce (legna intagliata, mela mangiata).
+## Resta nella sua storia come passato a &"consumato".
+static func consume(item: ItemInstance, from: Inventory, by: StringName, hour: float) -> bool:
+	if item == null or from == null or not from.has(item):
+		return false
+	from.items.erase(item)
+	from.changed.emit()
+	item.history.append({"by": by, "from": from.owner_id, "to": &"consumato", "hour": hour})
+	return true
+
+
 ## Testo breve per la modalità debug: "mela x2, legna (1.4/20 kg)".
 func summary() -> String:
 	if items.is_empty():
