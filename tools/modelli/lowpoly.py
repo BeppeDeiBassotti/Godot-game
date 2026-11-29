@@ -90,7 +90,7 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("cartone", (170, 136, 90)),
 	("verde_cavolo", (120, 160, 96)),
 ]
-GRID = 8  # caselle per lato
+GRID = 16  # caselle per lato (fino a 256 colori)
 CELL = 8  # pixel per casella
 _INDEX = {name: i for i, (name, _c) in enumerate(PALETTE)}
 

@@ -1,0 +1,334 @@
+[gd_scene load_steps=41 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/oggetti/mela.tscn" id="r0"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/pera.tscn" id="r1"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/uva.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/patata.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/carota.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/cipolla.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/cavolo.tscn" id="r6"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/zucca.tscn" id="r7"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/pomodoro.tscn" id="r8"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/porcino.tscn" id="r9"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/martello.tscn" id="r10"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/sega.tscn" id="r11"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/pala.tscn" id="r12"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/rastrello.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/forcone.tscn" id="r14"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/cacciavite.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/chiave_inglese.tscn" id="r16"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/secchio.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/coltello.tscn" id="r18"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/accetta.tscn" id="r19"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/roncola.tscn" id="r20"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/randello.tscn" id="r21"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/piccone.tscn" id="r22"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/falcetto.tscn" id="r23"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/pistola.tscn" id="r24"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/fucile.tscn" id="r25"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/scatola_proiettili.tscn" id="r26"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/scatola_cartucce.tscn" id="r27"]
+[ext_resource type="Script" path="res://world/bersaglio.gd" id="r28"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/zucca.tscn" id="r29"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/botte.glb" id="r30"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="r31"]
+
+[sub_resource type="StandardMaterial3D" id="mat_prato"]
+albedo_color = Color(0.3, 0.42, 0.28, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="mat_legno"]
+albedo_color = Color(0.5, 0.34, 0.21, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="shape_bers"]
+size = Vector3(1, 1.6, 0.1)
+
+[sub_resource type="BoxMesh" id="mesh_bers"]
+size = Vector3(1, 1.6, 0.1)
+
+[sub_resource type="CylinderMesh" id="mesh_centro"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.02
+radial_segments = 12
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.42, 0.54, 0.66, 1)
+sky_horizon_color = Color(0.74, 0.77, 0.78, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.7
+tonemap_mode = 2
+
+[node name="AnteprimaOggetti" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sole" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 20, 0)
+shadow_enabled = true
+
+[node name="Terreno" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -10)
+use_collision = true
+size = Vector3(60, 1, 60)
+material = SubResource("mat_prato")
+
+[node name="Tavoli" type="Node3D" parent="."]
+
+[node name="Oggetti" type="Node3D" parent="."]
+
+[node name="Poligono" type="Node3D" parent="."]
+
+[node name="Tavolo_cibo" type="CSGBox3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.45, -3)
+use_collision = true
+size = Vector3(1.4, 0.9, 6)
+material = SubResource("mat_legno")
+
+[node name="Titolo_cibo" type="Label3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.2, 0.2)
+billboard = 1
+pixel_size = 0.006
+font_size = 48
+outline_size = 8
+text = "Frutta e verdura"
+
+[node name="mela" parent="Oggetti" instance=ExtResource("r0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -0.50)
+
+[node name="pera" parent="Oggetti" instance=ExtResource("r1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -1.04)
+
+[node name="uva" parent="Oggetti" instance=ExtResource("r2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -1.58)
+
+[node name="patata" parent="Oggetti" instance=ExtResource("r3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -2.12)
+
+[node name="carota" parent="Oggetti" instance=ExtResource("r4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -2.66)
+
+[node name="cipolla" parent="Oggetti" instance=ExtResource("r5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -3.20)
+
+[node name="cavolo" parent="Oggetti" instance=ExtResource("r6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -3.74)
+
+[node name="zucca" parent="Oggetti" instance=ExtResource("r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -4.28)
+
+[node name="pomodoro" parent="Oggetti" instance=ExtResource("r8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -4.82)
+
+[node name="porcino" parent="Oggetti" instance=ExtResource("r9")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.05, -5.36)
+
+[node name="Tavolo_attrezzo" type="CSGBox3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.45, -3)
+use_collision = true
+size = Vector3(1.4, 0.9, 6)
+material = SubResource("mat_legno")
+
+[node name="Titolo_attrezzo" type="Label3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.2, 0.2)
+billboard = 1
+pixel_size = 0.006
+font_size = 48
+outline_size = 8
+text = "Attrezzi"
+
+[node name="martello" parent="Oggetti" instance=ExtResource("r10")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -0.50)
+
+[node name="sega" parent="Oggetti" instance=ExtResource("r11")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -1.18)
+
+[node name="pala" parent="Oggetti" instance=ExtResource("r12")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -1.85)
+
+[node name="rastrello" parent="Oggetti" instance=ExtResource("r13")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -2.53)
+
+[node name="forcone" parent="Oggetti" instance=ExtResource("r14")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -3.20)
+
+[node name="cacciavite" parent="Oggetti" instance=ExtResource("r15")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -3.88)
+
+[node name="chiave_inglese" parent="Oggetti" instance=ExtResource("r16")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -4.55)
+
+[node name="secchio" parent="Oggetti" instance=ExtResource("r17")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -3, 1.0, -5.23)
+
+[node name="Tavolo_arma_bianca" type="CSGBox3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.45, -3)
+use_collision = true
+size = Vector3(1.4, 0.9, 6)
+material = SubResource("mat_legno")
+
+[node name="Titolo_arma_bianca" type="Label3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.2, 0.2)
+billboard = 1
+pixel_size = 0.006
+font_size = 48
+outline_size = 8
+text = "Armi bianche"
+
+[node name="coltello" parent="Oggetti" instance=ExtResource("r18")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 3, 1.0, -0.50)
+
+[node name="accetta" parent="Oggetti" instance=ExtResource("r19")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 3, 1.0, -1.40)
+
+[node name="roncola" parent="Oggetti" instance=ExtResource("r20")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 3, 1.0, -2.30)
+
+[node name="randello" parent="Oggetti" instance=ExtResource("r21")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 3, 1.0, -3.20)
+
+[node name="piccone" parent="Oggetti" instance=ExtResource("r22")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 3, 1.0, -4.10)
+
+[node name="falcetto" parent="Oggetti" instance=ExtResource("r23")]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 3, 1.0, -5.00)
+
+[node name="Tavolo_arma_da_fuoco" type="CSGBox3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.45, -3)
+use_collision = true
+size = Vector3(1.4, 0.9, 6)
+material = SubResource("mat_legno")
+
+[node name="Titolo_arma_da_fuoco" type="Label3D" parent="Tavoli"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.2, 0.2)
+billboard = 1
+pixel_size = 0.006
+font_size = 48
+outline_size = 8
+text = "Armi da fuoco e munizioni"
+
+[node name="pistola" parent="Oggetti" instance=ExtResource("r24")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.0, -0.50)
+
+[node name="fucile" parent="Oggetti" instance=ExtResource("r25")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.0, -1.85)
+
+[node name="scatola_proiettili" parent="Oggetti" instance=ExtResource("r26")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.05, -3.20)
+
+[node name="scatola_cartucce" parent="Oggetti" instance=ExtResource("r27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1.05, -4.55)
+
+[node name="Bersaglio1" type="StaticBody3D" parent="Poligono"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -22)
+script = ExtResource("r28")
+
+[node name="Forma" type="CollisionShape3D" parent="Poligono/Bersaglio1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape_bers")
+
+[node name="Sagoma" type="MeshInstance3D" parent="Poligono/Bersaglio1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("mesh_bers")
+
+[node name="Centro" type="MeshInstance3D" parent="Poligono/Bersaglio1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.06)
+mesh = SubResource("mesh_centro")
+
+[node name="Punteggio" type="Label3D" parent="Poligono/Bersaglio1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+billboard = 1
+pixel_size = 0.008
+font_size = 40
+outline_size = 8
+text = "Colpi: 0"
+
+[node name="Bersaglio2" type="StaticBody3D" parent="Poligono"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -30)
+script = ExtResource("r28")
+
+[node name="Forma" type="CollisionShape3D" parent="Poligono/Bersaglio2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape_bers")
+
+[node name="Sagoma" type="MeshInstance3D" parent="Poligono/Bersaglio2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("mesh_bers")
+
+[node name="Centro" type="MeshInstance3D" parent="Poligono/Bersaglio2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.06)
+mesh = SubResource("mesh_centro")
+
+[node name="Punteggio" type="Label3D" parent="Poligono/Bersaglio2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+billboard = 1
+pixel_size = 0.008
+font_size = 40
+outline_size = 8
+text = "Colpi: 0"
+
+[node name="Bersaglio3" type="StaticBody3D" parent="Poligono"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -22)
+script = ExtResource("r28")
+
+[node name="Forma" type="CollisionShape3D" parent="Poligono/Bersaglio3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("shape_bers")
+
+[node name="Sagoma" type="MeshInstance3D" parent="Poligono/Bersaglio3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("mesh_bers")
+
+[node name="Centro" type="MeshInstance3D" parent="Poligono/Bersaglio3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.06)
+mesh = SubResource("mesh_centro")
+
+[node name="Punteggio" type="Label3D" parent="Poligono/Bersaglio3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+billboard = 1
+pixel_size = 0.008
+font_size = 40
+outline_size = 8
+text = "Colpi: 0"
+
+[node name="ZuccaBersaglio1" parent="Poligono" instance=ExtResource("r29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.95, -14)
+
+[node name="Botte1" parent="Poligono" instance=ExtResource("r30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0, -14)
+
+[node name="ZuccaBersaglio2" parent="Poligono" instance=ExtResource("r29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.95, -14)
+
+[node name="Botte2" parent="Poligono" instance=ExtResource("r30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -14)
+
+[node name="ZuccaBersaglio3" parent="Poligono" instance=ExtResource("r29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.95, -14)
+
+[node name="Botte3" parent="Poligono" instance=ExtResource("r30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -14)
+
+[node name="ZuccaBersaglio4" parent="Poligono" instance=ExtResource("r29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.95, -14)
+
+[node name="Botte4" parent="Poligono" instance=ExtResource("r30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -14)
+
+[node name="ZuccaBersaglio5" parent="Poligono" instance=ExtResource("r29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.95, -14)
+
+[node name="Botte5" parent="Poligono" instance=ExtResource("r30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, -14)
+
+[node name="Player" parent="." instance=ExtResource("r31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 4)
