@@ -1,0 +1,156 @@
+"""Zone della valle e posizione degli alberi, scritte in data/terreno/valle.json.
+
+Uso (dalla cartella del progetto, prima di genera_paese.py):
+    python3 tools/modelli/valle.py
+
+Il file JSON serve a due cose:
+- `world/pineta.gd` pianta gli alberi esattamente dove dice "alberi";
+- `sim/world/terrain_zones.gd` risponde a "che zona è qui? che alberi ci sono vicino?"
+  (lo usano funghi, flora e fauna: vedi docs/MODELLI.md, sezione "Zone della valle").
+
+Zone (in ordine di priorità):
+- "torrente": entro 12 m dal torrente e sotto i 60 m di quota (pioppi e betulle);
+- "pascolo": i prati concimati attorno alla cascina (PASCOLI);
+- "paese": la conca del paese (entro 34 m dalla fontana);
+- per quota (metri di gioco sopra la piazza; s.l.m. = 800 + 4 × quota):
+  "bassa" (< 20 m: castagni, faggi, betulle, querce), "media" (20–60 m: faggi e abeti),
+  "alta" (60–190 m: abeti rossi e larici), "alpeggio" (> 190 m: niente alberi).
+"""
+from __future__ import annotations
+
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+import terreno as T  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "data" / "terreno" / "valle.json"
+
+# Modelli degli alberi (assets/modelli/paesaggio/<nome>.glb), nell'ordine usato nel JSON.
+TREE_KINDS = ["abete_alto", "abete_medio", "abete_basso", "larice", "betulla", "faggio", "castagno", "quercia", "pioppo"]
+# Specie (nome per il gioco) di ogni modello: abete_alto e abete_basso sono abeti rossi,
+# abete_medio è l'abete bianco.
+SPECIES = {
+	"abete_alto": "abete_rosso", "abete_basso": "abete_rosso", "abete_medio": "abete_bianco",
+	"larice": "larice", "betulla": "betulla", "faggio": "faggio", "castagno": "castagno",
+	"quercia": "quercia", "pioppo": "pioppo",
+}
+# Peso di ogni modello in ogni zona.
+ZONE_TREES = {
+	"torrente": {"pioppo": 4, "betulla": 3, "faggio": 0.5},
+	"bassa": {"castagno": 4, "faggio": 3, "betulla": 2, "quercia": 1.5, "abete_medio": 0.5},
+	"media": {"faggio": 3, "abete_medio": 3, "abete_alto": 2, "abete_basso": 1, "castagno": 0.5, "larice": 0.5},
+	"alta": {"abete_alto": 4, "abete_basso": 2, "larice": 3, "abete_medio": 1},
+	"pascolo": {"betulla": 0.3},
+}
+ZONE_DENSITY = {"torrente": 0.9, "bassa": 1.0, "media": 1.0, "alta": 0.85, "pascolo": 0.06}
+BANDS = [("bassa", 20.0), ("media", 60.0), ("alta", 190.0)]  # quota massima di ogni fascia
+TREE_LINE = 190.0
+VILLAGE_R = 34.0
+
+# Cascina: posizione, rotazione (il davanti guarda la strada, verso est) e pascoli concimati.
+CASCINA = (-62.0, 40.0, math.pi / 2)
+PASCOLI = [(-62.0, 62.0, 16.0), (-80.0, 40.0, 14.0), (-60.0, 20.0, 10.0)]  # x, z, raggio
+RECINTO = (-62.0, 62.0)  # centro dello steccato del pascolo (26 x 20 m)
+# Radure senza alberi: (x, z, raggio). Stalla di Ottavio, miniera, legnaia nel bosco, cascina.
+RADURE = [(31.0, 1.1, 13.0), (-22.0, -72.0, 9.0), (-29.7, -26.8, 3.0), (CASCINA[0], CASCINA[1], 13.0), (RECINTO[0], RECINTO[1], 16.0)]
+
+
+def zone_at(x: float, z: float) -> str:
+	alt = float(T.height(x, z))
+	if abs(x - float(T.river_x(z))) < 12.0 and alt < 60.0:
+		return "torrente"
+	for px, pz, r in PASCOLI:
+		if math.hypot(x - px, z - pz) < r:
+			return "pascolo"
+	if math.hypot(x, z) < VILLAGE_R:
+		return "paese"
+	for name, top in BANDS:
+		if alt < top:
+			return name
+	return "alpeggio"
+
+
+def _slope_deg(x: float, z: float) -> float:
+	e = 1.5
+	dx = float(T.height(x + e, z) - T.height(x - e, z)) / (2 * e)
+	dz = float(T.height(x, z + e) - T.height(x, z - e)) / (2 * e)
+	return math.degrees(math.atan(math.hypot(dx, dz)))
+
+
+def _near_road(x: float, z: float, margin: float = 5.0) -> bool:
+	return abs(z) > 6.0 and abs(x - float(T.valley_x(z))) < T.ROAD_W / 2 + margin
+
+
+def place_trees(count: int = 3400, inner: float = VILLAGE_R, outer: float = 480.0, clearings=tuple(RADURE), seed: int = 1974) -> list:
+	"""Alberi: [x, y, z, indice del modello, scala, rotazione]."""
+	rng = random.Random(seed)
+	trees = []
+	attempts = 0
+	while len(trees) < count and attempts < count * 30:
+		attempts += 1
+		r = math.sqrt(rng.uniform(inner * inner, outer * outer))
+		a = rng.uniform(0, math.tau)
+		x, z = math.cos(a) * r, math.sin(a) * r
+		if any(math.hypot(x - cx, z - cz) < cr for cx, cz, cr in clearings):
+			continue
+		if _near_road(x, z) or abs(x - float(T.river_x(z))) < 5.0:
+			continue
+		zone = zone_at(x, z)
+		if zone in ("paese", "alpeggio") or rng.random() > ZONE_DENSITY.get(zone, 1.0):
+			continue
+		if _slope_deg(x, z) > 38.0:
+			continue
+		# macchie: a tratti una specie domina, così il bosco non è un miscuglio uniforme
+		weights = dict(ZONE_TREES[zone])
+		patch = T.NOISE(x / 60.0 + 300.0, z / 60.0)
+		for kind in weights:
+			if kind in ("castagno", "faggio", "quercia") and patch > 0.6:
+				weights[kind] *= 2.0
+			if kind in ("abete_alto", "abete_medio") and patch < 0.35:
+				weights[kind] *= 2.0
+		kinds = list(weights)
+		kind = rng.choices(kinds, [weights[k] for k in kinds])[0]
+		y = float(T.height(x, z)) - 0.3
+		s = rng.uniform(0.6, 1.2)
+		trees.append([round(x, 2), round(y, 2), round(z, 2), TREE_KINDS.index(kind), round(s, 3), round(rng.uniform(0, math.tau), 3)])
+	return trees
+
+
+def export(clearings=tuple(RADURE)) -> dict:
+	n = int(T.SIZE / T.CELL)
+	xs = np.linspace(-T.SIZE / 2, T.SIZE / 2, n + 1)
+	X, Z = np.meshgrid(xs, xs, indexing="ij")
+	H = T.height(X, Z)
+	river = [[round(float(T.river_x(z)), 2), round(float(T.river_level(z)), 2), round(float(z), 2)] for z in np.arange(-T.SIZE / 2 + 10, T.SIZE / 2 - 10, 6.0)]
+	data = {
+		"descrizione": "Zone della valle di Pianvecchio. Generato da tools/modelli/valle.py: non modificare a mano.",
+		"size": T.SIZE,
+		"cell": T.CELL,
+		"n": n + 1,
+		"heights": [round(float(h), 2) for h in H.flatten()],  # indice = i * n + j, con x = -size/2 + i*cell
+		"river": river,  # punti [x, quota dell'acqua, z] lungo il torrente
+		"river_half_width": T.RIVER_W / 2,
+		"pastures": [[x, z, r] for x, z, r in PASCOLI],
+		"village_radius": VILLAGE_R,
+		"bands": [[name, top] for name, top in BANDS],
+		"tree_kinds": TREE_KINDS,
+		"species": [SPECIES[k] for k in TREE_KINDS],
+		"trees": place_trees(clearings=clearings),
+	}
+	OUT.parent.mkdir(parents=True, exist_ok=True)
+	OUT.write_text(json.dumps(data, separators=(",", ":")))
+	return data
+
+
+if __name__ == "__main__":
+	d = export()
+	from collections import Counter
+	print(f"{OUT.relative_to(ROOT)}: {len(d['trees'])} alberi", Counter(TREE_KINDS[t[3]] for t in d["trees"]))
