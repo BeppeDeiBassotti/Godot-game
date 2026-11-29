@@ -11,7 +11,8 @@ const BASE_DISTORTION := 0.15
 ## non conosce ancora. Restituisce il ricordo trasmesso, o null.
 static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator) -> Memory:
 	# Più socievole = più propenso a raccontare (Rosa quasi tutto, Ernesto quasi niente).
-	var willingness := speaker.personality.sociability / 100.0
+	# Il buonumore scioglie la lingua, il malumore la lega.
+	var willingness := speaker.personality.sociability / 100.0 * speaker.satisfaction_factor()
 	if rng.randf() > willingness:
 		return null
 	for m in speaker.memory.most_interesting(5):

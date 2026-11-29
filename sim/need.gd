@@ -8,6 +8,8 @@ extends Resource
 @export var decay_per_hour: float = 5.0
 ## Asse di personalità che accelera o rallenta il decadimento (vuoto = nessuno).
 @export var personality_axis: StringName = &""
+## Quanto pesa questo bisogno nella soddisfazione generale dell'NPC.
+@export var weight: float = 1.0
 
 
 func decay(delta_hours: float, personality: Personality = null) -> void:

@@ -7,16 +7,22 @@ const TICK_MIN_SECONDS := 0.5
 const TICK_MAX_SECONDS := 2.0
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
-var places: Dictionary = {}       # place_id -> Vector3
+var places: Dictionary = {}       # place_id -> PlaceInfo
 var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
+var npc_positions: Dictionary = {}  # npc_id -> Vector3
 var rng := RandomNumberGenerator.new()
 
 var _next_tick_in: Dictionary = {}     # npc_id -> secondi reali
 var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
 
 
-func register_place(place_id: StringName, position: Vector3) -> void:
-	places[place_id] = position
+func register_place(info: PlaceInfo) -> void:
+	places[info.id] = info
+
+
+func place_position(place_id: StringName, fallback: Vector3) -> Vector3:
+	var p: PlaceInfo = places.get(place_id)
+	return p.position if p != null else fallback
 
 
 func register_npc(mind: NpcMind) -> void:
@@ -31,11 +37,17 @@ func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 	npc_places[npc_id] = place_id
 
 
+func set_npc_position(npc_id: StringName, pos: Vector3) -> void:
+	npc_positions[npc_id] = pos
+
+
 func make_context() -> WorldContext:
 	var ctx := WorldContext.new()
 	ctx.day = GameClock.time.day()
 	ctx.hour = GameClock.time.hour()
 	ctx.npc_places = npc_places.duplicate()
+	ctx.npc_positions = npc_positions.duplicate()
+	ctx.places = places
 	ctx.rng = rng
 	return ctx
 

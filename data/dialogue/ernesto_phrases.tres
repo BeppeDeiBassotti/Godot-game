@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="PhraseBook" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_3wubo"]
+[ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_lj2mc"]
+
+[sub_resource type="Resource" id="Resource_t50nk"]
+script = ExtResource("1_3wubo")
+situation = &"saluto"
+text = "Il forestiero. {saluto}."
+npc_id = &"ernesto"
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 10.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_pr40e"]
+script = ExtResource("1_3wubo")
+situation = &"chiacchiera"
+text = "La miniera? Non c'è niente da vedere, alla miniera."
+npc_id = &"ernesto"
+action_id = &""
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_73idh"]
+script = ExtResource("1_3wubo")
+situation = &"chiacchiera"
+text = "Da giovane scendevo sotto la montagna tutti i giorni. Adesso intaglio il legno. Il legno non crolla."
+npc_id = &"ernesto"
+action_id = &""
+need_id = &""
+min_affection = 30.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_0qrhn"]
+script = ExtResource("1_3wubo")
+situation = &"occupato"
+text = "Zzz... la lampada... non l'ho presa io..."
+npc_id = &"ernesto"
+action_id = &"dormire"
+need_id = &""
+min_affection = -100.0
+max_affection = 100.0
+min_satisfaction = 0.0
+max_satisfaction = 100.0
+from_hour = 0.0
+to_hour = 24.0
+personality_axis = &""
+min_axis = 0.0
+max_axis = 100.0
+weight = 1.0
+
+[resource]
+script = ExtResource("2_lj2mc")
+lines = Array[ExtResource("1_3wubo")]([SubResource("Resource_t50nk"), SubResource("Resource_pr40e"), SubResource("Resource_73idh"), SubResource("Resource_0qrhn")])

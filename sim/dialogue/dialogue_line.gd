@@ -1,0 +1,73 @@
+class_name DialogueLine
+extends Resource
+## Una frase che un NPC può dire, con le condizioni per poterla dire.
+## Le frasi sono dati (data/dialogue/*.tres): per aggiungerne una non serve codice.
+##
+## Segnaposto nel testo: {saluto} (Buongiorno/Buonasera/... secondo l'ora),
+## {npc} (nome dell'NPC), {azione} (cosa sta facendo, in minuscolo).
+
+## Situazioni: &"saluto", &"chiacchiera", &"lamentela", &"occupato".
+@export var situation: StringName = &"saluto"
+@export_multiline var text: String
+## Solo per questo NPC (&"" = vale per tutti).
+@export var npc_id: StringName = &""
+## Solo mentre l'NPC fa questa azione (&"" = qualsiasi).
+@export var action_id: StringName = &""
+## Per le lamentele: il bisogno di cui si lamenta.
+@export var need_id: StringName = &""
+## Affetto dell'NPC verso il giocatore (-100..100).
+@export_range(-100, 100) var min_affection: float = -100.0
+@export_range(-100, 100) var max_affection: float = 100.0
+## Soddisfazione (umore) dell'NPC (0..100).
+@export_range(0, 100) var min_satisfaction: float = 0.0
+@export_range(0, 100) var max_satisfaction: float = 100.0
+## Fascia oraria (se to_hour < from_hour scavalca la mezzanotte).
+@export_range(0, 24) var from_hour: float = 0.0
+@export_range(0, 24) var to_hour: float = 24.0
+## Requisito di personalità (es. &"sociability" tra 0 e 35 = solo i musoni).
+@export var personality_axis: StringName = &""
+@export_range(0, 100) var min_axis: float = 0.0
+@export_range(0, 100) var max_axis: float = 100.0
+@export var weight: float = 1.0
+
+
+func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: StringName) -> bool:
+	if situation != situation_id:
+		return false
+	if npc_id != &"" and npc_id != mind.npc_id:
+		return false
+	if action_id != &"" and (mind.current == null or mind.current.id != action_id):
+		return false
+	if need_id != &"" and need_id != about_need:
+		return false
+	var affection := mind.relationship_with(&"player").affection
+	if affection < min_affection or affection > max_affection:
+		return false
+	if mind.satisfaction < min_satisfaction or mind.satisfaction > max_satisfaction:
+		return false
+	if not _in_hours(hour):
+		return false
+	if personality_axis != &"":
+		var v := mind.personality.get_axis(personality_axis)
+		if v < min_axis or v > max_axis:
+			return false
+	return true
+
+
+## Le frasi più specifiche (per un NPC, un umore, un'ora) vincono su quelle generiche.
+func effective_weight() -> float:
+	var specificity := 0
+	if npc_id != &"": specificity += 2
+	if action_id != &"": specificity += 1
+	if min_affection > -100.0 or max_affection < 100.0: specificity += 1
+	if min_satisfaction > 0.0 or max_satisfaction < 100.0: specificity += 1
+	if from_hour > 0.0 or to_hour < 24.0: specificity += 1
+	if personality_axis != &"": specificity += 1
+	return weight * (1.0 + specificity)
+
+
+func _in_hours(hour: float) -> bool:
+	var h := fposmod(hour, 24.0)
+	if from_hour <= to_hour:
+		return h >= from_hour and h < to_hour
+	return h >= from_hour or h < to_hour
