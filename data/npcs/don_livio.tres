@@ -627,6 +627,15 @@ sociability = 60.0
 trust = 65.0
 impulsivity = 20.0
 morality = 60.0
+traits = Array[StringName]([&"gentile", &"ansioso", &"ambiguo"])
+values = {
+&"comunita": 85.0,
+&"fede": 35.0,
+&"soldi": 25.0,
+&"verita": 45.0
+}
+likes = Array[StringName]([&"breviario", &"orto_canonica"])
+dislikes = Array[StringName]([&"carte"])
 
 [sub_resource type="Resource" id="Resource_0s236"]
 script = ExtResource("13_wwwfp")

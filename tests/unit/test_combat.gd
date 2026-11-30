@@ -134,3 +134,15 @@ func test_the_fact_has_words_and_weight() -> void:
 	assert_true(MindMemory.JUDGED.has(Assault.VERB_HIT) and MindMemory.JUDGED.has(Assault.VERB_KNOCKED_OUT), "pesa nella stima")
 	assert_true(MemoryText.VERBS.has(Assault.VERB_HIT) and MemoryText.VERBS.has(Assault.VERB_KNOCKED_OUT), "si può raccontare")
 	assert_true(Assault.fact_weight(true) < Assault.fact_weight(false), "lasciare a terra è peggio")
+
+
+func test_no_one_keeps_beating_someone_who_is_down() -> void:
+	# Due abitanti in rissa tra loro: quando uno va a terra, l'altro smette.
+	var ottavio := _mind(&"ottavio")
+	var giulia := _mind(&"giulia")
+	Assault.set_level(ottavio.relationship_with(&"giulia"), Hostility.Level.ATTACKING)
+	Assault.set_level(giulia.relationship_with(&"ottavio"), Hostility.Level.ATTACKING)
+	Assault.on_down(ottavio, &"giulia")
+	Assault.on_down(giulia, &"giulia")
+	assert_eq(ottavio.hostility_toward(&"giulia"), Hostility.Level.HOSTILE, "chi l'ha messa a terra smette di menare")
+	assert_eq(giulia.hostility_toward(&"ottavio"), Hostility.Level.ATTACKING, "chi è a terra non cambia idea su chi l'ha picchiato")

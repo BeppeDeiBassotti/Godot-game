@@ -442,7 +442,7 @@ static func _want(mind: NpcMind, person: StringName) -> Dictionary:
 		if good != null:
 			var c := MindMemory.contribution(mind, good)
 			best = _made(Intention.THANK, (MIN_STRENGTH + c * THANK_PER_POINT) * lerpf(0.8, 1.2, p.morality / 100.0), good)
-		elif regard >= HELPS_FROM and p.morality >= HELPS_MORALITY and _trouble_of(mind, person) != null:
+		elif regard >= HELPS_FROM - CharacterTraits.help_ease(p).y and p.morality >= HELPS_MORALITY - CharacterTraits.help_ease(p).x and _trouble_of(mind, person) != null:
 			best = _made(Intention.HELP, (HELP_STRENGTH + regard * 0.5) * lerpf(0.8, 1.2, p.morality / 100.0), _trouble_of(mind, person))
 		elif regard >= FOND:
 			var lonely := _loneliness(mind)
