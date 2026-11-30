@@ -7,6 +7,7 @@ Quattro schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire,
 | 1 | [Proprietà, allerta e fiducia](01_proprieta_allerta_fiducia.md) | Case, stanze e contenitori hanno un padrone e un livello di accesso; chi viene visto dove non deve commette un'offesa; gli NPC vanno in guardia; la fiducia decide cosa ti lasciano fare |
 | 2 | [Ostilità e combattimento](02_ostilita_combattimento.md) | Sinistro attacca, destro para; armi da fuoco quasi letali, mortali a testa e cuore; gli NPC scelgono se minacciare, colpire o scappare |
 | 3 | [Ingombranti e lancio](03_ingombranti_lancio.md) | Lanciare per distrarre o colpire; casse e sacchi a due mani; tronchi e corpi trascinati |
+| 5 | [Vita degli NPC](05_vita_npc.md) | **Priorità del progetto.** Agenda con impegni morbidi ed esiti che pesano sull'umore, postazioni e animazioni per ogni attività, scala del tempo, giornate tipo |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato

@@ -98,6 +98,7 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Qualcuno prende roba di un NPC (da terra o da un contenitore) | `Character.took_item()` → `WorldState.report_item_taken()` (regole in `HomeTheft`) |
 | Qualcuno ruba dalle tasche di un NPC | `Character.steal_from()` (regole in `TheftRules`, poi `Inventory.transfer()`) |
 | Un NPC si accorge di qualcuno | `Awareness.update()` / `alert()` nella sua mente (`mind.awareness_of(id)`) |
+| Un NPC non riesce a raggiungere la meta | `NpcNavigation` (rimedi di `StuckTracker`), poi `WorldState.report_stuck()` + `NpcMind.path_blocked()` |
 | Un NPC cambia luogo | `WorldState.set_npc_place()`, col luogo ricavato dalla posizione (R9) |
 | Il tempo scorre | `GameClock` |
 
@@ -208,3 +209,14 @@ La percezione è divisa come il resto (R1, R11):
 - **Reazioni** (`Hostility`): gradi nella `Relationship` (`hostility`, `hostility_hours_left`, `thefts_seen`), che calano nel `tick` della mente. Il corpo (`npc.gd`, `_react_to_player`) li traduce in movimento: fuga, inseguimento, avvertimento, girarsi a guardare.
 
 Chi aggiunge allerta, proprietà o fiducia: legge `Awareness` e `Hostility` invece di rifare raggi e distanze, e alza l'ostilità con `Hostility.raise()`. Per percepire altri NPC o oggetti, la scena misura un altro bersaglio e chiama lo stesso `awareness_of(id)`.
+
+---
+
+## 7. Spostamenti: chi fa cosa
+
+- **Mente** (`NpcMind`): decide *dove* (`current_target`). Non sa niente di percorsi. Se il corpo le dice che la strada è bloccata (`path_blocked()`), lascia perdere quel luogo per un po' e sceglie altro.
+- **Regole pure** (`sim/movement/stuck_tracker.gd`): da "vuole camminare" e "posizione" ricava se è fermo e quale rimedio tocca, in ordine. Testabile senza scena.
+- **Corpo** (`actors/npc/npc_navigation.gd`): chiede il percorso alla navmesh, lo segue misurando in pianta, gira attorno agli altri (RVO), esegue i rimedi. È l'unico posto dove un NPC può passare attraverso un altro personaggio o essere rimesso sul sentiero.
+- **Mondo**: tutto ciò che ha una collisione statica sta sotto `Navigazione` (R13); le porte no (la navmesh ci passa, la porta si apre al passaggio); gli oggetti raccoglibili stanno sullo strato 3 e non fermano nessuno.
+
+Chi aggiunge mobili, porte o luoghi lancia la prova lunga (`tools/ci/prova_movimento.sh`): è lei che dice se gli NPC ci passano davvero.

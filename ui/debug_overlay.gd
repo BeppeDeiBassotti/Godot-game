@@ -59,6 +59,9 @@ func _full(lines: PackedStringArray) -> void:
 	for h: Household in WorldState.households.values():
 		houses.append("%s: dispensa %d%s%s" % [h.owner_id, h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])
 	lines.append("Case: " + "  |  ".join(houses))
+	if not WorldState.stuck_log.is_empty():
+		var last: Dictionary = WorldState.stuck_log[-1]
+		lines.append("Bloccati finora: %d (ultimo: %s verso %s)" % [WorldState.stuck_log.size(), last["npc"], last["target"]])
 	lines.append("Coesione %.0f   Verità emersa %.0f" % [WorldState.cohesion(), WorldState.truth_emerged()])
 	var player := get_tree().get_first_node_in_group(&"player") as Character
 	if player != null and player.inventory != null:
@@ -106,6 +109,9 @@ func _full(lines: PackedStringArray) -> void:
 		if body != null and body.inventory != null:
 			var anim_name: StringName = body.model.anim.assigned_animation if body.model != null else &""
 			lines.append("  inventario: %s · animazione: %s" % [body.inventory.summary(), anim_name])
+		var nav: Variant = body.get(&"navigation") if body != null else null
+		if nav is NpcNavigation:
+			lines.append("  cammino: %s" % (nav as NpcNavigation).debug_text())
 	lines.append("")
 	lines.append("F3 nascondi · E raccogli/parla · G posa · Esc libera il mouse")
 

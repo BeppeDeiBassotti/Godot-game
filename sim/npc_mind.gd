@@ -10,6 +10,8 @@ signal talked_with(other_id: StringName)
 
 ## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
 const SHUT_OUT_HOURS := 3.0
+## Ore di gioco per cui non riprova un luogo che non è riuscito a raggiungere (strada bloccata).
+const BLOCKED_PATH_HOURS := 1.0
 ## Ore di gioco oltre la durata dopo cui un'azione viene abbandonata (es. NPC bloccato).
 const GIVE_UP_EXTRA_HOURS := 3.0
 ## Stesse soglie dell'AgentState, tenute qui per chi le leggeva dalla mente.
@@ -63,6 +65,8 @@ var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
 var last_talk_with: Dictionary = {}
 ## place_id -> ora di gioco (totale) in cui ha trovato la porta chiusa (vedi door_blocked()).
 var shut_out_at: Dictionary = {}
+## Quante volte ha dovuto rinunciare a una meta perché la strada era bloccata (debug e test).
+var blocked_paths := 0
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
@@ -169,6 +173,17 @@ func door_blocked(ctx: WorldContext) -> void:
 	if current_target == &"":
 		return
 	shut_out_at[current_target] = ctx.total_hours()
+	_set_current(choose_action(ctx), ctx)
+
+
+## Il corpo non riesce a raggiungere la meta (strada bloccata, ha già provato a
+## tornare indietro e a chiedere aiuto): rinuncia, lascia perdere quel luogo per
+## BLOCKED_PATH_HOURS e sceglie altro. Senza meta non cambia niente.
+func path_blocked(ctx: WorldContext) -> void:
+	if current_target == &"":
+		return
+	blocked_paths += 1
+	shut_out_at[current_target] = ctx.total_hours() - (SHUT_OUT_HOURS - BLOCKED_PATH_HOURS)
 	_set_current(choose_action(ctx), ctx)
 
 

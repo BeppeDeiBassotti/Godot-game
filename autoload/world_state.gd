@@ -119,6 +119,18 @@ func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 	npc_places[npc_id] = place_id
 
 
+## Un NPC è rimasto bloccato e ha rinunciato alla meta: resta nel registro
+## (gli ultimi STUCK_LOG_SIZE) per il pannello di debug e per i test.
+const STUCK_LOG_SIZE := 20
+var stuck_log: Array[Dictionary] = []
+
+
+func report_stuck(npc_id: StringName, pos: Vector3, target: StringName) -> void:
+	stuck_log.append({"npc": npc_id, "position": pos, "target": target, "hours": GameClock.time.total_hours})
+	if stuck_log.size() > STUCK_LOG_SIZE:
+		stuck_log.pop_front()
+
+
 func set_npc_position(npc_id: StringName, pos: Vector3) -> void:
 	npc_positions[npc_id] = pos
 

@@ -232,13 +232,14 @@ def cantina_ernesto(h: House, m: Mesh, col: Mesh) -> None:
 	cx = (ex0 + ex1) / 2
 	# pavimento di terra battuta (copre la pietra della casa)
 	m.box((ex0, 0.04, ez0), (ex1, 0.045, ez1), "terra")
-	# sacchi in fondo, dove la scala è bassa
-	sacco(m, col, cx, ez1 - 0.45, 0.5, 0.24, 0.3)
-	sacco(m, col, cx + 0.05, ez1 - 0.95, 0.6, 0.26, 1.1)
-	sacco(m, col, cx - 0.12, ez1 - 1.45, 0.55, 0.22, 2.0)
+	# sacchi verso il fondo, ma solo dove sotto la scala c'è posto: più vicino al piede
+	# la rampa è più bassa del sacco, che spuntava dai gradini e fermava chi saliva
+	sacco(m, col, cx, ez1 - 1.3, 0.5, 0.24, 0.3)
+	sacco(m, col, cx + 0.05, ez1 - 1.8, 0.6, 0.26, 1.1)
+	sacco(m, col, cx - 0.12, ez1 - 2.3, 0.55, 0.22, 2.0)
 	# un sacco aperto con la calce che esce
-	m.prism_y((cx + 0.1, 0, ez1 - 1.45 - 0.35), 0.18, 7, 0.0, 0.3, by_normal("cartone", "fieno"))
-	m.prism_y((cx + 0.15, 0, ez1 - 1.45 - 0.55), 0.2, 6, 0.045, 0.06, "intonaco_bianco")
+	m.prism_y((cx + 0.1, 0, ez1 - 0.95), 0.18, 7, 0.0, 0.2, by_normal("cartone", "fieno"))
+	m.prism_y((cx + 0.15, 0, ez1 - 0.75), 0.2, 6, 0.045, 0.06, "intonaco_bianco")
 	# attrezzi appesi al muro esterno: pala, piccone, una sega, un rotolo di corda
 	wx = wall_x + inward * 0.05
 	z = ez0 + 0.45

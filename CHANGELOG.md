@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- Gli NPC non restano più incastrati: seguono il percorso senza tagliare le curve contro gli stipiti, si girano attorno a vicenda (e attorno a te), non si fermano più davanti a un oggetto per terra, non saltano più sui mobili e in un luogo affollato ognuno si mette nel suo angolo (PR #NN).
+- Se uno resta comunque fermo prova da solo, in ordine: ricalcolare la strada, tornare indietro e riprovare di lato, chiedere permesso passando tra gli altri, rimettersi sul sentiero; alla fine chiede aiuto ad alta voce e per un'ora lascia perdere quel posto. Nel pannello F3 si vede a che punto è ("cammino: ...") (PR #NN).
+- Prova lunga automatica: la CI fa vivere il paese vero per una giornata di gioco e fallisce se qualcuno resta bloccato (`tests/soak/`) (PR #NN).
+- `docs/schede/05_vita_npc.md`: panoramica della vita degli NPC (agenda, esiti e umore, postazioni, scala del tempo), cosa c'è e cosa manca, ordine dei lavori (PR #NN).
+
 ### Audio
 - Impostazioni audio: F10 apre un pannello con volume generale, ambiente, effetti e campane, salvato tra una sessione e l'altra. Le campane partono a metà volume (PR #33).
 

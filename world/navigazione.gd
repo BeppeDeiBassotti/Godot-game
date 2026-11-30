@@ -29,4 +29,17 @@ func _ready() -> void:
 
 func _on_bake_finished() -> void:
 	baked = true
+	_make_player_avoidable()
 	print("Navmesh del paese pronta: %d poligoni" % navigation_mesh.get_polygon_count())
+
+
+## Gli NPC girano attorno anche al giocatore, non solo tra loro (vedi NpcNavigation).
+func _make_player_avoidable() -> void:
+	for node in get_tree().get_nodes_in_group(&"player"):
+		if node is Node3D and node.get_node_or_null(^"OstacoloNpc") == null:
+			var obstacle := NavigationObstacle3D.new()
+			obstacle.name = "OstacoloNpc"
+			obstacle.radius = 0.45
+			obstacle.height = 1.8
+			obstacle.avoidance_enabled = true
+			node.add_child(obstacle)

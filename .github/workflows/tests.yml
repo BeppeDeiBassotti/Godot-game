@@ -23,3 +23,5 @@ jobs:
         run: ./godot --headless --path . --script res://tests/run_tests.gd
       - name: Controlla l'avvio della scena del paese
         run: tools/ci/controlla_avvio.sh ./godot
+      - name: Prova lunga del movimento degli NPC (una giornata di gioco)
+        run: tools/ci/prova_movimento.sh ./godot
