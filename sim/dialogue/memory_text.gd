@@ -44,6 +44,9 @@ const VERBS := {
 	&"broke_promise": "{s} aveva promesso di portare una cosa e non si è visto ({o})",
 	&"told_off": "{s} è andato a dirne quattro a {o}",
 	&"entered_home": "{s} è entrato in casa di {o}",
+	&"made_a_scene": "{s} ha fatto una scenata a {o} davanti a tutti{luogo}",
+	&"treated": "{s} ha offerto da bere a tutti{luogo}",
+	&"calmed": "{s} ha messo una buona parola per {o}",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
 }
 

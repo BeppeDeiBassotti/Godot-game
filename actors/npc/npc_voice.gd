@@ -1,0 +1,104 @@
+class_name NpcVoice
+extends RefCounted
+## Le battute che un NPC dice ad alta voce per quello che succede intorno: un furto
+## visto, una cosa sparita, uno trovato in casa, il grado di ostilità verso il giocatore,
+## e le battute chieste da un evento del regista. Qui si sceglie solo cosa dire; cosa
+## pensa lo decide la mente. Tolto da npc.gd per tenerlo leggibile (come NpcDoorVisit).
+
+## Secondi prima di poter ripetere una battuta di reazione (sospetto, furto).
+const REACT_SAY_SECONDS := 5.0
+## Situazioni del frasario per ogni grado di ostilità.
+const SITUATIONS := {
+	Hostility.Level.SUSPICIOUS: &"furto_sospetto",
+	Hostility.Level.WARNING: &"furto_avvertimento",
+	Hostility.Level.HOSTILE: &"furto_ostile",
+	Hostility.Level.FLEEING: &"furto_fuga",
+}
+
+var _npc: Npc
+var _quiet_left := 0.0
+
+
+func _init(npc: Npc) -> void:
+	_npc = npc
+	WorldState.theft_witnessed.connect(_on_theft_witnessed)
+	WorldState.thing_missed.connect(_on_thing_missed)
+	WorldState.intruder_found.connect(_on_intruder_found)
+	Director.line_said.connect(_on_line_said)
+
+
+func tick(delta: float) -> void:
+	_quiet_left -= delta
+
+
+func can_speak() -> bool:
+	return _quiet_left <= 0.0
+
+
+## Sta zitto per un po' (in multipli del tempo normale tra due reazioni).
+func hush(times: float = 1.0) -> void:
+	_quiet_left = REACT_SAY_SECONDS * times
+
+
+## Dice la battuta per un grado di ostilità, se non ha appena parlato.
+func react(level: Hostility.Level) -> void:
+	if not can_speak():
+		return
+	_npc.say_line(reaction_line(level))
+	hush()
+
+
+## Battuta per un grado di ostilità: dal frasario (situazioni furto_sospetto,
+## furto_avvertimento, furto_ostile, furto_fuga) o quella di ripiego.
+func reaction_line(level: Hostility.Level) -> String:
+	if not SITUATIONS.has(level):
+		return "..."
+	return _npc.line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level])
+
+
+## L'hanno colto a rubare, o ha visto un furto: lo dice subito.
+func caught(thief_id: StringName) -> void:
+	_npc.say_line(reaction_line(_npc.mind.hostility_toward(thief_id)))
+	hush()
+
+
+## Ha visto qualcuno prendere roba di un altro (o sua, da casa o da terra).
+func _on_theft_witnessed(thief_id: StringName, _victim_id: StringName, witnesses: Array[StringName]) -> void:
+	if witnesses.has(_npc.mind.npc_id):
+		caught(thief_id)
+
+
+## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,
+## altrimenti si allarma (VisitRules.on_intruder).
+func _on_intruder_found(owner_id: StringName, _intruder_id: StringName, reaction: int) -> void:
+	if owner_id != _npc.mind.npc_id or reaction == VisitRules.Intrusion.GUEST:
+		return
+	var situation := &"intruso" if reaction == VisitRules.Intrusion.ALARMED else &"intruso_amico"
+	_npc.say_line(_npc.line_for(situation, VisitRules.LINES[situation]))
+	hush()
+
+
+## Si è accorto che gli manca qualcosa: lo dice ad alta voce.
+func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName) -> void:
+	if owner_id != _npc.mind.npc_id:
+		return
+	var def := ItemDefinition.find(item_id)
+	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
+	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finito il mio %s? Qualcuno è entrato in casa!" % what)
+	if suspect != &"":
+		text = _npc.line_for(&"oggetto_sparito_sospetto", "Il mio %s è sparito... e qui c'è stato solo %s." % [what, name_of(suspect)])
+	_npc.say_line(text)
+
+
+## Un evento del regista gli fa dire una battuta (situazione di frasario facoltativa,
+## con la battuta di ripiego; `{chi}` = l'altra persona dell'evento).
+func _on_line_said(npc_id: StringName, situation: StringName, fallback: String, about: StringName) -> void:
+	if npc_id != _npc.mind.npc_id:
+		return
+	_npc.say_line(_npc.line_for(situation, fallback).format({"chi": name_of(about).get_slice(" ", 0)}))
+	hush()
+
+
+static func name_of(id: StringName) -> String:
+	var other: NpcMind = WorldState.minds.get(id)
+	return other.display_name if other != null else MemoryText.name_of(id, {})

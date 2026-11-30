@@ -115,7 +115,8 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 	assert_true(done["thank"] + done["be_with"] >= 2, "qualche grazie e qualche invito: %s" % done)
 	assert_true(done["serate"] >= 2, "e almeno una serata in due andata a buon fine: %s" % done)
 	assert_true(float(r["peak"]) < DirectorLogic.HIGH_TENSION, "da solo il paese non diventa teso: picco %.1f" % r["peak"])
-	assert_true((r["events"] as Array).size() >= 1, "e in due settimane piatte il regista fa succedere qualcosa")
+	var events: Array = r["events"]
+	assert_true(events.size() >= 2 and events.size() <= 7, "il regista fa succedere qualcosa ogni due o tre giorni, non di più: %s" % [events])
 	assert_true(int(r["flat_hours"]) >= 100, "e per il regista è spesso piatto: %d ore" % r["flat_hours"])
 	for id in IDS:
 		var o: Dictionary = r["outcomes"][id]

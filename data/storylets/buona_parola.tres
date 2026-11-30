@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="Storylet" format=3]
+
+[ext_resource type="Script" path="res://sim/storylets/story_condition.gd" id="1_4bs2m"]
+[ext_resource type="Script" path="res://sim/storylets/story_effect.gd" id="2_56tqp"]
+[ext_resource type="Script" path="res://sim/storylets/storylet.gd" id="3_noqvj"]
+
+[sub_resource type="Resource" id="Resource_esxc0"]
+script = ExtResource("1_4bs2m")
+kind = &"hours"
+from = 7.0
+to = 22.0
+
+[sub_resource type="Resource" id="Resource_6pkof"]
+script = ExtResource("1_4bs2m")
+kind = &"states"
+values = Array[StringName]([&"teso"])
+
+[sub_resource type="Resource" id="Resource_0xcou"]
+script = ExtResource("1_4bs2m")
+kind = &"trait"
+from = 65.0
+to = 100.0
+values = Array[StringName]([&"morality"])
+role = &"paciere"
+
+[sub_resource type="Resource" id="Resource_46tlq"]
+script = ExtResource("1_4bs2m")
+kind = &"resents"
+from = -15.0
+role = &"chi"
+other = &"con_chi"
+
+[sub_resource type="Resource" id="Resource_lgkeu"]
+script = ExtResource("1_4bs2m")
+kind = &"likes"
+role = &"paciere"
+other = &"chi"
+
+[sub_resource type="Resource" id="Resource_dwkc7"]
+script = ExtResource("1_4bs2m")
+kind = &"likes"
+role = &"paciere"
+other = &"con_chi"
+
+[sub_resource type="Resource" id="Resource_noom2"]
+script = ExtResource("1_4bs2m")
+kind = &"likes"
+role = &"chi"
+other = &"paciere"
+
+[sub_resource type="Resource" id="Resource_hch8k"]
+script = ExtResource("1_4bs2m")
+kind = &"present"
+numbers = Array[int]([0])
+role = &"paciere"
+other = &"chi"
+
+[sub_resource type="Resource" id="Resource_d51rx"]
+script = ExtResource("2_56tqp")
+kind = &"say"
+verb = &"evento_pace"
+role = &"paciere"
+other = &"con_chi"
+text = "Su, {chi} non è cattivo. Lasciala andare, questa."
+
+[sub_resource type="Resource" id="Resource_3ch8y"]
+script = ExtResource("2_56tqp")
+kind = &"forgive"
+role = &"chi"
+other = &"con_chi"
+
+[sub_resource type="Resource" id="Resource_h3naa"]
+script = ExtResource("2_56tqp")
+kind = &"remember"
+subject = &"paciere"
+verb = &"calmed"
+object = &"con_chi"
+amount = 12.0
+role = &"chi"
+who = &"role"
+
+[sub_resource type="Resource" id="Resource_5li6n"]
+script = ExtResource("2_56tqp")
+kind = &"mood"
+amount = 3.0
+role = &"chi"
+who = &"role"
+
+[resource]
+script = ExtResource("3_noqvj")
+id = &"buona_parola"
+display_name = "Una buona parola"
+kind = 1
+chance = 0.3
+cooldown_days = 3.0
+rest_hours = 12.0
+roles = Array[StringName]([&"paciere", &"chi", &"con_chi"])
+conditions = Array[ExtResource("1_4bs2m")]([SubResource("Resource_esxc0"), SubResource("Resource_6pkof"), SubResource("Resource_0xcou"), SubResource("Resource_46tlq"), SubResource("Resource_lgkeu"), SubResource("Resource_dwkc7"), SubResource("Resource_noom2"), SubResource("Resource_hch8k")])
+effects = Array[ExtResource("2_56tqp")]([SubResource("Resource_d51rx"), SubResource("Resource_3ch8y"), SubResource("Resource_h3naa"), SubResource("Resource_5li6n")])

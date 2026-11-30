@@ -22,27 +22,80 @@ enum Kind { DIVIDES, UNITES, STRANGE }
 @export var cooldown_days: float = 7.0
 ## Ore in cui il regista non fa scattare nient'altro dopo questo evento.
 @export var rest_hours: float = 24.0
+## I ruoli dell'evento (es. `chi`, `con_chi`): abitanti diversi, scelti tra quelli per
+## cui valgono le condizioni che li nominano. Vuoto = un evento senza protagonisti.
+@export var roles: Array[StringName] = []
 @export var conditions: Array[StoryCondition] = []
 @export var effects: Array[StoryEffect] = []
 
 
-## Vero se tutte le condizioni valgono adesso.
+## Vero se tutte le condizioni valgono adesso per qualcuno.
 func can_trigger(minds: Dictionary, ctx: WorldContext, state: int) -> bool:
-	return blocked_by(minds, ctx, state) == ""
+	return try_cast(minds, ctx, state) != null
+
+
+## Chi fa cosa: ruolo -> id dell'abitante, per la prima combinazione che soddisfa tutte
+## le condizioni (in ordine casuale se c'è `rng`). Null se l'evento non può scattare;
+## un dizionario vuoto se può e non ha ruoli.
+func try_cast(minds: Dictionary, ctx: WorldContext, state: int, rng: RandomNumberGenerator = null) -> Variant:
+	for c in conditions:
+		if c.role == &"" and not c.holds(minds, ctx, state, {}):
+			return null
+	if roles.is_empty():
+		return {}
+	for cast in _casts(minds.keys(), rng):
+		if _fits(cast, minds, ctx, state):
+			return cast
+	return null
 
 
 ## La prima condizione che non vale, detta in parole (per F3); "" se può scattare.
 func blocked_by(minds: Dictionary, ctx: WorldContext, state: int) -> String:
 	for c in conditions:
-		if not c.holds(minds, ctx, state):
+		if c.role == &"" and not c.holds(minds, ctx, state, {}):
 			return c.label()
-	return ""
+	if roles.is_empty() or try_cast(minds, ctx, state) != null:
+		return ""
+	# la condizione sui ruoli che nessuno soddisfa, o l'ultima se cadono insieme
+	var casts := _casts(minds.keys(), null)
+	for c in conditions:
+		if c.role != &"" and not casts.any(func(cast: Dictionary) -> bool: return c.holds(minds, ctx, state, cast)):
+			return c.label()
+	return "le persone giuste insieme"
 
 
 ## Applica gli effetti alle menti. Restituisce le cose da far succedere nel mondo
-## (un suono, per esempio), che esegue l'autoload Director: qui niente nodi.
-func apply(minds: Dictionary, ctx: WorldContext) -> Array[Dictionary]:
+## (un suono, una battuta), che esegue l'autoload Director: qui niente nodi.
+func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array[Dictionary]:
 	var world: Array[Dictionary] = []
 	for e in effects:
-		world.append_array(e.apply(minds, ctx))
+		world.append_array(e.apply(minds, ctx, cast))
 	return world
+
+
+func _fits(cast: Dictionary, minds: Dictionary, ctx: WorldContext, state: int) -> bool:
+	for c in conditions:
+		if c.role != &"" and not c.holds(minds, ctx, state, cast):
+			return false
+	return true
+
+
+## Tutti i modi di dare i ruoli ad abitanti diversi.
+func _casts(ids: Array, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [{}]
+	for role in roles:
+		var next: Array[Dictionary] = []
+		for partial in out:
+			for person: StringName in ids:
+				if not partial.values().has(person):
+					var cast := partial.duplicate()
+					cast[role] = person
+					next.append(cast)
+		out = next
+	if rng != null:
+		for i in range(out.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var t := out[i]
+			out[i] = out[j]
+			out[j] = t
+	return out

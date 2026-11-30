@@ -13,7 +13,16 @@ const SEASONS := &"seasons"
 const WEEKDAYS := &"weekdays"
 ## Lo stato del paese per il regista è uno di `values` (piatto, vivo, teso).
 const STATES := &"states"
-const KINDS: Array[StringName] = [HOURS, WEATHER, SEASONS, WEEKDAYS, STATES]
+## `role` stima `other` meno di `from` e non gliel'ha già detto in faccia da poco.
+const RESENTS := &"resents"
+## `role` stima `other` almeno `from`.
+const LIKES := &"likes"
+## Il tratto `values[0]` del carattere di `role` è tra `from` e `to`.
+const TRAIT := &"trait"
+## `role` è sveglio in un luogo pubblico (o in uno di `values`, se ci sono), con `other`
+## se è indicato, e con almeno `numbers[0]` altre persone (il giocatore conta).
+const PRESENT := &"present"
+const KINDS: Array[StringName] = [HOURS, WEATHER, SEASONS, WEEKDAYS, STATES, RESENTS, LIKES, TRAIT, PRESENT]
 
 const WEATHER_NAMES := {Weather.Kind.SERENO: &"sereno", Weather.Kind.VELATO: &"velato", Weather.Kind.NEBBIOSO: &"nebbioso"}
 const DAY_NAMES: Array[String] = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
@@ -23,9 +32,16 @@ const DAY_NAMES: Array[String] = ["lun", "mar", "mer", "gio", "ven", "sab", "dom
 @export var to: float = 24.0
 @export var values: Array[StringName] = []
 @export var numbers: Array[int] = []
+## Per le condizioni sulle persone: i ruoli dello storylet di cui parla.
+@export var role: StringName
+@export var other: StringName
 
 
-func holds(_minds: Dictionary, ctx: WorldContext, state: int) -> bool:
+func holds(minds: Dictionary, ctx: WorldContext, state: int, cast: Dictionary) -> bool:
+	var who: NpcMind = minds.get(cast.get(role, &""))
+	var whom: StringName = cast.get(other, &"")
+	if role != &"" and (who == null or (other != &"" and whom == &"")):
+		return false
 	match kind:
 		HOURS:
 			return ctx.hour >= from and ctx.hour < to if from <= to else ctx.hour >= from or ctx.hour < to
@@ -37,7 +53,31 @@ func holds(_minds: Dictionary, ctx: WorldContext, state: int) -> bool:
 			return numbers.has(ctx.weekday())
 		STATES:
 			return values.has(StringName(DirectorLogic.STATE_NAMES[state]))
+		RESENTS:
+			return who.regard_for(whom) < from and not who.intentions.is_resting(Intention.TELL_OFF, whom, ctx.day)
+		LIKES:
+			return who.regard_for(whom) >= from
+		TRAIT:
+			var t := float(who.personality.get(values[0]))
+			return t >= from and t <= to
+		PRESENT:
+			return _present(who, whom, ctx)
 	return false
+
+
+func _present(who: NpcMind, whom: StringName, ctx: WorldContext) -> bool:
+	var place := ctx.place_of(who.npc_id)
+	var info: PlaceInfo = ctx.places.get(place)
+	if who.is_asleep() or info == null:
+		return false
+	if not (values.has(place) if not values.is_empty() else info.owner_id == &""):
+		return false
+	var others := ctx.people_at(place, who.npc_id)
+	if whom != &"":
+		if not others.has(whom):
+			return false
+		others.erase(whom)
+	return others.size() >= (numbers[0] if not numbers.is_empty() else 0)
 
 
 ## La condizione in parole, per F3: "tra le 23 e le 4", "nebbioso".
@@ -51,4 +91,12 @@ func label() -> String:
 			return "paese " + " o ".join(values)
 		WEATHER, SEASONS:
 			return " o ".join(values)
+		RESENTS:
+			return "qualcuno che ce l'ha con qualcuno"
+		LIKES:
+			return "qualcuno che stima l'altro"
+		TRAIT:
+			return "qualcuno col carattere adatto"
+		PRESENT:
+			return "le persone giuste nello stesso posto, con gente"
 	return String(kind)

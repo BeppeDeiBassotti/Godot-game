@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="Storylet" format=3]
+
+[ext_resource type="Script" path="res://sim/storylets/story_condition.gd" id="1_cyfh5"]
+[ext_resource type="Script" path="res://sim/storylets/story_effect.gd" id="2_m5xa0"]
+[ext_resource type="Script" path="res://sim/storylets/storylet.gd" id="3_te4lg"]
+
+[sub_resource type="Resource" id="Resource_g1rxb"]
+script = ExtResource("1_cyfh5")
+kind = &"hours"
+from = 7.0
+to = 22.0
+
+[sub_resource type="Resource" id="Resource_xaana"]
+script = ExtResource("1_cyfh5")
+kind = &"resents"
+from = -20.0
+role = &"chi"
+other = &"con_chi"
+
+[sub_resource type="Resource" id="Resource_88rfe"]
+script = ExtResource("1_cyfh5")
+kind = &"present"
+numbers = Array[int]([2])
+role = &"chi"
+other = &"con_chi"
+
+[sub_resource type="Resource" id="Resource_lkv8v"]
+script = ExtResource("2_m5xa0")
+kind = &"say"
+verb = &"evento_lite"
+role = &"chi"
+other = &"con_chi"
+text = "{chi}! Adesso basta, te lo dico davanti a tutti!"
+
+[sub_resource type="Resource" id="Resource_ihneb"]
+script = ExtResource("2_m5xa0")
+kind = &"tell_off"
+role = &"chi"
+other = &"con_chi"
+
+[sub_resource type="Resource" id="Resource_enbm0"]
+script = ExtResource("2_m5xa0")
+kind = &"remember"
+subject = &"chi"
+verb = &"made_a_scene"
+object = &"con_chi"
+amount = -18.0
+role = &"chi"
+who = &"witnesses"
+sides = true
+
+[sub_resource type="Resource" id="Resource_00nkg"]
+script = ExtResource("2_m5xa0")
+kind = &"mood"
+amount = -3.0
+role = &"chi"
+who = &"witnesses"
+
+[resource]
+script = ExtResource("3_te4lg")
+id = &"lite_in_piazza"
+display_name = "Lite in piazza"
+kind = 0
+chance = 0.25
+roles = Array[StringName]([&"chi", &"con_chi"])
+conditions = Array[ExtResource("1_cyfh5")]([SubResource("Resource_g1rxb"), SubResource("Resource_xaana"), SubResource("Resource_88rfe")])
+effects = Array[ExtResource("2_m5xa0")]([SubResource("Resource_lkv8v"), SubResource("Resource_ihneb"), SubResource("Resource_enbm0"), SubResource("Resource_00nkg")])
