@@ -134,6 +134,15 @@ class Scene:
 			lines.append(f'owner_id = &"{owner}"')
 		self.node("\n".join(lines))
 
+	def seat(self, name: str, x: float, y: float, z: float, yaw: float, place: str) -> None:
+		"""Posto a sedere (world/sedile.gd): chi fa un'azione "seduto" lì vicino ci va."""
+		self.node(
+			f'[node name="{name}" type="Marker3D" parent="Sedili"]\n'
+			f"transform = {tr(x, y, z, yaw)}\n"
+			f'script = ExtResource("{self.res("res://world/sedile.gd", "Script")}")\n'
+			f'place_id = &"{place}"'
+		)
+
 	def stair_link(self, name: str, a: tuple, b: tuple) -> None:
 		"""Collegamento di navigazione lungo la scala: gli NPC salgono al letto anche
 		se la navmesh cotta non unisce i due piani (scala stretta tra muro e ringhiera)."""
@@ -394,7 +403,11 @@ def main() -> None:
 
 	for k, deg in enumerate([45, 135, 225, 315]):
 		x, z = polar(4.6, deg)
-		put("panchina", f"Panchina{k + 1}", x, z, face_center(x, z) + math.pi)
+		th = face_center(x, z) + math.pi
+		put("panchina", f"Panchina{k + 1}", x, z, th)
+		for j, dx in enumerate((-0.45, 0.45)):
+			ox, oz = rot_y(th, dx, 0.0)
+			sc.seat(f"Panchina{k + 1}_{j + 1}", x + ox, ground(x, z), z + oz, th, "piazzetta")
 	for k, deg in enumerate([20, 95, 160, 200, 250, 340]):
 		x, z = polar(10.0, deg)
 		put("lampione", f"Lampione{k + 1}", x, z, face_center(x, z) + math.pi)
@@ -468,6 +481,12 @@ def main() -> None:
 	sc.place("cascina", cx + dx, ground(cx + dx, cz + dz), cz + dz, [])
 	sc.place("pascolo", rx, ground(rx, rz), rz, [])
 
+	# posti a sedere dentro gli edifici (banchi della chiesa, panche delle tavolate)
+	for building, (bx, bz, th, punti) in where.items():
+		for i, (sx, sy, sz, yaw) in enumerate(punti.get("sedili", []) if punti else []):
+			x, y, z = world(building, (sx, sy, sz))
+			sc.seat(f"{building}_{i + 1}", x, y, z, th + yaw, building)
+
 	# --- scena ------------------------------------------------------------------
 	valle.export()
 	trees = [sc.res(P + f"{k}.glb") for k in valle.TREE_KINDS]
@@ -516,6 +535,8 @@ def main() -> None:
 		'[node name="Luci" type="Node3D" parent="."]',
 		"",
 		'[node name="Scale" type="Node3D" parent="."]',
+		"",
+		'[node name="Sedili" type="Node3D" parent="."]',
 		"",
 	]
 	body[0:0] = sc.subs
