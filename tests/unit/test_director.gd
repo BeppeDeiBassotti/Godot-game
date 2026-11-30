@@ -66,11 +66,25 @@ func test_a_grudge_raises_tension_and_a_deeper_one_more() -> void:
 
 
 func test_a_fresh_shock_counts_then_fades() -> void:
-	_wrong(&"rosa", &"ottavio", -70.0)
+	# Un fatto che spaventa senza un colpevole da odiare: la campana suonata da sola.
+	var m := Memory.new()
+	m.subject = &"campana"
+	m.verb = &"rang_alone"
+	m.emotional_weight = -45.0
+	m.game_time = ctx.total_hours()
+	(minds[&"rosa"] as NpcMind).memory.add(m)
 	var fresh := VillagePulse.measure(minds, ctx)
 	assert_true(float(fresh.causes.get("fatti freschi", 0.0)) > 5.0, fresh.why())
 	ctx.day += 3
 	assert_false(VillagePulse.measure(minds, ctx).causes.has("fatti freschi"), "dopo tre giorni non è più fresco")
+
+
+## Rancore e fatto fresco sono lo stesso torto: per chi l'ha subito si conta una volta.
+func test_the_same_wrong_is_not_counted_twice() -> void:
+	_wrong(&"rosa", &"ottavio", -70.0)
+	var p := VillagePulse.measure(minds, ctx)
+	assert_true(float(p.causes.get("rancori", 0.0)) > 0.0, p.why())
+	assert_false(p.causes.has("fatti freschi"), p.why())
 
 
 func test_spite_hostility_and_wary_houses_count() -> void:
@@ -242,3 +256,49 @@ func test_every_storylet_in_data_uses_known_conditions_and_effects() -> void:
 		for e in s.effects:
 			assert_true(StoryEffect.KINDS.has(e.kind), "%s: effetto sconosciuto %s" % [file, e.kind])
 	assert_true(count >= 1)
+
+
+func test_a_bad_deed_seen_by_someone_counts_as_an_event() -> void:
+	var logic := DirectorLogic.new()
+	logic.storylets = [_sure(&"prova")]
+	_hours(logic, 60)
+	var now := ctx.total_hours()
+	logic.resting_until = 0.0
+	logic.notable(now, -5.0)
+	assert_true(logic.calm_hours(now) > 1.0, "una cosa da poco non conta")
+	logic.notable(now, 40.0)
+	assert_true(logic.calm_hours(now) > 1.0, "una cosa bella nemmeno")
+	logic.notable(now, -60.0)
+	assert_almost(logic.calm_hours(now), 0.0, 0.01, "un furto visto fa ripartire la calma")
+	assert_almost(logic.resting_until, now + DirectorLogic.REST_PER_FACT, 0.01, "e il regista sta fermo mezza giornata")
+	logic.fired.clear()
+	var before := logic.history.size()
+	_hours(logic, 10)
+	assert_eq(logic.history.size(), before, "intanto non aggiunge del suo")
+	_hours(logic, 4)
+	assert_eq(logic.history.size(), before + 1)
+
+
+## Un furto solo, visto dal padrone e da un passante, agita il paese ma non lo porta a
+## "teso": altrimenti il regista si bloccherebbe per un torto piccolo.
+func test_one_theft_alone_does_not_make_the_village_tense() -> void:
+	var village := {}
+	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]:
+		village[id] = NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
+	var calm := VillagePulse.measure(village, ctx).tension
+	var victim: NpcMind = village[&"ernesto"]  # il più diffidente
+	var passer: NpcMind = village[&"giulia"]
+	HomeTheft.seen_by_owner(victim, ME)
+	HomeTheft.seen_by_bystander(passer, ME, &"ernesto")
+	for mind: NpcMind in [victim, passer]:
+		var m := Memory.new()
+		m.subject = ME
+		m.verb = &"stole_from"
+		m.object = &"ernesto"
+		m.emotional_weight = -60.0
+		m.game_time = ctx.total_hours()
+		mind.memory.add(m)
+	victim.household.become_cautious(72.0)
+	var p := VillagePulse.measure(village, ctx)
+	assert_true(p.tension > calm + 15.0, "si sente: da %.1f a %.1f (%s)" % [calm, p.tension, p.why()])
+	assert_true(p.tension < DirectorLogic.HIGH_TENSION, "ma non è un paese teso: %.1f (%s)" % [p.tension, p.why()])

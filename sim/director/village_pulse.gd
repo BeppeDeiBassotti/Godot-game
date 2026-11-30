@@ -43,21 +43,31 @@ static func measure(minds: Dictionary, ctx: WorldContext) -> VillagePulse:
 	for id: StringName in minds:
 		var mind: NpcMind = minds[id]
 		p.mood += mind.satisfaction
+		# Quanto questa mente pesa già per ogni persona: lo stesso torto non si conta
+		# tre volte (rancore, ostilità e fatto fresco sono facce della stessa cosa).
+		var counted: Dictionary = {}
 		for other: StringName in minds:
 			if other == id:
 				continue
 			var regard := mind.regard_for(other)
 			regard_sum += regard
 			pairs += 1
-			p._add("rancori", _grudge(regard))
-		p._add("rancori", _grudge(mind.regard_for(AgentState.PLAYER_ID)))
+			counted[other] = _grudge(regard)
+			p._add("rancori", counted[other])
+		# Con il giocatore conta il più grave tra rancore e ostilità, non la somma.
+		var grudge := _grudge(mind.regard_for(AgentState.PLAYER_ID))
+		var hostile := float(mind.hostility_toward(AgentState.PLAYER_ID)) * HOSTILITY_POINTS
+		if hostile > grudge:
+			p._add("ostilità", hostile)
+		else:
+			p._add("rancori", grudge)
+		counted[AgentState.PLAYER_ID] = maxf(grudge, hostile)
 		for i in mind.intentions.held:
 			if SPITEFUL.has(i.kind):
 				p._add("dispetti", SPITE_POINTS)
-		p._add("ostilità", float(mind.hostility_toward(AgentState.PLAYER_ID)) * HOSTILITY_POINTS)
 		if mind.household != null and mind.household.is_cautious():
 			p._add("case in guardia", CAUTIOUS_POINTS)
-		p._add("fatti freschi", _shock(mind, now))
+		p._add("fatti freschi", _shock(mind, now, counted))
 	if not minds.is_empty():
 		p.mood /= float(minds.size())
 	if pairs > 0:
@@ -75,14 +85,16 @@ static func _grudge(regard: float) -> float:
 
 ## Il ricordo brutto più fresco e pesante di questa mente (visto o sentito): un furto,
 ## uno scasso, una lite. Uno solo per testa, così un fatto con molti testimoni pesa
-## per quanti ne ha scossi, non per quante volte è stato raccontato.
-static func _shock(mind: NpcMind, now: float) -> float:
+## per quanti ne ha scossi, non per quante volte è stato raccontato. Conta solo la
+## parte che supera quello che la mente pesa già per chi l'ha fatto (`counted`).
+static func _shock(mind: NpcMind, now: float, counted: Dictionary = {}) -> float:
 	var worst := 0.0
 	for m in mind.memory.memories:
 		var age := now - m.game_time
 		if m.emotional_weight > SHOCK_WEIGHT or age < 0.0 or age > SHOCK_HOURS:
 			continue
 		var points := SHOCK_POINTS * minf(absf(m.emotional_weight) / 60.0, 1.0) * (1.0 - age / SHOCK_HOURS)
+		points -= float(counted.get(m.subject, 0.0))
 		worst = maxf(worst, points)
 	return worst
 

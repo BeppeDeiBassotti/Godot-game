@@ -119,11 +119,13 @@ Secondo `docs/ARCHITETTURA.md`: regole in `sim/`, salvabili, senza nodi; l'autol
 | **R2** (fatta) | Storylet dichiarativi (condizioni, ruoli, effetti, tipo), scelta pesata e riposo; `tools/build_storylets.gd`; primo evento: **la campana** | In una notte di nebbia la campana suona e il giorno dopo ne parlano |
 | **R3** (fatta) | Eventi tra due persone: **lite in piazza** con testimoni che prendono le parti; **una giornata buona** quando il paese è teso | Una lite pubblica nata da un rancore vero; il paese che si ricuce |
 | **R4** (fatta) | Impegni comuni: **la castagnata**, con chi va e chi no secondo la stima, invito al giocatore | Sabato sera sono tutti (o quasi) all'osteria |
-| **R5** (in due parti: fatta la prima, Ginevra) | Eventi che danno un obiettivo: **Ginevra sparisce** (ricerca, aiuti, sospetti); le azioni del giocatore contano nel polso; fatti degli eventi nel dialogo | Ottavio cerca la capra per il paese e guarda storto qualcuno |
+| **R5** (fatta, in due parti: Ginevra, poi le azioni del giocatore nel polso; i fatti degli eventi nel dialogo passano come voci e ricordi, senza righe dedicate) | Eventi che danno un obiettivo: **Ginevra sparisce** (ricerca, aiuti, sospetti); le azioni del giocatore contano nel polso; fatti degli eventi nel dialogo | Ottavio cerca la capra per il paese e guarda storto qualcuno |
 
 Ogni PR ha i suoi test. In più una prova di paese di quattro settimane (`test_village_events.gd`): un evento ogni due o tre giorni in media, mai due insieme, la tensione non scappa in alto, la stima media non crolla, l'agenda resta rispettata almeno al 70%.
 
 ---
+
+Da fare più avanti: finché un evento che dura è in corso non scatta nient'altro (oggi 30 ore per Ginevra). Se arrivano eventi lunghi più frequenti serve una regola più fine (per esempio lasciare passare quelli che uniscono mentre è in corso uno che divide). Gli amici che aiutano Ottavio a cercare la capra non ci sono ancora.
 
 ## 7. Domande per l'utente (non bloccanti)
 

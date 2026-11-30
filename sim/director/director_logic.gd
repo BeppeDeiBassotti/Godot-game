@@ -23,6 +23,11 @@ const FACTORS := {
 	State.LIVELY: {Storylet.Kind.DIVIDES: 0.5, Storylet.Kind.UNITES: 0.5, Storylet.Kind.STRANGE: 0.3},
 	State.TENSE: {Storylet.Kind.DIVIDES: 0.0, Storylet.Kind.UNITES: 1.5, Storylet.Kind.STRANGE: 0.0},
 }
+## Un fatto brutto visto da qualcuno (un furto, una porta forzata, uno trovato in casa)
+## conta come un evento se pesa almeno così: la calma riparte e il regista aspetta
+## fino a REST_PER_FACT ore prima di aggiungere del suo.
+const NOTABLE_WEIGHT := 20.0
+const REST_PER_FACT := 12.0
 ## Quanti eventi tiene in memoria.
 const HISTORY := 12
 
@@ -160,6 +165,16 @@ func candidates(minds: Dictionary, ctx: WorldContext) -> PackedStringArray:
 				why = "manca " + missing
 		out.append("%s: %s" % [s.display_name, why])
 	return out
+
+
+## È successo qualcosa che il regista non ha deciso (di solito l'ha fatto il giocatore):
+## un fatto di peso `weight` (negativo = brutto) visto da qualcuno. Se è abbastanza
+## grave il paese ha già di che parlare: il regista sta fermo per un po'.
+func notable(now: float, weight: float) -> void:
+	if weight > -NOTABLE_WEIGHT:
+		return
+	last_notable = now
+	resting_until = maxf(resting_until, now + REST_PER_FACT * minf(absf(weight) / 60.0, 1.0))
 
 
 ## Da quante ore non succede niente di notevole.
