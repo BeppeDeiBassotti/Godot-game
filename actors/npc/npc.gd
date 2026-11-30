@@ -63,6 +63,10 @@ func _ready() -> void:
 	WorldState.register_npc(mind)
 	WorldState.theft_witnessed.connect(_on_theft_witnessed)
 	WorldState.thing_missed.connect(_on_thing_missed)
+	_mood = MoodBubble.new()
+	_mood.name = "Umore"
+	_mood.position = Vector3(0, label.position.y + 0.3, 0)
+	add_child(_mood)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
 		model.scale = Vector3.ONE * definition.height_scale
@@ -75,6 +79,8 @@ const SEAT_SEARCH := 8.0
 const SEAT_SNAP := 2.5
 
 var _seat: Seat
+## Nuvoletta dell'umore sopra il nome (ui/mood_bubble.gd).
+var _mood: MoodBubble
 var _seat_return := Vector3.ZERO  # dove si rimette in piedi
 var _seat_walk := 0.0             # secondi passati a raggiungere il posto
 var _no_seat := false             # nessun posto libero: per terra fino alla prossima azione
@@ -438,11 +444,13 @@ func head_position() -> Vector3:
 func begin_conversation(partner: Node3D) -> void:
 	conversation_partner = partner
 	label.visible = false  # nome e battute sono già nella finestra di dialogo
+	_mood.visible = false
 
 
 func end_conversation() -> void:
 	conversation_partner = null
 	label.visible = true
+	_mood.visible = true
 
 
 func _face(point: Vector3, delta: float) -> void:
@@ -462,6 +470,7 @@ func _update_label(delta: float) -> void:
 	if _say_timer > 0.0:
 		_say_timer -= delta
 		return
+	_mood.show_satisfaction(mind.satisfaction)
 	var doing := mind.current.display_name if mind.current != null else "..."
 	label.text = "%s\n%s" % [mind.display_name, doing]
 
