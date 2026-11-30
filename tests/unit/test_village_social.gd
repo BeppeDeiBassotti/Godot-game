@@ -110,7 +110,7 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 ## Un torto vero (Ottavio ha insultato Rosa davanti a Giulia) mette in moto maldicenze
 ## e forse una sfuriata, ma in tre settimane la cosa si spegne: non diventa una faida.
 func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
-	var r := _run(21, func(minds: Dictionary) -> void:
+	var r := _run(21, func(all: Dictionary) -> void:
 		for witness: StringName in [&"rosa", &"giulia"]:
 			var m := Memory.new()
 			m.id = &"ottavio_insulted_rosa_1"
@@ -120,8 +120,8 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 			m.place = &"osteria"
 			m.game_time = 6.0
 			m.emotional_weight = -60.0
-			(minds[witness] as NpcMind).memory.add(m)
-		(minds[&"rosa"] as NpcMind).relationship_with(&"ottavio").adjust(-30.0, -10.0))
+			(all[witness] as NpcMind).memory.add(m)
+		(all[&"rosa"] as NpcMind).relationship_with(&"ottavio").adjust(-30.0, -10.0))
 	var minds: Dictionary = r["minds"]
 	var done: Dictionary = r["done"]
 	assert_true(done["tell_off"] <= 2, "al massimo un paio di sfuriate, non una al giorno: %s" % done)
