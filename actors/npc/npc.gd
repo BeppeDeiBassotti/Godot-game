@@ -27,6 +27,15 @@ var _nav: NavigationAgent3D
 var _repath_time := 0.0
 ## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
 var conversation_partner: Node3D
+## Secondi prima di poter ripetere una battuta di reazione (sospetto, furto).
+var _react_say_left := 0.0
+var _player_cache: Character
+## Distanze delle reazioni al giocatore (metri).
+const FLEE_DISTANCE := 15.0
+const CHASE_DISTANCE := 12.0
+const CHASE_STOP := 1.8
+const WARN_DISTANCE := 6.0
+const REACT_SAY_SECONDS := 5.0
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -73,6 +82,8 @@ func _think(delta: float) -> void:
 	activity = &""
 	if conversation_partner != null:
 		_face(conversation_partner.global_position, delta)
+		return
+	if _react_to_player(delta):
 		return
 	var to_target := _target_position() - global_position
 	to_target.y = 0.0
@@ -190,8 +201,112 @@ func door_blocked(_door: Node) -> void:
 
 
 ## Chiamato dal giocatore quando preme E guardando l'NPC: apre il dialogo.
+## Accovacciato invece prova a frugargli nelle tasche (Player.open_pockets()).
+## Chi è ostile o scappa non si ferma a parlare.
 func interact(player: Node) -> void:
+	if player is Character and (player as Character).is_crouching and player.has_method("open_pockets"):
+		player.open_pockets(self)
+		return
+	var level := mind.hostility_toward((player as Character).character_id if player is Character else AgentState.PLAYER_ID)
+	if Hostility.refuses_talk(level):
+		_say(_reaction_line(level))
+		return
 	DialogueBox.open_for(self, player)
+
+
+## Suggerimento sotto il mirino: parlare o, accovacciati, rubare.
+func interaction_hint() -> String:
+	var player := _player()
+	if player != null and player.is_crouching:
+		var r := TheftRules.can_attempt(mind, player.character_id, true)
+		return "E: fruga nelle tasche di %s" % mind.display_name if r == TheftRules.Result.OK else TheftRules.MESSAGES[r]
+	return "E: parla"
+
+
+## Il giocatore è stato sorpreso a rubargli qualcosa: si gira e reagisce.
+func on_caught_stealing(thief: Character) -> void:
+	_react_say_left = 0.0
+	_say(_reaction_line(mind.hostility_toward(thief.character_id)))
+	_react_say_left = REACT_SAY_SECONDS
+
+
+## Reazioni al giocatore che vengono prima della routine: scappa, lo insegue,
+## lo avverte o si gira a guardare se ha sentito qualcosa. True se se ne occupa.
+func _react_to_player(delta: float) -> bool:
+	_react_say_left -= delta
+	var player := _player()
+	if player == null or mind.is_asleep():
+		return false
+	var to := player.global_position - global_position
+	to.y = 0.0
+	var dist := to.length()
+	var level := mind.hostility_toward(player.character_id)
+	var aw: Awareness = mind.awareness.get(player.character_id)
+	match level:
+		Hostility.Level.FLEEING:
+			if dist < FLEE_DISTANCE:
+				WorldState.set_npc_place(mind.npc_id, &"")
+				move_input = _steer_to(global_position - to.normalized() * 6.0)
+				wants_sprint = true
+				_jump_if_stuck(delta)
+				_say_reaction(level)
+				return true
+		Hostility.Level.HOSTILE:
+			if dist < CHASE_DISTANCE:
+				WorldState.set_npc_place(mind.npc_id, &"")
+				if dist > CHASE_STOP:
+					move_input = _steer_to(player.global_position)
+					wants_sprint = dist > 4.0
+					_jump_if_stuck(delta)
+				else:
+					_face(player.global_position, delta)
+				_say_reaction(level)
+				return true
+		Hostility.Level.WARNING:
+			if dist < WARN_DISTANCE and aw != null and aw.detected:
+				_face(player.global_position, delta)
+				_say_reaction(level)
+				return true
+	# Ha sentito o intravisto qualcosa: si ferma e si gira a guardare.
+	if aw != null and not aw.detected and aw.state() == Awareness.State.SUSPICIOUS:
+		_face(player.global_position, delta)
+		if _react_say_left <= 0.0:
+			_say(_line_for(&"insospettito", "Chi c'è?"))
+			_react_say_left = REACT_SAY_SECONDS * 2.0
+		return true
+	return false
+
+
+func _say_reaction(level: Hostility.Level) -> void:
+	if _react_say_left > 0.0:
+		return
+	_say(_reaction_line(level))
+	_react_say_left = REACT_SAY_SECONDS
+
+
+## Battuta per un grado di ostilità: dal frasario (situazioni furto_sospetto,
+## furto_avvertimento, furto_ostile, furto_fuga) o quella di ripiego.
+func _reaction_line(level: Hostility.Level) -> String:
+	const SITUATIONS := {
+		Hostility.Level.SUSPICIOUS: &"furto_sospetto",
+		Hostility.Level.WARNING: &"furto_avvertimento",
+		Hostility.Level.HOSTILE: &"furto_ostile",
+		Hostility.Level.FLEEING: &"furto_fuga",
+	}
+	if not SITUATIONS.has(level):
+		return "..."
+	return _line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level])
+
+
+func _line_for(situation: StringName, fallback: String) -> String:
+	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng)
+	return line.text if line != null else fallback
+
+
+func _player() -> Character:
+	if _player_cache == null or not is_instance_valid(_player_cache):
+		_player_cache = get_tree().get_first_node_in_group(&"player") as Character
+	return _player_cache
 
 
 ## Frasario dell'NPC + frasario comune a tutti.

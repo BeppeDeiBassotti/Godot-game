@@ -8,6 +8,11 @@ var trust: float = 0.0       # -100..100: credo a quello che dice
 var tags: Array[StringName] = []  # &"owes_me_a_favor", &"lied_to_me", &"knows_my_secret"
 var baseline_affection: float = 0.0
 var baseline_trust: float = 0.0
+## Ostilità a gradi (Hostility.Level) e ore che mancano prima che scenda di un grado.
+var hostility: int = 0
+var hostility_hours_left: float = 0.0
+## Quante volte ti ha scoperto a rubargli qualcosa.
+var thefts_seen: int = 0
 
 
 static func create(start_affection: float, start_trust: float) -> Relationship:

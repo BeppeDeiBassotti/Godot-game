@@ -1,20 +1,83 @@
 extends Node3D
-## Percezione di un NPC: cono visivo e raggio d'udito, influenzati da luce,
-## nebbia e rumore. Emette segnali che diventeranno Memory nella mente.
-## STUB: per ora controlla solo se il giocatore è nel cono visivo.
-## TODO(milestone 3): raycast per le occlusioni, udito, nebbia/notte.
+## Percezione di un NPC: vista (cono, luce, ostacoli) e udito (rumore dei passi),
+## misurate qui nella scena e passate alle regole pure di sim/perception/.
+## Il risultato vive nella mente: mind.awareness_of(id) (Awareness), così lo
+## leggono furti, allerta, dialoghi e salvataggio (R1). Per ora osserva solo il giocatore.
 
 signal saw(subject: Node3D)
 signal heard(subject: Node3D)
 
-@export var view_distance := 15.0
-@export_range(0, 180) var view_angle_degrees := 60.0
+## Ogni quanti secondi reali guarda e ascolta.
+const UPDATE_SECONDS := 0.1
+## Frugargli nelle tasche fa un po' di rumore (stimolo d'udito minimo).
+const POCKET_HEARING := 0.3
+
+var _left := 0.0
+var _last_hours := -1.0
+var _was_hearing := false
+## Già ricordato che il giocatore è entrato in casa (si azzera quando esce).
+var _entry_reported := false
 
 
-## Vero se `target` è entro distanza e angolo del cono visivo.
-func can_see(target: Node3D) -> bool:
-	var to_target := target.global_position - global_position
-	if to_target.length() > view_distance:
-		return false
-	var forward := -global_transform.basis.z
-	return rad_to_deg(forward.angle_to(to_target.normalized())) <= view_angle_degrees * 0.5
+func _physics_process(delta: float) -> void:
+	_left -= delta
+	if _left > 0.0:
+		return
+	_left = UPDATE_SECONDS
+	var npc := get_parent() as Character
+	var mind: NpcMind = npc.get(&"mind") if npc != null else null
+	if mind == null or GameClock.paused:
+		return
+	var now := GameClock.time.total_hours
+	var dt := 0.0 if _last_hours < 0.0 else now - _last_hours
+	_last_hours = now
+	var target := get_tree().get_first_node_in_group(&"player") as Character
+	if target == null or dt <= 0.0:
+		return
+	var sight := _sight_of(target, npc, mind)
+	var hearing := 0.0
+	var d := global_position.distance_to(target.global_position)
+	hearing = PerceptionRules.hearing(d, target.noise_level(), mind.is_asleep(), PerceptionRules.attention(mind.personality))
+	if target.get(&"pocket_victim") == npc:
+		hearing = maxf(hearing, POCKET_HEARING)
+	var aw: Awareness = mind.awareness.get(target.character_id)
+	if aw == null:
+		if sight <= 0.0 and hearing <= 0.0:
+			return
+		aw = mind.awareness_of(target.character_id)
+	if aw.update(sight, hearing, dt, now, target.current_house, mind.npc_id):
+		saw.emit(target)
+	if hearing > 0.0 and not _was_hearing:
+		heard.emit(target)
+	_was_hearing = hearing > 0.0
+	_remember_entry(target, mind, aw)
+
+
+## Quanto vede il bersaglio adesso (0..1): cono, luce sul bersaglio, muri in mezzo.
+func _sight_of(target: Character, npc: Character, mind: NpcMind) -> float:
+	if mind.is_asleep():
+		return 0.0
+	var aim := target.global_position + Vector3(0.0, 0.8 if target.is_crouching else 1.4, 0.0)
+	var to := aim - global_position
+	var forward := -npc.global_transform.basis.z
+	var angle := rad_to_deg(Vector3(forward.x, 0.0, forward.z).angle_to(Vector3(to.x, 0.0, to.z)))
+	if angle > PerceptionRules.PERIPHERAL_HALF_ANGLE or to.length() > PerceptionRules.VIEW_DISTANCE * 1.2:
+		return 0.0
+	var query := PhysicsRayQueryParameters3D.create(global_position, aim)
+	query.exclude = [npc.get_rid(), target.get_rid()]
+	var occluded := not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var h: Household = WorldState.household_of(target.current_house)
+	var light := PerceptionRules.light_at(GameClock.time.hour(), target.is_indoor, h != null and h.lights_on)
+	return PerceptionRules.sight(to.length(), angle, light, target.is_crouching, occluded, PerceptionRules.attention(mind.personality))
+
+
+## La prima volta che vede il giocatore in casa sua se lo ricorda (R10: una volta per visita).
+func _remember_entry(target: Character, mind: NpcMind, aw: Awareness) -> void:
+	if target.current_house != mind.npc_id:
+		_entry_reported = false
+		return
+	if _entry_reported or not aw.detected:
+		return
+	_entry_reported = true
+	var fact := RumorBus.make_fact(target.character_id, &"entered_home", mind.npc_id, mind.home_place, -5.0)
+	RumorBus.report(fact, [mind.npc_id] as Array[StringName])

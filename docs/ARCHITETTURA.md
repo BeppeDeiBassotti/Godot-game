@@ -95,6 +95,8 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
 | Un personaggio impugna un oggetto o si mette lo zaino | `AgentState.equip()` / `AgentState.unequip()` |
 | Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |
+| Qualcuno ruba dalle tasche di un NPC | `Character.steal_from()` (regole in `TheftRules`, poi `Inventory.transfer()`) |
+| Un NPC si accorge di qualcuno | `Awareness.update()` / `alert()` nella sua mente (`mind.awareness_of(id)`) |
 | Un NPC cambia luogo | `WorldState.set_npc_place()` |
 | Il tempo scorre | `GameClock` |
 
@@ -188,3 +190,16 @@ Problemi trovati nella revisione del 29/11/2026. Non bloccano le PR aperte, ma v
 | D8 | `relationship_with()` crea una relazione anche quando la si legge soltanto. Per leggere l'affetto c'è ora `NpcMind.affection_for()` (usato da frasi, dialogo e debug); resta da fare per la fiducia in `RumorExchange` | `sim/npc_mind.gd` | salvataggio (relazioni vuote salvate per niente) | R7 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.
+
+---
+
+## 6. Percezione: la base per allerta, fiducia e proprietà
+
+La percezione è divisa come il resto (R1, R11):
+
+- **Scena** (`actors/npc/perception.gd`): ogni 0,1 s misura angolo, distanza e muri (raggio fisico) e la luce sul bersaglio (`Character.is_indoor`, luci della casa). Non decide niente.
+- **Regole pure** (`sim/perception/perception_rules.gd`): da quei numeri uno stimolo di vista e uno di udito 0..1. Il carattere entra con `attention()` (curiosità).
+- **Stato** (`Awareness` in `NpcMind.awareness`, per id): un misuratore che sale con gli stimoli e scende da solo, in ore di gioco. Col solo udito arriva al massimo a "sospettoso". `detected` ha un'isteresi; `known_in_house` dice che sa che sei in casa sua e si cancella quando esci (la casa viene dalla posizione: `Character.current_house`, R9).
+- **Reazioni** (`Hostility`): gradi nella `Relationship` (`hostility`, `hostility_hours_left`, `thefts_seen`), che calano nel `tick` della mente. Il corpo (`npc.gd`, `_react_to_player`) li traduce in movimento: fuga, inseguimento, avvertimento, girarsi a guardare.
+
+Chi aggiunge allerta, proprietà o fiducia: legge `Awareness` e `Hostility` invece di rifare raggi e distanze, e alza l'ostilità con `Hostility.raise()`. Per percepire altri NPC o oggetti, la scena misura un altro bersaglio e chiama lo stesso `awareness_of(id)`.

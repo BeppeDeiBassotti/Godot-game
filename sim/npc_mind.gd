@@ -43,6 +43,10 @@ var agent: AgentState
 var household: Household
 ## Chiavi sparite di cui si è già accorto (uid -> true): vedi LockRules.newly_noticed().
 var noticed_missing_keys: Dictionary = {}
+## Di chi si è accorto e quanto (id -> Awareness): vedi sim/perception/.
+var awareness: Dictionary = {}
+## Furti di cui non si è ancora accorto: uid -> {hour, item, suspect} (TheftRules).
+var stolen_items: Dictionary = {}
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
@@ -92,6 +96,19 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 func affection_for(other_id: StringName) -> float:
 	var r: Relationship = relationships.get(other_id)
 	return r.affection if r != null else 0.0
+
+
+## Quanto si è accorto di `other_id` (creato se non c'è: si chiama solo quando lo percepisce).
+func awareness_of(other_id: StringName) -> Awareness:
+	if not awareness.has(other_id):
+		awareness[other_id] = Awareness.create(other_id)
+	return awareness[other_id]
+
+
+## Grado di ostilità verso `other_id` (Hostility.Level), senza creare la relazione.
+func hostility_toward(other_id: StringName) -> Hostility.Level:
+	var r: Relationship = relationships.get(other_id)
+	return r.hostility as Hostility.Level if r != null else Hostility.Level.NONE
 
 
 func relationship_with(other_id: StringName) -> Relationship:
@@ -157,6 +174,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	memory.decay(delta_hours)
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)
+		Hostility.tick(r, delta_hours)
 
 	if current != null:
 		current_total += delta_hours
