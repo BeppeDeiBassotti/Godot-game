@@ -17,6 +17,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
 ### Strumenti
+- `docs/ARCHITETTURA.md`: nuovi debiti tecnici da chiudere prima del salvataggio (stufa, stato dei dialoghi, oggetti per terra, porte, enum) e regola "ogni classe nuova nasce salvabile" (PR #29).
 - Schede tecniche dei prossimi sistemi, scritte prima del codice: proprietà di case, stanze e contenitori con allerta e fiducia; ostilità a gradi e combattimento (un tasto para, l'altro attacca; armi da fuoco mortali a testa e cuore); oggetti ingombranti e lancio; salvataggio. Con ordine di lavoro e dipendenze (`docs/schede/`) (PR #24).
 - Scheda del combattimento: deciso che la morte degli NPC è permanente, con soccorso (chi cade resta moribondo qualche ora e si salva se soccorso; testa e cuore uccidono subito) (PR #27).
 

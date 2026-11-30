@@ -112,6 +112,8 @@ L'id del giocatore è `&"player"`: usarlo sempre dalla costante `AgentState.PLAY
 
 ### R8. Ogni classe di `sim/` deve potersi salvare
 
+Dal 30/11/2026 (regola S0 della scheda 4): **ogni classe nuova di `sim/` nasce con `to_dict()` / `from_dict()`** e un test di andata e ritorno, seguendo il formato della scheda (enum per nome, riferimenti per id, `d.get(campo, predefinito)`).
+
 Il salvataggio (milestone 5) salverà solo `sim/` e ricostruirà le scene. Quindi chi aggiunge una classe con stato in `sim/` pensa subito a come trasformarla in un `Dictionary` e ritorno (`to_dict()` / `from_dict()`). Non è obbligatorio scriverle subito, ma è obbligatorio **non rendere impossibile scriverle**: niente nodi, niente `Callable` salvate come stato, niente dati che esistono solo nella scena.
 
 ### R9. Il luogo di un personaggio si ricava da dove si trova
@@ -181,10 +183,15 @@ Prima di aprire la PR:
 
 ## 5. Debiti tecnici noti (in ordine di priorità)
 
-Problemi che non bloccano le PR aperte, ma vanno sistemati **prima** delle funzioni indicate, altrimenti quelle funzioni sbattono contro un muro. I debiti D1–D10 della revisione del 29/11/2026 sono tutti sistemati; al momento la tabella è vuota.
+Problemi che non bloccano le PR aperte, ma vanno sistemati **prima** delle funzioni indicate, altrimenti quelle funzioni sbattono contro un muro. I debiti D1–D10 della revisione del 29/11/2026 sono tutti sistemati. Quelli sotto vengono dalla revisione del 30/11/2026 e dalla scheda del salvataggio (`docs/schede/04_salvataggio.md`, PR S1).
 
 | # | Problema | Dove | Va sistemato prima di | Regola |
 | --- | --- | --- | --- | --- |
+| D11 | La stufa tiene il fuoco acceso nel nodo (`_burn_until`): non si salva e gli NPC non possono usarla | `world/stufa.gd` | salvataggio, NPC che accendono la stufa | R1 |
+| D12 | Lo stato nuovo dei dialoghi non sa salvarsi: `NpcMind.topic_progress`, `Relationship.suspicion`, `PlayerKnowledge` (e le altre classi elencate nella scheda 4) | `sim/npc_mind.gd`, `sim/relationship.gd`, `sim/dialogue/player_knowledge.gd` | salvataggio | R8 |
+| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione) aggiornato dal `Pickup` quando si ferma | `world/items/pickup.gd`, `autoload/world_state.gd` | salvataggio, NPC che cercano oggetti, proprietà | R1, R8 |
+| S-b | La porta tiene "aperta" nel nodo (`_open`): va in `sim/`, accanto alle serrature | `world/porta.gd` | salvataggio, allerta (porta lasciata aperta) | R1 |
+| S-d | Alcuni `enum` si salverebbero come numero (`Household.key_habit`, `Relationship.hostility`): nei `to_dict()` vanno scritti per nome | `sim/household.gd`, `sim/relationship.gd` | salvataggio | R8 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.
 
