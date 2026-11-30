@@ -15,5 +15,5 @@ flee_distance = 2.5
 wander_radius = 14.0
 sleep_from = 13
 sleep_to = 16
-sound = &"gatto"
+sound = &""
 loot = {}

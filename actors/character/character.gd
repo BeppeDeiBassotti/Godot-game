@@ -79,6 +79,11 @@ var _grab_left := -1.0     # secondi al momento in cui la mano afferra
 var _pending_pickup: Pickup
 var _after_busy: Callable  # cosa fare quando finisce un gesto lungo (es. scasso)
 var _was_on_floor := true
+## Di chi è la casa in cui si trova (&"" = fuori o luogo pubblico) e se è al chiuso:
+## si ricavano dalla posizione (R9) e servono alla percezione degli NPC.
+var current_house: StringName = &""
+var is_indoor := false
+var _house_check_left := 0.0
 var _capsule: CapsuleShape3D
 
 @onready var model: CharacterModel = get_node_or_null("Model")
@@ -128,6 +133,7 @@ func _physics_process(delta: float) -> void:
 		landed.emit()
 	_was_on_floor = is_on_floor()
 	_update_busy(delta)
+	_update_house(delta)
 	if model != null:
 		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, activity)
 
@@ -401,7 +407,62 @@ func noise_level() -> float:
 	return 1.0 if speed > walk_speed * 1.2 else 0.5
 
 
+## Prova a prendere `item` dalle tasche di `victim` (un NPC), di nascosto.
+## Le regole sono in TheftRules (accovacciato, non visto, non "sa che sei in casa");
+## se va bene l'oggetto passa con Inventory.transfer() (R6), se ti scopre il fatto
+## diventa un ricordo suo e di chi ti sta vedendo (RumorBus.report()).
+func steal_from(victim: Node, item: ItemInstance) -> TheftRules.Result:
+	var mind: NpcMind = victim.get(&"mind") if victim != null else null
+	if mind == null or mind.agent == null:
+		return TheftRules.Result.NOT_THERE
+	var result := TheftRules.attempt(mind, character_id, is_crouching, item, _game_hour(), WorldState.rng)
+	if result == TheftRules.Result.OK:
+		if not Inventory.transfer(item, mind.agent.inventory, inventory, character_id, _game_hour()):
+			mind.stolen_items.erase(item.uid)
+			return TheftRules.Result.NOT_THERE
+		picked_up.emit(item)
+	elif result == TheftRules.Result.CAUGHT:
+		_report_theft(victim, mind, item.item_id)
+	return result
+
+
+## Sorpreso con le mani nelle tasche di `victim` (anche senza aver preso niente).
+func caught_stealing(victim: Node) -> void:
+	var mind: NpcMind = victim.get(&"mind") if victim != null else null
+	if mind == null:
+		return
+	TheftRules.caught(mind, character_id)
+	_report_theft(victim, mind, &"")
+
+
+func _report_theft(victim: Node, mind: NpcMind, _item_id: StringName) -> void:
+	var witnesses: Array[StringName] = [mind.npc_id]
+	for other: NpcMind in WorldState.minds.values():
+		var aw: Awareness = other.awareness.get(character_id)
+		if other != mind and aw != null and aw.detected:
+			witnesses.append(other.npc_id)
+	var place: StringName = WorldState.npc_places.get(mind.npc_id, &"")
+	var fact := RumorBus.make_fact(character_id, &"stole_from", mind.npc_id, place, -60.0)
+	# TODO(milestone 4): ricordare anche quale oggetto (Memory ha un solo "object").
+	RumorBus.report(fact, witnesses)
+	if victim.has_method("on_caught_stealing"):
+		victim.on_caught_stealing(self)
+
+
 # --- Interni ----------------------------------------------------------------
+
+## Ogni tanto guarda se ha un soffitto sopra (al chiuso) e di chi è la casa.
+func _update_house(delta: float) -> void:
+	_house_check_left -= delta
+	if _house_check_left > 0.0 or not is_inside_tree():
+		return
+	_house_check_left = 0.3
+	var from := global_position + Vector3(0.0, 1.0, 0.0)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, 8.0, 0.0))
+	query.exclude = [get_rid()]
+	is_indoor = not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, is_indoor)
+
 
 func _start_action(action: StringName, base_duration: float) -> void:
 	_busy_left = base_duration / action_speed

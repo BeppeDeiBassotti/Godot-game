@@ -16,6 +16,17 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Voci: racconta quelle che hai sentito o inventane di nuove; l'NPC decide se crederci, e una bugia che arriva alla persona interessata si ritorce contro chi l'ha messa in giro (PR #26).
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
+### Strumenti
+- Schede tecniche dei prossimi sistemi, scritte prima del codice: proprietà di case, stanze e contenitori con allerta e fiducia; ostilità a gradi e combattimento (un tasto para, l'altro attacca; armi da fuoco mortali a testa e cuore); oggetti ingombranti e lancio; salvataggio. Con ordine di lavoro e dipendenze (`docs/schede/`) (PR #24).
+
+### Percezione e furti
+- Gli NPC vedono e sentono: cono visivo con la coda dell'occhio, muri che nascondono, luce del giorno e delle lampade di casa (di notte al buio si passa inosservati), passi che si sentono (correre fa rumore, accovacciati quasi niente); chi dorme non vede e sente poco. Ogni NPC ha un misuratore di quanto si è accorto di te: sente qualcosa → si gira a guardare ("Chi c'è?"), poi ti vede (`sim/perception/`, `actors/npc/perception.gd`) (PR #23).
+- Se un NPC ti vede in casa sua lo sa finché non esci: non lo puoi sorprendere (PR #23).
+- Indicatore in alto "NASCOSTO / TI SENTONO... / VISTO" con barra, "buio" e "casa d'altri"; compare quando sei accovacciato o qualcuno ti nota (`ui/stealth_indicator.gd`) (PR #23).
+- Rubare dalle tasche degli NPC: accovacciato e non visto, E su un NPC apre le sue tasche; ogni oggetto preso è un rischio (più è sospettoso e più l'oggetto pesa, più è facile che si giri; chi dorme si accorge poco). Gli oggetti in mano non si prendono. Se si allontana le tasche si chiudono (PR #23).
+- Scoperto a rubare, l'NPC reagisce secondo il carattere: sospetto, avvertimento, ostile (ti insegue e ti minaccia, non ti parla più) o fuga (scappa gridando). Il ricordo "ha rubato" passa a chi ti vedeva e gira come voce; l'ostilità cala di un grado alla volta col tempo. Se non ti scopre, si accorge del furto ore dopo e, se sospettava di te, diventa sospettoso (PR #23).
+- Pannello F3 completo: quanto ogni NPC ti percepisce, ostilità, se sa che sei in casa, furti da notare (PR #23).
+
 ### Natura
 - Funghi del Piemonte: 26 specie con nome "Nome scientifico - nome comune" (porcini edulis, pinophilus, aestivalis e il rarissimo aereus, ovolo buono e malefico, tignose, psilocibe, steccherino, gallinaccio, boleto baio, tre porcinelli, grifola, laricino, mazza di tamburo, porcino malefico, chiodino e falso chiodino, trombetta dei morti, cortinario orellano, porcino amaro, colombina rossa, falso tartufo). Nascono per mese, quota, alberi ospiti, vicinanza al torrente e pascoli concimati, e marciscono dopo tre giorni (`data/natura/`, `sim/nature/`) (PR #16).
 - Mangiare funghi ha conseguenze: tossici e allucinogeni deformano la vista, i mortali (Amanita phalloides, Cortinarius orellanus) colpiscono dopo ore o giorni e uccidono; ci si risveglia malconci (PR #16).
@@ -25,10 +36,16 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Pannello F3 completo: mese, com'è il posto dove sei, cosa ci può nascere adesso, la tua salute (PR #16).
 
 ### Audio
+- Il gatto della piazza per ora sta zitto: il suo verso verrà rifatto (PR #20).
+- Passi più morbidi e più bassi: un tonfo sordo con un filo della superficie, senza fruscii acuti (PR #20).
 - Il gorgoglio della fontana si ferma e si libera all'uscita dal gioco: niente più avvisi di memoria nel log (PR #15).
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 
 ### Mondo
+- Niente più cubetti verdi che galleggiano vicino ai castagni (erano i ricci, appesi nel vuoto) (PR #20).
+- Scritte sopra i personaggi più piccole (PR #20).
+- Le stufe delle case e dell'osteria si accendono con E se hai della legna (la consuma): ogni pezzo scalda per 3 ore, con la luce del fuoco e lo sportello che brilla (`world/stufa.gd`) (PR #20).
+- Porte e contenitori dicono cosa fanno sotto il mirino ("E: apri frigorifero"), non più "E: parla" (PR #20).
 - Porte vere in tutte le case: E le apre e le chiude, quelle chiuse a chiave non si aprono ("Chiusa a chiave."); gli NPC con la chiave le aprono passando e se le richiudono dietro. Osteria e chiesa restano aperte (`world/porta.gd`) (PR #19).
 - Contenitori nelle case: comodino, baule, credenza e frigorifero, già pieni di cose che raccontano chi ci abita: la chiave di scorta, lettere, fotografie, diari, soldi nascosti, la spesa (`world/contenitore.gd`, `CONTENUTI` in `genera_paese.py`) (PR #19).
 - La cantina di Ernesto nel sottoscala, chiusa a chiave: sacchi, attrezzi, macchie scure, un'impronta di mano e una botola incatenata che non si apre (PR #19).
@@ -46,6 +63,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
+- Niente più NPC bloccati davanti alle porte chiuse: Don Livio fa visita solo a chi è in casa e ha la porta aperta, chi trova una porta chiusa a chiave rinuncia per qualche ora e fa altro, e chi spinge contro un'anta chiusa la apre anche se è fermo (PR #22).
 - Quattro nuovi abitanti con la loro giornata: Rosa (posta alla corriera, osteria a pranzo e la sera), Don Livio (messa del mattino, visite alle case, canonica, campana, briscola), Giulia (lavora in piazza dove c'è segnale, foto al bosco e alla miniera, domande all'osteria), Ottavio (stalla all'alba, capre al prato, la sera parla con Ginevra). La domenica quasi tutti a messa (PR #18).
 - Calendario: giorni della settimana, mesi e stagioni (si parte lunedì 1 ottobre); le azioni possono valere solo certi giorni (PR #18).
 - Ogni casa ha una dispensa che si svuota mangiando e si riempie facendo la spesa all'osteria; se è vuota si mangia all'osteria (PR #18).
@@ -74,6 +92,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
 
 ### Strumenti
+- Il progetto passa ufficialmente a Godot 4.7.2: la CI usa la stessa versione del giocatore e si committano i file `.uid` (PR #21).
+- Controllo di avvio `tools/ci/controlla_avvio.sh`, anche nella CI: carica ogni script e scena come l'editor e fa partire il paese; fallisce se c'è un errore di script (PR #21).
 - Guida di architettura `docs/ARCHITETTURA.md`: regole R1–R13 e debiti tecnici noti (PR #6).
 - Generatore dell'omino e delle animazioni (`tools/build_character_model.gd`) e galleria delle animazioni (`tools/animation_gallery.tscn`, F6) (PR #5).
 - Registro aggiornamenti (`CHANGELOG.md`) e regola in `CLAUDE.md` per tenerlo aggiornato (PR #4).

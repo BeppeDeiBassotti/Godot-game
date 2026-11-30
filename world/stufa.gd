@@ -1,0 +1,104 @@
+class_name Stove
+extends StaticBody3D
+## Stufa a legna: per accenderla serve un pezzo di legna nell'inventario di chi preme E
+## (lo consuma). Ogni pezzo la tiene accesa `hours_per_log` ore di gioco; si può
+## aggiungerne altra mentre brucia. Accesa fa una luce calda e lo sportello brilla.
+## Messa da tools/modelli/genera_paese.py nel punto della stufa di ogni casa.
+
+const FUEL_ID := &"legna"
+
+## Ore di gioco di fuoco per ogni pezzo di legna.
+@export var hours_per_log := 3.0
+## Ore di fuoco al massimo (non si riempie all'infinito).
+@export var max_hours := 9.0
+
+var _burn_until := -1.0  # ore di gioco totali in cui si spegne
+var _light: OmniLight3D
+var _glow: MeshInstance3D
+var _label: Label3D
+var _label_time := 0.0
+
+
+func _ready() -> void:
+	add_to_group(&"stufe")
+	_light = OmniLight3D.new()
+	_light.light_color = Color(1.0, 0.55, 0.25)
+	_light.light_energy = 1.2
+	_light.omni_range = 5.0
+	_light.position = Vector3(0.0, 0.5, 0.45)
+	_light.visible = false
+	add_child(_light)
+	# sportello che brilla (la stufa guarda verso +Z)
+	_glow = MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.3, 0.2, 0.02)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.5, 0.15)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.45, 0.1)
+	mat.emission_energy_multiplier = 3.0
+	box.material = mat
+	_glow.mesh = box
+	_glow.position = Vector3(0.0, 0.4, 0.285)
+	_glow.visible = false
+	add_child(_glow)
+
+
+func is_lit() -> bool:
+	return GameClock.time.total_hours < _burn_until
+
+
+func interaction_hint() -> String:
+	if is_lit():
+		return "E: aggiungi legna alla stufa"
+	return "E: accendi la stufa (serve legna)"
+
+
+func interact(by: Node) -> void:
+	var agent: AgentState = by.get(&"agent") if by != null else null
+	var log_item: ItemInstance = agent.inventory.find(FUEL_ID) if agent != null else null
+	if log_item == null:
+		_say("Serve della legna." if not is_lit() else "È accesa. Per farla durare serve altra legna.")
+		return
+	var now := GameClock.time.total_hours
+	if is_lit() and _burn_until - now + hours_per_log > max_hours:
+		_say("È già piena.")
+		return
+	if not Inventory.consume(log_item, agent.inventory, agent.id, now):
+		return
+	_burn_until = maxf(_burn_until, now) + hours_per_log
+	_say("La stufa è accesa." if _burn_until - now <= hours_per_log + 0.01 else "Hai aggiunto legna.")
+	_update_fire()
+
+
+func _process(delta: float) -> void:
+	_update_fire()
+	if _label != null and _label.visible:
+		_label_time -= delta
+		_label.modulate.a = clampf(_label_time, 0.0, 1.0)
+		if _label_time <= 0.0:
+			_label.visible = false
+
+
+func _update_fire() -> void:
+	var lit := is_lit()
+	if _light.visible != lit:
+		_light.visible = lit
+		_glow.visible = lit
+	if lit:
+		_light.light_energy = 1.1 + 0.15 * sin(Time.get_ticks_msec() * 0.013)
+
+
+func _say(text: String) -> void:
+	if _label == null:
+		_label = Label3D.new()
+		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_label.pixel_size = 0.0022
+		_label.font_size = 36
+		_label.outline_size = 8
+		_label.no_depth_test = true
+		_label.position = Vector3(0.0, 1.2, 0.0)
+		add_child(_label)
+	_label.text = text
+	_label.visible = true
+	_label_time = 3.0

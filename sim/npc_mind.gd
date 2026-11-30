@@ -8,6 +8,8 @@ signal action_changed(action: NpcAction)
 ## Emesso da TalkAction: RumorBus lo usa per far passare le voci.
 signal talked_with(other_id: StringName)
 
+## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
+const SHUT_OUT_HOURS := 3.0
 ## Ore di gioco oltre la durata dopo cui un'azione viene abbandonata (es. NPC bloccato).
 const GIVE_UP_EXTRA_HOURS := 3.0
 ## Punti di soddisfazione per ora con cui l'umore insegue lo stato dei bisogni.
@@ -41,6 +43,10 @@ var agent: AgentState
 var household: Household
 ## Chiavi sparite di cui si è già accorto (uid -> true): vedi LockRules.newly_noticed().
 var noticed_missing_keys: Dictionary = {}
+## Di chi si è accorto e quanto (id -> Awareness): vedi sim/perception/.
+var awareness: Dictionary = {}
+## Furti di cui non si è ancora accorto: uid -> {hour, item, suspect} (TheftRules).
+var stolen_items: Dictionary = {}
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
@@ -48,6 +54,8 @@ var current_elapsed: float = 0.0     # ore passate sul posto
 var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
 ## other_id -> ora di gioco (totale) dell'ultima chiacchierata (vedi TalkAction).
 var last_talk_with: Dictionary = {}
+## place_id -> ora di gioco (totale) in cui ha trovato la porta chiusa (vedi door_blocked()).
+var shut_out_at: Dictionary = {}
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
@@ -114,6 +122,19 @@ func topic_state(topic_id: StringName) -> Dictionary:
 	return topic_progress[topic_id]
 
 
+## Quanto si è accorto di `other_id` (creato se non c'è: si chiama solo quando lo percepisce).
+func awareness_of(other_id: StringName) -> Awareness:
+	if not awareness.has(other_id):
+		awareness[other_id] = Awareness.create(other_id)
+	return awareness[other_id]
+
+
+## Grado di ostilità verso `other_id` (Hostility.Level), senza creare la relazione.
+func hostility_toward(other_id: StringName) -> Hostility.Level:
+	var r: Relationship = relationships.get(other_id)
+	return r.hostility as Hostility.Level if r != null else Hostility.Level.NONE
+
+
 func relationship_with(other_id: StringName) -> Relationship:
 	if not relationships.has(other_id):
 		relationships[other_id] = Relationship.create(0.0, 0.0)
@@ -151,6 +172,19 @@ func lowest_need() -> Need:
 	return lowest
 
 
+## Il corpo ha trovato chiusa la porta del luogo dove stava andando: rinuncia,
+## non ci riprova per SHUT_OUT_HOURS e sceglie subito qualcos'altro.
+func door_blocked(ctx: WorldContext) -> void:
+	if current_target == &"":
+		return
+	shut_out_at[current_target] = ctx.total_hours()
+	_set_current(choose_action(ctx), ctx)
+
+
+func is_shut_out_of(place: StringName, now: float) -> bool:
+	return shut_out_at.has(place) and now - float(shut_out_at[place]) < SHUT_OUT_HOURS
+
+
 ## Dorme adesso (azione in corso con l'animazione del sonno, già iniziata sul posto).
 func is_asleep() -> bool:
 	return current != null and _started and current.animation == &"dormire"
@@ -164,6 +198,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	memory.decay(delta_hours)
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)
+		Hostility.tick(r, delta_hours)
 
 	if current != null:
 		current_total += delta_hours
