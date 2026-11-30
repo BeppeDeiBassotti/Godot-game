@@ -9,6 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- Obiettivi, terzo pezzo: adesso nascono da soli. Un abitante si dà un obiettivo quando valgono le sue condizioni: la stagione, il carattere, un ricordo fresco, qualcuno giù di morale lì accanto, e un po' di caso (`sim/goals/goal_triggers.gd`) (PR #52).
+- Don Livio, se vede qualcuno col morale a terra, nei giorni dopo passa a trovarlo a casa: all'altro fa bene, gli vuole un po' più bene e se lo ricorda. Se trova la porta chiusa a chiave non insiste (PR #52).
+- Giulia, curiosa com'è, d'autunno ogni tanto decide di fotografare i larici e poi sceglie le foto migliori. Ottavio, quando salta la mungitura della sera, il giorno dopo vuole rimettersi in pari con le bestie; non sempre ci riesce, e allora ci resta male (PR #52).
+- La legna per l'inverno a Ernesto viene in mente da sola all'inizio dell'autunno, una volta sola (PR #52).
 - Obiettivi, secondo pezzo: un passo può dare oggetti e averne bisogno. Ernesto fa legna nel bosco tre giorni di fila, si ritrova i ciocchi in tasca e poi li spacca; se gliene manca uno (per esempio perché glielo hai preso) torna prima nel bosco. Senza un ripiego l'obiettivo resta fermo, lui ci resta male e se lo ricorda (PR #51).
 - Rosa prepara la cena speciale del sabato: il venerdì pomeriggio ritira le provviste alla corriera, il sabato cucina lo spezzatino. L'obiettivo rinasce da solo ogni settimana (PR #51).
 - Don Livio non salta più le visite quando in casa non trova nessuno: va a fare due parole con chi passa in piazza (PR #51).

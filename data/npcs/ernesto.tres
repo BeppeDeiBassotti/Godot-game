@@ -409,7 +409,9 @@ script = ExtResource("8_rvh4o")
 id = &"legna_inverno"
 label = "Legna per l'inverno"
 steps = Array[ExtResource("9_30f1e")]([SubResource("Resource_81r1h"), SubResource("Resource_8bnup")])
-starts_active = true
+auto = true
+seasons = Array[StringName]([&"autunno"])
+once = true
 
 [sub_resource type="Resource" id="Resource_fmuqd"]
 script = ExtResource("6_n2m2x")

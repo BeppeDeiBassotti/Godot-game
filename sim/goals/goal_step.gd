@@ -26,6 +26,8 @@ extends Resource
 @export var gives_count: int = 1
 ## Al massimo una volta al giorno: tre ore di legna diventano tre giorni di fila.
 @export var once_a_day: bool = false
+## Se vero il passo si fa a casa della persona di cui parla l'obiettivo (Goal.about).
+@export var at_about_home: bool = false
 ## Cosa fare al suo posto quando manca quello che serve (comprare, cercare, chiedere).
 @export var fallback: GoalStep
 

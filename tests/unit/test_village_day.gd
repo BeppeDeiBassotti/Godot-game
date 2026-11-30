@@ -36,6 +36,7 @@ func _simulate(days: int, rng_seed := 3) -> Dictionary:
 			var where := mind.current_target if mind.current else &""
 			ctx.npc_places[id] = where
 			ctx.npc_positions[id] = TestPlaces.position_of(ctx.places, where)
+			ctx.moods[id] = mind.satisfaction
 		for id in IDS:
 			var mind: NpcMind = minds[id]
 			mind.tick(STEP, ctx)
@@ -122,6 +123,18 @@ func test_goals_get_done_in_a_week() -> void:
 	assert_true(ernesto.memory.knows("ernesto|achieved|legna_inverno"), "Ernesto in una settimana ha fatto la legna per l'inverno: %s" % [ernesto.goal_lines()])
 	assert_eq(ernesto.agent.inventory.count(&"legna"), 0, "e quella spaccata non ce l'ha più in tasca:")
 	assert_true(rosa.memory.knows("rosa|achieved|cena_sabato"), "Rosa ha preparato la cena del sabato: %s" % [rosa.goal_lines()])
+
+
+func test_goals_are_born_on_their_own() -> void:
+	var r := _simulate(7)
+	var achievers := 0
+	for id in IDS:
+		var mind: NpcMind = r.minds[id]
+		if mind.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"achieved"):
+			achievers += 1
+	assert_true(achievers >= 3, "in una settimana almeno tre abitanti hanno portato in fondo qualcosa di loro: %d" % achievers)
+	var ernesto: NpcMind = r.minds[&"ernesto"]
+	assert_eq(ernesto.goals.last_born.get(&"legna_inverno", 0), 1, "la legna gli viene in mente il primo giorno d'autunno:")
 
 
 func test_thursday_evening_card_game() -> void:

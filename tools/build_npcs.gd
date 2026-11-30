@@ -12,6 +12,7 @@ const LUN_SAB: Array[int] = [0, 1, 2, 3, 4, 5]
 const DOMENICA: Array[int] = [6]
 const GIOVEDI: Array[int] = [3]
 const TUTTI: Array[int] = []
+const AUTUNNO: Array[StringName] = [&"autunno"]
 ## Pranzo e cena valgono a casa o all'osteria (e al sacco, per chi ce l'ha).
 const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
@@ -152,6 +153,17 @@ static func only_on(s: GoalStep, d: Array[int]) -> GoalStep:
 static func _daily(s: GoalStep) -> GoalStep:
 	s.once_a_day = true
 	return s
+
+
+## Un obiettivo che nasce da solo quando valgono le condizioni scritte in `when`
+## (campi di GoalDefinition: seasons, min_trait, remembers_verb, sees_sad_below,
+## daily_chance, cooldown_days, once, about_mood...). Vedi GoalTriggers.
+static func auto_goal(id: StringName, label: String, steps: Array[GoalStep], deadline_days: int, importance: float, when: Dictionary) -> GoalDefinition:
+	var g := GoalDefinition.create(id, label, steps, deadline_days, importance)
+	g.auto = true
+	for key: String in when:
+		g.set(key, when[key])
+	return g
 
 
 ## Come goal(), ma rinasce da solo ogni settimana in quel giorno (0 = lunedì).
@@ -335,6 +347,12 @@ func don_livio() -> NpcDefinition:
 		cards(),
 		act(T, &"osteria", "Briscola all'osteria", &"parlare", &"osteria", 1.0, 0.6, {&"socialita": 15.0, &"divertimento": 25.0}, [need_c(&"socialita"), window(11.0, 24.0)], [[20.5, 22.0]]),
 	])
+	# per l'obiettivo "stare vicino a chi sta male": il luogo lo dice la voce d'agenda
+	d.actions.append(act(T, &"visita_conforto", "Far visita a chi sta male", &"parlare", &"", 0.75, 0.0, {&"scopo": 20.0, &"socialita": 10.0}, [], []))
+	var conforto := _daily(step("Passare da {chi}", &"visita_conforto", 1.5, 15.0, 18.75, 0.75))
+	conforto.at_about_home = true
+	d.goals = [auto_goal(&"stare_vicino", "Stare vicino a {chi}", [conforto], 4, 0.6,
+		{"sees_sad_below": 45.0, "cooldown_days": 4, "about_mood": 10.0, "reward_mood": 10.0})]
 	d.schedule = [
 		commit(&"messa_mattina", "Messa del mattino", &"messa_mattina", 7.0, 1.0, 0.9, LUN_SAB),
 		commit(&"orto", "Orto della canonica", &"orto_canonica", 10.0, 1.5, 0.4, LUN_SAB, 0.75),
@@ -374,6 +392,10 @@ func giulia() -> NpcDefinition:
 		sunday_mass(0.5),
 		act(T, &"giro_piazza", "Due passi in piazza", &"guardarsi_intorno", &"piazzetta", 0.75, 0.4, {&"socialita": 8.0}, [], [[18.0, 19.5]]),
 	])
+	d.goals = [auto_goal(&"foto_larici", "Fotografare i larici d'autunno", [
+		_daily(step("Fotografare i larici nel bosco", &"foto_bosco", 2.0, 9.0, 18.0, 1.0)),
+		step("Scegliere le foto migliori", &"ricerche", 1.0, 16.5, 23.0, 1.0),
+	], 6, 0.4, {"seasons": AUTUNNO, "min_trait": &"curiosity", "min_trait_value": 70.0, "daily_chance": 0.35, "cooldown_days": 10})]
 	d.schedule = [
 		commit(&"lavoro", "Lavoro in piazza", &"lavoro_remoto", 9.5, 3.0, 0.7, FERIALI, 0.75),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.3, DOMENICA),
@@ -410,6 +432,9 @@ func ottavio() -> NpcDefinition:
 		act(T, &"osteria", "Un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [days([5]), window(18.0, 23.0)], [[19.0, 21.0]]),
 		sunday_mass(1.0),
 	])
+	d.goals = [auto_goal(&"bestie_in_pari", "Rimettersi in pari con le bestie", [
+		step("Governare la stalla come si deve", &"stalla_sera", 1.5, 13.5, 17.0, 1.5),
+	], 3, 0.6, {"remembers_verb": &"missed", "remembers_object": &"mungitura_sera", "cooldown_days": 3, "reward_mood": 8.0})]
 	d.schedule = [
 		commit(&"mungitura", "Mungitura", &"stalla", 5.0, 1.5, 0.9, TUTTI),
 		commit(&"pascolo", "Pascolo", &"pascolo", 8.0, 6.0, 0.7, LUN_SAB, 1.0),
@@ -471,11 +496,11 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	keep.append(cards())
 	d.actions = keep
 	d.life_goal = "Arrivare in fondo senza dover raccontare cosa successe in miniera"
-	d.goals = [goal(&"legna_inverno", "Legna per l'inverno", [
+	d.goals = [auto_goal(&"legna_inverno", "Legna per l'inverno", [
 		_daily(giving(step("Far legna nel bosco", &"bosco", 3.0, 10.5, 19.5, 1.0), &"legna", 2)),
 		needing(step("Spaccarla e accatastarla", &"legna", 2.0, 10.5, 19.5, 1.0), &"legna", 2,
 			giving(step("Tornare nel bosco per altra legna", &"bosco", 1.0, 10.5, 19.5, 1.0), &"legna", 1)),
-	], 7, 0.5)]
+	], 7, 0.5, {"seasons": AUTUNNO, "once": true})]
 	d.schedule = [
 		commit(&"piazza", "Giro in piazza", &"giro_piazza", 7.0, 0.5, 0.3, TUTTI, 0.75),
 		commit(&"orto", "Orto", &"orto", 8.0, 3.0, 0.7, LUN_SAB, 0.75),

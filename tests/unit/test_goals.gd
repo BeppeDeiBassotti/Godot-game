@@ -219,12 +219,153 @@ func test_alternative_action_pulls_a_little_less() -> void:
 	assert_true(a.pull(&"visite", 16.2) > a.pull(&"visite_piazza", 16.2), "ma la via solita di più")
 
 
+## Una mente con un solo obiettivo che nasce da sé, e il mondo intorno.
+func _auto_mind(def: GoalDefinition, id: StringName = &"don_livio") -> NpcMind:
+	def.auto = true
+	var npc := NpcDefinition.new()
+	npc.id = id
+	npc.personality = Personality.new()
+	npc.goals = [def]
+	return NpcMind.from_definition(npc)
+
+
+func _world(hour: float = 9.0) -> WorldContext:
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.hour = hour
+	return ctx
+
+
+func test_seasonal_goal_is_born_once_in_its_season() -> void:
+	var def := GoalDefinition.create(&"legna", "Legna", [GoalStep.create("Far legna", &"bosco", 1.0)], 7, 0.5)
+	def.seasons = [&"autunno"]
+	def.once = true
+	var mind := _auto_mind(def)
+	var ctx := _world()
+	assert_eq(GameTime.season_of_day(1), &"autunno", "la partita comincia il 1 ottobre:")
+	assert_eq(GameTime.season_of_day(100), &"inverno")
+	var born := GoalTriggers.spawn(mind, ctx)
+	assert_not_null(born, "d'autunno gli viene in mente")
+	born.state = Goal.State.DONE
+	ctx.day = 20
+	assert_true(GoalTriggers.spawn(mind, ctx) == null, "una volta sola")
+	var again := GoalDefinition.create(&"legna", "Legna", [], 7, 0.5)
+	again.seasons = [&"autunno"]
+	var winter := _auto_mind(again)
+	ctx.day = 100
+	assert_true(GoalTriggers.spawn(winter, ctx) == null, "d'inverno no")
+
+
+func test_character_and_chance_decide_who_gets_the_idea() -> void:
+	var def := GoalDefinition.create(&"foto", "Foto", [GoalStep.create("Foto", &"foto", 1.0)], 5, 0.4)
+	def.min_trait = &"curiosity"
+	def.min_trait_value = 70.0
+	var dull := _auto_mind(def)
+	assert_true(GoalTriggers.spawn(dull, _world()) == null, "chi non è curioso non ci pensa")
+	var keen := _auto_mind(def)
+	keen.personality.curiosity = 90.0
+	assert_not_null(GoalTriggers.spawn(keen, _world()), "chi è curioso sì")
+	def.daily_chance = 0.0
+	var unlucky := _auto_mind(def)
+	unlucky.personality.curiosity = 90.0
+	var ctx := _world()
+	assert_true(GoalTriggers.spawn(unlucky, ctx) == null, "con probabilità zero mai")
+	assert_eq(unlucky.goals.rolled[&"foto"], 1, "ha tirato una volta oggi:")
+
+
+func test_a_fresh_memory_starts_a_goal_and_cooldown_holds_it() -> void:
+	var def := GoalDefinition.create(&"in_pari", "Rimettersi in pari", [GoalStep.create("Stalla", &"stalla", 1.0)], 3, 0.6)
+	def.remembers_verb = &"missed"
+	def.remembers_object = &"mungitura_sera"
+	def.cooldown_days = 3
+	var mind := _auto_mind(def, &"ottavio")
+	var ctx := _world()
+	assert_true(GoalTriggers.spawn(mind, ctx) == null, "senza il ricordo niente")
+	var m := Memory.new()
+	m.id = &"m1"
+	m.subject = &"ottavio"
+	m.verb = &"missed"
+	m.object = &"mungitura_sera"
+	m.game_time = ctx.total_hours()
+	mind.memory.add(m)
+	ctx.hour = 10.0
+	var born := GoalTriggers.spawn(mind, ctx)
+	assert_not_null(born, "aver saltato la mungitura lo fa nascere")
+	assert_eq(born.about, &"", "parla di sé: non riguarda nessun altro")
+	born.state = Goal.State.DONE
+	ctx.day = 2
+	assert_true(GoalTriggers.spawn(mind, ctx) == null, "il giorno dopo è ancora in pausa")
+	ctx.day = 6
+	assert_true(GoalTriggers.spawn(mind, ctx) == null, "e dopo la pausa il ricordo è vecchio")
+
+
+func test_seeing_someone_sad_starts_a_visit_at_their_home() -> void:
+	var visit := GoalStep.create("Passare da {chi}", &"visita_conforto", 0.75, 8.0, 19.0, 0.75)
+	visit.at_about_home = true
+	var def := GoalDefinition.create(&"stare_vicino", "Stare vicino a {chi}", [visit], 4, 0.6)
+	def.sees_sad_below = 45.0
+	def.about_mood = 10.0
+	var mind := _auto_mind(def)
+	var action := NpcAction.new()
+	action.id = &"visita_conforto"
+	action.base_weight = 0.0
+	mind.actions = [action]
+	var ctx := _world()
+	ctx.places[&"casa_ottavio"] = PlaceInfo.create(&"casa_ottavio", Vector3.ZERO)
+	ctx.households[&"casa_ottavio"] = Household.create(&"casa_ottavio", &"ottavio", Household.KeyHabit.OPEN_BY_DAY, &"", 0)
+	ctx.npc_places = {&"don_livio": &"osteria", &"ottavio": &"osteria", &"rosa": &"chiesa"}
+	ctx.moods = {&"ottavio": 60.0, &"rosa": 10.0}
+	mind.tick(0.05, ctx)
+	assert_true(mind.goals.open_goals().is_empty(), "Ottavio sta abbastanza bene e Rosa non è lì: niente")
+	ctx.moods[&"ottavio"] = 30.0
+	ctx.hour = 10.0
+	mind.tick(0.05, ctx)
+	assert_eq(mind.goal_lines()[0].get_slice(",", 0), "Stare vicino a Ottavio")
+	var entry: Dictionary = mind.agenda.entries[-1]
+	assert_eq(entry["label"], "Passare da Ottavio")
+	assert_eq(entry["place"], "casa_ottavio", "la voce dice dove:")
+	ctx.hour = float(entry["start"])
+	mind.tick(0.05, ctx)
+	assert_eq(mind.current.id, &"visita_conforto")
+	assert_eq(mind.current_target, &"casa_ottavio", "e ci va davvero")
+	ctx.locked_places[&"casa_ottavio"] = &"ottavio"
+	assert_true(mind.choose_action(ctx) == null, "a porta chiusa a chiave non insiste")
+
+
+func test_comfort_cheers_up_the_other_and_is_remembered() -> void:
+	var def := GoalDefinition.create(&"stare_vicino", "Stare vicino a {chi}", [], 4, 0.6)
+	def.about_mood = 10.0
+	var goal := Goal.new()
+	goal.about = &"ottavio"
+	var ottavio := NpcMind.new()
+	ottavio.npc_id = &"ottavio"
+	GoalTriggers.comfort(def, goal, &"don_livio", ottavio, 50.0)
+	assert_almost(ottavio.agent.mood_bonus, 10.0, 0.001, "gli fa bene:")
+	assert_almost(ottavio.affection_for(&"don_livio"), 5.0, 0.001, "e gli vuole un po' più bene:")
+	assert_true(ottavio.memory.knows("don_livio|comforted|ottavio"))
+
+
+func test_gift_that_does_not_fit_is_not_created() -> void:
+	var book := _wood_book()
+	var agenda := Agenda.new()
+	var full := Inventory.create(&"ernesto", 20.0, 1)
+	var items := ItemRegistry.new()
+	var g := book.start(&"legna_inverno", 1)
+	g.step_hours = 2.0
+	book.plan(agenda, full, 9.0)
+	_do(book, agenda, full, items)
+	assert_eq(full.count(&"legna"), 1, "ce ne sta uno solo:")
+	assert_eq(items.next_uid, 2, "e il secondo non è mai nato:")
+
+
 func test_round_trip() -> void:
 	var book := _book()
 	var g := book.start(&"tetto", 2)
 	g.step = 1
 	g.step_hours = 0.5
 	var copy := _book()
+	g.about = &"ottavio"
+	book.rolled[&"tetto"] = 3
 	copy.load_dict(book.to_dict())
 	assert_eq(copy.to_dict(), book.to_dict())
 	assert_eq(copy.text(copy.goals[0]), book.text(g))

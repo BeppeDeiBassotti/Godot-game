@@ -16,13 +16,19 @@ const RETRY_HOURS := 1.0
 const NOTICE_HOURS := 0.5
 
 ## Cosa è successo a un obiettivo, per chi tiene il libro (NpcMind): umore, ricordi, frasi.
-enum Event { STEP_DONE, ACHIEVED, FAILED, BLOCKED }
+enum Event { STEP_DONE, ACHIEVED, FAILED, BLOCKED, BORN }
 ## Giorni dopo cui un obiettivo chiuso esce dal libro.
 const KEEP_CLOSED_DAYS := 14
 
 ## I modelli che questo NPC conosce: goal_id -> GoalDefinition.
 var definitions: Dictionary = {}
 var goals: Array[Goal] = []
+## Quando ha cominciato ogni obiettivo l'ultima volta (goal_id -> giorno), per le pause.
+var last_born: Dictionary = {}
+## Ultimo giorno in cui ha tirato a sorte se farselo venire in mente (goal_id -> giorno).
+var rolled: Dictionary = {}
+## Ore di gioco totali prima di cui GoalTriggers non riguarda gli inneschi.
+var next_trigger_check := 0.0
 var _weekly_checked := 0  # ultimo giorno in cui ha guardato gli obiettivi settimanali
 
 
@@ -38,6 +44,7 @@ func start(goal_id: StringName, day: int) -> Goal:
 	var g := Goal.new()
 	g.goal_id = goal_id
 	g.born_day = day
+	last_born[goal_id] = day
 	goals.append(g)
 	return g
 
@@ -58,7 +65,8 @@ func open_goals() -> Array[Goal]:
 ## in agenda il passo corrente di ogni obiettivo aperto che non ha già una voce in
 ## attesa, e fa scadere quelli fuori tempo. Restituisce gli eventi (FAILED per
 ## scadenza, BLOCKED quando manca qualcosa e non c'è ripiego) come [Event, Goal].
-func plan(agenda: Agenda, inventory: Inventory, now: float) -> Array:
+## `homes` (npc_id -> luogo di casa) serve ai passi che si fanno a casa di qualcuno.
+func plan(agenda: Agenda, inventory: Inventory, now: float, homes: Dictionary = {}) -> Array:
 	var events: Array = []
 	var day := int(now / 24.0) + 1
 	_begin_weekly(day)
@@ -88,7 +96,7 @@ func plan(agenda: Agenda, inventory: Inventory, now: float) -> Array:
 				continue
 		if todo == step and step.once_a_day and g.last_session_day == day:
 			continue  # per oggi ha già dato: domani
-		_schedule(agenda, g, def, todo, todo == step, now)
+		_schedule(agenda, g, def, todo, todo == step, now, homes)
 	return events
 
 
@@ -159,9 +167,9 @@ func text(g: Goal) -> String:
 	if def == null:
 		return ""
 	var step := current_step(g)
-	var parts := "%s, passo %d di %d" % [def.label, g.step + 1, def.steps.size()]
+	var parts := "%s, passo %d di %d" % [label_of(g), g.step + 1, def.steps.size()]
 	if step != null:
-		parts += " (%s" % step.label
+		parts += " (%s" % _named(step.label, g)
 		if g.step_hours > 0.0:
 			parts += ", %.1f di %.1f ore" % [g.step_hours, step.hours]
 		parts += ")"
@@ -174,11 +182,26 @@ func text(g: Goal) -> String:
 
 func label_of(g: Goal) -> String:
 	var def: GoalDefinition = definitions.get(g.goal_id)
-	return def.label if def != null else String(g.goal_id)
+	return _named(def.label, g) if def != null else String(g.goal_id)
+
+
+## "{chi}" nei testi diventa la persona di cui parla l'obiettivo.
+static func _named(text_with_who: String, g: Goal) -> String:
+	return text_with_who.replace("{chi}", String(g.about).capitalize())
 
 
 func to_dict() -> Dictionary:
-	return {"goals": goals.map(func(g: Goal) -> Dictionary: return g.to_dict())}
+	return {
+		"goals": goals.map(func(g: Goal) -> Dictionary: return g.to_dict()),
+		"last_born": _plain(last_born), "rolled": _plain(rolled),
+	}
+
+
+static func _plain(by_goal: Dictionary) -> Dictionary:
+	var out := {}
+	for id: Variant in by_goal:
+		out[String(id)] = int(by_goal[id])
+	return out
 
 
 ## I modelli non si salvano: si reimparano dalla scheda dell'NPC (learn()).
@@ -186,6 +209,12 @@ func load_dict(d: Dictionary) -> void:
 	goals.clear()
 	for g: Dictionary in d.get("goals", []):
 		goals.append(Goal.from_dict(g))
+	last_born.clear()
+	rolled.clear()
+	for id: Variant in d.get("last_born", {}):
+		last_born[StringName(id)] = int(d["last_born"][id])
+	for id: Variant in d.get("rolled", {}):
+		rolled[StringName(id)] = int(d["rolled"][id])
 
 
 ## Finito un passo, quello che dà finisce in tasca (se c'è posto e il mondo ha un registro).
@@ -193,6 +222,8 @@ static func _give(step: GoalStep, inventory: Inventory, items: ItemRegistry, now
 	if step.gives_item == null or inventory == null or items == null:
 		return
 	for i in step.gives_count:
+		if inventory.free_slots() <= 0 or inventory.total_weight() + step.gives_item.weight > inventory.max_weight:
+			return  # non ci sta: non nasce nemmeno (niente oggetti orfani nel registro)
 		Inventory.transfer(items.create(step.gives_item, inventory.owner_id), null, inventory, inventory.owner_id, now)
 
 
@@ -212,7 +243,7 @@ static func _has_pending(agenda: Agenda, goal_id: StringName) -> bool:
 
 
 ## Mette il passo nel primo buco libero di oggi dentro la sua fascia; se non c'è, riproverà.
-func _schedule(agenda: Agenda, g: Goal, def: GoalDefinition, step: GoalStep, is_main: bool, now: float) -> void:
+func _schedule(agenda: Agenda, g: Goal, def: GoalDefinition, step: GoalStep, is_main: bool, now: float, homes: Dictionary = {}) -> void:
 	var day := int(now / 24.0) + 1
 	if not step.allowed_on(GameTime.weekday_of(day)):
 		return
@@ -222,6 +253,8 @@ func _schedule(agenda: Agenda, g: Goal, def: GoalDefinition, step: GoalStep, is_
 	var slot := agenda.free_slot(maxf(now + NOTICE_HOURS, day_start + step.from_hour), day_start + step.to_hour, duration)
 	if slot < 0.0:
 		return
-	var entry := agenda.add(StringName("%s_%d" % [g.goal_id, g.step]), step.label, [step.action_id], slot, duration, def.importance, 1.0, day)
+	var entry := agenda.add(StringName("%s_%d" % [g.goal_id, g.step]), _named(step.label, g), [step.action_id], slot, duration, def.importance, 1.0, day)
 	entry["goal"] = String(g.goal_id)
 	entry["goal_main"] = is_main
+	if step.at_about_home and homes.has(g.about):
+		entry["place"] = String(homes[g.about])

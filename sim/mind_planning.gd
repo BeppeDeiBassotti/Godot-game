@@ -20,7 +20,18 @@ static func plan(mind: NpcMind, ctx: WorldContext) -> void:
 	for id in mind.first_goals:
 		mind.goals.start(id, ctx.day)
 	mind.first_goals.clear()
-	apply_goal_events(mind, mind.goals.plan(mind.agenda, mind.agent.inventory, now), ctx)
+	var born := GoalTriggers.spawn(mind, ctx)
+	if born != null:
+		mind.goal_changed.emit(GoalBook.Event.BORN, born)
+	apply_goal_events(mind, mind.goals.plan(mind.agenda, mind.agent.inventory, now, _homes(ctx)), ctx)
+
+
+## Dove abita ognuno (npc_id -> luogo di casa), per i passi "a casa di {chi}".
+static func _homes(ctx: WorldContext) -> Dictionary:
+	var homes := {}
+	for h: Household in ctx.households.values():
+		homes[h.owner_id] = h.house_id
+	return homes
 
 
 ## Chiude gli impegni scaduti o fatti: l'esito tocca l'umore e il bisogno di scopo,

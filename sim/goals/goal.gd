@@ -22,6 +22,8 @@ var failures := 0
 var retry_at := 0.0
 ## Giorno dell'ultima volta che ha lavorato al passo corrente (per i passi da una volta al giorno).
 var last_session_day := 0
+## Di chi parla, se parla di qualcuno (chi va a trovare, a chi fa un favore).
+var about: StringName = &""
 ## Perché è fermo, a parole ("mancano i chiodi"), se BLOCKED.
 var blocked_reason := ""
 
@@ -33,7 +35,7 @@ func is_open() -> bool:
 func to_dict() -> Dictionary:
 	return {
 		"goal_id": String(goal_id), "state": State.keys()[state], "step": step, "step_hours": step_hours,
-		"born_day": born_day, "failures": failures, "retry_at": retry_at, "blocked_reason": blocked_reason, "last_session_day": last_session_day,
+		"born_day": born_day, "failures": failures, "retry_at": retry_at, "blocked_reason": blocked_reason, "last_session_day": last_session_day, "about": String(about),
 	}
 
 
@@ -48,4 +50,5 @@ static func from_dict(d: Dictionary) -> Goal:
 	g.retry_at = float(d.get("retry_at", 0.0))
 	g.blocked_reason = String(d.get("blocked_reason", ""))
 	g.last_session_day = int(d.get("last_session_day", 0))
+	g.about = StringName(d.get("about", ""))
 	return g
