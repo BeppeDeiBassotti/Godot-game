@@ -81,6 +81,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
 
 ### Strumenti
+- Riordino del codice, senza novità visibili nel gioco: bisogni e soddisfazione stanno ora nella parte comune a giocatore e NPC (`AgentState`), pronti per quando il giocatore avrà fame e sete (debito D1) (PR #NN).
+- Il luogo di un NPC si ricava da dove si trova davvero e non da dove vuole andare (`PlaceLocator`): chi fa qualcosa in piazza risulta in piazza, e un NPC che si allontana per prendere un oggetto non torna più indietro a metà strada (debito D6) (PR #NN).
+- Leggere la fiducia di un NPC verso qualcuno non crea più una relazione vuota (`NpcMind.trust_for()`, debito D8). Tabella dei debiti tecnici vuota (PR #NN).
 - Il progetto passa ufficialmente a Godot 4.7.2: la CI usa la stessa versione del giocatore e si committano i file `.uid` (PR #21).
 - Controllo di avvio `tools/ci/controlla_avvio.sh`, anche nella CI: carica ogni script e scena come l'editor e fa partire il paese; fallisce se c'è un errore di script (PR #21).
 - Guida di architettura `docs/ARCHITETTURA.md`: regole R1–R13 e debiti tecnici noti (PR #6).

@@ -103,6 +103,12 @@ func make_noise(pos: Vector3, radius: float, kind: StringName, fact: Memory = nu
 		RumorBus.report(fact, witnesses)
 
 
+## Il luogo in cui si trova chi sta in `pos` (R9: dalla posizione, vedi PlaceLocator).
+## `preferred` è il luogo dove sta andando, che vince se è entro `radius`.
+func place_at(pos: Vector3, radius: float, preferred: StringName = &"") -> StringName:
+	return PlaceLocator.place_at(pos, places, radius, preferred)
+
+
 func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 	npc_places[npc_id] = place_id
 

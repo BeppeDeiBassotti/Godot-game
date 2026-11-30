@@ -76,6 +76,8 @@ func _physics_process(delta: float) -> void:
 ## Il "cervello" del corpo: legge mind.current e imposta le intenzioni.
 func _think(delta: float) -> void:
 	WorldState.set_npc_position(mind.npc_id, global_position)
+	var here := _current_place()
+	WorldState.set_npc_place(mind.npc_id, here)
 	move_input = Vector3.ZERO
 	wants_sprint = false
 	wants_crouch = false
@@ -85,21 +87,33 @@ func _think(delta: float) -> void:
 		return
 	if _react_to_player(delta):
 		return
-	var to_target := _target_position() - global_position
-	to_target.y = 0.0
-	if mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
-		WorldState.set_npc_place(mind.npc_id, &"")
+	if mind.current == null:
+		return
+	# Non è (più) sul posto: ci va, a meno che si sia allontanato apposta per
+	# prendere l'oggetto che serve all'azione.
+	if mind.current_target != &"" and here != mind.current_target and not _is_fetching():
 		move_input = _steer_to(_target_position())
 		if move_input != Vector3.ZERO:
 			_jump_if_stuck(delta)
 		return
-	if mind.current == null:
-		return
-	WorldState.set_npc_place(mind.npc_id, mind.current_target)
 	if _fetch_item(delta):
 		return
 	activity = mind.current.animation
 	wants_crouch = activity == &"accovacciato"
+
+
+## Il luogo in cui si trova adesso, dalla posizione (R9): la meta se c'è arrivato,
+## altrimenti il luogo più vicino entro `arrive_distance`, altrimenti nessuno.
+func _current_place() -> StringName:
+	var target := mind.current_target
+	if target != &"" and not WorldState.places.has(target):
+		return target  # meta che non esiste nella scena: come arrivato, per non girare a vuoto
+	return WorldState.place_at(global_position, arrive_distance, target)
+
+
+## Sta andando a prendere un oggetto per l'azione corrente.
+func _is_fetching() -> bool:
+	return not _fetch_done and _fetch_target != null and is_instance_valid(_fetch_target) and _fetch_target.is_available()
 
 
 ## Arrivato sul posto, se l'azione chiede di raccogliere qualcosa va a prenderlo.
@@ -245,7 +259,6 @@ func _react_to_player(delta: float) -> bool:
 	match level:
 		Hostility.Level.FLEEING:
 			if dist < FLEE_DISTANCE:
-				WorldState.set_npc_place(mind.npc_id, &"")
 				move_input = _steer_to(global_position - to.normalized() * 6.0)
 				wants_sprint = true
 				_jump_if_stuck(delta)
@@ -253,7 +266,6 @@ func _react_to_player(delta: float) -> bool:
 				return true
 		Hostility.Level.HOSTILE:
 			if dist < CHASE_DISTANCE:
-				WorldState.set_npc_place(mind.npc_id, &"")
 				if dist > CHASE_STOP:
 					move_input = _steer_to(player.global_position)
 					wants_sprint = dist > 4.0

@@ -4,8 +4,8 @@ extends RefCounted
 ## chi è, cosa porta con sé e cosa ha in mano. Vive in sim/ ed è registrata in
 ## WorldState, così la mente dell'NPC la vede e il salvataggio la trova. Il corpo
 ## (Character) tiene solo un riferimento e mostra ciò che c'è qui.
-## TODO(milestone 2): spostare qui anche needs e satisfaction da NpcMind,
-## quando il giocatore avrà i suoi bisogni.
+## Qui stanno anche bisogni e soddisfazione: NpcMind li usa per decidere, il
+## giocatore li avrà uguali (basta riempire `needs`).
 
 signal equipment_changed(slot: StringName, item: ItemInstance)
 
@@ -23,9 +23,20 @@ const SLOTS: Array[StringName] = [SLOT_MAIN, SLOT_OFF, SLOT_BACK]
 const BASE_SLOTS := 8
 const BASE_WEIGHT := 20.0
 
+## Punti di soddisfazione per ora con cui l'umore insegue lo stato dei bisogni.
+const SATISFACTION_RATE := 8.0
+## Sotto questa soglia un bisogno è "critico" e pesa molto di più sull'umore.
+const CRITICAL_NEED := 20.0
+
 ## &"player", &"ernesto", ...
 var id: StringName
 var inventory: Inventory
+## Bisogni (0..100, 100 = soddisfatto): StringName -> Need. Vuoto = nessun bisogno.
+var needs: Dictionary = {}
+## Soddisfazione generale 0..100: l'umore. Segue lentamente i bisogni
+## (update_satisfaction()) e controlla il resto: voglia di parlare, tono delle
+## frasi, quanto si racconta in giro (vedi satisfaction_factor()).
+var satisfaction: float = 70.0
 ## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
 var condition := AgentCondition.new()
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
@@ -39,6 +50,49 @@ static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots:
 	a.inventory = Inventory.create(p_id, max_weight, max_slots)
 	a.inventory.changed.connect(a._on_inventory_changed)
 	return a
+
+
+## Fa calare i bisogni di `delta_hours` ore di gioco. `personality` (facoltativa)
+## accelera o rallenta quelli legati a un asse del carattere.
+func decay_needs(delta_hours: float, personality: Personality = null) -> void:
+	for n: Need in needs.values():
+		n.decay(delta_hours, personality)
+
+
+## Il valore verso cui tende la soddisfazione: media pesata dei bisogni,
+## abbassata da ogni bisogno critico (chi ha una sete terribile non è
+## contento anche se tutto il resto va bene).
+func satisfaction_target() -> float:
+	var total := 0.0
+	var weights := 0.0
+	var penalty := 0.0
+	for n: Need in needs.values():
+		total += n.value * n.weight
+		weights += n.weight
+		if n.value < CRITICAL_NEED:
+			penalty += (CRITICAL_NEED - n.value) * n.weight
+	if weights <= 0.0:
+		return satisfaction
+	return clampf(total / weights - penalty, 0.0, 100.0)
+
+
+## L'umore insegue lentamente lo stato dei bisogni.
+func update_satisfaction(delta_hours: float) -> void:
+	satisfaction = move_toward(satisfaction, satisfaction_target(), SATISFACTION_RATE * delta_hours)
+
+
+## 0.5..1.5: moltiplicatore generico per i sistemi che dipendono dall'umore.
+func satisfaction_factor() -> float:
+	return lerpf(0.5, 1.5, satisfaction / 100.0)
+
+
+## Il bisogno più basso (per lamentarsene o per il debug), null se non ne ha.
+func lowest_need() -> Need:
+	var lowest: Need = null
+	for n: Need in needs.values():
+		if lowest == null or n.value < lowest.value:
+			lowest = n
+	return lowest
 
 
 ## L'oggetto in uno slot (mano principale, mano secondaria, schiena), o null.
