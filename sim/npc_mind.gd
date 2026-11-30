@@ -12,10 +12,9 @@ signal talked_with(other_id: StringName)
 const SHUT_OUT_HOURS := 3.0
 ## Ore di gioco oltre la durata dopo cui un'azione viene abbandonata (es. NPC bloccato).
 const GIVE_UP_EXTRA_HOURS := 3.0
-## Punti di soddisfazione per ora con cui l'umore insegue lo stato dei bisogni.
-const SATISFACTION_RATE := 8.0
-## Sotto questa soglia un bisogno è "critico" e pesa molto di più sull'umore.
-const CRITICAL_NEED := 20.0
+## Stesse soglie dell'AgentState, tenute qui per chi le leggeva dalla mente.
+const SATISFACTION_RATE := AgentState.SATISFACTION_RATE
+const CRITICAL_NEED := AgentState.CRITICAL_NEED
 ## Sotto questa soglia un bisogno può interrompere un'azione lunga che non lo soddisfa.
 const URGENT_NEED := 15.0
 ## Nella scelta pesata entrano solo le azioni con almeno questa frazione del punteggio migliore.
@@ -27,18 +26,26 @@ var npc_id: StringName
 var display_name: String
 var home_place: StringName
 var personality: Personality
-var needs: Dictionary = {}           # StringName -> Need
-## Soddisfazione generale 0..100: l'umore dell'NPC. Segue lentamente i bisogni
-## e a sua volta controlla il resto: voglia di parlare, tono delle frasi,
-## quanto racconta in giro (vedi satisfaction_factor()).
-var satisfaction: float = 70.0
+## La parte comune col giocatore: id, inventario, bisogni e soddisfazione
+## (vedi AgentState). Una mente creata a mano nei test ne ha una vuota.
+var agent: AgentState = AgentState.create(&"")
+## Bisogni e soddisfazione stanno nell'AgentState (R2): qui restano due
+## scorciatoie, così `mind.needs` e `mind.satisfaction` continuano a funzionare.
+var needs: Dictionary:           # StringName -> Need
+	get:
+		return agent.needs
+	set(value):
+		agent.needs = value
+var satisfaction: float:
+	get:
+		return agent.satisfaction
+	set(value):
+		agent.satisfaction = value
 var memory := MemoryStore.new()
 var relationships: Dictionary = {}   # StringName -> Relationship
 var actions: Array[NpcAction] = []
 var secrets: Array[Secret] = []
 var phrase_book: PhraseBook
-## La parte comune col giocatore: id e inventario (vedi AgentState).
-var agent: AgentState
 ## La sua casa (dispensa, luci, porta). WorldState la registra in `households`.
 var household: Household
 ## Chiavi sparite di cui si è già accorto (uid -> true): vedi LockRules.newly_noticed().
@@ -74,6 +81,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.npc_id = def.id
 	mind.display_name = def.display_name
 	mind.home_place = def.home_place
+	mind.agent = AgentState.create(def.id)
 	mind.personality = def.personality.duplicate() if def.personality else Personality.new()
 	for n in def.needs:
 		var copy: Need = n.duplicate()
@@ -86,7 +94,6 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
 	mind.phrase_book = def.phrase_book
-	mind.agent = AgentState.create(def.id)
 	if def.home_place != &"":
 		mind.household = Household.create(def.home_place, def.id, def.key_habit, def.spare_key_spot, def.pantry_start)
 	return mind
@@ -96,6 +103,12 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 func affection_for(other_id: StringName) -> float:
 	var r: Relationship = relationships.get(other_id)
 	return r.affection if r != null else 0.0
+
+
+## Fiducia verso `other_id` senza creare la relazione se non c'è (per leggere soltanto).
+func trust_for(other_id: StringName) -> float:
+	var r: Relationship = relationships.get(other_id)
+	return r.trust if r != null else 0.0
 
 
 ## Quanto si è accorto di `other_id` (creato se non c'è: si chiama solo quando lo percepisce).
@@ -111,41 +124,25 @@ func hostility_toward(other_id: StringName) -> Hostility.Level:
 	return r.hostility as Hostility.Level if r != null else Hostility.Level.NONE
 
 
+## La relazione verso `other_id`, creata se non c'è: va usata solo per MODIFICARLA.
+## Per leggere ci sono affection_for(), trust_for() e hostility_toward().
 func relationship_with(other_id: StringName) -> Relationship:
 	if not relationships.has(other_id):
 		relationships[other_id] = Relationship.create(0.0, 0.0)
 	return relationships[other_id]
 
 
-## Il valore verso cui tende la soddisfazione: media pesata dei bisogni,
-## abbassata da ogni bisogno critico (chi ha una sete terribile non è
-## contento anche se tutto il resto va bene).
+## Bersaglio dell'umore, fattore e bisogno più basso: li calcola l'AgentState.
 func satisfaction_target() -> float:
-	var total := 0.0
-	var weights := 0.0
-	var penalty := 0.0
-	for n: Need in needs.values():
-		total += n.value * n.weight
-		weights += n.weight
-		if n.value < CRITICAL_NEED:
-			penalty += (CRITICAL_NEED - n.value) * n.weight
-	if weights <= 0.0:
-		return satisfaction
-	return clampf(total / weights - penalty, 0.0, 100.0)
+	return agent.satisfaction_target()
 
 
-## 0.5..1.5: moltiplicatore generico per i sistemi che dipendono dall'umore.
 func satisfaction_factor() -> float:
-	return lerpf(0.5, 1.5, satisfaction / 100.0)
+	return agent.satisfaction_factor()
 
 
-## Il bisogno più basso (per lamentarsene o per il debug).
 func lowest_need() -> Need:
-	var lowest: Need = null
-	for n: Need in needs.values():
-		if lowest == null or n.value < lowest.value:
-			lowest = n
-	return lowest
+	return agent.lowest_need()
 
 
 ## Il corpo ha trovato chiusa la porta del luogo dove stava andando: rinuncia,
@@ -169,8 +166,7 @@ func is_asleep() -> bool:
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
-	for n: Need in needs.values():
-		n.decay(decay_hours, personality)
+	agent.decay_needs(decay_hours, personality)
 	memory.decay(delta_hours)
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)
@@ -185,7 +181,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 			current_elapsed += delta_hours
 			current.perform(self, delta_hours, ctx)
 
-	satisfaction = move_toward(satisfaction, satisfaction_target(), SATISFACTION_RATE * delta_hours)
+	agent.update_satisfaction(delta_hours)
 
 	if _current_is_finished():
 		_set_current(choose_action(ctx), ctx)
