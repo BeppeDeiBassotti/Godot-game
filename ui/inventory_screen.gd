@@ -66,6 +66,8 @@ var _btn_drop: Button
 var _status_left := 0.0
 var _title: Label
 var _btn_take: Button
+## Presa speciale per le tasche degli NPC (vedi open_container()).
+var _take_hook: Callable = Callable()
 var _btn_put: Button
 var _btn_inspect: Button
 var _btn_copy: Button
@@ -132,11 +134,15 @@ func open() -> void:
 
 
 ## Apre l'inventario affiancato a un contenitore (comodino, baule, frigo...).
-func open_container(inventory: Inventory, title: String) -> void:
+## `take_hook` (facoltativo) sostituisce la presa normale: riceve l'oggetto e
+## restituisce un messaggio ("" = fatto). Lo usano le tasche degli NPC (furto),
+## dove non si può neanche mettere dentro niente.
+func open_container(inventory: Inventory, title: String, take_hook: Callable = Callable()) -> void:
 	if is_open:
 		close()
 	_container = inventory
 	_container_title = title
+	_take_hook = take_hook
 	if not _container.changed.is_connected(_refresh):
 		_container.changed.connect(_refresh)
 	open()
@@ -159,6 +165,7 @@ func _forget_container() -> void:
 	if _container != null and _container.changed.is_connected(_refresh):
 		_container.changed.disconnect(_refresh)
 	_container = null
+	_take_hook = Callable()
 	if _selected_in_container:
 		_selected = null
 		_selected_in_container = false
@@ -443,6 +450,14 @@ func _on_cell_input(event: InputEvent, item: ItemInstance, in_container: bool) -
 func _take(item: ItemInstance) -> void:
 	if item == null or _container == null:
 		return
+	if _take_hook.is_valid():
+		var msg: String = _take_hook.call(item)
+		if msg != "":
+			_show_status(msg)
+		if is_open:
+			_selected_in_container = false
+			_refresh()
+		return
 	if Inventory.transfer(item, _container, character.inventory, character.character_id, character._game_hour()):
 		_selected_in_container = false
 		if item.definition != null and item.definition.is_backpack() and character.agent.equipped_in(AgentState.SLOT_BACK) == null:
@@ -455,6 +470,10 @@ func _take(item: ItemInstance) -> void:
 ## Dall'inventario al contenitore.
 func _put(item: ItemInstance) -> void:
 	if item == null or _container == null:
+		return
+	if _take_hook.is_valid():
+		# TODO(milestone 3): infilare oggetti nelle tasche altrui (incastrare qualcuno).
+		_show_status("Non puoi mettere niente nelle sue tasche.")
 		return
 	if Inventory.transfer(item, character.inventory, _container, character.character_id, character._game_hour()):
 		_selected_in_container = true

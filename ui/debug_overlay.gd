@@ -89,6 +89,14 @@ func _full(lines: PackedStringArray) -> void:
 			scores.append("%s %.2f" % [id, mind.last_scores[id]])
 		lines.append("  utility: " + ", ".join(scores))
 		lines.append("  ricordi: %d" % mind.memory.memories.size())
+		var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+		var hostility := mind.hostility_toward(AgentState.PLAYER_ID)
+		if aw != null or hostility != Hostility.Level.NONE:
+			lines.append("  ti percepisce %.2f%s%s · %s · furti da notare: %d" % [
+				aw.level if aw != null else 0.0,
+				" (VISTO)" if aw != null and aw.detected else "",
+				" · sa che sei in casa" if aw != null and aw.known_in_house != &"" else "",
+				Hostility.NAMES[hostility], mind.stolen_items.size()])
 		var body: Character = bodies.get(mind.npc_id)
 		if body != null and body.inventory != null:
 			var anim_name: StringName = body.model.anim.assigned_animation if body.model != null else &""

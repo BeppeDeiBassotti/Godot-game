@@ -1,0 +1,91 @@
+class_name Awareness
+extends RefCounted
+## Quanto un NPC si è accorto di un altro personaggio (di solito il giocatore).
+## È un "misuratore" 0..1 che sale con ciò che vede e sente e scende quando non
+## percepisce niente: è la base di furti, allerta e, in futuro, fiducia e proprietà.
+## Il tempo è in ore di gioco (R11): 1 secondo reale = 1/60 di ora.
+
+enum State { UNAWARE, SUSPICIOUS, DETECTED }
+
+## Velocità di salita per stimolo pieno, in "misuratori" per ora di gioco
+## (60 = da zero a pieno in un secondo reale guardando da vicino).
+const SIGHT_RATE := 90.0
+const HEARING_RATE := 30.0
+## Velocità di discesa quando non percepisce niente.
+const DECAY_RATE := 18.0
+## Col solo udito non si arriva a "visto": al massimo si insospettisce.
+const HEARING_CAP := 0.6
+## Soglie: sopra SUSPICIOUS_AT si gira a guardare; a 1 ti ha visto, e resta
+## "visto" finché il misuratore non scende sotto LOSE_AT.
+const SUSPICIOUS_AT := 0.3
+const LOSE_AT := 0.4
+## Ore di gioco dopo cui, se non ti vede più, smette di pensare che tu sia ancora in casa.
+const FORGET_IN_HOUSE_HOURS := 2.0
+
+var target_id: StringName
+var level: float = 0.0
+var detected: bool = false
+## Ora di gioco (totale) dell'ultima volta che ha visto il bersaglio; -1 = mai.
+var last_seen_hour: float = -1.0
+## Casa (proprietario) in cui sa che il bersaglio si trova (&"" = nessuna):
+## chi sa che sei in casa non si fa sorprendere.
+var known_in_house: StringName = &""
+
+
+static func create(id: StringName) -> Awareness:
+	var a := Awareness.new()
+	a.target_id = id
+	return a
+
+
+func state() -> State:
+	if detected:
+		return State.DETECTED
+	if level >= SUSPICIOUS_AT:
+		return State.SUSPICIOUS
+	return State.UNAWARE
+
+
+## Aggiorna con gli stimoli (0..1) di vista e udito. `target_house` è la casa in
+## cui si trova ora il bersaglio, `my_id` l'id dell'osservatore. Restituisce true
+## se il bersaglio è appena diventato "visto".
+func update(sight: float, hearing: float, delta_hours: float, now: float, target_house: StringName = &"", my_id: StringName = &"") -> bool:
+	var was_detected := detected
+	if sight > 0.0:
+		level = minf(1.0, level + sight * SIGHT_RATE * delta_hours)
+	if hearing > 0.0 and level < HEARING_CAP:
+		level = minf(HEARING_CAP, level + hearing * HEARING_RATE * delta_hours)
+	if sight <= 0.0 and hearing <= 0.0:
+		level = maxf(0.0, level - DECAY_RATE * delta_hours)
+	if level >= 1.0:
+		detected = true
+	elif level < LOSE_AT:
+		detected = false
+	if detected:
+		last_seen_hour = now
+		if target_house != &"" and target_house == my_id:
+			known_in_house = target_house
+	# Uscito di casa, o non visto da troppo: non pensa più che tu sia dentro.
+	if known_in_house != &"" and (target_house != known_in_house or now - last_seen_hour > FORGET_IN_HOUSE_HOURS):
+		known_in_house = &""
+	return detected and not was_detected
+
+
+## Un colpo di attenzione improvviso (rumore vicino, una mano in tasca).
+func alert(amount: float) -> void:
+	level = clampf(level + amount, 0.0, 1.0)
+	if level >= 1.0:
+		detected = true
+
+
+func to_dict() -> Dictionary:
+	return {"target": target_id, "level": level, "detected": detected, "last_seen": last_seen_hour, "in_house": known_in_house}
+
+
+static func from_dict(d: Dictionary) -> Awareness:
+	var a := Awareness.create(StringName(d.get("target", "")))
+	a.level = d.get("level", 0.0)
+	a.detected = d.get("detected", false)
+	a.last_seen_hour = d.get("last_seen", -1.0)
+	a.known_in_house = StringName(d.get("in_house", ""))
+	return a
