@@ -115,7 +115,7 @@ Secondo `docs/ARCHITETTURA.md`: regole in `sim/`, salvabili, senza nodi; l'autol
 
 | PR | Cosa | Cosa si vede alla fine |
 | --- | --- | --- |
-| **R1** | `VillagePulse` e stato piatto/vivo/teso nel regista, salvabile; riga in F3. Nessun evento | F3 dice com'è il paese, e il numero si muove se rubi o insulti |
+| **R1** (fatta) | `VillagePulse` e stato piatto/vivo/teso nel regista, salvabile; riga in F3. Nessun evento | F3 dice com'è il paese, e il numero si muove se rubi o insulti |
 | **R2** | Storylet dichiarativi (condizioni, ruoli, effetti, tipo), scelta pesata e riposo; `tools/build_storylets.gd`; primo evento: **la campana** | In una notte di nebbia la campana suona e il giorno dopo ne parlano |
 | **R3** | Eventi tra due persone: **lite in piazza** con testimoni che prendono le parti; **una giornata buona** quando il paese è teso | Una lite pubblica nata da un rancore vero; il paese che si ricuce |
 | **R4** | Impegni comuni: **la castagnata**, con chi va e chi no secondo la stima, invito al giocatore | Sabato sera sono tutti (o quasi) all'osteria |

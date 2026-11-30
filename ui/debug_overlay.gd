@@ -51,11 +51,13 @@ func _compact(lines: PackedStringArray) -> void:
 	for mind: NpcMind in WorldState.minds.values():
 		var doing := mind.current.display_name if mind.current != null else "-"
 		lines.append("%s: %s · umore %.0f · affetto %.0f" % [mind.display_name.get_slice(" ", 0), doing, mind.satisfaction, mind.affection_for(AgentState.PLAYER_ID)])
+	lines.append_array(Director.describe(false))
 	lines.append("F3 dettagli")
 
 
 func _full(lines: PackedStringArray) -> void:
 	lines.append("%s, %s   (velocità x%.0f)" % [GameClock.time.formatted(), GameClock.time.season(), GameClock.speed])
+	lines.append_array(Director.describe(true))
 	var houses: PackedStringArray = []
 	for h: Household in WorldState.households.values():
 		houses.append("%s: dispensa %d%s%s" % [h.owner_id, h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])

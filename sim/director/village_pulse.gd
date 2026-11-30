@@ -1,0 +1,104 @@
+class_name VillagePulse
+extends RefCounted
+## Il polso del paese: pochi numeri calcolati da quello che le menti hanno già dentro
+## (stima, intenzioni, ostilità, case in guardia, ricordi brutti e freschi). Li legge
+## il regista (DirectorLogic) per decidere se è il momento di far succedere qualcosa.
+## Funzione pura: nessuno stato proprio, si ricalcola ogni ora.
+
+## Punti di tensione per un rancore appena sotto la soglia, e quanti ne aggiunge al
+## massimo un rancore profondo.
+const GRUDGE_POINTS := 6.0
+const DEEP_GRUDGE_POINTS := 8.0
+## Di quanto deve scendere la stima sotto la soglia perché il rancore conti per intero.
+const DEEP_GRUDGE := 40.0
+## Un'intenzione che divide (sfuriata o maldicenza) tenuta da qualcuno.
+const SPITE_POINTS := 5.0
+## Per ogni grado di ostilità verso il giocatore.
+const HOSTILITY_POINTS := 5.0
+## Una casa tenuta chiusa a chiave per paura.
+const CAUTIOUS_POINTS := 6.0
+## Un brutto ricordo conta se pesa almeno così ed è più fresco di così (ore).
+const SHOCK_WEIGHT := -30.0
+const SHOCK_HOURS := 48.0
+## Punti per il ricordo peggiore di ognuno, appena successo (cala con le ore).
+const SHOCK_POINTS := 10.0
+## Intenzioni che dividono.
+const SPITEFUL: Array[StringName] = [Intention.TELL_OFF, Intention.BADMOUTH]
+
+## 0 = pace assoluta, 100 = tutti contro tutti.
+var tension := 0.0
+## Stima media tra abitanti (il giocatore non conta).
+var cohesion := 0.0
+## Soddisfazione media.
+var mood := 0.0
+## Da cosa viene la tensione, per F3: voce -> punti.
+var causes: Dictionary = {}
+
+
+static func measure(minds: Dictionary, ctx: WorldContext) -> VillagePulse:
+	var p := VillagePulse.new()
+	var regard_sum := 0.0
+	var pairs := 0
+	var now := ctx.total_hours()
+	for id: StringName in minds:
+		var mind: NpcMind = minds[id]
+		p.mood += mind.satisfaction
+		for other: StringName in minds:
+			if other == id:
+				continue
+			var regard := mind.regard_for(other)
+			regard_sum += regard
+			pairs += 1
+			p._add("rancori", _grudge(regard))
+		p._add("rancori", _grudge(mind.regard_for(AgentState.PLAYER_ID)))
+		for i in mind.intentions.held:
+			if SPITEFUL.has(i.kind):
+				p._add("dispetti", SPITE_POINTS)
+		p._add("ostilità", float(mind.hostility_toward(AgentState.PLAYER_ID)) * HOSTILITY_POINTS)
+		if mind.household != null and mind.household.is_cautious():
+			p._add("case in guardia", CAUTIOUS_POINTS)
+		p._add("fatti freschi", _shock(mind, now))
+	if not minds.is_empty():
+		p.mood /= float(minds.size())
+	if pairs > 0:
+		p.cohesion = regard_sum / float(pairs)
+	p.tension = minf(p.tension, 100.0)
+	return p
+
+
+## Punti di un rancore: niente sopra la soglia, poi cresce con la profondità.
+static func _grudge(regard: float) -> float:
+	if regard >= MindMemory.GRUDGE:
+		return 0.0
+	return GRUDGE_POINTS + DEEP_GRUDGE_POINTS * clampf((MindMemory.GRUDGE - regard) / DEEP_GRUDGE, 0.0, 1.0)
+
+
+## Il ricordo brutto più fresco e pesante di questa mente (visto o sentito): un furto,
+## uno scasso, una lite. Uno solo per testa, così un fatto con molti testimoni pesa
+## per quanti ne ha scossi, non per quante volte è stato raccontato.
+static func _shock(mind: NpcMind, now: float) -> float:
+	var worst := 0.0
+	for m in mind.memory.memories:
+		var age := now - m.game_time
+		if m.emotional_weight > SHOCK_WEIGHT or age < 0.0 or age > SHOCK_HOURS:
+			continue
+		var points := SHOCK_POINTS * minf(absf(m.emotional_weight) / 60.0, 1.0) * (1.0 - age / SHOCK_HOURS)
+		worst = maxf(worst, points)
+	return worst
+
+
+func _add(cause: String, points: float) -> void:
+	if points <= 0.0:
+		return
+	tension += points
+	causes[cause] = float(causes.get(cause, 0.0)) + points
+
+
+## Le cause in ordine di peso, per F3: "rancori 14, fatti freschi 8".
+func why() -> String:
+	var names := causes.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return float(causes[a]) > float(causes[b]))
+	var parts: PackedStringArray = []
+	for n: String in names:
+		parts.append("%s %.0f" % [n, float(causes[n])])
+	return ", ".join(parts)
