@@ -34,6 +34,8 @@ const VERBS := {
 	&"comforted": "{s} è stato vicino a {o} in un brutto momento",
 	&"stuck_on": "{s} è fermo con una cosa a cui teneva: {o}",
 	&"visited": "{s} è passato a trovare {o}",
+	&"thanked": "{s} ha ringraziato {o}",
+	&"made_peace": "{s} ha fatto pace con {o}",
 	&"told_off": "{s} è andato a dirne quattro a {o}",
 	&"entered_home": "{s} è entrato in casa di {o}",
 }

@@ -11,7 +11,8 @@ extends RefCounted
 
 ## Sotto questa forza non gli viene in mente, e una che ci scende si spegne.
 const MIN_STRENGTH := 30.0
-## Quante ne tiene in testa insieme (le più forti).
+## Quante ne tiene in testa insieme verso gli altri abitanti (le più forti). Quella
+## verso il giocatore non entra nel conto: non toglie il posto a nessuno.
 const MAX_HELD := 3
 ## Dopo questi giorni senza averla realizzata lascia perdere...
 const GIVE_UP_DAYS := 4
@@ -19,7 +20,9 @@ const GIVE_UP_DAYS := 4
 const REST_AFTER_GIVING_UP := 3
 const REST_AFTER_DONE := 5
 
-## Un bene ricevuto che fa venire voglia di ricambiare (true = solo se fatto a lui).
+## Un bene ricevuto che fa venire voglia di ricambiare (true = conta solo se l'oggetto
+## del ricordo è lui). Per &"gave" l'oggetto è la cosa regalata, non la persona: il
+## ricordo nasce solo in chi riceve il dono (GoalTalk), quindi visto = fatto a lui.
 const THANK_VERBS := {&"comforted": true, &"gave": false}
 ## Quanto deve pesare ancora quel ricordo sulla stima, e punti di forza per punto.
 const THANK_MIN := 4.0
@@ -36,6 +39,24 @@ const HOT_IMPULSIVITY := 55.0
 const FAIR_MORALITY := 60.0
 const USED_TO_LIKE := 10.0
 const TALKER_SOCIABILITY := 50.0
+## Chi è retto, passata la rabbia (stima tornata sopra MindMemory.GRUDGE), si pente di
+## un torto che ha fatto lui finché se lo ricorda almeno così, con questa forza.
+const REMORSE_SALIENCE := 0.3
+const REMORSE_STRENGTH := 45.0
+## Le cose che si dicono a voce: si fanno anche al volo, se ci si incontra (meet).
+const SPOKEN: Array[StringName] = [Intention.THANK, Intention.MAKE_PEACE, Intention.TELL_OFF]
+## Cosa resta all'altro quando l'intenzione è realizzata: il ricordo (verbo e peso) e
+## l'umore. Le scuse prese male (torto grave) valgono COLD di questo.
+const LEAVES := {
+	Intention.THANK: {"verb": &"thanked", "weight": 24.0, "mood": 6.0},
+	Intention.TELL_OFF: {"verb": &"told_off", "weight": -24.0, "mood": -6.0},
+	Intention.MAKE_PEACE: {"verb": &"made_peace", "weight": 20.0, "mood": 5.0},
+}
+const COLD := 0.3
+## Quanto pesa a chi l'ha fatta il ricordo di una sua sfuriata (materia per pentirsi).
+const OWN_OUTBURST := -15.0
+## Dopo aver fatto pace gli resta questa parte di quello che l'altro gli aveva fatto.
+const FORGIVEN := 0.4
 ## Stima da cui gli viene voglia di stare con qualcuno, se ha bisogno di compagnia.
 const FOND := 25.0
 const LONELY_BELOW := 50.0
@@ -48,6 +69,9 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 	var kept: Array[Intention] = []
 	for i in book.held:
 		var now := _want(mind, i.toward)
+		if _is_planned(mind, i):
+			kept.append(i)  # ha già deciso di andarci: non cambia idea per strada
+			continue
 		if now.is_empty() or now["kind"] != i.kind:
 			continue  # la causa è passata (o ha cambiato idea): si spegne senza strascichi
 		if ctx.day - i.born_day >= GIVE_UP_DAYS:
@@ -71,8 +95,23 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 		i.born_day = ctx.day
 		book.held.append(i)
 	book.held.sort_custom(func(a: Intention, b: Intention) -> bool: return a.strength > b.strength)
-	if book.held.size() > MAX_HELD:
-		book.held.resize(MAX_HELD)
+	var extra := book.held.filter(func(i: Intention) -> bool: return i.toward != AgentState.PLAYER_ID).size() - MAX_HELD
+	var at := book.held.size() - 1
+	while extra > 0 and at >= 0:
+		# dal fondo (le più deboli); restano il giocatore e le visite già in agenda
+		if book.held[at].toward != AgentState.PLAYER_ID and not _is_planned(mind, book.held[at]):
+			book.held.remove_at(at)
+			extra -= 1
+		at -= 1
+
+
+## C'è un obiettivo aperto nato da questa intenzione (la visita è in agenda).
+static func _is_planned(mind: NpcMind, i: Intention) -> bool:
+	for g in mind.goals.open_goals():
+		var def: GoalDefinition = mind.goals.definitions.get(g.goal_id)
+		if def != null and def.intention == i.kind and g.about == i.toward:
+			return true
+	return false
 
 
 ## L'ha fatto (la visita, la sfuriata): l'intenzione si chiude e per un po' non torna.
@@ -80,6 +119,57 @@ static func done(mind: NpcMind, kind: StringName, person: StringName, day: int) 
 	var book := mind.intentions
 	book.held = book.held.filter(func(i: Intention) -> bool: return not (i.kind == kind and i.toward == person))
 	book.rest(kind, person, day + REST_AFTER_DONE)
+
+
+## L'intenzione si realizza: `doer` ringrazia `other`, gliene dice quattro o fa pace.
+## Tocca tutte e due le menti, quindi lo chiama chi le ha in mano (WorldState a visita
+## finita, meet() quando si parlano). False se quell'intenzione non c'è (già fatta).
+static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: float) -> bool:
+	var held := doer.intentions.toward(other.npc_id)
+	if held == null or held.kind != kind or not LEAVES.has(kind):
+		return false
+	var day := int(now / 24.0) + 1
+	var effect: Dictionary = LEAVES[kind]
+	var warmth := 1.0
+	match kind:
+		Intention.TELL_OFF:
+			MindMemory.vent(doer, other.npc_id)
+			_remember(doer, doer.npc_id, &"told_off", other.npc_id, OWN_OUTBURST, now)
+		Intention.MAKE_PEACE:
+			# chiede scusa del suo, se ne ha, e lascia andare quello dell'altro
+			var mine := _own_wrong(doer, other.npc_id)
+			if mine != null:
+				mine.apologized = true
+				if not MindMemory.apologize(other, doer.npc_id):
+					warmth = COLD
+			for m in doer.memory.about(other.npc_id):
+				if m.emotional_weight < 0.0:
+					m.salience *= FORGIVEN
+			doer.memory.version += 1
+	other.agent.add_mood(float(effect["mood"]) * warmth)
+	_remember(other, doer.npc_id, effect["verb"], other.npc_id, float(effect["weight"]) * warmth, now)
+	done(doer, kind, other.npc_id, day)
+	return true
+
+
+## Due che si mettono a parlare: chi dei due aveva qualcosa da dire all'altro glielo
+## dice adesso. Restituisce i tipi delle intenzioni realizzate (vuoto = chiacchiere).
+static func meet(a: NpcMind, b: NpcMind, now: float) -> Array[StringName]:
+	var said: Array[StringName] = []
+	for pair: Array in [[a, b], [b, a]]:
+		var doer: NpcMind = pair[0]
+		var held := doer.intentions.toward((pair[1] as NpcMind).npc_id)
+		if held != null and SPOKEN.has(held.kind) and carry_out(doer, pair[1], held.kind, now):
+			said.append(held.kind)
+	return said
+
+
+## Tra `people`, quello a cui ha qualcosa da dire (l'intenzione più forte). &"" = nessuno.
+static func wants_to_speak_to(mind: NpcMind, people: Array[StringName]) -> StringName:
+	for i in mind.intentions.held:
+		if SPOKEN.has(i.kind) and people.has(i.toward):
+			return i.toward
+	return &""
 
 
 ## Verso chi ha l'intenzione `kind` più forte, tra `people`. &"" = verso nessuno.
@@ -111,6 +201,8 @@ static func _want(mind: NpcMind, person: StringName) -> Dictionary:
 		best = _made(Intention.MAKE_PEACE, hurt * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 	elif -regard >= -MindMemory.GRUDGE:
 		best = _made(_grudge_kind(p, -regard), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
+	elif p.morality >= FAIR_MORALITY and _own_wrong(mind, person) != null:
+		best = _made(Intention.MAKE_PEACE, REMORSE_STRENGTH * lerpf(0.8, 1.2, p.morality / 100.0), _own_wrong(mind, person))
 	else:
 		var good := _good_turn(mind, person)
 		if good != null:
@@ -150,6 +242,26 @@ static func _grudge_kind(p: Personality, grudge: float) -> StringName:
 	if p.sociability >= TALKER_SOCIABILITY and p.morality < FAIR_MORALITY:
 		return Intention.BADMOUTH
 	return Intention.AVOID
+
+
+## Un torto che ha fatto lui a `person`, che ricorda ancora e di cui non si è scusato.
+static func _own_wrong(mind: NpcMind, person: StringName) -> Memory:
+	for m in mind.memory.about(mind.npc_id):
+		if m.object == person and m.emotional_weight < 0.0 and not m.apologized \
+				and m.salience >= REMORSE_SALIENCE and MindMemory.JUDGED.has(m.verb):
+			return m
+	return null
+
+
+static func _remember(mind: NpcMind, subject: StringName, verb: StringName, object: StringName, weight: float, now: float) -> void:
+	var m := Memory.new()
+	m.id = StringName("%s_%s_%s_%d" % [subject, verb, object, int(now / 24.0) + 1])
+	m.subject = subject
+	m.verb = verb
+	m.object = object
+	m.game_time = now
+	m.emotional_weight = weight
+	mind.memory.add(m)
 
 
 ## Il bene più fresco che `person` gli ha fatto e che pesa ancora, o null.

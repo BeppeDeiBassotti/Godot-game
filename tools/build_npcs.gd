@@ -175,11 +175,15 @@ static func social(d: NpcDefinition) -> void:
 	var thanks := _daily(step("Passare da {chi}", &"visita", 0.75, 15.0, 19.0, 0.75))
 	thanks.at_about_home = true
 	d.goals.append(auto_goal(&"ricambiare", "Ricambiare {chi}", [thanks], 4, 0.5,
-		{"intention": Intention.THANK, "cooldown_days": 7, "about_mood": 6.0, "about_verb": &"visited", "reward_mood": 8.0, "fail_mood": -4.0}))
+		{"intention": Intention.THANK, "cooldown_days": 7, "reward_mood": 8.0, "fail_mood": -4.0}))
 	var row := _daily(step("Dirne quattro a {chi}", &"visita", 0.5, 10.0, 19.0, 0.5))
 	row.at_about_home = true
 	d.goals.append(auto_goal(&"dirlo_in_faccia", "Dirlo in faccia a {chi}", [row], 3, 0.6,
-		{"intention": Intention.TELL_OFF, "cooldown_days": 5, "about_mood": -6.0, "about_verb": &"told_off", "vents": true, "reward_mood": 6.0, "fail_mood": -4.0}))
+		{"intention": Intention.TELL_OFF, "cooldown_days": 5, "reward_mood": 6.0, "fail_mood": -4.0}))
+	var peace := _daily(step("Chiarirsi con {chi}", &"visita", 0.5, 10.0, 19.0, 0.5))
+	peace.at_about_home = true
+	d.goals.append(auto_goal(&"fare_pace", "Fare pace con {chi}", [peace], 4, 0.55,
+		{"intention": Intention.MAKE_PEACE, "cooldown_days": 5, "reward_mood": 10.0, "fail_mood": -5.0}))
 
 
 ## Un favore che il giocatore può chiedere: se l'NPC dice di sì diventa un suo

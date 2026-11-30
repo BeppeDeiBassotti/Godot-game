@@ -28,12 +28,9 @@ extends Resource
 ## di Don Livio a chi sta male). 0 = non riguarda nessuno.
 @export var about_mood: float = 0.0
 ## Il ricordo che resta all'altro quando l'obiettivo riesce (vedi GoalTriggers.comfort):
-## &"comforted" per la visita a chi sta male, &"visited" per una visita ricambiata,
-## &"told_off" per chi è andato a dirgliene quattro.
+## &"comforted" per la visita a chi sta male. Gli obiettivi che realizzano
+## un'intenzione sociale non passano di qui: vedi SocialIntentions.LEAVES.
 @export var about_verb: StringName = &"comforted"
-## Se vero, a obiettivo riuscito si è sfogato: il rancore verso quella persona si
-## dimezza (MindMemory.vent).
-@export var vents: bool = false
 
 @export_group("Favore chiesto dal giocatore")
 ## Come lo chiede il giocatore ("Mi terrebbe da parte un po' di verdura?"). Vuoto = non è un favore.
@@ -62,7 +59,7 @@ extends Resource
 @export var resents_below: float = 0.0
 ## Serve un'intenzione sociale di questo tipo (Intention.THANK, TELL_OFF...) verso un
 ## abitante: è la persona di cui parla l'obiettivo, e a obiettivo riuscito l'intenzione
-## è realizzata (SocialIntentions.done). Vuoto = non conta.
+## è realizzata (SocialIntentions.carry_out, con i suoi effetti sui due). Vuoto = non conta.
 @export var intention: StringName = &""
 ## Se > 0: nasce quando nello stesso luogo c'è qualcuno con l'umore sotto questa
 ## soglia. L'obiettivo parla di lui (Goal.about, "{chi}" nei testi).
