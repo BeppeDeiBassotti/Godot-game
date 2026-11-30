@@ -73,7 +73,7 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 
 - Ogni modifica a `sim/` deve avere o aggiornare un test in `tests/unit/`. Pattern: costruisci a mano `NpcMind` / `WorldContext`, usa `seeded_rng()`, simula ore di gioco con `mind.tick()`.
 - `test_ernesto_day.gd` simula due giornate di Ernesto: se cambi i parametri in `data/npcs/ernesto.tres`, rilancialo.
-- Prima di aprire una PR: import headless + test verdi + `tools/ci/controlla_avvio.sh percorso/di/godot` (carica ogni script e scena come l'editor e fa partire il paese: scopre errori di parsing, classi o autoload mancanti). La CI fa le stesse cose con Godot 4.7.2. L'errore `Parameter "m" is null` da `mesh_get_surface_count` in headless è innocuo (CSG col renderer fittizio).
+- Prima di aprire una PR: import headless + test verdi + `tools/ci/controlla_avvio.sh percorso/di/godot` (carica ogni script e scena come l'editor e fa partire il paese: scopre errori di parsing, classi o autoload mancanti). La CI fa le stesse cose con Godot 4.7.2. Il controllo di avvio tratta come errori gli **avvisi di GDScript** (variabile senza tipo, divisione tra interi, parametro che copre una proprietà…): correggili, oppure, se l'avviso è voluto, metti `@warning_ignore("nome_avviso")` sulla riga prima. L'errore `Parameter "m" is null` da `mesh_get_surface_count` in headless è innocuo (CSG col renderer fittizio).
 
 ## Lavorare con Git e le PR
 

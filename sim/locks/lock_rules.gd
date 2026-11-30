@@ -98,7 +98,7 @@ static func newly_noticed(missing: Array[ItemInstance], at_home: bool, noticed: 
 	var still_missing := {}
 	for key in missing:
 		still_missing[key.uid] = true
-	for uid in noticed.keys():
+	for uid: Variant in noticed.keys():
 		if not still_missing.has(uid):
 			noticed.erase(uid)
 	var out: Array[ItemInstance] = []

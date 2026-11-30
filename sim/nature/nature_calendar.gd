@@ -21,6 +21,7 @@ static func month_of(time: Object) -> int:
 
 
 static func month_for_day(day: int) -> int:
+	@warning_ignore("integer_division")
 	return (START_MONTH - 1 + (maxi(day, 1) - 1) / DAYS_PER_MONTH) % 12 + 1
 
 

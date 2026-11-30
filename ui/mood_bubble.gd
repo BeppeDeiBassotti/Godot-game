@@ -64,7 +64,7 @@ static func _draw(l: int) -> Image:
 				if Vector2(x + 0.5 - c[0], y + 0.5 - c[1]).length() <= c[2]:
 					img.set_pixel(x, y, fg)
 	# occhi
-	for ex in [11, 20]:
+	for ex: int in [11, 20]:
 		img.fill_rect(Rect2i(ex, 8, 2, 2), fg)
 	if l == 3:  # sopracciglia aggrottate
 		img.set_pixel(10, 6, fg); img.set_pixel(11, 7, fg); img.set_pixel(12, 7, fg)

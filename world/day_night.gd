@@ -36,6 +36,13 @@ const DUSK_HORIZON := Color(0.86, 0.56, 0.40)
 
 var _env: Environment
 var _sky: ProceduralSkyMaterial
+## Ora (in ore di gioco) dell'ultimo aggiornamento di cielo e nebbia.
+var _last_atmosphere_hour: float = -1000.0
+
+## Cielo e nebbia si aggiornano al massimo una volta per minuto di gioco
+## (circa un secondo reale): cambiare il cielo fa ricalcolare la luce
+## del cielo alla scheda video, farlo a ogni fotogramma pesa.
+const ATMOSPHERE_STEP_HOURS := 1.0 / 60.0
 
 
 func _ready() -> void:
@@ -63,6 +70,10 @@ func _process(_delta: float) -> void:
 	light_color = (w["sun_color"] as Color).lerp(Color(1.0, 0.72, 0.5), clampf(1.0 - absf(height) * 3.0, 0.0, 1.0) * day)
 	if _env == null:
 		return
+	var now := GameClock.time.total_hours
+	if absf(now - _last_atmosphere_hour) < ATMOSPHERE_STEP_HOURS:
+		return
+	_last_atmosphere_hour = now
 	# L'atmosfera cambia più piano della luce diretta: il crepuscolo dura un po'.
 	var atm := smoothstep(-0.12, 0.4, height)
 	var dusk := clampf(1.0 - absf(height - 0.05) * 4.0, 0.0, 1.0)

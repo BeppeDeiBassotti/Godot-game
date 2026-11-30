@@ -54,7 +54,7 @@ func to_dict() -> Dictionary:
 
 ## Legge un dizionario salvato; chiavi sconosciute o valori strani vengono ignorati.
 func from_dict(d: Dictionary) -> void:
-	for key in d:
+	for key: Variant in d:
 		var v: Variant = d[key]
 		if (v is float or v is int):
 			set_volume(StringName(key), float(v))

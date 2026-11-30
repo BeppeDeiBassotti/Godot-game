@@ -51,7 +51,7 @@ func _option_ids(s: DialogueSession) -> Array[StringName]:
 
 
 func test_every_npc_has_topics_that_load() -> void:
-	for npc in NPCS:
+	for npc: StringName in NPCS:
 		var book: TopicBook = load("res://data/dialogue/argomenti/%s.tres" % npc)
 		assert_not_null(book, "argomenti di %s" % npc)
 		assert_true(book.topics.size() >= 4, "%s ha pochi argomenti" % npc)
@@ -66,12 +66,12 @@ func test_every_unlock_can_be_learned_somewhere() -> void:
 	# Ogni conoscenza richiesta da un argomento si impara da qualche parte
 	# (un altro argomento o un oggetto raccolto): niente porte senza chiave.
 	var taught := {}
-	for npc in NPCS:
+	for npc: StringName in NPCS:
 		var book: TopicBook = load("res://data/dialogue/argomenti/%s.tres" % npc)
 		for t in book.topics:
 			for id in t.teaches_surface + t.teaches_half + t.teaches_truth + t.lie_teaches:
 				taught[id] = true
-	for npc in NPCS:
+	for npc: StringName in NPCS:
 		var book: TopicBook = load("res://data/dialogue/argomenti/%s.tres" % npc)
 		for t in book.topics:
 			for id in t.requires_knowledge:
@@ -316,8 +316,8 @@ func test_options_fit_number_keys() -> void:
 	know.learn(&"ernesto_visto_notte", &"rosa", 1.0)
 	var s := _start()
 	assert_true(s.options().size() <= 9, "al massimo 9 righe")
-	for v in DialogueSession.View.values():
-		s.view = v
+	for v: int in DialogueSession.View.values():
+		s.view = v as DialogueSession.View
 		s._followup = _topic(s, &"e_miniera")
 		s._invent_person = &"rosa"
 		assert_true(s.options().size() <= 9, "vista %d: al massimo 9 righe" % v)

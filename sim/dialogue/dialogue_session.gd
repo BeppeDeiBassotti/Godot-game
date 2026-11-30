@@ -336,7 +336,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 
 
 ## Probabilità (0..1) che, avvicinandosi al segreto, l'NPC cambi discorso.
-func deflect_chance(t: DialogueTopic) -> float:
+func deflect_chance(_topic: DialogueTopic) -> float:
 	var closed := 1.0 - mind.personality.sociability / 100.0
 	return clampf(0.15 + closed * 0.35 + suspicion() / 200.0 - rapport() / 200.0, 0.0, 0.8)
 

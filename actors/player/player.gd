@@ -186,10 +186,10 @@ func looked_at() -> Node:
 
 
 ## Chiamata da un contenitore aperto col tasto E: mostra le sue caselle accanto all'inventario.
-func show_container(inventory: Inventory, title: String) -> void:
+func show_container(p_inventory: Inventory, title: String) -> void:
 	var screen := get_node_or_null(^"Inventario")
 	if screen != null:
-		screen.open_container(inventory, title)
+		screen.open_container(p_inventory, title)
 
 
 ## Accovacciato, E su un NPC: apre le sue tasche accanto all'inventario. Ogni

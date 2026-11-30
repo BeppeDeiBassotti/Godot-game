@@ -19,6 +19,7 @@ func _ready() -> void:
 		var m: CharacterModel = MODEL.instantiate()
 		add_child(m)
 		var col: int = i % PER_ROW
+		@warning_ignore("integer_division")
 		var row: int = i / PER_ROW
 		m.position = Vector3((col - (PER_ROW - 1) * 0.5) * SPACING, 0, row * 2.6)
 		m.rotation.y = deg_to_rad(150)  # di tre quarti, verso la camera

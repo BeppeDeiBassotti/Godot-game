@@ -48,7 +48,7 @@ static func react_to_rumor_about_self(listener: NpcMind, heard: Memory) -> bool:
 ## Una chiacchierata: ognuno può raccontare qualcosa all'altro.
 static func exchange(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator) -> Array[Memory]:
 	var told: Array[Memory] = []
-	for pair in [[a, b], [b, a]]:
+	for pair: Array in [[a, b], [b, a]]:
 		var m := tell(pair[0], pair[1], rng)
 		if m != null:
 			told.append(m)

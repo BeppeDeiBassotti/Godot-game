@@ -77,7 +77,7 @@ func test_real_data_seasons_make_sense() -> void:
 	var h := Habitat.make(850.0, [&"castagno", &"quercia", &"faggio"], 200.0)
 	var c := ForageLogic.candidates(NatureSpecies.all(), h, 9)
 	var ids: Array = c.keys().map(func(s: NatureSpecies) -> StringName: return s.item_id)
-	for id in [&"porcino", &"ovolo_buono", &"castagna", &"tignosa_verdognola", &"chiodino"]:
+	for id: StringName in [&"porcino", &"ovolo_buono", &"castagna", &"tignosa_verdognola", &"chiodino"]:
 		assert_true(ids.has(id), "%s a settembre nel castagneto" % id)
 	assert_false(ids.has(&"laricino"), "il laricino vuole il larice")
 	assert_false(ids.has(&"tartufo_bianco"), "il tartufo lo trova solo il maiale")

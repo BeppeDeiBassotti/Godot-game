@@ -6,6 +6,7 @@ extends RefCounted
 
 signal action_changed(action: NpcAction)
 ## Emesso da TalkAction: RumorBus lo usa per far passare le voci.
+@warning_ignore("unused_signal")
 signal talked_with(other_id: StringName)
 
 ## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
@@ -264,10 +265,10 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 
 static func _weighted_pick(candidates: Array, rng: RandomNumberGenerator) -> NpcAction:
 	var total := 0.0
-	for c in candidates:
+	for c: Array in candidates:
 		total += c[0]
 	var roll := rng.randf() * total
-	for c in candidates:
+	for c: Array in candidates:
 		roll -= c[0]
 		if roll <= 0.0:
 			return c[1]

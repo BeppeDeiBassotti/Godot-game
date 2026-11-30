@@ -21,6 +21,23 @@ if ! "$GODOT" --headless --path . --script res://tools/ci/carica_tutto.gd >"$LOG
 	grep -E "NON SI CARICA|$PATTERN" "$LOG_DIR/carica.log" | head -60
 	errori=1
 fi
+# Avvisi di GDScript (variabili non tipizzate, divisioni intere, nomi che ne nascondono
+# altri...): li si trasforma in errori con un override.cfg temporaneo e si ricarica
+# tutto. Nell'editor restano avvisi gialli, ma in main non ne deve entrare nessuno.
+if [ -e override.cfg ]; then
+	echo "::error::C'è già un override.cfg nel progetto: toglilo (non va committato)."
+	errori=1
+else
+	"$GODOT" --headless --path . --script res://tools/ci/elenca_avvisi.gd 2>/dev/null | grep -E '^\[debug\]$|^gdscript/warnings/' >override.cfg
+	"$GODOT" --headless --path . --script res://tools/ci/carica_tutto.gd >"$LOG_DIR/avvisi.log" 2>&1
+	rm -f override.cfg
+	if grep -q "Warning treated as error" "$LOG_DIR/avvisi.log"; then
+		echo "::error::Avvisi di GDScript (correggili, nell'editor sono i punti gialli nel Debugger):"
+		grep -A1 "Warning treated as error" "$LOG_DIR/avvisi.log" | grep -v '^--$' | head -80
+		errori=1
+	fi
+fi
+
 for f in import avvio; do
 	if grep -E "$PATTERN" "$LOG_DIR/$f.log" >"$LOG_DIR/$f.err"; then
 		echo "::error::Errori di script durante $f:"

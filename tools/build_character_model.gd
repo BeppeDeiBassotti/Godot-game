@@ -31,25 +31,25 @@ var _materials: Dictionary = {}
 
 
 func _init() -> void:
-	var root := Node3D.new()
-	root.name = "CharacterModel"
-	root.set_script(load(SCRIPT_PATH))
-	_build_body(root)
+	var model_root := Node3D.new()
+	model_root.name = "CharacterModel"
+	model_root.set_script(load(SCRIPT_PATH))
+	_build_body(model_root)
 	var player := AnimationPlayer.new()
 	player.name = "AnimationPlayer"
-	root.add_child(player)
-	player.owner = root
+	model_root.add_child(player)
+	player.owner = model_root
 	var lib := AnimationLibrary.new()
 	for anim_name: StringName in ANIMATIONS:
 		lib.add_animation(anim_name, _build_animation(ANIMATIONS[anim_name]))
 	player.add_animation_library(&"", lib)
 	player.autoplay = "fermo"
 	var packed := PackedScene.new()
-	var err := packed.pack(root)
+	var err := packed.pack(model_root)
 	if err == OK:
 		err = ResourceSaver.save(packed, OUT_PATH)
 	print("Salvato %s: %s" % [OUT_PATH, error_string(err)])
-	root.free()
+	model_root.free()
 	quit(0 if err == OK else 1)
 
 
@@ -92,39 +92,39 @@ func _box(parent: Node3D, owner_node: Node, box_name: String, size: Vector3, pos
 	mi.owner = owner_node
 
 
-func _build_body(root: Node3D) -> void:
-	var hips := _joint(root, root, "Hips", Vector3(0, HIPS_Y, 0))
-	_box(hips, root, "Bacino", Vector3(0.34, 0.16, 0.2), Vector3(0, 0.0, 0), "pants")
+func _build_body(model_root: Node3D) -> void:
+	var hips := _joint(model_root, model_root, "Hips", Vector3(0, HIPS_Y, 0))
+	_box(hips, model_root, "Bacino", Vector3(0.34, 0.16, 0.2), Vector3(0, 0.0, 0), "pants")
 
-	var spine := _joint(hips, root, "Spine", Vector3(0, 0.07, 0))
-	_box(spine, root, "Busto", Vector3(0.38, 0.5, 0.22), Vector3(0, 0.25, 0), "shirt")
+	var spine := _joint(hips, model_root, "Spine", Vector3(0, 0.07, 0))
+	_box(spine, model_root, "Busto", Vector3(0.38, 0.5, 0.22), Vector3(0, 0.25, 0), "shirt")
 	# Punto d'aggancio dello zaino indossato (AgentState.SLOT_BACK), dietro la schiena (+Z).
-	_joint(spine, root, "Schiena", Vector3(0, 0.28, 0.13))
+	_joint(spine, model_root, "Schiena", Vector3(0, 0.28, 0.13))
 
-	var head := _joint(spine, root, "Head", Vector3(0, 0.52, 0))
-	_box(head, root, "Collo", Vector3(0.1, 0.06, 0.1), Vector3(0, 0.02, 0), "skin")
-	_box(head, root, "Testa", Vector3(0.22, 0.24, 0.22), Vector3(0, 0.16, 0), "skin")
-	_box(head, root, "Capelli", Vector3(0.24, 0.07, 0.25), Vector3(0, 0.29, 0.005), "hair")
-	_box(head, root, "Nuca", Vector3(0.234, 0.16, 0.05), Vector3(0, 0.2, 0.11), "hair")
-	_box(head, root, "Naso", Vector3(0.04, 0.05, 0.05), Vector3(0, 0.14, -0.13), "skin")
+	var head := _joint(spine, model_root, "Head", Vector3(0, 0.52, 0))
+	_box(head, model_root, "Collo", Vector3(0.1, 0.06, 0.1), Vector3(0, 0.02, 0), "skin")
+	_box(head, model_root, "Testa", Vector3(0.22, 0.24, 0.22), Vector3(0, 0.16, 0), "skin")
+	_box(head, model_root, "Capelli", Vector3(0.24, 0.07, 0.25), Vector3(0, 0.29, 0.005), "hair")
+	_box(head, model_root, "Nuca", Vector3(0.234, 0.16, 0.05), Vector3(0, 0.2, 0.11), "hair")
+	_box(head, model_root, "Naso", Vector3(0.04, 0.05, 0.05), Vector3(0, 0.14, -0.13), "skin")
 
 	for side: String in ["L", "R"]:
 		var sx := -1.0 if side == "L" else 1.0
-		var shoulder := _joint(spine, root, "Shoulder" + side, Vector3(0.245 * sx, 0.46, 0))
-		_box(shoulder, root, "Braccio" + side, Vector3(0.1, 0.3, 0.11), Vector3(0, -0.12, 0), "shirt")
-		var elbow := _joint(shoulder, root, "Elbow" + side, Vector3(0, -0.27, 0))
-		_box(elbow, root, "Avambraccio" + side, Vector3(0.085, 0.24, 0.09), Vector3(0, -0.12, 0), "skin")
-		_box(elbow, root, "Mano" + side, Vector3(0.09, 0.08, 0.1), Vector3(0, -0.27, 0), "skin")
+		var shoulder := _joint(spine, model_root, "Shoulder" + side, Vector3(0.245 * sx, 0.46, 0))
+		_box(shoulder, model_root, "Braccio" + side, Vector3(0.1, 0.3, 0.11), Vector3(0, -0.12, 0), "shirt")
+		var elbow := _joint(shoulder, model_root, "Elbow" + side, Vector3(0, -0.27, 0))
+		_box(elbow, model_root, "Avambraccio" + side, Vector3(0.085, 0.24, 0.09), Vector3(0, -0.12, 0), "skin")
+		_box(elbow, model_root, "Mano" + side, Vector3(0.09, 0.08, 0.1), Vector3(0, -0.27, 0), "skin")
 		# Punti d'aggancio degli oggetti in mano: Presa = mano principale (destra),
 		# PresaL = mano secondaria (sinistra). Vedi AgentState.SLOT_MAIN / SLOT_OFF.
-		_joint(elbow, root, "Presa" if side == "R" else "PresaL", Vector3(0, -0.3, -0.03))
+		_joint(elbow, model_root, "Presa" if side == "R" else "PresaL", Vector3(0, -0.3, -0.03))
 
-		var leg := _joint(hips, root, "Leg" + side, Vector3(0.095 * sx, -0.04, 0))
-		_box(leg, root, "Coscia" + side, Vector3(0.14, 0.42, 0.15), Vector3(0, -0.2, 0), "pants")
-		var knee := _joint(leg, root, "Knee" + side, Vector3(0, -0.42, 0))
-		_box(knee, root, "Stinco" + side, Vector3(0.12, 0.4, 0.13), Vector3(0, -0.2, 0), "pants")
-		var ankle := _joint(knee, root, "Ankle" + side, Vector3(0, -0.41, 0))
-		_box(ankle, root, "Piede" + side, Vector3(0.12, 0.07, 0.24), Vector3(0, -0.02, -0.05), "shoes")
+		var leg := _joint(hips, model_root, "Leg" + side, Vector3(0.095 * sx, -0.04, 0))
+		_box(leg, model_root, "Coscia" + side, Vector3(0.14, 0.42, 0.15), Vector3(0, -0.2, 0), "pants")
+		var knee := _joint(leg, model_root, "Knee" + side, Vector3(0, -0.42, 0))
+		_box(knee, model_root, "Stinco" + side, Vector3(0.12, 0.4, 0.13), Vector3(0, -0.2, 0), "pants")
+		var ankle := _joint(knee, model_root, "Ankle" + side, Vector3(0, -0.41, 0))
+		_box(ankle, model_root, "Piede" + side, Vector3(0.12, 0.07, 0.24), Vector3(0, -0.02, -0.05), "shoes")
 
 
 # --- Animazioni --------------------------------------------------------------

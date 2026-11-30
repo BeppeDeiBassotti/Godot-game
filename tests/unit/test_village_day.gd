@@ -8,9 +8,9 @@ const STEP := 0.05
 
 
 ## Ritorna { "places": {npc_id: {total_hour_int: [luoghi]}}, "minds": {...}, "talks": int }
-func _simulate(days: int, seed := 3) -> Dictionary:
+func _simulate(days: int, rng_seed := 3) -> Dictionary:
 	var ctx := WorldContext.new()
-	ctx.rng = seeded_rng(seed)
+	ctx.rng = seeded_rng(rng_seed)
 	ctx.places = TestPlaces.village()
 	var minds := {}
 	for id in IDS:
@@ -81,7 +81,7 @@ func test_daily_routines() -> void:
 func test_sunday_mass_gathers_people() -> void:
 	var r := _simulate(7)
 	var best := 0
-	for h in [9, 10]:
+	for h: int in [9, 10]:
 		var n := 0
 		for id in IDS:
 			if (r.places[id].get(6 * 24 + h, []) as Array).has("chiesa"):

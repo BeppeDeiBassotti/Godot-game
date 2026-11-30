@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Mondo
+- Cielo e nebbia si aggiornano una volta per minuto di gioco invece che a ogni fotogramma: meno lavoro per la scheda video, nessuna differenza visibile (PR #43).
 - Ingressi alternativi: ogni casa abitata ha una finestra del piano terra (sul retro o sul fianco) che si apre con E e, aperta, si scavalca con E. Aprirla cigola e scavalcarla fa rumore: chi è vicino se lo ricorda ("qualcuno è passato dalla finestra") e chi guarda ti vede (`world/finestra.gd`). La regola "ogni casa ha più di un ingresso" è nella guida di stile (PR #42).
 - Meteo e atmosfera: ogni giorno è sereno (cielo azzurro limpido, sole caldo), velato o nebbioso, sempre lo stesso a parità di giorno (il primo giorno è sereno). Di notte cielo e nebbia diventano blu scuro insieme al sole, con crepuscolo caldo all'alba e al tramonto (`world/day_night.gd`, vedi `docs/STILE.md`) (PR #39).
 
@@ -28,6 +29,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
 ### Strumenti
+- Pannello del Debugger pulito: corretti tutti i 66 avvisi gialli di GDScript (variabili senza tipo nei cicli, divisioni tra interi, nomi che coprivano proprietà di Godot). Il controllo di avvio, e quindi la CI, ora fallisce se uno script ha un avviso nuovo, indicando file e riga (`tools/ci/controlla_avvio.sh`, `tools/ci/elenca_avvisi.gd`) (PR #43).
 - `docs/STILE.md`: guida di stile breve (palette, forme e scala low-poly, regole contro z-fighting e oggetti sospesi, luce e nebbia di giorno e di notte, interfaccia, cosa allegare a una PR visiva). Solo documento, nessun asset toccato (PR #31).
 - `docs/ARCHITETTURA.md`: nuovi debiti tecnici da chiudere prima del salvataggio (stufa, stato dei dialoghi, oggetti per terra, porte, enum) e regola "ogni classe nuova nasce salvabile" (PR #29).
 - Riordino, senza novità nel gioco: i tre file più grossi sono stati spezzati. Dal personaggio escono serrature e furti (`character_locks.gd`, `character_theft.gd`), dalle mani il testo a schermo e gli effetti (`hands_hud.gd`, `hands_effects.gd`), dall'inventario la costruzione della finestra e l'aspetto delle caselle (`inventory_layout.gd`, `inventory_item_view.gd`). Nessuna funzione pubblica cambia nome, tranne `Character.game_hour()` e `start_long_action()` (prima con il trattino basso) (PR #28).

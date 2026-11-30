@@ -37,7 +37,7 @@ static func habitat_at(pos: Vector3) -> Habitat:
 	h.river_distance = float(t.call("distance_to_river", pos))
 	h.pasture = bool(t.call("is_pasture", pos))
 	h.zone = StringName(t.call("zone_at", pos))
-	for tree in t.call("trees_near", pos, TREE_RADIUS):
+	for tree: Variant in t.call("trees_near", pos, TREE_RADIUS):
 		h.add_tree(StringName(tree["species"]))
 	return h
 
@@ -54,7 +54,7 @@ static func _fallback(h: Habitat, pos: Vector3) -> void:
 		band = [&"abete_rosso", &"larice", &"abete_bianco"]
 	else:
 		band = []
-	for tree in band:
+	for tree: Variant in band:
 		h.add_tree(tree)
 
 
