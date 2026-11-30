@@ -46,6 +46,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	if changed != "":
 		lines.append("  cambiato: %s%s" % [changed, "" if mind.drift.history.is_empty() else "  [%s]" % mind.drift.history[-1]])
 	lines.append("  pensa: " + thought(mind))
+	lines.append("  faccia: " + FaceRules.describe(mind))
+	if mind.reaction != null:
+		lines.append("  ultima reazione: %s" % mind.reaction.describe())
 	lines.append("  bisogni:")
 	for n: Need in mind.needs.values():
 		lines.append("    %s %s %3.0f" % [bar(n.value), String(n.id), n.value])
@@ -109,11 +112,14 @@ static func thought(mind: NpcMind) -> String:
 	return "è %s" % mood_word(mind.satisfaction)
 
 
+## Soglie di soddisfazione (0..100) delle parole dell'umore.
+const MOOD_WORDS := [[65.0, "contento"], [40.0, "così così"], [20.0, "scontento"]]
+
+
 static func mood_word(satisfaction: float) -> String:
-	match MoodBubble.level_for(satisfaction):
-		0: return "contento"
-		1: return "così così"
-		2: return "scontento"
+	for row: Array in MOOD_WORDS:
+		if satisfaction >= float(row[0]):
+			return row[1]
 	return "arrabbiato"
 
 

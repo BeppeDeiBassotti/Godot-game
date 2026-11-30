@@ -57,6 +57,8 @@ func apply_appearance(skin: Color, shirt: Color, pants: Color, hair: Color, shoe
 	var materials: Dictionary = {}
 	for mi in _meshes(self):
 		var part := StringName(mi.get_meta(&"part", &"skin"))
+		if part == &"face":
+			continue  # il viso (CharacterFace) ha i suoi colori
 		if not materials.has(part):
 			var m := StandardMaterial3D.new()
 			m.albedo_color = colors.get(part, skin)

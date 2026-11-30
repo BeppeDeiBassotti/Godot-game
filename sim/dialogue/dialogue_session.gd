@@ -65,6 +65,8 @@ var asked_life_goal: bool = false
 var pending_ask: StringName = &""
 ## L'ora (ore di gioco totali) della serata a cui l'NPC ha appena invitato il giocatore, o -1.
 var pending_invite: float = -1.0
+## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
+var _just_lied := false
 var _used: Array[StringName] = []
 var _told: Array[String] = []
 var _followup: DialogueTopic
@@ -79,6 +81,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.names = p_names
 	s.topics = p_topics if p_topics != null else TopicBook.new()
 	s.knowledge = p_knowledge if p_knowledge != null else PlayerKnowledge.new()
+	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
 	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
 	s.busy = opening[1] == &"occupato"
@@ -88,6 +91,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		var in_mind := IntentTalk.opening(s, ctx, rng)
 		if in_mind != "":
 			s.npc_line = "%s %s" % [s.npc_line, in_mind]
+	ReactionRules.after(p_mind, AgentState.PLAYER_ID, before, ctx.total_hours())
 	return s
 
 
@@ -233,6 +237,15 @@ func _max_level(t: DialogueTopic) -> int:
 ## Il giocatore sceglie una riga. Se l'NPC risponde, npc_line cambia e la
 ## funzione restituisce true; se cambia solo l'elenco restituisce false.
 func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -> bool:
+	var before := ReactionRules.snapshot(mind, AgentState.PLAYER_ID)
+	_just_lied = false
+	_choose(o, ctx, rng)
+	if o.npc_answers():
+		ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
+	return o.npc_answers()
+
+
+func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -> void:
 	match o.kind:
 		DialogueOption.Kind.CHOICE:
 			choose(o.choice, ctx, rng)
@@ -273,7 +286,6 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
 		if not over and view != View.ROOT and options().size() <= 1:
 			view = View.ROOT
-	return o.npc_answers()
 
 
 ## Alla porta: decide se far entrare il giocatore (VisitRules). Se dice di no, chiude.
@@ -357,6 +369,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 		if level == 3 and t.lie != "" and rng.randf() < lie_chance(t):
 			text = t.lie
 			st["lied"] = true
+			_just_lied = true
 			learn(t.lie_teaches, ctx)
 		else:
 			text = t.answer(level)

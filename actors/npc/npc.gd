@@ -31,6 +31,8 @@ const FLEE_DISTANCE := 15.0
 const CHASE_DISTANCE := 12.0
 const CHASE_STOP := 1.8
 const WARN_DISTANCE := 6.0
+## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
+const FACE_LOOK_DISTANCE := 8.0
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -57,13 +59,19 @@ func _ready() -> void:
 	approach = NpcApproach.new(self, mind)
 	fight = NpcFight.new(self)
 	voice = NpcVoice.new(self)
-	_mood = MoodBubble.new()
-	_mood.name = "Umore"
-	_mood.position = Vector3(0, label.position.y + 0.3, 0)
-	add_child(_mood)
+	_bubble = ReactionBubble.new()
+	_bubble.name = "Reazione"
+	_bubble.position = Vector3(0, label.position.y + 0.3, 0)
+	add_child(_bubble)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
 		model.scale = Vector3.ONE * definition.height_scale
+		var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D
+		if head != null:
+			visage = CharacterFace.new()
+			visage.name = "Faccia"
+			head.add_child(visage)
+			visage.build(definition.hair_color)
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 
@@ -77,8 +85,10 @@ var approach: NpcApproach
 var fight: NpcFight
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
-## Nuvoletta dell'umore sopra il nome (ui/mood_bubble.gd).
-var _mood: MoodBubble
+## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
+var _bubble: ReactionBubble
+## Il viso (actors/character/character_face.gd): segue umore, carattere e reazioni.
+var visage: CharacterFace
 
 
 func _physics_process(delta: float) -> void:
@@ -352,14 +362,12 @@ func head_position() -> Vector3:
 func begin_conversation(partner: Node3D) -> void:
 	conversation_partner = partner
 	label.visible = false  # nome e battute sono già nella finestra di dialogo
-	_mood.visible = false
 
 
 func end_conversation() -> void:
 	conversation_partner = null
 	door_visit.conversation_ended()
 	label.visible = true
-	_mood.visible = true
 
 
 func face(point: Vector3, delta: float) -> void:
@@ -374,12 +382,19 @@ func say_line(text: String) -> void:
 
 
 func _update_label(delta: float) -> void:
+	_bubble.follow(mind.reaction, delta)
+	if visage != null:
+		var look: Variant = null
+		if conversation_partner != null:
+			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
+		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
+			look = _player().global_position + Vector3(0, 1.6, 0)
+		visage.follow(mind, look, delta)
 	if conversation_partner != null:
 		return  # le battute sono nella finestra di dialogo
 	if _say_timer > 0.0:
 		_say_timer -= delta
 		return
-	_mood.show_satisfaction(mind.satisfaction)
 	var doing := "a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")
 	label.text = "%s\n%s" % [mind.display_name, doing]
 

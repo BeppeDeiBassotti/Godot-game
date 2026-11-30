@@ -48,6 +48,10 @@ var home_place: StringName
 var personality: Personality
 ## La lenta deriva del carattere: da dove è partito e perché è cambiato (CharacterDrift).
 var drift := CharacterDrift.new()
+## L'ultima reazione (cosa ha provato e cosa ha mostrato), per nuvoletta e faccia.
+var reaction: Reaction
+## Quello che ReactionRules.watch() ha visto al tick prima (ostilità, sospetto).
+var reaction_watch: Dictionary = {}
 ## La parte comune col giocatore: id, inventario, bisogni e soddisfazione
 ## (vedi AgentState). Una mente creata a mano nei test ne ha una vuota.
 var agent: AgentState = AgentState.create(&"")
@@ -266,6 +270,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
 	MindPlanning.plan(self, ctx)
 	drift.update(self, ctx)
+	ReactionRules.watch(self, _now)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
 	MindMemory.fade(self, delta_hours)
