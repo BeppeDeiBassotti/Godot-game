@@ -39,6 +39,11 @@ func start(p_door: Door, p_visitor: Node3D) -> void:
 	_talking = false
 	_refused = false
 	door.answering(true)
+	# Se è seduto (a tavola, a leggere) o a una postazione si alza: da seduto il corpo
+	# non cammina. Finita la visita NpcSpot gli fa riprendere il posto.
+	var spot: Variant = _npc.get(&"spot")
+	if spot is NpcSpot:
+		(spot as NpcSpot).release()
 
 
 ## Da chiamare nel _think del corpo: true finché se ne occupa (il resto aspetta).
