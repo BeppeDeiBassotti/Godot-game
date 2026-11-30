@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- Schede tecniche dei prossimi sistemi, scritte prima del codice: proprietà di case, stanze e contenitori con allerta e fiducia; ostilità a gradi e combattimento (un tasto para, l'altro attacca; armi da fuoco mortali a testa e cuore); oggetti ingombranti e lancio; salvataggio. Con ordine di lavoro e dipendenze (`docs/schede/`) (PR #24).
+
 ### Percezione e furti
 - Gli NPC vedono e sentono: cono visivo con la coda dell'occhio, muri che nascondono, luce del giorno e delle lampade di casa (di notte al buio si passa inosservati), passi che si sentono (correre fa rumore, accovacciati quasi niente); chi dorme non vede e sente poco. Ogni NPC ha un misuratore di quanto si è accorto di te: sente qualcosa → si gira a guardare ("Chi c'è?"), poi ti vede (`sim/perception/`, `actors/npc/perception.gd`) (PR #23).
 - Se un NPC ti vede in casa sua lo sa finché non esci: non lo puoi sorprendere (PR #23).
