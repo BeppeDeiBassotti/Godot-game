@@ -524,6 +524,15 @@ sociability = 90.0
 trust = 55.0
 curiosity = 85.0
 morality = 45.0
+traits = Array[StringName]([&"caloroso", &"pettegolo", &"calcolatore"])
+values = {
+&"comunita": 65.0,
+&"lavoro": 65.0,
+&"soldi": 80.0,
+&"verita": 25.0
+}
+likes = Array[StringName]([&"osteria", &"cucinare", &"servire"])
+dislikes = Array[StringName]([&"bosco"])
 
 [sub_resource type="Resource" id="Resource_b71vv"]
 script = ExtResource("14_skf5q")

@@ -109,7 +109,7 @@ static func judged_people(mind: NpcMind) -> Array[StringName]:
 static func forgiveness(p: Personality) -> float:
 	if p == null:
 		return 1.0
-	return lerpf(0.7, 1.4, (p.morality + p.trust + p.sociability) / 300.0)
+	return lerpf(0.7, 1.4, (p.morality + p.trust + p.sociability) / 300.0) * CharacterTraits.forgiveness_factor(p)
 
 
 ## Da chiamare a ogni tick al posto di memory.decay(): i ricordi sbiadiscono secondo il
@@ -132,6 +132,9 @@ static func _worth(mind: NpcMind, m: Memory) -> float:
 	var w := m.emotional_weight * float(JUDGED[m.verb]) * REGARD_PER_WEIGHT
 	if m.object == mind.npc_id:
 		w *= VICTIM
+	# Valori, idealismo e lealtà (CharacterTraits): neutri per chi non li ha.
+	var on_friend := m.object != mind.npc_id and m.object != &"" and mind.affection_for(m.object) >= CharacterTraits.LOYAL_FRIEND
+	w *= CharacterTraits.weight_factor(mind.personality, m.verb, on_friend)
 	if m.source == Memory.Source.HEARD:
 		w *= HEARD * m.reliability * remap(mind.trust_for(m.heard_from), -100.0, 100.0, 0.4, 1.0)
 	return w
