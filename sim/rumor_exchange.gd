@@ -8,22 +8,29 @@ const BASE_DISTORTION := 0.15
 
 
 ## `speaker` racconta a `listener` il ricordo più interessante che il listener
-## non conosce ancora. Restituisce il ricordo trasmesso, o null.
-static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator) -> Memory:
+## non conosce ancora. Restituisce il ricordo trasmesso, o null. Se ha uno scopo
+## (sparlare di qualcuno, mettere in guardia un amico: SocialTalk.pick) racconta prima
+## quello, anche se non è in vena; il male di chi stima se lo tiene.
+static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float = 0.0) -> Memory:
+	var candidates: Array[Memory] = []
+	var purpose := SocialTalk.pick(speaker, listener)
+	if purpose != null:
+		candidates.append(purpose)
 	# Più socievole = più propenso a raccontare (Rosa quasi tutto, Ernesto quasi niente).
 	# Il buonumore scioglie la lingua, il malumore la lega.
 	var willingness := speaker.personality.sociability / 100.0 * speaker.satisfaction_factor()
-	if rng.randf() > willingness:
-		return null
-	for m in speaker.memory.most_interesting(5):
-		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m):
-			continue  # già sentita, o un guaio suo che un riservato si tiene
-		# TODO(milestone 4): proteggere i propri segreti e le persone amate.
+	if rng.randf() <= willingness:
+		candidates.append_array(speaker.memory.most_interesting(5))
+	for m in candidates:
+		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m) or SocialTalk.protects(speaker, m):
+			continue  # già sentita, un guaio suo che un riservato si tiene, o il male di un amico
+		# TODO(milestone 4): proteggere i propri segreti.
 		var distortion := BASE_DISTORTION * (0.5 + speaker.personality.impulsivity / 100.0)
 		var heard := m.retold(speaker.npc_id, distortion, rng)
 		# La fiducia nella fonte pesa sull'affidabilità percepita.
 		var trust := listener.trust_for(speaker.npc_id)
 		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
+		SocialTalk.hear(speaker, listener, heard, SocialTalk.is_badmouthing(speaker, m), now)
 		listener.memory.add(heard)
 		react_to_rumor_about_self(listener, heard)
 		return heard
@@ -46,10 +53,10 @@ static func react_to_rumor_about_self(listener: NpcMind, heard: Memory) -> bool:
 
 
 ## Una chiacchierata: ognuno può raccontare qualcosa all'altro.
-static func exchange(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator) -> Array[Memory]:
+static func exchange(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator, now: float = 0.0) -> Array[Memory]:
 	var told: Array[Memory] = []
 	for pair: Array in [[a, b], [b, a]]:
-		var m := tell(pair[0], pair[1], rng)
+		var m := tell(pair[0], pair[1], rng, now)
 		if m != null:
 			told.append(m)
 	a.relationship_with(b.npc_id).adjust(1.0, 0.0)

@@ -171,7 +171,7 @@ func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
 		return
 	var def: GoalDefinition = mind.goals.definitions.get(goal.goal_id)
 	if def != null and def.intention != &"":
-		SocialIntentions.carry_out(mind, minds[goal.about], def.intention, GameClock.time.total_hours)
+		SocialIntentions.carry_out(mind, minds[goal.about], def.intention, GameClock.time.total_hours, items)
 	else:
 		GoalTriggers.comfort(mind.goals.definitions.get(goal.goal_id), goal, mind.npc_id, minds[goal.about], GameClock.time.total_hours)
 

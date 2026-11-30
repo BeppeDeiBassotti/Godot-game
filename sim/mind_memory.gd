@@ -13,7 +13,7 @@ extends RefCounted
 ## deve pesare sulla stima va aggiunto qui (e in MemoryText.VERBS per raccontarlo).
 const JUDGED := {
 	&"insulted": 1.0, &"stole": 1.0, &"stole_from": 1.0, &"lied_about": 1.0,
-	&"gave": 1.0, &"comforted": 1.0, &"visited": 1.0, &"thanked": 1.0, &"made_peace": 1.0, &"kept_company": 1.0, &"stood_up": 1.0, &"turned_down": 0.5, &"told_off": 0.8, &"entered_home": 1.0, &"forced_lock": 1.0,
+	&"gave": 1.0, &"comforted": 1.0, &"visited": 1.0, &"thanked": 1.0, &"made_peace": 1.0, &"kept_company": 1.0, &"stood_up": 1.0, &"turned_down": 0.5, &"badmouthed": 1.0, &"helped": 1.0, &"told_off": 0.8, &"entered_home": 1.0, &"forced_lock": 1.0,
 	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5,
 	&"missing_item": 0.6, &"took": 0.3, &"asked_about": 1.0,
 	&"reads_mail": 0.8, &"sells": 0.6, &"night_at_mine": 0.5, &"hides": 0.4,
