@@ -64,6 +64,10 @@ func _run(days: int, stir: Callable = Callable()) -> Dictionary:
 		stir.call(minds)
 	var start := _mean_regard(minds)
 	var t := GameTime.starting_at(1, 6.0)
+	var director := DirectorLogic.new()
+	var peak := 0.0
+	var flat_hours := 0
+	var next_check := t.total_hours
 	while t.total_hours < 6.0 + days * 24.0:
 		ctx.day = t.day()
 		ctx.hour = t.hour()
@@ -79,8 +83,15 @@ func _run(days: int, stir: Callable = Callable()) -> Dictionary:
 			mind.tick(STEP, ctx)
 			var where: StringName = ctx.npc_places[id]
 			mind.household.update(t.hour(), where in [mind.household.house_id, StringName("letto_" + id)], mind.is_asleep())
+		if t.total_hours >= next_check:
+			next_check += 1.0
+			director.check(minds, ctx)
+			peak = maxf(peak, director.tension)
+			if director.state == DirectorLogic.State.FLAT:
+				flat_hours += 1
 		t.total_hours += STEP
-	return {"minds": minds, "done": done, "outcomes": outcomes, "start": start}
+	return {"minds": minds, "done": done, "outcomes": outcomes, "start": start,
+		"peak": peak, "tension": director.tension, "flat_hours": flat_hours}
 
 
 ## Le funzioni collegate ai segnali tengono vive le menti: a fine prova si scioglie il giro.
@@ -100,6 +111,8 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 	assert_eq(done["tell_off"], 0, "nessuna sfuriata dal nulla: %s" % done)
 	assert_true(done["thank"] + done["be_with"] >= 2, "qualche grazie e qualche invito: %s" % done)
 	assert_true(done["serate"] >= 2, "e almeno una serata in due andata a buon fine: %s" % done)
+	assert_true(float(r["peak"]) < DirectorLogic.HIGH_TENSION, "da solo il paese non diventa teso: picco %.1f" % r["peak"])
+	assert_true(int(r["flat_hours"]) >= 100, "e per il regista è spesso piatto: %d ore" % r["flat_hours"])
 	for id in IDS:
 		var o: Dictionary = r["outcomes"][id]
 		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
@@ -125,6 +138,8 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 	var minds: Dictionary = r["minds"]
 	var done: Dictionary = r["done"]
 	assert_true(done["tell_off"] <= 2, "al massimo un paio di sfuriate, non una al giorno: %s" % done)
+	assert_true(float(r["peak"]) >= 40.0, "il regista sente il torto: picco di tensione %.1f" % r["peak"])
+	assert_true(float(r["tension"]) < float(r["peak"]) * 0.5, "e poi la tensione rientra: da %.1f a %.1f" % [r["peak"], r["tension"]])
 	for id in IDS:
 		var mind: NpcMind = minds[id]
 		for kind: StringName in [Intention.TELL_OFF, Intention.BADMOUTH]:
