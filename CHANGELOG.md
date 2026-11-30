@@ -12,10 +12,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
 
 ### IA NPC
+<<<<<<< HEAD
 - Ricordi, primo pezzo: quello che un abitante ricorda di qualcuno diventa un giudizio che dura giorni. La sua stima di una persona è l'affetto di sempre più questo giudizio fresco: un insulto brucia per qualche giorno, un furto per un paio di settimane, un regalo compensa (`sim/mind_memory.gd`) (PR #56).
 - Una cosa sentita dire pesa meno di una vista, e ancora meno se chi la racconta non è creduto. Un torto fatto a lui pesa più di uno fatto a un altro. I guai degli altri (un obiettivo fallito) non gli fanno antipatia (PR #56).
 - Il carattere decide quanto dura un rancore: chi è retto, fiducioso e socievole perdona prima, gli altri rimuginano. Un ricordo forte, quando viene dimenticato, lascia il segno: non ricorda più il perché, ma quella persona gli piace meno (PR #56).
 - In F3 la scheda dell'abitante mostra la stima che ha di te e degli altri, con il ricordo che pesa di più (PR #56).
+=======
+>>>>>>> origin/main
 - Un favore finito che non sei ancora passato a ritirare non sparisce più dopo due settimane: l'abitante te lo tiene da parte finché non glielo chiedi (PR #55).
 - Scheda 7, solo progetto: come i ricordi cambieranno le scelte degli abitanti (stima, rancore, perdono, rimedi), in `docs/schede/07_ricordi_e_scelte.md` (PR #55).
 - Obiettivi, quarto pezzo: il giocatore entra nella settimana degli abitanti. Chiedendo "cosa fa?" un abitante racconta l'obiettivo che ha in ballo e a che passo è (`sim/dialogue/goal_talk.gd`) (PR #54).
