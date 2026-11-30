@@ -12,12 +12,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
 
 ### IA NPC
-- Obiettivi, quarto pezzo: il giocatore entra nella settimana degli abitanti. Chiedendo "cosa fa?" un abitante racconta l'obiettivo che ha in ballo e a che passo è (`sim/dialogue/goal_talk.gd`) (PR #53).
-- Se a qualcuno manca un oggetto per il suo obiettivo e ce l'hai in tasca, nel dialogo compare "Le ho portato questo": lui smette di andarselo a cercare, ti vuole più bene e si fida di più (PR #53).
-- Favori: tra le chiacchiere puoi chiedere a Ernesto un po' di verdura dell'orto e a Rosa due patate con la corriera. Se si fidano abbastanza dicono di sì, ci lavorano nei giorni dopo e poi te lo consegnano; se non ce la fanno, lo ammettono (PR #53).
-- Scopo di vita: lo puoi chiedere, ma te lo dice solo chi ha abbastanza confidenza con te (PR #53).
-- Carattere riservato: chi è poco socievole (Ernesto, Ottavio) i suoi guai se li tiene. Non ti dice che un obiettivo è fermo o fallito, a meno che si fidi molto, e non lo racconta in giro agli altri (PR #53).
-- All'ora di un impegno un abitante lascia l'azione lunga che sta facendo anche se ha un po' di fame o di sete: prima restava lì e saltava l'impegno (Giulia e le foto alla miniera, Ottavio e la mungitura) (PR #53).
+- Obiettivi, quarto pezzo: il giocatore entra nella settimana degli abitanti. Chiedendo "cosa fa?" un abitante racconta l'obiettivo che ha in ballo e a che passo è (`sim/dialogue/goal_talk.gd`) (PR #54).
+- Se a qualcuno manca un oggetto per il suo obiettivo e ce l'hai in tasca, nel dialogo compare "Le ho portato questo": lui smette di andarselo a cercare, ti vuole più bene e si fida di più (PR #54).
+- Favori: tra le chiacchiere puoi chiedere a Ernesto un po' di verdura dell'orto e a Rosa due patate con la corriera. Se si fidano abbastanza dicono di sì, ci lavorano nei giorni dopo e poi te lo consegnano; se non ce la fanno, lo ammettono (PR #54).
+- Scopo di vita: lo puoi chiedere, ma te lo dice solo chi ha abbastanza confidenza con te (PR #54).
+- Carattere riservato: chi è poco socievole (Ernesto, Ottavio) i suoi guai se li tiene. Non ti dice che un obiettivo è fermo o fallito, a meno che si fidi molto, e non lo racconta in giro agli altri (PR #54).
+- All'ora di un impegno un abitante lascia l'azione lunga che sta facendo anche se ha un po' di fame o di sete: prima restava lì e saltava l'impegno (Giulia e le foto alla miniera, Ottavio e la mungitura) (PR #54).
 - Obiettivi, terzo pezzo: adesso nascono da soli. Un abitante si dà un obiettivo quando valgono le sue condizioni: la stagione, il carattere, un ricordo fresco, qualcuno giù di morale lì accanto, e un po' di caso (`sim/goals/goal_triggers.gd`) (PR #52).
 - Don Livio, se vede qualcuno col morale a terra, nei giorni dopo passa a trovarlo a casa: all'altro fa bene, gli vuole un po' più bene e se lo ricorda. Se trova la porta chiusa a chiave non insiste (PR #52).
 - Giulia, curiosa com'è, d'autunno ogni tanto decide di fotografare i larici e poi sceglie le foto migliori. Ottavio, quando salta la mungitura della sera, il giorno dopo vuole rimettersi in pari con le bestie; non sempre ci riesce, e allora ci resta male (PR #52).
@@ -60,7 +60,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
 ### Strumenti
-- I test ora falliscono anche quando si interrompono a metà per un errore di script (per esempio un valore nullo) o scrivono un errore nel log: prima il runner li contava come passati. `tests/error_log.gd` raccoglie gli errori di Godot durante ogni test (PR #53).
+- I test ora falliscono anche quando si interrompono a metà per un errore di script (per esempio un valore nullo) o scrivono un errore nel log: prima il runner li contava come passati. `tests/error_log.gd` raccoglie gli errori di Godot durante ogni test (PR #54).
 - `docs/schede/06_obiettivi.md`: progetto degli obiettivi a più passi degli NPC (ricette di passi che entrano in agenda, quattro PR piccole). Solo documento (PR #47).
 - Pannello del Debugger pulito: corretti tutti i 66 avvisi gialli di GDScript (variabili senza tipo nei cicli, divisioni tra interi, nomi che coprivano proprietà di Godot). Il controllo di avvio, e quindi la CI, ora fallisce se uno script ha un avviso nuovo, indicando file e riga (`tools/ci/controlla_avvio.sh`, `tools/ci/elenca_avvisi.gd`) (PR #43).
 - `docs/STILE.md`: guida di stile breve (palette, forme e scala low-poly, regole contro z-fighting e oggetti sospesi, luce e nebbia di giorno e di notte, interfaccia, cosa allegare a una PR visiva). Solo documento, nessun asset toccato (PR #31).
