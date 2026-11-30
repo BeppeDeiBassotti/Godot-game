@@ -126,10 +126,21 @@ func _apply_volumes() -> void:
 			AudioServer.set_bus_volume_db(idx, settings.db(id))
 
 
-## Cambia il volume di una categoria (Generale, Ambiente, Effetti, Campane) e lo salva.
+## Cambia il volume di una categoria (Generale, Ambiente, Effetti, Campane). Resta
+## così finché non si chiude il gioco, a meno di save_settings() (pannello F10).
 func set_volume(id: StringName, value: float) -> void:
 	settings.set_volume(id, value)
 	_apply_volumes()
+
+
+## Torna ai volumi di fabbrica (non li salva).
+func reset_volumes() -> void:
+	settings.reset()
+	_apply_volumes()
+
+
+## Salva i volumi correnti come predefiniti del giocatore.
+func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	for key: String in settings.to_dict():
 		cfg.set_value("volumi", key, settings.to_dict()[key])

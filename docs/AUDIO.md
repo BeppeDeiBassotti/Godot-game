@@ -47,7 +47,7 @@ Si guarda il collisore sotto i piedi: prima il metadato `superficie` (`erba`, `p
 
 ## Volumi (F10)
 
-F10 apre un pannello con quattro cursori: **Generale**, **Ambiente**, **Effetti**, **Campane** (le campane partono a metà). I valori si salvano in `user://impostazioni_audio.cfg`. I bus nascono all'avvio in `Audio`; `play_at()` ha un parametro `bus` (di norma Effetti, le campane usano `Campane`, vento/fontana/fiume `Ambiente`). Regole pure in `sim/audio/audio_settings.gd`, pannello in `ui/audio_settings_panel.gd`.
+F10 apre un pannello con quattro cursori: **Generale**, **Ambiente**, **Effetti**, **Campane** (le campane partono a metà). Le modifiche valgono subito; "Salva come predefiniti" le scrive in `user://impostazioni_audio.cfg`. Lo stesso pannello ha la pagina **Comandi** (vedi `sim/feel/feel_params.gd`). I bus nascono all'avvio in `Audio`; `play_at()` ha un parametro `bus` (di norma Effetti, le campane usano `Campane`, vento/fontana/fiume `Ambiente`). Regole pure in `sim/audio/audio_settings.gd`, pannello in `ui/audio_settings_panel.gd`.
 
 ## Da fare
 

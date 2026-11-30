@@ -65,5 +65,73 @@ const DEFAULT_PATH := "res://data/feeling/giocatore.tres"
 @export var face_turn_speed := 8.0
 
 
-static func load_default() -> FeelParams:
-	return load(DEFAULT_PATH) as FeelParams
+## File con i valori scelti dal giocatore (sovrascrivono quelli di fabbrica).
+const USER_PATH := "user://impostazioni_comandi.cfg"
+
+## Valori che si regolano in gioco (pannello F10, pagina Comandi): proprietà, nome, minimo, massimo, passo.
+const TWEAKS := [
+	{"prop": &"mouse_sensitivity", "label": "Sensibilità mouse", "min": 0.0005, "max": 0.006, "step": 0.0001},
+	{"prop": &"walk_speed", "label": "Velocità camminata", "min": 1.5, "max": 8.0, "step": 0.1},
+	{"prop": &"sprint_speed", "label": "Velocità corsa", "min": 3.0, "max": 12.0, "step": 0.1},
+	{"prop": &"crouch_speed", "label": "Velocità accovacciato", "min": 0.5, "max": 4.0, "step": 0.1},
+	{"prop": &"acceleration", "label": "Scatto", "min": 5.0, "max": 80.0, "step": 1.0},
+	{"prop": &"braking", "label": "Frenata", "min": 5.0, "max": 100.0, "step": 1.0},
+	{"prop": &"air_control", "label": "Controllo in aria", "min": 0.0, "max": 1.0, "step": 0.05},
+	{"prop": &"jump_velocity", "label": "Forza del salto", "min": 2.0, "max": 8.0, "step": 0.1},
+	{"prop": &"coyote_time", "label": "Tolleranza salto dal bordo (s)", "min": 0.0, "max": 0.3, "step": 0.01},
+	{"prop": &"jump_buffer", "label": "Salto anticipato (s)", "min": 0.0, "max": 0.3, "step": 0.01},
+	{"prop": &"land_dip_max", "label": "Colpo all'atterraggio", "min": 0.0, "max": 0.3, "step": 0.01},
+	{"prop": &"bob_amount", "label": "Oscillazione camera", "min": 0.0, "max": 0.1, "step": 0.005},
+	{"prop": &"fov", "label": "Campo visivo", "min": 60.0, "max": 110.0, "step": 1.0},
+	{"prop": &"sprint_fov", "label": "Campo visivo in corsa", "min": 60.0, "max": 120.0, "step": 1.0},
+	{"prop": &"action_speed", "label": "Velocità delle azioni", "min": 0.5, "max": 3.0, "step": 0.1},
+	{"prop": &"dialogue_type_speed", "label": "Velocità testo dialoghi", "min": 20.0, "max": 300.0, "step": 5.0},
+]
+
+
+## I valori di fabbrica (data/feeling/giocatore.tres) con sopra quelli salvati dal giocatore.
+## Restituisce sempre una copia: la risorsa condivisa non si modifica a runtime.
+static func load_default(user_path := USER_PATH) -> FeelParams:
+	var p := factory()
+	var cfg := ConfigFile.new()
+	if cfg.load(user_path) == OK and cfg.has_section("comandi"):
+		var d := {}
+		for key in cfg.get_section_keys("comandi"):
+			d[key] = cfg.get_value("comandi", key)
+		p.from_dict(d)
+	return p
+
+
+## Solo i valori di fabbrica, come nel file .tres.
+static func factory() -> FeelParams:
+	return (load(DEFAULT_PATH) as FeelParams).duplicate() as FeelParams
+
+
+## I valori regolabili in gioco, come dizionario (nome -> numero).
+func to_dict() -> Dictionary:
+	var out := {}
+	for t: Dictionary in TWEAKS:
+		out[String(t["prop"])] = get(t["prop"])
+	return out
+
+
+## Legge valori salvati: ignora nomi sconosciuti e valori non numerici, e li tiene entro i limiti.
+func from_dict(d: Dictionary) -> void:
+	for t: Dictionary in TWEAKS:
+		var key := String(t["prop"])
+		if d.has(key) and (d[key] is float or d[key] is int):
+			set(t["prop"], clampf(float(d[key]), float(t["min"]), float(t["max"])))
+
+
+## Riporta ai valori di fabbrica i valori regolabili.
+func reset_to_factory() -> void:
+	from_dict(factory().to_dict())
+
+
+## Salva i valori correnti come predefiniti del giocatore.
+func save_as_user_default(user_path := USER_PATH) -> void:
+	var cfg := ConfigFile.new()
+	var d := to_dict()
+	for key: String in d:
+		cfg.set_value("comandi", key, d[key])
+	cfg.save(user_path)
