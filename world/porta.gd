@@ -139,6 +139,11 @@ func _physics_process(delta: float) -> void:
 func _apply() -> void:
 	var angle := deg_to_rad(open_angle_deg) * smoothstep(0.0, 1.0, _t)
 	transform.basis = _closed_basis * Basis(Vector3.UP, angle)
+	# Aperta del tutto, l'anta non fa più da muro: chi esce non resta incastrato
+	# tra l'anta e lo stipite (Giulia restava bloccata dietro la sua porta).
+	for child in get_children():
+		if child is CollisionShape3D:
+			(child as CollisionShape3D).set_deferred(&"disabled", _t > 0.95)
 
 
 # --- NPC -------------------------------------------------------------------------
