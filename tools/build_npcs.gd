@@ -120,6 +120,18 @@ static func bedtime(hour: float, on_days: Array[int] = TUTTI) -> Commitment:
 	return commit(&"letto", "A letto", &"dormire", hour, 6.0, 0.4, on_days, 1.5)
 
 
+## Un passo di un obiettivo: step("Far legna nel bosco", &"bosco", 2.0, 10.5, 19.0).
+static func step(label: String, action: StringName, total_hours: float, from_hour: float = 8.0, to_hour: float = 19.0, session: float = 1.5) -> GoalStep:
+	return GoalStep.create(label, action, total_hours, from_hour, to_hour, session)
+
+
+## Un obiettivo a medio termine che l'NPC si dà da solo all'inizio (inneschi veri: PR O3).
+static func goal(id: StringName, label: String, steps: Array[GoalStep], deadline_days: int, importance: float) -> GoalDefinition:
+	var g := GoalDefinition.create(id, label, steps, deadline_days, importance)
+	g.starts_active = true
+	return g
+
+
 ## La partita a carte del giovedì sera all'osteria.
 static func cards() -> NpcAction:
 	return at_station(act(T, &"carte", "Partita a carte all'osteria", &"giocare_carte", &"osteria", 1.5, 0.4, {&"socialita": 20.0, &"divertimento": 30.0}, [days(GIOVEDI), window(20.5, 23.5)], [[21.0, 22.5]]), &"carte")
@@ -247,6 +259,7 @@ func rosa() -> NpcDefinition:
 		commit(&"servizio_sera", "Servire la sera", &"servire", 18.0, 4.0, 0.8, TUTTI, 0.75),
 		bedtime(23.25),
 	]
+	d.life_goal = "Vendere l'osteria e andarsene al mare prima di diventare vecchia"
 	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.")]
 	d.phrase_book = phrases(&"rosa", [
 		["saluto", "{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no."],
@@ -289,6 +302,7 @@ func don_livio() -> NpcDefinition:
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.7, GIOVEDI),
 		bedtime(22.25),
 	]
+	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
 	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.")]
 	d.phrase_book = phrases(&"don_livio", [
 		["saluto", "Pace a lei, figliolo. {saluto}."],
@@ -323,6 +337,7 @@ func giulia() -> NpcDefinition:
 		commit(&"osteria", "Domande all'osteria", &"osteria", 20.0, 1.5, 0.5, TUTTI, 1.0),
 		bedtime(0.5),
 	]
+	d.life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
 	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.")]
 	d.phrase_book = phrases(&"giulia", [
 		["saluto", "Ehi! {saluto}. Anche lei qui per l'aria buona? Sì, certo."],
@@ -360,6 +375,7 @@ func ottavio() -> NpcDefinition:
 		bedtime(21.0, [0, 1, 2, 4, 5, 6]),
 		bedtime(22.5, GIOVEDI),
 	]
+	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 	d.secrets = [secret(&"lampada", &"ottavio", "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla.")]
 	d.phrase_book = phrases(&"ottavio", [
 		["saluto", "Mh. Ginevra dice che lei è a posto. {saluto}."],
@@ -409,6 +425,11 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	keep.append(at_station(act(A, &"legna", "Spaccare la legna", &"spaccare_legna", &"casa_ernesto", 1.0, 0.6, {&"scopo": 18.0, &"divertimento": 4.0}, [days(LUN_SAB), window(13.0, 18.0)], [[14.0, 15.0]]), &"spaccare_legna"))
 	keep.append(cards())
 	d.actions = keep
+	d.life_goal = "Arrivare in fondo senza dover raccontare cosa successe in miniera"
+	d.goals = [goal(&"legna_inverno", "Legna per l'inverno", [
+		step("Far legna nel bosco", &"bosco", 2.0, 10.5, 19.5, 1.0),
+		step("Spaccarla e accatastarla", &"legna", 2.0, 10.5, 19.5, 1.0),
+	], 6, 0.5)]
 	d.schedule = [
 		commit(&"piazza", "Giro in piazza", &"giro_piazza", 7.0, 0.5, 0.3, TUTTI, 0.75),
 		commit(&"orto", "Orto", &"orto", 8.0, 3.0, 0.7, LUN_SAB, 0.75),

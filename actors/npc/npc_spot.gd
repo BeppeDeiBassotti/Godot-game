@@ -14,21 +14,24 @@ const STATION_SEARCH := 40.0
 const SNAP := 2.5
 ## A una postazione in piedi ci arriva camminando fin qui.
 const REACH := 0.5
-## Secondi a due passi dal posto senza riuscire a entrarci, poi si accomoda comunque.
+## Secondi a due passi dal posto senza riuscire a entrarci: poi su un sedile si accomoda
+## comunque (i banchi sono fuori dalla navmesh); a una postazione in piedi lavora da lì.
 const NEAR_SECONDS := 4.0
 ## Secondi di cammino verso il posto oltre cui lascia perdere e fa l'attività dov'è.
 const WALK_SECONDS := 45.0
 ## Animazioni che si fanno da seduti: senza postazione cercano un posto a sedere.
-const SEATED: Array[StringName] = [&"seduto", &"giocare_carte", &"leggere", &"scrivere", &"mangiare_seduto", &"bere_seduto"]
+const SEATED: Array[StringName] = [&"seduto", &"giocare_carte", &"leggere", &"scrivere", &"mangiare_seduto", &"bere_seduto", &"mungere"]
 
 ## Il sedile o la postazione presa (null = nessuna).
 var spot: Marker3D
 ## L'animazione da tenere mentre è sul posto (anche se gli si parla).
 var animation: StringName = &""
+## Vero quando è al suo posto: seduto (fermo, senza collisione) o in piedi alla postazione.
+var settled := false
 
 var _body: Character
 var _navigation: NpcNavigation
-var _return := Vector3.ZERO  # dove si rimette in piedi
+var _return := Vector3.ZERO  # dov'era quando si è messo al posto (da seduto, dove si rialza)
 var _near := 0.0
 var _walk := 0.0
 var _failed := false         # nessun posto: fa l'attività dov'è fino alla prossima azione
@@ -53,7 +56,14 @@ func use(delta: float, place: StringName, action: NpcAction, steer: Callable) ->
 		return action.animation
 	animation = &"seduto_panca" if action.animation == &"seduto" else action.animation
 	_action = action
-	if _body.seated:
+	if settled and not _body.seated and spot != null:
+		# in piedi può essersi mosso (ha aperto la porta a chi bussava, l'hanno spinto):
+		# se si è allontanato torna alla postazione, altrimenti si rigira dalla parte giusta
+		if _flat_distance(_return) > REACH + 0.6:
+			settled = false
+			_near = 0.0
+			_walk = 0.0
+	if settled:
 		return animation
 	if _failed:
 		return _fallback(action)
@@ -79,7 +89,16 @@ func use(delta: float, place: StringName, action: NpcAction, steer: Callable) ->
 		if _near <= NEAR_SECONDS:
 			_body.move_input = steer.call(spot.global_position)
 			return &""
+	settled = true
 	_return = _body.global_position
+	_body.rotation.y = spot.global_rotation.y
+	if not wants_seat:
+		if to.length() > REACH:
+			_body.rotation.y = atan2(-to.x, -to.z)  # non c'è arrivato (aiuola, bancone): lavora rivolto lì
+		# in piedi resta un corpo solido dov'è arrivato: non salta sul punto e non si attraversa
+		return animation
+	# da seduti è l'unico punto in cui il corpo viene posato a mano, e solo da SNAP metri:
+	# sedie e banchi sono fuori dalla navmesh, a piedi non ci si arriva
 	_body.seated = true
 	_navigation.set_avoidance(false)
 	_body.collision.disabled = true
@@ -91,7 +110,7 @@ func use(delta: float, place: StringName, action: NpcAction, steer: Callable) ->
 ## La mente ha scelto `action`: se è la stessa di prima ed è già al suo posto ci
 ## resta (Rosa che continua a servire non esce e rientra dal banco), altrimenti si alza.
 func change_action(action: NpcAction) -> void:
-	if action != null and action == _action and _body.seated:
+	if action != null and action == _action and settled:
 		return
 	release()
 
@@ -106,11 +125,18 @@ func release() -> void:
 	if spot != null:
 		spot.set(&"occupant", null)
 		spot = null
+	settled = false
 	_near = 0.0
 	_walk = 0.0
 	_failed = false
 	_action = null
 	animation = &""
+
+
+func _flat_distance(point: Vector3) -> float:
+	var to := point - _body.global_position
+	to.y = 0.0
+	return to.length()
 
 
 func _find(place: StringName, action: NpcAction, wants_seat: bool) -> Marker3D:

@@ -29,6 +29,8 @@ const VERBS := {
 	&"stole_from": "{s} ha rubato a {o}{luogo}",
 	&"missing_item": "{s} ha fatto sparire {o}{luogo}",
 	&"missed": "{s} oggi ha saltato un impegno ({o})",
+	&"achieved": "{s} ce l'ha fatta: {o}",
+	&"gave_up_on": "{s} ha lasciato perdere: {o}",
 	&"entered_home": "{s} è entrato in casa di {o}",
 }
 

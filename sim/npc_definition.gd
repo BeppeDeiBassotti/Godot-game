@@ -14,6 +14,10 @@ extends Resource
 @export var actions: Array[NpcAction] = []
 ## Gli impegni fissi della sua giornata (l'agenda di ogni giorno nasce da qui).
 @export var schedule: Array[Commitment] = []
+## Obiettivi a medio termine che può darsi (vedi docs/schede/06_obiettivi.md).
+@export var goals: Array[GoalDefinition] = []
+## Lo scopo di vita, a parole: per ora si racconta soltanto (F3, più avanti i dialoghi).
+@export var life_goal: String = ""
 @export var secrets: Array[Secret] = []
 ## Relazioni iniziali: altro_id -> Vector2(affetto, fiducia).
 @export var initial_relationships: Dictionary = {}
