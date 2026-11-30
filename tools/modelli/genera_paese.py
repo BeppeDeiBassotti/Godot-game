@@ -332,6 +332,23 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			if items:
 				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
 			sc.node("\n".join(lines))
+		# stufa da accendere con la legna: un corpo sopra quella del modello
+		if house.stufa is not None:
+			sx, sz = house.stufa
+			dx, dz = rot_y(th, sx, sz)
+			sid = "forma_stufa"
+			if not any(sid in sub for sub in sc.subs):
+				sc.subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\nsize = Vector3(0.66, 0.9, 0.66)\n')
+			sc.node(
+				f'[node name="stufa_{name}" type="StaticBody3D" parent="Navigazione/Contenitori"]\n'
+				f"transform = {tr(x + dx, 0.0, z + dz, th)}\n"
+				f'script = ExtResource("{sc.res("res://world/stufa.gd", "Script")}")'
+			)
+			sc.node(
+				f'[node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_{name}"]\n'
+				"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)\n"
+				f'shape = SubResource("{sid}")'
+			)
 		# vetri che brillano da fuori quando la casa ha la luce accesa (Household.lights_on)
 		if name in LUCI:
 			sc.node(

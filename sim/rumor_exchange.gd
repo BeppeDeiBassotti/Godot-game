@@ -22,7 +22,7 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 		var distortion := BASE_DISTORTION * (0.5 + speaker.personality.impulsivity / 100.0)
 		var heard := m.retold(speaker.npc_id, distortion, rng)
 		# La fiducia nella fonte pesa sull'affidabilità percepita.
-		var trust := listener.relationship_with(speaker.npc_id).trust
+		var trust := listener.trust_for(speaker.npc_id)
 		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
 		listener.memory.add(heard)
 		react_to_rumor_about_self(listener, heard)

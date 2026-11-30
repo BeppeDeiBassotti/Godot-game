@@ -418,6 +418,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	tavolata(extra, col, -1.8, 1.8)
 	tavolata(extra, col, 3.0, 1.5, half_z=0.6)
 	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
+	h.stufa = (-xi + 0.4, -zi + 0.4)
 	# insegna sopra la porta, con le corna del cervo
 	y = 2.62
 	extra.box((-1.2, y - 0.25, D / 2), (1.2, y + 0.25, D / 2 + 0.06), by_normal("legno_scuro", "legno_scuro"))

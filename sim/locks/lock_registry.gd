@@ -17,6 +17,15 @@ func register(def: LockDefinition) -> void:
 	_locks[def.id] = {"definition": def, "locked": def.starts_locked, "broken": false}
 
 
+## Id delle serrature chiuse a chiave adesso (per WorldContext.locked_places).
+func locked_ids() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for id: StringName in _locks:
+		if _locks[id]["locked"]:
+			result.append(id)
+	return result
+
+
 func has_lock(lock_id: StringName) -> bool:
 	return _locks.has(lock_id)
 
