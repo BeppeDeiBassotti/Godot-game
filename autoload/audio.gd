@@ -276,7 +276,7 @@ func _physics_process(_delta: float) -> void:
 		if walked >= SoundRules.step_length(noise):
 			walked = 0.0
 			var id := StringName("passo_" + String(_surface_under(c)))
-			play_at(id, pos, SoundRules.step_volume_db(noise) - 4.0, 12.0 + 10.0 * noise, 0.1)
+			play_at(id, pos, SoundRules.step_volume_db(noise) - 10.0, 10.0 + 8.0 * noise, 0.06)
 		_walkers[c] = walked
 
 
