@@ -6,7 +6,7 @@ Guida breve per chi (umano o Claude) tocca modelli, luci o interfaccia. Parte da
 
 Una valle alpina **fredda, quieta e un po' inquietante**: bella da guardare, ma con la sensazione che qualcosa non torni (Twin Peaks, non cartolina). Il colore caldo è raro e quindi *significa* qualcosa: una finestra accesa, un larice giallo, la fiamma di una stufa.
 
-> **Stato attuale (screenshot `modelli/valle_piazza.png`):** forme e colori sono coerenti, ma l'insieme è ancora più "sereno e luminoso" che "misterioso": cielo azzurro pulito, nebbia quasi assente. Il divario con il GDD è nella luce e nella nebbia (sezione 5), non nei modelli.
+> **Stato attuale (novembre 2026):** forme e colori sono coerenti, ma l'insieme è ancora più "sereno e luminoso" che "misterioso": cielo azzurro pulito, nebbia quasi assente. Il divario con il GDD è nella luce e nella nebbia (sezione 5), non nei modelli.
 
 ## 2. Palette
 
@@ -53,7 +53,7 @@ Valori oggi in `world/test_scene.tscn` / `world/day_night.gd`: sole `day_energy`
 
 - **Poche cose, sobrie:** testo chiaro caldo su fondo scuro semitrasparente (come `dialogue_box`: testo `(0.85, 0.82, 0.74)`, evidenziazione `(1.0, 0.85, 0.45)`). Nessun bianco puro e nessun colore saturo fuori dall'evidenziazione.
 - **Colori di categoria** dell'inventario (cibo verde, armi rossastre, attrezzi grigi, munizioni ocra...) restano in `ui/inventory_item_view.gd`: nuove categorie prendono un tono **spento** della stessa famiglia.
-- **Niente indicatori da videogioco** dove il GDD li esclude (nessun "indicatore di sospetto": il giocatore capisce dalle reazioni). I testi sopra gli edifici (etichette) devono essere piccoli e svanire con la distanza; oggi sono grandi e invadenti nella piazza.
+- **Niente indicatori da videogioco** dove il GDD li esclude (nessun "indicatore di sospetto": il giocatore capisce dalle reazioni). Fa eccezione, per ora, l'indicatore visto/nascosto di `ui/stealth_indicator.gd` (PR #23): va tenuto discreto, ed è una decisione aperta se lasciarlo. I testi sopra gli edifici e i personaggi (etichette) devono essere piccoli e svanire con la distanza (rimpiccioliti nella PR #20).
 - **Testi in italiano**, brevi, tono asciutto. Il debug (F3) è uno strumento: può essere brutto.
 
 ## 7. Prima di aprire una PR visiva
