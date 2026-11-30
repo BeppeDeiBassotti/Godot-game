@@ -85,6 +85,7 @@ func register_npc(mind: NpcMind) -> void:
 	_next_tick_in[mind.npc_id] = rng.randf_range(0.0, TICK_MAX_SECONDS)
 	_last_tick_hours[mind.npc_id] = GameClock.time.total_hours
 	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
+	mind.goal_changed.connect(_on_goal_changed.bind(mind))
 
 
 ## Un contenitore si registra qui all'avvio. L'Inventory deve avere owner_id = `id`,
@@ -157,6 +158,12 @@ func _update_household(mind: NpcMind) -> void:
 		locks.set_locked(mind.household.house_id, mind.household.door_locked)
 
 
+## Un obiettivo riuscito che riguardava un altro abitante gli fa bene (GoalTriggers.comfort).
+func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
+	if event == GoalBook.Event.ACHIEVED and minds.has(goal.about):
+		GoalTriggers.comfort(mind.goals.definitions.get(goal.goal_id), goal, mind.npc_id, minds[goal.about], GameClock.time.total_hours)
+
+
 func make_context() -> WorldContext:
 	var ctx := WorldContext.new()
 	ctx.day = GameClock.time.day()
@@ -166,6 +173,8 @@ func make_context() -> WorldContext:
 	ctx.places = places
 	ctx.households = households
 	ctx.items = items
+	for id: StringName in minds:
+		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id

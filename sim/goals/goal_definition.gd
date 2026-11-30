@@ -24,6 +24,32 @@ extends Resource
 ## Se da 0 a 6, rinasce da solo ogni settimana in quel giorno (0 = lunedì): la cena
 ## speciale del sabato si prepara dal venerdì. -1 = mai (gli altri inneschi: PR O3).
 @export_range(-1, 6) var repeat_weekday: int = -1
+## Punti di umore per la persona di cui parla l'obiettivo, quando riesce (la visita
+## di Don Livio a chi sta male). 0 = non riguarda nessuno.
+@export var about_mood: float = 0.0
+
+@export_group("Quando nasce da solo")
+## Se vero l'NPC se lo dà da solo quando valgono TUTTE le condizioni qui sotto
+## (quelle lasciate vuote non contano). Vedi GoalTriggers.
+@export var auto: bool = false
+## Stagioni in cui può nascere (&"autunno"...). Vuoto = tutte.
+@export var seasons: Array[StringName] = []
+## Serve un carattere così: asse della Personality (&"curiosity"...) e valore minimo.
+@export var min_trait: StringName = &""
+@export var min_trait_value: float = 60.0
+## Serve un ricordo fresco con questo verbo (e, se indicato, questo oggetto):
+## aver saltato la mungitura fa venire voglia di rimettersi in pari.
+@export var remembers_verb: StringName = &""
+@export var remembers_object: StringName = &""
+## Se > 0: nasce quando nello stesso luogo c'è qualcuno con l'umore sotto questa
+## soglia. L'obiettivo parla di lui (Goal.about, "{chi}" nei testi).
+@export var sees_sad_below: float = 0.0
+## Probabilità che gli venga in mente, tirata una volta al giorno (1 = subito).
+@export_range(0, 1) var daily_chance: float = 1.0
+## Giorni di pausa prima di poterlo ricominciare.
+@export var cooldown_days: int = 7
+## Se vero lo fa una volta sola in tutta la partita.
+@export var once: bool = false
 
 
 static func create(p_id: StringName, p_label: String, p_steps: Array[GoalStep], p_deadline_days: int = 7, p_importance: float = 0.5) -> GoalDefinition:

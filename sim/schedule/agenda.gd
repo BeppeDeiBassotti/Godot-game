@@ -7,7 +7,8 @@ extends RefCounted
 ##   id, label, actions (id delle azioni che valgono, la principale per prima),
 ##   start (ore di gioco totali), duration, tolerance, importance, done (ore già
 ##   dedicate), started_at (-1 = mai), outcome (nome di Outcome), day; per i passi
-##   di un obiettivo anche goal (id dell'obiettivo) e goal_main (falso = ripiego).
+##   di un obiettivo anche goal (id dell'obiettivo), goal_main (falso = ripiego) e,
+##   se il passo si fa in un luogo preciso, place.
 ## Le voci si possono anche aggiungere a mano con add(): un appuntamento preso
 ## parlando, un favore promesso (gradini futuri: obiettivi e intenzioni sociali).
 
@@ -149,6 +150,16 @@ func _latest_due_start(now: float) -> float:
 		if is_open(e) and now >= float(e["start"]) and now < deadline(e):
 			latest = maxf(latest, float(e["start"]))
 	return latest
+
+
+## Il luogo imposto dalla voce aperta che chiama `action_id` adesso (&"" se nessuno):
+## "la visita di oggi è a casa di Ottavio", qualunque luogo l'azione sceglierebbe da sé.
+func place_for(action_id: StringName, now: float) -> StringName:
+	for e in entries:
+		if e.has("place") and (e["actions"] as Array).has(String(action_id)) and is_open(e) \
+				and now >= float(e["start"]) - LEAD_HOURS and now < deadline(e):
+			return StringName(e["place"])
+	return &""
 
 
 ## Vero se `action_id` è l'azione di un impegno aperto in questa finestra.

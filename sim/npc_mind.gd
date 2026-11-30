@@ -363,6 +363,8 @@ func _current_is_finished() -> bool:
 func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 	current = action
 	current_target = action.choose_target(self, ctx) if action != null else &""
+	if action != null and agenda.place_for(action.id, ctx.total_hours()) != &"":
+		current_target = agenda.place_for(action.id, ctx.total_hours())  # la voce dice dove
 	current_elapsed = 0.0
 	current_total = 0.0
 	_started = false
@@ -380,6 +382,9 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	for a in actions:
 		var s := a.score(self, ctx)
 		var pull := agenda.pull(a.id, now)
+		var forced := agenda.place_for(a.id, now)
+		if forced != &"" and (ctx.is_shut_out(npc_id, forced) or is_shut_out_of(forced, now)):
+			pull = 0.0  # la porta di quella casa è chiusa: oggi niente
 		if pull > 0.0 and a.is_available(self, ctx) and not _is_rested_for(a):
 			s = maxf(s, pull)
 			top_committed = maxf(top_committed, s)

@@ -13,7 +13,7 @@ Decisioni dell'utente (30/11/2026):
 | Orizzonte | Dove vive nel codice | Stato |
 | --- | --- | --- |
 | Breve | Utility AI e agenda (`NpcMind.choose_action`, `Agenda`) | fatto (PR #46) |
-| Medio | `GoalDefinition` + `Goal` + `GoalBook` in `sim/goals/` | O1 e O2 fatti, O3 e O4 da fare |
+| Medio | `GoalDefinition` + `Goal` + `GoalBook` in `sim/goals/` | O1, O2 e O3 fatti, O4 da fare |
 | Lungo | `NpcDefinition.life_goal`, una frase per NPC | scritto e visibile in F3; nei dialoghi con O4 |
 
 ---
@@ -68,8 +68,9 @@ Si parte con le ricette. Se un giorno serviranno piani che nessuno ha scritto, i
 | `deadline_days` | 5 (oltre, l'obiettivo fallisce) |
 | `importance` | 0.6 (passa alle voci d'agenda) |
 | `reward_mood`, `fail_mood` | +15, −20 |
-| `triggers` | quando nasce: stagione, giorno, ricordo (`remembers_verb`), bisogno basso, carattere |
-| `cooldown_days` | 20 (non lo rifà subito) |
+| `auto` + condizioni | quando nasce da solo: `seasons`, `repeat_weekday`, `remembers_verb` / `remembers_object`, `sees_sad_below` (qualcuno giù di morale nello stesso luogo), `min_trait`, `daily_chance`; tutte quelle scritte devono valere |
+| `cooldown_days`, `once` | pausa prima di rifarlo, o una volta sola |
+| `about_mood` | umore dato alla persona di cui parla, se riesce |
 
 **`GoalStep`** (`Resource`): un passo.
 
@@ -137,7 +138,7 @@ Bastano attività e animazioni che ci sono. Mancano due oggetti (`chiodi`, `stat
 | --- | --- | --- |
 | **O1** (fatta) | `GoalDefinition`, `GoalStep`, `Goal`, `GoalBook` con test; campo `goal` nell'agenda; righe "obiettivo" e "scopo di vita" in F3; primo obiettivo: la legna per l'inverno di Ernesto | Ernesto va nel bosco e poi spacca la legna nei buchi liberi della giornata, e in F3 si legge a che passo è |
 | **O2** (fatta) | passi che chiedono, consumano e danno oggetti (`needs_item`, `uses_up`, `gives_item`), ripieghi, obiettivo fermo (`BLOCKED`, con umore e ricordo `stuck_on`), passi da una volta al giorno (`once_a_day`), obiettivi che rinascono ogni settimana (`repeat_weekday`); "Legna per l'inverno" e "Cena speciale del sabato"; agenda e obiettivi escono da `npc_mind.gd` in `sim/mind_planning.gd` | Ernesto fa legna per tre giorni di fila, la spacca e poi smette; Rosa il venerdì ritira le provviste e il sabato cucina |
-| **O3** | nascita dagli inneschi (stagione, ricordi, umore altrui), scadenza, fallimento con umore e ricordo | gli obiettivi nascono da soli e possono andare male |
+| **O3** (fatta) | nascita dagli inneschi (`GoalDefinition.auto` con `seasons`, `min_trait`, `remembers_verb`, `sees_sad_below`, `daily_chance`, `cooldown_days`, `once`, guardati da `GoalTriggers`); obiettivi che parlano di qualcuno (`Goal.about`, passi a casa sua, `about_mood` per lui); scadenza e fallimento con umore e ricordo; "Stare vicino a chi sta male" (Don Livio), "Fotografare i larici" (Giulia), "Rimettersi in pari con le bestie" (Ottavio) | gli obiettivi nascono da soli e possono andare male |
 | **O4** | frasi ("cosa fai?", scopo di vita), aiutare e ostacolare (portare l'oggetto che manca dà affetto; rubarlo blocca), **favori chiesti dal giocatore** (`NpcMind.give_goal()`, solo con abbastanza fiducia), obiettivo fallito raccontato o taciuto secondo il carattere | il giocatore entra nella settimana di un NPC |
 
 O1 e O2 toccano `sim/npc_mind.gd` e `sim/schedule/agenda.gd`: una PR alla volta. `npc_mind.gd` è già a 430 righe: con O1 l'agenda e gli obiettivi escono in un aiutante (`sim/mind_planning.gd`).
