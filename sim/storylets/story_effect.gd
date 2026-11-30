@@ -17,7 +17,10 @@ const FORGIVE := &"forgive"
 ## `role` dice una battuta ad alta voce: situazione di frasario `verb` (facoltativa),
 ## battuta di ripiego `text`, con `{chi}` = `other`.
 const SAY := &"say"
-const KINDS: Array[StringName] = [REMEMBER, MOOD, SOUND, TELL_OFF, FORGIVE, SAY]
+## `role` invita tutto il paese: stesso impegno (`verb` = id, `text` = nome) nell'agenda
+## di chi ci sta, oggi dalle `hour` per `hours` ore (SocialIntentions.gather).
+const GATHER := &"gather"
+const KINDS: Array[StringName] = [REMEMBER, MOOD, SOUND, TELL_OFF, FORGIVE, SAY, GATHER]
 ## A chi tocca un ricordo o l'umore: tutti, chi è nel luogo di `role` (senza i
 ## protagonisti), oppure solo `role`.
 const ALL := &"all"
@@ -48,6 +51,8 @@ const TAKES_SIDES := 0.5
 ## I testimoni prendono le parti: chi ce l'ha con `object` vede la cosa al contrario.
 @export var sides: bool = false
 @export var text: String
+@export var hour: float = 18.0
+@export var hours: float = 1.5
 
 
 func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array[Dictionary]:
@@ -80,6 +85,9 @@ func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array
 		FORGIVE:
 			if doer != null and target != &"":
 				SocialIntentions.forgive(doer, target)
+		GATHER:
+			if doer != null:
+				SocialIntentions.gather(minds, doer.npc_id, verb, text, (ctx.day - 1) * 24.0 + hour, hours)
 		SAY:
 			if doer != null:
 				return [{"kind": String(SAY), "npc": String(doer.npc_id), "situation": String(verb), "text": text, "about": String(target)}]

@@ -118,7 +118,7 @@ Secondo `docs/ARCHITETTURA.md`: regole in `sim/`, salvabili, senza nodi; l'autol
 | **R1** (fatta) | `VillagePulse` e stato piatto/vivo/teso nel regista, salvabile; riga in F3. Nessun evento | F3 dice com'è il paese, e il numero si muove se rubi o insulti |
 | **R2** (fatta) | Storylet dichiarativi (condizioni, ruoli, effetti, tipo), scelta pesata e riposo; `tools/build_storylets.gd`; primo evento: **la campana** | In una notte di nebbia la campana suona e il giorno dopo ne parlano |
 | **R3** (fatta) | Eventi tra due persone: **lite in piazza** con testimoni che prendono le parti; **una giornata buona** quando il paese è teso | Una lite pubblica nata da un rancore vero; il paese che si ricuce |
-| **R4** | Impegni comuni: **la castagnata**, con chi va e chi no secondo la stima, invito al giocatore | Sabato sera sono tutti (o quasi) all'osteria |
+| **R4** (fatta) | Impegni comuni: **la castagnata**, con chi va e chi no secondo la stima, invito al giocatore | Sabato sera sono tutti (o quasi) all'osteria |
 | **R5** | Eventi che danno un obiettivo: **Ginevra sparisce** (ricerca, aiuti, sospetti); le azioni del giocatore contano nel polso; fatti degli eventi nel dialogo | Ottavio cerca la capra per il paese e guarda storto qualcuno |
 
 Ogni PR ha i suoi test. In più una prova di paese di quattro settimane (`test_village_events.gd`): un evento ogni due o tre giorni in media, mai due insieme, la tensione non scappa in alto, la stima media non crolla, l'agenda resta rispettata almeno al 70%.

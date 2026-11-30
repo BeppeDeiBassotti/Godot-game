@@ -10,7 +10,7 @@ const K := Storylet.Kind
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute("res://data/storylets")
-	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola()]:
+	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola(), castagnata()]:
 		var err := ResourceSaver.save(s, "res://data/storylets/%s.tres" % s.id)
 		print("%s: %s" % [s.id, "ok" if err == OK else "ERRORE %d" % err])
 	quit()
@@ -74,6 +74,22 @@ func buona_parola() -> Storylet:
 		forgive(&"chi", &"con_chi"),
 		remember(&"paciere", &"calmed", &"con_chi", &"", 12.0, &"", 0.0, E.ROLE, &"chi"),
 		mood(3.0, &"", 0.0, E.ROLE, &"chi"),
+	]
+	return s
+
+
+## Un sabato d'autunno chi è più di compagnia (Rosa) organizza la castagnata: la sera
+## tutti hanno lo stesso impegno all'osteria, tranne chi è in rotta con lei o ha già da
+## fare. Chi c'è torna a casa con un bel ricordo degli altri. Più probabile se il paese
+## è teso: è il modo di ricucire.
+func castagnata() -> Storylet:
+	var s := story(&"castagnata", "La castagnata", K.UNITES, 0.6, 13.0, 30.0)
+	s.roles = [&"chi"]
+	s.conditions = [seasons([&"autunno"]), weekdays([5]), hours(8.0, 12.0), trait_between(&"chi", &"sociability", 80.0, 100.0)]
+	s.effects = [
+		say(&"chi", &"", &"evento_castagnata", "Stasera castagne e vino nuovo all'osteria. Siete tutti invitati!"),
+		gather(&"chi", &"castagnata", "Castagnata all'osteria", 19.0, 1.5),
+		remember(&"chi", &"invites_all", &"castagnata", &"osteria", 8.0),
 	]
 	return s
 
@@ -194,6 +210,17 @@ func forgive(role: StringName, other: StringName) -> StoryEffect:
 func witnessed(subject: StringName, verb: StringName, object: StringName, weight: float, sides: bool) -> StoryEffect:
 	var e := remember(subject, verb, object, &"", weight, &"", 0.0, E.WITNESSES, subject)
 	e.sides = sides
+	return e
+
+
+func gather(role: StringName, event: StringName, label: String, hour: float, lasting: float) -> StoryEffect:
+	var e := E.new()
+	e.kind = E.GATHER
+	e.role = role
+	e.verb = event
+	e.text = label
+	e.hour = hour
+	e.hours = lasting
 	return e
 
 

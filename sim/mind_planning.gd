@@ -41,6 +41,7 @@ static func close_commitments(mind: NpcMind, ctx: WorldContext) -> void:
 	var now := ctx.total_hours()
 	SocialIntentions.note_company(mind, ctx)
 	for e in mind.agenda.resolve(now):
+		SocialIntentions.after_gathering(mind, e, now)
 		var importance: float = e["importance"]
 		mind.agent.add_mood(Agenda.mood_effect(e))
 		var purpose: Need = mind.needs.get(&"scopo")

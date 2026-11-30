@@ -47,6 +47,7 @@ const VERBS := {
 	&"made_a_scene": "{s} ha fatto una scenata a {o} davanti a tutti{luogo}",
 	&"treated": "{s} ha offerto da bere a tutti{luogo}",
 	&"calmed": "{s} ha messo una buona parola per {o}",
+	&"invites_all": "stasera da {s} c'è la {o}: sono invitati tutti",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
 }
 
