@@ -61,6 +61,7 @@ class Style:
 	ruined: bool = False
 	cellar: bool = False  # cantina chiusa nel sottoscala (scala vuota sotto, con la porta)
 	glass: bool = True
+	open_window: bool = True  # una finestra del piano terra apribile (ingresso alternativo)
 	windows: dict = field(default_factory=lambda: {"front": 2, "back": 1, "left": 1, "right": 1})
 	upper_windows: dict = field(default_factory=lambda: {"back": 1, "left": 1, "right": 1})
 
@@ -85,6 +86,8 @@ class House:
 		self.glass = Mesh()  # vetri a parte, così il materiale trasparente resta separato
 		# porte d'ingresso apribili: cardine, assi del muro, misure e colore dell'anta
 		self.doors: list[dict] = []
+		# finestre che si aprono e si scavalcano (world/finestra.gd): ingresso alternativo
+		self.windows: list[dict] = []
 		self.cellar: dict = {}
 		# contenitori apribili: {"kind", "pos" (x, y, z), "rot" (radianti attorno a Y)}
 		self.contenitori: list[dict] = []
@@ -172,16 +175,28 @@ class House:
 				u = add(mul(wall.u, math.cos(0.5)), (0, -math.sin(0.5), 0))
 				self.vis.obox(wall.point(o.s1 + w / 2 + 0.1, cy - 0.15, 0.06), u, _perp(u, wall.n), w / 2, h, 0.04, st.shutter_mat)
 			return
-		# vetro e telaio a croce
-		if st.glass:
-			self.glass.obox(wall.point(cs, cy, mid), wall.u, UP, w, h, 0.02, GLASS)
-		self.vis.obox(wall.point(cs, cy, mid), wall.u, UP, 0.05, h, 0.06, "legno_scuro")
-		self.vis.obox(wall.point(cs, cy + h * 0.1, mid), wall.u, UP, w, 0.05, 0.06, "legno_scuro")
+		if o.kind == "finestra_apribile":
+			# l'anta (vetro e telaio) è un nodo a parte che si apre verso l'interno:
+			# qui si annota solo il cardine, come per la porta
+			self.windows.append({
+				"hinge": wall.point(o.s0 + 0.02, o.y0 + 0.01, -t / 2 - 0.03),
+				"u": wall.u, "n": wall.n,
+				"width": w - 0.04, "height": h - 0.02, "mat": "legno_scuro",
+			})
+		else:
+			self._glazing(wall, o, cs, cy, mid, w, h)
 		# scuri aperti contro il muro
 		if st.shutter_mat:
 			for s in (o.s0 - fw - w / 4, o.s1 + fw + w / 4):
 				self.vis.obox(wall.point(s, cy, 0.05), wall.u, UP, w / 2, h, 0.04, st.shutter_mat)
 				self.vis.obox(wall.point(s, cy, 0.08), wall.u, UP, w / 2 - 0.08, 0.04, 0.02, "legno_scuro")
+
+	def _glazing(self, wall: Wall, o: Opening, cs: float, cy: float, mid: float, w: float, h: float) -> None:
+		# vetro e telaio a croce
+		if self.st.glass:
+			self.glass.obox(wall.point(cs, cy, mid), wall.u, UP, w, h, 0.02, GLASS)
+		self.vis.obox(wall.point(cs, cy, mid), wall.u, UP, 0.05, h, 0.06, "legno_scuro")
+		self.vis.obox(wall.point(cs, cy + h * 0.1, mid), wall.u, UP, w, 0.05, 0.06, "legno_scuro")
 
 	def door(self, wall: Wall, o: Opening, leaf_mat: str | None = None) -> None:
 		st = self.st
@@ -244,6 +259,15 @@ class House:
 		# la scala non deve finire contro una finestra laterale
 		stair_wall = "left" if st.stair_side < 0 else "right"
 		ground_ops[stair_wall] = [o for o in ground_ops[stair_wall] if not self._under_stair(stair_wall, o)]
+		# una finestra del piano terra si apre e si scavalca: l'ingresso alternativo
+		# (prima sul retro, poi sui fianchi; mai la casa in rovina, che ha le assi inchiodate)
+		if st.open_window and not st.ruined:
+			for side in ("back", "left", "right"):
+				ops = [o for o in ground_ops[side] if o.kind == "finestra"]
+				if ops:
+					o = ops[0]
+					ground_ops[side][ground_ops[side].index(o)] = Opening(o.s0, o.s1, o.y0, o.y1, "finestra_apribile")
+					break
 
 		# muri
 		for side, wall in self.walls.items():

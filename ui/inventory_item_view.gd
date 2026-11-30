@@ -61,7 +61,7 @@ static func make_cell(item: ItemInstance, slot: StringName = &"", selected := fa
 		if selected:
 			style.border_color = Color.WHITE
 			style.set_border_width_all(3)
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var st := style.duplicate() as StyleBoxFlat
 		if state == "hover" and item != null:
 			st.bg_color = style.bg_color.lightened(0.15)

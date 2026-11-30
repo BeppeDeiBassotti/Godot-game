@@ -161,12 +161,12 @@ func _frame(node: Node) -> void:
 		var b := local * m.get_aabb()
 		box = b if first else box.merge(b)
 		first = false
-	var size := maxf(box.get_longest_axis_size(), 0.05)
+	var extent := maxf(box.get_longest_axis_size(), 0.05)
 	if node is Node3D:
 		(node as Node3D).position = -box.get_center()
-	_distance = size * 2.2
-	_min_distance = size * 0.8
-	_max_distance = size * 6.0
+	_distance = extent * 2.2
+	_min_distance = extent * 0.8
+	_max_distance = extent * 6.0
 
 
 func _on_view_input(event: InputEvent) -> void:

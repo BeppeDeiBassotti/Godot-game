@@ -1,4 +1,4 @@
-[gd_scene load_steps=69 format=3]
+[gd_scene load_steps=80 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -27,35 +27,41 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_giocatore_0.glb" id="25_casa_giocatore_0"]
 [ext_resource type="PackedScene" path="res://world/contenitori/credenza.tscn" id="26_credenza"]
 [ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_rosa_0.glb" id="27_casa_rosa_0"]
-[ext_resource type="PackedScene" path="res://world/contenitori/baule.tscn" id="28_baule"]
-[ext_resource type="PackedScene" path="res://world/contenitori/comodino.tscn" id="29_comodino"]
-[ext_resource type="PackedScene" path="res://world/contenitori/frigo.tscn" id="30_frigo"]
-[ext_resource type="Script" path="res://world/stufa.gd" id="31_stufa"]
-[ext_resource type="Script" path="res://world/luci_casa.gd" id="32_luci_casa"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ottavio_0.glb" id="33_casa_ottavio_0"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/osteria_0.glb" id="34_osteria_0"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_giulia_0.glb" id="35_casa_giulia_0"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/chiesa_0.glb" id="36_chiesa_0"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_don_livio_0.glb" id="37_casa_don_livio_0"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ernesto_0.glb" id="38_casa_ernesto_0"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ernesto_cantina.glb" id="39_casa_ernesto_cantina"]
-[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ernesto_botola.glb" id="40_casa_ernesto_botola"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/cascina.glb" id="41_cascina"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/recinto_pascolo.glb" id="42_recinto_pascolo"]
-[ext_resource type="Script" path="res://world/postazione.gd" id="43_postazione"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_alto.glb" id="44_abete_alto"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_basso.glb" id="45_abete_basso"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/betulla.glb" id="46_betulla"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/faggio.glb" id="47_faggio"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/castagno.glb" id="48_castagno"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/quercia.glb" id="49_quercia"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/pioppo.glb" id="50_pioppo"]
-[ext_resource type="Script" path="res://world/navigazione.gd" id="51_navigazione"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/terreno.glb" id="52_terreno"]
-[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="53_fontana"]
-[ext_resource type="Script" path="res://world/getti_fontana.gd" id="54_getti_fontana"]
-[ext_resource type="Script" path="res://world/pineta.gd" id="55_pineta"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="56_montagne"]
+[ext_resource type="Script" path="res://world/finestra.gd" id="28_finestra"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_rosa_finestra_0.glb" id="29_casa_rosa_finestra_0"]
+[ext_resource type="PackedScene" path="res://world/contenitori/baule.tscn" id="30_baule"]
+[ext_resource type="PackedScene" path="res://world/contenitori/comodino.tscn" id="31_comodino"]
+[ext_resource type="PackedScene" path="res://world/contenitori/frigo.tscn" id="32_frigo"]
+[ext_resource type="Script" path="res://world/stufa.gd" id="33_stufa"]
+[ext_resource type="Script" path="res://world/luci_casa.gd" id="34_luci_casa"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ottavio_0.glb" id="35_casa_ottavio_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ottavio_finestra_0.glb" id="36_casa_ottavio_finestra_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/osteria_0.glb" id="37_osteria_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_giulia_0.glb" id="38_casa_giulia_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_giulia_finestra_0.glb" id="39_casa_giulia_finestra_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/chiesa_0.glb" id="40_chiesa_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_don_livio_0.glb" id="41_casa_don_livio_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_don_livio_finestra_0.glb" id="42_casa_don_livio_finestra_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ernesto_0.glb" id="43_casa_ernesto_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ernesto_finestra_0.glb" id="44_casa_ernesto_finestra_0"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ernesto_cantina.glb" id="45_casa_ernesto_cantina"]
+[ext_resource type="PackedScene" path="res://assets/modelli/porte/casa_ernesto_botola.glb" id="46_casa_ernesto_botola"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/cascina.glb" id="47_cascina"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/recinto_pascolo.glb" id="48_recinto_pascolo"]
+[ext_resource type="Script" path="res://world/postazione.gd" id="49_postazione"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_alto.glb" id="50_abete_alto"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/abete_basso.glb" id="51_abete_basso"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/betulla.glb" id="52_betulla"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/faggio.glb" id="53_faggio"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/castagno.glb" id="54_castagno"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/quercia.glb" id="55_quercia"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/pioppo.glb" id="56_pioppo"]
+[ext_resource type="Script" path="res://world/navigazione.gd" id="57_navigazione"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/terreno.glb" id="58_terreno"]
+[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="59_fontana"]
+[ext_resource type="Script" path="res://world/getti_fontana.gd" id="60_getti_fontana"]
+[ext_resource type="Script" path="res://world/pineta.gd" id="61_pineta"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="62_montagne"]
 
 [sub_resource type="BoxShape3D" id="forma_porta_casa_giocatore"]
 size = Vector3(0.940, 2.080, 0.06)
@@ -63,11 +69,17 @@ size = Vector3(0.940, 2.080, 0.06)
 [sub_resource type="BoxShape3D" id="forma_porta_casa_rosa"]
 size = Vector3(0.940, 2.080, 0.06)
 
+[sub_resource type="BoxShape3D" id="forma_finestra_casa_rosa"]
+size = Vector3(0.760, 0.980, 0.06)
+
 [sub_resource type="BoxShape3D" id="forma_stufa"]
 size = Vector3(0.66, 0.9, 0.66)
 
 [sub_resource type="BoxShape3D" id="forma_porta_casa_ottavio"]
 size = Vector3(0.940, 2.080, 0.06)
+
+[sub_resource type="BoxShape3D" id="forma_finestra_casa_ottavio"]
+size = Vector3(0.760, 0.980, 0.06)
 
 [sub_resource type="BoxShape3D" id="forma_porta_osteria"]
 size = Vector3(0.940, 2.080, 0.06)
@@ -75,14 +87,23 @@ size = Vector3(0.940, 2.080, 0.06)
 [sub_resource type="BoxShape3D" id="forma_porta_casa_giulia"]
 size = Vector3(0.940, 2.080, 0.06)
 
+[sub_resource type="BoxShape3D" id="forma_finestra_casa_giulia"]
+size = Vector3(0.760, 0.980, 0.06)
+
 [sub_resource type="BoxShape3D" id="forma_porta_chiesa"]
 size = Vector3(1.440, 2.780, 0.06)
 
 [sub_resource type="BoxShape3D" id="forma_porta_casa_don_livio"]
 size = Vector3(0.940, 2.080, 0.06)
 
+[sub_resource type="BoxShape3D" id="forma_finestra_casa_don_livio"]
+size = Vector3(0.760, 0.980, 0.06)
+
 [sub_resource type="BoxShape3D" id="forma_porta_casa_ernesto"]
 size = Vector3(0.940, 2.080, 0.06)
+
+[sub_resource type="BoxShape3D" id="forma_finestra_casa_ernesto"]
+size = Vector3(0.760, 0.980, 0.06)
 
 [sub_resource type="BoxShape3D" id="forma_cantina_ernesto"]
 size = Vector3(0.680, 1.880, 0.06)
@@ -104,25 +125,25 @@ filter_baking_aabb = AABB(-100, -10, -90, 175, 60, 175)
 
 [node name="Navigazione" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("navmesh")
-script = ExtResource("51_navigazione")
+script = ExtResource("57_navigazione")
 
-[node name="Terreno" parent="Navigazione" instance=ExtResource("52_terreno")]
+[node name="Terreno" parent="Navigazione" instance=ExtResource("58_terreno")]
 
-[node name="Fontana" parent="Navigazione" instance=ExtResource("53_fontana")]
+[node name="Fontana" parent="Navigazione" instance=ExtResource("59_fontana")]
 
 [node name="Getti" type="Node3D" parent="Navigazione/Fontana"]
-script = ExtResource("54_getti_fontana")
+script = ExtResource("60_getti_fontana")
 
 [node name="Case" type="Node3D" parent="Navigazione"]
 
 [node name="Arredo" type="Node3D" parent="Navigazione"]
 
 [node name="Pineta" type="Node3D" parent="Navigazione"]
-script = ExtResource("55_pineta")
-tree_scenes = Array[PackedScene]([ExtResource("44_abete_alto"), ExtResource("18_abete_medio"), ExtResource("45_abete_basso"), ExtResource("17_larice"), ExtResource("46_betulla"), ExtResource("47_faggio"), ExtResource("48_castagno"), ExtResource("49_quercia"), ExtResource("50_pioppo")])
+script = ExtResource("61_pineta")
+tree_scenes = Array[PackedScene]([ExtResource("50_abete_alto"), ExtResource("18_abete_medio"), ExtResource("51_abete_basso"), ExtResource("17_larice"), ExtResource("52_betulla"), ExtResource("53_faggio"), ExtResource("54_castagno"), ExtResource("55_quercia"), ExtResource("56_pioppo")])
 layout_json = "res://data/terreno/valle.json"
 
-[node name="Montagne" parent="." instance=ExtResource("56_montagne")]
+[node name="Montagne" parent="." instance=ExtResource("62_montagne")]
 
 [node name="Luoghi" type="Node3D" parent="."]
 
@@ -540,21 +561,37 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.470, 1.040, 0)
 shape = SubResource("forma_porta_casa_rosa")
 
-[node name="baule_rosa" parent="Navigazione/Contenitori" instance=ExtResource("28_baule")]
+[node name="finestra_casa_rosa" type="AnimatableBody3D" parent="Porte"]
+transform = Transform3D(0.3746, -0.0000, 0.9272, 0.0000, 1.0000, 0.0000, -0.9272, 0.0000, 0.3746, 19.375, 1.010, 9.424)
+script = ExtResource("28_finestra")
+door_id = &"finestra_casa_rosa"
+open_angle_deg = 100.0
+display_name = "Finestra"
+place_id = &"casa_rosa"
+npc_auto_open = false
+
+[node name="Anta" parent="Porte/finestra_casa_rosa" instance=ExtResource("29_casa_rosa_finestra_0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="Porte/finestra_casa_rosa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
+shape = SubResource("forma_finestra_casa_rosa")
+
+[node name="baule_rosa" parent="Navigazione/Contenitori" instance=ExtResource("30_baule")]
 transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 18.404, 2.900, 4.901)
 container_id = &"baule_rosa"
 owner_id = &"rosa"
 place_id = &"casa_rosa"
 content_ids = Array[StringName]([&"cassa_osteria"])
 
-[node name="comodino_rosa" parent="Navigazione/Contenitori" instance=ExtResource("29_comodino")]
+[node name="comodino_rosa" parent="Navigazione/Contenitori" instance=ExtResource("31_comodino")]
 transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 20.165, 2.900, 6.497)
 container_id = &"comodino_rosa"
 owner_id = &"rosa"
 place_id = &"casa_rosa"
 content_ids = Array[StringName]([&"offerta_societa"])
 
-[node name="frigo_rosa" parent="Navigazione/Contenitori" instance=ExtResource("30_frigo")]
+[node name="frigo_rosa" parent="Navigazione/Contenitori" instance=ExtResource("32_frigo")]
 transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 19.124, 0.000, 8.805)
 container_id = &"frigo_rosa"
 owner_id = &"rosa"
@@ -570,14 +607,14 @@ content_ids = Array[StringName]([&"lettere_altrui", &"chiave_casa_rosa"])
 
 [node name="stufa_casa_rosa" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 20.342, 0.000, 5.576)
-script = ExtResource("31_stufa")
+script = ExtResource("33_stufa")
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_casa_rosa"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("forma_stufa")
 
 [node name="Finestre" type="Node" parent="Navigazione/Case/casa_rosa"]
-script = ExtResource("32_luci_casa")
+script = ExtResource("34_luci_casa")
 house_id = &"casa_rosa"
 
 [node name="porta_casa_ottavio" type="AnimatableBody3D" parent="Porte"]
@@ -588,21 +625,37 @@ open_angle_deg = 95.0
 display_name = "Porta"
 lock_id = &"casa_ottavio"
 
-[node name="Anta" parent="Porte/porta_casa_ottavio" instance=ExtResource("33_casa_ottavio_0")]
+[node name="Anta" parent="Porte/porta_casa_ottavio" instance=ExtResource("35_casa_ottavio_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/porta_casa_ottavio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.470, 1.040, 0)
 shape = SubResource("forma_porta_casa_ottavio")
 
-[node name="baule_ottavio" parent="Navigazione/Contenitori" instance=ExtResource("28_baule")]
+[node name="finestra_casa_ottavio" type="AnimatableBody3D" parent="Porte"]
+transform = Transform3D(0.9994, -0.0000, -0.0349, 0.0000, 1.0000, -0.0000, 0.0349, 0.0000, 0.9994, 30.486, 1.010, 4.362)
+script = ExtResource("28_finestra")
+door_id = &"finestra_casa_ottavio"
+open_angle_deg = 100.0
+display_name = "Finestra"
+place_id = &"casa_ottavio"
+npc_auto_open = false
+
+[node name="Anta" parent="Porte/finestra_casa_ottavio" instance=ExtResource("36_casa_ottavio_finestra_0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="Porte/finestra_casa_ottavio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
+shape = SubResource("forma_finestra_casa_ottavio")
+
+[node name="baule_ottavio" parent="Navigazione/Contenitori" instance=ExtResource("30_baule")]
 transform = Transform3D(-0.0349, 0, -0.9994, 0, 1.0000, 0, 0.9994, 0, -0.0349, 32.088, 2.800, 3.772)
 container_id = &"baule_ottavio"
 owner_id = &"ottavio"
 place_id = &"casa_ottavio"
 content_ids = Array[StringName]([&"barattolo_monete", &"chiave_casa_ottavio", &"scatola_cartucce"])
 
-[node name="comodino_ottavio" parent="Navigazione/Contenitori" instance=ExtResource("29_comodino")]
+[node name="comodino_ottavio" parent="Navigazione/Contenitori" instance=ExtResource("31_comodino")]
 transform = Transform3D(-0.0349, 0, -0.9994, 0, 1.0000, 0, 0.9994, 0, -0.0349, 34.345, 2.800, 3.030)
 container_id = &"comodino_ottavio"
 owner_id = &"ottavio"
@@ -610,7 +663,7 @@ place_id = &"casa_ottavio"
 content_ids = Array[StringName]([&"foto_ginevra"])
 
 [node name="Finestre" type="Node" parent="Navigazione/Case/casa_ottavio"]
-script = ExtResource("32_luci_casa")
+script = ExtResource("34_luci_casa")
 house_id = &"casa_ottavio"
 
 [node name="porta_osteria" type="AnimatableBody3D" parent="Porte"]
@@ -621,7 +674,7 @@ open_angle_deg = 95.0
 display_name = "Porta"
 start_open = true
 
-[node name="Anta" parent="Porte/porta_osteria" instance=ExtResource("34_osteria_0")]
+[node name="Anta" parent="Porte/porta_osteria" instance=ExtResource("37_osteria_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/porta_osteria"]
@@ -630,7 +683,7 @@ shape = SubResource("forma_porta_osteria")
 
 [node name="stufa_osteria" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(0.2756, 0, -0.9613, 0, 1.0000, 0, 0.9613, 0, 0.2756, 20.354, 0.000, -9.738)
-script = ExtResource("31_stufa")
+script = ExtResource("33_stufa")
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_osteria"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
@@ -644,28 +697,44 @@ open_angle_deg = 95.0
 display_name = "Porta"
 lock_id = &"casa_giulia"
 
-[node name="Anta" parent="Porte/porta_casa_giulia" instance=ExtResource("35_casa_giulia_0")]
+[node name="Anta" parent="Porte/porta_casa_giulia" instance=ExtResource("38_casa_giulia_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/porta_casa_giulia"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.470, 1.040, 0)
 shape = SubResource("forma_porta_casa_giulia")
 
-[node name="baule_giulia" parent="Navigazione/Contenitori" instance=ExtResource("28_baule")]
+[node name="finestra_casa_giulia" type="AnimatableBody3D" parent="Porte"]
+transform = Transform3D(-0.8480, 0.0000, 0.5299, 0.0000, 1.0000, 0.0000, -0.5299, 0.0000, -0.8480, 11.766, 1.010, -18.112)
+script = ExtResource("28_finestra")
+door_id = &"finestra_casa_giulia"
+open_angle_deg = 100.0
+display_name = "Finestra"
+place_id = &"casa_giulia"
+npc_auto_open = false
+
+[node name="Anta" parent="Porte/finestra_casa_giulia" instance=ExtResource("39_casa_giulia_finestra_0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="Porte/finestra_casa_giulia"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
+shape = SubResource("forma_finestra_casa_giulia")
+
+[node name="baule_giulia" parent="Navigazione/Contenitori" instance=ExtResource("30_baule")]
 transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 12.146, 2.700, -14.815)
 container_id = &"baule_giulia"
 owner_id = &"giulia"
 place_id = &"casa_giulia"
 content_ids = Array[StringName]([&"cacciavite"])
 
-[node name="comodino_giulia" parent="Navigazione/Contenitori" instance=ExtResource("29_comodino")]
+[node name="comodino_giulia" parent="Navigazione/Contenitori" instance=ExtResource("31_comodino")]
 transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 12.633, 2.700, -17.140)
 container_id = &"comodino_giulia"
 owner_id = &"giulia"
 place_id = &"casa_giulia"
 content_ids = Array[StringName]([&"taccuino_giulia", &"foto_nonno"])
 
-[node name="frigo_giulia" parent="Navigazione/Contenitori" instance=ExtResource("30_frigo")]
+[node name="frigo_giulia" parent="Navigazione/Contenitori" instance=ExtResource("32_frigo")]
 transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 10.349, 0.000, -18.449)
 container_id = &"frigo_giulia"
 owner_id = &"giulia"
@@ -681,14 +750,14 @@ content_ids = Array[StringName]([&"lettera_licenziamento", &"chiave_casa_giulia"
 
 [node name="stufa_casa_giulia" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 13.317, 0.000, -16.500)
-script = ExtResource("31_stufa")
+script = ExtResource("33_stufa")
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_casa_giulia"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("forma_stufa")
 
 [node name="Finestre" type="Node" parent="Navigazione/Case/casa_giulia"]
-script = ExtResource("32_luci_casa")
+script = ExtResource("34_luci_casa")
 house_id = &"casa_giulia"
 
 [node name="porta_chiesa" type="AnimatableBody3D" parent="Porte"]
@@ -699,7 +768,7 @@ open_angle_deg = 95.0
 display_name = "Porta"
 start_open = true
 
-[node name="Anta" parent="Porte/porta_chiesa" instance=ExtResource("36_chiesa_0")]
+[node name="Anta" parent="Porte/porta_chiesa" instance=ExtResource("40_chiesa_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/porta_chiesa"]
@@ -714,28 +783,44 @@ open_angle_deg = 95.0
 display_name = "Porta"
 lock_id = &"casa_don_livio"
 
-[node name="Anta" parent="Porte/porta_casa_don_livio" instance=ExtResource("37_casa_don_livio_0")]
+[node name="Anta" parent="Porte/porta_casa_don_livio" instance=ExtResource("41_casa_don_livio_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/porta_casa_don_livio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.470, 1.040, 0)
 shape = SubResource("forma_porta_casa_don_livio")
 
-[node name="baule_don_livio" parent="Navigazione/Contenitori" instance=ExtResource("28_baule")]
+[node name="finestra_casa_don_livio" type="AnimatableBody3D" parent="Porte"]
+transform = Transform3D(-0.1736, 0.0000, -0.9848, 0.0000, 1.0000, 0.0000, 0.9848, 0.0000, -0.1736, -20.697, 1.010, -5.254)
+script = ExtResource("28_finestra")
+door_id = &"finestra_casa_don_livio"
+open_angle_deg = 100.0
+display_name = "Finestra"
+place_id = &"casa_don_livio"
+npc_auto_open = false
+
+[node name="Anta" parent="Porte/finestra_casa_don_livio" instance=ExtResource("42_casa_don_livio_finestra_0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="Porte/finestra_casa_don_livio"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
+shape = SubResource("forma_finestra_casa_don_livio")
+
+[node name="baule_don_livio" parent="Navigazione/Contenitori" instance=ExtResource("30_baule")]
 transform = Transform3D(0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, 0.1736, -17.973, 3.000, -5.758)
 container_id = &"baule_don_livio"
 owner_id = &"don_livio"
 place_id = &"casa_don_livio"
 content_ids = Array[StringName]([&"foto_seminario"])
 
-[node name="comodino_don_livio" parent="Navigazione/Contenitori" instance=ExtResource("29_comodino")]
+[node name="comodino_don_livio" parent="Navigazione/Contenitori" instance=ExtResource("31_comodino")]
 transform = Transform3D(0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, 0.1736, -20.312, 3.000, -5.338)
 container_id = &"comodino_don_livio"
 owner_id = &"don_livio"
 place_id = &"casa_don_livio"
 content_ids = Array[StringName]([&"diario_parroco"])
 
-[node name="frigo_don_livio" parent="Navigazione/Contenitori" instance=ExtResource("30_frigo")]
+[node name="frigo_don_livio" parent="Navigazione/Contenitori" instance=ExtResource("32_frigo")]
 transform = Transform3D(0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, 0.1736, -20.687, 0.000, -2.632)
 container_id = &"frigo_don_livio"
 owner_id = &"don_livio"
@@ -751,14 +836,14 @@ content_ids = Array[StringName]([&"busta_offerte", &"chiave_casa_don_livio"])
 
 [node name="stufa_casa_don_livio" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, 0.1736, -19.975, 0.000, -6.213)
-script = ExtResource("31_stufa")
+script = ExtResource("33_stufa")
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_casa_don_livio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("forma_stufa")
 
 [node name="Finestre" type="Node" parent="Navigazione/Case/casa_don_livio"]
-script = ExtResource("32_luci_casa")
+script = ExtResource("34_luci_casa")
 house_id = &"casa_don_livio"
 
 [node name="porta_casa_ernesto" type="AnimatableBody3D" parent="Porte"]
@@ -769,12 +854,28 @@ open_angle_deg = 95.0
 display_name = "Porta"
 lock_id = &"casa_ernesto"
 
-[node name="Anta" parent="Porte/porta_casa_ernesto" instance=ExtResource("38_casa_ernesto_0")]
+[node name="Anta" parent="Porte/porta_casa_ernesto" instance=ExtResource("43_casa_ernesto_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/porta_casa_ernesto"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.470, 1.040, 0)
 shape = SubResource("forma_porta_casa_ernesto")
+
+[node name="finestra_casa_ernesto" type="AnimatableBody3D" parent="Porte"]
+transform = Transform3D(0.5736, 0.0000, -0.8192, 0.0000, 1.0000, 0.0000, 0.8192, -0.0000, 0.5736, -17.498, 1.010, 11.788)
+script = ExtResource("28_finestra")
+door_id = &"finestra_casa_ernesto"
+open_angle_deg = 100.0
+display_name = "Finestra"
+place_id = &"casa_ernesto"
+npc_auto_open = false
+
+[node name="Anta" parent="Porte/finestra_casa_ernesto" instance=ExtResource("44_casa_ernesto_finestra_0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Forma" type="CollisionShape3D" parent="Porte/finestra_casa_ernesto"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
+shape = SubResource("forma_finestra_casa_ernesto")
 
 [node name="cantina_ernesto" type="AnimatableBody3D" parent="Porte"]
 transform = Transform3D(-0.5736, 0.0000, 0.8192, 0.0000, 1.0000, -0.0000, -0.8192, -0.0000, -0.5736, -15.236, 0.000, 13.476)
@@ -784,7 +885,7 @@ open_angle_deg = 100.0
 display_name = "Porta della cantina"
 lock_id = &"cantina_ernesto"
 
-[node name="Anta" parent="Porte/cantina_ernesto" instance=ExtResource("39_casa_ernesto_cantina")]
+[node name="Anta" parent="Porte/cantina_ernesto" instance=ExtResource("45_casa_ernesto_cantina")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/cantina_ernesto"]
@@ -801,28 +902,28 @@ lock_id = &"botola_ernesto"
 sealed = true
 sealed_text = "Chiusa con una catena e un lucchetto. Da sotto sale un'aria fredda."
 
-[node name="Anta" parent="Porte/botola_ernesto" instance=ExtResource("40_casa_ernesto_botola")]
+[node name="Anta" parent="Porte/botola_ernesto" instance=ExtResource("46_casa_ernesto_botola")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/botola_ernesto"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.350, 0.350, 0)
 shape = SubResource("forma_botola_ernesto")
 
-[node name="baule_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("28_baule")]
+[node name="baule_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("30_baule")]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -16.273, 2.800, 9.014)
 container_id = &"baule_ernesto"
 owner_id = &"ernesto"
 place_id = &"casa_ernesto"
 content_ids = Array[StringName]([&"rotolo_banconote", &"sega"])
 
-[node name="comodino_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("29_comodino")]
+[node name="comodino_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("31_comodino")]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -17.629, 2.800, 10.965)
 container_id = &"comodino_ernesto"
 owner_id = &"ernesto"
 place_id = &"casa_ernesto"
 content_ids = Array[StringName]([&"foto_squadra_1974", &"chiave_cantina_ernesto"])
 
-[node name="frigo_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("30_frigo")]
+[node name="frigo_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("32_frigo")]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -16.326, 0.000, 12.652)
 container_id = &"frigo_ernesto"
 owner_id = &"ernesto"
@@ -838,20 +939,20 @@ content_ids = Array[StringName]([&"coltello", &"lettera_ines", &"chiave_casa_ern
 
 [node name="stufa_casa_ernesto" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -18.009, 0.000, 10.108)
-script = ExtResource("31_stufa")
+script = ExtResource("33_stufa")
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_casa_ernesto"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 shape = SubResource("forma_stufa")
 
 [node name="Finestre" type="Node" parent="Navigazione/Case/casa_ernesto"]
-script = ExtResource("32_luci_casa")
+script = ExtResource("34_luci_casa")
 house_id = &"casa_ernesto"
 
-[node name="Cascina" parent="Navigazione/Arredo" instance=ExtResource("41_cascina")]
+[node name="Cascina" parent="Navigazione/Arredo" instance=ExtResource("47_cascina")]
 transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -62.000, 3.469, 40.000)
 
-[node name="RecintoPascolo" parent="Navigazione/Arredo" instance=ExtResource("42_recinto_pascolo")]
+[node name="RecintoPascolo" parent="Navigazione/Arredo" instance=ExtResource("48_recinto_pascolo")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -62.000, 3.469, 62.000)
 
 [node name="cascina" type="Marker3D" parent="Luoghi"]
@@ -1236,78 +1337,168 @@ place_id = &"casa_ernesto"
 
 [node name="casa_rosa_cucina_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 19.647, 0.000, 5.295)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"cucina"
 place_id = &"casa_rosa"
 
+[node name="casa_rosa_lavarsi_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.9272, 0, -0.3746, 0, 1.0000, 0, 0.3746, 0, 0.9272, 16.419, 2.900, 4.476)
+script = ExtResource("49_postazione")
+kind = &"lavarsi"
+place_id = &"casa_rosa"
+
+[node name="casa_ottavio_lavarsi_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.9994, 0, 0.0349, 0, 1.0000, 0, -0.0349, 0, -0.9994, 29.802, 2.800, 3.342)
+script = ExtResource("49_postazione")
+kind = &"lavarsi"
+place_id = &"casa_ottavio"
+
 [node name="casa_ottavio_mungere_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.0349, 0, -0.9994, 0, 1.0000, 0, 0.9994, 0, -0.0349, 32.711, 0.000, -5.462)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"mungere"
 place_id = &"stalla"
 
 [node name="osteria_dietro_banco_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.2756, 0, 0.9613, 0, 1.0000, 0, -0.9613, 0, -0.2756, 21.878, 0.000, -4.063)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"dietro_banco"
 place_id = &"osteria"
 
 [node name="osteria_cucina_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(0.2756, 0, -0.9613, 0, 1.0000, 0, 0.9613, 0, 0.2756, 20.648, 0.000, -6.285)
-script = ExtResource("43_postazione")
+transform = Transform3D(0.2756, 0, -0.9613, 0, 1.0000, 0, 0.9613, 0, 0.2756, 20.565, 0.000, -6.573)
+script = ExtResource("49_postazione")
 kind = &"cucina"
 place_id = &"osteria"
 
 [node name="osteria_carte_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.9613, 0, -0.2756, 0, 1.0000, 0, 0.2756, 0, -0.9613, 17.758, 0.000, -2.647)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"carte"
 place_id = &"osteria"
 
 [node name="osteria_carte_2" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.9613, 0, -0.2756, 0, 1.0000, 0, 0.2756, 0, -0.9613, 17.181, 0.000, -2.482)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"carte"
 place_id = &"osteria"
 
 [node name="osteria_carte_3" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.9613, 0, 0.2756, 0, 1.0000, 0, -0.2756, 0, 0.9613, 18.117, 0.000, -1.398)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"carte"
 place_id = &"osteria"
 
 [node name="osteria_carte_4" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.9613, 0, 0.2756, 0, 1.0000, 0, -0.2756, 0, 0.9613, 17.540, 0.000, -1.232)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"carte"
 place_id = &"osteria"
 
 [node name="casa_giulia_cucina_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 12.920, 0.000, -15.864)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"cucina"
 place_id = &"casa_giulia"
 
+[node name="casa_giulia_lavarsi_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.5299, 0, -0.8480, 0, 1.0000, 0, 0.8480, 0, -0.5299, 10.737, 2.700, -13.219)
+script = ExtResource("49_postazione")
+kind = &"lavarsi"
+place_id = &"casa_giulia"
+
+[node name="casa_giulia_scrivere_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.5299, 0, -0.8480, 0, 1.0000, 0, 0.8480, 0, -0.5299, 10.026, 0.000, -15.668)
+script = ExtResource("49_postazione")
+kind = &"scrivere"
+place_id = &"casa_giulia"
+
+[node name="casa_giulia_fotografare_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 11.112, 0.000, -21.180)
+script = ExtResource("49_postazione")
+kind = &"fotografare"
+place_id = &"casa_giulia"
+
 [node name="chiesa_altare_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(-0.7431, 0, -0.6691, 0, 1.0000, 0, 0.6691, 0, -0.7431, -17.632, 0.200, -19.582)
-script = ExtResource("43_postazione")
+transform = Transform3D(-0.7431, 0, -0.6691, 0, 1.0000, 0, 0.6691, 0, -0.7431, -17.498, 0.200, -19.433)
+script = ExtResource("49_postazione")
 kind = &"altare"
 place_id = &"chiesa"
 
 [node name="chiesa_campana_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.6691, 0, 0.7431, 0, 1.0000, 0, -0.7431, 0, -0.6691, -12.009, 0.000, -23.500)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"campana"
 place_id = &"chiesa"
 
 [node name="casa_don_livio_cucina_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, 0.1736, -19.236, 0.000, -6.083)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"cucina"
+place_id = &"casa_don_livio"
+
+[node name="casa_don_livio_lavarsi_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1.0000, 0, 0.1736, 0, 0.9848, -16.261, 3.000, -5.101)
+script = ExtResource("49_postazione")
+kind = &"lavarsi"
+place_id = &"casa_don_livio"
+
+[node name="casa_don_livio_leggere_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1.0000, 0, 0.9848, 0, -0.1736, -13.706, 0.000, -4.041)
+script = ExtResource("49_postazione")
+kind = &"leggere"
+place_id = &"casa_don_livio"
+
+[node name="casa_don_livio_leggere_2" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1.0000, 0, 0.1736, 0, 0.9848, -18.283, 0.000, -3.427)
+script = ExtResource("49_postazione")
+kind = &"leggere"
+place_id = &"casa_don_livio"
+
+[node name="casa_don_livio_zappare_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, 0.1736, -24.196, 0.000, -2.718)
+script = ExtResource("49_postazione")
+kind = &"zappare"
 place_id = &"casa_don_livio"
 
 [node name="casa_ernesto_cucina_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -17.395, 0.000, 9.678)
-script = ExtResource("43_postazione")
+script = ExtResource("49_postazione")
 kind = &"cucina"
 place_id = &"casa_ernesto"
+
+[node name="casa_ernesto_lavarsi_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1.0000, 0, -0.5736, 0, 0.8192, -14.761, 2.800, 8.383)
+script = ExtResource("49_postazione")
+kind = &"lavarsi"
+place_id = &"casa_ernesto"
+
+[node name="casa_ernesto_spaccare_legna_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.8192, 0, 0.5736, 0, 1.0000, 0, -0.5736, 0, 0.8192, -12.008, 0.000, 14.756)
+script = ExtResource("49_postazione")
+kind = &"spaccare_legna"
+place_id = &"casa_ernesto"
+
+[node name="casa_ernesto_intagliare_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -9.584, 0.000, 7.931)
+script = ExtResource("49_postazione")
+kind = &"intagliare"
+place_id = &"casa_ernesto"
+
+[node name="casa_ernesto_zappare_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -19.147, 0.000, 6.479)
+script = ExtResource("49_postazione")
+kind = &"zappare"
+place_id = &"casa_ernesto"
+
+[node name="casa_ernesto_zappare_2" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -17.836, 0.000, 5.561)
+script = ExtResource("49_postazione")
+kind = &"zappare"
+place_id = &"casa_ernesto"
+
+[node name="fermata_posta_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, 0.0000, 2.900, -0.002, 35.300)
+script = ExtResource("49_postazione")
+kind = &"posta"
+place_id = &"fermata"

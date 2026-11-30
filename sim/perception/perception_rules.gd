@@ -47,7 +47,7 @@ static func light_at(hour: float, indoor: bool, lamps_on: bool) -> float:
 ## Quanto l'osservatore vede il bersaglio, 0..1. `angle_deg` è l'angolo tra lo
 ## sguardo e la direzione del bersaglio; `occluded` = c'è un muro in mezzo.
 ## `attention` (0.5..1.5) viene dal carattere (vedi attention()).
-static func sight(distance: float, angle_deg: float, light: float, crouching: bool, occluded: bool, attention := 1.0) -> float:
+static func sight(distance: float, angle_deg: float, light: float, crouching: bool, occluded: bool, p_attention := 1.0) -> float:
 	if occluded:
 		return 0.0
 	var cone := 1.0
@@ -55,7 +55,7 @@ static func sight(distance: float, angle_deg: float, light: float, crouching: bo
 		return 0.0
 	if angle_deg > VIEW_HALF_ANGLE:
 		cone = PERIPHERAL_FACTOR
-	var reach := VIEW_DISTANCE * clampf(light, 0.0, 1.0) * attention
+	var reach := VIEW_DISTANCE * clampf(light, 0.0, 1.0) * p_attention
 	if crouching:
 		reach *= CROUCH_SIGHT
 	if reach <= 0.01 or distance >= reach:
@@ -64,8 +64,8 @@ static func sight(distance: float, angle_deg: float, light: float, crouching: bo
 
 
 ## Quanto l'osservatore sente il bersaglio, 0..1. `noise` è Character.noise_level().
-static func hearing(distance: float, noise: float, asleep: bool, attention := 1.0) -> float:
-	var radius := HEARING_RADIUS * clampf(noise, 0.0, 1.0) * attention
+static func hearing(distance: float, noise: float, asleep: bool, p_attention := 1.0) -> float:
+	var radius := HEARING_RADIUS * clampf(noise, 0.0, 1.0) * p_attention
 	if asleep:
 		radius *= ASLEEP_HEARING
 	if radius <= 0.01 or distance >= radius:

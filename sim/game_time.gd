@@ -7,9 +7,9 @@ var total_hours: float = 0.0
 var game_hours_per_real_second: float = 1.0 / 60.0
 
 
-static func starting_at(day: int, hour: float) -> GameTime:
+static func starting_at(p_day: int, p_hour: float) -> GameTime:
 	var t := GameTime.new()
-	t.total_hours = (day - 1) * 24.0 + hour
+	t.total_hours = (p_day - 1) * 24.0 + p_hour
 	return t
 
 
@@ -72,6 +72,7 @@ func day_of_year() -> int:
 
 
 func month() -> int:  # 0 = gennaio
+	@warning_ignore("integer_division")
 	return day_of_year() / DAYS_PER_MONTH
 
 

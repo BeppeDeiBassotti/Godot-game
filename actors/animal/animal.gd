@@ -126,7 +126,9 @@ func _think() -> void:
 			threat = n.global_position
 	if definition.owner_id != &"" and not is_instance_valid(_owner_node):
 		_owner_node = _find_owner()
-	var owner_pos: Variant = _owner_node.global_position if is_instance_valid(_owner_node) else null
+	var owner_pos: Variant = null
+	if is_instance_valid(_owner_node):
+		owner_pos = _owner_node.global_position
 	if brain.mode == AnimalBrain.Mode.CHARGE and _last_attacker != null:
 		threat = _last_attacker.global_position
 	var before := brain.mode
@@ -200,7 +202,7 @@ func _die() -> void:
 	if _model != null:
 		var t := create_tween()
 		t.tween_property(_model, "rotation:z", deg_to_rad(90.0), 0.5)
-	for item_id in definition.loot:
+	for item_id: Variant in definition.loot:
 		var def := ItemDefinition.find(StringName(item_id))
 		if def == null:
 			continue
@@ -217,8 +219,8 @@ func _on_hour_changed(_day: int, _hour: int) -> void:
 	_hours_since_dig += 1.0
 	if brain.mode == AnimalBrain.Mode.DEAD or brain.mode == AnimalBrain.Mode.SLEEP or _hours_since_dig < 3.0:
 		return
-	var truffles: Array = NatureSpecies.all().filter(func(s: NatureSpecies) -> bool:
-		return s.found_by == &"maiale_tartufo")
+	var truffles: Array = NatureSpecies.all().filter(func(sp: NatureSpecies) -> bool:
+		return sp.found_by == &"maiale_tartufo")
 	if truffles.is_empty():
 		return
 	var h := NatureWorld.habitat_at(global_position)

@@ -17,7 +17,7 @@ func _ready() -> void:
 			continue
 		var p := (load(def.scene_path) as PackedScene).instantiate() as RigidBody3D
 		p.freeze = true
-		var pos := Vector3((i % cols - cols / 2.0) * SPACING, 0.12, (i / cols) * SPACING * 1.4)
+		var pos := Vector3((i % cols - cols / 2.0) * SPACING, 0.12, floorf(float(i) / cols) * SPACING * 1.4)
 		p.position = pos
 		p.scale = Vector3.ONE * (2.0 if s.kind != &"fungo" else 1.6)
 		add_child(p)

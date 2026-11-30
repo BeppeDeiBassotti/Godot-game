@@ -297,6 +297,15 @@ def fermata() -> tuple[Mesh, Mesh]:
 		m.box((x, 0, z0 - 0.15), (x + 0.1, 2.2, z0 - 0.05), "legno_scuro")
 	m.box((x0 - 0.2, 2.2, z0 - 0.3), (x1 + 0.2, 2.3, z1 + 0.35), by_normal("piode", "legno_scuro"))
 	c.box((x0, 0, z0 - 0.15), (x1, 0.9, z1), "legno")
+	# cassetta della posta gialla sul suo paletto, dall'altra parte del cartello
+	# (la postazione "posta" è davanti, in genera_paese.py: FERMATA_POSTA)
+	px = -0.7
+	m.box((px - 0.03, 0, -0.03), (px + 0.03, 1.0, 0.03), "ferro")
+	m.box((px - 0.2, 1.0, -0.1), (px + 0.2, 1.38, 0.12), "giallo")
+	m.prism_y((px, 0, 0.01), 0.21, 8, 1.38, 1.42, "giallo")
+	m.box((px - 0.13, 1.3, 0.12), (px + 0.13, 1.32, 0.13), "nero")
+	m.box((px - 0.08, 1.12, 0.12), (px + 0.08, 1.2, 0.125), "azzurro")
+	c.box((px - 0.2, 0, -0.1), (px + 0.2, 1.42, 0.12), "ferro")
 	return m, c
 
 

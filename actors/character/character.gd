@@ -18,6 +18,7 @@ signal equipped_changed(item: ItemInstance)
 ## Cambia qualcosa in uno slot qualsiasi (mano principale, mano secondaria, schiena).
 signal equipment_changed(slot: StringName, item: ItemInstance)
 ## Esito di un gesto su una serratura, da mostrare a schermo (solo il giocatore lo usa).
+@warning_ignore("unused_signal")
 signal lock_message(text: String)
 
 ## Durata dell'animazione di raccolta (a velocità 1) e momento in cui la mano afferra.

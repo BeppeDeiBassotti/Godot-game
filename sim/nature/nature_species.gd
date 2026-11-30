@@ -70,7 +70,7 @@ func grows_in_month(month: int) -> bool:
 static func all() -> Array[NatureSpecies]:
 	_load()
 	var out: Array[NatureSpecies] = []
-	for s in _catalog.values():
+	for s: NatureSpecies in _catalog.values():
 		out.append(s)
 	return out
 

@@ -13,6 +13,7 @@ const CATEGORIES := [
 	{"id": &"Ambiente", "label": "Ambiente", "default": 1.0},
 	{"id": &"Effetti", "label": "Effetti", "default": 1.0},
 	{"id": &"Campane", "label": "Campane", "default": 0.5},
+	{"id": &"Voci", "label": "Voci (borbottio)", "default": 0.6},
 ]
 ## Il bus generale è il Master di Godot.
 const BUS_FOR_GENERAL := &"Master"
@@ -53,7 +54,7 @@ func to_dict() -> Dictionary:
 
 ## Legge un dizionario salvato; chiavi sconosciute o valori strani vengono ignorati.
 func from_dict(d: Dictionary) -> void:
-	for key in d:
+	for key: Variant in d:
 		var v: Variant = d[key]
 		if (v is float or v is int):
 			set_volume(StringName(key), float(v))

@@ -24,6 +24,8 @@ const VERBS := {
 	&"missing_key": "{s} non trova più la {o}",
 	&"forced_lock": "{s} ha forzato la serratura{luogo}",
 	&"picked_lock": "{s} armeggiava con la serratura{luogo}",
+	&"opened_window": "{s} ha aperto una finestra{luogo}",
+	&"climbed_window": "{s} è passato dalla finestra{luogo}",
 	&"stole_from": "{s} ha rubato a {o}{luogo}",
 	&"missing_item": "{s} ha fatto sparire {o}{luogo}",
 	&"entered_home": "{s} è entrato in casa di {o}",

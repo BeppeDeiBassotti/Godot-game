@@ -1,0 +1,129 @@
+class_name NpcCard
+extends RefCounted
+## Scheda di un NPC per la modalità debug completa (F3): cosa sente, cosa vuole,
+## cosa sta facendo e perché, a cosa pensa e cosa pensa di te.
+## Solo lettura: non cambia niente nella mente. Non usa gli autoload: luogo e nomi
+## arrivano da fuori, così si prova nei test.
+
+const BAR_LEN := 10
+
+## Cosa pensa quando un bisogno è basso (sotto LOW_NEED).
+const LOW_NEED := 40.0
+const NEED_THOUGHTS := {
+	&"fame": "ha fame",
+	&"sete": "ha sete",
+	&"energia": "è stanco",
+	&"igiene": "si sente sporco",
+	&"socialita": "vorrebbe compagnia",
+	&"divertimento": "si annoia",
+	&"scopo": "si sente inutile",
+}
+
+
+## Scheda lunga dell'NPC che guardi (o il più vicino).
+## `place`: dove si trova adesso; `names`: id -> nome breve degli NPC (per i ricordi).
+static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName, names: Dictionary) -> void:
+	lines.append("== %s ==  umore %s %.0f (tende a %.0f)" % [mind.display_name, mood_word(mind.satisfaction), mind.satisfaction, mind.satisfaction_target()])
+	lines.append("  sta facendo: %s%s" % [doing(mind), "" if place == &"" else "  (ora a %s)" % MemoryText.pretty(place)])
+	var why := reasons(mind, 3)
+	if why != "":
+		lines.append("  perché: " + why)
+	var next := next_commitment(mind)
+	if next != "":
+		lines.append("  prossimo impegno: " + next)
+	lines.append("  pensa: " + thought(mind))
+	lines.append("  bisogni:")
+	for n: Need in mind.needs.values():
+		lines.append("    %s %s %3.0f" % [bar(n.value), String(n.id), n.value])
+	var memory := recent_memory(mind, names)
+	if memory != "":
+		lines.append("  ricorda: " + memory)
+	lines.append("  di te: %s (affetto %.0f · fiducia %.0f · sospetto %.0f)" % [opinion(mind), mind.affection_for(AgentState.PLAYER_ID), mind.trust_for(AgentState.PLAYER_ID), _suspicion(mind)])
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	var hostility := mind.hostility_toward(AgentState.PLAYER_ID)
+	if aw != null or hostility != Hostility.Level.NONE:
+		lines.append("  ti percepisce %.2f%s%s · %s · furti da notare: %d" % [
+			aw.level if aw != null else 0.0,
+			" (VISTO)" if aw != null and aw.detected else "",
+			" · sa che sei in casa" if aw != null and aw.known_in_house != &"" else "",
+			Hostility.NAMES[hostility], mind.stolen_items.size()])
+
+
+## Una riga per gli altri NPC.
+static func short(lines: PackedStringArray, mind: NpcMind) -> void:
+	lines.append("%s: %s · umore %.0f · %s" % [mind.display_name.get_slice(" ", 0), doing(mind), mind.satisfaction, thought(mind)])
+
+
+static func doing(mind: NpcMind) -> String:
+	if mind.current == null:
+		return "niente"
+	var where := "" if mind.current_target == &"" else " → %s" % MemoryText.pretty(mind.current_target)
+	return mind.current.display_name + where
+
+
+## "fame 0.82, spesa 0.40": le azioni con il punteggio più alto, la prima è quella scelta.
+static func reasons(mind: NpcMind, count: int) -> String:
+	var ids: Array = mind.last_scores.keys()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return float(mind.last_scores[a]) > float(mind.last_scores[b]))
+	var parts: PackedStringArray = []
+	for id: StringName in ids.slice(0, count):
+		parts.append("%s %.2f" % [id, mind.last_scores[id]])
+	return ", ".join(parts)
+
+
+## Il prossimo impegno dell'agenda, se la mente ne ha una (TODO(milestone 2): routine vera).
+static func next_commitment(mind: NpcMind) -> String:
+	if mind.has_method(&"next_commitment"):
+		return str(mind.call(&"next_commitment"))
+	return ""
+
+
+## Il bisogno più basso, detto a parole; se va tutto bene, dice com'è l'umore.
+static func thought(mind: NpcMind) -> String:
+	var worst: Need = null
+	for n: Need in mind.needs.values():
+		if worst == null or n.value < worst.value:
+			worst = n
+	if worst != null and worst.value < LOW_NEED:
+		return NEED_THOUGHTS.get(worst.id, "pensa a %s" % worst.id)
+	return "è %s" % mood_word(mind.satisfaction)
+
+
+static func mood_word(satisfaction: float) -> String:
+	match MoodBubble.level_for(satisfaction):
+		0: return "contento"
+		1: return "così così"
+		2: return "scontento"
+	return "arrabbiato"
+
+
+## Il ricordo più interessante, come frase.
+static func recent_memory(mind: NpcMind, names: Dictionary) -> String:
+	var best := mind.memory.most_interesting(1)
+	if best.is_empty():
+		return ""
+	return MemoryText.describe(best[0], names)
+
+
+static func opinion(mind: NpcMind) -> String:
+	var a := mind.affection_for(AgentState.PLAYER_ID)
+	if mind.hostility_toward(AgentState.PLAYER_ID) != Hostility.Level.NONE or a < -30.0:
+		return "non ti sopporta"
+	if a < -5.0:
+		return "diffida di te"
+	if a < 15.0:
+		return "non ti conosce ancora"
+	if a < 45.0:
+		return "gli stai simpatico"
+	return "ti vuole bene"
+
+
+## "███████░░░"
+static func bar(value: float) -> String:
+	var full := clampi(roundi(value / 100.0 * BAR_LEN), 0, BAR_LEN)
+	return "█".repeat(full) + "░".repeat(BAR_LEN - full)
+
+
+static func _suspicion(mind: NpcMind) -> float:
+	var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
+	return rel.suspicion if rel != null else 0.0

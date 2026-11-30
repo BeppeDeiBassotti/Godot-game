@@ -69,7 +69,7 @@ func setup(data: Dictionary) -> void:
 	village_radius = float(data.get("village_radius", 34.0))
 	bands = data.get("bands", [])
 	species.clear()
-	for s in data.get("species", []):
+	for s: Variant in data.get("species", []):
 		species.append(StringName(s))
 	tree_positions = PackedVector3Array()
 	tree_kinds = PackedInt32Array()

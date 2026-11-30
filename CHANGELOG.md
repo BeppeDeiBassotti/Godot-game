@@ -13,6 +13,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Se uno resta comunque fermo prova da solo, in ordine: ricalcolare la strada, tornare indietro e riprovare di lato, chiedere permesso passando tra gli altri, rimettersi sul sentiero; alla fine chiede aiuto ad alta voce e per un'ora lascia perdere quel posto. Nel pannello F3 si vede a che punto è ("cammino: ...") (PR #NN).
 - Prova lunga automatica: la CI fa vivere il paese vero per una giornata di gioco e fallisce se qualcuno resta bloccato (`tests/soak/`) (PR #NN).
 - `docs/schede/05_vita_npc.md`: panoramica della vita degli NPC (agenda, esiti e umore, postazioni, scala del tempo), cosa c'è e cosa manca, ordine dei lavori (PR #NN).
+### Mondo
+- Cielo e nebbia si aggiornano una volta per minuto di gioco invece che a ogni fotogramma: meno lavoro per la scheda video, nessuna differenza visibile (PR #43).
+- Ingressi alternativi: ogni casa abitata ha una finestra del piano terra (sul retro o sul fianco) che si apre con E e, aperta, si scavalca con E. Aprirla cigola e scavalcarla fa rumore: chi è vicino se lo ricorda ("qualcuno è passato dalla finestra") e chi guarda ti vede (`world/finestra.gd`). La regola "ogni casa ha più di un ingresso" è nella guida di stile (PR #42).
+- Meteo e atmosfera: ogni giorno è sereno (cielo azzurro limpido, sole caldo), velato o nebbioso, sempre lo stesso a parità di giorno (il primo giorno è sereno). Di notte cielo e nebbia diventano blu scuro insieme al sole, con crepuscolo caldo all'alba e al tramonto (`world/day_night.gd`, vedi `docs/STILE.md`) (PR #39).
 
 ### Audio
 - Impostazioni audio: F10 apre un pannello con volume generale, ambiente, effetti e campane, salvato tra una sessione e l'altra. Le campane partono a metà volume (PR #33).
@@ -21,6 +25,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Feeling dei comandi: tutti i valori (velocità, scatto e frenata, salto, mouse, camera, velocità del testo nei dialoghi, velocità delle azioni) in un unico file, `data/feeling/giocatore.tres`, da ritoccare dall'editor. Nuovi: frenata più decisa, controllo in aria, salto con tolleranza sul bordo e prima di atterrare, oscillazione della camera camminando, abbassamento all'atterraggio, campo visivo più largo correndo, accovacciarsi più rapido (PR #32).
 
 ### Dialoghi
+- Borbottio alla Animal Crossing mentre compaiono le battute: sillabe senza parole generate al volo, con un timbro diverso per ogni abitante (più basso per i più alti) che sale e accelera quando è di buon umore. Volume "Voci" nel pannello F10 (PR #41).
 - Dialoghi per argomenti con tutti e cinque gli abitanti: botta e risposta con domande che seguono la risposta, tre livelli di sincerità (superficie, mezza verità, verità) secondo fiducia e affetto, argomenti in `data/dialogue/argomenti/<npc>.tres` (PR #26).
 - Gli NPC ricordano cosa ti hanno già detto ("Gliel'ho già detto"), si spazientiscono se insisti e alla fine chiudono; rifiutano, cambiano discorso o mentono vicino ai loro segreti; le domande sospette alzano il sospetto e diventano voci ("il forestiero fa domande sulla miniera") (PR #26).
 - Il giocatore impara cose parlando e trovando oggetti (foto del '74, lettere, diario): si sbloccano domande nuove anche con altri NPC, e si possono smascherare le bugie (PR #26).
@@ -29,6 +34,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
 ### Strumenti
+- Pannello del Debugger pulito: corretti tutti i 66 avvisi gialli di GDScript (variabili senza tipo nei cicli, divisioni tra interi, nomi che coprivano proprietà di Godot). Il controllo di avvio, e quindi la CI, ora fallisce se uno script ha un avviso nuovo, indicando file e riga (`tools/ci/controlla_avvio.sh`, `tools/ci/elenca_avvisi.gd`) (PR #43).
 - `docs/STILE.md`: guida di stile breve (palette, forme e scala low-poly, regole contro z-fighting e oggetti sospesi, luce e nebbia di giorno e di notte, interfaccia, cosa allegare a una PR visiva). Solo documento, nessun asset toccato (PR #31).
 - `docs/ARCHITETTURA.md`: nuovi debiti tecnici da chiudere prima del salvataggio (stufa, stato dei dialoghi, oggetti per terra, porte, enum) e regola "ogni classe nuova nasce salvabile" (PR #29).
 - Riordino, senza novità nel gioco: i tre file più grossi sono stati spezzati. Dal personaggio escono serrature e furti (`character_locks.gd`, `character_theft.gd`), dalle mani il testo a schermo e gli effetti (`hands_hud.gd`, `hands_effects.gd`), dall'inventario la costruzione della finestra e l'aspetto delle caselle (`inventory_layout.gd`, `inventory_item_view.gd`). Nessuna funzione pubblica cambia nome, tranne `Character.game_hour()` e `start_long_action()` (prima con il trattino basso) (PR #28).
@@ -80,6 +86,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Il paese vero nella scena di gioco al posto dei blocchi grigi (`world/paese.tscn`, generata da `tools/modelli/genera_paese.py`): valle, piazza, strade, otto edifici attorno alla fontana, luoghi degli NPC dentro le case e davanti a stalla, bosco, miniera e fermata (PR #11).
 
 ### Modelli e asset
+- Postazioni della routine, seconda parte: orto con aiuole rialzate, vialetti, cancelletto, zappa e annaffiatoio (Ernesto e, nuovo, dietro la canonica), ceppo con l'accetta davanti alla catasta, statuine e trucioli sul banco da intaglio, portatile e macchina fotografica sul tavolo di Giulia e il suo treppiede dietro casa, breviario sulla panchina di don Livio e libri sul suo tavolo, un catino con specchio al piano di sopra di ogni casa, cassetta della posta alla fermata. Ognuno ha il suo punto per l'NPC (`zappare`, `spaccare_legna`, `intagliare`, `scrivere`, `fotografare`, `leggere`, `lavarsi`, `posta`). Ora si arriva anche dietro il banco dell'osteria e dietro l'altare (PR #44).
 - Meno sfarfallii: le facce sovrapposte dei modelli (panchine, cartelli, case, fioriere) vengono separate da sole quando si generano (`lowpoly.fix_coplanar`); capelli e fronte degli NPC non si compenetrano più (PR #30).
 - Ante delle porte, botola, comodino, baule, credenza, frigorifero d'epoca; 15 ricordi raccoglibili (lettere, fotografie, diari, banconote, barattolo di monete) con una storia per ogni casa (PR #19).
 - Nuovi alberi (betulla, faggio, castagno con i ricci, quercia, pioppo), cascina, recinto del pascolo, mucca e capra (PR #13).
@@ -91,6 +98,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - 16 animazioni nuove per la vita del paese: giocare a carte, mungere, cucinare, servire al banco, pregare, celebrare la messa, zappare, spaccare la legna, leggere, scrivere al portatile, fotografare, suonare la campana, mangiare e bere seduti a tavola, salutare, chiamare aiuto (PR #37).
 - Gli NPC si siedono davvero sui banchi della chiesa, sulle panche delle tavolate (case e osteria) e sulle panchine della piazza, invece che per terra: vanno al posto libero più vicino con una nuova animazione "seduto sulla panca" (PR #34).
 - Nessuno resta più incastrato tra l'anta aperta e lo stipite uscendo di casa (Giulia restava bloccata dietro la sua porta) (PR #34).
+- Sopra la testa di ogni NPC una piccola nuvoletta con una faccina mostra il suo umore (contento, così così, scontento, arrabbiato); sparisce mentre ci parli (PR #40).
+- Modalità debug completa (F3 due volte): scheda dell'NPC più vicino con i bisogni a barre, cosa sta facendo e perché, a cosa pensa, il ricordo più forte e cosa pensa di te; una riga per gli altri NPC (PR #40).
 - Niente più NPC bloccati davanti alle porte chiuse: Don Livio fa visita solo a chi è in casa e ha la porta aperta, chi trova una porta chiusa a chiave rinuncia per qualche ora e fa altro, e chi spinge contro un'anta chiusa la apre anche se è fermo (PR #22).
 - Quattro nuovi abitanti con la loro giornata: Rosa (posta alla corriera, osteria a pranzo e la sera), Don Livio (messa del mattino, visite alle case, canonica, campana, briscola), Giulia (lavora in piazza dove c'è segnale, foto al bosco e alla miniera, domande all'osteria), Ottavio (stalla all'alba, capre al prato, la sera parla con Ginevra). La domenica quasi tutti a messa (PR #18).
 - Calendario: giorni della settimana, mesi e stagioni (si parte lunedì 1 ottobre); le azioni possono valere solo certi giorni (PR #18).

@@ -86,7 +86,7 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(data: Dictionary) -> void:
-	for key in data:
+	for key: Variant in data:
 		var id := StringName(key)
 		if _locks.has(id):
 			_locks[id]["locked"] = bool(data[key].get("locked", false))

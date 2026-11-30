@@ -66,6 +66,8 @@ CASE_NPC = [
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
 MINIERA = (-22.0, -72.0)  # ingresso della miniera, a ovest della strada che sale a nord
 FERMATA = (3.6, 36.0)  # fermata della corriera, sulla strada che arriva da sud
+# davanti alla cassetta della posta della fermata (coordinate del modello, guarda verso −Z)
+FERMATA_POSTA = (-0.7, 0.0, 0.7)
 
 
 def rot_y(th: float, x: float, z: float) -> tuple[float, float]:
@@ -241,7 +243,7 @@ def _rot_vec(th: float, v: tuple) -> tuple:
 	return (x, v[1], z)
 
 
-def porta(sc: "Scene", node_name: str, glb: str, d: dict, place: tuple, props: dict, axis=(0.0, 1.0, 0.0)) -> None:
+def porta(sc: "Scene", node_name: str, glb: str, d: dict, place: tuple, props: dict, axis=(0.0, 1.0, 0.0), script: str = "res://world/porta.gd") -> None:
 	"""Una porta (world/porta.gd) dal cardine annotato nel modello della casa.
 	place = (x, z, th) della casa; d = {"hinge", "u", "width", "height", e "open" o "n"}."""
 	hx, hz, th = place
@@ -259,7 +261,7 @@ def porta(sc: "Scene", node_name: str, glb: str, d: dict, place: tuple, props: d
 	lines = [
 		f'[node name="{node_name}" type="AnimatableBody3D" parent="Porte"]',
 		f"transform = {_tr_basis(cols, origin)}",
-		f'script = ExtResource("{sc.res("res://world/porta.gd", "Script")}")',
+		f'script = ExtResource("{sc.res(script, "Script")}")',
 		f'door_id = &"{node_name}"',
 		f"open_angle_deg = {sign * props.pop('angle', 95.0):.1f}",
 	]
@@ -320,6 +322,10 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			else:
 				props["lock_id"] = SERRATURE[name]
 			porta(sc, f"porta_{name}" + (f"_{k}" if k else ""), f"{name}_{k}", d, (x, z, th), props)
+		# finestra che si apre e si scavalca: l'ingresso alternativo (world/finestra.gd)
+		for k, d in enumerate(house.windows):
+			porta(sc, f"finestra_{name}" + (f"_{k}" if k else ""), f"{name}_finestra_{k}", d, (x, z, th),
+				{"display_name": "Finestra", "place_id": name, "npc_auto_open": False, "angle": 100.0}, script="res://world/finestra.gd")
 		if house.cellar:
 			c = house.cellar
 			porta(sc, f"cantina_{name.removeprefix('casa_')}", f"{name}_cantina", c["door"], (x, z, th),
@@ -445,7 +451,7 @@ def main() -> None:
 	put("cartello", "CartelloUscita", -3.4, -45.0, math.pi)
 	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "Miniera  ·  Passo", 48)
 	# fermata della corriera, rivolta verso la strada
-	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)
+	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)  # stesso angolo della postazione "posta"
 	# miniera, rivolta verso la strada che sale
 	mx, mz = MINIERA
 	m_th = math.atan2(-6.7 - mx, -66.0 - mz)
@@ -504,6 +510,10 @@ def main() -> None:
 			count[kind] = count.get(kind, 0) + 1
 			x, y, z = world(building, (sx, sy, sz))
 			sc.station(f"{building}_{kind}_{count[kind]}", kind, x, y, z, th + yaw, place[0] if place else building)
+	fth = -math.pi / 2
+	dx, dz = rot_y(fth, FERMATA_POSTA[0], FERMATA_POSTA[2])
+	px, pz = FERMATA[0] + dx, FERMATA[1] + dz
+	sc.station("fermata_posta_1", "posta", px, ground(px, pz), pz, fth, "fermata")
 
 	# --- scena ------------------------------------------------------------------
 	valle.export()
