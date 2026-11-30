@@ -183,22 +183,22 @@ func test_what_fires_depends_on_the_state_of_the_village() -> void:
 func test_conditions_hours_weather_and_state() -> void:
 	var night := _cond(StoryCondition.HOURS, [], 23.0, 4.0)
 	ctx.hour = 2.0
-	assert_true(night.holds(minds, ctx, 0))
+	assert_true(night.holds(minds, ctx, 0, {}))
 	ctx.hour = 23.5
-	assert_true(night.holds(minds, ctx, 0), "a cavallo della mezzanotte")
+	assert_true(night.holds(minds, ctx, 0, {}), "a cavallo della mezzanotte")
 	ctx.hour = 12.0
-	assert_false(night.holds(minds, ctx, 0))
+	assert_false(night.holds(minds, ctx, 0, {}))
 	var fog := _cond(StoryCondition.WEATHER, [&"nebbioso"])
 	var foggy := 2
 	while Weather.for_day(foggy) != Weather.Kind.NEBBIOSO:
 		foggy += 1
 	ctx.day = foggy
-	assert_true(fog.holds(minds, ctx, 0))
+	assert_true(fog.holds(minds, ctx, 0, {}))
 	ctx.day = 1
-	assert_false(fog.holds(minds, ctx, 0), "il primo giorno è sereno")
+	assert_false(fog.holds(minds, ctx, 0, {}), "il primo giorno è sereno")
 	var flat := _cond(StoryCondition.STATES, [&"piatto"])
-	assert_true(flat.holds(minds, ctx, DirectorLogic.State.FLAT))
-	assert_false(flat.holds(minds, ctx, DirectorLogic.State.LIVELY))
+	assert_true(flat.holds(minds, ctx, DirectorLogic.State.FLAT, {}))
+	assert_false(flat.holds(minds, ctx, DirectorLogic.State.LIVELY, {}))
 	assert_eq(night.label(), "tra le 23 e le 4")
 
 

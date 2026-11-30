@@ -15,13 +15,13 @@ const TALK_DISTANCE := 4.0
 
 var door: Door
 var visitor: Node3D
-var _npc: Character
+var _npc: Npc
 var _left := 0.0
 var _talking := false
 var _refused := false
 
 
-func _init(npc: Character) -> void:
+func _init(npc: Npc) -> void:
 	_npc = npc
 
 
@@ -41,9 +41,8 @@ func start(p_door: Door, p_visitor: Node3D) -> void:
 	door.answering(true)
 	# Se è seduto (a tavola, a leggere) o a una postazione si alza: da seduto il corpo
 	# non cammina. Finita la visita NpcSpot gli fa riprendere il posto.
-	var spot: Variant = _npc.get(&"spot")
-	if spot is NpcSpot:
-		(spot as NpcSpot).release()
+	if _npc.spot != null:
+		_npc.spot.release()
 
 
 ## Da chiamare nel _think del corpo: true finché se ne occupa (il resto aspetta).
@@ -60,7 +59,7 @@ func update(delta: float) -> bool:
 	var to := inside - _npc.global_position
 	to.y = 0.0
 	if to.length() > ARRIVE_DISTANCE:
-		_npc.move_input = _npc.call(&"_steer_to", inside)
+		_npc.move_input = _npc.steer_to(inside)
 		return true
 	door.open(_npc)
 	if is_instance_valid(visitor) and visitor.is_in_group(&"player") \
@@ -68,7 +67,7 @@ func update(delta: float) -> bool:
 		_talking = true
 		DialogueBox.open_for(_npc, visitor, true)
 	else:
-		_npc.call(&"_say", "Mah... non c'è nessuno.")
+		_npc.say_line("Mah... non c'è nessuno.")
 		door.close(_npc)
 		finish()
 	return true

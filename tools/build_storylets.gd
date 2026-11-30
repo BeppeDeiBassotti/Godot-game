@@ -10,7 +10,7 @@ const K := Storylet.Kind
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute("res://data/storylets")
-	for s: Storylet in [campana()]:
+	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola()]:
 		var err := ResourceSaver.save(s, "res://data/storylets/%s.tres" % s.id)
 		print("%s: %s" % [s.id, "ok" if err == OK else "ERRORE %d" % err])
 	quit()
@@ -26,6 +26,54 @@ func campana() -> Storylet:
 		sound(&"campana", &"chiesa", 3),
 		remember(&"campana", &"rang_alone", &"", &"chiesa", -5.0, &"trust", 40.0),
 		mood(-1.0, &"trust", 6.0),
+	]
+	return s
+
+
+## Due che non si sopportano si trovano davanti in un posto pubblico, con gente: chi ce
+## l'ha con l'altro non si tiene e gliene dice quattro davanti a tutti. Chi c'era se lo
+## ricorda, e dà torto o ragione secondo chi stima.
+func lite_in_piazza() -> Storylet:
+	var s := story(&"lite_in_piazza", "Lite in piazza", K.DIVIDES, 0.25, 7.0, 24.0)
+	s.roles = [&"chi", &"con_chi"]
+	s.conditions = [hours(7.0, 22.0), resents(&"chi", &"con_chi", -20.0), present(&"chi", &"con_chi", 2)]
+	s.effects = [
+		say(&"chi", &"con_chi", &"evento_lite", "{chi}! Adesso basta, te lo dico davanti a tutti!"),
+		tell_off(&"chi", &"con_chi"),
+		witnessed(&"chi", &"made_a_scene", &"con_chi", -18.0, true),
+		mood(-3.0, &"", 0.0, E.WITNESSES, &"chi"),
+	]
+	return s
+
+
+## Paese teso, sera, osteria con gente: chi è di compagnia offre un giro a tutti. Chi
+## c'è se lo ricorda volentieri e per una sera si sta meglio.
+func giro_offerto() -> Storylet:
+	var s := story(&"giro_offerto", "Un giro offerto", K.UNITES, 0.3, 6.0, 12.0)
+	s.roles = [&"chi"]
+	s.conditions = [hours(18.0, 22.0), states([&"teso", &"vivo"]), trait_between(&"chi", &"sociability", 55.0, 100.0), present(&"chi", &"", 2, [&"osteria"])]
+	s.effects = [
+		say(&"chi", &"", &"evento_giro", "Stasera offro io. Un giro per tutti!"),
+		witnessed(&"chi", &"treated", &"", 22.0, false),
+		mood(5.0, &"", 0.0, E.WITNESSES, &"chi"),
+		mood(3.0, &"", 0.0, E.ROLE, &"chi"),
+	]
+	return s
+
+
+## Paese teso: una persona retta, che stima tutti e due, trova chi ce l'ha con un altro
+## e ci mette una buona parola. Il rancore non sparisce, ma si sgonfia.
+func buona_parola() -> Storylet:
+	var s := story(&"buona_parola", "Una buona parola", K.UNITES, 0.3, 3.0, 12.0)
+	s.roles = [&"paciere", &"chi", &"con_chi"]
+	s.conditions = [hours(7.0, 22.0), states([&"teso"]), trait_between(&"paciere", &"morality", 65.0, 100.0),
+		resents(&"chi", &"con_chi", MindMemory.GRUDGE), likes(&"paciere", &"chi", 0.0), likes(&"paciere", &"con_chi", 0.0),
+		likes(&"chi", &"paciere", 0.0), present(&"paciere", &"chi", 0)]
+	s.effects = [
+		say(&"paciere", &"con_chi", &"evento_pace", "Su, {chi} non è cattivo. Lasciala andare, questa."),
+		forgive(&"chi", &"con_chi"),
+		remember(&"paciere", &"calmed", &"con_chi", &"", 12.0, &"", 0.0, E.ROLE, &"chi"),
+		mood(3.0, &"", 0.0, E.ROLE, &"chi"),
 	]
 	return s
 
@@ -77,6 +125,78 @@ func states(names: Array[StringName]) -> StoryCondition:
 	return c
 
 
+func resents(role: StringName, other: StringName, below: float) -> StoryCondition:
+	var c := C.new()
+	c.kind = C.RESENTS
+	c.role = role
+	c.other = other
+	c.from = below
+	return c
+
+
+func likes(role: StringName, other: StringName, at_least: float) -> StoryCondition:
+	var c := C.new()
+	c.kind = C.LIKES
+	c.role = role
+	c.other = other
+	c.from = at_least
+	return c
+
+
+func trait_between(role: StringName, trait_name: StringName, from: float, to: float) -> StoryCondition:
+	var c := C.new()
+	c.kind = C.TRAIT
+	c.role = role
+	c.values = [trait_name]
+	c.from = from
+	c.to = to
+	return c
+
+
+## `role` in un luogo pubblico (o in uno di `places`), con `other` e almeno `others` persone.
+func present(role: StringName, other: StringName, others: int, places: Array[StringName] = []) -> StoryCondition:
+	var c := C.new()
+	c.kind = C.PRESENT
+	c.role = role
+	c.other = other
+	c.numbers = [others]
+	c.values = places
+	return c
+
+
+func say(role: StringName, other: StringName, situation: StringName, fallback: String) -> StoryEffect:
+	var e := E.new()
+	e.kind = E.SAY
+	e.role = role
+	e.other = other
+	e.verb = situation
+	e.text = fallback
+	return e
+
+
+func tell_off(role: StringName, other: StringName) -> StoryEffect:
+	var e := E.new()
+	e.kind = E.TELL_OFF
+	e.role = role
+	e.other = other
+	return e
+
+
+func forgive(role: StringName, other: StringName) -> StoryEffect:
+	var e := E.new()
+	e.kind = E.FORGIVE
+	e.role = role
+	e.other = other
+	return e
+
+
+## Chi è nel luogo di `subject` (un ruolo) ricorda quello che ha fatto.
+func witnessed(subject: StringName, verb: StringName, object: StringName, weight: float, sides: bool) -> StoryEffect:
+	var e := remember(subject, verb, object, &"", weight, &"", 0.0, E.WITNESSES, subject)
+	e.sides = sides
+	return e
+
+
 func sound(id: StringName, place: StringName, times: int) -> StoryEffect:
 	var e := E.new()
 	e.kind = E.SOUND
@@ -86,7 +206,7 @@ func sound(id: StringName, place: StringName, times: int) -> StoryEffect:
 	return e
 
 
-func remember(subject: StringName, verb: StringName, object: StringName, place: StringName, weight: float, trait_name: StringName = &"", trait_amount: float = 0.0) -> StoryEffect:
+func remember(subject: StringName, verb: StringName, object: StringName, place: StringName, weight: float, trait_name: StringName = &"", trait_amount: float = 0.0, who: StringName = E.ALL, role: StringName = &"") -> StoryEffect:
 	var e := E.new()
 	e.kind = E.REMEMBER
 	e.subject = subject
@@ -96,13 +216,17 @@ func remember(subject: StringName, verb: StringName, object: StringName, place: 
 	e.amount = weight
 	e.trait_name = trait_name
 	e.trait_amount = trait_amount
+	e.who = who
+	e.role = role
 	return e
 
 
-func mood(points: float, trait_name: StringName = &"", trait_amount: float = 0.0) -> StoryEffect:
+func mood(points: float, trait_name: StringName = &"", trait_amount: float = 0.0, who: StringName = E.ALL, role: StringName = &"") -> StoryEffect:
 	var e := E.new()
 	e.kind = E.MOOD
 	e.amount = points
 	e.trait_name = trait_name
 	e.trait_amount = trait_amount
+	e.who = who
+	e.role = role
 	return e

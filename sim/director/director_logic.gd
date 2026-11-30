@@ -76,18 +76,24 @@ func check(minds: Dictionary, ctx: WorldContext) -> Storylet:
 	var ready: Array[Storylet] = []
 	var weights: Array[float] = []
 	var nothing := 1.0
+	var casts := {}
 	for s in storylets:
 		var w := weight_of(s)
-		if w <= 0.0 or not is_available(s, now) or not s.can_trigger(minds, ctx, state):
+		if w <= 0.0 or not is_available(s, now):
 			continue
+		var found: Variant = s.try_cast(minds, ctx, state, ctx.rng)
+		if found == null:
+			continue
+		casts[s.id] = found
 		ready.append(s)
 		weights.append(w)
 		nothing *= 1.0 - minf(w, 1.0)
 	if ready.is_empty() or ctx.rng.randf() >= 1.0 - nothing:
 		return null
 	var chosen := ready[ctx.rng.rand_weighted(PackedFloat32Array(weights))]
-	world_events.append_array(chosen.apply(minds, ctx))
-	_note(chosen, now)
+	var cast: Dictionary = casts[chosen.id]
+	world_events.append_array(chosen.apply(minds, ctx, cast))
+	_note(chosen, now, cast, minds)
 	return chosen
 
 
@@ -179,11 +185,17 @@ func load_dict(d: Dictionary) -> void:
 	pulse = null
 
 
-func _note(s: Storylet, now: float) -> void:
+func _note(s: Storylet, now: float, cast: Dictionary = {}, minds: Dictionary = {}) -> void:
 	last_notable = now
 	fired[String(s.id)] = now
 	resting_until = now + s.rest_hours
-	history.append({"id": String(s.id), "name": s.display_name, "hour": now})
+	var title := s.display_name
+	var names: PackedStringArray = []
+	for id: StringName in cast.values():
+		names.append((minds[id] as NpcMind).display_name.get_slice(" ", 0) if minds.has(id) else String(id))
+	if not names.is_empty():
+		title += " (%s)" % ", ".join(names)
+	history.append({"id": String(s.id), "name": title, "hour": now})
 	if history.size() > HISTORY:
 		history.pop_front()
 

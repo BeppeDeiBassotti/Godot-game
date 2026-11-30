@@ -198,6 +198,23 @@ static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: floa
 	return true
 
 
+## Una scenata che non era in programma (un evento del regista: i due si trovano
+## davanti con gente intorno): `doer` dice a `other` quello che pensa, qualunque cosa
+## avesse in mente prima. Il motivo deve esserci già: chi chiama controlla il rancore.
+static func outburst(doer: NpcMind, other: NpcMind, now: float) -> bool:
+	var held := doer.intentions.toward(other.npc_id)
+	if held == null:
+		held = Intention.new()
+		held.toward = other.npc_id
+		held.born_day = int(now / 24.0) + 1
+		doer.intentions.held.append(held)
+	held.kind = Intention.TELL_OFF
+	held.strength = 100.0
+	var why := _worst_memory(doer, other.npc_id)
+	held.reason = "" if why == null else why.key()
+	return carry_out(doer, other, Intention.TELL_OFF, now)
+
+
 ## Lascia andare buona parte di quello che `person` gli ha fatto (ha fatto pace).
 static func forgive(mind: NpcMind, person: StringName) -> void:
 	for m in mind.memory.about(person):

@@ -17,7 +17,7 @@ const PATIENCE := 14.0
 const STILL_SPEED := 0.8
 const STILL_SECONDS := 0.5
 
-var _npc: Character
+var _npc: Npc
 var _mind: NpcMind
 var _player: Character
 var _left := 0.0
@@ -25,7 +25,7 @@ var _still := 0.0
 var _check := CHECK_SECONDS
 
 
-func _init(npc: Character, mind: NpcMind) -> void:
+func _init(npc: Npc, mind: NpcMind) -> void:
 	_npc = npc
 	_mind = mind
 
@@ -48,12 +48,9 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 		_player = player
 		_left = PATIENCE
 		_still = 0.0
-		var spot: Variant = _npc.get(&"spot")
-		if spot is NpcSpot:
-			(spot as NpcSpot).release()  # da seduto il corpo non cammina
-		var books: Array[PhraseBook] = []
-		books.assign(_npc.call(&"dialogue_books"))
-		_npc.call(&"_say", IntentTalk.call_line(_mind, books, WorldState.make_context(), WorldState.rng))
+		if _npc.spot != null:
+			_npc.spot.release()  # da seduto il corpo non cammina
+		_npc.say_line(IntentTalk.call_line(_mind, _npc.dialogue_books(), WorldState.make_context(), WorldState.rng))
 	_left -= delta
 	# se nel frattempo gliel'ha già detto (il giocatore gli ha parlato per primo), basta così
 	if not is_instance_valid(_player) or _left <= 0.0 or _mind.intentions.toward(AgentState.PLAYER_ID) == null:
@@ -65,9 +62,9 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 		_stop()
 		return false
 	if to.length() > REACH:
-		_npc.move_input = _npc.call(&"_steer_to", _player.global_position)
+		_npc.move_input = _npc.steer_to(_player.global_position)
 		return true
-	_npc.call(&"_face", _player.global_position, delta)
+	_npc.face(_player.global_position, delta)
 	_npc.activity = &"salutare"
 	_still = _still + delta if _player.velocity.length() < STILL_SPEED else 0.0
 	if _still >= STILL_SECONDS and not _player.call(&"controls_locked"):

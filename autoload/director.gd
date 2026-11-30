@@ -4,6 +4,9 @@ extends Node
 ## in data/storylets/ (generati da tools/build_storylets.gd).
 
 signal storylet_fired(storylet: Storylet)
+## Un evento fa dire una battuta a un NPC (la ascolta NpcVoice): situazione di frasario
+## facoltativa, battuta di ripiego, e l'altra persona dell'evento (`{chi}`).
+signal line_said(npc_id: StringName, situation: StringName, fallback: String, about: StringName)
 
 const STORYLETS_DIR := "res://data/storylets/"
 ## Secondi reali tra un rintocco e l'altro di una campana suonata da un evento.
@@ -36,12 +39,14 @@ func _on_hour_changed(_day: int, _hour: int) -> void:
 
 ## Esegue nel mondo una cosa chiesta da un evento.
 func _do(event: Dictionary) -> void:
-	if event.get("kind", "") != String(StoryEffect.SOUND):
-		return
-	var pos := WorldState.place_position(StringName(event["place"]), Vector3.ZERO) + Vector3.UP * 8.0
-	for i in int(event.get("times", 1)):
-		Audio.play_at(StringName(event["sound"]), pos, 6.0, Audio.BELL_MAX_DISTANCE, 0.0, Audio.BUS_BELLS)
-		await get_tree().create_timer(BELL_INTERVAL).timeout
+	match StringName(event.get("kind", "")):
+		StoryEffect.SAY:
+			line_said.emit(StringName(event["npc"]), StringName(event["situation"]), String(event["text"]), StringName(event["about"]))
+		StoryEffect.SOUND:
+			var pos := WorldState.place_position(StringName(event["place"]), Vector3.ZERO) + Vector3.UP * 8.0
+			for i in int(event.get("times", 1)):
+				Audio.play_at(StringName(event["sound"]), pos, 6.0, Audio.BELL_MAX_DISTANCE, 0.0, Audio.BUS_BELLS)
+				await get_tree().create_timer(BELL_INTERVAL).timeout
 
 
 ## Righe per F3. Alla prima chiamata misura il paese, senza aspettare lo scoccare dell'ora.
