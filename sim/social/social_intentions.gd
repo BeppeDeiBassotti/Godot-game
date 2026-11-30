@@ -88,6 +88,11 @@ const LONELY_BELOW := 60.0
 ## inneschi): spegne le intenzioni passate e fa nascere quelle nuove.
 static func update(mind: NpcMind, ctx: WorldContext) -> void:
 	var book := mind.intentions
+	for item: StringName in book.promises.keys():
+		if ctx.day > int(book.promises[item]):
+			# il giocatore aveva detto "ci penso io" e non si è visto: peggio di un no
+			book.promises.erase(item)
+			_remember(mind, AgentState.PLAYER_ID, &"broke_promise", item, IntentTalk.BROKEN_PROMISE, ctx.total_hours())
 	var kept: Array[Intention] = []
 	for i in book.held:
 		var now := _want(mind, i.toward)
@@ -173,14 +178,19 @@ static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: floa
 				mine.apologized = true
 				if not MindMemory.apologize(other, doer.npc_id):
 					warmth = COLD
-			for m in doer.memory.about(other.npc_id):
-				if m.emotional_weight < 0.0:
-					m.salience *= FORGIVEN
-			doer.memory.version += 1
+			forgive(doer, other.npc_id)
 	other.agent.add_mood(float(effect["mood"]) * warmth)
 	_remember(other, doer.npc_id, effect["verb"], other.npc_id, float(effect["weight"]) * warmth, now)
 	done(doer, kind, other.npc_id, day)
 	return true
+
+
+## Lascia andare buona parte di quello che `person` gli ha fatto (ha fatto pace).
+static func forgive(mind: NpcMind, person: StringName) -> void:
+	for m in mind.memory.about(person):
+		if m.emotional_weight < 0.0:
+			m.salience *= FORGIVEN
+	mind.memory.version += 1
 
 
 ## `doer` porta a `other` quello che manca al suo obiettivo fermo (gliene dà dei suoi,

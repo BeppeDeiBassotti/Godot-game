@@ -136,6 +136,7 @@ static func _give(s: DialogueSession, g: Goal, ctx: WorldContext, rng: RandomNum
 	mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(GIFT_AFFECTION, GIFT_TRUST)
 	mind.agent.add_mood(GIFT_MOOD)
 	s.remember(&"gave", 30.0, step.needs_item)
+	IntentTalk.item_brought(mind, step.needs_item)
 	if _missing(mind, step) <= 0:
 		mind.goals.item_arrived(mind.agenda, g)
 	return _say(s, &"obiettivo_aiuto", ctx, rng)
