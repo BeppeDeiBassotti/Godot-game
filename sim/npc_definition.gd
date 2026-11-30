@@ -12,6 +12,8 @@ extends Resource
 @export var home_place: StringName
 @export var needs: Array[Need] = []
 @export var actions: Array[NpcAction] = []
+## Gli impegni fissi della sua giornata (l'agenda di ogni giorno nasce da qui).
+@export var schedule: Array[Commitment] = []
 @export var secrets: Array[Secret] = []
 ## Relazioni iniziali: altro_id -> Vector2(affetto, fiducia).
 @export var initial_relationships: Dictionary = {}

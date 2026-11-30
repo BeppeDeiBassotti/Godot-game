@@ -8,6 +8,8 @@ signal action_changed(action: NpcAction)
 ## Emesso da TalkAction: RumorBus lo usa per far passare le voci.
 @warning_ignore("unused_signal")
 signal talked_with(other_id: StringName)
+## Un impegno dell'agenda si è chiuso: `entry` è la voce (vedi Agenda), con l'esito.
+signal commitment_resolved(entry: Dictionary)
 
 ## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
 const SHUT_OUT_HOURS := 3.0
@@ -24,6 +26,19 @@ const URGENT_NEED := 15.0
 const PICK_WITHIN := 0.5
 ## Mentre dorme i bisogni calano più piano (di notte non si ha fame né sete come di giorno).
 const SLEEP_DECAY := 0.4
+## Con un bisogno urgente, l'azione che lo soddisfa vale questo tanto in più
+## dell'impegno che chiama: prima si beve, poi si torna all'impegno.
+const URGENT_OVER_COMMITMENT := 2.5
+## Sotto questa soglia un bisogno è trascurato: passa davanti agli impegni da poco.
+const NEGLECTED_NEED := 40.0
+const MIN_RELIEF := 10.0
+## Sopra questa energia non si mette a letto solo perché è l'ora.
+const RESTED_ENERGY := 85.0
+## Ore di sonno dopo cui un impegno lo sveglia (prima no: dormire non si interrompe).
+const MIN_SLEEP_HOURS := 5.0
+## Punti di "scopo" per un impegno di importanza 1 rispettato o saltato.
+const PURPOSE_RESPECTED := 6.0
+const PURPOSE_MISSED := -10.0
 
 var npc_id: StringName
 var display_name: String
@@ -58,6 +73,11 @@ var awareness: Dictionary = {}
 ## Furti di cui non si è ancora accorto: uid -> {hour, item, suspect} (TheftRules).
 var stolen_items: Dictionary = {}
 
+## Impegni fissi (modelli condivisi, non si modificano) e agenda viva di questi giorni.
+var schedule: Array[Commitment] = []
+var agenda := Agenda.new()
+var _now := 0.0                      # ore di gioco totali all'ultimo tick
+
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
 var current_elapsed: float = 0.0     # ore passate sul posto
@@ -68,6 +88,8 @@ var last_talk_with: Dictionary = {}
 var shut_out_at: Dictionary = {}
 ## Quante volte ha dovuto rinunciare a una meta perché la strada era bloccata (debug e test).
 var blocked_paths := 0
+## place_id -> ore di gioco fino a cui non riprova ad andarci (strada bloccata).
+var blocked_until: Dictionary = {}
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
@@ -96,6 +118,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		mind.needs[copy.id] = copy
 	mind.satisfaction = mind.satisfaction_target()
 	mind.actions = def.actions.duplicate()
+	mind.schedule = def.schedule.duplicate()
 	for s in def.secrets:
 		mind.secrets.append(s.duplicate())
 	for other: Variant in def.initial_relationships:
@@ -184,11 +207,13 @@ func path_blocked(ctx: WorldContext) -> void:
 	if current_target == &"":
 		return
 	blocked_paths += 1
-	shut_out_at[current_target] = ctx.total_hours() - (SHUT_OUT_HOURS - BLOCKED_PATH_HOURS)
+	blocked_until[current_target] = ctx.total_hours() + BLOCKED_PATH_HOURS
 	_set_current(choose_action(ctx), ctx)
 
 
 func is_shut_out_of(place: StringName, now: float) -> bool:
+	if blocked_until.has(place) and now < float(blocked_until[place]):
+		return true
 	return shut_out_at.has(place) and now - float(shut_out_at[place]) < SHUT_OUT_HOURS
 
 
@@ -199,6 +224,8 @@ func is_asleep() -> bool:
 
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
+	_now = ctx.total_hours()
+	agenda.plan_day(ctx.day, schedule, personality.impulsivity if personality != null else 0.0, ctx.rng, _now)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
 	memory.decay(delta_hours)
@@ -216,13 +243,71 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 				current.start(self, ctx)
 			current_elapsed += delta_hours
 			current.perform(self, delta_hours, ctx)
+			agenda.note_progress(current.id, _now, delta_hours)
 
+	_close_commitments(ctx)
 	agent.update_satisfaction(delta_hours)
 
 	if _current_is_finished():
 		_set_current(choose_action(ctx), ctx)
 	elif current.interruptible:
 		_interrupt_for_urgent_need(ctx)
+		_interrupt_for_commitment(ctx)
+	elif is_asleep() and current_elapsed >= MIN_SLEEP_HOURS:
+		_interrupt_for_commitment(ctx)  # la sveglia: ha dormito abbastanza e c'è da fare
+
+
+## Il prossimo impegno aperto, per il pannello di debug ("12:30 Pranzo"), o "".
+func next_commitment() -> String:
+	return agenda.next_text(_now)
+
+
+## L'agenda riga per riga, con gli esiti (per il pannello di debug).
+func agenda_lines() -> PackedStringArray:
+	return agenda.lines(_now)
+
+
+## Chiude gli impegni scaduti o fatti: l'esito tocca l'umore e il bisogno di scopo,
+## e un impegno saltato diventa un ricordo (materia per frasi e voci).
+func _close_commitments(ctx: WorldContext) -> void:
+	for e in agenda.resolve(_now):
+		var importance: float = e["importance"]
+		agent.add_mood(Agenda.mood_effect(e))
+		var purpose: Need = needs.get(&"scopo")
+		if purpose != null:
+			if e["outcome"] == "RESPECTED":
+				purpose.satisfy(PURPOSE_RESPECTED * importance)
+			elif e["outcome"] == "MISSED":
+				purpose.value = maxf(purpose.value + PURPOSE_MISSED * importance, 0.0)
+		if e["outcome"] == "MISSED":
+			var m := Memory.new()
+			m.id = StringName("%s_missed_%s_%d" % [npc_id, e["id"], int(e["day"])])
+			m.subject = npc_id
+			m.verb = &"missed"
+			m.object = StringName(e["id"])
+			m.place = ctx.place_of(npc_id)
+			m.game_time = _now
+			m.emotional_weight = -40.0 * importance
+			memory.add(m)
+		commitment_resolved.emit(e)
+
+
+## L'ora di un impegno è arrivata mentre fa altro: lascia lì e ci va (se quello
+## che sta facendo si può interrompere e non è la risposta a un bisogno urgente).
+func _interrupt_for_commitment(ctx: WorldContext) -> void:
+	if current == null:
+		return
+	var due := agenda.due(_now)
+	if due.is_empty() or (due["actions"] as Array).has(String(current.id)):
+		return
+	if _started and current.duration_hours - current_elapsed < 0.5:
+		return  # le azioni brevi si finiscono
+	var urgent := lowest_need()
+	if urgent != null and urgent.value < URGENT_NEED and _really_satisfies(current, urgent.id):
+		return
+	var alternative := choose_action(ctx)
+	if alternative != null and alternative != current and agenda.is_committed(alternative.id, _now):
+		_set_current(alternative, ctx)
 
 
 ## Se un bisogno è diventato urgente e l'azione in corso non lo soddisfa,
@@ -236,6 +321,22 @@ func _interrupt_for_urgent_need(ctx: WorldContext) -> void:
 	var alternative := choose_action(ctx)
 	if alternative != null and _satisfies(alternative, urgent.id):
 		_set_current(alternative, ctx)
+
+
+## Vero se `action` è dormire e non ha sonno: l'ora di andare a letto non mette a
+## dormire chi si è appena svegliato.
+func _is_rested_for(action: NpcAction) -> bool:
+	var energy: Need = needs.get(&"energia")
+	return action.animation == &"dormire" and energy != null and energy.value > RESTED_ENERGY
+
+
+## Come _satisfies(), ma solo se lo fa sul serio (almeno MIN_RELIEF punti l'ora):
+## stare seduti non è la risposta al sonno.
+static func _really_satisfies(action: NpcAction, need_id: StringName) -> bool:
+	for key: Variant in action.satisfies:
+		if StringName(key) == need_id:
+			return float(action.satisfies[key]) >= MIN_RELIEF
+	return false
 
 
 static func _satisfies(action: NpcAction, need_id: StringName) -> bool:
@@ -262,20 +363,59 @@ func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 
 
 ## Punteggia tutte le azioni e sceglie con estrazione pesata tra le prime 3.
+## L'agenda dà un punteggio alto all'azione di un impegno aperto (anche se "non ne
+## ha voglia"); un bisogno urgente passa comunque davanti.
 func choose_action(ctx: WorldContext) -> NpcAction:
+	var now := ctx.total_hours()
 	var scored: Array = []
+	var top_committed := 0.0
 	last_scores.clear()
 	for a in actions:
 		var s := a.score(self, ctx)
+		var pull := agenda.pull(a.id, now)
+		if pull > 0.0 and a.is_available(self, ctx) and not _is_rested_for(a):
+			s = maxf(s, pull)
+			top_committed = maxf(top_committed, s)
 		last_scores[a.id] = s
 		if s > 0.0:
 			scored.append([s, a])
+	if top_committed > 0.0:
+		_let_urgent_need_win(scored, top_committed, now)
 	if scored.is_empty():
 		return null
 	scored.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
 	var best: float = scored[0][0]
+	if agenda.is_committed((scored[0][1] as NpcAction).id, now):
+		return scored[0][1]  # un impegno che vince non si tira a sorte
 	var top := scored.slice(0, 3).filter(func(x: Array) -> bool: return x[0] >= best * PICK_WITHIN)
 	return _weighted_pick(top, ctx.rng)
+
+
+## Un bisogno basso passa davanti all'impegno che chiama: prima si mangia, poi si
+## torna all'impegno. Quanto basso dipende da quanto l'impegno conta: per uno
+## importante solo un bisogno urgente, per uno da poco basta un bisogno trascurato.
+func _let_urgent_need_win(scored: Array, top_committed: float, now: float) -> void:
+	var importance := clampf((top_committed - Agenda.PULL_BASE) / Agenda.PULL, 0.0, 1.0)
+	var threshold := lerpf(NEGLECTED_NEED, URGENT_NEED, importance)
+	var low: Array = needs.values().filter(func(n: Need) -> bool: return n.value < threshold)
+	low.sort_custom(func(x: Need, y: Need) -> bool: return x.value < y.value)
+	for need: Need in low:
+		var best: Array = []
+		for entry: Array in scored:
+			var action: NpcAction = entry[1]
+			if not _really_satisfies(action, need.id):
+				continue
+			if agenda.is_committed(action.id, now):
+				if is_equal_approx(entry[0], top_committed):
+					return  # l'impegno stesso ci pensa (ha sonno ed è ora di andare a letto)
+				continue
+			if best.is_empty() or entry[0] > best[0]:
+				best = entry
+		if best.is_empty():
+			continue  # niente che lo soddisfi adesso: si guarda il bisogno dopo
+		best[0] = maxf(best[0], top_committed * URGENT_OVER_COMMITMENT)
+		last_scores[(best[1] as NpcAction).id] = best[0]
+		return
 
 
 static func _weighted_pick(candidates: Array, rng: RandomNumberGenerator) -> NpcAction:

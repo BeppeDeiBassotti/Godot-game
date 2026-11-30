@@ -35,7 +35,7 @@ Il ciclo base è **osservare, agire, vedere le conseguenze propagarsi**. Il gioc
 
 ### Il ciclo, giorno per giorno
 
-Una giornata di gioco dura circa **24 minuti reali** (1 minuto reale = 1 ora di gioco, da tarare). Ogni sera il paese "digerisce" la giornata: le voci girano all'osteria, le opinioni si consolidano, i segreti si avvicinano o si allontanano dalla superficie.
+Una giornata di gioco dura circa **un'ora reale** (2,5 minuti reali = 1 ora di gioco, da tarare). Ogni sera il paese "digerisce" la giornata: le voci girano all'osteria, le opinioni si consolidano, i segreti si avvicinano o si allontanano dalla superficie.
 
 ### I tre ruoli emergenti
 

@@ -7,6 +7,7 @@ const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"
 const STEP := 0.05
 
 
+## Ritorna anche "outcomes": {npc_id: {esito: quanti impegni}}.
 ## Ritorna { "places": {npc_id: {total_hour_int: [luoghi]}}, "minds": {...}, "talks": int }
 func _simulate(days: int, rng_seed := 3) -> Dictionary:
 	var ctx := WorldContext.new()
@@ -19,8 +20,11 @@ func _simulate(days: int, rng_seed := 3) -> Dictionary:
 		ctx.households[mind.household.house_id] = mind.household
 	var places := {}
 	var talks := [0]
+	var outcomes := {}
 	for id in IDS:
 		places[id] = {}
+		outcomes[id] = {"RESPECTED": 0, "LATE": 0, "MISSED": 0}
+		(minds[id] as NpcMind).commitment_resolved.connect(func(e: Dictionary) -> void: outcomes[id][e["outcome"]] += 1)
 		(minds[id] as NpcMind).talked_with.connect(func(_o: StringName) -> void: talks[0] += 1)
 	var t := GameTime.starting_at(1, 6.0)
 	while t.total_hours < 6.0 + days * 24.0:
@@ -42,7 +46,7 @@ func _simulate(days: int, rng_seed := 3) -> Dictionary:
 			if not label in seen:
 				seen.append(label)
 		t.total_hours += STEP
-	return {"places": places, "minds": minds, "talks": talks[0]}
+	return {"places": places, "minds": minds, "talks": talks[0], "outcomes": outcomes}
 
 
 ## Quante volte, in quei giorni e in quell'ora del giorno, l'NPC era in `place`.
@@ -98,3 +102,22 @@ func test_people_meet_and_needs_hold() -> void:
 		assert_true(mind.satisfaction > 30.0, "%s è ragionevolmente contento: %.0f" % [id, mind.satisfaction])
 		for n: Need in mind.needs.values():
 			assert_true(n.value > 5.0, "%s: %s non crolla (%.0f)" % [id, n.id, n.value])
+
+
+func test_agenda_is_mostly_respected() -> void:
+	var r := _simulate(7)
+	for id in IDS:
+		var o: Dictionary = r.outcomes[id]
+		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
+		assert_true(total >= 20, "%s ha avuto impegni tutta la settimana: %d" % [id, total])
+		assert_true(o["RESPECTED"] >= total * 0.7, "%s rispetta quasi sempre l'agenda: %s" % [id, o])
+		assert_true(o["MISSED"] <= total * 0.2, "%s salta pochi impegni: %s" % [id, o])
+
+
+func test_thursday_evening_card_game() -> void:
+	var r := _simulate(7)
+	var at_table := 0
+	for id in IDS:
+		if (r.places[id].get(3 * 24 + 21, []) as Array).has("osteria"):
+			at_table += 1
+	assert_true(at_table >= 4, "il giovedì alle 21 all'osteria ci sono almeno in quattro: %d" % at_table)

@@ -182,9 +182,25 @@ func _update_npcs(delta: float) -> void:
 func _npc_can_unlock(by: Node) -> bool:
 	if by == null or by.get(&"mind") == null:
 		return false  # il giocatore apre la serratura da sé (F)
+	if _is_inside(by as Node3D):
+		return true  # da dentro la serratura si gira a mano: nessuno resta chiuso in casa d'altri
 	var locks: Variant = WorldState.get(&"locks")
 	var agent: Variant = by.get(&"agent")
 	return locks != null and agent != null and locks.can_unlock(agent, lock_id)
+
+
+## Vero se `body` è dalla parte di dentro: la stessa del luogo a cui la serratura appartiene.
+func _is_inside(body: Node3D) -> bool:
+	var def: LockDefinition = WorldState.locks.definition(lock_id)
+	var place: PlaceInfo = WorldState.places.get(def.place_id) if def != null else null
+	if body == null or place == null:
+		return false
+	var center := _center_position()
+	var inward := place.position - center
+	var to_body := body.global_position - center
+	inward.y = 0.0
+	to_body.y = 0.0
+	return inward.length() > 0.5 and to_body.dot(inward.normalized()) > 0.1
 
 
 func _make_sensor() -> void:

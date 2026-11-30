@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prova lunga del movimento: fa girare la scena vera del paese per ORE_PROVA ore di
-# gioco (di serie una giornata, circa 3 minuti) e fallisce se un NPC resta bloccato.
+# gioco (di serie una giornata, circa 6 minuti) e fallisce se un NPC resta bloccato
+# o salta più di metà dei suoi impegni.
 # Uso: tools/ci/prova_movimento.sh [percorso/di/godot]
 set -u
 GODOT="${1:-godot}"

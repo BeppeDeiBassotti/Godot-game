@@ -49,6 +49,7 @@ func _ready() -> void:
 	starting_items = definition.starting_items  # es. le chiavi di casa
 	super._ready()
 	navigation = NpcNavigation.new(self, arrive_distance)
+	spot = NpcSpot.new(self, navigation)
 	navigation.gave_up.connect(_on_navigation_gave_up)
 	mind.action_changed.connect(_on_action_changed)
 	picked_up.connect(_on_picked_up)
@@ -65,17 +66,10 @@ func _ready() -> void:
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 
-## Entro quanti metri dal luogo cerca un posto a sedere libero per le azioni "seduto".
-const SEAT_SEARCH := 8.0
-## Da quanto vicino si accomoda sul posto (i banchi sono troppo stretti per la navmesh).
-const SEAT_SNAP := 2.5
-
-var _seat: Seat
+## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
+var spot: NpcSpot
 ## Nuvoletta dell'umore sopra il nome (ui/mood_bubble.gd).
 var _mood: MoodBubble
-var _seat_return := Vector3.ZERO  # dove si rimette in piedi
-var _seat_walk := 0.0             # secondi passati a raggiungere il posto
-var _no_seat := false             # nessun posto libero: per terra fino alla prossima azione
 
 
 func _physics_process(delta: float) -> void:
@@ -96,7 +90,7 @@ func _think(delta: float) -> void:
 	navigation.idle()
 	if conversation_partner != null:
 		if seated:
-			activity = &"seduto_panca"  # resta seduto anche se gli si parla
+			activity = spot.animation  # resta al suo posto anche se gli si parla
 		else:
 			_face(conversation_partner.global_position, delta)
 		return
@@ -106,65 +100,16 @@ func _think(delta: float) -> void:
 		return
 	# Non è (più) sul posto: ci va, a meno che si sia allontanato apposta per
 	# prendere l'oggetto che serve all'azione.
-	if _seat != null:
-		# va al posto a sedere o ci è seduto: per la mente è sul posto dell'azione
+	if spot.is_taken():
+		# va al suo posto (sedile, postazione) o c'è già: per la mente è sul posto dell'azione
 		WorldState.set_npc_place(mind.npc_id, mind.current_target)
 	elif mind.current_target != &"" and here != mind.current_target and not _is_fetching():
 		move_input = _steer_to(_target_position())
 		return
 	if _fetch_item(delta):
 		return
-	activity = mind.current.animation
+	activity = spot.use(delta, mind.current_target if mind.current_target != &"" else here, mind.current, _steer_to)
 	wants_crouch = activity == &"accovacciato"
-	if activity == &"seduto" and not _no_seat:
-		activity = &"seduto_panca" if _sit(delta, here) else &""
-
-
-## Va al posto libero più vicino nel luogo in cui si trova (`here`) e ci si siede.
-## Vero quando è seduto. Solo posti dello stesso luogo, così non sceglie un banco
-## dall'altra parte di un muro.
-func _sit(delta: float, here: StringName) -> bool:
-	if seated:
-		return true
-	if _seat == null:
-		_seat = Seat.nearest_free(get_tree(), global_position, SEAT_SEARCH, here)
-		if _seat == null:
-			_no_seat = true
-			return false
-		_seat.occupant = self
-	var to := _seat.global_position - global_position
-	to.y = 0.0
-	if to.length() > SEAT_SNAP:
-		_seat_walk += delta
-		if _seat_walk > 5.0:
-			# non ci arriva: niente teletrasporto, si siede dov'è
-			_seat.occupant = null
-			_seat = null
-			_no_seat = true
-			return false
-		move_input = _steer_to(_seat.global_position)
-		return false
-	_seat_return = global_position
-	seated = true
-	navigation.set_avoidance(false)
-	collision.disabled = true
-	global_position = _seat.global_position
-	rotation.y = _seat.global_rotation.y
-	return true
-
-
-## Si alza e libera il posto (cambio di azione).
-func _stand_up() -> void:
-	if seated:
-		global_position = _seat_return
-		collision.disabled = false
-		navigation.set_avoidance(true)
-		seated = false
-	if _seat != null:
-		_seat.occupant = null
-		_seat = null
-	_seat_walk = 0.0
-	_no_seat = false
 
 
 ## Il luogo in cui si trova adesso, dalla posizione (R9): la meta se c'è arrivato,
@@ -239,8 +184,8 @@ func _on_navigation_gave_up() -> void:
 	mind.path_blocked(WorldState.make_context())
 
 
-func _on_action_changed(_action: NpcAction) -> void:
-	_stand_up()
+func _on_action_changed(action: NpcAction) -> void:
+	spot.change_action(action)
 	navigation.reset()
 	_fetch_done = false
 	_fetch_target = null

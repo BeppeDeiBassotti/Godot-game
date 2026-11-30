@@ -28,9 +28,11 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var why := reasons(mind, 3)
 	if why != "":
 		lines.append("  perché: " + why)
-	var next := next_commitment(mind)
-	if next != "":
-		lines.append("  prossimo impegno: " + next)
+	var agenda := mind.agenda_lines()
+	if not agenda.is_empty():
+		lines.append("  agenda (prossimo: %s):" % (mind.next_commitment() if mind.next_commitment() != "" else "niente"))
+		for row in agenda:
+			lines.append("    " + row)
 	lines.append("  pensa: " + thought(mind))
 	lines.append("  bisogni:")
 	for n: Need in mind.needs.values():
@@ -51,7 +53,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 
 ## Una riga per gli altri NPC.
 static func short(lines: PackedStringArray, mind: NpcMind) -> void:
-	lines.append("%s: %s · umore %.0f · %s" % [mind.display_name.get_slice(" ", 0), doing(mind), mind.satisfaction, thought(mind)])
+	var next := mind.next_commitment()
+	lines.append("%s: %s · umore %.0f · %s%s" % [mind.display_name.get_slice(" ", 0), doing(mind), mind.satisfaction, thought(mind), "" if next == "" else " · poi " + next])
 
 
 static func doing(mind: NpcMind) -> String:
@@ -69,13 +72,6 @@ static func reasons(mind: NpcMind, count: int) -> String:
 	for id: StringName in ids.slice(0, count):
 		parts.append("%s %.2f" % [id, mind.last_scores[id]])
 	return ", ".join(parts)
-
-
-## Il prossimo impegno dell'agenda, se la mente ne ha una (TODO(milestone 2): routine vera).
-static func next_commitment(mind: NpcMind) -> String:
-	if mind.has_method(&"next_commitment"):
-		return str(mind.call(&"next_commitment"))
-	return ""
 
 
 ## Il bisogno più basso, detto a parole; se va tutto bene, dice com'è l'umore.

@@ -34,9 +34,9 @@ Tre idee tengono insieme il sistema:
 
 ### Il tempo
 
-Oggi 1 ora di gioco = 1 minuto reale. È troppo veloce: un NPC cammina a 1,6 m/s, attraversare il paese gli costa mezz'ora di gioco, andare al pascolo più di un'ora, e "bere" dura 15 secondi reali. Le attività non si fanno in tempo a guardare.
+Fino alla PR dell'agenda 1 ora di gioco = 1 minuto reale. Era troppo veloce: un NPC cammina a 1,6 m/s, attraversare il paese gli costa mezz'ora di gioco, andare al pascolo più di un'ora, e "bere" dura 15 secondi reali. Le attività non si fanno in tempo a guardare.
 
-**Proposta: 1 ora di gioco = 2,5 minuti reali** (una giornata = 1 ora reale; la notte si potrà saltare dormendo). Così un pasto dura quasi 2 minuti, un tragitto in paese pochi minuti di gioco, e gli orari dell'agenda diventano credibili. Il valore resta un parametro solo (`GameTime.game_hours_per_real_second`) e nel pannello F3 resta la velocità 10x per il debug.
+**Fatto: 1 ora di gioco = 2,5 minuti reali** (una giornata = 1 ora reale; la notte si potrà saltare dormendo). Così un pasto dura quasi 2 minuti, un tragitto in paese pochi minuti di gioco, e gli orari dell'agenda diventano credibili. Il valore resta un parametro solo (`GameTime.REAL_SECONDS_PER_GAME_HOUR`) e nel pannello F3 resta la velocità 10x per il debug.
 
 ---
 
@@ -46,34 +46,38 @@ Legenda: ✅ c'è e funziona, 🟡 c'è ma è debole, ❌ manca. Priorità: **P1
 
 | Area | Stato | Cosa c'è | Cosa manca | Pri. |
 | --- | --- | --- | --- | --- |
-| **Spostamenti** | 🟡 | navmesh del paese, porte, scale, posti a sedere | si incastrano (mobili, porte, altri NPC), saltano sui mobili, nessun recupero vero | **P1** |
-| **Imprevisti e recupero** | 🟡 | porta chiusa → rinuncia; bisogno urgente → interrompe | tornare indietro, altra strada, chiedere aiuto, riprendere l'impegno interrotto | **P1** |
-| **Agenda e orari** | 🟡 | "spinta" per ora del giorno e giorno della settimana su ogni azione | impegni veri con esito (rispettato, in ritardo, saltato), agenda leggibile in F3 | **P1** |
-| **Scala del tempo** | 🟡 | 1 h = 1 min | rallentare a 1 h = 2,5 min e ritarare durate e viaggi | **P1** |
-| **Sonno e pasti** | 🟡 | letto proprio, dispensa, pranzo a casa o all'osteria | orari dei pasti poco rispettati, cucinare non esiste, colazione | **P1** |
-| **Umore** | ✅ | soddisfazione dalla media dei bisogni | effetto degli impegni saltati o rispettati | **P1** |
+| **Spostamenti** | ✅ | navmesh, porte, scale, posti a sedere, aggiramento, rimedi a gradi, richiesta d'aiuto, prova lunga | rifinire caso per caso se la prova lunga segnala blocchi | fatto |
+| **Imprevisti e recupero** | ✅ | porta chiusa o strada bloccata → sceglie altro; bisogno urgente → interrompe e poi l'impegno riprende | reagire a eventi del mondo (rumori, furti) dentro la routine | fatto |
+| **Agenda e orari** | ✅ | impegni con esito (rispettato, in ritardo, saltato), sveglia, ora di andare a letto, agenda in F3 | appuntamenti presi parlando, impegni che cambiano con le stagioni | fatto |
+| **Scala del tempo** | ✅ | 1 h = 2,5 min | saltare la notte dormendo (giocatore) | fatto |
+| **Sonno e pasti** | 🟡 | letto proprio, ora di andare a letto, pranzo a casa, all'osteria o al sacco, si mangia seduti | cucinare a casa prima di mangiare, colazione | P2 |
+| **Umore** | ✅ | soddisfazione dai bisogni più la spinta degli impegni rispettati o saltati | far dipendere frasi e voci dall'impegno saltato | P2 |
 | **Bisogni** | ✅ | 7 bisogni con peso e carattere | bisogni del giocatore (stesso sistema) | P3 |
 | **Lavoro e mestiere** | 🟡 | Ottavio stalla e pascolo, Rosa serve all'osteria, don Livio messa e visite, Giulia lavora in piazza, Ernesto orto | il mestiere non produce niente (latte, verdura, legna, incasso) e si fa "in piedi sul posto" | **P2** |
 | **Carattere e hobby** | 🟡 | 5 assi di carattere; hobby solo come azioni sparse (intaglio, foto) | hobby dichiarati per NPC, scelti nel tempo libero secondo il carattere | **P2** |
-| **Eventi settimanali** | 🟡 | messa della domenica | carte del giovedì come evento comune, con invito e presenze | **P2** |
+| **Eventi settimanali** | ✅ | messa della domenica, carte del giovedì alle 21 | invitare il giocatore al tavolo (il quarto posto è libero) | P2 |
 | **Relazioni e incontri** | 🟡 | affetto, fiducia, chiacchiere, voci | incontri cercati ("vado a trovare Rosa"), salutarsi per strada, evitare chi sta antipatico | **P2** |
 | **Economia minima** | ❌ | dispensa e spesa gratis | soldi: paga, prezzo della spesa e dell'osteria, incasso di Rosa | P3 |
 | **Memoria e opinioni** | 🟡 | ricordi, voci, opinioni nelle frasi | i ricordi non cambiano ancora le scelte della giornata | P3 |
 | **Tempo atmosferico** | ❌ | niente | pioggia che sposta le attività al chiuso | P3 |
-| **Modelli e animazioni** | 🟡 | 22 animazioni, case arredate, 82 posti a sedere | vedi sezione 4 | **P2** |
+| **Modelli e animazioni** | ✅ | animazioni di mestieri e vita quotidiana, postazioni in ogni edificio, usate dalle azioni (`NpcAction.station`) | oggetti in mano durante l'attività (zappa, carte, libro) | P2 |
 
 ---
 
 ## 3. Ordine dei lavori (PR piccole)
 
-1. **Spostamenti robusti** (in corso): aggiramento tra NPC, niente salti sui mobili, rimedi a gradi quando uno è bloccato (ricalcola, torna indietro, chiede permesso, si rimette sul sentiero, chiede aiuto e rinuncia), test di simulazione lunga in CI.
-2. **Agenda**: impegni per NPC in `data/npcs/` (`ScheduleEntry`: attività, giorni, ora di inizio, tolleranza, importanza), esito con effetto sull'umore e ricordo, ripresa dopo l'imprevisto, agenda nel pannello F3. Scala del tempo a 2,5 min per ora.
+1. **Spostamenti robusti** (fatto, PR #45): aggiramento tra NPC, niente salti sui mobili, rimedi a gradi quando uno è bloccato (ricalcola, torna indietro, chiede permesso, si rimette sul sentiero, chiede aiuto e rinuncia), test di simulazione lunga in CI.
+2. **Agenda** (fatto, PR #46, insieme a 3 e 4): impegni per NPC in `data/npcs/` (`ScheduleEntry`: attività, giorni, ora di inizio, tolleranza, importanza), esito con effetto sull'umore e ricordo, ripresa dopo l'imprevisto, agenda nel pannello F3. Scala del tempo a 2,5 min per ora.
 3. **Giornate tipo** dei cinque (tabella sotto) e carte del giovedì.
 4. **Postazioni**: ogni attività va a un punto preciso con orientamento (fornello, banco da lavoro, orto, bancone, altare), come già fanno i posti a sedere.
 5. **Mestieri che producono** e hobby dal carattere.
 6. Economia minima, incontri cercati, meteo.
 
-### Giornate tipo (bozza, da ritoccare)
+### Dopo la routine: obiettivi a più passi
+
+La routine è la base del passo successivo: un NPC che si dà un obiettivo ("riparare il tetto prima dell'inverno") e lo spezza in passi. Il punto d'aggancio è già pronto: un piano aggiunge i suoi passi come voci dell'agenda (`Agenda.add()`), che hanno orario, importanza ed esito come gli impegni fissi. La scheda tecnica del pianificatore è il prossimo documento da scrivere.
+
+### Giornate tipo (in gioco dalla PR #46, da ritoccare in `tools/build_npcs.gd`)
 
 | NPC | Mestiere | Mattina | Mezzogiorno | Pomeriggio | Sera | Hobby |
 | --- | --- | --- | --- | --- | --- | --- |

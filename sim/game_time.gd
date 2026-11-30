@@ -1,10 +1,14 @@
 class_name GameTime
 extends RefCounted
 ## Tempo di gioco come numero puro (ore totali dall'inizio). Testabile.
-## Default: 1 minuto reale = 1 ora di gioco (vedi GDD, "Il ciclo, giorno per giorno").
+## Default: 2,5 minuti reali = 1 ora di gioco (una giornata = 1 ora reale): così un
+## pasto dura un paio di minuti e si fa in tempo a guardare (docs/schede/05_vita_npc.md).
 
 var total_hours: float = 0.0
-var game_hours_per_real_second: float = 1.0 / 60.0
+## Secondi reali per un'ora di gioco.
+const REAL_SECONDS_PER_GAME_HOUR := 150.0
+
+var game_hours_per_real_second: float = 1.0 / REAL_SECONDS_PER_GAME_HOUR
 
 
 static func starting_at(p_day: int, p_hour: float) -> GameTime:
