@@ -46,6 +46,8 @@ var npc_id: StringName
 var display_name: String
 var home_place: StringName
 var personality: Personality
+## La lenta deriva del carattere: da dove è partito e perché è cambiato (CharacterDrift).
+var drift := CharacterDrift.new()
 ## La parte comune col giocatore: id, inventario, bisogni e soddisfazione
 ## (vedi AgentState). Una mente creata a mano nei test ne ha una vuota.
 var agent: AgentState = AgentState.create(&"")
@@ -131,7 +133,8 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.display_name = def.display_name
 	mind.home_place = def.home_place
 	mind.agent = AgentState.create(def.id)
-	mind.personality = def.personality.duplicate() if def.personality else Personality.new()
+	mind.personality = def.personality.living_copy() if def.personality else Personality.new()
+	mind.drift = CharacterDrift.create(mind.personality)
 	for n in def.needs:
 		var copy: Need = n.duplicate()
 		mind.needs[copy.id] = copy
@@ -257,6 +260,7 @@ func is_asleep() -> bool:
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
 	MindPlanning.plan(self, ctx)
+	drift.update(self, ctx)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
 	MindMemory.fade(self, delta_hours)
@@ -404,7 +408,7 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	var top_committed := 0.0
 	last_scores.clear()
 	for a in actions:
-		var s := a.score(self, ctx)
+		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a)
 		var pull := agenda.pull(a.id, now)
 		var forced := agenda.place_for(a.id, now)
 		if forced != &"" and (ctx.is_shut_out(npc_id, forced) or is_shut_out_of(forced, now)):

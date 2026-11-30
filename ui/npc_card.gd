@@ -39,6 +39,12 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  vuole: " + want)
 	if mind.life_goal != "":
 		lines.append("  scopo di vita: " + mind.life_goal)
+	var character := CharacterTraits.describe(mind.personality)
+	if character != "":
+		lines.append("  carattere: " + character)
+	var changed := mind.drift.describe(mind.personality)
+	if changed != "":
+		lines.append("  cambiato: %s%s" % [changed, "" if mind.drift.history.is_empty() else "  [%s]" % mind.drift.history[-1]])
 	lines.append("  pensa: " + thought(mind))
 	lines.append("  bisogni:")
 	for n: Need in mind.needs.values():

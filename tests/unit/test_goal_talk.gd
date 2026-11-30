@@ -81,6 +81,7 @@ func test_failure_is_told_by_the_talkative_and_hidden_by_the_reserved() -> void:
 	assert_false(_ask_what_doing(_start()).contains("Non ce l'ho fatta"), "Ernesto se lo tiene")
 	assert_true(GoalTalk.is_private_trouble(mind, failed), "e non lo va a raccontare in giro")
 	mind.personality.sociability = 80.0
+	mind.personality.traits.erase(&"riservato")  # riservato lo dice il tratto (CharacterTraits)
 	assert_true(_ask_what_doing(_start()).contains("Non ce l'ho fatta"), "uno socievole lo racconta")
 	assert_false(GoalTalk.is_private_trouble(mind, failed))
 
@@ -100,6 +101,7 @@ func test_rumors_skip_the_private_troubles_of_the_reserved() -> void:
 		RumorExchange.tell(mind, rosa, rng)
 	assert_false(rosa.memory.knows(failed.key()), "Ernesto non racconta di aver lasciato perdere")
 	mind.personality.sociability = 90.0
+	mind.personality.traits.erase(&"riservato")
 	for i in 40:
 		RumorExchange.tell(mind, rosa, rng)
 	assert_true(rosa.memory.knows(failed.key()), "fosse un chiacchierone lo saprebbe tutto il paese")

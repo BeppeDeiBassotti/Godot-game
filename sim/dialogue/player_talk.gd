@@ -75,7 +75,8 @@ static func gain_affection(mind: NpcMind, amount: float, now: float) -> bool:
 		return false
 	if mind.last_player_affection_gain >= 0.0 and now - mind.last_player_affection_gain < AFFECTION_COOLDOWN_HOURS:
 		return false
-	mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(amount, 0.0)
+	# Il caloroso si scalda in fretta, il burbero poco (CharacterTraits).
+	mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(amount * CharacterTraits.chat_warmth(mind.personality), 0.0)
 	mind.last_player_affection_gain = now
 	return true
 

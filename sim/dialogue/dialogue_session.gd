@@ -448,7 +448,7 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		return say_or(&"voce_falsa_su_di_me", ctx, rng, "Questa è una bugia, e lei lo sa.")
 	if mind.memory.knows(m.key()):
 		return say_or(&"voce_gia_nota", ctx, rng, "Lo so, lo so. Lo sanno tutti.", {"persona": name})
-	var believe := clampf(0.3 + mind.trust_for(AgentState.PLAYER_ID) / 100.0 + mind.personality.trust / 200.0 + mind.personality.curiosity / 400.0, 0.1, 0.95)
+	var believe := clampf(0.3 + mind.trust_for(AgentState.PLAYER_ID) / 100.0 + mind.personality.trust / 200.0 + mind.personality.curiosity / 400.0 - CharacterTraits.doubt(mind.personality), 0.1, 0.95)
 	if rng.randf() > believe:
 		rel.adjust(0.0, -1.0)
 		return say_or(&"non_ci_credo", ctx, rng, "Mah. Non ci credo.", {"persona": name})

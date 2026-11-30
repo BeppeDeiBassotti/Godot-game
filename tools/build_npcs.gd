@@ -246,6 +246,15 @@ static func personality(soc: float, tru: float, cur: float, imp: float, mor: flo
 	return p
 
 
+## Tratti, valori e gusti (vedi CharacterTraits e docs/schede/10_facce_e_carattere.md).
+static func character(p: Personality, traits: Array[StringName], values: Dictionary, likes: Array[StringName], dislikes: Array[StringName] = []) -> Personality:
+	p.traits = traits
+	p.values = values
+	p.likes = likes
+	p.dislikes = dislikes
+	return p
+
+
 static func secret(id: StringName, owner: StringName, text: String) -> Secret:
 	var s := Secret.new()
 	s.id = id
@@ -325,7 +334,8 @@ static func definition(id: StringName, name: String, age: int, desc: String, p: 
 
 func rosa() -> NpcDefinition:
 	var d := definition(&"rosa", "Rosa Pedrazzini", 58, "Ostessa. Calorosa, pettegola, calcolatrice. È l'hub delle voci.",
-		personality(90, 55, 85, 50, 45), &"casa_rosa", H.OPEN_BY_DAY, &"cassetto_credenza",
+		character(personality(90, 55, 85, 50, 45), [&"caloroso", &"pettegolo", &"calcolatore"],
+			{&"soldi": 80.0, &"comunita": 65.0, &"lavoro": 65.0, &"verita": 25.0}, [&"osteria", &"cucinare", &"servire"], [&"bosco"]), &"casa_rosa", H.OPEN_BY_DAY, &"cassetto_credenza",
 		{&"ernesto": Vector2(30, 20), &"don_livio": Vector2(10, 30), &"giulia": Vector2(40, 10), &"ottavio": Vector2(-10, 20)})
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_rosa", [[23.5, 24.0], [0.0, 7.0]], [[7.0, 8.0]], [[7.5, 8.5]])
@@ -369,7 +379,8 @@ func rosa() -> NpcDefinition:
 
 func don_livio() -> NpcDefinition:
 	var d := definition(&"don_livio", "Don Livio Ferrari", 66, "Parroco. Gentile, ansioso, ambiguo. Custode delle confessioni.",
-		personality(60, 65, 50, 20, 60), &"casa_don_livio", H.OPEN_BY_DAY, &"cassetto",
+		character(personality(60, 65, 50, 20, 60), [&"gentile", &"ansioso", &"ambiguo"],
+			{&"comunita": 85.0, &"fede": 35.0, &"soldi": 25.0, &"verita": 45.0}, [&"breviario", &"orto_canonica"], [&"carte"]), &"casa_don_livio", H.OPEN_BY_DAY, &"cassetto",
 		{&"ernesto": Vector2(50, 40), &"rosa": Vector2(20, -20), &"giulia": Vector2(30, 30), &"ottavio": Vector2(40, 50)})
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_don_livio", [[22.0, 24.0], [0.0, 5.5]], [[6.0, 6.5]], [[12.0, 13.0], [19.5, 20.5]])
@@ -421,7 +432,8 @@ func don_livio() -> NpcDefinition:
 
 func giulia() -> NpcDefinition:
 	var d := definition(&"giulia", "Giulia Moretti", 31, "Tornata da Milano. Brillante, inquieta, idealista. Indaga sulla miniera.",
-		personality(55, 40, 90, 70, 75), &"casa_giulia", H.ALWAYS_LOCKED, &"valigia",
+		character(personality(55, 40, 90, 70, 75), [&"brillante", &"inquieto", &"idealista"],
+			{&"verita": 90.0, &"famiglia": 70.0, &"lavoro": 70.0, &"fede": 20.0, &"soldi": 35.0}, [&"fotografare", &"bosco", &"miniera"], [&"messa"]), &"casa_giulia", H.ALWAYS_LOCKED, &"valigia",
 		{&"ernesto": Vector2(-10, -40), &"rosa": Vector2(30, -10), &"don_livio": Vector2(20, 10), &"ottavio": Vector2(50, 40)})
 	d.needs = needs({&"socialita": &"sociability", &"divertimento": &"impulsivity"})
 	d.actions = common(&"casa_giulia", [[0.5, 8.0]], [[8.0, 9.0]], [[8.5, 9.5], [13.0, 14.0], [20.0, 21.0]])
@@ -461,7 +473,8 @@ func giulia() -> NpcDefinition:
 
 func ottavio() -> NpcDefinition:
 	var d := definition(&"ottavio", "Ottavio Zanetti", 45, "Pastore. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra.",
-		personality(20, 70, 30, 60, 55), &"casa_ottavio", H.KEY_UNDER_MAT, &"sotto_zerbino",
+		character(personality(20, 70, 30, 60, 55), [&"taciturno", &"stralunato", &"generoso"],
+			{&"lavoro": 70.0, &"comunita": 30.0, &"soldi": 30.0, &"verita": 60.0}, [&"prato_capre", &"stalla", &"mungere"], [&"piazzetta"]), &"casa_ottavio", H.KEY_UNDER_MAT, &"sotto_zerbino",
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30)})
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_ottavio", [[21.0, 24.0], [0.0, 4.5]], [[4.5, 5.0], [18.0, 19.0]], [[7.0, 8.0], [12.5, 13.5], [19.0, 20.0]])
@@ -504,6 +517,8 @@ func ottavio() -> NpcDefinition:
 
 
 func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
+	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato"],
+		{&"lavoro": 75.0, &"famiglia": 60.0, &"verita": 35.0, &"comunita": 35.0}, [&"intagliare", &"bosco", &"zappare"], [&"miniera", &"fotografare"])
 	d.key_habit = H.ALWAYS_LOCKED
 	d.spare_key_spot = &"cassapanca"
 	d.pantry_start = 3
