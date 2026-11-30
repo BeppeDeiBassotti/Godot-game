@@ -47,6 +47,10 @@ var _opened_by_npc := false
 var _close_timer := 0.0
 var _label: Label3D
 var _label_time := 0.0
+## Secondi dopo una bussata senza risposta prima di dire "Nessuno risponde".
+const KNOCK_WAIT_SECONDS := 4.0
+var _knock_wait := 0.0
+var _answering := false
 
 
 func _ready() -> void:
@@ -80,7 +84,58 @@ func is_locked() -> bool:
 
 ## Suggerimento sotto il mirino (ui/interaction_prompt.gd).
 func interaction_hint() -> String:
-	return "E: chiudi %s" % display_name.to_lower() if _open else "E: apri %s" % display_name.to_lower()
+	if _open:
+		return "E: chiudi %s" % display_name.to_lower()
+	var text := "E: apri %s" % display_name.to_lower()
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	if house_owner() != &"" and player != null and not _is_inside(player):
+		text += "   ·   B: bussa"
+	return text
+
+
+## Di chi è la casa di questa porta (&"" = di nessuno, o non è una casa).
+func house_owner() -> StringName:
+	if lock_id == &"":
+		return &""
+	var def: LockDefinition = WorldState.locks.definition(lock_id)
+	# solo la porta d'ingresso di casa (non la cantina o un ripostiglio)
+	if def == null or not WorldState.minds.has(def.owner_id) or not WorldState.households.has(def.place_id):
+		return &""
+	return def.owner_id
+
+
+## B davanti alla porta di una casa: si bussa. Il padrone, se è in casa e sveglio,
+## viene ad aprire (VisitRules, NpcDoorVisit); altrimenti dopo un po' nessuno risponde.
+func knock(by: Node) -> void:
+	if _open:
+		_say("È già aperta.")
+		return
+	var host := house_owner()
+	Audio.play_at(&"porta_bloccata", _handle_position(), 0.0, 25.0)
+	_say("Toc toc toc...")
+	if host == &"" or not (by is Character) or (by as Character).character_id == host:
+		return
+	_knock_wait = KNOCK_WAIT_SECONDS
+	WorldState.knock_on_door(host, by as Character, self)
+
+
+## Il padrone sta venendo ad aprire (o ha finito).
+func answering(yes: bool) -> void:
+	_answering = yes
+	if yes:
+		_knock_wait = 0.0
+
+
+## Un punto dalla parte di dentro, `distance` metri oltre la soglia.
+func inside_point(distance: float) -> Vector3:
+	var def: LockDefinition = WorldState.locks.definition(lock_id)
+	var place: PlaceInfo = WorldState.places.get(def.place_id) if def != null else null
+	var center := _center_position()
+	if place == null:
+		return center
+	var inward := place.position - center
+	inward.y = 0.0
+	return center + inward.normalized() * distance
 
 
 ## E sulla porta: la apre o la chiude.
@@ -129,6 +184,10 @@ func _physics_process(delta: float) -> void:
 		_t = move_toward(_t, target, delta / maxf(swing_time, 0.01))
 		_apply()
 	_update_npcs(delta)
+	if _knock_wait > 0.0:
+		_knock_wait -= delta
+		if _knock_wait <= 0.0 and not _answering:
+			_say("Nessuno risponde.")
 	if _label != null and _label.visible:
 		_label_time -= delta
 		_label.modulate.a = clampf(_label_time, 0.0, 1.0)

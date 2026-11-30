@@ -52,6 +52,11 @@ var pending_facts: Array[Memory] = []
 var names: Dictionary = {}
 ## Cosa ha imparato il giocatore in questa conversazione (per la UI).
 var learned: Array[StringName] = []
+## Si parla sulla soglia: l'NPC è venuto ad aprire perché il giocatore ha bussato.
+## La prima scelta è "Posso entrare?" (VisitRules).
+var at_door: bool = false
+## Risposta alla richiesta di entrare: VisitRules.Answer, oppure -1 se non chiesto.
+var entry_answer: int = -1
 var _used: Array[StringName] = []
 var _told: Array[String] = []
 var _followup: DialogueTopic
@@ -102,6 +107,8 @@ func options() -> Array[DialogueOption]:
 		return out
 	match view:
 		View.ROOT:
+			if at_door and entry_answer < 0:
+				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
 			var shown := 0
 			for t in available_topics():
 				if shown >= MAX_TOPICS:
@@ -234,12 +241,27 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 			view = View.INVENT_WHAT
 		DialogueOption.Kind.BACK:
 			view = View.ROOT
+		DialogueOption.Kind.ASK_ENTER:
+			_ask_enter(ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
 		if not over and view != View.ROOT and options().size() <= 1:
 			view = View.ROOT
 	return o.npc_answers()
+
+
+## Alla porta: decide se far entrare il giocatore (VisitRules). Se dice di no, chiude.
+func _ask_enter(ctx: WorldContext, rng: RandomNumberGenerator) -> void:
+	var answer := VisitRules.decide(mind, AgentState.PLAYER_ID, ctx.hour)
+	entry_answer = answer
+	if answer == VisitRules.Answer.LET_IN:
+		VisitRules.invite(mind, AgentState.PLAYER_ID, ctx.total_hours())
+	else:
+		VisitRules.refuse(mind, AgentState.PLAYER_ID)
+		over = true
+	var situation := VisitRules.answer_situation(mind, AgentState.PLAYER_ID, answer)
+	npc_line = _say_or(situation, ctx, rng, VisitRules.LINES[situation])
 
 
 ## Il giocatore sceglie una risposta del menu: l'NPC risponde (npc_line) e la relazione cambia.

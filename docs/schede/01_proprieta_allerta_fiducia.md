@@ -14,6 +14,7 @@ Niente di tutto questo rifà raggi o distanze: si legge `Awareness` e si alza `H
 
 | Pezzo | Dove | Cosa manca |
 | --- | --- | --- |
+| Bussare, ospiti, intrusi in casa | `VisitRules` (`sim/property/`), `NpcMind.knocks` / `guests`, `Relationship.intrusions`, `NpcDoorVisit` | le stanze (oggi conta tutta la casa), avvertimento con qualche secondo per uscire |
 | Padrone di un luogo | `PlaceInfo.owner_id` | livello di accesso, stanze |
 | Padrone di una casa, porta, chiave | `Household`, `LockRegistry` | |
 | Padrone di un contenitore | `WorldState.containers` | reazione a chi lo apre |
