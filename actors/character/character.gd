@@ -59,6 +59,8 @@ var wants_sprint := false
 var wants_crouch := false
 ## Animazione dell'attività in corso quando sta fermo (es. &"intagliare"). &"" = nessuna.
 var activity: StringName = &""
+## Seduto su un posto (Seat): fermo, senza collisione né gravità (vedi Npc._sit()).
+var seated := false
 
 # --- Stato ------------------------------------------------------------------
 var is_crouching := false
@@ -104,6 +106,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if seated:
+		velocity = Vector3.ZERO
+		if model != null:
+			model.update_locomotion(0.0, false, true, 0.0, false, activity)
+		return
 	var on_floor := is_on_floor()
 	if not on_floor:
 		velocity.y -= gravity * delta

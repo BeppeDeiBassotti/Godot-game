@@ -36,11 +36,16 @@ def panca(m: Mesh, col: Mesh, cx: float, cz: float, half_z: float = 0.65, along_
 	col.box((cx - hx, 0, cz - hz), (cx + hx, 0.46, cz + hz), "legno")
 
 
-def tavolata(m: Mesh, col: Mesh, cx: float, cz: float, half_z: float = 0.7) -> None:
-	"""Tavolo con una panca per lato."""
+def tavolata(m: Mesh, col: Mesh, cx: float, cz: float, half_z: float = 0.7) -> list[tuple[float, float, float, float]]:
+	"""Tavolo con una panca per lato. Restituisce i posti a sedere (x, y, z, yaw):
+	yaw = rotazione attorno a Y di chi siede (0 = guarda verso −Z), rivolti al tavolo."""
 	tavolo(m, col, cx, cz, half_z=half_z)
+	posti = []
 	for s in (-1, 1):
 		panca(m, col, cx + s * 0.65, cz, half_z=half_z - 0.05)
+		for dz in (-0.3, 0.3):
+			posti.append((cx + s * 0.65, 0.0, cz + dz, s * math.pi / 2))
+	return posti
 
 
 def stufa(m: Mesh, col: Mesh, cx: float, cz: float, h_ceiling: float) -> None:
@@ -133,6 +138,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	punti = {
 		"ingresso": (door_x, 0.0, D / 2 + 1.2),
 		"dentro": (door_x, 0.0, zi - 1.2),
+		"sedili": [],
 	}
 	if kind == "rovina":
 		tavolo(extra, col, mid + s * 0.3, -0.4)
@@ -140,12 +146,13 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 		# la vecchia credenza della zia, ancora in piedi
 		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
 		return punti
-	tavolata(extra, col, mid + s * 0.4, -0.3)
+	sedili = tavolata(extra, col, mid + s * 0.4, -0.3)
 	if kind != "stalla":
 		stufa(extra, col, s * (xi - 0.4), -zi + 0.4, st.h_ground - 0.2)
 	sink_x = mid - s * 0.5
 	lavello(extra, col, sink_x, -zi, facing=1)
 	punti["acqua"] = (sink_x, 0.0, -zi + 1.0)
+	punti["sedili"] = sedili
 	# letto e cassapanca al piano di sopra, contro il muro di fondo
 	bx1 = s * xi
 	bx0 = bx1 - s * 1.0

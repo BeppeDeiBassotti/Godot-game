@@ -58,6 +58,17 @@ func _ready() -> void:
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 
+## Entro quanti metri dal luogo cerca un posto a sedere libero per le azioni "seduto".
+const SEAT_SEARCH := 8.0
+## Da quanto vicino si accomoda sul posto (i banchi sono troppo stretti per la navmesh).
+const SEAT_SNAP := 2.5
+
+var _seat: Seat
+var _seat_return := Vector3.ZERO  # dove si rimette in piedi
+var _seat_walk := 0.0             # secondi passati a raggiungere il posto
+var _no_seat := false             # nessun posto libero: per terra fino alla prossima azione
+
+
 func _physics_process(delta: float) -> void:
 	_think(delta)
 	super._physics_process(delta)
@@ -72,11 +83,14 @@ func _think(delta: float) -> void:
 	wants_crouch = false
 	activity = &""
 	if conversation_partner != null:
-		_face(conversation_partner.global_position, delta)
+		if seated:
+			activity = &"seduto_panca"  # resta seduto anche se gli si parla
+		else:
+			_face(conversation_partner.global_position, delta)
 		return
 	var to_target := _target_position() - global_position
 	to_target.y = 0.0
-	if mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
+	if _seat == null and mind.current != null and mind.current_target != &"" and to_target.length() > arrive_distance:
 		WorldState.set_npc_place(mind.npc_id, &"")
 		move_input = _steer_to(_target_position())
 		if move_input != Vector3.ZERO:
@@ -89,6 +103,45 @@ func _think(delta: float) -> void:
 		return
 	activity = mind.current.animation
 	wants_crouch = activity == &"accovacciato"
+	if activity == &"seduto" and not _no_seat:
+		activity = &"seduto_panca" if _sit(delta) else &""
+
+
+## Va al posto libero più vicino e ci si siede. Vero quando è seduto.
+func _sit(delta: float) -> bool:
+	if seated:
+		return true
+	if _seat == null:
+		_seat = Seat.nearest_free(get_tree(), global_position, SEAT_SEARCH)
+		if _seat == null:
+			_no_seat = true
+			return false
+		_seat.occupant = self
+	var to := _seat.global_position - global_position
+	to.y = 0.0
+	if to.length() > SEAT_SNAP and _seat_walk < 5.0:
+		_seat_walk += delta
+		move_input = _steer_to(_seat.global_position)
+		return false
+	_seat_return = global_position
+	seated = true
+	collision.disabled = true
+	global_position = _seat.global_position
+	rotation.y = _seat.global_rotation.y
+	return true
+
+
+## Si alza e libera il posto (cambio di azione).
+func _stand_up() -> void:
+	if seated:
+		global_position = _seat_return
+		collision.disabled = false
+		seated = false
+	if _seat != null:
+		_seat.occupant = null
+		_seat = null
+	_seat_walk = 0.0
+	_no_seat = false
 
 
 ## Arrivato sul posto, se l'azione chiede di raccogliere qualcosa va a prenderlo.
@@ -174,6 +227,7 @@ func _jump_if_stuck(delta: float) -> void:
 
 
 func _on_action_changed(_action: NpcAction) -> void:
+	_stand_up()
 	_fetch_done = false
 	_fetch_target = null
 
