@@ -144,7 +144,8 @@ static func _give(s: DialogueSession, g: Goal, ctx: WorldContext, rng: RandomNum
 static func _ask_favour(s: DialogueSession, def: GoalDefinition, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var mind := s.mind
 	if s.rapport() < def.min_rapport:
-		return _say(s, &"favore_no", ctx, rng)
+		var why := GrudgeTalk.refusal(s, &"favore_rancore", ctx, rng)
+		return why if why != "" else _say(s, &"favore_no", ctx, rng)
 	var g := mind.give_goal(def, ctx.day)
 	if g == null:
 		return _say(s, &"favore_troppo", ctx, rng)

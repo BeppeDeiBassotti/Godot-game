@@ -12,6 +12,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
 
 ### IA NPC
+- Ricordi, quarto pezzo: puoi rimediare. Se un abitante ricorda un tuo torto, nel dialogo compare "Le devo delle scuse": per una scortesia funziona bene, per un furto poco, e vale una volta sola per torto (`sim/dialogue/grudge_talk.gd`) (PR #59).
+- Quando un abitante ti nega un favore o non ti apre la porta per via di quello che ricorda, te lo dice in faccia ("Non mi sono scordato che mi ha insultato"). Confidenze, favori e porta ora dipendono dalla stima, cioè anche da quello che ricorda di te, nel bene e nel male (PR #59).
 - Ricordi, terzo pezzo: dai ricordi nascono obiettivi. Chi ha ricevuto una visita in un brutto momento nei giorni dopo va a ricambiarla (Ottavio e Rosa passano da don Livio) (PR #58).
 - Chi è impulsivo e ce l'ha con qualcuno va a casa sua a dirgliene quattro: si sfoga e il rancore si dimezza, ma all'altro non fa piacere e se lo ricorda (PR #58).
 - Dopo un furto, uno scasso o un intruso un abitante tiene la casa chiusa a chiave per giorni, finché il ricordo è vivo, non più solo per qualche ora. E per un po' evita il posto dove gli è successo qualcosa di brutto, se può andare altrove (PR #58).

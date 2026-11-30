@@ -21,6 +21,7 @@ enum Kind {
 	ASK_FAVOUR,     ## chiede il favore `favour`: diventa un obiettivo dell'NPC
 	COLLECT_FAVOUR, ## ritira il favore finito (`goal`)
 	LIFE_GOAL,      ## chiede lo scopo di vita
+	APOLOGIZE,      ## chiede scusa del torto che l'NPC ricorda (GrudgeTalk)
 }
 
 var kind: Kind
@@ -44,4 +45,4 @@ static func make(p_kind: Kind, p_label: String) -> DialogueOption:
 ## true se sceglierla fa parlare l'NPC (altrimenti cambia solo l'elenco).
 func npc_answers() -> bool:
 	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER,
-		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL]
+		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE]

@@ -21,6 +21,7 @@ func add(m: Memory) -> void:
 		memories.append(m)
 		return
 	existing.salience = 1.0
+	existing.apologized = false  # l'ha rifatto: le scuse di prima non valgono più
 	if m.reliability > existing.reliability:
 		memories.erase(existing)
 		memories.append(m)

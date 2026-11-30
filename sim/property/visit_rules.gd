@@ -78,7 +78,7 @@ static func comes_to_door(owner: NpcMind, visitor_id: StringName, at_home: bool)
 ## e fiducia di carattere, meno la notte, la fama di ladro e le intrusioni passate.
 static func entry_score(owner: NpcMind, visitor_id: StringName, hour: float) -> float:
 	var p := owner.personality if owner.personality != null else Personality.new()
-	var score := owner.trust_for(visitor_id) + owner.affection_for(visitor_id) * 0.5 \
+	var score := owner.trust_for(visitor_id) + owner.regard_for(visitor_id) * 0.5 \
 		+ (p.sociability - 50.0) * 0.6 + (p.trust - 50.0) * 0.3
 	if is_night(hour):
 		score -= NIGHT_PENALTY

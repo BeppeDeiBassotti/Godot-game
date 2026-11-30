@@ -53,12 +53,13 @@ extends Resource
 ## Serve un ricordo fresco con questo verbo (e, se indicato, questo oggetto):
 ## aver saltato la mungitura fa venire voglia di rimettersi in pari.
 @export var remembers_verb: StringName = &""
+@export var remembers_object: StringName = &""
 ## Il ricordo deve riguardare lui (qualcuno l'ha fatto A LUI): per ricambiare.
 @export var remembers_me: bool = false
 ## Serve qualcuno in paese che stima meno di così (MindMemory.most_resented): è la
-## persona di cui parla l'obiettivo. 0 = non conta.
+## persona di cui parla l'obiettivo. 0 = non conta. Guarda solo gli abitanti: il giocatore
+## non ha una casa dove andare a cercarlo, con lui il rancore passa dal dialogo (GrudgeTalk).
 @export var resents_below: float = 0.0
-@export var remembers_object: StringName = &""
 ## Se > 0: nasce quando nello stesso luogo c'è qualcuno con l'umore sotto questa
 ## soglia. L'obiettivo parla di lui (Goal.about, "{chi}" nei testi).
 @export var sees_sad_below: float = 0.0

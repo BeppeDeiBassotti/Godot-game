@@ -20,6 +20,8 @@ var emotional_weight: float = 0.0  # -100..100
 var salience: float = 1.0        # decade nel tempo
 var is_true: bool = true         # nascosto agli NPC: serve a debug e storylet
 var times_retold: int = 0
+## Chi l'ha fatto ha già chiesto scusa per questo fatto (le scuse valgono una volta).
+var apologized: bool = false
 
 
 ## Chiave che identifica "lo stesso fatto" a prescindere da chi lo racconta.
