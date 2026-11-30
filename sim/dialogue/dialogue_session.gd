@@ -63,6 +63,8 @@ var player_inventory: Inventory
 var asked_life_goal: bool = false
 ## L'oggetto per cui l'NPC ha appena chiesto una mano e aspetta un sì o un no (IntentTalk).
 var pending_ask: StringName = &""
+## L'ora (ore di gioco totali) della serata a cui l'NPC ha appena invitato il giocatore, o -1.
+var pending_invite: float = -1.0
 var _used: Array[StringName] = []
 var _told: Array[String] = []
 var _followup: DialogueTopic
@@ -264,6 +266,8 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 			npc_line = GrudgeTalk.apologize(self, ctx, rng)
 		DialogueOption.Kind.PROMISE_YES, DialogueOption.Kind.PROMISE_NO:
 			npc_line = IntentTalk.answer(self, o.kind == DialogueOption.Kind.PROMISE_YES, ctx, rng)
+		DialogueOption.Kind.INVITE_YES, DialogueOption.Kind.INVITE_NO:
+			npc_line = IntentTalk.answer_invite(self, o.kind == DialogueOption.Kind.INVITE_YES, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.

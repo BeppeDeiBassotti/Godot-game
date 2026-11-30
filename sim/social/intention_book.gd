@@ -11,6 +11,8 @@ var resting: Dictionary = {}
 var promises: Dictionary = {}
 ## Oggetto (StringName) -> giorno in cui l'ha chiesto al giocatore (non lo richiede lo stesso giorno).
 var asked: Dictionary = {}
+## Ore di gioco totali prima delle quali non va di nuovo incontro al giocatore.
+var next_approach := 0.0
 
 
 ## L'intenzione verso `toward`, o null.
@@ -36,7 +38,7 @@ func rest(kind: StringName, person: StringName, until_day: int) -> void:
 
 func to_dict() -> Dictionary:
 	return {"held": held.map(func(i: Intention) -> Dictionary: return i.to_dict()), "resting": resting.duplicate(),
-		"promises": promises.duplicate(), "asked": asked.duplicate()}
+		"promises": promises.duplicate(), "asked": asked.duplicate(), "next_approach": next_approach}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -44,6 +46,7 @@ func load_dict(d: Dictionary) -> void:
 	for row: Dictionary in d.get("held", []):
 		held.append(Intention.from_dict(row))
 	resting = (d.get("resting", {}) as Dictionary).duplicate()
+	next_approach = float(d.get("next_approach", 0.0))
 	promises.clear()
 	asked.clear()
 	for item: Variant in d.get("promises", {}):

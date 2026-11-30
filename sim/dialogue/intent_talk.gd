@@ -14,6 +14,10 @@ const LINES := {
 	&"intento_pace": "Senta. Tra noi è andata storta, ma non mi va di portarmela dietro. Pietra sopra.",
 	&"intento_maldicenza": "E un consiglio: occhio a {chi}. Si sa che {voce}.",
 	&"intento_chiede": "Senta, se le capita tra le mani {oggetto}, a me servirebbe proprio.",
+	&"intento_invito": "Stasera verso le {ora} sono all'osteria. Se le va, beviamo un bicchiere.",
+	&"invito_si": "Bene. L'aspetto.",
+	&"invito_no": "Sarà per un'altra volta.",
+	&"intento_chiama": "Ehi! Aspetti un momento.",
 	&"promessa_si": "La ringrazio. Ci conto.",
 	&"promessa_no": "Pazienza, mi arrangio.",
 }
@@ -22,6 +26,7 @@ const GOOD_TURNS := {
 	&"gave": "mi ha portato quello che mi serviva",
 	&"comforted": "mi è stato vicino",
 	&"helped": "mi ha dato una mano",
+	&"kept_company": "è venuto a bere un bicchiere con me",
 }
 const SOMETHING_GOOD := "è stato gentile con me"
 ## Stima minima per chiedere una mano al giocatore, e intesa minima per sparlare con lui.
@@ -31,6 +36,12 @@ const GOSSIPS_FROM := 0.0
 const PROMISE_DAYS := 2
 const KEPT_AFFECTION := 3.0
 const KEPT_TRUST := 6.0
+## Le intenzioni per cui va incontro al giocatore, se sono nello stesso luogo, e ogni
+## quante ore di gioco al massimo ci riprova.
+const APPROACH: Array[StringName] = [Intention.THANK, Intention.TELL_OFF, Intention.MAKE_PEACE, Intention.BE_WITH]
+const APPROACH_EVERY_HOURS := 3.0
+## Con un impegno in corso almeno così importante non si muove per andargli incontro.
+const TOO_IMPORTANT := 0.7
 ## Peso del ricordo di una promessa non mantenuta: più di un semplice no (che non pesa).
 const BROKEN_PROMISE := -25.0
 
@@ -41,6 +52,12 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 	var mind := s.mind
 	var held := mind.intentions.toward(AgentState.PLAYER_ID)
 	var why := mind.memory.find_by_key(held.reason) if held != null and held.reason != "" else null
+	if held != null and held.kind == Intention.BE_WITH:
+		var start := SocialIntentions.evening_slot(mind, null, ctx.total_hours())
+		if start >= 0.0:
+			s.pending_invite = start
+			SocialIntentions.done(mind, Intention.BE_WITH, AgentState.PLAYER_ID, ctx.day)
+			return _say(s, &"intento_invito", ctx, rng, {"ora": Agenda.clock(start)})
 	if held != null and SocialIntentions.SPOKEN.has(held.kind):
 		var situation := &"intento_pace"
 		var values := {}
@@ -70,6 +87,9 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 ## Le righe per rispondere alla richiesta di una mano, finché è in sospeso.
 static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
+	if s.pending_invite >= 0.0:
+		out.append(DialogueOption.make(DialogueOption.Kind.INVITE_YES, "Volentieri, ci sarò."))
+		out.append(DialogueOption.make(DialogueOption.Kind.INVITE_NO, "Stasera non posso."))
 	if s.pending_ask != &"":
 		out.append(DialogueOption.make(DialogueOption.Kind.PROMISE_YES, "Ci penso io: %s." % MemoryText.pretty(s.pending_ask)))
 		out.append(DialogueOption.make(DialogueOption.Kind.PROMISE_NO, "Non posso, mi spiace."))
@@ -83,6 +103,44 @@ static func answer(s: DialogueSession, yes: bool, ctx: WorldContext, rng: Random
 		s.mind.intentions.promises[s.pending_ask] = ctx.day + PROMISE_DAYS
 	s.pending_ask = &""
 	return _say(s, &"promessa_si" if yes else &"promessa_no", ctx, rng)
+
+
+## Il giocatore risponde all'invito. Con un sì la serata entra nell'agenda dell'NPC
+## (voce con `with` = giocatore): se poi non si presenta, se lo ricorda. Un no non costa.
+static func answer_invite(s: DialogueSession, yes: bool, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	if yes:
+		SocialIntentions.book_date(s.mind, AgentState.PLAYER_ID, "il forestiero", s.pending_invite)
+	s.pending_invite = -1.0
+	return _say(s, &"invito_si" if yes else &"invito_no", ctx, rng)
+
+
+## Vero se adesso l'NPC andrebbe incontro al giocatore: ha qualcosa da dirgli, sono
+## nello stesso luogo, non dorme, non ha un impegno importante in corso e non ci ha appena provato.
+## Il corpo (actors/npc/npc_approach.gd) fa solo la strada e chiama.
+static func wants_to_approach(mind: NpcMind, npc_place: StringName, player_place: StringName, now: float) -> bool:
+	var held := mind.intentions.toward(AgentState.PLAYER_ID)
+	if held == null or not APPROACH.has(held.kind) or now < mind.intentions.next_approach:
+		return false
+	if npc_place == &"" or npc_place != player_place:
+		return false
+	if held.kind == Intention.BE_WITH and SocialIntentions.evening_slot(mind, null, now) < 0.0:
+		return false  # per stasera è tardi: l'invito lo farà un altro giorno
+	# due parole non fanno saltare l'orto, ma dalla messa non si alza
+	var due := mind.agenda.due(now)
+	if not due.is_empty() and float(due["importance"]) >= TOO_IMPORTANT:
+		return false
+	return not mind.is_asleep() and not PlayerTalk.is_busy(mind)
+
+
+## Ci ha provato (gli ha parlato, o il giocatore se n'è andato): per un po' non insiste.
+static func approach_ended(mind: NpcMind, now: float) -> void:
+	mind.intentions.next_approach = now + APPROACH_EVERY_HOURS
+
+
+## La battuta con cui lo chiama da lontano.
+static func call_line(mind: NpcMind, books: Array[PhraseBook], ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var text := PlayerTalk.say(books, &"intento_chiama", mind, ctx, rng)
+	return text if text != "" else String(LINES[&"intento_chiama"])
 
 
 ## Il giocatore ha portato `item`: se l'aveva promesso, la promessa è mantenuta.

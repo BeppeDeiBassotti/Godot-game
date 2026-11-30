@@ -59,6 +59,7 @@ func _ready() -> void:
 	WorldState.door_knocked.connect(_on_door_knocked)
 	WorldState.intruder_found.connect(_on_intruder_found)
 	door_visit = NpcDoorVisit.new(self)
+	approach = NpcApproach.new(self, mind)
 	_mood = MoodBubble.new()
 	_mood.name = "Umore"
 	_mood.position = Vector3(0, label.position.y + 0.3, 0)
@@ -71,6 +72,8 @@ func _ready() -> void:
 
 ## Va ad aprire la porta quando bussano (actors/npc/npc_door_visit.gd).
 var door_visit: NpcDoorVisit
+## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
+var approach: NpcApproach
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
 ## Nuvoletta dell'umore sopra il nome (ui/mood_bubble.gd).
@@ -102,6 +105,8 @@ func _think(delta: float) -> void:
 	if door_visit.update(delta):
 		return
 	if _react_to_player(delta):
+		return
+	if approach.update(delta, _player(), here):
 		return
 	if mind.current == null:
 		return

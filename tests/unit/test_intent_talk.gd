@@ -148,3 +148,93 @@ func test_a_kept_promise_is_worth_more_than_a_gift() -> void:
 	ctx.day += 5
 	SocialIntentions.update(mind, ctx)
 	assert_false(mind.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"broke_promise"))
+
+
+## --- I5b: ti viene incontro, ti invita ---------------------------------------------
+
+func test_comes_to_you_only_when_it_makes_sense() -> void:
+	_fact(ME, &"gave", &"chiodi", 30.0)
+	SocialIntentions.update(mind, ctx)
+	var now := ctx.total_hours()
+	assert_true(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", now), "stesso luogo e qualcosa da dire: viene")
+	assert_false(IntentTalk.wants_to_approach(mind, &"piazzetta", &"osteria", now), "non ti insegue per il paese")
+	assert_false(IntentTalk.wants_to_approach(mind, &"", &"", now), "per strada no")
+	mind.agenda.add(&"orto", "Orto", [&"orto"], now - 0.1, 1.0, 0.4)
+	assert_true(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", now), "due parole non fanno saltare l'orto")
+	mind.agenda.add(&"messa", "Messa", [&"messa"], now - 0.05, 1.0, 0.9)
+	assert_false(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", now), "ma dalla messa non si alza")
+	mind.agenda.entries.clear()
+	IntentTalk.approach_ended(mind, now)
+	assert_false(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", now + 1.0), "ci ha appena provato: non insiste")
+	assert_true(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", now + IntentTalk.APPROACH_EVERY_HOURS + 0.1), "più tardi ci riprova")
+	_start()  # glielo dice
+	assert_false(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", now + 10.0), "detto: non ha più motivo")
+
+
+func test_nothing_to_say_no_approach() -> void:
+	SocialIntentions.update(mind, ctx)
+	assert_false(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", ctx.total_hours()))
+
+
+func _lonely_and_fond() -> void:
+	mind.needs[&"socialita"].value = 5.0
+	mind.personality.sociability = 80.0
+	mind.relationship_with(ME).adjust_lasting(60.0, 20.0)
+
+
+func test_invites_you_and_remembers_if_you_came() -> void:
+	_lonely_and_fond()
+	var s := _start()
+	assert_true(s.npc_line.contains("osteria"), s.npc_line)
+	var yes := _option(s, DialogueOption.Kind.INVITE_YES)
+	assert_not_null(yes)
+	s.choose_option(yes, ctx, ctx.rng)
+	assert_true(_option(s, DialogueOption.Kind.INVITE_YES) == null)
+	var date: Dictionary = mind.agenda.entries.filter(func(e: Dictionary) -> bool: return e.get("with", "") == String(ME))[0]
+	assert_eq(date["label"], "Un bicchiere con il forestiero")
+	# la sera lei è all'osteria e il giocatore pure
+	ctx.hour = fmod(float(date["start"]), 24.0) + 0.2
+	ctx.npc_places[&"giulia"] = &"osteria"
+	ctx.player_place = &"osteria"
+	SocialIntentions.note_company(mind, ctx)
+	date["done"] = 1.0
+	var before := mind.regard_for(ME)
+	SocialIntentions.after_date_with_player(mind, date, ctx.total_hours())
+	assert_true(mind.regard_for(ME) > before, "bella serata")
+
+
+func test_saying_yes_and_not_coming_is_remembered_saying_no_is_not() -> void:
+	_lonely_and_fond()
+	var s := _start()
+	s.choose_option(_option(s, DialogueOption.Kind.INVITE_NO), ctx, ctx.rng)
+	assert_true(mind.agenda.entries.filter(func(e: Dictionary) -> bool: return e.has("with")).is_empty(), "un no: nessun impegno")
+	assert_false(mind.memory.memories.any(func(m: Memory) -> bool: return m.verb in [&"stood_up", &"turned_down"]), "e nessun rancore")
+	# un'altra sera dice di sì e non va
+	var start := SocialIntentions.evening_slot(mind, null, ctx.total_hours())
+	var date := SocialIntentions.book_date(mind, ME, "il forestiero", start)
+	date["done"] = 1.0
+	var before := mind.regard_for(ME)
+	SocialIntentions.after_date_with_player(mind, date, start + 1.5)
+	assert_true(mind.regard_for(ME) < before - 5.0, "l'ha aspettato per niente: %.1f, prima %.1f" % [mind.regard_for(ME), before])
+
+
+func test_too_late_for_tonight_no_invitation_and_no_approach() -> void:
+	_lonely_and_fond()
+	ctx.hour = 20.0
+	var s := _start()
+	assert_true(_option(s, DialogueOption.Kind.INVITE_YES) == null)
+	assert_false(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", ctx.total_hours()))
+
+
+func test_a_promise_no_longer_needed_is_not_held_against_you() -> void:
+	_needs_nails()
+	var s := _start()
+	s.choose_option(_option(s, DialogueOption.Kind.PROMISE_YES), ctx, ctx.rng)
+	assert_true(mind.intentions.promises.has(&"mela"))
+	# l'oggetto arriva da un'altra parte (un amico, un ripiego)
+	Inventory.transfer(ctx.items.create(ItemDefinition.find(&"mela"), mind.agent.id), null, mind.agent.inventory, mind.agent.id, ctx.total_hours())
+	SocialIntentions.update(mind, ctx)
+	assert_false(mind.intentions.promises.has(&"mela"), "non serve più")
+	ctx.day += IntentTalk.PROMISE_DAYS + 2
+	SocialIntentions.update(mind, ctx)
+	assert_false(mind.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"broke_promise"))

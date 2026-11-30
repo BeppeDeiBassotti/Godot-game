@@ -104,7 +104,7 @@ Secondo `docs/ARCHITETTURA.md`: tutto in `sim/`, salvabile, senza nodi.
 | **I3** (fatto, PR #63) | Inviti: stare insieme, impegni presi in due | bicchieri all'osteria e visite tra amici fuori dal giovedì |
 | **I4** (fatto, PR #64) | Parole con uno scopo: sparlare, difendere, mettere in guardia; aiutare portando l'oggetto che manca | le voci hanno una direzione; un amico sblocca un obiettivo |
 | **I5a** (fatto, PR #65) | Con il giocatore, nel dialogo: dice lui per primo quello che aveva in mente, sparla, ti chiede una mano, promesse | parlare con un abitante cambia secondo quello che vuole da te |
-| **I5b** | Con il giocatore, nel mondo: ti viene incontro e ti invita | gli abitanti ti cercano |
+| **I5b** (fatto, PR #66) | Con il giocatore, nel mondo: ti viene incontro e ti invita | gli abitanti ti cercano |
 
 Ogni PR ha i suoi test in `tests/unit/`, ripassa `test_village_day.gd` (impegni rispettati sopra il 70%) e la prova lunga. In più una prova nuova: due settimane di paese senza giocatore non devono far scendere la stima media tra abitanti (niente faide dal nulla).
 
