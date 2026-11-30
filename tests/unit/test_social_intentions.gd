@@ -116,9 +116,11 @@ func test_keeps_only_the_strongest() -> void:
 	mind.personality.impulsivity = 70.0
 	for id: StringName in [&"a", &"b", &"c", &"d", &"e"]:
 		mind.memory.add(_fact(id, &"insulted", &"ernesto", -40.0 - 10.0 * [&"a", &"b", &"c", &"d", &"e"].find(id)))
+	mind.memory.add(_fact(AgentState.PLAYER_ID, &"insulted", &"ernesto", -40.0))
 	SocialIntentions.update(mind, ctx)
-	assert_eq(mind.intentions.held.size(), SocialIntentions.MAX_HELD)
+	assert_eq(mind.intentions.held.size(), SocialIntentions.MAX_HELD + 1, "tre abitanti, più il giocatore che non toglie il posto a nessuno")
 	assert_eq(mind.intentions.held[0].toward, &"e", "la più forte per prima")
+	assert_not_null(mind.intentions.toward(AgentState.PLAYER_ID))
 
 
 func test_saved_and_loaded() -> void:
