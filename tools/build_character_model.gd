@@ -193,6 +193,8 @@ var ANIMATIONS: Dictionary = {
 	# --- Attività: animazioni in loop usate dalle azioni (NpcAction.animation) ---
 	&"seduto": {"length": 3.0, "loop": true, "keys": [
 		_pose(0.0, SIT), _pose(1.5, SIT, {J_SPINE: Vector3(-7, 0, 0), J_HEAD: Vector3(-3, -8, 0)}), _pose(3.0, SIT)]},
+	&"seduto_panca": {"length": 3.0, "loop": true, "keys": [
+		_pose(0.0, SIT_BENCH), _pose(1.5, SIT_BENCH, {J_SPINE: Vector3(-6, 0, 0), J_HEAD: Vector3(-4, 8, 0)}), _pose(3.0, SIT_BENCH)]},
 	&"dormire": {"length": 4.0, "loop": true, "keys": [
 		_pose(0.0, LYING), _pose(2.0, LYING, {J_SPINE: Vector3(-3, 0, 0), J_HEAD: Vector3(0, 0, 4)}), _pose(4.0, LYING)]},
 	&"bere": {"length": 2.5, "loop": true, "keys": [
@@ -226,6 +228,16 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, ARMS_REST), _pose(1.5, ARMS_REST, {J_HEAD: Vector3(0, 45, 0), J_SPINE: Vector3(0, 10, 0)}),
 		_pose(3.0, ARMS_REST), _pose(4.5, ARMS_REST, {J_HEAD: Vector3(-8, -45, 0), J_SPINE: Vector3(0, -10, 0)}),
 		_pose(6.0, ARMS_REST)]},
+}
+
+## Seduto su una panca o una sedia (seduta a ~0,46 m): cosce in avanti, stinchi giù.
+const SIT_BENCH := {
+	"y": 0.55,
+	J_SPINE: Vector3(-3, 0, 0),
+	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(30, 0, -5), J_SH_R: Vector3(30, 0, 5),
+	J_EL_L: Vector3(50, 0, 0), J_EL_R: Vector3(50, 0, 0),
 }
 
 ## Seduto per terra con le ginocchia alzate e le braccia sulle ginocchia.

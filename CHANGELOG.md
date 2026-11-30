@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Audio
+- Impostazioni audio: F10 apre un pannello con volume generale, ambiente, effetti e campane, salvato tra una sessione e l'altra. Le campane partono a metà volume (PR #33).
+
 ### Interazione
 - Feeling dei comandi: tutti i valori (velocità, scatto e frenata, salto, mouse, camera, velocità del testo nei dialoghi, velocità delle azioni) in un unico file, `data/feeling/giocatore.tres`, da ritoccare dall'editor. Nuovi: frenata più decisa, controllo in aria, salto con tolleranza sul bordo e prima di atterrare, oscillazione della camera camminando, abbassamento all'atterraggio, campo visivo più largo correndo, accovacciarsi più rapido (PR #32).
 
@@ -27,6 +30,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Scheda del combattimento: deciso che la morte degli NPC è permanente, con soccorso (chi cade resta moribondo qualche ora e si salva se soccorso; testa e cuore uccidono subito) (PR #27).
 
 ### Percezione e furti
+- Rubare in casa degli NPC: prendere roba che ha un padrone (dai contenitori di casa sua o da terra) è un furto. Se il padrone ti vede reagisce secondo il carattere, più arrabbiato che per il borseggio; chi altro ti vede se lo ricorda, si fida meno di te e, se è amico del padrone, ti avverte. Il ricordo "ha rubato a..." gira come voce (`sim/perception/home_theft.gd`, `WorldState.report_item_taken()`) (PR #35).
+- Se nessuno ti vede, il padrone se ne accorge quando torna a casa e lo dice ad alta voce. Sospetta di chi ha visto in casa sua nelle ore prima (quello di cui si fida meno): gli toglie fiducia, diventa sospettoso e lo racconta in giro. Per tre giorni tiene la porta chiusa a chiave anche se di solito la lascia aperta. Se rimetti l'oggetto al suo posto prima che se ne accorga, non succede niente (PR #35).
 - Gli NPC vedono e sentono: cono visivo con la coda dell'occhio, muri che nascondono, luce del giorno e delle lampade di casa (di notte al buio si passa inosservati), passi che si sentono (correre fa rumore, accovacciati quasi niente); chi dorme non vede e sente poco. Ogni NPC ha un misuratore di quanto si è accorto di te: sente qualcosa → si gira a guardare ("Chi c'è?"), poi ti vede (`sim/perception/`, `actors/npc/perception.gd`) (PR #23).
 - Se un NPC ti vede in casa sua lo sa finché non esci: non lo puoi sorprendere (PR #23).
 - Indicatore in alto "NASCOSTO / TI SENTONO... / VISTO" con barra, "buio" e "casa d'altri"; compare quando sei accovacciato o qualcuno ti nota (`ui/stealth_indicator.gd`) (PR #23).
@@ -76,6 +81,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
+- Gli NPC si siedono davvero sui banchi della chiesa, sulle panche delle tavolate (case e osteria) e sulle panchine della piazza, invece che per terra: vanno al posto libero più vicino con una nuova animazione "seduto sulla panca" (PR #34).
+- Nessuno resta più incastrato tra l'anta aperta e lo stipite uscendo di casa (Giulia restava bloccata dietro la sua porta) (PR #34).
 - Niente più NPC bloccati davanti alle porte chiuse: Don Livio fa visita solo a chi è in casa e ha la porta aperta, chi trova una porta chiusa a chiave rinuncia per qualche ora e fa altro, e chi spinge contro un'anta chiusa la apre anche se è fermo (PR #22).
 - Quattro nuovi abitanti con la loro giornata: Rosa (posta alla corriera, osteria a pranzo e la sera), Don Livio (messa del mattino, visite alle case, canonica, campana, briscola), Giulia (lavora in piazza dove c'è segnale, foto al bosco e alla miniera, domande all'osteria), Ottavio (stalla all'alba, capre al prato, la sera parla con Ginevra). La domenica quasi tutti a messa (PR #18).
 - Calendario: giorni della settimana, mesi e stagioni (si parte lunedì 1 ottobre); le azioni possono valere solo certi giorni (PR #18).

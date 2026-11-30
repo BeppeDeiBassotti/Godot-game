@@ -414,9 +414,9 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	xi, zi = W / 2 - t, D / 2 - t
 	# bancone sul fondo a destra, tavolate nella sala, stufa nell'angolo
 	bancone(extra, col, 0.7, xi - 0.05, -zi + 1.5, -zi)
-	tavolata(extra, col, -1.8, -0.7)
-	tavolata(extra, col, -1.8, 1.8)
-	tavolata(extra, col, 3.0, 1.5, half_z=0.6)
+	sedili = tavolata(extra, col, -1.8, -0.7)
+	sedili += tavolata(extra, col, -1.8, 1.8)
+	sedili += tavolata(extra, col, 3.0, 1.5, half_z=0.6)
 	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
 	h.stufa = (-xi + 0.4, -zi + 0.4)
 	# insegna sopra la porta, con le corna del cervo
@@ -436,6 +436,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		"dentro": (0.0, 0.0, zi - 1.2),
 		"bancone": (2.4, 0.0, -zi + 2.3),
 		"insegna": (0.0, y, D / 2 + 0.08),
+		"sedili": sedili,
 	}
 	return h, extra, col
 
@@ -520,7 +521,8 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 		extra.prism_y((x, 0, -zi + 0.95), 0.04, 6, 1.15, 1.45, "crema")
 	extra.box((-0.06, 2.0, -zi), (0.06, 3.8, -zi + 0.06), "legno_scuro")
 	extra.box((-0.5, 3.1, -zi), (0.5, 3.22, -zi + 0.06), "legno_scuro")
-	# banchi ai due lati della navata
+	# banchi ai due lati della navata, con i posti a sedere rivolti all'altare (−Z)
+	sedili = []
 	z = -zi + 3.0
 	while z < zi - 1.6:
 		for sx in (-1, 1):
@@ -530,11 +532,15 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 			for x in (x0 + 0.05, x1 - 0.1):
 				extra.box((x, 0, z), (x + 0.05, 0.42, z + 0.4), "legno_scuro")
 			col.box((x0, 0, z), (x1, 0.95, z + 0.45), "legno")
+			n = max(1, int((x1 - x0 - 0.2) / 0.6))
+			for i in range(n):
+				sedili.append((x0 + 0.1 + (i + 0.5) * (x1 - x0 - 0.2) / n, 0.0, z + 0.2, 0.0))
 		z += 1.05
 	campanile(extra, col, W / 2 + 1.5, -D / 2 + 1.5)
 	h.punti = {
 		"ingresso": (0.0, 0.0, D / 2 + 1.2),
 		"dentro": (0.0, 0.0, 0.5),
+		"sedili": sedili,
 	}
 	return h, extra, col
 

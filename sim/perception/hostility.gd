@@ -48,15 +48,16 @@ const DEFAULT_LINES := {
 
 ## Quanto si arrabbia `personality` scoprendo un furto (0..~120): impulsivi e
 ## morali si arrabbiano di più, chi si fida e ti vuole bene di meno.
-static func anger(personality: Personality, affection: float, thefts_seen: int) -> float:
+## `extra` è la gravità in più dell'offesa (es. rubare in casa sua, HomeTheft.HOME_ANGER).
+static func anger(personality: Personality, affection: float, thefts_seen: int, extra := 0.0) -> float:
 	var p := personality if personality != null else Personality.new()
 	return p.impulsivity * 0.5 + p.morality * 0.3 + (100.0 - p.trust) * 0.2 \
-		- affection * 0.3 + thefts_seen * REPEAT_ANGER
+		- affection * 0.3 + thefts_seen * REPEAT_ANGER + extra
 
 
 ## Il grado di reazione a un furto scoperto, secondo il carattere.
-static func reaction_to_theft(personality: Personality, affection: float, thefts_seen: int) -> Level:
-	var a := anger(personality, affection, thefts_seen)
+static func reaction_to_theft(personality: Personality, affection: float, thefts_seen: int, extra := 0.0) -> Level:
+	var a := anger(personality, affection, thefts_seen, extra)
 	if a >= HOSTILE_AT:
 		return Level.HOSTILE
 	if a >= WARNING_AT:

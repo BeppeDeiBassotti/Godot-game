@@ -61,10 +61,23 @@ func _ready() -> void:
 	mind.action_changed.connect(_on_action_changed)
 	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
+	WorldState.theft_witnessed.connect(_on_theft_witnessed)
+	WorldState.thing_missed.connect(_on_thing_missed)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
 		model.scale = Vector3.ONE * definition.height_scale
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
+
+
+## Entro quanti metri dal luogo cerca un posto a sedere libero per le azioni "seduto".
+const SEAT_SEARCH := 8.0
+## Da quanto vicino si accomoda sul posto (i banchi sono troppo stretti per la navmesh).
+const SEAT_SNAP := 2.5
+
+var _seat: Seat
+var _seat_return := Vector3.ZERO  # dove si rimette in piedi
+var _seat_walk := 0.0             # secondi passati a raggiungere il posto
+var _no_seat := false             # nessun posto libero: per terra fino alla prossima azione
 
 
 func _physics_process(delta: float) -> void:
@@ -83,7 +96,10 @@ func _think(delta: float) -> void:
 	wants_crouch = false
 	activity = &""
 	if conversation_partner != null:
-		_face(conversation_partner.global_position, delta)
+		if seated:
+			activity = &"seduto_panca"  # resta seduto anche se gli si parla
+		else:
+			_face(conversation_partner.global_position, delta)
 		return
 	if _react_to_player(delta):
 		return
@@ -91,7 +107,10 @@ func _think(delta: float) -> void:
 		return
 	# Non è (più) sul posto: ci va, a meno che si sia allontanato apposta per
 	# prendere l'oggetto che serve all'azione.
-	if mind.current_target != &"" and here != mind.current_target and not _is_fetching():
+	if _seat != null:
+		# va al posto a sedere o ci è seduto: per la mente è sul posto dell'azione
+		WorldState.set_npc_place(mind.npc_id, mind.current_target)
+	elif mind.current_target != &"" and here != mind.current_target and not _is_fetching():
 		move_input = _steer_to(_target_position())
 		if move_input != Vector3.ZERO:
 			_jump_if_stuck(delta)
@@ -100,6 +119,53 @@ func _think(delta: float) -> void:
 		return
 	activity = mind.current.animation
 	wants_crouch = activity == &"accovacciato"
+	if activity == &"seduto" and not _no_seat:
+		activity = &"seduto_panca" if _sit(delta, here) else &""
+
+
+## Va al posto libero più vicino nel luogo in cui si trova (`here`) e ci si siede.
+## Vero quando è seduto. Solo posti dello stesso luogo, così non sceglie un banco
+## dall'altra parte di un muro.
+func _sit(delta: float, here: StringName) -> bool:
+	if seated:
+		return true
+	if _seat == null:
+		_seat = Seat.nearest_free(get_tree(), global_position, SEAT_SEARCH, here)
+		if _seat == null:
+			_no_seat = true
+			return false
+		_seat.occupant = self
+	var to := _seat.global_position - global_position
+	to.y = 0.0
+	if to.length() > SEAT_SNAP:
+		_seat_walk += delta
+		if _seat_walk > 5.0:
+			# non ci arriva: niente teletrasporto, si siede dov'è
+			_seat.occupant = null
+			_seat = null
+			_no_seat = true
+			return false
+		move_input = _steer_to(_seat.global_position)
+		return false
+	_seat_return = global_position
+	seated = true
+	collision.disabled = true
+	global_position = _seat.global_position
+	rotation.y = _seat.global_rotation.y
+	return true
+
+
+## Si alza e libera il posto (cambio di azione).
+func _stand_up() -> void:
+	if seated:
+		global_position = _seat_return
+		collision.disabled = false
+		seated = false
+	if _seat != null:
+		_seat.occupant = null
+		_seat = null
+	_seat_walk = 0.0
+	_no_seat = false
 
 
 ## Il luogo in cui si trova adesso, dalla posizione (R9): la meta se c'è arrivato,
@@ -199,6 +265,7 @@ func _jump_if_stuck(delta: float) -> void:
 
 
 func _on_action_changed(_action: NpcAction) -> void:
+	_stand_up()
 	_fetch_done = false
 	_fetch_target = null
 
@@ -239,9 +306,35 @@ func interaction_hint() -> String:
 
 ## Il giocatore è stato sorpreso a rubargli qualcosa: si gira e reagisce.
 func on_caught_stealing(thief: Character) -> void:
-	_react_say_left = 0.0
-	_say(_reaction_line(mind.hostility_toward(thief.character_id)))
+	_react_to_theft(thief.character_id)
+
+
+func _react_to_theft(thief_id: StringName) -> void:
+	_say(_reaction_line(mind.hostility_toward(thief_id)))
 	_react_say_left = REACT_SAY_SECONDS
+
+
+## Ha visto qualcuno prendere roba di un altro (o sua, da casa o da terra).
+func _on_theft_witnessed(thief_id: StringName, _victim_id: StringName, witnesses: Array[StringName]) -> void:
+	if witnesses.has(mind.npc_id):
+		_react_to_theft(thief_id)
+
+
+func _name_of(id: StringName) -> String:
+	var other: NpcMind = WorldState.minds.get(id)
+	return other.display_name if other != null else MemoryText.name_of(id, {})
+
+
+## Si è accorto che gli manca qualcosa: lo dice ad alta voce.
+func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName) -> void:
+	if owner_id != mind.npc_id:
+		return
+	var def := ItemDefinition.find(item_id)
+	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
+	var text := _line_for(&"oggetto_sparito", "Dov'è finito il mio %s? Qualcuno è entrato in casa!" % what)
+	if suspect != &"":
+		text = _line_for(&"oggetto_sparito_sospetto", "Il mio %s è sparito... e qui c'è stato solo %s." % [what, _name_of(suspect)])
+	_say(text)
 
 
 ## Reazioni al giocatore che vengono prima della routine: scappa, lo insegue,
