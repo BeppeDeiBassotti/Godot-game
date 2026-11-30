@@ -22,6 +22,11 @@ const SOUND_DIR := "res://assets/audio/"
 const POOL_SIZE := 24
 ## Distanza oltre la quale un suono nel mondo non si sente più (metri).
 const DEFAULT_MAX_DISTANCE := 40.0
+## Bus dei suoni (creati all'avvio, uno per categoria del pannello audio).
+const BUS_AMBIENT := &"Ambiente"
+const BUS_EFFECTS := &"Effetti"
+const BUS_BELLS := &"Campane"
+const SETTINGS_PATH := "user://impostazioni_audio.cfg"
 const BELL_INTERVAL := 2.2
 const BELL_MAX_DISTANCE := 400.0
 const AMBIENCE_DB := -14.0
@@ -48,10 +53,14 @@ var _bell_left := 0
 var _bell_timer := 0.0
 var _warned: Dictionary = {}
 var _loops: Array[AudioStreamPlayer3D] = []  # suoni continui attaccati ai nodi
+## Volumi scelti dal giocatore (generale, ambiente, effetti, campane), salvati su file.
+var settings := AudioSettings.new()
+var _panel: AudioSettingsPanel
 
 
 func _ready() -> void:
 	_rng.randomize()
+	_setup_buses()
 	_load_sounds()
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer3D.new()
@@ -62,6 +71,7 @@ func _ready() -> void:
 	for id: StringName in SoundRules.ambience_mix(12.0):
 		var a := AudioStreamPlayer.new()
 		a.stream = _stream(id)
+		a.bus = BUS_AMBIENT
 		a.volume_db = -80.0
 		add_child(a)
 		_ambience[id] = a
@@ -86,6 +96,55 @@ func _exit_tree() -> void:
 	_loops.clear()
 
 
+# --- Volumi ------------------------------------------------------------------
+
+## Crea i bus Ambiente, Effetti e Campane (mandano al Master) e applica i volumi salvati.
+func _setup_buses() -> void:
+	for id in [BUS_AMBIENT, BUS_EFFECTS, BUS_BELLS]:
+		if AudioServer.get_bus_index(id) < 0:
+			AudioServer.add_bus()
+			var idx := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(idx, id)
+			AudioServer.set_bus_send(idx, &"Master")
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK and cfg.has_section("volumi"):
+		var d := {}
+		for key in cfg.get_section_keys("volumi"):
+			d[key] = cfg.get_value("volumi", key)
+		settings.from_dict(d)
+	_apply_volumes()
+
+
+func _apply_volumes() -> void:
+	for c: Dictionary in AudioSettings.CATEGORIES:
+		var id: StringName = c["id"]
+		var bus: StringName = AudioSettings.BUS_FOR_GENERAL if id == &"Generale" else id
+		var idx := AudioServer.get_bus_index(bus)
+		if idx >= 0:
+			AudioServer.set_bus_volume_db(idx, settings.db(id))
+
+
+## Cambia il volume di una categoria (Generale, Ambiente, Effetti, Campane) e lo salva.
+func set_volume(id: StringName, value: float) -> void:
+	settings.set_volume(id, value)
+	_apply_volumes()
+	var cfg := ConfigFile.new()
+	for key: String in settings.to_dict():
+		cfg.set_value("volumi", key, settings.to_dict()[key])
+	cfg.save(SETTINGS_PATH)
+
+
+## F10 apre e chiude il pannello dei volumi.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_F10:
+		if _panel == null:
+			_panel = AudioSettingsPanel.new()
+			add_child(_panel)
+		_panel.toggle()
+		get_viewport().set_input_as_handled()
+
+
 # --- Agganci pubblici --------------------------------------------------------
 
 ## Vero se esiste un suono con questo id.
@@ -95,7 +154,7 @@ func has_sound(id: StringName) -> bool:
 
 ## Suona `id` una volta nel punto `pos` del mondo. `pitch_jitter` varia un po'
 ## l'intonazione, così lo stesso suono ripetuto non sembra una macchinetta.
-func play_at(id: StringName, pos: Vector3, volume_db := 0.0, max_distance := DEFAULT_MAX_DISTANCE, pitch_jitter := 0.08) -> void:
+func play_at(id: StringName, pos: Vector3, volume_db := 0.0, max_distance := DEFAULT_MAX_DISTANCE, pitch_jitter := 0.08, bus := BUS_EFFECTS) -> void:
 	var stream := _stream(id)
 	if stream == null:
 		return
@@ -104,6 +163,7 @@ func play_at(id: StringName, pos: Vector3, volume_db := 0.0, max_distance := DEF
 	p.stream = stream
 	p.global_position = pos
 	p.volume_db = volume_db
+	p.bus = bus
 	p.max_distance = max_distance
 	p.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
@@ -117,6 +177,7 @@ func play_ui(id: StringName, volume_db := 0.0) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.volume_db = volume_db
+	p.bus = BUS_EFFECTS
 	p.finished.connect(p.queue_free)
 	add_child(p)
 	p.play()
@@ -132,6 +193,7 @@ func attach_loop(node: Node3D, id: StringName, volume_db := 0.0, max_distance :=
 	p.name = "Audio_" + String(id)
 	p.stream = stream
 	p.volume_db = volume_db
+	p.bus = BUS_AMBIENT
 	p.max_distance = max_distance
 	p.unit_size = 3.0
 	p.autoplay = true
@@ -258,7 +320,7 @@ func _process(delta: float) -> void:
 			_bell_left -= 1
 			_bell_timer = BELL_INTERVAL
 			var pos := WorldState.place_position(&"chiesa", Vector3.ZERO)
-			play_at(&"campana", pos + Vector3.UP * 8.0, 6.0, BELL_MAX_DISTANCE, 0.0)
+			play_at(&"campana", pos + Vector3.UP * 8.0, 6.0, BELL_MAX_DISTANCE, 0.0, BUS_BELLS)
 
 
 func _physics_process(_delta: float) -> void:
