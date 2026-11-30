@@ -9,6 +9,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- Agenda: ogni abitante ha impegni con un orario (mungitura alle 5, messa alle 7, orto alle 8, servizio all'osteria, a letto alle 22...). All'ora giusta lascia quello che sta facendo e ci va, anche se non ne ha voglia; un bisogno urgente passa davanti e poi l'impegno riprende. Non sono orari rigidi: i più impulsivi arrivano un po' dopo (PR #46).
+- Ogni impegno si chiude con un esito: rispettato, in ritardo o saltato. Saltarlo abbassa l'umore per qualche ora e la voglia di rendersi utili, e diventa un ricordo ("oggi ha saltato la messa"); rispettarlo fa bene (PR #46).
+- Giornate tipo dei cinque e partita a carte del giovedì alle 21 all'osteria (Ernesto, don Livio e Ottavio al tavolo, Rosa al banco, Giulia a far domande). Azioni nuove: spaccare la legna, cucinare per l'osteria, l'orto della canonica, la mungitura della sera, il pranzo al sacco al pascolo (PR #46).
+- Le attività si fanno al posto giusto con il gesto giusto: Rosa serve dietro il banco e cucina ai fornelli, don Livio celebra all'altare e tira la corda della campana, Ottavio munge sullo sgabello, Ernesto zappa nell'orto e spacca la legna al ceppo, Giulia scrive al portatile, a tavola si mangia seduti (`NpcAction.station`, `actors/npc/npc_spot.gd`) (PR #46).
+- Il tempo scorre più piano: un'ora di gioco dura 2 minuti e mezzo reali (prima 1 minuto), una giornata un'ora. Le attività si fanno in tempo a guardare (PR #46).
+- Chi è in visita non resta più chiuso dentro se il padrone esce e chiude a chiave: da dentro la porta si apre sempre (PR #46).
+- Pannello F3: l'agenda del giorno dell'abitante più vicino, con cosa ha fatto (✓), cosa sta facendo (%), chi è in ritardo (!) e cosa ha saltato (✗); per gli altri il prossimo impegno (PR #46).
 - Gli NPC non restano più incastrati: seguono il percorso senza tagliare le curve contro gli stipiti, si girano attorno a vicenda (e attorno a te), non si fermano più davanti a un oggetto per terra, non saltano più sui mobili e in un luogo affollato ognuno si mette nel suo angolo (PR #45).
 - Se uno resta comunque fermo prova da solo, in ordine: ricalcolare la strada, tornare indietro e riprovare di lato, chiedere permesso passando tra gli altri, rimettersi sul sentiero; alla fine chiede aiuto ad alta voce e per un'ora lascia perdere quel posto. Nel pannello F3 si vede a che punto è ("cammino: ...") (PR #45).
 - Prova lunga automatica: la CI fa vivere il paese vero per una giornata di gioco e fallisce se qualcuno resta bloccato (`tests/soak/`) (PR #45).

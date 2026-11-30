@@ -25,6 +25,10 @@ const BASE_WEIGHT := 20.0
 
 ## Punti di soddisfazione per ora con cui l'umore insegue lo stato dei bisogni.
 const SATISFACTION_RATE := 8.0
+## Punti per ora con cui una spinta passeggera all'umore (mood_bonus) svanisce.
+const MOOD_FADE := 1.5
+## Limite della spinta passeggera, in più o in meno.
+const MOOD_LIMIT := 30.0
 ## Sotto questa soglia un bisogno è "critico" e pesa molto di più sull'umore.
 const CRITICAL_NEED := 20.0
 
@@ -37,6 +41,9 @@ var needs: Dictionary = {}
 ## (update_satisfaction()) e controlla il resto: voglia di parlare, tono delle
 ## frasi, quanto si racconta in giro (vedi satisfaction_factor()).
 var satisfaction: float = 70.0
+## Spinta passeggera all'umore (punti di soddisfazione, anche negativi): un impegno
+## rispettato o saltato, una bella o brutta notizia. Svanisce da sola (MOOD_FADE).
+var mood_bonus: float = 0.0
 ## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
 var condition := AgentCondition.new()
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
@@ -73,11 +80,18 @@ func satisfaction_target() -> float:
 			penalty += (CRITICAL_NEED - n.value) * n.weight
 	if weights <= 0.0:
 		return satisfaction
-	return clampf(total / weights - penalty, 0.0, 100.0)
+	return clampf(total / weights - penalty + mood_bonus, 0.0, 100.0)
 
 
-## L'umore insegue lentamente lo stato dei bisogni.
+## Dà una spinta passeggera all'umore (negativa se `points` < 0): la soddisfazione
+## la insegue e poi torna dov'era man mano che la spinta svanisce.
+func add_mood(points: float) -> void:
+	mood_bonus = clampf(mood_bonus + points, -MOOD_LIMIT, MOOD_LIMIT)
+
+
+## L'umore insegue lentamente lo stato dei bisogni (più le spinte passeggere).
 func update_satisfaction(delta_hours: float) -> void:
+	mood_bonus = move_toward(mood_bonus, 0.0, MOOD_FADE * delta_hours)
 	satisfaction = move_toward(satisfaction, satisfaction_target(), SATISFACTION_RATE * delta_hours)
 
 

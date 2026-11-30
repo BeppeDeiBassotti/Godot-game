@@ -1,7 +1,8 @@
 extends SceneTree
 ## Prova lunga: fa girare la scena vera del paese (fisica, navmesh, porte, NPC) per
-## molte ore di gioco e controlla che nessun NPC resti bloccato. Vedi tests/soak/README.md.
+## molte ore di gioco e controlla che nessun NPC resti bloccato e che l'agenda regga. Vedi tests/soak/README.md.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/paese_in_movimento.gd -- ore=24
+## Altri argomenti: giorno=4 ora=17 (da quando cominciare), diario=1 (ogni cambio di azione).
 
 ## Secondi reali che un NPC può passare a voler camminare senza spostarsi di un metro.
 ## I rimedi di StuckTracker lo sbloccano prima; oltre è un blocco vero.
@@ -12,6 +13,8 @@ const STALL_RADIUS := 1.0
 
 var hours := 24.0
 var diary := false
+var start_day := 0       # giorno=4 comincia di giovedì (1 = lunedì)
+var start_hour := -1.0   # ora=5 comincia alle 5 invece che alle 7
 var _npcs: Array[Node3D] = []  # gli Npc della scena (senza tipo: gli autoload qui non sono ancora noti al compilatore)
 var _started := false
 var _seconds := 0.0
@@ -22,6 +25,8 @@ var _trips: Dictionary = {}      # npc_id -> {start, action, target}
 var _arrived := 0
 var _lost_trips: Array[String] = []
 var _steps: Dictionary = {}      # StuckTracker.Step -> quante volte
+var _outcomes: Dictionary = {}   # npc_id -> {esito: quanti impegni dell'agenda}
+var _missed: Array[String] = []
 var _problems: Array[String] = []
 
 
@@ -30,9 +35,13 @@ func _initialize() -> void:
 		if arg.begins_with("ore="):
 			hours = float(arg.substr(4))
 		elif arg.begins_with("ora="):
-			root.get_node(^"GameClock").time = GameTime.starting_at(1, float(arg.substr(4)))
+			start_hour = float(arg.substr(4))
+		elif arg.begins_with("giorno="):
+			start_day = int(arg.substr(7))
 		elif arg == "diario=1":
 			diary = true
+	if start_day > 0 or start_hour >= 0.0:
+		root.get_node(^"GameClock").time = GameTime.starting_at(maxi(start_day, 1), start_hour if start_hour >= 0.0 else 7.0)
 	change_scene_to_file("res://world/test_scene.tscn")
 
 
@@ -69,6 +78,7 @@ func _start() -> bool:
 	for npc in _npcs:
 		(npc.get(&"mind") as NpcMind).action_changed.connect(_on_action_changed.bind(npc))
 		npc.get(&"navigation").recovery_tried.connect(_on_recovery.bind(npc))
+		(npc.get(&"mind") as NpcMind).commitment_resolved.connect(_on_commitment.bind(npc))
 	return true
 
 
@@ -108,6 +118,16 @@ func _on_action_changed(action: NpcAction, npc: Node3D) -> void:
 		_trips.erase(id)
 	if diary:
 		print("  %s  %s -> %s @ %s" % [_clock(_now()), id, action.id if action != null else &"-", mind.current_target])
+
+
+func _on_commitment(entry: Dictionary, npc: Node3D) -> void:
+	var id := (npc.get(&"mind") as NpcMind).npc_id
+	var tally: Dictionary = _outcomes.get_or_add(id, {"RESPECTED": 0, "LATE": 0, "MISSED": 0})
+	tally[entry["outcome"]] += 1
+	if entry["outcome"] == "MISSED":
+		_missed.append("%s: %s delle %s (fatto %.1f di %.1f ore)" % [id, entry["label"], _clock(entry["start"]), entry["done"], entry["duration"]])
+	if diary:
+		print("  %s  %s: impegno \"%s\" %s" % [_clock(_now()), id, entry["label"], entry["outcome"]])
 
 
 func _on_recovery(step: StuckTracker.Step, npc: Node3D) -> void:
@@ -159,6 +179,15 @@ func _report(now: float) -> void:
 	for entry: Dictionary in world.stuck_log:
 		_problems.append("%s ha chiesto aiuto e rinunciato a %s in %s (%s)" % [entry["npc"], entry["target"], (entry["position"] as Vector3).snappedf(0.1), _clock(entry["hours"])])
 	_problems.append_array(_lost_trips)
+	print("Agenda (rispettati / in ritardo / saltati):")
+	for id: StringName in _outcomes:
+		var o: Dictionary = _outcomes[id]
+		print("  %s: %d / %d / %d" % [id, o["RESPECTED"], o["LATE"], o["MISSED"]])
+		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
+		if total >= 4 and o["MISSED"] * 2 > total:
+			_problems.append("%s salta più di metà dei suoi impegni (%d su %d)" % [id, o["MISSED"], total])
+	for line in _missed:
+		print("    saltato, ", line)
 	if _arrived == 0:
 		_problems.append("nessun NPC è mai arrivato da nessuna parte")
 	if _problems.is_empty():

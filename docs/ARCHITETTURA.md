@@ -220,3 +220,14 @@ Chi aggiunge allerta, proprietà o fiducia: legge `Awareness` e `Hostility` inve
 - **Mondo**: tutto ciò che ha una collisione statica sta sotto `Navigazione` (R13); le porte no (la navmesh ci passa, la porta si apre al passaggio); gli oggetti raccoglibili stanno sullo strato 3 e non fermano nessuno.
 
 Chi aggiunge mobili, porte o luoghi lancia la prova lunga (`tools/ci/prova_movimento.sh`): è lei che dice se gli NPC ci passano davvero.
+
+## 8. Agenda e routine: chi fa cosa
+
+La routine è la base su cui si appoggeranno obiettivi a più passi, ricordi che cambiano le scelte e intenzioni sociali (vedi `docs/schede/05_vita_npc.md`). Per questo l'agenda è un elenco di **voci semplici** che chiunque può allungare, non un copione.
+
+- **Dati** (`Commitment` in `NpcDefinition.schedule`, scritti in `tools/build_npcs.gd`): l'impegno fisso, con azione, alternative, giorni, ora, durata, tolleranza e importanza. È un modello condiviso: non si modifica a runtime.
+- **Agenda** (`sim/schedule/agenda.gd`, in `NpcMind.agenda`): le voci di oggi come `Dictionary` salvabili. Dice quanto un'azione "chiama" adesso (`pull()`), tiene il conto del tempo dedicato (`note_progress()`) e chiude le voci con un esito (`resolve()`). Una voce si aggiunge anche al volo con `add()`: è il punto d'ingresso per appuntamenti presi parlando, favori promessi e passi di un piano.
+- **Mente** (`NpcMind`): in `choose_action()` l'azione di un impegno aperto prende il punteggio dell'agenda; un bisogno basso passa davanti; all'ora dell'impegno interrompe l'azione in corso. Alla chiusura applica l'esito: `AgentState.add_mood()`, bisogno `scopo`, ricordo `missed`, segnale `commitment_resolved`.
+- **Corpo** (`actors/npc/npc_spot.gd`): porta l'NPC alla postazione o al posto a sedere dell'azione (`NpcAction.station`) e lo gira dalla parte giusta. Non decide niente.
+
+Regole: un sistema nuovo che vuole far fare qualcosa a un NPC a una certa ora **aggiunge una voce all'agenda**, non forza `mind.current`. Un sistema nuovo che tocca l'umore usa `add_mood()`, non scrive `satisfaction`.

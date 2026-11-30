@@ -45,6 +45,10 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 ## &"estirpare", &"intagliare", &"mangiare", &"seduto", &"parlare",
 ## &"guardarsi_intorno", &"accovacciato", ... &"" = in piedi fermo.
 @export var animation: StringName = &""
+## Tipo di postazione (world/postazione.gd) a cui mettersi per farla: &"cucina",
+## &"dietro_banco", &"carte", &"mungere", &"altare"... L'NPC va a quella libera più
+## vicina nel luogo e si gira dalla parte giusta. &"" = dove capita nel luogo.
+@export var station: StringName = &""
 ## Se non vuoto, arrivato sul posto l'NPC cerca lì vicino un oggetto di questo
 ## tipo (es. &"legna") e lo raccoglie, con la stessa animazione del giocatore.
 @export var pick_up_item: StringName = &""
@@ -55,15 +59,23 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 @export var consumes_item: StringName = &""
 
 
-func score(mind: NpcMind, ctx: WorldContext) -> float:
+## Vero se l'azione si può fare adesso: c'è un luogo adatto e ci si può entrare,
+## e se serve la dispensa non è vuota. Non guarda la voglia (considerazioni).
+func is_available(mind: NpcMind, ctx: WorldContext) -> bool:
 	if target_tag != &"" and choose_target(mind, ctx) == &"":
-		return 0.0  # nessun luogo adatto aperto
+		return false  # nessun luogo adatto aperto
 	if target_tag == &"" and target_place != &"" and not _can_enter(mind, ctx, target_place):
-		return 0.0  # porta chiusa a chiave o appena trovata chiusa
+		return false  # porta chiusa a chiave o appena trovata chiusa
 	if uses_pantry:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null and home.pantry <= 0:
-			return 0.0  # dispensa vuota: prima bisogna fare la spesa
+			return false  # dispensa vuota: prima bisogna fare la spesa
+	return true
+
+
+func score(mind: NpcMind, ctx: WorldContext) -> float:
+	if not is_available(mind, ctx):
+		return 0.0
 	var s := base_weight
 	for c in considerations:
 		s *= c.evaluate(mind, ctx)
