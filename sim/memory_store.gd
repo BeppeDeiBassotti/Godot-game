@@ -38,13 +38,20 @@ func about(subject: StringName) -> Array[Memory]:
 	return memories.filter(func(m: Memory) -> bool: return m.subject == subject)
 
 
-## I ricordi forti emotivamente decadono più lentamente.
-func decay(delta_hours: float) -> void:
+## I ricordi forti emotivamente decadono più lentamente. `forgive` moltiplica lo
+## sbiadire dei ricordi brutti (carattere: vedi MindMemory.forgiveness). Restituisce
+## quelli appena dimenticati, per chi vuole tenerne il segno.
+func decay(delta_hours: float, forgive: float = 1.0) -> Array[Memory]:
+	var forgotten: Array[Memory] = []
 	for m in memories:
 		var resistance := 1.0 + absf(m.emotional_weight) / 25.0
-		m.salience -= SALIENCE_DECAY_PER_HOUR * delta_hours / resistance
-	memories = memories.filter(func(m: Memory) -> bool: return m.salience >= FORGET_THRESHOLD)
-	# TODO(milestone 3): comprimere i ricordi dimenticati in opinioni generiche.
+		var speed := forgive if m.emotional_weight < 0.0 else 1.0
+		m.salience -= SALIENCE_DECAY_PER_HOUR * delta_hours * speed / resistance
+		if m.salience < FORGET_THRESHOLD:
+			forgotten.append(m)
+	if not forgotten.is_empty():
+		memories = memories.filter(func(m: Memory) -> bool: return m.salience >= FORGET_THRESHOLD)
+	return forgotten
 
 
 ## Quanto è "interessante da raccontare" un ricordo (0..~2).

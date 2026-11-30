@@ -163,6 +163,12 @@ func trust_for(other_id: StringName) -> float:
 
 
 ## Il segreto con questo id, o null.
+## La stima: affetto più il giudizio fresco che viene dai ricordi (vedi MindMemory).
+## È quello che le scelte leggono; non crea niente.
+func regard_for(other_id: StringName) -> float:
+	return MindMemory.regard_for(self, other_id)
+
+
 func secret(secret_id: StringName) -> Secret:
 	for s in secrets:
 		if s.id == secret_id:
@@ -248,7 +254,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	MindPlanning.plan(self, ctx)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
-	memory.decay(delta_hours)
+	MindMemory.fade(self, delta_hours)
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)
 		Hostility.tick(r, delta_hours)
