@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- Feeling dei comandi: tutti i valori (velocità, scatto e frenata, salto, mouse, camera, velocità del testo nei dialoghi, velocità delle azioni) in un unico file, `data/feeling/giocatore.tres`, da ritoccare dall'editor. Nuovi: frenata più decisa, controllo in aria, salto con tolleranza sul bordo e prima di atterrare, oscillazione della camera camminando, abbassamento all'atterraggio, campo visivo più largo correndo, accovacciarsi più rapido (PR #30).
+
 ### Dialoghi
 - Dialoghi per argomenti con tutti e cinque gli abitanti: botta e risposta con domande che seguono la risposta, tre livelli di sincerità (superficie, mezza verità, verità) secondo fiducia e affetto, argomenti in `data/dialogue/argomenti/<npc>.tres` (PR #26).
 - Gli NPC ricordano cosa ti hanno già detto ("Gliel'ho già detto"), si spazientiscono se insisti e alla fine chiudono; rifiutano, cambiano discorso o mentono vicino ai loro segreti; le domande sospette alzano il sospetto e diventano voci ("il forestiero fa domande sulla miniera") (PR #26).

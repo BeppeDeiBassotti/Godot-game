@@ -6,16 +6,19 @@ extends Character
 
 signal interacted(target: Node)
 
-@export var mouse_sensitivity := 0.0025
-@export var stand_eye_height := 1.6
-@export var crouch_eye_height := 1.0
-
-## Velocità con cui la visuale si gira verso chi ci parla (vedi face_point()).
-const FACE_TURN_SPEED := 6.0
+## Tutti i valori del feeling (velocità, salto, camera, mouse...) stanno in
+## data/feeling/giocatore.tres: si ritoccano da lì.
+@export var feel: FeelParams
 
 var _face_target: Variant = null
+var _since_floor := 0.0       # secondi da quando ha lasciato il suolo
+var _since_jump_press := 99.0  # secondi dall'ultima pressione del salto
+var _bob_phase := 0.0
+var _fall_speed := 0.0
+var _land_dip := 0.0           # abbassamento attuale della visuale all'atterraggio (m)
 
 @onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera3D
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 
 var _locks: Dictionary = {}  # sorgente -> true (es. &"inventario", &"dialogo")
@@ -40,7 +43,11 @@ func controls_locked() -> bool:
 
 
 func _ready() -> void:
+	if feel == null:
+		feel = FeelParams.load_default()
+	_apply_feel()
 	super._ready()
+	landed.connect(_on_landed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Il raggio non deve colpire il proprio corpo.
 	interact_ray.add_exception(self)
@@ -54,6 +61,23 @@ func _ready() -> void:
 		inventory.changed.connect(_learn_items)
 
 
+## Copia i valori del feeling sul corpo (le variabili di Character) e sulla camera.
+func _apply_feel() -> void:
+	walk_speed = feel.walk_speed
+	sprint_speed = feel.sprint_speed
+	crouch_speed = feel.crouch_speed
+	acceleration = feel.acceleration
+	braking = feel.braking
+	air_control = feel.air_control
+	jump_velocity = feel.jump_velocity
+	action_speed = feel.action_speed
+	camera.fov = feel.fov
+
+
+func _on_landed() -> void:
+	_land_dip = FeelRules.land_dip(_fall_speed, feel.land_dip_per_speed, feel.land_dip_max)
+
+
 func _learn_items() -> void:
 	for item in inventory.items:
 		WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
@@ -63,8 +87,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if controls_locked():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * mouse_sensitivity)
-		head.rotate_x(-event.relative.y * mouse_sensitivity)
+		rotate_y(-event.relative.x * feel.mouse_sensitivity)
+		head.rotate_x(-event.relative.y * feel.mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -93,13 +117,43 @@ func _physics_process(delta: float) -> void:
 		wants_sprint = Input.is_action_pressed("sprint")
 		wants_crouch = Input.is_action_pressed("crouch")
 		if Input.is_action_just_pressed("jump"):
-			jump()
+			_since_jump_press = 0.0
+	_update_jump(delta)
 	_turn_to_face(delta)
+	_fall_speed = maxf(-velocity.y, 0.0)
 	super._physics_process(delta)
-	var eye := crouch_eye_height if is_crouching else stand_eye_height
+	var eye := feel.crouch_eye_height if is_crouching else feel.stand_eye_height
 	if is_busy():
 		eye -= 0.35  # mentre raccoglie si china un po' anche la visuale
-	head.position.y = move_toward(head.position.y, eye, delta * 4.0)
+	head.position.y = move_toward(head.position.y, eye, delta * feel.crouch_transition)
+	_update_camera(delta)
+
+
+## Salto con un po' di tolleranza: si può ancora saltare un attimo dopo il bordo
+## (coyote time) e un salto premuto un attimo prima di toccare terra parte lo stesso.
+func _update_jump(delta: float) -> void:
+	_since_floor = 0.0 if is_on_floor() else _since_floor + delta
+	_since_jump_press += delta
+	if controls_locked() or not FeelRules.jump_still_buffered(_since_jump_press, feel.jump_buffer):
+		return
+	if jump(FeelRules.can_jump(is_on_floor(), _since_floor, feel.coyote_time)):
+		_since_jump_press = 99.0
+		_since_floor = 99.0  # niente doppio salto con la tolleranza
+
+
+## Oscillazione, atterraggio e campo visivo: tutto sulla camera, senza toccare la testa.
+func _update_camera(delta: float) -> void:
+	var speed := horizontal_speed() if is_on_floor() else 0.0
+	_bob_phase = FeelRules.advance_bob(_bob_phase, speed, delta, feel.bob_frequency)
+	var ratio := speed / maxf(feel.walk_speed, 0.1)
+	_land_dip = move_toward(_land_dip, 0.0, delta * feel.land_recover * maxf(_land_dip, 0.02))
+	var bob := Vector3(
+		FeelRules.bob_x(_bob_phase, ratio, feel.bob_amount),
+		FeelRules.bob_y(_bob_phase, ratio, feel.bob_amount) - _land_dip,
+		0.0)
+	camera.position = camera.position.lerp(bob, clampf(delta * 18.0, 0.0, 1.0))
+	var sprinting := wants_sprint and not is_crouching and speed > feel.walk_speed * 1.1
+	camera.fov = move_toward(camera.fov, feel.sprint_fov if sprinting else feel.fov, delta * feel.fov_speed * 10.0)
 
 
 ## Gira dolcemente corpo e visuale verso un punto del mondo (es. la testa
@@ -116,7 +170,7 @@ func _turn_to_face(delta: float) -> void:
 	var flat := Vector2(to.x, to.z)
 	if flat.length() < 0.05:
 		return
-	var weight := clampf(delta * FACE_TURN_SPEED, 0.0, 1.0)
+	var weight := clampf(delta * feel.face_turn_speed, 0.0, 1.0)
 	# Il corpo guarda verso -Z: l'angolo giusto è quello che porta -Z sul bersaglio.
 	var yaw := atan2(-to.x, -to.z)
 	rotation.y = lerp_angle(rotation.y, yaw, weight)

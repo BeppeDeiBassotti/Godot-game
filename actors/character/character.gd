@@ -36,6 +36,10 @@ const GRAB_AT := 0.45
 @export var jump_velocity := 4.2
 ## Quanto in fretta raggiunge la velocità voluta (m/s²).
 @export var acceleration := 25.0
+## Quanto in fretta si ferma quando non vuole più muoversi (m/s²).
+@export var braking := 25.0
+## In aria il controllo del movimento è questa frazione di quello a terra.
+@export var air_control := 0.3
 ## Se vero il corpo si gira da solo verso dove cammina (NPC). Il giocatore gira col mouse.
 @export var face_movement := false
 @export var turn_speed := 8.0
@@ -119,7 +123,9 @@ func _physics_process(delta: float) -> void:
 	if is_busy():
 		dir = Vector3.ZERO
 	var target := dir * current_speed()
-	var accel := acceleration if on_floor else acceleration * 0.3
+	var accel := acceleration if dir.length() > 0.01 else braking
+	if not on_floor:
+		accel *= air_control
 	velocity.x = move_toward(velocity.x, target.x, accel * delta)
 	velocity.z = move_toward(velocity.z, target.z, accel * delta)
 
@@ -138,9 +144,10 @@ func _physics_process(delta: float) -> void:
 
 # --- Azioni -----------------------------------------------------------------
 
-## Salta, se è a terra, in piedi e non sta facendo altro.
-func jump() -> bool:
-	if not is_on_floor() or is_crouching or is_busy():
+## Salta, se è a terra, in piedi e non sta facendo altro. `from_air` = vale
+## anche se ha appena lasciato il bordo (tolleranza del giocatore, vedi FeelParams).
+func jump(from_air := false) -> bool:
+	if not (is_on_floor() or from_air) or is_crouching or is_busy():
 		return false
 	velocity.y = jump_velocity
 	jumped.emit()
