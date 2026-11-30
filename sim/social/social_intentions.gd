@@ -57,9 +57,24 @@ const COLD := 0.3
 const OWN_OUTBURST := -15.0
 ## Dopo aver fatto pace gli resta questa parte di quello che l'altro gli aveva fatto.
 const FORGIVEN := 0.4
+## Inviti (BE_WITH): l'azione che tutti hanno per un bicchiere in compagnia, fino a che
+## ora del giorno si invita per la sera stessa, la fascia della serata e quanto dura.
+const DATE_ACTION := &"bicchiere"
+const INVITE_UNTIL := 17.5
+const DATE_FROM := 18.0
+const DATE_TO := 22.0
+const DATE_HOURS := 1.0
+const DATE_IMPORTANCE := 0.5
+## Sotto questa stima l'invitato dice di no.
+const ACCEPTS_FROM := -5.0
+## Cosa resta di una serata: a chi c'era, di chi è venuto e di chi ha dato buca; a chi
+## ha invitato, di chi ha detto di no.
+const KEPT_COMPANY := 20.0
+const STOOD_UP := -30.0
+const TURNED_DOWN := -8.0
 ## Stima da cui gli viene voglia di stare con qualcuno, se ha bisogno di compagnia.
-const FOND := 25.0
-const LONELY_BELOW := 50.0
+const FOND := 20.0
+const LONELY_BELOW := 60.0
 
 
 ## Da chiamare ogni mezz'ora di gioco (lo fa GoalTriggers.spawn prima di guardare gli
@@ -118,6 +133,11 @@ static func _is_planned(mind: NpcMind, i: Intention) -> bool:
 static func done(mind: NpcMind, kind: StringName, person: StringName, day: int) -> void:
 	var book := mind.intentions
 	book.held = book.held.filter(func(i: Intention) -> bool: return not (i.kind == kind and i.toward == person))
+	# se aveva in agenda una visita per questo e gliel'ha già detto incontrandolo, non ci va più
+	for g in mind.goals.open_goals():
+		var def: GoalDefinition = mind.goals.definitions.get(g.goal_id)
+		if def != null and def.intention == kind and g.about == person:
+			mind.goals.drop(g, mind.agenda)
 	book.rest(kind, person, day + REST_AFTER_DONE)
 
 
@@ -159,15 +179,81 @@ static func meet(a: NpcMind, b: NpcMind, now: float) -> Array[StringName]:
 	for pair: Array in [[a, b], [b, a]]:
 		var doer: NpcMind = pair[0]
 		var held := doer.intentions.toward((pair[1] as NpcMind).npc_id)
-		if held != null and SPOKEN.has(held.kind) and carry_out(doer, pair[1], held.kind, now):
+		if held == null:
+			continue
+		if held.kind == Intention.BE_WITH:
+			if invite(doer, pair[1], now) != INVITE_LATER:
+				said.append(held.kind)
+		elif SPOKEN.has(held.kind) and carry_out(doer, pair[1], held.kind, now):
 			said.append(held.kind)
 	return said
+
+
+## Esiti di invite(): accettato, rifiutato, oppure oggi non si può (è tardi, o non c'è
+## un'ora libera per tutti e due) e ci riproverà.
+const INVITE_ACCEPTED := &"accepted"
+const INVITE_REFUSED := &"refused"
+const INVITE_LATER := &"later"
+
+## `host` invita `guest` a bere un bicchiere stasera: se l'altro ci sta, un impegno
+## nuovo nell'agenda di tutti e due (voce con `with` = l'altro). Chi dice di no lascia
+## un piccolo dispiacere. In ogni caso per un po' non lo invita di nuovo.
+static func invite(host: NpcMind, guest: NpcMind, now: float) -> StringName:
+	var midnight := floorf(now / 24.0) * 24.0
+	if now - midnight > INVITE_UNTIL:
+		return INVITE_LATER
+	if guest.regard_for(host.npc_id) < ACCEPTS_FROM:
+		_remember(host, guest.npc_id, &"turned_down", host.npc_id, TURNED_DOWN, now)
+		done(host, Intention.BE_WITH, guest.npc_id, int(now / 24.0) + 1)
+		return INVITE_REFUSED
+	var start := maxf(midnight + DATE_FROM, now + Agenda.LEAD_HOURS)
+	var found := false
+	while start + DATE_HOURS <= midnight + DATE_TO:
+		var mine := host.agenda.free_slot(start, midnight + DATE_TO, DATE_HOURS)
+		if mine < 0.0:
+			break
+		start = guest.agenda.free_slot(mine, midnight + DATE_TO, DATE_HOURS)
+		if start < 0.0:
+			break
+		if is_equal_approx(start, mine):
+			found = true
+			break
+	if not found:
+		return INVITE_LATER
+	for pair: Array in [[host, guest], [guest, host]]:
+		var who: NpcMind = pair[0]
+		var other: NpcMind = pair[1]
+		var entry := who.agenda.add(StringName("invito_%s" % other.npc_id), "Un bicchiere con %s" % other.display_name,
+				[DATE_ACTION], start, DATE_HOURS, DATE_IMPORTANCE)
+		entry["with"] = String(other.npc_id)
+	done(host, Intention.BE_WITH, guest.npc_id, int(now / 24.0) + 1)
+	return INVITE_ACCEPTED
+
+
+## L'impegno preso in due si è chiuso per `mind` (voce con `with`): se lui c'era, gli
+## resta il ricordo della serata con l'altro, o della buca. Lo chiama chi ha in mano
+## le due menti (WorldState, su commitment_resolved).
+static func after_date(mind: NpcMind, entry: Dictionary, other: NpcMind, now: float) -> void:
+	if not _showed_up(entry):
+		return
+	var came := false
+	for e in other.agenda.entries:
+		if e.get("with", "") == String(mind.npc_id) and is_equal_approx(float(e["start"]), float(entry["start"])):
+			came = _showed_up(e)
+	if came:
+		_remember(mind, other.npc_id, &"kept_company", mind.npc_id, KEPT_COMPANY, now)
+	else:
+		_remember(mind, other.npc_id, &"stood_up", mind.npc_id, STOOD_UP, now)
+
+
+static func _showed_up(entry: Dictionary) -> bool:
+	return float(entry["done"]) >= float(entry["duration"]) * Agenda.MISSED_RATIO
 
 
 ## Tra `people`, quello a cui ha qualcosa da dire (l'intenzione più forte). &"" = nessuno.
 static func wants_to_speak_to(mind: NpcMind, people: Array[StringName]) -> StringName:
 	for i in mind.intentions.held:
-		if SPOKEN.has(i.kind) and people.has(i.toward):
+		if (SPOKEN.has(i.kind) or i.kind == Intention.BE_WITH) and people.has(i.toward):
 			return i.toward
 	return &""
 

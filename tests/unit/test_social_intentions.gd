@@ -212,3 +212,92 @@ func test_a_planned_visit_is_not_forgotten_on_the_way() -> void:
 	assert_eq(born.about, &"rosa")
 	ctx.day += SocialIntentions.GIVE_UP_DAYS + 1
 	assert_eq(_kind_toward(&"rosa"), Intention.TELL_OFF, "finché la visita è in agenda l'intenzione resta")
+	# se poi la incontra e glielo dice lì, la visita non serve più
+	mind.agenda.add(&"dirlo_in_faccia_0", "Dirne quattro a Rosa", [&"visita"], ctx.total_hours() + 2.0, 0.5)["goal"] = "dirlo_in_faccia"
+	assert_eq(SocialIntentions.meet(mind, _other(&"rosa"), ctx.total_hours()), [Intention.TELL_OFF] as Array[StringName])
+	assert_true(mind.goals.open_goals().is_empty(), "l'obiettivo è lasciato perdere")
+	assert_true(mind.agenda.entries.is_empty(), "e la voce d'agenda sparisce")
+
+
+## --- I3: inviti -------------------------------------------------------------------
+
+func _lonely_friend_of_rosa() -> NpcMind:
+	var social := Need.new()
+	social.id = &"socialita"
+	social.value = 10.0
+	mind.needs[&"socialita"] = social
+	mind.personality.sociability = 80.0
+	mind.display_name = "Ernesto"
+	mind.relationship_with(&"rosa").adjust_lasting(60.0, 0.0)
+	SocialIntentions.update(mind, ctx)
+	var rosa := _other(&"rosa")
+	rosa.display_name = "Rosa"
+	return rosa
+
+
+func _date(m: NpcMind) -> Dictionary:
+	for e in m.agenda.entries:
+		if e.has("with"):
+			return e
+	return {}
+
+
+func test_an_invitation_puts_the_same_evening_in_both_agendas() -> void:
+	var rosa := _lonely_friend_of_rosa()
+	# Rosa ha già da fare dalle 18 alle 19: si trova un'ora che va bene a tutti e due
+	rosa.agenda.add(&"cena", "Cena", [&"mangiare"], ctx.total_hours() - ctx.hour + 18.0, 1.0)
+	assert_eq(SocialIntentions.meet(mind, rosa, ctx.total_hours()), [Intention.BE_WITH] as Array[StringName])
+	var mine := _date(mind)
+	var hers := _date(rosa)
+	assert_false(mine.is_empty() or hers.is_empty(), "l'impegno è nell'agenda di tutti e due")
+	assert_eq(mine["with"], "rosa")
+	assert_eq(hers["with"], "ernesto")
+	assert_eq(mine["label"], "Un bicchiere con Rosa")
+	assert_almost(float(mine["start"]), float(hers["start"]), 0.001)
+	assert_true(fmod(float(mine["start"]), 24.0) >= 19.0, "dopo la cena di Rosa: %.2f" % fmod(float(mine["start"]), 24.0))
+	assert_true(mind.agenda.pull(SocialIntentions.DATE_ACTION, float(mine["start"])) > 0.0, "e l'agenda lo chiama")
+	assert_true(SocialIntentions.meet(mind, rosa, ctx.total_hours()).is_empty(), "non la invita due volte")
+
+
+func test_too_late_in_the_day_he_asks_another_time() -> void:
+	var rosa := _lonely_friend_of_rosa()
+	ctx.hour = 19.0
+	assert_true(SocialIntentions.meet(mind, rosa, ctx.total_hours()).is_empty())
+	assert_true(_date(mind).is_empty())
+	assert_not_null(mind.intentions.toward(&"rosa"), "la voglia gli resta")
+
+
+func test_who_does_not_like_him_says_no() -> void:
+	var rosa := _lonely_friend_of_rosa()
+	rosa.relationship_with(&"ernesto").adjust_lasting(-30.0, 0.0)
+	var before := mind.regard_for(&"rosa")
+	assert_eq(SocialIntentions.invite(mind, rosa, ctx.total_hours()), SocialIntentions.INVITE_REFUSED)
+	assert_true(_date(mind).is_empty() and _date(rosa).is_empty())
+	assert_true(mind.regard_for(&"rosa") < before, "un no dispiace un po'")
+	assert_true(mind.regard_for(&"rosa") > before - 10.0, "ma poco")
+
+
+func test_the_evening_leaves_a_good_memory_and_being_stood_up_a_bad_one() -> void:
+	var rosa := _lonely_friend_of_rosa()
+	SocialIntentions.invite(mind, rosa, ctx.total_hours())
+	var mine := _date(mind)
+	var hers := _date(rosa)
+	var before := mind.regard_for(&"rosa")
+	mine["done"] = 1.0
+	hers["done"] = 1.0
+	SocialIntentions.after_date(mind, mine, rosa, float(mine["start"]) + 1.0)
+	assert_true(mind.regard_for(&"rosa") > before, "bella serata")
+	# un'altra volta lei non si presenta
+	var giulia := _other(&"giulia")
+	mind.relationship_with(&"giulia").adjust_lasting(60.0, 0.0)
+	SocialIntentions.update(mind, ctx)
+	SocialIntentions.invite(mind, giulia, ctx.total_hours())
+	var with_giulia: Dictionary = mind.agenda.entries.filter(func(e: Dictionary) -> bool: return e.get("with", "") == "giulia")[0]
+	with_giulia["done"] = 1.0
+	var liked := mind.regard_for(&"giulia")
+	SocialIntentions.after_date(mind, with_giulia, giulia, float(with_giulia["start"]) + 1.0)
+	assert_true(mind.regard_for(&"giulia") < liked - 5.0, "una buca brucia")
+	# chi non c'è andato non ha niente da ricordare dell'altro
+	var memories := giulia.memory.memories.size()
+	SocialIntentions.after_date(giulia, _date(giulia), mind, float(with_giulia["start"]) + 1.0)
+	assert_eq(giulia.memory.memories.size(), memories)

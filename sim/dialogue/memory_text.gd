@@ -36,6 +36,9 @@ const VERBS := {
 	&"visited": "{s} è passato a trovare {o}",
 	&"thanked": "{s} ha ringraziato {o}",
 	&"made_peace": "{s} ha fatto pace con {o}",
+	&"kept_company": "{s} ha bevuto un bicchiere con {o}",
+	&"stood_up": "{s} ha dato buca a {o}",
+	&"turned_down": "{s} ha detto di no a un invito di {o}",
 	&"told_off": "{s} è andato a dirne quattro a {o}",
 	&"entered_home": "{s} è entrato in casa di {o}",
 }

@@ -172,6 +172,8 @@ static func auto_goal(id: StringName, label: String, steps: Array[GoalStep], dea
 ## (Intention.TELL_OFF). Il luogo della visita lo dice la voce d'agenda (casa dell'altro).
 static func social(d: NpcDefinition) -> void:
 	d.actions.append(act(T, &"visita", "Passare a trovare qualcuno", &"parlare", &"", 0.75, 0.0, {&"socialita": 15.0, &"scopo": 8.0}, [], []))
+	# Solo su invito (SocialIntentions.invite mette l'impegno in agenda): da sola vale zero.
+	d.actions.append(act(T, SocialIntentions.DATE_ACTION, "Un bicchiere in compagnia", &"bere_seduto", &"osteria", 1.0, 0.0, {&"socialita": 25.0, &"divertimento": 15.0, &"sete": 10.0}, [], []))
 	var thanks := _daily(step("Passare da {chi}", &"visita", 0.75, 15.0, 19.0, 0.75))
 	thanks.at_about_home = true
 	d.goals.append(auto_goal(&"ricambiare", "Ricambiare {chi}", [thanks], 4, 0.5,
@@ -504,7 +506,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 			n.value = 95.0  # la partita comincia al mattino: si è appena alzato
 	var keep: Array[NpcAction] = []
 	for a in d.actions:
-		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita"]:
+		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", SocialIntentions.DATE_ACTION]:
 			continue
 		if a.id == &"dormire":
 			a.target_place = &""

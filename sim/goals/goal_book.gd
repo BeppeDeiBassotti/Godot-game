@@ -57,6 +57,14 @@ func find(goal_id: StringName) -> Goal:
 	return null
 
 
+## Lascia perdere un obiettivo senza esito (non serve più: l'ha già fatto in un altro
+## modo): sparisce con le sue voci d'agenda ancora aperte, senza umore né ricordi.
+func drop(g: Goal, agenda: Agenda) -> void:
+	goals.erase(g)
+	agenda.entries = agenda.entries.filter(func(e: Dictionary) -> bool:
+		return not (e.get("goal", "") == String(g.goal_id) and e["outcome"] == "PENDING"))
+
+
 func open_goals() -> Array[Goal]:
 	return goals.filter(func(g: Goal) -> bool: return g.is_open())
 
