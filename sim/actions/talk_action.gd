@@ -3,10 +3,20 @@ extends NpcAction
 ## Chiacchierare con chi è nello stesso luogo: qui passano le voci.
 ## Lo scambio vero lo fa RumorExchange; la mente registra solo con chi ha parlato,
 ## e l'autoload RumorBus esegue lo scambio (vedi NpcMind.talked_with).
+## R10: con la stessa persona al massimo una chiacchierata ogni COOLDOWN_HOURS.
+
+const COOLDOWN_HOURS := 1.0
 
 
 func perform(mind: NpcMind, delta_hours: float, ctx: WorldContext) -> void:
 	super.perform(mind, delta_hours, ctx)
-	var others := ctx.others_at_same_place(mind.npc_id)
-	if not others.is_empty():
-		mind.talked_with.emit(others[ctx.rng.randi() % others.size()])
+	var now := ctx.total_hours()
+	var free: Array[StringName] = []
+	for other in ctx.others_at_same_place(mind.npc_id):
+		if now - float(mind.last_talk_with.get(other, -INF)) >= COOLDOWN_HOURS:
+			free.append(other)
+	if free.is_empty():
+		return
+	var partner := free[ctx.rng.randi() % free.size()]
+	mind.last_talk_with[partner] = now
+	mind.talked_with.emit(partner)

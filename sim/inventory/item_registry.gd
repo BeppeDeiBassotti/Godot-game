@@ -5,13 +5,26 @@ extends RefCounted
 ## non ricominciano da 1 e non si scontrano con quelli già salvati.
 
 var next_uid: int = 1
+## Tutte le chiavi create: servono a sapere dove sono le copie di una serratura.
+var _keys: Array[ItemInstance] = []
 
 
 ## Crea l'istanza di un oggetto di tipo `def`, di proprietà di `owner_id`.
 func create(def: ItemDefinition, owner_id: StringName = &"") -> ItemInstance:
 	var item := ItemInstance.create(def, next_uid, owner_id)
 	next_uid += 1
+	if def != null and def.is_key():
+		_keys.append(item)
 	return item
+
+
+## Le copie esistenti della chiave di `lock_id` (anche quelle rubate o perse).
+func keys_for(lock_id: StringName) -> Array[ItemInstance]:
+	var out: Array[ItemInstance] = []
+	for key in _keys:
+		if key.definition.opens_lock == lock_id and key.last_holder() != &"consumato":
+			out.append(key)
+	return out
 
 
 func to_dict() -> Dictionary:

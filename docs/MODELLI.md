@@ -24,7 +24,7 @@ I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camin
 
 ## Palette
 
-I nomi dei colori sono in `PALETTE` dentro `tools/modelli/lowpoly.py` (per esempio `pietra`, `piode`, `legno_scuro`, `intonaco_rosa`, `verde_scuri`). Per cambiare un colore in **tutti** i modelli basta cambiare il suo valore RGB e rigenerare. Per aggiungerne uno, aggiungilo **in fondo** alla lista, così le caselle esistenti non si spostano.
+I nomi dei colori sono in `PALETTE` dentro `tools/modelli/lowpoly.py` (per esempio `pietra`, `piode`, `legno_scuro`, `intonaco_rosa`, `verde_scuri`). Per cambiare un colore in **tutti** i modelli basta cambiare il suo valore RGB e rigenerare. Per aggiungerne uno, aggiungilo **in fondo** alla lista, così le caselle esistenti non si spostano. I colori della natura (funghi, fiori, animali) stanno in una lista a parte, `PALETTE_NATURA`, che occupa le caselle da `NATURA_START` (192) in poi: `PALETTE` può crescere fino a 192 colori senza toccarli. Funghi, fiori, frutti e animali li genera `tools/modelli/genera_natura.py`.
 
 L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compress_to=0`) e i modelli usano il filtro "nearest": così i colori restano esatti anche da lontano.
 
@@ -96,6 +96,14 @@ Per spostare la cascina, i pascoli o le radure cambia le costanti in cima a `val
 Gli edifici stanno in cerchio attorno alla fontana e la guardano; le strade passano libere a sud e a nord. Per spostare un edificio cambia `LAYOUT` in cima allo script e rilancialo: i luoghi lo seguono. Rigenerare **sovrascrive** le modifiche fatte a mano a `paese.tscn`.
 
 Ordine per rigenerare tutto: `genera_case.py`, `genera_paesaggio.py`, `genera_paese.py`.
+
+## Porte, contenitori e cantina
+
+- **Porte**: la porta d'ingresso di ogni edificio non è più nel modello della casa. `kit_casa.py` annota il cardine (`house.doors`), `genera_case.py` salva l'anta in `assets/modelli/porte/<casa>_0.glb` e `genera_paese.py` mette un nodo `Porte/porta_<casa>` (AnimatableBody3D con `world/porta.gd`) con `lock_id` = id della casa. Le porte stanno fuori da `Navigazione`, così la navmesh passa anche quando sono chiuse.
+- **Contenitori**: `arredo_interni.py` disegna comodino, baule, credenza e frigo (`assets/modelli/arredo/`) e `arreda_casa()` dice dove vanno (`house.contenitori`). Le scene `world/contenitori/<tipo>.tscn` le scrive `genera_paese.py`, che istanzia un contenitore per tipo in ogni casa con il contenuto preso da `CONTENUTI` (id di `data/items/`; gli id che non esistono si saltano).
+- **Ricordi**: lettere, foto, diari e soldi sono in `RICORDI` di `genera_oggetti.py`: ognuno ha il suo testo ma condivide uno dei cinque modelli (`lettera`, `fotografia`, `diario`, `banconote`, `barattolo`).
+- **Cantina di Ernesto**: `Style(cellar=True)` lascia la scala vuota sotto e la chiude con assi e una porta (`cantina_ernesto`); l'arredo (sacchi, attrezzi, macchie, botola) è `cantina_ernesto()` in `genera_case.py`. La botola è una `Door` con `sealed = true`: non si apre (ancora).
+- **Vetri**: i vetri di ogni casa sono il nodo `Vetri` del modello; `world/luci_casa.gd` li fa brillare quando `Household.lights_on`.
 
 ## Oggetti raccoglibili e armi
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AnimalDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/animal_definition.gd" id="1_anim"]
+
+[resource]
+script = ExtResource("1_anim")
+id = &"maiale_ernesto"
+display_name = "Il maiale da tartufi di Ernesto"
+model_path = "res://assets/modelli/animali/maiale_ernesto.glb"
+body_size = Vector3(0.4, 0.6, 1.0)
+walk_speed = 1.0
+run_speed = 3.0
+health = 80.0
+wander_radius = 6.0
+owner_id = &"ernesto"
+sleep_from = 21
+sleep_to = 6
+truffle_finder = true
+sound = &"maiale"
+loot = {"carne_cruda": 5}

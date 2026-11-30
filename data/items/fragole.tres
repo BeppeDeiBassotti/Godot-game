@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fragole"
+display_name = "Fragaria vesca - fragolina di bosco"
+description = "Tre fragoline di bosco, piccole e profumatissime, lungo i sentieri e ai margini del bosco."
+weight = 0.01
+scene_path = "res://assets/oggetti/fragole.tscn"
+tags = Array[StringName]([&"cibo", &"frutto", &"commestibile"])

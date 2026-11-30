@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"boleto_baio"
+display_name = "Imleria badia - boleto baio"
+description = "Cappello color castagna, lucido se bagnato; i pori gialli diventano blu se li tocchi. Nelle abetaie."
+weight = 0.1
+scene_path = "res://assets/oggetti/boleto_baio.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

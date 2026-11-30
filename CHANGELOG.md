@@ -8,21 +8,43 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Natura
+- Funghi del Piemonte: 26 specie con nome "Nome scientifico - nome comune" (porcini edulis, pinophilus, aestivalis e il rarissimo aereus, ovolo buono e malefico, tignose, psilocibe, steccherino, gallinaccio, boleto baio, tre porcinelli, grifola, laricino, mazza di tamburo, porcino malefico, chiodino e falso chiodino, trombetta dei morti, cortinario orellano, porcino amaro, colombina rossa, falso tartufo). Nascono per mese, quota, alberi ospiti, vicinanza al torrente e pascoli concimati, e marciscono dopo tre giorni (`data/natura/`, `sim/nature/`) (PR #16).
+- Mangiare funghi ha conseguenze: tossici e allucinogeni deformano la vista, i mortali (Amanita phalloides, Cortinarius orellanus) colpiscono dopo ore o giorni e uccidono; ci si risveglia malconci (PR #16).
+- Castagne sotto i castagni, mirtilli sotto le conifere, fragoline, genziana, stella alpina, arnica e rododendro in quota (PR #16).
+- Animali: cinghiali (caricano se feriti), lepri, il gatto della piazza, il cane di Ottavio, mucche e capre nel recinto della cascina; scappano, gironzolano, dormono, fanno il loro verso e lasciano bottino (carne, zanne, pelle, collare) (PR #16).
+- Il maiale di Ernesto lo segue e raspa la terra dove c'è il tartufo bianco (Tuber magnatum): l'unico modo di trovarlo (PR #16).
+- Pannello F3 completo: mese, com'è il posto dove sei, cosa ci può nascere adesso, la tua salute (PR #16).
+
 ### Audio
+- Il gorgoglio della fontana si ferma e si libera all'uscita dal gioco: niente più avvisi di memoria nel log (PR #15).
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 
 ### Mondo
+- Porte vere in tutte le case: E le apre e le chiude, quelle chiuse a chiave non si aprono ("Chiusa a chiave."); gli NPC con la chiave le aprono passando e se le richiudono dietro. Osteria e chiesa restano aperte (`world/porta.gd`) (PR #19).
+- Contenitori nelle case: comodino, baule, credenza e frigorifero, già pieni di cose che raccontano chi ci abita: la chiave di scorta, lettere, fotografie, diari, soldi nascosti, la spesa (`world/contenitore.gd`, `CONTENUTI` in `genera_paese.py`) (PR #19).
+- La cantina di Ernesto nel sottoscala, chiusa a chiave: sacchi, attrezzi, macchie scure, un'impronta di mano e una botola incatenata che non si apre (PR #19).
+- Di notte i vetri delle case brillano quando dentro c'è la luce accesa (PR #19).
+- All'imbocco della miniera c'è il banco del fabbro (tag `fabbro`): lì si copiano le chiavi (PR #19).
 - Valle a zone: un torrente scende lungo il fondovalle; sotto boschi di castagni, faggi, betulle e querce, più in alto abeti rossi, abeti bianchi e larici, pioppi lungo l'acqua. Le zone e gli alberi sono dati (`data/terreno/valle.json`) che il gioco legge con `TerrainZones` per sapere dove nascono funghi e animali (PR #13).
 - Cascina a ovest del paese con stalla, fienile, letamaio, pascoli concimati, recinto, mucche e capre; nuovi luoghi `cascina` e `pascolo` (PR #13).
 - Il paese vero nella scena di gioco al posto dei blocchi grigi (`world/paese.tscn`, generata da `tools/modelli/genera_paese.py`): valle, piazza, strade, otto edifici attorno alla fontana, luoghi degli NPC dentro le case e davanti a stalla, bosco, miniera e fermata (PR #11).
 
 ### Modelli e asset
+- Ante delle porte, botola, comodino, baule, credenza, frigorifero d'epoca; 15 ricordi raccoglibili (lettere, fotografie, diari, banconote, barattolo di monete) con una storia per ogni casa (PR #19).
 - Nuovi alberi (betulla, faggio, castagno con i ricci, quercia, pioppo), cascina, recinto del pascolo, mucca e capra (PR #13).
 - Osteria "Al Cervo" con bancone e tavolate, chiesetta con campanile e banchi, ingresso della miniera, fermata della corriera; mobili dentro le case (tavolo, panche, stufa, lavello, letto, cassapanca) (PR #11).
 - Valle vera attorno al paese: terreno con versanti, strada che arriva da sud e una che riparte a nord, cime innevate, migliaia di abeti e larici, arredo della piazza (panchine, lampioni, tigli, bacheca, carretto, botti) (PR #3).
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
+- Quattro nuovi abitanti con la loro giornata: Rosa (posta alla corriera, osteria a pranzo e la sera), Don Livio (messa del mattino, visite alle case, canonica, campana, briscola), Giulia (lavora in piazza dove c'è segnale, foto al bosco e alla miniera, domande all'osteria), Ottavio (stalla all'alba, capre al prato, la sera parla con Ginevra). La domenica quasi tutti a messa (PR #18).
+- Calendario: giorni della settimana, mesi e stagioni (si parte lunedì 1 ottobre); le azioni possono valere solo certi giorni (PR #18).
+- Ogni casa ha una dispensa che si svuota mangiando e si riempie facendo la spesa all'osteria; se è vuota si mangia all'osteria (PR #18).
+- Dormono nel proprio letto al piano di sopra, la luce di casa si accende la sera e si spegne quando dormono o escono (PR #18).
+- Abitudini con le chiavi: porta aperta di giorno (Rosa, Don Livio), sempre chiusa (Ernesto, Giulia), chiave sotto lo zerbino (Ottavio); chiave di scorta nascosta in casa (PR #18).
+- Chiacchiere tra NPC al massimo una volta all'ora con la stessa persona (debito D4) (PR #18).
+- Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti, e chi sente forzare o scassinare una serratura se lo ricorda: diventano ricordi e voci (PR #17).
 - Gli NPC non si incastrano più negli angoli delle case: all'avvio aspettano che la navmesh sia pronta, se restano bloccati ricalcolano il percorso e il loro corpo è un po' più snello della distanza che la navmesh tiene dai muri (PR #12).
 - Gli NPC camminano sulla navmesh del paese, cotta all'avvio: girano attorno alle case ed entrano dalle porte (PR #11).
 - Nuovi bisogni (sete, igiene, divertimento, scopo), soddisfazione generale come umore, scelta della fonte d'acqua più vicina (casa, fontana, osteria aperta), interruzione per bisogni urgenti (PR #2).
@@ -33,6 +55,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Gli NPC hanno le stesse due mani e lo stesso zaino del giocatore: tengono in mano quello che raccolgono e si vede addosso (PR #10).
 
 ### Interazione
+- Serrature e chiavi: ogni casa ha la sua chiave in due copie (una la porta addosso il proprietario, l'altra è nascosta in casa); F guardando una porta la chiude o la apre a chiave, la scassina con un grimaldello in mano o la forza con un attrezzo (piccone, accetta, martello...), che rompe la serratura e si sente da lontano. Il fabbro fa le copie. Parti con la chiave di casa e un grimaldello (PR #17).
+- Contenitori: aprendo un comodino, un baule o un frigo l'inventario mostra anche le sue caselle, per prendere o mettere dentro (PR #17).
+- Vista 3D di ogni oggetto dall'inventario (Esamina): gira da solo, si ruota trascinando col mouse, zoom con la rotellina (PR #17).
 - Inventario con Tab: caselle disponibili, peso, dettagli dell'oggetto; si sceglie cosa tenere nella mano principale e in quella secondaria (anche col clic destro), si posa a terra. Uno zaino trovato nel mondo, indossato sulla schiena, aggiunge 12 caselle e 15 kg (PR #10).
 - Dialogo a scelta multipla in stile gioco di ruolo: premendo E su un NPC il giocatore si ferma e lo guarda, in basso compare la finestra con la battuta dell'NPC e le risposte numerate (1–9 o clic, Esc chiude). Risposte in `data/dialogue/scelte_base.tres`: come va, cosa fa, novità (racconta le voci che conosce), domanda personale (serve affetto), insulto (ricordato e rinfacciato), arrivederci (PR #9).
 - Pannello di debug (F3) compatto all'avvio: orologio e una riga per NPC; F3 passa a dettagli completi e poi lo nasconde. Testo delle mani più piccolo che non esce dallo schermo (PR #9).

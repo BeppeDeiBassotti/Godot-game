@@ -1,9 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://actors/player/player.gd" id="1_player"]
 [ext_resource type="PackedScene" path="res://actors/character/character_model.tscn" id="2_model"]
 [ext_resource type="Script" path="res://actors/player/hands.gd" id="3_hands"]
 [ext_resource type="PackedScene" path="res://ui/inventory_screen.tscn" id="4_inv"]
+[ext_resource type="Resource" path="res://data/items/chiave_casa_giocatore.tres" id="5_chiave"]
+[ext_resource type="Resource" path="res://data/items/grimaldello.tres" id="6_grim"]
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="7_itemdef"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -11,6 +14,7 @@ height = 1.8
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 script = ExtResource("1_player")
+starting_items = Array[ExtResource("7_itemdef")]([ExtResource("5_chiave"), ExtResource("6_grim")])
 action_speed = 1.8
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

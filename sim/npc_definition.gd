@@ -17,6 +17,17 @@ extends Resource
 @export var initial_relationships: Dictionary = {}
 ## Frasi dell'NPC. Se vuoto usa solo il frasario comune (data/dialogue/base_phrases.tres).
 @export var phrase_book: PhraseBook
+## Oggetti che ha addosso all'inizio (es. le chiavi di casa).
+@export var starting_items: Array[ItemDefinition] = []
+
+@export_group("Casa")
+## Abitudine con la porta e le chiavi (vedi Household.KeyHabit).
+@export var key_habit: Household.KeyHabit = Household.KeyHabit.OPEN_BY_DAY
+## Dove tiene la chiave di scorta: &"cassapanca", &"cassetto", &"sotto_zerbino", ...
+@export var spare_key_spot: StringName = &"cassapanca"
+## Porzioni di cibo in dispensa all'inizio.
+@export var pantry_start: int = 4
+@export_group("")
 
 @export_group("Aspetto")
 ## Colori del corpo low-poly (actors/character/character_model.tscn).

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"tignosa_bruna"
+display_name = "Amanita pantherina - tignosa bruna"
+description = "TOSSICO, più della muscaria. Cappello bruno con verruche bianche in cerchi, volva a bordo netto. Agitazione, confusione, visioni."
+weight = 0.06
+scene_path = "res://assets/oggetti/tignosa_bruna.tscn"
+tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"tossico"])

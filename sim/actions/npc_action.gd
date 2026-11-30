@@ -24,6 +24,17 @@ extends Resource
 ## Con target_tag: la distanza verso casa propria viene moltiplicata per questo valore,
 ## così l'NPC preferisce casa anche se è un po' più lontana (0.6 = fino a ~1,7 volte la distanza).
 @export_range(0.1, 1.0) var home_preference: float = 0.6
+## Con target_tag: quali luoghi vanno bene. ANY = quelli pubblici e i propri
+## (nessuno beve a casa d'altri senza invito), OWN = solo i propri (il proprio letto),
+## OTHERS = solo quelli degli altri (Don Livio che fa visita).
+enum OwnerFilter { ANY, OWN, OTHERS }
+@export var owner_filter: OwnerFilter = OwnerFilter.ANY
+@export_group("Casa")
+## Mangiare a casa: prende una porzione dalla dispensa (se è vuota l'azione vale 0).
+@export var uses_pantry: bool = false
+## Fare la spesa: porzioni che porta a casa nella dispensa.
+@export var restocks_pantry: int = 0
+@export_group("")
 @export var duration_hours: float = 1.0
 ## Se falso, l'azione non si interrompe per parlare col giocatore (es. dormire).
 @export var interruptible: bool = true
@@ -47,6 +58,10 @@ extends Resource
 func score(mind: NpcMind, ctx: WorldContext) -> float:
 	if target_tag != &"" and choose_target(mind, ctx) == &"":
 		return 0.0  # nessun luogo adatto aperto
+	if uses_pantry:
+		var home := ctx.household_of(mind.npc_id)
+		if home != null and home.pantry <= 0:
+			return 0.0  # dispensa vuota: prima bisogna fare la spesa
 	var s := base_weight
 	for c in considerations:
 		s *= c.evaluate(mind, ctx)
@@ -65,6 +80,12 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 	var best: StringName = &""
 	var best_cost := INF
 	for p in ctx.open_places_with_tag(target_tag):
+		if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and p.owner_id != mind.npc_id:
+			continue
+		if owner_filter == OwnerFilter.OWN and p.owner_id != mind.npc_id:
+			continue
+		if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or p.owner_id == mind.npc_id):
+			continue
 		var cost := here.distance_to(p.position)
 		if p.id == mind.home_place:
 			cost *= home_preference
@@ -76,6 +97,13 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 
 ## Chiamata una volta, al primo tick in cui l'NPC è sul posto.
 func start(mind: NpcMind, ctx: WorldContext) -> void:
+	if uses_pantry or restocks_pantry > 0:
+		var home := ctx.household_of(mind.npc_id)
+		if home != null:
+			if uses_pantry:
+				home.take_portion()
+			if restocks_pantry > 0:
+				home.restock(restocks_pantry)
 	if consumes_item != &"" and mind.agent != null:
 		var item := mind.agent.inventory.find(consumes_item)
 		if item != null:

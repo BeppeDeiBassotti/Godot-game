@@ -159,6 +159,10 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	if kind == "casa":
 		house.contenitori.append({"kind": "frigo", "pos": (sink_x - s * 0.95, 0.0, -zi + 0.32), "rot": 0.0})
 		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
+	# piede e cima della scala (si sale verso il retro, −Z): per i NavigationLink3D degli NPC
+	sz0, sz1 = house.stair_range()
+	punti["scala_giu"] = ((sx0 + sx1) / 2, 0.0, sz1 + 0.4)
+	punti["scala_su"] = ((sx0 + sx1) / 2, st.h_ground, sz0 - 0.4)
 	return punti
 
 

@@ -1,14 +1,19 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://actors/npc/npc.tscn" id="4_npc"]
 [ext_resource type="Resource" path="res://data/npcs/ernesto.tres" id="5_ernesto"]
+[ext_resource type="Resource" path="res://data/npcs/rosa.tres" id="20_rosa"]
+[ext_resource type="Resource" path="res://data/npcs/don_livio.tres" id="21_don_livio"]
+[ext_resource type="Resource" path="res://data/npcs/giulia.tres" id="22_giulia"]
+[ext_resource type="Resource" path="res://data/npcs/ottavio.tres" id="23_ottavio"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6_debug"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/mela.tscn" id="7_mela"]
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
 [ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="9_prompt"]
 [ext_resource type="PackedScene" path="res://world/paese.tscn" id="11_paese"]
+[ext_resource type="PackedScene" path="res://world/natura.tscn" id="20_natura"]
 [ext_resource type="Script" path="res://world/items/item_spawner.gd" id="10_spawner"]
 [ext_resource type="PackedScene" path="res://world/items/zaino.tscn" id="11_zaino"]
 
@@ -46,12 +51,30 @@ script = ExtResource("2_sun")
 
 [node name="Paese" parent="." instance=ExtResource("11_paese")]
 
+[node name="Natura" parent="." instance=ExtResource("20_natura")]
+
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.1, 22)
 
 [node name="Ernesto" parent="." instance=ExtResource("4_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.1, 7.5)
 definition = ExtResource("5_ernesto")
+
+[node name="Rosa" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0.1, 7.0)
+definition = ExtResource("20_rosa")
+
+[node name="DonLivio" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0, 0.1, -3.0)
+definition = ExtResource("21_don_livio")
+
+[node name="Giulia" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.1, -16.5)
+definition = ExtResource("22_giulia")
+
+[node name="Ottavio" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.0, 0.1, 0.5)
+definition = ExtResource("23_ottavio")
 
 [node name="Oggetti" type="Node3D" parent="."]
 

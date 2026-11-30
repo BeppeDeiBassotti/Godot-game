@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LockDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/locks/lock_definition.gd" id="1_lock"]
+
+[resource]
+script = ExtResource("1_lock")
+id = &"casa_ernesto"
+display_name = "la porta di casa di Ernesto"
+owner_id = &"ernesto"
+place_id = &"casa_ernesto"
+starts_locked = true
+difficulty = 0.5

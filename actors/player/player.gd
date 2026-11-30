@@ -1,7 +1,7 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere, G posare, Tab inventario, Esc libera il mouse.
+## Spazio saltare, E interagire/raccogliere, G posare, F serratura (chiave, grimaldello, forzare), Tab inventario, Esc libera il mouse.
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -40,6 +40,8 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Il raggio non deve colpire il proprio corpo.
 	interact_ray.add_exception(self)
+	# Malesseri (funghi velenosi): effetti a schermo e morte.
+	add_child(preload("res://ui/condition_overlay.gd").new())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,6 +59,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_try_interact()
 	elif event.is_action_pressed("drop"):
 		drop()
+	elif event.is_action_pressed("use_lock"):
+		var target := looked_at()
+		if target != null:
+			use_lock(target)
 
 
 func _physics_process(delta: float) -> void:
@@ -107,6 +113,13 @@ func looked_at() -> Node:
 	if interact_ray.is_colliding():
 		return interact_ray.get_collider()
 	return null
+
+
+## Chiamata da un contenitore aperto col tasto E: mostra le sue caselle accanto all'inventario.
+func show_container(inventory: Inventory, title: String) -> void:
+	var screen := get_node_or_null(^"Inventario")
+	if screen != null:
+		screen.open_container(inventory, title)
 
 
 func _try_interact() -> void:
