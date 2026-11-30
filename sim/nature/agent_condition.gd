@@ -25,6 +25,10 @@ var health: float = 100.0
 var effects: Array[Dictionary] = []
 ## Cosa l'ha ucciso (&"" = vivo).
 var cause_of_death: StringName = &""
+## Fino a quando resta a terra, svenuto per i colpi (ore di gioco; −1 = in piedi).
+var knocked_out_until: float = -1.0
+## Chi l'ha mandato a terra l'ultima volta (&"" = nessuno).
+var knocked_out_by: StringName = &""
 var _last_update: float = -1.0
 
 
@@ -44,6 +48,9 @@ func update(now: float) -> void:
 	if _last_update < 0.0:
 		_last_update = now
 		return
+	if knocked_out_until >= 0.0 and now >= knocked_out_until:
+		knocked_out_until = -1.0
+		health = maxf(health, CombatRules.WAKE_HEALTH)
 	if now <= _last_update or is_dead():
 		_last_update = maxf(now, _last_update)
 		return
@@ -67,6 +74,27 @@ func update(now: float) -> void:
 
 func is_dead() -> bool:
 	return cause_of_death != &""
+
+
+## Incassa un colpo (CombatRules): toglie salute e, a zero, lascia a terra per
+## `knockout_hours` invece di uccidere. Restituisce true se l'ha appena mandato a terra.
+## Chi è già a terra non perde altro (finire qualcuno arriverà con la scheda 2, C4).
+func take_damage(amount: float, now: float, attacker_id: StringName, knockout_hours: float) -> bool:
+	if is_dead() or is_knocked_out(now):
+		return false
+	if _last_update < 0.0:
+		_last_update = now
+	health = maxf(health - maxf(amount, 0.0), 0.0)
+	if health > 0.0:
+		return false
+	knocked_out_until = now + knockout_hours
+	knocked_out_by = attacker_id
+	return true
+
+
+## A terra, svenuto per i colpi.
+func is_knocked_out(now: float) -> bool:
+	return knocked_out_until >= 0.0 and now < knocked_out_until
 
 
 ## Gli effetti che si sentono adesso.
@@ -99,4 +127,5 @@ func revive(p_health: float = 50.0) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"health": health, "effects": effects.duplicate(true), "cause_of_death": cause_of_death}
+	return {"health": health, "effects": effects.duplicate(true), "cause_of_death": cause_of_death,
+		"knocked_out_until": knocked_out_until, "knocked_out_by": knocked_out_by}

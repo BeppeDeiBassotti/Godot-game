@@ -57,6 +57,7 @@ func _ready() -> void:
 	WorldState.door_knocked.connect(_on_door_knocked)
 	door_visit = NpcDoorVisit.new(self)
 	approach = NpcApproach.new(self, mind)
+	fight = NpcFight.new(self)
 	voice = NpcVoice.new(self)
 	_bubble = ReactionBubble.new()
 	_bubble.name = "Reazione"
@@ -80,6 +81,8 @@ var door_visit: NpcDoorVisit
 var voice: NpcVoice
 ## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
 var approach: NpcApproach
+## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
+var fight: NpcFight
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
 ## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
@@ -103,10 +106,14 @@ func _think(delta: float) -> void:
 	wants_sprint = false
 	wants_crouch = false
 	activity = &""
+	activity_prop = &""
 	navigation.idle()
+	if is_knocked_out():
+		return  # a terra: Character mostra l'animazione, la mente aspetta che si rialzi
 	if conversation_partner != null:
 		if seated:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
+			activity_prop = spot.prop
 		else:
 			face(conversation_partner.global_position, delta)
 		return
@@ -130,6 +137,9 @@ func _think(delta: float) -> void:
 		return
 	activity = spot.use(delta, mind.current_target if mind.current_target != &"" else here, mind.current, steer_to)
 	wants_crouch = activity == &"accovacciato"
+	# l'oggetto dell'attività solo se la fa davvero (non seduto per terra in mancanza di un posto)
+	if activity != &"" and (activity == mind.current.animation or activity == spot.animation):
+		activity_prop = ActivityProps.for_action(mind.current)
 
 
 ## Il luogo in cui si trova adesso, dalla posizione (R9): la meta se c'è arrivato,
@@ -231,6 +241,8 @@ func interact(player: Node) -> void:
 	if player is Character and (player as Character).is_crouching and player.has_method("open_pockets"):
 		player.open_pockets(self)
 		return
+	if is_knocked_out():
+		return
 	var level := mind.hostility_toward((player as Character).character_id if player is Character else AgentState.PLAYER_ID)
 	if Hostility.refuses_talk(level):
 		say_line(voice.reaction_line(level))
@@ -281,6 +293,10 @@ func _react_to_player(delta: float) -> bool:
 	var level := mind.hostility_toward(player.character_id)
 	var aw: Awareness = mind.awareness.get(player.character_id)
 	match level:
+		Hostility.Level.ATTACKING:
+			if fight.update(delta, player, dist):
+				voice.react(level)
+				return true
 		Hostility.Level.FLEEING:
 			if dist < FLEE_DISTANCE:
 				move_input = steer_to(global_position - to.normalized() * 6.0)
@@ -379,7 +395,7 @@ func _update_label(delta: float) -> void:
 	if _say_timer > 0.0:
 		_say_timer -= delta
 		return
-	var doing := mind.current.display_name if mind.current != null else "..."
+	var doing := "a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")
 	label.text = "%s\n%s" % [mind.display_name, doing]
 
 

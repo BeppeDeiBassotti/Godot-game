@@ -11,6 +11,9 @@ Per ogni oggetto crea:
 - assets/oggetti/<id>.tscn         la scena da mettere nel mondo (Pickup: RigidBody3D + collisione + modello);
 - data/armi/<id>.tres              i numeri dell'arma (solo per armi e attrezzi che colpiscono).
 
+Genera anche gli oggetti di scena delle attività (portatile, zappa, carte...), solo come
+modello in assets/modelli/attivita/<id>.glb: li tiene in mano chi fa un'attività.
+
 Convenzioni dei modelli (metri, Y in alto):
 - cibo: origine al centro dell'oggetto;
 - attrezzi e armi bianche: origine nel punto in cui la mano impugna, manico verso -Y,
@@ -371,6 +374,129 @@ def barattolo() -> Mesh:
 	return m
 
 
+# --- Oggetti di scena delle attività ---------------------------------------------------
+# Non si raccolgono: li tiene in mano (o in grembo) chi fa un'attività, mentre la fa
+# (sim/activity_props.gd sceglie quale, actors/character/prop_models.gd dove si aggancia).
+# Escono solo come modello: assets/modelli/attivita/<id>.glb.
+# Origine dove li tiene la mano (o, per il portatile, al centro della base); il davanti è −Z.
+def portatile() -> Mesh:
+	"""Portatile aperto: base in piano, schermo in fondo (−Z) girato verso chi lo usa."""
+	m = Mesh()
+	m.box((-0.16, 0.0, -0.11), (0.16, 0.02, 0.11), "acciaio_scuro")
+	m.box((-0.13, 0.02, -0.08), (0.13, 0.024, 0.02), "nero")  # tastiera
+	# schermo inclinato all'indietro di ~15°: cerniera sul bordo lontano
+	t = math.radians(15)
+	up = (0.0, math.cos(t), -math.sin(t))
+	c = (0.0, 0.02 + up[1] * 0.11, -0.11 + up[2] * 0.11)
+	m.obox(c, (1, 0, 0), up, 0.32, 0.22, 0.016, "acciaio_scuro")
+	# lo schermo acceso, appena davanti alla scocca (verso chi guarda: +Z)
+	m.obox((c[0], c[1], c[2] + 0.012), (1, 0, 0), up, 0.28, 0.18, 0.008, "pannello")
+	return m
+
+
+def macchina_fotografica() -> Mesh:
+	"""Reflex nera, obiettivo verso −Z."""
+	m = Mesh()
+	m.box((-0.07, -0.045, -0.035), (0.07, 0.045, 0.035), "nero")
+	m.box((-0.025, 0.045, -0.025), (0.025, 0.07, 0.02), "nero")  # mirino
+	cil_z(m, (0, 0, 0), 0.032, -0.1, -0.035, "acciaio_scuro", 8)
+	cil_z(m, (0, 0, 0), 0.024, -0.104, -0.1, "vetro_lume", 8)
+	return m
+
+
+def breviario() -> Mesh:
+	"""Breviario aperto: copertina nera sotto, due pagine a V, segnalibro rosso."""
+	m = Mesh()
+	for sx in (-1, 1):
+		t = math.radians(12)
+		u = (sx * math.cos(t), math.sin(t), 0.0)
+		c = (sx * math.cos(t) * 0.06, math.sin(t) * 0.06, 0.0)
+		m.obox((c[0], c[1] - 0.008, c[2]), u, (0, 0, 1), 0.125, 0.18, 0.006, "nero")
+		m.obox((c[0], c[1] + 0.002, c[2]), u, (0, 0, 1), 0.115, 0.17, 0.012, "crema")
+	m.box((-0.006, -0.002, 0.08), (0.006, 0.004, 0.13), "rosso_scuri")
+	return m
+
+
+def zappa() -> Mesh:
+	"""Zappa: manico lungo verso +Y, lama di ferro in cima girata verso −Z."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.017, -0.15, 0.95, "legno_chiaro")
+	m.box((-0.025, 0.9, -0.03), (0.025, 0.97, 0.03), "ferro")  # occhio
+	m.extrude([(-0.09, 0.93, -0.03), (0.09, 0.93, -0.03), (0.08, 0.93, -0.22), (-0.08, 0.93, -0.22)], (0, 0.025, 0), "acciaio_scuro")
+	return m
+
+
+def ciocco() -> Mesh:
+	"""Il pezzo di legno da intagliare, in mano."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.035, 6, -0.06, 0.06, by_normal("legno_chiaro", "ceppi"))
+	return m
+
+
+def mestolo() -> Mesh:
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.009, -0.06, 0.28, "legno")
+	m.frustum((0, 0, -0.035), 0.045, 0.03, 0.27, 0.31, 7, "legno_chiaro")
+	return m
+
+
+def bottiglia() -> Mesh:
+	"""Bottiglia di vino tenuta per il corpo: collo verso +Y."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.036, -0.12, 0.08, "verde_scuri", 8)
+	m.frustum((0, 0, 0), 0.036, 0.014, 0.08, 0.12, 8, "verde_scuri")
+	cil_y(m, (0, 0, 0), 0.014, 0.12, 0.18, "verde_scuri", 6)
+	cil_y(m, (0, 0, 0), 0.015, 0.165, 0.185, "ottone", 6)
+	m.box((-0.03, -0.06, 0.03), (0.03, 0.02, 0.038), "crema")  # etichetta
+	return m
+
+
+def bicchiere() -> Mesh:
+	"""Bicchiere da osteria col vino rosso: origine sul fondo."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.028, 0.034, 0.0, 0.1, 8, "vetro_lume")
+	m.frustum((0, 0, 0), 0.026, 0.03, 0.01, 0.065, 8, "rosso_scuri")
+	return m
+
+
+def carte() -> Mesh:
+	"""Carte da gioco aperte a ventaglio, tenute per il fondo."""
+	m = Mesh()
+	for k in range(5):
+		a = math.radians(-24 + k * 12)
+		u = (math.cos(a), math.sin(a), 0.0)
+		v = (-math.sin(a), math.cos(a), 0.0)
+		c = (v[0] * 0.04, v[1] * 0.04, -0.003 * k)
+		m.obox(c, u, v, 0.055, 0.09, 0.003, "bianco" if k % 2 else "crema")
+	m.box((-0.012, 0.02, -0.018), (0.012, 0.05, -0.015), "rosso_scuri")
+	return m
+
+
+def forchetta() -> Mesh:
+	m = Mesh()
+	m.box((-0.006, -0.07, -0.002), (0.006, 0.06, 0.002), "acciaio")
+	m.box((-0.014, 0.06, -0.002), (0.014, 0.075, 0.002), "acciaio")
+	for x in (-0.012, -0.004, 0.004, 0.012):
+		m.box((x - 0.002, 0.075, -0.002), (x + 0.002, 0.11, 0.002), "acciaio")
+	return m
+
+
+def panino() -> Mesh:
+	"""Mezza pagnotta con il formaggio dentro."""
+	m = Mesh()
+	sfera(m, (0, 0.0, 0), 0.06, "cotto", 7, squash=0.6)
+	m.box((-0.055, -0.006, -0.03), (0.055, 0.006, 0.03), "crema")
+	return m
+
+
+ATTIVITA = {
+	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
+	"zappa": zappa, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
+	"bicchiere": bicchiere, "carte": carte, "forchetta": forchetta, "panino": panino,
+}
+OUT_ATTIVITA = ROOT / "assets" / "modelli" / "attivita"
+
+
 # --- Catalogo -------------------------------------------------------------------------------
 @dataclass
 class Item:
@@ -580,6 +706,11 @@ def main() -> None:
 		if item.weapon:
 			(OUT_ARMI / f"{item.id}.tres").write_text(_weapon_tres(item))
 		print(f"{item.id}: {mesh.triangle_count()} triangoli")
+	OUT_ATTIVITA.mkdir(parents=True, exist_ok=True)
+	for name, model in ATTIVITA.items():
+		mesh = model()
+		save_glb(OUT_ATTIVITA / f"{name}.glb", [("Modello", mesh, True)], "../palette.png")
+		print(f"attivita/{name}: {mesh.triangle_count()} triangoli")
 
 
 if __name__ == "__main__":

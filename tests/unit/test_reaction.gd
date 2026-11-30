@@ -119,6 +119,23 @@ func test_watch_reacts_when_hostility_rises_once() -> void:
 	assert_eq(m.reaction.serial, serial, "non si ripete a ogni tick")
 
 
+func test_watch_uses_severity_not_enum_order() -> void:
+	# FLEEING viene dopo HOSTILE nell'enum ma è meno grave: da ostile a in fuga non è
+	# "più ostilità"; da in fuga ad aggredire sì, ed è rabbia.
+	var m := _mind("giulia")
+	var rel := m.relationship_with(AgentState.PLAYER_ID)
+	rel.hostility = Hostility.Level.HOSTILE
+	ReactionRules.watch(m, 1.0)
+	var serial := m.reaction.serial
+	rel.hostility = Hostility.Level.FLEEING
+	ReactionRules.watch(m, 1.1)
+	assert_eq(m.reaction.serial, serial, "scappare dopo essere stato ostile non è una reazione nuova")
+	rel.hostility = Hostility.Level.ATTACKING
+	ReactionRules.watch(m, 1.2)
+	assert_eq(m.reaction.felt, Reaction.Kind.ANGER)
+	assert_true(m.reaction.serial > serial)
+
+
 func test_bubble_draws_every_kind() -> void:
 	for k: Reaction.Kind in ReactionBubble.COLORS:
 		var img := ReactionBubble.draw(k)

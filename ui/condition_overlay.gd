@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## Mostra a schermo i malesseri del giocatore (AgentState.condition, sim/nature/):
 ## nausea (verde e ondeggiare), allucinazioni (colori che girano), fegato o reni
-## che cedono (buio ai bordi), e la morte. Creato da player.gd, non va nelle scene.
+## che cedono (buio ai bordi), i colpi presi (buio ai bordi quando la salute cala,
+## schermo nero quando si finisce a terra) e la morte. Creato da player.gd, non va nelle scene.
 ## Fa anche scorrere il tempo della condizione (update) a ogni frame.
 
 const SHADER := """
@@ -39,6 +40,7 @@ var _message: Label
 var _message_left := 0.0
 var _seen: Array[StringName] = []
 var _dead_left := -1.0
+var _was_down := false
 var _t := 0.0
 
 
@@ -92,6 +94,18 @@ func _process(delta: float) -> void:
 		player.lock_controls(&"morte", true)
 		var s := NatureSpecies.for_item(cond.cause_of_death)
 		_say("Sei morto. %s" % (s.label() if s != null else String(cond.cause_of_death)), 6.0)
+	# A terra dopo una rissa (CombatRules): buio, comandi fermi, poi ci si rialza.
+	var down := cond.is_knocked_out(now)
+	if down != _was_down:
+		_was_down = down
+		player.lock_controls(&"a_terra", down)
+		if down:
+			_say("Sei a terra. Ti gira tutto...", 5.0)
+		else:
+			_say("Ti rialzi a fatica. Meglio non riprovarci.")
+	if down:
+		_mat.set_shader_parameter("dark", 1.0)
+		_rect.visible = true
 	if _dead_left >= 0.0:
 		_dead_left -= delta
 		_mat.set_shader_parameter("dark", 1.0)

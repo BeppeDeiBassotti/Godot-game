@@ -21,7 +21,7 @@ static func snapshot(mind: NpcMind, other: StringName) -> Dictionary:
 		"affection": r.affection if r != null else 0.0,
 		"trust": r.trust if r != null else 0.0,
 		"suspicion": r.suspicion if r != null else 0.0,
-		"hostility": int(r.hostility) if r != null else 0,
+		"hostility": Hostility.rank(r.hostility) if r != null else 0,
 	}
 
 
@@ -88,9 +88,11 @@ static func after(mind: NpcMind, other: StringName, before: Dictionary, now: flo
 static func watch(mind: NpcMind, now: float) -> void:
 	var player := AgentState.PLAYER_ID
 	var w := mind.reaction_watch
-	var hostility := int(mind.hostility_toward(player))
+	# I gradi si confrontano con `Hostility.rank()`: l'ordine dell'enum non è la gravità.
+	var level: Hostility.Level = mind.hostility_toward(player)
+	var hostility := Hostility.rank(level)
 	if hostility > int(w.get("hostility", 0)):
-		var anger := hostility in [Hostility.Level.WARNING, Hostility.Level.HOSTILE]
+		var anger := level in [Hostility.Level.WARNING, Hostility.Level.HOSTILE, Hostility.Level.ATTACKING]
 		react(mind, Reaction.Kind.ANGER if anger else Reaction.Kind.ALARM, player, now)
 	w["hostility"] = hostility
 	var aw: Awareness = mind.awareness.get(player)

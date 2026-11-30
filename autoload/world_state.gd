@@ -17,6 +17,9 @@ signal door_knocked(owner_id: StringName, visitor_id: StringName, door: Node3D, 
 signal intruder_found(owner_id: StringName, intruder_id: StringName, reaction: int)
 ## `owner_id` si è accorto che gli manca `item_id` (sospettato: &"" se nessuno).
 signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName)
+## `attacker_id` ha colpito `victim_id`: `reactions` = id dell'NPC (vittima o testimone)
+## -> Hostility.Level scelto. I corpi dicono la loro battuta (NpcVoice).
+signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
@@ -323,6 +326,33 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	var fact := RumorBus.make_fact(taker_id, &"stole_from", victim_id, place_id, -60.0)
 	RumorBus.report(fact, witnesses)
 	theft_witnessed.emit(taker_id, victim_id, witnesses)
+
+
+## Porta unica dei colpi tra persone (R6): la chiama il corpo colpito
+## (Character.take_hit) dopo aver tolto la salute. Se la vittima è un abitante,
+## lei e chi vede `attacker_id` in quel momento reagiscono secondo il carattere
+## (Assault) e il fatto diventa un ricordo che gira in paese (RumorBus.report).
+## Se a finire a terra è chi aveva cominciato, chi lo stava menando smette.
+## `gun`: il colpo era d'arma da fuoco (fa più paura).
+func report_hit(attacker_id: StringName, victim_id: StringName, knocked_out: bool, gun: bool, place_id: StringName) -> void:
+	var reactions := {}
+	if knocked_out:
+		for mind: NpcMind in minds.values():
+			Assault.on_down(mind, victim_id)
+	var victim: NpcMind = minds.get(victim_id)
+	if victim != null and attacker_id != &"" and attacker_id != victim_id:
+		reactions[victim_id] = Assault.on_hit(victim, attacker_id, gun)
+		for mind: NpcMind in minds.values():
+			if mind == victim or mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
+				continue
+			var aw: Awareness = mind.awareness.get(attacker_id)
+			if aw != null and aw.detected:
+				reactions[mind.npc_id] = Assault.on_witness(mind, attacker_id, victim_id, gun)
+		var witnesses: Array[StringName] = []
+		witnesses.assign(reactions.keys())
+		var fact := RumorBus.make_fact(attacker_id, Assault.fact_verb(knocked_out), victim_id, place_id, Assault.fact_weight(knocked_out))
+		RumorBus.report(fact, witnesses)
+	hit_reported.emit(attacker_id, victim_id, knocked_out, reactions)
 
 
 ## La casa di `owner_id` (null se non ne ha o se &"").

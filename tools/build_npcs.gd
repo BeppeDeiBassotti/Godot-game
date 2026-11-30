@@ -441,7 +441,7 @@ func giulia() -> NpcDefinition:
 	d.needs = needs({&"socialita": &"sociability", &"divertimento": &"impulsivity"})
 	d.actions = common(&"casa_giulia", [[0.5, 8.0]], [[8.0, 9.0]], [[8.5, 9.5], [13.0, 14.0], [20.0, 21.0]])
 	d.actions.append_array([
-		act(A, &"lavoro_remoto", "Lavorare col portatile (c'è segnale)", &"scrivere", &"piazzetta", 2.0, 1.4, {&"scopo": 18.0}, [days(FERIALI), window(8.5, 18.5)], [[9.0, 12.5], [14.5, 17.5]]),
+		act(A, &"lavoro_remoto", "Lavorare col portatile (c'è segnale)", &"portatile", &"piazzetta", 2.0, 1.4, {&"scopo": 18.0}, [days(FERIALI), window(8.5, 18.5)], [[9.0, 12.5], [14.5, 17.5]]),
 		act(A, &"foto_bosco", "Fotografare il bosco", &"fotografare", &"bosco", 1.0, 0.8, {&"divertimento": 25.0, &"scopo": 5.0}, [need_c(&"divertimento"), window(9.0, 18.0)], [[16.0, 18.0]]),
 		act(A, &"foto_miniera", "Fotografare la miniera", &"fotografare", &"miniera", 1.0, 0.8, {&"scopo": 15.0, &"divertimento": 10.0}, [need_c(&"scopo"), window(9.0, 18.0)], [[10.0, 12.0]]),
 		act(T, &"osteria", "Domande all'osteria", &"parlare", &"osteria", 2.0, 1.0, {&"socialita": 20.0, &"divertimento": 10.0, &"scopo": 8.0}, [need_c(&"socialita"), window(11.0, 24.0)], [[19.5, 23.0]]),

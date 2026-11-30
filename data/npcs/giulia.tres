@@ -204,7 +204,7 @@ satisfies = {
 }
 target_place = &"piazzetta"
 duration_hours = 2.0
-animation = &"scrivere"
+animation = &"portatile"
 
 [sub_resource type="Resource" id="Resource_u3brt"]
 script = ExtResource("3_756ex")
