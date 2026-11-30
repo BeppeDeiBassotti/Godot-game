@@ -11,7 +11,8 @@ extends RefCounted
 
 ## Sotto questa forza non gli viene in mente, e una che ci scende si spegne.
 const MIN_STRENGTH := 30.0
-## Quante ne tiene in testa insieme (le più forti).
+## Quante ne tiene in testa insieme verso gli altri abitanti (le più forti). Quella
+## verso il giocatore non entra nel conto: non toglie il posto a nessuno.
 const MAX_HELD := 3
 ## Dopo questi giorni senza averla realizzata lascia perdere...
 const GIVE_UP_DAYS := 4
@@ -19,7 +20,9 @@ const GIVE_UP_DAYS := 4
 const REST_AFTER_GIVING_UP := 3
 const REST_AFTER_DONE := 5
 
-## Un bene ricevuto che fa venire voglia di ricambiare (true = solo se fatto a lui).
+## Un bene ricevuto che fa venire voglia di ricambiare (true = conta solo se l'oggetto
+## del ricordo è lui). Per &"gave" l'oggetto è la cosa regalata, non la persona: il
+## ricordo nasce solo in chi riceve il dono (GoalTalk), quindi visto = fatto a lui.
 const THANK_VERBS := {&"comforted": true, &"gave": false}
 ## Quanto deve pesare ancora quel ricordo sulla stima, e punti di forza per punto.
 const THANK_MIN := 4.0
@@ -107,11 +110,14 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 		i.born_day = ctx.day
 		book.held.append(i)
 	book.held.sort_custom(func(a: Intention, b: Intention) -> bool: return a.strength > b.strength)
-	while book.held.size() > MAX_HELD:
-		var weakest := book.held.size() - 1
-		while weakest > 0 and _is_planned(mind, book.held[weakest]):
-			weakest -= 1
-		book.held.remove_at(weakest)
+	var extra := book.held.filter(func(i: Intention) -> bool: return i.toward != AgentState.PLAYER_ID).size() - MAX_HELD
+	var at := book.held.size() - 1
+	while extra > 0 and at >= 0:
+		# dal fondo (le più deboli); restano il giocatore e le visite già in agenda
+		if book.held[at].toward != AgentState.PLAYER_ID and not _is_planned(mind, book.held[at]):
+			book.held.remove_at(at)
+			extra -= 1
+		at -= 1
 
 
 ## C'è un obiettivo aperto nato da questa intenzione (la visita è in agenda).

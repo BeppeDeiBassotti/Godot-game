@@ -32,7 +32,7 @@ Regola di sempre: **un'intenzione non comanda il corpo**. Fa nascere un obiettiv
 
 ### Da dove nasce
 
-Ogni mezz'ora di gioco, per ogni persona che conosce, la mente guarda tre cose che ci sono già: la **stima** (e il ricordo che la spiega), il **carattere**, e come sta lui (umore, bisogno di socialità). Ne esce al massimo un'intenzione per persona, e ne tiene al massimo due insieme.
+Ogni mezz'ora di gioco, per ogni persona che conosce, la mente guarda tre cose che ci sono già: la **stima** (e il ricordo che la spiega), il **carattere**, e come sta lui (umore, bisogno di socialità). Ne esce al massimo un'intenzione per persona, e ne tiene al massimo tre insieme (più, a parte, quella verso il giocatore).
 
 | Intenzione | Nasce quando | Chi la sente di più |
 | --- | --- | --- |
