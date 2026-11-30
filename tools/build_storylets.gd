@@ -213,14 +213,14 @@ func witnessed(subject: StringName, verb: StringName, object: StringName, weight
 	return e
 
 
-func gather(role: StringName, event: StringName, label: String, hour: float, hours: float) -> StoryEffect:
+func gather(role: StringName, event: StringName, label: String, hour: float, lasting: float) -> StoryEffect:
 	var e := E.new()
 	e.kind = E.GATHER
 	e.role = role
 	e.verb = event
 	e.text = label
 	e.hour = hour
-	e.hours = hours
+	e.hours = lasting
 	return e
 
 
