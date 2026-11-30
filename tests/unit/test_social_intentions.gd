@@ -212,6 +212,11 @@ func test_a_planned_visit_is_not_forgotten_on_the_way() -> void:
 	assert_eq(born.about, &"rosa")
 	ctx.day += SocialIntentions.GIVE_UP_DAYS + 1
 	assert_eq(_kind_toward(&"rosa"), Intention.TELL_OFF, "finché la visita è in agenda l'intenzione resta")
+	# se poi la incontra e glielo dice lì, la visita non serve più
+	mind.agenda.add(&"dirlo_in_faccia_0", "Dirne quattro a Rosa", [&"visita"], ctx.total_hours() + 2.0, 0.5)["goal"] = "dirlo_in_faccia"
+	assert_eq(SocialIntentions.meet(mind, _other(&"rosa"), ctx.total_hours()), [Intention.TELL_OFF] as Array[StringName])
+	assert_true(mind.goals.open_goals().is_empty(), "l'obiettivo è lasciato perdere")
+	assert_true(mind.agenda.entries.is_empty(), "e la voce d'agenda sparisce")
 
 
 ## --- I3: inviti -------------------------------------------------------------------

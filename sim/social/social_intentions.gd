@@ -133,6 +133,11 @@ static func _is_planned(mind: NpcMind, i: Intention) -> bool:
 static func done(mind: NpcMind, kind: StringName, person: StringName, day: int) -> void:
 	var book := mind.intentions
 	book.held = book.held.filter(func(i: Intention) -> bool: return not (i.kind == kind and i.toward == person))
+	# se aveva in agenda una visita per questo e gliel'ha già detto incontrandolo, non ci va più
+	for g in mind.goals.open_goals():
+		var def: GoalDefinition = mind.goals.definitions.get(g.goal_id)
+		if def != null and def.intention == kind and g.about == person:
+			mind.goals.drop(g, mind.agenda)
 	book.rest(kind, person, day + REST_AFTER_DONE)
 
 
