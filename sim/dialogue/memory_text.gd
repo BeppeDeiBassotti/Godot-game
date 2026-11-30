@@ -44,6 +44,7 @@ const VERBS := {
 	&"broke_promise": "{s} aveva promesso di portare una cosa e non si è visto ({o})",
 	&"told_off": "{s} è andato a dirne quattro a {o}",
 	&"entered_home": "{s} è entrato in casa di {o}",
+	&"rang_alone": "stanotte la campana ha suonato da sola",
 }
 
 

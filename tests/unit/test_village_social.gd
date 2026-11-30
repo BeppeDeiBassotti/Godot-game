@@ -65,6 +65,9 @@ func _run(days: int, stir: Callable = Callable()) -> Dictionary:
 	var start := _mean_regard(minds)
 	var t := GameTime.starting_at(1, 6.0)
 	var director := DirectorLogic.new()
+	for file in DirAccess.get_files_at("res://data/storylets/"):
+		if file.ends_with(".tres"):
+			director.storylets.append(load("res://data/storylets/" + file))
 	var peak := 0.0
 	var flat_hours := 0
 	var next_check := t.total_hours
@@ -91,7 +94,7 @@ func _run(days: int, stir: Callable = Callable()) -> Dictionary:
 				flat_hours += 1
 		t.total_hours += STEP
 	return {"minds": minds, "done": done, "outcomes": outcomes, "start": start,
-		"peak": peak, "tension": director.tension, "flat_hours": flat_hours}
+		"peak": peak, "tension": director.tension, "flat_hours": flat_hours, "events": director.history}
 
 
 ## Le funzioni collegate ai segnali tengono vive le menti: a fine prova si scioglie il giro.
@@ -112,6 +115,7 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 	assert_true(done["thank"] + done["be_with"] >= 2, "qualche grazie e qualche invito: %s" % done)
 	assert_true(done["serate"] >= 2, "e almeno una serata in due andata a buon fine: %s" % done)
 	assert_true(float(r["peak"]) < DirectorLogic.HIGH_TENSION, "da solo il paese non diventa teso: picco %.1f" % r["peak"])
+	assert_true((r["events"] as Array).size() >= 1, "e in due settimane piatte il regista fa succedere qualcosa")
 	assert_true(int(r["flat_hours"]) >= 100, "e per il regista è spesso piatto: %d ore" % r["flat_hours"])
 	for id in IDS:
 		var o: Dictionary = r["outcomes"][id]
