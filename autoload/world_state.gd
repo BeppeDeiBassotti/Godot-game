@@ -124,6 +124,10 @@ func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 	npc_places[npc_id] = place_id
 
 
+## Dove si trova il giocatore, detto dal suo corpo (Character): gli NPC lo leggono da ctx.player_place.
+var player_place: StringName = &""
+
+
 ## Un NPC è rimasto bloccato e ha rinunciato alla meta: resta nel registro
 ## (gli ultimi STUCK_LOG_SIZE) per il pannello di debug e per i test.
 const STUCK_LOG_SIZE := 20
@@ -173,6 +177,7 @@ func make_context() -> WorldContext:
 	ctx.places = places
 	ctx.households = households
 	ctx.items = items
+	ctx.player_place = player_place
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():

@@ -22,6 +22,8 @@ signal equipment_changed(slot: StringName, item: ItemInstance)
 signal lock_message(text: String)
 
 ## Durata dell'animazione di raccolta (a velocità 1) e momento in cui la mano afferra.
+## Entro quanti metri da un luogo il giocatore conta come "lì" per gli NPC.
+const PLAYER_PLACE_RADIUS := 6.0
 const PICK_UP_TIME := 1.0
 const GRAB_AT := 0.45
 
@@ -336,6 +338,8 @@ func _update_house(delta: float) -> void:
 	query.exclude = [get_rid()]
 	is_indoor = not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, is_indoor)
+	if character_id == AgentState.PLAYER_ID:
+		WorldState.player_place = WorldState.place_at(global_position, PLAYER_PLACE_RADIUS)
 
 
 func _start_action(action: StringName, base_duration: float) -> void:

@@ -17,6 +17,8 @@ func perform(mind: NpcMind, delta_hours: float, ctx: WorldContext) -> void:
 			free.append(other)
 	if free.is_empty():
 		return
-	var partner := free[ctx.rng.randi() % free.size()]
+	var partner := MindMemory.pick_partner(mind, free, ctx.rng)
+	if partner == &"":
+		return  # c'è solo gente con cui non ha voglia di parlare
 	mind.last_talk_with[partner] = now
 	mind.talked_with.emit(partner)

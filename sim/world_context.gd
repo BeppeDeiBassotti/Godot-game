@@ -20,6 +20,9 @@ var items: ItemRegistry
 ## L'umore che ognuno ha in faccia (npc_id -> soddisfazione 0..100): chi è nello
 ## stesso luogo lo vede. Vuoto nei test che non ne hanno bisogno.
 var moods: Dictionary = {}
+## Il luogo in cui si trova il giocatore (&"" = da nessuna parte / non si sa). Non sta
+## in npc_places: gli NPC non lo contano come compagnia per chiacchierare da soli.
+var player_place: StringName = &""
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).
@@ -81,4 +84,17 @@ func others_at_same_place(npc_id: StringName) -> Array[StringName]:
 	for other: StringName in npc_places:
 		if other != npc_id and npc_places[other] == here:
 			result.append(other)
+	return result
+
+
+## Chi c'è in `place`, giocatore compreso, tranne `except`.
+func people_at(place: StringName, except: StringName = &"") -> Array[StringName]:
+	var result: Array[StringName] = []
+	if place == &"":
+		return result
+	for other: StringName in npc_places:
+		if other != except and npc_places[other] == place:
+			result.append(other)
+	if player_place == place and except != AgentState.PLAYER_ID:
+		result.append(AgentState.PLAYER_ID)
 	return result

@@ -62,6 +62,9 @@ var satisfaction: float:
 	set(value):
 		agent.satisfaction = value
 var memory := MemoryStore.new()
+## Conti di MindMemory già fatti per questa versione dei ricordi (id -> giudizio fresco).
+var fresh_cache: Dictionary = {}
+var fresh_cache_version := -1
 var relationships: Dictionary = {}   # StringName -> Relationship
 var actions: Array[NpcAction] = []
 var secrets: Array[Secret] = []
@@ -404,6 +407,8 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 		var forced := agenda.place_for(a.id, now)
 		if forced != &"" and (ctx.is_shut_out(npc_id, forced) or is_shut_out_of(forced, now)):
 			pull = 0.0  # la porta di quella casa è chiusa: oggi niente
+		if pull > 0.0:
+			pull *= MindMemory.will_to_attend(self, ctx, forced if forced != &"" else a.target_place)
 		if pull > 0.0 and a.is_available(self, ctx) and not _is_rested_for(a):
 			s = maxf(s, pull)
 			top_committed = maxf(top_committed, s)

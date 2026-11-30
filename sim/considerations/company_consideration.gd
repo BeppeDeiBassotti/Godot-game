@@ -1,8 +1,9 @@
 class_name CompanyConsideration
 extends Consideration
-## 1 se c'è almeno un altro NPC nello stesso luogo, 0 altrimenti.
-## TODO(milestone 3): pesare per l'affetto verso chi è presente.
+## Quanto gli va la compagnia che c'è nel suo luogo: 0 se non c'è nessun altro NPC,
+## 1 se sono persone che stima, meno se c'è qualcuno che non sopporta
+## (MindMemory.company, vedi docs/schede/07_ricordi_e_scelte.md).
 
 
 func input(mind: NpcMind, ctx: WorldContext) -> float:
-	return 1.0 if not ctx.others_at_same_place(mind.npc_id).is_empty() else 0.0
+	return MindMemory.company(mind, ctx.others_at_same_place(mind.npc_id))

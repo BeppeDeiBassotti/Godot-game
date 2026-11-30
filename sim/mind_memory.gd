@@ -33,6 +33,19 @@ const RESIDUE_MIN_WEIGHT := 45.0
 const RESIDUE := 0.35
 ## Sotto questo giudizio fresco non vale la pena dirlo (F3, frasi).
 const NOTICEABLE := 1.0
+## Sotto questa stima ce l'ha con qualcuno: non gli attacca discorso, lo evita se può.
+const GRUDGE := -15.0
+## A questa stima (in negativo) la presenza di qualcuno gli rovina del tutto la compagnia.
+const CANT_STAND := -50.0
+## La compagnia peggiore possibile vale comunque questo (non azzera l'azione).
+const WORST_COMPANY := 0.15
+## Metri aggiunti alla distanza di ogni luogo non suo quando sceglie dove andare, così
+## chi c'è conta anche tra due posti vicini.
+const DETOUR_BASE := 5.0
+## Di quanto gli sembra più lontano un posto dove c'è qualcuno che non sopporta (a CANT_STAND).
+const DETOUR := 3.0
+## Sopra questa impulsività salta un impegno pur di non incontrare chi non sopporta.
+const SKIPS_IMPULSIVITY := 60.0
 
 
 ## La stima: cosa pensa adesso di `other`. È quello che le scelte devono leggere.
@@ -40,12 +53,18 @@ static func regard_for(mind: NpcMind, other: StringName) -> float:
 	return clampf(mind.affection_for(other) + fresh(mind, other), -100.0, 100.0)
 
 
-## Il giudizio fresco: la somma dei ricordi vivi su `other`.
+## Il giudizio fresco: la somma dei ricordi vivi su `other`. Il conto si rifà solo
+## quando i ricordi cambiano (lo leggono i punteggi di molte azioni a ogni scelta).
 static func fresh(mind: NpcMind, other: StringName) -> float:
-	var total := 0.0
-	for m in mind.memory.about(other):
-		total += contribution(mind, m)
-	return clampf(total, -MAX_FRESH, MAX_FRESH)
+	if mind.fresh_cache_version != mind.memory.version:
+		mind.fresh_cache.clear()
+		mind.fresh_cache_version = mind.memory.version
+	if not mind.fresh_cache.has(other):
+		var total := 0.0
+		for m in mind.memory.about(other):
+			total += contribution(mind, m)
+		mind.fresh_cache[other] = clampf(total, -MAX_FRESH, MAX_FRESH)
+	return mind.fresh_cache[other]
 
 
 ## Quanto sposta la stima un singolo ricordo, adesso.
@@ -98,3 +117,73 @@ static func _worth(mind: NpcMind, m: Memory) -> float:
 	if m.source == Memory.Source.HEARD:
 		w *= HEARD * m.reliability * remap(mind.trust_for(m.heard_from), -100.0, 100.0, 0.4, 1.0)
 	return w
+
+
+## --- La stima nelle scelte (M2) ---------------------------------------------
+
+## Quanto gli va la compagnia di `people` (0..1): 0 se non c'è nessuno, 1 se non ce
+## l'ha con nessuno, meno quanto peggio pensa di chi c'è (conta il peggiore, a metà
+## con la media: una sola persona sgradita basta a guastare la tavolata).
+static func company(mind: NpcMind, people: Array[StringName]) -> float:
+	if people.is_empty():
+		return 0.0
+	var worst := 1.0
+	var sum := 0.0
+	for other in people:
+		var liking := _liking(mind, other)
+		worst = minf(worst, liking)
+		sum += liking
+	return (worst + sum / people.size()) * 0.5
+
+
+## Con chi attacca discorso tra `candidates`: più volentieri con chi stima di più,
+## mai con chi ha sotto GRUDGE. &"" se non c'è nessuno con cui abbia voglia.
+static func pick_partner(mind: NpcMind, candidates: Array[StringName], rng: RandomNumberGenerator) -> StringName:
+	var weights: Array[float] = []
+	var total := 0.0
+	for other in candidates:
+		var regard := regard_for(mind, other)
+		var w := 0.0 if regard < GRUDGE else 1.0 + maxf(regard, 0.0) / 25.0
+		weights.append(w)
+		total += w
+	if total <= 0.0:
+		return &""
+	var roll := rng.randf() * total
+	for i in candidates.size():
+		roll -= weights[i]
+		if roll <= 0.0 and weights[i] > 0.0:
+			return candidates[i]
+	return candidates[weights.find(weights.max())]
+
+
+## Moltiplicatore della distanza di un luogo quando sceglie dove andare (bere, sedersi):
+## 1 se chi c'è gli è indifferente, più di 1 se c'è qualcuno con cui ce l'ha.
+static func place_cost(mind: NpcMind, people: Array[StringName]) -> float:
+	var cost := 1.0
+	for other in people:
+		var regard := regard_for(mind, other)
+		if regard < GRUDGE:
+			cost += DETOUR * clampf(regard / CANT_STAND, 0.0, 1.0)
+	return cost
+
+
+## Quanta voglia ha di andare a un impegno in `place` (moltiplica Agenda.pull): 1 di
+## solito; 0 se lì c'è già qualcuno con cui ce l'ha e lui è impulsivo. Gli altri ci
+## vanno lo stesso e tengono il muso (non gli parlano, la compagnia vale meno).
+static func will_to_attend(mind: NpcMind, ctx: WorldContext, place: StringName) -> float:
+	if place == &"" or place == mind.home_place or ctx.is_at(mind.npc_id, place):
+		return 1.0
+	if mind.personality == null or mind.personality.impulsivity < SKIPS_IMPULSIVITY:
+		return 1.0
+	for other in ctx.people_at(place, mind.npc_id):
+		if regard_for(mind, other) < GRUDGE:
+			return 0.0
+	return 1.0
+
+
+## 1 = mi va bene che ci sia, WORST_COMPANY = non lo sopporto.
+static func _liking(mind: NpcMind, other: StringName) -> float:
+	var regard := regard_for(mind, other)
+	if regard >= GRUDGE:
+		return 1.0
+	return remap(clampf(regard, CANT_STAND, GRUDGE), CANT_STAND, GRUDGE, WORST_COMPANY, 1.0)

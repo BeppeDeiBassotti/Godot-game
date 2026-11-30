@@ -8,11 +8,14 @@ const SALIENCE_DECAY_PER_HOUR := 0.02
 const FORGET_THRESHOLD := 0.05
 
 var memories: Array[Memory] = []
+## Cambia a ogni modifica dei ricordi: chi tiene conti derivati (MindMemory) sa quando rifarli.
+var version := 0
 
 
 ## Aggiunge un ricordo. Se l'NPC conosce già lo stesso fatto, lo rinfresca
 ## tenendo la versione più affidabile.
 func add(m: Memory) -> void:
+	version += 1
 	var existing := find_by_key(m.key())
 	if existing == null:
 		memories.append(m)
@@ -43,6 +46,7 @@ func about(subject: StringName) -> Array[Memory]:
 ## quelli appena dimenticati, per chi vuole tenerne il segno.
 func decay(delta_hours: float, forgive: float = 1.0) -> Array[Memory]:
 	var forgotten: Array[Memory] = []
+	version += 1
 	for m in memories:
 		var resistance := 1.0 + absf(m.emotional_weight) / 25.0
 		var speed := forgive if m.emotional_weight < 0.0 else 1.0
