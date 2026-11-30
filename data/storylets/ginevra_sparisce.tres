@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="Storylet" format=3]
+
+[ext_resource type="Script" path="res://sim/storylets/story_condition.gd" id="1_vvo00"]
+[ext_resource type="Script" path="res://sim/storylets/story_effect.gd" id="2_nhhqr"]
+[ext_resource type="Script" path="res://sim/goals/goal_definition.gd" id="3_k7u62"]
+[ext_resource type="Script" path="res://sim/goals/goal_step.gd" id="4_dq8xr"]
+[ext_resource type="Script" path="res://sim/storylets/storylet.gd" id="5_523xa"]
+
+[sub_resource type="Resource" id="Resource_01oln"]
+script = ExtResource("1_vvo00")
+kind = &"hours"
+from = 5.0
+to = 8.0
+
+[sub_resource type="Resource" id="Resource_gcwfp"]
+script = ExtResource("1_vvo00")
+kind = &"states"
+values = Array[StringName]([&"piatto", &"vivo"])
+
+[sub_resource type="Resource" id="Resource_e5te8"]
+script = ExtResource("1_vvo00")
+kind = &"owns"
+values = Array[StringName]([&"ginevra"])
+role = &"chi"
+
+[sub_resource type="Resource" id="Resource_wgv1w"]
+script = ExtResource("2_nhhqr")
+kind = &"vanish"
+subject = &"ginevra"
+hours = 30.0
+
+[sub_resource type="Resource" id="Resource_foqg4"]
+script = ExtResource("2_nhhqr")
+kind = &"say"
+verb = &"evento_ginevra"
+role = &"chi"
+text = "Ginevra? Ginevra! Non c'è più... Qualcuno l'ha vista?"
+
+[sub_resource type="Resource" id="Resource_alg2o"]
+script = ExtResource("4_dq8xr")
+label = "Cercare Ginevra nel bosco"
+action_id = &"cercare"
+hours = 6.0
+from_hour = 7.0
+
+[sub_resource type="Resource" id="Resource_tp3ks"]
+script = ExtResource("3_k7u62")
+id = &"cercare_ginevra"
+label = "Ritrovare Ginevra"
+steps = Array[ExtResource("4_dq8xr")]([SubResource("Resource_alg2o")])
+deadline_days = 3
+importance = 0.55
+reward_mood = 0.0
+fail_mood = 0.0
+
+[sub_resource type="Resource" id="Resource_dhkxi"]
+script = ExtResource("2_nhhqr")
+kind = &"give_goal"
+role = &"chi"
+goal = SubResource("Resource_tp3ks")
+
+[sub_resource type="Resource" id="Resource_ka2gl"]
+script = ExtResource("2_nhhqr")
+kind = &"mood"
+amount = -10.0
+role = &"chi"
+who = &"role"
+
+[sub_resource type="Resource" id="Resource_6fcvg"]
+script = ExtResource("2_nhhqr")
+kind = &"remember"
+subject = &"chi"
+verb = &"goat_missing"
+object = &"ginevra"
+place = &"stalla"
+amount = -8.0
+
+[sub_resource type="Resource" id="Resource_70f5e"]
+script = ExtResource("2_nhhqr")
+kind = &"suspect"
+verb = &"suspected"
+object = &"ginevra"
+amount = -22.0
+role = &"chi"
+
+[sub_resource type="Resource" id="Resource_a2xin"]
+script = ExtResource("2_nhhqr")
+kind = &"return"
+subject = &"ginevra"
+
+[sub_resource type="Resource" id="Resource_i5y32"]
+script = ExtResource("2_nhhqr")
+kind = &"drop_goal"
+role = &"chi"
+goal = SubResource("Resource_tp3ks")
+
+[sub_resource type="Resource" id="Resource_hn6dl"]
+script = ExtResource("2_nhhqr")
+kind = &"say"
+verb = &"evento_ginevra_torna"
+role = &"chi"
+text = "Ginevra! Eccoti. Dove ti eri cacciata, brutta bestia?"
+
+[sub_resource type="Resource" id="Resource_v6l0o"]
+script = ExtResource("2_nhhqr")
+kind = &"mood"
+amount = 10.0
+role = &"chi"
+who = &"role"
+
+[sub_resource type="Resource" id="Resource_f337o"]
+script = ExtResource("2_nhhqr")
+kind = &"remember"
+subject = &"chi"
+verb = &"goat_back"
+object = &"ginevra"
+place = &"stalla"
+amount = 6.0
+
+[resource]
+script = ExtResource("5_523xa")
+id = &"ginevra_sparisce"
+display_name = "Ginevra sparisce"
+kind = 0
+chance = 0.3
+cooldown_days = 20.0
+roles = Array[StringName]([&"chi"])
+conditions = Array[ExtResource("1_vvo00")]([SubResource("Resource_01oln"), SubResource("Resource_gcwfp"), SubResource("Resource_e5te8")])
+effects = Array[ExtResource("2_nhhqr")]([SubResource("Resource_wgv1w"), SubResource("Resource_foqg4"), SubResource("Resource_dhkxi"), SubResource("Resource_ka2gl"), SubResource("Resource_6fcvg"), SubResource("Resource_70f5e")])
+duration_hours = 30.0
+end_effects = Array[ExtResource("2_nhhqr")]([SubResource("Resource_a2xin"), SubResource("Resource_i5y32"), SubResource("Resource_hn6dl"), SubResource("Resource_v6l0o"), SubResource("Resource_f337o")])

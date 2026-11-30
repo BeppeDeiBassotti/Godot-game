@@ -328,9 +328,8 @@ static func gather(minds: Dictionary, host: StringName, event: StringName, label
 	var invited: Array = minds.keys().map(func(id: StringName) -> String: return String(id))
 	for id: StringName in minds:
 		var mind: NpcMind = minds[id]
-		if id != host and mind.regard_for(host) < GATHER_FROM:
-			continue
-		if not is_equal_approx(mind.agenda.free_slot(start, start + hours, hours), start):
+		# chi organizza c'è comunque: la serata è sua, il resto aspetta
+		if id != host and (mind.regard_for(host) < GATHER_FROM or not is_equal_approx(mind.agenda.free_slot(start, start + hours, hours), start)):
 			continue
 		var entry := mind.agenda.add(event, label, [DATE_ACTION], start, hours, GATHER_IMPORTANCE)
 		entry["group"] = invited

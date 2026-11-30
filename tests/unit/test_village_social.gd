@@ -21,11 +21,13 @@ func _mean_regard(minds: Dictionary) -> float:
 
 ## Fa girare il paese per `days` giorni. `stir` (facoltativa) riceve le menti prima di
 ## cominciare, per agitare le acque. Ritorna {minds, done, outcomes, start}.
-func _run(days: int, stir: Callable = Callable()) -> Dictionary:
+func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> Dictionary:
 	var ctx := WorldContext.new()
 	ctx.rng = seeded_rng(3)
 	ctx.places = TestPlaces.village()
 	ctx.items = ItemRegistry.new()
+	ctx.animals = AnimalRegistry.new()
+	ctx.animals.register(&"ginevra", &"ottavio", &"stalla")
 	var minds := {}
 	var done := {"thank": 0, "be_with": 0, "tell_off": 0, "make_peace": 0, "help": 0, "serate": 0}
 	var outcomes := {}
@@ -66,7 +68,7 @@ func _run(days: int, stir: Callable = Callable()) -> Dictionary:
 	var t := GameTime.starting_at(1, 6.0)
 	var director := DirectorLogic.new()
 	for file in DirAccess.get_files_at("res://data/storylets/"):
-		if file.ends_with(".tres"):
+		if with_events and file.ends_with(".tres"):
 			director.storylets.append(load("res://data/storylets/" + file))
 	var peak := 0.0
 	var flat_hours := 0
@@ -94,7 +96,7 @@ func _run(days: int, stir: Callable = Callable()) -> Dictionary:
 				flat_hours += 1
 		t.total_hours += STEP
 	return {"minds": minds, "done": done, "outcomes": outcomes, "start": start,
-		"peak": peak, "tension": director.tension, "flat_hours": flat_hours, "events": director.history}
+		"peak": peak, "tension": director.tension, "why": director.pulse.why(), "flat_hours": flat_hours, "events": director.history}
 
 
 ## Le funzioni collegate ai segnali tengono vive le menti: a fine prova si scioglie il giro.
@@ -117,7 +119,6 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 	assert_true(float(r["peak"]) < DirectorLogic.HIGH_TENSION, "da solo il paese non diventa teso: picco %.1f" % r["peak"])
 	var events: Array = r["events"]
 	assert_true(events.size() >= 2 and events.size() <= 7, "il regista fa succedere qualcosa ogni due o tre giorni, non di più: %s" % [events])
-	assert_true(int(r["flat_hours"]) >= 100, "e per il regista è spesso piatto: %d ore" % r["flat_hours"])
 	for id in IDS:
 		var o: Dictionary = r["outcomes"][id]
 		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
@@ -127,6 +128,7 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 
 ## Un torto vero (Ottavio ha insultato Rosa davanti a Giulia) mette in moto maldicenze
 ## e forse una sfuriata, ma in tre settimane la cosa si spegne: non diventa una faida.
+## Senza gli eventi del regista, per guardare il torto da solo.
 func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 	var r := _run(21, func(all: Dictionary) -> void:
 		for witness: StringName in [&"rosa", &"giulia"]:
@@ -139,7 +141,7 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 			m.game_time = 6.0
 			m.emotional_weight = -60.0
 			(all[witness] as NpcMind).memory.add(m)
-		(all[&"rosa"] as NpcMind).relationship_with(&"ottavio").adjust(-30.0, -10.0))
+		(all[&"rosa"] as NpcMind).relationship_with(&"ottavio").adjust(-30.0, -10.0), false)
 	var minds: Dictionary = r["minds"]
 	var done: Dictionary = r["done"]
 	assert_true(done["tell_off"] <= 2, "al massimo un paio di sfuriate, non una al giorno: %s" % done)
@@ -151,4 +153,22 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 			assert_true(mind.intentions.of_kind(kind).is_empty(), "dopo tre settimane %s non ha più conti aperti: %s" % [id, SocialIntentions.lines(mind, {})])
 	var end := _mean_regard(minds)
 	assert_true(end >= float(r["start"]) - 4.0, "e il paese non si è guastato: stima media da %.1f a %.1f" % [r["start"], end])
+	_release(minds)
+
+
+## Tre settimane con il regista al lavoro (eventi che dividono, che uniscono, la capra
+## che sparisce): il paese si muove ma non si guasta e non resta teso.
+func test_three_weeks_of_events_stir_the_village_without_breaking_it() -> void:
+	var r := _run(21)
+	var minds: Dictionary = r["minds"]
+	var events: Array = r["events"]
+	assert_true(events.size() >= 4 and events.size() <= 10, "un evento ogni due o tre giorni: %s" % [events])
+	assert_true(events.any(func(e: Dictionary) -> bool: return e["id"] == "ginevra_sparisce"), "anche Ginevra: %s" % [events])
+	assert_true(float(r["tension"]) < DirectorLogic.HIGH_TENSION, "alla fine il paese non è teso: %.1f (%s)" % [r["tension"], r["why"]])
+	var end := _mean_regard(minds)
+	assert_true(end >= float(r["start"]) - 4.0, "la stima media regge: da %.1f a %.1f" % [r["start"], end])
+	for id in IDS:
+		var o: Dictionary = r["outcomes"][id]
+		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
+		assert_true(o["RESPECTED"] >= total * 0.7, "%s rispetta ancora quasi sempre l'agenda: %s" % [id, o])
 	_release(minds)

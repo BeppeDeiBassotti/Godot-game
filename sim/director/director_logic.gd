@@ -38,6 +38,8 @@ var fired: Dictionary = {}
 ## Fino a che ora il regista non fa scattare altro.
 var resting_until := 0.0
 var world_events: Array[Dictionary] = []
+## L'evento che dura ed è ancora in corso: {"id", "until", "cast"}; vuoto = nessuno.
+var ongoing: Dictionary = {}
 
 ## La tensione dell'ora prima (-1 = mai misurata), per accorgersi dei salti.
 var last_tension := -1.0
@@ -71,6 +73,10 @@ func observe(minds: Dictionary, ctx: WorldContext) -> void:
 func check(minds: Dictionary, ctx: WorldContext) -> Storylet:
 	observe(minds, ctx)
 	var now := ctx.total_hours()
+	if not ongoing.is_empty():
+		if now < float(ongoing["until"]):
+			return null
+		_finish(minds, ctx)
 	if now < resting_until:
 		return null
 	var ready: Array[Storylet] = []
@@ -94,7 +100,24 @@ func check(minds: Dictionary, ctx: WorldContext) -> Storylet:
 	var cast: Dictionary = casts[chosen.id]
 	world_events.append_array(chosen.apply(minds, ctx, cast))
 	_note(chosen, now, cast, minds)
+	if chosen.duration_hours > 0.0:
+		var saved := {}
+		for role: StringName in cast:
+			saved[String(role)] = String(cast[role])
+		ongoing = {"id": String(chosen.id), "until": now + chosen.duration_hours, "cast": saved}
 	return chosen
+
+
+## Chiude l'evento in corso: effetti finali con i protagonisti di allora.
+func _finish(minds: Dictionary, ctx: WorldContext) -> void:
+	var cast := {}
+	for role: String in ongoing.get("cast", {}):
+		cast[StringName(role)] = StringName(ongoing["cast"][role])
+	for s in storylets:
+		if String(s.id) == String(ongoing["id"]):
+			world_events.append_array(s.finish(minds, ctx, cast))
+	last_notable = ctx.total_hours()
+	ongoing = {}
 
 
 ## Quanto pesa uno storylet adesso: la sua probabilità per il fattore dello stato.
@@ -123,7 +146,9 @@ func candidates(minds: Dictionary, ctx: WorldContext) -> PackedStringArray:
 	var now := ctx.total_hours()
 	for s in storylets:
 		var why := "può scattare"
-		if now < resting_until:
+		if not ongoing.is_empty():
+			why = "in corso" if String(ongoing["id"]) == String(s.id) else "c'è un altro evento in corso"
+		elif now < resting_until:
 			why = "il regista riposa ancora %s" % _span(resting_until - now)
 		elif not is_available(s, now):
 			why = "già successo"
@@ -168,7 +193,7 @@ func detail(now: float) -> String:
 
 func to_dict() -> Dictionary:
 	return {"last_notable": last_notable, "last_tension": last_tension, "history": history.duplicate(true),
-		"fired": fired.duplicate(), "resting_until": resting_until}
+		"fired": fired.duplicate(), "resting_until": resting_until, "ongoing": ongoing.duplicate(true)}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -178,6 +203,7 @@ func load_dict(d: Dictionary) -> void:
 	history.clear()
 	for e: Dictionary in d.get("history", []):
 		history.append({"id": String(e.get("id", "")), "name": String(e.get("name", "")), "hour": float(e.get("hour", 0.0))})
+	ongoing = (d.get("ongoing", {}) as Dictionary).duplicate(true)
 	fired.clear()
 	var saved: Dictionary = d.get("fired", {})
 	for id: String in saved:

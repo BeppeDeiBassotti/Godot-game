@@ -10,7 +10,7 @@ const K := Storylet.Kind
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute("res://data/storylets")
-	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola(), castagnata()]:
+	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola(), castagnata(), ginevra_sparisce()]:
 		var err := ResourceSaver.save(s, "res://data/storylets/%s.tres" % s.id)
 		print("%s: %s" % [s.id, "ok" if err == OK else "ERRORE %d" % err])
 	quit()
@@ -90,6 +90,40 @@ func castagnata() -> Storylet:
 		say(&"chi", &"", &"evento_castagnata", "Stasera castagne e vino nuovo all'osteria. Siete tutti invitati!"),
 		gather(&"chi", &"castagnata", "Castagnata all'osteria", 19.0, 1.5),
 		remember(&"chi", &"invites_all", &"castagnata", &"osteria", 8.0),
+	]
+	return s
+
+
+## Una mattina Ginevra non è in stalla. Ottavio lascia perdere il resto e la cerca nel
+## bosco, lo sa tutto il paese, e il sospetto cade su chi lui stima meno (anche su di
+## te). Dopo un giorno e mezzo la capra torna da sola: il sospetto resta.
+func ginevra_sparisce() -> Storylet:
+	var s := story(&"ginevra_sparisce", "Ginevra sparisce", K.DIVIDES, 0.3, 20.0, 24.0)
+	s.roles = [&"chi"]
+	s.conditions = [hours(5.0, 8.0), states([&"piatto", &"vivo"]), owns(&"chi", &"ginevra")]
+	s.duration_hours = 30.0
+	var search := GoalDefinition.new()
+	search.id = &"cercare_ginevra"
+	search.label = "Ritrovare Ginevra"
+	search.steps = [GoalStep.create("Cercare Ginevra nel bosco", &"cercare", 6.0, 7.0, 19.0, 1.5)]
+	search.deadline_days = 3
+	search.importance = 0.55
+	search.reward_mood = 0.0
+	search.fail_mood = 0.0
+	s.effects = [
+		vanish(&"ginevra", 30.0),
+		say(&"chi", &"", &"evento_ginevra", "Ginevra? Ginevra! Non c'è più... Qualcuno l'ha vista?"),
+		with_goal(E.GIVE_GOAL, &"chi", search),
+		mood(-10.0, &"", 0.0, E.ROLE, &"chi"),
+		remember(&"chi", &"goat_missing", &"ginevra", &"stalla", -8.0),
+		suspect(&"chi", &"suspected", &"ginevra", -22.0),
+	]
+	s.end_effects = [
+		back(&"ginevra"),
+		with_goal(E.DROP_GOAL, &"chi", search),
+		say(&"chi", &"", &"evento_ginevra_torna", "Ginevra! Eccoti. Dove ti eri cacciata, brutta bestia?"),
+		mood(10.0, &"", 0.0, E.ROLE, &"chi"),
+		remember(&"chi", &"goat_back", &"ginevra", &"stalla", 6.0),
 	]
 	return s
 
@@ -221,6 +255,47 @@ func gather(role: StringName, event: StringName, label: String, hour: float, las
 	e.text = label
 	e.hour = hour
 	e.hours = lasting
+	return e
+
+
+func owns(role: StringName, animal: StringName) -> StoryCondition:
+	var c := C.new()
+	c.kind = C.OWNS
+	c.role = role
+	c.values = [animal]
+	return c
+
+
+func vanish(animal: StringName, lasting: float) -> StoryEffect:
+	var e := E.new()
+	e.kind = E.VANISH
+	e.subject = animal
+	e.hours = lasting
+	return e
+
+
+func back(animal: StringName) -> StoryEffect:
+	var e := E.new()
+	e.kind = E.RETURN
+	e.subject = animal
+	return e
+
+
+func with_goal(kind: StringName, role: StringName, def: GoalDefinition) -> StoryEffect:
+	var e := E.new()
+	e.kind = kind
+	e.role = role
+	e.goal = def
+	return e
+
+
+func suspect(role: StringName, verb: StringName, object: StringName, weight: float) -> StoryEffect:
+	var e := E.new()
+	e.kind = E.SUSPECT
+	e.role = role
+	e.verb = verb
+	e.object = object
+	e.amount = weight
 	return e
 
 

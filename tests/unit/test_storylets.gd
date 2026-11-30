@@ -201,3 +201,112 @@ func test_who_was_at_the_gathering_remembers_the_others_fondly() -> void:
 	SocialIntentions.after_gathering(ernesto, missed, ctx.total_hours())
 	assert_true(ernesto.memory.memories.is_empty(), "chi non c'è andato non ricorda niente")
 	assert_eq(JSON.parse_string(JSON.stringify(giulia.agenda.to_dict()))["entries"][0]["met"].size(), 3, "la voce resta salvabile")
+
+
+func _ottavio_with_goat() -> NpcMind:
+	var ottavio := NpcMind.from_definition(load("res://data/npcs/ottavio.tres"))
+	minds[&"ottavio"] = ottavio
+	ctx.animals = AnimalRegistry.new()
+	ctx.animals.register(&"ginevra", &"ottavio", &"stalla")
+	ctx.day = 4
+	ctx.hour = 6.0
+	return ottavio
+
+
+func test_the_goat_goes_missing_and_its_owner_looks_for_it() -> void:
+	var gone := _story("ginevra_sparisce")
+	assert_true(gone.try_cast(minds, ctx, DirectorLogic.State.FLAT) == null, "senza capra non c'è evento")
+	var ottavio := _ottavio_with_goat()
+	var cast: Variant = gone.try_cast(minds, ctx, DirectorLogic.State.FLAT, ctx.rng)
+	assert_eq(cast, {&"chi": &"ottavio"}, "tocca al padrone")
+	var mood := ottavio.agent.mood_bonus
+	gone.apply(minds, ctx, cast)
+	assert_true(ctx.animals.is_missing(&"ginevra", ctx.total_hours()))
+	assert_true(gone.try_cast(minds, ctx, DirectorLogic.State.FLAT) == null, "non sparisce due volte")
+	assert_not_null(ottavio.goals.find(&"cercare_ginevra"), "si dà da fare per ritrovarla")
+	assert_true(ottavio.agent.mood_bonus < mood - 5.0)
+	assert_not_null(_has(&"rosa", "ottavio|goat_missing|ginevra"), "lo sa tutto il paese")
+	assert_true(ottavio.memory.memories.all(func(m: Memory) -> bool: return m.verb != &"suspected"), "senza qualcuno che stima poco non sospetta di nessuno")
+	ottavio.goals.plan(ottavio.agenda, ottavio.agent.inventory, ctx.total_hours() + 1.0)
+	assert_true(ottavio.agenda.entries.any(func(e: Dictionary) -> bool: return e.get("goal", "") == "cercare_ginevra"), "la ricerca entra in agenda")
+
+
+func test_suspicion_falls_on_whoever_the_owner_likes_least_even_you() -> void:
+	var gone := _story("ginevra_sparisce")
+	var ottavio := _ottavio_with_goat()
+	ottavio.relationship_with(&"giulia").adjust_lasting(-20.0, 0.0)
+	ottavio.relationship_with(AgentState.PLAYER_ID).adjust_lasting(-50.0, 0.0)
+	var before := ottavio.regard_for(AgentState.PLAYER_ID)
+	gone.apply(minds, ctx, {&"chi": &"ottavio"})
+	var m := ottavio.memory.find_by_key("player|suspected|ginevra")
+	assert_not_null(m, "sospetta del forestiero")
+	assert_false(m.is_true)
+	assert_true(ottavio.regard_for(AgentState.PLAYER_ID) < before - 3.0)
+	assert_true(MemoryText.describe(m, {}).contains("il forestiero c'entri con la sparizione"), MemoryText.describe(m, {}))
+
+
+func test_the_goat_comes_back_after_a_day_and_nothing_else_happens_meanwhile() -> void:
+	var logic := DirectorLogic.new()
+	var gone := _story("ginevra_sparisce").duplicate() as Storylet
+	gone.chance = 10.0
+	var other := Storylet.new()
+	other.id = &"altro"
+	other.display_name = "Altro"
+	other.kind = Storylet.Kind.UNITES
+	other.chance = 10.0
+	other.rest_hours = 0.0
+	var ottavio := _ottavio_with_goat()
+	logic.storylets = [gone]
+	assert_eq(logic.check(minds, ctx), gone)
+	assert_eq(String(logic.ongoing["id"]), "ginevra_sparisce")
+	logic.storylets = [gone, other]
+	var copy := DirectorLogic.new()
+	copy.storylets = logic.storylets
+	copy.load_dict(JSON.parse_string(JSON.stringify(logic.to_dict())))
+	logic = copy  # salvato e ricaricato a metà evento
+	for i in 29:
+		ctx.hour += 1.0
+		if ctx.hour >= 24.0:
+			ctx.hour -= 24.0
+			ctx.day += 1
+		assert_true(logic.check(minds, ctx) == null, "finché è in corso non scatta altro")
+	assert_true(ctx.animals.is_missing(&"ginevra", ctx.total_hours()))
+	assert_true(logic.candidates(minds, ctx)[0].ends_with("in corso"), logic.candidates(minds, ctx)[0])
+	var mood := ottavio.agent.mood_bonus
+	ctx.hour += 1.0
+	logic.check(minds, ctx)
+	assert_true(logic.ongoing.is_empty())
+	assert_false(ctx.animals.is_missing(&"ginevra", ctx.total_hours()), "è tornata")
+	assert_true(ottavio.goals.find(&"cercare_ginevra") == null, "non serve più cercarla")
+	assert_true(ottavio.agent.mood_bonus > mood + 5.0)
+	assert_not_null(_has(&"rosa", "ottavio|goat_back|ginevra"))
+	assert_true(logic.take_world_events().any(func(e: Dictionary) -> bool: return String(e.get("situation", "")) == "evento_ginevra_torna"))
+
+
+func test_the_animal_registry_can_be_saved() -> void:
+	var reg := AnimalRegistry.new()
+	reg.register(&"ginevra", &"ottavio", &"stalla")
+	reg.go_missing(&"ginevra", 100.0, 30.0)
+	var copy := AnimalRegistry.new()
+	copy.load_dict(JSON.parse_string(JSON.stringify(reg.to_dict())))
+	assert_eq(copy.owner_of(&"ginevra"), &"ottavio")
+	assert_true(copy.is_missing(&"ginevra", 120.0))
+	assert_false(copy.is_missing(&"ginevra", 131.0))
+	copy.come_back(&"ginevra")
+	assert_false(copy.is_missing(&"ginevra", 120.0))
+
+
+func test_the_host_is_always_there_and_you_are_told_about_the_gathering() -> void:
+	ctx.day = 6
+	ctx.hour = 10.0
+	var start := (ctx.day - 1) * 24.0 + 19.0
+	var rosa := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	minds[&"rosa"] = rosa
+	rosa.agenda.add(&"cena", "La cena del sabato", [&"cucinare"], start, 1.5)
+	var coming := SocialIntentions.gather(minds, &"rosa", &"castagnata", "castagnata all'osteria", start, 1.5)
+	assert_true(coming.has(&"rosa"), "chi organizza c'è anche se aveva altro")
+	var books: Array[PhraseBook] = [load("res://data/dialogue/base_phrases.tres")]
+	var s := DialogueSession.start(rosa, ctx, books, load("res://data/dialogue/scelte_base.tres"), ctx.rng, {})
+	assert_true(s.npc_line.contains("castagnata") and s.npc_line.contains("19:00"), s.npc_line)
+	var again := DialogueSession.start(rosa, ctx, books, load("res://data/dialogue/scelte_base.tres"), ctx.rng, {})
+	assert_false(again.npc_line.contains("castagnata"), "una volta sola")

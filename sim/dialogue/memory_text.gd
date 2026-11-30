@@ -48,6 +48,9 @@ const VERBS := {
 	&"treated": "{s} ha offerto da bere a tutti{luogo}",
 	&"calmed": "{s} ha messo una buona parola per {o}",
 	&"invites_all": "stasera da {s} c'è la {o}: sono invitati tutti",
+	&"goat_missing": "Ginevra, la capra di {s}, è sparita dalla stalla",
+	&"goat_back": "Ginevra, la capra di {s}, è tornata da sola",
+	&"suspected": "dicono che {s} c'entri con la sparizione di {o}",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
 }
 

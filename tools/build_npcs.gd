@@ -472,6 +472,8 @@ func ottavio() -> NpcDefinition:
 		cards(),
 		act(A, &"pascolo", "Al pascolo con le capre", &"guardarsi_intorno", &"prato_capre", 3.0, 1.3, {&"scopo": 10.0, &"divertimento": 10.0}, [days(LUN_SAB), window(7.5, 18.0)], [[8.0, 17.0]]),
 		act(A, &"ginevra", "Parlare con Ginevra", &"parlare", &"stalla", 1.0, 1.0, {&"socialita": 25.0, &"divertimento": 20.0}, [need_c(&"socialita")], [[19.5, 20.5]]),
+		# vale zero da sola: ci va solo quando un evento gli dà l'obiettivo di cercarla
+		act(A, &"cercare", "Cercare Ginevra", &"chiamare_aiuto", &"bosco", 1.5, 0.0, {&"scopo": 10.0}, [], []),
 		act(T, &"osteria", "Un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [days([5]), window(18.0, 23.0)], [[19.0, 21.0]]),
 		sunday_mass(1.0),
 	])
