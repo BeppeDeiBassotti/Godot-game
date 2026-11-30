@@ -46,6 +46,7 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	if changed != "":
 		lines.append("  cambiato: %s%s" % [changed, "" if mind.drift.history.is_empty() else "  [%s]" % mind.drift.history[-1]])
 	lines.append("  pensa: " + thought(mind))
+	lines.append("  faccia: " + FaceRules.describe(mind))
 	if mind.reaction != null:
 		lines.append("  ultima reazione: %s" % mind.reaction.describe())
 	lines.append("  bisogni:")

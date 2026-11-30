@@ -27,13 +27,13 @@ static func snapshot(mind: NpcMind, other: StringName) -> Dictionary:
 
 ## Cosa prova, da quanto è cambiato il rapporto. `lied`: ha appena detto una bugia
 ## (chi mente prova allarme, anche se non lo dà a vedere).
-static func felt_from(before: Dictionary, after: Dictionary, lied: bool = false) -> Reaction.Kind:
+static func felt_from(before: Dictionary, now_rel: Dictionary, lied: bool = false) -> Reaction.Kind:
 	if lied:
 		return Reaction.Kind.ALARM
-	var d_aff := float(after["affection"]) - float(before["affection"])
-	var d_trust := float(after["trust"]) - float(before["trust"])
-	var d_susp := float(after["suspicion"]) - float(before["suspicion"])
-	if int(after["hostility"]) > int(before["hostility"]) or d_aff <= ANGER_AFFECTION:
+	var d_aff := float(now_rel["affection"]) - float(before["affection"])
+	var d_trust := float(now_rel["trust"]) - float(before["trust"])
+	var d_susp := float(now_rel["suspicion"]) - float(before["suspicion"])
+	if int(now_rel["hostility"]) > int(before["hostility"]) or d_aff <= ANGER_AFFECTION:
 		return Reaction.Kind.ANGER
 	if d_susp >= ALARM_SUSPICION:
 		return Reaction.Kind.ALARM

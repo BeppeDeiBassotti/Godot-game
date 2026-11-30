@@ -31,6 +31,8 @@ const FLEE_DISTANCE := 15.0
 const CHASE_DISTANCE := 12.0
 const CHASE_STOP := 1.8
 const WARN_DISTANCE := 6.0
+## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
+const FACE_LOOK_DISTANCE := 8.0
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -63,6 +65,12 @@ func _ready() -> void:
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
 		model.scale = Vector3.ONE * definition.height_scale
+		var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D
+		if head != null:
+			visage = CharacterFace.new()
+			visage.name = "Faccia"
+			head.add_child(visage)
+			visage.build(definition.hair_color)
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 
@@ -76,6 +84,8 @@ var approach: NpcApproach
 var spot: NpcSpot
 ## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
 var _bubble: ReactionBubble
+## Il viso (actors/character/character_face.gd): segue umore, carattere e reazioni.
+var visage: CharacterFace
 
 
 func _physics_process(delta: float) -> void:
@@ -357,6 +367,13 @@ func say_line(text: String) -> void:
 
 func _update_label(delta: float) -> void:
 	_bubble.follow(mind.reaction, delta)
+	if visage != null:
+		var look: Variant = null
+		if conversation_partner != null:
+			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
+		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
+			look = _player().global_position + Vector3(0, 1.6, 0)
+		visage.follow(mind, look, delta)
 	if conversation_partner != null:
 		return  # le battute sono nella finestra di dialogo
 	if _say_timer > 0.0:
