@@ -253,6 +253,11 @@ func is_asleep() -> bool:
 	return current != null and _started and current.animation == &"dormire"
 
 
+## A terra dopo una rissa (AgentCondition, CombatRules): non vede, non sente, non fa niente.
+func is_knocked_out() -> bool:
+	return agent.condition.is_knocked_out(_now)
+
+
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
@@ -265,6 +270,10 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 		Hostility.tick(r, delta_hours)
 	if household != null:
 		household.cool_down(delta_hours)
+	agent.condition.update(_now)
+	if is_knocked_out():
+		agent.update_satisfaction(delta_hours)
+		return  # a terra, svenuto: niente azioni né scelte finché non si rialza
 
 	if current != null:
 		current_total += delta_hours

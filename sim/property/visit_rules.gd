@@ -93,7 +93,7 @@ static func entry_score(owner: NpcMind, visitor_id: StringName, hour: float) -> 
 ## Gli chiedi di entrare: ti fa entrare o no.
 static func decide(owner: NpcMind, visitor_id: StringName, hour: float) -> Answer:
 	var level := owner.hostility_toward(visitor_id)
-	if level in [Hostility.Level.WARNING, Hostility.Level.HOSTILE, Hostility.Level.FLEEING]:
+	if level in [Hostility.Level.WARNING, Hostility.Level.HOSTILE, Hostility.Level.FLEEING, Hostility.Level.ATTACKING]:
 		return Answer.REFUSE
 	return Answer.LET_IN if entry_score(owner, visitor_id, hour) >= LET_IN_AT else Answer.REFUSE
 

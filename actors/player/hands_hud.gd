@@ -36,7 +36,7 @@ func refresh(hands: Node, character: Character, holding: bool) -> void:
 	if character != null and character.inventory != null:
 		others = "   (%d nell'inventario · Q/rotellina: cambia)" % character.inventory.items.size()
 	if not holding:
-		_label.text = "Mani vuote%s\nE: raccogli" % others
+		_label.text = "Mani vuote%s\nE: raccogli  ·  clic: pugno" % others
 		return
 	var display_name: String = hands.display_name
 	var weapon: WeaponData = hands.weapon

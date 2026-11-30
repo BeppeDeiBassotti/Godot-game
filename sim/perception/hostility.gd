@@ -2,10 +2,12 @@ class_name Hostility
 extends RefCounted
 ## Ostilità a gradi di un NPC verso un altro personaggio: sospetto, avvertimento,
 ## ostile, fuga. Lo stato vive nella Relationship (hostility, hostility_hours_left,
-## thefts_seen); qui ci sono le regole pure. Il combattimento non c'è ancora:
-## "ostile" vuol dire che ti segue, ti minaccia e non ti parla più.
+## thefts_seen); qui ci sono le regole pure. "Ostile" vuol dire che ti segue, ti
+## minaccia e non ti parla più; "ti aggredisce" (ATTACKING, dopo essere stato
+## picchiato: vedi Assault) vuol dire che ti mena.
 
-enum Level { NONE, SUSPICIOUS, WARNING, HOSTILE, FLEEING }
+## ATTACKING è in fondo perché i gradi si salvano come numeri.
+enum Level { NONE, SUSPICIOUS, WARNING, HOSTILE, FLEEING, ATTACKING }
 
 ## Ore di gioco che ogni grado dura prima di scendere di uno (se non succede altro).
 const DURATION_HOURS := {
@@ -13,6 +15,7 @@ const DURATION_HOURS := {
 	Level.WARNING: 12.0,
 	Level.HOSTILE: 6.0,
 	Level.FLEEING: 3.0,
+	Level.ATTACKING: 1.0,
 }
 ## Dove si scende quando il tempo finisce.
 const NEXT_LEVEL := {
@@ -20,6 +23,7 @@ const NEXT_LEVEL := {
 	Level.WARNING: Level.SUSPICIOUS,
 	Level.HOSTILE: Level.WARNING,
 	Level.FLEEING: Level.SUSPICIOUS,
+	Level.ATTACKING: Level.HOSTILE,
 }
 ## Soglie di rabbia (vedi anger()).
 const HOSTILE_AT := 65.0
@@ -36,6 +40,7 @@ const NAMES := {
 	Level.WARNING: "ti avverte",
 	Level.HOSTILE: "ostile",
 	Level.FLEEING: "in fuga",
+	Level.ATTACKING: "ti aggredisce",
 }
 ## Battute di ripiego quando il frasario non ha la situazione (hostility_<grado>).
 const DEFAULT_LINES := {
@@ -43,6 +48,7 @@ const DEFAULT_LINES := {
 	Level.WARNING: "Ehi! Ridammelo subito, o lo sapranno tutti!",
 	Level.HOSTILE: "Ladro! Sparisci da qui!",
 	Level.FLEEING: "Aiuto! Al ladro!",
+	Level.ATTACKING: "Adesso te le do io!",
 }
 
 
@@ -74,7 +80,7 @@ static func raise(rel: Relationship, level: Level) -> void:
 	if level == Level.NONE:
 		return
 	var current: Level = rel.hostility as Level
-	if level == current or _rank(level) > _rank(current) or (level == Level.FLEEING and current != Level.HOSTILE):
+	if level == current or rank(level) > rank(current) or (level == Level.FLEEING and rank(current) < rank(Level.HOSTILE)):
 		rel.hostility = level
 		rel.hostility_hours_left = DURATION_HOURS[level]
 
@@ -90,15 +96,17 @@ static func tick(rel: Relationship, delta_hours: float) -> void:
 		rel.hostility_hours_left = DURATION_HOURS.get(rel.hostility, 0.0) - spare
 
 
-## Chi è ostile o in fuga non si ferma a chiacchierare.
+## Chi è ostile, in fuga o ti sta menando non si ferma a chiacchierare.
 static func refuses_talk(level: Level) -> bool:
-	return level == Level.HOSTILE or level == Level.FLEEING
+	return level == Level.HOSTILE or level == Level.FLEEING or level == Level.ATTACKING
 
 
-static func _rank(level: Level) -> int:
+## Quanto è grave un grado (la fuga vale come un avvertimento).
+static func rank(level: Level) -> int:
 	match level:
 		Level.SUSPICIOUS: return 1
 		Level.WARNING: return 2
 		Level.FLEEING: return 2
 		Level.HOSTILE: return 3
+		Level.ATTACKING: return 4
 	return 0
