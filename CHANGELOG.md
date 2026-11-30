@@ -12,6 +12,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
 
 ### IA NPC
+- La prova di due settimane di paese ha un secondo caso: si parte da un insulto vero tra due abitanti e si controlla che in tre settimane la cosa si spenga, senza diventare una faida (PR #65).
 - Intenzioni sociali con te, primo pezzo: quando parli con un abitante, quello che aveva in mente per te lo dice lui per primo, dopo il saluto: un grazie se gli hai portato qualcosa, una sfuriata se è impulsivo e ce l'ha con te (e dopo gli brucia meno), una pace se è retto e ci teneva (PR #65).
 - Chi ce l'ha con qualcuno e ha un po' di confidenza con te te ne parla male: "occhio a Ottavio…", e quella voce entra tra le cose che sai (PR #65).
 - Gli abitanti ti chiedono una mano: se a uno manca un oggetto per un suo obiettivo e ti stima, te lo chiede. Puoi dire "Ci penso io" o "Non posso". Un no non costa niente; un sì è una promessa: se entro due giorni glielo porti vale più di un regalo, se non ti fai vedere se lo ricorda (PR #65).
