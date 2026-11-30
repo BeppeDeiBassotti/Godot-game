@@ -28,6 +28,22 @@ func household_of(npc_id: StringName) -> Household:
 	return null
 
 
+## Luoghi chiusi a chiave adesso (place_id -> padrone): la porta di casa ha lo
+## stesso id del luogo. Solo il padrone, che ha la chiave, ci entra.
+var locked_places: Dictionary = {}
+
+
+## Vero se `npc_id` non può entrare in `place`: porta chiusa a chiave e non è casa sua.
+func is_shut_out(npc_id: StringName, place: StringName) -> bool:
+	return locked_places.has(place) and locked_places[place] != npc_id
+
+
+## Vero se il padrone è in uno dei suoi luoghi (casa, letto): si può bussare.
+func owner_at_home(owner_id: StringName) -> bool:
+	var p: PlaceInfo = places.get(place_of(owner_id))
+	return p != null and p.owner_id == owner_id
+
+
 ## Ore di gioco totali dall'inizio (come GameTime.total_hours).
 func total_hours() -> float:
 	return (day - 1) * 24.0 + hour

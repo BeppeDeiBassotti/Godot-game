@@ -195,6 +195,11 @@ func _target_position() -> Vector3:
 	return WorldState.place_position(mind.current_target, global_position)
 
 
+## Una porta chiusa a chiave gli ha sbarrato la strada (vedi Door._refuse()).
+func door_blocked(_door: Node) -> void:
+	mind.door_blocked(WorldState.make_context())
+
+
 ## Chiamato dal giocatore quando preme E guardando l'NPC: apre il dialogo.
 ## Accovacciato invece prova a frugargli nelle tasche (Player.open_pockets()).
 ## Chi è ostile o scappa non si ferma a parlare.
