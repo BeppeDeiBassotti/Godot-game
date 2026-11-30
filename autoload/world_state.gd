@@ -179,7 +179,9 @@ func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
 ## Un impegno preso in due (invito) si è chiuso: resta il ricordo della serata o della buca.
 func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
 	var other: NpcMind = minds.get(StringName(entry.get("with", "")))
-	if other != null:
+	if entry.get("with", "") == String(AgentState.PLAYER_ID):
+		SocialIntentions.after_date_with_player(mind, entry, GameClock.time.total_hours)
+	elif other != null:
 		SocialIntentions.after_date(mind, entry, other, GameClock.time.total_hours)
 
 

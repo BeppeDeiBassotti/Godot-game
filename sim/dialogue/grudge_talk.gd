@@ -25,6 +25,7 @@ const TO_YOUR_FACE := {
 	&"missing_item": "mi è sparita della roba e in giro c'era lei",
 	&"asked_about": "fa troppe domande",
 	&"broke_promise": "aveva promesso e non si è visto",
+	&"stood_up": "mi ha fatto aspettare all'osteria per niente",
 }
 const SOMETHING := "ha fatto quello che ha fatto"
 

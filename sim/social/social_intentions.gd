@@ -241,35 +241,62 @@ const INVITE_LATER := &"later"
 ## nuovo nell'agenda di tutti e due (voce con `with` = l'altro). Chi dice di no lascia
 ## un piccolo dispiacere. In ogni caso per un po' non lo invita di nuovo.
 static func invite(host: NpcMind, guest: NpcMind, now: float) -> StringName:
-	var midnight := floorf(now / 24.0) * 24.0
-	if now - midnight > INVITE_UNTIL:
+	if evening_slot(host, null, now) < 0.0:
 		return INVITE_LATER
 	if guest.regard_for(host.npc_id) < ACCEPTS_FROM:
 		_remember(host, guest.npc_id, &"turned_down", host.npc_id, TURNED_DOWN, now)
 		done(host, Intention.BE_WITH, guest.npc_id, int(now / 24.0) + 1)
 		return INVITE_REFUSED
-	var start := maxf(midnight + DATE_FROM, now + Agenda.LEAD_HOURS)
-	var found := false
-	while start + DATE_HOURS <= midnight + DATE_TO:
-		var mine := host.agenda.free_slot(start, midnight + DATE_TO, DATE_HOURS)
-		if mine < 0.0:
-			break
-		start = guest.agenda.free_slot(mine, midnight + DATE_TO, DATE_HOURS)
-		if start < 0.0:
-			break
-		if is_equal_approx(start, mine):
-			found = true
-			break
-	if not found:
+	var start := evening_slot(host, guest, now)
+	if start < 0.0:
 		return INVITE_LATER
-	for pair: Array in [[host, guest], [guest, host]]:
-		var who: NpcMind = pair[0]
-		var other: NpcMind = pair[1]
-		var entry := who.agenda.add(StringName("invito_%s" % other.npc_id), "Un bicchiere con %s" % other.display_name,
-				[DATE_ACTION], start, DATE_HOURS, DATE_IMPORTANCE)
-		entry["with"] = String(other.npc_id)
+	book_date(host, guest.npc_id, guest.display_name, start)
+	book_date(guest, host.npc_id, host.display_name, start)
 	done(host, Intention.BE_WITH, guest.npc_id, int(now / 24.0) + 1)
 	return INVITE_ACCEPTED
+
+
+## La prima ora di stasera libera per `host` e per `guest` (null = basta lui: il
+## giocatore non ha un'agenda), o -1 se oggi non si può: è tardi o non c'è posto.
+static func evening_slot(host: NpcMind, guest: NpcMind, now: float) -> float:
+	var midnight := floorf(now / 24.0) * 24.0
+	if now - midnight > INVITE_UNTIL:
+		return -1.0
+	var start := maxf(midnight + DATE_FROM, now + Agenda.LEAD_HOURS)
+	while start + DATE_HOURS <= midnight + DATE_TO:
+		var mine := host.agenda.free_slot(start, midnight + DATE_TO, DATE_HOURS)
+		if mine < 0.0 or guest == null:
+			return mine
+		start = guest.agenda.free_slot(mine, midnight + DATE_TO, DATE_HOURS)
+		if start < 0.0 or is_equal_approx(start, mine):
+			return start
+	return -1.0
+
+
+## Mette in agenda a `mind` la serata con `other_id` (voce con `with`).
+static func book_date(mind: NpcMind, other_id: StringName, other_name: String, start: float) -> Dictionary:
+	var entry := mind.agenda.add(StringName("invito_%s" % other_id), "Un bicchiere con %s" % other_name,
+			[DATE_ACTION], start, DATE_HOURS, DATE_IMPORTANCE)
+	entry["with"] = String(other_id)
+	return entry
+
+
+## Mentre aspetta il giocatore alla serata presa con lui: se lo vede lì, se lo segna
+## (voce con `met`). Da chiamare a ogni tick (MindPlanning), costa poco.
+static func note_company(mind: NpcMind, ctx: WorldContext) -> void:
+	if ctx.player_place == &"" or ctx.player_place != ctx.place_of(mind.npc_id):
+		return
+	var e := mind.agenda.due(ctx.total_hours())
+	if e.get("with", "") == String(AgentState.PLAYER_ID):
+		e["met"] = true
+
+
+## La serata presa con il giocatore si è chiusa: se l'NPC c'era, ricorda se è venuto.
+static func after_date_with_player(mind: NpcMind, entry: Dictionary, now: float) -> void:
+	if not _showed_up(entry):
+		return
+	var came := bool(entry.get("met", false))
+	_remember(mind, AgentState.PLAYER_ID, &"kept_company" if came else &"stood_up", mind.npc_id, KEPT_COMPANY if came else STOOD_UP, now)
 
 
 ## L'impegno preso in due si è chiuso per `mind` (voce con `with`): se lui c'era, gli

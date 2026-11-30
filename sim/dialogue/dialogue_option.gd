@@ -24,6 +24,8 @@ enum Kind {
 	APOLOGIZE,      ## chiede scusa del torto che l'NPC ricorda (GrudgeTalk)
 	PROMISE_YES,    ## l'NPC ha chiesto una mano: "ci penso io" (IntentTalk, è una promessa)
 	PROMISE_NO,     ## l'NPC ha chiesto una mano: "non posso"
+	INVITE_YES,     ## l'NPC ti ha invitato stasera: "ci sarò" (IntentTalk, se non vieni se lo ricorda)
+	INVITE_NO,      ## l'NPC ti ha invitato stasera: "non posso"
 }
 
 var kind: Kind
@@ -48,4 +50,4 @@ static func make(p_kind: Kind, p_label: String) -> DialogueOption:
 func npc_answers() -> bool:
 	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER,
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
-		Kind.PROMISE_YES, Kind.PROMISE_NO]
+		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO]

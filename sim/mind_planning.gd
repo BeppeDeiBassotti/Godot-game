@@ -39,6 +39,7 @@ static func _homes(ctx: WorldContext) -> Dictionary:
 ## passo di un obiettivo lo fa avanzare.
 static func close_commitments(mind: NpcMind, ctx: WorldContext) -> void:
 	var now := ctx.total_hours()
+	SocialIntentions.note_company(mind, ctx)
 	for e in mind.agenda.resolve(now):
 		var importance: float = e["importance"]
 		mind.agent.add_mood(Agenda.mood_effect(e))
