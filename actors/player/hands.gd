@@ -24,7 +24,8 @@ var poses := {
 	&"arma_bianca": Transform3D(Basis.from_euler(Vector3(-0.9, 0.15, -0.25)), Vector3(0.3, -0.32, -0.5)),
 	&"arma_da_fuoco": Transform3D(Basis(), Vector3(0.16, -0.17, -0.38)),
 }
-const MAX_MARKS := 60
+## Posa dell'oggetto nella mano secondaria (a sinistra).
+var off_hand_pose := Transform3D(Basis.from_euler(Vector3(0.2, -0.4, 0.0)), Vector3(-0.24, -0.22, -0.45))
 
 var item_id: StringName
 var display_name := ""
@@ -42,8 +43,8 @@ var _character: Character
 var _firearms: Dictionary = {}
 var _item: ItemInstance
 var _camera: Camera3D
-var _label: Label
-var _marks: Array[Node3D] = []
+var _hud: HandsHud
+var _effects := HandsEffects.new()
 var _off_view: Node3D
 
 
@@ -61,7 +62,8 @@ func _ready() -> void:
 	_ensure_action(&"attack", _mouse(MOUSE_BUTTON_LEFT))
 	_ensure_action(&"reload", _key(KEY_R))
 	_ensure_action(&"next_item", _key(KEY_Q))
-	_build_hud()
+	_hud = HandsHud.new()
+	add_child(_hud)
 	_refresh_hud()
 
 
@@ -106,20 +108,12 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 	item_id = sample.get("item_id")
 	display_name = sample.get("display_name")
 	category = _category_of(sample.get("definition") as ItemDefinition)
-	var holder := sample.get_node_or_null("Modello") as Node3D
-	var model_path := holder.scene_file_path if holder != null else ""
+	var model := HandsEffects.model_of(sample)
 	sample.queue_free()
-	if model_path == "":
+	if model == null:
 		return
-	# una copia nuova del modello .glb, senza la fisica dell'oggetto
-	var model := (load(model_path) as PackedScene).instantiate() as Node3D
-	_view = Node3D.new()
-	_view.name = "Impugnato"
-	_view.transform = poses.get(category, poses[&"cibo"])
+	_view = HandsEffects.make_view("Impugnato", poses.get(category, poses[&"cibo"]), model)
 	add_child(_view)
-	_view.add_child(model)
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	weapon = WeaponData.for_item(item_id)
 	firearm = null
 	if weapon != null and weapon.is_firearm():
@@ -127,7 +121,7 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 		if not _firearms.has(key):
 			_firearms[key] = FirearmState.create(weapon)
 		firearm = _firearms[key]
-		_muzzle = _find_muzzle(model)
+		_muzzle = HandsEffects.find_muzzle(model)
 	_refresh_hud()
 
 
@@ -178,20 +172,13 @@ func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	if path == "":
 		return
 	var sample := (load(path) as PackedScene).instantiate()
-	var holder := sample.get_node_or_null("Modello") as Node3D
-	var model_path := holder.scene_file_path if holder != null else ""
+	var model := HandsEffects.model_of(sample)
 	sample.free()
-	if model_path == "":
+	if model == null:
 		return
-	var model := (load(model_path) as PackedScene).instantiate() as Node3D
-	_off_view = Node3D.new()
-	_off_view.name = "ManoSecondaria"
 	# la posa della mano destra, specchiata a sinistra
-	_off_view.transform = Transform3D(Basis.from_euler(Vector3(0.2, -0.4, 0.0)), Vector3(-0.24, -0.22, -0.45))
+	_off_view = HandsEffects.make_view("ManoSecondaria", off_hand_pose, model)
 	add_child(_off_view)
-	_off_view.add_child(model)
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Appena raccolto un oggetto, se le mani sono vuote lo si impugna.
@@ -259,7 +246,7 @@ func _open_ammo_box() -> void:
 		rounds = int(sample.get_meta(&"munizioni", rounds))
 		sample.free()
 	# la scatola si apre e sparisce: nella sua storia resta "consumato"
-	if Inventory.consume(box, _character.inventory, _character.character_id, _character._game_hour()):
+	if Inventory.consume(box, _character.inventory, _character.character_id, _character.game_hour()):
 		firearm.add_ammo(rounds)
 
 
@@ -276,7 +263,7 @@ func _shoot() -> void:
 		var hit := _ray(origin, origin + dir * weapon.range_m)
 		if not hit.is_empty():
 			_apply_hit(hit, dir, weapon.damage, weapon.impulse)
-	_flash()
+	_effects.flash(_view, _muzzle, get_tree())
 	_recoil()
 	shot_fired.emit(origin, item_id)
 	# TODO(milestone 3): far sentire lo sparo agli NPC (percezione). Il suono lo fa l'autoload Audio.
@@ -315,10 +302,10 @@ func _finish_eating() -> void:
 	var item := _item
 	if _character != null and _character.agent != null:
 		# funghi velenosi e simili: l'effetto sta nei dati (data/natura/*.tres)
-		FoodEffects.eat(_character.agent.condition, item_id, _character._game_hour())
+		FoodEffects.eat(_character.agent.condition, item_id, _character.game_hour())
 	if _character != null and item != null:
 		_character.equip(null)
-		Inventory.consume(item, _character.inventory, _character.character_id, _character._game_hour())
+		Inventory.consume(item, _character.inventory, _character.character_id, _character.game_hour())
 	else:
 		clear()
 
@@ -340,55 +327,7 @@ func _apply_hit(hit: Dictionary, dir: Vector3, damage: float, impulse: float) ->
 		var body := target as RigidBody3D
 		body.apply_impulse(dir * impulse, hit.position - body.global_position)
 	target_hit.emit(target, damage, item_id)
-	_mark(hit)
-
-
-## Segno dell'impatto: un quadratino scuro appoggiato alla superficie.
-func _mark(hit: Dictionary) -> void:
-	var mark := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.05, 0.05)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.06, 0.05, 0.05)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	quad.material = mat
-	mark.mesh = quad
-	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var parent: Node = hit.collider if hit.collider is Node3D else get_tree().current_scene
-	parent.add_child(mark)
-	var n: Vector3 = hit.normal
-	var up := Vector3.UP if absf(n.dot(Vector3.UP)) < 0.95 else Vector3.FORWARD
-	mark.global_transform = Transform3D(Basis.looking_at(-n, up), hit.position + n * 0.005)
-	_marks.append(mark)
-	while _marks.size() > MAX_MARKS:
-		var old: Node3D = _marks.pop_front()
-		if is_instance_valid(old):
-			old.queue_free()
-
-
-func _flash() -> void:
-	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.8, 0.45)
-	light.light_energy = 4.0
-	light.omni_range = 6.0
-	light.position = _muzzle
-	var spark := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.04
-	mesh.height = 0.08
-	mesh.radial_segments = 6
-	mesh.rings = 3
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.85, 0.4)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mesh.material = mat
-	spark.mesh = mesh
-	spark.position = _muzzle
-	_view.add_child(light)
-	_view.add_child(spark)
-	get_tree().create_timer(0.05).timeout.connect(func() -> void:
-		light.queue_free()
-		spark.queue_free())
+	_effects.mark(hit, get_tree().current_scene)
 
 
 func _recoil() -> void:
@@ -403,60 +342,10 @@ func _recoil() -> void:
 		head.rotation.x = clampf(head.rotation.x + kick * 0.5, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
-func _find_muzzle(model: Node3D) -> Vector3:
-	# la bocca della canna è il punto più avanti (−Z) del modello
-	var front := 0.0
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		var aabb := (mi as MeshInstance3D).get_aabb()
-		front = minf(front, aabb.position.z)
-	return Vector3(0.0, 0.02, front - 0.03)
-
-
-# --- interfaccia ------------------------------------------------------------------------------
-func _build_hud() -> void:
-	var layer := CanvasLayer.new()
-	layer.name = "HudMani"
-	add_child(layer)
-	_label = Label.new()
-	_label.anchor_left = 1.0
-	_label.anchor_right = 1.0
-	_label.anchor_top = 1.0
-	_label.anchor_bottom = 1.0
-	_label.offset_left = -420.0
-	_label.offset_top = -60.0
-	_label.offset_right = -16.0
-	_label.offset_bottom = -12.0
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	# Cresce verso sinistra e verso l'alto: un testo lungo non esce dallo schermo.
-	_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_label.add_theme_font_size_override("font_size", 13)
-	_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
-	_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_label.add_theme_constant_override("outline_size", 4)
-	layer.add_child(_label)
-
-
+# --- interfaccia (il testo in basso a destra sta in HandsHud) -------------------------------
 func _refresh_hud() -> void:
-	if _label == null:
-		return
-	var others := ""
-	if _character != null and _character.inventory != null:
-		others = "   (%d nell'inventario · Q/rotellina: cambia)" % _character.inventory.items.size()
-	if _scene == null:
-		_label.text = "Mani vuote%s\nE: raccogli" % others
-		return
-	var hint := "clic: usa  ·  G: posa"
-	if firearm != null:
-		var boxes := _character.inventory.count(weapon.ammo_id) if _character != null else 0
-		_label.text = "%s   %s   scatole: %d%s\nclic: spara  ·  R: ricarica  ·  G: posa" % [display_name, firearm.ammo_text(), boxes, others]
-		return
-	if category == &"cibo":
-		hint = "clic: mangia  ·  G: posa"
-	elif weapon == null:
-		hint = "G: posa"
-	_label.text = "%s%s\n%s" % [display_name, others, hint]
+	if _hud != null:
+		_hud.refresh(self, _character, _scene != null)
 
 
 static func _ensure_action(action: StringName, event: InputEvent) -> void:
