@@ -1,0 +1,288 @@
+[gd_resource type="Resource" script_class="HobbyCatalog" format=3]
+
+[ext_resource type="Script" path="res://sim/character/hobby_definition.gd" id="1_045b4"]
+[ext_resource type="Script" path="res://sim/considerations/consideration.gd" id="2_ywufl"]
+[ext_resource type="Script" path="res://sim/considerations/need_consideration.gd" id="3_h807j"]
+[ext_resource type="Script" path="res://sim/considerations/time_window_consideration.gd" id="4_mfh4l"]
+[ext_resource type="Script" path="res://sim/actions/npc_action.gd" id="5_ek7g4"]
+[ext_resource type="Script" path="res://sim/character/hobby_catalog.gd" id="6_ybgfr"]
+
+[sub_resource type="Resource" id="Resource_yi4mk"]
+script = ExtResource("3_h807j")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_u66qq"]
+script = ExtResource("4_mfh4l")
+open_hour = 14.0
+close_hour = 20.5
+
+[sub_resource type="Curve" id="Curve_r60th"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7708333, 1), 0.0, -23.999989, 1, 1, Vector2(0.8125, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_w0100"]
+script = ExtResource("5_ek7g4")
+id = &"hobby_lettura"
+display_name = "Leggere"
+base_weight = 0.7
+considerations = Array[ExtResource("2_ywufl")]([SubResource("Resource_yi4mk"), SubResource("Resource_u66qq")])
+routine_bonus = SubResource("Curve_r60th")
+satisfies = {
+&"divertimento": 35.0
+}
+animation = &"leggere"
+
+[sub_resource type="Resource" id="Resource_3rl4t"]
+script = ExtResource("1_045b4")
+id = &"lettura"
+label = "Leggere"
+action = SubResource("Resource_w0100")
+at_home = true
+axes = {
+&"curiosity": 0.6,
+&"sociability": -0.4
+}
+good_traits = Array[StringName]([&"riservato", &"brillante"])
+bad_traits = Array[StringName]([&"pettegolo"])
+values = {
+&"verita": 0.3
+}
+
+[sub_resource type="Resource" id="Resource_ud7ag"]
+script = ExtResource("3_h807j")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_ejuj2"]
+script = ExtResource("4_mfh4l")
+open_hour = 14.0
+close_hour = 20.5
+
+[sub_resource type="Curve" id="Curve_begnu"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7708333, 1), 0.0, -23.999989, 1, 1, Vector2(0.8125, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_vafi4"]
+script = ExtResource("5_ek7g4")
+id = &"hobby_lettere"
+display_name = "Scrivere lettere e diario"
+base_weight = 0.7
+considerations = Array[ExtResource("2_ywufl")]([SubResource("Resource_ud7ag"), SubResource("Resource_ejuj2")])
+routine_bonus = SubResource("Curve_begnu")
+satisfies = {
+&"divertimento": 35.0
+}
+animation = &"scrivere"
+
+[sub_resource type="Resource" id="Resource_sgfpc"]
+script = ExtResource("1_045b4")
+id = &"lettere"
+label = "Scrivere lettere e diario"
+action = SubResource("Resource_vafi4")
+at_home = true
+axes = {
+&"curiosity": 0.2,
+&"impulsivity": -0.4
+}
+good_traits = Array[StringName]([&"idealista", &"ansioso"])
+bad_traits = Array[StringName]([&"burbero"])
+values = {
+&"famiglia": 0.6
+}
+
+[sub_resource type="Resource" id="Resource_4hn2w"]
+script = ExtResource("3_h807j")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_n4awm"]
+script = ExtResource("4_mfh4l")
+open_hour = 14.0
+close_hour = 20.5
+
+[sub_resource type="Curve" id="Curve_c8jhd"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7708333, 1), 0.0, -23.999989, 1, 1, Vector2(0.8125, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_kafh8"]
+script = ExtResource("5_ek7g4")
+id = &"hobby_preghiera"
+display_name = "Pregare in chiesa"
+base_weight = 0.7
+considerations = Array[ExtResource("2_ywufl")]([SubResource("Resource_4hn2w"), SubResource("Resource_n4awm")])
+routine_bonus = SubResource("Curve_c8jhd")
+satisfies = {
+&"divertimento": 35.0
+}
+target_place = &"chiesa"
+animation = &"pregare"
+
+[sub_resource type="Resource" id="Resource_se882"]
+script = ExtResource("1_045b4")
+id = &"preghiera"
+label = "Pregare in chiesa"
+action = SubResource("Resource_kafh8")
+axes = {
+&"impulsivity": -0.3
+}
+good_traits = Array[StringName]([&"gentile", &"ansioso"])
+bad_traits = Array[StringName]([&"inquieto"])
+values = {
+&"fede": 1.2
+}
+
+[sub_resource type="Resource" id="Resource_3gywk"]
+script = ExtResource("3_h807j")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_ui6x3"]
+script = ExtResource("4_mfh4l")
+open_hour = 14.0
+close_hour = 20.5
+
+[sub_resource type="Curve" id="Curve_horvm"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7708333, 1), 0.0, -23.999989, 1, 1, Vector2(0.8125, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_cemyk"]
+script = ExtResource("5_ek7g4")
+id = &"hobby_passeggiata"
+display_name = "Passeggiare nel bosco"
+base_weight = 0.7
+considerations = Array[ExtResource("2_ywufl")]([SubResource("Resource_3gywk"), SubResource("Resource_ui6x3")])
+routine_bonus = SubResource("Curve_horvm")
+satisfies = {
+&"divertimento": 35.0
+}
+target_place = &"bosco"
+animation = &"guardarsi_intorno"
+
+[sub_resource type="Resource" id="Resource_y3dxn"]
+script = ExtResource("1_045b4")
+id = &"passeggiata"
+label = "Passeggiare nel bosco"
+action = SubResource("Resource_cemyk")
+axes = {
+&"curiosity": 0.4,
+&"sociability": -0.3
+}
+good_traits = Array[StringName]([&"inquieto", &"stralunato"])
+
+[sub_resource type="Resource" id="Resource_0retq"]
+script = ExtResource("3_h807j")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_jldti"]
+script = ExtResource("4_mfh4l")
+open_hour = 14.0
+close_hour = 20.5
+
+[sub_resource type="Curve" id="Curve_dcorp"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7708333, 1), 0.0, -23.999989, 1, 1, Vector2(0.8125, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_7djod"]
+script = ExtResource("5_ek7g4")
+id = &"hobby_piazza"
+display_name = "Due chiacchiere in piazza"
+base_weight = 0.7
+considerations = Array[ExtResource("2_ywufl")]([SubResource("Resource_0retq"), SubResource("Resource_jldti")])
+routine_bonus = SubResource("Curve_dcorp")
+satisfies = {
+&"divertimento": 35.0,
+&"socialita": 6.0
+}
+target_place = &"piazzetta"
+animation = &"seduto"
+
+[sub_resource type="Resource" id="Resource_hmvhq"]
+script = ExtResource("1_045b4")
+id = &"piazza"
+label = "Due chiacchiere in piazza"
+action = SubResource("Resource_7djod")
+axes = {
+&"sociability": 0.9
+}
+good_traits = Array[StringName]([&"caloroso", &"pettegolo"])
+bad_traits = Array[StringName]([&"taciturno", &"riservato"])
+values = {
+&"comunita": 0.6
+}
+
+[sub_resource type="Resource" id="Resource_ssp1f"]
+script = ExtResource("3_h807j")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_c5ah0"]
+script = ExtResource("4_mfh4l")
+open_hour = 14.0
+close_hour = 20.5
+
+[sub_resource type="Curve" id="Curve_pqde0"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7708333, 1), 0.0, -23.999989, 1, 1, Vector2(0.8125, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_hs6q8"]
+script = ExtResource("5_ek7g4")
+id = &"hobby_intaglio"
+display_name = "Intagliare il legno"
+base_weight = 0.7
+considerations = Array[ExtResource("2_ywufl")]([SubResource("Resource_ssp1f"), SubResource("Resource_c5ah0")])
+routine_bonus = SubResource("Curve_pqde0")
+satisfies = {
+&"divertimento": 35.0
+}
+animation = &"intagliare"
+
+[sub_resource type="Resource" id="Resource_6hjlx"]
+script = ExtResource("1_045b4")
+id = &"intaglio"
+label = "Intagliare il legno"
+action = SubResource("Resource_hs6q8")
+at_home = true
+axes = {
+&"impulsivity": -0.5,
+&"sociability": -0.3
+}
+good_traits = Array[StringName]([&"burbero", &"orgoglioso"])
+values = {
+&"lavoro": 0.4
+}
+
+[sub_resource type="Resource" id="Resource_dlffs"]
+script = ExtResource("3_h807j")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_7wy1d"]
+script = ExtResource("4_mfh4l")
+open_hour = 14.0
+close_hour = 20.5
+
+[sub_resource type="Curve" id="Curve_kg0qi"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7708333, 1), 0.0, -23.999989, 1, 1, Vector2(0.8125, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_hr0ew"]
+script = ExtResource("5_ek7g4")
+id = &"hobby_fotografia"
+display_name = "Fotografare la valle"
+base_weight = 0.7
+considerations = Array[ExtResource("2_ywufl")]([SubResource("Resource_dlffs"), SubResource("Resource_7wy1d")])
+routine_bonus = SubResource("Curve_kg0qi")
+satisfies = {
+&"divertimento": 35.0
+}
+target_place = &"bosco"
+animation = &"fotografare"
+
+[sub_resource type="Resource" id="Resource_hpl3k"]
+script = ExtResource("1_045b4")
+id = &"fotografia"
+label = "Fotografare la valle"
+action = SubResource("Resource_hr0ew")
+axes = {
+&"curiosity": 0.7
+}
+good_traits = Array[StringName]([&"brillante", &"inquieto"])
+
+[resource]
+script = ExtResource("6_ybgfr")
+hobbies = Array[ExtResource("1_045b4")]([SubResource("Resource_3rl4t"), SubResource("Resource_sgfpc"), SubResource("Resource_se882"), SubResource("Resource_y3dxn"), SubResource("Resource_hmvhq"), SubResource("Resource_6hjlx"), SubResource("Resource_hpl3k")])

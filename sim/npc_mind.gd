@@ -96,6 +96,8 @@ var _now := 0.0                      # ore di gioco totali all'ultimo tick
 var goals := GoalBook.new()
 ## Cosa vuole da chi (intenzioni sociali: le regole sono in SocialIntentions).
 var intentions := IntentionBook.new()
+## I passatempi che si è scelto secondo il carattere (id del catalogo, vedi HobbyChooser).
+var hobbies: Array[StringName] = []
 ## Lo scopo di vita, a parole (lungo termine: per ora solo raccontato).
 var life_goal := ""
 ## Obiettivi da cominciare al primo tick (quelli con starts_active).
@@ -144,6 +146,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		mind.needs[copy.id] = copy
 	mind.satisfaction = mind.satisfaction_target()
 	mind.actions = def.actions.duplicate()
+	HobbyChooser.give(mind, HobbyCatalog.load_default())
 	mind.schedule = def.schedule.duplicate()
 	mind.life_goal = def.life_goal
 	mind.favours = def.favours.duplicate()

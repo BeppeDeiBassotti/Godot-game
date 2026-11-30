@@ -71,6 +71,7 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 		if with_events and file.ends_with(".tres"):
 			director.storylets.append(load("res://data/storylets/" + file))
 	var peak := 0.0
+	var daily: Array[float] = []  # la tensione a mezzogiorno di ogni giorno
 	var flat_hours := 0
 	var next_check := t.total_hours
 	while t.total_hours < 6.0 + days * 24.0:
@@ -92,11 +93,23 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 			next_check += 1.0
 			director.check(minds, ctx)
 			peak = maxf(peak, director.tension)
+			if absf(t.hour() - 12.0) < STEP * 0.5:
+				daily.append(director.tension)
 			if director.state == DirectorLogic.State.FLAT:
 				flat_hours += 1
 		t.total_hours += STEP
 	return {"minds": minds, "done": done, "outcomes": outcomes, "start": start,
-		"peak": peak, "tension": director.tension, "why": director.pulse.why(), "flat_hours": flat_hours, "events": director.history}
+		"peak": peak, "tension": director.tension, "late": _late(daily), "why": director.pulse.why(), "flat_hours": flat_hours, "events": director.history}
+
+
+## La tensione degli ultimi tre giorni (media dei mezzogiorni): un fatto fresco
+## dell'ultima ora non deve decidere da solo se il paese si è calmato.
+static func _late(daily: Array[float]) -> float:
+	var last := daily.slice(maxi(daily.size() - 3, 0))
+	var sum := 0.0
+	for v: float in last:
+		sum += v
+	return sum / maxf(last.size(), 1.0)
 
 
 ## Le funzioni collegate ai segnali tengono vive le menti: a fine prova si scioglie il giro.
@@ -146,7 +159,7 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 	var done: Dictionary = r["done"]
 	assert_true(done["tell_off"] <= 2, "al massimo un paio di sfuriate, non una al giorno: %s" % done)
 	assert_true(float(r["peak"]) >= 40.0, "il regista sente il torto: picco di tensione %.1f" % r["peak"])
-	assert_true(float(r["tension"]) < float(r["peak"]) * 0.5, "e poi la tensione rientra: da %.1f a %.1f" % [r["peak"], r["tension"]])
+	assert_true(float(r["late"]) < float(r["peak"]) * 0.5, "e poi la tensione rientra: da %.1f a %.1f negli ultimi tre giorni (alla fine %.1f: %s)" % [r["peak"], r["late"], r["tension"], r["why"]])
 	for id in IDS:
 		var mind: NpcMind = minds[id]
 		for kind: StringName in [Intention.TELL_OFF, Intention.BADMOUTH]:
