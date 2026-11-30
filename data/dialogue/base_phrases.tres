@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="PhraseBook" load_steps=63 format=3]
+[gd_resource type="Resource" script_class="PhraseBook" load_steps=122 format=3]
 
 [ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_0pdjw"]
 [ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_lj1vu"]
@@ -803,6 +803,367 @@ text = "Ancora lei. Non ho dimenticato quello che mi ha detto."
 remembers_verb = &"insulted"
 max_affection = 10.0
 
+[sub_resource type="Resource" id="Resource_arg0"]
+script = ExtResource("1_0pdjw")
+situation = &"rifiuto"
+text = "Non sono cose che la riguardano."
+
+[sub_resource type="Resource" id="Resource_arg1"]
+script = ExtResource("1_0pdjw")
+situation = &"rifiuto"
+text = "Lei fa troppe domande, per essere arrivato ieri."
+max_affection = 20.0
+
+[sub_resource type="Resource" id="Resource_arg2"]
+script = ExtResource("1_0pdjw")
+situation = &"rifiuto"
+text = "Su questo non ho niente da dire."
+
+[sub_resource type="Resource" id="Resource_arg3"]
+script = ExtResource("1_0pdjw")
+situation = &"rifiuto"
+text = "Mh. Me lo richieda quando la conosco meglio."
+min_affection = 0.0
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_arg4"]
+script = ExtResource("1_0pdjw")
+situation = &"gia_detto"
+text = "Gliel'ho già detto."
+
+[sub_resource type="Resource" id="Resource_arg5"]
+script = ExtResource("1_0pdjw")
+situation = &"gia_detto"
+text = "Come le dicevo:"
+min_affection = 15.0
+
+[sub_resource type="Resource" id="Resource_arg6"]
+script = ExtResource("1_0pdjw")
+situation = &"gia_detto"
+text = "Ancora? L'ho già detto:"
+max_affection = 0.0
+
+[sub_resource type="Resource" id="Resource_arg7"]
+script = ExtResource("1_0pdjw")
+situation = &"cambia_discorso"
+text = "Bella giornata, eh? Parliamo d'altro."
+
+[sub_resource type="Resource" id="Resource_arg8"]
+script = ExtResource("1_0pdjw")
+situation = &"cambia_discorso"
+text = "Ah, guardi che ore sono. Di cosa stavamo parlando?"
+
+[sub_resource type="Resource" id="Resource_arg9"]
+script = ExtResource("1_0pdjw")
+situation = &"cambia_discorso"
+text = "Lasci stare. Mi chieda un'altra cosa."
+
+[sub_resource type="Resource" id="Resource_arg10"]
+script = ExtResource("1_0pdjw")
+situation = &"insistenza"
+text = "Le ho già risposto. Non insista."
+
+[sub_resource type="Resource" id="Resource_arg11"]
+script = ExtResource("1_0pdjw")
+situation = &"insistenza"
+text = "Lei è testardo come un mulo."
+
+[sub_resource type="Resource" id="Resource_arg12"]
+script = ExtResource("1_0pdjw")
+situation = &"insistenza"
+text = "Se me lo chiede ancora mi arrabbio."
+max_satisfaction = 50.0
+
+[sub_resource type="Resource" id="Resource_arg13"]
+script = ExtResource("1_0pdjw")
+situation = &"basta"
+text = "Basta così. Buona giornata."
+
+[sub_resource type="Resource" id="Resource_arg14"]
+script = ExtResource("1_0pdjw")
+situation = &"basta"
+text = "Ho detto basta. Se ne vada."
+max_affection = 0.0
+
+[sub_resource type="Resource" id="Resource_arg15"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione_rifiuto"
+text = "Non parlo degli altri con lei."
+
+[sub_resource type="Resource" id="Resource_arg16"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione_rifiuto"
+text = "E perché dovrei dirlo proprio a lei?"
+
+[sub_resource type="Resource" id="Resource_arg17"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione_se_stesso"
+text = "Di me? Che sono stanco, ecco cosa penso."
+
+[sub_resource type="Resource" id="Resource_arg18"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_nuova"
+text = "Davvero? Questa non la sapevo."
+
+[sub_resource type="Resource" id="Resource_arg19"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_nuova"
+text = "No! {persona}? Ma pensa te."
+min_satisfaction = 40.0
+
+[sub_resource type="Resource" id="Resource_arg20"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_nuova"
+text = "Interessante. Molto interessante."
+personality_axis = &"curiosity"
+min_axis = 70.0
+
+[sub_resource type="Resource" id="Resource_arg21"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_nuova"
+text = "Mh. Lo terrò a mente."
+personality_axis = &"sociability"
+max_axis = 40.0
+
+[sub_resource type="Resource" id="Resource_arg22"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_gia_nota"
+text = "Lo so già. In paese le voci corrono."
+
+[sub_resource type="Resource" id="Resource_arg23"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_gia_nota"
+text = "Sì, sì, lo sapevo. Lo sa anche la capra."
+
+[sub_resource type="Resource" id="Resource_arg24"]
+script = ExtResource("1_0pdjw")
+situation = &"non_ci_credo"
+text = "Mah. Non ci credo."
+
+[sub_resource type="Resource" id="Resource_arg25"]
+script = ExtResource("1_0pdjw")
+situation = &"non_ci_credo"
+text = "{persona}? Ma va'. Chi gliel'ha raccontata?"
+
+[sub_resource type="Resource" id="Resource_arg26"]
+script = ExtResource("1_0pdjw")
+situation = &"non_ci_credo"
+text = "Lei si inventa le cose."
+max_affection = -10.0
+
+[sub_resource type="Resource" id="Resource_arg27"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_falsa_su_di_me"
+text = "Questa è una bugia. Chi la sta mettendo in giro?"
+
+[sub_resource type="Resource" id="Resource_arg28"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_falsa_su_di_me"
+text = "Su di me? Falso. E lei stia attento a cosa ripete."
+
+[sub_resource type="Resource" id="Resource_arg29"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_vera_su_di_me"
+text = "...Chi gliel'ha detto?"
+
+[sub_resource type="Resource" id="Resource_arg30"]
+script = ExtResource("1_0pdjw")
+situation = &"voce_vera_su_di_me"
+text = "Non so di cosa parla. E non ne parli in giro."
+
+[sub_resource type="Resource" id="Resource_arg31"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "{persona}? Una brava persona. Qui non ce ne sono tante."
+min_about_affection = 40.0
+
+[sub_resource type="Resource" id="Resource_arg32"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "Di {persona} mi fido come di me stesso."
+min_about_affection = 40.0
+min_about_trust = 40.0
+
+[sub_resource type="Resource" id="Resource_arg33"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "{persona} va bene. Ognuno ha i suoi difetti."
+min_about_affection = 10.0
+max_about_affection = 40.0
+
+[sub_resource type="Resource" id="Resource_arg34"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "{persona}? Buongiorno e buonasera, niente di più."
+min_about_affection = -10.0
+max_about_affection = 10.0
+
+[sub_resource type="Resource" id="Resource_arg35"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "{persona}... la conosco poco, per quanto ci si possa conoscere poco, qui."
+min_about_affection = -10.0
+max_about_affection = 10.0
+
+[sub_resource type="Resource" id="Resource_arg36"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "{persona}? Lasciamo perdere."
+max_about_affection = -10.0
+
+[sub_resource type="Resource" id="Resource_arg37"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "Non mi faccia parlare di {persona}."
+max_about_affection = -30.0
+
+[sub_resource type="Resource" id="Resource_arg38"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+text = "{persona} è simpatica, ma io non le racconterei niente."
+min_about_affection = 0.0
+max_about_trust = -15.0
+
+[sub_resource type="Resource" id="Resource_arg39"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ernesto"
+about_id = &"giulia"
+text = "Quella ragazza fa troppe domande. Come lei."
+
+[sub_resource type="Resource" id="Resource_arg40"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ernesto"
+about_id = &"rosa"
+text = "Rosa fa da mangiare bene. E parla troppo."
+
+[sub_resource type="Resource" id="Resource_arg41"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ernesto"
+about_id = &"ottavio"
+text = "Ottavio è l'unico che non mi chiede niente. Per questo ci vado d'accordo."
+
+[sub_resource type="Resource" id="Resource_arg42"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ernesto"
+about_id = &"don_livio"
+text = "Il prete? Un brav'uomo. Ascolta più di quel che dice."
+
+[sub_resource type="Resource" id="Resource_arg43"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"rosa"
+about_id = &"giulia"
+text = "Giulia! Che cara. Un po' giù, ultimamente. Chissà perché, eh."
+
+[sub_resource type="Resource" id="Resource_arg44"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"rosa"
+about_id = &"ernesto"
+text = "Ernesto è un orso, ma un orso buono. Ha i suoi pensieri, e se li tiene."
+
+[sub_resource type="Resource" id="Resource_arg45"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"rosa"
+about_id = &"ottavio"
+text = "Ottavio parla con la capra. Ecco, l'ho detto."
+
+[sub_resource type="Resource" id="Resource_arg46"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"rosa"
+about_id = &"don_livio"
+text = "Don Livio è un santo. Un santo un po' distratto."
+
+[sub_resource type="Resource" id="Resource_arg47"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"giulia"
+about_id = &"ernesto"
+text = "Ernesto sa qualcosa. Lo vedo da come guarda la miniera."
+
+[sub_resource type="Resource" id="Resource_arg48"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"giulia"
+about_id = &"rosa"
+text = "Rosa sa tutto di tutti. Troppo, se vuole il mio parere."
+
+[sub_resource type="Resource" id="Resource_arg49"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"giulia"
+about_id = &"ottavio"
+text = "Ottavio è strano, ma è l'unico che mi parla di mio nonno senza abbassare la voce."
+
+[sub_resource type="Resource" id="Resource_arg50"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"giulia"
+about_id = &"don_livio"
+text = "Il parroco è gentile. Ma ogni volta che dico 'miniera' guarda il pavimento."
+
+[sub_resource type="Resource" id="Resource_arg51"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"don_livio"
+about_id = &"ernesto"
+text = "Ernesto porta un peso. Preghi per lui, se ci riesce."
+
+[sub_resource type="Resource" id="Resource_arg52"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"don_livio"
+about_id = &"rosa"
+text = "Rosa è generosa. Con le chiacchiere, soprattutto."
+
+[sub_resource type="Resource" id="Resource_arg53"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"don_livio"
+about_id = &"giulia"
+text = "Giulia cerca qualcosa. Spero che non lo trovi tutto insieme."
+
+[sub_resource type="Resource" id="Resource_arg54"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"don_livio"
+about_id = &"ottavio"
+text = "Ottavio ha una fede tutta sua. Forse più salda della mia."
+
+[sub_resource type="Resource" id="Resource_arg55"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ottavio"
+about_id = &"rosa"
+text = "Rosa? Ginevra non si fida. E nemmeno io."
+
+[sub_resource type="Resource" id="Resource_arg56"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ottavio"
+about_id = &"ernesto"
+text = "Il minatore è un amico. Non dica niente di male su di lui."
+
+[sub_resource type="Resource" id="Resource_arg57"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ottavio"
+about_id = &"giulia"
+text = "La ragazza ha gli occhi di suo nonno. Ginevra l'ha notato subito."
+
+[sub_resource type="Resource" id="Resource_arg58"]
+script = ExtResource("1_0pdjw")
+situation = &"opinione"
+npc_id = &"ottavio"
+about_id = &"don_livio"
+text = "Il prete sale sul campanile di notte. O forse no. Chieda al cane."
+
 [resource]
 script = ExtResource("2_lj1vu")
-lines = Array[ExtResource("1_0pdjw")]([SubResource("Resource_u3o7r"), SubResource("Resource_aaxhx"), SubResource("Resource_op8x3"), SubResource("Resource_s406h"), SubResource("Resource_ejvj6"), SubResource("Resource_j3o0a"), SubResource("Resource_rup01"), SubResource("Resource_v5sqg"), SubResource("Resource_2fc8n"), SubResource("Resource_y7tiw"), SubResource("Resource_e6ko3"), SubResource("Resource_64ibc"), SubResource("Resource_pi8r4"), SubResource("Resource_5k4v7"), SubResource("Resource_gb33t"), SubResource("Resource_y6emy"), SubResource("Resource_6mr1a"), SubResource("Resource_kkeku"), SubResource("Resource_oqb5x"), SubResource("Resource_din3f"), SubResource("Resource_35jvv"), SubResource("Resource_m7rh4"), SubResource("Resource_hv7gs"), SubResource("Resource_vm7kc"), SubResource("Resource_yhsfw"), SubResource("Resource_0575p"), SubResource("Resource_frefk"), SubResource("Resource_wkpna"), SubResource("Resource_lscu7"), SubResource("Resource_7ixlt"), SubResource("Resource_4msyp"), SubResource("Resource_v78mb"), SubResource("Resource_s0plq"), SubResource("Resource_gk4hc"), SubResource("Resource_ouyt7"), SubResource("Resource_kgmdp"), SubResource("Resource_5n6py"), SubResource("Resource_dlg0"), SubResource("Resource_dlg1"), SubResource("Resource_dlg2"), SubResource("Resource_dlg3"), SubResource("Resource_dlg4"), SubResource("Resource_dlg5"), SubResource("Resource_dlg6"), SubResource("Resource_dlg7"), SubResource("Resource_dlg8"), SubResource("Resource_dlg9"), SubResource("Resource_dlg10"), SubResource("Resource_dlg11"), SubResource("Resource_dlg12"), SubResource("Resource_dlg13"), SubResource("Resource_dlg14"), SubResource("Resource_dlg15"), SubResource("Resource_dlg16"), SubResource("Resource_dlg17"), SubResource("Resource_dlg18"), SubResource("Resource_dlg19"), SubResource("Resource_dlg20"), SubResource("Resource_dlg21"), SubResource("Resource_dlg22")])
+lines = Array[ExtResource("1_0pdjw")]([SubResource("Resource_u3o7r"), SubResource("Resource_aaxhx"), SubResource("Resource_op8x3"), SubResource("Resource_s406h"), SubResource("Resource_ejvj6"), SubResource("Resource_j3o0a"), SubResource("Resource_rup01"), SubResource("Resource_v5sqg"), SubResource("Resource_2fc8n"), SubResource("Resource_y7tiw"), SubResource("Resource_e6ko3"), SubResource("Resource_64ibc"), SubResource("Resource_pi8r4"), SubResource("Resource_5k4v7"), SubResource("Resource_gb33t"), SubResource("Resource_y6emy"), SubResource("Resource_6mr1a"), SubResource("Resource_kkeku"), SubResource("Resource_oqb5x"), SubResource("Resource_din3f"), SubResource("Resource_35jvv"), SubResource("Resource_m7rh4"), SubResource("Resource_hv7gs"), SubResource("Resource_vm7kc"), SubResource("Resource_yhsfw"), SubResource("Resource_0575p"), SubResource("Resource_frefk"), SubResource("Resource_wkpna"), SubResource("Resource_lscu7"), SubResource("Resource_7ixlt"), SubResource("Resource_4msyp"), SubResource("Resource_v78mb"), SubResource("Resource_s0plq"), SubResource("Resource_gk4hc"), SubResource("Resource_ouyt7"), SubResource("Resource_kgmdp"), SubResource("Resource_5n6py"), SubResource("Resource_dlg0"), SubResource("Resource_dlg1"), SubResource("Resource_dlg2"), SubResource("Resource_dlg3"), SubResource("Resource_dlg4"), SubResource("Resource_dlg5"), SubResource("Resource_dlg6"), SubResource("Resource_dlg7"), SubResource("Resource_dlg8"), SubResource("Resource_dlg9"), SubResource("Resource_dlg10"), SubResource("Resource_dlg11"), SubResource("Resource_dlg12"), SubResource("Resource_dlg13"), SubResource("Resource_dlg14"), SubResource("Resource_dlg15"), SubResource("Resource_dlg16"), SubResource("Resource_dlg17"), SubResource("Resource_dlg18"), SubResource("Resource_dlg19"), SubResource("Resource_dlg20"), SubResource("Resource_dlg21"), SubResource("Resource_dlg22"), SubResource("Resource_arg0"), SubResource("Resource_arg1"), SubResource("Resource_arg2"), SubResource("Resource_arg3"), SubResource("Resource_arg4"), SubResource("Resource_arg5"), SubResource("Resource_arg6"), SubResource("Resource_arg7"), SubResource("Resource_arg8"), SubResource("Resource_arg9"), SubResource("Resource_arg10"), SubResource("Resource_arg11"), SubResource("Resource_arg12"), SubResource("Resource_arg13"), SubResource("Resource_arg14"), SubResource("Resource_arg15"), SubResource("Resource_arg16"), SubResource("Resource_arg17"), SubResource("Resource_arg18"), SubResource("Resource_arg19"), SubResource("Resource_arg20"), SubResource("Resource_arg21"), SubResource("Resource_arg22"), SubResource("Resource_arg23"), SubResource("Resource_arg24"), SubResource("Resource_arg25"), SubResource("Resource_arg26"), SubResource("Resource_arg27"), SubResource("Resource_arg28"), SubResource("Resource_arg29"), SubResource("Resource_arg30"), SubResource("Resource_arg31"), SubResource("Resource_arg32"), SubResource("Resource_arg33"), SubResource("Resource_arg34"), SubResource("Resource_arg35"), SubResource("Resource_arg36"), SubResource("Resource_arg37"), SubResource("Resource_arg38"), SubResource("Resource_arg39"), SubResource("Resource_arg40"), SubResource("Resource_arg41"), SubResource("Resource_arg42"), SubResource("Resource_arg43"), SubResource("Resource_arg44"), SubResource("Resource_arg45"), SubResource("Resource_arg46"), SubResource("Resource_arg47"), SubResource("Resource_arg48"), SubResource("Resource_arg49"), SubResource("Resource_arg50"), SubResource("Resource_arg51"), SubResource("Resource_arg52"), SubResource("Resource_arg53"), SubResource("Resource_arg54"), SubResource("Resource_arg55"), SubResource("Resource_arg56"), SubResource("Resource_arg57"), SubResource("Resource_arg58")])

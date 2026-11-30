@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_e_legno"]
+script = ExtResource("1_topic")
+id = &"e_legno"
+question = "Cosa sta intagliando?"
+answer_surface = "Animali. Capre, camosci. Una volta un gallo, ma è venuto male."
+answer_half = "Mio padre intagliava. Le mani devono fare qualcosa, se no la testa pensa."
+min_rapport_half = 15.0
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_e_miniera"]
+script = ExtResource("1_topic")
+id = &"e_miniera"
+question = "Lei lavorava in miniera?"
+about = &"miniera"
+secret_id = &"miniera_1974"
+sensitivity = 4.0
+answer_surface = "Trent'anni. Poi l'hanno chiusa, e amen."
+teaches_surface = Array[StringName]([&"ernesto_minatore"])
+answer_half = "Dopo il '74 non è stata più la stessa. Nessuno ci voleva più scendere."
+min_rapport_half = 15.0
+teaches_half = Array[StringName]([&"incidente_74"])
+answer_truth = "Quel giorno il caposquadra ero io. Ho dato io l'ordine di scendere nella galleria nuova. Siamo scesi in sette. Risaliti in sei."
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"ernesto_caposquadra", &"incidente_74"])
+lie = "L'incidente? Ero di riposo, quel giorno. L'ho saputo la sera, all'osteria."
+lie_teaches = Array[StringName]([&"ernesto_dice_di_riposo", &"incidente_74"])
+
+[sub_resource type="Resource" id="Resource_e_74"]
+script = ExtResource("1_topic")
+id = &"e_74"
+question = "Cos'è successo nel '74?"
+parent_id = &"e_miniera"
+about = &"miniera"
+secret_id = &"miniera_1974"
+sensitivity = 8.0
+answer_surface = "Una frana. Succede, in miniera."
+answer_half = "Una frana nella galleria nuova. Dicevano che i puntelli erano buoni. Dicevano."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"puntelli_74"])
+answer_truth = "I puntelli li avevo segnalati io, tre giorni prima. Nessuno ha fatto niente. Nemmeno io, alla fine."
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"ernesto_sapeva_puntelli"])
+
+[sub_resource type="Resource" id="Resource_e_settimo"]
+script = ExtResource("1_topic")
+id = &"e_settimo"
+question = "Chi era quello che non è risalito?"
+parent_id = &"e_74"
+secret_id = &"miniera_1974"
+sensitivity = 6.0
+refusal = "Non mi chieda chi mancava."
+answer_half = "Si chiamava Moretti. Pietro Moretti. Aveva una nipotina, allora."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"settimo_moretti"])
+
+[sub_resource type="Resource" id="Resource_e_notte"]
+script = ExtResource("1_topic")
+id = &"e_notte"
+question = "Dove va la sera tardi, verso la miniera?"
+requires_knowledge = Array[StringName]([&"ernesto_visto_notte"])
+about = &"miniera"
+secret_id = &"miniera_1974"
+sensitivity = 15.0
+answer_surface = "A dormire, dove vuole che vada."
+answer_truth = "Porto dei fiori all'ingresso della galleria. Ogni giovedì, da cinquant'anni. Adesso lo sa."
+min_rapport_truth = 50.0
+teaches_truth = Array[StringName]([&"ernesto_fiori_miniera"])
+lie = "A fare due passi. L'aria della sera fa bene ai polmoni, dopo tanta miniera."
+lie_teaches = Array[StringName]([&"ernesto_dice_passeggiata"])
+
+[sub_resource type="Resource" id="Resource_e_nonno_giulia"]
+script = ExtResource("1_topic")
+id = &"e_nonno_giulia"
+question = "Conosceva il nonno di Giulia?"
+requires_knowledge = Array[StringName]([&"giulia_nonno_miniera"])
+about = &"giulia"
+secret_id = &"miniera_1974"
+sensitivity = 12.0
+answer_surface = "Moretti? C'erano tanti Moretti."
+answer_half = "Pietro. Un bravo ragazzo. Era nella mia squadra."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"settimo_moretti"])
+answer_truth = "L'ho mandato giù io, quel giorno. Questo a Giulia non glielo dico. E nemmeno lei, mi raccomando."
+min_rapport_truth = 60.0
+teaches_truth = Array[StringName]([&"ernesto_caposquadra"])
+
+[sub_resource type="Resource" id="Resource_e_foto"]
+script = ExtResource("1_topic")
+id = &"e_foto"
+question = "Ho trovato una foto della squadra del '74."
+requires_knowledge = Array[StringName]([&"oggetto_foto_squadra_1974"])
+secret_id = &"miniera_1974"
+sensitivity = 10.0
+answer_surface = "Dove l'ha presa? ...Quello in mezzo, col casco storto, sono io. Il ragazzo a destra è Pietro."
+teaches_surface = Array[StringName]([&"settimo_moretti"])
+answer_half = "Eravamo in sette, nella foto. Conti le facce che vede ancora in paese."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"ernesto_caposquadra_voce"])
+
+[sub_resource type="Resource" id="Resource_e_lampada"]
+script = ExtResource("1_topic")
+id = &"e_lampada"
+question = "Ottavio tiene nascosta una lampada da minatore col nome di Moretti."
+requires_knowledge = Array[StringName]([&"ottavio_lampada"])
+secret_id = &"miniera_1974"
+sensitivity = 10.0
+answer_surface = "...La lampada di Pietro. Credevo fosse rimasta sotto la frana. Ottavio non deve darla a Giulia, ha capito?"
+affection_delta = -2.0
+teaches_surface = Array[StringName]([&"lampada_moretti"])
+
+[sub_resource type="Resource" id="Resource_e_bugia"]
+script = ExtResource("1_topic")
+id = &"e_bugia"
+question = "Lei mi ha detto che era di riposo, nel '74. Ma il caposquadra era lei."
+requires_knowledge = Array[StringName]([&"ernesto_dice_di_riposo", &"ernesto_caposquadra_voce"])
+hidden_by_knowledge = Array[StringName]([&"ernesto_caposquadra"])
+secret_id = &"miniera_1974"
+sensitivity = 20.0
+answer_truth = "...Chi gliel'ha detto? Va bene. Ero io. Ho mentito perché mentire è più facile che ricordare. Contento?"
+min_rapport_truth = -100.0
+teaches_truth = Array[StringName]([&"ernesto_caposquadra"])
+affection_delta = -5.0
+trust_delta = 4.0
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_e_legno"), SubResource("Resource_e_miniera"), SubResource("Resource_e_74"), SubResource("Resource_e_settimo"), SubResource("Resource_e_notte"), SubResource("Resource_e_nonno_giulia"), SubResource("Resource_e_foto"), SubResource("Resource_e_lampada"), SubResource("Resource_e_bugia")])

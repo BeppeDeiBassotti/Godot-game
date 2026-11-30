@@ -8,6 +8,14 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Dialoghi
+- Dialoghi per argomenti con tutti e cinque gli abitanti: botta e risposta con domande che seguono la risposta, tre livelli di sincerità (superficie, mezza verità, verità) secondo fiducia e affetto, argomenti in `data/dialogue/argomenti/<npc>.tres` (PR #PRNUM).
+- Gli NPC ricordano cosa ti hanno già detto ("Gliel'ho già detto"), si spazientiscono se insisti e alla fine chiudono; rifiutano, cambiano discorso o mentono vicino ai loro segreti; le domande sospette alzano il sospetto e diventano voci ("il forestiero fa domande sulla miniera") (PR #PRNUM).
+- Il giocatore impara cose parlando e trovando oggetti (foto del '74, lettere, diario): si sbloccano domande nuove anche con altri NPC, e si possono smascherare le bugie (PR #PRNUM).
+- "Cosa pensa di…": opinioni sugli altri abitanti tratte da affetto e fiducia veri, con frasi su misura per ogni coppia (PR #PRNUM).
+- Voci: racconta quelle che hai sentito o inventane di nuove; l'NPC decide se crederci, e una bugia che arriva alla persona interessata si ritorce contro chi l'ha messa in giro (PR #PRNUM).
+- "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #PRNUM).
+
 ### Natura
 - Funghi del Piemonte: 26 specie con nome "Nome scientifico - nome comune" (porcini edulis, pinophilus, aestivalis e il rarissimo aereus, ovolo buono e malefico, tignose, psilocibe, steccherino, gallinaccio, boleto baio, tre porcinelli, grifola, laricino, mazza di tamburo, porcino malefico, chiodino e falso chiodino, trombetta dei morti, cortinario orellano, porcino amaro, colombina rossa, falso tartufo). Nascono per mese, quota, alberi ospiti, vicinanza al torrente e pascoli concimati, e marciscono dopo tre giorni (`data/natura/`, `sim/nature/`) (PR #16).
 - Mangiare funghi ha conseguenze: tossici e allucinogeni deformano la vista, i mortali (Amanita phalloides, Cortinarius orellanus) colpiscono dopo ore o giorni e uccidono; ci si risveglia malconci (PR #16).

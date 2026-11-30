@@ -22,6 +22,8 @@ var agents: Dictionary = {}
 var items := ItemRegistry.new()
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
+## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
+var player_knowledge := PlayerKnowledge.new()
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
 

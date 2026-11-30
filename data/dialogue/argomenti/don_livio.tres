@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_l_campana"]
+script = ExtResource("1_topic")
+id = &"l_campana"
+question = "La campana suona davvero da sola?"
+about = &"campana"
+secret_id = &"senza_fede"
+sensitivity = 4.0
+answer_surface = "Il Signore ha i suoi modi."
+answer_half = "Io di notte non la tocco. Questo glielo posso giurare su quello che vuole."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"campana_non_livio"])
+answer_truth = "Non è un miracolo. È il vento nel campanile rotto, o qualcuno che sale. Ma la gente ci crede, e credere aiuta."
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"campana_non_miracolo"])
+
+[sub_resource type="Resource" id="Resource_l_fede"]
+script = ExtResource("1_topic")
+id = &"l_fede"
+question = "Lei ci crede, nei miracoli?"
+parent_id = &"l_campana"
+secret_id = &"senza_fede"
+sensitivity = 10.0
+answer_surface = "Certo. È il mio mestiere, crederci."
+answer_half = "Ci credevo. Adesso... ci provo, ogni mattina."
+min_rapport_half = 35.0
+answer_truth = "Da anni non credo più a niente. Ma qui hanno bisogno di qualcuno che dica messa, e io sono qui."
+min_rapport_truth = 65.0
+teaches_truth = Array[StringName]([&"livio_senza_fede"])
+lie = "Ogni giorno di più, figliolo. Ogni giorno di più."
+lie_teaches = Array[StringName]([&"livio_dice_fede"])
+
+[sub_resource type="Resource" id="Resource_l_confessioni"]
+script = ExtResource("1_topic")
+id = &"l_confessioni"
+question = "La gente si confessa, qui?"
+answer_surface = "Poco. Ma quando lo fanno, pesa."
+answer_half = "C'è chi da cinquant'anni si porta dietro una frana sulla coscienza. Non le dico chi."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"qualcuno_colpa_74", &"incidente_74"])
+
+[sub_resource type="Resource" id="Resource_l_ernesto"]
+script = ExtResource("1_topic")
+id = &"l_ernesto"
+question = "Ernesto era in miniera nel '74?"
+requires_knowledge = Array[StringName]([&"incidente_74"])
+about = &"ernesto"
+answer_surface = "Ernesto c'era. C'erano tutti, allora."
+answer_half = "Guidava lui la squadra. Lo sanno i vecchi; gli altri hanno scelto di dimenticarlo."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"ernesto_caposquadra_voce"])
+
+[sub_resource type="Resource" id="Resource_l_diario"]
+script = ExtResource("1_topic")
+id = &"l_diario"
+question = "Ho letto il suo diario."
+requires_knowledge = Array[StringName]([&"oggetto_diario_parroco"])
+secret_id = &"senza_fede"
+sensitivity = 25.0
+answer_truth = "...Allora sa. Non ci credo più, a niente. Ma la prego: lasci al paese la sua campana e i suoi miracoli. Sono tutto quello che hanno."
+min_rapport_truth = -100.0
+teaches_truth = Array[StringName]([&"livio_senza_fede"])
+affection_delta = -4.0
+trust_delta = 3.0
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_l_campana"), SubResource("Resource_l_fede"), SubResource("Resource_l_confessioni"), SubResource("Resource_l_ernesto"), SubResource("Resource_l_diario")])

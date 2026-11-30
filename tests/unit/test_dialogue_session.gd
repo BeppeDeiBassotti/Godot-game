@@ -87,15 +87,6 @@ func test_sleeping_npc_only_offers_leave_alone() -> void:
 	assert_eq(ids, [&"lascia_stare"] as Array[StringName], "scelte con l'NPC che dorme")
 
 
-func test_personal_question_needs_affection() -> void:
-	var s := _start()
-	assert_eq(_choice(s, &"personale"), null, "da sconosciuti non si fanno domande personali")
-	mind.relationship_with(AgentState.PLAYER_ID).affection = 30.0
-	assert_not_null(_choice(s, &"personale"), "con un po' di affetto sì")
-	var text := s.choose(_choice(s, &"personale"), ctx, ctx.rng)
-	assert_true(text != "...", "risponde con una confidenza: %s" % text)
-
-
 func test_insult_hurts_and_is_remembered() -> void:
 	var s := _start()
 	s.take_facts()

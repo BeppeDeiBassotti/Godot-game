@@ -5,3 +5,5 @@ extends Resource
 ## potrà averne uno suo che si aggiunge, come per i frasari.
 
 @export var choices: Array[DialogueChoice] = []
+## Voci che il giocatore può inventare su qualcuno (vedi RumorTemplate).
+@export var invented_rumors: Array[RumorTemplate] = []

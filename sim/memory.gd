@@ -13,6 +13,8 @@ var place: StringName
 var game_time: float = 0.0       # ore di gioco totali (vedi GameTime)
 var source: Source = Source.SEEN
 var heard_from: StringName = &""
+## Chi ha messo in giro il fatto per primo (il testimone o chi l'ha inventato).
+var origin: StringName = &""
 var reliability: float = 1.0     # 0..1
 var emotional_weight: float = 0.0  # -100..100
 var salience: float = 1.0        # decade nel tempo
@@ -39,6 +41,7 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 	copy.is_true = is_true
 	copy.source = Source.HEARD
 	copy.heard_from = by
+	copy.origin = origin if origin != &"" else by
 	copy.reliability = reliability * 0.8
 	copy.salience = 1.0
 	copy.times_retold = times_retold + 1
