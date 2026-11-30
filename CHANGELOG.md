@@ -17,6 +17,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
 ### Strumenti
+- Riordino, senza novità nel gioco: i tre file più grossi sono stati spezzati. Dal personaggio escono serrature e furti (`character_locks.gd`, `character_theft.gd`), dalle mani il testo a schermo e gli effetti (`hands_hud.gd`, `hands_effects.gd`), dall'inventario la costruzione della finestra e l'aspetto delle caselle (`inventory_layout.gd`, `inventory_item_view.gd`). Nessuna funzione pubblica cambia nome, tranne `Character.game_hour()` e `start_long_action()` (prima con il trattino basso) (PR #28).
 - Schede tecniche dei prossimi sistemi, scritte prima del codice: proprietà di case, stanze e contenitori con allerta e fiducia; ostilità a gradi e combattimento (un tasto para, l'altro attacca; armi da fuoco mortali a testa e cuore); oggetti ingombranti e lancio; salvataggio. Con ordine di lavoro e dipendenze (`docs/schede/`) (PR #24).
 - Scheda del combattimento: deciso che la morte degli NPC è permanente, con soccorso (chi cade resta moribondo qualche ora e si salva se soccorso; testa e cuore uccidono subito) (PR #27).
 
