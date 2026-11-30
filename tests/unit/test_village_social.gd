@@ -19,7 +19,9 @@ func _mean_regard(minds: Dictionary) -> float:
 	return sum / (IDS.size() * (IDS.size() - 1))
 
 
-func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void:
+## Fa girare il paese per `days` giorni. `stir` (facoltativa) riceve le menti prima di
+## cominciare, per agitare le acque. Ritorna {minds, done, outcomes, start}.
+func _run(days: int, stir: Callable = Callable()) -> Dictionary:
 	var ctx := WorldContext.new()
 	ctx.rng = seeded_rng(3)
 	ctx.places = TestPlaces.village()
@@ -58,9 +60,11 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 				SocialIntentions.after_date(mind, e, minds[StringName(e["with"])], ctx.total_hours())
 				if e["outcome"] == "RESPECTED":
 					done["serate"] += 1)
+	if stir.is_valid():
+		stir.call(minds)
 	var start := _mean_regard(minds)
 	var t := GameTime.starting_at(1, 6.0)
-	while t.total_hours < 6.0 + 14 * 24.0:
+	while t.total_hours < 6.0 + days * 24.0:
 		ctx.day = t.day()
 		ctx.hour = t.hour()
 		for id in IDS:
@@ -76,18 +80,55 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 			var where: StringName = ctx.npc_places[id]
 			mind.household.update(t.hour(), where in [mind.household.house_id, StringName("letto_" + id)], mind.is_asleep())
 		t.total_hours += STEP
-	var end := _mean_regard(minds)
-	assert_true(end >= start - 2.0, "la stima media tra abitanti non scende da sola: da %.1f a %.1f" % [start, end])
-	assert_eq(done["tell_off"], 0, "nessuna sfuriata dal nulla: %s" % done)
-	assert_true(done["thank"] + done["be_with"] >= 2, "qualche grazie e qualche invito: %s" % done)
-	assert_true(done["serate"] >= 2, "e almeno una serata in due andata a buon fine: %s" % done)
-	for id in IDS:
-		var o: Dictionary = outcomes[id]
-		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
-		assert_true(o["RESPECTED"] >= total * 0.7, "%s rispetta ancora quasi sempre l'agenda: %s" % [id, o])
-	# le funzioni collegate ai segnali tengono vive le menti: si scioglie il giro
+	return {"minds": minds, "done": done, "outcomes": outcomes, "start": start}
+
+
+## Le funzioni collegate ai segnali tengono vive le menti: a fine prova si scioglie il giro.
+func _release(minds: Dictionary) -> void:
 	for mind: NpcMind in minds.values():
 		for sig: StringName in [&"talked_with", &"goal_changed", &"commitment_resolved", &"action_changed"]:
 			for c: Dictionary in mind.get_signal_connection_list(sig):
 				mind.disconnect(sig, c["callable"])
 	minds.clear()
+
+
+func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void:
+	var r := _run(14)
+	var done: Dictionary = r["done"]
+	var end := _mean_regard(r["minds"])
+	assert_true(end >= float(r["start"]) - 2.0, "la stima media tra abitanti non scende da sola: da %.1f a %.1f" % [r["start"], end])
+	assert_eq(done["tell_off"], 0, "nessuna sfuriata dal nulla: %s" % done)
+	assert_true(done["thank"] + done["be_with"] >= 2, "qualche grazie e qualche invito: %s" % done)
+	assert_true(done["serate"] >= 2, "e almeno una serata in due andata a buon fine: %s" % done)
+	for id in IDS:
+		var o: Dictionary = r["outcomes"][id]
+		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
+		assert_true(o["RESPECTED"] >= total * 0.7, "%s rispetta ancora quasi sempre l'agenda: %s" % [id, o])
+	_release(r["minds"])
+
+
+## Un torto vero (Ottavio ha insultato Rosa davanti a Giulia) mette in moto maldicenze
+## e forse una sfuriata, ma in tre settimane la cosa si spegne: non diventa una faida.
+func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
+	var r := _run(21, func(minds: Dictionary) -> void:
+		for witness: StringName in [&"rosa", &"giulia"]:
+			var m := Memory.new()
+			m.id = &"ottavio_insulted_rosa_1"
+			m.subject = &"ottavio"
+			m.verb = &"insulted"
+			m.object = &"rosa"
+			m.place = &"osteria"
+			m.game_time = 6.0
+			m.emotional_weight = -60.0
+			(minds[witness] as NpcMind).memory.add(m)
+		(minds[&"rosa"] as NpcMind).relationship_with(&"ottavio").adjust(-30.0, -10.0))
+	var minds: Dictionary = r["minds"]
+	var done: Dictionary = r["done"]
+	assert_true(done["tell_off"] <= 2, "al massimo un paio di sfuriate, non una al giorno: %s" % done)
+	for id in IDS:
+		var mind: NpcMind = minds[id]
+		for kind: StringName in [Intention.TELL_OFF, Intention.BADMOUTH]:
+			assert_true(mind.intentions.of_kind(kind).is_empty(), "dopo tre settimane %s non ha più conti aperti: %s" % [id, SocialIntentions.lines(mind, {})])
+	var end := _mean_regard(minds)
+	assert_true(end >= float(r["start"]) - 4.0, "e il paese non si è guastato: stima media da %.1f a %.1f" % [r["start"], end])
+	_release(minds)

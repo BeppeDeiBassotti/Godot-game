@@ -207,6 +207,8 @@ static func _bring_what_is_missing(doer: NpcMind, other: NpcMind, now: float, it
 			if own != null:
 				Inventory.transfer(own, doer.agent.inventory, pocket, doer.npc_id, now)
 			elif def != null and items != null:
+				# TODO(milestone 5): con mestieri ed economia se lo deve procurare davvero
+				# (un passo "procurarselo" come i ripieghi degli obiettivi), non nasce dal nulla.
 				Inventory.transfer(items.create(def, other.npc_id), null, pocket, doer.npc_id, now)
 		if pocket.count(step.needs_item) >= step.needs_count:
 			other.goals.item_arrived(other.agenda, g)
