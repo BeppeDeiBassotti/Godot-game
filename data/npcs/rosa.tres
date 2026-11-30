@@ -390,8 +390,7 @@ fail_mood = -4.0
 about_mood = 6.0
 about_verb = &"visited"
 auto = true
-remembers_verb = &"comforted"
-remembers_me = true
+intention = &"thank"
 
 [sub_resource type="Resource" id="Resource_t5quq"]
 script = ExtResource("9_awi5e")
@@ -416,9 +415,7 @@ about_mood = -6.0
 about_verb = &"told_off"
 vents = true
 auto = true
-min_trait = &"impulsivity"
-min_trait_value = 55.0
-resents_below = -25.0
+intention = &"tell_off"
 cooldown_days = 5
 
 [sub_resource type="Resource" id="Resource_qp160"]

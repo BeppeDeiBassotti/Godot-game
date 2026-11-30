@@ -60,6 +60,10 @@ extends Resource
 ## persona di cui parla l'obiettivo. 0 = non conta. Guarda solo gli abitanti: il giocatore
 ## non ha una casa dove andare a cercarlo, con lui il rancore passa dal dialogo (GrudgeTalk).
 @export var resents_below: float = 0.0
+## Serve un'intenzione sociale di questo tipo (Intention.THANK, TELL_OFF...) verso un
+## abitante: è la persona di cui parla l'obiettivo, e a obiettivo riuscito l'intenzione
+## è realizzata (SocialIntentions.done). Vuoto = non conta.
+@export var intention: StringName = &""
 ## Se > 0: nasce quando nello stesso luogo c'è qualcuno con l'umore sotto questa
 ## soglia. L'obiettivo parla di lui (Goal.about, "{chi}" nei testi).
 @export var sees_sad_below: float = 0.0

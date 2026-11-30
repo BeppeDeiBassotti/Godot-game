@@ -166,19 +166,20 @@ static func auto_goal(id: StringName, label: String, steps: Array[GoalStep], dea
 	return g
 
 
-## Quello che ogni abitante fa per via dei rapporti (docs/schede/07_ricordi_e_scelte.md):
-## ricambia la visita a chi gli è stato vicino e, se è impulsivo, va a dirne quattro
-## a chi non sopporta. Il luogo della visita lo dice la voce d'agenda (casa dell'altro).
+## Quello che ogni abitante fa per via dei rapporti: le visite che nascono dalle sue
+## intenzioni sociali (docs/schede/08_intenzioni_sociali.md). Ricambia chi gli è stato
+## vicino (Intention.THANK) e, se è impulsivo, va a dirne quattro a chi non sopporta
+## (Intention.TELL_OFF). Il luogo della visita lo dice la voce d'agenda (casa dell'altro).
 static func social(d: NpcDefinition) -> void:
 	d.actions.append(act(T, &"visita", "Passare a trovare qualcuno", &"parlare", &"", 0.75, 0.0, {&"socialita": 15.0, &"scopo": 8.0}, [], []))
 	var thanks := _daily(step("Passare da {chi}", &"visita", 0.75, 15.0, 19.0, 0.75))
 	thanks.at_about_home = true
 	d.goals.append(auto_goal(&"ricambiare", "Ricambiare {chi}", [thanks], 4, 0.5,
-		{"remembers_verb": &"comforted", "remembers_me": true, "cooldown_days": 7, "about_mood": 6.0, "about_verb": &"visited", "reward_mood": 8.0, "fail_mood": -4.0}))
+		{"intention": Intention.THANK, "cooldown_days": 7, "about_mood": 6.0, "about_verb": &"visited", "reward_mood": 8.0, "fail_mood": -4.0}))
 	var row := _daily(step("Dirne quattro a {chi}", &"visita", 0.5, 10.0, 19.0, 0.5))
 	row.at_about_home = true
 	d.goals.append(auto_goal(&"dirlo_in_faccia", "Dirlo in faccia a {chi}", [row], 3, 0.6,
-		{"resents_below": -25.0, "min_trait": &"impulsivity", "min_trait_value": 55.0, "cooldown_days": 5, "about_mood": -6.0, "about_verb": &"told_off", "vents": true, "reward_mood": 6.0, "fail_mood": -4.0}))
+		{"intention": Intention.TELL_OFF, "cooldown_days": 5, "about_mood": -6.0, "about_verb": &"told_off", "vents": true, "reward_mood": 6.0, "fail_mood": -4.0}))
 
 
 ## Un favore che il giocatore può chiedere: se l'NPC dice di sì diventa un suo
