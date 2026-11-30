@@ -2,22 +2,25 @@ class_name DialogueBox
 extends CanvasLayer
 ## Finestra di dialogo con un NPC, in stile gioco di ruolo: il giocatore si
 ## ferma e guarda l'NPC, in basso compaiono il nome, la battuta dell'NPC e le
-## risposte numerate. Si sceglie col mouse o coi tasti 1–9; Esc chiude.
+## righe numerate (argomenti, chiacchiere, opinioni, voci). Si sceglie col
+## mouse o coi tasti 1–9; Esc chiude.
 ##
-## Qui c'è solo la presentazione: la conversazione è DialogueSession (sim/),
-## le risposte possibili sono in data/dialogue/scelte_base.tres.
+## Qui c'è solo la presentazione: la conversazione è DialogueSession (sim/);
+## le chiacchiere e le voci inventabili sono in data/dialogue/scelte_base.tres,
+## gli argomenti di ogni NPC in data/dialogue/argomenti/<npc>.tres.
 
 const SCENE_PATH := "res://ui/dialogue_box.tscn"
 const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
-## Caratteri al secondo con cui compare la battuta dell'NPC.
-const TYPE_SPEED := 70.0
+## Caratteri al secondo con cui compare la battuta dell'NPC (valore in data/feeling/giocatore.tres).
+var type_speed: float = FeelParams.load_default().dialogue_type_speed
 ## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
 const MAX_DISTANCE := 4.0
 
 var session: DialogueSession
 var npc: Node3D
 var player: Node3D
-var _choices: Array[DialogueChoice] = []
+var _choices: Array[DialogueOption] = []
+var _learned_shown := 0
 var _typing := false
 
 @onready var root: Control = $Root
@@ -53,7 +56,8 @@ func start(p_npc: Node3D, p_player: Node3D) -> void:
 	npc = p_npc
 	player = p_player
 	var mind: NpcMind = npc.mind
-	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names())
+	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge)
+	_learned_shown = 0
 	_report_facts()
 	if player.has_method("lock_controls"):
 		player.lock_controls(&"dialogo", true)
@@ -86,9 +90,12 @@ func choose(index: int) -> void:
 		return
 	if index < 0 or index >= _choices.size():
 		return
-	session.choose(_choices[index], WorldState.make_context(), WorldState.rng)
+	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
 	_report_facts()
-	_show_line()
+	if spoke:
+		_show_line()
+	else:
+		_show_choices()  # si è solo passati a un altro elenco
 
 
 func _process(delta: float) -> void:
@@ -102,7 +109,7 @@ func _process(delta: float) -> void:
 		player.face_point(npc.head_position())
 	if _typing:
 		var total := line_label.get_total_character_count()
-		line_label.visible_characters = mini(total, line_label.visible_characters + maxi(1, int(TYPE_SPEED * delta)))
+		line_label.visible_characters = mini(total, line_label.visible_characters + maxi(1, int(type_speed * delta)))
 		if line_label.visible_characters >= total:
 			_finish_typing()
 
@@ -154,10 +161,17 @@ func _finish_typing() -> void:
 		return
 	_typing = false
 	line_label.visible_characters = -1
-	_choices = session.available_choices()
+	_show_choices()
+
+
+func _show_choices() -> void:
+	for c in choices_box.get_children():
+		choices_box.remove_child(c)
+		c.queue_free()
+	_choices = session.options()
 	var labels: PackedStringArray = []
 	for c in _choices:
-		labels.append(PlayerTalk.fill(c.text, session.mind, WorldState.make_context().hour))
+		labels.append(PlayerTalk.fill(c.label, session.mind, WorldState.make_context().hour))
 	if session.over or labels.is_empty():
 		labels = ["(Fine)"]
 		session.over = true
@@ -172,7 +186,11 @@ func _finish_typing() -> void:
 		b.add_theme_color_override(&"font_hover_color", Color(1.0, 0.85, 0.45))
 		b.pressed.connect(choose.bind(i))
 		choices_box.add_child(b)
-	hint_label.text = "1–%d o clic: rispondi · Esc: chiudi" % labels.size()
+	var hint := "1–%d o clic: rispondi · Esc: chiudi" % labels.size()
+	if session.learned.size() > _learned_shown:
+		_learned_shown = session.learned.size()
+		hint = "Hai scoperto qualcosa di nuovo  ·  " + hint
+	hint_label.text = hint
 
 
 func _report_facts() -> void:

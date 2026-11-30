@@ -3,11 +3,22 @@ extends RefCounted
 ## Cosa pensa un NPC di un altro personaggio (giocatore compreso).
 ## Asimmetrica: Rosa->Ernesto è diversa da Ernesto->Rosa.
 
+## Punti di sospetto persi per ora di gioco.
+const SUSPICION_DECAY_PER_HOUR := 2.0
+
 var affection: float = 0.0   # -100..100: mi piace / non mi piace
 var trust: float = 0.0       # -100..100: credo a quello che dice
+## 0..100: quanto sospetta di questo personaggio (domande troppo vicine ai
+## suoi segreti, bugie scoperte). Scende da solo col tempo.
+var suspicion: float = 0.0
 var tags: Array[StringName] = []  # &"owes_me_a_favor", &"lied_to_me", &"knows_my_secret"
 var baseline_affection: float = 0.0
 var baseline_trust: float = 0.0
+## Ostilità a gradi (Hostility.Level) e ore che mancano prima che scenda di un grado.
+var hostility: int = 0
+var hostility_hours_left: float = 0.0
+## Quante volte ti ha scoperto a rubargli qualcosa.
+var thefts_seen: int = 0
 
 
 static func create(start_affection: float, start_trust: float) -> Relationship:
@@ -24,10 +35,24 @@ func adjust(d_affection: float, d_trust: float) -> void:
 	trust = clampf(trust + d_trust, -100.0, 100.0)
 
 
+## Come adjust(), ma lascia il segno: anche i valori di base si spostano di
+## metà del cambiamento, così il ritorno lento non cancella tutto. Per le cose
+## che contano (confidenze, insulti, bugie scoperte).
+func adjust_lasting(d_affection: float, d_trust: float) -> void:
+	adjust(d_affection, d_trust)
+	baseline_affection = clampf(baseline_affection + d_affection * 0.5, -100.0, 100.0)
+	baseline_trust = clampf(baseline_trust + d_trust * 0.5, -100.0, 100.0)
+
+
 ## Lento ritorno verso i valori di base se non succede niente.
 func drift_to_baseline(delta_hours: float, rate_per_hour: float = 0.5) -> void:
 	affection = move_toward(affection, baseline_affection, rate_per_hour * delta_hours)
 	trust = move_toward(trust, baseline_trust, rate_per_hour * delta_hours)
+	suspicion = move_toward(suspicion, 0.0, SUSPICION_DECAY_PER_HOUR * delta_hours)
+
+
+func add_suspicion(amount: float) -> void:
+	suspicion = clampf(suspicion + amount, 0.0, 100.0)
 
 
 func has_tag(tag: StringName) -> bool:

@@ -212,8 +212,8 @@ def cartello() -> tuple[Mesh, Mesh]:
 	for x in (-0.55, 0.55):
 		m.box((x - 0.04, 0, -0.04), (x + 0.04, 2.2, 0.04), "ferro")
 	m.box((-0.75, 1.5, -0.03), (0.75, 2.1, 0.0), "bianco")
-	m.box((-0.72, 1.53, 0.0), (0.72, 2.07, 0.005), "nero")
-	m.box((-0.7, 1.55, 0.005), (0.7, 2.05, 0.01), "bianco")
+	m.box((-0.72, 1.53, 0.0), (0.72, 2.07, 0.015), "nero")
+	m.box((-0.7, 1.55, 0.015), (0.7, 2.05, 0.03), "bianco")
 	c.box((-0.6, 0, -0.05), (0.6, 2.2, 0.05), "ferro")
 	return m, c
 
@@ -351,7 +351,7 @@ def faggio(height: float, seed: int) -> Mesh:
 
 
 def castagno(height: float, seed: int) -> Mesh:
-	return latifoglia(height, seed, "corteccia", ("castagno", "castagno_scuro"), height * 0.42, 6, _ricci)
+	return latifoglia(height, seed, "corteccia", ("castagno", "castagno_scuro"), height * 0.42, 6)
 
 
 def quercia(height: float, seed: int) -> Mesh:

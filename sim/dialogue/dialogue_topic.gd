@@ -1,0 +1,93 @@
+class_name DialogueTopic
+extends Resource
+## Un argomento di conversazione: una domanda del giocatore e le risposte
+## dell'NPC, a tre livelli di sincerità (superficie, mezza verità, verità).
+## Gli argomenti sono dati (data/dialogue/argomenti/<npc>.tres): per
+## aggiungerne uno non serve codice.
+##
+## Botta e risposta: un argomento con `parent_id` compare come domanda
+## successiva solo dopo che l'NPC ha risposto all'argomento padre.
+## Sblocchi: `requires_knowledge` elenca cose che il giocatore deve sapere
+## (PlayerKnowledge), `teaches_*` quelle che impara dalla risposta.
+##
+## Quanto l'NPC si apre dipende dall'intesa col giocatore
+## (fiducia + metà dell'affetto, vedi DialogueSession.rapport()).
+
+@export var id: StringName
+## Cosa chiede il giocatore. Segnaposto: {npc}.
+@export var question: String
+## Argomento a cui questo segue (&"" = domanda principale).
+@export var parent_id: StringName = &""
+## Cose che il giocatore deve sapere perché la domanda compaia.
+@export var requires_knowledge: Array[StringName] = []
+## Se il giocatore sa già una di queste cose la domanda non compare più.
+@export var hidden_by_knowledge: Array[StringName] = []
+
+@export_group("Risposte")
+## Livello 1: quello che dice a tutti.
+@export_multiline var answer_surface: String
+@export var min_rapport_surface: float = -100.0
+## Livello 2: una mezza verità, a chi gli sta simpatico (vuoto = non c'è).
+@export_multiline var answer_half: String
+@export var min_rapport_half: float = 20.0
+## Livello 3: la verità, solo a chi si fida (vuoto = non c'è).
+@export_multiline var answer_truth: String
+@export var min_rapport_truth: float = 50.0
+## Cosa dice quando non vuole rispondere affatto (vuoto = frase "rifiuto" del frasario).
+@export_multiline var refusal: String
+@export_group("")
+
+@export_group("Cosa impara il giocatore")
+@export var teaches_surface: Array[StringName] = []
+@export var teaches_half: Array[StringName] = []
+@export var teaches_truth: Array[StringName] = []
+@export_group("")
+
+@export_group("Segreti e bugie")
+## Il segreto dell'NPC a cui l'argomento si avvicina (&"" = nessuno).
+## Chiederne alza il sospetto; dire la verità espone il segreto.
+@export var secret_id: StringName = &""
+## Sospetto in più a ogni domanda (0..100).
+@export var sensitivity: float = 0.0
+## Al posto della verità può dire questa bugia (vuoto = non mente mai).
+@export_multiline var lie: String
+## Cosa "impara" il giocatore dalla bugia (un fatto falso, utile per smascherarla).
+@export var lie_teaches: Array[StringName] = []
+@export_group("")
+
+@export_group("Effetti")
+## Effetto sulla relazione quando l'NPC risponde (gli aumenti rispettano il
+## tempo di attesa dell'affetto, le diminuzioni valgono sempre).
+@export var affection_delta: float = 0.0
+@export var trust_delta: float = 0.0
+## Di cosa si parla, per i ricordi e le voci: "il forestiero fa domande su <about>".
+@export var about: StringName = &""
+@export_group("")
+
+
+## Il testo del livello `level` (1..3), "" se manca.
+func answer(level: int) -> String:
+	match level:
+		1: return answer_surface
+		2: return answer_half
+		3: return answer_truth
+	return ""
+
+
+## Il livello più alto che l'NPC concede con questa intesa (0 = nessuno).
+func level_for(rapport: float) -> int:
+	if answer_truth != "" and rapport >= min_rapport_truth:
+		return 3
+	if answer_half != "" and rapport >= min_rapport_half:
+		return 2
+	if answer_surface != "" and rapport >= min_rapport_surface:
+		return 1
+	return 0
+
+
+func teaches(level: int) -> Array[StringName]:
+	match level:
+		1: return teaches_surface
+		2: return teaches_half
+		3: return teaches_truth
+	return []

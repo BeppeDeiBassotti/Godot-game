@@ -22,11 +22,27 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 		var distortion := BASE_DISTORTION * (0.5 + speaker.personality.impulsivity / 100.0)
 		var heard := m.retold(speaker.npc_id, distortion, rng)
 		# La fiducia nella fonte pesa sull'affidabilità percepita.
-		var trust := listener.relationship_with(speaker.npc_id).trust
+		var trust := listener.trust_for(speaker.npc_id)
 		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
 		listener.memory.add(heard)
+		react_to_rumor_about_self(listener, heard)
 		return heard
 	return null
+
+
+## Chi sente una voce falsa su di sé sa che è falsa: se la prende con chi
+## l'ha messa in giro (se si sa) e un po' con chi gliel'ha raccontata.
+## Restituisce true se la voce era una bugia su di lui.
+static func react_to_rumor_about_self(listener: NpcMind, heard: Memory) -> bool:
+	if heard.subject != listener.npc_id or heard.is_true:
+		return false
+	if heard.origin != &"" and heard.origin != listener.npc_id:
+		var r := listener.relationship_with(heard.origin)
+		r.adjust(-15.0, -20.0)
+		r.add_tag(&"lied_about_me")
+	if heard.heard_from != &"" and heard.heard_from != heard.origin:
+		listener.relationship_with(heard.heard_from).adjust(-3.0, 0.0)
+	return true
 
 
 ## Una chiacchierata: ognuno può raccontare qualcosa all'altro.

@@ -22,6 +22,8 @@ var agents: Dictionary = {}
 var items := ItemRegistry.new()
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
+## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
+var player_knowledge := PlayerKnowledge.new()
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
 
@@ -103,6 +105,12 @@ func make_noise(pos: Vector3, radius: float, kind: StringName, fact: Memory = nu
 		RumorBus.report(fact, witnesses)
 
 
+## Il luogo in cui si trova chi sta in `pos` (R9: dalla posizione, vedi PlaceLocator).
+## `preferred` è il luogo dove sta andando, che vince se è entro `radius`.
+func place_at(pos: Vector3, radius: float, preferred: StringName = &"") -> StringName:
+	return PlaceLocator.place_at(pos, places, radius, preferred)
+
+
 func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 	npc_places[npc_id] = place_id
 
@@ -158,6 +166,7 @@ func _process(delta: float) -> void:
 		minds[npc_id].tick(delta_hours, make_context())
 		_update_household(minds[npc_id])
 		_check_missing_keys(minds[npc_id])
+		_check_stolen_items(minds[npc_id])
 
 
 ## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.
@@ -167,6 +176,39 @@ func _check_missing_keys(mind: NpcMind) -> void:
 	for key in LockRules.newly_noticed(missing, at_home, mind.noticed_missing_keys):
 		var fact := RumorBus.make_fact(mind.npc_id, &"missing_key", key.item_id, mind.home_place, -30.0)
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+
+
+## Un NPC si accorge, ore dopo, che gli manca qualcosa dalle tasche (TheftRules).
+## Se aveva un sospetto, il ricordo ha il nome del sospettato; altrimenti "qualcuno".
+func _check_stolen_items(mind: NpcMind) -> void:
+	for rec in TheftRules.newly_noticed(mind, GameClock.time.total_hours):
+		var suspect: StringName = rec["suspect"]
+		var fact := RumorBus.make_fact(suspect if suspect != &"" else &"qualcuno", &"missing_item", rec["item"], npc_places.get(mind.npc_id, &""), -25.0)
+		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+
+
+## La casa di `owner_id` (null se non ne ha o se &"").
+func household_of(owner_id: StringName) -> Household:
+	if owner_id == &"":
+		return null
+	for h: Household in households.values():
+		if h.owner_id == owner_id:
+			return h
+	return null
+
+
+## L'NPC che si è accorto di più di `target_id` e quanto: {mind, awareness}
+## (vuoto se nessuno). Serve all'indicatore "visto/nascosto".
+func strongest_awareness_of(target_id: StringName) -> Dictionary:
+	var best := {}
+	for mind: NpcMind in minds.values():
+		var aw: Awareness = mind.awareness.get(target_id)
+		if aw == null:
+			continue
+		var score := aw.level + (1.0 if aw.detected else 0.0)
+		if best.is_empty() or score > best["score"]:
+			best = {"mind": mind, "awareness": aw, "score": score}
+	return best
 
 
 # --- Indicatori del paese (vedi GDD, "Stati del paese") ---

@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_r_paese"]
+script = ExtResource("1_topic")
+id = &"r_paese"
+question = "Chi c'è in paese?"
+answer_surface = "Cinque anime e una capra. Ernesto, il minatore. Don Livio. Giulia, tornata da Milano. Ottavio con le sue bestie. E io, che li sfamo tutti."
+teaches_surface = Array[StringName]([&"conosce_paese"])
+answer_half = "E ognuno ha le sue storie, eh. Ernesto per esempio la notte esce. Lo dice Ottavio, che vede tutto dalla stalla."
+min_rapport_half = 10.0
+teaches_half = Array[StringName]([&"ernesto_visto_notte"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_r_osteria"]
+script = ExtResource("1_topic")
+id = &"r_osteria"
+question = "Da quanto ha l'osteria?"
+about = &"osteria"
+secret_id = &"posta_aperta"
+sensitivity = 4.0
+answer_surface = "Trentadue anni. Prima era di mia madre, e prima ancora di sua madre."
+answer_half = "Tra noi: non so quanto la terrò ancora. I conti non tornano, d'inverno qui non passa nessuno."
+min_rapport_half = 15.0
+teaches_half = Array[StringName]([&"rosa_conti"])
+answer_truth = "C'è una società di Torino che vuole comprarla. Vogliono riaprire la miniera per i turisti, con le visite guidate. Non lo dica a Ernesto, gli verrebbe un colpo."
+min_rapport_truth = 50.0
+teaches_truth = Array[StringName]([&"rosa_vende", &"miniera_turistica"])
+lie = "Me la terrò finché campo, l'osteria. E poi la lascio alla capra di Ottavio."
+lie_teaches = Array[StringName]([&"rosa_dice_non_vende"])
+
+[sub_resource type="Resource" id="Resource_r_74"]
+script = ExtResource("1_topic")
+id = &"r_74"
+question = "Cosa sa dell'incidente in miniera?"
+requires_knowledge = Array[StringName]([&"incidente_74"])
+about = &"miniera"
+answer_surface = "Brutta storia, il '74. Sono scesi in sette, risaliti in sei."
+answer_half = "Si dice che il caposquadra fosse Ernesto. Ma io non le ho detto niente, eh."
+min_rapport_half = 10.0
+teaches_half = Array[StringName]([&"ernesto_caposquadra_voce"])
+
+[sub_resource type="Resource" id="Resource_r_giulia"]
+script = ExtResource("1_topic")
+id = &"r_giulia"
+question = "Perché Giulia è tornata?"
+requires_knowledge = Array[StringName]([&"conosce_paese"])
+about = &"giulia"
+answer_surface = "Dice per lavoro. Lavora da casa, col computer."
+answer_half = "A Milano l'hanno lasciata a casa, lo so per certo. Non mi chieda come lo so."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"giulia_senza_lavoro"])
+
+[sub_resource type="Resource" id="Resource_r_posta"]
+script = ExtResource("1_topic")
+id = &"r_posta"
+question = "È lei che smista la posta?"
+about = &"posta"
+secret_id = &"posta_aperta"
+sensitivity = 10.0
+answer_surface = "Sì, il postino la lascia all'osteria e la smisto io. Servizio pubblico!"
+answer_half = "Una lettera ogni tanto la guardo controluce. Chi non lo farebbe?"
+min_rapport_half = 40.0
+teaches_half = Array[StringName]([&"rosa_legge_posta"])
+answer_truth = "Le apro col vapore della moka e le richiudo. Così so sempre tutto prima di tutti. È il mio unico vizio."
+min_rapport_truth = 70.0
+teaches_truth = Array[StringName]([&"rosa_apre_posta"])
+lie = "Ma per chi mi ha presa? La posta è sacra."
+lie_teaches = Array[StringName]([&"rosa_dice_posta_sacra"])
+
+[sub_resource type="Resource" id="Resource_r_offerta"]
+script = ExtResource("1_topic")
+id = &"r_offerta"
+question = "Ho visto l'offerta della società di Torino."
+requires_knowledge = Array[StringName]([&"oggetto_offerta_societa"])
+secret_id = &"posta_aperta"
+sensitivity = 15.0
+answer_surface = "Ah. Ecco. Senta, sono affari miei. Non lo dica a nessuno, e soprattutto non a Ernesto. Le offro da bere, d'accordo?"
+teaches_surface = Array[StringName]([&"rosa_vende", &"miniera_turistica"])
+affection_delta = -3.0
+trust_delta = 3.0
+
+[sub_resource type="Resource" id="Resource_r_lettere"]
+script = ExtResource("1_topic")
+id = &"r_lettere"
+question = "Ho trovato delle lettere non sue, a casa sua."
+requires_knowledge = Array[StringName]([&"oggetto_lettere_altrui"])
+secret_id = &"posta_aperta"
+sensitivity = 25.0
+answer_truth = "...Va bene, mi ha presa. Le leggo. Tutte. Ma chi le dice che non è meglio così? Io so chi sta male prima ancora che lo sappia lui."
+min_rapport_truth = -100.0
+teaches_truth = Array[StringName]([&"rosa_apre_posta"])
+affection_delta = -6.0
+trust_delta = 2.0
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_r_paese"), SubResource("Resource_r_osteria"), SubResource("Resource_r_74"), SubResource("Resource_r_giulia"), SubResource("Resource_r_posta"), SubResource("Resource_r_offerta"), SubResource("Resource_r_lettere")])

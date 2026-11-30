@@ -8,6 +8,32 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- Feeling dei comandi: tutti i valori (velocità, scatto e frenata, salto, mouse, camera, velocità del testo nei dialoghi, velocità delle azioni) in un unico file, `data/feeling/giocatore.tres`, da ritoccare dall'editor. Nuovi: frenata più decisa, controllo in aria, salto con tolleranza sul bordo e prima di atterrare, oscillazione della camera camminando, abbassamento all'atterraggio, campo visivo più largo correndo, accovacciarsi più rapido (PR #32).
+
+### Dialoghi
+- Dialoghi per argomenti con tutti e cinque gli abitanti: botta e risposta con domande che seguono la risposta, tre livelli di sincerità (superficie, mezza verità, verità) secondo fiducia e affetto, argomenti in `data/dialogue/argomenti/<npc>.tres` (PR #26).
+- Gli NPC ricordano cosa ti hanno già detto ("Gliel'ho già detto"), si spazientiscono se insisti e alla fine chiudono; rifiutano, cambiano discorso o mentono vicino ai loro segreti; le domande sospette alzano il sospetto e diventano voci ("il forestiero fa domande sulla miniera") (PR #26).
+- Il giocatore impara cose parlando e trovando oggetti (foto del '74, lettere, diario): si sbloccano domande nuove anche con altri NPC, e si possono smascherare le bugie (PR #26).
+- "Cosa pensa di…": opinioni sugli altri abitanti tratte da affetto e fiducia veri, con frasi su misura per ogni coppia (PR #26).
+- Voci: racconta quelle che hai sentito o inventane di nuove; l'NPC decide se crederci, e una bugia che arriva alla persona interessata si ritorce contro chi l'ha messa in giro (PR #26).
+- "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
+
+### Strumenti
+- `docs/STILE.md`: guida di stile breve (palette, forme e scala low-poly, regole contro z-fighting e oggetti sospesi, luce e nebbia di giorno e di notte, interfaccia, cosa allegare a una PR visiva). Solo documento, nessun asset toccato (PR #31).
+- `docs/ARCHITETTURA.md`: nuovi debiti tecnici da chiudere prima del salvataggio (stufa, stato dei dialoghi, oggetti per terra, porte, enum) e regola "ogni classe nuova nasce salvabile" (PR #29).
+- Riordino, senza novità nel gioco: i tre file più grossi sono stati spezzati. Dal personaggio escono serrature e furti (`character_locks.gd`, `character_theft.gd`), dalle mani il testo a schermo e gli effetti (`hands_hud.gd`, `hands_effects.gd`), dall'inventario la costruzione della finestra e l'aspetto delle caselle (`inventory_layout.gd`, `inventory_item_view.gd`). Nessuna funzione pubblica cambia nome, tranne `Character.game_hour()` e `start_long_action()` (prima con il trattino basso) (PR #28).
+- Schede tecniche dei prossimi sistemi, scritte prima del codice: proprietà di case, stanze e contenitori con allerta e fiducia; ostilità a gradi e combattimento (un tasto para, l'altro attacca; armi da fuoco mortali a testa e cuore); oggetti ingombranti e lancio; salvataggio. Con ordine di lavoro e dipendenze (`docs/schede/`) (PR #24).
+- Scheda del combattimento: deciso che la morte degli NPC è permanente, con soccorso (chi cade resta moribondo qualche ora e si salva se soccorso; testa e cuore uccidono subito) (PR #27).
+
+### Percezione e furti
+- Gli NPC vedono e sentono: cono visivo con la coda dell'occhio, muri che nascondono, luce del giorno e delle lampade di casa (di notte al buio si passa inosservati), passi che si sentono (correre fa rumore, accovacciati quasi niente); chi dorme non vede e sente poco. Ogni NPC ha un misuratore di quanto si è accorto di te: sente qualcosa → si gira a guardare ("Chi c'è?"), poi ti vede (`sim/perception/`, `actors/npc/perception.gd`) (PR #23).
+- Se un NPC ti vede in casa sua lo sa finché non esci: non lo puoi sorprendere (PR #23).
+- Indicatore in alto "NASCOSTO / TI SENTONO... / VISTO" con barra, "buio" e "casa d'altri"; compare quando sei accovacciato o qualcuno ti nota (`ui/stealth_indicator.gd`) (PR #23).
+- Rubare dalle tasche degli NPC: accovacciato e non visto, E su un NPC apre le sue tasche; ogni oggetto preso è un rischio (più è sospettoso e più l'oggetto pesa, più è facile che si giri; chi dorme si accorge poco). Gli oggetti in mano non si prendono. Se si allontana le tasche si chiudono (PR #23).
+- Scoperto a rubare, l'NPC reagisce secondo il carattere: sospetto, avvertimento, ostile (ti insegue e ti minaccia, non ti parla più) o fuga (scappa gridando). Il ricordo "ha rubato" passa a chi ti vedeva e gira come voce; l'ostilità cala di un grado alla volta col tempo. Se non ti scopre, si accorge del furto ore dopo e, se sospettava di te, diventa sospettoso (PR #23).
+- Pannello F3 completo: quanto ogni NPC ti percepisce, ostilità, se sa che sei in casa, furti da notare (PR #23).
+
 ### Natura
 - Funghi del Piemonte: 26 specie con nome "Nome scientifico - nome comune" (porcini edulis, pinophilus, aestivalis e il rarissimo aereus, ovolo buono e malefico, tignose, psilocibe, steccherino, gallinaccio, boleto baio, tre porcinelli, grifola, laricino, mazza di tamburo, porcino malefico, chiodino e falso chiodino, trombetta dei morti, cortinario orellano, porcino amaro, colombina rossa, falso tartufo). Nascono per mese, quota, alberi ospiti, vicinanza al torrente e pascoli concimati, e marciscono dopo tre giorni (`data/natura/`, `sim/nature/`) (PR #16).
 - Mangiare funghi ha conseguenze: tossici e allucinogeni deformano la vista, i mortali (Amanita phalloides, Cortinarius orellanus) colpiscono dopo ore o giorni e uccidono; ci si risveglia malconci (PR #16).
@@ -17,10 +43,19 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Pannello F3 completo: mese, com'è il posto dove sei, cosa ci può nascere adesso, la tua salute (PR #16).
 
 ### Audio
+- Il gatto della piazza per ora sta zitto: il suo verso verrà rifatto (PR #20).
+- Passi più morbidi e più bassi: un tonfo sordo con un filo della superficie, senza fruscii acuti (PR #20).
 - Il gorgoglio della fontana si ferma e si libera all'uscita dal gioco: niente più avvisi di memoria nel log (PR #15).
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 
 ### Mondo
+- Attorno al paese la valle sale a pianori, gradini di 5 m con scarpate ripide, collegati da sentieri di terra a tornanti; uno porta dritto alla cascina. Torrente, zone di quota e funghi restano dove erano (`tools/modelli/terreno.py`) (PR #30).
+- La cascina e il suo recinto non sono più sospesi nel vuoto: poggiano su un pianoro, e un test controlla che nessun edificio galleggi sopra il terreno (`tests/unit/test_buildings_grounded.gd`) (PR #30).
+- Dalle cannelle della fontana cadono cubetti d'acqua (`world/getti_fontana.gd`) (PR #30).
+- Niente più cubetti verdi che galleggiano vicino ai castagni (erano i ricci, appesi nel vuoto) (PR #20).
+- Scritte sopra i personaggi più piccole (PR #20).
+- Le stufe delle case e dell'osteria si accendono con E se hai della legna (la consuma): ogni pezzo scalda per 3 ore, con la luce del fuoco e lo sportello che brilla (`world/stufa.gd`) (PR #20).
+- Porte e contenitori dicono cosa fanno sotto il mirino ("E: apri frigorifero"), non più "E: parla" (PR #20).
 - Porte vere in tutte le case: E le apre e le chiude, quelle chiuse a chiave non si aprono ("Chiusa a chiave."); gli NPC con la chiave le aprono passando e se le richiudono dietro. Osteria e chiesa restano aperte (`world/porta.gd`) (PR #19).
 - Contenitori nelle case: comodino, baule, credenza e frigorifero, già pieni di cose che raccontano chi ci abita: la chiave di scorta, lettere, fotografie, diari, soldi nascosti, la spesa (`world/contenitore.gd`, `CONTENUTI` in `genera_paese.py`) (PR #19).
 - La cantina di Ernesto nel sottoscala, chiusa a chiave: sacchi, attrezzi, macchie scure, un'impronta di mano e una botola incatenata che non si apre (PR #19).
@@ -31,6 +66,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Il paese vero nella scena di gioco al posto dei blocchi grigi (`world/paese.tscn`, generata da `tools/modelli/genera_paese.py`): valle, piazza, strade, otto edifici attorno alla fontana, luoghi degli NPC dentro le case e davanti a stalla, bosco, miniera e fermata (PR #11).
 
 ### Modelli e asset
+- Meno sfarfallii: le facce sovrapposte dei modelli (panchine, cartelli, case, fioriere) vengono separate da sole quando si generano (`lowpoly.fix_coplanar`); capelli e fronte degli NPC non si compenetrano più (PR #30).
 - Ante delle porte, botola, comodino, baule, credenza, frigorifero d'epoca; 15 ricordi raccoglibili (lettere, fotografie, diari, banconote, barattolo di monete) con una storia per ogni casa (PR #19).
 - Nuovi alberi (betulla, faggio, castagno con i ricci, quercia, pioppo), cascina, recinto del pascolo, mucca e capra (PR #13).
 - Osteria "Al Cervo" con bancone e tavolate, chiesetta con campanile e banchi, ingresso della miniera, fermata della corriera; mobili dentro le case (tavolo, panche, stufa, lavello, letto, cassapanca) (PR #11).
@@ -69,6 +105,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
 
 ### Strumenti
+- Riordino del codice, senza novità visibili nel gioco: bisogni e soddisfazione stanno ora nella parte comune a giocatore e NPC (`AgentState`), pronti per quando il giocatore avrà fame e sete (debito D1) (PR #25).
+- Il luogo di un NPC si ricava da dove si trova davvero e non da dove vuole andare (`PlaceLocator`): chi fa qualcosa in piazza risulta in piazza, e un NPC che si allontana per prendere un oggetto non torna più indietro a metà strada (debito D6) (PR #25).
+- Leggere la fiducia di un NPC verso qualcuno non crea più una relazione vuota (`NpcMind.trust_for()`, debito D8). Tabella dei debiti tecnici vuota (PR #25).
+- Il progetto passa ufficialmente a Godot 4.7.2: la CI usa la stessa versione del giocatore e si committano i file `.uid` (PR #21).
+- Controllo di avvio `tools/ci/controlla_avvio.sh`, anche nella CI: carica ogni script e scena come l'editor e fa partire il paese; fallisce se c'è un errore di script (PR #21).
 - Guida di architettura `docs/ARCHITETTURA.md`: regole R1–R13 e debiti tecnici noti (PR #6).
 - Generatore dell'omino e delle animazioni (`tools/build_character_model.gd`) e galleria delle animazioni (`tools/animation_gallery.tscn`, F6) (PR #5).
 - Registro aggiornamenti (`CHANGELOG.md`) e regola in `CLAUDE.md` per tenerlo aggiornato (PR #4).

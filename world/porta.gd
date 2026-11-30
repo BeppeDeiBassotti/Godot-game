@@ -78,6 +78,11 @@ func is_locked() -> bool:
 	return locks != null and locks.is_locked(lock_id)
 
 
+## Suggerimento sotto il mirino (ui/interaction_prompt.gd).
+func interaction_hint() -> String:
+	return "E: chiudi %s" % display_name.to_lower() if _open else "E: apri %s" % display_name.to_lower()
+
+
 ## E sulla porta: la apre o la chiude.
 func interact(by: Node) -> void:
 	if _open:

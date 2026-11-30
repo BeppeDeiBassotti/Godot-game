@@ -104,8 +104,8 @@ func _build_body(root: Node3D) -> void:
 	var head := _joint(spine, root, "Head", Vector3(0, 0.52, 0))
 	_box(head, root, "Collo", Vector3(0.1, 0.06, 0.1), Vector3(0, 0.02, 0), "skin")
 	_box(head, root, "Testa", Vector3(0.22, 0.24, 0.22), Vector3(0, 0.16, 0), "skin")
-	_box(head, root, "Capelli", Vector3(0.24, 0.07, 0.24), Vector3(0, 0.29, 0.01), "hair")
-	_box(head, root, "Nuca", Vector3(0.24, 0.16, 0.05), Vector3(0, 0.2, 0.11), "hair")
+	_box(head, root, "Capelli", Vector3(0.24, 0.07, 0.25), Vector3(0, 0.29, 0.005), "hair")
+	_box(head, root, "Nuca", Vector3(0.234, 0.16, 0.05), Vector3(0, 0.2, 0.11), "hair")
 	_box(head, root, "Naso", Vector3(0.04, 0.05, 0.05), Vector3(0, 0.14, -0.13), "skin")
 
 	for side: String in ["L", "R"]:

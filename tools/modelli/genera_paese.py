@@ -341,6 +341,23 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			if items:
 				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
 			sc.node("\n".join(lines))
+		# stufa da accendere con la legna: un corpo sopra quella del modello
+		if house.stufa is not None:
+			sx, sz = house.stufa
+			dx, dz = rot_y(th, sx, sz)
+			sid = "forma_stufa"
+			if not any(sid in sub for sub in sc.subs):
+				sc.subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\nsize = Vector3(0.66, 0.9, 0.66)\n')
+			sc.node(
+				f'[node name="stufa_{name}" type="StaticBody3D" parent="Navigazione/Contenitori"]\n'
+				f"transform = {tr(x + dx, 0.0, z + dz, th)}\n"
+				f'script = ExtResource("{sc.res("res://world/stufa.gd", "Script")}")'
+			)
+			sc.node(
+				f'[node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_{name}"]\n'
+				"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)\n"
+				f'shape = SubResource("{sid}")'
+			)
 		# vetri che brillano da fuori quando la casa ha la luce accesa (Household.lights_on)
 		if name in LUCI:
 			sc.node(
@@ -377,7 +394,7 @@ def main() -> None:
 
 	# insegna dell'osteria
 	ins = where["osteria"][3]["insegna"]
-	sc.label("Insegna", f"{nav}/Case/osteria", f"Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {ins[0]:.3f}, {ins[1] - 0.02:.3f}, {ins[2] + 0.01:.3f})", "Al Cervo", 72, 0.005, "Color(0.95, 0.85, 0.55, 1)")
+	sc.label("Insegna", f"{nav}/Case/osteria", f"Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {ins[0]:.3f}, {ins[1] - 0.02:.3f}, {ins[2] + 0.03:.3f})", "Al Cervo", 72, 0.005, "Color(0.95, 0.85, 0.55, 1)")
 
 	# --- arredo della piazza --------------------------------------------------
 	def put(kind: str, name: str, x: float, z: float, th: float = 0.0, s: float = 1.0, y: float | None = None) -> None:
@@ -414,9 +431,9 @@ def main() -> None:
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
 	# cartelli sulle due strade
 	put("cartello", "CartelloPaese", 3.4, 48.0, 0.0)
-	sc.label("NomePaese", f"{nav}/Arredo/CartelloPaese", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.02)", "PIANVECCHIO")
+	sc.label("NomePaese", f"{nav}/Arredo/CartelloPaese", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "PIANVECCHIO")
 	put("cartello", "CartelloUscita", -3.4, -45.0, math.pi)
-	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.02)", "Miniera  ·  Passo", 48)
+	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "Miniera  ·  Passo", 48)
 	# fermata della corriera, rivolta verso la strada
 	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)
 	# miniera, rivolta verso la strada che sale
@@ -493,6 +510,9 @@ def main() -> None:
 		f'[node name="Terreno" parent="{nav}" instance=ExtResource("{sc.res(P + "terreno.glb")}")]',
 		"",
 		f'[node name="Fontana" parent="{nav}" instance=ExtResource("{sc.res(M + "fontana.glb")}")]',
+		"",
+		f'[node name="Getti" type="Node3D" parent="{nav}/Fontana"]',
+		f'script = ExtResource("{sc.res("res://world/getti_fontana.gd", "Script")}")',
 		"",
 		f'[node name="Case" type="Node3D" parent="{nav}"]',
 		"",

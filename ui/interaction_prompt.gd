@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 	if target != null and target.has_method("interaction_hint"):
 		hint.text = target.interaction_hint()
 	elif target != null and target.has_method("interact"):
-		hint.text = "E: parla"
+		hint.text = "E: parla" if target.is_in_group(&"npc") else "E: usa"
 	if target != null and _player is Character:
 		var lock_text := (_player as Character).lock_hint(target)
 		if lock_text != "":

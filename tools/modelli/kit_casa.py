@@ -88,6 +88,8 @@ class House:
 		self.cellar: dict = {}
 		# contenitori apribili: {"kind", "pos" (x, y, z), "rot" (radianti attorno a Y)}
 		self.contenitori: list[dict] = []
+		# stufa a legna (x, z) da accendere (world/stufa.gd), se c'è
+		self.stufa: tuple | None = None
 		W, D, t = st.width, st.depth, st.wall_t
 		self.walls = {
 			"front": Wall((-W / 2, 0, D / 2), (1, 0, 0), (0, 0, 1), W),

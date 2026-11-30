@@ -47,6 +47,11 @@ func is_locked() -> bool:
 	return locks != null and locks.is_locked(lock_id)
 
 
+## Suggerimento sotto il mirino (ui/interaction_prompt.gd).
+func interaction_hint() -> String:
+	return "E: apri %s" % display_name.to_lower()
+
+
 func interact(by: Node) -> void:
 	if is_locked():
 		Audio.play_at(&"porta_bloccata", global_position + Vector3.UP * 0.5, -8.0, 10.0)
