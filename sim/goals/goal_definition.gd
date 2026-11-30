@@ -27,6 +27,13 @@ extends Resource
 ## Punti di umore per la persona di cui parla l'obiettivo, quando riesce (la visita
 ## di Don Livio a chi sta male). 0 = non riguarda nessuno.
 @export var about_mood: float = 0.0
+## Il ricordo che resta all'altro quando l'obiettivo riesce (vedi GoalTriggers.comfort):
+## &"comforted" per la visita a chi sta male, &"visited" per una visita ricambiata,
+## &"told_off" per chi è andato a dirgliene quattro.
+@export var about_verb: StringName = &"comforted"
+## Se vero, a obiettivo riuscito si è sfogato: il rancore verso quella persona si
+## dimezza (MindMemory.vent).
+@export var vents: bool = false
 
 @export_group("Favore chiesto dal giocatore")
 ## Come lo chiede il giocatore ("Mi terrebbe da parte un po' di verdura?"). Vuoto = non è un favore.
@@ -46,6 +53,11 @@ extends Resource
 ## Serve un ricordo fresco con questo verbo (e, se indicato, questo oggetto):
 ## aver saltato la mungitura fa venire voglia di rimettersi in pari.
 @export var remembers_verb: StringName = &""
+## Il ricordo deve riguardare lui (qualcuno l'ha fatto A LUI): per ricambiare.
+@export var remembers_me: bool = false
+## Serve qualcuno in paese che stima meno di così (MindMemory.most_resented): è la
+## persona di cui parla l'obiettivo. 0 = non conta.
+@export var resents_below: float = 0.0
 @export var remembers_object: StringName = &""
 ## Se > 0: nasce quando nello stesso luogo c'è qualcuno con l'umore sotto questa
 ## soglia. L'obiettivo parla di lui (Goal.about, "{chi}" nei testi).

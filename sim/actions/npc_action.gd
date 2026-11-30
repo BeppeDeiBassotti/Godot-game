@@ -108,8 +108,8 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 		if p.id == mind.home_place:
 			cost *= home_preference
 		else:
-			var crowd := MindMemory.place_cost(mind, ctx.people_at(p.id, mind.npc_id))
-			if crowd > 1.0:  # c'è qualcuno con cui ce l'ha: gli sembra più lontano
+			var crowd := MindMemory.place_cost(mind, ctx.people_at(p.id, mind.npc_id), p.id)
+			if crowd > 1.0:  # c'è qualcuno con cui ce l'ha, o un brutto ricordo: gli sembra più lontano
 				cost = (cost + MindMemory.DETOUR_BASE) * crowd
 		if cost < best_cost:
 			best_cost = cost

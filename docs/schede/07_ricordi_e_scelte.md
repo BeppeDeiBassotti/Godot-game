@@ -95,7 +95,7 @@ Tre strati, non un doppio conteggio: oggi alcuni fatti toccano **subito** affett
 | --- | --- | --- |
 | **M1** (fatto, PR #56) | Giudizio fresco, stima, residuo, perdono secondo il carattere, F3 | in F3 ogni NPC ha un'opinione motivata sugli altri e su di te, che cambia nei giorni |
 | **M2** (fatto, PR #57) | La stima pesa su compagnia, con chi parlare, dove andare, impegni con altri | chi ce l'ha con qualcuno lo evita; la serata delle carte cambia secondo i rapporti |
-| **M3** | Ricordi che fanno nascere obiettivi e abitudini: ricambiare, dirlo in faccia, stare in guardia a casa | visite nuove, case chiuse dopo un furto |
+| **M3** (fatto, PR #58) | Ricordi che fanno nascere obiettivi e abitudini: ricambiare, dirlo in faccia, stare in guardia a casa | visite nuove, case chiuse dopo un furto |
 | **M4** | Con il giocatore: scuse, motivo dei rifiuti, favori e porta che leggono la stima | puoi rovinare un rapporto e ricucirlo, e capisci perché |
 
 Ogni PR ha i suoi test in `tests/unit/` e ripassa `test_village_day.gd` e la prova lunga: la regola è che i rapporti cambiano la giornata **senza romperla** (gli impegni rispettati restano sopra il 70%).
