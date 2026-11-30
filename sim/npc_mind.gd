@@ -165,13 +165,13 @@ func trust_for(other_id: StringName) -> float:
 	return r.trust if r != null else 0.0
 
 
-## Il segreto con questo id, o null.
 ## La stima: affetto più il giudizio fresco che viene dai ricordi (vedi MindMemory).
 ## È quello che le scelte leggono; non crea niente.
 func regard_for(other_id: StringName) -> float:
 	return MindMemory.regard_for(self, other_id)
 
 
+## Il segreto con questo id, o null.
 func secret(secret_id: StringName) -> Secret:
 	for s in secrets:
 		if s.id == secret_id:
