@@ -45,7 +45,11 @@ Si guarda il collisore sotto i piedi: prima il metadato `superficie` (`erba`, `p
 2. Rigenera, apri Godot (importa i `.wav` nuovi) e usa `Audio.play_at(&"nome", ...)`.
 3. Un `.wav` fatto a mano o scaricato (CC0) va bene lo stesso: mettilo in `assets/audio/` con lo stesso schema di nomi.
 
+## Volumi (F10)
+
+F10 apre un pannello con quattro cursori: **Generale**, **Ambiente**, **Effetti**, **Campane** (le campane partono a metà). I valori si salvano in `user://impostazioni_audio.cfg`. I bus nascono all'avvio in `Audio`; `play_at()` ha un parametro `bus` (di norma Effetti, le campane usano `Campane`, vento/fontana/fiume `Ambiente`). Regole pure in `sim/audio/audio_settings.gd`, pannello in `ui/audio_settings_panel.gd`.
+
 ## Da fare
 
 - TODO(milestone 3): far *sentire* i suoni agli NPC (percezione: spari, passi, porte forzate) usando gli stessi eventi.
-- Suoni attutiti dentro le case, volume nelle impostazioni (quando ci sarà il menu).
+- Suoni attutiti dentro le case; il pannello volumi entrerà nel menu quando ci sarà.

@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Audio
+- Impostazioni audio: F10 apre un pannello con volume generale, ambiente, effetti e campane, salvato tra una sessione e l'altra. Le campane partono a metà volume (PR #33).
+
 ### Interazione
 - Feeling dei comandi: tutti i valori (velocità, scatto e frenata, salto, mouse, camera, velocità del testo nei dialoghi, velocità delle azioni) in un unico file, `data/feeling/giocatore.tres`, da ritoccare dall'editor. Nuovi: frenata più decisa, controllo in aria, salto con tolleranza sul bordo e prima di atterrare, oscillazione della camera camminando, abbassamento all'atterraggio, campo visivo più largo correndo, accovacciarsi più rapido (PR #32).
 
