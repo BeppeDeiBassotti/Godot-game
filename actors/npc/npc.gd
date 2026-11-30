@@ -56,6 +56,9 @@ func _ready() -> void:
 	WorldState.register_npc(mind)
 	WorldState.theft_witnessed.connect(_on_theft_witnessed)
 	WorldState.thing_missed.connect(_on_thing_missed)
+	WorldState.door_knocked.connect(_on_door_knocked)
+	WorldState.intruder_found.connect(_on_intruder_found)
+	door_visit = NpcDoorVisit.new(self)
 	_mood = MoodBubble.new()
 	_mood.name = "Umore"
 	_mood.position = Vector3(0, label.position.y + 0.3, 0)
@@ -66,6 +69,8 @@ func _ready() -> void:
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 
+## Va ad aprire la porta quando bussano (actors/npc/npc_door_visit.gd).
+var door_visit: NpcDoorVisit
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
 ## Nuvoletta dell'umore sopra il nome (ui/mood_bubble.gd).
@@ -93,6 +98,8 @@ func _think(delta: float) -> void:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
 		else:
 			_face(conversation_partner.global_position, delta)
+		return
+	if door_visit.update(delta):
 		return
 	if _react_to_player(delta):
 		return
@@ -243,6 +250,32 @@ func _on_theft_witnessed(thief_id: StringName, _victim_id: StringName, witnesses
 		_react_to_theft(thief_id)
 
 
+## Bussano alla porta di casa sua: se è in casa e sveglio va ad aprire.
+func _on_door_knocked(owner_id: StringName, visitor_id: StringName, door: Door, visitor: Node3D) -> void:
+	if owner_id != mind.npc_id or door_visit.is_active():
+		return
+	var here: PlaceInfo = WorldState.places.get(WorldState.npc_places.get(mind.npc_id, &""))
+	var at_home := here != null and here.owner_id == mind.npc_id
+	if VisitRules.comes_to_door(mind, visitor_id, at_home):
+		_say(_line_for(&"porta_chiede", VisitRules.LINES[&"porta_chiede"]))
+		door_visit.start(door, visitor)
+
+
+## Risposta data sulla soglia (DialogueBox, "Posso entrare?").
+func door_answered(let_in: bool) -> void:
+	door_visit.answered(let_in)
+
+
+## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,
+## altrimenti si allarma (VisitRules.on_intruder).
+func _on_intruder_found(owner_id: StringName, _intruder_id: StringName, reaction: int) -> void:
+	if owner_id != mind.npc_id or reaction == VisitRules.Intrusion.GUEST:
+		return
+	var situation := &"intruso" if reaction == VisitRules.Intrusion.ALARMED else &"intruso_amico"
+	_say(_line_for(situation, VisitRules.LINES[situation]))
+	_react_say_left = REACT_SAY_SECONDS
+
+
 func _name_of(id: StringName) -> String:
 	var other: NpcMind = WorldState.minds.get(id)
 	return other.display_name if other != null else MemoryText.name_of(id, {})
@@ -364,6 +397,7 @@ func begin_conversation(partner: Node3D) -> void:
 
 func end_conversation() -> void:
 	conversation_partner = null
+	door_visit.conversation_ended()
 	label.visible = true
 	_mood.visible = true
 

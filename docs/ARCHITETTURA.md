@@ -95,6 +95,7 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
 | Un personaggio impugna un oggetto o si mette lo zaino | `AgentState.equip()` / `AgentState.unequip()` |
 | Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |
+| Qualcuno bussa o viene trovato in casa d'altri | `WorldState.knock_on_door()` / `WorldState.report_intrusion()` (regole in `VisitRules`) |
 | Qualcuno prende roba di un NPC (da terra o da un contenitore) | `Character.took_item()` → `WorldState.report_item_taken()` (regole in `HomeTheft`) |
 | Qualcuno ruba dalle tasche di un NPC | `Character.steal_from()` (regole in `TheftRules`, poi `Inventory.transfer()`) |
 | Un NPC si accorge di qualcuno | `Awareness.update()` / `alert()` nella sua mente (`mind.awareness_of(id)`) |

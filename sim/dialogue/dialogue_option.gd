@@ -16,6 +16,7 @@ enum Kind {
 	INVENT_PERSON,  ## sceglie su chi inventare
 	INVENT,         ## inventa `template` su `person`
 	BACK,           ## torna all'elenco principale
+	ASK_ENTER,      ## alla porta: "Posso entrare?" (VisitRules)
 }
 
 var kind: Kind
@@ -36,4 +37,4 @@ static func make(p_kind: Kind, p_label: String) -> DialogueOption:
 
 ## true se sceglierla fa parlare l'NPC (altrimenti cambia solo l'elenco).
 func npc_answers() -> bool:
-	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT]
+	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER]
