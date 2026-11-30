@@ -74,8 +74,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
-- Gli NPC si siedono davvero sui banchi della chiesa, sulle panche delle tavolate (case e osteria) e sulle panchine della piazza, invece che per terra: vanno al posto libero più vicino con una nuova animazione "seduto sulla panca" (PR #XX).
-- Nessuno resta più incastrato tra l'anta aperta e lo stipite uscendo di casa (Giulia restava bloccata dietro la sua porta) (PR #XX).
+- Gli NPC si siedono davvero sui banchi della chiesa, sulle panche delle tavolate (case e osteria) e sulle panchine della piazza, invece che per terra: vanno al posto libero più vicino con una nuova animazione "seduto sulla panca" (PR #34).
+- Nessuno resta più incastrato tra l'anta aperta e lo stipite uscendo di casa (Giulia restava bloccata dietro la sua porta) (PR #34).
 - Niente più NPC bloccati davanti alle porte chiuse: Don Livio fa visita solo a chi è in casa e ha la porta aperta, chi trova una porta chiusa a chiave rinuncia per qualche ora e fa altro, e chi spinge contro un'anta chiusa la apre anche se è fermo (PR #22).
 - Quattro nuovi abitanti con la loro giornata: Rosa (posta alla corriera, osteria a pranzo e la sera), Don Livio (messa del mattino, visite alle case, canonica, campana, briscola), Giulia (lavora in piazza dove c'è segnale, foto al bosco e alla miniera, domande all'osteria), Ottavio (stalla all'alba, capre al prato, la sera parla con Ginevra). La domenica quasi tutti a messa (PR #18).
 - Calendario: giorni della settimana, mesi e stagioni (si parte lunedì 1 ottobre); le azioni possono valere solo certi giorni (PR #18).
