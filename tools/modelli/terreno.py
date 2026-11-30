@@ -90,14 +90,27 @@ TERRACE_BANK = 0.3  # parte del dislivello occupata dalla scarpata (il resto è 
 TERRACE_FADE = (190.0, 290.0)  # oltre questa distanza dal paese i versanti tornano naturali
 PATH_W = 2.4  # larghezza dei sentieri
 PATH_GRADE = 0.13  # pendenza dei sentieri (13%: si sale camminando)
+HAIRPIN_R = 5.0  # raggio dei tornanti
+# Strade e sentieri: il terreno sotto è spianato alla quota del centro (niente pendenza
+# di traverso) per CORRIDOR_FLAT metri oltre il bordo, poi raccorda in CORRIDOR_BANK.
+# CORRIDOR_FLAT >= CELL * 1.42: ogni triangolo del terreno che tocca la striscia ha
+# tutti i vertici nella parte piana, quindi il terreno non buca mai la strada.
+CORRIDOR_FLAT = CELL * 1.45
+CORRIDOR_BANK = 4.0
+ROAD_LIFT = 0.12  # spessore visibile della strada sopra il terreno
+PATH_LIFT = 0.08  # spessore visibile del sentiero
+SKIRT = 0.5  # i fianchi scendono almeno così sotto il terreno: nessuna fessura
 # Spianate: (x, z, raggio). Cascina con i pascoli, imbocco della miniera, radura della legna.
 FLATS = [(-66.0, 44.0, 30.0), (-22.0, -72.0, 12.0), (-29.7, -26.8, 7.0)]
 
 
 def height(x, z):
-	"""Quota del terreno: pianori, spianate, sentieri e letto del torrente."""
-	# dove un sentiero attraversa il torrente il letto è basso: si passa a guado
-	return _shaped_height(x, z) - river_carve(x, z) * (1.0 - 0.75 * path_mask(x, z))
+	"""Quota del terreno: pianori, spianate, letto del torrente, e sotto strade e
+	sentieri una fascia piana alla quota del loro centro."""
+	base = _shaped_height(x, z) - river_carve(x, z)
+	d, hc = corridor_query(x, z)
+	m = 1.0 - _smooth(CORRIDOR_FLAT, CORRIDOR_FLAT + CORRIDOR_BANK, d)
+	return base + (hc - base) * m
 
 
 def _terrace(h):
@@ -122,10 +135,7 @@ def _shaped_height(x, z):
 	d_river = np.abs(x - river_x(z))
 	r = np.hypot(x, z)
 	w = (1.0 - _smooth(*TERRACE_FADE, r)) * _smooth(30.0, 46.0, d_axis) * _smooth(9.0, 18.0, d_river)
-	terr = _flatten(x, z, raw + (_terrace(raw) - raw) * w)
-	# i sentieri seguono il pendio naturale (con le spianate): tagliano le scarpate
-	m = path_mask(x, z)
-	return terr + (_flatten(x, z, raw) - terr) * m
+	return _flatten(x, z, raw + (_terrace(raw) - raw) * w)
 
 
 def _trace_path(start, target_alt: float, first_side: int, switch_len: float = 38.0, step: float = 2.0, max_len: float = 900.0) -> list:
@@ -155,6 +165,17 @@ def _trace_path(start, target_alt: float, first_side: int, switch_len: float = 3
 		run += step
 		total += step
 		if run >= switch_len and g > PATH_GRADE * 1.5:
+			# tornante: mezzo giro attorno a un punto a monte, così i due tratti partono
+			# già distanti (2 * HAIRPIN_R) e non si sovrappongono
+			ux, uz = gx / g, gz / g
+			cx, cz = -uz * side, ux * side
+			ox, oz = x + ux * HAIRPIN_R, z + uz * HAIRPIN_R
+			for k in range(1, 9):
+				a = math.pi * k / 8
+				x = ox + (-ux * math.cos(a) + cx * math.sin(a)) * HAIRPIN_R
+				z = oz + (-uz * math.cos(a) + cz * math.sin(a)) * HAIRPIN_R
+				pts.append((x, z))
+			total += math.pi * HAIRPIN_R
 			side, run = -side, 0.0
 	return pts
 
@@ -173,33 +194,98 @@ def _paths() -> list:
 
 
 
-def path_distance(x, z):
-	"""Distanza (m) dal sentiero più vicino."""
+def _road_line(direction: int, step: float = 5.0) -> list:
+	"""Centro della strada in pianta: direction +1 verso sud (arriva), −1 verso nord."""
+	pts = []
+	z = 9.0
+	while z < SIZE / 2 - 5:
+		zz = direction * z
+		pts.append((float(valley_x(zz)), zz))
+		z += step
+	return pts
+
+
+def _densify(pts2d, step: float) -> list:
+	out = []
+	for (x0, z0), (x1, z1) in zip(pts2d, pts2d[1:]):
+		n = max(1, int(math.hypot(x1 - x0, z1 - z0) / step))
+		for k in range(n):
+			t = k / n
+			out.append((x0 + (x1 - x0) * t, z0 + (z1 - z0) * t))
+	out.append(pts2d[-1])
+	return out
+
+
+def _corridors() -> list:
+	"""(punti [(x, z, quota)], mezza larghezza, spessore, colore) per strade e sentieri.
+	La quota del centro segue il pendio naturale (con le spianate, senza i gradini dei
+	pianori: il sentiero taglia le scarpate), lisciata lungo la linea; dove un sentiero
+	attraversa il torrente scende di poco: guado."""
+	out = []
+	lines = [(_road_line(d), ROAD_W / 2, ROAD_LIFT, "ghiaia", True) for d in (1, -1)]
+	lines += [(_densify(p, 2.0), PATH_W / 2, PATH_LIFT, "terra", False) for p in PATHS]
+	for pts, half, lift, color, is_road in lines:
+		xs = np.array([p[0] for p in pts])
+		zs = np.array([p[1] for p in pts])
+		raw = _shaped_height(xs, zs) if is_road else _flatten(xs, zs, _base_height(xs, zs))
+		h = raw - 0.25 * river_carve(xs, zs)
+		k = 3
+		hp = np.pad(h, k, mode="edge")
+		h = np.convolve(hp, np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
+		out.append(([(float(x), float(y), float(z)) for x, y, z in zip(xs, h, zs)], half, lift, color))
+	return out
+
+
+def corridor_query(x, z):
+	"""(distanza dal bordo della strada o del sentiero più vicino, quota da dare al terreno).
+
+	La quota è quella del centro del tratto più vicino; se però un altro tratto (un'altra
+	strada o un altro giro di tornante) passa abbastanza vicino da volere il terreno piano
+	anche lì, vince il più basso dei due: il terreno non buca mai una striscia, al massimo
+	quella più alta resta sopra un muretto (i suoi fianchi scendono fino a terra)."""
 	x = np.asarray(x, dtype=float)
 	z = np.asarray(z, dtype=float)
 	shape = np.broadcast(x, z).shape
 	px = np.broadcast_to(x, shape).reshape(-1)
 	pz = np.broadcast_to(z, shape).reshape(-1)
 	best = np.full(px.shape, np.inf)
-	# solo i segmenti vicini al riquadro dei punti (i sentieri stanno vicino al paese)
+	hbest = np.zeros(px.shape)
 	if px.size:
-		lo_x, hi_x, lo_z, hi_z = px.min() - 10, px.max() + 10, pz.min() - 10, pz.max() + 10
-		segs = _SEGS[(np.maximum(_SEGS[:, 0], _SEGS[:, 2]) >= lo_x) & (np.minimum(_SEGS[:, 0], _SEGS[:, 2]) <= hi_x)
-			& (np.maximum(_SEGS[:, 1], _SEGS[:, 3]) >= lo_z) & (np.minimum(_SEGS[:, 1], _SEGS[:, 3]) <= hi_z)]
-		for start in range(0, px.size, 20000):
-			qx, qz = px[start:start + 20000, None], pz[start:start + 20000, None]
-			ax, az, bx, bz = segs[:, 0], segs[:, 1], segs[:, 2], segs[:, 3]
+		reach = CORRIDOR_FLAT + CORRIDOR_BANK + ROAD_W
+		lo_x, hi_x, lo_z, hi_z = px.min() - reach, px.max() + reach, pz.min() - reach, pz.max() + reach
+		S = _CSEGS[(np.maximum(_CSEGS[:, 0], _CSEGS[:, 2]) >= lo_x) & (np.minimum(_CSEGS[:, 0], _CSEGS[:, 2]) <= hi_x)
+			& (np.maximum(_CSEGS[:, 1], _CSEGS[:, 3]) >= lo_z) & (np.minimum(_CSEGS[:, 1], _CSEGS[:, 3]) <= hi_z)]
+		if len(S):
+			ax, az, bx, bz, ha, hb, half, cid, s0, s1, curved = (S[:, i] for i in range(11))
 			vx, vz = bx - ax, bz - az
-			t = np.clip(((qx - ax) * vx + (qz - az) * vz) / np.maximum(vx * vx + vz * vz, 1e-9), 0.0, 1.0)
-			d = np.hypot(qx - (ax + t * vx), qz - (az + t * vz))
-			if d.size:
-				best[start:start + 20000] = d.min(axis=1)
-	return best.reshape(shape) if shape else float(best[0])
+			vv = np.maximum(vx * vx + vz * vz, 1e-9)
+			same_window = CORRIDOR_FLAT + ROAD_W
+			chunk = max(1, 4_000_000 // len(S))
+			for start in range(0, px.size, chunk):
+				qx, qz = px[start:start + chunk, None], pz[start:start + chunk, None]
+				t = np.clip(((qx - ax) * vx + (qz - az) * vz) / vv, 0.0, 1.0)
+				d = np.hypot(qx - (ax + t * vx), qz - (az + t * vz)) - half
+				h = ha + t * (hb - ha)
+				arc = s0 + t * (s1 - s0)
+				i = d.argmin(axis=1)
+				rows = np.arange(len(i))
+				d_near, h_near = d[rows, i], h[rows, i]
+				# altri tratti che vogliono il terreno piano qui (non i vicini lungo la stessa linea)
+				# (in curva la superficie non è un piano e i triangoli del terreno la bucherebbero:
+				# lì contano anche i vicini lungo la stessa linea)
+				near_self = (cid == cid[i][:, None]) & (np.abs(arc - arc[rows, i][:, None]) < same_window)
+				other = (d < CORRIDOR_FLAT) & (~near_self | ((curved > 0) & (curved[i] > 0)[:, None]))
+				h_other = np.where(other, h, np.inf).min(axis=1)
+				best[start:start + chunk] = d_near
+				hbest[start:start + chunk] = np.where(d_near < CORRIDOR_FLAT, np.minimum(h_near, h_other), h_near)
+	if not shape:
+		return float(best[0]), float(hbest[0])
+	return best.reshape(shape), hbest.reshape(shape)
 
 
-def path_mask(x, z):
-	"""1 sul sentiero, 0 lontano: la fascia larga il doppio del sentiero raccorda le scarpate."""
-	return 1.0 - _smooth(PATH_W * 0.6, PATH_W * 2.2, path_distance(x, z))
+def path_distance(x, z):
+	"""Distanza (m) dal bordo della strada o del sentiero più vicino."""
+	return corridor_query(x, z)[0]
 
 
 def river_carve(x, z):
@@ -228,16 +314,10 @@ def _base_height(x, z):
 	return h * _smooth(FLAT_R, FLAT_R + 45.0, r)
 
 
-def road_points(direction: int, step: float = 5.0):
-	"""Centro della strada: direction +1 verso sud (arriva), −1 verso nord (riparte)."""
-	pts = []
-	z = 9.0
-	while z < SIZE / 2 - 5:
-		zz = direction * z
-		x = float(valley_x(zz))
-		pts.append((x, float(height(x, zz)), zz))
-		z += step
-	return pts
+def road_points(direction: int) -> list:
+	"""Centro della strada [(x, quota, z)]: direction +1 verso sud, −1 verso nord."""
+	pts, _half, _lift, _color = CORRIDORS[0 if direction == 1 else 1]
+	return [(x, y, z) for x, y, z in pts]
 
 
 def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
@@ -267,10 +347,8 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 					nrm = newell(tri)
 				terrain.faces.append((list(tri), _terrain_color(tri, nrm, cn)))
 	roads, road_col = Mesh(), Mesh()
-	for direction in (1, -1):
-		_road_strip(roads, road_col, road_points(direction))
-	for p in PATHS:
-		_path_strip(roads, p)
+	for pts, half, lift, color in CORRIDORS:
+		_strip(roads, road_col, pts, half, lift, color)
 	# piazza lastricata: anelli concentrici di pietra, il bordo più scuro
 	rings = [0.0, 2.6, 5.5, 8.0, 9.6, 10.5]
 	colors = ["pietra_chiara", "pietra", "pietra_chiara", "pietra", "pietra_scura"]
@@ -301,7 +379,19 @@ def build_river(step: float = 6.0) -> Mesh:
 
 
 def _fix_up(m: Mesh) -> None:
-	m.faces = [(pts if newell(pts)[1] >= 0 else list(reversed(pts)), name) for pts, name in m.faces]
+	"""Gira verso l'alto le facce orizzontali (i fianchi verticali restano come sono)."""
+	out = []
+	for pts, name in m.faces:
+		n = newell(pts)
+		if n[1] < 0 and abs(n[1]) > 0.3 * math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2):
+			pts = list(reversed(pts))
+		out.append((pts, name))
+	m.faces = out
+
+
+def _facing(pts, want) -> list:
+	n = newell(pts)
+	return pts if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0 else list(reversed(pts))
 
 
 def _terrain_color(tri, nrm, cn: float) -> str:
@@ -320,47 +410,79 @@ def _terrain_color(tri, nrm, cn: float) -> str:
 	return "erba"
 
 
-def _path_strip(m: Mesh, pts2d, step: float = 2.0) -> None:
-	"""Sentiero di terra battuta appoggiato al terreno (senza collisione propria)."""
-	pts = []
-	for (x0, z0), (x1, z1) in zip(pts2d, pts2d[1:]):
-		n = max(1, int(math.hypot(x1 - x0, z1 - z0) / step))
-		for k in range(n):
-			t = k / n
-			pts.append((x0 + (x1 - x0) * t, z0 + (z1 - z0) * t))
-	pts.append(pts2d[-1])
-	hs = height(np.array([p[0] for p in pts]), np.array([p[1] for p in pts]))
-	half = PATH_W / 2
-	for k in range(len(pts) - 1):
-		(x0, z0), (x1, z1) = pts[k], pts[k + 1]
-		y0, y1 = float(hs[k]) + 0.05, float(hs[k + 1]) + 0.05
-		length = math.hypot(x1 - x0, z1 - z0)
-		if length < 1e-3:
-			continue
-		px, pz = -(z1 - z0) / length * half, (x1 - x0) / length * half
-		m.faces.append(([(x0 - px, y0, z0 - pz), (x0 + px, y0, z0 + pz), (x1 + px, y1, z1 + pz), (x1 - px, y1, z1 - pz)], "terra"))
+_RING = [(0.0, 0.0)] + [(r * math.cos(a), r * math.sin(a)) for r in (CELL * 0.75, CELL * 1.5) for a in np.linspace(0, math.tau, 8, endpoint=False)]
 
 
-def _road_strip(m: Mesh, col: Mesh, pts) -> None:
-	half = ROAD_W / 2
-	for (x0, y0, z0), (x1, y1, z1) in zip(pts, pts[1:]):
-		dx, dz = x1 - x0, z1 - z0
-		length = math.hypot(dx, dz)
-		px, pz = -dz / length * half, dx / length * half
-		quad = [(x0 - px, y0 + 0.06, z0 - pz), (x0 + px, y0 + 0.06, z0 + pz), (x1 + px, y1 + 0.06, z1 + pz), (x1 - px, y1 + 0.06, z1 - pz)]
-		m.faces.append((quad, "ghiaia"))
-		col.faces.append((quad, "ghiaia"))
-		# bordi d'erba più scura, così la strada si legge da lontano
-		for s in (-1, 1):
-			e0 = (x0 + s * px, y0 + 0.05, z0 + s * pz)
-			e1 = (x1 + s * px, y1 + 0.05, z1 + s * pz)
-			o0 = (x0 + s * px * 1.35, y0 + 0.03, z0 + s * pz * 1.35)
-			o1 = (x1 + s * px * 1.35, y1 + 0.03, z1 + s * pz * 1.35)
-			m.faces.append(([e0, o0, o1, e1], "terra"))
-	_fix_up(m)
-	_fix_up(col)
+def _lowest_around(x: float, z: float) -> float:
+	return float(np.min(height(np.array([x + dx for dx, _ in _RING]), np.array([z + dz for _, dz in _RING]))))
+
+
+def strip_sections(pts, half: float, lift: float) -> list:
+	"""Per ogni punto della linea: (cima sinistra, cima destra, fondo sinistro, fondo destro).
+	Agli angoli la sezione è a squadra sulla bisettrice, così i pezzi combaciano; i fianchi
+	scendono fino sotto il terreno: dove la striscia passa sopra un tornante più basso
+	diventano un muretto."""
+	n = len(pts)
+	sides = []
+	for k in range(n):
+		x, y, z = pts[k]
+		a = pts[max(k - 1, 0)]
+		b = pts[min(k + 1, n - 1)]
+		dx, dz = b[0] - a[0], b[2] - a[2]
+		ln = math.hypot(dx, dz) or 1.0
+		px, pz = -dz / ln * half, dx / ln * half
+		top = y + lift
+		# un triangolo del terreno non scende sotto il più basso dei suoi vertici, che
+		# stanno entro CELL * 1.42 dal bordo: il fianco arriva sotto il più basso di loro
+		low_l = min(y, _lowest_around(x - px, z - pz)) - SKIRT
+		low_r = min(y, _lowest_around(x + px, z + pz)) - SKIRT
+		sides.append(((x - px, top, z - pz), (x + px, top, z + pz), (x - px, low_l, z - pz), (x + px, low_r, z + pz)))
+	return sides
+
+
+def _strip(m: Mesh, col, pts, half: float, lift: float, color: str) -> None:
+	"""Striscia con spessore: piano in cima `lift` sopra il terreno spianato e due fianchi
+	di pietra che entrano nel terreno (niente fessure, niente bordi sospesi)."""
+	sides = strip_sections(pts, half, lift)
+	for s0, s1 in zip(sides, sides[1:]):
+		quad = _facing([s0[0], s0[1], s1[1], s1[0]], (0.0, 1.0, 0.0))
+		m.faces.append((quad, color))
+		if col is not None:
+			col.faces.append((quad, color))
+		out_l = (s0[0][0] - s0[1][0], 0.0, s0[0][2] - s0[1][2])  # verso il fianco sinistro
+		m.faces.append((_facing([s0[2], s0[0], s1[0], s1[2]], out_l), "pietra"))
+		m.faces.append((_facing([s0[1], s0[3], s1[3], s1[1]], (-out_l[0], 0.0, -out_l[2])), "pietra"))
 
 
 # calcolati qui in fondo: servono le funzioni del versante naturale
 PATHS = _paths()
-_SEGS = np.array([(a[0], a[1], b[0], b[1]) for p in PATHS for a, b in zip(p, p[1:])], dtype=float)
+_CSEGS = np.zeros((0, 11))
+CORRIDORS = _corridors()
+
+
+def _segments() -> np.ndarray:
+	"""Un segmento per riga: estremi, quote, mezza larghezza, linea, ascissa, e 1 se è
+	in curva (tornanti: lì il terreno si abbassa alla quota più bassa della curva)."""
+	rows = []
+	for ci, (pts, half, _l, _c) in enumerate(CORRIDORS):
+		n = len(pts)
+		turn = [0.0] * n
+		for k in range(1, n - 1):
+			a1 = math.atan2(pts[k][2] - pts[k - 1][2], pts[k][0] - pts[k - 1][0])
+			a2 = math.atan2(pts[k + 1][2] - pts[k][2], pts[k + 1][0] - pts[k][0])
+			turn[k] = abs((a2 - a1 + math.pi) % math.tau - math.pi)
+			# anche un cambio di pendenza conta come curva (in verticale)
+			l1 = math.hypot(pts[k][0] - pts[k - 1][0], pts[k][2] - pts[k - 1][2]) or 1.0
+			l2 = math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][2] - pts[k][2]) or 1.0
+			dg = abs((pts[k + 1][1] - pts[k][1]) / l2 - (pts[k][1] - pts[k - 1][1]) / l1)
+			turn[k] = max(turn[k], dg * 3.0)
+		arc = 0.0
+		for k, (a, b) in enumerate(zip(pts, pts[1:])):
+			ln = math.hypot(b[0] - a[0], b[2] - a[2])
+			curved = 1.0 if max(turn[max(0, k - 4):k + 6]) > math.radians(8) else 0.0
+			rows.append((a[0], a[2], b[0], b[2], a[1], b[1], half, ci, arc, arc + ln, curved))
+			arc += ln
+	return np.array(rows, dtype=float)
+
+
+_CSEGS = _segments()

@@ -240,7 +240,7 @@ transform = Transform3D(0.3748, 0, -0.7068, 0, 0.8000, 0, 0.7068, 0, 0.3748, -24
 transform = Transform3D(0.7813, 0, 0.1721, 0, 0.8000, 0, -0.1721, 0, 0.7813, 6.891, 0.000, -24.032)
 
 [node name="CartelloPaese" parent="Navigazione/Arredo" instance=ExtResource("18_cartello")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 3.400, -0.002, 48.000)
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 3.400, -0.048, 48.000)
 
 [node name="NomePaese" type="Label3D" parent="Navigazione/Arredo/CartelloPaese"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)
@@ -251,7 +251,7 @@ outline_size = 0
 text = "PIANVECCHIO"
 
 [node name="CartelloUscita" parent="Navigazione/Arredo" instance=ExtResource("18_cartello")]
-transform = Transform3D(-1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, -1.0000, -3.400, 0.000, -45.000)
+transform = Transform3D(-1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, -1.0000, -3.400, 0.073, -45.000)
 
 [node name="Uscita" type="Label3D" parent="Navigazione/Arredo/CartelloUscita"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)
@@ -262,7 +262,7 @@ outline_size = 0
 text = "Miniera  ·  Passo"
 
 [node name="Fermata" parent="Navigazione/Arredo" instance=ExtResource("19_fermata")]
-transform = Transform3D(0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, 0.0000, 3.600, 0.000, 36.000)
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, 0.0000, 3.600, -0.002, 36.000)
 
 [node name="Miniera" parent="Navigazione/Arredo" instance=ExtResource("20_miniera")]
 transform = Transform3D(0.3651, 0, 0.9310, 0, 1.0000, 0, -0.9310, 0, 0.3651, -22.000, 1.457, -72.000)
@@ -447,7 +447,7 @@ script = ExtResource("21_place_marker")
 place_id = &"bosco"
 
 [node name="miniera" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.365, 1.457, -71.116)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.365, 1.447, -71.116)
 script = ExtResource("21_place_marker")
 place_id = &"miniera"
 tags = Array[StringName]([&"fabbro"])
