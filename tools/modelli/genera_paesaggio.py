@@ -351,7 +351,7 @@ def faggio(height: float, seed: int) -> Mesh:
 
 
 def castagno(height: float, seed: int) -> Mesh:
-	return latifoglia(height, seed, "corteccia", ("castagno", "castagno_scuro"), height * 0.42, 6, _ricci)
+	return latifoglia(height, seed, "corteccia", ("castagno", "castagno_scuro"), height * 0.42, 6)
 
 
 def quercia(height: float, seed: int) -> Mesh:

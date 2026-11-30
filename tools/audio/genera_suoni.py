@@ -173,28 +173,24 @@ def grilli() -> np.ndarray:
 # --- Passi --------------------------------------------------------------------
 
 def passo(surface: str) -> np.ndarray:
+	"""Passo morbido: un tonfo sordo del tallone più un filo della superficie, tutto
+	filtrato verso il basso (niente fruscii acuti che stancano l'orecchio)."""
+	d = 0.2
+	tt = t_axis(d)
+	thump = np.sin(2 * np.pi * rng.uniform(70, 95) * tt) * env_ad(d, 0.006, 35)
+	thump += lowpass(noise(d), 250) * env_ad(d, 0.006, 40) * 0.8
 	if surface == "erba":
-		d = 0.16
-		x = bandpass(noise(d), 600, 3500) * env_ad(d, 0.01, 30)
-		x += lowpass(noise(d), 200) * env_ad(d, 0.002, 50) * 0.8
+		tex = lowpass(bandpass(noise(d), 300, 1400), 1200) * env_ad(d, 0.02, 30) * 0.25
 	elif surface == "pietra":
-		d = 0.12
-		x = lowpass(noise(d), 1800) * env_ad(d, 0.001, 60)
-		x += np.sin(2 * np.pi * rng.uniform(140, 180) * t_axis(d)) * env_ad(d, 0.001, 50) * 0.6
+		tex = lowpass(noise(d), 900) * env_ad(d, 0.003, 60) * 0.3
 	elif surface == "legno":
-		d = 0.18
-		tt = t_axis(d)
-		f = rng.uniform(170, 210)
-		x = (np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 2.7 * tt)) * env_ad(d, 0.001, 28)
-		x += lowpass(noise(d), 1200) * env_ad(d, 0.001, 70) * 0.7
+		tex = np.sin(2 * np.pi * rng.uniform(150, 190) * tt) * env_ad(d, 0.004, 45) * 0.35
 	else:  # ghiaia
-		d = 0.2
-		x = np.zeros(int(d * SR))
-		for _ in range(25):
-			g = 0.01
-			place(x, highpass(noise(g), 1500) * env_ad(g, 0.0005, 400) * rng.uniform(0.2, 0.6), rng.uniform(0, d - g) * rng.uniform(0.3, 1.0))
-		x += lowpass(noise(d), 300) * env_ad(d, 0.002, 40) * 0.5
-	return fade(x)
+		tex = np.zeros(int(d * SR))
+		for _ in range(10):
+			g = 0.012
+			place(tex, lowpass(noise(g), 1600) * env_ad(g, 0.001, 250) * rng.uniform(0.1, 0.25), rng.uniform(0, d * 0.5))
+	return fade(thump + tex)
 
 
 # --- Corpo e oggetti ---------------------------------------------------------
@@ -382,7 +378,7 @@ def main() -> None:
 	print("Passi:")
 	for surface in ["erba", "pietra", "legno", "ghiaia"]:
 		for k in range(1, 4):
-			save(f"passo_{surface}_{k}", passo(surface), 0.6)
+			save(f"passo_{surface}_{k}", passo(surface), 0.35)
 	print("Corpo e oggetti:")
 	save("salto", salto(), 0.5)
 	save("atterraggio", atterraggio(), 0.7)
