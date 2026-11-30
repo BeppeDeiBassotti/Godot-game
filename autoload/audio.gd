@@ -26,6 +26,8 @@ const DEFAULT_MAX_DISTANCE := 40.0
 const BUS_AMBIENT := &"Ambiente"
 const BUS_EFFECTS := &"Effetti"
 const BUS_BELLS := &"Campane"
+## Il borbottio dei dialoghi (sim/audio/babble_voice.gd, ui/dialogue_box.gd).
+const BUS_VOICES := &"Voci"
 const SETTINGS_PATH := "user://impostazioni_audio.cfg"
 const BELL_INTERVAL := 2.2
 const BELL_MAX_DISTANCE := 400.0
@@ -98,9 +100,9 @@ func _exit_tree() -> void:
 
 # --- Volumi ------------------------------------------------------------------
 
-## Crea i bus Ambiente, Effetti e Campane (mandano al Master) e applica i volumi salvati.
+## Crea i bus Ambiente, Effetti, Campane e Voci (mandano al Master) e applica i volumi salvati.
 func _setup_buses() -> void:
-	for id in [BUS_AMBIENT, BUS_EFFECTS, BUS_BELLS]:
+	for id in [BUS_AMBIENT, BUS_EFFECTS, BUS_BELLS, BUS_VOICES]:
 		if AudioServer.get_bus_index(id) < 0:
 			AudioServer.add_bus()
 			var idx := AudioServer.bus_count - 1
