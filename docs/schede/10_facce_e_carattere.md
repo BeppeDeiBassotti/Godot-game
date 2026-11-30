@@ -40,7 +40,7 @@ Le regole stanno tutte in `CharacterTraits` (`sim/character/character_traits.gd`
 | caloroso / burbero | le chiacchiere lo scaldano molto / poco; sorriso / fronte aggrottata di base | `PlayerTalk.gain_affection()`, faccia |
 | pettegolo / taciturno | racconta più / meno voci | `RumorExchange.tell()` |
 | calcolatore, ambiguo | mostra la reazione che gli conviene, non quella che prova | reazioni |
-| leale | un torto a un amico gli pesa come fatto a lui | `MindMemory._worth()` |
+| leale | quello che fanno a un amico, torti e favori, gli pesa come fatto a lui | `MindMemory._worth()` |
 | idealista | bugie, promesse mancate e maldicenze pesano di più | `MindMemory._worth()` |
 | brillante | crede meno alle voci che gli racconti | `DialogueSession.hear_rumor()` |
 | ansioso, stralunato, inquieto | faccia e sguardo (sopracciglia alzate, occhi che vagano) | faccia |
@@ -50,6 +50,8 @@ Le regole stanno tutte in `CharacterTraits` (`sim/character/character_traits.gd`
 **Gusti:** un'attività che gli piace vale il 20% in più quando sceglie cosa fare, una che non sopporta il 20% in meno. Gli impegni dell'agenda non cambiano (il richiamo dell'impegno non passa dai gusti).
 
 **Il carattere cambia piano** (`CharacterDrift`, `sim/character/character_drift.gd`, in `mind.drift`): una volta al giorno guarda le cose fatte a lui e viste coi suoi occhi nelle ultime 24 ore. Tradimenti (bugie, promesse mancate, furti, buche) tolgono fiducia; gentilezze (aiuto, conforto, visite, compagnia) danno fiducia e socievolezza; affronti alzano l'impulsività; giornate nere lo chiudono, giornate buone lo aprono un po'. Al massimo un punto al giorno per asse e quindici in tutto dal carattere di partenza. Non torna indietro da solo. Le voci sentite e i torti fatti ad altri non cambiano il carattere.
+
+Due avvertenze. **Salvataggio:** `Personality.to_dict()` e `CharacterDrift.to_dict()` ci sono, ma `NpcMind` non ha ancora un salvataggio: quando arriva (scheda 4) la mente deve salvare la sua `Personality` viva e `drift`, non ricaricarle dalla scheda in `data/`. **Riservato senza tratti:** per un NPC senza tratti scritti "riservato" viene ancora dalla socievolezza, che la deriva può spostare: un NPC nuovo deve avere i suoi tratti, oppure può diventare riservato (o smettere di esserlo) col tempo.
 
 In F3 (scheda completa): "carattere: …" e, se si è mosso, "cambiato: fiducia 27 (era 30) [g4: fiducia -0.6 (tradimenti)]".
 

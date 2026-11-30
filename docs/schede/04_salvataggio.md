@@ -27,7 +27,7 @@ Stato: **proposta** (30/11/2026). Oggi `autoload/save_system.gd` è solo uno stu
 | Oggetti | tutto `ItemRegistry`: id, tipo, padrone, condizione, storia, prossimo id | c'è già |
 | **Dove sta** ogni oggetto | "nell'inventario di X", "nel contenitore Y", "in braccio a Z", "per terra a (x, y, z) girato così" | vedi debito S-a |
 | Agenti (giocatore e NPC) | inventario, mani e schiena, `arms`, `condition` (salute, ferite, fiato), posizione, direzione | la posizione è del corpo, ma si copia in `AgentState` al momento di salvare |
-| Menti | bisogni, soddisfazione, azione in corso (id, tempo passato, luogo scelto), ricordi, relazioni (con ostilità), percezione, allerta, segreti, furti da notare | l'azione si salva per **id** (`NpcAction.id`), non come oggetto (R7) |
+| Menti | carattere vivo (`Personality.to_dict()`, che la deriva sposta) e la sua deriva (`CharacterDrift.to_dict()`), ultima reazione (`Reaction.to_dict()`), bisogni, soddisfazione, azione in corso (id, tempo passato, luogo scelto), ricordi, relazioni (con ostilità), percezione, allerta, segreti, furti da notare | l'azione si salva per **id** (`NpcAction.id`), non come oggetto (R7) |
 | Case | `Household` intero | |
 | Serrature | `LockRegistry` | c'è già |
 | Contenitori | l'inventario di ciascuno, per id | |
