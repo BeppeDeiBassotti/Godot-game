@@ -9,6 +9,7 @@ extends RefCounted
 const THANK := &"thank"            ## ringraziare, ricambiare un bene ricevuto
 const BE_WITH := &"be_with"        ## stare un po' insieme a qualcuno che stima
 const MAKE_PEACE := &"make_peace"  ## ricucire con qualcuno a cui teneva
+const HELP := &"help"              ## dare una mano a chi è fermo con qualcosa
 const TELL_OFF := &"tell_off"      ## andare a dirglielo in faccia
 const BADMOUTH := &"badmouth"      ## parlarne male con gli altri
 const AVOID := &"avoid"            ## tenersi alla larga
@@ -18,6 +19,7 @@ const LABELS := {
 	THANK: "ringraziare %s",
 	BE_WITH: "stare un po' con %s",
 	MAKE_PEACE: "fare pace con %s",
+	HELP: "dare una mano a %s",
 	TELL_OFF: "dirne quattro a %s",
 	BADMOUTH: "parlare male di %s",
 	AVOID: "stare alla larga da %s",

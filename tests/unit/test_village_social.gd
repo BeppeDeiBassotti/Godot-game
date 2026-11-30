@@ -1,0 +1,93 @@
+extends TestCase
+## Due settimane di paese senza giocatore, con i rapporti collegati come fa WorldState
+## (chiacchiere, intenzioni realizzate, serate): il paese si muove ma resta tranquillo.
+## Vedi docs/schede/08_intenzioni_sociali.md, sezione 4.
+
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]
+const STEP := 0.05
+## Ore di strada a ogni cambio di azione: senza, i bisogni non scendono mai abbastanza
+## da far sentire a qualcuno la solitudine (nel gioco vero si cammina).
+const TRAVEL := 0.2
+
+
+func _mean_regard(minds: Dictionary) -> float:
+	var sum := 0.0
+	for a in IDS:
+		for b in IDS:
+			if a != b:
+				sum += (minds[a] as NpcMind).regard_for(b)
+	return sum / (IDS.size() * (IDS.size() - 1))
+
+
+func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void:
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng(3)
+	ctx.places = TestPlaces.village()
+	ctx.items = ItemRegistry.new()
+	var minds := {}
+	var done := {"thank": 0, "be_with": 0, "tell_off": 0, "make_peace": 0, "help": 0, "serate": 0}
+	var outcomes := {}
+	var on_the_road := {}
+	for id in IDS:
+		var mind := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
+		minds[id] = mind
+		ctx.households[mind.household.house_id] = mind.household
+		outcomes[id] = {"RESPECTED": 0, "LATE": 0, "MISSED": 0}
+	for id in IDS:
+		var mind: NpcMind = minds[id]
+		mind.talked_with.connect(func(o: StringName) -> void:
+			var other: NpcMind = minds[o]
+			other.last_talk_with[id] = ctx.total_hours()
+			var said := SocialIntentions.meet(mind, other, ctx.total_hours())
+			for kind in said:
+				done[String(kind)] += 1
+			if not said.has(Intention.TELL_OFF):
+				RumorExchange.exchange(mind, other, ctx.rng, ctx.total_hours()))
+		mind.action_changed.connect(func(_a: NpcAction) -> void: on_the_road[id] = TRAVEL)
+		mind.goal_changed.connect(func(ev: GoalBook.Event, g: Goal) -> void:
+			if ev != GoalBook.Event.ACHIEVED or not minds.has(g.about):
+				return
+			var def: GoalDefinition = mind.goals.definitions[g.goal_id]
+			if def.intention == &"":
+				GoalTriggers.comfort(def, g, id, minds[g.about], ctx.total_hours())
+			elif SocialIntentions.carry_out(mind, minds[g.about], def.intention, ctx.total_hours(), ctx.items):
+				done[String(def.intention)] += 1)
+		mind.commitment_resolved.connect(func(e: Dictionary) -> void:
+			outcomes[id][e["outcome"]] += 1
+			if e.has("with"):
+				SocialIntentions.after_date(mind, e, minds[StringName(e["with"])], ctx.total_hours())
+				if e["outcome"] == "RESPECTED":
+					done["serate"] += 1)
+	var start := _mean_regard(minds)
+	var t := GameTime.starting_at(1, 6.0)
+	while t.total_hours < 6.0 + 14 * 24.0:
+		ctx.day = t.day()
+		ctx.hour = t.hour()
+		for id in IDS:
+			var mind: NpcMind = minds[id]
+			on_the_road[id] = float(on_the_road.get(id, 0.0)) - STEP
+			var where := mind.current_target if mind.current and on_the_road[id] <= 0.0 else &"strada"
+			ctx.npc_places[id] = where
+			ctx.npc_positions[id] = TestPlaces.position_of(ctx.places, where)
+			ctx.moods[id] = mind.satisfaction
+		for id in IDS:
+			var mind: NpcMind = minds[id]
+			mind.tick(STEP, ctx)
+			var where: StringName = ctx.npc_places[id]
+			mind.household.update(t.hour(), where in [mind.household.house_id, StringName("letto_" + id)], mind.is_asleep())
+		t.total_hours += STEP
+	var end := _mean_regard(minds)
+	assert_true(end >= start - 2.0, "la stima media tra abitanti non scende da sola: da %.1f a %.1f" % [start, end])
+	assert_eq(done["tell_off"], 0, "nessuna sfuriata dal nulla: %s" % done)
+	assert_true(done["thank"] + done["be_with"] >= 2, "qualche grazie e qualche invito: %s" % done)
+	assert_true(done["serate"] >= 2, "e almeno una serata in due andata a buon fine: %s" % done)
+	for id in IDS:
+		var o: Dictionary = outcomes[id]
+		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
+		assert_true(o["RESPECTED"] >= total * 0.7, "%s rispetta ancora quasi sempre l'agenda: %s" % [id, o])
+	# le funzioni collegate ai segnali tengono vive le menti: si scioglie il giro
+	for mind: NpcMind in minds.values():
+		for sig: StringName in [&"talked_with", &"goal_changed", &"commitment_resolved", &"action_changed"]:
+			for c: Dictionary in mind.get_signal_connection_list(sig):
+				mind.disconnect(sig, c["callable"])
+	minds.clear()

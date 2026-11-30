@@ -43,6 +43,6 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 	# resta a chiacchierare.
 	if SocialIntentions.meet(a, b, GameClock.time.total_hours).has(Intention.TELL_OFF):
 		return
-	for m in RumorExchange.exchange(a, b, WorldState.rng):
+	for m in RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours):
 		var to_id := b_id if m.heard_from == a_id else a_id
 		rumor_spread.emit(m.heard_from, to_id, m)

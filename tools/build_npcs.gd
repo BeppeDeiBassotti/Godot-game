@@ -182,6 +182,10 @@ static func social(d: NpcDefinition) -> void:
 	row.at_about_home = true
 	d.goals.append(auto_goal(&"dirlo_in_faccia", "Dirlo in faccia a {chi}", [row], 3, 0.6,
 		{"intention": Intention.TELL_OFF, "cooldown_days": 5, "reward_mood": 6.0, "fail_mood": -4.0}))
+	var hand := _daily(step("Portare a {chi} quello che gli manca", &"visita", 0.5, 9.0, 19.0, 0.5))
+	hand.at_about_home = true
+	d.goals.append(auto_goal(&"dare_una_mano", "Dare una mano a {chi}", [hand], 3, 0.5,
+		{"intention": Intention.HELP, "cooldown_days": 5, "reward_mood": 10.0, "fail_mood": -3.0}))
 	var peace := _daily(step("Chiarirsi con {chi}", &"visita", 0.5, 10.0, 19.0, 0.5))
 	peace.at_about_home = true
 	d.goals.append(auto_goal(&"fare_pace", "Fare pace con {chi}", [peace], 4, 0.55,

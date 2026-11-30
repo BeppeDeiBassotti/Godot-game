@@ -23,7 +23,7 @@ const REST_AFTER_DONE := 5
 ## Un bene ricevuto che fa venire voglia di ricambiare (true = conta solo se l'oggetto
 ## del ricordo è lui). Per &"gave" l'oggetto è la cosa regalata, non la persona: il
 ## ricordo nasce solo in chi riceve il dono (GoalTalk), quindi visto = fatto a lui.
-const THANK_VERBS := {&"comforted": true, &"gave": false}
+const THANK_VERBS := {&"comforted": true, &"helped": true, &"gave": false}
 ## Quanto deve pesare ancora quel ricordo sulla stima, e punti di forza per punto.
 const THANK_MIN := 4.0
 const THANK_PER_POINT := 2.0
@@ -51,6 +51,7 @@ const LEAVES := {
 	Intention.THANK: {"verb": &"thanked", "weight": 24.0, "mood": 6.0},
 	Intention.TELL_OFF: {"verb": &"told_off", "weight": -24.0, "mood": -6.0},
 	Intention.MAKE_PEACE: {"verb": &"made_peace", "weight": 20.0, "mood": 5.0},
+	Intention.HELP: {"verb": &"helped", "weight": 30.0, "mood": 8.0},
 }
 const COLD := 0.3
 ## Quanto pesa a chi l'ha fatta il ricordo di una sua sfuriata (materia per pentirsi).
@@ -72,6 +73,12 @@ const ACCEPTS_FROM := -5.0
 const KEPT_COMPANY := 20.0
 const STOOD_UP := -30.0
 const TURNED_DOWN := -8.0
+## Aiutare: sa (visto o sentito) che qualcuno è fermo con un obiettivo, lo stima almeno
+## così ed è abbastanza retto. Finché il ricordo è vivo almeno così.
+const HELPS_FROM := 10.0
+const HELPS_MORALITY := 50.0
+const HELP_SALIENCE := 0.4
+const HELP_STRENGTH := 35.0
 ## Stima da cui gli viene voglia di stare con qualcuno, se ha bisogno di compagnia.
 const FOND := 20.0
 const LONELY_BELOW := 60.0
@@ -144,7 +151,8 @@ static func done(mind: NpcMind, kind: StringName, person: StringName, day: int) 
 ## L'intenzione si realizza: `doer` ringrazia `other`, gliene dice quattro o fa pace.
 ## Tocca tutte e due le menti, quindi lo chiama chi le ha in mano (WorldState a visita
 ## finita, meet() quando si parlano). False se quell'intenzione non c'è (già fatta).
-static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: float) -> bool:
+## Per HELP serve `items` (il registro degli oggetti): gli porta quello che gli manca.
+static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: float, items: ItemRegistry = null) -> bool:
 	var held := doer.intentions.toward(other.npc_id)
 	if held == null or held.kind != kind or not LEAVES.has(kind):
 		return false
@@ -155,6 +163,9 @@ static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: floa
 		Intention.TELL_OFF:
 			MindMemory.vent(doer, other.npc_id)
 			_remember(doer, doer.npc_id, &"told_off", other.npc_id, OWN_OUTBURST, now)
+		Intention.HELP:
+			if not _bring_what_is_missing(doer, other, now, items):
+				warmth = COLD  # non serviva più: resta il pensiero
 		Intention.MAKE_PEACE:
 			# chiede scusa del suo, se ne ha, e lascia andare quello dell'altro
 			var mine := _own_wrong(doer, other.npc_id)
@@ -170,6 +181,27 @@ static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: floa
 	_remember(other, doer.npc_id, effect["verb"], other.npc_id, float(effect["weight"]) * warmth, now)
 	done(doer, kind, other.npc_id, day)
 	return true
+
+
+## `doer` porta a `other` quello che manca al suo obiettivo fermo (gliene dà dei suoi,
+## o se li procura: nascono dal registro). False se non c'era niente da portare.
+static func _bring_what_is_missing(doer: NpcMind, other: NpcMind, now: float, items: ItemRegistry) -> bool:
+	var pocket := other.agent.inventory
+	for g in other.goals.open_goals():
+		var step := other.goals.current_step(g)
+		if g.state != Goal.State.BLOCKED or step == null or step.needs_item == &"" or pocket == null:
+			continue
+		var def := ItemDefinition.find(step.needs_item)
+		for n in step.needs_count - pocket.count(step.needs_item):
+			var own := doer.agent.inventory.find(step.needs_item) if doer.agent.inventory != null else null
+			if own != null:
+				Inventory.transfer(own, doer.agent.inventory, pocket, doer.npc_id, now)
+			elif def != null and items != null:
+				Inventory.transfer(items.create(def, other.npc_id), null, pocket, doer.npc_id, now)
+		if pocket.count(step.needs_item) >= step.needs_count:
+			other.goals.item_arrived(other.agenda, g)
+			return true
+	return false
 
 
 ## Due che si mettono a parlare: chi dei due aveva qualcosa da dire all'altro glielo
@@ -294,6 +326,8 @@ static func _want(mind: NpcMind, person: StringName) -> Dictionary:
 		if good != null:
 			var c := MindMemory.contribution(mind, good)
 			best = _made(Intention.THANK, (MIN_STRENGTH + c * THANK_PER_POINT) * lerpf(0.8, 1.2, p.morality / 100.0), good)
+		elif regard >= HELPS_FROM and p.morality >= HELPS_MORALITY and _trouble_of(mind, person) != null:
+			best = _made(Intention.HELP, (HELP_STRENGTH + regard * 0.5) * lerpf(0.8, 1.2, p.morality / 100.0), _trouble_of(mind, person))
 		elif regard >= FOND:
 			var lonely := _loneliness(mind)
 			if lonely > 0.0:
@@ -328,6 +362,14 @@ static func _grudge_kind(p: Personality, grudge: float) -> StringName:
 	if p.sociability >= TALKER_SOCIABILITY and p.morality < FAIR_MORALITY:
 		return Intention.BADMOUTH
 	return Intention.AVOID
+
+
+## Il guaio di `person` che conosce e ricorda ancora bene: è fermo con un obiettivo.
+static func _trouble_of(mind: NpcMind, person: StringName) -> Memory:
+	for m in mind.memory.about(person):
+		if m.verb == &"stuck_on" and m.salience >= HELP_SALIENCE:
+			return m
+	return null
 
 
 ## Un torto che ha fatto lui a `person`, che ricorda ancora e di cui non si è scusato.
