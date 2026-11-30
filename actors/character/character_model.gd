@@ -74,24 +74,24 @@ func update_locomotion(speed: float, crouching: bool, on_floor: bool, vertical_s
 	if _action != &"":
 		return
 	var target := &"fermo"
-	var scale := 1.0
+	var anim_speed := 1.0
 	if not on_floor:
 		target = &"salto" if vertical_speed > 0.0 else &"caduta"
 	elif speed > 0.15:
 		if crouching:
 			target = &"accovacciato_cammina"
-			scale = speed / CROUCH_ANIM_SPEED
+			anim_speed = speed / CROUCH_ANIM_SPEED
 		elif sprinting and speed > WALK_ANIM_SPEED * 1.5:
 			target = &"corsa"
-			scale = speed / RUN_ANIM_SPEED
+			anim_speed = speed / RUN_ANIM_SPEED
 		else:
 			target = &"cammina"
-			scale = speed / WALK_ANIM_SPEED
+			anim_speed = speed / WALK_ANIM_SPEED
 	elif crouching:
 		target = &"accovacciato"
 	elif activity != &"" and anim.has_animation(activity):
 		target = activity
-	_play(target, clampf(scale, 0.6, 2.5))
+	_play(target, clampf(anim_speed, 0.6, 2.5))
 
 
 ## Animazione "una tantum" (es. &"raccogliere"): blocca le altre finché non finisce.
@@ -145,10 +145,10 @@ func set_slot_item(slot: StringName, scene: PackedScene) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
-func _play(anim_name: StringName, scale: float) -> void:
+func _play(anim_name: StringName, anim_speed: float) -> void:
 	if anim.assigned_animation != anim_name or not anim.is_playing() and anim.get_animation(anim_name).loop_mode != Animation.LOOP_NONE:
 		anim.play(anim_name, BLEND)
-	anim.speed_scale = scale
+	anim.speed_scale = anim_speed
 
 
 func _on_animation_finished(anim_name: StringName) -> void:

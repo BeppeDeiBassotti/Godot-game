@@ -73,7 +73,7 @@ static func reaction_to_theft(personality: Personality, affection: float, thefts
 static func raise(rel: Relationship, level: Level) -> void:
 	if level == Level.NONE:
 		return
-	var current: Level = rel.hostility
+	var current: Level = rel.hostility as Level
 	if level == current or _rank(level) > _rank(current) or (level == Level.FLEEING and current != Level.HOSTILE):
 		rel.hostility = level
 		rel.hostility_hours_left = DURATION_HOURS[level]

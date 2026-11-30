@@ -22,7 +22,7 @@ var item_id: StringName:
 
 var display_name: String:
 	get:
-		return definition.display_name if definition != null else name
+		return definition.display_name if definition != null else String(name)
 
 
 func _ready() -> void:

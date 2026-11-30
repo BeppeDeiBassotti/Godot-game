@@ -10,7 +10,7 @@ func test_same_npc_same_voice() -> void:
 
 func test_npcs_sound_different() -> void:
 	var pitches := {}
-	for id in [&"ernesto", &"rosa", &"giulia", &"don_livio", &"ottavio"]:
+	for id: StringName in [&"ernesto", &"rosa", &"giulia", &"don_livio", &"ottavio"]:
 		pitches[snappedf(BabbleVoice.for_speaker(id, 1.0, 50.0).pitch, 1.0)] = true
 	assert_true(pitches.size() >= 4, "almeno quattro timbri diversi su cinque")
 
@@ -27,7 +27,7 @@ func test_taller_is_lower_and_mood_lifts_voice() -> void:
 func test_syllable_is_short_and_in_range() -> void:
 	var v := BabbleVoice.for_speaker(&"ottavio", 1.0, 50.0)
 	var s := v.syllable(seeded_rng())
-	assert_true(s.size() > 500 and s.size() < BabbleVoice.MIX_RATE / 4, "dura poche decine di millisecondi: %d" % s.size())
+	assert_true(s.size() > 500 and s.size() < BabbleVoice.MIX_RATE / 4.0, "dura poche decine di millisecondi: %d" % s.size())
 	var peak := 0.0
 	for x in s:
 		peak = maxf(peak, absf(x))

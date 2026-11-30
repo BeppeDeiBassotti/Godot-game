@@ -201,7 +201,7 @@ static func _scene_path(item: ItemInstance) -> String:
 static func _category_of(def: ItemDefinition) -> StringName:
 	if def == null:
 		return &"attrezzo"
-	for tag in [&"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo"]:
+	for tag: StringName in [&"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo"]:
 		if def.has_tag(tag):
 			return tag
 	return &"attrezzo"

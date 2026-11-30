@@ -31,3 +31,6 @@ __pycache__/
 .cache/
 .local/
 *:*/
+
+# Impostazioni temporanee del controllo avvisi (tools/ci/controlla_avvio.sh)
+override.cfg

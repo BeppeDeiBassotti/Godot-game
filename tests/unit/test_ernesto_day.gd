@@ -9,10 +9,10 @@ func _simulate(hours: float, step := 0.05) -> Dictionary:
 	var ctx := WorldContext.new()
 	ctx.rng = seeded_rng(7)
 	var t := GameTime.starting_at(1, 7.0)
-	var log := {}  # action_id -> ore di gioco in cui è stata iniziata
+	var starts := {}  # action_id -> ore di gioco in cui è stata iniziata
 	mind.action_changed.connect(func(a: NpcAction) -> void:
 		if a != null:
-			log.get_or_add(a.id, []).append(t.hour()))
+			starts.get_or_add(a.id, []).append(t.hour()))
 	ctx.places = TestPlaces.village()
 	var elapsed := 0.0
 	while elapsed < hours:
@@ -23,7 +23,7 @@ func _simulate(hours: float, step := 0.05) -> Dictionary:
 		mind.tick(step, ctx)
 		t.total_hours += step
 		elapsed += step
-	return log
+	return starts
 
 
 func test_definition_loads() -> void:
@@ -34,16 +34,16 @@ func test_definition_loads() -> void:
 
 
 func test_ernesto_lives_a_varied_day() -> void:
-	var log := _simulate(48.0)
-	assert_true(log.size() >= 4, "almeno 4 azioni diverse in due giorni: %s" % [log.keys()])
-	assert_true(log.has(&"dormire"), "dorme")
+	var starts := _simulate(48.0)
+	assert_true(starts.size() >= 4, "almeno 4 azioni diverse in due giorni: %s" % [starts.keys()])
+	assert_true(starts.has(&"dormire"), "dorme")
 	var sleeps_at_night := false
-	for h: float in log.get(&"dormire", []):
+	for h: float in starts.get(&"dormire", []):
 		if h >= 20.0 or h <= 5.0:
 			sleeps_at_night = true
-	assert_true(sleeps_at_night, "va a dormire di notte: %s" % [log.get(&"dormire")])
-	assert_true(log.has(&"bere"), "beve")
-	assert_true(log.has(&"lavarsi"), "si lava")
+	assert_true(sleeps_at_night, "va a dormire di notte: %s" % [starts.get(&"dormire")])
+	assert_true(starts.has(&"bere"), "beve")
+	assert_true(starts.has(&"lavarsi"), "si lava")
 
 
 func test_needs_stay_reasonable() -> void:

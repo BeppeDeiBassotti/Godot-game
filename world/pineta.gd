@@ -76,8 +76,8 @@ func build() -> void:
 		pos = ground
 		var kind := _pick(rng)
 		var s := rng.randf_range(min_scale, max_scale)
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.15), s))
-		transforms[kind].append(Transform3D(basis, pos))
+		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.15), s))
+		transforms[kind].append(Transform3D(b, pos))
 		var shape := CollisionShape3D.new()
 		shape.shape = trunk
 		shape.position = pos + Vector3(0, 2.0, 0)
@@ -97,8 +97,8 @@ func _build_from_layout(body: StaticBody3D, trunk: Shape3D, transforms: Array) -
 			continue
 		var pos := Vector3(t[0], t[1], t[2])
 		var s := float(t[4])
-		var basis := Basis(Vector3.UP, float(t[5])).scaled(Vector3(s, s, s))
-		transforms[kind].append(Transform3D(basis, pos))
+		var b := Basis(Vector3.UP, float(t[5])).scaled(Vector3(s, s, s))
+		transforms[kind].append(Transform3D(b, pos))
 		var shape := CollisionShape3D.new()
 		shape.shape = trunk
 		shape.position = pos + Vector3(0, 2.0, 0)
@@ -111,7 +111,7 @@ func _make_multimeshes(meshes: Array[Mesh], transforms: Array) -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = meshes[i]
 		mm.instance_count = transforms[i].size()
-		for j in transforms[i].size():
+		for j: int in transforms[i].size():
 			mm.set_instance_transform(j, transforms[i][j])
 		var inst := MultiMeshInstance3D.new()
 		inst.name = "Alberi%d" % i
@@ -129,7 +129,7 @@ func _ground(pos: Vector3) -> Variant:
 	if String(hit.collider.name).contains("Strade"):
 		return null
 	# niente alberi a bordo strada: controllo anche quattro punti attorno
-	for offset in [Vector3(road_margin, 0, 0), Vector3(-road_margin, 0, 0), Vector3(0, 0, road_margin), Vector3(0, 0, -road_margin)]:
+	for offset: Vector3 in [Vector3(road_margin, 0, 0), Vector3(-road_margin, 0, 0), Vector3(0, 0, road_margin), Vector3(0, 0, -road_margin)]:
 		var q := PhysicsRayQueryParameters3D.create(origin + offset, origin + offset + Vector3.DOWN * 4000.0)
 		var h := get_world_3d().direct_space_state.intersect_ray(q)
 		if not h.is_empty() and String(h.collider.name).contains("Strade"):

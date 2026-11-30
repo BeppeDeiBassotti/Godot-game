@@ -13,7 +13,7 @@ const DOMENICA: Array[int] = [6]
 
 
 func _init() -> void:
-	for def in [rosa(), don_livio(), giulia(), ottavio()]:
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio()]:
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
 	_check(ResourceSaver.save(patch_ernesto(load("res://data/npcs/ernesto.tres")), "res://data/npcs/ernesto.tres"), &"ernesto")
 	quit()
@@ -28,7 +28,7 @@ func _check(err: int, id: StringName) -> void:
 ## Curva oraria: bonus 1 dentro le fasce [[da, a], ...], 0 fuori, rampa di un'ora.
 static func hours(spans: Array) -> Curve:
 	var pts := {}
-	for s in spans:
+	for s: Array in spans:
 		if s[0] > 0.0: pts[maxf(s[0] - 1.0, 0.0)] = pts.get(maxf(s[0] - 1.0, 0.0), 0.0)
 		pts[float(s[0])] = 1.0
 		pts[float(s[1])] = 1.0
@@ -38,7 +38,7 @@ static func hours(spans: Array) -> Curve:
 	var keys := pts.keys()
 	keys.sort()
 	var c := Curve.new()
-	for k in keys:
+	for k: float in keys:
 		c.add_point(Vector2(k / 24.0, pts[k]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
 	return c
 
@@ -93,7 +93,7 @@ static func act(script: Script, id: StringName, name: String, anim: StringName, 
 	a.duration_hours = dur
 	a.base_weight = base
 	a.satisfies = sat
-	for c in cons:
+	for c: Consideration in cons:
 		a.considerations.append(c)
 	if not spans.is_empty():
 		a.routine_bonus = hours(spans)
@@ -102,7 +102,7 @@ static func act(script: Script, id: StringName, name: String, anim: StringName, 
 
 static func needs(personality_axes := {}) -> Array[Need]:
 	var list: Array[Need] = []
-	for row in [[&"fame", 70, 4.0, 1.2], [&"sete", 75, 6.0, 1.2], [&"energia", 80, 3.0, 1.0], [&"igiene", 60, 2.5, 0.8],
+	for row: Array in [[&"fame", 70, 4.0, 1.2], [&"sete", 75, 6.0, 1.2], [&"energia", 80, 3.0, 1.0], [&"igiene", 60, 2.5, 0.8],
 			[&"socialita", 60, 3.0, 0.8], [&"divertimento", 60, 3.0, 0.8], [&"scopo", 50, 5.0, 1.0]]:
 		var n := Need.new()
 		n.id = row[0]
@@ -135,7 +135,7 @@ static func secret(id: StringName, owner: StringName, text: String) -> Secret:
 
 static func phrases(npc: StringName, rows: Array) -> PhraseBook:
 	var book := PhraseBook.new()
-	for r in rows:
+	for r: Array in rows:
 		var l := DialogueLine.new()
 		l.situation = StringName(r[0])
 		l.text = r[1]

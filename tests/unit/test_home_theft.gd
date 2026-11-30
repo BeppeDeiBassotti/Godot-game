@@ -22,7 +22,7 @@ func _taken(owner: StringName, taker: StringName) -> ItemInstance:
 
 func _npcs(ids: Array) -> Dictionary:
 	var out := {}
-	for id in ids:
+	for id: Variant in ids:
 		out[StringName(id)] = true
 	return out
 
@@ -88,7 +88,7 @@ func test_noticed_at_home_suspects_who_was_seen_inside() -> void:
 
 func test_suspects_the_least_trusted_visitor() -> void:
 	var ernesto := NpcMind.from_definition(ERNESTO)
-	for id in [P, &"rosa"]:
+	for id: StringName in [P, &"rosa"]:
 		var aw := ernesto.awareness_of(id)
 		aw.alert(1.0)
 		aw.update(1.0, 0.0, 0.01, 9.0, &"ernesto", &"ernesto")

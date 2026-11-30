@@ -51,13 +51,13 @@ func test_boar_charges_when_hurt_and_dies() -> void:
 
 
 func test_real_animals_have_models_and_loot_items() -> void:
-	for id in [&"cinghiale", &"lepre", &"gatto", &"cane_ottavio", &"maiale_ernesto", &"mucca", &"capra"]:
+	for id: StringName in [&"cinghiale", &"lepre", &"gatto", &"cane_ottavio", &"maiale_ernesto", &"mucca", &"capra"]:
 		var d := load("res://data/animali/%s.tres" % id) as AnimalDefinition
 		assert_not_null(d, String(id))
 		if d == null:
 			continue
 		assert_true(ResourceLoader.exists(d.model_path), "modello di %s" % id)
-		for item_id in d.loot:
+		for item_id: Variant in d.loot:
 			assert_not_null(ItemDefinition.find(StringName(item_id)), "bottino %s di %s" % [item_id, id])
 	var pig := load("res://data/animali/maiale_ernesto.tres") as AnimalDefinition
 	assert_true(pig.truffle_finder and pig.owner_id == &"ernesto")

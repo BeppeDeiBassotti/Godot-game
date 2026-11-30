@@ -51,7 +51,7 @@ func _on_hour_changed(_day: int, _hour: int) -> void:
 	_spawned = _spawned.filter(func(p: Pickup) -> bool:
 		return is_instance_valid(p) and not p.is_queued_for_deletion() \
 			and p.global_position.distance_to(global_position) < radius * 3.0)
-	for p in _born.keys():
+	for p: Variant in _born.keys():
 		if not is_instance_valid(p) or not _spawned.has(p):
 			_born.erase(p)
 	if _spawned.size() < count and _hours_since_spawn >= respawn_hours:

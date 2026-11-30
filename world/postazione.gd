@@ -26,12 +26,12 @@ func is_free() -> bool:
 
 ## La postazione libera di tipo `kind` più vicina a `pos` nel luogo `place` (entro
 ## `radius` metri), o null. `place` vuoto = in qualunque luogo.
-static func nearest_free(tree: SceneTree, pos: Vector3, kind: StringName, place: StringName = &"", radius: float = 30.0) -> Workstation:
+static func nearest_free(tree: SceneTree, pos: Vector3, p_kind: StringName, place: StringName = &"", radius: float = 30.0) -> Workstation:
 	var best: Workstation = null
 	var best_d := radius
 	for node in tree.get_nodes_in_group(&"postazioni"):
 		var w := node as Workstation
-		if w == null or w.kind != kind or not w.is_free() or (place != &"" and w.place_id != place):
+		if w == null or w.kind != p_kind or not w.is_free() or (place != &"" and w.place_id != place):
 			continue
 		var d := w.global_position.distance_to(pos)
 		if d < best_d:

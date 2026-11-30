@@ -20,7 +20,7 @@ static func make(p_altitude: float, p_trees: Array = [], p_river: float = INF, p
 	h.altitude = p_altitude
 	h.river_distance = p_river
 	h.pasture = p_pasture
-	for t in p_trees:
+	for t: Variant in p_trees:
 		h.add_tree(StringName(t))
 	return h
 
