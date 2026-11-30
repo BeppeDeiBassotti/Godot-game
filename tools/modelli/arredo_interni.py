@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from kit_casa import House
+from kit_casa import UP, House
 from lowpoly import Mesh, by_normal
 
 
@@ -55,6 +55,42 @@ def stufa(m: Mesh, col: Mesh, cx: float, cz: float, h_ceiling: float) -> None:
 	m.box((cx - 0.15, 0.3, cz + 0.26), (cx + 0.15, 0.5, cz + 0.27), "ruggine")
 	m.prism_y((cx, 0, cz - 0.08), 0.07, 6, 0.85, h_ceiling, "brunito")
 	col.box((cx - 0.3, 0, cz - 0.3), (cx + 0.3, 0.85, cz + 0.3), "pietra")
+
+
+def pentola(m: Mesh, cx: float, y: float, cz: float, r: float = 0.13, h: float = 0.17) -> None:
+	"""Pentola di rame con il coperchio, appoggiata a quota y."""
+	m.prism_y((cx, 0, cz), r, 8, y, y + h, "rame")
+	m.prism_y((cx, 0, cz), r * 1.04, 8, y + h, y + h + 0.025, "brunito")
+	m.box((cx - 0.02, y + h + 0.025, cz - 0.02), (cx + 0.02, y + h + 0.06, cz + 0.02), "brunito")
+	for sx in (-1, 1):
+		m.box((cx + sx * r, y + h - 0.06, cz - 0.02), (cx + sx * (r + 0.05), y + h - 0.03, cz + 0.02), "brunito")
+
+
+def fornello(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float) -> tuple[float, float, float, float]:
+	"""Cucina economica a legna contro il muro (davanti = +Z), con due pentole.
+	Restituisce la postazione "cucina" (x, y, z, yaw) davanti ai fuochi."""
+	z0, z1 = z_wall, z_wall + 0.62
+	m.box((x0, 0, z0), (x1, 0.85, z1), by_normal("ferro", "brunito"))
+	m.box((x0 - 0.02, 0.85, z0), (x1 + 0.02, 0.89, z1 + 0.02), "acciaio_scuro")
+	m.box((x0 + 0.1, 0.25, z1), (x0 + 0.45, 0.55, z1 + 0.02), "ruggine")  # sportello del forno
+	m.box((x1 - 0.4, 0.12, z1), (x1 - 0.1, 0.32, z1 + 0.02), "ruggine")  # sportello del fuoco
+	m.box((x0, 0.89, z0), (x1, 1.4, z0 + 0.04), "cotto")  # alzatina di piastrelle
+	pentola(m, x0 + 0.3, 0.89, z0 + 0.32)
+	pentola(m, x1 - 0.3, 0.89, z0 + 0.32, r=0.1, h=0.12)
+	col.box((x0, 0, z0), (x1, 0.89, z1), "pietra")
+	return ((x0 + x1) / 2, 0.0, z1 + 0.45, 0.0)
+
+
+def tavolo_carte(m: Mesh, cx: float, cz: float, h: float = 0.78) -> None:
+	"""Partita a carte sul tavolo: mazzo, carte calate, bicchieri e una bottiglia."""
+	y = h + 0.012  # sopra il piano, staccate abbastanza da non sfarfallare
+	m.box((cx - 0.04, y - 0.01, cz - 0.06), (cx + 0.04, y + 0.03, cz + 0.06), "crema")  # mazzo
+	for i, (dx, dz, c) in enumerate([(-0.14, -0.2, "crema"), (-0.1, 0.18, "rosso_scuri"), (0.12, -0.16, "crema"), (0.15, 0.2, "crema"), (0.0, 0.05, "rosso_scuri")]):
+		m.obox((cx + dx, y + 0.002 * i, cz + dz), (math.cos(i), 0, math.sin(i)), UP, 0.07, 0.004, 0.1, c)
+	for dx, dz in ((-0.28, -0.4), (0.28, 0.42), (-0.28, 0.4), (0.27, -0.42)):
+		m.prism_y((cx + dx, 0, cz + dz), 0.03, 6, h, h + 0.08, "bianco")
+	m.prism_y((cx + 0.02, 0, cz - 0.45), 0.045, 6, h, h + 0.24, "verde_cavolo")
+	m.prism_y((cx + 0.02, 0, cz - 0.45), 0.016, 5, h + 0.24, h + 0.32, "verde_cavolo")
 
 
 def lavello(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> None:
@@ -150,6 +186,9 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	if kind != "stalla":
 		stufa(extra, col, s * (xi - 0.4), -zi + 0.4, st.h_ground - 0.2)
 		house.stufa = (s * (xi - 0.4), -zi + 0.4)
+		# si cucina sulla stufa: una pentola sopra e la postazione davanti
+		pentola(extra, s * (xi - 0.4), 0.85, -zi + 0.52)
+		punti.setdefault("postazioni", []).append(("cucina", s * (xi - 0.4), 0.0, -zi + 1.15, 0.0))
 	sink_x = mid - s * 0.5
 	lavello(extra, col, sink_x, -zi, facing=1)
 	punti["acqua"] = (sink_x, 0.0, -zi + 1.0)
