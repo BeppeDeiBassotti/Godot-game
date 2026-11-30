@@ -415,6 +415,35 @@ func test_real_goals_use_actions_the_npc_has() -> void:
 				assert_true(known.has(s.action_id), "%s, \"%s\": il passo \"%s\" usa un'azione che ha" % [id, g.label, s.label])
 
 
+## Ognuno ha almeno un favore da chiedergli, fatto con un'azione sua, che dà un oggetto
+## che esiste e che trova posto nella sua giornata.
+func test_everyone_has_a_favour_they_can_really_do() -> void:
+	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]:
+		var def: NpcDefinition = load("res://data/npcs/%s.tres" % id)
+		assert_false(def.favours.is_empty(), "%s ha un favore da chiedergli" % id)
+		var known := def.actions.map(func(a: NpcAction) -> StringName: return a.id)
+		for f in def.favours:
+			assert_true(f.ask_text != "", "%s: il favore ha la sua domanda" % id)
+			var last: GoalStep = f.steps[-1]
+			assert_true(known.has(last.action_id), "%s, \"%s\": usa un'azione che ha" % [id, f.label])
+			assert_not_null(last.gives_item, "%s: dà un oggetto che esiste" % id)
+			# Deve trovare posto entro la scadenza: provo i primi giorni, perché in certe
+			# giornate l'ora libera la prende un altro obiettivo (la legna di Ernesto).
+			var fits := false
+			var mind := NpcMind.from_definition(def)
+			var ctx := WorldContext.new()
+			ctx.rng = seeded_rng()
+			ctx.hour = 6.0
+			for day in range(3, 3 + f.deadline_days):
+				ctx.day = day
+				mind.tick(0.05, ctx)
+				if mind.goals.find(f.id) == null:
+					mind.give_goal(f, ctx.day)
+				mind.goals.plan(mind.agenda, mind.agent.inventory, ctx.total_hours())
+				fits = fits or mind.agenda.entries.any(func(e: Dictionary) -> bool: return e.get("goal", "") == String(f.id))
+			assert_true(fits, "%s: il favore trova posto in giornata" % id)
+
+
 # --- Obiettivi che nascono dai rapporti (scheda 7, M3) ---------------------------
 
 func _villager(id: StringName) -> NpcMind:
