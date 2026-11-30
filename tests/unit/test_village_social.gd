@@ -102,8 +102,10 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 		"peak": peak, "tension": director.tension, "late": _late(daily), "why": director.pulse.why(), "flat_hours": flat_hours, "events": director.history}
 
 
-## La tensione degli ultimi tre giorni (media dei mezzogiorni): un fatto fresco
-## dell'ultima ora non deve decidere da solo se il paese si è calmato.
+## La tensione degli ultimi tre giorni (media dei mezzogiorni). Prima si guardava solo
+## l'ultima ora della prova, ma un fatto fresco capitato proprio lì (con gli hobby della
+## PR C2 succedeva il giorno 21, dopo dieci giorni fermi a 16–17) decideva da solo se il
+## paese si era calmato: la media di tre giorni misura la tendenza, non il caso.
 static func _late(daily: Array[float]) -> float:
 	var last := daily.slice(maxi(daily.size() - 3, 0))
 	var sum := 0.0

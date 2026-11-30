@@ -15,7 +15,7 @@ Il GDD dice "mostrare, non misurare": niente barre a schermo. Facce e nuvoletta 
 - Ernesto è orgoglioso: se lo offendi la nuvoletta resta vuota (fa finta di niente), ma un lampo di rabbia gli passa sul viso.
 - Racconti tre bugie a don Livio nel giro di una settimana: piano piano si fida meno di tutti, non solo di te. In F3: "cambiato: fiducia 61 (era 65)".
 - Ottavio, generoso, ti fa un favore anche se vi conoscete poco; Ernesto, riservato, non ti dice che ha lasciato perdere la legna.
-- Nel tempo libero ognuno fa quello che gli somiglia: Don Livio legge, Giulia fotografa, Ernesto intaglia, Ottavio sta con le bestie.
+- Nel tempo libero ognuno fa quello che gli somiglia: Ernesto intaglia e legge, Rosa chiacchiera in piazza, don Livio prega e scrive lettere, Giulia fotografa e passeggia nel bosco, Ottavio passeggia nel bosco.
 
 ---
 
@@ -75,7 +75,7 @@ Un viso low-poly costruito da codice sulla testa dell'omino (`actors/character/c
 
 ## 5. Gli hobby (C2)
 
-Un catalogo di passatempi in `data/hobbies/*.tres` (`HobbyDefinition`: l'attività, dove si fa, e a quale carattere piace: assi, tratti, valori). Alla nascita della mente ognuno sceglie i due passatempi che gli somigliano di più (`HobbyChooser`, regola pura e deterministica) e li aggiunge alle sue attività, solo nel tempo libero (mai sopra un impegno). Usano animazioni e postazioni che ci sono già (leggere, scrivere, intagliare, fotografare, carte, pregare, seduto) e i gusti li rendono più o meno attraenti. In F3: "hobby: …".
+Un catalogo di passatempi in `data/hobbies/*.tres` (`HobbyDefinition`: l'attività, dove si fa, e a quale carattere piace: assi, tratti, valori). Alla nascita della mente ognuno sceglie i due passatempi che gli somigliano di più (`HobbyChooser`, regola pura e deterministica) e li aggiunge alle sue attività, solo nel tempo libero (mai sopra un impegno). Usano animazioni e luoghi che ci sono già (leggere, scrivere, intagliare, fotografare, pregare, guardarsi intorno, seduto in piazza; niente carte, per non occupare il tavolo del giovedì) e i gusti li rendono più o meno attraenti. In F3: "hobby: …".
 
 ---
 
