@@ -185,7 +185,7 @@ func _is_fetching() -> bool:
 
 ## Arrivato sul posto, se l'azione chiede di raccogliere qualcosa va a prenderlo.
 ## Restituisce true finché se ne sta occupando.
-func _fetch_item(delta: float) -> bool:
+func _fetch_item(_delta: float) -> bool:
 	if _fetch_done or not mind.current.wants_to_pick_up(mind):
 		return false
 	if is_busy():
