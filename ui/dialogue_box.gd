@@ -11,8 +11,8 @@ extends CanvasLayer
 
 const SCENE_PATH := "res://ui/dialogue_box.tscn"
 const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
-## Caratteri al secondo con cui compare la battuta dell'NPC.
-const TYPE_SPEED := 70.0
+## Caratteri al secondo con cui compare la battuta dell'NPC (valore in data/feeling/giocatore.tres).
+var type_speed: float = FeelParams.load_default().dialogue_type_speed
 ## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
 const MAX_DISTANCE := 4.0
 
@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 		player.face_point(npc.head_position())
 	if _typing:
 		var total := line_label.get_total_character_count()
-		line_label.visible_characters = mini(total, line_label.visible_characters + maxi(1, int(TYPE_SPEED * delta)))
+		line_label.visible_characters = mini(total, line_label.visible_characters + maxi(1, int(type_speed * delta)))
 		if line_label.visible_characters >= total:
 			_finish_typing()
 
