@@ -35,6 +35,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			lines.append("    " + row)
 	for goal in mind.goal_lines():
 		lines.append("  obiettivo: " + goal)
+	for want in SocialIntentions.lines(mind, names):
+		lines.append("  vuole: " + want)
 	if mind.life_goal != "":
 		lines.append("  scopo di vita: " + mind.life_goal)
 	lines.append("  pensa: " + thought(mind))

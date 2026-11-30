@@ -88,6 +88,8 @@ var agenda := Agenda.new()
 var _now := 0.0                      # ore di gioco totali all'ultimo tick
 ## Obiettivi a medio termine (giorni o settimane): i loro passi entrano in agenda.
 var goals := GoalBook.new()
+## Cosa vuole da chi (intenzioni sociali: le regole sono in SocialIntentions).
+var intentions := IntentionBook.new()
 ## Lo scopo di vita, a parole (lungo termine: per ora solo raccontato).
 var life_goal := ""
 ## Obiettivi da cominciare al primo tick (quelli con starts_active).

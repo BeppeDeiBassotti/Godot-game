@@ -20,6 +20,7 @@ static func spawn(mind: NpcMind, ctx: WorldContext) -> Goal:
 	if now < book.next_trigger_check:
 		return null
 	book.next_trigger_check = now + CHECK_HOURS
+	SocialIntentions.update(mind, ctx)
 	if book.open_goals().size() >= GoalBook.MAX_OPEN:
 		return null
 	for def: GoalDefinition in book.definitions.values():
@@ -65,6 +66,11 @@ static func _conditions(def: GoalDefinition, mind: NpcMind, ctx: WorldContext) -
 		var people: Array[StringName] = []
 		people.assign(ctx.npc_places.keys())
 		about = MindMemory.most_resented(mind, people, def.resents_below)
+		if about == &"":
+			return null
+	if def.intention != &"":
+		# solo verso gli abitanti: il giocatore non ha una casa dove andare a cercarlo
+		about = SocialIntentions.target(mind, def.intention, ctx.npc_places.keys())
 		if about == &"":
 			return null
 	if def.sees_sad_below > 0.0:
