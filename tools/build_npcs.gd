@@ -506,7 +506,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 			n.value = 95.0  # la partita comincia al mattino: si è appena alzato
 	var keep: Array[NpcAction] = []
 	for a in d.actions:
-		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita"]:
+		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", SocialIntentions.DATE_ACTION]:
 			continue
 		if a.id == &"dormire":
 			a.target_place = &""

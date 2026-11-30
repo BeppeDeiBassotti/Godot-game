@@ -73,8 +73,8 @@ const KEPT_COMPANY := 20.0
 const STOOD_UP := -30.0
 const TURNED_DOWN := -8.0
 ## Stima da cui gli viene voglia di stare con qualcuno, se ha bisogno di compagnia.
-const FOND := 25.0
-const LONELY_BELOW := 50.0
+const FOND := 20.0
+const LONELY_BELOW := 60.0
 
 
 ## Da chiamare ogni mezz'ora di gioco (lo fa GoalTriggers.spawn prima di guardare gli
