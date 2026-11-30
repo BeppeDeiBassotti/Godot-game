@@ -143,6 +143,16 @@ class Scene:
 			f'place_id = &"{place}"'
 		)
 
+	def station(self, name: str, kind: str, x: float, y: float, z: float, yaw: float, place: str) -> None:
+		"""Postazione di un'attività (world/postazione.gd): dove l'NPC si mette per farla."""
+		self.node(
+			f'[node name="{name}" type="Marker3D" parent="Postazioni"]\n'
+			f"transform = {tr(x, y, z, yaw)}\n"
+			f'script = ExtResource("{self.res("res://world/postazione.gd", "Script")}")\n'
+			f'kind = &"{kind}"\n'
+			f'place_id = &"{place}"'
+		)
+
 	def stair_link(self, name: str, a: tuple, b: tuple) -> None:
 		"""Collegamento di navigazione lungo la scala: gli NPC salgono al letto anche
 		se la navmesh cotta non unisce i due piani (scala stretta tra muro e ringhiera)."""
@@ -487,6 +497,14 @@ def main() -> None:
 			x, y, z = world(building, (sx, sy, sz))
 			sc.seat(f"{building}_{i + 1}", x, y, z, th + yaw, building)
 
+	# postazioni delle attività (cucinare, servire, carte, mungere, messa, campana)
+	for building, (bx, bz, th, punti) in where.items():
+		count: dict[str, int] = {}
+		for kind, sx, sy, sz, yaw, *place in punti.get("postazioni", []) if punti else []:
+			count[kind] = count.get(kind, 0) + 1
+			x, y, z = world(building, (sx, sy, sz))
+			sc.station(f"{building}_{kind}_{count[kind]}", kind, x, y, z, th + yaw, place[0] if place else building)
+
 	# --- scena ------------------------------------------------------------------
 	valle.export()
 	trees = [sc.res(P + f"{k}.glb") for k in valle.TREE_KINDS]
@@ -537,6 +555,8 @@ def main() -> None:
 		'[node name="Scale" type="Node3D" parent="."]',
 		"",
 		'[node name="Sedili" type="Node3D" parent="."]',
+		"",
+		'[node name="Postazioni" type="Node3D" parent="."]',
 		"",
 	]
 	body[0:0] = sc.subs

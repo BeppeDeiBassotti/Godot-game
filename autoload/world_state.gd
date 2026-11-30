@@ -9,6 +9,10 @@ const LOCKS_DIR := "res://data/locks/"
 
 ## Un rumore (scasso, colpi): per l'audio e per chi vuole reagire. `kind`: &"scasso", &"forzare".
 signal noise_made(position: Vector3, radius: float, kind: StringName)
+## Qualcuno ha visto `thief_id` prendere roba di `victim_id` (i corpi dei testimoni reagiscono).
+signal theft_witnessed(thief_id: StringName, victim_id: StringName, witnesses: Array[StringName])
+## `owner_id` si è accorto che gli manca `item_id` (sospettato: &"" se nessuno).
+signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
@@ -178,13 +182,65 @@ func _check_missing_keys(mind: NpcMind) -> void:
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 
 
-## Un NPC si accorge, ore dopo, che gli manca qualcosa dalle tasche (TheftRules).
-## Se aveva un sospetto, il ricordo ha il nome del sospettato; altrimenti "qualcuno".
+## Un NPC si accorge, ore dopo, che gli manca qualcosa: dalle tasche (TheftRules)
+## o da casa quando ci torna (HomeTheft). Se sospetta di qualcuno, il ricordo ha il
+## suo nome (e gira come voce); altrimenti "qualcuno".
 func _check_stolen_items(mind: NpcMind) -> void:
-	for rec in TheftRules.newly_noticed(mind, GameClock.time.total_hours):
+	if mind.stolen_items.is_empty():
+		return
+	var now := GameClock.time.total_hours
+	var here: PlaceInfo = places.get(npc_places.get(mind.npc_id, &""))
+	var at_home := here != null and here.owner_id == mind.npc_id
+	var noticed := TheftRules.newly_noticed(mind, now)
+	noticed.append_array(HomeTheft.newly_noticed(mind, now, at_home, _uids_owned_by(mind.npc_id)))
+	for rec in noticed:
 		var suspect: StringName = rec["suspect"]
-		var fact := RumorBus.make_fact(suspect if suspect != &"" else &"qualcuno", &"missing_item", rec["item"], npc_places.get(mind.npc_id, &""), -25.0)
+		var fact := RumorBus.make_fact(suspect if suspect != &"" else &"qualcuno", &"missing_item", rec["item"], npc_places.get(mind.npc_id, &""), HomeTheft.rumor_weight(suspect))
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+		thing_missed.emit(mind.npc_id, rec["item"], suspect)
+
+
+## uid degli oggetti che `owner_id` ha addosso o nei suoi contenitori.
+func _uids_owned_by(owner_id: StringName) -> Dictionary:
+	var out := {}
+	var agent: AgentState = agents.get(owner_id)
+	if agent != null:
+		for item: ItemInstance in agent.inventory.items:
+			out[item.uid] = true
+	for id: StringName in containers:
+		if containers[id]["owner"] == owner_id:
+			for item: ItemInstance in (containers[id]["inventory"] as Inventory).items:
+				out[item.uid] = true
+	return out
+
+
+## Porta unica dei furti di roba con padrone (R6): la chiama il corpo dopo aver
+## preso un oggetto (da terra o da un contenitore) con Inventory.transfer().
+## Chi in quel momento vede `taker_id` è testimone: il padrone reagisce secondo il
+## carattere, gli altri ricordano e si fidano meno. Se il padrone non ha visto,
+## se ne accorgerà tornando a casa (HomeTheft).
+func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: StringName) -> void:
+	var victim_id := HomeTheft.victim_of(item, taker_id, minds)
+	if victim_id == &"":
+		return
+	var victim: NpcMind = minds[victim_id]
+	var witnesses: Array[StringName] = []
+	for mind: NpcMind in minds.values():
+		var aw: Awareness = mind.awareness.get(taker_id)
+		if mind.npc_id != taker_id and aw != null and aw.detected:
+			witnesses.append(mind.npc_id)
+	if not witnesses.has(victim_id):
+		HomeTheft.record(victim, item, GameClock.time.total_hours)
+	if witnesses.is_empty():
+		return
+	for w in witnesses:
+		if w == victim_id:
+			HomeTheft.seen_by_owner(victim, taker_id)
+		else:
+			HomeTheft.seen_by_bystander(minds[w], taker_id, victim_id)
+	var fact := RumorBus.make_fact(taker_id, &"stole_from", victim_id, place_id, -60.0)
+	RumorBus.report(fact, witnesses)
+	theft_witnessed.emit(taker_id, victim_id, witnesses)
 
 
 ## La casa di `owner_id` (null se non ne ha o se &"").
