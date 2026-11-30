@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Mondo
+- Ingressi alternativi: ogni casa abitata ha una finestra del piano terra (sul retro o sul fianco) che si apre con E e, aperta, si scavalca con E. Aprirla cigola e scavalcarla fa rumore: chi è vicino se lo ricorda ("qualcuno è passato dalla finestra") e chi guarda ti vede (`world/finestra.gd`). La regola "ogni casa ha più di un ingresso" è nella guida di stile (PR #42).
 - Meteo e atmosfera: ogni giorno è sereno (cielo azzurro limpido, sole caldo), velato o nebbioso, sempre lo stesso a parità di giorno (il primo giorno è sereno). Di notte cielo e nebbia diventano blu scuro insieme al sole, con crepuscolo caldo all'alba e al tramonto (`world/day_night.gd`, vedi `docs/STILE.md`) (PR #39).
 
 ### Audio

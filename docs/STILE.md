@@ -36,6 +36,10 @@ Da controllare in ogni PR visiva, in questo ordine:
 5. **Bordi seghettati e aloni sulle ombre:** non alzare `directional_shadow_max_distance` oltre 150 m; se serve più ombra, abbassa la qualità altrove.
 6. **Pulizia delle collisioni:** muri, scale e rampe devono essere percorribili senza incastrarsi (prova a salire le scale e ad aprire ogni porta).
 
+## 4b. Ogni casa ha più di un ingresso
+
+Regola di design (utente, 30/11/2026): oltre alla porta, ogni casa abitata ha **sempre uno o due ingressi alternativi**: una finestra del piano terra che si apre e si scavalca (oggi in tutte, `world/finestra.gd`, scelta da `kit_casa.py` sul retro o sui fianchi), poi in futuro una cantina con accesso da fuori, una scala esterna verso il piano di sopra, un balcone raggiungibile. Ogni ingresso alternativo deve **farsi notare**: fa rumore (`WorldState.make_noise`, chi sente se lo ricorda) e chi guarda lo vede (percezione). Una casa nuova senza ingresso alternativo non è pronta.
+
 ## 5. Luce, nebbia e cielo
 
 Valori oggi in `world/test_scene.tscn` / `world/day_night.gd`: sole `day_energy` 0,9 e `night_energy` 0,05, ambiente da cielo (`ambient_light_source` 3) a 0,5, nebbia a densità 0,0009, cielo `Color(0.42, 0.54, 0.66)` all'alto e `(0.74, 0.77, 0.78)` all'orizzonte.
