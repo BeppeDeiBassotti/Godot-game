@@ -465,6 +465,8 @@ func test_telling_off_leaves_a_mark_on_both() -> void:
 	GoalTriggers.comfort(def, g, &"giulia", rosa, 60.0)
 	assert_true(rosa.regard_for(&"giulia") < before - 5.0, "a Rosa non è piaciuto")
 	assert_true(rosa.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"told_off" and m.subject == &"giulia"))
+	# una sfuriata sola non basta a far partire la faida: Rosa non va a restituirla
+	assert_true(rosa.regard_for(&"giulia") > float(def.resents_below), "stima di Rosa per Giulia dopo la sfuriata: %.1f" % rosa.regard_for(&"giulia"))
 
 
 func test_a_visit_is_returned_once() -> void:

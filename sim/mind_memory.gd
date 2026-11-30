@@ -232,6 +232,8 @@ static func is_wary(mind: NpcMind) -> bool:
 
 
 ## Con chi ce l'ha di più tra `people`, se la stima è sotto `below`. &"" = con nessuno.
+## Chi la chiama per le sfuriate (GoalTriggers) passa solo gli abitanti (ctx.npc_places):
+## nessuno va a dirne quattro al giocatore, che non ha una casa.
 static func most_resented(mind: NpcMind, people: Array[StringName], below: float) -> StringName:
 	var worst := &""
 	var lowest := below
