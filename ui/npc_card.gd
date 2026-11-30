@@ -64,6 +64,13 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			" (VISTO)" if aw != null and aw.detected else "",
 			" · sa che sei in casa" if aw != null and aw.known_in_house != &"" else "",
 			Hostility.NAMES[hostility], mind.stolen_items.size()])
+	var cond := mind.agent.condition
+	var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
+	if cond.health < 100.0 or (rel != null and rel.has_tag(Assault.TAG)):
+		lines.append("  salute %.0f%s · coraggio contro di te %.0f (mena da %.0f, scappa sotto %.0f)" % [cond.health,
+			" · A TERRA" if mind.is_knocked_out() else "",
+			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
+			Assault.FIGHT_AT, Assault.FLEE_BELOW])
 
 
 ## Una riga per gli altri NPC.
@@ -73,6 +80,8 @@ static func short(lines: PackedStringArray, mind: NpcMind) -> void:
 
 
 static func doing(mind: NpcMind) -> String:
+	if mind.is_knocked_out():
+		return "a terra, svenuto"
 	if mind.current == null:
 		return "niente"
 	var where := "" if mind.current_target == &"" else " → %s" % MemoryText.pretty(mind.current_target)

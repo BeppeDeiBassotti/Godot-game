@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
+- Rissa, primo passo: a mani vuote il clic sinistro tira un pugno (si vede il pugno in prima persona). Testa, busto e gambe fanno male in modo diverso; a salute zero si finisce a terra svenuti (nessuno muore per un pugno) e ci si rialza più tardi con poca salute. Chi viene colpito reagisce secondo il carattere: Ernesto, Giulia e Ottavio rispondono ai pugni, Rosa ti caccia via urlando, Don Livio scappa chiamando aiuto; chi è ferito o vede una pistola scappa. Chi guarda difende un amico se ha il coraggio, altrimenti scappa o ti avverte. Il fatto ("ha messo le mani addosso a", "l'ha lasciato a terra") fa crollare la stima, gira in paese come ogni voce e scuote il regista. Se ti mettono a terra loro, lo schermo si fa nero per qualche secondo e smettono di menare. Anche le armi bianche e da fuoco del giocatore ora fanno male agli abitanti, con le stesse regole (PR #76).
 - Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
 
 ### IA NPC

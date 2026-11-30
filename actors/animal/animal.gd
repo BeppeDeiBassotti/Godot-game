@@ -186,7 +186,7 @@ func _animate(delta: float) -> void:
 
 
 ## Le armi chiamano questo (vedi actors/player/hands.gd, _apply_hit).
-func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName) -> void:
+func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName, _attacker_id: StringName = &"") -> void:
 	if brain == null or brain.mode == AnimalBrain.Mode.DEAD:
 		return
 	# TODO(milestone 4): sapere chi ha colpito; oggi le armi le usa solo il giocatore.
@@ -202,7 +202,7 @@ func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName
 func _hit_attacker() -> void:
 	if _last_attacker.has_method("take_hit"):
 		_last_attacker.take_hit(definition.charge_damage, global_position, -global_basis.z, definition.id)
-	# TODO(milestone 4): il giocatore non ha ancora salute: per ora la carica lo spinge via.
+	# La carica toglie salute come un colpo (Character.take_hit) e in più spinge via.
 	if _last_attacker is CharacterBody3D:
 		(_last_attacker as CharacterBody3D).velocity += (-global_basis.z + Vector3.UP * 0.5) * 6.0
 	brain.angry_until = -1.0
