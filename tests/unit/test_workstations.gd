@@ -35,6 +35,20 @@ func test_activity_stations_exist() -> void:
 		assert_eq(_count(st, "cucina", house), 1, "fornelli in %s" % house)
 
 
+func test_routine_stations_p2_exist() -> void:
+	var st := _stations()
+	assert_eq(_count(st, "zappare", "casa_ernesto"), 2, "due vialetti nell'orto di Ernesto")
+	assert_eq(_count(st, "zappare", "casa_don_livio"), 1, "orto della canonica")
+	assert_eq(_count(st, "spaccare_legna", "casa_ernesto"), 1, "ceppo davanti alla catasta")
+	assert_eq(_count(st, "intagliare", "casa_ernesto"), 1, "banco da intaglio")
+	assert_eq(_count(st, "leggere", "casa_don_livio"), 2, "breviario in panchina e a tavola")
+	assert_eq(_count(st, "scrivere", "casa_giulia"), 1, "portatile di Giulia")
+	assert_eq(_count(st, "fotografare", "casa_giulia"), 1, "treppiede dietro casa")
+	assert_eq(_count(st, "posta", "fermata"), 1, "cassetta della posta alla fermata")
+	for house: String in ["casa_ernesto", "casa_rosa", "casa_don_livio", "casa_giulia", "casa_ottavio"]:
+		assert_eq(_count(st, "lavarsi", house), 1, "catino per lavarsi in %s" % house)
+
+
 func test_station_script_has_kind_and_place() -> void:
 	var w := Workstation.new()
 	w.kind = &"cucina"

@@ -109,6 +109,29 @@ def lavello(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> No
 	col.box((cx - 0.45, 0, z0), (cx + 0.45, 0.85, z1), "pietra")
 
 
+def catino(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: int) -> tuple:
+	"""Lavabo all'antica contro un muro laterale: mobiletto, catino e brocca smaltati,
+	specchio e asciugamano. facing: verso dove guarda il mobile (+1 = +X).
+	Restituisce la postazione "lavarsi" davanti (tipo, x, y, z, yaw)."""
+	x0, x1 = sorted((x_wall, x_wall + facing * 0.42))
+	m.box((x0, y, cz - 0.3), (x1, y + 0.78, cz + 0.3), by_normal("legno_chiaro", "legno"))
+	m.box((x0 - 0.01, y + 0.78, cz - 0.32), (x1 + 0.01, y + 0.81, cz + 0.32), "pietra_chiara")
+	cx = (x0 + x1) / 2
+	m.lathe([(0.08, 0.0), (0.17, 0.08), (0.17, 0.1), (0.15, 0.1), (0.07, 0.02), (0.0, 0.02)], 10, "bianco", center=(cx, y + 0.81, cz - 0.05))
+	m.lathe([(0.0, 0.0), (0.06, 0.0), (0.07, 0.12), (0.04, 0.2), (0.05, 0.24), (0.0, 0.24)], 8, "bianco", center=(cx, y + 0.81, cz + 0.22))
+	# specchio con la cornice sul muro
+	xm = x_wall + facing * 0.012
+	m.box((min(xm, x_wall), y + 1.05, cz - 0.24), (max(xm, x_wall), y + 1.6, cz + 0.24), "legno_scuro")
+	xg = x_wall + facing * 0.02
+	m.box((min(xg, xm), y + 1.09, cz - 0.2), (max(xg, xm), y + 1.56, cz + 0.2), "acciaio")
+	# asciugamano appeso di lato
+	xt = x_wall + facing * 0.03
+	m.box((min(xt, x_wall), y + 0.45, cz + 0.32), (max(xt, x_wall), y + 0.75, cz + 0.5), "crema")
+	col.box((x0, y, cz - 0.3), (x1, y + 0.81, cz + 0.3), "legno")
+	# chi si lava sta davanti al mobile e guarda verso il muro (yaw 0 = −Z)
+	return ("lavarsi", x_wall + facing * 0.85, y, cz, facing * math.pi / 2)
+
+
 def letto(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: float, y: float) -> None:
 	"""Letto di legno con materasso, coperta e cuscino (la testata è verso z0)."""
 	m.box((x0, y, z0), (x1, y + 0.35, z1), "legno_scuro")
@@ -199,6 +222,8 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	lo, hi = sorted((bx0, bx1))
 	letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, st.h_ground)
 	punti["letto"] = ((lo + hi) / 2 - s * 0.9, st.h_ground, -zi + 1.0)
+	# di sopra, contro il muro laterale dalla parte del letto: il catino per lavarsi
+	punti.setdefault("postazioni", []).append(catino(extra, col, s * xi, st.h_ground, min(1.1, zi - 0.8), -s))
 	# contenitori apribili (nodi a parte, world/contenitore.gd): baule ai piedi del letto,
 	# comodino accanto alla testata, credenza e frigo giù in cucina
 	house.contenitori.append({"kind": "baule", "pos": ((lo + hi) / 2, st.h_ground, -zi + 2.45), "rot": 0.0})

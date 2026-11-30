@@ -66,6 +66,8 @@ CASE_NPC = [
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
 MINIERA = (-22.0, -72.0)  # ingresso della miniera, a ovest della strada che sale a nord
 FERMATA = (3.6, 36.0)  # fermata della corriera, sulla strada che arriva da sud
+# davanti alla cassetta della posta della fermata (coordinate del modello, guarda verso −Z)
+FERMATA_POSTA = (-0.7, 0.0, 0.7)
 
 
 def rot_y(th: float, x: float, z: float) -> tuple[float, float]:
@@ -449,7 +451,7 @@ def main() -> None:
 	put("cartello", "CartelloUscita", -3.4, -45.0, math.pi)
 	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "Miniera  ·  Passo", 48)
 	# fermata della corriera, rivolta verso la strada
-	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)
+	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)  # stesso angolo della postazione "posta"
 	# miniera, rivolta verso la strada che sale
 	mx, mz = MINIERA
 	m_th = math.atan2(-6.7 - mx, -66.0 - mz)
@@ -508,6 +510,10 @@ def main() -> None:
 			count[kind] = count.get(kind, 0) + 1
 			x, y, z = world(building, (sx, sy, sz))
 			sc.station(f"{building}_{kind}_{count[kind]}", kind, x, y, z, th + yaw, place[0] if place else building)
+	fth = -math.pi / 2
+	dx, dz = rot_y(fth, FERMATA_POSTA[0], FERMATA_POSTA[2])
+	px, pz = FERMATA[0] + dx, FERMATA[1] + dz
+	sc.station("fermata_posta_1", "posta", px, ground(px, pz), pz, fth, "fermata")
 
 	# --- scena ------------------------------------------------------------------
 	valle.export()
