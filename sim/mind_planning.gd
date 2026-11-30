@@ -64,10 +64,6 @@ static func apply_goal_events(mind: NpcMind, events: Array, ctx: WorldContext) -
 			GoalBook.Event.ACHIEVED:
 				mind.agent.add_mood(def.reward_mood)
 				_remember(mind, id, &"achieved", goal.goal_id, 50.0, ctx)
-				if def.vents:
-					MindMemory.vent(mind, goal.about)
-				if def.intention != &"":
-					SocialIntentions.done(mind, def.intention, goal.about, ctx.day)
 			GoalBook.Event.FAILED:
 				mind.agent.add_mood(def.fail_mood)
 				_remember(mind, id, &"gave_up_on", goal.goal_id, -50.0, ctx)

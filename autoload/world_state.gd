@@ -162,9 +162,16 @@ func _update_household(mind: NpcMind) -> void:
 		locks.set_locked(mind.household.house_id, mind.household.door_locked)
 
 
-## Un obiettivo riuscito che riguardava un altro abitante gli fa bene (GoalTriggers.comfort).
+## Un obiettivo riuscito che riguardava un altro abitante lascia il segno anche a lui:
+## un'intenzione realizzata (SocialIntentions.carry_out) o una visita che fa bene
+## (GoalTriggers.comfort).
 func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
-	if event == GoalBook.Event.ACHIEVED and minds.has(goal.about):
+	if event != GoalBook.Event.ACHIEVED or not minds.has(goal.about):
+		return
+	var def: GoalDefinition = mind.goals.definitions.get(goal.goal_id)
+	if def != null and def.intention != &"":
+		SocialIntentions.carry_out(mind, minds[goal.about], def.intention, GameClock.time.total_hours)
+	else:
 		GoalTriggers.comfort(mind.goals.definitions.get(goal.goal_id), goal, mind.npc_id, minds[goal.about], GameClock.time.total_hours)
 
 

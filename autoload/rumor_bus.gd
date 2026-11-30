@@ -39,6 +39,10 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 		return
 	# R10: la chiacchierata vale per tutti e due (b non la ricomincia subito con a).
 	b.last_talk_with[a_id] = GameClock.time.total_hours
+	# Chi aveva qualcosa da dire all'altro lo dice adesso; dopo una sfuriata non si
+	# resta a chiacchierare.
+	if SocialIntentions.meet(a, b, GameClock.time.total_hours).has(Intention.TELL_OFF):
+		return
 	for m in RumorExchange.exchange(a, b, WorldState.rng):
 		var to_id := b_id if m.heard_from == a_id else a_id
 		rumor_spread.emit(m.heard_from, to_id, m)

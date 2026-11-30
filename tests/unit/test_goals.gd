@@ -456,18 +456,27 @@ func test_the_impulsive_go_and_tell_off_who_they_resent_the_calm_do_not() -> voi
 
 
 func test_telling_off_leaves_a_mark_on_both() -> void:
+	var ctx := _village_ctx()
 	var giulia := _villager(&"giulia")
 	var rosa := _villager(&"rosa")
-	var def: GoalDefinition = giulia.goals.definitions[&"dirlo_in_faccia"]
-	var g := giulia.give_goal(def, 3)
-	g.about = &"rosa"
+	var wrong := Memory.new()
+	wrong.subject = &"rosa"
+	wrong.verb = &"insulted"
+	wrong.object = &"giulia"
+	wrong.emotional_weight = -70.0
+	giulia.memory.add(wrong)
+	giulia.relationship_with(&"rosa").adjust_lasting(-40.0, 0.0)
+	SocialIntentions.update(giulia, ctx)
+	var angry := giulia.regard_for(&"rosa")
 	var before := rosa.regard_for(&"giulia")
-	GoalTriggers.comfort(def, g, &"giulia", rosa, 60.0)
+	assert_true(SocialIntentions.carry_out(giulia, rosa, Intention.TELL_OFF, ctx.total_hours()), "Giulia ce l'ha con Rosa: %.1f" % angry)
+	assert_true(giulia.regard_for(&"rosa") > angry + 5.0, "si è sfogata")
 	assert_true(rosa.regard_for(&"giulia") < before - 5.0, "a Rosa non è piaciuto")
 	assert_true(rosa.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"told_off" and m.subject == &"giulia"))
 	# una sfuriata sola non basta a far partire la faida: Rosa non va a restituirla
-	SocialIntentions.update(rosa, _village_ctx())
+	SocialIntentions.update(rosa, ctx)
 	assert_true(rosa.intentions.of_kind(Intention.TELL_OFF).is_empty(), "stima di Rosa per Giulia dopo la sfuriata: %.1f" % rosa.regard_for(&"giulia"))
+	assert_false(SocialIntentions.carry_out(giulia, rosa, Intention.TELL_OFF, ctx.total_hours()), "non glielo ridice")
 
 
 func test_a_visit_is_returned_once() -> void:
@@ -485,9 +494,8 @@ func test_a_visit_is_returned_once() -> void:
 	assert_eq(back.goal_id, &"ricambiare")
 	assert_eq(back.about, &"don_livio")
 	# la visita ricambiata lascia a don Livio un ricordo diverso: lui non ricambia a sua volta
-	var def: GoalDefinition = ottavio.goals.definitions[&"ricambiare"]
-	GoalTriggers.comfort(def, back, &"ottavio", livio, ctx.total_hours())
-	assert_true(livio.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"visited"))
+	assert_true(SocialIntentions.carry_out(ottavio, livio, Intention.THANK, ctx.total_hours()))
+	assert_true(livio.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"thanked"))
 	livio.goals.goals.clear()
 	livio.goals.next_trigger_check = 0.0
 	var again := GoalTriggers.spawn(livio, ctx)
