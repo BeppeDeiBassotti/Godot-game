@@ -53,6 +53,11 @@ const WARY_VERBS: Array[StringName] = [&"stole_from", &"entered_home", &"forced_
 ## ...cioè sopra questa salienza: tiene la porta chiusa a chiave per giorni, non per ore.
 const WARY_SALIENCE := 0.4
 const WARY_HOURS := 3.0
+## Dopo le scuse resta questa parte di un torto leggero, e questa di uno grave
+## (peso oltre GRAVE): le scuse valgono poco per i torti gravi.
+const APOLOGY_LIGHT := 0.4
+const APOLOGY_GRAVE := 0.8
+const GRAVE := 50.0
 ## Dopo averglielo detto in faccia gli resta questa parte del rancore.
 const VENT := 0.5
 ## Sopra questa impulsività salta un impegno pur di non incontrare chi non sopporta.
@@ -246,3 +251,32 @@ static func vent(mind: NpcMind, other: StringName) -> void:
 		if m.emotional_weight < 0.0:
 			m.salience *= VENT
 	mind.memory.version += 1
+
+
+## --- Rimediare (M4) ------------------------------------------------------------
+
+## Il torto più pesante di `from` per cui non ha ancora chiesto scusa, o null.
+static func wrong_to_apologize_for(mind: NpcMind, from: StringName) -> Memory:
+	var worst: Memory = null
+	var heaviest := -NOTICEABLE
+	for m in mind.memory.about(from):
+		var c := contribution(mind, m)
+		if not m.apologized and c < heaviest:
+			heaviest = c
+			worst = m
+	return worst
+
+
+## `from` chiede scusa del suo torto più pesante: il ricordo perde forza, molto se era
+## una cosa leggera e lui perdona facilmente, poco se era grave. Vale una volta per
+## torto. Restituisce true se le scuse sono state prese bene (torto leggero).
+static func apologize(mind: NpcMind, from: StringName) -> bool:
+	var m := wrong_to_apologize_for(mind, from)
+	if m == null:
+		return false
+	var grave := absf(m.emotional_weight) >= GRAVE
+	var left := APOLOGY_GRAVE if grave else APOLOGY_LIGHT
+	m.salience *= clampf(left / forgiveness(mind.personality), 0.1, 0.95)
+	m.apologized = true
+	mind.memory.version += 1
+	return not grave

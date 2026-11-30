@@ -85,12 +85,12 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 # --- Intesa -------------------------------------------------------------------
 
 ## Quanto l'NPC è disposto ad aprirsi col giocatore: fiducia + metà
-## dell'affetto, meno metà del sospetto. Decide il livello delle risposte.
+## della stima (affetto più quello che ricorda di lui), meno metà del sospetto. Decide il livello delle risposte.
 func rapport() -> float:
 	var r: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
 	if r == null:
 		return 0.0
-	return r.trust + r.affection * 0.5 - r.suspicion * 0.5
+	return r.trust + mind.regard_for(AgentState.PLAYER_ID) * 0.5 - r.suspicion * 0.5
 
 
 func suspicion() -> float:
@@ -114,6 +114,7 @@ func options() -> Array[DialogueOption]:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
 			out.append_array(GoalTalk.root_options(self))
+			out.append_array(GrudgeTalk.root_options(self))
 			var shown := 0
 			for t in available_topics():
 				if shown >= MAX_TOPICS:
@@ -251,6 +252,8 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 			_ask_enter(ctx, rng)
 		DialogueOption.Kind.GIVE_ITEM, DialogueOption.Kind.ASK_FAVOUR, DialogueOption.Kind.COLLECT_FAVOUR, DialogueOption.Kind.LIFE_GOAL:
 			npc_line = GoalTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.APOLOGIZE:
+			npc_line = GrudgeTalk.apologize(self, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
@@ -270,6 +273,10 @@ func _ask_enter(ctx: WorldContext, rng: RandomNumberGenerator) -> void:
 		over = true
 	var situation := VisitRules.answer_situation(mind, AgentState.PLAYER_ID, answer)
 	npc_line = say_or(situation, ctx, rng, VisitRules.LINES[situation])
+	if answer == VisitRules.Answer.REFUSE:
+		var why := GrudgeTalk.refusal(self, &"porta_rancore", ctx, rng)
+		if why != "":
+			npc_line = why
 
 
 ## Il giocatore sceglie una risposta del menu: l'NPC risponde (npc_line) e la relazione cambia.
