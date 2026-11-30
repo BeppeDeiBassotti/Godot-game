@@ -1,7 +1,7 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere, G posare, F serratura (chiave, grimaldello, forzare), Tab inventario, Esc libera il mouse.
+## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, F serratura (chiave, grimaldello, forzare), Tab inventario, Esc libera il mouse.
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -19,6 +19,10 @@ var _face_target: Variant = null
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 
 var _locks: Dictionary = {}  # sorgente -> true (es. &"inventario", &"dialogo")
+## L'NPC a cui sta frugando nelle tasche (null = nessuno): intanto resta accovacciato.
+var pocket_victim: Character
+## Oltre questa distanza dalla vittima le tasche si chiudono.
+const POCKET_EXTRA_REACH := 1.0
 
 
 ## Blocca i comandi (movimento, visuale, interazione) finché almeno una sorgente
@@ -42,6 +46,17 @@ func _ready() -> void:
 	interact_ray.add_exception(self)
 	# Malesseri (funghi velenosi): effetti a schermo e morte.
 	add_child(preload("res://ui/condition_overlay.gd").new())
+	# Visto / nascosto: quanto gli NPC si stanno accorgendo di te.
+	add_child(preload("res://ui/stealth_indicator.gd").new())
+	# Un oggetto preso (da terra o da un contenitore) diventa qualcosa che il
+	# giocatore sa: sblocca argomenti di dialogo (es. la foto della squadra del '74).
+	if inventory != null:
+		inventory.changed.connect(_learn_items)
+
+
+func _learn_items() -> void:
+	for item in inventory.items:
+		WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -70,7 +85,8 @@ func _physics_process(delta: float) -> void:
 	if controls_locked():
 		move_input = Vector3.ZERO
 		wants_sprint = false
-		wants_crouch = false
+		wants_crouch = pocket_victim != null  # chi fruga nelle tasche resta basso
+		_watch_pockets()
 	else:
 		var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		move_input = transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
@@ -120,6 +136,68 @@ func show_container(inventory: Inventory, title: String) -> void:
 	var screen := get_node_or_null(^"Inventario")
 	if screen != null:
 		screen.open_container(inventory, title)
+
+
+## Accovacciato, E su un NPC: apre le sue tasche accanto all'inventario. Ogni
+## oggetto preso è un tentativo di furto (Character.steal_from, regole in TheftRules).
+func open_pockets(victim: Character) -> void:
+	var mind: NpcMind = victim.get(&"mind")
+	if mind == null:
+		return
+	var r := TheftRules.can_attempt(mind, character_id, is_crouching)
+	if r != TheftRules.Result.OK:
+		lock_message.emit(TheftRules.MESSAGES[r])
+		return
+	var screen := get_node_or_null(^"Inventario")
+	if screen == null:
+		return
+	pocket_victim = victim
+	screen.open_container(victim.inventory, "Tasche di %s" % mind.display_name, _take_from_pockets)
+	if not screen.is_open:
+		pocket_victim = null
+
+
+func _take_from_pockets(item: ItemInstance) -> String:
+	if pocket_victim == null:
+		return ""
+	var r := steal_from(pocket_victim, item)
+	if r == TheftRules.Result.CAUGHT:
+		_close_pockets()
+		lock_message.emit(TheftRules.MESSAGES[r])
+		return ""
+	return TheftRules.MESSAGES[r]
+
+
+## Mentre fruga: se la vittima si allontana chiude, se lo vede è scoperto.
+func _watch_pockets() -> void:
+	if pocket_victim == null:
+		return
+	var screen := get_node_or_null(^"Inventario")
+	if screen == null or not screen.is_open or not is_instance_valid(pocket_victim):
+		pocket_victim = null
+		return
+	var mind: NpcMind = pocket_victim.get(&"mind")
+	var aw: Awareness = mind.awareness.get(character_id)
+	if aw != null and aw.detected:
+		caught_stealing(pocket_victim)
+		lock_message.emit(TheftRules.MESSAGES[TheftRules.Result.CAUGHT])
+	elif global_position.distance_to(pocket_victim.global_position) > reach + POCKET_EXTRA_REACH:
+		_close_pockets()
+		lock_message.emit("Si è allontanato.")
+
+
+## Scoperto: prima si chiudono le tasche, poi la vittima reagisce.
+func caught_stealing(victim: Node) -> void:
+	if victim == pocket_victim:
+		_close_pockets()
+	super.caught_stealing(victim)
+
+
+func _close_pockets() -> void:
+	pocket_victim = null
+	var screen := get_node_or_null(^"Inventario")
+	if screen != null and screen.is_open:
+		screen.close()
 
 
 func _try_interact() -> void:

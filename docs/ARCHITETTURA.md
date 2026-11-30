@@ -49,7 +49,7 @@ Perché: un NPC deve poter decidere "vado a prendere la legna *se non ne ho già
 
 L'utente ha deciso che giocatore e NPC condividono azioni, bisogni e inventario. Quindi in `sim/` ci deve essere **un'unica parte comune** che entrambi hanno (id, bisogni, soddisfazione, inventario). Per gli NPC ci si aggiunge il cervello (`NpcMind`: utility, memoria, relazioni); per il giocatore il cervello sono tastiera e mouse.
 
-Forma consigliata (da fare quando si toccano i bisogni del giocatore, vedi la sezione 5):
+Forma attuale:
 
 ```gdscript
 # sim/agent_state.gd
@@ -61,7 +61,7 @@ var satisfaction: float = 70.0
 var inventory: Inventory
 ```
 
-`NpcMind` ha un `AgentState` (o lo estende), il giocatore ne ha uno registrato in `WorldState`, e `Character` riceve quello giusto invece di crearsi un `Inventory` da solo. Tutto ciò che oggi si chiama `mind.needs` o `body.inventory` passa da lì.
+`NpcMind` ha un `AgentState` (`mind.agent`), il giocatore ne ha uno registrato in `WorldState.agents`, e `Character` riceve quello giusto invece di crearsi un `Inventory` da solo. Bisogni e umore si calcolano lì (`decay_needs()`, `update_satisfaction()`, `satisfaction_target()`, `lowest_need()`); `mind.needs` e `mind.satisfaction` sono scorciatoie verso lo stesso stato, non una copia. Per dare i bisogni al giocatore basta riempire `needs` del suo `AgentState` e chiamare le stesse due funzioni a ogni passo di tempo.
 
 ### R3. Tre livelli di "azione", ognuno al suo posto
 
@@ -95,7 +95,9 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
 | Un personaggio impugna un oggetto o si mette lo zaino | `AgentState.equip()` / `AgentState.unequip()` |
 | Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |
-| Un NPC cambia luogo | `WorldState.set_npc_place()` |
+| Qualcuno ruba dalle tasche di un NPC | `Character.steal_from()` (regole in `TheftRules`, poi `Inventory.transfer()`) |
+| Un NPC si accorge di qualcuno | `Awareness.update()` / `alert()` nella sua mente (`mind.awareness_of(id)`) |
+| Un NPC cambia luogo | `WorldState.set_npc_place()`, col luogo ricavato dalla posizione (R9) |
 | Il tempo scorre | `GameClock` |
 
 Perché: quando arriverà la percezione (milestone 3), basterà agganciarla a queste porte per sapere *chi ha visto cosa*. Se un oggetto si sposta con `items.append()` diretto, il furto non verrà mai notato. Mai modificare `inventory.items` o `mind.memory` dall'esterno.
@@ -110,11 +112,13 @@ L'id del giocatore è `&"player"`: usarlo sempre dalla costante `AgentState.PLAY
 
 ### R8. Ogni classe di `sim/` deve potersi salvare
 
+Dal 30/11/2026 (regola S0 della scheda 4): **ogni classe nuova di `sim/` nasce con `to_dict()` / `from_dict()`** e un test di andata e ritorno, seguendo il formato della scheda (enum per nome, riferimenti per id, `d.get(campo, predefinito)`).
+
 Il salvataggio (milestone 5) salverà solo `sim/` e ricostruirà le scene. Quindi chi aggiunge una classe con stato in `sim/` pensa subito a come trasformarla in un `Dictionary` e ritorno (`to_dict()` / `from_dict()`). Non è obbligatorio scriverle subito, ma è obbligatorio **non rendere impossibile scriverle**: niente nodi, niente `Callable` salvate come stato, niente dati che esistono solo nella scena.
 
 ### R9. Il luogo di un personaggio si ricava da dove si trova
 
-Oggi `npc.gd` dice "sono in `casa_ernesto`" in base a dove *vuole* andare. Funziona finché c'è un solo NPC, ma si rompe quando l'NPC si allontana per raccogliere un oggetto o quando un'azione non ha un luogo (finisce "in nessun posto" anche se è in piazza). La regola per il codice nuovo: il luogo attuale si calcola dalla **posizione** (il luogo più vicino entro il suo raggio). Vale anche per il giocatore, che servirà alla percezione.
+Il luogo attuale si calcola dalla **posizione**, non da dove il personaggio *vuole* andare: `PlaceLocator.place_at()` (`sim/world/`, chiamato da `WorldState.place_at()`) dà la meta se ci è arrivato, altrimenti il luogo più vicino entro il raggio, altrimenti nessuno. Così chi fa un'azione senza luogo in piazza risulta in piazza, e chi si allontana per raccogliere un oggetto non risulta più sul posto. `npc.gd` lo scrive a ogni passo con `WorldState.set_npc_place()`. Vale anche per il giocatore, quando servirà (per la casa c'è già `Character.current_house`).
 
 ### R10. I tick non sono eventi
 
@@ -179,12 +183,27 @@ Prima di aprire la PR:
 
 ## 5. Debiti tecnici noti (in ordine di priorità)
 
-Problemi trovati nella revisione del 29/11/2026. Non bloccano le PR aperte, ma vanno sistemati **prima** delle funzioni indicate, altrimenti quelle funzioni sbattono contro un muro.
+Problemi che non bloccano le PR aperte, ma vanno sistemati **prima** delle funzioni indicate, altrimenti quelle funzioni sbattono contro un muro. I debiti D1–D10 della revisione del 29/11/2026 sono tutti sistemati. Quelli sotto vengono dalla revisione del 30/11/2026 e dalla scheda del salvataggio (`docs/schede/04_salvataggio.md`, PR S1).
 
 | # | Problema | Dove | Va sistemato prima di | Regola |
 | --- | --- | --- | --- | --- |
-| D1 | Inventario già in `AgentState` (PR #7), ma bisogni e soddisfazione stanno ancora in `NpcMind`: vanno spostati in `AgentState` per darli anche al giocatore | `sim/npc_mind.gd`, `sim/agent_state.gd` | bisogni del giocatore, salvataggio | R1, R2 |
-| D6 | Il luogo dell'NPC viene dall'intenzione, non dalla posizione; un'azione senza luogo lo mette "da nessuna parte" | `actors/npc/npc.gd` | percezione, più NPC nello stesso luogo | R9 |
-| D8 | `relationship_with()` crea una relazione anche quando la si legge soltanto. Per leggere l'affetto c'è ora `NpcMind.affection_for()` (usato da frasi, dialogo e debug); resta da fare per la fiducia in `RumorExchange` | `sim/npc_mind.gd` | salvataggio (relazioni vuote salvate per niente) | R7 |
+| D11 | La stufa tiene il fuoco acceso nel nodo (`_burn_until`): non si salva e gli NPC non possono usarla | `world/stufa.gd` | salvataggio, NPC che accendono la stufa | R1 |
+| D12 | Lo stato nuovo dei dialoghi non sa salvarsi: `NpcMind.topic_progress`, `Relationship.suspicion`, `PlayerKnowledge` (e le altre classi elencate nella scheda 4) | `sim/npc_mind.gd`, `sim/relationship.gd`, `sim/dialogue/player_knowledge.gd` | salvataggio | R8 |
+| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione) aggiornato dal `Pickup` quando si ferma | `world/items/pickup.gd`, `autoload/world_state.gd` | salvataggio, NPC che cercano oggetti, proprietà | R1, R8 |
+| S-b | La porta tiene "aperta" nel nodo (`_open`): va in `sim/`, accanto alle serrature | `world/porta.gd` | salvataggio, allerta (porta lasciata aperta) | R1 |
+| S-d | Alcuni `enum` si salverebbero come numero (`Household.key_habit`, `Relationship.hostility`): nei `to_dict()` vanno scritti per nome | `sim/household.gd`, `sim/relationship.gd` | salvataggio | R8 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.
+
+---
+
+## 6. Percezione: la base per allerta, fiducia e proprietà
+
+La percezione è divisa come il resto (R1, R11):
+
+- **Scena** (`actors/npc/perception.gd`): ogni 0,1 s misura angolo, distanza e muri (raggio fisico) e la luce sul bersaglio (`Character.is_indoor`, luci della casa). Non decide niente.
+- **Regole pure** (`sim/perception/perception_rules.gd`): da quei numeri uno stimolo di vista e uno di udito 0..1. Il carattere entra con `attention()` (curiosità).
+- **Stato** (`Awareness` in `NpcMind.awareness`, per id): un misuratore che sale con gli stimoli e scende da solo, in ore di gioco. Col solo udito arriva al massimo a "sospettoso". `detected` ha un'isteresi; `known_in_house` dice che sa che sei in casa sua e si cancella quando esci (la casa viene dalla posizione: `Character.current_house`, R9).
+- **Reazioni** (`Hostility`): gradi nella `Relationship` (`hostility`, `hostility_hours_left`, `thefts_seen`), che calano nel `tick` della mente. Il corpo (`npc.gd`, `_react_to_player`) li traduce in movimento: fuga, inseguimento, avvertimento, girarsi a guardare.
+
+Chi aggiunge allerta, proprietà o fiducia: legge `Awareness` e `Hostility` invece di rifare raggi e distanze, e alza l'ostilità con `Hostility.raise()`. Per percepire altri NPC o oggetti, la scena misura un altro bersaglio e chiama lo stesso `awareness_of(id)`.

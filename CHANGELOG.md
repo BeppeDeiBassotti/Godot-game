@@ -8,6 +8,28 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Dialoghi
+- Dialoghi per argomenti con tutti e cinque gli abitanti: botta e risposta con domande che seguono la risposta, tre livelli di sincerità (superficie, mezza verità, verità) secondo fiducia e affetto, argomenti in `data/dialogue/argomenti/<npc>.tres` (PR #26).
+- Gli NPC ricordano cosa ti hanno già detto ("Gliel'ho già detto"), si spazientiscono se insisti e alla fine chiudono; rifiutano, cambiano discorso o mentono vicino ai loro segreti; le domande sospette alzano il sospetto e diventano voci ("il forestiero fa domande sulla miniera") (PR #26).
+- Il giocatore impara cose parlando e trovando oggetti (foto del '74, lettere, diario): si sbloccano domande nuove anche con altri NPC, e si possono smascherare le bugie (PR #26).
+- "Cosa pensa di…": opinioni sugli altri abitanti tratte da affetto e fiducia veri, con frasi su misura per ogni coppia (PR #26).
+- Voci: racconta quelle che hai sentito o inventane di nuove; l'NPC decide se crederci, e una bugia che arriva alla persona interessata si ritorce contro chi l'ha messa in giro (PR #26).
+- "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
+
+### Strumenti
+- `docs/ARCHITETTURA.md`: nuovi debiti tecnici da chiudere prima del salvataggio (stufa, stato dei dialoghi, oggetti per terra, porte, enum) e regola "ogni classe nuova nasce salvabile" (PR #29).
+- Riordino, senza novità nel gioco: i tre file più grossi sono stati spezzati. Dal personaggio escono serrature e furti (`character_locks.gd`, `character_theft.gd`), dalle mani il testo a schermo e gli effetti (`hands_hud.gd`, `hands_effects.gd`), dall'inventario la costruzione della finestra e l'aspetto delle caselle (`inventory_layout.gd`, `inventory_item_view.gd`). Nessuna funzione pubblica cambia nome, tranne `Character.game_hour()` e `start_long_action()` (prima con il trattino basso) (PR #28).
+- Schede tecniche dei prossimi sistemi, scritte prima del codice: proprietà di case, stanze e contenitori con allerta e fiducia; ostilità a gradi e combattimento (un tasto para, l'altro attacca; armi da fuoco mortali a testa e cuore); oggetti ingombranti e lancio; salvataggio. Con ordine di lavoro e dipendenze (`docs/schede/`) (PR #24).
+- Scheda del combattimento: deciso che la morte degli NPC è permanente, con soccorso (chi cade resta moribondo qualche ora e si salva se soccorso; testa e cuore uccidono subito) (PR #27).
+
+### Percezione e furti
+- Gli NPC vedono e sentono: cono visivo con la coda dell'occhio, muri che nascondono, luce del giorno e delle lampade di casa (di notte al buio si passa inosservati), passi che si sentono (correre fa rumore, accovacciati quasi niente); chi dorme non vede e sente poco. Ogni NPC ha un misuratore di quanto si è accorto di te: sente qualcosa → si gira a guardare ("Chi c'è?"), poi ti vede (`sim/perception/`, `actors/npc/perception.gd`) (PR #23).
+- Se un NPC ti vede in casa sua lo sa finché non esci: non lo puoi sorprendere (PR #23).
+- Indicatore in alto "NASCOSTO / TI SENTONO... / VISTO" con barra, "buio" e "casa d'altri"; compare quando sei accovacciato o qualcuno ti nota (`ui/stealth_indicator.gd`) (PR #23).
+- Rubare dalle tasche degli NPC: accovacciato e non visto, E su un NPC apre le sue tasche; ogni oggetto preso è un rischio (più è sospettoso e più l'oggetto pesa, più è facile che si giri; chi dorme si accorge poco). Gli oggetti in mano non si prendono. Se si allontana le tasche si chiudono (PR #23).
+- Scoperto a rubare, l'NPC reagisce secondo il carattere: sospetto, avvertimento, ostile (ti insegue e ti minaccia, non ti parla più) o fuga (scappa gridando). Il ricordo "ha rubato" passa a chi ti vedeva e gira come voce; l'ostilità cala di un grado alla volta col tempo. Se non ti scopre, si accorge del furto ore dopo e, se sospettava di te, diventa sospettoso (PR #23).
+- Pannello F3 completo: quanto ogni NPC ti percepisce, ostilità, se sa che sei in casa, furti da notare (PR #23).
+
 ### Natura
 - Funghi del Piemonte: 26 specie con nome "Nome scientifico - nome comune" (porcini edulis, pinophilus, aestivalis e il rarissimo aereus, ovolo buono e malefico, tignose, psilocibe, steccherino, gallinaccio, boleto baio, tre porcinelli, grifola, laricino, mazza di tamburo, porcino malefico, chiodino e falso chiodino, trombetta dei morti, cortinario orellano, porcino amaro, colombina rossa, falso tartufo). Nascono per mese, quota, alberi ospiti, vicinanza al torrente e pascoli concimati, e marciscono dopo tre giorni (`data/natura/`, `sim/nature/`) (PR #16).
 - Mangiare funghi ha conseguenze: tossici e allucinogeni deformano la vista, i mortali (Amanita phalloides, Cortinarius orellanus) colpiscono dopo ore o giorni e uccidono; ci si risveglia malconci (PR #16).
@@ -77,6 +99,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
 
 ### Strumenti
+- Riordino del codice, senza novità visibili nel gioco: bisogni e soddisfazione stanno ora nella parte comune a giocatore e NPC (`AgentState`), pronti per quando il giocatore avrà fame e sete (debito D1) (PR #25).
+- Il luogo di un NPC si ricava da dove si trova davvero e non da dove vuole andare (`PlaceLocator`): chi fa qualcosa in piazza risulta in piazza, e un NPC che si allontana per prendere un oggetto non torna più indietro a metà strada (debito D6) (PR #25).
+- Leggere la fiducia di un NPC verso qualcuno non crea più una relazione vuota (`NpcMind.trust_for()`, debito D8). Tabella dei debiti tecnici vuota (PR #25).
 - Il progetto passa ufficialmente a Godot 4.7.2: la CI usa la stessa versione del giocatore e si committano i file `.uid` (PR #21).
 - Controllo di avvio `tools/ci/controlla_avvio.sh`, anche nella CI: carica ogni script e scena come l'editor e fa partire il paese; fallisce se c'è un errore di script (PR #21).
 - Guida di architettura `docs/ARCHITETTURA.md`: regole R1–R13 e debiti tecnici noti (PR #6).

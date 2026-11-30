@@ -1,0 +1,53 @@
+class_name CharacterTheft
+extends RefCounted
+## Le mosse di un Character che ruba dalle tasche di un NPC. Tolte da character.gd
+## per tenerlo leggibile: il corpo le espone con steal_from() e caught_stealing().
+## Le regole stanno in sim/perception/theft_rules.gd.
+
+var _body: Character
+
+
+func _init(body: Character) -> void:
+	_body = body
+
+
+## Prova a prendere `item` dalle tasche di `victim` (un NPC), di nascosto.
+## Le regole sono in TheftRules (accovacciato, non visto, non "sa che sei in casa");
+## se va bene l'oggetto passa con Inventory.transfer() (R6), se ti scopre il fatto
+## diventa un ricordo suo e di chi ti sta vedendo (RumorBus.report()).
+func steal_from(victim: Node, item: ItemInstance) -> TheftRules.Result:
+	var mind: NpcMind = victim.get(&"mind") if victim != null else null
+	if mind == null or mind.agent == null:
+		return TheftRules.Result.NOT_THERE
+	var result := TheftRules.attempt(mind, _body.character_id, _body.is_crouching, item, _body.game_hour(), WorldState.rng)
+	if result == TheftRules.Result.OK:
+		if not Inventory.transfer(item, mind.agent.inventory, _body.inventory, _body.character_id, _body.game_hour()):
+			mind.stolen_items.erase(item.uid)
+			return TheftRules.Result.NOT_THERE
+		_body.picked_up.emit(item)
+	elif result == TheftRules.Result.CAUGHT:
+		_report_theft(victim, mind, item.item_id)
+	return result
+
+
+## Sorpreso con le mani nelle tasche di `victim` (anche senza aver preso niente).
+func caught_stealing(victim: Node) -> void:
+	var mind: NpcMind = victim.get(&"mind") if victim != null else null
+	if mind == null:
+		return
+	TheftRules.caught(mind, _body.character_id)
+	_report_theft(victim, mind, &"")
+
+
+func _report_theft(victim: Node, mind: NpcMind, _item_id: StringName) -> void:
+	var witnesses: Array[StringName] = [mind.npc_id]
+	for other: NpcMind in WorldState.minds.values():
+		var aw: Awareness = other.awareness.get(_body.character_id)
+		if other != mind and aw != null and aw.detected:
+			witnesses.append(other.npc_id)
+	var place: StringName = WorldState.npc_places.get(mind.npc_id, &"")
+	var fact := RumorBus.make_fact(_body.character_id, &"stole_from", mind.npc_id, place, -60.0)
+	# TODO(milestone 4): ricordare anche quale oggetto (Memory ha un solo "object").
+	RumorBus.report(fact, witnesses)
+	if victim.has_method("on_caught_stealing"):
+		victim.on_caught_stealing(_body)
