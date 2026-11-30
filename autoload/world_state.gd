@@ -86,6 +86,7 @@ func register_npc(mind: NpcMind) -> void:
 	_last_tick_hours[mind.npc_id] = GameClock.time.total_hours
 	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
 	mind.goal_changed.connect(_on_goal_changed.bind(mind))
+	mind.commitment_resolved.connect(_on_commitment_resolved.bind(mind))
 
 
 ## Un contenitore si registra qui all'avvio. L'Inventory deve avere owner_id = `id`,
@@ -173,6 +174,13 @@ func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
 		SocialIntentions.carry_out(mind, minds[goal.about], def.intention, GameClock.time.total_hours)
 	else:
 		GoalTriggers.comfort(mind.goals.definitions.get(goal.goal_id), goal, mind.npc_id, minds[goal.about], GameClock.time.total_hours)
+
+
+## Un impegno preso in due (invito) si è chiuso: resta il ricordo della serata o della buca.
+func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
+	var other: NpcMind = minds.get(StringName(entry.get("with", "")))
+	if other != null:
+		SocialIntentions.after_date(mind, entry, other, GameClock.time.total_hours)
 
 
 func make_context() -> WorldContext:
