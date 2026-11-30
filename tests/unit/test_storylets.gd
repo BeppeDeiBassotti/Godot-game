@@ -310,3 +310,25 @@ func test_the_host_is_always_there_and_you_are_told_about_the_gathering() -> voi
 	assert_true(s.npc_line.contains("castagnata") and s.npc_line.contains("19:00"), s.npc_line)
 	var again := DialogueSession.start(rosa, ctx, books, load("res://data/dialogue/scelte_base.tres"), ctx.rng, {})
 	assert_false(again.npc_line.contains("castagnata"), "una volta sola")
+
+
+## Il sospetto è una voce falsa: se arriva al sospettato se la prende con chi l'ha messa
+## in giro, ma poco e per poco; e quando la capra torna il sospetto pesa un quarto.
+func test_the_suspected_takes_it_badly_for_a_while_and_the_return_clears_most_of_it() -> void:
+	var gone := _story("ginevra_sparisce")
+	var ottavio := _ottavio_with_goat()
+	ottavio.relationship_with(&"giulia").adjust_lasting(-60.0, 0.0)
+	gone.apply(minds, ctx, {&"chi": &"ottavio"})
+	var m := ottavio.memory.find_by_key("giulia|suspected|ginevra")
+	assert_not_null(m, "sospetta di Giulia")
+	var giulia := _mind(&"giulia")
+	var before := giulia.regard_for(&"ottavio")
+	assert_true(RumorExchange.react_to_rumor_about_self(giulia, m), "sa che è falso")
+	var hurt := giulia.regard_for(&"ottavio")
+	assert_true(hurt < before - 5.0 and hurt > before - 25.0, "se la prende, ma non è una rottura: da %.1f a %.1f" % [before, hurt])
+	giulia.relationship_with(&"ottavio").drift_to_baseline(48.0)
+	assert_true(giulia.regard_for(&"ottavio") > before - 5.0, "in due giorni rientra: %.1f" % giulia.regard_for(&"ottavio"))
+	var low := ottavio.regard_for(&"giulia")
+	gone.finish(minds, ctx, {&"chi": &"ottavio"})
+	assert_almost(m.emotional_weight, -22.0 * StoryEffect.CLEARED, 0.01, "tornata la capra, il sospetto pesa poco")
+	assert_true(ottavio.regard_for(&"giulia") > low + 3.0, "e la stima risale")

@@ -18,6 +18,7 @@ const LINES := {
 	&"invito_si": "Bene. L'aspetto.",
 	&"invito_no": "Sarà per un'altra volta.",
 	&"intento_ritrovo": "Lo sa? Stasera c'è la {cosa}, verso le {ora}. Venga anche lei, c'è tutto il paese.",
+	&"intento_sospetto": "Glielo dico in faccia: da quando è sparita {cosa} io penso a lei. Se c'entra, lo vengo a sapere.",
 	&"intento_chiama": "Ehi! Aspetti un momento.",
 	&"promessa_si": "La ringrazio. Ci conto.",
 	&"promessa_no": "Pazienza, mi arrangio.",
@@ -41,6 +42,9 @@ const KEPT_TRUST := 6.0
 ## quante ore di gioco al massimo ci riprova.
 const APPROACH: Array[StringName] = [Intention.THANK, Intention.TELL_OFF, Intention.MAKE_PEACE, Intention.BE_WITH]
 const APPROACH_EVERY_HOURS := 3.0
+## Un sospetto si dice in faccia solo finché pesa almeno così (dopo che la cosa si è
+## chiarita resta un quarto e non se ne parla più).
+const SUSPICION_SAID_BELOW := -10.0
 ## Con un impegno in corso almeno così importante non si muove per andargli incontro.
 const TOO_IMPORTANT := 0.7
 ## Peso del ricordo di una promessa non mantenuta: più di un semplice no (che non pesa).
@@ -74,6 +78,10 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 				SocialIntentions.forgive(mind, AgentState.PLAYER_ID)
 		SocialIntentions.done(mind, held.kind, AgentState.PLAYER_ID, ctx.day)
 		return _say(s, situation, ctx, rng, values)
+	var doubt := _suspicion(mind)
+	if doubt != null:
+		mind.intentions.asked[doubt.id] = ctx.day  # glielo dice una volta sola
+		return _say(s, &"intento_sospetto", ctx, rng, {"cosa": MemoryText.pretty(doubt.object).capitalize()})
 	var feast := _gathering_today(mind, ctx)
 	if not feast.is_empty() and mind.regard_for(AgentState.PLAYER_ID) >= SocialIntentions.GATHER_FROM and int(mind.intentions.asked.get(&"ritrovo", 0)) < ctx.day:
 		mind.intentions.asked[&"ritrovo"] = ctx.day  # glielo dice una volta sola
@@ -87,6 +95,17 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 		mind.intentions.asked[item] = ctx.day
 		return _say(s, &"intento_chiede", ctx, rng, {"oggetto": MemoryText.pretty(item)})
 	return ""
+
+
+## Il sospetto che questa mente ha messo sul giocatore (ricordo `suspected` nato da lei,
+## ancora intero) e che non gli ha ancora detto: così il giocatore sa perché lo guarda
+## storto. Dopo che l'animale è tornato non lo dice più.
+static func _suspicion(mind: NpcMind) -> Memory:
+	for m in mind.memory.memories:
+		if m.verb == StoryEffect.SUSPECTED and m.subject == AgentState.PLAYER_ID and m.origin == mind.npc_id \
+				and m.emotional_weight <= SUSPICION_SAID_BELOW and not mind.intentions.asked.has(m.id):
+			return m
+	return null
 
 
 ## Il ritrovo di paese a cui va stasera (voce d'agenda con `event` ancora aperta), o vuoto.

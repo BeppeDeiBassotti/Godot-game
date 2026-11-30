@@ -238,3 +238,22 @@ func test_a_promise_no_longer_needed_is_not_held_against_you() -> void:
 	ctx.day += IntentTalk.PROMISE_DAYS + 2
 	SocialIntentions.update(mind, ctx)
 	assert_false(mind.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"broke_promise"))
+
+
+## Se sospetta di te per un fatto del paese te lo dice in faccia, una volta; a cosa
+## chiarita non lo dice più.
+func test_who_suspects_you_says_so_once() -> void:
+	var m := _fact(ME, StoryEffect.SUSPECTED, &"ginevra", -22.0)
+	m.id = &"player_suspected_ginevra_3"
+	m.origin = mind.npc_id
+	m.is_true = false
+	var s := _start()
+	assert_true(s.npc_line.contains("da quando è sparita Ginevra"), s.npc_line)
+	assert_false(_start().npc_line.contains("Ginevra"), "non lo ripete")
+
+
+func test_a_cleared_suspicion_is_not_thrown_at_you() -> void:
+	var m := _fact(ME, StoryEffect.SUSPECTED, &"ginevra", -22.0 * StoryEffect.CLEARED)
+	m.id = &"player_suspected_ginevra_3"
+	m.origin = mind.npc_id
+	assert_false(_start().npc_line.contains("Ginevra"))

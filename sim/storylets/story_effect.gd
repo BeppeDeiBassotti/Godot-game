@@ -29,6 +29,9 @@ const DROP_GOAL := &"drop_goal"
 ## `role` sospetta della persona che stima meno (se la stima è sotto zero; il giocatore
 ## conta): gli resta il ricordo `verb` su di lei, che poi gira come ogni voce.
 const SUSPECT := &"suspect"
+## Il ricordo lasciato da `suspect`, e quanto ne resta quando l'animale torna.
+const SUSPECTED := &"suspected"
+const CLEARED := 0.25
 const KINDS: Array[StringName] = [REMEMBER, MOOD, SOUND, TELL_OFF, FORGIVE, SAY, GATHER, VANISH, RETURN, GIVE_GOAL, DROP_GOAL, SUSPECT]
 ## A chi tocca un ricordo o l'umore: tutti, chi è nel luogo di `role` (senza i
 ## protagonisti), oppure solo `role`.
@@ -101,6 +104,7 @@ func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array
 		RETURN:
 			if ctx.animals != null:
 				ctx.animals.come_back(subject)
+			_clear_suspicion(minds)
 		GIVE_GOAL:
 			if doer != null and goal != null and doer.goals.find(goal.id) == null:
 				doer.give_goal(goal, ctx.day)
@@ -140,6 +144,15 @@ func _suspect(doer: NpcMind, minds: Dictionary, ctx: WorldContext) -> void:
 	m.is_true = false
 	m.origin = doer.npc_id
 	doer.memory.add(m)
+
+
+## L'animale è tornato da solo: chi sospettava di qualcuno (o l'aveva sentito dire) ci
+## crede molto meno. Il sospetto non sparisce, ma non pesa più intero per giorni.
+func _clear_suspicion(minds: Dictionary) -> void:
+	for id: StringName in minds:
+		for m in (minds[id] as NpcMind).memory.memories:
+			if m.verb == SUSPECTED and m.object == subject:
+				m.emotional_weight *= CLEARED
 
 
 ## Le menti a cui tocca l'effetto, secondo `who`.

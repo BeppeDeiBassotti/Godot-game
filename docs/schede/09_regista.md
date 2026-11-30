@@ -125,6 +125,8 @@ Ogni PR ha i suoi test. In più una prova di paese di quattro settimane (`test_v
 
 ---
 
+Da fare più avanti: finché un evento che dura è in corso non scatta nient'altro (oggi 30 ore per Ginevra). Se arrivano eventi lunghi più frequenti serve una regola più fine (per esempio lasciare passare quelli che uniscono mentre è in corso uno che divide). Gli amici che aiutano Ottavio a cercare la capra non ci sono ancora.
+
 ## 7. Domande per l'utente (non bloccanti)
 
 Procedo con le proposte tra parentesi; si cambiano facilmente.
