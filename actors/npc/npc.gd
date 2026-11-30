@@ -124,23 +124,31 @@ func _think(delta: float) -> void:
 	activity = mind.current.animation
 	wants_crouch = activity == &"accovacciato"
 	if activity == &"seduto" and not _no_seat:
-		activity = &"seduto_panca" if _sit(delta) else &""
+		activity = &"seduto_panca" if _sit(delta, here) else &""
 
 
-## Va al posto libero più vicino e ci si siede. Vero quando è seduto.
-func _sit(delta: float) -> bool:
+## Va al posto libero più vicino nel luogo in cui si trova (`here`) e ci si siede.
+## Vero quando è seduto. Solo posti dello stesso luogo, così non sceglie un banco
+## dall'altra parte di un muro.
+func _sit(delta: float, here: StringName) -> bool:
 	if seated:
 		return true
 	if _seat == null:
-		_seat = Seat.nearest_free(get_tree(), global_position, SEAT_SEARCH)
+		_seat = Seat.nearest_free(get_tree(), global_position, SEAT_SEARCH, here)
 		if _seat == null:
 			_no_seat = true
 			return false
 		_seat.occupant = self
 	var to := _seat.global_position - global_position
 	to.y = 0.0
-	if to.length() > SEAT_SNAP and _seat_walk < 5.0:
+	if to.length() > SEAT_SNAP:
 		_seat_walk += delta
+		if _seat_walk > 5.0:
+			# non ci arriva: niente teletrasporto, si siede dov'è
+			_seat.occupant = null
+			_seat = null
+			_no_seat = true
+			return false
 		move_input = _steer_to(_seat.global_position)
 		return false
 	_seat_return = global_position
