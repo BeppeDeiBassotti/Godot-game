@@ -8,6 +8,8 @@ signal action_changed(action: NpcAction)
 ## Emesso da TalkAction: RumorBus lo usa per far passare le voci.
 signal talked_with(other_id: StringName)
 
+## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
+const SHUT_OUT_HOURS := 3.0
 ## Ore di gioco oltre la durata dopo cui un'azione viene abbandonata (es. NPC bloccato).
 const GIVE_UP_EXTRA_HOURS := 3.0
 ## Punti di soddisfazione per ora con cui l'umore insegue lo stato dei bisogni.
@@ -48,6 +50,8 @@ var current_elapsed: float = 0.0     # ore passate sul posto
 var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
 ## other_id -> ora di gioco (totale) dell'ultima chiacchierata (vedi TalkAction).
 var last_talk_with: Dictionary = {}
+## place_id -> ora di gioco (totale) in cui ha trovato la porta chiusa (vedi door_blocked()).
+var shut_out_at: Dictionary = {}
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
@@ -125,6 +129,19 @@ func lowest_need() -> Need:
 		if lowest == null or n.value < lowest.value:
 			lowest = n
 	return lowest
+
+
+## Il corpo ha trovato chiusa la porta del luogo dove stava andando: rinuncia,
+## non ci riprova per SHUT_OUT_HOURS e sceglie subito qualcos'altro.
+func door_blocked(ctx: WorldContext) -> void:
+	if current_target == &"":
+		return
+	shut_out_at[current_target] = ctx.total_hours()
+	_set_current(choose_action(ctx), ctx)
+
+
+func is_shut_out_of(place: StringName, now: float) -> bool:
+	return shut_out_at.has(place) and now - float(shut_out_at[place]) < SHUT_OUT_HOURS
 
 
 ## Dorme adesso (azione in corso con l'animazione del sonno, già iniziata sul posto).

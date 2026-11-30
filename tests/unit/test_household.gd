@@ -83,6 +83,7 @@ func test_owner_filter() -> void:
 	var visit := NpcAction.new()
 	visit.target_tag = &"casa"
 	visit.owner_filter = NpcAction.OwnerFilter.OTHERS
+	ctx.npc_places[&"ottavio"] = &"casa_ottavio"
 	assert_eq(visit.choose_target(mind, ctx), &"casa_ottavio", "una visita va a casa d'altri, la più vicina")
 
 
@@ -102,3 +103,56 @@ func test_talk_cooldown() -> void:
 	ctx.hour = 21.2
 	talk.perform(mind, 0.05, ctx)
 	assert_eq(talks[0], 2, "dopo un'ora si torna a parlare")
+
+
+func _visitor() -> Array:
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.places = TestPlaces.village()
+	var mind := NpcMind.new()
+	mind.npc_id = &"don_livio"
+	ctx.npc_positions[&"don_livio"] = Vector3(33, 0, 1)  # davanti a casa di Ottavio
+	var visit := NpcAction.new()
+	visit.target_tag = &"casa"
+	visit.owner_filter = NpcAction.OwnerFilter.OTHERS
+	return [mind, ctx, visit]
+
+
+func test_visits_only_open_doors_with_someone_home() -> void:
+	var v := _visitor()
+	var ctx: WorldContext = v[1]
+	assert_eq(v[2].choose_target(v[0], ctx), &"", "nessuno in casa: niente visite")
+	ctx.npc_places[&"ottavio"] = &"casa_ottavio"
+	ctx.npc_places[&"rosa"] = &"letto_rosa"
+	assert_eq(v[2].choose_target(v[0], ctx), &"casa_ottavio", "Ottavio è in casa: si bussa da lui")
+	ctx.locked_places[&"casa_ottavio"] = &"ottavio"
+	assert_eq(v[2].choose_target(v[0], ctx), &"casa_rosa", "porta di Ottavio chiusa a chiave: va da Rosa")
+
+
+func test_owner_can_go_home_even_if_locked() -> void:
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.places = TestPlaces.village()
+	ctx.locked_places[&"casa_giulia"] = &"giulia"
+	var go_home := NpcAction.new()
+	go_home.target_place = &"casa_giulia"
+	var giulia := NpcMind.new()
+	giulia.npc_id = &"giulia"
+	assert_true(go_home.score(giulia, ctx) > 0.0, "ha la chiave")
+	var other := NpcMind.new()
+	other.npc_id = &"rosa"
+	assert_eq(go_home.score(other, ctx), 0.0, "gli altri restano fuori")
+
+
+func test_blocked_door_makes_npc_give_up_for_a_while() -> void:
+	var v := _visitor()
+	var mind: NpcMind = v[0]
+	var ctx: WorldContext = v[1]
+	ctx.npc_places[&"ottavio"] = &"casa_ottavio"
+	mind.actions = [v[2]]
+	mind.tick(0.05, ctx)
+	assert_eq(mind.current_target, &"casa_ottavio")
+	mind.door_blocked(ctx)
+	assert_true(mind.current_target != &"casa_ottavio", "rinuncia e sceglie altro")
+	assert_true(mind.is_shut_out_of(&"casa_ottavio", ctx.total_hours() + 1.0))
+	assert_false(mind.is_shut_out_of(&"casa_ottavio", ctx.total_hours() + NpcMind.SHUT_OUT_HOURS + 0.1), "dopo un po' riprova")

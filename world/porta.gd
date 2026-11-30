@@ -157,6 +157,10 @@ func _update_npcs(delta: float) -> void:
 		to_door.y = 0.0
 		var vel := (npc as CharacterBody3D).velocity if npc is CharacterBody3D else Vector3.ZERO
 		vel.y = 0.0
+		var wish: Variant = npc.get(&"move_input")
+		if vel.length() < 0.3 and wish is Vector3:
+			vel = (wish as Vector3) * 1.0  # schiacciato contro l'anta chiusa: conta dove vuole andare
+			vel.y = 0.0
 		if vel.length() < 0.3 or vel.normalized().dot(to_door.normalized()) < 0.5:
 			continue
 		if try_open(npc):
@@ -204,6 +208,8 @@ func _on_body_exited(body: Node3D) -> void:
 func _refuse(by: Node, text: String) -> void:
 	Audio.play_at(&"porta_bloccata", _handle_position(), -4.0, 15.0)
 	blocked.emit(by)
+	if by != null and by.has_method(&"door_blocked"):
+		by.door_blocked(self)  # l'NPC rinuncia e sceglie altro
 	if by != null and by.get(&"mind") == null:
 		_say(text)
 
