@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import CONTENITORI, arreda_casa, bancone, stufa, tavolata  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, stufa, tavolata, tavolo_carte  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
@@ -368,6 +368,15 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	recinto(extra, col, -st.width / 2 - 6.5, -3.5, -st.width / 2 - 1.0, 3.5, gap=(-st.width / 2 - 4.5, -st.width / 2 - 3.0))
 	# mangiatoia e balle di fieno
 	extra.box((-st.width / 2 - 4.0, 0, -3.0), (-st.width / 2 - 2.2, 0.6, -2.4), by_normal("fieno", "legno_vecchio"))
+	# sgabello da mungitura a tre piedi e secchio del latte, vicino alla mangiatoia
+	mx, mz = -st.width / 2 - 3.1, -1.5
+	extra.prism_y((mx, 0, mz), 0.15, 8, 0.3, 0.35, "legno")
+	for k in range(3):
+		a = k * math.tau / 3
+		extra.obox((mx + 0.09 * math.cos(a), 0.15, mz + 0.09 * math.sin(a)), (0, 1, 0), (1, 0, 0), 0.035, 0.3, 0.035, "legno_scuro")
+	extra.lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.28), (0.0, 0.28)], 8, "acciaio", center=(mx + 0.45, 0.0, mz - 0.1))
+	# (tipo, x, y, z, yaw, luogo): si munge seduti sullo sgabello, verso la mangiatoia
+	h.punti.setdefault("postazioni", []).append(("mungere", mx, 0.0, mz, 0.0, "stalla"))
 	for i in range(3):
 		x = st.width / 2 + 1.0 + i * 1.1
 		extra.box((x, 0, 2.2), (x + 1.0, 0.5, 2.8), "fieno")
@@ -416,7 +425,12 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	bancone(extra, col, 0.7, xi - 0.05, -zi + 1.5, -zi)
 	sedili = tavolata(extra, col, -1.8, -0.7)
 	sedili += tavolata(extra, col, -1.8, 1.8)
-	sedili += tavolata(extra, col, 3.0, 1.5, half_z=0.6)
+	carte = tavolata(extra, col, 3.0, 1.5, half_z=0.6)
+	sedili += carte
+	# il tavolo del giovedì: partita a carte già iniziata
+	tavolo_carte(extra, 3.0, 1.5)
+	# cucina sul fondo, a sinistra del bancone
+	cucina = fornello(extra, col, -0.9, 0.2, -zi)
 	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
 	h.stufa = (-xi + 0.4, -zi + 0.4)
 	# insegna sopra la porta, con le corna del cervo
@@ -437,6 +451,9 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		"bancone": (2.4, 0.0, -zi + 2.3),
 		"insegna": (0.0, y, D / 2 + 0.08),
 		"sedili": sedili,
+		# postazioni (tipo, x, y, z, yaw): yaw 0 = chi ci sta guarda verso −Z
+		"postazioni": [("dietro_banco", (0.7 + xi) / 2 - 0.3, 0.0, -zi + 0.5, math.pi), ("cucina", *cucina)]
+		+ [("carte", *p) for p in carte],
 	}
 	return h, extra, col
 
@@ -536,11 +553,21 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 			for i in range(n):
 				sedili.append((x0 + 0.1 + (i + 0.5) * (x1 - x0 - 0.2) / n, 0.0, z + 0.2, 0.0))
 		z += 1.05
-	campanile(extra, col, W / 2 + 1.5, -D / 2 + 1.5)
+	bx, bz = W / 2 + 1.5, -D / 2 + 1.5
+	campanile(extra, col, bx, bz)
+	# corda della campana: scende lungo il fianco libero della torre (+X), staccata dalle
+	# cornici, fino a una maniglia di legno all'altezza delle mani
+	rx, ry = bx + 1.2 + 0.15, 1.05
+	extra.box((rx - 0.02, ry, bz - 0.02), (rx + 0.02, 9.6, bz + 0.02), "paglia")
+	extra.box((rx - 0.05, ry - 0.22, bz - 0.05), (rx + 0.05, ry, bz + 0.05), "legno_scuro")
 	h.punti = {
 		"ingresso": (0.0, 0.0, D / 2 + 1.2),
 		"dentro": (0.0, 0.0, 0.5),
 		"sedili": sedili,
+		"postazioni": [
+			("altare", 0.0, 0.2, -zi + 0.3, math.pi),  # dietro l'altare, rivolto ai banchi
+			("campana", rx + 0.45, 0.0, bz, math.pi / 2),  # davanti alla corda, rivolto alla torre
+		],
 	}
 	return h, extra, col
 
@@ -586,7 +613,7 @@ def fontana() -> list[tuple[str, Mesh, bool]]:
 		a = i * math.pi / 2
 		dx, dz = math.cos(a), math.sin(a)
 		m.obox((dx * 0.45, 0.98, dz * 0.45), (dx, 0, dz), (0, 1, 0), 0.36, 0.06, 0.06, "rame_verde")
-		water.box((dx * 0.63 - 0.015, 0.46, dz * 0.63 - 0.015), (dx * 0.63 + 0.015, 0.96, dz * 0.63 + 0.015), "acqua")  # i cubetti che cadono: world/getti_fontana.gd
+		# l'acqua che cade sono i cubetti di world/getti_fontana.gd
 	col.prism_y((0, 0, 0), 1.62, 8, 0.0, 0.65, "pietra", rot)
 	col.prism_y((0, 0, 0), 0.36, 8, 0.65, 1.9, "pietra", rot)
 	# TODO(milestone 2): punto d'acqua per il bisogno "sete" (place_id "fontana"), da registrare nella scena.

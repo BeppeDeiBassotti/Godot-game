@@ -238,6 +238,7 @@ func _take(item: ItemInstance) -> void:
 		return
 	if Inventory.transfer(item, _container, character.inventory, character.character_id, character.game_hour()):
 		_selected_in_container = false
+		character.took_item(item)  # roba di un NPC: è un furto (HomeTheft)
 		if item.definition != null and item.definition.is_backpack() and character.agent.equipped_in(AgentState.SLOT_BACK) == null:
 			character.equip(item, AgentState.SLOT_BACK)
 	else:

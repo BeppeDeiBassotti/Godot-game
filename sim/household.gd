@@ -25,6 +25,9 @@ var pantry: int = 4
 var pantry_capacity: int = 6
 var lights_on: bool = false
 var door_locked: bool = false
+## Ore di gioco di prudenza rimaste dopo un furto in casa: intanto la porta resta
+## sempre chiusa a chiave, qualunque sia l'abitudine (HomeTheft.CAUTION_HOURS).
+var cautious_hours_left: float = 0.0
 
 
 static func create(house: StringName, owner: StringName, habit: KeyHabit, spare_spot: StringName, portions := 4) -> Household:
@@ -72,8 +75,24 @@ func update(hour: float, owner_home: bool, asleep: bool) -> void:
 			door_locked = true
 		KeyHabit.KEY_UNDER_MAT:
 			door_locked = not owner_home or asleep
+	if is_cautious():
+		door_locked = true
+
+
+## Dopo un furto: per `hours` ore di gioco la porta resta chiusa a chiave.
+func become_cautious(hours: float) -> void:
+	cautious_hours_left = maxf(cautious_hours_left, hours)
+
+
+func is_cautious() -> bool:
+	return cautious_hours_left > 0.0
+
+
+## Il tempo passa (chiamata dal tick della mente del padrone).
+func cool_down(delta_hours: float) -> void:
+	cautious_hours_left = maxf(0.0, cautious_hours_left - delta_hours)
 
 
 func to_dict() -> Dictionary:
 	return {"house_id": house_id, "owner_id": owner_id, "key_habit": key_habit, "spare_key_spot": spare_key_spot,
-		"pantry": pantry, "lights_on": lights_on, "door_locked": door_locked}
+		"pantry": pantry, "lights_on": lights_on, "door_locked": door_locked, "cautious_hours_left": cautious_hours_left}

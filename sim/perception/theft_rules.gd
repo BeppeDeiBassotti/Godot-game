@@ -89,11 +89,12 @@ static func attempt(victim: NpcMind, thief_id: StringName, thief_crouching: bool
 
 ## La vittima ha visto il ladro con le mani nelle sue tasche: perde affetto e
 ## fiducia e reagisce secondo il carattere. Restituisce il grado di ostilità.
-static func caught(victim: NpcMind, thief_id: StringName) -> Hostility.Level:
+## `extra_anger`: gravità in più (rubare in casa sua vale di più del borseggio).
+static func caught(victim: NpcMind, thief_id: StringName, extra_anger := 0.0) -> Hostility.Level:
 	var aw := victim.awareness_of(thief_id)
 	aw.alert(1.0)
 	var rel := victim.relationship_with(thief_id)
-	var level := Hostility.reaction_to_theft(victim.personality, rel.affection, rel.thefts_seen)
+	var level := Hostility.reaction_to_theft(victim.personality, rel.affection, rel.thefts_seen, extra_anger)
 	rel.thefts_seen += 1
 	rel.adjust(CAUGHT_AFFECTION, CAUGHT_TRUST)
 	rel.add_tag(&"thief")
@@ -108,6 +109,8 @@ static func newly_noticed(victim: NpcMind, now: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for uid: int in victim.stolen_items.keys():
 		var rec: Dictionary = victim.stolen_items[uid]
+		if rec.get("from", &"") == HomeTheft.FROM_HOME:
+			continue  # i furti in casa li nota HomeTheft, quando torna a casa
 		if now - float(rec["hour"]) < NOTICE_AFTER_HOURS:
 			continue
 		victim.stolen_items.erase(uid)

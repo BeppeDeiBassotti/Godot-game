@@ -144,6 +144,9 @@ def export(clearings=tuple(RADURE)) -> dict:
 		"tree_kinds": TREE_KINDS,
 		"species": [SPECIES[k] for k in TREE_KINDS],
 		"trees": place_trees(clearings=clearings),
+		# strade e sentieri (per i test)
+		# [[x, cima, z, fondo del fianco sinistro, fondo del destro], ...], mezza larghezza
+		"strips": [[[[round(x, 2), round(y + lift, 3), round(z, 2), round(sec[2][1], 2), round(sec[3][1], 2)] for (x, y, z), sec in zip(pts, T.strip_sections(pts, half, lift))], half] for pts, half, lift, _c in T.CORRIDORS],
 	}
 	OUT.parent.mkdir(parents=True, exist_ok=True)
 	OUT.write_text(json.dumps(data, separators=(",", ":")))

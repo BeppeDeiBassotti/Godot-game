@@ -30,6 +30,13 @@ func steal_from(victim: Node, item: ItemInstance) -> TheftRules.Result:
 	return result
 
 
+## Ha appena preso `item` (da terra o da un contenitore): se è roba di un NPC, è un
+## furto. Lo decide WorldState.report_item_taken() con le regole di HomeTheft.
+func took(item: ItemInstance) -> void:
+	var place := WorldState.place_at(_body.global_position, 6.0) if _body.is_inside_tree() else &""
+	WorldState.report_item_taken(_body.character_id, item, place)
+
+
 ## Sorpreso con le mani nelle tasche di `victim` (anche senza aver preso niente).
 func caught_stealing(victim: Node) -> void:
 	var mind: NpcMind = victim.get(&"mind") if victim != null else null
