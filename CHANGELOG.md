@@ -72,6 +72,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
 
 ### Strumenti
+- Il progetto passa ufficialmente a Godot 4.7.2: la CI usa la stessa versione del giocatore e si committano i file `.uid` (PR #21).
+- Controllo di avvio `tools/ci/controlla_avvio.sh`, anche nella CI: carica ogni script e scena come l'editor e fa partire il paese; fallisce se c'è un errore di script (PR #21).
 - Guida di architettura `docs/ARCHITETTURA.md`: regole R1–R13 e debiti tecnici noti (PR #6).
 - Generatore dell'omino e delle animazioni (`tools/build_character_model.gd`) e galleria delle animazioni (`tools/animation_gallery.tscn`, F6) (PR #5).
 - Registro aggiornamenti (`CHANGELOG.md`) e regola in `CLAUDE.md` per tenerlo aggiornato (PR #4).

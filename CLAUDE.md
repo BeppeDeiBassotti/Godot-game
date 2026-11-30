@@ -12,10 +12,12 @@ Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una fraz
 
 ## Versione e comandi
 
-- **Godot 4.3** (minimo). Il progetto si apre anche con 4.4+, che aggiornerà i file da solo: non committare aggiornamenti di formato non richiesti.
+- **Godot 4.7.2** (versione ufficiale del progetto dal 30/11/2026, è quella dell'utente). I file `.uid` accanto agli script si committano. Se nel tuo ambiente c'è un'altra versione, scarica quella giusta:
+  `curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip -q godot.zip`
 - Prima esecuzione headless (genera la cache delle classi in `.godot/`):
   `godot --headless --path . --import`
 - **Test:** `godot --headless --path . --script res://tests/run_tests.gd` (esce con 0 se tutto passa). La CI (`.github/workflows/tests.yml`) esegue lo stesso comando su ogni PR.
+- **Controllo di avvio** (lo fa anche la CI): `tools/ci/controlla_avvio.sh percorso/di/godot` importa, fa girare la scena del paese e fallisce se compaiono errori di script.
 - Avvio del gioco: `godot --path .` (scena principale `res://world/test_scene.tscn`).
 
 ## Architettura (regola d'oro)
@@ -67,7 +69,7 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco
 
 - Ogni modifica a `sim/` deve avere o aggiornare un test in `tests/unit/`. Pattern: costruisci a mano `NpcMind` / `WorldContext`, usa `seeded_rng()`, simula ore di gioco con `mind.tick()`.
 - `test_ernesto_day.gd` simula due giornate di Ernesto: se cambi i parametri in `data/npcs/ernesto.tres`, rilancialo.
-- Prima di aprire una PR: import headless + test verdi. Se possibile carica anche la scena (`godot --headless --path . --quit-after 300`) per scoprire errori di parsing nelle scene. L'errore `Parameter "m" is null` da `mesh_get_surface_count` in headless è innocuo (CSG col renderer fittizio).
+- Prima di aprire una PR: import headless + test verdi + `tools/ci/controlla_avvio.sh percorso/di/godot` (carica ogni script e scena come l'editor e fa partire il paese: scopre errori di parsing, classi o autoload mancanti). La CI fa le stesse cose con Godot 4.7.2. L'errore `Parameter "m" is null` da `mesh_get_surface_count` in headless è innocuo (CSG col renderer fittizio).
 
 ## Lavorare con Git e le PR
 

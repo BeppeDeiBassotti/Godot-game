@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      GODOT_VERSION: "4.3"
+      GODOT_VERSION: "4.7.2"
     steps:
       - uses: actions/checkout@v4
       - name: Scarica Godot
@@ -21,3 +21,5 @@ jobs:
         run: ./godot --headless --path . --import || true
       - name: Esegui i test
         run: ./godot --headless --path . --script res://tests/run_tests.gd
+      - name: Controlla l'avvio della scena del paese
+        run: tools/ci/controlla_avvio.sh ./godot
