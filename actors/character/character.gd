@@ -21,9 +21,9 @@ signal equipment_changed(slot: StringName, item: ItemInstance)
 @warning_ignore("unused_signal")
 signal lock_message(text: String)
 
-## Durata dell'animazione di raccolta (a velocità 1) e momento in cui la mano afferra.
 ## Entro quanti metri da un luogo il giocatore conta come "lì" per gli NPC.
 const PLAYER_PLACE_RADIUS := 6.0
+## Durata dell'animazione di raccolta (a velocità 1) e momento in cui la mano afferra.
 const PICK_UP_TIME := 1.0
 const GRAB_AT := 0.45
 
