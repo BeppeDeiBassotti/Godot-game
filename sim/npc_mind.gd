@@ -9,8 +9,11 @@ signal action_changed(action: NpcAction)
 @warning_ignore("unused_signal")
 signal talked_with(other_id: StringName)
 ## Un impegno dell'agenda si è chiuso: `entry` è la voce (vedi Agenda), con l'esito.
+## Lo emette MindPlanning, come il prossimo.
+@warning_ignore("unused_signal")
 signal commitment_resolved(entry: Dictionary)
-## Un obiettivo a medio termine è avanzato, riuscito o fallito (GoalBook.Event).
+## Un obiettivo a medio termine è avanzato, riuscito, fallito o si è fermato (GoalBook.Event).
+@warning_ignore("unused_signal")
 signal goal_changed(event: GoalBook.Event, goal: Goal)
 
 ## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
@@ -38,9 +41,6 @@ const MIN_RELIEF := 10.0
 const RESTED_ENERGY := 85.0
 ## Ore di sonno dopo cui un impegno lo sveglia (prima no: dormire non si interrompe).
 const MIN_SLEEP_HOURS := 5.0
-## Punti di "scopo" per un impegno di importanza 1 rispettato o saltato.
-const PURPOSE_RESPECTED := 6.0
-const PURPOSE_MISSED := -10.0
 
 var npc_id: StringName
 var display_name: String
@@ -87,7 +87,8 @@ var _now := 0.0                      # ore di gioco totali all'ultimo tick
 var goals := GoalBook.new()
 ## Lo scopo di vita, a parole (lungo termine: per ora solo raccontato).
 var life_goal := ""
-var _first_goals: Array[StringName] = []  # da cominciare al primo tick
+## Obiettivi da cominciare al primo tick (quelli con starts_active).
+var first_goals: Array[StringName] = []
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
@@ -134,7 +135,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	for g in def.goals:
 		mind.goals.learn(g)
 		if g != null and g.starts_active:
-			mind._first_goals.append(g.id)
+			mind.first_goals.append(g.id)
 	for s in def.secrets:
 		mind.secrets.append(s.duplicate())
 	for other: Variant in def.initial_relationships:
@@ -241,11 +242,7 @@ func is_asleep() -> bool:
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
-	agenda.plan_day(ctx.day, schedule, personality.impulsivity if personality != null else 0.0, ctx.rng, _now)
-	for id in _first_goals:
-		goals.start(id, ctx.day)
-	_first_goals.clear()
-	_apply_goal_events(goals.plan(agenda, agent.inventory, _now), ctx)
+	MindPlanning.plan(self, ctx)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
 	memory.decay(delta_hours)
@@ -265,7 +262,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 			current.perform(self, delta_hours, ctx)
 			agenda.note_progress(current.id, _now, delta_hours)
 
-	_close_commitments(ctx)
+	MindPlanning.close_commitments(self, ctx)
 	agent.update_satisfaction(delta_hours)
 
 	if _current_is_finished():
@@ -287,32 +284,6 @@ func agenda_lines() -> PackedStringArray:
 	return agenda.lines(_now)
 
 
-## Chiude gli impegni scaduti o fatti: l'esito tocca l'umore e il bisogno di scopo,
-## e un impegno saltato diventa un ricordo (materia per frasi e voci).
-func _close_commitments(ctx: WorldContext) -> void:
-	for e in agenda.resolve(_now):
-		var importance: float = e["importance"]
-		agent.add_mood(Agenda.mood_effect(e))
-		var purpose: Need = needs.get(&"scopo")
-		if purpose != null:
-			if e["outcome"] == "RESPECTED":
-				purpose.satisfy(PURPOSE_RESPECTED * importance)
-			elif e["outcome"] == "MISSED":
-				purpose.value = maxf(purpose.value + PURPOSE_MISSED * importance, 0.0)
-		if e["outcome"] == "MISSED":
-			var m := Memory.new()
-			m.id = StringName("%s_missed_%s_%d" % [npc_id, e["id"], int(e["day"])])
-			m.subject = npc_id
-			m.verb = &"missed"
-			m.object = StringName(e["id"])
-			m.place = ctx.place_of(npc_id)
-			m.game_time = _now
-			m.emotional_weight = -40.0 * importance
-			memory.add(m)
-		commitment_resolved.emit(e)
-		_apply_goal_events(goals.on_resolved(e), ctx)
-
-
 ## Dà all'NPC un obiettivo che conosce (o gli insegna `def` e lo comincia): per gli
 ## eventi del Director e, più avanti, i favori chiesti dal giocatore. Null se non può.
 func give_goal(def: GoalDefinition, day: int) -> Goal:
@@ -328,25 +299,6 @@ func goal_lines() -> PackedStringArray:
 	return out
 
 
-## Un obiettivo riuscito o fallito tocca l'umore e resta come ricordo.
-func _apply_goal_events(events: Array, ctx: WorldContext) -> void:
-	for ev: Array in events:
-		var goal: Goal = ev[1]
-		var def: GoalDefinition = goals.definitions[goal.goal_id]
-		if ev[0] != GoalBook.Event.STEP_DONE:
-			var achieved: bool = ev[0] == GoalBook.Event.ACHIEVED
-			agent.add_mood(def.reward_mood if achieved else def.fail_mood)
-			var m := Memory.new()
-			m.id = StringName("%s_goal_%s_%d" % [npc_id, goal.goal_id, ctx.day])
-			m.subject = npc_id
-			m.verb = &"achieved" if achieved else &"gave_up_on"
-			m.object = goal.goal_id
-			m.game_time = _now
-			m.emotional_weight = 50.0 if achieved else -50.0
-			memory.add(m)
-		goal_changed.emit(ev[0], goal)
-
-
 ## L'ora di un impegno è arrivata mentre fa altro: lascia lì e ci va (se quello
 ## che sta facendo si può interrompere e non è la risposta a un bisogno urgente).
 func _interrupt_for_commitment(ctx: WorldContext) -> void:
@@ -358,7 +310,7 @@ func _interrupt_for_commitment(ctx: WorldContext) -> void:
 	if _started and current.duration_hours - current_elapsed < 0.5:
 		return  # le azioni brevi si finiscono
 	var urgent := lowest_need()
-	if urgent != null and urgent.value < URGENT_NEED and _really_satisfies(current, urgent.id):
+	if urgent != null and urgent.value < URGENT_NEED and really_satisfies(current, urgent.id):
 		return
 	var alternative := choose_action(ctx)
 	if alternative != null and alternative != current and agenda.is_committed(alternative.id, _now):
@@ -387,7 +339,7 @@ func _is_rested_for(action: NpcAction) -> bool:
 
 ## Come _satisfies(), ma solo se lo fa sul serio (almeno MIN_RELIEF punti l'ora):
 ## stare seduti non è la risposta al sonno.
-static func _really_satisfies(action: NpcAction, need_id: StringName) -> bool:
+static func really_satisfies(action: NpcAction, need_id: StringName) -> bool:
 	for key: Variant in action.satisfies:
 		if StringName(key) == need_id:
 			return float(action.satisfies[key]) >= MIN_RELIEF
@@ -435,7 +387,7 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 		if s > 0.0:
 			scored.append([s, a])
 	if top_committed > 0.0:
-		_let_urgent_need_win(scored, top_committed, now)
+		MindPlanning.let_urgent_need_win(self, scored, top_committed, now)
 	if scored.is_empty():
 		return null
 	scored.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
@@ -444,33 +396,6 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 		return scored[0][1]  # un impegno che vince non si tira a sorte
 	var top := scored.slice(0, 3).filter(func(x: Array) -> bool: return x[0] >= best * PICK_WITHIN)
 	return _weighted_pick(top, ctx.rng)
-
-
-## Un bisogno basso passa davanti all'impegno che chiama: prima si mangia, poi si
-## torna all'impegno. Quanto basso dipende da quanto l'impegno conta: per uno
-## importante solo un bisogno urgente, per uno da poco basta un bisogno trascurato.
-func _let_urgent_need_win(scored: Array, top_committed: float, now: float) -> void:
-	var importance := clampf((top_committed - Agenda.PULL_BASE) / Agenda.PULL, 0.0, 1.0)
-	var threshold := lerpf(NEGLECTED_NEED, URGENT_NEED, importance)
-	var low: Array = needs.values().filter(func(n: Need) -> bool: return n.value < threshold)
-	low.sort_custom(func(x: Need, y: Need) -> bool: return x.value < y.value)
-	for need: Need in low:
-		var best: Array = []
-		for entry: Array in scored:
-			var action: NpcAction = entry[1]
-			if not _really_satisfies(action, need.id):
-				continue
-			if agenda.is_committed(action.id, now):
-				if is_equal_approx(entry[0], top_committed):
-					return  # l'impegno stesso ci pensa (ha sonno ed è ora di andare a letto)
-				continue
-			if best.is_empty() or entry[0] > best[0]:
-				best = entry
-		if best.is_empty():
-			continue  # niente che lo soddisfi adesso: si guarda il bisogno dopo
-		best[0] = maxf(best[0], top_committed * URGENT_OVER_COMMITMENT)
-		last_scores[(best[1] as NpcAction).id] = best[0]
-		return
 
 
 static func _weighted_pick(candidates: Array, rng: RandomNumberGenerator) -> NpcAction:

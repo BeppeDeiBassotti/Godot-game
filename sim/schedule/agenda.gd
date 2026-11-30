@@ -20,6 +20,8 @@ const PULL_BASE := 4.0
 const PULL := 16.0
 ## Un impegno messo in ombra da uno cominciato dopo chiama solo per questa frazione.
 const OVERSHADOWED := 0.25
+## Le azioni alternative di un impegno (dopo la principale) chiamano per questa frazione.
+const ALTERNATIVE := 0.9
 ## Respiro lasciato prima e dopo un impegno quando si cerca un buco libero (la strada).
 const SLOT_MARGIN := 0.25
 ## Frazione della durata che basta per dire "fatto".
@@ -134,6 +136,8 @@ func pull(action_id: StringName, now: float) -> float:
 		var strength := PULL_BASE + PULL * float(e["importance"]) * ramp
 		if start < latest:
 			strength *= OVERSHADOWED
+		if e["actions"][0] != String(action_id):
+			strength *= ALTERNATIVE  # il ripiego chiama un po' meno: prima si prova la via solita
 		best = maxf(best, strength)
 	return best
 

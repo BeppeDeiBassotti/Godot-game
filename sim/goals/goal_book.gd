@@ -16,11 +16,14 @@ const RETRY_HOURS := 1.0
 const NOTICE_HOURS := 0.5
 
 ## Cosa è successo a un obiettivo, per chi tiene il libro (NpcMind): umore, ricordi, frasi.
-enum Event { STEP_DONE, ACHIEVED, FAILED }
+enum Event { STEP_DONE, ACHIEVED, FAILED, BLOCKED }
+## Giorni dopo cui un obiettivo chiuso esce dal libro.
+const KEEP_CLOSED_DAYS := 14
 
 ## I modelli che questo NPC conosce: goal_id -> GoalDefinition.
 var definitions: Dictionary = {}
 var goals: Array[Goal] = []
+var _weekly_checked := 0  # ultimo giorno in cui ha guardato gli obiettivi settimanali
 
 
 func learn(def: GoalDefinition) -> void:
@@ -51,12 +54,14 @@ func open_goals() -> Array[Goal]:
 	return goals.filter(func(g: Goal) -> bool: return g.is_open())
 
 
-## Da chiamare a ogni tick: mette in agenda il passo corrente di ogni obiettivo aperto
-## che non ha già una voce in attesa, e fa scadere quelli fuori tempo. Restituisce
-## gli eventi (qui solo FAILED per scadenza) come [Event, Goal].
+## Da chiamare a ogni tick: fa nascere gli obiettivi che tornano ogni settimana, mette
+## in agenda il passo corrente di ogni obiettivo aperto che non ha già una voce in
+## attesa, e fa scadere quelli fuori tempo. Restituisce gli eventi (FAILED per
+## scadenza, BLOCKED quando manca qualcosa e non c'è ripiego) come [Event, Goal].
 func plan(agenda: Agenda, inventory: Inventory, now: float) -> Array:
 	var events: Array = []
 	var day := int(now / 24.0) + 1
+	_begin_weekly(day)
 	for g in open_goals():
 		var def: GoalDefinition = definitions[g.goal_id]
 		if def.deadline_days > 0 and day > g.born_day + def.deadline_days:
@@ -70,6 +75,7 @@ func plan(agenda: Agenda, inventory: Inventory, now: float) -> Array:
 		if step == null:
 			continue
 		var todo := step
+		var was_blocked := g.state == Goal.State.BLOCKED
 		g.state = Goal.State.ACTIVE
 		g.blocked_reason = ""
 		if step.needs_item != &"" and (inventory == null or inventory.count(step.needs_item) < step.needs_count):
@@ -77,14 +83,33 @@ func plan(agenda: Agenda, inventory: Inventory, now: float) -> Array:
 			if todo == null:
 				g.state = Goal.State.BLOCKED
 				g.blocked_reason = "manca: %s" % step.needs_item
+				if not was_blocked:
+					events.append([Event.BLOCKED, g])
 				continue
+		if todo == step and step.once_a_day and g.last_session_day == day:
+			continue  # per oggi ha già dato: domani
 		_schedule(agenda, g, def, todo, todo == step, now)
 	return events
 
 
+## Gli obiettivi che tornano ogni settimana nascono nel loro giorno (una volta), e
+## quelli chiusi da un pezzo escono dal libro.
+func _begin_weekly(day: int) -> void:
+	if day == _weekly_checked:
+		return
+	_weekly_checked = day
+	goals = goals.filter(func(g: Goal) -> bool: return g.is_open() or g.born_day > day - KEEP_CLOSED_DAYS)
+	for def: GoalDefinition in definitions.values():
+		if def.repeat_weekday != GameTime.weekday_of(day):
+			continue
+		if not goals.any(func(g: Goal) -> bool: return g.goal_id == def.id and g.born_day == day):
+			start(def.id, day)
+
+
 ## Una voce d'agenda si è chiusa: se era il passo di un obiettivo, lo fa avanzare.
-## Restituisce gli eventi come [Event, Goal].
-func on_resolved(entry: Dictionary) -> Array:
+## Con `inventory` e `items` il passo finito dà e consuma i suoi oggetti (gives_item,
+## uses_up); senza, avanza soltanto. Restituisce gli eventi come [Event, Goal].
+func on_resolved(entry: Dictionary, inventory: Inventory = null, items: ItemRegistry = null, now: float = 0.0) -> Array:
 	var events: Array = []
 	var g := find(StringName(entry.get("goal", "")))
 	if g == null:
@@ -97,12 +122,19 @@ func on_resolved(entry: Dictionary) -> Array:
 			events.append([Event.FAILED, g])
 		return events
 	g.failures = 0
-	if not bool(entry.get("goal_main", true)):
-		return events  # era il ripiego (procurarsi quello che manca): il passo vero resta da fare
 	var step := current_step(g)
+	if not bool(entry.get("goal_main", true)):
+		# era il ripiego (procurarsi quello che manca): il passo vero resta da fare
+		if step != null and step.fallback != null:
+			_give(step.fallback, inventory, items, now)
+		return events
 	g.step_hours += float(entry["done"])
+	g.last_session_day = int(entry["day"])
 	if step == null or g.step_hours < step.hours * STEP_DONE_RATIO:
 		return events
+	_use_up(step, inventory, now)
+	_give(step, inventory, items, now)
+	g.last_session_day = 0
 	g.step += 1
 	g.step_hours = 0.0
 	var def: GoalDefinition = definitions[g.goal_id]
@@ -129,7 +161,10 @@ func text(g: Goal) -> String:
 	var step := current_step(g)
 	var parts := "%s, passo %d di %d" % [def.label, g.step + 1, def.steps.size()]
 	if step != null:
-		parts += " (%s)" % step.label
+		parts += " (%s" % step.label
+		if g.step_hours > 0.0:
+			parts += ", %.1f di %.1f ore" % [g.step_hours, step.hours]
+		parts += ")"
 	if def.deadline_days > 0:
 		parts += ", entro il giorno %d" % (g.born_day + def.deadline_days)
 	if g.state == Goal.State.BLOCKED:
@@ -151,6 +186,22 @@ func load_dict(d: Dictionary) -> void:
 	goals.clear()
 	for g: Dictionary in d.get("goals", []):
 		goals.append(Goal.from_dict(g))
+
+
+## Finito un passo, quello che dà finisce in tasca (se c'è posto e il mondo ha un registro).
+static func _give(step: GoalStep, inventory: Inventory, items: ItemRegistry, now: float) -> void:
+	if step.gives_item == null or inventory == null or items == null:
+		return
+	for i in step.gives_count:
+		Inventory.transfer(items.create(step.gives_item, inventory.owner_id), null, inventory, inventory.owner_id, now)
+
+
+## Finito un passo che consuma quello che serviva, lo toglie dalla tasca.
+static func _use_up(step: GoalStep, inventory: Inventory, now: float) -> void:
+	if not step.uses_up or step.needs_item == &"" or inventory == null:
+		return
+	for i in step.needs_count:
+		Inventory.consume(inventory.find(step.needs_item), inventory, inventory.owner_id, now)
 
 
 static func _has_pending(agenda: Agenda, goal_id: StringName) -> bool:

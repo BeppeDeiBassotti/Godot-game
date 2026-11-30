@@ -14,6 +14,9 @@ var places: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 ## place_id della casa -> Household (dispensa, luci, porta).
 var households: Dictionary = {}
+## Il registro degli oggetti del mondo, per chi ne crea (il passo di un obiettivo che
+## dà la legna). Null nei test che non ne hanno bisogno: allora non nasce niente.
+var items: ItemRegistry
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).

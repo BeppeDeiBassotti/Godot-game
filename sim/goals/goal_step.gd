@@ -19,6 +19,13 @@ extends Resource
 ## Se non vuoto, serve averne addosso almeno `needs_count` per cominciare.
 @export var needs_item: StringName = &""
 @export var needs_count: int = 1
+## Se vero, finito il passo quello che serviva viene usato e sparisce (la legna spaccata).
+@export var uses_up: bool = false
+## Cosa si ritrova in tasca finito il passo (la legna dal bosco, i chiodi dal fabbro).
+@export var gives_item: ItemDefinition
+@export var gives_count: int = 1
+## Al massimo una volta al giorno: tre ore di legna diventano tre giorni di fila.
+@export var once_a_day: bool = false
 ## Cosa fare al suo posto quando manca quello che serve (comprare, cercare, chiedere).
 @export var fallback: GoalStep
 

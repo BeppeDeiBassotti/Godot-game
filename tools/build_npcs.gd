@@ -125,6 +125,42 @@ static func step(label: String, action: StringName, total_hours: float, from_hou
 	return GoalStep.create(label, action, total_hours, from_hour, to_hour, session)
 
 
+## Il passo ha bisogno di `count` oggetti `item` addosso; finito il passo li consuma.
+## Se mancano fa `fallback` (di solito: andarseli a procurare).
+static func needing(s: GoalStep, item: StringName, count: int, fallback: GoalStep = null) -> GoalStep:
+	s.needs_item = item
+	s.needs_count = count
+	s.uses_up = true
+	s.fallback = fallback
+	return s
+
+
+## Finito il passo, l'NPC si ritrova in tasca `count` oggetti di tipo `item`.
+static func giving(s: GoalStep, item: StringName, count: int = 1) -> GoalStep:
+	s.gives_item = load("res://data/items/%s.tres" % item)
+	s.gives_count = count
+	return s
+
+
+## Il passo si fa solo in questi giorni (0 = lunedì).
+static func only_on(s: GoalStep, d: Array[int]) -> GoalStep:
+	s.days = d
+	return s
+
+
+## Il passo si fa al massimo una volta al giorno (tre ore = tre giorni di fila).
+static func _daily(s: GoalStep) -> GoalStep:
+	s.once_a_day = true
+	return s
+
+
+## Come goal(), ma rinasce da solo ogni settimana in quel giorno (0 = lunedì).
+static func weekly_goal(id: StringName, label: String, steps: Array[GoalStep], weekday: int, deadline_days: int, importance: float) -> GoalDefinition:
+	var g := GoalDefinition.create(id, label, steps, deadline_days, importance)
+	g.repeat_weekday = weekday
+	return g
+
+
 ## Un obiettivo a medio termine che l'NPC si dà da solo all'inizio (inneschi veri: PR O3).
 static func goal(id: StringName, label: String, steps: Array[GoalStep], deadline_days: int, importance: float) -> GoalDefinition:
 	var g := GoalDefinition.create(id, label, steps, deadline_days, importance)
@@ -250,7 +286,14 @@ func rosa() -> NpcDefinition:
 		at_station(act(A, &"cucinare", "Cucinare per l'osteria", &"cucinare", &"osteria", 1.0, 0.8, {&"scopo": 20.0}, [window(9.5, 12.0)], [[10.0, 11.0]]), &"cucina"),
 		at_station(act(T, &"servire", "Servire all'osteria", &"servire", &"osteria", 1.0, 1.2, {&"scopo": 15.0, &"socialita": 15.0, &"divertimento": 10.0, &"sete": 6.0}, [window(10.0, 24.0)], [[11.0, 14.5], [17.5, 23.5]]), &"dietro_banco"),
 		sunday_mass(1.0),
+		# solo per l'obiettivo della cena del sabato: da sola non le viene voglia (peso 0)
+		at_station(act(A, &"provviste", "Ritirare le provviste alla corriera", &"guardarsi_intorno", &"fermata", 0.75, 0.0, {&"scopo": 10.0}, [], []), &"posta"),
 	])
+	var spesa_cena := giving(step("Provviste per la cena", &"provviste", 0.75, 14.75, 17.5, 0.75), &"carne_cruda", 1)
+	d.goals = [weekly_goal(&"cena_sabato", "Cena speciale del sabato", [
+		only_on(giving(step("Provviste per la cena", &"provviste", 0.75, 14.75, 17.5, 0.75), &"carne_cruda", 1), [4]),
+		only_on(needing(step("Cucinare lo spezzatino", &"cucinare", 1.0, 14.75, 17.5, 1.0), &"carne_cruda", 1, spesa_cena), [5]),
+	], 4, 1, 0.5)]
 	d.schedule = [
 		commit(&"posta", "Posta alla corriera", &"posta", 9.0, 0.6, 0.5, LUN_SAB),
 		commit(&"cucina", "Cucinare per l'osteria", &"cucinare", 10.0, 0.9, 0.5, LUN_SAB),
@@ -283,6 +326,8 @@ func don_livio() -> NpcDefinition:
 	d.actions.append_array([
 		at_station(act(A, &"messa_mattina", "Messa del mattino", &"celebrare", &"chiesa", 1.0, 1.2, {&"scopo": 25.0}, [days(LUN_SAB), window(6.5, 9.0)], [[7.0, 8.0]]), &"altare"),
 		visite,
+		# se in casa non c'è nessuno, la gente la va a cercare dov'è: in piazza
+		act(T, &"visite_piazza", "Due parole con chi passa in piazza", &"parlare", &"piazzetta", 1.0, 0.0, {&"scopo": 12.0, &"socialita": 12.0}, [], []),
 		at_station(act(A, &"canonica", "Leggere il breviario", &"leggere", &"casa_don_livio", 2.0, 1.0, {&"scopo": 10.0, &"divertimento": 12.0}, [need_c(&"scopo")], [[14.0, 16.5]]), &"leggere"),
 		at_station(act(A, &"orto_canonica", "Curare l'orto della canonica", &"zappare", &"casa_don_livio", 1.0, 0.5, {&"scopo": 12.0, &"divertimento": 8.0}, [need_c(&"scopo"), window(8.0, 18.5)], [[10.0, 11.5]]), &"zappare"),
 		at_station(act(A, &"campana", "Suonare la campana", &"suonare_campana", &"chiesa", 0.4, 1.0, {&"scopo": 10.0}, [window(18.0, 20.0)], [[18.5, 19.5]]), &"campana"),
@@ -297,7 +342,7 @@ func don_livio() -> NpcDefinition:
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.5, 0.6, 0.4, TUTTI, 1.0, PASTO),
 		commit(&"breviario", "Breviario", &"canonica", 14.25, 1.5, 0.4, TUTTI, 1.0),
 		# di pomeriggio qualcuno in casa si trova: Ernesto al banco da intaglio, Rosa in pausa
-		commit(&"visite", "Visite alle case", &"visite", 16.25, 0.9, 0.5, LUN_SAB, 1.25),
+		commit(&"visite", "Visite alle case", &"visite", 16.25, 0.9, 0.5, LUN_SAB, 1.25, [&"visite_piazza"]),
 		commit(&"campana", "Campana della sera", &"campana", 19.0, 0.3, 0.8),
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.7, GIOVEDI),
 		bedtime(22.25),
@@ -427,9 +472,10 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	d.actions = keep
 	d.life_goal = "Arrivare in fondo senza dover raccontare cosa successe in miniera"
 	d.goals = [goal(&"legna_inverno", "Legna per l'inverno", [
-		step("Far legna nel bosco", &"bosco", 2.0, 10.5, 19.5, 1.0),
-		step("Spaccarla e accatastarla", &"legna", 2.0, 10.5, 19.5, 1.0),
-	], 6, 0.5)]
+		_daily(giving(step("Far legna nel bosco", &"bosco", 3.0, 10.5, 19.5, 1.0), &"legna", 2)),
+		needing(step("Spaccarla e accatastarla", &"legna", 2.0, 10.5, 19.5, 1.0), &"legna", 2,
+			giving(step("Tornare nel bosco per altra legna", &"bosco", 1.0, 10.5, 19.5, 1.0), &"legna", 1)),
+	], 7, 0.5)]
 	d.schedule = [
 		commit(&"piazza", "Giro in piazza", &"giro_piazza", 7.0, 0.5, 0.3, TUTTI, 0.75),
 		commit(&"orto", "Orto", &"orto", 8.0, 3.0, 0.7, LUN_SAB, 0.75),
