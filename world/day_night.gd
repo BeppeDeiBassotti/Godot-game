@@ -7,24 +7,21 @@ extends DirectionalLight3D
 @export var day_energy := 0.9
 @export var night_energy := 0.05
 
-## Meteo del giorno: serena = cielo azzurro limpido e sole caldo; velata = cielo
-## pallido e nebbia leggera; nebbiosa = nebbia fitta e luce lattiginosa.
-enum Weather { SERENO, VELATO, NEBBIOSO }
-
+## Il meteo del giorno lo decide Weather.for_day() (sim/world/weather.gd).
 ## Valori per meteo: cima del cielo, orizzonte, colore e densità della nebbia, luce
 ## ambiente, moltiplicatore del sole, colore del sole.
 const WEATHER := {
-	Weather.SERENO: {
+	Weather.Kind.SERENO: {
 		"top": Color(0.26, 0.48, 0.82), "horizon": Color(0.72, 0.82, 0.90),
 		"fog": Color(0.70, 0.78, 0.86), "density": 0.0005, "ambient": 0.55,
 		"sun": 1.2, "sun_color": Color(1.0, 0.95, 0.84),
 	},
-	Weather.VELATO: {
+	Weather.Kind.VELATO: {
 		"top": Color(0.50, 0.57, 0.64), "horizon": Color(0.72, 0.75, 0.77),
 		"fog": Color(0.66, 0.71, 0.76), "density": 0.005, "ambient": 0.45,
 		"sun": 0.8, "sun_color": Color(0.92, 0.94, 0.98),
 	},
-	Weather.NEBBIOSO: {
+	Weather.Kind.NEBBIOSO: {
 		"top": Color(0.62, 0.65, 0.68), "horizon": Color(0.70, 0.72, 0.74),
 		"fog": Color(0.70, 0.72, 0.74), "density": 0.012, "ambient": 0.45,
 		"sun": 0.5, "sun_color": Color(0.90, 0.92, 0.95),
@@ -54,19 +51,6 @@ func _ready() -> void:
 		_env.sky.sky_material = _sky
 
 
-## Meteo di un giorno: deterministico, circa 45% sereno, 35% velato, 20% nebbioso.
-## La prima giornata è sempre serena, così il giocatore arriva col sole.
-static func weather_for_day(day: int) -> int:
-	if day <= 1:
-		return Weather.SERENO
-	var r: int = (day * 2654435761) % 100
-	if r < 45:
-		return Weather.SERENO
-	if r < 80:
-		return Weather.VELATO
-	return Weather.NEBBIOSO
-
-
 func _process(_delta: float) -> void:
 	var h := GameClock.time.hour()
 	# 6:00 alba (orizzonte est), 12:00 zenit, 18:00 tramonto.
@@ -74,7 +58,7 @@ func _process(_delta: float) -> void:
 	rotation = Vector3(-angle, deg_to_rad(-30.0), 0.0)
 	var height := sin(angle)
 	var day := clampf(height * 2.0, 0.0, 1.0)
-	var w: Dictionary = WEATHER[weather_for_day(GameClock.time.day())]
+	var w: Dictionary = WEATHER[Weather.for_day(GameClock.time.day())]
 	light_energy = lerpf(night_energy, day_energy * float(w["sun"]), day)
 	light_color = (w["sun_color"] as Color).lerp(Color(1.0, 0.72, 0.5), clampf(1.0 - absf(height) * 3.0, 0.0, 1.0) * day)
 	if _env == null:
