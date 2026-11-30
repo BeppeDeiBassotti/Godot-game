@@ -57,6 +57,10 @@ var learned: Array[StringName] = []
 var at_door: bool = false
 ## Risposta alla richiesta di entrare: VisitRules.Answer, oppure -1 se non chiesto.
 var entry_answer: int = -1
+## L'inventario del giocatore, per portare e ritirare oggetti (GoalTalk). Può mancare.
+var player_inventory: Inventory
+## In questa conversazione ha già chiesto lo scopo di vita.
+var asked_life_goal: bool = false
 var _used: Array[StringName] = []
 var _told: Array[String] = []
 var _followup: DialogueTopic
@@ -74,7 +78,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
 	s.busy = opening[1] == &"occupato"
-	s._remember(&"talked_to", 0.0)
+	s.remember(&"talked_to", 0.0)
 	return s
 
 
@@ -109,6 +113,7 @@ func options() -> Array[DialogueOption]:
 		View.ROOT:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
+			out.append_array(GoalTalk.root_options(self))
 			var shown := 0
 			for t in available_topics():
 				if shown >= MAX_TOPICS:
@@ -126,6 +131,7 @@ func options() -> Array[DialogueOption]:
 				if c.ends_dialogue:
 					out.append(_choice_option(c))
 		View.CHAT:
+			out.append_array(GoalTalk.chat_options(self))
 			for c in available_choices():
 				if not c.ends_dialogue:
 					out.append(_choice_option(c))
@@ -243,6 +249,8 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 			view = View.ROOT
 		DialogueOption.Kind.ASK_ENTER:
 			_ask_enter(ctx, rng)
+		DialogueOption.Kind.GIVE_ITEM, DialogueOption.Kind.ASK_FAVOUR, DialogueOption.Kind.COLLECT_FAVOUR, DialogueOption.Kind.LIFE_GOAL:
+			npc_line = GoalTalk.choose(self, o, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
@@ -261,7 +269,7 @@ func _ask_enter(ctx: WorldContext, rng: RandomNumberGenerator) -> void:
 		VisitRules.refuse(mind, AgentState.PLAYER_ID)
 		over = true
 	var situation := VisitRules.answer_situation(mind, AgentState.PLAYER_ID, answer)
-	npc_line = _say_or(situation, ctx, rng, VisitRules.LINES[situation])
+	npc_line = say_or(situation, ctx, rng, VisitRules.LINES[situation])
 
 
 ## Il giocatore sceglie una risposta del menu: l'NPC risponde (npc_line) e la relazione cambia.
@@ -273,7 +281,7 @@ func choose(choice: DialogueChoice, ctx: WorldContext, rng: RandomNumberGenerato
 	elif choice.affection_delta < 0.0 or choice.trust_delta != 0.0:
 		mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(minf(choice.affection_delta, 0.0), choice.trust_delta)
 	if choice.fact_verb != &"":
-		_remember(choice.fact_verb, choice.fact_weight)
+		remember(choice.fact_verb, choice.fact_weight)
 
 	var text := ""
 	match choice.reply:
@@ -283,6 +291,8 @@ func choose(choice: DialogueChoice, ctx: WorldContext, rng: RandomNumberGenerato
 				text = PlayerTalk.say(books, &"lamentela", mind, ctx, rng, low.id)
 		DialogueChoice.Reply.VOCE:
 			text = _tell_rumor(ctx, rng)
+	if text == "" and choice.reply_situation == &"cosa_fai":
+		text = GoalTalk.what_doing(self, ctx, rng)
 	if text == "":
 		text = PlayerTalk.say(books, choice.reply_situation, mind, ctx, rng)
 	if text == "":
@@ -304,7 +314,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	if t.sensitivity > 0.0:
 		rel.add_suspicion(t.sensitivity)
 	if t.about != &"":
-		_remember(&"asked_about", -5.0 if t.secret_id != &"" else 0.0, t.about)
+		remember(&"asked_about", -5.0 if t.secret_id != &"" else 0.0, t.about)
 	var known_level := int(st["level"])
 	var level := t.level_for(rapport())
 	var text := ""
@@ -317,7 +327,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 			level = 1
 		else:
 			level = known_level
-			text = _say_or(&"cambia_discorso", ctx, rng, "Parliamo d'altro, che è meglio.")
+			text = say_or(&"cambia_discorso", ctx, rng, "Parliamo d'altro, che è meglio.")
 			st["stuck"] = int(st.get("stuck", 0)) + 1
 	if text != "":
 		pass
@@ -326,11 +336,11 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 		if level == 3 and t.lie != "" and rng.randf() < lie_chance(t):
 			text = t.lie
 			st["lied"] = true
-			_learn(t.lie_teaches, ctx)
+			learn(t.lie_teaches, ctx)
 		else:
 			text = t.answer(level)
 			for l in range(known_level + 1, level + 1):
-				_learn(t.teaches(l), ctx)
+				learn(t.teaches(l), ctx)
 			_expose(t, level)
 		st["level"] = level
 		rel.adjust_lasting(minf(t.affection_delta, 0.0), t.trust_delta + OPEN_UP_TRUST)
@@ -342,17 +352,17 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 		st["stuck"] = int(st.get("stuck", 0)) + 1
 		var stuck := int(st["stuck"])
 		if stuck >= PATIENCE_END:
-			text = _say_or(&"basta", ctx, rng, "Basta. Ho detto basta.")
+			text = say_or(&"basta", ctx, rng, "Basta. Ho detto basta.")
 			rel.adjust_lasting(INSIST_AFFECTION, -2.0)
 			over = true
 		elif stuck >= PATIENCE:
-			text = _say_or(&"insistenza", ctx, rng, "Ancora? Gliel'ho detto: non insista.")
+			text = say_or(&"insistenza", ctx, rng, "Ancora? Gliel'ho detto: non insista.")
 			rel.adjust_lasting(INSIST_AFFECTION, 0.0)
 		elif known_level == 0:
-			text = t.refusal if t.refusal != "" else _say_or(&"rifiuto", ctx, rng, "Non sono cose che la riguardano.")
+			text = t.refusal if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che la riguardano.")
 		else:
 			var said: String = t.lie if bool(st["lied"]) and known_level == 3 else t.answer(known_level)
-			text = "%s %s" % [_say_or(&"gia_detto", ctx, rng, "Gliel'ho già detto."), said]
+			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "Gliel'ho già detto."), said]
 	npc_line = PlayerTalk.fill(text, mind, ctx.hour)
 	return npc_line
 
@@ -371,11 +381,11 @@ func lie_chance(_t: DialogueTopic) -> float:
 ## Cosa pensa l'NPC di `person`: dipende da affetto e fiducia veri tra i due.
 func opinion_of(person: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var name := MemoryText.name_of(person, names)
-	_remember(&"asked_about", 0.0, person)
+	remember(&"asked_about", 0.0, person)
 	if person == mind.npc_id:
-		return _say_or(&"opinione_se_stesso", ctx, rng, "Di me? Che vuole che pensi.")
+		return say_or(&"opinione_se_stesso", ctx, rng, "Di me? Che vuole che pensi.")
 	if rapport() < -20.0:
-		return _say_or(&"opinione_rifiuto", ctx, rng, "Non parlo degli altri con lei.", {"persona": name})
+		return say_or(&"opinione_rifiuto", ctx, rng, "Non parlo degli altri con lei.", {"persona": name})
 	var text := PlayerTalk.say(books, &"opinione", mind, ctx, rng, &"", {"persona": name}, person)
 	if text == "":
 		text = "%s? Mah." % name
@@ -411,19 +421,19 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		if m.is_true:
 			# Una verità su di lui: si chiede come fa il giocatore a saperla.
 			rel.add_suspicion(25.0)
-			return _say_or(&"voce_vera_su_di_me", ctx, rng, "Chi... chi gliel'ha detto?")
+			return say_or(&"voce_vera_su_di_me", ctx, rng, "Chi... chi gliel'ha detto?")
 		RumorExchange.react_to_rumor_about_self(mind, heard)
 		rel.adjust_lasting(-5.0, -5.0)
-		return _say_or(&"voce_falsa_su_di_me", ctx, rng, "Questa è una bugia, e lei lo sa.")
+		return say_or(&"voce_falsa_su_di_me", ctx, rng, "Questa è una bugia, e lei lo sa.")
 	if mind.memory.knows(m.key()):
-		return _say_or(&"voce_gia_nota", ctx, rng, "Lo so, lo so. Lo sanno tutti.", {"persona": name})
+		return say_or(&"voce_gia_nota", ctx, rng, "Lo so, lo so. Lo sanno tutti.", {"persona": name})
 	var believe := clampf(0.3 + mind.trust_for(AgentState.PLAYER_ID) / 100.0 + mind.personality.trust / 200.0 + mind.personality.curiosity / 400.0, 0.1, 0.95)
 	if rng.randf() > believe:
 		rel.adjust(0.0, -1.0)
-		return _say_or(&"non_ci_credo", ctx, rng, "Mah. Non ci credo.", {"persona": name})
+		return say_or(&"non_ci_credo", ctx, rng, "Mah. Non ci credo.", {"persona": name})
 	mind.memory.add(heard)
 	rel.adjust_lasting(0.0, 1.0)
-	return _say_or(&"voce_nuova", ctx, rng, "Davvero? Questa non la sapevo.", {"persona": name})
+	return say_or(&"voce_nuova", ctx, rng, "Davvero? Questa non la sapevo.", {"persona": name})
 
 
 ## Restituisce e svuota i fatti da mandare a RumorBus.report().
@@ -479,7 +489,7 @@ func _people() -> Array[StringName]:
 	return out
 
 
-func _learn(ids: Array[StringName], ctx: WorldContext) -> void:
+func learn(ids: Array[StringName], ctx: WorldContext) -> void:
 	for id in ids:
 		if knowledge.learn(id, mind.npc_id, ctx.total_hours()):
 			learned.append(id)
@@ -497,7 +507,7 @@ func _expose(t: DialogueTopic, level: int) -> void:
 		s.expose(EXPOSE_HALF)
 
 
-func _say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
+func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
 	var text := PlayerTalk.say(books, situation, mind, ctx, rng, &"", extra)
 	return text if text != "" else fallback.format(extra)
 
@@ -518,7 +528,7 @@ func _back() -> DialogueOption:
 	return DialogueOption.make(DialogueOption.Kind.BACK, "(Indietro)")
 
 
-func _remember(verb: StringName, weight: float, object: StringName = &"") -> void:
+func remember(verb: StringName, weight: float, object: StringName = &"") -> void:
 	var m := Memory.new()
 	m.subject = AgentState.PLAYER_ID
 	m.verb = verb

@@ -174,6 +174,23 @@ func test_urgent_need_wins_then_the_commitment_resumes() -> void:
 	assert_eq(mind.current.id, &"orto", "poi riprende l'impegno:")
 
 
+func test_the_hour_interrupts_a_long_action_even_with_a_neglected_need() -> void:
+	var mind := _mind(100.0)
+	mind.schedule = [Commitment.create(&"orto", "Orto", &"orto", 8.0, 2.0, 0.3)]
+	(mind.needs[&"divertimento"] as Need).value = 90.0
+	(mind.needs[&"sete"] as Need).decay_per_hour = 50.0  # alle 8 ha sete (25), ma non da morire
+	for a in mind.actions:
+		if a.id == &"intagliare":
+			a.duration_hours = 4.0
+	var ctx := _ctx()
+	ctx.hour = 6.5
+	_run(mind, ctx, 6.6)
+	assert_eq(mind.current.id, &"intagliare")
+	var seen: Array = []
+	_run(mind, ctx, 8.2, seen)
+	assert_true(seen.has(&"orto"), "un po' di sete non lo tiene a intagliare fino a mezzogiorno: all'ora va all'orto: %s" % [seen])
+
+
 func test_missed_commitment_hurts_and_is_remembered() -> void:
 	var mind := _mind()
 	var ctx := _ctx()

@@ -28,6 +28,12 @@ extends Resource
 ## di Don Livio a chi sta male). 0 = non riguarda nessuno.
 @export var about_mood: float = 0.0
 
+@export_group("Favore chiesto dal giocatore")
+## Come lo chiede il giocatore ("Mi terrebbe da parte un po' di verdura?"). Vuoto = non è un favore.
+@export var ask_text: String = ""
+## Intesa minima (DialogueSession.rapport()) perché dica di sì.
+@export var min_rapport: float = 8.0
+
 @export_group("Quando nasce da solo")
 ## Se vero l'NPC se lo dà da solo quando valgono TUTTE le condizioni qui sotto
 ## (quelle lasciate vuote non contano). Vedi GoalTriggers.

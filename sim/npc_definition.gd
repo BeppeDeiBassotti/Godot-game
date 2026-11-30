@@ -16,6 +16,9 @@ extends Resource
 @export var schedule: Array[Commitment] = []
 ## Obiettivi a medio termine che può darsi (vedi docs/schede/06_obiettivi.md).
 @export var goals: Array[GoalDefinition] = []
+## I favori che il giocatore gli può chiedere (GoalDefinition con ask_text): se dice
+## di sì diventano un suo obiettivo (GoalTalk).
+@export var favours: Array[GoalDefinition] = []
 ## Lo scopo di vita, a parole: per ora si racconta soltanto (F3, più avanti i dialoghi).
 @export var life_goal: String = ""
 @export var secrets: Array[Secret] = []

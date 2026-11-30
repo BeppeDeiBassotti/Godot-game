@@ -89,6 +89,8 @@ var goals := GoalBook.new()
 var life_goal := ""
 ## Obiettivi da cominciare al primo tick (quelli con starts_active).
 var first_goals: Array[StringName] = []
+## I favori che il giocatore gli può chiedere (modelli condivisi, vedi GoalTalk).
+var favours: Array[GoalDefinition] = []
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
@@ -132,6 +134,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.actions = def.actions.duplicate()
 	mind.schedule = def.schedule.duplicate()
 	mind.life_goal = def.life_goal
+	mind.favours = def.favours.duplicate()
 	for g in def.goals:
 		mind.goals.learn(g)
 		if g != null and g.starts_active:
@@ -313,8 +316,18 @@ func _interrupt_for_commitment(ctx: WorldContext) -> void:
 	if urgent != null and urgent.value < URGENT_NEED and really_satisfies(current, urgent.id):
 		return
 	var alternative := choose_action(ctx)
-	if alternative != null and alternative != current and agenda.is_committed(alternative.id, _now):
+	if alternative == null or alternative == current:
+		return
+	if agenda.is_committed(alternative.id, _now):
 		_set_current(alternative, ctx)
+	elif not agenda.is_committed(current.id, _now) and (urgent == null or urgent.value >= URGENT_NEED):
+		# Un bisogno trascurato gli farebbe scegliere altro, ma non è urgente: l'ora è
+		# l'ora, lascia lì e va all'impegno. Il bisogno lo sistema appena ha finito.
+		for id: String in due["actions"]:
+			for a in actions:
+				if String(a.id) == id and a.is_available(self, ctx) and not _is_rested_for(a):
+					_set_current(a, ctx)
+					return
 
 
 ## Se un bisogno è diventato urgente e l'azione in corso non lo soddisfa,

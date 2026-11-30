@@ -17,6 +17,10 @@ enum Kind {
 	INVENT,         ## inventa `template` su `person`
 	BACK,           ## torna all'elenco principale
 	ASK_ENTER,      ## alla porta: "Posso entrare?" (VisitRules)
+	GIVE_ITEM,      ## porta all'NPC l'oggetto che gli manca per l'obiettivo `goal` (GoalTalk)
+	ASK_FAVOUR,     ## chiede il favore `favour`: diventa un obiettivo dell'NPC
+	COLLECT_FAVOUR, ## ritira il favore finito (`goal`)
+	LIFE_GOAL,      ## chiede lo scopo di vita
 }
 
 var kind: Kind
@@ -26,6 +30,8 @@ var topic: DialogueTopic
 var person: StringName = &""
 var memory: Memory
 var template: RumorTemplate
+var goal: Goal
+var favour: GoalDefinition
 
 
 static func make(p_kind: Kind, p_label: String) -> DialogueOption:
@@ -37,4 +43,5 @@ static func make(p_kind: Kind, p_label: String) -> DialogueOption:
 
 ## true se sceglierla fa parlare l'NPC (altrimenti cambia solo l'elenco).
 func npc_answers() -> bool:
-	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER]
+	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER,
+		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL]
