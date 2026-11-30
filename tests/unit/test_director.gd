@@ -109,45 +109,136 @@ func test_a_sudden_jump_restarts_the_calm() -> void:
 	assert_true(logic.calm_hours(ctx.total_hours()) < 1.0)
 
 
-func test_a_tense_village_fires_nothing() -> void:
-	var logic := DirectorLogic.new()
-	var s := _Always.new()
-	s.id = &"prova"
-	s.display_name = "Prova"
-	logic.storylets = [s]
-	for a: StringName in minds:
-		for b: StringName in minds:
-			if a != b:
-				(minds[a] as NpcMind).relationship_with(b).adjust_lasting(-70.0, 0.0)
-	assert_true(logic.check(minds, ctx) == null, "teso: niente eventi")
-	assert_eq(logic.state, DirectorLogic.State.TENSE)
-	for a: StringName in minds:
-		for b: StringName in minds:
-			if a != b:
-				(minds[a] as NpcMind).relationship_with(b).adjust_lasting(70.0, 0.0)
-	assert_not_null(logic.check(minds, ctx))
-	assert_eq(String(logic.last_event()["name"]), "Prova")
-
-
 func test_the_director_can_be_saved() -> void:
 	var logic := DirectorLogic.new()
-	var s := _Always.new()
-	s.id = &"prova"
-	s.display_name = "Prova"
-	logic.storylets = [s]
+	logic.storylets = [_sure(&"prova")]
 	_hours(logic, 5)
 	var copy := DirectorLogic.new()
-	var s2 := _Always.new()
-	s2.id = &"prova"
-	copy.storylets = [s2]
+	copy.storylets = [_sure(&"prova")]
 	copy.load_dict(JSON.parse_string(JSON.stringify(logic.to_dict())))
-	assert_true(s2.has_fired)
+	assert_false(copy.is_available(copy.storylets[0], ctx.total_hours()), "ricorda che è già scattato")
+	assert_almost(copy.resting_until, logic.resting_until, 0.01)
 	assert_almost(copy.last_notable, logic.last_notable, 0.01)
 	assert_eq(copy.history.size(), 1)
 	_hours(copy, 1)
 	assert_almost(copy.calm_hours(ctx.total_hours()), logic.calm_hours(ctx.total_hours()), 0.01, "ricaricare non azzera la calma")
 
 
-class _Always extends Storylet:
-	func can_trigger(_minds: Dictionary, _ctx: WorldContext) -> bool:
-		return true
+## Uno storylet senza condizioni che scatta di sicuro appena il regista lo lascia fare.
+func _sure(id: StringName, kind: Storylet.Kind = Storylet.Kind.UNITES) -> Storylet:
+	var s := Storylet.new()
+	s.id = id
+	s.display_name = String(id).capitalize()
+	s.kind = kind
+	s.chance = 10.0
+	s.cooldown_days = 2.0
+	s.rest_hours = 6.0
+	return s
+
+
+func _cond(kind: StringName, values: Array[StringName] = [], from: float = 0.0, to: float = 24.0) -> StoryCondition:
+	var c := StoryCondition.new()
+	c.kind = kind
+	c.values = values
+	c.from = from
+	c.to = to
+	return c
+
+
+func _bell() -> Storylet:
+	return load("res://data/storylets/campana_di_notte.tres")
+
+
+func test_after_an_event_the_director_rests_and_the_event_has_a_cooldown() -> void:
+	var logic := DirectorLogic.new()
+	var a := _sure(&"uno")
+	logic.storylets = [a]
+	assert_eq(logic.check(minds, ctx), a)
+	_hours(logic, 5)
+	assert_eq(logic.history.size(), 1, "riposa per sei ore")
+	_hours(logic, 30)
+	assert_eq(logic.history.size(), 1, "e lo stesso evento non torna prima di due giorni")
+	_hours(logic, 20)
+	assert_eq(logic.history.size(), 2)
+	a.once = true
+	_hours(logic, 100)
+	assert_eq(logic.history.size(), 2, "una volta sola")
+
+
+func test_what_fires_depends_on_the_state_of_the_village() -> void:
+	var logic := DirectorLogic.new()
+	logic.storylets = [_sure(&"lite", Storylet.Kind.DIVIDES), _sure(&"strano", Storylet.Kind.STRANGE)]
+	for a: StringName in minds:
+		for b: StringName in minds:
+			if a != b:
+				(minds[a] as NpcMind).relationship_with(b).adjust_lasting(-70.0, 0.0)
+	_hours(logic, 10)
+	assert_eq(logic.state, DirectorLogic.State.TENSE)
+	assert_true(logic.history.is_empty(), "paese teso: niente che divida, niente di strano")
+	logic.storylets.append(_sure(&"pace"))
+	_hours(logic, 1)
+	assert_eq(String(logic.last_event()["id"]), "pace", "solo quello che ricuce")
+
+
+func test_conditions_hours_weather_and_state() -> void:
+	var night := _cond(StoryCondition.HOURS, [], 23.0, 4.0)
+	ctx.hour = 2.0
+	assert_true(night.holds(minds, ctx, 0))
+	ctx.hour = 23.5
+	assert_true(night.holds(minds, ctx, 0), "a cavallo della mezzanotte")
+	ctx.hour = 12.0
+	assert_false(night.holds(minds, ctx, 0))
+	var fog := _cond(StoryCondition.WEATHER, [&"nebbioso"])
+	var foggy := 2
+	while Weather.for_day(foggy) != Weather.Kind.NEBBIOSO:
+		foggy += 1
+	ctx.day = foggy
+	assert_true(fog.holds(minds, ctx, 0))
+	ctx.day = 1
+	assert_false(fog.holds(minds, ctx, 0), "il primo giorno è sereno")
+	var flat := _cond(StoryCondition.STATES, [&"piatto"])
+	assert_true(flat.holds(minds, ctx, DirectorLogic.State.FLAT))
+	assert_false(flat.holds(minds, ctx, DirectorLogic.State.LIVELY))
+	assert_eq(night.label(), "tra le 23 e le 4")
+
+
+func test_the_bell_rings_only_on_a_misty_night_in_a_flat_village() -> void:
+	var logic := DirectorLogic.new()
+	logic.storylets = [_bell()]
+	_hours(logic, 24 * 14)
+	assert_true(logic.history.size() >= 1, "in due settimane piatte la campana suona")
+	for e in logic.history:
+		var hour := fmod(float(e["hour"]), 24.0)
+		var day := int(float(e["hour"]) / 24.0) + 1
+		assert_true(hour >= 1.0 and hour < 4.0, "di notte: %.1f" % hour)
+		assert_true(Weather.for_day(day) != Weather.Kind.SERENO, "non col sereno")
+	assert_true(logic.history.size() <= 2, "non ogni notte: %d volte" % logic.history.size())
+
+
+func test_everyone_takes_the_bell_in_their_own_way() -> void:
+	(minds[&"rosa"] as NpcMind).personality.trust = 90.0
+	(minds[&"giulia"] as NpcMind).personality.trust = 10.0
+	var world := _bell().apply(minds, ctx)
+	assert_eq(world.size(), 1, "il suono lo esegue il mondo, non la simulazione")
+	assert_eq(String(world[0]["sound"]), "campana")
+	var rosa := (minds[&"rosa"] as NpcMind).memory.find_by_key("campana|rang_alone|")
+	var giulia := (minds[&"giulia"] as NpcMind).memory.find_by_key("campana|rang_alone|")
+	assert_not_null(rosa)
+	assert_true(rosa.emotional_weight > 10.0, "chi si fida ci vede un segno: %.1f" % rosa.emotional_weight)
+	assert_true(giulia.emotional_weight < -20.0, "chi non si fida una minaccia: %.1f" % giulia.emotional_weight)
+	assert_true(MemoryText.describe(rosa, {}).contains("campana"))
+
+
+func test_every_storylet_in_data_uses_known_conditions_and_effects() -> void:
+	var count := 0
+	for file in DirAccess.get_files_at("res://data/storylets/"):
+		if not file.ends_with(".tres"):
+			continue
+		count += 1
+		var s: Storylet = load("res://data/storylets/" + file)
+		assert_true(s.id != &"" and s.display_name != "", file)
+		for c in s.conditions:
+			assert_true(StoryCondition.KINDS.has(c.kind), "%s: condizione sconosciuta %s" % [file, c.kind])
+		for e in s.effects:
+			assert_true(StoryEffect.KINDS.has(e.kind), "%s: effetto sconosciuto %s" % [file, e.kind])
+	assert_true(count >= 1)

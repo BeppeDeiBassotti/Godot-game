@@ -16,6 +16,13 @@ const FLAT_AFTER_HOURS := 48.0
 ## Un salto di tensione così in un'ora è un fatto notevole anche se non l'ha voluto
 ## il regista (un furto, una lite nata da sola): la calma riparte da zero.
 const NOTABLE_JUMP := 8.0
+## Quanto conta la probabilità di uno storylet secondo lo stato del paese e il suo
+## tipo: piatto = serve una scossa; teso = solo quello che ricuce.
+const FACTORS := {
+	State.FLAT: {Storylet.Kind.DIVIDES: 1.5, Storylet.Kind.UNITES: 0.5, Storylet.Kind.STRANGE: 1.5},
+	State.LIVELY: {Storylet.Kind.DIVIDES: 0.5, Storylet.Kind.UNITES: 0.5, Storylet.Kind.STRANGE: 0.3},
+	State.TENSE: {Storylet.Kind.DIVIDES: 0.0, Storylet.Kind.UNITES: 1.5, Storylet.Kind.STRANGE: 0.0},
+}
 ## Quanti eventi tiene in memoria.
 const HISTORY := 12
 
@@ -26,6 +33,11 @@ var last_notable := 0.0
 ## Gli ultimi eventi scattati: {"id", "name", "hour"}.
 var history: Array[Dictionary] = []
 var storylets: Array[Storylet] = []
+## Quando è scattato l'ultima volta ogni storylet: id -> ora di gioco.
+var fired: Dictionary = {}
+## Fino a che ora il regista non fa scattare altro.
+var resting_until := 0.0
+var world_events: Array[Dictionary] = []
 
 ## La tensione dell'ora prima (-1 = mai misurata), per accorgersi dei salti.
 var last_tension := -1.0
@@ -54,18 +66,69 @@ func observe(minds: Dictionary, ctx: WorldContext) -> void:
 		state = State.LIVELY
 
 
-## Chiamata una volta per ora di gioco. Attiva al massimo uno storylet.
+## Chiamata una volta per ora di gioco. Fa scattare al massimo uno storylet: tra
+## quelli che possono, ognuno pesa la sua `chance` per il fattore dello stato del paese.
 func check(minds: Dictionary, ctx: WorldContext) -> Storylet:
 	observe(minds, ctx)
-	if state == State.TENSE:
+	var now := ctx.total_hours()
+	if now < resting_until:
 		return null
+	var ready: Array[Storylet] = []
+	var weights: Array[float] = []
+	var nothing := 1.0
 	for s in storylets:
-		if s.is_available() and s.can_trigger(minds, ctx):
-			# TODO(milestone 5): scelta pesata secondo lo stato e il tipo di storylet (PR R2).
-			s.apply(minds, ctx)
-			_note(s, ctx.total_hours())
-			return s
-	return null
+		var w := weight_of(s)
+		if w <= 0.0 or not is_available(s, now) or not s.can_trigger(minds, ctx, state):
+			continue
+		ready.append(s)
+		weights.append(w)
+		nothing *= 1.0 - minf(w, 1.0)
+	if ready.is_empty() or ctx.rng.randf() >= 1.0 - nothing:
+		return null
+	var chosen := ready[ctx.rng.rand_weighted(PackedFloat32Array(weights))]
+	world_events.append_array(chosen.apply(minds, ctx))
+	_note(chosen, now)
+	return chosen
+
+
+## Quanto pesa uno storylet adesso: la sua probabilità per il fattore dello stato.
+func weight_of(s: Storylet) -> float:
+	return s.chance * float(FACTORS[state][s.kind])
+
+
+## Falso se è già scattato e non può ancora (o mai più) scattare di nuovo.
+func is_available(s: Storylet, now: float) -> bool:
+	if not fired.has(String(s.id)):
+		return true
+	return not s.once and now - float(fired[String(s.id)]) >= s.cooldown_days * 24.0
+
+
+## Le cose da far succedere nel mondo dopo l'ultimo evento (suoni...): le prende e le
+## esegue l'autoload Director.
+func take_world_events() -> Array[Dictionary]:
+	var out := world_events.duplicate()
+	world_events.clear()
+	return out
+
+
+## Per F3: ogni storylet e perché non scatta ("La campana: nebbioso").
+func candidates(minds: Dictionary, ctx: WorldContext) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var now := ctx.total_hours()
+	for s in storylets:
+		var why := "può scattare"
+		if now < resting_until:
+			why = "il regista riposa ancora %s" % _span(resting_until - now)
+		elif not is_available(s, now):
+			why = "già successo"
+		elif weight_of(s) <= 0.0:
+			why = "non con il paese %s" % STATE_NAMES[state]
+		else:
+			var missing := s.blocked_by(minds, ctx, state)
+			if missing != "":
+				why = "manca " + missing
+		out.append("%s: %s" % [s.display_name, why])
+	return out
 
 
 ## Da quante ore non succede niente di notevole.
@@ -99,23 +162,27 @@ func detail(now: float) -> String:
 
 func to_dict() -> Dictionary:
 	return {"last_notable": last_notable, "last_tension": last_tension, "history": history.duplicate(true),
-		"fired": storylets.filter(func(s: Storylet) -> bool: return s.has_fired).map(func(s: Storylet) -> String: return String(s.id))}
+		"fired": fired.duplicate(), "resting_until": resting_until}
 
 
 func load_dict(d: Dictionary) -> void:
 	last_notable = float(d.get("last_notable", 0.0))
 	last_tension = float(d.get("last_tension", -1.0))
+	resting_until = float(d.get("resting_until", 0.0))
 	history.clear()
 	for e: Dictionary in d.get("history", []):
 		history.append({"id": String(e.get("id", "")), "name": String(e.get("name", "")), "hour": float(e.get("hour", 0.0))})
-	var fired: Array = d.get("fired", [])
-	for s in storylets:
-		s.has_fired = fired.has(String(s.id))
+	fired.clear()
+	var saved: Dictionary = d.get("fired", {})
+	for id: String in saved:
+		fired[id] = float(saved[id])
 	pulse = null
 
 
 func _note(s: Storylet, now: float) -> void:
 	last_notable = now
+	fired[String(s.id)] = now
+	resting_until = now + s.rest_hours
 	history.append({"id": String(s.id), "name": s.display_name, "hour": now})
 	if history.size() > HISTORY:
 		history.pop_front()

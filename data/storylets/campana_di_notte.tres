@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="Storylet" format=3]
+
+[ext_resource type="Script" path="res://sim/storylets/story_condition.gd" id="1_cvfab"]
+[ext_resource type="Script" path="res://sim/storylets/story_effect.gd" id="2_e4b61"]
+[ext_resource type="Script" path="res://sim/storylets/storylet.gd" id="3_muv8m"]
+
+[sub_resource type="Resource" id="Resource_6ar0d"]
+script = ExtResource("1_cvfab")
+kind = &"hours"
+from = 1.0
+to = 4.0
+
+[sub_resource type="Resource" id="Resource_wf4od"]
+script = ExtResource("1_cvfab")
+kind = &"weather"
+values = Array[StringName]([&"nebbioso", &"velato"])
+
+[sub_resource type="Resource" id="Resource_v52fc"]
+script = ExtResource("1_cvfab")
+kind = &"states"
+values = Array[StringName]([&"piatto"])
+
+[sub_resource type="Resource" id="Resource_yf5vf"]
+script = ExtResource("2_e4b61")
+kind = &"sound"
+place = &"chiesa"
+sound = &"campana"
+times = 3
+
+[sub_resource type="Resource" id="Resource_4ah0f"]
+script = ExtResource("2_e4b61")
+kind = &"remember"
+subject = &"campana"
+verb = &"rang_alone"
+place = &"chiesa"
+amount = -5.0
+trait_name = &"trust"
+trait_amount = 40.0
+
+[sub_resource type="Resource" id="Resource_hdha5"]
+script = ExtResource("2_e4b61")
+kind = &"mood"
+amount = -1.0
+trait_name = &"trust"
+trait_amount = 6.0
+
+[resource]
+script = ExtResource("3_muv8m")
+id = &"campana_di_notte"
+display_name = "La campana di notte"
+chance = 0.5
+cooldown_days = 10.0
+rest_hours = 36.0
+conditions = Array[ExtResource("1_cvfab")]([SubResource("Resource_6ar0d"), SubResource("Resource_wf4od"), SubResource("Resource_v52fc")])
+effects = Array[ExtResource("2_e4b61")]([SubResource("Resource_yf5vf"), SubResource("Resource_4ah0f"), SubResource("Resource_hdha5")])
