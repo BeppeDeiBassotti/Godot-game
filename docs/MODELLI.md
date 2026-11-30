@@ -145,3 +145,7 @@ Per provarli apri `res://world/anteprima_oggetti.tscn` e premi **F6**: tavoli co
 ## Sfarfallii (z-fighting)
 
 `save_glb` passa ogni mesh visibile da `lowpoly.fix_coplanar()`: due facce rivolte dallo stesso lato, sullo stesso piano e sovrapposte (una tavola su un'altra, il bordo di un cartello) si disegnerebbero a caso una sopra l'altra e sfarfallerebbero. La più piccola viene spostata in avanti di 5 mm. Per i dettagli sottili (scritte, cornici) lascia comunque almeno 1–1,5 cm tra uno strato e l'altro, e tieni le `Label3D` almeno 1,5 cm davanti al pannello.
+
+## Postazioni delle attività
+
+Come i posti a sedere (`punti["sedili"]`), ogni edificio può esportare `punti["postazioni"]`: tuple `(tipo, x, y, z, yaw)` o `(tipo, x, y, z, yaw, luogo)` in coordinate del modello, con yaw 0 = chi ci sta guarda verso −Z. `genera_paese.py` le mette nel nodo `Postazioni` di `paese.tscn` come `Marker3D` con `world/postazione.gd` (`kind`, `place_id`; il luogo di default è l'edificio). Tipi di oggi: `cucina` (case e osteria), `dietro_banco`, `carte` (osteria), `mungere` (luogo `stalla`), `altare`, `campana` (chiesa). Un NPC cerca la sua con `Workstation.nearest_free(get_tree(), posizione, tipo, luogo)`. `tests/unit/test_workstations.gd` controlla che ci siano tutte. Manca ancora la cucina di Ottavio (al piano terra c'è la stalla).
