@@ -9,6 +9,7 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 | 3 | [Ingombranti e lancio](03_ingombranti_lancio.md) | Lanciare per distrarre o colpire; casse e sacchi a due mani; tronchi e corpi trascinati |
 | 5 | [Vita degli NPC](05_vita_npc.md) | **Priorità del progetto.** Agenda con impegni morbidi ed esiti che pesano sull'umore, postazioni e animazioni per ogni attività, scala del tempo, giornate tipo |
 | 6 | [Obiettivi a più passi](06_obiettivi.md) | Dopo la routine: un NPC si dà uno scopo che dura giorni (legna per l'inverno, la cena del sabato), lo spezza in passi che entrano in agenda, e il giocatore può aiutarlo o ostacolarlo |
+| 7 | [Ricordi che cambiano le scelte](07_ricordi_e_scelte.md) | Dopo gli obiettivi: i ricordi su una persona diventano un giudizio che pesa su dove andare, con chi parlare, quali impegni rispettare; rancore, perdono e rimedi secondo il carattere |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato

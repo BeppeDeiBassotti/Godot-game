@@ -106,12 +106,18 @@ func _begin_weekly(day: int) -> void:
 	if day == _weekly_checked:
 		return
 	_weekly_checked = day
-	goals = goals.filter(func(g: Goal) -> bool: return g.is_open() or g.born_day > day - KEEP_CLOSED_DAYS)
+	goals = goals.filter(func(g: Goal) -> bool: return g.is_open() or g.born_day > day - KEEP_CLOSED_DAYS or _awaits_player(g))
 	for def: GoalDefinition in definitions.values():
 		if def.repeat_weekday != GameTime.weekday_of(day):
 			continue
 		if not goals.any(func(g: Goal) -> bool: return g.goal_id == def.id and g.born_day == day):
 			start(def.id, day)
+
+
+## Un favore chiesto dal giocatore e chiuso resta nel libro finché lui non passa a
+## ritirarlo (o a sentirsi dire che è andata male): non scade come gli altri.
+func _awaits_player(g: Goal) -> bool:
+	return g.about == AgentState.PLAYER_ID and not g.delivered
 
 
 ## Una voce d'agenda si è chiusa: se era il passo di un obiettivo, lo fa avanzare.

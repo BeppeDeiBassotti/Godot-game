@@ -172,6 +172,22 @@ func test_failed_favour_is_admitted() -> void:
 	assert_true(g.delivered)
 
 
+func test_closed_favour_waits_for_the_player_then_leaves_the_book() -> void:
+	_befriend(40.0)
+	var g := mind.give_goal(mind.favours[0], 1)
+	g.about = AgentState.PLAYER_ID
+	g.state = Goal.State.FAILED
+	var later := float(GoalBook.KEEP_CLOSED_DAYS + 20) * 24.0
+	mind.goals.plan(mind.agenda, mind.agent.inventory, later)
+	assert_true(mind.goals.goals.has(g), "un favore non ritirato non scade")
+	ctx.day = GoalBook.KEEP_CLOSED_DAYS + 21
+	var s := _start()
+	assert_not_null(_option(s, DialogueOption.Kind.COLLECT_FAVOUR), "settimane dopo si può ancora passare a chiedere")
+	g.delivered = true
+	mind.goals.plan(mind.agenda, mind.agent.inventory, later + 24.0)
+	assert_false(mind.goals.goals.has(g), "una volta ritirato esce dal libro come gli altri")
+
+
 func test_life_goal_needs_more_rapport_from_the_reserved() -> void:
 	var s := _start()
 	s.view = DialogueSession.View.CHAT
