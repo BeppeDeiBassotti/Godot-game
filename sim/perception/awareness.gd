@@ -30,6 +30,9 @@ var last_seen_hour: float = -1.0
 ## Casa (proprietario) in cui sa che il bersaglio si trova (&"" = nessuna):
 ## chi sa che sei in casa non si fa sorprendere.
 var known_in_house: StringName = &""
+## Ora di gioco (totale) dell'ultima volta che l'ha visto in casa sua; -1 = mai.
+## Serve a sospettare di qualcuno quando sparisce qualcosa (HomeTheft).
+var last_seen_in_house_hour: float = -1.0
 
 
 static func create(id: StringName) -> Awareness:
@@ -65,6 +68,7 @@ func update(sight: float, hearing: float, delta_hours: float, now: float, target
 		last_seen_hour = now
 		if target_house != &"" and target_house == my_id:
 			known_in_house = target_house
+			last_seen_in_house_hour = now
 	# Uscito di casa, o non visto da troppo: non pensa più che tu sia dentro.
 	if known_in_house != &"" and (target_house != known_in_house or now - last_seen_hour > FORGET_IN_HOUSE_HOURS):
 		known_in_house = &""
@@ -79,7 +83,7 @@ func alert(amount: float) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"target": target_id, "level": level, "detected": detected, "last_seen": last_seen_hour, "in_house": known_in_house}
+	return {"target": target_id, "level": level, "detected": detected, "last_seen": last_seen_hour, "in_house": known_in_house, "seen_in_house": last_seen_in_house_hour}
 
 
 static func from_dict(d: Dictionary) -> Awareness:
@@ -88,4 +92,5 @@ static func from_dict(d: Dictionary) -> Awareness:
 	a.detected = d.get("detected", false)
 	a.last_seen_hour = d.get("last_seen", -1.0)
 	a.known_in_house = StringName(d.get("in_house", ""))
+	a.last_seen_in_house_hour = d.get("seen_in_house", -1.0)
 	return a
