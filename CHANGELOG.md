@@ -17,7 +17,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
 ### Strumenti
-- `docs/STILE.md`: guida di stile breve (palette, forme e scala low-poly, regole contro z-fighting e oggetti sospesi, luce e nebbia di giorno e di notte, interfaccia, cosa allegare a una PR visiva). Solo documento, nessun asset toccato (PR #30).
+- `docs/STILE.md`: guida di stile breve (palette, forme e scala low-poly, regole contro z-fighting e oggetti sospesi, luce e nebbia di giorno e di notte, interfaccia, cosa allegare a una PR visiva). Solo documento, nessun asset toccato (PR #31).
 - `docs/ARCHITETTURA.md`: nuovi debiti tecnici da chiudere prima del salvataggio (stufa, stato dei dialoghi, oggetti per terra, porte, enum) e regola "ogni classe nuova nasce salvabile" (PR #29).
 - Riordino, senza novità nel gioco: i tre file più grossi sono stati spezzati. Dal personaggio escono serrature e furti (`character_locks.gd`, `character_theft.gd`), dalle mani il testo a schermo e gli effetti (`hands_hud.gd`, `hands_effects.gd`), dall'inventario la costruzione della finestra e l'aspetto delle caselle (`inventory_layout.gd`, `inventory_item_view.gd`). Nessuna funzione pubblica cambia nome, tranne `Character.game_hour()` e `start_long_action()` (prima con il trattino basso) (PR #28).
 - Schede tecniche dei prossimi sistemi, scritte prima del codice: proprietà di case, stanze e contenitori con allerta e fiducia; ostilità a gradi e combattimento (un tasto para, l'altro attacca; armi da fuoco mortali a testa e cuore); oggetti ingombranti e lancio; salvataggio. Con ordine di lavoro e dipendenze (`docs/schede/`) (PR #24).
