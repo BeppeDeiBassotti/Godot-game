@@ -137,6 +137,9 @@ func make_context() -> WorldContext:
 	ctx.npc_positions = npc_positions.duplicate()
 	ctx.places = places
 	ctx.households = households
+	for id in locks.locked_ids():
+		if places.has(id):
+			ctx.locked_places[id] = locks.definition(id).owner_id
 	ctx.rng = rng
 	return ctx
 

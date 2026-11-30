@@ -58,6 +58,8 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 func score(mind: NpcMind, ctx: WorldContext) -> float:
 	if target_tag != &"" and choose_target(mind, ctx) == &"":
 		return 0.0  # nessun luogo adatto aperto
+	if target_tag == &"" and target_place != &"" and not _can_enter(mind, ctx, target_place):
+		return 0.0  # porta chiusa a chiave o appena trovata chiusa
 	if uses_pantry:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null and home.pantry <= 0:
@@ -86,6 +88,10 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 			continue
 		if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or p.owner_id == mind.npc_id):
 			continue
+		if owner_filter == OwnerFilter.OTHERS and not ctx.owner_at_home(p.owner_id):
+			continue  # una visita a casa vuota non ha senso
+		if not _can_enter(mind, ctx, p.id):
+			continue
 		var cost := here.distance_to(p.position)
 		if p.id == mind.home_place:
 			cost *= home_preference
@@ -93,6 +99,10 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 			best_cost = cost
 			best = p.id
 	return best
+
+
+static func _can_enter(mind: NpcMind, ctx: WorldContext, place: StringName) -> bool:
+	return not ctx.is_shut_out(mind.npc_id, place) and not mind.is_shut_out_of(place, ctx.total_hours())
 
 
 ## Chiamata una volta, al primo tick in cui l'NPC è sul posto.
