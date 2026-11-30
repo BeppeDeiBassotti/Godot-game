@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
+
 ### IA NPC
 - Obiettivi, terzo pezzo: adesso nascono da soli. Un abitante si dà un obiettivo quando valgono le sue condizioni: la stagione, il carattere, un ricordo fresco, qualcuno giù di morale lì accanto, e un po' di caso (`sim/goals/goal_triggers.gd`) (PR #52).
 - Don Livio, se vede qualcuno col morale a terra, nei giorni dopo passa a trovarlo a casa: all'altro fa bene, gli vuole un po' più bene e se lo ricorda. Se trova la porta chiusa a chiave non insiste (PR #52).

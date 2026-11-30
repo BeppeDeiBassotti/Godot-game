@@ -45,7 +45,7 @@ func controls_locked() -> bool:
 func _ready() -> void:
 	if feel == null:
 		feel = FeelParams.load_default()
-	_apply_feel()
+	apply_feel()
 	super._ready()
 	landed.connect(_on_landed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -62,8 +62,8 @@ func _ready() -> void:
 		inventory.changed.connect(_learn_items)
 
 
-## Copia i valori del feeling sul corpo (le variabili di Character) e sulla camera.
-func _apply_feel() -> void:
+## Copia i valori del feeling sul corpo (anche quando il pannello F10 li cambia) (le variabili di Character) e sulla camera.
+func apply_feel() -> void:
 	walk_speed = feel.walk_speed
 	sprint_speed = feel.sprint_speed
 	crouch_speed = feel.crouch_speed

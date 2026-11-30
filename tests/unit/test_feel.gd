@@ -36,3 +36,32 @@ func test_coyote_and_jump_buffer() -> void:
 	assert_false(FeelRules.can_jump(false, 0.3, 0.1))
 	assert_true(FeelRules.jump_still_buffered(0.05, 0.1))
 	assert_false(FeelRules.jump_still_buffered(0.5, 0.1))
+
+
+func test_tweaks_point_to_real_properties_within_limits() -> void:
+	var p := FeelParams.factory()
+	for t: Dictionary in FeelParams.TWEAKS:
+		var v: Variant = p.get(t["prop"])
+		assert_true(v is float, "%s non è un numero" % t["prop"])
+		assert_true(float(v) >= float(t["min"]) and float(v) <= float(t["max"]), "%s di fabbrica fuori dai limiti" % t["prop"])
+
+
+func test_user_defaults_roundtrip_and_reset() -> void:
+	var path := "user://test_comandi.cfg"
+	DirAccess.remove_absolute(path)
+	var p := FeelParams.load_default(path)
+	var factory_walk := p.walk_speed
+	p.walk_speed = 5.5
+	p.save_as_user_default(path)
+	assert_almost(FeelParams.load_default(path).walk_speed, 5.5, 0.001, "il valore salvato deve tornare")
+	p.reset_to_factory()
+	assert_almost(p.walk_speed, factory_walk, 0.001, "ripristino ai valori di fabbrica")
+	DirAccess.remove_absolute(path)
+	assert_almost(FeelParams.load_default(path).walk_speed, factory_walk, 0.001, "senza file valgono i valori di fabbrica")
+
+
+func test_from_dict_clamps_and_ignores_garbage() -> void:
+	var p := FeelParams.factory()
+	p.from_dict({"walk_speed": 999.0, "fov": "ciao", "boh": 1.0})
+	assert_almost(p.walk_speed, 8.0, 0.001, "oltre il massimo viene limitato")
+	assert_almost(p.fov, FeelParams.factory().fov, 0.001, "un valore non numerico si ignora")
