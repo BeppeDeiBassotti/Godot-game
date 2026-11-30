@@ -12,6 +12,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
 
 ### IA NPC
+- Un favore finito che non sei ancora passato a ritirare non sparisce più dopo due settimane: l'abitante te lo tiene da parte finché non glielo chiedi (PR #55).
+- Scheda 7, solo progetto: come i ricordi cambieranno le scelte degli abitanti (stima, rancore, perdono, rimedi), in `docs/schede/07_ricordi_e_scelte.md` (PR #55).
 - Obiettivi, quarto pezzo: il giocatore entra nella settimana degli abitanti. Chiedendo "cosa fa?" un abitante racconta l'obiettivo che ha in ballo e a che passo è (`sim/dialogue/goal_talk.gd`) (PR #54).
 - Se a qualcuno manca un oggetto per il suo obiettivo e ce l'hai in tasca, nel dialogo compare "Le ho portato questo": lui smette di andarselo a cercare, ti vuole più bene e si fida di più (PR #54).
 - Favori: tra le chiacchiere puoi chiedere a Ernesto un po' di verdura dell'orto e a Rosa due patate con la corriera. Se si fidano abbastanza dicono di sì, ci lavorano nei giorni dopo e poi te lo consegnano; se non ce la fanno, lo ammettono (PR #54).
