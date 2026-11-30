@@ -189,6 +189,8 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)
 		Hostility.tick(r, delta_hours)
+	if household != null:
+		household.cool_down(delta_hours)
 
 	if current != null:
 		current_total += delta_hours

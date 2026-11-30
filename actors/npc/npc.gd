@@ -61,6 +61,8 @@ func _ready() -> void:
 	mind.action_changed.connect(_on_action_changed)
 	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
+	WorldState.theft_witnessed.connect(_on_theft_witnessed)
+	WorldState.thing_missed.connect(_on_thing_missed)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
 		model.scale = Vector3.ONE * definition.height_scale
@@ -239,9 +241,35 @@ func interaction_hint() -> String:
 
 ## Il giocatore è stato sorpreso a rubargli qualcosa: si gira e reagisce.
 func on_caught_stealing(thief: Character) -> void:
-	_react_say_left = 0.0
-	_say(_reaction_line(mind.hostility_toward(thief.character_id)))
+	_react_to_theft(thief.character_id)
+
+
+func _react_to_theft(thief_id: StringName) -> void:
+	_say(_reaction_line(mind.hostility_toward(thief_id)))
 	_react_say_left = REACT_SAY_SECONDS
+
+
+## Ha visto qualcuno prendere roba di un altro (o sua, da casa o da terra).
+func _on_theft_witnessed(thief_id: StringName, _victim_id: StringName, witnesses: Array[StringName]) -> void:
+	if witnesses.has(mind.npc_id):
+		_react_to_theft(thief_id)
+
+
+func _name_of(id: StringName) -> String:
+	var other: NpcMind = WorldState.minds.get(id)
+	return other.display_name if other != null else MemoryText.name_of(id, {})
+
+
+## Si è accorto che gli manca qualcosa: lo dice ad alta voce.
+func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName) -> void:
+	if owner_id != mind.npc_id:
+		return
+	var def := ItemDefinition.find(item_id)
+	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
+	var text := _line_for(&"oggetto_sparito", "Dov'è finito il mio %s? Qualcuno è entrato in casa!" % what)
+	if suspect != &"":
+		text = _line_for(&"oggetto_sparito_sospetto", "Il mio %s è sparito... e qui c'è stato solo %s." % [what, _name_of(suspect)])
+	_say(text)
 
 
 ## Reazioni al giocatore che vengono prima della routine: scappa, lo insegue,

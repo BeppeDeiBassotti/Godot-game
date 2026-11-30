@@ -21,7 +21,7 @@ Niente di tutto questo rifà raggi o distanze: si legge `Awareness` e si alza `H
 | Casa dalla posizione | `Character.current_house`, `is_indoor` | la stanza |
 | "Mi sono accorto di te" | `Awareness` per bersaglio | stato generale di allerta |
 | Reazione a gradi | `Hostility`, solo per il borseggio | tutte le altre offese |
-| Furto notato dopo ore | `NpcMind.stolen_items`, `TheftRules.newly_noticed()` | solo dalle tasche, non da casa |
+| Furto notato dopo ore | `NpcMind.stolen_items`, `TheftRules.newly_noticed()`, `HomeTheft` (casa e contenitori, sospetto su chi era in casa, porta chiusa per 3 giorni) | il campo `from` dice da dove; manca "chi era in zona" fuori casa |
 | Fiducia | `Relationship.trust` (−100..100) | usata solo dalle voci |
 
 ## 1. Proprietà
