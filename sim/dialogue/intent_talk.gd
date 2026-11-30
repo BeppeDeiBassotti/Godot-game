@@ -17,6 +17,7 @@ const LINES := {
 	&"intento_invito": "Stasera verso le {ora} sono all'osteria. Se le va, beviamo un bicchiere.",
 	&"invito_si": "Bene. L'aspetto.",
 	&"invito_no": "Sarà per un'altra volta.",
+	&"intento_ritrovo": "Lo sa? Stasera c'è la {cosa}, verso le {ora}. Venga anche lei, c'è tutto il paese.",
 	&"intento_chiama": "Ehi! Aspetti un momento.",
 	&"promessa_si": "La ringrazio. Ci conto.",
 	&"promessa_no": "Pazienza, mi arrangio.",
@@ -73,6 +74,10 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 				SocialIntentions.forgive(mind, AgentState.PLAYER_ID)
 		SocialIntentions.done(mind, held.kind, AgentState.PLAYER_ID, ctx.day)
 		return _say(s, situation, ctx, rng, values)
+	var feast := _gathering_today(mind, ctx)
+	if not feast.is_empty() and mind.regard_for(AgentState.PLAYER_ID) >= SocialIntentions.GATHER_FROM and int(mind.intentions.asked.get(&"ritrovo", 0)) < ctx.day:
+		mind.intentions.asked[&"ritrovo"] = ctx.day  # glielo dice una volta sola
+		return _say(s, &"intento_ritrovo", ctx, rng, {"cosa": String(feast["label"]), "ora": Agenda.clock(float(feast["start"]))})
 	var dirt := _gossip(s, rng)
 	if dirt != null:
 		return _say(s, &"intento_maldicenza", ctx, rng, {"chi": MemoryText.name_of(dirt.subject, s.names), "voce": MemoryText.describe(dirt, s.names)})
@@ -82,6 +87,14 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 		mind.intentions.asked[item] = ctx.day
 		return _say(s, &"intento_chiede", ctx, rng, {"oggetto": MemoryText.pretty(item)})
 	return ""
+
+
+## Il ritrovo di paese a cui va stasera (voce d'agenda con `event` ancora aperta), o vuoto.
+static func _gathering_today(mind: NpcMind, ctx: WorldContext) -> Dictionary:
+	for e in mind.agenda.entries:
+		if e.has("event") and int(e["day"]) == ctx.day and e["outcome"] == "PENDING" and ctx.total_hours() < float(e["start"]) + float(e["duration"]):
+			return e
+	return {}
 
 
 ## Le righe per rispondere alla richiesta di una mano, finché è in sospeso.

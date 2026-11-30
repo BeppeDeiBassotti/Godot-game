@@ -28,6 +28,8 @@ var rng := RandomNumberGenerator.new()
 var agents: Dictionary = {}
 ## Registro degli oggetti: assegna id unici e salvabili.
 var items := ItemRegistry.new()
+## Gli animali con un nome e un padrone: se mancano, da quando (sim/nature/animal_registry.gd).
+var animals := AnimalRegistry.new()
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -194,6 +196,7 @@ func make_context() -> WorldContext:
 	ctx.places = places
 	ctx.households = households
 	ctx.items = items
+	ctx.animals = animals
 	ctx.player_place = player_place
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction

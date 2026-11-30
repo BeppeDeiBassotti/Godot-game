@@ -27,6 +27,10 @@ enum Kind { DIVIDES, UNITES, STRANGE }
 @export var roles: Array[StringName] = []
 @export var conditions: Array[StoryCondition] = []
 @export var effects: Array[StoryEffect] = []
+## Se dura (ore di gioco), l'evento resta in corso: finché non finisce il regista non
+## fa scattare altro, e alla fine applica `end_effects` con gli stessi protagonisti.
+@export var duration_hours: float = 0.0
+@export var end_effects: Array[StoryEffect] = []
 
 
 ## Vero se tutte le condizioni valgono adesso per qualcuno.
@@ -70,6 +74,14 @@ func blocked_by(minds: Dictionary, ctx: WorldContext, state: int) -> String:
 func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array[Dictionary]:
 	var world: Array[Dictionary] = []
 	for e in effects:
+		world.append_array(e.apply(minds, ctx, cast))
+	return world
+
+
+## La chiusura di un evento che dura: gli effetti finali, con i protagonisti di allora.
+func finish(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array[Dictionary]:
+	var world: Array[Dictionary] = []
+	for e in end_effects:
 		world.append_array(e.apply(minds, ctx, cast))
 	return world
 

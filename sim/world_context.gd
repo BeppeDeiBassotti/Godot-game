@@ -17,6 +17,8 @@ var households: Dictionary = {}
 ## Il registro degli oggetti del mondo, per chi ne crea (il passo di un obiettivo che
 ## dà la legna). Null nei test che non ne hanno bisogno: allora non nasce niente.
 var items: ItemRegistry
+## Gli animali con un nome e un padrone (null nei test che non ne hanno bisogno).
+var animals: AnimalRegistry
 ## L'umore che ognuno ha in faccia (npc_id -> soddisfazione 0..100): chi è nello
 ## stesso luogo lo vede. Vuoto nei test che non ne hanno bisogno.
 var moods: Dictionary = {}

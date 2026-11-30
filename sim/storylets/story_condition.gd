@@ -22,7 +22,9 @@ const TRAIT := &"trait"
 ## `role` è sveglio in un luogo pubblico (o in uno di `values`, se ci sono), con `other`
 ## se è indicato, e con almeno `numbers[0]` altre persone (il giocatore conta).
 const PRESENT := &"present"
-const KINDS: Array[StringName] = [HOURS, WEATHER, SEASONS, WEEKDAYS, STATES, RESENTS, LIKES, TRAIT, PRESENT]
+## `role` è il padrone dell'animale `values[0]`, che adesso non manca.
+const OWNS := &"owns"
+const KINDS: Array[StringName] = [HOURS, WEATHER, SEASONS, WEEKDAYS, STATES, RESENTS, LIKES, TRAIT, PRESENT, OWNS]
 
 const WEATHER_NAMES := {Weather.Kind.SERENO: &"sereno", Weather.Kind.VELATO: &"velato", Weather.Kind.NEBBIOSO: &"nebbioso"}
 const DAY_NAMES: Array[String] = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"]
@@ -62,6 +64,8 @@ func holds(minds: Dictionary, ctx: WorldContext, state: int, cast: Dictionary) -
 			return t >= from and t <= to
 		PRESENT:
 			return _present(who, whom, ctx)
+		OWNS:
+			return ctx.animals != null and ctx.animals.owner_of(values[0]) == who.npc_id and not ctx.animals.is_missing(values[0], ctx.total_hours())
 	return false
 
 
@@ -99,4 +103,6 @@ func label() -> String:
 			return "qualcuno col carattere adatto"
 		PRESENT:
 			return "le persone giuste nello stesso posto, con gente"
+		OWNS:
+			return "l'animale a casa col suo padrone"
 	return String(kind)

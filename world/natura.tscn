@@ -73,6 +73,13 @@ definition = ExtResource("9_mucca")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 57)
 definition = ExtResource("9_mucca")
 
+[node name="Ginevra" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -14)
+definition = ExtResource("4_capra")
+animal_id = &"ginevra"
+keeper_id = &"ottavio"
+home_place = &"stalla"
+
 [node name="Capra1" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 66)
 definition = ExtResource("4_capra")

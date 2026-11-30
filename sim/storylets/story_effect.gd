@@ -20,7 +20,16 @@ const SAY := &"say"
 ## `role` invita tutto il paese: stesso impegno (`verb` = id, `text` = nome) nell'agenda
 ## di chi ci sta, oggi dalle `hour` per `hours` ore (SocialIntentions.gather).
 const GATHER := &"gather"
-const KINDS: Array[StringName] = [REMEMBER, MOOD, SOUND, TELL_OFF, FORGIVE, SAY, GATHER]
+## L'animale `subject` sparisce per `hours` ore / torna (AnimalRegistry in ctx.animals).
+const VANISH := &"vanish"
+const RETURN := &"return"
+## `role` si dà l'obiettivo `goal` / lo lascia perdere senza esito.
+const GIVE_GOAL := &"give_goal"
+const DROP_GOAL := &"drop_goal"
+## `role` sospetta della persona che stima meno (se la stima è sotto zero; il giocatore
+## conta): gli resta il ricordo `verb` su di lei, che poi gira come ogni voce.
+const SUSPECT := &"suspect"
+const KINDS: Array[StringName] = [REMEMBER, MOOD, SOUND, TELL_OFF, FORGIVE, SAY, GATHER, VANISH, RETURN, GIVE_GOAL, DROP_GOAL, SUSPECT]
 ## A chi tocca un ricordo o l'umore: tutti, chi è nel luogo di `role` (senza i
 ## protagonisti), oppure solo `role`.
 const ALL := &"all"
@@ -53,6 +62,7 @@ const TAKES_SIDES := 0.5
 @export var text: String
 @export var hour: float = 18.0
 @export var hours: float = 1.5
+@export var goal: GoalDefinition
 
 
 func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array[Dictionary]:
@@ -85,6 +95,21 @@ func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array
 		FORGIVE:
 			if doer != null and target != &"":
 				SocialIntentions.forgive(doer, target)
+		VANISH:
+			if ctx.animals != null:
+				ctx.animals.go_missing(subject, ctx.total_hours(), hours)
+		RETURN:
+			if ctx.animals != null:
+				ctx.animals.come_back(subject)
+		GIVE_GOAL:
+			if doer != null and goal != null and doer.goals.find(goal.id) == null:
+				doer.give_goal(goal, ctx.day)
+		DROP_GOAL:
+			if doer != null and goal != null and doer.goals.find(goal.id) != null:
+				doer.goals.drop(doer.goals.find(goal.id), doer.agenda)
+		SUSPECT:
+			if doer != null:
+				_suspect(doer, minds, ctx)
 		GATHER:
 			if doer != null:
 				SocialIntentions.gather(minds, doer.npc_id, verb, text, (ctx.day - 1) * 24.0 + hour, hours)
@@ -92,6 +117,29 @@ func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array
 			if doer != null:
 				return [{"kind": String(SAY), "npc": String(doer.npc_id), "situation": String(verb), "text": text, "about": String(target)}]
 	return []
+
+
+func _suspect(doer: NpcMind, minds: Dictionary, ctx: WorldContext) -> void:
+	var worst := &""
+	var lowest := 0.0
+	var people: Array = minds.keys()
+	people.append(AgentState.PLAYER_ID)
+	for person: StringName in people:
+		if person != doer.npc_id and doer.regard_for(person) < lowest:
+			lowest = doer.regard_for(person)
+			worst = person
+	if worst == &"":
+		return
+	var m := Memory.new()
+	m.id = StringName("%s_%s_%s_%d" % [worst, verb, object, ctx.day])
+	m.subject = worst
+	m.verb = verb
+	m.object = object
+	m.game_time = ctx.total_hours()
+	m.emotional_weight = amount
+	m.is_true = false
+	m.origin = doer.npc_id
+	doer.memory.add(m)
 
 
 ## Le menti a cui tocca l'effetto, secondo `who`.

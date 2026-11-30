@@ -8,6 +8,14 @@ extends CharacterBody3D
 signal died(animal: Animal)
 
 @export var definition: AnimalDefinition
+## Se ha un nome e un padrone (es. &"ginevra"): si registra in WorldState.animals e,
+## quando lì risulta che manca, non si vede finché non torna. Vuoto = animale qualunque.
+@export var animal_id: StringName
+## Di chi è, per il registro (se vuoto vale `definition.owner_id`, che in più lo fa
+## camminare dietro al padrone).
+@export var keeper_id: StringName
+## Il luogo dove sta di casa, per il registro (es. &"stalla").
+@export var home_place: StringName
 ## Ogni quanto (secondi reali) il cervello ripensa.
 @export var think_interval := 0.4
 
@@ -22,6 +30,8 @@ var _dig_left := 0.0
 var _hours_since_dig := 0.0
 var _label: Label3D
 var _sound_left := 0.0
+@onready var _layer := collision_layer
+@onready var _mask := collision_mask
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -33,6 +43,8 @@ func _ready() -> void:
 		return
 	_rng.seed = hash(name) ^ hash(definition.id)
 	brain = AnimalBrain.create(definition, global_position)
+	if animal_id != &"":
+		WorldState.animals.register(animal_id, keeper_id if keeper_id != &"" else definition.owner_id, home_place)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = definition.body_size
@@ -73,6 +85,8 @@ func _snap_to_ground() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if animal_id != &"" and _away():
+		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	if brain.mode == AnimalBrain.Mode.DEAD:
@@ -239,3 +253,18 @@ func _on_hour_changed(_day: int, _hour: int) -> void:
 		var p := (load(def.scene_path) as PackedScene).instantiate() as Node3D
 		get_parent().add_child(p)
 		p.global_position = global_position - global_basis.z * (definition.body_size.z * 0.7) + Vector3.UP * 0.2)
+
+
+## Vero mentre per il registro l'animale manca: il corpo sparisce (niente urti, niente
+## pensieri) e al ritorno ricompare dove sta di casa.
+func _away() -> bool:
+	var missing := WorldState.animals.is_missing(animal_id, GameClock.time.total_hours)
+	if missing == visible:
+		visible = not missing
+		collision_layer = 0 if missing else _layer
+		collision_mask = 0 if missing else _mask
+		if not missing:
+			global_position = brain.home
+			brain.target = brain.home
+			velocity = Vector3.ZERO
+	return missing
