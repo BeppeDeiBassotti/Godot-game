@@ -270,7 +270,8 @@ static func after_date(mind: NpcMind, entry: Dictionary, other: NpcMind, now: fl
 		return
 	var came := false
 	for e in other.agenda.entries:
-		if e.get("with", "") == String(mind.npc_id) and is_equal_approx(float(e["start"]), float(entry["start"])):
+		# stesso invito = stessa persona, stesso giorno (l'ora può essere slittata per uno dei due)
+		if e.get("with", "") == String(mind.npc_id) and int(e["day"]) == int(entry["day"]):
 			came = _showed_up(e)
 	if came:
 		_remember(mind, other.npc_id, &"kept_company", mind.npc_id, KEPT_COMPANY, now)

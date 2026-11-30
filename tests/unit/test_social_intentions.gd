@@ -285,6 +285,7 @@ func test_the_evening_leaves_a_good_memory_and_being_stood_up_a_bad_one() -> voi
 	var before := mind.regard_for(&"rosa")
 	mine["done"] = 1.0
 	hers["done"] = 1.0
+	hers["start"] = float(hers["start"]) + 0.3  # lei è arrivata tardi: resta lo stesso invito
 	SocialIntentions.after_date(mind, mine, rosa, float(mine["start"]) + 1.0)
 	assert_true(mind.regard_for(&"rosa") > before, "bella serata")
 	# un'altra volta lei non si presenta
