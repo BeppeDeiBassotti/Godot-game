@@ -33,6 +33,10 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  agenda (prossimo: %s):" % (mind.next_commitment() if mind.next_commitment() != "" else "niente"))
 		for row in agenda:
 			lines.append("    " + row)
+	for goal in mind.goal_lines():
+		lines.append("  obiettivo: " + goal)
+	if mind.life_goal != "":
+		lines.append("  scopo di vita: " + mind.life_goal)
 	lines.append("  pensa: " + thought(mind))
 	lines.append("  bisogni:")
 	for n: Need in mind.needs.values():

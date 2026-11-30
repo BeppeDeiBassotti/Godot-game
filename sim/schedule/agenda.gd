@@ -5,8 +5,9 @@ extends RefCounted
 ##
 ## Ogni voce è un Dictionary di valori semplici (si salva così com'è):
 ##   id, label, actions (id delle azioni che valgono, la principale per prima),
-##   start (ore di gioco totali), duration, tolerance, importance, done (ore già dedicate), started_at (-1 = mai), outcome (nome
-##   di Outcome), day.
+##   start (ore di gioco totali), duration, tolerance, importance, done (ore già
+##   dedicate), started_at (-1 = mai), outcome (nome di Outcome), day; per i passi
+##   di un obiettivo anche goal (id dell'obiettivo) e goal_main (falso = ripiego).
 ## Le voci si possono anche aggiungere a mano con add(): un appuntamento preso
 ## parlando, un favore promesso (gradini futuri: obiettivi e intenzioni sociali).
 
@@ -19,6 +20,8 @@ const PULL_BASE := 4.0
 const PULL := 16.0
 ## Un impegno messo in ombra da uno cominciato dopo chiama solo per questa frazione.
 const OVERSHADOWED := 0.25
+## Respiro lasciato prima e dopo un impegno quando si cerca un buco libero (la strada).
+const SLOT_MARGIN := 0.25
 ## Frazione della durata che basta per dire "fatto".
 const DONE_RATIO := 0.9
 ## Sotto questa frazione, a finestra chiusa, l'impegno è saltato.
@@ -68,7 +71,28 @@ func add(id: StringName, label: String, action_ids: Array[StringName], start: fl
 		"day": day if day > 0 else int(start / 24.0) + 1,
 	}
 	entries.append(entry)
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["start"] < b["start"])
 	return entry
+
+
+## Il primo momento tra `from` e `to` (ore di gioco totali) in cui stanno `duration`
+## ore senza toccare nessun impegno aperto, a passi di un quarto d'ora. -1 se non c'è.
+func free_slot(from: float, to: float, duration: float) -> float:
+	var start := from
+	while start + duration <= to:
+		var clash := false
+		for e in entries:
+			if e["outcome"] != "PENDING":
+				continue
+			var e_start := float(e["start"]) - SLOT_MARGIN
+			var e_end := float(e["start"]) + float(e["duration"]) + SLOT_MARGIN
+			if start < e_end and start + duration > e_start:
+				clash = true
+				start = maxf(start + 0.25, e_end)
+				break
+		if not clash:
+			return start
+	return -1.0
 
 
 ## Fine della finestra: oltre, l'impegno si chiude con l'esito che ha.

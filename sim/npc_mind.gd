@@ -10,6 +10,8 @@ signal action_changed(action: NpcAction)
 signal talked_with(other_id: StringName)
 ## Un impegno dell'agenda si è chiuso: `entry` è la voce (vedi Agenda), con l'esito.
 signal commitment_resolved(entry: Dictionary)
+## Un obiettivo a medio termine è avanzato, riuscito o fallito (GoalBook.Event).
+signal goal_changed(event: GoalBook.Event, goal: Goal)
 
 ## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
 const SHUT_OUT_HOURS := 3.0
@@ -81,6 +83,11 @@ var guests: Dictionary = {}
 var schedule: Array[Commitment] = []
 var agenda := Agenda.new()
 var _now := 0.0                      # ore di gioco totali all'ultimo tick
+## Obiettivi a medio termine (giorni o settimane): i loro passi entrano in agenda.
+var goals := GoalBook.new()
+## Lo scopo di vita, a parole (lungo termine: per ora solo raccontato).
+var life_goal := ""
+var _first_goals: Array[StringName] = []  # da cominciare al primo tick
 
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
@@ -123,6 +130,11 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.satisfaction = mind.satisfaction_target()
 	mind.actions = def.actions.duplicate()
 	mind.schedule = def.schedule.duplicate()
+	mind.life_goal = def.life_goal
+	for g in def.goals:
+		mind.goals.learn(g)
+		if g != null and g.starts_active:
+			mind._first_goals.append(g.id)
 	for s in def.secrets:
 		mind.secrets.append(s.duplicate())
 	for other: Variant in def.initial_relationships:
@@ -230,6 +242,10 @@ func is_asleep() -> bool:
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
 	agenda.plan_day(ctx.day, schedule, personality.impulsivity if personality != null else 0.0, ctx.rng, _now)
+	for id in _first_goals:
+		goals.start(id, ctx.day)
+	_first_goals.clear()
+	_apply_goal_events(goals.plan(agenda, agent.inventory, _now), ctx)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
 	memory.decay(delta_hours)
@@ -294,6 +310,41 @@ func _close_commitments(ctx: WorldContext) -> void:
 			m.emotional_weight = -40.0 * importance
 			memory.add(m)
 		commitment_resolved.emit(e)
+		_apply_goal_events(goals.on_resolved(e), ctx)
+
+
+## Dà all'NPC un obiettivo che conosce (o gli insegna `def` e lo comincia): per gli
+## eventi del Director e, più avanti, i favori chiesti dal giocatore. Null se non può.
+func give_goal(def: GoalDefinition, day: int) -> Goal:
+	goals.learn(def)
+	return goals.start(def.id, day) if def != null else null
+
+
+## I suoi obiettivi aperti a parole, per il pannello di debug e le frasi.
+func goal_lines() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for g in goals.open_goals():
+		out.append(goals.text(g))
+	return out
+
+
+## Un obiettivo riuscito o fallito tocca l'umore e resta come ricordo.
+func _apply_goal_events(events: Array, ctx: WorldContext) -> void:
+	for ev: Array in events:
+		var goal: Goal = ev[1]
+		var def: GoalDefinition = goals.definitions[goal.goal_id]
+		if ev[0] != GoalBook.Event.STEP_DONE:
+			var achieved: bool = ev[0] == GoalBook.Event.ACHIEVED
+			agent.add_mood(def.reward_mood if achieved else def.fail_mood)
+			var m := Memory.new()
+			m.id = StringName("%s_goal_%s_%d" % [npc_id, goal.goal_id, ctx.day])
+			m.subject = npc_id
+			m.verb = &"achieved" if achieved else &"gave_up_on"
+			m.object = goal.goal_id
+			m.game_time = _now
+			m.emotional_weight = 50.0 if achieved else -50.0
+			memory.add(m)
+		goal_changed.emit(ev[0], goal)
 
 
 ## L'ora di un impegno è arrivata mentre fa altro: lascia lì e ci va (se quello

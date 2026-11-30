@@ -9,6 +9,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- Obiettivi a più passi, primo pezzo: un abitante può avere uno scopo che dura giorni, fatto di passi in ordine che entrano da soli nei buchi liberi della sua agenda. Il primo è di Ernesto: la legna per l'inverno (prima nel bosco, poi al ceppo). Riuscirci o lasciar perdere tocca l'umore e resta come ricordo (`sim/goals/`) (PR #49).
+- Ogni abitante ha uno scopo di vita, per ora solo raccontato. In F3 si leggono obiettivo in corso, passo e scadenza, e lo scopo di vita (PR #49).
+- Chi lavora in piedi a una postazione (fornelli, bancone, altare, orto) resta un corpo solido e non viene più spostato di peso sul punto: non lo si attraversa (PR #49).
 - Agenda: ogni abitante ha impegni con un orario (mungitura alle 5, messa alle 7, orto alle 8, servizio all'osteria, a letto alle 22...). All'ora giusta lascia quello che sta facendo e ci va, anche se non ne ha voglia; un bisogno urgente passa davanti e poi l'impegno riprende. Non sono orari rigidi: i più impulsivi arrivano un po' dopo (PR #46).
 - Ogni impegno si chiude con un esito: rispettato, in ritardo o saltato. Saltarlo abbassa l'umore per qualche ora e la voglia di rendersi utili, e diventa un ricordo ("oggi ha saltato la messa"); rispettarlo fa bene (PR #46).
 - Giornate tipo dei cinque e partita a carte del giovedì alle 21 all'osteria (Ernesto, don Livio e Ottavio al tavolo, Rosa al banco, Giulia a far domande). Azioni nuove: spaccare la legna, cucinare per l'osteria, l'orto della canonica, la mungitura della sera, il pranzo al sacco al pascolo (PR #46).

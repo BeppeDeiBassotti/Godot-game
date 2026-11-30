@@ -4,6 +4,18 @@ Scritta il 30/11/2026 dal thread "Dare agli NPC una routine vera", dopo l'agenda
 
 Oggi un NPC sceglie un'azione alla volta. Sa che alle 8 c'è l'orto, ma non sa "voglio riparare il tetto prima che nevichi": non mette in fila i passi, non si accorge che gli manca qualcosa, non ci torna il giorno dopo. Con gli obiettivi lo fa, e tu lo vedi fare.
 
+Decisioni dell'utente (30/11/2026):
+
+- **Tre orizzonti.** Breve termine: bisogni e voglie del momento. Medio termine: un obiettivo di una o più settimane ("imparare a suonare la chitarra"). Lungo termine: lo scopo di vita, che difficilmente svilupperemo ma serve nelle conversazioni.
+- **Un obiettivo fallito si nota secondo il carattere**: chi è riservato se lo tiene, gli altri ne parlano e girano voci.
+- **Il giocatore può chiedere un favore** ("mi ripari la porta?") che diventa un obiettivo dell'NPC, se si fida.
+
+| Orizzonte | Dove vive nel codice | Stato |
+| --- | --- | --- |
+| Breve | Utility AI e agenda (`NpcMind.choose_action`, `Agenda`) | fatto (PR #46) |
+| Medio | `GoalDefinition` + `Goal` + `GoalBook` in `sim/goals/` | O1 fatto, O2–O4 da fare |
+| Lungo | `NpcDefinition.life_goal`, una frase per NPC | scritto e visibile in F3; nei dialoghi con O4 |
+
 ---
 
 ## 1. Cosa si vede giocando
@@ -78,14 +90,14 @@ Le condizioni usano solo cose che esistono già: inventario (`AgentState`), luog
 
 **`Goal`** (`RefCounted`, con `to_dict`/`from_dict`): un obiettivo in corso di un NPC. Tiene l'id del modello, il passo corrente, le ore fatte, il giorno di nascita, i tentativi falliti e lo stato (`ACTIVE`, `BLOCKED`, `DONE`, `FAILED`, `DROPPED`).
 
-**`GoalPlanner`** (`RefCounted`, logica pura): una volta al giorno, e quando un passo si chiude:
+**`GoalBook`** (`RefCounted`, logica pura, in `NpcMind.goals`; nella prima stesura si chiamava `GoalPlanner`): tiene gli obiettivi di un NPC e a ogni tick, per quelli senza una voce in attesa:
 
 1. se non c'è un obiettivo attivo, sceglie tra quelli i cui `triggers` valgono (peso dal carattere, estrazione con `ctx.rng`);
 2. guarda il passo corrente: se le condizioni ci sono, lo mette in agenda nella prima finestra libera di oggi o domani (non sopra un impegno più importante);
 3. se manca qualcosa, mette in agenda il `fallback`; se non c'è ripiego, l'obiettivo è `BLOCKED` e l'NPC se ne lamenta;
 4. alla scadenza, o dopo tre passi falliti, `FAILED`: umore giù, ricordo, e materia per le voci.
 
-`NpcMind` tiene `goals: Array[Goal]` (al massimo due attivi) e chiama il planner dal `tick`, nello stesso punto in cui oggi pianifica la giornata. L'esito di un passo arriva dal segnale che c'è già, `commitment_resolved`: la voce d'agenda porta l'id dell'obiettivo.
+`NpcMind` tiene `goals: GoalBook` (al massimo due aperti) e lo chiama dal `tick`, nello stesso punto in cui oggi pianifica la giornata. L'esito di un passo arriva dal segnale che c'è già, `commitment_resolved`: la voce d'agenda porta l'id dell'obiettivo.
 
 ### Cosa cambia nel codice che c'è
 
@@ -121,10 +133,10 @@ Bastano attività e animazioni che ci sono. Mancano due oggetti (`chiodi`, `stat
 
 | PR | Cosa | Si vede |
 | --- | --- | --- |
-| **O1** | `GoalDefinition`, `GoalStep`, `Goal`, `GoalPlanner` con test; campo `goal` nell'agenda; riga in F3 | un obiettivo scritto a mano avanza passo dopo passo in F3 |
+| **O1** (fatta) | `GoalDefinition`, `GoalStep`, `Goal`, `GoalBook` con test; campo `goal` nell'agenda; righe "obiettivo" e "scopo di vita" in F3; primo obiettivo: la legna per l'inverno di Ernesto | Ernesto va nel bosco e poi spacca la legna nei buchi liberi della giornata, e in F3 si legge a che passo è |
 | **O2** | condizioni su oggetti e ripieghi; "Legna per l'inverno" e "Cena del sabato" | Ernesto fa legna per tre giorni di fila e poi smette |
 | **O3** | nascita dagli inneschi (stagione, ricordi, umore altrui), scadenza, fallimento con umore e ricordo | gli obiettivi nascono da soli e possono andare male |
-| **O4** | frasi ("cosa fai?"), aiutare e ostacolare (portare l'oggetto che manca dà affetto; rubarlo blocca) | il giocatore entra nella settimana di un NPC |
+| **O4** | frasi ("cosa fai?", scopo di vita), aiutare e ostacolare (portare l'oggetto che manca dà affetto; rubarlo blocca), **favori chiesti dal giocatore** (`NpcMind.give_goal()`, solo con abbastanza fiducia), obiettivo fallito raccontato o taciuto secondo il carattere | il giocatore entra nella settimana di un NPC |
 
 O1 e O2 toccano `sim/npc_mind.gd` e `sim/schedule/agenda.gd`: una PR alla volta. `npc_mind.gd` è già a 430 righe: con O1 l'agenda e gli obiettivi escono in un aiutante (`sim/mind_planning.gd`).
 
@@ -141,8 +153,8 @@ Prova: `test_goals.gd` (planner da solo e nella mente) e, in `test_village_day.g
 
 ---
 
-## 7. Domande per l'utente (non bloccano O1)
+## 7. Domande risolte e una aperta
 
-1. Quanti obiettivi insieme? Proposta: uno grande e uno piccolo per NPC.
-2. Un obiettivo fallito deve restare visibile al giocatore (frasi, voci) o solo nell'umore? Proposta: frasi e voci.
-3. Il giocatore può **proporre** un obiettivo a un NPC parlando ("mi ripari la porta?")? Proposta: sì, ma in O4, legato a fiducia e affetto.
+Risolte il 30/11/2026 (vedi in testa): tre orizzonti, favori del giocatore sì, fallimento visibile secondo il carattere.
+
+Aperta: per "riservato" oggi c'è solo la **socievolezza** (Ernesto 25 e Ottavio 20 tacerebbero, Rosa 90 lo direbbe a tutti). Se serve un tratto a parte, va aggiunto a `Personality` insieme agli altri che mancano (orgoglio, ansia, gusti, valori): è materia per una scheda sul carattere.
