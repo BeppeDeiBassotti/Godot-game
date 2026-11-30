@@ -15,6 +15,10 @@ extends RigidBody3D
 var instance: ItemInstance
 var _reserved_by: Node
 
+## Strato di collisione degli oggetti raccoglibili (il 3). I personaggi non lo hanno
+## nella maschera: un oggetto per terra non ferma chi cammina, che lo sposta col piede.
+const ITEM_LAYER := 4
+
 
 var item_id: StringName:
 	get:
@@ -27,6 +31,8 @@ var display_name: String:
 
 func _ready() -> void:
 	add_to_group(&"pickup")
+	collision_layer = ITEM_LAYER
+	collision_mask = 1 | ITEM_LAYER  # mondo, personaggi e altri oggetti
 	# Scene condivise (es. chiave.tscn) prendono il tipo dall'oggetto posato.
 	if definition == null and instance != null:
 		definition = instance.definition

@@ -8,8 +8,8 @@ extends Character
 const BASE_PHRASES: PhraseBook = preload("res://data/dialogue/base_phrases.tres")
 ## Raggio entro cui cerca l'oggetto da raccogliere, attorno al luogo dell'azione.
 const PICK_UP_SEARCH_RADIUS := 8.0
-## Se cammina ma resta fermo per questo tempo, prova a saltare l'ostacolo.
-const STUCK_JUMP_SECONDS := 0.5
+## Battuta di ripiego quando resta bloccato e chiede aiuto (situazione `bloccato` del frasario).
+const HELP_LINE := "Ehi! Non riesco a passare, qualcuno mi dà una mano?"
 
 @export var definition: NpcDefinition
 ## Distanza entro cui l'NPC è considerato "arrivato" in un luogo.
@@ -17,14 +17,11 @@ const STUCK_JUMP_SECONDS := 0.5
 
 var mind: NpcMind
 var _say_timer := 0.0
-var _stuck_time := 0.0
 ## Oggetto da raccogliere per l'azione corrente (null = nessuno / già fatto).
 var _fetch_target: Pickup
 var _fetch_done := false
-## Trova la strada sulla navmesh del paese (world/navigazione.gd).
-var _nav: NavigationAgent3D
-## Da quanto cammina senza avanzare: dopo un po' ricalcola il percorso.
-var _repath_time := 0.0
+## Trova la strada sulla navmesh del paese e si sblocca da solo (actors/npc/npc_navigation.gd).
+var navigation: NpcNavigation
 ## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
 var conversation_partner: Node3D
 ## Secondi prima di poter ripetere una battuta di reazione (sospetto, furto).
@@ -51,13 +48,8 @@ func _ready() -> void:
 	agent = mind.agent  # inventario condiviso tra mente e corpo
 	starting_items = definition.starting_items  # es. le chiavi di casa
 	super._ready()
-	_nav = NavigationAgent3D.new()
-	_nav.path_desired_distance = 0.6
-	_nav.target_desired_distance = arrive_distance * 0.8
-	_nav.radius = 0.25
-	_nav.height = 1.8
-	_nav.path_max_distance = 3.0
-	add_child(_nav)
+	navigation = NpcNavigation.new(self, arrive_distance)
+	navigation.gave_up.connect(_on_navigation_gave_up)
 	mind.action_changed.connect(_on_action_changed)
 	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
@@ -101,6 +93,7 @@ func _think(delta: float) -> void:
 	wants_sprint = false
 	wants_crouch = false
 	activity = &""
+	navigation.idle()
 	if conversation_partner != null:
 		if seated:
 			activity = &"seduto_panca"  # resta seduto anche se gli si parla
@@ -118,8 +111,6 @@ func _think(delta: float) -> void:
 		WorldState.set_npc_place(mind.npc_id, mind.current_target)
 	elif mind.current_target != &"" and here != mind.current_target and not _is_fetching():
 		move_input = _steer_to(_target_position())
-		if move_input != Vector3.ZERO:
-			_jump_if_stuck(delta)
 		return
 	if _fetch_item(delta):
 		return
@@ -155,6 +146,7 @@ func _sit(delta: float, here: StringName) -> bool:
 		return false
 	_seat_return = global_position
 	seated = true
+	navigation.set_avoidance(false)
 	collision.disabled = true
 	global_position = _seat.global_position
 	rotation.y = _seat.global_rotation.y
@@ -166,6 +158,7 @@ func _stand_up() -> void:
 	if seated:
 		global_position = _seat_return
 		collision.disabled = false
+		navigation.set_avoidance(true)
 		seated = false
 	if _seat != null:
 		_seat.occupant = null
@@ -180,6 +173,8 @@ func _current_place() -> StringName:
 	var target := mind.current_target
 	if target != &"" and not WorldState.places.has(target):
 		return target  # meta che non esiste nella scena: come arrivato, per non girare a vuoto
+	if target != &"" and navigation.is_settled_at(_target_position()):
+		return target  # si è fermato a due passi dalla meta (c'è gente): è arrivato
 	return WorldState.place_at(global_position, arrive_distance, target)
 
 
@@ -190,7 +185,7 @@ func _is_fetching() -> bool:
 
 ## Arrivato sul posto, se l'azione chiede di raccogliere qualcosa va a prenderlo.
 ## Restituisce true finché se ne sta occupando.
-func _fetch_item(delta: float) -> bool:
+func _fetch_item(_delta: float) -> bool:
 	if _fetch_done or not mind.current.wants_to_pick_up(mind):
 		return false
 	if is_busy():
@@ -204,7 +199,6 @@ func _fetch_item(delta: float) -> bool:
 	to_item.y = 0.0
 	if to_item.length() > reach * 0.6:
 		move_input = _steer_to(_fetch_target.global_position)
-		_jump_if_stuck(delta)
 		return true
 	if pick_up(_fetch_target):
 		_fetch_done = true
@@ -229,49 +223,25 @@ func _find_pickup(item_id: StringName) -> Pickup:
 
 
 ## Direzione in cui camminare per arrivare a `target`: segue la navmesh del paese
-## (gira attorno alle case, entra dalle porte). Mentre la navmesh si cuoce aspetta;
-## se la scena non ha navmesh, o non trova una strada, va dritto come prima.
+## (gira attorno alle case e agli altri, entra dalle porte) e si sblocca da solo.
 func _steer_to(target: Vector3) -> Vector3:
-	var direct := target - global_position
-	direct.y = 0.0
-	if _nav == null:
-		return direct.normalized()
-	# se il paese ha una navmesh ancora in cottura (circa un secondo all'avvio), aspetta fermo
-	var region := get_tree().get_first_node_in_group(&"navigazione")
-	if region != null and not region.get(&"baked"):
-		return Vector3.ZERO
-	if not _nav.target_position.is_equal_approx(target):
-		_nav.target_position = target
-	if horizontal_speed() < walk_speed * 0.25:
-		_repath_time += get_physics_process_delta_time()
-		if _repath_time > 1.5:
-			# bloccato (spinto contro un muro prima che la navmesh fosse pronta, o urtato):
-			# nuovo percorso dalla posizione attuale
-			_repath_time = 0.0
-			_nav.target_position = target + Vector3(0.01, 0.0, 0.0)
-	else:
-		_repath_time = 0.0
-	var next := _nav.get_next_path_position()
-	var to_next := next - global_position
-	to_next.y = 0.0
-	if _nav.get_current_navigation_path().is_empty() or to_next.length() < 0.05:
-		return direct.normalized()
-	return to_next.normalized()
+	return navigation.steer(target, get_physics_process_delta_time())
 
 
-## Se vuole camminare ma non avanza (sasso, gradino), salta.
-func _jump_if_stuck(delta: float) -> void:
-	if is_on_floor() and horizontal_speed() < walk_speed * 0.25:
-		_stuck_time += delta
-		if _stuck_time > STUCK_JUMP_SECONDS:
-			_stuck_time = 0.0
-			jump()
-	else:
-		_stuck_time = 0.0
+## Bloccato senza rimedio: chiede aiuto ad alta voce e lo dice alla mente, che
+## per un po' lascia perdere quel luogo e sceglie altro.
+func _on_navigation_gave_up() -> void:
+	_say(_line_for(&"bloccato", HELP_LINE))
+	if model != null and model.anim.has_animation(&"chiamare_aiuto"):
+		model.play_action(&"chiamare_aiuto")
+		get_tree().create_timer(2.5).timeout.connect(model.stop_action)
+	WorldState.report_stuck(mind.npc_id, global_position, mind.current_target)
+	mind.path_blocked(WorldState.make_context())
 
 
 func _on_action_changed(_action: NpcAction) -> void:
 	_stand_up()
+	navigation.reset()
 	_fetch_done = false
 	_fetch_target = null
 
@@ -279,7 +249,9 @@ func _on_action_changed(_action: NpcAction) -> void:
 func _target_position() -> Vector3:
 	if mind.current == null or mind.current_target == &"":
 		return global_position
-	return WorldState.place_position(mind.current_target, global_position)
+	if not WorldState.places.has(mind.current_target):
+		return global_position
+	return navigation.spot_near(WorldState.place_position(mind.current_target, global_position))
 
 
 ## Una porta chiusa a chiave gli ha sbarrato la strada (vedi Door._refuse()).
@@ -360,7 +332,6 @@ func _react_to_player(delta: float) -> bool:
 			if dist < FLEE_DISTANCE:
 				move_input = _steer_to(global_position - to.normalized() * 6.0)
 				wants_sprint = true
-				_jump_if_stuck(delta)
 				_say_reaction(level)
 				return true
 		Hostility.Level.HOSTILE:
@@ -368,7 +339,6 @@ func _react_to_player(delta: float) -> bool:
 				if dist > CHASE_STOP:
 					move_input = _steer_to(player.global_position)
 					wants_sprint = dist > 4.0
-					_jump_if_stuck(delta)
 				else:
 					_face(player.global_position, delta)
 				_say_reaction(level)

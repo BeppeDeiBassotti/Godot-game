@@ -48,7 +48,7 @@ func _on_hour_changed(_day: int, _hour: int) -> void:
 			if is_instance_valid(p) and p.get_parent() == self and now - float(_born.get(p, now)) > lifetime_hours:
 				p.queue_free()
 	# Gli oggetti presi (liberati dalla scena) o portati lontano non contano più.
-	_spawned = _spawned.filter(func(p: Pickup) -> bool:
+	_spawned = _spawned.filter(func(p: Variant) -> bool:  # Variant: può essere un oggetto già liberato
 		return is_instance_valid(p) and not p.is_queued_for_deletion() \
 			and p.global_position.distance_to(global_position) < radius * 3.0)
 	for p: Variant in _born.keys():

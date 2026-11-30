@@ -51,6 +51,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Il raggio non deve colpire il proprio corpo.
 	interact_ray.add_exception(self)
+	interact_ray.collision_mask |= Pickup.ITEM_LAYER  # gli oggetti stanno su uno strato loro
 	# Malesseri (funghi velenosi): effetti a schermo e morte.
 	add_child(preload("res://ui/condition_overlay.gd").new())
 	# Visto / nascosto: quanto gli NPC si stanno accorgendo di te.

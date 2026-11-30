@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- Gli NPC non restano più incastrati: seguono il percorso senza tagliare le curve contro gli stipiti, si girano attorno a vicenda (e attorno a te), non si fermano più davanti a un oggetto per terra, non saltano più sui mobili e in un luogo affollato ognuno si mette nel suo angolo (PR #45).
+- Se uno resta comunque fermo prova da solo, in ordine: ricalcolare la strada, tornare indietro e riprovare di lato, chiedere permesso passando tra gli altri, rimettersi sul sentiero; alla fine chiede aiuto ad alta voce e per un'ora lascia perdere quel posto. Nel pannello F3 si vede a che punto è ("cammino: ...") (PR #45).
+- Prova lunga automatica: la CI fa vivere il paese vero per una giornata di gioco e fallisce se qualcuno resta bloccato (`tests/soak/`) (PR #45).
+- `docs/schede/05_vita_npc.md`: panoramica della vita degli NPC (agenda, esiti e umore, postazioni, scala del tempo), cosa c'è e cosa manca, ordine dei lavori (PR #45).
 ### Mondo
 - Cielo e nebbia si aggiornano una volta per minuto di gioco invece che a ogni fotogramma: meno lavoro per la scheda video, nessuna differenza visibile (PR #43).
 - Ingressi alternativi: ogni casa abitata ha una finestra del piano terra (sul retro o sul fianco) che si apre con E e, aperta, si scavalca con E. Aprirla cigola e scavalcarla fa rumore: chi è vicino se lo ricorda ("qualcuno è passato dalla finestra") e chi guarda ti vede (`world/finestra.gd`). La regola "ogni casa ha più di un ingresso" è nella guida di stile (PR #42).
