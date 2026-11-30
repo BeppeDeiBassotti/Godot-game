@@ -4,11 +4,16 @@ extends SceneTree
 ## Esce con codice 0 se tutto passa, 1 altrimenti (utile per la CI).
 
 const TEST_DIR := "res://tests/unit/"
+const ErrorLog := preload("res://tests/error_log.gd")
 
 
 func _init() -> void:
 	var passed := 0
 	var failed := 0
+	# Un test interrotto da un errore di script non registra fallimenti: li conta
+	# questo logger, e un test con errori nel log è fallito.
+	var errors := ErrorLog.new()
+	OS.add_logger(errors)
 	var files := DirAccess.get_files_at(TEST_DIR)
 	for file in files:
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
@@ -22,8 +27,11 @@ func _init() -> void:
 			var name: String = method["name"]
 			if not name.begins_with("test_"):
 				continue
+			errors.take()
 			var t: TestCase = script.new()
 			t.call(name)
+			for e in errors.take():
+				t.failures.append("errore durante il test: " + e)
 			if t.failures.is_empty():
 				passed += 1
 				print("  ok    %s :: %s" % [file, name])
@@ -32,5 +40,6 @@ func _init() -> void:
 				print("  FALLITO %s :: %s" % [file, name])
 				for f in t.failures:
 					print("        - ", f)
+	OS.remove_logger(errors)
 	print("\n%d test passati, %d falliti" % [passed, failed])
 	quit(0 if failed == 0 and passed > 0 else 1)

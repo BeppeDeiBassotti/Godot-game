@@ -77,6 +77,7 @@ Flusso a runtime: `GameClock` fa scorrere il tempo (2,5 min reali = 1 ora di gio
 ## Test
 
 - Ogni modifica a `sim/` deve avere o aggiornare un test in `tests/unit/`. Pattern: costruisci a mano `NpcMind` / `WorldContext`, usa `seeded_rng()`, simula ore di gioco con `mind.tick()`.
+- Un test che scrive un errore nel log di Godot (errore di script, `push_error`) è fallito anche se le sue asserzioni passano: lo rileva `tests/error_log.gd` nel runner. Un errore voluto va evitato nel test, non tollerato.
 - `test_agenda.gd` prova l'agenda da sola e nella mente; `test_village_day.gd` controlla che in una settimana ognuno rispetti almeno il 70% degli impegni e che il giovedì sera si ritrovino all'osteria. Se cambi orari o azioni in `tools/build_npcs.gd`, rigenera le schede e rilanciali.
 - `test_ernesto_day.gd` simula due giornate di Ernesto: se cambi i parametri in `data/npcs/ernesto.tres`, rilancialo.
 - **Prova lunga** (`tests/soak/paese_in_movimento.gd`, la CI la lancia con `tools/ci/prova_movimento.sh`): fa girare la scena vera del paese per una giornata di gioco e fallisce se un NPC resta fermo più di 20 secondi mentre vuole camminare, rinuncia a una meta, non arriva mai o salta più di metà dei suoi impegni; stampa anche l'agenda di ognuno con gli esiti; per ogni blocco stampa contro cosa sbatteva. Se tocchi movimento, navmesh, porte, mobili, scale o luoghi, lanciala (`ORE_PROVA=72` per tre giorni).
