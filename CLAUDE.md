@@ -36,7 +36,7 @@ Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una fraz
 | `assets/audio/` | `.wav` generati da `tools/audio/genera_suoni.py` (id = nome del file, varianti `nome_1`, `nome_2`) | Non modificarli a mano: rigenerali. Le regole pure dell'audio stanno in `sim/audio/`. |
 | `assets/modelli/` | `.glb` low-poly generati + `palette.png` (unica texture condivisa) | Non modificarli a mano: rigenerali con `tools/modelli/`. Vedi `docs/MODELLI.md`. |
 | `tools/` | Strumenti di sviluppo: Python per generare i modelli (`tools/modelli/`, non caricato da Godot), `build_character_model.gd` (genera `character_model.tscn`), `animation_gallery.tscn` (tutte le animazioni in fila, F6) | Rigenerare un modello sovrascrive i ritocchi fatti a mano o nell'editor. |
-| `docs/` | `GDD.md`, `MODELLI.md` e altra documentazione | |
+| `docs/` | `GDD.md`, `MODELLI.md`, `schede/` (schede tecniche dei sistemi in arrivo: proprietà e allerta, combattimento, ingombranti e lancio, salvataggio, con ordine e dipendenze) e altra documentazione | Prima di implementare uno di quei sistemi, leggi la sua scheda. |
 
 Flusso a runtime: `GameClock` fa scorrere il tempo (1 min reale = 1 ora di gioco) → `WorldState` fa i tick cognitivi sfalsati (0,5–2 s reali) di ogni `NpcMind` → il nodo `Npc` cammina verso `mind.current.target_place` seguendo la navmesh del paese (`NavigationAgent3D`) e segnala l'arrivo con `WorldState.set_npc_place()` → `TalkAction` emette `talked_with` → `RumorBus.conversation()` → `RumorExchange.exchange()`. `Director` controlla gli storylet a ogni ora.
 

@@ -1,0 +1,76 @@
+# Schede tecniche dei prossimi sistemi
+
+Quattro schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove metterlo secondo `docs/ARCHITETTURA.md` (regole R1–R13) e in che ordine. Non sono design narrativo: lore e dialoghi li segue un altro thread.
+
+| # | Scheda | In una riga |
+| --- | --- | --- |
+| 1 | [Proprietà, allerta e fiducia](01_proprieta_allerta_fiducia.md) | Case, stanze e contenitori hanno un padrone e un livello di accesso; chi viene visto dove non deve commette un'offesa; gli NPC vanno in guardia; la fiducia decide cosa ti lasciano fare |
+| 2 | [Ostilità e combattimento](02_ostilita_combattimento.md) | Sinistro attacca, destro para; armi da fuoco quasi letali, mortali a testa e cuore; gli NPC scelgono se minacciare, colpire o scappare |
+| 3 | [Ingombranti e lancio](03_ingombranti_lancio.md) | Lanciare per distrarre o colpire; casse e sacchi a due mani; tronchi e corpi trascinati |
+| 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
+
+## Ordine consigliato
+
+Segue l'ordine che l'utente ha dato al lavoro (proprietà e allerta → ingombranti e lancio → combattimento → salvataggio), spezzato in PR piccole. Le sigle sono quelle delle tabelle in fondo a ogni scheda.
+
+| Passo | PR | Cosa si vede giocando alla fine del passo |
+| --- | --- | --- |
+| 0 | **S0** (regola) | Niente: da qui in poi ogni classe nuova sa salvarsi |
+| 1 | **A1** stanze e accessi | F3 dice in che stanza sei e se puoi starci |
+| 2 | **A2** offese e reazioni | Entri in camera di Rosa: ti avverte, poi si arrabbia. Sparisce una cosa da casa: se ne accorge |
+| 3 | **A3** allerta | Un rumore di notte: Ernesto si alza a controllare e da domani chiude a chiave |
+| 4 | **L1** lancio | Tiri un sasso dietro la casa: Giulia va a guardare e tu entri |
+| 5 | **A4** fiducia | Chi si fida ti lascia solo in casa, ti presta le cose; puoi far accusare un altro |
+| 6 | **L2** a due mani | Porti via la damigiana di Rosa, ma ti vedono tutti |
+| 7 | **C1** salute, danni, morte | Le armi che hai già funzionano sugli NPC, con testa e cuore |
+| 8 | **C2** attacco e parata | Tasto destro para; i fendenti hanno una preparazione |
+| 9 | **C3** NPC che combattono | Chi è aggredito colpisce, scappa o alza le mani |
+| 10 | **L3** trascinare, **C4** conseguenze | Trascini un corpo; il paese nota chi manca |
+| 11 | **S1 → S4** salvataggio | Chiudi il gioco e lo ritrovi com'era |
+
+**S1** (i debiti tecnici del salvataggio) non aspetta il passo 11: conviene farlo presto e in parallelo, perché ogni sistema nuovo che ci si appoggia sopra rende più caro sistemarli dopo.
+
+## Dipendenze
+
+```
+PR #23 percezione (unita)
+   │
+   ▼
+  A1 stanze ──▶ A2 offese ──▶ A3 allerta ──▶ A4 fiducia
+                  │             │
+                  │             ├──▶ L1 lancio (il rumore distrae)
+                  ├──▶ L2 a due mani (portare roba altrui è un'offesa)
+                  ▼
+                 C1 danni e morte ──▶ C2 attacco/parata ──▶ C3 NPC combattono ──▶ C4 conseguenze
+                  │                                                                 ▲
+                  └──▶ L3 trascinare (corpi) ───────────────────────────────────────┘
+
+  S0 (regola, subito) ─ ─ ▶ S1 debiti (in parallelo) ──▶ S2 ──▶ S3 ──▶ S4
+```
+
+Punti d'aggancio condivisi, che le schede usano tutte allo stesso modo:
+
+| Aggancio | Nasce in | Lo usano |
+| --- | --- | --- |
+| `WorldState.report_offense()` | A2 | furti, violazioni, lancio, armi, uccisioni |
+| `Hostility.reaction_to(offense, ...)` | A2 | tutte le reazioni, fino al grado "Aggredisce" (C3) |
+| `Alertness` in `NpcMind` | A3 | rumori, lanci, spari, corpi trovati |
+| `Character.take_hit(..., attacker_id)` | C1 | armi, lanci, animali |
+| `WorldState.kill()` | C1 | armi, emorragie, funghi mortali |
+| `AgentState.arms` | L2 | ingombranti, percezione, salvataggio |
+| `to_dict()` / `from_dict()` | S0 | tutto |
+
+## File caldi: una PR alla volta
+
+Queste PR toccano quasi tutte `actors/character/character.gd`, `actors/npc/npc.gd`, `autoload/world_state.gd`, `sim/relationship.gd` e `sim/perception/hostility.gd`. Vanno fatte **in fila, non in parallelo** (sezione 3 di `docs/ARCHITETTURA.md`), tranne S1 che tocca altri file.
+
+## Domande aperte per l'utente
+
+1. **La morte degli NPC è permanente?** Tre opzioni nella scheda 2. Consigliata: permanente, ma chi cade a terra può essere soccorso e sopravvivere (testa e cuore restano mortali subito). Blocca solo le PR C1 e C4.
+2. Salvataggi liberi o uno solo per partita? (scheda 4; non blocca)
+3. Salute a schermo con una barra, o solo effetti sulla vista? (scheda 2; non blocca)
+
+## Cosa va aggiornato altrove quando queste schede diventano codice
+
+- `docs/GDD.md` e il documento online: il combattimento era "fuori, probabilmente mai"; l'indicatore di sospetto era escluso.
+- `docs/ARCHITETTURA.md`: nuove righe nella tabella R6 (offese, colpi, morte, braccia) e i debiti D11, S-a, S-b, S-d.
