@@ -88,13 +88,15 @@ Fa in ordine: segna `AgentCondition.cause_of_death`; ferma i tick della mente; c
 
 Gli altri NPC si accorgono **dell'assenza** anche senza aver visto niente: chi aveva un'abitudine con il morto (la visita, la messa, il bicchiere all'osteria) trova il posto vuoto, e dopo un giorno nasce il fatto "X non si vede da ieri". Chi trova il corpo va in allarme (scheda 1).
 
-**Domanda aperta per l'utente: la morte degli NPC è permanente?** La scheda funziona in tutti e tre i casi, cambia una sola funzione:
+**Deciso dall'utente il 30/11/2026: la morte degli NPC è permanente, con soccorso.**
 
-| Opzione | Cosa succede | Pro | Contro |
-| --- | --- | --- | --- |
-| **A. Permanente** | Chi muore non torna | Ogni arma pesa davvero | Con 5 NPC, ogni morte toglie un quinto del gioco |
-| **B. Permanente con rete di sicurezza** (consigliata) | A salute 0 l'NPC è **moribondo** a terra per qualche ora: muore solo se lo finisci, se è stato colpito a testa o cuore, o se nessuno lo soccorre. Chi lo trova lo porta a casa e lui sopravvive, ricordando tutto | La morte resta definitiva ma è una scelta, non un incidente; un sopravvissuto che sa chi è stato è materiale ottimo per le voci | Un po' più di lavoro |
-| **C. Non permanente** | Gli NPC "muoiono" e tornano dopo qualche giorno (ospedale a valle) | Nessun contenuto perso | Le armi non fanno paura a nessuno; stona col tono |
+- A salute 0 per lame, armi da fuoco o emorragia l'NPC non muore subito: cade a terra **moribondo** (`AgentCondition.downed_since`, in ore di gioco).
+- Muore davvero, e per sempre, in tre casi: colpo d'arma da fuoco a **testa o cuore** (subito, senza passare da moribondo); qualcuno lo **finisce** mentre è a terra; **nessuno lo soccorre** entro `DOWNED_HOURS` (proposta: 3 ore di gioco).
+- Chi lo vede a terra va in allarme (scheda 1) e, se gli vuole abbastanza bene o è abbastanza morale, lo **soccorre**: attività `soccorrere`, lo porta a casa sua o in canonica. Anche il giocatore può farlo, con una benda o trascinandolo da qualcuno (scheda 3).
+- Il sopravvissuto resta a letto qualche giorno, poi riprende la sua vita. **Ricorda chi è stato** e lo racconta: è un testimone.
+- Un morto non torna: `WorldState.kill()` è definitiva e va nel salvataggio (scheda 4).
+
+Le alternative scartate erano la morte immediata a salute 0 (con 5 NPC ogni incidente toglie un quinto del gioco) e la morte non permanente (le armi non farebbero paura a nessuno).
 
 Per il **giocatore** resta quello che già succede con i funghi mortali: ci si risveglia malconci (`AgentCondition.revive()`), giorni dopo, con il paese che nel frattempo è andato avanti.
 
@@ -204,10 +206,10 @@ Salute, fiato e ferite di ogni personaggio; ultimo colpo (zona, danno, parato o 
 
 | PR | Contenuto | Dipende da |
 | --- | --- | --- |
-| C1 | `Character.take_hit()`, `CombatRules` (zone, danni), ferite, svenimento, `WorldState.kill()`, corpo a terra con le tasche. Le armi che il giocatore ha già funzionano sugli NPC | A2 (offese) |
+| C1 | `Character.take_hit()`, `CombatRules` (zone, danni), ferite, svenimento, stato di moribondo, `WorldState.kill()`, corpo a terra con le tasche. Le armi che il giocatore ha già funzionano sugli NPC | A2 (offese) |
 | C2 | `Character.attack()` / `set_blocking()`, preparazione del colpo, parata, fiato, tasto destro, mani in prima persona | C1 |
 | C3 | Grado "Aggredisce", `Threat.confidence()`, NPC che combattono, scappano, si arrendono | C2, A3 (allerta) |
-| C4 | Assenza notata, corpo trovato, cure e bende, moribondo e soccorso (se si sceglie l'opzione B) | C3, L3 (trascinare) |
+| C4 | Assenza notata, corpo trovato, cure e bende, moribondo e soccorso | C3, L3 (trascinare) |
 
 ## Da decidere più avanti (non blocca)
 
