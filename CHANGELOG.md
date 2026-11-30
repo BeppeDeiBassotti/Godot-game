@@ -9,6 +9,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- Obiettivi, secondo pezzo: un passo può dare oggetti e averne bisogno. Ernesto fa legna nel bosco tre giorni di fila, si ritrova i ciocchi in tasca e poi li spacca; se gliene manca uno (per esempio perché glielo hai preso) torna prima nel bosco. Senza un ripiego l'obiettivo resta fermo, lui ci resta male e se lo ricorda (PR #50).
+- Rosa prepara la cena speciale del sabato: il venerdì pomeriggio ritira le provviste alla corriera, il sabato cucina lo spezzatino. L'obiettivo rinasce da solo ogni settimana (PR #50).
+- Don Livio non salta più le visite quando in casa non trova nessuno: va a fare due parole con chi passa in piazza (PR #50).
 - Obiettivi a più passi, primo pezzo: un abitante può avere uno scopo che dura giorni, fatto di passi in ordine che entrano da soli nei buchi liberi della sua agenda. Il primo è di Ernesto: la legna per l'inverno (prima nel bosco, poi al ceppo). Riuscirci o lasciar perdere tocca l'umore e resta come ricordo (`sim/goals/`) (PR #49).
 - Ogni abitante ha uno scopo di vita, per ora solo raccontato. In F3 si leggono obiettivo in corso, passo e scadenza, e lo scopo di vita (PR #49).
 - Chi lavora in piedi a una postazione (fornelli, bancone, altare, orto) resta un corpo solido e non viene più spostato di peso sul punto: non lo si attraversa (PR #49).

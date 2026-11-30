@@ -76,8 +76,10 @@ func test_blocked_without_fallback_then_failed_at_deadline() -> void:
 	book.learn(GoalDefinition.create(&"tetto", "Riparare il tetto", [fix], 2, 0.6))
 	var agenda := Agenda.new()
 	var g := book.start(&"tetto", 1)
-	assert_true(book.plan(agenda, Inventory.create(&"x", 20.0, 8), 9.0).is_empty())
+	var first := book.plan(agenda, Inventory.create(&"x", 20.0, 8), 9.0)
+	assert_eq(first[0][0], GoalBook.Event.BLOCKED, "quando si ferma lo dice:")
 	assert_eq(g.state, Goal.State.BLOCKED)
+	assert_true(book.plan(agenda, Inventory.create(&"x", 20.0, 8), 11.0).is_empty(), "e lo dice una volta sola")
 	assert_true(agenda.entries.is_empty(), "fermo: niente in agenda")
 	var events := book.plan(agenda, null, 3 * 24.0 + 9.0)
 	assert_eq(events[0][0], GoalBook.Event.FAILED, "oltre la scadenza fallisce:")
@@ -94,6 +96,127 @@ func test_three_missed_steps_in_a_row_fail_the_goal() -> void:
 		last = _resolve(book, agenda, false)
 	assert_eq(g.failures, 3)
 	assert_eq(last[0][0], GoalBook.Event.FAILED)
+
+
+func _wood() -> ItemDefinition:
+	var def := ItemDefinition.new()
+	def.id = &"legna"
+	def.weight = 2.0
+	return def
+
+
+## Legna: tre ore nel bosco una al giorno (dà 2 ciocchi), poi spaccarla (ne consuma 2).
+func _wood_book() -> GoalBook:
+	var gather := GoalStep.create("Far legna", &"bosco", 3.0, 8.0, 19.0, 1.0)
+	gather.once_a_day = true
+	gather.gives_item = _wood()
+	gather.gives_count = 2
+	var more := GoalStep.create("Altra legna", &"bosco", 1.0)
+	more.gives_item = gather.gives_item
+	var chop := GoalStep.create("Spaccarla", &"legna", 1.0, 8.0, 19.0, 1.0)
+	chop.needs_item = &"legna"
+	chop.needs_count = 2
+	chop.uses_up = true
+	chop.fallback = more
+	var book := GoalBook.new()
+	book.learn(GoalDefinition.create(&"legna_inverno", "Legna per l'inverno", [gather, chop], 7, 0.5))
+	return book
+
+
+## Fa la voce in attesa (se c'è) e la chiude, con gli oggetti veri.
+func _do(book: GoalBook, agenda: Agenda, inventory: Inventory, items: ItemRegistry) -> Array:
+	for e in agenda.entries:
+		if e.get("goal", "") != "" and e["outcome"] == "PENDING":
+			agenda.note_progress(StringName(e["actions"][0]), float(e["start"]), float(e["duration"]))
+			var events: Array = []
+			for c in agenda.resolve(Agenda.deadline(e) + 0.1):
+				events.append_array(book.on_resolved(c, inventory, items, float(e["start"])))
+			return events
+	return []
+
+
+func test_once_a_day_step_takes_three_days_then_gives_the_wood() -> void:
+	var book := _wood_book()
+	var agenda := Agenda.new()
+	var inventory := Inventory.create(&"ernesto", 20.0, 8)
+	var items := ItemRegistry.new()
+	var g := book.start(&"legna_inverno", 1)
+	for day in 3:
+		var morning := day * 24.0 + 9.0
+		book.plan(agenda, inventory, morning)
+		assert_eq(g.step, 0, "giorno %d: è ancora al bosco" % (day + 1))
+		_do(book, agenda, inventory, items)
+		if g.step > 0:
+			break
+		book.plan(agenda, inventory, morning + 3.0)
+		assert_false(agenda.entries.any(func(e: Dictionary) -> bool: return e["outcome"] == "PENDING"), "una volta al giorno: nel pomeriggio non ci torna")
+	assert_eq(g.step, 1, "dopo tre giorni passa a spaccarla:")
+	assert_eq(inventory.count(&"legna"), 2, "e la legna ce l'ha addosso:")
+	assert_true(book.text(g).contains("passo 2 di 2"), book.text(g))
+
+
+func test_stolen_item_sends_him_back_then_the_step_uses_it_up() -> void:
+	var book := _wood_book()
+	var agenda := Agenda.new()
+	var inventory := Inventory.create(&"ernesto", 20.0, 8)
+	var items := ItemRegistry.new()
+	var g := book.start(&"legna_inverno", 1)
+	g.step = 1
+	Inventory.transfer(items.create(_wood(), &"ernesto"), null, inventory, &"ernesto", 0.0)  # gliene hanno rubato uno
+	book.plan(agenda, inventory, 9.0)
+	assert_eq(agenda.entries[-1]["label"], "Altra legna", "gliene manca uno: torna nel bosco")
+	_do(book, agenda, inventory, items)
+	assert_eq(inventory.count(&"legna"), 2, "il ripiego gli dà quello che mancava:")
+	assert_eq(g.step, 1, "il passo vero resta da fare:")
+	book.plan(agenda, inventory, 12.0)
+	assert_eq(agenda.entries[-1]["label"], "Spaccarla")
+	var events := _do(book, agenda, inventory, items)
+	assert_eq(events[0][0], GoalBook.Event.ACHIEVED)
+	assert_eq(inventory.count(&"legna"), 0, "spaccata: non ce l'ha più in tasca")
+
+
+func test_weekly_goal_is_born_on_its_day_once() -> void:
+	var book := GoalBook.new()
+	var cook := GoalStep.create("Cucinare", &"cucinare", 1.0)
+	var def := GoalDefinition.create(&"cena", "Cena del sabato", [cook], 1, 0.5)
+	def.repeat_weekday = 4
+	book.learn(def)
+	var agenda := Agenda.new()
+	book.plan(agenda, null, 3 * 24.0 + 9.0)  # giovedì
+	assert_true(book.open_goals().is_empty(), "di giovedì non ci pensa")
+	book.plan(agenda, null, 4 * 24.0 + 9.0)  # venerdì
+	assert_eq(book.open_goals().size(), 1, "il venerdì nasce:")
+	_resolve(book, agenda, true)
+	assert_true(book.open_goals().is_empty(), "fatta")
+	book.plan(agenda, null, 4 * 24.0 + 15.0)
+	assert_true(book.open_goals().is_empty(), "lo stesso venerdì non rinasce")
+	book.plan(agenda, null, 11 * 24.0 + 9.0)
+	assert_eq(book.open_goals().size(), 1, "il venerdì dopo sì:")
+
+
+func test_blocked_goal_weighs_on_the_mood_and_is_remembered() -> void:
+	var def := NpcDefinition.new()
+	def.id = &"ernesto"
+	def.personality = Personality.new()
+	var fix := GoalStep.create("Salire sul tetto", &"tetto", 1.0)
+	fix.needs_item = &"chiodi"
+	var goal := GoalDefinition.create(&"tetto", "Riparare il tetto", [fix], 5, 0.6)
+	goal.starts_active = true
+	def.goals = [goal]
+	var mind := NpcMind.from_definition(def)
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	mind.tick(0.05, ctx)
+	assert_true(mind.agent.mood_bonus < 0.0, "restare fermo pesa un po'")
+	assert_true(mind.memory.knows("ernesto|stuck_on|tetto"))
+	assert_true(mind.goal_lines()[0].contains("FERMO"), mind.goal_lines()[0])
+
+
+func test_alternative_action_pulls_a_little_less() -> void:
+	var a := Agenda.new()
+	a.add(&"visite", "Visite", [&"visite", &"visite_piazza"], 16.0, 1.0, 0.5)
+	assert_true(a.pull(&"visite_piazza", 16.2) > 0.0, "anche il ripiego chiama")
+	assert_true(a.pull(&"visite", 16.2) > a.pull(&"visite_piazza", 16.2), "ma la via solita di più")
 
 
 func test_round_trip() -> void:

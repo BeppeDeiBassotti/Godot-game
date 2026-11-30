@@ -21,6 +21,9 @@ extends Resource
 @export var fail_mood: float = -18.0
 ## Se vero l'NPC se lo dà da solo all'inizio della partita (gli inneschi veri: PR O3).
 @export var starts_active: bool = false
+## Se da 0 a 6, rinasce da solo ogni settimana in quel giorno (0 = lunedì): la cena
+## speciale del sabato si prepara dal venerdì. -1 = mai (gli altri inneschi: PR O3).
+@export_range(-1, 6) var repeat_weekday: int = -1
 
 
 static func create(p_id: StringName, p_label: String, p_steps: Array[GoalStep], p_deadline_days: int = 7, p_importance: float = 0.5) -> GoalDefinition:

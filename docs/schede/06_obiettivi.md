@@ -13,7 +13,7 @@ Decisioni dell'utente (30/11/2026):
 | Orizzonte | Dove vive nel codice | Stato |
 | --- | --- | --- |
 | Breve | Utility AI e agenda (`NpcMind.choose_action`, `Agenda`) | fatto (PR #46) |
-| Medio | `GoalDefinition` + `Goal` + `GoalBook` in `sim/goals/` | O1 fatto, O2–O4 da fare |
+| Medio | `GoalDefinition` + `Goal` + `GoalBook` in `sim/goals/` | O1 e O2 fatti, O3 e O4 da fare |
 | Lungo | `NpcDefinition.life_goal`, una frase per NPC | scritto e visibile in F3; nei dialoghi con O4 |
 
 ---
@@ -82,7 +82,9 @@ Si parte con le ricette. Se un giorno serviranno piani che nessuno ha scritto, i
 | `needs_knowledge` | un fatto che deve sapere (dove sta il registro) |
 | `window` | fascia oraria e giorni in cui si può fare |
 | `fallback: GoalStep` | cosa fare se la condizione manca (comprare, chiedere, cercare) |
-| `gives_item` | cosa ottiene finito il passo (i chiodi) |
+| `gives_item`, `gives_count` | cosa ottiene finito il passo (i chiodi) |
+| `uses_up` | finito il passo, quello che serviva sparisce (la legna spaccata) |
+| `once_a_day` | al massimo una sessione al giorno |
 
 Le condizioni usano solo cose che esistono già: inventario (`AgentState`), luoghi aperti (`WorldContext`), conoscenze e ricordi (`MemoryStore`), ora e giorno.
 
@@ -134,7 +136,7 @@ Bastano attività e animazioni che ci sono. Mancano due oggetti (`chiodi`, `stat
 | PR | Cosa | Si vede |
 | --- | --- | --- |
 | **O1** (fatta) | `GoalDefinition`, `GoalStep`, `Goal`, `GoalBook` con test; campo `goal` nell'agenda; righe "obiettivo" e "scopo di vita" in F3; primo obiettivo: la legna per l'inverno di Ernesto | Ernesto va nel bosco e poi spacca la legna nei buchi liberi della giornata, e in F3 si legge a che passo è |
-| **O2** | condizioni su oggetti e ripieghi; "Legna per l'inverno" e "Cena del sabato" | Ernesto fa legna per tre giorni di fila e poi smette |
+| **O2** (fatta) | passi che chiedono, consumano e danno oggetti (`needs_item`, `uses_up`, `gives_item`), ripieghi, obiettivo fermo (`BLOCKED`, con umore e ricordo `stuck_on`), passi da una volta al giorno (`once_a_day`), obiettivi che rinascono ogni settimana (`repeat_weekday`); "Legna per l'inverno" e "Cena speciale del sabato"; agenda e obiettivi escono da `npc_mind.gd` in `sim/mind_planning.gd` | Ernesto fa legna per tre giorni di fila, la spacca e poi smette; Rosa il venerdì ritira le provviste e il sabato cucina |
 | **O3** | nascita dagli inneschi (stagione, ricordi, umore altrui), scadenza, fallimento con umore e ricordo | gli obiettivi nascono da soli e possono andare male |
 | **O4** | frasi ("cosa fai?", scopo di vita), aiutare e ostacolare (portare l'oggetto che manca dà affetto; rubarlo blocca), **favori chiesti dal giocatore** (`NpcMind.give_goal()`, solo con abbastanza fiducia), obiettivo fallito raccontato o taciuto secondo il carattere | il giocatore entra nella settimana di un NPC |
 

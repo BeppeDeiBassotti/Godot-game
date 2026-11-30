@@ -13,6 +13,7 @@ func _simulate(days: int, rng_seed := 3) -> Dictionary:
 	var ctx := WorldContext.new()
 	ctx.rng = seeded_rng(rng_seed)
 	ctx.places = TestPlaces.village()
+	ctx.items = ItemRegistry.new()
 	var minds := {}
 	for id in IDS:
 		var mind := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
@@ -112,6 +113,15 @@ func test_agenda_is_mostly_respected() -> void:
 		assert_true(total >= 20, "%s ha avuto impegni tutta la settimana: %d" % [id, total])
 		assert_true(o["RESPECTED"] >= total * 0.7, "%s rispetta quasi sempre l'agenda: %s" % [id, o])
 		assert_true(o["MISSED"] <= total * 0.2, "%s salta pochi impegni: %s" % [id, o])
+
+
+func test_goals_get_done_in_a_week() -> void:
+	var r := _simulate(7)
+	var ernesto: NpcMind = r.minds[&"ernesto"]
+	var rosa: NpcMind = r.minds[&"rosa"]
+	assert_true(ernesto.memory.knows("ernesto|achieved|legna_inverno"), "Ernesto in una settimana ha fatto la legna per l'inverno: %s" % [ernesto.goal_lines()])
+	assert_eq(ernesto.agent.inventory.count(&"legna"), 0, "e quella spaccata non ce l'ha più in tasca:")
+	assert_true(rosa.memory.knows("rosa|achieved|cena_sabato"), "Rosa ha preparato la cena del sabato: %s" % [rosa.goal_lines()])
 
 
 func test_thursday_evening_card_game() -> void:
