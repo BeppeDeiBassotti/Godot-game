@@ -9,12 +9,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Percezione e furti
-- Gli NPC vedono e sentono: cono visivo con la coda dell'occhio, muri che nascondono, luce del giorno e delle lampade di casa (di notte al buio si passa inosservati), passi che si sentono (correre fa rumore, accovacciati quasi niente); chi dorme non vede e sente poco. Ogni NPC ha un misuratore di quanto si è accorto di te: sente qualcosa → si gira a guardare ("Chi c'è?"), poi ti vede (`sim/perception/`, `actors/npc/perception.gd`) (PR #NN).
-- Se un NPC ti vede in casa sua lo sa finché non esci: non lo puoi sorprendere (PR #NN).
-- Indicatore in alto "NASCOSTO / TI SENTONO... / VISTO" con barra, "buio" e "casa d'altri"; compare quando sei accovacciato o qualcuno ti nota (`ui/stealth_indicator.gd`) (PR #NN).
-- Rubare dalle tasche degli NPC: accovacciato e non visto, E su un NPC apre le sue tasche; ogni oggetto preso è un rischio (più è sospettoso e più l'oggetto pesa, più è facile che si giri; chi dorme si accorge poco). Gli oggetti in mano non si prendono. Se si allontana le tasche si chiudono (PR #NN).
-- Scoperto a rubare, l'NPC reagisce secondo il carattere: sospetto, avvertimento, ostile (ti insegue e ti minaccia, non ti parla più) o fuga (scappa gridando). Il ricordo "ha rubato" passa a chi ti vedeva e gira come voce; l'ostilità cala di un grado alla volta col tempo. Se non ti scopre, si accorge del furto ore dopo e, se sospettava di te, diventa sospettoso (PR #NN).
-- Pannello F3 completo: quanto ogni NPC ti percepisce, ostilità, se sa che sei in casa, furti da notare (PR #NN).
+- Gli NPC vedono e sentono: cono visivo con la coda dell'occhio, muri che nascondono, luce del giorno e delle lampade di casa (di notte al buio si passa inosservati), passi che si sentono (correre fa rumore, accovacciati quasi niente); chi dorme non vede e sente poco. Ogni NPC ha un misuratore di quanto si è accorto di te: sente qualcosa → si gira a guardare ("Chi c'è?"), poi ti vede (`sim/perception/`, `actors/npc/perception.gd`) (PR #23).
+- Se un NPC ti vede in casa sua lo sa finché non esci: non lo puoi sorprendere (PR #23).
+- Indicatore in alto "NASCOSTO / TI SENTONO... / VISTO" con barra, "buio" e "casa d'altri"; compare quando sei accovacciato o qualcuno ti nota (`ui/stealth_indicator.gd`) (PR #23).
+- Rubare dalle tasche degli NPC: accovacciato e non visto, E su un NPC apre le sue tasche; ogni oggetto preso è un rischio (più è sospettoso e più l'oggetto pesa, più è facile che si giri; chi dorme si accorge poco). Gli oggetti in mano non si prendono. Se si allontana le tasche si chiudono (PR #23).
+- Scoperto a rubare, l'NPC reagisce secondo il carattere: sospetto, avvertimento, ostile (ti insegue e ti minaccia, non ti parla più) o fuga (scappa gridando). Il ricordo "ha rubato" passa a chi ti vedeva e gira come voce; l'ostilità cala di un grado alla volta col tempo. Se non ti scopre, si accorge del furto ore dopo e, se sospettava di te, diventa sospettoso (PR #23).
+- Pannello F3 completo: quanto ogni NPC ti percepisce, ostilità, se sa che sei in casa, furti da notare (PR #23).
 
 ### Natura
 - Funghi del Piemonte: 26 specie con nome "Nome scientifico - nome comune" (porcini edulis, pinophilus, aestivalis e il rarissimo aereus, ovolo buono e malefico, tignose, psilocibe, steccherino, gallinaccio, boleto baio, tre porcinelli, grifola, laricino, mazza di tamburo, porcino malefico, chiodino e falso chiodino, trombetta dei morti, cortinario orellano, porcino amaro, colombina rossa, falso tartufo). Nascono per mese, quota, alberi ospiti, vicinanza al torrente e pascoli concimati, e marciscono dopo tre giorni (`data/natura/`, `sim/nature/`) (PR #16).
