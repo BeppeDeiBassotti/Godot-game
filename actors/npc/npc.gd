@@ -56,10 +56,10 @@ func _ready() -> void:
 	door_visit = NpcDoorVisit.new(self)
 	approach = NpcApproach.new(self, mind)
 	voice = NpcVoice.new(self)
-	_mood = MoodBubble.new()
-	_mood.name = "Umore"
-	_mood.position = Vector3(0, label.position.y + 0.3, 0)
-	add_child(_mood)
+	_bubble = ReactionBubble.new()
+	_bubble.name = "Reazione"
+	_bubble.position = Vector3(0, label.position.y + 0.3, 0)
+	add_child(_bubble)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
 		model.scale = Vector3.ONE * definition.height_scale
@@ -74,8 +74,8 @@ var voice: NpcVoice
 var approach: NpcApproach
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
-## Nuvoletta dell'umore sopra il nome (ui/mood_bubble.gd).
-var _mood: MoodBubble
+## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
+var _bubble: ReactionBubble
 
 
 func _physics_process(delta: float) -> void:
@@ -336,14 +336,12 @@ func head_position() -> Vector3:
 func begin_conversation(partner: Node3D) -> void:
 	conversation_partner = partner
 	label.visible = false  # nome e battute sono già nella finestra di dialogo
-	_mood.visible = false
 
 
 func end_conversation() -> void:
 	conversation_partner = null
 	door_visit.conversation_ended()
 	label.visible = true
-	_mood.visible = true
 
 
 func face(point: Vector3, delta: float) -> void:
@@ -358,12 +356,12 @@ func say_line(text: String) -> void:
 
 
 func _update_label(delta: float) -> void:
+	_bubble.follow(mind.reaction, delta)
 	if conversation_partner != null:
 		return  # le battute sono nella finestra di dialogo
 	if _say_timer > 0.0:
 		_say_timer -= delta
 		return
-	_mood.show_satisfaction(mind.satisfaction)
 	var doing := mind.current.display_name if mind.current != null else "..."
 	label.text = "%s\n%s" % [mind.display_name, doing]
 
