@@ -62,15 +62,20 @@ static func base(mind: NpcMind) -> Dictionary:
 			e["brow_lift"] = float(e["brow_lift"]) + 0.3
 			e["lids"] = -0.2
 	match mind.hostility_toward(AgentState.PLAYER_ID):
-		Hostility.Level.WARNING, Hostility.Level.HOSTILE:
+		Hostility.Level.WARNING, Hostility.Level.HOSTILE, Hostility.Level.ATTACKING:
 			e["brow_angle"] = maxf(float(e["brow_angle"]), 0.8)
 			e["mouth_curve"] = minf(float(e["mouth_curve"]), -0.4)
 		Hostility.Level.FLEEING:
 			e = REACTION_FACES[Reaction.Kind.ALARM].duplicate()
-	if mind.is_asleep():
+	if eyes_shut(mind):
+		e = NEUTRAL.duplicate()
 		e["lids"] = 1.0
-		e["mouth_curve"] = 0.0
 	return _clamped(e)
+
+
+## Chi dorme o è a terra ha gli occhi chiusi e non fa facce.
+static func eyes_shut(mind: NpcMind) -> bool:
+	return mind.is_asleep() or mind.is_knocked_out()
 
 
 ## Quale reazione fa la faccia `age` secondi reali dopo `r`: chi maschera fa per un
@@ -87,7 +92,7 @@ static func reaction_on_face(r: Reaction, age: float) -> Reaction.Kind:
 ## L'espressione di adesso: la reazione sulla faccia, se c'è, copre quella di base.
 static func expression(mind: NpcMind, age: float) -> Dictionary:
 	var kind := reaction_on_face(mind.reaction, age)
-	if kind == Reaction.Kind.NONE or mind.is_asleep():
+	if kind == Reaction.Kind.NONE or eyes_shut(mind):
 		return base(mind)
 	return REACTION_FACES[kind].duplicate()
 
@@ -95,7 +100,7 @@ static func expression(mind: NpcMind, age: float) -> Dictionary:
 ## Dove tende a guardare il giocatore (o chi gli sta davanti).
 static func gaze(mind: NpcMind) -> Gaze:
 	var p := mind.personality
-	if mind.is_asleep():
+	if eyes_shut(mind):
 		return Gaze.AHEAD
 	if mind.regard_for(AgentState.PLAYER_ID) <= SHIFTY_REGARD or mind.hostility_toward(AgentState.PLAYER_ID) == Hostility.Level.WARNING:
 		return Gaze.SIDEWAYS

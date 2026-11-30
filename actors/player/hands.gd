@@ -3,7 +3,7 @@ extends Node3D
 ## equipaggiato (Character.equipped) e lo usano.
 ##   E                  raccoglie (Character.pick_up); se le mani sono vuote, lo impugna
 ##   rotellina / Q      passa all'oggetto successivo dell'inventario (o alle mani vuote)
-##   clic sinistro      usa: spara, colpisce o mangia
+##   clic sinistro      usa: spara, colpisce o mangia; a mani vuote tira un pugno
 ##   R                  ricarica, prendendo una scatola di munizioni dall'inventario se serve
 ##   G                  posa l'oggetto (lo fa Character.drop)
 ## Le armi leggono i numeri da data/armi/<item_id>.tres (WeaponData); lo stato di
@@ -209,7 +209,10 @@ static func _category_of(def: ItemDefinition) -> StringName:
 
 # --- usare ---------------------------------------------------------------------------------
 func use() -> void:
-	if _scene == null or _busy > 0.0:
+	if _busy > 0.0:
+		return
+	if _scene == null:
+		_punch()
 		return
 	if firearm != null:
 		_shoot()
@@ -288,6 +291,25 @@ func _melee_hit() -> void:
 		_apply_hit(hit, dir, weapon.damage, weapon.impulse)
 
 
+## A mani vuote: un pugno (le regole sono in Character.punch / CombatRules).
+func _punch() -> void:
+	if _character == null or not _character.can_punch():
+		return
+	_busy = CombatRules.PUNCH_INTERVAL
+	var fist := HandsEffects.make_fist()
+	add_child(fist)
+	var t := create_tween()
+	t.tween_property(fist, "position", Vector3(0.06, -0.12, -0.62), 0.09)
+	t.tween_callback(_punch_hit)
+	t.tween_property(fist, "position", fist.position, 0.18)
+	t.tween_callback(fist.queue_free)
+
+
+## Il pugno arriva: il suono e il colpo li fa Character (vale anche per gli NPC).
+func _punch_hit() -> void:
+	_character.punch(_camera.global_position, -_camera.global_basis.z)
+
+
 func _eat() -> void:
 	_busy = 0.9
 	var t := create_tween()
@@ -321,8 +343,8 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 func _apply_hit(hit: Dictionary, dir: Vector3, damage: float, impulse: float) -> void:
 	var target: Node = hit.collider
 	if target.has_method("take_hit"):
-		target.take_hit(damage, hit.position, dir, item_id)
-	# TODO(milestone 3): danni e reazioni degli NPC colpiti (paura, ricordi, voci in paese).
+		# a un personaggio: danno, reazioni e voci in paese (Character.take_hit → WorldState.report_hit)
+		target.take_hit(damage, hit.position, dir, item_id, _character.character_id if _character != null else AgentState.PLAYER_ID)
 	if target is RigidBody3D:
 		var body := target as RigidBody3D
 		body.apply_impulse(dir * impulse, hit.position - body.global_position)

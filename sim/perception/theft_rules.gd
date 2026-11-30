@@ -47,7 +47,7 @@ static func can_attempt(victim: NpcMind, thief_id: StringName, thief_crouching: 
 	if not thief_crouching:
 		return Result.NOT_CROUCHING
 	var rel: Relationship = victim.relationships.get(thief_id)
-	if rel != null and rel.hostility in [Hostility.Level.HOSTILE, Hostility.Level.FLEEING]:
+	if rel != null and rel.hostility in [Hostility.Level.HOSTILE, Hostility.Level.FLEEING, Hostility.Level.ATTACKING]:
 		return Result.HOSTILE
 	var aw: Awareness = victim.awareness.get(thief_id)
 	if aw != null and aw.known_in_house != &"":

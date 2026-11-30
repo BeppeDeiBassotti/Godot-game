@@ -271,6 +271,12 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.6, TYPE, {J_EL_L: Vector3(52, 0, 0), J_EL_R: Vector3(62, 0, 0), J_HEAD: Vector3(10, 6, 0)}),
 		_pose(0.9, TYPE, {J_EL_L: Vector3(60, 0, 0), J_EL_R: Vector3(50, 0, 0)}),
 		_pose(1.2, TYPE, {J_EL_L: Vector3(50, 0, 0), J_EL_R: Vector3(60, 0, 0)})]},
+	&"portatile": {"length": 1.4, "loop": true, "keys": [
+		_pose(0.0, LAPTOP, {J_EL_L: Vector3(40, 0, 0), J_EL_R: Vector3(46, 0, 0)}),
+		_pose(0.35, LAPTOP, {J_EL_L: Vector3(46, 0, 0), J_EL_R: Vector3(40, 0, 0)}),
+		_pose(0.7, LAPTOP, {J_EL_L: Vector3(41, 0, 0), J_EL_R: Vector3(47, 0, 0), J_HEAD: Vector3(18, 5, 0)}),
+		_pose(1.05, LAPTOP, {J_EL_L: Vector3(46, 0, 0), J_EL_R: Vector3(40, 0, 0)}),
+		_pose(1.4, LAPTOP, {J_EL_L: Vector3(40, 0, 0), J_EL_R: Vector3(46, 0, 0)})]},
 	&"fotografare": {"length": 3.5, "loop": true, "keys": [
 		_pose(0.0, ARMS_REST, {J_SH_L: Vector3(40, 0, 18), J_EL_L: Vector3(80, 0, 0), J_SH_R: Vector3(40, 0, -18), J_EL_R: Vector3(80, 0, 0)}),
 		_pose(0.8, PHOTO), _pose(1.6, PHOTO, {J_HEAD: Vector3(0, 0, 6)}), _pose(2.0, PHOTO),
@@ -296,6 +302,18 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, -30), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, 30), J_EL_R: Vector3(10, 0, 0)}),
 		_pose(0.45, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, 5), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, -5), J_EL_R: Vector3(10, 0, 0)}),
 		_pose(0.9, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, -30), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, 30), J_EL_R: Vector3(10, 0, 0)})]},
+	# --- Rissa (CombatRules): pugno con la preparazione che si vede, colpo incassato, a terra ---
+	&"pugno": {"length": 0.6, "loop": false, "keys": [
+		_pose(0.0, GUARD),
+		_pose(0.3, GUARD, {J_SPINE: Vector3(-4, 18, 0), J_SH_R: Vector3(35, 0, -25), J_EL_R: Vector3(135, 0, 0)}),
+		_pose(0.4, GUARD, {J_SPINE: Vector3(-10, -22, 0), J_SH_R: Vector3(92, 0, -4), J_EL_R: Vector3(4, 0, 0)}),
+		_pose(0.6, GUARD)]},
+	&"colpito": {"length": 0.35, "loop": false, "keys": [
+		_pose(0.0, ARMS_REST),
+		_pose(0.1, ARMS_REST, {J_SPINE: Vector3(16, 0, 0), J_HEAD: Vector3(14, 0, 0), J_SH_L: Vector3(20, 0, -30), J_SH_R: Vector3(20, 0, 30)}),
+		_pose(0.35, ARMS_REST)]},
+	&"a_terra": {"length": 4.0, "loop": true, "keys": [
+		_pose(0.0, KNOCKED_DOWN), _pose(2.0, KNOCKED_DOWN, {J_HEAD: Vector3(-8, 34, 0)}), _pose(4.0, KNOCKED_DOWN)]},
 	&"guardarsi_intorno": {"length": 6.0, "loop": true, "keys": [
 		_pose(0.0, ARMS_REST), _pose(1.5, ARMS_REST, {J_HEAD: Vector3(0, 45, 0), J_SPINE: Vector3(0, 10, 0)}),
 		_pose(3.0, ARMS_REST), _pose(4.5, ARMS_REST, {J_HEAD: Vector3(-8, -45, 0), J_SPINE: Vector3(0, -10, 0)}),
@@ -375,6 +393,15 @@ const TYPE := {
 	J_SH_L: Vector3(55, 0, 8), J_SH_R: Vector3(55, 0, -8),
 }
 
+## Seduto sulla panchina col portatile sulle ginocchia: braccia basse, testa china sullo schermo.
+const LAPTOP := {
+	"y": 0.55,
+	J_SPINE: Vector3(-8, 0, 0), J_HEAD: Vector3(22, 0, 0),
+	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(8, 0, 6), J_SH_R: Vector3(8, 0, -6),
+}
+
 ## In piedi con la macchina fotografica davanti agli occhi.
 const PHOTO := {
 	J_SPINE: Vector3(-5, 0, 0),
@@ -421,6 +448,24 @@ const EAT := {
 	J_LEG_R: Vector3(120, 0, 10), J_KNEE_R: Vector3(-80, 0, 0), J_ANK_R: Vector3(-30, 0, 0),
 	J_SH_L: Vector3(35, 0, 15), J_EL_L: Vector3(80, 0, 0),
 	J_SH_R: Vector3(45, 0, -5), J_EL_R: Vector3(70, 0, 0),
+}
+
+## In guardia: pugni alzati davanti al mento.
+const GUARD := {
+	J_SPINE: Vector3(-4, 0, 0),
+	J_SH_L: Vector3(60, 0, 12), J_EL_L: Vector3(115, 0, 0),
+	J_SH_R: Vector3(55, 0, -12), J_EL_R: Vector3(120, 0, 0),
+	J_LEG_L: Vector3(8, 0, 0), J_KNEE_L: Vector3(-10, 0, 0),
+}
+
+## Lungo disteso a terra dopo una rissa: braccia aperte, testa girata.
+const KNOCKED_DOWN := {
+	"y": 0.12, "hips_rot": Vector3(90, 0, 0),
+	J_HEAD: Vector3(-8, 28, 0),
+	J_SH_L: Vector3(0, 0, -70), J_SH_R: Vector3(10, 0, 55),
+	J_EL_L: Vector3(25, 0, 0), J_EL_R: Vector3(40, 0, 0),
+	J_LEG_L: Vector3(0, 0, -12), J_LEG_R: Vector3(15, 0, 6), J_KNEE_R: Vector3(-30, 0, 0),
+	J_ANK_L: Vector3(-60, 0, 0), J_ANK_R: Vector3(-50, 0, 0),
 }
 
 ## Sdraiato sulla schiena (il bacino ruota di 90°), braccia lungo i fianchi.

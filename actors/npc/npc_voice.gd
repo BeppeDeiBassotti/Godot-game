@@ -24,6 +24,7 @@ func _init(npc: Npc) -> void:
 	WorldState.theft_witnessed.connect(_on_theft_witnessed)
 	WorldState.thing_missed.connect(_on_thing_missed)
 	WorldState.intruder_found.connect(_on_intruder_found)
+	WorldState.hit_reported.connect(_on_hit_reported)
 	Director.line_said.connect(_on_line_said)
 
 
@@ -49,8 +50,13 @@ func react(level: Hostility.Level) -> void:
 
 
 ## Battuta per un grado di ostilità: dal frasario (situazioni furto_sospetto,
-## furto_avvertimento, furto_ostile, furto_fuga) o quella di ripiego.
-func reaction_line(level: Hostility.Level) -> String:
+## furto_avvertimento, furto_ostile, furto_fuga) o quella di ripiego. Se `other_id`
+## gli ha messo le mani addosso le battute sono quelle della rissa (rissa_<grado>, Assault).
+func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLAYER_ID) -> String:
+	var rel: Relationship = _npc.mind.relationships.get(other_id)
+	var fight := Assault.situation_for(level)
+	if fight != &"" and rel != null and rel.has_tag(Assault.TAG):
+		return _npc.line_for(fight, Assault.LINES[fight])
 	if not SITUATIONS.has(level):
 		return "..."
 	return _npc.line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level])
@@ -66,6 +72,23 @@ func caught(thief_id: StringName) -> void:
 func _on_theft_witnessed(thief_id: StringName, _victim_id: StringName, witnesses: Array[StringName]) -> void:
 	if witnesses.has(_npc.mind.npc_id):
 		caught(thief_id)
+
+
+## Qualcuno ha colpito qualcun altro: la vittima e chi ha visto lo dicono subito.
+func _on_hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary) -> void:
+	var me := _npc.mind.npc_id
+	if not reactions.has(me):
+		return
+	var situation := &""
+	if me == victim_id and knocked_out:
+		situation = &"rissa_a_terra"
+	elif me != victim_id and reactions[me] == Hostility.Level.ATTACKING:
+		situation = &"rissa_difende"
+	if situation != &"":
+		_npc.say_line(_npc.line_for(situation, Assault.LINES[situation]))
+	else:
+		_npc.say_line(reaction_line(reactions[me] as Hostility.Level, attacker_id))
+	hush()
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,

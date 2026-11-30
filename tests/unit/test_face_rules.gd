@@ -30,6 +30,17 @@ func test_hostility_shows_on_the_face() -> void:
 	assert_true(float(FaceRules.base(m)["brow_angle"]) >= 0.8)
 
 
+func test_knocked_out_keeps_eyes_shut_and_makes_no_faces() -> void:
+	var m := _mind("rosa")
+	m.agent.condition.take_damage(500.0, 0.0, AgentState.PLAYER_ID, 2.0)
+	assert_true(m.is_knocked_out())
+	ReactionRules.react(m, Reaction.Kind.ANGER, AgentState.PLAYER_ID, 0.0)
+	var e := FaceRules.expression(m, 0.1)
+	assert_true(float(e["lids"]) >= 0.9, "occhi chiusi")
+	assert_almost(float(e["mouth_curve"]), 0.0, 0.01, "niente sorriso né smorfia")
+	assert_eq(FaceRules.gaze(m), FaceRules.Gaze.AHEAD)
+
+
 func test_masked_reaction_flashes_the_truth_then_the_mask() -> void:
 	var m := _mind("rosa")
 	ReactionRules.react(m, Reaction.Kind.ALARM, AgentState.PLAYER_ID, 1.0)
