@@ -57,8 +57,8 @@ static func is_busy(mind: NpcMind) -> bool:
 
 ## Sceglie una frase della situazione, la ricorda tra le recenti e riempie i
 ## segnaposto. Restituisce "" se il frasario non ha niente di adatto.
-static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, ctx: WorldContext, rng: RandomNumberGenerator, about_need: StringName = &"", extra: Dictionary = {}) -> String:
-	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need)
+static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, ctx: WorldContext, rng: RandomNumberGenerator, about_need: StringName = &"", extra: Dictionary = {}, about_person: StringName = &"") -> String:
+	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person)
 	if line == null:
 		return ""
 	mind.recent_lines.append(PhraseBook._key(line))
@@ -75,7 +75,7 @@ static func gain_affection(mind: NpcMind, amount: float, now: float) -> bool:
 		return false
 	if mind.last_player_affection_gain >= 0.0 and now - mind.last_player_affection_gain < AFFECTION_COOLDOWN_HOURS:
 		return false
-	mind.relationship_with(AgentState.PLAYER_ID).adjust(amount, 0.0)
+	mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(amount, 0.0)
 	mind.last_player_affection_gain = now
 	return true
 

@@ -327,6 +327,15 @@ func dialogue_books() -> Array[PhraseBook]:
 	return books
 
 
+## Gli argomenti di cui si può parlare con questo NPC
+## (data/dialogue/argomenti/<id>.tres; vuoto se il file non c'è).
+func dialogue_topics() -> TopicBook:
+	var path := "res://data/dialogue/argomenti/%s.tres" % mind.npc_id
+	if ResourceLoader.exists(path):
+		return load(path) as TopicBook
+	return TopicBook.new()
+
+
 ## Punto da guardare quando gli si parla (più o meno gli occhi).
 func head_position() -> Vector3:
 	var h := 1.55 * (definition.height_scale if definition != null else 1.0)

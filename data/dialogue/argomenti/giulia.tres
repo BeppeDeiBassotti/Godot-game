@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_g_milano"]
+script = ExtResource("1_topic")
+id = &"g_milano"
+question = "Perché è tornata da Milano?"
+about = &"giulia"
+secret_id = &"nonno_miniera"
+sensitivity = 4.0
+answer_surface = "Lavoro da remoto. Qui si sta tranquilli, e l'affitto è zero."
+answer_half = "Diciamo che Milano mi ha stancata. Tutti di corsa, nessuno che si ricorda di te."
+min_rapport_half = 25.0
+answer_truth = "Ho perso il lavoro. Non l'ho detto a nessuno, qui. Non lo dica lei."
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"giulia_senza_lavoro"])
+lie = "Mi hanno promossa. Posso lavorare da dove voglio, anche da qui."
+lie_teaches = Array[StringName]([&"giulia_dice_promossa"])
+
+[sub_resource type="Resource" id="Resource_g_miniera"]
+script = ExtResource("1_topic")
+id = &"g_miniera"
+question = "Le interessa la miniera?"
+about = &"miniera"
+secret_id = &"nonno_miniera"
+sensitivity = 3.0
+answer_surface = "È la storia del paese. Leggo, chiedo, prendo appunti."
+answer_half = "Mio nonno ci lavorava. Pietro Moretti."
+min_rapport_half = 15.0
+teaches_half = Array[StringName]([&"giulia_nonno_miniera"])
+answer_truth = "Mio nonno è morto lì, nel '74. Voglio sapere com'è andata davvero. Qualcuno qui sa, e non parla."
+min_rapport_truth = 40.0
+teaches_truth = Array[StringName]([&"giulia_indaga", &"incidente_74", &"settimo_moretti"])
+
+[sub_resource type="Resource" id="Resource_g_caposquadra"]
+script = ExtResource("1_topic")
+id = &"g_caposquadra"
+question = "Sa chi era il caposquadra nel '74?"
+parent_id = &"g_miniera"
+about = &"miniera"
+answer_surface = "No. Nei documenti del comune quella riga è cancellata a penna. Lei lo sa?"
+answer_half = "Se lo scopre, me lo dica. Le giuro che non farò scenate. Forse."
+min_rapport_half = 20.0
+
+[sub_resource type="Resource" id="Resource_g_lampada"]
+script = ExtResource("1_topic")
+id = &"g_lampada"
+question = "C'è una lampada da minatore con il nome di suo nonno."
+requires_knowledge = Array[StringName]([&"lampada_moretti"])
+answer_surface = "Una lampada? Con il suo nome? Dov'è? La prego, mi dica dov'è!"
+affection_delta = 3.0
+trust_delta = 5.0
+
+[sub_resource type="Resource" id="Resource_g_ernesto"]
+script = ExtResource("1_topic")
+id = &"g_ernesto"
+question = "Ernesto era il caposquadra, quel giorno."
+requires_knowledge = Array[StringName]([&"ernesto_caposquadra"])
+about = &"ernesto"
+answer_surface = "...Ernesto. Lo sapevo. Lo sapevo da come guarda la miniera. Grazie. Credo."
+trust_delta = 6.0
+
+[sub_resource type="Resource" id="Resource_g_lettera"]
+script = ExtResource("1_topic")
+id = &"g_lettera"
+question = "Ho visto la lettera di licenziamento."
+requires_knowledge = Array[StringName]([&"oggetto_lettera_licenziamento"])
+secret_id = &"nonno_miniera"
+sensitivity = 15.0
+answer_truth = "Mi ha frugato in casa? ...Sì, mi hanno licenziata. Contento? Ora lo sa. Se lo dice a Rosa lo sa tutta la valle."
+min_rapport_truth = -100.0
+teaches_truth = Array[StringName]([&"giulia_senza_lavoro"])
+affection_delta = -8.0
+trust_delta = -3.0
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_g_milano"), SubResource("Resource_g_miniera"), SubResource("Resource_g_caposquadra"), SubResource("Resource_g_lampada"), SubResource("Resource_g_ernesto"), SubResource("Resource_g_lettera")])

@@ -33,10 +33,18 @@ extends Resource
 ## Solo se l'NPC ricorda che il giocatore gli ha fatto questo (es. &"insulted"):
 ## un ricordo "player <verbo> <npc>" nella sua memoria.
 @export var remembers_verb: StringName = &""
+## Per le opinioni ("Cosa pensa di Rosa?"): la persona di cui si parla.
+## &"" = chiunque; altrimenti solo per lei (es. Ernesto su &"giulia").
+@export var about_id: StringName = &""
+## Affetto e fiducia dell'NPC verso la persona di cui si parla (-100..100).
+@export_range(-100, 100) var min_about_affection: float = -100.0
+@export_range(-100, 100) var max_about_affection: float = 100.0
+@export_range(-100, 100) var min_about_trust: float = -100.0
+@export_range(-100, 100) var max_about_trust: float = 100.0
 @export var weight: float = 1.0
 
 
-func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: StringName) -> bool:
+func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: StringName, about_person: StringName = &"") -> bool:
 	if situation != situation_id:
 		return false
 	if npc_id != &"" and npc_id != mind.npc_id:
@@ -52,6 +60,13 @@ func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: S
 		return false
 	if not _in_hours(hour):
 		return false
+	if about_id != &"" and about_id != about_person:
+		return false
+	if about_person != &"":
+		var a := mind.affection_for(about_person)
+		var t := mind.trust_for(about_person)
+		if a < min_about_affection or a > max_about_affection or t < min_about_trust or t > max_about_trust:
+			return false
 	if remembers_verb != &"" and not mind.memory.knows(remembered_key(mind)):
 		return false
 	if personality_axis != &"":
@@ -71,6 +86,9 @@ func effective_weight() -> float:
 	if from_hour > 0.0 or to_hour < 24.0: specificity += 1
 	if personality_axis != &"": specificity += 1
 	if remembers_verb != &"": specificity += 3
+	if about_id != &"": specificity += 3
+	if min_about_affection > -100.0 or max_about_affection < 100.0: specificity += 1
+	if min_about_trust > -100.0 or max_about_trust < 100.0: specificity += 1
 	return weight * (1.0 + specificity)
 
 

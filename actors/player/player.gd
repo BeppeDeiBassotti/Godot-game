@@ -48,6 +48,15 @@ func _ready() -> void:
 	add_child(preload("res://ui/condition_overlay.gd").new())
 	# Visto / nascosto: quanto gli NPC si stanno accorgendo di te.
 	add_child(preload("res://ui/stealth_indicator.gd").new())
+	# Un oggetto preso (da terra o da un contenitore) diventa qualcosa che il
+	# giocatore sa: sblocca argomenti di dialogo (es. la foto della squadra del '74).
+	if inventory != null:
+		inventory.changed.connect(_learn_items)
+
+
+func _learn_items() -> void:
+	for item in inventory.items:
+		WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
 
 
 func _unhandled_input(event: InputEvent) -> void:

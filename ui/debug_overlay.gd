@@ -88,7 +88,12 @@ func _full(lines: PackedStringArray) -> void:
 		for id: StringName in mind.last_scores:
 			scores.append("%s %.2f" % [id, mind.last_scores[id]])
 		lines.append("  utility: " + ", ".join(scores))
-		lines.append("  ricordi: %d" % mind.memory.memories.size())
+		var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
+		var talked := 0
+		for st: Dictionary in mind.topic_progress.values():
+			if int(st.get("level", 0)) > 0:
+				talked += 1
+		lines.append("  ricordi: %d · fiducia %.0f · sospetto %.0f · argomenti aperti con te: %d" % [mind.memory.memories.size(), mind.trust_for(AgentState.PLAYER_ID), rel.suspicion if rel != null else 0.0, talked])
 		var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
 		var hostility := mind.hostility_toward(AgentState.PLAYER_ID)
 		if aw != null or hostility != Hostility.Level.NONE:

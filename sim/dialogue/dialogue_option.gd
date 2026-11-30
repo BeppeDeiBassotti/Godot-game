@@ -1,0 +1,39 @@
+class_name DialogueOption
+extends RefCounted
+## Una riga scelta dal giocatore nella finestra di dialogo: una risposta del
+## menu, un argomento, una persona, una voce, oppure un passaggio tra elenchi.
+## La crea DialogueSession.options(); la UI mostra solo `label`.
+
+enum Kind {
+	CHOICE,         ## una DialogueChoice del menu (come va, insulto, arrivederci...)
+	TOPIC,          ## un argomento (DialogueTopic)
+	OPEN_CHAT,      ## apre l'elenco delle chiacchiere
+	OPEN_PEOPLE,    ## apre l'elenco "Cosa pensa di..."
+	PERSON,         ## chiede l'opinione su `person`
+	OPEN_TELL,      ## apre l'elenco delle voci sentite
+	TELL,           ## racconta la voce `memory`
+	OPEN_INVENT,    ## apre l'elenco delle persone su cui inventare
+	INVENT_PERSON,  ## sceglie su chi inventare
+	INVENT,         ## inventa `template` su `person`
+	BACK,           ## torna all'elenco principale
+}
+
+var kind: Kind
+var label: String
+var choice: DialogueChoice
+var topic: DialogueTopic
+var person: StringName = &""
+var memory: Memory
+var template: RumorTemplate
+
+
+static func make(p_kind: Kind, p_label: String) -> DialogueOption:
+	var o := DialogueOption.new()
+	o.kind = p_kind
+	o.label = p_label
+	return o
+
+
+## true se sceglierla fa parlare l'NPC (altrimenti cambia solo l'elenco).
+func npc_answers() -> bool:
+	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT]

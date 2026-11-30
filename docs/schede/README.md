@@ -64,11 +64,14 @@ Punti d'aggancio condivisi, che le schede usano tutte allo stesso modo:
 
 Queste PR toccano quasi tutte `actors/character/character.gd`, `actors/npc/npc.gd`, `autoload/world_state.gd`, `sim/relationship.gd` e `sim/perception/hostility.gd`. Vanno fatte **in fila, non in parallelo** (sezione 3 di `docs/ARCHITETTURA.md`), tranne S1 che tocca altri file.
 
-## Domande aperte per l'utente
+## Decisioni prese
 
-1. **La morte degli NPC è permanente?** Tre opzioni nella scheda 2. Consigliata: permanente, ma chi cade a terra può essere soccorso e sopravvivere (testa e cuore restano mortali subito). Blocca solo le PR C1 e C4.
-2. Salvataggi liberi o uno solo per partita? (scheda 4; non blocca)
-3. Salute a schermo con una barra, o solo effetti sulla vista? (scheda 2; non blocca)
+- **La morte degli NPC è permanente, con soccorso** (utente, 30/11/2026): chi cade a terra resta moribondo qualche ora e si salva se qualcuno lo soccorre; testa e cuore uccidono subito e per sempre. Dettagli nella scheda 2.
+
+## Domande aperte per l'utente (non bloccano)
+
+1. Salvataggi liberi o uno solo per partita? (scheda 4)
+2. Salute a schermo con una barra, o solo effetti sulla vista? (scheda 2)
 
 ## Cosa va aggiornato altrove quando queste schede diventano codice
 
