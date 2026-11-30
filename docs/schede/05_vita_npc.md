@@ -60,7 +60,7 @@ Legenda: ✅ c'è e funziona, 🟡 c'è ma è debole, ❌ manca. Priorità: **P1
 | **Economia minima** | ❌ | dispensa e spesa gratis | soldi: paga, prezzo della spesa e dell'osteria, incasso di Rosa | P3 |
 | **Memoria e opinioni** | 🟡 | ricordi, voci, opinioni nelle frasi | i ricordi non cambiano ancora le scelte della giornata | P3 |
 | **Tempo atmosferico** | ❌ | niente | pioggia che sposta le attività al chiuso | P3 |
-| **Modelli e animazioni** | ✅ | animazioni di mestieri e vita quotidiana, postazioni in ogni edificio, usate dalle azioni (`NpcAction.station`) | oggetti in mano durante l'attività (zappa, carte, libro) | P2 |
+| **Modelli e animazioni** | ✅ | animazioni di mestieri e vita quotidiana, postazioni in ogni edificio, usate dalle azioni (`NpcAction.station`), oggetti di scena in mano durante l'attività (`sim/activity_props.gd`: portatile, zappa, carte, libro...) | | fatto |
 
 ---
 

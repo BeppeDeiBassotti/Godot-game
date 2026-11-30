@@ -61,6 +61,8 @@ var wants_sprint := false
 var wants_crouch := false
 ## Animazione dell'attività in corso quando sta fermo (es. &"intagliare"). &"" = nessuna.
 var activity: StringName = &""
+## Oggetto di scena da tenere mentre si fa `activity` (sim/activity_props.gd), &"" = niente.
+var activity_prop: StringName = &""
 ## Seduto su un posto (Seat): fermo, senza collisione né gravità (vedi Npc._sit()).
 var seated := false
 
@@ -119,7 +121,7 @@ func _physics_process(delta: float) -> void:
 	if seated:
 		velocity = Vector3.ZERO
 		if model != null:
-			model.update_locomotion(0.0, false, true, 0.0, false, activity)
+			model.update_locomotion(0.0, false, true, 0.0, false, activity, activity_prop)
 		return
 	var on_floor := is_on_floor()
 	if not on_floor:
@@ -149,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	_update_busy(delta)
 	_update_house(delta)
 	if model != null:
-		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, activity)
+		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, activity, activity_prop)
 
 
 # --- Azioni -----------------------------------------------------------------

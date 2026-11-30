@@ -271,6 +271,12 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.6, TYPE, {J_EL_L: Vector3(52, 0, 0), J_EL_R: Vector3(62, 0, 0), J_HEAD: Vector3(10, 6, 0)}),
 		_pose(0.9, TYPE, {J_EL_L: Vector3(60, 0, 0), J_EL_R: Vector3(50, 0, 0)}),
 		_pose(1.2, TYPE, {J_EL_L: Vector3(50, 0, 0), J_EL_R: Vector3(60, 0, 0)})]},
+	&"portatile": {"length": 1.4, "loop": true, "keys": [
+		_pose(0.0, LAPTOP, {J_EL_L: Vector3(40, 0, 0), J_EL_R: Vector3(46, 0, 0)}),
+		_pose(0.35, LAPTOP, {J_EL_L: Vector3(46, 0, 0), J_EL_R: Vector3(40, 0, 0)}),
+		_pose(0.7, LAPTOP, {J_EL_L: Vector3(41, 0, 0), J_EL_R: Vector3(47, 0, 0), J_HEAD: Vector3(18, 5, 0)}),
+		_pose(1.05, LAPTOP, {J_EL_L: Vector3(46, 0, 0), J_EL_R: Vector3(40, 0, 0)}),
+		_pose(1.4, LAPTOP, {J_EL_L: Vector3(40, 0, 0), J_EL_R: Vector3(46, 0, 0)})]},
 	&"fotografare": {"length": 3.5, "loop": true, "keys": [
 		_pose(0.0, ARMS_REST, {J_SH_L: Vector3(40, 0, 18), J_EL_L: Vector3(80, 0, 0), J_SH_R: Vector3(40, 0, -18), J_EL_R: Vector3(80, 0, 0)}),
 		_pose(0.8, PHOTO), _pose(1.6, PHOTO, {J_HEAD: Vector3(0, 0, 6)}), _pose(2.0, PHOTO),
@@ -373,6 +379,15 @@ const TYPE := {
 	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
 	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
 	J_SH_L: Vector3(55, 0, 8), J_SH_R: Vector3(55, 0, -8),
+}
+
+## Seduto sulla panchina col portatile sulle ginocchia: braccia basse, testa china sullo schermo.
+const LAPTOP := {
+	"y": 0.55,
+	J_SPINE: Vector3(-8, 0, 0), J_HEAD: Vector3(22, 0, 0),
+	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(8, 0, 6), J_SH_R: Vector3(8, 0, -6),
 }
 
 ## In piedi con la macchina fotografica davanti agli occhi.

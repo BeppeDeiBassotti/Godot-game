@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- Gli abitanti hanno in mano quello che usano: Giulia lavora in piazza seduta sulla panchina con il portatile sulle ginocchia (prima batteva sui tasti nell'aria), fotografa con la macchina fotografica, don Livio legge il breviario, Ernesto zappa con la zappa, spacca la legna con l'accetta e intaglia con coltello e pezzo di legno, Rosa cucina col mestolo e serve con bottiglia e bicchiere, a carte si tengono le carte, a tavola la forchetta e il bicchiere, Ottavio munge col secchio e al pascolo mangia un panino. L'oggetto si vede solo mentre fanno l'attività; dove il mobile ce l'ha già (il portatile sul tavolo di Giulia, la macchina sul treppiede) non se ne aggiunge un secondo (PR #77).
+
 ### Interazione
 - Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
 

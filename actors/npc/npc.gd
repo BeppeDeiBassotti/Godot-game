@@ -93,10 +93,12 @@ func _think(delta: float) -> void:
 	wants_sprint = false
 	wants_crouch = false
 	activity = &""
+	activity_prop = &""
 	navigation.idle()
 	if conversation_partner != null:
 		if seated:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
+			activity_prop = spot.prop
 		else:
 			face(conversation_partner.global_position, delta)
 		return
@@ -120,6 +122,9 @@ func _think(delta: float) -> void:
 		return
 	activity = spot.use(delta, mind.current_target if mind.current_target != &"" else here, mind.current, steer_to)
 	wants_crouch = activity == &"accovacciato"
+	# l'oggetto dell'attività solo se la fa davvero (non seduto per terra in mancanza di un posto)
+	if activity != &"" and (activity == mind.current.animation or activity == spot.animation):
+		activity_prop = ActivityProps.for_action(mind.current)
 
 
 ## Il luogo in cui si trova adesso, dalla posizione (R9): la meta se c'è arrivato,

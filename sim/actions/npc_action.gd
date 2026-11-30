@@ -49,6 +49,10 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 ## &"dietro_banco", &"carte", &"mungere", &"altare"... L'NPC va a quella libera più
 ## vicina nel luogo e si gira dalla parte giusta. &"" = dove capita nel luogo.
 @export var station: StringName = &""
+## Oggetto di scena da tenere mentre la si fa (vedi sim/activity_props.gd): &"" =
+## quello della sua animazione (il portatile per &"portatile", la zappa per
+## &"zappare"...), ActivityProps.NONE = niente.
+@export var prop: StringName = &""
 ## Se non vuoto, arrivato sul posto l'NPC cerca lì vicino un oggetto di questo
 ## tipo (es. &"legna") e lo raccoglie, con la stessa animazione del giocatore.
 @export var pick_up_item: StringName = &""

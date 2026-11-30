@@ -28,12 +28,16 @@ const SOCKETS := {
 	&"mano_principale": ^"Hips/Spine/ShoulderR/ElbowR/Presa",
 	&"mano_secondaria": ^"Hips/Spine/ShoulderL/ElbowL/PresaL",
 	&"schiena": ^"Hips/Spine/Schiena",
+	# solo per gli oggetti di scena delle attività (il portatile sulle ginocchia)
+	&"grembo": ^"Hips",
 }
 
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
 var _action := &""  # animazione "una tantum" in corso (es. raccogliere)
 var _shown: Dictionary = {}  # slot -> Node3D mostrato
+var _prop: StringName = &""   # oggetto di scena mostrato (sim/activity_props.gd)
+var _prop_nodes: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -69,9 +73,12 @@ func set_shadow_only(value: bool) -> void:
 
 
 ## Sceglie l'animazione in base al movimento. `activity` è l'animazione
-## dell'azione in corso (es. &"intagliare"), usata quando si sta fermi.
-func update_locomotion(speed: float, crouching: bool, on_floor: bool, vertical_speed: float, sprinting: bool, activity: StringName) -> void:
+## dell'azione in corso (es. &"intagliare"), usata quando si sta fermi; `prop` è
+## l'oggetto di scena da tenere mentre la si fa (vedi PropModels), che si vede solo
+## finché l'animazione è proprio quella.
+func update_locomotion(speed: float, crouching: bool, on_floor: bool, vertical_speed: float, sprinting: bool, activity: StringName, prop: StringName = &"") -> void:
 	if _action != &"":
+		set_prop(&"")
 		return
 	var target := &"fermo"
 	var anim_speed := 1.0
@@ -91,7 +98,48 @@ func update_locomotion(speed: float, crouching: bool, on_floor: bool, vertical_s
 		target = &"accovacciato"
 	elif activity != &"" and anim.has_animation(activity):
 		target = activity
+	set_prop(prop if target == activity else &"")
 	_play(target, clampf(anim_speed, 0.6, 2.5))
+
+
+## Mostra l'oggetto di scena `prop` (&"" = nessuno). Mentre c'è, l'oggetto vero
+## impugnato nello stesso punto non si vede; torna a vedersi quando l'attività finisce.
+func set_prop(prop: StringName) -> void:
+	if prop == _prop:
+		return
+	for node in _prop_nodes:
+		if node.is_inside_tree():
+			node.queue_free()
+		else:
+			node.free()
+	_prop_nodes.clear()
+	_prop = prop
+	var covered: Array[StringName] = []
+	for piece: Dictionary in PropModels.pieces(prop):
+		var socket := get_node_or_null(SOCKETS.get(piece.get("socket", &""), ^"")) as Node3D
+		var path: String = piece.get("model", "")
+		var scene: PackedScene = null
+		if ResourceLoader.exists(path):
+			scene = load(path) as PackedScene
+		if socket == null or scene == null:
+			push_warning("CharacterModel: oggetto di scena %s incompleto" % prop)
+			continue
+		var node := scene.instantiate() as Node3D
+		node.transform = PropModels.transform_of(piece)
+		socket.add_child(node)
+		_prop_nodes.append(node)
+		covered.append(piece.get("socket", &""))
+		for mi in _meshes(node):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for slot: StringName in _shown:
+		var shown: Node3D = _shown[slot]
+		if is_instance_valid(shown):
+			shown.visible = not covered.has(slot)
+
+
+## L'oggetto di scena mostrato adesso (&"" = nessuno).
+func current_prop() -> StringName:
+	return _prop
 
 
 ## Animazione "una tantum" (es. &"raccogliere"): blocca le altre finché non finisce.
@@ -101,6 +149,7 @@ func play_action(action: StringName, speed: float = 1.0) -> float:
 		push_warning("CharacterModel: animazione mancante %s" % action)
 		return 0.0
 	_action = action
+	set_prop(&"")
 	anim.speed_scale = speed
 	anim.play(action, BLEND)
 	anim.seek(0.0, true)
@@ -141,6 +190,9 @@ func set_slot_item(slot: StringName, scene: PackedScene) -> void:
 	socket.add_child(node)
 	node.remove_from_group(&"pickup")
 	_shown[slot] = node
+	for piece: Dictionary in PropModels.pieces(_prop):
+		if piece.get("socket", &"") == slot:
+			node.visible = false  # durante l'attività in mano c'è l'oggetto di scena
 	for mi in _meshes(node):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
