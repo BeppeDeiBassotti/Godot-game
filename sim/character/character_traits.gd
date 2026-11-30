@@ -18,7 +18,7 @@ const TRAITS := {
 	&"calcolatore": "mostra la reazione che gli conviene, non quella che prova",
 	&"ambiguo": "non lascia capire cosa prova: mostra una reazione di comodo",
 	&"ansioso": "si allarma per poco; ha spesso le sopracciglia alzate",
-	&"leale": "un torto fatto a un amico gli pesa come se l'avessero fatto a lui",
+	&"leale": "quello che fanno a un suo amico, nel bene e nel male, gli pesa come se l'avessero fatto a lui",
 	&"gentile": "perdona prima",
 	&"idealista": "bugie e promesse mancate gli pesano di più",
 	&"brillante": "crede meno alle voci che gli raccontano",
