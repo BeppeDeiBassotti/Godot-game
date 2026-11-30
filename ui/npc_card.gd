@@ -42,6 +42,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var character := CharacterTraits.describe(mind.personality)
 	if character != "":
 		lines.append("  carattere: " + character)
+	if not mind.hobbies.is_empty():
+		lines.append("  hobby: " + HobbyChooser.describe(mind, HobbyCatalog.load_default()))
 	var changed := mind.drift.describe(mind.personality)
 	if changed != "":
 		lines.append("  cambiato: %s%s" % [changed, "" if mind.drift.history.is_empty() else "  [%s]" % mind.drift.history[-1]])

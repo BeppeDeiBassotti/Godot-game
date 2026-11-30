@@ -91,10 +91,13 @@ static func watch(mind: NpcMind, now: float) -> void:
 	# I gradi si confrontano con `Hostility.rank()`: l'ordine dell'enum non è la gravità.
 	var level: Hostility.Level = mind.hostility_toward(player)
 	var hostility := Hostility.rank(level)
-	if hostility > int(w.get("hostility", 0)):
+	# Chi passa a scappare (anche da "ostile", che vale di più) si spaventa: allarme.
+	var starts_fleeing := level == Hostility.Level.FLEEING and int(w.get("level", 0)) != Hostility.Level.FLEEING
+	if hostility > int(w.get("hostility", 0)) or starts_fleeing:
 		var anger := level in [Hostility.Level.WARNING, Hostility.Level.HOSTILE, Hostility.Level.ATTACKING]
 		react(mind, Reaction.Kind.ANGER if anger else Reaction.Kind.ALARM, player, now)
 	w["hostility"] = hostility
+	w["level"] = int(level)
 	var aw: Awareness = mind.awareness.get(player)
 	var suspicious := aw != null and not aw.detected and aw.state() == Awareness.State.SUSPICIOUS
 	if suspicious and not bool(w.get("suspicious", false)) and now - float(w.get("puzzled_at", -99.0)) >= WATCH_REPEAT_HOURS:
