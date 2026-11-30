@@ -13,7 +13,7 @@ extends RefCounted
 ## deve pesare sulla stima va aggiunto qui (e in MemoryText.VERBS per raccontarlo).
 const JUDGED := {
 	&"insulted": 1.0, &"stole": 1.0, &"stole_from": 1.0, &"lied_about": 1.0,
-	&"gave": 1.0, &"comforted": 1.0, &"entered_home": 1.0, &"forced_lock": 1.0,
+	&"gave": 1.0, &"comforted": 1.0, &"visited": 1.0, &"told_off": 0.8, &"entered_home": 1.0, &"forced_lock": 1.0,
 	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5,
 	&"missing_item": 0.6, &"took": 0.3, &"asked_about": 1.0,
 	&"reads_mail": 0.8, &"sells": 0.6, &"night_at_mine": 0.5, &"hides": 0.4,
@@ -44,6 +44,17 @@ const WORST_COMPANY := 0.15
 const DETOUR_BASE := 5.0
 ## Di quanto gli sembra più lontano un posto dove c'è qualcuno che non sopporta (a CANT_STAND).
 const DETOUR := 3.0
+## Quanto pesa, al massimo, un brutto ricordo legato a un posto sulla distanza di quel posto.
+const DREAD := 1.5
+## Peso (somma dei ricordi brutti vivi in un posto) a cui il posto fa paura del tutto.
+const DREAD_FULL := 40.0
+## Fatti che, successi a casa sua o a lui, lo tengono in guardia finché il ricordo è vivo...
+const WARY_VERBS: Array[StringName] = [&"stole_from", &"entered_home", &"forced_lock", &"picked_lock", &"climbed_window", &"missing_item", &"missing_key"]
+## ...cioè sopra questa salienza: tiene la porta chiusa a chiave per giorni, non per ore.
+const WARY_SALIENCE := 0.4
+const WARY_HOURS := 3.0
+## Dopo averglielo detto in faccia gli resta questa parte del rancore.
+const VENT := 0.5
 ## Sopra questa impulsività salta un impegno pur di non incontrare chi non sopporta.
 const SKIPS_IMPULSIVITY := 60.0
 
@@ -105,6 +116,8 @@ static func fade(mind: NpcMind, delta_hours: float) -> void:
 			continue
 		var rel := mind.relationship_with(m.subject)
 		rel.baseline_affection = clampf(rel.baseline_affection + worth * RESIDUE, -100.0, 100.0)
+	if mind.household != null and is_wary(mind):
+		mind.household.become_cautious(WARY_HOURS)
 
 
 ## Quanto vale un ricordo per la stima di chi l'ha fatto, a ricordo vivissimo.
@@ -158,8 +171,9 @@ static func pick_partner(mind: NpcMind, candidates: Array[StringName], rng: Rand
 
 ## Moltiplicatore della distanza di un luogo quando sceglie dove andare (bere, sedersi):
 ## 1 se chi c'è gli è indifferente, più di 1 se c'è qualcuno con cui ce l'ha.
-static func place_cost(mind: NpcMind, people: Array[StringName]) -> float:
-	var cost := 1.0
+## Anche un posto dove gli è successo qualcosa di brutto, finché se lo ricorda.
+static func place_cost(mind: NpcMind, people: Array[StringName], place: StringName = &"") -> float:
+	var cost := 1.0 + DREAD * dread(mind, place)
 	for other in people:
 		var regard := regard_for(mind, other)
 		if regard < GRUDGE:
@@ -187,3 +201,48 @@ static func _liking(mind: NpcMind, other: StringName) -> float:
 	if regard >= GRUDGE:
 		return 1.0
 	return remap(clampf(regard, CANT_STAND, GRUDGE), CANT_STAND, GRUDGE, WORST_COMPANY, 1.0)
+
+
+## --- Ricordi che diventano abitudini e obiettivi (M3) -------------------------
+
+## Quanto gli pesa tornare in `place` (0..1): i fatti brutti che ricorda di lì.
+static func dread(mind: NpcMind, place: StringName) -> float:
+	if place == &"" or place == mind.home_place:
+		return 0.0
+	var total := 0.0
+	for m in mind.memory.memories:
+		if m.place == place and m.emotional_weight < 0.0 and JUDGED.has(m.verb) and m.subject != mind.npc_id:
+			total -= m.emotional_weight * m.salience * (HEARD if m.source == Memory.Source.HEARD else 1.0)
+	return clampf(total / DREAD_FULL, 0.0, 1.0)
+
+
+## Sta in guardia: ricorda ancora bene un furto, uno scasso o un intruso a casa sua o
+## ai suoi danni. Finché dura, la casa resta chiusa a chiave (Household.become_cautious).
+static func is_wary(mind: NpcMind) -> bool:
+	for m in mind.memory.memories:
+		if m.salience >= WARY_SALIENCE and WARY_VERBS.has(m.verb) \
+				and (m.place == mind.home_place or m.object == mind.npc_id or m.subject == mind.npc_id):
+			return true
+	return false
+
+
+## Con chi ce l'ha di più tra `people`, se la stima è sotto `below`. &"" = con nessuno.
+static func most_resented(mind: NpcMind, people: Array[StringName], below: float) -> StringName:
+	var worst := &""
+	var lowest := below
+	for other in people:
+		if other == mind.npc_id:
+			continue
+		var regard := regard_for(mind, other)
+		if regard < lowest:
+			lowest = regard
+			worst = other
+	return worst
+
+
+## Gliel'ha detto in faccia: i ricordi brutti su `other` perdono forza (non spariscono).
+static func vent(mind: NpcMind, other: StringName) -> void:
+	for m in mind.memory.about(other):
+		if m.emotional_weight < 0.0:
+			m.salience *= VENT
+	mind.memory.version += 1

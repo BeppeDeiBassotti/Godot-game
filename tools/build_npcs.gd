@@ -166,6 +166,21 @@ static func auto_goal(id: StringName, label: String, steps: Array[GoalStep], dea
 	return g
 
 
+## Quello che ogni abitante fa per via dei rapporti (docs/schede/07_ricordi_e_scelte.md):
+## ricambia la visita a chi gli è stato vicino e, se è impulsivo, va a dirne quattro
+## a chi non sopporta. Il luogo della visita lo dice la voce d'agenda (casa dell'altro).
+static func social(d: NpcDefinition) -> void:
+	d.actions.append(act(T, &"visita", "Passare a trovare qualcuno", &"parlare", &"", 0.75, 0.0, {&"socialita": 15.0, &"scopo": 8.0}, [], []))
+	var thanks := _daily(step("Passare da {chi}", &"visita", 0.75, 15.0, 19.0, 0.75))
+	thanks.at_about_home = true
+	d.goals.append(auto_goal(&"ricambiare", "Ricambiare {chi}", [thanks], 4, 0.5,
+		{"remembers_verb": &"comforted", "remembers_me": true, "cooldown_days": 7, "about_mood": 6.0, "about_verb": &"visited", "reward_mood": 8.0, "fail_mood": -4.0}))
+	var row := _daily(step("Dirne quattro a {chi}", &"visita", 0.5, 10.0, 19.0, 0.5))
+	row.at_about_home = true
+	d.goals.append(auto_goal(&"dirlo_in_faccia", "Dirlo in faccia a {chi}", [row], 3, 0.6,
+		{"resents_below": -25.0, "min_trait": &"impulsivity", "min_trait_value": 55.0, "cooldown_days": 5, "about_mood": -6.0, "about_verb": &"told_off", "vents": true, "reward_mood": 6.0, "fail_mood": -4.0}))
+
+
 ## Un favore che il giocatore può chiedere: se l'NPC dice di sì diventa un suo
 ## obiettivo, e quello che dà l'ultimo passo lo tiene da parte per il giocatore.
 static func favour(id: StringName, label: String, ask: String, steps: Array[GoalStep], deadline_days: int, min_rapport: float = 8.0) -> GoalDefinition:
@@ -337,6 +352,7 @@ func rosa() -> NpcDefinition:
 		["occupato", "Un attimo che servo, poi sono tutta sua."],
 	])
 	_look(d, Color(0.92, 0.74, 0.62), Color(0.62, 0.2, 0.22), Color(0.25, 0.22, 0.28), Color(0.55, 0.52, 0.5), 0.95)
+	social(d)
 	return d
 
 
@@ -388,6 +404,7 @@ func don_livio() -> NpcDefinition:
 		["occupato", "Mi scusi, ho la messa. Venga anche lei, se vuole."],
 	])
 	_look(d, Color(0.86, 0.7, 0.6), Color(0.1, 0.1, 0.12), Color(0.1, 0.1, 0.12), Color(0.85, 0.85, 0.85), 1.02)
+	social(d)
 	return d
 
 
@@ -427,6 +444,7 @@ func giulia() -> NpcDefinition:
 		["occupato", "Scusi, sono in riunione. Cioè, sto mandando una mail."],
 	])
 	_look(d, Color(0.9, 0.75, 0.64), Color(0.24, 0.42, 0.6), Color(0.2, 0.22, 0.3), Color(0.32, 0.2, 0.12), 0.97)
+	social(d)
 	return d
 
 
@@ -468,6 +486,7 @@ func ottavio() -> NpcDefinition:
 		["occupato", "Shh. Le bestie."],
 	])
 	_look(d, Color(0.8, 0.62, 0.5), Color(0.45, 0.36, 0.22), Color(0.3, 0.3, 0.26), Color(0.15, 0.12, 0.1), 1.08)
+	social(d)
 	return d
 
 
@@ -480,7 +499,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 			n.value = 95.0  # la partita comincia al mattino: si è appena alzato
 	var keep: Array[NpcAction] = []
 	for a in d.actions:
-		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna"]:
+		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita"]:
 			continue
 		if a.id == &"dormire":
 			a.target_place = &""
@@ -529,6 +548,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.8, GIOVEDI),
 		bedtime(22.25),
 	]
+	social(d)
 	return d
 
 

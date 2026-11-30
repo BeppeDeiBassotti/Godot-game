@@ -9,6 +9,8 @@ extends RefCounted
 const CHECK_HOURS := 0.5
 ## Un ricordo conta come innesco per queste ore di gioco.
 const FRESH_HOURS := 48.0
+## Peso del ricordo che resta all'altro, per punto di about_mood (10 di umore = 40).
+const ABOUT_WEIGHT := 4.0
 
 
 ## Da chiamare a ogni tick: fa nascere al massimo un obiettivo. Lo restituisce, o null.
@@ -59,6 +61,12 @@ static func _conditions(def: GoalDefinition, mind: NpcMind, ctx: WorldContext) -
 			return null
 		if m.subject != mind.npc_id:
 			about = m.subject
+	if def.resents_below < 0.0:
+		var people: Array[StringName] = []
+		people.assign(ctx.npc_places.keys())
+		about = MindMemory.most_resented(mind, people, def.resents_below)
+		if about == &"":
+			return null
 	if def.sees_sad_below > 0.0:
 		about = _sad_neighbour(def, mind, ctx)
 		if about == &"":
@@ -69,7 +77,8 @@ static func _conditions(def: GoalDefinition, mind: NpcMind, ctx: WorldContext) -
 static func _fresh_memory(def: GoalDefinition, mind: NpcMind, now: float) -> Memory:
 	for m in mind.memory.memories:
 		if m.verb == def.remembers_verb and now - m.game_time <= FRESH_HOURS \
-				and (def.remembers_object == &"" or m.object == def.remembers_object):
+				and (def.remembers_object == &"" or m.object == def.remembers_object) \
+				and (not def.remembers_me or (m.object == mind.npc_id and m.subject != mind.npc_id)):
 			return m
 	return null
 
@@ -87,18 +96,18 @@ static func _sad_neighbour(def: GoalDefinition, mind: NpcMind, ctx: WorldContext
 	return worst
 
 
-## Un obiettivo riuscito che riguardava qualcuno gli fa bene: umore, affetto e il
-## ricordo che gli sono stati vicino. Lo chiama chi ha in mano tutte le menti (WorldState).
+## Un obiettivo riuscito che riguardava qualcuno gli lascia il segno: umore, affetto e
+## il ricordo (def.about_verb: gli sono stati vicino, o gliene hanno dette quattro). Lo chiama chi ha in mano tutte le menti (WorldState).
 static func comfort(def: GoalDefinition, goal: Goal, doer: StringName, other: NpcMind, now: float) -> void:
 	if other == null or def == null or def.about_mood == 0.0 or goal.about == &"":
 		return
 	other.agent.add_mood(def.about_mood)
 	other.relationship_with(doer).affection = minf(other.relationship_with(doer).affection + def.about_mood * 0.5, 100.0)
 	var m := Memory.new()
-	m.id = StringName("%s_comforted_%s_%d" % [doer, other.npc_id, int(now / 24.0) + 1])
+	m.id = StringName("%s_%s_%s_%d" % [doer, def.about_verb, other.npc_id, int(now / 24.0) + 1])
 	m.subject = doer
-	m.verb = &"comforted"
+	m.verb = def.about_verb
 	m.object = other.npc_id
 	m.game_time = now
-	m.emotional_weight = 40.0
+	m.emotional_weight = def.about_mood * ABOUT_WEIGHT
 	other.memory.add(m)

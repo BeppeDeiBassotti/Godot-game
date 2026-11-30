@@ -413,3 +413,79 @@ func test_real_goals_use_actions_the_npc_has() -> void:
 		for g in def.goals:
 			for s in g.steps:
 				assert_true(known.has(s.action_id), "%s, \"%s\": il passo \"%s\" usa un'azione che ha" % [id, g.label, s.label])
+
+
+# --- Obiettivi che nascono dai rapporti (scheda 7, M3) ---------------------------
+
+func _villager(id: StringName) -> NpcMind:
+	return NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
+
+
+func _village_ctx() -> WorldContext:
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.day = 3
+	ctx.hour = 9.0
+	for id: StringName in [&"ernesto", &"rosa", &"giulia", &"ottavio", &"don_livio"]:
+		ctx.npc_places[id] = &""
+	return ctx
+
+
+func test_the_impulsive_go_and_tell_off_who_they_resent_the_calm_do_not() -> void:
+	var ctx := _village_ctx()
+	for id: StringName in [&"giulia", &"ernesto"]:
+		var mind := _villager(id)
+		var wrong := Memory.new()
+		wrong.subject = &"rosa"
+		wrong.verb = &"stole_from"
+		wrong.object = id
+		wrong.emotional_weight = -60.0
+		wrong.game_time = ctx.total_hours()
+		mind.memory.add(wrong)
+		mind.relationship_with(&"rosa").adjust_lasting(-60.0, 0.0)
+		for other: StringName in mind.goals.definitions.keys():
+			if other != &"dirlo_in_faccia":
+				mind.goals.definitions.erase(other)  # qui si guarda solo questo innesco
+		var born := GoalTriggers.spawn(mind, ctx)
+		if mind.personality.impulsivity >= 55.0:
+			assert_not_null(born, "%s è impulsiva: ci va" % id)
+			assert_eq(born.goal_id, &"dirlo_in_faccia")
+			assert_eq(born.about, &"rosa")
+		else:
+			assert_true(born == null, "%s è posato: se la tiene" % id)
+
+
+func test_telling_off_leaves_a_mark_on_both() -> void:
+	var giulia := _villager(&"giulia")
+	var rosa := _villager(&"rosa")
+	var def: GoalDefinition = giulia.goals.definitions[&"dirlo_in_faccia"]
+	var g := giulia.give_goal(def, 3)
+	g.about = &"rosa"
+	var before := rosa.regard_for(&"giulia")
+	GoalTriggers.comfort(def, g, &"giulia", rosa, 60.0)
+	assert_true(rosa.regard_for(&"giulia") < before - 5.0, "a Rosa non è piaciuto")
+	assert_true(rosa.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"told_off" and m.subject == &"giulia"))
+
+
+func test_a_visit_is_returned_once() -> void:
+	var ctx := _village_ctx()
+	var ottavio := _villager(&"ottavio")
+	assert_true(GoalTriggers.spawn(ottavio, ctx) == null or ottavio.goals.find(&"ricambiare") == null, "senza motivo non va a trovare nessuno")
+	var livio := _villager(&"don_livio")
+	var visit: GoalDefinition = livio.goals.definitions[&"stare_vicino"]
+	var g := livio.give_goal(visit, 3)
+	g.about = &"ottavio"
+	GoalTriggers.comfort(visit, g, &"don_livio", ottavio, ctx.total_hours())
+	ottavio.goals.next_trigger_check = 0.0
+	var back := GoalTriggers.spawn(ottavio, ctx)
+	assert_not_null(back, "don Livio gli è stato vicino: vuole ricambiare")
+	assert_eq(back.goal_id, &"ricambiare")
+	assert_eq(back.about, &"don_livio")
+	# la visita ricambiata lascia a don Livio un ricordo diverso: lui non ricambia a sua volta
+	var def: GoalDefinition = ottavio.goals.definitions[&"ricambiare"]
+	GoalTriggers.comfort(def, back, &"ottavio", livio, ctx.total_hours())
+	assert_true(livio.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"visited"))
+	livio.goals.goals.clear()
+	livio.goals.next_trigger_check = 0.0
+	var again := GoalTriggers.spawn(livio, ctx)
+	assert_true(again == null or again.goal_id != &"ricambiare", "niente ping-pong")

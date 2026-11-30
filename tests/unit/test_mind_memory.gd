@@ -191,3 +191,48 @@ func test_fresh_judgement_is_recomputed_only_when_memories_change() -> void:
 	assert_eq(MindMemory.fresh(mind, &"rosa"), before, "tra un cambiamento e l'altro vale il conto già fatto")
 	MindMemory.fade(mind, 1.0)
 	assert_true(MindMemory.fresh(mind, &"rosa") > before, "al tick dopo si rifà")
+
+
+# --- M3: ricordi che diventano abitudini e obiettivi -----------------------------
+
+func _at(m: Memory, place: StringName) -> Memory:
+	m.place = place
+	return m
+
+
+func test_a_place_with_a_bad_memory_is_avoided_while_it_lasts() -> void:
+	var ctx := _ctx()
+	var drink := NpcAction.new()
+	drink.target_tag = &"acqua"
+	mind.memory.add(_at(_fact(LockRules.SOMEONE, &"stole_from", &"ernesto", -60.0), &"fontana"))
+	assert_true(MindMemory.dread(mind, &"fontana") > 0.9)
+	assert_eq(drink.choose_target(mind, ctx), &"fontanella", "lì l'hanno derubato: va all'altra")
+	_days(12.0)
+	assert_eq(drink.choose_target(mind, ctx), &"fontana", "quando l'ha dimenticato ci torna")
+
+
+func test_he_stays_on_guard_for_days_after_a_break_in() -> void:
+	mind.home_place = &"casa_ernesto"
+	mind.household = Household.new()
+	MindMemory.fade(mind, 1.0)
+	assert_false(mind.household.is_cautious())
+	mind.memory.add(_at(_fact(LockRules.SOMEONE, &"forced_lock", &"porta", -40.0), &"casa_ernesto"))
+	mind.memory.add(_at(_fact(LockRules.SOMEONE, &"forced_lock", &"porta_rosa", -40.0), &"casa_rosa"))
+	for day in 2:
+		for i in 24:
+			MindMemory.fade(mind, 1.0)
+			mind.household.cool_down(1.0)
+		assert_true(mind.household.is_cautious(), "giorno %d: tiene ancora chiuso" % (day + 1))
+	for i in 24 * 6:
+		MindMemory.fade(mind, 1.0)
+		mind.household.cool_down(1.0)
+	assert_false(mind.household.is_cautious(), "dopo una settimana si è tranquillizzato")
+
+
+func test_telling_them_off_halves_the_grudge() -> void:
+	_wrong(&"rosa")
+	var before := MindMemory.fresh(mind, &"rosa")
+	assert_eq(MindMemory.most_resented(mind, [&"ernesto", &"rosa", &"giulia"] as Array[StringName], -25.0), &"rosa")
+	MindMemory.vent(mind, &"rosa")
+	assert_almost(MindMemory.fresh(mind, &"rosa"), before * MindMemory.VENT, 0.01)
+	assert_eq(MindMemory.most_resented(mind, [&"rosa", &"giulia"] as Array[StringName], -25.0), &"", "sfogato, non ce l'ha più abbastanza")
