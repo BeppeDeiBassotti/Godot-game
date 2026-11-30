@@ -15,7 +15,7 @@ Fuori da questa scheda, per decisione dell'utente: espressioni del viso e nuvole
 - Porti a don Livio la candela che gli mancava. Il giorno dopo passa lui a trovarti in piazza, e se gli chiedi un favore lo fa più volentieri.
 - Ottavio trova la porta della stalla forzata. Per una settimana torna dal pascolo un'ora prima e chiude a chiave.
 - Dopo un mese Ernesto non ricorda più l'insulto, ma gli è rimasto che "quello lì non mi è mai piaciuto".
-- In F3, nella scheda dell'NPC: "pensa di te: −18 (l'hai insultato, 2 giorni fa)".
+- In F3, nella scheda dell'NPC: "di te: stima −18 = affetto 6 −24 per i ricordi (il forestiero ha insultato Ernesto)".
 
 Il giocatore può **rimediare**: chiedere scusa, fare un regalo, fare un favore. Quanto basta dipende dal carattere.
 
@@ -85,7 +85,7 @@ Secondo `docs/ARCHITETTURA.md`: tutto in `sim/`, salvabile, senza nodi.
 | Dialogo | `sim/dialogue/` (scuse, motivo del rifiuto) | situazioni di frasario facoltative con battuta di ripiego |
 | F3 | `ui/npc_card.gd` | "pensa di X: valore (motivo, quando)" |
 
-Punto da sistemare nella prima PR: oggi alcuni fatti toccano **subito** affetto e fiducia (insulto, furto visto) **e** lasciano un ricordo con peso. Con il giudizio fresco conterebbero due volte. Regola nuova: un fatto lascia il ricordo, e il rapporto di fondo si muove solo con il residuo o con i gesti che durano (regali, favori, confidenze).
+Tre strati, non un doppio conteggio: oggi alcuni fatti toccano **subito** affetto e fiducia (insulto, furto visto), ma quel colpo torna verso la base in poche ore: è la rabbia del momento. Il giudizio fresco viene dal ricordo e dura giorni. Il residuo resta. Quali verbi giudicano chi li ha fatti lo dice una tabella sola (`MindMemory.JUDGED`): "ha lasciato perdere la legna" fa pena, non antipatia.
 
 ---
 

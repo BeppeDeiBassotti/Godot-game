@@ -44,7 +44,10 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var memory := recent_memory(mind, names)
 	if memory != "":
 		lines.append("  ricorda: " + memory)
-	lines.append("  di te: %s (affetto %.0f · fiducia %.0f · sospetto %.0f)" % [opinion(mind), mind.affection_for(AgentState.PLAYER_ID), mind.trust_for(AgentState.PLAYER_ID), _suspicion(mind)])
+	lines.append("  di te: %s (stima %.0f = affetto %.0f %s · fiducia %.0f · sospetto %.0f)" % [opinion(mind), mind.regard_for(AgentState.PLAYER_ID), mind.affection_for(AgentState.PLAYER_ID), _fresh(mind, AgentState.PLAYER_ID, names), mind.trust_for(AgentState.PLAYER_ID), _suspicion(mind)])
+	for other in MindMemory.judged_people(mind):
+		if other != AgentState.PLAYER_ID:
+			lines.append("  di %s: stima %.0f = affetto %.0f %s" % [MemoryText.name_of(other, names), mind.regard_for(other), mind.affection_for(other), _fresh(mind, other, names)])
 	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
 	var hostility := mind.hostility_toward(AgentState.PLAYER_ID)
 	if aw != null or hostility != Hostility.Level.NONE:
@@ -106,7 +109,7 @@ static func recent_memory(mind: NpcMind, names: Dictionary) -> String:
 
 
 static func opinion(mind: NpcMind) -> String:
-	var a := mind.affection_for(AgentState.PLAYER_ID)
+	var a := mind.regard_for(AgentState.PLAYER_ID)
 	if mind.hostility_toward(AgentState.PLAYER_ID) != Hostility.Level.NONE or a < -30.0:
 		return "non ti sopporta"
 	if a < -5.0:
@@ -122,6 +125,15 @@ static func opinion(mind: NpcMind) -> String:
 static func bar(value: float) -> String:
 	var full := clampi(roundi(value / 100.0 * BAR_LEN), 0, BAR_LEN)
 	return "█".repeat(full) + "░".repeat(BAR_LEN - full)
+
+
+## Il giudizio fresco su qualcuno e il ricordo da cui viene: "-24 per i ricordi (il
+## forestiero ha insultato Ernesto)". Senza ricordi che pesano: "+0".
+static func _fresh(mind: NpcMind, other: StringName, names: Dictionary) -> String:
+	var why := MindMemory.reasons(mind, other)
+	if why.is_empty():
+		return "+0"
+	return "%+.0f per i ricordi (%s)" % [MindMemory.fresh(mind, other), MemoryText.describe(why[0], names)]
 
 
 static func _suspicion(mind: NpcMind) -> float:
