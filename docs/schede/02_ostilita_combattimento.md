@@ -1,0 +1,215 @@
+# Scheda 2 — Ostilità a gradi e combattimento
+
+Stato: **proposta** (30/11/2026). Dipende dalla scheda 1 (offese e allerta) per le reazioni.
+
+## In breve
+
+- **Due tasti**: sinistro attacca, destro para. Vale per mani nude, attrezzi e lame.
+- **Armi da fuoco quasi letali**: un colpo al busto ti lascia a terra e muori dissanguato se nessuno ti cura; **testa e cuore uccidono subito**. Non si parano.
+- **Corpo a corpo più lento e leggibile**: ogni fendente ha una breve preparazione, così parare ha senso.
+- **Giocatore e NPC usano le stesse regole** e la stessa salute (`AgentCondition`, che esiste già per i funghi).
+- **L'ostilità resta a gradi**: la maggior parte delle liti finisce con una minaccia, uno spintone o una fuga. Si arriva alle armi di rado, e il paese se lo ricorda.
+
+Nota: il GDD metteva il combattimento "fuori, probabilmente mai". L'utente l'ha poi chiesto: va aggiornata la sezione "Scope" del GDD online.
+
+## Cosa c'è già
+
+| Pezzo | Dove | Cosa manca |
+| --- | --- | --- |
+| Salute 0..100, effetti a tempo, morte, risveglio | `AgentCondition` in `AgentState.condition` | danni da colpi, ferite |
+| Numeri delle armi | `WeaponData` (`data/armi/*.tres`) | preparazione del colpo, parata |
+| Caricatore e ricarica | `FirearmState` | |
+| Il giocatore colpisce | `actors/player/hands.gd` → `take_hit(damage, point, dir, item_id)` sul bersaglio | sta nel giocatore: gli NPC non possono usarlo |
+| Chi incassa | solo `Animal.take_hit()` e `world/bersaglio.gd` | i personaggi |
+| Gradi di ostilità | `Hostility.Level`: tranquillo, sospettoso, avverte, ostile, in fuga | "ostile" oggi vuol dire solo seguire e minacciare |
+
+## 1. Salute, zone del corpo e ferite
+
+### Unica porta dei danni (R6)
+
+```gdscript
+# actors/character/character.gd  (vale per giocatore e NPC)
+func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, attacker_id: StringName = &"") -> void
+```
+
+Il corpo fa solo geometria: trasforma `point` in coordinate locali, chiede la zona, controlla se si stava parando, poi passa tutto a regole pure:
+
+```gdscript
+# sim/combat/combat_rules.gd
+enum Zone { HEAD, HEART, TORSO, ARM, LEG }
+## La zona dal punto d'impatto (altezza e lato rispetto al corpo, in piedi o accovacciato).
+static func zone_at(local_point: Vector3, body_height: float) -> Zone
+## Cosa succede: danno finale, ferite da aggiungere, se è morte immediata o svenimento.
+static func resolve(weapon: WeaponData, zone: Zone, blocking: Block, target: AgentCondition, rng: RandomNumberGenerator) -> HitResult
+```
+
+Niente collisioni separate per ogni parte del corpo, all'inizio: basta il punto d'impatto sulla capsula. Il **cuore** è una piccola zona al centro-sinistra del petto, la **testa** tutto ciò che sta sopra il collo. Si possono aggiungere collisioni vere più avanti senza cambiare le regole.
+
+`HitResult` viene applicato da `AgentCondition.apply_hit(result, now)`. La riga "Un personaggio viene colpito → `Character.take_hit()`" va aggiunta alla tabella R6 di `docs/ARCHITETTURA.md`. `Animal.take_hit()` prende lo stesso quinto argomento.
+
+### Tabella dei danni (numeri di partenza)
+
+| Arma | Testa | Cuore | Busto | Braccio | Gamba |
+| --- | --- | --- | --- | --- | --- |
+| **Fuoco** (pistola, palla) | morte | morte | 75 + emorragia grave | 40 + lascia cadere ciò che tiene | 45 + zoppica |
+| **Fucile da caccia** (per pallino) | morte se ≥ 2 pallini, altrimenti 60 | come testa | 18 a pallino + emorragia | 10 a pallino | 10 a pallino |
+| **Lama** (coltello, accetta) | danno × 2 | danno × 2,5 | danno × 1 + emorragia lieve | × 0,6 | × 0,6 + zoppica |
+| **Contundente** (bastone, attrezzi) | × 2, può stordire | × 1 | × 1 | × 0,6 | × 0,6 |
+| **Mani nude** | 8, può stordire | 5 | 5 | 3 | 3 |
+
+"Quasi letale" in pratica: con 100 di salute, un colpo di pistola al busto ti lascia a 25 con un'**emorragia grave** che toglie circa 25 punti l'ora. Hai un'ora di gioco (un minuto reale) per fermarla. Due colpi al busto uccidono.
+
+### Ferite
+
+Si riusa il sistema di effetti a tempo che `AgentCondition` ha già per gli avvelenamenti (`add_effect`):
+
+| Effetto | Cosa fa | Come passa |
+| --- | --- | --- |
+| `&"emorragia_lieve"` | −5 salute l'ora | da sola in 6 ore, o con una benda |
+| `&"emorragia_grave"` | −25 salute l'ora | solo con una benda o l'aiuto di qualcuno |
+| `&"zoppo"` | niente corsa né salto, cammina al 60% | 2 giorni |
+| `&"stordito"` | a terra, non vede e non sente | 1–3 ore |
+
+Le cure (bende, chi sa curare) sono oggetti e attività normali: `ItemDefinition` con tag `&"benda"` e un'attività `curare`. Il contenuto (chi in paese sa curare) è del thread della lore.
+
+### Svenire o morire
+
+- Armi **contundenti e mani nude** non uccidono: a salute 0 il bersaglio **sviene** (`stordito`) e si risveglia con 15 di salute, ricordando chi è stato. Così una rissa non diventa un omicidio per sbaglio.
+- **Lame e armi da fuoco** uccidono a salute 0, o subito a testa e cuore.
+
+### Morte: unica porta
+
+```gdscript
+# autoload/world_state.gd
+func kill(agent_id: StringName, cause: StringName, killer_id: StringName = &"") -> void
+```
+
+Fa in ordine: segna `AgentCondition.cause_of_death`; ferma i tick della mente; chiama `report_offense(killer, &"kill", ...)` per i testimoni; emette `agent_died`. Il corpo dell'NPC cade e diventa un **oggetto del mondo**: le tasche si aprono come un contenitore (già possibile con `open_container`) e si può trascinare (scheda 3).
+
+Gli altri NPC si accorgono **dell'assenza** anche senza aver visto niente: chi aveva un'abitudine con il morto (la visita, la messa, il bicchiere all'osteria) trova il posto vuoto, e dopo un giorno nasce il fatto "X non si vede da ieri". Chi trova il corpo va in allarme (scheda 1).
+
+**Domanda aperta per l'utente: la morte degli NPC è permanente?** La scheda funziona in tutti e tre i casi, cambia una sola funzione:
+
+| Opzione | Cosa succede | Pro | Contro |
+| --- | --- | --- | --- |
+| **A. Permanente** | Chi muore non torna | Ogni arma pesa davvero | Con 5 NPC, ogni morte toglie un quinto del gioco |
+| **B. Permanente con rete di sicurezza** (consigliata) | A salute 0 l'NPC è **moribondo** a terra per qualche ora: muore solo se lo finisci, se è stato colpito a testa o cuore, o se nessuno lo soccorre. Chi lo trova lo porta a casa e lui sopravvive, ricordando tutto | La morte resta definitiva ma è una scelta, non un incidente; un sopravvissuto che sa chi è stato è materiale ottimo per le voci | Un po' più di lavoro |
+| **C. Non permanente** | Gli NPC "muoiono" e tornano dopo qualche giorno (ospedale a valle) | Nessun contenuto perso | Le armi non fanno paura a nessuno; stona col tono |
+
+Per il **giocatore** resta quello che già succede con i funghi mortali: ci si risveglia malconci (`AgentCondition.revive()`), giorni dopo, con il paese che nel frattempo è andato avanti.
+
+## 2. Attaccare e parare
+
+### Le azioni vanno in `Character` (R3)
+
+Oggi il colpo è scritto in `hands.gd`, che è del giocatore. Si sposta la parte di gioco in `Character`:
+
+```gdscript
+func attack() -> bool          # usa ciò che è in mano principale; mani nude se vuota
+func set_blocking(on: bool) -> void
+```
+
+`hands.gd` resta la **presentazione** in prima persona (animazione delle mani, rinculo, bossoli) e chiama `player.attack()`. Gli NPC chiamano la stessa funzione. I raggi dei colpi restano nel corpo; i numeri e gli esiti stanno in `CombatRules`.
+
+### Tasti
+
+| Tasto | Azione | Nome nell'`InputMap` |
+| --- | --- | --- |
+| Mouse sinistro | attacca / spara | `attack` (c'è già) |
+| Mouse destro (tenuto) | para; con un'arma da fuoco: prende la mira | `block` (nuovo) |
+| R | ricarica | `reload` (c'è già) |
+
+### Il fendente
+
+Tre tempi, letti da `WeaponData` (campi nuovi `windup`, `recover`):
+
+1. **Preparazione** (0,25–0,5 s secondo l'arma): l'arma si alza, si vede e si sente. È il momento per parare o scansarsi.
+2. **Colpo**: un raggio corto davanti (`reach`). Colpisce il primo corpo.
+3. **Recupero** (`fire_interval`): non si può riattaccare né parare bene.
+
+Le armi da fuoco non hanno preparazione: il loro limite sono le munizioni, la ricarica, il rumore e le conseguenze.
+
+### La parata
+
+- Vale solo contro il **corpo a corpo** e solo **davanti** (entro 60° da dove guardi).
+- Riduce il danno di una quota che dipende da cosa hai in mano (`WeaponData.block`, nuovo): mani nude 50%, bastone o accetta 80%, niente in mano contro una lama: ti tagli lo stesso un po'.
+- **Parata a tempo**: se alzi la guardia negli ultimi 0,2 s prima del colpo, il danno è zero e l'attaccante resta scoperto più a lungo.
+- Parare e attaccare consumano **fiato** (`AgentCondition.stamina`, nuovo, 0..100, si ricarica in pochi secondi se stai fermo). Senza fiato la guardia si rompe. Anche correre lo consuma: scappare e combattere pescano dalla stessa riserva.
+- Mentre pari cammini piano.
+
+```gdscript
+# in CombatRules
+static func block_result(defender_weapon: WeaponData, attacker_weapon: WeaponData, angle_deg: float, raised_for: float, stamina: float) -> Block
+```
+
+Tutto in secondi reali passati come argomento: nessun orologio dentro `sim/` (R11).
+
+## 3. Ostilità a gradi
+
+I gradi di oggi restano; se ne aggiunge **uno** in cima.
+
+| Grado | Cosa fa l'NPC | Come si scende |
+| --- | --- | --- |
+| Tranquillo | la sua vita | |
+| Sospettoso | ti guarda, ti segue con gli occhi | col tempo (24 h) |
+| Avverte | ti parla contro, ti dice di andartene o ridare la roba | obbedisci, o col tempo (12 h) |
+| Ostile | ti viene addosso, ti **spintona** fuori, non ti parla | te ne vai, o col tempo (6 h) |
+| **Aggredisce** (nuovo) | ti colpisce con quello che ha | sei a terra, sei scappato lontano, è ferito e ha paura |
+| In fuga | scappa gridando, cerca gente | 3 h |
+
+Chi sceglie il grado è `Hostility.reaction_to(offense, ...)` della scheda 1. Si arriva ad "Aggredisce" solo per offese gravi (aggressione, sparo, uccisione, serratura forzata in casa con il padrone dentro) o per recidiva, e solo se il carattere lo regge.
+
+**Combatto o scappo?** Una funzione pura in più:
+
+```gdscript
+# sim/combat/threat.gd
+## Da −1 (terrore) a +1 (sicuro di vincere): la mia arma contro la tua, la mia salute, quanta gente amica ho vicino.
+static func confidence(me: AgentState, other: AgentState, allies_near: int, my_personality: Personality) -> float
+```
+
+- Un'**arma da fuoco puntata** fa crollare la fiducia in sé di quasi tutti: chi non è armato a sua volta passa a "In fuga", o si ferma con le mani alzate se non ha dove scappare.
+- Sotto il 30% di salute chiunque prova a scappare.
+- Chi scappa va verso il luogo con più gente (di solito la piazza o l'osteria) e racconta: è già così per i furti.
+
+**Calmare le acque** (senza dialoghi, che sono di un altro thread): rimettere l'arma in tasca abbassa subito di un grado chi non è ancora stato colpito; uscire da casa sua ferma lo spintone; il tempo fa il resto. Il thread dei dialoghi può aggiungere le scuse sopra `Hostility`, senza toccare queste regole.
+
+### Come combatte un NPC
+
+La **decisione** (grado, combatto o scappo, con cosa) è in `sim/`. L'**esecuzione** è una piccola macchina a stati nel corpo (`actors/npc/npc.gd`, accanto a `_react_to_player`): avvicinati → prepara → colpisci → recupera; para con una probabilità che dipende dal carattere quando vede una preparazione; arretra se ferito.
+
+Usa ciò che ha in inventario: se ha un'arma la impugna (`Character.equip()`), altrimenti mani nude o l'attrezzo che sta usando. Chi possiede armi è contenuto (`starting_items` nei `.tres`), non codice.
+
+Gli NPC possono essere ostili **tra loro** con le stesse regole: per ora si fermano a "Ostile" (liti, spintoni), l'aggressione tra NPC si accende solo da storylet.
+
+## Rumore e conseguenze
+
+- Ogni sparo chiama `WorldState.make_noise()` con un raggio che copre il paese: tutti vanno in allerta, chi è vicino sa da dove veniva.
+- Un colpo visto è un'offesa (`assault`, `shoot`, `kill`) con testimoni, ricordo e voce (scheda 1).
+- Estrarre un'arma davanti a qualcuno è già un'offesa (`draw_weapon`), più grave in casa d'altri e all'osteria.
+- Una ferita si vede: chi ti incontra zoppo o insanguinato lo ricorda.
+
+## Modalità debug (F3)
+
+Salute, fiato e ferite di ogni personaggio; ultimo colpo (zona, danno, parato o no); grado di ostilità e "fiducia in sé" di ogni NPC verso di te.
+
+## Test
+
+- `test_combat_rules.gd`: zona dal punto; tabella dei danni; testa e cuore con arma da fuoco = morte; contundente a zero = svenuto, non morto.
+- `test_block.gd`: davanti/dietro, a tempo, senza fiato, arma contro mani nude.
+- `test_wounds.gd`: l'emorragia grave uccide in ore di gioco se non curata; la benda la ferma.
+- `test_threat.gd`: disarmato contro pistola scappa; Giulia e Don Livio reagiscono in modo diverso alla stessa offesa.
+- `test_death.gd`: `kill()` ferma la mente, lascia le tasche, fa nascere il fatto dell'assenza dopo un giorno.
+
+## Come si spezza in PR
+
+| PR | Contenuto | Dipende da |
+| --- | --- | --- |
+| C1 | `Character.take_hit()`, `CombatRules` (zone, danni), ferite, svenimento, `WorldState.kill()`, corpo a terra con le tasche. Le armi che il giocatore ha già funzionano sugli NPC | A2 (offese) |
+| C2 | `Character.attack()` / `set_blocking()`, preparazione del colpo, parata, fiato, tasto destro, mani in prima persona | C1 |
+| C3 | Grado "Aggredisce", `Threat.confidence()`, NPC che combattono, scappano, si arrendono | C2, A3 (allerta) |
+| C4 | Assenza notata, corpo trovato, cure e bende, moribondo e soccorso (se si sceglie l'opzione B) | C3, L3 (trascinare) |
+
+## Da decidere più avanti (non blocca)
+
+- Salute del giocatore a schermo: una barra, o solo effetti sulla vista come per i funghi (coerente con "mostrare, non misurare")? Proposta: solo effetti, più la barra nel pannello F3.
+- Il giocatore svenuto o "morto" dove si risveglia? Proposta: a casa sua, o in canonica se Don Livio non gli è ostile.
