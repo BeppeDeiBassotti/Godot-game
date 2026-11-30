@@ -72,6 +72,9 @@ var last_player_talk: float = -1.0
 ## dovuto a una chiacchierata; -1 = mai (vedi PlayerTalk.gain_affection()).
 var last_player_affection_gain: float = -1.0
 var recent_lines: Array[StringName] = []
+## Cosa ha già detto al giocatore, per argomento (vedi DialogueTopic):
+## topic_id -> {"level": 0..3, "asks": volte che è stato chiesto, "lied": bool}
+var topic_progress: Dictionary = {}
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non
@@ -109,6 +112,21 @@ func affection_for(other_id: StringName) -> float:
 func trust_for(other_id: StringName) -> float:
 	var r: Relationship = relationships.get(other_id)
 	return r.trust if r != null else 0.0
+
+
+## Il segreto con questo id, o null.
+func secret(secret_id: StringName) -> Secret:
+	for s in secrets:
+		if s.id == secret_id:
+			return s
+	return null
+
+
+## Lo stato di un argomento col giocatore (creato vuoto la prima volta).
+func topic_state(topic_id: StringName) -> Dictionary:
+	if not topic_progress.has(topic_id):
+		topic_progress[topic_id] = {"level": 0, "asks": 0, "lied": false}
+	return topic_progress[topic_id]
 
 
 ## Quanto si è accorto di `other_id` (creato se non c'è: si chiama solo quando lo percepisce).
