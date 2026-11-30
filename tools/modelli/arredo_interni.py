@@ -143,6 +143,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	tavolata(extra, col, mid + s * 0.4, -0.3)
 	if kind != "stalla":
 		stufa(extra, col, s * (xi - 0.4), -zi + 0.4, st.h_ground - 0.2)
+		house.stufa = (s * (xi - 0.4), -zi + 0.4)
 	sink_x = mid - s * 0.5
 	lavello(extra, col, sink_x, -zi, facing=1)
 	punti["acqua"] = (sink_x, 0.0, -zi + 1.0)
