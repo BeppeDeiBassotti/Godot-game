@@ -54,6 +54,7 @@ func test_hearsay_counts_less_and_depends_on_who_tells() -> void:
 	var heard := MindMemory.fresh(mind, &"giulia")
 	assert_true(heard < 0.0 and heard > seen * 0.5, "sentito dire pesa meno di metà: %.1f contro %.1f" % [heard, seen])
 	mind.relationship_with(&"ottavio").adjust(0.0, -80.0)
+	MindMemory.fade(mind, 0.01)  # il conto si rifà al tick dopo
 	assert_true(MindMemory.fresh(mind, &"giulia") > heard, "e ancora meno se non crede a chi lo racconta")
 
 
@@ -107,3 +108,86 @@ func test_character_decides_how_fast_a_grudge_fades() -> void:
 		left.append(MindMemory.contribution(mind, mind.memory.memories[0]))
 		assert_almost(mind.memory.memories[1].salience, 1.0 - MemoryStore.SALIENCE_DECAY_PER_HOUR * 72.0 / 2.6, 0.01, "i ricordi belli sbiadiscono uguale per tutti")
 	assert_true(left[0] < left[1], "chi rimugina dopo tre giorni ce l'ha ancora di più: %.1f contro %.1f" % [left[0], left[1]])
+
+
+# --- M2: la stima nelle scelte ---------------------------------------------------
+
+func _ctx() -> WorldContext:
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	for id: StringName in [&"fontana", &"fontanella", &"osteria"]:
+		var p := PlaceInfo.new()
+		p.id = id
+		p.tags = [&"acqua"] as Array[StringName]
+		ctx.places[id] = p
+	(ctx.places[&"fontana"] as PlaceInfo).position = Vector3(10.0, 0.0, 0.0)
+	(ctx.places[&"fontanella"] as PlaceInfo).position = Vector3(25.0, 0.0, 0.0)
+	(ctx.places[&"osteria"] as PlaceInfo).position = Vector3(200.0, 0.0, 0.0)
+	ctx.npc_positions[&"ernesto"] = Vector3.ZERO
+	ctx.npc_places[&"ernesto"] = &""
+	return ctx
+
+
+func _wrong(by: StringName) -> void:
+	mind.memory.add(_fact(by, &"stole_from", &"ernesto", -60.0))
+
+
+func test_company_is_spoiled_by_someone_he_resents() -> void:
+	var both: Array[StringName] = [&"rosa", &"giulia"]
+	assert_eq(MindMemory.company(mind, []), 0.0)
+	assert_eq(MindMemory.company(mind, both), 1.0, "senza rancori la compagnia è compagnia")
+	_wrong(&"rosa")
+	var spoiled := MindMemory.company(mind, both)
+	assert_true(spoiled < 0.8 and spoiled > 0.0, "con Rosa al tavolo gli va meno: %.2f" % spoiled)
+	assert_eq(MindMemory.company(mind, [&"giulia"] as Array[StringName]), 1.0)
+
+
+func test_he_does_not_start_a_chat_with_someone_he_resents() -> void:
+	_wrong(&"rosa")
+	var rng := seeded_rng()
+	for i in 20:
+		assert_eq(MindMemory.pick_partner(mind, [&"rosa", &"giulia"] as Array[StringName], rng), &"giulia")
+	assert_eq(MindMemory.pick_partner(mind, [&"rosa"] as Array[StringName], rng), &"", "piuttosto sta zitto")
+	mind.relationship_with(&"ottavio").adjust_lasting(60.0, 0.0)
+	var friend := 0
+	for i in 200:
+		if MindMemory.pick_partner(mind, [&"ottavio", &"giulia"] as Array[StringName], rng) == &"ottavio":
+			friend += 1
+	assert_true(friend > 120, "e parla più spesso con l'amico: %d su 200" % friend)
+
+
+func test_he_drinks_elsewhere_when_someone_he_resents_is_at_the_fountain() -> void:
+	var ctx := _ctx()
+	var drink := NpcAction.new()
+	drink.target_tag = &"acqua"
+	assert_eq(drink.choose_target(mind, ctx), &"fontana", "di solito va alla più vicina")
+	ctx.player_place = &"fontana"
+	assert_eq(drink.choose_target(mind, ctx), &"fontana", "uno sconosciuto non lo disturba")
+	_wrong(&"player")
+	assert_eq(drink.choose_target(mind, ctx), &"fontanella", "ma se ce l'ha con lui va a quella dopo")
+	ctx.places.erase(&"fontanella")
+	assert_eq(drink.choose_target(mind, ctx), &"fontana", "non fa duecento metri per evitarlo")
+	ctx.player_place = &""
+	ctx.npc_places[&"player_altrove"] = &"osteria"
+	assert_eq(drink.choose_target(mind, ctx), &"fontana")
+
+
+func test_only_the_impulsive_skip_a_commitment_to_avoid_someone() -> void:
+	var ctx := _ctx()
+	ctx.npc_places[&"rosa"] = &"osteria"
+	_wrong(&"rosa")
+	assert_eq(MindMemory.will_to_attend(mind, ctx, &"osteria"), 1.0, "chi è posato ci va lo stesso")
+	mind.personality.impulsivity = 80.0
+	assert_eq(MindMemory.will_to_attend(mind, ctx, &"osteria"), 0.0, "l'impulsivo no")
+	assert_eq(MindMemory.will_to_attend(mind, ctx, &"fontana"), 1.0, "dove lei non c'è va")
+	ctx.npc_places[&"ernesto"] = &"osteria"
+	assert_eq(MindMemory.will_to_attend(mind, ctx, &"osteria"), 1.0, "se è già lì non scappa a metà")
+
+
+func test_fresh_judgement_is_recomputed_only_when_memories_change() -> void:
+	_wrong(&"rosa")
+	var before := MindMemory.fresh(mind, &"rosa")
+	mind.memory.memories[0].salience = 0.1  # ritocco di nascosto, senza passare da add/decay
+	assert_eq(MindMemory.fresh(mind, &"rosa"), before, "tra un cambiamento e l'altro vale il conto già fatto")
+	MindMemory.fade(mind, 1.0)
+	assert_true(MindMemory.fresh(mind, &"rosa") > before, "al tick dopo si rifà")
