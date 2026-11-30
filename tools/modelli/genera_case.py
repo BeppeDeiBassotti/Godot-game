@@ -36,33 +36,177 @@ def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool
 	col.box(mn, mx, "pietra")
 
 
-def banco(m: Mesh, col: Mesh, x: float, z: float) -> None:
-	"""Banco da intaglio con un ciocco e qualche scheggia."""
+def banco(m: Mesh, col: Mesh, x: float, z: float) -> tuple:
+	"""Banco da intaglio con un ciocco, le statuine finite e le schegge per terra.
+	Restituisce la postazione "intagliare" davanti al banco (si guarda verso −Z)."""
 	m.box((x - 0.8, 0.75, z - 0.3), (x + 0.8, 0.85, z + 0.3), "legno_chiaro")
 	for dx in (-0.7, 0.62):
 		for dz in (-0.22, 0.14):
 			m.box((x + dx, 0, z + dz), (x + dx + 0.08, 0.75, z + dz + 0.08), "legno")
 	m.prism_y((x + 1.3, 0, z), 0.25, 7, 0.0, 0.5, by_normal("ceppi", "legno"))
 	m.box((x - 0.3, 0.85, z - 0.05), (x - 0.05, 0.95, z + 0.05), "ceppi")
+	# coltellino accanto al pezzo da intagliare
+	m.box((x + 0.02, 0.85, z + 0.08), (x + 0.12, 0.87, z + 0.1), "manico_rosso")
+	m.box((x + 0.12, 0.85, z + 0.085), (x + 0.2, 0.86, z + 0.095), "acciaio")
+	# statuine finite in fila sul retro del banco: capre, un omino, un cane
+	for k, (dx, hgt, tint) in enumerate([(-0.65, 0.16, "legno_chiaro"), (-0.5, 0.22, "legno"), (-0.36, 0.13, "legno_chiaro"), (0.35, 0.19, "noce"), (0.5, 0.14, "legno_chiaro"), (0.64, 0.24, "legno")]):
+		cx, cz = x + dx, z - 0.2
+		m.lathe([(0.0, 0.0), (0.04, 0.0), (0.035, hgt * 0.65), (0.0, hgt * 0.65)], 6, tint, center=(cx, 0.85, cz), rot=k)
+		m.prism_y((cx, 0, cz), 0.028, 6, 0.85 + hgt * 0.65, 0.85 + hgt, tint, rot=k)
+	# schegge e trucioli sotto il banco
+	for k in range(7):
+		a = k * 2.3
+		px, pz = x - 0.4 + 0.12 * k, z + 0.1 + 0.15 * math.sin(a)
+		m.obox((px, 0.01, pz), (math.cos(a), 0, math.sin(a)), (-math.sin(a), 0, math.cos(a)), 0.12, 0.03, 0.01, "legno_chiaro")
 	col.box((x - 0.8, 0, z - 0.3), (x + 0.8, 0.85, z + 0.3), "pietra")
+	return ("intagliare", x, 0.0, z + 0.7, 0.0)
 
 
-def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float) -> None:
-	"""Orto recintato: terra, file di ortaggi e steccato."""
-	m.box((x0, 0, z0), (x1, 0.12, z1), "terra")
-	z = z0 + 0.4
-	while z < z1 - 0.3:
-		x = x0 + 0.3
-		while x < x1 - 0.2:
-			m.prism_y((x, 0, z), 0.16, 5, 0.12, 0.32, by_normal("erba", "erba_scura"))
-			x += 0.45
-		z += 0.6
-	for (ax, az, bx, bz) in [(x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)]:
+def ceppo(m: Mesh, col: Mesh, x: float, z: float, facing: tuple[float, float]) -> tuple:
+	"""Ceppo per spaccare la legna con l'accetta piantata e i pezzi spaccati intorno.
+	`facing` è la direzione (x, z) verso cui guarda chi spacca: la postazione sta dietro."""
+	m.prism_y((x, 0, z), 0.3, 8, 0.0, 0.45, by_normal("ceppi", "corteccia"))
+	col.box((x - 0.28, 0, z - 0.28), (x + 0.28, 0.45, z + 0.28), "legno")
+	# accetta piantata di sbieco
+	m.obox((x + 0.05, 0.6, z), (0.45, 1, 0), (0, 0, 1), 0.45, 0.035, 0.035, "legno_chiaro")
+	m.obox((x - 0.03, 0.48, z), (1, -0.2, 0), (0, 0, 1), 0.16, 0.1, 0.02, "acciaio")
+	# pezzi già spaccati
+	for k, (dx, dz, a) in enumerate([(0.55, 0.2, 0.3), (0.62, -0.25, 1.4), (-0.5, 0.45, 2.2), (0.4, 0.55, 0.9)]):
+		m.prism_y((x + dx, 0, z + dz), 0.09, 3, 0.0, 0.35 if k % 2 else 0.3, by_normal("ceppi", "corteccia"), rot=a)
+	fx, fz = facing
+	n = math.hypot(fx, fz)
+	fx, fz = fx / n, fz / n
+	# yaw 0 = guarda verso −Z: direzione (−sin yaw, −cos yaw)
+	return ("spaccare_legna", x - fx * 0.8, 0.0, z - fz * 0.8, math.atan2(-fx, -fz))
+
+
+def portatile(m: Mesh, x: float, y: float, z: float, toward: tuple[float, float]) -> None:
+	"""Portatile aperto sul tavolo; `toward` è la direzione (x, z) in cui guarda chi lo usa."""
+	fx, fz = toward
+	px, pz = -fz, fx  # di lato
+	m.obox((x, y + 0.01, z), (px, 0, pz), (fx, 0, fz), 0.32, 0.22, 0.02, "acciaio_scuro")
+	m.obox((x + fx * 0.11, y + 0.12, z + fz * 0.11), (px, 0, pz), (fx * 0.25, 1, fz * 0.25), 0.32, 0.22, 0.015, "acciaio_scuro")
+	m.obox((x + fx * 0.1, y + 0.12, z + fz * 0.1), (px, 0, pz), (fx * 0.25, 1, fz * 0.25), 0.28, 0.18, 0.012, "pannello")
+
+
+def macchina_fotografica(m: Mesh, x: float, y: float, z: float, toward: tuple[float, float]) -> None:
+	"""Reflex nera con l'obiettivo puntato verso `toward` (x, z)."""
+	fx, fz = toward
+	px, pz = -fz, fx
+	m.obox((x, y + 0.05, z), (px, 0, pz), (0, 1, 0), 0.14, 0.09, 0.07, "nero")
+	m.obox((x - fx * 0.0, y + 0.11, z), (px, 0, pz), (0, 1, 0), 0.05, 0.03, 0.05, "nero")
+	m.obox((x + fx * 0.06, y + 0.05, z + fz * 0.06), (px, 0, pz), (0, 1, 0), 0.06, 0.06, 0.06, "acciaio_scuro")
+
+
+def treppiede(m: Mesh, col: Mesh, x: float, z: float, toward: tuple[float, float]) -> tuple:
+	"""Treppiede con la macchina fotografica puntata verso `toward`; postazione "fotografare" dietro."""
+	fx, fz = toward
+	n = math.hypot(fx, fz)
+	fx, fz = fx / n, fz / n
+	top = 1.35
+	for k in range(3):
+		a = k * math.tau / 3 + 0.4
+		fxl, fzl = x + 0.32 * math.cos(a), z + 0.32 * math.sin(a)
+		m.obox(((x + fxl) / 2, top / 2, (z + fzl) / 2), (fxl - x, -top, fzl - z), (-math.sin(a), 0, math.cos(a)), math.hypot(0.32, top), 0.025, 0.025, "acciaio_scuro")
+	macchina_fotografica(m, x, top, z, (fx, fz))
+	col.box((x - 0.15, 0, z - 0.15), (x + 0.15, top, z + 0.15), "legno")
+	return ("fotografare", x - fx * 0.55, 0.0, z - fz * 0.55, math.atan2(-fx, -fz))
+
+
+def libro(m: Mesh, x: float, y: float, z: float, rot: float, cover: str = "nero", w: float = 0.14, d: float = 0.2, h: float = 0.035, ribbon: bool = False) -> None:
+	"""Libro chiuso appoggiato in piano (breviario se nero col segnalibro rosso)."""
+	u = (math.cos(rot), 0, math.sin(rot))
+	v = (-math.sin(rot), 0, math.cos(rot))
+	m.obox((x, y + h / 2, z), u, (0, 1, 0), w, h, d, cover)
+	m.obox((x + u[0] * 0.006, y + h / 2, z + u[2] * 0.006), u, (0, 1, 0), w - 0.006, h * 0.7, d + 0.002, "crema")
+	if ribbon:
+		m.obox((x + v[0] * (d / 2 + 0.03), y + 0.003, z + v[2] * (d / 2 + 0.03)), u, v, 0.012, 0.06, 0.004, "rosso_scuri")
+
+
+def seat_front(seat: tuple, dist: float) -> tuple[float, float, tuple[float, float]]:
+	"""Punto davanti a un posto a sedere (x, y, z, yaw) e la direzione in cui guarda."""
+	sx, _sy, sz, yaw = seat
+	fx, fz = -math.sin(yaw), -math.cos(yaw)
+	return sx + fx * dist, sz + fz * dist, (fx, fz)
+
+
+def zappa(m: Mesh, x: float, z: float, lean_x: float) -> None:
+	"""Zappa appoggiata (il manico pende di lean_x verso +X o −X)."""
+	top = (x + lean_x, 1.15, z)
+	mid = ((x + top[0]) / 2, 0.6, z)
+	length = math.hypot(lean_x, 1.15)
+	m.obox(mid, (lean_x, 1.15, 0), (0, 0, 1), length, 0.04, 0.04, "legno_chiaro")
+	m.obox((x, 0.08, z), (0, 1, 0), (0, 0, 1), 0.16, 0.2, 0.025, "ferro")
+
+
+def innaffiatoio(m: Mesh, x: float, y: float, z: float) -> None:
+	"""Annaffiatoio di latta col beccuccio lungo verso +X."""
+	m.lathe([(0.0, 0.0), (0.12, 0.0), (0.11, 0.24), (0.0, 0.24)], 8, "acciaio", center=(x, y, z))
+	m.obox((x + 0.2, y + 0.2, z), (1, 1.1, 0), (0, 0, 1), 0.3, 0.03, 0.03, "acciaio")
+	m.prism_y((x + 0.31, 0, z), 0.04, 6, y + 0.3, y + 0.34, "acciaio_scuro")
+	m.obox((x - 0.03, y + 0.3, z), (1, 0, 0), (0, 1, 0), 0.2, 0.08, 0.02, "acciaio_scuro")
+
+
+def ortaggi(m: Mesh, x0: float, x1: float, z: float, y: float, kind: int) -> None:
+	"""Una fila di ortaggi lungo X: 0 cavoli, 1 insalata, 2 pomodori sui tutori, 3 carote."""
+	step = (0.42, 0.3, 0.5, 0.22)[kind]
+	x = x0 + step / 2
+	while x < x1 - step / 3:
+		if kind == 0:
+			m.prism_y((x, 0, z), 0.15, 6, y, y + 0.12, "verde_cavolo", rot=x)
+			m.prism_y((x, 0, z), 0.09, 6, y + 0.12, y + 0.2, "verde_cavolo", rot=x + 0.5)
+		elif kind == 1:
+			m.prism_y((x, 0, z), 0.1, 5, y, y + 0.1, by_normal("verde_foglia", "erba"), rot=x)
+		elif kind == 2:
+			m.box((x - 0.015, y, z - 0.015), (x + 0.015, y + 0.9, z + 0.015), "legno_chiaro")
+			m.prism_y((x, 0, z), 0.12, 5, y + 0.1, y + 0.7, "erba_scura", rot=x)
+			for k, hy in enumerate((0.35, 0.55)):
+				dx = 0.1 if k % 2 == 0 else -0.09
+				m.prism_y((x + dx, 0, z + 0.06), 0.045, 6, y + hy, y + hy + 0.08, "pomodoro")
+		else:
+			m.prism_y((x, 0, z), 0.05, 4, y, y + 0.16, "verde_foglia", rot=x)
+		x += step
+
+
+def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float, gate: str = "x0") -> list:
+	"""Orto recintato con aiuole rialzate lungo X e vialetti in mezzo; il cancelletto è
+	sul lato `gate` ("x0" o "x1"), dove un vialetto di traverso porta a tutti gli altri.
+	Restituisce le postazioni "zappare" (tipo, x, y, z, yaw): una per vialetto,
+	davanti all'aiuola che sta verso −Z."""
+	m.box((x0, 0, z0), (x1, 0.03, z1), "terra")
+	cross = 0.8
+	bx0, bx1 = (x0 + cross, x1 - 0.25) if gate == "x0" else (x0 + 0.25, x1 - cross)
+	margin, path = 0.15, 0.7
+	avail = (z1 - z0) - 2 * margin
+	n = max(1, int((avail + path) / (0.9 + path)))
+	bed = (avail - path * (n - 1)) / n
+	stations = []
+	for i in range(n):
+		a = z0 + margin + i * (bed + path)
+		b = a + bed
+		# cornice di assi e terra smossa
+		m.box((bx0, 0.03, a), (bx1, 0.24, b), by_normal("terra", "legno_vecchio"))
+		col.box((bx0, 0, a), (bx1, 0.24, b), "pietra")
+		for j in range(2 if bed > 0.7 else 1):
+			zz = a + bed * (j + 1) / (3 if bed > 0.7 else 2)
+			ortaggi(m, bx0 + 0.05, bx1 - 0.05, zz, 0.24, (i * 2 + j) % 4)
+		if i > 0:
+			stations.append(("zappare", (bx0 + bx1) / 2, 0.0, a - path / 2, 0.0))
+	# steccato con il cancelletto (un varco) a metà del lato del cancello
+	gx = x0 if gate == "x0" else x1
+	gz0, gz1 = (z0 + z1) / 2 - 0.5, (z0 + z1) / 2 + 0.5
+	sides = [(x0, z0, x1, z0), (x0, z1, x1, z1)]
+	for sx in (x0, x1):
+		if sx == gx:
+			sides += [(sx, z0, sx, gz0), (sx, gz1, sx, z1)]
+		else:
+			sides.append((sx, z0, sx, z1))
+	for (ax, az, bx, bz) in sides:
 		length = math.hypot(bx - ax, bz - az)
-		n = max(2, int(length / 0.5))
-		for i in range(n + 1):
-			px = ax + (bx - ax) * i / n
-			pz = az + (bz - az) * i / n
+		k = max(1, int(length / 0.5))
+		for i in range(k + 1):
+			px = ax + (bx - ax) * i / k
+			pz = az + (bz - az) * i / k
 			m.box((px - 0.03, 0, pz - 0.03), (px + 0.03, 0.8, pz + 0.03), "legno_vecchio")
 		if az == bz:
 			m.box((ax, 0.6, az - 0.02), (bx, 0.66, az + 0.02), "legno_vecchio")
@@ -70,6 +214,15 @@ def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float) -> None
 		else:
 			m.box((ax - 0.02, 0.6, az), (ax + 0.02, 0.66, bz), "legno_vecchio")
 			col.box((ax - 0.03, 0, az), (ax + 0.03, 0.8, bz), "pietra")
+	# cancelletto spalancato, ripiegato contro lo steccato dalla parte di fuori
+	inward = 1 if gate == "x0" else -1
+	ox = gx - inward * 0.06
+	m.box((min(ox, ox - inward * 0.03), 0.1, gz0 - 0.95), (max(ox, ox - inward * 0.03), 0.75, gz0 - 0.05), "legno_vecchio")
+	# attrezzi: zappa contro lo steccato in fondo, annaffiatoio vicino al cancello
+	far = x1 if gate == "x0" else x0
+	zappa(m, far - inward * 0.18, z0 + 0.6, inward * 0.12)
+	innaffiatoio(m, gx + inward * 0.4, 0.03, z0 + margin + 0.25)
+	return stations
 
 
 def gerani(m: Mesh, x0: float, x1: float, y: float, z: float) -> None:
@@ -282,8 +435,11 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	h.punti = arreda_casa(h, extra, col, "casa")
 	cantina_ernesto(h, extra, col)
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
-	banco(extra, col, -1.0, st.depth / 2 + 1.6)
-	orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
+	post = h.punti.setdefault("postazioni", [])
+	# il ceppo davanti alla catasta: si spacca guardando verso la legnaia (+X)
+	post.append(ceppo(extra, col, -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
+	post.append(banco(extra, col, -1.0, st.depth / 2 + 1.6))
+	post += orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
 	return h, extra, col
 
 
@@ -329,6 +485,19 @@ def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 	# panchina di pietra accanto alla porta
 	extra.box((1.0, 0, st.depth / 2 + 0.1), (2.4, 0.45, st.depth / 2 + 0.5), "pietra_chiara")
 	col.box((1.0, 0, st.depth / 2 + 0.1), (2.4, 0.45, st.depth / 2 + 0.5), "pietra")
+	post = h.punti.setdefault("postazioni", [])
+	# il breviario sulla panchina: don Livio legge seduto al sole, guardando la piazza
+	libro(extra, 2.15, 0.45, st.depth / 2 + 0.3, 0.2, "nero", ribbon=True)
+	post.append(("leggere", 1.6, 0.0, st.depth / 2 + 0.3, math.pi))
+	# e in casa, a tavola: breviario aperto davanti al primo posto e una pila di libri
+	seat = h.punti["sedili"][0]
+	bx, bz, d = seat_front(seat, 0.45)
+	libro(extra, bx, 0.78, bz, 0.0, "rosso_scuri", w=0.2, d=0.28, h=0.03)
+	for k, cover in enumerate(("legno_scuro", "verde_scuri", "nero")):
+		libro(extra, bx + d[0] * 0.15 - d[1] * 0.42, 0.78 + k * 0.04, bz + d[1] * 0.15 + d[0] * 0.42, 0.15 * k, cover, w=0.16, d=0.23, h=0.04)
+	post.append(("leggere", *seat))
+	# l'orto della canonica, dietro casa (il cancelletto verso la finestra sul retro)
+	post += orto(extra, col, -st.width / 2 + 0.3, -st.depth / 2 - 4.4, 0.6, -st.depth / 2 - 1.2, gate="x1")
 	return h, extra, col
 
 
@@ -347,6 +516,16 @@ def casa_giulia() -> tuple[House, Mesh, Mesh]:
 	rastrelliere_fieno(extra, h)
 	pannello_solare(extra, h)
 	antenna(extra, h)
+	post = h.punti.setdefault("postazioni", [])
+	# a tavola: il portatile davanti al primo posto, la macchina fotografica accanto
+	seat = h.punti["sedili"][0]
+	lx, lz, d = seat_front(seat, 0.42)
+	portatile(extra, lx, 0.78, lz, d)
+	macchina_fotografica(extra, lx - d[1] * 0.32, 0.78, lz + d[0] * 0.32, d)
+	libro(extra, lx + d[1] * 0.3, 0.78, lz - d[0] * 0.3, 0.3, "azzurro", w=0.12, d=0.17, h=0.015)
+	post.append(("scrivere", *seat))
+	# dietro casa il treppiede puntato verso le montagne (−Z)
+	post.append(treppiede(extra, col, -1.8, -st.depth / 2 - 2.6, (0.0, -1.0)))
 	return h, extra, col
 
 
@@ -430,7 +609,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	# il tavolo del giovedì: partita a carte già iniziata
 	tavolo_carte(extra, 3.0, 1.5)
 	# cucina sul fondo, a sinistra del bancone
-	cucina = fornello(extra, col, -0.9, 0.2, -zi)
+	cucina = fornello(extra, col, -1.2, -0.1, -zi)  # tra fornello e bancone si passa (0,8 m)
 	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
 	h.stufa = (-xi + 0.4, -zi + 0.4)
 	# insegna sopra la porta, con le corna del cervo
@@ -532,10 +711,11 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	# presbiterio: gradino, altare, candele e croce
 	extra.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
 	col.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
-	extra.box((-0.9, 0.2, -zi + 0.6), (0.9, 1.15, -zi + 1.3), by_normal("bianco", "pietra_chiara"))
-	col.box((-0.9, 0.2, -zi + 0.6), (0.9, 1.15, -zi + 1.3), "pietra")
+	# altare staccato dal muro: dietro deve passarci il prete (1 m)
+	extra.box((-0.9, 0.2, -zi + 1.0), (0.9, 1.15, -zi + 1.7), by_normal("bianco", "pietra_chiara"))
+	col.box((-0.9, 0.2, -zi + 1.0), (0.9, 1.15, -zi + 1.7), "pietra")
 	for x in (-0.6, 0.6):
-		extra.prism_y((x, 0, -zi + 0.95), 0.04, 6, 1.15, 1.45, "crema")
+		extra.prism_y((x, 0, -zi + 1.35), 0.04, 6, 1.15, 1.45, "crema")
 	extra.box((-0.06, 2.0, -zi), (0.06, 3.8, -zi + 0.06), "legno_scuro")
 	extra.box((-0.5, 3.1, -zi), (0.5, 3.22, -zi + 0.06), "legno_scuro")
 	# banchi ai due lati della navata, con i posti a sedere rivolti all'altare (−Z)
@@ -565,7 +745,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 		"dentro": (0.0, 0.0, 0.5),
 		"sedili": sedili,
 		"postazioni": [
-			("altare", 0.0, 0.2, -zi + 0.3, math.pi),  # dietro l'altare, rivolto ai banchi
+			("altare", 0.0, 0.2, -zi + 0.5, math.pi),  # dietro l'altare, rivolto ai banchi
 			("campana", rx + 0.45, 0.0, bz, math.pi / 2),  # davanti alla corda, rivolto alla torre
 		],
 	}
