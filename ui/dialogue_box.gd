@@ -22,6 +22,12 @@ var player: Node3D
 var _choices: Array[DialogueOption] = []
 var _learned_shown := 0
 var _typing := false
+## Borbottio (sim/audio/babble_voice.gd): sillabe già pronte per la voce di chi parla.
+var _babble_bank: Array[AudioStreamWAV] = []
+var _babble_gap := 0.0
+var _babble_wait := 0.0
+var _babble_rng := RandomNumberGenerator.new()
+var _babble_player: AudioStreamPlayer
 
 @onready var root: Control = $Root
 @onready var name_label: Label = $Root/Panel/Margin/VBox/Nome
@@ -44,6 +50,10 @@ static func open_for(p_npc: Node3D, p_player: Node) -> void:
 func _ready() -> void:
 	add_to_group(&"dialogue_box")
 	root.visible = false
+	_babble_player = AudioStreamPlayer.new()
+	_babble_player.bus = &"Voci" if AudioServer.get_bus_index(&"Voci") >= 0 else &"Master"
+	_babble_player.volume_db = -8.0
+	add_child(_babble_player)
 
 
 func is_open() -> bool:
@@ -64,6 +74,7 @@ func start(p_npc: Node3D, p_player: Node3D) -> void:
 	npc.begin_conversation(player)
 	name_label.text = mind.display_name
 	root.visible = true
+	_prepare_babble(mind)
 	_show_line()
 
 
@@ -110,6 +121,7 @@ func _process(delta: float) -> void:
 	if _typing:
 		var total := line_label.get_total_character_count()
 		line_label.visible_characters = mini(total, line_label.visible_characters + maxi(1, int(type_speed * delta)))
+		_babble(delta)
 		if line_label.visible_characters >= total:
 			_finish_typing()
 
@@ -191,6 +203,39 @@ func _show_choices() -> void:
 		_learned_shown = session.learned.size()
 		hint = "Hai scoperto qualcosa di nuovo  ·  " + hint
 	hint_label.text = hint
+
+
+## Prepara poche sillabe con il timbro di chi parla (altezza e velocità per
+## NPC, spostate dall'umore). Costa pochissimo: qualche millisecondo a dialogo.
+func _prepare_babble(mind: NpcMind) -> void:
+	var height: float = npc.definition.height_scale if "definition" in npc and npc.definition != null else 1.0
+	var voice := BabbleVoice.for_speaker(mind.npc_id, height, mind.satisfaction)
+	_babble_gap = voice.gap_seconds()
+	_babble_rng.seed = hash(String(mind.npc_id))
+	_babble_bank.clear()
+	for i in BabbleVoice.BANK_SIZE:
+		var wav := AudioStreamWAV.new()
+		wav.format = AudioStreamWAV.FORMAT_16_BITS
+		wav.mix_rate = BabbleVoice.MIX_RATE
+		wav.data = BabbleVoice.to_pcm16(voice.syllable(_babble_rng))
+		_babble_bank.append(wav)
+
+
+## Una sillaba ogni tanto mentre compaiono le lettere (non sugli spazi e la punteggiatura).
+func _babble(delta: float) -> void:
+	_babble_wait -= delta
+	if _babble_bank.is_empty() or _babble_wait > 0.0:
+		return
+	var i := line_label.visible_characters - 1
+	if i < 0 or i >= line_label.text.length():
+		return
+	var ch := line_label.text[i]
+	if ch == " " or ".,;:!?«»…-'\"".contains(ch):
+		return
+	_babble_player.stream = _babble_bank[_babble_rng.randi() % _babble_bank.size()]
+	_babble_player.pitch_scale = _babble_rng.randf_range(0.95, 1.06)
+	_babble_player.play()
+	_babble_wait = _babble_gap * BabbleVoice.CHARS_PER_SYLLABLE * 0.7
 
 
 func _report_facts() -> void:
