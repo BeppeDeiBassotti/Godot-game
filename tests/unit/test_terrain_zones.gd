@@ -60,5 +60,5 @@ func test_real_valley_data() -> void:
 	assert_eq(z.zone_at(Vector3(48, 0, 0)), &"torrente", "il torrente passa 48 m a est")
 	assert_true(z.is_pasture(Vector3(-62, 0, 62)), "pascolo della cascina")
 	assert_eq(z.zone_at(Vector3(-20, 0, 120)), &"bassa", "fondovalle a sud")
-	assert_eq(z.zone_at(Vector3(-100, 0, 60)), &"media", "primo versante")
+	assert_eq(z.zone_at(Vector3(-115, 0, 60)), &"media", "primo versante")
 	assert_eq(z.zone_at(Vector3(150, 0, -100)), &"alta", "versante alto")

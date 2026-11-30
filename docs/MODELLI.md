@@ -56,7 +56,7 @@ Dentro ogni casa `tools/modelli/arredo_interni.py` mette tavolo e panche, stufa,
 
 `tools/modelli/genera_paesaggio.py` crea in `assets/modelli/paesaggio/`:
 
-- `terreno.glb`: la valle, 1 × 1 km. Un torrente (nodo `Torrente`, acqua azzurra in un solco largo 5 m) scende lungo tutto il fondovalle 48 m a est della strada. Il paese sta in una conca piatta (raggio 45 m), i versanti salgono subito fino a 200–300 m con roccia e neve in cima. Una strada arriva da sud e una riparte verso nord lungo il fondovalle (per ora non portano da nessuna parte). Contiene anche la piazza lastricata. La logica è in `tools/modelli/terreno.py` (rumore deterministico: stesso seme, stessa valle). Il nodo `Terreno-col` ha la collisione esatta, quindi ci si cammina sopra.
+- `terreno.glb`: la valle, 1 × 1 km. Un torrente (nodo `Torrente`, acqua azzurra in un solco largo 5 m) scende lungo tutto il fondovalle 48 m a est della strada. Il paese sta in una conca piatta (raggio 45 m), i versanti salgono subito fino a 200–300 m con roccia e neve in cima. Una strada arriva da sud e una riparte verso nord lungo il fondovalle (per ora non portano da nessuna parte). Contiene anche la piazza lastricata. La logica è in `tools/modelli/terreno.py` (rumore deterministico: stesso seme, stessa valle). Attorno al paese i versanti sono a **pianori**: gradini di 5 m con una scarpata ripida tra l'uno e l'altro (svaniscono oltre 190–290 m dal centro, così le cime restano naturali). I punti dove serve terreno piatto (cascina, miniera, fermata) sono in `FLATS`. **Sentieri** di terra a tornanti (`_paths()`, larghi 2,4 m, pendenza al massimo 13%) salgono da un pianoro all'altro e uno va dritto alla cascina; dove passano la scarpata diventa rampa, il torrente un guado e non ci crescono alberi. `tests/unit/test_buildings_grounded.gd` controlla che nessun edificio o arredo resti sospeso sopra il terreno: se spostando qualcosa fallisce, aggiungi un pianoro in `FLATS`. Il nodo `Terreno-col` ha la collisione esatta, quindi ci si cammina sopra.
 - `montagne.glb`: cime innevate di sfondo, tra 1 e 1,6 km.
 - alberi: `abete_alto` e `abete_basso` (abete rosso), `abete_medio` (abete bianco), `larice` (giallo d'autunno), `betulla`, `faggio`, `castagno` (con i ricci), `quercia`, `pioppo` (lungo il torrente).
 - cascina: `cascina` (stalla di pietra con le arcate, fienile, poste, mangiatoia, abbeveratoio, letamaio), `recinto_pascolo` (steccato 26 × 20 m con il cancello), `mucca`, `capra`.
@@ -141,3 +141,7 @@ Per provarli apri `res://world/anteprima_oggetti.tscn` e premi **F6**: tavoli co
 3. Più arredi interni: credenza, camino, sedie, il tavolo di Ernesto all'osteria.
 4. La capra Ginevra e gli oggetti della trama (la lampada con il nome inciso, lettere, chiavi).
 5. Varianti "ristrutturate" della casa della zia, legate ai lavori del giocatore.
+
+## Sfarfallii (z-fighting)
+
+`save_glb` passa ogni mesh visibile da `lowpoly.fix_coplanar()`: due facce rivolte dallo stesso lato, sullo stesso piano e sovrapposte (una tavola su un'altra, il bordo di un cartello) si disegnerebbero a caso una sopra l'altra e sfarfallerebbero. La più piccola viene spostata in avanti di 5 mm. Per i dettagli sottili (scritte, cornici) lascia comunque almeno 1–1,5 cm tra uno strato e l'altro, e tieni le `Label3D` almeno 1,5 cm davanti al pannello.

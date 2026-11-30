@@ -45,6 +45,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 
 ### Mondo
+- Attorno al paese la valle sale a pianori, gradini di 5 m con scarpate ripide, collegati da sentieri di terra a tornanti; uno porta dritto alla cascina. Torrente, zone di quota e funghi restano dove erano (`tools/modelli/terreno.py`) (PR #30).
+- La cascina e il suo recinto non sono più sospesi nel vuoto: poggiano su un pianoro, e un test controlla che nessun edificio galleggi sopra il terreno (`tests/unit/test_buildings_grounded.gd`) (PR #30).
+- Dalle cannelle della fontana cadono cubetti d'acqua (`world/getti_fontana.gd`) (PR #30).
 - Niente più cubetti verdi che galleggiano vicino ai castagni (erano i ricci, appesi nel vuoto) (PR #20).
 - Scritte sopra i personaggi più piccole (PR #20).
 - Le stufe delle case e dell'osteria si accendono con E se hai della legna (la consuma): ogni pezzo scalda per 3 ore, con la luce del fuoco e lo sportello che brilla (`world/stufa.gd`) (PR #20).
@@ -59,6 +62,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Il paese vero nella scena di gioco al posto dei blocchi grigi (`world/paese.tscn`, generata da `tools/modelli/genera_paese.py`): valle, piazza, strade, otto edifici attorno alla fontana, luoghi degli NPC dentro le case e davanti a stalla, bosco, miniera e fermata (PR #11).
 
 ### Modelli e asset
+- Meno sfarfallii: le facce sovrapposte dei modelli (panchine, cartelli, case, fioriere) vengono separate da sole quando si generano (`lowpoly.fix_coplanar`); capelli e fronte degli NPC non si compenetrano più (PR #30).
 - Ante delle porte, botola, comodino, baule, credenza, frigorifero d'epoca; 15 ricordi raccoglibili (lettere, fotografie, diari, banconote, barattolo di monete) con una storia per ogni casa (PR #19).
 - Nuovi alberi (betulla, faggio, castagno con i ricci, quercia, pioppo), cascina, recinto del pascolo, mucca e capra (PR #13).
 - Osteria "Al Cervo" con bancone e tavolate, chiesetta con campanile e banchi, ingresso della miniera, fermata della corriera; mobili dentro le case (tavolo, panche, stufa, lavello, letto, cassapanca) (PR #11).
