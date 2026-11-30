@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- Le impostazioni dei comandi (sensibilità mouse, velocità, scatto e frenata, salto, camera, campo visivo, velocità delle azioni e del testo) si regolano in gioco con F10, nella pagina "Comandi" accanto a quella "Audio". "Salva come predefiniti" le tiene per le prossime partite (`user://impostazioni_comandi.cfg`), "Ripristina originali" torna ai valori di fabbrica. Anche i volumi si salvano ora solo con quel pulsante (PR #50).
+
 ### IA NPC
 - Obiettivi, secondo pezzo: un passo può dare oggetti e averne bisogno. Ernesto fa legna nel bosco tre giorni di fila, si ritrova i ciocchi in tasca e poi li spacca; se gliene manca uno (per esempio perché glielo hai preso) torna prima nel bosco. Senza un ripiego l'obiettivo resta fermo, lui ci resta male e se lo ricorda (PR #51).
 - Rosa prepara la cena speciale del sabato: il venerdì pomeriggio ritira le provviste alla corriera, il sabato cucina lo spezzatino. L'obiettivo rinasce da solo ogni settimana (PR #51).

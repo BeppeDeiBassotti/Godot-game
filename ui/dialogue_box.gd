@@ -12,7 +12,7 @@ extends CanvasLayer
 const SCENE_PATH := "res://ui/dialogue_box.tscn"
 const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
 ## Caratteri al secondo con cui compare la battuta dell'NPC (valore in data/feeling/giocatore.tres).
-var type_speed: float = FeelParams.load_default().dialogue_type_speed
+var type_speed: float = 90.0
 ## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
 const MAX_DISTANCE := 4.0
 
@@ -66,6 +66,9 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 		return
 	npc = p_npc
 	player = p_player
+	var feel: Variant = p_player.get(&"feel")
+	if feel is FeelParams:
+		type_speed = feel.dialogue_type_speed
 	var mind: NpcMind = npc.mind
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge)
 	session.at_door = at_door
