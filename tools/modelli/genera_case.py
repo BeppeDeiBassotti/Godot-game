@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, stufa, tavolata, tavolo_carte  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
-from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
+from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
 
@@ -413,7 +413,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
 		floor_mat="cotto", upper_floor_mat="legno",
 		shutter_mat="rosso_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
-		balcony=False, stair_side=-1, door_s=0.5,
+		balcony=False, stair_side=-1, door_s=0.5, open_window=False,
 		windows={"front": 2, "back": 1, "left": 1, "right": 2},
 		upper_windows={"front": 3, "back": 2, "left": 1, "right": 1},
 	)
@@ -519,7 +519,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco", floor_mat="pietra_chiara",
 		shutter_mat=None, frame_mat="pietra_chiara", log_corners=False, quoins=True,
-		balcony=False, chimney=False, door_s=0.5,
+		balcony=False, chimney=False, door_s=0.5, open_window=False,
 	)
 	h = Chiesa(st).build()
 	extra, col = Mesh(), Mesh()
@@ -632,6 +632,8 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
 	for k, d in enumerate(house.doors):
 		save_glb(OUT / "porte" / f"{name}_{k}.glb", [("Anta", anta(d["width"], d["height"], d["mat"]), True)], "../palette.png")
+	for k, d in enumerate(house.windows):
+		save_glb(OUT / "porte" / f"{name}_finestra_{k}.glb", [("Anta", anta_finestra(d["width"], d["height"]), True)], "../palette.png")
 	if house.cellar:
 		c = house.cellar
 		save_glb(OUT / "porte" / f"{name}_cantina.glb", [("Anta", anta(c["door"]["width"], c["door"]["height"], c["door"]["mat"], rustic=True), True)], "../palette.png")
@@ -665,6 +667,22 @@ def anta(w: float, h: float, mat: str, rustic: bool = False) -> Mesh:
 	# cardini
 	for y in (0.25, h - 0.3):
 		m.box((-0.01, y, -t - 0.01), (0.12, y + 0.05, t + 0.01), "ferro")
+	return m
+
+
+def anta_finestra(w: float, h: float) -> Mesh:
+	"""Anta di una finestra apribile: telaio a croce con il vetro, cardine nell'origine,
+	verso +X e alta lungo +Y (stesse convenzioni dell'anta della porta)."""
+	m = Mesh()
+	t = 0.03
+	f = 0.05
+	for (x0, y0, x1, y1) in ((0, 0, w, f), (0, h - f, w, h), (0, 0, f, h), (w - f, 0, w, h),
+			(w / 2 - 0.025, 0, w / 2 + 0.025, h), (0, h * 0.6 - 0.025, w, h * 0.6 + 0.025)):
+		m.box((x0, y0, -t), (x1, y1, t), "legno_scuro")
+	m.box((f, f, -0.01), (w - f, h - f, 0.01), GLASS)
+	# maniglia a nottolino, dalle due parti
+	for side in (-1, 1):
+		m.box((w - 0.09, h * 0.5, min(side * t, side * (t + 0.04))), (w - 0.06, h * 0.5 + 0.1, max(side * t, side * (t + 0.04))), "ottone")
 	return m
 
 

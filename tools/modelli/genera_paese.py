@@ -241,7 +241,7 @@ def _rot_vec(th: float, v: tuple) -> tuple:
 	return (x, v[1], z)
 
 
-def porta(sc: "Scene", node_name: str, glb: str, d: dict, place: tuple, props: dict, axis=(0.0, 1.0, 0.0)) -> None:
+def porta(sc: "Scene", node_name: str, glb: str, d: dict, place: tuple, props: dict, axis=(0.0, 1.0, 0.0), script: str = "res://world/porta.gd") -> None:
 	"""Una porta (world/porta.gd) dal cardine annotato nel modello della casa.
 	place = (x, z, th) della casa; d = {"hinge", "u", "width", "height", e "open" o "n"}."""
 	hx, hz, th = place
@@ -259,7 +259,7 @@ def porta(sc: "Scene", node_name: str, glb: str, d: dict, place: tuple, props: d
 	lines = [
 		f'[node name="{node_name}" type="AnimatableBody3D" parent="Porte"]',
 		f"transform = {_tr_basis(cols, origin)}",
-		f'script = ExtResource("{sc.res("res://world/porta.gd", "Script")}")',
+		f'script = ExtResource("{sc.res(script, "Script")}")',
 		f'door_id = &"{node_name}"',
 		f"open_angle_deg = {sign * props.pop('angle', 95.0):.1f}",
 	]
@@ -320,6 +320,10 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			else:
 				props["lock_id"] = SERRATURE[name]
 			porta(sc, f"porta_{name}" + (f"_{k}" if k else ""), f"{name}_{k}", d, (x, z, th), props)
+		# finestra che si apre e si scavalca: l'ingresso alternativo (world/finestra.gd)
+		for k, d in enumerate(house.windows):
+			porta(sc, f"finestra_{name}" + (f"_{k}" if k else ""), f"{name}_finestra_{k}", d, (x, z, th),
+				{"display_name": "Finestra", "place_id": name, "npc_auto_open": False, "angle": 100.0}, script="res://world/finestra.gd")
 		if house.cellar:
 			c = house.cellar
 			porta(sc, f"cantina_{name.removeprefix('casa_')}", f"{name}_cantina", c["door"], (x, z, th),
