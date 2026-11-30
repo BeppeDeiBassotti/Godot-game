@@ -134,6 +134,10 @@ Qualsiasi nodo con un metodo `take_hit(damage, point, dir, item_id)` reagisce ai
 
 Per provarli apri `res://world/anteprima_oggetti.tscn` e premi **F6**: tavoli con tutti gli oggetti, bersagli che contano i colpi, zucche da far volare.
 
+## Oggetti di scena delle attività
+
+Lo stesso `genera_oggetti.py` crea anche gli oggetti che un NPC tiene mentre fa un'attività (`ATTIVITA`): portatile, macchina fotografica, breviario, zappa, ciocco da intagliare, mestolo, bottiglia, bicchiere, carte, forchetta, panino. Escono solo come modello, in `assets/modelli/attivita/<id>.glb`: non si raccolgono e non stanno nell'inventario. Quale oggetto per quale attività lo dice `sim/activity_props.gd` (`ActivityProps`, dall'animazione o da `NpcAction.prop`); dove si aggancia al corpo (mano principale, mano secondaria, grembo) e come sta in mano lo dice `actors/character/prop_models.gd` (`PropModels`). Accetta, coltello e secchio riusano i modelli degli oggetti raccoglibili.
+
 ## Prossimi modelli (in ordine di priorità)
 
 1. Il negozio sulla piazzetta e lo zaino (modello vero per `data/items/zaino.tres`).

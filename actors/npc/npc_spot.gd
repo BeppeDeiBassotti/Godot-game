@@ -20,12 +20,14 @@ const NEAR_SECONDS := 4.0
 ## Secondi di cammino verso il posto oltre cui lascia perdere e fa l'attività dov'è.
 const WALK_SECONDS := 45.0
 ## Animazioni che si fanno da seduti: senza postazione cercano un posto a sedere.
-const SEATED: Array[StringName] = [&"seduto", &"giocare_carte", &"leggere", &"scrivere", &"mangiare_seduto", &"bere_seduto", &"mungere"]
+const SEATED: Array[StringName] = [&"seduto", &"giocare_carte", &"leggere", &"scrivere", &"portatile", &"mangiare_seduto", &"bere_seduto", &"mungere"]
 
 ## Il sedile o la postazione presa (null = nessuna).
 var spot: Marker3D
 ## L'animazione da tenere mentre è sul posto (anche se gli si parla).
 var animation: StringName = &""
+## L'oggetto di scena dell'attività (sim/activity_props.gd), tenuto anche mentre gli si parla.
+var prop: StringName = &""
 ## Vero quando è al suo posto: seduto (fermo, senza collisione) o in piedi alla postazione.
 var settled := false
 
@@ -55,6 +57,7 @@ func use(delta: float, place: StringName, action: NpcAction, steer: Callable) ->
 	if action.station == &"" and not wants_seat:
 		return action.animation
 	animation = &"seduto_panca" if action.animation == &"seduto" else action.animation
+	prop = ActivityProps.for_action(action)
 	_action = action
 	if settled and not _body.seated and spot != null:
 		# in piedi può essersi mosso (ha aperto la porta a chi bussava, l'hanno spinto):
@@ -131,6 +134,7 @@ func release() -> void:
 	_failed = false
 	_action = null
 	animation = &""
+	prop = &""
 
 
 func _flat_distance(point: Vector3) -> float:
