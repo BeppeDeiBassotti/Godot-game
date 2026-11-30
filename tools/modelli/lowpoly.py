@@ -411,6 +411,83 @@ def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool) ->
 	return prim
 
 
+def fix_coplanar(faces: list, tol: float = 0.004, gap: float = 0.005, passes: int = 4) -> list:
+	"""Toglie lo sfarfallio (z-fighting): due facce rivolte dallo stesso lato, sullo stesso
+	piano (entro `tol`) e sovrapposte si disegnano a caso una sopra l'altra. Qui la più
+	piccola viene spostata in avanti di `gap` lungo la sua normale, così vince sempre lei
+	(es. un'asse appoggiata su un'altra, una scritta su un cartello). Si ripete qualche
+	volta: una faccia spostata può finire sul piano di una terza."""
+	for _ in range(passes):
+		faces, moved = _fix_coplanar_pass(faces, tol, gap)
+		if not moved:
+			break
+	return faces
+
+
+def _fix_coplanar_pass(faces: list, tol: float, gap: float) -> tuple:
+	info = []
+	for i, (pts, _c) in enumerate(faces):
+		n = newell(pts)
+		ln = math.sqrt(dot(n, n))
+		if ln < 1e-9:
+			continue
+		n = mul(n, 1.0 / ln)
+		info.append([i, n, dot(n, pts[0]), ln / 2.0])
+	buckets: dict = {}
+	for f in info:
+		n = f[1]
+		buckets.setdefault((round(n[0], 2), round(n[1], 2), round(n[2], 2)), []).append(f)
+	shift: dict = {}
+	for fs in buckets.values():
+		fs.sort(key=lambda f: f[2])
+		for a in range(len(fs)):
+			for b in range(a + 1, len(fs)):
+				fa, fb = fs[a], fs[b]
+				if fb[2] - fa[2] > tol:
+					break
+				if not _overlap_2d(faces[fa[0]][0], faces[fb[0]][0], fa[1]):
+					continue
+				small, big = (fa, fb) if fa[3] <= fb[3] else (fb, fa)
+				target = max(fa[2], fb[2]) + gap
+				shift[small[0]] = max(shift.get(small[0], 0.0), target - small[2])
+	out = []
+	for i, (pts, c) in enumerate(faces):
+		if i in shift:
+			n = norm(newell(pts))
+			pts = [add(p, mul(n, shift[i])) for p in pts]
+		out.append((pts, c))
+	return out, len(shift)
+
+
+def _overlap_2d(pa, pb, n) -> bool:
+	"""Le due facce (sullo stesso piano, normale n) si coprono per più di 2 mm?
+	Assi separatori sui lati dei due poligoni (convessi): due triangoli dello stesso
+	quadrato si toccano solo sul lato comune e non contano."""
+	ax = (1.0, 0.0, 0.0) if abs(n[0]) < 0.9 else (0.0, 1.0, 0.0)
+	u = norm(cross(n, ax))
+	v = cross(n, u)
+	a2 = [(dot(p, u), dot(p, v)) for p in pa]
+	b2 = [(dot(p, u), dot(p, v)) for p in pb]
+	if min(max(p[0] for p in a2), max(p[0] for p in b2)) - max(min(p[0] for p in a2), min(p[0] for p in b2)) <= 0.002:
+		return False
+	if min(max(p[1] for p in a2), max(p[1] for p in b2)) - max(min(p[1] for p in a2), min(p[1] for p in b2)) <= 0.002:
+		return False
+	for poly in (a2, b2):
+		for k in range(len(poly)):
+			x0, y0 = poly[k]
+			x1, y1 = poly[(k + 1) % len(poly)]
+			ex, ey = -(y1 - y0), x1 - x0
+			le = math.hypot(ex, ey)
+			if le < 1e-9:
+				continue
+			ex, ey = ex / le, ey / le
+			pa_ = [x * ex + y * ey for x, y in a2]
+			pb_ = [x * ex + y * ey for x, y in b2]
+			if min(max(pa_), max(pb_)) - max(min(pa_), min(pb_)) <= 0.002:
+				return False
+	return True
+
+
 def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str = "palette.png") -> None:
 	"""nodes: (nome nodo, mesh, è_visibile). I nodi non visibili sono collisioni.
 
@@ -424,8 +501,9 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 			continue
 		prims = []
 		if visible:
-			solid = [f for f in mesh.faces if f[1] != GLASS]
-			glass = [f for f in mesh.faces if f[1] == GLASS]
+			faces = fix_coplanar(mesh.faces)
+			solid = [f for f in faces if f[1] != GLASS]
+			glass = [f for f in faces if f[1] == GLASS]
 			if solid:
 				prims.append(_primitive(w, solid, 0, True))
 			if glass:

@@ -101,7 +101,7 @@ def place_trees(count: int = 3400, inner: float = VILLAGE_R, outer: float = 480.
 		x, z = math.cos(a) * r, math.sin(a) * r
 		if any(math.hypot(x - cx, z - cz) < cr for cx, cz, cr in clearings):
 			continue
-		if _near_road(x, z) or abs(x - float(T.river_x(z))) < 5.0:
+		if _near_road(x, z) or abs(x - float(T.river_x(z))) < 5.0 or float(T.path_distance(x, z)) < 3.0:
 			continue
 		zone = zone_at(x, z)
 		if zone in ("paese", "alpeggio") or rng.random() > ZONE_DENSITY.get(zone, 1.0):
