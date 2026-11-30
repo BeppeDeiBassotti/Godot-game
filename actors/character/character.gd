@@ -17,6 +17,9 @@ signal dropped(item: ItemInstance)
 signal equipped_changed(item: ItemInstance)
 ## Cambia qualcosa in uno slot qualsiasi (mano principale, mano secondaria, schiena).
 signal equipment_changed(slot: StringName, item: ItemInstance)
+## Ha incassato un colpo (`down` = è finito a terra, svenuto). Vedi CharacterCombat.
+@warning_ignore("unused_signal")
+signal got_hit(attacker_id: StringName, damage: float, down: bool)
 ## Esito di un gesto su una serratura, da mostrare a schermo (solo il giocatore lo usa).
 @warning_ignore("unused_signal")
 signal lock_message(text: String)
@@ -62,6 +65,8 @@ var wants_crouch := false
 ## Animazione dell'attività in corso quando sta fermo (es. &"intagliare"). &"" = nessuna.
 var activity: StringName = &""
 ## Oggetto di scena da tenere mentre si fa `activity` (sim/activity_props.gd), &"" = niente.
+## Oggi lo imposta solo npc.gd.
+# TODO(milestone 3): il giocatore lo userà quando farà le stesse attività degli NPC (R3).
 var activity_prop: StringName = &""
 ## Seduto su un posto (Seat): fermo, senza collisione né gravità (vedi Npc._sit()).
 var seated := false
@@ -94,6 +99,7 @@ var _capsule: CapsuleShape3D
 ## Aiutanti che tengono i gesti più lunghi fuori da questo file.
 var _lock_actions := CharacterLocks.new(self)
 var _theft_actions := CharacterTheft.new(self)
+var _combat := CharacterCombat.new(self)
 
 @onready var model: CharacterModel = get_node_or_null("Model")
 @onready var collision: CollisionShape3D = $CollisionShape3D
@@ -132,7 +138,9 @@ func _physics_process(delta: float) -> void:
 	dir.y = 0.0
 	if dir.length() > 1.0:
 		dir = dir.normalized()
-	if is_busy():
+	_combat.tick(delta)
+	var down := _combat.is_knocked_out()
+	if is_busy() or down:
 		dir = Vector3.ZERO
 	var target := dir * current_speed()
 	var accel := acceleration if dir.length() > 0.01 else braking
@@ -151,7 +159,7 @@ func _physics_process(delta: float) -> void:
 	_update_busy(delta)
 	_update_house(delta)
 	if model != null:
-		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, activity, activity_prop)
+		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, &"a_terra" if down else activity, &"" if down else activity_prop)
 
 
 # --- Azioni -----------------------------------------------------------------
@@ -159,7 +167,7 @@ func _physics_process(delta: float) -> void:
 ## Salta, se è a terra, in piedi e non sta facendo altro. `from_air` = vale
 ## anche se ha appena lasciato il bordo (tolleranza del giocatore, vedi FeelParams).
 func jump(from_air := false) -> bool:
-	if not (is_on_floor() or from_air) or is_crouching or is_busy():
+	if not (is_on_floor() or from_air) or is_crouching or is_busy() or is_knocked_out():
 		return false
 	velocity.y = jump_velocity
 	jumped.emit()
@@ -306,6 +314,29 @@ func noise_level() -> float:
 	if is_crouching:
 		return 0.2
 	return 1.0 if speed > walk_speed * 1.2 else 0.5
+
+
+# --- Colpi: le mosse stanno in CharacterCombat -----------------------------------
+
+## Tira un pugno da `origin` verso `dir`; restituisce chi ha colpito (null = a vuoto).
+## `only`: colpisce solo quel bersaglio. Regole in CombatRules.
+func punch(origin: Vector3, dir: Vector3, only: Node = null) -> Node:
+	return _combat.punch(origin, dir, only)
+
+
+func can_punch() -> bool:
+	return _combat.can_punch()
+
+
+## Unica porta dei colpi su un personaggio (R6): armi del giocatore, pugni, animali.
+## `attacker_id` = chi ha colpito (&"" se non si sa).
+func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, attacker_id: StringName = &"") -> void:
+	_combat.take_hit(damage, point, dir, item_id, attacker_id)
+
+
+## A terra, svenuto dopo una rissa (AgentCondition).
+func is_knocked_out() -> bool:
+	return _combat.is_knocked_out()
 
 
 # --- Furti: le mosse stanno in CharacterTheft -----------------------------------

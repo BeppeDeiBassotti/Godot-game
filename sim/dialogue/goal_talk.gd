@@ -6,8 +6,9 @@ extends RefCounted
 ## Un fallimento si racconta o si tace secondo il carattere: chi è riservato tace.
 ## Vedi docs/schede/06_obiettivi.md (O4).
 
-## Sotto questa socievolezza un NPC è riservato: i suoi guai se li tiene.
-const RESERVED_SOCIABILITY := 40.0
+## Sotto questa socievolezza un NPC senza tratti scritti è riservato: i suoi guai se li
+## tiene. Con i tratti decide il tratto `riservato` (CharacterTraits.is_reserved()).
+const RESERVED_SOCIABILITY := CharacterTraits.RESERVED_SOCIABILITY
 ## Con questa intesa anche un riservato si apre col giocatore.
 const OPEN_UP_RAPPORT := 40.0
 ## Intesa che serve per farsi dire lo scopo di vita (ai riservati ne serve di più).
@@ -44,7 +45,7 @@ const LINES := {
 
 
 static func is_reserved(mind: NpcMind) -> bool:
-	return mind.personality != null and mind.personality.sociability < RESERVED_SOCIABILITY
+	return CharacterTraits.is_reserved(mind.personality)
 
 
 ## Vero se un guaio suo (obiettivo fermo o fallito) non lo racconta a chi ha questa intesa con lui.
@@ -144,7 +145,7 @@ static func _give(s: DialogueSession, g: Goal, ctx: WorldContext, rng: RandomNum
 
 static func _ask_favour(s: DialogueSession, def: GoalDefinition, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var mind := s.mind
-	if s.rapport() < def.min_rapport:
+	if s.rapport() < def.min_rapport - CharacterTraits.favour_ease(s.mind.personality):
 		var why := GrudgeTalk.refusal(s, &"favore_rancore", ctx, rng)
 		return why if why != "" else _say(s, &"favore_no", ctx, rng)
 	var g := mind.give_goal(def, ctx.day)

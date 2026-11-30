@@ -14,7 +14,7 @@ extends RefCounted
 const JUDGED := {
 	&"insulted": 1.0, &"stole": 1.0, &"stole_from": 1.0, &"lied_about": 1.0,
 	&"gave": 1.0, &"comforted": 1.0, &"visited": 1.0, &"thanked": 1.0, &"made_peace": 1.0, &"kept_company": 1.0, &"stood_up": 1.0, &"turned_down": 0.5, &"badmouthed": 1.0, &"broke_promise": 1.0, &"helped": 1.0, &"made_a_scene": 0.6, &"treated": 1.0, &"suspected": 1.0, &"invites_all": 0.5, &"calmed": 1.0, &"told_off": 0.8, &"entered_home": 1.0, &"forced_lock": 1.0,
-	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5,
+	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5, &"hit": 1.0, &"knocked_out": 1.0,
 	&"missing_item": 0.6, &"took": 0.3, &"asked_about": 1.0,
 	&"reads_mail": 0.8, &"sells": 0.6, &"night_at_mine": 0.5, &"hides": 0.4,
 	&"debts": 0.3, &"talks_to_goat": 0.2,
@@ -109,7 +109,7 @@ static func judged_people(mind: NpcMind) -> Array[StringName]:
 static func forgiveness(p: Personality) -> float:
 	if p == null:
 		return 1.0
-	return lerpf(0.7, 1.4, (p.morality + p.trust + p.sociability) / 300.0)
+	return lerpf(0.7, 1.4, (p.morality + p.trust + p.sociability) / 300.0) * CharacterTraits.forgiveness_factor(p)
 
 
 ## Da chiamare a ogni tick al posto di memory.decay(): i ricordi sbiadiscono secondo il
@@ -132,6 +132,9 @@ static func _worth(mind: NpcMind, m: Memory) -> float:
 	var w := m.emotional_weight * float(JUDGED[m.verb]) * REGARD_PER_WEIGHT
 	if m.object == mind.npc_id:
 		w *= VICTIM
+	# Valori, idealismo e lealtà (CharacterTraits): neutri per chi non li ha.
+	var on_friend := m.object != mind.npc_id and m.object != &"" and mind.affection_for(m.object) >= CharacterTraits.LOYAL_FRIEND
+	w *= CharacterTraits.weight_factor(mind.personality, m.verb, on_friend)
 	if m.source == Memory.Source.HEARD:
 		w *= HEARD * m.reliability * remap(mind.trust_for(m.heard_from), -100.0, 100.0, 0.4, 1.0)
 	return w

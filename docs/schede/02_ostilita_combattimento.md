@@ -1,6 +1,8 @@
 # Scheda 2 — Ostilità a gradi e combattimento
 
-Stato: **proposta** (30/11/2026). Dipende dalla scheda 1 (offese e allerta) per le reazioni.
+Stato: **in corso** (30/11/2026). Dipende dalla scheda 1 (offese e allerta) per le reazioni.
+
+**Fatto (PR #76, "rissa, primo passo", anticipato su richiesta dell'utente prima della scheda 1):** `Character.take_hit()` con `attacker_id` come unica porta dei colpi, `CharacterCombat` (pugno e colpo incassato), `CombatRules` (zone testa/busto/gambe dall'altezza, pugni a tabella, armi × zona), `AgentCondition.take_damage()` con **a terra** invece della morte per tutte le armi, grado nuovo `Hostility.Level.ATTACKING` ("ti aggredisce") in fondo all'enum, `Assault` (fiducia in sé = `courage()`: combatte, caccia via o scappa; testimoni che difendono un amico), porta unica `WorldState.report_hit()` con ricordi `hit` / `knocked_out` e voce in paese, NPC che menano (`actors/npc/npc_fight.gd`, preparazione del pugno visibile), animazioni `pugno`, `colpito`, `a_terra`. Senza la scheda 1 l'offesa non passa da `report_offense()`: quando arriverà, `report_hit()` la chiamerà. Mancano ancora: parata e fiato (C2), moribondo, morte e soccorso (C4), NPC che si menano tra loro.
 
 ## In breve
 

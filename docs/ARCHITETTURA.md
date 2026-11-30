@@ -98,6 +98,7 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Qualcuno bussa o viene trovato in casa d'altri | `WorldState.knock_on_door()` / `WorldState.report_intrusion()` (regole in `VisitRules`) |
 | Qualcuno prende roba di un NPC (da terra o da un contenitore) | `Character.took_item()` → `WorldState.report_item_taken()` (regole in `HomeTheft`) |
 | Qualcuno ruba dalle tasche di un NPC | `Character.steal_from()` (regole in `TheftRules`, poi `Inventory.transfer()`) |
+| Un personaggio viene colpito (pugno, arma, carica di un animale) | `Character.take_hit()` (zona e danno in `CombatRules`, salute in `AgentCondition.take_damage()`) → `WorldState.report_hit()` (reazioni in `Assault`, ricordo con `RumorBus.report()`) |
 | Un NPC si accorge di qualcuno | `Awareness.update()` / `alert()` nella sua mente (`mind.awareness_of(id)`) |
 | Un NPC non riesce a raggiungere la meta | `NpcNavigation` (rimedi di `StuckTracker`), poi `WorldState.report_stuck()` + `NpcMind.path_blocked()` |
 | Un NPC cambia luogo | `WorldState.set_npc_place()`, col luogo ricavato dalla posizione (R9) |

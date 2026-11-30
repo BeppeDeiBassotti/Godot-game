@@ -31,6 +31,26 @@ static func make_view(view_name: String, pose: Transform3D, model: Node3D) -> No
 	return view
 
 
+## Il pugno in prima persona: avambraccio e mano low-poly, color pelle, in basso a destra.
+static func make_fist() -> Node3D:
+	var fist := Node3D.new()
+	fist.name = "Pugno"
+	fist.position = Vector3(0.22, -0.26, -0.34)
+	fist.rotation = Vector3(0.15, 0.25, 0.0)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.87, 0.69, 0.56)
+	for part: Array in [[Vector3(0.085, 0.09, 0.11), Vector3.ZERO], [Vector3(0.075, 0.07, 0.3), Vector3(0.0, -0.01, 0.2)]]:
+		var mi := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = part[0]
+		mi.mesh = box
+		mi.position = part[1]
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fist.add_child(mi)
+	return fist
+
+
 ## La bocca della canna: il punto più avanti (−Z) del modello.
 static func find_muzzle(model: Node3D) -> Vector3:
 	var front := 0.0

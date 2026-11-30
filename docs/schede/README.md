@@ -12,6 +12,7 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 | 7 | [Ricordi che cambiano le scelte](07_ricordi_e_scelte.md) | Dopo gli obiettivi: i ricordi su una persona diventano un giudizio che pesa su dove andare, con chi parlare, quali impegni rispettare; rancore, perdono e rimedi secondo il carattere |
 | 8 | [Intenzioni sociali](08_intenzioni_sociali.md) | Dopo i ricordi: un abitante vuole qualcosa da una persona precisa (ringraziare, fare pace, stare insieme, sparlare, aiutare) e si muove per ottenerlo: visite, inviti, parole con uno scopo, e viene incontro anche al giocatore |
 | 9 | [Il regista](09_regista.md) | Dopo le intenzioni: il regista misura il paese (tensione, coesione, calma) e sceglie quando far scattare un evento con un motivo vero; gli eventi usano solo le leve che ci sono già (obiettivi, agenda, ricordi, intenzioni) |
+| 10 | [Facce, reazioni e carattere](10_facce_e_carattere.md) | Tratti, valori, gusti e hobby che pesano sulle scelte; il carattere che cambia piano; la nuvoletta di reazione dopo ogni interazione e una faccia che segue umore e carattere e tradisce chi mente |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato

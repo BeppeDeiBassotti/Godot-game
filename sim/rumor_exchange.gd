@@ -18,7 +18,7 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 		candidates.append(purpose)
 	# Più socievole = più propenso a raccontare (Rosa quasi tutto, Ernesto quasi niente).
 	# Il buonumore scioglie la lingua, il malumore la lega.
-	var willingness := speaker.personality.sociability / 100.0 * speaker.satisfaction_factor()
+	var willingness := speaker.personality.sociability / 100.0 * speaker.satisfaction_factor() * CharacterTraits.gossip_factor(speaker.personality)
 	if rng.randf() <= willingness:
 		candidates.append_array(speaker.memory.most_interesting(5))
 	for m in candidates:

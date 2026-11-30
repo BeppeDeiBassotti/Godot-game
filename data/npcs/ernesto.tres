@@ -604,6 +604,15 @@ trust = 30.0
 curiosity = 40.0
 impulsivity = 35.0
 morality = 70.0
+traits = Array[StringName]([&"burbero", &"leale", &"orgoglioso", &"riservato"])
+values = {
+&"comunita": 35.0,
+&"famiglia": 60.0,
+&"lavoro": 75.0,
+&"verita": 35.0
+}
+likes = Array[StringName]([&"intagliare", &"bosco", &"zappare"])
+dislikes = Array[StringName]([&"miniera", &"fotografare"])
 
 [sub_resource type="Resource" id="Resource_4ek0v"]
 script = ExtResource("11_mf3sp")
