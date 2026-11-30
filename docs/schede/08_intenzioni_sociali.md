@@ -100,7 +100,7 @@ Secondo `docs/ARCHITETTURA.md`: tutto in `sim/`, salvabile, senza nodi.
 | PR | Cosa | Si vede |
 | --- | --- | --- |
 | **I1** (fatto, PR #61) | `Intention`, `SocialIntentions` (nascita, forza, spegnimento), riga in F3; `ricambiare` e `dirlo_in_faccia` nascono dalle intenzioni | in F3 ogni NPC dice cosa vuole da chi e perché; il comportamento di oggi non cambia |
-| **I2** | Fare pace tra NPC (visita o al volo, scuse accettate secondo il carattere), cose dette al volo quando ci si incontra | i rancori tra abitanti si possono chiudere da soli |
+| **I2** (fatto, PR #62) | Fare pace tra NPC (visita o al volo, scuse accettate secondo il carattere), cose dette al volo quando ci si incontra | i rancori tra abitanti si possono chiudere da soli |
 | **I3** | Inviti: stare insieme, impegni presi in due | bicchieri all'osteria e visite tra amici fuori dal giovedì |
 | **I4** | Parole con uno scopo: sparlare, difendere, mettere in guardia; aiutare portando l'oggetto che manca | le voci hanno una direzione; un amico sblocca un obiettivo |
 | **I5** | Con il giocatore: ti viene incontro, apre lui il dialogo, ti chiede una mano, ti invita | gli abitanti ti cercano |
