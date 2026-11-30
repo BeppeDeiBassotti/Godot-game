@@ -13,6 +13,7 @@ func report(fact: Memory, witnesses: Array[StringName]) -> void:
 	if fact.id == &"":
 		fact.id = StringName("%s_%s_%s_%d" % [fact.subject, fact.verb, fact.object, Time.get_ticks_msec()])
 	fact_created.emit(fact)
+	WorldState.notable(fact, witnesses)
 	for w in witnesses:
 		var mind: NpcMind = WorldState.minds.get(w)
 		if mind != null:

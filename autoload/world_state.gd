@@ -117,6 +117,14 @@ func make_noise(pos: Vector3, radius: float, kind: StringName, fact: Memory = nu
 		RumorBus.report(fact, witnesses)
 
 
+## Un fatto visto da qualcuno (lo chiama RumorBus.report, da cui passano furti, scassi,
+## intrusi e voci messe in giro): l'unico aggancio con cui il regista viene a sapere di
+## quello che succede senza di lui.
+func notable(fact: Memory, witnesses: Array[StringName]) -> void:
+	if fact != null and not witnesses.is_empty():
+		Director.logic.notable(GameClock.time.total_hours, fact.emotional_weight)
+
+
 ## Il luogo in cui si trova chi sta in `pos` (R9: dalla posizione, vedi PlaceLocator).
 ## `preferred` è il luogo dove sta andando, che vince se è entro `radius`.
 func place_at(pos: Vector3, radius: float, preferred: StringName = &"") -> StringName:
