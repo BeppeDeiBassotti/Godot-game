@@ -49,8 +49,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 
 ### Mondo
-- Strade e sentieri rifatti: hanno uno spessore con i fianchi di pietra, il terreno sotto è spianato e non li buca più, i tornanti sono curve rotonde; dove un sentiero passa sopra un altro c'è un muretto. Un test controlla che il terreno non spunti mai sopra una strada (`tests/unit/test_roads_on_terrain.gd`) (PR #34).
-- Fontana: tolto il vecchio getto a colonnina, restano solo i cubetti d'acqua (PR #34).
+- Strade e sentieri rifatti: hanno uno spessore con i fianchi di pietra, il terreno sotto è spianato e non li buca più, i tornanti sono curve rotonde; dove un sentiero passa sopra un altro c'è un muretto. Un test controlla che il terreno non spunti mai sopra una strada (`tests/unit/test_roads_on_terrain.gd`) (PR #36).
+- Fontana: tolto il vecchio getto a colonnina, restano solo i cubetti d'acqua (PR #36).
 - Attorno al paese la valle sale a pianori, gradini di 5 m con scarpate ripide, collegati da sentieri di terra a tornanti; uno porta dritto alla cascina. Torrente, zone di quota e funghi restano dove erano (`tools/modelli/terreno.py`) (PR #30).
 - La cascina e il suo recinto non sono più sospesi nel vuoto: poggiano su un pianoro, e un test controlla che nessun edificio galleggi sopra il terreno (`tests/unit/test_buildings_grounded.gd`) (PR #30).
 - Dalle cannelle della fontana cadono cubetti d'acqua (`world/getti_fontana.gd`) (PR #30).
