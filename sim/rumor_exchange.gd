@@ -16,8 +16,8 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 	if rng.randf() > willingness:
 		return null
 	for m in speaker.memory.most_interesting(5):
-		if listener.memory.knows(m.key()):
-			continue
+		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m):
+			continue  # già sentita, o un guaio suo che un riservato si tiene
 		# TODO(milestone 4): proteggere i propri segreti e le persone amate.
 		var distortion := BASE_DISTORTION * (0.5 + speaker.personality.impulsivity / 100.0)
 		var heard := m.retold(speaker.npc_id, distortion, rng)

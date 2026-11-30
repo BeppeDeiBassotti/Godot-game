@@ -72,6 +72,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	var mind: NpcMind = npc.mind
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge)
 	session.at_door = at_door
+	session.player_inventory = p_player.get(&"inventory") as Inventory
 	_learned_shown = 0
 	_report_facts()
 	if player.has_method("lock_controls"):

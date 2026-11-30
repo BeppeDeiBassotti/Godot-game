@@ -166,6 +166,17 @@ static func auto_goal(id: StringName, label: String, steps: Array[GoalStep], dea
 	return g
 
 
+## Un favore che il giocatore può chiedere: se l'NPC dice di sì diventa un suo
+## obiettivo, e quello che dà l'ultimo passo lo tiene da parte per il giocatore.
+static func favour(id: StringName, label: String, ask: String, steps: Array[GoalStep], deadline_days: int, min_rapport: float = 8.0) -> GoalDefinition:
+	var g := GoalDefinition.create(id, label, steps, deadline_days, 0.4)
+	g.ask_text = ask
+	g.min_rapport = min_rapport
+	g.reward_mood = 6.0
+	g.fail_mood = -8.0
+	return g
+
+
 ## Come goal(), ma rinasce da solo ogni settimana in quel giorno (0 = lunedì).
 static func weekly_goal(id: StringName, label: String, steps: Array[GoalStep], weekday: int, deadline_days: int, importance: float) -> GoalDefinition:
 	var g := GoalDefinition.create(id, label, steps, deadline_days, importance)
@@ -306,6 +317,9 @@ func rosa() -> NpcDefinition:
 		only_on(giving(step("Provviste per la cena", &"provviste", 0.75, 14.75, 17.5, 0.75), &"carne_cruda", 1), [4]),
 		only_on(needing(step("Cucinare lo spezzatino", &"cucinare", 1.0, 14.75, 17.5, 1.0), &"carne_cruda", 1, spesa_cena), [5]),
 	], 4, 1, 0.5)]
+	d.favours = [favour(&"favore_provviste", "Provviste per il forestiero", "Mi farebbe arrivare due patate con la corriera?", [
+		giving(step("Ritirare le patate per il forestiero", &"provviste", 0.75, 14.75, 17.5, 0.75), &"patata", 2),
+	], 4)]
 	d.schedule = [
 		commit(&"posta", "Posta alla corriera", &"posta", 9.0, 0.6, 0.5, LUN_SAB),
 		commit(&"cucina", "Cucinare per l'osteria", &"cucinare", 10.0, 0.9, 0.5, LUN_SAB),
@@ -501,6 +515,9 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		needing(step("Spaccarla e accatastarla", &"legna", 2.0, 10.5, 19.5, 1.0), &"legna", 2,
 			giving(step("Tornare nel bosco per altra legna", &"bosco", 1.0, 10.5, 19.5, 1.0), &"legna", 1)),
 	], 7, 0.5, {"seasons": AUTUNNO, "once": true})]
+	d.favours = [favour(&"favore_verdura", "Verdura per il forestiero", "Mi terrebbe da parte un po' di verdura dell'orto?", [
+		giving(step("Cogliere due cavoli per il forestiero", &"orto", 1.0, 10.5, 19.0, 1.0), &"cavolo", 2),
+	], 4, 12.0)]
 	d.schedule = [
 		commit(&"piazza", "Giro in piazza", &"giro_piazza", 7.0, 0.5, 0.3, TUTTI, 0.75),
 		commit(&"orto", "Orto", &"orto", 8.0, 3.0, 0.7, LUN_SAB, 0.75),

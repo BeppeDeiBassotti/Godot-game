@@ -169,7 +169,7 @@ func text(g: Goal) -> String:
 	var step := current_step(g)
 	var parts := "%s, passo %d di %d" % [label_of(g), g.step + 1, def.steps.size()]
 	if step != null:
-		parts += " (%s" % _named(step.label, g)
+		parts += " (%s" % named(step.label, g)
 		if g.step_hours > 0.0:
 			parts += ", %.1f di %.1f ore" % [g.step_hours, step.hours]
 		parts += ")"
@@ -182,11 +182,11 @@ func text(g: Goal) -> String:
 
 func label_of(g: Goal) -> String:
 	var def: GoalDefinition = definitions.get(g.goal_id)
-	return _named(def.label, g) if def != null else String(g.goal_id)
+	return named(def.label, g) if def != null else String(g.goal_id)
 
 
 ## "{chi}" nei testi diventa la persona di cui parla l'obiettivo.
-static func _named(text_with_who: String, g: Goal) -> String:
+static func named(text_with_who: String, g: Goal) -> String:
 	return text_with_who.replace("{chi}", String(g.about).capitalize())
 
 
@@ -215,6 +215,15 @@ func load_dict(d: Dictionary) -> void:
 		last_born[StringName(id)] = int(d["last_born"][id])
 	for id: Variant in d.get("rolled", {}):
 		rolled[StringName(id)] = int(d["rolled"][id])
+
+
+## Gli è arrivato quello che mancava (glielo hanno portato): via il ripiego non ancora
+## cominciato, e al prossimo giro mette in agenda il passo vero.
+func item_arrived(agenda: Agenda, g: Goal) -> void:
+	agenda.entries = agenda.entries.filter(func(e: Dictionary) -> bool:
+		return not (e.get("goal", "") == String(g.goal_id) and not bool(e.get("goal_main", true)) \
+			and e["outcome"] == "PENDING" and float(e["started_at"]) < 0.0))
+	g.retry_at = 0.0
 
 
 ## Finito un passo, quello che dà finisce in tasca (se c'è posto e il mondo ha un registro).
@@ -253,7 +262,7 @@ func _schedule(agenda: Agenda, g: Goal, def: GoalDefinition, step: GoalStep, is_
 	var slot := agenda.free_slot(maxf(now + NOTICE_HOURS, day_start + step.from_hour), day_start + step.to_hour, duration)
 	if slot < 0.0:
 		return
-	var entry := agenda.add(StringName("%s_%d" % [g.goal_id, g.step]), _named(step.label, g), [step.action_id], slot, duration, def.importance, 1.0, day)
+	var entry := agenda.add(StringName("%s_%d" % [g.goal_id, g.step]), named(step.label, g), [step.action_id], slot, duration, def.importance, 1.0, day)
 	entry["goal"] = String(g.goal_id)
 	entry["goal_main"] = is_main
 	if step.at_about_home and homes.has(g.about):
