@@ -17,10 +17,16 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Pannello F3 completo: mese, com'è il posto dove sei, cosa ci può nascere adesso, la tua salute (PR #16).
 
 ### Audio
+- Il gatto della piazza per ora sta zitto: il suo verso verrà rifatto (PR #20).
+- Passi più morbidi e più bassi: un tonfo sordo con un filo della superficie, senza fruscii acuti (PR #20).
 - Il gorgoglio della fontana si ferma e si libera all'uscita dal gioco: niente più avvisi di memoria nel log (PR #15).
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 
 ### Mondo
+- Niente più cubetti verdi che galleggiano vicino ai castagni (erano i ricci, appesi nel vuoto) (PR #20).
+- Scritte sopra i personaggi più piccole (PR #20).
+- Le stufe delle case e dell'osteria si accendono con E se hai della legna (la consuma): ogni pezzo scalda per 3 ore, con la luce del fuoco e lo sportello che brilla (`world/stufa.gd`) (PR #20).
+- Porte e contenitori dicono cosa fanno sotto il mirino ("E: apri frigorifero"), non più "E: parla" (PR #20).
 - Porte vere in tutte le case: E le apre e le chiude, quelle chiuse a chiave non si aprono ("Chiusa a chiave."); gli NPC con la chiave le aprono passando e se le richiudono dietro. Osteria e chiesa restano aperte (`world/porta.gd`) (PR #19).
 - Contenitori nelle case: comodino, baule, credenza e frigorifero, già pieni di cose che raccontano chi ci abita: la chiave di scorta, lettere, fotografie, diari, soldi nascosti, la spesa (`world/contenitore.gd`, `CONTENUTI` in `genera_paese.py`) (PR #19).
 - La cantina di Ernesto nel sottoscala, chiusa a chiave: sacchi, attrezzi, macchie scure, un'impronta di mano e una botola incatenata che non si apre (PR #19).
@@ -67,6 +73,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Inventario spostato nella simulazione (`AgentState`, visibile alla mente degli NPC e al salvataggio); tipi di oggetto in `data/items/*.tres`; id degli oggetti stabili dati da un registro salvabile (PR #7).
 
 ### Strumenti
+- Il progetto passa ufficialmente a Godot 4.7.2: la CI usa la stessa versione del giocatore e si committano i file `.uid` (PR #21).
+- Controllo di avvio `tools/ci/controlla_avvio.sh`, anche nella CI: carica ogni script e scena come l'editor e fa partire il paese; fallisce se c'è un errore di script (PR #21).
 - Guida di architettura `docs/ARCHITETTURA.md`: regole R1–R13 e debiti tecnici noti (PR #6).
 - Generatore dell'omino e delle animazioni (`tools/build_character_model.gd`) e galleria delle animazioni (`tools/animation_gallery.tscn`, F6) (PR #5).
 - Registro aggiornamenti (`CHANGELOG.md`) e regola in `CLAUDE.md` per tenerlo aggiornato (PR #4).
