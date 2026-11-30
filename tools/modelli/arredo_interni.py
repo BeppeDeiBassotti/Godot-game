@@ -7,6 +7,8 @@ il generatore della scena del paese li usa per piazzare i Marker3D dei luoghi.
 """
 from __future__ import annotations
 
+import math
+
 from kit_casa import House
 from lowpoly import Mesh, by_normal
 
@@ -135,6 +137,8 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	if kind == "rovina":
 		tavolo(extra, col, mid + s * 0.3, -0.4)
 		panca(extra, col, mid + s * 0.95, -0.4)
+		# la vecchia credenza della zia, ancora in piedi
+		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
 		return punti
 	tavolata(extra, col, mid + s * 0.4, -0.3)
 	if kind != "stalla":
@@ -147,10 +151,97 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	bx0 = bx1 - s * 1.0
 	lo, hi = sorted((bx0, bx1))
 	letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, st.h_ground)
-	cassapanca(extra, col, (lo + hi) / 2, -zi + 2.4, st.h_ground)
 	punti["letto"] = ((lo + hi) / 2 - s * 0.9, st.h_ground, -zi + 1.0)
+	# contenitori apribili (nodi a parte, world/contenitore.gd): baule ai piedi del letto,
+	# comodino accanto alla testata, credenza e frigo giù in cucina
+	house.contenitori.append({"kind": "baule", "pos": ((lo + hi) / 2, st.h_ground, -zi + 2.45), "rot": 0.0})
+	house.contenitori.append({"kind": "comodino", "pos": (s * (xi - 1.32), st.h_ground, -zi + 0.22), "rot": 0.0})
+	if kind == "casa":
+		house.contenitori.append({"kind": "frigo", "pos": (sink_x - s * 0.95, 0.0, -zi + 0.32), "rot": 0.0})
+		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
 	# piede e cima della scala (si sale verso il retro, −Z): per i NavigationLink3D degli NPC
 	sz0, sz1 = house.stair_range()
 	punti["scala_giu"] = ((sx0 + sx1) / 2, 0.0, sz1 + 0.4)
 	punti["scala_su"] = ((sx0 + sx1) / 2, st.h_ground, sz0 - 0.4)
 	return punti
+
+
+# --- Contenitori apribili ------------------------------------------------------
+# Ogni modello ha l'origine alla base, al centro, e il davanti verso +Z.
+# Restituiscono la mesh visibile e le misure (larghezza, altezza, profondità) della collisione.
+
+def comodino() -> tuple[Mesh, tuple]:
+	m = Mesh()
+	w, h, d = 0.45, 0.55, 0.38
+	m.box((-w / 2, 0.06, -d / 2), (w / 2, h - 0.03, d / 2), by_normal("noce", "legno_scuro"))
+	m.box((-w / 2 - 0.02, h - 0.03, -d / 2 - 0.01), (w / 2 + 0.02, h, d / 2 + 0.02), "legno_scuro")
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			m.box((sx * (w / 2 - 0.04) - 0.025, 0, sz * (d / 2 - 0.04) - 0.025), (sx * (w / 2 - 0.04) + 0.025, 0.06, sz * (d / 2 - 0.04) + 0.025), "legno_scuro")
+	# cassetto e anta
+	m.box((-w / 2 + 0.03, h - 0.17, d / 2), (w / 2 - 0.03, h - 0.06, d / 2 + 0.015), "legno")
+	m.box((-w / 2 + 0.03, 0.1, d / 2), (w / 2 - 0.03, h - 0.2, d / 2 + 0.015), "legno")
+	m.box((-0.02, h - 0.13, d / 2 + 0.015), (0.02, h - 0.1, d / 2 + 0.035), "ottone")
+	m.box((w / 2 - 0.08, 0.28, d / 2 + 0.015), (w / 2 - 0.06, 0.34, d / 2 + 0.035), "ottone")
+	# candela sul piano
+	m.prism_y((0.1, 0, -0.05), 0.04, 6, h, h + 0.02, "ottone")
+	m.prism_y((0.1, 0, -0.05), 0.015, 6, h + 0.02, h + 0.12, "crema")
+	return m, (w + 0.04, h, d + 0.04)
+
+
+def baule() -> tuple[Mesh, tuple]:
+	m = Mesh()
+	w, h, d = 0.95, 0.52, 0.5
+	m.box((-w / 2, 0, -d / 2), (w / 2, h - 0.14, d / 2), by_normal("legno", "legno_scuro"))
+	# coperchio bombato: un prisma a sei lati schiacciato
+	m.box((-w / 2 - 0.01, h - 0.14, -d / 2 - 0.01), (w / 2 + 0.01, h - 0.06, d / 2 + 0.01), "legno_scuro")
+	m.box((-w / 2 - 0.01, h - 0.06, -d / 2 + 0.06), (w / 2 + 0.01, h, d / 2 - 0.06), "legno_scuro")
+	# fasce di ferro e serratura
+	for x in (-w / 2 + 0.12, w / 2 - 0.12):
+		m.box((x - 0.03, -0.005, -d / 2 - 0.015), (x + 0.03, h + 0.005, d / 2 + 0.015), "ferro")
+	m.box((-0.06, h - 0.24, d / 2 + 0.01), (0.06, h - 0.1, d / 2 + 0.03), "ottone")
+	m.box((-0.012, h - 0.2, d / 2 + 0.03), (0.012, h - 0.15, d / 2 + 0.035), "nero")
+	return m, (w + 0.03, h, d + 0.04)
+
+
+def credenza() -> tuple[Mesh, tuple]:
+	m = Mesh()
+	w, h, d = 1.2, 0.92, 0.45
+	m.box((-w / 2, 0.08, -d / 2), (w / 2, h - 0.04, d / 2), by_normal("noce", "legno_scuro"))
+	m.box((-w / 2 - 0.03, h - 0.04, -d / 2 - 0.01), (w / 2 + 0.03, h, d / 2 + 0.03), "legno_scuro")
+	m.box((-w / 2, 0, -d / 2 + 0.02), (w / 2, 0.08, d / 2 - 0.02), "legno_scuro")
+	# due ante e due cassetti
+	for sx in (-1, 1):
+		x0, x1 = sorted((sx * 0.02, sx * (w / 2 - 0.03)))
+		m.box((x0, 0.12, d / 2), (x1, h - 0.24, d / 2 + 0.015), "legno")
+		m.box((x0, h - 0.21, d / 2), (x1, h - 0.08, d / 2 + 0.015), "legno")
+		m.box((sx * 0.08 - 0.012, 0.38, d / 2 + 0.015), (sx * 0.08 + 0.012, 0.5, d / 2 + 0.03), "ottone")
+		m.box((sx * w / 4 - 0.03, h - 0.16, d / 2 + 0.015), (sx * w / 4 + 0.03, h - 0.13, d / 2 + 0.03), "ottone")
+	# piatti e una bottiglia sul piano
+	for i in range(3):
+		m.prism_y((-0.35 + i * 0.03, 0, -0.08 + i * 0.01), 0.11, 8, h + 0.005 + i * 0.012, h + 0.015 + i * 0.012, "bianco")
+	m.prism_y((0.35, 0, -0.05), 0.04, 6, h, h + 0.22, "verde_cavolo")
+	m.prism_y((0.35, 0, -0.05), 0.015, 5, h + 0.22, h + 0.3, "verde_cavolo")
+	return m, (w + 0.06, h, d + 0.04)
+
+
+def frigo() -> tuple[Mesh, tuple]:
+	"""Frigorifero smaltato di una volta, con la maniglia cromata e lo spigolo arrotondato."""
+	m = Mesh()
+	w, h, d = 0.62, 1.42, 0.6
+	m.box((-w / 2, 0.06, -d / 2), (w / 2, h - 0.08, d / 2), by_normal("crema", "bianco"))
+	# cima arrotondata: due gradini smussati
+	m.box((-w / 2 + 0.03, h - 0.08, -d / 2 + 0.03), (w / 2 - 0.03, h - 0.03, d / 2 - 0.03), "crema")
+	m.box((-w / 2 + 0.07, h - 0.03, -d / 2 + 0.07), (w / 2 - 0.07, h, d / 2 - 0.07), "crema")
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			m.box((sx * (w / 2 - 0.06) - 0.025, 0, sz * (d / 2 - 0.06) - 0.025), (sx * (w / 2 - 0.06) + 0.025, 0.06, sz * (d / 2 - 0.06) + 0.025), "acciaio_scuro")
+	# sportello con la riga del freezer, maniglia, marchio
+	m.box((-w / 2 + 0.02, 0.1, d / 2), (w / 2 - 0.02, h - 0.12, d / 2 + 0.02), "bianco")
+	m.box((-w / 2 + 0.02, h - 0.46, d / 2 + 0.02), (w / 2 - 0.02, h - 0.445, d / 2 + 0.025), "acciaio_scuro")
+	m.box((w / 2 - 0.09, h - 0.75, d / 2 + 0.02), (w / 2 - 0.05, h - 0.5, d / 2 + 0.07), "acciaio")
+	m.box((-0.08, h - 0.2, d / 2 + 0.02), (0.08, h - 0.17, d / 2 + 0.025), "rosso_scuri")
+	return m, (w, h, d + 0.04)
+
+
+CONTENITORI = {"comodino": comodino, "baule": baule, "credenza": credenza, "frigo": frigo}

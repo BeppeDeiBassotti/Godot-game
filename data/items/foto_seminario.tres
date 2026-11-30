@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"foto_seminario"
+display_name = "Fotografia del seminario"
+description = "Seminaristi in fila, 1978. Un giovane Don Livio è l'unico che non sorride."
+weight = 0.05
+scene_path = "res://assets/oggetti/foto_seminario.tscn"
+tags = Array[StringName]([&"ricordo"])

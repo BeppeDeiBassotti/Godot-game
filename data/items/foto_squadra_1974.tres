@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"foto_squadra_1974"
+display_name = "Fotografia della squadra"
+description = "Sei minatori davanti all'imbocco, estate 1974. Uno dei volti è stato grattato via con un'unghia."
+weight = 0.05
+scene_path = "res://assets/oggetti/foto_squadra_1974.tscn"
+tags = Array[StringName]([&"ricordo"])

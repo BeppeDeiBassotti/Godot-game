@@ -97,6 +97,7 @@ class Scene:
 		self.ext: list[str] = []
 		self.ids: dict[str, str] = {}
 		self.nodes: list[str] = []
+		self.subs: list[str] = []  # sub_resource (forme delle porte), prima dei nodi
 
 	def res(self, path: str, typ: str = "PackedScene") -> str:
 		if path not in self.ids:
@@ -154,6 +155,192 @@ class Scene:
 		)
 
 
+# Serrature delle case: la chiave ha id "chiave_<lock_id>" (data/items/, la crea il sistema delle chiavi).
+SERRATURE = {
+	"casa_ernesto": "casa_ernesto", "casa_rosa": "casa_rosa", "casa_don_livio": "casa_don_livio",
+	"casa_giulia": "casa_giulia", "casa_ottavio": "casa_ottavio", "casa_giocatore": "casa_giocatore",
+}
+# Chi abita in ogni casa (proprietario degli oggetti nei contenitori).
+ABITANTI = {
+	"casa_ernesto": "ernesto", "casa_rosa": "rosa", "casa_don_livio": "don_livio",
+	"casa_giulia": "giulia", "casa_ottavio": "ottavio", "casa_giocatore": "player",
+}
+# Cosa c'è nei contenitori di ogni casa all'inizio. Una copia della chiave di casa sta
+# sempre dentro casa; l'altra la porta addosso il proprietario.
+CONTENUTI = {
+	"casa_ernesto": {
+		"frigo": ["patata", "patata", "cipolla", "cavolo"],
+		"credenza": ["coltello", "lettera_ines", "chiave_casa_ernesto"],
+		"comodino": ["foto_squadra_1974", "chiave_cantina_ernesto"],
+		"baule": ["rotolo_banconote", "sega"],
+	},
+	"casa_rosa": {
+		"frigo": ["pomodoro", "uva", "mela", "mela"],
+		"credenza": ["lettere_altrui", "chiave_casa_rosa"],
+		"comodino": ["offerta_societa"],
+		"baule": ["cassa_osteria"],
+	},
+	"casa_don_livio": {
+		"frigo": ["patata", "carota"],
+		"credenza": ["busta_offerte", "chiave_casa_don_livio"],
+		"comodino": ["diario_parroco"],
+		"baule": ["foto_seminario"],
+	},
+	"casa_giulia": {
+		"frigo": ["pomodoro", "mela", "pera"],
+		"credenza": ["lettera_licenziamento", "chiave_casa_giulia"],
+		"comodino": ["taccuino_giulia", "foto_nonno"],
+		"baule": ["cacciavite"],
+	},
+	"casa_ottavio": {
+		"comodino": ["foto_ginevra"],
+		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
+	},
+	"casa_giocatore": {
+		"credenza": ["lettera_zia", "chiave_casa_giocatore"],
+	},
+}
+NOMI_CONTENITORI = {"frigo": "Frigorifero", "credenza": "Credenza", "comodino": "Comodino", "baule": "Baule"}
+# Edifici con le luci alle finestre (il luogo è lo stesso nome dell'edificio).
+LUCI = ["casa_ernesto", "casa_rosa", "casa_don_livio", "casa_giulia", "casa_ottavio"]
+
+
+def _basis(x_axis, y_axis) -> list[tuple]:
+	"""Colonne di una base destrorsa con X e Y dati: Z = X × Y."""
+	zx = (x_axis[1] * y_axis[2] - x_axis[2] * y_axis[1], x_axis[2] * y_axis[0] - x_axis[0] * y_axis[2], x_axis[0] * y_axis[1] - x_axis[1] * y_axis[0])
+	return [x_axis, y_axis, zx]
+
+
+def _tr_basis(cols: list[tuple], o: tuple) -> str:
+	X, Y, Z = cols
+	v = [X[0], Y[0], Z[0], X[1], Y[1], Z[1], X[2], Y[2], Z[2]]
+	return "Transform3D(" + ", ".join(f"{a:.4f}" for a in v) + f", {o[0]:.3f}, {o[1]:.3f}, {o[2]:.3f})"
+
+
+def _rot_vec(th: float, v: tuple) -> tuple:
+	x, z = rot_y(th, v[0], v[2])
+	return (x, v[1], z)
+
+
+def porta(sc: "Scene", node_name: str, glb: str, d: dict, place: tuple, props: dict, axis=(0.0, 1.0, 0.0)) -> None:
+	"""Una porta (world/porta.gd) dal cardine annotato nel modello della casa.
+	place = (x, z, th) della casa; d = {"hinge", "u", "width", "height", e "open" o "n"}."""
+	hx, hz, th = place
+	u = _rot_vec(th, d["u"])
+	ax = _rot_vec(th, axis)
+	cols = _basis(u, ax)
+	lx, lz = rot_y(th, d["hinge"][0], d["hinge"][2])
+	origin = (hx + lx, d["hinge"][1], hz + lz)
+	# verso dove si apre: l'angolo positivo porta l'anta verso −Z locale
+	open_dir = _rot_vec(th, d.get("open") or tuple(-c for c in d["n"]))
+	sign = 1.0 if sum(a * b for a, b in zip(open_dir, cols[2])) < 0 else -1.0
+	sid = f"forma_{node_name}"
+	w, h = d["width"], d["height"]
+	sc.subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\nsize = Vector3({w:.3f}, {h:.3f}, 0.06)\n')
+	lines = [
+		f'[node name="{node_name}" type="AnimatableBody3D" parent="Porte"]',
+		f"transform = {_tr_basis(cols, origin)}",
+		f'script = ExtResource("{sc.res("res://world/porta.gd", "Script")}")',
+		f'door_id = &"{node_name}"',
+		f"open_angle_deg = {sign * props.pop('angle', 95.0):.1f}",
+	]
+	for k, v in props.items():
+		if isinstance(v, bool):
+			lines.append(f"{k} = {'true' if v else 'false'}")
+		elif isinstance(v, str) and k.endswith("_id"):
+			lines.append(f'{k} = &"{v}"')
+		else:
+			lines.append(f'{k} = "{v}"' if isinstance(v, str) else f"{k} = {v}")
+	sc.node("\n".join(lines))
+	sc.instance("Anta", f"Porte/{node_name}", f"{M}porte/{glb}.glb", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)")
+	sc.node(
+		f'[node name="Forma" type="CollisionShape3D" parent="Porte/{node_name}"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {w / 2:.3f}, {h / 2:.3f}, 0)\n"
+		f'shape = SubResource("{sid}")'
+	)
+
+
+def scrivi_scene_contenitori() -> None:
+	"""world/contenitori/<tipo>.tscn: corpo statico + modello + forma + world/contenitore.gd."""
+	sys.path.insert(0, str(Path(__file__).parent))
+	from arredo_interni import CONTENITORI
+	out = ROOT / "world" / "contenitori"
+	out.mkdir(parents=True, exist_ok=True)
+	for kind, fn in CONTENITORI.items():
+		_mesh, (w, h, d) = fn()
+		cls = kind.capitalize()
+		(out / f"{kind}.tscn").write_text(f"""[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://world/contenitore.gd" id="1_cont"]
+[ext_resource type="PackedScene" path="res://assets/modelli/arredo/{kind}.glb" id="2_mod"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cont"]
+size = Vector3({w:.3f}, {h:.3f}, {d:.3f})
+
+[node name="{cls}" type="StaticBody3D"]
+script = ExtResource("1_cont")
+display_name = "{NOMI_CONTENITORI[kind]}"
+
+[node name="Modello" parent="." instance=ExtResource("2_mod")]
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {h / 2:.3f}, 0)
+shape = SubResource("BoxShape3D_cont")
+""")
+
+
+def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
+	scrivi_scene_contenitori()
+	for name, house in houses.items():
+		x, z, th, _p = where[name]
+		public = name not in SERRATURE
+		for k, d in enumerate(house.doors):
+			props: dict = {"display_name": "Porta"}
+			if public:
+				props["start_open"] = True  # osteria e chiesa: aperte
+			else:
+				props["lock_id"] = SERRATURE[name]
+			porta(sc, f"porta_{name}" + (f"_{k}" if k else ""), f"{name}_{k}", d, (x, z, th), props)
+		if house.cellar:
+			c = house.cellar
+			porta(sc, f"cantina_{name.removeprefix('casa_')}", f"{name}_cantina", c["door"], (x, z, th),
+				{"display_name": "Porta della cantina", "lock_id": "cantina_" + name.removeprefix("casa_"), "angle": 100.0})
+			t = dict(c["trapdoor"], open=(0.0, 1.0, 0.0))
+			porta(sc, f"botola_{name.removeprefix('casa_')}", f"{name}_botola", t, (x, z, th),
+				{"display_name": "Botola", "lock_id": "botola_" + name.removeprefix("casa_"), "sealed": True,
+				"sealed_text": "Chiusa con una catena e un lucchetto. Da sotto sale un'aria fredda.", "angle": 0.0},
+				axis=t["axis"])
+		# contenitori
+		owner = ABITANTI.get(name, "")
+		contents = CONTENUTI.get(name, {})
+		for cdef in house.contenitori:
+			kind = cdef["kind"]
+			if kind not in contents and name not in CONTENUTI:
+				continue
+			cx, cy, cz = cdef["pos"]
+			dx, dz = rot_y(th, cx, cz)
+			cid = f"{kind}_{owner}" if owner else f"{kind}_{name}"
+			path = f"res://world/contenitori/{kind}.tscn"
+			lines = [
+				f'[node name="{cid}" parent="Navigazione/Contenitori" instance=ExtResource("{sc.res(path)}")]',
+				f"transform = {tr(x + dx, cy, z + dz, th + cdef['rot'])}",
+				f'container_id = &"{cid}"',
+				f'owner_id = &"{owner}"',
+				f'place_id = &"{name}"',
+			]
+			items = contents.get(kind, [])
+			if items:
+				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
+			sc.node("\n".join(lines))
+		# vetri che brillano da fuori quando la casa ha la luce accesa (Household.lights_on)
+		if name in LUCI:
+			sc.node(
+				f'[node name="Finestre" type="Node" parent="Navigazione/Case/{name}"]\n'
+				f'script = ExtResource("{sc.res("res://world/luci_casa.gd", "Script")}")\n'
+				f'house_id = &"{name}"'
+			)
+
+
 def main() -> None:
 	sc = Scene()
 	nav = "Navigazione"
@@ -165,8 +352,10 @@ def main() -> None:
 		"osteria": genera_case.osteria, "chiesa": genera_case.chiesa,
 	}
 	where: dict[str, tuple[float, float, float, dict]] = {}
+	houses = {}
 	for name, deg, r in LAYOUT:
 		house = builders[name]()[0]
+		houses[name] = house
 		x, z = polar(r, deg)
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
@@ -244,8 +433,12 @@ def main() -> None:
 	sc.place("prato_capre", x, ground(x, z), z, [])
 	sc.place("bosco", BOSCO[0], ground(*BOSCO), BOSCO[1], [])
 	dx, dz = rot_y(m_th, 1.6, 6.5)
-	sc.place("miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, [])
+	# all'imbocco della miniera c'è il banco da lavoro: lì si copiano le chiavi
+	sc.place("miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, ["fabbro"])
 	sc.place("fermata", FERMATA[0] - 1.0, 0.0, FERMATA[1] + 1.2, [])
+
+	# --- porte, contenitori, luci, cantina ---------------------------------------
+	porte_e_contenitori(sc, houses, where)
 
 	# --- cascina con il pascolo ------------------------------------------------
 	cx, cz, c_th = valle.CASCINA
@@ -295,13 +488,19 @@ def main() -> None:
 		"",
 		'[node name="Luoghi" type="Node3D" parent="."]',
 		"",
+		# le porte stanno fuori da Navigazione: la navmesh passa dalle porte anche se sono chiuse
+		'[node name="Porte" type="Node3D" parent="."]',
+		"",
+		f'[node name="Contenitori" type="Node3D" parent="{nav}"]',
+		"",
 		'[node name="Luci" type="Node3D" parent="."]',
 		"",
 		'[node name="Scale" type="Node3D" parent="."]',
 		"",
 	]
+	body[0:0] = sc.subs
 	# l'intestazione si scrive alla fine, quando tutte le risorse esterne sono note
-	head = f"[gd_scene load_steps={len(sc.ext) + 2} format=3]\n\n" + "\n".join(sc.ext) + "\n\n"
+	head = f"[gd_scene load_steps={len(sc.ext) + len(sc.subs) + 2} format=3]\n\n" + "\n".join(sc.ext) + "\n\n"
 	text = head + "\n".join(body) + "\n" + "\n".join(sc.nodes)
 	OUT.write_text(text)
 	print(f"{OUT.relative_to(ROOT)}: {len(sc.nodes)} nodi")

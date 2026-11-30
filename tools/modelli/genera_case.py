@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import arreda_casa, bancone, stufa, tavolata  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, stufa, tavolata  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
@@ -206,6 +206,65 @@ def edera(m: Mesh, house: House, seed: int = 3) -> None:
 			m.obox(wall.point(s + w / 2, y + h / 2, 0.04), wall.u, (0, 1, 0), w, h, 0.05, color)
 
 
+def sacco(m: Mesh, col: Mesh, x: float, z: float, h: float = 0.55, r: float = 0.24, rot: float = 0.0) -> None:
+	"""Sacco di juta pieno di qualcosa, legato in cima."""
+	m.prism_y((x, 0, z), r, 7, 0.0, h * 0.75, by_normal("cartone", "fieno"), rot=rot)
+	m.prism_y((x, 0, z), r * 0.8, 7, h * 0.75, h * 0.92, "cartone", rot=rot)
+	m.prism_y((x, 0, z), r * 0.25, 5, h * 0.92, h, "cartone", rot=rot)
+	m.prism_y((x, 0, z), r * 0.27, 5, h * 0.9, h * 0.94, "legno_scuro", rot=rot)
+	col.box((x - r, 0, z - r), (x + r, h * 0.8, z + r), "pietra")
+
+
+def macchia(m: Mesh, x: float, z: float, r: float, seed: int, y: float = 0.045, color: str = "macchia") -> None:
+	"""Macchia scura sul pavimento: qualche poligono schiacciato e sovrapposto."""
+	import random
+	rng = random.Random(seed)
+	for k in range(4):
+		dx, dz = rng.uniform(-r, r) * 0.6, rng.uniform(-r, r) * 0.6
+		m.prism_y((x + dx, 0, z + dz), r * rng.uniform(0.35, 0.7), 6, y + k * 0.001, y + k * 0.001 + 0.004, color, rot=rng.uniform(0, 3))
+
+
+def cantina_ernesto(h: House, m: Mesh, col: Mesh) -> None:
+	"""La cantina nel sottoscala di Ernesto: sacchi, attrezzi, macchie e una botola."""
+	ex0, ez0, ex1, ez1 = h.cellar["inside"]
+	wall_x = ex0 if h.st.stair_side < 0 else ex1  # muro esterno della casa
+	inward = 1 if h.st.stair_side < 0 else -1
+	cx = (ex0 + ex1) / 2
+	# pavimento di terra battuta (copre la pietra della casa)
+	m.box((ex0, 0.04, ez0), (ex1, 0.045, ez1), "terra")
+	# sacchi in fondo, dove la scala è bassa
+	sacco(m, col, cx, ez1 - 0.45, 0.5, 0.24, 0.3)
+	sacco(m, col, cx + 0.05, ez1 - 0.95, 0.6, 0.26, 1.1)
+	sacco(m, col, cx - 0.12, ez1 - 1.45, 0.55, 0.22, 2.0)
+	# un sacco aperto con la calce che esce
+	m.prism_y((cx + 0.1, 0, ez1 - 1.45 - 0.35), 0.18, 7, 0.0, 0.3, by_normal("cartone", "fieno"))
+	m.prism_y((cx + 0.15, 0, ez1 - 1.45 - 0.55), 0.2, 6, 0.045, 0.06, "intonaco_bianco")
+	# attrezzi appesi al muro esterno: pala, piccone, una sega, un rotolo di corda
+	wx = wall_x + inward * 0.05
+	z = ez0 + 0.45
+	m.box((wx - 0.02, 0.4, z - 0.02), (wx + 0.02, 1.7, z + 0.02), "legno")
+	m.box((wx - 0.02, 0.15, z - 0.12), (wx + 0.02, 0.45, z + 0.12), "acciaio_scuro")
+	z = ez0 + 0.8
+	m.box((wx - 0.02, 0.5, z - 0.02), (wx + 0.02, 1.6, z + 0.02), "legno")
+	m.box((wx - 0.03, 1.55, z - 0.3), (wx + 0.03, 1.62, z + 0.3), "ruggine")
+	m.box((wx - 0.01, 1.2, ez0 + 1.15), (wx + 0.01, 1.32, ez0 + 1.55), "acciaio")
+	m.prism_y((wx + inward * 0.08, 0, ez0 + 1.25), 0.12, 8, 0.9, 0.98, "fieno")
+	m.box((wx - 0.02, 1.75, ez0 + 0.3), (wx + 0.04, 1.78, ez0 + 1.4), "legno_scuro")  # mensola
+	# un lume a petrolio sulla mensola
+	m.prism_y((wx + inward * 0.06, 0, ez0 + 0.6), 0.05, 6, 1.78, 1.92, "ottone")
+	m.prism_y((wx + inward * 0.06, 0, ez0 + 0.6), 0.035, 6, 1.92, 2.0, "vetro_lume")
+	# macchie sospette: a terra, sotto i sacchi e vicino alla botola; un'impronta di mano sulle assi
+	macchia(m, cx, ez0 + 0.55, 0.3, 1)
+	macchia(m, cx - 0.1, ez1 - 1.2, 0.35, 2)
+	macchia(m, cx + 0.15, ez0 + 1.95, 0.25, 3)
+	room_x = ex1 if h.st.stair_side < 0 else ex0
+	m.box((room_x - inward * 0.005 - 0.003, 0.7, ez0 + 0.95), (room_x - inward * 0.005 + 0.003, 0.95, ez0 + 1.05), "macchia")
+	# telaio di ferro della botola, con l'anello e una catena col lucchetto
+	td = h.cellar["trapdoor"]
+	tx0, tz = td["hinge"][0], td["hinge"][2]
+	m.box((tx0 - 0.05, 0.04, tz - 0.75), (tx0 + 0.75, 0.05, tz + 0.05), "ferro")
+
+
 # --- Le case ------------------------------------------------------------------
 def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	"""Baita in pietra a secco, bassa e chiusa come il suo padrone."""
@@ -216,11 +275,12 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 		shutter_mat="legno", frame_mat="pietra_chiara", log_corners=False, balcony=False,
 		windows={"front": 1, "back": 1, "left": 1, "right": 1},
 		upper_windows={"front": 1, "back": 1},
-		door_s=0.66,
+		door_s=0.66, cellar=True,
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "casa")
+	cantina_ernesto(h, extra, col)
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
 	banco(extra, col, -1.0, st.depth / 2 + 1.6)
 	orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
@@ -531,16 +591,80 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	vis = Mesh()
 	vis.add_mesh(house.vis)
 	vis.add_mesh(extra)
-	vis.add_mesh(house.glass)
 	col = Mesh()
 	col.add_mesh(house.col)
 	col.add_mesh(extra_col)
-	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Collisione-colonly", col, False)])
+	# i vetri in un nodo a parte: di notte world/luci_casa.gd li accende
+	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
+	for k, d in enumerate(house.doors):
+		save_glb(OUT / "porte" / f"{name}_{k}.glb", [("Anta", anta(d["width"], d["height"], d["mat"]), True)], "../palette.png")
+	if house.cellar:
+		c = house.cellar
+		save_glb(OUT / "porte" / f"{name}_cantina.glb", [("Anta", anta(c["door"]["width"], c["door"]["height"], c["door"]["mat"], rustic=True), True)], "../palette.png")
+		t = c["trapdoor"]
+		save_glb(OUT / "porte" / f"{name}_botola.glb", [("Anta", botola(t["width"], t["height"]), True)], "../palette.png")
 	return vis.triangle_count()
+
+
+def anta(w: float, h: float, mat: str, rustic: bool = False) -> Mesh:
+	"""Anta di una porta: il cardine è nell'origine, l'anta va verso +X, alta lungo +Y,
+	spessa 5 cm attorno a z = 0. Maniglia da tutte e due le parti."""
+	m = Mesh()
+	t = 0.025
+	m.box((0, 0, -t), (w, h, t), by_normal(mat, "legno_scuro"))
+	# specchiature (o assi inchiodate, per le porte rustiche)
+	for side in (-1, 1):
+		zf = side * t
+		if rustic:
+			for y in (0.25, h - 0.3):
+				m.box((0.04, y, min(zf, zf + side * 0.02)), (w - 0.04, y + 0.12, max(zf, zf + side * 0.02)), "legno_scuro")
+		else:
+			for y0, y1 in ((0.15, h * 0.45), (h * 0.52, h - 0.15)):
+				m.box((0.12, y0, min(zf, zf + side * 0.012)), (w - 0.12, y0 + 0.04, max(zf, zf + side * 0.012)), "legno_scuro")
+				m.box((0.12, y1 - 0.04, min(zf, zf + side * 0.012)), (w - 0.12, y1, max(zf, zf + side * 0.012)), "legno_scuro")
+				m.box((0.12, y0, min(zf, zf + side * 0.012)), (0.16, y1, max(zf, zf + side * 0.012)), "legno_scuro")
+				m.box((w - 0.16, y0, min(zf, zf + side * 0.012)), (w - 0.12, y1, max(zf, zf + side * 0.012)), "legno_scuro")
+		# maniglia e bocchetta della serratura
+		m.box((w - 0.12, 0.98, min(zf, zf + side * 0.05)), (w - 0.09, 1.02, max(zf, zf + side * 0.05)), "ottone")
+		m.box((w - 0.2, 1.0, min(zf + side * 0.04, zf + side * 0.06)), (w - 0.09, 1.025, max(zf + side * 0.04, zf + side * 0.06)), "ottone")
+		m.box((w - 0.125, 0.86, min(zf, zf + side * 0.008)), (w - 0.095, 0.93, max(zf, zf + side * 0.008)), "nero")
+	# cardini
+	for y in (0.25, h - 0.3):
+		m.box((-0.01, y, -t - 0.01), (0.12, y + 0.05, t + 0.01), "ferro")
+	return m
+
+
+def botola(w: float, h: float) -> Mesh:
+	"""Botola di assi con le fasce di ferro, l'anello e la catena con il lucchetto.
+	Stesse convenzioni dell'anta: cardine nell'origine, verso +X, larga lungo +Y."""
+	m = Mesh()
+	t = 0.025
+	m.box((0, 0, -t), (w, h, t), by_normal("legno_vecchio", "legno_scuro"))
+	for x in (0.12, w - 0.12):
+		m.box((x - 0.04, -0.01, -t - 0.01), (x + 0.04, h + 0.01, t + 0.01), "ferro")
+	for x in (0.3, 0.5):
+		m.box((x - 0.006, 0.02, -t - 0.012), (x + 0.006, h - 0.02, -t), "legno_scuro")
+	# anello (sopra la botola chiusa: −Z locale è verso l'alto)
+	cxr, cyr = w - 0.15, h / 2
+	m.box((cxr - 0.06, cyr - 0.01, -t - 0.02), (cxr + 0.06, cyr + 0.01, -t), "ferro")
+	m.box((cxr - 0.06, cyr - 0.01, -t - 0.02), (cxr - 0.04, cyr + 0.1, -t), "ferro")
+	# catena verso il telaio e lucchetto
+	for k in range(5):
+		m.box((cxr + 0.02 + k * 0.035, cyr - 0.015, -t - 0.03), (cxr + 0.045 + k * 0.035, cyr + 0.015, -t - 0.01), "ruggine" if k % 2 else "ferro")
+	m.box((w - 0.02, cyr - 0.05, -t - 0.06), (w + 0.06, cyr + 0.05, -t - 0.005), "ottone")
+	# graffi sul legno
+	for k in range(4):
+		m.box((0.2 + k * 0.05, 0.15 + k * 0.04, -t - 0.003), (0.21 + k * 0.05, 0.45 + k * 0.03, -t - 0.001), "legno_chiaro")
+	return m
 
 
 def main() -> None:
 	OUT.mkdir(parents=True, exist_ok=True)
+	(OUT / "porte").mkdir(exist_ok=True)
+	(OUT / "arredo").mkdir(exist_ok=True)
+	for kind, fn in CONTENITORI.items():
+		mesh, _size = fn()
+		save_glb(OUT / "arredo" / f"{kind}.glb", [("Modello", mesh, True)], "../palette.png")
 	write_palette(OUT / "palette.png")
 	houses = {
 		"casa_ernesto": casa_ernesto,

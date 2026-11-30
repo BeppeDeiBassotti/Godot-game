@@ -26,3 +26,8 @@ mono_crash.*.json
 
 # Python (generatori dei modelli)
 __pycache__/
+
+# Cache e log di Godot/Mesa creati per sbaglio dentro il progetto dai test headless
+.cache/
+.local/
+*:*/

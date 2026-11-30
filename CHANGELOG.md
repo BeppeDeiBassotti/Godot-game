@@ -21,11 +21,17 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Primo audio, tutto generato da codice: vento, uccelli di giorno e grilli di notte, campana che batte le ore (7–21), passi di giocatore e NPC su erba, pietra, legno e ghiaia, salto, raccolta, spari, fendenti, gorgoglio della fontana; suoni pronti per porte, serrature e animali (`autoload/audio.gd`, `docs/AUDIO.md`) (PR #14).
 
 ### Mondo
+- Porte vere in tutte le case: E le apre e le chiude, quelle chiuse a chiave non si aprono ("Chiusa a chiave."); gli NPC con la chiave le aprono passando e se le richiudono dietro. Osteria e chiesa restano aperte (`world/porta.gd`) (PR #19).
+- Contenitori nelle case: comodino, baule, credenza e frigorifero, già pieni di cose che raccontano chi ci abita: la chiave di scorta, lettere, fotografie, diari, soldi nascosti, la spesa (`world/contenitore.gd`, `CONTENUTI` in `genera_paese.py`) (PR #19).
+- La cantina di Ernesto nel sottoscala, chiusa a chiave: sacchi, attrezzi, macchie scure, un'impronta di mano e una botola incatenata che non si apre (PR #19).
+- Di notte i vetri delle case brillano quando dentro c'è la luce accesa (PR #19).
+- All'imbocco della miniera c'è il banco del fabbro (tag `fabbro`): lì si copiano le chiavi (PR #19).
 - Valle a zone: un torrente scende lungo il fondovalle; sotto boschi di castagni, faggi, betulle e querce, più in alto abeti rossi, abeti bianchi e larici, pioppi lungo l'acqua. Le zone e gli alberi sono dati (`data/terreno/valle.json`) che il gioco legge con `TerrainZones` per sapere dove nascono funghi e animali (PR #13).
 - Cascina a ovest del paese con stalla, fienile, letamaio, pascoli concimati, recinto, mucche e capre; nuovi luoghi `cascina` e `pascolo` (PR #13).
 - Il paese vero nella scena di gioco al posto dei blocchi grigi (`world/paese.tscn`, generata da `tools/modelli/genera_paese.py`): valle, piazza, strade, otto edifici attorno alla fontana, luoghi degli NPC dentro le case e davanti a stalla, bosco, miniera e fermata (PR #11).
 
 ### Modelli e asset
+- Ante delle porte, botola, comodino, baule, credenza, frigorifero d'epoca; 15 ricordi raccoglibili (lettere, fotografie, diari, banconote, barattolo di monete) con una storia per ogni casa (PR #19).
 - Nuovi alberi (betulla, faggio, castagno con i ricci, quercia, pioppo), cascina, recinto del pascolo, mucca e capra (PR #13).
 - Osteria "Al Cervo" con bancone e tavolate, chiesetta con campanile e banchi, ingresso della miniera, fermata della corriera; mobili dentro le case (tavolo, panche, stufa, lavello, letto, cassapanca) (PR #11).
 - Valle vera attorno al paese: terreno con versanti, strada che arriva da sud e una che riparte a nord, cime innevate, migliaia di abeti e larici, arredo della piazza (panchine, lampioni, tigli, bacheca, carretto, botti) (PR #3).
