@@ -84,12 +84,25 @@ const FOND := 20.0
 const LONELY_BELOW := 60.0
 
 
+## Vero se a un obiettivo aperto manca ancora quell'oggetto.
+static func _still_missing(mind: NpcMind, item: StringName) -> bool:
+	for g in mind.goals.open_goals():
+		var step := mind.goals.current_step(g)
+		if step != null and step.needs_item == item and mind.agent.inventory.count(item) < step.needs_count:
+			return true
+	return false
+
+
 ## Da chiamare ogni mezz'ora di gioco (lo fa GoalTriggers.spawn prima di guardare gli
 ## inneschi): spegne le intenzioni passate e fa nascere quelle nuove.
 static func update(mind: NpcMind, ctx: WorldContext) -> void:
 	var book := mind.intentions
 	for item: StringName in book.promises.keys():
-		if ctx.day > int(book.promises[item]):
+		if not _still_missing(mind, item):
+			# l'oggetto è arrivato da un'altra parte o l'obiettivo è chiuso: la promessa
+			# non serve più e nessuno ne fa una colpa
+			book.promises.erase(item)
+		elif ctx.day > int(book.promises[item]):
 			# il giocatore aveva detto "ci penso io" e non si è visto: peggio di un no
 			book.promises.erase(item)
 			_remember(mind, AgentState.PLAYER_ID, &"broke_promise", item, IntentTalk.BROKEN_PROMISE, ctx.total_hours())

@@ -224,3 +224,17 @@ func test_too_late_for_tonight_no_invitation_and_no_approach() -> void:
 	var s := _start()
 	assert_true(_option(s, DialogueOption.Kind.INVITE_YES) == null)
 	assert_false(IntentTalk.wants_to_approach(mind, &"piazzetta", &"piazzetta", ctx.total_hours()))
+
+
+func test_a_promise_no_longer_needed_is_not_held_against_you() -> void:
+	_needs_nails()
+	var s := _start()
+	s.choose_option(_option(s, DialogueOption.Kind.PROMISE_YES), ctx, ctx.rng)
+	assert_true(mind.intentions.promises.has(&"mela"))
+	# l'oggetto arriva da un'altra parte (un amico, un ripiego)
+	Inventory.transfer(ctx.items.create(ItemDefinition.find(&"mela"), mind.agent.id), null, mind.agent.inventory, mind.agent.id, ctx.total_hours())
+	SocialIntentions.update(mind, ctx)
+	assert_false(mind.intentions.promises.has(&"mela"), "non serve più")
+	ctx.day += IntentTalk.PROMISE_DAYS + 2
+	SocialIntentions.update(mind, ctx)
+	assert_false(mind.memory.memories.any(func(m: Memory) -> bool: return m.verb == &"broke_promise"))
