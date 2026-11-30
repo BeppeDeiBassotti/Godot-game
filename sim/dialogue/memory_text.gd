@@ -41,6 +41,7 @@ const VERBS := {
 	&"turned_down": "{s} ha detto di no a un invito di {o}",
 	&"badmouthed": "{s} ha parlato male di {o}",
 	&"helped": "{s} ha dato una mano a {o}",
+	&"broke_promise": "{s} aveva promesso di portare una cosa e non si è visto ({o})",
 	&"told_off": "{s} è andato a dirne quattro a {o}",
 	&"entered_home": "{s} è entrato in casa di {o}",
 }

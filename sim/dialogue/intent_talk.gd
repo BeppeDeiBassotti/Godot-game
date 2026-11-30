@@ -1,0 +1,129 @@
+class_name IntentTalk
+extends RefCounted
+## Le intenzioni sociali nel dialogo con il giocatore (logica pura, aiutante di
+## DialogueSession come GoalTalk e GrudgeTalk): quando gli parli, l'NPC dice per prima
+## cosa quello che aveva in mente per te (un grazie, una sfuriata, una pace), ti parla
+## male di chi non sopporta, o ti chiede una mano per quello che gli manca.
+## Le regole stanno in SocialIntentions; qui ci sono le battute e le righe.
+## Vedi docs/schede/08_intenzioni_sociali.md, sezione 3.
+
+## Battute di ripiego (situazioni di frasario facoltative, stesso id).
+const LINES := {
+	&"intento_grazie": "Aspetti, glielo volevo dire: grazie. Non mi scordo che {motivo}.",
+	&"intento_sfuriata": "Proprio lei. Non mi sono scordato che {motivo}, e non mi è andata giù.",
+	&"intento_pace": "Senta. Tra noi è andata storta, ma non mi va di portarmela dietro. Pietra sopra.",
+	&"intento_maldicenza": "E un consiglio: occhio a {chi}. Si sa che {voce}.",
+	&"intento_chiede": "Senta, se le capita tra le mani {oggetto}, a me servirebbe proprio.",
+	&"promessa_si": "La ringrazio. Ci conto.",
+	&"promessa_no": "Pazienza, mi arrangio.",
+}
+## Il bene ricevuto, detto in faccia ("non mi scordo che...").
+const GOOD_TURNS := {
+	&"gave": "mi ha portato quello che mi serviva",
+	&"comforted": "mi è stato vicino",
+	&"helped": "mi ha dato una mano",
+}
+const SOMETHING_GOOD := "è stato gentile con me"
+## Stima minima per chiedere una mano al giocatore, e intesa minima per sparlare con lui.
+const ASKS_FROM := 5.0
+const GOSSIPS_FROM := 0.0
+## Giorni per mantenere una promessa, e cosa vale mantenerla (affetto, fiducia).
+const PROMISE_DAYS := 2
+const KEPT_AFFECTION := 3.0
+const KEPT_TRUST := 6.0
+## Peso del ricordo di una promessa non mantenuta: più di un semplice no (che non pesa).
+const BROKEN_PROMISE := -25.0
+
+
+## Quello che l'NPC aggiunge al saluto perché ce l'aveva in mente, o "". Lo dice una
+## volta: l'intenzione verso il giocatore si chiude qui.
+static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var mind := s.mind
+	var held := mind.intentions.toward(AgentState.PLAYER_ID)
+	var why := mind.memory.find_by_key(held.reason) if held != null and held.reason != "" else null
+	if held != null and SocialIntentions.SPOKEN.has(held.kind):
+		var situation := &"intento_pace"
+		var values := {}
+		match held.kind:
+			Intention.THANK:
+				situation = &"intento_grazie"
+				values = {"motivo": GOOD_TURNS.get(why.verb if why != null else &"", SOMETHING_GOOD)}
+			Intention.TELL_OFF:
+				situation = &"intento_sfuriata"
+				values = {"motivo": GrudgeTalk.TO_YOUR_FACE.get(why.verb if why != null else &"", GrudgeTalk.SOMETHING)}
+				MindMemory.vent(mind, AgentState.PLAYER_ID)
+			Intention.MAKE_PEACE:
+				SocialIntentions.forgive(mind, AgentState.PLAYER_ID)
+		SocialIntentions.done(mind, held.kind, AgentState.PLAYER_ID, ctx.day)
+		return _say(s, situation, ctx, rng, values)
+	var dirt := _gossip(s, rng)
+	if dirt != null:
+		return _say(s, &"intento_maldicenza", ctx, rng, {"chi": MemoryText.name_of(dirt.subject, s.names), "voce": MemoryText.describe(dirt, s.names)})
+	var item := _wanted_item(s, ctx.day)
+	if item != &"":
+		s.pending_ask = item
+		mind.intentions.asked[item] = ctx.day
+		return _say(s, &"intento_chiede", ctx, rng, {"oggetto": MemoryText.pretty(item)})
+	return ""
+
+
+## Le righe per rispondere alla richiesta di una mano, finché è in sospeso.
+static func root_options(s: DialogueSession) -> Array[DialogueOption]:
+	var out: Array[DialogueOption] = []
+	if s.pending_ask != &"":
+		out.append(DialogueOption.make(DialogueOption.Kind.PROMISE_YES, "Ci penso io: %s." % MemoryText.pretty(s.pending_ask)))
+		out.append(DialogueOption.make(DialogueOption.Kind.PROMISE_NO, "Non posso, mi spiace."))
+	return out
+
+
+## Il giocatore risponde alla richiesta. Un sì è una promessa con una scadenza
+## (SocialIntentions.update la controlla); un no non costa niente.
+static func answer(s: DialogueSession, yes: bool, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	if yes:
+		s.mind.intentions.promises[s.pending_ask] = ctx.day + PROMISE_DAYS
+	s.pending_ask = &""
+	return _say(s, &"promessa_si" if yes else &"promessa_no", ctx, rng)
+
+
+## Il giocatore ha portato `item`: se l'aveva promesso, la promessa è mantenuta.
+static func item_brought(mind: NpcMind, item: StringName) -> void:
+	if mind.intentions.promises.has(item):
+		mind.intentions.promises.erase(item)
+		mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(KEPT_AFFECTION, KEPT_TRUST)
+
+
+## Il peggio che sa di qualcuno di cui vuole parlare male e che il giocatore non sa
+## ancora: glielo dice (entra tra le voci che il giocatore conosce). Null se niente.
+static func _gossip(s: DialogueSession, rng: RandomNumberGenerator) -> Memory:
+	if s.rapport() < GOSSIPS_FROM:
+		return null
+	for i in s.mind.intentions.of_kind(Intention.BADMOUTH):
+		if i.toward == AgentState.PLAYER_ID:
+			continue
+		for m in MindMemory.reasons(s.mind, i.toward, 3):
+			if MindMemory.contribution(s.mind, m) >= 0.0 or s.knowledge.rumors.knows(m.key()):
+				continue
+			s.knowledge.hear(m.retold(s.mind.npc_id, 0.0, rng))
+			return m
+	return null
+
+
+## L'oggetto che gli manca per un obiettivo e che chiederebbe al giocatore oggi: lo
+## stima abbastanza, non è uno che si tiene i suoi guai, non l'ha già chiesto oggi né
+## ha già una promessa in sospeso.
+static func _wanted_item(s: DialogueSession, day: int) -> StringName:
+	var mind := s.mind
+	if mind.regard_for(AgentState.PLAYER_ID) < ASKS_FROM or GoalTalk.keeps_to_self(mind, s.rapport()):
+		return &""
+	for g in mind.goals.open_goals():
+		var step := mind.goals.current_step(g)
+		if step == null or step.needs_item == &"" or mind.agent.inventory.count(step.needs_item) >= step.needs_count:
+			continue
+		if mind.intentions.promises.has(step.needs_item) or int(mind.intentions.asked.get(step.needs_item, 0)) == day:
+			continue
+		return step.needs_item
+	return &""
+
+
+static func _say(s: DialogueSession, situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, values: Dictionary = {}) -> String:
+	return s.say_or(situation, ctx, rng, LINES[situation], values)

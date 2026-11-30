@@ -7,6 +7,10 @@ var held: Array[Intention] = []
 ## "tipo|persona" -> primo giorno in cui può tornargli in mente (l'ha appena fatto, o
 ## ha lasciato perdere).
 var resting: Dictionary = {}
+## Promesse del giocatore: oggetto (StringName) -> ultimo giorno buono per portarlo.
+var promises: Dictionary = {}
+## Oggetto (StringName) -> giorno in cui l'ha chiesto al giocatore (non lo richiede lo stesso giorno).
+var asked: Dictionary = {}
 
 
 ## L'intenzione verso `toward`, o null.
@@ -31,7 +35,8 @@ func rest(kind: StringName, person: StringName, until_day: int) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"held": held.map(func(i: Intention) -> Dictionary: return i.to_dict()), "resting": resting.duplicate()}
+	return {"held": held.map(func(i: Intention) -> Dictionary: return i.to_dict()), "resting": resting.duplicate(),
+		"promises": promises.duplicate(), "asked": asked.duplicate()}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -39,6 +44,12 @@ func load_dict(d: Dictionary) -> void:
 	for row: Dictionary in d.get("held", []):
 		held.append(Intention.from_dict(row))
 	resting = (d.get("resting", {}) as Dictionary).duplicate()
+	promises.clear()
+	asked.clear()
+	for item: Variant in d.get("promises", {}):
+		promises[StringName(item)] = int(d["promises"][item])
+	for item: Variant in d.get("asked", {}):
+		asked[StringName(item)] = int(d["asked"][item])
 
 
 static func _key(kind: StringName, person: StringName) -> String:

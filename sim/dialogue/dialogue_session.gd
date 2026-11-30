@@ -61,6 +61,8 @@ var entry_answer: int = -1
 var player_inventory: Inventory
 ## In questa conversazione ha già chiesto lo scopo di vita.
 var asked_life_goal: bool = false
+## L'oggetto per cui l'NPC ha appena chiesto una mano e aspetta un sì o un no (IntentTalk).
+var pending_ask: StringName = &""
 var _used: Array[StringName] = []
 var _told: Array[String] = []
 var _followup: DialogueTopic
@@ -79,6 +81,11 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.npc_line = opening[0]
 	s.busy = opening[1] == &"occupato"
 	s.remember(&"talked_to", 0.0)
+	if not s.busy:
+		# quello che aveva in mente per il giocatore lo dice subito, dopo il saluto
+		var in_mind := IntentTalk.opening(s, ctx, rng)
+		if in_mind != "":
+			s.npc_line = "%s %s" % [s.npc_line, in_mind]
 	return s
 
 
@@ -113,6 +120,7 @@ func options() -> Array[DialogueOption]:
 		View.ROOT:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
+			out.append_array(IntentTalk.root_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			var shown := 0
@@ -254,6 +262,8 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 			npc_line = GoalTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.APOLOGIZE:
 			npc_line = GrudgeTalk.apologize(self, ctx, rng)
+		DialogueOption.Kind.PROMISE_YES, DialogueOption.Kind.PROMISE_NO:
+			npc_line = IntentTalk.answer(self, o.kind == DialogueOption.Kind.PROMISE_YES, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
