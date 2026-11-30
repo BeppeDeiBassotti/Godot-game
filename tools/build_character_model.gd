@@ -224,6 +224,78 @@ var ANIMATIONS: Dictionary = {
 		_pose(1.4, ARMS_REST, {J_SH_R: Vector3(20, 0, 6), J_EL_R: Vector3(80, 0, 0), J_SH_L: Vector3(30, 0, -15), J_EL_L: Vector3(60, 0, 0)}),
 		_pose(2.2, ARMS_REST, {J_SH_R: Vector3(35, 0, 10), J_EL_R: Vector3(65, 0, 0), J_HEAD: Vector3(3, -8, 0)}),
 		_pose(3.0, ARMS_REST, {J_SH_R: Vector3(25, 0, 6), J_EL_R: Vector3(70, 0, 0)})]},
+	# --- Vita del paese (scheda 05_vita_npc.md): mestieri, messa, osteria, incontri ---
+	&"giocare_carte": {"length": 4.0, "loop": true, "keys": [
+		_pose(0.0, CARDS), _pose(0.8, CARDS, {J_SPINE: Vector3(-14, 0, 0), J_SH_R: Vector3(72, 0, -4), J_EL_R: Vector3(22, 0, 0)}),
+		_pose(1.2, CARDS, {J_SPINE: Vector3(-14, 0, 0), J_SH_R: Vector3(72, 0, -4), J_EL_R: Vector3(22, 0, 0)}),
+		_pose(2.0, CARDS), _pose(3.0, CARDS, {J_HEAD: Vector3(-2, 18, 0)}), _pose(4.0, CARDS)]},
+	&"mungere": {"length": 0.8, "loop": true, "keys": [
+		_pose(0.0, MILK, {J_SH_L: Vector3(52, 0, 10), J_EL_L: Vector3(12, 0, 0), J_SH_R: Vector3(66, 0, -10), J_EL_R: Vector3(32, 0, 0)}),
+		_pose(0.4, MILK, {J_SH_L: Vector3(66, 0, 10), J_EL_L: Vector3(32, 0, 0), J_SH_R: Vector3(52, 0, -10), J_EL_R: Vector3(12, 0, 0)}),
+		_pose(0.8, MILK, {J_SH_L: Vector3(52, 0, 10), J_EL_L: Vector3(12, 0, 0), J_SH_R: Vector3(66, 0, -10), J_EL_R: Vector3(32, 0, 0)})]},
+	&"cucinare": {"length": 1.6, "loop": true, "keys": [
+		_pose(0.0, COOK, {J_SH_R: Vector3(45, 0, -16), J_EL_R: Vector3(72, 0, 0)}),
+		_pose(0.4, COOK, {J_SH_R: Vector3(52, 0, -6), J_EL_R: Vector3(62, 0, 0)}),
+		_pose(0.8, COOK, {J_SH_R: Vector3(46, 0, 4), J_EL_R: Vector3(72, 0, 0)}),
+		_pose(1.2, COOK, {J_SH_R: Vector3(40, 0, -6), J_EL_R: Vector3(82, 0, 0)}),
+		_pose(1.6, COOK, {J_SH_R: Vector3(45, 0, -16), J_EL_R: Vector3(72, 0, 0)})]},
+	&"servire": {"length": 3.2, "loop": true, "keys": [
+		_pose(0.0, SERVE), _pose(0.8, SERVE, {J_SPINE: Vector3(-10, 0, 0), J_SH_R: Vector3(62, 0, -12), J_EL_R: Vector3(40, 0, 0)}),
+		_pose(1.6, SERVE, {J_SPINE: Vector3(-10, 0, 0), J_SH_R: Vector3(62, 0, -12), J_EL_R: Vector3(40, 0, 0)}),
+		_pose(2.2, SERVE), _pose(2.7, SERVE, {J_SH_L: Vector3(50, 0, 0), J_EL_L: Vector3(35, 0, 0)}),
+		_pose(3.2, SERVE)]},
+	&"pregare": {"length": 4.0, "loop": true, "keys": [
+		_pose(0.0, PRAY), _pose(2.0, PRAY, {J_HEAD: Vector3(28, 0, 0), J_SPINE: Vector3(-5, 0, 0)}), _pose(4.0, PRAY)]},
+	&"celebrare": {"length": 6.0, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_HEAD: Vector3(-5, 0, 0), J_SH_L: Vector3(40, 0, -45), J_EL_L: Vector3(20, 0, 0), J_SH_R: Vector3(40, 0, 45), J_EL_R: Vector3(20, 0, 0)}),
+		_pose(1.5, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(75, 0, -40), J_EL_L: Vector3(15, 0, 0), J_SH_R: Vector3(75, 0, 40), J_EL_R: Vector3(15, 0, 0)}),
+		_pose(3.0, PRAY), _pose(4.5, PRAY),
+		_pose(6.0, ARMS_REST, {J_HEAD: Vector3(-5, 0, 0), J_SH_L: Vector3(40, 0, -45), J_EL_L: Vector3(20, 0, 0), J_SH_R: Vector3(40, 0, 45), J_EL_R: Vector3(20, 0, 0)})]},
+	&"zappare": {"length": 1.2, "loop": true, "keys": [
+		_pose(0.0, HOE, {J_SPINE: Vector3(5, 0, 0), J_SH_L: Vector3(120, 0, 10), J_EL_L: Vector3(40, 0, 0), J_SH_R: Vector3(110, 0, -10), J_EL_R: Vector3(50, 0, 0)}),
+		_pose(0.35, HOE, {J_SPINE: Vector3(-30, 0, 0), J_SH_L: Vector3(55, 0, 10), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(50, 0, -10), J_EL_R: Vector3(15, 0, 0)}),
+		_pose(0.7, HOE, {J_SPINE: Vector3(-24, 0, 0), J_SH_L: Vector3(45, 0, 10), J_EL_L: Vector3(30, 0, 0), J_SH_R: Vector3(40, 0, -10), J_EL_R: Vector3(35, 0, 0)}),
+		_pose(1.2, HOE, {J_SPINE: Vector3(5, 0, 0), J_SH_L: Vector3(120, 0, 10), J_EL_L: Vector3(40, 0, 0), J_SH_R: Vector3(110, 0, -10), J_EL_R: Vector3(50, 0, 0)})]},
+	&"spaccare_legna": {"length": 1.8, "loop": true, "keys": [
+		_pose(0.0, HOE, {J_SH_L: Vector3(40, 0, 10), J_EL_L: Vector3(30, 0, 0), J_SH_R: Vector3(40, 0, -10), J_EL_R: Vector3(30, 0, 0)}),
+		_pose(0.6, HOE, {J_SPINE: Vector3(8, 0, 0), J_HEAD: Vector3(-10, 0, 0), J_SH_L: Vector3(165, 0, 6), J_EL_L: Vector3(20, 0, 0), J_SH_R: Vector3(165, 0, -6), J_EL_R: Vector3(20, 0, 0)}),
+		_pose(0.8, HOE, {"y": HIPS_Y - 0.06, J_SPINE: Vector3(-35, 0, 0), J_LEG_L: Vector3(25, 0, 0), J_KNEE_L: Vector3(-35, 0, 0), J_SH_L: Vector3(50, 0, 8), J_EL_L: Vector3(0, 0, 0), J_SH_R: Vector3(50, 0, -8), J_EL_R: Vector3(0, 0, 0)}),
+		_pose(1.2, HOE, {"y": HIPS_Y - 0.06, J_SPINE: Vector3(-35, 0, 0), J_LEG_L: Vector3(25, 0, 0), J_KNEE_L: Vector3(-35, 0, 0), J_SH_L: Vector3(50, 0, 8), J_EL_L: Vector3(0, 0, 0), J_SH_R: Vector3(50, 0, -8), J_EL_R: Vector3(0, 0, 0)}),
+		_pose(1.8, HOE, {J_SH_L: Vector3(40, 0, 10), J_EL_L: Vector3(30, 0, 0), J_SH_R: Vector3(40, 0, -10), J_EL_R: Vector3(30, 0, 0)})]},
+	&"leggere": {"length": 5.0, "loop": true, "keys": [
+		_pose(0.0, READ), _pose(2.5, READ, {J_HEAD: Vector3(22, 4, 0)}), _pose(3.0, READ),
+		_pose(3.4, READ, {J_SH_R: Vector3(52, 0, -2), J_EL_R: Vector3(70, 0, 0)}), _pose(3.9, READ), _pose(5.0, READ)]},
+	&"scrivere": {"length": 1.2, "loop": true, "keys": [
+		_pose(0.0, TYPE, {J_EL_L: Vector3(50, 0, 0), J_EL_R: Vector3(60, 0, 0)}),
+		_pose(0.3, TYPE, {J_EL_L: Vector3(60, 0, 0), J_EL_R: Vector3(50, 0, 0)}),
+		_pose(0.6, TYPE, {J_EL_L: Vector3(52, 0, 0), J_EL_R: Vector3(62, 0, 0), J_HEAD: Vector3(10, 6, 0)}),
+		_pose(0.9, TYPE, {J_EL_L: Vector3(60, 0, 0), J_EL_R: Vector3(50, 0, 0)}),
+		_pose(1.2, TYPE, {J_EL_L: Vector3(50, 0, 0), J_EL_R: Vector3(60, 0, 0)})]},
+	&"fotografare": {"length": 3.5, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_SH_L: Vector3(40, 0, 18), J_EL_L: Vector3(80, 0, 0), J_SH_R: Vector3(40, 0, -18), J_EL_R: Vector3(80, 0, 0)}),
+		_pose(0.8, PHOTO), _pose(1.6, PHOTO, {J_HEAD: Vector3(0, 0, 6)}), _pose(2.0, PHOTO),
+		_pose(2.6, ARMS_REST, {J_SH_L: Vector3(40, 0, 18), J_EL_L: Vector3(80, 0, 0), J_SH_R: Vector3(40, 0, -18), J_EL_R: Vector3(80, 0, 0), J_HEAD: Vector3(-3, 25, 0)}),
+		_pose(3.5, ARMS_REST, {J_SH_L: Vector3(40, 0, 18), J_EL_L: Vector3(80, 0, 0), J_SH_R: Vector3(40, 0, -18), J_EL_R: Vector3(80, 0, 0)})]},
+	&"suonare_campana": {"length": 1.2, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_HEAD: Vector3(-15, 0, 0), J_SH_L: Vector3(160, 0, 5), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(160, 0, -5), J_EL_R: Vector3(10, 0, 0)}),
+		_pose(0.6, ARMS_REST, {"y": HIPS_Y - 0.08, J_SPINE: Vector3(-10, 0, 0), J_LEG_L: Vector3(20, 0, 0), J_KNEE_L: Vector3(-35, 0, 0), J_LEG_R: Vector3(20, 0, 0), J_KNEE_R: Vector3(-35, 0, 0), J_ANK_L: Vector3(15, 0, 0), J_ANK_R: Vector3(15, 0, 0), J_SH_L: Vector3(70, 0, 5), J_EL_L: Vector3(30, 0, 0), J_SH_R: Vector3(70, 0, -5), J_EL_R: Vector3(30, 0, 0)}),
+		_pose(1.2, ARMS_REST, {J_HEAD: Vector3(-15, 0, 0), J_SH_L: Vector3(160, 0, 5), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(160, 0, -5), J_EL_R: Vector3(10, 0, 0)})]},
+	&"mangiare_seduto": {"length": 2.4, "loop": true, "keys": [
+		_pose(0.0, TABLE), _pose(0.8, TABLE, {J_SH_R: Vector3(40, 0, -15), J_EL_R: Vector3(135, 0, 0), J_HEAD: Vector3(2, 0, 0)}),
+		_pose(1.2, TABLE, {J_SH_R: Vector3(40, 0, -15), J_EL_R: Vector3(135, 0, 0), J_HEAD: Vector3(6, 0, 0)}),
+		_pose(1.8, TABLE), _pose(2.4, TABLE)]},
+	&"bere_seduto": {"length": 3.0, "loop": true, "keys": [
+		_pose(0.0, TABLE), _pose(0.9, TABLE, {J_SH_R: Vector3(42, 0, -14), J_EL_R: Vector3(128, 0, 0), J_HEAD: Vector3(-15, 0, 0)}),
+		_pose(1.5, TABLE, {J_SH_R: Vector3(42, 0, -14), J_EL_R: Vector3(128, 0, 0), J_HEAD: Vector3(-18, 0, 0)}),
+		_pose(2.2, TABLE), _pose(3.0, TABLE, {J_HEAD: Vector3(0, 12, 0)})]},
+	&"salutare": {"length": 0.8, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_HEAD: Vector3(-3, 0, 0), J_SH_R: Vector3(140, 0, 15), J_EL_R: Vector3(35, 0, 0)}),
+		_pose(0.4, ARMS_REST, {J_HEAD: Vector3(-3, 0, 0), J_SH_R: Vector3(140, 0, 38), J_EL_R: Vector3(20, 0, 0)}),
+		_pose(0.8, ARMS_REST, {J_HEAD: Vector3(-3, 0, 0), J_SH_R: Vector3(140, 0, 15), J_EL_R: Vector3(35, 0, 0)})]},
+	&"chiamare_aiuto": {"length": 0.9, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, -30), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, 30), J_EL_R: Vector3(10, 0, 0)}),
+		_pose(0.45, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, 5), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, -5), J_EL_R: Vector3(10, 0, 0)}),
+		_pose(0.9, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, -30), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, 30), J_EL_R: Vector3(10, 0, 0)})]},
 	&"guardarsi_intorno": {"length": 6.0, "loop": true, "keys": [
 		_pose(0.0, ARMS_REST), _pose(1.5, ARMS_REST, {J_HEAD: Vector3(0, 45, 0), J_SPINE: Vector3(0, 10, 0)}),
 		_pose(3.0, ARMS_REST), _pose(4.5, ARMS_REST, {J_HEAD: Vector3(-8, -45, 0), J_SPINE: Vector3(0, -10, 0)}),
@@ -238,6 +310,87 @@ const SIT_BENCH := {
 	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
 	J_SH_L: Vector3(30, 0, -5), J_SH_R: Vector3(30, 0, 5),
 	J_EL_L: Vector3(50, 0, 0), J_EL_R: Vector3(50, 0, 0),
+}
+
+## Seduto al tavolo con le carte in mano sinistra; la destra cala la carta.
+const CARDS := {
+	"y": 0.55,
+	J_SPINE: Vector3(-6, 0, 0), J_HEAD: Vector3(12, 0, 0),
+	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(50, 0, 15), J_EL_L: Vector3(90, 0, 0),
+	J_SH_R: Vector3(45, 0, -10), J_EL_R: Vector3(85, 0, 0),
+}
+
+## Sullo sgabello basso accanto alla mucca, chino, mani sotto.
+const MILK := {
+	"y": 0.38,
+	J_SPINE: Vector3(-30, 0, 0), J_HEAD: Vector3(20, 0, 0),
+	J_LEG_L: Vector3(105, 0, -12), J_KNEE_L: Vector3(-115, 0, 0), J_ANK_L: Vector3(20, 0, 0),
+	J_LEG_R: Vector3(105, 0, 12), J_KNEE_R: Vector3(-115, 0, 0), J_ANK_R: Vector3(20, 0, 0),
+}
+
+## In piedi ai fornelli: la sinistra tiene la pentola, la destra mescola.
+const COOK := {
+	J_SPINE: Vector3(-12, 0, 0), J_HEAD: Vector3(20, 0, 0),
+	J_SH_L: Vector3(40, 0, 10), J_EL_L: Vector3(60, 0, 0),
+}
+
+## Dietro il banco: la sinistra tiene il bicchiere, la destra la bottiglia.
+const SERVE := {
+	J_SPINE: Vector3(-4, 0, 0), J_HEAD: Vector3(10, 0, 0),
+	J_SH_L: Vector3(45, 0, 15), J_EL_L: Vector3(70, 0, 0),
+	J_SH_R: Vector3(40, 0, -5), J_EL_R: Vector3(80, 0, 0),
+}
+
+## Mani giunte davanti al petto, testa china.
+const PRAY := {
+	J_HEAD: Vector3(18, 0, 0),
+	J_SH_L: Vector3(30, 0, 25), J_EL_L: Vector3(110, 0, 0),
+	J_SH_R: Vector3(30, 0, -25), J_EL_R: Vector3(110, 0, 0),
+}
+
+## Gambe divaricate per un attrezzo a due mani (zappa, accetta).
+const HOE := {
+	J_LEG_L: Vector3(15, 0, -4), J_KNEE_L: Vector3(-15, 0, 0),
+	J_LEG_R: Vector3(-10, 0, 4), J_KNEE_R: Vector3(-5, 0, 0),
+}
+
+## Seduto col libro tenuto a due mani.
+const READ := {
+	"y": 0.55,
+	J_SPINE: Vector3(-5, 0, 0), J_HEAD: Vector3(25, 0, 0),
+	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(45, 0, 15), J_EL_L: Vector3(85, 0, 0),
+	J_SH_R: Vector3(45, 0, -15), J_EL_R: Vector3(85, 0, 0),
+}
+
+## Seduto al tavolo con le mani sulla tastiera.
+const TYPE := {
+	"y": 0.55,
+	J_SPINE: Vector3(-8, 0, 0), J_HEAD: Vector3(15, 0, 0),
+	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(55, 0, 8), J_SH_R: Vector3(55, 0, -8),
+}
+
+## In piedi con la macchina fotografica davanti agli occhi.
+const PHOTO := {
+	J_SPINE: Vector3(-5, 0, 0),
+	J_LEG_L: Vector3(10, 0, -4), J_KNEE_L: Vector3(-8, 0, 0),
+	J_SH_L: Vector3(70, 0, 20), J_EL_L: Vector3(110, 0, 0),
+	J_SH_R: Vector3(70, 0, -20), J_EL_R: Vector3(110, 0, 0),
+}
+
+## Seduto a tavola: la sinistra appoggiata, la destra sul piatto o sul bicchiere.
+const TABLE := {
+	"y": 0.55,
+	J_SPINE: Vector3(-6, 0, 0), J_HEAD: Vector3(10, 0, 0),
+	J_LEG_L: Vector3(88, 0, -4), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 4), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(50, 0, 10), J_EL_L: Vector3(60, 0, 0),
+	J_SH_R: Vector3(55, 0, -5), J_EL_R: Vector3(60, 0, 0),
 }
 
 ## Seduto per terra con le ginocchia alzate e le braccia sulle ginocchia.

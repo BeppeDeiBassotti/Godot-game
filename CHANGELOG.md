@@ -81,6 +81,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - 28 oggetti raccoglibili generati da codice: frutta e verdura, attrezzi, armi bianche, pistola, fucile da caccia, munizioni; un tipo in `data/items/` per ognuno, la mela segnaposto sostituita (PR #8).
 
 ### IA NPC
+- 16 animazioni nuove per la vita del paese: giocare a carte, mungere, cucinare, servire al banco, pregare, celebrare la messa, zappare, spaccare la legna, leggere, scrivere al portatile, fotografare, suonare la campana, mangiare e bere seduti a tavola, salutare, chiamare aiuto (PR #37).
 - Gli NPC si siedono davvero sui banchi della chiesa, sulle panche delle tavolate (case e osteria) e sulle panchine della piazza, invece che per terra: vanno al posto libero più vicino con una nuova animazione "seduto sulla panca" (PR #34).
 - Nessuno resta più incastrato tra l'anta aperta e lo stipite uscendo di casa (Giulia restava bloccata dietro la sua porta) (PR #34).
 - Niente più NPC bloccati davanti alle porte chiuse: Don Livio fa visita solo a chi è in casa e ha la porta aperta, chi trova una porta chiusa a chiave rinuncia per qualche ora e fa altro, e chi spinge contro un'anta chiusa la apre anche se è fermo (PR #22).
