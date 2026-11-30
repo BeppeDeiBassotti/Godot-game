@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- Meteo e atmosfera: ogni giorno è sereno (cielo azzurro limpido, sole caldo), velato o nebbioso, sempre lo stesso a parità di giorno (il primo giorno è sereno). Di notte cielo e nebbia diventano blu scuro insieme al sole, con crepuscolo caldo all'alba e al tramonto (`world/day_night.gd`, vedi `docs/STILE.md`) (PR #38).
+
 ### Audio
 - Impostazioni audio: F10 apre un pannello con volume generale, ambiente, effetti e campane, salvato tra una sessione e l'altra. Le campane partono a metà volume (PR #33).
 

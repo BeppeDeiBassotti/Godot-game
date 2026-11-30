@@ -1,8 +1,70 @@
 extends DirectionalLight3D
-## Ruota il sole in base all'ora di GameClock: mezzogiorno in alto, mezzanotte sotto.
+## Ruota il sole in base all'ora di GameClock e dà al cielo, alla nebbia e alla luce
+## l'atmosfera del momento: giornata serena, velata o nebbiosa (scelta per giorno,
+## sempre uguale a parità di giorno) e notte blu con le luci diegetiche in primo piano.
+## Vedi docs/STILE.md, sezione "Luce, nebbia e cielo".
 
 @export var day_energy := 0.9
 @export var night_energy := 0.05
+
+## Meteo del giorno: serena = cielo azzurro limpido e sole caldo; velata = cielo
+## pallido e nebbia leggera; nebbiosa = nebbia fitta e luce lattiginosa.
+enum Weather { SERENO, VELATO, NEBBIOSO }
+
+## Valori per meteo: cima del cielo, orizzonte, colore e densità della nebbia, luce
+## ambiente, moltiplicatore del sole, colore del sole.
+const WEATHER := {
+	Weather.SERENO: {
+		"top": Color(0.26, 0.48, 0.82), "horizon": Color(0.72, 0.82, 0.90),
+		"fog": Color(0.70, 0.78, 0.86), "density": 0.0005, "ambient": 0.55,
+		"sun": 1.2, "sun_color": Color(1.0, 0.95, 0.84),
+	},
+	Weather.VELATO: {
+		"top": Color(0.50, 0.57, 0.64), "horizon": Color(0.72, 0.75, 0.77),
+		"fog": Color(0.66, 0.71, 0.76), "density": 0.005, "ambient": 0.45,
+		"sun": 0.8, "sun_color": Color(0.92, 0.94, 0.98),
+	},
+	Weather.NEBBIOSO: {
+		"top": Color(0.62, 0.65, 0.68), "horizon": Color(0.70, 0.72, 0.74),
+		"fog": Color(0.70, 0.72, 0.74), "density": 0.012, "ambient": 0.45,
+		"sun": 0.5, "sun_color": Color(0.90, 0.92, 0.95),
+	},
+}
+const NIGHT_TOP := Color(0.05, 0.07, 0.13)
+const NIGHT_HORIZON := Color(0.14, 0.18, 0.27)
+const NIGHT_FOG := Color(0.20, 0.24, 0.34)
+const NIGHT_FOG_DENSITY := 0.010
+const NIGHT_AMBIENT := 0.25
+const DUSK_HORIZON := Color(0.86, 0.56, 0.40)
+
+var _env: Environment
+var _sky: ProceduralSkyMaterial
+
+
+func _ready() -> void:
+	var we := get_parent().get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we == null or we.environment == null:
+		return
+	# Copie: le risorse della scena non vanno modificate.
+	_env = we.environment.duplicate()
+	we.environment = _env
+	if _env.sky != null and _env.sky.sky_material is ProceduralSkyMaterial:
+		_env.sky = _env.sky.duplicate()
+		_sky = _env.sky.sky_material.duplicate() as ProceduralSkyMaterial
+		_env.sky.sky_material = _sky
+
+
+## Meteo di un giorno: deterministico, circa 45% sereno, 35% velato, 20% nebbioso.
+## La prima giornata è sempre serena, così il giocatore arriva col sole.
+static func weather_for_day(day: int) -> int:
+	if day <= 1:
+		return Weather.SERENO
+	var r: int = (day * 2654435761) % 100
+	if r < 45:
+		return Weather.SERENO
+	if r < 80:
+		return Weather.VELATO
+	return Weather.NEBBIOSO
 
 
 func _process(_delta: float) -> void:
@@ -11,4 +73,21 @@ func _process(_delta: float) -> void:
 	var angle := (h - 6.0) / 24.0 * TAU
 	rotation = Vector3(-angle, deg_to_rad(-30.0), 0.0)
 	var height := sin(angle)
-	light_energy = lerpf(night_energy, day_energy, clampf(height * 2.0, 0.0, 1.0))
+	var day := clampf(height * 2.0, 0.0, 1.0)
+	var w: Dictionary = WEATHER[weather_for_day(GameClock.time.day())]
+	light_energy = lerpf(night_energy, day_energy * float(w["sun"]), day)
+	light_color = (w["sun_color"] as Color).lerp(Color(1.0, 0.72, 0.5), clampf(1.0 - absf(height) * 3.0, 0.0, 1.0) * day)
+	if _env == null:
+		return
+	# L'atmosfera cambia più piano della luce diretta: il crepuscolo dura un po'.
+	var atm := smoothstep(-0.12, 0.4, height)
+	var dusk := clampf(1.0 - absf(height - 0.05) * 4.0, 0.0, 1.0)
+	_env.fog_light_color = NIGHT_FOG.lerp(w["fog"], atm)
+	_env.fog_density = lerpf(NIGHT_FOG_DENSITY, float(w["density"]), atm)
+	_env.ambient_light_energy = lerpf(NIGHT_AMBIENT, float(w["ambient"]), atm)
+	if _sky != null:
+		_sky.sky_top_color = NIGHT_TOP.lerp(w["top"], atm)
+		var hor: Color = NIGHT_HORIZON.lerp(w["horizon"], atm)
+		hor = hor.lerp(DUSK_HORIZON, dusk * 0.5)
+		_sky.sky_horizon_color = hor
+		_sky.ground_horizon_color = hor
