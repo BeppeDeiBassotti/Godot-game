@@ -13,6 +13,8 @@ const STORYLETS_DIR := "res://data/storylets/"
 const BELL_INTERVAL := 2.6
 
 var logic := DirectorLogic.new()
+var _queue: Array[Dictionary] = []
+var _draining := false
 
 
 func _ready() -> void:
@@ -31,22 +33,31 @@ static func load_storylets() -> Array[Storylet]:
 
 func _on_hour_changed(_day: int, _hour: int) -> void:
 	var fired := logic.check(WorldState.minds, WorldState.make_context())
-	for event in logic.take_world_events():
-		_do(event)
+	_queue.append_array(logic.take_world_events())
+	_drain()
 	if fired != null:
 		storylet_fired.emit(fired)
 
 
-## Esegue nel mondo una cosa chiesta da un evento.
-func _do(event: Dictionary) -> void:
-	match StringName(event.get("kind", "")):
-		StoryEffect.SAY:
-			line_said.emit(StringName(event["npc"]), StringName(event["situation"]), String(event["text"]), StringName(event["about"]))
-		StoryEffect.SOUND:
-			var pos := WorldState.place_position(StringName(event["place"]), Vector3.ZERO) + Vector3.UP * 8.0
-			for i in int(event.get("times", 1)):
-				Audio.play_at(StringName(event["sound"]), pos, 6.0, Audio.BELL_MAX_DISTANCE, 0.0, Audio.BUS_BELLS)
-				await get_tree().create_timer(BELL_INTERVAL).timeout
+## Esegue una alla volta le cose che gli eventi chiedono al mondo (suoni, battute):
+## una coda sola, così due eventi non si sovrappongono.
+func _drain() -> void:
+	if _draining:
+		return
+	_draining = true
+	while not _queue.is_empty():
+		var event: Dictionary = _queue.pop_front()
+		match StringName(event.get("kind", "")):
+			StoryEffect.SAY:
+				line_said.emit(StringName(event["npc"]), StringName(event["situation"]), String(event["text"]), StringName(event["about"]))
+			StoryEffect.SOUND:
+				var pos := WorldState.place_position(StringName(event["place"]), Vector3.ZERO) + Vector3.UP * 8.0
+				for i in int(event.get("times", 1)):
+					Audio.play_at(StringName(event["sound"]), pos, 6.0, Audio.BELL_MAX_DISTANCE, 0.0, Audio.BUS_BELLS)
+					await get_tree().create_timer(BELL_INTERVAL).timeout
+					if not is_inside_tree():
+						break
+	_draining = false
 
 
 ## Righe per F3. Alla prima chiamata misura il paese, senza aspettare lo scoccare dell'ora.

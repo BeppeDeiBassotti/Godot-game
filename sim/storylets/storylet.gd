@@ -35,7 +35,7 @@ func can_trigger(minds: Dictionary, ctx: WorldContext, state: int) -> bool:
 
 
 ## Chi fa cosa: ruolo -> id dell'abitante, per la prima combinazione che soddisfa tutte
-## le condizioni (in ordine casuale se c'è `rng`). Null se l'evento non può scattare;
+## le condizioni (una a caso tra quelle buone se c'è `rng`). Null se l'evento non può scattare;
 ## un dizionario vuoto se può e non ha ruoli.
 func try_cast(minds: Dictionary, ctx: WorldContext, state: int, rng: RandomNumberGenerator = null) -> Variant:
 	for c in conditions:
@@ -43,10 +43,11 @@ func try_cast(minds: Dictionary, ctx: WorldContext, state: int, rng: RandomNumbe
 			return null
 	if roles.is_empty():
 		return {}
-	for cast in _casts(minds.keys(), rng):
-		if _fits(cast, minds, ctx, state):
-			return cast
-	return null
+	# la sorte si usa solo se c'è da scegliere tra più combinazioni buone
+	var fits := _casts(minds.keys()).filter(func(cast: Dictionary) -> bool: return _fits(cast, minds, ctx, state))
+	if fits.is_empty():
+		return null
+	return fits[rng.randi_range(0, fits.size() - 1) if rng != null and fits.size() > 1 else 0]
 
 
 ## La prima condizione che non vale, detta in parole (per F3); "" se può scattare.
@@ -57,7 +58,7 @@ func blocked_by(minds: Dictionary, ctx: WorldContext, state: int) -> String:
 	if roles.is_empty() or try_cast(minds, ctx, state) != null:
 		return ""
 	# la condizione sui ruoli che nessuno soddisfa, o l'ultima se cadono insieme
-	var casts := _casts(minds.keys(), null)
+	var casts := _casts(minds.keys())
 	for c in conditions:
 		if c.role != &"" and not casts.any(func(cast: Dictionary) -> bool: return c.holds(minds, ctx, state, cast)):
 			return c.label()
@@ -81,7 +82,7 @@ func _fits(cast: Dictionary, minds: Dictionary, ctx: WorldContext, state: int) -
 
 
 ## Tutti i modi di dare i ruoli ad abitanti diversi.
-func _casts(ids: Array, rng: RandomNumberGenerator) -> Array[Dictionary]:
+func _casts(ids: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [{}]
 	for role in roles:
 		var next: Array[Dictionary] = []
@@ -92,10 +93,4 @@ func _casts(ids: Array, rng: RandomNumberGenerator) -> Array[Dictionary]:
 					cast[role] = person
 					next.append(cast)
 		out = next
-	if rng != null:
-		for i in range(out.size() - 1, 0, -1):
-			var j := rng.randi_range(0, i)
-			var t := out[i]
-			out[i] = out[j]
-			out[j] = t
 	return out

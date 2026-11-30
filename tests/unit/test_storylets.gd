@@ -143,3 +143,61 @@ func test_a_good_word_from_someone_upright_softens_a_grudge() -> void:
 	assert_eq(String(world[0]["about"]), "ernesto")
 	assert_true(_mind(&"giulia").regard_for(&"ernesto") > grudge + 5.0, "il rancore si sgonfia: da %.1f a %.1f" % [grudge, _mind(&"giulia").regard_for(&"ernesto")])
 	assert_true(_mind(&"giulia").regard_for(&"don_livio") > 0.0, "e a don Livio ne è grata")
+
+
+func test_the_chestnut_evening_is_on_an_autumn_saturday_and_the_most_sociable_hosts() -> void:
+	var feast := _story("castagnata")
+	_mind(&"rosa").personality.sociability = 90.0
+	ctx.hour = 9.0
+	ctx.day = 5
+	assert_eq(feast.blocked_by(minds, ctx, DirectorLogic.State.LIVELY), "sab")
+	ctx.day = 6
+	assert_eq(feast.try_cast(minds, ctx, DirectorLogic.State.LIVELY, ctx.rng), {&"chi": &"rosa"})
+	ctx.day = 6 + 7 * 30
+	assert_true(feast.try_cast(minds, ctx, DirectorLogic.State.LIVELY) == null, "non fuori stagione")
+
+
+func test_a_gathering_books_the_same_evening_for_whoever_is_willing_and_free() -> void:
+	var feast := _story("castagnata")
+	ctx.day = 6
+	ctx.hour = 9.0
+	_mind(&"ernesto").relationship_with(&"rosa").adjust_lasting(-60.0, 0.0)  # in rotta con chi invita
+	var start := (ctx.day - 1) * 24.0 + 19.0
+	_mind(&"ottavio").agenda.add(&"bestie", "Le bestie", [&"mungere"], start + 0.5, 1.0)  # ha già da fare
+	var world := feast.apply(minds, ctx, {&"chi": &"rosa"})
+	assert_eq(String(world[0]["kind"]), "say")
+	for id: StringName in [&"rosa", &"don_livio", &"giulia"]:
+		var e := _mind(id).agenda.entries.filter(func(x: Dictionary) -> bool: return x.get("event", "") == "castagnata")
+		assert_eq(e.size(), 1, "%s ci va" % id)
+		assert_almost(float(e[0]["start"]), start, 0.01)
+		assert_eq((e[0]["group"] as Array).size(), 5)
+	for id: StringName in [&"ernesto", &"ottavio"]:
+		assert_true(_mind(id).agenda.entries.all(func(x: Dictionary) -> bool: return not x.has("event")), "%s no" % id)
+	assert_not_null(_has(&"ottavio", "rosa|invites_all|castagnata"), "ma lo sanno tutti")
+
+
+func test_who_was_at_the_gathering_remembers_the_others_fondly() -> void:
+	ctx.day = 6
+	var start := (ctx.day - 1) * 24.0 + 19.0
+	SocialIntentions.gather(minds, &"rosa", &"castagnata", "Castagnata", start, 1.5)
+	var giulia := _mind(&"giulia")
+	var entry: Dictionary = giulia.agenda.entries[0]
+	ctx.hour = 19.5
+	_put(&"osteria", [&"giulia", &"rosa", &"don_livio"])
+	ctx.player_place = &"osteria"
+	SocialIntentions.note_company(giulia, ctx)
+	assert_true((entry["met"] as Array).is_empty(), "finché non ha cominciato non conta")
+	giulia.agenda.note_progress(SocialIntentions.DATE_ACTION, ctx.total_hours(), 0.5)
+	SocialIntentions.note_company(giulia, ctx)
+	assert_eq((entry["met"] as Array).size(), 3, "Rosa, don Livio e il forestiero: %s" % [entry["met"]])
+	var before := giulia.regard_for(&"don_livio")
+	entry["done"] = 1.4  # è rimasta fino alla fine
+	SocialIntentions.after_gathering(giulia, entry, ctx.total_hours())
+	assert_true(giulia.regard_for(&"don_livio") > before + 2.0)
+	assert_true(giulia.regard_for(AgentState.PLAYER_ID) > 2.0, "anche di te, se c'eri")
+	assert_true(giulia.agent.mood_bonus > 0.0)
+	var ernesto := _mind(&"ernesto")
+	var missed: Dictionary = ernesto.agenda.entries[0]
+	SocialIntentions.after_gathering(ernesto, missed, ctx.total_hours())
+	assert_true(ernesto.memory.memories.is_empty(), "chi non c'è andato non ricorda niente")
+	assert_eq(JSON.parse_string(JSON.stringify(giulia.agenda.to_dict()))["entries"][0]["met"].size(), 3, "la voce resta salvabile")

@@ -66,6 +66,12 @@ const DATE_FROM := 18.0
 const DATE_TO := 22.0
 const DATE_HOURS := 1.0
 const DATE_IMPORTANCE := 0.5
+## Ritrovi di paese: sotto questa stima per chi invita non ci si va; quanto conta
+## l'impegno; cosa resta di ognuno dei presenti e all'umore.
+const GATHER_FROM := -10.0
+const GATHER_IMPORTANCE := 0.6
+const GATHER_COMPANY := 10.0
+const GATHER_MOOD := 5.0
 ## Sotto questa stima l'invitato dice di no.
 const ACCEPTS_FROM := -5.0
 ## Cosa resta di una serata: a chi c'era, di chi è venuto e di chi ha dato buca; a chi
@@ -208,6 +214,7 @@ static func outburst(doer: NpcMind, other: NpcMind, now: float) -> bool:
 		held.toward = other.npc_id
 		held.born_day = int(now / 24.0) + 1
 		doer.intentions.held.append(held)
+	# la scenata vince su qualunque cosa avesse in mente per l'altro, anche una pace appena nata
 	held.kind = Intention.TELL_OFF
 	held.strength = 100.0
 	var why := _worst_memory(doer, other.npc_id)
@@ -313,14 +320,54 @@ static func book_date(mind: NpcMind, other_id: StringName, other_name: String, s
 	return entry
 
 
-## Mentre aspetta il giocatore alla serata presa con lui: se lo vede lì, se lo segna
-## (voce con `met`). Da chiamare a ogni tick (MindPlanning), costa poco.
+## Un ritrovo per tutto il paese (un evento del regista: la castagnata): chi non è in
+## rotta con chi invita e ha la serata libera si mette in agenda lo stesso impegno
+## (voce con `group` = gli invitati e `event`). Restituisce chi ha detto di sì.
+static func gather(minds: Dictionary, host: StringName, event: StringName, label: String, start: float, hours: float) -> Array[StringName]:
+	var coming: Array[StringName] = []
+	var invited: Array = minds.keys().map(func(id: StringName) -> String: return String(id))
+	for id: StringName in minds:
+		var mind: NpcMind = minds[id]
+		if id != host and mind.regard_for(host) < GATHER_FROM:
+			continue
+		if not is_equal_approx(mind.agenda.free_slot(start, start + hours, hours), start):
+			continue
+		var entry := mind.agenda.add(event, label, [DATE_ACTION], start, hours, GATHER_IMPORTANCE)
+		entry["group"] = invited
+		entry["event"] = String(event)
+		entry["met"] = []
+		coming.append(id)
+	return coming
+
+
+## Mentre è a un impegno preso con altri si segna chi vede lì (voce con `met`): il
+## giocatore alla serata presa con lui, o chi c'è a un ritrovo. Da chiamare a ogni tick
+## (MindPlanning), costa poco.
 static func note_company(mind: NpcMind, ctx: WorldContext) -> void:
+	var e := mind.agenda.due(ctx.total_hours())
+	if e.has("group"):
+		if float(e["started_at"]) < 0.0:
+			return
+		var met: Array = e["met"]
+		for other in ctx.people_at(ctx.place_of(mind.npc_id), mind.npc_id):
+			if not met.has(String(other)) and (other == AgentState.PLAYER_ID or (e["group"] as Array).has(String(other))):
+				met.append(String(other))
+		return
 	if ctx.player_place == &"" or ctx.player_place != ctx.place_of(mind.npc_id):
 		return
-	var e := mind.agenda.due(ctx.total_hours())
 	if e.get("with", "") == String(AgentState.PLAYER_ID):
 		e["met"] = true
+
+
+## Un ritrovo si è chiuso per `mind` (voce con `group`): se c'era, gli resta un bel
+## ricordo di ognuno di quelli che ha visto lì.
+static func after_gathering(mind: NpcMind, entry: Dictionary, now: float) -> void:
+	if not entry.has("group") or not _showed_up(entry):
+		return
+	for other: String in entry.get("met", []):
+		_remember(mind, StringName(other), &"kept_company", mind.npc_id, GATHER_COMPANY, now)
+	if not (entry.get("met", []) as Array).is_empty():
+		mind.agent.add_mood(GATHER_MOOD)
 
 
 ## La serata presa con il giocatore si è chiusa: se l'NPC c'era, ricorda se è venuto.
