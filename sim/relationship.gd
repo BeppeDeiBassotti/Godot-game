@@ -19,6 +19,8 @@ var hostility: int = 0
 var hostility_hours_left: float = 0.0
 ## Quante volte ti ha scoperto a rubargli qualcosa.
 var thefts_seen: int = 0
+## Quante volte ti ha trovato in casa sua senza permesso (VisitRules).
+var intrusions: int = 0
 
 
 static func create(start_affection: float, start_trust: float) -> Relationship:

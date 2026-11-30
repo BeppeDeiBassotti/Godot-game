@@ -38,13 +38,14 @@ var _babble_player: AudioStreamPlayer
 
 ## Apre il dialogo con `p_npc` (un nodo con `mind`, actors/npc/npc.gd).
 ## Crea la finestra la prima volta che serve: non va messa a mano nelle scene.
-static func open_for(p_npc: Node3D, p_player: Node) -> void:
+## `at_door`: l'NPC è venuto ad aprire perché il giocatore ha bussato (VisitRules).
+static func open_for(p_npc: Node3D, p_player: Node, at_door := false) -> void:
 	var tree := p_npc.get_tree()
 	var box := tree.get_first_node_in_group(&"dialogue_box") as DialogueBox
 	if box == null:
 		box = (load(SCENE_PATH) as PackedScene).instantiate() as DialogueBox
 		tree.current_scene.add_child(box)
-	box.start(p_npc, p_player as Node3D)
+	box.start(p_npc, p_player as Node3D, at_door)
 
 
 func _ready() -> void:
@@ -60,13 +61,14 @@ func is_open() -> bool:
 	return session != null
 
 
-func start(p_npc: Node3D, p_player: Node3D) -> void:
+func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	if is_open() or p_npc == null or p_player == null:
 		return
 	npc = p_npc
 	player = p_player
 	var mind: NpcMind = npc.mind
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge)
+	session.at_door = at_door
 	_learned_shown = 0
 	_report_facts()
 	if player.has_method("lock_controls"):
@@ -101,8 +103,11 @@ func choose(index: int) -> void:
 		return
 	if index < 0 or index >= _choices.size():
 		return
+	var asked_entry := session.entry_answer
 	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
 	_report_facts()
+	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
+		npc.door_answered(session.entry_answer == VisitRules.Answer.LET_IN)
 	if spoke:
 		_show_line()
 	else:

@@ -72,6 +72,10 @@ var noticed_missing_keys: Dictionary = {}
 var awareness: Dictionary = {}
 ## Furti di cui non si è ancora accorto: uid -> {hour, item, suspect} (TheftRules).
 var stolen_items: Dictionary = {}
+## Chi ha bussato alla sua porta: id -> ora di gioco (VisitRules).
+var knocks: Dictionary = {}
+## Chi ha fatto entrare in casa: id -> fino a che ora di gioco è suo ospite.
+var guests: Dictionary = {}
 
 ## Impegni fissi (modelli condivisi, non si modificano) e agenda viva di questi giorni.
 var schedule: Array[Commitment] = []

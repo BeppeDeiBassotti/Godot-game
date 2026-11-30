@@ -79,5 +79,5 @@ func _remember_entry(target: Character, mind: NpcMind, aw: Awareness) -> void:
 	if _entry_reported or not aw.detected:
 		return
 	_entry_reported = true
-	var fact := RumorBus.make_fact(target.character_id, &"entered_home", mind.npc_id, mind.home_place, -5.0)
-	RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+	# Ospite, amico o intruso: lo decide VisitRules (bussare, inviti, fiducia).
+	WorldState.report_intrusion(target.character_id, mind.npc_id)

@@ -1,7 +1,7 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, F serratura (chiave, grimaldello, forzare), Tab inventario, Esc libera il mouse.
+## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, Esc libera il mouse.
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -103,6 +103,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		var target := looked_at()
 		if target != null:
 			use_lock(target)
+	elif event.is_action_pressed("knock"):
+		var door := looked_at()
+		if door != null and door.has_method(&"knock"):
+			door.knock(self)
 
 
 func _physics_process(delta: float) -> void:

@@ -11,6 +11,10 @@ const LOCKS_DIR := "res://data/locks/"
 signal noise_made(position: Vector3, radius: float, kind: StringName)
 ## Qualcuno ha visto `thief_id` prendere roba di `victim_id` (i corpi dei testimoni reagiscono).
 signal theft_witnessed(thief_id: StringName, victim_id: StringName, witnesses: Array[StringName])
+## Qualcuno (`visitor`, il nodo) ha bussato alla porta di casa di `owner_id`.
+signal door_knocked(owner_id: StringName, visitor_id: StringName, door: Node3D, visitor: Node3D)
+## `owner_id` ha trovato `intruder_id` in casa sua: `reaction` è VisitRules.Intrusion.
+signal intruder_found(owner_id: StringName, intruder_id: StringName, reaction: int)
 ## `owner_id` si è accorto che gli manca `item_id` (sospettato: &"" se nessuno).
 signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName)
 
@@ -224,6 +228,29 @@ func _uids_owned_by(owner_id: StringName) -> Dictionary:
 			for item: ItemInstance in (containers[id]["inventory"] as Inventory).items:
 				out[item.uid] = true
 	return out
+
+
+## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): il padrone, se è in
+## casa e sveglio, va ad aprire (il suo corpo ascolta door_knocked).
+func knock_on_door(owner_id: StringName, visitor: Character, door: Node3D) -> void:
+	var host: NpcMind = minds.get(owner_id)
+	if host == null or visitor == null:
+		return
+	VisitRules.knock(host, visitor.character_id, GameClock.time.total_hours)
+	door_knocked.emit(owner_id, visitor.character_id, door, visitor)
+
+
+## Il padrone di casa vede `intruder_id` in casa sua (una volta per visita, dalla
+## percezione). Se non è ospite né di casa si allarma, e il fatto diventa un ricordo.
+func report_intrusion(intruder_id: StringName, owner_id: StringName) -> void:
+	var host: NpcMind = minds.get(owner_id)
+	if host == null:
+		return
+	var reaction := VisitRules.on_intruder(host, intruder_id, GameClock.time.total_hours)
+	if reaction == VisitRules.Intrusion.ALARMED:
+		var fact := RumorBus.make_fact(intruder_id, &"entered_home", owner_id, host.home_place, -20.0)
+		RumorBus.report(fact, [owner_id] as Array[StringName])
+	intruder_found.emit(owner_id, intruder_id, reaction)
 
 
 ## Porta unica dei furti di roba con padrone (R6): la chiama il corpo dopo aver
