@@ -394,6 +394,9 @@ func don_livio() -> NpcDefinition:
 	conforto.at_about_home = true
 	d.goals = [auto_goal(&"stare_vicino", "Stare vicino a {chi}", [conforto], 4, 0.6,
 		{"sees_sad_below": 45.0, "cooldown_days": 4, "about_mood": 10.0, "reward_mood": 10.0})]
+	d.favours = [favour(&"favore_cipolle", "Cipolle per il forestiero", "Avrebbe due cipolle dell'orto della canonica?", [
+		giving(step("Cavare due cipolle per il forestiero", &"orto_canonica", 1.0, 8.5, 18.0, 1.0), &"cipolla", 2),
+	], 4)]
 	d.schedule = [
 		commit(&"messa_mattina", "Messa del mattino", &"messa_mattina", 7.0, 1.0, 0.9, LUN_SAB),
 		commit(&"orto", "Orto della canonica", &"orto_canonica", 10.0, 1.5, 0.4, LUN_SAB, 0.75),
@@ -438,6 +441,9 @@ func giulia() -> NpcDefinition:
 		_daily(step("Fotografare i larici nel bosco", &"foto_bosco", 2.0, 9.0, 18.0, 1.0)),
 		step("Scegliere le foto migliori", &"ricerche", 1.0, 16.5, 23.0, 1.0),
 	], 6, 0.4, {"seasons": AUTUNNO, "min_trait": &"curiosity", "min_trait_value": 70.0, "daily_chance": 0.35, "cooldown_days": 10})]
+	d.favours = [favour(&"favore_castagne", "Castagne per il forestiero", "Quando va nel bosco mi prenderebbe qualche castagna?", [
+		giving(step("Raccogliere castagne per il forestiero", &"foto_bosco", 1.0, 9.5, 17.5, 1.0), &"castagna", 3),
+	], 4, 10.0)]
 	d.schedule = [
 		commit(&"lavoro", "Lavoro in piazza", &"lavoro_remoto", 9.5, 3.0, 0.7, FERIALI, 0.75),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.3, DOMENICA),
@@ -480,6 +486,9 @@ func ottavio() -> NpcDefinition:
 	d.goals = [auto_goal(&"bestie_in_pari", "Rimettersi in pari con le bestie", [
 		step("Governare la stalla come si deve", &"stalla_sera", 1.5, 13.5, 17.0, 1.5),
 	], 3, 0.6, {"remembers_verb": &"missed", "remembers_object": &"mungitura_sera", "cooldown_days": 3, "reward_mood": 8.0})]
+	d.favours = [favour(&"favore_genziana", "Una genziana per il forestiero", "Mi porterebbe una genziana dal pascolo?", [
+		giving(step("Cogliere una genziana per il forestiero", &"pascolo", 1.0, 8.5, 17.0, 1.0), &"genziana", 1),
+	], 4, 12.0)]
 	d.schedule = [
 		commit(&"mungitura", "Mungitura", &"stalla", 5.0, 1.5, 0.9, TUTTI),
 		commit(&"pascolo", "Pascolo", &"pascolo", 8.0, 6.0, 0.7, LUN_SAB, 1.0),
