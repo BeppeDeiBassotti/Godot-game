@@ -1,6 +1,6 @@
 # Schede tecniche dei prossimi sistemi
 
-Quattro schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove metterlo secondo `docs/ARCHITETTURA.md` (regole R1–R13) e in che ordine. Non sono design narrativo: lore e dialoghi li segue un altro thread.
+Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove metterlo secondo `docs/ARCHITETTURA.md` (regole R1–R13) e in che ordine. Non sono design narrativo: lore e dialoghi li segue un altro thread.
 
 | # | Scheda | In una riga |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Quattro schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire,
 | 2 | [Ostilità e combattimento](02_ostilita_combattimento.md) | Sinistro attacca, destro para; armi da fuoco quasi letali, mortali a testa e cuore; gli NPC scelgono se minacciare, colpire o scappare |
 | 3 | [Ingombranti e lancio](03_ingombranti_lancio.md) | Lanciare per distrarre o colpire; casse e sacchi a due mani; tronchi e corpi trascinati |
 | 5 | [Vita degli NPC](05_vita_npc.md) | **Priorità del progetto.** Agenda con impegni morbidi ed esiti che pesano sull'umore, postazioni e animazioni per ogni attività, scala del tempo, giornate tipo |
+| 6 | [Obiettivi a più passi](06_obiettivi.md) | Dopo la routine: un NPC si dà uno scopo che dura giorni (legna per l'inverno, la cena del sabato), lo spezza in passi che entrano in agenda, e il giocatore può aiutarlo o ostacolarlo |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato

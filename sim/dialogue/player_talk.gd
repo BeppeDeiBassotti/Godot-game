@@ -11,7 +11,7 @@ const GREET_AGAIN_AFTER_HOURS := 2.0
 const COMPLAINT_THRESHOLD := 35.0
 ## Quante frasi recenti l'NPC evita di ripetere.
 const MEMORY_OF_LINES := 4
-## Ore di gioco tra due aumenti di affetto dovuti alle chiacchiere (1 ora = 1 minuto reale).
+## Ore di gioco tra due aumenti di affetto dovuti alle chiacchiere (1 ora = 2,5 minuti reali).
 ## Così riaprire il dialogo di continuo non fa salire l'affetto all'infinito (R10).
 const AFFECTION_COOLDOWN_HOURS := 1.0
 ## Sotto questa soddisfazione le chiacchiere non fanno crescere l'affetto.

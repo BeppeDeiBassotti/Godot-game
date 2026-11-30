@@ -41,6 +41,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - "E: usa" al posto di "E: parla" su porte, frigoriferi e contenitori (PR #26).
 
 ### Strumenti
+- `docs/schede/06_obiettivi.md`: progetto degli obiettivi a più passi degli NPC (ricette di passi che entrano in agenda, quattro PR piccole). Solo documento (PR #47).
 - Pannello del Debugger pulito: corretti tutti i 66 avvisi gialli di GDScript (variabili senza tipo nei cicli, divisioni tra interi, nomi che coprivano proprietà di Godot). Il controllo di avvio, e quindi la CI, ora fallisce se uno script ha un avviso nuovo, indicando file e riga (`tools/ci/controlla_avvio.sh`, `tools/ci/elenca_avvisi.gd`) (PR #43).
 - `docs/STILE.md`: guida di stile breve (palette, forme e scala low-poly, regole contro z-fighting e oggetti sospesi, luce e nebbia di giorno e di notte, interfaccia, cosa allegare a una PR visiva). Solo documento, nessun asset toccato (PR #31).
 - `docs/ARCHITETTURA.md`: nuovi debiti tecnici da chiudere prima del salvataggio (stufa, stato dei dialoghi, oggetti per terra, porte, enum) e regola "ogni classe nuova nasce salvabile" (PR #29).
