@@ -25,6 +25,7 @@ func _init(npc: Npc) -> void:
 	WorldState.thing_missed.connect(_on_thing_missed)
 	WorldState.intruder_found.connect(_on_intruder_found)
 	WorldState.hit_reported.connect(_on_hit_reported)
+	WorldState.armed_seen.connect(_on_armed_seen)
 	Director.line_said.connect(_on_line_said)
 
 
@@ -89,6 +90,14 @@ func _on_hit_reported(attacker_id: StringName, victim_id: StringName, knocked_ou
 	else:
 		_npc.say_line(reaction_line(reactions[me] as Hostility.Level, attacker_id))
 	hush()
+
+
+## Ha visto il giocatore con un'arma addosso (ArmedRules, da WorldState): glielo dice.
+func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionary) -> void:
+	if npc_id != _npc.mind.npc_id or not can_speak():
+		return
+	_npc.say_line(_npc.line_for(situation, WorldTalk.LINES[situation]).format(values))
+	hush(2.0)
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,

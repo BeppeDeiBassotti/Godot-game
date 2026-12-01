@@ -24,6 +24,8 @@ const LINES := {
 	&"mondo_evento": "Ha sentito? Pare che {voce}.",
 	&"mondo_ricordo_bene": "E non mi scordo che {motivo}.",
 	&"mondo_ricordo_male": "E non creda che mi sia scordato che {motivo}.",
+	&"mondo_ferito": "Ma lei è ferito. Si sieda, si faccia vedere da qualcuno.",
+	&"mondo_malato": "Ha una faccia che non mi piace. Cos'ha mangiato?",
 	&"mondo_niente": "Niente di nuovo. Qui non succede mai niente.",
 }
 ## Sotto questa importanza un fatto non vale la pena di dirlo da solo dopo il saluto.
@@ -38,6 +40,8 @@ const SOON_HOURS := 2.0
 const WORTH_SAYING := 3.0
 ## Chi è riservato apre bocca sul mondo solo da questa importanza in su.
 const RESERVED_FROM := 30.0
+## Sotto questa salute il giocatore si vede che è ferito.
+const HURT_BELOW := 60.0
 const NIGHT_FROM := 23.0
 const NIGHT_TO := 5.0
 
@@ -50,6 +54,7 @@ static func collect(mind: NpcMind, ctx: WorldContext, names: Dictionary = {}) ->
 	_armed(out, mind, ctx)
 	_events(out, mind, now, names)
 	_about_player(out, mind, now)
+	_player_state(out, mind, ctx)
 	_commitments(out, mind, ctx)
 	_sky(out, mind, ctx)
 	var unsaid: Array[TalkFact] = []
@@ -87,30 +92,20 @@ static func news(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerat
 ## chiude il discorso. `felt` della reazione lo mette DialogueSession.start().
 static func armed_opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var mind := s.mind
-	var home := _in_home_of(mind, ctx)
-	var seen := ArmedRules.sight(ctx.player, home, ctx.hour)
-	var threat: ArmedRules.Threat = seen["threat"]
-	var drawn: bool = seen["drawn"]
-	var stance := ArmedRules.stance(mind, AgentState.PLAYER_ID, threat, drawn, home)
-	if stance == ArmedRules.Stance.CALM:
+	var already := int(mind.told_player.get(ArmedRules.TOLD_KEY, 0)) == ctx.day
+	var seen := ArmedRules.confront(mind, ctx)
+	if seen.is_empty():
 		return ""
-	var situation := &"mondo_arma_freddo"
-	if not drawn:
-		situation = &"mondo_arma_addosso"
-	elif home:
-		situation = &"mondo_arma_casa"
-	elif stance == ArmedRules.Stance.AFRAID:
-		situation = &"mondo_arma_paura"
-	if drawn and (home or stance == ArmedRules.Stance.AFRAID):
+	if seen["leaves"]:
 		s.over = true
-	elif int(mind.told_player.get("arma", 0)) == ctx.day:
+	elif already:
 		return ""  # gliel'ha già detto oggi: non lo ripete a ogni saluto
-	if int(mind.told_player.get("arma", 0)) != ctx.day:
-		var scale := 1.0 if drawn else 0.5
-		mind.relationship_with(AgentState.PLAYER_ID).add_suspicion(float(ArmedRules.SUSPICION[threat]) * scale)
-		s.remember(ArmedRules.VERB, float(ArmedRules.WEIGHT[threat]) * scale)
-	mind.told_player["arma"] = ctx.day
-	s.armed_stance = stance
+	if seen["first"]:
+		s.remember(ArmedRules.VERB, seen["weight"])
+	# gliel'ha appena detto in faccia: non lo ripete ad alta voce appena si gira
+	mind.reaction_watch["armed_at"] = ctx.total_hours()
+	s.armed_stance = seen["stance"]
+	var situation: StringName = seen["situation"]
 	return s.say_or(situation, ctx, rng, LINES[situation], {"arma": MemoryText.that(seen["item"].display_name)})
 
 
@@ -125,7 +120,7 @@ static func describe(mind: NpcMind, ctx: WorldContext) -> String:
 # --- Le fonti -----------------------------------------------------------------
 
 static func _armed(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext) -> void:
-	var home := _in_home_of(mind, ctx)
+	var home := ArmedRules.in_home_of(mind, ctx)
 	var seen := ArmedRules.sight(ctx.player, home, ctx.hour)
 	var threat: ArmedRules.Threat = seen["threat"]
 	if threat == ArmedRules.Threat.NONE:
@@ -168,6 +163,18 @@ static func _about_player(out: Array[TalkFact], mind: NpcMind, now: float) -> vo
 		return
 
 
+## Come sta il giocatore, se si vede: ferito, o con i sintomi di qualcosa che ha
+## mangiato. Lo dice chi non ce l'ha con lui.
+static func _player_state(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext) -> void:
+	if ctx.player == null or mind.regard_for(AgentState.PLAYER_ID) < MindMemory.GRUDGE:
+		return
+	var c := ctx.player.condition
+	if c.health < HURT_BELOW:
+		out.append(TalkFact.make(&"stato", 50.0, &"mondo_ferito", "ferito"))
+	elif not c.active_effects(ctx.total_hours()).is_empty():
+		out.append(TalkFact.make(&"stato", 45.0, &"mondo_malato", "malato"))
+
+
 ## L'impegno in corso, o quello che comincia tra poco.
 static func _commitments(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext) -> void:
 	var now := ctx.total_hours()
@@ -185,7 +192,7 @@ static func _commitments(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext)
 ## Il tempo che fa, e l'ora se è notte fonda e l'abitante non è a casa sua.
 static func _sky(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext) -> void:
 	var h := fposmod(ctx.hour, 24.0)
-	if (h >= NIGHT_FROM or h < NIGHT_TO) and not _in_home_of(mind, ctx):
+	if (h >= NIGHT_FROM or h < NIGHT_TO) and not ArmedRules.in_home_of(mind, ctx):
 		out.append(TalkFact.make(&"notte", 24.0, &"mondo_notte", "notte"))
 		return
 	if h < 6.0 or h >= 20.0:
@@ -207,9 +214,3 @@ static func _tell(s: DialogueSession, f: TalkFact, ctx: WorldContext, rng: Rando
 	if f.memory != null and not s.knowledge.rumors.knows(f.memory.key()):
 		s.knowledge.hear(f.memory.retold(s.mind.npc_id, 0.0, rng))
 	return s.say_or(f.situation, ctx, rng, LINES[f.situation], f.values)
-
-
-## Vero se il giocatore e l'abitante sono in un luogo che è dell'abitante (casa sua).
-static func _in_home_of(mind: NpcMind, ctx: WorldContext) -> bool:
-	var place: PlaceInfo = ctx.places.get(ctx.player_place)
-	return place != null and place.owner_id == mind.npc_id and ctx.place_of(mind.npc_id) == ctx.player_place
