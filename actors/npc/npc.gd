@@ -238,7 +238,8 @@ func door_blocked(_door: Node) -> void:
 ## Accovacciato invece prova a frugargli nelle tasche (Player.open_pockets()).
 ## Chi è ostile o scappa non si ferma a parlare.
 func interact(player: Node) -> void:
-	if player is Character and (player as Character).is_crouching and player.has_method("open_pockets"):
+	var can_rob := is_knocked_out() or (player is Character and (player as Character).is_crouching)
+	if can_rob and player.has_method("open_pockets"):
 		player.open_pockets(self)
 		return
 	if is_knocked_out():
@@ -250,8 +251,10 @@ func interact(player: Node) -> void:
 	DialogueBox.open_for(self, player)
 
 
-## Suggerimento sotto il mirino: parlare o, accovacciati, rubare.
+## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
 func interaction_hint() -> String:
+	if is_knocked_out():
+		return "E: deruba %s" % mind.display_name
 	var player := _player()
 	if player != null and player.is_crouching:
 		var r := TheftRules.can_attempt(mind, player.character_id, true)

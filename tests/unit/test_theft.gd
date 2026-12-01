@@ -34,6 +34,19 @@ func test_must_crouch_and_be_unseen() -> void:
 	assert_eq(TheftRules.can_attempt(m, P, true), TheftRules.Result.SEEN)
 
 
+func test_knocked_out_can_be_robbed_standing_up() -> void:
+	var m := _victim()
+	var item := _give(m, MELA)
+	m.awareness_of(P).alert(1.0)
+	Hostility.raise(m.relationship_with(P), Hostility.Level.ATTACKING)
+	assert_true(m.agent.condition.take_damage(500.0, 0.0, P, 1.0))
+	assert_true(m.is_knocked_out())
+	assert_eq(TheftRules.can_attempt(m, P, false), TheftRules.Result.OK, "a terra: niente accovacciarsi")
+	var rng := seeded_rng()
+	assert_eq(TheftRules.attempt(m, P, false, item, 0.0, rng), TheftRules.Result.OK, "a terra non si accorge")
+	assert_eq(m.stolen_items[item.uid]["suspect"], P, "quando si riprende pensa a chi l'ha steso")
+
+
 func test_cannot_surprise_who_knows_you_are_home() -> void:
 	var m := _victim()
 	var aw := m.awareness_of(P)
