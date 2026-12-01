@@ -55,6 +55,11 @@ const OTHERS := {
 	"sfida_colto_io": ["oggetto", "padrone"], "sfida_colto_casa": ["oggetto", "padrone"],
 	"sfida_colto_cero": ["oggetto", "padrone", "luogo"], "sfida_non_ci_credo_su": ["oggetto", "padrone", "chi"],
 	"sfida_vago": ["oggetto", "padrone"], "sfida_non_capisce": ["oggetto", "padrone"],
+	# frasi scritte (FreeTalk) e minacce, calma, accuse (PressTalk)
+	"scritto_non_capisce": [], "scritto_chi": [], "scritto_dove": [], "scritto_non_ora": [],
+	"minaccia_paura": [], "minaccia_fredda": [], "minaccia_sfida": [],
+	"calma_bene": [], "calma_male": [], "calma_niente": [],
+	"accusa_offeso": [], "accusa_nega": [], "accusa_basta": [],
 }
 
 
