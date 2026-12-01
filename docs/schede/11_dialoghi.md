@@ -168,7 +168,7 @@ Dopo ogni risposta `TalkEnd.after_turn()` conta la battuta. Chi ha un impegno im
 
 Al massimo sei battute, una ogni tre secondi, sopra le teste (`RumorBus.lines_spoken` → `NpcVoice`). Ogni riga porta `fallback`, `{chi}` (chi ascolta) e `ascolta`. **Origliare**: una battuta che racconta una voce porta il ricordo (`memory`); se il giocatore è entro `NpcVoice.HEAR_RADIUS` metri quando viene detta, `WorldState.overhear()` la mette tra le voci che conosce (avviso "Hai sentito: …").
 
-**Da fare (D6b).** Battute al passaggio verso il giocatore (`NpcVoice`): saluto secondo la stima, "ancora lei?", commenti su quello che fa.
+**Fatto (D6b): battute al passaggio.** Quando il giocatore passa entro `NpcVoice.PASS_RADIUS` metri da un abitante che l'ha visto, senza parlargli, `PassingTalk.remark()` (`sim/dialogue/passing_talk.gd`) decide se dice qualcosa, al massimo ogni due ore di gioco per abitante e non subito dopo una conversazione: `passa_accovacciato` (se cammini piegato e non sei un amico: un po' di sospetto), `passa_rancore` ("ancora lei?"), `passa_notte`, `passa_corsa`, `passa_amico`, `passa_saluto` (solo chi è abbastanza socievole). Un riservato apre bocca solo per le prime tre. Con chi è ostile o armato parlano le altre regole (`Hostility`, `ArmedRules`). Il corpo dice solo cosa sta facendo il giocatore (corre, è accovacciato).
 
 ## 6. D5: leve sui segreti (per ultima)
 
@@ -184,7 +184,7 @@ Regali secondo i gusti, confidenze spontanee, confronto con le prove, ricatto, s
 4. D2d: abitanti che rubano per dispetto.
 5. D3: "Chiedi di…", "Mostra…" per gli oggetti speciali, tono, fine naturale (una PR).
 4. D4a: regole del taccuino e salvataggio delle voci (fatto). D4b: finestra.
-5. D6a: copioni tra abitanti e sottotitoli. D6b: battute al passaggio.
+5. D6a: copioni tra abitanti e sottotitoli (fatto). D6b: battute al passaggio (fatto).
 6. D5, quando la storia è decisa.
 
 ## 8. Domande aperte (non bloccano: vado avanti con la proposta)
