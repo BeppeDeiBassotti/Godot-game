@@ -32,6 +32,9 @@ const SLEEP_DECAY := 0.4
 ## Si dorme finché l'energia non arriva qui (o finché non suona la sveglia).
 const RESTED := 98.0
 
+## Gli abitanti non muoiono di stenti (la morte è per sempre: un baco non deve
+## svuotare il paese): la fame e la sete li lasciano deboli, non sotto questa salute.
+const NPC_STARVING_FLOOR := 15.0
 ## Danno per ora di gioco con la fame o la sete a zero (la salute torna da sola
 ## di AgentCondition.REGEN_PER_HOUR: a zero si va giù di 4 punti l'ora per bisogno).
 const STARVING_DAMAGE := 6.0
@@ -130,18 +133,19 @@ static func hours_needed(agent: AgentState, action: NpcAction) -> float:
 	return action.duration_hours
 
 
-## Quello che succede quando un bisogno è a zero, dopo che i bisogni sono calati di
-## `hours` ore (la chiama AgentState.decay_needs, per tutti). Fame e sete a zero
-## tolgono salute; la vescica a zero "si svuota da sola": igiene a terra e umore giù
-## (AgentState.accidents conta quante volte, per l'HUD e per chi lo vede).
-static func hardship(agent: AgentState, hours: float) -> void:
-	if agent == null or hours <= 0.0:
+## Quello che succede quando un bisogno è a zero, dopo che i bisogni sono calati
+## (la chiama AgentState.decay_needs, per tutti). `hours_at_zero`: per ogni bisogno,
+## quante delle ore appena passate le ha passate a zero. Fame e sete a zero tolgono
+## salute (agli abitanti fino a NPC_STARVING_FLOOR); la vescica a zero "si svuota da
+## sola": igiene a terra e umore giù (AgentState.accidents conta quante volte).
+static func hardship(agent: AgentState, hours_at_zero: Dictionary) -> void:
+	if agent == null:
 		return
 	var hurt := 0.0
 	for id: StringName in [&"fame", &"sete"]:
-		var n: Need = agent.needs.get(id)
-		if n != null and n.value <= 0.0:
-			hurt += STARVING_DAMAGE * hours
+		hurt += STARVING_DAMAGE * float(hours_at_zero.get(id, 0.0))
+	if agent.id != AgentState.PLAYER_ID:
+		hurt = minf(hurt, maxf(agent.condition.health - NPC_STARVING_FLOOR, 0.0))
 	if hurt > 0.0:
 		agent.condition.suffer(hurt, CAUSE_STARVED)
 	var bladder: Need = agent.needs.get(BLADDER)
@@ -152,6 +156,29 @@ static func hardship(agent: AgentState, hours: float) -> void:
 			hygiene.value = minf(hygiene.value, ACCIDENT_HYGIENE)
 		agent.add_mood(ACCIDENT_MOOD)
 		agent.accidents += 1
+
+
+## Il bisogno che un'attività soddisfa di più (sete per bere, bagno per il gabinetto).
+static func main_need(a: NpcAction) -> StringName:
+	var best := &""
+	var most := 0.0
+	for key: Variant in a.satisfies:
+		if float(a.satisfies[key]) > most:
+			most = float(a.satisfies[key])
+			best = StringName(key)
+	return best
+
+
+## Tra due attività dello stesso mobile (il rubinetto: bere o sciacquarsi) quella del
+## bisogno più basso; `b` null = c'è solo `a`.
+static func choose(agent: AgentState, a: NpcAction, b: NpcAction) -> NpcAction:
+	if b == null or agent == null:
+		return a
+	var na: Need = agent.needs.get(main_need(a))
+	var nb: Need = agent.needs.get(main_need(b))
+	if na != null and nb != null and nb.value < na.value:
+		return b
+	return a
 
 
 ## Il bisogno più urgente sotto `below` (per gli avvisi dell'HUD), &"" se nessuno.

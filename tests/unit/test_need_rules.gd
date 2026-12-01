@@ -60,6 +60,23 @@ func test_starving_hurts_and_can_kill() -> void:
 	assert_eq(a.condition.cause_of_death, NeedRules.CAUSE_STARVED)
 
 
+func test_villagers_get_weak_but_do_not_starve_to_death() -> void:
+	var a := AgentState.create(&"ernesto")
+	a.needs = NeedRules.player_needs()
+	(a.needs[&"fame"] as Need).value = 0.0
+	a.decay_needs(48.0)
+	assert_false(a.condition.is_dead(), "un abitante non muore di fame (la morte è per sempre)")
+	assert_almost(a.condition.health, NeedRules.NPC_STARVING_FLOOR, 0.01, "ma resta debole")
+
+
+func test_only_time_at_zero_hurts() -> void:
+	var a := _player()
+	(a.needs[&"fame"] as Need).value = 3.0  # cala di 3 l'ora: a zero dopo un'ora
+	(a.needs[&"sete"] as Need).value = 100.0
+	a.decay_needs(3.0)
+	assert_almost(a.condition.health, 100.0 - NeedRules.STARVING_DAMAGE * 2.0, 0.01, "fanno male solo le due ore passate a zero")
+
+
 func test_bladder_gives_way() -> void:
 	var a := _player()
 	(a.needs[&"bagno"] as Need).value = 1.0
@@ -117,7 +134,7 @@ func test_villager_goes_to_the_toilet_when_it_presses() -> void:
 
 
 func test_villagers_have_the_toilet() -> void:
-	for id in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]:
+	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]:
 		var d: NpcDefinition = load("res://data/npcs/%s.tres" % id)
 		assert_true(d.needs.any(func(n: Need) -> bool: return n.id == NeedRules.BLADDER), "%s ha il bisogno del bagno" % id)
 		assert_true(d.actions.any(func(a: NpcAction) -> bool: return a.id == &"gabinetto"), "%s sa dove andare" % id)

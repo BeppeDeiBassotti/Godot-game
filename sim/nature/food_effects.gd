@@ -17,4 +17,3 @@ static func apply(condition: AgentCondition, s: NatureSpecies, now: float) -> vo
 	if condition == null or s == null or s.effect == &"":
 		return
 	condition.add_effect(s.effect, now, s.onset_hours, s.duration_hours, s.damage, s.item_id)
-	# TODO(milestone 3): il cibo commestibile toglie fame (quando il giocatore avrà i bisogni, D1).

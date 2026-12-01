@@ -67,9 +67,15 @@ static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots:
 ## Fa calare i bisogni di `delta_hours` ore di gioco. `personality` (facoltativa)
 ## accelera o rallenta quelli legati a un asse del carattere.
 func decay_needs(delta_hours: float, personality: Personality = null) -> void:
+	var at_zero := {}
 	for n: Need in needs.values():
+		var before := n.value
 		n.decay(delta_hours, personality)
-	NeedRules.hardship(self, delta_hours)
+		if n.value <= 0.0 and delta_hours > 0.0:
+			# quante di queste ore le ha passate a zero (prima ci stava ancora arrivando)
+			var rate := n.decay_rate(personality)
+			at_zero[n.id] = maxf(delta_hours - (before / rate if rate > 0.0 else 0.0), 0.0)
+	NeedRules.hardship(self, at_zero)
 
 
 ## Il valore verso cui tende la soddisfazione: media pesata dei bisogni,
