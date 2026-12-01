@@ -85,7 +85,7 @@ const KEYS := [
 		["Rotellina / Q", "oggetto successivo della barra"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
 	["Case e persone", [
 		["F", "chiudere o aprire a chiave, scassinare, forzare"], ["B", "bussare a una porta"],
-		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"], ["T nel dialogo", "scrivere la risposta con parole tue, quando ti chiedono conto di una cosa"]]],
+		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"], ["T nel dialogo", "scrivere con parole tue invece di scegliere una riga"]]],
 	["Inventario (Tab)", [
 		["Trascina", "spostare un oggetto: mani, schiena, barra, zaino, contenitore; fuori dalla finestra = posarlo"],
 		["Doppio clic", "prendere in mano"], ["Maiusc + clic", "spostarlo al volo (dal contenitore e viceversa, o nella barra)"],

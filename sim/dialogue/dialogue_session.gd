@@ -96,6 +96,8 @@ var lexicon := PhraseReader.Lexicon.new()
 var here: StringName = &""
 ## L'ultima risposta scritta a mano, com'è stata capita (per la finestra e per F3).
 var last_claim: Claim
+## Cosa ha già provato a parole in questa conversazione (PressTalk: calmare, accusare).
+var pressed: Array[StringName] = []
 var _just_lied := false
 var _ask_person: StringName = &""
 var _used: Array[StringName] = []
@@ -322,21 +324,43 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 	return o.npc_answers()
 
 
-## Si può rispondere scrivendo? Per ora quando l'NPC chiede conto di una cosa d'altri.
+## Si può rispondere scrivendo? Sempre, tranne quando l'NPC è occupato o ha chiuso.
 func can_type() -> bool:
-	return not over and not busy and not challenge.is_empty()
+	return not over and not busy
 
 
-## Il giocatore risponde con parole sue. Il lettore le traduce in un Claim e da lì in
-## poi vale tutto come per una riga scelta (ChallengeTalk). Vero se l'NPC ha risposto.
+## Il giocatore dice una cosa con parole sue. Il lettore la traduce in un Claim; se
+## l'NPC sta chiedendo conto di una cosa d'altri la frase è la risposta (ChallengeTalk),
+## altrimenti viene portata alla riga giusta dei menu o a PressTalk (FreeTalk). Da lì
+## in poi vale tutto come per una riga scelta. Vero se l'NPC ha risposto.
 func say_text(text: String, ctx: WorldContext, rng: RandomNumberGenerator) -> bool:
 	if not can_type() or text.strip_edges() == "":
 		return false
 	var before := ReactionRules.snapshot(mind, AgentState.PLAYER_ID)
 	_just_lied = false
-	npc_line = ChallengeTalk.answer_text(self, text, ctx, rng)
+	if not challenge.is_empty():
+		npc_line = ChallengeTalk.answer_text(self, text, ctx, rng)
+	else:
+		last_claim = ChallengeTalk.read(self, text)
+		npc_line = FreeTalk.say(self, last_claim, ctx, rng)
+		view = View.ROOT
+		TalkEnd.after_turn(self, ctx, rng)
 	ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
 	return true
+
+
+## Fa valere una riga come se il giocatore l'avesse scelta dall'elenco (per FreeTalk).
+func run_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -> void:
+	_choose(o, ctx, rng)
+
+
+func option_for_choice(c: DialogueChoice) -> DialogueOption:
+	return _choice_option(c)
+
+
+## Le voci che il giocatore può raccontare adesso a questo NPC.
+func tellable() -> Array[Memory]:
+	return _tellable()
 
 
 func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -> void:
