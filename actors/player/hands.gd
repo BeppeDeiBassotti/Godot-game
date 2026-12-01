@@ -2,7 +2,8 @@ extends Node3D
 ## Le mani del giocatore in prima persona: mostrano davanti alla camera l'oggetto
 ## equipaggiato (Character.equipped) e lo usano.
 ##   E                  raccoglie (Character.pick_up); se le mani sono vuote, lo impugna
-##   rotellina / Q      passa all'oggetto successivo dell'inventario (o alle mani vuote)
+##   1–6                prende in mano l'oggetto di quel posto della barra rapida (di nuovo: mani vuote)
+##   rotellina / Q      passa all'oggetto successivo della barra rapida (o alle mani vuote)
 ##   clic sinistro      usa: spara, colpisce o mangia; a mani vuote tira un pugno
 ##   R                  ricarica, prendendo una scatola di munizioni dall'inventario se serve
 ##   G                  posa l'oggetto (lo fa Character.drop)
@@ -15,6 +16,8 @@ signal item_used(item_id: StringName)
 ## Un colpo con un'arma bianca parte (anche a vuoto): serve all'audio.
 signal swung(item_id: StringName)
 signal target_hit(target: Node, damage: float, item_id: StringName)
+## Cambia qualcosa che l'HUD mostra (oggetto in mano, colpi, ricarica): lo ascolta ui/hud.gd.
+signal hud_changed
 
 ## Pose davanti alla camera (−Z è avanti) per categoria di oggetto.
 var poses := {
@@ -43,7 +46,6 @@ var _character: Character
 var _firearms: Dictionary = {}
 var _item: ItemInstance
 var _camera: Camera3D
-var _hud: HandsHud
 var _effects := HandsEffects.new()
 var _off_view: Node3D
 
@@ -62,9 +64,9 @@ func _ready() -> void:
 	_ensure_action(&"attack", _mouse(MOUSE_BUTTON_LEFT))
 	_ensure_action(&"reload", _key(KEY_R))
 	_ensure_action(&"next_item", _key(KEY_Q))
-	_hud = HandsHud.new()
-	add_child(_hud)
-	_refresh_hud()
+	for i in Hotbar.SIZE:
+		_ensure_action(StringName("hotbar_%d" % (i + 1)), _key(KEY_1 + i))
+	add_to_group(&"mani")
 
 
 func _process(delta: float) -> void:
@@ -89,6 +91,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		reload()
 	elif event.is_action_pressed(&"next_item"):
 		cycle(1)
+	elif event is InputEventKey:
+		for i in Hotbar.SIZE:
+			if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
+				select_hotbar(i)
 	elif event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -137,19 +143,42 @@ func clear() -> void:
 	_refresh_hud()
 
 
-## Passa all'oggetto successivo (step = 1) o precedente (−1) dell'inventario;
-## dopo l'ultimo ci sono le mani vuote.
+## Passa all'oggetto successivo (step = 1) o precedente (−1) della barra rapida;
+## dopo l'ultimo ci sono le mani vuote. I posti vuoti si saltano.
 func cycle(step: int) -> void:
-	if _character == null or _busy > 0.0:
+	if _character == null or _busy > 0.0 or _character.agent == null:
 		return
 	var choices: Array = [null]
-	for it in _character.inventory.items:
-		# salta ciò che è già nella mano secondaria o sulla schiena (zaino)
-		var where := _character.slot_of(it)
-		if where == &"" or where == AgentState.SLOT_MAIN:
+	for i in Hotbar.SIZE:
+		var it := _character.agent.hotbar.item_at(i)
+		if it != null:
 			choices.append(it)
 	var i := choices.find(_character.equipped)
+	if i < 0:
+		i = 0
 	_character.equip(choices[posmod(i + step, choices.size())])
+
+
+## Tasto 1–6: in mano l'oggetto di quel posto della barra; se ce l'hai già, mani vuote.
+func select_hotbar(index: int) -> void:
+	if _character == null or _busy > 0.0 or _character.agent == null:
+		return
+	var it := _character.agent.hotbar.item_at(index)
+	_character.equip(null if it == null or it == _character.equipped else it)
+
+
+## Colpi di un'arma da fuoco ("7 / 16"), o "" se non è un'arma o non è mai stata impugnata.
+func ammo_text(item: ItemInstance) -> String:
+	if item == null or not _firearms.has(item.uid):
+		return ""
+	return (_firearms[item.uid] as FirearmState).ammo_text().replace(" ", "")
+
+
+## Quante scatole di munizioni ha nell'inventario per l'arma in mano.
+func ammo_boxes() -> int:
+	if weapon == null or weapon.ammo_id == &"" or _character == null or _character.inventory == null:
+		return 0
+	return _character.inventory.count(weapon.ammo_id)
 
 
 func _on_equipped_changed(item: ItemInstance) -> void:
@@ -364,10 +393,9 @@ func _recoil() -> void:
 		head.rotation.x = clampf(head.rotation.x + kick * 0.5, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
-# --- interfaccia (il testo in basso a destra sta in HandsHud) -------------------------------
+# --- interfaccia (la barra rapida e i colpi li disegna ui/hud.gd) ---------------------------
 func _refresh_hud() -> void:
-	if _hud != null:
-		_hud.refresh(self, _character, _scene != null)
+	hud_changed.emit()
 
 
 static func _ensure_action(action: StringName, event: InputEvent) -> void:
