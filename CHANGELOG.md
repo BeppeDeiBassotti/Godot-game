@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Coerenza
+- Frugare nelle tasche di uno steso a terra non passa inosservato: chi ti vede (sveglio e in piedi) ti prende per ladro come quando prendi roba d'altri, e il fatto gira in paese (PR #90).
 - Saluti, chiacchiere, opinioni, voglia di raccontare, chi un testimone difende e chi va a consolare seguono la **stima** (affetto + ricordi freschi) come il resto delle scelte sui rapporti: dopo un torto fresco un abitante non ti saluta più da amico anche se l'affetto di fondo è alto. In F3 la coesione è una sola, quella del regista (PR #89).
 ### Correzioni 0.1 (fix 0.1)
 - Niente più cespugli sospesi a mezz'aria: un arbusto ai piedi di un albero si appoggiava in cima al tronco invisibile (alto 4 m) invece che sul terreno; erano 37 su 7000 (PR #85).
