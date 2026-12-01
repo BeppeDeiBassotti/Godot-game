@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
-- Gli abitanti si sentono parlare: quando due chiacchierano le battute si leggono sopra le teste, e sono quello che si dicono davvero. Il saluto cambia se sono amici, in rotta, in coppia o se uno ha una cotta; poi il grazie, la sfuriata, la pace o l'invito che uno aveva in mente, le voci che si passano con la reazione di chi ascolta, e due parole sul tempo se non c'è altro. Se sei a pochi passi origli: la voce la impari anche tu ("Hai sentito: …") (PR #NN).
+- Gli abitanti si sentono parlare: quando due chiacchierano le battute si leggono sopra le teste, e sono quello che si dicono davvero. Il saluto cambia se sono amici, in rotta, in coppia o se uno ha una cotta; poi il grazie, la sfuriata, la pace o l'invito che uno aveva in mente, le voci che si passano con la reazione di chi ascolta, e due parole sul tempo se non c'è altro. Se sei a pochi passi origli: la voce la impari anche tu ("Hai sentito: …") (PR #93).
 
 ### IA NPC
 - Legami tra abitanti: amicizie, cotte, coppie, gelosie e rotture nascono da sole, da quanto due si parlano e si vedono e da un'intesa tirata a sorte (in ogni partita si piacciono persone diverse). Chi ha una cotta invita l'altro all'osteria; se sono innamorati tutti e due si mettono insieme e la voce gira, altrimenti chi si dichiara incassa un no; chi vede la persona che gli piace con un altro lo prende come rivale; chi non stima più il compagno lo lascia. Puoi fare da sensale inventando la voce "… ha un debole per lei". Te ne parlano dopo il saluto, e in F3 c'è "legami: …" (PR #91).
