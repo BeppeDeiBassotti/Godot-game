@@ -12,6 +12,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Niente più cespugli sospesi a mezz'aria: un arbusto ai piedi di un albero si appoggiava in cima al tronco invisibile (alto 4 m) invece che sul terreno; erano 37 su 7000 (PR #85).
 - Stare fuori dalla finestra di una casa, sotto la gronda, non conta più come "entrato in casa" (Giulia ti scopriva in casa sua): al chiuso ora vuol dire tetto sopra e muri attorno, non solo tetto sopra (PR #85).
 - E parla con l'NPC che hai davanti anche se è seduto (gli NPC seduti non avevano collisione), dietro un tavolo o un bancone o se il mirino lo sfiora appena (PR #85).
+- Il banco da intaglio di Ernesto non è più glitchato: il piano stava 2 cm sopra i suoi bordi (si vedevano fessure e le gambe attraverso) e il coltellino ci finiva sotto. Il difetto era nel generatore dei modelli (`fix_coplanar` in `tools/modelli/lowpoly.py`): per togliere lo sfarfallio tra due facce sovrapposte doveva alzare la più piccola, ma le credeva tutte grandi uguali e a volte alzava la più grande. Rigenerati tutti i modelli, così il ritocco vale ovunque (PR #85).
 - Un NPC a terra dopo una rissa non si può più "parlare": il mirino dice "E: deruba" e si frugano le sue tasche anche in piedi, senza farsi scoprire; quando si riprende e vede che gli manca qualcosa pensa a chi l'ha steso (PR #85).
 
 ### Mondo
