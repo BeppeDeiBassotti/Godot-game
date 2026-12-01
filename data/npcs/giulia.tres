@@ -710,6 +710,7 @@ id = &"nonno_miniera"
 owner_id = &"giulia"
 description = "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice."
 exposure = 5.0
+clues = Array[StringName]([&"taccuino_giulia", &"foto_nonno", &"lettera_licenziamento"])
 
 [resource]
 script = ExtResource("16_4kywn")

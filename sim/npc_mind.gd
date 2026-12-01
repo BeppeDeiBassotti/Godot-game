@@ -142,6 +142,9 @@ var recent_tics: Array[String] = []
 var topic_progress: Dictionary = {}
 ## Fatti del mondo già detti al giocatore (WorldTalk): chiave del fatto -> giorno.
 var told_player: Dictionary = {}
+## Gli indizi del suo segreto (id di oggetto) che il giocatore gli ha già messo davanti
+## (ShowItem): il segreto si scopre solo la prima volta. Da salvare.
+var seen_clues: Array[StringName] = []
 ## Oggetti d'altri di cui ha già chiesto conto a chi li portava (Challenge): uid -> giorno.
 var challenged: Dictionary = {}
 

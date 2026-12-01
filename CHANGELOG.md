@@ -10,6 +10,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Dialoghi
 - Le domande nuove hanno la voce di chi risponde: dove sta qualcuno, che rapporto c'è tra due, cosa pensa di un posto, se una voce è vera, gli oggetti mostrati, il tono che scegli (scherzo, gentile, diretto) e come chiude il discorso. Cinque versioni per ognuna delle 49 situazioni: Ernesto secco e piemontese, Rosa che chiama tutti "tesoro", Don Livio col Lei e il latino, Giulia con le sue parole da città, Ottavio a monosillabi (PR #95).
+- "Chiedi di…": a chiunque puoi chiedere di una persona (dove trovarla, in che rapporti sono, cosa ne pensa), di un posto (se gli fa paura, quando apre, chi c'è, quando ci va) e se è vera una voce che hai sentito. Risponde con quello che sa e pensa davvero; il carattere decide cosa tace o nega, e quando mente la faccia lo tradisce. Una voce confermata vale di più quando la racconti. Troppe domande lo stancano (PR #94).
+- "Mostra…": puoi far vedere a un abitante foto, lettere e diari che hai con te, e la roba sua. Davanti a un indizio del suo segreto si allarma e, se si fida, cede; se la cosa è sua ti chiede come l'hai avuta (PR #94).
+- Il tono: in "Due chiacchiere…" puoi fare una battuta, un complimento o parlare chiaro. Come la prende dipende dal carattere e da un po' di caso (PR #94).
+- Le conversazioni finiscono da sole: chi ha un impegno importante o un bisogno urgente dopo qualche battuta ti saluta e va, e dopo un po' chiunque ne ha abbastanza. La riga per salutare c'è sempre, anche con l'elenco pieno (PR #94).
 - Gli abitanti si sentono parlare: quando due chiacchierano le battute si leggono sopra le teste, e sono quello che si dicono davvero. Il saluto cambia se sono amici, in rotta, in coppia o se uno ha una cotta; poi il grazie, la sfuriata, la pace o l'invito che uno aveva in mente, le voci che si passano con la reazione di chi ascolta, e due parole sul tempo se non c'è altro. Se sei a pochi passi origli: la voce la impari anche tu ("Hai sentito: …") (PR #93).
 
 ### IA NPC

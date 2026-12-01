@@ -260,8 +260,10 @@ static func character(p: Personality, traits: Array[StringName], values: Diction
 	return p
 
 
-static func secret(id: StringName, owner: StringName, text: String) -> Secret:
+## `clues`: gli oggetti che sono indizi del segreto (ShowItem: mostrarglieli lo scuote).
+static func secret(id: StringName, owner: StringName, text: String, clues: Array[StringName] = []) -> Secret:
 	var s := Secret.new()
+	s.clues = clues
 	s.id = id
 	s.owner_id = owner
 	s.description = text
@@ -370,7 +372,7 @@ func rosa() -> NpcDefinition:
 		bedtime(23.25),
 	]
 	d.life_goal = "Vendere l'osteria e andarsene al mare prima di diventare vecchia"
-	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.")]
+	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.", [&"lettere_altrui", &"offerta_societa"])]
 	d.phrase_book = phrases(&"rosa", [
 		["saluto", "{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no."],
 		["chiacchiera", "Qui all'osteria passa tutto il paese. Tutto, eh."],
@@ -426,7 +428,7 @@ func don_livio() -> NpcDefinition:
 		bedtime(22.25),
 	]
 	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
-	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.")]
+	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.", [&"diario_parroco", &"busta_offerte"])]
 	d.phrase_book = phrases(&"don_livio", [
 		["saluto", "Pace a lei, figliolo. {saluto}."],
 		["chiacchiera", "La messa del mattino? Vengono in pochi. A volte nessuno. Il Signore ascolta lo stesso, dicono."],
@@ -470,7 +472,7 @@ func giulia() -> NpcDefinition:
 		bedtime(0.5),
 	]
 	d.life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
-	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.")]
+	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.", [&"taccuino_giulia", &"foto_nonno", &"lettera_licenziamento"])]
 	d.phrase_book = phrases(&"giulia", [
 		["saluto", "Ehi! {saluto}. <<Anche lei|Anche tu>> qui per l'aria buona? Sì, certo."],
 		["chiacchiera", "In piazza c'è l'unica tacca di segnale del paese. Ci lavoro, se così si può dire."],
