@@ -19,8 +19,16 @@ const SITUATIONS := {
 	Hostility.Level.FLEEING: &"furto_fuga",
 }
 
+## Entro questi metri il giocatore "gli passa vicino" (PassingTalk).
+const PASS_RADIUS := 5.0
+## Sopra questa velocità, con lo scatto premuto, il giocatore sta correndo.
+const RUN_SPEED := 4.0
+## Secondi tra due controlli del passaggio (il contesto costa).
+const PASS_CHECK_SECONDS := 1.0
+
 var _npc: Npc
 var _quiet_left := 0.0
+var _pass_check_left := 0.0
 
 
 func _init(npc: Npc) -> void:
@@ -36,6 +44,32 @@ func _init(npc: Npc) -> void:
 
 func tick(delta: float) -> void:
 	_quiet_left -= delta
+	_pass_check_left -= delta
+
+
+## Il giocatore gli passa vicino senza parlargli: un saluto, "ancora lei?" o un commento
+## su quello che fa. Cosa dire e ogni quanto lo decide PassingTalk; qui solo la distanza.
+func passing(player: Character) -> void:
+	if _pass_check_left > 0.0 or not can_speak():
+		return
+	if player.global_position.distance_to(_npc.global_position) > PASS_RADIUS:
+		return
+	_pass_check_left = PASS_CHECK_SECONDS
+	if not PassingTalk.is_due(_npc.mind, GameClock.time.total_hours):
+		return
+	if player.has_method(&"controls_locked") and player.call(&"controls_locked"):
+		return  # sta parlando con qualcuno o ha una finestra aperta
+	var doing := &""
+	if player.is_crouching:
+		doing = PassingTalk.CROUCHING
+	elif player.wants_sprint and player.horizontal_speed() > RUN_SPEED:
+		doing = PassingTalk.RUNNING
+	var said := PassingTalk.remark(_npc.mind, WorldState.make_context(), doing)
+	if said.is_empty():
+		return
+	var situation: StringName = said["situation"]
+	_npc.say_line(_npc.line_for(situation, PassingTalk.LINES[situation]))
+	hush(2.0)
 
 
 func can_speak() -> bool:

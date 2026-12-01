@@ -141,7 +141,21 @@ Dopo ogni risposta `TalkEnd.after_turn()` conta la battuta. Chi ha un impegno im
 
 ## 4. D4: il taccuino
 
-Regole pure in `sim/dialogue/notebook.gd`, finestra in `ui/` (tasto J; l'aspetto lo decide il thread delle voci con l'utente). Pagine: Persone, Voci (chi te l'ha detta), Indizi, Promesse e favori, Contraddizioni. Ogni conoscenza ha un titolo leggibile (dato, non codice). Due versioni che non stanno insieme aprono una domanda di confronto con chi ha mentito. In questa fase le voci sentite dal giocatore diventano salvabili (debito D12).
+**Fatto (D4a): le regole.** `sim/dialogue/notebook.gd` (`Notebook`) mette in pagine quello che il giocatore sa, senza inventare niente. Sono funzioni pure che restituiscono righe già pronte (Dictionary con i testi): la finestra (tasto J, del thread delle voci) le mostra e basta.
+
+| Pagina | Funzione | Cosa c'è in ogni riga |
+| --- | --- | --- |
+| Voci | `Notebook.rumors(knowledge, names)` | il testo, chi te l'ha detta, se l'hai inventata tu, chi l'ha confermata ("è vero che…?") e se l'ha vista, quanto regge |
+| Persone | `Notebook.people(knowledge, names, titles)` | le voci su di lui, le cose che ti ha detto, di chi ti ha detto cosa pensa |
+| Indizi | `Notebook.clues(knowledge, names, titles)` | titolo leggibile, chi te l'ha detto, quando; dal più recente |
+| Promesse e favori | `Notebook.pending(minds, day, now, names)` | promesse con scadenza (e se è passata), inviti accettati per stasera, favori chiesti e a che punto sono |
+| Contraddizioni | `Notebook.contradictions(knowledge, books, names, titles)` | chi ti ha mentito, su cosa, e la domanda di confronto che adesso puoi fargli |
+
+- **Titoli**: ogni fatto ha un titolo leggibile. Quelli che nascono dal gioco si intitolano da soli (`oggetto_*` "Hai trovato: …", `mostrato_*` "Hai mostrato … a …", `prova_*`); per quelli degli argomenti scritti la finestra passa `titles` (id → titolo), che è un dato da scrivere insieme alla storia.
+- **Contraddizioni**: non c'è una regola nuova. Una bugia è un fatto in `lie_teaches` di un argomento; si può smascherare quando il giocatore sa tutto quello che chiede un argomento che la nomina in `requires_knowledge` (è già così che sono scritti i confronti, es. `ernesto_dice_di_riposo` + `ernesto_caposquadra_voce`). Il taccuino dice solo che adesso quella domanda c'è, e a chi farla.
+- **Salvataggio** (chiude il debito D12): `Memory.to_dict()` / `from_dict()`, e `PlayerKnowledge.to_dict()` porta anche le voci sentite e le conferme.
+
+**Da fare (D4b)**: la finestra, del thread delle voci.
 
 ## 5. D6: si sentono parlare
 
@@ -154,7 +168,7 @@ Regole pure in `sim/dialogue/notebook.gd`, finestra in `ui/` (tasto J; l'aspetto
 
 Al massimo sei battute, una ogni tre secondi, sopra le teste (`RumorBus.lines_spoken` → `NpcVoice`). Ogni riga porta `fallback`, `{chi}` (chi ascolta) e `ascolta`. **Origliare**: una battuta che racconta una voce porta il ricordo (`memory`); se il giocatore è entro `NpcVoice.HEAR_RADIUS` metri quando viene detta, `WorldState.overhear()` la mette tra le voci che conosce (avviso "Hai sentito: …").
 
-**Da fare (D6b).** Battute al passaggio verso il giocatore (`NpcVoice`): saluto secondo la stima, "ancora lei?", commenti su quello che fa.
+**Fatto (D6b): battute al passaggio.** Quando il giocatore passa entro `NpcVoice.PASS_RADIUS` metri da un abitante che l'ha visto, senza parlargli, `PassingTalk.remark()` (`sim/dialogue/passing_talk.gd`) decide se dice qualcosa, al massimo ogni due ore di gioco per abitante e non subito dopo una conversazione: `passa_accovacciato` (se cammini piegato e non sei un amico: un po' di sospetto), `passa_rancore` ("ancora lei?"), `passa_notte`, `passa_corsa`, `passa_amico`, `passa_saluto` (solo chi è abbastanza socievole). Un riservato apre bocca solo per le prime tre. Con chi è ostile o armato parlano le altre regole (`Hostility`, `ArmedRules`). Il corpo dice solo cosa sta facendo il giocatore (corre, è accovacciato).
 
 ## 6. D5: leve sui segreti (per ultima)
 
@@ -169,8 +183,8 @@ Regali secondo i gusti, confidenze spontanee, confronto con le prove, ricatto, s
 3. D2c: la sfida per le cose d'altri, con il giocatore e tra abitanti.
 4. D2d: abitanti che rubano per dispetto.
 5. D3: "Chiedi di…", "Mostra…" per gli oggetti speciali, tono, fine naturale (una PR).
-4. D4a: regole del taccuino e salvataggio delle voci. D4b: finestra.
-5. D6a: copioni tra abitanti e sottotitoli. D6b: battute al passaggio.
+4. D4a: regole del taccuino e salvataggio delle voci (fatto). D4b: finestra.
+5. D6a: copioni tra abitanti e sottotitoli (fatto). D6b: battute al passaggio (fatto).
 6. D5, quando la storia è decisa.
 
 ## 8. Domande aperte (non bloccano: vado avanti con la proposta)

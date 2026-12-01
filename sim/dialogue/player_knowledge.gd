@@ -75,7 +75,10 @@ func to_dict() -> Dictionary:
 	var out := {}
 	for k: StringName in facts:
 		out[String(k)] = facts[k].duplicate()
-	return {"facts": out, "confirmed": confirmed.duplicate(true)}
+	var heard: Array[Dictionary] = []
+	for m in rumors.memories:
+		heard.append(m.to_dict())
+	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard}
 
 
 static func from_dict(data: Dictionary) -> PlayerKnowledge:
@@ -84,5 +87,6 @@ static func from_dict(data: Dictionary) -> PlayerKnowledge:
 	for k: Variant in f:
 		pk.facts[StringName(k)] = (f[k] as Dictionary).duplicate()
 	pk.confirmed = (data.get("confirmed", {}) as Dictionary).duplicate(true)
-	# TODO(milestone 5): salvare anche le voci sentite (serve Memory.to_dict()).
+	for d: Dictionary in data.get("rumors", []):
+		pk.rumors.add(Memory.from_dict(d))
 	return pk

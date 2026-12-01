@@ -290,6 +290,7 @@ func _react_to_player(delta: float) -> bool:
 	var player := _player()
 	if player == null or mind.is_asleep():
 		return false
+	voice.passing(player)
 	var to := player.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
