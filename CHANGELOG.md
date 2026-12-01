@@ -8,6 +8,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Coerenza
+- Saluti, chiacchiere, opinioni, voglia di raccontare, chi un testimone difende e chi va a consolare seguono la **stima** (affetto + ricordi freschi) come il resto delle scelte sui rapporti: dopo un torto fresco un abitante non ti saluta più da amico anche se l'affetto di fondo è alto. In F3 la coesione è una sola, quella del regista (PR #89).
 ### Correzioni 0.1 (fix 0.1)
 - Niente più cespugli sospesi a mezz'aria: un arbusto ai piedi di un albero si appoggiava in cima al tronco invisibile (alto 4 m) invece che sul terreno; erano 37 su 7000 (PR #85).
 - Stare fuori dalla finestra di una casa, sotto la gronda, non conta più come "entrato in casa" (Giulia ti scopriva in casa sua): al chiuso ora vuol dire tetto sopra e muri attorno, non solo tetto sopra (PR #85).

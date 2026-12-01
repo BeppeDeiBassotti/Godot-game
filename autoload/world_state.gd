@@ -402,18 +402,6 @@ func strongest_awareness_of(target_id: StringName) -> Dictionary:
 
 # --- Indicatori del paese (vedi GDD, "Stati del paese") ---
 
-## Media dell'affetto tra NPC (-100..100).
-func cohesion() -> float:
-	var total := 0.0
-	var count := 0
-	for mind: NpcMind in minds.values():
-		for other: StringName in mind.relationships:
-			if minds.has(other):
-				total += mind.relationships[other].affection
-				count += 1
-	return total / count if count > 0 else 0.0
-
-
 ## Somma dell'esposizione di tutti i segreti.
 func truth_emerged() -> float:
 	var total := 0.0
