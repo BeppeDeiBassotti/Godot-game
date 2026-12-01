@@ -39,6 +39,9 @@ var _answer_edit: LineEdit
 var _understood := ""
 ## Grandezza del testo delle risposte e quanto ci mettono a comparire.
 const CHOICE_FONT_SIZE := 14
+## Cosa suggerisce il campo di scrittura, secondo la domanda che l'abitante ha fatto.
+const HINT_CHALLENGE := "T: rispondi con parole tue (per esempio: l'ho trovato in piazza ieri sera  ·  me l'ha dato Rosa)"
+const HINT_YES_NO := "T: rispondi con parole tue (per esempio: volentieri, ci sarò  ·  stasera non posso)"
 const CHOICES_FADE_SECONDS := 0.15
 
 @onready var root: Control = $Root
@@ -68,7 +71,7 @@ func _ready() -> void:
 	_babble_player.volume_db = -8.0
 	add_child(_babble_player)
 	_answer_edit = LineEdit.new()
-	_answer_edit.placeholder_text = "T: scrivi con parole tue (per esempio: dov'è Rosa?  ·  l'ho trovato in piazza ieri sera)"
+	_answer_edit.placeholder_text = HINT_CHALLENGE
 	_answer_edit.max_length = 120
 	_answer_edit.context_menu_enabled = false
 	_answer_edit.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
@@ -281,13 +284,14 @@ func _show_choices() -> void:
 	if not _typing:
 		choices_box.modulate.a = 1.0
 		_answer_edit.visible = session.can_type()
+		_answer_edit.placeholder_text = HINT_YES_NO if session.awaits_yes_or_no() else HINT_CHALLENGE
 		_update_hint()
 
 
 func _update_hint() -> void:
 	var hint := "1–%d o clic: rispondi · Esc: chiudi" % choices_box.get_child_count()
 	if _answer_edit.visible:
-		hint = "T: scrivi · " + hint
+		hint = "T: rispondi con parole tue · " + hint
 	if _understood != "":
 		hint = "%s  ·  %s" % [_understood, hint]
 		_understood = ""

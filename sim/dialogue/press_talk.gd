@@ -1,8 +1,8 @@
 class_name PressTalk
 extends RefCounted
 ## Mettere pressione a parole, o toglierla (logica pura, aiutante di DialogueSession):
-## minacciare, calmare, accusare. Si arriva qui solo da una frase scritta a mano
-## (FreeTalk). Come la prende l'abitante viene dal suo fegato (Assault.courage, lo
+## minacciare, calmare, accusare. Si arriva qui dalle righe di "Cambia registro…"
+## (options / use, che portano anche a FlirtTalk). Come la prende l'abitante viene dal suo fegato (Assault.courage, lo
 ## stesso della rissa e delle armi viste), dalla stima e da cosa ha da nascondere.
 ## Vedi docs/schede/11_dialoghi.md, sezione 2f.
 
@@ -39,6 +39,40 @@ const LINES := {
 	&"accusa_nega": "Io… no. Non so di cosa <<parla|parli>>. Chi <<le|ti>> ha messo in testa certe cose?",
 	&"accusa_basta": "Adesso basta. Non sto qui a farmi dare del delinquente.",
 }
+
+
+## Le righe di "Cambia registro…": come le dice il giocatore.
+const LABELS := {
+	PhraseActs.FLIRT: "(Fai il filo) «<<Lo sa|Lo sai>> che mi <<piace|piaci>> proprio?»",
+	PhraseActs.CALM: "(Calma) «Non voglio guai. Parliamone con calma.»",
+	PhraseActs.ACCUSE: "(Accusa) «<<Lei|Tu>> mi <<nasconde|nascondi>> qualcosa di grosso.»",
+	PhraseActs.THREAT: "(Minaccia) «<<Parli|Parla>>, o finisce male.»",
+}
+
+
+## Le righe che il giocatore può scegliere adesso: fare il filo, accusare e
+## minacciare sempre; calmare solo se c'è qualcosa da calmare.
+static func options(s: DialogueSession) -> Array[DialogueOption]:
+	var out: Array[DialogueOption] = []
+	for act: StringName in LABELS:
+		if act == PhraseActs.CALM and (not is_upset(s.mind) or s.pressed.has(PhraseActs.CALM)):
+			continue
+		var o := DialogueOption.make(DialogueOption.Kind.PRESS, LABELS[act])
+		o.act = act
+		out.append(o)
+	return out
+
+
+## Il giocatore ha scelto la riga `act`. Restituisce la battuta dell'abitante.
+static func use(s: DialogueSession, act: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	match act:
+		PhraseActs.FLIRT:
+			return FlirtTalk.flirt(s, ctx, rng)
+		PhraseActs.CALM:
+			return calm(s, ctx, rng)
+		PhraseActs.ACCUSE:
+			return accuse(s, ctx, rng)
+	return threaten(s, ctx, rng)
 
 
 ## Il giocatore minaccia. Chi ha poco fegato si spaventa e scappa dal discorso (e lo
