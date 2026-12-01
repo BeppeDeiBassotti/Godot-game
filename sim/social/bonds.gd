@@ -34,6 +34,8 @@ const TURNED_DOWN := -12.0
 const FADE_PER_DAY := 0.5
 ## Sentirsi dire che piaci a qualcuno: quanto accende, con intesa piena e voce creduta.
 const FLATTERED := 18.0
+## Sentirselo dire in faccia, con intesa piena (FlirtTalk: conta una volta al giorno).
+const FLIRT_GAIN := 9.0
 ## Ogni quanti anni di differenza l'intesa si dimezza, e il minimo che resta.
 const AGE_GAP := 25.0
 const MIN_AGE_FACTOR := 0.12
@@ -132,12 +134,26 @@ static func after_chat(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator) -> vo
 ## Una serata insieme (SocialIntentions.after_date): se l'altro è venuto l'attrazione
 ## cresce parecchio, e conta le serate; una buca la raffredda.
 static func after_evening(mind: NpcMind, other: NpcMind, came: bool, rng: RandomNumberGenerator) -> void:
-	var rel := mind.relationship_with(other.npc_id)
+	after_evening_with(mind, other.npc_id, other.age, came, rng)
+
+
+## Lo stesso, con chi non ha una mente (il giocatore).
+static func after_evening_with(mind: NpcMind, other_id: StringName, other_age: int, came: bool, rng: RandomNumberGenerator) -> void:
+	var rel := mind.relationship_with(other_id)
 	if came:
 		rel.evenings += 1
-		_warm(mind, other.npc_id, other.age, EVENING_GAIN, rng)
+		_warm(mind, other_id, other_age, EVENING_GAIN, rng)
 	else:
 		rel.attraction = maxf(rel.attraction + STOOD_UP, 0.0)
+
+
+## Qualcuno gli ha fatto il filo di persona (FlirtTalk): se c'è intesa l'attrazione
+## cresce un poco. Restituisce di quanto è cresciuta.
+static func after_flirt(mind: NpcMind, other_id: StringName, other_age: int, rng: RandomNumberGenerator) -> float:
+	var rel := mind.relationship_with(other_id)
+	var before := rel.attraction
+	_warm(mind, other_id, other_age, FLIRT_GAIN, rng)
+	return rel.attraction - before
 
 
 ## Un invito rifiutato.

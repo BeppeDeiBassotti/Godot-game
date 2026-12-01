@@ -116,6 +116,17 @@ ATTI = {
         "<vada|vai|ma vai> <al diavolo|a quel paese|a farti friggere>", "<che faccia|che testa> da <scemo|fesso|schiaffi>", "<non capisce|non capisci> <niente|un tubo|un accidente>",
         "<stia zitto|stai zitto|taci|chiudi il becco>", "<lei|tu> <puzza|puzzi>", "<siete|sei|lei è> <ridicolo|patetico|penoso|una vergogna>", "<brutto|razza di> <scemo|idiota|zotico|villano>",
         "<fa|fai> schifo", "<non la|non ti> sopporto", "<che paese|che gente> di <zotici|matti|ignoranti>", "<sei|lei è> <proprio |davvero |>stupid<o|a>", "<vecchio|vecchia> <bacucco|scema|rimbambita>",
+        "<sei|lei è> <uno stronzo|una stronza|un coglione|una testa di cazzo|un pezzo di merda|una merda|un bastardo|un figlio di puttana|una carogna|un deficiente|un rincoglionito>",
+        "<vaffanculo|ma vaffanculo|vai a cagare|vada a cagare|vai a fare in culo|fottiti|si fotta|va a dar via il culo|vaffa>", "<brutto|brutta|razza di|pezzo di> <stronzo|stronza|bastardo|coglione|merda|deficiente|porco>",
+        "<mi hai|mi ha> rotto <il cazzo|le palle|i coglioni>", "<non rompere|non mi rompa> <il cazzo|le palle|i coglioni|le scatole>", "<stronzo|coglione|bastardo|testa di cazzo|deficiente|carogna|porco|puttana|troia|zoccola>",
+        "<sei|lei è> <una puttana|una troia|un porco|un verme|una bestia|un animale>", "<ti|le> puzza <il fiato|la bocca>, <stronzo|coglione|bestia>", "<chiudi|chiuda> quella <fogna|boccaccia|bocca di merda>",
+    ],
+    "parolaccia": [
+        "<cazzo|merda|minchia|porca miseria|porca puttana|porca troia|porco cane|porca vacca|accidenti|mannaggia|cribbio|diamine>", "<che|ma che> <palle|schifo|merda|cazzo|rottura di palle|rottura di coglioni|sfiga|casino>",
+        "<porca|porco> <miseria|puttana|troia|vacca|cane|boia|mondo|giuda>", "<cazzo|merda|minchia>, <che freddo|che nebbia|che posto|che giornata|che fatica|piove ancora|che paese>", "<ma|e> che cazzo <succede|è|è successo|dici|fate qui>",
+        "<mannaggia|mannaggia la miseria|mannaggia a me|maledizione|maledetta miseria|dannazione>", "<che|questo è un> <posto|paese|tempo|freddo> di merda", "<madonna santa|cristo santo|gesù|oh signur|ostia|orco can|boia faus|sacramento>",
+        "<non ci capisco|non si capisce> un cazzo", "<fa|c'è> un freddo <cane|porco|della madonna|boia>", "<sono|mi sono> <incazzato|incazzata|rotto le palle|rotto i coglioni|rotto il cazzo>", "<cazzo cazzo cazzo|merda merda|eccheccazzo|e che cazzo|ma porca>",
+        "<me ne frego|chi se ne frega|chissenefrega|non me ne frega un cazzo|me ne sbatto>", "<che culo|che botta di culo|col cazzo|un cazzo|sto cazzo|stocazzo>",
     ],
     "scusa": [
         "<mi scuso|le chiedo scusa|ti chiedo scusa|chiedo perdono|scusami|mi perdoni|perdonami>", "<le devo|ti devo> delle scuse", "<ho sbagliato|ho fatto una stupidaggine|è stata colpa mia>, <mi dispiace|scusa|scusi>",
@@ -195,6 +206,16 @@ ATTI = {
         "<mi piace|mi piace molto|adoro> <come lavora|come cucina|il suo orto|questo posto|parlare con lei|parlare con te>", "<la trovo|ti trovo> <bene|in forma|elegante|ringiovanito>", "<si vede|si capisce> che <ci tiene|ci sa fare|è del mestiere|sei bravo>",
         "<è un piacere|è sempre un piacere> <parlare con lei|vederla|vederti|parlare con te>", "<il suo vino|la sua minestra|la sua predica|le sue foto|il suo formaggio> <è|sono> <il migliore|buonissimo|una meraviglia|bellissime>",
         "<ha|hai> <un bel sorriso|delle belle mani|un cuore d'oro|buon gusto|proprio stile>", "<grazie|grazie mille|grazie di cuore>, <è stato gentilissimo|sei stato gentile|lei è un tesoro>", "<nessuno|non c'è nessuno> <bravo|gentile|in gamba> come <lei|te>",
+    ],
+    "flirt": [
+        "<sei|lei è> <bellissima|bellissimo|stupenda|stupendo|bella da morire|uno schianto|affascinante|incantevole|proprio carina|proprio carino|molto bella|molto bello>", "<hai|ha> <degli occhi|due occhi|un viso|una bocca|uno sguardo> <stupendi|bellissimi|che incanta|da favola|che fa girare la testa|che non si dimentica>",
+        "<mi piaci|mi piace lei|mi piaci tanto|mi piaci un sacco|lei mi piace molto|mi piaci da morire>", "<ti amo|la amo|ti voglio bene|sono innamorato di te|sono innamorata di te|sono innamorato di lei|mi sono innamorato|ho perso la testa per te|ho una cotta per te>",
+        "<usciamo|esci|uscirebbe|ti va di uscire|le va di uscire> <insieme|con me> <stasera|una sera|sabato|domani sera|>", "<posso|ti posso|la posso> <baciarti|baciarla|baciare|darti un bacio|invitarti a cena|invitarla a cena|offrirti da bere|offrirle da bere>",
+        "<sei|è> <fidanzata|fidanzato|sposata|sposato|libera|libero|single|impegnata|impegnato>", "<hai|ha> <il ragazzo|la ragazza|un fidanzato|una fidanzata|qualcuno|un uomo|una donna>", "<penso|ho pensato> <sempre|tutto il giorno|spesso|solo> a <te|lei>",
+        "<non riesco|non posso> <a smettere di guardarti|a smettere di pensarti|a toglierti gli occhi di dosso|stare senza di te>", "<che occhi|che sorriso|che bocca|che gambe|che fisico> <che hai|che ha|>, <tesoro|bella|bello|splendore|>", "<ciao|ehi|buongiorno|buonasera> <bella|bello|bellezza|splendore|tesoro|dolcezza|amore|principessa|bel fusto>",
+        "<dammi|mi dai|mi dia|mi dà> un <bacio|bacetto|abbraccio>", "<ti va|le va|vuoi|vuole> <una cena|un bicchiere|una passeggiata|ballare> <con me|noi due|solo noi due|al chiaro di luna>", "<sei|lei è> <la donna|l'uomo|la persona|la ragazza|il ragazzo> <più bella del paese|più bello del paese|dei miei sogni|della mia vita|che cercavo>",
+        "<mi fai|mi fa> <battere il cuore|girare la testa|impazzire|arrossire|sognare>", "<vuoi|vuole> <sposarmi|stare con me|metterti con me|essere la mia ragazza|essere il mio ragazzo|venire a casa mia>", "<ti|la> <corteggio|sto corteggiando|voglio|desidero|sogno ogni notte>",
+        "<facciamo l'amore|vieni a letto con me|dormiamo insieme|passiamo la notte insieme>", "<ti faccio|le faccio> la corte", "<sei|è> <sexy|una bomba|un bocconcino|da sposare|il mio tipo|proprio il mio tipo>", "<occhi belli|cuore mio|amore mio|tesoro mio|vita mia>",
     ],
     "schietto": [
         "<parliamoci chiaro|diciamoci la verità|senza giri di parole|glielo dico chiaro|te lo dico chiaro|parlo chiaro>", "<lei mi nasconde|tu mi nascondi|qui mi nascondete> qualcosa", "<non mi prenda|non mi prendere> in giro, <voglio la verità|dimmi la verità|mi dica com'è andata>",
@@ -276,7 +297,7 @@ def sporca(rng, s):
 
 # Atti che non si dicono "con cortesia" o "con malagrazia": il tono è già l'atto.
 SENZA_TONO = {"insulto": "brusco", "minaccia": "brusco", "complimento": "cortese", "scusa": "cortese", "fuori_tema": "neutro",
-              "rifiuto": "brusco", "calma": "cortese"}
+              "rifiuto": "brusco", "calma": "cortese", "parolaccia": "brusco", "flirt": "cortese"}
 
 
 def frase(rng, atto):

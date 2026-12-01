@@ -131,6 +131,10 @@ static func doubt(p: Personality) -> float:
 	return 0.15 if p != null and p.has_trait(&"brillante") else 0.0
 
 
+## Tratti che cambiano il gusto per le parolacce (swearing_taste).
+const SWEARING := {&"burbero": 0.6, &"pettegolo": 0.2, &"gentile": -0.4, &"ansioso": -0.3, &"idealista": -0.3, &"orgoglioso": -0.2}
+
+
 ## Quanto tiene il punto quando chiede conto di qualcosa (Challenge.grit): burberi e
 ## orgogliosi di più, gentili e ansiosi di meno.
 static func grit(p: Personality) -> float:
@@ -141,6 +145,24 @@ static func grit(p: Personality) -> float:
 		if p.has_trait(t):
 			g += float(GRIT[t])
 	return g
+
+
+## Come prende una parolaccia detta davanti a lui (CrudeTalk): sotto zero gli dà
+## fastidio, sopra zero lo diverte. Chi mette la fede sopra tutto non la manda giù.
+static func swearing_taste(p: Personality) -> float:
+	if p == null:
+		return 0.0
+	var t := (p.impulsivity - 50.0) / 100.0
+	if p.value_of(&"fede") >= 70.0:
+		t -= 1.0
+	for id: StringName in p.traits:
+		t += float(SWEARING.get(id, 0.0))
+	return clampf(t, -1.0, 1.0)
+
+
+## Si imbarazza in fretta (FlirtTalk: arrossisce invece di rispondere a tono).
+static func is_shy(p: Personality) -> bool:
+	return p != null and (is_reserved(p) or p.has_trait(&"ansioso"))
 
 
 ## Quanto si lascia andare quando qualcuno gli piace (Bonds.openness): chi mette la
