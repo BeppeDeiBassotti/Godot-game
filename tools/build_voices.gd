@@ -274,6 +274,21 @@ func ernesto() -> VoiceProfile:
 		"fine_impegno": ["Adesso vado: {impegno}. Non faccio tardi, io."],
 		"fine_bisogno": ["Basta così: {bisogno}. Ne riparliamo."],
 		"fine_stanco": ["Abbiamo parlato abbastanza. Cerea."],
+		# al passaggio (D6b) e risposte scritte nella sfida
+		"passa_saluto": ["Cerea.", "Cerea, neh."],
+		"passa_amico": ["Oh, <<guardi|guarda>> chi si vede. Cerea!", "Toh. <<Passi|Passa>> a trovarmi, una volta."],
+		"passa_rancore": ["Ancora <<Lei|tu>>. Boja.", "Mh. <<Giri|Gira>> al largo, neh."],
+		"passa_corsa": ["Piano! Dove <<corre|corri>>, che non brucia niente?", "Boja, che furia."],
+		"passa_accovacciato": ["E lì piegato cosa <<cerca|cerchi>>? I funghi in mezzo al paese?", "Mh. Cosa <<fa|fai>> lì sotto?"],
+		"passa_notte": ["A quest'ora in giro? Ai miei tempi si dormiva.", "Di notte la gente perbene sta a casa, neh."],
+		"sfida_colto_contraddice": ["Un momento. Prima <<mi ha|mi hai>> raccontato un'altra storia, neh."],
+		"sfida_colto_versione": ["Strano. A {chi} <<ha|hai>> raccontato tutt'altro."],
+		"sfida_colto_io": ["Io? Io non <<le ho|ti ho>> dato niente. Boja."],
+		"sfida_colto_casa": ["In casa di {padrone}, <<dice|dici>>. E cosa ci <<faceva|facevi>>, in casa di {padrone}?"],
+		"sfida_colto_cero": ["{luogo}? C'ero anch'io. Per terra non c'era niente."],
+		"sfida_non_ci_credo_su": ["{chi}? No. {chi} la roba degli altri non la tocca."],
+		"sfida_vago": ["Non <<ricorda|ricordi>> dove, non <<ricorda|ricordi>> quando. Comodo, neh."],
+		"sfida_non_capisce": ["Eh? <<Parli|Parla>> chiaro. Dove <<l'ha|l'hai>> preso?"],
 	})
 	return v
 
@@ -519,6 +534,21 @@ func rosa() -> VoiceProfile:
 		"fine_impegno": ["Adesso devo scappare: {impegno}. Scappare!"],
 		"fine_bisogno": ["Scusa, tesoro, ma {bisogno}. Ne riparliamo!"],
 		"fine_stanco": ["Basta, tesoro, ho parlato abbastanza. Che per me è tutto dire."],
+		# al passaggio (D6b) e risposte scritte nella sfida
+		"passa_saluto": ["Ciao, tesoro!", "Ciao tesoro, passa in osteria dopo!"],
+		"passa_amico": ["Oh, guarda chi si vede! Tesoro mio!", "Eccolo qua! Passi da me stasera? Ti tengo un bicchiere."],
+		"passa_rancore": ["Ah. Tu.", "Passa pure, passa. Che fretta c'è."],
+		"passa_corsa": ["Madonna santa, dove corri? C'è un incendio?", "Piano, tesoro, che ti viene un colpo!"],
+		"passa_accovacciato": ["Tesoro, cosa fai lì piegato? Hai perso qualcosa?", "Madonna, mi hai fatto prendere un colpo. Cosa fai lì sotto?"],
+		"passa_notte": ["A quest'ora in giro, tesoro? Che poi la gente parla.", "Madonna, a quest'ora! Fila a dormire."],
+		"sfida_colto_contraddice": ["Aspetta, tesoro. Prima mi hai detto un'altra cosa. Mettiti d'accordo con te stesso."],
+		"sfida_colto_versione": ["Strano, tesoro. A {chi} hai raccontato tutta un'altra storia. Lo so, eh."],
+		"sfida_colto_io": ["Io? Madonna santa, io non ti ho dato niente!"],
+		"sfida_colto_casa": ["In casa di {padrone}? E cosa ci facevi in casa di {padrone}, tesoro?"],
+		"sfida_colto_cero": ["{luogo}? Ma c'ero anch'io! E per terra non c'era niente, te lo dico io."],
+		"sfida_non_ci_credo_su": ["{chi}? Ma figurati! {chi} una cosa così non la fa."],
+		"sfida_vago": ["Non ti ricordi dove, non ti ricordi quando. Comodo, tesoro."],
+		"sfida_non_capisce": ["Eh? Tesoro, non ho capito niente. Dimmelo semplice: dove l'hai preso?"],
 	})
 	return v
 
@@ -762,6 +792,21 @@ func don_livio() -> VoiceProfile:
 		"fine_impegno": ["Adesso devo proprio andare: {impegno}. Il Signore aspetta. E anche gli altri."],
 		"fine_bisogno": ["Mi scusi, figliolo, ma {bisogno}. Ne riparliamo."],
 		"fine_stanco": ["Abbiamo parlato abbastanza, per oggi. Vada con Dio."],
+		# al passaggio (D6b) e risposte scritte nella sfida
+		"passa_saluto": ["Pace e bene.", "Dio la benedica."],
+		"passa_amico": ["Oh, che piacere vederla! Dio la benedica.", "Ecco una faccia amica. Passi in canonica, una volta."],
+		"passa_rancore": ["Lei. Pregherò anche per lei.", "Vada pure, vada."],
+		"passa_corsa": ["Festina lente, figliolo. Dove corre?", "Piano, piano. Il Signore non ha fretta."],
+		"passa_accovacciato": ["E lei cosa fa lì piegato? Non è il posto per pregare.", "Figliolo, cosa cerca lì sotto?"],
+		"passa_notte": ["A quest'ora in giro? La notte è fatta per riposare.", "Torni a casa, figliolo. Di notte il diavolo non dorme."],
+		"sfida_colto_contraddice": ["Un momento. Prima mi ha raccontato un'altra storia. Non si dice il falso, figliolo."],
+		"sfida_colto_versione": ["Curioso. A {chi} ha raccontato tutt'altro."],
+		"sfida_colto_io": ["Io? Io non le ho dato proprio nulla. Ne sono certo."],
+		"sfida_colto_casa": ["In casa di {padrone}? E lei cosa ci faceva, in casa di {padrone}?"],
+		"sfida_colto_cero": ["{luogo}? C'ero anch'io, figliolo. E per terra non c'era nulla."],
+		"sfida_non_ci_credo_su": ["{chi}? No. Conosco {chi}: una cosa così non la fa."],
+		"sfida_vago": ["Non ricorda dove, non ricorda quando. Mh. Comodo."],
+		"sfida_non_capisce": ["Non ho capito, figliolo. Me lo dica chiaro: dove l'ha preso?"],
 	})
 	return v
 
@@ -1005,6 +1050,21 @@ func giulia() -> VoiceProfile:
 		"fine_impegno": ["Scusa, devo andare: {impegno}. Ci sentiamo!"],
 		"fine_bisogno": ["Scusa, ma {bisogno}. Ne riparliamo, giuro."],
 		"fine_stanco": ["Ok, ho finito le batterie sociali. Ciao!"],
+		# al passaggio (D6b) e risposte scritte nella sfida
+		"passa_saluto": ["Ciao!", "Ehi, ciao!"],
+		"passa_amico": ["Ehi! Ma ciao! Che bello vederti.", "Oh, finalmente una faccia normale. Ciao!"],
+		"passa_rancore": ["Ah. Tu. Ok.", "Non ho voglia, scusa."],
+		"passa_corsa": ["Wow, maratona? Dove corri?", "Ehi, piano! Mi fai venire l'ansia."],
+		"passa_accovacciato": ["Ehm, cosa stai facendo lì sotto? Cringe.", "Tutto ok? Sembri un ladro, tipo."],
+		"passa_notte": ["Anche tu sveglio a quest'ora? Insonnia?", "Di notte qui fa paura. Non scherzo."],
+		"sfida_colto_contraddice": ["Aspetta. Prima mi hai detto un'altra cosa. Tipo, completamente."],
+		"sfida_colto_versione": ["Strano. A {chi} hai raccontato tutta un'altra storia."],
+		"sfida_colto_io": ["Io? Ma io non ti ho dato niente. Pazzesco."],
+		"sfida_colto_casa": ["In casa di {padrone}? E cosa ci facevi in casa di {padrone}, scusa?"],
+		"sfida_colto_cero": ["{luogo}? C'ero anch'io. Per terra non c'era niente, giuro."],
+		"sfida_non_ci_credo_su": ["{chi}? No dai. {chi} non lo farebbe mai."],
+		"sfida_vago": ["Non ti ricordi dove, non ti ricordi quando. Comodo, eh."],
+		"sfida_non_capisce": ["Scusa, non ho capito. Rispiega: dove l'hai preso?"],
 	})
 	return v
 
@@ -1248,6 +1308,21 @@ func ottavio() -> VoiceProfile:
 		"fine_impegno": ["Devo andare. {impegno}."],
 		"fine_bisogno": ["Basta: {bisogno}."],
 		"fine_stanco": ["Ho parlato troppo. Ciao."],
+		# al passaggio (D6b) e risposte scritte nella sfida
+		"passa_saluto": ["Ciao.", "Mh. Ciao."],
+		"passa_amico": ["Oh. Tu. Bene.", "Ehi. Vieni su in cascina, una volta."],
+		"passa_rancore": ["Tu. Mh.", "Gira al largo."],
+		"passa_corsa": ["Piano. Spaventi le bestie.", "Dove corri?"],
+		"passa_accovacciato": ["Cosa fai lì giù?", "Mh. Lì sotto non c'è niente."],
+		"passa_notte": ["Di notte? Mh.", "A letto. Domani si munge."],
+		"sfida_colto_contraddice": ["Prima hai detto un'altra cosa."],
+		"sfida_colto_versione": ["A {chi} hai detto altro."],
+		"sfida_colto_io": ["Io? Niente ti ho dato."],
+		"sfida_colto_casa": ["Da {padrone}? E cosa ci facevi?"],
+		"sfida_colto_cero": ["{luogo}? C'ero. Niente per terra."],
+		"sfida_non_ci_credo_su": ["{chi}? No. Non ci credo."],
+		"sfida_vago": ["Dove? Quando? Mh."],
+		"sfida_non_capisce": ["Eh? Dove l'hai preso?"],
 	})
 	return v
 

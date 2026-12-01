@@ -1,7 +1,7 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc libera il mouse.
+## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, J taccuino, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc libera il mouse.
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -70,6 +70,8 @@ func _ready() -> void:
 	add_child(preload("res://ui/stealth_indicator.gd").new())
 	# Barra rapida, salute, avvisi, ora (ui/hud.gd).
 	add_child(GameHud.new())
+	# Taccuino (J): voci, persone, indizi, promesse e bugie (ui/notebook_screen.gd).
+	add_child(NotebookScreen.new())
 	# Un oggetto preso (da terra o da un contenitore) diventa qualcosa che il
 	# giocatore sa: sblocca argomenti di dialogo (es. la foto della squadra del '74).
 	if inventory != null:
