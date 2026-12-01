@@ -131,6 +131,8 @@ var recent_lines: Array[StringName] = []
 var topic_progress: Dictionary = {}
 ## Fatti del mondo già detti al giocatore (WorldTalk): chiave del fatto -> giorno.
 var told_player: Dictionary = {}
+## Oggetti d'altri di cui ha già chiesto conto a chi li portava (Challenge): uid -> giorno.
+var challenged: Dictionary = {}
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non

@@ -65,6 +65,32 @@ La prima volta della giornata resta il ricordo `came_armed` ("gira con un'arma i
 
 **Da salvare** (scheda 4): `NpcMind.told_player` e `reaction_watch["armed_at"]`. `DialogueSession.armed_stance` vive solo per la durata di una conversazione.
 
+### La sfida: una cosa che ha un altro padrone (2c)
+
+Richiesta dell'utente (01/12/2026): ogni oggetto, o quasi, ha un padrone; chi ti vede con in mano una cosa d'altri può chiedertene conto, insistere, crederti o no, e deve valere per mille oggetti, mille situazioni e mille personaggi, **anche tra abitanti**. Per questo non c'è nessuna regola per oggetto. Regole pure in `sim/dialogue/challenge.gd` (`Challenge`), il dialogo col giocatore in `challenge_talk.gd` (`ChallengeTalk`).
+
+- **L'oggetto porta solo dati**: il padrone (`ItemInstance.owner_id`) e la sua storia di passaggi di mano. È "d'altri" se il padrone non è chi lo porta e non gliel'ha dato lui (`Challenge.is_foreign()`). Si vede in mano; da vicino (nel dialogo, o tra due abitanti che si parlano) anche alla cintura; nello zaino no.
+- **Chi chiede** (`wants_to_ask()`): il padrone sempre; gli altri solo se si impicciano (curiosità, diffidenza, stima per il padrone, il tratto pettegolo: Giulia e Rosa sì, Ottavio no). Chi non è il padrone riconosce solo le cose che si distinguono: una mela è una mela, a meno che non sappia del furto. Una volta al giorno per oggetto (`NpcMind.challenged`).
+- **Le mosse di chi risponde** sono sempre cinque (`Challenge.Move`): non sono affari suoi, l'ho trovato, me l'ha dato il padrone, è mio, lo rendo.
+- **Come la prende** (`resolve()` → `Challenge.Outcome`) viene dalla **grinta** (impulsività, poca socievolezza, tratti burbero e orgoglioso in più, gentile e ansioso in meno, di più se la roba è sua, di meno con chi stima) e da **quanto ci crede** (`credibility()`: la storia, la fiducia in chi parla, il sospetto; zero se ha visto il furto, o se è il padrone e gli si dice che è un regalo suo).
+
+| Risposta | Remissivo | Gli altri |
+| --- | --- | --- |
+| Non sono affari suoi | lascia perdere | insiste; al secondo no il padrone minaccia e chiude (ostilità: avvertimento), un altro dice che lo chiederà al padrone |
+| Una storia creduta | finita lì; il padrone però la rivuole | uguale |
+| Una storia non creduta | "mah, sarà", ma se lo ricorda | chi è curioso fa un'altra domanda; poi come per il no |
+| Lo rendo | l'oggetto torna al padrone (`gave_back`, pesa bene) | uguale |
+
+Una scusa che non regge costa sempre: sospetto, e un po' di stima e di fiducia perse (decisione dell'utente). Quando finisce male resta il ricordo `carries_item_of` ("gira con roba di…"), che gira come ogni voce: a un amico si racconta per primo il torto che gli hanno fatto (`SocialTalk`), così arriva al padrone.
+
+**Fuori dal dialogo**: chi ti vede con la cosa in mano e vuole chiederti conto ti viene incontro (`ChallengeTalk.wants_to_approach()` → `NpcApproach`, lo stesso corpo delle intenzioni).
+
+**Tra abitanti**: quando due si parlano (`RumorBus.conversation()`), `Challenge.between()` fa tutta la sfida; chi risponde sceglie la mossa dal carattere (`npc_move()`: chi è retto rende, l'impulsivo rifiuta, chi ha pochi scrupoli racconta una storia). Le battute si sentono ad alta voce (`RumorBus.lines_spoken` → `NpcVoice`). Oggi un abitante ha roba d'altri addosso solo se gliela dà il giocatore: **gli abitanti che rubano** sono il passo dopo (chi, quando e perché: un ripiego "procurarselo" degli obiettivi), e useranno questa stessa sfida.
+
+Situazioni per il thread delle voci, tutte con ripiego in `Challenge.LINES` e segnaposto `{oggetto}` e `{padrone}`: `sfida_chiede`, `sfida_chiede_mio`, `sfida_insiste`, `sfida_indaga`, `sfida_lascia`, `sfida_crede`, `sfida_crede_mio`, `sfida_non_crede`, `sfida_minaccia`, `sfida_al_padrone`, `sfida_restituito`, `sfida_riporti`; e per l'abitante che risponde a un altro: `sfida_dico_rifiuto`, `sfida_dico_trovato`, `sfida_dico_dato`, `sfida_dico_mio`, `sfida_dico_rendo`.
+
+**Da salvare** (scheda 4): `NpcMind.challenged`.
+
 ---
 
 ## 3. D3: conversazione viva
@@ -92,7 +118,9 @@ Regali secondo i gusti, confidenze spontanee, confronto con le prove, ricatto, s
 
 1. D2a: fatti di conversazione, armi addosso nel dialogo, F3 (questa PR).
 2. D2b: armi viste da lontano, luogo e stato del giocatore.
-3. D3a: "Chiedi di…". D3b: "Mostra…" per gli oggetti speciali, fine naturale. D3c: tono.
+3. D2c: la sfida per le cose d'altri, con il giocatore e tra abitanti.
+4. Abitanti che rubano (da progettare con gli obiettivi).
+5. D3a: "Chiedi di…". D3b: "Mostra…" per gli oggetti speciali, fine naturale. D3c: tono.
 4. D4a: regole del taccuino e salvataggio delle voci. D4b: finestra.
 5. D6a: copioni tra abitanti e sottotitoli. D6b: battute al passaggio.
 6. D5, quando la storia è decisa.

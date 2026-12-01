@@ -26,6 +26,9 @@ const TRAITS := {
 	&"inquieto": "non tiene fermi gli occhi",
 }
 
+## Tratti che cambiano la grinta di chi chiede conto di qualcosa (vedi grit()).
+const GRIT := {&"burbero": 10.0, &"orgoglioso": 5.0, &"gentile": -10.0, &"ansioso": -5.0}
+
 ## I valori conosciuti: id -> cosa pesa (0..100, 50 = indifferente).
 const VALUES := {
 	&"famiglia": "la casa e chi ci sta (pesa su visite e compagnia)",
@@ -126,6 +129,18 @@ static func gossip_factor(p: Personality) -> float:
 ## Quanto meno crede a una voce raccontata dal giocatore (0..1 da togliere).
 static func doubt(p: Personality) -> float:
 	return 0.15 if p != null and p.has_trait(&"brillante") else 0.0
+
+
+## Quanto tiene il punto quando chiede conto di qualcosa (Challenge.grit): burberi e
+## orgogliosi di più, gentili e ansiosi di meno.
+static func grit(p: Personality) -> float:
+	if p == null:
+		return 0.0
+	var g := 0.0
+	for t: StringName in GRIT:
+		if p.has_trait(t):
+			g += float(GRIT[t])
+	return g
 
 
 ## Di quanto si abbassano, per lui, la moralità e la stima che servono per aiutare.

@@ -3,7 +3,9 @@ extends RefCounted
 ## L'NPC che ha qualcosa da dire al giocatore e gli va incontro: se sono nello stesso
 ## luogo si avvicina, lo chiama e, se il giocatore si ferma, apre lui il dialogo.
 ## Non insegue: se il giocatore se ne va lascia perdere e ci riprova dopo qualche ora.
-## Qui c'è solo la strada e il gesto; se e quando lo decide IntentTalk.wants_to_approach().
+## Qui c'è solo la strada e il gesto; se e quando lo decide IntentTalk.wants_to_approach()
+## (ha un'intenzione verso di lui) o ChallengeTalk.wants_to_approach() (gli vede in mano
+## una cosa d'altri e vuole chiedergliene conto).
 ## Tolto da npc.gd per tenerlo leggibile (come NpcDoorVisit).
 
 ## Ogni quanti secondi reali guarda se è il caso di andargli incontro.
@@ -23,6 +25,9 @@ var _player: Character
 var _left := 0.0
 var _still := 0.0
 var _check := CHECK_SECONDS
+## Gli va incontro per una cosa d'altri che ha in mano: uid dell'oggetto e giorno, o -1.
+var _item_uid := -1
+var _day := 0
 
 
 func _init(npc: Npc, mind: NpcMind) -> void:
@@ -43,8 +48,13 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 		_check = CHECK_SECONDS
 		if player == null or not player.has_method(&"controls_locked") or player.call(&"controls_locked"):
 			return false
+		_item_uid = -1
 		if not IntentTalk.wants_to_approach(_mind, here, WorldState.player_place, GameClock.time.total_hours):
-			return false
+			var ctx := WorldState.make_context()
+			if not ChallengeTalk.wants_to_approach(_mind, ctx, here):
+				return false
+			_item_uid = Challenge.spotted(ctx.player).uid
+			_day = ctx.day
 		_player = player
 		_left = PATIENCE
 		_still = 0.0
@@ -53,7 +63,8 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 		_npc.say_line(IntentTalk.call_line(_mind, _npc.dialogue_books(), WorldState.make_context(), WorldState.rng))
 	_left -= delta
 	# se nel frattempo gliel'ha già detto (il giocatore gli ha parlato per primo), basta così
-	if not is_instance_valid(_player) or _left <= 0.0 or _mind.intentions.toward(AgentState.PLAYER_ID) == null:
+	var said := _mind.intentions.toward(AgentState.PLAYER_ID) == null if _item_uid < 0 else int(_mind.challenged.get(_item_uid, 0)) == _day
+	if not is_instance_valid(_player) or _left <= 0.0 or said:
 		_stop()
 		return false
 	var to := _player.global_position - _npc.global_position

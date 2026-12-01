@@ -243,6 +243,10 @@ func _process(delta: float) -> void:
 ## Un abitante che vede il giocatore armato (ArmedRules.notice): la prima volta del
 ## giorno resta il ricordo "girava armato", e lo dice ad alta voce.
 func _check_armed(mind: NpcMind) -> void:
+	# il contesto costa: prima i controlli che non ne hanno bisogno
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected or not ArmedRules.is_due(mind, GameClock.time.total_hours):
+		return
 	var seen := ArmedRules.notice(mind, make_context())
 	if seen.is_empty():
 		return
