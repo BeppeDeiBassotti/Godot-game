@@ -120,10 +120,12 @@ func _fill_people(page: VBoxContainer, rows: Array[Dictionary]) -> int:
 		var told: Array = r["told"]
 		var about: Array = r["rumors"]
 		var opinions: Array = r["opinions"]
-		if told.is_empty() and about.is_empty() and opinions.is_empty():
-			continue
 		shown += 1
 		page.add_child(UiStyle.label(String(r["name"]), 16, UiStyle.HIGHLIGHT))
+		if not bool(r.get("met", true)):
+			page.add_child(_line("Ne hai solo sentito parlare."))
+		elif told.is_empty() and about.is_empty() and opinions.is_empty():
+			page.add_child(_line("Vi siete presentati."))
 		for t: String in told:
 			page.add_child(_line("Ti ha detto: " + LineGrammar._lower_first(t).trim_suffix(".") + "."))
 		for t: String in about:

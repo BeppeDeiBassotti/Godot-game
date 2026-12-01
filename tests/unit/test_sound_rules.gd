@@ -53,3 +53,30 @@ func test_variant_never_repeats_the_last_one() -> void:
 		assert_true(v >= 0 and v < 3)
 		last = v
 	assert_eq(SoundRules.pick_variant(1, rng, 0), 0)
+
+
+func test_sound_files_ogg_and_wav() -> void:
+	assert_eq(SoundRules.sound_file("passo_erba_1.ogg"), "passo_erba_1.ogg")
+	assert_eq(SoundRules.sound_file("campana.wav.import"), "campana.wav")
+	assert_eq(SoundRules.sound_file("passo_erba_1.ogg.import"), "passo_erba_1.ogg")
+	assert_eq(SoundRules.sound_file("LEGGIMI.md"), "")
+	assert_eq(SoundRules.sound_id("passo_erba_2.ogg"), &"passo_erba")
+	assert_eq(SoundRules.sound_id("fendente_katana.ogg"), &"fendente_katana")
+	assert_eq(SoundRules.sound_id("campana.wav"), &"campana")
+
+
+## Ogni suono che il codice chiama per nome deve esistere in assets/audio/,
+## registrato (.ogg) o generato (.wav): così un import CC0 non ne perde nessuno.
+func test_every_used_sound_exists() -> void:
+	var ids: Dictionary = {}
+	for file in DirAccess.get_files_at("res://assets/audio/"):
+		var f := SoundRules.sound_file(file)
+		if f != "":
+			ids[SoundRules.sound_id(f)] = true
+	for id: StringName in [&"salto", &"atterraggio", &"raccogli", &"posa", &"porta_apri",
+			&"porta_chiudi", &"porta_bloccata", &"chiave", &"colpo", &"fendente", &"a_vuoto",
+			&"parata", &"parata_perfetta", &"granata_rimbalzo", &"mangia", &"campana",
+			&"ricarica", &"esplosione", &"sparo_pistola"]:
+		assert_true(ids.has(id), "manca il suono %s" % id)
+	for surface: StringName in SoundRules.SURFACES:
+		assert_true(ids.has(StringName("passo_" + String(surface))), "mancano i passi su %s" % surface)

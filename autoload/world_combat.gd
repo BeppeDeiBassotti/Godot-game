@@ -182,3 +182,19 @@ func _someone_rescuing(victim_id: StringName) -> bool:
 		if mind.rescuing == victim_id:
 			return true
 	return false
+
+
+## Un abitante ha visto uno zombie in `pos` (actors/npc/npc_zombie_flight.gd): paura,
+## ricordo e porta chiusa (ZombieScare) per lui e, se è uno spavento nuovo, per chi
+## sente il suo grido. Il fatto arriva anche al regista. True se lo grida.
+func report_zombie_seen(npc_id: StringName, pos: Vector3) -> bool:
+	var now: float = GameClock.time.total_hours
+	var place: StringName = _w.place_at(pos, 12.0)
+	var shouts := ZombieScare.on_alarm(_w.minds.get(npc_id), true, place, now)
+	if not shouts:
+		return false
+	var heard := ZombieScare.hearers(_w.minds, _w.npc_positions, pos, npc_id)
+	for id in heard:
+		ZombieScare.on_alarm(_w.minds.get(id), false, place, now)
+	_w.notable(RumorBus.make_fact(ZombieScare.ZOMBIE, ZombieScare.VERB, &"", place, ZombieScare.WEIGHT), [npc_id] as Array[StringName])
+	return true

@@ -59,6 +59,7 @@ func _ready() -> void:
 	approach = NpcApproach.new(self, mind)
 	fight = NpcFight.new(self)
 	rescuer = NpcRescue.new(self)
+	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
 	_bubble = ReactionBubble.new()
 	_bubble.name = "Reazione"
@@ -86,6 +87,8 @@ var approach: NpcApproach
 var fight: NpcFight
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
 var rescuer: NpcRescue
+## Scappa dagli zombie e corre a chiudersi in casa (actors/npc/npc_zombie_flight.gd).
+var zombie_flight: NpcZombieFlight
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
 ## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
@@ -124,6 +127,9 @@ func _think(delta: float) -> void:
 			activity_prop = spot.prop
 		else:
 			face(conversation_partner.global_position, delta)
+		return
+	if zombie_flight.update(delta):
+		_stand_if_moving()
 		return
 	if rescuer.update(delta):
 		_stand_if_moving()
@@ -269,15 +275,15 @@ func interact(player: Node) -> void:
 ## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
 func interaction_hint() -> String:
 	if mind.is_dead():
-		return "E: fruga nelle tasche di %s" % mind.display_name
+		return "E: fruga nelle tasche di %s" % shown_name()
 	if is_dying():
-		return "E: soccorri %s, che sta morendo" % mind.display_name
+		return "E: soccorri %s, che sta morendo" % shown_name()
 	if is_knocked_out():
-		return "E: deruba %s" % mind.display_name
+		return "E: deruba %s" % shown_name()
 	var player := _player()
 	if player != null and player.is_crouching:
 		var r := TheftRules.can_attempt(mind, player.character_id, true)
-		return "E: fruga nelle tasche di %s" % mind.display_name if r == TheftRules.Result.OK else TheftRules.MESSAGES[r]
+		return "E: fruga nelle tasche di %s" % shown_name() if r == TheftRules.Result.OK else TheftRules.MESSAGES[r]
 	return "E: parla"
 
 
@@ -410,8 +416,13 @@ func face(point: Vector3, delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), clampf(turn_speed * delta, 0.0, 1.0))
 
 
+## Il nome che il giocatore legge: quello vero solo dopo la presentazione (Acquaintance).
+func shown_name() -> String:
+	return Acquaintance.shown_name(WorldState.player_knowledge, mind.npc_id, mind.display_name)
+
+
 func say_line(text: String) -> void:
-	label.text = "%s: %s" % [mind.display_name, text]
+	label.text = "%s: %s" % [shown_name(), text]
 	_say_timer = 4.0
 
 

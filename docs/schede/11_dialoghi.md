@@ -135,6 +135,34 @@ Non tutte le cose hanno un padrone che si vede (`sim/property/ownership.gd`, `Ow
 
 `Challenge.recognises()` e `HomeTheft.newly_noticed()` chiedono a `Ownership`. Chi ti VEDE prendere una cosa reagisce come prima, di qualunque tipo sia.
 
+### Parole grosse e parole dolci (2h)
+
+Due tipi di frase in più per il mini-modello (`PhraseActs.SWEAR` = `parolaccia`, `PhraseActs.FLIRT` = `flirt`), e gli insulti volgari tra gli esempi dell'atto `insulto`. Come sempre il modello traduce soltanto: cosa succede lo decidono le regole.
+
+- **Parolaccia** (non contro chi ascolta) → `CrudeTalk.swear()` (`sim/dialogue/crude_talk.gd`). Il gusto viene da `CharacterTraits.swearing_taste()`: chi mette la fede sopra tutto o è delicato si offende (poco affetto, passa in poche ore) e alla seconda chiude il discorso; chi è ruvido ci ride e si scalda un poco; agli altri non fa niente. Situazioni `parolaccia_offeso`, `parolaccia_basta`, `parolaccia_ride`, `parolaccia_niente`.
+- **Insulto pesante** (un insulto con una parola di `CrudeTalk.VULGAR`) → `CrudeTalk.heavy_insult()`: costa molto più del "mi sta antipatico" dei menu, lascia il ricordo `cursed_at` (gira come ogni voce) e chiude il discorso. Chi ha fegato (`Assault.courage`) ti caccia (`insulto_pesante_caccia`, ostilità `WARNING`), chi nasconde le ferite o ha paura ci resta male (`insulto_pesante_ferito`), gli altri gelano (`insulto_pesante_gelo`). L'insulto leggero resta la riga dei menu.
+- **Fare il filo** → `FlirtTalk.flirt()` (`sim/dialogue/flirt_talk.gd`), che usa le regole dei legami tra abitanti (scheda 12), non regole sue. Chi non ti può vedere gela (`flirt_gelo`); chi sta con qualcuno te lo dice (`flirt_impegnato`, con `{chi}`); in tutti e due i casi resta il ricordo `flirted_with` con peso negativo. Altrimenti conta l'**intesa** tirata a sorte (`Bonds.chemistry()`): sotto `Bonds.SPARK` non scatta niente (ride, `flirt_ride`, o si imbarazza, `flirt_imbarazzo`); sopra, l'attrazione cresce (`Bonds.after_flirt()`, una volta al giorno) e risponde secondo il carattere: `flirt_arrossisce` per i timidi (`CharacterTraits.is_shy()`), `flirt_gradito` per gli altri, `flirt_ricambia` se ha già una cotta. Insistere nella stessa conversazione stanca (`flirt_troppo`, poi `flirt_basta`).
+- **L'aggancio con le cotte**: da `Bonds.CRUSH` in su anche verso il giocatore nasce l'intenzione `Intention.COURT`. `IntentTalk` la tratta come un invito per la sera (situazione `intento_corte`, con `{ora}`), l'abitante ti viene incontro per fartelo, un no brucia (`Bonds.turned_down()`), e la serata passata insieme fa crescere l'attrazione (`Bonds.after_evening_with()`). La coppia con il giocatore non c'è ancora: per ora si arriva alla cotta, agli inviti e alle voci.
+
+### Conoscere gli abitanti: presentazioni e "ne ho sentito parlare" (2i)
+
+All'inizio il giocatore è un forestiero e non conosce nessuno. Lo stato sta in `PlayerKnowledge.people` (id → presentato o solo sentito nominare, da chi, quando; si salva), le regole in `Acquaintance` (`sim/dialogue/acquaintance.gd`).
+
+- **Presentazione**: al primo dialogo l'abitante si presenta dopo il saluto (`Acquaintance.introduce()`, situazione `presentazione` con `{nome}`), e da lì è **conosciuto di persona**. Chi ce l'ha con il giocatore (stima sotto `MindMemory.GRUDGE`, o ostile) non dice il nome (`presentazione_no`) e resta uno sconosciuto finché non gli passa. Se il dialogo si apre con un'arma vista o con una cosa d'altri da spiegare, la presentazione è rimandata.
+- **Sentito nominare**: ogni nome che un abitante fa in una battuta (`Acquaintance.listen()`, chiamata da `DialogueSession` dopo ogni battuta) e ogni persona di una voce sentita o origliata (`PlayerKnowledge.hear()`) diventa qualcuno di cui si è sentito parlare. La finestra lo dice: "Ora sai chi è: …".
+- **Cosa cambia**: `DialogueSession.people()` (le persone di "Chiedi di…" e delle voci da inventare) contiene solo chi si conosce o si è sentito nominare; senza nessuno le due righe non ci sono. Una domanda scritta su uno sconosciuto ha la risposta `scritto_non_conosci` (che non regala il nome). Un argomento scritto la cui domanda fa il nome di uno sconosciuto resta nascosto (`names_a_stranger()`). Il taccuino elenca solo le persone note, e dice se ne hai solo sentito parlare.
+- **Il nome a schermo**: sopra la testa, nel suggerimento e nella finestra del dialogo si legge "Sconosciuto" finché non si è presentato (`Acquaintance.shown_name()`, `Npc.shown_name()`): aver sentito un nome non dice che faccia ha.
+- Vale per chiunque abbia una scheda in `data/npcs/`: un abitante nuovo non chiede niente. I test e i salvataggi di prima hanno `knows_everyone = true`; la partita vera lo spegne in `WorldState._ready()`.
+
+### Scrivere solo per rispondere a una domanda (2l)
+
+Decisione dell'utente (01/12/2026 sera): il campo di scrittura (T) non c'è sempre. Compare solo quando l'abitante ha fatto al giocatore una **domanda precisa** e aspetta la risposta (`DialogueSession.is_asked()`, `can_type()`): pochi momenti, in cui ogni risposta ha il suo seguito.
+
+- **Una cosa d'altri** ("dove l'ha presa?", e poi "dove, esattamente? e quando?"): la frase è un `Claim` pesato da `ClaimJudge` (sezione 2e).
+- **Un invito o una richiesta di una mano** (`awaits_yes_or_no()`): la frase deve essere un sì o un no, e vale come la riga corrispondente; qualunque altra cosa ha la risposta `scritto_si_o_no` e la domanda resta aperta.
+
+Minacce, accuse, parole per calmare e fare il filo non hanno più bisogno di scrivere: sono le righe di **"Cambia registro…"** in fondo a "Due chiacchiere" (`PressTalk.options()` / `use()`, riga `DialogueOption.Kind.PRESS` con `act`), con le stesse regole di prima; "calma" c'è solo se c'è qualcosa da calmare. Le parolacce, che non hanno una riga, per ora non si possono dire. `FreeTalk.route()` e il mini-modello restano: è il motore con cui `say_text()` capisce una frase, e una domanda nuova dell'abitante si aggiunge in `is_asked()` con il suo caso in `FreeTalk.say()`.
+
 ## 3. D3: conversazione viva
 
 **Fatto.** Quattro aiutanti di `DialogueSession`, tutti regole pure, tutti con situazioni facoltative e battuta di ripiego (`<<Lei|tu>>` nei ripieghi, come vuole `LineGrammar`).
