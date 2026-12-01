@@ -18,6 +18,8 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 
 ## Ordine consigliato
 
+> **Superato dal 01/12/2026.** L'ordine attuale delle versioni e delle PR sta in [`docs/ROADMAP.md`](../ROADMAP.md), che dice anche cosa di queste schede è già fatto. La tabella qui sotto resta come storia.
+
 Segue l'ordine che l'utente ha dato al lavoro (proprietà e allerta → ingombranti e lancio → combattimento → salvataggio), spezzato in PR piccole. Le sigle sono quelle delle tabelle in fondo a ogni scheda.
 
 | Passo | PR | Cosa si vede giocando alla fine del passo |
