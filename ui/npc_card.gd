@@ -22,7 +22,7 @@ const NEED_THOUGHTS := {
 
 ## Scheda lunga dell'NPC che guardi (o il più vicino).
 ## `place`: dove si trova adesso; `names`: id -> nome breve degli NPC (per i ricordi).
-static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName, names: Dictionary) -> void:
+static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName, names: Dictionary, ctx: WorldContext = null) -> void:
 	lines.append("== %s ==  umore %s %.0f (tende a %.0f)" % [mind.display_name, mood_word(mind.satisfaction), mind.satisfaction, mind.satisfaction_target()])
 	lines.append("  sta facendo: %s%s" % [doing(mind), "" if place == &"" else "  (ora a %s)" % MemoryText.pretty(place)])
 	var why := reasons(mind, 3)
@@ -37,6 +37,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  obiettivo: " + goal)
 	for want in SocialIntentions.lines(mind, names):
 		lines.append("  vuole: " + want)
+	var would_say := WorldTalk.describe(mind, ctx) if ctx != null else ""
+	if would_say != "":
+		lines.append("  direbbe: " + would_say)
 	if mind.life_goal != "":
 		lines.append("  scopo di vita: " + mind.life_goal)
 	var character := CharacterTraits.describe(mind.personality)

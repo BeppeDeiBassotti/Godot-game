@@ -84,7 +84,7 @@ func _full(lines: PackedStringArray) -> void:
 	for mind: NpcMind in WorldState.minds.values():
 		if mind.npc_id == focus:
 			lines.append("")
-			NpcCard.detailed(lines, mind, WorldState.npc_places.get(mind.npc_id, &""), names)
+			NpcCard.detailed(lines, mind, WorldState.npc_places.get(mind.npc_id, &""), names, WorldState.make_context())
 			var body: Character = bodies.get(mind.npc_id)
 			if body != null and body.inventory != null:
 				var anim_name: StringName = body.model.anim.assigned_animation if body.model != null else &""
