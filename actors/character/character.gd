@@ -230,7 +230,13 @@ func drop(item: ItemInstance = null) -> Pickup:
 	node.instance = item
 	get_tree().current_scene.add_child(node)
 	var forward := -global_transform.basis.z
-	node.global_position = global_position + forward * 0.6 + Vector3.UP * 1.0
+	var from := global_position + Vector3.UP * 1.0
+	var at := from + forward * 0.6
+	# davanti a un muro lo si posa al di qua, non dentro o oltre il muro
+	var wall := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 1, [get_rid()]))
+	if not wall.is_empty():
+		at = (wall["position"] as Vector3) - forward * 0.15
+	node.global_position = at
 	node.linear_velocity = forward * 1.5 + velocity
 	dropped.emit(item)
 	return node

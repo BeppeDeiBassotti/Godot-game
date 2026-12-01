@@ -105,9 +105,33 @@ func _draw_scope(c: Vector2) -> void:
 
 ## Mirando con tacca e mirino (quelli veri li ha il modello dell'arma, al centro della
 ## vista): solo un puntino che dice dove va il colpo.
+## Il mirino meccanico delle armi da fuoco senza cannocchiale: la tacca di mira dietro
+## (una piastra con l'intaglio a U) e il mirino davanti (un'asticella con le due
+## orecchie di protezione), allineati in modo che la punta dell'asticella sia il centro.
 func _draw_iron(c: Vector2) -> void:
-	draw_circle(c, 2.5, SHADOW)
-	draw_circle(c, 1.5, COLOR)
+	var dark := Color(0.07, 0.07, 0.07, 0.92)
+	var edge := Color(0.35, 0.33, 0.3, 0.9)
+	var s := minf(size.x, size.y) / 720.0
+	# mirino davanti: asticella e orecchie
+	var post := 3.5 * s
+	draw_rect(Rect2(c.x - post, c.y, post * 2.0, 45.0 * s), dark)
+	for side: float in [-1.0, 1.0]:
+		var x := c.x + side * 24.0 * s
+		draw_rect(Rect2(x - 2.5 * s, c.y - 8.0 * s, 5.0 * s, 53.0 * s), dark)
+	draw_rect(Rect2(c.x - 26.5 * s, c.y + 34.0 * s, 53.0 * s, 11.0 * s), dark)
+	# tacca di mira dietro: piastra larga con l'intaglio a U, più vicina all'occhio
+	var notch := 13.0 * s
+	var top := c.y + 4.0 * s
+	var bottom := c.y + 70.0 * s
+	var half := 120.0 * s
+	draw_rect(Rect2(c.x - half, top, half - notch, bottom - top), dark)
+	draw_rect(Rect2(c.x + notch, top, half - notch, bottom - top), dark)
+	draw_rect(Rect2(c.x - notch, c.y + 30.0 * s, notch * 2.0, bottom - c.y - 30.0 * s), dark)
+	draw_arc(Vector2(c.x, c.y + 30.0 * s), notch, 0.0, PI, 12, dark, 2.0)
+	draw_line(Vector2(c.x - half, top), Vector2(c.x - notch, top), edge, 1.5)
+	draw_line(Vector2(c.x + notch, top), Vector2(c.x + half, top), edge, 1.5)
+	# un puntino chiaro sulla punta, per vederla anche contro il buio
+	draw_circle(c, 1.8 * maxf(s, 1.0), COLOR)
 
 
 ## Il mirino meccanico del lanciamissili: un telaio quadrato con la croce e le tacche

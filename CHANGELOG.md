@@ -9,6 +9,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Correzioni 0.3 (fix 0.3)
+- Gli oggetti lasciati per terra non attraversano più il terreno finendo sotto la mappa, e davanti a un muro si posano al di qua (PR #106).
+- Mirando con il tasto destro, le armi da fuoco senza cannocchiale (AK, pistola, fucile) mostrano un vero mirino meccanico: tacca di mira e mirino con le orecchie (PR #106).
 - Il mirino delle armi da fuoco ora si vede (AK compreso) e il cannocchiale del fucile da cecchino è al centro dello schermo: erano disegnati in un riquadro grande zero, nell'angolo in alto a sinistra (PR #106).
 - Lanciamissili: mirando col tasto destro il tubo si toglie dalla vista e compare un mirino meccanico (telaio con la croce e le tacche della distanza) (PR #106).
 - Ricarica in due tempi: si vede il caricatore vuoto che scende e quello pieno che sale e si incastra, con due suoni nuovi, "cik" quando esce e "ciak" quando entra (PR #106).
