@@ -8,6 +8,10 @@ extends Character
 ## per tipo d'arma lo dice CombatRules.resist_factor() (molto duri contro le armi da
 ## fuoco). A salute zero con un'arma che uccide muore subito; il corpo sparisce dopo un
 ## po' e la zona (world/zona_zombie.gd) ne fa arrivare un altro.
+## Uno "scorridore" (`raider`, mandato dal regista con l'evento zombie_in_paese) scende
+## invece in paese seguendo la navmesh, ci gira, insegue chi vede (anche gli abitanti,
+## che scappano: ZombieScare) e all'alba torna nel bosco e sparisce. Morde solo il
+## giocatore: la morte degli abitanti è per sempre e non la decide un evento a caso.
 
 signal died(zombie: Zombie)
 
@@ -33,6 +37,26 @@ var _chasing_left := 0.0
 var _spare_left := 0.0
 var _corpse_left := -1.0
 var _player: Character
+
+## Scorridore: dove va (la piazzetta), da dove viene e quando torna indietro (ore di gioco).
+var raider := false
+var raid_target := Vector3.ZERO
+var zone_home := Vector3.ZERO
+var leave_at := 0.0
+## Sotto questa distanza dalla zona (o lontano da tutti) uno scorridore che torna sparisce.
+const RAID_GONE_NEAR_ZONE := 15.0
+const RAID_GONE_FAR := 70.0
+## Raggio in cui gira attorno alla meta, ogni quanto ricalcola il percorso e quanto
+## vicino arriva a un abitante (non lo morde: lo fa solo scappare).
+const RAID_ROAM := 10.0
+const RAID_REPATH := 2.5
+const RAID_NPC_STOP := 1.6
+var _path: PackedVector3Array = []
+var _repath_in := 0.0
+var _stuck_check := 0.0
+var _stuck_from := Vector3.ZERO
+var _sidestep_left := 0.0
+var _sidestep := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -82,6 +106,9 @@ func _think(delta: float) -> void:
 		return
 	if is_knocked_out():
 		return
+	if raider:
+		_raid(delta)
+		return
 	var player := _find_player()
 	if player == null:
 		return
@@ -130,6 +157,100 @@ func _fight(delta: float, player: Character, dist: float) -> void:
 		_windup = weapon.windup if weapon != null else CombatRules.PUNCH_WINDUP
 		if model != null:
 			model.play_action(&"pugno")
+
+
+## Lo scorridore: chi vede lo insegue (il giocatore lo morde, gli abitanti no),
+## altrimenti cammina verso la meta seguendo la navmesh e ci gira attorno; all'alba
+## torna verso il bosco e sparisce.
+func _raid(delta: float) -> void:
+	var now: float = GameClock.time.total_hours
+	var leaving := now >= leave_at
+	var player := _find_player()
+	_groan_left -= delta
+	if _groan_left <= 0.0:
+		_groan_left = _rng.randf_range(4.0, 9.0)
+		play_sound(&"zombie_verso")
+	if leaving:
+		var far := player == null or player.global_position.distance_to(global_position) > RAID_GONE_FAR
+		if far or global_position.distance_to(zone_home) < RAID_GONE_NEAR_ZONE:
+			queue_free()
+			return
+	_spare_left -= delta
+	if player != null and player.is_knocked_out():
+		_spare_left = SPARE_SECONDS
+		_windup = -1.0
+	if player != null and not leaving:
+		var dist := Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z).length()
+		if dist <= data.sight and _spare_left <= 0.0:
+			_chasing_left = GIVE_UP_SECONDS
+		else:
+			_chasing_left -= delta
+		if _chasing_left > 0.0 and _spare_left <= 0.0:
+			_fight(delta, player, dist)
+			return
+	_windup = -1.0
+	var prey: Character = null if leaving else _nearest_npc()
+	if prey != null:
+		var d := prey.global_position.distance_to(global_position)
+		_face(prey.global_position, delta)
+		if d > RAID_NPC_STOP:
+			_walk_to(prey.global_position, delta, true)
+		return
+	var goal := zone_home if leaving else raid_target
+	if not leaving and global_position.distance_to(raid_target) < RAID_ROAM:
+		home = raid_target
+		roam_radius = RAID_ROAM
+		_wander(delta)
+		return
+	_walk_to(goal, delta, false)
+
+
+## Un abitante sveglio e in piedi entro la vista (il più vicino).
+func _nearest_npc() -> Character:
+	var best: Character = null
+	var best_dist := data.sight
+	for n: Node in get_tree().get_nodes_in_group(&"npc"):
+		var c := n as Character
+		if c == null or c.is_knocked_out() or c.is_indoor:
+			continue
+		var d := c.global_position.distance_to(global_position)
+		if d < best_dist:
+			best_dist = d
+			best = c
+	return best
+
+
+## Cammina (o corre) verso `point` sulla navmesh del paese; se non avanza fa un passo di lato.
+func _walk_to(point: Vector3, delta: float, run: bool) -> void:
+	_repath_in -= delta
+	if _repath_in <= 0.0 or _path.is_empty():
+		_repath_in = RAID_REPATH
+		_path = NavigationServer3D.map_get_path(get_world_3d().navigation_map, global_position, point, true)
+	var next := point
+	while not _path.is_empty():
+		var p := _path[0]
+		if Vector2(p.x - global_position.x, p.z - global_position.z).length() > 1.0:
+			next = p
+			break
+		_path.remove_at(0)
+	_stuck_check -= delta
+	if _stuck_check <= 0.0:
+		_stuck_check = 2.0
+		if global_position.distance_to(_stuck_from) < 0.4:
+			var a := _rng.randf() * TAU
+			_sidestep = Vector3(cos(a), 0.0, sin(a))
+			_sidestep_left = 1.2
+			_path.clear()
+		_stuck_from = global_position
+	var dir := next - global_position
+	dir.y = 0.0
+	if _sidestep_left > 0.0:
+		_sidestep_left -= delta
+		dir = _sidestep
+	if dir.length() > 0.05:
+		move_input = dir.normalized() * (1.0 if run else 0.7)
+		wants_sprint = run
+		_face(global_position + dir, delta)
 
 
 func _wander(delta: float) -> void:

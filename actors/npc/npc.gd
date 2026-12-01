@@ -59,6 +59,7 @@ func _ready() -> void:
 	approach = NpcApproach.new(self, mind)
 	fight = NpcFight.new(self)
 	rescuer = NpcRescue.new(self)
+	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
 	_bubble = ReactionBubble.new()
 	_bubble.name = "Reazione"
@@ -86,6 +87,8 @@ var approach: NpcApproach
 var fight: NpcFight
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
 var rescuer: NpcRescue
+## Scappa dagli zombie e corre a chiudersi in casa (actors/npc/npc_zombie_flight.gd).
+var zombie_flight: NpcZombieFlight
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
 ## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
@@ -124,6 +127,9 @@ func _think(delta: float) -> void:
 			activity_prop = spot.prop
 		else:
 			face(conversation_partner.global_position, delta)
+		return
+	if zombie_flight.update(delta):
+		_stand_if_moving()
 		return
 	if rescuer.update(delta):
 		_stand_if_moving()

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Storylet" format=3]
+
+[ext_resource type="Script" path="res://sim/storylets/story_condition.gd" id="1_atcwo"]
+[ext_resource type="Script" path="res://sim/storylets/story_effect.gd" id="2_lee4n"]
+[ext_resource type="Script" path="res://sim/storylets/storylet.gd" id="3_hrpt7"]
+
+[sub_resource type="Resource" id="Resource_5yck8"]
+script = ExtResource("1_atcwo")
+kind = &"hours"
+from = 21.0
+to = 2.0
+
+[sub_resource type="Resource" id="Resource_kyf74"]
+script = ExtResource("1_atcwo")
+kind = &"states"
+values = Array[StringName]([&"piatto", &"vivo"])
+
+[sub_resource type="Resource" id="Resource_6lvw7"]
+script = ExtResource("2_lee4n")
+kind = &"zombie"
+place = &"piazzetta"
+hours = 6.0
+
+[resource]
+script = ExtResource("3_hrpt7")
+id = &"zombie_in_paese"
+display_name = "Uno zombie in paese"
+chance = 0.12
+cooldown_days = 4.0
+conditions = Array[ExtResource("1_atcwo")]([SubResource("Resource_5yck8"), SubResource("Resource_kyf74")])
+effects = Array[ExtResource("2_lee4n")]([SubResource("Resource_6lvw7")])
