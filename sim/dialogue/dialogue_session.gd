@@ -156,11 +156,11 @@ func options() -> Array[DialogueOption]:
 				shown += 1
 			out.append(DialogueOption.make(DialogueOption.Kind.OPEN_CHAT, "Due chiacchiere…"))
 			if not names.is_empty():
-				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "Cosa pensa di…"))
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "Cosa <<pensa|pensi>> di…"))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
 			if menu != null and not menu.invented_rumors.is_empty() and not names.is_empty():
-				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INVENT, "Sa cosa si dice in giro?…"))
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INVENT, "<<Sa|Sai>> cosa si dice in giro?…"))
 			for c in available_choices():
 				if c.ends_dialogue:
 					out.append(_choice_option(c))

@@ -87,13 +87,13 @@ static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 	for g in s.mind.goals.open_goals():
 		var step := s.mind.goals.current_step(g)
 		if _missing(s.mind, step) > 0 and s.player_inventory != null and s.player_inventory.count(step.needs_item) > 0:
-			var o := DialogueOption.make(DialogueOption.Kind.GIVE_ITEM, "Le ho portato questo: %s." % MemoryText.pretty(step.needs_item))
+			var o := DialogueOption.make(DialogueOption.Kind.GIVE_ITEM, "<<Le|Ti>> ho portato questo: %s." % MemoryText.pretty(step.needs_item))
 			o.goal = g
 			out.append(o)
 			break
 	for g in s.mind.goals.goals:
 		if g.about == AgentState.PLAYER_ID and not g.is_open() and not g.delivered and _is_favour(s.mind, g):
-			var o := DialogueOption.make(DialogueOption.Kind.COLLECT_FAVOUR, "E quella cosa che le avevo chiesto?")
+			var o := DialogueOption.make(DialogueOption.Kind.COLLECT_FAVOUR, "E quella cosa che <<le|ti>> avevo chiesto?")
 			o.goal = g
 			out.append(o)
 			break
@@ -104,7 +104,7 @@ static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 static func chat_options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
 	if s.mind.life_goal != "" and not s.asked_life_goal:
-		out.append(DialogueOption.make(DialogueOption.Kind.LIFE_GOAL, "Lei cosa vorrebbe dalla vita?"))
+		out.append(DialogueOption.make(DialogueOption.Kind.LIFE_GOAL, "<<Lei cosa vorrebbe|Tu cosa vorresti>> dalla vita?"))
 	for def in s.mind.favours:
 		if def == null or def.ask_text == "" or s.mind.goals.find(def.id) != null or _pending_delivery(s.mind, def.id):
 			continue
