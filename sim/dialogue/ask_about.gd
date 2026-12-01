@@ -37,17 +37,17 @@ const TRUE_ABOUT_ME_SUSPICION := 12.0
 
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id).
 const LINES := {
-	&"chiedi_rifiuto": "Degli altri con Lei non parlo.",
+	&"chiedi_rifiuto": "Degli altri con <<Lei|te>> non parlo.",
 	&"chiedi_basta": "Quante domande. Per oggi basta così.",
 	&"chiedi_dove_qui": "{chi}? È qui, basta guardare.",
 	&"chiedi_dove_casa": "{chi}? A quest'ora sarà a casa sua.",
 	&"chiedi_dove_posto": "{chi}? Sarà {luogo}, a quest'ora.",
 	&"chiedi_dove_boh": "{chi}? Non ne ho idea.",
 	&"chiedi_dove_rancore": "Non lo so e non mi interessa.",
-	&"chiedi_dove_tace": "Con quella roba addosso? Non glielo dico di certo.",
+	&"chiedi_dove_tace": "Con quella roba addosso? Non <<glielo|te lo>> dico di certo.",
 	&"chiedi_legame_coppia": "Io e {chi} stiamo insieme. Ormai lo sa tutto il paese.",
 	&"chiedi_legame_cotta": "{chi}… mi piace, ecco. Ma che resti tra noi.",
-	&"chiedi_legame_ex": "Con {chi} è finita. Non mi faccia parlare.",
+	&"chiedi_legame_ex": "Con {chi} è finita. Non <<mi faccia|farmi>> parlare.",
 	&"chiedi_legame_rivale": "{chi} mi sta tra i piedi. E sa bene perché.",
 	&"chiedi_legame_amico": "Con {chi} ci si vuole bene, da una vita.",
 	&"chiedi_legame_rancore": "Con {chi} non ci parliamo. {motivo}, ecco perché.",
@@ -58,14 +58,14 @@ const LINES := {
 	&"chiedi_posto_nonpiace": "{luogo}? Se posso, giro alla larga.",
 	&"chiedi_posto_chiuso": "{luogo}? A quest'ora è chiuso. Apre alle {apre}.",
 	&"chiedi_posto_vado": "{luogo}? Ci vado alle {ora}: {impegno}.",
-	&"chiedi_posto_chi": "{luogo}? Adesso ci trova {chi}.",
+	&"chiedi_posto_chi": "{luogo}? Adesso ci <<trova|trovi>> {chi}.",
 	&"chiedi_posto_mio": "È casa mia. Che c'è da sapere?",
 	&"chiedi_posto_niente": "{luogo}? Un posto come un altro.",
 	&"chiedi_vero_visto": "È vero. L'ho visto con i miei occhi.",
 	&"chiedi_vero_sentito": "L'ho sentito anch'io, da {fonte}. Sarà vero.",
-	&"chiedi_vero_difende": "Di {chi}? Non ci credo, e non lo ripeta.",
+	&"chiedi_vero_difende": "Di {chi}? Non ci credo, e non <<lo ripeta|ripeterlo>>.",
 	&"chiedi_vero_boh": "Mai sentito. Chi lo dice?",
-	&"chiedi_vero_pulce": "Mai sentito… Però, ora che me lo dice…",
+	&"chiedi_vero_pulce": "Mai sentito… Però, ora che me lo <<dice|dici>>…",
 	&"chiedi_vero_tace": "Io non so niente.",
 	&"chiedi_vero_ammette": "…È vero. Tanto vale dirlo.",
 	&"chiedi_vero_nega": "Io? Ma figuriamoci. Chi mette in giro certe cose?",
@@ -107,7 +107,7 @@ static func person_options(s: DialogueSession, person: StringName) -> Array[Dial
 	var who := MemoryText.name_of(person, s.names)
 	var out: Array[DialogueOption] = []
 	for row: Array in [
-		[DialogueOption.Kind.PERSON, "Cosa pensa di %s?" % who],
+		[DialogueOption.Kind.PERSON, "Cosa <<pensa|pensi>> di %s?" % who],
 		[DialogueOption.Kind.WHERE_IS, "Dove trovo %s?" % who],
 		[DialogueOption.Kind.BOND_WITH, "In che rapporti siete, con %s?" % who],
 	]:

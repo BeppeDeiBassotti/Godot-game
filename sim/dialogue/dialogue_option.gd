@@ -34,6 +34,9 @@ enum Kind {
 	PLACE,          ## chiede del posto `place`
 	OPEN_VERIFY,    ## apre l'elenco delle voci da farsi confermare
 	VERIFY,         ## "È vero che…?" sulla voce `memory`
+	OPEN_SHOW,      ## apre "Mostra…" (ShowItem)
+	SHOW,           ## mostra l'oggetto `item`
+	TONE,           ## dice una cosa con il tono `tone` (ToneTalk)
 	CHALLENGE,      ## l'NPC chiede conto di una cosa d'altri che hai addosso: rispondi `move` (ChallengeTalk)
 }
 
@@ -43,6 +46,9 @@ var choice: DialogueChoice
 var topic: DialogueTopic
 var person: StringName = &""
 var place: StringName = &""
+var item: ItemInstance
+## ToneTalk.JOKE / KIND / BLUNT, per le righe TONE.
+var tone: StringName = &""
 var memory: Memory
 var template: RumorTemplate
 var goal: Goal
@@ -63,4 +69,4 @@ func npc_answers() -> bool:
 	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER,
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
-		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY]
+		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE]

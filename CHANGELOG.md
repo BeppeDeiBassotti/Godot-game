@@ -9,6 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
+- "Chiedi di…": a chiunque puoi chiedere di una persona (dove trovarla, in che rapporti sono, cosa ne pensa), di un posto (se gli fa paura, quando apre, chi c'è, quando ci va) e se è vera una voce che hai sentito. Risponde con quello che sa e pensa davvero; il carattere decide cosa tace o nega, e quando mente la faccia lo tradisce. Una voce confermata vale di più quando la racconti. Troppe domande lo stancano (PR #NN).
+- "Mostra…": puoi far vedere a un abitante foto, lettere e diari che hai con te, e la roba sua. Davanti a un indizio del suo segreto si allarma e, se si fida, cede; se la cosa è sua ti chiede come l'hai avuta (PR #NN).
+- Il tono: in "Due chiacchiere…" puoi fare una battuta, un complimento o parlare chiaro. Come la prende dipende dal carattere e da un po' di caso (PR #NN).
+- Le conversazioni finiscono da sole: chi ha un impegno importante o un bisogno urgente dopo qualche battuta ti saluta e va, e dopo un po' chiunque ne ha abbastanza. La riga per salutare c'è sempre, anche con l'elenco pieno (PR #NN).
 - Gli abitanti si sentono parlare: quando due chiacchierano le battute si leggono sopra le teste, e sono quello che si dicono davvero. Il saluto cambia se sono amici, in rotta, in coppia o se uno ha una cotta; poi il grazie, la sfuriata, la pace o l'invito che uno aveva in mente, le voci che si passano con la reazione di chi ascolta, e due parole sul tempo se non c'è altro. Se sei a pochi passi origli: la voce la impari anche tu ("Hai sentito: …") (PR #93).
 
 ### IA NPC
