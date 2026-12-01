@@ -1,0 +1,354 @@
+class_name AskAbout
+extends RefCounted
+## "Chiedi di…" (logica pura, aiutante di DialogueSession come GoalTalk): il giocatore
+## chiede a chiunque di una persona, di un posto o di una cosa che ha sentito, e
+## l'abitante risponde con quello che pensa e ricorda davvero. Qui non c'è nessuna
+## risposta scritta per argomento: si leggono stima, legami, ricordi, agenda e paure.
+## Le parole passano da DialogueSession.say_or(): situazioni facoltative `chiedi_*`
+## con ripiego in LINES. Vedi docs/schede/11_dialoghi.md, sezione 3.
+
+## I posti di cui si può chiedere: id -> [nome, "dove" con la preposizione].
+const PLACES := {
+	&"piazzetta": ["La piazza", "in piazza"],
+	&"osteria": ["L'osteria", "all'osteria"],
+	&"chiesa": ["La chiesa", "in chiesa"],
+	&"miniera": ["La miniera", "su alla miniera"],
+	&"bosco": ["Il bosco", "nel bosco"],
+	&"cascina": ["La cascina", "alla cascina"],
+	&"pascolo": ["Il pascolo", "al pascolo"],
+	&"fermata": ["La fermata", "alla fermata"],
+}
+## Domande che sopporta in una conversazione prima di averne abbastanza.
+const PATIENCE := 4
+## Sotto questa intesa non risponde alle domande sugli altri.
+const REFUSES_BELOW := -20.0
+## Da questa intesa ammette una cosa vera e scomoda su di sé.
+const ADMITS_FROM := 30.0
+## Da questa moralità la ammette comunque (non sa mentire).
+const HONEST := 65.0
+## Da qui in su un posto gli fa paura abbastanza da dirlo.
+const DREADS := 0.3
+## Da questa curiosità una domanda gli mette la pulce nell'orecchio.
+const NOSY := 60.0
+## Quanto vale, come voce, una cosa solo chiesta ("è vero che…?").
+const QUESTION_RELIABILITY := 0.5
+const TOO_MANY_SUSPICION := 3.0
+const TRUE_ABOUT_ME_SUSPICION := 12.0
+
+## Battute di ripiego (situazioni di frasario facoltative, stesso id).
+const LINES := {
+	&"chiedi_rifiuto": "Degli altri con <<Lei|te>> non parlo.",
+	&"chiedi_basta": "Quante domande. Per oggi basta così.",
+	&"chiedi_dove_qui": "{chi}? È qui, basta guardare.",
+	&"chiedi_dove_casa": "{chi}? A quest'ora sarà a casa sua.",
+	&"chiedi_dove_posto": "{chi}? Sarà {luogo}, a quest'ora.",
+	&"chiedi_dove_boh": "{chi}? Non ne ho idea.",
+	&"chiedi_dove_rancore": "Non lo so e non mi interessa.",
+	&"chiedi_dove_tace": "Con quella roba addosso? Non <<glielo|te lo>> dico di certo.",
+	&"chiedi_legame_coppia": "Io e {chi} stiamo insieme. Ormai lo sa tutto il paese.",
+	&"chiedi_legame_cotta": "{chi}… mi piace, ecco. Ma che resti tra noi.",
+	&"chiedi_legame_ex": "Con {chi} è finita. Non <<mi faccia|farmi>> parlare.",
+	&"chiedi_legame_rivale": "{chi} mi sta tra i piedi. E sa bene perché.",
+	&"chiedi_legame_amico": "Con {chi} ci si vuole bene, da una vita.",
+	&"chiedi_legame_rancore": "Con {chi} non ci parliamo. {motivo}, ecco perché.",
+	&"chiedi_legame_tace": "Sono cose mie e di {chi}.",
+	&"chiedi_legame_niente": "Con {chi}? Ci si saluta. Niente di più.",
+	&"chiedi_posto_paura": "{luogo}? Non ci vado volentieri, dopo quello che è successo.",
+	&"chiedi_posto_piace": "{luogo}? Ci sto bene. Ci andrei tutti i giorni.",
+	&"chiedi_posto_nonpiace": "{luogo}? Se posso, giro alla larga.",
+	&"chiedi_posto_chiuso": "{luogo}? A quest'ora è chiuso. Apre alle {apre}.",
+	&"chiedi_posto_vado": "{luogo}? Ci vado alle {ora}: {impegno}.",
+	&"chiedi_posto_chi": "{luogo}? Adesso ci <<trova|trovi>> {chi}.",
+	&"chiedi_posto_mio": "È casa mia. Che c'è da sapere?",
+	&"chiedi_posto_niente": "{luogo}? Un posto come un altro.",
+	&"chiedi_vero_visto": "È vero. L'ho visto con i miei occhi.",
+	&"chiedi_vero_sentito": "L'ho sentito anch'io, da {fonte}. Sarà vero.",
+	&"chiedi_vero_difende": "Di {chi}? Non ci credo, e non <<lo ripeta|ripeterlo>>.",
+	&"chiedi_vero_boh": "Mai sentito. Chi lo dice?",
+	&"chiedi_vero_pulce": "Mai sentito… Però, ora che me lo <<dice|dici>>…",
+	&"chiedi_vero_tace": "Io non so niente.",
+	&"chiedi_vero_ammette": "…È vero. Tanto vale dirlo.",
+	&"chiedi_vero_nega": "Io? Ma figuriamoci. Chi mette in giro certe cose?",
+	&"chiedi_vero_bugia": "È una bugia. E vorrei sapere chi la racconta.",
+}
+
+
+# --- Righe -------------------------------------------------------------------
+
+## Vero se ha ancora voglia di rispondere a domande in questa conversazione.
+static func willing(s: DialogueSession) -> bool:
+	return s.asked < patience(s.mind.personality)
+
+
+## Quante domande sopporta: chi è socievole o curioso di più, chi è riservato di meno.
+static func patience(p: Personality) -> int:
+	var n := PATIENCE
+	if CharacterTraits.is_reserved(p):
+		n -= 2
+	elif p.sociability >= 65.0:
+		n += 2
+	return maxi(n, 2)
+
+
+## L'elenco "Chiedi di…": i tre generi di cose di cui si può chiedere.
+static func kinds(s: DialogueSession) -> Array[DialogueOption]:
+	var out: Array[DialogueOption] = []
+	if not s.names.is_empty():
+		out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "…una persona"))
+	if not s.askable_places.is_empty():
+		out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PLACES, "…un posto"))
+	if not checkable(s).is_empty():
+		out.append(DialogueOption.make(DialogueOption.Kind.OPEN_VERIFY, "…una cosa che ho sentito"))
+	return out
+
+
+## Le domande su `person`.
+static func person_options(s: DialogueSession, person: StringName) -> Array[DialogueOption]:
+	var who := MemoryText.name_of(person, s.names)
+	var out: Array[DialogueOption] = []
+	for row: Array in [
+		[DialogueOption.Kind.PERSON, "Cosa <<pensa|pensi>> di %s?" % who],
+		[DialogueOption.Kind.WHERE_IS, "Dove trovo %s?" % who],
+		[DialogueOption.Kind.BOND_WITH, "In che rapporti siete, con %s?" % who],
+	]:
+		var o := DialogueOption.make(row[0], row[1])
+		o.person = person
+		out.append(o)
+	return out
+
+
+static func place_options(s: DialogueSession) -> Array[DialogueOption]:
+	var out: Array[DialogueOption] = []
+	for id: StringName in s.askable_places:
+		var o := DialogueOption.make(DialogueOption.Kind.PLACE, "…%s?" % String(PLACES[id][0]).to_lower())
+		o.place = id
+		out.append(o)
+	return out
+
+
+static func verify_options(s: DialogueSession) -> Array[DialogueOption]:
+	var out: Array[DialogueOption] = []
+	for m in checkable(s):
+		var o := DialogueOption.make(DialogueOption.Kind.VERIFY, "«È vero che %s?»" % MemoryText.describe(m, s.names))
+		o.memory = m
+		out.append(o)
+	return out
+
+
+## I posti di cui si può chiedere qui: quelli con un nome che esistono in questo mondo.
+static func places(ctx: WorldContext) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in PLACES:
+		if ctx.places.has(id):
+			out.append(id)
+	return out
+
+
+## Le voci che il giocatore può chiedere di confermare a questo abitante: non quelle
+## che gli ha raccontato lui, e una volta per conversazione.
+static func checkable(s: DialogueSession) -> Array[Memory]:
+	var out: Array[Memory] = []
+	for m in s.knowledge.rumors.most_interesting(DialogueSession.MAX_TELL + 3):
+		if s.checked.has(m.key()) or m.heard_from == s.mind.npc_id:
+			continue
+		out.append(m)
+		if out.size() >= DialogueSession.MAX_TELL:
+			break
+	return out
+
+
+# --- Risposte ----------------------------------------------------------------
+
+## Conta la domanda. Se ne ha abbastanza restituisce la battuta che chiude il
+## capitolo (e un po' di sospetto: "fa troppe domande"); altrimenti "".
+static func _count(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	s.asked += 1
+	if s.asked <= patience(s.mind.personality):
+		return ""
+	s.mind.relationship_with(AgentState.PLAYER_ID).add_suspicion(TOO_MANY_SUSPICION)
+	return _say(s, &"chiedi_basta", ctx, rng)
+
+
+## "Dove trovo…?": lo dice se lo sa e se gli va di dirlo.
+static func where(s: DialogueSession, person: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var enough := _count(s, ctx, rng)
+	if enough != "":
+		return enough
+	s.remember(&"asked_about", 0.0, person)
+	var values := {"chi": MemoryText.name_of(person, s.names)}
+	if s.rapport() < REFUSES_BELOW:
+		return _say(s, &"chiedi_rifiuto", ctx, rng, values)
+	var there := ctx.place_of(person)
+	if there != &"" and there == ctx.place_of(s.mind.npc_id):
+		return _say(s, &"chiedi_dove_qui", ctx, rng, values)
+	# a uno armato non si dice dove trovare qualcuno a cui si tiene
+	if s.armed_stance >= ArmedRules.Stance.WARY and s.mind.regard_for(person) >= 0.0:
+		return _say(s, &"chiedi_dove_tace", ctx, rng, values)
+	if s.mind.regard_for(person) < MindMemory.GRUDGE:
+		return _say(s, &"chiedi_dove_rancore", ctx, rng, values)
+	var info: PlaceInfo = ctx.places.get(there)
+	if info != null and info.owner_id == person:
+		return _say(s, &"chiedi_dove_casa", ctx, rng, values)
+	if PLACES.has(there):
+		values["luogo"] = PLACES[there][1]
+		return _say(s, &"chiedi_dove_posto", ctx, rng, values)
+	return _say(s, &"chiedi_dove_boh", ctx, rng, values)
+
+
+## "In che rapporti siete?": il legame vero (Bonds), detto o taciuto secondo il carattere.
+static func bond(s: DialogueSession, person: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var enough := _count(s, ctx, rng)
+	if enough != "":
+		return enough
+	s.remember(&"asked_about", 0.0, person)
+	var mind := s.mind
+	var values := {"chi": MemoryText.name_of(person, s.names)}
+	if s.rapport() < REFUSES_BELOW:
+		return _say(s, &"chiedi_rifiuto", ctx, rng, values)
+	var closed := CharacterTraits.is_reserved(mind.personality) or CharacterTraits.masks_feelings(mind.personality)
+	match Bonds.kind(mind, person):
+		Bonds.Kind.COUPLE:
+			return _say(s, &"chiedi_legame_coppia", ctx, rng, values)
+		Bonds.Kind.CRUSH:
+			if closed or mind.regard_for(AgentState.PLAYER_ID) < WorldTalk.CONFIDES_FROM:
+				# non lo dice: ma è una bugia, e in faccia per un attimo si vede
+				s.lied()
+				return _say(s, &"chiedi_legame_niente", ctx, rng, values)
+			var crush := Memory.new()
+			crush.subject = mind.npc_id
+			crush.verb = Bonds.VERB_FANCIES
+			crush.object = person
+			crush.emotional_weight = 10.0
+			crush.game_time = ctx.total_hours()
+			s.knowledge.hear(crush.retold(mind.npc_id, 0.0, rng))
+			return _say(s, &"chiedi_legame_cotta", ctx, rng, values)
+		Bonds.Kind.EX:
+			return _say(s, &"chiedi_legame_ex", ctx, rng, values)
+		Bonds.Kind.FRIEND:
+			return _say(s, &"chiedi_legame_amico", ctx, rng, values)
+	var rel: Relationship = mind.relationships.get(person)
+	if rel != null and rel.has_tag(Bonds.TAG_RIVAL):
+		return _say(s, &"chiedi_legame_rivale", ctx, rng, values)
+	if mind.regard_for(person) < MindMemory.GRUDGE:
+		if closed:
+			return _say(s, &"chiedi_legame_tace", ctx, rng, values)
+		for m in MindMemory.reasons(mind, person):
+			if MindMemory.contribution(mind, m) < 0.0:
+				# il motivo del rancore è una voce che adesso il giocatore conosce
+				values["motivo"] = _capital(MemoryText.describe(m, s.names))
+				s.knowledge.hear(m.retold(mind.npc_id, 0.0, rng))
+				return _say(s, &"chiedi_legame_rancore", ctx, rng, values)
+		return _say(s, &"chiedi_legame_tace", ctx, rng, values)
+	return _say(s, &"chiedi_legame_niente", ctx, rng, values)
+
+
+## "Cosa mi dice di… (un posto)?": paura, gusti, orari, quando ci va, chi c'è adesso.
+static func place(s: DialogueSession, place_id: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var enough := _count(s, ctx, rng)
+	if enough != "":
+		return enough
+	var mind := s.mind
+	var names: Array = PLACES.get(place_id, [MemoryText.pretty(place_id).capitalize(), MemoryText.pretty(place_id)])
+	var values := {"luogo": names[0]}
+	var info: PlaceInfo = ctx.places.get(place_id)
+	if place_id == mind.home_place or (info != null and info.owner_id == mind.npc_id):
+		return _say(s, &"chiedi_posto_mio", ctx, rng, values)
+	if MindMemory.dread(mind, place_id) >= DREADS:
+		return _say(s, &"chiedi_posto_paura", ctx, rng, values)
+	if info != null and not info.is_open(ctx.hour):
+		values["apre"] = Agenda.clock(info.open_hour)
+		return _say(s, &"chiedi_posto_chiuso", ctx, rng, values)
+	if ctx.place_of(mind.npc_id) == place_id:
+		var others: Array[String] = []
+		for id in ctx.people_at(place_id, mind.npc_id):
+			if id != AgentState.PLAYER_ID:
+				others.append(MemoryText.name_of(id, s.names))
+		if not others.is_empty():
+			values["chi"] = " e ".join(others)
+			return _say(s, &"chiedi_posto_chi", ctx, rng, values)
+	var visit := next_visit(mind, place_id, ctx.total_hours())
+	if not visit.is_empty():
+		values["ora"] = Agenda.clock(float(visit["start"]))
+		values["impegno"] = String(visit["label"]).to_lower()
+		return _say(s, &"chiedi_posto_vado", ctx, rng, values)
+	if mind.personality.dislikes.has(place_id):
+		return _say(s, &"chiedi_posto_nonpiace", ctx, rng, values)
+	if mind.personality.likes.has(place_id):
+		return _say(s, &"chiedi_posto_piace", ctx, rng, values)
+	return _say(s, &"chiedi_posto_niente", ctx, rng, values)
+
+
+## Il prossimo impegno aperto di oggi che lo porta in `place_id` (voce d'agenda), o {}.
+static func next_visit(mind: NpcMind, place_id: StringName, now: float) -> Dictionary:
+	for e in mind.agenda.entries:
+		if not Agenda.is_open(e) or float(e["start"]) < now:
+			continue
+		if e.has("place") and StringName(e["place"]) == place_id:
+			return e
+		for a in mind.actions:
+			if a.target_place == place_id and (e["actions"] as Array).has(String(a.id)):
+				return e
+	return {}
+
+
+## "È vero che…?": conferma, smentisce, difende, tace o mente, secondo quello che sa
+## e quello che è. Una conferma resta al giocatore (PlayerKnowledge.confirm) e rende
+## la voce più credibile quando la racconta ad altri.
+static func verify(s: DialogueSession, m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	s.checked.append(m.key())
+	var enough := _count(s, ctx, rng)
+	if enough != "":
+		return enough
+	var mind := s.mind
+	var rel := mind.relationship_with(AgentState.PLAYER_ID)
+	var values := {"chi": MemoryText.name_of(m.subject, s.names)}
+	if m.subject == mind.npc_id:
+		return _about_me(s, m, rel, ctx, rng)
+	var own := mind.memory.find_by_key(m.key())
+	if SocialTalk.protects(mind, m):
+		rel.adjust(-1.0, 0.0)
+		return _say(s, &"chiedi_vero_difende", ctx, rng, values)
+	if own == null:
+		if mind.personality.curiosity >= NOSY or CharacterTraits.gossip_factor(mind.personality) > 1.0:
+			# una domanda è già mezza voce: chi è curioso se la segna
+			var heard := m.retold(AgentState.PLAYER_ID, 0.0, rng)
+			heard.reliability = m.reliability * QUESTION_RELIABILITY
+			mind.memory.add(heard)
+			return _say(s, &"chiedi_vero_pulce", ctx, rng, values)
+		return _say(s, &"chiedi_vero_boh", ctx, rng, values)
+	if CharacterTraits.is_reserved(mind.personality) and s.rapport() < WorldTalk.CONFIDES_FROM:
+		s.lied()
+		return _say(s, &"chiedi_vero_tace", ctx, rng, values)
+	var seen := own.source == Memory.Source.SEEN
+	s.knowledge.confirm(m.key(), mind.npc_id, seen)
+	if seen:
+		return _say(s, &"chiedi_vero_visto", ctx, rng, values)
+	values["fonte"] = MemoryText.name_of(own.heard_from, s.names) if own.heard_from != &"" else "qualcuno"
+	return _say(s, &"chiedi_vero_sentito", ctx, rng, values)
+
+
+## Una voce su di lui, chiesta in faccia.
+static func _about_me(s: DialogueSession, m: Memory, rel: Relationship, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var mind := s.mind
+	if not m.is_true:
+		rel.adjust(-2.0, 0.0)
+		return _say(s, &"chiedi_vero_bugia", ctx, rng)
+	if m.emotional_weight >= 0.0:
+		s.knowledge.confirm(m.key(), mind.npc_id, true)
+		return _say(s, &"chiedi_vero_ammette", ctx, rng)
+	rel.add_suspicion(TRUE_ABOUT_ME_SUSPICION)
+	var honest := mind.personality.morality >= HONEST and not CharacterTraits.masks_feelings(mind.personality)
+	if honest or s.rapport() >= ADMITS_FROM:
+		s.knowledge.confirm(m.key(), mind.npc_id, true)
+		return _say(s, &"chiedi_vero_ammette", ctx, rng)
+	s.lied()
+	return _say(s, &"chiedi_vero_nega", ctx, rng)
+
+
+static func _capital(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
+
+
+static func _say(s: DialogueSession, situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, values: Dictionary = {}) -> String:
+	values[Challenge.LISTENER] = Challenge.LISTENER_PLAYER
+	return s.say_or(situation, ctx, rng, LINES[situation], values)

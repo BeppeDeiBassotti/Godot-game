@@ -646,6 +646,7 @@ id = &"posta_aperta"
 owner_id = &"rosa"
 description = "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera."
 exposure = 5.0
+clues = Array[StringName]([&"lettere_altrui", &"offerta_societa"])
 
 [resource]
 script = ExtResource("17_qj8tr")

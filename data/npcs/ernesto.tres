@@ -732,7 +732,7 @@ id = &"miniera_1974"
 owner_id = &"ernesto"
 description = "Era il caposquadra il giorno dell'incidente in miniera e ha coperto la verità. Di notte porta qualcosa all'ingresso della miniera."
 exposure = 5.0
-clues = Array[StringName]([&"fiori_ingresso_miniera"])
+clues = Array[StringName]([&"fiori_ingresso_miniera", &"lettera_ines", &"foto_squadra_1974"])
 
 [resource]
 script = ExtResource("9_nlspn")

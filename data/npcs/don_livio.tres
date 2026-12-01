@@ -785,6 +785,7 @@ id = &"senza_fede"
 owner_id = &"don_livio"
 description = "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo."
 exposure = 5.0
+clues = Array[StringName]([&"diario_parroco", &"busta_offerte"])
 
 [resource]
 script = ExtResource("16_3rniq")
