@@ -39,6 +39,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Suoni stile cartoon (primo giro): passi su erba, pietra, legno e ghiaia (cinque varianti ciascuno invece di tre), salto, atterraggio, raccogliere e posare, porte che si aprono, si chiudono e restano bloccate, chiave, pugni e colpi, fendenti delle lame, parata (e "ding" della parata a tempo), clic a vuoto e rimbalzo della granata adesso sono registrazioni vere, pulite e un po' stilizzate, prese da pacchetti **CC0** (Kenney e SFX Kit di Wyzowl: pubblico dominio, nessun obbligo). Crediti in `docs/CREDITI_AUDIO.md`; un importatore (`tools/audio/importa_cc0.py`) li scarica, li taglia, li pareggia di volume e li converte in OGG (65 file, mezzo mega). Ambiente, campana, animali, spari e zombie restano quelli generati, per ora (PR #115).
 
 ### Strumenti
+- Roadmap aggiornata alla chiusura della 0.4: cosa manca per chiuderla, ordine delle quattro PR rimaste (miniera, economia, salvataggi, scheda dei nuovi abitanti) e punti in cui si toccano (PR #119).
 - Roadmap del progetto: versioni dalla 0.1 alla 0.7, ordine di unione delle PR aperte, conflitti tra i lavori paralleli e metodo di coordinamento (`docs/ROADMAP.md`) (PR #117).
 
 ### Combattimento
