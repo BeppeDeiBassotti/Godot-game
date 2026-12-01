@@ -38,6 +38,17 @@ const TIRED_WINDUP := 1.6
 const SPRINT_FROM := 15.0
 ## Con la guardia alzata si cammina più piano e non si corre.
 const GUARD_MOVE := 0.55
+## Attacco caricato (armi bianche, tenendo premuto): sotto CHARGE_MIN secondi è un colpo
+## normale; la carica piena arriva dopo CHARGE_SECONDS più due volte il `windup` dell'arma
+## (le armi pesanti caricano più piano). A carica piena il danno vale 1 + CHARGE_DAMAGE
+## volte e il fiato 1 + CHARGE_COST volte; senza fiato la carica non sale oltre quello che c'è.
+const CHARGE_MIN := 0.18
+const CHARGE_SECONDS := 0.7
+const CHARGE_DAMAGE := 1.0
+const CHARGE_COST := 1.2
+## A carica piena anche la spinta e la portata crescono un po'.
+const CHARGE_IMPULSE := 1.5
+const CHARGE_REACH := 0.25
 ## Un abitante che vede arrivare un colpo alza la guardia dopo tanto (secondi, da..a)
 ## e la tiene per tanto: non è un riflesso perfetto.
 const NPC_REACTION_MIN := 0.12
@@ -93,6 +104,33 @@ static func winded_after(stamina: float, was_winded: bool) -> bool:
 static func swing_cost(weapon: WeaponData) -> float:
 	var dmg := weapon.damage if weapon != null else CombatRules.FIST_DAMAGE[CombatRules.Zone.TORSO]
 	return SWING_COST + dmg * SWING_COST_PER_DAMAGE
+
+
+## Secondi per caricare del tutto un colpo con `weapon`.
+static func charge_time(weapon: WeaponData) -> float:
+	return CHARGE_SECONDS + (weapon.windup if weapon != null else 0.1) * 2.0
+
+
+## La carica (0..1) dopo aver tenuto premuto `held` secondi, con `stamina` di fiato.
+static func charge_of(weapon: WeaponData, held: float, stamina: float) -> float:
+	var c := clampf((held - CHARGE_MIN) / charge_time(weapon), 0.0, 1.0)
+	return minf(c, charge_limit(weapon, stamina))
+
+
+## Fin dove si può caricare con il fiato che c'è (un colpo normale si fa sempre).
+static func charge_limit(weapon: WeaponData, stamina: float) -> float:
+	var cost := swing_cost(weapon)
+	return clampf((stamina / maxf(cost, 0.01) - 1.0) / CHARGE_COST, 0.0, 1.0)
+
+
+## Danno di un colpo con la carica `charge` (0 = colpo normale).
+static func charged_damage(base: float, charge: float) -> float:
+	return base * (1.0 + CHARGE_DAMAGE * clampf(charge, 0.0, 1.0))
+
+
+## Fiato di un fendente con la carica `charge`.
+static func charged_cost(weapon: WeaponData, charge: float) -> float:
+	return swing_cost(weapon) * (1.0 + CHARGE_COST * clampf(charge, 0.0, 1.0))
 
 
 ## Probabilità che un abitante pari un colpo che vede arrivare: chi è posato e

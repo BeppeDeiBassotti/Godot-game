@@ -38,12 +38,14 @@ def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool
 
 def banco(m: Mesh, col: Mesh, x: float, z: float) -> tuple:
 	"""Banco da intaglio con un ciocco, le statuine finite e le schegge per terra.
-	Restituisce la postazione "intagliare" davanti al banco (si guarda verso −Z)."""
+	Restituisce la postazione "intagliare" davanti al banco (si guarda verso −Z), sopra il
+	ceppo-sgabello: l'animazione si fa da seduti (NpcSpot.SEATED)."""
 	m.box((x - 0.8, 0.75, z - 0.3), (x + 0.8, 0.85, z + 0.3), "legno_chiaro")
 	for dx in (-0.7, 0.62):
 		for dz in (-0.22, 0.14):
 			m.box((x + dx, 0, z + dz), (x + dx + 0.08, 0.75, z + dz + 0.08), "legno")
-	m.prism_y((x + 1.3, 0, z), 0.25, 7, 0.0, 0.5, by_normal("ceppi", "legno"))
+	# il ceppo che fa da sgabello, proprio dove si siede chi intaglia (la postazione)
+	m.prism_y((x, 0, z + 0.7), 0.2, 7, 0.0, 0.45, by_normal("ceppi", "legno"))
 	m.box((x - 0.3, 0.85, z - 0.05), (x - 0.05, 0.95, z + 0.05), "ceppi")
 	# coltellino accanto al pezzo da intagliare
 	m.box((x + 0.02, 0.85, z + 0.08), (x + 0.12, 0.87, z + 0.1), "manico_rosso")

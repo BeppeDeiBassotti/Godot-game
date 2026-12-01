@@ -61,10 +61,17 @@ func _ready() -> void:
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
+	# la nuvoletta sta sulla testa come un'altra testa poco più piccola, e la segue
+	# (seduto, chino, a terra)
 	_bubble = ReactionBubble.new()
 	_bubble.name = "Reazione"
-	_bubble.position = Vector3(0, label.position.y + 0.3, 0)
-	add_child(_bubble)
+	var bubble_head: Node3D = model.get_node_or_null(^"Hips/Spine/Head") as Node3D if model != null else null
+	if bubble_head != null:
+		_bubble.position = ReactionBubble.ABOVE_HEAD
+		bubble_head.add_child(_bubble)
+	else:
+		_bubble.position = Vector3(0, label.position.y - 0.2, 0)
+		add_child(_bubble)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
 		model.scale = Vector3.ONE * definition.height_scale
@@ -91,7 +98,7 @@ var rescuer: NpcRescue
 var zombie_flight: NpcZombieFlight
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
-## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
+## Nuvoletta della reazione sopra la testa (ui/reaction_bubble.gd): resta anche nel dialogo.
 var _bubble: ReactionBubble
 ## Il viso (actors/character/character_face.gd): segue umore, carattere e reazioni.
 var visage: CharacterFace
