@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
+- Taccuino, le regole: il gioco sa mettere in pagine quello che sai (voci con chi te le ha dette e chi le ha confermate, persone, indizi con un titolo leggibile, promesse e favori in sospeso, bugie che puoi smascherare). Le voci sentite ora si salvano. Manca la finestra (PR #NN).
 - "Chiedi di…": a chiunque puoi chiedere di una persona (dove trovarla, in che rapporti sono, cosa ne pensa), di un posto (se gli fa paura, quando apre, chi c'è, quando ci va) e se è vera una voce che hai sentito. Risponde con quello che sa e pensa davvero; il carattere decide cosa tace o nega, e quando mente la faccia lo tradisce. Una voce confermata vale di più quando la racconti. Troppe domande lo stancano (PR #94).
 - "Mostra…": puoi far vedere a un abitante foto, lettere e diari che hai con te, e la roba sua. Davanti a un indizio del suo segreto si allarma e, se si fida, cede; se la cosa è sua ti chiede come l'hai avuta (PR #94).
 - Il tono: in "Due chiacchiere…" puoi fare una battuta, un complimento o parlare chiaro. Come la prende dipende dal carattere e da un po' di caso (PR #94).

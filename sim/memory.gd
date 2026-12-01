@@ -53,5 +53,36 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 	return copy
 
 
+## Salvabile (R8): i nomi dei campi sono quelli della classe.
+func to_dict() -> Dictionary:
+	return {
+		"id": String(id), "subject": String(subject), "verb": String(verb), "object": String(object),
+		"place": String(place), "game_time": game_time, "source": Source.keys()[source],
+		"heard_from": String(heard_from), "origin": String(origin), "reliability": reliability,
+		"emotional_weight": emotional_weight, "salience": salience, "is_true": is_true,
+		"times_retold": times_retold, "apologized": apologized,
+	}
+
+
+static func from_dict(d: Dictionary) -> Memory:
+	var m := Memory.new()
+	m.id = StringName(d.get("id", ""))
+	m.subject = StringName(d.get("subject", ""))
+	m.verb = StringName(d.get("verb", ""))
+	m.object = StringName(d.get("object", ""))
+	m.place = StringName(d.get("place", ""))
+	m.game_time = float(d.get("game_time", 0.0))
+	m.source = Source.get(String(d.get("source", "SEEN")), Source.SEEN) as Source
+	m.heard_from = StringName(d.get("heard_from", ""))
+	m.origin = StringName(d.get("origin", ""))
+	m.reliability = float(d.get("reliability", 1.0))
+	m.emotional_weight = float(d.get("emotional_weight", 0.0))
+	m.salience = float(d.get("salience", 1.0))
+	m.is_true = bool(d.get("is_true", true))
+	m.times_retold = int(d.get("times_retold", 0))
+	m.apologized = bool(d.get("apologized", false))
+	return m
+
+
 func _to_string() -> String:
 	return "<Memory %s @%s rel=%.2f sal=%.2f>" % [key(), place, reliability, salience]
