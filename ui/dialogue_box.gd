@@ -212,7 +212,7 @@ func _show_choices() -> void:
 	_choices = session.options()
 	var labels: PackedStringArray = []
 	for c in _choices:
-		labels.append(PlayerTalk.fill(c.label, session.mind, WorldState.make_context().hour))
+		labels.append(PlayerTalk.fill(LineGrammar.player_line(c.label, session.mind), session.mind, WorldState.make_context().hour))
 	if session.over or labels.is_empty():
 		labels = ["(Fine)"]
 		session.over = true

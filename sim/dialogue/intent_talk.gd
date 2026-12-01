@@ -172,7 +172,7 @@ static func approach_ended(mind: NpcMind, now: float) -> void:
 ## La battuta con cui lo chiama da lontano.
 static func call_line(mind: NpcMind, books: Array[PhraseBook], ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var text := PlayerTalk.say(books, &"intento_chiama", mind, ctx, rng)
-	return text if text != "" else String(LINES[&"intento_chiama"])
+	return text if text != "" else LineGrammar.render(String(LINES[&"intento_chiama"]), mind, rng, LineGrammar.PLAYER, true)
 
 
 ## Il giocatore ha portato `item`: se l'aveva promesso, la promessa è mantenuta.

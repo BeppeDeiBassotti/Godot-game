@@ -57,6 +57,7 @@ static func is_busy(mind: NpcMind) -> bool:
 
 ## Sceglie una frase della situazione, la ricorda tra le recenti e riempie i
 ## segnaposto. Restituisce "" se il frasario non ha niente di adatto.
+## Il testo passa dalla voce dell'abitante (LineGrammar) prima dei segnaposto.
 static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, ctx: WorldContext, rng: RandomNumberGenerator, about_need: StringName = &"", extra: Dictionary = {}, about_person: StringName = &"") -> String:
 	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person)
 	if line == null:
@@ -64,7 +65,8 @@ static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, 
 	mind.recent_lines.append(PhraseBook._key(line))
 	if mind.recent_lines.size() > MEMORY_OF_LINES:
 		mind.recent_lines.pop_front()
-	return fill(line.text, mind, ctx.hour, extra)
+	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
+	return fill(LineGrammar.render(line.text, mind, rng, listener, line.npc_id != &""), mind, ctx.hour, extra)
 
 
 ## Fa crescere l'affetto verso il giocatore, al massimo una volta ogni
@@ -84,7 +86,7 @@ static func gain_affection(mind: NpcMind, amount: float, now: float) -> bool:
 static func fill(text: String, mind: NpcMind, hour: float, extra: Dictionary = {}) -> String:
 	var doing := mind.current.display_name.to_lower() if mind.current != null else "niente"
 	var values := {
-		"saluto": greeting_for_hour(hour),
+		"saluto": mind.voice.greet(greeting_for_hour(hour)) if mind.voice != null else greeting_for_hour(hour),
 		"npc": mind.display_name.get_slice(" ", 0),
 		"azione": doing,
 	}

@@ -62,10 +62,10 @@ func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLA
 	var rel: Relationship = _npc.mind.relationships.get(other_id)
 	var fight := Assault.situation_for(level)
 	if fight != &"" and rel != null and rel.has_tag(Assault.TAG):
-		return _npc.line_for(fight, Assault.LINES[fight])
+		return _npc.line_for(fight, Assault.LINES[fight], other_id)
 	if not SITUATIONS.has(level):
 		return "..."
-	return _npc.line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level])
+	return _npc.line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level], other_id)
 
 
 ## L'hanno colto a rubare, o ha visto un furto: lo dice subito.
@@ -91,7 +91,7 @@ func _on_hit_reported(attacker_id: StringName, victim_id: StringName, knocked_ou
 	elif me != victim_id and reactions[me] == Hostility.Level.ATTACKING:
 		situation = &"rissa_difende"
 	if situation != &"":
-		_npc.say_line(_npc.line_for(situation, Assault.LINES[situation]))
+		_npc.say_line(_npc.line_for(situation, Assault.LINES[situation], attacker_id))
 	else:
 		_npc.say_line(reaction_line(reactions[me] as Hostility.Level, attacker_id))
 	hush()
@@ -115,7 +115,9 @@ func _on_lines_spoken(lines: Array[Dictionary]) -> void:
 			continue
 		mine = true
 		var situation: StringName = line["situation"]
-		var text := _npc.line_for(situation, line["fallback"]).format(line["values"])
+		var values: Dictionary = line["values"]
+		var listener := StringName(values.get(Challenge.LISTENER, LineGrammar.PLAYER))
+		var text := _npc.line_for(situation, line["fallback"], listener).format(values)
 		if i == 0:
 			_speak(text, line.get("memory"))
 		else:
@@ -151,10 +153,11 @@ func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: String
 		return
 	var def := ItemDefinition.find(item_id)
 	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
-	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finito il mio %s? Qualcuno è entrato in casa!" % what)
+	var values := {"oggetto": what.to_lower(), "chi": name_of(suspect).get_slice(" ", 0)}
+	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finito il mio {oggetto}? Qualcuno è entrato in casa!")
 	if suspect != &"":
-		text = _npc.line_for(&"oggetto_sparito_sospetto", "Il mio %s è sparito... e qui c'è stato solo %s." % [what, name_of(suspect)])
-	_npc.say_line(text)
+		text = _npc.line_for(&"oggetto_sparito_sospetto", "Il mio {oggetto} è sparito... e qui c'è stato solo {chi}.")
+	_npc.say_line(text.format(values))
 
 
 ## Un evento del regista gli fa dire una battuta (situazione di frasario facoltativa,
@@ -162,7 +165,8 @@ func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: String
 func _on_line_said(npc_id: StringName, situation: StringName, fallback: String, about: StringName) -> void:
 	if npc_id != _npc.mind.npc_id:
 		return
-	_npc.say_line(_npc.line_for(situation, fallback).format({"chi": name_of(about).get_slice(" ", 0)}))
+	var listener: StringName = about if about != &"" else LineGrammar.PLAYER
+	_npc.say_line(_npc.line_for(situation, fallback, listener).format({"chi": name_of(about).get_slice(" ", 0)}))
 	hush()
 
 

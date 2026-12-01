@@ -330,9 +330,11 @@ func _react_to_player(delta: float) -> bool:
 	return false
 
 
-func line_for(situation: StringName, fallback: String) -> String:
+## Una battuta detta ad alta voce, con la voce dell'abitante (LineGrammar);
+## `listener` = a chi la dice (il giocatore, se non si sa).
+func line_for(situation: StringName, fallback: String, listener: StringName = LineGrammar.PLAYER) -> String:
 	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng)
-	return line.text if line != null else fallback
+	return LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
 
 
 func _player() -> Character:
@@ -344,6 +346,8 @@ func _player() -> Character:
 ## Frasario dell'NPC + frasario comune a tutti.
 func dialogue_books() -> Array[PhraseBook]:
 	var books: Array[PhraseBook] = [mind.phrase_book, BASE_PHRASES]
+	if mind.voice != null and mind.voice.book != null:
+		books.push_front(mind.voice.book)
 	return books
 
 
