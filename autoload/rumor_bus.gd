@@ -5,8 +5,9 @@ extends Node
 
 signal fact_created(memory: Memory)
 signal rumor_spread(from_id: StringName, to_id: StringName, memory: Memory)
-## Due abitanti si sono detti qualcosa che si sente: [{"who", "situation", "values"}], in
-## ordine (Challenge.between). NpcVoice le dice una dopo l'altra.
+## Due abitanti si sono detti qualcosa che si sente: righe {"who", "situation", "fallback",
+## "values", e "memory" se raccontano una voce}, in ordine (Challenge.between,
+## Chatter.script). NpcVoice le dice una dopo l'altra; chi è vicino le sente.
 signal lines_spoken(lines: Array[Dictionary])
 
 
@@ -49,10 +50,17 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 		return
 	# Chi aveva qualcosa da dire all'altro lo dice adesso; dopo una sfuriata non si
 	# resta a chiacchierare.
-	if SocialIntentions.meet(a, b, GameClock.time.total_hours).has(Intention.TELL_OFF):
+	var said: Array = []
+	var told: Array[Memory] = []
+	var row := SocialIntentions.meet(a, b, GameClock.time.total_hours, said).has(Intention.TELL_OFF)
+	if not row:
+		told = RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours)
+	# quello che si sono detti davvero diventa un copione che si legge e si origlia
+	lines_spoken.emit(Chatter.script(a, b, said, told, WorldState.make_context(), _names()))
+	if row:
 		return
 	var ages := WorldState.ages()
-	for m in RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours):
+	for m in told:
 		var to_id := b_id if m.heard_from == a_id else a_id
 		# sentirsi dire che si piace a qualcuno può accendere qualcosa (Bonds)
 		Bonds.on_heard(WorldState.minds[to_id], m, ages, WorldState.rng)
@@ -65,10 +73,7 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 ## (Challenge.between). I ricordi passano da report(); le battute da lines_spoken.
 ## Restituisce true se è finita male (minaccia, o "lo dico al padrone").
 func _challenge(asker: NpcMind, carrier: NpcMind) -> bool:
-	var names := {}
-	for mind: NpcMind in WorldState.minds.values():
-		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
-	var res := Challenge.between(asker, carrier, GameClock.time.total_hours, GameClock.time.day(), WorldState.rng, names)
+	var res := Challenge.between(asker, carrier, GameClock.time.total_hours, GameClock.time.day(), WorldState.rng, _names())
 	if res.is_empty():
 		return false
 	var item: ItemInstance = res["item"]
@@ -77,3 +82,11 @@ func _challenge(asker: NpcMind, carrier: NpcMind) -> bool:
 		report(fact, [asker.npc_id] as Array[StringName])
 	lines_spoken.emit(res["lines"])
 	return res["outcome"] in [Challenge.Outcome.THREATENS, Challenge.Outcome.TELLS_OWNER]
+
+
+## id -> nome di battesimo, per le battute.
+func _names() -> Dictionary:
+	var names := {}
+	for mind: NpcMind in WorldState.minds.values():
+		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
+	return names

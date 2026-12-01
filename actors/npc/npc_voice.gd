@@ -9,6 +9,8 @@ extends RefCounted
 const REACT_SAY_SECONDS := 5.0
 ## Secondi tra una battuta e l'altra in un botta e risposta tra abitanti.
 const SECONDS_PER_LINE := 3.0
+## Entro questi metri il giocatore sente quello che due abitanti si dicono.
+const HEAR_RADIUS := 9.0
 ## Situazioni del frasario per ogni grado di ostilità.
 const SITUATIONS := {
 	Hostility.Level.SUSPICIOUS: &"furto_sospetto",
@@ -103,22 +105,36 @@ func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionar
 	hush(2.0)
 
 
-## Un botta e risposta tra abitanti (la sfida per una cosa d'altri): dice le sue battute
-## al suo turno, una ogni SECONDS_PER_LINE.
+## Un botta e risposta tra abitanti (una chiacchierata, la sfida per una cosa d'altri):
+## dice le sue battute al suo turno, una ogni SECONDS_PER_LINE.
 func _on_lines_spoken(lines: Array[Dictionary]) -> void:
+	var mine := false
 	for i in lines.size():
 		var line: Dictionary = lines[i]
 		if line["who"] != _npc.mind.npc_id:
 			continue
+		mine = true
 		var situation: StringName = line["situation"]
 		var values: Dictionary = line["values"]
 		var listener := StringName(values.get(Challenge.LISTENER, LineGrammar.PLAYER))
-		var text := _npc.line_for(situation, Challenge.LINES[situation], listener).format(values)
+		var text := _npc.line_for(situation, line["fallback"], listener).format(values)
 		if i == 0:
-			_npc.say_line(text)
+			_speak(text, line.get("memory"))
 		else:
-			_npc.get_tree().create_timer(i * SECONDS_PER_LINE).timeout.connect(_npc.say_line.bind(text))
-	hush(2.0)
+			_npc.get_tree().create_timer(i * SECONDS_PER_LINE).timeout.connect(_speak.bind(text, line.get("memory")))
+	if mine:
+		hush(lines.size() * SECONDS_PER_LINE / REACT_SAY_SECONDS)
+
+
+## Dice una battuta di un copione; se racconta una voce e il giocatore è a portata
+## d'orecchio, la sente anche lui (WorldState.overhear).
+func _speak(text: String, memory: Variant) -> void:
+	if not is_instance_valid(_npc) or not _npc.is_inside_tree():
+		return
+	_npc.say_line(text)
+	var player := _npc.get_tree().get_first_node_in_group(&"player") as Node3D
+	if memory is Memory and player != null and player.global_position.distance_to(_npc.global_position) <= HEAR_RADIUS:
+		WorldState.overhear(memory, _npc.mind.npc_id)
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,

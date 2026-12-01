@@ -289,7 +289,7 @@ static func npc_move(carrier: NpcMind, asker_id: StringName, owns: bool, allowed
 
 ## Due abitanti si incontrano e `asker` vede addosso a `carrier` roba d'altri: tutta la
 ## sfida, botta e risposta. Vuoto se non c'è niente da chiedere. Altrimenti
-## {"item", "outcome", "lines": [{"who", "situation", "values"}] da dire ad alta voce,
+## {"item", "outcome", "lines": [{"who", "situation", "fallback", "values"}] da dire ad alta voce,
 ## "facts": [{verb, weight}] (soggetto = carrier, oggetto = il padrone, testimone = asker)}.
 ## Se il padrone la riottiene, l'oggetto passa di mano qui.
 static func between(asker: NpcMind, carrier: NpcMind, now: float, day: int, rng: RandomNumberGenerator, names: Dictionary = {}) -> Dictionary:
@@ -302,16 +302,16 @@ static func between(asker: NpcMind, carrier: NpcMind, now: float, day: int, rng:
 	var to_carrier := values.merged({LISTENER: carrier.npc_id})
 	var to_asker := values.merged({LISTENER: asker.npc_id})
 	var state := ask(asker, item, day)
-	var lines: Array[Dictionary] = [{"who": asker.npc_id, "situation": opening_situation(asker, item), "values": to_carrier}]
+	var lines: Array[Dictionary] = [_line(asker.npc_id, opening_situation(asker, item), to_carrier)]
 	var facts: Array[Dictionary] = []
 	var outcome := Outcome.DROPS
 	for turn in 4:
 		var move := npc_move(carrier, asker.npc_id, owns, state["moves"], turn > 0)
-		lines.append({"who": carrier.npc_id, "situation": SAYS[move], "values": to_asker})
+		lines.append(_line(carrier.npc_id, SAYS[move], to_asker))
 		var res := resolve(asker, carrier.npc_id, state, move, rng)
 		outcome = res["outcome"]
 		facts.append_array(res["facts"])
-		lines.append({"who": asker.npc_id, "situation": res["situation"], "values": to_carrier})
+		lines.append(_line(asker.npc_id, res["situation"], to_carrier))
 		if res["give_back"] and asker.agent != null and asker.agent.inventory != null:
 			Inventory.transfer(item, carrier.agent.inventory, asker.agent.inventory, carrier.npc_id, now)
 		if outcome == Outcome.THREATENS:
@@ -319,3 +319,7 @@ static func between(asker: NpcMind, carrier: NpcMind, now: float, day: int, rng:
 		if not res["again"]:
 			break
 	return {"item": item, "outcome": outcome, "lines": lines, "facts": facts}
+
+
+static func _line(who: StringName, situation: StringName, values: Dictionary) -> Dictionary:
+	return {"who": who, "situation": situation, "fallback": String(LINES[situation]), "values": values}

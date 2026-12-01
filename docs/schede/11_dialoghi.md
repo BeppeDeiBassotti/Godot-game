@@ -114,7 +114,16 @@ Regole pure in `sim/dialogue/notebook.gd`, finestra in `ui/` (tasto J; l'aspetto
 
 ## 5. D6: si sentono parlare
 
-Quando due abitanti si parlano (scambio di voci, sfuriata, invito) nasce un piccolo copione dalle stesse regole che già decidono cosa si dicono (`RumorExchange`, `SocialTalk`, `SocialIntentions`). Entro pochi metri il giocatore lo legge sopra le teste e, se è una voce, la impara. Battute al passaggio (`NpcVoice`): saluto secondo la stima, "ancora lei?", commenti su quello che fai.
+**Fatto (D6a).** Quando due abitanti si parlano (`RumorBus.conversation()`), `Chatter.script()` (`sim/dialogue/chatter.gd`) mette in fila quello che si sono detti davvero, senza inventare niente:
+
+1. il saluto di tutti e due, dal legame (`Bonds.kind()` e stima): `tra_saluto`, `tra_saluto_amico`, `tra_saluto_rancore`, `tra_saluto_coppia`, `tra_saluto_cotta`;
+2. quello che uno aveva in mente per l'altro, dal registro di `SocialIntentions.meet()`: `tra_grazie` / `tra_sfuriata` (con `{motivo}` dal ricordo che spiegava l'intenzione), `tra_pace`, `tra_invito`, `tra_corte`, con la risposta (`tra_invito_si`, `tra_invito_no`…);
+3. le voci passate da `RumorExchange.exchange()`: `tra_voce` (`{voce}`) e la reazione di chi ascolta, `tra_voce_crede` o `tra_voce_dubbio` secondo quanto gli è sembrata affidabile;
+4. se non c'è altro, due parole: `tra_impegno`, `tra_giu`, `tra_tempo_nebbia`, `tra_tempo_sereno`; poi `tra_congedo`.
+
+Al massimo sei battute, una ogni tre secondi, sopra le teste (`RumorBus.lines_spoken` → `NpcVoice`). Ogni riga porta `fallback`, `{chi}` (chi ascolta) e `ascolta`. **Origliare**: una battuta che racconta una voce porta il ricordo (`memory`); se il giocatore è entro `NpcVoice.HEAR_RADIUS` metri quando viene detta, `WorldState.overhear()` la mette tra le voci che conosce (avviso "Hai sentito: …").
+
+**Da fare (D6b).** Battute al passaggio verso il giocatore (`NpcVoice`): saluto secondo la stima, "ancora lei?", commenti su quello che fa.
 
 ## 6. D5: leve sui segreti (per ultima)
 

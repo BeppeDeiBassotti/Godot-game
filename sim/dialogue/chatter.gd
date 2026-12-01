@@ -1,0 +1,151 @@
+class_name Chatter
+extends RefCounted
+## Il copione di una chiacchierata tra due abitanti (logica pura): non inventa niente,
+## mette in fila quello che si sono detti davvero. Il saluto viene dal legame (Bonds), poi
+## quello che uno aveva in mente per l'altro (SocialIntentions.meet: un grazie, una
+## sfuriata, una pace, un invito), le voci passate (RumorExchange.exchange) con la
+## reazione di chi ascolta, e se non c'è altro due parole sul tempo o sull'impegno.
+## Le battute vanno a RumorBus.lines_spoken: si leggono sopra le teste, e una voce
+## detta vicino al giocatore la impara anche lui (origliare).
+## Ogni riga: {"who", "situation", "fallback", "values" (con Challenge.LISTENER), e
+## "memory" se la battuta racconta una voce}. Vedi docs/schede/11_dialoghi.md, sezione 5.
+
+## Battute al massimo in un copione.
+const MAX_LINES := 6
+## Stima da cui il saluto è da amici anche senza esserlo del tutto.
+const WARM := 30.0
+## Affidabilità percepita da cui chi ascolta ci crede.
+const BELIEVES := 0.45
+## Situazioni di frasario (facoltative) con la battuta di ripiego. Tra abitanti ci si dà
+## del tu. Segnaposto: {chi} = chi ascolta, {voce}, {motivo}, {ora}, {impegno}.
+const LINES := {
+	&"tra_saluto": "Oh, {chi}.",
+	&"tra_saluto_amico": "{chi}! Che piacere.",
+	&"tra_saluto_rancore": "{chi}.",
+	&"tra_saluto_coppia": "Eccoti, {chi}. Ti aspettavo.",
+	&"tra_saluto_cotta": "Ah... ciao, {chi}.",
+	&"tra_voce": "Lo sai? Dicono che {voce}.",
+	&"tra_voce_crede": "Ma va'? Questa non la sapevo.",
+	&"tra_voce_dubbio": "Mah. Io non ci credo.",
+	&"tra_grazie": "Volevo dirti grazie: {motivo}.",
+	&"tra_grazie_risposta": "Figurati.",
+	&"tra_sfuriata": "Te lo dico in faccia: {motivo}. E non mi è andata giù.",
+	&"tra_sfuriata_risposta": "Ma senti questo...",
+	&"tra_pace": "Senti, tra noi è andata storta. Mettiamoci una pietra sopra.",
+	&"tra_pace_risposta": "Va bene. Pietra sopra.",
+	&"tra_invito": "Stasera un bicchiere all'osteria? Offro io.",
+	&"tra_corte": "Stasera... ti andrebbe un bicchiere all'osteria? Con me, dico.",
+	&"tra_invito_si": "Volentieri. A stasera.",
+	&"tra_invito_no": "Stasera no. Un'altra volta.",
+	&"tra_impegno": "Scappo, che tra poco ho {impegno}.",
+	&"tra_tempo_nebbia": "Che nebbia oggi. Non si vede il campanile.",
+	&"tra_tempo_sereno": "Bella giornata, almeno quella.",
+	&"tra_giu": "Lascia stare, oggi non è giornata.",
+	&"tra_congedo": "Ci vediamo.",
+}
+const SAID := {
+	Intention.THANK: [&"tra_grazie", &"tra_grazie_risposta"],
+	Intention.TELL_OFF: [&"tra_sfuriata", &"tra_sfuriata_risposta"],
+	Intention.MAKE_PEACE: [&"tra_pace", &"tra_pace_risposta"],
+	Intention.BE_WITH: [&"tra_invito", &""],
+	Intention.COURT: [&"tra_corte", &""],
+}
+
+
+## Il copione della chiacchierata tra `a` (che ha attaccato discorso) e `b`.
+## `said`: il registro di SocialIntentions.meet(); `told`: le voci passate, come le ha
+## sentite chi ascolta (Memory con heard_from). `names`: id -> nome.
+static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx: WorldContext, names: Dictionary = {}) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	_add(out, a, b, _greeting(a, b.npc_id), names)
+	_add(out, b, a, _greeting(b, a.npc_id), names)
+	for row: Dictionary in said:
+		var doer: NpcMind = a if row["who"] == a.npc_id else b
+		var other: NpcMind = b if doer == a else a
+		var pair: Array = SAID.get(row["kind"], [])
+		if pair.is_empty():
+			continue
+		_add(out, doer, other, pair[0], names, {"motivo": _reason(doer, row)})
+		var answer: StringName = pair[1]
+		if row["answer"] == SocialIntentions.INVITE_ACCEPTED:
+			answer = &"tra_invito_si"
+		elif row["answer"] == SocialIntentions.INVITE_REFUSED:
+			answer = &"tra_invito_no"
+		if answer != &"":
+			_add(out, other, doer, answer, names)
+	for m: Memory in told:
+		var teller: NpcMind = a if m.heard_from == a.npc_id else b
+		var hearer: NpcMind = b if teller == a else a
+		_add(out, teller, hearer, &"tra_voce", names, {"voce": MemoryText.describe(m, names)}, m)
+		_add(out, hearer, teller, &"tra_voce_crede" if m.reliability >= BELIEVES else &"tra_voce_dubbio", names)
+	if out.size() <= 2:
+		_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
+	if out.size() < MAX_LINES:
+		_add(out, b, a, &"tra_congedo", names)
+	return out.slice(0, MAX_LINES)
+
+
+static func _greeting(mind: NpcMind, other_id: StringName) -> StringName:
+	match Bonds.kind(mind, other_id):
+		Bonds.Kind.COUPLE:
+			return &"tra_saluto_coppia"
+		Bonds.Kind.CRUSH:
+			return &"tra_saluto_cotta"
+		Bonds.Kind.FRIEND:
+			return &"tra_saluto_amico"
+	var regard := mind.regard_for(other_id)
+	if regard >= WARM:
+		return &"tra_saluto_amico"
+	return &"tra_saluto_rancore" if regard < MindMemory.GRUDGE else &"tra_saluto"
+
+
+## Il motivo di un grazie o di una sfuriata, dal ricordo che spiegava l'intenzione.
+static func _reason(doer: NpcMind, row: Dictionary) -> String:
+	var why := doer.memory.find_by_key(String(row.get("reason", ""))) if String(row.get("reason", "")) != "" else null
+	var verb: StringName = why.verb if why != null else &""
+	if row["kind"] == Intention.THANK:
+		return String(REASONS_GOOD.get(verb, "sei stato gentile con me"))
+	return String(REASONS_BAD.get(verb, "quello che hai fatto non me lo scordo"))
+
+
+const REASONS_GOOD := {
+	&"comforted": "mi sei stato vicino", &"helped": "mi hai dato una mano",
+	&"gave": "mi hai portato quello che mi serviva", &"kept_company": "sei venuto a bere un bicchiere con me",
+}
+const REASONS_BAD := {
+	&"insulted": "mi hai insultato", &"stole_from": "mi hai rubato in casa", &"badmouthed": "vai in giro a parlare male di me",
+	&"stood_up": "mi hai lasciato ad aspettare come uno scemo", &"lied_about": "racconti bugie su di me",
+	&"carries_item_of": "giri con la mia roba", &"told_off": "mi hai fatto una scenata", &"broke_up_with": "mi hai lasciato così",
+	&"hit": "mi hai messo le mani addosso",
+}
+
+
+## Due parole quando non c'è altro: l'impegno che sta per cominciare, l'umore, il tempo.
+static func _small_talk(mind: NpcMind, ctx: WorldContext) -> StringName:
+	if not _soon(mind, ctx).is_empty():
+		return &"tra_impegno"
+	if mind.satisfaction < 35.0:
+		return &"tra_giu"
+	return &"tra_tempo_nebbia" if Weather.for_day(ctx.day) == Weather.Kind.NEBBIOSO else &"tra_tempo_sereno"
+
+
+static func _small_values(mind: NpcMind, ctx: WorldContext) -> Dictionary:
+	var e := _soon(mind, ctx)
+	return {} if e.is_empty() else {"impegno": String(e["label"]).to_lower()}
+
+
+static func _soon(mind: NpcMind, ctx: WorldContext) -> Dictionary:
+	var now := ctx.total_hours()
+	for e in mind.agenda.entries:
+		var start := float(e["start"])
+		if e["outcome"] == "PENDING" and start > now and start - now <= WorldTalk.SOON_HOURS:
+			return e
+	return {}
+
+
+static func _add(out: Array[Dictionary], who: NpcMind, to: NpcMind, situation: StringName, names: Dictionary, values: Dictionary = {}, memory: Memory = null) -> void:
+	var v := values.merged({"chi": MemoryText.name_of(to.npc_id, names), Challenge.LISTENER: to.npc_id})
+	var row := {"who": who.npc_id, "situation": situation, "fallback": String(LINES[situation]), "values": v}
+	if memory != null:
+		row["memory"] = memory
+	out.append(row)
