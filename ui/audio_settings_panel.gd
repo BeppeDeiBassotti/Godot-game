@@ -1,7 +1,7 @@
 class_name AudioSettingsPanel
 extends CanvasLayer
-## Pannello delle impostazioni (F10), in due pagine: Audio (volumi) e Comandi
-## (velocità, salto, camera, mouse...). Le modifiche valgono subito; "Salva come
+## Pannello delle impostazioni (F10), in tre pagine: Audio (volumi), Movimento
+## (velocità, salto, camera, mouse...) e Comandi (l'elenco di tutti i tasti, in KEYS). Le modifiche valgono subito; "Salva come
 ## predefiniti" le tiene anche per le prossime partite, "Ripristina originali"
 ## riporta la pagina aperta ai valori di fabbrica (poi, se vuoi, li salvi).
 ## Si crea da codice (come il dialogo) e blocca i comandi del giocatore finché è aperto.
@@ -48,8 +48,10 @@ func _ready() -> void:
 	box.add_child(_tabs)
 	_tabs.add_child(_build_audio_page())
 	_tabs.add_child(_build_feel_page())
+	_tabs.add_child(_build_keys_page())
 	_tabs.set_tab_title(0, "Audio")
-	_tabs.set_tab_title(1, "Comandi")
+	_tabs.set_tab_title(1, "Movimento")
+	_tabs.set_tab_title(2, "Comandi")
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
@@ -69,6 +71,61 @@ func _ready() -> void:
 	hint.text = "F10 o Esc: chiudi. Le modifiche non salvate valgono solo per questa partita."
 	hint.modulate = Color(1, 1, 1, 0.6)
 	box.add_child(hint)
+
+
+## Tutti i tasti del gioco, per gruppi: la pagina "Comandi". Un comando nuovo va aggiunto qui.
+const KEYS := [
+	["Muoversi", [
+		["W A S D", "camminare"], ["Mouse", "guardarsi intorno"], ["Maiusc", "correre"],
+		["Ctrl", "accovacciarsi (anche per non farsi vedere)"], ["Spazio", "saltare"]]],
+	["Mani e oggetti", [
+		["E", "raccogliere, parlare, aprire, usare"], ["Clic sinistro", "usare l'oggetto in mano: colpire, sparare, mangiare; a mani vuote un pugno"],
+		["1 – 6", "prendere in mano l'oggetto della barra rapida (di nuovo: mani vuote)"],
+		["Rotellina / Q", "oggetto successivo della barra"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
+	["Case e persone", [
+		["F", "chiudere o aprire a chiave, scassinare, forzare"], ["B", "bussare a una porta"],
+		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"]]],
+	["Inventario (Tab)", [
+		["Trascina", "spostare un oggetto: mani, schiena, barra, zaino, contenitore; fuori dalla finestra = posarlo"],
+		["Doppio clic", "prendere in mano"], ["Maiusc + clic", "spostarlo al volo (dal contenitore e viceversa, o nella barra)"],
+		["Clic destro", "menu: in mano, mangia, barra, esamina, posa"], ["1 – 6 sopra un oggetto", "metterlo in quel posto della barra"],
+		["Esamina", "vista 3D: trascina per girare, tasto destro per spostare, rotellina per lo zoom"]]],
+	["Altro", [
+		["Tab", "inventario"], ["F10", "impostazioni e questo elenco"],
+		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "liberare il mouse o chiudere una finestra"]]],
+]
+
+
+func _build_keys_page() -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = "Comandi"
+	scroll.custom_minimum_size = Vector2(0, 380)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var page := VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 6)
+	scroll.add_child(page)
+	for group: Array in KEYS:
+		var title := UiStyle.label(group[0], 15, UiStyle.HIGHLIGHT)
+		page.add_child(title)
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 4)
+		page.add_child(grid)
+		for pair: Array in group[1]:
+			var cap := UiStyle.keycap(pair[0], 12)
+			cap.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var holder := HBoxContainer.new()
+			holder.custom_minimum_size = Vector2(140, 0)
+			holder.add_child(cap)
+			grid.add_child(holder)
+			var what := UiStyle.label(pair[1], 13, UiStyle.TEXT)
+			what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			what.custom_minimum_size = Vector2(300, 0)
+			grid.add_child(what)
+	return scroll
 
 
 func _slider_row(parent: Control, label_text: String, min_v: float, max_v: float, step: float, on_change: Callable) -> Array:
@@ -142,7 +199,7 @@ func _set_feel(prop: StringName, v: float) -> void:
 
 
 func _fmt(v: float) -> String:
-	return "%.4g" % v
+	return str(snappedf(v, 0.0001))
 
 
 ## Allinea cursori ed etichette ai valori correnti, senza far scattare le modifiche.
@@ -174,7 +231,7 @@ func _on_save() -> void:
 func _on_reset() -> void:
 	if _tabs.current_tab == 0:
 		Audio.reset_volumes()
-	else:
+	elif _tabs.current_tab == 1:
 		var feel := _feel()
 		if feel != null:
 			feel.reset_to_factory()

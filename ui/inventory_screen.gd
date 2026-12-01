@@ -1,32 +1,45 @@
 extends CanvasLayer
-## Finestra dell'inventario (Tab): le caselle in griglia, peso e caselle usate,
-## cosa c'è nella mano principale, nella mano secondaria e sulla schiena (zaino).
-## Mostra l'inventario del Character di cui è figlia (il giocatore), ma funziona
-## con qualsiasi Character: tutto passa da Character.equip() / drop() e da
-## AgentState, che sono gli stessi per gli NPC.
+## Finestra dell'inventario (Tab), in stile survival: a sinistra cosa si ha addosso
+## (mano destra, mano sinistra, schiena, salute, peso), al centro lo zaino a griglia
+## con sotto la barra rapida (sim/inventory/hotbar.gd), a destra il contenitore
+## aperto. Dietro, la visuale del giocatore sfocata.
+## Mostra l'inventario del Character di cui è figlia (il giocatore), ma tutto passa
+## da Character.equip() / drop(), Inventory.transfer() e AgentState.hotbar, che
+## sono gli stessi per gli NPC.
 ##
-## Comandi: Tab o Esc chiude · clic su una casella la seleziona · tasto destro la
-## mette nella mano principale · i pulsanti in basso fanno il resto.
+## Gesti: trascinare un oggetto tra le caselle (mani, schiena, barra, zaino,
+## contenitore; fuori dalle finestre = posarlo a terra) · Maiusc+clic lo sposta al
+## volo · doppio clic lo prende in mano · clic destro apre il menu (in mano, mangia,
+## barra, esamina, copia, posa) · 1–6 sopra un oggetto lo mette in quel posto della
+## barra · Tab o Esc chiude.
 ##
 ## Aperta da un contenitore (open_container, chiamata da Player.show_container)
-## mostra a destra anche le sue caselle: si prende e si mette dentro.
-## "Esamina" apre la vista 3D dell'oggetto (ItemInspector).
+## mostra a destra anche le sue caselle. "Esamina" apre la vista 3D (ItemInspector).
 
 const LOCK_SOURCE := &"inventario"
+const CONTAINER_ZONE := &"contenitore"
+const GRID_ZONE := &"griglia"
+const BAR_ZONE := &"barra"
+
+enum Menu { MAIN, OFF, BACK, EAT, BAR, INSPECT, COPY, DROP, PUT, TAKE }
+
 var character: Character
 var is_open := false
 
 ## Tutti i pezzi della finestra (ui/inventory_layout.gd).
 var _ui: InventoryLayout
 
-var _selected: ItemInstance
 var _status_left := 0.0
 ## Presa speciale per le tasche degli NPC (vedi open_container()).
 var _take_hook: Callable = Callable()
 ## Contenitore aperto (comodino, baule...) o null.
 var _container: Inventory
 var _container_title := ""
-var _selected_in_container := false
+## La casella sotto il mouse (per i tasti 1–6).
+var _hovered: ItemCell
+## L'oggetto del menu del clic destro aperto e se sta nel contenitore.
+var _menu_item: ItemInstance
+var _menu_in_container := false
 
 
 func _ready() -> void:
@@ -35,16 +48,14 @@ func _ready() -> void:
 	_ui = InventoryLayout.new()
 	add_child(_ui)
 	_ui.root.visible = false
-	for slot: StringName in _ui.slot_buttons:
-		(_ui.slot_buttons[slot] as Button).pressed.connect(_on_slot_pressed.bind(slot))
-	_ui.btn_main.pressed.connect(_on_main_pressed)
-	_ui.btn_off.pressed.connect(_on_off_pressed)
-	_ui.btn_back.pressed.connect(_on_back_pressed)
-	_ui.btn_drop.pressed.connect(_on_drop_pressed)
-	_ui.btn_take.pressed.connect(func() -> void: _take(_selected))
-	_ui.btn_put.pressed.connect(func() -> void: _put(_selected))
-	_ui.btn_inspect.pressed.connect(_on_inspect_pressed)
-	_ui.btn_copy.pressed.connect(_on_copy_pressed)
+	_ui.ground.handler = self
+	for cell: ItemCell in _ui.body_cells.values():
+		_hook(cell)
+	for cell in _ui.bar_cells:
+		_hook(cell)
+	_ui.menu.id_pressed.connect(_on_menu)
+	_ui.inspector.closed.connect(func() -> void: _ui.window.visible = true)
+	ItemIcons.shared(get_tree()).icon_ready.connect(func(_id: StringName) -> void: _refresh())
 
 
 func _process(delta: float) -> void:
@@ -64,6 +75,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif is_open and event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
+	elif is_open and event is InputEventKey and event.is_pressed() and not event.is_echo():
+		for i in Hotbar.SIZE:
+			if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
+				_hotkey(i)
+				get_viewport().set_input_as_handled()
 
 
 func toggle() -> void:
@@ -81,13 +97,12 @@ func open() -> void:
 		return
 	is_open = true
 	_ui.root.visible = true
+	_ui.window.visible = true
 	if not character.inventory.changed.is_connected(_refresh):
 		character.inventory.changed.connect(_refresh)
 		character.equipment_changed.connect(_on_equipment_changed)
 	if character.has_method("lock_controls"):
 		character.lock_controls(LOCK_SOURCE, true)
-	_ui.title.text = "Inventario" if _container == null else "Inventario  ·  %s" % _container_title
-	_ui.container_box.visible = _container != null
 	_refresh()
 
 
@@ -111,8 +126,10 @@ func open_container(inventory: Inventory, title: String, take_hook: Callable = C
 func close() -> void:
 	is_open = false
 	_ui.root.visible = false
+	_ui.menu.hide()
 	_ui.inspector.close()
 	_forget_container()
+	_hovered = null
 	if character != null and character.has_method("lock_controls"):
 		character.lock_controls(LOCK_SOURCE, false)
 
@@ -122,9 +139,6 @@ func _forget_container() -> void:
 		_container.changed.disconnect(_refresh)
 	_container = null
 	_take_hook = Callable()
-	if _selected_in_container:
-		_selected = null
-		_selected_in_container = false
 
 
 # --- Aggiornamento ------------------------------------------------------------
@@ -132,72 +146,86 @@ func _forget_container() -> void:
 func _refresh() -> void:
 	if not is_open or character == null or character.agent == null:
 		return
+	var agent := character.agent
 	var inv := character.inventory
-	if _selected != null and not (_container.has(_selected) if _selected_in_container and _container != null else inv.has(_selected)):
-		_selected = null
-		_selected_in_container = false
-	# Caselle: una per posto disponibile, piene o vuote.
-	for child in _ui.grid.get_children():
-		child.queue_free()
-	for i in inv.max_slots:
-		var item: ItemInstance = inv.items[i] if i < inv.items.size() else null
-		_ui.grid.add_child(_make_cell(item))
-	# Slot addosso.
-	for slot: StringName in _ui.slot_buttons:
-		var b: Button = _ui.slot_buttons[slot]
-		var item := character.agent.equipped_in(slot)
-		b.text = "%s\n%s" % [InventoryItemView.SLOT_LABELS[slot], item.display_name if item != null else "—"]
-		b.add_theme_color_override("font_color", InventoryItemView.SLOT_COLORS[slot] if item != null else Color(0.6, 0.6, 0.6))
+	var held := character.equipped
+	for slot: StringName in _ui.body_cells:
+		var it := agent.equipped_in(slot)
+		(_ui.body_cells[slot] as ItemCell).show_item(it, 1, _ammo(it))
+		(_ui.body_names[slot] as Label).text = it.display_name if it != null else "—"
+	_ui.health_bar.value = agent.condition.health
+	_ui.weight_label.text = "PESO %.1f / %.0f KG" % [inv.total_weight(), inv.max_weight]
 	_ui.weight_bar.max_value = inv.max_weight
 	_ui.weight_bar.value = inv.total_weight()
-	_ui.capacity_label.text = "%d / %d caselle   ·   %.1f / %.0f kg" % [inv.items.size(), inv.max_slots, inv.total_weight(), inv.max_weight]
-	_ui.hint_backpack.visible = character.agent.equipped_in(AgentState.SLOT_BACK) == null
-	if _container != null:
-		for child in _ui.container_grid.get_children():
-			child.queue_free()
-		for i in maxi(_container.max_slots, _container.items.size()):
-			var item: ItemInstance = _container.items[i] if i < _container.items.size() else null
-			_ui.container_grid.add_child(_make_cell(item, true))
-		_ui.container_label.text = _container_title
-		_ui.container_capacity.text = "%d / %d caselle" % [_container.items.size(), _container.max_slots]
-	_refresh_detail()
+	_ui.bag_title.text = "Zaino" if agent.equipped_in(AgentState.SLOT_BACK) != null else "Tasche"
+	_ui.capacity_label.text = "%d / %d caselle" % [inv.items.size(), inv.max_slots]
+	# Lo zaino: quello che non è nella barra, in mano sinistra o sulla schiena, più le caselle libere.
+	for child in _ui.grid.get_children():
+		_ui.grid.remove_child(child)
+		child.queue_free()
+	var n := 0
+	for it in inv.items:
+		var slot := character.slot_of(it)
+		if agent.hotbar.has(it) or slot == AgentState.SLOT_OFF or slot == AgentState.SLOT_BACK:
+			continue
+		var cell := _new_cell(GRID_ZONE, n)
+		cell.show_item(it, 1, _ammo(it))
+		cell.set_selected(it == held)
+		n += 1
+	for i in inv.free_slots():
+		_new_cell(GRID_ZONE, n + i).show_item(null)
+	for i in Hotbar.SIZE:
+		var it := agent.hotbar.item_at(i)
+		_ui.bar_cells[i].show_item(it, 1, _ammo(it))
+		_ui.bar_cells[i].set_selected(it != null and it == held)
+	_refresh_container()
 
 
-## Una casella: l'aspetto lo decide InventoryItemView, qui si aggancia il clic.
-func _make_cell(item: ItemInstance, in_container := false) -> Button:
-	var slot := character.slot_of(item) if item != null and not in_container else &""
-	var b := InventoryItemView.make_cell(item, slot, item != null and item == _selected)
-	if item != null:
-		b.gui_input.connect(_on_cell_input.bind(item, in_container))
-	return b
-
-
-func _refresh_detail() -> void:
-	var item := _selected
-	var has_item := item != null
-	var mine := not _selected_in_container
-	_ui.btn_main.disabled = not has_item
-	_ui.btn_off.disabled = not has_item
-	_ui.btn_drop.disabled = not has_item
-	_ui.btn_main.visible = mine
-	_ui.btn_off.visible = mine
-	_ui.btn_drop.visible = mine
-	_ui.btn_take.visible = has_item and not mine
-	_ui.btn_put.visible = has_item and mine and _container != null
-	_ui.btn_inspect.disabled = not has_item or item.definition == null or item.definition.scene_path == ""
-	_ui.btn_back.visible = has_item and mine and item.definition != null and item.definition.is_backpack()
-	_ui.btn_copy.visible = has_item and mine and item.definition != null and item.definition.is_key() and character.can_copy_keys_here()
-	if not has_item:
-		_ui.detail_title.text = "Nessun oggetto selezionato"
-		_ui.detail_text.text = "Clicca una casella per vedere l'oggetto e decidere cosa farne."
+func _refresh_container() -> void:
+	_ui.container_panel.visible = _container != null
+	for child in _ui.container_grid.get_children():
+		_ui.container_grid.remove_child(child)
+		child.queue_free()
+	if _container == null:
 		return
-	var slot := character.slot_of(item) if mine else &""
-	var where := " — %s" % InventoryItemView.SLOT_WHERE[slot] if slot != &"" else (" — nel contenitore" if not mine else "")
-	_ui.detail_title.text = "%s%s" % [item.display_name, where]
-	_ui.detail_text.text = InventoryItemView.describe(item, character.character_id)
-	_ui.btn_main.text = "Togli di mano" if slot == AgentState.SLOT_MAIN else "In mano (principale)"
-	_ui.btn_off.text = "Togli di mano" if slot == AgentState.SLOT_OFF else "In mano (secondaria)"
-	_ui.btn_back.text = "Togli lo zaino" if slot == AgentState.SLOT_BACK else "Indossa"
+	_ui.container_title.text = _container_title
+	_ui.container_owner.text = "%d / %d" % [_container.items.size(), _container.max_slots]
+	var foreign := false
+	for i in maxi(_container.max_slots, _container.items.size()):
+		var it: ItemInstance = _container.items[i] if i < _container.items.size() else null
+		var cell := _new_cell(CONTAINER_ZONE, i, _ui.container_grid)
+		cell.show_item(it)
+		if it != null and it.owner_id != &"" and it.owner_id != character.character_id:
+			foreign = true
+	if _take_hook.is_valid():
+		_ui.container_note.text = "Sono le sue tasche: se si accorge di te, sono guai."
+	elif foreign:
+		_ui.container_note.text = "Non è roba tua: prenderla conta come furto se qualcuno lo scopre."
+	else:
+		_ui.container_note.text = ""
+
+
+func _new_cell(zone: StringName, index: int, parent: Control = null) -> ItemCell:
+	var cell := ItemCell.new()
+	cell.zone = zone
+	cell.index = index
+	(parent if parent != null else _ui.grid).add_child(cell)
+	_hook(cell)
+	return cell
+
+
+## Collega una casella a questa finestra (gesti e casella sotto il mouse).
+func _hook(cell: ItemCell) -> void:
+	cell.handler = self
+	cell.mouse_entered.connect(func() -> void: _hovered = cell)
+	cell.mouse_exited.connect(func() -> void:
+		if _hovered == cell:
+			_hovered = null)
+
+
+func _ammo(item: ItemInstance) -> String:
+	var hands := get_tree().get_first_node_in_group(&"mani")
+	return hands.call(&"ammo_text", item) if hands != null and item != null else ""
 
 
 func _show_status(text: String) -> void:
@@ -205,45 +233,173 @@ func _show_status(text: String) -> void:
 	_status_left = 3.0
 
 
+# --- Gesti sulle caselle (chiamati da ItemCell) -------------------------------
+
+func cell_clicked(cell: ItemCell, event: InputEventMouseButton) -> void:
+	if cell.item == null:
+		return
+	var in_container := cell.zone == CONTAINER_ZONE
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		_open_menu(cell.item, in_container, event.global_position)
+	elif event.button_index == MOUSE_BUTTON_LEFT and event.shift_pressed:
+		_quick_move(cell)
+	elif event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+		if in_container:
+			_take(cell.item)
+		else:
+			_toggle_slot(cell.item, AgentState.SLOT_MAIN)
+
+
+func cell_can_drop(cell: ItemCell, data: Dictionary) -> bool:
+	var item: ItemInstance = data["item"]
+	var from_container: bool = data["zone"] == CONTAINER_ZONE
+	match cell.zone:
+		CONTAINER_ZONE:
+			return not from_container and _container != null and not _take_hook.is_valid()
+		AgentState.SLOT_BACK:
+			return item.definition != null and item.definition.is_backpack()
+		BAR_ZONE:
+			return item.definition == null or not item.definition.is_backpack()
+	return true
+
+
+func cell_drop(cell: ItemCell, data: Dictionary) -> void:
+	var item: ItemInstance = data["item"]
+	if data["zone"] == CONTAINER_ZONE:
+		if cell.zone == CONTAINER_ZONE or not _take(item):
+			return
+	var hotbar := character.agent.hotbar
+	match cell.zone:
+		CONTAINER_ZONE:
+			_put(item)
+		BAR_ZONE:
+			if character.slot_of(item) == AgentState.SLOT_OFF or character.slot_of(item) == AgentState.SLOT_BACK:
+				character.equip(null, character.slot_of(item))
+			hotbar.assign(item, cell.index)
+		GRID_ZONE:
+			hotbar.remove(item)
+			var slot := character.slot_of(item)
+			if slot == AgentState.SLOT_OFF or slot == AgentState.SLOT_BACK:
+				_toggle_slot(item, slot)
+		_:
+			if character.slot_of(item) != cell.zone:
+				_toggle_slot(item, cell.zone)
+	_refresh()
+
+
+func ground_can_drop(data: Variant) -> bool:
+	return data is Dictionary and (data as Dictionary).has("item") and data["zone"] != CONTAINER_ZONE
+
+
+func ground_drop(data: Variant) -> void:
+	_drop(data["item"])
+
+
+## Maiusc+clic: dal contenitore allo zaino e viceversa; senza contenitore, dentro o
+## fuori dalla barra rapida.
+func _quick_move(cell: ItemCell) -> void:
+	var item := cell.item
+	if cell.zone == CONTAINER_ZONE:
+		_take(item)
+	elif _container != null and not _take_hook.is_valid():
+		_put(item)
+	else:
+		_toggle_bar(item)
+
+
+## Tasto 1–6 con il mouse sopra un oggetto: va in quel posto della barra.
+func _hotkey(index: int) -> void:
+	if _hovered == null or not is_instance_valid(_hovered) or _hovered.item == null:
+		return
+	var data := {"item": _hovered.item, "zone": _hovered.zone, "index": _hovered.index}
+	var target := _ui.bar_cells[index]
+	if cell_can_drop(target, data):
+		cell_drop(target, data)
+
+
+# --- Menu del clic destro -----------------------------------------------------
+
+func _open_menu(item: ItemInstance, in_container: bool, at: Vector2) -> void:
+	_menu_item = item
+	_menu_in_container = in_container
+	var m := _ui.menu
+	m.clear()
+	var def := item.definition
+	if in_container:
+		m.add_item("Prendi", Menu.TAKE)
+	else:
+		var slot := character.slot_of(item)
+		if def != null and def.is_backpack():
+			m.add_item("Togli lo zaino" if slot == AgentState.SLOT_BACK else "Indossa", Menu.BACK)
+		m.add_item("Togli di mano" if slot == AgentState.SLOT_MAIN else "Prendi in mano", Menu.MAIN)
+		m.add_item("Togli dalla mano sinistra" if slot == AgentState.SLOT_OFF else "Nella mano sinistra", Menu.OFF)
+		if def != null and def.has_tag(&"cibo"):
+			m.add_item("Mangia", Menu.EAT)
+		if def == null or not def.is_backpack():
+			m.add_item("Togli dalla barra" if character.agent.hotbar.has(item) else "Metti nella barra", Menu.BAR)
+		if _container != null and not _take_hook.is_valid():
+			m.add_item("Metti dentro", Menu.PUT)
+		if def != null and def.is_key() and character.can_copy_keys_here():
+			m.add_item("Fai una copia", Menu.COPY)
+	if ItemIcons.model_of(def) != null:
+		m.add_item("Esamina", Menu.INSPECT)
+	if not in_container:
+		m.add_separator()
+		m.add_item("Posa a terra", Menu.DROP)
+	m.reset_size()
+	m.position = Vector2i(at)
+	m.popup()
+
+
+func _on_menu(id: int) -> void:
+	var item := _menu_item
+	if item == null:
+		return
+	match id:
+		Menu.MAIN:
+			_toggle_slot(item, AgentState.SLOT_MAIN)
+		Menu.OFF:
+			_toggle_slot(item, AgentState.SLOT_OFF)
+		Menu.BACK:
+			_toggle_slot(item, AgentState.SLOT_BACK)
+		Menu.EAT:
+			_eat(item)
+		Menu.BAR:
+			_toggle_bar(item)
+		Menu.INSPECT:
+			_inspect(item)
+		Menu.COPY:
+			if character.copy_key(item) == null:
+				_show_status("Non c'è posto per la copia.")
+		Menu.DROP:
+			_drop(item)
+		Menu.PUT:
+			_put(item)
+		Menu.TAKE:
+			_take(item)
+	_refresh()
+
+
 # --- Azioni -------------------------------------------------------------------
 
-func _on_cell_input(event: InputEvent, item: ItemInstance, in_container: bool) -> void:
-	if not (event is InputEventMouseButton and event.pressed):
-		return
-	var mb := event as InputEventMouseButton
-	if mb.button_index == MOUSE_BUTTON_LEFT:
-		_selected = item
-		_selected_in_container = in_container
-		_refresh()
-	elif mb.button_index == MOUSE_BUTTON_RIGHT:
-		_selected = item
-		_selected_in_container = in_container
-		if in_container:
-			_take(item)
-		else:
-			_toggle_slot(item, AgentState.SLOT_MAIN)
-
-
-## Dal contenitore all'inventario.
-func _take(item: ItemInstance) -> void:
+## Dal contenitore all'inventario. Restituisce true se l'oggetto ora è nell'inventario.
+func _take(item: ItemInstance) -> bool:
 	if item == null or _container == null:
-		return
+		return false
 	if _take_hook.is_valid():
 		var msg: String = _take_hook.call(item)
 		if msg != "":
 			_show_status(msg)
-		if is_open:
-			_selected_in_container = false
-			_refresh()
-		return
+		_refresh()
+		return character.inventory.has(item)
 	if Inventory.transfer(item, _container, character.inventory, character.character_id, character.game_hour()):
-		_selected_in_container = false
 		character.took_item(item)  # roba di un NPC: è un furto (HomeTheft)
 		if item.definition != null and item.definition.is_backpack() and character.agent.equipped_in(AgentState.SLOT_BACK) == null:
 			character.equip(item, AgentState.SLOT_BACK)
-	else:
-		_show_status("Non ci sta: posa qualcosa o trova uno zaino.")
-	_refresh()
+		_refresh()
+		return true
+	_show_status("Non ci sta: posa qualcosa o trova uno zaino.")
+	return false
 
 
 ## Dall'inventario al contenitore.
@@ -254,44 +410,12 @@ func _put(item: ItemInstance) -> void:
 		# TODO(milestone 3): infilare oggetti nelle tasche altrui (incastrare qualcuno).
 		_show_status("Non puoi mettere niente nelle sue tasche.")
 		return
-	if Inventory.transfer(item, character.inventory, _container, character.character_id, character.game_hour()):
-		_selected_in_container = true
-	elif not character.inventory.can_remove(item):
-		_show_status("Senza zaino non ci sta tutto: posa prima qualcosa.")
-	else:
-		_show_status("Dentro non c'è più posto.")
+	if not Inventory.transfer(item, character.inventory, _container, character.character_id, character.game_hour()):
+		if not character.inventory.can_remove(item):
+			_show_status("Senza zaino non ci sta tutto: posa prima qualcosa.")
+		else:
+			_show_status("Dentro non c'è più posto.")
 	_refresh()
-
-
-func _on_copy_pressed() -> void:
-	if character.copy_key(_selected) == null:
-		_show_status("Non c'è posto per la copia.")
-	_refresh()
-
-
-func _on_inspect_pressed() -> void:
-	if _selected != null and _selected.definition != null:
-		_ui.inspector.show_item(_selected.definition)
-
-
-func _on_slot_pressed(slot: StringName) -> void:
-	var item := character.agent.equipped_in(slot)
-	if item != null:
-		_selected = item
-		_selected_in_container = false
-		_refresh()
-
-
-func _on_main_pressed() -> void:
-	_toggle_slot(_selected, AgentState.SLOT_MAIN)
-
-
-func _on_off_pressed() -> void:
-	_toggle_slot(_selected, AgentState.SLOT_OFF)
-
-
-func _on_back_pressed() -> void:
-	_toggle_slot(_selected, AgentState.SLOT_BACK)
 
 
 ## Mette l'oggetto nello slot, o lo toglie se c'è già.
@@ -307,12 +431,34 @@ func _toggle_slot(item: ItemInstance, slot: StringName) -> void:
 	_refresh()
 
 
-func _on_drop_pressed() -> void:
-	if _selected == null:
-		return
-	if character.drop(_selected) == null:
-		_show_status("Non si può posare adesso." if character.slot_of(_selected) != AgentState.SLOT_BACK else "Senza zaino non ci sta tutto: posa prima qualcosa.")
+func _toggle_bar(item: ItemInstance) -> void:
+	var hotbar := character.agent.hotbar
+	if hotbar.has(item):
+		hotbar.remove(item)
+	elif not hotbar.assign(item, hotbar.first_free()):
+		_show_status("La barra è piena: trascinaci sopra l'oggetto per sostituirne uno.")
 	_refresh()
+
+
+func _drop(item: ItemInstance) -> void:
+	if character.drop(item) == null:
+		_show_status("Non si può posare adesso." if character.slot_of(item) != AgentState.SLOT_BACK else "Senza zaino non ci sta tutto: posa prima qualcosa.")
+	_refresh()
+
+
+## Lo prende in mano, chiude la finestra e lo mangia (lo fanno le mani).
+func _eat(item: ItemInstance) -> void:
+	if not character.equip(item, AgentState.SLOT_MAIN):
+		return
+	close()
+	var hands := get_tree().get_first_node_in_group(&"mani")
+	if hands != null:
+		hands.call(&"use")
+
+
+func _inspect(item: ItemInstance) -> void:
+	if item.definition != null and _ui.inspector.show_item(item.definition, item, character.character_id):
+		_ui.window.visible = false
 
 
 func _on_equipment_changed(_slot: StringName, _item: ItemInstance) -> void:

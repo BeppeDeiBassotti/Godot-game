@@ -46,6 +46,8 @@ var satisfaction: float = 70.0
 var mood_bonus: float = 0.0
 ## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
 var condition := AgentCondition.new()
+## La barra rapida (tasti 1–6): quali oggetti dell'inventario stanno a portata di mano.
+var hotbar: Hotbar
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
 var _hands: Dictionary = {SLOT_MAIN: null, SLOT_OFF: null}
 var _last_back: ItemInstance  # per accorgersi quando lo zaino cambia
@@ -56,6 +58,7 @@ static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots:
 	a.id = p_id
 	a.inventory = Inventory.create(p_id, max_weight, max_slots)
 	a.inventory.changed.connect(a._on_inventory_changed)
+	a.hotbar = Hotbar.create(a.inventory)
 	return a
 
 

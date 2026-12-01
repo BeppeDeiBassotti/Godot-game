@@ -1,0 +1,126 @@
+class_name Hotbar
+extends RefCounted
+## La barra rapida: SIZE posti numerati (tasti 1–6) che indicano oggetti
+## dell'inventario. Non è un contenitore: gli oggetti restano nell'Inventory (peso e
+## caselle li conta lui) e la barra dice solo quali stanno "a portata di mano".
+## Sta nell'AgentState, quindi ce l'hanno anche gli NPC (per ora non la usano).
+##
+## Regole:
+## - un oggetto che entra nell'inventario va da solo nel primo posto libero
+##   (gli zaini no: si indossano);
+## - un oggetto che esce lascia il posto, e se nell'inventario c'è un altro oggetto
+##   dello stesso tipo prende il suo posto (mangi una mela, arriva la successiva);
+## - un oggetto sta in un posto solo: assegnarlo altrove scambia i due posti.
+
+const SIZE := 6
+
+var slots: Array[ItemInstance] = []
+var inventory: Inventory
+## Gli oggetti che l'inventario aveva all'ultimo controllo: serve a capire chi è nuovo.
+var _known: Array[ItemInstance] = []
+
+
+static func create(p_inventory: Inventory) -> Hotbar:
+	var bar := Hotbar.new()
+	bar.slots.resize(SIZE)
+	bar.inventory = p_inventory
+	if p_inventory != null:
+		bar._known = p_inventory.items.duplicate()
+		p_inventory.changed.connect(bar.sync)
+	return bar
+
+
+func item_at(index: int) -> ItemInstance:
+	return slots[index] if index >= 0 and index < SIZE else null
+
+
+## Posto dell'oggetto nella barra, o -1.
+func index_of(item: ItemInstance) -> int:
+	return slots.find(item) if item != null else -1
+
+
+func has(item: ItemInstance) -> bool:
+	return index_of(item) >= 0
+
+
+## Primo posto libero, o -1.
+func first_free() -> int:
+	return slots.find(null)
+
+
+## Mette l'oggetto (che deve essere nell'inventario) al posto `index`. Se era già
+## in un altro posto, i due posti si scambiano. Restituisce false se non si può.
+func assign(item: ItemInstance, index: int) -> bool:
+	if index < 0 or index >= SIZE or item == null or inventory == null or not inventory.has(item):
+		return false
+	var old := index_of(item)
+	if old == index:
+		return true
+	var there := slots[index]
+	slots[index] = item
+	if old >= 0:
+		slots[old] = there
+	return true
+
+
+## Libera il posto (l'oggetto resta nell'inventario).
+func clear(index: int) -> void:
+	if index >= 0 and index < SIZE:
+		slots[index] = null
+
+
+func remove(item: ItemInstance) -> void:
+	clear(index_of(item))
+
+
+## Rimette la barra d'accordo con l'inventario (chiamata a ogni suo cambiamento).
+func sync() -> void:
+	if inventory == null:
+		return
+	# chi è uscito lascia il posto, o lo passa a un altro dello stesso tipo
+	for i in SIZE:
+		var item := slots[i]
+		if item == null or inventory.has(item):
+			continue
+		slots[i] = _same_kind_off_bar(item.item_id)
+	# chi è entrato va nel primo posto libero
+	for item in inventory.items:
+		if _known.has(item) or has(item):
+			continue
+		if item.definition != null and item.definition.is_backpack():
+			continue
+		var free := first_free()
+		if free < 0:
+			break
+		slots[free] = item
+	_known = inventory.items.duplicate()
+
+
+func _same_kind_off_bar(item_id: StringName) -> ItemInstance:
+	for other in inventory.items:
+		if other.item_id == item_id and not has(other):
+			return other
+	return null
+
+
+## Per il salvataggio: gli uid degli oggetti (0 = posto vuoto).
+func to_dict() -> Dictionary:
+	var uids: Array[int] = []
+	for item in slots:
+		uids.append(item.uid if item != null else 0)
+	return {"slots": uids}
+
+
+## Rimette la barra dagli uid salvati, cercando gli oggetti nell'inventario.
+func load_dict(data: Dictionary) -> void:
+	slots.fill(null)
+	var uids: Array = data.get("slots", [])
+	for i in mini(uids.size(), SIZE):
+		var uid := int(uids[i])
+		if uid == 0 or inventory == null:
+			continue
+		for item in inventory.items:
+			if item.uid == uid:
+				slots[i] = item
+	if inventory != null:
+		_known = inventory.items.duplicate()

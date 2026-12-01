@@ -518,6 +518,7 @@ def main() -> None:
 	# --- scena ------------------------------------------------------------------
 	valle.export()
 	trees = [sc.res(P + f"{k}.glb") for k in valle.TREE_KINDS]
+	shrubs = [sc.res(P + f"arbusto_{k}.glb") for k in valle.SHRUB_KINDS]
 	body = [
 		'[sub_resource type="NavigationMesh" id="navmesh"]',
 		"geometry_parsed_geometry_type = 1",
@@ -553,6 +554,12 @@ def main() -> None:
 		'layout_json = "res://data/terreno/valle.json"',
 		"",
 		f'[node name="Montagne" parent="." instance=ExtResource("{sc.res(P + "montagne.glb")}")]',
+		"",
+		# arbusti: fuori da Navigazione, senza collisioni (ci si passa attraverso)
+		'[node name="Sottobosco" type="Node3D" parent="."]',
+		f'script = ExtResource("{sc.res("res://world/sottobosco.gd", "Script")}")',
+		"shrub_scenes = Array[PackedScene]([" + ", ".join(f'ExtResource("{t}")' for t in shrubs) + "])",
+		'layout_json = "res://data/terreno/valle.json"',
 		"",
 		'[node name="Luoghi" type="Node3D" parent="."]',
 		"",
