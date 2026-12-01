@@ -51,6 +51,7 @@ func _compact(lines: PackedStringArray) -> void:
 	for mind: NpcMind in WorldState.minds.values():
 		var doing := mind.current.display_name if mind.current != null else "-"
 		lines.append("%s: %s · umore %.0f · affetto %.0f" % [mind.display_name.get_slice(" ", 0), doing, mind.satisfaction, mind.affection_for(AgentState.PLAYER_ID)])
+	_deaths(lines)
 	lines.append_array(Director.describe(false))
 	lines.append("F3 dettagli")
 
@@ -100,8 +101,18 @@ func _full(lines: PackedStringArray) -> void:
 	for mind: NpcMind in WorldState.minds.values():
 		if mind.npc_id != focus:
 			NpcCard.short(lines, mind)
+	_deaths(lines)
 	lines.append("")
 	lines.append("F3 nascondi · E raccogli/parla · G posa · Esc libera il mouse")
+
+
+## I morti del paese (per sempre: WorldState.deaths), di cosa e per mano di chi.
+func _deaths(lines: PackedStringArray) -> void:
+	for id: StringName in WorldState.deaths.dead:
+		var d: Dictionary = WorldState.deaths.dead[id]
+		var mind: NpcMind = WorldState.dead_minds.get(id)
+		var who := mind.display_name.get_slice(" ", 0) if mind != null else String(id)
+		lines.append("MORTO: %s (%s%s)" % [who, d["cause"], (", da " + String(d["killer"])) if d["killer"] != "" else ""])
 
 
 ## L'NPC più vicino al giocatore (quello di cui mostrare la scheda lunga).

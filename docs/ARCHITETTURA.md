@@ -101,6 +101,8 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Un personaggio viene colpito (pugno, arma, carica di un animale) | `Character.take_hit()` (zona e danno in `CombatRules`, salute in `AgentCondition.take_damage()`) → `WorldState.report_hit()` (reazioni in `Assault`, ricordo con `RumorBus.report()`) |
 | Uno sparo o un'esplosione | `WorldState.report_shot()` (segnale `noise_made` come ogni rumore; chi vedeva il tiratore ricorda lui, gli altri "qualcuno"; una raffica è un fatto solo una volta, regole in `Gunfire`). Il danno di un'esplosione passa da `Explosion.at()` (`world/combat/esplosione.gd`) → `take_hit()` di ognuno nel raggio, quanto in `BlastRules` |
 | Una bestia viene ferita o uccisa | `Animal.take_hit()` → `WorldState.report_animal_hit()` (fatto contro il padrone con `AnimalHarm`; un animale con nome morto resta morto in `AnimalRegistry.kill()`) |
+| Un abitante muore (per sempre) | `WorldState.kill()` (aiutante `WorldCombat`: la mente esce da `minds` e va in `dead_minds`, `DeathRegistry`, lutto e piani cancellati con `Mortality.on_death()`); ci arrivano sia `report_hit()` (colpo mortale) sia le ferite non curate (`AgentCondition.update()`, controllate da `WorldCombat.watch_the_fallen()`) |
+| Un moribondo viene soccorso | `Character.rescue()` (giocatore e NPC) → `WorldState.rescue()` (chi accorre lo sceglie `Mortality.rescuer_for()`, in `mind.rescuing`) |
 | Un NPC si accorge di qualcuno | `Awareness.update()` / `alert()` nella sua mente (`mind.awareness_of(id)`) |
 | Un NPC non riesce a raggiungere la meta | `NpcNavigation` (rimedi di `StuckTracker`), poi `WorldState.report_stuck()` + `NpcMind.path_blocked()` |
 | Un NPC cambia luogo | `WorldState.set_npc_place()`, col luogo ricavato dalla posizione (R9) |

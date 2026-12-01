@@ -55,21 +55,44 @@ const LINES := {
 ## Quanto fegato ha `p` contro chi l'ha colpito adesso (circa 0..80): impulsivo e
 ## diffidente ne ha di più, chi è molto socievole cerca aiuto invece di menare, un
 ## rancore (stima negativa) dà la carica, poca salute e una pistola la tolgono.
-static func courage(p: Personality, regard: float, health: float, gun: bool) -> float:
+static func courage(p: Personality, regard: float, health: float, gun: bool, armed := false) -> float:
 	var pp := p if p != null else Personality.new()
 	var c := pp.impulsivity * 0.6 + (100.0 - pp.trust) * 0.3 - pp.sociability * 0.1
 	c -= minf(regard, 0.0) * 0.2
 	c += (health - 100.0) * 0.4
 	if gun:
 		c -= GUN_FEAR
+	if armed:
+		c += CombatRules.ARMED_COURAGE
 	return c
 
 
+## Impulsività da cui si tira fuori l'arma anche contro uno a mani nude.
+const DRAW_IMPULSIVITY := 70.0
+
+
+## Tira fuori l'arma che ha addosso? Se l'altro ne ha una in mano sì; contro uno a
+## mani nude solo chi è molto impulsivo (gli altri rispondono con i pugni).
+static func draws_weapon(p: Personality, other: AgentState) -> bool:
+	var t := ArmedRules.Threat.NONE
+	var held := ArmedRules.carried(other)
+	if held != null:
+		t = ArmedRules.threat_of(held.definition)
+	if t != ArmedRules.Threat.NONE:
+		return true
+	return p != null and p.impulsivity >= DRAW_IMPULSIVITY
+
+
+## Ha addosso un'arma da tirare fuori in una rissa (CombatRules.fighting_weapon).
+static func is_armed(mind: NpcMind) -> bool:
+	return mind != null and CombatRules.fighting_weapon(mind.agent.inventory) != null
+
+
 ## Il grado con cui reagisce chi è stato colpito.
-static func reaction(p: Personality, regard: float, health: float, gun: bool) -> Hostility.Level:
+static func reaction(p: Personality, regard: float, health: float, gun: bool, armed := false) -> Hostility.Level:
 	if health < FLEE_HEALTH:
 		return Hostility.Level.FLEEING
-	var c := courage(p, regard, health, gun)
+	var c := courage(p, regard, health, gun, armed)
 	if c >= FIGHT_AT:
 		return Hostility.Level.ATTACKING
 	if c < FLEE_BELOW:
@@ -87,7 +110,7 @@ static func on_hit(victim: NpcMind, attacker_id: StringName, gun: bool) -> Hosti
 		rel.adjust_lasting(FIRST_HIT_AFFECTION, FIRST_HIT_TRUST)
 		rel.add_tag(TAG)
 	victim.awareness_of(attacker_id).alert(1.0)
-	var level := reaction(victim.personality, victim.regard_for(attacker_id), victim.agent.condition.health, gun)
+	var level := reaction(victim.personality, victim.regard_for(attacker_id), victim.agent.condition.health, gun, is_armed(victim))
 	set_level(rel, level)
 	return rel.hostility as Hostility.Level
 
@@ -99,7 +122,7 @@ static func on_witness(witness: NpcMind, attacker_id: StringName, victim_id: Str
 		rel.adjust_lasting(WITNESS_AFFECTION, WITNESS_TRUST)
 		rel.add_tag(TAG)
 	witness.awareness_of(attacker_id).alert(1.0)
-	var c := courage(witness.personality, witness.regard_for(attacker_id), witness.agent.condition.health, gun)
+	var c := courage(witness.personality, witness.regard_for(attacker_id), witness.agent.condition.health, gun, is_armed(witness))
 	var level := Hostility.Level.WARNING
 	if c < FLEE_BELOW or witness.agent.condition.health < FLEE_HEALTH:
 		level = Hostility.Level.FLEEING
@@ -124,15 +147,6 @@ static func set_level(rel: Relationship, level: Hostility.Level) -> void:
 	if level == Hostility.Level.FLEEING or Hostility.rank(level) >= Hostility.rank(current):
 		rel.hostility = level
 		rel.hostility_hours_left = Hostility.DURATION_HOURS[level]
-
-
-## Il fatto da ricordare e raccontare.
-static func fact_verb(knocked_out: bool) -> StringName:
-	return VERB_KNOCKED_OUT if knocked_out else VERB_HIT
-
-
-static func fact_weight(knocked_out: bool) -> float:
-	return KNOCKED_OUT_WEIGHT if knocked_out else HIT_WEIGHT
 
 
 ## Situazione di frasario per un grado (o &"" se non è un grado da rissa).

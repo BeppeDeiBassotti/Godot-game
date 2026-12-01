@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://sim/secret.gd" id="17_uw86u"]
 [ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="18_qpqeg"]
 [ext_resource type="Resource" path="res://data/items/chiave_casa_ottavio.tres" id="19_rhpms"]
+[ext_resource type="Resource" path="res://data/items/coltello.tres" id="19_coltello"]
 
 [sub_resource type="Curve" id="Curve_6vh26"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.15, 0), 0.0, 0.0, 0, 0, Vector2(0.6, 0.1), 0.0, 0.0, 0, 0, Vector2(0.8, 0.5), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
@@ -784,7 +785,7 @@ initial_relationships = {
 &"rosa": Vector2(0, -30)
 }
 phrase_book = SubResource("Resource_toj2k")
-starting_items = Array[ExtResource("18_qpqeg")]([ExtResource("19_rhpms")])
+starting_items = Array[ExtResource("18_qpqeg")]([ExtResource("19_rhpms"), ExtResource("19_coltello")])
 key_habit = 2
 spare_key_spot = &"sotto_zerbino"
 skin_color = Color(0.8, 0.62, 0.5, 1)

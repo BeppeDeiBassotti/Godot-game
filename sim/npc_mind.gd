@@ -103,6 +103,8 @@ var _now := 0.0                      # ore di gioco totali all'ultimo tick
 var goals := GoalBook.new()
 ## Cosa vuole da chi (intenzioni sociali: le regole sono in SocialIntentions).
 var intentions := IntentionBook.new()
+## Chi sta andando a soccorrere (moribondo a terra; Mortality.rescuer_for), o &"".
+var rescuing: StringName = &""
 ## I passatempi che si è scelto secondo il carattere (id del catalogo, vedi HobbyChooser).
 var hobbies: Array[StringName] = []
 ## Lo scopo di vita, a parole (lungo termine: per ora solo raccontato).
@@ -283,9 +285,24 @@ func is_asleep() -> bool:
 	return current != null and _started and current.animation == &"dormire"
 
 
-## A terra dopo una rissa (AgentCondition, CombatRules): non vede, non sente, non fa niente.
+## A terra (AgentCondition, CombatRules): svenuto, moribondo o morto. Non vede, non
+## sente, non fa niente.
 func is_knocked_out() -> bool:
 	return agent.condition.is_knocked_out(_now)
+
+
+## A terra moribondo: senza soccorso muore (Mortality).
+func is_dying() -> bool:
+	return agent.condition.is_dying()
+
+
+func is_dead() -> bool:
+	return agent.condition.is_dead()
+
+
+## Ore che gli restano se nessuno lo soccorre (0 se non è moribondo).
+func dying_hours_left() -> float:
+	return agent.condition.dying_hours_left(_now)
 
 
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
