@@ -99,6 +99,7 @@ func test_asking_at_the_door_in_a_dialogue() -> void:
 	assert_eq(first.kind, DialogueOption.Kind.ASK_ENTER, "la prima domanda è se puoi entrare")
 	assert_true(s.choose_option(first, ctx, ctx.rng))
 	assert_eq(s.entry_answer, VisitRules.Answer.LET_IN)
+	assert_true(s.over, "detto di sì il discorso sulla soglia finisce: si entra")
 	assert_true(VisitRules.is_guest(r, P, ctx.total_hours()), "ora sei suo ospite")
 	for o in s.options():
 		assert_true(o.kind != DialogueOption.Kind.ASK_ENTER, "non si chiede due volte")

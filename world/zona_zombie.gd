@@ -5,10 +5,17 @@ extends Node3D
 ## un cartello all'ingresso, e quando uno muore ne fa arrivare un altro dopo
 ## ZombieData.respawn_seconds, lontano dal giocatore. Gli abitanti non ci vengono: non
 ## è un luogo (nessun PlaceMarker) e nessuna azione ci porta.
+## Quando il regista lo chiede (evento zombie_in_paese, segnale Director.zombie_sent)
+## ne manda uno in più giù verso il paese: uno scorridore (Zombie.raider) che parte a
+## metà strada, gira in piazzetta e all'alba torna su. Non viene rimpiazzato.
 
 const ZOMBIE_SCENE := preload("res://actors/zombie/zombie.tscn")
 ## Un nuovo zombie non compare più vicino di così al giocatore.
 const SPAWN_AWAY_FROM_PLAYER := 30.0
+## Lo scorridore parte da questo punto della strada tra la zona e la meta (0 = zona).
+const RAID_START := 0.55
+## Ora del giorno in cui uno scorridore torna nel bosco, al più tardi.
+const RAID_DAWN := 6.0
 
 @export var count := 8
 @export var radius := 30.0
@@ -29,6 +36,29 @@ func _ready() -> void:
 	_build_sign()
 	for i in count:
 		_spawn()
+	var director := get_node_or_null(^"/root/Director")
+	if director != null:
+		director.zombie_sent.connect(send_raider)
+
+
+## Manda uno zombie giù fino al luogo `place` per `hours` ore di gioco (non oltre l'alba).
+func send_raider(place: StringName, hours: float) -> Zombie:
+	var target := WorldState.place_position(place, Vector3.ZERO)
+	_made += 1
+	var z: Zombie = ZOMBIE_SCENE.instantiate()
+	z.character_id = data.body_id(_made)
+	z.data = data
+	z.raider = true
+	z.raid_target = target
+	z.zone_home = global_position
+	z.home = target
+	var now: float = GameClock.time.total_hours
+	var to_dawn := fposmod(RAID_DAWN - fposmod(now, 24.0), 24.0)
+	z.leave_at = now + minf(hours, to_dawn)
+	get_parent().add_child(z)
+	z.global_position = _ground(global_position.lerp(target, RAID_START)) + Vector3.UP * 0.1
+	z.look_at(Vector3(target.x, z.global_position.y, target.z), Vector3.UP)
+	return z
 
 
 func _spawn() -> void:

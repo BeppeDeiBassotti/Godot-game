@@ -1,7 +1,9 @@
 extends Node
 ## Autoload "Audio": un piccolo gestore dei suoni, guidato dagli eventi.
 ##
-## I suoni sono i .wav in res://assets/audio/ (generati da tools/audio/genera_suoni.py).
+## I suoni sono in res://assets/audio/: .ogg registrati, CC0 e in stile cartoon
+## (tools/audio/importa_cc0.py, crediti in docs/CREDITI_AUDIO.md) e .wav generati
+## da codice (tools/audio/genera_suoni.py).
 ## L'id di un suono è il nome del file senza estensione; le varianti si chiamano
 ## nome_1, nome_2, ... e rispondono tutte all'id "nome" (ne suona una a caso).
 ##
@@ -240,9 +242,8 @@ func attach_loop(node: Node3D, id: StringName, volume_db := 0.0, max_distance :=
 func _load_sounds() -> void:
 	var names: Dictionary = {}
 	for file in DirAccess.get_files_at(SOUND_DIR):
-		# nel gioco esportato restano solo i .import: si legge il nome da lì
-		var f := file.trim_suffix(".import")
-		if f.ends_with(".wav"):
+		var f := SoundRules.sound_file(file)
+		if f != "":
 			names[f] = true
 	var files: Array = names.keys()
 	files.sort()
@@ -250,19 +251,10 @@ func _load_sounds() -> void:
 		var stream := load(SOUND_DIR + f) as AudioStream
 		if stream == null:
 			continue
-		var base := f.get_basename()
-		var id := StringName(_strip_variant(base))
+		var id := SoundRules.sound_id(f)
 		if not _sounds.has(id):
 			_sounds[id] = []
 		(_sounds[id] as Array).append(stream)
-
-
-## "passo_erba_2" -> "passo_erba"; "campana" resta "campana".
-static func _strip_variant(sound_name: String) -> String:
-	var cut := sound_name.rfind("_")
-	if cut > 0 and sound_name.substr(cut + 1).is_valid_int():
-		return sound_name.substr(0, cut)
-	return sound_name
 
 
 func _stream(id: StringName) -> AudioStream:

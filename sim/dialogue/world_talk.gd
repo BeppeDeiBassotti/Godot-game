@@ -33,7 +33,7 @@ const LINES := {
 ## Sotto questa importanza un fatto non vale la pena di dirlo da solo dopo il saluto.
 const MIN_IMPORTANCE := 10.0
 ## I fatti di paese che si dicono a chiunque senza farsi pregare (li sanno tutti).
-const PUBLIC: Array[StringName] = [&"rang_alone", &"goat_missing", &"goat_back", &"made_a_scene", &"treated", &"invites_all", &"calmed", &"together_with", &"broke_up_with"]
+const PUBLIC: Array[StringName] = [&"rang_alone", &"goat_missing", &"goat_back", &"made_a_scene", &"treated", &"invites_all", &"calmed", &"together_with", &"broke_up_with", &"saw_zombie"]
 ## Un fatto di paese o un ricordo sul giocatore si commenta finché è di oggi o di ieri.
 const FRESH_HOURS := 24.0
 ## Un impegno si nomina da queste ore prima.
