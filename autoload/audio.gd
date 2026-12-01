@@ -303,7 +303,14 @@ func _watch_hands(hands: Node) -> void:
 		return
 	hands.connect(&"shot_fired", _on_shot)
 	if hands.has_signal(&"swung"):
-		hands.connect(&"swung", func(_id: StringName) -> void: play_ui(&"fendente", -6.0))
+		# "fendente_<arma>" se esiste (le lame lunghe fischiano), altrimenti quello comune
+		hands.connect(&"swung", func(id: StringName) -> void: play_ui(_or_default(StringName("fendente_" + String(id)), &"fendente"), -6.0))
+	if hands.has_signal(&"dry_fired"):
+		hands.connect(&"dry_fired", func(_id: StringName) -> void: play_ui(&"a_vuoto", -4.0))
+	if hands.has_signal(&"reloading"):
+		hands.connect(&"reloading", func(_id: StringName) -> void: play_ui(&"ricarica", -6.0))
+	if hands.has_signal(&"thrown"):
+		hands.connect(&"thrown", func(_id: StringName) -> void: play_ui(&"granata_lancio", -4.0))
 	if hands.has_signal(&"item_used"):
 		hands.connect(&"item_used", func(_id: StringName) -> void: play_ui(&"mangia", -4.0))
 	if hands.has_signal(&"target_hit"):
@@ -314,10 +321,11 @@ func _watch_hands(hands: Node) -> void:
 
 func _on_shot(origin: Vector3, item_id: StringName) -> void:
 	# "sparo_<arma>" se esiste (sparo_fucile), altrimenti quello della pistola
-	var id := StringName("sparo_" + String(item_id))
-	if not has_sound(id):
-		id = &"sparo_pistola"
-	play_at(id, origin, 0.0, 300.0, 0.04)
+	play_at(_or_default(StringName("sparo_" + String(item_id)), &"sparo_pistola"), origin, 0.0, 300.0, 0.04)
+
+
+func _or_default(id: StringName, fallback: StringName) -> StringName:
+	return id if has_sound(id) else fallback
 
 
 func _on_hour_changed(_day: int, hour: int) -> void:

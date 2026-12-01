@@ -47,11 +47,19 @@ static func zone_at(height_above_feet: float, body_height: float) -> Zone:
 
 
 ## Il danno di un colpo: un pugno (`item_id` = FIST) dalla tabella, il resto (armi,
-## cariche degli animali) il suo danno base per la zona.
-static func damage_for(item_id: StringName, zone: Zone, base_damage: float) -> float:
+## cariche degli animali) il suo danno base per la zona. `head_factor` è quello
+## dell'arma (WeaponData.head_factor): un cecchino alla testa fa più di un bastone.
+static func damage_for(item_id: StringName, zone: Zone, base_damage: float, head_factor := -1.0) -> float:
 	if item_id == FIST:
 		return FIST_DAMAGE[zone]
+	if zone == Zone.HEAD and head_factor > 0.0:
+		return base_damage * head_factor
 	return base_damage * float(ZONE_FACTOR[zone])
+
+
+## Il danno di un'esplosione non guarda la zona: prende tutto il corpo.
+static func blast_damage(base_damage: float) -> float:
+	return base_damage
 
 
 ## Quanto viene spinto indietro chi incassa.

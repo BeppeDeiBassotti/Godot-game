@@ -29,13 +29,14 @@ func can_fire() -> bool:
 
 ## Spara un colpo. Restituisce le direzioni dei pallini nello spazio della canna
 ## (−Z avanti), già disperse nel cono; vuoto se ora non si può sparare.
-func fire(rng: RandomNumberGenerator) -> Array[Vector3]:
+## `spread_deg` < 0 = quella dell'arma da ferma, senza mirare.
+func fire(rng: RandomNumberGenerator, spread_deg := -1.0) -> Array[Vector3]:
 	var dirs: Array[Vector3] = []
 	if not can_fire():
 		return dirs
 	magazine -= 1
 	cooldown = data.fire_interval
-	var spread := deg_to_rad(data.spread_deg)
+	var spread := deg_to_rad(data.spread_deg if spread_deg < 0.0 else spread_deg)
 	for i in maxi(1, data.pellets):
 		# sqrt: i pallini si distribuiscono uniformi sull'area del cono, non ammassati al centro
 		var angle := spread * sqrt(rng.randf())
@@ -66,6 +67,18 @@ func tick(delta: float) -> void:
 
 func add_ammo(amount: int) -> void:
 	reserve += amount
+
+
+## Per il salvataggio (R8): l'arma si ritrova con gli stessi colpi.
+func to_dict() -> Dictionary:
+	return {"magazine": magazine, "reserve": reserve}
+
+
+static func from_dict(weapon: WeaponData, d: Dictionary) -> FirearmState:
+	var state := create(weapon)
+	state.magazine = clampi(int(d.get("magazine", weapon.magazine_size)), 0, weapon.magazine_size)
+	state.reserve = maxi(0, int(d.get("reserve", weapon.start_reserve)))
+	return state
 
 
 ## Testo breve per l'interfaccia, es. "7 / 16" o "ricarica...".

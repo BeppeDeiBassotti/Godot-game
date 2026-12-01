@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"machete"
+display_name = "Machete"
+description = "Un machete dalla lama larga. Apre la strada nei rovi, e non solo."
+weight = 0.8
+scene_path = "res://assets/oggetti/machete.tscn"
+tags = Array[StringName]([&"arma_bianca", &"arma"])

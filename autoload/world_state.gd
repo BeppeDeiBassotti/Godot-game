@@ -36,6 +36,8 @@ var agents: Dictionary = {}
 var items := ItemRegistry.new()
 ## Gli animali con un nome e un padrone: se mancano, da quando (sim/nature/animal_registry.gd).
 var animals := AnimalRegistry.new()
+## Spari ed esplosioni già raccontati, per non fare di una raffica trenta ricordi.
+var gunfire := Gunfire.new()
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -370,6 +372,52 @@ func report_hit(attacker_id: StringName, victim_id: StringName, knocked_out: boo
 		var fact := RumorBus.make_fact(attacker_id, Assault.fact_verb(knocked_out), victim_id, place_id, Assault.fact_weight(knocked_out))
 		RumorBus.report(fact, witnesses)
 	hit_reported.emit(attacker_id, victim_id, knocked_out, reactions)
+
+
+## Uno sparo o un'esplosione (R6, scheda 2): lo sentono tutti entro `radius` metri
+## (segnale noise_made, come gli scassi). Chi vedeva il tiratore ricorda lui, gli altri
+## "qualcuno"; una raffica diventa un fatto solo una volta ogni Gunfire.REPORT_EVERY_HOURS.
+func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion: bool) -> void:
+	if radius <= 0.0:
+		return
+	noise_made.emit(pos, radius, &"esplosione" if explosion else &"sparo")
+	var now := GameClock.time.total_hours
+	if not gunfire.should_report(shooter_id, now):
+		return
+	var who := Gunfire.split(minds, shooter_id, Gunfire.hearers(npc_positions, pos, radius))
+	var place := place_at(pos, 8.0)
+	for mind_id: StringName in who["saw"] + who["heard"]:
+		ReactionRules.react(minds[mind_id], Reaction.Kind.ALARM, shooter_id if who["saw"].has(mind_id) else &"", now)
+	var saw: Array[StringName] = []
+	saw.assign(who["saw"])
+	var heard: Array[StringName] = []
+	heard.assign(who["heard"])
+	if not saw.is_empty():
+		RumorBus.report(RumorBus.make_fact(shooter_id, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), saw)
+	if not heard.is_empty():
+		RumorBus.report(RumorBus.make_fact(Gunfire.SOMEONE, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), heard)
+
+
+## Un animale colpito (dal corpo actors/animal/animal.gd). Se ha un padrone
+## (AnimalRegistry) è un fatto contro il padrone; se muore, resta morto per sempre.
+## `animal_id` è il nome (vuoto per le bestie senza nome), `owner_npc` il padrone (vuoto = selvatica).
+func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
+	if killed and animal_id != &"":
+		animals.kill(animal_id, attacker_id)
+	if attacker_id == &"" or owner_npc == &"" or owner_npc == attacker_id:
+		return
+	var witnesses: Array[StringName] = []
+	for mind: NpcMind in minds.values():
+		if mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
+			continue
+		var aw: Awareness = mind.awareness.get(attacker_id)
+		if aw != null and aw.detected:
+			witnesses.append(mind.npc_id)
+			if mind.npc_id == owner_npc:
+				AnimalHarm.on_owner(mind, attacker_id, killed)
+	if not witnesses.is_empty():
+		var fact := RumorBus.make_fact(attacker_id, AnimalHarm.fact_verb(killed), owner_npc, place_at(pos, 8.0), AnimalHarm.fact_weight(killed))
+		RumorBus.report(fact, witnesses)
 
 
 ## La casa di `owner_id` (null se non ne ha o se &"").

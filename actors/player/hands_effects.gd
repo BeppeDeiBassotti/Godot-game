@@ -60,6 +60,15 @@ static func find_muzzle(model: Node3D) -> Vector3:
 	return Vector3(0.0, 0.02, front - 0.03)
 
 
+## Il punto più indietro (+Z) del modello: il calcio di un fucile.
+static func find_back(model: Node3D) -> float:
+	var back := 0.0
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var aabb := (mi as MeshInstance3D).get_aabb()
+		back = maxf(back, aabb.end.z)
+	return back
+
+
 ## Segno dell'impatto: un quadratino scuro appoggiato alla superficie colpita
 ## (`hit` è il risultato del raggio). Se il bersaglio non è un Node3D va in `fallback_parent`.
 func mark(hit: Dictionary, fallback_parent: Node) -> void:

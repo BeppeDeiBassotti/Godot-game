@@ -65,7 +65,7 @@ func holds(minds: Dictionary, ctx: WorldContext, state: int, cast: Dictionary) -
 		PRESENT:
 			return _present(who, whom, ctx)
 		OWNS:
-			return ctx.animals != null and ctx.animals.owner_of(values[0]) == who.npc_id and not ctx.animals.is_missing(values[0], ctx.total_hours())
+			return ctx.animals != null and ctx.animals.owner_of(values[0]) == who.npc_id and not ctx.animals.is_missing(values[0], ctx.total_hours()) and not ctx.animals.is_dead(values[0])
 	return false
 
 

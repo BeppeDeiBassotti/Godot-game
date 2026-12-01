@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/items/weapon_data.gd" id="1_arma"]
+
+[resource]
+script = ExtResource("1_arma")
+item_id = &"fucile_cecchino"
+kind = &"fuoco"
+damage = 95.0
+fire_interval = 1.3
+impulse = 10.0
+head_factor = 4.0
+noise_radius = 160.0
+magazine_size = 5
+reload_time = 2.8
+pellets = 1
+spread_deg = 7.0
+range_m = 400.0
+ammo_id = &"scatola_cecchino"
+start_reserve = 10
+recoil_deg = 11.0
+automatic = false
+aim_fov = 14.0
+aim_spread_factor = 0.0
+move_spread_deg = 6.0
+scope = true

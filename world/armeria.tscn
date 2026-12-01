@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/armeria.gd" id="1_armeria"]
+[ext_resource type="PackedScene" path="res://assets/modelli/armeria/armeria.glb" id="2_modello"]
+
+[node name="Armeria" type="Node3D"]
+script = ExtResource("1_armeria")
+
+[node name="Modello" parent="." instance=ExtResource("2_modello")]
+

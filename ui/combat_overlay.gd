@@ -1,0 +1,83 @@
+class_name CombatOverlay
+extends Control
+## Quello che si disegna sopra la vista quando si ha un'arma in mano (lo crea
+## actors/player/hands.gd): il mirino a quattro tacche che si apre con la dispersione,
+## il segno del colpo andato a segno e il cannocchiale del fucile da cecchino.
+## Solo disegno: i numeri li passa chi lo usa.
+
+## Secondi in cui resta il segno del colpo a segno.
+const HIT_SECONDS := 0.18
+const TICK := 7.0
+const COLOR := Color(0.95, 0.93, 0.85, 0.85)
+const SHADOW := Color(0, 0, 0, 0.55)
+const HIT_COLOR := Color(1.0, 1.0, 1.0)
+const DOWN_COLOR := Color(0.9, 0.25, 0.2)
+
+## Apertura del mirino in pixel dal centro; < 0 = niente tacche (mani vuote, arma bianca).
+var gap := -1.0
+## Guardando nel cannocchiale.
+var scoped := false
+var _hit_left := 0.0
+var _hit_down := false
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Un colpo è andato a segno (rosso se l'ha lasciato a terra).
+func hit_marker(down := false) -> void:
+	_hit_left = HIT_SECONDS
+	_hit_down = down
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _hit_left > 0.0:
+		_hit_left = maxf(0.0, _hit_left - delta)
+		queue_redraw()
+
+
+func _draw() -> void:
+	var c := size / 2.0
+	if scoped:
+		_draw_scope(c)
+	elif gap >= 0.0:
+		var g := gap + 3.0
+		for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var a := c + d * g
+			var b := c + d * (g + TICK)
+			draw_line(a + Vector2.ONE, b + Vector2.ONE, SHADOW, 2.0)
+			draw_line(a, b, COLOR, 2.0)
+	if _hit_left > 0.0:
+		var k := 5.0 + 4.0 * (_hit_left / HIT_SECONDS)
+		var col := DOWN_COLOR if _hit_down else HIT_COLOR
+		for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			draw_line(c + d * 4.0, c + d * (4.0 + k), col, 2.0)
+
+
+func _draw_scope(c: Vector2) -> void:
+	var r := minf(size.x, size.y) * 0.46
+	var black := Color(0, 0, 0)
+	# tutto nero fuori dal cerchio del cannocchiale
+	draw_rect(Rect2(0, 0, c.x - r, size.y), black)
+	draw_rect(Rect2(c.x + r, 0, size.x - c.x - r, size.y), black)
+	var steps := 48
+	for i in steps:
+		var a0 := TAU * i / steps
+		var a1 := TAU * (i + 1) / steps
+		var p0 := c + Vector2(cos(a0), sin(a0)) * r
+		var p1 := c + Vector2(cos(a1), sin(a1)) * r
+		var far0 := c + Vector2(cos(a0), sin(a0)) * r * 3.0
+		var far1 := c + Vector2(cos(a1), sin(a1)) * r * 3.0
+		draw_colored_polygon(PackedVector2Array([p0, far0, far1, p1]), black)
+	draw_arc(c, r, 0.0, TAU, 64, Color(0.05, 0.05, 0.05), 6.0)
+	var line := Color(0.05, 0.05, 0.05, 0.9)
+	draw_line(c + Vector2(-r, 0), c + Vector2(-8, 0), line, 2.0)
+	draw_line(c + Vector2(8, 0), c + Vector2(r, 0), line, 2.0)
+	draw_line(c + Vector2(0, -r), c + Vector2(0, -8), line, 2.0)
+	draw_line(c + Vector2(0, 8), c + Vector2(0, r), line, 2.0)
+	for i in range(1, 5):
+		draw_line(c + Vector2(-4, i * r / 10.0), c + Vector2(4, i * r / 10.0), line, 1.0)
+	draw_circle(c, 1.5, Color(0.8, 0.1, 0.1))

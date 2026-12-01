@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ak47"
+display_name = "AK-47"
+description = "Un fucile d'assalto. Tieni premuto per sparare a raffica."
+weight = 3.9
+scene_path = "res://assets/oggetti/ak47.tscn"
+tags = Array[StringName]([&"arma_da_fuoco", &"arma"])

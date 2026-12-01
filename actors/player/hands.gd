@@ -1,21 +1,39 @@
+class_name PlayerHands
 extends Node3D
 ## Le mani del giocatore in prima persona: mostrano davanti alla camera l'oggetto
 ## equipaggiato (Character.equipped) e lo usano.
 ##   E                  raccoglie (Character.pick_up); se le mani sono vuote, lo impugna
 ##   1–6                prende in mano l'oggetto di quel posto della barra rapida (di nuovo: mani vuote)
 ##   rotellina / Q      passa all'oggetto successivo della barra rapida (o alle mani vuote)
-##   clic sinistro      usa: spara, colpisce o mangia; a mani vuote tira un pugno
+##   clic sinistro      usa: spara (tenendo premuto, a raffica con l'AK-47), colpisce,
+##                      lancia la granata o mangia; a mani vuote tira un pugno
+##   clic destro        mira (con il fucile da cecchino, nel cannocchiale)
 ##   R                  ricarica, prendendo una scatola di munizioni dall'inventario se serve
 ##   G                  posa l'oggetto (lo fa Character.drop)
+## Sparare, mirare, lanciare e il "come si sente" (rinculo, oscillazione, tremolio)
+## stanno nell'aiutante HandsWeapons (hands_weapons.gd).
 ## Le armi leggono i numeri da data/armi/<item_id>.tres (WeaponData); lo stato di
 ## caricatore e scorta è un FirearmState (sim/items/) legato al singolo oggetto (uid),
 ## così un'arma posata e ripresa ha ancora gli stessi colpi.
 
+# I segnali delle armi li emette l'aiutante HandsWeapons.
+@warning_ignore("unused_signal")
 signal shot_fired(origin: Vector3, item_id: StringName)
 signal item_used(item_id: StringName)
 ## Un colpo con un'arma bianca parte (anche a vuoto): serve all'audio.
+@warning_ignore("unused_signal")
 signal swung(item_id: StringName)
+@warning_ignore("unused_signal")
 signal target_hit(target: Node, damage: float, item_id: StringName)
+## Grilletto premuto con il caricatore vuoto (il clic a vuoto).
+@warning_ignore("unused_signal")
+signal dry_fired(item_id: StringName)
+## Comincia una ricarica.
+@warning_ignore("unused_signal")
+signal reloading(item_id: StringName)
+## Una granata lanciata.
+@warning_ignore("unused_signal")
+signal thrown(item_id: StringName)
 ## Cambia qualcosa che l'HUD mostra (oggetto in mano, colpi, ricarica): lo ascolta ui/hud.gd.
 signal hud_changed
 
@@ -26,7 +44,10 @@ var poses := {
 	&"attrezzo": Transform3D(Basis.from_euler(Vector3(-0.9, 0.15, -0.25)), Vector3(0.3, -0.32, -0.5)),
 	&"arma_bianca": Transform3D(Basis.from_euler(Vector3(-0.9, 0.15, -0.25)), Vector3(0.3, -0.32, -0.5)),
 	&"arma_da_fuoco": Transform3D(Basis(), Vector3(0.16, -0.17, -0.38)),
+	&"esplosivo": Transform3D(Basis.from_euler(Vector3(0.1, 0.3, 0.0)), Vector3(0.2, -0.2, -0.42)),
 }
+## Fin dove (+Z, verso chi guarda) può arrivare il calcio di un'arma lunga in mano.
+const LONG_GUN_BACK := 0.12
 ## Posa dell'oggetto nella mano secondaria (a sinistra).
 var off_hand_pose := Transform3D(Basis.from_euler(Vector3(0.2, -0.4, 0.0)), Vector3(-0.24, -0.22, -0.45))
 
@@ -48,10 +69,12 @@ var _item: ItemInstance
 var _camera: Camera3D
 var _effects := HandsEffects.new()
 var _off_view: Node3D
+var _weapons: HandsWeapons
 
 
 func _ready() -> void:
 	_rng.randomize()
+	_weapons = HandsWeapons.new(self)
 	_camera = get_parent() as Camera3D
 	var n := get_parent()
 	while n != null and not (n is Character):
@@ -62,6 +85,7 @@ func _ready() -> void:
 		_character.equipment_changed.connect(_on_equipment_changed)
 		_character.picked_up.connect(_on_picked_up)
 	_ensure_action(&"attack", _mouse(MOUSE_BUTTON_LEFT))
+	_ensure_action(&"aim", _mouse(MOUSE_BUTTON_RIGHT))
 	_ensure_action(&"reload", _key(KEY_R))
 	_ensure_action(&"next_item", _key(KEY_Q))
 	for i in Hotbar.SIZE:
@@ -80,10 +104,14 @@ func _process(delta: float) -> void:
 		firearm.tick(delta)
 		if was_reloading != firearm.is_reloading() or was_reloading:
 			_refresh_hud()
+	_weapons.tick(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if event is InputEventMouseMotion:
+		_weapons.on_mouse_motion((event as InputEventMouseMotion).relative)
 		return
 	if event.is_action_pressed(&"attack"):
 		use()
@@ -118,8 +146,14 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 	sample.queue_free()
 	if model == null:
 		return
-	_view = HandsEffects.make_view("Impugnato", poses.get(category, poses[&"cibo"]), model)
-	add_child(_view)
+	var pose: Transform3D = poses.get(category, poses[&"cibo"])
+	if category == &"arma_da_fuoco":
+		# le armi lunghe (fucili, lanciamissili) un po' più avanti: il calcio resta appena
+		# fuori dalla vista invece di riempire mezzo schermo
+		pose.origin.z -= maxf(0.0, HandsEffects.find_back(model) - LONG_GUN_BACK)
+	_view = HandsEffects.make_view("Impugnato", pose, model)
+	_view.set_meta(&"posa", _view.transform)
+	_weapons.rig.add_child(_view)
 	weapon = WeaponData.for_item(item_id)
 	firearm = null
 	if weapon != null and weapon.is_firearm():
@@ -230,7 +264,7 @@ static func _scene_path(item: ItemInstance) -> String:
 static func _category_of(def: ItemDefinition) -> StringName:
 	if def == null:
 		return &"attrezzo"
-	for tag: StringName in [&"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo"]:
+	for tag: StringName in [&"esplosivo", &"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo"]:
 		if def.has_tag(tag):
 			return tag
 	return &"attrezzo"
@@ -244,80 +278,17 @@ func use() -> void:
 		_punch()
 		return
 	if firearm != null:
-		_shoot()
+		_weapons.trigger()
+	elif weapon != null and weapon.is_thrown():
+		_weapons.throw()
 	elif weapon != null:
-		_swing()
+		_weapons.swing()
 	elif category == &"cibo":
 		_eat()
 
 
 func reload() -> void:
-	if firearm == null:
-		return
-	if firearm.reserve <= 0:
-		_open_ammo_box()
-	if firearm.start_reload():
-		_refresh_hud()
-		var t := create_tween()
-		t.tween_property(_view, "rotation:x", -0.8, 0.25)
-		t.tween_interval(maxf(0.0, weapon.reload_time - 0.5))
-		t.tween_property(_view, "rotation:x", 0.0, 0.25)
-
-
-## Se nell'inventario c'è una scatola di munizioni giuste, la apre: i colpi vanno nella scorta.
-func _open_ammo_box() -> void:
-	if _character == null or weapon.ammo_id == &"":
-		return
-	var box := _character.inventory.find(weapon.ammo_id)
-	if box == null:
-		return
-	var rounds := 10
-	var path := _scene_path(box)
-	if path != "":
-		var sample := (load(path) as PackedScene).instantiate()
-		rounds = int(sample.get_meta(&"munizioni", rounds))
-		sample.free()
-	# la scatola si apre e sparisce: nella sua storia resta "consumato"
-	if Inventory.consume(box, _character.inventory, _character.character_id, _character.game_hour()):
-		firearm.add_ammo(rounds)
-
-
-func _shoot() -> void:
-	if firearm.magazine <= 0 and not firearm.is_reloading():
-		reload()
-		return
-	var dirs := firearm.fire(_rng)
-	if dirs.is_empty():
-		return
-	var origin := _camera.global_position
-	for d in dirs:
-		var dir := (_camera.global_basis * d).normalized()
-		var hit := _ray(origin, origin + dir * weapon.range_m)
-		if not hit.is_empty():
-			_apply_hit(hit, dir, weapon.damage, weapon.impulse)
-	_effects.flash(_view, _muzzle, get_tree())
-	_recoil()
-	shot_fired.emit(origin, item_id)
-	# TODO(milestone 3): far sentire lo sparo agli NPC (percezione). Il suono lo fa l'autoload Audio.
-	_refresh_hud()
-
-
-func _swing() -> void:
-	_busy = weapon.fire_interval
-	swung.emit(item_id)
-	var rest := _view.transform
-	var t := create_tween()
-	t.tween_property(_view, "rotation", rest.basis.get_euler() + Vector3(-1.0, 0.6, 0.3), 0.12)
-	t.tween_callback(_melee_hit)
-	t.tween_property(_view, "transform", rest, weapon.fire_interval * 0.6)
-
-
-func _melee_hit() -> void:
-	var origin := _camera.global_position
-	var dir := -_camera.global_basis.z
-	var hit := _ray(origin, origin + dir * weapon.reach)
-	if not hit.is_empty():
-		_apply_hit(hit, dir, weapon.damage, weapon.impulse)
+	_weapons.reload()
 
 
 ## A mani vuote: un pugno (le regole sono in Character.punch / CombatRules).
@@ -362,35 +333,66 @@ func _finish_eating() -> void:
 
 
 # --- colpi -------------------------------------------------------------------------------------
-func _ray(from: Vector3, to: Vector3) -> Dictionary:
+func ray(from: Vector3, to: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	if _character != null:
 		query.exclude = [_character.get_rid()]
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
-func _apply_hit(hit: Dictionary, dir: Vector3, damage: float, impulse: float) -> void:
-	var target: Node = hit.collider
-	if target.has_method("take_hit"):
-		# a un personaggio: danno, reazioni e voci in paese (Character.take_hit → WorldState.report_hit)
-		target.take_hit(damage, hit.position, dir, item_id, _character.character_id if _character != null else AgentState.PLAYER_ID)
-	if target is RigidBody3D:
-		var body := target as RigidBody3D
-		body.apply_impulse(dir * impulse, hit.position - body.global_position)
-	target_hit.emit(target, damage, item_id)
-	_effects.mark(hit, get_tree().current_scene)
+## La vista trema (un'esplosione vicina, la chiama Explosion): `amount` 0..1.
+func shake(amount: float) -> void:
+	_weapons.shake(amount)
 
 
-func _recoil() -> void:
-	var rest: Transform3D = poses[&"arma_da_fuoco"]
-	var kick := deg_to_rad(weapon.recoil_deg)
-	var t := create_tween()
-	t.tween_property(_view, "transform", Transform3D(Basis.from_euler(Vector3(kick * 2.0, 0, 0)), rest.origin + Vector3(0, 0.02, 0.06)), 0.04)
-	t.tween_property(_view, "transform", rest, 0.18)
-	# la vista si alza un po' a ogni colpo: tocca a chi gioca riportarla giù
-	var head := _camera.get_parent() as Node3D
-	if head != null:
-		head.rotation.x = clampf(head.rotation.x + kick * 0.5, deg_to_rad(-85.0), deg_to_rad(85.0))
+# --- per l'aiutante HandsWeapons ----------------------------------------------------------------
+func character() -> Character:
+	return _character
+
+
+func camera() -> Camera3D:
+	return _camera
+
+
+## Il modello impugnato davanti alla camera (null a mani vuote).
+func view() -> Node3D:
+	return _view
+
+
+func muzzle() -> Vector3:
+	return _muzzle
+
+
+func rng() -> RandomNumberGenerator:
+	return _rng
+
+
+func effects() -> HandsEffects:
+	return _effects
+
+
+func held_item() -> ItemInstance:
+	return _item
+
+
+func set_busy(seconds: float) -> void:
+	_busy = seconds
+
+
+func scene_path_of(item: ItemInstance) -> String:
+	return _scene_path(item)
+
+
+func shooter_id() -> StringName:
+	return _character.character_id if _character != null else AgentState.PLAYER_ID
+
+
+func controls_locked() -> bool:
+	return _character != null and _character.has_method(&"controls_locked") and _character.call(&"controls_locked")
+
+
+func refresh_hud() -> void:
+	hud_changed.emit()
 
 
 # --- interfaccia (la barra rapida e i colpi li disegna ui/hud.gd) ---------------------------

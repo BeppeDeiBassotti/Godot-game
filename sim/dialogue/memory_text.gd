@@ -55,6 +55,10 @@ const VERBS := {
 	&"came_armed": "{s} gira con un'arma in mano{luogo}",
 	&"hit": "{s} ha messo le mani addosso a {o}{luogo}",
 	&"knocked_out": "{s} ha pestato {o} fino a lasciarlo a terra{luogo}",
+	&"shots_fired": "{s} ha sparato in paese{luogo}",
+	&"blew_up": "{s} ha fatto saltare qualcosa: un botto da far tremare i vetri{luogo}",
+	&"hurt_animal": "{s} ha ferito una bestia di {o}{luogo}",
+	&"killed_animal": "{s} ha ammazzato una bestia di {o}{luogo}",
 }
 
 

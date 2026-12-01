@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/items/weapon_data.gd" id="1_arma"]
+
+[resource]
+script = ExtResource("1_arma")
+item_id = &"ak47"
+kind = &"fuoco"
+damage = 24.0
+fire_interval = 0.1
+impulse = 4.0
+noise_radius = 110.0
+magazine_size = 30
+reload_time = 2.3
+pellets = 1
+spread_deg = 3.0
+range_m = 150.0
+ammo_id = &"scatola_7_62"
+start_reserve = 60
+recoil_deg = 1.8
+automatic = true
+aim_fov = 55.0
+aim_spread_factor = 0.35
+move_spread_deg = 3.0
+scope = false

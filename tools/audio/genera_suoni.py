@@ -289,6 +289,90 @@ def fendente() -> np.ndarray:
 	return fade(bandpass(noise(d), 500, 400 + 3000 * np.sin(np.pi * t / d)) * np.sin(np.pi * t / d) ** 2)
 
 
+def sparo_raffica() -> np.ndarray:
+	"""Un colpo dell'AK-47: secco e corto, perché in raffica si sovrappongono."""
+	d = 0.55
+	x = lowpass(noise(d), 5000) * env_ad(d, 0.0003, 22)
+	x += np.sin(2 * np.pi * 95 * t_axis(d)) * env_ad(d, 0.0003, 16) * 1.0
+	echo = np.zeros_like(x)
+	place(echo, lowpass(x, 800) * 0.2, 0.22)
+	return fade(x + echo, 0.0003, 0.05)
+
+
+def sparo_cecchino() -> np.ndarray:
+	"""Il fucile da cecchino: uno schiocco forte e l'eco lunga della valle."""
+	d = 2.4
+	x = lowpass(noise(d), 3800) * env_ad(d, 0.0003, 11)
+	x += np.sin(2 * np.pi * 48 * t_axis(d)) * env_ad(d, 0.0003, 5) * 1.4
+	echo = np.zeros_like(x)
+	place(echo, lowpass(x, 700) * 0.35, 0.45)
+	place(echo, lowpass(x, 500) * 0.2, 1.0)
+	place(echo, lowpass(x, 400) * 0.1, 1.6)
+	return fade(x + echo, 0.0003, 0.2)
+
+
+def sparo_razzo() -> np.ndarray:
+	"""Partenza del razzo: tonfo e soffio che si allontana."""
+	d = 1.3
+	t = t_axis(d)
+	x = lowpass(noise(d), 600) * env_ad(d, 0.001, 18) * 1.4
+	x += bandpass(noise(d), 300, 2500) * np.exp(-t * 2.2) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t))
+	return fade(x, 0.001, 0.2)
+
+
+def esplosione() -> np.ndarray:
+	"""Un botto profondo con il rimbombo che rotola tra le montagne."""
+	d = 3.2
+	t = t_axis(d)
+	x = lowpass(noise(d), 1800) * env_ad(d, 0.002, 6) * 1.2
+	x += lowpass(noise(d), 160) * np.exp(-t * 1.3) * 2.5
+	x += np.sin(2 * np.pi * (38 - 10 * t / d) * t) * env_ad(d, 0.002, 3) * 1.2
+	echo = np.zeros_like(x)
+	place(echo, lowpass(x, 300) * 0.3, 0.6)
+	place(echo, lowpass(x, 250) * 0.15, 1.4)
+	return fade(x + echo, 0.002, 0.4)
+
+
+def tintinnio(freq: float, d: float = 0.25) -> np.ndarray:
+	t = t_axis(d)
+	x = (np.sin(2 * np.pi * freq * t) + 0.5 * np.sin(2 * np.pi * freq * 2.7 * t)) * np.exp(-t * 22)
+	return fade(x + highpass(noise(d), 4000) * np.exp(-t * 60) * 0.5)
+
+
+def granata_lancio() -> np.ndarray:
+	"""La sicura che salta (tintinnio) e il soffio del lancio."""
+	d = 0.7
+	x = np.zeros(int(d * SR))
+	place(x, tintinnio(2400, 0.2) * 0.7, 0.0)
+	place(x, fendente() * 0.8, 0.3)
+	return fade(x)
+
+
+def a_vuoto() -> np.ndarray:
+	d = 0.08
+	t = t_axis(d)
+	return fade(highpass(noise(d), 2000) * np.exp(-t * 120) + np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 90) * 0.4)
+
+
+def ricarica() -> np.ndarray:
+	"""Caricatore fuori, caricatore dentro, carrello."""
+	d = 1.1
+	x = np.zeros(int(d * SR))
+	for at, f in ((0.0, 900), (0.45, 700), (0.8, 1300), (0.88, 1100)):
+		place(x, a_vuoto() * 0.9, at)
+		place(x, tintinnio(f, 0.12) * 0.4, at)
+	return fade(x)
+
+
+def fendente_lama(ring: float) -> np.ndarray:
+	"""Un fendente di lama lunga: il fischio e un filo di metallo che vibra."""
+	d = 0.4
+	t = t_axis(d)
+	x = bandpass(noise(d), 800, 900 + 4000 * np.sin(np.pi * t / d)) * np.sin(np.pi * t / d) ** 2
+	x += np.sin(2 * np.pi * ring * t) * np.sin(np.pi * t / d) ** 3 * 0.15
+	return fade(x)
+
+
 def colpo() -> np.ndarray:
 	d = 0.2
 	x = lowpass(noise(d), 1200) * env_ad(d, 0.0005, 40)
@@ -404,6 +488,18 @@ def main() -> None:
 	save("maiale", maiale(), 0.7)
 	save("gatto", gatto(), 0.7)
 	save("cinghiale", cinghiale(), 0.8)
+	print("Armi:")
+	save("sparo_ak47", sparo_raffica(), 0.9)
+	save("sparo_fucile_cecchino", sparo_cecchino(), 0.95)
+	save("sparo_lanciamissili", sparo_razzo(), 0.9)
+	save("esplosione", esplosione(), 0.98)
+	save("granata_lancio", granata_lancio(), 0.6)
+	save("granata_rimbalzo", tintinnio(1500, 0.18), 0.5)
+	save("a_vuoto", a_vuoto(), 0.5)
+	save("ricarica", ricarica(), 0.55)
+	save("fendente_machete", fendente_lama(2200), 0.6)
+	save("fendente_katana", fendente_lama(3100), 0.6)
+	save("fendente_spada", fendente_lama(1700), 0.65)
 
 
 if __name__ == "__main__":

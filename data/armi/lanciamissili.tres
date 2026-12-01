@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/items/weapon_data.gd" id="1_arma"]
+
+[resource]
+script = ExtResource("1_arma")
+item_id = &"lanciamissili"
+kind = &"fuoco"
+damage = 0.0
+fire_interval = 1.0
+impulse = 0.0
+noise_radius = 250.0
+magazine_size = 1
+reload_time = 3.2
+pellets = 1
+spread_deg = 1.5
+range_m = 300.0
+ammo_id = &"razzo"
+start_reserve = 2
+recoil_deg = 7.0
+automatic = false
+aim_fov = 50.0
+aim_spread_factor = 0.3
+move_spread_deg = 3.0
+scope = false
+projectile = &"razzo"
+projectile_speed = 38.0
+blast_radius = 6.5
+blast_damage = 170.0
