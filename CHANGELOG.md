@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Correzioni 0.1 (fix 0.1)
+- Niente più cespugli sospesi a mezz'aria: un arbusto ai piedi di un albero si appoggiava in cima al tronco invisibile (alto 4 m) invece che sul terreno; erano 37 su 7000 (PR #85).
+- Stare fuori dalla finestra di una casa, sotto la gronda, non conta più come "entrato in casa" (Giulia ti scopriva in casa sua): al chiuso ora vuol dire tetto sopra e muri attorno, non solo tetto sopra (PR #85).
+- E parla con l'NPC che hai davanti anche se è seduto (gli NPC seduti non avevano collisione), dietro un tavolo o un bancone o se il mirino lo sfiora appena (PR #85).
+- Un NPC a terra dopo una rissa non si può più "parlare": il mirino dice "E: deruba" e si frugano le sue tasche anche in piedi, senza farsi scoprire; quando si riprende e vede che gli manca qualcosa pensa a chi l'ha steso (PR #85).
+
 ### Mondo
 - Sentieri che si salgono a piedi: i tornanti arrivavano al 100% di pendenza e si passava solo saltando; ora nessun tratto supera il 30% (la quota si spalma sui tratti vicini). Il bordo rialzato di strade e sentieri ha una rampetta invisibile e non fa più da gradino, il secondo sentiero del versante ovest si innesta nel primo invece di corrergli accanto a un'altra quota, e lo steccato del pascolo ha un varco dove passa il sentiero. Provato camminando dall'inizio alla cima di ogni sentiero senza saltare (PR #82).
 
