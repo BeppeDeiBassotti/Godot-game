@@ -14,3 +14,4 @@ reach = 2.4
 sweep_deg = 0.0
 windup = 0.12
 edged = true
+block = 0.7

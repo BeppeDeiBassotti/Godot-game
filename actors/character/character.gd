@@ -20,6 +20,9 @@ signal equipment_changed(slot: StringName, item: ItemInstance)
 ## Ha incassato un colpo (`down` = è finito a terra, svenuto). Vedi CharacterCombat.
 @warning_ignore("unused_signal")
 signal got_hit(attacker_id: StringName, damage: float, down: bool)
+## Ha parato un colpo di `attacker_id` (perfect = a tempo: l'altro resta scoperto).
+@warning_ignore("unused_signal")
+signal blocked(perfect: bool, attacker_id: StringName)
 ## Esito di un gesto su una serratura, da mostrare a schermo (solo il giocatore lo usa).
 @warning_ignore("unused_signal")
 signal lock_message(text: String)
@@ -72,6 +75,8 @@ var activity_prop: StringName = &""
 var resistance: ZombieData
 ## Non resta moribondo: a salute zero con un'arma che uccide muore subito (zombie).
 var dies_at_once := false
+## Non si stanca: niente fiato da spendere (gli zombie).
+var tireless := false
 ## Le particelle dei colpi a segno su di lui (PixelFx.PRESETS).
 var blood_fx: StringName = &"sangue"
 ## Seduto su un posto (Seat): fermo, senza collisione né gravità (vedi Npc._sit()).
@@ -148,7 +153,9 @@ func _physics_process(delta: float) -> void:
 	var down := _combat.is_knocked_out()
 	if is_busy() or down:
 		dir = Vector3.ZERO
-	var target := dir * current_speed()
+	var speed := current_speed()
+	_combat.breathe(delta, dir.length() > 0.1 and speed >= sprint_speed and on_floor)
+	var target := dir * speed
 	var accel := acceleration if dir.length() > 0.01 else braking
 	if not on_floor:
 		accel *= air_control
@@ -307,7 +314,9 @@ func horizontal_speed() -> float:
 func current_speed() -> float:
 	if is_crouching:
 		return crouch_speed
-	if wants_sprint:
+	if _combat.blocking:
+		return walk_speed * BlockRules.GUARD_MOVE
+	if wants_sprint and _combat.may_sprint():
 		return sprint_speed
 	return walk_speed
 
@@ -338,6 +347,42 @@ func strike(origin: Vector3, dir: Vector3, weapon: WeaponData, only: Node = null
 
 func can_punch() -> bool:
 	return _combat.can_punch()
+
+
+## Guardia (BlockRules): alzarla, saperlo, restare scoperti, il fiato. Stanno in CharacterCombat.
+func set_blocking(on: bool) -> void:
+	_combat.set_blocking(on)
+
+
+func is_blocking() -> bool:
+	return _combat.blocking
+
+
+func stagger(seconds: float) -> void:
+	_combat.stagger(seconds)
+
+
+func is_staggered() -> bool:
+	return _combat.is_staggered()
+
+
+## Sta caricando un colpo che arriva tra `seconds`: chi lo guarda può parare.
+func announce_swing(seconds: float) -> void:
+	_combat.announce_swing(seconds)
+
+
+## Secondi al colpo che sta caricando (−1 = niente).
+func swing_coming() -> float:
+	return _combat.swing_coming
+
+
+## Spende il fiato di un fendente (null = pugno); false = era già senza fiato.
+func spend_swing(weapon: WeaponData) -> bool:
+	return _combat.spend_swing(weapon)
+
+
+func stamina() -> float:
+	return _combat.stamina()
 
 
 ## Unica porta dei colpi su un personaggio (R6): armi del giocatore, pugni, animali.

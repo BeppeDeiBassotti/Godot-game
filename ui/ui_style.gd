@@ -12,6 +12,7 @@ const PANEL := Color(0.07, 0.08, 0.09, 0.84)
 const CELL := Color(0.16, 0.16, 0.18, 0.88)
 const EDGE := Color(0.85, 0.82, 0.74, 0.14)
 const HEALTH := Color(0.72, 0.35, 0.29)
+const STAMINA := Color(0.82, 0.74, 0.46)
 const WEAR := Color(0.56, 0.69, 0.48)
 const WEIGHT := Color(0.66, 0.61, 0.45)
 

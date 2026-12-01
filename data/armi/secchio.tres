@@ -13,3 +13,4 @@ head_factor = 2.0
 reach = 1.5
 sweep_deg = 0.0
 windup = 0.12
+block = 0.4

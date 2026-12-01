@@ -44,6 +44,7 @@ func _ready() -> void:
 	agent.condition.health = data.health
 	resistance = data
 	dies_at_once = true
+	tireless = true
 	blood_fx = &"sangue_zombie"
 	walk_speed = data.walk_speed
 	sprint_speed = data.run_speed

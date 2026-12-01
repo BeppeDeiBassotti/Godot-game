@@ -312,6 +312,11 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, ARMS_REST),
 		_pose(0.1, ARMS_REST, {J_SPINE: Vector3(16, 0, 0), J_HEAD: Vector3(14, 0, 0), J_SH_L: Vector3(20, 0, -30), J_SH_R: Vector3(20, 0, 30)}),
 		_pose(0.35, ARMS_REST)]},
+	# guardia alzata (BlockRules): braccia davanti al viso, l'arma di traverso
+	&"parare": {"length": 1.2, "loop": true, "keys": [
+		_pose(0.0, GUARD, {J_SPINE: Vector3(-8, 0, 0), J_SH_R: Vector3(105, 0, -30), J_EL_R: Vector3(95, 0, 0), J_SH_L: Vector3(95, 0, 20), J_EL_L: Vector3(120, 0, 0), J_HEAD: Vector3(8, 0, 0)}),
+		_pose(0.6, GUARD, {J_SPINE: Vector3(-10, 0, 0), J_SH_R: Vector3(108, 0, -30), J_EL_R: Vector3(95, 0, 0), J_SH_L: Vector3(98, 0, 20), J_EL_L: Vector3(120, 0, 0), J_HEAD: Vector3(10, 0, 0)}),
+		_pose(1.2, GUARD, {J_SPINE: Vector3(-8, 0, 0), J_SH_R: Vector3(105, 0, -30), J_EL_R: Vector3(95, 0, 0), J_SH_L: Vector3(95, 0, 20), J_EL_L: Vector3(120, 0, 0), J_HEAD: Vector3(8, 0, 0)})]},
 	&"a_terra": {"length": 4.0, "loop": true, "keys": [
 		_pose(0.0, KNOCKED_DOWN), _pose(2.0, KNOCKED_DOWN, {J_HEAD: Vector3(-8, 34, 0)}), _pose(4.0, KNOCKED_DOWN)]},
 	&"guardarsi_intorno": {"length": 6.0, "loop": true, "keys": [

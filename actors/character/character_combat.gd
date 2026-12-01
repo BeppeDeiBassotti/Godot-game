@@ -8,6 +8,14 @@ extends RefCounted
 
 var _body: Character
 var _left := 0.0  # secondi prima del prossimo pugno
+## Guardia alzata (BlockRules): il giocatore col tasto destro, un NPC che vede arrivare il colpo.
+var blocking := false
+## Secondi al colpo che sta caricando (−1 = niente): lo guarda chi deve parare.
+var swing_coming := -1.0
+var _clock := 0.0      # secondi reali, per la parata a tempo
+var _raised_at := 0.0
+var _staggered := 0.0  # secondi scoperto dopo una parata a tempo dell'altro
+var _winded := false
 
 
 func _init(body: Character) -> void:
@@ -15,11 +23,76 @@ func _init(body: Character) -> void:
 
 
 func tick(delta: float) -> void:
+	_clock += delta
 	_left = maxf(0.0, _left - delta)
+	_staggered = maxf(0.0, _staggered - delta)
+	swing_coming = maxf(-1.0, swing_coming - delta) if swing_coming >= 0.0 else -1.0
+	if blocking and is_knocked_out():
+		blocking = false
 
 
 func can_punch() -> bool:
-	return _left <= 0.0 and not is_knocked_out() and not _body.seated
+	return _left <= 0.0 and _staggered <= 0.0 and not is_knocked_out() and not _body.seated
+
+
+# --- guardia e fiato ---------------------------------------------------------------------------
+## Alza o abbassa la guardia. La parata a tempo conta da quando si alza.
+func set_blocking(on: bool) -> void:
+	if on and (is_knocked_out() or _body.seated or _staggered > 0.0):
+		on = false
+	if on and not blocking:
+		_raised_at = _clock
+	blocking = on
+
+
+## Resta scoperto per `seconds`: niente colpi e niente guardia (parata a tempo subita).
+func stagger(seconds: float) -> void:
+	_staggered = maxf(_staggered, seconds)
+	blocking = false
+	swing_coming = -1.0
+	if _body.model != null:
+		_body.model.play_action(&"colpito")
+
+
+func is_staggered() -> bool:
+	return _staggered > 0.0
+
+
+## Dice che sta caricando un colpo che arriva tra `seconds` (chi guarda può parare).
+func announce_swing(seconds: float) -> void:
+	swing_coming = maxf(seconds, 0.0)
+
+
+## Spende il fiato di un fendente con `weapon` (null = pugno): false = era già senza
+## fiato (il colpo parte più piano, BlockRules.TIRED_WINDUP).
+func spend_swing(weapon: WeaponData) -> bool:
+	return _spend(BlockRules.swing_cost(weapon))
+
+
+func stamina() -> float:
+	return BlockRules.STAMINA_MAX if _body.agent == null or _body.tireless else _body.agent.condition.stamina
+
+
+## Può correre? Senza fiato no, finché non riprende un po' (BlockRules.winded_after).
+func may_sprint() -> bool:
+	return not blocking and not _winded
+
+
+## Il fiato di questo passo: correndo cala, fermo o camminando torna.
+func breathe(delta: float, sprinting: bool) -> void:
+	if _body.agent == null or _body.tireless:
+		return
+	var cond := _body.agent.condition
+	cond.breathe(delta, sprinting)
+	_winded = BlockRules.winded_after(cond.stamina, _winded)
+
+
+func _spend(amount: float) -> bool:
+	if _body.agent == null or _body.tireless:
+		return true
+	var enough := _body.agent.condition.spend_stamina(amount)
+	_winded = BlockRules.winded_after(_body.agent.condition.stamina, _winded)
+	return enough
 
 
 ## Un pugno da `origin` verso `dir` (spazio del mondo): colpisce il primo corpo entro
@@ -37,6 +110,8 @@ func strike(origin: Vector3, dir: Vector3, weapon: WeaponData, only: Node = null
 		return null
 	var armed := weapon != null and not weapon.is_firearm() and not weapon.is_thrown()
 	_left = weapon.fire_interval if armed else CombatRules.PUNCH_INTERVAL
+	swing_coming = -1.0
+	_spend(BlockRules.swing_cost(weapon if armed else null))
 	_body.play_sound(&"fendente")  # l'animazione la sceglie chi tira (mani in prima persona, NpcFight)
 	if not _body.is_inside_tree():
 		return null
@@ -75,6 +150,10 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	var blast := weapon != null and weapon.explodes()
 	var amount := CombatRules.blast_damage(damage) if blast else CombatRules.damage_for(item_id, zone, damage, weapon.head_factor if weapon != null else -1.0)
 	amount *= CombatRules.resist_factor(weapon, _body.resistance)
+	var guard := _guard(weapon, dir, amount, attacker_id)
+	if guard <= 0.0:
+		return  # parato a tempo: niente danno, e chi colpiva resta scoperto
+	amount *= guard
 	var is_player := _body.character_id == AgentState.PLAYER_ID
 	# lame, armi da fuoco ed esplosioni possono uccidere; il giocatore non resta
 	# moribondo: muore subito e si risveglia malconcio (ui/condition_overlay.gd)
@@ -94,6 +173,54 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 		var gun := weapon != null and (weapon.is_firearm() or weapon.explodes())
 		WorldState.report_hit(attacker_id, _body.character_id, outcome, gun, WorldState.place_at(_body.global_position, 6.0))
 	_body.got_hit.emit(attacker_id, amount, down)
+
+
+## La guardia davanti a un colpo: quanto danno passa (0..1). Misura l'angolo tra dove
+## guarda e da dove arriva il colpo; il resto lo decide BlockRules.result().
+func _guard(weapon: WeaponData, dir: Vector3, amount: float, attacker_id: StringName) -> float:
+	if not blocking or not BlockRules.blockable(weapon):
+		return 1.0
+	var forward := -_body.global_basis.z
+	var from := -dir
+	forward.y = 0.0
+	from.y = 0.0
+	if forward.length() < 0.01 or from.length() < 0.01:
+		return 1.0
+	var angle := rad_to_deg(forward.normalized().angle_to(from.normalized()))
+	var r := BlockRules.result(held_melee(), weapon, angle, _clock - _raised_at, stamina(), amount)
+	var factor: float = r["factor"]
+	if factor >= 1.0:
+		return 1.0
+	_spend(float(r["cost"]))
+	var perfect: bool = r["perfect"]
+	if bool(r["broken"]):
+		blocking = false  # senza fiato la guardia salta
+	_body.play_sound(&"parata_perfetta" if perfect else &"parata")
+	if _body.is_inside_tree():
+		var chest := _body.global_position + Vector3.UP * _body.stand_height * 0.7 + forward.normalized() * 0.45
+		PixelFx.burst(_body.get_tree().current_scene, chest, forward.normalized() + Vector3.UP * 0.3, &"scintille")
+		if perfect:
+			var attacker := _find(attacker_id)
+			if attacker != null:
+				attacker.stagger(BlockRules.STAGGER_SECONDS)
+	_body.blocked.emit(perfect, attacker_id)
+	return factor
+
+
+## L'arma da corpo a corpo in mano (para secondo WeaponData.block), o null.
+func held_melee() -> WeaponData:
+	var item := _body.equipped
+	var w := WeaponData.for_item(item.item_id) if item != null else null
+	return w if w != null and not w.is_firearm() and not w.is_thrown() else null
+
+
+func _find(id: StringName) -> Character:
+	if id == &"":
+		return null
+	for n in _body.get_tree().get_nodes_in_group(&"character"):
+		if n is Character and (n as Character).character_id == id:
+			return n
+	return null
 
 
 ## A terra (svenuto, moribondo o morto): non si muove (l'animazione la sceglie chi muove il corpo).

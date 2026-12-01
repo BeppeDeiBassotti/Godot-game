@@ -31,3 +31,9 @@ func test_much_tougher_against_firearms() -> void:
 	assert_true(_hits_to_kill(&"fucile_cecchino", CombatRules.Zone.HEAD, z) <= 2, "il cecchino alla testa resta il re")
 	var person := 100.0 / CombatRules.damage_for(&"pistola", CombatRules.Zone.TORSO, gun.damage)
 	assert_true(_hits_to_kill(&"pistola", CombatRules.Zone.TORSO, z) > person * 4.0, "molto più dura di una persona")
+
+
+func test_zombie_ids_are_recognised() -> void:
+	var d := ZombieData.load_default()
+	assert_true(ZombieData.is_zombie_id(d.body_id(3)), "zombie_3 è uno zombie")
+	assert_false(ZombieData.is_zombie_id(&"ernesto"), "Ernesto no")

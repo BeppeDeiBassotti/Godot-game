@@ -36,5 +36,15 @@ static func load_default() -> ZombieData:
 	return load("res://data/zombie/zombie.tres") as ZombieData
 
 
+## L'id di un corpo zombie: quello del tipo più un numero (zombie_3).
+func body_id(n: int) -> StringName:
+	return StringName("%s_%d" % [id, n])
+
+
+## Questo id è di uno zombie? (chi ti ha ucciso, nell'overlay: il corpo può non esserci più)
+static func is_zombie_id(who: StringName) -> bool:
+	return String(who).begins_with(String(load_default().id) + "_") or who == load_default().id
+
+
 func attack() -> WeaponData:
 	return WeaponData.for_item(attack_id)

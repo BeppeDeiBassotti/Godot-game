@@ -38,6 +38,8 @@ const PROJECTILE_GRENADE := &"granata"
 ## Ha il filo o la punta (coltello, accetta, katana): può uccidere, mentre bastoni e
 ## attrezzi senza lama lasciano solo a terra (CombatRules.is_lethal).
 @export var edged := false
+## Quanto para tenendola davanti (0..1, BlockRules): una spada molto, un coltello poco.
+@export var block := 0.6
 
 @export_group("Arma da fuoco")
 @export var magazine_size := 0

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## L'HUD in gioco, sobrio come chiede docs/STILE.md:
 ## - in basso al centro la barra rapida (tasti 1–6, sim/inventory/hotbar.gd) con
 ##   icone, quantità e colpi, più la mano sinistra e lo zaino;
-## - sopra la barra la salute, solo quando si è feriti, e per un attimo il nome
+## - sopra la barra la salute, solo quando si è feriti, il fiato quando non è pieno, e per un attimo il nome
 ##   dell'oggetto appena preso in mano con i tasti per usarlo;
 ## - a sinistra gli avvisi brevi ("+ Porcino"), che svaniscono;
 ## - in alto a destra data, ora e tempo.
@@ -22,6 +22,8 @@ var _off_cell: ItemCell
 var _back_cell: ItemCell
 var _health_row: Control
 var _health: ProgressBar
+var _stamina_row: Control
+var _stamina: ProgressBar
 var _name_label: Label
 var _name_left := 0.0
 var _toasts: VBoxContainer
@@ -74,6 +76,19 @@ func _build() -> void:
 	_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_health_row.add_child(_health)
 	bottom.add_child(_health_row)
+
+	# fiato: solo quando non è pieno (correre, colpire, parare)
+	_stamina_row = HBoxContainer.new()
+	_stamina_row.add_theme_constant_override("separation", 8)
+	_stamina_row.custom_minimum_size = Vector2(360, 0)
+	_stamina_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_stamina_row.add_child(UiStyle.label("fiato", 11, UiStyle.TEXT_DIM))
+	_stamina = UiStyle.bar(UiStyle.STAMINA, 4.0)
+	_stamina.max_value = BlockRules.STAMINA_MAX
+	_stamina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_stamina.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_stamina_row.add_child(_stamina)
+	bottom.add_child(_stamina_row)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -138,6 +153,11 @@ func _process(delta: float) -> void:
 	var health := _player.agent.condition.health
 	_health_row.visible = health < 99.5
 	_health.value = health
+	var breath := _player.stamina()
+	_stamina_row.visible = breath < BlockRules.STAMINA_MAX - 0.5
+	_stamina.value = breath
+	# senza fiato la barra si fa rossiccia: non si corre finché non torna
+	_stamina.modulate = UiStyle.WARNING if breath < BlockRules.SPRINT_FROM else Color.WHITE
 	_name_left = maxf(0.0, _name_left - delta)
 	_name_label.modulate.a = clampf(_name_left / 0.5, 0.0, 1.0)
 	var t := GameClock.time

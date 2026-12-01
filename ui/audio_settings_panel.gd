@@ -76,11 +76,11 @@ func _ready() -> void:
 ## Tutti i tasti del gioco, per gruppi: la pagina "Comandi". Un comando nuovo va aggiunto qui.
 const KEYS := [
 	["Muoversi", [
-		["W A S D", "camminare"], ["Mouse", "guardarsi intorno"], ["Maiusc", "correre"],
+		["W A S D", "camminare"], ["Mouse", "guardarsi intorno"], ["Maiusc", "correre (finché c'è fiato)"],
 		["Ctrl", "accovacciarsi (anche per non farsi vedere)"], ["Spazio", "saltare"]]],
 	["Mani e oggetti", [
 		["E", "raccogliere, parlare, aprire, usare"], ["Clic sinistro", "usare l'oggetto in mano: colpire, sparare (tenendo premuto l'AK-47 spara a raffica), lanciare la granata, mangiare; a mani vuote un pugno"],
-		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale)"],
+		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale); con una lama, un attrezzo o a mani nude alzare la guardia (alzata all'ultimo para tutto e lascia scoperto chi colpiva)"],
 		["1 – 6", "prendere in mano l'oggetto della barra rapida (di nuovo: mani vuote)"],
 		["Rotellina / Q", "oggetto successivo della barra"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
 	["Case e persone", [
