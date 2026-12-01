@@ -54,6 +54,8 @@ var pending_facts: Array[Memory] = []
 var names: Dictionary = {}
 ## Cosa ha imparato il giocatore in questa conversazione (per la UI).
 var learned: Array[StringName] = []
+## Di chi ha sentito fare il nome per la prima volta in questa conversazione (per la UI).
+var heard_of: Array[StringName] = []
 ## Si parla sulla soglia: l'NPC è venuto ad aprire perché il giocatore ha bussato.
 ## La prima scelta è "Posso entrare?" (VisitRules).
 var at_door: bool = false
@@ -154,11 +156,16 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		elif not s.over:
 			# quello che aveva in mente per il giocatore lo dice subito, dopo il saluto;
 			# se non aveva niente, commenta quello che sta succedendo (WorldTalk)
+			# la prima volta si presenta (Acquaintance), prima di tutto il resto
+			var intro := Acquaintance.introduce(s, ctx, rng) if armed == "" else ""
+			if intro != "":
+				s.npc_line = "%s %s" % [s.npc_line, intro]
 			var in_mind := IntentTalk.opening(s, ctx, rng)
 			if in_mind == "":
 				in_mind = WorldTalk.opening(s, ctx, rng)
 			if in_mind != "":
 				s.npc_line = "%s %s" % [s.npc_line, in_mind]
+	Acquaintance.listen(s, s.npc_line, ctx.total_hours())
 	ReactionRules.after(p_mind, AgentState.PLAYER_ID, before, ctx.total_hours())
 	if s.armed_stance >= 0:
 		var afraid := s.armed_stance == ArmedRules.Stance.AFRAID
@@ -215,7 +222,7 @@ func options() -> Array[DialogueOption]:
 			out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
-			if menu != null and not menu.invented_rumors.is_empty() and not names.is_empty():
+			if menu != null and not menu.invented_rumors.is_empty() and not people().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INVENT, "<<Sa|Sai>> cosa si dice in giro?…"))
 			var closing: Array[DialogueOption] = []
 			for c in available_choices():
@@ -239,7 +246,7 @@ func options() -> Array[DialogueOption]:
 			out.append_array(AskAbout.kinds(self))
 			out.append(_back())
 		View.PEOPLE:
-			for id: StringName in _people():
+			for id: StringName in people():
 				var o := DialogueOption.make(DialogueOption.Kind.PICK_PERSON, "…%s" % MemoryText.name_of(id, names))
 				o.person = id
 				out.append(o)
@@ -263,7 +270,7 @@ func options() -> Array[DialogueOption]:
 				out.append(o)
 			out.append(_back())
 		View.INVENT_PEOPLE:
-			for id: StringName in _people():
+			for id: StringName in people():
 				var o := DialogueOption.make(DialogueOption.Kind.INVENT_PERSON, "…su %s" % MemoryText.name_of(id, names))
 				o.person = id
 				out.append(o)
@@ -310,6 +317,9 @@ func _topic_visible(t: DialogueTopic) -> bool:
 		return false
 	if not t.hidden_by_knowledge.is_empty() and knowledge.knows_any(t.hidden_by_knowledge):
 		return false
+	# una domanda che fa il nome di qualcuno che il giocatore non conosce non si può fare
+	if Acquaintance.names_a_stranger(self, t.question):
+		return false
 	if t.parent_id != &"":
 		var parent_state: Dictionary = mind.topic_progress.get(t.parent_id, {})
 		if int(parent_state.get("level", 0)) < 1:
@@ -337,6 +347,7 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 	_choose(o, ctx, rng)
 	if o.npc_answers():
 		TalkEnd.after_turn(self, ctx, rng)
+		Acquaintance.listen(self, npc_line, ctx.total_hours())
 		ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
 	return o.npc_answers()
 
@@ -362,6 +373,7 @@ func say_text(text: String, ctx: WorldContext, rng: RandomNumberGenerator) -> bo
 		npc_line = FreeTalk.say(self, last_claim, ctx, rng)
 		view = View.ROOT
 		TalkEnd.after_turn(self, ctx, rng)
+	Acquaintance.listen(self, npc_line, ctx.total_hours())
 	ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
 	return true
 
@@ -679,11 +691,12 @@ func _tellable() -> Array[Memory]:
 	return out
 
 
-## Gli altri abitanti di cui si può chiedere (e lui stesso non serve chiederlo).
-func _people() -> Array[StringName]:
+## Gli altri abitanti di cui si può chiedere: quelli che il giocatore conosce o ha
+## sentito nominare (Acquaintance), e lui stesso non serve chiederlo.
+func people() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id: StringName in names:
-		if id != mind.npc_id:
+		if id != mind.npc_id and knowledge.knows_person(id):
 			out.append(id)
 		if out.size() >= 8:
 			break

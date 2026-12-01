@@ -68,6 +68,8 @@ var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
 
 
 func _ready() -> void:
+	# la partita comincia da forestiero: il giocatore non conosce nessuno (Acquaintance)
+	player_knowledge.knows_everyone = false
 	for file in DirAccess.get_files_at(LOCKS_DIR):
 		var path := LOCKS_DIR + file.trim_suffix(".remap")
 		if path.ends_with(".tres"):

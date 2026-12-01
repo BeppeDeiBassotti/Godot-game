@@ -25,6 +25,7 @@ var npc: Node3D
 var player: Node3D
 var _choices: Array[DialogueOption] = []
 var _learned_shown := 0
+var _heard_shown := 0
 var _typing := false
 ## Borbottio (sim/audio/babble_voice.gd): sillabe già pronte per la voce di chi parla.
 var _babble_bank: Array[AudioStreamWAV] = []
@@ -95,11 +96,12 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	session.player_inventory = p_player.get(&"inventory") as Inventory
 	session.stock = WorldState.stock_of(mind.npc_id)  # quello che può vendere dai suoi mobili qui
 	_learned_shown = 0
+	_heard_shown = 0
 	_report_facts()
 	if player.has_method("lock_controls"):
 		player.lock_controls(&"dialogo", true)
 	npc.begin_conversation(player)
-	name_label.text = mind.display_name
+	name_label.text = Acquaintance.shown_name(WorldState.player_knowledge, mind.npc_id, mind.display_name)
 	root.visible = true
 	_prepare_babble(mind)
 	_show_line()
@@ -293,6 +295,12 @@ func _update_hint() -> void:
 	if session.learned.size() > _learned_shown:
 		_learned_shown = session.learned.size()
 		hint = "Hai scoperto qualcosa di nuovo  ·  " + hint
+	if session.heard_of.size() > _heard_shown:
+		var fresh: Array[String] = []
+		for id: StringName in session.heard_of.slice(_heard_shown):
+			fresh.append(MemoryText.name_of(id, session.names))
+		_heard_shown = session.heard_of.size()
+		hint = "Ora sai chi è: %s  ·  %s" % [", ".join(fresh), hint]
 	hint_label.text = hint
 
 
