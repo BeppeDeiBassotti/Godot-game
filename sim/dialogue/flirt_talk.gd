@@ -55,7 +55,7 @@ static func flirt(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenera
 		_unwelcome(s, rel, now, times)
 		return _say(s, &"flirt_gelo", ctx, rng)
 	var partner := Bonds.partner_of(mind)
-	if partner != &"" and partner != me and rel.attraction < Bonds.CRUSH:
+	if partner != &"" and rel.attraction < Bonds.CRUSH:
 		_unwelcome(s, rel, now, times)
 		return _say(s, &"flirt_impegnato", ctx, rng, {"chi": MemoryText.name_of(partner, s.names)})
 	var age := int(ctx.ages.get(me, 0))
