@@ -13,6 +13,8 @@ const HELP := &"help"              ## dare una mano a chi è fermo con qualcosa
 const TELL_OFF := &"tell_off"      ## andare a dirglielo in faccia
 const BADMOUTH := &"badmouth"      ## parlarne male con gli altri
 const AVOID := &"avoid"            ## tenersi alla larga
+const COURT := &"court"            ## cercarlo perché gli piace: lo invita, spera
+const SPITE := &"spite"            ## fargli un dispetto: portargli via qualcosa di nascosto
 
 ## Come si legge in F3: "vuole: fare pace con Rosa".
 const LABELS := {
@@ -23,6 +25,8 @@ const LABELS := {
 	TELL_OFF: "dirne quattro a %s",
 	BADMOUTH: "parlare male di %s",
 	AVOID: "stare alla larga da %s",
+	SPITE: "fare un dispetto a %s",
+	COURT: "farsi avanti con %s",
 }
 
 var kind: StringName

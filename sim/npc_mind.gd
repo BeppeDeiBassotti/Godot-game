@@ -15,6 +15,10 @@ signal commitment_resolved(entry: Dictionary)
 ## Un obiettivo a medio termine è avanzato, riuscito, fallito o si è fermato (GoalBook.Event).
 @warning_ignore("unused_signal")
 signal goal_changed(event: GoalBook.Event, goal: Goal)
+## Ha lasciato il compagno `other_id` (Bonds.daily): chi ha in mano le due menti chiude
+## la storia anche per l'altro e fa girare la voce.
+@warning_ignore("unused_signal")
+signal broke_up(other_id: StringName)
 
 ## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
 const SHUT_OUT_HOURS := 3.0
@@ -44,6 +48,9 @@ const MIN_SLEEP_HOURS := 5.0
 
 var npc_id: StringName
 var display_name: String
+var age: int = 0
+## L'ultimo giorno in cui ha fatto i conti con i suoi legami (Bonds.daily).
+var bonds_day: int = 0
 var home_place: StringName
 var personality: Personality
 ## La lenta deriva del carattere: da dove è partito e perché è cambiato (CharacterDrift).
@@ -141,6 +148,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	var mind := NpcMind.new()
 	mind.npc_id = def.id
 	mind.display_name = def.display_name
+	mind.age = def.age
 	mind.home_place = def.home_place
 	mind.agent = AgentState.create(def.id)
 	mind.personality = def.personality.living_copy() if def.personality else Personality.new()

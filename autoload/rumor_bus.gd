@@ -51,9 +51,14 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 	# resta a chiacchierare.
 	if SocialIntentions.meet(a, b, GameClock.time.total_hours).has(Intention.TELL_OFF):
 		return
+	var ages := WorldState.ages()
 	for m in RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours):
 		var to_id := b_id if m.heard_from == a_id else a_id
+		# sentirsi dire che si piace a qualcuno può accendere qualcosa (Bonds)
+		Bonds.on_heard(WorldState.minds[to_id], m, ages, WorldState.rng)
 		rumor_spread.emit(m.heard_from, to_id, m)
+	# chi si trova bene con l'altro, chiacchierando, gli si affeziona in un altro modo
+	Bonds.after_chat(a, b, WorldState.rng)
 
 
 ## `asker` chiede conto a `carrier` di una cosa d'altri che gli vede addosso

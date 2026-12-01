@@ -21,6 +21,8 @@ signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringNa
 ## -> Hostility.Level scelto. I corpi dicono la loro battuta (NpcVoice).
 ## Un abitante ha visto il giocatore armato e lo dice ad alta voce (NpcVoice):
 ## situazione di frasario `mondo_arma_*` e segnaposto (WorldTalk.LINES fa da ripiego).
+## Un legame tra due abitanti è cambiato: `what` = Bonds.TOGETHER, Bonds.LET_DOWN o &"broke_up".
+signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
 
@@ -95,6 +97,7 @@ func register_npc(mind: NpcMind) -> void:
 	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
 	mind.goal_changed.connect(_on_goal_changed.bind(mind))
 	mind.commitment_resolved.connect(_on_commitment_resolved.bind(mind))
+	mind.broke_up.connect(_on_broke_up.bind(mind))
 
 
 ## Un contenitore si registra qui all'avvio. L'Inventory deve avere owner_id = `id`,
@@ -186,10 +189,31 @@ func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
 	if event != GoalBook.Event.ACHIEVED or not minds.has(goal.about):
 		return
 	var def: GoalDefinition = mind.goals.definitions.get(goal.goal_id)
-	if def != null and def.intention != &"":
+	if def != null and def.intention == Intention.SPITE:
+		_spite(mind, minds[goal.about])
+	elif def != null and def.intention != &"":
 		SocialIntentions.carry_out(mind, minds[goal.about], def.intention, GameClock.time.total_hours, items)
 	else:
 		GoalTriggers.comfort(mind.goals.definitions.get(goal.goal_id), goal, mind.npc_id, minds[goal.about], GameClock.time.total_hours)
+
+
+## Un abitante è arrivato a casa di un altro per fargli un dispetto (NpcTheft): se non
+## c'è il padrone gli porta via qualcosa dai mobili, e il furto passa dalla porta di tutti
+## i furti. Chi era in casa sveglio l'ha visto.
+func _spite(thief: NpcMind, victim: NpcMind) -> void:
+	var home := victim.home_place
+	var present: Array[StringName] = []
+	for id: StringName in minds:
+		var other: NpcMind = minds[id]
+		if id != thief.npc_id and npc_places.get(id, &"") == home and not other.is_asleep() and not other.is_knocked_out():
+			present.append(id)
+	var stock: Array[Inventory] = []
+	for id: StringName in containers:
+		if containers[id]["owner"] == victim.npc_id:
+			stock.append(containers[id]["inventory"])
+	var got := NpcTheft.carry_out(thief, victim, stock, present, GameClock.time.total_hours, rng)
+	if not got.is_empty():
+		report_item_taken(thief.npc_id, got["item"], home, got["seen_by"])
 
 
 ## Un impegno preso in due (invito) si è chiuso: resta il ricordo della serata o della buca.
@@ -198,7 +222,46 @@ func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
 	if entry.get("with", "") == String(AgentState.PLAYER_ID):
 		SocialIntentions.after_date_with_player(mind, entry, GameClock.time.total_hours)
 	elif other != null:
-		SocialIntentions.after_date(mind, entry, other, GameClock.time.total_hours)
+		SocialIntentions.after_date(mind, entry, other, GameClock.time.total_hours, rng)
+		_settle_bond(mind, other)
+		_settle_bond(other, mind)
+
+
+## Dopo una serata in due: si mettono insieme, o uno si dichiara e l'altro dice di no
+## (Bonds.settle). Il fatto lo sanno i due e chi è lì con loro, e da lì gira.
+func _settle_bond(a: NpcMind, b: NpcMind) -> void:
+	var what := Bonds.settle(a, b, GameClock.time.total_hours)
+	if what == &"":
+		return
+	var place: StringName = npc_places.get(a.npc_id, &"")
+	var witnesses: Array[StringName] = [a.npc_id, b.npc_id]
+	for id: StringName in minds:
+		if place != &"" and npc_places.get(id, &"") == place and not witnesses.has(id) and not (minds[id] as NpcMind).is_asleep():
+			witnesses.append(id)
+	if what == Bonds.TOGETHER:
+		RumorBus.report(RumorBus.make_fact(a.npc_id, Bonds.VERB_TOGETHER, b.npc_id, place, 25.0), witnesses)
+	else:
+		witnesses.erase(a.npc_id)  # a chi ci è rimasto male il ricordo l'ha già lasciato Bonds
+		RumorBus.report(RumorBus.make_fact(b.npc_id, Bonds.VERB_LET_DOWN, a.npc_id, place, -20.0), witnesses)
+	bond_changed.emit(a.npc_id, b.npc_id, what)
+
+
+## `mind` ha lasciato `other_id` (Bonds.daily): la storia finisce anche per l'altro, e si sa.
+func _on_broke_up(other_id: StringName, mind: NpcMind) -> void:
+	var other: NpcMind = minds.get(other_id)
+	if other == null:
+		return
+	Bonds.left(other, mind.npc_id, GameClock.time.total_hours)
+	RumorBus.report(RumorBus.make_fact(mind.npc_id, Bonds.VERB_LEFT, other_id, npc_places.get(mind.npc_id, &""), -30.0), [mind.npc_id] as Array[StringName])
+	bond_changed.emit(mind.npc_id, other_id, &"broke_up")
+
+
+## id dell'abitante -> età (per Bonds).
+func ages() -> Dictionary:
+	var out := {}
+	for id: StringName in minds:
+		out[id] = (minds[id] as NpcMind).age
+	return out
 
 
 func make_context() -> WorldContext:
@@ -213,6 +276,7 @@ func make_context() -> WorldContext:
 	ctx.animals = animals
 	ctx.player_place = player_place
 	ctx.player = agents.get(AgentState.PLAYER_ID)
+	ctx.ages = ages()
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():
@@ -325,7 +389,7 @@ func report_intrusion(intruder_id: StringName, owner_id: StringName) -> void:
 ## Chi in quel momento vede `taker_id` è testimone: il padrone reagisce secondo il
 ## carattere, gli altri ricordano e si fidano meno. Se il padrone non ha visto,
 ## se ne accorgerà tornando a casa (HomeTheft).
-func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: StringName) -> void:
+func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: StringName, seen_by: Array[StringName] = []) -> void:
 	var victim_id := HomeTheft.victim_of(item, taker_id, minds)
 	if victim_id == &"":
 		return
@@ -335,6 +399,10 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 		var aw: Awareness = mind.awareness.get(taker_id)
 		if mind.npc_id != taker_id and aw != null and aw.detected:
 			witnesses.append(mind.npc_id)
+	# tra abitanti non c'è ancora la vista: chi chiama dice chi era lì (NpcTheft)
+	for id in seen_by:
+		if id != taker_id and not witnesses.has(id):
+			witnesses.append(id)
 	if not witnesses.has(victim_id):
 		HomeTheft.record(victim, item, GameClock.time.total_hours)
 	if witnesses.is_empty():

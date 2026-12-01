@@ -39,6 +39,15 @@ const HOT_IMPULSIVITY := 55.0
 const FAIR_MORALITY := 60.0
 const USED_TO_LIKE := 10.0
 const TALKER_SOCIABILITY := 50.0
+## Il dispetto (Intention.SPITE): solo chi ha la moralità sotto SPITE_MORALITY, e solo
+## quando gli viene la tentazione. Un tiro al giorno per persona (il caso), con una
+## probabilità che cresce con il rancore e con pochi scrupoli, al massimo SPITE_MAX_CHANCE;
+## la tentazione dura SPITE_DAYS giorni.
+const SPITE_MORALITY := 60.0
+const SPITE_MAX_CHANCE := 0.35
+const SPITE_DAYS := 3
+## I rancori che possono diventare un dispetto: quelli tenuti dentro o detti alle spalle.
+const STEWING: Array[StringName] = [Intention.AVOID, Intention.BADMOUTH]
 ## Chi è retto, passata la rabbia (stima tornata sopra MindMemory.GRUDGE), si pente di
 ## un torto che ha fatto lui finché se lo ricorda almeno così, con questa forza.
 const REMORSE_SALIENCE := 0.3
@@ -87,6 +96,8 @@ const HELP_SALIENCE := 0.4
 const HELP_STRENGTH := 35.0
 ## Stima da cui gli viene voglia di stare con qualcuno, se ha bisogno di compagnia.
 const FOND := 20.0
+## La voglia di vedersi di chi sta insieme, anche quando non si sente solo (0..1).
+const COUPLE_LONGING := 0.6
 const LONELY_BELOW := 60.0
 
 
@@ -112,9 +123,12 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 			# il giocatore aveva detto "ci penso io" e non si è visto: peggio di un no
 			book.promises.erase(item)
 			_remember(mind, AgentState.PLAYER_ID, &"broke_promise", item, IntentTalk.BROKEN_PROMISE, ctx.total_hours())
+	_roll_temptations(mind, ctx)
+	for left: StringName in Bonds.daily(mind, ctx.day):
+		mind.broke_up.emit(left)
 	var kept: Array[Intention] = []
 	for i in book.held:
-		var now := _want(mind, i.toward)
+		var now := _want(mind, i.toward, ctx.day)
 		if _is_planned(mind, i):
 			kept.append(i)  # ha già deciso di andarci: non cambia idea per strada
 			continue
@@ -130,7 +144,7 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 	for person in _known_people(mind):
 		if book.toward(person) != null:
 			continue
-		var want := _want(mind, person)
+		var want := _want(mind, person, ctx.day)
 		if want.is_empty() or book.is_resting(want["kind"], person, ctx.day):
 			continue
 		var i := Intention.new()
@@ -149,6 +163,34 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 			book.held.remove_at(at)
 			extra -= 1
 		at -= 1
+
+
+## Quanto è probabile, in un giorno, che a uno con questo carattere venga la tentazione
+## di fare un dispetto a chi stima `grudge` sotto zero. Zero per chi ha scrupoli.
+static func spite_chance(p: Personality, grudge: float) -> float:
+	if p == null or p.morality >= SPITE_MORALITY or p.impulsivity >= HOT_IMPULSIVITY or grudge < ACTIVE_GRUDGE:
+		return 0.0
+	var c := ((SPITE_MORALITY - p.morality) / 100.0 + 0.1) * clampf(grudge / 50.0, 0.0, 1.0)
+	return clampf(c * CharacterTraits.spite_factor(p), 0.0, SPITE_MAX_CHANCE)
+
+
+## Un tiro al giorno per ogni abitante con cui ce l'ha da almeno un giorno: se esce, per SPITE_DAYS giorni
+## il rancore prende la strada del dispetto (vedi _grudge_kind).
+static func _roll_temptations(mind: NpcMind, ctx: WorldContext) -> void:
+	var book := mind.intentions
+	for person in _known_people(mind):
+		if person == AgentState.PLAYER_ID or int(book.tempt_rolled.get(person, 0)) == ctx.day:
+			continue
+		# un dispetto matura: ci deve rimuginare almeno da ieri, senza averlo già sfogato
+		var held := book.toward(person)
+		if held == null or held.born_day >= ctx.day or not STEWING.has(held.kind):
+			continue
+		var chance := spite_chance(mind.personality, -mind.regard_for(person))
+		if chance <= 0.0:
+			continue
+		book.tempt_rolled[person] = ctx.day
+		if ctx.rng != null and ctx.rng.randf() < chance:
+			book.tempted[person] = ctx.day + SPITE_DAYS
 
 
 ## C'è un obiettivo aperto nato da questa intenzione (la visita è in agenda).
@@ -262,8 +304,8 @@ static func meet(a: NpcMind, b: NpcMind, now: float) -> Array[StringName]:
 		var held := doer.intentions.toward((pair[1] as NpcMind).npc_id)
 		if held == null:
 			continue
-		if held.kind == Intention.BE_WITH:
-			if invite(doer, pair[1], now) != INVITE_LATER:
+		if held.kind == Intention.BE_WITH or held.kind == Intention.COURT:
+			if invite(doer, pair[1], now, held.kind) != INVITE_LATER:
 				said.append(held.kind)
 		elif SPOKEN.has(held.kind) and carry_out(doer, pair[1], held.kind, now):
 			said.append(held.kind)
@@ -279,19 +321,21 @@ const INVITE_LATER := &"later"
 ## `host` invita `guest` a bere un bicchiere stasera: se l'altro ci sta, un impegno
 ## nuovo nell'agenda di tutti e due (voce con `with` = l'altro). Chi dice di no lascia
 ## un piccolo dispiacere. In ogni caso per un po' non lo invita di nuovo.
-static func invite(host: NpcMind, guest: NpcMind, now: float) -> StringName:
+## `kind`: l'intenzione che lo muove (BE_WITH, o COURT se gli piace: un no brucia di più).
+static func invite(host: NpcMind, guest: NpcMind, now: float, kind: StringName = Intention.BE_WITH) -> StringName:
 	if evening_slot(host, null, now) < 0.0:
 		return INVITE_LATER
 	if guest.regard_for(host.npc_id) < ACCEPTS_FROM:
 		_remember(host, guest.npc_id, &"turned_down", host.npc_id, TURNED_DOWN, now)
-		done(host, Intention.BE_WITH, guest.npc_id, int(now / 24.0) + 1)
+		Bonds.turned_down(host, guest.npc_id)
+		done(host, kind, guest.npc_id, int(now / 24.0) + 1)
 		return INVITE_REFUSED
 	var start := evening_slot(host, guest, now)
 	if start < 0.0:
 		return INVITE_LATER
 	book_date(host, guest.npc_id, guest.display_name, start)
 	book_date(guest, host.npc_id, host.display_name, start)
-	done(host, Intention.BE_WITH, guest.npc_id, int(now / 24.0) + 1)
+	done(host, kind, guest.npc_id, int(now / 24.0) + 1)
 	return INVITE_ACCEPTED
 
 
@@ -380,7 +424,8 @@ static func after_date_with_player(mind: NpcMind, entry: Dictionary, now: float)
 ## L'impegno preso in due si è chiuso per `mind` (voce con `with`): se lui c'era, gli
 ## resta il ricordo della serata con l'altro, o della buca. Lo chiama chi ha in mano
 ## le due menti (WorldState, su commitment_resolved).
-static func after_date(mind: NpcMind, entry: Dictionary, other: NpcMind, now: float) -> void:
+## Con `rng` la serata conta anche per i legami (Bonds.after_evening).
+static func after_date(mind: NpcMind, entry: Dictionary, other: NpcMind, now: float, rng: RandomNumberGenerator = null) -> void:
 	if not _showed_up(entry):
 		return
 	var came := false
@@ -392,6 +437,8 @@ static func after_date(mind: NpcMind, entry: Dictionary, other: NpcMind, now: fl
 		_remember(mind, other.npc_id, &"kept_company", mind.npc_id, KEPT_COMPANY, now)
 	else:
 		_remember(mind, other.npc_id, &"stood_up", mind.npc_id, STOOD_UP, now)
+	if rng != null:
+		Bonds.after_evening(mind, other, came, rng)
 
 
 static func _showed_up(entry: Dictionary) -> bool:
@@ -426,7 +473,7 @@ static func lines(mind: NpcMind, names: Dictionary) -> PackedStringArray:
 
 ## Cosa vorrebbe adesso da `person`: {"kind", "strength", "reason"}, o {} se niente.
 ## Un rancore viene prima di un grazie: finché ce l'ha con lui non pensa a ricambiare.
-static func _want(mind: NpcMind, person: StringName) -> Dictionary:
+static func _want(mind: NpcMind, person: StringName, day: int = 0) -> Dictionary:
 	var p := mind.personality if mind.personality != null else Personality.new()
 	var regard := mind.regard_for(person)
 	var best := {}
@@ -434,9 +481,11 @@ static func _want(mind: NpcMind, person: StringName) -> Dictionary:
 	if hurt >= ACTIVE_GRUDGE:
 		best = _made(Intention.MAKE_PEACE, hurt * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 	elif -regard >= -MindMemory.GRUDGE:
-		best = _made(_grudge_kind(p, -regard), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
+		best = _made(_grudge_kind(p, -regard, person != AgentState.PLAYER_ID and mind.intentions.is_tempted(person, day)), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 	elif p.morality >= FAIR_MORALITY and _own_wrong(mind, person) != null:
 		best = _made(Intention.MAKE_PEACE, REMORSE_STRENGTH * lerpf(0.8, 1.2, p.morality / 100.0), _own_wrong(mind, person))
+	elif person != AgentState.PLAYER_ID and Bonds.wants_to_court(mind, person) > 0.0:
+		best = _made(Intention.COURT, Bonds.wants_to_court(mind, person), null)
 	else:
 		var good := _good_turn(mind, person)
 		if good != null:
@@ -445,7 +494,8 @@ static func _want(mind: NpcMind, person: StringName) -> Dictionary:
 		elif regard >= HELPS_FROM - CharacterTraits.help_ease(p).y and p.morality >= HELPS_MORALITY - CharacterTraits.help_ease(p).x and _trouble_of(mind, person) != null:
 			best = _made(Intention.HELP, (HELP_STRENGTH + regard * 0.5) * lerpf(0.8, 1.2, p.morality / 100.0), _trouble_of(mind, person))
 		elif regard >= FOND:
-			var lonely := _loneliness(mind)
+			# chi sta con qualcuno ha sempre un po' voglia di vederlo
+			var lonely := maxf(_loneliness(mind), COUPLE_LONGING if Bonds.kind(mind, person) == Bonds.Kind.COUPLE else 0.0)
 			if lonely > 0.0:
 				best = _made(Intention.BE_WITH, regard * lonely * lerpf(0.6, 1.6, p.sociability / 100.0), null)
 	if best.is_empty() or best["strength"] < MIN_STRENGTH:
@@ -470,11 +520,13 @@ static func _hurt_by_friend(mind: NpcMind, p: Personality, person: StringName) -
 
 
 ## Come sfoga un rancore di questa misura, secondo il carattere.
-static func _grudge_kind(p: Personality, grudge: float) -> StringName:
+static func _grudge_kind(p: Personality, grudge: float, tempted: bool = false) -> StringName:
 	if grudge < ACTIVE_GRUDGE:
 		return Intention.AVOID
 	if p.impulsivity >= HOT_IMPULSIVITY:
-		return Intention.TELL_OFF
+		return Intention.TELL_OFF  # chi è impulsivo lo dice in faccia, non fa le cose di nascosto
+	if tempted:
+		return Intention.SPITE
 	if p.sociability >= TALKER_SOCIABILITY and p.morality < FAIR_MORALITY:
 		return Intention.BADMOUTH
 	return Intention.AVOID
