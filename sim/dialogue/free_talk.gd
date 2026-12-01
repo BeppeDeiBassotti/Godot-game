@@ -14,6 +14,7 @@ const LINES := {
 	&"scritto_chi": "Di chi <<parla|parli>>? Mi <<faccia|fai>> un nome.",
 	&"scritto_dove": "Quale posto? Qui ce n'è più d'uno.",
 	&"scritto_non_ora": "Di questo, adesso, non ho niente da <<dirle|dirti>>.",
+	&"scritto_si_o_no": "Non ho capito. È un sì o un no?",
 }
 ## Atti che vogliono una persona, e atti che vogliono un posto.
 const NEEDS_WHO: Array[StringName] = [PhraseActs.ASK_WHERE, PhraseActs.ASK_OPINION, PhraseActs.ASK_BOND, PhraseActs.TELL, PhraseActs.VERIFY]
@@ -36,6 +37,9 @@ static func say(s: DialogueSession, claim: Claim, ctx: WorldContext, rng: Random
 	# "ho visto Rosa rubare" è una voce su Rosa, non un'accusa a chi ascolta
 	if claim.act == PhraseActs.ACCUSE and claim.who != &"" and claim.who != s.mind.npc_id:
 		claim.act = PhraseActs.TELL
+	# ha fatto una domanda da sì o no: finché non risponde non si parla d'altro
+	if s.awaits_yes_or_no() and claim.act != PhraseActs.YES and claim.act != PhraseActs.NO:
+		return _say(s, &"scritto_si_o_no", ctx, rng)
 	if PhraseActs.TRADE.has(claim.act):
 		return TradeTalk.say_text(s, claim, ctx, rng)
 	match claim.act:
