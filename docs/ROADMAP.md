@@ -14,7 +14,7 @@ Le schede in `docs/schede/` dicono *come* fare un sistema. Questa pagina dice *q
 | fix 0.3 | | uscita | #106 (mirini, lame, menu di pausa), #109 (zombie in paese), #114 (scrivere solo alle domande), #115 (suoni cartoon), #118 (voci). La miniera in cima ai tornanti (#113) è rimasta fuori e si unisce da sola |
 | 0.4 | Bisogni | **in `main`** dal 02/12 (#116); restano i passi di chiusura, vedi sotto | Fame, sete, sonno, igiene e bagno per il giocatore; gabinetti per tutti |
 | **0.5** | Economia | E1 = PR #108 aperta; E2 dopo la 0.6 | Soldi (euro, un numero), prezzi, comprare, vendere, contrattare; poi mestieri che rendono |
-| **0.6** | Salvataggi semplici | PR #110 aperta, **in conflitto con `main`** | F5/F9, salvataggio automatico, menu iniziale |
+| **0.6** | Salvataggi semplici | PR #110 aperta, riallineata a `main` | F5/F9, salvataggio automatico, menu iniziale |
 | **Revisione completa** | | da aprire quando la 0.6 è in `main` | Ricontrollo di tutto il codice e dei buchi evidenti (animazioni, oggetti, suoni, dialoghi, impostazioni) |
 | **0.7** | Nuovi abitanti | piano = PR #112 (solo documento) | Nove abitanti e i loro edifici; il codice parte **dopo** la revisione |
 
@@ -32,13 +32,13 @@ Il codice è in `main`. Della lista "versione chiusa" (punto 4) restano:
 
 ## 2. Ordine di unione delle PR aperte
 
-Restano quattro PR. Tre sono nate prima della 0.4 e vanno riallineate a `main`.
+Restano quattro PR. Economia e salvataggi sono già riallineate a `main`; miniera e scheda dei nuovi abitanti ancora no.
 
 | # | PR | Stato | Perché in questo punto |
 | --- | --- | --- | --- |
 | 1 | #113 miniera | in conflitto | `paese.tscn` e `valle.json` sono generati: si prende `main`, si unisce `genera_paese.py` e si **rigenera** (R12). Per prima, così chi viene dopo trova il paese fermo |
 | 2 | #108 economia E1 (0.5) | pulita, già riallineata a `main` | Tocca `sim/agent_state.gd` e i file dei dialoghi cambiati dalla 0.4 e dal fix 0.3 |
-| 3 | #110 salvataggi (0.6) | in conflitto | **Per ultima**: così salva già bisogni e soldi, e si prova una volta sola su tutto |
+| 3 | #110 salvataggi (0.6) | pulita, già riallineata; si riallinea ancora dopo #113 e #108 | **Per ultima**: così salva già bisogni e soldi, e si prova una volta sola su tutto |
 | 4 | #112 scheda dei nuovi abitanti | in conflitto (solo `CHANGELOG.md` e `README.md` delle schede) | Solo documento, in qualsiasi momento |
 
 ## 3. Conflitti e dipendenze tra i thread
@@ -52,7 +52,6 @@ Restano quattro PR. Tre sono nate prima della 0.4 e vanno riallineate a `main`.
 | **`ui/pause_menu.gd`** nato con la #106, toccato dalla #110 | salvataggi | La #110 mette "Salva" e "Carica" nel menu di pausa che ora è in `main`: si riallinea a quel file, non lo riscrive |
 | **`ui/hud.gd`** toccato dalla #110; in `main` ci sono ora segni vitali (#106) e `ui/needs_hud.gd` (#116) | salvataggi, stile | La #110 si riallinea. La direzione artistica controlla che segni vitali, bisogni e avvisi di salvataggio non si sovrappongano |
 | **`world/paese.tscn` e `genera_paese.py`** | miniera | Mai risolvere a mano il file generato: si unisce il generatore e si rigenera. Dopo, prova lunga |
-| **`icon.svg.import`** nella #110 | salvataggi | File prodotto dall'importazione: va tolto dalla PR |
 | **Formato dei salvataggi** | salvataggi | La 0.6 esce con `format` 1 che contiene già bisogni e soldi. Da lì ogni stato nuovo fa salire il numero |
 
 ### Dipendenze dei prossimi lavori
