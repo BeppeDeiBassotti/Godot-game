@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import genera_case  # noqa: E402
 import valle  # noqa: E402
-from terreno import height  # noqa: E402
+from terreno import MINE, height  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "world" / "paese.tscn"
@@ -64,7 +64,12 @@ CASE_NPC = [
 ]
 
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
-MINIERA = (-22.0, -72.0)  # ingresso della miniera, a ovest della strada che sale a nord
+# Imbocco della miniera: in cima ai tornanti (terreno.MINE_PATH), con la sua rotazione.
+MINIERA = MINE
+# Piazzale sotto la miniera, a ovest della strada che sale a nord: il luogo "miniera" degli
+# abitanti (Giulia ci va a fotografarla), dentro la navmesh. L'imbocco è troppo in alto e
+# troppo lontano per la navmesh del paese: lassù ci arriva solo il giocatore.
+PIAZZALE_MINIERA = (-15.4, -71.1)
 FERMATA = (3.6, 36.0)
 # l'armeria (genera_armeria.py + world/armeria.tscn), oltre la fermata, con la porta verso la strada (−X)
 ARMERIA = (15.0, 46.0)  # fermata della corriera, sulla strada che arriva da sud
@@ -454,9 +459,8 @@ def main() -> None:
 	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "Miniera  ·  Passo", 48)
 	# fermata della corriera, rivolta verso la strada
 	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)  # stesso angolo della postazione "posta"
-	# miniera, rivolta verso la strada che sale
-	mx, mz = MINIERA
-	m_th = math.atan2(-6.7 - mx, -66.0 - mz)
+	# miniera in cima ai tornanti, con l'ingresso verso chi sale
+	mx, mz, m_th = MINIERA[:3]
 	put("miniera", "Miniera", mx, mz, m_th, y=ground(mx, mz))
 
 	# --- luoghi ---------------------------------------------------------------
@@ -480,9 +484,11 @@ def main() -> None:
 	x, y, z = world("casa_ottavio", (-ow / 2 - 10.0, 0.0, 10.0))
 	sc.place("prato_capre", x, ground(x, z), z, [])
 	sc.place("bosco", BOSCO[0], ground(*BOSCO), BOSCO[1], [])
+	px, pz = PIAZZALE_MINIERA
+	sc.place("miniera", px, ground(px, pz), pz, [])
 	dx, dz = rot_y(m_th, 1.6, 6.5)
 	# all'imbocco della miniera c'è il banco da lavoro: lì si copiano le chiavi
-	sc.place("miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, ["fabbro"])
+	sc.place("imbocco_miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, ["fabbro"])
 	sc.place("fermata", FERMATA[0] - 1.0, 0.0, FERMATA[1] + 1.2, [])
 
 	# --- porte, contenitori, luci, cantina ---------------------------------------

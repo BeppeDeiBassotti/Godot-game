@@ -347,7 +347,7 @@ text = "Miniera  ·  Passo"
 transform = Transform3D(0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, 0.0000, 3.600, -0.002, 36.000)
 
 [node name="Miniera" parent="Navigazione/Arredo" instance=ExtResource("21_miniera")]
-transform = Transform3D(0.3651, 0, 0.9310, 0, 1.0000, 0, -0.9310, 0, 0.3651, -22.000, 1.457, -72.000)
+transform = Transform3D(-0.8954, 0, -0.4452, 0, 1.0000, 0, 0.4452, 0, -0.8954, 105.656, 70.316, -193.227)
 
 [node name="piazzetta" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.000, 2.800)
@@ -529,9 +529,14 @@ script = ExtResource("22_place_marker")
 place_id = &"bosco"
 
 [node name="miniera" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.365, 1.447, -71.116)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.400, 1.447, -71.100)
 script = ExtResource("22_place_marker")
 place_id = &"miniera"
+
+[node name="imbocco_miniera" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 101.329, 70.214, -198.335)
+script = ExtResource("22_place_marker")
+place_id = &"imbocco_miniera"
 tags = Array[StringName]([&"fabbro"])
 
 [node name="fermata" type="Marker3D" parent="Luoghi"]
