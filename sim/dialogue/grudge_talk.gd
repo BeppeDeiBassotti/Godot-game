@@ -34,7 +34,7 @@ const SOMETHING := "ha fatto quello che ha fatto"
 static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
 	if MindMemory.wrong_to_apologize_for(s.mind, AgentState.PLAYER_ID) != null:
-		out.append(DialogueOption.make(DialogueOption.Kind.APOLOGIZE, "Le devo delle scuse."))
+		out.append(DialogueOption.make(DialogueOption.Kind.APOLOGIZE, "<<Le|Ti>> devo delle scuse."))
 	return out
 
 

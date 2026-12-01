@@ -571,13 +571,13 @@ npc_id = &"rosa"
 [sub_resource type="Resource" id="Resource_6w1ji"]
 script = ExtResource("14_skf5q")
 situation = &"chiacchiera"
-text = "La posta è arrivata. Niente per lei, mi pare. Mi pare."
+text = "La posta è arrivata. Niente per <<lei|te>>, mi pare. Mi pare."
 npc_id = &"rosa"
 
 [sub_resource type="Resource" id="Resource_adu3a"]
 script = ExtResource("14_skf5q")
 situation = &"occupato"
-text = "Un attimo che servo, poi sono tutta sua."
+text = "Un attimo che servo, poi sono tutta <<sua|tua>>."
 npc_id = &"rosa"
 
 [sub_resource type="Resource" id="Resource_ll12d"]

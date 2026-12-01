@@ -617,7 +617,7 @@ dislikes = Array[StringName]([&"messa"])
 
 [sub_resource type="Resource" id="Resource_sqkyw"]
 script = ExtResource("13_1ufyw")
-text = "Ehi! {saluto}. Anche lei qui per l'aria buona? Sì, certo."
+text = "Ehi! {saluto}. <<Anche lei|Anche tu>> qui per l'aria buona? Sì, certo."
 npc_id = &"giulia"
 
 [sub_resource type="Resource" id="Resource_v6ayp"]
@@ -629,13 +629,13 @@ npc_id = &"giulia"
 [sub_resource type="Resource" id="Resource_k26ho"]
 script = ExtResource("13_1ufyw")
 situation = &"chiacchiera"
-text = "Lei sa qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."
+text = "<<Lei sa|Tu sai>> qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."
 npc_id = &"giulia"
 
 [sub_resource type="Resource" id="Resource_lnsnw"]
 script = ExtResource("13_1ufyw")
 situation = &"occupato"
-text = "Scusi, sono in riunione. Cioè, sto mandando una mail."
+text = "<<Scusi|Scusa>>, sono in riunione. Cioè, sto mandando una mail."
 npc_id = &"giulia"
 
 [sub_resource type="Resource" id="Resource_xy33l"]

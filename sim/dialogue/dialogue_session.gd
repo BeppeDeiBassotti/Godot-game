@@ -120,10 +120,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 ## Quanto l'NPC è disposto ad aprirsi col giocatore: fiducia + metà
 ## della stima (affetto più quello che ricorda di lui), meno metà del sospetto. Decide il livello delle risposte.
 func rapport() -> float:
-	var r: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
-	if r == null:
-		return 0.0
-	return r.trust + mind.regard_for(AgentState.PLAYER_ID) * 0.5 - r.suspicion * 0.5
+	return LineGrammar.rapport(mind)
 
 
 func suspicion() -> float:
@@ -159,11 +156,11 @@ func options() -> Array[DialogueOption]:
 				shown += 1
 			out.append(DialogueOption.make(DialogueOption.Kind.OPEN_CHAT, "Due chiacchiere…"))
 			if not names.is_empty():
-				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "Cosa pensa di…"))
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "Cosa <<pensa|pensi>> di…"))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
 			if menu != null and not menu.invented_rumors.is_empty() and not names.is_empty():
-				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INVENT, "Sa cosa si dice in giro?…"))
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INVENT, "<<Sa|Sai>> cosa si dice in giro?…"))
 			for c in available_choices():
 				if c.ends_dialogue:
 					out.append(_choice_option(c))
@@ -391,12 +388,12 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	elif level > known_level:
 		st["stuck"] = 0
 		if level == 3 and t.lie != "" and rng.randf() < lie_chance(t):
-			text = t.lie
+			text = LineGrammar.render(t.lie, mind, rng, LineGrammar.PLAYER, true)
 			st["lied"] = true
 			_just_lied = true
 			learn(t.lie_teaches, ctx)
 		else:
-			text = t.answer(level)
+			text = LineGrammar.render(t.answer(level), mind, rng, LineGrammar.PLAYER, true)
 			for l in range(known_level + 1, level + 1):
 				learn(t.teaches(l), ctx)
 			_expose(t, level)
@@ -417,10 +414,10 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 			text = say_or(&"insistenza", ctx, rng, "Ancora? Gliel'ho detto: non insista.")
 			rel.adjust_lasting(INSIST_AFFECTION, 0.0)
 		elif known_level == 0:
-			text = t.refusal if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che la riguardano.")
+			text = LineGrammar.render(t.refusal, mind, rng, LineGrammar.PLAYER, true) if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che la riguardano.")
 		else:
 			var said: String = t.lie if bool(st["lied"]) and known_level == 3 else t.answer(known_level)
-			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "Gliel'ho già detto."), said]
+			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "Gliel'ho già detto."), LineGrammar.register(said, LineGrammar.uses_tu(mind))]
 	npc_line = PlayerTalk.fill(text, mind, ctx.hour)
 	return npc_line
 
@@ -571,7 +568,10 @@ func _expose(t: DialogueTopic, level: int) -> void:
 
 func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
 	var text := PlayerTalk.say(books, situation, mind, ctx, rng, &"", extra)
-	return text if text != "" else fallback.format(extra)
+	if text != "":
+		return text
+	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
+	return LineGrammar.render(fallback, mind, rng, listener, true).format(extra)
 
 
 func _choice_option(c: DialogueChoice) -> DialogueOption:
