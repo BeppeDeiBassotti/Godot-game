@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
-- Finestra di dialogo più larga e più bassa: il nome e i tasti stanno sulla stessa riga, le risposte hanno il testo un po' più piccolo. La finestra prende subito la sua altezza finale: la battuta compare già al suo posto e non salta più verso l'alto quando arrivano le risposte, che si accendono in dissolvenza (PR #NN).
+- Finestra di dialogo più larga e più bassa: il nome e i tasti stanno sulla stessa riga, le risposte hanno il testo un po' più piccolo. La finestra prende subito la sua altezza finale: la battuta compare già al suo posto e non salta più verso l'alto quando arrivano le risposte, che si accendono in dissolvenza (PR #87).
 - Il mondo entra nelle battute: dopo il saluto ogni abitante dice la cosa più importante che sta succedendo davvero (un fatto di paese di oggi, il suo impegno tra poco, quello che gli hai fatto ieri, la nebbia, l'ora tarda), una volta al giorno, e chi è riservato parla solo se è importante. Reagiscono alle armi che hai addosso: in mano o alla cintura, secondo il fegato e la stima; chi ha paura non ti parla finché non la metti via, in casa loro ti mandano fuori, e resta la voce "gira armato". In F3: "direbbe: …". Piano completo in `docs/schede/11_dialoghi.md` (PR #84).
 
 ### Mondo
