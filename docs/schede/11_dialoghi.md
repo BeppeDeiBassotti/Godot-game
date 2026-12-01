@@ -155,7 +155,7 @@ Dopo ogni risposta `TalkEnd.after_turn()` conta la battuta. Chi ha un impegno im
 - **Contraddizioni**: non c'è una regola nuova. Una bugia è un fatto in `lie_teaches` di un argomento; si può smascherare quando il giocatore sa tutto quello che chiede un argomento che la nomina in `requires_knowledge` (è già così che sono scritti i confronti, es. `ernesto_dice_di_riposo` + `ernesto_caposquadra_voce`). Il taccuino dice solo che adesso quella domanda c'è, e a chi farla.
 - **Salvataggio** (chiude il debito D12): `Memory.to_dict()` / `from_dict()`, e `PlayerKnowledge.to_dict()` porta anche le voci sentite e le conferme.
 
-**Da fare (D4b)**: la finestra, del thread delle voci.
+**Fatto (D4b): la finestra.** `ui/notebook_screen.gd` (`NotebookScreen`, tasto J) mostra le cinque pagine in linguette, con il numero di righe nel titolo e una frase quando una pagina è vuota. I titoli dei fatti degli argomenti scritti sono in `NotebookTitles.TITLES`; le domande di confronto passano da `LineGrammar.player_line()` (Lei o tu come con chi le fai).
 
 ## 5. D6: si sentono parlare
 
