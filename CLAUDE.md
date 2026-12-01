@@ -7,6 +7,7 @@ Istruzioni per chi (umano o Claude) lavora su questo repository. Leggile prima d
 Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una frazione di montagna del nord Italia (*Pianvecchio*). Pochi NPC (5) simulati in profondità: bisogni, Utility AI, memoria, relazioni, voci che si propagano deformandosi, segreti, storylet. Mondo in tempo reale, tono misterioso/assurdo, sandbox sociale.
 
 - **Design:** `docs/GDD.md` (esportato dal documento online, che resta la fonte di verità). Prima di implementare un sistema, rileggi la sezione corrispondente.
+- **Roadmap:** `docs/ROADMAP.md` dice le versioni, l'ordine di unione delle PR aperte, i file contesi tra thread paralleli e il primo numero libero per una scheda nuova. Guardala prima di aprire una PR.
 - **Architettura:** `docs/ARCHITETTURA.md` dice dove va il codice nuovo e quali regole seguire (R1–R13) perché le funzioni future non sbattano contro l'architettura. Leggilo prima di aggiungere un sistema; elenca anche i debiti tecnici noti da sistemare.
 - **Utente:** scrive in italiano ed è alle prime armi con GitHub. Rispondi e spiega in italiano, con istruzioni passo passo.
 
