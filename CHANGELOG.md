@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- Gli abitanti rubano per dispetto: chi ce l'ha con qualcuno e non glielo dice in faccia può, con un po' di caso e pochi scrupoli, passare da casa sua quando non c'è e portargli via qualcosa. Il padrone se ne accorge tornando, sospetta di chi ha visto in casa (anche di te, a torto), chiude a chiave, e quando vede la sua roba addosso al ladro gliene chiede conto ad alta voce. In F3: "vuole: fare un dispetto a…" (PR #NN).
+
 ### Coerenza
 - Saluti, chiacchiere, opinioni, voglia di raccontare, chi un testimone difende e chi va a consolare seguono la **stima** (affetto + ricordi freschi) come il resto delle scelte sui rapporti: dopo un torto fresco un abitante non ti saluta più da amico anche se l'affetto di fondo è alto. In F3 la coesione è una sola, quella del regista (PR #89).
 ### Correzioni 0.1 (fix 0.1)

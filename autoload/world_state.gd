@@ -186,10 +186,31 @@ func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
 	if event != GoalBook.Event.ACHIEVED or not minds.has(goal.about):
 		return
 	var def: GoalDefinition = mind.goals.definitions.get(goal.goal_id)
-	if def != null and def.intention != &"":
+	if def != null and def.intention == Intention.SPITE:
+		_spite(mind, minds[goal.about])
+	elif def != null and def.intention != &"":
 		SocialIntentions.carry_out(mind, minds[goal.about], def.intention, GameClock.time.total_hours, items)
 	else:
 		GoalTriggers.comfort(mind.goals.definitions.get(goal.goal_id), goal, mind.npc_id, minds[goal.about], GameClock.time.total_hours)
+
+
+## Un abitante è arrivato a casa di un altro per fargli un dispetto (NpcTheft): se non
+## c'è il padrone gli porta via qualcosa dai mobili, e il furto passa dalla porta di tutti
+## i furti. Chi era in casa sveglio l'ha visto.
+func _spite(thief: NpcMind, victim: NpcMind) -> void:
+	var home := victim.home_place
+	var present: Array[StringName] = []
+	for id: StringName in minds:
+		var other: NpcMind = minds[id]
+		if id != thief.npc_id and npc_places.get(id, &"") == home and not other.is_asleep() and not other.is_knocked_out():
+			present.append(id)
+	var stock: Array[Inventory] = []
+	for id: StringName in containers:
+		if containers[id]["owner"] == victim.npc_id:
+			stock.append(containers[id]["inventory"])
+	var got := NpcTheft.carry_out(thief, victim, stock, present, GameClock.time.total_hours, rng)
+	if not got.is_empty():
+		report_item_taken(thief.npc_id, got["item"], home, got["seen_by"])
 
 
 ## Un impegno preso in due (invito) si è chiuso: resta il ricordo della serata o della buca.
@@ -325,7 +346,7 @@ func report_intrusion(intruder_id: StringName, owner_id: StringName) -> void:
 ## Chi in quel momento vede `taker_id` è testimone: il padrone reagisce secondo il
 ## carattere, gli altri ricordano e si fidano meno. Se il padrone non ha visto,
 ## se ne accorgerà tornando a casa (HomeTheft).
-func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: StringName) -> void:
+func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: StringName, seen_by: Array[StringName] = []) -> void:
 	var victim_id := HomeTheft.victim_of(item, taker_id, minds)
 	if victim_id == &"":
 		return
@@ -335,6 +356,10 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 		var aw: Awareness = mind.awareness.get(taker_id)
 		if mind.npc_id != taker_id and aw != null and aw.detected:
 			witnesses.append(mind.npc_id)
+	# tra abitanti non c'è ancora la vista: chi chiama dice chi era lì (NpcTheft)
+	for id in seen_by:
+		if id != taker_id and not witnesses.has(id):
+			witnesses.append(id)
 	if not witnesses.has(victim_id):
 		HomeTheft.record(victim, item, GameClock.time.total_hours)
 	if witnesses.is_empty():

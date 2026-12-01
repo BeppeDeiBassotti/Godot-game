@@ -39,6 +39,15 @@ const HOT_IMPULSIVITY := 55.0
 const FAIR_MORALITY := 60.0
 const USED_TO_LIKE := 10.0
 const TALKER_SOCIABILITY := 50.0
+## Il dispetto (Intention.SPITE): solo chi ha la moralità sotto SPITE_MORALITY, e solo
+## quando gli viene la tentazione. Un tiro al giorno per persona (il caso), con una
+## probabilità che cresce con il rancore e con pochi scrupoli, al massimo SPITE_MAX_CHANCE;
+## la tentazione dura SPITE_DAYS giorni.
+const SPITE_MORALITY := 60.0
+const SPITE_MAX_CHANCE := 0.35
+const SPITE_DAYS := 3
+## I rancori che possono diventare un dispetto: quelli tenuti dentro o detti alle spalle.
+const STEWING: Array[StringName] = [Intention.AVOID, Intention.BADMOUTH]
 ## Chi è retto, passata la rabbia (stima tornata sopra MindMemory.GRUDGE), si pente di
 ## un torto che ha fatto lui finché se lo ricorda almeno così, con questa forza.
 const REMORSE_SALIENCE := 0.3
@@ -112,9 +121,10 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 			# il giocatore aveva detto "ci penso io" e non si è visto: peggio di un no
 			book.promises.erase(item)
 			_remember(mind, AgentState.PLAYER_ID, &"broke_promise", item, IntentTalk.BROKEN_PROMISE, ctx.total_hours())
+	_roll_temptations(mind, ctx)
 	var kept: Array[Intention] = []
 	for i in book.held:
-		var now := _want(mind, i.toward)
+		var now := _want(mind, i.toward, ctx.day)
 		if _is_planned(mind, i):
 			kept.append(i)  # ha già deciso di andarci: non cambia idea per strada
 			continue
@@ -130,7 +140,7 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 	for person in _known_people(mind):
 		if book.toward(person) != null:
 			continue
-		var want := _want(mind, person)
+		var want := _want(mind, person, ctx.day)
 		if want.is_empty() or book.is_resting(want["kind"], person, ctx.day):
 			continue
 		var i := Intention.new()
@@ -149,6 +159,34 @@ static func update(mind: NpcMind, ctx: WorldContext) -> void:
 			book.held.remove_at(at)
 			extra -= 1
 		at -= 1
+
+
+## Quanto è probabile, in un giorno, che a uno con questo carattere venga la tentazione
+## di fare un dispetto a chi stima `grudge` sotto zero. Zero per chi ha scrupoli.
+static func spite_chance(p: Personality, grudge: float) -> float:
+	if p == null or p.morality >= SPITE_MORALITY or p.impulsivity >= HOT_IMPULSIVITY or grudge < ACTIVE_GRUDGE:
+		return 0.0
+	var c := ((SPITE_MORALITY - p.morality) / 100.0 + 0.1) * clampf(grudge / 50.0, 0.0, 1.0)
+	return clampf(c * CharacterTraits.spite_factor(p), 0.0, SPITE_MAX_CHANCE)
+
+
+## Un tiro al giorno per ogni abitante con cui ce l'ha da almeno un giorno: se esce, per SPITE_DAYS giorni
+## il rancore prende la strada del dispetto (vedi _grudge_kind).
+static func _roll_temptations(mind: NpcMind, ctx: WorldContext) -> void:
+	var book := mind.intentions
+	for person in _known_people(mind):
+		if person == AgentState.PLAYER_ID or int(book.tempt_rolled.get(person, 0)) == ctx.day:
+			continue
+		# un dispetto matura: ci deve rimuginare almeno da ieri, senza averlo già sfogato
+		var held := book.toward(person)
+		if held == null or held.born_day >= ctx.day or not STEWING.has(held.kind):
+			continue
+		var chance := spite_chance(mind.personality, -mind.regard_for(person))
+		if chance <= 0.0:
+			continue
+		book.tempt_rolled[person] = ctx.day
+		if ctx.rng != null and ctx.rng.randf() < chance:
+			book.tempted[person] = ctx.day + SPITE_DAYS
 
 
 ## C'è un obiettivo aperto nato da questa intenzione (la visita è in agenda).
@@ -426,7 +464,7 @@ static func lines(mind: NpcMind, names: Dictionary) -> PackedStringArray:
 
 ## Cosa vorrebbe adesso da `person`: {"kind", "strength", "reason"}, o {} se niente.
 ## Un rancore viene prima di un grazie: finché ce l'ha con lui non pensa a ricambiare.
-static func _want(mind: NpcMind, person: StringName) -> Dictionary:
+static func _want(mind: NpcMind, person: StringName, day: int = 0) -> Dictionary:
 	var p := mind.personality if mind.personality != null else Personality.new()
 	var regard := mind.regard_for(person)
 	var best := {}
@@ -434,7 +472,7 @@ static func _want(mind: NpcMind, person: StringName) -> Dictionary:
 	if hurt >= ACTIVE_GRUDGE:
 		best = _made(Intention.MAKE_PEACE, hurt * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 	elif -regard >= -MindMemory.GRUDGE:
-		best = _made(_grudge_kind(p, -regard), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
+		best = _made(_grudge_kind(p, -regard, person != AgentState.PLAYER_ID and mind.intentions.is_tempted(person, day)), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 	elif p.morality >= FAIR_MORALITY and _own_wrong(mind, person) != null:
 		best = _made(Intention.MAKE_PEACE, REMORSE_STRENGTH * lerpf(0.8, 1.2, p.morality / 100.0), _own_wrong(mind, person))
 	else:
@@ -470,11 +508,13 @@ static func _hurt_by_friend(mind: NpcMind, p: Personality, person: StringName) -
 
 
 ## Come sfoga un rancore di questa misura, secondo il carattere.
-static func _grudge_kind(p: Personality, grudge: float) -> StringName:
+static func _grudge_kind(p: Personality, grudge: float, tempted: bool = false) -> StringName:
 	if grudge < ACTIVE_GRUDGE:
 		return Intention.AVOID
 	if p.impulsivity >= HOT_IMPULSIVITY:
-		return Intention.TELL_OFF
+		return Intention.TELL_OFF  # chi è impulsivo lo dice in faccia, non fa le cose di nascosto
+	if tempted:
+		return Intention.SPITE
 	if p.sociability >= TALKER_SOCIABILITY and p.morality < FAIR_MORALITY:
 		return Intention.BADMOUTH
 	return Intention.AVOID

@@ -575,33 +575,56 @@ intention = &"make_peace"
 cooldown_days = 5
 
 [sub_resource type="Resource" id="Resource_vt71l"]
+script = ExtResource("9_5e5lb")
+label = "Passare da {chi} di nascosto"
+action_id = &"visita"
+hours = 0.5
+session_hours = 0.5
+from_hour = 9.0
+to_hour = 18.0
+once_a_day = true
+at_about_home = true
+
+[sub_resource type="Resource" id="Resource_oledr"]
+script = ExtResource("8_0s2fw")
+id = &"dispetto"
+label = "Fare un dispetto a {chi}"
+steps = Array[ExtResource("9_5e5lb")]([SubResource("Resource_vt71l")])
+deadline_days = 3
+importance = 0.45
+reward_mood = 4.0
+fail_mood = -2.0
+auto = true
+intention = &"spite"
+
+[sub_resource type="Resource" id="Resource_k8nkx"]
 script = ExtResource("11_4msd6")
 id = &"fame"
 value = 70.0
 decay_per_hour = 4.0
 weight = 1.2
 
-[sub_resource type="Resource" id="Resource_oledr"]
+[sub_resource type="Resource" id="Resource_wc8ge"]
 script = ExtResource("11_4msd6")
 id = &"sete"
 value = 75.0
 decay_per_hour = 6.0
 weight = 1.2
 
-[sub_resource type="Resource" id="Resource_k8nkx"]
+[sub_resource type="Resource" id="Resource_coota"]
 script = ExtResource("11_4msd6")
 id = &"energia"
 value = 95.0
 decay_per_hour = 3.0
 
-[sub_resource type="Resource" id="Resource_wc8ge"]
+[sub_resource type="Resource" id="Resource_nyfem"]
 script = ExtResource("11_4msd6")
 id = &"igiene"
 value = 60.0
 decay_per_hour = 2.5
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_coota"]
+[sub_resource type="Resource" id="Resource_w8wqi"]
 script = ExtResource("11_4msd6")
 id = &"socialita"
 value = 60.0
@@ -609,19 +632,19 @@ decay_per_hour = 3.0
 personality_axis = &"sociability"
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_nyfem"]
+[sub_resource type="Resource" id="Resource_qut57"]
 script = ExtResource("11_4msd6")
 id = &"divertimento"
 value = 60.0
 decay_per_hour = 3.0
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_w8wqi"]
+[sub_resource type="Resource" id="Resource_0s236"]
 script = ExtResource("11_4msd6")
 id = &"scopo"
 value = 50.0
 
-[sub_resource type="Resource" id="Resource_qut57"]
+[sub_resource type="Resource" id="Resource_gl3fa"]
 script = ExtResource("12_rmtw8")
 sociability = 60.0
 trust = 65.0
@@ -637,34 +660,34 @@ values = {
 likes = Array[StringName]([&"breviario", &"orto_canonica"])
 dislikes = Array[StringName]([&"carte"])
 
-[sub_resource type="Resource" id="Resource_0s236"]
+[sub_resource type="Resource" id="Resource_q5scc"]
 script = ExtResource("13_wwwfp")
 text = "Pace a lei, figliolo. {saluto}."
 npc_id = &"don_livio"
 
-[sub_resource type="Resource" id="Resource_gl3fa"]
+[sub_resource type="Resource" id="Resource_dqile"]
 script = ExtResource("13_wwwfp")
 situation = &"chiacchiera"
 text = "La messa del mattino? Vengono in pochi. A volte nessuno. Il Signore ascolta lo stesso, dicono."
 npc_id = &"don_livio"
 
-[sub_resource type="Resource" id="Resource_q5scc"]
+[sub_resource type="Resource" id="Resource_x1j3s"]
 script = ExtResource("13_wwwfp")
 situation = &"chiacchiera"
 text = "La campana stanotte... no, non ero io. Cioè, sì. Lasci stare."
 npc_id = &"don_livio"
 
-[sub_resource type="Resource" id="Resource_dqile"]
+[sub_resource type="Resource" id="Resource_ctdu6"]
 script = ExtResource("13_wwwfp")
 situation = &"occupato"
 text = "Mi scusi, ho la messa. Venga anche lei, se vuole."
 npc_id = &"don_livio"
 
-[sub_resource type="Resource" id="Resource_x1j3s"]
+[sub_resource type="Resource" id="Resource_enkw4"]
 script = ExtResource("14_86apw")
-lines = Array[ExtResource("13_wwwfp")]([SubResource("Resource_0s236"), SubResource("Resource_gl3fa"), SubResource("Resource_q5scc"), SubResource("Resource_dqile")])
+lines = Array[ExtResource("13_wwwfp")]([SubResource("Resource_q5scc"), SubResource("Resource_dqile"), SubResource("Resource_x1j3s"), SubResource("Resource_ctdu6")])
 
-[sub_resource type="Resource" id="Resource_ctdu6"]
+[sub_resource type="Resource" id="Resource_l67dr"]
 script = ExtResource("15_fqtc6")
 id = &"messa_mattina"
 label = "Messa del mattino"
@@ -673,7 +696,7 @@ days = Array[int]([0, 1, 2, 3, 4, 5])
 start_hour = 7.0
 importance = 0.9
 
-[sub_resource type="Resource" id="Resource_enkw4"]
+[sub_resource type="Resource" id="Resource_i64s0"]
 script = ExtResource("15_fqtc6")
 id = &"orto"
 label = "Orto della canonica"
@@ -684,7 +707,7 @@ duration_hours = 1.5
 tolerance_hours = 0.75
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_l67dr"]
+[sub_resource type="Resource" id="Resource_oher6"]
 script = ExtResource("15_fqtc6")
 id = &"messa"
 label = "Messa della domenica"
@@ -695,7 +718,7 @@ duration_hours = 1.5
 tolerance_hours = 0.25
 importance = 1.0
 
-[sub_resource type="Resource" id="Resource_i64s0"]
+[sub_resource type="Resource" id="Resource_14e6h"]
 script = ExtResource("15_fqtc6")
 id = &"pranzo"
 label = "Pranzo"
@@ -706,7 +729,7 @@ duration_hours = 0.6
 tolerance_hours = 1.0
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_oher6"]
+[sub_resource type="Resource" id="Resource_aanrq"]
 script = ExtResource("15_fqtc6")
 id = &"breviario"
 label = "Breviario"
@@ -716,7 +739,7 @@ duration_hours = 1.5
 tolerance_hours = 1.0
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_14e6h"]
+[sub_resource type="Resource" id="Resource_ce3ef"]
 script = ExtResource("15_fqtc6")
 id = &"visite"
 label = "Visite alle case"
@@ -727,7 +750,7 @@ start_hour = 16.25
 duration_hours = 0.9
 tolerance_hours = 1.25
 
-[sub_resource type="Resource" id="Resource_aanrq"]
+[sub_resource type="Resource" id="Resource_ooipy"]
 script = ExtResource("15_fqtc6")
 id = &"campana"
 label = "Campana della sera"
@@ -736,7 +759,7 @@ start_hour = 19.0
 duration_hours = 0.3
 importance = 0.8
 
-[sub_resource type="Resource" id="Resource_ce3ef"]
+[sub_resource type="Resource" id="Resource_h5gvo"]
 script = ExtResource("15_fqtc6")
 id = &"carte"
 label = "Carte all'osteria"
@@ -746,7 +769,7 @@ start_hour = 21.0
 duration_hours = 1.25
 importance = 0.7
 
-[sub_resource type="Resource" id="Resource_ooipy"]
+[sub_resource type="Resource" id="Resource_k7t65"]
 script = ExtResource("15_fqtc6")
 id = &"letto"
 label = "A letto"
@@ -756,7 +779,7 @@ duration_hours = 6.0
 tolerance_hours = 1.5
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_h5gvo"]
+[sub_resource type="Resource" id="Resource_a1s1f"]
 script = ExtResource("17_6ovwq")
 id = &"senza_fede"
 owner_id = &"don_livio"
@@ -769,22 +792,22 @@ id = &"don_livio"
 display_name = "Don Livio Ferrari"
 age = 66
 description = "Parroco. Gentile, ansioso, ambiguo. Custode delle confessioni."
-personality = SubResource("Resource_qut57")
+personality = SubResource("Resource_gl3fa")
 home_place = &"casa_don_livio"
-needs = Array[ExtResource("11_4msd6")]([SubResource("Resource_vt71l"), SubResource("Resource_oledr"), SubResource("Resource_k8nkx"), SubResource("Resource_wc8ge"), SubResource("Resource_coota"), SubResource("Resource_nyfem"), SubResource("Resource_w8wqi")])
+needs = Array[ExtResource("11_4msd6")]([SubResource("Resource_k8nkx"), SubResource("Resource_wc8ge"), SubResource("Resource_coota"), SubResource("Resource_nyfem"), SubResource("Resource_w8wqi"), SubResource("Resource_qut57"), SubResource("Resource_0s236")])
 actions = Array[ExtResource("1_g7fg3")]([SubResource("Resource_4lnlx"), SubResource("Resource_xijkj"), SubResource("Resource_3c8sx"), SubResource("Resource_73syr"), SubResource("Resource_7yi60"), SubResource("Resource_47nna"), SubResource("Resource_35iva"), SubResource("Resource_k4lxw"), SubResource("Resource_e750m"), SubResource("Resource_h7gt0"), SubResource("Resource_0lesh"), SubResource("Resource_mp1h0"), SubResource("Resource_woydm"), SubResource("Resource_n5beq"), SubResource("Resource_ch584"), SubResource("Resource_v2vu7"), SubResource("Resource_u1qof"), SubResource("Resource_hsf8k"), SubResource("Resource_oxqmd")])
-schedule = Array[ExtResource("15_fqtc6")]([SubResource("Resource_ctdu6"), SubResource("Resource_enkw4"), SubResource("Resource_l67dr"), SubResource("Resource_i64s0"), SubResource("Resource_oher6"), SubResource("Resource_14e6h"), SubResource("Resource_aanrq"), SubResource("Resource_ce3ef"), SubResource("Resource_ooipy")])
-goals = Array[ExtResource("8_0s2fw")]([SubResource("Resource_as2co"), SubResource("Resource_e2fsa"), SubResource("Resource_f3lys"), SubResource("Resource_fqxll"), SubResource("Resource_0o8sh")])
+schedule = Array[ExtResource("15_fqtc6")]([SubResource("Resource_l67dr"), SubResource("Resource_i64s0"), SubResource("Resource_oher6"), SubResource("Resource_14e6h"), SubResource("Resource_aanrq"), SubResource("Resource_ce3ef"), SubResource("Resource_ooipy"), SubResource("Resource_h5gvo"), SubResource("Resource_k7t65")])
+goals = Array[ExtResource("8_0s2fw")]([SubResource("Resource_as2co"), SubResource("Resource_e2fsa"), SubResource("Resource_f3lys"), SubResource("Resource_fqxll"), SubResource("Resource_0o8sh"), SubResource("Resource_oledr")])
 favours = Array[ExtResource("8_0s2fw")]([SubResource("Resource_l54yl")])
 life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
-secrets = Array[ExtResource("17_6ovwq")]([SubResource("Resource_h5gvo")])
+secrets = Array[ExtResource("17_6ovwq")]([SubResource("Resource_a1s1f")])
 initial_relationships = {
 &"ernesto": Vector2(50, 40),
 &"giulia": Vector2(30, 30),
 &"ottavio": Vector2(40, 50),
 &"rosa": Vector2(20, -20)
 }
-phrase_book = SubResource("Resource_x1j3s")
+phrase_book = SubResource("Resource_enkw4")
 starting_items = Array[ExtResource("18_6legd")]([ExtResource("19_cbjyh")])
 spare_key_spot = &"cassetto"
 skin_color = Color(0.86, 0.7, 0.6, 1)

@@ -91,6 +91,14 @@ Situazioni per il thread delle voci, tutte con ripiego in `Challenge.LINES` segn
 
 **Da salvare** (scheda 4): `NpcMind.challenged`.
 
+### Abitanti che rubano per dispetto (2d)
+
+Un furto tra abitanti non è un evento scritto: è un modo in più in cui un rancore trova sfogo, con dentro il caso.
+
+- **Quando**: chi ce l'ha con qualcuno (rancore attivo) e se lo tiene dentro o ne parla alle spalle (`AVOID`, `BADMOUTH`), dal giorno dopo tira un dado al giorno (`SocialIntentions.spite_chance()`: cresce con il rancore e con i pochi scrupoli, zero da moralità 60 in su e per gli impulsivi, che le cose le dicono in faccia; i calcolatori di più, gentili e leali di meno). Se esce, per tre giorni il rancore diventa l'intenzione `SPITE` ("fare un dispetto a…", si legge in F3).
+- **Come**: l'obiettivo `dispetto` (di tutti, scritto da `social(d)`) lo porta a casa dell'altro come ogni visita. A visita finita `WorldState._spite()` chiama `NpcTheft.carry_out()`: se il padrone è in casa non se la sente; altrimenti prende una cosa sua dai mobili (soldi e ricordi più volentieri, mai le chiavi). Una porta chiusa a chiave lo ferma: una casa in guardia è davvero più sicura.
+- **Dopo**: passa dalla porta di tutti i furti (`WorldState.report_item_taken()`): chi era in casa l'ha visto e la voce parte; se non l'ha visto nessuno il padrone se ne accorge tornando, sospetta di chi ha visto in casa sua (anche del giocatore, a torto) e chiude a chiave. La cosa rubata addosso al ladro è roba d'altri: quando il padrone, o uno che si impiccia, gliela vede, parte la sfida (2c).
+
 ---
 
 ## 3. D3: conversazione viva
@@ -119,7 +127,7 @@ Regali secondo i gusti, confidenze spontanee, confronto con le prove, ricatto, s
 1. D2a: fatti di conversazione, armi addosso nel dialogo, F3 (questa PR).
 2. D2b: armi viste da lontano, luogo e stato del giocatore.
 3. D2c: la sfida per le cose d'altri, con il giocatore e tra abitanti.
-4. Abitanti che rubano (da progettare con gli obiettivi).
+4. D2d: abitanti che rubano per dispetto.
 5. D3a: "Chiedi di…". D3b: "Mostra…" per gli oggetti speciali, fine naturale. D3c: tono.
 4. D4a: regole del taccuino e salvataggio delle voci. D4b: finestra.
 5. D6a: copioni tra abitanti e sottotitoli. D6b: battute al passaggio.

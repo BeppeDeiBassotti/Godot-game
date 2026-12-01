@@ -190,6 +190,11 @@ static func social(d: NpcDefinition) -> void:
 	peace.at_about_home = true
 	d.goals.append(auto_goal(&"fare_pace", "Fare pace con {chi}", [peace], 4, 0.55,
 		{"intention": Intention.MAKE_PEACE, "cooldown_days": 5, "reward_mood": 10.0, "fail_mood": -5.0}))
+	# Il dispetto: passa da casa dell'altro e, se non c'è, gli porta via qualcosa (NpcTheft).
+	var grab := _daily(step("Passare da {chi} di nascosto", &"visita", 0.5, 9.0, 18.0, 0.5))
+	grab.at_about_home = true
+	d.goals.append(auto_goal(&"dispetto", "Fare un dispetto a {chi}", [grab], 3, 0.45,
+		{"intention": Intention.SPITE, "cooldown_days": 7, "reward_mood": 4.0, "fail_mood": -2.0}))
 
 
 ## Un favore che il giocatore può chiedere: se l'NPC dice di sì diventa un suo

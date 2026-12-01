@@ -15,7 +15,7 @@ const TRAITS := {
 	&"burbero": "le chiacchiere lo scaldano poco; ha la fronte aggrottata anche quando sta bene",
 	&"caloroso": "le chiacchiere lo scaldano in fretta; sorride spesso",
 	&"pettegolo": "racconta le voci più volentieri",
-	&"calcolatore": "mostra la reazione che gli conviene, non quella che prova",
+	&"calcolatore": "mostra la reazione che gli conviene, non quella che prova; più tentato dai dispetti",
 	&"ambiguo": "non lascia capire cosa prova: mostra una reazione di comodo",
 	&"ansioso": "si allarma per poco; ha spesso le sopracciglia alzate",
 	&"leale": "quello che fanno a un suo amico, nel bene e nel male, gli pesa come se l'avessero fatto a lui",
@@ -141,6 +141,18 @@ static func grit(p: Personality) -> float:
 		if p.has_trait(t):
 			g += float(GRIT[t])
 	return g
+
+
+## Quanto più facilmente gli viene la tentazione di un dispetto (SocialIntentions.spite_chance).
+static func spite_factor(p: Personality) -> float:
+	if p == null:
+		return 1.0
+	var f := 1.0
+	if p.has_trait(&"calcolatore"):
+		f *= 1.5
+	if p.has_trait(&"gentile") or p.has_trait(&"leale"):
+		f *= 0.5
+	return f
 
 
 ## Di quanto si abbassano, per lui, la moralità e la stima che servono per aiutare.
