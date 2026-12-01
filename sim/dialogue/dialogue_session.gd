@@ -98,6 +98,17 @@ var here: StringName = &""
 var last_claim: Claim
 ## Cosa ha già provato a parole in questa conversazione (PressTalk: calmare, accusare).
 var pressed: Array[StringName] = []
+## Commercio (TradeTalk): la trattativa aperta e dove sta la cosa che vende, cosa si
+## sta guardando (Deal.Side, -1 = niente), se si sceglie cosa dare in cambio, se ha
+## lasciato perdere, e i suoi mobili qui (li mette la finestra del dialogo).
+var deal: Deal
+var deal_source: Inventory
+var trade_view: int = -1
+var bartering := false
+var trade_closed := false
+var stock: Array[Inventory] = []
+## Il giocatore (soldi e tasche), da ctx.player.
+var player_agent: AgentState
 var _just_lied := false
 var _ask_person: StringName = &""
 var _used: Array[StringName] = []
@@ -123,6 +134,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		s.lexicon.places.append(place_id)
 	if ctx.player != null:
 		s.player_inventory = ctx.player.inventory
+		s.player_agent = ctx.player
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
 	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
@@ -178,6 +190,8 @@ func options() -> Array[DialogueOption]:
 		return out
 	if not challenge.is_empty():
 		return ChallengeTalk.options(self)
+	if TradeTalk.active(self):
+		return TradeTalk.options(self).slice(0, MAX_ROWS)
 	match view:
 		View.ROOT:
 			if at_door and entry_answer < 0:
@@ -196,6 +210,7 @@ func options() -> Array[DialogueOption]:
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_ASK, "Chiedi di…"))
 			if not ShowItem.showable(self).is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_SHOW, "Mostra…"))
+			out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
 			if menu != null and not menu.invented_rumors.is_empty() and not names.is_empty():
@@ -425,6 +440,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = IntentTalk.answer_invite(self, o.kind == DialogueOption.Kind.INVITE_YES, ctx, rng)
 		DialogueOption.Kind.CHALLENGE:
 			npc_line = ChallengeTalk.answer(self, o, ctx, rng)
+		DialogueOption.Kind.TRADE:
+			npc_line = TradeTalk.choose(self, o, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.

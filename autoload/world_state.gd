@@ -93,6 +93,8 @@ func place_position(place_id: StringName, fallback: Vector3) -> Vector3:
 
 
 func register_agent(agent: AgentState) -> void:
+	if not agents.has(agent.id):
+		Money.give_start(agent)  # i soldi di partenza del listino, una volta sola
 	agents[agent.id] = agent
 
 
@@ -120,6 +122,16 @@ func register_npc(mind: NpcMind) -> void:
 
 ## Un contenitore si registra qui all'avvio. L'Inventory deve avere owner_id = `id`,
 ## così la storia di un oggetto dice in quale contenitore sta.
+## I mobili di `owner_id` nel luogo dove si trova adesso (quello che può vendere lì).
+func stock_of(owner_id: StringName) -> Array[Inventory]:
+	var out: Array[Inventory] = []
+	var here: StringName = npc_places.get(owner_id, &"")
+	for id: StringName in containers:
+		if containers[id]["owner"] == owner_id and here != &"" and containers[id]["place"] == here:
+			out.append(containers[id]["inventory"])
+	return out
+
+
 func register_container(id: StringName, inventory: Inventory, place_id: StringName, owner_id: StringName) -> void:
 	containers[id] = {"inventory": inventory, "place": place_id, "owner": owner_id}
 

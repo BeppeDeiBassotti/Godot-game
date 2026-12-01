@@ -93,6 +93,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	session.at_door = at_door
 	session.reader = ModelReader.new(PHRASE_MODEL)
 	session.player_inventory = p_player.get(&"inventory") as Inventory
+	session.stock = WorldState.stock_of(mind.npc_id)  # quello che può vendere dai suoi mobili qui
 	_learned_shown = 0
 	_report_facts()
 	if player.has_method("lock_controls"):

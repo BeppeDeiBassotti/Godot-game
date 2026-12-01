@@ -37,6 +37,7 @@ enum Kind {
 	OPEN_SHOW,      ## apre "Mostra…" (ShowItem)
 	SHOW,           ## mostra l'oggetto `item`
 	TONE,           ## dice una cosa con il tono `tone` (ToneTalk)
+	TRADE,          ## comprare, vendere, barattare, contrattare: operazione `trade_op` (TradeTalk)
 	CHALLENGE,      ## l'NPC chiede conto di una cosa d'altri che hai addosso: rispondi `move` (ChallengeTalk)
 }
 
@@ -55,6 +56,9 @@ var goal: Goal
 var favour: GoalDefinition
 ## Challenge.Move, per le righe CHALLENGE.
 var move: int = -1
+## TradeTalk: l'operazione della riga e la cifra offerta (in euro, -1 = nessuna).
+var trade_op: StringName = &""
+var amount: int = -1
 ## I particolari della risposta (dove, quando, chi), per le righe CHALLENGE che li hanno.
 var claim: Claim
 
@@ -71,4 +75,4 @@ func npc_answers() -> bool:
 	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER,
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
-		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE]
+		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.TRADE]

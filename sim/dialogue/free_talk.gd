@@ -36,6 +36,8 @@ static func say(s: DialogueSession, claim: Claim, ctx: WorldContext, rng: Random
 	# "ho visto Rosa rubare" è una voce su Rosa, non un'accusa a chi ascolta
 	if claim.act == PhraseActs.ACCUSE and claim.who != &"" and claim.who != s.mind.npc_id:
 		claim.act = PhraseActs.TELL
+	if PhraseActs.TRADE.has(claim.act):
+		return TradeTalk.say_text(s, claim, ctx, rng)
 	match claim.act:
 		PhraseActs.THREAT:
 			return PressTalk.threaten(s, ctx, rng)

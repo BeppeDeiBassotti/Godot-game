@@ -41,6 +41,16 @@ const ACTS := [
 	[PhraseActs.YES, ["si ", "certo", "volentieri", "va bene", "d accordo", "ci penso io", "ci saro", " ok "]],
 	[PhraseActs.NO, [" no ", "non posso", "meglio di no", "non mi va", "un altra volta"]],
 ]
+## Comprare, vendere, trattare (TradeTalk). Vincono sulle altre frasi, non su una mossa
+## già capita ("l'ho comprato" resta "è mio").
+const TRADE_ACTS := [
+	[PhraseActs.SELL, ["ti vendo", "le vendo", "vi vendo", "vendere", "vuoi comprare", "vuole comprare", "quanto mi dai", "quanto mi da ", "quanto mi offr", "compreresti", "comprerebbe", "ti interessa", "le interessa"]],
+	[PhraseActs.OFFER, ["ti do ", "le do ", "ti offro", "le offro", "facciamo", "baratt", "scambi", "in cambio", "sconto", "troppo car", "costa troppo", "accetto", "affare fatto", "ci sto", "ultimo prezzo"]],
+	[PhraseActs.BUY, ["compr", "quanto costa", "quanto costano", "quanto vuole", "quanto vuoi", "cosa vende", "cosa vendi", "che vende", "che vendi", "me lo vend", "me la vend", "me li vend", "me le vend", "che prezzo", "in vendita"]],
+]
+const MONEY_WORDS := ["euro", "soldi", "€"]
+## Numeri a parole che valgono come cifra solo davanti a "euro".
+const MONEY_NUMBERS := {"undici": 11, "dodici": 12, "quindici": 15, "venti": 20, "trenta": 30, "quaranta": 40, "cinquanta": 50, "cento": 100, "mille": 1000}
 const FORGOT := ["non ricordo", "non mi ricordo", "non so", "non saprei", "boh", "chi si ricorda", "non ne ho idea"]
 ## Parole per i posti (oltre al loro nome).
 const PLACE_WORDS := {
@@ -88,6 +98,17 @@ func read(text: String, lexicon: PhraseReader.Lexicon) -> Claim:
 	if c.move == Challenge.Move.MINE and _has_any(t, INTENTS[2][1]):
 		c.move = Challenge.Move.GIVEN
 	c.act = PhraseActs.for_move(c.move)
+	c.amount = amount_in(t, text)
+	# "te lo do per 3 euro" è un'offerta, non "lo rendo"; "l'ho comprato" resta "è mio"
+	if c.move < 0 or c.move == Challenge.Move.RETURN:
+		for row: Array in TRADE_ACTS:
+			if _has_any(t, row[1]):
+				c.act = row[0]
+				c.move = -1
+				break
+		if c.act == PhraseActs.for_move(c.move) and c.amount >= 0 and (_has_any(t, MONEY_WORDS) or text.contains("€")):
+			c.act = PhraseActs.OFFER
+			c.move = -1
 	if c.act == &"":
 		for row: Array in ACTS:
 			if _has_any(t, row[1]):
@@ -98,6 +119,28 @@ func read(text: String, lexicon: PhraseReader.Lexicon) -> Claim:
 		c.move = Challenge.Move.GIVEN
 		c.act = PhraseActs.GIVEN
 	return c
+
+
+## La cifra della frase: un numero scritto ("5", "12 €") o a parole davanti a "euro"
+## ("cinque euro"). -1 se non ce n'è.
+static func amount_in(t: String, raw: String) -> int:
+	var digits := ""
+	for ch in raw:
+		if ch >= "0" and ch <= "9":
+			digits += ch
+		elif digits != "":
+			break
+	if digits != "":
+		return int(digits)
+	var words := t.split(" ", false)
+	for i in range(words.size() - 1):
+		if words[i + 1] != "euro":
+			continue
+		if NUMBERS.has(words[i]):
+			return int(NUMBERS[words[i]])
+		if MONEY_NUMBERS.has(words[i]):
+			return int(MONEY_NUMBERS[words[i]])
+	return -1
 
 
 ## Minuscole, senza accenti e senza punteggiatura, con gli apostrofi come spazi.

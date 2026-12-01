@@ -8,6 +8,9 @@ extends RefCounted
 ## giocatore li avrà uguali (basta riempire `needs`).
 
 signal equipment_changed(slot: StringName, item: ItemInstance)
+## I soldi in tasca sono cambiati (Money.pay()).
+@warning_ignore("unused_signal")
+signal money_changed(amount: int)
 
 ## Id del giocatore: usare sempre questa costante invece di scrivere &"player".
 const PLAYER_ID := &"player"
@@ -48,6 +51,8 @@ var mood_bonus: float = 0.0
 var condition := AgentCondition.new()
 ## La barra rapida (tasti 1–6): quali oggetti dell'inventario stanno a portata di mano.
 var hotbar: Hotbar
+## Euro in tasca (interi). Si cambiano solo con Money.pay() (sim/economy/money.gd).
+var money: int = 0
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
 var _hands: Dictionary = {SLOT_MAIN: null, SLOT_OFF: null}
 var _last_back: ItemInstance  # per accorgersi quando lo zaino cambia

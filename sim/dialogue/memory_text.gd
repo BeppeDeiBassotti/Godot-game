@@ -37,6 +37,8 @@ const VERBS := {
 	&"thanked": "{s} ha ringraziato {o}",
 	&"made_peace": "{s} ha fatto pace con {o}",
 	&"kept_company": "{s} ha bevuto un bicchiere con {o}",
+	&"traded_with": "{s} ha fatto un affare con {o}",
+	&"lowballed": "{s} ha offerto una miseria a {o}",
 	&"stood_up": "{s} ha dato buca a {o}",
 	&"turned_down": "{s} ha detto di no a un invito di {o}",
 	&"badmouthed": "{s} ha parlato male di {o}",
