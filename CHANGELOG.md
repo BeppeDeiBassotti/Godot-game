@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
+- Le domande nuove hanno la voce di chi risponde: dove sta qualcuno, che rapporto c'è tra due, cosa pensa di un posto, se una voce è vera, gli oggetti mostrati, il tono che scegli (scherzo, gentile, diretto) e come chiude il discorso. Cinque versioni per ognuna delle 49 situazioni: Ernesto secco e piemontese, Rosa che chiama tutti "tesoro", Don Livio col Lei e il latino, Giulia con le sue parole da città, Ottavio a monosillabi (PR #95).
 - Battute al passaggio: chi ti vede passare vicino ti saluta secondo quanto ti stima, sbuffa "ancora lei?" se ce l'ha con te, o commenta quello che fai (corri, cammini piegato, giri di notte). I riservati stanno zitti, a meno che tu non faccia qualcosa di strano (PR #96).
 - Taccuino, le regole: il gioco sa mettere in pagine quello che sai (voci con chi te le ha dette e chi le ha confermate, persone, indizi con un titolo leggibile, promesse e favori in sospeso, bugie che puoi smascherare). Le voci sentite ora si salvano. Manca la finestra (PR #96).
 - "Chiedi di…": a chiunque puoi chiedere di una persona (dove trovarla, in che rapporti sono, cosa ne pensa), di un posto (se gli fa paura, quando apre, chi c'è, quando ci va) e se è vera una voce che hai sentito. Risponde con quello che sa e pensa davvero; il carattere decide cosa tace o nega, e quando mente la faccia lo tradisce. Una voce confermata vale di più quando la racconti. Troppe domande lo stancano (PR #94).

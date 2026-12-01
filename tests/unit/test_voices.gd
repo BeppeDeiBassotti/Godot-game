@@ -31,6 +31,22 @@ const OTHERS := {
 	"sfida_al_padrone": ["padrone"], "sfida_restituito": [], "sfida_riporti": ["padrone"],
 	"sfida_dico_rifiuto": [], "sfida_dico_trovato": [], "sfida_dico_dato": ["padrone"],
 	"sfida_dico_mio": [], "sfida_dico_rendo": [],
+	# domande, oggetti mostrati, toni e chiusure (D3: AskAbout, ShowItem, ToneTalk, TalkEnd)
+	"chiedi_rifiuto": [], "chiedi_basta": [], "chiedi_dove_qui": ["chi"], "chiedi_dove_casa": ["chi"],
+	"chiedi_dove_posto": ["chi", "luogo"], "chiedi_dove_boh": ["chi"], "chiedi_dove_rancore": [], "chiedi_dove_tace": [],
+	"chiedi_legame_coppia": ["chi"], "chiedi_legame_cotta": ["chi"], "chiedi_legame_ex": ["chi"],
+	"chiedi_legame_rivale": ["chi"], "chiedi_legame_amico": ["chi"], "chiedi_legame_rancore": ["chi", "motivo"],
+	"chiedi_legame_tace": ["chi"], "chiedi_legame_niente": ["chi"], "chiedi_posto_paura": ["luogo"],
+	"chiedi_posto_piace": ["luogo"], "chiedi_posto_nonpiace": ["luogo"], "chiedi_posto_chiuso": ["apre", "luogo"],
+	"chiedi_posto_vado": ["impegno", "luogo", "ora"], "chiedi_posto_chi": ["chi", "luogo"], "chiedi_posto_mio": [],
+	"chiedi_posto_niente": ["luogo"], "chiedi_vero_visto": [], "chiedi_vero_sentito": ["fonte"],
+	"chiedi_vero_difende": ["chi"], "chiedi_vero_boh": [], "chiedi_vero_pulce": [], "chiedi_vero_tace": [],
+	"chiedi_vero_ammette": [], "chiedi_vero_nega": [], "chiedi_vero_bugia": [],
+	"mostra_prova_cede": [], "mostra_prova_nega": [], "mostra_prova_turbato": [], "mostra_regalo": [],
+	"mostra_di_altri": ["padrone"], "mostra_curioso": ["oggetto"], "mostra_niente": [],
+	"fine_impegno": ["impegno"], "fine_bisogno": ["bisogno"], "fine_stanco": [],
+	"tono_scherzo_bene": [], "tono_scherzo_male": [], "tono_gentile_bene": [], "tono_gentile_male": [],
+	"tono_diretto_bene": [], "tono_diretto_male": [],
 }
 
 
@@ -97,7 +113,7 @@ func test_rendered_lines_are_clean() -> void:
 	var rng := seeded_rng()
 	var values := {}
 	for s: String in ["saluto", "npc", "azione", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
-			"passo", "oggetto", "scopo", "chi", "cosa", "padrone"]:
+			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)
