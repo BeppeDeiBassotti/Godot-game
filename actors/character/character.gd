@@ -68,6 +68,12 @@ var activity: StringName = &""
 ## Oggi lo imposta solo npc.gd.
 # TODO(milestone 3): il giocatore lo userà quando farà le stesse attività degli NPC (R3).
 var activity_prop: StringName = &""
+## Chi incassa meno di un abitante per certe armi (gli zombie: ZombieData), o null.
+var resistance: ZombieData
+## Non resta moribondo: a salute zero con un'arma che uccide muore subito (zombie).
+var dies_at_once := false
+## Le particelle dei colpi a segno su di lui (PixelFx.PRESETS).
+var blood_fx: StringName = &"sangue"
 ## Seduto su un posto (Seat): fermo, senza collisione né gravità (vedi Npc._sit()).
 var seated := false
 

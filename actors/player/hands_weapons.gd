@@ -230,7 +230,8 @@ func apply_hit(hit: Dictionary, dir: Vector3, damage: float, impulse: float) -> 
 	if target.has_method(&"take_hit"):
 		# a un personaggio o a una bestia: danno, reazioni e voci in paese
 		target.take_hit(damage, hit.position, dir, _h.item_id, _h.shooter_id())
-		PixelFx.burst(world, hit.position, -dir + normal * 0.5, &"sangue")
+		var blood: Variant = target.get(&"blood_fx")
+		PixelFx.burst(world, hit.position, -dir + normal * 0.5, blood if blood is StringName else &"sangue")
 		var down: bool = target.has_method(&"is_knocked_out") and target.call(&"is_knocked_out")
 		overlay.hit_marker(down)
 	else:
