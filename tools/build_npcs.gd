@@ -13,6 +13,11 @@ const DOMENICA: Array[int] = [6]
 const GIOVEDI: Array[int] = [3]
 const TUTTI: Array[int] = []
 const AUTUNNO: Array[StringName] = [&"autunno"]
+## Il bisogno del bagno: [id, valore iniziale, punti persi per ora, peso nell'umore].
+const BLADDER_NEED := [&"bagno", 80, 5.0, 0.6]
+## Quanto riempiono la vescica bere e mangiare, in punti di "bagno" per ora d'azione.
+const DRINK_FILLS := -60.0
+const MEAL_FILLS := -12.0
 ## Pranzo e cena valgono a casa o all'osteria (e al sacco, per chi ce l'ha).
 const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
@@ -21,6 +26,10 @@ func _init() -> void:
 	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio()]:
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
 	_check(ResourceSaver.save(patch_ernesto(load("res://data/npcs/ernesto.tres")), "res://data/npcs/ernesto.tres"), &"ernesto")
+	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
+	DirAccess.make_dir_recursive_absolute("res://data/attivita")
+	for a: NpcAction in player_activities():
+		_check(ResourceSaver.save(a, "res://data/attivita/%s.tres" % a.id), a.id)
 	quit()
 
 
@@ -173,7 +182,7 @@ static func auto_goal(id: StringName, label: String, steps: Array[GoalStep], dea
 static func social(d: NpcDefinition) -> void:
 	d.actions.append(act(T, &"visita", "Passare a trovare qualcuno", &"parlare", &"", 0.75, 0.0, {&"socialita": 15.0, &"scopo": 8.0}, [], []))
 	# Solo su invito (SocialIntentions.invite mette l'impegno in agenda): da sola vale zero.
-	d.actions.append(act(T, SocialIntentions.DATE_ACTION, "Un bicchiere in compagnia", &"bere_seduto", &"osteria", 1.0, 0.0, {&"socialita": 25.0, &"divertimento": 15.0, &"sete": 10.0}, [], []))
+	d.actions.append(act(T, SocialIntentions.DATE_ACTION, "Un bicchiere in compagnia", &"bere_seduto", &"osteria", 1.0, 0.0, {&"socialita": 25.0, &"divertimento": 15.0, &"sete": 10.0, &"bagno": -15.0}, [], []))
 	var thanks := _daily(step("Passare da {chi}", &"visita", 0.75, 15.0, 19.0, 0.75))
 	thanks.at_about_home = true
 	d.goals.append(auto_goal(&"ricambiare", "Ricambiare {chi}", [thanks], 4, 0.5,
@@ -230,7 +239,7 @@ static func cards() -> NpcAction:
 static func needs(personality_axes := {}) -> Array[Need]:
 	var list: Array[Need] = []
 	for row: Array in [[&"fame", 70, 4.0, 1.2], [&"sete", 75, 6.0, 1.2], [&"energia", 95, 3.0, 1.0], [&"igiene", 60, 2.5, 0.8],
-			[&"socialita", 60, 3.0, 0.8], [&"divertimento", 60, 3.0, 0.8], [&"scopo", 50, 5.0, 1.0]]:
+			[&"socialita", 60, 3.0, 0.8], [&"divertimento", 60, 3.0, 0.8], [&"scopo", 50, 5.0, 1.0], BLADDER_NEED]:
 		var n := Need.new()
 		n.id = row[0]
 		n.value = row[1]
@@ -291,29 +300,67 @@ static func phrases(npc: StringName, rows: Array) -> PhraseBook:
 ## Le azioni che fanno tutti: dormire nel proprio letto, bere, lavarsi, mangiare dalla
 ## dispensa di casa, fare la spesa, stare seduti. sleep/wash/meals = fasce orarie.
 static func common(home: StringName, sleep: Array, wash: Array, meals: Array) -> Array[NpcAction]:
-	var dormire := act(A, &"dormire", "Dormire", &"dormire", &"", 7.0, 1.0, {&"energia": 14.0}, [need_c(&"energia", true)], sleep)
-	dormire.target_tag = &"letto"
-	dormire.owner_filter = NpcAction.OwnerFilter.OWN
-	dormire.interruptible = false
-	dormire.considerations.append(window(19.0, 10.0))  # di giorno niente letto: al massimo una sedia
-	var bere := act(A, &"bere", "Bere", &"bere", &"", 0.25, 1.5, {&"sete": 300.0}, [need_c(&"sete")], [])
-	bere.target_tag = &"acqua"
-	var mangiare := act(A, &"mangiare", "Mangiare a casa", &"mangiare_seduto", home, 0.75, 1.0, {&"fame": 60.0}, [need_c(&"fame")], meals)
+	var mangiare := act(A, &"mangiare", "Mangiare a casa", &"mangiare_seduto", home, 0.75, 1.0, {&"fame": 60.0, &"bagno": MEAL_FILLS}, [need_c(&"fame")], meals)
 	mangiare.uses_pantry = true
 	var spesa := act(T, &"spesa", "Fare la spesa", &"parlare", &"", 0.5, 1.2, {&"socialita": 10.0}, [pantry_c(), window(8.0, 19.0)], [])
 	spesa.target_tag = &"spesa"
 	spesa.restocks_pantry = 4
 	return [
-		dormire, bere, mangiare, spesa,
-		at_station(act(A, &"lavarsi", "Lavarsi", &"lavarsi", home, 0.5, 1.0, {&"igiene": 100.0}, [need_c(&"igiene")], wash), &"lavarsi"),
+		sleep_action(sleep), drink_action(), mangiare, spesa,
+		wash_action(home, wash),
 		act(A, &"riposare", "Stare seduto", &"seduto", &"", 0.5, 0.1, {&"energia": 2.0}, [], []),
 		osteria_meal(0.6),
+		toilet_action(),
 	]
+
+
+## Dormire nel proprio letto (sleep = fasce orarie).
+static func sleep_action(sleep: Array) -> NpcAction:
+	var dormire := act(A, &"dormire", "Dormire", &"dormire", &"", 7.0, 1.0, {&"energia": 14.0}, [need_c(&"energia", true)], sleep)
+	dormire.target_tag = &"letto"
+	dormire.owner_filter = NpcAction.OwnerFilter.OWN
+	dormire.interruptible = false
+	dormire.considerations.append(window(19.0, 10.0))  # di giorno niente letto: al massimo una sedia
+	return dormire
+
+
+## Bere alla fonte aperta più vicina (meglio quella di casa): riempie anche la vescica.
+static func drink_action() -> NpcAction:
+	var bere := act(A, &"bere", "Bere", &"bere", &"", 0.25, 1.5, {&"sete": 300.0, &"bagno": DRINK_FILLS}, [need_c(&"sete")], [])
+	bere.target_tag = &"acqua"
+	return bere
+
+
+static func wash_action(home: StringName, wash: Array) -> NpcAction:
+	return at_station(act(A, &"lavarsi", "Lavarsi", &"lavarsi", home, 0.5, 1.0, {&"igiene": 100.0}, [need_c(&"igiene")], wash), &"lavarsi")
+
+
+## Andare in bagno: il gabinetto di casa, oppure quello dell'osteria se è aperta e più
+## vicina (luoghi col tag "bagno", postazione "gabinetto"). Ci si va solo quando scappa.
+static func toilet_action() -> NpcAction:
+	var c := need_c(&"bagno")
+	c.curve = Curve.new()
+	c.curve.add_point(Vector2(0.0, 0.0))
+	c.curve.add_point(Vector2(0.45, 0.0))  # finché si tiene, non ci pensa
+	c.curve.add_point(Vector2(0.7, 0.4))
+	c.curve.add_point(Vector2(0.85, 0.9))
+	c.curve.add_point(Vector2(1.0, 1.0))
+	var a := at_station(act(A, &"gabinetto", "Andare in bagno", &"seduto", &"", 0.15, 1.4, {&"bagno": 700.0}, [c], []), &"gabinetto")
+	a.target_tag = &"bagno"
+	a.home_preference = 0.5
+	return a
+
+
+## Le attività dei mobili di casa del giocatore: le stesse degli abitanti.
+## Il rubinetto arrugginito fa bere e sciacquarsi, il secchio fa da gabinetto.
+static func player_activities() -> Array[NpcAction]:
+	var sciacquarsi := act(A, &"sciacquarsi", "Sciacquarsi", &"lavarsi", &"", 0.25, 1.0, {&"igiene": 160.0}, [], [])
+	return [sleep_action([]), drink_action(), sciacquarsi, toilet_action()]
 
 
 ## Se la dispensa è vuota (o è lontano da casa) si mangia un piatto all'osteria.
 static func osteria_meal(base: float) -> NpcAction:
-	return act(T, &"pranzo_osteria", "Mangiare all'osteria", &"mangiare_seduto", &"osteria", 0.75, base, {&"fame": 60.0}, [need_c(&"fame"), window(11.0, 23.0)], [[12.5, 14.5], [19.5, 21.0]])
+	return act(T, &"pranzo_osteria", "Mangiare all'osteria", &"mangiare_seduto", &"osteria", 0.75, base, {&"fame": 60.0, &"bagno": MEAL_FILLS}, [need_c(&"fame"), window(11.0, 23.0)], [[12.5, 14.5], [19.5, 21.0]])
 
 
 static func sunday_mass(base: float) -> NpcAction:
@@ -539,20 +586,31 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	d.key_habit = H.ALWAYS_LOCKED
 	d.spare_key_spot = &"cassapanca"
 	d.pantry_start = 3
+	var has_bladder := false
 	for n in d.needs:
 		if n.id == &"energia":
 			n.value = 95.0  # la partita comincia al mattino: si è appena alzato
+		has_bladder = has_bladder or n.id == &"bagno"
+	if not has_bladder:
+		var b := Need.new()
+		b.id = BLADDER_NEED[0]
+		b.value = BLADDER_NEED[1]
+		b.decay_per_hour = BLADDER_NEED[2]
+		b.weight = BLADDER_NEED[3]
+		d.needs.append(b)
 	var keep: Array[NpcAction] = []
 	for a in d.actions:
-		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", SocialIntentions.DATE_ACTION]:
+		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", &"gabinetto", SocialIntentions.DATE_ACTION]:
 			continue
+		if a.id == &"bere":
+			a.satisfies = {&"sete": 300.0, &"bagno": DRINK_FILLS}
 		if a.id == &"dormire":
 			a.target_place = &""
 			a.target_tag = &"letto"
 			a.owner_filter = NpcAction.OwnerFilter.OWN
 		if a.id == &"mangiare":
 			a.uses_pantry = true
-			a.satisfies = {&"fame": 60.0}
+			a.satisfies = {&"fame": 60.0, &"bagno": MEAL_FILLS}
 			a.duration_hours = 0.75
 			a.animation = &"mangiare_seduto"
 		if a.id == &"orto":
@@ -570,6 +628,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	keep.append(spesa)
 	keep.append(sunday_mass(1.0))
 	keep.append(osteria_meal(0.6))
+	keep.append(toilet_action())
 	keep.append(at_station(act(A, &"legna", "Spaccare la legna", &"spaccare_legna", &"casa_ernesto", 1.0, 0.6, {&"scopo": 18.0, &"divertimento": 4.0}, [days(LUN_SAB), window(13.0, 18.0)], [[14.0, 15.0]]), &"spaccare_legna"))
 	keep.append(cards())
 	d.actions = keep

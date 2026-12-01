@@ -377,6 +377,35 @@ def ricarica() -> np.ndarray:
 	return fade(x)
 
 
+def ricarica_fuori() -> np.ndarray:
+	"""Il "cik": lo sgancio secco e il caricatore che scivola via, metallico e acuto."""
+	d = 0.32
+	x = np.zeros(int(d * SR))
+	t = t_axis(0.05)
+	click = highpass(noise(0.05), 3000) * np.exp(-t * 160) + np.sin(2 * np.pi * 2600 * t) * np.exp(-t * 120) * 0.6
+	place(x, click, 0.0)
+	ts = t_axis(0.18)
+	slide = bandpass(noise(0.18), 1500, 4000) * np.exp(-ts * 14) * 0.25
+	place(x, slide, 0.03)
+	place(x, tintinnio(1900, 0.1) * 0.25, 0.02)
+	return fade(x)
+
+
+def ricarica_dentro() -> np.ndarray:
+	"""Il "ciak": il caricatore pieno che si incastra, più grave e pieno, poi il carrello."""
+	d = 0.45
+	x = np.zeros(int(d * SR))
+	t = t_axis(0.09)
+	thunk = lowpass(noise(0.09), 1400) * np.exp(-t * 55) + np.sin(2 * np.pi * 420 * t) * np.exp(-t * 60) * 0.8
+	place(x, thunk, 0.0)
+	tc = t_axis(0.05)
+	place(x, highpass(noise(0.05), 2200) * np.exp(-tc * 140) * 0.8, 0.005)
+	# il carrello tirato e lasciato
+	place(x, highpass(noise(0.05), 1800) * np.exp(-tc * 110) * 0.6, 0.22)
+	place(x, (highpass(noise(0.05), 2500) * np.exp(-tc * 150) + np.sin(2 * np.pi * 1500 * tc) * np.exp(-tc * 90) * 0.5) * 0.9, 0.3)
+	return fade(x)
+
+
 def fendente_lama(ring: float) -> np.ndarray:
 	"""Un fendente di lama lunga: il fischio e un filo di metallo che vibra."""
 	d = 0.4
@@ -547,6 +576,10 @@ def main() -> None:
 	save("zombie_verso_2", zombie_verso(70, 2.0), 0.75)
 	save("zombie_morso", zombie_morso(), 0.8)
 	save("zombie_morte", zombie_morte(), 0.8)
+	print("Ricarica in due tempi:")
+	# in fondo: i suoni nuovi usano il generatore casuale dopo tutti gli altri, che restano uguali
+	save("ricarica_fuori", ricarica_fuori(), 0.6)
+	save("ricarica_dentro", ricarica_dentro(), 0.7)
 
 
 if __name__ == "__main__":

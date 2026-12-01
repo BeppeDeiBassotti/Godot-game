@@ -63,10 +63,10 @@ func announce_swing(seconds: float) -> void:
 	swing_coming = maxf(seconds, 0.0)
 
 
-## Spende il fiato di un fendente con `weapon` (null = pugno): false = era già senza
-## fiato (il colpo parte più piano, BlockRules.TIRED_WINDUP).
-func spend_swing(weapon: WeaponData) -> bool:
-	return _spend(BlockRules.swing_cost(weapon))
+## Spende il fiato di un fendente con `weapon` (null = pugno), caricato di `charge`
+## (0..1): false = era già senza fiato (il colpo parte più piano, BlockRules.TIRED_WINDUP).
+func spend_swing(weapon: WeaponData, charge := 0.0) -> bool:
+	return _spend(BlockRules.charged_cost(weapon, charge))
 
 
 func stamina() -> float:

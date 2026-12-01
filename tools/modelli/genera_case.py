@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, stufa, tavolata, tavolo_carte  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, stufa, tavolata, tavolo_carte  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
@@ -38,12 +38,14 @@ def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool
 
 def banco(m: Mesh, col: Mesh, x: float, z: float) -> tuple:
 	"""Banco da intaglio con un ciocco, le statuine finite e le schegge per terra.
-	Restituisce la postazione "intagliare" davanti al banco (si guarda verso −Z)."""
+	Restituisce la postazione "intagliare" davanti al banco (si guarda verso −Z), sopra il
+	ceppo-sgabello: l'animazione si fa da seduti (NpcSpot.SEATED)."""
 	m.box((x - 0.8, 0.75, z - 0.3), (x + 0.8, 0.85, z + 0.3), "legno_chiaro")
 	for dx in (-0.7, 0.62):
 		for dz in (-0.22, 0.14):
 			m.box((x + dx, 0, z + dz), (x + dx + 0.08, 0.75, z + dz + 0.08), "legno")
-	m.prism_y((x + 1.3, 0, z), 0.25, 7, 0.0, 0.5, by_normal("ceppi", "legno"))
+	# il ceppo che fa da sgabello, proprio dove si siede chi intaglia (la postazione)
+	m.prism_y((x, 0, z + 0.7), 0.2, 7, 0.0, 0.45, by_normal("ceppi", "legno"))
 	m.box((x - 0.3, 0.85, z - 0.05), (x - 0.05, 0.95, z + 0.05), "ceppi")
 	# coltellino accanto al pezzo da intagliare
 	m.box((x + 0.02, 0.85, z + 0.08), (x + 0.12, 0.87, z + 0.1), "manico_rosso")
@@ -557,6 +559,10 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	extra.lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.28), (0.0, 0.28)], 8, "acciaio", center=(mx + 0.45, 0.0, mz - 0.1))
 	# (tipo, x, y, z, yaw, luogo): si munge seduti sullo sgabello, verso la mangiatoia
 	h.punti.setdefault("postazioni", []).append(("mungere", mx, 0.0, mz, 0.0, "stalla"))
+	# la latrina di assi accanto alla stalla, per chi lavora fuori tutto il giorno
+	wc = latrina(extra, col, -st.width / 2 - 1.5, 5.6)
+	h.punti["postazioni"].append((*wc, "stalla"))
+	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
 	for i in range(3):
 		x = st.width / 2 + 1.0 + i * 1.1
 		extra.box((x, 0, 2.2), (x + 1.0, 0.5, 2.8), "fieno")
@@ -622,6 +628,9 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		extra.obox((base[0] + sx * 0.12, base[1] + 0.2, base[2]), (sx * 0.5, 1, 0), (0, 0, 1), 0.06, 0.45, 0.06, "crema")
 		extra.obox((base[0] + sx * 0.32, base[1] + 0.3, base[2]), (sx, 0.2, 0), (0, 0, 1), 0.3, 0.05, 0.05, "crema")
 		extra.obox((base[0] + sx * 0.2, base[1] + 0.48, base[2]), (sx * 0.3, 1, 0), (0, 0, 1), 0.05, 0.25, 0.05, "crema")
+	# la latrina dei clienti, fuori sul fianco destro
+	wc = latrina(extra, col, W / 2 + 1.4, -D / 2 + 1.6)
+	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
 	# panca e tavolino fuori, contro la facciata
 	extra.box((2.0, 0, D / 2 + 0.1), (3.8, 0.45, D / 2 + 0.5), "legno")
 	col.box((2.0, 0, D / 2 + 0.1), (3.8, 0.45, D / 2 + 0.5), "legno")
@@ -633,7 +642,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		"sedili": sedili,
 		# postazioni (tipo, x, y, z, yaw): yaw 0 = chi ci sta guarda verso −Z
 		"postazioni": [("dietro_banco", (0.7 + xi) / 2 - 0.3, 0.0, -zi + 0.5, math.pi), ("cucina", *cucina)]
-		+ [("carte", *p) for p in carte],
+		+ [("carte", *p) for p in carte] + [wc],
 	}
 	return h, extra, col
 

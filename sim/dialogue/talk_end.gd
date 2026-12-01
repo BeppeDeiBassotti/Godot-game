@@ -27,6 +27,7 @@ const NEEDS := {
 	&"sete": "ho la gola secca",
 	&"energia": "casco dal sonno",
 	&"igiene": "devo darmi una sistemata",
+	&"bagno": "devo scappare un attimo",
 }
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id).
 const LINES := {

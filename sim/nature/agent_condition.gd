@@ -155,6 +155,16 @@ func take_damage(amount: float, now: float, attacker_id: StringName, knockout_ho
 	return CombatRules.Outcome.KNOCKED_OUT
 
 
+## Un malessere che consuma piano (fame, sete): toglie salute e a zero si muore
+## di `cause`. Non lascia a terra come un colpo.
+func suffer(amount: float, cause: StringName) -> void:
+	if is_dead() or amount <= 0.0:
+		return
+	health = maxf(health - amount, 0.0)
+	if health <= 0.0:
+		_die(cause, &"")
+
+
 ## Soccorso in tempo: smette di morire, resta a terra ancora `rest_hours` e si
 ## rialza con poca salute. False se non c'era niente da soccorrere.
 func rescue(now: float, rest_hours: float) -> bool:
