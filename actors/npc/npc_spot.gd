@@ -20,7 +20,11 @@ const NEAR_SECONDS := 4.0
 ## Secondi di cammino verso il posto oltre cui lascia perdere e fa l'attività dov'è.
 const WALK_SECONDS := 45.0
 ## Animazioni che si fanno da seduti: senza postazione cercano un posto a sedere.
-const SEATED: Array[StringName] = [&"seduto", &"giocare_carte", &"leggere", &"scrivere", &"portatile", &"mangiare_seduto", &"bere_seduto", &"mungere"]
+const SEATED: Array[StringName] = [&"seduto", &"intagliare", &"giocare_carte", &"leggere", &"scrivere", &"portatile", &"mangiare_seduto", &"bere_seduto", &"mungere"]
+
+## Strato di collisione di chi è seduto (il 6): nessuno ci sbatte contro, ma i colpi
+## (raggi su tutti gli strati) lo prendono lo stesso.
+const SEATED_LAYER := 32
 
 ## Il sedile o la postazione presa (null = nessuna).
 var spot: Marker3D
@@ -38,6 +42,8 @@ var _near := 0.0
 var _walk := 0.0
 var _failed := false         # nessun posto: fa l'attività dov'è fino alla prossima azione
 var _action: NpcAction       # l'azione per cui ha preso il posto
+var _layer := 1              # strati di collisione da rimettere quando si alza
+var _mask := 1
 
 
 func _init(body: Character, navigation: NpcNavigation) -> void:
@@ -104,7 +110,12 @@ func use(delta: float, place: StringName, action: NpcAction, steer: Callable) ->
 	# sedie e banchi sono fuori dalla navmesh, a piedi non ci si arriva
 	_body.seated = true
 	_navigation.set_avoidance(false)
-	_body.collision.disabled = true
+	# il corpo non urta più niente (sta dentro la panca), ma resta colpibile: armi e
+	# pugni lanciano raggi su tutti gli strati, chi cammina guarda solo lo strato 1
+	_layer = _body.collision_layer
+	_mask = _body.collision_mask
+	_body.collision_layer = SEATED_LAYER
+	_body.collision_mask = 0
 	_body.global_position = spot.global_position
 	_body.rotation.y = spot.global_rotation.y
 	return animation
@@ -122,7 +133,8 @@ func change_action(action: NpcAction) -> void:
 func release() -> void:
 	if _body.seated:
 		_body.global_position = _return
-		_body.collision.disabled = false
+		_body.collision_layer = _layer
+		_body.collision_mask = _mask
 		_navigation.set_avoidance(true)
 		_body.seated = false
 	if spot != null:

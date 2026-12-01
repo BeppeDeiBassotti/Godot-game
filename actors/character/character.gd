@@ -98,6 +98,7 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var _busy_left := 0.0      # secondi di azione "una tantum" rimasti
 var _grab_left := -1.0     # secondi al momento in cui la mano afferra
+var _long_action := false  # il gesto in corso è lungo (start_long_action), non un raccogliere
 var _pending_pickup: Pickup
 var _after_busy: Callable  # cosa fare quando finisce un gesto lungo (es. scasso)
 var _was_on_floor := true
@@ -229,7 +230,13 @@ func drop(item: ItemInstance = null) -> Pickup:
 	node.instance = item
 	get_tree().current_scene.add_child(node)
 	var forward := -global_transform.basis.z
-	node.global_position = global_position + forward * 0.6 + Vector3.UP * 1.0
+	var from := global_position + Vector3.UP * 1.0
+	var at := from + forward * 0.6
+	# davanti a un muro lo si posa al di qua, non dentro o oltre il muro
+	var wall := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, 1, [get_rid()]))
+	if not wall.is_empty():
+		at = (wall["position"] as Vector3) - forward * 0.15
+	node.global_position = at
 	node.linear_velocity = forward * 1.5 + velocity
 	dropped.emit(item)
 	return node
@@ -377,8 +384,8 @@ func swing_coming() -> float:
 
 
 ## Spende il fiato di un fendente (null = pugno); false = era già senza fiato.
-func spend_swing(weapon: WeaponData) -> bool:
-	return _combat.spend_swing(weapon)
+func spend_swing(weapon: WeaponData, charge := 0.0) -> bool:
+	return _combat.spend_swing(weapon, charge)
 
 
 func stamina() -> float:
@@ -465,6 +472,7 @@ func _update_house(delta: float) -> void:
 
 func _start_action(action: StringName, base_duration: float) -> void:
 	_busy_left = base_duration / action_speed
+	_long_action = false
 	if model != null:
 		model.play_action(action, action_speed)
 
@@ -474,6 +482,12 @@ func _start_action(action: StringName, base_duration: float) -> void:
 func start_long_action(action: StringName, base_duration: float, then: Callable) -> void:
 	_start_action(action, base_duration)
 	_after_busy = then
+	_long_action = true
+
+
+## Sta facendo un gesto lungo in piedi (chiave, scasso, forzatura), non un raccogliere.
+func in_long_action() -> bool:
+	return _long_action and is_busy()
 
 
 func _update_busy(delta: float) -> void:
