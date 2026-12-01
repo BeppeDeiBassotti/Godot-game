@@ -19,6 +19,7 @@ func _init() -> void:
 
 func _use(npc: StringName) -> void:
 	mind = NpcMind.from_definition(load("res://data/npcs/%s.tres" % npc))
+	mind.voice = null  # qui si prova la logica, non la voce (test_voices.gd)
 	mind.satisfaction = 70.0
 	ctx = WorldContext.new()
 	ctx.rng = seeded_rng()
@@ -242,7 +243,7 @@ func test_npc_refuses_opinions_to_distrusted_player() -> void:
 	var text := s.opinion_of(&"rosa", ctx, ctx.rng)
 	var found := false
 	for line in BASE.lines:
-		found = found or (line.situation == &"opinione_rifiuto" and line.text == text)
+		found = found or (line.situation == &"opinione_rifiuto" and LineGrammar.register(line.text, false) == text)
 	assert_true(found, "non parla degli altri: %s" % text)
 
 

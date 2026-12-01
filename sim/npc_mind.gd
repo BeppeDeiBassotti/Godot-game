@@ -126,6 +126,10 @@ var last_player_talk: float = -1.0
 ## dovuto a una chiacchierata; -1 = mai (vedi PlayerTalk.gain_affection()).
 var last_player_affection_gain: float = -1.0
 var recent_lines: Array[StringName] = []
+## Come parla (VoiceProfile, da data/dialogue/voci/<id>.tres; null = voce neutra).
+var voice: VoiceProfile
+## Tic e varianti detti da poco, da non ripetere subito (LineGrammar).
+var recent_tics: Array[String] = []
 ## Cosa ha già detto al giocatore, per argomento (vedi DialogueTopic):
 ## topic_id -> {"level": 0..3, "asks": volte che è stato chiesto, "lied": bool}
 var topic_progress: Dictionary = {}
@@ -164,6 +168,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
 	mind.phrase_book = def.phrase_book
+	mind.voice = VoiceProfile.for_npc(def.id)
 	if def.home_place != &"":
 		mind.household = Household.create(def.home_place, def.id, def.key_habit, def.spare_key_spot, def.pantry_start)
 	return mind

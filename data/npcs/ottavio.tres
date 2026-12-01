@@ -626,7 +626,7 @@ dislikes = Array[StringName]([&"piazzetta"])
 
 [sub_resource type="Resource" id="Resource_737ad"]
 script = ExtResource("13_0dp0g")
-text = "Mh. Ginevra dice che lei è a posto. {saluto}."
+text = "Mh. Ginevra dice che <<lei è|sei>> a posto. {saluto}."
 npc_id = &"ottavio"
 
 [sub_resource type="Resource" id="Resource_0bt44"]

@@ -369,8 +369,8 @@ func rosa() -> NpcDefinition:
 	d.phrase_book = phrases(&"rosa", [
 		["saluto", "{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no."],
 		["chiacchiera", "Qui all'osteria passa tutto il paese. Tutto, eh."],
-		["chiacchiera", "La posta è arrivata. Niente per lei, mi pare. Mi pare."],
-		["occupato", "Un attimo che servo, poi sono tutta sua."],
+		["chiacchiera", "La posta è arrivata. Niente per <<lei|te>>, mi pare. Mi pare."],
+		["occupato", "Un attimo che servo, poi sono tutta <<sua|tua>>."],
 	])
 	_look(d, Color(0.92, 0.74, 0.62), Color(0.62, 0.2, 0.22), Color(0.25, 0.22, 0.28), Color(0.55, 0.52, 0.5), 0.95)
 	social(d)
@@ -467,10 +467,10 @@ func giulia() -> NpcDefinition:
 	d.life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
 	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.")]
 	d.phrase_book = phrases(&"giulia", [
-		["saluto", "Ehi! {saluto}. Anche lei qui per l'aria buona? Sì, certo."],
+		["saluto", "Ehi! {saluto}. <<Anche lei|Anche tu>> qui per l'aria buona? Sì, certo."],
 		["chiacchiera", "In piazza c'è l'unica tacca di segnale del paese. Ci lavoro, se così si può dire."],
-		["chiacchiera", "Lei sa qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."],
-		["occupato", "Scusi, sono in riunione. Cioè, sto mandando una mail."],
+		["chiacchiera", "<<Lei sa|Tu sai>> qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."],
+		["occupato", "<<Scusi|Scusa>>, sono in riunione. Cioè, sto mandando una mail."],
 	])
 	_look(d, Color(0.9, 0.75, 0.64), Color(0.24, 0.42, 0.6), Color(0.2, 0.22, 0.3), Color(0.32, 0.2, 0.12), 0.97)
 	social(d)
@@ -515,7 +515,7 @@ func ottavio() -> NpcDefinition:
 	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 	d.secrets = [secret(&"lampada", &"ottavio", "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla.")]
 	d.phrase_book = phrases(&"ottavio", [
-		["saluto", "Mh. Ginevra dice che lei è a posto. {saluto}."],
+		["saluto", "Mh. Ginevra dice che <<lei è|sei>> a posto. {saluto}."],
 		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],
 		["occupato", "Shh. Le bestie."],

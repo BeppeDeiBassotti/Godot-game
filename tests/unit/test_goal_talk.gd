@@ -13,6 +13,7 @@ var items := ItemRegistry.new()
 
 func _init() -> void:
 	mind = NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))
+	mind.voice = null  # qui si prova la logica, non la voce (test_voices.gd)
 	mind.satisfaction = 70.0
 	ctx = WorldContext.new()
 	ctx.rng = seeded_rng()
