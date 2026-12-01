@@ -154,6 +154,15 @@ All'inizio il giocatore è un forestiero e non conosce nessuno. Lo stato sta in 
 - **Il nome a schermo**: sopra la testa, nel suggerimento e nella finestra del dialogo si legge "Sconosciuto" finché non si è presentato (`Acquaintance.shown_name()`, `Npc.shown_name()`): aver sentito un nome non dice che faccia ha.
 - Vale per chiunque abbia una scheda in `data/npcs/`: un abitante nuovo non chiede niente. I test e i salvataggi di prima hanno `knows_everyone = true`; la partita vera lo spegne in `WorldState._ready()`.
 
+### Scrivere solo per rispondere a una domanda (2l)
+
+Decisione dell'utente (01/12/2026 sera): il campo di scrittura (T) non c'è sempre. Compare solo quando l'abitante ha fatto al giocatore una **domanda precisa** e aspetta la risposta (`DialogueSession.is_asked()`, `can_type()`): pochi momenti, in cui ogni risposta ha il suo seguito.
+
+- **Una cosa d'altri** ("dove l'ha presa?", e poi "dove, esattamente? e quando?"): la frase è un `Claim` pesato da `ClaimJudge` (sezione 2e).
+- **Un invito o una richiesta di una mano** (`awaits_yes_or_no()`): la frase deve essere un sì o un no, e vale come la riga corrispondente; qualunque altra cosa ha la risposta `scritto_si_o_no` e la domanda resta aperta.
+
+Minacce, accuse, parole per calmare e fare il filo non hanno più bisogno di scrivere: sono le righe di **"Cambia registro…"** in fondo a "Due chiacchiere" (`PressTalk.options()` / `use()`, riga `DialogueOption.Kind.PRESS` con `act`), con le stesse regole di prima; "calma" c'è solo se c'è qualcosa da calmare. Le parolacce, che non hanno una riga, per ora non si possono dire. `FreeTalk.route()` e il mini-modello restano: è il motore con cui `say_text()` capisce una frase, e una domanda nuova dell'abitante si aggiunge in `is_asked()` con il suo caso in `FreeTalk.say()`.
+
 ## 3. D3: conversazione viva
 
 **Fatto.** Quattro aiutanti di `DialogueSession`, tutti regole pure, tutti con situazioni facoltative e battuta di ripiego (`<<Lei|tu>>` nei ripieghi, come vuole `LineGrammar`).

@@ -13,7 +13,7 @@ extends RefCounted
 ## sospette) non vengono scritti nella memoria da qui: la UI li manda a
 ## RumorBus.report() (R6).
 
-enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY, SHOW }
+enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY, SHOW, PRESS }
 
 ## Quanti ricordi più interessanti l'NPC considera quando racconta le voci.
 const RUMOR_CANDIDATES := 5
@@ -222,6 +222,12 @@ func options() -> Array[DialogueOption]:
 				if not c.ends_dialogue:
 					out.append(_choice_option(c))
 			out.append_array(ToneTalk.options(self))
+			# l'ultima riga prima di "(Indietro)", che non si taglia mai
+			out = out.slice(0, MAX_ROWS - 2)
+			out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PRESS, "Cambia registro…"))
+			out.append(_back())
+		View.PRESS:
+			out.append_array(PressTalk.options(self))
 			out.append(_back())
 		View.FOLLOWUP:
 			for t in available_topics(_followup.id if _followup != null else &""):
@@ -337,9 +343,23 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 	return o.npc_answers()
 
 
-## Si può rispondere scrivendo? Sempre, tranne quando l'NPC è occupato o ha chiuso.
+## L'abitante ha fatto al giocatore una domanda precisa e aspetta la risposta: gli
+## chiede conto di una cosa d'altri (ChallengeTalk), lo ha invitato o gli ha chiesto
+## una mano (IntentTalk).
+func is_asked() -> bool:
+	return not challenge.is_empty() or awaits_yes_or_no()
+
+
+## La domanda aperta vuole un sì o un no (invito, richiesta di una mano).
+func awaits_yes_or_no() -> bool:
+	return challenge.is_empty() and (pending_invite >= 0.0 or pending_ask != &"")
+
+
+## Si può rispondere scrivendo? Solo quando l'abitante ha fatto una domanda precisa
+## (is_asked): pochi momenti, in cui ogni risposta ha il suo seguito. La finestra
+## mostra il campo solo allora.
 func can_type() -> bool:
-	return not over and not busy
+	return not over and not busy and is_asked()
 
 
 ## Il giocatore dice una cosa con parole sue. Il lettore la traduce in un Claim; se
@@ -347,7 +367,7 @@ func can_type() -> bool:
 ## altrimenti viene portata alla riga giusta dei menu o a PressTalk (FreeTalk). Da lì
 ## in poi vale tutto come per una riga scelta. Vero se l'NPC ha risposto.
 func say_text(text: String, ctx: WorldContext, rng: RandomNumberGenerator) -> bool:
-	if not can_type() or text.strip_edges() == "":
+	if over or busy or text.strip_edges() == "":
 		return false
 	var before := ReactionRules.snapshot(mind, AgentState.PLAYER_ID)
 	_just_lied = false
@@ -403,6 +423,11 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			view = View.PLACES
 		DialogueOption.Kind.TONE:
 			npc_line = ToneTalk.use(self, o.tone, ctx, rng)
+		DialogueOption.Kind.OPEN_PRESS:
+			view = View.PRESS
+		DialogueOption.Kind.PRESS:
+			npc_line = PressTalk.use(self, o.act, ctx, rng)
+			view = View.ROOT
 		DialogueOption.Kind.OPEN_SHOW:
 			view = View.SHOW
 		DialogueOption.Kind.SHOW:
@@ -454,7 +479,9 @@ func _ask_enter(ctx: WorldContext, rng: RandomNumberGenerator) -> void:
 		VisitRules.invite(mind, AgentState.PLAYER_ID, ctx.total_hours())
 	else:
 		VisitRules.refuse(mind, AgentState.PLAYER_ID)
-		over = true
+	# in ogni caso sulla soglia il discorso finisce qui: con un sì la finestra si
+	# chiude e il giocatore entra davvero; dentro può riattaccare discorso
+	over = true
 	var situation := VisitRules.answer_situation(mind, AgentState.PLAYER_ID, answer)
 	npc_line = say_or(situation, ctx, rng, VisitRules.LINES[situation])
 	if answer == VisitRules.Answer.REFUSE:
