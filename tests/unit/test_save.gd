@@ -123,6 +123,30 @@ func test_agent_round_trip_with_hands_backpack_and_needs() -> void:
 	assert_true(_same(b.to_dict(), saved))
 
 
+## Release 0.4: i bisogni del giocatore (fame, sete, sonno, igiene, bagno) e le volte
+## che la vescica ha ceduto tornano uguali, anche su un giocatore appena creato.
+func test_player_needs_of_04_round_trip() -> void:
+	var a := AgentState.create(AgentState.PLAYER_ID)
+	a.needs = NeedRules.player_needs()
+	var values := {}
+	var v := 12.5
+	for id: StringName in a.needs:
+		a.needs[id].value = v
+		values[id] = v
+		v += 17.0
+	a.accidents = 2
+	var saved := _through_json(a.to_dict())
+	var b := AgentState.create(AgentState.PLAYER_ID)
+	b.needs = NeedRules.player_needs()
+	b.load_dict(saved)
+	assert_eq(b.needs.size(), values.size())
+	for id: StringName in values:
+		assert_almost(b.needs[id].value, float(values[id]))
+	assert_eq(b.accidents, 2)
+	assert_true(b.needs.has(&"bagno"), "il bagno c'è")
+	assert_true(_same(b.to_dict(), saved))
+
+
 func test_household_and_relationship_write_enums_by_name() -> void:
 	var h := Household.create(&"casa_rosa", &"rosa", Household.KeyHabit.KEY_UNDER_MAT, &"zerbino")
 	h.door_locked = true

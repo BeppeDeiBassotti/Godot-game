@@ -44,6 +44,8 @@ var satisfaction: float = 70.0
 ## Spinta passeggera all'umore (punti di soddisfazione, anche negativi): un impegno
 ## rispettato o saltato, una bella o brutta notizia. Svanisce da sola (MOOD_FADE).
 var mood_bonus: float = 0.0
+## Quante volte la vescica ha ceduto (NeedRules.hardship): l'HUD se ne accorge da qui.
+var accidents: int = 0
 ## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
 var condition := AgentCondition.new()
 ## La barra rapida (tasti 1–6): quali oggetti dell'inventario stanno a portata di mano.
@@ -65,8 +67,15 @@ static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots:
 ## Fa calare i bisogni di `delta_hours` ore di gioco. `personality` (facoltativa)
 ## accelera o rallenta quelli legati a un asse del carattere.
 func decay_needs(delta_hours: float, personality: Personality = null) -> void:
+	var at_zero := {}
 	for n: Need in needs.values():
+		var before := n.value
 		n.decay(delta_hours, personality)
+		if n.value <= 0.0 and delta_hours > 0.0:
+			# quante di queste ore le ha passate a zero (prima ci stava ancora arrivando)
+			var rate := n.decay_rate(personality)
+			at_zero[n.id] = maxf(delta_hours - (before / rate if rate > 0.0 else 0.0), 0.0)
+	NeedRules.hardship(self, at_zero)
 
 
 ## Il valore verso cui tende la soddisfazione: media pesata dei bisogni,
@@ -193,7 +202,7 @@ func to_dict() -> Dictionary:
 			"personality_axis": String(n.personality_axis), "weight": n.weight}
 	return {"inventory": inventory.to_dict(), "hands": hands, "hotbar": hotbar.to_dict(),
 		"needs": need_rows, "satisfaction": satisfaction, "mood_bonus": mood_bonus,
-		"condition": condition.to_dict()}
+		"accidents": accidents, "condition": condition.to_dict()}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -218,6 +227,7 @@ func load_dict(d: Dictionary) -> void:
 		n.value = float(row.get("value", n.value))
 	satisfaction = float(d.get("satisfaction", satisfaction))
 	mood_bonus = float(d.get("mood_bonus", 0.0))
+	accidents = int(d.get("accidents", 0))
 	if d.has("condition"):
 		condition = AgentCondition.from_dict(d["condition"])
 	for slot in SLOTS:

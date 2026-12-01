@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="NpcAction" format=3]
+
+[ext_resource type="Script" path="res://sim/considerations/consideration.gd" id="1_vg250"]
+[ext_resource type="Script" path="res://sim/considerations/need_consideration.gd" id="2_3pv8f"]
+[ext_resource type="Script" path="res://sim/actions/npc_action.gd" id="3_f8pta"]
+
+[sub_resource type="Resource" id="Resource_6qepp"]
+script = ExtResource("2_3pv8f")
+need_id = &"sete"
+
+[resource]
+script = ExtResource("3_f8pta")
+id = &"bere"
+display_name = "Bere"
+base_weight = 1.5
+considerations = Array[ExtResource("1_vg250")]([SubResource("Resource_6qepp")])
+satisfies = {
+&"bagno": -60.0,
+&"sete": 300.0
+}
+target_tag = &"acqua"
+duration_hours = 0.25
+animation = &"bere"
