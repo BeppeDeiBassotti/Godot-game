@@ -243,6 +243,10 @@ func _process(delta: float) -> void:
 ## Un abitante che vede il giocatore armato (ArmedRules.notice): la prima volta del
 ## giorno resta il ricordo "girava armato", e lo dice ad alta voce.
 func _check_armed(mind: NpcMind) -> void:
+	# il contesto costa: prima i controlli che non ne hanno bisogno
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected or not ArmedRules.is_due(mind, GameClock.time.total_hours):
+		return
 	var seen := ArmedRules.notice(mind, make_context())
 	if seen.is_empty():
 		return
@@ -397,18 +401,6 @@ func strongest_awareness_of(target_id: StringName) -> Dictionary:
 
 
 # --- Indicatori del paese (vedi GDD, "Stati del paese") ---
-
-## Media dell'affetto tra NPC (-100..100).
-func cohesion() -> float:
-	var total := 0.0
-	var count := 0
-	for mind: NpcMind in minds.values():
-		for other: StringName in mind.relationships:
-			if minds.has(other):
-				total += mind.relationships[other].affection
-				count += 1
-	return total / count if count > 0 else 0.0
-
 
 ## Somma dell'esposizione di tutti i segreti.
 func truth_emerged() -> float:

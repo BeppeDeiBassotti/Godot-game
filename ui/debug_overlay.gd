@@ -65,7 +65,8 @@ func _full(lines: PackedStringArray) -> void:
 	if not WorldState.stuck_log.is_empty():
 		var last: Dictionary = WorldState.stuck_log[-1]
 		lines.append("Bloccati finora: %d (ultimo: %s verso %s)" % [WorldState.stuck_log.size(), last["npc"], last["target"]])
-	lines.append("Coesione %.0f   Verità emersa %.0f" % [WorldState.cohesion(), WorldState.truth_emerged()])
+	# la coesione la dà il regista (stima media, Director.describe): qui solo la verità
+	lines.append("Verità emersa %.0f" % WorldState.truth_emerged())
 	var player := get_tree().get_first_node_in_group(&"player") as Character
 	if player != null and player.inventory != null:
 		lines.append("Il tuo inventario: %s" % player.inventory.summary())

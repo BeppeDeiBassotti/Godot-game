@@ -43,5 +43,6 @@ func is_available(mind: NpcMind, busy: bool) -> bool:
 		return false
 	if when == When.BUSY and not busy:
 		return false
-	var affection := mind.affection_for(AgentState.PLAYER_ID)
+	# la stima (affetto + ricordi freschi), come ogni scelta che dipende dal rapporto
+	var affection := mind.regard_for(AgentState.PLAYER_ID)
 	return affection >= min_affection and affection <= max_affection

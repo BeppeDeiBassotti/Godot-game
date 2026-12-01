@@ -53,7 +53,8 @@ func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: S
 		return false
 	if need_id != &"" and need_id != about_need:
 		return false
-	var affection := mind.affection_for(AgentState.PLAYER_ID)
+	# soglie sulla stima (affetto + ricordi freschi), come le altre scelte sui rapporti
+	var affection := mind.regard_for(AgentState.PLAYER_ID)
 	if affection < min_affection or affection > max_affection:
 		return false
 	if mind.satisfaction < min_satisfaction or mind.satisfaction > max_satisfaction:
@@ -63,7 +64,7 @@ func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: S
 	if about_id != &"" and about_id != about_person:
 		return false
 	if about_person != &"":
-		var a := mind.affection_for(about_person)
+		var a := mind.regard_for(about_person)
 		var t := mind.trust_for(about_person)
 		if a < min_about_affection or a > max_about_affection or t < min_about_trust or t > max_about_trust:
 			return false

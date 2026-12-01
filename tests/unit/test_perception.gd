@@ -86,6 +86,15 @@ func test_house_owner_from_position() -> void:
 	assert_eq(PerceptionRules.house_owner_at(Vector3(20, 0, 0), places, true), &"", "troppo lontano")
 
 
+func test_under_the_eaves_is_not_indoors() -> void:
+	# misurato nel paese: fuori dalla finestra di Giulia, sotto la gronda, 3-4 muri su 8;
+	# dentro le case 5-8 (la sala dell'osteria 5)
+	assert_false(PerceptionRules.is_indoor(true, 4), "sotto la gronda, muri da una parte sola")
+	assert_true(PerceptionRules.is_indoor(true, 5), "una stanza grande ha muri quasi ovunque")
+	assert_true(PerceptionRules.is_indoor(true, 8))
+	assert_false(PerceptionRules.is_indoor(false, 8), "senza soffitto è all'aperto")
+
+
 func test_awareness_round_trip() -> void:
 	var a := Awareness.create(&"player")
 	a.level = 0.7

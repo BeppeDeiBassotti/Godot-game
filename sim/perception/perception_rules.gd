@@ -25,6 +25,12 @@ const INDOOR_DAY_FACTOR := 0.6
 const LAMP_LIGHT := 0.85
 ## Raggio entro cui un luogo con proprietario conta come "la sua casa".
 const HOUSE_RADIUS := 7.0
+## Al chiuso: oltre al soffitto, il corpo lancia WALL_DIRECTIONS raggi orizzontali lunghi
+## WALL_PROBE metri e conta quanti trovano un muro. Sotto la gronda, fuori da una finestra,
+## c'è il tetto sopra ma i muri sono solo da una parte: non è "dentro".
+const WALL_DIRECTIONS := 8
+const WALL_PROBE := 10.0
+const ENCLOSED_MIN_WALLS := 5
 
 
 ## Luce del giorno 0..1 all'ora `hour` (stessa curva del sole di world/day_night.gd).
@@ -78,6 +84,12 @@ static func attention(personality: Personality) -> float:
 	if personality == null:
 		return 1.0
 	return lerpf(0.8, 1.2, personality.curiosity / 100.0)
+
+
+## Al chiuso = soffitto sopra e muri attorno in almeno ENCLOSED_MIN_WALLS direzioni su
+## WALL_DIRECTIONS (i numeri li misura il corpo, `Character._update_house`).
+static func is_indoor(has_ceiling: bool, walls_hit: int) -> bool:
+	return has_ceiling and walls_hit >= ENCLOSED_MIN_WALLS
 
 
 ## Di chi è la casa in cui si trova `pos` (&"" = fuori o luogo pubblico). Il corpo

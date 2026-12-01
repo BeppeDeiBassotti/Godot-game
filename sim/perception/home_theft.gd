@@ -62,7 +62,7 @@ static func seen_by_bystander(witness: NpcMind, thief_id: StringName, victim_id:
 	var rel := witness.relationship_with(thief_id)
 	rel.adjust(WITNESS_AFFECTION, WITNESS_TRUST)
 	rel.add_tag(&"thief")
-	var level := Hostility.Level.WARNING if witness.affection_for(victim_id) >= FRIEND_AFFECTION else Hostility.Level.SUSPICIOUS
+	var level := Hostility.Level.WARNING if witness.regard_for(victim_id) >= FRIEND_AFFECTION else Hostility.Level.SUSPICIOUS
 	Hostility.raise(rel, level)
 	return level
 

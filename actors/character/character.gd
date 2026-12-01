@@ -367,9 +367,19 @@ func _update_house(delta: float) -> void:
 		return
 	_house_check_left = 0.3
 	var from := global_position + Vector3(0.0, 1.0, 0.0)
+	var space := get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, 8.0, 0.0))
 	query.exclude = [get_rid()]
-	is_indoor = not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var ceiling := not space.intersect_ray(query).is_empty()
+	# sotto una gronda c'è il tetto sopra ma i muri sono da una parte sola: si contano
+	var walls := 0
+	if ceiling:
+		for i in PerceptionRules.WALL_DIRECTIONS:
+			var a := TAU * i / PerceptionRules.WALL_DIRECTIONS
+			query.to = from + Vector3(cos(a), 0.0, sin(a)) * PerceptionRules.WALL_PROBE
+			if not space.intersect_ray(query).is_empty():
+				walls += 1
+	is_indoor = PerceptionRules.is_indoor(ceiling, walls)
 	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, is_indoor)
 	if character_id == AgentState.PLAYER_ID:
 		WorldState.player_place = WorldState.place_at(global_position, PLAYER_PLACE_RADIUS)

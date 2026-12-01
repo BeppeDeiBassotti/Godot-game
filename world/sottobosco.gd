@@ -25,6 +25,8 @@ const SMALL := [2, 6]
 ## Il raggio accetta solo un punto entro questa distanza dalla quota del JSON: così non
 ## si appoggia sulla cima di un tronco o su un tetto.
 const SNAP := 5.0
+## Nome del corpo con i tronchi degli alberi (world/pineta.gd): il raggio lo attraversa.
+const TRUNKS := "Tronchi"
 
 
 func _ready() -> void:
@@ -94,6 +96,11 @@ func _ground(pos: Vector3) -> Vector3:
 	var from := global_transform * (pos + Vector3.UP * SNAP)
 	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * SNAP * 2.0)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	# i tronchi della pineta sono cilindri alti 4 m: un arbusto ai piedi di un albero
+	# finirebbe appoggiato in cima al tronco, sospeso a mezz'aria. Li salto.
+	while not hit.is_empty() and String((hit.collider as Node).name) == TRUNKS:
+		query.exclude = query.exclude + [hit.rid]
+		hit = get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return pos
 	# un filo sotto: la base del cespuglio non resta sospesa sul pendio

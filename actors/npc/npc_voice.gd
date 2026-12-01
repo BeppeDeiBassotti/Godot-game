@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Secondi prima di poter ripetere una battuta di reazione (sospetto, furto).
 const REACT_SAY_SECONDS := 5.0
+## Secondi tra una battuta e l'altra in un botta e risposta tra abitanti.
+const SECONDS_PER_LINE := 3.0
 ## Situazioni del frasario per ogni grado di ostilità.
 const SITUATIONS := {
 	Hostility.Level.SUSPICIOUS: &"furto_sospetto",
@@ -27,6 +29,7 @@ func _init(npc: Npc) -> void:
 	WorldState.hit_reported.connect(_on_hit_reported)
 	WorldState.armed_seen.connect(_on_armed_seen)
 	Director.line_said.connect(_on_line_said)
+	RumorBus.lines_spoken.connect(_on_lines_spoken)
 
 
 func tick(delta: float) -> void:
@@ -97,6 +100,22 @@ func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionar
 	if npc_id != _npc.mind.npc_id or not can_speak():
 		return
 	_npc.say_line(_npc.line_for(situation, WorldTalk.LINES[situation]).format(values))
+	hush(2.0)
+
+
+## Un botta e risposta tra abitanti (la sfida per una cosa d'altri): dice le sue battute
+## al suo turno, una ogni SECONDS_PER_LINE.
+func _on_lines_spoken(lines: Array[Dictionary]) -> void:
+	for i in lines.size():
+		var line: Dictionary = lines[i]
+		if line["who"] != _npc.mind.npc_id:
+			continue
+		var situation: StringName = line["situation"]
+		var text := _npc.line_for(situation, Challenge.LINES[situation]).format(line["values"])
+		if i == 0:
+			_npc.say_line(text)
+		else:
+			_npc.get_tree().create_timer(i * SECONDS_PER_LINE).timeout.connect(_npc.say_line.bind(text))
 	hush(2.0)
 
 
