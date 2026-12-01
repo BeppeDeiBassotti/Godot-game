@@ -31,6 +31,7 @@ const LINES := {
 	&"obiettivo_manca": "Sto dietro a una cosa: {obiettivo}. Prima però devo procurarmi: {oggetto}.",
 	&"obiettivo_fallito": "Volevo {obiettivo}. Non ce l'ho fatta. Lasciamo perdere.",
 	&"obiettivo_aiuto": "Proprio quello che mi mancava. Grazie, non me lo scordo.",
+	&"obiettivo_aiuto_pagato": "Proprio quello che mi mancava. <<Tenga|Tieni>>, {soldi}: il lavoro si paga.",
 	&"obiettivo_aiuto_pieno": "Grazie del pensiero, ma adesso non saprei dove metterlo.",
 	&"scopo_vita": "Se proprio vuole saperlo: {scopo}.",
 	&"scopo_vita_no": "Che domande. Campare, come tutti.",
@@ -140,6 +141,9 @@ static func _give(s: DialogueSession, g: Goal, ctx: WorldContext, rng: RandomNum
 	IntentTalk.item_brought(mind, step.needs_item)
 	if _missing(mind, step) <= 0:
 		mind.goals.item_arrived(mind.agenda, g)
+	var pay := Livelihood.pay_for_errand(mind, item.definition, s.player_agent)
+	if pay > 0:
+		return _say(s, &"obiettivo_aiuto_pagato", ctx, rng, {"soldi": Money.text(pay)})
 	return _say(s, &"obiettivo_aiuto", ctx, rng)
 
 

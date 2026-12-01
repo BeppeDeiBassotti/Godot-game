@@ -55,3 +55,38 @@ purses = {
 &"rosa": 150
 }
 player_purse = 25
+action_costs = {
+&"bicchiere": 3,
+&"carte": 2,
+&"osteria": 3,
+&"pranzo_osteria": 8,
+&"spesa": 10
+}
+action_payees = {
+&"bicchiere": &"rosa",
+&"carte": &"rosa",
+&"osteria": &"rosa",
+&"pranzo_osteria": &"rosa"
+}
+wages = {
+&"don_livio": {
+&"messa": 12,
+&"messa_mattina": 5
+},
+&"ernesto": {
+&"intagliare": 2,
+&"legna": 3
+},
+&"giulia": {
+&"lavoro_remoto": 6
+},
+&"ottavio": {
+&"stalla": 5,
+&"stalla_sera": 3
+},
+&"rosa": {
+&"cucinare": 2,
+&"posta": 1,
+&"servire": 1
+}
+}

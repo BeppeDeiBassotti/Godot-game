@@ -30,6 +30,9 @@ var ages: Dictionary = {}
 ## Il giocatore (inventario, cosa ha in mano e alla cintura): chi gli parla vede se è
 ## armato (ArmedRules). Null nei test che non ne hanno bisogno.
 var player: AgentState
+## id -> AgentState di tutti (soldi e tasche): chi paga un bicchiere li dà a Rosa
+## (Livelihood). Vuoto nei test che non ne hanno bisogno: i soldi escono dal paese.
+var agents: Dictionary = {}
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).

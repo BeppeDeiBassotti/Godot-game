@@ -5,6 +5,8 @@ extends RefCounted
 ## Le regole stanno in sim/perception/theft_rules.gd.
 
 var _body: Character
+## Gli euro presi con l'ultimo steal_money() (0 = niente).
+var last_money: int = 0
 
 
 func _init(body: Character) -> void:
@@ -29,6 +31,28 @@ func steal_from(victim: Node, item: ItemInstance) -> TheftRules.Result:
 			_report_robbed_while_down(mind)
 	elif result == TheftRules.Result.CAUGHT:
 		_report_theft(victim, mind, item.item_id)
+	return result
+
+
+## Prova a prendere i soldi dalle tasche di `victim`, di nascosto (TheftRules). Se
+## va bene passano tutti con Money.pay() (R6). Restituisce il risultato; gli euro
+## presi sono in last_money.
+func steal_money(victim: Node) -> TheftRules.Result:
+	last_money = 0
+	var mind: NpcMind = victim.get(&"mind") if victim != null else null
+	if mind == null or mind.agent == null or _body.agent == null:
+		return TheftRules.Result.NOT_THERE
+	var amount := mind.agent.money
+	var result := TheftRules.attempt_money(mind, _body.character_id, _body.is_crouching, _body.game_hour(), WorldState.rng)
+	if result == TheftRules.Result.OK:
+		if not Money.pay(mind.agent, _body.agent, amount):
+			mind.stolen_items.erase(TheftRules.MONEY_KEY)
+			return TheftRules.Result.NOT_THERE
+		last_money = amount
+		if mind.is_knocked_out():
+			_report_robbed_while_down(mind)
+	elif result == TheftRules.Result.CAUGHT:
+		_report_theft(victim, mind, TheftRules.MONEY_ITEM)
 	return result
 
 

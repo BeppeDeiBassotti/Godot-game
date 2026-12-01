@@ -272,7 +272,7 @@ func open_pockets(victim: Character) -> void:
 	if screen == null:
 		return
 	pocket_victim = victim
-	screen.open_container(victim.inventory, "Tasche di %s" % mind.display_name, _take_from_pockets)
+	screen.open_container(victim.inventory, "Tasche di %s" % mind.display_name, _take_from_pockets, mind.agent, _take_money)
 	if not screen.is_open:
 		pocket_victim = null
 
@@ -285,6 +285,21 @@ func _take_from_pockets(item: ItemInstance) -> String:
 		_close_pockets()
 		lock_message.emit(TheftRules.MESSAGES[r])
 		return ""
+	return TheftRules.MESSAGES[r]
+
+
+## "Prendi i soldi" nelle tasche aperte: il portafoglio intero, con lo stesso rischio
+## di un oggetto leggero (TheftRules.attempt_money).
+func _take_money() -> String:
+	if pocket_victim == null:
+		return ""
+	var r := steal_money(pocket_victim)
+	if r == TheftRules.Result.CAUGHT:
+		_close_pockets()
+		lock_message.emit(TheftRules.MESSAGES[r])
+		return ""
+	if r == TheftRules.Result.OK:
+		return "Hai preso %s." % Money.text(last_stolen_money())
 	return TheftRules.MESSAGES[r]
 
 
