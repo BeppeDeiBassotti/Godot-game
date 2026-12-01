@@ -303,6 +303,29 @@ func ernesto() -> VoiceProfile:
 		"accusa_offeso": ["Io? Ho la coscienza pulita come un fazzoletto della domenica."],
 		"accusa_nega": ["Io? No. Niente. Non so di cosa <<parla|parli>>."],
 		"accusa_basta": ["Basta. Con me si è chiuso, neh."],
+		# parolacce, insulti pesanti, corteggiamento (CrudeTalk, FlirtTalk, IntentTalk)
+		"parolaccia_offeso": ["Calma con le parole, neh. Qui non siamo in miniera."],
+		"parolaccia_basta": ["Ho detto basta. Cerea."],
+		"parolaccia_ride": ["Boja! Ecco uno che parla chiaro."],
+		"parolaccia_niente": ["Boja. Ci vuole, ogni tanto."],
+		"insulto_pesante_caccia": ["Cosa <<ha|hai>> detto? Fuori dai piedi, prima che mi scaldi."],
+		"insulto_pesante_ferito": ["...Questa non me la meritavo. Non da <<Lei|te>>."],
+		"insulto_pesante_gelo": ["Bene. Adesso so chi <<è|sei>>. Abbiamo finito, neh."],
+		"flirt_gelo": ["Alla mia età? <<Lasci|Lascia>> perdere, neh."],
+		"flirt_impegnato": ["Io sto con {chi}, neh. Certe cose <<le dica|dille>> a un altro."],
+		"flirt_troppo": ["Adesso basta, neh. Una volta passi, due no."],
+		"flirt_basta": ["Basta. Ne riparliamo quando <<le|ti>> è passata."],
+		"flirt_ride": ["Boja! Era da cinquant'anni che non me lo diceva nessuno."],
+		"flirt_imbarazzo": ["Mh. Grazie. Parliamo d'altro, neh."],
+		"flirt_arrossisce": ["Io... boja. Non si dicono certe cose a un vecchio."],
+		"flirt_gradito": ["Però. Fa piacere, anche a un vecchio minatore."],
+		"flirt_ricambia": ["Ci pensavo anch'io, neh. <<Si faccia|Fatti>> vedere, una sera."],
+		"intento_corte": ["<<Senta|Senti>>. Stasera alle {ora} sono all'osteria. Se <<viene|vieni>>, offro io. Ecco."],
+		# presentarsi al forestiero (Acquaintance): niente nomi di altri abitanti
+		"scritto_si_o_no": ["Eh? Sì o no, neh. Non ho tempo da perdere."],
+		"presentazione": ["Io sono {nome}. Qui mi conoscono tutti, neh."],
+		"presentazione_no": ["Il mio nome? <<Non serve che lo sappia|Non serve che tu lo sappia>>."],
+		"scritto_non_conosci": ["Chi? Mai sentito, neh. Non è di qui."],
 	})
 	return v
 
@@ -577,6 +600,29 @@ func rosa() -> VoiceProfile:
 		"accusa_offeso": ["Io? Madonna, tesoro, per chi mi hai presa? Non ho niente da nascondere!"],
 		"accusa_nega": ["Io? Ma figurati! Chi te le dice queste cose? Io niente, eh. Niente."],
 		"accusa_basta": ["Adesso basta, tesoro. Questa non te la perdono tanto presto."],
+		# parolacce, insulti pesanti, corteggiamento (CrudeTalk, FlirtTalk, IntentTalk)
+		"parolaccia_offeso": ["Tesoro! Che bocca! Nella mia osteria no, eh."],
+		"parolaccia_basta": ["Basta, tesoro. Con chi parla così io ho chiuso. Fuori."],
+		"parolaccia_ride": ["Ah! Dillo più forte, tesoro, che qui la pensano tutti così!"],
+		"parolaccia_niente": ["Eh, tesoro. Quando ci vuole ci vuole."],
+		"insulto_pesante_caccia": ["Cosa hai detto? Madonna santa, fuori di qui prima che prenda la scopa!"],
+		"insulto_pesante_ferito": ["...Questa, tesoro, non me la dovevi dire. Proprio no."],
+		"insulto_pesante_gelo": ["Bene. Adesso lo so com'è fatto. E presto lo sa tutta la valle."],
+		"flirt_gelo": ["Tesoro, con me queste cose non attaccano. Ne ho viste troppe."],
+		"flirt_impegnato": ["Ma tesoro, io sto con {chi}! Lo sanno anche i sassi."],
+		"flirt_troppo": ["Adesso esageri, tesoro. Una volta fa piacere, tre no."],
+		"flirt_basta": ["Basta, tesoro. Vai a rinfrescarti la testa alla fontana."],
+		"flirt_ride": ["Ah ah! Madonna, mi fai ridere, tesoro! Dillo ancora!"],
+		"flirt_imbarazzo": ["Oh. Be'. Grazie, tesoro. Parliamo d'altro, va'."],
+		"flirt_arrossisce": ["Io... ma cosa dici, tesoro. Mi fai diventare rossa come un peperone."],
+		"flirt_gradito": ["Però! Era un pezzo che nessuno me lo diceva, tesoro. Continua pure."],
+		"flirt_ricambia": ["Lo sai che ci pensavo anch'io, tesoro? Stasera passa da me, ti tengo il posto."],
+		"intento_corte": ["Senti, tesoro... stasera alle {ora} sono all'osteria. Mi farebbe piacere se venissi. Ecco, l'ho detto. Madonna."],
+		# presentarsi al forestiero (Acquaintance): niente nomi di altri abitanti
+		"scritto_si_o_no": ["Tesoro, non ho capito. È un sì o un no? Che mi confondi."],
+		"presentazione": ["Io sono {nome}, tesoro, quella dell'osteria. Chiunque ti dirà che sono la migliore."],
+		"presentazione_no": ["Il mio nome? Prima impara l'educazione, tesoro."],
+		"scritto_non_conosci": ["Chi? Tesoro, io conosco tutti e quello non l'ho mai sentito. Quindi non esiste."],
 	})
 	return v
 
@@ -849,6 +895,29 @@ func don_livio() -> VoiceProfile:
 		"accusa_offeso": ["Io? Figliolo, la mia coscienza la conosce il Signore. E basta."],
 		"accusa_nega": ["Io? No. Assolutamente no. Si sbaglia, figliolo. Si sbaglia."],
 		"accusa_basta": ["Basta così. Vada con Dio, ma vada."],
+		# parolacce, insulti pesanti, corteggiamento (CrudeTalk, FlirtTalk, IntentTalk)
+		"parolaccia_offeso": ["Figliolo! Certe parole davanti a un prete, no."],
+		"parolaccia_basta": ["Basta così. Vada con Dio, e si lavi la bocca."],
+		"parolaccia_ride": ["Ehm. Non dovrei ridere. Ma non ha tutti i torti."],
+		"parolaccia_niente": ["Ehm. Il Signore ha sentito di peggio."],
+		"insulto_pesante_caccia": ["Cosa ha detto? Se ne vada, figliolo, prima che dimentichi di essere un prete."],
+		"insulto_pesante_ferito": ["...Non c'era bisogno, figliolo. Pregherò anche per questo."],
+		"insulto_pesante_gelo": ["Bene. Adesso so chi ho davanti. Abbiamo finito."],
+		"flirt_gelo": ["Figliolo, sono un prete. Lasci perdere."],
+		"flirt_impegnato": ["Io sto con {chi}. E il Signore lo sa. Certe cose le dica a un altro."],
+		"flirt_troppo": ["Adesso esagera, figliolo. Si ricordi con chi parla."],
+		"flirt_basta": ["Basta così. Ne riparliamo quando le sarà passata."],
+		"flirt_ride": ["Ah! Questa poi. Mi fa ridere, figliolo. Che il Signore la perdoni."],
+		"flirt_imbarazzo": ["Ehm. Grazie. Credo. Parliamo d'altro, la prego."],
+		"flirt_arrossisce": ["Io... ma cosa dice. Sono un prete. Non... non si dicono certe cose."],
+		"flirt_gradito": ["Ehm. Era un pezzo che nessuno me lo diceva. Non dovrebbe farmi piacere. Eppure."],
+		"flirt_ricambia": ["...Ci pensavo anch'io. Che Dio mi perdoni. Si faccia vedere, una sera."],
+		"intento_corte": ["Senta... stasera alle {ora} sono all'osteria. Non dovrei dirlo. Ma mi farebbe piacere se venisse."],
+		# presentarsi al forestiero (Acquaintance): niente nomi di altri abitanti
+		"scritto_si_o_no": ["Non ho capito, figliolo. Sia il vostro parlare sì, sì; no, no."],
+		"presentazione": ["Sono {nome}, il parroco. Per servirla."],
+		"presentazione_no": ["Il mio nome lo saprà quando avrà imparato a comportarsi, figliolo."],
+		"scritto_non_conosci": ["Chi, figliolo? Non c'è nessuno con quel nome, nella mia parrocchia."],
 	})
 	return v
 
@@ -1118,9 +1187,32 @@ func giulia() -> VoiceProfile:
 		"calma_bene": ["Ok. Hai ragione. Respiro."],
 		"calma_male": ["Non dirmi di calmarmi. È la cosa peggiore da dire."],
 		"calma_niente": ["Ma io sono calma. Sei tu che mi agiti, tipo."],
-		"accusa_offeso": ["Io? Ma sei serio? Non ho niente da nascondere."],
+		"accusa_offeso": ["Io? Ma davvero? Non ho niente da nascondere."],
 		"accusa_nega": ["Io? No. Cioè, no. Non so di cosa parli."],
 		"accusa_basta": ["Basta. Abbiamo chiuso, ciao."],
+		# parolacce, insulti pesanti, corteggiamento (CrudeTalk, FlirtTalk, IntentTalk)
+		"parolaccia_offeso": ["Wow. Ok. Anche meno, eh."],
+		"parolaccia_basta": ["No, basta. Così non parlo. Ciao."],
+		"parolaccia_ride": ["Ah! Finalmente qualcuno che parla come a Milano."],
+		"parolaccia_niente": ["Eh, ci sta. Tipo, totalmente."],
+		"insulto_pesante_caccia": ["Scusa? Vattene. Subito. Sei fuori."],
+		"insulto_pesante_ferito": ["...Ok. Questa faceva male. Complimenti."],
+		"insulto_pesante_gelo": ["Bene. Adesso so chi sei. Abbiamo chiuso."],
+		"flirt_gelo": ["No, guarda. Non è proprio il momento. Tipo, mai."],
+		"flirt_impegnato": ["Guarda che io sto con {chi}. Cringe, eh."],
+		"flirt_troppo": ["Ok, adesso è troppo. Una volta era carino."],
+		"flirt_basta": ["Basta. Ne riparliamo quando ti passa."],
+		"flirt_ride": ["Ah ah! Ma davvero? Pazzesco. Mi fai ridere."],
+		"flirt_imbarazzo": ["Ehm. Grazie? Parliamo d'altro, dai."],
+		"flirt_arrossisce": ["Io... cioè... ma cosa dici. Non si fa così."],
+		"flirt_gradito": ["Però. Era un pezzo che nessuno me lo diceva. Continua pure."],
+		"flirt_ricambia": ["Lo sai che ci pensavo anch'io? Fatti vedere, una di queste sere."],
+		"intento_corte": ["Senti... stasera alle {ora} sono all'osteria. Se vieni mi fa piacere. Ok, l'ho detto. Cringe."],
+		# presentarsi al forestiero (Acquaintance): niente nomi di altri abitanti
+		"scritto_si_o_no": ["Ok, ma quindi? Sì o no?"],
+		"presentazione": ["Io sono {nome}. Piacere. Sono tornata da Milano da poco."],
+		"presentazione_no": ["Il mio nome? Non mi sembra il caso, sinceramente."],
+		"scritto_non_conosci": ["Chi? Mai sentito. Non è che sbagli paese?"],
 	})
 	return v
 
@@ -1393,6 +1485,29 @@ func ottavio() -> VoiceProfile:
 		"accusa_offeso": ["Io? Niente. Chiedi a Ginevra."],
 		"accusa_nega": ["No. Niente. Non so."],
 		"accusa_basta": ["Basta. Vai."],
+		# parolacce, insulti pesanti, corteggiamento (CrudeTalk, FlirtTalk, IntentTalk)
+		"parolaccia_offeso": ["Mh. Le bestie parlano meglio."],
+		"parolaccia_basta": ["Basta. Vai."],
+		"parolaccia_ride": ["Ah. Giusto."],
+		"parolaccia_niente": ["Mh. Ci vuole."],
+		"insulto_pesante_caccia": ["Via. Prima che chiamo il cane."],
+		"insulto_pesante_ferito": ["...Mh. Non serviva."],
+		"insulto_pesante_gelo": ["Ho capito chi sei. Basta."],
+		"flirt_gelo": ["Mh. No."],
+		"flirt_impegnato": ["Sto con {chi}. Basta."],
+		"flirt_troppo": ["Troppo. Basta."],
+		"flirt_basta": ["Basta. Vai."],
+		"flirt_ride": ["Ah! Ginevra ride anche lei."],
+		"flirt_imbarazzo": ["Mh. Grazie. Le bestie, invece?"],
+		"flirt_arrossisce": ["Io... mh. Non si dice."],
+		"flirt_gradito": ["Mh. Bello. Dillo ancora."],
+		"flirt_ricambia": ["Anch'io. Vieni in cascina, una sera."],
+		"intento_corte": ["Stasera. Osteria. Alle {ora}. Vieni?"],
+		# presentarsi al forestiero (Acquaintance): niente nomi di altri abitanti
+		"scritto_si_o_no": ["Sì o no?"],
+		"presentazione": ["{nome}. Le bestie sono mie."],
+		"presentazione_no": ["Nome? No."],
+		"scritto_non_conosci": ["Chi? Non c'è."],
 	})
 	return v
 
