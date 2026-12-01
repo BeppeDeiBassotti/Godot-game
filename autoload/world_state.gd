@@ -256,7 +256,7 @@ func _spite(thief: NpcMind, victim: NpcMind) -> void:
 func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
 	var other: NpcMind = minds.get(StringName(entry.get("with", "")))
 	if entry.get("with", "") == String(AgentState.PLAYER_ID):
-		SocialIntentions.after_date_with_player(mind, entry, GameClock.time.total_hours)
+		SocialIntentions.after_date_with_player(mind, entry, GameClock.time.total_hours, rng)
 	elif other != null:
 		SocialIntentions.after_date(mind, entry, other, GameClock.time.total_hours, rng)
 		_settle_bond(mind, other)
