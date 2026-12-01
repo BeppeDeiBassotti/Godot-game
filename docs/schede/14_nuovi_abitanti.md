@@ -1,4 +1,4 @@
-# Scheda 13: nuovi abitanti (release 0.7)
+# Scheda 14: nuovi abitanti (release 0.7)
 
 Richiesta dell'utente (01/12/2026): "Serve sicuramente un sindaco, il negozio con una signora che lo gestisce, metterei un uomo alla locanda, poi un carabiniere con la caserma e la prigione, un margaro che abita fuori dal paese, con una capra che lo segue sempre. La moglie di Ernesto!". Poi, alla domanda "chi manca?": "medico, maestra carina single e 2 bambini. Uno è figlio di Ernesto, molto silenzioso e schivo. Lo si trova in giro per il bosco di notte. L'altro è figlio di non so chi ed è un bambino allegro e normale." "Locanda" = un uomo all'osteria di Rosa, niente locale nuovo.
 
@@ -86,6 +86,8 @@ Il codice comincia **dopo** che sono unite la 0.4 (bisogni e bagni), la 0.5 (eco
 | 5 | **N5** sindaco, maestra e scuola | La scuola la mattina; le ordinanze come eventi del regista |
 | 6 | **N6** il medico | Ambulatorio, cure degli avvelenamenti, soccorso |
 | 7 | **N7** il margaro e Bianchina | La baita, il pascolo alto, la rivalità con Ottavio |
-| 8 | **N8** il carabiniere e la cella | Prima una scheda `14_legge.md`; poi indagini, multe e cella |
+| 8 | **N8** il carabiniere e la cella | Prima una scheda `15_legge.md`; poi indagini, multe e cella |
+
+Dipendenze (dalla roadmap, `docs/ROADMAP.md`): il codice della 0.7 parte dopo la revisione completa che segue la 0.6; il negozio della Pina (N4) aspetta l'economia E1; l'appuntato e la cella (N8) hanno bisogno di offese e allerta (scheda 1); il medico (N6) delle cure (bende, attività `curare`).
 
 Ogni passo aggiunge i suoi test (`test_village_day.gd` e `test_village_social.gd` con 14 abitanti: agenda rispettata, niente sfuriate dal nulla) e lancia la prova lunga del movimento, perché più persone nelle stesse porte vuol dire più ingorghi.

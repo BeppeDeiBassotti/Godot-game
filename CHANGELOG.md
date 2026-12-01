@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Documentazione
-- Scheda 13, nuovi abitanti (release 0.7): chi sono i nove abitanti nuovi, come parlano, dove vivono, i loro segreti in bozza, gli edifici nuovi e l'ordine delle PR (PR #112).
+- Scheda 14, nuovi abitanti (release 0.7): chi sono i nove abitanti nuovi, come parlano, dove vivono, i loro segreti in bozza, gli edifici nuovi e l'ordine delle PR (PR #112).
 
 ### Combattimento
 - Parata e fiato (release 0.3): col tasto destro, con una lama, un attrezzo o a mani nude, alzi la guardia. Para solo i colpi corpo a corpo che arrivano davanti (pugni, lame, attrezzi, morsi degli zombie), non pallottole né esplosioni; quanto para dipende da cosa hai in mano (la spada e la katana parano quasi tutto, il coltello meno, a mani nude contro una lama ti tagli lo stesso). Se la alzi all'ultimo momento è una **parata a tempo**: niente danno, scintille, un suono di ferro e chi ti menava resta scoperto quasi un secondo. Correre, colpire e parare costano **fiato** (barra sotto la salute, solo quando non è pieno): senza fiato non corri finché non riprendi, i fendenti partono più piano e la guardia salta. Anche gli abitanti in rissa parano se vedono arrivare il colpo, con un attimo di ritardo, di più se sono posati e meno se sono teste calde o senza fiato; gli zombie non si stancano e non parano. In F3 il fiato degli abitanti (#100).
