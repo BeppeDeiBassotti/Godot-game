@@ -109,11 +109,11 @@ func test_nosy_bystander_asks_and_quiet_one_does_not() -> void:
 	assert_false(Challenge.wants_to_ask(_mind("ottavio"), ME, item, ctx.day), "Ottavio si fa i fatti suoi")
 
 
-func test_anonymous_goods_are_recognised_only_by_the_owner() -> void:
+func test_anonymous_goods_are_claimed_only_by_who_knows_of_the_theft() -> void:
 	var item := _give(player, &"mela", &"ernesto")
 	var giulia := _mind("giulia")
 	assert_false(Challenge.wants_to_ask(giulia, ME, item, ctx.day), "una mela è una mela")
-	assert_true(Challenge.wants_to_ask(_mind("ernesto"), ME, item, ctx.day))
+	assert_false(Challenge.wants_to_ask(_mind("ernesto"), ME, item, ctx.day), "anche per il padrone")
 	var m := Memory.new()
 	m.subject = ME
 	m.verb = &"stole_from"

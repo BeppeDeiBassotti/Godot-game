@@ -5,16 +5,18 @@ extends TestCase
 const ERNESTO: NpcDefinition = preload("res://data/npcs/ernesto.tres")
 const ROSA: NpcDefinition = preload("res://data/npcs/rosa.tres")
 const MELA: ItemDefinition = preload("res://data/items/mela.tres")
+## Una cosa unica: il padrone si accorge sempre che manca (Ownership).
+const FOTO: ItemDefinition = preload("res://data/items/foto_nonno.tres")
 const P := AgentState.PLAYER_ID
 
 var registry := ItemRegistry.new()
 
 
 ## Un oggetto di `owner` preso da `taker`: nasce nel contenitore e passa a lui.
-func _taken(owner: StringName, taker: StringName) -> ItemInstance:
+func _taken(owner: StringName, taker: StringName, def: ItemDefinition = MELA) -> ItemInstance:
 	var box := Inventory.create(&"comodino_%s" % owner, 50.0, 10)
 	var hand := Inventory.create(taker, 50.0, 10)
-	var item := registry.create(MELA, owner)
+	var item := registry.create(def, owner)
 	assert_true(Inventory.transfer(item, null, box, owner, 0.0))
 	assert_true(Inventory.transfer(item, box, hand, taker, 1.0))
 	return item
@@ -74,7 +76,7 @@ func test_noticed_at_home_suspects_who_was_seen_inside() -> void:
 	var aw := ernesto.awareness_of(P)
 	aw.alert(1.0)
 	aw.update(1.0, 0.0, 0.01, 9.0, &"ernesto", &"ernesto")
-	var item := _taken(&"ernesto", P)
+	var item := _taken(&"ernesto", P, FOTO)
 	HomeTheft.record(ernesto, item, 10.0)
 	assert_true(HomeTheft.newly_noticed(ernesto, 15.0, false, {}).is_empty(), "fuori casa non se ne accorge")
 	var noticed := HomeTheft.newly_noticed(ernesto, 15.0, true, {})
@@ -102,7 +104,7 @@ func test_suspects_the_least_trusted_visitor() -> void:
 
 func test_nobody_seen_means_no_suspect_but_still_cautious() -> void:
 	var ernesto := NpcMind.from_definition(ERNESTO)
-	HomeTheft.record(ernesto, _taken(&"ernesto", P), 10.0)
+	HomeTheft.record(ernesto, _taken(&"ernesto", P, FOTO), 10.0)
 	var noticed := HomeTheft.newly_noticed(ernesto, 12.0, true, {})
 	assert_eq(noticed[0]["suspect"], &"")
 	assert_eq(ernesto.hostility_toward(P), Hostility.Level.NONE)
