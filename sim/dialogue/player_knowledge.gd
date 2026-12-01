@@ -9,6 +9,11 @@ extends RefCounted
 var facts: Dictionary = {}
 ## Voci sentite dagli NPC, da poter raccontare (vedi DialogueSession).
 var rumors := MemoryStore.new()
+## Voci confermate: chiave del fatto (Memory.key()) -> {id dell'abitante: l'ha visto lui}.
+var confirmed: Dictionary = {}
+## Quanto diventa affidabile una voce confermata da chi l'ha vista o solo sentita.
+const CONFIRMED_SEEN := 0.95
+const CONFIRMED_HEARD := 0.8
 
 
 func knows(fact_id: StringName) -> bool:
@@ -46,11 +51,31 @@ func hear(m: Memory) -> void:
 	rumors.add(m)
 
 
+## Un abitante ha confermato la voce `key` ("è vero che…?", AskAbout): resta scritto
+## chi l'ha confermata e se l'ha vista con i suoi occhi, e la voce diventa più
+## credibile quando il giocatore la racconta.
+func confirm(key: String, by: StringName, seen: bool) -> void:
+	if not confirmed.has(key):
+		confirmed[key] = {}
+	(confirmed[key] as Dictionary)[String(by)] = seen
+	var m := rumors.find_by_key(key)
+	if m != null:
+		m.reliability = maxf(m.reliability, CONFIRMED_SEEN if seen else CONFIRMED_HEARD)
+
+
+## Chi ha confermato la voce `key` (id degli abitanti).
+func confirmed_by(key: String) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: String in confirmed.get(key, {}):
+		out.append(StringName(id))
+	return out
+
+
 func to_dict() -> Dictionary:
 	var out := {}
 	for k: StringName in facts:
 		out[String(k)] = facts[k].duplicate()
-	return {"facts": out}
+	return {"facts": out, "confirmed": confirmed.duplicate(true)}
 
 
 static func from_dict(data: Dictionary) -> PlayerKnowledge:
@@ -58,5 +83,6 @@ static func from_dict(data: Dictionary) -> PlayerKnowledge:
 	var f: Dictionary = data.get("facts", {})
 	for k: Variant in f:
 		pk.facts[StringName(k)] = (f[k] as Dictionary).duplicate()
+	pk.confirmed = (data.get("confirmed", {}) as Dictionary).duplicate(true)
 	# TODO(milestone 5): salvare anche le voci sentite (serve Memory.to_dict()).
 	return pk

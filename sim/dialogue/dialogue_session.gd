@@ -13,7 +13,7 @@ extends RefCounted
 ## sospette) non vengono scritti nella memoria da qui: la UI li manda a
 ## RumorBus.report() (R6).
 
-enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT }
+enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY }
 
 ## Quanti ricordi più interessanti l'NPC considera quando racconta le voci.
 const RUMOR_CANDIDATES := 5
@@ -71,7 +71,16 @@ var armed_stance: int = -1
 ## d'altri che il giocatore ha addosso e aspetta una risposta. Vuoto se non c'è.
 var challenge: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
+## Quante domande "Chiedi di…" ha già fatto in questa conversazione (AskAbout).
+var asked: int = 0
+## Le voci già chieste ("è vero che…?") in questa conversazione.
+var checked: Array[String] = []
+## I posti di cui si può chiedere in questo mondo (AskAbout.places(), presi all'apertura).
+var askable_places: Array[StringName] = []
+## L'ultima situazione di frasario detta con say_or() (per i test e per F3).
+var last_situation: StringName = &""
 var _just_lied := false
+var _ask_person: StringName = &""
 var _used: Array[StringName] = []
 var _told: Array[String] = []
 var _followup: DialogueTopic
@@ -86,6 +95,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.names = p_names
 	s.topics = p_topics if p_topics != null else TopicBook.new()
 	s.knowledge = p_knowledge if p_knowledge != null else PlayerKnowledge.new()
+	s.askable_places = AskAbout.places(ctx)
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
 	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
@@ -155,8 +165,8 @@ func options() -> Array[DialogueOption]:
 				out.append(_topic_option(t))
 				shown += 1
 			out.append(DialogueOption.make(DialogueOption.Kind.OPEN_CHAT, "Due chiacchiere…"))
-			if not names.is_empty():
-				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "Cosa <<pensa|pensi>> di…"))
+			if AskAbout.willing(self) and not AskAbout.kinds(self).is_empty():
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_ASK, "Chiedi di…"))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
 			if menu != null and not menu.invented_rumors.is_empty() and not names.is_empty():
@@ -174,11 +184,23 @@ func options() -> Array[DialogueOption]:
 			for t in available_topics(_followup.id if _followup != null else &""):
 				out.append(_topic_option(t))
 			out.append(DialogueOption.make(DialogueOption.Kind.BACK, "Parliamo d'altro."))
+		View.ASK:
+			out.append_array(AskAbout.kinds(self))
+			out.append(_back())
 		View.PEOPLE:
 			for id: StringName in _people():
-				var o := DialogueOption.make(DialogueOption.Kind.PERSON, "…%s?" % MemoryText.name_of(id, names))
+				var o := DialogueOption.make(DialogueOption.Kind.PICK_PERSON, "…%s" % MemoryText.name_of(id, names))
 				o.person = id
 				out.append(o)
+			out.append(_back())
+		View.PERSON_ASK:
+			out.append_array(AskAbout.person_options(self, _ask_person))
+			out.append(_back())
+		View.PLACES:
+			out.append_array(AskAbout.place_options(self))
+			out.append(_back())
+		View.VERIFY:
+			out.append_array(AskAbout.verify_options(self))
 			out.append(_back())
 		View.TELL:
 			for m in _tellable():
@@ -279,8 +301,25 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			view = View.ROOT
 		DialogueOption.Kind.OPEN_CHAT:
 			view = View.CHAT
+		DialogueOption.Kind.OPEN_ASK:
+			view = View.ASK
 		DialogueOption.Kind.OPEN_PEOPLE:
 			view = View.PEOPLE
+		DialogueOption.Kind.PICK_PERSON:
+			_ask_person = o.person
+			view = View.PERSON_ASK
+		DialogueOption.Kind.OPEN_PLACES:
+			view = View.PLACES
+		DialogueOption.Kind.OPEN_VERIFY:
+			view = View.VERIFY
+		DialogueOption.Kind.WHERE_IS:
+			npc_line = AskAbout.where(self, o.person, ctx, rng)
+		DialogueOption.Kind.BOND_WITH:
+			npc_line = AskAbout.bond(self, o.person, ctx, rng)
+		DialogueOption.Kind.PLACE:
+			npc_line = AskAbout.place(self, o.place, ctx, rng)
+		DialogueOption.Kind.VERIFY:
+			npc_line = AskAbout.verify(self, o.memory, ctx, rng)
 		DialogueOption.Kind.OPEN_TELL:
 			view = View.TELL
 		DialogueOption.Kind.OPEN_INVENT:
@@ -305,7 +344,7 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
-		if not over and view != View.ROOT and options().size() <= 1:
+		if not over and view != View.ROOT and (options().size() <= 1 or (view >= View.ASK and not AskAbout.willing(self))):
 			view = View.ROOT
 
 
@@ -567,11 +606,17 @@ func _expose(t: DialogueTopic, level: int) -> void:
 
 
 func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
+	last_situation = situation
 	var text := PlayerTalk.say(books, situation, mind, ctx, rng, &"", extra)
 	if text != "":
 		return text
 	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
 	return LineGrammar.render(fallback, mind, rng, listener, true).format(extra)
+
+
+## Quello che ha appena detto è una bugia: la faccia lo tradisce per un attimo (ReactionRules).
+func lied() -> void:
+	_just_lied = true
 
 
 func _choice_option(c: DialogueChoice) -> DialogueOption:
