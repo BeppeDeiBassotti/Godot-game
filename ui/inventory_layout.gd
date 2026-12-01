@@ -1,164 +1,207 @@
 class_name InventoryLayout
 extends Control
-## I pezzi della finestra dell'inventario (pannello, caselle, pulsanti), costruiti
-## da codice. Qui non c'è logica: ui/inventory_screen.gd li riempie e collega i
-## pulsanti. Tolto da inventory_screen.gd per tenerlo leggibile.
+## I pezzi della finestra dell'inventario, costruiti da codice: sfondo sfocato,
+## colonna "Addosso" (mani, schiena, salute, peso), lo zaino a griglia con sotto
+## la barra rapida, il contenitore aperto, il menu del clic destro e il piè di
+## pagina con i tasti. Qui non c'è logica: ui/inventory_screen.gd riempie le
+## caselle e decide cosa fare dei gesti.
 
 const COLUMNS := 6
+const CONTAINER_COLUMNS := 4
+## Altezza massima della griglia dello zaino prima che scorra.
+const GRID_MAX_HEIGHT := 4 * (ItemCell.SIZE.y + 5)
 
 ## Questo stesso nodo: lo schermo intero, da mostrare o nascondere.
 var root: Control
-var title: Label
-var grid: GridContainer
-var slot_buttons: Dictionary = {}  # slot -> Button
-var capacity_label: Label
+## Sfondo: la visuale sfocata. Ci si può lasciare cadere un oggetto per posarlo a terra.
+var ground: DropZone
+## Le tre colonne: si nascondono insieme mentre è aperta la vista 3D.
+var window: Control
+var body_cells: Dictionary = {}  # slot -> ItemCell
+var body_names: Dictionary = {}  # slot -> Label
+var health_bar: ProgressBar
+var weight_label: Label
 var weight_bar: ProgressBar
-var hint_backpack: Label
-var detail_title: Label
-var detail_text: Label
-var status: Label
-var btn_main: Button
-var btn_off: Button
-var btn_back: Button
-var btn_drop: Button
-var btn_take: Button
-var btn_put: Button
-var btn_inspect: Button
-var btn_copy: Button
-var inspector: ItemInspector
-## Colonna del contenitore aperto (comodino, baule...).
-var container_box: VBoxContainer
-var container_label: Label
+var bag_title: Label
+var capacity_label: Label
+var grid: GridContainer
+var bar_cells: Array[ItemCell] = []
+var container_panel: PanelContainer
+var container_title: Label
+var container_owner: Label
 var container_grid: GridContainer
-var container_capacity: Label
+var container_note: Label
+var status: Label
+var menu: PopupMenu
+var inspector: ItemInspector
+
+
+## Lo sfondo che accetta un oggetto trascinato fuori dalle finestre (= posalo a terra).
+class DropZone:
+	extends Control
+	var handler: Object
+
+	func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
+		return handler != null and handler.ground_can_drop(data)
+
+	func _drop_data(_pos: Vector2, data: Variant) -> void:
+		handler.ground_drop(data)
 
 
 func _init() -> void:
 	name = "Schermo"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	root = self
-
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(dim)
+	root.add_child(BlurBackdrop.new(0.5))
+	ground = DropZone.new()
+	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(ground)
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(center)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	center.add_child(outer)
+	window = outer
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 14)
+	outer.add_child(cols)
+	cols.add_child(_build_body())
+	cols.add_child(_build_bag())
+	cols.add_child(_build_container())
+	status = UiStyle.label("", 13, UiStyle.HIGHLIGHT)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(status)
 
-	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.09, 0.1, 0.94)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(14)
-	panel.add_theme_stylebox_override("panel", style)
-	center.add_child(panel)
+	var foot := HBoxContainer.new()
+	foot.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	foot.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	foot.offset_bottom = -14
+	foot.add_theme_constant_override("separation", 18)
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for pair: Array in [["Trascina", "sposta"], ["Maiusc+clic", "sposta al volo"], ["Doppio clic", "in mano"],
+			["Clic destro", "menu"], ["1–6", "metti in barra"], ["Tab", "chiudi"], ["F10", "tutti i tasti"]]:
+		foot.add_child(UiStyle.key_hint(pair[0], pair[1]))
+	root.add_child(foot)
 
-	var main := VBoxContainer.new()
-	main.add_theme_constant_override("separation", 10)
-	panel.add_child(main)
-
-	title = Label.new()
-	title.text = "Inventario"
-	title.add_theme_font_size_override("font_size", 20)
-	main.add_child(title)
-
-	var body := HBoxContainer.new()
-	body.add_theme_constant_override("separation", 16)
-	main.add_child(body)
-
-	# Colonna sinistra: cosa si ha addosso.
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 6)
-	body.add_child(left)
-	var worn := Label.new()
-	worn.text = "Addosso"
-	worn.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
-	left.add_child(worn)
-	for slot in AgentState.SLOTS:
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(150, 52)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		left.add_child(b)
-		slot_buttons[slot] = b
-
-	# Colonna destra: le caselle.
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 6)
-	body.add_child(right)
-	grid = GridContainer.new()
-	grid.columns = COLUMNS
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	right.add_child(grid)
-	weight_bar = ProgressBar.new()
-	weight_bar.custom_minimum_size = Vector2(COLUMNS * (InventoryItemView.CELL_SIZE.x + 4), 8)
-	weight_bar.show_percentage = false
-	right.add_child(weight_bar)
-	capacity_label = Label.new()
-	right.add_child(capacity_label)
-	hint_backpack = Label.new()
-	hint_backpack.text = "Trova uno zaino per avere più caselle."
-	hint_backpack.add_theme_color_override("font_color", Color(0.7, 0.7, 0.6))
-	hint_backpack.add_theme_font_size_override("font_size", 13)
-	right.add_child(hint_backpack)
-
-	# Colonna del contenitore aperto (nascosta se non c'è).
-	container_box = VBoxContainer.new()
-	container_box.add_theme_constant_override("separation", 6)
-	body.add_child(container_box)
-	container_label = Label.new()
-	container_label.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
-	container_box.add_child(container_label)
-	container_grid = GridContainer.new()
-	container_grid.columns = 4
-	container_grid.add_theme_constant_override("h_separation", 4)
-	container_grid.add_theme_constant_override("v_separation", 4)
-	container_box.add_child(container_grid)
-	container_capacity = Label.new()
-	container_box.add_child(container_capacity)
-
-	main.add_child(HSeparator.new())
-
-	# Dettaglio dell'oggetto selezionato e azioni.
-	detail_title = Label.new()
-	detail_title.add_theme_font_size_override("font_size", 17)
-	main.add_child(detail_title)
-	detail_text = Label.new()
-	detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail_text.custom_minimum_size = Vector2(560, 0)
-	detail_text.add_theme_font_size_override("font_size", 13)
-	detail_text.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
-	main.add_child(detail_text)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 6)
-	main.add_child(actions)
-	btn_main = _action_button(actions, "In mano (principale)")
-	btn_off = _action_button(actions, "In mano (secondaria)")
-	btn_back = _action_button(actions, "Indossa")
-	btn_drop = _action_button(actions, "Posa a terra")
-	btn_take = _action_button(actions, "Prendi")
-	btn_put = _action_button(actions, "Metti dentro")
-	btn_inspect = _action_button(actions, "Esamina")
-	btn_copy = _action_button(actions, "Fai una copia")
-
-	status = Label.new()
-	status.add_theme_color_override("font_color", Color(1.0, 0.75, 0.4))
-	main.add_child(status)
-	var help := Label.new()
-	help.text = "Tab o Esc: chiudi  ·  clic: seleziona  ·  tasto destro: in mano (o prendi dal contenitore)  ·  Esamina: vista 3D"
-	help.add_theme_font_size_override("font_size", 12)
-	help.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
-	main.add_child(help)
+	menu = PopupMenu.new()
+	menu.add_theme_stylebox_override("panel", UiStyle.panel_box(6, Color(0.05, 0.05, 0.06, 0.97)))
+	menu.add_theme_color_override("font_color", UiStyle.TEXT)
+	menu.add_theme_color_override("font_hover_color", UiStyle.HIGHLIGHT)
+	root.add_child(menu)
 
 	inspector = ItemInspector.new()
 	root.add_child(inspector)
 
 
-func _action_button(parent: Control, text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	parent.add_child(b)
-	return b
+func _panel(min_width := 0.0) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", UiStyle.panel_box(14))
+	p.custom_minimum_size = Vector2(min_width, 0)
+	return p
+
+
+## Titolo di colonna con una nota a destra ("Zaino ... 11 / 20 caselle").
+func _title_row(parent: Control, text: String) -> Array[Label]:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var t := UiStyle.label(text, 16, UiStyle.TEXT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(t)
+	var note := UiStyle.label("", 11, UiStyle.TEXT_DIM)
+	note.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.add_child(note)
+	return [t, note]
+
+
+func _build_body() -> Control:
+	var p := _panel(200)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	p.add_child(box)
+	_title_row(box, "Addosso")
+	for slot in AgentState.SLOTS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		box.add_child(row)
+		var cell := ItemCell.new(ItemCell.BIG)
+		cell.zone = slot
+		row.add_child(cell)
+		body_cells[slot] = cell
+		var texts := VBoxContainer.new()
+		texts.alignment = BoxContainer.ALIGNMENT_CENTER
+		texts.add_theme_constant_override("separation", 0)
+		row.add_child(texts)
+		texts.add_child(UiStyle.label(String(InventoryItemView.SLOT_LABELS[slot]).to_upper(), 10, UiStyle.TEXT_DIM))
+		var n := UiStyle.label("—", 13, UiStyle.TEXT)
+		n.custom_minimum_size = Vector2(110, 0)
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		texts.add_child(n)
+		body_names[slot] = n
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(gap)
+	box.add_child(UiStyle.label("SALUTE", 10, UiStyle.TEXT_DIM))
+	health_bar = UiStyle.bar(UiStyle.HEALTH, 6.0)
+	box.add_child(health_bar)
+	weight_label = UiStyle.label("PESO", 10, UiStyle.TEXT_DIM)
+	box.add_child(weight_label)
+	weight_bar = UiStyle.bar(UiStyle.WEIGHT, 6.0)
+	box.add_child(weight_bar)
+	return p
+
+
+func _build_bag() -> Control:
+	var p := _panel()
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	p.add_child(box)
+	var titles := _title_row(box, "Zaino")
+	bag_title = titles[0]
+	capacity_label = titles[1]
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(COLUMNS * (ItemCell.SIZE.x + 5), GRID_MAX_HEIGHT)
+	box.add_child(scroll)
+	grid = _grid(COLUMNS)
+	scroll.add_child(grid)
+	box.add_child(HSeparator.new())
+	box.add_child(UiStyle.label("BARRA RAPIDA (1–6)", 10, UiStyle.TEXT_DIM))
+	var bar := _grid(COLUMNS)
+	box.add_child(bar)
+	for i in Hotbar.SIZE:
+		var cell := ItemCell.new()
+		cell.zone = &"barra"
+		cell.index = i
+		cell.set_key(str(i + 1))
+		bar.add_child(cell)
+		bar_cells.append(cell)
+	return p
+
+
+func _build_container() -> Control:
+	container_panel = _panel(CONTAINER_COLUMNS * (ItemCell.SIZE.x + 5) + 28)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	container_panel.add_child(box)
+	var titles := _title_row(box, "")
+	container_title = titles[0]
+	container_owner = titles[1]
+	container_grid = _grid(CONTAINER_COLUMNS)
+	box.add_child(container_grid)
+	container_note = UiStyle.label("", 11, UiStyle.WARNING)
+	container_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	container_note.custom_minimum_size = Vector2(CONTAINER_COLUMNS * (ItemCell.SIZE.x + 5) - 5, 0)
+	box.add_child(container_note)
+	return container_panel
+
+
+func _grid(columns: int) -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = columns
+	g.add_theme_constant_override("h_separation", 5)
+	g.add_theme_constant_override("v_separation", 5)
+	return g

@@ -1,82 +1,81 @@
 class_name InventoryItemView
 extends RefCounted
-## Come appare un oggetto nella finestra dell'inventario: la casella colorata e
-## il testo di descrizione. Solo aspetto, nessuna azione: i clic li collega
-## ui/inventory_screen.gd. Tolto da inventory_screen.gd per tenerlo leggibile.
+## Come si presenta un oggetto nell'interfaccia: colore di fondo della casella,
+## categoria, scheda e descrizione. Solo aspetto, nessuna azione: la casella è
+## ui/item_cell.gd, i gesti li collega ui/inventory_screen.gd.
 
-const CELL_SIZE := Vector2(68, 68)
-
-## Colore di fondo delle caselle per categoria (prima tag che corrisponde).
+## Colore di fondo delle caselle per categoria (prima tag che corrisponde): toni
+## spenti della stessa famiglia, come chiede docs/STILE.md.
 const CATEGORY_COLORS := {
-	&"cibo": Color(0.28, 0.4, 0.22),
-	&"arma_da_fuoco": Color(0.45, 0.2, 0.18),
-	&"arma_bianca": Color(0.42, 0.26, 0.2),
-	&"munizioni": Color(0.45, 0.38, 0.16),
-	&"attrezzo": Color(0.32, 0.3, 0.28),
-	&"zaino": Color(0.3, 0.35, 0.22),
-	&"combustibile": Color(0.38, 0.27, 0.16),
+	&"cibo": Color(0.18, 0.22, 0.16, 0.92),
+	&"arma_da_fuoco": Color(0.24, 0.16, 0.15, 0.92),
+	&"arma_bianca": Color(0.23, 0.17, 0.15, 0.92),
+	&"munizioni": Color(0.24, 0.21, 0.14, 0.92),
+	&"attrezzo": Color(0.2, 0.2, 0.21, 0.92),
+	&"zaino": Color(0.19, 0.22, 0.16, 0.92),
+	&"combustibile": Color(0.23, 0.18, 0.13, 0.92),
+	&"chiave": Color(0.23, 0.21, 0.14, 0.92),
 }
-const DEFAULT_COLOR := Color(0.26, 0.27, 0.3)
-const EMPTY_COLOR := Color(0.18, 0.18, 0.2, 0.9)
-## Bordo delle caselle che sono anche in uno slot.
-const SLOT_COLORS := {
-	&"mano_principale": Color(1.0, 0.7, 0.25),
-	&"mano_secondaria": Color(0.45, 0.7, 1.0),
-	&"schiena": Color(0.55, 0.9, 0.45),
+## Nome della categoria nella scheda dell'oggetto.
+const CATEGORY_NAMES := {
+	&"cibo": "Cibo",
+	&"arma_da_fuoco": "Arma da fuoco",
+	&"arma_bianca": "Arma",
+	&"munizioni": "Munizioni",
+	&"attrezzo": "Attrezzo",
+	&"zaino": "Zaino",
+	&"combustibile": "Combustibile",
+	&"chiave": "Chiave",
 }
+const DEFAULT_COLOR := Color(0.18, 0.19, 0.21, 0.92)
+## Come si chiamano i posti addosso.
 const SLOT_LABELS := {
-	&"mano_principale": "Mano principale",
-	&"mano_secondaria": "Mano secondaria",
-	&"schiena": "Zaino",
+	&"mano_principale": "Mano destra",
+	&"mano_secondaria": "Mano sinistra",
+	&"schiena": "Schiena",
 }
-## Come si dice nel dettaglio dove si trova l'oggetto.
-const SLOT_WHERE := {
-	&"mano_principale": "in mano (principale)",
-	&"mano_secondaria": "in mano (secondaria)",
-	&"schiena": "indossato",
-}
-
-
-## La casella di un oggetto (null = casella vuota). `slot` è dove lo si tiene
-## addosso (&"" = da nessuna parte): colora il bordo; `selected` lo fa bianco.
-static func make_cell(item: ItemInstance, slot: StringName = &"", selected := false) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = CELL_SIZE
-	b.clip_text = true
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_theme_font_size_override("font_size", 12)
-	var style := StyleBoxFlat.new()
-	style.set_corner_radius_all(4)
-	style.set_border_width_all(2)
-	style.border_color = Color(0, 0, 0, 0)
-	if item == null:
-		style.bg_color = EMPTY_COLOR
-		b.disabled = true
-	else:
-		style.bg_color = color_for(item)
-		b.text = item.display_name
-		b.tooltip_text = "%s (%.1f kg)" % [item.display_name, item.weight]
-		if slot != &"":
-			style.border_color = SLOT_COLORS[slot]
-		if selected:
-			style.border_color = Color.WHITE
-			style.set_border_width_all(3)
-	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var st := style.duplicate() as StyleBoxFlat
-		if state == "hover" and item != null:
-			st.bg_color = style.bg_color.lightened(0.15)
-		b.add_theme_stylebox_override(state, st)
-	return b
 
 
 ## Colore di fondo secondo la categoria dell'oggetto.
 static func color_for(item: ItemInstance) -> Color:
 	if item.definition == null:
 		return DEFAULT_COLOR
+	if item.definition.is_key():
+		return CATEGORY_COLORS[&"chiave"]
 	for tag: StringName in CATEGORY_COLORS:
 		if item.definition.has_tag(tag):
 			return CATEGORY_COLORS[tag]
 	return DEFAULT_COLOR
+
+
+## Categoria leggibile ("Cibo", "Arma"...), o "" se non ne ha una nota.
+static func category_name(item: ItemInstance) -> String:
+	if item.definition == null:
+		return ""
+	if item.definition.is_key():
+		return CATEGORY_NAMES[&"chiave"]
+	for tag: StringName in CATEGORY_NAMES:
+		if item.definition.has_tag(tag):
+			return CATEGORY_NAMES[tag]
+	return ""
+
+
+## Il testo della scheda che compare passando sopra una casella: prima riga il
+## nome, poi categoria, peso, padrone e usura, poi la descrizione.
+static func tooltip(item: ItemInstance) -> String:
+	var meta: PackedStringArray = []
+	var cat := category_name(item)
+	if cat != "":
+		meta.append(cat)
+	meta.append("%.1f kg" % item.weight)
+	if item.owner_id != &"" and item.owner_id != AgentState.PLAYER_ID:
+		meta.append("di %s" % String(item.owner_id).capitalize().replace("_", " "))
+	if item.condition < 99.5:
+		meta.append("stato %d%%" % roundi(item.condition))
+	var text := "%s\n%s" % [item.display_name, " · ".join(meta)]
+	if item.definition != null and item.definition.description != "":
+		text += "\n" + item.definition.description
+	return text
 
 
 ## Il testo sotto il nome dell'oggetto selezionato. `viewer_id` è chi guarda:
