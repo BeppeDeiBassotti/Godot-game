@@ -60,6 +60,14 @@ const OTHERS := {
 	"minaccia_paura": [], "minaccia_fredda": [], "minaccia_sfida": [],
 	"calma_bene": [], "calma_male": [], "calma_niente": [],
 	"accusa_offeso": [], "accusa_nega": [], "accusa_basta": [],
+	# parolacce e insulti (CrudeTalk), corteggiamento (FlirtTalk, IntentTalk)
+	"parolaccia_offeso": [], "parolaccia_basta": [], "parolaccia_ride": [], "parolaccia_niente": [],
+	"insulto_pesante_caccia": [], "insulto_pesante_ferito": [], "insulto_pesante_gelo": [],
+	"flirt_gelo": [], "flirt_impegnato": ["chi"], "flirt_troppo": [], "flirt_basta": [], "flirt_ride": [],
+	"flirt_imbarazzo": [], "flirt_arrossisce": [], "flirt_gradito": [], "flirt_ricambia": [],
+	"intento_corte": ["ora"],
+	# presentarsi (Acquaintance)
+	"presentazione": ["nome"], "presentazione_no": [], "scritto_non_conosci": [], "scritto_si_o_no": [],
 }
 
 
@@ -126,7 +134,7 @@ func test_rendered_lines_are_clean() -> void:
 	var rng := seeded_rng()
 	var values := {}
 	for s: String in ["saluto", "npc", "azione", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
-			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno"]:
+			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)
