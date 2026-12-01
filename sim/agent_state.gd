@@ -44,6 +44,8 @@ var satisfaction: float = 70.0
 ## Spinta passeggera all'umore (punti di soddisfazione, anche negativi): un impegno
 ## rispettato o saltato, una bella o brutta notizia. Svanisce da sola (MOOD_FADE).
 var mood_bonus: float = 0.0
+## Quante volte la vescica ha ceduto (NeedRules.hardship): l'HUD se ne accorge da qui.
+var accidents: int = 0
 ## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
 var condition := AgentCondition.new()
 ## La barra rapida (tasti 1–6): quali oggetti dell'inventario stanno a portata di mano.
@@ -67,6 +69,7 @@ static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots:
 func decay_needs(delta_hours: float, personality: Personality = null) -> void:
 	for n: Need in needs.values():
 		n.decay(delta_hours, personality)
+	NeedRules.hardship(self, delta_hours)
 
 
 ## Il valore verso cui tende la soddisfazione: media pesata dei bisogni,
