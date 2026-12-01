@@ -225,6 +225,57 @@ func test_tool_by_day_is_just_a_remark_and_empty_hands_nothing() -> void:
 	assert_true(_kinds(WorldTalk.collect(_mind("rosa"), ctx)).has(&"mondo_attrezzo"))
 
 
+func test_tool_by_day_never_leaves_the_memory() -> void:
+	_hold(&"pala")
+	var s := _start()
+	assert_false(s.take_facts().any(func(m: Memory) -> bool: return m.verb == ArmedRules.VERB))
+	assert_eq(s.suspicion(), 0.0)
+	mind.awareness_of(ME).detected = true
+	assert_true(ArmedRules.notice(mind, ctx).is_empty())
+
+
+# --- Visto da lontano ---------------------------------------------------------
+
+func test_seen_armed_from_afar_once_every_few_hours() -> void:
+	_hold(&"coltello")
+	assert_true(ArmedRules.notice(mind, ctx).is_empty(), "non l'ha visto")
+	mind.awareness_of(ME).detected = true
+	var seen := ArmedRules.notice(mind, ctx)
+	assert_eq(seen["situation"], &"mondo_arma_freddo")
+	assert_true(seen["first"])
+	assert_eq(mind.reaction.felt, Reaction.Kind.TRUST_DOWN)
+	assert_true(mind.relationship_with(ME).suspicion > 0.0)
+	assert_eq(mind.hostility_toward(ME), Hostility.Level.NONE, "per un coltello non scappa")
+	assert_true(ArmedRules.notice(mind, ctx).is_empty(), "non lo ripete subito")
+	ctx.hour += ArmedRules.NOTICE_EVERY_HOURS + 0.5
+	var again := ArmedRules.notice(mind, ctx)
+	assert_false(again.is_empty())
+	assert_false(again["first"], "il ricordo è uno al giorno")
+
+
+func test_meek_one_runs_from_a_drawn_gun() -> void:
+	_hold(&"pistola")
+	mind.awareness_of(ME).detected = true
+	ArmedRules.notice(mind, ctx)
+	assert_eq(mind.hostility_toward(ME), Hostility.Level.FLEEING)
+
+
+func test_talking_first_silences_the_shout() -> void:
+	mind = _mind("ernesto")
+	ctx.npc_places[&"ernesto"] = &"piazza"
+	_hold(&"coltello")
+	_start()
+	mind.awareness_of(ME).detected = true
+	assert_true(ArmedRules.notice(mind, ctx).is_empty())
+
+
+func test_hurt_player_is_noticed_by_who_does_not_hate_him() -> void:
+	player.condition.health = 40.0
+	assert_eq(WorldTalk.collect(mind, ctx)[0].situation, &"mondo_ferito")
+	mind.relationship_with(ME).adjust_lasting(-60.0, 0.0)
+	assert_false(_kinds(WorldTalk.collect(mind, ctx)).has(&"mondo_ferito"))
+
+
 # --- Parole e salvataggio -----------------------------------------------------
 
 func test_that_article() -> void:

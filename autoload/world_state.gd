@@ -19,6 +19,9 @@ signal intruder_found(owner_id: StringName, intruder_id: StringName, reaction: i
 signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName)
 ## `attacker_id` ha colpito `victim_id`: `reactions` = id dell'NPC (vittima o testimone)
 ## -> Hostility.Level scelto. I corpi dicono la loro battuta (NpcVoice).
+## Un abitante ha visto il giocatore armato e lo dice ad alta voce (NpcVoice):
+## situazione di frasario `mondo_arma_*` e segnaposto (WorldTalk.LINES fa da ripiego).
+signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
@@ -233,7 +236,20 @@ func _process(delta: float) -> void:
 		minds[npc_id].tick(delta_hours, make_context())
 		_update_household(minds[npc_id])
 		_check_missing_keys(minds[npc_id])
+		_check_armed(minds[npc_id])
 		_check_stolen_items(minds[npc_id])
+
+
+## Un abitante che vede il giocatore armato (ArmedRules.notice): la prima volta del
+## giorno resta il ricordo "girava armato", e lo dice ad alta voce.
+func _check_armed(mind: NpcMind) -> void:
+	var seen := ArmedRules.notice(mind, make_context())
+	if seen.is_empty():
+		return
+	if seen["first"]:
+		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, ArmedRules.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
+		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+	armed_seen.emit(mind.npc_id, seen["situation"], {"arma": MemoryText.that(seen["item"].display_name)})
 
 
 ## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.
