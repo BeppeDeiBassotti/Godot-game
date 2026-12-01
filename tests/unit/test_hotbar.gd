@@ -74,3 +74,47 @@ func test_save_and_load() -> void:
 	assert_eq(agent.hotbar.item_at(5), wood)
 	assert_eq(agent.hotbar.item_at(0), apple)
 	assert_eq(agent.hotbar.item_at(1), null)
+
+
+func test_empty_slot_can_be_chosen() -> void:
+	var agent := AgentState.create(&"player", 100.0, 20)
+	var apple := _give(agent, MELA)
+	var bar := agent.hotbar
+	assert_eq(bar.choose(0, null), apple, "un posto pieno mette in mano il suo oggetto")
+	bar.note_held(apple)
+	assert_eq(bar.selected, 0)
+	assert_eq(bar.choose(3, apple), null, "un posto vuoto si sceglie: mani vuote")
+	bar.note_held(null)
+	assert_eq(bar.selected, 3, "resta scelto il posto vuoto")
+
+
+func test_choosing_held_item_again_puts_it_away() -> void:
+	var agent := AgentState.create(&"player", 100.0, 20)
+	var apple := _give(agent, MELA)
+	var bar := agent.hotbar
+	bar.choose(0, null)
+	assert_eq(bar.choose(0, apple), null)
+	assert_eq(bar.selected, -1)
+
+
+func test_cycle_goes_through_empty_slots() -> void:
+	var agent := AgentState.create(&"player", 100.0, 20)
+	_give(agent, MELA)
+	var bar := agent.hotbar
+	assert_eq(bar.step_from(1), 0, "senza posto scelto si parte dal primo")
+	bar.selected = 0
+	assert_eq(bar.step_from(1), 1, "il posto dopo, anche se vuoto")
+	bar.selected = Hotbar.SIZE - 1
+	assert_eq(bar.step_from(1), 0, "dopo l'ultimo si torna al primo")
+	bar.selected = -1
+	assert_eq(bar.step_from(-1), Hotbar.SIZE - 1)
+
+
+func test_held_from_inventory_moves_the_choice() -> void:
+	var agent := AgentState.create(&"player", 100.0, 20)
+	_give(agent, MELA)
+	var wood := _give(agent, LEGNA)
+	var bar := agent.hotbar
+	bar.selected = 4
+	bar.note_held(wood)
+	assert_eq(bar.selected, 1, "in mano dall'inventario: si sceglie il suo posto")

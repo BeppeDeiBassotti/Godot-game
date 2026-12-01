@@ -8,6 +8,25 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Correzioni 0.3 (fix 0.3)
+- Il mirino delle armi da fuoco ora si vede (AK compreso) e il cannocchiale del fucile da cecchino è al centro dello schermo: erano disegnati in un riquadro grande zero, nell'angolo in alto a sinistra (PR #NN).
+- Lanciamissili: mirando col tasto destro il tubo si toglie dalla vista e compare un mirino meccanico (telaio con la croce e le tacche della distanza) (PR #NN).
+- Ricarica in due tempi: si vede il caricatore vuoto che scende e quello pieno che sale e si incastra, con due suoni nuovi, "cik" quando esce e "ciak" quando entra (PR #NN).
+- Particelle più piccole e meno invadenti: lampo alla canna, sangue, polvere, scintille, bossoli, fumo ed esplosioni; la fiammata dietro il lanciamissili non finisce più davanti agli occhi (PR #NN).
+- Katana, accetta e le altre lame e attrezzi si tengono in diagonale con il fianco della lama in vista e il filo in avanti; il fendente nuovo sale sopra la spalla destra e scende di traverso verso sinistra (PR #NN).
+- Attacco caricato: con un'arma bianca tieni premuto il clic sinistro, l'arma sale sopra la spalla e un arco attorno al mirino si riempie; lasciando parte un colpo fino a due volte più forte, che spinge e arriva un po' più lontano ma costa più fiato (senza fiato non si carica). Le armi pesanti caricano più piano, e chi ti guarda vede il colpo arrivare e può parare (PR #NN).
+- Niente più cespugli sospesi: nei noccioli i fusti erano coricati per terra e la chioma restava a mezz'aria, e il sambuco era una palla su un bastoncino; ora i fusti salgono dritti e le chiome scendono fin quasi a terra (PR #NN).
+- Le mele (e gli altri oggetti piccoli) non sembrano più sospese: erano appoggiate bene, ma l'ombra del sole si staccava di qualche centimetro (PR #NN).
+- Ernesto intaglia seduto sul ceppo davanti al banco, non più per terra con lo sgabello accanto; anche altrove l'intaglio si fa seduti su una sedia o una panca (PR #NN).
+- Chi è seduto si può colpire (pugni, lame, armi da fuoco, esplosioni): prima da seduti il corpo non aveva collisione (PR #NN).
+- Di notte niente più luce da sotto: il sole sotto l'orizzonte continuava a illuminare dal basso e il "terreno" del cielo restava chiaro. Ora di notte la luce è la luna, fredda e dall'alto, e il cielo sotto l'orizzonte si spegne (PR #NN).
+- Aprendo o chiudendo a chiave la vista non salta più giù e su: si abbassava come per raccogliere un oggetto (PR #NN).
+- Menu di pausa con Esc: il gioco si ferma e puoi riprendere, regolare l'audio, la sensibilità del mouse e il movimento, vedere l'elenco dei comandi, passare a schermo intero, ricominciare da capo o uscire (ricominciare e uscire chiedono conferma) (PR #NN).
+- Salute e fiato sempre visibili, in basso a sinistra (PR #NN).
+- E richiude un contenitore o le tasche di qualcuno aperti con E (PR #NN).
+- La nuvoletta della reazione sta appena sopra la testa, grande più o meno come una testa, e la segue quando l'abitante è seduto o chino (PR #NN).
+- Barra rapida: anche un posto vuoto si può scegliere (1–6 o rotellina), e vuol dire mani vuote; la rotellina passa per tutti i posti (PR #NN).
+
 ### Combattimento
 - Parata e fiato (release 0.3): col tasto destro, con una lama, un attrezzo o a mani nude, alzi la guardia. Para solo i colpi corpo a corpo che arrivano davanti (pugni, lame, attrezzi, morsi degli zombie), non pallottole né esplosioni; quanto para dipende da cosa hai in mano (la spada e la katana parano quasi tutto, il coltello meno, a mani nude contro una lama ti tagli lo stesso). Se la alzi all'ultimo momento è una **parata a tempo**: niente danno, scintille, un suono di ferro e chi ti menava resta scoperto quasi un secondo. Correre, colpire e parare costano **fiato** (barra sotto la salute, solo quando non è pieno): senza fiato non corri finché non riprendi, i fendenti partono più piano e la guardia salta. Anche gli abitanti in rissa parano se vedono arrivare il colpo, con un attimo di ritardo, di più se sono posati e meno se sono teste calde o senza fiato; gli zombie non si stancano e non parano. In F3 il fiato degli abitanti (#100).
 - Zona degli zombie (release 0.3): nel bosco a nord-ovest, a circa duecento metri dal paese oltre la strada della miniera, un cartello rosso dice "NON PROSEGUIRE". Lì vagano otto zombie dalla pelle verdognola: ti vedono da una ventina di metri, ti sentono sparare da più lontano, ti corrono dietro, preparano il morso (si vede arrivare) e mordono forte. Sono molto più duri contro le armi da fuoco: ci vogliono sedici colpi di pistola o quasi un caricatore di AK, ma solo quattro colpi di katana o due di cecchino alla testa; le esplosioni fanno a metà. Sangue verde a pixel, lamenti, morsi e rantoli generati come gli altri suoni. Quando ti stendono ti lasciano stare per un po', il tempo di rialzarti e scappare; uno zombie abbattuto sparisce e dopo un paio di minuti ne arriva un altro. Non hanno una mente e non sono abitanti: gli spari lassù li sentono in paese solo se sono molto forti (razzo, granata) (#99).

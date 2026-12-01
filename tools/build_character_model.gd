@@ -435,15 +435,17 @@ const SIT := {
 	J_EL_L: Vector3(35, 0, 0), J_EL_R: Vector3(35, 0, 0),
 }
 
-## Seduto, mani unite in grembo, testa china sul legno.
+## Seduto sul ceppo al banco (seduta a ~0,45 m, come SIT_BENCH), chino sul legno,
+## le mani avanti sopra il piano del banco.
 const CARVE := {
-	"y": 0.13,
+	"y": 0.55,
 	J_SPINE: Vector3(-15, 0, 0), J_HEAD: Vector3(25, 0, 0),
-	J_LEG_L: Vector3(120, 0, -10), J_KNEE_L: Vector3(-80, 0, 0), J_ANK_L: Vector3(-30, 0, 0),
-	J_LEG_R: Vector3(120, 0, 10), J_KNEE_R: Vector3(-80, 0, 0), J_ANK_R: Vector3(-30, 0, 0),
-	J_SH_L: Vector3(40, 0, 18), J_EL_L: Vector3(75, 0, 0),
-	J_SH_R: Vector3(40, 0, -15), J_EL_R: Vector3(60, 0, 0),
+	J_LEG_L: Vector3(88, 0, -6), J_KNEE_L: Vector3(-85, 0, 0),
+	J_LEG_R: Vector3(88, 0, 6), J_KNEE_R: Vector3(-85, 0, 0),
+	J_SH_L: Vector3(55, 0, 18), J_EL_L: Vector3(70, 0, 0),
+	J_SH_R: Vector3(55, 0, -15), J_EL_R: Vector3(55, 0, 0),
 }
+
 
 ## Seduto, una mano tiene il piatto, l'altra va alla bocca.
 const EAT := {

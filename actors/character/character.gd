@@ -98,6 +98,7 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var _busy_left := 0.0      # secondi di azione "una tantum" rimasti
 var _grab_left := -1.0     # secondi al momento in cui la mano afferra
+var _long_action := false  # il gesto in corso è lungo (start_long_action), non un raccogliere
 var _pending_pickup: Pickup
 var _after_busy: Callable  # cosa fare quando finisce un gesto lungo (es. scasso)
 var _was_on_floor := true
@@ -377,8 +378,8 @@ func swing_coming() -> float:
 
 
 ## Spende il fiato di un fendente (null = pugno); false = era già senza fiato.
-func spend_swing(weapon: WeaponData) -> bool:
-	return _combat.spend_swing(weapon)
+func spend_swing(weapon: WeaponData, charge := 0.0) -> bool:
+	return _combat.spend_swing(weapon, charge)
 
 
 func stamina() -> float:
@@ -465,6 +466,7 @@ func _update_house(delta: float) -> void:
 
 func _start_action(action: StringName, base_duration: float) -> void:
 	_busy_left = base_duration / action_speed
+	_long_action = false
 	if model != null:
 		model.play_action(action, action_speed)
 
@@ -474,6 +476,12 @@ func _start_action(action: StringName, base_duration: float) -> void:
 func start_long_action(action: StringName, base_duration: float, then: Callable) -> void:
 	_start_action(action, base_duration)
 	_after_busy = then
+	_long_action = true
+
+
+## Sta facendo un gesto lungo in piedi (chiave, scasso, forzatura), non un raccogliere.
+func in_long_action() -> bool:
+	return _long_action and is_busy()
 
 
 func _update_busy(delta: float) -> void:

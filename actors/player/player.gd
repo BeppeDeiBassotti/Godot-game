@@ -1,7 +1,7 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc libera il mouse.
+## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc menu di pausa (ui/pause_menu.gd).
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -27,6 +27,7 @@ const AIM_MOVE_FACTOR := 0.6
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
 
 var _locks: Dictionary = {}  # sorgente -> true (es. &"inventario", &"dialogo")
+var _pause_menu: PauseMenu
 ## L'NPC a cui sta frugando nelle tasche (null = nessuno): intanto resta accovacciato.
 var pocket_victim: Character
 ## Oltre questa distanza dalla vittima le tasche si chiudono.
@@ -70,6 +71,9 @@ func _ready() -> void:
 	add_child(preload("res://ui/stealth_indicator.gd").new())
 	# Barra rapida, salute, avvisi, ora (ui/hud.gd).
 	add_child(GameHud.new())
+	# Esc: menu di pausa (impostazioni, comandi, ricomincia, esci).
+	_pause_menu = PauseMenu.new()
+	add_child(_pause_menu)
 	# Un oggetto preso (da terra o da un contenitore) diventa qualcosa che il
 	# giocatore sa: sblocca argomenti di dialogo (es. la foto della squadra del '74).
 	if inventory != null:
@@ -108,7 +112,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotate_x(-event.relative.y * sens)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 	elif event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_pause_menu.open()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("interact"):
@@ -146,8 +151,8 @@ func _physics_process(delta: float) -> void:
 	_fall_speed = maxf(-velocity.y, 0.0)
 	super._physics_process(delta)
 	var eye := feel.crouch_eye_height if is_crouching else feel.stand_eye_height
-	if is_busy():
-		eye -= 0.35  # mentre raccoglie si china un po' anche la visuale
+	if is_busy() and not in_long_action():
+		eye -= 0.35  # mentre raccoglie si china un po' anche la visuale (non aprendo a chiave: la vista saltava)
 	head.position.y = move_toward(head.position.y, eye, delta * feel.crouch_transition)
 	_update_camera(delta)
 

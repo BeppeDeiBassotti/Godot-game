@@ -47,6 +47,8 @@ environment = SubResource("env")
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 20, 0)
 shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 0.6
 directional_shadow_max_distance = 150.0
 script = ExtResource("2_sun")
 
