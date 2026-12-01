@@ -7,6 +7,9 @@ signal storylet_fired(storylet: Storylet)
 ## Un evento fa dire una battuta a un NPC (la ascolta NpcVoice): situazione di frasario
 ## facoltativa, battuta di ripiego, e l'altra persona dell'evento (`{chi}`).
 signal line_said(npc_id: StringName, situation: StringName, fallback: String, about: StringName)
+## Un evento manda uno zombie giù dal bosco fino a `place` per `hours` ore di gioco
+## (lo ascolta la zona degli zombie, world/zona_zombie.gd).
+signal zombie_sent(place: StringName, hours: float)
 
 const STORYLETS_DIR := "res://data/storylets/"
 ## Secondi reali tra un rintocco e l'altro di una campana suonata da un evento.
@@ -48,6 +51,8 @@ func _drain() -> void:
 	while not _queue.is_empty():
 		var event: Dictionary = _queue.pop_front()
 		match StringName(event.get("kind", "")):
+			StoryEffect.ZOMBIE:
+				zombie_sent.emit(StringName(event["place"]), float(event["hours"]))
 			StoryEffect.SAY:
 				line_said.emit(StringName(event["npc"]), StringName(event["situation"]), String(event["text"]), StringName(event["about"]))
 			StoryEffect.SOUND:

@@ -10,6 +10,8 @@ Uso (dalla cartella del progetto):
 
 Serve solo numpy. Formato: WAV mono 16 bit, 22050 Hz (file piccoli).
 Varianti dello stesso suono: nome_1.wav, nome_2.wav, ... (il gioco ne sceglie una a caso).
+I suoni elencati in tools/audio/sorgenti_cc0.py sono registrazioni CC0 in OGG
+(importa_cc0.py): qui si saltano.
 """
 from __future__ import annotations
 
@@ -17,6 +19,8 @@ import os
 import wave
 
 import numpy as np
+
+from sorgenti_cc0 import ids_coperti
 
 SR = 22050
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "audio")
@@ -85,7 +89,16 @@ def normalize(x: np.ndarray, peak: float = 0.9) -> np.ndarray:
 	return x if m < 1e-9 else x / m * peak
 
 
+## Id che arrivano da registrazioni CC0 (tools/audio/sorgenti_cc0.py): non si riscrivono.
+## Il suono si calcola lo stesso, così il caso degli altri resta identico.
+REGISTRATI = ids_coperti()
+
+
 def save(name: str, x: np.ndarray, peak: float = 0.9) -> None:
+	parts = name.rsplit("_", 1)
+	if (parts[0] if len(parts) == 2 and parts[1].isdigit() else name) in REGISTRATI:
+		print("  ", name, "(registrato CC0, saltato)")
+		return
 	x = normalize(x, peak)
 	data = (np.clip(x, -1, 1) * 32767).astype("<i2")
 	path = os.path.join(OUT, name + ".wav")
