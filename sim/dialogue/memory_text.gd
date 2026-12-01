@@ -63,6 +63,8 @@ const VERBS := {
 	&"said_given": "{s} ha una cosa d'altri e dice che gliel'ha data {o}",
 	&"said_mine": "{s} dice che è sua una cosa di {o}",
 	&"passed_on": "{s} avrebbe dato via roba di {o}",
+	&"threatened": "{s} ha minacciato {o}{luogo}",
+	&"accused": "{s} ha dato del delinquente a {o}",
 	&"hit": "{s} ha messo le mani addosso a {o}{luogo}",
 	&"knocked_out": "{s} ha pestato {o} fino a lasciarlo a terra{luogo}",
 	&"nearly_killed": "{s} ha quasi ammazzato {o}{luogo}",

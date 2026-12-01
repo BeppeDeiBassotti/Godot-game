@@ -113,6 +113,18 @@ Dopo "Dove, esattamente? E quando?" le righe del giocatore devono rispondere all
 
 Situazioni facoltative con ripiego in `ClaimJudge.LINES`: `sfida_colto_contraddice`, `sfida_colto_versione` (`{chi}`), `sfida_colto_io`, `sfida_colto_casa`, `sfida_colto_cero` (`{luogo}`), `sfida_non_ci_credo_su` (`{chi}`), `sfida_vago`, `sfida_non_capisce`. Si dicono prima della battuta dell'esito.
 
+### Scrivere in ogni momento, e il mini-modello (2f)
+
+Il campo per scrivere c'è sempre (tasto T), non solo durante la sfida. La catena è la stessa: frase → `PhraseReader` → `Claim` → regole.
+
+- **Gli atti** (`sim/dialogue/phrase_acts.gd`, `PhraseActs`): che tipo di frase è. Cinque sono le mosse della sfida; gli altri sono due chiacchiere (come va, cosa fai, novità, saluto, insulto, scuse, battuta, complimento, parlare chiaro), domande (dov'è, cosa ne pensi, in che rapporti siete, un posto, è vero che, cosa vuoi dalla vita), voci, richieste (entrare, favore, sì, no), pressione (minaccia, calma, accusa) e fuori tema. Stanno in `Claim.act`, con `Claim.tone` e `Claim.confidence`.
+- **Il mini-modello** (`sim/dialogue/phrase_model.gd`, `PhraseModel`, pesi in `data/dialogue/modello_frasi.tres`, circa 340 KB): un classificatore lineare su parole, coppie di parole e gruppi di 3 e 4 lettere ridotti a 8192 caselle con FNV-1a, pesi a 8 bit. Gira in GDScript puro, offline. Dice atto e tono con una sicurezza; **non estrae** chi, dove e quando (quelli restano alle tabelle di `KeywordReader`, che per nomi e posti sono esatte) e non decide niente. Lo usa `ModelReader` (sottoclasse di `KeywordReader`): sotto `SURE` vale quello che dicono le parole chiave, e minaccia, insulto e accusa (`RISKY`) vogliono quasi certezza. Prima di passargli la frase i nomi degli abitanti diventano `xnome`.
+- **Come si rifà**: `python3 tools/frasi/genera_frasi.py > /tmp/frasi.tsv` (circa 40.000 frasi da modelli con pezzi intercambiabili, tu/Lei, cortesie, errori di battitura; seme fisso) e `python3 tools/frasi/addestra.py /tmp/frasi.tsv` (solo numpy, meno di un minuto). Stampa quante ne capisce su `tools/frasi/prova_a_mano.tsv`, frasi scritte a mano mai viste in addestramento; lo stesso file lo usa `test_free_talk.gd` (soglia 90%).
+- **Dalla frase alla riga** (`sim/dialogue/free_talk.gd`, `FreeTalk.route()`): la frase capita viene portata alla riga che il giocatore avrebbe potuto scegliere dai menu, anche due elenchi più in là, e da lì valgono le regole di sempre (`AskAbout`, `ToneTalk`, `GoalTalk`, `IntentTalk`, voci sentite o inventate). Niente risposte inventate. Se manca il nome, il posto, o non è il momento, risponde in personaggio (`scritto_chi`, `scritto_dove`, `scritto_non_ora`, `scritto_non_capisce`).
+- **Pressione** (`sim/dialogue/press_talk.gd`, `PressTalk`): minacciare (fegato di `Assault.courage`, meno se hai un'arma in mano: chi ha paura scappa dal discorso, chi ha fegato la prende come una sfida, gli altri ti cacciano; costa sempre stima e fiducia e lascia il ricordo `threatened`), calmare (una volta per conversazione, abbassa l'ostilità di un grado secondo intesa e socievolezza, peggio con un'arma in mano), accusare (chi ha un segreto sepolto nega e la faccia lo tradisce, chi non ne ha si offende; ricordo `accused`; la seconda volta chiude). Situazioni `minaccia_*`, `calma_*`, `accusa_*`.
+
+Non ancora coperti: convincere e contrattare (non c'è ancora un'economia su cui contrattare), e i "perché" (il lettore non estrae un motivo).
+
 ## 3. D3: conversazione viva
 
 **Fatto.** Quattro aiutanti di `DialogueSession`, tutti regole pure, tutti con situazioni facoltative e battuta di ripiego (`<<Lei|tu>>` nei ripieghi, come vuole `LineGrammar`).

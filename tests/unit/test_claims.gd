@@ -292,13 +292,6 @@ func test_details_alone_continue_the_probed_story() -> void:
 	assert_eq(ClaimJudge.statements(giulia, ME, item)[0].place, &"chiesa")
 
 
-func test_cannot_type_outside_a_challenge() -> void:
-	var giulia := _mind("giulia")
-	var s := _start(giulia)
-	assert_false(s.can_type())
-	assert_false(s.say_text("ciao", ctx, rng))
-
-
 func test_every_new_line_has_a_fallback() -> void:
 	for why: StringName in [&"sfida_colto_contraddice", &"sfida_colto_versione", &"sfida_colto_io", &"sfida_colto_casa", &"sfida_colto_cero", &"sfida_non_ci_credo_su", &"sfida_vago", &"sfida_non_capisce"]:
 		assert_true(ClaimJudge.LINES.has(why), String(why))

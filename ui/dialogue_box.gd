@@ -13,6 +13,8 @@ extends CanvasLayer
 
 const SCENE_PATH := "res://ui/dialogue_box.tscn"
 const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
+## Il mini-modello che capisce le frasi scritte (tools/frasi/addestra.py lo rigenera).
+const PHRASE_MODEL: PhraseModel = preload("res://data/dialogue/modello_frasi.tres")
 ## Caratteri al secondo con cui compare la battuta dell'NPC (valore in data/feeling/giocatore.tres).
 var type_speed: float = 90.0
 ## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
@@ -65,7 +67,7 @@ func _ready() -> void:
 	_babble_player.volume_db = -8.0
 	add_child(_babble_player)
 	_answer_edit = LineEdit.new()
-	_answer_edit.placeholder_text = "T: scrivi tu la risposta (per esempio: l'ho trovato in piazza ieri sera)"
+	_answer_edit.placeholder_text = "T: scrivi con parole tue (per esempio: dov'è Rosa?  ·  l'ho trovato in piazza ieri sera)"
 	_answer_edit.max_length = 120
 	_answer_edit.context_menu_enabled = false
 	_answer_edit.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
@@ -89,6 +91,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	var mind: NpcMind = npc.mind
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge)
 	session.at_door = at_door
+	session.reader = ModelReader.new(PHRASE_MODEL)
 	session.player_inventory = p_player.get(&"inventory") as Inventory
 	_learned_shown = 0
 	_report_facts()
@@ -142,8 +145,11 @@ func _on_answer_written(text: String) -> void:
 	_answer_edit.release_focus()
 	if not is_open() or _typing or not session.can_type():
 		return
+	var asked_entry := session.entry_answer
 	if not session.say_text(text, WorldState.make_context(), WorldState.rng):
 		return
+	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
+		npc.door_answered(session.entry_answer == VisitRules.Answer.LET_IN)
 	_answer_edit.clear()
 	var claim := session.last_claim
 	_understood = ""

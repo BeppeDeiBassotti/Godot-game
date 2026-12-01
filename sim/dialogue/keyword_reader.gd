@@ -15,6 +15,32 @@ const INTENTS := [
 	[Challenge.Move.FOUND, ["trovat", "per terra", "a terra", "raccolt", "era li", "era la", "abbandonat", "caduto", "caduta", "perso", "persa", "smarrit"]],
 	[Challenge.Move.MINE, [" mio", " mia", "comprat", "ereditat", "di famiglia", "sempre avut", "ce l ho da", "mi appartiene"]],
 ]
+## Le altre frasi (quelle che non parlano di una cosa d'altri), in ordine di precedenza.
+## È il ripiego quando il mini-modello non c'è: poche parole sicure per atto.
+const ACTS := [
+	[PhraseActs.THREAT, ["ti ammazzo", "la ammazzo", "ti sparo", "le sparo", "ti spacco", "le spacco", "la pagher", "o sparo", "finisce male", "ti rovino", "la rovino"]],
+	[PhraseActs.SORRY, ["chiedo scusa", "mi scuso", "delle scuse", "perdonami", "mi perdoni", "chiedo perdono", "mi dispiace per"]],
+	[PhraseActs.CALM, ["si calmi", "calmati", "stia calmo", "stai calmo", "non voglio guai", "con calma", "tranquill"]],
+	[PhraseActs.ACCUSE, ["sei stato tu", "e stato lei", "sei un ladro", "e un ladro", "stai mentendo", "sta mentendo", "confess", "ti ho visto", "l ho vista rubare"]],
+	[PhraseActs.VERIFY, ["e vero che", "le risulta", "ti risulta", "mi conferm"]],
+	[PhraseActs.ASK_WHERE, ["dov e ", "dove trovo", "dove sta ", "dove abita", "sto cercando", "hai visto ", "ha visto "]],
+	[PhraseActs.ASK_BOND, ["in che rapporti", "state insieme", "siete amici", "tra te e", "tra lei e"]],
+	[PhraseActs.ASK_OPINION, ["cosa pensa", "cosa pensi", "che pensi", "che ne pens", "che tipo e", "ti fidi di", "si fida di", "parlami di", "mi parli di"]],
+	[PhraseActs.TELL, ["sai che ", "sa che ", "lo sai che", "dicono che", "ho sentito che", "ho visto ", "senti questa", "pare che"]],
+	[PhraseActs.ENTER, ["posso entrare", "fai entrare", "fa entrare", "permesso"]],
+	[PhraseActs.FAVOUR, ["un favore", "una mano", "mi serve", "mi servirebbe", "ho bisogno"]],
+	[PhraseActs.LIFE_GOAL, ["dalla vita", "il tuo sogno", "il suo sogno", "sei felice", "e felice"]],
+	[PhraseActs.INSULT, ["idiota", "stupido", "cretino", "imbecille", "antipatic", "a quel paese", "scemo", "rimbambit"]],
+	[PhraseActs.JOKE, ["barzelletta", "battuta", "la sai quella", "la sa quella", "ahah"]],
+	[PhraseActs.PRAISE, ["complimenti", "che bella", "che bel ", "brava persona", "molto gentile", "bravissim"]],
+	[PhraseActs.BLUNT, ["parliamoci chiaro", "la verita", "senza giri", "al sodo", "sii sincero", "sia sincero"]],
+	[PhraseActs.NEWS, ["novita", "si dice in", "di nuovo", "le ultime", "voci in giro"]],
+	[PhraseActs.WHAT_DOING, ["cosa fai", "cosa fa ", "che fai", "cosa stai facendo", "cosa sta facendo", "a cosa lavor"]],
+	[PhraseActs.HOW_ARE_YOU, ["come va", "come sta", "come stai", "tutto bene", "tutto a posto"]],
+	[PhraseActs.GOODBYE, ["arrivederci", "ciao", "a presto", "devo andare", "ci vediamo", "buonanotte", "addio"]],
+	[PhraseActs.YES, ["si ", "certo", "volentieri", "va bene", "d accordo", "ci penso io", "ci saro", " ok "]],
+	[PhraseActs.NO, [" no ", "non posso", "meglio di no", "non mi va", "un altra volta"]],
+]
 const FORGOT := ["non ricordo", "non mi ricordo", "non so", "non saprei", "boh", "chi si ricorda", "non ne ho idea"]
 ## Parole per i posti (oltre al loro nome).
 const PLACE_WORDS := {
@@ -61,9 +87,16 @@ func read(text: String, lexicon: PhraseReader.Lexicon) -> Claim:
 	# "me l'ha dato mio nonno" non è "è mio": chi dà vince su "mio"
 	if c.move == Challenge.Move.MINE and _has_any(t, INTENTS[2][1]):
 		c.move = Challenge.Move.GIVEN
+	c.act = PhraseActs.for_move(c.move)
+	if c.act == &"":
+		for row: Array in ACTS:
+			if _has_any(t, row[1]):
+				c.act = row[0]
+				break
 	# "di Rosa", "da Rosa" senza verbo: ha fatto un nome, quindi dice che viene da lì
 	if c.move < 0 and c.who != &"" and (t.contains(" da ") or t.contains(" dal ") or t.contains(" dalla ")):
 		c.move = Challenge.Move.GIVEN
+		c.act = PhraseActs.GIVEN
 	return c
 
 

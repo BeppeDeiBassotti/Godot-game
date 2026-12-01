@@ -1,0 +1,58 @@
+class_name PhraseActs
+extends RefCounted
+## Gli "atti": cosa vuole fare il giocatore con una frase scritta a mano. Sono le
+## etichette che un PhraseReader mette in Claim.act (le stesse su cui è addestrato il
+## mini-modello: tools/frasi/genera_frasi.py). Un atto nuovo: una costante qui, i suoi
+## modelli nel generatore, e un caso in FreeTalk.route().
+
+# Rispondere di una cosa d'altri (le mosse di Challenge).
+const FOUND := &"trovato"
+const GIVEN := &"ricevuto"
+const MINE := &"mio"
+const RETURN := &"rendo"
+const REFUSE := &"rifiuto"
+# Due chiacchiere.
+const HOW_ARE_YOU := &"come_va"
+const WHAT_DOING := &"cosa_fai"
+const NEWS := &"novita"
+const GOODBYE := &"congedo"
+const INSULT := &"insulto"
+const SORRY := &"scusa"
+const JOKE := &"scherzo"
+const PRAISE := &"complimento"
+const BLUNT := &"schietto"
+# Domande.
+const ASK_WHERE := &"chiede_dove"
+const ASK_OPINION := &"chiede_opinione"
+const ASK_BOND := &"chiede_rapporto"
+const ASK_PLACE := &"chiede_posto"
+const VERIFY := &"verifica"
+const LIFE_GOAL := &"scopo"
+# Voci, richieste, risposte.
+const TELL := &"racconta"
+const ENTER := &"entrare"
+const FAVOUR := &"favore"
+const YES := &"si"
+const NO := &"no"
+# Mettere pressione o toglierla.
+const THREAT := &"minaccia"
+const CALM := &"calma"
+const ACCUSE := &"accusa"
+const OFF_TOPIC := &"fuori_tema"
+
+## Atto -> mossa di Challenge.
+const MOVES := {
+	FOUND: Challenge.Move.FOUND, GIVEN: Challenge.Move.GIVEN, MINE: Challenge.Move.MINE,
+	RETURN: Challenge.Move.RETURN, REFUSE: Challenge.Move.REFUSE,
+}
+## Toni.
+const POLITE := &"cortese"
+const NEUTRAL := &"neutro"
+const ROUGH := &"brusco"
+
+
+static func for_move(move: int) -> StringName:
+	for act: StringName in MOVES:
+		if MOVES[act] == move:
+			return act
+	return &""
