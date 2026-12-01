@@ -3548,7 +3548,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0.13, 0), Vector3(0, 0.13, 0), Vector3(0, 0.13, 0), Vector3(0, 0.13, 0)]
+"values": [Vector3(0, 0.55, 0), Vector3(0, 0.55, 0), Vector3(0, 0.55, 0), Vector3(0, 0.55, 0)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -3596,7 +3596,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.6981317, 0, 0.31415927), Vector3(0.6981317, 0, 0.31415927), Vector3(0.6981317, 0, 0.31415927), Vector3(0.6981317, 0, 0.31415927)]
+"values": [Vector3(0.9599311, 0, 0.31415927), Vector3(0.9599311, 0, 0.31415927), Vector3(0.9599311, 0, 0.31415927), Vector3(0.9599311, 0, 0.31415927)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -3608,7 +3608,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(1.3089969, 0, 0), Vector3(1.3089969, 0, 0), Vector3(1.3089969, 0, 0), Vector3(1.3089969, 0, 0)]
+"values": [Vector3(1.2217305, 0, 0), Vector3(1.2217305, 0, 0), Vector3(1.2217305, 0, 0), Vector3(1.2217305, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -3620,7 +3620,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.6981317, 0, -0.2617994), Vector3(0.7853982, 0, -0.34906584), Vector3(0.6981317, 0, -0.2617994), Vector3(0.6981317, 0, -0.2617994)]
+"values": [Vector3(0.9599311, 0, -0.2617994), Vector3(0.7853982, 0, -0.34906584), Vector3(0.9599311, 0, -0.2617994), Vector3(0.9599311, 0, -0.2617994)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -3632,7 +3632,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(1.0471976, 0, 0), Vector3(1.4835298, 0, 0), Vector3(1.0471976, 0, 0), Vector3(1.0471976, 0, 0)]
+"values": [Vector3(0.9599311, 0, 0), Vector3(1.4835298, 0, 0), Vector3(0.9599311, 0, 0), Vector3(0.9599311, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -3644,7 +3644,7 @@ tracks/8/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(2.0943952, 0, -0.17453292), Vector3(2.0943952, 0, -0.17453292), Vector3(2.0943952, 0, -0.17453292), Vector3(2.0943952, 0, -0.17453292)]
+"values": [Vector3(1.5358897, 0, -0.10471976), Vector3(1.5358897, 0, -0.10471976), Vector3(1.5358897, 0, -0.10471976), Vector3(1.5358897, 0, -0.10471976)]
 }
 tracks/9/type = "value"
 tracks/9/imported = false
@@ -3656,7 +3656,7 @@ tracks/9/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-1.3962634, 0, 0), Vector3(-1.3962634, 0, 0), Vector3(-1.3962634, 0, 0), Vector3(-1.3962634, 0, 0)]
+"values": [Vector3(-1.4835298, 0, 0), Vector3(-1.4835298, 0, 0), Vector3(-1.4835298, 0, 0), Vector3(-1.4835298, 0, 0)]
 }
 tracks/10/type = "value"
 tracks/10/imported = false
@@ -3668,7 +3668,7 @@ tracks/10/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.5235988, 0, 0), Vector3(-0.5235988, 0, 0), Vector3(-0.5235988, 0, 0), Vector3(-0.5235988, 0, 0)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 tracks/11/type = "value"
 tracks/11/imported = false
@@ -3680,7 +3680,7 @@ tracks/11/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(2.0943952, 0, 0.17453292), Vector3(2.0943952, 0, 0.17453292), Vector3(2.0943952, 0, 0.17453292), Vector3(2.0943952, 0, 0.17453292)]
+"values": [Vector3(1.5358897, 0, 0.10471976), Vector3(1.5358897, 0, 0.10471976), Vector3(1.5358897, 0, 0.10471976), Vector3(1.5358897, 0, 0.10471976)]
 }
 tracks/12/type = "value"
 tracks/12/imported = false
@@ -3692,7 +3692,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-1.3962634, 0, 0), Vector3(-1.3962634, 0, 0), Vector3(-1.3962634, 0, 0), Vector3(-1.3962634, 0, 0)]
+"values": [Vector3(-1.4835298, 0, 0), Vector3(-1.4835298, 0, 0), Vector3(-1.4835298, 0, 0), Vector3(-1.4835298, 0, 0)]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
@@ -3704,7 +3704,7 @@ tracks/13/keys = {
 "times": PackedFloat32Array(0, 0.35, 0.6, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.5235988, 0, 0), Vector3(-0.5235988, 0, 0), Vector3(-0.5235988, 0, 0), Vector3(-0.5235988, 0, 0)]
+"values": [Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 0)]
 }
 
 [sub_resource type="Animation" id="Animation_wocxt"]
@@ -7188,151 +7188,151 @@ _data = {
 &"zappare": SubResource("Animation_cgn46")
 }
 
-[node name="CharacterModel" type="Node3D" unique_id=1307211141]
+[node name="CharacterModel" type="Node3D" unique_id=74470914]
 script = ExtResource("1_yo8v5")
 
-[node name="Hips" type="Node3D" parent="." unique_id=1091864604]
+[node name="Hips" type="Node3D" parent="." unique_id=291676957]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 
-[node name="Bacino" type="MeshInstance3D" parent="Hips" unique_id=1050902719]
+[node name="Bacino" type="MeshInstance3D" parent="Hips" unique_id=1369127133]
 mesh = SubResource("BoxMesh_2eknq")
 metadata/part = "pants"
 
-[node name="Spine" type="Node3D" parent="Hips" unique_id=2074756821]
+[node name="Spine" type="Node3D" parent="Hips" unique_id=1899949410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 
-[node name="Busto" type="MeshInstance3D" parent="Hips/Spine" unique_id=1780135835]
+[node name="Busto" type="MeshInstance3D" parent="Hips/Spine" unique_id=441744378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 mesh = SubResource("BoxMesh_30ulm")
 metadata/part = "shirt"
 
-[node name="Schiena" type="Node3D" parent="Hips/Spine" unique_id=1017560179]
+[node name="Schiena" type="Node3D" parent="Hips/Spine" unique_id=1921952215]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.13)
 
-[node name="Head" type="Node3D" parent="Hips/Spine" unique_id=1220229460]
+[node name="Head" type="Node3D" parent="Hips/Spine" unique_id=873184677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
 
-[node name="Collo" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1046343222]
+[node name="Collo" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=97044824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 mesh = SubResource("BoxMesh_0x75v")
 metadata/part = "skin"
 
-[node name="Testa" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=940549002]
+[node name="Testa" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=134196354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 mesh = SubResource("BoxMesh_es5gs")
 metadata/part = "skin"
 
-[node name="Capelli" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1666473247]
+[node name="Capelli" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1599785061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0.005)
 mesh = SubResource("BoxMesh_2u8ur")
 metadata/part = "hair"
 
-[node name="Nuca" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=2097045180]
+[node name="Nuca" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1770160707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0.11)
 mesh = SubResource("BoxMesh_e5x42")
 metadata/part = "hair"
 
-[node name="Naso" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=455802156]
+[node name="Naso" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1845378167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -0.13)
 mesh = SubResource("BoxMesh_qg37i")
 metadata/part = "skin"
 
-[node name="ShoulderL" type="Node3D" parent="Hips/Spine" unique_id=912487123]
+[node name="ShoulderL" type="Node3D" parent="Hips/Spine" unique_id=1030957300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, 0.46, 0)
 
-[node name="BraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL" unique_id=1529393460]
+[node name="BraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL" unique_id=1099942673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 mesh = SubResource("BoxMesh_gqors")
 metadata/part = "shirt"
 
-[node name="ElbowL" type="Node3D" parent="Hips/Spine/ShoulderL" unique_id=892143629]
+[node name="ElbowL" type="Node3D" parent="Hips/Spine/ShoulderL" unique_id=2140090163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="AvambraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=779852432]
+[node name="AvambraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=593067158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 mesh = SubResource("BoxMesh_sh4cc")
 metadata/part = "skin"
 
-[node name="ManoL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=29600342]
+[node name="ManoL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=575922414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 mesh = SubResource("BoxMesh_t48g0")
 metadata/part = "skin"
 
-[node name="PresaL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=1560643084]
+[node name="PresaL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=1617468217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.03)
 
-[node name="ShoulderR" type="Node3D" parent="Hips/Spine" unique_id=924067044]
+[node name="ShoulderR" type="Node3D" parent="Hips/Spine" unique_id=162361897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, 0.46, 0)
 
-[node name="BraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR" unique_id=1703868774]
+[node name="BraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR" unique_id=1297391040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 mesh = SubResource("BoxMesh_8l4cd")
 metadata/part = "shirt"
 
-[node name="ElbowR" type="Node3D" parent="Hips/Spine/ShoulderR" unique_id=1960816484]
+[node name="ElbowR" type="Node3D" parent="Hips/Spine/ShoulderR" unique_id=382238240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="AvambraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=2075179770]
+[node name="AvambraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1821291980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12, 0)
 mesh = SubResource("BoxMesh_b4k3f")
 metadata/part = "skin"
 
-[node name="ManoR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1329652094]
+[node name="ManoR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1018230735]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 mesh = SubResource("BoxMesh_6fkt0")
 metadata/part = "skin"
 
-[node name="Presa" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=531589233]
+[node name="Presa" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1696730275]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.03)
 
-[node name="LegL" type="Node3D" parent="Hips" unique_id=636544007]
+[node name="LegL" type="Node3D" parent="Hips" unique_id=743109864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, -0.04, 0)
 
-[node name="CosciaL" type="MeshInstance3D" parent="Hips/LegL" unique_id=1992646920]
+[node name="CosciaL" type="MeshInstance3D" parent="Hips/LegL" unique_id=1695583719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 mesh = SubResource("BoxMesh_32nkd")
 metadata/part = "pants"
 
-[node name="KneeL" type="Node3D" parent="Hips/LegL" unique_id=1946927801]
+[node name="KneeL" type="Node3D" parent="Hips/LegL" unique_id=813710161]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
-[node name="StincoL" type="MeshInstance3D" parent="Hips/LegL/KneeL" unique_id=1164588519]
+[node name="StincoL" type="MeshInstance3D" parent="Hips/LegL/KneeL" unique_id=2088288110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 mesh = SubResource("BoxMesh_sot30")
 metadata/part = "pants"
 
-[node name="AnkleL" type="Node3D" parent="Hips/LegL/KneeL" unique_id=1787827927]
+[node name="AnkleL" type="Node3D" parent="Hips/LegL/KneeL" unique_id=2045331687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
-[node name="PiedeL" type="MeshInstance3D" parent="Hips/LegL/KneeL/AnkleL" unique_id=338583819]
+[node name="PiedeL" type="MeshInstance3D" parent="Hips/LegL/KneeL/AnkleL" unique_id=1253030467]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.05)
 mesh = SubResource("BoxMesh_dxw1e")
 metadata/part = "shoes"
 
-[node name="LegR" type="Node3D" parent="Hips" unique_id=1271612125]
+[node name="LegR" type="Node3D" parent="Hips" unique_id=423283952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, -0.04, 0)
 
-[node name="CosciaR" type="MeshInstance3D" parent="Hips/LegR" unique_id=700528266]
+[node name="CosciaR" type="MeshInstance3D" parent="Hips/LegR" unique_id=2060013748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 mesh = SubResource("BoxMesh_023i0")
 metadata/part = "pants"
 
-[node name="KneeR" type="Node3D" parent="Hips/LegR" unique_id=431781787]
+[node name="KneeR" type="Node3D" parent="Hips/LegR" unique_id=483415448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
-[node name="StincoR" type="MeshInstance3D" parent="Hips/LegR/KneeR" unique_id=1446022346]
+[node name="StincoR" type="MeshInstance3D" parent="Hips/LegR/KneeR" unique_id=274772943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 mesh = SubResource("BoxMesh_w1vrj")
 metadata/part = "pants"
 
-[node name="AnkleR" type="Node3D" parent="Hips/LegR/KneeR" unique_id=584699831]
+[node name="AnkleR" type="Node3D" parent="Hips/LegR/KneeR" unique_id=567812972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
-[node name="PiedeR" type="MeshInstance3D" parent="Hips/LegR/KneeR/AnkleR" unique_id=1359191831]
+[node name="PiedeR" type="MeshInstance3D" parent="Hips/LegR/KneeR/AnkleR" unique_id=1942735011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, -0.05)
 mesh = SubResource("BoxMesh_bkrce")
 metadata/part = "shoes"
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=638195313]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=400944073]
 libraries/ = SubResource("AnimationLibrary_nfiy8")
 autoplay = &"fermo"

@@ -7,6 +7,10 @@ extends Sprite3D
 ## Sostituisce la vecchia faccina dell'umore: l'umore ora si legge dalla faccia.
 ## Disegnata da codice a pixel, colori spenti come chiede docs/STILE.md.
 
+## Dove sta rispetto all'osso della testa: appena sopra i capelli (la testa è alta 0,32 m).
+const ABOVE_HEAD := Vector3(0, 0.46, 0)
+## Metri per pixel: 32 px = 0,18 m, poco meno della testa (0,22 m).
+const PIXEL_SIZE := 0.0055
 ## Secondi reali per cui resta visibile.
 const SHOW_SECONDS := 3.0
 ## Secondi del piccolo "pop" iniziale.
@@ -32,7 +36,7 @@ var _left := 0.0
 func _ready() -> void:
 	billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	pixel_size = 0.006
+	pixel_size = PIXEL_SIZE
 	visible = false
 	if _textures.is_empty():
 		for k: Reaction.Kind in COLORS:
