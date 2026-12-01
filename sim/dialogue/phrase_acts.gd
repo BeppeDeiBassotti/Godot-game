@@ -38,6 +38,9 @@ const NO := &"no"
 const THREAT := &"minaccia"
 const CALM := &"calma"
 const ACCUSE := &"accusa"
+# Parole grosse e parole dolci.
+const SWEAR := &"parolaccia"
+const FLIRT := &"flirt"
 const OFF_TOPIC := &"fuori_tema"
 # Commercio (TradeTalk). Per ora li riconoscono solo le parole chiave: il mini-modello
 # non li conosce ancora (ModelReader non li sovrascrive, vedi TRADE).

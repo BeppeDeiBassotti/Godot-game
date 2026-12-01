@@ -135,6 +135,15 @@ Non tutte le cose hanno un padrone che si vede (`sim/property/ownership.gd`, `Ow
 
 `Challenge.recognises()` e `HomeTheft.newly_noticed()` chiedono a `Ownership`. Chi ti VEDE prendere una cosa reagisce come prima, di qualunque tipo sia.
 
+### Parole grosse e parole dolci (2h)
+
+Due tipi di frase in più per il mini-modello (`PhraseActs.SWEAR` = `parolaccia`, `PhraseActs.FLIRT` = `flirt`), e gli insulti volgari tra gli esempi dell'atto `insulto`. Come sempre il modello traduce soltanto: cosa succede lo decidono le regole.
+
+- **Parolaccia** (non contro chi ascolta) → `CrudeTalk.swear()` (`sim/dialogue/crude_talk.gd`). Il gusto viene da `CharacterTraits.swearing_taste()`: chi mette la fede sopra tutto o è delicato si offende (poco affetto, passa in poche ore) e alla seconda chiude il discorso; chi è ruvido ci ride e si scalda un poco; agli altri non fa niente. Situazioni `parolaccia_offeso`, `parolaccia_basta`, `parolaccia_ride`, `parolaccia_niente`.
+- **Insulto pesante** (un insulto con una parola di `CrudeTalk.VULGAR`) → `CrudeTalk.heavy_insult()`: costa molto più del "mi sta antipatico" dei menu, lascia il ricordo `cursed_at` (gira come ogni voce) e chiude il discorso. Chi ha fegato (`Assault.courage`) ti caccia (`insulto_pesante_caccia`, ostilità `WARNING`), chi nasconde le ferite o ha paura ci resta male (`insulto_pesante_ferito`), gli altri gelano (`insulto_pesante_gelo`). L'insulto leggero resta la riga dei menu.
+- **Fare il filo** → `FlirtTalk.flirt()` (`sim/dialogue/flirt_talk.gd`), che usa le regole dei legami tra abitanti (scheda 12), non regole sue. Chi non ti può vedere gela (`flirt_gelo`); chi sta con qualcuno te lo dice (`flirt_impegnato`, con `{chi}`); in tutti e due i casi resta il ricordo `flirted_with` con peso negativo. Altrimenti conta l'**intesa** tirata a sorte (`Bonds.chemistry()`): sotto `Bonds.SPARK` non scatta niente (ride, `flirt_ride`, o si imbarazza, `flirt_imbarazzo`); sopra, l'attrazione cresce (`Bonds.after_flirt()`, una volta al giorno) e risponde secondo il carattere: `flirt_arrossisce` per i timidi (`CharacterTraits.is_shy()`), `flirt_gradito` per gli altri, `flirt_ricambia` se ha già una cotta. Insistere nella stessa conversazione stanca (`flirt_troppo`, poi `flirt_basta`).
+- **L'aggancio con le cotte**: da `Bonds.CRUSH` in su anche verso il giocatore nasce l'intenzione `Intention.COURT`. `IntentTalk` la tratta come un invito per la sera (situazione `intento_corte`, con `{ora}`), l'abitante ti viene incontro per fartelo, un no brucia (`Bonds.turned_down()`), e la serata passata insieme fa crescere l'attrazione (`Bonds.after_evening_with()`). La coppia con il giocatore non c'è ancora: per ora si arriva alla cotta, agli inviti e alle voci.
+
 ## 3. D3: conversazione viva
 
 **Fatto.** Quattro aiutanti di `DialogueSession`, tutti regole pure, tutti con situazioni facoltative e battuta di ripiego (`<<Lei|tu>>` nei ripieghi, come vuole `LineGrammar`).

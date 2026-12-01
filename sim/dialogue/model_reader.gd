@@ -11,7 +11,7 @@ const SURE := 0.55
 const VERY_SURE := 0.8
 
 ## Atti che costano cari se capiti male: servono quasi certezze.
-const RISKY: Array[StringName] = [PhraseActs.THREAT, PhraseActs.INSULT, PhraseActs.ACCUSE]
+const RISKY: Array[StringName] = [PhraseActs.THREAT, PhraseActs.INSULT, PhraseActs.ACCUSE, PhraseActs.FLIRT]
 
 var model: PhraseModel
 

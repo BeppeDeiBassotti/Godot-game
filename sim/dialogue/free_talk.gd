@@ -5,7 +5,7 @@ extends RefCounted
 ## alla riga che il giocatore avrebbe potuto scegliere dai menu, anche se era due
 ## elenchi più in là, e da lì in poi valgono le regole di sempre (AskAbout, ToneTalk,
 ## GoalTalk, le voci…). Minacce, parole per calmare e accuse non hanno una riga: vanno
-## a PressTalk. Quello che non si capisce, o che adesso non si può dire, ha una
+## a PressTalk; parolacce e insulti pesanti a CrudeTalk, le parole dolci a FlirtTalk. Quello che non si capisce, o che adesso non si può dire, ha una
 ## risposta in personaggio. Vedi docs/schede/11_dialoghi.md, sezione 2f.
 
 ## Situazioni di frasario (facoltative) con la battuta di ripiego.
@@ -45,6 +45,13 @@ static func say(s: DialogueSession, claim: Claim, ctx: WorldContext, rng: Random
 			return PressTalk.calm(s, ctx, rng)
 		PhraseActs.ACCUSE:
 			return PressTalk.accuse(s, ctx, rng)
+		PhraseActs.SWEAR:
+			return CrudeTalk.swear(s, ctx, rng)
+		PhraseActs.FLIRT:
+			return FlirtTalk.flirt(s, ctx, rng)
+		PhraseActs.INSULT:
+			if CrudeTalk.is_vulgar(claim.text):
+				return CrudeTalk.heavy_insult(s, ctx, rng)
 	var o := route(s, claim)
 	if o != null:
 		s.run_option(o, ctx, rng)

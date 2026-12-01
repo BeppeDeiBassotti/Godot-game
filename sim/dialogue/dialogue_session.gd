@@ -67,6 +67,8 @@ var asked_life_goal: bool = false
 var pending_ask: StringName = &""
 ## L'ora (ore di gioco totali) della serata a cui l'NPC ha appena invitato il giocatore, o -1.
 var pending_invite: float = -1.0
+## L'intenzione da cui viene l'invito (Intention.BE_WITH o COURT).
+var invite_kind: StringName = &""
 ## Come ha preso l'arma che il giocatore ha addosso (ArmedRules.Stance), o -1.
 var armed_stance: int = -1
 ## La sfida in corso (stato di Challenge.ask()): l'NPC ha chiesto conto di una cosa
