@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Dialoghi
+- Il mondo entra nelle battute: dopo il saluto ogni abitante dice la cosa più importante che sta succedendo davvero (un fatto di paese di oggi, il suo impegno tra poco, quello che gli hai fatto ieri, la nebbia, l'ora tarda), una volta al giorno, e chi è riservato parla solo se è importante. Reagiscono alle armi che hai addosso: in mano o alla cintura, secondo il fegato e la stima; chi ha paura non ti parla finché non la metti via, in casa loro ti mandano fuori, e resta la voce "gira armato". In F3: "direbbe: …". Piano completo in `docs/schede/11_dialoghi.md` (PR #84).
+
 ### Mondo
 - Sentieri che si salgono a piedi: i tornanti arrivavano al 100% di pendenza e si passava solo saltando; ora nessun tratto supera il 30% (la quota si spalma sui tratti vicini). Il bordo rialzato di strade e sentieri ha una rampetta invisibile e non fa più da gradino, il secondo sentiero del versante ovest si innesta nel primo invece di corrergli accanto a un'altra quota, e lo steccato del pascolo ha un varco dove passa il sentiero. Provato camminando dall'inizio alla cima di ogni sentiero senza saltare (PR #82).
 

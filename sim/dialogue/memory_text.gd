@@ -52,6 +52,7 @@ const VERBS := {
 	&"goat_back": "Ginevra, la capra di {s}, è tornata da sola",
 	&"suspected": "dicono che {s} c'entri con la sparizione di {o}",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
+	&"came_armed": "{s} gira con un'arma in mano{luogo}",
 	&"hit": "{s} ha messo le mani addosso a {o}{luogo}",
 	&"knocked_out": "{s} ha pestato {o} fino a lasciarlo a terra{luogo}",
 }
@@ -79,3 +80,22 @@ static func name_of(id: StringName, names: Dictionary) -> String:
 ## &"casa_ernesto" -> "casa ernesto"
 static func pretty(id: StringName) -> String:
 	return String(id).replace("_", " ")
+
+
+## "quella pistola", "quel coltello", "quell'accetta", "quello zaino": il nome di un
+## oggetto con il dimostrativo giusto, in minuscolo. Il genere si indovina dalla prima
+## parola (finisce in -a = femminile), con le eccezioni in FEMININE.
+const FEMININE: Array[String] = ["chiave", "croce", "carne"]
+
+static func that(item_name: String) -> String:
+	var n := item_name.to_lower()
+	var first := n.get_slice(" ", 0)
+	if first == "":
+		return "quella roba"
+	var vowel := "aeiou".contains(first[0])
+	if first.ends_with("a") or FEMININE.has(first):
+		return ("quell'" if vowel else "quella ") + n
+	if vowel:
+		return "quell'" + n
+	var harsh := first[0] == "z" or (first[0] == "s" and first.length() > 1 and not "aeiou".contains(first[1]))
+	return ("quello " if harsh else "quel ") + n
