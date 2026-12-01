@@ -164,6 +164,43 @@ static func contradictions(knowledge: PlayerKnowledge, books: Dictionary, names:
 	return out
 
 
+# --- Parole della finestra --------------------------------------------------------
+
+## Quando l'hai saputo, detto come in un taccuino: "oggi, 14:30", "ieri, 9:00", "giorno 3".
+static func when(hour: float, now: float) -> String:
+	var day := int(hour / 24.0) + 1
+	var today := int(now / 24.0) + 1
+	var h := fposmod(hour, 24.0)
+	var clock := "%d:%02d" % [int(h), int((h - int(h)) * 60.0)]
+	if day == today:
+		return "oggi, " + clock
+	if day == today - 1:
+		return "ieri, " + clock
+	return "giorno %d" % day
+
+
+## Quanto regge una voce quando la racconti (0..1).
+static func solid_word(solid: float) -> String:
+	if solid >= 0.7:
+		return "bene"
+	if solid >= 0.4:
+		return "così così"
+	return "poco"
+
+
+## La scadenza di una cosa in sospeso.
+static func due_text(due_day: int, today: int, late: bool) -> String:
+	if late:
+		return "scaduta: giorno %d" % due_day
+	if due_day <= 0:
+		return "senza scadenza"
+	if due_day == today:
+		return "entro oggi"
+	if due_day == today + 1:
+		return "entro domani"
+	return "entro il giorno %d" % due_day
+
+
 static func _item_name(item_id: String) -> String:
 	var def := ItemDefinition.find(StringName(item_id))
 	return def.display_name.to_lower() if def != null else MemoryText.pretty(StringName(item_id))

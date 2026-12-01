@@ -92,7 +92,7 @@ const KEYS := [
 		["Clic destro", "menu: in mano, mangia, barra, esamina, posa"], ["1 – 6 sopra un oggetto", "metterlo in quel posto della barra"],
 		["Esamina", "vista 3D: trascina per girare, tasto destro per spostare, rotellina per lo zoom"]]],
 	["Altro", [
-		["Tab", "inventario"], ["F10", "impostazioni e questo elenco"],
+		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["F10", "impostazioni e questo elenco"],
 		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "liberare il mouse o chiudere una finestra"]]],
 ]
 
