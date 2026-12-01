@@ -93,7 +93,7 @@ static func patience(p: Personality) -> int:
 ## L'elenco "Chiedi di…": i tre generi di cose di cui si può chiedere.
 static func kinds(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
-	if not s.names.is_empty():
+	if not s.people().is_empty():
 		out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "…una persona"))
 	if not s.askable_places.is_empty():
 		out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PLACES, "…un posto"))

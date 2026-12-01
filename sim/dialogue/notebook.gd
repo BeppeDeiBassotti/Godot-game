@@ -50,6 +50,8 @@ static func rumors(knowledge: PlayerKnowledge, names: Dictionary) -> Array[Dicti
 static func people(knowledge: PlayerKnowledge, names: Dictionary, titles: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id: StringName in names:
+		if not knowledge.knows_person(id):
+			continue
 		var about: Array[String] = []
 		for m in knowledge.rumors.about(id):
 			about.append(_capital(MemoryText.describe(m, names)) + ".")
@@ -63,7 +65,7 @@ static func people(knowledge: PlayerKnowledge, names: Dictionary, titles: Dictio
 				opinions.append(MemoryText.name_of(StringName(String(fact).trim_prefix(prefix)), names))
 			else:
 				told.append(title(fact, names, titles))
-		out.append({"id": id, "name": String(names[id]), "rumors": about, "told": told, "opinions": opinions})
+		out.append({"id": id, "name": String(names[id]), "rumors": about, "told": told, "opinions": opinions, "met": knowledge.has_met(id)})
 	return out
 
 
