@@ -40,6 +40,8 @@ Stile come il resto (`docs/MODELLI.md`, `docs/STILE.md`): low-poly a facce piatt
 | Casa di Ernesto | c'è già | due letti in più (Ines in camera, Michele nel sottotetto) | — |
 | Casa di Rosa | c'è già | letto matrimoniale per lei e Gigi | — |
 
+**Direzione artistica** (dal thread dello stile, 01/12/2026, vedi `docs/STILE.md`): stessa famiglia di materiali del paese (pietra e piode grigio-azzurre, legni bruni, intonaci smorzati), tetto più scuro dei muri, colori caldi saturi solo sui piccoli dettagli; ogni edificio con una sagoma riconoscibile a 10 m e un dettaglio personale. Gli abitanti usano lo stesso modello low-poly con facce piane, ma silhouette e colori dei vestiti distinti dai cinque che ci sono già (al massimo un caldo saturo a testa). Prima di aprire una PR di modelli: foto in gioco dalla piazza e un primo piano di ogni abitante e di ogni edificio nuovo.
+
 ## 3. Cose nuove che il paese deve saper fare
 
 Ognuna segue le regole di `docs/ARCHITETTURA.md`: regole pure in `sim/`, il corpo esegue soltanto.
