@@ -9,11 +9,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Mondo
-- Sentieri che si salgono a piedi: i tornanti arrivavano al 100% di pendenza e si passava solo saltando; ora nessun tratto supera il 30% (la quota si spalma sui tratti vicini). Il bordo rialzato di strade e sentieri ha una rampetta invisibile e non fa più da gradino, il secondo sentiero del versante ovest si innesta nel primo invece di corrergli accanto a un'altra quota, e lo steccato del pascolo ha un varco dove passa il sentiero. Provato camminando dall'inizio alla cima di ogni sentiero senza saltare (PR #81).
+- Sentieri che si salgono a piedi: i tornanti arrivavano al 100% di pendenza e si passava solo saltando; ora nessun tratto supera il 30% (la quota si spalma sui tratti vicini). Il bordo rialzato di strade e sentieri ha una rampetta invisibile e non fa più da gradino, il secondo sentiero del versante ovest si innesta nel primo invece di corrergli accanto a un'altra quota, e lo steccato del pascolo ha un varco dove passa il sentiero. Provato camminando dall'inizio alla cima di ogni sentiero senza saltare (PR #82).
 
 ### Interazione
-- Le porte spalancate si richiudono: aperte del tutto non bloccano più chi passa ma il mirino le trova ancora (prima con E si aprivano e basta) (PR #81).
-- Nella cantina di Ernesto si entra: il vano della porta era largo 70 cm, quanto il giocatore; ora è di 78 cm e il giocatore è un po' più snello (raggio 0,30 m invece di 0,35) (PR #81).
+- Le porte spalancate si richiudono: aperte del tutto non bloccano più chi passa ma il mirino le trova ancora (prima con E si aprivano e basta) (PR #82).
+- Nella cantina di Ernesto si entra: il vano della porta era largo 70 cm, quanto il giocatore; ora è di 78 cm e il giocatore è un po' più snello (raggio 0,30 m invece di 0,35) (PR #82).
 
 ### Modelli e asset
 - Gli abitanti hanno in mano quello che usano: Giulia lavora in piazza seduta sulla panchina con il portatile sulle ginocchia (prima batteva sui tasti nell'aria), fotografa con la macchina fotografica, don Livio legge il breviario, Ernesto zappa con la zappa, spacca la legna con l'accetta e intaglia con coltello e pezzo di legno, Rosa cucina col mestolo e serve con bottiglia e bicchiere, a carte si tengono le carte, a tavola la forchetta e il bicchiere, Ottavio munge col secchio e al pascolo mangia un panino. L'oggetto si vede solo mentre fanno l'attività; dove il mobile ce l'ha già (il portatile sul tavolo di Giulia, la macchina sul treppiede) non se ne aggiunge un secondo (PR #77).
