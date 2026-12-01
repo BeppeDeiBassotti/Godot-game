@@ -41,7 +41,6 @@ L'ordine conta perché molte PR toccano gli stessi file. Quello consigliato:
 
 | Cosa | Chi | Cosa fare |
 | --- | --- | --- |
-| **Due schede numero 13**: `13_economia.md` (#108) e `13_nuovi_abitanti.md` (#112) | economia, nuovi abitanti | L'economia tiene il 13. I nuovi abitanti diventano `14_nuovi_abitanti.md`. Entrambe aggiungono una riga a `docs/schede/README.md` |
 | **Scrivere solo alle domande** (#114) contro **comprare scrivendo** (#108) | dialoghi, economia | Con la #114 il campo T compare solo quando l'abitante fa una domanda. Ogni mossa del commercio deve quindi avere la sua **riga nei menu**; scrivere resta un di più. La #108 lo verifica dopo aver preso la #114 |
 | **#116 in conflitto con `main`** | bisogni | Riallineare dopo la #106; `paese.tscn` e i `.tres` degli abitanti si rigenerano |
 | **`sim/agent_state.gd`** toccato da #116 (bisogni), #108 (soldi), #110 (salvataggio) | i tre thread | Unire nell'ordine del punto 2. La #110, presa per ultima, aggiunge al suo test di andata e ritorno i bisogni del giocatore e i soldi |
@@ -104,7 +103,7 @@ L'ordine conta perché molte PR toccano gli stessi file. Quello consigliato:
 
 ### Numeri delle schede
 
-1–12 in `main`. **13** economia (#108). **14** nuovi abitanti (#112, da rinumerare). Prossimo libero: **15**.
+1–12 in `main`. **13** economia (#108). **14** nuovi abitanti (#112). **15** prenotata per la legge (carabiniere e cella, 0.7). Prossimo libero: **16**.
 
 ## 5. Cosa resta delle prime schede
 
