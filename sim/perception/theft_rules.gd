@@ -8,6 +8,8 @@ extends RefCounted
 ## casa sua non si fa sorprendere. Ogni oggetto preso è un rischio: più l'NPC si
 ## è insospettito e più l'oggetto pesa, più è facile che si giri. Chi dorme si
 ## accorge di poco. Se ti scopre reagisce secondo il carattere (Hostility).
+## Chi è a terra (rissa) non si accorge di niente: lo si deruba anche in piedi, ma
+## quando si riprende e vede che gli manca qualcosa pensa a chi l'ha steso.
 
 enum Result { OK, CAUGHT, NOT_CROUCHING, SEEN, KNOWS_YOU_ARE_HERE, HOSTILE, IN_HAND, NOT_THERE }
 
@@ -44,6 +46,8 @@ const MESSAGES := {
 
 ## Si può tentare? (prima di aprire le tasche e prima di ogni oggetto).
 static func can_attempt(victim: NpcMind, thief_id: StringName, thief_crouching: bool) -> Result:
+	if victim.is_knocked_out():
+		return Result.OK
 	if not thief_crouching:
 		return Result.NOT_CROUCHING
 	var rel: Relationship = victim.relationships.get(thief_id)
@@ -76,6 +80,9 @@ static func attempt(victim: NpcMind, thief_id: StringName, thief_crouching: bool
 		return Result.NOT_THERE
 	if victim.agent.slot_of(item) != &"":
 		return Result.IN_HAND
+	if victim.is_knocked_out():
+		victim.stolen_items[item.uid] = {"hour": now, "item": item.item_id, "suspect": thief_id}
+		return Result.OK
 	var aw := victim.awareness_of(thief_id)
 	var weight := item.definition.weight if item.definition != null else 1.0
 	var chance := catch_chance(aw.level, weight, victim.is_asleep())

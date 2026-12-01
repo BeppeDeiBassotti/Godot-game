@@ -435,7 +435,10 @@ def _fix_coplanar_pass(faces: list, tol: float, gap: float) -> tuple:
 		if ln < 1e-9:
 			continue
 		n = mul(n, 1.0 / ln)
-		info.append([i, n, dot(n, pts[0]), ln / 2.0])
+		# newell() è già normalizzata: l'area va calcolata a parte, altrimenti tutte le
+		# facce sembrano grandi uguali e a volte si sposta la più grande (il piano del
+		# banco di Ernesto finiva 2 cm sopra i suoi bordi, con le fessure ai lati)
+		info.append([i, n, dot(n, pts[0]), _area(pts, n)])
 	buckets: dict = {}
 	for f in info:
 		n = f[1]
@@ -460,6 +463,14 @@ def _fix_coplanar_pass(faces: list, tol: float, gap: float) -> tuple:
 			pts = [add(p, mul(n, shift[i])) for p in pts]
 		out.append((pts, c))
 	return out, len(shift)
+
+
+def _area(pts, n) -> float:
+	"""Area di un poligono piano con normale (unitaria) n."""
+	acc = (0.0, 0.0, 0.0)
+	for k in range(len(pts)):
+		acc = add(acc, cross(pts[k], pts[(k + 1) % len(pts)]))
+	return abs(dot(acc, n)) / 2.0
 
 
 def _overlap_2d(pa, pb, n) -> bool:

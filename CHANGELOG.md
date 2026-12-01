@@ -8,6 +8,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Correzioni 0.1 (fix 0.1)
+- Niente più cespugli sospesi a mezz'aria: un arbusto ai piedi di un albero si appoggiava in cima al tronco invisibile (alto 4 m) invece che sul terreno; erano 37 su 7000 (PR #85).
+- Stare fuori dalla finestra di una casa, sotto la gronda, non conta più come "entrato in casa" (Giulia ti scopriva in casa sua): al chiuso ora vuol dire tetto sopra e muri attorno, non solo tetto sopra (PR #85).
+- E parla con l'NPC che hai davanti anche se è seduto (gli NPC seduti non avevano collisione), dietro un tavolo o un bancone o se il mirino lo sfiora appena (PR #85).
+- Il banco da intaglio di Ernesto non è più glitchato: il piano stava 2 cm sopra i suoi bordi (si vedevano fessure e le gambe attraverso) e il coltellino ci finiva sotto. Il difetto era nel generatore dei modelli (`fix_coplanar` in `tools/modelli/lowpoly.py`): per togliere lo sfarfallio tra due facce sovrapposte doveva alzare la più piccola, ma le credeva tutte grandi uguali e a volte alzava la più grande. Rigenerati tutti i modelli, così il ritocco vale ovunque (PR #85).
+- Un NPC a terra dopo una rissa non si può più "parlare": il mirino dice "E: deruba" e si frugano le sue tasche anche in piedi, senza farsi scoprire; quando si riprende e vede che gli manca qualcosa pensa a chi l'ha steso (PR #85).
+
 ### Dialoghi
 - Ti vedono armato anche da lontano: chi ti vede con un'arma in mano o alla cintura reagisce senza che gli parli (nuvoletta, battuta ad alta voce, al massimo ogni tre ore di gioco), e davanti a una pistola o a un fucile in mano chi ha paura scappa. Chi non ce l'ha con te si accorge se sei ferito o se hai mangiato qualcosa di sbagliato, e te lo dice dopo il saluto (PR #86).
 - Il mondo entra nelle battute: dopo il saluto ogni abitante dice la cosa più importante che sta succedendo davvero (un fatto di paese di oggi, il suo impegno tra poco, quello che gli hai fatto ieri, la nebbia, l'ora tarda), una volta al giorno, e chi è riservato parla solo se è importante. Reagiscono alle armi che hai addosso: in mano o alla cintura, secondo il fegato e la stima; chi ha paura non ti parla finché non la metti via, in casa loro ti mandano fuori, e resta la voce "gira armato". In F3: "direbbe: …". Piano completo in `docs/schede/11_dialoghi.md` (PR #84).
