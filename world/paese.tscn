@@ -62,6 +62,14 @@
 [ext_resource type="Script" path="res://world/getti_fontana.gd" id="60_getti_fontana"]
 [ext_resource type="Script" path="res://world/pineta.gd" id="61_pineta"]
 [ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="62_montagne"]
+[ext_resource type="Script" path="res://world/sottobosco.gd" id="90_sottobosco"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_nocciolo.glb" id="91_arbusto_nocciolo"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_rovo.glb" id="92_arbusto_rovo"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_felce.glb" id="93_arbusto_felce"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_ginepro.glb" id="94_arbusto_ginepro"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_rododendro.glb" id="95_arbusto_rododendro"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_sambuco.glb" id="96_arbusto_sambuco"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_ciuffo.glb" id="97_arbusto_ciuffo"]
 
 [sub_resource type="BoxShape3D" id="forma_porta_casa_giocatore"]
 size = Vector3(0.940, 2.080, 0.06)
@@ -144,6 +152,11 @@ tree_scenes = Array[PackedScene]([ExtResource("50_abete_alto"), ExtResource("18_
 layout_json = "res://data/terreno/valle.json"
 
 [node name="Montagne" parent="." instance=ExtResource("62_montagne")]
+
+[node name="Sottobosco" type="Node3D" parent="."]
+script = ExtResource("90_sottobosco")
+shrub_scenes = Array[PackedScene]([ExtResource("91_arbusto_nocciolo"), ExtResource("92_arbusto_rovo"), ExtResource("93_arbusto_felce"), ExtResource("94_arbusto_ginepro"), ExtResource("95_arbusto_rododendro"), ExtResource("96_arbusto_sambuco"), ExtResource("97_arbusto_ciuffo")])
+layout_json = "res://data/terreno/valle.json"
 
 [node name="Luoghi" type="Node3D" parent="."]
 

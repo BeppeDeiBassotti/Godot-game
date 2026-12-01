@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Modelli e asset
+- Valle più ricca: 7000 arbusti di sette tipi riempiono il bosco in basso (noccioli, rovi con le more, felci arrugginite, sambuchi lungo il torrente; ginepri e rododendri in alto; ciuffi d'erba secca dappertutto), più fitti sotto gli alberi e a macchie, mai su strade e sentieri; ci si passa attraverso. La strada sterrata ora è ghiaia scura con i solchi delle ruote e l'erba in mezzo, i bordi di strade e sentieri hanno l'erba calpestata e i prati chiazze d'erba secca e muschio. Le montagne lontane sono su tre file di massicci larghi con spalle e canaloni di neve, non più punte tutte uguali (PR #80).
 - Gli abitanti hanno in mano quello che usano: Giulia lavora in piazza seduta sulla panchina con il portatile sulle ginocchia (prima batteva sui tasti nell'aria), fotografa con la macchina fotografica, don Livio legge il breviario, Ernesto zappa con la zappa, spacca la legna con l'accetta e intaglia con coltello e pezzo di legno, Rosa cucina col mestolo e serve con bottiglia e bicchiere, a carte si tengono le carte, a tavola la forchetta e il bicchiere, Ottavio munge col secchio e al pascolo mangia un panino. L'oggetto si vede solo mentre fanno l'attività; dove il mobile ce l'ha già (il portatile sul tavolo di Giulia, la macchina sul treppiede) non se ne aggiunge un secondo (PR #77).
 
 ### Interazione

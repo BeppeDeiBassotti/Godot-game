@@ -50,47 +50,69 @@ def larice(height: float, seed: int) -> Mesh:
 
 
 def montagne(seed: int = 7) -> Mesh:
-	"""Cime innevate di sfondo, oltre i versanti della valle (tra 1 e 1,6 km)."""
+	"""Cime di sfondo, oltre i versanti della valle (tra 1 e 2 km), su tre file.
+
+	Ogni fila è una cresta spezzata (tre punti per segmento, con selle e spalle) e due
+	fasce di versante: sotto, la spalla con prati e boschi scuri; sopra, roccia con canaloni
+	di neve. La fila più lontana è più bassa e chiara: la nebbia la stacca dalle altre."""
 	rng = random.Random(seed)
 	m = Mesh()
 	rows = [
-		# (raggio, profondità, altezza min, max, segmenti, neve sopra)
-		(1150.0, 220.0, 300.0, 560.0, 40, 360.0),
-		(1500.0, 260.0, 480.0, 800.0, 32, 480.0),
+		# (raggio, profondità, altezza min, max, segmenti, neve sopra, piede verde)
+		(1200.0, 520.0, 300.0, 560.0, 20, 360.0, True),
+		(1560.0, 640.0, 480.0, 800.0, 17, 470.0, False),
+		(2000.0, 600.0, 420.0, 700.0, 14, 430.0, False),
 	]
-	for radius, depth, hmin, hmax, segs, snow in rows:
+	for radius, depth, hmin, hmax, segs, snow, green_foot in rows:
 		heights = [rng.uniform(hmin, hmax) for _ in range(segs)]
 		# qualche valle più bassa, così le file dietro si vedono
-		for i in range(0, segs, rng.randint(5, 8)):
-			heights[i] *= 0.45
-		jit = [rng.uniform(-0.3, 0.3) for _ in range(segs)]
-		for i in range(segs):
-			j = (i + 1) % segs
-			a0 = math.tau * (i + jit[i]) / segs
-			a1 = math.tau * (j + jit[j]) / segs
+		for i in range(0, segs, rng.randint(3, 5)):
+			heights[i] *= 0.5
+		sub = 6
+		n = segs * sub
+		ridge = []
+		for k in range(n):
+			i, f = divmod(k, sub)
+			h0, h1 = heights[i], heights[(i + 1) % segs]
+			# tra due cime la cresta scende morbida (coseno) e poi risale: massicci larghi,
+			# non punte; i punti intermedi fanno spalle e piccole selle
+			t = (1.0 - math.cos(math.pi * f / sub)) / 2.0
+			h = h0 + (h1 - h0) * t
+			if f:
+				h *= rng.uniform(0.86, 1.04) - 0.12 * math.sin(math.pi * f / sub)
+			ridge.append((math.tau * (k + rng.uniform(-0.2, 0.2)) / n, radius + rng.uniform(-depth / 10, depth / 10), h))
+
+		def p(a, r, y):
+			return (math.cos(a) * r, y, math.sin(a) * r)
+
+		for k in range(n):
+			j = (k + 1) % n
+			a0, r0, h0 = ridge[k]
+			a1, r1, h1 = ridge[j]
 			if j == 0:
 				a1 += math.tau  # ultimo segmento: chiude l'anello senza fare il giro al contrario
-			# cresta a metà tra il bordo davanti e quello dietro
-			def p(a, r, y):
-				return (math.cos(a) * r, y, math.sin(a) * r)
-
+			# davanti: piede, spalla (a metà altezza, un po' irregolare), cresta
+			s0 = 0.42 + 0.12 * math.sin(a0 * 7.0 + radius)
+			s1 = 0.42 + 0.12 * math.sin(a1 * 7.0 + radius)
 			fa0, fa1 = p(a0, radius - depth / 2, -10.0), p(a1, radius - depth / 2, -10.0)
-			ra0, ra1 = p(a0, radius, heights[i]), p(a1, radius, heights[j])
+			sa0, sa1 = p(a0, r0 - depth * 0.3, h0 * s0), p(a1, r1 - depth * 0.3, h1 * s1)
+			ra0, ra1 = p(a0, r0, h0), p(a1, r1, h1)
 			ba0, ba1 = p(a0, radius + depth / 2, -10.0), p(a1, radius + depth / 2, -10.0)
-			# picco intermedio per spezzare la cresta
-			am = (a0 + a1) / 2
-			hm = (heights[i] + heights[j]) / 2 * rng.uniform(0.8, 1.25)
-			rm = p(am, radius + rng.uniform(-depth / 6, depth / 6), hm)
-			fm = p(am, radius - depth / 2, -10.0)
-			bm = p(am, radius + depth / 2, -10.0)
-			for tri in ([fa0, fm, ra0], [fm, rm, ra0], [fm, fa1, rm], [fa1, ra1, rm],
-						[ba0, ra0, bm], [bm, ra0, rm], [bm, rm, ba1], [ba1, rm, ra1]):
-				top = max(v[1] for v in tri)
+			band = [
+				([fa0, fa1, sa0], "piede"), ([fa1, sa1, sa0], "piede"),
+				([sa0, sa1, ra0], "cima"), ([sa1, ra1, ra0], "cima"),
+				([ba0, ra0, ba1], "dietro"), ([ba1, ra0, ra1], "dietro"),
+			]
+			for tri, part in band:
 				avg = sum(v[1] for v in tri) / 3
-				if top > snow and avg > snow * 0.55:
+				top = max(v[1] for v in tri)
+				gully = (k * 7 + (1 if part == "cima" else 0)) % 3 == 0
+				if part == "piede" and green_foot and avg < 140.0:
+					color = "abete" if rng.random() < 0.5 else "prato_monte"
+				elif top > snow and (avg > snow * 0.8 or (gully and avg > snow * 0.55)):
 					color = "neve"
 				else:
-					color = "roccia_monte" if rng.random() < 0.6 else "roccia_monte_scura"
+					color = "roccia_monte" if rng.random() < 0.55 else "roccia_monte_scura"
 				m.face(_facing_center(tri), color)
 	return m
 
@@ -500,6 +522,139 @@ def recinto_pascolo(w: float, d: float, gap: float = 3.0) -> tuple[Mesh, Mesh]:
 	return m, c
 
 
+# --- Arbusti del sottobosco (sparsi da tools/modelli/valle.py, piantati da world/sottobosco.gd) ---
+
+
+def _cespo(m: Mesh, rng: random.Random, n: int, width: float, height: float, colors: tuple[str, ...], squash: float = 0.55) -> None:
+	"""Cespuglio tondo: grumi a tronco di cono, uno al centro e gli altri attorno."""
+	for i in range(n):
+		a = math.tau * i / n + rng.uniform(-0.4, 0.4)
+		rr = width * rng.uniform(0.25, 0.5) if i else 0.0
+		cx, cz = math.cos(a) * rr, math.sin(a) * rr
+		r = width * rng.uniform(0.35, 0.5) * (1.0 if i else 1.2)
+		h = height * rng.uniform(0.7, 1.0) * (1.0 if i else 1.15)
+		y0 = -0.05
+		color = colors[i % len(colors)]
+		m.frustum((cx, 0, cz), r * 0.75, r, y0, y0 + h * squash, 6, color, rot=rng.uniform(0, 1))
+		m.frustum((cx, 0, cz), r, r * 0.3, y0 + h * squash, y0 + h, 6, color, rot=rng.uniform(0, 1))
+
+
+def nocciolo(seed: int = 21) -> Mesh:
+	"""Nocciolo: tanti polloni dritti dalla stessa ceppaia, chioma larga che ingiallisce."""
+	rng = random.Random(seed)
+	m = Mesh()
+	for _i in range(5):
+		a = rng.uniform(0, math.tau)
+		top = (math.cos(a) * 0.6, 1.6, math.sin(a) * 0.6)
+		m.obox((top[0] / 2, 0.8, top[2] / 2), (top[0], 1.6, top[2]), (-math.sin(a), 0, math.cos(a)), 0.07, 1.75, 0.07, "corteccia")
+	for i in range(5):
+		a = math.tau * i / 5 + rng.uniform(-0.3, 0.3)
+		rr = rng.uniform(0.4, 0.8) if i else 0.0
+		cx, cz = math.cos(a) * rr, math.sin(a) * rr
+		y0 = rng.uniform(1.1, 1.5)
+		r = rng.uniform(0.6, 0.85)
+		color = ("castagno", "erba_scura", "castagno_scuro")[i % 3]
+		m.frustum((cx, 0, cz), r * 0.6, r, y0, y0 + 0.45, 6, color, rot=rng.uniform(0, 1))
+		m.frustum((cx, 0, cz), r, r * 0.3, y0 + 0.45, y0 + 1.0, 6, color, rot=rng.uniform(0, 1))
+	return m
+
+
+def rovo(seed: int = 22) -> Mesh:
+	"""Rovo: macchia bassa e larga, verde scuro, con qualche mora nera."""
+	rng = random.Random(seed)
+	m = Mesh()
+	_cespo(m, rng, 6, 1.6, 0.9, ("edera", "erba_scura", "muschio"), squash=0.4)
+	for _i in range(5):
+		a = rng.uniform(0, math.tau)
+		r = rng.uniform(0.6, 0.9)
+		m.prism_y((math.cos(a) * r, 0, math.sin(a) * r), 0.05, 4, 0.62, 0.7, "nero")
+	return m
+
+
+def felce(seed: int = 23) -> Mesh:
+	"""Felce aquilina: fronde piatte a raggiera, piegate verso fuori; d'autunno arrugginiscono."""
+	rng = random.Random(seed)
+	m = Mesh()
+	n = 9
+	for i in range(n):
+		a = math.tau * i / n + rng.uniform(-0.2, 0.2)
+		d = (math.cos(a), 0.0, math.sin(a))
+		side = (-d[2], 0.0, d[0])
+		length = rng.uniform(0.8, 1.1)
+		lift = rng.uniform(0.55, 0.8)
+		color = "muschio" if i % 3 else "faggio_scuro"
+		# fronda: due triangoli piatti, base stretta al centro e punta che ricade
+		mid = (d[0] * length * 0.55, lift, d[2] * length * 0.55)
+		tip = (d[0] * length, lift * 0.55, d[2] * length)
+		w = 0.22
+		base = (d[0] * 0.08, 0.0, d[2] * 0.08)
+		ml = (mid[0] - side[0] * w, mid[1], mid[2] - side[2] * w)
+		mr = (mid[0] + side[0] * w, mid[1], mid[2] + side[2] * w)
+		for tri in ([base, mr, ml], [ml, mr, tip]):
+			m.face(tri, color)
+			m.face(list(reversed(tri)), color)
+	return m
+
+
+def ginepro(seed: int = 24) -> Mesh:
+	"""Ginepro: cuscino basso e spinoso, verde-azzurro, sui versanti alti e assolati."""
+	rng = random.Random(seed)
+	m = Mesh()
+	_cespo(m, rng, 5, 1.3, 0.8, ("erba_scura", "abete"), squash=0.35)
+	m.frustum((0.1, 0, -0.1), 0.35, 0.0, 0.3, 1.5, 6, "abete", rot=rng.uniform(0, 1))
+	return m
+
+
+def rododendro(seed: int = 25) -> Mesh:
+	"""Rododendro ferrugineo: cuscini scuri d'alta quota con pochi fiori rosa rimasti."""
+	rng = random.Random(seed)
+	m = Mesh()
+	_cespo(m, rng, 6, 1.1, 0.65, ("edera", "erba_scura"), squash=0.5)
+	for _i in range(5):
+		a = rng.uniform(0, math.tau)
+		r = rng.uniform(0.2, 0.7)
+		m.prism_y((math.cos(a) * r, 0, math.sin(a) * r), 0.09, 5, 0.55, 0.68, "rododendro")
+	return m
+
+
+def sambuco(seed: int = 26) -> Mesh:
+	"""Sambuco: arbusto alto e rado vicino all'acqua e ai muri, con grappoli scuri."""
+	rng = random.Random(seed)
+	m = Mesh()
+	chioma = Mesh()
+	_cespo(chioma, rng, 4, 1.4, 1.1, ("erba", "muschio"))
+	m.add_mesh(chioma, (0, 1.0, 0))
+	m.frustum((0, 0, 0), 0.09, 0.06, 0.0, 1.4, 5, "legno_vecchio")
+	for _i in range(4):
+		a = rng.uniform(0, math.tau)
+		m.prism_y((math.cos(a) * 0.55, 0, math.sin(a) * 0.55), 0.1, 5, 1.25, 1.4, "uva")
+	return m
+
+
+def ciuffo(seed: int = 27) -> Mesh:
+	"""Ciuffo d'erba alta e secca: lame sottili a ventaglio (si cammina attraverso)."""
+	rng = random.Random(seed)
+	m = Mesh()
+	for i in range(7):
+		a = math.tau * i / 7 + rng.uniform(-0.3, 0.3)
+		d = (math.cos(a), 0.0, math.sin(a))
+		side = (-d[2] * 0.06, 0.0, d[0] * 0.06)
+		h = rng.uniform(0.35, 0.6)
+		lean = rng.uniform(0.15, 0.3)
+		tip = (d[0] * lean, h, d[2] * lean)
+		tri = [(-side[0], 0.0, -side[2]), (side[0], 0.0, side[2]), tip]
+		color = "fieno" if i % 3 == 0 else "prato_monte"
+		m.face(tri, color)
+		m.face(list(reversed(tri)), color)
+	return m
+
+
+SHRUBS = {
+	"nocciolo": nocciolo, "rovo": rovo, "felce": felce, "ginepro": ginepro,
+	"rododendro": rododendro, "sambuco": sambuco, "ciuffo": ciuffo,
+}
+
+
 def main() -> None:
 	write_palette(Path(__file__).resolve().parents[2] / "assets" / "modelli" / "palette.png")
 	OUT.mkdir(parents=True, exist_ok=True)
@@ -517,6 +672,10 @@ def main() -> None:
 	for name, mesh in trees.items():
 		save_glb(OUT / f"{name}.glb", [("Albero", mesh, True)], PALETTE_URI)
 		print(f"{name}.glb: {mesh.triangle_count()} triangoli")
+	for name, fn in SHRUBS.items():
+		mesh = fn()
+		save_glb(OUT / f"arbusto_{name}.glb", [("Arbusto", mesh, True)], PALETTE_URI)
+		print(f"arbusto_{name}.glb: {mesh.triangle_count()} triangoli")
 	mesh = montagne()
 	save_glb(OUT / "montagne.glb", [("Montagne", mesh, True)], PALETTE_URI)
 	print(f"montagne.glb: {mesh.triangle_count()} triangoli")

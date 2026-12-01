@@ -222,7 +222,7 @@ def _corridors() -> list:
 	pianori: il sentiero taglia le scarpate), lisciata lungo la linea; dove un sentiero
 	attraversa il torrente scende di poco: guado."""
 	out = []
-	lines = [(_road_line(d), ROAD_W / 2, ROAD_LIFT, "ghiaia", True) for d in (1, -1)]
+	lines = [(_road_line(d), ROAD_W / 2, ROAD_LIFT, "ghiaia_strada", True) for d in (1, -1)]
 	lines += [(_densify(p, 2.0), PATH_W / 2, PATH_LIFT, "terra", False) for p in PATHS]
 	for pts, half, lift, color, is_road in lines:
 		xs = np.array([p[0] for p in pts])
@@ -332,6 +332,10 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 	Z = Z + (rng.random(Z.shape) - 0.5) * jit
 	H = height(X, Z)
 	color_noise = NOISE(X / 25.0 + 100.0, Z / 25.0)
+	# seconda macchia, più fine: chiazze d'erba secca e di muschio tra i prati
+	fine_noise = NOISE(X / 9.0 + 700.0, Z / 9.0)
+	# bordo di strade e sentieri: erba calpestata e più scura
+	verge = path_distance(X, Z)
 	terrain = Mesh()
 	for i in range(n):
 		for j in range(n):
@@ -340,15 +344,19 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 			c = (X[i + 1, j + 1], H[i + 1, j + 1], Z[i + 1, j + 1])
 			d = (X[i, j + 1], H[i, j + 1], Z[i, j + 1])
 			cn = color_noise[i, j]
+			fn = fine_noise[i, j]
+			near_path = min(verge[i, j], verge[i + 1, j + 1]) < VERGE_W
 			for tri in ((a, d, c), (a, c, b)) if (i + j) % 2 == 0 else ((a, d, b), (d, c, b)):
 				nrm = newell(tri)
 				if nrm[1] < 0:
 					tri = tuple(reversed(tri))
 					nrm = newell(tri)
-				terrain.faces.append((list(tri), _terrain_color(tri, nrm, cn)))
+				terrain.faces.append((list(tri), _terrain_color(tri, nrm, cn, fn, near_path)))
 	roads, road_col = Mesh(), Mesh()
 	for pts, half, lift, color in CORRIDORS:
 		_strip(roads, road_col, pts, half, lift, color)
+		if half == ROAD_W / 2:
+			_road_marks(roads, pts, lift)
 	# piazza lastricata: anelli concentrici di pietra, il bordo più scuro
 	rings = [0.0, 2.6, 5.5, 8.0, 9.6, 10.5]
 	colors = ["pietra_chiara", "pietra", "pietra_chiara", "pietra", "pietra_scura"]
@@ -394,15 +402,21 @@ def _facing(pts, want) -> list:
 	return pts if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0 else list(reversed(pts))
 
 
-def _terrain_color(tri, nrm, cn: float) -> str:
+def _terrain_color(tri, nrm, cn: float, fn: float = 0.5, near_path: bool = False) -> str:
 	y = sum(p[1] for p in tri) / 3
 	slope = 1.0 - nrm[1]
 	if y > 215 + cn * 50 and slope < 0.5:
 		return "neve"
 	if slope > 0.38 or y > 250:
 		return "roccia_monte" if cn > 0.45 else "roccia_monte_scura"
+	if near_path and y < 150:
+		return "erba_scura" if fn > 0.3 else "terra"
 	if y > 150 + cn * 40:
-		return "prato_monte"
+		return "erba_secca" if fn > 0.72 else "prato_monte"
+	if fn > 0.78:
+		return "erba_secca"
+	if fn < 0.16 and slope < 0.2:
+		return "muschio"
 	if cn > 0.62:
 		return "erba_scura"
 	if cn < 0.3:
@@ -452,6 +466,32 @@ def _strip(m: Mesh, col, pts, half: float, lift: float, color: str) -> None:
 		out_l = (s0[0][0] - s0[1][0], 0.0, s0[0][2] - s0[1][2])  # verso il fianco sinistro
 		m.faces.append((_facing([s0[2], s0[0], s1[0], s1[2]], out_l), "pietra"))
 		m.faces.append((_facing([s0[1], s0[3], s1[3], s1[1]], (-out_l[0], 0.0, -out_l[2])), "pietra"))
+
+
+VERGE_W = 1.2  # fascia d'erba calpestata ai lati di strade e sentieri (m dal bordo)
+RUTS = ((-0.7, 0.14, "solco"), (0.7, 0.14, "solco"), (0.0, 0.12, "erba_scura"))  # (scostamento, mezza larghezza, colore)
+MARK_LIFT = 0.025  # i solchi stanno 2,5 cm sopra la strada: niente sfarfallio (docs/STILE.md)
+
+
+def _road_marks(m: Mesh, pts, lift: float) -> None:
+	"""Solchi delle ruote e la striscia d'erba in mezzo alla strada sterrata (solo vista,
+	nessuna collisione): spezzano la striscia uniforme di ghiaia."""
+	n = len(pts)
+	for off, hw, color in RUTS:
+		prev = None
+		for k in range(n):
+			x, y, z = pts[k]
+			a, b = pts[max(k - 1, 0)], pts[min(k + 1, n - 1)]
+			dx, dz = b[0] - a[0], b[2] - a[2]
+			ln = math.hypot(dx, dz) or 1.0
+			px, pz = -dz / ln, dx / ln
+			top = y + lift + MARK_LIFT
+			cx, cz = x + px * off, z + pz * off
+			cur = ((cx - px * hw, top, cz - pz * hw), (cx + px * hw, top, cz + pz * hw))
+			# la striscia d'erba si interrompe a tratti, i solchi no
+			if prev is not None and (color != "erba_scura" or (k // 3) % 3 != 0):
+				m.faces.append((_facing([prev[0], prev[1], cur[1], cur[0]], (0.0, 1.0, 0.0)), color))
+			prev = cur
 
 
 # calcolati qui in fondo: servono le funzioni del versante naturale
