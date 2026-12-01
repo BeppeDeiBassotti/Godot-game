@@ -3,9 +3,9 @@ extends CanvasLayer
 ## L'HUD in gioco, sobrio come chiede docs/STILE.md:
 ## - in basso al centro la barra rapida (tasti 1–6, sim/inventory/hotbar.gd) con
 ##   icone, quantità e colpi, più la mano sinistra e lo zaino;
-## - sopra la barra la salute, solo quando si è feriti, il fiato quando non è pieno, e per un attimo il nome
-##   dell'oggetto appena preso in mano con i tasti per usarlo;
-## - a sinistra gli avvisi brevi ("+ Porcino"), che svaniscono;
+## - sopra la barra, per un attimo, il nome dell'oggetto appena preso in mano con i tasti per usarlo;
+## - in basso a sinistra salute e fiato, sempre visibili;
+## - a sinistra, sopra salute e fiato, gli avvisi brevi ("+ Porcino"), che svaniscono;
 ## - in alto a destra data, ora e tempo.
 ## Sparisce quando un'interfaccia blocca i comandi (inventario, dialogo...).
 ## Lo crea actors/player/player.gd; legge tutto da Character/AgentState e dalle mani.
@@ -20,9 +20,9 @@ var _hands: Node
 var _bar_cells: Array[ItemCell] = []
 var _off_cell: ItemCell
 var _back_cell: ItemCell
-var _health_row: Control
+var _health_row: HBoxContainer
 var _health: ProgressBar
-var _stamina_row: Control
+var _stamina_row: HBoxContainer
 var _stamina: ProgressBar
 var _name_label: Label
 var _name_left := 0.0
@@ -69,30 +69,24 @@ func _build() -> void:
 	_name_label.add_theme_constant_override("outline_size", 4)
 	bottom.add_child(_name_label)
 
-	_health_row = HBoxContainer.new()
-	_health_row.add_theme_constant_override("separation", 8)
-	_health_row.custom_minimum_size = Vector2(360, 0)
-	_health_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var hl := UiStyle.label("salute", 11, UiStyle.TEXT_DIM)
-	_health_row.add_child(hl)
+	# salute e fiato: sempre visibili, in basso a sinistra
+	var vitals := VBoxContainer.new()
+	vitals.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	vitals.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	vitals.offset_left = 24
+	vitals.offset_bottom = -22
+	vitals.add_theme_constant_override("separation", 6)
+	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(vitals)
+	_health_row = _vital_row("salute")
 	_health = UiStyle.bar(UiStyle.HEALTH, 5.0)
-	_health.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_health_row.add_child(_health)
-	bottom.add_child(_health_row)
-
-	# fiato: solo quando non è pieno (correre, colpire, parare)
-	_stamina_row = HBoxContainer.new()
-	_stamina_row.add_theme_constant_override("separation", 8)
-	_stamina_row.custom_minimum_size = Vector2(360, 0)
-	_stamina_row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_stamina_row.add_child(UiStyle.label("fiato", 11, UiStyle.TEXT_DIM))
+	_add_bar(_health_row, _health)
+	vitals.add_child(_health_row)
+	_stamina_row = _vital_row("fiato")
 	_stamina = UiStyle.bar(UiStyle.STAMINA, 4.0)
 	_stamina.max_value = BlockRules.STAMINA_MAX
-	_stamina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_stamina.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_stamina_row.add_child(_stamina)
-	bottom.add_child(_stamina_row)
+	_add_bar(_stamina_row, _stamina)
+	vitals.add_child(_stamina_row)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
@@ -124,7 +118,7 @@ func _build() -> void:
 	_toasts.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_toasts.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toasts.offset_left = 24
-	_toasts.offset_bottom = -110
+	_toasts.offset_bottom = -84
 	_toasts.add_theme_constant_override("separation", 4)
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_toasts)
@@ -155,10 +149,8 @@ func _process(delta: float) -> void:
 		_dirty = false
 		_refresh_bar()
 	var health := _player.agent.condition.health
-	_health_row.visible = health < 99.5
 	_health.value = health
 	var breath := _player.stamina()
-	_stamina_row.visible = breath < BlockRules.STAMINA_MAX - 0.5
 	_stamina.value = breath
 	# senza fiato la barra si fa rossiccia: non si corre finché non torna
 	_stamina.modulate = UiStyle.WARNING if breath < BlockRules.SPRINT_FROM else Color.WHITE
@@ -169,6 +161,25 @@ func _process(delta: float) -> void:
 	_clock.text = "%s · %02d:%02d\n%s" % [t.date_string(), int(h), int(fmod(h, 1.0) * 60.0), WEATHER_NAMES[Weather.for_day(t.day())]]
 
 
+## Una riga "nome  ▬▬▬▬" per salute e fiato.
+static func _vital_row(title: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.custom_minimum_size = Vector2(240, 0)
+	var label := UiStyle.label(title, 11, UiStyle.TEXT_DIM)
+	label.custom_minimum_size = Vector2(42, 0)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	label.add_theme_constant_override("outline_size", 3)
+	row.add_child(label)
+	return row
+
+
+static func _add_bar(row: HBoxContainer, bar: ProgressBar) -> void:
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(bar)
+
+
 func _refresh_bar() -> void:
 	var agent := _player.agent
 	var held := _player.equipped
@@ -176,7 +187,7 @@ func _refresh_bar() -> void:
 		var item := agent.hotbar.item_at(i)
 		var cell := _bar_cells[i]
 		cell.show_item(item, _count_of(item), _ammo(item))
-		cell.set_selected(item != null and item == held)
+		cell.set_selected(i == agent.hotbar.selected or (item != null and item == held))
 	var off := agent.equipped_in(AgentState.SLOT_OFF)
 	_off_cell.show_item(off)
 	_off_cell.visible = off != null

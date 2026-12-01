@@ -149,6 +149,21 @@ func save_settings() -> void:
 	cfg.save(SETTINGS_PATH)
 
 
+## Apre il pannello delle impostazioni sulla pagina `tab` (0 audio, 1 movimento, 2 comandi),
+## anche a gioco fermo: lo usa il menu di pausa (ui/pause_menu.gd). null se non si apre.
+func open_settings(tab: int) -> AudioSettingsPanel:
+	if _panel == null:
+		_panel = AudioSettingsPanel.new()
+		add_child(_panel)
+	_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	if not _panel.is_open():
+		_panel.toggle()
+	if not _panel.is_open():
+		return null
+	_panel.show_tab(tab)
+	return _panel
+
+
 ## F10 apre e chiude il pannello dei volumi.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
@@ -300,7 +315,10 @@ func _watch_hands(hands: Node) -> void:
 	if hands.has_signal(&"dry_fired"):
 		hands.connect(&"dry_fired", func(_id: StringName) -> void: play_ui(&"a_vuoto", -4.0))
 	if hands.has_signal(&"reloading"):
-		hands.connect(&"reloading", func(_id: StringName) -> void: play_ui(&"ricarica", -6.0))
+		# ricarica in due tempi: "cik" il caricatore che esce, "ciak" quello che entra
+		hands.connect(&"reloading", func(_id: StringName) -> void: play_ui(&"ricarica_fuori", -4.0))
+	if hands.has_signal(&"magazine_in"):
+		hands.connect(&"magazine_in", func(_id: StringName) -> void: play_ui(&"ricarica_dentro", -3.0))
 	if hands.has_signal(&"thrown"):
 		hands.connect(&"thrown", func(_id: StringName) -> void: play_ui(&"granata_lancio", -4.0))
 	if hands.has_signal(&"item_used"):

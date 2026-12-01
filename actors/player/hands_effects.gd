@@ -69,6 +69,33 @@ static func find_back(model: Node3D) -> float:
 	return back
 
 
+## Il caricatore che si vede durante la ricarica: una scatoletta scura sotto l'arma, a
+## metà tra il centro e la bocca (dove sta il caricatore di un AK o di una pistola).
+## Lo muove HandsWeapons.reload(); `model` è il modello dell'arma impugnata.
+static func make_magazine(model: Node3D) -> MeshInstance3D:
+	var box := AABB()
+	var first := true
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var a := (mi as MeshInstance3D).get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+	var length := box.size.z
+	var mag := MeshInstance3D.new()
+	mag.name = "Caricatore"
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(clampf(box.size.x * 0.6, 0.02, 0.04), clampf(length * 0.18, 0.06, 0.14), clampf(length * 0.08, 0.03, 0.06))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.13, 0.12, 0.11)
+	mat.roughness = 0.6
+	mesh.material = mat
+	mag.mesh = mesh
+	mag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# sotto il fondo dell'arma, un po' avanti rispetto al centro
+	mag.position = Vector3(box.get_center().x, box.position.y + box.size.y * 0.25 - mesh.size.y / 2.0, box.get_center().z - length * 0.12)
+	mag.rotation.x = 0.25
+	return mag
+
+
 ## Segno dell'impatto: un quadratino scuro appoggiato alla superficie colpita
 ## (`hit` è il risultato del raggio). Se il bersaglio non è un Node3D va in `fallback_parent`.
 func mark(hit: Dictionary, fallback_parent: Node) -> void:
@@ -97,13 +124,13 @@ func mark(hit: Dictionary, fallback_parent: Node) -> void:
 func flash(view: Node3D, muzzle: Vector3, tree: SceneTree) -> void:
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.8, 0.45)
-	light.light_energy = 4.0
+	light.light_energy = 2.0
 	light.omni_range = 6.0
 	light.position = muzzle
 	var spark := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
-	mesh.radius = 0.04
-	mesh.height = 0.08
+	mesh.radius = 0.016
+	mesh.height = 0.032
 	mesh.radial_segments = 6
 	mesh.rings = 3
 	var mat := StandardMaterial3D.new()

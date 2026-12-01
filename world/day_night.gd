@@ -33,9 +33,15 @@ const NIGHT_FOG := Color(0.20, 0.24, 0.34)
 const NIGHT_FOG_DENSITY := 0.010
 const NIGHT_AMBIENT := 0.25
 const DUSK_HORIZON := Color(0.86, 0.56, 0.40)
+## La luna: luce fredda e debole (night_energy), sempre dall'alto.
+const MOON_COLOR := Color(0.62, 0.72, 1.0)
+## Il "cielo sotto l'orizzonte" che dà luce ambiente da sotto: di notte si spegne, se no
+## gli oggetti sembrano illuminati dal basso.
+const NIGHT_GROUND := Color(0.03, 0.035, 0.05)
 
 var _env: Environment
 var _sky: ProceduralSkyMaterial
+var _day_ground := Color(0.25, 0.27, 0.26)
 ## Ora (in ore di gioco) dell'ultimo aggiornamento di cielo e nebbia.
 var _last_atmosphere_hour: float = -1000.0
 
@@ -56,18 +62,25 @@ func _ready() -> void:
 		_env.sky = _env.sky.duplicate()
 		_sky = _env.sky.sky_material.duplicate() as ProceduralSkyMaterial
 		_env.sky.sky_material = _sky
+		_day_ground = _sky.ground_bottom_color
 
 
 func _process(_delta: float) -> void:
 	var h := GameClock.time.hour()
 	# 6:00 alba (orizzonte est), 12:00 zenit, 18:00 tramonto.
 	var angle := (h - 6.0) / 24.0 * TAU
-	rotation = Vector3(-angle, deg_to_rad(-30.0), 0.0)
 	var height := sin(angle)
+	# di notte la luce è la luna, dalla parte opposta e sempre dall'alto: prima il sole
+	# sotto l'orizzonte continuava a illuminare tutto da sotto in su
+	var sky_angle := angle if height >= 0.0 else angle + PI
+	rotation = Vector3(-sky_angle, deg_to_rad(-30.0), 0.0)
 	var day := clampf(height * 2.0, 0.0, 1.0)
 	var w: Dictionary = WEATHER[Weather.for_day(GameClock.time.day())]
 	light_energy = lerpf(night_energy, day_energy * float(w["sun"]), day)
-	light_color = (w["sun_color"] as Color).lerp(Color(1.0, 0.72, 0.5), clampf(1.0 - absf(height) * 3.0, 0.0, 1.0) * day)
+	if height >= 0.0:
+		light_color = (w["sun_color"] as Color).lerp(Color(1.0, 0.72, 0.5), clampf(1.0 - absf(height) * 3.0, 0.0, 1.0) * day)
+	else:
+		light_color = MOON_COLOR
 	if _env == null:
 		return
 	var now := GameClock.time.total_hours
@@ -85,4 +98,5 @@ func _process(_delta: float) -> void:
 		var hor: Color = NIGHT_HORIZON.lerp(w["horizon"], atm)
 		hor = hor.lerp(DUSK_HORIZON, dusk * 0.5)
 		_sky.sky_horizon_color = hor
-		_sky.ground_horizon_color = hor
+		_sky.ground_horizon_color = hor.lerp(NIGHT_GROUND, 1.0 - atm)
+		_sky.ground_bottom_color = NIGHT_GROUND.lerp(_day_ground, atm)

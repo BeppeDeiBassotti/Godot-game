@@ -11,10 +11,35 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Salvataggio e menu (release 0.6, prima parte)
 - Salvataggi: **F5** salva la partita, **F9** la ricarica, e ogni 6 ore di gioco (un quarto d'ora vero) il gioco salva da solo in una casella a parte. Si salva tutta la vita del paese: ora e giorno, menti degli abitanti (bisogni, umore, ricordi, stima e rapporti, ostilità, sospetti, segreti, agenda, obiettivi, intenzioni, legami, carattere che cambia, quello che ti hanno già detto), inventari e mani di tutti, contenitori, oggetti per terra, serrature, case, morti, animali con nome, regista e il tuo taccuino. Caricare ricarica il paese e ci rimette sopra lo stato; l'azione che un abitante stava facendo riparte da capo. Le munizioni nel caricatore e le fonti di funghi e legna ripartono dall'inizio (PR #110).
 - Menu iniziale: all'avvio il paese resta fermo dietro un menu con **Continua** (l'ultimo salvataggio, con giorno e ora), **Nuova partita** ed **Esci**. Avvisi "Partita salvata" / "Partita caricata" nell'HUD (PR #110).
+- Menu di pausa (Esc): due voci nuove, **Salva partita** e **Carica partita** (chiede conferma e carica il salvataggio più recente, a mano o automatico). F5 e F9 compaiono nell'elenco dei comandi (PR #110).
 - Per chi programma: il salvataggio è un registro di sezioni (`SaveRegistry`): ogni sistema registra la sua con `SaveSystem.register(id, salva, carica, ordine)`, così bisogni e soldi si aggiungono senza toccare il resto. Prova in CI che salva, ricarica e controlla che lo stato torni identico (PR #110).
+
+### Correzioni 0.3 (fix 0.3)
+- Gli oggetti lasciati per terra non attraversano più il terreno finendo sotto la mappa, e davanti a un muro si posano al di qua (PR #106).
+- Mirando con il tasto destro, le armi da fuoco senza cannocchiale (AK, pistola, fucile) mostrano un vero mirino meccanico: tacca di mira e mirino con le orecchie (PR #106).
+- Il mirino delle armi da fuoco ora si vede (AK compreso) e il cannocchiale del fucile da cecchino è al centro dello schermo: erano disegnati in un riquadro grande zero, nell'angolo in alto a sinistra (PR #106).
+- Lanciamissili: mirando col tasto destro il tubo si toglie dalla vista e compare un mirino meccanico (telaio con la croce e le tacche della distanza) (PR #106).
+- Ricarica in due tempi: si vede il caricatore vuoto che scende e quello pieno che sale e si incastra, con due suoni nuovi, "cik" quando esce e "ciak" quando entra (PR #106).
+- Particelle più piccole e meno invadenti: lampo alla canna, sangue, polvere, scintille, bossoli, fumo ed esplosioni; la fiammata dietro il lanciamissili non finisce più davanti agli occhi (PR #106).
+- Katana, accetta e le altre lame e attrezzi si tengono in diagonale con il fianco della lama in vista e il filo in avanti; il fendente nuovo sale sopra la spalla destra e scende di traverso verso sinistra (PR #106).
+- Attacco caricato: con un'arma bianca tieni premuto il clic sinistro, l'arma sale sopra la spalla e un arco attorno al mirino si riempie; lasciando parte un colpo fino a due volte più forte, che spinge e arriva un po' più lontano ma costa più fiato (senza fiato non si carica). Le armi pesanti caricano più piano, e chi ti guarda vede il colpo arrivare e può parare (PR #106).
+- Niente più cespugli sospesi: nei noccioli i fusti erano coricati per terra e la chioma restava a mezz'aria, e il sambuco era una palla su un bastoncino; ora i fusti salgono dritti e le chiome scendono fin quasi a terra (PR #106).
+- Le mele (e gli altri oggetti piccoli) non sembrano più sospese: erano appoggiate bene, ma l'ombra del sole si staccava di qualche centimetro (PR #106).
+- Ernesto intaglia seduto sul ceppo davanti al banco, non più per terra con lo sgabello accanto; anche altrove l'intaglio si fa seduti su una sedia o una panca (PR #106).
+- Chi è seduto si può colpire (pugni, lame, armi da fuoco, esplosioni): prima da seduti il corpo non aveva collisione (PR #106).
+- Di notte niente più luce da sotto: il sole sotto l'orizzonte continuava a illuminare dal basso e il "terreno" del cielo restava chiaro. Ora di notte la luce è la luna, fredda e dall'alto, e il cielo sotto l'orizzonte si spegne (PR #106).
+- Aprendo o chiudendo a chiave la vista non salta più giù e su: si abbassava come per raccogliere un oggetto (PR #106).
+- Menu di pausa con Esc: il gioco si ferma e puoi riprendere, regolare l'audio, la sensibilità del mouse e il movimento, vedere l'elenco dei comandi, passare a schermo intero, ricominciare da capo o uscire (ricominciare e uscire chiedono conferma) (PR #106).
+- Salute e fiato sempre visibili, in basso a sinistra (PR #106).
+- E richiude un contenitore o le tasche di qualcuno aperti con E (PR #106).
+- La nuvoletta della reazione sta appena sopra la testa, grande più o meno come una testa, e la segue quando l'abitante è seduto o chino (PR #106).
+- Barra rapida: anche un posto vuoto si può scegliere (1–6 o rotellina), e vuol dire mani vuote; la rotellina passa per tutti i posti (PR #106).
 
 ### Audio
 - Suoni stile cartoon (primo giro): passi su erba, pietra, legno e ghiaia (cinque varianti ciascuno invece di tre), salto, atterraggio, raccogliere e posare, porte che si aprono, si chiudono e restano bloccate, chiave, pugni e colpi, fendenti delle lame, parata (e "ding" della parata a tempo), clic a vuoto e rimbalzo della granata adesso sono registrazioni vere, pulite e un po' stilizzate, prese da pacchetti **CC0** (Kenney e SFX Kit di Wyzowl: pubblico dominio, nessun obbligo). Crediti in `docs/CREDITI_AUDIO.md`; un importatore (`tools/audio/importa_cc0.py`) li scarica, li taglia, li pareggia di volume e li converte in OGG (65 file, mezzo mega). Ambiente, campana, animali, spari e zombie restano quelli generati, per ora (PR #115).
+
+### Strumenti
+- Roadmap del progetto: versioni dalla 0.1 alla 0.7, ordine di unione delle PR aperte, conflitti tra i lavori paralleli e metodo di coordinamento (`docs/ROADMAP.md`) (PR #117).
 
 ### Combattimento
 - Gli zombie scendono in paese (fix 0.3): qualche notte, quando in paese è tutto tranquillo, il regista manda giù dal bosco uno zombie che gira in piazzetta fino all'alba e poi torna su. Insegue chi vede: morde te, mentre gli abitanti li fa solo scappare (la loro morte è per sempre e non la decide un evento a caso). Chi lo vede grida, scappa e corre a chiudersi in casa; chi sente il grido fa lo stesso. La porta resta chiusa a chiave per un giorno e mezzo, l'umore cala e il giorno dopo in paese non si parla d'altro, anche con te. Chi è testa calda si spaventa meno a lungo (#109).

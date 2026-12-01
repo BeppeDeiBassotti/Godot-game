@@ -54,7 +54,7 @@ func _build() -> void:
 	if slot == "":
 		new_game.grab_focus.call_deferred()
 	_button(box, "Esci", func() -> void: get_tree().quit())
-	var keys := UiStyle.label("In gioco: F5 salva, F9 carica", 12, UiStyle.TEXT_DIM)
+	var keys := UiStyle.label("In gioco: F5 salva, F9 carica (anche dal menu Esc)", 12, UiStyle.TEXT_DIM)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(keys)
 

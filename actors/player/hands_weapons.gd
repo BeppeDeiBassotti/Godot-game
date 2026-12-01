@@ -2,8 +2,9 @@ class_name HandsWeapons
 extends RefCounted
 ## Le armi in mano al giocatore, tolte da hands.gd per tenerlo leggibile: sparare
 ## (a raggio, a raffica, il razzo), mirare col tasto destro (e il cannocchiale), lanciare
-## le granate, i fendenti larghi delle lame, il rinculo che si riassorbe, l'oscillazione
+## le granate, la guardia, il rinculo che si riassorbe, l'oscillazione
 ## dell'arma quando si gira la vista e la vista che trema per un'esplosione.
+## I fendenti delle lame e l'attacco caricato stanno in HandsMelee (hands_melee.gd).
 ## Il "come si sente" sta qui; i numeri stanno nel WeaponData dell'arma (data/armi/),
 ## il danno in CombatRules, e ogni colpo passa da take_hit (R6).
 
@@ -50,6 +51,8 @@ var _queued := 0.0
 var _bloom := 0.0  # 0..1
 var _guard := 0.0  # 0..1, quanto è alzata la guardia
 var _fist: Node3D  # il pugno alzato a mani nude
+## I fendenti e l'attacco caricato delle armi bianche (hands_melee.gd).
+var melee: HandsMelee
 
 
 func _init(hands: PlayerHands) -> void:
@@ -62,6 +65,7 @@ func _init(hands: PlayerHands) -> void:
 	overlay = CombatOverlay.new()
 	layer.add_child(overlay)
 	hands.add_child(layer)
+	melee = HandsMelee.new(hands, self)
 
 
 func tick(delta: float) -> void:
@@ -81,6 +85,7 @@ func tick(delta: float) -> void:
 			shoot()
 	_queued = maxf(0.0, _queued - delta)
 	_bloom = maxf(0.0, _bloom - delta * BLOOM_RECOVER)
+	melee.tick(delta, player_locked)
 	_update_guard(delta, player_locked)
 	_update_rig(delta)
 	_update_camera(delta)
@@ -168,8 +173,9 @@ func _muzzle_fx(w: WeaponData) -> void:
 	_h.effects().flash(view, _h.muzzle(), _h.get_tree())
 	PixelFx.burst(view, _h.muzzle(), -view.global_basis.z, &"lampo", true)
 	if w.projectile == WeaponData.PROJECTILE_ROCKET:
-		# la fiammata dietro il tubo
-		PixelFx.burst(_h.get_tree().current_scene, view.global_position + view.global_basis.z * 0.5, view.global_basis.z, &"fumo", false, 0.5)
+		# la fiammata dietro il tubo: abbastanza indietro da non finire davanti agli occhi
+		var back := _h.camera().global_basis.z
+		PixelFx.burst(_h.get_tree().current_scene, _h.camera().global_position + back * 1.6, back, &"fumo", false, 0.45)
 	elif w.pellets == 1:
 		var right := _h.camera().global_basis.x
 		PixelFx.burst(_h.get_tree().current_scene, view.global_position + right * 0.05 + Vector3.UP * 0.05, right + Vector3.UP, &"bossolo")
@@ -202,12 +208,37 @@ func reload() -> void:
 	if fs.start_reload():
 		_h.reloading.emit(_h.item_id)
 		_h.refresh_hud()
-		var view := _h.view()
-		if view != null:
-			var t := view.create_tween()
-			t.tween_property(view, "rotation:x", -0.8, 0.25).set_trans(Tween.TRANS_SINE)
-			t.tween_interval(maxf(0.0, _h.weapon.reload_time - 0.5))
-			t.tween_property(view, "rotation:x", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+		_reload_motion(_h.weapon.reload_time)
+
+
+## Si vede la ricarica: l'arma si inclina, il caricatore vuoto scende e cade ("cik"),
+## quello pieno sale e si incastra ("ciak", segnale magazine_in), l'arma torna su.
+func _reload_motion(total: float) -> void:
+	var view := _h.view()
+	if view == null:
+		return
+	var rest: Transform3D = view.get_meta(&"posa", view.transform)
+	var model := view.get_child(0) as Node3D
+	var mag := HandsEffects.make_magazine(model)
+	view.add_child(mag)
+	var seat := mag.position
+	var below := seat + Vector3(0.0, -0.22, 0.04)
+	var tilt := Transform3D(rest.basis * Basis.from_euler(Vector3(0.35, 0.0, 0.6)), rest.origin + Vector3(-0.03, 0.03, 0.0))
+	# i tempi si allargano con la ricarica dell'arma (minimo 1 s)
+	var k := maxf(total, 1.0)
+	var t := view.create_tween()
+	t.tween_property(view, "transform", tilt, 0.18 * k).set_trans(Tween.TRANS_SINE)
+	t.tween_property(mag, "position", below, 0.16 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void: mag.visible = false)
+	t.tween_interval(0.14 * k)
+	t.tween_callback(func() -> void:
+		mag.position = below
+		mag.visible = true)
+	t.tween_property(mag, "position", seat, 0.22 * k).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func() -> void: _h.magazine_in.emit(_h.item_id))
+	t.tween_interval(0.08 * k)
+	t.tween_callback(mag.queue_free)
+	t.tween_property(view, "transform", rest, maxf(0.1, total - 0.78 * k)).set_trans(Tween.TRANS_SINE)
 
 
 ## Se nell'inventario c'è una scatola di munizioni giuste, la apre: i colpi vanno nella scorta.
@@ -267,7 +298,7 @@ func _update_guard(delta: float, locked: bool) -> void:
 	var ch := _h.character()
 	if ch == null:
 		return
-	var want := can_guard() and not locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed(&"aim") and _h.idle()
+	var want := can_guard() and not melee.is_charging() and not locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed(&"aim") and _h.idle()
 	ch.set_blocking(want)
 	_guard = move_toward(_guard, 1.0 if ch.is_blocking() else 0.0, delta * GUARD_SPEED)
 	var bare := _h.held_item() == null
@@ -285,54 +316,7 @@ func on_blocked(perfect: bool, _attacker: StringName) -> void:
 	overlay.hit_marker(perfect)
 
 
-# --- corpo a corpo e lanci ------------------------------------------------------------------------
-## Un fendente: carica (`windup`), colpisce il primo che sta nell'arco (`sweep_deg`), torna.
-## Costa fiato; senza fiato si carica più piano. Chi guarda vede arrivare il colpo.
-func swing() -> void:
-	var w := _h.weapon
-	var view := _h.view()
-	var ch := _h.character()
-	var windup := w.windup
-	if ch != null:
-		if not ch.spend_swing(w):
-			windup *= BlockRules.TIRED_WINDUP
-		ch.announce_swing(windup + 0.1)
-	_h.set_busy(w.fire_interval + windup - w.windup)
-	_h.swung.emit(_h.item_id)
-	if view == null:
-		return
-	var rest: Transform3D = view.get_meta(&"posa", view.transform)
-	var t := view.create_tween()
-	t.tween_property(view, "rotation", rest.basis.get_euler() + Vector3(0.5, -0.4, -0.2), windup).set_trans(Tween.TRANS_SINE)
-	t.tween_property(view, "rotation", rest.basis.get_euler() + Vector3(-1.1, 0.8, 0.4), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_callback(_melee_hit)
-	t.tween_property(view, "transform", rest, maxf(0.1, w.fire_interval - w.windup - 0.1) * 0.8).set_trans(Tween.TRANS_SINE)
-
-
-func _melee_hit() -> void:
-	var w := _h.weapon
-	var ch := _h.character()
-	if w == null or (ch != null and ch.is_staggered()):
-		return  # parato a tempo: il colpo non arriva
-	var cam := _h.camera()
-	var origin := cam.global_position
-	var forward := -cam.global_basis.z
-	var rays := 1 if w.sweep_deg <= 0.0 else 5
-	var best := {}
-	for i in rays:
-		var a := 0.0 if rays == 1 else deg_to_rad(lerpf(-w.sweep_deg / 2.0, w.sweep_deg / 2.0, float(i) / float(rays - 1)))
-		var dir := forward.rotated(cam.global_basis.y, a)
-		var hit := _h.ray(origin, origin + dir * w.reach)
-		if hit.is_empty():
-			continue
-		# chi si può ferire vince su un muro; a parità, il più vicino al centro
-		var hurts: bool = (hit.collider as Object).has_method(&"take_hit")
-		if best.is_empty() or (hurts and not best["hurts"]):
-			best = {"hit": hit, "dir": dir, "hurts": hurts}
-	if not best.is_empty():
-		apply_hit(best["hit"], best["dir"], w.damage, w.impulse)
-
-
+# --- lanci ------------------------------------------------------------------------
 ## Lancia la granata in mano: l'oggetto si consuma, la prossima va in mano da sola.
 func throw() -> void:
 	var w := _h.weapon
@@ -374,8 +358,14 @@ func _update_rig(delta: float) -> void:
 	rig.rotation = Vector3(_sway.y * 1.5, _sway.x * 1.5, -_sway.x * 2.0 + GUARD_ROLL * _guard)
 	var view := _h.view()
 	if view != null:
-		# nel cannocchiale l'arma non si vede: c'è il mirino ottico
-		view.visible = not (_h.weapon != null and _h.weapon.scope and _aim > 0.85)
+		# nel cannocchiale l'arma non si vede: c'è il mirino ottico; il tubo del lanciamissili
+		# coprirebbe mezza vista: si mira dal suo mirino meccanico
+		view.visible = not (_h.weapon != null and (_h.weapon.scope or _tube(_h.weapon)) and _aim > 0.85)
+
+
+## Il lanciamissili: si mira dal telaio meccanico, il tubo si toglie dalla vista.
+static func _tube(w: WeaponData) -> bool:
+	return w.projectile == WeaponData.PROJECTILE_ROCKET
 
 
 func _update_camera(delta: float) -> void:
@@ -392,6 +382,9 @@ func _update_camera(delta: float) -> void:
 func _update_overlay() -> void:
 	var w := _h.weapon
 	overlay.scoped = w != null and w.scope and _aim > 0.85
+	overlay.sight = CombatOverlay.SIGHT_NONE
+	if _h.firearm != null and not w.scope and _aim > 0.8:
+		overlay.sight = CombatOverlay.SIGHT_TUBE if _tube(w) else CombatOverlay.SIGHT_IRON
 	if _h.firearm == null or (_aim > 0.8 and not w.scope):
 		overlay.gap = -1.0
 	else:

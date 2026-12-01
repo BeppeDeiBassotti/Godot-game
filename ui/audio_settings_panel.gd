@@ -8,6 +8,9 @@ extends CanvasLayer
 
 const LOCK_SOURCE := &"impostazioni_audio"
 
+## Il pannello si è chiuso (il menu di pausa torna su).
+signal closed
+
 var _player: Node
 var _tabs: TabContainer
 var _audio_sliders: Dictionary = {}    # StringName -> HSlider
@@ -81,8 +84,9 @@ const KEYS := [
 	["Mani e oggetti", [
 		["E", "raccogliere, parlare, aprire, usare"], ["Clic sinistro", "usare l'oggetto in mano: colpire, sparare (tenendo premuto l'AK-47 spara a raffica), lanciare la granata, mangiare; a mani vuote un pugno"],
 		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale); con una lama, un attrezzo o a mani nude alzare la guardia (alzata all'ultimo para tutto e lascia scoperto chi colpiva)"],
-		["1 – 6", "prendere in mano l'oggetto della barra rapida (di nuovo: mani vuote)"],
-		["Rotellina / Q", "oggetto successivo della barra"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
+		["Clic sinistro tenuto", "con un'arma bianca: caricare un colpo più forte (costa più fiato), parte quando si lascia"],
+		["1 – 6", "scegliere un posto della barra rapida: in mano il suo oggetto, a mani vuote se il posto è vuoto (di nuovo sullo stesso oggetto: mani vuote)"],
+		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
 	["Case e persone", [
 		["F", "chiudere o aprire a chiave, scassinare, forzare"], ["B", "bussare a una porta"],
 		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"], ["T nel dialogo", "scrivere con parole tue invece di scegliere una riga"]]],
@@ -92,8 +96,9 @@ const KEYS := [
 		["Clic destro", "menu: in mano, mangia, barra, esamina, posa"], ["1 – 6 sopra un oggetto", "metterlo in quel posto della barra"],
 		["Esamina", "vista 3D: trascina per girare, tasto destro per spostare, rotellina per lo zoom"]]],
 	["Altro", [
-		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["F10", "impostazioni e questo elenco"],
-		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "liberare il mouse o chiudere una finestra"]]],
+		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["F10", "impostazioni e questo elenco"], ["F5", "salva la partita"], ["F9", "carica la partita salvata"],
+		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "menu di pausa (riprendi, audio, mouse, comandi, schermo intero, salva, carica, ricomincia, esci) o chiudere una finestra"],
+		["E su un contenitore aperto", "richiuderlo (anche le tasche di qualcuno)"]]],
 ]
 
 
@@ -259,8 +264,16 @@ func toggle() -> void:
 		_player.lock_controls(LOCK_SOURCE, true)
 
 
+## Mostra la pagina `tab` (0 audio, 1 movimento, 2 comandi).
+func show_tab(tab: int) -> void:
+	_tabs.current_tab = clampi(tab, 0, _tabs.get_tab_count() - 1)
+
+
 func close() -> void:
+	if not visible:
+		return
 	visible = false
+	closed.emit()
 	if _player != null and is_instance_valid(_player) and _player.has_method("lock_controls"):
 		_player.lock_controls(LOCK_SOURCE, false)
 
