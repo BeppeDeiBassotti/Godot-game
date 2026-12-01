@@ -12,11 +12,11 @@ Nove abitanti nuovi: il paese passa da 5 a 14.
 
 | Chi | Età | Dove vive | Mestiere e giornata | Come parla (tic per `VoiceProfile`) | Segreto (bozza) |
 | --- | --- | --- | --- | --- | --- |
-| **Ines**, moglie di Ernesto | 51 | casa di Ernesto | Casa, orto, la spesa, la messa; il pomeriggio rammenda in piazza con chi passa | Finisce le frasi del marito ("…e poi è caduto." "Scivolato, Ernesto. Scivolato."), lo sgrida con affetto, "Madonna santa", dà del tu a tutti dopo due battute | Sa che il figlio esce di notte e lo copre con Ernesto |
-| **Michele** ("Michelino"), figlio di Ernesto e Ines | 11 | casa di Ernesto | Scuola la mattina, poi sparisce: il bosco, il torrente. **Di notte gira per il bosco** | Quasi niente: "Mh.", "No.", alza le spalle. Se ti stima, una frase sola, strana e precisa ("Il larice grande conta le capre.") | Da decidere con l'utente (vedi sezione 5) |
-| **Gigi**, marito di Rosa, all'osteria | 63 | casa di Rosa | Dietro il banco con Rosa, asciuga sempre lo stesso bicchiere, cantina, la partita del giovedì | Barzellette che non fanno ridere, "ai miei tempi", ripete la stessa storia della trota, ride da solo | Si gioca a carte, di nascosto da Rosa, l'incasso della settimana |
+| **Ines**, moglie di Ernesto | 33 | casa di Ernesto | Casa, orto, la spesa, la messa; il pomeriggio rammenda in piazza con chi passa | Finisce le frasi del marito ("…e poi è caduto." "Scivolato, Ernesto. Scivolato."), lo sgrida con affetto, "Madonna santa", dà del tu a tutti dopo due battute | Sa che il figlio esce di notte e lo copre con Ernesto |
+| **Michele** ("Michelino"), figlio di Ernesto e Ines | 11 | casa di Ernesto | Scuola la mattina, poi sparisce: il bosco, il torrente. **Di notte gira per il bosco** | Quasi niente: "Mh.", "No.", alza le spalle. Se ti stima, una frase sola, strana e precisa ("Il larice grande conta le capre.") | **Perché va nel bosco di notte non si sa, e non si saprà** (decisione dell'utente): nessun argomento lo spiega, nessun indizio lo chiude. Chi lo vede lassù se lo ricorda e ne parla, e le voci se lo inventano |
+| **Gigi**, marito di Rosa, all'osteria | 63 | casa di Rosa | Dietro il banco con Rosa, asciuga sempre lo stesso bicchiere, cantina, la partita del giovedì | Barzellette che non fanno ridere, "ai miei tempi", ripete la stessa storia della trota, ride da solo | **È il padre di Nino**, e Rosa non lo sa. Si gioca anche a carte, di nascosto, l'incasso della settimana |
 | **Il sindaco**, cav. Aldo Ferraris | 64 | appartamento sopra il municipio | Municipio la mattina (timbri, ordinanze), giro della piazza a mezzogiorno, osteria la sera | Burocratese: "in qualità di", "si procederà", numera le cose ("primo, secondo…"), la fascia tricolore sempre in tasca e tirata fuori per niente | Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore, e lui non l'ha mai detto a nessuno: le ordinanze non valgono niente |
-| **La Pina**, Giuseppina Rinaldi, del negozio | 57 | sopra il negozio | Apre il negozio (mattina e tardo pomeriggio), conti, ordini, chiacchiere al banco | Conta a voce alta, diminutivi ("un etto di salamino?"), "e poi? cos'altro?", sa cosa ha comprato ognuno e lo dice | Il quaderno dei debiti: chi le deve soldi e quanto. Chi è il padre di Nino lo sa solo lei |
+| **La Pina**, Giuseppina Rinaldi, del negozio | 44 | sopra il negozio | Apre il negozio (mattina e tardo pomeriggio), conti, ordini, chiacchiere al banco | Conta a voce alta, diminutivi ("un etto di salamino?"), "e poi? cos'altro?", sa cosa ha comprato ognuno e lo dice | Il quaderno dei debiti: chi le deve soldi e quanto. Sa che il padre di Nino è Gigi, il marito di Rosa, e lo tace |
 | **Nino**, figlio della Pina | 9 | sopra il negozio | Scuola la mattina, poi gioca in piazza, aiuta al negozio, corre dietro al cane di Ottavio | Allegro, chiede "perché?", ripete le cose dei grandi parola per parola (fa girare le voci senza capirle) | Nessuno: è un bambino normale (ma non sa chi è suo padre, e lo chiede) |
 | **L'appuntato** Salvatore Cuccurullo, carabiniere | 31 | caserma | Ufficio, giro di pattuglia, verbali, la sera telefona a casa | Formale e verbalizzante: "si dà atto che", "favorisca i documenti", nostalgia del mare, ha sempre freddo | La cella non è mai stata usata; l'hanno mandato quassù per punizione e alla madre scrive che è maresciallo |
 | **Il margaro**, Tóni Gallo, con la capra **Bianchina** | 70 | baita fuori paese, verso l'alpeggio | Bestie al pascolo alto, formaggio, scende in paese due volte la settimana (negozio, osteria) | Proverbi e parole di dialetto, risponde a grugniti, parla alla capra più che alle persone | Di notte vede chi gira per il bosco (Michele) e non lo dice |
@@ -55,20 +55,20 @@ Ognuna segue le regole di `docs/ARCHITETTURA.md`: regole pure in `sim/`, il corp
 
 ## 4. Rapporti di partenza (bozza)
 
-- Ernesto e Ines: coppia da tanti anni; lei lo protegge, lui si lascia comandare. Con Michele: Ernesto non lo capisce, Ines sì.
+- Ernesto e Ines: lei ha 41 anni meno di lui e in paese se ne parla ancora; lei lo protegge, lui si lascia comandare. Con Michele: Ernesto non lo capisce, Ines sì.
 - Rosa e Gigi: coppia; lei comanda, lui fa finta di niente.
-- La Pina sa tutto di tutti e lo dice a Rosa: le due si alleano e si fanno concorrenza (la spesa passa da Rosa a lei).
+- La Pina sa tutto di tutti e lo dice a Rosa, tranne una cosa: le due si alleano e si fanno concorrenza (la spesa passa da Rosa a lei). Gigi con Nino è affettuoso più del normale, e chi è attento se ne accorge. Se il segreto esce (voce, indizio mostrato), `Bonds` e `MindMemory` fanno il resto: niente scritto in anticipo.
 - Il sindaco e l'appuntato: si danno del Lei e si sopportano.
 - La maestra: piace (intesa alta tirata a favore) all'appuntato e al medico; lei per ora non si accorge di niente. È un triangolo pronto per `Bonds`, non scritto.
 - Nino e Michele: Nino lo segue, Michele lo scansa.
 - Tóni e Ottavio: rivali di pascolo; Tóni e Ernesto: vecchi amici di poche parole.
 - Il medico e Don Livio: discutono di anima e di corpo alle carte del giovedì.
 
-## 5. Domande aperte per l'utente
+## 5. Decisioni dell'utente (01/12/2026)
 
-1. **Michele di notte nel bosco**: perché ci va? Tre idee: (a) segue le luci che vede dalla finestra e le annota in un quaderno; (b) porta da mangiare a qualcuno (o qualcosa) che vive lassù; (c) è l'unico che gli zombie lasciano stare, e lui lo sa. Si aggancia bene al tono misterioso, e una di queste diventa il suo segreto.
-2. **Età di Ernesto e Michele**: Ernesto ha 74 anni e Michele 11. Si può lasciare così (un figlio tardo, e in paese se ne parla), abbassare l'età di Ernesto, o fare di Michele il nipote che vive con loro. Proposta: lasciarlo figlio, con Ines più giovane.
-3. **Il padre di Nino**: segreto della Pina, da lasciare aperto o da decidere (proposta che diverte: il sindaco).
+1. **Michele nel bosco di notte**: perché ci va non si sa. Resta un mistero anche nel design: si vede, si racconta, non si spiega.
+2. **Età**: Michele è figlio di Ernesto (74 anni) e di Ines, che ha 33 anni.
+3. **Il padre di Nino**: scelto da Claude, è Gigi, il marito di Rosa. Lo sa la Pina, Rosa no.
 
 ## 6. Ordine di lavoro e PR
 
