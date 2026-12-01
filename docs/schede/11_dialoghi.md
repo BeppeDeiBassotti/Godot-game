@@ -101,6 +101,18 @@ Un furto tra abitanti non è un evento scritto: è un modo in più in cui un ran
 
 ---
 
+### Risposte con i particolari e risposte scritte a mano (2e)
+
+Dopo "Dove, esattamente? E quando?" le righe del giocatore devono rispondere alla domanda, e il giocatore può anche scrivere la risposta con parole sue. Tutto passa da un punto solo: il **Claim** (`sim/dialogue/claim.gd`), cioè cosa sostieni (una mossa di `Challenge`), dove, quando e chi c'entra.
+
+- **Chi traduce** una frase in un Claim è un `PhraseReader` (`DialogueSession.reader`). Quello di serie è `KeywordReader`: parole chiave in tabelle, niente modello linguistico. Un altro traduttore (un piccolo classificatore, o un LLM) è una sottoclasse con lo stesso `read(testo, lessico)`: traduce e basta, non decide mai se la frase è vera o creduta.
+- **Chi giudica** è `ClaimJudge.weigh()`, con solo quello che l'abitante sa: una versione diversa da quella che gli hai già dato (ricordi `said_found` / `said_given` / `said_mine`, uno per oggetto) o da quella che hai dato a un altro e che gli è arrivata come voce; "trovato in casa del padrone" è un'ammissione; "me l'ha dato lei" detto a chi non te l'ha dato; dare la colpa a uno che chi ascolta stima; "l'ho trovato lì" detto a chi a quell'ora era lì; un ricordo di famiglia trovato nel bosco. Dove e quando precisi aiutano; restare sul vago dopo che te li hanno chiesti no. Il risultato moltiplica la credibilità di `Challenge.credibility()` oppure dice che la storia non regge (`caught`: costa di più, e lo dice con una battuta sua).
+- **Le righe dei particolari** (`ChallengeTalk.details()`) sono frasi fatte con i posti e le ore del mondo e lette dallo stesso lettore: una riga scelta e una frase battuta valgono uguale.
+- Fare un nome creduto lascia a chi ascolta la voce `passed_on` su quella persona: si può incastrare qualcuno, e la voce gira come le altre.
+- Quello che il lettore non capisce l'abitante se lo fa ripetere una volta (`sfida_non_capisce`); la seconda è un rifiuto. La finestra mostra come è stata capita la frase (`Claim.summary()`).
+
+Situazioni facoltative con ripiego in `ClaimJudge.LINES`: `sfida_colto_contraddice`, `sfida_colto_versione` (`{chi}`), `sfida_colto_io`, `sfida_colto_casa`, `sfida_colto_cero` (`{luogo}`), `sfida_non_ci_credo_su` (`{chi}`), `sfida_vago`, `sfida_non_capisce`. Si dicono prima della battuta dell'esito.
+
 ## 3. D3: conversazione viva
 
 **Fatto.** Quattro aiutanti di `DialogueSession`, tutti regole pure, tutti con situazioni facoltative e battuta di ripiego (`<<Lei|tu>>` nei ripieghi, come vuole `LineGrammar`).

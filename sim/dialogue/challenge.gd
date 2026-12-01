@@ -47,6 +47,8 @@ const LIE_SUSPICION := 8.0
 const LIE_AFFECTION := -3.0
 const LIE_TRUST := -4.0
 const REFUSE_SUSPICION := 4.0
+## Una storia che non sta in piedi (ClaimJudge) costa di più di una a cui non si crede.
+const CAUGHT_FACTOR := 1.5
 ## Peso dei ricordi che restano.
 const WEIGHT_DOUBT := -10.0
 const WEIGHT_TELL := -20.0
@@ -183,12 +185,15 @@ static func moves_for(owns: bool, wants_back: bool, used: Array) -> Array[int]:
 
 ## Quanto `asker` crede alla storia `move` (0..1). Zero se sa già com'è andata: ha visto
 ## il furto, oppure è il padrone e gli si dice che è un regalo suo o che non è suo.
-static func credibility(asker: NpcMind, carrier_id: StringName, item: ItemInstance, move: Move) -> float:
+## `giver`: chi gliel'avrebbe dato, se non il padrone (al padrone si può dire "me l'ha
+## dato Rosa": non lo sa per certo, ma gli suona come "l'ho trovato").
+static func credibility(asker: NpcMind, carrier_id: StringName, item: ItemInstance, move: Move, giver: StringName = &"") -> float:
 	if not CREDIBLE.has(move) or saw_theft(asker, carrier_id, item.owner_id):
 		return 0.0
 	var c := float(CREDIBLE[move])
 	if item.owner_id == asker.npc_id:
-		if move != Move.FOUND:
+		var third := move == Move.GIVEN and giver != &"" and giver != item.owner_id
+		if move != Move.FOUND and not third:
 			return 0.0
 		c *= OWNER_FOUND_MISSING if asker.stolen_items.has(item.uid) else OWNER_FOUND
 	var rel: Relationship = asker.relationships.get(carrier_id)
@@ -210,7 +215,10 @@ static func saw_theft(asker: NpcMind, carrier_id: StringName, owner_id: StringNa
 ## continua, con le mosse in state["moves"]), "give_back" (l'oggetto va reso a
 ## `give_to`), "closes" (chiude il discorso), "facts": [{verb, weight}] da far ricordare
 ## (soggetto = chi porta, oggetto = il padrone) passando da RumorBus.report()}.
-static func resolve(asker: NpcMind, carrier_id: StringName, state: Dictionary, move: Move, rng: RandomNumberGenerator) -> Dictionary:
+## Con un `claim` (i particolari della storia: dove, quando, chi) la credibilità passa
+## anche da ClaimJudge, e il risultato ha in più "why" e "why_values": la battuta che
+## spiega perché non ci crede, da dire prima di quella dell'esito.
+static func resolve(asker: NpcMind, carrier_id: StringName, state: Dictionary, move: Move, rng: RandomNumberGenerator, claim: Claim = null, ctx: WorldContext = null, names: Dictionary = {}) -> Dictionary:
 	var item: ItemInstance = state["item"]
 	var owns := item.owner_id == asker.npc_id
 	var rel := asker.relationship_with(carrier_id)
@@ -221,6 +229,8 @@ static func resolve(asker: NpcMind, carrier_id: StringName, state: Dictionary, m
 	var outcome := Outcome.DROPS
 	var facts: Array[Dictionary] = []
 	var situation := &""
+	var why := &""
+	var why_values := {}
 	match move:
 		Move.RETURN:
 			if owns:
@@ -238,14 +248,24 @@ static func resolve(asker: NpcMind, carrier_id: StringName, state: Dictionary, m
 			else:
 				outcome = Outcome.THREATENS if owns else Outcome.TELLS_OWNER
 		_:
-			if rng.randf() < credibility(asker, carrier_id, item, move):
+			var verdict := ClaimJudge.weigh(asker, carrier_id, state, claim, ctx, names)
+			var caught: bool = verdict["caught"]
+			var believed := not caught and rng.randf() < credibility(asker, carrier_id, item, move, ClaimJudge.giver_of(claim, item.owner_id)) * float(verdict["factor"])
+			ClaimJudge.note(asker, carrier_id, item, claim, believed, ctx.total_hours() if ctx != null else 0.0)
+			state["story"] = move
+			if believed:
 				outcome = Outcome.WANTS_BACK if owns else Outcome.BELIEVES
 			else:
-				rel.add_suspicion(LIE_SUSPICION)
-				rel.adjust_lasting(LIE_AFFECTION, LIE_TRUST)
-				if not bool(state["probed"]) and (asker.personality.curiosity >= 50.0 or g < FIERCE):
+				var harder := CAUGHT_FACTOR if caught else 1.0
+				rel.add_suspicion(LIE_SUSPICION * harder)
+				rel.adjust_lasting(LIE_AFFECTION * harder, LIE_TRUST * harder)
+				why = verdict["why"]
+				why_values = verdict["values"]
+				var detailed := claim != null and claim.has_where() and claim.has_when()
+				if not caught and not detailed and not bool(state["probed"]) and (asker.personality.curiosity >= 50.0 or g < FIERCE):
 					state["probed"] = true
 					outcome = Outcome.PROBES
+					why = &""
 				elif g < MEEK:
 					outcome = Outcome.DOUBTS
 				else:
@@ -265,7 +285,7 @@ static func resolve(asker: NpcMind, carrier_id: StringName, state: Dictionary, m
 	return {
 		"outcome": outcome, "situation": situation if situation != &"" else OUTCOME_LINES[outcome], "again": again,
 		"give_back": outcome == Outcome.TAKEN_BACK, "give_to": item.owner_id,
-		"closes": outcome == Outcome.THREATENS, "facts": facts,
+		"closes": outcome == Outcome.THREATENS, "facts": facts, "why": why, "why_values": why_values,
 	}
 
 

@@ -87,6 +87,15 @@ var shown: Array[int] = []
 var tones: Array[StringName] = []
 ## Quante volte l'abitante ha risposto in questa conversazione (TalkEnd).
 var turns: int = 0
+## Chi traduce in un Claim le risposte scritte a mano (di serie cerca parole chiave;
+## un altro traduttore, anche un modello linguistico, si mette qui e nient'altro cambia).
+var reader: PhraseReader = KeywordReader.new()
+## Quello che il lettore sa del mondo: nomi, posti, l'ora, chi ascolta.
+var lexicon := PhraseReader.Lexicon.new()
+## Il luogo dove si sta parlando ("qui").
+var here: StringName = &""
+## L'ultima risposta scritta a mano, com'è stata capita (per la finestra e per F3).
+var last_claim: Claim
 var _just_lied := false
 var _ask_person: StringName = &""
 var _used: Array[StringName] = []
@@ -104,6 +113,12 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.topics = p_topics if p_topics != null else TopicBook.new()
 	s.knowledge = p_knowledge if p_knowledge != null else PlayerKnowledge.new()
 	s.askable_places = AskAbout.places(ctx)
+	s.here = ctx.player_place
+	s.lexicon.names = p_names
+	s.lexicon.listener = p_mind.npc_id
+	s.lexicon.hour = ctx.hour
+	for place_id: StringName in ctx.places:
+		s.lexicon.places.append(place_id)
 	if ctx.player != null:
 		s.player_inventory = ctx.player.inventory
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
@@ -305,6 +320,23 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 		TalkEnd.after_turn(self, ctx, rng)
 		ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
 	return o.npc_answers()
+
+
+## Si può rispondere scrivendo? Per ora quando l'NPC chiede conto di una cosa d'altri.
+func can_type() -> bool:
+	return not over and not busy and not challenge.is_empty()
+
+
+## Il giocatore risponde con parole sue. Il lettore le traduce in un Claim e da lì in
+## poi vale tutto come per una riga scelta (ChallengeTalk). Vero se l'NPC ha risposto.
+func say_text(text: String, ctx: WorldContext, rng: RandomNumberGenerator) -> bool:
+	if not can_type() or text.strip_edges() == "":
+		return false
+	var before := ReactionRules.snapshot(mind, AgentState.PLAYER_ID)
+	_just_lied = false
+	npc_line = ChallengeTalk.answer_text(self, text, ctx, rng)
+	ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
+	return true
 
 
 func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -> void:

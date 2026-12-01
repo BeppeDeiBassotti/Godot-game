@@ -55,6 +55,8 @@ var goal: Goal
 var favour: GoalDefinition
 ## Challenge.Move, per le righe CHALLENGE.
 var move: int = -1
+## I particolari della risposta (dove, quando, chi), per le righe CHALLENGE che li hanno.
+var claim: Claim
 
 
 static func make(p_kind: Kind, p_label: String) -> DialogueOption:
