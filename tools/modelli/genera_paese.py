@@ -521,6 +521,7 @@ def main() -> None:
 	body = [
 		'[sub_resource type="NavigationMesh" id="navmesh"]',
 		"geometry_parsed_geometry_type = 1",
+		"geometry_collision_mask = 4294967291",  # non lo strato 3: oggetti e porte spalancate
 		"cell_size = 0.1",
 		"cell_height = 0.1",
 		"agent_height = 1.7",

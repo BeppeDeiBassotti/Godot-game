@@ -35,9 +35,15 @@ signal blocked(by: Node)
 ## Profondità della zona davanti e dietro la porta in cui un NPC la apre.
 @export var npc_sense_depth := 1.6
 
+## Strato della porta aperta del tutto: lo stesso degli oggetti raccoglibili
+## (Pickup.ITEM_LAYER), che chi cammina non urta ma il mirino del giocatore sì.
+## Così l'anta spalancata non blocca nessuno e si può ancora richiudere con E.
+const OPEN_LAYER := 4
+
 var _open := false
 var _t := 0.0  # 0 = chiusa, 1 = aperta
 var _closed_basis: Basis
+var _closed_layer := 1
 var _width := 1.0
 var _height := 2.0
 ## NPC vicini alla porta, e quelli che non sono riusciti ad aprirla (non riprovano finché restano lì).
@@ -56,6 +62,7 @@ var _answering := false
 func _ready() -> void:
 	add_to_group(&"porte")
 	_closed_basis = transform.basis
+	_closed_layer = collision_layer
 	for child in get_children():
 		var shape := child as CollisionShape3D
 		if shape != null and shape.shape is BoxShape3D:
@@ -199,10 +206,10 @@ func _apply() -> void:
 	var angle := deg_to_rad(open_angle_deg) * smoothstep(0.0, 1.0, _t)
 	transform.basis = _closed_basis * Basis(Vector3.UP, angle)
 	# Aperta del tutto, l'anta non fa più da muro: chi esce non resta incastrato
-	# tra l'anta e lo stipite (Giulia restava bloccata dietro la sua porta).
-	for child in get_children():
-		if child is CollisionShape3D:
-			(child as CollisionShape3D).set_deferred(&"disabled", _t > 0.95)
+	# tra l'anta e lo stipite (Giulia restava bloccata dietro la sua porta). Non
+	# spegne la collisione, però: passa su OPEN_LAYER, così il mirino la trova
+	# ancora e si può richiudere (prima, spalancata, non si chiudeva più).
+	set_deferred(&"collision_layer", OPEN_LAYER if _t > 0.95 else _closed_layer)
 
 
 # --- NPC -------------------------------------------------------------------------

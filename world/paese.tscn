@@ -106,13 +106,14 @@ size = Vector3(0.940, 2.080, 0.06)
 size = Vector3(0.760, 0.980, 0.06)
 
 [sub_resource type="BoxShape3D" id="forma_cantina_ernesto"]
-size = Vector3(0.680, 1.880, 0.06)
+size = Vector3(0.760, 1.880, 0.06)
 
 [sub_resource type="BoxShape3D" id="forma_botola_ernesto"]
 size = Vector3(0.700, 0.700, 0.06)
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
+geometry_collision_mask = 4294967291
 cell_size = 0.1
 cell_height = 0.1
 agent_height = 1.7
@@ -878,7 +879,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
 shape = SubResource("forma_finestra_casa_ernesto")
 
 [node name="cantina_ernesto" type="AnimatableBody3D" parent="Porte"]
-transform = Transform3D(-0.5736, 0.0000, 0.8192, 0.0000, 1.0000, -0.0000, -0.8192, -0.0000, -0.5736, -15.236, 0.000, 13.476)
+transform = Transform3D(-0.5736, 0.0000, 0.8192, 0.0000, 1.0000, -0.0000, -0.8192, -0.0000, -0.5736, -15.213, 0.000, 13.509)
 script = ExtResource("24_porta")
 door_id = &"cantina_ernesto"
 open_angle_deg = 100.0
@@ -889,7 +890,7 @@ lock_id = &"cantina_ernesto"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/cantina_ernesto"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.340, 0.940, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.940, 0)
 shape = SubResource("forma_cantina_ernesto")
 
 [node name="botola_ernesto" type="AnimatableBody3D" parent="Porte"]
