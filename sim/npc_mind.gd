@@ -149,6 +149,9 @@ var told_player: Dictionary = {}
 var seen_clues: Array[StringName] = []
 ## Oggetti d'altri di cui ha già chiesto conto a chi li portava (Challenge): uid -> giorno.
 var challenged: Dictionary = {}
+## Quanto è attaccato a certi oggetti comuni (id del tipo -> 0..1), se scritto a mano:
+## vedi Ownership.attachment(). Vuoto = si ricava da quello che fa.
+var attachments: Dictionary = {}
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non
@@ -171,6 +174,8 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.schedule = def.schedule.duplicate()
 	mind.life_goal = def.life_goal
 	mind.favours = def.favours.duplicate()
+	for item_id: Variant in def.attachments:
+		mind.attachments[StringName(item_id)] = float(def.attachments[item_id])
 	for g in def.goals:
 		mind.goals.learn(g)
 		if g != null and g.starts_active:

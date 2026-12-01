@@ -32,7 +32,11 @@ const SUSPECT := &"suspect"
 ## Il ricordo lasciato da `suspect`, e quanto ne resta quando l'animale torna.
 const SUSPECTED := &"suspected"
 const CLEARED := 0.25
-const KINDS: Array[StringName] = [REMEMBER, MOOD, SOUND, TELL_OFF, FORGIVE, SAY, GATHER, VANISH, RETURN, GIVE_GOAL, DROP_GOAL, SUSPECT]
+## Uno zombie scende dal bosco verso `place` e ci resta `hours` ore (lo manda la zona
+## degli zombie, world/zona_zombie.gd). La paura e i ricordi vengono da chi lo vede
+## davvero (ZombieScare), non dall'effetto.
+const ZOMBIE := &"zombie"
+const KINDS: Array[StringName] = [REMEMBER, MOOD, SOUND, TELL_OFF, FORGIVE, SAY, GATHER, VANISH, RETURN, GIVE_GOAL, DROP_GOAL, SUSPECT, ZOMBIE]
 ## A chi tocca un ricordo o l'umore: tutti, chi è nel luogo di `role` (senza i
 ## protagonisti), oppure solo `role`.
 const ALL := &"all"
@@ -92,6 +96,8 @@ func apply(minds: Dictionary, ctx: WorldContext, cast: Dictionary = {}) -> Array
 				mind.agent.add_mood(amount_for(mind))
 		SOUND:
 			return [{"kind": String(SOUND), "sound": String(sound), "place": String(place), "times": times}]
+		ZOMBIE:
+			return [{"kind": String(ZOMBIE), "place": String(place), "hours": hours}]
 		TELL_OFF:
 			if doer != null and minds.has(target):
 				SocialIntentions.outburst(doer, minds[target], ctx.total_hours())

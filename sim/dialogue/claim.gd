@@ -17,7 +17,7 @@ const ACT_WORDS := {
 	&"chiede_rapporto": "chiedi in che rapporti sono", &"chiede_posto": "chiedi di un posto", &"verifica": "chiedi se è vero",
 	&"scopo": "chiedi cosa vuole dalla vita", &"racconta": "racconti una voce", &"entrare": "chiedi di entrare",
 	&"favore": "chiedi un favore", &"si": "dici di sì", &"no": "dici di no", &"minaccia": "una minaccia",
-	&"calma": "cerchi di calmarlo", &"accusa": "un'accusa", &"fuori_tema": "non c'entra niente",
+	&"calma": "cerchi di calmarlo", &"accusa": "un'accusa", &"parolaccia": "una parolaccia", &"flirt": "fai il filo", &"fuori_tema": "non c'entra niente",
 }
 
 ## Challenge.Move, oppure -1 se la frase non dice cosa sostiene.

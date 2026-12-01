@@ -68,6 +68,8 @@ var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
 
 
 func _ready() -> void:
+	# la partita comincia da forestiero: il giocatore non conosce nessuno (Acquaintance)
+	player_knowledge.knows_everyone = false
 	for file in DirAccess.get_files_at(LOCKS_DIR):
 		var path := LOCKS_DIR + file.trim_suffix(".remap")
 		if path.ends_with(".tres"):
@@ -241,7 +243,7 @@ func _spite(thief: NpcMind, victim: NpcMind) -> void:
 func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
 	var other: NpcMind = minds.get(StringName(entry.get("with", "")))
 	if entry.get("with", "") == String(AgentState.PLAYER_ID):
-		SocialIntentions.after_date_with_player(mind, entry, GameClock.time.total_hours)
+		SocialIntentions.after_date_with_player(mind, entry, GameClock.time.total_hours, rng)
 	elif other != null:
 		SocialIntentions.after_date(mind, entry, other, GameClock.time.total_hours, rng)
 		_settle_bond(mind, other)
@@ -468,6 +470,12 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 ## Un animale colpito (actors/animal/animal.gd): vedi WorldCombat.report_animal_hit().
 func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
 	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos)
+
+
+## Un abitante ha visto uno zombie in `pos`: vedi WorldCombat.report_zombie_seen().
+## True se lo grida (spavento nuovo).
+func report_zombie_seen(npc_id: StringName, pos: Vector3) -> bool:
+	return combat.report_zombie_seen(npc_id, pos)
 
 
 ## Porta unica della morte di un abitante (scheda 2, C4): per sempre.

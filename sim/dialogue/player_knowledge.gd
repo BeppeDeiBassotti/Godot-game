@@ -14,6 +14,13 @@ var confirmed: Dictionary = {}
 ## Quanto diventa affidabile una voce confermata da chi l'ha vista o solo sentita.
 const CONFIRMED_SEEN := 0.95
 const CONFIRMED_HEARD := 0.8
+## Le persone che il giocatore conosce: id -> {"met": si è presentato, "from": chi
+## gliene ha parlato per primo (&"" se l'ha conosciuto da sé), "hour"}. Le regole
+## stanno in Acquaintance.
+var people: Dictionary = {}
+## Vero = conosce già tutti (i test, e i salvataggi di prima). La partita vera
+## comincia con false: WorldState.
+var knows_everyone: bool = true
 
 
 func knows(fact_id: StringName) -> bool:
@@ -49,6 +56,38 @@ func found_item(item_id: StringName, hour: float) -> bool:
 
 func hear(m: Memory) -> void:
 	rumors.add(m)
+	# una voce fa anche i nomi: di chi parla, adesso il giocatore ha sentito parlare
+	for id: StringName in [m.subject, m.object]:
+		if id != &"" and id != AgentState.PLAYER_ID and id != m.heard_from:
+			hear_of(id, m.heard_from, m.game_time)
+
+
+## L'ha conosciuto o ne ha sentito parlare.
+func knows_person(id: StringName) -> bool:
+	return knows_everyone or people.has(id)
+
+
+## Si è presentato di persona.
+func has_met(id: StringName) -> bool:
+	return knows_everyone or bool((people.get(id, {}) as Dictionary).get("met", false))
+
+
+## Qualcuno ne ha fatto il nome. Restituisce true se è una persona nuova.
+func hear_of(id: StringName, from: StringName, hour: float) -> bool:
+	if people.has(id):
+		return false
+	people[id] = {"met": false, "from": String(from), "hour": hour}
+	return true
+
+
+## Si è presentato. Restituisce true se è la prima volta.
+func meet(id: StringName, hour: float) -> bool:
+	if has_met(id):
+		return false
+	var row: Dictionary = people.get(id, {"from": "", "hour": hour})
+	row["met"] = true
+	people[id] = row
+	return true
 
 
 ## Un abitante ha confermato la voce `key` ("è vero che…?", AskAbout): resta scritto
@@ -78,7 +117,10 @@ func to_dict() -> Dictionary:
 	var heard: Array[Dictionary] = []
 	for m in rumors.memories:
 		heard.append(m.to_dict())
-	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard}
+	var known := {}
+	for id: StringName in people:
+		known[String(id)] = (people[id] as Dictionary).duplicate()
+	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone}
 
 
 static func from_dict(data: Dictionary) -> PlayerKnowledge:
@@ -89,4 +131,8 @@ static func from_dict(data: Dictionary) -> PlayerKnowledge:
 	pk.confirmed = (data.get("confirmed", {}) as Dictionary).duplicate(true)
 	for d: Dictionary in data.get("rumors", []):
 		pk.rumors.add(Memory.from_dict(d))
+	var known: Dictionary = data.get("people", {})
+	for k: Variant in known:
+		pk.people[StringName(k)] = (known[k] as Dictionary).duplicate()
+	pk.knows_everyone = bool(data.get("knows_everyone", true))
 	return pk
