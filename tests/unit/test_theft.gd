@@ -157,3 +157,15 @@ func test_mind_tick_cools_hostility() -> void:
 	for i in 10:
 		m.tick(0.5, ctx)
 	assert_eq(m.hostility_toward(P), Hostility.Level.SUSPICIOUS, "smette di scappare")
+
+
+func test_bystanders_are_who_saw_the_thief_awake() -> void:
+	var victim := _victim()
+	var seer := NpcMind.new()
+	seer.npc_id = &"rosa"
+	seer.awareness_of(P).detected = true
+	var blind := NpcMind.new()
+	blind.npc_id = &"giulia"
+	var minds: Array = [victim, seer, blind]
+	victim.awareness_of(P).detected = true
+	assert_eq(TheftRules.bystanders(minds, victim, P), [&"rosa"] as Array[StringName], "la vittima e chi non ha visto non contano")

@@ -94,6 +94,19 @@ static func attempt(victim: NpcMind, thief_id: StringName, thief_crouching: bool
 	return Result.OK
 
 
+## Chi, oltre alla vittima, si è accorto del ladro (Awareness.detected), sveglio e in
+## piedi: sono i testimoni di un borseggio o di chi fruga nelle tasche di uno a terra.
+static func bystanders(minds: Array, victim: NpcMind, thief_id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for other: NpcMind in minds:
+		if other == victim or other.npc_id == thief_id or other.is_asleep() or other.is_knocked_out():
+			continue
+		var aw: Awareness = other.awareness.get(thief_id)
+		if aw != null and aw.detected:
+			out.append(other.npc_id)
+	return out
+
+
 ## La vittima ha visto il ladro con le mani nelle sue tasche: perde affetto e
 ## fiducia e reagisce secondo il carattere. Restituisce il grado di ostilità.
 ## `extra_anger`: gravità in più (rubare in casa sua vale di più del borseggio).
