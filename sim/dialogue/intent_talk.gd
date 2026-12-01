@@ -15,6 +15,7 @@ const LINES := {
 	&"intento_maldicenza": "E un consiglio: occhio a {chi}. Si sa che {voce}.",
 	&"intento_chiede": "Senta, se le capita tra le mani {oggetto}, a me servirebbe proprio.",
 	&"intento_invito": "Stasera verso le {ora} sono all'osteria. Se le va, beviamo un bicchiere.",
+	&"intento_corte": "<<Senta|Senti>>… stasera verso le {ora} sono all'osteria. Mi farebbe piacere se <<venisse|venissi>>. Ecco, l'ho detto.",
 	&"invito_si": "Bene. L'aspetto.",
 	&"invito_no": "Sarà per un'altra volta.",
 	&"intento_ritrovo": "Lo sa? Stasera c'è la {cosa}, verso le {ora}. Venga anche lei, c'è tutto il paese.",
@@ -40,7 +41,9 @@ const KEPT_AFFECTION := 3.0
 const KEPT_TRUST := 6.0
 ## Le intenzioni per cui va incontro al giocatore, se sono nello stesso luogo, e ogni
 ## quante ore di gioco al massimo ci riprova.
-const APPROACH: Array[StringName] = [Intention.THANK, Intention.TELL_OFF, Intention.MAKE_PEACE, Intention.BE_WITH]
+const APPROACH: Array[StringName] = [Intention.THANK, Intention.TELL_OFF, Intention.MAKE_PEACE, Intention.BE_WITH, Intention.COURT]
+## Le intenzioni che con il giocatore diventano un invito per la sera.
+const INVITES: Array[StringName] = [Intention.BE_WITH, Intention.COURT]
 const APPROACH_EVERY_HOURS := 3.0
 ## Un sospetto si dice in faccia solo finché pesa almeno così (dopo che la cosa si è
 ## chiarita resta un quarto e non se ne parla più).
@@ -57,12 +60,14 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 	var mind := s.mind
 	var held := mind.intentions.toward(AgentState.PLAYER_ID)
 	var why := mind.memory.find_by_key(held.reason) if held != null and held.reason != "" else null
-	if held != null and held.kind == Intention.BE_WITH:
+	if held != null and INVITES.has(held.kind):
 		var start := SocialIntentions.evening_slot(mind, null, ctx.total_hours())
 		if start >= 0.0:
 			s.pending_invite = start
-			SocialIntentions.done(mind, Intention.BE_WITH, AgentState.PLAYER_ID, ctx.day)
-			return _say(s, &"intento_invito", ctx, rng, {"ora": Agenda.clock(start)})
+			s.invite_kind = held.kind
+			SocialIntentions.done(mind, held.kind, AgentState.PLAYER_ID, ctx.day)
+			# chi ha un debole per te lo chiede in un altro modo
+			return _say(s, &"intento_corte" if held.kind == Intention.COURT else &"intento_invito", ctx, rng, {"ora": Agenda.clock(start)})
 	if held != null and SocialIntentions.SPOKEN.has(held.kind):
 		var situation := &"intento_pace"
 		var values := {}
@@ -142,6 +147,8 @@ static func answer(s: DialogueSession, yes: bool, ctx: WorldContext, rng: Random
 static func answer_invite(s: DialogueSession, yes: bool, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	if yes:
 		SocialIntentions.book_date(s.mind, AgentState.PLAYER_ID, "il forestiero", s.pending_invite)
+	elif s.invite_kind == Intention.COURT:
+		Bonds.turned_down(s.mind, AgentState.PLAYER_ID)  # un no a chi ci sperava brucia
 	s.pending_invite = -1.0
 	return _say(s, &"invito_si" if yes else &"invito_no", ctx, rng)
 
@@ -155,7 +162,7 @@ static func wants_to_approach(mind: NpcMind, npc_place: StringName, player_place
 		return false
 	if npc_place == &"" or npc_place != player_place:
 		return false
-	if held.kind == Intention.BE_WITH and SocialIntentions.evening_slot(mind, null, now) < 0.0:
+	if INVITES.has(held.kind) and SocialIntentions.evening_slot(mind, null, now) < 0.0:
 		return false  # per stasera è tardi: l'invito lo farà un altro giorno
 	# due parole non fanno saltare l'orto, ma dalla messa non si alza
 	var due := mind.agenda.due(now)

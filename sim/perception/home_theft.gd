@@ -87,6 +87,9 @@ static func newly_noticed(owner: NpcMind, now: float, at_home: bool, still_there
 		if not at_home or now - float(rec["hour"]) < NOTICE_AT_HOME_AFTER:
 			continue
 		owner.stolen_items.erase(uid)
+		# una patata, o una zappa che non sapeva nemmeno di avere: non ci fa caso (Ownership)
+		if not Ownership.notices_missing(owner, ItemDefinition.find(StringName(rec["item"])), uid):
+			continue
 		var suspect := suspect_for(owner, float(rec["hour"]), now)
 		if suspect != &"":
 			var rel := owner.relationship_with(suspect)

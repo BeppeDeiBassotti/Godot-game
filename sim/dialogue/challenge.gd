@@ -29,8 +29,6 @@ const LISTENER_PLAYER := &"giocatore"
 const VERB := &"carries_item_of"
 ## Verbo del ricordo "ha reso quello che aveva" (oggetto = il padrone).
 const VERB_BACK := &"gave_back"
-## Roba che non si distingue da un'altra uguale: la riconosce solo il padrone.
-const ANONYMOUS_TAGS: Array[StringName] = [&"cibo", &"fiore", &"materiale", &"combustibile"]
 ## Da qui in su un abitante che non è il padrone si impiccia.
 const NOSY := 45.0
 ## Grinta: sotto MEEK lascia perdere al primo no, da FIERCE in su non fa altre domande.
@@ -113,21 +111,10 @@ static func spotted(agent: AgentState, close: bool = false) -> ItemInstance:
 	return null
 
 
-## `asker` sa di chi è? Il padrone sempre; gli altri solo le cose che si distinguono
-## (non una mela), oppure se sanno che a quel padrone hanno rubato.
+## `asker` capisce di chi è? Dipende dal tipo di oggetto (unico, anonimo, comune) e da
+## quanto il padrone ci è attaccato: vedi Ownership.
 static func recognises(asker: NpcMind, item: ItemInstance) -> bool:
-	if item.owner_id == asker.npc_id:
-		return true
-	var anonymous := false
-	for tag: StringName in ANONYMOUS_TAGS:
-		if item.definition != null and item.definition.has_tag(tag):
-			anonymous = true
-	if not anonymous:
-		return true
-	for m: Memory in asker.memory.memories:
-		if m.verb == &"stole_from" and m.object == item.owner_id:
-			return true
-	return false
+	return Ownership.recognises(asker, item)
 
 
 ## Quanto `asker` è uno che si impiccia della roba di `owner_id` vista addosso a `carrier_id`.

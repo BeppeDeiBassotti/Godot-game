@@ -5,7 +5,7 @@ extends RefCounted
 ## alla riga che il giocatore avrebbe potuto scegliere dai menu, anche se era due
 ## elenchi più in là, e da lì in poi valgono le regole di sempre (AskAbout, ToneTalk,
 ## GoalTalk, le voci…). Minacce, parole per calmare e accuse non hanno una riga: vanno
-## a PressTalk. Quello che non si capisce, o che adesso non si può dire, ha una
+## a PressTalk; parolacce e insulti pesanti a CrudeTalk, le parole dolci a FlirtTalk. Quello che non si capisce, o che adesso non si può dire, ha una
 ## risposta in personaggio. Vedi docs/schede/11_dialoghi.md, sezione 2f.
 
 ## Situazioni di frasario (facoltative) con la battuta di ripiego.
@@ -43,6 +43,13 @@ static func say(s: DialogueSession, claim: Claim, ctx: WorldContext, rng: Random
 			return PressTalk.calm(s, ctx, rng)
 		PhraseActs.ACCUSE:
 			return PressTalk.accuse(s, ctx, rng)
+		PhraseActs.SWEAR:
+			return CrudeTalk.swear(s, ctx, rng)
+		PhraseActs.FLIRT:
+			return FlirtTalk.flirt(s, ctx, rng)
+		PhraseActs.INSULT:
+			if CrudeTalk.is_vulgar(claim.text):
+				return CrudeTalk.heavy_insult(s, ctx, rng)
 	var o := route(s, claim)
 	if o != null:
 		s.run_option(o, ctx, rng)
@@ -80,7 +87,7 @@ static func route(s: DialogueSession, c: Claim) -> DialogueOption:
 		PhraseActs.ASK_PLACE:
 			return _of_kind(AskAbout.place_options(s), DialogueOption.Kind.PLACE, func(o: DialogueOption) -> bool: return o.place == c.place) if AskAbout.willing(s) else null
 		PhraseActs.ASK_OPINION, PhraseActs.ASK_WHERE, PhraseActs.ASK_BOND:
-			if who == &"" or who == s.mind.npc_id or not s.names.has(who) or (act != PhraseActs.ASK_OPINION and not AskAbout.willing(s)):
+			if who == &"" or who == s.mind.npc_id or not s.names.has(who) or not Acquaintance.knows(s, who) or (act != PhraseActs.ASK_OPINION and not AskAbout.willing(s)):
 				return null
 			var kind: DialogueOption.Kind = {PhraseActs.ASK_OPINION: DialogueOption.Kind.PERSON, PhraseActs.ASK_WHERE: DialogueOption.Kind.WHERE_IS, PhraseActs.ASK_BOND: DialogueOption.Kind.BOND_WITH}[act]
 			return _of_kind(AskAbout.person_options(s, who), kind)
@@ -97,6 +104,8 @@ static func why_not(s: DialogueSession, c: Claim) -> StringName:
 		return &"scritto_non_capisce"
 	if NEEDS_WHO.has(c.act) and c.act != PhraseActs.VERIFY and (c.who == &"" or c.who == s.mind.npc_id):
 		return &"scritto_chi"
+	if NEEDS_WHO.has(c.act) and c.who != &"" and not Acquaintance.knows(s, c.who):
+		return &"scritto_non_conosci"
 	if c.act == PhraseActs.ASK_PLACE and not s.askable_places.has(c.place):
 		return &"scritto_dove"
 	return &"scritto_non_ora"
@@ -108,6 +117,8 @@ static func _rumor(s: DialogueSession, c: Claim) -> DialogueOption:
 	if c.who == &"" or c.who == s.mind.npc_id:
 		return null
 	var text := " %s " % KeywordReader.normalise(c.text)
+	if not Acquaintance.knows(s, c.who):
+		return null
 	if s.menu != null and s.names.has(c.who):
 		for tpl in s.menu.invented_rumors:
 			for word: String in RUMOR_WORDS.get(tpl.verb, []):
@@ -137,4 +148,5 @@ static func _of_kind(options: Array[DialogueOption], kind: DialogueOption.Kind, 
 
 
 static func _say(s: DialogueSession, situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
-	return s.say_or(situation, ctx, rng, LINES[situation], {Challenge.LISTENER: Challenge.LISTENER_PLAYER})
+	var fallback: String = LINES.get(situation, Acquaintance.LINES.get(situation, ""))
+	return s.say_or(situation, ctx, rng, fallback, {Challenge.LISTENER: Challenge.LISTENER_PLAYER})

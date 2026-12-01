@@ -420,10 +420,13 @@ static func after_gathering(mind: NpcMind, entry: Dictionary, now: float) -> voi
 
 
 ## La serata presa con il giocatore si è chiusa: se l'NPC c'era, ricorda se è venuto.
-static func after_date_with_player(mind: NpcMind, entry: Dictionary, now: float) -> void:
+## Con `rng` la serata conta anche per quello che lui prova (Bonds.after_evening_with).
+static func after_date_with_player(mind: NpcMind, entry: Dictionary, now: float, rng: RandomNumberGenerator = null, player_age: int = 0) -> void:
 	if not _showed_up(entry):
 		return
 	var came := bool(entry.get("met", false))
+	if rng != null:
+		Bonds.after_evening_with(mind, AgentState.PLAYER_ID, player_age, came, rng)
 	_remember(mind, AgentState.PLAYER_ID, &"kept_company" if came else &"stood_up", mind.npc_id, KEPT_COMPANY if came else STOOD_UP, now)
 
 
@@ -490,7 +493,7 @@ static func _want(mind: NpcMind, person: StringName, day: int = 0) -> Dictionary
 		best = _made(_grudge_kind(p, -regard, person != AgentState.PLAYER_ID and mind.intentions.is_tempted(person, day)), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 	elif p.morality >= FAIR_MORALITY and _own_wrong(mind, person) != null:
 		best = _made(Intention.MAKE_PEACE, REMORSE_STRENGTH * lerpf(0.8, 1.2, p.morality / 100.0), _own_wrong(mind, person))
-	elif person != AgentState.PLAYER_ID and Bonds.wants_to_court(mind, person) > 0.0:
+	elif Bonds.wants_to_court(mind, person) > 0.0:
 		best = _made(Intention.COURT, Bonds.wants_to_court(mind, person), null)
 	else:
 		var good := _good_turn(mind, person)

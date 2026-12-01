@@ -38,6 +38,9 @@ const NO := &"no"
 const THREAT := &"minaccia"
 const CALM := &"calma"
 const ACCUSE := &"accusa"
+# Parole grosse e parole dolci.
+const SWEAR := &"parolaccia"
+const FLIRT := &"flirt"
 const OFF_TOPIC := &"fuori_tema"
 
 ## Atto -> mossa di Challenge.
