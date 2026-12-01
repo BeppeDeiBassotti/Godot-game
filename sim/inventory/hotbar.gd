@@ -10,11 +10,14 @@ extends RefCounted
 ##   (gli zaini no: si indossano);
 ## - un oggetto che esce lascia il posto, e se nell'inventario c'è un altro oggetto
 ##   dello stesso tipo prende il suo posto (mangi una mela, arriva la successiva);
-## - un oggetto sta in un posto solo: assegnarlo altrove scambia i due posti.
+## - un oggetto sta in un posto solo: assegnarlo altrove scambia i due posti;
+## - un posto si può scegliere anche se è vuoto (`selected`): vuol dire mani vuote.
 
 const SIZE := 6
 
 var slots: Array[ItemInstance] = []
+## Il posto scelto adesso (−1 = nessuno). Può essere vuoto: si sta a mani vuote.
+var selected := -1
 var inventory: Inventory
 ## Gli oggetti che l'inventario aveva all'ultimo controllo: serve a capire chi è nuovo.
 var _known: Array[ItemInstance] = []
@@ -61,6 +64,37 @@ func assign(item: ItemInstance, index: int) -> bool:
 	if old >= 0:
 		slots[old] = there
 	return true
+
+
+## Sceglie il posto `index` (tasti 1–6, rotellina) e dice cosa va in mano: l'oggetto che
+## c'è, o null se il posto è vuoto. Scegliere di nuovo il posto dell'oggetto che si ha
+## già in mano (`held`) lo rimette via: mani vuote, nessun posto scelto.
+func choose(index: int, held: ItemInstance) -> ItemInstance:
+	if index < 0 or index >= SIZE:
+		return held
+	var item := slots[index]
+	if item != null and item == held:
+		selected = -1
+		return null
+	selected = index
+	return item
+
+
+## Il posto dopo (step = 1) o prima (−1) di quello scelto, vuoti compresi.
+func step_from(step: int) -> int:
+	var from := selected
+	if from < 0:
+		from = -1 if step > 0 else SIZE
+	return posmod(from + step, SIZE)
+
+
+## Qualcuno ha cambiato l'oggetto in mano (anche dall'inventario): il posto scelto segue.
+## A mani vuote resta scelto un posto vuoto; uno con dentro un oggetto non vale più.
+func note_held(item: ItemInstance) -> void:
+	if item != null:
+		selected = index_of(item)
+	elif item_at(selected) != null:
+		selected = -1
 
 
 ## Libera il posto (l'oggetto resta nell'inventario).

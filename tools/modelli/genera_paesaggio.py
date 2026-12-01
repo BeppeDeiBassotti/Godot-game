@@ -581,12 +581,14 @@ def nocciolo(seed: int = 21) -> Mesh:
 	for _i in range(5):
 		a = rng.uniform(0, math.tau)
 		top = (math.cos(a) * 0.6, 1.6, math.sin(a) * 0.6)
-		m.obox((top[0] / 2, 0.8, top[2] / 2), (top[0], 1.6, top[2]), (-math.sin(a), 0, math.cos(a)), 0.07, 1.75, 0.07, "corteccia")
+		# asse lungo = verso la cima (v), quello stretto di lato (u): prima i polloni erano
+		# coricati per terra e la chioma restava sospesa sopra
+		m.obox((top[0] / 2, 0.8, top[2] / 2), (-math.sin(a), 0, math.cos(a)), (top[0], 1.6, top[2]), 0.07, 1.75, 0.07, "corteccia")
 	for i in range(5):
 		a = math.tau * i / 5 + rng.uniform(-0.3, 0.3)
 		rr = rng.uniform(0.4, 0.8) if i else 0.0
 		cx, cz = math.cos(a) * rr, math.sin(a) * rr
-		y0 = rng.uniform(1.1, 1.5)
+		y0 = rng.uniform(0.55, 0.95)
 		r = rng.uniform(0.6, 0.85)
 		color = ("castagno", "erba_scura", "castagno_scuro")[i % 3]
 		m.frustum((cx, 0, cz), r * 0.6, r, y0, y0 + 0.45, 6, color, rot=rng.uniform(0, 1))
@@ -658,11 +660,15 @@ def sambuco(seed: int = 26) -> Mesh:
 	m = Mesh()
 	chioma = Mesh()
 	_cespo(chioma, rng, 4, 1.4, 1.1, ("erba", "muschio"))
-	m.add_mesh(chioma, (0, 1.0, 0))
-	m.frustum((0, 0, 0), 0.09, 0.06, 0.0, 1.4, 5, "legno_vecchio")
+	m.add_mesh(chioma, (0, 0.55, 0))
+	# più fusti dalla stessa ceppaia, e la chioma che scende fin quasi a terra
+	m.frustum((0, 0, 0), 0.09, 0.06, 0.0, 1.2, 5, "legno_vecchio")
+	for k in range(3):
+		a = k * math.tau / 3 + 0.4
+		m.obox((math.cos(a) * 0.15, 0.35, math.sin(a) * 0.15), (-math.sin(a), 0, math.cos(a)), (math.cos(a) * 0.3, 0.7, math.sin(a) * 0.3), 0.05, 0.8, 0.05, "legno_vecchio")
 	for _i in range(4):
 		a = rng.uniform(0, math.tau)
-		m.prism_y((math.cos(a) * 0.55, 0, math.sin(a) * 0.55), 0.1, 5, 1.25, 1.4, "uva")
+		m.prism_y((math.cos(a) * 0.55, 0, math.sin(a) * 0.55), 0.1, 5, 0.8, 0.95, "uva")
 	return m
 
 
