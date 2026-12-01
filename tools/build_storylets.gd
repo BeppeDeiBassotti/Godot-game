@@ -10,7 +10,7 @@ const K := Storylet.Kind
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute("res://data/storylets")
-	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola(), castagnata(), ginevra_sparisce()]:
+	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola(), castagnata(), ginevra_sparisce(), zombie_in_paese()]:
 		var err := ResourceSaver.save(s, "res://data/storylets/%s.tres" % s.id)
 		print("%s: %s" % [s.id, "ok" if err == OK else "ERRORE %d" % err])
 	quit()
@@ -27,6 +27,20 @@ func campana() -> Storylet:
 		remember(&"campana", &"rang_alone", &"", &"chiesa", -5.0, &"trust", 40.0),
 		mood(-1.0, &"trust", 6.0),
 	]
+	return s
+
+
+## Qualche notte uno di quelli del bosco scende fino alla piazzetta e ci gira fino
+## all'alba. Il regista lo manda soltanto: chi lo vede ha paura, grida, corre a casa e
+## si chiude dentro (ZombieScare), e il giorno dopo non si parla d'altro.
+func zombie_in_paese() -> Storylet:
+	var s := story(&"zombie_in_paese", "Uno zombie in paese", K.STRANGE, 0.12, 4.0, 24.0)
+	s.conditions = [hours(21.0, 2.0), states([&"piatto", &"vivo"])]
+	var e := E.new()
+	e.kind = E.ZOMBIE
+	e.place = &"piazzetta"
+	e.hours = 6.0
+	s.effects = [e]
 	return s
 
 

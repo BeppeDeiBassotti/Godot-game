@@ -470,6 +470,12 @@ func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc
 	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos)
 
 
+## Un abitante ha visto uno zombie in `pos`: vedi WorldCombat.report_zombie_seen().
+## True se lo grida (spavento nuovo).
+func report_zombie_seen(npc_id: StringName, pos: Vector3) -> bool:
+	return combat.report_zombie_seen(npc_id, pos)
+
+
 ## Porta unica della morte di un abitante (scheda 2, C4): per sempre.
 func kill(npc_id: StringName, cause: StringName, killer_id: StringName = &"") -> void:
 	combat.kill(npc_id, cause, killer_id)

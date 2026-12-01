@@ -52,6 +52,7 @@ const VERBS := {
 	&"goat_back": "Ginevra, la capra di {s}, è tornata da sola",
 	&"suspected": "dicono che {s} c'entri con la sparizione di {o}",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
+	&"saw_zombie": "uno di quelli del bosco è sceso in paese, l'hanno visto{luogo}",
 	&"came_armed": "{s} gira con un'arma in mano{luogo}",
 	&"together_with": "{s} e {o} stanno insieme",
 	&"broke_up_with": "{s} ha lasciato {o}",
