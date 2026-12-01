@@ -6,7 +6,9 @@ extends RefCounted
 ## viene addosso, prepara il colpo (si vede arrivare: è il momento di spostarsi) e
 ## colpisce se sei ancora a tiro. Finita la rissa la rimette via. Tolto da npc.gd come
 ## NpcApproach. Il colpo è lo stesso del giocatore (Character.strike, numeri in
-## WeaponData); qui non si decide niente.
+## WeaponData); qui non si decide niente. Se vede arrivare il colpo dell'altro
+## (Character.swing_coming) può alzare la guardia, con un attimo di ritardo e secondo
+## il carattere e il fiato (BlockRules.npc_block_chance); senza fiato carica più piano.
 ## TODO(milestone 4): armi da fuoco in mano agli NPC (oggi nessuno ne ha).
 
 ## Oltre questa distanza lascia perdere e torna alle sue cose (il grado scende col tempo).
@@ -20,6 +22,10 @@ const RUN_FROM := 3.0
 
 var _npc: Npc
 var _windup := -1.0  # secondi al colpo (−1 = non sta caricando)
+var _raise_in := -1.0  # secondi prima di alzare la guardia (−1 = non la alza)
+var _guard_left := 0.0
+var _saw_swing := false  # ha già deciso per il colpo che sta arrivando
+var _rng := RandomNumberGenerator.new()
 ## L'arma tirata fuori per la rissa (da rimettere via dopo), o null.
 var _drawn: ItemInstance
 ## Cosa aveva in mano prima di tirarla fuori.
@@ -28,12 +34,14 @@ var _was_holding: ItemInstance
 
 func _init(npc: Npc) -> void:
 	_npc = npc
+	_rng.randomize()
 
 
 ## Una passata: true se se ne sta occupando (inseguire o menare).
 func update(delta: float, target: Character, dist: float) -> bool:
 	if target == null or dist > ENGAGE_DISTANCE or target.is_knocked_out():
 		_windup = -1.0
+		_lower_guard()
 		_put_away()
 		return false
 	_draw(target)
@@ -44,6 +52,8 @@ func update(delta: float, target: Character, dist: float) -> bool:
 		if _windup < 0.0:
 			_strike(target, weapon)
 		return true
+	if _guard(delta, target, dist):
+		return true
 	var reach := weapon.reach - REACH_MARGIN if weapon != null else STRIKE_DISTANCE
 	if dist > reach:
 		_npc.move_input = _npc.steer_to(target.global_position)
@@ -51,9 +61,55 @@ func update(delta: float, target: Character, dist: float) -> bool:
 		return true
 	if _npc.can_punch():
 		_windup = CombatRules.PUNCH_WINDUP + (weapon.windup if weapon != null else 0.0)
+		if _npc.stamina() < BlockRules.swing_cost(weapon):
+			_windup *= BlockRules.TIRED_WINDUP
+		_npc.announce_swing(_windup)
 		if _npc.model != null:
 			_npc.model.play_action(&"pugno")
 	return true
+
+
+## La guardia: se vede arrivare un colpo decide una volta se pararlo; la alza dopo un
+## attimo e la tiene un po'. Mentre la tiene sta fermo e guarda l'altro (true).
+func _guard(delta: float, target: Character, dist: float) -> bool:
+	var coming := target.swing_coming()
+	if coming < 0.0:
+		_saw_swing = false
+	elif not _saw_swing and dist <= _threat_reach(target):
+		_saw_swing = true
+		if _rng.randf() < BlockRules.npc_block_chance(_npc.mind.personality if _npc.mind != null else null, _npc.stamina()):
+			var wait := _rng.randf_range(BlockRules.NPC_REACTION_MIN, BlockRules.NPC_REACTION_MAX)
+			_raise_in = wait if wait < coming + 0.1 else -1.0
+	if _raise_in >= 0.0:
+		_raise_in -= delta
+		if _raise_in < 0.0:
+			_npc.set_blocking(true)
+			_guard_left = BlockRules.NPC_GUARD_HOLD
+			if _npc.is_blocking() and _npc.model != null:
+				_npc.model.play_action(&"parare")
+	if _npc.is_blocking():
+		_guard_left -= delta
+		if _guard_left <= 0.0:
+			_lower_guard()
+			return false
+		_npc.move_input = Vector3.ZERO
+		return true
+	return false
+
+
+func _lower_guard() -> void:
+	_raise_in = -1.0
+	if _npc.is_blocking():
+		_npc.set_blocking(false)
+	if _npc.model != null and _npc.model.is_playing_action() and _npc.model.anim.current_animation == &"parare":
+		_npc.model.stop_action()
+
+
+## Fin dove arriva il colpo dell'altro (con un po' di margine).
+static func _threat_reach(target: Character) -> float:
+	var item := target.equipped
+	var w := WeaponData.for_item(item.item_id) if item != null else null
+	return (w.reach if w != null and not w.is_firearm() else CombatRules.PUNCH_REACH) + 1.0
 
 
 ## L'arma da corpo a corpo che ha in mano adesso, o null (mani nude).

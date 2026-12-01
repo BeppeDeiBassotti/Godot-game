@@ -35,6 +35,10 @@ var dying_since: float = -1.0
 ## Chi l'ha ridotto così, o chi l'ha ucciso (&"" = nessuno, o non si sa).
 var dying_by: StringName = &""
 var killed_by: StringName = &""
+## Fiato (0..BlockRules.STAMINA_MAX): parare, colpire e correre lo consumano, e torna in
+## pochi secondi. Misurato in secondi reali passati dal corpo (BlockRules).
+var stamina: float = BlockRules.STAMINA_MAX
+var _stamina_rest := 0.0  # secondi prima che riprenda a tornare
 var _last_update: float = -1.0
 
 
@@ -87,6 +91,27 @@ func is_dead() -> bool:
 ## A terra moribondo: respira ancora, ma senza soccorso muore.
 func is_dying() -> bool:
 	return dying_since >= 0.0 and not is_dead()
+
+
+## Consuma fiato (non sotto zero). False se non ce n'era abbastanza: il gesto si fa lo
+## stesso, ma male (guardia rotta, fendente fiacco). Il fiato riparte dopo REGEN_DELAY.
+func spend_stamina(amount: float) -> bool:
+	var enough := stamina >= amount
+	stamina = maxf(0.0, stamina - maxf(amount, 0.0))
+	_stamina_rest = BlockRules.REGEN_DELAY
+	return enough
+
+
+## Fa passare `seconds` secondi reali: correndo il fiato cala, altrimenti torna.
+func breathe(seconds: float, sprinting: bool) -> void:
+	if sprinting:
+		stamina = maxf(0.0, stamina - BlockRules.SPRINT_PER_SECOND * seconds)
+		_stamina_rest = BlockRules.REGEN_DELAY
+		return
+	if _stamina_rest > 0.0:
+		_stamina_rest -= seconds
+		return
+	stamina = minf(BlockRules.STAMINA_MAX, stamina + BlockRules.REGEN_PER_SECOND * seconds)
 
 
 ## Ore che restano a un moribondo senza soccorso (0 se non lo è).
@@ -190,7 +215,7 @@ func revive(p_health: float = 50.0) -> void:
 func to_dict() -> Dictionary:
 	return {"health": health, "effects": effects.duplicate(true), "cause_of_death": cause_of_death,
 		"knocked_out_until": knocked_out_until, "knocked_out_by": knocked_out_by,
-		"dying_since": dying_since, "dying_by": dying_by, "killed_by": killed_by}
+		"dying_since": dying_since, "dying_by": dying_by, "killed_by": killed_by, "stamina": stamina}
 
 
 static func from_dict(d: Dictionary) -> AgentCondition:
@@ -204,4 +229,5 @@ static func from_dict(d: Dictionary) -> AgentCondition:
 	c.dying_since = float(d.get("dying_since", -1.0))
 	c.dying_by = StringName(d.get("dying_by", ""))
 	c.killed_by = StringName(d.get("killed_by", ""))
+	c.stamina = float(d.get("stamina", BlockRules.STAMINA_MAX))
 	return c

@@ -373,6 +373,15 @@ def fendente_lama(ring: float) -> np.ndarray:
 	return fade(x)
 
 
+def parata(ring: float, d: float) -> np.ndarray:
+	"""Ferro contro ferro (o legno): il colpo sordo e il metallo che vibra."""
+	t = t_axis(d)
+	x = lowpass(noise(d), 1800) * env_ad(d, 0.0005, 45) * 0.8
+	x += (np.sin(2 * np.pi * ring * t) + 0.6 * np.sin(2 * np.pi * ring * 1.53 * t) + 0.3 * np.sin(2 * np.pi * ring * 2.41 * t)) * np.exp(-t * 9) * 0.45
+	x += highpass(noise(d), 5000) * np.exp(-t * 80) * 0.4
+	return fade(x, 0.001, 0.08)
+
+
 def colpo() -> np.ndarray:
 	d = 0.2
 	x = lowpass(noise(d), 1200) * env_ad(d, 0.0005, 40)
@@ -518,6 +527,8 @@ def main() -> None:
 	save("fendente_machete", fendente_lama(2200), 0.6)
 	save("fendente_katana", fendente_lama(3100), 0.6)
 	save("fendente_spada", fendente_lama(1700), 0.65)
+	save("parata", parata(900, 0.45), 0.7)
+	save("parata_perfetta", parata(1650, 0.8), 0.8)
 	print("Zombie:")
 	save("zombie_verso_1", zombie_verso(85, 1.6), 0.75)
 	save("zombie_verso_2", zombie_verso(70, 2.0), 0.75)

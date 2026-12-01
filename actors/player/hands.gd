@@ -84,6 +84,7 @@ func _ready() -> void:
 		_character.equipped_changed.connect(_on_equipped_changed)
 		_character.equipment_changed.connect(_on_equipment_changed)
 		_character.picked_up.connect(_on_picked_up)
+		_character.blocked.connect(_weapons.on_blocked)
 	_ensure_action(&"attack", _mouse(MOUSE_BUTTON_LEFT))
 	_ensure_action(&"aim", _mouse(MOUSE_BUTTON_RIGHT))
 	_ensure_action(&"reload", _key(KEY_R))
@@ -272,7 +273,7 @@ static func _category_of(def: ItemDefinition) -> StringName:
 
 # --- usare ---------------------------------------------------------------------------------
 func use() -> void:
-	if _busy > 0.0:
+	if _busy > 0.0 or (_character != null and (_character.is_blocking() or _character.is_staggered())):
 		return
 	if _scene == null:
 		_punch()
@@ -298,8 +299,11 @@ func _punch() -> void:
 	_busy = CombatRules.PUNCH_INTERVAL
 	var fist := HandsEffects.make_fist()
 	add_child(fist)
+	# senza fiato il pugno parte più piano (il fiato lo spende Character.punch)
+	var windup := 0.09 * (BlockRules.TIRED_WINDUP if _character.stamina() < BlockRules.swing_cost(null) else 1.0)
+	_character.announce_swing(windup)
 	var t := create_tween()
-	t.tween_property(fist, "position", Vector3(0.06, -0.12, -0.62), 0.09)
+	t.tween_property(fist, "position", Vector3(0.06, -0.12, -0.62), windup)
 	t.tween_callback(_punch_hit)
 	t.tween_property(fist, "position", fist.position, 0.18)
 	t.tween_callback(fist.queue_free)
@@ -307,6 +311,8 @@ func _punch() -> void:
 
 ## Il pugno arriva: il suono e il colpo li fa Character (vale anche per gli NPC).
 func _punch_hit() -> void:
+	if _character.is_staggered():
+		return
 	_character.punch(_camera.global_position, -_camera.global_basis.z)
 
 
@@ -373,6 +379,11 @@ func effects() -> HandsEffects:
 
 func held_item() -> ItemInstance:
 	return _item
+
+
+## Le mani non stanno facendo niente (né un colpo né un lancio né mangiare).
+func idle() -> bool:
+	return _busy <= 0.0
 
 
 func set_busy(seconds: float) -> void:

@@ -80,8 +80,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var cond := mind.agent.condition
 	var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
 	if cond.health < 100.0 or (rel != null and rel.has_tag(Assault.TAG)):
-		lines.append("  salute %.0f%s · coraggio contro di te %.0f (mena da %.0f, scappa sotto %.0f)" % [cond.health,
+		lines.append("  salute %.0f%s · fiato %.0f · coraggio contro di te %.0f (mena da %.0f, scappa sotto %.0f)" % [cond.health,
 			(" · MORTO" if mind.is_dead() else (" · MORIBONDO (%.1f ore)" % mind.dying_hours_left() if mind.is_dying() else (" · A TERRA" if mind.is_knocked_out() else ""))),
+			cond.stamina,
 			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
 			Assault.FIGHT_AT, Assault.FLEE_BELOW])
 

@@ -31,6 +31,12 @@ const BLOOM_MIN := 0.45
 const BLOOM_MAX := 1.3
 const BLOOM_PER_SHOT := 0.22
 const BLOOM_RECOVER := 1.6
+## Guardia (tasto destro con una lama, un attrezzo o a mani nude): dove va l'arma e quanto in fretta.
+const GUARD_OFFSET := Vector3(-0.14, 0.1, 0.06)
+const GUARD_ROLL := 1.1
+const GUARD_SPEED := 12.0
+## Dove sta il pugno alzato a mani nude.
+const GUARD_FIST := Vector3(0.02, -0.1, -0.4)
 
 var _h: PlayerHands
 var rig: Node3D
@@ -42,6 +48,8 @@ var _kick := Vector2.ZERO  # rinculo della camera (x = su, y = di lato), in radi
 var _shake := 0.0
 var _queued := 0.0
 var _bloom := 0.0  # 0..1
+var _guard := 0.0  # 0..1, quanto è alzata la guardia
+var _fist: Node3D  # il pugno alzato a mani nude
 
 
 func _init(hands: PlayerHands) -> void:
@@ -73,6 +81,7 @@ func tick(delta: float) -> void:
 			shoot()
 	_queued = maxf(0.0, _queued - delta)
 	_bloom = maxf(0.0, _bloom - delta * BLOOM_RECOVER)
+	_update_guard(delta, player_locked)
 	_update_rig(delta)
 	_update_camera(delta)
 	_update_overlay()
@@ -245,18 +254,56 @@ func apply_hit(hit: Dictionary, dir: Vector3, damage: float, impulse: float) -> 
 	_h.target_hit.emit(target, damage, _h.item_id)
 
 
+# --- guardia ------------------------------------------------------------------------------------
+## Si para con una lama, un attrezzo o a mani nude, non con un'arma da fuoco o una granata.
+func can_guard() -> bool:
+	var w := _h.weapon
+	if _h.held_item() == null:
+		return true
+	return w != null and not w.is_firearm() and not w.is_thrown()
+
+
+func _update_guard(delta: float, locked: bool) -> void:
+	var ch := _h.character()
+	if ch == null:
+		return
+	var want := can_guard() and not locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_pressed(&"aim") and _h.idle()
+	ch.set_blocking(want)
+	_guard = move_toward(_guard, 1.0 if ch.is_blocking() else 0.0, delta * GUARD_SPEED)
+	var bare := _h.held_item() == null
+	if bare and _guard > 0.01 and _fist == null:
+		_fist = HandsEffects.make_fist()
+		rig.add_child(_fist)
+	if _fist != null:
+		_fist.visible = bare and _guard > 0.01
+		_fist.position = GUARD_FIST + Vector3(0.0, -0.25, 0.1) * (1.0 - _guard)
+
+
+## Ha parato: la guardia trema, di più se il colpo era forte; a tempo, uno scatto.
+func on_blocked(perfect: bool, _attacker: StringName) -> void:
+	shake(0.18 if perfect else 0.1)
+	overlay.hit_marker(perfect)
+
+
 # --- corpo a corpo e lanci ------------------------------------------------------------------------
 ## Un fendente: carica (`windup`), colpisce il primo che sta nell'arco (`sweep_deg`), torna.
+## Costa fiato; senza fiato si carica più piano. Chi guarda vede arrivare il colpo.
 func swing() -> void:
 	var w := _h.weapon
 	var view := _h.view()
-	_h.set_busy(w.fire_interval)
+	var ch := _h.character()
+	var windup := w.windup
+	if ch != null:
+		if not ch.spend_swing(w):
+			windup *= BlockRules.TIRED_WINDUP
+		ch.announce_swing(windup + 0.1)
+	_h.set_busy(w.fire_interval + windup - w.windup)
 	_h.swung.emit(_h.item_id)
 	if view == null:
 		return
 	var rest: Transform3D = view.get_meta(&"posa", view.transform)
 	var t := view.create_tween()
-	t.tween_property(view, "rotation", rest.basis.get_euler() + Vector3(0.5, -0.4, -0.2), w.windup).set_trans(Tween.TRANS_SINE)
+	t.tween_property(view, "rotation", rest.basis.get_euler() + Vector3(0.5, -0.4, -0.2), windup).set_trans(Tween.TRANS_SINE)
 	t.tween_property(view, "rotation", rest.basis.get_euler() + Vector3(-1.1, 0.8, 0.4), 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(_melee_hit)
 	t.tween_property(view, "transform", rest, maxf(0.1, w.fire_interval - w.windup - 0.1) * 0.8).set_trans(Tween.TRANS_SINE)
@@ -264,8 +311,9 @@ func swing() -> void:
 
 func _melee_hit() -> void:
 	var w := _h.weapon
-	if w == null:
-		return
+	var ch := _h.character()
+	if w == null or (ch != null and ch.is_staggered()):
+		return  # parato a tempo: il colpo non arriva
 	var cam := _h.camera()
 	var origin := cam.global_position
 	var forward := -cam.global_basis.z
@@ -321,9 +369,9 @@ func _release() -> void:
 # --- come si sente ----------------------------------------------------------------------------------
 func _update_rig(delta: float) -> void:
 	_sway = _sway.lerp(Vector2.ZERO, clampf(delta * SWAY_RETURN, 0.0, 1.0))
-	var aim_offset := AIM_OFFSET * _aim if _h.firearm != null else Vector3.ZERO
+	var aim_offset := AIM_OFFSET * _aim if _h.firearm != null else GUARD_OFFSET * _guard
 	rig.position = aim_offset + Vector3(_sway.x, _sway.y, 0.0) * (1.0 - _aim * 0.7)
-	rig.rotation = Vector3(_sway.y * 1.5, _sway.x * 1.5, -_sway.x * 2.0)
+	rig.rotation = Vector3(_sway.y * 1.5, _sway.x * 1.5, -_sway.x * 2.0 + GUARD_ROLL * _guard)
 	var view := _h.view()
 	if view != null:
 		# nel cannocchiale l'arma non si vede: c'è il mirino ottico

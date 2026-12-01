@@ -42,7 +42,7 @@ func _spawn() -> void:
 			break
 	_made += 1
 	var z: Zombie = ZOMBIE_SCENE.instantiate()
-	z.character_id = StringName("zombie_%d" % _made)
+	z.character_id = data.body_id(_made)
 	z.data = data
 	z.home = global_position
 	z.roam_radius = radius

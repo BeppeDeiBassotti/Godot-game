@@ -679,6 +679,10 @@ class Item:
 
 
 # Hanno il filo o la punta: un colpo può uccidere (CombatRules.is_lethal); il resto lascia a terra.
+# Quanto para ognuna tenendola davanti (BlockRules); le altre 0,6.
+PARATA = {"coltello": 0.45, "cacciavite": 0.25, "secchio": 0.4, "rastrello": 0.5, "sega": 0.4, "falcetto": 0.45,
+	"martello": 0.5, "chiave_inglese": 0.5, "accetta": 0.65, "roncola": 0.6, "randello": 0.75, "pala": 0.75, "forcone": 0.7,
+	"piccone": 0.65, "machete": 0.72, "katana": 0.85, "spada": 0.9}
 LAME = {"sega", "forcone", "cacciavite", "coltello", "accetta", "roncola", "piccone", "falcetto", "machete", "katana", "spada"}
 
 
@@ -902,6 +906,7 @@ def _weapon_tres(item: Item) -> str:
 		lines.append(f'windup = {float(w.get("windup", 0.12))}')
 		if item.id in LAME:
 			lines.append('edged = true')
+		lines.append(f'block = {float(PARATA.get(item.id, 0.6))}')
 	elif w["kind"] == "lancio":
 		lines += [
 			f'projectile = &"{w["projectile"]}"',
