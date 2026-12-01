@@ -23,6 +23,8 @@ signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringNa
 ## situazione di frasario `mondo_arma_*` e segnaposto (WorldTalk.LINES fa da ripiego).
 ## Un legame tra due abitanti è cambiato: `what` = Bonds.TOGETHER, Bonds.LET_DOWN o &"broke_up".
 signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
+## Il giocatore ha origliato una voce da `speaker_id`.
+signal overheard(memory: Memory, speaker_id: StringName)
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
 
@@ -254,6 +256,15 @@ func _on_broke_up(other_id: StringName, mind: NpcMind) -> void:
 	Bonds.left(other, mind.npc_id, GameClock.time.total_hours)
 	RumorBus.report(RumorBus.make_fact(mind.npc_id, Bonds.VERB_LEFT, other_id, npc_places.get(mind.npc_id, &""), -30.0), [mind.npc_id] as Array[StringName])
 	bond_changed.emit(mind.npc_id, other_id, &"broke_up")
+
+
+## Il giocatore era a portata d'orecchio mentre `speaker_id` raccontava una voce a un
+## altro abitante: ora la sa anche lui (una volta sola per voce).
+func overhear(memory: Memory, speaker_id: StringName) -> void:
+	if player_knowledge == null or player_knowledge.rumors.knows(memory.key()):
+		return
+	player_knowledge.hear(memory.retold(speaker_id, 0.0, rng))
+	overheard.emit(memory, speaker_id)
 
 
 ## id dell'abitante -> età (per Bonds).

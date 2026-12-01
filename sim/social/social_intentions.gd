@@ -297,18 +297,24 @@ static func _bring_what_is_missing(doer: NpcMind, other: NpcMind, now: float, it
 
 ## Due che si mettono a parlare: chi dei due aveva qualcosa da dire all'altro glielo
 ## dice adesso. Restituisce i tipi delle intenzioni realizzate (vuoto = chiacchiere).
-static func meet(a: NpcMind, b: NpcMind, now: float) -> Array[StringName]:
+static func meet(a: NpcMind, b: NpcMind, now: float, spoken: Array = []) -> Array[StringName]:
 	var said: Array[StringName] = []
 	for pair: Array in [[a, b], [b, a]]:
 		var doer: NpcMind = pair[0]
-		var held := doer.intentions.toward((pair[1] as NpcMind).npc_id)
+		var other: NpcMind = pair[1]
+		var held := doer.intentions.toward(other.npc_id)
 		if held == null:
 			continue
-		if held.kind == Intention.BE_WITH or held.kind == Intention.COURT:
-			if invite(doer, pair[1], now, held.kind) != INVITE_LATER:
-				said.append(held.kind)
-		elif SPOKEN.has(held.kind) and carry_out(doer, pair[1], held.kind, now):
-			said.append(held.kind)
+		var kind := held.kind
+		var why := held.reason
+		if kind == Intention.BE_WITH or kind == Intention.COURT:
+			var answer := invite(doer, other, now, kind)
+			if answer != INVITE_LATER:
+				said.append(kind)
+				spoken.append({"who": doer.npc_id, "to": other.npc_id, "kind": kind, "answer": answer, "reason": why})
+		elif SPOKEN.has(kind) and carry_out(doer, other, kind, now):
+			said.append(kind)
+			spoken.append({"who": doer.npc_id, "to": other.npc_id, "kind": kind, "answer": &"", "reason": why})
 	return said
 
 
