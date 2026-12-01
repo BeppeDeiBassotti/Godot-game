@@ -15,6 +15,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Il banco da intaglio di Ernesto non è più glitchato: il piano stava 2 cm sopra i suoi bordi (si vedevano fessure e le gambe attraverso) e il coltellino ci finiva sotto. Il difetto era nel generatore dei modelli (`fix_coplanar` in `tools/modelli/lowpoly.py`): per togliere lo sfarfallio tra due facce sovrapposte doveva alzare la più piccola, ma le credeva tutte grandi uguali e a volte alzava la più grande. Rigenerati tutti i modelli, così il ritocco vale ovunque (PR #85).
 - Un NPC a terra dopo una rissa non si può più "parlare": il mirino dice "E: deruba" e si frugano le sue tasche anche in piedi, senza farsi scoprire; quando si riprende e vede che gli manca qualcosa pensa a chi l'ha steso (PR #85).
 
+### Dialoghi
+- Il mondo entra nelle battute: dopo il saluto ogni abitante dice la cosa più importante che sta succedendo davvero (un fatto di paese di oggi, il suo impegno tra poco, quello che gli hai fatto ieri, la nebbia, l'ora tarda), una volta al giorno, e chi è riservato parla solo se è importante. Reagiscono alle armi che hai addosso: in mano o alla cintura, secondo il fegato e la stima; chi ha paura non ti parla finché non la metti via, in casa loro ti mandano fuori, e resta la voce "gira armato". In F3: "direbbe: …". Piano completo in `docs/schede/11_dialoghi.md` (PR #84).
+
 ### Mondo
 - Sentieri che si salgono a piedi: i tornanti arrivavano al 100% di pendenza e si passava solo saltando; ora nessun tratto supera il 30% (la quota si spalma sui tratti vicini). Il bordo rialzato di strade e sentieri ha una rampetta invisibile e non fa più da gradino, il secondo sentiero del versante ovest si innesta nel primo invece di corrergli accanto a un'altra quota, e lo steccato del pascolo ha un varco dove passa il sentiero. Provato camminando dall'inizio alla cima di ogni sentiero senza saltare (PR #82).
 
@@ -111,6 +114,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Feeling dei comandi: tutti i valori (velocità, scatto e frenata, salto, mouse, camera, velocità del testo nei dialoghi, velocità delle azioni) in un unico file, `data/feeling/giocatore.tres`, da ritoccare dall'editor. Nuovi: frenata più decisa, controllo in aria, salto con tolleranza sul bordo e prima di atterrare, oscillazione della camera camminando, abbassamento all'atterraggio, campo visivo più largo correndo, accovacciarsi più rapido (PR #32).
 
 ### Dialoghi
+- Il borbottio ha 12 sillabe diverse per voce invece di 6: si ripete meno (PR #83).
 - Borbottio alla Animal Crossing mentre compaiono le battute: sillabe senza parole generate al volo, con un timbro diverso per ogni abitante (più basso per i più alti) che sale e accelera quando è di buon umore. Volume "Voci" nel pannello F10 (PR #41).
 - Dialoghi per argomenti con tutti e cinque gli abitanti: botta e risposta con domande che seguono la risposta, tre livelli di sincerità (superficie, mezza verità, verità) secondo fiducia e affetto, argomenti in `data/dialogue/argomenti/<npc>.tres` (PR #26).
 - Gli NPC ricordano cosa ti hanno già detto ("Gliel'ho già detto"), si spazientiscono se insisti e alla fine chiudono; rifiutano, cambiano discorso o mentono vicino ai loro segreti; le domande sospette alzano il sospetto e diventano voci ("il forestiero fa domande sulla miniera") (PR #26).

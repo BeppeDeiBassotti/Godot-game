@@ -209,6 +209,7 @@ func make_context() -> WorldContext:
 	ctx.items = items
 	ctx.animals = animals
 	ctx.player_place = player_place
+	ctx.player = agents.get(AgentState.PLAYER_ID)
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():

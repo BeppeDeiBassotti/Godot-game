@@ -25,6 +25,9 @@ var moods: Dictionary = {}
 ## Il luogo in cui si trova il giocatore (&"" = da nessuna parte / non si sa). Non sta
 ## in npc_places: gli NPC non lo contano come compagnia per chiacchierare da soli.
 var player_place: StringName = &""
+## Il giocatore (inventario, cosa ha in mano e alla cintura): chi gli parla vede se è
+## armato (ArmedRules). Null nei test che non ne hanno bisogno.
+var player: AgentState
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).

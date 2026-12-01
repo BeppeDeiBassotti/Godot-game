@@ -65,6 +65,8 @@ var asked_life_goal: bool = false
 var pending_ask: StringName = &""
 ## L'ora (ore di gioco totali) della serata a cui l'NPC ha appena invitato il giocatore, o -1.
 var pending_invite: float = -1.0
+## Come ha preso l'arma che il giocatore ha addosso (ArmedRules.Stance), o -1.
+var armed_stance: int = -1
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
 var _just_lied := false
 var _used: Array[StringName] = []
@@ -87,11 +89,22 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.busy = opening[1] == &"occupato"
 	s.remember(&"talked_to", 0.0)
 	if not s.busy:
-		# quello che aveva in mente per il giocatore lo dice subito, dopo il saluto
-		var in_mind := IntentTalk.opening(s, ctx, rng)
-		if in_mind != "":
-			s.npc_line = "%s %s" % [s.npc_line, in_mind]
+		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
+		var armed := WorldTalk.armed_opening(s, ctx, rng)
+		if armed != "":
+			s.npc_line = armed
+		if not s.over:
+			# quello che aveva in mente per il giocatore lo dice subito, dopo il saluto;
+			# se non aveva niente, commenta quello che sta succedendo (WorldTalk)
+			var in_mind := IntentTalk.opening(s, ctx, rng)
+			if in_mind == "":
+				in_mind = WorldTalk.opening(s, ctx, rng)
+			if in_mind != "":
+				s.npc_line = "%s %s" % [s.npc_line, in_mind]
 	ReactionRules.after(p_mind, AgentState.PLAYER_ID, before, ctx.total_hours())
+	if s.armed_stance >= 0:
+		var afraid := s.armed_stance == ArmedRules.Stance.AFRAID
+		ReactionRules.react(p_mind, Reaction.Kind.ALARM if afraid else Reaction.Kind.TRUST_DOWN, AgentState.PLAYER_ID, ctx.total_hours())
 	return s
 
 

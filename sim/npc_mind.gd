@@ -129,6 +129,8 @@ var recent_lines: Array[StringName] = []
 ## Cosa ha già detto al giocatore, per argomento (vedi DialogueTopic):
 ## topic_id -> {"level": 0..3, "asks": volte che è stato chiesto, "lied": bool}
 var topic_progress: Dictionary = {}
+## Fatti del mondo già detti al giocatore (WorldTalk): chiave del fatto -> giorno.
+var told_player: Dictionary = {}
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non

@@ -12,7 +12,7 @@ const SYLLABLE_SECONDS := 0.075
 ## Una sillaba ogni tanti caratteri che compaiono.
 const CHARS_PER_SYLLABLE := 3
 ## Quante sillabe diverse si preparano per ogni voce.
-const BANK_SIZE := 6
+const BANK_SIZE := 12
 
 ## Altezza di base (Hz) e moltiplicatore di velocità.
 var pitch: float = 220.0
