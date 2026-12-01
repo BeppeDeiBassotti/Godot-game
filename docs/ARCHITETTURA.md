@@ -109,6 +109,8 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Un NPC cambia luogo | `WorldState.set_npc_place()`, col luogo ricavato dalla posizione (R9) |
 | Un NPC reagisce a qualcosa (nuvoletta e faccia) | `ReactionRules.react()` (o `after()` / `watch()`), che sceglie anche cosa mostrare |
 | Il carattere di un NPC cambia | `CharacterDrift.update()` (una volta al giorno, dentro il `tick`) |
+| Un bisogno del corpo arriva a zero (fame, sete, vescica) | `NeedRules.hardship()` (da `AgentState.decay_needs()`, per giocatore e abitanti) |
+| Il giocatore usa un mobile per un bisogno (letto, rubinetto, gabinetto) | `UsableFixture.interact()` (`world/mobile_uso.gd`) → `WorldState.player_doing` = la stessa `NpcAction` degli abitanti, applicata da `NeedRules.step()` |
 | Il tempo scorre | `GameClock` |
 
 Perché: quando arriverà la percezione (milestone 3), basterà agganciarla a queste porte per sapere *chi ha visto cosa*. Se un oggetto si sposta con `items.append()` diretto, il furto non verrà mai notato. Mai modificare `inventory.items` o `mind.memory` dall'esterno.

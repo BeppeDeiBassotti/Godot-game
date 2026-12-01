@@ -78,3 +78,31 @@ func test_calm_people_block_more_than_hotheads() -> void:
 	hot.impulsivity = 95.0
 	assert_true(BlockRules.npc_block_chance(calm, 100.0) > BlockRules.npc_block_chance(hot, 100.0), "chi è posato para di più")
 	assert_true(BlockRules.npc_block_chance(calm, 1.0) < BlockRules.npc_block_chance(calm, 100.0), "senza fiato meno")
+
+
+func test_quick_click_is_not_charged() -> void:
+	var w := WeaponData.for_item(&"katana")
+	assert_eq(BlockRules.charge_of(w, 0.1, BlockRules.STAMINA_MAX), 0.0)
+
+
+func test_holding_charges_up_to_full() -> void:
+	var w := WeaponData.for_item(&"katana")
+	var half := BlockRules.charge_of(w, BlockRules.CHARGE_MIN + BlockRules.charge_time(w) / 2.0, BlockRules.STAMINA_MAX)
+	assert_almost(half, 0.5, 0.01)
+	assert_eq(BlockRules.charge_of(w, 10.0, BlockRules.STAMINA_MAX), 1.0)
+	assert_almost(BlockRules.charged_damage(10.0, 1.0), 10.0 * (1.0 + BlockRules.CHARGE_DAMAGE))
+	assert_true(BlockRules.charged_cost(w, 1.0) > BlockRules.swing_cost(w), "un colpo caricato costa più fiato")
+
+
+func test_heavy_weapons_charge_slower() -> void:
+	var light := WeaponData.for_item(&"coltello")
+	var heavy := WeaponData.for_item(&"accetta")
+	if light == null or heavy == null or light.windup >= heavy.windup:
+		return
+	assert_true(BlockRules.charge_time(heavy) > BlockRules.charge_time(light))
+
+
+func test_no_breath_no_charge() -> void:
+	var w := WeaponData.for_item(&"katana")
+	assert_eq(BlockRules.charge_of(w, 10.0, BlockRules.swing_cost(w)), 0.0, "col fiato di un colpo solo non si carica")
+	assert_true(BlockRules.charge_of(w, 10.0, BlockRules.swing_cost(w) * 1.6) < 1.0)

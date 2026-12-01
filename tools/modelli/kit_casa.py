@@ -91,6 +91,9 @@ class House:
 		self.cellar: dict = {}
 		# contenitori apribili: {"kind", "pos" (x, y, z), "rot" (radianti attorno a Y)}
 		self.contenitori: list[dict] = []
+		# mobili che si usano col tasto E (world/mobile_uso.gd): {"activity", "alt"?,
+		# "name", "pos" (x, y, z), "size" (larghezza, altezza, profondità)}
+		self.mobili: list[dict] = []
 		# stufa a legna (x, z) da accendere (world/stufa.gd), se c'è
 		self.stufa: tuple | None = None
 		W, D, t = st.width, st.depth, st.wall_t

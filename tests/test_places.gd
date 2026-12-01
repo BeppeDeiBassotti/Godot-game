@@ -15,9 +15,9 @@ const HOMES := {
 static func village() -> Dictionary:
 	var list: Array[PlaceInfo] = [
 		PlaceInfo.create(&"piazzetta", Vector3(0, 0, 2.8), [&"acqua"]),
-		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"spesa"], 7.0, 24.0),
+		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"spesa", &"bagno"], 7.0, 24.0),
 		PlaceInfo.create(&"chiesa", Vector3(-13.7, 0, -15.2)),
-		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3)),
+		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3), [&"bagno"]),
 		PlaceInfo.create(&"prato_capre", Vector3(21.5, 0, -12.8)),
 		PlaceInfo.create(&"fermata", Vector3(2.6, 0, 37.2)),
 		PlaceInfo.create(&"bosco", Vector3(-29.7, 0, -26.8)),
@@ -25,7 +25,7 @@ static func village() -> Dictionary:
 	]
 	for owner: StringName in HOMES:
 		var pos: Array = HOMES[owner]
-		list.append(PlaceInfo.create(StringName("casa_" + owner), pos[0], [&"acqua", &"casa"], 0.0, 24.0, owner))
+		list.append(PlaceInfo.create(StringName("casa_" + owner), pos[0], [&"acqua", &"casa", &"bagno"], 0.0, 24.0, owner))
 		list.append(PlaceInfo.create(StringName("letto_" + owner), pos[1], [&"letto"], 0.0, 24.0, owner))
 	var d := {}
 	for p in list:

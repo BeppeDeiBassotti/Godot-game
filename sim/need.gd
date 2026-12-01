@@ -13,10 +13,15 @@ extends Resource
 
 
 func decay(delta_hours: float, personality: Personality = null) -> void:
+	value = clampf(value - decay_rate(personality) * delta_hours, 0.0, 100.0)
+
+
+## Punti persi per ora, col carattere che li accelera o rallenta.
+func decay_rate(personality: Personality = null) -> float:
 	var mult := 1.0
 	if personality != null and personality_axis != &"":
 		mult = personality.decay_multiplier(personality_axis)
-	value = clampf(value - decay_per_hour * mult * delta_hours, 0.0, 100.0)
+	return decay_per_hour * mult
 
 
 func satisfy(amount: float) -> void:

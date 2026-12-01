@@ -72,7 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"inventory"):
 		toggle()
 		get_viewport().set_input_as_handled()
-	elif is_open and event.is_action_pressed(&"ui_cancel"):
+	elif is_open and (event.is_action_pressed(&"ui_cancel") or (_container != null and event.is_action_pressed(&"interact"))):
+		# un contenitore o le tasche di qualcuno si aprono con E: con E si richiudono
 		close()
 		get_viewport().set_input_as_handled()
 	elif is_open and event is InputEventKey and event.is_pressed() and not event.is_echo():

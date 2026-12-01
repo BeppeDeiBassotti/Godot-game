@@ -111,9 +111,18 @@ func _process(delta: float) -> void:
 		if _dead_left < 0.0:
 			# TODO(milestone 5): la morte è permanente? Per ora ci si risveglia, malconci.
 			var killed := cond.killed_by != &""
+			var starved := cond.cause_of_death == NeedRules.CAUSE_STARVED
 			cond.revive(40.0)
+			# chi si risveglia non deve ricadere subito: fame e sete almeno a metà strada
+			for id: StringName in [&"fame", &"sete"]:
+				var need: Need = player.agent.needs.get(id)
+				if need != null:
+					need.value = maxf(need.value, 40.0)
 			player.lock_controls(&"morte", false)
-			_say("Ti risvegli dolorante, coperto di sangue secco. Ti è andata bene." if killed else "Ti risvegli dolorante. Forse non era un fungo buono.")
+			if starved:
+				_say("Ti risvegli a terra, debole. Qualcuno ti ha lasciato un tozzo di pane e un po' d'acqua.")
+			else:
+				_say("Ti risvegli dolorante, coperto di sangue secco. Ti è andata bene." if killed else "Ti risvegli dolorante. Forse non era un fungo buono.")
 	if _message_left > 0.0:
 		_message_left -= delta
 		_message.visible = _message_left > 0.0

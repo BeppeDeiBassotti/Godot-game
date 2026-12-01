@@ -3,9 +3,11 @@ extends Node3D
 ## Le mani del giocatore in prima persona: mostrano davanti alla camera l'oggetto
 ## equipaggiato (Character.equipped) e lo usano.
 ##   E                  raccoglie (Character.pick_up); se le mani sono vuote, lo impugna
-##   1–6                prende in mano l'oggetto di quel posto della barra rapida (di nuovo: mani vuote)
-##   rotellina / Q      passa all'oggetto successivo della barra rapida (o alle mani vuote)
-##   clic sinistro      usa: spara (tenendo premuto, a raffica con l'AK-47), colpisce,
+##   1–6                prende in mano l'oggetto di quel posto della barra rapida (di nuovo: mani vuote);
+##                      un posto vuoto si sceglie lo stesso (mani vuote)
+##   rotellina / Q      passa al posto successivo della barra rapida, vuoti compresi
+##   clic sinistro      usa: spara (tenendo premuto, a raffica con l'AK-47), colpisce
+##                      (con un'arma bianca, tenendo premuto si carica un colpo più forte),
 ##                      lancia la granata o mangia; a mani vuote tira un pugno
 ##   clic destro        mira (con il fucile da cecchino, nel cannocchiale)
 ##   R                  ricarica, prendendo una scatola di munizioni dall'inventario se serve
@@ -31,6 +33,9 @@ signal dry_fired(item_id: StringName)
 ## Comincia una ricarica.
 @warning_ignore("unused_signal")
 signal reloading(item_id: StringName)
+## Il caricatore pieno si incastra a metà ricarica (il "ciak").
+@warning_ignore("unused_signal")
+signal magazine_in(item_id: StringName)
 ## Una granata lanciata.
 @warning_ignore("unused_signal")
 signal thrown(item_id: StringName)
@@ -41,11 +46,20 @@ signal hud_changed
 var poses := {
 	&"cibo": Transform3D(Basis.from_euler(Vector3(0.2, 0.4, 0.0)), Vector3(0.22, -0.2, -0.45)),
 	&"munizioni": Transform3D(Basis.from_euler(Vector3(0.2, 0.4, 0.0)), Vector3(0.22, -0.22, -0.45)),
-	&"attrezzo": Transform3D(Basis.from_euler(Vector3(-0.9, 0.15, -0.25)), Vector3(0.3, -0.32, -0.5)),
-	&"arma_bianca": Transform3D(Basis.from_euler(Vector3(-0.9, 0.15, -0.25)), Vector3(0.3, -0.32, -0.5)),
+	# lame e attrezzi (manico lungo +Y, filo verso +X): il manico va avanti e in su verso il
+	# centro, il filo guarda a sinistra (dove va il fendente), così si vede il fianco della lama
+	&"attrezzo": Transform3D(_axes(Vector3(-0.3, 0.85, -0.45), Vector3(-1.0, 0.0, 0.0)), Vector3(0.3, -0.34, -0.46)),
+	&"arma_bianca": Transform3D(_axes(Vector3(-0.3, 0.85, -0.45), Vector3(-1.0, 0.0, 0.0)), Vector3(0.3, -0.34, -0.46)),
 	&"arma_da_fuoco": Transform3D(Basis(), Vector3(0.16, -0.17, -0.38)),
 	&"esplosivo": Transform3D(Basis.from_euler(Vector3(0.1, 0.3, 0.0)), Vector3(0.2, -0.2, -0.42)),
 }
+## Una rotazione dai due assi del modello: dove va il manico (+Y) e dove va il filo (+X).
+static func _axes(up: Vector3, edge: Vector3) -> Basis:
+	var y := up.normalized()
+	var x := (edge - y * edge.dot(y)).normalized()
+	return Basis(x, y, x.cross(y))
+
+
 ## Fin dove (+Z, verso chi guarda) può arrivare il calcio di un'arma lunga in mano.
 const LONG_GUN_BACK := 0.12
 ## Posa dell'oggetto nella mano secondaria (a sinistra).
@@ -178,28 +192,25 @@ func clear() -> void:
 	_refresh_hud()
 
 
-## Passa all'oggetto successivo (step = 1) o precedente (−1) della barra rapida;
-## dopo l'ultimo ci sono le mani vuote. I posti vuoti si saltano.
+## Passa al posto successivo (step = 1) o precedente (−1) della barra rapida, anche
+## ai posti vuoti: un posto vuoto vuol dire mani vuote.
 func cycle(step: int) -> void:
 	if _character == null or _busy > 0.0 or _character.agent == null:
 		return
-	var choices: Array = [null]
-	for i in Hotbar.SIZE:
-		var it := _character.agent.hotbar.item_at(i)
-		if it != null:
-			choices.append(it)
-	var i := choices.find(_character.equipped)
-	if i < 0:
-		i = 0
-	_character.equip(choices[posmod(i + step, choices.size())])
+	select_hotbar(_character.agent.hotbar.step_from(step), false)
 
 
-## Tasto 1–6: in mano l'oggetto di quel posto della barra; se ce l'hai già, mani vuote.
-func select_hotbar(index: int) -> void:
+## Tasto 1–6: in mano l'oggetto di quel posto della barra; un posto vuoto si sceglie
+## lo stesso (mani vuote). Di nuovo sullo stesso oggetto: lo si mette via.
+func select_hotbar(index: int, toggle := true) -> void:
 	if _character == null or _busy > 0.0 or _character.agent == null:
 		return
-	var it := _character.agent.hotbar.item_at(index)
-	_character.equip(null if it == null or it == _character.equipped else it)
+	var bar := _character.agent.hotbar
+	var held := _character.equipped if toggle else null
+	var it := bar.choose(index, held)
+	if it != _character.equipped:
+		_character.equip(it)
+	_refresh_hud()
 
 
 ## Colpi di un'arma da fuoco ("7 / 16"), o "" se non è un'arma o non è mai stata impugnata.
@@ -217,6 +228,8 @@ func ammo_boxes() -> int:
 
 
 func _on_equipped_changed(item: ItemInstance) -> void:
+	if _character != null and _character.agent != null:
+		_character.agent.hotbar.note_held(item)
 	var path := _scene_path(item)
 	if path == "":
 		clear()
@@ -273,7 +286,7 @@ static func _category_of(def: ItemDefinition) -> StringName:
 
 # --- usare ---------------------------------------------------------------------------------
 func use() -> void:
-	if _busy > 0.0 or (_character != null and (_character.is_blocking() or _character.is_staggered())):
+	if _busy > 0.0 or _weapons.melee.is_charging() or (_character != null and (_character.is_blocking() or _character.is_staggered())):
 		return
 	if _scene == null:
 		_punch()
@@ -283,7 +296,7 @@ func use() -> void:
 	elif weapon != null and weapon.is_thrown():
 		_weapons.throw()
 	elif weapon != null:
-		_weapons.swing()
+		_weapons.melee.begin_charge()  # il colpo parte al rilascio: tenendo premuto si carica
 	elif category == &"cibo":
 		_eat()
 
@@ -326,9 +339,11 @@ func _eat() -> void:
 
 func _finish_eating() -> void:
 	item_used.emit(item_id)
-	# TODO(milestone 3): il cibo riduce la fame del giocatore (quando il giocatore avrà dei bisogni).
 	var item := _item
 	if _character != null and _character.agent != null:
+		# il cibo sazia (e prima o poi bisognerà andare in bagno): sim/needs/need_rules.gd
+		if item != null:
+			NeedRules.eat(_character.agent, item.definition)
 		# funghi velenosi e simili: l'effetto sta nei dati (data/natura/*.tres)
 		FoodEffects.eat(_character.agent.condition, item_id, _character.game_hour())
 	if _character != null and item != null:

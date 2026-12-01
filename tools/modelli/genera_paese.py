@@ -47,7 +47,7 @@ LAYOUT = [
 # Luoghi dentro le case: (place_id, edificio, punto dell'edificio, tag, apertura, chiusura)
 # All'osteria si beve gratis e si fa la spesa (la piccola bottega di Rosa al bancone).
 LUOGHI_CASE = [
-	("osteria", "osteria", "bancone", ["acqua", "spesa"], 7.0, 24.0),
+	("osteria", "osteria", "bancone", ["acqua", "spesa", "bagno"], 7.0, 24.0),
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
 ]
@@ -376,6 +376,33 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)\n"
 				f'shape = SubResource("{sid}")'
 			)
+		# mobili da usare col tasto E: letto, rubinetto, gabinetto (world/mobile_uso.gd)
+		for k, mob in enumerate(house.mobili):
+			mx, my, mz = mob["pos"]
+			dx, dz = rot_y(th, mx, mz)
+			w, h, d = mob["size"]
+			sid = f"forma_mobile_{w:.2f}_{h:.2f}_{d:.2f}".replace(".", "_")
+			if not any(f'id="{sid}"' in sub for sub in sc.subs):
+				sc.subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\nsize = Vector3({w:.3f}, {h:.3f}, {d:.3f})\n')
+			mid = f"{mob['name'].lower()}_{name}" + (f"_{k}" if k else "")
+			lines = [
+				f'[node name="{mid}" type="StaticBody3D" parent="Navigazione/Contenitori"]',
+				f"transform = {tr(x + dx, my, z + dz, th)}",
+				"collision_layer = 4",  # lo strato degli oggetti: non ferma chi cammina e non entra nella navmesh
+				"collision_mask = 0",
+				f'script = ExtResource("{sc.res("res://world/mobile_uso.gd", "Script")}")',
+				f'display_name = "{mob["name"]}"',
+				f'activity = ExtResource("{sc.res("res://data/attivita/" + mob["activity"] + ".tres", "Resource")}")',
+				f'owner_id = &"{ABITANTI.get(name, "")}"',
+			]
+			if mob.get("alt"):
+				lines.append(f'alt_activity = ExtResource("{sc.res("res://data/attivita/" + mob["alt"] + ".tres", "Resource")}")')
+			sc.node("\n".join(lines))
+			sc.node(
+				f'[node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/{mid}"]\n'
+				f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {h / 2:.3f}, 0)\n"
+				f'shape = SubResource("{sid}")'
+			)
 		# vetri che brillano da fuori quando la casa ha la luce accesa (Household.lights_on)
 		if name in LUCI:
 			sc.node(
@@ -467,7 +494,7 @@ def main() -> None:
 	for owner, building in CASE_NPC:
 		punti = where[building][3]
 		x, y, z = world(building, punti["acqua"])
-		sc.place(building, x, y, z, ["acqua", "casa"], owner=owner)
+		sc.place(building, x, y, z, ["acqua", "casa", "bagno"], owner=owner)
 		x, y, z = world(building, punti["letto"])
 		sc.place(f"letto_{owner}", x, y, z, ["letto"], owner=owner)
 		sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
@@ -475,7 +502,7 @@ def main() -> None:
 		sc.house_light(f"Luce_{owner}", building, x, y + 2.2, z)
 	ow = genera_case.casa_ottavio()[0].st.width
 	x, y, z = world("casa_ottavio", (-ow / 2 - 3.75, 0.0, 4.8))
-	sc.place("stalla", x, y, z, [])
+	sc.place("stalla", x, y, z, ["bagno"])  # c'è la latrina di Ottavio
 	# pascolo delle capre di Ottavio, oltre la stalla
 	x, y, z = world("casa_ottavio", (-ow / 2 - 10.0, 0.0, 10.0))
 	sc.place("prato_capre", x, ground(x, z), z, [])
