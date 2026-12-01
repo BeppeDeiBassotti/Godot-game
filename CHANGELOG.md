@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
-- Le domande nuove hanno la voce di chi risponde: dove sta qualcuno, che rapporto c'è tra due, cosa pensa di un posto, se una voce è vera, gli oggetti mostrati, il tono che scegli (scherzo, gentile, diretto) e come chiude il discorso. Cinque versioni per ognuna delle 49 situazioni: Ernesto secco e piemontese, Rosa che chiama tutti "tesoro", Don Livio col Lei e il latino, Giulia con le sue parole da città, Ottavio a monosillabi (PR #NN).
+- Le domande nuove hanno la voce di chi risponde: dove sta qualcuno, che rapporto c'è tra due, cosa pensa di un posto, se una voce è vera, gli oggetti mostrati, il tono che scegli (scherzo, gentile, diretto) e come chiude il discorso. Cinque versioni per ognuna delle 49 situazioni: Ernesto secco e piemontese, Rosa che chiama tutti "tesoro", Don Livio col Lei e il latino, Giulia con le sue parole da città, Ottavio a monosillabi (PR #95).
 - Gli abitanti si sentono parlare: quando due chiacchierano le battute si leggono sopra le teste, e sono quello che si dicono davvero. Il saluto cambia se sono amici, in rotta, in coppia o se uno ha una cotta; poi il grazie, la sfuriata, la pace o l'invito che uno aveva in mente, le voci che si passano con la reazione di chi ascolta, e due parole sul tempo se non c'è altro. Se sei a pochi passi origli: la voce la impari anche tu ("Hai sentito: …") (PR #93).
 
 ### IA NPC
