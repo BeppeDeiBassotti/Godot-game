@@ -3,7 +3,9 @@ extends CanvasLayer
 ## Finestra di dialogo con un NPC, in stile gioco di ruolo: il giocatore si
 ## ferma e guarda l'NPC, in basso compaiono il nome, la battuta dell'NPC e le
 ## righe numerate (argomenti, chiacchiere, opinioni, voci). Si sceglie col
-## mouse o coi tasti 1–9; Esc chiude.
+## mouse o coi tasti 1–9; Esc chiude. Quando la conversazione lo permette
+## (DialogueSession.can_type()) sotto le righe c'è un campo per rispondere con
+## parole proprie: T o un clic per scriverci, Invio per dire, Esc per lasciar stare.
 ##
 ## Qui c'è solo la presentazione: la conversazione è DialogueSession (sim/);
 ## le chiacchiere e le voci inventabili sono in data/dialogue/scelte_base.tres,
@@ -11,6 +13,8 @@ extends CanvasLayer
 
 const SCENE_PATH := "res://ui/dialogue_box.tscn"
 const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
+## Il mini-modello che capisce le frasi scritte (tools/frasi/addestra.py lo rigenera).
+const PHRASE_MODEL: PhraseModel = preload("res://data/dialogue/modello_frasi.tres")
 ## Caratteri al secondo con cui compare la battuta dell'NPC (valore in data/feeling/giocatore.tres).
 var type_speed: float = 90.0
 ## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
@@ -29,6 +33,9 @@ var _babble_wait := 0.0
 var _babble_rng := RandomNumberGenerator.new()
 var _babble_player: AudioStreamPlayer
 var _choices_tween: Tween
+## Il campo per scrivere la risposta, e come è stata capita l'ultima frase scritta.
+var _answer_edit: LineEdit
+var _understood := ""
 ## Grandezza del testo delle risposte e quanto ci mettono a comparire.
 const CHOICE_FONT_SIZE := 14
 const CHOICES_FADE_SECONDS := 0.15
@@ -59,6 +66,14 @@ func _ready() -> void:
 	_babble_player.bus = &"Voci" if AudioServer.get_bus_index(&"Voci") >= 0 else &"Master"
 	_babble_player.volume_db = -8.0
 	add_child(_babble_player)
+	_answer_edit = LineEdit.new()
+	_answer_edit.placeholder_text = "T: scrivi con parole tue (per esempio: dov'è Rosa?  ·  l'ho trovato in piazza ieri sera)"
+	_answer_edit.max_length = 120
+	_answer_edit.context_menu_enabled = false
+	_answer_edit.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
+	_answer_edit.text_submitted.connect(_on_answer_written)
+	_answer_edit.visible = false
+	choices_box.add_sibling(_answer_edit)
 
 
 func is_open() -> bool:
@@ -76,6 +91,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	var mind: NpcMind = npc.mind
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge)
 	session.at_door = at_door
+	session.reader = ModelReader.new(PHRASE_MODEL)
 	session.player_inventory = p_player.get(&"inventory") as Inventory
 	_learned_shown = 0
 	_report_facts()
@@ -92,6 +108,8 @@ func close() -> void:
 	if not is_open():
 		return
 	session = null
+	_answer_edit.release_focus()
+	_answer_edit.visible = false
 	root.visible = false
 	if is_instance_valid(npc):
 		npc.end_conversation()
@@ -122,6 +140,25 @@ func choose(index: int) -> void:
 		_show_choices()  # si è solo passati a un altro elenco
 
 
+## Il giocatore ha scritto la risposta e ha premuto Invio.
+func _on_answer_written(text: String) -> void:
+	_answer_edit.release_focus()
+	if not is_open() or _typing or not session.can_type():
+		return
+	var asked_entry := session.entry_answer
+	if not session.say_text(text, WorldState.make_context(), WorldState.rng):
+		return
+	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
+		npc.door_answered(session.entry_answer == VisitRules.Answer.LET_IN)
+	_answer_edit.clear()
+	var claim := session.last_claim
+	_understood = ""
+	if claim != null:
+		_understood = "Ha capito: %s" % claim.summary(session.names) if not claim.is_empty() else "Non ha capito la frase"
+	_report_facts()
+	_show_line()
+
+
 func _process(delta: float) -> void:
 	if not is_open():
 		return
@@ -142,12 +179,22 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_open():
 		return
+	if _answer_edit.has_focus():
+		# sta scrivendo: i tasti vanno al campo; Esc lo lascia senza chiudere il dialogo
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_answer_edit.release_focus()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_T and _answer_edit.visible and not _typing:
+		get_viewport().set_input_as_handled()
+		_answer_edit.grab_focus()
 		return
 	var n := -1
 	if key.keycode >= KEY_1 and key.keycode <= KEY_9:
@@ -177,6 +224,7 @@ func _show_line() -> void:
 	line_label.text = "«%s»" % session.npc_line
 	line_label.visible_characters = 0
 	_typing = true
+	_answer_edit.release_focus()
 	_show_choices()
 	_set_choices_shown(false)
 	hint_label.text = "Spazio: salta"
@@ -197,6 +245,7 @@ func _set_choices_shown(shown: bool) -> void:
 		_choices_tween = null
 	for c: Control in choices_box.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_STOP if shown else Control.MOUSE_FILTER_IGNORE
+	_answer_edit.visible = shown and session != null and session.can_type()
 	if shown:
 		_choices_tween = create_tween()
 		_choices_tween.tween_property(choices_box, "modulate:a", 1.0, CHOICES_FADE_SECONDS)
@@ -229,11 +278,17 @@ func _show_choices() -> void:
 		choices_box.add_child(b)
 	if not _typing:
 		choices_box.modulate.a = 1.0
+		_answer_edit.visible = session.can_type()
 		_update_hint()
 
 
 func _update_hint() -> void:
 	var hint := "1–%d o clic: rispondi · Esc: chiudi" % choices_box.get_child_count()
+	if _answer_edit.visible:
+		hint = "T: scrivi · " + hint
+	if _understood != "":
+		hint = "%s  ·  %s" % [_understood, hint]
+		_understood = ""
 	if session.learned.size() > _learned_shown:
 		_learned_shown = session.learned.size()
 		hint = "Hai scoperto qualcosa di nuovo  ·  " + hint
@@ -285,5 +340,7 @@ func _report_facts() -> void:
 func _names() -> Dictionary:
 	var names := {}
 	for mind: NpcMind in WorldState.minds.values():
-		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
+		# il nome di battesimo; "Don Livio" resta intero
+		var first := mind.display_name.get_slice(" ", 0)
+		names[mind.npc_id] = mind.display_name.get_slice(" ", 0) + " " + mind.display_name.get_slice(" ", 1) if first == "Don" else first
 	return names

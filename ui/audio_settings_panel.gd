@@ -89,14 +89,14 @@ const KEYS := [
 		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
 	["Case e persone", [
 		["F", "chiudere o aprire a chiave, scassinare, forzare"], ["B", "bussare a una porta"],
-		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"]]],
+		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"], ["T nel dialogo", "scrivere con parole tue invece di scegliere una riga"]]],
 	["Inventario (Tab)", [
 		["Trascina", "spostare un oggetto: mani, schiena, barra, zaino, contenitore; fuori dalla finestra = posarlo"],
 		["Doppio clic", "prendere in mano"], ["Maiusc + clic", "spostarlo al volo (dal contenitore e viceversa, o nella barra)"],
 		["Clic destro", "menu: in mano, mangia, barra, esamina, posa"], ["1 – 6 sopra un oggetto", "metterlo in quel posto della barra"],
 		["Esamina", "vista 3D: trascina per girare, tasto destro per spostare, rotellina per lo zoom"]]],
 	["Altro", [
-		["Tab", "inventario"], ["F10", "impostazioni e questo elenco"],
+		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["F10", "impostazioni e questo elenco"],
 		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "menu di pausa (riprendi, audio, mouse, comandi, schermo intero, ricomincia, esci) o chiudere una finestra"],
 		["E su un contenitore aperto", "richiuderlo (anche le tasche di qualcuno)"]]],
 ]

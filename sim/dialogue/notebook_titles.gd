@@ -1,0 +1,51 @@
+class_name NotebookTitles
+extends RefCounted
+## I titoli leggibili dei fatti degli argomenti (data/dialogue/argomenti/), per il
+## taccuino: Notebook.title() li riceve come `titles`. Dicono solo quello che il
+## giocatore ha sentito, nelle parole di chi l'ha detto, senza aggiungere storia.
+## I fatti che nascono dal gioco (oggetto_*, mostrato_*, prova_*) si intitolano da soli.
+## Un fatto nuovo in un argomento vuole il suo titolo qui (lo controlla test_notebook_titles.gd).
+## TODO(milestone 3): quando la storia della miniera è decisa, rivedere i titoli insieme agli argomenti.
+
+const TITLES := {
+	&"conosce_paese": "Chi abita a Pianvecchio",
+	&"incidente_74": "L'incidente in miniera del '74",
+	&"puntelli_74": "I puntelli della galleria, nel '74",
+	&"qualcuno_colpa_74": "Qualcuno si porta dietro una colpa per il '74",
+	&"settimo_moretti": "Il settimo della squadra, Pietro Moretti, non è risalito",
+	&"lampada_moretti": "Una lampada da minatore con il nome di Moretti",
+	&"miniera_turistica": "Una società di Torino vuole riaprire la miniera per i turisti",
+	# Ernesto
+	&"ernesto_minatore": "Ernesto lavorava in miniera",
+	&"ernesto_visto_notte": "Ernesto esce di notte",
+	&"ernesto_caposquadra_voce": "Si dice che nel '74 il caposquadra fosse Ernesto",
+	&"ernesto_caposquadra": "Ernesto era il caposquadra, nel '74",
+	&"ernesto_dice_di_riposo": "Ernesto dice che il giorno dell'incidente era di riposo",
+	&"ernesto_sapeva_puntelli": "Ernesto aveva segnalato i puntelli tre giorni prima",
+	&"ernesto_fiori_miniera": "Ernesto porta fiori alla galleria ogni giovedì",
+	&"ernesto_dice_passeggiata": "Ernesto dice che la sera va a fare due passi",
+	# Rosa
+	&"rosa_conti": "I conti dell'osteria",
+	&"rosa_vende": "Rosa vuole vendere l'osteria",
+	&"rosa_dice_non_vende": "Rosa dice che l'osteria non la vende",
+	&"rosa_legge_posta": "Rosa sbircia la posta del paese",
+	&"rosa_apre_posta": "Rosa apre le lettere col vapore e le richiude",
+	&"rosa_dice_posta_sacra": "Rosa dice che la posta è sacra",
+	&"rosa_paura_posta": "Rosa ha paura di qualcosa che arriva per posta",
+	# Don Livio
+	&"campana_non_livio": "La campana di notte non la suona Don Livio",
+	&"campana_non_miracolo": "La campana non suona per miracolo",
+	&"qualcuno_sale_campanile": "Qualcuno sale sul campanile di notte",
+	&"livio_senza_fede": "Don Livio non crede più",
+	&"livio_dice_fede": "Don Livio dice di credere ogni giorno di più",
+	# Giulia
+	&"giulia_senza_lavoro": "Giulia ha perso il lavoro a Milano",
+	&"giulia_dice_promossa": "Giulia dice che l'hanno promossa",
+	&"giulia_nonno_miniera": "Il nonno di Giulia è morto in miniera nel '74",
+	&"giulia_indaga": "Giulia vuole sapere com'è andata davvero",
+	# Ottavio
+	&"ginevra_parla": "Ottavio dice che Ginevra gli parla",
+	&"ottavio_trovato_qualcosa": "Ottavio ha trovato qualcosa in miniera",
+	&"ottavio_lampada": "Ottavio tiene una lampada nascosta nel fieno",
+	&"ottavio_dice_niente": "Ottavio dice che in miniera ci sono solo sassi",
+}

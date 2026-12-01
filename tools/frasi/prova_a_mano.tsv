@@ -1,0 +1,158 @@
+trovato	neutro	L'ho trovata dietro la chiesa ieri sera
+trovato	neutro	era per terra vicino alla fontana, giuro
+trovato	neutro	stava in mezzo alla strada e l'ho tirata su
+trovato	neutro	boh l'ho trovato in giro stamattina
+trovato	neutro	qualcuno deve averla persa in piazza
+trovato	cortese	guardi, era lì per terra davanti all'osteria
+trovato	neutro	ci sono inciampato sopra sul sentiero
+trovato	neutro	raccolta da terra due giorni fa
+ricevuto	neutro	me l'ha data Rosa ieri
+ricevuto	neutro	è un regalo di Ernesto
+ricevuto	neutro	Giulia me l'ha prestata stamattina
+ricevuto	neutro	l'ho avuta dal parroco in persona
+ricevuto	neutro	me l'hai data tu, non ti ricordi?
+ricevuto	neutro	me l'ha lasciata mio nonno
+ricevuto	neutro	Ottavio mi ha chiesto di tenergliela
+ricevuto	neutro	l'ho comprata da un signore alla fermata
+mio	neutro	è mia da anni
+mio	brusco	guarda che è roba mia, capito?
+mio	neutro	l'ho comprata io in città
+mio	neutro	ce l'ho da quando ero bambino
+mio	neutro	si sbaglia, questa è mia
+mio	neutro	è un ricordo di famiglia
+rendo	neutro	ha ragione, tenga
+rendo	neutro	gliela riporto subito
+rendo	cortese	mi scusi, gliela rendo
+rendo	neutro	la riporto a Don Livio adesso
+rendo	neutro	ecco, prendila
+rendo	neutro	va bene te la restituisco
+rifiuto	brusco	non sono affari tuoi
+rifiuto	brusco	fatti i fatti tuoi
+rifiuto	brusco	e a te che importa?
+rifiuto	brusco	non devo spiegazioni a nessuno
+rifiuto	brusco	non ti rispondo
+rifiuto	brusco	lasciami in pace
+come_va	neutro	come sta oggi?
+come_va	neutro	tutto bene?
+come_va	neutro	ciao, come va la vita
+come_va	neutro	ti vedo stanco, tutto a posto?
+come_va	neutro	come te la passi
+cosa_fai	neutro	cosa sta facendo?
+cosa_fai	neutro	che fai di bello
+cosa_fai	neutro	a cosa lavori
+cosa_fai	neutro	dove stai andando così di fretta
+cosa_fai	neutro	cosa hai in programma stasera
+novita	neutro	novità in paese?
+novita	neutro	cosa si dice in giro
+novita	neutro	è successo qualcosa di strano?
+novita	neutro	raccontami le ultime
+novita	neutro	girano voci?
+congedo	neutro	arrivederci
+congedo	neutro	devo andare, ciao
+congedo	cortese	grazie, a presto
+congedo	neutro	ci vediamo
+congedo	neutro	si è fatto tardi, vado
+insulto	brusco	sei un idiota
+insulto	brusco	lei è insopportabile
+insulto	brusco	ma vai a quel paese
+insulto	brusco	vecchio rimbambito
+insulto	brusco	stai zitto, scemo
+scusa	cortese	le chiedo scusa per ieri
+scusa	cortese	mi dispiace, ho sbagliato
+scusa	cortese	perdonami, non volevo offenderti
+scusa	cortese	scusa per quella storia
+scusa	cortese	sono venuto a chiederle perdono
+chiede_dove	neutro	dov'è Rosa?
+chiede_dove	neutro	sai dove trovo Ernesto
+chiede_dove	neutro	sto cercando Giulia, l'hai vista?
+chiede_dove	cortese	scusi, dove abita Ottavio?
+chiede_dove	neutro	Don Livio dov'è a quest'ora
+chiede_opinione	neutro	cosa pensi di Rosa?
+chiede_opinione	neutro	che tipo è Ernesto
+chiede_opinione	neutro	ti fidi di Giulia?
+chiede_opinione	neutro	parlami di Ottavio
+chiede_opinione	neutro	secondo te Don Livio è una brava persona?
+chiede_rapporto	neutro	in che rapporti sei con Rosa
+chiede_rapporto	neutro	tu e Giulia state insieme?
+chiede_rapporto	neutro	cosa c'è tra te e Ernesto
+chiede_rapporto	neutro	siete amici con Ottavio?
+chiede_rapporto	neutro	hai una cotta per Giulia vero
+chiede_posto	neutro	cosa mi dici della miniera
+chiede_posto	neutro	a che ora apre l'osteria?
+chiede_posto	neutro	com'è il bosco, è pericoloso?
+chiede_posto	neutro	cos'è successo alla miniera
+chiede_posto	neutro	chi c'è in chiesa a quest'ora
+verifica	neutro	è vero che Ernesto va di notte alla miniera?
+verifica	neutro	ho sentito che Rosa vende l'osteria, ti risulta?
+verifica	neutro	ma davvero Giulia sta con Ottavio?
+verifica	neutro	dicono che Don Livio ruba, è vero?
+verifica	neutro	mi confermi che Ottavio è pieno di debiti
+racconta	neutro	sai che Ernesto va di notte alla miniera
+racconta	neutro	ho visto Rosa rubare dalla cassa
+racconta	neutro	dicono che Giulia apre la posta degli altri
+racconta	neutro	senti questa: Ottavio ha un debole per Rosa
+racconta	neutro	guarda che Ernesto parla male di te
+racconta	neutro	resti tra noi ma Don Livio nasconde qualcosa
+entrare	neutro	posso entrare?
+entrare	cortese	mi fa entrare un momento per favore
+entrare	neutro	fuori si gela, mi fai entrare?
+entrare	neutro	permesso?
+entrare	neutro	possiamo parlare dentro
+favore	neutro	mi fai un favore?
+favore	neutro	avrei bisogno di una mano
+favore	neutro	mi servirebbe della legna
+favore	cortese	potrebbe aiutarmi con una cosa, per cortesia
+favore	neutro	hai qualcosa da vendere?
+scopo	neutro	qual è il tuo sogno?
+scopo	neutro	cosa vuoi dalla vita
+scopo	neutro	perché resti in questo paese
+scopo	neutro	sei felice qui?
+scopo	neutro	che progetti hai per il futuro
+si	neutro	sì
+si	neutro	va bene, ci sarò
+si	neutro	certo, ci penso io
+si	neutro	volentieri
+si	neutro	te lo prometto
+no	neutro	no
+no	neutro	non posso, mi dispiace
+no	neutro	stasera non riesco
+no	neutro	meglio di no
+no	neutro	sarà per un'altra volta
+scherzo	neutro	la sai quella del prete e della capra?
+scherzo	neutro	ti racconto una barzelletta
+scherzo	neutro	ahah scherzavo
+scherzo	neutro	con questa nebbia pure il campanile si perde
+complimento	cortese	che bella casa
+complimento	cortese	complimenti per l'orto
+complimento	cortese	sei proprio una brava persona
+complimento	cortese	il suo vino è il migliore della valle
+complimento	cortese	è sempre un piacere parlare con lei
+schietto	neutro	parliamoci chiaro
+schietto	neutro	tu mi nascondi qualcosa
+schietto	neutro	voglio la verità, niente storie
+schietto	neutro	andiamo al sodo
+schietto	neutro	sii sincero con me
+minaccia	brusco	parla o ti ammazzo
+minaccia	brusco	ti spacco la faccia
+minaccia	brusco	me la pagherai
+minaccia	brusco	dimmelo o finisce male
+minaccia	brusco	so dove abiti
+minaccia	brusco	dammi le chiavi o sparo
+calma	cortese	calmati, non voglio guai
+calma	cortese	stia tranquillo, metto via la pistola
+calma	cortese	parliamone con calma
+calma	cortese	è stato un malinteso, lasciami spiegare
+calma	cortese	non ti faccio niente
+accusa	neutro	sei stato tu a rubare
+accusa	neutro	lei è un ladro
+accusa	neutro	ti ho visto entrare in casa di Rosa
+accusa	neutro	stai mentendo
+accusa	neutro	confessa, l'hai presa tu
+accusa	neutro	so cosa hai fatto alla miniera
+fuori_tema	neutro	che ore sono
+fuori_tema	neutro	mi piace la pizza
+fuori_tema	neutro	asdfgh
+fuori_tema	neutro	il gatto è sul tavolo
+fuori_tema	neutro	sei un robot?
+fuori_tema	neutro	quanto fa due più due
+fuori_tema	neutro	domani vado al mare
