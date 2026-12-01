@@ -28,6 +28,9 @@ extends Resource
 @export var phrase_book: PhraseBook
 ## Oggetti che ha addosso all'inizio (es. le chiavi di casa).
 @export var starting_items: Array[ItemDefinition] = []
+## Oggetti comuni a cui è attaccato più o meno di quanto direbbero le sue giornate
+## (id del tipo -> 0..1; 1 = lo riconosce tra cento, 0 = non sa di averlo). Vedi Ownership.
+@export var attachments: Dictionary = {}
 
 @export_group("Casa")
 ## Abitudine con la porta e le chiavi (vedi Household.KeyHabit).

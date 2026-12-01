@@ -125,6 +125,16 @@ Il campo per scrivere c'è sempre (tasto T), non solo durante la sfida. La caten
 
 Non ancora coperti: convincere e contrattare (non c'è ancora un'economia su cui contrattare), e i "perché" (il lettore non estrae un motivo).
 
+### Tre tipi di oggetti: chi riconosce cosa (2g)
+
+Non tutte le cose hanno un padrone che si vede (`sim/property/ownership.gd`, `Ownership`). Il tipo viene dai tag dell'oggetto, senza regole per oggetto:
+
+- **Unici** (`ricordo`, `carta`, `chiave`, `trofeo`, o una chiave vera): un diario, una lettera, una foto. Chiunque capisce di chi sono; il padrone si accorge sempre che mancano.
+- **Anonimi** (cibo, funghi, fiori, legna, materiali, munizioni): uno vale l'altro. Nessuno li reclama, nemmeno il padrone, a meno di sapere già del furto (ha visto, gliel'hanno detto, o gli è sparita proprio roba così: ricordo `missing_item`). Che manchino da casa si nota di rado (`NOTICES_ANONYMOUS`).
+- **Comuni** (tutto il resto: armi, attrezzi, zaino): dipende dall'**attaccamento** del padrone a quel tipo di oggetto (`Ownership.attachment()`, 0..1): alto se lo usa nelle sue giornate (lo raccoglie, lo consuma, lo tiene in mano in un'attività, gli piace: `uses()`), medio per un'arma vera, basso per il resto. Si può scrivere a mano in `NpcDefinition.attachments` (id del tipo → 0..1). Se riconosce proprio quell'oggetto è un tiro fatto una volta per oggetto e sempre uguale (`owner_knows()`): Ernesto la sua accetta la riconosce, Giulia un rastrello che ha in casa quasi mai, e allora non chiede conto e non si accorge che manca. Un altro abitante riconosce una cosa comune solo se conosce bene il padrone (stima da `KNOWS_OWNER_WELL`), una volta su due.
+
+`Challenge.recognises()` e `HomeTheft.newly_noticed()` chiedono a `Ownership`. Chi ti VEDE prendere una cosa reagisce come prima, di qualunque tipo sia.
+
 ## 3. D3: conversazione viva
 
 **Fatto.** Quattro aiutanti di `DialogueSession`, tutti regole pure, tutti con situazioni facoltative e battuta di ripiego (`<<Lei|tu>>` nei ripieghi, come vuole `LineGrammar`).
