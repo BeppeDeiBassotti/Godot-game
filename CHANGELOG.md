@@ -10,6 +10,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Dialoghi
 - Finestra di dialogo più larga e più bassa: il nome e i tasti stanno sulla stessa riga, le risposte hanno il testo un po' più piccolo. La finestra prende subito la sua altezza finale: la battuta compare già al suo posto e non salta più verso l'alto quando arrivano le risposte, che si accendono in dissolvenza (PR #87).
+- Ti vedono armato anche da lontano: chi ti vede con un'arma in mano o alla cintura reagisce senza che gli parli (nuvoletta, battuta ad alta voce, al massimo ogni tre ore di gioco), e davanti a una pistola o a un fucile in mano chi ha paura scappa. Chi non ce l'ha con te si accorge se sei ferito o se hai mangiato qualcosa di sbagliato, e te lo dice dopo il saluto (PR #86).
 - Il mondo entra nelle battute: dopo il saluto ogni abitante dice la cosa più importante che sta succedendo davvero (un fatto di paese di oggi, il suo impegno tra poco, quello che gli hai fatto ieri, la nebbia, l'ora tarda), una volta al giorno, e chi è riservato parla solo se è importante. Reagiscono alle armi che hai addosso: in mano o alla cintura, secondo il fegato e la stima; chi ha paura non ti parla finché non la metti via, in casa loro ti mandano fuori, e resta la voce "gira armato". In F3: "direbbe: …". Piano completo in `docs/schede/11_dialoghi.md` (PR #84).
 
 ### Mondo

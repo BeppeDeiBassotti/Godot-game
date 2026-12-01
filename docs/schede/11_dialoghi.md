@@ -57,7 +57,13 @@ Un attrezzo in mano è solo un attrezzo, tranne in casa d'altri o di notte, dove
 
 La prima volta della giornata resta il ricordo `came_armed` ("gira con un'arma in mano"), che pesa un po' sulla stima e gira come voce.
 
-**Seconda PR di D2:** la stessa reazione fuori dal dialogo (ti vede armato da lontano: nuvoletta, battuta ad alta voce, chi ha paura si allontana), più i commenti sul luogo e su come stai (ferito, avvelenato).
+"Alla cintura" vuol dire la barra rapida (`AgentState.hotbar`): chi cambia la barra rapida cambia anche cosa vedono gli abitanti (`ArmedRules.worn()`).
+
+**Fuori dal dialogo (D2b).** Chi ti vede (`Awareness.detected`) con un'arma se ne accorge anche senza che gli parli: `ArmedRules.notice()` a ogni tick, da `WorldState._check_armed()`. Nuvoletta di reazione, la stessa battuta detta ad alta voce (`WorldState.armed_seen` → `NpcVoice`), al massimo ogni tre ore di gioco; davanti a un'arma da fuoco in mano chi ha paura scappa (`Hostility.Level.FLEEING`). Dialogo e sguardo passano dalla stessa funzione, `ArmedRules.confront()`, così sospetto e ricordo nascono una volta sola al giorno.
+
+**Come stai.** Chi non ce l'ha con te si accorge se sei ferito (salute sotto 60: `mondo_ferito`) o se hai i sintomi di qualcosa che hai mangiato (`mondo_malato`).
+
+**Da salvare** (scheda 4): `NpcMind.told_player` e `reaction_watch["armed_at"]`. `DialogueSession.armed_stance` vive solo per la durata di una conversazione.
 
 ---
 

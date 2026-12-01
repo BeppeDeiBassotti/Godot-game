@@ -25,6 +25,10 @@ const SUSPICION := {Threat.BLADE: 6.0, Threat.GUN: 15.0}
 ## Peso del ricordo "girava armato" (verbo `came_armed`).
 const WEIGHT := {Threat.BLADE: -8.0, Threat.GUN: -20.0}
 const VERB := &"came_armed"
+## Ore di gioco prima che, vedendolo ancora armato, glielo ridica ad alta voce.
+const NOTICE_EVERY_HOURS := 3.0
+## Chiave in NpcMind.told_player: il giorno in cui ha già preso nota dell'arma.
+const TOLD_KEY := "arma"
 
 
 ## Quanto è un'arma questo tipo di oggetto, da solo.
@@ -102,3 +106,64 @@ static func stance(mind: NpcMind, other_id: StringName, t: Threat, drawn: bool =
 	if c < Assault.FLEE_BELOW and regard < TRUSTED:
 		return Stance.AFRAID
 	return Stance.WARY
+
+
+## Vero se il giocatore e `mind` sono in un luogo che è di `mind` (casa sua).
+static func in_home_of(mind: NpcMind, ctx: WorldContext) -> bool:
+	var place: PlaceInfo = ctx.places.get(ctx.player_place)
+	return place != null and place.owner_id == mind.npc_id and ctx.place_of(mind.npc_id) == ctx.player_place
+
+
+## `mind` si trova davanti il giocatore armato (nel dialogo o vedendolo passare): cosa
+## vede e come la prende, con gli effetti sulla mente. Vuoto se non c'è niente da dire.
+## Altrimenti {"situation", "threat", "stance", "drawn", "item", "home", "first"}:
+## `first` = è la prima volta di oggi (allora il sospetto sale, e chi chiama deve far
+## nascere il ricordo `came_armed` con `weight`); `leaves` = non ci vuole avere a che fare
+## finché l'arma è lì (ha paura, o è in casa sua).
+static func confront(mind: NpcMind, ctx: WorldContext) -> Dictionary:
+	var home := in_home_of(mind, ctx)
+	var seen := sight(ctx.player, home, ctx.hour)
+	var t: Threat = seen["threat"]
+	var drawn: bool = seen["drawn"]
+	var how := stance(mind, AgentState.PLAYER_ID, t, drawn, home)
+	if how == Stance.CALM:
+		return {}
+	var situation := &"mondo_arma_freddo"
+	if not drawn:
+		situation = &"mondo_arma_addosso"
+	elif home:
+		situation = &"mondo_arma_casa"
+	elif how == Stance.AFRAID:
+		situation = &"mondo_arma_paura"
+	var first := int(mind.told_player.get(TOLD_KEY, 0)) != ctx.day
+	var scale := 1.0 if drawn else 0.5
+	if first:
+		mind.relationship_with(AgentState.PLAYER_ID).add_suspicion(float(SUSPICION[t]) * scale)
+		mind.told_player[TOLD_KEY] = ctx.day
+	return {
+		"situation": situation, "threat": t, "stance": how, "drawn": drawn, "item": seen["item"], "home": home,
+		"first": first, "weight": float(WEIGHT[t]) * scale, "leaves": drawn and (home or how == Stance.AFRAID),
+	}
+
+
+## A ogni tick, fuori dal dialogo: `mind` vede il giocatore (Awareness) e si accorge che
+## è armato. Reagisce (nuvoletta), e davanti a un'arma da fuoco in mano chi ha paura
+## scappa. Restituisce quello che confront() ha visto, perché WorldState faccia nascere
+## il ricordo e il corpo lo dica ad alta voce; vuoto se non vede niente di nuovo.
+## Lo ripete al massimo ogni NOTICE_EVERY_HOURS.
+static func notice(mind: NpcMind, ctx: WorldContext) -> Dictionary:
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected or mind.is_asleep() or mind.is_knocked_out():
+		return {}
+	var now := ctx.total_hours()
+	if now - float(mind.reaction_watch.get("armed_at", -99.0)) < NOTICE_EVERY_HOURS:
+		return {}
+	var seen := confront(mind, ctx)
+	if seen.is_empty():
+		return {}
+	mind.reaction_watch["armed_at"] = now
+	var afraid: bool = seen["stance"] == Stance.AFRAID
+	ReactionRules.react(mind, Reaction.Kind.ALARM if afraid else Reaction.Kind.TRUST_DOWN, AgentState.PLAYER_ID, now)
+	if afraid and seen["drawn"] and seen["threat"] == Threat.GUN:
+		Hostility.raise(mind.relationship_with(AgentState.PLAYER_ID), Hostility.Level.FLEEING)
+	return seen
