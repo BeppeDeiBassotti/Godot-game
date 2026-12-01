@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Coerenza
+- Saluti, chiacchiere, opinioni, voglia di raccontare, chi un testimone difende e chi va a consolare seguono la **stima** (affetto + ricordi freschi) come il resto delle scelte sui rapporti: dopo un torto fresco un abitante non ti saluta più da amico anche se l'affetto di fondo è alto. In F3 la coesione è una sola, quella del regista (PR #89).
+
 ### Dialoghi
 - Ti vedono armato anche da lontano: chi ti vede con un'arma in mano o alla cintura reagisce senza che gli parli (nuvoletta, battuta ad alta voce, al massimo ogni tre ore di gioco), e davanti a una pistola o a un fucile in mano chi ha paura scappa. Chi non ce l'ha con te si accorge se sei ferito o se hai mangiato qualcosa di sbagliato, e te lo dice dopo il saluto (PR #86).
 - Il mondo entra nelle battute: dopo il saluto ogni abitante dice la cosa più importante che sta succedendo davvero (un fatto di paese di oggi, il suo impegno tra poco, quello che gli hai fatto ieri, la nebbia, l'ora tarda), una volta al giorno, e chi è riservato parla solo se è importante. Reagiscono alle armi che hai addosso: in mano o alla cintura, secondo il fegato e la stima; chi ha paura non ti parla finché non la metti via, in casa loro ti mandano fuori, e resta la voce "gira armato". In F3: "direbbe: …". Piano completo in `docs/schede/11_dialoghi.md` (PR #84).

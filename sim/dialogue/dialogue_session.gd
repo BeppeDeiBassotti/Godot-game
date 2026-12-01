@@ -491,9 +491,9 @@ func take_facts() -> Array[Memory]:
 
 
 ## Quanto l'NPC ha voglia di raccontare quello che sa al giocatore (0..1):
-## dipende da quanto gli è simpatico e dall'umore.
+## dipende da quanto lo stima e dall'umore.
 func willingness_to_tell() -> float:
-	var affection := mind.affection_for(AgentState.PLAYER_ID)
+	var affection := mind.regard_for(AgentState.PLAYER_ID)
 	return clampf(0.35 + affection / 100.0 + (mind.satisfaction - 50.0) / 200.0, 0.05, 0.95)
 
 

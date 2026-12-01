@@ -96,7 +96,7 @@ static func _sad_neighbour(def: GoalDefinition, mind: NpcMind, ctx: WorldContext
 	var lowest := def.sees_sad_below
 	for other in ctx.others_at_same_place(mind.npc_id):
 		var mood := float(ctx.moods.get(other, 100.0))
-		if mood < lowest and mind.affection_for(other) >= 0.0:
+		if mood < lowest and mind.regard_for(other) >= 0.0:
 			lowest = mood
 			worst = other
 	return worst
