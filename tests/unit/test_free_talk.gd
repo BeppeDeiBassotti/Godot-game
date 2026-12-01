@@ -138,7 +138,6 @@ func test_typed_question_goes_to_the_same_rule_as_the_menu() -> void:
 	var giulia := _mind("giulia")
 	ctx.npc_places[&"rosa"] = &"osteria"
 	var s := _start(giulia)
-	assert_true(s.can_type())
 	assert_true(s.say_text("sai dov'è Rosa?", ctx, rng))
 	assert_eq(s.last_claim.act, PhraseActs.ASK_WHERE)
 	assert_true(String(s.last_situation).begins_with("chiedi_"), String(s.last_situation))
@@ -272,3 +271,75 @@ func test_every_new_line_has_a_fallback_and_acts_have_words() -> void:
 		assert_true(String(id).begins_with("scritto_"))
 	for act: String in MODEL.acts:
 		assert_true(PhraseActs.MOVES.has(StringName(act)) or Claim.ACT_WORDS.has(StringName(act)), act)
+
+
+# --- Quando si può scrivere, e le righe di "Cambia registro…" ------------------------
+
+func test_typing_is_only_for_answering_a_question() -> void:
+	var giulia := _mind("giulia")
+	var s := _start(giulia)
+	assert_false(s.is_asked())
+	assert_false(s.can_type(), "senza una domanda dell'abitante il campo non c'è")
+	s.pending_invite = ctx.total_hours() + 4.0
+	assert_true(s.can_type() and s.awaits_yes_or_no())
+	s.pending_invite = -1.0
+	s.pending_ask = &"patata"
+	assert_true(s.can_type() and s.awaits_yes_or_no())
+	s.pending_ask = &""
+	s.challenge = {"item": null}
+	assert_true(s.can_type())
+	assert_false(s.awaits_yes_or_no(), "una cosa d'altri non è una domanda da sì o no")
+	s.over = true
+	assert_false(s.can_type())
+
+
+func test_an_invitation_is_answered_in_your_own_words() -> void:
+	var giulia := _mind("giulia")
+	var s := _start(giulia)
+	s.pending_invite = floorf(ctx.total_hours() / 24.0) * 24.0 + 20.0
+	s.say_text("che tempo fa a Milano", ctx, rng)
+	assert_eq(s.last_situation, &"scritto_si_o_no")
+	assert_true(s.pending_invite >= 0.0, "la domanda resta aperta")
+	s.say_text("ti ammazzo", ctx, rng)
+	assert_eq(s.last_situation, &"scritto_si_o_no", "con una domanda aperta non si parla d'altro")
+	assert_false(s.over)
+	s.say_text("volentieri, ci sarò", ctx, rng)
+	assert_eq(s.last_situation, &"invito_si")
+	assert_true(s.pending_invite < 0.0)
+	assert_false(s.can_type())
+
+
+func test_change_of_register_is_a_menu() -> void:
+	var giulia := _mind("giulia")
+	var s := _start(giulia)
+	s.view = DialogueSession.View.CHAT
+	var chat := s.options()
+	assert_true(chat.size() <= DialogueSession.MAX_ROWS)
+	assert_eq(chat[-1].kind, DialogueOption.Kind.BACK)
+	assert_eq(chat[-2].kind, DialogueOption.Kind.OPEN_PRESS)
+	s.choose_option(chat[-2], ctx, rng)
+	var acts: Array = s.options().filter(func(o: DialogueOption) -> bool: return o.kind == DialogueOption.Kind.PRESS).map(func(o: DialogueOption) -> StringName: return o.act)
+	assert_true(acts.has(PhraseActs.FLIRT) and acts.has(PhraseActs.ACCUSE) and acts.has(PhraseActs.THREAT))
+	assert_false(acts.has(PhraseActs.CALM), "non c'è niente da calmare")
+	Hostility.raise(giulia.relationship_with(ME), Hostility.Level.WARNING)
+	assert_true(PressTalk.options(s).any(func(o: DialogueOption) -> bool: return o.act == PhraseActs.CALM))
+
+
+func test_register_rows_follow_the_same_rules() -> void:
+	var livio := _mind("don_livio")
+	livio.personality.impulsivity = 10.0
+	livio.personality.trust = 80.0
+	var s := _start(livio)
+	s.view = DialogueSession.View.PRESS
+	var threat: DialogueOption = PressTalk.options(s).filter(func(o: DialogueOption) -> bool: return o.act == PhraseActs.THREAT)[0]
+	assert_true(s.choose_option(threat, ctx, rng))
+	assert_eq(s.last_situation, &"minaccia_paura")
+	assert_true(s.over)
+	var rosa := _mind("rosa")
+	rosa.relationship_with(ME).chemistry = 0.05
+	var s2 := _start(rosa)
+	var flirt: DialogueOption = PressTalk.options(s2).filter(func(o: DialogueOption) -> bool: return o.act == PhraseActs.FLIRT)[0]
+	s2.choose_option(flirt, ctx, rng)
+	assert_true(String(s2.last_situation).begins_with("flirt_"), String(s2.last_situation))
+	for act: StringName in PressTalk.LABELS:
+		assert_true(String(PressTalk.LABELS[act]) != "")
