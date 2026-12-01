@@ -479,7 +479,9 @@ func _ask_enter(ctx: WorldContext, rng: RandomNumberGenerator) -> void:
 		VisitRules.invite(mind, AgentState.PLAYER_ID, ctx.total_hours())
 	else:
 		VisitRules.refuse(mind, AgentState.PLAYER_ID)
-		over = true
+	# in ogni caso sulla soglia il discorso finisce qui: con un sì la finestra si
+	# chiude e il giocatore entra davvero; dentro può riattaccare discorso
+	over = true
 	var situation := VisitRules.answer_situation(mind, AgentState.PLAYER_ID, answer)
 	npc_line = say_or(situation, ctx, rng, VisitRules.LINES[situation])
 	if answer == VisitRules.Answer.REFUSE:
