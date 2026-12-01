@@ -49,6 +49,30 @@ func test_routine_stations_p2_exist() -> void:
 		assert_eq(_count(st, "lavarsi", house), 1, "catino per lavarsi in %s" % house)
 
 
+func test_toilets_exist() -> void:
+	var st := _stations()
+	for house: String in ["casa_ernesto", "casa_rosa", "casa_don_livio", "casa_giulia", "casa_ottavio"]:
+		assert_eq(_count(st, "gabinetto", house), 1, "gabinetto in %s" % house)
+	assert_eq(_count(st, "gabinetto", "osteria"), 1, "latrina dei clienti all'osteria")
+	assert_eq(_count(st, "gabinetto", "stalla"), 1, "latrina di Ottavio vicino alla stalla")
+
+
+func test_player_home_has_bed_tap_and_bucket() -> void:
+	var text := FileAccess.get_file_as_string(SCENE)
+	for node: String in ["materasso_casa_giocatore", "rubinetto_casa_giocatore", "secchio_casa_giocatore"]:
+		assert_true(text.contains('[node name="%s' % node), "a casa tua c'è %s" % node)
+	assert_true(text.contains("res://data/attivita/sciacquarsi.tres"), "al rubinetto ci si sciacqua anche")
+	var bere: NpcAction = load("res://data/attivita/bere.tres")
+	var sciacquarsi: NpcAction = load("res://data/attivita/sciacquarsi.tres")
+	var a := AgentState.create(AgentState.PLAYER_ID)
+	a.needs = NeedRules.player_needs()
+	(a.needs[&"igiene"] as Need).value = 10.0
+	assert_eq(NeedRules.choose(a, bere, sciacquarsi).id, &"sciacquarsi", "sporco più che assetato: ci si sciacqua")
+	(a.needs[&"sete"] as Need).value = 5.0
+	assert_eq(NeedRules.choose(a, bere, sciacquarsi).id, &"bere", "assetato: si beve")
+	assert_eq(NeedRules.main_need(load("res://data/attivita/gabinetto.tres")), &"bagno")
+
+
 func test_station_script_has_kind_and_place() -> void:
 	var w := Workstation.new()
 	w.kind = &"cucina"

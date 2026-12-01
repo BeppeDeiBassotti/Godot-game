@@ -168,6 +168,11 @@ func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 var player_place: StringName = &""
 ## E la sua posizione (aggiornata insieme al luogo, qualche volta al secondo).
 var player_position := Vector3.ZERO
+## L'attività che il giocatore sta facendo a un mobile di casa (dormire sul materasso,
+## bere al rubinetto, il secchio): la stessa NpcAction degli abitanti, data/attivita/.
+## null = niente. La scrive il mobile (world/), la legge _tick_player().
+var player_doing: NpcAction = null
+var _player_last_hours := -1.0
 
 
 ## Un NPC è rimasto bloccato e ha rinunciato alla meta: resta nel registro
@@ -336,6 +341,21 @@ func _process(delta: float) -> void:
 		_check_stolen_items(minds[npc_id])
 		combat.check_dead_animals(minds[npc_id])
 	combat.watch_the_fallen(delta)
+	_tick_player(GameClock.time.total_hours)
+
+
+## I bisogni del giocatore calano come quelli degli abitanti (NeedRules.step).
+func _tick_player(now: float) -> void:
+	var agent: AgentState = agents.get(AgentState.PLAYER_ID)
+	if agent == null:
+		return
+	if agent.needs.is_empty():
+		agent.needs = NeedRules.player_needs()
+	if _player_last_hours < 0.0 or now < _player_last_hours:
+		_player_last_hours = now
+		return
+	NeedRules.step(agent, now - _player_last_hours, player_doing)
+	_player_last_hours = now
 
 
 ## Un abitante che vede il giocatore armato (ArmedRules.notice): la prima volta del
