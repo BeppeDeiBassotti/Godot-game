@@ -143,6 +143,21 @@ static func grit(p: Personality) -> float:
 	return g
 
 
+## Quanto si lascia andare quando qualcuno gli piace (Bonds.openness): chi mette la
+## fede sopra tutto la combatte, i riservati ci mettono di più, i calorosi di meno.
+static func love_factor(p: Personality) -> float:
+	if p == null:
+		return 1.0
+	var f := 1.0
+	if p.value_of(&"fede") >= 75.0:
+		f *= 0.35
+	if p.has_trait(&"caloroso") or p.has_trait(&"idealista"):
+		f *= 1.25
+	if p.has_trait(&"riservato") or p.has_trait(&"taciturno") or p.has_trait(&"orgoglioso"):
+		f *= 0.8
+	return f
+
+
 ## Quanto più facilmente gli viene la tentazione di un dispetto (SocialIntentions.spite_chance).
 static func spite_factor(p: Personality) -> float:
 	if p == null:

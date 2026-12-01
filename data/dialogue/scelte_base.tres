@@ -104,7 +104,14 @@ text = "{persona} mente su quello che è successo in miniera."
 emotional_weight = -50.0
 true_for = Array[StringName]([&"ernesto"])
 
+[sub_resource type="Resource" id="Resource_voce7"]
+script = ExtResource("3_rumor")
+verb = &"fancies"
+object = &"tu"
+text = "{persona} ha un debole per lei. Si vede lontano un miglio."
+emotional_weight = 15.0
+
 [resource]
 script = ExtResource("2_menu")
 choices = Array[ExtResource("1_choice")]([SubResource("Resource_come_va"), SubResource("Resource_cosa_fai"), SubResource("Resource_novita"), SubResource("Resource_insulto"), SubResource("Resource_arrivederci"), SubResource("Resource_lascia_stare")])
-invented_rumors = Array[ExtResource("3_rumor")]([SubResource("Resource_voce0"), SubResource("Resource_voce1"), SubResource("Resource_voce2"), SubResource("Resource_voce3"), SubResource("Resource_voce4"), SubResource("Resource_voce5"), SubResource("Resource_voce6")])
+invented_rumors = Array[ExtResource("3_rumor")]([SubResource("Resource_voce0"), SubResource("Resource_voce1"), SubResource("Resource_voce2"), SubResource("Resource_voce3"), SubResource("Resource_voce4"), SubResource("Resource_voce5"), SubResource("Resource_voce6"), SubResource("Resource_voce7")])

@@ -456,7 +456,7 @@ func invent(person: StringName, tpl: RumorTemplate) -> Memory:
 	var m := Memory.new()
 	m.subject = person
 	m.verb = tpl.verb
-	m.object = tpl.object
+	m.object = mind.npc_id if tpl.object == RumorTemplate.LISTENER else tpl.object
 	m.emotional_weight = tpl.emotional_weight
 	m.is_true = tpl.true_for.has(person)
 	m.source = Memory.Source.HEARD
@@ -491,6 +491,10 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		return say_or(&"non_ci_credo", ctx, rng, "Mah. Non ci credo.", {"persona": name})
 	mind.memory.add(heard)
 	rel.adjust_lasting(0.0, 1.0)
+	if heard.verb == Bonds.VERB_FANCIES and heard.object == mind.npc_id:
+		# gli dicono che piace a qualcuno: se ci crede, qualcosa può accendersi (Bonds)
+		Bonds.on_heard(mind, heard, ctx.ages, rng)
+		return say_or(&"voce_piaccio", ctx, rng, "A me? Ma cosa dice... {persona}?", {"persona": name})
 	return say_or(&"voce_nuova", ctx, rng, "Davvero? Questa non la sapevo.", {"persona": name})
 
 
