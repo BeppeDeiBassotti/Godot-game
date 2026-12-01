@@ -38,6 +38,7 @@ func _init(npc: Npc) -> void:
 	WorldState.intruder_found.connect(_on_intruder_found)
 	WorldState.hit_reported.connect(_on_hit_reported)
 	WorldState.armed_seen.connect(_on_armed_seen)
+	WorldState.agent_died.connect(_on_agent_died)
 	Director.line_said.connect(_on_line_said)
 	RumorBus.lines_spoken.connect(_on_lines_spoken)
 
@@ -129,6 +130,22 @@ func _on_hit_reported(attacker_id: StringName, victim_id: StringName, knocked_ou
 	else:
 		_npc.say_line(reaction_line(reactions[me] as Hostility.Level, attacker_id))
 	hush()
+
+
+## Un abitante è morto: chi è lì vicino e sveglio lo dice (Mortality.LINES).
+func _on_agent_died(npc_id: StringName, _killer_id: StringName) -> void:
+	var me := _npc.mind
+	if npc_id == me.npc_id or me.is_dead() or me.is_asleep() or me.is_knocked_out():
+		return
+	var pos: Variant = WorldState.npc_positions.get(me.npc_id)
+	var dead_body: Variant = null
+	for c in _npc.get_tree().get_nodes_in_group(&"character"):
+		if c is Character and (c as Character).character_id == npc_id:
+			dead_body = (c as Character).global_position
+	if not (pos is Vector3 and dead_body is Vector3) or (pos as Vector3).distance_to(dead_body) > Mortality.SEE_DISTANCE:
+		return
+	_npc.say_line(_npc.line_for(&"morto_trovato", Mortality.LINES[&"morto_trovato"]))
+	hush(3.0)
 
 
 ## Ha visto il giocatore con un'arma addosso (ArmedRules, da WorldState): glielo dice.

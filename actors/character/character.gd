@@ -324,6 +324,12 @@ func punch(origin: Vector3, dir: Vector3, only: Node = null) -> Node:
 	return _combat.punch(origin, dir, only)
 
 
+## Un colpo con l'arma da corpo a corpo `weapon` (null = pugno), con la sua portata,
+## cadenza e danno. Restituisce chi ha colpito.
+func strike(origin: Vector3, dir: Vector3, weapon: WeaponData, only: Node = null) -> Node:
+	return _combat.strike(origin, dir, weapon, only)
+
+
 func can_punch() -> bool:
 	return _combat.can_punch()
 
@@ -337,6 +343,26 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 ## A terra, svenuto dopo una rissa (AgentCondition).
 func is_knocked_out() -> bool:
 	return _combat.is_knocked_out()
+
+
+## A terra moribondo (lama, arma da fuoco, esplosione): senza soccorso muore.
+func is_dying() -> bool:
+	return agent != null and agent.condition.is_dying()
+
+
+func is_dead() -> bool:
+	return agent != null and agent.condition.is_dead()
+
+
+## Soccorre un moribondo (giocatore e NPC, stessa azione): qualche secondo chinato su
+## di lui, poi WorldState.rescue(). False se non c'è niente da soccorrere o è occupato.
+func rescue(target: Character) -> bool:
+	if target == null or not target.is_dying() or is_busy() or is_knocked_out():
+		return false
+	start_long_action(&"armeggiare", CombatRules.RESCUE_SECONDS, func() -> void:
+		if is_instance_valid(target) and target.is_dying():
+			WorldState.rescue(target.character_id, character_id))
+	return true
 
 
 # --- Furti: le mosse stanno in CharacterTheft -----------------------------------
@@ -383,6 +409,7 @@ func _update_house(delta: float) -> void:
 	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, is_indoor)
 	if character_id == AgentState.PLAYER_ID:
 		WorldState.player_place = WorldState.place_at(global_position, PLAYER_PLACE_RADIUS)
+		WorldState.player_position = global_position
 
 
 func _start_action(action: StringName, base_duration: float) -> void:

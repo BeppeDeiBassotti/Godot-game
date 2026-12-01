@@ -490,6 +490,7 @@ func ottavio() -> NpcDefinition:
 			{&"lavoro": 70.0, &"comunita": 30.0, &"soldi": 30.0, &"verita": 60.0}, [&"prato_capre", &"stalla", &"mungere"], [&"piazzetta"]), &"casa_ottavio", H.KEY_UNDER_MAT, &"sotto_zerbino",
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30)})
 	d.needs = needs({&"socialita": &"sociability"})
+	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello da pastore, sempre in tasca
 	d.actions = common(&"casa_ottavio", [[21.0, 24.0], [0.0, 4.5]], [[4.5, 5.0], [18.0, 19.0]], [[7.0, 8.0], [12.5, 13.5], [19.0, 20.0]])
 	d.actions.append_array([
 		at_station(act(A, &"stalla", "Mungere e governare le bestie", &"mungere", &"stalla", 1.5, 1.3, {&"scopo": 25.0}, [window(4.5, 9.0)], [[5.0, 7.0]]), &"mungere"),

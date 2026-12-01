@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://sim/schedule/commitment.gd" id="11_mf3sp"]
 [ext_resource type="Resource" path="res://data/items/chiave_casa_ernesto.tres" id="20_chiave"]
 [ext_resource type="Resource" path="res://data/items/chiave_cantina_ernesto.tres" id="21_cantina"]
+[ext_resource type="Resource" path="res://data/items/accetta.tres" id="21_accetta"]
 [ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="22_itemdef"]
 
 [sub_resource type="Curve" id="Curve_1qiuk"]
@@ -756,7 +757,7 @@ initial_relationships = {
 "rosa": Vector2(20, -10)
 }
 phrase_book = ExtResource("8_0naos")
-starting_items = Array[ExtResource("22_itemdef")]([ExtResource("20_chiave"), ExtResource("21_cantina")])
+starting_items = Array[ExtResource("22_itemdef")]([ExtResource("20_chiave"), ExtResource("21_cantina"), ExtResource("21_accetta")])
 key_habit = 1
 pantry_start = 3
 skin_color = Color(0.85, 0.66, 0.54, 1)

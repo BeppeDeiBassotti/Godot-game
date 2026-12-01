@@ -34,3 +34,27 @@ static func on_owner(owner: NpcMind, attacker_id: StringName, killed: bool) -> i
 	rel.trust = clampf(rel.trust - (40.0 if killed else 15.0), -100.0, 100.0)
 	owner.agent.add_mood(OWNER_MOOD_KILLED if killed else OWNER_MOOD_HURT)
 	return rel.hostility
+
+
+## Il padrone torna a casa (o dove la bestia sta di casa) e trova che non c'è più:
+## per ognuna che non sapeva morta ci sta male e ricorda "qualcuno ha ammazzato una
+## mia bestia" (chi è stato non lo sa, se non l'ha visto). Restituisce i fatti da
+## raccontare, uno per bestia (Memory con soggetto LockRules.SOMEONE).
+## `place` = dove si trova adesso il padrone.
+static func notice_dead(owner: NpcMind, registry: AnimalRegistry, place: StringName) -> Array[Memory]:
+	var out: Array[Memory] = []
+	if owner == null or owner.is_asleep() or owner.is_knocked_out() or place == &"":
+		return out
+	for id: StringName in registry.dead_unknown_to(owner.npc_id):
+		if place != registry.home_of(id) and place != owner.home_place:
+			continue
+		registry.owner_learned(id)
+		owner.agent.add_mood(OWNER_MOOD_KILLED)
+		var m := Memory.new()
+		m.subject = LockRules.SOMEONE
+		m.verb = VERB_KILLED
+		m.object = owner.npc_id
+		m.place = place
+		m.emotional_weight = WEIGHT_KILLED
+		out.append(m)
+	return out

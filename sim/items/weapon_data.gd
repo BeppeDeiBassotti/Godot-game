@@ -35,6 +35,9 @@ const PROJECTILE_GRENADE := &"granata"
 @export var sweep_deg := 0.0
 ## Secondi tra il clic e il colpo che arriva (le armi pesanti si caricano).
 @export var windup := 0.12
+## Ha il filo o la punta (coltello, accetta, katana): può uccidere, mentre bastoni e
+## attrezzi senza lama lasciano solo a terra (CombatRules.is_lethal).
+@export var edged := false
 
 @export_group("Arma da fuoco")
 @export var magazine_size := 0

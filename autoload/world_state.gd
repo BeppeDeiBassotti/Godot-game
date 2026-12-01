@@ -26,7 +26,15 @@ signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 ## Il giocatore ha origliato una voce da `speaker_id`.
 signal overheard(memory: Memory, speaker_id: StringName)
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
+@warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
+## Un abitante è morto (per sempre) o è stato soccorso, o qualcuno va a soccorrerlo.
+@warning_ignore("unused_signal")
+signal agent_died(npc_id: StringName, killer_id: StringName)
+@warning_ignore("unused_signal")
+signal rescued(victim_id: StringName, rescuer_id: StringName)
+@warning_ignore("unused_signal")
+signal rescue_started(rescuer_id: StringName, victim_id: StringName)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
@@ -42,6 +50,12 @@ var items := ItemRegistry.new()
 var animals := AnimalRegistry.new()
 ## Spari ed esplosioni già raccontati, per non fare di una raffica trenta ricordi.
 var gunfire := Gunfire.new()
+## Chi è morto in paese (per sempre: scheda 2, C4).
+var deaths := DeathRegistry.new()
+## Le menti di chi è morto: non pensano più, ma i ricordi degli altri le nominano.
+var dead_minds: Dictionary = {}
+## Colpi, spari, morte e soccorso (aiutante: autoload/world_combat.gd).
+var combat := WorldCombat.new(self)
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -150,6 +164,8 @@ func set_npc_place(npc_id: StringName, place_id: StringName) -> void:
 
 ## Dove si trova il giocatore, detto dal suo corpo (Character): gli NPC lo leggono da ctx.player_place.
 var player_place: StringName = &""
+## E la sua posizione (aggiornata insieme al luogo, qualche volta al secondo).
+var player_position := Vector3.ZERO
 
 
 ## Un NPC è rimasto bloccato e ha rinunciato alla meta: resta nel registro
@@ -315,6 +331,8 @@ func _process(delta: float) -> void:
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
 		_check_stolen_items(minds[npc_id])
+		combat.check_dead_animals(minds[npc_id])
+	combat.watch_the_fallen(delta)
 
 
 ## Un abitante che vede il giocatore armato (ArmedRules.notice): la prima volta del
@@ -431,76 +449,30 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 
 
 ## Porta unica dei colpi tra persone (R6): la chiama il corpo colpito
-## (Character.take_hit) dopo aver tolto la salute. Se la vittima è un abitante,
-## lei e chi vede `attacker_id` in quel momento reagiscono secondo il carattere
-## (Assault) e il fatto diventa un ricordo che gira in paese (RumorBus.report).
-## Se a finire a terra è chi aveva cominciato, chi lo stava menando smette.
-## `gun`: il colpo era d'arma da fuoco (fa più paura).
-func report_hit(attacker_id: StringName, victim_id: StringName, knocked_out: bool, gun: bool, place_id: StringName) -> void:
-	var reactions := {}
-	if knocked_out:
-		for mind: NpcMind in minds.values():
-			Assault.on_down(mind, victim_id)
-	var victim: NpcMind = minds.get(victim_id)
-	if victim != null and attacker_id != &"" and attacker_id != victim_id:
-		reactions[victim_id] = Assault.on_hit(victim, attacker_id, gun)
-		for mind: NpcMind in minds.values():
-			if mind == victim or mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
-				continue
-			var aw: Awareness = mind.awareness.get(attacker_id)
-			if aw != null and aw.detected:
-				reactions[mind.npc_id] = Assault.on_witness(mind, attacker_id, victim_id, gun)
-		var witnesses: Array[StringName] = []
-		witnesses.assign(reactions.keys())
-		var fact := RumorBus.make_fact(attacker_id, Assault.fact_verb(knocked_out), victim_id, place_id, Assault.fact_weight(knocked_out))
-		RumorBus.report(fact, witnesses)
-	hit_reported.emit(attacker_id, victim_id, knocked_out, reactions)
+## (Character.take_hit) dopo aver tolto la salute; `outcome` è CombatRules.Outcome.
+## Le regole (reazioni, testimoni, ricordi, morte) sono in WorldCombat.
+func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules.Outcome, gun: bool, place_id: StringName) -> void:
+	combat.report_hit(attacker_id, victim_id, outcome, gun, place_id)
 
 
-## Uno sparo o un'esplosione (R6, scheda 2): lo sentono tutti entro `radius` metri
-## (segnale noise_made, come gli scassi). Chi vedeva il tiratore ricorda lui, gli altri
-## "qualcuno"; una raffica diventa un fatto solo una volta ogni Gunfire.REPORT_EVERY_HOURS.
+## Uno sparo o un'esplosione (R6, scheda 2): vedi WorldCombat.report_shot().
 func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion: bool) -> void:
-	if radius <= 0.0:
-		return
-	noise_made.emit(pos, radius, &"esplosione" if explosion else &"sparo")
-	var now := GameClock.time.total_hours
-	if not gunfire.should_report(shooter_id, now):
-		return
-	var who := Gunfire.split(minds, shooter_id, Gunfire.hearers(npc_positions, pos, radius))
-	var place := place_at(pos, 8.0)
-	for mind_id: StringName in who["saw"] + who["heard"]:
-		ReactionRules.react(minds[mind_id], Reaction.Kind.ALARM, shooter_id if who["saw"].has(mind_id) else &"", now)
-	var saw: Array[StringName] = []
-	saw.assign(who["saw"])
-	var heard: Array[StringName] = []
-	heard.assign(who["heard"])
-	if not saw.is_empty():
-		RumorBus.report(RumorBus.make_fact(shooter_id, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), saw)
-	if not heard.is_empty():
-		RumorBus.report(RumorBus.make_fact(Gunfire.SOMEONE, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), heard)
+	combat.report_shot(shooter_id, pos, radius, explosion)
 
 
-## Un animale colpito (dal corpo actors/animal/animal.gd). Se ha un padrone
-## (AnimalRegistry) è un fatto contro il padrone; se muore, resta morto per sempre.
-## `animal_id` è il nome (vuoto per le bestie senza nome), `owner_npc` il padrone (vuoto = selvatica).
+## Un animale colpito (actors/animal/animal.gd): vedi WorldCombat.report_animal_hit().
 func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
-	if killed and animal_id != &"":
-		animals.kill(animal_id, attacker_id)
-	if attacker_id == &"" or owner_npc == &"" or owner_npc == attacker_id:
-		return
-	var witnesses: Array[StringName] = []
-	for mind: NpcMind in minds.values():
-		if mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
-			continue
-		var aw: Awareness = mind.awareness.get(attacker_id)
-		if aw != null and aw.detected:
-			witnesses.append(mind.npc_id)
-			if mind.npc_id == owner_npc:
-				AnimalHarm.on_owner(mind, attacker_id, killed)
-	if not witnesses.is_empty():
-		var fact := RumorBus.make_fact(attacker_id, AnimalHarm.fact_verb(killed), owner_npc, place_at(pos, 8.0), AnimalHarm.fact_weight(killed))
-		RumorBus.report(fact, witnesses)
+	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos)
+
+
+## Porta unica della morte di un abitante (scheda 2, C4): per sempre.
+func kill(npc_id: StringName, cause: StringName, killer_id: StringName = &"") -> void:
+	combat.kill(npc_id, cause, killer_id)
+
+
+## `rescuer_id` (abitante o giocatore) ha soccorso il moribondo `victim_id`.
+func rescue(victim_id: StringName, rescuer_id: StringName) -> bool:
+	return combat.rescue(victim_id, rescuer_id)
 
 
 ## La casa di `owner_id` (null se non ne ha o se &"").

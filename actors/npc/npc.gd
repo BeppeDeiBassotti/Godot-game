@@ -58,6 +58,7 @@ func _ready() -> void:
 	door_visit = NpcDoorVisit.new(self)
 	approach = NpcApproach.new(self, mind)
 	fight = NpcFight.new(self)
+	rescuer = NpcRescue.new(self)
 	voice = NpcVoice.new(self)
 	_bubble = ReactionBubble.new()
 	_bubble.name = "Reazione"
@@ -83,6 +84,8 @@ var voice: NpcVoice
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
 var fight: NpcFight
+## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
+var rescuer: NpcRescue
 ## Il posto preciso dell'attività in corso: sedile o postazione (vedi NpcSpot).
 var spot: NpcSpot
 ## Nuvoletta della reazione sopra il nome (ui/reaction_bubble.gd): resta anche nel dialogo.
@@ -99,6 +102,11 @@ func _physics_process(delta: float) -> void:
 
 ## Il "cervello" del corpo: legge mind.current e imposta le intenzioni.
 func _think(delta: float) -> void:
+	if mind.is_dead():
+		move_input = Vector3.ZERO
+		activity = &""
+		activity_prop = &""
+		return  # per sempre: il corpo resta a terra, la mente non pensa più
 	WorldState.set_npc_position(mind.npc_id, global_position)
 	var here := _current_place()
 	WorldState.set_npc_place(mind.npc_id, here)
@@ -117,9 +125,13 @@ func _think(delta: float) -> void:
 		else:
 			face(conversation_partner.global_position, delta)
 		return
+	if rescuer.update(delta):
+		_stand_if_moving()
+		return
 	if door_visit.update(delta):
 		return
 	if _react_to_player(delta):
+		_stand_if_moving()
 		return
 	if approach.update(delta, _player(), here):
 		return
@@ -238,6 +250,9 @@ func door_blocked(_door: Node) -> void:
 ## Accovacciato invece prova a frugargli nelle tasche (Player.open_pockets()).
 ## Chi è ostile o scappa non si ferma a parlare.
 func interact(player: Node) -> void:
+	if is_dying() and player is Character:
+		(player as Character).rescue(self)
+		return
 	var can_rob := is_knocked_out() or (player is Character and (player as Character).is_crouching)
 	if can_rob and player.has_method("open_pockets"):
 		player.open_pockets(self)
@@ -253,6 +268,10 @@ func interact(player: Node) -> void:
 
 ## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
 func interaction_hint() -> String:
+	if mind.is_dead():
+		return "E: fruga nelle tasche di %s" % mind.display_name
+	if is_dying():
+		return "E: soccorri %s, che sta morendo" % mind.display_name
 	if is_knocked_out():
 		return "E: deruba %s" % mind.display_name
 	var player := _player()
@@ -281,6 +300,13 @@ func _on_door_knocked(owner_id: StringName, visitor_id: StringName, door: Door, 
 ## Risposta data sulla soglia (DialogueBox, "Posso entrare?").
 func door_answered(let_in: bool) -> void:
 	door_visit.answered(let_in)
+
+
+## Chi era seduto (o a una postazione) e adesso deve muoversi si alza: scappare,
+## menare, correre a soccorrere qualcuno.
+func _stand_if_moving() -> void:
+	if seated and move_input.length() > 0.01:
+		spot.release()
 
 
 ## Reazioni al giocatore che vengono prima della routine: scappa, lo insegue,
@@ -403,7 +429,7 @@ func _update_label(delta: float) -> void:
 	if _say_timer > 0.0:
 		_say_timer -= delta
 		return
-	var doing := "a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")
+	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
 	label.text = "%s\n%s" % [mind.display_name, doing]
 
 

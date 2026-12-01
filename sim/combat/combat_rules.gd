@@ -4,12 +4,15 @@ extends RefCounted
 ## male e quando si finisce a terra. Il corpo (Character.take_hit) fa solo la
 ## geometria e passa qui i numeri; lo stato (salute, a terra) sta in AgentCondition.
 ##
-## Per ora nessun colpo uccide: a salute zero si finisce a terra, storditi, e ci si
-## rialza dopo un po' con poca salute, ricordando chi è stato.
-## TODO(milestone 4): lame e armi da fuoco lasciano moribondi, testa e cuore uccidono
-## (morte permanente con soccorso, decisa dall'utente: scheda 2, PR C4).
+## A salute zero pugni, bastoni e attrezzi lasciano a terra svenuti: ci si rialza
+## dopo un po' con poca salute, ricordando chi è stato. Lame, armi da fuoco ed
+## esplosioni lasciano **moribondi**: senza soccorso entro DYING_HOURS si muore per
+## sempre; un'arma da fuoco alla testa uccide subito, e chi è a terra si può finire
+## (morte permanente con soccorso, decisa dall'utente: scheda 2, C4).
 
 enum Zone { HEAD, TORSO, LIMB }
+## Com'è finito un colpo (AgentCondition.take_damage).
+enum Outcome { NONE, HURT, KNOCKED_OUT, DYING, DEAD }
 
 ## Id dell'"arma" mani nude (item_id dei colpi a pugni).
 const FIST := &"pugno"
@@ -34,6 +37,15 @@ const KNOCKOUT_HOURS := 1.0
 const PLAYER_KNOCKOUT_HOURS := 0.08
 ## Salute con cui ci si rialza.
 const WAKE_HEALTH := 15.0
+## Ore di gioco che un moribondo resiste senza soccorso (3 ore = 7 minuti e mezzo reali).
+const DYING_HOURS := 3.0
+## Ore a terra dopo il soccorso, prima di rialzarsi.
+const RESCUED_REST_HOURS := 2.0
+## Secondi reali per soccorrere qualcuno (tamponare, girarlo, farlo respirare).
+const RESCUE_SECONDS := 4.0
+## Cause di morte dei colpi (AgentCondition.cause_of_death).
+const CAUSE_KILLED := &"ucciso"
+const CAUSE_WOUNDS := &"ferite"
 
 
 ## La zona colpita dall'altezza del punto d'impatto sopra i piedi.
@@ -55,6 +67,42 @@ static func damage_for(item_id: StringName, zone: Zone, base_damage: float, head
 	if zone == Zone.HEAD and head_factor > 0.0:
 		return base_damage * head_factor
 	return base_damage * float(ZONE_FACTOR[zone])
+
+
+## Un colpo di quest'arma può uccidere (lama, arma da fuoco, esplosione): a salute
+## zero lascia moribondi invece che svenuti. Pugni, bastoni e attrezzi no.
+static func is_lethal(weapon: WeaponData) -> bool:
+	return weapon != null and (weapon.is_firearm() or weapon.explodes() or weapon.edged)
+
+
+## Sotto questo danno un attrezzo non si tira fuori per una rissa (rastrello, secchio).
+const FIGHT_TOOL_DAMAGE := 15.0
+## Chi ha un'arma addosso ha più fegato in una rissa (Assault.courage).
+const ARMED_COURAGE := 15.0
+
+
+## La miglior arma da corpo a corpo che `inventory` ha addosso (la più dannosa), o
+## null. Un attrezzo conta solo se fa abbastanza male (forcone sì, secchio no).
+static func fighting_weapon(inventory: Inventory) -> ItemInstance:
+	var best: ItemInstance = null
+	var best_damage := 0.0
+	if inventory == null:
+		return null
+	for item: ItemInstance in inventory.items:
+		var w := WeaponData.for_item(item.item_id)
+		if w == null or w.is_firearm() or w.is_thrown() or item.definition == null:
+			continue
+		if ArmedRules.threat_of(item.definition) == ArmedRules.Threat.TOOL and w.damage < FIGHT_TOOL_DAMAGE:
+			continue
+		if w.damage > best_damage:
+			best_damage = w.damage
+			best = item
+	return best
+
+
+## Un'arma da fuoco alla testa uccide sul colpo (se toglie tutta la salute).
+static func kills_outright(weapon: WeaponData, zone: Zone) -> bool:
+	return weapon != null and weapon.is_firearm() and not weapon.explodes() and zone == Zone.HEAD
 
 
 ## Il danno di un'esplosione non guarda la zona: prende tutto il corpo.

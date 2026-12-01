@@ -92,10 +92,9 @@ func _process(delta: float) -> void:
 	if cond.is_dead() and _dead_left < 0.0:
 		_dead_left = 6.0
 		player.lock_controls(&"morte", true)
-		var s := NatureSpecies.for_item(cond.cause_of_death)
-		_say("Sei morto. %s" % (s.label() if s != null else String(cond.cause_of_death)), 6.0)
+		_say("Sei morto. %s" % _cause_text(cond), 6.0)
 	# A terra dopo una rissa (CombatRules): buio, comandi fermi, poi ci si rialza.
-	var down := cond.is_knocked_out(now)
+	var down := cond.is_knocked_out(now) and not cond.is_dead()
 	if down != _was_down:
 		_was_down = down
 		player.lock_controls(&"a_terra", down)
@@ -111,12 +110,22 @@ func _process(delta: float) -> void:
 		_mat.set_shader_parameter("dark", 1.0)
 		if _dead_left < 0.0:
 			# TODO(milestone 5): la morte è permanente? Per ora ci si risveglia, malconci.
+			var killed := cond.killed_by != &""
 			cond.revive(40.0)
 			player.lock_controls(&"morte", false)
-			_say("Ti risvegli dolorante. Forse non era un fungo buono.")
+			_say("Ti risvegli dolorante, coperto di sangue secco. Ti è andata bene." if killed else "Ti risvegli dolorante. Forse non era un fungo buono.")
 	if _message_left > 0.0:
 		_message_left -= delta
 		_message.visible = _message_left > 0.0
+
+
+## Di cosa è morto il giocatore, a parole: un fungo, o chi l'ha ucciso e con cosa.
+static func _cause_text(cond: AgentCondition) -> String:
+	if cond.killed_by != &"":
+		var mind: NpcMind = WorldState.minds.get(cond.killed_by)
+		return "Ti ha ucciso %s." % (mind.display_name if mind != null else "qualcuno")
+	var s := NatureSpecies.for_item(cond.cause_of_death)
+	return s.label() if s != null else String(cond.cause_of_death)
 
 
 func _say(text: String, seconds: float = 4.0) -> void:

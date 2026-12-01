@@ -26,14 +26,14 @@ func test_enough_punches_knock_down_but_never_kill() -> void:
 	var down := false
 	var punches := 0
 	while not down and punches < 50:
-		down = c.take_damage(CombatRules.FIST_DAMAGE[CombatRules.Zone.HEAD], 10.0, &"player", CombatRules.KNOCKOUT_HOURS)
+		down = c.take_damage(CombatRules.FIST_DAMAGE[CombatRules.Zone.HEAD], 10.0, &"player", CombatRules.KNOCKOUT_HOURS) == CombatRules.Outcome.KNOCKED_OUT
 		punches += 1
 	assert_true(down, "alla fine va a terra")
 	assert_true(punches >= 5 and punches <= 10, "servono un po' di pugni (%d)" % punches)
 	assert_false(c.is_dead(), "un pugno non uccide")
 	assert_true(c.is_knocked_out(10.5), "resta a terra")
 	assert_eq(c.knocked_out_by, &"player")
-	assert_false(c.take_damage(50.0, 10.5, &"player", 1.0), "chi è a terra non si colpisce più")
+	assert_eq(c.take_damage(50.0, 10.5, &"player", 1.0), CombatRules.Outcome.NONE, "chi è a terra non si prende altri pugni")
 	c.update(10.0 + CombatRules.KNOCKOUT_HOURS + 0.1)
 	assert_false(c.is_knocked_out(11.2), "poi si rialza")
 	assert_true(c.health >= CombatRules.WAKE_HEALTH, "con un po' di salute")
@@ -133,7 +133,7 @@ func test_a_knocked_out_mind_does_nothing() -> void:
 func test_the_fact_has_words_and_weight() -> void:
 	assert_true(MindMemory.JUDGED.has(Assault.VERB_HIT) and MindMemory.JUDGED.has(Assault.VERB_KNOCKED_OUT), "pesa nella stima")
 	assert_true(MemoryText.VERBS.has(Assault.VERB_HIT) and MemoryText.VERBS.has(Assault.VERB_KNOCKED_OUT), "si può raccontare")
-	assert_true(Assault.fact_weight(true) < Assault.fact_weight(false), "lasciare a terra è peggio")
+	assert_true(Mortality.fact_weight(CombatRules.Outcome.KNOCKED_OUT) < Mortality.fact_weight(CombatRules.Outcome.HURT), "lasciare a terra è peggio")
 
 
 func test_no_one_keeps_beating_someone_who_is_down() -> void:

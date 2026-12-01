@@ -81,7 +81,7 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
 	if cond.health < 100.0 or (rel != null and rel.has_tag(Assault.TAG)):
 		lines.append("  salute %.0f%s · coraggio contro di te %.0f (mena da %.0f, scappa sotto %.0f)" % [cond.health,
-			" · A TERRA" if mind.is_knocked_out() else "",
+			(" · MORTO" if mind.is_dead() else (" · MORIBONDO (%.1f ore)" % mind.dying_hours_left() if mind.is_dying() else (" · A TERRA" if mind.is_knocked_out() else ""))),
 			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
 			Assault.FIGHT_AT, Assault.FLEE_BELOW])
 
@@ -93,6 +93,12 @@ static func short(lines: PackedStringArray, mind: NpcMind) -> void:
 
 
 static func doing(mind: NpcMind) -> String:
+	if mind.is_dead():
+		return "morto"
+	if mind.is_dying():
+		return "a terra, moribondo"
+	if mind.rescuing != &"":
+		return "corre a soccorrere %s" % mind.rescuing
 	if mind.is_knocked_out():
 		return "a terra, svenuto"
 	if mind.current == null:

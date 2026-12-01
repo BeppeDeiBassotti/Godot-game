@@ -6,13 +6,13 @@ extends RefCounted
 ## lo legge e si nasconde o ricompare, non decide niente. Sta in WorldState.animals.
 
 ## id -> {"owner": String, "home": String, "missing_since": float, "missing_until": float,
-##        "dead": bool, "killed_by": String}
+##        "dead": bool, "killed_by": String, "owner_knows": bool}
 var animals: Dictionary = {}
 
 
 func register(id: StringName, owner_id: StringName, home_place: StringName) -> void:
 	if not animals.has(id):
-		animals[id] = {"owner": String(owner_id), "home": String(home_place), "missing_since": -1.0, "missing_until": -1.0, "dead": false, "killed_by": ""}
+		animals[id] = {"owner": String(owner_id), "home": String(home_place), "missing_since": -1.0, "missing_until": -1.0, "dead": false, "killed_by": "", "owner_knows": false}
 
 
 func has(id: StringName) -> bool:
@@ -46,12 +46,33 @@ func kill(id: StringName, killer_id: StringName = &"") -> void:
 	if animals.has(id):
 		animals[id]["dead"] = true
 		animals[id]["killed_by"] = String(killer_id)
+		animals[id]["owner_knows"] = false
 		animals[id]["missing_since"] = -1.0
 		animals[id]["missing_until"] = -1.0
 
 
 func is_dead(id: StringName) -> bool:
 	return animals.has(id) and bool(animals[id].get("dead", false))
+
+
+## Le bestie morte di `owner_id` di cui lui non sa ancora niente.
+func dead_unknown_to(owner_id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in animals:
+		var a: Dictionary = animals[id]
+		if bool(a.get("dead", false)) and not bool(a.get("owner_knows", false)) and StringName(a["owner"]) == owner_id:
+			out.append(id)
+	return out
+
+
+## Il padrone l'ha saputo (l'ha visto succedere, o l'ha trovata morta).
+func owner_learned(id: StringName) -> void:
+	if animals.has(id):
+		animals[id]["owner_knows"] = true
+
+
+func home_of(id: StringName) -> StringName:
+	return StringName(animals[id]["home"]) if animals.has(id) else &""
 
 
 func to_dict() -> Dictionary:
@@ -67,4 +88,5 @@ func load_dict(d: Dictionary) -> void:
 		var a: Dictionary = d[id]
 		animals[StringName(id)] = {"owner": String(a.get("owner", "")), "home": String(a.get("home", "")),
 			"missing_since": float(a.get("missing_since", -1.0)), "missing_until": float(a.get("missing_until", -1.0)),
-			"dead": bool(a.get("dead", false)), "killed_by": String(a.get("killed_by", ""))}
+			"dead": bool(a.get("dead", false)), "killed_by": String(a.get("killed_by", "")),
+			"owner_knows": bool(a.get("owner_knows", false))}

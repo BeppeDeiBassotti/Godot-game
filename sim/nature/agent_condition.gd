@@ -29,6 +29,12 @@ var cause_of_death: StringName = &""
 var knocked_out_until: float = -1.0
 ## Chi l'ha mandato a terra l'ultima volta (&"" = nessuno).
 var knocked_out_by: StringName = &""
+## Da quando è a terra moribondo (ore di gioco; −1 = no): ferito da lama, arma da
+## fuoco o esplosione. Senza soccorso entro CombatRules.DYING_HOURS muore (scheda 2, C4).
+var dying_since: float = -1.0
+## Chi l'ha ridotto così, o chi l'ha ucciso (&"" = nessuno, o non si sa).
+var dying_by: StringName = &""
+var killed_by: StringName = &""
 var _last_update: float = -1.0
 
 
@@ -51,6 +57,8 @@ func update(now: float) -> void:
 	if knocked_out_until >= 0.0 and now >= knocked_out_until:
 		knocked_out_until = -1.0
 		health = maxf(health, CombatRules.WAKE_HEALTH)
+	if is_dying() and now >= dying_since + CombatRules.DYING_HOURS and not is_dead():
+		_die(CombatRules.CAUSE_WOUNDS, dying_by)
 	if now <= _last_update or is_dead():
 		_last_update = maxf(now, _last_update)
 		return
@@ -66,7 +74,7 @@ func update(now: float) -> void:
 		if now < e.end:
 			sick = true
 	effects = effects.filter(func(e: Dictionary) -> bool: return now < e.end)
-	if not sick and not is_dead():
+	if not sick and not is_dead() and not is_dying():
 		health = minf(100.0, health + REGEN_PER_HOUR * (now - from))
 	health = maxf(health, 0.0)
 	_last_update = now
@@ -76,25 +84,75 @@ func is_dead() -> bool:
 	return cause_of_death != &""
 
 
-## Incassa un colpo (CombatRules): toglie salute e, a zero, lascia a terra per
-## `knockout_hours` invece di uccidere. Restituisce true se l'ha appena mandato a terra.
-## Chi è già a terra non perde altro (finire qualcuno arriverà con la scheda 2, C4).
-func take_damage(amount: float, now: float, attacker_id: StringName, knockout_hours: float) -> bool:
-	if is_dead() or is_knocked_out(now):
-		return false
+## A terra moribondo: respira ancora, ma senza soccorso muore.
+func is_dying() -> bool:
+	return dying_since >= 0.0 and not is_dead()
+
+
+## Ore che restano a un moribondo senza soccorso (0 se non lo è).
+func dying_hours_left(now: float) -> float:
+	return maxf(0.0, dying_since + CombatRules.DYING_HOURS - now) if is_dying() else 0.0
+
+
+## Incassa un colpo (CombatRules) e dice com'è finita (CombatRules.Outcome):
+## - a salute zero un colpo che non uccide (pugni, bastoni, attrezzi) lascia a terra
+##   svenuti per `knockout_hours`;
+## - uno che uccide (`lethal`: lame, armi da fuoco, esplosioni) lascia moribondi,
+##   o morti subito se `outright` (arma da fuoco alla testa);
+## - chi è già moribondo, o svenuto e colpito da un'arma che uccide, viene finito.
+## Uno svenuto preso a pugni non perde altro.
+func take_damage(amount: float, now: float, attacker_id: StringName, knockout_hours: float, lethal := false, outright := false) -> CombatRules.Outcome:
+	if is_dead():
+		return CombatRules.Outcome.NONE
 	if _last_update < 0.0:
 		_last_update = now
-	health = maxf(health - maxf(amount, 0.0), 0.0)
-	if health > 0.0:
-		return false
+	if is_dying():
+		_die(CombatRules.CAUSE_KILLED, attacker_id if attacker_id != &"" else dying_by)
+		return CombatRules.Outcome.DEAD
+	if knocked_out_until >= 0.0 and now < knocked_out_until:
+		if not lethal:
+			return CombatRules.Outcome.NONE
+		health = 0.0
+	else:
+		health = maxf(health - maxf(amount, 0.0), 0.0)
+		if health > 0.0:
+			return CombatRules.Outcome.HURT
+	if lethal and outright:
+		_die(CombatRules.CAUSE_KILLED, attacker_id)
+		return CombatRules.Outcome.DEAD
+	if lethal:
+		knocked_out_until = -1.0
+		dying_since = now
+		dying_by = attacker_id
+		return CombatRules.Outcome.DYING
 	knocked_out_until = now + knockout_hours
 	knocked_out_by = attacker_id
+	return CombatRules.Outcome.KNOCKED_OUT
+
+
+## Soccorso in tempo: smette di morire, resta a terra ancora `rest_hours` e si
+## rialza con poca salute. False se non c'era niente da soccorrere.
+func rescue(now: float, rest_hours: float) -> bool:
+	if not is_dying():
+		return false
+	dying_since = -1.0
+	health = CombatRules.WAKE_HEALTH
+	knocked_out_until = now + rest_hours
+	knocked_out_by = dying_by
 	return true
 
 
-## A terra, svenuto per i colpi.
+func _die(cause: StringName, killer: StringName) -> void:
+	cause_of_death = cause if cause != &"" else CombatRules.CAUSE_WOUNDS
+	killed_by = killer
+	health = 0.0
+	dying_since = -1.0
+
+
+## A terra: svenuto per i colpi, moribondo o morto. Chi è a terra non vede, non
+## sente e non sceglie niente (lo leggono la mente, il corpo, i furti e i testimoni).
 func is_knocked_out(now: float) -> bool:
-	return knocked_out_until >= 0.0 and now < knocked_out_until
+	return (knocked_out_until >= 0.0 and now < knocked_out_until) or dying_since >= 0.0 or is_dead()
 
 
 ## Gli effetti che si sentono adesso.
@@ -124,8 +182,26 @@ func revive(p_health: float = 50.0) -> void:
 	health = p_health
 	effects.clear()
 	cause_of_death = &""
+	killed_by = &""
+	dying_since = -1.0
+	knocked_out_until = -1.0
 
 
 func to_dict() -> Dictionary:
 	return {"health": health, "effects": effects.duplicate(true), "cause_of_death": cause_of_death,
-		"knocked_out_until": knocked_out_until, "knocked_out_by": knocked_out_by}
+		"knocked_out_until": knocked_out_until, "knocked_out_by": knocked_out_by,
+		"dying_since": dying_since, "dying_by": dying_by, "killed_by": killed_by}
+
+
+static func from_dict(d: Dictionary) -> AgentCondition:
+	var c := AgentCondition.new()
+	c.health = float(d.get("health", 100.0))
+	for e: Dictionary in d.get("effects", []):
+		c.effects.append(e.duplicate())
+	c.cause_of_death = StringName(d.get("cause_of_death", ""))
+	c.knocked_out_until = float(d.get("knocked_out_until", -1.0))
+	c.knocked_out_by = StringName(d.get("knocked_out_by", ""))
+	c.dying_since = float(d.get("dying_since", -1.0))
+	c.dying_by = StringName(d.get("dying_by", ""))
+	c.killed_by = StringName(d.get("killed_by", ""))
+	return c

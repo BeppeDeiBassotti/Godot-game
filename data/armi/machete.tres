@@ -13,3 +13,4 @@ head_factor = 2.0
 reach = 1.9
 sweep_deg = 25.0
 windup = 0.14
+edged = true

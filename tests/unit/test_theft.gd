@@ -39,7 +39,7 @@ func test_knocked_out_can_be_robbed_standing_up() -> void:
 	var item := _give(m, MELA)
 	m.awareness_of(P).alert(1.0)
 	Hostility.raise(m.relationship_with(P), Hostility.Level.ATTACKING)
-	assert_true(m.agent.condition.take_damage(500.0, 0.0, P, 1.0))
+	assert_eq(m.agent.condition.take_damage(500.0, 0.0, P, 1.0), CombatRules.Outcome.KNOCKED_OUT)
 	assert_true(m.is_knocked_out())
 	assert_eq(TheftRules.can_attempt(m, P, false), TheftRules.Result.OK, "a terra: niente accovacciarsi")
 	var rng := seeded_rng()

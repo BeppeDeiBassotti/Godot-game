@@ -678,6 +678,10 @@ class Item:
 	glb: str = ""  # modello condiviso (es. tutte le lettere usano "lettera"); vuoto = id
 
 
+# Hanno il filo o la punta: un colpo può uccidere (CombatRules.is_lethal); il resto lascia a terra.
+LAME = {"sega", "forcone", "cacciavite", "coltello", "accetta", "roncola", "piccone", "falcetto", "machete", "katana", "spada"}
+
+
 def melee(damage: float, reach: float, interval: float, impulse: float = 4.0, sweep: float = 0.0, windup: float = 0.12, head: float = 2.0) -> dict:
 	return {"kind": "corpo_a_corpo", "damage": damage, "reach": reach, "fire_interval": interval, "impulse": impulse,
 		"sweep_deg": sweep, "windup": windup, "head_factor": head}
@@ -896,6 +900,8 @@ def _weapon_tres(item: Item) -> str:
 		lines.append(f'reach = {float(w["reach"])}')
 		lines.append(f'sweep_deg = {float(w.get("sweep_deg", 0.0))}')
 		lines.append(f'windup = {float(w.get("windup", 0.12))}')
+		if item.id in LAME:
+			lines.append('edged = true')
 	elif w["kind"] == "lancio":
 		lines += [
 			f'projectile = &"{w["projectile"]}"',
