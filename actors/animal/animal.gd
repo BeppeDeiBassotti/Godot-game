@@ -45,6 +45,10 @@ func _ready() -> void:
 	brain = AnimalBrain.create(definition, global_position)
 	if animal_id != &"":
 		WorldState.animals.register(animal_id, keeper_id if keeper_id != &"" else definition.owner_id, home_place)
+		if WorldState.animals.is_dead(animal_id):
+			# morto in una partita salvata: non torna
+			queue_free()
+			return
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = definition.body_size
@@ -185,18 +189,39 @@ func _animate(delta: float) -> void:
 	_model.position.y = lerpf(_model.position.y, bob, 0.3)
 
 
-## Le armi chiamano questo (vedi actors/player/hands.gd, _apply_hit).
-func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName, _attacker_id: StringName = &"") -> void:
+## Le armi chiamano questo (vedi actors/player/hands.gd, _apply_hit, e le esplosioni).
+## `damage` è il danno base dell'arma: le bestie non hanno zone, la salute sta nel
+## loro AnimalDefinition (`health`). Ferire o uccidere una bestia con un padrone è un
+## fatto per il paese (WorldState.report_animal_hit → AnimalHarm).
+func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName, attacker_id: StringName = &"") -> void:
 	if brain == null or brain.mode == AnimalBrain.Mode.DEAD:
 		return
-	# TODO(milestone 4): sapere chi ha colpito; oggi le armi le usa solo il giocatore.
-	for c in get_tree().get_nodes_in_group(&"character"):
-		if c.get("character_id") == AgentState.PLAYER_ID:
-			_last_attacker = c
+	var attacker := _character_with_id(attacker_id)
+	if attacker != null:
+		_last_attacker = attacker
 	velocity += dir * 2.0
-	if brain.hurt(damage, NatureWorld.now()):
+	var killed := brain.hurt(damage, NatureWorld.now())
+	WorldState.report_animal_hit(attacker_id, animal_id, owner_id(), killed, global_position)
+	if killed:
 		_die()
-	# TODO(milestone 3): ferire o uccidere un animale di qualcuno è un fatto (RumorBus.report).
+
+
+## Di chi è la bestia (&"" se è selvatica).
+func owner_id() -> StringName:
+	if animal_id != &"" and WorldState.animals.has(animal_id):
+		return WorldState.animals.owner_of(animal_id)
+	if keeper_id != &"":
+		return keeper_id
+	return definition.owner_id if definition != null else &""
+
+
+func _character_with_id(id: StringName) -> Node3D:
+	if id == &"":
+		return null
+	for c in get_tree().get_nodes_in_group(&"character"):
+		if c.get("character_id") == id:
+			return c as Node3D
+	return null
 
 
 func _hit_attacker() -> void:

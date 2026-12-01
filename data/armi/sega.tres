@@ -9,4 +9,7 @@ kind = &"corpo_a_corpo"
 damage = 8.0
 fire_interval = 0.7
 impulse = 4.0
+head_factor = 2.0
 reach = 1.7
+sweep_deg = 0.0
+windup = 0.12

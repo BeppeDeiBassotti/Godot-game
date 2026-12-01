@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/items/weapon_data.gd" id="1_arma"]
+
+[resource]
+script = ExtResource("1_arma")
+item_id = &"granata"
+kind = &"lancio"
+damage = 0.0
+fire_interval = 0.9
+impulse = 0.0
+noise_radius = 220.0
+projectile = &"granata"
+projectile_speed = 15.0
+blast_radius = 7.0
+blast_damage = 140.0
+fuse = 2.8

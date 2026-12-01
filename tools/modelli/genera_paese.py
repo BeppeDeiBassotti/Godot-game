@@ -65,7 +65,9 @@ CASE_NPC = [
 
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
 MINIERA = (-22.0, -72.0)  # ingresso della miniera, a ovest della strada che sale a nord
-FERMATA = (3.6, 36.0)  # fermata della corriera, sulla strada che arriva da sud
+FERMATA = (3.6, 36.0)
+# l'armeria (genera_armeria.py + world/armeria.tscn), oltre la fermata, con la porta verso la strada (−X)
+ARMERIA = (15.0, 46.0)  # fermata della corriera, sulla strada che arriva da sud
 # davanti alla cassetta della posta della fermata (coordinate del modello, guarda verso −Z)
 FERMATA_POSTA = (-0.7, 0.0, 0.7)
 
@@ -577,6 +579,11 @@ def main() -> None:
 		'[node name="Postazioni" type="Node3D" parent="."]',
 		"",
 	]
+	# armeria (aggiunta per ultima, così le altre risorse tengono il loro numero):
+	# la scena con lo script che mette armi e munizioni sui banchi
+	ax, az = ARMERIA
+	sc.instance("Armeria", f"{nav}/Case", "res://world/armeria.tscn", tr(ax, ground(ax, az), az, 0.0))
+	sc.place("armeria", ax, ground(ax, az), az, [])
 	body[0:0] = sc.subs
 	# l'intestazione si scrive alla fine, quando tutte le risorse esterne sono note
 	head = f"[gd_scene load_steps={len(sc.ext) + len(sc.subs) + 2} format=3]\n\n" + "\n".join(sc.ext) + "\n\n"

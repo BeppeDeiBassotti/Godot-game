@@ -99,6 +99,8 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Qualcuno prende roba di un NPC (da terra o da un contenitore) | `Character.took_item()` → `WorldState.report_item_taken()` (regole in `HomeTheft`) |
 | Qualcuno ruba dalle tasche di un NPC | `Character.steal_from()` (regole in `TheftRules`, poi `Inventory.transfer()`) |
 | Un personaggio viene colpito (pugno, arma, carica di un animale) | `Character.take_hit()` (zona e danno in `CombatRules`, salute in `AgentCondition.take_damage()`) → `WorldState.report_hit()` (reazioni in `Assault`, ricordo con `RumorBus.report()`) |
+| Uno sparo o un'esplosione | `WorldState.report_shot()` (segnale `noise_made` come ogni rumore; chi vedeva il tiratore ricorda lui, gli altri "qualcuno"; una raffica è un fatto solo una volta, regole in `Gunfire`). Il danno di un'esplosione passa da `Explosion.at()` (`world/combat/esplosione.gd`) → `take_hit()` di ognuno nel raggio, quanto in `BlastRules` |
+| Una bestia viene ferita o uccisa | `Animal.take_hit()` → `WorldState.report_animal_hit()` (fatto contro il padrone con `AnimalHarm`; un animale con nome morto resta morto in `AnimalRegistry.kill()`) |
 | Un NPC si accorge di qualcuno | `Awareness.update()` / `alert()` nella sua mente (`mind.awareness_of(id)`) |
 | Un NPC non riesce a raggiungere la meta | `NpcNavigation` (rimedi di `StuckTracker`), poi `WorldState.report_stuck()` + `NpcMind.path_blocked()` |
 | Un NPC cambia luogo | `WorldState.set_npc_place()`, col luogo ricavato dalla posizione (R9) |

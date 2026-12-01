@@ -79,7 +79,8 @@ const KEYS := [
 		["W A S D", "camminare"], ["Mouse", "guardarsi intorno"], ["Maiusc", "correre"],
 		["Ctrl", "accovacciarsi (anche per non farsi vedere)"], ["Spazio", "saltare"]]],
 	["Mani e oggetti", [
-		["E", "raccogliere, parlare, aprire, usare"], ["Clic sinistro", "usare l'oggetto in mano: colpire, sparare, mangiare; a mani vuote un pugno"],
+		["E", "raccogliere, parlare, aprire, usare"], ["Clic sinistro", "usare l'oggetto in mano: colpire, sparare (tenendo premuto l'AK-47 spara a raffica), lanciare la granata, mangiare; a mani vuote un pugno"],
+		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale)"],
 		["1 – 6", "prendere in mano l'oggetto della barra rapida (di nuovo: mani vuote)"],
 		["Rotellina / Q", "oggetto successivo della barra"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
 	["Case e persone", [

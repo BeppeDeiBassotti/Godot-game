@@ -1,4 +1,4 @@
-[gd_scene load_steps=88 format=3]
+[gd_scene load_steps=89 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -70,6 +70,7 @@
 [ext_resource type="Script" path="res://world/pineta.gd" id="68_pineta"]
 [ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="69_montagne"]
 [ext_resource type="Script" path="res://world/sottobosco.gd" id="70_sottobosco"]
+[ext_resource type="PackedScene" path="res://world/armeria.tscn" id="71_armeria"]
 
 [sub_resource type="BoxShape3D" id="forma_porta_casa_giocatore"]
 size = Vector3(0.940, 2.080, 0.06)
@@ -1516,3 +1517,11 @@ transform = Transform3D(0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, 0.0000, 2.9
 script = ExtResource("49_postazione")
 kind = &"posta"
 place_id = &"fermata"
+
+[node name="Armeria" parent="Navigazione/Case" instance=ExtResource("71_armeria")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 15.000, -0.002, 46.000)
+
+[node name="armeria" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.000, -0.002, 46.000)
+script = ExtResource("22_place_marker")
+place_id = &"armeria"

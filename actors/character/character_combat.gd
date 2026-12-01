@@ -59,7 +59,9 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	var feet := _body.global_position.y
 	var zone := CombatRules.zone_at(point.y - feet, _body.stand_height)
 	var weapon := WeaponData.for_item(item_id) if item_id != CombatRules.FIST else null
-	var amount := CombatRules.damage_for(item_id, zone, damage)
+	# un'esplosione (razzo, granata) prende tutto il corpo: niente zone
+	var blast := weapon != null and weapon.explodes()
+	var amount := CombatRules.blast_damage(damage) if blast else CombatRules.damage_for(item_id, zone, damage, weapon.head_factor if weapon != null else -1.0)
 	var is_player := _body.character_id == AgentState.PLAYER_ID
 	var down := cond.take_damage(amount, now, attacker_id, CombatRules.knockout_hours(is_player))
 	var push := Vector3(dir.x, 0.0, dir.z).normalized() * CombatRules.knockback(zone)
@@ -69,7 +71,7 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	if item_id == CombatRules.FIST:
 		_body.play_sound(&"colpo")  # i colpi con le armi li suona già l'audio delle mani
 	if _body.is_inside_tree():
-		var gun := weapon != null and weapon.is_firearm()
+		var gun := weapon != null and (weapon.is_firearm() or weapon.explodes())
 		WorldState.report_hit(attacker_id, _body.character_id, down, gun, WorldState.place_at(_body.global_position, 6.0))
 	_body.got_hit.emit(attacker_id, amount, down)
 

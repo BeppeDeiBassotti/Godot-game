@@ -74,6 +74,10 @@ CASCINA = (-62.0, 40.0, math.pi / 2)
 PASCOLI = [(-62.0, 62.0, 16.0), (-80.0, 40.0, 14.0), (-60.0, 20.0, 10.0)]  # x, z, raggio
 RECINTO = (-62.0, 62.0)  # centro dello steccato del pascolo (26 x 20 m)
 # Radure senza alberi: (x, z, raggio). Stalla di Ottavio, miniera, legnaia nel bosco, cascina.
+# Edifici fuori dal paese da tenere sgombri (x, z, raggio): gli alberi e gli arbusti che ci
+# cadrebbero sopra si tolgono dopo averli sparsi, così il resto del bosco non cambia.
+# L'armeria (genera_armeria.py, messa da genera_paese.py in ARMERIA).
+SGOMBRI = [(15.0, 46.0, 7.5)]
 RADURE = [(31.0, 1.1, 13.0), (-22.0, -72.0, 9.0), (-29.7, -26.8, 3.0), (CASCINA[0], CASCINA[1], 13.0), (RECINTO[0], RECINTO[1], 16.0)]
 
 
@@ -189,6 +193,10 @@ def place_shrubs(trees: list, count: int = 7000, inner: float = VILLAGE_R + 2.0,
 	return out
 
 
+def _cleared(x: float, z: float) -> bool:
+	return any(math.hypot(x - cx, z - cz) < cr for cx, cz, cr in SGOMBRI)
+
+
 def export(clearings=tuple(RADURE)) -> dict:
 	n = int(T.SIZE / T.CELL)
 	xs = np.linspace(-T.SIZE / 2, T.SIZE / 2, n + 1)
@@ -196,6 +204,9 @@ def export(clearings=tuple(RADURE)) -> dict:
 	H = T.height(X, Z)
 	river = [[round(float(T.river_x(z)), 2), round(float(T.river_level(z)), 2), round(float(z), 2)] for z in np.arange(-T.SIZE / 2 + 10, T.SIZE / 2 - 10, 6.0)]
 	trees = place_trees(clearings=clearings)
+	shrubs = place_shrubs(trees)
+	trees = [t for t in trees if not _cleared(t[0], t[2])]
+	shrubs = [t for t in shrubs if not _cleared(t[0], t[2])]
 	data = {
 		"descrizione": "Zone della valle di Pianvecchio. Generato da tools/modelli/valle.py: non modificare a mano.",
 		"size": T.SIZE,
@@ -211,7 +222,7 @@ def export(clearings=tuple(RADURE)) -> dict:
 		"species": [SPECIES[k] for k in TREE_KINDS],
 		"trees": trees,
 		"shrub_kinds": SHRUB_KINDS,
-		"shrubs": place_shrubs(trees),
+		"shrubs": shrubs,
 		# strade e sentieri (per i test)
 		# [[x, cima, z, fondo del fianco sinistro, fondo del destro], ...], mezza larghezza
 		"strips": [[[[round(x, 2), round(y + lift, 3), round(z, 2), round(sec[2][1], 2), round(sec[3][1], 2)] for (x, y, z), sec in zip(pts, T.strip_sections(pts, half, lift))], half] for pts, half, lift, _c in T.CORRIDORS],

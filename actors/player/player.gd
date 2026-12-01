@@ -17,6 +17,11 @@ var _bob_phase := 0.0
 var _fall_speed := 0.0
 var _land_dip := 0.0           # abbassamento attuale della visuale all'atterraggio (m)
 
+## Campo visivo mentre si mira con un'arma (lo scrive actors/player/hands.gd); 0 = non mira.
+var aim_fov := 0.0
+## Mirando si cammina più piano e non si corre.
+const AIM_MOVE_FACTOR := 0.6
+
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var interact_ray: RayCast3D = $Head/Camera3D/InteractRay
@@ -97,8 +102,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if controls_locked():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotate_y(-event.relative.x * feel.mouse_sensitivity)
-		head.rotate_x(-event.relative.y * feel.mouse_sensitivity)
+		# mirando (campo visivo stretto) la vista gira più piano: il mirino resta fermo
+		var sens := feel.mouse_sensitivity * (camera.fov / maxf(feel.fov, 1.0) if aim_fov > 0.0 else 1.0)
+		rotate_y(-event.relative.x * sens)
+		head.rotate_x(-event.relative.y * sens)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -128,7 +135,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		move_input = transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
-		wants_sprint = Input.is_action_pressed("sprint")
+		wants_sprint = Input.is_action_pressed("sprint") and aim_fov <= 0.0
+		if aim_fov > 0.0:
+			move_input *= AIM_MOVE_FACTOR
 		wants_crouch = Input.is_action_pressed("crouch")
 		if Input.is_action_just_pressed("jump"):
 			_since_jump_press = 0.0
@@ -167,7 +176,10 @@ func _update_camera(delta: float) -> void:
 		0.0)
 	camera.position = camera.position.lerp(bob, clampf(delta * 18.0, 0.0, 1.0))
 	var sprinting := wants_sprint and not is_crouching and speed > feel.walk_speed * 1.1
-	camera.fov = move_toward(camera.fov, feel.sprint_fov if sprinting else feel.fov, delta * feel.fov_speed * 10.0)
+	if aim_fov > 0.0:
+		camera.fov = lerpf(camera.fov, aim_fov, clampf(delta * 14.0, 0.0, 1.0))
+	else:
+		camera.fov = move_toward(camera.fov, feel.sprint_fov if sprinting else feel.fov, delta * feel.fov_speed * 10.0 * (3.0 if camera.fov < feel.fov - 1.0 else 1.0))
 
 
 ## Gira dolcemente corpo e visuale verso un punto del mondo (es. la testa

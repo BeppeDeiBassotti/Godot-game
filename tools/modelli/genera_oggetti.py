@@ -51,10 +51,11 @@ def cil_y(m: Mesh, c, r: float, y0: float, y1: float, color, sides: int = 6) -> 
 	m.frustum((c[0], 0, c[2]), r, r, y0, y1, sides, color)
 
 
-def cil_z(m: Mesh, c, r: float, z0: float, z1: float, color, sides: int = 8) -> None:
-	"""Cilindro lungo l'asse Z (canne, manici orizzontali)."""
+def cil_z(m: Mesh, c, r: float, z0: float, z1: float, color, sides: int = 8, r1: float = -1.0) -> None:
+	"""Cilindro lungo l'asse Z (canne, manici orizzontali); con r1 un tronco di cono
+	(raggio r a z0, r1 a z1; r1 = 0 è una punta)."""
 	tmp = Mesh()
-	tmp.frustum((0, 0, 0), r, r, z0, z1, sides, color)
+	tmp.frustum((0, 0, 0), r, r if r1 < 0 else r1, z0, z1, sides, color)
 	for pts, name in tmp.faces:
 		# (x, y, z) -> (x, -z, y): rotazione di 90° attorno a X, Y diventa Z
 		m.faces.append(([(c[0] + p[0], c[1] - p[2], c[2] + p[1]) for p in pts], name))
@@ -265,6 +266,53 @@ def falcetto() -> Mesh:
 	return m
 
 
+def machete() -> Mesh:
+	"""Lama larga e lunga, dritta, con la punta che si allarga; manico nero a guance."""
+	m = Mesh()
+	m.box((-0.016, -0.12, -0.012), (0.016, 0.0, 0.012), "nero")
+	for y in (-0.09, -0.03):
+		cil_z(m, (0, y, 0), 0.004, -0.014, 0.014, "acciaio", 5)
+	m.box((-0.02, 0.0, -0.008), (0.02, 0.012, 0.008), "acciaio_scuro")
+	m.extrude([(-0.02, 0.012, -0.002), (0.022, 0.012, -0.002), (0.034, 0.42, -0.002), (-0.006, 0.47, -0.002), (-0.022, 0.4, -0.002)], (0, 0, 0.004), "acciaio")
+	# filo più chiaro
+	m.extrude([(0.022, 0.012, -0.0025), (0.026, 0.012, -0.0025), (0.038, 0.42, -0.0025), (0.034, 0.42, -0.0025)], (0, 0, 0.005), "bianco")
+	return m
+
+
+def katana() -> Mesh:
+	"""Lama lunga e appena curva, tsuba tonda, impugnatura fasciata."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.016, -0.26, 0.0, "nero", 6)
+	for y in (-0.22, -0.16, -0.1, -0.04):
+		m.obox((0, y, 0), (1, 0.6, 0), (0, 0, 1), 0.036, 0.034, 0.012, "bianco")
+	m.frustum((0, 0, 0), 0.017, 0.017, -0.275, -0.26, 6, "ottone")
+	m.frustum((0, 0, 0), 0.045, 0.045, 0.0, 0.008, 8, "ottone")
+	m.box((-0.014, 0.008, -0.006), (0.014, 0.03, 0.006), "ottone")
+	pts = []
+	for i in range(8):
+		y = 0.03 + i * 0.1
+		pts.append((0.002 * i * i * 0.35, y))
+	for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+		top = y1 >= 0.73
+		w = 0.0
+		m.extrude([(x0 - 0.013, y0, -0.002), (x0 + 0.012, y0, -0.002), (x1 + (0.012 if not top else -0.008), y1 + w, -0.002), (x1 - 0.013, y1, -0.002)], (0, 0, 0.004), "acciaio")
+	m.extrude([(pts[-1][0] - 0.013, pts[-1][1], -0.002), (pts[-1][0] - 0.008, pts[-1][1], -0.002), (pts[-1][0] - 0.016, pts[-1][1] + 0.05, -0.002)], (0, 0, 0.004), "acciaio")
+	return m
+
+
+def spada() -> Mesh:
+	"""Spada a una mano: lama dritta a due fili, elsa a croce, pomo."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.015, -0.14, 0.0, "legno_scuro", 6)
+	m.lathe([(0.0, -0.18), (0.022, -0.17), (0.024, -0.155), (0.012, -0.14)], 6, "ottone")
+	m.box((-0.1, 0.0, -0.013), (0.1, 0.022, 0.013), "acciaio_scuro")
+	m.box((-0.11, -0.006, -0.01), (-0.1, 0.028, 0.01), "acciaio_scuro")
+	m.box((0.1, -0.006, -0.01), (0.11, 0.028, 0.01), "acciaio_scuro")
+	m.extrude([(-0.024, 0.022, -0.003), (0.024, 0.022, -0.003), (0.016, 0.7, -0.003), (0.0, 0.78, -0.003), (-0.016, 0.7, -0.003)], (0, 0, 0.006), "acciaio")
+	m.box((-0.004, 0.03, -0.0035), (0.004, 0.62, 0.0035), "acciaio_scuro")
+	return m
+
+
 # --- Armi da fuoco ----------------------------------------------------------------------
 def pistola() -> Mesh:
 	m = Mesh()
@@ -313,6 +361,96 @@ def fucile() -> Mesh:
 	return m
 
 
+def fucile_cecchino() -> Mesh:
+	"""Fucile a otturatore con cannocchiale, calcio con poggiaguancia e bipiede chiuso."""
+	m = Mesh()
+	cil_z(m, (0, 0.03, 0), 0.011, -0.95, -0.2, "brunito", 8)
+	cil_z(m, (0, 0.03, 0), 0.016, -0.99, -0.95, "nero", 8)  # freno di bocca
+	m.box((-0.022, 0.005, -0.25), (0.022, 0.055, 0.04), "nero")  # castello
+	cil_z(m, (0.03, 0.04, 0), 0.006, -0.06, -0.02, "acciaio", 6)  # leva dell'otturatore
+	sfera(m, (0.045, 0.04, -0.04), 0.012, "acciaio", 6)
+	# cannocchiale
+	cil_z(m, (0, 0.1, 0), 0.02, -0.2, 0.0, "nero", 8)
+	cil_z(m, (0, 0.1, 0), 0.026, -0.27, -0.2, "nero", 8, 0.02)
+	cil_z(m, (0, 0.1, 0), 0.024, 0.0, 0.05, "nero", 8)
+	cil_z(m, (0, 0.1, 0), 0.02, -0.271, -0.268, "azzurro", 8)
+	for z in (-0.17, -0.04):
+		m.box((-0.008, 0.055, z - 0.01), (0.008, 0.085, z + 0.01), "brunito")
+	# astina e calcio
+	m.box((-0.024, -0.03, -0.62), (0.024, 0.02, -0.25), "verde_scuri")
+	m.extrude([(-0.02, y, z) for z, y in [(0.04, 0.03), (0.38, 0.05), (0.38, -0.14), (0.2, -0.09), (0.08, -0.1), (0.04, -0.03)]], (0.04, 0, 0), "verde_scuri")
+	m.box((-0.022, 0.03, 0.16), (0.022, 0.07, 0.34), "verde_scuri")  # poggiaguancia
+	m.box((-0.023, -0.14, 0.38), (0.023, 0.05, 0.4), "nero")
+	# impugnatura e grilletto
+	m.extrude([(-0.015, 0.0, -0.02), (0.015, 0.0, -0.02), (0.015, -0.1, 0.02), (-0.015, -0.1, 0.02)], (0, 0, 0.035), "verde_scuri")
+	m.box((-0.003, -0.04, -0.06), (0.003, 0.0, -0.055), "acciaio")
+	m.box((-0.004, -0.05, -0.09), (0.004, -0.044, -0.02), "brunito")
+	# bipiede chiuso sotto l'astina
+	for x in (-0.018, 0.018):
+		m.box((x - 0.004, -0.045, -0.6), (x + 0.004, -0.032, -0.4), "acciaio_scuro")
+	return m
+
+
+def ak47() -> Mesh:
+	"""Fucile d'assalto: legno chiaro, castello nero, caricatore curvo."""
+	m = Mesh()
+	cil_z(m, (0, 0.03, 0), 0.008, -0.62, -0.3, "brunito", 6)
+	cil_z(m, (0, 0.03, 0), 0.011, -0.66, -0.62, "nero", 6)
+	m.box((-0.004, 0.035, -0.62), (0.004, 0.065, -0.605), "brunito")  # mirino
+	cil_z(m, (0, 0.058, 0), 0.008, -0.45, -0.22, "brunito", 6)  # tubo del gas
+	m.box((-0.022, 0.0, -0.22), (0.022, 0.05, 0.05), "brunito")  # castello
+	m.box((-0.02, 0.05, -0.15), (0.02, 0.058, 0.04), "acciaio_scuro")  # coperchio
+	m.box((0.022, 0.02, -0.12), (0.03, 0.03, -0.06), "acciaio")  # leva d'armamento
+	# paramano in legno
+	m.box((-0.022, 0.005, -0.4), (0.022, 0.05, -0.22), "legno_chiaro")
+	m.box((-0.018, 0.05, -0.38), (0.018, 0.07, -0.24), "legno_chiaro")
+	# caricatore curvo, in tre pezzi
+	z0 = -0.12
+	for i, (a, b) in enumerate(((0.0, -0.07), (-0.07, -0.13), (-0.13, -0.18))):
+		dz = -0.03 * i
+		m.extrude([(-0.012, a, z0 + dz), (-0.012, a, z0 + dz + 0.06), (-0.012, b, z0 + dz + 0.05 - 0.03), (-0.012, b, z0 + dz - 0.03)], (0.024, 0, 0), "brunito")
+	# impugnatura e ponticello
+	m.extrude([(-0.014, 0.0, 0.0), (0.014, 0.0, 0.0), (0.014, -0.1, 0.05), (-0.014, -0.1, 0.05)], (0, 0, 0.03), "legno")
+	m.box((-0.003, -0.035, -0.04), (0.003, 0.0, -0.035), "acciaio")
+	m.box((-0.004, -0.045, -0.07), (0.004, -0.04, 0.0), "brunito")
+	# calcio
+	m.extrude([(-0.018, y, z) for z, y in [(0.05, 0.04), (0.32, 0.0), (0.32, -0.1), (0.12, -0.04), (0.05, -0.005)]], (0.036, 0, 0), "legno_chiaro")
+	m.box((-0.019, -0.1, 0.32), (0.019, 0.002, 0.33), "brunito")
+	return m
+
+
+def lanciamissili() -> Mesh:
+	"""Tubo lanciarazzi a spalla, con il razzo che spunta davanti."""
+	m = Mesh()
+	cil_z(m, (0, 0.05, 0.1), 0.045, -0.55, 0.45, "verde_scuri", 8)
+	cil_z(m, (0, 0.05, 0.1), 0.052, -0.6, -0.55, "nero", 8)
+	cil_z(m, (0, 0.05, 0.1), 0.052, 0.45, 0.5, "nero", 8)
+	# testata del razzo
+	cil_z(m, (0, 0.05, 0.1), 0.04, -0.68, -0.6, "verde_scuri", 8, 0.045)
+	cil_z(m, (0, 0.05, 0.1), 0.012, -0.74, -0.68, "ottone", 8, 0.04)
+	# impugnature e mirino
+	m.extrude([(-0.014, 0.0, -0.02), (0.014, 0.0, -0.02), (0.014, -0.1, 0.0), (-0.014, -0.1, 0.0)], (0, 0, 0.035), "nero")
+	m.extrude([(-0.014, 0.0, -0.3), (0.014, 0.0, -0.3), (0.014, -0.09, -0.29), (-0.014, -0.09, -0.29)], (0, 0, 0.03), "nero")
+	m.box((-0.003, -0.04, -0.045), (0.003, 0.0, -0.04), "acciaio")
+	m.box((0.045, 0.06, -0.15), (0.075, 0.11, -0.05), "nero")
+	m.box((0.05, 0.08, -0.155), (0.07, 0.1, -0.15), "azzurro")
+	m.box((-0.03, 0.095, 0.0), (0.03, 0.105, 0.2), "giallo")  # striscia d'avviso
+	return m
+
+
+def granata() -> Mesh:
+	"""Granata a frammentazione: corpo a spicchi, leva e anello della sicura."""
+	m = Mesh()
+	m.lathe([(0.0, -0.045), (0.026, -0.04), (0.033, -0.015), (0.033, 0.015), (0.026, 0.035), (0.012, 0.045)], 8, "verde_scuri")
+	for a in range(4):
+		ang = a * math.pi / 4
+		m.obox((0, 0, 0), (math.cos(ang), 0, math.sin(ang)), (0, 1, 0), 0.068, 0.07, 0.004, "erba_scura")
+	cil_y(m, (0, 0, 0), 0.011, 0.045, 0.065, "acciaio_scuro", 6)
+	m.box((0.008, 0.02, -0.006), (0.016, 0.068, 0.006), "acciaio")  # leva
+	m.box((-0.03, 0.05, -0.002), (-0.012, 0.068, 0.002), "acciaio")  # anello
+	return m
+
+
 def scatola_proiettili() -> Mesh:
 	m = Mesh()
 	m.box((-0.05, -0.02, -0.035), (0.05, 0.02, 0.035), by_normal("giallo", "cartone"))
@@ -325,6 +463,37 @@ def scatola_cartucce() -> Mesh:
 	m.box((-0.06, -0.035, -0.045), (0.06, 0.035, 0.045), by_normal("cartone", "rosso_scuri"))
 	for x in (-0.04, -0.01, 0.02):
 		cil_y(m, (x, 0, 0.0), 0.009, 0.035, 0.045, "ottone", 6)
+	return m
+
+
+def scatola_7_62() -> Mesh:
+	"""Due caricatori curvi legati con il nastro."""
+	m = Mesh()
+	for x in (-0.014, 0.014):
+		m.extrude([(x - 0.012, 0.06, -0.03), (x - 0.012, 0.06, 0.03), (x - 0.012, -0.06, 0.05), (x - 0.012, -0.06, -0.01)], (0.024, 0, 0), "brunito")
+	m.box((-0.03, -0.005, -0.03), (0.03, 0.015, 0.045), "verde_scuri")
+	return m
+
+
+def scatola_cecchino() -> Mesh:
+	m = Mesh()
+	m.box((-0.045, -0.02, -0.03), (0.045, 0.02, 0.03), by_normal("verde_scuri", "nero"))
+	for x in (-0.03, -0.01, 0.01, 0.03):
+		cil_y(m, (x, 0, 0.0), 0.005, 0.02, 0.035, "ottone", 6)
+	return m
+
+
+def razzo() -> Mesh:
+	"""Un razzo di scorta, coricato lungo X."""
+	m = Mesh()
+	tmp = Mesh()
+	cil_z(tmp, (0, 0, 0), 0.04, -0.2, 0.25, "verde_scuri", 8)
+	cil_z(tmp, (0, 0, 0), 0.04, -0.3, -0.2, "verde_scuri", 8, 0.012)
+	cil_z(tmp, (0, 0, 0), 0.012, -0.34, -0.3, "ottone", 6, 0.0)
+	for a in range(4):
+		ang = a * math.pi / 2
+		tmp.obox((math.cos(ang) * 0.05, math.sin(ang) * 0.05, 0.22), (math.cos(ang), math.sin(ang), 0), (0, 0, 1), 0.04, 0.07, 0.004, "nero")
+	m.faces.extend(tmp.transformed(lambda p: (p[2], p[1], -p[0])).faces)
 	return m
 
 
@@ -502,15 +671,16 @@ OUT_ATTIVITA = ROOT / "assets" / "modelli" / "attivita"
 class Item:
 	id: str
 	name: str
-	category: str  # cibo | attrezzo | arma_bianca | arma_da_fuoco | munizioni
+	category: str  # cibo | attrezzo | arma_bianca | arma_da_fuoco | esplosivo | munizioni
 	weight: float
 	model: object
 	weapon: dict = field(default_factory=dict)
 	glb: str = ""  # modello condiviso (es. tutte le lettere usano "lettera"); vuoto = id
 
 
-def melee(damage: float, reach: float, interval: float, impulse: float = 4.0) -> dict:
-	return {"kind": "corpo_a_corpo", "damage": damage, "reach": reach, "fire_interval": interval, "impulse": impulse}
+def melee(damage: float, reach: float, interval: float, impulse: float = 4.0, sweep: float = 0.0, windup: float = 0.12, head: float = 2.0) -> dict:
+	return {"kind": "corpo_a_corpo", "damage": damage, "reach": reach, "fire_interval": interval, "impulse": impulse,
+		"sweep_deg": sweep, "windup": windup, "head_factor": head}
 
 
 CATALOGO = [
@@ -537,18 +707,49 @@ CATALOGO = [
 	Item("randello", "Randello", "arma_bianca", 1.0, randello, melee(18, 1.9, 0.7, 8)),
 	Item("piccone", "Piccone", "arma_bianca", 2.5, piccone, melee(35, 2.0, 1.1, 9)),
 	Item("falcetto", "Falcetto", "arma_bianca", 0.4, falcetto, melee(22, 1.6, 0.5, 2)),
+	Item("machete", "Machete", "arma_bianca", 0.8, machete, melee(32, 1.9, 0.6, 5, sweep=25, windup=0.14)),
+	Item("katana", "Katana", "arma_bianca", 1.1, katana, melee(45, 2.2, 0.55, 4, sweep=40, windup=0.12, head=2.5)),
+	Item("spada", "Spada", "arma_bianca", 1.4, spada, melee(50, 2.3, 0.85, 8, sweep=35, windup=0.22)),
+	# Armi da fuoco: ognuna ha un suo carattere (vedi docs/schede/02_ostilita_combattimento.md).
 	Item("pistola", "Pistola", "arma_da_fuoco", 0.9, pistola, {
 		"kind": "fuoco", "damage": 34, "fire_interval": 0.22, "magazine_size": 8, "reload_time": 1.4,
-		"pellets": 1, "spread_deg": 1.2, "range_m": 60, "impulse": 6, "ammo_id": "scatola_proiettili",
-		"start_reserve": 16, "recoil_deg": 4.0,
+		"pellets": 1, "spread_deg": 1.6, "range_m": 60, "impulse": 6, "ammo_id": "scatola_proiettili",
+		"start_reserve": 16, "recoil_deg": 4.0, "aim_fov": 60, "aim_spread_factor": 0.4, "move_spread_deg": 1.5,
+		"noise_radius": 70,
 	}),
 	Item("fucile", "Fucile da caccia", "arma_da_fuoco", 3.2, fucile, {
 		"kind": "fuoco", "damage": 12, "fire_interval": 0.35, "magazine_size": 2, "reload_time": 2.2,
 		"pellets": 9, "spread_deg": 3.5, "range_m": 45, "impulse": 3, "ammo_id": "scatola_cartucce",
-		"start_reserve": 10, "recoil_deg": 9.0,
+		"start_reserve": 10, "recoil_deg": 9.0, "aim_fov": 62, "aim_spread_factor": 0.75, "move_spread_deg": 1.0,
+		"noise_radius": 90, "head_factor": 1.5,
+	}),
+	Item("fucile_cecchino", "Fucile da cecchino", "arma_da_fuoco", 6.0, fucile_cecchino, {
+		"kind": "fuoco", "damage": 95, "fire_interval": 1.3, "magazine_size": 5, "reload_time": 2.8,
+		"pellets": 1, "spread_deg": 7.0, "range_m": 400, "impulse": 10, "ammo_id": "scatola_cecchino",
+		"start_reserve": 10, "recoil_deg": 11.0, "aim_fov": 14, "aim_spread_factor": 0.0, "move_spread_deg": 6.0,
+		"scope": True, "noise_radius": 160, "head_factor": 4.0,
+	}),
+	Item("ak47", "AK-47", "arma_da_fuoco", 3.9, ak47, {
+		"kind": "fuoco", "damage": 24, "fire_interval": 0.1, "magazine_size": 30, "reload_time": 2.3,
+		"pellets": 1, "spread_deg": 3.0, "range_m": 150, "impulse": 4, "ammo_id": "scatola_7_62",
+		"start_reserve": 60, "recoil_deg": 1.8, "aim_fov": 55, "aim_spread_factor": 0.35, "move_spread_deg": 3.0,
+		"automatic": True, "noise_radius": 110,
+	}),
+	Item("lanciamissili", "Lanciamissili", "arma_da_fuoco", 7.0, lanciamissili, {
+		"kind": "fuoco", "damage": 0, "fire_interval": 1.0, "magazine_size": 1, "reload_time": 3.2,
+		"pellets": 1, "spread_deg": 1.5, "range_m": 300, "impulse": 0, "ammo_id": "razzo",
+		"start_reserve": 2, "recoil_deg": 7.0, "aim_fov": 50, "aim_spread_factor": 0.3, "move_spread_deg": 3.0,
+		"projectile": "razzo", "projectile_speed": 38, "blast_radius": 6.5, "blast_damage": 170, "noise_radius": 250,
+	}),
+	Item("granata", "Granata", "esplosivo", 0.4, granata, {
+		"kind": "lancio", "damage": 0, "fire_interval": 0.9, "impulse": 0, "projectile": "granata",
+		"projectile_speed": 15, "blast_radius": 7.0, "blast_damage": 140, "fuse": 2.8, "noise_radius": 220,
 	}),
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
 	Item("scatola_cartucce", "Scatola di cartucce", "munizioni", 0.5, scatola_cartucce),
+	Item("scatola_7_62", "Caricatori 7,62", "munizioni", 0.9, scatola_7_62),
+	Item("scatola_cecchino", "Cartucce da cecchino", "munizioni", 0.4, scatola_cecchino),
+	Item("razzo", "Razzo", "munizioni", 2.2, razzo),
 ]
 # Carte e ricordi chiusi nei contenitori delle case (vedi CONTENUTI in genera_paese.py).
 RICORDI = [
@@ -602,6 +803,16 @@ DESCRIZIONI = {
 	"falcetto": ("Un falcetto per l'erba.", ("arma",)),
 	"pistola": ("Una pistola semiautomatica da otto colpi.", ("arma",)),
 	"fucile": ("Una doppietta da caccia. Due colpi, poi bisogna ricaricare.", ("arma",)),
+	"machete": ("Un machete dalla lama larga. Apre la strada nei rovi, e non solo.", ("arma",)),
+	"katana": ("Una katana. Chissà come è arrivata fin quassù.", ("arma",)),
+	"spada": ("Una spada dritta a due fili, pesante. Colpisce largo.", ("arma",)),
+	"fucile_cecchino": ("Un fucile a otturatore con il cannocchiale. Tasto destro per guardarci dentro.", ("arma",)),
+	"ak47": ("Un fucile d'assalto. Tieni premuto per sparare a raffica.", ("arma",)),
+	"lanciamissili": ("Un tubo lanciarazzi. Un colpo, poi bisogna ricaricare.", ("arma",)),
+	"granata": ("Una granata a mano. Si lancia: scoppia dopo tre secondi.", ("arma", "arma_da_fuoco")),
+	"scatola_7_62": ("Due caricatori da trenta colpi per l'AK-47.", ()),
+	"scatola_cecchino": ("Una scatola di cartucce per il fucile da cecchino.", ()),
+	"razzo": ("Un razzo per il lanciamissili.", ()),
 	"scatola_proiettili": ("Una scatola di proiettili per pistola.", ()),
 	"scatola_cartucce": ("Una scatola di cartucce da caccia.", ()),
 }
@@ -612,7 +823,7 @@ for _id, _name, _glb, _desc in RICORDI:
 	DESCRIZIONI[_id] = (_desc, ("carta",) if _glb in ("lettera", "diario") else ("soldi",) if _glb in ("banconote", "barattolo") else ())
 
 # Quanti colpi contiene una scatola di munizioni.
-MUNIZIONI = {"scatola_proiettili": 16, "scatola_cartucce": 10}
+MUNIZIONI = {"scatola_proiettili": 16, "scatola_cartucce": 10, "scatola_7_62": 60, "scatola_cecchino": 10, "razzo": 1}
 
 
 def _scene(item: Item, mesh: Mesh) -> str:
@@ -678,8 +889,21 @@ def _weapon_tres(item: Item) -> str:
 		f'fire_interval = {float(w["fire_interval"])}',
 		f'impulse = {float(w.get("impulse", 4.0))}',
 	]
+	for key in ("head_factor", "noise_radius"):
+		if key in w:
+			lines.append(f'{key} = {float(w[key])}')
 	if w["kind"] == "corpo_a_corpo":
 		lines.append(f'reach = {float(w["reach"])}')
+		lines.append(f'sweep_deg = {float(w.get("sweep_deg", 0.0))}')
+		lines.append(f'windup = {float(w.get("windup", 0.12))}')
+	elif w["kind"] == "lancio":
+		lines += [
+			f'projectile = &"{w["projectile"]}"',
+			f'projectile_speed = {float(w["projectile_speed"])}',
+			f'blast_radius = {float(w["blast_radius"])}',
+			f'blast_damage = {float(w["blast_damage"])}',
+			f'fuse = {float(w["fuse"])}',
+		]
 	else:
 		lines += [
 			f'magazine_size = {w["magazine_size"]}',
@@ -690,7 +914,19 @@ def _weapon_tres(item: Item) -> str:
 			f'ammo_id = &"{w["ammo_id"]}"',
 			f'start_reserve = {w["start_reserve"]}',
 			f'recoil_deg = {float(w["recoil_deg"])}',
+			f'automatic = {"true" if w.get("automatic") else "false"}',
+			f'aim_fov = {float(w.get("aim_fov", 0.0))}',
+			f'aim_spread_factor = {float(w.get("aim_spread_factor", 0.4))}',
+			f'move_spread_deg = {float(w.get("move_spread_deg", 2.0))}',
+			f'scope = {"true" if w.get("scope") else "false"}',
 		]
+		if w.get("projectile"):
+			lines += [
+				f'projectile = &"{w["projectile"]}"',
+				f'projectile_speed = {float(w["projectile_speed"])}',
+				f'blast_radius = {float(w["blast_radius"])}',
+				f'blast_damage = {float(w["blast_damage"])}',
+			]
 	return "\n".join(lines) + "\n"
 
 
