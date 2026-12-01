@@ -253,6 +253,10 @@ func test_typed_buy_and_offer() -> void:
 	assert_not_null(s.deal, "ha capito di cosa parli: " + s.npc_line)
 	assert_true(s.deal.item == item)
 	assert_true(s.can_type(), "il prezzo detto è una domanda: si risponde scrivendo")
+	assert_true(s.is_asked(), "la trattativa aperta è una domanda (scheda 11, 2l)")
+	s.pending_invite = 20.0
+	assert_false(s.awaits_yes_or_no(), "una cifra non è un sì o un no")
+	s.pending_invite = -1.0
 	assert_true(s.say_text("ti do %d euro" % s.deal.price, ctx, rng))
 	assert_true(player.inventory.has(item), "affare fatto scrivendo: " + s.npc_line)
 	assert_false(s.can_type(), "affare chiuso, il campo sparisce")

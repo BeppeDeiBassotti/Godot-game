@@ -360,22 +360,22 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 
 ## L'abitante ha fatto al giocatore una domanda precisa e aspetta la risposta: gli
 ## chiede conto di una cosa d'altri (ChallengeTalk), lo ha invitato o gli ha chiesto
-## una mano (IntentTalk).
+## una mano (IntentTalk), oppure gli ha appena fatto un prezzo ("per lei, 5 €") e si
+## può rispondere con una cifra (TradeTalk).
 func is_asked() -> bool:
-	return not challenge.is_empty() or awaits_yes_or_no()
+	return not challenge.is_empty() or awaits_yes_or_no() or deal != null
 
 
 ## La domanda aperta vuole un sì o un no (invito, richiesta di una mano).
 func awaits_yes_or_no() -> bool:
-	return challenge.is_empty() and (pending_invite >= 0.0 or pending_ask != &"")
+	return challenge.is_empty() and deal == null and (pending_invite >= 0.0 or pending_ask != &"")
 
 
 ## Si può rispondere scrivendo? Solo quando l'abitante ha fatto una domanda precisa
 ## (is_asked): pochi momenti, in cui ogni risposta ha il suo seguito. La finestra
-## mostra il campo solo allora. Anche una trattativa aperta è una domanda ("per lei,
-## 5 €"): si può rispondere con una cifra (TradeTalk).
+## mostra il campo solo allora.
 func can_type() -> bool:
-	return not over and not busy and (is_asked() or deal != null)
+	return not over and not busy and is_asked()
 
 
 ## Il giocatore dice una cosa con parole sue. Il lettore la traduce in un Claim; se
