@@ -11,7 +11,7 @@ Le schede in `docs/schede/` dicono *come* fare un sistema. Questa pagina dice *q
 | 0.1 | Il paese vive | uscita | Cinque abitanti con routine, obiettivi, ricordi, intenzioni, regista |
 | 0.2 | Parole | uscita | Dialoghi col mondo vivo, voci, taccuino, frasi scritte |
 | 0.3 | Ferro e polvere | uscita | Armi, armeria, parata, morte con soccorso, zombie |
-| **fix 0.3** | | **in revisione** | #106 (mirini, lame, menu ESC), #109 (zombie in paese), #114 (scrivere solo alle domande), #113 (miniera in cima ai tornanti), #115 (suoni cartoon) |
+| **fix 0.3** | | **in revisione** | Unite: #109 (zombie in paese), #115 (suoni cartoon), #118 (voci). Aperte: #106 (mirini, lame, menu ESC), #114 (scrivere solo alle domande), #113 (miniera in cima ai tornanti) |
 | **0.4** | Bisogni | PR #116 aperta, **in conflitto con `main`** | Fame, sete, sonno, igiene e bagno per il giocatore; gabinetti per tutti |
 | **0.5** | Economia | E1 = PR #108 aperta; E2 dopo la 0.4 | Soldi (euro, un numero), prezzi, comprare, vendere, contrattare; poi mestieri che rendono |
 | **0.6** | Salvataggi semplici | PR #110 aperta | F5/F9, salvataggio automatico, menu iniziale |
@@ -26,7 +26,7 @@ L'ordine conta perché molte PR toccano gli stessi file. Quello consigliato:
 
 | # | PR | Perché in questo punto |
 | --- | --- | --- |
-| 1 | #109 zombie in paese, #115 suoni | Pulite, non toccano file contesi |
+| 1 | #109 zombie in paese, #115 suoni | **Unite** il 01/12 |
 | 2 | #114 scrivere solo alle domande | Piccola; va **prima** della #108, che tocca gli stessi quattro file dei dialoghi |
 | 3 | #106 fix 0.3 | Tocca corpo, mani, HUD, `genera_case.py`: chi viene dopo si adatta a lei |
 | 4 | #116 bisogni (0.4) | La più grossa su `paese.tscn`, sui cinque `.tres` degli abitanti e su `build_npcs.gd`. Va riallineata a `main` dopo la #106 |

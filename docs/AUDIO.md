@@ -1,17 +1,23 @@
 # Audio di Pianvecchio
 
-Audio volutamente semplice: tutti i suoni sono **generati da codice** (nessuna registrazione, nessun download, nessuna licenza da rispettare) e li fa suonare un piccolo autoload guidato dagli eventi.
+Audio semplice e **in stile cartoon**, come la grafica low poly (scelta dell'utente, 01/12/2026: suoni credibili ma puliti, non realistici). I suoni vengono da due fonti e li fa suonare un piccolo autoload guidato dagli eventi:
+
+- **registrazioni CC0** (`.ogg`): passi, porte, oggetti, botte, fendenti e parate, da pacchetti di Kenney e dal SFX Kit di Wyzowl. Pubblico dominio: si possono tenere nel repository senza obblighi; i crediti sono comunque in `docs/CREDITI_AUDIO.md`;
+- **suoni generati da codice** (`.wav`): ambiente, campana, animali, armi da fuoco, esplosioni, zombie, mangiare.
 
 ## Dove sta cosa
 
 | Cosa | Dove |
 | --- | --- |
-| Generatore dei suoni (Python + numpy) | `tools/audio/genera_suoni.py` |
-| I suoni (`.wav` mono 22 kHz) | `assets/audio/` (non ritoccarli: si rigenerano, regola R12) |
+| Elenco dei suoni registrati CC0 (id → pacchetto e file) | `tools/audio/sorgenti_cc0.py` |
+| Importatore CC0 (git + ffmpeg: scarica, taglia il silenzio, normalizza, OGG mono 44 kHz) | `tools/audio/importa_cc0.py` |
+| Crediti dei suoni registrati (generato) | `docs/CREDITI_AUDIO.md` |
+| Generatore dei suoni sintetici (Python + numpy) | `tools/audio/genera_suoni.py` (salta gli id che stanno in `sorgenti_cc0.py`) |
+| I suoni (`.ogg` registrati, `.wav` mono 22 kHz generati) | `assets/audio/` (non ritoccarli: si rigenerano, regola R12) |
 | Gestore audio (autoload `Audio`) | `autoload/audio.gd` |
 | Regole pure, provate nei test (campana, giorno/notte, superfici, varianti) | `sim/audio/sound_rules.gd`, `tests/unit/test_sound_rules.gd` |
 
-Rigenerare i suoni: `python3 tools/audio/genera_suoni.py`. I suoni d'ambiente (`amb_*`) sono in loop: l'opzione è nei loro `.wav.import` (`edit/loop_mode=2`), che vanno committati.
+Rigenerare i suoni: `python3 tools/audio/genera_suoni.py` (sintetici) e `python3 tools/audio/importa_cc0.py` (registrati; scarica i pacchetti in `~/.cache/pianvecchio_audio`, a commit fisso). I suoni d'ambiente (`amb_*`) sono in loop: l'opzione è nei loro `.wav.import` (`edit/loop_mode=2`), che vanno committati.
 
 ## Cosa suona da solo
 
@@ -41,9 +47,12 @@ Si guarda il collisore sotto i piedi: prima il metadato `superficie` (`erba`, `p
 
 ## Aggiungere un suono
 
-1. Scrivi una funzione nel generatore e aggiungi `save("nome", ...)` in `main()`. Per le varianti: `nome_1`, `nome_2`, ...
-2. Rigenera, apri Godot (importa i `.wav` nuovi) e usa `Audio.play_at(&"nome", ...)`.
-3. Un `.wav` fatto a mano o scaricato (CC0) va bene lo stesso: mettilo in `assets/audio/` con lo stesso schema di nomi.
+- **Da un pacchetto CC0**: una riga in `SUONI` di `tools/audio/sorgenti_cc0.py` (per le varianti `_serie(...)`), poi `python3 tools/audio/importa_cc0.py`. Il pacchetto nuovo va in `PACCHETTI` con la copia su GitHub, il commit e la fonte originale. Solo licenza **CC0** e stile cartoon/pulito. L'importatore toglie da solo il `.wav` generato con lo stesso id e riscrive i crediti.
+- **Sintetico**: una funzione nel generatore e `save("nome", ...)` in `main()`. Per le varianti: `nome_1`, `nome_2`, ...
+
+Poi apri Godot (importa i file nuovi) e usa `Audio.play_at(&"nome", ...)`. Per lo stesso id non mescolare `.ogg` e `.wav`. `test_sound_rules.gd` controlla che i suoni chiamati per nome esistano.
+
+Fonti CC0 adatte allo stile (da guardare per i prossimi): Kenney (kenney.nl, tutto CC0), OpenGameArt filtrato per CC0, Freesound filtrato per CC0. L'Oculus Audio Pack (ambienti, fiume, animali) è CC BY 4.0: si può usare ma va citato, quindi chiedi prima.
 
 ## Volumi (F10)
 
