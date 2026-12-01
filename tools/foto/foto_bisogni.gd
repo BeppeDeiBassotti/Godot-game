@@ -57,11 +57,14 @@ func _process(_delta: float) -> void:
 		(n[&"bagno"] as Need).value = 70.0
 	if _frames >= 60 and (_frames - 60) % 90 == 0:
 		if _i > 0:
-			_shot(_shots[_i - 1][3])
-		if _i >= _shots.size():
+			var k := _i - 1
+			_shot(_shots[k % _shots.size()][3] + ("_notte" if k >= _shots.size() else ""))
+		if _i >= _shots.size() * 2:
 			get_tree().quit()
 			return
-		var s: Array = _shots[_i]
+		if _i == _shots.size():
+			GameClock.time.total_hours += 11.0  # di notte, con le luci di casa
+		var s: Array = _shots[_i % _shots.size()]
 		var t := get_tree().root.find_child(s[0], true, false) as Node3D
 		if t != null:
 			_aim(t, s[1], s[2])

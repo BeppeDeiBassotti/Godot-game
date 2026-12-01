@@ -83,8 +83,8 @@ size = Vector3(0.940, 2.080, 0.06)
 [sub_resource type="BoxShape3D" id="forma_mobile_0_95_0_45_1_90"]
 size = Vector3(0.950, 0.450, 1.900)
 
-[sub_resource type="BoxShape3D" id="forma_mobile_0_70_1_10_0_45"]
-size = Vector3(0.700, 1.100, 0.450)
+[sub_resource type="BoxShape3D" id="forma_mobile_0_76_1_30_0_50"]
+size = Vector3(0.760, 1.300, 0.500)
 
 [sub_resource type="BoxShape3D" id="forma_mobile_0_45_0_60_0_45"]
 size = Vector3(0.450, 0.600, 0.450)
@@ -596,7 +596,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 shape = SubResource("forma_mobile_0_95_0_45_1_90")
 
 [node name="rubinetto_casa_giocatore_1" type="StaticBody3D" parent="Navigazione/Contenitori"]
-transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 11.580, 0.000, 17.436)
+transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 11.563, 0.000, 17.411)
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("27_mobile_uso")
@@ -606,8 +606,8 @@ owner_id = &"player"
 alt_activity = ExtResource("30_sciacquarsi")
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/rubinetto_casa_giocatore_1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.550, 0)
-shape = SubResource("forma_mobile_0_70_1_10_0_45")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.650, 0)
+shape = SubResource("forma_mobile_0_76_1_30_0_50")
 
 [node name="secchio_casa_giocatore_2" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 11.637, 0.000, 13.139)

@@ -149,8 +149,8 @@ def gabinetto(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: in
 	m.box((min(x_wall, x_wall + facing * 0.2), y + 1.8, cz - 0.22), (max(x_wall, x_wall + facing * 0.2), y + 2.05, cz + 0.22), "bianco")
 	m.box((x_wall + facing * 0.17 - 0.005, y + 1.2, cz + 0.15), (x_wall + facing * 0.17 + 0.005, y + 1.8, cz + 0.16), "ottone")
 	# fogli di giornale infilzati su un chiodo
-	xg = x_wall + facing * 0.015
-	m.box((min(xg, x_wall), y + 0.75, cz + 0.3), (max(xg, x_wall), y + 0.98, cz + 0.46), "crema")
+	xg = x_wall + facing * 0.02
+	m.box((min(xg, xg + facing * 0.015), y + 0.75, cz + 0.3), (max(xg, xg + facing * 0.015), y + 0.98, cz + 0.46), "crema")
 	# paravento di assi tra il gabinetto e il catino
 	zs = cz - 0.5
 	x0, x1 = sorted((x_wall, x_wall + facing * 0.62))
@@ -178,8 +178,8 @@ def latrina(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0) -> tuple:
 	m.obox((cx, y + h + 0.02, cz), (1, 0, 0), (0, 0.12, 1), 2 * w + 0.2, 2 * d + 0.3, 0.05, "legno_scuro")
 	# il cuore: due rombi scuri sulla parete di sinistra
 	for dz in (-0.06, 0.06):
-		m.obox((x0 - 0.006, y + 1.56, cz + dz), (0, 1, 1), (0, 1, -1), 0.1, 0.1, 0.012, "nero")
-	m.obox((x0 - 0.006, y + 1.49, cz), (0, 1, 1), (0, 1, -1), 0.13, 0.13, 0.012, "nero")
+		m.obox((x0 - 0.02, y + 1.56, cz + dz), (0, 1, 1), (0, 1, -1), 0.1, 0.1, 0.012, "nero")
+	m.obox((x0 - 0.02, y + 1.49, cz), (0, 1, 1), (0, 1, -1), 0.13, 0.13, 0.012, "nero")
 	# la panca col buco sul fondo
 	m.box((x0 + t, y, z0 + t), (x1 - t, y + 0.42, z0 + 0.55), "legno")
 	m.prism_y((cx, 0, z0 + 0.3), 0.12, 8, y + 0.42, y + 0.425, "nero")
@@ -194,28 +194,32 @@ def materasso_lercio(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: fl
 	m.box((x0 + 0.04, y + 0.12, z0 + 0.04), (x1 - 0.04, y + 0.3, z1 - 0.04), by_normal("crema", "cartone"))
 	for k, (fx, fz, r) in enumerate(((0.3, 0.25, 0.16), (0.7, 0.6, 0.22), (0.4, 0.8, 0.12))):
 		mx, mz = x0 + (x1 - x0) * fx, z0 + (z1 - z0) * fz
-		m.prism_y((mx, 0, mz), r, 6, y + 0.3, y + 0.305, "macchia", rot=k)
+		m.prism_y((mx, 0, mz), r, 6, y + 0.3, y + 0.32, "macchia", rot=k)
 	m.box((x0 + 0.15, y + 0.3, z1 - 0.75), (x1 - 0.1, y + 0.42, z1 - 0.2), "verde_oliva")
 	col.box((x0, y, z0), (x1, y + 0.3, z1), "legno")
 
 
 def rubinetto_arrugginito(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> tuple:
-	"""Un tubo che esce dal muro con un rubinetto arrugginito sopra un mastello di
-	pietra crepato. facing: verso dove guarda (+1 = +Z). Restituisce dove si sta
-	(x, z) e lo yaw di chi beve (verso il muro)."""
-	z0, z1 = sorted((z_wall, z_wall + facing * 0.45))
-	m.box((cx - 0.35, 0, z0), (cx + 0.35, 0.55, z1), by_normal("pietra", "pietra"))
-	m.box((cx - 0.28, 0.4, z0 + 0.06), (cx + 0.28, 0.56, z1 - 0.06), "acqua")
-	m.box((cx + 0.1, 0.0, z0 - 0.002), (cx + 0.12, 0.55, z1 + 0.002), "nero")  # la crepa
+	"""Un vecchio lavandino di pietra crepato, a 85 cm, con un tubo che esce dal muro e
+	un rubinetto di metallo chiaro macchiato di ruggine (si legge da lontano sul muro
+	sporco). facing: verso dove guarda (+1 = +Z). Restituisce dove si sta (x, z) e lo
+	yaw di chi beve (verso il muro)."""
+	z0, z1 = sorted((z_wall, z_wall + facing * 0.5))
+	m.box((cx - 0.38, 0, z0), (cx + 0.38, 0.85, z1), by_normal("pietra", "pietra"))
+	m.box((cx - 0.3, 0.7, z0 + 0.06), (cx + 0.3, 0.86, z1 - 0.06), "acqua")
+	# la crepa sul davanti, staccata di 2 cm
+	zc = z1 if facing > 0 else z0
+	m.box((cx + 0.1, 0.05, min(zc, zc + facing * 0.02)), (cx + 0.13, 0.7, max(zc, zc + facing * 0.02)), "nero")
 	zt = z_wall + facing * 0.05
-	m.box((cx - 0.025, 0.55, min(zt, zt + facing * 0.02)), (cx + 0.025, 1.05, max(zt, zt + facing * 0.02)), "ruggine")
-	m.box((cx - 0.025, 1.0, min(zt, zt + facing * 0.22)), (cx + 0.025, 1.05, max(zt, zt + facing * 0.22)), "ruggine")
-	m.box((cx - 0.06, 1.05, zt + facing * 0.08 - 0.015), (cx + 0.06, 1.08, zt + facing * 0.08 + 0.015), "ferro")
-	# una chiazza di ruggine colata sul muro
-	zr = z_wall + facing * 0.005
-	m.box((cx - 0.08, 0.6, min(zr, z_wall)), (cx + 0.04, 0.98, max(zr, z_wall)), "ruggine")
-	col.box((cx - 0.35, 0, z0), (cx + 0.35, 0.55, z1), "pietra")
-	return (cx, z_wall + facing * 0.85, 0.0 if facing > 0 else math.pi)
+	m.box((cx - 0.03, 0.86, min(zt, zt + facing * 0.03)), (cx + 0.03, 1.25, max(zt, zt + facing * 0.03)), "acciaio")
+	m.box((cx - 0.03, 1.2, min(zt, zt + facing * 0.24)), (cx + 0.03, 1.25, max(zt, zt + facing * 0.24)), "acciaio")
+	m.box((cx - 0.08, 1.25, zt + facing * 0.1 - 0.02), (cx + 0.08, 1.29, zt + facing * 0.1 + 0.02), "acciaio")
+	# ruggine sul rubinetto e una colatura sul muro (a 2 cm dal muro)
+	m.box((cx - 0.035, 1.05, min(zt, zt + facing * 0.035) - 0.002), (cx + 0.035, 1.12, max(zt, zt + facing * 0.035) + 0.002), "ruggine")
+	zr = z_wall + facing * 0.02
+	m.box((cx - 0.1, 0.9, min(zr, zr + facing * 0.01)), (cx + 0.02, 1.15, max(zr, zr + facing * 0.01)), "ruggine")
+	col.box((cx - 0.38, 0, z0), (cx + 0.38, 0.85, z1), "pietra")
+	return (cx, z_wall + facing * 0.9, 0.0 if facing > 0 else math.pi)
 
 
 def secchio_bisogni(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
@@ -308,7 +312,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 		house.mobili.append({"activity": "dormire", "name": "Materasso", "pos": ((lo + hi) / 2, 0.0, -zi + 1.05), "size": (0.95, 0.45, 1.9)})
 		tap_x = mid - s * 0.6
 		rubinetto_arrugginito(extra, col, tap_x, -zi, facing=1)
-		house.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Rubinetto", "pos": (tap_x, 0.0, -zi + 0.22), "size": (0.7, 1.1, 0.45)})
+		house.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Rubinetto", "pos": (tap_x, 0.0, -zi + 0.25), "size": (0.76, 1.3, 0.5)})
 		bx, bz = s * (xi - 0.35), 0.6
 		secchio_bisogni(extra, col, bx, bz)
 		# il lenzuolo sulla corda, tra il secchio e il resto della stanza
