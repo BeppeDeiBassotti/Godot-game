@@ -289,6 +289,20 @@ func ernesto() -> VoiceProfile:
 		"sfida_non_ci_credo_su": ["{chi}? No. {chi} la roba degli altri non la tocca."],
 		"sfida_vago": ["Non <<ricorda|ricordi>> dove, non <<ricorda|ricordi>> quando. Comodo, neh."],
 		"sfida_non_capisce": ["Eh? <<Parli|Parla>> chiaro. Dove <<l'ha|l'hai>> preso?"],
+		# frasi scritte, minacce, calma e accuse (FreeTalk, PressTalk)
+		"scritto_non_capisce": ["Eh? <<Parli come mangia|Parla come mangi>>, neh."],
+		"scritto_chi": ["Di chi <<parla|parli>>? Qui siamo in pochi, ma un nome ce l'hanno tutti."],
+		"scritto_dove": ["Dove? <<Dica|Di'>> il posto, neh."],
+		"scritto_non_ora": ["Su quello non ho niente da dire. Non adesso."],
+		"minaccia_paura": ["Boja. Va bene, va bene. Me ne vado."],
+		"minaccia_fredda": ["A me? Fuori da qui, neh. Subito."],
+		"minaccia_sfida": ["Ho tenuto su una galleria con le mani. <<Provi|Prova>>, se ha coraggio."],
+		"calma_bene": ["Mh. Va bene. Passata."],
+		"calma_male": ["Non mi <<dica|dire>> di calmarmi. Boja."],
+		"calma_niente": ["Calmo? Sono calmissimo. Cosa <<vuole|vuoi>>?"],
+		"accusa_offeso": ["Io? Ho la coscienza pulita come un fazzoletto della domenica."],
+		"accusa_nega": ["Io? No. Niente. Non so di cosa <<parla|parli>>."],
+		"accusa_basta": ["Basta. Con me si è chiuso, neh."],
 	})
 	return v
 
@@ -549,6 +563,20 @@ func rosa() -> VoiceProfile:
 		"sfida_non_ci_credo_su": ["{chi}? Ma figurati! {chi} una cosa così non la fa."],
 		"sfida_vago": ["Non ti ricordi dove, non ti ricordi quando. Comodo, tesoro."],
 		"sfida_non_capisce": ["Eh? Tesoro, non ho capito niente. Dimmelo semplice: dove l'hai preso?"],
+		# frasi scritte, minacce, calma e accuse (FreeTalk, PressTalk)
+		"scritto_non_capisce": ["Tesoro, non ho capito niente. Ridimmelo piano."],
+		"scritto_chi": ["Di chi parli, tesoro? Dimmi il nome, che li conosco tutti."],
+		"scritto_dove": ["Dove, tesoro? In paese ci sono mille posti. Be', sei."],
+		"scritto_non_ora": ["Su quello, tesoro, adesso non so dirti niente. E per me è strano."],
+		"minaccia_paura": ["Madonna santa! Vado, vado, non farmi niente!"],
+		"minaccia_fredda": ["Con me non si fa così, tesoro. Fuori dalla mia vista."],
+		"minaccia_sfida": ["Ho cacciato fuori ubriachi il doppio di te. Provaci, tesoro."],
+		"calma_bene": ["Hai ragione, tesoro. Mi scaldo per niente. Mi scaldo sempre."],
+		"calma_male": ["Calmarmi io? Calmati tu, tesoro!"],
+		"calma_niente": ["Ma io sono calma, tesoro. Sono sempre calma. Quasi sempre."],
+		"accusa_offeso": ["Io? Madonna, tesoro, per chi mi hai presa? Non ho niente da nascondere!"],
+		"accusa_nega": ["Io? Ma figurati! Chi te le dice queste cose? Io niente, eh. Niente."],
+		"accusa_basta": ["Adesso basta, tesoro. Questa non te la perdono tanto presto."],
 	})
 	return v
 
@@ -807,6 +835,20 @@ func don_livio() -> VoiceProfile:
 		"sfida_non_ci_credo_su": ["{chi}? No. Conosco {chi}: una cosa così non la fa."],
 		"sfida_vago": ["Non ricorda dove, non ricorda quando. Mh. Comodo."],
 		"sfida_non_capisce": ["Non ho capito, figliolo. Me lo dica chiaro: dove l'ha preso?"],
+		# frasi scritte, minacce, calma e accuse (FreeTalk, PressTalk)
+		"scritto_non_capisce": ["Non ho capito, figliolo. Me lo ripeta con calma."],
+		"scritto_chi": ["Di chi parla, figliolo? Mi dica il nome."],
+		"scritto_dove": ["Dove, di preciso? Il Signore è ovunque, ma io no."],
+		"scritto_non_ora": ["Su questo non ho nulla da dirle. Non ora."],
+		"minaccia_paura": ["Santo cielo. Vado. Che Dio abbia pietà di lei."],
+		"minaccia_fredda": ["Non si minaccia un prete. Se ne vada, figliolo."],
+		"minaccia_sfida": ["Ho visto cose peggiori di lei, figliolo. Faccia pure."],
+		"calma_bene": ["Ha ragione. Pax. Mi sono lasciato andare."],
+		"calma_male": ["Non sta a lei dirmi come stare, figliolo."],
+		"calma_niente": ["Sono calmissimo, figliolo. È il mio mestiere."],
+		"accusa_offeso": ["Io? Figliolo, la mia coscienza la conosce il Signore. E basta."],
+		"accusa_nega": ["Io? No. Assolutamente no. Si sbaglia, figliolo. Si sbaglia."],
+		"accusa_basta": ["Basta così. Vada con Dio, ma vada."],
 	})
 	return v
 
@@ -1065,6 +1107,20 @@ func giulia() -> VoiceProfile:
 		"sfida_non_ci_credo_su": ["{chi}? No dai. {chi} non lo farebbe mai."],
 		"sfida_vago": ["Non ti ricordi dove, non ti ricordi quando. Comodo, eh."],
 		"sfida_non_capisce": ["Scusa, non ho capito. Rispiega: dove l'hai preso?"],
+		# frasi scritte, minacce, calma e accuse (FreeTalk, PressTalk)
+		"scritto_non_capisce": ["Scusa, non ho capito. Tipo, proprio niente."],
+		"scritto_chi": ["Di chi parli? Mi serve un nome."],
+		"scritto_dove": ["Dove, esattamente? Coordinate, grazie."],
+		"scritto_non_ora": ["Su quello non ho niente da dire. Per ora."],
+		"minaccia_paura": ["Ok, ok. Me ne vado. Sei fuori."],
+		"minaccia_fredda": ["Wow. No. Vattene, davvero."],
+		"minaccia_sfida": ["Ho preso la metro a Milano alle due di notte. Provaci."],
+		"calma_bene": ["Ok. Hai ragione. Respiro."],
+		"calma_male": ["Non dirmi di calmarmi. È la cosa peggiore da dire."],
+		"calma_niente": ["Ma io sono calma. Sei tu che mi agiti, tipo."],
+		"accusa_offeso": ["Io? Ma sei serio? Non ho niente da nascondere."],
+		"accusa_nega": ["Io? No. Cioè, no. Non so di cosa parli."],
+		"accusa_basta": ["Basta. Abbiamo chiuso, ciao."],
 	})
 	return v
 
@@ -1323,6 +1379,20 @@ func ottavio() -> VoiceProfile:
 		"sfida_non_ci_credo_su": ["{chi}? No. Non ci credo."],
 		"sfida_vago": ["Dove? Quando? Mh."],
 		"sfida_non_capisce": ["Eh? Dove l'hai preso?"],
+		# frasi scritte, minacce, calma e accuse (FreeTalk, PressTalk)
+		"scritto_non_capisce": ["Eh?"],
+		"scritto_chi": ["Chi?"],
+		"scritto_dove": ["Dove?"],
+		"scritto_non_ora": ["Mh. Niente da dire."],
+		"minaccia_paura": ["Mh. Vado."],
+		"minaccia_fredda": ["Via. Vai via."],
+		"minaccia_sfida": ["Ho tirato su un vitello da solo. Prova."],
+		"calma_bene": ["Mh. Va bene."],
+		"calma_male": ["No."],
+		"calma_niente": ["Sono calmo. Come le bestie."],
+		"accusa_offeso": ["Io? Niente. Chiedi a Ginevra."],
+		"accusa_nega": ["No. Niente. Non so."],
+		"accusa_basta": ["Basta. Vai."],
 	})
 	return v
 
