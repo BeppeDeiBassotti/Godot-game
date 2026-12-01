@@ -7,6 +7,10 @@ extends RefCounted
 
 ## Secondi prima di poter ripetere una battuta di reazione (sospetto, furto).
 const REACT_SAY_SECONDS := 5.0
+## Secondi tra una battuta e l'altra in un botta e risposta tra abitanti.
+const SECONDS_PER_LINE := 3.0
+## Entro questi metri il giocatore sente quello che due abitanti si dicono.
+const HEAR_RADIUS := 9.0
 ## Situazioni del frasario per ogni grado di ostilità.
 const SITUATIONS := {
 	Hostility.Level.SUSPICIOUS: &"furto_sospetto",
@@ -15,8 +19,16 @@ const SITUATIONS := {
 	Hostility.Level.FLEEING: &"furto_fuga",
 }
 
+## Entro questi metri il giocatore "gli passa vicino" (PassingTalk).
+const PASS_RADIUS := 5.0
+## Sopra questa velocità, con lo scatto premuto, il giocatore sta correndo.
+const RUN_SPEED := 4.0
+## Secondi tra due controlli del passaggio (il contesto costa).
+const PASS_CHECK_SECONDS := 1.0
+
 var _npc: Npc
 var _quiet_left := 0.0
+var _pass_check_left := 0.0
 
 
 func _init(npc: Npc) -> void:
@@ -27,10 +39,37 @@ func _init(npc: Npc) -> void:
 	WorldState.hit_reported.connect(_on_hit_reported)
 	WorldState.armed_seen.connect(_on_armed_seen)
 	Director.line_said.connect(_on_line_said)
+	RumorBus.lines_spoken.connect(_on_lines_spoken)
 
 
 func tick(delta: float) -> void:
 	_quiet_left -= delta
+	_pass_check_left -= delta
+
+
+## Il giocatore gli passa vicino senza parlargli: un saluto, "ancora lei?" o un commento
+## su quello che fa. Cosa dire e ogni quanto lo decide PassingTalk; qui solo la distanza.
+func passing(player: Character) -> void:
+	if _pass_check_left > 0.0 or not can_speak():
+		return
+	if player.global_position.distance_to(_npc.global_position) > PASS_RADIUS:
+		return
+	_pass_check_left = PASS_CHECK_SECONDS
+	if not PassingTalk.is_due(_npc.mind, GameClock.time.total_hours):
+		return
+	if player.has_method(&"controls_locked") and player.call(&"controls_locked"):
+		return  # sta parlando con qualcuno o ha una finestra aperta
+	var doing := &""
+	if player.is_crouching:
+		doing = PassingTalk.CROUCHING
+	elif player.wants_sprint and player.horizontal_speed() > RUN_SPEED:
+		doing = PassingTalk.RUNNING
+	var said := PassingTalk.remark(_npc.mind, WorldState.make_context(), doing)
+	if said.is_empty():
+		return
+	var situation: StringName = said["situation"]
+	_npc.say_line(_npc.line_for(situation, PassingTalk.LINES[situation]))
+	hush(2.0)
 
 
 func can_speak() -> bool:
@@ -57,10 +96,10 @@ func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLA
 	var rel: Relationship = _npc.mind.relationships.get(other_id)
 	var fight := Assault.situation_for(level)
 	if fight != &"" and rel != null and rel.has_tag(Assault.TAG):
-		return _npc.line_for(fight, Assault.LINES[fight])
+		return _npc.line_for(fight, Assault.LINES[fight], other_id)
 	if not SITUATIONS.has(level):
 		return "..."
-	return _npc.line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level])
+	return _npc.line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level], other_id)
 
 
 ## L'hanno colto a rubare, o ha visto un furto: lo dice subito.
@@ -86,7 +125,7 @@ func _on_hit_reported(attacker_id: StringName, victim_id: StringName, knocked_ou
 	elif me != victim_id and reactions[me] == Hostility.Level.ATTACKING:
 		situation = &"rissa_difende"
 	if situation != &"":
-		_npc.say_line(_npc.line_for(situation, Assault.LINES[situation]))
+		_npc.say_line(_npc.line_for(situation, Assault.LINES[situation], attacker_id))
 	else:
 		_npc.say_line(reaction_line(reactions[me] as Hostility.Level, attacker_id))
 	hush()
@@ -98,6 +137,38 @@ func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionar
 		return
 	_npc.say_line(_npc.line_for(situation, WorldTalk.LINES[situation]).format(values))
 	hush(2.0)
+
+
+## Un botta e risposta tra abitanti (una chiacchierata, la sfida per una cosa d'altri):
+## dice le sue battute al suo turno, una ogni SECONDS_PER_LINE.
+func _on_lines_spoken(lines: Array[Dictionary]) -> void:
+	var mine := false
+	for i in lines.size():
+		var line: Dictionary = lines[i]
+		if line["who"] != _npc.mind.npc_id:
+			continue
+		mine = true
+		var situation: StringName = line["situation"]
+		var values: Dictionary = line["values"]
+		var listener := StringName(values.get(Challenge.LISTENER, LineGrammar.PLAYER))
+		var text := _npc.line_for(situation, line["fallback"], listener).format(values)
+		if i == 0:
+			_speak(text, line.get("memory"))
+		else:
+			_npc.get_tree().create_timer(i * SECONDS_PER_LINE).timeout.connect(_speak.bind(text, line.get("memory")))
+	if mine:
+		hush(lines.size() * SECONDS_PER_LINE / REACT_SAY_SECONDS)
+
+
+## Dice una battuta di un copione; se racconta una voce e il giocatore è a portata
+## d'orecchio, la sente anche lui (WorldState.overhear).
+func _speak(text: String, memory: Variant) -> void:
+	if not is_instance_valid(_npc) or not _npc.is_inside_tree():
+		return
+	_npc.say_line(text)
+	var player := _npc.get_tree().get_first_node_in_group(&"player") as Node3D
+	if memory is Memory and player != null and player.global_position.distance_to(_npc.global_position) <= HEAR_RADIUS:
+		WorldState.overhear(memory, _npc.mind.npc_id)
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,
@@ -116,10 +187,11 @@ func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: String
 		return
 	var def := ItemDefinition.find(item_id)
 	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
-	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finito il mio %s? Qualcuno è entrato in casa!" % what)
+	var values := {"oggetto": what.to_lower(), "chi": name_of(suspect).get_slice(" ", 0)}
+	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finito il mio {oggetto}? Qualcuno è entrato in casa!")
 	if suspect != &"":
-		text = _npc.line_for(&"oggetto_sparito_sospetto", "Il mio %s è sparito... e qui c'è stato solo %s." % [what, name_of(suspect)])
-	_npc.say_line(text)
+		text = _npc.line_for(&"oggetto_sparito_sospetto", "Il mio {oggetto} è sparito... e qui c'è stato solo {chi}.")
+	_npc.say_line(text.format(values))
 
 
 ## Un evento del regista gli fa dire una battuta (situazione di frasario facoltativa,
@@ -127,7 +199,8 @@ func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: String
 func _on_line_said(npc_id: StringName, situation: StringName, fallback: String, about: StringName) -> void:
 	if npc_id != _npc.mind.npc_id:
 		return
-	_npc.say_line(_npc.line_for(situation, fallback).format({"chi": name_of(about).get_slice(" ", 0)}))
+	var listener: StringName = about if about != &"" else LineGrammar.PLAYER
+	_npc.say_line(_npc.line_for(situation, fallback, listener).format({"chi": name_of(about).get_slice(" ", 0)}))
 	hush()
 
 

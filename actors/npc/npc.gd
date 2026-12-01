@@ -238,7 +238,8 @@ func door_blocked(_door: Node) -> void:
 ## Accovacciato invece prova a frugargli nelle tasche (Player.open_pockets()).
 ## Chi è ostile o scappa non si ferma a parlare.
 func interact(player: Node) -> void:
-	if player is Character and (player as Character).is_crouching and player.has_method("open_pockets"):
+	var can_rob := is_knocked_out() or (player is Character and (player as Character).is_crouching)
+	if can_rob and player.has_method("open_pockets"):
 		player.open_pockets(self)
 		return
 	if is_knocked_out():
@@ -250,8 +251,10 @@ func interact(player: Node) -> void:
 	DialogueBox.open_for(self, player)
 
 
-## Suggerimento sotto il mirino: parlare o, accovacciati, rubare.
+## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
 func interaction_hint() -> String:
+	if is_knocked_out():
+		return "E: deruba %s" % mind.display_name
 	var player := _player()
 	if player != null and player.is_crouching:
 		var r := TheftRules.can_attempt(mind, player.character_id, true)
@@ -287,6 +290,7 @@ func _react_to_player(delta: float) -> bool:
 	var player := _player()
 	if player == null or mind.is_asleep():
 		return false
+	voice.passing(player)
 	var to := player.global_position - global_position
 	to.y = 0.0
 	var dist := to.length()
@@ -327,9 +331,11 @@ func _react_to_player(delta: float) -> bool:
 	return false
 
 
-func line_for(situation: StringName, fallback: String) -> String:
+## Una battuta detta ad alta voce, con la voce dell'abitante (LineGrammar);
+## `listener` = a chi la dice (il giocatore, se non si sa).
+func line_for(situation: StringName, fallback: String, listener: StringName = LineGrammar.PLAYER) -> String:
 	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng)
-	return line.text if line != null else fallback
+	return LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
 
 
 func _player() -> Character:
@@ -341,6 +347,8 @@ func _player() -> Character:
 ## Frasario dell'NPC + frasario comune a tutti.
 func dialogue_books() -> Array[PhraseBook]:
 	var books: Array[PhraseBook] = [mind.phrase_book, BASE_PHRASES]
+	if mind.voice != null and mind.voice.book != null:
+		books.push_front(mind.voice.book)
 	return books
 
 

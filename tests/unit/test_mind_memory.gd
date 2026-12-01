@@ -236,3 +236,44 @@ func test_telling_them_off_halves_the_grudge() -> void:
 	MindMemory.vent(mind, &"rosa")
 	assert_almost(MindMemory.fresh(mind, &"rosa"), before * MindMemory.VENT, 0.01)
 	assert_eq(MindMemory.most_resented(mind, [&"rosa", &"giulia"] as Array[StringName], -25.0), &"", "sfogato, non ce l'ha più abbastanza")
+
+
+# --- Le scelte sui rapporti leggono la stima, non l'affetto da solo ---------------
+
+func test_friendly_lines_and_chats_follow_regard_not_just_affection() -> void:
+	mind.relationship_with(AgentState.PLAYER_ID).affection = 40.0
+	var warm := DialogueLine.new()
+	warm.situation = &"saluto"
+	warm.min_affection = 30.0
+	var chat := DialogueChoice.new()
+	chat.min_affection = 30.0
+	assert_true(warm.matches(&"saluto", mind, 10.0, &""), "gli è simpatico: saluto caloroso")
+	assert_true(chat.is_available(mind, false))
+	var eager := DialogueSession.new()
+	eager.mind = mind
+	var before := eager.willingness_to_tell()
+	mind.memory.add(_fact(AgentState.PLAYER_ID, &"stole_from", &"ernesto", -60.0))
+	assert_eq(mind.affection_for(AgentState.PLAYER_ID), 40.0, "l'affetto non si è mosso")
+	assert_false(warm.matches(&"saluto", mind, 10.0, &""), "con il furto fresco niente saluto caloroso")
+	assert_false(chat.is_available(mind, false), "né chiacchiere da amici")
+	assert_true(eager.willingness_to_tell() < before, "e ha meno voglia di raccontare")
+
+
+func test_lines_about_someone_follow_regard_for_that_someone() -> void:
+	mind.relationship_with(&"rosa").affection = 40.0
+	var praise := DialogueLine.new()
+	praise.situation = &"opinione"
+	praise.about_id = &"rosa"
+	praise.min_about_affection = 30.0
+	assert_true(praise.matches(&"opinione", mind, 10.0, &"", &"rosa"))
+	_wrong(&"rosa")
+	assert_false(praise.matches(&"opinione", mind, 10.0, &"", &"rosa"), "dopo il torto non ne parla bene")
+
+
+func test_a_witness_defends_a_friend_by_regard() -> void:
+	var witness := NpcMind.new()
+	witness.npc_id = &"giulia"
+	witness.personality = Personality.new()
+	witness.relationship_with(&"ernesto").affection = HomeTheft.FRIEND_AFFECTION + 5.0
+	witness.memory.add(_fact(&"ernesto", &"insulted", &"giulia", -60.0))
+	assert_eq(HomeTheft.seen_by_bystander(witness, AgentState.PLAYER_ID, &"ernesto"), Hostility.Level.SUSPICIOUS, "ce l'ha con Ernesto: non lo difende")

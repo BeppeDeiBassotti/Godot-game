@@ -15,6 +15,10 @@ signal commitment_resolved(entry: Dictionary)
 ## Un obiettivo a medio termine è avanzato, riuscito, fallito o si è fermato (GoalBook.Event).
 @warning_ignore("unused_signal")
 signal goal_changed(event: GoalBook.Event, goal: Goal)
+## Ha lasciato il compagno `other_id` (Bonds.daily): chi ha in mano le due menti chiude
+## la storia anche per l'altro e fa girare la voce.
+@warning_ignore("unused_signal")
+signal broke_up(other_id: StringName)
 
 ## Ore di gioco per cui un NPC non riprova una porta che ha trovato chiusa.
 const SHUT_OUT_HOURS := 3.0
@@ -44,6 +48,9 @@ const MIN_SLEEP_HOURS := 5.0
 
 var npc_id: StringName
 var display_name: String
+var age: int = 0
+## L'ultimo giorno in cui ha fatto i conti con i suoi legami (Bonds.daily).
+var bonds_day: int = 0
 var home_place: StringName
 var personality: Personality
 ## La lenta deriva del carattere: da dove è partito e perché è cambiato (CharacterDrift).
@@ -126,11 +133,20 @@ var last_player_talk: float = -1.0
 ## dovuto a una chiacchierata; -1 = mai (vedi PlayerTalk.gain_affection()).
 var last_player_affection_gain: float = -1.0
 var recent_lines: Array[StringName] = []
+## Come parla (VoiceProfile, da data/dialogue/voci/<id>.tres; null = voce neutra).
+var voice: VoiceProfile
+## Tic e varianti detti da poco, da non ripetere subito (LineGrammar).
+var recent_tics: Array[String] = []
 ## Cosa ha già detto al giocatore, per argomento (vedi DialogueTopic):
 ## topic_id -> {"level": 0..3, "asks": volte che è stato chiesto, "lied": bool}
 var topic_progress: Dictionary = {}
 ## Fatti del mondo già detti al giocatore (WorldTalk): chiave del fatto -> giorno.
 var told_player: Dictionary = {}
+## Gli indizi del suo segreto (id di oggetto) che il giocatore gli ha già messo davanti
+## (ShowItem): il segreto si scopre solo la prima volta. Da salvare.
+var seen_clues: Array[StringName] = []
+## Oggetti d'altri di cui ha già chiesto conto a chi li portava (Challenge): uid -> giorno.
+var challenged: Dictionary = {}
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non
@@ -139,6 +155,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	var mind := NpcMind.new()
 	mind.npc_id = def.id
 	mind.display_name = def.display_name
+	mind.age = def.age
 	mind.home_place = def.home_place
 	mind.agent = AgentState.create(def.id)
 	mind.personality = def.personality.living_copy() if def.personality else Personality.new()
@@ -162,6 +179,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
 	mind.phrase_book = def.phrase_book
+	mind.voice = VoiceProfile.for_npc(def.id)
 	if def.home_place != &"":
 		mind.household = Household.create(def.home_place, def.id, def.key_habit, def.spare_key_spot, def.pantry_start)
 	return mind

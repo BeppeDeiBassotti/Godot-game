@@ -549,6 +549,29 @@ auto = true
 intention = &"make_peace"
 cooldown_days = 5
 
+[sub_resource type="Resource" id="Resource_4ek0v"]
+script = ExtResource("9_30f1e")
+label = "Passare da {chi} di nascosto"
+action_id = &"visita"
+hours = 0.5
+session_hours = 0.5
+from_hour = 9.0
+to_hour = 18.0
+once_a_day = true
+at_about_home = true
+
+[sub_resource type="Resource" id="Resource_xmvkk"]
+script = ExtResource("8_rvh4o")
+id = &"dispetto"
+label = "Fare un dispetto a {chi}"
+steps = Array[ExtResource("9_30f1e")]([SubResource("Resource_4ek0v")])
+deadline_days = 3
+importance = 0.45
+reward_mood = 4.0
+fail_mood = -2.0
+auto = true
+intention = &"spite"
+
 [sub_resource type="Resource" id="Resource_fmuqd"]
 script = ExtResource("6_n2m2x")
 id = &"fame"
@@ -614,7 +637,7 @@ values = {
 likes = Array[StringName]([&"intagliare", &"bosco", &"zappare"])
 dislikes = Array[StringName]([&"miniera", &"fotografare"])
 
-[sub_resource type="Resource" id="Resource_4ek0v"]
+[sub_resource type="Resource" id="Resource_l5gwn"]
 script = ExtResource("11_mf3sp")
 id = &"piazza"
 label = "Giro in piazza"
@@ -624,7 +647,7 @@ duration_hours = 0.5
 tolerance_hours = 0.75
 importance = 0.3
 
-[sub_resource type="Resource" id="Resource_xmvkk"]
+[sub_resource type="Resource" id="Resource_qc25s"]
 script = ExtResource("11_mf3sp")
 id = &"orto"
 label = "Orto"
@@ -634,7 +657,7 @@ duration_hours = 3.0
 tolerance_hours = 0.75
 importance = 0.7
 
-[sub_resource type="Resource" id="Resource_l5gwn"]
+[sub_resource type="Resource" id="Resource_c17ji"]
 script = ExtResource("11_mf3sp")
 id = &"messa"
 label = "Messa"
@@ -643,7 +666,7 @@ days = Array[int]([6])
 start_hour = 10.0
 importance = 0.8
 
-[sub_resource type="Resource" id="Resource_qc25s"]
+[sub_resource type="Resource" id="Resource_nvj6v"]
 script = ExtResource("11_mf3sp")
 id = &"pranzo"
 label = "Pranzo"
@@ -653,7 +676,7 @@ start_hour = 12.5
 duration_hours = 0.6
 tolerance_hours = 1.0
 
-[sub_resource type="Resource" id="Resource_c17ji"]
+[sub_resource type="Resource" id="Resource_efiba"]
 script = ExtResource("11_mf3sp")
 id = &"legna"
 label = "Legna"
@@ -664,7 +687,7 @@ duration_hours = 0.9
 tolerance_hours = 1.0
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_nvj6v"]
+[sub_resource type="Resource" id="Resource_il7m5"]
 script = ExtResource("11_mf3sp")
 id = &"intaglio"
 label = "Intaglio"
@@ -673,7 +696,7 @@ start_hour = 15.5
 duration_hours = 2.0
 tolerance_hours = 1.0
 
-[sub_resource type="Resource" id="Resource_efiba"]
+[sub_resource type="Resource" id="Resource_hm82a"]
 script = ExtResource("11_mf3sp")
 id = &"osteria"
 label = "Osteria"
@@ -683,7 +706,7 @@ duration_hours = 1.25
 tolerance_hours = 1.0
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_il7m5"]
+[sub_resource type="Resource" id="Resource_iatw7"]
 script = ExtResource("11_mf3sp")
 id = &"carte"
 label = "Carte all'osteria"
@@ -693,7 +716,7 @@ start_hour = 21.0
 duration_hours = 1.25
 importance = 0.8
 
-[sub_resource type="Resource" id="Resource_hm82a"]
+[sub_resource type="Resource" id="Resource_u1u0c"]
 script = ExtResource("11_mf3sp")
 id = &"letto"
 label = "A letto"
@@ -709,7 +732,7 @@ id = &"miniera_1974"
 owner_id = &"ernesto"
 description = "Era il caposquadra il giorno dell'incidente in miniera e ha coperto la verità. Di notte porta qualcosa all'ingresso della miniera."
 exposure = 5.0
-clues = Array[StringName]([&"fiori_ingresso_miniera"])
+clues = Array[StringName]([&"fiori_ingresso_miniera", &"lettera_ines", &"foto_squadra_1974"])
 
 [resource]
 script = ExtResource("9_nlspn")
@@ -721,8 +744,8 @@ personality = SubResource("Resource_etoqq")
 home_place = &"casa_ernesto"
 needs = Array[ExtResource("6_n2m2x")]([SubResource("Resource_fmuqd"), SubResource("Resource_r5kv6"), SubResource("Resource_25ltq"), SubResource("Resource_3porc"), SubResource("Resource_o6646"), SubResource("Resource_y0agh"), SubResource("Resource_re4ww")])
 actions = Array[ExtResource("1_x545o")]([SubResource("Resource_3miac"), SubResource("Resource_2crlu"), SubResource("Resource_k74u2"), SubResource("Resource_clptg"), SubResource("Resource_lybw3"), SubResource("Resource_gxkfl"), SubResource("Resource_uh0yx"), SubResource("Resource_2l724"), SubResource("Resource_e2df3"), SubResource("Resource_km5y2"), SubResource("Resource_6jrge"), SubResource("Resource_b31r1"), SubResource("Resource_cceay"), SubResource("Resource_th1ve"), SubResource("Resource_81r1h"), SubResource("Resource_xjs5s"), SubResource("Resource_8bnup")])
-schedule = Array[ExtResource("11_mf3sp")]([SubResource("Resource_4ek0v"), SubResource("Resource_xmvkk"), SubResource("Resource_l5gwn"), SubResource("Resource_qc25s"), SubResource("Resource_c17ji"), SubResource("Resource_nvj6v"), SubResource("Resource_efiba"), SubResource("Resource_il7m5"), SubResource("Resource_hm82a")])
-goals = Array[ExtResource("8_rvh4o")]([SubResource("Resource_k0akv"), SubResource("Resource_dnmoe"), SubResource("Resource_q8yjo"), SubResource("Resource_fl344"), SubResource("Resource_bm8uy")])
+schedule = Array[ExtResource("11_mf3sp")]([SubResource("Resource_l5gwn"), SubResource("Resource_qc25s"), SubResource("Resource_c17ji"), SubResource("Resource_nvj6v"), SubResource("Resource_efiba"), SubResource("Resource_il7m5"), SubResource("Resource_hm82a"), SubResource("Resource_iatw7"), SubResource("Resource_u1u0c")])
+goals = Array[ExtResource("8_rvh4o")]([SubResource("Resource_k0akv"), SubResource("Resource_dnmoe"), SubResource("Resource_q8yjo"), SubResource("Resource_fl344"), SubResource("Resource_bm8uy"), SubResource("Resource_xmvkk")])
 favours = Array[ExtResource("8_rvh4o")]([SubResource("Resource_8b43m")])
 life_goal = "Arrivare in fondo senza dover raccontare cosa successe in miniera"
 secrets = Array[ExtResource("10_2x7kp")]([SubResource("Resource_16sso")])

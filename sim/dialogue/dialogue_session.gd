@@ -13,12 +13,14 @@ extends RefCounted
 ## sospette) non vengono scritti nella memoria da qui: la UI li manda a
 ## RumorBus.report() (R6).
 
-enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT }
+enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY, SHOW }
 
 ## Quanti ricordi più interessanti l'NPC considera quando racconta le voci.
 const RUMOR_CANDIDATES := 5
 ## Quanti argomenti al massimo nell'elenco principale (tasti 1–9).
 const MAX_TOPICS := 4
+## Quante righe mostra al massimo la finestra.
+const MAX_ROWS := 9
 ## Quante voci al massimo nell'elenco da raccontare.
 const MAX_TELL := 7
 ## Domande sullo stesso argomento senza novità prima che l'NPC si spazientisca.
@@ -67,8 +69,26 @@ var pending_ask: StringName = &""
 var pending_invite: float = -1.0
 ## Come ha preso l'arma che il giocatore ha addosso (ArmedRules.Stance), o -1.
 var armed_stance: int = -1
+## La sfida in corso (stato di Challenge.ask()): l'NPC ha chiesto conto di una cosa
+## d'altri che il giocatore ha addosso e aspetta una risposta. Vuoto se non c'è.
+var challenge: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
+## Quante domande "Chiedi di…" ha già fatto in questa conversazione (AskAbout).
+var asked: int = 0
+## Le voci già chieste ("è vero che…?") in questa conversazione.
+var checked: Array[String] = []
+## I posti di cui si può chiedere in questo mondo (AskAbout.places(), presi all'apertura).
+var askable_places: Array[StringName] = []
+## L'ultima situazione di frasario detta con say_or() (per i test e per F3).
+var last_situation: StringName = &""
+## Gli oggetti (uid) già mostrati in questa conversazione (ShowItem).
+var shown: Array[int] = []
+## I toni già usati in questa conversazione (ToneTalk).
+var tones: Array[StringName] = []
+## Quante volte l'abitante ha risposto in questa conversazione (TalkEnd).
+var turns: int = 0
 var _just_lied := false
+var _ask_person: StringName = &""
 var _used: Array[StringName] = []
 var _told: Array[String] = []
 var _followup: DialogueTopic
@@ -83,6 +103,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.names = p_names
 	s.topics = p_topics if p_topics != null else TopicBook.new()
 	s.knowledge = p_knowledge if p_knowledge != null else PlayerKnowledge.new()
+	s.askable_places = AskAbout.places(ctx)
+	if ctx.player != null:
+		s.player_inventory = ctx.player.inventory
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
 	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
@@ -93,7 +116,11 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
 		if armed != "":
 			s.npc_line = armed
-		if not s.over:
+		# poi una cosa d'altri che ha addosso: finché non risponde non si parla d'altro
+		var asks := ChallengeTalk.opening(s, ctx, rng) if not s.over else ""
+		if asks != "":
+			s.npc_line = asks if armed == "" else "%s %s" % [armed, asks]
+		elif not s.over:
 			# quello che aveva in mente per il giocatore lo dice subito, dopo il saluto;
 			# se non aveva niente, commenta quello che sta succedendo (WorldTalk)
 			var in_mind := IntentTalk.opening(s, ctx, rng)
@@ -113,10 +140,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 ## Quanto l'NPC è disposto ad aprirsi col giocatore: fiducia + metà
 ## della stima (affetto più quello che ricorda di lui), meno metà del sospetto. Decide il livello delle risposte.
 func rapport() -> float:
-	var r: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
-	if r == null:
-		return 0.0
-	return r.trust + mind.regard_for(AgentState.PLAYER_ID) * 0.5 - r.suspicion * 0.5
+	return LineGrammar.rapport(mind)
 
 
 func suspicion() -> float:
@@ -135,6 +159,8 @@ func options() -> Array[DialogueOption]:
 		for c in available_choices():
 			out.append(_choice_option(c))
 		return out
+	if not challenge.is_empty():
+		return ChallengeTalk.options(self)
 	match view:
 		View.ROOT:
 			if at_door and entry_answer < 0:
@@ -142,37 +168,59 @@ func options() -> Array[DialogueOption]:
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
-			var shown := 0
+			var listed := 0
 			for t in available_topics():
-				if shown >= MAX_TOPICS:
+				if listed >= MAX_TOPICS:
 					break
 				out.append(_topic_option(t))
-				shown += 1
+				listed += 1
 			out.append(DialogueOption.make(DialogueOption.Kind.OPEN_CHAT, "Due chiacchiere…"))
-			if not names.is_empty():
-				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_PEOPLE, "Cosa pensa di…"))
+			if AskAbout.willing(self) and not AskAbout.kinds(self).is_empty():
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_ASK, "Chiedi di…"))
+			if not ShowItem.showable(self).is_empty():
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_SHOW, "Mostra…"))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
 			if menu != null and not menu.invented_rumors.is_empty() and not names.is_empty():
-				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INVENT, "Sa cosa si dice in giro?…"))
+				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_INVENT, "<<Sa|Sai>> cosa si dice in giro?…"))
+			var closing: Array[DialogueOption] = []
 			for c in available_choices():
 				if c.ends_dialogue:
-					out.append(_choice_option(c))
+					closing.append(_choice_option(c))
+			# le righe per andarsene non si tagliano mai: se l'elenco è lungo cede il mezzo
+			out = out.slice(0, MAX_ROWS - closing.size())
+			out.append_array(closing)
 		View.CHAT:
 			out.append_array(GoalTalk.chat_options(self))
 			for c in available_choices():
 				if not c.ends_dialogue:
 					out.append(_choice_option(c))
+			out.append_array(ToneTalk.options(self))
 			out.append(_back())
 		View.FOLLOWUP:
 			for t in available_topics(_followup.id if _followup != null else &""):
 				out.append(_topic_option(t))
 			out.append(DialogueOption.make(DialogueOption.Kind.BACK, "Parliamo d'altro."))
+		View.ASK:
+			out.append_array(AskAbout.kinds(self))
+			out.append(_back())
 		View.PEOPLE:
 			for id: StringName in _people():
-				var o := DialogueOption.make(DialogueOption.Kind.PERSON, "…%s?" % MemoryText.name_of(id, names))
+				var o := DialogueOption.make(DialogueOption.Kind.PICK_PERSON, "…%s" % MemoryText.name_of(id, names))
 				o.person = id
 				out.append(o)
+			out.append(_back())
+		View.PERSON_ASK:
+			out.append_array(AskAbout.person_options(self, _ask_person))
+			out.append(_back())
+		View.PLACES:
+			out.append_array(AskAbout.place_options(self))
+			out.append(_back())
+		View.SHOW:
+			out.append_array(ShowItem.options(self))
+			out.append(_back())
+		View.VERIFY:
+			out.append_array(AskAbout.verify_options(self))
 			out.append(_back())
 		View.TELL:
 			for m in _tellable():
@@ -193,7 +241,7 @@ func options() -> Array[DialogueOption]:
 				o.template = tpl
 				out.append(o)
 			out.append(_back())
-	return out.slice(0, 9)
+	return out.slice(0, MAX_ROWS)
 
 
 ## Le risposte del menu (DialogueChoice) disponibili adesso, nell'ordine del menu.
@@ -254,6 +302,7 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 	_just_lied = false
 	_choose(o, ctx, rng)
 	if o.npc_answers():
+		TalkEnd.after_turn(self, ctx, rng)
 		ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
 	return o.npc_answers()
 
@@ -273,8 +322,32 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			view = View.ROOT
 		DialogueOption.Kind.OPEN_CHAT:
 			view = View.CHAT
+		DialogueOption.Kind.OPEN_ASK:
+			view = View.ASK
 		DialogueOption.Kind.OPEN_PEOPLE:
 			view = View.PEOPLE
+		DialogueOption.Kind.PICK_PERSON:
+			_ask_person = o.person
+			view = View.PERSON_ASK
+		DialogueOption.Kind.OPEN_PLACES:
+			view = View.PLACES
+		DialogueOption.Kind.TONE:
+			npc_line = ToneTalk.use(self, o.tone, ctx, rng)
+		DialogueOption.Kind.OPEN_SHOW:
+			view = View.SHOW
+		DialogueOption.Kind.SHOW:
+			npc_line = ShowItem.react(self, o.item, ctx, rng)
+			view = View.ROOT
+		DialogueOption.Kind.OPEN_VERIFY:
+			view = View.VERIFY
+		DialogueOption.Kind.WHERE_IS:
+			npc_line = AskAbout.where(self, o.person, ctx, rng)
+		DialogueOption.Kind.BOND_WITH:
+			npc_line = AskAbout.bond(self, o.person, ctx, rng)
+		DialogueOption.Kind.PLACE:
+			npc_line = AskAbout.place(self, o.place, ctx, rng)
+		DialogueOption.Kind.VERIFY:
+			npc_line = AskAbout.verify(self, o.memory, ctx, rng)
 		DialogueOption.Kind.OPEN_TELL:
 			view = View.TELL
 		DialogueOption.Kind.OPEN_INVENT:
@@ -294,10 +367,12 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = IntentTalk.answer(self, o.kind == DialogueOption.Kind.PROMISE_YES, ctx, rng)
 		DialogueOption.Kind.INVITE_YES, DialogueOption.Kind.INVITE_NO:
 			npc_line = IntentTalk.answer_invite(self, o.kind == DialogueOption.Kind.INVITE_YES, ctx, rng)
+		DialogueOption.Kind.CHALLENGE:
+			npc_line = ChallengeTalk.answer(self, o, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
-		if not over and view != View.ROOT and options().size() <= 1:
+		if not over and view != View.ROOT and (options().size() <= 1 or (view >= View.ASK and not AskAbout.willing(self))):
 			view = View.ROOT
 
 
@@ -380,12 +455,12 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	elif level > known_level:
 		st["stuck"] = 0
 		if level == 3 and t.lie != "" and rng.randf() < lie_chance(t):
-			text = t.lie
+			text = LineGrammar.render(t.lie, mind, rng, LineGrammar.PLAYER, true)
 			st["lied"] = true
 			_just_lied = true
 			learn(t.lie_teaches, ctx)
 		else:
-			text = t.answer(level)
+			text = LineGrammar.render(t.answer(level), mind, rng, LineGrammar.PLAYER, true)
 			for l in range(known_level + 1, level + 1):
 				learn(t.teaches(l), ctx)
 			_expose(t, level)
@@ -406,10 +481,10 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 			text = say_or(&"insistenza", ctx, rng, "Ancora? Gliel'ho detto: non insista.")
 			rel.adjust_lasting(INSIST_AFFECTION, 0.0)
 		elif known_level == 0:
-			text = t.refusal if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che la riguardano.")
+			text = LineGrammar.render(t.refusal, mind, rng, LineGrammar.PLAYER, true) if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che la riguardano.")
 		else:
 			var said: String = t.lie if bool(st["lied"]) and known_level == 3 else t.answer(known_level)
-			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "Gliel'ho già detto."), said]
+			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "Gliel'ho già detto."), LineGrammar.register(said, LineGrammar.uses_tu(mind))]
 	npc_line = PlayerTalk.fill(text, mind, ctx.hour)
 	return npc_line
 
@@ -445,7 +520,7 @@ func invent(person: StringName, tpl: RumorTemplate) -> Memory:
 	var m := Memory.new()
 	m.subject = person
 	m.verb = tpl.verb
-	m.object = tpl.object
+	m.object = mind.npc_id if tpl.object == RumorTemplate.LISTENER else tpl.object
 	m.emotional_weight = tpl.emotional_weight
 	m.is_true = tpl.true_for.has(person)
 	m.source = Memory.Source.HEARD
@@ -480,6 +555,10 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		return say_or(&"non_ci_credo", ctx, rng, "Mah. Non ci credo.", {"persona": name})
 	mind.memory.add(heard)
 	rel.adjust_lasting(0.0, 1.0)
+	if heard.verb == Bonds.VERB_FANCIES and heard.object == mind.npc_id:
+		# gli dicono che piace a qualcuno: se ci crede, qualcosa può accendersi (Bonds)
+		Bonds.on_heard(mind, heard, ctx.ages, rng)
+		return say_or(&"voce_piaccio", ctx, rng, "A me? Ma cosa dice... {persona}?", {"persona": name})
 	return say_or(&"voce_nuova", ctx, rng, "Davvero? Questa non la sapevo.", {"persona": name})
 
 
@@ -491,9 +570,9 @@ func take_facts() -> Array[Memory]:
 
 
 ## Quanto l'NPC ha voglia di raccontare quello che sa al giocatore (0..1):
-## dipende da quanto gli è simpatico e dall'umore.
+## dipende da quanto lo stima e dall'umore.
 func willingness_to_tell() -> float:
-	var affection := mind.affection_for(AgentState.PLAYER_ID)
+	var affection := mind.regard_for(AgentState.PLAYER_ID)
 	return clampf(0.35 + affection / 100.0 + (mind.satisfaction - 50.0) / 200.0, 0.05, 0.95)
 
 
@@ -555,8 +634,17 @@ func _expose(t: DialogueTopic, level: int) -> void:
 
 
 func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
+	last_situation = situation
 	var text := PlayerTalk.say(books, situation, mind, ctx, rng, &"", extra)
-	return text if text != "" else fallback.format(extra)
+	if text != "":
+		return text
+	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
+	return LineGrammar.render(fallback, mind, rng, listener, true).format(extra)
+
+
+## Quello che ha appena detto è una bugia: la faccia lo tradisce per un attimo (ReactionRules).
+func lied() -> void:
+	_just_lied = true
 
 
 func _choice_option(c: DialogueChoice) -> DialogueOption:

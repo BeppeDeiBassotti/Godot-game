@@ -15,7 +15,7 @@ affection_delta = 1.0
 [sub_resource type="Resource" id="Resource_cosa_fai"]
 script = ExtResource("1_choice")
 id = &"cosa_fai"
-text = "Cosa sta facendo?"
+text = "Cosa <<sta|stai>> facendo?"
 reply_situation = &"cosa_fai"
 
 [sub_resource type="Resource" id="Resource_novita"]
@@ -28,7 +28,7 @@ reply = 2
 [sub_resource type="Resource" id="Resource_insulto"]
 script = ExtResource("1_choice")
 id = &"insulto"
-text = "Sa che lei mi sta proprio antipatico?"
+text = "<<Sa che lei mi sta|Sai che mi stai>> proprio antipatico?"
 reply_situation = &"offeso"
 affection_delta = -8.0
 trust_delta = -3.0
@@ -38,7 +38,7 @@ fact_weight = -40.0
 [sub_resource type="Resource" id="Resource_arrivederci"]
 script = ExtResource("1_choice")
 id = &"arrivederci"
-text = "Arrivederci."
+text = "<<Arrivederci|Ciao>>."
 reply_situation = &"congedo"
 ends_dialogue = true
 
@@ -54,7 +54,7 @@ ends_dialogue = true
 script = ExtResource("3_rumor")
 verb = &"night_at_mine"
 object = &"miniera"
-text = "Sa che {persona} va di notte alla miniera?"
+text = "<<Sa|Sai>> che {persona} va di notte alla miniera?"
 emotional_weight = -30.0
 true_for = Array[StringName]([&"ernesto"])
 
@@ -93,7 +93,7 @@ true_for = Array[StringName]([&"ottavio"])
 script = ExtResource("3_rumor")
 verb = &"debts"
 object = &""
-text = "{persona} è pieno di debiti, sa?"
+text = "{persona} è pieno di debiti, <<sa|sai>>?"
 emotional_weight = -25.0
 
 [sub_resource type="Resource" id="Resource_voce6"]
@@ -104,7 +104,14 @@ text = "{persona} mente su quello che è successo in miniera."
 emotional_weight = -50.0
 true_for = Array[StringName]([&"ernesto"])
 
+[sub_resource type="Resource" id="Resource_voce7"]
+script = ExtResource("3_rumor")
+verb = &"fancies"
+object = &"tu"
+text = "{persona} ha un debole per lei. Si vede lontano un miglio."
+emotional_weight = 15.0
+
 [resource]
 script = ExtResource("2_menu")
 choices = Array[ExtResource("1_choice")]([SubResource("Resource_come_va"), SubResource("Resource_cosa_fai"), SubResource("Resource_novita"), SubResource("Resource_insulto"), SubResource("Resource_arrivederci"), SubResource("Resource_lascia_stare")])
-invented_rumors = Array[ExtResource("3_rumor")]([SubResource("Resource_voce0"), SubResource("Resource_voce1"), SubResource("Resource_voce2"), SubResource("Resource_voce3"), SubResource("Resource_voce4"), SubResource("Resource_voce5"), SubResource("Resource_voce6")])
+invented_rumors = Array[ExtResource("3_rumor")]([SubResource("Resource_voce0"), SubResource("Resource_voce1"), SubResource("Resource_voce2"), SubResource("Resource_voce3"), SubResource("Resource_voce4"), SubResource("Resource_voce5"), SubResource("Resource_voce6"), SubResource("Resource_voce7")])

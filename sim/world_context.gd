@@ -25,6 +25,8 @@ var moods: Dictionary = {}
 ## Il luogo in cui si trova il giocatore (&"" = da nessuna parte / non si sa). Non sta
 ## in npc_places: gli NPC non lo contano come compagnia per chiacchierare da soli.
 var player_place: StringName = &""
+## id dell'abitante -> età (per Bonds: l'intesa tra due persone).
+var ages: Dictionary = {}
 ## Il giocatore (inventario, cosa ha in mano e alla cintura): chi gli parla vede se è
 ## armato (ArmedRules). Null nei test che non ne hanno bisogno.
 var player: AgentState

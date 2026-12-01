@@ -123,6 +123,7 @@ Si scrive prima `nome.json.tmp`, poi si rinomina sopra il file vero, tenendo il 
 | S-b | `world/porta.gd` tiene "aperta" nel nodo (`_open`). Va in `sim/`, accanto alle serrature (`LockRegistry` o un piccolo `DoorRegistry`) | R1 |
 | S-c | `Character._after_busy` è una `Callable`: va bene perché è nel corpo, ma nessun gesto lungo deve lasciare stato in `sim/` a metà | R8 |
 | S-d | `enum` salvati come numero (`Household.key_habit`, `Relationship.hostility`): passare al nome | scheda, punto 2 |
+| S-e | Stato nato con i dialoghi e i legami (schede 11 e 12), ancora senza `to_dict()`: `Relationship.attraction`, `chemistry`, `evenings`; `NpcMind.told_player`, `challenged`, `seen_clues`, `bonds_day`; le voci sentite dal giocatore (`PlayerKnowledge.rumors`, serve `Memory.to_dict()`); `recent_tics` delle voci | R8 |
 
 ## Test
 

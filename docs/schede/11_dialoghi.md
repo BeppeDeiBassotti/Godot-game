@@ -65,22 +65,110 @@ La prima volta della giornata resta il ricordo `came_armed` ("gira con un'arma i
 
 **Da salvare** (scheda 4): `NpcMind.told_player` e `reaction_watch["armed_at"]`. `DialogueSession.armed_stance` vive solo per la durata di una conversazione.
 
+### La sfida: una cosa che ha un altro padrone (2c)
+
+Richiesta dell'utente (01/12/2026): ogni oggetto, o quasi, ha un padrone; chi ti vede con in mano una cosa d'altri può chiedertene conto, insistere, crederti o no, e deve valere per mille oggetti, mille situazioni e mille personaggi, **anche tra abitanti**. Per questo non c'è nessuna regola per oggetto. Regole pure in `sim/dialogue/challenge.gd` (`Challenge`), il dialogo col giocatore in `challenge_talk.gd` (`ChallengeTalk`).
+
+- **L'oggetto porta solo dati**: il padrone (`ItemInstance.owner_id`) e la sua storia di passaggi di mano. È "d'altri" se il padrone non è chi lo porta e non gliel'ha dato lui (`Challenge.is_foreign()`). Si vede in mano; da vicino (nel dialogo, o tra due abitanti che si parlano) anche alla cintura; nello zaino no.
+- **Chi chiede** (`wants_to_ask()`): il padrone sempre; gli altri solo se si impicciano (curiosità, diffidenza, stima per il padrone, il tratto pettegolo: Giulia e Rosa sì, Ottavio no). Chi non è il padrone riconosce solo le cose che si distinguono: una mela è una mela, a meno che non sappia del furto. Una volta al giorno per oggetto (`NpcMind.challenged`).
+- **Le mosse di chi risponde** sono sempre cinque (`Challenge.Move`): non sono affari suoi, l'ho trovato, me l'ha dato il padrone, è mio, lo rendo.
+- **Come la prende** (`resolve()` → `Challenge.Outcome`) viene dalla **grinta** (impulsività, poca socievolezza, tratti burbero e orgoglioso in più, gentile e ansioso in meno, di più se la roba è sua, di meno con chi stima) e da **quanto ci crede** (`credibility()`: la storia, la fiducia in chi parla, il sospetto; zero se ha visto il furto, o se è il padrone e gli si dice che è un regalo suo).
+
+| Risposta | Remissivo | Gli altri |
+| --- | --- | --- |
+| Non sono affari suoi | lascia perdere | insiste; al secondo no il padrone minaccia e chiude (ostilità: avvertimento), un altro dice che lo chiederà al padrone |
+| Una storia creduta | finita lì; il padrone però la rivuole | uguale |
+| Una storia non creduta | "mah, sarà", ma se lo ricorda | chi è curioso fa un'altra domanda; poi come per il no |
+| Lo rendo | l'oggetto torna al padrone (`gave_back`, pesa bene) | uguale |
+
+Una scusa che non regge costa sempre: sospetto, e un po' di stima e di fiducia perse (decisione dell'utente). Quando finisce male resta il ricordo `carries_item_of` ("gira con roba di…"), che gira come ogni voce: a un amico si racconta per primo il torto che gli hanno fatto (`SocialTalk`), così arriva al padrone.
+
+**Fuori dal dialogo**: chi ti vede con la cosa in mano e vuole chiederti conto ti viene incontro (`ChallengeTalk.wants_to_approach()` → `NpcApproach`, lo stesso corpo delle intenzioni).
+
+**Tra abitanti**: quando due si parlano (`RumorBus.conversation()`), `Challenge.between()` fa tutta la sfida; chi risponde sceglie la mossa dal carattere (`npc_move()`: chi è retto rende, l'impulsivo rifiuta, chi ha pochi scrupoli racconta una storia). Le battute si sentono ad alta voce (`RumorBus.lines_spoken` → `NpcVoice`). Oggi un abitante ha roba d'altri addosso solo se gliela dà il giocatore: **gli abitanti che rubano** sono il passo dopo (chi, quando e perché: un ripiego "procurarselo" degli obiettivi), e useranno questa stessa sfida.
+
+Situazioni per il thread delle voci, tutte con ripiego in `Challenge.LINES` segnaposto `{oggetto}` e `{padrone}`, e tra i valori `ascolta` (id dell'abitante che ascolta, o `giocatore`: serve alle voci per il tu o il lei): `sfida_chiede`, `sfida_chiede_mio`, `sfida_insiste`, `sfida_indaga`, `sfida_lascia`, `sfida_crede`, `sfida_crede_mio`, `sfida_non_crede`, `sfida_minaccia`, `sfida_al_padrone`, `sfida_restituito`, `sfida_riporti`; e per l'abitante che risponde a un altro: `sfida_dico_rifiuto`, `sfida_dico_trovato`, `sfida_dico_dato`, `sfida_dico_mio`, `sfida_dico_rendo`.
+
+**Da salvare** (scheda 4): `NpcMind.challenged`.
+
+### Abitanti che rubano per dispetto (2d)
+
+Un furto tra abitanti non è un evento scritto: è un modo in più in cui un rancore trova sfogo, con dentro il caso.
+
+- **Quando**: chi ce l'ha con qualcuno (rancore attivo) e se lo tiene dentro o ne parla alle spalle (`AVOID`, `BADMOUTH`), dal giorno dopo tira un dado al giorno (`SocialIntentions.spite_chance()`: cresce con il rancore e con i pochi scrupoli, zero da moralità 60 in su e per gli impulsivi, che le cose le dicono in faccia; i calcolatori di più, gentili e leali di meno). Se esce, per tre giorni il rancore diventa l'intenzione `SPITE` ("fare un dispetto a…", si legge in F3).
+- **Come**: l'obiettivo `dispetto` (di tutti, scritto da `social(d)`) lo porta a casa dell'altro come ogni visita. A visita finita `WorldState._spite()` chiama `NpcTheft.carry_out()`: se il padrone è in casa non se la sente; altrimenti prende una cosa sua dai mobili (soldi e ricordi più volentieri, mai le chiavi). Una porta chiusa a chiave lo ferma: una casa in guardia è davvero più sicura.
+- **Dopo**: passa dalla porta di tutti i furti (`WorldState.report_item_taken()`): chi era in casa l'ha visto e la voce parte; se non l'ha visto nessuno il padrone se ne accorge tornando, sospetta di chi ha visto in casa sua (anche del giocatore, a torto) e chiude a chiave. La cosa rubata addosso al ladro è roba d'altri: quando il padrone, o uno che si impiccia, gliela vede, parte la sfida (2c).
+
 ---
 
 ## 3. D3: conversazione viva
 
-- **Chiedi di…**: qualsiasi persona, luogo, oggetto o fatto che il giocatore conosce (`PlayerKnowledge`) si può chiedere a chiunque. Se c'è un argomento scritto si usa quello; altrimenti l'abitante risponde con quello che ricorda e pensa davvero (stima, ricordi più pesanti, paura di un posto), oppure "non ne so niente". Nuovo aiutante `sim/dialogue/ask_about.gd`.
-- **Mostra…**: per ora **solo pochi oggetti speciali** (decisione dell'utente): quelli legati ai segreti (foto, lettere, diario) e la roba dell'abitante stesso (riconosce il suo, e si chiede come l'hai avuta). La reazione è un dato dell'oggetto, non codice.
-- **Tono**: alcune risposte del giocatore hanno un tono (gentile, diretto, scherzo, insisti). Il carattere decide come la prende; il risultato esce come situazione (`tono_scherzo_bene`, `tono_scherzo_male`…) che il thread delle voci scrive.
-- **Fine naturale**: chi ha un impegno importante in corso taglia corto dopo poche battute e se ne va.
+**Fatto.** Quattro aiutanti di `DialogueSession`, tutti regole pure, tutti con situazioni facoltative e battuta di ripiego (`<<Lei|tu>>` nei ripieghi, come vuole `LineGrammar`).
+
+### Chiedi di… (`sim/dialogue/ask_about.gd`, `AskAbout`)
+
+La riga "Chiedi di…" prende il posto di "Cosa pensa di…" e apre tre elenchi. Nessuna risposta è scritta per argomento: si leggono stima, legami, ricordi, agenda e paure.
+
+| Domanda | Da dove viene la risposta | Situazioni |
+| --- | --- | --- |
+| Una persona: "Cosa pensa di…?" | le frasi `opinione` di prima | `opinione*` |
+| "Dove trovo…?" | dov'è davvero: qui, a casa sua, in un posto con un nome. Non lo dice a chi sta sotto l'intesa minima, a chi ha un'arma addosso (se la persona non gli è antipatica) e se con quella persona non parla | `chiedi_dove_qui`, `_casa`, `_posto` (`{luogo}`), `_boh`, `_rancore`, `_tace`, `chiedi_rifiuto` |
+| "In che rapporti siete?" | `Bonds.kind()`, rivale, rancore con il motivo (`{motivo}`, che il giocatore impara come voce). Una cotta la confida solo a chi stima e se non è chiuso di carattere: altrimenti dice "niente", ed è una bugia che la faccia tradisce | `chiedi_legame_coppia`, `_cotta`, `_ex`, `_rivale`, `_amico`, `_rancore`, `_tace`, `_niente` |
+| Un posto | casa sua, paura (`MindMemory.dread()`), chiuso a quest'ora (`{apre}`), chi c'è adesso se è lì (`{chi}`), quando ci va oggi dall'agenda (`{ora}`, `{impegno}`), gusti | `chiedi_posto_mio`, `_paura`, `_chiuso`, `_chi`, `_vado`, `_piace`, `_nonpiace`, `_niente` |
+| "È vero che…?" su una voce sentita | se la sa: l'ha vista o l'ha sentita (`{fonte}`); difende chi stima; il riservato tace (bugia); se non la sa, a un curioso o a un pettegolo la domanda mette la pulce (la ricorda come voce debole). Su di sé: ammette se è retto o si fida, altrimenti nega (bugia) | `chiedi_vero_visto`, `_sentito`, `_difende`, `_tace`, `_boh`, `_pulce`, `_ammette`, `_nega`, `_bugia` |
+
+Una conferma resta al giocatore (`PlayerKnowledge.confirm()`: chi l'ha confermata e se l'ha vista; salvata) e rende la voce più credibile quando la racconta ad altri: è la base della pagina Voci del taccuino. Ogni abitante sopporta un certo numero di domande per conversazione (`AskAbout.patience()`: 4, il riservato 2, il socievole 6); poi `chiedi_basta`, un po' di sospetto, e la riga sparisce. Chiedere di una persona lascia il ricordo `asked_about`, che gira come prima.
+
+### Mostra… (`sim/dialogue/show_item.gd`, `ShowItem`)
+
+Si possono mostrare solo i **ricordi** (tag `ricordo`: foto, lettere, diari; non i soldi) e la **roba dell'abitante stesso**. La reazione viene dai dati:
+
+- **È un indizio del suo segreto** (`Secret.clues`, scritti in `tools/build_npcs.gd`): si allarma (nuvoletta), la prima volta il segreto si scopre di `EXPOSE_CLUE` e sale il sospetto. Con abbastanza intesa cede (`mostra_prova_cede`, il giocatore impara `prova_<segreto>`); chi maschera o ha pochi scrupoli nega (`mostra_prova_nega`, bugia); gli altri si chiudono (`mostra_prova_turbato`).
+- **È roba d'altri** (sua o di un terzo): se ne chiederebbe conto, da qui parte la sfida (2c); altrimenti `mostra_di_altri`.
+- **Gliel'aveva dato lui**: `mostra_regalo`. **Non lo riguarda**: `mostra_curioso` o `mostra_niente` secondo la curiosità.
+
+Mostrare insegna sempre `mostrato_<oggetto>_<abitante>`: gli argomenti scritti possono chiederlo con `requires_knowledge`, così il thread delle voci può scrivere il seguito di ogni oggetto senza toccare il codice. Indizi di oggi (bozza, segue la storia quando sarà decisa): Ernesto lettera a Ines e foto della squadra; Rosa lettere altrui e offerta della società; Don Livio diario e busta delle offerte; Giulia taccuino, foto del nonno e lettera da Milano.
+
+### Tono (`sim/dialogue/tone_talk.gd`, `ToneTalk`)
+
+In "Due chiacchiere…" tre righe, una volta per conversazione: una battuta, un complimento, parlare chiaro. `ToneTalk.taste()` dà la probabilità che vada bene dal carattere (tratti in `TRAIT_TASTE`, socievolezza, umore, stima, sospetto): la battuta piace al caloroso e cade nel vuoto col burbero, il complimento scalda l'orgoglioso e insospettisce il brillante e il calcolatore, parlare chiaro piace al burbero e ferisce l'ansioso. Poi un tiro di dado. Bene: un po' di affetto (col solito limite), fiducia per chi apprezza la franchezza. Male: affetto giù sul momento, sospetto per la lusinga. Situazioni `tono_scherzo_bene/male`, `tono_gentile_bene/male`, `tono_diretto_bene/male`.
+
+### Fine naturale (`sim/dialogue/talk_end.gd`, `TalkEnd`)
+
+Dopo ogni risposta `TalkEnd.after_turn()` conta la battuta. Chi ha un impegno importante (da 0,6) in corso o entro un quarto d'ora concede tre battute e poi va (`fine_impegno`, `{impegno}`); lo stesso con un bisogno urgente (`fine_bisogno`, `{bisogno}`); dopo 14 battute (9 i riservati) chiunque ne ha abbastanza (`fine_stanco`). Un amico resta di più. Non interrompe una sfida, una richiesta o un invito aperti. Le righe per salutare non vengono mai tagliate dall'elenco, anche se è lungo.
+
+**Da salvare** (scheda 4): `NpcMind.seen_clues`; `PlayerKnowledge.confirmed` è già in `to_dict()`.
 
 ## 4. D4: il taccuino
 
-Regole pure in `sim/dialogue/notebook.gd`, finestra in `ui/` (tasto J; l'aspetto lo decide il thread delle voci con l'utente). Pagine: Persone, Voci (chi te l'ha detta), Indizi, Promesse e favori, Contraddizioni. Ogni conoscenza ha un titolo leggibile (dato, non codice). Due versioni che non stanno insieme aprono una domanda di confronto con chi ha mentito. In questa fase le voci sentite dal giocatore diventano salvabili (debito D12).
+**Fatto (D4a): le regole.** `sim/dialogue/notebook.gd` (`Notebook`) mette in pagine quello che il giocatore sa, senza inventare niente. Sono funzioni pure che restituiscono righe già pronte (Dictionary con i testi): la finestra (tasto J, del thread delle voci) le mostra e basta.
+
+| Pagina | Funzione | Cosa c'è in ogni riga |
+| --- | --- | --- |
+| Voci | `Notebook.rumors(knowledge, names)` | il testo, chi te l'ha detta, se l'hai inventata tu, chi l'ha confermata ("è vero che…?") e se l'ha vista, quanto regge |
+| Persone | `Notebook.people(knowledge, names, titles)` | le voci su di lui, le cose che ti ha detto, di chi ti ha detto cosa pensa |
+| Indizi | `Notebook.clues(knowledge, names, titles)` | titolo leggibile, chi te l'ha detto, quando; dal più recente |
+| Promesse e favori | `Notebook.pending(minds, day, now, names)` | promesse con scadenza (e se è passata), inviti accettati per stasera, favori chiesti e a che punto sono |
+| Contraddizioni | `Notebook.contradictions(knowledge, books, names, titles)` | chi ti ha mentito, su cosa, e la domanda di confronto che adesso puoi fargli |
+
+- **Titoli**: ogni fatto ha un titolo leggibile. Quelli che nascono dal gioco si intitolano da soli (`oggetto_*` "Hai trovato: …", `mostrato_*` "Hai mostrato … a …", `prova_*`); per quelli degli argomenti scritti la finestra passa `titles` (id → titolo), che è un dato da scrivere insieme alla storia.
+- **Contraddizioni**: non c'è una regola nuova. Una bugia è un fatto in `lie_teaches` di un argomento; si può smascherare quando il giocatore sa tutto quello che chiede un argomento che la nomina in `requires_knowledge` (è già così che sono scritti i confronti, es. `ernesto_dice_di_riposo` + `ernesto_caposquadra_voce`). Il taccuino dice solo che adesso quella domanda c'è, e a chi farla.
+- **Salvataggio** (chiude il debito D12): `Memory.to_dict()` / `from_dict()`, e `PlayerKnowledge.to_dict()` porta anche le voci sentite e le conferme.
+
+**Da fare (D4b)**: la finestra, del thread delle voci.
 
 ## 5. D6: si sentono parlare
 
-Quando due abitanti si parlano (scambio di voci, sfuriata, invito) nasce un piccolo copione dalle stesse regole che già decidono cosa si dicono (`RumorExchange`, `SocialTalk`, `SocialIntentions`). Entro pochi metri il giocatore lo legge sopra le teste e, se è una voce, la impara. Battute al passaggio (`NpcVoice`): saluto secondo la stima, "ancora lei?", commenti su quello che fai.
+**Fatto (D6a).** Quando due abitanti si parlano (`RumorBus.conversation()`), `Chatter.script()` (`sim/dialogue/chatter.gd`) mette in fila quello che si sono detti davvero, senza inventare niente:
+
+1. il saluto di tutti e due, dal legame (`Bonds.kind()` e stima): `tra_saluto`, `tra_saluto_amico`, `tra_saluto_rancore`, `tra_saluto_coppia`, `tra_saluto_cotta`;
+2. quello che uno aveva in mente per l'altro, dal registro di `SocialIntentions.meet()`: `tra_grazie` / `tra_sfuriata` (con `{motivo}` dal ricordo che spiegava l'intenzione), `tra_pace`, `tra_invito`, `tra_corte`, con la risposta (`tra_invito_si`, `tra_invito_no`…);
+3. le voci passate da `RumorExchange.exchange()`: `tra_voce` (`{voce}`) e la reazione di chi ascolta, `tra_voce_crede` o `tra_voce_dubbio` secondo quanto gli è sembrata affidabile;
+4. se non c'è altro, due parole: `tra_impegno`, `tra_giu`, `tra_tempo_nebbia`, `tra_tempo_sereno`; poi `tra_congedo`.
+
+Al massimo sei battute, una ogni tre secondi, sopra le teste (`RumorBus.lines_spoken` → `NpcVoice`). Ogni riga porta `fallback`, `{chi}` (chi ascolta) e `ascolta`. **Origliare**: una battuta che racconta una voce porta il ricordo (`memory`); se il giocatore è entro `NpcVoice.HEAR_RADIUS` metri quando viene detta, `WorldState.overhear()` la mette tra le voci che conosce (avviso "Hai sentito: …").
+
+**Fatto (D6b): battute al passaggio.** Quando il giocatore passa entro `NpcVoice.PASS_RADIUS` metri da un abitante che l'ha visto, senza parlargli, `PassingTalk.remark()` (`sim/dialogue/passing_talk.gd`) decide se dice qualcosa, al massimo ogni due ore di gioco per abitante e non subito dopo una conversazione: `passa_accovacciato` (se cammini piegato e non sei un amico: un po' di sospetto), `passa_rancore` ("ancora lei?"), `passa_notte`, `passa_corsa`, `passa_amico`, `passa_saluto` (solo chi è abbastanza socievole). Un riservato apre bocca solo per le prime tre. Con chi è ostile o armato parlano le altre regole (`Hostility`, `ArmedRules`). Il corpo dice solo cosa sta facendo il giocatore (corre, è accovacciato).
 
 ## 6. D5: leve sui segreti (per ultima)
 
@@ -92,9 +180,11 @@ Regali secondo i gusti, confidenze spontanee, confronto con le prove, ricatto, s
 
 1. D2a: fatti di conversazione, armi addosso nel dialogo, F3 (questa PR).
 2. D2b: armi viste da lontano, luogo e stato del giocatore.
-3. D3a: "Chiedi di…". D3b: "Mostra…" per gli oggetti speciali, fine naturale. D3c: tono.
-4. D4a: regole del taccuino e salvataggio delle voci. D4b: finestra.
-5. D6a: copioni tra abitanti e sottotitoli. D6b: battute al passaggio.
+3. D2c: la sfida per le cose d'altri, con il giocatore e tra abitanti.
+4. D2d: abitanti che rubano per dispetto.
+5. D3: "Chiedi di…", "Mostra…" per gli oggetti speciali, tono, fine naturale (una PR).
+4. D4a: regole del taccuino e salvataggio delle voci (fatto). D4b: finestra.
+5. D6a: copioni tra abitanti e sottotitoli (fatto). D6b: battute al passaggio (fatto).
 6. D5, quando la storia è decisa.
 
 ## 8. Domande aperte (non bloccano: vado avanti con la proposta)

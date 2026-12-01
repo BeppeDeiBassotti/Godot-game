@@ -21,6 +21,13 @@ var hostility_hours_left: float = 0.0
 var thefts_seen: int = 0
 ## Quante volte ti ha trovato in casa sua senza permesso (VisitRules).
 var intrusions: int = 0
+## 0..100: quanto questa persona gli piace in un altro senso (Bonds). Cresce con le
+## chiacchiere e le serate insieme, secondo l'intesa.
+var attraction: float = 0.0
+## 0..1: l'intesa che sente con questa persona, tirata a sorte la prima volta (-1 = mai).
+var chemistry: float = -1.0
+## Serate passate insieme da quando gli piace (Bonds).
+var evenings: int = 0
 
 
 static func create(start_affection: float, start_trust: float) -> Relationship:

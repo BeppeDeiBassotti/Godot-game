@@ -190,6 +190,11 @@ static func social(d: NpcDefinition) -> void:
 	peace.at_about_home = true
 	d.goals.append(auto_goal(&"fare_pace", "Fare pace con {chi}", [peace], 4, 0.55,
 		{"intention": Intention.MAKE_PEACE, "cooldown_days": 5, "reward_mood": 10.0, "fail_mood": -5.0}))
+	# Il dispetto: passa da casa dell'altro e, se non c'è, gli porta via qualcosa (NpcTheft).
+	var grab := _daily(step("Passare da {chi} di nascosto", &"visita", 0.5, 9.0, 18.0, 0.5))
+	grab.at_about_home = true
+	d.goals.append(auto_goal(&"dispetto", "Fare un dispetto a {chi}", [grab], 3, 0.45,
+		{"intention": Intention.SPITE, "cooldown_days": 7, "reward_mood": 4.0, "fail_mood": -2.0}))
 
 
 ## Un favore che il giocatore può chiedere: se l'NPC dice di sì diventa un suo
@@ -255,8 +260,10 @@ static func character(p: Personality, traits: Array[StringName], values: Diction
 	return p
 
 
-static func secret(id: StringName, owner: StringName, text: String) -> Secret:
+## `clues`: gli oggetti che sono indizi del segreto (ShowItem: mostrarglieli lo scuote).
+static func secret(id: StringName, owner: StringName, text: String, clues: Array[StringName] = []) -> Secret:
 	var s := Secret.new()
+	s.clues = clues
 	s.id = id
 	s.owner_id = owner
 	s.description = text
@@ -365,12 +372,12 @@ func rosa() -> NpcDefinition:
 		bedtime(23.25),
 	]
 	d.life_goal = "Vendere l'osteria e andarsene al mare prima di diventare vecchia"
-	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.")]
+	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.", [&"lettere_altrui", &"offerta_societa"])]
 	d.phrase_book = phrases(&"rosa", [
 		["saluto", "{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no."],
 		["chiacchiera", "Qui all'osteria passa tutto il paese. Tutto, eh."],
-		["chiacchiera", "La posta è arrivata. Niente per lei, mi pare. Mi pare."],
-		["occupato", "Un attimo che servo, poi sono tutta sua."],
+		["chiacchiera", "La posta è arrivata. Niente per <<lei|te>>, mi pare. Mi pare."],
+		["occupato", "Un attimo che servo, poi sono tutta <<sua|tua>>."],
 	])
 	_look(d, Color(0.92, 0.74, 0.62), Color(0.62, 0.2, 0.22), Color(0.25, 0.22, 0.28), Color(0.55, 0.52, 0.5), 0.95)
 	social(d)
@@ -421,7 +428,7 @@ func don_livio() -> NpcDefinition:
 		bedtime(22.25),
 	]
 	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
-	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.")]
+	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.", [&"diario_parroco", &"busta_offerte"])]
 	d.phrase_book = phrases(&"don_livio", [
 		["saluto", "Pace a lei, figliolo. {saluto}."],
 		["chiacchiera", "La messa del mattino? Vengono in pochi. A volte nessuno. Il Signore ascolta lo stesso, dicono."],
@@ -465,12 +472,12 @@ func giulia() -> NpcDefinition:
 		bedtime(0.5),
 	]
 	d.life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
-	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.")]
+	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.", [&"taccuino_giulia", &"foto_nonno", &"lettera_licenziamento"])]
 	d.phrase_book = phrases(&"giulia", [
-		["saluto", "Ehi! {saluto}. Anche lei qui per l'aria buona? Sì, certo."],
+		["saluto", "Ehi! {saluto}. <<Anche lei|Anche tu>> qui per l'aria buona? Sì, certo."],
 		["chiacchiera", "In piazza c'è l'unica tacca di segnale del paese. Ci lavoro, se così si può dire."],
-		["chiacchiera", "Lei sa qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."],
-		["occupato", "Scusi, sono in riunione. Cioè, sto mandando una mail."],
+		["chiacchiera", "<<Lei sa|Tu sai>> qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."],
+		["occupato", "<<Scusi|Scusa>>, sono in riunione. Cioè, sto mandando una mail."],
 	])
 	_look(d, Color(0.9, 0.75, 0.64), Color(0.24, 0.42, 0.6), Color(0.2, 0.22, 0.3), Color(0.32, 0.2, 0.12), 0.97)
 	social(d)
@@ -515,7 +522,7 @@ func ottavio() -> NpcDefinition:
 	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 	d.secrets = [secret(&"lampada", &"ottavio", "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla.")]
 	d.phrase_book = phrases(&"ottavio", [
-		["saluto", "Mh. Ginevra dice che lei è a posto. {saluto}."],
+		["saluto", "Mh. Ginevra dice che <<lei è|sei>> a posto. {saluto}."],
 		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],
 		["occupato", "Shh. Le bestie."],

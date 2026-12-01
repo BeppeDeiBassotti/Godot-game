@@ -31,6 +31,13 @@ var _locks: Dictionary = {}  # sorgente -> true (es. &"inventario", &"dialogo")
 var pocket_victim: Character
 ## Oltre questa distanza dalla vittima le tasche si chiudono.
 const POCKET_EXTRA_REACH := 1.0
+## Mira di cortesia per gli NPC: se il raggio del mirino non prende niente con cui
+## interagire, vale l'NPC che passa entro AIM_TOLERANCE metri dalla linea di mira
+## (fino a AIM_REACH metri) e che si vede. Serve per chi è seduto (senza collisione),
+## dietro un tavolo o un bancone, o quando il mirino sfiora la capsula stretta.
+const AIM_TOLERANCE := 0.45
+const AIM_REACH := 2.8
+const KNOCKED_OUT_EXTRA := 0.5
 
 
 ## Blocca i comandi (movimento, visuale, interazione) finché almeno una sorgente
@@ -199,9 +206,40 @@ func _turn_to_face(delta: float) -> void:
 
 ## Ciò che il giocatore sta guardando (entro la portata del raggio), o null.
 func looked_at() -> Node:
-	if interact_ray.is_colliding():
-		return interact_ray.get_collider()
-	return null
+	var hit: Node = interact_ray.get_collider() if interact_ray.is_colliding() else null
+	if hit != null and hit.has_method("interact"):
+		return hit
+	var npc := _npc_in_aim()
+	return npc if npc != null else hit
+
+
+## L'NPC più vicino alla linea di mira (vedi AIM_TOLERANCE), se non è dietro un muro.
+func _npc_in_aim() -> Node:
+	var from := camera.global_position
+	var dir := -camera.global_basis.z
+	var best: Node3D = null
+	var best_point := Vector3.ZERO
+	var best_off := AIM_TOLERANCE
+	for node in get_tree().get_nodes_in_group(&"npc"):
+		var npc := node as Node3D
+		if npc == null or not npc.has_method("interact"):
+			continue
+		# il corpo come un segmento verticale dalle ginocchia alla testa; a terra è
+		# disteso, quindi un punto basso con più tolleranza (non si sa da che parte è caduto)
+		var down: bool = npc.has_method("is_knocked_out") and npc.is_knocked_out()
+		var a := npc.global_position + Vector3.UP * (0.2 if down else 0.4)
+		var b := npc.global_position + Vector3.UP * (0.2 if down else 1.7)
+		var seg := Geometry3D.get_closest_points_between_segments(from, from + dir * AIM_REACH, a, b)
+		var off: float = (seg[0] as Vector3).distance_to(seg[1]) - (KNOCKED_OUT_EXTRA if down else 0.0)
+		if off < best_off and (seg[0] as Vector3).distance_to(from) > 0.05:
+			best_off = off
+			best = npc
+			best_point = seg[1]
+	if best == null:
+		return null
+	var query := PhysicsRayQueryParameters3D.create(from, best_point)
+	query.exclude = [get_rid(), (best as CollisionObject3D).get_rid()] if best is CollisionObject3D else [get_rid()]
+	return best if get_world_3d().direct_space_state.intersect_ray(query).is_empty() else null
 
 
 ## Chiamata da un contenitore aperto col tasto E: mostra le sue caselle accanto all'inventario.
@@ -251,7 +289,7 @@ func _watch_pockets() -> void:
 		return
 	var mind: NpcMind = pocket_victim.get(&"mind")
 	var aw: Awareness = mind.awareness.get(character_id)
-	if aw != null and aw.detected:
+	if aw != null and aw.detected and not mind.is_knocked_out():
 		caught_stealing(pocket_victim)
 		lock_message.emit(TheftRules.MESSAGES[TheftRules.Result.CAUGHT])
 	elif global_position.distance_to(pocket_victim.global_position) > reach + POCKET_EXTRA_REACH:

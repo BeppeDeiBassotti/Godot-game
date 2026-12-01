@@ -26,12 +26,14 @@ const LINES := {
 	&"mondo_ricordo_male": "E non creda che mi sia scordato che {motivo}.",
 	&"mondo_ferito": "Ma lei è ferito. Si sieda, si faccia vedere da qualcuno.",
 	&"mondo_malato": "Ha una faccia che non mi piace. Cos'ha mangiato?",
+	&"mondo_legame_coppia": "Lo sa che io e {chi} ci vediamo? Ormai lo sa tutto il paese.",
+	&"mondo_legame_cotta": "Non lo dica in giro, ma {chi}... be'. Mi fa un certo effetto.",
 	&"mondo_niente": "Niente di nuovo. Qui non succede mai niente.",
 }
 ## Sotto questa importanza un fatto non vale la pena di dirlo da solo dopo il saluto.
 const MIN_IMPORTANCE := 10.0
 ## I fatti di paese che si dicono a chiunque senza farsi pregare (li sanno tutti).
-const PUBLIC: Array[StringName] = [&"rang_alone", &"goat_missing", &"goat_back", &"made_a_scene", &"treated", &"invites_all", &"calmed"]
+const PUBLIC: Array[StringName] = [&"rang_alone", &"goat_missing", &"goat_back", &"made_a_scene", &"treated", &"invites_all", &"calmed", &"together_with", &"broke_up_with"]
 ## Un fatto di paese o un ricordo sul giocatore si commenta finché è di oggi o di ieri.
 const FRESH_HOURS := 24.0
 ## Un impegno si nomina da queste ore prima.
@@ -41,6 +43,10 @@ const WORTH_SAYING := 3.0
 ## Chi è riservato apre bocca sul mondo solo da questa importanza in su.
 const RESERVED_FROM := 30.0
 ## Sotto questa salute il giocatore si vede che è ferito.
+## Dei suoi legami parla al massimo una volta ogni tanti giorni, e una cotta la confida
+## solo a chi stima almeno così.
+const BOND_EVERY_DAYS := 3
+const CONFIDES_FROM := 25.0
 const HURT_BELOW := 60.0
 const NIGHT_FROM := 23.0
 const NIGHT_TO := 5.0
@@ -56,6 +62,7 @@ static func collect(mind: NpcMind, ctx: WorldContext, names: Dictionary = {}) ->
 	_about_player(out, mind, now)
 	_player_state(out, mind, ctx)
 	_commitments(out, mind, ctx)
+	_bonds(out, mind, ctx, names)
 	_sky(out, mind, ctx)
 	var unsaid: Array[TalkFact] = []
 	for f in out:
@@ -137,6 +144,8 @@ static func _events(out: Array[TalkFact], mind: NpcMind, now: float, names: Dict
 	for m in mind.memory.memories:
 		if not PUBLIC.has(m.verb) or now - m.game_time > FRESH_HOURS or m.subject == AgentState.PLAYER_ID:
 			continue
+		if m.subject == mind.npc_id or m.object == mind.npc_id:
+			continue  # dei fatti suoi parla in prima persona (vedi _bonds), non come di una notizia
 		var age := clampf(1.0 - (now - m.game_time) / FRESH_HOURS, 0.0, 1.0)
 		var f := TalkFact.make(&"evento", 20.0 + absf(m.emotional_weight) * 0.5 * (0.5 + 0.5 * age), &"mondo_evento", "evento|" + m.key(), {"voce": MemoryText.describe(m, names)})
 		f.memory = m
@@ -187,6 +196,22 @@ static func _commitments(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext)
 		if e["outcome"] == "PENDING" and start > now and start - now <= SOON_HOURS:
 			out.append(TalkFact.make(&"impegno", 12.0 + 20.0 * float(e["importance"]), &"mondo_impegno", "impegno|%s" % e["id"], {"impegno": String(e["label"]).to_lower(), "ora": Agenda.clock(start)}))
 			return
+
+
+## I suoi legami (Bonds): con chi sta lo dice volentieri, una volta ogni BOND_EVERY_DAYS;
+## una cotta la confida solo a chi stima e se non è uno che maschera o riservato.
+static func _bonds(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext, names: Dictionary) -> void:
+	var slot := floori(ctx.day / float(BOND_EVERY_DAYS))
+	for id: StringName in mind.relationships:
+		if id == AgentState.PLAYER_ID:
+			continue
+		var who := MemoryText.name_of(id, names)
+		match Bonds.kind(mind, id):
+			Bonds.Kind.COUPLE:
+				out.append(TalkFact.make(&"legame", 15.0, &"mondo_legame_coppia", "coppia|%s|%d" % [id, slot], {"chi": who}))
+			Bonds.Kind.CRUSH:
+				if mind.regard_for(AgentState.PLAYER_ID) >= CONFIDES_FROM and not CharacterTraits.is_reserved(mind.personality) and not CharacterTraits.masks_feelings(mind.personality):
+					out.append(TalkFact.make(&"legame", 13.0, &"mondo_legame_cotta", "cotta|%s|%d" % [id, slot], {"chi": who}))
 
 
 ## Il tempo che fa, e l'ora se è notte fonda e l'abitante non è a casa sua.

@@ -42,7 +42,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_op8x3"]
 script = ExtResource("1_0pdjw")
 situation = &"saluto"
-text = "Ah. Lei."
+text = "Ah. <<Lei|Tu>>."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -60,7 +60,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_s406h"]
 script = ExtResource("1_0pdjw")
 situation = &"saluto"
-text = "Non è giornata. Vada pure."
+text = "Non è giornata. <<Vada|Va'>> pure."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -204,7 +204,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_64ibc"]
 script = ExtResource("1_0pdjw")
 situation = &"saluto"
-text = "{saluto}! Venga, venga, che si fa due chiacchiere."
+text = "{saluto}! <<Venga, venga|Vieni, vieni>>, che si fa due chiacchiere."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -294,7 +294,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_6mr1a"]
 script = ExtResource("1_0pdjw")
 situation = &"chiacchiera"
-text = "La sera si va all'osteria. Cosa vuole fare, se no?"
+text = "La sera si va all'osteria. Cosa <<vuole|vuoi>> fare, se no?"
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -330,7 +330,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_oqb5x"]
 script = ExtResource("1_0pdjw")
 situation = &"chiacchiera"
-text = "A lei lo posso dire: in questo paese nessuno dice tutto."
+text = "A <<lei|te>> lo posso dire: in questo paese nessuno dice tutto."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -348,7 +348,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_din3f"]
 script = ExtResource("1_0pdjw")
 situation = &"chiacchiera"
-text = "Ha finito? Ho da fare."
+text = "<<Ha|Hai>> finito? Ho da fare."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -366,7 +366,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_35jvv"]
 script = ExtResource("1_0pdjw")
 situation = &"chiacchiera"
-text = "E lei da dove viene, di preciso? Perché proprio qui?"
+text = "E <<lei da dove viene|tu da dove vieni>>, di preciso? Perché proprio qui?"
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -384,7 +384,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_m7rh4"]
 script = ExtResource("1_0pdjw")
 situation = &"chiacchiera"
-text = "Ha sentito la campana stanotte? No? Meglio così."
+text = "<<Ha|Hai>> sentito la campana stanotte? No? Meglio così."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -438,7 +438,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_yhsfw"]
 script = ExtResource("1_0pdjw")
 situation = &"lamentela"
-text = "Ho una fame che mangerei la capra di Ottavio. Non glielo dica."
+text = "Ho una fame che mangerei la capra di Ottavio. Non <<glielo dica|dirglielo>>."
 npc_id = &""
 action_id = &""
 need_id = &"fame"
@@ -492,7 +492,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_wkpna"]
 script = ExtResource("1_0pdjw")
 situation = &"lamentela"
-text = "Che sete. L'acqua di qui è la più buona della valle, sa?"
+text = "Che sete. L'acqua di qui è la più buona della valle, <<sa|sai>>?"
 npc_id = &""
 action_id = &""
 need_id = &"sete"
@@ -546,7 +546,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_4msyp"]
 script = ExtResource("1_0pdjw")
 situation = &"lamentela"
-text = "Non parlo con nessuno da ore. Meno male che è passato lei."
+text = "Non parlo con nessuno da ore. Meno male che <<è passato lei|sei passato tu>>."
 npc_id = &""
 action_id = &""
 need_id = &"socialita"
@@ -636,7 +636,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_kgmdp"]
 script = ExtResource("1_0pdjw")
 situation = &"occupato"
-text = "Non vede che ho da fare?"
+text = "Non <<vede|vedi>> che ho da fare?"
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -684,7 +684,7 @@ min_satisfaction = 75.0
 [sub_resource type="Resource" id="Resource_dlg2"]
 script = ExtResource("1_0pdjw")
 situation = &"come_va"
-text = "Come vuole che vada. Male, va."
+text = "Come <<vuole|vuoi>> che vada. Male, va."
 max_satisfaction = 40.0
 
 [sub_resource type="Resource" id="Resource_dlg3"]
@@ -697,7 +697,7 @@ min_satisfaction = 40.0
 [sub_resource type="Resource" id="Resource_dlg4"]
 script = ExtResource("1_0pdjw")
 situation = &"cosa_fai"
-text = "Non vede? Sto {azione}."
+text = "Non <<vede|vedi>>? Sto {azione}."
 
 [sub_resource type="Resource" id="Resource_dlg5"]
 script = ExtResource("1_0pdjw")
@@ -714,12 +714,12 @@ max_affection = -20.0
 [sub_resource type="Resource" id="Resource_dlg7"]
 script = ExtResource("1_0pdjw")
 situation = &"voce"
-text = "Ho sentito dire che {voce}. Ma io non le ho detto niente."
+text = "Ho sentito dire che {voce}. Ma io non <<le|ti>> ho detto niente."
 
 [sub_resource type="Resource" id="Resource_dlg8"]
 script = ExtResource("1_0pdjw")
 situation = &"voce"
-text = "Non lo dica in giro, ma {voce}."
+text = "Non <<lo dica|dirlo>> in giro, ma {voce}."
 min_affection = 10.0
 
 [sub_resource type="Resource" id="Resource_dlg9"]
@@ -736,7 +736,7 @@ text = "Novità? Qui? Niente, come sempre."
 [sub_resource type="Resource" id="Resource_dlg11"]
 script = ExtResource("1_0pdjw")
 situation = &"niente_voci"
-text = "Se anche sapessi qualcosa, non lo verrei a dire a lei."
+text = "Se anche sapessi qualcosa, non lo verrei a dire a <<lei|te>>."
 max_affection = -10.0
 
 [sub_resource type="Resource" id="Resource_dlg12"]
@@ -748,18 +748,18 @@ min_satisfaction = 40.0
 [sub_resource type="Resource" id="Resource_dlg13"]
 script = ExtResource("1_0pdjw")
 situation = &"confidenza"
-text = "Mh. Va bene, ma resti tra noi. Ci sono cose, qui, di cui non si parla."
+text = "Mh. Va bene, ma <<resti|resta>> tra noi. Ci sono cose, qui, di cui non si parla."
 
 [sub_resource type="Resource" id="Resource_dlg14"]
 script = ExtResource("1_0pdjw")
 situation = &"confidenza"
-text = "Ormai lei è quasi uno del paese. Chieda pure."
+text = "Ormai <<lei è|sei>> quasi uno del paese. <<Chieda|Chiedi>> pure."
 min_affection = 40.0
 
 [sub_resource type="Resource" id="Resource_dlg15"]
 script = ExtResource("1_0pdjw")
 situation = &"offeso"
-text = "Come si permette?"
+text = "Come <<si permette|ti permetti>>?"
 
 [sub_resource type="Resource" id="Resource_dlg16"]
 script = ExtResource("1_0pdjw")
@@ -770,7 +770,7 @@ max_satisfaction = 40.0
 [sub_resource type="Resource" id="Resource_dlg17"]
 script = ExtResource("1_0pdjw")
 situation = &"offeso"
-text = "Questa non me l'aspettavo. Da lei, poi."
+text = "Questa non me l'aspettavo. Da <<lei|te>>, poi."
 min_affection = 20.0
 
 [sub_resource type="Resource" id="Resource_dlg18"]
@@ -781,13 +781,13 @@ text = "Arrivederci."
 [sub_resource type="Resource" id="Resource_dlg19"]
 script = ExtResource("1_0pdjw")
 situation = &"congedo"
-text = "Vada, vada. E stia attento quando scende la nebbia."
+text = "<<Vada, vada. E stia|Va', va'. E sta'>> attento quando scende la nebbia."
 min_satisfaction = 40.0
 
 [sub_resource type="Resource" id="Resource_dlg20"]
 script = ExtResource("1_0pdjw")
 situation = &"congedo"
-text = "Torni presto, eh!"
+text = "<<Torni|Torna>> presto, eh!"
 min_affection = 20.0
 
 [sub_resource type="Resource" id="Resource_dlg21"]
@@ -799,19 +799,19 @@ max_affection = -20.0
 [sub_resource type="Resource" id="Resource_dlg22"]
 script = ExtResource("1_0pdjw")
 situation = &"saluto"
-text = "Ancora lei. Non ho dimenticato quello che mi ha detto."
+text = "Ancora <<lei|tu>>. Non ho dimenticato quello che mi <<ha|hai>> detto."
 remembers_verb = &"insulted"
 max_affection = 10.0
 
 [sub_resource type="Resource" id="Resource_arg0"]
 script = ExtResource("1_0pdjw")
 situation = &"rifiuto"
-text = "Non sono cose che la riguardano."
+text = "Non sono cose che <<la|ti>> riguardano."
 
 [sub_resource type="Resource" id="Resource_arg1"]
 script = ExtResource("1_0pdjw")
 situation = &"rifiuto"
-text = "Lei fa troppe domande, per essere arrivato ieri."
+text = "<<Lei fa|Fai>> troppe domande, per essere arrivato ieri."
 max_affection = 20.0
 
 [sub_resource type="Resource" id="Resource_arg2"]
@@ -822,19 +822,19 @@ text = "Su questo non ho niente da dire."
 [sub_resource type="Resource" id="Resource_arg3"]
 script = ExtResource("1_0pdjw")
 situation = &"rifiuto"
-text = "Mh. Me lo richieda quando la conosco meglio."
+text = "Mh. Me lo <<richieda quando la|richiedi quando ti>> conosco meglio."
 min_affection = 0.0
 min_satisfaction = 40.0
 
 [sub_resource type="Resource" id="Resource_arg4"]
 script = ExtResource("1_0pdjw")
 situation = &"gia_detto"
-text = "Gliel'ho già detto."
+text = "<<Gliel'ho|Te l'ho>> già detto."
 
 [sub_resource type="Resource" id="Resource_arg5"]
 script = ExtResource("1_0pdjw")
 situation = &"gia_detto"
-text = "Come le dicevo:"
+text = "Come <<le|ti>> dicevo:"
 min_affection = 15.0
 
 [sub_resource type="Resource" id="Resource_arg6"]
@@ -851,22 +851,22 @@ text = "Bella giornata, eh? Parliamo d'altro."
 [sub_resource type="Resource" id="Resource_arg8"]
 script = ExtResource("1_0pdjw")
 situation = &"cambia_discorso"
-text = "Ah, guardi che ore sono. Di cosa stavamo parlando?"
+text = "Ah, <<guardi|guarda>> che ore sono. Di cosa stavamo parlando?"
 
 [sub_resource type="Resource" id="Resource_arg9"]
 script = ExtResource("1_0pdjw")
 situation = &"cambia_discorso"
-text = "Lasci stare. Mi chieda un'altra cosa."
+text = "<<Lasci|Lascia>> stare. <<Mi chieda|Chiedimi>> un'altra cosa."
 
 [sub_resource type="Resource" id="Resource_arg10"]
 script = ExtResource("1_0pdjw")
 situation = &"insistenza"
-text = "Le ho già risposto. Non insista."
+text = "<<Le ho già risposto. Non insista|Ti ho già risposto. Non insistere>>."
 
 [sub_resource type="Resource" id="Resource_arg11"]
 script = ExtResource("1_0pdjw")
 situation = &"insistenza"
-text = "Lei è testardo come un mulo."
+text = "<<Lei è|Sei>> testardo come un mulo."
 
 [sub_resource type="Resource" id="Resource_arg12"]
 script = ExtResource("1_0pdjw")
@@ -882,18 +882,18 @@ text = "Basta così. Buona giornata."
 [sub_resource type="Resource" id="Resource_arg14"]
 script = ExtResource("1_0pdjw")
 situation = &"basta"
-text = "Ho detto basta. Se ne vada."
+text = "Ho detto basta. <<Se ne vada|Vattene>>."
 max_affection = 0.0
 
 [sub_resource type="Resource" id="Resource_arg15"]
 script = ExtResource("1_0pdjw")
 situation = &"opinione_rifiuto"
-text = "Non parlo degli altri con lei."
+text = "Non parlo degli altri con <<lei|te>>."
 
 [sub_resource type="Resource" id="Resource_arg16"]
 script = ExtResource("1_0pdjw")
 situation = &"opinione_rifiuto"
-text = "E perché dovrei dirlo proprio a lei?"
+text = "E perché dovrei dirlo proprio a <<lei|te>>?"
 
 [sub_resource type="Resource" id="Resource_arg17"]
 script = ExtResource("1_0pdjw")
@@ -943,12 +943,12 @@ text = "Mah. Non ci credo."
 [sub_resource type="Resource" id="Resource_arg25"]
 script = ExtResource("1_0pdjw")
 situation = &"non_ci_credo"
-text = "{persona}? Ma va'. Chi gliel'ha raccontata?"
+text = "{persona}? Ma va'. Chi <<gliel'ha|te l'ha>> raccontata?"
 
 [sub_resource type="Resource" id="Resource_arg26"]
 script = ExtResource("1_0pdjw")
 situation = &"non_ci_credo"
-text = "Lei si inventa le cose."
+text = "<<Lei si inventa|Ti inventi>> le cose."
 max_affection = -10.0
 
 [sub_resource type="Resource" id="Resource_arg27"]
@@ -959,12 +959,12 @@ text = "Questa è una bugia. Chi la sta mettendo in giro?"
 [sub_resource type="Resource" id="Resource_arg28"]
 script = ExtResource("1_0pdjw")
 situation = &"voce_falsa_su_di_me"
-text = "Su di me? Falso. E lei stia attento a cosa ripete."
+text = "Su di me? Falso. E <<lei stia attento a cosa ripete|tu sta' attento a cosa ripeti>>."
 
 [sub_resource type="Resource" id="Resource_arg29"]
 script = ExtResource("1_0pdjw")
 situation = &"voce_vera_su_di_me"
-text = "...Chi gliel'ha detto?"
+text = "...Chi <<gliel'ha|te l'ha>> detto?"
 
 [sub_resource type="Resource" id="Resource_arg30"]
 script = ExtResource("1_0pdjw")
@@ -1014,7 +1014,7 @@ max_about_affection = -10.0
 [sub_resource type="Resource" id="Resource_arg37"]
 script = ExtResource("1_0pdjw")
 situation = &"opinione"
-text = "Non mi faccia parlare di {persona}."
+text = "Non <<mi faccia|farmi>> parlare di {persona}."
 max_about_affection = -30.0
 
 [sub_resource type="Resource" id="Resource_arg38"]
@@ -1029,7 +1029,7 @@ script = ExtResource("1_0pdjw")
 situation = &"opinione"
 npc_id = &"ernesto"
 about_id = &"giulia"
-text = "Quella ragazza fa troppe domande. Come lei."
+text = "Quella ragazza fa troppe domande. Come <<lei|te>>."
 
 [sub_resource type="Resource" id="Resource_arg40"]
 script = ExtResource("1_0pdjw")
@@ -1092,7 +1092,7 @@ script = ExtResource("1_0pdjw")
 situation = &"opinione"
 npc_id = &"giulia"
 about_id = &"rosa"
-text = "Rosa sa tutto di tutti. Troppo, se vuole il mio parere."
+text = "Rosa sa tutto di tutti. Troppo, se <<vuole|vuoi>> il mio parere."
 
 [sub_resource type="Resource" id="Resource_arg49"]
 script = ExtResource("1_0pdjw")
@@ -1148,7 +1148,7 @@ script = ExtResource("1_0pdjw")
 situation = &"opinione"
 npc_id = &"ottavio"
 about_id = &"ernesto"
-text = "Il minatore è un amico. Non dica niente di male su di lui."
+text = "Il minatore è un amico. Non <<dica|dire>> niente di male su di lui."
 
 [sub_resource type="Resource" id="Resource_arg57"]
 script = ExtResource("1_0pdjw")
@@ -1162,7 +1162,7 @@ script = ExtResource("1_0pdjw")
 situation = &"opinione"
 npc_id = &"ottavio"
 about_id = &"don_livio"
-text = "Il prete sale sul campanile di notte. O forse no. Chieda al cane."
+text = "Il prete sale sul campanile di notte. O forse no. <<Chieda|Chiedi>> al cane."
 
 [resource]
 script = ExtResource("2_lj1vu")
