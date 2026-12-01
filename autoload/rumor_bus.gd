@@ -5,6 +5,9 @@ extends Node
 
 signal fact_created(memory: Memory)
 signal rumor_spread(from_id: StringName, to_id: StringName, memory: Memory)
+## Due abitanti si sono detti qualcosa che si sente: [{"who", "situation", "values"}], in
+## ordine (Challenge.between). NpcVoice le dice una dopo l'altra.
+signal lines_spoken(lines: Array[Dictionary])
 
 
 ## Registra un fatto visto da `witnesses` (id degli NPC).
@@ -40,6 +43,10 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 		return
 	# R10: la chiacchierata vale per tutti e due (b non la ricomincia subito con a).
 	b.last_talk_with[a_id] = GameClock.time.total_hours
+	# Uno dei due ha addosso roba d'altri e l'altro gliene chiede conto: se finisce male
+	# non si resta a chiacchierare.
+	if _challenge(a, b) or _challenge(b, a):
+		return
 	# Chi aveva qualcosa da dire all'altro lo dice adesso; dopo una sfuriata non si
 	# resta a chiacchierare.
 	if SocialIntentions.meet(a, b, GameClock.time.total_hours).has(Intention.TELL_OFF):
@@ -47,3 +54,21 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 	for m in RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours):
 		var to_id := b_id if m.heard_from == a_id else a_id
 		rumor_spread.emit(m.heard_from, to_id, m)
+
+
+## `asker` chiede conto a `carrier` di una cosa d'altri che gli vede addosso
+## (Challenge.between). I ricordi passano da report(); le battute da lines_spoken.
+## Restituisce true se è finita male (minaccia, o "lo dico al padrone").
+func _challenge(asker: NpcMind, carrier: NpcMind) -> bool:
+	var names := {}
+	for mind: NpcMind in WorldState.minds.values():
+		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
+	var res := Challenge.between(asker, carrier, GameClock.time.total_hours, GameClock.time.day(), WorldState.rng, names)
+	if res.is_empty():
+		return false
+	var item: ItemInstance = res["item"]
+	for f: Dictionary in res["facts"]:
+		var fact := make_fact(carrier.npc_id, f["verb"], item.owner_id, WorldState.npc_places.get(asker.npc_id, &""), f["weight"])
+		report(fact, [asker.npc_id] as Array[StringName])
+	lines_spoken.emit(res["lines"])
+	return res["outcome"] in [Challenge.Outcome.THREATENS, Challenge.Outcome.TELLS_OWNER]

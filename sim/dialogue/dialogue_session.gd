@@ -67,6 +67,9 @@ var pending_ask: StringName = &""
 var pending_invite: float = -1.0
 ## Come ha preso l'arma che il giocatore ha addosso (ArmedRules.Stance), o -1.
 var armed_stance: int = -1
+## La sfida in corso (stato di Challenge.ask()): l'NPC ha chiesto conto di una cosa
+## d'altri che il giocatore ha addosso e aspetta una risposta. Vuoto se non c'è.
+var challenge: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
 var _just_lied := false
 var _used: Array[StringName] = []
@@ -93,7 +96,11 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
 		if armed != "":
 			s.npc_line = armed
-		if not s.over:
+		# poi una cosa d'altri che ha addosso: finché non risponde non si parla d'altro
+		var asks := ChallengeTalk.opening(s, ctx, rng) if not s.over else ""
+		if asks != "":
+			s.npc_line = asks if armed == "" else "%s %s" % [armed, asks]
+		elif not s.over:
 			# quello che aveva in mente per il giocatore lo dice subito, dopo il saluto;
 			# se non aveva niente, commenta quello che sta succedendo (WorldTalk)
 			var in_mind := IntentTalk.opening(s, ctx, rng)
@@ -135,6 +142,8 @@ func options() -> Array[DialogueOption]:
 		for c in available_choices():
 			out.append(_choice_option(c))
 		return out
+	if not challenge.is_empty():
+		return ChallengeTalk.options(self)
 	match view:
 		View.ROOT:
 			if at_door and entry_answer < 0:
@@ -294,6 +303,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = IntentTalk.answer(self, o.kind == DialogueOption.Kind.PROMISE_YES, ctx, rng)
 		DialogueOption.Kind.INVITE_YES, DialogueOption.Kind.INVITE_NO:
 			npc_line = IntentTalk.answer_invite(self, o.kind == DialogueOption.Kind.INVITE_YES, ctx, rng)
+		DialogueOption.Kind.CHALLENGE:
+			npc_line = ChallengeTalk.answer(self, o, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.

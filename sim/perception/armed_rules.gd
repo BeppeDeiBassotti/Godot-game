@@ -83,6 +83,11 @@ static func sight(agent: AgentState, in_my_home: bool, hour: float) -> Dictionar
 	return {"threat": held_threat, "item": held, "drawn": held != null}
 
 
+## Sono passate abbastanza ore dall'ultima volta che ha fatto caso a un'arma.
+static func is_due(mind: NpcMind, now: float) -> bool:
+	return now - float(mind.reaction_watch.get("armed_at", -99.0)) >= NOTICE_EVERY_HOURS
+
+
 static func is_night(hour: float) -> bool:
 	var h := fposmod(hour, 24.0)
 	return h >= NIGHT_FROM or h < NIGHT_TO
@@ -156,7 +161,7 @@ static func notice(mind: NpcMind, ctx: WorldContext) -> Dictionary:
 	if aw == null or not aw.detected or mind.is_asleep() or mind.is_knocked_out():
 		return {}
 	var now := ctx.total_hours()
-	if now - float(mind.reaction_watch.get("armed_at", -99.0)) < NOTICE_EVERY_HOURS:
+	if not is_due(mind, now):
 		return {}
 	var seen := confront(mind, ctx)
 	if seen.is_empty():
