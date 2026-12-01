@@ -71,3 +71,30 @@ func has_tag(tag: StringName) -> bool:
 func add_tag(tag: StringName) -> void:
 	if not has_tag(tag):
 		tags.append(tag)
+
+
+## Per il salvataggio (l'ostilità per nome, vedi Hostility.Level).
+func to_dict() -> Dictionary:
+	return {"affection": affection, "trust": trust, "suspicion": suspicion, "tags": tags.duplicate(),
+		"baseline_affection": baseline_affection, "baseline_trust": baseline_trust,
+		"hostility": Hostility.Level.keys()[hostility] if hostility >= 0 and hostility < Hostility.Level.size() else "NONE",
+		"hostility_hours_left": hostility_hours_left, "thefts_seen": thefts_seen, "intrusions": intrusions,
+		"attraction": attraction, "chemistry": chemistry, "evenings": evenings}
+
+
+static func from_dict(d: Dictionary) -> Relationship:
+	var r := Relationship.new()
+	r.affection = float(d.get("affection", 0.0))
+	r.trust = float(d.get("trust", 0.0))
+	r.suspicion = float(d.get("suspicion", 0.0))
+	r.tags = SaveCodec.names(d.get("tags", []))
+	r.baseline_affection = float(d.get("baseline_affection", r.affection))
+	r.baseline_trust = float(d.get("baseline_trust", r.trust))
+	r.hostility = maxi(0, Hostility.Level.keys().find(String(d.get("hostility", "NONE"))))
+	r.hostility_hours_left = float(d.get("hostility_hours_left", 0.0))
+	r.thefts_seen = int(d.get("thefts_seen", 0))
+	r.intrusions = int(d.get("intrusions", 0))
+	r.attraction = float(d.get("attraction", 0.0))
+	r.chemistry = float(d.get("chemistry", -1.0))
+	r.evenings = int(d.get("evenings", 0))
+	return r

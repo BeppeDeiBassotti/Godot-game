@@ -68,3 +68,15 @@ func most_interesting(count: int) -> Array[Memory]:
 	var sorted := memories.duplicate()
 	sorted.sort_custom(func(a: Memory, b: Memory) -> bool: return interest(a) > interest(b))
 	return sorted.slice(0, count)
+
+
+func to_dict() -> Dictionary:
+	return {"memories": memories.map(func(m: Memory) -> Dictionary: return m.to_dict())}
+
+
+func load_dict(d: Dictionary) -> void:
+	memories.clear()
+	for row: Variant in d.get("memories", []):
+		if row is Dictionary:
+			memories.append(Memory.from_dict(row))
+	version += 1

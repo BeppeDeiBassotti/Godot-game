@@ -1,6 +1,6 @@
 # Scheda 4 — Salvataggio
 
-Stato: **proposta** (30/11/2026). Oggi `autoload/save_system.gd` è solo uno stub.
+Stato: **fatta la prima parte** (01/12/2026, release 0.6 semplice): S2 e S3 con un registro di sezioni (`sim/save/`, regola in `CLAUDE.md`, sezione "Salvataggio"), F5/F9, salvataggio automatico ogni 6 ore e menu iniziale. Restano: salva/carica nel menu di pausa, porte (S-b), munizioni nel caricatore, natura e animali, migrazioni vere. Sotto la proposta originale.
 
 ## In breve
 

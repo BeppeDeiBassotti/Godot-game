@@ -1,0 +1,141 @@
+class_name MindSave
+extends RefCounted
+## Salva e rimette a posto lo stato vivo di una NpcMind (aiutante del salvataggio,
+## così npc_mind.gd resta corto). Le parti che vengono dalla scheda (azioni, impegni,
+## frasario, voce, passatempi) non si salvano: le rifà NpcMind.from_definition().
+## L'azione in corso non si salva: dopo il caricamento la mente ne sceglie una nuova
+## (gli impegni di oggi e il tempo già dato a ognuno restano nell'agenda).
+
+
+static func to_dict(mind: NpcMind) -> Dictionary:
+	var rels := {}
+	for id: StringName in mind.relationships:
+		rels[String(id)] = (mind.relationships[id] as Relationship).to_dict()
+	var aware := {}
+	for id: StringName in mind.awareness:
+		aware[String(id)] = (mind.awareness[id] as Awareness).to_dict()
+	var secrets := {}
+	for s in mind.secrets:
+		secrets[String(s.id)] = s.exposure
+	return {
+		"agent": mind.agent.to_dict(),
+		"personality": mind.personality.to_dict(),
+		"drift": mind.drift.to_dict(),
+		"reaction": mind.reaction.to_dict() if mind.reaction != null else {},
+		"reaction_watch": mind.reaction_watch.duplicate(true),
+		"memory": mind.memory.to_dict(),
+		"relationships": rels,
+		"awareness": aware,
+		"secrets": secrets,
+		"household": mind.household.to_dict() if mind.household != null else {},
+		"agenda": mind.agenda.to_dict(),
+		"goals": mind.goals.to_dict(),
+		"intentions": mind.intentions.to_dict(),
+		"now": mind._now,
+		"bonds_day": mind.bonds_day,
+		"rescuing": mind.rescuing,
+		"first_goals": mind.first_goals.duplicate(),
+		"noticed_missing_keys": mind.noticed_missing_keys.duplicate(),
+		"stolen_items": mind.stolen_items.duplicate(true),
+		"knocks": mind.knocks.duplicate(),
+		"guests": mind.guests.duplicate(),
+		"last_talk_with": mind.last_talk_with.duplicate(),
+		"shut_out_at": mind.shut_out_at.duplicate(),
+		"blocked_until": mind.blocked_until.duplicate(),
+		"blocked_paths": mind.blocked_paths,
+		"last_player_talk": mind.last_player_talk,
+		"last_player_affection_gain": mind.last_player_affection_gain,
+		"recent_lines": mind.recent_lines.duplicate(),
+		"recent_tics": mind.recent_tics.duplicate(),
+		"topic_progress": mind.topic_progress.duplicate(true),
+		"told_player": mind.told_player.duplicate(),
+		"seen_clues": mind.seen_clues.duplicate(),
+		"challenged": mind.challenged.duplicate(),
+	}
+
+
+## Versa `d` su una mente appena creata dalla sua scheda.
+static func load_dict(mind: NpcMind, d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	mind.agent.load_dict(d.get("agent", {}))
+	if d.has("personality"):
+		mind.personality.load_dict(d["personality"])
+	if d.has("drift"):
+		mind.drift = CharacterDrift.from_dict(d["drift"])
+	var r: Dictionary = d.get("reaction", {})
+	mind.reaction = Reaction.from_dict(r) if not r.is_empty() else null
+	mind.reaction_watch = (d.get("reaction_watch", {}) as Dictionary).duplicate(true)
+	mind.memory.load_dict(d.get("memory", {}))
+	mind.fresh_cache.clear()
+	mind.fresh_cache_version = -1
+	mind.relationships.clear()
+	var rels: Dictionary = d.get("relationships", {})
+	for id: Variant in rels:
+		mind.relationships[StringName(id)] = Relationship.from_dict(rels[id])
+	mind.awareness.clear()
+	var aware: Dictionary = d.get("awareness", {})
+	for id: Variant in aware:
+		mind.awareness[StringName(id)] = Awareness.from_dict(aware[id])
+	var secrets: Dictionary = d.get("secrets", {})
+	for s in mind.secrets:
+		s.exposure = float(secrets.get(String(s.id), s.exposure))
+	if mind.household != null:
+		mind.household.load_dict(d.get("household", {}))
+	mind.agenda = Agenda.from_dict(d.get("agenda", {}))
+	_load_goals(mind, d.get("goals", {}))
+	mind.intentions.load_dict(d.get("intentions", {}))
+	mind._now = float(d.get("now", 0.0))
+	mind.bonds_day = int(d.get("bonds_day", 0))
+	mind.rescuing = StringName(d.get("rescuing", ""))
+	mind.first_goals = SaveCodec.names(d.get("first_goals", []))
+	mind.noticed_missing_keys = SaveCodec.by_uid(d.get("noticed_missing_keys", {}))
+	mind.stolen_items.clear()
+	var stolen := SaveCodec.by_uid(d.get("stolen_items", {}))
+	for uid: int in stolen:
+		var rec: Dictionary = (stolen[uid] as Dictionary).duplicate()
+		for k: String in ["item", "suspect", "from"]:
+			if rec.has(k):
+				rec[k] = StringName(rec[k])
+		mind.stolen_items[uid] = rec
+	mind.knocks = SaveCodec.floats_by_id(d.get("knocks", {}))
+	mind.guests = SaveCodec.floats_by_id(d.get("guests", {}))
+	mind.last_talk_with = SaveCodec.floats_by_id(d.get("last_talk_with", {}))
+	mind.shut_out_at = SaveCodec.floats_by_id(d.get("shut_out_at", {}))
+	mind.blocked_until = SaveCodec.floats_by_id(d.get("blocked_until", {}))
+	mind.blocked_paths = int(d.get("blocked_paths", 0))
+	mind.last_player_talk = float(d.get("last_player_talk", -1.0))
+	mind.last_player_affection_gain = float(d.get("last_player_affection_gain", -1.0))
+	mind.recent_lines = SaveCodec.names(d.get("recent_lines", []))
+	mind.recent_tics.clear()
+	for t: Variant in d.get("recent_tics", []):
+		mind.recent_tics.append(String(t))
+	mind.topic_progress.clear()
+	var topics: Dictionary = d.get("topic_progress", {})
+	for id: Variant in topics:
+		var t: Dictionary = (topics[id] as Dictionary).duplicate(true)
+		t["level"] = int(t.get("level", 0))
+		t["asks"] = int(t.get("asks", 0))
+		t["lied"] = bool(t.get("lied", false))
+		mind.topic_progress[StringName(id)] = t
+	mind.told_player = SaveCodec.ints_by_id(d.get("told_player", {}))
+	mind.seen_clues = SaveCodec.names(d.get("seen_clues", []))
+	mind.challenged.clear()
+	var ch := SaveCodec.by_uid(d.get("challenged", {}))
+	for uid: int in ch:
+		mind.challenged[uid] = int(ch[uid])
+	# Si riparte senza azione: al prossimo tick sceglie da capo.
+	mind.current = null
+	mind.current_target = &""
+	mind.current_elapsed = 0.0
+	mind.current_total = 0.0
+	mind._started = false
+
+
+## Gli obiettivi dati da fuori (eventi) hanno la definizione dentro l'evento: se la
+## mente non la conosce più, l'obiettivo si lascia cadere invece di restare a metà.
+static func _load_goals(mind: NpcMind, d: Dictionary) -> void:
+	mind.goals.load_dict(d)
+	for g: Goal in mind.goals.goals.duplicate():
+		if not mind.goals.definitions.has(g.goal_id):
+			mind.goals.goals.erase(g)

@@ -45,6 +45,10 @@ func _ready() -> void:
 		_player.equipped_changed.connect(_on_equipped_changed)
 		_player.equipment_changed.connect(func(_s: StringName, _i: ItemInstance) -> void: _dirty = true)
 	WorldState.overheard.connect(func(m: Memory, _who: StringName) -> void: toast("Hai sentito: %s" % MemoryText.describe(m, {})))
+	SaveSystem.saved.connect(func(slot: String) -> void:
+		toast("Partita salvata" if slot == SaveSystem.SLOT_MANUAL else "Salvataggio automatico", slot != SaveSystem.SLOT_MANUAL))
+	SaveSystem.loaded.connect(func(_slot: String) -> void: toast("Partita caricata"))
+	SaveSystem.failed.connect(func(message: String) -> void: toast(message, true))
 	ItemIcons.shared(get_tree()).icon_ready.connect(func(_id: StringName) -> void: _dirty = true)
 
 

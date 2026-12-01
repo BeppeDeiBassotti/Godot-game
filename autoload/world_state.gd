@@ -25,6 +25,9 @@ signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringNa
 signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 ## Il giocatore ha origliato una voce da `speaker_id`.
 signal overheard(memory: Memory, speaker_id: StringName)
+## Un salvataggio è stato appena caricato: chi mostra lo stato (porte, luci, interfaccia) si riallinea.
+@warning_ignore("unused_signal")
+signal loaded
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
@@ -56,6 +59,8 @@ var deaths := DeathRegistry.new()
 var dead_minds: Dictionary = {}
 ## Colpi, spari, morte e soccorso (aiutante: autoload/world_combat.gd).
 var combat := WorldCombat.new(self)
+## Le sezioni del salvataggio che riguardano la simulazione (aiutante: autoload/world_save.gd).
+var saving := WorldSave.new(self)
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -72,6 +77,16 @@ func _ready() -> void:
 		var path := LOCKS_DIR + file.trim_suffix(".remap")
 		if path.ends_with(".tres"):
 			locks.register(load(path) as LockDefinition)
+
+
+## Dopo un caricamento: dimentica i conti del momento (tick, porte già allineate,
+## blocchi recenti), così il primo tick non vede un salto di ore.
+func forget_runtime() -> void:
+	var now := GameClock.time.total_hours
+	for id: StringName in _last_tick_hours.keys():
+		_last_tick_hours[id] = now
+	_doors_synced.clear()
+	stuck_log.clear()
 
 
 func register_place(info: PlaceInfo) -> void:

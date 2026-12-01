@@ -94,5 +94,19 @@ func cool_down(delta_hours: float) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"house_id": house_id, "owner_id": owner_id, "key_habit": key_habit, "spare_key_spot": spare_key_spot,
+	return {"house_id": house_id, "owner_id": owner_id, "key_habit": KeyHabit.keys()[key_habit], "spare_key_spot": spare_key_spot,
 		"pantry": pantry, "lights_on": lights_on, "door_locked": door_locked, "cautious_hours_left": cautious_hours_left}
+
+
+## Rimette lo stato salvato (l'abitudine si legge per nome; vedi to_dict()).
+func load_dict(d: Dictionary) -> void:
+	var habit: Variant = d.get("key_habit", key_habit)
+	if habit is String:
+		key_habit = maxi(0, KeyHabit.keys().find(habit)) as KeyHabit
+	else:
+		key_habit = int(habit) as KeyHabit
+	spare_key_spot = StringName(d.get("spare_key_spot", spare_key_spot))
+	pantry = int(d.get("pantry", pantry))
+	lights_on = bool(d.get("lights_on", lights_on))
+	door_locked = bool(d.get("door_locked", door_locked))
+	cautious_hours_left = float(d.get("cautious_hours_left", 0.0))
