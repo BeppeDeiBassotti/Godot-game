@@ -450,6 +450,24 @@ def cinghiale() -> np.ndarray:
 	return fade(voce(90, d, (100, 900), 0.1, 1.5) * (1 + 0.7 * np.sign(np.sin(2 * np.pi * 25 * t))))
 
 
+def zombie_verso(f0: float, d: float) -> np.ndarray:
+	"""Un lamento roco e lungo, che sale e scende: gli zombie della zona lontana."""
+	t = t_axis(d)
+	x = voce(f0, d, (120, 900), -0.25, 1.8) * (1 + 0.5 * np.sin(2 * np.pi * 6 * t))
+	return fade(lowpass(x, 1400))
+
+
+def zombie_morso() -> np.ndarray:
+	d = 0.35
+	x = voce(140, d, (150, 1100), 0.4, 2.5) * env_ad(d, 0.01, 9)
+	return fade(x)
+
+
+def zombie_morte() -> np.ndarray:
+	d = 1.1
+	return fade(voce(95, d, (100, 700), -0.6, 1.4) * env_ad(d, 0.02, 3))
+
+
 # --- Elenco -----------------------------------------------------------------
 
 def main() -> None:
@@ -500,6 +518,11 @@ def main() -> None:
 	save("fendente_machete", fendente_lama(2200), 0.6)
 	save("fendente_katana", fendente_lama(3100), 0.6)
 	save("fendente_spada", fendente_lama(1700), 0.65)
+	print("Zombie:")
+	save("zombie_verso_1", zombie_verso(85, 1.6), 0.75)
+	save("zombie_verso_2", zombie_verso(70, 2.0), 0.75)
+	save("zombie_morso", zombie_morso(), 0.8)
+	save("zombie_morte", zombie_morte(), 0.8)
 
 
 if __name__ == "__main__":

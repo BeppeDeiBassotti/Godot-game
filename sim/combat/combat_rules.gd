@@ -105,6 +105,20 @@ static func kills_outright(weapon: WeaponData, zone: Zone) -> bool:
 	return weapon != null and weapon.is_firearm() and not weapon.explodes() and zone == Zone.HEAD
 
 
+## Quanto del danno passa a chi è più duro della gente (gli zombie, ZombieData):
+## dipende dal tipo d'arma. `weapon` null = pugno. Senza dati (`resist` null) passa tutto.
+static func resist_factor(weapon: WeaponData, resist: ZombieData) -> float:
+	if resist == null:
+		return 1.0
+	if weapon == null:
+		return resist.fist_factor
+	if weapon.explodes():
+		return resist.explosion_factor
+	if weapon.is_firearm():
+		return resist.firearm_factor
+	return resist.melee_factor
+
+
 ## Il danno di un'esplosione non guarda la zona: prende tutto il corpo.
 static func blast_damage(base_damage: float) -> float:
 	return base_damage

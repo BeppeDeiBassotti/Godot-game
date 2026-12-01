@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ZombieData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/combat/zombie_data.gd" id="1_zombie"]
+
+[resource]
+script = ExtResource("1_zombie")
+id = &"zombie"
+health = 160.0
+walk_speed = 0.9
+run_speed = 2.9
+sight = 26.0
+hearing = 60.0
+attack_id = &"morso_zombie"
+firearm_factor = 0.3
+explosion_factor = 0.5
+melee_factor = 1.0
+fist_factor = 0.5
+corpse_seconds = 40.0
+respawn_seconds = 120.0

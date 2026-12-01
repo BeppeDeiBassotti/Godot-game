@@ -63,7 +63,9 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 	for m in told:
 		var to_id := b_id if m.heard_from == a_id else a_id
 		# sentirsi dire che si piace a qualcuno può accendere qualcosa (Bonds)
-		Bonds.on_heard(WorldState.minds[to_id], m, ages, WorldState.rng)
+		var hearer: NpcMind = WorldState.minds.get(to_id)
+		if hearer != null:
+			Bonds.on_heard(hearer, m, ages, WorldState.rng)
 		rumor_spread.emit(m.heard_from, to_id, m)
 	# chi si trova bene con l'altro, chiacchierando, gli si affeziona in un altro modo
 	Bonds.after_chat(a, b, WorldState.rng)

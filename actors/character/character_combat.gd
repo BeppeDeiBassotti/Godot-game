@@ -74,11 +74,12 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	# un'esplosione (razzo, granata) prende tutto il corpo: niente zone
 	var blast := weapon != null and weapon.explodes()
 	var amount := CombatRules.blast_damage(damage) if blast else CombatRules.damage_for(item_id, zone, damage, weapon.head_factor if weapon != null else -1.0)
+	amount *= CombatRules.resist_factor(weapon, _body.resistance)
 	var is_player := _body.character_id == AgentState.PLAYER_ID
 	# lame, armi da fuoco ed esplosioni possono uccidere; il giocatore non resta
 	# moribondo: muore subito e si risveglia malconcio (ui/condition_overlay.gd)
 	var lethal := CombatRules.is_lethal(weapon)
-	var outright := lethal and (is_player or CombatRules.kills_outright(weapon, zone))
+	var outright := lethal and (is_player or _body.dies_at_once or CombatRules.kills_outright(weapon, zone))
 	var outcome := cond.take_damage(amount, now, attacker_id, CombatRules.knockout_hours(is_player), lethal, outright)
 	if outcome == CombatRules.Outcome.NONE:
 		return

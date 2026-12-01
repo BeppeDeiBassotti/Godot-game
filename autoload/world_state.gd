@@ -206,15 +206,16 @@ func _update_household(mind: NpcMind) -> void:
 ## un'intenzione realizzata (SocialIntentions.carry_out) o una visita che fa bene
 ## (GoalTriggers.comfort).
 func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
-	if event != GoalBook.Event.ACHIEVED or not minds.has(goal.about):
+	var other: NpcMind = minds.get(goal.about)  # null se non è un abitante, o se è morto
+	if event != GoalBook.Event.ACHIEVED or other == null:
 		return
 	var def: GoalDefinition = mind.goals.definitions.get(goal.goal_id)
 	if def != null and def.intention == Intention.SPITE:
-		_spite(mind, minds[goal.about])
+		_spite(mind, other)
 	elif def != null and def.intention != &"":
-		SocialIntentions.carry_out(mind, minds[goal.about], def.intention, GameClock.time.total_hours, items)
+		SocialIntentions.carry_out(mind, other, def.intention, GameClock.time.total_hours, items)
 	else:
-		GoalTriggers.comfort(mind.goals.definitions.get(goal.goal_id), goal, mind.npc_id, minds[goal.about], GameClock.time.total_hours)
+		GoalTriggers.comfort(def, goal, mind.npc_id, other, GameClock.time.total_hours)
 
 
 ## Un abitante è arrivato a casa di un altro per fargli un dispetto (NpcTheft): se non
@@ -424,7 +425,9 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	var victim_id := HomeTheft.victim_of(item, taker_id, minds)
 	if victim_id == &"":
 		return
-	var victim: NpcMind = minds[victim_id]
+	var victim: NpcMind = minds.get(victim_id)
+	if victim == null:
+		return
 	var witnesses: Array[StringName] = []
 	for mind: NpcMind in minds.values():
 		var aw: Awareness = mind.awareness.get(taker_id)
@@ -442,7 +445,9 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 		if w == victim_id:
 			HomeTheft.seen_by_owner(victim, taker_id)
 		else:
-			HomeTheft.seen_by_bystander(minds[w], taker_id, victim_id)
+			var bystander: NpcMind = minds.get(w)
+			if bystander != null:
+				HomeTheft.seen_by_bystander(bystander, taker_id, victim_id)
 	var fact := RumorBus.make_fact(taker_id, &"stole_from", victim_id, place_id, -60.0)
 	RumorBus.report(fact, witnesses)
 	theft_witnessed.emit(taker_id, victim_id, witnesses)

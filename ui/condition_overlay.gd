@@ -122,6 +122,8 @@ func _process(delta: float) -> void:
 ## Di cosa è morto il giocatore, a parole: un fungo, o chi l'ha ucciso e con cosa.
 static func _cause_text(cond: AgentCondition) -> String:
 	if cond.killed_by != &"":
+		if String(cond.killed_by).begins_with("zombie"):
+			return "Ti hanno sbranato."
 		var mind: NpcMind = WorldState.minds.get(cond.killed_by)
 		return "Ti ha ucciso %s." % (mind.display_name if mind != null else "qualcuno")
 	var s := NatureSpecies.for_item(cond.cause_of_death)
