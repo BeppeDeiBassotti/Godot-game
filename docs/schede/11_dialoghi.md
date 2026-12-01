@@ -87,7 +87,7 @@ Una scusa che non regge costa sempre: sospetto, e un po' di stima e di fiducia p
 
 **Tra abitanti**: quando due si parlano (`RumorBus.conversation()`), `Challenge.between()` fa tutta la sfida; chi risponde sceglie la mossa dal carattere (`npc_move()`: chi è retto rende, l'impulsivo rifiuta, chi ha pochi scrupoli racconta una storia). Le battute si sentono ad alta voce (`RumorBus.lines_spoken` → `NpcVoice`). Oggi un abitante ha roba d'altri addosso solo se gliela dà il giocatore: **gli abitanti che rubano** sono il passo dopo (chi, quando e perché: un ripiego "procurarselo" degli obiettivi), e useranno questa stessa sfida.
 
-Situazioni per il thread delle voci, tutte con ripiego in `Challenge.LINES` e segnaposto `{oggetto}` e `{padrone}`: `sfida_chiede`, `sfida_chiede_mio`, `sfida_insiste`, `sfida_indaga`, `sfida_lascia`, `sfida_crede`, `sfida_crede_mio`, `sfida_non_crede`, `sfida_minaccia`, `sfida_al_padrone`, `sfida_restituito`, `sfida_riporti`; e per l'abitante che risponde a un altro: `sfida_dico_rifiuto`, `sfida_dico_trovato`, `sfida_dico_dato`, `sfida_dico_mio`, `sfida_dico_rendo`.
+Situazioni per il thread delle voci, tutte con ripiego in `Challenge.LINES` segnaposto `{oggetto}` e `{padrone}`, e tra i valori `ascolta` (id dell'abitante che ascolta, o `giocatore`: serve alle voci per il tu o il lei): `sfida_chiede`, `sfida_chiede_mio`, `sfida_insiste`, `sfida_indaga`, `sfida_lascia`, `sfida_crede`, `sfida_crede_mio`, `sfida_non_crede`, `sfida_minaccia`, `sfida_al_padrone`, `sfida_restituito`, `sfida_riporti`; e per l'abitante che risponde a un altro: `sfida_dico_rifiuto`, `sfida_dico_trovato`, `sfida_dico_dato`, `sfida_dico_mio`, `sfida_dico_rendo`.
 
 **Da salvare** (scheda 4): `NpcMind.challenged`.
 

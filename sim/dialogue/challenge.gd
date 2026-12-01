@@ -23,6 +23,9 @@ enum Outcome {
 }
 
 ## Verbo del ricordo "gira con roba di" (soggetto = chi la porta, oggetto = il padrone).
+## Chiave, tra i valori di ogni battuta, di chi la ascolta: id dell'abitante o LISTENER_PLAYER.
+const LISTENER := "ascolta"
+const LISTENER_PLAYER := &"giocatore"
 const VERB := &"carries_item_of"
 ## Verbo del ricordo "ha reso quello che aveva" (oggetto = il padrone).
 const VERB_BACK := &"gave_back"
@@ -295,17 +298,20 @@ static func between(asker: NpcMind, carrier: NpcMind, now: float, day: int, rng:
 		return {}
 	var owns := item.owner_id == asker.npc_id
 	var values := {"oggetto": MemoryText.that(item.display_name), "padrone": MemoryText.name_of(item.owner_id, names)}
+	# chi ascolta ogni battuta (LISTENER): le voci scelgono da lì il tu o il lei
+	var to_carrier := values.merged({LISTENER: carrier.npc_id})
+	var to_asker := values.merged({LISTENER: asker.npc_id})
 	var state := ask(asker, item, day)
-	var lines: Array[Dictionary] = [{"who": asker.npc_id, "situation": opening_situation(asker, item), "values": values}]
+	var lines: Array[Dictionary] = [{"who": asker.npc_id, "situation": opening_situation(asker, item), "values": to_carrier}]
 	var facts: Array[Dictionary] = []
 	var outcome := Outcome.DROPS
 	for turn in 4:
 		var move := npc_move(carrier, asker.npc_id, owns, state["moves"], turn > 0)
-		lines.append({"who": carrier.npc_id, "situation": SAYS[move], "values": values})
+		lines.append({"who": carrier.npc_id, "situation": SAYS[move], "values": to_asker})
 		var res := resolve(asker, carrier.npc_id, state, move, rng)
 		outcome = res["outcome"]
 		facts.append_array(res["facts"])
-		lines.append({"who": asker.npc_id, "situation": res["situation"], "values": values})
+		lines.append({"who": asker.npc_id, "situation": res["situation"], "values": to_carrier})
 		if res["give_back"] and asker.agent != null and asker.agent.inventory != null:
 			Inventory.transfer(item, carrier.agent.inventory, asker.agent.inventory, carrier.npc_id, now)
 		if outcome == Outcome.THREATENS:

@@ -252,6 +252,8 @@ func test_between_villagers_the_upright_one_gives_it_back() -> void:
 	assert_true(ernesto.agent.inventory.items.has(item))
 	assert_eq(res["lines"][0]["who"], &"ernesto")
 	assert_eq(res["lines"][1]["who"], &"don_livio")
+	assert_eq(res["lines"][0]["values"][Challenge.LISTENER], &"don_livio", "ogni battuta dice chi la ascolta")
+	assert_eq(res["lines"][1]["values"][Challenge.LISTENER], &"ernesto")
 	for line: Dictionary in res["lines"]:
 		assert_true(Challenge.LINES.has(line["situation"]), String(line["situation"]))
 

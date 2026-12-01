@@ -79,4 +79,4 @@ static func _owns(s: DialogueSession) -> bool:
 
 static func _values(s: DialogueSession) -> Dictionary:
 	var item: ItemInstance = s.challenge["item"]
-	return {"oggetto": MemoryText.that(item.display_name), "padrone": MemoryText.name_of(item.owner_id, s.names)}
+	return {"oggetto": MemoryText.that(item.display_name), "padrone": MemoryText.name_of(item.owner_id, s.names), Challenge.LISTENER: Challenge.LISTENER_PLAYER}
