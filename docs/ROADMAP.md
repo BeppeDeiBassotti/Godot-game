@@ -37,7 +37,7 @@ Restano quattro PR. Tre sono nate prima della 0.4 e vanno riallineate a `main`.
 | # | PR | Stato | Perché in questo punto |
 | --- | --- | --- | --- |
 | 1 | #113 miniera | in conflitto | `paese.tscn` e `valle.json` sono generati: si prende `main`, si unisce `genera_paese.py` e si **rigenera** (R12). Per prima, così chi viene dopo trova il paese fermo |
-| 2 | #108 economia E1 (0.5) | pulita | Tocca `sim/agent_state.gd` e i file dei dialoghi cambiati dalla 0.4 e dal fix 0.3: prende `main` e rilancia i test prima dell'unione |
+| 2 | #108 economia E1 (0.5) | pulita, già riallineata a `main` | Tocca `sim/agent_state.gd` e i file dei dialoghi cambiati dalla 0.4 e dal fix 0.3 |
 | 3 | #110 salvataggi (0.6) | in conflitto | **Per ultima**: così salva già bisogni e soldi, e si prova una volta sola su tutto |
 | 4 | #112 scheda dei nuovi abitanti | in conflitto (solo `CHANGELOG.md` e `README.md` delle schede) | Solo documento, in qualsiasi momento |
 
@@ -47,7 +47,7 @@ Restano quattro PR. Tre sono nate prima della 0.4 e vanno riallineate a `main`.
 
 | Cosa | Chi | Cosa fare |
 | --- | --- | --- |
-| **Comprare dai menu** (#108) | economia | Dalla #114 il campo T compare solo quando l'abitante fa una domanda. Ogni mossa del commercio deve avere la sua **riga nei menu**; scrivere resta un di più. Manca ancora la conferma del thread |
+| **Comprare dai menu** (#108) | economia | Dalla #114 il campo T compare solo quando l'abitante fa una domanda. Confermato dal thread il 02/12: comprare, vendere, contrattare, barattare e rifiutare hanno ognuno la sua **riga nei menu**; il campo T compare solo a trattativa aperta, quando l'abitante ha appena fatto un prezzo. La revisione controlla che passi da `is_asked()` |
 | **`sim/agent_state.gd`** toccato da #108 (soldi) e #110 (salvataggio), dopo la #116 (bisogni) | economia, salvataggi | Unire nell'ordine del punto 2. La #110, presa per ultima, aggiunge al suo test di andata e ritorno i bisogni del giocatore (`sim/needs/need_rules.gd`) e i soldi |
 | **`ui/pause_menu.gd`** nato con la #106, toccato dalla #110 | salvataggi | La #110 mette "Salva" e "Carica" nel menu di pausa che ora è in `main`: si riallinea a quel file, non lo riscrive |
 | **`ui/hud.gd`** toccato dalla #110; in `main` ci sono ora segni vitali (#106) e `ui/needs_hud.gd` (#116) | salvataggi, stile | La #110 si riallinea. La direzione artistica controlla che segni vitali, bisogni e avvisi di salvataggio non si sovrappongano |
