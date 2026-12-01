@@ -404,12 +404,13 @@ class House:
 			z = sz1 - k * (sz1 - sz0) / 7
 			top = (h - rise) * (sz1 - z) / (sz1 - sz0)
 			self.vis.box((x0 - 0.01, 0.0, z - 0.015), (x1 + 0.01, top, z + 0.015), "legno_scuro")
-		# testata verso il retro, con il vano della porta (largo 0.7, alto 1.9)
+		# testata verso il retro, con il vano della porta (largo 0.78, alto 1.9: con 0.7
+		# il giocatore, largo 0.6, non passava tra l'anta aperta e lo stipite)
 		ex0, ex1 = sorted((sx0 if st.stair_side < 0 else sx1, x1 if st.stair_side < 0 else x0))
 		ze0, ze1 = sz0 - 0.08, sz0
 		top = h - FLOOR_T
-		dx0 = (ex0 + ex1) / 2 - 0.35
-		dx1 = dx0 + 0.7
+		dx0 = (ex0 + ex1) / 2 - 0.39
+		dx1 = dx0 + 0.78
 		for a, b in ((ex0, dx0), (dx1, ex1)):
 			self.vis.box((a, 0.0, ze0), (b, top, ze1), by_normal("legno_vecchio", "legno_scuro"))
 			self.col.box((a, 0.0, ze0), (b, top, ze1), "pietra")
@@ -421,7 +422,7 @@ class House:
 		u = (1, 0, 0) if st.stair_side < 0 else (-1, 0, 0)
 		cx = (ex0 + ex1) / 2
 		self.cellar = {
-			"door": {"hinge": (hinge_x + u[0] * 0.01, 0.0, ze0 + 0.02), "u": u, "open": (0, 0, -1), "width": 0.68, "height": 1.88, "mat": "legno_vecchio"},
+			"door": {"hinge": (hinge_x + u[0] * 0.01, 0.0, ze0 + 0.02), "u": u, "open": (0, 0, -1), "width": 0.76, "height": 1.88, "mat": "legno_vecchio"},
 			# botola nel pavimento, a metà: ci si arriva chinati
 			"trapdoor": {"hinge": (cx - 0.35, 0.05, sz0 + 1.6), "u": (0, 0, -1), "axis": (1, 0, 0), "width": 0.7, "height": 0.7},
 			"inside": (ex0, sz0, ex1, sz1),

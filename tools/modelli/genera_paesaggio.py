@@ -13,7 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
-from terreno import build_river, build_terrain  # noqa: E402
+from terreno import PATHS, build_river, build_terrain  # noqa: E402
+from valle import RECINTO  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
 PALETTE_URI = "../palette.png"
@@ -499,11 +500,45 @@ def cascina() -> tuple[Mesh, Mesh]:
 	return m, c
 
 
-def recinto_pascolo(w: float, d: float, gap: float = 3.0) -> tuple[Mesh, Mesh]:
-	"""Steccato rettangolare del pascolo, centrato nell'origine, con il cancello aperto a +Z."""
+def _open_where_paths_cross(a: tuple, b: tuple, gap: float, center: tuple) -> list:
+	"""Il lato a-b dello steccato (coordinate locali) diviso in pezzi, senza i tratti
+	dove passa un sentiero."""
+	ax, az = a
+	bx, bz = b
+	length = math.hypot(bx - ax, bz - az)
+	cuts = []
+	for line in PATHS:
+		for (px, pz), (qx, qz) in zip(line, line[1:]):
+			px, pz, qx, qz = px - center[0], pz - center[1], qx - center[0], qz - center[1]
+			den = (bx - ax) * (qz - pz) - (bz - az) * (qx - px)
+			if abs(den) < 1e-9:
+				continue
+			t = ((px - ax) * (qz - pz) - (pz - az) * (qx - px)) / den
+			u = ((px - ax) * (bz - az) - (pz - az) * (bx - ax)) / den
+			if 0.0 <= t <= 1.0 and 0.0 <= u <= 1.0:
+				cuts.append(t * length)
+	pieces, start = [], 0.0
+	for cut in sorted(cuts):
+		end = cut - gap / 2
+		if end - start > 0.5:
+			pieces.append((start, end))
+		start = max(start, cut + gap / 2)
+	if length - start > 0.5:
+		pieces.append((start, length))
+	return [((ax + (bx - ax) * s0 / length, az + (bz - az) * s0 / length), (ax + (bx - ax) * s1 / length, az + (bz - az) * s1 / length))
+		for s0, s1 in pieces]
+
+
+def recinto_pascolo(w: float, d: float, gap: float = 3.0, center: tuple = (0.0, 0.0)) -> tuple[Mesh, Mesh]:
+	"""Steccato rettangolare del pascolo, centrato nell'origine, con il cancello aperto a +Z.
+	Dove un sentiero lo attraversa (`center` = dove sta nel mondo) lascia un varco largo
+	`gap`: prima il sentiero che sale dal pascolo partiva contro lo steccato."""
 	m, c = Mesh(), Mesh()
-	sides = [((-w / 2, -d / 2), (w / 2, -d / 2)), ((-w / 2, -d / 2), (-w / 2, d / 2)), ((w / 2, -d / 2), (w / 2, d / 2)),
+	corners = [((-w / 2, -d / 2), (w / 2, -d / 2)), ((-w / 2, -d / 2), (-w / 2, d / 2)), ((w / 2, -d / 2), (w / 2, d / 2)),
 		((-w / 2, d / 2), (-gap / 2, d / 2)), ((gap / 2, d / 2), (w / 2, d / 2))]
+	sides = []
+	for a, b in corners:
+		sides += _open_where_paths_cross(a, b, gap, center)
 	for (ax, az), (bx, bz) in sides:
 		length = math.hypot(bx - ax, bz - az)
 		k = max(1, int(length / 2.0))
@@ -683,7 +718,7 @@ def main() -> None:
 		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "tiglio": tiglio,
 		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello,
 		"miniera": miniera, "fermata": fermata, "cascina": cascina, "mucca": mucca, "capra": capra,
-		"recinto_pascolo": lambda: recinto_pascolo(26.0, 20.0),
+		"recinto_pascolo": lambda: recinto_pascolo(26.0, 20.0, center=RECINTO),
 	}
 	for name, fn in arredo.items():
 		vis, col = fn()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=80 format=3]
+[gd_scene load_steps=88 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -56,20 +56,20 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/castagno.glb" id="54_castagno"]
 [ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/quercia.glb" id="55_quercia"]
 [ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/pioppo.glb" id="56_pioppo"]
-[ext_resource type="Script" path="res://world/navigazione.gd" id="57_navigazione"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/terreno.glb" id="58_terreno"]
-[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="59_fontana"]
-[ext_resource type="Script" path="res://world/getti_fontana.gd" id="60_getti_fontana"]
-[ext_resource type="Script" path="res://world/pineta.gd" id="61_pineta"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="62_montagne"]
-[ext_resource type="Script" path="res://world/sottobosco.gd" id="90_sottobosco"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_nocciolo.glb" id="91_arbusto_nocciolo"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_rovo.glb" id="92_arbusto_rovo"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_felce.glb" id="93_arbusto_felce"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_ginepro.glb" id="94_arbusto_ginepro"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_rododendro.glb" id="95_arbusto_rododendro"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_sambuco.glb" id="96_arbusto_sambuco"]
-[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_ciuffo.glb" id="97_arbusto_ciuffo"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_nocciolo.glb" id="57_arbusto_nocciolo"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_rovo.glb" id="58_arbusto_rovo"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_felce.glb" id="59_arbusto_felce"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_ginepro.glb" id="60_arbusto_ginepro"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_rododendro.glb" id="61_arbusto_rododendro"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_sambuco.glb" id="62_arbusto_sambuco"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/arbusto_ciuffo.glb" id="63_arbusto_ciuffo"]
+[ext_resource type="Script" path="res://world/navigazione.gd" id="64_navigazione"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/terreno.glb" id="65_terreno"]
+[ext_resource type="PackedScene" path="res://assets/modelli/fontana.glb" id="66_fontana"]
+[ext_resource type="Script" path="res://world/getti_fontana.gd" id="67_getti_fontana"]
+[ext_resource type="Script" path="res://world/pineta.gd" id="68_pineta"]
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="69_montagne"]
+[ext_resource type="Script" path="res://world/sottobosco.gd" id="70_sottobosco"]
 
 [sub_resource type="BoxShape3D" id="forma_porta_casa_giocatore"]
 size = Vector3(0.940, 2.080, 0.06)
@@ -114,13 +114,14 @@ size = Vector3(0.940, 2.080, 0.06)
 size = Vector3(0.760, 0.980, 0.06)
 
 [sub_resource type="BoxShape3D" id="forma_cantina_ernesto"]
-size = Vector3(0.680, 1.880, 0.06)
+size = Vector3(0.760, 1.880, 0.06)
 
 [sub_resource type="BoxShape3D" id="forma_botola_ernesto"]
 size = Vector3(0.700, 0.700, 0.06)
 
 [sub_resource type="NavigationMesh" id="navmesh"]
 geometry_parsed_geometry_type = 1
+geometry_collision_mask = 4294967291
 cell_size = 0.1
 cell_height = 0.1
 agent_height = 1.7
@@ -133,29 +134,29 @@ filter_baking_aabb = AABB(-100, -10, -90, 175, 60, 175)
 
 [node name="Navigazione" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("navmesh")
-script = ExtResource("57_navigazione")
+script = ExtResource("64_navigazione")
 
-[node name="Terreno" parent="Navigazione" instance=ExtResource("58_terreno")]
+[node name="Terreno" parent="Navigazione" instance=ExtResource("65_terreno")]
 
-[node name="Fontana" parent="Navigazione" instance=ExtResource("59_fontana")]
+[node name="Fontana" parent="Navigazione" instance=ExtResource("66_fontana")]
 
 [node name="Getti" type="Node3D" parent="Navigazione/Fontana"]
-script = ExtResource("60_getti_fontana")
+script = ExtResource("67_getti_fontana")
 
 [node name="Case" type="Node3D" parent="Navigazione"]
 
 [node name="Arredo" type="Node3D" parent="Navigazione"]
 
 [node name="Pineta" type="Node3D" parent="Navigazione"]
-script = ExtResource("61_pineta")
+script = ExtResource("68_pineta")
 tree_scenes = Array[PackedScene]([ExtResource("50_abete_alto"), ExtResource("18_abete_medio"), ExtResource("51_abete_basso"), ExtResource("17_larice"), ExtResource("52_betulla"), ExtResource("53_faggio"), ExtResource("54_castagno"), ExtResource("55_quercia"), ExtResource("56_pioppo")])
 layout_json = "res://data/terreno/valle.json"
 
-[node name="Montagne" parent="." instance=ExtResource("62_montagne")]
+[node name="Montagne" parent="." instance=ExtResource("69_montagne")]
 
 [node name="Sottobosco" type="Node3D" parent="."]
-script = ExtResource("90_sottobosco")
-shrub_scenes = Array[PackedScene]([ExtResource("91_arbusto_nocciolo"), ExtResource("92_arbusto_rovo"), ExtResource("93_arbusto_felce"), ExtResource("94_arbusto_ginepro"), ExtResource("95_arbusto_rododendro"), ExtResource("96_arbusto_sambuco"), ExtResource("97_arbusto_ciuffo")])
+script = ExtResource("70_sottobosco")
+shrub_scenes = Array[PackedScene]([ExtResource("57_arbusto_nocciolo"), ExtResource("58_arbusto_rovo"), ExtResource("59_arbusto_felce"), ExtResource("60_arbusto_ginepro"), ExtResource("61_arbusto_rododendro"), ExtResource("62_arbusto_sambuco"), ExtResource("63_arbusto_ciuffo")])
 layout_json = "res://data/terreno/valle.json"
 
 [node name="Luoghi" type="Node3D" parent="."]
@@ -891,7 +892,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
 shape = SubResource("forma_finestra_casa_ernesto")
 
 [node name="cantina_ernesto" type="AnimatableBody3D" parent="Porte"]
-transform = Transform3D(-0.5736, 0.0000, 0.8192, 0.0000, 1.0000, -0.0000, -0.8192, -0.0000, -0.5736, -15.236, 0.000, 13.476)
+transform = Transform3D(-0.5736, 0.0000, 0.8192, 0.0000, 1.0000, -0.0000, -0.8192, -0.0000, -0.5736, -15.213, 0.000, 13.509)
 script = ExtResource("24_porta")
 door_id = &"cantina_ernesto"
 open_angle_deg = 100.0
@@ -902,7 +903,7 @@ lock_id = &"cantina_ernesto"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Forma" type="CollisionShape3D" parent="Porte/cantina_ernesto"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.340, 0.940, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.940, 0)
 shape = SubResource("forma_cantina_ernesto")
 
 [node name="botola_ernesto" type="AnimatableBody3D" parent="Porte"]

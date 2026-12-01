@@ -90,7 +90,7 @@ TERRACE_BANK = 0.3  # parte del dislivello occupata dalla scarpata (il resto è 
 TERRACE_FADE = (190.0, 290.0)  # oltre questa distanza dal paese i versanti tornano naturali
 PATH_W = 2.4  # larghezza dei sentieri
 PATH_GRADE = 0.13  # pendenza dei sentieri (13%: si sale camminando)
-HAIRPIN_R = 5.0  # raggio dei tornanti
+HAIRPIN_R = 3.5  # raggio dei tornanti (più stretto = meno dislivello da fare nella curva)
 # Strade e sentieri: il terreno sotto è spianato alla quota del centro (niente pendenza
 # di traverso) per CORRIDOR_FLAT metri oltre il bordo, poi raccorda in CORRIDOR_BANK.
 # CORRIDOR_FLAT >= CELL * 1.42: ogni triangolo del terreno che tocca la striscia ha
@@ -100,6 +100,12 @@ CORRIDOR_BANK = 4.0
 ROAD_LIFT = 0.12  # spessore visibile della strada sopra il terreno
 PATH_LIFT = 0.08  # spessore visibile del sentiero
 SKIRT = 0.5  # i fianchi scendono almeno così sotto il terreno: nessuna fessura
+# Pendenza massima lungo strade e sentieri: oltre, a piedi non si sale senza saltare
+# (i tornanti seguivano il versante e arrivavano al 100%).
+MAX_GRADE = 0.3
+# Rampetta solo nella collisione, dal bordo della striscia al terreno: il gradino di
+# ROAD_LIFT / PATH_LIFT non ferma più chi ci sale di traverso.
+EDGE_RAMP = 0.6
 # Spianate: (x, z, raggio). Cascina con i pascoli, imbocco della miniera, radura della legna.
 FLATS = [(-66.0, 44.0, 30.0), (-22.0, -72.0, 12.0), (-29.7, -26.8, 7.0)]
 
@@ -189,7 +195,26 @@ def _paths() -> list:
 	# primo tratto in piano dal bordo del paese all'inizio del sentiero
 	paths[1].insert(0, (-34.0, -6.0))
 	paths[2].insert(0, (-26.0, -26.0))
-	return paths
+	return [_join_at_first_meeting(p, paths[:i]) for i, p in enumerate(paths)]
+
+
+def _join_at_first_meeting(line: list, earlier: list, near: float = 5.0) -> list:
+	"""Un sentiero che arriva addosso a uno già tracciato finisce lì e ci si innesta:
+	prima due sentieri del versante ovest correvano affiancati per centinaia di metri,
+	a quote diverse, con muretti e gradini tra l'uno e l'altro."""
+	others = [pt for other in earlier for pt in other]
+	if not others:
+		return line
+	ox = np.array([p[0] for p in others])
+	oz = np.array([p[1] for p in others])
+	for k, (x, z) in enumerate(line):
+		if k < 3:
+			continue  # l'attacco può partire vicino a un altro sentiero
+		d = np.hypot(ox - x, oz - z)
+		i = int(d.argmin())
+		if d[i] < near:
+			return line[:k] + [others[i]]
+	return line
 
 
 
@@ -232,8 +257,59 @@ def _corridors() -> list:
 		k = 3
 		hp = np.pad(h, k, mode="edge")
 		h = np.convolve(hp, np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
-		out.append(([(float(x), float(y), float(z)) for x, y, z in zip(xs, h, zs)], half, lift, color))
-	return out
+		out.append((xs, h, zs, half, lift, color))
+	heights = _limit_grade([(xs, zs, h) for xs, h, zs, *_ in out], MAX_GRADE)
+	return [([(float(x), float(y), float(z)) for x, y, z in zip(xs, h, zs)], half, lift, color)
+		for (xs, _h, zs, half, lift, color), h in zip(out, heights)]
+
+
+def _limit_grade(lines: list, grade: float, tie: float = 2.0, rounds: int = 6000) -> list:
+	"""Quote di strade e sentieri con pendenza al massimo `grade`: dove un tratto è
+	troppo ripido (un tornante su un versante ripido) i due estremi si avvicinano di
+	quota e l'eccesso si spalma sui tratti vicini, che di solito salgono piano. Dove
+	due linee si incrociano o corrono vicine (meno di `tie` metri) le quote vengono
+	tenute uguali, così all'incrocio non nasce un gradino. Ogni correzione sposta due
+	punti di quantità opposte: in media la linea resta sul versante; il primo punto
+	di ogni linea (attacco al paese o alla strada) non si muove.
+	`lines`: [(xs, zs, quote)]; restituisce le quote nuove, nello stesso ordine."""
+	hs = [np.array(h, dtype=float) for _xs, _zs, h in lines]
+	caps = [np.maximum(np.hypot(np.diff(xs), np.diff(zs)), 1e-3) * grade for xs, zs, _h in lines]
+	# coppie di punti di linee diverse che devono stare alla stessa quota
+	ties = []
+	for a in range(len(lines)):
+		for b in range(a + 1, len(lines)):
+			xa, za = lines[a][0], lines[a][1]
+			xb, zb = lines[b][0], lines[b][1]
+			d = np.hypot(xa[:, None] - xb[None, :], za[:, None] - zb[None, :])
+			ia, ib = np.nonzero(d < tie)
+			if len(ia):
+				ties.append((a, b, ia, ib))
+	for _ in range(rounds):
+		worst = 0.0
+		for h, cap in zip(hs, caps):
+			if len(h) < 2:
+				continue
+			dh = np.diff(h)
+			over = np.abs(dh) - cap
+			worst = max(worst, float(over.max()))
+			fix = np.where(over > 0.0, np.sign(dh) * over * 0.5, 0.0)
+			h[:-1] += fix
+			h[1:] -= fix
+			h[0] -= fix[0]  # il primo punto resta fermo: tutta la correzione al secondo
+			h[1] -= fix[0]
+		for a, b, ia, ib in ties:
+			gap = hs[a][ia] - hs[b][ib]
+			worst = max(worst, float(np.abs(gap).max()) - 0.05)
+			# un punto può avere più vicini: si muove della media delle correzioni
+			for h, idx, sign in ((hs[a], ia, -1.0), (hs[b], ib, 1.0)):
+				move = np.zeros(len(h))
+				count = np.zeros(len(h))
+				np.add.at(move, idx, sign * gap * 0.5)
+				np.add.at(count, idx, 1.0)
+				h += np.where(count > 0, move / np.maximum(count, 1.0), 0.0)
+		if worst <= 1e-3:
+			break
+	return hs
 
 
 def corridor_query(x, z):
@@ -466,6 +542,29 @@ def _strip(m: Mesh, col, pts, half: float, lift: float, color: str) -> None:
 		out_l = (s0[0][0] - s0[1][0], 0.0, s0[0][2] - s0[1][2])  # verso il fianco sinistro
 		m.faces.append((_facing([s0[2], s0[0], s1[0], s1[2]], out_l), "pietra"))
 		m.faces.append((_facing([s0[1], s0[3], s1[3], s1[1]], (-out_l[0], 0.0, -out_l[2])), "pietra"))
+		if col is not None:
+			for ramp in _edge_ramps(s0, s1, lift):
+				col.faces.append((ramp, color))
+
+
+def _edge_ramps(s0, s1, lift: float) -> list:
+	"""Le due rampette (sinistra e destra) di un pezzo di striscia, solo dove il terreno
+	accanto è alla quota della striscia: sopra un muretto non c'è niente da salire."""
+	out = []
+	for top, other in ((0, 1), (1, 0)):
+		a, b = s0[top], s1[top]
+		dx, dz = s0[top][0] - s0[other][0], s0[top][2] - s0[other][2]
+		ln = math.hypot(dx, dz) or 1.0
+		ox, oz = dx / ln * EDGE_RAMP, dz / ln * EDGE_RAMP
+		fa = (a[0] + ox, a[2] + oz)
+		fb = (b[0] + ox, b[2] + oz)
+		ga, gb = (float(v) for v in height(np.array([fa[0], fb[0]]), np.array([fa[1], fb[1]])))
+		if a[1] - ga > lift + 0.15 or b[1] - gb > lift + 0.15 or ga > a[1] or gb > b[1]:
+			continue
+		# appena sotto il terreno in fondo, così il piede ci passa sopra senza scalino
+		quad = [a, b, (fb[0], gb - 0.02, fb[1]), (fa[0], ga - 0.02, fa[1])]
+		out.append(_facing(quad, (0.0, 1.0, 0.0)))
+	return out
 
 
 VERGE_W = 1.2  # fascia d'erba calpestata ai lati di strade e sentieri (m dal bordo)

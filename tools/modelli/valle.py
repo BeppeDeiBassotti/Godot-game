@@ -138,6 +138,16 @@ def place_trees(count: int = 3400, inner: float = VILLAGE_R, outer: float = 480.
 	return trees
 
 
+def _grid_height(x: float, z: float) -> float:
+	"""La quota come la legge TerrainZones: interpolata tra i vertici della griglia di valle.json."""
+	fx, fz = (x + T.SIZE / 2) / T.CELL, (z + T.SIZE / 2) / T.CELL
+	i, j = math.floor(fx), math.floor(fz)
+	tx, tz = fx - i, fz - j
+	x0, z0 = -T.SIZE / 2 + i * T.CELL, -T.SIZE / 2 + j * T.CELL
+	h = T.height(np.array([x0, x0 + T.CELL, x0, x0 + T.CELL]), np.array([z0, z0, z0 + T.CELL, z0 + T.CELL]))
+	return float((h[0] * (1 - tx) + h[1] * tx) * (1 - tz) + (h[2] * (1 - tx) + h[3] * tx) * tz)
+
+
 def place_shrubs(trees: list, count: int = 7000, inner: float = VILLAGE_R + 2.0, outer: float = 330.0, seed: int = 1975) -> list:
 	"""Arbusti: [x, y, z, indice in SHRUB_KINDS, scala, rotazione]. Più fitti sotto gli alberi
 	e in macchie; mai su strade, sentieri, torrente o radure."""
@@ -172,6 +182,8 @@ def place_shrubs(trees: list, count: int = 7000, inner: float = VILLAGE_R + 2.0,
 		kinds = list(weights)
 		kind = rng.choices(kinds, [weights[k] for k in kinds])[0]
 		y = float(T.height(x, z)) - 0.08
+		if abs(_grid_height(x, z) - y) > 3.0:
+			continue  # scarpata (pianori, tagli dei sentieri): la griglia di valle.json sbaglia troppo
 		s = rng.uniform(0.7, 1.3)
 		out.append([round(x, 2), round(y, 2), round(z, 2), SHRUB_KINDS.index(kind), round(s, 3), round(rng.uniform(0, math.tau), 3)])
 	return out
