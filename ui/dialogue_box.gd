@@ -28,12 +28,16 @@ var _babble_gap := 0.0
 var _babble_wait := 0.0
 var _babble_rng := RandomNumberGenerator.new()
 var _babble_player: AudioStreamPlayer
+var _choices_tween: Tween
+## Grandezza del testo delle risposte e quanto ci mettono a comparire.
+const CHOICE_FONT_SIZE := 14
+const CHOICES_FADE_SECONDS := 0.15
 
 @onready var root: Control = $Root
-@onready var name_label: Label = $Root/Panel/Margin/VBox/Nome
+@onready var name_label: Label = $Root/Panel/Margin/VBox/Testa/Nome
 @onready var line_label: Label = $Root/Panel/Margin/VBox/Battuta
 @onready var choices_box: VBoxContainer = $Root/Panel/Margin/VBox/Scelte
-@onready var hint_label: Label = $Root/Panel/Margin/VBox/Aiuto
+@onready var hint_label: Label = $Root/Panel/Margin/VBox/Testa/Aiuto
 
 
 ## Apre il dialogo con `p_npc` (un nodo con `mind`, actors/npc/npc.gd).
@@ -166,14 +170,15 @@ func _input(event: InputEvent) -> void:
 		choose(n)
 
 
-## Mostra la battuta dell'NPC lettera per lettera; le risposte arrivano alla fine.
+## Mostra la battuta dell'NPC lettera per lettera. Le risposte sono già al loro
+## posto ma trasparenti, e compaiono alla fine: così la finestra non cambia
+## altezza mentre si legge e la battuta non salta verso l'alto.
 func _show_line() -> void:
 	line_label.text = "«%s»" % session.npc_line
 	line_label.visible_characters = 0
 	_typing = true
-	for c in choices_box.get_children():
-		choices_box.remove_child(c)
-		c.queue_free()
+	_show_choices()
+	_set_choices_shown(false)
 	hint_label.text = "Spazio: salta"
 
 
@@ -182,7 +187,22 @@ func _finish_typing() -> void:
 		return
 	_typing = false
 	line_label.visible_characters = -1
-	_show_choices()
+	_set_choices_shown(true)
+
+
+## Le risposte restano nel layout anche quando sono nascoste (trasparenti e non cliccabili).
+func _set_choices_shown(shown: bool) -> void:
+	if _choices_tween != null:
+		_choices_tween.kill()
+		_choices_tween = null
+	for c: Control in choices_box.get_children():
+		c.mouse_filter = Control.MOUSE_FILTER_STOP if shown else Control.MOUSE_FILTER_IGNORE
+	if shown:
+		_choices_tween = create_tween()
+		_choices_tween.tween_property(choices_box, "modulate:a", 1.0, CHOICES_FADE_SECONDS)
+		_update_hint()
+	else:
+		choices_box.modulate.a = 0.0
 
 
 func _show_choices() -> void:
@@ -202,12 +222,18 @@ func _show_choices() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override(&"font_size", 15)
+		b.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
 		b.add_theme_color_override(&"font_color", Color(0.85, 0.82, 0.74))
 		b.add_theme_color_override(&"font_hover_color", Color(1.0, 0.85, 0.45))
 		b.pressed.connect(choose.bind(i))
 		choices_box.add_child(b)
-	var hint := "1–%d o clic: rispondi · Esc: chiudi" % labels.size()
+	if not _typing:
+		choices_box.modulate.a = 1.0
+		_update_hint()
+
+
+func _update_hint() -> void:
+	var hint := "1–%d o clic: rispondi · Esc: chiudi" % choices_box.get_child_count()
 	if session.learned.size() > _learned_shown:
 		_learned_shown = session.learned.size()
 		hint = "Hai scoperto qualcosa di nuovo  ·  " + hint
