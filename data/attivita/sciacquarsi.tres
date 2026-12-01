@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NpcAction" format=3]
+
+[ext_resource type="Script" path="res://sim/considerations/consideration.gd" id="1_j2fkd"]
+[ext_resource type="Script" path="res://sim/actions/npc_action.gd" id="2_ngoos"]
+
+[resource]
+script = ExtResource("2_ngoos")
+id = &"sciacquarsi"
+display_name = "Sciacquarsi"
+satisfies = {
+&"igiene": 160.0
+}
+duration_hours = 0.25
+animation = &"lavarsi"
