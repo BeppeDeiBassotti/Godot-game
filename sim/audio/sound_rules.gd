@@ -99,3 +99,23 @@ static func pick_variant(count: int, rng: RandomNumberGenerator, last: int = -1)
 	if i >= last:
 		i += 1
 	return i
+
+
+## Estensioni dei suoni: .ogg (registrazioni CC0, tools/audio/importa_cc0.py) e .wav (generati).
+const SOUND_EXTENSIONS: Array[String] = ["ogg", "wav"]
+
+
+## Nome di un file della cartella dei suoni -> file da caricare, o "" se non è un suono.
+## Nel gioco esportato restano solo i .import: "passo_erba_1.ogg.import" -> "passo_erba_1.ogg".
+static func sound_file(file_name: String) -> String:
+	var f := file_name.trim_suffix(".import")
+	return f if f.get_extension() in SOUND_EXTENSIONS else ""
+
+
+## "passo_erba_2.ogg" -> "passo_erba"; "campana.wav" resta "campana".
+static func sound_id(file_name: String) -> StringName:
+	var base := file_name.get_basename()
+	var cut := base.rfind("_")
+	if cut > 0 and base.substr(cut + 1).is_valid_int():
+		return StringName(base.substr(0, cut))
+	return StringName(base)
