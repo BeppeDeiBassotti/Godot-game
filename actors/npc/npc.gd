@@ -47,6 +47,7 @@ func _ready() -> void:
 	mind = NpcMind.from_definition(definition)
 	agent = mind.agent  # inventario condiviso tra mente e corpo
 	starting_items = definition.starting_items  # es. le chiavi di casa
+	unharmable = Childhood.is_child(mind)  # i bambini non si possono ferire
 	super._ready()
 	navigation = NpcNavigation.new(self, arrive_distance)
 	spot = NpcSpot.new(self, navigation)
@@ -74,7 +75,7 @@ func _ready() -> void:
 		add_child(_bubble)
 	if model != null:
 		model.apply_appearance(definition.skin_color, definition.shirt_color, definition.pants_color, definition.hair_color, definition.shoes_color)
-		model.scale = Vector3.ONE * definition.height_scale
+		model.scale = Vector3.ONE * body_scale()
 		var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D
 		if head != null:
 			visage = CharacterFace.new()
@@ -299,12 +300,25 @@ func on_caught_stealing(thief: Character) -> void:
 	voice.caught(thief.character_id)
 
 
+## Dove scappa lontano dal giocatore (`to` = dal corpo al giocatore): via di corsa;
+## un bambino corre da un genitore, se ce n'è uno a portata (Childhood).
+func _flee_point(to: Vector3) -> Vector3:
+	if unharmable:
+		var parents := {}
+		for id in Childhood.parents_of(mind):
+			if WorldState.minds.has(id) and WorldState.npc_positions.has(id):
+				parents[id] = WorldState.npc_positions[id]
+		var target := Childhood.flee_target(global_position, parents)
+		if target != Vector3.INF and Vector2(target.x - global_position.x, target.z - global_position.z).length() > 1.5:
+			return target
+	return global_position - to.normalized() * 6.0
+
+
 ## Bussano alla porta di casa sua: se è in casa e sveglio va ad aprire.
 func _on_door_knocked(owner_id: StringName, visitor_id: StringName, door: Door, visitor: Node3D) -> void:
 	if owner_id != mind.npc_id or door_visit.is_active():
 		return
-	var here: PlaceInfo = WorldState.places.get(WorldState.npc_places.get(mind.npc_id, &""))
-	var at_home := here != null and here.owner_id == mind.npc_id
+	var at_home: bool = WorldState.is_at_home(mind.npc_id)
 	if VisitRules.comes_to_door(mind, visitor_id, at_home):
 		say_line(line_for(&"porta_chiede", VisitRules.LINES[&"porta_chiede"]))
 		door_visit.start(door, visitor)
@@ -334,6 +348,8 @@ func _react_to_player(delta: float) -> bool:
 	to.y = 0.0
 	var dist := to.length()
 	var level := mind.hostility_toward(player.character_id)
+	if unharmable and level in [Hostility.Level.ATTACKING, Hostility.Level.HOSTILE]:
+		level = Hostility.Level.FLEEING  # un bambino non mena e non insegue: scappa
 	var aw: Awareness = mind.awareness.get(player.character_id)
 	match level:
 		Hostility.Level.ATTACKING:
@@ -342,7 +358,7 @@ func _react_to_player(delta: float) -> bool:
 				return true
 		Hostility.Level.FLEEING:
 			if dist < FLEE_DISTANCE:
-				move_input = steer_to(global_position - to.normalized() * 6.0)
+				move_input = steer_to(_flee_point(to))
 				wants_sprint = true
 				voice.react(level)
 				return true
@@ -400,9 +416,16 @@ func dialogue_topics() -> TopicBook:
 	return TopicBook.new()
 
 
+## Statura del corpo: quella della scheda, più piccola per un bambino (Childhood).
+func body_scale() -> float:
+	if definition == null:
+		return 1.0
+	return definition.height_scale * Childhood.body_scale(definition.age)
+
+
 ## Punto da guardare quando gli si parla (più o meno gli occhi).
 func head_position() -> Vector3:
-	var h := 1.55 * (definition.height_scale if definition != null else 1.0)
+	var h := 1.55 * body_scale()
 	return global_position + Vector3(0.0, h, 0.0)
 
 

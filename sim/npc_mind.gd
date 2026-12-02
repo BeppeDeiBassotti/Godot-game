@@ -49,6 +49,8 @@ const MIN_SLEEP_HOURS := 5.0
 var npc_id: StringName
 var display_name: String
 var age: int = 0
+## La famiglia (da NpcDefinition.family): altro_id -> ruolo che l'altro ha per lui.
+var family: Dictionary = {}
 ## L'ultimo giorno in cui ha fatto i conti con i suoi legami (Bonds.daily).
 var bonds_day: int = 0
 var home_place: StringName
@@ -186,6 +188,9 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	for other: Variant in def.initial_relationships:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
+	for other: Variant in def.family:
+		mind.family[StringName(other)] = StringName(def.family[other])
+	Bonds.start_family(mind)
 	mind.phrase_book = def.phrase_book
 	mind.voice = VoiceProfile.for_npc(def.id)
 	if def.home_place != &"":

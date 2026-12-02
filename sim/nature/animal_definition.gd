@@ -20,6 +20,11 @@ extends Resource
 @export var wander_radius: float = 10.0
 ## Id del Character da seguire (&"ernesto", &"ottavio"). &"" = nessuno.
 @export var owner_id: StringName = &""
+## Lo segue sempre, a pochi metri (la capra del margaro, scheda 14): dorme quando dorme
+## lui (davanti a casa), aspetta fuori dalle case private, entra nei posti pubblici.
+@export var follows_owner: bool = false
+## Quanto gli resta lontano al massimo, se segue sempre (m).
+@export var follow_distance: float = 2.5
 ## Ore di sonno (stanno fermi): da sleep_from a sleep_to.
 @export var sleep_from: int = 22
 @export var sleep_to: int = 6

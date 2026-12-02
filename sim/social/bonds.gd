@@ -11,7 +11,7 @@ extends RefCounted
 ## Un legame non comanda il corpo: fa nascere un'intenzione (Intention.COURT, BE_WITH),
 ## un ricordo, una voce. Vedi docs/schede/12_legami.md.
 
-enum Kind { NONE, FRIEND, CRUSH, COUPLE, EX }
+enum Kind { NONE, FRIEND, CRUSH, COUPLE, EX, FAMILY }
 
 ## Amico: stima e fiducia almeno così.
 const FRIEND_REGARD := 40.0
@@ -63,17 +63,19 @@ const LET_DOWN := &"let_down"
 ## Come si legge in F3.
 const LABELS := {
 	Kind.FRIEND: "amico di %s", Kind.CRUSH: "ha un debole per %s",
-	Kind.COUPLE: "sta con %s", Kind.EX: "ha chiuso con %s",
+	Kind.COUPLE: "sta con %s", Kind.EX: "ha chiuso con %s", Kind.FAMILY: "%s",
 }
 
 
 ## Che legame sente `mind` verso `other_id` (asimmetrico, tranne la coppia).
 static func kind(mind: NpcMind, other_id: StringName) -> Kind:
 	var rel: Relationship = mind.relationships.get(other_id)
+	if rel != null and rel.has_tag(TAG_COUPLE):
+		return Kind.COUPLE
+	if mind.family.has(other_id):
+		return Kind.FAMILY
 	if rel == null:
 		return Kind.NONE
-	if rel.has_tag(TAG_COUPLE):
-		return Kind.COUPLE
 	if rel.attraction >= CRUSH:
 		return Kind.CRUSH
 	if rel.has_tag(TAG_EX):
@@ -81,6 +83,17 @@ static func kind(mind: NpcMind, other_id: StringName) -> Kind:
 	if mind.regard_for(other_id) >= FRIEND_REGARD and rel.trust >= FRIEND_TRUST:
 		return Kind.FRIEND
 	return Kind.NONE
+
+
+## Marito e moglie della scheda partono in coppia, già innamorati (scheda 14).
+## Chiamata da NpcMind.from_definition() dopo le relazioni iniziali.
+static func start_family(mind: NpcMind) -> void:
+	for id: StringName in mind.family:
+		if mind.family[id] in Childhood.SPOUSES:
+			var rel := mind.relationship_with(id)
+			rel.add_tag(TAG_COUPLE)
+			rel.attraction = maxf(rel.attraction, LOVE)
+			rel.chemistry = maxf(rel.chemistry, 0.8)
 
 
 ## Con chi sta, o &"".
@@ -97,9 +110,14 @@ static func attraction(mind: NpcMind, other_id: StringName) -> float:
 
 
 ## L'intesa che `mind` sente per `other` (0..1), tirata a sorte la prima volta: di
-## solito bassa, ogni tanto alta. Una grande differenza d'età la abbassa.
+## solito bassa, ogni tanto alta. Una grande differenza d'età la abbassa. Con un
+## bambino, o tra genitori e figli, è zero per sempre (Childhood).
 static func chemistry(mind: NpcMind, other_id: StringName, other_age: int, rng: RandomNumberGenerator) -> float:
 	var rel := mind.relationship_with(other_id)
+	var role: StringName = mind.family.get(other_id, &"")
+	if Childhood.is_child(mind) or Childhood.is_child_age(other_age) or (role != &"" and not role in Childhood.SPOUSES):
+		rel.chemistry = 0.0
+		return 0.0
 	if rel.chemistry < 0.0:
 		var roll := rng.randf()
 		var gap := absf(float(mind.age - other_age)) if mind.age > 0 and other_age > 0 else 0.0
@@ -273,10 +291,15 @@ static func _jealousy(mind: NpcMind, loved: StringName) -> void:
 ## Per F3: "sta con Rosa", "ha un debole per Giulia", "amico di Ernesto".
 static func lines(mind: NpcMind, names: Dictionary = {}) -> PackedStringArray:
 	var out := PackedStringArray()
-	for id: StringName in mind.relationships:
+	var people: Array = mind.relationships.keys()
+	for id: StringName in mind.family:
+		if not id in people:
+			people.append(id)
+	for id: StringName in people:
 		var k := kind(mind, id)
 		if k != Kind.NONE:
-			var text := String(LABELS[k]) % MemoryText.name_of(id, names)
+			var who := MemoryText.name_of(id, names)
+			var text := String(LABELS[k]) % (who if k != Kind.FAMILY else "%s (%s)" % [who, mind.family[id]])
 			if k == Kind.CRUSH or k == Kind.COUPLE:
 				text += " (%d)" % int(attraction(mind, id))
 			out.append(text)

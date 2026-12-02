@@ -75,6 +75,9 @@ var activity_prop: StringName = &""
 var resistance: ZombieData
 ## Non resta moribondo: a salute zero con un'arma che uccide muore subito (zombie).
 var dies_at_once := false
+## Non si può ferire (i bambini, Childhood): il colpo lo spinge e lo spaventa, ma non
+## fa danno; il paese lo viene a sapere lo stesso (WorldState.report_hit).
+var unharmable := false
 ## Non si stanca: niente fiato da spendere (gli zombie).
 var tireless := false
 ## Le particelle dei colpi a segno su di lui (PixelFx.PRESETS).

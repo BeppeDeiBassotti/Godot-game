@@ -32,6 +32,7 @@ const LINES := {
 	&"flirt_imbarazzo": "Eh… grazie, credo. Parliamo d'altro, va'.",
 	&"flirt_arrossisce": "Io… ma cosa <<dice|dici>>. Non… non si dicono certe cose così.",
 	&"flirt_gradito": "Però. Era un pezzo che nessuno me lo diceva. <<Continui|Continua>> pure.",
+	&"flirt_bambino": "Eh? Non ho capito. Io vado a giocare.",
 	&"flirt_ricambia": "<<Lo sa|Lo sai>> che ci pensavo anch'io? <<Si faccia|Fatti>> vedere, una di queste sere.",
 }
 
@@ -42,6 +43,11 @@ static func flirt(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenera
 	var me := AgentState.PLAYER_ID
 	var rel := mind.relationship_with(me)
 	var now := ctx.total_hours()
+	if Childhood.is_child(mind):
+		# a un bambino certe cose non si dicono: non capisce, e se ne va
+		ReactionRules.react(mind, Reaction.Kind.PUZZLED, me, now)
+		s.over = true
+		return _say(s, &"flirt_bambino", ctx, rng)
 	var times := s.pressed.count(PhraseActs.FLIRT)
 	s.pressed.append(PhraseActs.FLIRT)
 	if times >= TOO_MUCH:

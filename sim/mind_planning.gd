@@ -30,7 +30,8 @@ static func plan(mind: NpcMind, ctx: WorldContext) -> void:
 static func _homes(ctx: WorldContext) -> Dictionary:
 	var homes := {}
 	for h: Household in ctx.households.values():
-		homes[h.owner_id] = h.house_id
+		for id in h.members:
+			homes[id] = h.house_id
 	return homes
 
 
