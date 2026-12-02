@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Armi
+- **Mira con pistola e AK corretta**: mirando col tasto destro un blocco nero largo copriva il centro dello schermo e il bersaglio. Era la tacca di mira disegnata come una piastra piena, e sotto c'era il castello dell'arma alzato troppo. Ora il mirino meccanico è piccolo e aperto (asticella e due dentini sotto il centro) e l'arma resta appena sotto il punto di mira: il bersaglio si vede intero (PR #134).
+
 ### Interazione
 - Le barre di salute e fiato in basso a sinistra sono più corte e non toccano più la prima casella della barra rapida (PR #133).
 
