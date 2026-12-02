@@ -190,7 +190,7 @@ Prima di aprire la PR:
 5. Test in `tests/unit/` per ogni cambiamento in `sim/`, deterministici (R11).
 6. Import headless + test verdi + caricamento della scena (`CLAUDE.md`, sezione Test).
 7. La modalità debug (F3) mostra il sistema nuovo.
-8. `CHANGELOG.md`, `CLAUDE.md` ("Stato attuale") e, se cambia una regola, questo documento.
+8. `CHANGELOG.md`, la pagina del sistema in `docs/sistemi/`, `CLAUDE.md` ("Stato attuale") e, se cambia una regola, questo documento.
 9. Descrizione in italiano con "Come provarla" e, se serve, "Da unire dopo la #N".
 
 ---

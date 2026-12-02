@@ -1,0 +1,54 @@
+# Vita quotidiana
+
+Regole di design già decise e dove sta il codice: bisogni, soddisfazione, acqua, calendario, casa, posti a sedere, postazioni, interruzioni, hobby.
+Spostato qui da `CLAUDE.md` (revisione dopo la 0.6). Chi cambia uno di questi sistemi aggiorna questo file nella stessa PR.
+
+## Bisogni
+
+Dove: 0..100, 100 = soddisfatto.
+
+Fame, sete, energia, igiene, bagno, socialità, divertimento, scopo (sentirsi utili: lavoro, progetti). Ogni `Need` ha un `weight` nella soddisfazione.
+
+## Bisogni del corpo, uguali per tutti
+
+Dove: `sim/needs/need_rules.gd`, `NeedRules`.
+
+Il giocatore ha fame, sete, energia ("sonno"), igiene e bagno (`PLAYER_NEEDS`), fatti calare da `WorldState._tick_player()` con `NeedRules.step(agent, ore, WorldState.player_doing)`. Quando un bisogno è a zero decide `NeedRules.hardship()` (chiamata da `AgentState.decay_needs()`, per tutti): fame e sete tolgono salute con `AgentCondition.suffer()` (agli abitanti mai sotto `NPC_STARVING_FLOOR`: la morte per stenti è solo del giocatore, che si risveglia), la vescica cede (`AgentState.accidents`). Il cibo sazia per tag (`FOOD_BY_TAG`, `NeedRules.eat()`, chiamata da `hands.gd`); cibo pronto e bevande (`pane`, `formaggio`, `salume`, `piatto`, `vino`, `latte`, `acqua_da_bere`, con il tag `bevanda` per quello che si beve) sono oggetti di `genera_oggetti.py`: un cibo nuovo è una riga in `CATALOGO`, i suoi tag in `DESCRIZIONI`, una riga in `FOOD_BY_TAG` se ha un tag nuovo e il prezzo nel listino; bere e mangiare riempiono la vescica (punti negativi di `bagno` in `satisfies`). Gli abitanti vanno in bagno con l'azione `gabinetto` (`target_tag = &"bagno"`, postazione `gabinetto`): luoghi col tag `bagno` sono le case, l'osteria (latrina, negli orari) e la stalla (latrina di Ottavio). I mobili che il giocatore usa col tasto E sono `world/mobile_uso.gd` (`UsableFixture`: materasso, rubinetto, secchio, gabinetti, latrine, la fontana della piazza), messi da `genera_paese.py` dai `house.mobili` di `arredo_interni.py` / `genera_case.py`: fanno la stessa `NpcAction` degli abitanti (`data/attivita/*.tres`, scritte da `tools/build_npcs.gd` con `player_activities()`), mettendola in `WorldState.player_doing`, e intanto il tempo corre (`SLEEP_SPEED`, `USE_SPEED`). Un mobile nuovo è una voce in `house.mobili`; un'attività nuova del giocatore è una riga in `player_activities()`. Le barre le disegna `ui/needs_hud.gd` (`NeedsHud`, in basso a destra, con gli avvisi).
+
+## Soddisfazione
+
+Dove: `AgentState.satisfaction`, letta anche come `NpcMind.satisfaction`; i bisogni stanno in `AgentState.needs`.
+
+Umore generale, insegue lentamente la media pesata dei bisogni, con penalità per ogni bisogno sotto 20. Controlla gli altri sistemi tramite `satisfaction_factor()` (voglia di raccontare voci) e le condizioni delle frasi. Nuovi sistemi che dipendono dall'umore devono leggere questo valore.
+
+## Acqua
+
+"bere" usa `target_tag = &"acqua"`: va alla fonte APERTA più vicina, preferendo quella di casa (`home_preference`). Fonti: fontanella di casa, fontana pubblica in piazza, bancone dell'osteria (gratis, solo negli orari di apertura).
+
+## Calendario
+
+Giorno 1 = lunedì 1 ottobre, anno di 12 mesi da 30 giorni (`GameTime.weekday()`, `season()`, `date_string()`). Le azioni per giorno usano `WeekdayConsideration` (0 = lunedì).
+
+## Casa
+
+Dove: `sim/household.gd`, `NpcMind.household`, `WorldState.households`.
+
+Dispensa (`uses_pantry` consuma, `restocks_pantry` riempie, `PantryConsideration` per la spesa), luci, porta chiusa a chiave secondo `KeyHabit` (aperta di giorno / sempre chiusa / chiave sotto lo zerbino), `spare_key_spot` = dove sta la chiave di scorta. Le porte vere leggono `door_locked` e `can_open()`. I luoghi hanno `owner_id`: con `target_tag` un NPC usa solo luoghi pubblici o propri (`OwnerFilter.ANY`), `OWN` per il letto, `OTHERS` per le visite.
+
+## Posti a sedere
+
+`world/sedile.gd` (classe `Seat`, gruppo `sedili`, generati da `genera_paese.py` dai `punti["sedili"]` degli edifici e dalle panchine). Un'azione con un'animazione da seduti (`seduto`, `mangiare_seduto`, `scrivere`...) fa andare l'NPC al posto libero più vicino dello stesso luogo (entro 8 m, `Seat.place_id`); `seduto` usa l'animazione `seduto_panca`; senza posti si siede per terra. Mobili nuovi con sedute: aggiungi i loro posti in `punti["sedili"]`.
+
+## Postazioni
+
+Un'azione con `station` (tipo di `Workstation`, `world/postazione.gd`: `cucina`, `dietro_banco`, `carte`, `mungere`, `altare`, `campana`, `zappare`, `spaccare_legna`, `intagliare`, `leggere`, `scrivere`, `lavarsi`, `posta`, `fotografare`) si fa alla postazione libera di quel tipo nel luogo, girati dalla parte giusta; le animazioni da seduti (`NpcSpot.SEATED`) senza postazione cercano un posto a sedere. Lo gestisce `actors/npc/npc_spot.gd` (`NpcSpot`, aiutante di `npc.gd`).
+
+## Interruzioni
+
+Un bisogno sotto 15 interrompe un'azione lunga interrompibile che non lo soddisfa. Dormire non è interrompibile.
+
+## Hobby
+
+Dove: `sim/character/hobby_*.gd`, scheda 10 sezione 5.
+
+I passatempi stanno in `data/hobbies/catalogo.tres` (generato da `tools/build_hobbies.gd`; dopo una modifica rilancialo), ognuno con un'`NpcAction` modello (animazione e luogo che esistono già, `at_home` = a casa di chi lo sceglie, fascia del pomeriggio, soddisfa `divertimento`) e l'affinità con assi, tratti e valori. `NpcMind.from_definition()` chiama `HobbyChooser.give()`: ognuno tiene i `HOBBIES` più affini (sopra `MIN_AFFINITY`, in `mind.hobbies`) e aggiunge le attività che non fa già (stessa animazione = già sua). Un hobby non passa mai sopra un impegno: vale il punteggio normale, non il richiamo dell'agenda. Un passatempo nuovo è una riga nel generatore; se chiede un'animazione nuova, va prima nel generatore del modello.
