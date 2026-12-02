@@ -1,6 +1,6 @@
 # Combattimento
 
-Regole di design già decise e dove sta il codice: rissa, armi, parata e fiato, morte e soccorso, zombie.
+Regole di design già decise e dove sta il codice: rissa, armi, parata e fiato, morte e soccorso, zombie, il Lungo.
 Spostato qui da `CLAUDE.md` (revisione dopo la 0.6). Chi cambia uno di questi sistemi aggiorna questo file nella stessa PR.
 
 ## Rissa
@@ -34,3 +34,24 @@ Dove: scheda 2, C4; la morte degli NPC è permanente, con soccorso.
 Dove: release 0.3.
 
 La zona lontana è `world/zona_zombie.gd` (`ZombieZone`, nodo in `world/test_scene.tscn` nel bosco a nord-ovest, (-110, -190)): mette `count` zombie a terra con un raggio dall'alto, il cartello verso il paese (scritta piccola dentro la tavola, leggibile solo da davanti), e ne rifà uno dopo `respawn_seconds` quando uno sparisce. Lo zombie è `actors/zombie/zombie.gd` (`Zombie extends Character`, scena `zombie.tscn`, gruppo `zombie`): **niente mente**, niente `WorldState.minds` né `agents` (ha un suo `AgentState`), vaga, insegue chi vede (`sight`) o sente sparare (`noise_made` entro `hearing`), morde con `Character.strike()` (arma `data/armi/morso_zombie.tres`, che uccide). I numeri stanno in `data/zombie/zombie.tres` (`ZombieData`, `sim/combat/zombie_data.gd`); quanto incassa per tipo d'arma lo dice `CombatRules.resist_factor()` (letto da `CharacterCombat.take_hit()` tramite `Character.resistance`). `Character.dies_at_once` (niente moribondi) e `Character.blood_fx` (`sangue_zombie` in `PixelFx`). Suoni `zombie_verso_1/2`, `zombie_morso`, `zombie_morte`. **Zombie in paese**: l'evento `zombie_in_paese` (effetto `StoryEffect.ZOMBIE`, notte, paese piatto o vivo) fa emettere a `Director` il segnale `zombie_sent`; `ZombieZone.send_raider()` manda uno scorridore (`Zombie.raider`: segue la navmesh fino alla piazzetta, insegue chi vede, morde solo il giocatore, all'alba torna su e sparisce). Gli abitanti lo vedono in `actors/npc/npc_zombie_flight.gd` (`NpcZombieFlight`, prima del soccorso nel `_think`) → `WorldState.report_zombie_seen()` → `ZombieScare` (`sim/combat/zombie_scare.gd`: vista secondo luce e muri, paura in `reaction_watch["zombie_until"]`, casa in guardia, ricordo pubblico `saw_zombie`, grido sentito entro `SHOUT_RADIUS`). Situazione facoltativa `zombie_visto`.
+
+## Il Lungo
+
+Dove: richiesta dell'utente del 02/12/2026 ("una creatura horror che ti segue da lontano quando vai per i boschi di notte, un misto oscuro di wendigo e skinwalker"). Design originale.
+
+**Com'è.** Alto quasi tre metri, curvo, magrissimo: gambe da bestia col ginocchio in avanti, vita strettissima, costole che si vedono, braccia che arrivano alle ginocchia con dita lunghe. Sulle spalle una gobba di pelo scuro a brandelli, come una pelle presa a qualcuno; la testa è un teschio lungo da cervo con un palco storto e un ramo spezzato. Gli occhi sono l'unica luce: due puntini chiari che si vedono anche da lontano (un quadratino a misura fissa, `GLINT_SIZE`), e gli alberi li coprono. Il modello lo genera `tools/modelli/genera_creatura.py` (`assets/modelli/creature/lungo.glb`, colori `pelle_lungo`, `pelo_lungo`, `palco_lungo`, `orbita`, `osso_lungo` in fondo a `PALETTE_NATURA`) con quattro nodi e il loro perno (`Corpo`, `Testa`, `BraccioS`, `BraccioD`: `save_glb` accetta ora una posizione per nodo), così il gioco gira la testa a scatti e muove appena le braccia.
+
+**Cosa fa.** Non attacca, non si tocca, non si colpisce: è un'apparizione, e la paura viene da come si comporta. Regole pure in `sim/horror/stalker_rules.gd` (`StalkerRules`), stato in `WorldState.stalker` (`StalkerState`: inquietudine 0..1, quante volte l'hai visto e quando, notti in cui ti ha seguito, la notte in cui si è fatto trovare davanti, quante volte ha imitato una voce), corpo in `actors/stalker/stalker.gd` (`Stalker`, nodo `Lungo` in `world/test_scene.tscn`, gruppo `lungo`).
+
+- Esce solo **di notte** (21–5) quando il giocatore è **nel bosco vero**: zona `bassa`/`media`/`alta` di `TerrainZones`, almeno `MIN_TREES` alberi entro `TREE_RADIUS` metri, a più di `VILLAGE_CLEAR` metri dal centro del paese, non dentro un edificio (`StalkerRules.haunts()`).
+- L'**inquietudine** sale di `DREAD_RISE` per ora di gioco nel bosco al buio e scende di `DREAD_FALL` fuori (porta unica `WorldState.stalker_tick()`). Da `APPEAR_FROM` comincia a farsi vedere: ricompare **alle tue spalle**, fuori dallo schermo, accanto a un albero, con un ramo che si spezza (`lungo_ramo`), a una distanza che scende da `WATCH_FAR` a `WATCH_NEAR` col crescere della paura (`watch_distance()`), e ti guarda girando la testa.
+- **Sparisce** se gli vai incontro (sotto `vanish_distance()`), se lo fissi più di `look_limit()` secondi (più a lungo con la paura alta) o se spari: si sente il respiro (`lungo_respiro`). Se non lo guardi per `SHIFT_AFTER` secondi **cambia posto**, più vicino. Poi riposa `rest_seconds()` (meno con la paura alta).
+- Vederlo davvero (sguardo per almeno `SEEN_AFTER` secondi, con la linea di vista libera) passa da `WorldState.report_stalker_seen()`: conta l'avvistamento e alza l'inquietudine.
+- Da `MIMIC_FROM` a volte **chiama con la voce** di un abitante che hai conosciuto (`PlayerKnowledge.has_met`), o con la tua se non conosci nessuno: un avviso a sinistra (`MIMIC_LINES`) e un sussurro (`lungo_sussurro`).
+- Da `FRONT_FROM`, una volta per notte, **si fa trovare davanti** a `FRONT_DISTANCE` metri: appena lo guardi strilla (`lungo_stridio`) e sparisce.
+- Dopo un caricamento ricomincia nascosto: dove si trova non si salva, `StalkerState` sì (sezione `lungo`, ordine 22, in `WorldSave`).
+
+**In paese** (`WorldTalk._woods()`): chi ti parla entro `LUNGO_SEEN_HOURS` ore da quando l'hai visto te lo legge in faccia (`mondo_lungo_visto`); la sera (`LUNGO_WARN_FROM`–`LUNGO_WARN_TO`) ognuno ti avverte una volta sola di non andare per boschi col buio (`mondo_lungo_avviso`, chiave `lungo_avviso` in `told_player`), prima di tutto se ti ha già seguito; chi è riservato (Ottavio) lo dice solo a chi è già stato seguito. Le cinque voci hanno le loro battute in `tools/build_voices.gd`. Il legame con gli zombie è nella storia che raccontano: "quelli su al bosco vecchio, prima di diventare così, li ha chiamati lui". In F3: inquietudine, avvistamenti, notti e se ti sta seguendo adesso.
+
+Foto per controllarlo: `tools/foto/foto_lungo.gd` (autoload per una volta con `override.cfg`, sotto `xvfb-run`). Test: `tests/unit/test_stalker.gd`.
+

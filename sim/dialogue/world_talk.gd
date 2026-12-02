@@ -29,6 +29,8 @@ const LINES := {
 	&"mondo_legame_coppia": "<<Lo sa|Lo sai>> che io e {chi} ci vediamo? Ormai lo sa tutto il paese.",
 	&"mondo_legame_cotta": "Non <<lo dica|dirlo>> in giro, ma {chi}... be'. Mi fa un certo effetto.",
 	&"mondo_niente": "Niente di nuovo. Qui non succede mai niente.",
+	&"mondo_lungo_visto": "<<Ha|Hai>> [[una faccia...|gli occhi di chi non ha dormito.|il bianco negli occhi.]] Stanotte <<era|eri>> nel bosco. L'<<ha|hai>> visto anche <<lei|tu>>, quello lungo. Non <<ci torni|tornarci>>.",
+	&"mondo_lungo_avviso": "Per i boschi, di notte, non <<ci vada|andarci>>. Lassù c'è quello lungo: chiama con la voce dei tuoi. Quelli su al bosco vecchio, prima di diventare così, li ha chiamati lui.",
 }
 ## Sotto questa importanza un fatto non vale la pena di dirlo da solo dopo il saluto.
 const MIN_IMPORTANCE := 10.0
@@ -50,6 +52,12 @@ const CONFIDES_FROM := 25.0
 const HURT_BELOW := 60.0
 const NIGHT_FROM := 23.0
 const NIGHT_TO := 5.0
+## Il Lungo: chi ti incontra entro tante ore da quando l'hai visto te lo legge in faccia;
+## l'avviso di non andare per boschi lo danno una volta sola, la sera.
+const LUNGO_SEEN_HOURS := 16.0
+const LUNGO_WARN_FROM := 17.0
+const LUNGO_WARN_TO := 23.0
+const LUNGO_WARN_KEY := "lungo_avviso"
 
 
 ## Tutti i fatti che `mind` potrebbe dire al giocatore adesso, dal più importante.
@@ -63,6 +71,7 @@ static func collect(mind: NpcMind, ctx: WorldContext, names: Dictionary = {}) ->
 	_player_state(out, mind, ctx)
 	_commitments(out, mind, ctx)
 	_bonds(out, mind, ctx, names)
+	_woods(out, mind, ctx)
 	_sky(out, mind, ctx)
 	var unsaid: Array[TalkFact] = []
 	for f in out:
@@ -222,6 +231,20 @@ static func _bonds(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext, names
 			Bonds.Kind.CRUSH:
 				if mind.regard_for(AgentState.PLAYER_ID) >= CONFIDES_FROM and not CharacterTraits.is_reserved(mind.personality) and not CharacterTraits.masks_feelings(mind.personality):
 					out.append(TalkFact.make(&"legame", 13.0, &"mondo_legame_cotta", "cotta|%s|%d" % [id, slot], {"chi": who}))
+
+
+## Il Lungo (StalkerRules): se l'hai visto da poco te lo leggono in faccia; se no, la
+## sera, ognuno ti avverte una volta sola di non andare per boschi col buio (prima di
+## tutto se ti ha già seguito senza che tu lo vedessi).
+static func _woods(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext) -> void:
+	if ctx.stalker == null:
+		return
+	if StalkerRules.hours_since_seen(ctx.stalker, ctx.total_hours()) <= LUNGO_SEEN_HOURS:
+		out.append(TalkFact.make(&"lungo", 55.0, &"mondo_lungo_visto", "lungo_visto"))
+		return
+	var h := fposmod(ctx.hour, 24.0)
+	if h >= LUNGO_WARN_FROM and h < LUNGO_WARN_TO and not mind.told_player.has(LUNGO_WARN_KEY):
+		out.append(TalkFact.make(&"lungo", 21.0 + (10.0 if ctx.stalker.nights > 0 else 0.0), &"mondo_lungo_avviso", LUNGO_WARN_KEY))
 
 
 ## Il tempo che fa, e l'ora se è notte fonda e l'abitante non è a casa sua.

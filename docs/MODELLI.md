@@ -24,7 +24,7 @@ I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camin
 
 ## Palette
 
-I nomi dei colori sono in `PALETTE` dentro `tools/modelli/lowpoly.py` (per esempio `pietra`, `piode`, `legno_scuro`, `intonaco_rosa`, `verde_scuri`). Per cambiare un colore in **tutti** i modelli basta cambiare il suo valore RGB e rigenerare. Per aggiungerne uno, aggiungilo **in fondo** alla lista, così le caselle esistenti non si spostano. I colori della natura (funghi, fiori, animali) stanno in una lista a parte, `PALETTE_NATURA`, che occupa le caselle da `NATURA_START` (192) in poi: `PALETTE` può crescere fino a 192 colori senza toccarli. Funghi, fiori, frutti e animali li genera `tools/modelli/genera_natura.py`.
+I nomi dei colori sono in `PALETTE` dentro `tools/modelli/lowpoly.py` (per esempio `pietra`, `piode`, `legno_scuro`, `intonaco_rosa`, `verde_scuri`). Per cambiare un colore in **tutti** i modelli basta cambiare il suo valore RGB e rigenerare. Per aggiungerne uno, aggiungilo **in fondo** alla lista, così le caselle esistenti non si spostano. I colori della natura (funghi, fiori, animali) stanno in una lista a parte, `PALETTE_NATURA`, che occupa le caselle da `NATURA_START` (192) in poi: `PALETTE` può crescere fino a 192 colori senza toccarli. Funghi, fiori, frutti e animali li genera `tools/modelli/genera_natura.py`; il Lungo, la creatura del bosco di notte, `tools/modelli/genera_creatura.py` (`assets/modelli/creature/lungo.glb`, con testa e braccia in nodi a parte col loro perno).
 
 L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compress_to=0`) e i modelli usano il filtro "nearest": così i colori restano esatti anche da lontano.
 
