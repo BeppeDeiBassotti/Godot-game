@@ -471,7 +471,7 @@ func _update_label(delta: float) -> void:
 		_say_timer -= delta
 		return
 	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
-	label.text = "%s\n%s" % [mind.display_name, doing]
+	label.text = "%s\n%s" % [shown_name(), doing]
 
 
 ## Come il giocatore: ciò che raccoglie lo tiene in mano, se la mano è libera

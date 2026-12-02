@@ -8,6 +8,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Economia
+- **Non tutti comprano tutto**: un abitante compra solo quello che gli serve: da mangiare e da bere, quello che gli manca per un obiettivo, gli attrezzi delle sue attività (l'accetta a Ernesto, se non ce l'ha già). Il parroco non ti compra più una katana e nessuno un fiore che non usa: "E cosa me ne faccio?". Un attrezzo che ha già non lo ricompra, e per un capriccio non spende più di metà dei soldi che ha in tasca (PR #NUM).
+
+### Interfaccia
+- **"Nuova partita" nel menu di pausa** (Esc), al posto di "Ricomincia da capo": chiede conferma e riparte da zero senza ripassare dal menu iniziale (PR #NUM).
+- **"???" sopra la testa di chi non conosci**: finché un abitante non si è presentato, il suo nome non compare da nessuna parte, nemmeno sopra la testa mentre fa le sue cose o nell'avviso "VISTO" (PR #NUM).
+
 ### Bisogni
 - **Mangiare fa recuperare salute**: ogni cibo ridà salute secondo quanto sazia (una pagnotta circa 15 punti, una scodella di minestra quasi 30), bere un poco. Non rialza chi è moribondo o svenuto: lì serve il soccorso (PR #143).
 
