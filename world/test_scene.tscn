@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="3_player"]
@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://data/npcs/don_livio.tres" id="21_don_livio"]
 [ext_resource type="Resource" path="res://data/npcs/giulia.tres" id="22_giulia"]
 [ext_resource type="Resource" path="res://data/npcs/ottavio.tres" id="23_ottavio"]
+[ext_resource type="Resource" path="res://data/npcs/ines.tres" id="30_ines"]
+[ext_resource type="Resource" path="res://data/npcs/michele.tres" id="31_michele"]
+[ext_resource type="Resource" path="res://data/npcs/gigi.tres" id="32_gigi"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6_debug"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/mela.tscn" id="7_mela"]
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
@@ -78,6 +81,18 @@ definition = ExtResource("20_rosa")
 [node name="DonLivio" parent="." instance=ExtResource("4_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0, 0.1, -3.0)
 definition = ExtResource("21_don_livio")
+
+[node name="Ines" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0.1, 8.8)
+definition = ExtResource("30_ines")
+
+[node name="Michele" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.1, 9.0)
+definition = ExtResource("31_michele")
+
+[node name="Gigi" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0.1, 8.5)
+definition = ExtResource("32_gigi")
 
 [node name="Giulia" parent="." instance=ExtResource("4_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.1, -16.5)

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, stufa, tavolata, tavolo_carte  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, stufa, tavolata, tavolo_carte  # noqa: E402
 from edifici_paese import EDIFICI  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
@@ -436,7 +436,10 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
-	h.punti = arreda_casa(h, extra, col, "casa")
+	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Ernesto e Ines
+	# Michele dorme di sopra, sulla brandina dall'altra parte della stanza (scheda 14)
+	letto(extra, col, -1.4, -0.6, 0.95, 2.75, st.h_ground)
+	h.punti.setdefault("letti_extra", {})["michele"] = (-0.2, st.h_ground, 1.85)
 	cantina_ernesto(h, extra, col)
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
 	post = h.punti.setdefault("postazioni", [])
@@ -460,7 +463,7 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
-	h.punti = arreda_casa(h, extra, col, "casa")
+	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Rosa e Gigi
 	y = st.h_ground + 1.0
 	z = st.depth / 2 + 1.1
 	gerani(extra, -1.9, -0.6, y, z + 0.14)

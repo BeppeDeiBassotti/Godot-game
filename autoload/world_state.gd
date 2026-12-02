@@ -134,6 +134,10 @@ func agent_for(id: StringName) -> AgentState:
 func register_npc(mind: NpcMind) -> void:
 	minds[mind.npc_id] = mind
 	Household.join(mind, households)
+	# il padrone di una casa con più abitanti è quello della serratura, non chi arriva prima
+	var home := mind.household
+	if home != null and locks.definition(home.house_id) != null and home.has_member(locks.definition(home.house_id).owner_id):
+		home.owner_id = locks.definition(home.house_id).owner_id
 	if mind.agent != null:
 		register_agent(mind.agent)
 	npc_places[mind.npc_id] = &""

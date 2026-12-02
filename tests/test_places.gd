@@ -27,6 +27,8 @@ static func village() -> Dictionary:
 		var pos: Array = HOMES[owner]
 		list.append(PlaceInfo.create(StringName("casa_" + owner), pos[0], [&"acqua", &"casa", &"bagno"], 0.0, 24.0, owner))
 		list.append(PlaceInfo.create(StringName("letto_" + owner), pos[1], [&"letto"], 0.0, 24.0, owner))
+	# chi abita con un altro (scheda 14): il suo letto in casa d'altri
+	list.append(PlaceInfo.create(&"letto_michele", Vector3(-13.1, 2.8, 9.4), [&"letto"], 0.0, 24.0, &"michele"))
 	var d := {}
 	for p in list:
 		d[p.id] = p

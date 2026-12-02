@@ -22,6 +22,9 @@ const SHOCK_WEIGHT := -30.0
 const SHOCK_HOURS := 48.0
 ## Punti per il ricordo peggiore di ognuno, appena successo (cala con le ore).
 const SHOCK_POINTS := 10.0
+## Il paese per cui sono tarati i punti: con più abitanti ognuno pesa meno, così la
+## tensione misura com'è il paese e non quanti ci abitano (0.7: da 5 a 14).
+const REFERENCE_PEOPLE := 5
 ## Intenzioni che dividono.
 const SPITEFUL: Array[StringName] = [Intention.TELL_OFF, Intention.BADMOUTH]
 
@@ -70,6 +73,10 @@ static func measure(minds: Dictionary, ctx: WorldContext) -> VillagePulse:
 		p._add("fatti freschi", _shock(mind, now, counted))
 	if not minds.is_empty():
 		p.mood /= float(minds.size())
+		var share := minf(1.0, float(REFERENCE_PEOPLE) / float(minds.size()))
+		p.tension *= share
+		for cause: String in p.causes:
+			p.causes[cause] = float(p.causes[cause]) * share
 	if pairs > 0:
 		p.cohesion = regard_sum / float(pairs)
 	p.tension = minf(p.tension, 100.0)

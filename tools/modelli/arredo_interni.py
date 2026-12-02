@@ -283,10 +283,11 @@ def bancone(m: Mesh, col: Mesh, x0: float, x1: float, z_front: float, z_back_wal
 	m.lathe([(0.0, 0.0), (0.3, 0.0), (0.36, 0.35), (0.3, 0.7), (0.0, 0.7)], 10, "legno", center=(x1 - 0.4, 0.0, z_back_wall + 0.4))
 
 
-def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dict:
+def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double_bed: bool = False) -> dict:
 	"""Arreda il piano terra (e il letto di sopra) di una casa del kit.
 
 	kind: "casa" (completa), "stalla" (stufa e credenza, niente frigo), "rovina" (solo un tavolo).
+	double_bed: letto matrimoniale (1,5 m) per le case di una coppia (scheda 14).
 	Restituisce i punti per i luoghi, in coordinate del modello (x, y, z).
 	"""
 	st = house.st
@@ -337,11 +338,12 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	punti["acqua"] = (sink_x, 0.0, -zi + 1.0)
 	punti["sedili"] = sedili
 	# letto e cassapanca al piano di sopra, contro il muro di fondo
+	bed_w = 1.5 if double_bed else 1.0
 	bx1 = s * xi
-	bx0 = bx1 - s * 1.0
+	bx0 = bx1 - s * bed_w
 	lo, hi = sorted((bx0, bx1))
 	letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, st.h_ground)
-	punti["letto"] = ((lo + hi) / 2 - s * 0.9, st.h_ground, -zi + 1.0)
+	punti["letto"] = ((lo + hi) / 2 - s * (bed_w / 2 + 0.4), st.h_ground, -zi + 1.0)
 	# di sopra, contro il muro laterale dalla parte del letto: il catino per lavarsi
 	wash_z = min(1.1, zi - 0.8)
 	punti.setdefault("postazioni", []).append(catino(extra, col, s * xi, st.h_ground, wash_z, -s))
@@ -353,7 +355,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	# contenitori apribili (nodi a parte, world/contenitore.gd): baule ai piedi del letto,
 	# comodino accanto alla testata, credenza e frigo giù in cucina
 	house.contenitori.append({"kind": "baule", "pos": ((lo + hi) / 2, st.h_ground, -zi + 2.45), "rot": 0.0})
-	house.contenitori.append({"kind": "comodino", "pos": (s * (xi - 1.32), st.h_ground, -zi + 0.22), "rot": 0.0})
+	house.contenitori.append({"kind": "comodino", "pos": (s * (xi - bed_w - 0.32), st.h_ground, -zi + 0.22), "rot": 0.0})
 	if kind == "casa":
 		# con la cantina nel sottoscala il frigo va dall'altra parte del lavello: tra la scala
 		# e il muro di fondo c'è il corridoio per la porta della cantina, che il frigo chiudeva

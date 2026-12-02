@@ -28,6 +28,7 @@ func _mind(id: String) -> NpcMind:
 	m.goals.goals.clear()
 	m.first_goals.clear()
 	m.agenda.entries.clear()
+	_free(m)
 	ctx.npc_places[m.npc_id] = &"piazza"
 	return m
 
@@ -217,7 +218,7 @@ func test_friend_is_regard_and_trust() -> void:
 	rosa.relationship_with(&"giulia").affection = 60.0
 	rosa.relationship_with(&"giulia").trust = 40.0
 	assert_eq(Bonds.kind(rosa, &"giulia"), Bonds.Kind.FRIEND)
-	assert_true(Bonds.lines(rosa, {&"giulia": "Giulia"})[0].contains("amico di Giulia"))
+	assert_true(Bonds.lines(rosa, {&"giulia": "Giulia"}).has("amico di Giulia"))
 
 
 func test_a_couple_is_told_to_the_player_and_a_crush_only_in_confidence() -> void:
@@ -229,3 +230,14 @@ func test_a_couple_is_told_to_the_player_and_a_crush_only_in_confidence() -> voi
 	giulia.relationship_with(AgentState.PLAYER_ID).adjust_lasting(60.0, 0.0)
 	giulia.relationship_with(AgentState.PLAYER_ID).affection = 50.0
 	assert_true(WorldTalk.collect(giulia, ctx).any(func(f: TalkFact) -> bool: return f.situation == &"mondo_legame_cotta"), "a chi stima sì")
+
+
+## Qui si provano i legami tra persone libere: niente famiglia né coppie di partenza
+## (Rosa e Gigi, Ernesto e Ines: scheda 14).
+func _free(m: NpcMind) -> void:
+	m.family.clear()
+	for id: StringName in m.relationships:
+		var rel: Relationship = m.relationships[id]
+		if rel.has_tag(Bonds.TAG_COUPLE):
+			rel.tags.erase(Bonds.TAG_COUPLE)
+			rel.attraction = 0.0

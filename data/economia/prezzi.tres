@@ -65,7 +65,10 @@ not_for_sale_tags = Array[StringName]([&"ricordo", &"carta", &"chiave", &"trofeo
 purses = {
 &"don_livio": 40,
 &"ernesto": 60,
+&"gigi": 90,
 &"giulia": 120,
+&"ines": 80,
+&"michele": 30,
 &"ottavio": 80,
 &"rosa": 150
 }
@@ -91,6 +94,13 @@ wages = {
 &"ernesto": {
 &"intagliare": 2,
 &"legna": 3
+},
+&"gigi": {
+&"banco": 1,
+&"cantina": 1
+},
+&"ines": {
+&"rammendare": 4
 },
 &"giulia": {
 &"lavoro_remoto": 6

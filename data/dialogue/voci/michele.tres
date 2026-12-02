@@ -1,0 +1,1185 @@
+[gd_resource type="Resource" script_class="VoiceProfile" format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_lj18a"]
+[ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_t1yjj"]
+[ext_resource type="Script" path="res://sim/dialogue/voice_profile.gd" id="3_n51ll"]
+
+[sub_resource type="Resource" id="Resource_6jwa5"]
+script = ExtResource("1_lj18a")
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ypihj"]
+script = ExtResource("1_lj18a")
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_02cap"]
+script = ExtResource("1_lj18a")
+text = "Ciao."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6oycw"]
+script = ExtResource("1_lj18a")
+text = "..."
+npc_id = &"michele"
+from_hour = 21.0
+to_hour = 5.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kax4a"]
+script = ExtResource("1_lj18a")
+text = "Mh. Non dirlo alla mamma."
+npc_id = &"michele"
+from_hour = 21.0
+to_hour = 5.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jickg"]
+script = ExtResource("1_lj18a")
+text = "Ciao."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0b3hj"]
+script = ExtResource("1_lj18a")
+text = "Sei tornato."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jhvrv"]
+script = ExtResource("1_lj18a")
+text = "..."
+npc_id = &"michele"
+max_affection = -15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0e20p"]
+script = ExtResource("1_lj18a")
+text = "Vai via."
+npc_id = &"michele"
+max_affection = -15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7pijn"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_138a2"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xdyl2"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mgml0"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "(alza le spalle)"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eofci"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Il larice grande conta le capre."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oycg6"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Di notte il torrente parla più piano."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ii8mo"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Le civette non dormono. Neanch'io."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wpkrd"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Nel bosco c'è un posto dove la nebbia non entra."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d6yvm"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Il papà ha paura della miniera. Io no."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_inxub"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Le stelle si spostano. Io le conto lo stesso."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q1srf"]
+script = ExtResource("1_lj18a")
+situation = &"chiacchiera"
+text = "Se metti l'orecchio sul larice senti l'acqua che sale."
+npc_id = &"michele"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_as4oj"]
+script = ExtResource("1_lj18a")
+situation = &"lamentela"
+text = "Fame."
+npc_id = &"michele"
+need_id = &"fame"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lq1dp"]
+script = ExtResource("1_lj18a")
+situation = &"lamentela"
+text = "Sete."
+npc_id = &"michele"
+need_id = &"sete"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wdxfd"]
+script = ExtResource("1_lj18a")
+situation = &"lamentela"
+text = "Sonno."
+npc_id = &"michele"
+need_id = &"energia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tbxvf"]
+script = ExtResource("1_lj18a")
+situation = &"lamentela"
+text = "Dov'è la mamma?"
+npc_id = &"michele"
+need_id = &"socialita"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kaeep"]
+script = ExtResource("1_lj18a")
+situation = &"lamentela"
+text = "Mh. Noia."
+npc_id = &"michele"
+need_id = &"divertimento"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_igyf2"]
+script = ExtResource("1_lj18a")
+situation = &"occupato"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a4iul"]
+script = ExtResource("1_lj18a")
+situation = &"occupato"
+text = "Dopo."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c878g"]
+script = ExtResource("1_lj18a")
+situation = &"come_va"
+text = "Bene."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6cfkq"]
+script = ExtResource("1_lj18a")
+situation = &"come_va"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fxv76"]
+script = ExtResource("1_lj18a")
+situation = &"come_va"
+text = "..."
+npc_id = &"michele"
+max_satisfaction = 35.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8p3hd"]
+script = ExtResource("1_lj18a")
+situation = &"come_va"
+text = "Male."
+npc_id = &"michele"
+max_satisfaction = 35.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_512r0"]
+script = ExtResource("1_lj18a")
+situation = &"cosa_fai"
+text = "Niente."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w8j3c"]
+script = ExtResource("1_lj18a")
+situation = &"cosa_fai"
+text = "Guardo."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bkcsd"]
+script = ExtResource("1_lj18a")
+situation = &"voce"
+text = "Dicono che {voce}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gxy6m"]
+script = ExtResource("1_lj18a")
+situation = &"voce"
+text = "Ho sentito: {voce}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cnxo0"]
+script = ExtResource("1_lj18a")
+situation = &"niente_voci"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0vqn5"]
+script = ExtResource("1_lj18a")
+situation = &"niente_voci"
+text = "Non so niente."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xwtkq"]
+script = ExtResource("1_lj18a")
+situation = &"confidenza"
+text = "Va bene. Chiedi."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8l6ii"]
+script = ExtResource("1_lj18a")
+situation = &"confidenza"
+text = "Mh. Tu sì."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b647s"]
+script = ExtResource("1_lj18a")
+situation = &"offeso"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1dd4h"]
+script = ExtResource("1_lj18a")
+situation = &"offeso"
+text = "Lo dico al papà."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cdiva"]
+script = ExtResource("1_lj18a")
+situation = &"congedo"
+text = "Ciao."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_njvk0"]
+script = ExtResource("1_lj18a")
+situation = &"congedo"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eoyln"]
+script = ExtResource("1_lj18a")
+situation = &"congedo"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y1ul2"]
+script = ExtResource("1_lj18a")
+situation = &"rifiuto"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e2nrb"]
+script = ExtResource("1_lj18a")
+situation = &"rifiuto"
+text = "Non te lo dico."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8ws0i"]
+script = ExtResource("1_lj18a")
+situation = &"opinione_se_stesso"
+text = "Io sono io."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2ouvs"]
+script = ExtResource("1_lj18a")
+situation = &"opinione"
+text = "Il papà intaglia le capre. Sono belle."
+npc_id = &"michele"
+about_id = &"ernesto"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nb6t5"]
+script = ExtResource("1_lj18a")
+situation = &"opinione"
+text = "La mamma sa tutto. Non lo dice."
+npc_id = &"michele"
+about_id = &"ines"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dgbeu"]
+script = ExtResource("1_lj18a")
+situation = &"opinione"
+text = "Ottavio ascolta le capre. Io ascolto il bosco."
+npc_id = &"michele"
+about_id = &"ottavio"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ob354"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_notte"
+text = "Adesso è il momento bello."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_svcsy"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_nebbia"
+text = "Mi piace la nebbia."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kwpcr"]
+script = ExtResource("1_lj18a")
+situation = &"rissa_fuga"
+text = "Mamma!"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_he35r"]
+script = ExtResource("1_lj18a")
+situation = &"rissa_fuga"
+text = "Papà!"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5w3ix"]
+script = ExtResource("1_lj18a")
+situation = &"furto_fuga"
+text = "...!"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5d3xw"]
+script = ExtResource("1_lj18a")
+situation = &"intruso"
+text = "Non è casa tua."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o8ic8"]
+script = ExtResource("1_lj18a")
+situation = &"porta_chiede"
+text = "Chi è?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jsclt"]
+script = ExtResource("1_lj18a")
+situation = &"porta_rifiuta"
+text = "No. Il papà non vuole."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ngncf"]
+script = ExtResource("1_lj18a")
+situation = &"tra_saluto"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mydtb"]
+script = ExtResource("1_lj18a")
+situation = &"tra_congedo"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w0m7a"]
+script = ExtResource("1_lj18a")
+situation = &"passa_saluto"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2mphq"]
+script = ExtResource("1_lj18a")
+situation = &"passa_saluto"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dkwrt"]
+script = ExtResource("1_lj18a")
+situation = &"passa_notte"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v3vj5"]
+script = ExtResource("1_lj18a")
+situation = &"passa_notte"
+text = "Shh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rugt3"]
+script = ExtResource("1_lj18a")
+situation = &"flirt_bambino"
+text = "...?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tqply"]
+script = ExtResource("1_lj18a")
+situation = &"flirt_bambino"
+text = "Non ho capito. Vado."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bmhyc"]
+script = ExtResource("1_lj18a")
+situation = &"presentazione"
+text = "Michele."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_drrmb"]
+script = ExtResource("1_lj18a")
+situation = &"presentazione_no"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aepuh"]
+script = ExtResource("1_lj18a")
+situation = &"chiedi_nome"
+text = "Tu?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qynte"]
+script = ExtResource("1_lj18a")
+situation = &"chiedi_nome_sentito"
+text = "Sei {sentito}?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4b5ls"]
+script = ExtResource("1_lj18a")
+situation = &"chiedi_nome_dopo"
+text = "Come ti chiami?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hrijb"]
+script = ExtResource("1_lj18a")
+situation = &"nome_ricevuto"
+text = "{tuo_nome}. Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_510k3"]
+script = ExtResource("1_lj18a")
+situation = &"nome_ricevuto_sentito"
+text = "Lo sapevo."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n1ocg"]
+script = ExtResource("1_lj18a")
+situation = &"nome_diverso_subito"
+text = "Dicono {sentito}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4r6gq"]
+script = ExtResource("1_lj18a")
+situation = &"nome_non_capito"
+text = "Eh?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a2dsi"]
+script = ExtResource("1_lj18a")
+situation = &"nome_rifiuto"
+text = "Va bene."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lsy5p"]
+script = ExtResource("1_lj18a")
+situation = &"saluto_nome"
+text = "Ciao, {tuo_nome}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_deiyb"]
+script = ExtResource("1_lj18a")
+situation = &"saluto_nome_dubbio"
+text = "{tuo_nome}. Forse."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qa2vs"]
+script = ExtResource("1_lj18a")
+situation = &"nome_cambiato"
+text = "Hai detto una bugia."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fefel"]
+script = ExtResource("1_lj18a")
+situation = &"passa_saluto_nome"
+text = "{tuo_nome}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_myma8"]
+script = ExtResource("1_lj18a")
+situation = &"scritto_non_capisce"
+text = "Mh?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8xs21"]
+script = ExtResource("1_lj18a")
+situation = &"scritto_non_capisce"
+text = "Non capisco."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k6k2u"]
+script = ExtResource("1_lj18a")
+situation = &"gia_detto"
+text = "Già detto."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n5357"]
+script = ExtResource("1_lj18a")
+situation = &"cambia_discorso"
+text = "Guarda. Un picchio."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6461x"]
+script = ExtResource("1_lj18a")
+situation = &"cambia_discorso"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tyxfe"]
+script = ExtResource("1_lj18a")
+situation = &"insistenza"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ufbd7"]
+script = ExtResource("1_lj18a")
+situation = &"basta"
+text = "Basta."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b62rg"]
+script = ExtResource("1_lj18a")
+situation = &"basta"
+text = "Vado."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oyx1l"]
+script = ExtResource("1_lj18a")
+situation = &"voce_nuova"
+text = "Mh. Non lo sapevo."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xrnqs"]
+script = ExtResource("1_lj18a")
+situation = &"voce_gia_nota"
+text = "Lo so."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_otukp"]
+script = ExtResource("1_lj18a")
+situation = &"non_ci_credo"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gpdud"]
+script = ExtResource("1_lj18a")
+situation = &"voce_falsa_su_di_me"
+text = "Non è vero."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nr8cg"]
+script = ExtResource("1_lj18a")
+situation = &"voce_vera_su_di_me"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c4d0e"]
+script = ExtResource("1_lj18a")
+situation = &"voce_vera_su_di_me"
+text = "Chi te l'ha detto?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_f4kwv"]
+script = ExtResource("1_lj18a")
+situation = &"opinione"
+text = "{persona}. Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5d1ef"]
+script = ExtResource("1_lj18a")
+situation = &"opinione"
+text = "Non so."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v0tck"]
+script = ExtResource("1_lj18a")
+situation = &"opinione_rifiuto"
+text = "Non so."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8aobx"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_arma_addosso"
+text = "{arma}. Fa paura."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_filk2"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_arma_addosso"
+text = "{arma}..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_anpn4"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_attrezzo"
+text = "{arma}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oayqd"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_impegno_ora"
+text = "Devo andare."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2fga2"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_impegno"
+text = "Alle {ora}. {impegno}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lcolq"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_evento"
+text = "{voce}. Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nip4t"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_ricordo_bene"
+text = "Mi ricordo che {motivo}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aujca"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_ricordo_male"
+text = "Mi ricordo che {motivo}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jw31p"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_ferito"
+text = "Sangue."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lrevh"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_ferito"
+text = "Ti fa male?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_22vf6"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_malato"
+text = "Sei verde."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v7r35"]
+script = ExtResource("1_lj18a")
+situation = &"mondo_niente"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sp5mk"]
+script = ExtResource("1_lj18a")
+situation = &"intento_grazie"
+text = "Grazie. Mi ricordo che {motivo}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_42hbs"]
+script = ExtResource("1_lj18a")
+situation = &"intento_chiama"
+text = "Ehi."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xropm"]
+script = ExtResource("1_lj18a")
+situation = &"scuse_accettate"
+text = "Va bene."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kyveo"]
+script = ExtResource("1_lj18a")
+situation = &"scuse_fredde"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b00hq"]
+script = ExtResource("1_lj18a")
+situation = &"porta_ostile"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fffd1"]
+script = ExtResource("1_lj18a")
+situation = &"porta_entra"
+text = "Entra. Piano."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ea7u4"]
+script = ExtResource("1_lj18a")
+situation = &"furto_sospetto"
+text = "Ti ho visto."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ob3w6"]
+script = ExtResource("1_lj18a")
+situation = &"furto_avvertimento"
+text = "È mio. Ridammelo."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w74r1"]
+script = ExtResource("1_lj18a")
+situation = &"furto_ostile"
+text = "Ladro."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pxw57"]
+script = ExtResource("1_lj18a")
+situation = &"furto_ostile"
+text = "Lo dico al papà."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tukak"]
+script = ExtResource("1_lj18a")
+situation = &"rissa_a_terra"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6ga4r"]
+script = ExtResource("1_lj18a")
+situation = &"tra_saluto_amico"
+text = "{chi}. Ciao."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2hkru"]
+script = ExtResource("1_lj18a")
+situation = &"tra_saluto_rancore"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0jxyc"]
+script = ExtResource("1_lj18a")
+situation = &"tra_grazie_risposta"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vv2do"]
+script = ExtResource("1_lj18a")
+situation = &"tra_voce_crede"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ebhq1"]
+script = ExtResource("1_lj18a")
+situation = &"tra_voce_dubbio"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_68hml"]
+script = ExtResource("1_lj18a")
+situation = &"tra_impegno"
+text = "Dopo, {chi}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_60l6q"]
+script = ExtResource("1_lj18a")
+situation = &"tra_tempo_nebbia"
+text = "Nebbia. Bella."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2bp87"]
+script = ExtResource("1_lj18a")
+situation = &"tra_tempo_sereno"
+text = "Sole."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cht6t"]
+script = ExtResource("1_lj18a")
+situation = &"tra_invito_no"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_45d4p"]
+script = ExtResource("1_lj18a")
+situation = &"tra_pace_risposta"
+text = "Mh. Va bene."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_plm65"]
+script = ExtResource("1_lj18a")
+situation = &"tra_sfuriata_risposta"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jikdg"]
+script = ExtResource("1_lj18a")
+situation = &"tono_scherzo_bene"
+text = "(sorride, appena)"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tl6j5"]
+script = ExtResource("1_lj18a")
+situation = &"tono_scherzo_male"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5taxv"]
+script = ExtResource("1_lj18a")
+situation = &"tono_gentile_bene"
+text = "Mh. Grazie."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5u817"]
+script = ExtResource("1_lj18a")
+situation = &"tono_gentile_male"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aaax4"]
+script = ExtResource("1_lj18a")
+situation = &"tono_diretto_bene"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3skw0"]
+script = ExtResource("1_lj18a")
+situation = &"tono_diretto_male"
+text = "(abbassa gli occhi)"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_537md"]
+script = ExtResource("1_lj18a")
+situation = &"fine_impegno"
+text = "Devo andare."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aitwq"]
+script = ExtResource("1_lj18a")
+situation = &"fine_bisogno"
+text = "Vado. {bisogno}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ckblp"]
+script = ExtResource("1_lj18a")
+situation = &"fine_stanco"
+text = "Basta parlare."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xvpr8"]
+script = ExtResource("1_lj18a")
+situation = &"passa_amico"
+text = "Ciao."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dnuiu"]
+script = ExtResource("1_lj18a")
+situation = &"passa_amico"
+text = "Ehi."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pawvm"]
+script = ExtResource("1_lj18a")
+situation = &"passa_rancore"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x0q20"]
+script = ExtResource("1_lj18a")
+situation = &"passa_corsa"
+text = "Corri."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8vktw"]
+script = ExtResource("1_lj18a")
+situation = &"passa_accovacciato"
+text = "Anch'io mi nascondo."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pk2bw"]
+script = ExtResource("1_lj18a")
+situation = &"passa_accovacciato"
+text = "Cerchi i funghi?"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tqbfh"]
+script = ExtResource("1_lj18a")
+situation = &"minaccia_paura"
+text = "...!"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7plfq"]
+script = ExtResource("1_lj18a")
+situation = &"minaccia_paura"
+text = "Mamma!"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_11q1d"]
+script = ExtResource("1_lj18a")
+situation = &"minaccia_fredda"
+text = "Vai via."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1ke5w"]
+script = ExtResource("1_lj18a")
+situation = &"minaccia_sfida"
+text = "Non ho paura."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vyb17"]
+script = ExtResource("1_lj18a")
+situation = &"calma_bene"
+text = "Mh."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ml0vv"]
+script = ExtResource("1_lj18a")
+situation = &"calma_male"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s2e3d"]
+script = ExtResource("1_lj18a")
+situation = &"calma_niente"
+text = "Sono calmo."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_smc86"]
+script = ExtResource("1_lj18a")
+situation = &"accusa_offeso"
+text = "Non sono stato io."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q8buq"]
+script = ExtResource("1_lj18a")
+situation = &"accusa_nega"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_11x7t"]
+script = ExtResource("1_lj18a")
+situation = &"parolaccia_offeso"
+text = "Brutta parola."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c01ea"]
+script = ExtResource("1_lj18a")
+situation = &"parolaccia_ride"
+text = "(ride, piano)"
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_13vc5"]
+script = ExtResource("1_lj18a")
+situation = &"parolaccia_basta"
+text = "Lo dico alla mamma."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2fg51"]
+script = ExtResource("1_lj18a")
+situation = &"chiedi_vero_tace"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m3fkv"]
+script = ExtResource("1_lj18a")
+situation = &"chiedi_vero_nega"
+text = "No."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l2o1c"]
+script = ExtResource("1_lj18a")
+situation = &"obiettivo"
+text = "{obiettivo}. Adesso: {passo}."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wfq64"]
+script = ExtResource("1_lj18a")
+situation = &"scopo_vita"
+text = "..."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hf8u2"]
+script = ExtResource("1_lj18a")
+situation = &"scopo_vita_no"
+text = "Non lo so."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v8wpj"]
+script = ExtResource("1_lj18a")
+situation = &"passa_amico_nome"
+text = "{tuo_nome}. Ciao."
+npc_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hkepc"]
+script = ExtResource("2_t1yjj")
+lines = Array[ExtResource("1_lj18a")]([SubResource("Resource_6jwa5"), SubResource("Resource_ypihj"), SubResource("Resource_02cap"), SubResource("Resource_6oycw"), SubResource("Resource_kax4a"), SubResource("Resource_jickg"), SubResource("Resource_0b3hj"), SubResource("Resource_jhvrv"), SubResource("Resource_0e20p"), SubResource("Resource_7pijn"), SubResource("Resource_138a2"), SubResource("Resource_xdyl2"), SubResource("Resource_mgml0"), SubResource("Resource_eofci"), SubResource("Resource_oycg6"), SubResource("Resource_ii8mo"), SubResource("Resource_wpkrd"), SubResource("Resource_d6yvm"), SubResource("Resource_inxub"), SubResource("Resource_q1srf"), SubResource("Resource_as4oj"), SubResource("Resource_lq1dp"), SubResource("Resource_wdxfd"), SubResource("Resource_tbxvf"), SubResource("Resource_kaeep"), SubResource("Resource_igyf2"), SubResource("Resource_a4iul"), SubResource("Resource_c878g"), SubResource("Resource_6cfkq"), SubResource("Resource_fxv76"), SubResource("Resource_8p3hd"), SubResource("Resource_512r0"), SubResource("Resource_w8j3c"), SubResource("Resource_bkcsd"), SubResource("Resource_gxy6m"), SubResource("Resource_cnxo0"), SubResource("Resource_0vqn5"), SubResource("Resource_xwtkq"), SubResource("Resource_8l6ii"), SubResource("Resource_b647s"), SubResource("Resource_1dd4h"), SubResource("Resource_cdiva"), SubResource("Resource_njvk0"), SubResource("Resource_eoyln"), SubResource("Resource_y1ul2"), SubResource("Resource_e2nrb"), SubResource("Resource_8ws0i"), SubResource("Resource_2ouvs"), SubResource("Resource_nb6t5"), SubResource("Resource_dgbeu"), SubResource("Resource_ob354"), SubResource("Resource_svcsy"), SubResource("Resource_kwpcr"), SubResource("Resource_he35r"), SubResource("Resource_5w3ix"), SubResource("Resource_5d3xw"), SubResource("Resource_o8ic8"), SubResource("Resource_jsclt"), SubResource("Resource_ngncf"), SubResource("Resource_mydtb"), SubResource("Resource_w0m7a"), SubResource("Resource_2mphq"), SubResource("Resource_dkwrt"), SubResource("Resource_v3vj5"), SubResource("Resource_rugt3"), SubResource("Resource_tqply"), SubResource("Resource_bmhyc"), SubResource("Resource_drrmb"), SubResource("Resource_aepuh"), SubResource("Resource_qynte"), SubResource("Resource_4b5ls"), SubResource("Resource_hrijb"), SubResource("Resource_510k3"), SubResource("Resource_n1ocg"), SubResource("Resource_4r6gq"), SubResource("Resource_a2dsi"), SubResource("Resource_lsy5p"), SubResource("Resource_deiyb"), SubResource("Resource_qa2vs"), SubResource("Resource_fefel"), SubResource("Resource_myma8"), SubResource("Resource_8xs21"), SubResource("Resource_k6k2u"), SubResource("Resource_n5357"), SubResource("Resource_6461x"), SubResource("Resource_tyxfe"), SubResource("Resource_ufbd7"), SubResource("Resource_b62rg"), SubResource("Resource_oyx1l"), SubResource("Resource_xrnqs"), SubResource("Resource_otukp"), SubResource("Resource_gpdud"), SubResource("Resource_nr8cg"), SubResource("Resource_c4d0e"), SubResource("Resource_f4kwv"), SubResource("Resource_5d1ef"), SubResource("Resource_v0tck"), SubResource("Resource_8aobx"), SubResource("Resource_filk2"), SubResource("Resource_anpn4"), SubResource("Resource_oayqd"), SubResource("Resource_2fga2"), SubResource("Resource_lcolq"), SubResource("Resource_nip4t"), SubResource("Resource_aujca"), SubResource("Resource_jw31p"), SubResource("Resource_lrevh"), SubResource("Resource_22vf6"), SubResource("Resource_v7r35"), SubResource("Resource_sp5mk"), SubResource("Resource_42hbs"), SubResource("Resource_xropm"), SubResource("Resource_kyveo"), SubResource("Resource_b00hq"), SubResource("Resource_fffd1"), SubResource("Resource_ea7u4"), SubResource("Resource_ob3w6"), SubResource("Resource_w74r1"), SubResource("Resource_pxw57"), SubResource("Resource_tukak"), SubResource("Resource_6ga4r"), SubResource("Resource_2hkru"), SubResource("Resource_0jxyc"), SubResource("Resource_vv2do"), SubResource("Resource_ebhq1"), SubResource("Resource_68hml"), SubResource("Resource_60l6q"), SubResource("Resource_2bp87"), SubResource("Resource_cht6t"), SubResource("Resource_45d4p"), SubResource("Resource_plm65"), SubResource("Resource_jikdg"), SubResource("Resource_tl6j5"), SubResource("Resource_5taxv"), SubResource("Resource_5u817"), SubResource("Resource_aaax4"), SubResource("Resource_3skw0"), SubResource("Resource_537md"), SubResource("Resource_aitwq"), SubResource("Resource_ckblp"), SubResource("Resource_xvpr8"), SubResource("Resource_dnuiu"), SubResource("Resource_pawvm"), SubResource("Resource_x0q20"), SubResource("Resource_8vktw"), SubResource("Resource_pk2bw"), SubResource("Resource_tqbfh"), SubResource("Resource_7plfq"), SubResource("Resource_11q1d"), SubResource("Resource_1ke5w"), SubResource("Resource_vyb17"), SubResource("Resource_ml0vv"), SubResource("Resource_s2e3d"), SubResource("Resource_smc86"), SubResource("Resource_q8buq"), SubResource("Resource_11x7t"), SubResource("Resource_c01ea"), SubResource("Resource_13vc5"), SubResource("Resource_2fg51"), SubResource("Resource_m3fkv"), SubResource("Resource_l2o1c"), SubResource("Resource_wfq64"), SubResource("Resource_hf8u2"), SubResource("Resource_v8wpj")])
+
+[resource]
+script = ExtResource("3_n51ll")
+npc_id = &"michele"
+tu_from_rapport = 0.0
+cut_chance = 1.0
+greeting = "Mh"
+notes = "Bambino quasi muto. 'Mh.', 'No.', spallucce. Con chi stima, una frase sola, strana e precisa. Non spiega mai il bosco di notte."
+book = SubResource("Resource_hkepc")

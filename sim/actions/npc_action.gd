@@ -105,7 +105,8 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 		var mine := ctx.lives_at(mind.npc_id, p)  # suo o di chi abita con lui
 		if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and not mine:
 			continue
-		if owner_filter == OwnerFilter.OWN and not mine:
+		# OWN (il letto): il suo, o quello di chi sta con lui; non quello del figlio
+		if owner_filter == OwnerFilter.OWN and p.owner_id != mind.npc_id and not (mind.family.get(p.owner_id, &"") in Childhood.SPOUSES):
 			continue
 		if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or mine):
 			continue
