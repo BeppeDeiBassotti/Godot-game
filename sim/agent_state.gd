@@ -192,3 +192,60 @@ func _on_inventory_changed() -> void:
 		if item != null and not inventory.has(item):
 			_hands[slot] = null
 			equipment_changed.emit(slot, null)
+
+
+## Per il salvataggio: inventario, mani, barra rapida, bisogni, umore e salute.
+## Un bisogno si salva intero, così chi non ne aveva (il giocatore) li ritrova.
+func to_dict() -> Dictionary:
+	var hands := {}
+	for slot: StringName in _hands:
+		var item: ItemInstance = _hands[slot]
+		hands[String(slot)] = item.uid if item != null else 0
+	var need_rows := {}
+	for n: Need in needs.values():
+		need_rows[String(n.id)] = {"value": n.value, "decay_per_hour": n.decay_per_hour,
+			"personality_axis": String(n.personality_axis), "weight": n.weight}
+	return {"inventory": inventory.to_dict(), "hands": hands, "hotbar": hotbar.to_dict(),
+		"needs": need_rows, "satisfaction": satisfaction, "mood_bonus": mood_bonus,
+		"accidents": accidents, "money": money, "condition": condition.to_dict()}
+
+
+func load_dict(d: Dictionary) -> void:
+	inventory.load_dict(d.get("inventory", {}))
+	_last_back = inventory.capacity_item
+	var hands: Dictionary = d.get("hands", {})
+	for slot: StringName in _hands.keys():
+		_hands[slot] = _item_with_uid(int(hands.get(String(slot), 0)))
+	hotbar.load_dict(d.get("hotbar", {}))
+	var rows: Dictionary = d.get("needs", {})
+	for key: Variant in rows:
+		var need_id := StringName(key)
+		var row: Dictionary = rows[key]
+		var n: Need = needs.get(need_id)
+		if n == null:
+			n = Need.new()
+			n.id = need_id
+			n.decay_per_hour = float(row.get("decay_per_hour", n.decay_per_hour))
+			n.personality_axis = StringName(row.get("personality_axis", ""))
+			n.weight = float(row.get("weight", n.weight))
+			needs[need_id] = n
+		n.value = float(row.get("value", n.value))
+	satisfaction = float(d.get("satisfaction", satisfaction))
+	mood_bonus = float(d.get("mood_bonus", 0.0))
+	accidents = int(d.get("accidents", 0))
+	if d.has("money"):
+		money = int(d["money"])
+		money_changed.emit(money)
+	if d.has("condition"):
+		condition = AgentCondition.from_dict(d["condition"])
+	for slot in SLOTS:
+		equipment_changed.emit(slot, equipped_in(slot))
+
+
+func _item_with_uid(uid: int) -> ItemInstance:
+	if uid == 0:
+		return null
+	for item in inventory.items:
+		if item.uid == uid:
+			return item
+	return null
