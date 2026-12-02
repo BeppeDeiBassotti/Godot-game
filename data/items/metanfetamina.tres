@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"metanfetamina"
+display_name = "Bustina di metanfetamina"
+description = "Cristalli azzurrini in una bustina. Velocissimi, e ti mangiano vivo."
+weight = 0.01
+scene_path = "res://assets/oggetti/metanfetamina.tscn"
+tags = Array[StringName]([&"sostanza", &"droga", &"da_tirare"])

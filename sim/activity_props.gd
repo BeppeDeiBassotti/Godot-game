@@ -28,6 +28,7 @@ const BY_ANIMATION := {
 	&"mangiare": &"panino",
 	&"bere_seduto": &"bicchiere",
 	&"mungere": &"secchio",
+	&"fumare": &"sigaretta",  # la pipa o la canna le sceglie l'azione con NpcAction.prop
 }
 
 ## Le animazioni che si fanno a mani vuote, per scelta: niente oggetto e va bene così.

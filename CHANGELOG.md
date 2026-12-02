@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Sostanze
+- **Alcol, tabacco e droghe** (scheda 16): grappa clandestina (tre nel baule di Ernesto: alla seconda la **visuale si rovescia** e la vista ondeggia; anche il vino conta), sigarette (nel comodino di Giulia), pipa e trinciato (da Ottavio: senza pipa non si fuma), canne e cime di canapa (**metà velocità e tutto verde**, e viene una fame...), cocaina (**velocità doppia**, colori duri) e metanfetamina (**velocità tripla**, toglie salute, e nel dialogo **le parole escono storpiate** e le scelte partono storte; quattro dosi uccidono). Valgono anche per gli abitanti. Chi ti vede ubriaco o fatto se lo ricorda e lo racconta, secondo la sua moralità: Don Livio con uno strafatto non ci parla, chi fuma la stessa roba non ti giudica. Animazione "fumare", pianta di canapa in vaso che fa ricrescere le cime. Le abitudini di Ernesto, Ottavio, Giulia, Tóni, dell'appuntato e il tossico arrivano con i nuovi abitanti (PR #N).
+
 ### Dialoghi
 - **Il tuo nome lo scegli tu, a ognuno**: dopo la presentazione l'abitante ti chiede come ti chiami, scrivi il nome che vuoi (o non lo dici) e da lì ti chiama così, nel dialogo e quando gli passi vicino. Puoi dare a ognuno un nome diverso, ma il paese chiacchiera: chi si ritrova con due nomi se ne accorge, si insospettisce, lo racconta in giro ("Luigi? A me ha detto Marco!") e la volta dopo te ne chiede conto. Confermare, ammettere, "è un soprannome" o "non sono affari tuoi" hanno ognuno il suo seguito, e chi non ti crede parla di te come di "quello che si fa chiamare Marco". Si vede in F3 e nel taccuino, e si salva (PR #135).
 

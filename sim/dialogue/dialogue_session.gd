@@ -158,6 +158,11 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
 		if armed != "":
 			s.npc_line = armed
+		else:
+			# ubriaco o fatto: lo si vede prima di tutto il resto (SubstanceSight, scheda 16)
+			var high := SubstanceSight.opening(s, ctx, rng)
+			if high != "":
+				s.npc_line = "%s %s" % [s.npc_line, high]
 		# poi una cosa d'altri che ha addosso: finché non risponde non si parla d'altro
 		var asks := ChallengeTalk.opening(s, ctx, rng) if not s.over else ""
 		if asks != "":

@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
+[ext_resource type="Resource" path="res://data/items/cime_canapa.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/cime_canapa.glb" id="3_mod"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
+size = Vector3(0.0600, 0.1332, 0.0398)
+
+[node name="CimeCanapa" type="RigidBody3D"]
+mass = 0.03
+continuous_cd = true
+script = ExtResource("1_ogg")
+definition = ExtResource("2_def")
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0010, 0.0066, 0.0008)
+shape = SubResource("BoxShape3D_ogg")
+
+[node name="Modello" parent="." instance=ExtResource("3_mod")]

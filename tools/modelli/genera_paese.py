@@ -246,7 +246,8 @@ CONTENUTI = {
 		"frigo": ["patata", "patata", "cipolla", "cavolo"],
 		"credenza": ["coltello", "lettera_ines", "chiave_casa_ernesto"],
 		"comodino": ["foto_squadra_1974", "chiave_cantina_ernesto"],
-		"baule": ["rotolo_banconote", "sega"],
+		# la grappa clandestina di Ernesto, nascosta (scheda 16)
+		"baule": ["rotolo_banconote", "sega", "grappa", "grappa", "grappa"],
 	},
 	"casa_rosa": {
 		"frigo": ["pomodoro", "uva", "mela", "mela"],
@@ -263,12 +264,12 @@ CONTENUTI = {
 	"casa_giulia": {
 		"frigo": ["pomodoro", "mela", "pera"],
 		"credenza": ["lettera_licenziamento", "chiave_casa_giulia"],
-		"comodino": ["taccuino_giulia", "foto_nonno"],
+		"comodino": ["taccuino_giulia", "foto_nonno", "sigaretta", "sigaretta", "sigaretta"],
 		"baule": ["cacciavite"],
 	},
 	"casa_ottavio": {
 		"credenza": ["formaggio", "formaggio", "latte", "latte", "pane", "patata", "salame"],
-		"comodino": ["foto_ginevra"],
+		"comodino": ["foto_ginevra", "pipa", "trinciato", "trinciato"],
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {

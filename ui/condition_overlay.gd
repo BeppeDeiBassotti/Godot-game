@@ -11,6 +11,10 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
 uniform float nausea = 0.0;
 uniform float trip = 0.0;
 uniform float dark = 0.0;
+uniform float green = 0.0;
+uniform float drunk = 0.0;
+uniform float wired = 0.0;
+uniform float wasted = 0.0;
 uniform float time = 0.0;
 
 vec3 hue_shift(vec3 c, float a) {
@@ -24,12 +28,25 @@ void fragment() {
 	uv.x += sin(uv.y * 6.0 + time * 1.3) * 0.006 * nausea;
 	uv.y += cos(uv.x * 5.0 + time * 0.9) * 0.004 * nausea;
 	uv += vec2(sin(uv.y * 20.0 + time * 2.0), cos(uv.x * 18.0 + time * 1.7)) * 0.004 * trip;
+	// alcol: la vista ondeggia lenta e si sdoppia un po'
+	uv += vec2(sin(time * 0.7), cos(time * 0.53)) * 0.012 * drunk;
+	// metanfetamina: tremolio fitto
+	uv += vec2(sin(time * 41.0), cos(time * 37.0)) * 0.0025 * wasted;
 	vec3 c = textureLod(screen_tex, uv, 0.0).rgb;
+	vec3 ghost = textureLod(screen_tex, uv + vec2(0.01 + 0.006 * sin(time * 0.9), 0.0) * drunk, 0.0).rgb;
+	c = mix(c, (c + ghost) * 0.5, drunk * 0.8);
+	// canapa: tutto verde e un po' slavato
+	c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * vec3(0.55, 1.15, 0.5) + vec3(0.0, 0.05, 0.0), green * 0.55);
+	// cocaina: colori duri e contrasto
+	c = mix(c, clamp((c - 0.5) * 1.4 + 0.5, 0.0, 1.0), wired * 0.6);
+	// metanfetamina: colori sparati e un battito rosso ai bordi
+	c = mix(c, clamp(c * 1.25 + vec3(0.06, -0.02, -0.02), 0.0, 1.0), wasted * 0.7);
 	c = mix(c, c * vec3(0.8, 1.05, 0.7), nausea * 0.6);
 	c = mix(c, hue_shift(c, time * 0.8 + uv.x * 3.0), trip * 0.7);
 	c = mix(c, c * 1.3, trip * 0.2);
 	float v = smoothstep(0.25, 0.85, length(SCREEN_UV - 0.5) * 1.4);
 	c *= 1.0 - v * dark;
+	c = mix(c, vec3(0.6, 0.0, 0.0), v * wasted * (0.25 + 0.2 * sin(time * 9.0)));
 	COLOR = vec4(c, 1.0);
 }
 """
@@ -42,6 +59,7 @@ var _seen: Array[StringName] = []
 var _dead_left := -1.0
 var _was_down := false
 var _t := 0.0
+var _inverted_told := false
 
 
 func _ready() -> void:
@@ -79,16 +97,28 @@ func _process(delta: float) -> void:
 	var active := cond.active_effects(now)
 	for e in active:
 		if not _seen.has(e):
-			_say("Ti senti strano: %s." % AgentCondition.SYMPTOMS.get(e, String(e)))
+			_say("Ti senti strano: %s." % AgentCondition.SYMPTOMS.get(e, SubstanceRules.SYMPTOMS.get(e, String(e))))
 	_seen = active
 	var nausea := 1.0 if active.has(&"gastro") or active.has(&"epatico") or active.has(&"panterinico") else 0.0
 	var trip := 1.0 if active.has(&"allucinazioni") else (0.6 if active.has(&"panterinico") else 0.0)
 	var dark := clampf((60.0 - cond.health) / 60.0, 0.0, 1.0)
+	# le sostanze (SubstanceRules, scheda 16)
+	var green := 1.0 if active.has(SubstanceRules.CANNABIS) else 0.0
+	var drunk := SubstanceRules.sway(cond, now)
+	var wired := 1.0 if active.has(SubstanceRules.COCAINE) else 0.0
+	var wasted := 1.0 if active.has(SubstanceRules.METH) else 0.0
+	_mat.set_shader_parameter("green", green)
+	_mat.set_shader_parameter("drunk", drunk)
+	_mat.set_shader_parameter("wired", wired)
+	_mat.set_shader_parameter("wasted", wasted)
+	if SubstanceRules.inverts_look(cond, now) and not _inverted_told:
+		_say("Il mondo è sottosopra. Anche il collo.")
+	_inverted_told = SubstanceRules.inverts_look(cond, now)
 	_mat.set_shader_parameter("nausea", nausea)
 	_mat.set_shader_parameter("trip", trip)
 	_mat.set_shader_parameter("dark", dark)
 	_mat.set_shader_parameter("time", _t)
-	_rect.visible = nausea > 0.0 or trip > 0.0 or dark > 0.0
+	_rect.visible = nausea > 0.0 or trip > 0.0 or dark > 0.0 or green > 0.0 or drunk > 0.0 or wired > 0.0 or wasted > 0.0
 	if cond.is_dead() and _dead_left < 0.0:
 		_dead_left = 6.0
 		player.lock_controls(&"morte", true)
@@ -112,6 +142,7 @@ func _process(delta: float) -> void:
 			# TODO(milestone 5): la morte è permanente? Per ora ci si risveglia, malconci.
 			var killed := cond.killed_by != &""
 			var starved := cond.cause_of_death == NeedRules.CAUSE_STARVED
+			var overdose := SubstanceRules.is_substance(cond.cause_of_death)
 			cond.revive(40.0)
 			# chi si risveglia non deve ricadere subito: fame e sete almeno a metà strada
 			for id: StringName in [&"fame", &"sete"]:
@@ -119,7 +150,9 @@ func _process(delta: float) -> void:
 				if need != null:
 					need.value = maxf(need.value, 40.0)
 			player.lock_controls(&"morte", false)
-			if starved:
+			if overdose:
+				_say("Ti risvegli sul selciato, con la bocca impastata. Qualcuno ti ha girato su un fianco.")
+			elif starved:
 				_say("Ti risvegli a terra, debole. Qualcuno ti ha lasciato un tozzo di pane e un po' d'acqua.")
 			else:
 				_say("Ti risvegli dolorante, coperto di sangue secco. Ti è andata bene." if killed else "Ti risvegli dolorante. Forse non era un fungo buono.")
@@ -135,6 +168,9 @@ static func _cause_text(cond: AgentCondition) -> String:
 			return "Ti hanno sbranato."
 		var mind: NpcMind = WorldState.minds.get(cond.killed_by)
 		return "Ti ha ucciso %s." % (mind.display_name if mind != null else "qualcuno")
+	if SubstanceRules.is_substance(cond.cause_of_death):
+		var def := ItemDefinition.find(cond.cause_of_death)
+		return "Troppa roba (%s)." % (def.display_name.to_lower() if def != null else String(cond.cause_of_death))
 	var s := NatureSpecies.for_item(cond.cause_of_death)
 	return s.label() if s != null else String(cond.cause_of_death)
 

@@ -142,6 +142,8 @@ func start(mind: NpcMind, ctx: WorldContext) -> void:
 		var item := mind.agent.inventory.find(consumes_item)
 		if item != null:
 			Inventory.consume(item, mind.agent.inventory, mind.npc_id, ctx.total_hours())
+			# la grappa, il trinciato: l'effetto è lo stesso del giocatore (scheda 16)
+			SubstanceRules.take(mind.agent.condition, consumes_item, ctx.total_hours())
 
 
 ## Vero se, per questa azione, ha senso andare a raccogliere qualcosa.
