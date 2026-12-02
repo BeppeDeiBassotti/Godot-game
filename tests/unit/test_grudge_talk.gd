@@ -99,3 +99,38 @@ func test_the_door_stays_shut_and_he_says_why() -> void:
 	var s := _start(true)
 	s.choose_option(_option(s, DialogueOption.Kind.ASK_ENTER), ctx, ctx.rng)
 	assert_true(s.npc_line.contains("mi ha derubato") or s.npc_line.contains("mi è entrato in casa"), s.npc_line)
+
+
+## Le scuse si offrono solo quando sono dovute: un torto vero, fatto a lui.
+func test_no_apology_for_what_was_not_a_wrong_to_him() -> void:
+	# un'arma vista addosso, troppe domande, un sospetto: non sono torti da farsi perdonare
+	_wrong(&"came_armed", -40.0)
+	_wrong(&"asked_about", -30.0)
+	_wrong(&"missing_item", -40.0)
+	# un pugno a Rosa l'ha visto, ma le scuse le deve a lei, non a lui
+	var to_rosa := _wrong(&"hit", -60.0)
+	to_rosa.object = &"rosa"
+	# una voce falsa su di lui: il giocatore non l'ha fatto davvero
+	var rumor := _wrong(&"stole_from", -60.0)
+	rumor.source = Memory.Source.HEARD
+	rumor.is_true = false
+	mind.memory.version += 1
+	assert_true(mind.regard_for(AgentState.PLAYER_ID) < MindMemory.GRUDGE, "ce l'ha col giocatore, eppure...")
+	assert_true(_option(_start(), DialogueOption.Kind.APOLOGIZE) == null, "...non c'è niente di cui scusarsi con lui")
+
+
+func test_apology_is_owed_for_a_break_in_at_his_home() -> void:
+	var m := _wrong(&"picked_lock", -15.0)
+	m.object = &"casa_ernesto"
+	m.place = mind.home_place
+	assert_not_null(_option(_start(), DialogueOption.Kind.APOLOGIZE), "ha armeggiato con la serratura di casa sua")
+
+
+func test_apology_is_owed_for_a_true_wrong_he_heard_about() -> void:
+	var m := _wrong(&"stole_from", -60.0)
+	m.source = Memory.Source.HEARD
+	m.heard_from = &"rosa"
+	assert_not_null(_option(_start(), DialogueOption.Kind.APOLOGIZE), "lo sa da Rosa, ed è vero: le scuse sono dovute")
+	var s := _start()
+	s.choose_option(_option(s, DialogueOption.Kind.APOLOGIZE), ctx, ctx.rng)
+	assert_true(m.apologized, "le scuse vanno a quel torto")

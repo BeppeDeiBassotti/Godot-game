@@ -821,6 +821,10 @@ initial_relationships = {
 &"michele": Vector2(40, 45),
 &"rosa": Vector2(0, -30)
 }
+workplaces = {
+&"prato_capre": "pastore",
+&"stalla": "margaro"
+}
 phrase_book = SubResource("Resource_dddan")
 starting_items = Array[ExtResource("18_rhpms")]([ExtResource("19_6vh26"), ExtResource("20_62odl")])
 key_habit = 2

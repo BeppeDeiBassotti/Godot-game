@@ -656,6 +656,9 @@ initial_relationships = {
 &"ottavio": Vector2(10, 15),
 &"rosa": Vector2(40, 30)
 }
+workplaces = {
+&"osteria": "oste"
+}
 phrase_book = SubResource("Resource_iubfq")
 starting_items = Array[ExtResource("17_6x6pq")]([ExtResource("18_nnyjg")])
 spare_key_spot = &"cassetto_credenza"
