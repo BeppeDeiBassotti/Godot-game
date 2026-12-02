@@ -330,6 +330,8 @@ func test_seeing_someone_sad_starts_a_visit_at_their_home() -> void:
 	assert_eq(mind.current_target, &"casa_ottavio", "e ci va davvero")
 	ctx.locked_places[&"casa_ottavio"] = &"ottavio"
 	assert_true(mind.choose_action(ctx) == null, "a porta chiusa a chiave non insiste")
+	action.base_weight = 1.0
+	assert_true(mind.choose_action(ctx) == null, "nemmeno se la visita gli andrebbe comunque")
 
 
 func test_comfort_cheers_up_the_other_and_is_remembered() -> void:

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"salame"
+display_name = "Salame"
+description = "Un salame stagionato in cantina."
+weight = 0.3
+scene_path = "res://assets/oggetti/salame.tscn"
+tags = Array[StringName]([&"cibo", &"salume"])

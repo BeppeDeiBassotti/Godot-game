@@ -619,6 +619,9 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	cucina = fornello(extra, col, -1.2, -0.1, -zi)  # tra fornello e bancone si passa (0,8 m)
 	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
 	h.stufa = (-xi + 0.4, -zi + 0.4)
+	# la dispensa di Rosa: contro il muro di destra, subito davanti al bancone. Quello
+	# che vende sta qui (WorldState.stock_of): chi lo prende senza pagare ruba.
+	h.contenitori.append({"kind": "credenza", "pos": (xi - 0.24, 0.0, -zi + 2.35), "rot": -math.pi / 2, "name": "Dispensa dell'osteria"})
 	# insegna sopra la porta, con le corna del cervo
 	y = 2.62
 	extra.box((-1.2, y - 0.25, D / 2), (1.2, y + 0.25, D / 2 + 0.06), by_normal("legno_scuro", "legno_scuro"))

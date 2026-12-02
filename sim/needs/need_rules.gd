@@ -48,6 +48,13 @@ const ACCIDENT_MOOD := -12.0
 ## Quanto sazia il cibo, per tag dell'oggetto (il primo che trova, in quest'ordine):
 ## bisogno -> punti. Mangiare e bere riempiono anche la vescica (punti negativi di bagno).
 const FOOD_BY_TAG := [
+	[&"piatto", {&"fame": 55.0, &"sete": 10.0, &"bagno": -8.0}],
+	[&"acqua_da_bere", {&"sete": 60.0, &"bagno": -12.0}],
+	[&"latte", {&"sete": 35.0, &"fame": 12.0, &"bagno": -10.0}],
+	[&"vino", {&"sete": 20.0, &"bagno": -12.0}],
+	[&"salume", {&"fame": 30.0, &"sete": -6.0, &"bagno": -3.0}],
+	[&"formaggio", {&"fame": 28.0, &"bagno": -3.0}],
+	[&"pane", {&"fame": 30.0, &"bagno": -4.0}],
 	[&"carne", {&"fame": 35.0, &"bagno": -4.0}],
 	[&"verdura", {&"fame": 16.0, &"bagno": -4.0}],
 	[&"frutta", {&"fame": 10.0, &"sete": 8.0, &"bagno": -6.0}],

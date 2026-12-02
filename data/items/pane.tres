@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"pane"
+display_name = "Pagnotta"
+description = "Una pagnotta di segale, con la crosta dura. Dura una settimana."
+weight = 0.4
+scene_path = "res://assets/oggetti/pane.tscn"
+tags = Array[StringName]([&"cibo", &"pane"])

@@ -142,6 +142,7 @@ func _talk_round(r: int, at_door: bool) -> void:
 	_dress(player, KITS[r % KITS.size()])
 	var agent: AgentState = player.get(&"agent")
 	agent.money = 5 + 40 * (r % 3)
+	_seed(world, r)
 	for npc in _npcs():
 		var mind: NpcMind = npc.get(&"mind")
 		if world.minds.get(mind.npc_id) == null or mind.is_knocked_out():
@@ -159,6 +160,36 @@ func _talk_round(r: int, at_door: bool) -> void:
 			continue
 		_converse(box, mind, r)
 		box.close()
+
+
+## Mette in scena le righe che a caso non escono quasi mai: una voce da raccontare e da
+## verificare (dal secondo giro), qualcuno che ha voglia di invitare il giocatore (dal terzo).
+func _seed(world: Node, r: int) -> void:
+	var now: float = root.get_node(^"GameClock").time.total_hours
+	if r == 1:
+		var m := Memory.new()
+		m.id = &"giro_voce"
+		m.subject = &"ernesto"
+		m.verb = &"stole_from"
+		m.object = &"rosa"
+		m.place = &"osteria"
+		m.game_time = now
+		m.source = Memory.Source.HEARD
+		m.heard_from = &"giulia"
+		m.reliability = 0.7
+		m.emotional_weight = -40.0
+		world.player_knowledge.hear(m)
+	if r >= 2:
+		for id: StringName in world.minds:
+			var mind: NpcMind = world.minds[id]
+			if mind.intentions.toward(AgentState.PLAYER_ID) != null:
+				continue
+			var want := Intention.new()
+			want.kind = Intention.BE_WITH
+			want.toward = AgentState.PLAYER_ID
+			want.strength = 0.8
+			want.born_day = int(now / 24.0)
+			mind.intentions.held.append(want)
 
 
 func _converse(box: Node, mind: NpcMind, r: int) -> void:
@@ -279,7 +310,20 @@ func _use_fixtures() -> void:
 
 func _open_containers() -> void:
 	var player := _player()
+	# l'osteria deve avere qualcosa da vendere: i mobili di Rosa lì (WorldState.stock_of)
+	var stock := 0
+	var world := root.get_node(^"WorldState")
+	for id: StringName in world.containers:
+		var c: Dictionary = world.containers[id]
+		if c["owner"] == &"rosa" and c["place"] == &"osteria":
+			stock += (c["inventory"] as Inventory).items.size()
+	if stock == 0:
+		_problem("l'osteria non ha niente da vendere (nessun mobile di Rosa con della roba)")
 	for node in get_nodes_in_group(&"contenitori"):
+		# un oggetto scritto nel contenuto che non esiste si salterebbe in silenzio
+		for id: StringName in node.content_ids:
+			if not ResourceLoader.exists("res://data/items/%s.tres" % id):
+				_problem("%s contiene \"%s\", che non esiste in data/items/" % [node.container_id, id])
 		if node.is_locked():
 			continue
 		node.interact(player)
