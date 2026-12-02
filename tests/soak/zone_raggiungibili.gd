@@ -308,7 +308,7 @@ func _step() -> bool:
 	_side = 0
 	if _stall > STALL_FRAMES * 0.5:
 		_side = 1 if int(_stall / 15.0) % 2 == 0 else -1
-	if _stall == STALL_FRAMES:
+	if _stall == STALL_FRAMES and (target.crouch or _low_ceiling()):
 		_crouch = true  # sotto una gronda bassa o un soffitto in pendenza ci si china
 	elif _stall == STALL_FRAMES * 2:
 		_jump = true
@@ -317,6 +317,13 @@ func _step() -> bool:
 		_fail(target, "%s a %s, a %.1f m dal punto %d di %d (sbatte contro %s)" % [why, _fmt(_player.global_position), flat.length(), _i + 1, _points.size(), _last_hit])
 		return true
 	return false
+
+
+## Vero se poco sopra la testa c'è qualcosa (gronda, soffitto in pendenza): lì chinarsi aiuta.
+func _low_ceiling() -> bool:
+	var from := _player.global_position + Vector3.UP * 1.0
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 1.3, 1, [_player.get_rid()])
+	return not _player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _open_doors() -> void:
