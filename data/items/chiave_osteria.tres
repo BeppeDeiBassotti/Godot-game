@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chiave_osteria"
+display_name = "Chiave dell'osteria"
+description = "Una chiave grossa, di ferro, con un cervo inciso sull'anello."
+weight = 0.08
+scene_path = "res://world/items/chiave.tscn"
+tags = Array[StringName]([&"chiave"])
+opens_lock = &"osteria"

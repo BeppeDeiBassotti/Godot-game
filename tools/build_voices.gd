@@ -12,7 +12,11 @@ extends SceneTree
 ## Chiave: "situazione", "lamentela:bisogno", e dopo @ le condizioni:
 ##   @bassa (umore sotto 35), @alta (umore sopra 70), @amico (affetto per il giocatore
 ##   da 30), @nemico (affetto sotto -15), @notte (21-5), @mattina (5-12), @sera (17-23),
-##   @su=rosa (opinione su Rosa), @su=rosa+ (se le vuole bene), @su=rosa- (se no).
+##   @su=rosa (opinione su Rosa), @su=rosa+ (se le vuole bene), @su=rosa- (se no),
+##   @lavoro (solo al suo posto di lavoro: Rosa all'osteria), @casa (a casa sua),
+##   @ospite (in casa d'altri), @fuori (in giro). Vedi RoleRules: una frase che nomina il
+##   posto ("qui all'osteria", "un bicchiere?") va legata al ruolo, e il ruolo opposto
+##   deve avere la sua, perché fuori dal lavoro l'abitante parli da paesano.
 
 const A := VoiceProfile.Address
 ## Le frasi di una voce pesano più di quelle comuni (DialogueLine.effective_weight).
@@ -44,6 +48,10 @@ func ernesto() -> VoiceProfile:
 	v.swaps = {"ragazzo": "bocia", "amico mio": "bocia", "stanco morto": "cotto come una castagna", "Accidenti": "Boja"}
 	v.book = book(&"ernesto", {
 		"saluto": ["{saluto}.", "Il forestiero. {saluto}, neh.", "Mh. {saluto}. Cosa <<le|ti>> serve?", "Ah. Ancora qui, <<lei|tu>>."],
+		"saluto@casa": ["Mh. In casa mia, neh. {saluto}. Non tocchi niente, che il legno ha un ordine suo.", "{saluto}. Qui dentro comando io. Fuori comanda la montagna."],
+		"saluto@fuori": ["{saluto}. Faccio il giro, neh. Le gambe vanno tenute in moto, se no si piantano come i pali."],
+		"chiacchiera@casa": ["Questa casa l'ha tirata su mio padre. Pietra per pietra. Adesso ci abito io, e la pietra si ricorda di lui, non di me."],
+		"congedo@casa": ["La porta è quella, neh. La chiuda bene, che entra la nebbia."],
 		"saluto@mattina": ["{saluto}. Già in giro? Bene. Chi dorme non piglia pesci, e neanche funghi."],
 		"saluto@notte": ["A quest'ora? Boja. La notte è fatta per dormire, o per chi ha qualcosa da nascondere."],
 		"saluto@amico": ["Oh, <<eccolo|eccoti>>. {saluto}, neh. <<Si sieda|Siediti>> un momento, se <<vuole|vuoi>>.", "Cerea. Contento di <<vederla|vederti>>. Non lo dico a tutti."],
@@ -372,14 +380,21 @@ func rosa() -> VoiceProfile:
 	v.echo_chance = 0.25
 	v.swaps = {"forestiero": "tesoro", "amico mio": "tesoro mio", "Mah": "Mah, Madonna"}
 	v.book = book(&"rosa", {
-		"saluto": ["{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no.", "Oh, {saluto}! Entra, entra, che fuori si gela.", "{saluto}! Tu sì che sai scegliere le ore giuste: c'è il caffè appena fatto."],
-		"saluto@mattina": ["{saluto}! Già in piedi? Brava gente. Il caffè costa poco e sveglia tanto."],
-		"saluto@sera": ["{saluto}, tesoro! A quest'ora il vino è più buono. E costa uguale, eh."],
-		"saluto@amico": ["Eccolo qua, il mio cliente preferito! Non dirlo agli altri. {saluto}!", "Oh, tesoro! {saluto}! Ti tengo il posto buono, quello vicino alla stufa."],
-		"saluto@nemico": ["Ah. Tu. Si paga prima, oggi.", "{saluto}. Ti tengo d'occhio il portafoglio. Il mio, eh."],
+		"saluto": ["{saluto}, tesoro! Che bello incontrarti. Incontrarti, eh, non solo vederti al banco.", "Oh, {saluto}! Proprio te volevo vedere. Cioè, chiunque. Ma te di più."],
+		"saluto@lavoro": ["{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no.", "Oh, {saluto}! Entra, entra, che fuori si gela.", "{saluto}! Tu sì che sai scegliere le ore giuste: c'è il caffè appena fatto."],
+		"saluto@fuori": ["{saluto}, tesoro! Faccio due passi, che a stare dietro al banco mi si gonfiano le caviglie.", "Oh, {saluto}! Fuori dall'osteria non mi riconosci, eh? Senza grembiule sembro una signora."],
+		"saluto@casa": ["Oh! {saluto}, tesoro. A casa mia, eh. Qui non si serve niente, qui mi siedo io.", "{saluto}! Scusa il disordine. All'osteria è tutto in ordine, qui è casa mia."],
+		"saluto@mattina@lavoro": ["{saluto}! Già in piedi? Brava gente. Il caffè costa poco e sveglia tanto."],
+		"saluto@sera@lavoro": ["{saluto}, tesoro! A quest'ora il vino è più buono. E costa uguale, eh."],
+		"saluto@amico": ["Eccolo qua, il mio cliente preferito! Non dirlo agli altri. {saluto}!"],
+		"saluto@amico@lavoro": ["Oh, tesoro! {saluto}! Ti tengo il posto buono, quello vicino alla stufa."],
+		"saluto@nemico": ["{saluto}. Ti tengo d'occhio il portafoglio. Il mio, eh."],
+		"saluto@nemico@lavoro": ["Ah. Tu. Si paga prima, oggi."],
 		"saluto@bassa": ["Oh, {saluto}. Non guardarmi, ho una faccia oggi..."],
+		"chiacchiera@lavoro": ["Qui all'osteria passa tutto il paese. Tutto, eh. E quello che non passa, lo vengo a sapere lo stesso.", "Vedi quel tavolo? Lì Ernesto si siede da trent'anni. Se lo trova occupato, va a casa."],
+		"chiacchiera@fuori": ["Ogni tanto bisogna uscire dall'osteria, tesoro. Se no le notizie me le devo inventare. E io non invento! Quasi.", "Fuori si sentono altre cose. In osteria la gente parla, per strada la gente sussurra. Che è meglio."],
+		"chiacchiera@casa": ["Qui a casa non viene mai nessuno. Che pace. Che noia, anche."],
 		"chiacchiera": [
-			"Qui all'osteria passa tutto il paese. Tutto, eh. E quello che non passa, lo vengo a sapere lo stesso.",
 			"Sai cosa ti dico? Un giorno vendo tutto e vado al mare. Liguria. Con l'ombrellone. Al mare, eh.",
 			"Il vino di quest'anno è venuto bene. Costa due lire in più, ma li vale. Li vale.",
 			"Ottavio paga in formaggio. Io accetto, ma il formaggio non lo porto in banca.",
@@ -388,7 +403,8 @@ func rosa() -> VoiceProfile:
 			"Ernesto beve sempre lo stesso bicchiere, da trent'anni. E da trent'anni non dice grazie.",
 		],
 		"chiacchiera@amico": ["A te lo dico, che sei di fiducia: qui ognuno ha il suo scheletro nell'armadio. Io ne ho due. Ma piccoli.", "Detto tra noi, tesoro: la gente qui parla tanto e dice poco. Io invece parlo tanto e dico tutto."],
-		"chiacchiera@alta": ["Oggi è una giornata che canterei! Non lo faccio, che poi scappano i clienti."],
+		"chiacchiera@alta": ["Oggi è una giornata che canterei! Canterei, eh."],
+		"chiacchiera@alta@lavoro": ["Oggi è una giornata che canterei! Non lo faccio, che poi scappano i clienti."],
 		"lamentela:fame": ["Ho cucinato tutto il giorno e non ho mangiato niente. Il calzolaio con le scarpe rotte, come si dice.", "Che fame, Madonna. Assaggio il sugo. Solo un cucchiaio. Due."],
 		"lamentela:sete": ["Ho la gola secca a forza di parlare. Lo so, lo so."],
 		"lamentela:energia": ["Sono sfinita, tesoro. Le gambe non mi reggono. Tutto il giorno in piedi, eh."],
@@ -396,19 +412,26 @@ func rosa() -> VoiceProfile:
 		"lamentela:scopo": ["Senza clienti mi sento inutile come una stufa d'estate."],
 		"lamentela:igiene": ["Ho addosso l'odore della frittura. Non annusarmi, eh."],
 		"lamentela:divertimento": ["Che noia! Neanche un pettegolezzo, oggi. Neanche uno."],
-		"occupato": ["Un attimo che servo, poi sono tutta tua.", "Adesso no, tesoro, {sto}. Due minuti. Due.", "Aspetta, aspetta, che si brucia tutto!"],
+		"occupato": ["Adesso no, tesoro, {sto}. Due minuti. Due."],
+		"occupato@lavoro": ["Un attimo che servo, poi sono tutta tua.", "Aspetta, aspetta, che si brucia tutto!"],
 		"come_va": ["Come vuoi che vada: si lavora, si conta, si spera. Si spera.", "Bene, bene! Gli affari vanno. Insomma, vanno."],
 		"come_va@bassa": ["Male, tesoro. I conti non tornano e la schiena neanche."],
 		"come_va@alta": ["Benissimo! Oggi ho venduto tre bottiglie. Tre! Festa."],
-		"cosa_fai": ["{sto}, tesoro. Qualcuno deve pur farlo. E pagare le tasse.", "Eh, {azione}. Il lavoro dell'ostessa non finisce mai. Mai."],
+		"cosa_fai": ["{sto}, tesoro. Qualcuno deve pur farlo. E pagare le tasse."],
+		"cosa_fai@lavoro": ["Eh, {azione}. Il lavoro dell'ostessa non finisce mai. Mai."],
+		"cosa_fai@fuori": ["{sto}. Una volta tanto che non sto dietro al banco, lasciami fare, tesoro."],
 		"voce": ["Detto tra noi, eh: {voce}. Ma io non ho detto niente.", "Sai cosa si dice? Che {voce}. Pensa te. Pensa te.", "Tienilo per te, ma {voce}."],
 		"niente_voci": ["Niente di nuovo, tesoro. Che paese morto. Morto.", "Oggi niente. Ma tornate stasera, che stasera qualcosa salta fuori sempre."],
 		"confidenza": ["Ah, a te lo posso dire. Tu sei come uno di famiglia. Uno di famiglia che paga, eh.", "Va bene, tesoro. Ma acqua in bocca. Io non ti ho detto niente."],
-		"offeso": ["Ma come ti permetti! In casa mia, poi!", "Madonna, che maleducato. Il conto te lo raddoppio."],
-		"congedo": ["Arrivederci, tesoro! Torna presto, che qui si sta bene.", "Va', va'. E portati dietro qualche notizia, la prossima volta.", "Ciao, tesoro. Il conto lo segno, eh."],
+		"offeso": ["Ma come ti permetti! Ma come ti permetti!"],
+		"offeso@lavoro": ["Ma come ti permetti! Nel mio locale, poi!", "Madonna, che maleducato. Il conto te lo raddoppio."],
+		"offeso@casa": ["Ma come ti permetti! In casa mia, poi!"],
+		"congedo": ["Va', va'. E portati dietro qualche notizia, la prossima volta.", "Ciao, tesoro! Passa all'osteria, eh. Che lì ti offro... il posto a sedere."],
+		"congedo@lavoro": ["Arrivederci, tesoro! Torna presto, che qui si sta bene.", "Ciao, tesoro. Il conto lo segno, eh."],
 		"rifiuto": ["Eh no, tesoro, questa non te la dico. Non tutto si vende.", "Su questo, tesoro, bocca cucita. Cucita."],
 		"gia_detto": ["Te l'ho già detto, tesoro:", "Come dicevo, e lo ripeto:"],
-		"cambia_discorso": ["Ah, il sugo! Parliamo d'altro, va'.", "Ma lasciamo stare queste cose tristi. Un altro bicchiere?"],
+		"cambia_discorso": ["Ah, il sugo! Parliamo d'altro, va'.", "Ma lasciamo stare queste cose tristi. Lasciamole stare."],
+		"cambia_discorso@lavoro": ["Ma lasciamo stare queste cose tristi. Un altro bicchiere?"],
 		"insistenza": ["Insistere non serve, tesoro. Neanche pagando. Be', pagando forse."],
 		"basta": ["Basta, basta. Ho da lavorare.", "Adesso basta, eh. La porta è quella."],
 		"voce_nuova": ["No! Davvero? {persona}? Madonna. Questa me la segno.", "Ma pensa te! Questa non la sapevo. Non la sapevo!"],
@@ -427,7 +450,8 @@ func rosa() -> VoiceProfile:
 		"opinione@su=giulia-": ["Quella ragazza ficca il naso dappertutto. Più di me! E io ci campo."],
 		"opinione@su=ottavio+": ["Ottavio è buono come il pane. Strano come la luna, ma buono."],
 		"opinione@su=ottavio-": ["Ottavio puzza di capra e parla con le capre. Due cose che in osteria non aiutano."],
-		"mondo_arma_paura": ["Madonna santa! {arma}! Metti via quella roba, che qui ci sono i bicchieri buoni!", "Con {arma} in mano no, tesoro. Io non parlo. Non parlo!"],
+		"mondo_arma_paura": ["Con {arma} in mano no, tesoro. Io non parlo. Non parlo!", "Madonna santa! {arma}! Metti via quella roba, che mi viene un colpo!"],
+		"mondo_arma_paura@lavoro": ["Madonna santa! {arma}! Metti via quella roba, che qui ci sono i bicchieri buoni!"],
 		"mondo_arma_casa": ["{arma} in casa mia? Fuori! Fuori, che chiamo gente!"],
 		"mondo_arma_freddo": ["{arma}. Tienil((o|a)) bass((o|a)), tesoro. Ho visto di tutto, in osteria."],
 		"mondo_arma_addosso": ["Giri con {arma}? Qui non usa, eh. Al massimo si gira col cavatappi."],
@@ -441,7 +465,8 @@ func rosa() -> VoiceProfile:
 		"mondo_evento": ["Hai sentito? Pare che {voce}! Madonna. Madonna!", "Ma lo sai cosa si dice? Che {voce}. Io non ci dormo."],
 		"mondo_ricordo_bene": ["E non mi scordo che {motivo}, tesoro. Io i favori me li segno. Come i debiti."],
 		"mondo_ricordo_male": ["E guarda che me lo ricordo, eh, che {motivo}. Segnato. Come i debiti."],
-		"mondo_ferito": ["Madonna, sei ferito! Siediti qui, ti porto la grappa. Per disinfettare. E poi per bere."],
+		"mondo_ferito": ["Madonna, sei ferito! Vieni all'osteria che ti metto a posto. Con la grappa. Per disinfettare. E poi per bere."],
+		"mondo_ferito@lavoro": ["Madonna, sei ferito! Siediti qui, ti porto la grappa. Per disinfettare. E poi per bere."],
 		"mondo_malato": ["Ma che faccia hai? Sembri il formaggio di Ottavio. Cos'hai mangiato?"],
 		"mondo_niente": ["Niente di nuovo, tesoro. Niente. Che paese."],
 		"obiettivo": ["Ho in testa una cosa: {obiettivo}. Adesso tocca a questo: {passo}. Tocca a me, come sempre."],
@@ -485,7 +510,8 @@ func rosa() -> VoiceProfile:
 		"insospettito": ["Chi c'è? Guardi che urlo, eh!"],
 		"furto_sospetto": ["Mh. Ti tengo d'occhio, tesoro. Io vedo tutto."],
 		"furto_avvertimento": ["Ehi! Ridammelo subito, o domani lo sa tutto il paese! Tutto!"],
-		"furto_ostile": ["Ladro! Ladro in osteria! Fuori!"],
+		"furto_ostile": ["Ladro! Al ladro! Madonna, al ladro!"],
+		"furto_ostile@lavoro": ["Ladro! Ladro in osteria! Fuori!"],
 		"furto_fuga": ["Aiuto! Al ladro! Madonna, aiuto!"],
 		"rissa_avverte": ["Giù le mani, o ti tiro dietro la padella!"],
 		"rissa_ostile": ["Fuori di qui, delinquente! E non tornare!"],
@@ -572,14 +598,16 @@ func rosa() -> VoiceProfile:
 		"chiedi_posto_niente": ["{luogo}? Un posto come un altro. Niente pettegolezzi, lì."],
 		"chiedi_vero_visto": ["Verissimo! L'ho visto io, con questi occhi. Questi!"],
 		"chiedi_vero_sentito": ["L'ho sentito da {fonte}. E {fonte} non sbaglia quasi mai. Quasi."],
-		"chiedi_vero_difende": ["Di {chi}? Ma va' là! E non ripeterlo nel mio locale."],
+		"chiedi_vero_difende": ["Di {chi}? Ma va' là! E non andarlo a ripetere in giro."],
+		"chiedi_vero_difende@lavoro": ["Di {chi}? Ma va' là! E non ripeterlo nel mio locale."],
 		"chiedi_vero_boh": ["Mai sentito! E io sento tutto. Chi lo dice?"],
 		"chiedi_vero_pulce": ["Mai sentito... però, adesso che me lo dici, tesoro... Madonna."],
 		"chiedi_vero_tace": ["Io? Non so niente. Per una volta, niente."],
 		"chiedi_vero_ammette": ["...E va bene, è vero. Ma non dirlo a nessuno. A nessuno!"],
 		"chiedi_vero_nega": ["Io? Ma figuriamoci! Chi mette in giro queste cose? Voglio il nome!"],
 		"chiedi_vero_bugia": ["Una bugia! E voglio sapere chi la racconta. Subito!"],
-		"mostra_prova_cede": ["...Sì. È quello che pensi. Ma non qui, tesoro. Non davanti ai clienti."],
+		"mostra_prova_cede": ["...Sì. È quello che pensi. Ma non qui, tesoro. Non per strada."],
+		"mostra_prova_cede@lavoro": ["...Sì. È quello che pensi. Ma non qui, tesoro. Non davanti ai clienti."],
 		"mostra_prova_nega": ["Mai vista, tesoro. Non so cosa sia. Proprio no."],
 		"mostra_prova_turbato": ["Madonna! Dove l'hai presa? Mettila via. Subito!"],
 		"mostra_regalo": ["Te l'ho data io, tesoro. Tienila da conto, che vale."],
@@ -591,7 +619,8 @@ func rosa() -> VoiceProfile:
 		"tono_gentile_bene": ["Oh, tesoro! Che caro. Il prossimo caffè te lo offro. Il prossimo."],
 		"tono_gentile_male": ["Sì, sì, bello. E cosa vuoi in cambio?"],
 		"tono_diretto_bene": ["Ecco! Così si parla. Mi piace la gente che non gira intorno."],
-		"tono_diretto_male": ["Ehi, ehi. Con calma, tesoro. Qui si viene per bere, non per litigare."],
+		"tono_diretto_male": ["Ehi, ehi. Con calma, tesoro. Con calma."],
+		"tono_diretto_male@lavoro": ["Ehi, ehi. Con calma, tesoro. Qui si viene per bere, non per litigare."],
 		"fine_impegno": ["Adesso devo scappare: {impegno}. Scappare!"],
 		"fine_bisogno": ["Scusa, tesoro, ma {bisogno}. Ne riparliamo!"],
 		"fine_stanco": ["Basta, tesoro, ho parlato abbastanza. Che per me è tutto dire."],
@@ -625,7 +654,8 @@ func rosa() -> VoiceProfile:
 		"accusa_nega": ["Io? Ma figurati! Chi te le dice queste cose? Io niente, eh. Niente."],
 		"accusa_basta": ["Adesso basta, tesoro. Questa non te la perdono tanto presto."],
 		# parolacce, insulti pesanti, corteggiamento (CrudeTalk, FlirtTalk, IntentTalk)
-		"parolaccia_offeso": ["Tesoro! Che bocca! Nella mia osteria no, eh."],
+		"parolaccia_offeso": ["Tesoro! Che bocca! Se ti sente Don Livio, eh."],
+		"parolaccia_offeso@lavoro": ["Tesoro! Che bocca! Nella mia osteria no, eh."],
 		"parolaccia_basta": ["Basta, tesoro. Con chi parla così io ho chiuso. Fuori."],
 		"parolaccia_ride": ["Ah! Dillo più forte, tesoro, che qui la pensano tutti così!"],
 		"parolaccia_niente": ["Eh, tesoro. Quando ci vuole ci vuole."],
@@ -656,7 +686,8 @@ func rosa() -> VoiceProfile:
 		"nome_diverso_subito": ["{tuo_nome}? Madonna santa. Ma a me hanno detto {sentito}, tesoro. Hanno detto {sentito}!"],
 		"nome_non_capito": ["Come, tesoro? Il nome, solo il nome."],
 		"nome_gia_preso": ["{tuo_nome}? Eh no, tesoro, {tuo_nome} ce l'abbiamo già. Dimmi quello vero."],
-		"nome_volgare": ["Madonna santa! Ma che bocca! Il nome vero, tesoro, che qui è un locale per bene."],
+		"nome_volgare": ["Madonna santa! Ma che bocca! Il nome vero, tesoro, il nome vero."],
+		"nome_volgare@lavoro": ["Madonna santa! Ma che bocca! Il nome vero, tesoro, che qui è un locale per bene."],
 		"nome_rifiuto": ["Va be', tesoro, misterioso. Allora resti senza nome. Senza nome!"],
 		"saluto_nome": ["{tuo_nome}, tesoro! {saluto}!", "Oh, guarda chi c'è: {tuo_nome}! {saluto}!", "{saluto}, {tuo_nome}. Ti metto il solito?"],
 		"saluto_nome_dubbio": ["{saluto}, {tuo_nome}. Se ti chiami così, tesoro. Detto tra noi, non ci credo tanto."],
@@ -693,6 +724,11 @@ func don_livio() -> VoiceProfile:
 	v.swaps = {"forestiero": "figliolo", "Grazie": "Deo gratias", "Accidenti": "Santo cielo", "amico mio": "figliolo"}
 	v.book = book(&"don_livio", {
 		"saluto": ["Pace a lei, figliolo. {saluto}.", "Oh! {saluto}. Mi ha spaventato. Cioè, no. Un poco.", "{saluto}, figliolo. Dominus vobiscum. E anche con lei, ehm, ecco."],
+		"saluto@lavoro": ["{saluto}, figliolo. Benvenuto nella casa del Signore. Parli piano, ehm. Lui sente tutto. Anch'io.", "Oh! Un fedele. Cioè, un visitatore. Va bene lo stesso. {saluto}."],
+		"saluto@casa": ["{saluto}, figliolo. In canonica, eh. Scusi le carte. Sono prediche. Le stesse da trent'anni."],
+		"saluto@fuori": ["{saluto}, figliolo. Una passeggiata. Anche i preti camminano. Soprattutto quando non sanno cosa dire a messa."],
+		"chiacchiera@lavoro": ["Senta che silenzio, qui dentro. A volte mi pare che qualcuno ascolti. A volte mi pare che sia solo il campanile che scricchiola.", "Questi banchi li ha fatti Ernesto, sa? Tanti anni fa. Prima che smettesse di venire a messa."],
+		"congedo@lavoro": ["Vada con Dio, figliolo. E si faccia il segno della croce, uscendo. Non costa niente."],
 		"saluto@mattina": ["{saluto}. Viene alla messa? No? Va bene. Il Signore aspetta. È paziente. Più di me."],
 		"saluto@notte": ["A quest'ora? Ehm. Io... stavo pregando. Sì. Pregando."],
 		"saluto@amico": ["Oh, figliolo! {saluto}! Che bello vederla. Davvero. Non lo dico per dire.", "Eccola. Il Signore manda sempre qualcuno quando serve. Oggi ha mandato lei."],
@@ -1011,6 +1047,9 @@ func giulia() -> VoiceProfile:
 	v.swaps = {"Mah": "Boh", "molto": "super", "Arrivederci": "Ciao ciao", "forestiero": "nuovo arrivato"}
 	v.book = book(&"giulia", {
 		"saluto": ["Ehi, ciao! Anche tu qui per l'aria buona? Sì, certo.", "Ciao! Finalmente una faccia nuova. Cioè, nuova per me.", "Ehi! Hai segnale? No, eh. Nessuno ha segnale. Ciao comunque."],
+		"saluto@casa": ["Ehi! Benvenuto nel mio ufficio. Cioè, casa. Cioè, è uguale. Scusa il casino.", "Ciao! Non guardare i fogli sul tavolo. No, davvero, non guardarli."],
+		"saluto@fuori": ["Ehi, ciao! Sto cercando una tacca di segnale. Tipo una caccia al tesoro, ma triste."],
+		"chiacchiera@casa": ["Qui dentro ho tutto: portatile, caffè, documenti del '74. Mi manca solo il wifi. E una vita sociale."],
 		"saluto@mattina": ["Ciao! Hai visto che alba? L'ho fotografata. Tipo quaranta volte."],
 		"saluto@notte": ["Ehi. Non dormi neanche tu? Qui di notte si sentono cose. Tipo, cose strane."],
 		"saluto@amico": ["Ehi! Ti stavo cercando, giuro. Ho una cosa da farti vedere. Dopo.", "Ciao! Sei l'unico con cui si può parlare, qui. Letteralmente."],
@@ -1330,7 +1369,12 @@ func ottavio() -> VoiceProfile:
 	v.max_tics = 1
 	v.swaps = {"Arrivederci": "Ciao", "gente": "gente, e bestie"}
 	v.book = book(&"ottavio", {
-		"saluto": ["Mh. Ginevra dice che sei a posto. {saluto}.", "{saluto}.", "Ah. Sei tu. {saluto}.", "{saluto}. Le capre ti hanno sentito arrivare."],
+		"saluto": ["Mh. Ginevra dice che sei a posto. {saluto}.", "{saluto}.", "Ah. Sei tu. {saluto}."],
+		"saluto@lavoro": ["{saluto}. Le capre ti hanno sentito arrivare.", "{saluto}. Piano. Le bestie non conoscono la gente nuova.", "Mh. Sei nella stalla. Attento dove metti i piedi. Te lo dico una volta."],
+		"saluto@fuori": ["{saluto}. Sono sceso. Ogni tanto si scende."],
+		"chiacchiera@lavoro": ["Questa è Ginevra. Non guardarla negli occhi, se no ti legge.", "Il latte stamattina è venuto bene. Le capre erano contente. Io pure, ma si vede meno."],
+		"chiacchiera@fuori": ["Qui in basso c'è troppa gente. Tre persone sono troppa gente."],
+		"congedo@lavoro": ["Ciao. Chiudi il cancello, che Ginevra scappa. Lo fa apposta."],
 		"saluto@mattina": ["{saluto}. Le bestie sono già munte. Tu sei in ritardo. Per cosa, non lo so."],
 		"saluto@notte": ["Shh. Le bestie dormono. Anche tu dovresti."],
 		"saluto@amico": ["Ah. Tu. Bene. Ginevra ti saluta. Io pure.", "{saluto}. Ti ho tenuto un pezzo di toma."],
@@ -1683,6 +1727,8 @@ func line(npc_id: StringName, key: String, text: String) -> DialogueLine:
 			"sera":
 				l.from_hour = 17.0
 				l.to_hour = 23.0
+			"lavoro", "casa", "ospite", "fuori":
+				l.role = StringName(tag)
 			_:
 				if tag.begins_with("su="):
 					var who := tag.substr(3)

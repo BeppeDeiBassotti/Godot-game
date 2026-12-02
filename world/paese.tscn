@@ -551,7 +551,7 @@ tags = Array[StringName]([&"acqua"])
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.223, 0.000, -3.302)
 script = ExtResource("29_place_marker")
 place_id = &"osteria"
-tags = Array[StringName]([&"acqua", &"spesa", &"bagno"])
+tags = Array[StringName]([&"acqua", &"spesa", &"bagno", &"bottega"])
 open_hour = 7.0
 close_hour = 24.0
 
@@ -574,6 +574,7 @@ place_id = &"municipio"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.611, 0.000, 24.619)
 script = ExtResource("29_place_marker")
 place_id = &"negozio"
+tags = Array[StringName]([&"bottega"])
 
 [node name="caserma" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.696, 0.000, 25.631)
@@ -916,7 +917,7 @@ transform = Transform3D(0.9272, 0, -0.3746, 0, 1.0000, 0, 0.3746, 0, 0.9272, 15.
 container_id = &"credenza_rosa"
 owner_id = &"rosa"
 place_id = &"casa_rosa"
-content_ids = Array[StringName]([&"lettere_altrui", &"chiave_casa_rosa"])
+content_ids = Array[StringName]([&"lettere_altrui", &"chiave_casa_rosa", &"chiave_osteria"])
 
 [node name="stufa_casa_rosa" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 20.342, 0.000, 5.576)
@@ -1039,7 +1040,8 @@ script = ExtResource("31_porta")
 door_id = &"porta_osteria"
 open_angle_deg = 95.0
 display_name = "Porta"
-start_open = true
+lock_id = &"osteria"
+shop_id = &"osteria"
 
 [node name="Anta" parent="Porte/porta_osteria" instance=ExtResource("49_osteria_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1546,7 +1548,7 @@ script = ExtResource("31_porta")
 door_id = &"porta_negozio"
 open_angle_deg = 95.0
 display_name = "Porta"
-start_open = true
+shop_id = &"negozio"
 
 [node name="Anta" parent="Porte/porta_negozio" instance=ExtResource("64_negozio_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

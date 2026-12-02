@@ -30,17 +30,18 @@ const TO_YOUR_FACE := {
 const SOMETHING := "<<ha fatto quello che ha|hai fatto quello che hai>> fatto"
 
 
-## La riga da mettere nell'elenco principale: compare solo se c'è un torto da farsi perdonare.
+## La riga da mettere nell'elenco principale: compare solo se il giocatore gli deve
+## davvero delle scuse (MindMemory.owed_apology: un torto fatto a lui, vero, che pesa).
 static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
-	if MindMemory.wrong_to_apologize_for(s.mind, AgentState.PLAYER_ID) != null:
+	if MindMemory.owed_apology(s.mind, AgentState.PLAYER_ID) != null:
 		out.append(DialogueOption.make(DialogueOption.Kind.APOLOGIZE, "<<Le|Ti>> devo delle scuse."))
 	return out
 
 
 ## Il giocatore chiede scusa. Restituisce la battuta dell'NPC.
 static func apologize(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
-	var accepted := MindMemory.apologize(s.mind, AgentState.PLAYER_ID)
+	var accepted := MindMemory.accept_apology(s.mind, MindMemory.owed_apology(s.mind, AgentState.PLAYER_ID))
 	var situation := &"scuse_accettate" if accepted else &"scuse_fredde"
 	return s.say_or(situation, ctx, rng, LINES[situation])
 

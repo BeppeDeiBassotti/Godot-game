@@ -57,12 +57,12 @@ BAITA = (-47.0, -22.0, math.pi / 2)
 # Luoghi dentro le case: (place_id, edificio, punto dell'edificio, tag, apertura, chiusura)
 # All'osteria si beve gratis e si fa la spesa (la piccola bottega di Rosa al bancone).
 LUOGHI_CASE = [
-	("osteria", "osteria", "bancone", ["acqua", "spesa", "bagno"], 7.0, 24.0),
+	("osteria", "osteria", "bancone", ["acqua", "spesa", "bagno", "bottega"], 7.0, 24.0),
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
 	# edifici nuovi, ancora vuoti: i tag (bagno, spesa, casa) arrivano con chi ci abita
 	("municipio", "municipio", "dentro", [], 0.0, 24.0),
-	("negozio", "negozio", "dentro", [], 0.0, 24.0),
+	("negozio", "negozio", "dentro", ["bottega"], 0.0, 24.0),
 	("caserma", "caserma", "dentro", [], 0.0, 24.0),
 	("ambulatorio", "ambulatorio", "dentro", [], 0.0, 24.0),
 	("casa_maestra", "casa_maestra", "dentro", [], 0.0, 24.0),
@@ -222,6 +222,7 @@ class Scene:
 SERRATURE = {
 	"casa_ernesto": "casa_ernesto", "casa_rosa": "casa_rosa", "casa_don_livio": "casa_don_livio",
 	"casa_giulia": "casa_giulia", "casa_ottavio": "casa_ottavio", "casa_giocatore": "casa_giocatore",
+	"osteria": "osteria",  # la chiude Rosa quando se ne va (ShopRules); la chiave l'ha lei
 }
 # Chi abita in ogni casa (proprietario degli oggetti nei contenitori).
 ABITANTI = {
@@ -231,7 +232,11 @@ ABITANTI = {
 # Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
 PADRONI = {"osteria": "rosa"}
 # Edifici con la porta aperta di giorno a tutti (gli altri senza serratura restano accostati).
-PUBBLICI = {"osteria", "chiesa", "municipio", "negozio", "ambulatorio"}
+PUBBLICI = {"chiesa", "municipio", "ambulatorio"}
+# Botteghe: aperte solo quando dentro c'è chi ci lavora (NpcDefinition.workplaces), e
+# allora la porta si spalanca da sola; senza di lui chiuse (a chiave, se hanno la
+# serratura). Vedi sim/world/shop_rules.gd. Il negozio resta chiuso finché non arriva Pina.
+BOTTEGHE = {"osteria", "negozio"}
 # Insegne sulle facciate: edificio → (testo, grandezza, colore)
 INSEGNE = {
 	"osteria": ("Al Cervo", 72, "Color(0.95, 0.85, 0.55, 1)"),
@@ -250,7 +255,7 @@ CONTENUTI = {
 	},
 	"casa_rosa": {
 		"frigo": ["pomodoro", "uva", "mela", "mela"],
-		"credenza": ["lettere_altrui", "chiave_casa_rosa"],
+		"credenza": ["lettere_altrui", "chiave_casa_rosa", "chiave_osteria"],
 		"comodino": ["offerta_societa"],
 		"baule": ["cassa_osteria"],
 	},
@@ -385,7 +390,9 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			elif name in SERRATURE:
 				props["lock_id"] = SERRATURE[name]
 			elif name in PUBBLICI:
-				props["start_open"] = True  # osteria, chiesa, comune, negozio, ambulatorio: aperti
+				props["start_open"] = True  # chiesa, comune, ambulatorio: aperti
+			if name in BOTTEGHE and not d.get("node"):
+				props["shop_id"] = name  # si apre e si chiude con la bottega
 			porta(sc, node, f"{name}_{k}", d, (x, z, th), props)
 		# finestra che si apre e si scavalca: l'ingresso alternativo (world/finestra.gd)
 		for k, d in enumerate(house.windows):
