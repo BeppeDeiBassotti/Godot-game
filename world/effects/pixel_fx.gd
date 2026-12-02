@@ -8,6 +8,9 @@ extends RefCounted
 ##   PixelFx.trail(genitore)                                     scia continua (razzo)
 ## I preimpostati sono in PRESETS: un effetto nuovo è una riga lì. Le particelle restano
 ## piccole: molte nascono a un passo dalla camera (lampo alla canna, colpi vicini).
+## La dimensione sta nel quadratino stesso (un QuadMesh per misura): la scala delle
+## particelle (scale_amount) con il billboard veniva ignorata e ogni quadratino
+## usciva grande un metro. scale_amount fa solo la varietà tra min e max.
 
 ## nome -> [quante, durata (s), velocità min, velocità max, apertura (gradi),
 ##          gravità (m/s²), dimensione min, dimensione max, colori dal primo all'ultimo]
@@ -24,7 +27,8 @@ const PRESETS := {
 }
 
 static var _material: StandardMaterial3D
-static var _mesh: QuadMesh
+## misura in millimetri -> quadratino di quella misura
+static var _meshes: Dictionary = {}
 
 
 ## Uno sbuffo di particelle in `pos` (spazio del mondo) che parte verso `normal`.
@@ -77,11 +81,12 @@ static func _make(cfg: Array, scale: float) -> CPUParticles3D:
 	p.initial_velocity_max = float(cfg[3]) * scale
 	p.spread = float(cfg[4])
 	p.gravity = Vector3(0.0, float(cfg[5]), 0.0)
-	p.scale_amount_min = float(cfg[6]) * scale
-	p.scale_amount_max = float(cfg[7]) * scale
+	var size_max := float(cfg[7]) * scale
+	p.scale_amount_min = float(cfg[6]) / maxf(float(cfg[7]), 0.0001)
+	p.scale_amount_max = 1.0
 	p.damping_min = 1.0
 	p.damping_max = 3.0
-	p.mesh = _quad()
+	p.mesh = _quad(size_max)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var ramp := Gradient.new()
 	# colori a scalini: niente sfumature, come in pixel art
@@ -95,17 +100,21 @@ static func _make(cfg: Array, scale: float) -> CPUParticles3D:
 	return p
 
 
-static func _quad() -> QuadMesh:
-	if _mesh == null:
+## Il quadratino di lato `size` metri (uno per misura, al millimetro, condiviso).
+static func _quad(size: float) -> QuadMesh:
+	if _material == null:
 		_material = StandardMaterial3D.new()
 		_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		_material.vertex_color_use_as_albedo = true
 		_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		_mesh = QuadMesh.new()
-		_mesh.size = Vector2.ONE
-		_mesh.material = _material
-	return _mesh
+	var mm := maxi(1, roundi(size * 1000.0))
+	if not _meshes.has(mm):
+		var mesh := QuadMesh.new()
+		mesh.size = Vector2.ONE * (float(mm) / 1000.0)
+		mesh.material = _material
+		_meshes[mm] = mesh
+	return _meshes[mm]
 
 
 ## La direzione `normal` (mondo) nello spazio del nodo delle particelle.

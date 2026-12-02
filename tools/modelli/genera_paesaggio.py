@@ -230,14 +230,18 @@ def botte() -> tuple[Mesh, Mesh]:
 
 
 def cartello() -> tuple[Mesh, Mesh]:
-	"""Cartello d'ingresso del paese (il nome si scrive con un Label3D nella scena)."""
+	"""Cartello d'ingresso del paese (il nome si scrive con un Label3D nella scena).
+
+	I due pali stanno dietro la tavola (la tavola davanti, da z = -0.03 a 0.03), così
+	non coprono la scritta; finiscono all'altezza del bordo di sopra.
+	"""
 	m, c = Mesh(), Mesh()
 	for x in (-0.55, 0.55):
-		m.box((x - 0.04, 0, -0.04), (x + 0.04, 2.2, 0.04), "ferro")
+		m.box((x - 0.04, 0, -0.11), (x + 0.04, 2.1, -0.03), "ferro")
 	m.box((-0.75, 1.5, -0.03), (0.75, 2.1, 0.0), "bianco")
 	m.box((-0.72, 1.53, 0.0), (0.72, 2.07, 0.015), "nero")
 	m.box((-0.7, 1.55, 0.015), (0.7, 2.05, 0.03), "bianco")
-	c.box((-0.6, 0, -0.05), (0.6, 2.2, 0.05), "ferro")
+	c.box((-0.6, 0, -0.11), (0.6, 2.1, 0.03), "ferro")
 	return m, c
 
 
