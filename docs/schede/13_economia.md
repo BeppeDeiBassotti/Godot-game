@@ -36,5 +36,5 @@ Fatto senza toccare `tools/build_npcs.gd` (lo modifica anche il thread degli abi
 
 Ancora da fare:
 - Debiti tra abitanti e prestiti, come intenzione sociale (il ricordo `debts` esiste già); "segnare sul conto" all'osteria per chi è al verde.
-- I soldi nel salvataggio (0.6, #110): `AgentState.money` è un intero, si salva con l'agente.
+- I soldi nel salvataggio (0.6, #110): fatto. `AgentState.money` si salva con l'agente (giocatore e menti), il furto dei soldi da notare con `stolen_items` (prova in `test_livelihood.gd`).
 - Il mini-modello delle frasi riaddestrato con gli atti del commercio (oggi solo parole chiave).

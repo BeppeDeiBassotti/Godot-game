@@ -25,3 +25,5 @@ jobs:
         run: tools/ci/controlla_avvio.sh ./godot
       - name: Prova lunga del movimento degli NPC (una giornata di gioco)
         run: tools/ci/prova_movimento.sh ./godot
+      - name: Prova del salvataggio (salva, ricarica, stato identico)
+        run: tools/ci/prova_salvataggio.sh ./godot

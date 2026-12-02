@@ -157,3 +157,26 @@ func summary() -> String:
 		var n: int = counts[name]
 		parts.append(name if n == 1 else "%s x%d" % [name, n])
 	return "%s (%.1f/%.0f kg)" % [", ".join(parts), total_weight(), max_weight]
+
+
+## Per il salvataggio: gli oggetti interi (con id e storia) e quale fa da zaino.
+func to_dict() -> Dictionary:
+	return {"items": items.map(func(i: ItemInstance) -> Dictionary: return i.to_dict()),
+		"backpack": capacity_item.uid if capacity_item != null else 0}
+
+
+## Sostituisce il contenuto con quello salvato (gli oggetti di tipo sconosciuto si perdono).
+func load_dict(d: Dictionary) -> void:
+	items.clear()
+	capacity_item = null
+	var back := int(d.get("backpack", 0))
+	for row: Variant in d.get("items", []):
+		if not row is Dictionary:
+			continue
+		var item := ItemInstance.from_dict(row)
+		if item.definition == null:
+			continue
+		items.append(item)
+		if back != 0 and item.uid == back:
+			capacity_item = item
+	changed.emit()

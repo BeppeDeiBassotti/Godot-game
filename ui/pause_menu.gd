@@ -2,7 +2,7 @@ class_name PauseMenu
 extends CanvasLayer
 ## Il menu di pausa (Esc): il gioco si ferma e si sceglie fra riprendere, le impostazioni
 ## (volumi, sensibilità del mouse e il resto del movimento), l'elenco dei comandi, lo
-## schermo intero, ricominciare da capo o uscire. Impostazioni e comandi sono le pagine
+## schermo intero, salvare o caricare la partita (SaveSystem), ricominciare da capo o uscire. Impostazioni e comandi sono le pagine
 ## del pannello F10 (ui/audio_settings_panel.gd, aperto da Audio.open_settings()).
 ## Lo crea actors/player/player.gd; si apre solo se nessun'altra finestra è aperta.
 ## Solo interfaccia: nessuna regola di gioco.
@@ -19,6 +19,7 @@ var _confirm: VBoxContainer
 var _confirm_label: Label
 var _confirm_action := Callable()
 var _fullscreen: Button
+var _load_button: Button
 
 
 func _init() -> void:
@@ -59,6 +60,8 @@ func _ready() -> void:
 	_button(_main, "Comandi", func() -> void: _open_settings(TAB_KEYS))
 	_fullscreen = _button(_main, "", _toggle_fullscreen)
 	_main.add_child(_gap(4))
+	_button(_main, "Salva partita", _save)
+	_load_button = _button(_main, "Carica partita", func() -> void: _ask("Caricare la partita salvata? Quello che hai fatto dopo si perde.", _load))
 	_button(_main, "Ricomincia da capo", func() -> void: _ask("Ricominciare da capo? La partita in corso si perde.", _restart))
 	_button(_main, "Esci dal gioco", func() -> void: _ask("Uscire dal gioco? La partita in corso si perde.", _quit))
 
@@ -89,6 +92,7 @@ func open() -> void:
 		return
 	_back()
 	_refresh_fullscreen()
+	_load_button.disabled = SaveSystem.latest_slot() == ""
 	visible = true
 	get_tree().paused = true
 	_lock(true)
@@ -166,6 +170,20 @@ func _back() -> void:
 func _restart() -> void:
 	OS.create_process(OS.get_executable_path(), OS.get_cmdline_args())
 	get_tree().quit()
+
+
+## Salva nella casella a mano (come F5) e chiude il menu, così si vede l'avviso nell'HUD.
+func _save() -> void:
+	close()
+	SaveSystem.save_game(SaveSystem.SLOT_MANUAL)
+
+
+## Carica il salvataggio più recente, a mano o automatico (come "Continua").
+func _load() -> void:
+	var slot := SaveSystem.latest_slot()
+	close()
+	if slot != "":
+		SaveSystem.load_game(slot)
 
 
 func _quit() -> void:

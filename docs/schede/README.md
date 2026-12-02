@@ -14,6 +14,7 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 | 9 | [Il regista](09_regista.md) | Dopo le intenzioni: il regista misura il paese (tensione, coesione, calma) e sceglie quando far scattare un evento con un motivo vero; gli eventi usano solo le leve che ci sono già (obiettivi, agenda, ricordi, intenzioni) |
 | 10 | [Facce, reazioni e carattere](10_facce_e_carattere.md) | Tratti, valori, gusti e hobby che pesano sulle scelte; il carattere che cambia piano; la nuvoletta di reazione dopo ogni interazione e una faccia che segue umore e carattere e tradisce chi mente |
 | 13 | [Economia](13_economia.md) | Euro in tasca, listino, ognuno stima le cose secondo bisogni, carattere e rapporti; comprare, vendere, contrattare e barattare; poi i mestieri |
+| 14 | [Nuovi abitanti](14_nuovi_abitanti.md) | Release 0.7: nove abitanti nuovi (Ines e Michele, Gigi, sindaco, la Pina e Nino, carabiniere, margaro con la capra, medico, maestra), gli edifici che servono e le cose nuove che il paese deve saper fare (bambini, capra che segue, cella, negozio, cure) |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato

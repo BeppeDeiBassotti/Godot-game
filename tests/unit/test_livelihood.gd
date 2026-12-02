@@ -118,3 +118,16 @@ func test_pickpocketing_money() -> void:
 	var noticed := TheftRules.newly_noticed(m, 1.0 + TheftRules.NOTICE_AFTER_HOURS)
 	assert_eq(noticed.size(), 1, "poi si accorge che gli mancano i soldi")
 	assert_eq(noticed[0]["suspect"], ME)
+
+
+func test_money_and_stolen_money_survive_a_save() -> void:
+	var m := _mind("ernesto", 12)
+	assert_eq(m.agent.condition.take_damage(500.0, 0.0, ME, 1.0), CombatRules.Outcome.KNOCKED_OUT)
+	assert_eq(TheftRules.attempt_money(m, ME, false, 1.0, rng), TheftRules.Result.OK)
+	m.agent.money = 7
+	var d: Dictionary = JSON.parse_string(JSON.stringify(MindSave.to_dict(m)))
+	var back := NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))
+	MindSave.load_dict(back, d)
+	assert_eq(back.agent.money, 7, "i soldi tornano con il salvataggio")
+	assert_true(back.stolen_items.has(TheftRules.MONEY_KEY), "e anche il furto dei soldi da notare")
+	assert_eq(back.stolen_items[TheftRules.MONEY_KEY]["item"], TheftRules.MONEY_ITEM)

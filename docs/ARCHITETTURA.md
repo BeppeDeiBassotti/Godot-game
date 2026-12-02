@@ -201,10 +201,8 @@ Problemi che non bloccano le PR aperte, ma vanno sistemati **prima** delle funzi
 | # | Problema | Dove | Va sistemato prima di | Regola |
 | --- | --- | --- | --- | --- |
 | D11 | La stufa tiene il fuoco acceso nel nodo (`_burn_until`): non si salva e gli NPC non possono usarla | `world/stufa.gd` | salvataggio, NPC che accendono la stufa | R1 |
-| D12 | Lo stato nuovo dei dialoghi non sa salvarsi: `NpcMind.topic_progress`, `Relationship.suspicion`, `PlayerKnowledge` (e le altre classi elencate nella scheda 4) | `sim/npc_mind.gd`, `sim/relationship.gd`, `sim/dialogue/player_knowledge.gd` | salvataggio | R8 |
-| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione) aggiornato dal `Pickup` quando si ferma | `world/items/pickup.gd`, `autoload/world_state.gd` | salvataggio, NPC che cercano oggetti, proprietà | R1, R8 |
-| S-b | La porta tiene "aperta" nel nodo (`_open`): va in `sim/`, accanto alle serrature | `world/porta.gd` | salvataggio, allerta (porta lasciata aperta) | R1 |
-| S-d | Alcuni `enum` si salverebbero come numero (`Household.key_habit`, `Relationship.hostility`): nei `to_dict()` vanno scritti per nome | `sim/household.gd`, `sim/relationship.gd` | salvataggio | R8 |
+| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: il salvataggio li raccoglie dalla scena (`SaveSystem._save_pickups`), ma la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione) | `world/items/pickup.gd`, `autoload/world_state.gd` | NPC che cercano oggetti, proprietà | R1, R8 |
+| S-b | La porta tiene "aperta" nel nodo (`_open`): va in `sim/`, accanto alle serrature. Oggi dopo un caricamento le porte ripartono chiuse (le serrature invece si salvano) | `world/porta.gd` | salvataggio completo, allerta (porta lasciata aperta) | R1 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.
 
