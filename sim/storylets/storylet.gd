@@ -25,6 +25,10 @@ enum Kind { DIVIDES, UNITES, STRANGE }
 ## I ruoli dell'evento (es. `chi`, `con_chi`): abitanti diversi, scelti tra quelli per
 ## cui valgono le condizioni che li nominano. Vuoto = un evento senza protagonisti.
 @export var roles: Array[StringName] = []
+## I ruoli vanno solo agli adulti (Childhood): un bambino non offre un giro all'osteria,
+## non litiga in piazza e non organizza la castagnata. Falso per un evento pensato
+## apposta per i bambini.
+@export var adults_only: bool = true
 @export var conditions: Array[StoryCondition] = []
 @export var effects: Array[StoryEffect] = []
 ## Se dura (ore di gioco), l'evento resta in corso: finché non finisce il regista non
@@ -48,7 +52,7 @@ func try_cast(minds: Dictionary, ctx: WorldContext, state: int, rng: RandomNumbe
 	if roles.is_empty():
 		return {}
 	# la sorte si usa solo se c'è da scegliere tra più combinazioni buone
-	var fits := _casts(minds.keys()).filter(func(cast: Dictionary) -> bool: return _fits(cast, minds, ctx, state))
+	var fits := _casts(_candidates(minds)).filter(func(cast: Dictionary) -> bool: return _fits(cast, minds, ctx, state))
 	if fits.is_empty():
 		return null
 	return fits[rng.randi_range(0, fits.size() - 1) if rng != null and fits.size() > 1 else 0]
@@ -62,7 +66,7 @@ func blocked_by(minds: Dictionary, ctx: WorldContext, state: int) -> String:
 	if roles.is_empty() or try_cast(minds, ctx, state) != null:
 		return ""
 	# la condizione sui ruoli che nessuno soddisfa, o l'ultima se cadono insieme
-	var casts := _casts(minds.keys())
+	var casts := _casts(_candidates(minds))
 	for c in conditions:
 		if c.role != &"" and not casts.any(func(cast: Dictionary) -> bool: return c.holds(minds, ctx, state, cast)):
 			return c.label()
@@ -91,6 +95,13 @@ func _fits(cast: Dictionary, minds: Dictionary, ctx: WorldContext, state: int) -
 		if c.role != &"" and not c.holds(minds, ctx, state, cast):
 			return false
 	return true
+
+
+## Chi può avere un ruolo: tutti, o solo gli adulti (`adults_only`).
+func _candidates(minds: Dictionary) -> Array:
+	if not adults_only:
+		return minds.keys()
+	return minds.keys().filter(func(id: StringName) -> bool: return not Childhood.is_child(minds[id]))
 
 
 ## Tutti i modi di dare i ruoli ad abitanti diversi.

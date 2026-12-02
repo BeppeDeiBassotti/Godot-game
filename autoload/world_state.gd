@@ -417,6 +417,8 @@ func make_context() -> WorldContext:
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
+	for id: StringName in shops:
+		ctx.on_duty[id] = ShopRules.keepers_on_duty(id, minds)
 	# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
 	for id: StringName in shops:
 		if not shops[id] and not ctx.locked_places.has(id):

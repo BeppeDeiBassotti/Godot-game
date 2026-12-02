@@ -41,6 +41,25 @@ static func payee_of(action: NpcAction, prices: PriceList = null) -> StringName:
 	return StringName(list.action_payees.get(action.id, &""))
 
 
+## Chi incassa davvero quando `mind` paga `action`: chi è al banco nel posto dove la
+## fa (`ctx.on_duty`; quello del listino se c'è anche lui, se no il primo adulto: Gigi
+## quando Rosa non c'è), altrimenti quello del listino. Null = i soldi escono dal
+## paese: nessuno a cui darli, o chi doveva averli è morto. Un morto non incassa mai.
+static func receiver(action: NpcAction, mind: NpcMind, ctx: WorldContext, prices: PriceList = null) -> AgentState:
+	if ctx == null or action == null:
+		return null
+	var choice := payee_of(action, prices)
+	var place: StringName = mind.current_target if mind.current_target != &"" else action.target_place
+	var keepers: Array = ctx.on_duty.get(place, [])
+	if not keepers.has(choice):
+		for id: StringName in keepers:
+			if id != mind.npc_id and not Childhood.is_child_age(int(ctx.ages.get(id, 0))):
+				choice = id
+				break
+	var agent: AgentState = ctx.agents.get(choice)
+	return agent if agent != null and not agent.condition.is_dead() else null
+
+
 ## Quanto rende `action` a `mind`, ogni volta che la fa (il suo mestiere).
 static func wage_of(action: NpcAction, mind: NpcMind, prices: PriceList = null) -> int:
 	var list := prices if prices != null else Prices.list()
@@ -76,7 +95,7 @@ static func settle(action: NpcAction, mind: NpcMind, ctx: WorldContext, prices: 
 		return out
 	var cost := cost_of(action, mind, prices)
 	if cost > 0:
-		var payee: AgentState = ctx.agents.get(payee_of(action, prices)) if ctx != null else null
+		var payee := receiver(action, mind, ctx, prices)
 		var paid := mini(cost, mind.agent.money)
 		if paid > 0 and Money.pay(mind.agent, payee, paid):
 			out["paid"] = paid
