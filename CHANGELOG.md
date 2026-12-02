@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- La miniera sta in cima ai tornanti (fix 0.3): l'imbocco con il portale sbarrato, i binari e il carrello è in fondo al sentiero che parte dalla strada del nord, quella col cartello "Miniera · Passo", su una spianata dove il sentiero arriva in piano. Lassù c'è anche il banco del fabbro per copiare le chiavi. Il piazzale in basso, dove prima c'era la miniera, resta il luogo dove gli abitanti "vanno alla miniera" (Giulia ci fotografa): l'imbocco è troppo lontano per i loro percorsi. Per cambiare sentiero basta `MINE_PATH` in `tools/modelli/terreno.py` (PR #113).
+
 ### Bisogni (release 0.4)
 - I tuoi bisogni, sempre in vista in basso a destra: **fame, sete, sonno, igiene e bagno**, che calano col tempo come quelli degli abitanti. Sotto un quarto la barra si fa rossiccia e compare un avviso ("Hai sete.", "Ti scappa."), quasi a zero lampeggia. Il cibo sazia (carne più di tutto, frutta e verdura un po' e la frutta toglie anche sete, i funghi buoni poco, quelli velenosi niente). Fame o sete a zero tolgono salute piano piano; se muori di stenti ti risvegli a terra con un tozzo di pane. La vescica a zero cede: igiene a terra e un po' di vergogna (#116).
 - Casa tua è ancora una rovina, ma si tira avanti: un **materasso lercio** sui bancali (E per dormire: lo schermo si scurisce e il tempo corre, ti svegli riposato o quando premi E), un **rubinetto arrugginito** su un mastello crepato (E per bere, o per sciacquarti se sei più sporco che assetato) e un **secchio** dietro un lenzuolo appeso. Sono le stesse attività degli abitanti (dormire, bere, lavarsi, il bagno), solo su mobili peggiori (#116).

@@ -106,8 +106,14 @@ MAX_GRADE = 0.3
 # Rampetta solo nella collisione, dal bordo della striscia al terreno: il gradino di
 # ROAD_LIFT / PATH_LIFT non ferma più chi ci sale di traverso.
 EDGE_RAMP = 0.6
-# Spianate: (x, z, raggio). Cascina con i pascoli, imbocco della miniera, radura della legna.
+# Spianate: (x, z, raggio). Cascina con i pascoli, piazzale sotto la miniera, radura della
+# legna; quella dell'imbocco della miniera, in cima ai tornanti, la aggiunge mine_spot().
 FLATS = [(-66.0, 44.0, 30.0), (-22.0, -72.0, 12.0), (-29.7, -26.8, 7.0)]
+# Sentiero in cima al quale c'è l'imbocco della miniera (indice in PATHS: 1 = ovest,
+# 3 = sud-ovest sopra la cascina, 4 = nord, dalla strada col cartello "Miniera · Passo").
+MINE_PATH = 4
+MINE_AHEAD = 4.5  # l'imbocco sta così oltre la fine del sentiero, dentro il versante
+MINE_FLAT = 9.0  # raggio della spianata, centrata sulla fine del sentiero: ci si arriva in piano
 
 
 def height(x, z):
@@ -593,8 +599,21 @@ def _road_marks(m: Mesh, pts, lift: float) -> None:
 			prev = cur
 
 
+def mine_spot(paths: list) -> tuple[float, float, float, float, float]:
+	"""(x, z, rotazione, x e z della fine del sentiero) dell'imbocco della miniera: poco
+	oltre la fine del sentiero MINE_PATH, nella direzione in cui si arriva, girato con
+	l'ingresso (+Z del modello, dove escono i binari) verso chi sale."""
+	line = paths[MINE_PATH]
+	(x0, z0), (x1, z1) = line[-4], line[-1]
+	d = max(math.hypot(x1 - x0, z1 - z0), 1e-3)
+	ex, ez = (x1 - x0) / d, (z1 - z0) / d
+	return x1 + ex * MINE_AHEAD, z1 + ez * MINE_AHEAD, math.atan2(-ex, -ez), x1, z1
+
+
 # calcolati qui in fondo: servono le funzioni del versante naturale
 PATHS = _paths()
+MINE = mine_spot(PATHS)
+FLATS.append((MINE[3], MINE[4], MINE_FLAT))
 _CSEGS = np.zeros((0, 11))
 CORRIDORS = _corridors()
 
