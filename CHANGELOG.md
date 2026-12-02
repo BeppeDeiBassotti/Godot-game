@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Documentazione
+- Scheda 14, nuovi abitanti (release 0.7): chi sono i nove abitanti nuovi, come parlano, dove vivono, i loro segreti in bozza, gli edifici nuovi e l'ordine delle PR (PR #112).
+
 ### Mondo
 - La miniera sta in cima ai tornanti (fix 0.3): l'imbocco con il portale sbarrato, i binari e il carrello è in fondo al sentiero che parte dalla strada del nord, quella col cartello "Miniera · Passo", su una spianata dove il sentiero arriva in piano. Lassù c'è anche il banco del fabbro per copiare le chiavi. Il piazzale in basso, dove prima c'era la miniera, resta il luogo dove gli abitanti "vanno alla miniera" (Giulia ci fotografa): l'imbocco è troppo lontano per i loro percorsi. Per cambiare sentiero basta `MINE_PATH` in `tools/modelli/terreno.py` (PR #113).
 
