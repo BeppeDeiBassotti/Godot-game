@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Revisione dopo la 0.7
+- **Fare la spesa non è più entrare in casa d'altri**: al banco del negozio aperto la Pina non ti tratta da intruso (la casa sua e di Nino è il piano di sopra). A negozio chiuso, chi è dentro è un intruso come prima (revisione 0.7).
+- **Gigi ha la chiave dell'osteria**: quando Rosa esce non resta più chiuso fuori dal suo banco (revisione 0.7).
+
 ### Economia
 - **Non tutti comprano tutto**: un abitante compra solo quello che gli serve: da mangiare e da bere, quello che gli manca per un obiettivo, gli attrezzi delle sue attività (l'accetta a Ernesto, se non ce l'ha già). Il parroco non ti compra più una katana e nessuno un fiore che non usa: "E cosa me ne faccio?". Un attrezzo che ha già non lo ricompra, e per un capriccio non spende più di metà dei soldi che ha in tasca (PR #145).
 

@@ -768,6 +768,7 @@ func gigi() -> NpcDefinition:
 		{&"rosa": Vector2(40, 30), &"ernesto": Vector2(30, 30), &"don_livio": Vector2(15, 20), &"giulia": Vector2(25, 10), &"ottavio": Vector2(10, 15), &"ines": Vector2(25, 20), &"michele": Vector2(5, 5)})
 	d.family = {&"rosa": &"moglie"}
 	d.workplaces = {&"osteria": "oste"}  # al banco è l'oste, fuori un paesano (RoleRules)
+	d.starting_items.append(load("res://data/items/chiave_osteria.tres"))  # la sua copia: apre anche quando Rosa non c'è
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_rosa", [[0.0, 8.0]], [[8.0, 8.5]], [[8.5, 9.0]])
 	d.actions[-2].base_weight = 1.0  # mangia all'osteria, come Rosa

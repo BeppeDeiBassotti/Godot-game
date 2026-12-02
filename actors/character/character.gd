@@ -525,7 +525,7 @@ func _update_house(delta: float) -> void:
 			if not space.intersect_ray(query).is_empty():
 				walls += 1
 	is_indoor = PerceptionRules.is_indoor(ceiling, walls)
-	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, is_indoor)
+	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, is_indoor, game_hour())
 	if character_id == AgentState.PLAYER_ID:
 		WorldState.player_place = WorldState.place_at(global_position, PLAYER_PLACE_RADIUS)
 		WorldState.player_position = global_position
