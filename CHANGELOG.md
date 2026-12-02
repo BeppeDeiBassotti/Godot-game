@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
-- **Il tuo nome lo scegli tu, a ognuno**: dopo la presentazione l'abitante ti chiede come ti chiami, scrivi il nome che vuoi (o non lo dici) e da lì ti chiama così, nel dialogo e quando gli passi vicino. Puoi dare a ognuno un nome diverso, ma il paese chiacchiera: chi si ritrova con due nomi se ne accorge, si insospettisce, lo racconta in giro ("Luigi? A me ha detto Marco!") e la volta dopo te ne chiede conto. Confermare, ammettere, "è un soprannome" o "non sono affari tuoi" hanno ognuno il suo seguito, e chi non ti crede parla di te come di "quello che si fa chiamare Marco". Si vede in F3 e nel taccuino, e si salva (PR #NN).
+- **Il tuo nome lo scegli tu, a ognuno**: dopo la presentazione l'abitante ti chiede come ti chiami, scrivi il nome che vuoi (o non lo dici) e da lì ti chiama così, nel dialogo e quando gli passi vicino. Puoi dare a ognuno un nome diverso, ma il paese chiacchiera: chi si ritrova con due nomi se ne accorge, si insospettisce, lo racconta in giro ("Luigi? A me ha detto Marco!") e la volta dopo te ne chiede conto. Confermare, ammettere, "è un soprannome" o "non sono affari tuoi" hanno ognuno il suo seguito, e chi non ti crede parla di te come di "quello che si fa chiamare Marco". Si vede in F3 e nel taccuino, e si salva (PR #135).
 
 ### Modelli e asset
 - Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
