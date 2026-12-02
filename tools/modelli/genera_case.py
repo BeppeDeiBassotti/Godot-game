@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, stufa, tavolata, tavolo_carte  # noqa: E402
+from edifici_paese import EDIFICI  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
@@ -824,7 +825,8 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	# i vetri in un nodo a parte: di notte world/luci_casa.gd li accende
 	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
 	for k, d in enumerate(house.doors):
-		save_glb(OUT / "porte" / f"{name}_{k}.glb", [("Anta", anta(d["width"], d["height"], d["mat"]), True)], "../palette.png")
+		leaf = anta_sbarre(d["width"], d["height"]) if d.get("kind") == "sbarre" else anta(d["width"], d["height"], d["mat"])
+		save_glb(OUT / "porte" / f"{name}_{k}.glb", [("Anta", leaf, True)], "../palette.png")
 	for k, d in enumerate(house.windows):
 		save_glb(OUT / "porte" / f"{name}_finestra_{k}.glb", [("Anta", anta_finestra(d["width"], d["height"]), True)], "../palette.png")
 	if house.cellar:
@@ -860,6 +862,24 @@ def anta(w: float, h: float, mat: str, rustic: bool = False) -> Mesh:
 	# cardini
 	for y in (0.25, h - 0.3):
 		m.box((-0.01, y, -t - 0.01), (0.12, y + 0.05, t + 0.01), "ferro")
+	return m
+
+
+def anta_sbarre(w: float, h: float) -> Mesh:
+	"""Porta a sbarre della cella (stesse convenzioni dell'anta): telaio di ferro, sbarre
+	ogni 12 cm, due traversi e la serratura grossa a metà."""
+	m = Mesh()
+	t = 0.02
+	for (x0, y0, x1, y1) in ((0, 0, w, 0.05), (0, h - 0.05, w, h), (0, 0, 0.05, h), (w - 0.05, 0, w, h), (0, h * 0.45, w, h * 0.45 + 0.04)):
+		m.box((x0, y0, -t), (x1, y1, t), "ferro")
+	x = 0.15
+	while x < w - 0.08:
+		m.box((x - 0.012, 0.05, -0.012), (x + 0.012, h - 0.05, 0.012), "ferro")
+		x += 0.12
+	m.box((w - 0.2, h * 0.45 - 0.08, -0.05), (w - 0.04, h * 0.45 + 0.12, 0.05), "brunito")
+	m.box((w - 0.14, h * 0.45 - 0.02, -0.06), (w - 0.1, h * 0.45 + 0.06, 0.06), "ottone")
+	for y in (0.25, h - 0.3):
+		m.box((-0.02, y, -t - 0.01), (0.08, y + 0.06, t + 0.01), "brunito")
 	return m
 
 
@@ -920,6 +940,7 @@ def main() -> None:
 		"casa_giocatore": casa_giocatore,
 		"osteria": osteria,
 		"chiesa": chiesa,
+		**EDIFICI,
 	}
 	for name, fn in houses.items():
 		tris = save_house(name, fn())

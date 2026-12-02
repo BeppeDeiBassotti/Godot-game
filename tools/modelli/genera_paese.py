@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import edifici_paese  # noqa: E402
 import genera_case  # noqa: E402
 import valle  # noqa: E402
 from terreno import MINE, height  # noqa: E402
@@ -42,7 +43,16 @@ LAYOUT = [
 	("chiesa", 222, 21.0),
 	("casa_don_livio", 260, 18.0),
 	("casa_ernesto", 305, 18.0),
+	# gli edifici dei nuovi abitanti (scheda 14), nel secondo giro attorno alla piazza
+	("municipio", 283, 27.0),
+	("caserma", 345, 29.0),
+	("negozio", 15, 28.0),
+	("casa_maestra", 165, 27.0),
+	("ambulatorio", 200, 28.0),
 ]
+# La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
+# verso il paese (+X): (x, z, rotazione). Il terreno lì è già in piano a quota 0.
+BAITA = (-47.0, -22.0, math.pi / 2)
 
 # Luoghi dentro le case: (place_id, edificio, punto dell'edificio, tag, apertura, chiusura)
 # All'osteria si beve gratis e si fa la spesa (la piccola bottega di Rosa al bancone).
@@ -50,6 +60,13 @@ LUOGHI_CASE = [
 	("osteria", "osteria", "bancone", ["acqua", "spesa", "bagno"], 7.0, 24.0),
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
+	# edifici nuovi, ancora vuoti: i tag (bagno, spesa, casa) arrivano con chi ci abita
+	("municipio", "municipio", "dentro", [], 0.0, 24.0),
+	("negozio", "negozio", "dentro", [], 0.0, 24.0),
+	("caserma", "caserma", "dentro", [], 0.0, 24.0),
+	("ambulatorio", "ambulatorio", "dentro", [], 0.0, 24.0),
+	("casa_maestra", "casa_maestra", "dentro", [], 0.0, 24.0),
+	("baita_margaro", "baita_margaro", "dentro", [], 0.0, 24.0),
 ]
 
 # Case degli NPC: (proprietario, edificio). Per ognuna: "casa_<id>" al lavello (tag acqua e casa:
@@ -204,6 +221,15 @@ ABITANTI = {
 }
 # Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
 PADRONI = {"osteria": "rosa"}
+# Edifici con la porta aperta di giorno a tutti (gli altri senza serratura restano accostati).
+PUBBLICI = {"osteria", "chiesa", "municipio", "negozio", "ambulatorio"}
+# Insegne sulle facciate: edificio → (testo, grandezza, colore)
+INSEGNE = {
+	"osteria": ("Al Cervo", 72, "Color(0.95, 0.85, 0.55, 1)"),
+	"municipio": ("MUNICIPIO", 64, "Color(0.2, 0.2, 0.22, 1)"),
+	"negozio": ("ALIMENTARI", 64, "Color(0.9, 0.84, 0.66, 1)"),
+	"caserma": ("CARABINIERI", 64, "Color(0.92, 0.92, 0.88, 1)"),
+}
 # Cosa c'è nei contenitori di ogni casa all'inizio. Una copia della chiave di casa sta
 # sempre dentro casa; l'altra la porta addosso il proprietario.
 CONTENUTI = {
@@ -240,6 +266,8 @@ CONTENUTI = {
 		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia"],
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
+	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
+	"municipio": {}, "negozio": {}, "caserma": {}, "ambulatorio": {}, "casa_maestra": {}, "baita_margaro": {},
 	"osteria": {
 		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
 	},
@@ -337,14 +365,19 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 	scrivi_scene_contenitori()
 	for name, house in houses.items():
 		x, z, th, _p = where[name]
-		public = name not in SERRATURE
 		for k, d in enumerate(house.doors):
 			props: dict = {"display_name": "Porta"}
-			if public:
-				props["start_open"] = True  # osteria e chiesa: aperte
-			else:
+			node = f"porta_{name}" + (f"_{k}" if k else "")
+			if d.get("node"):
+				# porta interna con il suo nome (la cella della caserma): chiusa, la serratura
+				# arriva con chi ne ha la chiave
+				node = f"{d['node']}_{name}"
+				props = {"display_name": "Porta della " + d["node"], "npc_auto_open": False, "angle": 100.0}
+			elif name in SERRATURE:
 				props["lock_id"] = SERRATURE[name]
-			porta(sc, f"porta_{name}" + (f"_{k}" if k else ""), f"{name}_{k}", d, (x, z, th), props)
+			elif name in PUBBLICI:
+				props["start_open"] = True  # osteria, chiesa, comune, negozio, ambulatorio: aperti
+			porta(sc, node, f"{name}_{k}", d, (x, z, th), props)
 		# finestra che si apre e si scavalca: l'ingresso alternativo (world/finestra.gd)
 		for k, d in enumerate(house.windows):
 			porta(sc, f"finestra_{name}" + (f"_{k}" if k else ""), f"{name}_finestra_{k}", d, (x, z, th),
@@ -445,6 +478,7 @@ def main() -> None:
 		"casa_don_livio": genera_case.casa_don_livio, "casa_giulia": genera_case.casa_giulia,
 		"casa_ottavio": genera_case.casa_ottavio, "casa_giocatore": genera_case.casa_giocatore,
 		"osteria": genera_case.osteria, "chiesa": genera_case.chiesa,
+		**edifici_paese.EDIFICI,
 	}
 	where: dict[str, tuple[float, float, float, dict]] = {}
 	houses = {}
@@ -455,15 +489,20 @@ def main() -> None:
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
 		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th))
+	bx, bz, b_th = BAITA
+	houses["baita_margaro"] = builders["baita_margaro"]()[0]
+	where["baita_margaro"] = (bx, bz, b_th, houses["baita_margaro"].punti)
+	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th))
 
 	def world(name: str, local: tuple[float, float, float]) -> tuple[float, float, float]:
 		x, z, th, _p = where[name]
 		dx, dz = rot_y(th, local[0], local[2])
 		return x + dx, local[1], z + dz
 
-	# insegna dell'osteria
-	ins = where["osteria"][3]["insegna"]
-	sc.label("Insegna", f"{nav}/Case/osteria", f"Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {ins[0]:.3f}, {ins[1] - 0.02:.3f}, {ins[2] + 0.03:.3f})", "Al Cervo", 72, 0.005, "Color(0.95, 0.85, 0.55, 1)")
+	# insegne: l'osteria, il comune, il negozio, la caserma
+	for building, (text, size, color) in INSEGNE.items():
+		ins = where[building][3]["insegna"]
+		sc.label("Insegna", f"{nav}/Case/{building}", f"Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {ins[0]:.3f}, {ins[1] - 0.02:.3f}, {ins[2] + 0.03:.3f})", text, size, 0.005 if building == "osteria" else 0.004, color)
 
 	# --- arredo della piazza --------------------------------------------------
 	def put(kind: str, name: str, x: float, z: float, th: float = 0.0, s: float = 1.0, y: float | None = None) -> None:
@@ -494,8 +533,8 @@ def main() -> None:
 	for k, (r, deg) in enumerate([(13.4, 124), (13.9, 127), (13.2, 129)]):
 		x, z = polar(r, deg)
 		put("botte", f"Botte{k + 1}", x, z, k)
-	# qualche albero tra le case
-	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (27, -22, "abete_medio"), (26, 240, "larice"), (27, 130, "abete_medio"), (25, 278, "abete_medio"), (25, 178 - 14, "larice")]):
+	# qualche albero tra le case (fuori dagli edifici della 0.7)
+	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (26, 240, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
 		x, z = polar(r, deg)
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
 	# cartelli sulle due strade
