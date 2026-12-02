@@ -70,7 +70,7 @@ Restano quattro PR. Economia e salvataggi sono già riallineate a `main`; minier
 - **Salvataggi vecchi.** Dalla 0.6 in poi ogni versione che aggiunge stato deve far salire il numero di formato e saper leggere il file precedente (scheda 4, "Versioni"). Con nove abitanti nuovi un salvataggio della 0.6 deve caricarsi lo stesso.
 - **Prestazioni con 14 menti.** Misurato dalla revisione (02/12/2026, `tests/soak/costo_dei_tick.gd`): 0,24 ms a tick con 14 menti, meno di 3 ms di pensiero al secondo. Regge; da rimisurare quando i nove abitanti nuovi ci sono davvero. Il tick più lungo (6,7 ms) è vicino alla soglia dello scatto: se cresce, sfalsare i controlli della mezz'ora.
 - **Il mini-modello delle frasi.** Le mosse del commercio oggi le riconoscono solo le parole chiave: il modello va riaddestrato quando la 0.5 è unita, non prima.
-- **`CLAUDE.md` troppo lungo.** È diventato il manuale di ogni sistema e lo tocca ogni PR. La revisione completa sposta le descrizioni dei sistemi in `docs/sistemi/` e lascia in `CLAUDE.md` regole e rimandi.
+- **`CLAUDE.md` troppo lungo.** Fatto dalla revisione (02/12/2026): le descrizioni dei sistemi stanno in `docs/sistemi/` (nove pagine), in `CLAUDE.md` restano regole e rimandi. Una PR che cambia un sistema aggiorna la sua pagina, così due thread toccano `CLAUDE.md` molto meno spesso.
 - **`CHANGELOG.md` senza versioni.** Tutto sta ancora sotto "In arrivo". Il thread del registro lo taglia in 0.1, 0.2, 0.3 e da qui in poi chiude una sezione a ogni versione.
 
 ## 4. Il metodo
