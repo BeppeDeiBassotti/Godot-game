@@ -16,4 +16,6 @@ owner_id = &"ottavio"
 sleep_from = 23
 sleep_to = 6
 sound = &"cane"
+pet_name = "il cane di Ottavio"
+pet_reaction = "scodinzola tutto contento"
 loot = {"collare": 1}

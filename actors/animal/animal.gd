@@ -32,6 +32,9 @@ var _dig_left := 0.0
 var _hours_since_dig := 0.0
 var _label: Label3D
 var _sound_left := 0.0
+var _text_left := 0.0
+## Quanto resta la scritta della carezza sopra la testa (s).
+const TEXT_SECONDS := 3.0
 @onready var _layer := collision_layer
 @onready var _mask := collision_mask
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -100,6 +103,10 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
 		move_and_slide()
 		return
+	if _text_left > 0.0:
+		_text_left -= delta
+		if _text_left <= 0.0 and _dig_left <= 0.0:
+			_label.visible = false
 	_think_left -= delta
 	if _think_left <= 0.0:
 		_think_left = think_interval
@@ -136,6 +143,7 @@ func _physics_process(delta: float) -> void:
 func _think() -> void:
 	var threat: Variant = null
 	var best := INF
+	brain.threat_crouching = false
 	for c in get_tree().get_nodes_in_group(&"character"):
 		var n := c as Node3D
 		if n == null or n == _owner_node:
@@ -144,6 +152,7 @@ func _think() -> void:
 		if d < best:
 			best = d
 			threat = n.global_position
+			brain.threat_crouching = n is Character and (n as Character).is_crouching
 	if definition.owner_id != &"" and not is_instance_valid(_owner_node):
 		_owner_node = _find_owner()
 	var owner_pos: Variant = null
@@ -177,10 +186,61 @@ func _watch_owner() -> void:
 		brain.owner_wait = _last_outside
 
 
-func _play_sound() -> void:
+func _play_sound(id: StringName = &"") -> void:
 	var audio := get_node_or_null(^"/root/Audio")
-	if audio != null and definition.sound != &"":
-		audio.play_at(definition.sound, global_position + Vector3.UP * definition.body_size.y * 0.7)
+	var sound := id if id != &"" else definition.sound
+	if audio != null and sound != &"":
+		audio.play_at(sound, global_position + Vector3.UP * definition.body_size.y * 0.7)
+
+
+# --- carezze ------------------------------------------------------------------------------
+## Suggerimento sotto il mirino: solo le bestie che si lasciano toccare.
+func interaction_hint() -> String:
+	if brain == null or not brain.can_be_petted():
+		return ""
+	return "E: accarezza %s" % definition.pet_name
+
+
+## Il giocatore (o chiunque) preme E guardandolo: lo accarezza. Se si lascia fare si
+## gira verso di lui, fa il verso e la sua reazione ("fa le fusa"); se no si scansa.
+func interact(by: Node) -> void:
+	if brain == null:
+		return
+	var result := brain.pet(NatureWorld.now(), _rng)
+	if result == AnimalBrain.PetResult.NO:
+		return
+	var who := by as Node3D
+	if result == AnimalBrain.PetResult.SHIES:
+		_show_text("%s si scansa" % _capitalized(definition.pet_name))
+		if who != null:
+			var away := global_position - who.global_position
+			away.y = 0.0
+			brain.target = global_position + away.normalized() * 2.5
+			brain.mode = AnimalBrain.Mode.WANDER
+		return
+	brain.target = global_position
+	velocity = Vector3(0.0, velocity.y, 0.0)
+	if who != null:
+		var to := who.global_position - global_position
+		rotation.y = atan2(-to.x, -to.z)
+	_show_text("%s %s" % [_capitalized(definition.pet_name), definition.pet_reaction])
+	_play_sound(definition.pet_sound)
+	_sound_left = maxf(_sound_left, 10.0)
+	if _model != null:
+		var t := create_tween()
+		t.tween_property(_model, "scale", Vector3(1.06, 0.94, 1.06), 0.15)
+		t.tween_property(_model, "scale", Vector3.ONE, 0.25)
+
+
+static func _capitalized(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
+
+
+## Una scritta sopra la testa per qualche secondo (come quando il maiale raspa).
+func _show_text(text: String) -> void:
+	_label.text = text
+	_label.visible = true
+	_text_left = TEXT_SECONDS
 
 
 func _find_owner() -> Node3D:
