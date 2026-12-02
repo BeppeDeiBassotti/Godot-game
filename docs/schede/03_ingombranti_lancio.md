@@ -1,6 +1,6 @@
 # Scheda 3 — Oggetti ingombranti e lancio
 
-Stato: **proposta** (30/11/2026).
+Stato: **proposta** (30/11/2026). **Aggiornata il 02/12/2026**: su richiesta dell'utente gli ingombranti si spostano "alla Bethesda", afferrandoli con E tenuto e portandoli davanti a sé come oggetti fisici, non in un inventario `arms` da un posto. È fatto (vedi `docs/sistemi/oggetti_ed_economia.md`, "Afferrare e spostare"): `ItemDefinition.carry = &"ingombrante"`, `GrabRules`, `CharacterGrab`, `AgentState.carrying`, sedie e casse spostabili, roba d'altri portata via = presa, un lancio semplice col clic. Restano da fare il lancio che fa male e fa rumore (L1), le dimensioni dei contenitori (`size`) e il trascinare (L3).
 
 ## In breve
 

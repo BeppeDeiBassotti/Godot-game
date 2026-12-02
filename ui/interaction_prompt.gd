@@ -115,7 +115,8 @@ func _owner_note() -> String:
 		if (target as Pickup).instance != null:
 			owner_id = (target as Pickup).instance.owner_id
 		if owner_id != &"" and owner_id != AgentState.PLAYER_ID:
-			return "di %s · prenderlo è un furto" % String(owner_id).capitalize().replace("_", " ")
+			var bulky := not GrabRules.can_pocket((target as Pickup).definition)
+			return "di %s · %s è un furto" % [String(owner_id).capitalize().replace("_", " "), "portarlo via" if bulky else "prenderlo"]
 	return ""
 
 
@@ -141,7 +142,7 @@ func _set_text(text: String, note: String) -> void:
 			_row.add_child(UiStyle.label("·", 13, UiStyle.TEXT_DIM))
 		first = false
 		var colon := p.find(": ")
-		if colon > 0 and colon <= 6:
+		if colon > 0 and colon <= 8:  # "E", "Clic", "Tieni E"
 			_row.add_child(UiStyle.keycap(p.substr(0, colon), 12))
 			_row.add_child(UiStyle.label(p.substr(colon + 2), 14, UiStyle.TEXT))
 		else:

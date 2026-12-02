@@ -55,6 +55,13 @@ var condition := AgentCondition.new()
 var hotbar: Hotbar
 ## Euro in tasca (interi). Si cambiano solo con Money.pay() (sim/economy/money.gd).
 var money: int = 0
+## L'oggetto del mondo che tiene afferrato davanti a sé (tasto E tenuto, GrabRules),
+## null = niente. Non è nell'inventario: resta un oggetto per terra che si muove con
+## lui, e per questo non si salva (al caricamento è per terra dov'era).
+var carrying: ItemInstance
+## Vero se quello che porta è roba d'altri ormai portata via dal suo posto
+## (GrabRules.is_taken_away): chi lo vede gliene chiede conto (Challenge.spotted).
+var carrying_away := false
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
 var _hands: Dictionary = {SLOT_MAIN: null, SLOT_OFF: null}
 var _last_back: ItemInstance  # per accorgersi quando lo zaino cambia

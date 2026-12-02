@@ -1,7 +1,8 @@
 extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
-## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, J taccuino, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc menu di pausa (ui/pause_menu.gd).
+## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare; tenuto premuto
+## su un oggetto: afferrarlo e portarlo, E di nuovo o G per lasciarlo, clic per lanciarlo), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, J taccuino, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc menu di pausa (ui/pause_menu.gd).
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -39,6 +40,11 @@ const POCKET_EXTRA_REACH := 1.0
 const AIM_TOLERANCE := 0.45
 const AIM_REACH := 2.8
 const KNOCKED_OUT_EXTRA := 0.5
+
+## E premuto su un oggetto: se lo si tiene premuto GrabRules.HOLD_SECONDS lo si afferra,
+## se lo si lascia prima è un tocco (raccogli). null = E non è premuto su un oggetto.
+var _press_target: Pickup
+var _press_time := 0.0
 
 
 ## Blocca i comandi (movimento, visuale, interazione) finché almeno una sorgente
@@ -121,9 +127,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("interact"):
-		_try_interact()
+		_on_interact_pressed()
+	elif event.is_action_released("interact"):
+		_on_interact_released()
 	elif event.is_action_pressed("drop"):
-		drop()
+		if is_grabbing():
+			release_grab()
+		else:
+			drop()
 	elif event.is_action_pressed("use_lock"):
 		var target := looked_at()
 		if target != null:
@@ -150,6 +161,7 @@ func _physics_process(delta: float) -> void:
 		wants_crouch = Input.is_action_pressed("crouch")
 		if Input.is_action_just_pressed("jump"):
 			_since_jump_press = 0.0
+	_update_press(delta)
 	_update_jump(delta)
 	_turn_to_face(delta)
 	_fall_speed = maxf(-velocity.y, 0.0)
@@ -333,6 +345,53 @@ func _close_pockets() -> void:
 	var screen := get_node_or_null(^"Inventario")
 	if screen != null and screen.is_open:
 		screen.close()
+
+
+## E premuto: con qualcosa in mano lo lascia; su un oggetto aspetta di capire se è un
+## tocco (raccogli) o una presa (afferra); su tutto il resto interagisce subito.
+func _on_interact_pressed() -> void:
+	if is_grabbing():
+		release_grab()
+		return
+	var target := looked_at()
+	if target is Pickup:
+		_press_target = target
+		_press_time = 0.0
+		return
+	_try_interact()
+
+
+## E lasciato prima di GrabRules.HOLD_SECONDS: era un tocco.
+func _on_interact_released() -> void:
+	var target := _press_target
+	_press_target = null
+	if target != null and is_instance_valid(target) and looked_at() == target:
+		target.interact(self)
+		interacted.emit(target)
+
+
+## E tenuto premuto abbastanza sullo stesso oggetto: lo afferra.
+func _update_press(delta: float) -> void:
+	if _press_target == null:
+		return
+	if controls_locked() or not is_instance_valid(_press_target) or not Input.is_action_pressed("interact"):
+		_press_target = null
+		return
+	_press_time += delta
+	if _press_time < GrabRules.HOLD_SECONDS:
+		return
+	var target := _press_target
+	_press_target = null
+	if looked_at() != target:
+		return
+	var why := grab(target)
+	if why != "":
+		lock_message.emit(why)
+
+
+## Il giocatore tiene le cose afferrate davanti alla camera, dove guarda.
+func grab_anchor() -> Transform3D:
+	return camera.global_transform
 
 
 func _try_interact() -> void:

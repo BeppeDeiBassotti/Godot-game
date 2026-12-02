@@ -115,6 +115,7 @@ var _capsule: CapsuleShape3D
 var _lock_actions := CharacterLocks.new(self)
 var _theft_actions := CharacterTheft.new(self)
 var _combat := CharacterCombat.new(self)
+var _grab := CharacterGrab.new(self)
 
 @onready var model: CharacterModel = get_node_or_null("Model")
 @onready var collision: CollisionShape3D = $CollisionShape3D
@@ -170,6 +171,7 @@ func _physics_process(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), clampf(turn_speed * delta, 0.0, 1.0))
 
 	move_and_slide()
+	_grab.tick(delta)
 	if is_on_floor() and not _was_on_floor:
 		landed.emit()
 	_was_on_floor = is_on_floor()
@@ -186,6 +188,8 @@ func _physics_process(delta: float) -> void:
 func jump(from_air := false) -> bool:
 	if not (is_on_floor() or from_air) or is_crouching or is_busy() or is_knocked_out():
 		return false
+	if not GrabRules.may_run(_grab.carried_definition()):
+		return false  # con una sedia in braccio non si salta
 	velocity.y = jump_velocity
 	jumped.emit()
 	return true
@@ -243,6 +247,38 @@ func drop(item: ItemInstance = null) -> Pickup:
 	node.linear_velocity = forward * 1.5 + velocity
 	dropped.emit(item)
 	return node
+
+
+## Afferra un oggetto del mondo e lo porta davanti a sé (il giocatore tenendo premuto E;
+## regole in GrabRules, gesto in CharacterGrab). Restituisce "" se ci riesce, altrimenti
+## il motivo (troppo pesante, qualcuno ci è seduto) o "" se semplicemente non si può.
+func grab(target: Pickup) -> String:
+	return _grab.grab(target)
+
+
+## Lascia andare quello che tiene afferrato, posandolo dov'è.
+func release_grab() -> void:
+	_grab.release()
+
+
+## Lancia quello che tiene afferrato.
+func throw_grabbed() -> void:
+	_grab.throw()
+
+
+func is_grabbing() -> bool:
+	return _grab.is_grabbing()
+
+
+## L'oggetto che tiene afferrato (null = niente).
+func grabbed() -> Pickup:
+	return _grab.target if _grab.is_grabbing() else null
+
+
+## Da dove e verso dove tiene le cose afferrate: per un NPC dal petto in avanti;
+## il giocatore lo sostituisce con la camera (si tiene quello che si guarda).
+func grab_anchor() -> Transform3D:
+	return Transform3D(global_basis, global_position + Vector3.UP * 1.4)
 
 
 ## Prende in mano (o indossa) un oggetto dell'inventario; null = svuota lo slot.
@@ -322,11 +358,15 @@ func horizontal_speed() -> float:
 
 
 func current_speed() -> float:
+	return _base_speed() * GrabRules.speed_factor(_grab.carried_weight())
+
+
+func _base_speed() -> float:
 	if is_crouching:
 		return crouch_speed
 	if _combat.blocking:
 		return walk_speed * BlockRules.GUARD_MOVE
-	if wants_sprint and _combat.may_sprint():
+	if wants_sprint and _combat.may_sprint() and GrabRules.may_run(_grab.carried_definition()):
 		return sprint_speed
 	return walk_speed
 

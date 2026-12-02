@@ -4,6 +4,8 @@ extends RigidBody3D
 ## Una scena oggetto = RigidBody3D con questo script + CollisionShape3D + mesh,
 ## con `definition` che punta al suo tipo in data/items/*.tres.
 ## Il giocatore lo raccoglie premendo E; un NPC con Character.pick_up().
+## Tenendo premuto E lo si afferra e lo si porta davanti a sé (Character.grab(),
+## regole in GrabRules); gli oggetti ingombranti (sedie, casse) si possono solo spostare.
 
 ## Il tipo di oggetto (nome, peso, scena): data/items/mela.tres, ...
 @export var definition: ItemDefinition
@@ -25,12 +27,25 @@ const LIFT := 0.12
 const FELL_OUT := 15.0
 ## Sotto questa velocità (m/s) un oggetto conta come fermo.
 const AT_REST := 0.2
+## Secondi da fermo dopo i quali un mobile (oggetto ingombrante) si blocca dov'è.
+const STILL_TO_FREEZE := 0.6
 
 ## Dove era il centro al passo di fisica prima e dove è stato fermo l'ultima volta:
 ## i piccoli oggetti, con la fisica di Godot, a volte passano attraverso il terreno
 ## (una maglia di triangoli) e finiscono sotto la mappa. Qui li si riprende.
 var _prev := Vector3.INF
 var _rest := Vector3.INF
+
+## Chi lo tiene afferrato adesso (null = nessuno): CharacterGrab.
+var holder: Node
+## Il suo posto: dove stava all'inizio della partita (o al caricamento). Se è roba
+## d'altri, portarlo lontano da qui è prenderlo (GrabRules.is_taken_away).
+var home_position := Vector3.INF
+## Di chi è la casa in cui sta il suo posto (&"" = fuori o non si sa ancora): lo
+## annota chi lo afferra la prima volta, dalla casa in cui si trova.
+var home_house: StringName = &""
+var home_house_known := false
+var _still_for := 0.0
 
 
 var item_id: StringName:
@@ -53,10 +68,26 @@ func _ready() -> void:
 		push_warning("%s: Pickup senza ItemDefinition" % name)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if freeze or not is_inside_tree():
 		return
-	var pos := global_position
+	if home_position == Vector3.INF:
+		home_position = global_position
+	if holder != null:
+		_prev = center()  # lo guida chi lo tiene (CharacterGrab)
+		return
+	# un mobile (sedia, cassa) fermo resta fermo: chi ci passa attraverso non lo spinge
+	# via e chi ci si siede lo trova dove l'ha lasciato. Si sblocca quando lo si afferra.
+	if definition != null and definition.is_bulky():
+		# fermo (o quasi: sul terreno a triangoli un mobile può tremolare senza addormentarsi) per un po'
+		var still := sleeping or (linear_velocity.length() < AT_REST and angular_velocity.length() < AT_REST * 2.0)
+		_still_for = _still_for + delta if still else 0.0
+		if _still_for >= STILL_TO_FREEZE:
+			freeze = true
+			_still_for = 0.0
+			return
+	# si guarda il centro della forma: l'origine di un mobile sta a terra, sotto le gambe
+	var pos := center()
 	if _rest == Vector3.INF or (sleeping or linear_velocity.length() < AT_REST) and pos.y >= _rest.y - 1.0:
 		_rest = pos
 	if not sleeping and _prev != Vector3.INF:
@@ -74,27 +105,80 @@ func _physics_process(_delta: float) -> void:
 	_prev = pos
 
 
+## Rimette il centro della forma in `at`.
 func _put_back(at: Vector3) -> void:
-	global_position = at
+	global_position += at - center()
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	_prev = at
 
 
-## Chiamato dal giocatore quando preme E guardandolo.
+## Chiamato dal giocatore quando preme E guardandolo (un tocco: tenuto premuto è
+## Character.grab()). Una cosa ingombrante non va in tasca: lo dice e basta.
 func interact(who: Node) -> void:
-	if who is Character:
-		(who as Character).pick_up(self)
+	if not who is Character:
+		return
+	if not GrabRules.can_pocket(definition):
+		(who as Character).lock_message.emit(GrabRules.LINES[&"ingombrante"])
+		return
+	(who as Character).pick_up(self)
 
 
 ## Testo per il suggerimento a schermo.
 func interaction_hint() -> String:
-	return "E: raccogli %s" % display_name
+	if is_held():
+		return "E: lascia · Clic: lancia"
+	if not GrabRules.can_pocket(definition):
+		return "Tieni E: sposta %s" % display_name
+	return "E: raccogli %s · Tieni E: afferra" % display_name
 
 
-## Vero se nessuno lo sta già raccogliendo.
+## Vero se nessuno lo sta già raccogliendo o tenendo in mano.
 func is_available() -> bool:
-	return definition != null and (_reserved_by == null or not is_instance_valid(_reserved_by))
+	return definition != null and (_reserved_by == null or not is_instance_valid(_reserved_by)) and not is_held()
+
+
+## Vero se qualcuno lo tiene afferrato.
+func is_held() -> bool:
+	return holder != null and is_instance_valid(holder)
+
+
+## Vero se qualcuno ci è seduto sopra (una sedia con il suo Seat occupato).
+func has_sitter() -> bool:
+	for child in get_children():
+		if child is Seat and (child as Seat).has_occupant():
+			return true
+	return false
+
+
+## Il punto in mezzo all'oggetto (il centro della sua forma), nel mondo.
+func center() -> Vector3:
+	var shape := get_node_or_null(^"Collisione") as Node3D
+	return shape.global_position if shape != null else global_position
+
+
+## Comincia a essere tenuto da `by` (CharacterGrab): niente gravità, niente urti con
+## chi lo tiene, mai addormentato.
+func start_hold(by: Node) -> void:
+	if home_position == Vector3.INF:
+		home_position = global_position
+	holder = by
+	freeze = false
+	gravity_scale = 0.0
+	can_sleep = false
+	sleeping = false
+	if by is PhysicsBody3D:
+		add_collision_exception_with(by)
+
+
+## Lasciato andare: torna a cadere e, se è un mobile, a fermarsi dove resta.
+func end_hold() -> void:
+	if holder is PhysicsBody3D and is_instance_valid(holder):
+		remove_collision_exception_with(holder)
+	holder = null
+	gravity_scale = 1.0
+	can_sleep = true
+	_rest = center()
 
 
 func reserve(by: Node) -> void:

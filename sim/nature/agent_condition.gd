@@ -84,6 +84,14 @@ func update(now: float) -> void:
 	_last_update = now
 
 
+## Recupera salute (mangiando, NeedRules.eat): fino a 100. Non rialza chi è morto,
+## moribondo o a terra svenuto: quelli hanno bisogno di soccorso, non di un panino.
+func heal(amount: float) -> void:
+	if amount <= 0.0 or is_dead() or is_dying() or knocked_out_until >= 0.0:
+		return
+	health = minf(100.0, health + amount)
+
+
 func is_dead() -> bool:
 	return cause_of_death != &""
 

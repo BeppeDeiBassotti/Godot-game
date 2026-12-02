@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Bisogni
+- **Mangiare fa recuperare salute**: ogni cibo ridà salute secondo quanto sazia (una pagnotta circa 15 punti, una scodella di minestra quasi 30), bere un poco. Non rialza chi è moribondo o svenuto: lì serve il soccorso (PR #N).
+
 ### Dialoghi
 - **Il tuo nome lo scegli tu, a ognuno**: dopo la presentazione l'abitante ti chiede come ti chiami, scrivi il nome che vuoi (o non lo dici) e da lì ti chiama così, nel dialogo e quando gli passi vicino. Puoi dare a ognuno un nome diverso, ma il paese chiacchiera: chi si ritrova con due nomi se ne accorge, si insospettisce, lo racconta in giro ("Luigi? A me ha detto Marco!") e la volta dopo te ne chiede conto. Confermare, ammettere, "è un soprannome" o "non sono affari tuoi" hanno ognuno il suo seguito, e chi non ti crede parla di te come di "quello che si fa chiamare Marco". Si vede in F3 e nel taccuino, e si salva (PR #135).
 
@@ -15,6 +18,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Mira con pistola e AK corretta**: mirando col tasto destro un blocco nero largo copriva il centro dello schermo e il bersaglio. Era la tacca di mira disegnata come una piastra piena, e sotto c'era il castello dell'arma alzato troppo. Ora il mirino meccanico è piccolo e aperto (asticella e due dentini sotto il centro) e l'arma resta appena sotto il punto di mira: il bersaglio si vede intero (PR #134).
 
 ### Interazione
+- **Afferrare e spostare gli oggetti tenendo premuto E**, come nei giochi Bethesda: un tocco di E raccoglie in tasca come prima, E tenuto afferra l'oggetto e lo porti davanti a te dove guardi; E di nuovo (o G) lo posa, il clic sinistro lo lancia. Le cose pesanti ti rallentano e con una sedia in braccio non corri né salti. Vale per tutti gli oggetti del mondo (PR #N).
+- **Mobili che si spostano**: sedie, sgabelli, casse, una damigiana e sacchi di farina davanti alle case, all'osteria e al negozio. Sono ingombranti: non entrano in tasca né nei contenitori, si possono solo spostare. Sulle sedie e sugli sgabelli si siedono anche gli abitanti, dovunque le porti (PR #N).
+- **La roba d'altri**: spostare di poco una sedia dell'osteria non è niente; portare una cosa fuori dalla casa del padrone o lontano dal suo posto è prenderla, con le stesse reazioni dei furti (chi ti vede reagisce, se no il padrone se ne accorge tornando a casa). Se la rimetti a posto prima, per lui non è mai sparita. Chi ti vede con in braccio una cosa d'altri portata via te ne chiede conto (PR #N).
 - Le barre di salute e fiato in basso a sinistra sono più corte e non toccano più la prima casella della barra rapida (PR #133).
 
 ### Modelli e asset
