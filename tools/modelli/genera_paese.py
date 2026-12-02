@@ -202,6 +202,8 @@ ABITANTI = {
 	"casa_ernesto": "ernesto", "casa_rosa": "rosa", "casa_don_livio": "don_livio",
 	"casa_giulia": "giulia", "casa_ottavio": "ottavio", "casa_giocatore": "player",
 }
+# Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
+PADRONI = {"osteria": "rosa"}
 # Cosa c'è nei contenitori di ogni casa all'inizio. Una copia della chiave di casa sta
 # sempre dentro casa; l'altra la porta addosso il proprietario.
 CONTENUTI = {
@@ -230,11 +232,16 @@ CONTENUTI = {
 		"baule": ["cacciavite"],
 	},
 	"casa_ottavio": {
+		"credenza": ["formaggio", "formaggio", "latte", "latte", "pane", "patata", "salame"],
 		"comodino": ["foto_ginevra"],
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
-		"credenza": ["lettera_zia", "chiave_casa_giocatore"],
+		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia"],
+	},
+	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
+	"osteria": {
+		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
 	},
 }
 NOMI_CONTENITORI = {"frigo": "Frigorifero", "credenza": "Credenza", "comodino": "Comodino", "baule": "Baule"}
@@ -352,7 +359,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				"sealed_text": "Chiusa con una catena e un lucchetto. Da sotto sale un'aria fredda.", "angle": 0.0},
 				axis=t["axis"])
 		# contenitori
-		owner = ABITANTI.get(name, "")
+		owner = ABITANTI.get(name, PADRONI.get(name, ""))
 		contents = CONTENUTI.get(name, {})
 		for cdef in house.contenitori:
 			kind = cdef["kind"]
@@ -360,7 +367,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				continue
 			cx, cy, cz = cdef["pos"]
 			dx, dz = rot_y(th, cx, cz)
-			cid = f"{kind}_{owner}" if owner else f"{kind}_{name}"
+			cid = f"{kind}_{owner}" if name in ABITANTI else f"{kind}_{name}"
 			path = f"res://world/contenitori/{kind}.tscn"
 			lines = [
 				f'[node name="{cid}" parent="Navigazione/Contenitori" instance=ExtResource("{sc.res(path)}")]',
@@ -369,6 +376,8 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				f'owner_id = &"{owner}"',
 				f'place_id = &"{name}"',
 			]
+			if cdef.get("name"):
+				lines.append(f'display_name = "{cdef["name"]}"')
 			items = contents.get(kind, [])
 			if items:
 				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
@@ -428,6 +437,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 
 def main() -> None:
 	sc = Scene()
+	sc.subs.append('[sub_resource type="BoxShape3D" id="forma_fontana_bere"]\nsize = Vector3(3.5, 1.0, 3.5)\n')
 	nav = "Navigazione"
 	# --- edifici --------------------------------------------------------------
 	builders = {
@@ -587,6 +597,18 @@ def main() -> None:
 		f'[node name="Terreno" parent="{nav}" instance=ExtResource("{sc.res(P + "terreno.glb")}")]',
 		"",
 		f'[node name="Fontana" parent="{nav}" instance=ExtResource("{sc.res(M + "fontana.glb")}")]',
+		"",
+		# alla fontana si beve (world/mobile_uso.gd): una forma più larga della vasca, sullo strato degli oggetti
+		f'[node name="fontana_bere" type="StaticBody3D" parent="{nav}/Fontana"]',
+		"collision_layer = 4",
+		"collision_mask = 0",
+		f'script = ExtResource("{sc.res("res://world/mobile_uso.gd", "Script")}")',
+		'display_name = "Fontana"',
+		f'activity = ExtResource("{sc.res("res://data/attivita/bere.tres", "Resource")}")',
+		"",
+		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Fontana/fontana_bere"]',
+		"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)",
+		'shape = SubResource("forma_fontana_bere")',
 		"",
 		f'[node name="Getti" type="Node3D" parent="{nav}/Fontana"]',
 		f'script = ExtResource("{sc.res("res://world/getti_fontana.gd", "Script")}")',

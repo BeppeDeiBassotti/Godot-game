@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"minestra"
+display_name = "Scodella di minestra"
+description = "Minestra di verdure e orzo, ancora tiepida."
+weight = 0.5
+scene_path = "res://assets/oggetti/minestra.tscn"
+tags = Array[StringName]([&"cibo", &"piatto"])

@@ -138,3 +138,19 @@ func test_villagers_have_the_toilet() -> void:
 		var d: NpcDefinition = load("res://data/npcs/%s.tres" % id)
 		assert_true(d.needs.any(func(n: Need) -> bool: return n.id == NeedRules.BLADDER), "%s ha il bisogno del bagno" % id)
 		assert_true(d.actions.any(func(a: NpcAction) -> bool: return a.id == &"gabinetto"), "%s sa dove andare" % id)
+
+
+func test_ready_food_and_drinks() -> void:
+	# ogni cibo pronto e ogni bevanda ha il suo valore, e una bevanda disseta
+	for id: String in ["pane", "formaggio", "salame", "minestra", "vino", "latte", "borraccia"]:
+		var def := load("res://data/items/%s.tres" % id) as ItemDefinition
+		assert_true(def != null, "manca data/items/%s.tres" % id)
+		var value := NeedRules.food_value(def)
+		assert_false(value.is_empty(), "%s si mangia o si beve" % id)
+		if def.tags.has(&"bevanda"):
+			assert_true(float(value.get(&"sete", 0.0)) > 0.0, "%s disseta" % id)
+		else:
+			assert_true(float(value.get(&"fame", 0.0)) >= 28.0, "%s sazia più di una mela" % id)
+		assert_true(Prices.base(def, load("res://data/economia/prezzi.tres")) >= 2, "%s ha un prezzo" % id)
+	var soup := load("res://data/items/minestra.tres") as ItemDefinition
+	assert_true(float(NeedRules.food_value(soup)[&"fame"]) > 50.0, "un piatto caldo vale un pasto")

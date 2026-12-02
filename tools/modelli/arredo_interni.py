@@ -286,7 +286,7 @@ def bancone(m: Mesh, col: Mesh, x0: float, x1: float, z_front: float, z_back_wal
 def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dict:
 	"""Arreda il piano terra (e il letto di sopra) di una casa del kit.
 
-	kind: "casa" (completa), "stalla" (niente stufa: c'è il fieno), "rovina" (solo un tavolo).
+	kind: "casa" (completa), "stalla" (stufa e credenza, niente frigo), "rovina" (solo un tavolo).
 	Restituisce i punti per i luoghi, in coordinate del modello (x, y, z).
 	"""
 	st = house.st
@@ -326,7 +326,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 		house.mobili.append({"activity": "gabinetto", "name": "Secchio", "pos": (bx, 0.0, bz), "size": (0.45, 0.6, 0.45)})
 		return punti
 	sedili = tavolata(extra, col, mid + s * 0.4, -0.3)
-	if kind != "stalla":
+	if True:  # anche il pastore si scalda e si fa da mangiare
 		stufa(extra, col, s * (xi - 0.4), -zi + 0.4, st.h_ground - 0.2)
 		house.stufa = (s * (xi - 0.4), -zi + 0.4)
 		# si cucina sulla stufa: una pentola sopra e la postazione davanti
@@ -356,6 +356,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	house.contenitori.append({"kind": "comodino", "pos": (s * (xi - 1.32), st.h_ground, -zi + 0.22), "rot": 0.0})
 	if kind == "casa":
 		house.contenitori.append({"kind": "frigo", "pos": (sink_x - s * 0.95, 0.0, -zi + 0.32), "rot": 0.0})
+	if kind in ("casa", "stalla"):
 		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
 	# piede e cima della scala (si sale verso il retro, −Z): per i NavigationLink3D degli NPC
 	sz0, sz1 = house.stair_range()

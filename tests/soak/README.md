@@ -37,3 +37,16 @@ rimasti, minuscola dopo il punto, battuta vuota), se un menu resta senza righe, 
 mobile non parte o non si ferma. In fondo dice quali tipi di riga ha visto e quali no.
 La CI lo lancia con `tools/ci/giro_del_giocatore.sh`. Se aggiungi un tipo di riga o una
 finestra, falla provare anche a lui.
+
+## Costo dei tick (`costo_dei_tick.gd`)
+
+Misura sulla scena vera quanto dura un tick cognitivo (`NpcMind.tick` con il contesto di
+`WorldState`), prima con gli abitanti di oggi e poi con `menti` abitanti (le menti in più sono
+copie senza corpo). Fallisce se il pensiero supera 4 ms al secondo o se un tick solo supera 8 ms.
+Non è in CI (i tempi dipendono dalla macchina): lancialo quando aggiungi abitanti o un sistema
+che ogni mente guarda a ogni tick.
+
+    godot --headless --fixed-fps 30 --path . --script res://tests/soak/costo_dei_tick.gd -- menti=14 ore=24
+
+Misura del 02/12/2026: 5 menti 0,15 ms a tick (0,6 ms al secondo); 14 menti 0,24 ms a tick
+(2,7 ms al secondo), il tick più lungo 6,7 ms.

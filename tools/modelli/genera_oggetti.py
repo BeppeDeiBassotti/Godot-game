@@ -132,6 +132,67 @@ def pomodoro() -> Mesh:
 	return m
 
 
+# --- Cibo pronto e da bere (revisione dopo la 0.6) -----------------------------------
+def pane() -> Mesh:
+	m = Mesh()
+	m.lathe([(0.0, -0.045), (0.085, -0.04), (0.11, -0.01), (0.095, 0.03), (0.05, 0.055), (0.0, 0.06)], 8, "crema")
+	# i tagli sulla crosta
+	for dx in (-0.035, 0.0, 0.035):
+		m.obox((dx, 0.052, 0), (0.3, 0, 1), (1, 0, -0.3), 0.07, 0.012, 0.008, "legno_chiaro")
+	return m
+
+
+def formaggio() -> Mesh:
+	m = Mesh()
+	# uno spicchio di toma: crosta scura, pasta chiara
+	m.extrude([(-0.07, -0.03, -0.05), (0.08, -0.03, 0.0), (-0.07, -0.03, 0.05)], (0, 0.06, 0), by_normal("paglia", "legno_chiaro"))
+	return m
+
+
+def salame() -> Mesh:
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.028, -0.1, 0.1, "rosso_scuri", 7)
+	cil_z(m, (0, 0, 0), 0.012, 0.1, 0.125, "crema", 5)
+	cil_z(m, (0, 0, 0), 0.012, -0.125, -0.1, "crema", 5)
+	return m
+
+
+def minestra() -> Mesh:
+	m = Mesh()
+	# la scodella, con la minestra dentro
+	m.lathe([(0.0, -0.03), (0.05, -0.03), (0.095, 0.03), (0.085, 0.03), (0.0, 0.0)], 8, "bianco")
+	m.prism_y((0, 0, 0), 0.082, 8, 0.012, 0.02, "zucca")
+	return m
+
+
+def bottiglia_piena(color: str, tappo: str) -> Mesh:
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.038, 0.038, -0.12, 0.05, 7, color)
+	m.frustum((0, 0, 0), 0.038, 0.014, 0.05, 0.1, 7, color)
+	m.frustum((0, 0, 0), 0.014, 0.014, 0.1, 0.16, 6, color)
+	m.frustum((0, 0, 0), 0.016, 0.016, 0.16, 0.18, 6, tappo)
+	return m
+
+
+def vino() -> Mesh:
+	m = bottiglia_piena("edera", "legno_chiaro")
+	m.frustum((0, 0, 0), 0.039, 0.039, -0.07, 0.0, 7, "crema")  # l'etichetta
+	return m
+
+
+def latte() -> Mesh:
+	return bottiglia_piena("bianco", "azzurro")
+
+
+def borraccia() -> Mesh:
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.05, 0.05, -0.1, 0.06, 8, "acciaio")
+	m.frustum((0, 0, 0), 0.05, 0.02, 0.06, 0.09, 8, "acciaio")
+	m.frustum((0, 0, 0), 0.022, 0.022, 0.09, 0.12, 6, "acciaio_scuro")
+	m.frustum((0, 0, 0), 0.052, 0.052, -0.06, 0.02, 8, "verde_scuri")  # la fodera di panno
+	return m
+
+
 # --- Attrezzi --------------------------------------------------------------------
 def martello() -> Mesh:
 	m = Mesh()
@@ -701,6 +762,13 @@ CATALOGO = [
 	Item("cavolo", "Cavolo", "cibo", 1.0, cavolo),
 	Item("zucca", "Zucca", "cibo", 4.0, zucca),
 	Item("pomodoro", "Pomodoro", "cibo", 0.12, pomodoro),
+	Item("pane", "Pagnotta", "cibo", 0.4, pane),
+	Item("formaggio", "Toma", "cibo", 0.3, formaggio),
+	Item("salame", "Salame", "cibo", 0.3, salame),
+	Item("minestra", "Scodella di minestra", "cibo", 0.5, minestra),
+	Item("vino", "Bottiglia di vino", "cibo", 1.0, vino),
+	Item("latte", "Bottiglia di latte", "cibo", 1.0, latte),
+	Item("borraccia", "Borraccia d'acqua", "cibo", 0.8, borraccia),
 	Item("martello", "Martello", "attrezzo", 0.6, martello, melee(15, 1.6, 0.6)),
 	Item("sega", "Sega", "attrezzo", 0.7, sega, melee(8, 1.7, 0.7)),
 	Item("pala", "Pala", "attrezzo", 2.0, pala, melee(14, 2.2, 0.9, 7)),
@@ -795,6 +863,13 @@ DESCRIZIONI = {
 	"cavolo": ("Un cavolo verza, pesante e fresco.", ("verdura",)),
 	"zucca": ("Una zucca arancione. Pesa parecchio.", ("verdura",)),
 	"pomodoro": ("Un pomodoro maturo, l'ultimo della stagione.", ("verdura",)),
+	"pane": ("Una pagnotta di segale, con la crosta dura. Dura una settimana.", ("pane",)),
+	"formaggio": ("Uno spicchio di toma d'alpeggio. Sa di stalla, nel senso buono.", ("formaggio",)),
+	"salame": ("Un salame stagionato in cantina.", ("salume",)),
+	"minestra": ("Minestra di verdure e orzo, ancora tiepida.", ("piatto",)),
+	"vino": ("Rosso della casa. L'etichetta è scritta a mano.", ("bevanda", "vino")),
+	"latte": ("Latte di capra munto stamattina.", ("bevanda", "latte")),
+	"borraccia": ("Una borraccia militare piena d'acqua della fontana.", ("bevanda", "acqua_da_bere")),
 	"martello": ("Un martello da carpentiere.", ("arma",)),
 	"sega": ("Una sega a mano per la legna.", ("arma",)),
 	"pala": ("Una pala con il manico consumato.", ("arma",)),
