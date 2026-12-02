@@ -25,6 +25,8 @@ signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringNa
 signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 ## Il giocatore ha origliato una voce da `speaker_id`.
 signal overheard(memory: Memory, speaker_id: StringName)
+## Una bottega ha aperto o chiuso (ShopRules): la porta la segue.
+signal shop_changed(place_id: StringName, open: bool)
 ## Un salvataggio è stato appena caricato: chi mostra lo stato (porte, luci, interfaccia) si riallinea.
 @warning_ignore("unused_signal")
 signal loaded
@@ -44,6 +46,8 @@ var places: Dictionary = {}       # place_id -> PlaceInfo
 var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
 var npc_positions: Dictionary = {}
 var households: Dictionary = {}     # place_id della casa -> Household  # npc_id -> Vector3
+## Le botteghe (ShopRules): place_id -> aperta adesso. Si rifà da chi c'è al banco.
+var shops: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 ## Giocatore e NPC: id -> AgentState (inventario e, in futuro, bisogni).
 var agents: Dictionary = {}
@@ -92,6 +96,7 @@ func forget_runtime() -> void:
 	for id: StringName in _last_tick_hours.keys():
 		_last_tick_hours[id] = now
 	_doors_synced.clear()
+	shops.clear()  # le botteghe si riallineano a chi c'è al banco al primo tick
 	stuck_log.clear()
 
 
@@ -250,6 +255,36 @@ func _update_household(mind: NpcMind) -> void:
 		locks.set_locked(mind.household.house_id, mind.household.door_locked)
 
 
+## Apre e chiude le botteghe secondo chi c'è al banco (ShopRules). Come per le case, la
+## serratura vera (stesso id del luogo) cambia solo quando cambia la bottega: se intanto
+## qualcuno l'ha scassinata o forzata, resta così.
+func _update_shops() -> void:
+	var now := ShopRules.states(places, GameClock.time.hour(), minds)
+	for id: StringName in now:
+		if shops.get(id) == now[id]:
+			continue
+		shops[id] = now[id]
+		if locks.has_lock(id):
+			locks.set_locked(id, not now[id])
+		shop_changed.emit(id, now[id])
+
+
+## Vero se il luogo è aperto: una bottega solo con qualcuno al banco, gli altri a orario.
+func is_shop_open(place_id: StringName) -> bool:
+	if shops.has(place_id):
+		return shops[place_id]
+	var p: PlaceInfo = places.get(place_id)
+	return p == null or p.is_open(GameClock.time.hour())
+
+
+## Cosa c'è scritto sulla porta di una bottega chiusa.
+func shop_closed_text(place_id: StringName) -> String:
+	var names: Array[String] = []
+	for id in ShopRules.keepers(place_id, minds):
+		names.append((minds[id] as NpcMind).display_name.get_slice(" ", 0))
+	return ShopRules.closed_text(places.get(place_id), GameClock.time.hour(), names)
+
+
 ## Un obiettivo riuscito che riguardava un altro abitante lascia il segno anche a lui:
 ## un'intenzione realizzata (SocialIntentions.carry_out) o una visita che fa bene
 ## (GoalTriggers.comfort).
@@ -362,6 +397,11 @@ func make_context() -> WorldContext:
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
+	# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
+	for id: StringName in shops:
+		if not shops[id] and not ctx.locked_places.has(id):
+			var keepers := ShopRules.keepers(id, minds)
+			ctx.locked_places[id] = keepers[0] if not keepers.is_empty() else &""
 	ctx.rng = rng
 	return ctx
 
@@ -379,6 +419,7 @@ func _process(delta: float) -> void:
 		_last_tick_hours[npc_id] = now
 		minds[npc_id].tick(delta_hours, make_context())
 		_update_household(minds[npc_id])
+		_update_shops()
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
 		_check_stolen_items(minds[npc_id])

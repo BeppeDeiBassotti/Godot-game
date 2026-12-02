@@ -418,6 +418,8 @@ func rosa() -> NpcDefinition:
 		commit(&"servizio_sera", "Servire la sera", &"servire", 18.0, 4.0, 0.8, TUTTI, 0.75),
 		bedtime(23.25),
 	]
+	d.workplaces = {&"osteria": "ostessa"}  # lì è l'ostessa; fuori è una vicina (RoleRules)
+	d.starting_items.append(load("res://data/items/chiave_osteria.tres"))  # apre e chiude la bottega (ShopRules)
 	d.life_goal = "Vendere l'osteria e andarsene al mare prima di diventare vecchia"
 	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.", [&"lettere_altrui", &"offerta_societa"])]
 	d.phrase_book = phrases(&"rosa", [
@@ -474,6 +476,7 @@ func don_livio() -> NpcDefinition:
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.7, GIOVEDI),
 		bedtime(22.25),
 	]
+	d.workplaces = {&"chiesa": "parroco"}
 	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
 	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.", [&"diario_parroco", &"busta_offerte"])]
 	d.phrase_book = phrases(&"don_livio", [
@@ -567,6 +570,7 @@ func ottavio() -> NpcDefinition:
 		bedtime(21.0, [0, 1, 2, 4, 5, 6]),
 		bedtime(22.5, GIOVEDI),
 	]
+	d.workplaces = {&"stalla": "margaro", &"prato_capre": "pastore"}
 	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 	d.secrets = [secret(&"lampada", &"ottavio", "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla.")]
 	d.phrase_book = phrases(&"ottavio", [

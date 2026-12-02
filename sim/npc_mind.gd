@@ -54,6 +54,12 @@ var family: Dictionary = {}
 ## L'ultimo giorno in cui ha fatto i conti con i suoi legami (Bonds.daily).
 var bonds_day: int = 0
 var home_place: StringName
+## I suoi posti di lavoro: place_id -> mestiere ("osteria" -> "ostessa"). Da NpcDefinition.
+var workplaces: Dictionary = {}
+## Il ruolo che ha adesso (RoleRules: &"lavoro", &"casa", &"ospite", &"fuori") e il posto
+## da cui viene. Si rifà a ogni tick dal posto in cui è: non si salva.
+var role: StringName = RoleRules.OUT
+var role_place: StringName = &""
 var personality: Personality
 ## La lenta deriva del carattere: da dove è partito e perché è cambiato (CharacterDrift).
 var drift := CharacterDrift.new()
@@ -166,6 +172,8 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.display_name = def.display_name
 	mind.age = def.age
 	mind.home_place = def.home_place
+	for place: Variant in def.workplaces:
+		mind.workplaces[StringName(place)] = String(def.workplaces[place])
 	mind.agent = AgentState.create(def.id)
 	Money.give_start(mind.agent)  # i soldi di partenza del listino
 	mind.personality = def.personality.living_copy() if def.personality else Personality.new()
@@ -321,6 +329,7 @@ func dying_hours_left() -> float:
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
+	RoleRules.update(self, ctx)
 	MindPlanning.plan(self, ctx)
 	drift.update(self, ctx)
 	ReactionRules.watch(self, _now)

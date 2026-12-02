@@ -133,6 +133,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.knowledge = p_knowledge if p_knowledge != null else PlayerKnowledge.new()
 	s.askable_places = AskAbout.places(ctx)
 	s.here = ctx.player_place
+	RoleRules.update(p_mind, ctx)  # dove è adesso: al lavoro, a casa, fuori (le battute ne tengono conto)
 	s.lexicon.names = p_names
 	s.lexicon.listener = p_mind.npc_id
 	s.lexicon.hour = ctx.hour
