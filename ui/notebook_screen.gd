@@ -55,6 +55,7 @@ func open() -> void:
 	if character != null and character.has_method("controls_locked") and character.controls_locked():
 		return
 	is_open = true
+	Audio.play_ui(&"pagina", -6.0)
 	_root.visible = true
 	_refresh()
 	if character != null and character.has_method("lock_controls"):
@@ -62,6 +63,8 @@ func open() -> void:
 
 
 func close() -> void:
+	if is_open:
+		Audio.play_ui(&"pagina", -9.0)
 	is_open = false
 	_root.visible = false
 	if character != null and character.has_method("lock_controls"):

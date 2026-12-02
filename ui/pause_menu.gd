@@ -94,6 +94,7 @@ func open() -> void:
 	_refresh_fullscreen()
 	_load_button.disabled = SaveSystem.latest_slot() == ""
 	visible = true
+	Audio.play_ui(&"ui_apri", -8.0)
 	get_tree().paused = true
 	_lock(true)
 
@@ -103,6 +104,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Audio.play_ui(&"ui_chiudi", -8.0)
 	get_tree().paused = false
 	_lock(false)
 
@@ -195,6 +197,7 @@ static func _button(parent: Control, text: String, action: Callable) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 34)
 	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func() -> void: Audio.play_ui(&"ui_clic", -8.0))
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b

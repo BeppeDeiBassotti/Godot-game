@@ -77,8 +77,8 @@ var _muzzle := Vector3.ZERO
 var _busy := 0.0
 var _rng := RandomNumberGenerator.new()
 var _character: Character
-## Stato delle armi da fuoco per oggetto: uid di ItemInstance -> FirearmState.
-var _firearms: Dictionary = {}
+## Stato di un'arma impugnata senza oggetto (solo nelle anteprime e nei test).
+var _loose_firearm: FirearmState
 var _item: ItemInstance
 var _camera: Camera3D
 var _effects := HandsEffects.new()
@@ -172,10 +172,13 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 	weapon = WeaponData.for_item(item_id)
 	firearm = null
 	if weapon != null and weapon.is_firearm():
-		var key: int = item.uid if item != null else -1
-		if not _firearms.has(key):
-			_firearms[key] = FirearmState.create(weapon)
-		firearm = _firearms[key]
+		# i colpi stanno nell'oggetto (ItemInstance.firearm): lo seguono se passa di mano e si salvano
+		if item != null:
+			firearm = item.firearm_for(weapon)
+		else:
+			if _loose_firearm == null or _loose_firearm.data != weapon:
+				_loose_firearm = FirearmState.create(weapon)
+			firearm = _loose_firearm
 		_muzzle = HandsEffects.find_muzzle(model)
 	_refresh_hud()
 
@@ -215,9 +218,9 @@ func select_hotbar(index: int, toggle := true) -> void:
 
 ## Colpi di un'arma da fuoco ("7 / 16"), o "" se non è un'arma o non è mai stata impugnata.
 func ammo_text(item: ItemInstance) -> String:
-	if item == null or not _firearms.has(item.uid):
+	if item == null or item.firearm == null:
 		return ""
-	return (_firearms[item.uid] as FirearmState).ammo_text().replace(" ", "")
+	return item.firearm.ammo_text().replace(" ", "")
 
 
 ## Quante scatole di munizioni ha nell'inventario per l'arma in mano.

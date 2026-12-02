@@ -111,7 +111,7 @@ static func action_name(display_name: String) -> String:
 const IRREGULAR_GERUNDS := {"fare": "facendo", "far": "facendo", "bere": "bevendo", "dire": "dicendo"}
 
 ## La frase "sto ..." per un'azione (segnaposto {sto}): "sto bevendo", "sto mangiando
-## all'osteria", "sto lavandomi"; se il nome non è un verbo ("messa del mattino"),
+## all'osteria", "mi sto lavando"; se il nome non è un verbo ("messa del mattino"),
 ## "ho da fare: messa del mattino". Senza azione: "non sto facendo niente".
 static func doing_clause(action: String) -> String:
 	if action == "":
@@ -120,6 +120,8 @@ static func doing_clause(action: String) -> String:
 	var g := gerund(first)
 	if g == "":
 		return "ho da fare: " + action
+	if g.ends_with("ndomi"):  # riflessivo: "mi sto lavando", non "sto lavandomi"
+		return "mi sto " + g.trim_suffix("mi") + action.substr(first.length())
 	return "sto " + g + action.substr(first.length())
 
 

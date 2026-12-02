@@ -17,6 +17,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"mondo", _save_world, _load_world, 20)
 	registry.register(&"agenti", _save_agents, _load_agents, 30)
 	registry.register(&"contenitori", _save_containers, _load_containers, 40)
+	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
 	registry.register(&"menti", _save_minds, _load_minds, 50)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
@@ -62,6 +63,16 @@ func _save_agents() -> Dictionary:
 func _load_agents(d: Dictionary) -> void:
 	for key: Variant in d:
 		(_w.agent_for(StringName(key)) as AgentState).load_dict(d[key])
+
+
+## Porte aperte e stufe accese (FixtureStates): i nodi le rileggono al segnale `loaded`.
+func _save_fixtures() -> Dictionary:
+	_w.fixtures.forget_cold(GameClock.time.total_hours)
+	return _w.fixtures.to_dict()
+
+
+func _load_fixtures(d: Dictionary) -> void:
+	_w.fixtures.load_dict(d)
 
 
 func _save_containers() -> Dictionary:

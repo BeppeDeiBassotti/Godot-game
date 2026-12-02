@@ -27,6 +27,10 @@ Rigenerare i suoni: `python3 tools/audio/genera_suoni.py` (sintetici) e `python3
 - **Salto, atterraggio, raccogliere, posare** (segnali di `Character`).
 - **Armi**: sparo (`sparo_<id arma>`, se manca quello della pistola), fendente a vuoto, colpo su un bersaglio, mangiare.
 - **Fontana** della piazza: gorgoglio continuo vicino alla vasca.
+- **Attività degli abitanti** che fanno rumore (`SoundRules.ACTIVITY_SOUNDS`, animazione → suono, ogni quanto, volume, distanza): spaccare la legna, zappare, intagliare, bere, lavarsi, mangiare, cucinare, mungere, le carte, e chi dorme russa. Li suona `Audio._update_activities()` guardando `Character.activity`.
+- **Mobili del giocatore** (`world/mobile_uso.gd` con `SoundRules.fixture_sound()` / `fixture_end_sound()`): bere, sciacquarsi, lo sciacquone alla fine (non nelle latrine). **Stufa** accesa: `fuoco` in continuo.
+- **Soldi** del giocatore che cambiano (`AgentState.money_changed`): `monete`. **Bussare**: `bussa`.
+- **Finestre**: `ui_apri` / `ui_chiudi` (inventario, menu di pausa), `pagina` (taccuino), `ui_clic` (pulsanti dei menu, righe del dialogo). Un oggetto col tag `bevanda` usato dalle mani fa `bevi` invece di `mangia` (`SoundRules.use_sound()`).
 
 ## Agganci per gli altri sistemi
 

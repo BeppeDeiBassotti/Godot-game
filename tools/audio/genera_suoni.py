@@ -520,6 +520,151 @@ def zombie_morte() -> np.ndarray:
 
 
 # --- Elenco -----------------------------------------------------------------
+# --- Vita di tutti i giorni (revisione dopo la 0.6) ---------------------------
+
+def goccia(f0: float, d: float = 0.09) -> np.ndarray:
+	"""Un "glu": tono che sale in fretta, come una bolla."""
+	return chirp(f0, f0 * 1.9, d) * env_ad(d, 0.004, 28)
+
+
+def bevi() -> np.ndarray:
+	d = 0.75
+	x = np.zeros(int(d * SR))
+	for at, f in [(0.0, 260), (0.2, 300), (0.4, 250)]:
+		place(x, goccia(f, 0.12), at)
+	place(x, bandpass(noise(0.14), 1500, 5000) * env_ad(0.14, 0.03, 22) * 0.25, 0.58)  # "ah"
+	return fade(x)
+
+
+def acqua() -> np.ndarray:
+	d = 1.1
+	t = t_axis(d)
+	x = bandpass(noise(d), 900, 6000) * (0.55 + 0.45 * np.sin(2 * np.pi * 7 * t)) * np.sin(np.pi * t / d) * 0.6
+	for at in rng.uniform(0.05, 0.9, 7):
+		place(x, goccia(float(rng.uniform(500, 1100)), 0.05) * 0.5, float(at))
+	return fade(x, 0.02, 0.1)
+
+
+def sciacquone() -> np.ndarray:
+	d = 2.2
+	t = t_axis(d)
+	env = np.clip(t / 0.15, 0, 1) * np.exp(-np.clip(t - 0.9, 0, None) * 2.6)
+	x = lowpass(noise(d), 2600) * env
+	x += bandpass(noise(d), 300, 900) * env * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * t))
+	for at in [1.55, 1.75, 1.9]:
+		place(x, goccia(220, 0.11) * 0.5, at)  # il gorgoglio in fondo
+	return fade(x, 0.01, 0.15)
+
+
+def monete() -> np.ndarray:
+	d = 0.5
+	x = np.zeros(int(d * SR))
+	for at, f in [(0.0, 3100), (0.07, 3900), (0.16, 2800), (0.24, 3500)]:
+		place(x, tintinnio(f, 0.2) * 0.8, at)
+	return fade(x)
+
+
+def bussa() -> np.ndarray:
+	d = 0.75
+	x = np.zeros(int(d * SR))
+	for k, at in enumerate([0.0, 0.2, 0.4]):
+		dd = 0.12
+		tt = t_axis(dd)
+		hit = (lowpass(noise(dd), 900) + 0.9 * np.sin(2 * np.pi * (170 + 12 * k) * tt)) * env_ad(dd, 0.0005, 45)
+		place(x, hit, at)
+	return fade(x)
+
+
+def ui_apri() -> np.ndarray:
+	d = 0.16
+	x = bandpass(noise(d), 1500, 6000) * env_ad(d, 0.03, 30) * 0.35  # fruscio di carta
+	place(x, chirp(520, 780, 0.08) * env_ad(0.08, 0.004, 30) * 0.5, 0.02)
+	return fade(x)
+
+
+def ui_chiudi() -> np.ndarray:
+	d = 0.14
+	x = bandpass(noise(d), 1200, 5000) * env_ad(d, 0.02, 34) * 0.35
+	place(x, chirp(700, 460, 0.08) * env_ad(0.08, 0.004, 30) * 0.5, 0.01)
+	return fade(x)
+
+
+def ui_clic() -> np.ndarray:
+	d = 0.06
+	tt = t_axis(d)
+	return fade(np.sin(2 * np.pi * 880 * tt) * env_ad(d, 0.001, 70) + highpass(noise(d), 3000) * env_ad(d, 0.0005, 160) * 0.4, 0.001, 0.01)
+
+
+def pagina() -> np.ndarray:
+	d = 0.3
+	t = t_axis(d)
+	sweep = bandpass(noise(d), 2000, 8000) * np.sin(np.pi * t / d) ** 2
+	return fade(sweep * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * t)))
+
+
+def spacca_legna() -> np.ndarray:
+	d = 0.4
+	x = lowpass(noise(d), 1800) * env_ad(d, 0.0005, 30)
+	x += np.sin(2 * np.pi * 140 * t_axis(d)) * env_ad(d, 0.0005, 22) * 0.8
+	place(x, bandpass(noise(0.1), 1500, 5000) * env_ad(0.1, 0.001, 45) * 0.7, 0.03)  # il ciocco che si apre
+	return fade(x)
+
+
+def zappa() -> np.ndarray:
+	d = 0.3
+	x = lowpass(noise(d), 700) * env_ad(d, 0.002, 26)
+	place(x, bandpass(noise(0.12), 2000, 6000) * env_ad(0.12, 0.01, 30) * 0.3, 0.05)  # terra che si sbriciola
+	return fade(x)
+
+
+def intaglio() -> np.ndarray:
+	d = 0.28
+	t = t_axis(d)
+	return fade(bandpass(noise(d), 1800, 5500) * np.sin(np.pi * t / d) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 45 * t))))
+
+
+def pentola() -> np.ndarray:
+	d = 0.5
+	x = np.zeros(int(d * SR))
+	place(x, tintinnio(900, 0.3) * 0.6, 0.0)  # il mestolo sul bordo
+	place(x, tintinnio(1150, 0.2) * 0.4, 0.16)
+	x += bandpass(noise(d), 3000, 8000) * 0.08  # qualcosa che frigge
+	return fade(x)
+
+
+def mungi() -> np.ndarray:
+	d = 0.25
+	t = t_axis(d)
+	x = bandpass(noise(d), 2500, 7000) * np.sin(np.pi * t / d) * 0.6  # lo schizzo
+	x += np.sin(2 * np.pi * 420 * t) * env_ad(d, 0.05, 25) * 0.25      # il secchio di latta
+	return fade(x)
+
+
+def russa() -> np.ndarray:
+	d = 2.4
+	t = t_axis(d)
+	x = np.zeros_like(t)
+	inn = lowpass(noise(1.0), 500) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 28 * t_axis(1.0)))) * np.sin(np.pi * t_axis(1.0) / 1.0)
+	place(x, inn, 0.0)
+	place(x, chirp(900, 500, 0.7) * np.sin(np.pi * t_axis(0.7) / 0.7) * 0.18, 1.3)  # il fischio, da fumetto
+	return fade(x, 0.05, 0.1)
+
+
+def carta() -> np.ndarray:
+	d = 0.12
+	x = bandpass(noise(d), 1500, 6000) * env_ad(d, 0.001, 50)
+	x += np.sin(2 * np.pi * 200 * t_axis(d)) * env_ad(d, 0.001, 60) * 0.5
+	return fade(x)
+
+
+def fuoco() -> np.ndarray:
+	d = 4.0
+	x = lowpass(noise(d), 500) * 0.35
+	for at in rng.uniform(0.0, d - 0.1, 38):
+		dd = float(rng.uniform(0.01, 0.04))
+		place(x, highpass(noise(dd), 1500) * env_ad(dd, 0.0005, 150) * float(rng.uniform(0.3, 1.0)), float(at))
+	return make_loop(x, 0.5)
+
 
 def main() -> None:
 	os.makedirs(OUT, exist_ok=True)
@@ -580,6 +725,27 @@ def main() -> None:
 	# in fondo: i suoni nuovi usano il generatore casuale dopo tutti gli altri, che restano uguali
 	save("ricarica_fuori", ricarica_fuori(), 0.6)
 	save("ricarica_dentro", ricarica_dentro(), 0.7)
+	print("Vita di tutti i giorni:")
+	save("bevi", bevi(), 0.6)
+	save("acqua", acqua(), 0.55)
+	save("sciacquone", sciacquone(), 0.7)
+	save("monete", monete(), 0.5)
+	save("bussa", bussa(), 0.85)
+	save("ui_apri", ui_apri(), 0.4)
+	save("ui_chiudi", ui_chiudi(), 0.4)
+	save("ui_clic", ui_clic(), 0.35)
+	save("pagina", pagina(), 0.4)
+	save("spacca_legna_1", spacca_legna(), 0.85)
+	save("spacca_legna_2", spacca_legna(), 0.8)
+	save("zappa_1", zappa(), 0.6)
+	save("zappa_2", zappa(), 0.6)
+	save("intaglio_1", intaglio(), 0.4)
+	save("intaglio_2", intaglio(), 0.4)
+	save("pentola", pentola(), 0.45)
+	save("mungi", mungi(), 0.45)
+	save("russa", russa(), 0.5)
+	save("carta", carta(), 0.4)
+	save("fuoco", fuoco(), 0.5)
 
 
 if __name__ == "__main__":

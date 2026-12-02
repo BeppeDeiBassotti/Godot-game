@@ -91,6 +91,7 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Cambiamento | Unica porta |
 | --- | --- |
 | Una serratura si chiude, si apre o si rompe | `LockRegistry.set_locked()` / `break_lock()` (in `WorldState.locks`), con le regole di `LockRules` |
+| Una porta si apre o si chiude, una stufa si accende | il nodo (`world/porta.gd`, `world/stufa.gd`) lo scrive in `WorldState.fixtures` (`FixtureStates`, `sim/world/fixture_states.gd`), che si salva nella sezione `mobili`; un mobile nuovo con uno stato fa lo stesso |
 | Un rumore che gli NPC possono sentire | `WorldState.make_noise()` (ricordo via `RumorBus.report()` per chi è nel raggio) |
 | Dei soldi passano da una tasca a un'altra | `Money.pay()` (`sim/economy/money.gd`); un affare intero (oggetto + soldi + proprietà) passa da `Trade.close()` |
 | Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
@@ -200,9 +201,7 @@ Problemi che non bloccano le PR aperte, ma vanno sistemati **prima** delle funzi
 
 | # | Problema | Dove | Va sistemato prima di | Regola |
 | --- | --- | --- | --- | --- |
-| D11 | La stufa tiene il fuoco acceso nel nodo (`_burn_until`): non si salva e gli NPC non possono usarla | `world/stufa.gd` | salvataggio, NPC che accendono la stufa | R1 |
 | S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: il salvataggio li raccoglie dalla scena (`SaveSystem._save_pickups`), ma la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione) | `world/items/pickup.gd`, `autoload/world_state.gd` | NPC che cercano oggetti, proprietà | R1, R8 |
-| S-b | La porta tiene "aperta" nel nodo (`_open`): va in `sim/`, accanto alle serrature. Oggi dopo un caricamento le porte ripartono chiuse (le serrature invece si salvano) | `world/porta.gd` | salvataggio completo, allerta (porta lasciata aperta) | R1 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.
 

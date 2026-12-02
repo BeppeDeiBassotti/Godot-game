@@ -114,7 +114,7 @@ static func pretty(id: StringName) -> String:
 const FEMININE: Array[String] = ["chiave", "croce", "carne", "pelle", "stella"]
 const MASCULINE: Array[String] = ["lanciamissili"]
 const PLURAL_F: Array[String] = ["lettere", "cartucce", "fragole"]
-const PLURAL_M: Array[String] = ["caricatori", "mirtilli"]
+const PLURAL_M: Array[String] = ["caricatori", "mirtilli", "soldi"]
 const DEMONSTRATIVES: Array[String] = ["quella ", "quelle ", "quello ", "quel ", "quei ", "quegli ", "quell'",
 	"il mio ", "la mia ", "le mie ", "i miei ", "lo "]
 

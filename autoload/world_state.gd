@@ -63,6 +63,8 @@ var combat := WorldCombat.new(self)
 var saving := WorldSave.new(self)
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
+## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
+var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.

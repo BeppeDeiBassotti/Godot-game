@@ -74,6 +74,8 @@ func _ready() -> void:
 		_open = true
 		_t = 1.0
 		_apply()
+		_note_state()
+	WorldState.loaded.connect(_on_world_loaded)
 	if npc_auto_open and not sealed:
 		_make_sensor.call_deferred()
 
@@ -118,7 +120,7 @@ func knock(by: Node) -> void:
 		_say("È già aperta.")
 		return
 	var host := house_owner()
-	Audio.play_at(&"porta_bloccata", _handle_position(), 0.0, 25.0)
+	Audio.play_at(&"bussa", _handle_position(), 0.0, 25.0)
 	_say("Toc toc toc...")
 	if host == &"" or not (by is Character) or (by as Character).character_id == host:
 		return
@@ -172,6 +174,7 @@ func open(by: Node = null) -> void:
 	if _open:
 		return
 	_open = true
+	_note_state()
 	Audio.play_at(&"porta_apri", _handle_position(), -4.0, 18.0)
 	opened.emit(by)
 
@@ -181,8 +184,32 @@ func close(by: Node = null) -> void:
 		return
 	_open = false
 	_opened_by_npc = false
+	_note_state()
 	Audio.play_at(&"porta_chiudi", _handle_position(), -4.0, 20.0)
 	closed.emit(by)
+
+
+## L'id con cui la porta sta in WorldState.fixtures: il suo `door_id`, o il nome del nodo.
+func state_id() -> StringName:
+	return door_id if door_id != &"" else StringName(name)
+
+
+## Scrive in WorldState.fixtures com'è adesso (R1: lo stato sta in sim/, così si salva).
+func _note_state() -> void:
+	var state := FixtureStates.DoorState.CLOSED
+	if _open:
+		state = FixtureStates.DoorState.OPEN_BY_NPC if _opened_by_npc else FixtureStates.DoorState.OPEN
+	WorldState.fixtures.set_door(state_id(), state)
+
+
+## Dopo un caricamento: la porta si ritrova com'era, senza cigolii e già al suo posto.
+func _on_world_loaded() -> void:
+	var state := WorldState.fixtures.door(state_id())
+	_open = state != FixtureStates.DoorState.CLOSED and not sealed
+	_opened_by_npc = state == FixtureStates.DoorState.OPEN_BY_NPC
+	_close_timer = auto_close_delay
+	_t = 1.0 if _open else 0.0
+	_apply()
 
 
 func _physics_process(delta: float) -> void:
@@ -241,6 +268,7 @@ func _update_npcs(delta: float) -> void:
 			continue
 		if try_open(npc):
 			_opened_by_npc = true
+			_note_state()
 			return
 		_npcs_refused.append(npc)
 

@@ -80,3 +80,32 @@ func test_every_used_sound_exists() -> void:
 		assert_true(ids.has(id), "manca il suono %s" % id)
 	for surface: StringName in SoundRules.SURFACES:
 		assert_true(ids.has(StringName("passo_" + String(surface))), "mancano i passi su %s" % surface)
+
+
+func test_noisy_activities_have_a_sound_that_exists() -> void:
+	for anim: StringName in SoundRules.ACTIVITY_SOUNDS:
+		var cfg := SoundRules.activity_sound(anim)
+		assert_eq(cfg.size(), 4, "%s: [suono, periodo, dB, metri]" % anim)
+		assert_true(_has_file(cfg[0]), "manca il suono %s (tools/audio/genera_suoni.py)" % cfg[0])
+		assert_true(float(cfg[1]) > 0.5, "%s: non una mitragliatrice" % anim)
+	assert_true(SoundRules.activity_sound(&"pregare").is_empty(), "pregare è silenzioso")
+
+
+func test_fixture_and_use_sounds() -> void:
+	assert_eq(SoundRules.fixture_sound(&"bere"), &"bevi")
+	assert_eq(SoundRules.fixture_sound(&"dormire"), &"")
+	assert_eq(SoundRules.fixture_end_sound(&"gabinetto", "Gabinetto"), &"sciacquone")
+	assert_eq(SoundRules.fixture_end_sound(&"gabinetto", "Latrina"), &"", "nella latrina non c'è l'acqua")
+	assert_eq(SoundRules.fixture_end_sound(&"bere", "Gabinetto"), &"")
+	assert_eq(SoundRules.use_sound([&"cibo", &"bevanda"]), &"bevi")
+	assert_eq(SoundRules.use_sound([&"cibo"]), &"mangia")
+	for id: StringName in [&"bevi", &"acqua", &"sciacquone", &"monete", &"bussa", &"ui_apri", &"ui_chiudi", &"ui_clic", &"pagina", &"fuoco"]:
+		assert_true(_has_file(id), "manca il suono %s" % id)
+
+
+func _has_file(id: StringName) -> bool:
+	for file in DirAccess.get_files_at("res://assets/audio/"):
+		var f := SoundRules.sound_file(file)
+		if f != "" and SoundRules.sound_id(f) == id:
+			return true
+	return false

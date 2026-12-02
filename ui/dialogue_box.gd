@@ -136,6 +136,7 @@ func choose(index: int) -> void:
 		return
 	if index < 0 or index >= _choices.size():
 		return
+	Audio.play_ui(&"ui_clic", -10.0)
 	var asked_entry := session.entry_answer
 	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
 	_report_facts()

@@ -64,6 +64,7 @@ func _button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(0, 38)
 	b.add_theme_font_size_override("font_size", 17)
+	b.pressed.connect(func() -> void: Audio.play_ui(&"ui_clic", -8.0))
 	b.pressed.connect(action)
 	box.add_child(b)
 	return b

@@ -12,11 +12,20 @@ const FUEL_ID := &"legna"
 ## Ore di fuoco al massimo (non si riempie all'infinito).
 @export var max_hours := 9.0
 
-var _burn_until := -1.0  # ore di gioco totali in cui si spegne
+## Ore di gioco totali in cui si spegne: lo stato sta in WorldState.fixtures (R1), così
+## si salva e un domani un abitante può sapere se la stufa è accesa.
+var _burn_until: float:
+	get:
+		return WorldState.fixtures.fire_until(state_id())
+	set(value):
+		WorldState.fixtures.set_fire(state_id(), value)
 var _light: OmniLight3D
 var _glow: MeshInstance3D
 var _label: Label3D
 var _label_time := 0.0
+
+
+var _crackle: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -42,6 +51,11 @@ func _ready() -> void:
 	_glow.position = Vector3(0.0, 0.4, 0.285)
 	_glow.visible = false
 	add_child(_glow)
+
+
+## L'id con cui la stufa sta in WorldState.fixtures (il nome del nodo: stufa_casa_rosa).
+func state_id() -> StringName:
+	return StringName(name)
 
 
 func is_lit() -> bool:
@@ -85,6 +99,11 @@ func _update_fire() -> void:
 	if _light.visible != lit:
 		_light.visible = lit
 		_glow.visible = lit
+	if lit and _crackle == null:
+		_crackle = Audio.attach_loop(self, &"fuoco", -10.0, 12.0)
+	elif not lit and _crackle != null:
+		_crackle.queue_free()
+		_crackle = null
 	if lit:
 		_light.light_energy = 1.1 + 0.15 * sin(Time.get_ticks_msec() * 0.013)
 

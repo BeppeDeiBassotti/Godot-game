@@ -51,7 +51,7 @@ func test_every_item_gets_a_sensible_demonstrative() -> void:
 func test_doing_clause() -> void:
 	assert_eq(PlayerTalk.doing_clause(PlayerTalk.action_name("Bere")), "sto bevendo")
 	assert_eq(PlayerTalk.doing_clause(PlayerTalk.action_name("Mangiare all'osteria")), "sto mangiando all'osteria")
-	assert_eq(PlayerTalk.doing_clause(PlayerTalk.action_name("Lavarsi")), "sto lavandomi")
+	assert_eq(PlayerTalk.doing_clause(PlayerTalk.action_name("Lavarsi")), "mi sto lavando")
 	assert_eq(PlayerTalk.doing_clause(PlayerTalk.action_name("Fare la spesa")), "sto facendo la spesa")
 	assert_eq(PlayerTalk.doing_clause(PlayerTalk.action_name("Parlare con Ginevra")), "sto parlando con Ginevra")
 	assert_eq(PlayerTalk.doing_clause(PlayerTalk.action_name("Lavorare col portatile (c'è segnale)")), "sto lavorando col portatile")
@@ -66,7 +66,7 @@ func test_every_action_of_every_villager_has_a_clause() -> void:
 		var def := load("res://data/npcs/%s.tres" % id) as NpcDefinition
 		for a: NpcAction in def.actions:
 			var clause := PlayerTalk.doing_clause(PlayerTalk.action_name(a.display_name))
-			assert_true(clause.begins_with("sto ") or clause.begins_with("ho da fare: "), "%s: %s" % [a.id, clause])
+			assert_true(clause.begins_with("sto ") or clause.begins_with("mi sto ") or clause.begins_with("ho da fare: "), "%s: %s" % [a.id, clause])
 			assert_false(clause.contains("("), "%s: %s" % [a.id, clause])
 
 
