@@ -2,7 +2,8 @@ class_name PauseMenu
 extends CanvasLayer
 ## Il menu di pausa (Esc): il gioco si ferma e si sceglie fra riprendere, le impostazioni
 ## (volumi, sensibilità del mouse e il resto del movimento), l'elenco dei comandi, lo
-## schermo intero, salvare o caricare la partita (SaveSystem), ricominciare da capo o uscire. Impostazioni e comandi sono le pagine
+## schermo intero, il tempo (saltare a un'ora del giorno con WorldState.skipping, la
+## velocità con GameClock.set_game_speed), salvare o caricare la partita (SaveSystem), ricominciare da capo o uscire. Impostazioni e comandi sono le pagine
 ## del pannello F10 (ui/audio_settings_panel.gd, aperto da Audio.open_settings()).
 ## Lo crea actors/player/player.gd; si apre solo se nessun'altra finestra è aperta.
 ## Solo interfaccia: nessuna regola di gioco.
@@ -20,6 +21,11 @@ var _confirm_label: Label
 var _confirm_action := Callable()
 var _fullscreen: Button
 var _load_button: Button
+var _hour_label: Label
+var _skip_note: Label
+var _speed_button: Button
+## L'ora del giorno scelta per il salto (0..24, a passi di TimeSkip.PICK_STEP).
+var _pick_hour := 8.0
 
 
 func _init() -> void:
@@ -60,6 +66,8 @@ func _ready() -> void:
 	_button(_main, "Comandi", func() -> void: _open_settings(TAB_KEYS))
 	_fullscreen = _button(_main, "", _toggle_fullscreen)
 	_main.add_child(_gap(4))
+	_build_time_rows(_main)
+	_main.add_child(_gap(4))
 	_button(_main, "Salva partita", _save)
 	_load_button = _button(_main, "Carica partita", func() -> void: _ask("Caricare la partita salvata? Quello che hai fatto dopo si perde.", _load))
 	_button(_main, "Nuova partita", func() -> void: _ask("Cominciare una nuova partita? Quello che non hai salvato si perde.", _restart))
@@ -87,12 +95,15 @@ func is_open() -> bool:
 
 
 ## Apre il menu e ferma il gioco (solo se nessun'altra finestra blocca i comandi).
+## Mentre dorme sul materasso si può aprire (Esc a letto): per saltare il tempo dormendo.
 func open() -> void:
-	if visible or (_player != null and _player.has_method(&"controls_locked") and _player.call(&"controls_locked")):
+	if visible or (_player != null and _player.has_method(&"controls_locked_except") and _player.call(&"controls_locked_except", UsableFixture.LOCK)):
 		return
 	_back()
 	_refresh_fullscreen()
 	_load_button.disabled = SaveSystem.latest_slot() == ""
+	_pick_hour = fposmod(floorf(GameClock.time.hour()) + 1.0, 24.0)  # di solito: l'ora dopo
+	_refresh_time()
 	visible = true
 	Audio.play_ui(&"ui_apri", -8.0)
 	get_tree().paused = true
@@ -141,6 +152,67 @@ func _reopen() -> void:
 	_back()
 	visible = true
 	_lock(true)
+
+
+# --- Il tempo -------------------------------------------------------------------
+
+
+## Le righe del tempo: l'ora a cui saltare (‹ ›), il pulsante e la velocità.
+func _build_time_rows(parent: VBoxContainer) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	var less := _button(row, "‹", func() -> void: _shift_hour(-TimeSkip.PICK_STEP))
+	less.custom_minimum_size = Vector2(34, 34)
+	_hour_label = UiStyle.label("", 14, UiStyle.TEXT)
+	_hour_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hour_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_hour_label)
+	var more := _button(row, "›", func() -> void: _shift_hour(TimeSkip.PICK_STEP))
+	more.custom_minimum_size = Vector2(34, 34)
+	_button(parent, "Fai passare il tempo", _skip)
+	_skip_note = UiStyle.label("", 12, UiStyle.TEXT_DIM)
+	_skip_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_skip_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_skip_note.custom_minimum_size = Vector2(300, 0)
+	parent.add_child(_skip_note)
+	_speed_button = _button(parent, "", _cycle_speed)
+
+
+func _shift_hour(by: float) -> void:
+	_pick_hour = fposmod(_pick_hour + by, 24.0)
+	_refresh_time()
+
+
+func _refresh_time() -> void:
+	var now := GameClock.time.total_hours
+	_hour_label.text = "Fino alle " + TimeSkip.describe(now, TimeSkip.target_hours(now, _pick_hour))
+	var asleep := WorldState.player_doing != null and WorldState.player_doing.id == &"dormire"
+	_skip_note.text = "Dormi: il sonno risale." if asleep else "In piedi: fame, sete e sonno calano (mai sotto %d)." % int(TimeSkip.PLAYER_FLOOR)
+	_speed_button.text = "Velocità del gioco: x%s" % String.num(GameClock.game_speed, 0)
+
+
+## Salta all'ora scelta: il paese vive le ore di mezzo fuori scena (WorldSkip), poi si
+## riprende a giocare con un avviso dell'ora nuova.
+func _skip() -> void:
+	var hours := WorldState.skipping.skip_to_hour(_pick_hour)
+	close()
+	if hours > 0.0:
+		_toast("Sono le %s di %s." % [Agenda.clock(GameClock.time.total_hours), GameClock.time.date_string().to_lower()])
+
+
+func _cycle_speed() -> void:
+	GameClock.set_game_speed(TimeSkip.next_speed(GameClock.game_speed))
+	_refresh_time()
+
+
+func _toast(text: String) -> void:
+	if _player == null:
+		return
+	for c in _player.get_children():
+		if c.has_method("toast"):
+			c.toast(text)
+			return
 
 
 func _toggle_fullscreen() -> void:

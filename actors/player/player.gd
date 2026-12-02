@@ -61,6 +61,20 @@ func controls_locked() -> bool:
 	return not _locks.is_empty()
 
 
+## Come controls_locked(), ma senza contare il blocco `source` (il menu di pausa si
+## apre anche mentre dormi sul materasso).
+func controls_locked_except(source: StringName) -> bool:
+	for k: StringName in _locks:
+		if k != source:
+			return true
+	return false
+
+
+## Apre il menu di pausa (anche da sdraiato sul materasso: UsableFixture).
+func open_pause_menu() -> void:
+	_pause_menu.open()
+
+
 func _ready() -> void:
 	if feel == null:
 		feel = FeelParams.load_default()
