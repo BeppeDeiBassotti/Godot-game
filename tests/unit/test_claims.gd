@@ -295,3 +295,19 @@ func test_details_alone_continue_the_probed_story() -> void:
 func test_every_new_line_has_a_fallback() -> void:
 	for why: StringName in [&"sfida_colto_contraddice", &"sfida_colto_versione", &"sfida_colto_io", &"sfida_colto_casa", &"sfida_colto_cero", &"sfida_non_ci_credo_su", &"sfida_vago", &"sfida_non_capisce"]:
 		assert_true(ClaimJudge.LINES.has(why), String(why))
+
+
+## Revisione 0.7: la Pina si chiama Pina (NpcDefinition.short_name), e una frase scritta
+## che la nomina così, o "la bottegaia", o Giuseppina, parla di lei.
+func test_pina_is_called_pina() -> void:
+	var pina := NpcMind.from_definition(load("res://data/npcs/pina.tres"))
+	assert_eq(pina.first_name(), "Pina")
+	assert_eq(NpcMind.from_definition(load("res://data/npcs/rosa.tres")).first_name(), "Rosa")
+	var l := PhraseReader.Lexicon.new()
+	l.names = {&"rosa": "Rosa", &"pina": pina.first_name()}
+	l.hour = 15.0
+	for text: String in ["me l'ha data la Pina stamattina", "L'ho comprata da Pina", "me l'ha venduta Giuseppina", "me l'ha data la bottegaia"]:
+		assert_eq(reader.read(text, l).who, &"pina", text)
+	l.names = {&"rosa": "Rosa", &"pina": "Giuseppina"}
+	assert_eq(reader.read("me l'ha data la Pina", l).who, &"pina", "anche con il nome lungo nel lessico")
+	assert_eq(reader.read("una spina nel fianco, quella di Rosa", l).who, &"rosa", "'spina' non è la Pina")

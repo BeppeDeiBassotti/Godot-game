@@ -181,6 +181,9 @@ static func _roll_temptations(mind: NpcMind, ctx: WorldContext) -> void:
 	for person in _known_people(mind):
 		if person == AgentState.PLAYER_ID or int(book.tempt_rolled.get(person, 0)) == ctx.day:
 			continue
+		# a chi abita sotto lo stesso tetto non si ruba per dispetto: è roba di casa
+		if Household.same_home(mind.npc_id, person, ctx.households):
+			continue
 		# un dispetto matura: ci deve rimuginare almeno da ieri, senza averlo già sfogato
 		var held := book.toward(person)
 		if held == null or held.born_day >= ctx.day or not STEWING.has(held.kind):

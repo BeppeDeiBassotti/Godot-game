@@ -301,7 +301,7 @@ func is_shop_open(place_id: StringName) -> bool:
 func shop_closed_text(place_id: StringName) -> String:
 	var names: Array[String] = []
 	for id in ShopRules.keepers(place_id, minds):
-		names.append((minds[id] as NpcMind).display_name.get_slice(" ", 0))
+		names.append((minds[id] as NpcMind).first_name())
 	return ShopRules.closed_text(places.get(place_id), GameClock.time.hour(), names)
 
 

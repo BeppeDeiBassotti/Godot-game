@@ -379,3 +379,24 @@ func test_a_drink_loosens_the_tongue() -> void:
 
 func assert_ne_text(actual: String, unexpected: String) -> void:
 	assert_true(actual != unexpected, "atteso diverso da \"%s\"" % unexpected)
+
+
+## Revisione 0.7: da ubriachi non si fa la scenata a un bambino, anche se è quello che
+## si sopporta meno tra i presenti.
+func test_a_drunk_never_makes_a_scene_at_a_child() -> void:
+	var rosa := _mind("rosa")
+	var michele := _mind("michele")
+	rosa.relationship_with(&"michele").affection = -80.0
+	rosa.personality.impulsivity = 100.0
+	ctx.ages[&"michele"] = michele.age
+	ctx.npc_places[&"rosa"] = &"osteria"
+	ctx.npc_places[&"michele"] = &"osteria"
+	for i in 2:
+		SubstanceRules.take(rosa.agent.condition, &"grappa", _now())
+	var done := {}
+	for i in 200:
+		done = SubstanceHabits.act_up(rosa, ctx)
+		if not done.is_empty():
+			break
+	assert_eq(done.get("kind"), &"spettacolo", "canta, non se la prende con lui")
+	assert_true((done.get("witnesses", []) as Array).has(&"michele"), "ma lui c'era e ha visto")

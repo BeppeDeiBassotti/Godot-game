@@ -92,5 +92,5 @@ func _challenge(asker: NpcMind, carrier: NpcMind) -> bool:
 func _names() -> Dictionary:
 	var names := {}
 	for mind: NpcMind in WorldState.minds.values():
-		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
+		names[mind.npc_id] = mind.first_name()
 	return names

@@ -826,6 +826,7 @@ func pina() -> NpcDefinition:
 		commit(&"conti", "I conti", &"conti", 20.75, 0.6, 0.4, LUN_SAB, 1.0),
 		bedtime(22.5),
 	]
+	d.short_name = "Pina"  # nessuno la chiama Giuseppina (NpcMind.first_name())
 	d.workplaces = {&"negozio": "bottegaia"}  # al banco è la bottegaia; fuori una paesana (RoleRules)
 	d.starting_items.append(load("res://data/items/chiave_negozio.tres"))  # apre e chiude il negozio (ShopRules)
 	d.life_goal = "Far studiare Nino in città, e che nessuno gli dica niente prima di lei"

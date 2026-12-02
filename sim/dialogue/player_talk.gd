@@ -87,7 +87,7 @@ static func fill(text: String, mind: NpcMind, hour: float, extra: Dictionary = {
 	var doing := action_name(mind.current.display_name) if mind.current != null else ""
 	var values := {
 		"saluto": mind.voice.greet(greeting_for_hour(hour)) if mind.voice != null else greeting_for_hour(hour),
-		"npc": mind.display_name.get_slice(" ", 0),
+		"npc": mind.first_name(),
 		"azione": doing if doing != "" else "niente",
 		"sto": doing_clause(doing),
 	}

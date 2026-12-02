@@ -68,6 +68,7 @@ const PLACE_WORDS := {
 ## Altri modi di chiamare qualcuno.
 const NICKNAMES := {
 	&"don_livio": ["don livio", "livio", "parroco", "prete", "il don"],
+	&"pina": ["pina", "la pina", "giuseppina", "la bottegaia"],
 }
 const TO_LISTENER := ["dato lei", "data lei", "hai dato tu", "hai data tu", "dato tu", "regalato lei", "regalato tu"]
 const OWNER_WORDS := ["il padrone", "il proprietario", "la padrona", "la proprietaria"]

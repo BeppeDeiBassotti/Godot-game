@@ -14,6 +14,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Salvataggi della 0.6 nella 0.7**: Ernesto e Rosa ritrovano Ines e Gigi (e restano sposati), tutti hanno i rapporti di partenza con i nuovi abitanti, e gli oggetti dei nuovi non prendono l'id di oggetti già salvati (revisione 0.7).
 - **I bambini fuori dagli eventi da grandi**: Nino non organizza più la castagnata, nessun bambino offre un giro all'osteria o fa una scenata in piazza, e la serata all'osteria non finisce nell'agenda di Michele e Nino (che la mancavano e ci stavano male) (revisione 0.7).
 - **I soldi vanno a chi è al banco**: un bicchiere all'osteria lo incassa Gigi quando Rosa non c'è; un morto non incassa più (revisione 0.7).
+- **La Pina si chiama Pina**: nelle battute, sulla porta del negozio ("Chiuso: Pina non c'è") e in F3 non è più "Giuseppina", e una frase scritta che dice "la Pina" o "la bottegaia" parla di lei (revisione 0.7).
+- **Niente scenate ai bambini, niente dispetti in casa**: un ubriaco non se la prende con Michele o Nino, e a chi abita sotto lo stesso tetto non si ruba per dispetto (revisione 0.7).
 - **Gigi ha la chiave dell'osteria**: quando Rosa esce non resta più chiuso fuori dal suo banco (revisione 0.7).
 
 ### Economia

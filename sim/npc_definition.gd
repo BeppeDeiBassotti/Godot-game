@@ -5,6 +5,9 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
+## Come lo chiamano tutti, se non è la prima parola del nome: "Pina" per Giuseppina
+## Rinaldi. Vuoto = la prima parola di `display_name` (NpcMind.first_name()).
+@export var short_name: String = ""
 @export var age: int
 @export_multiline var description: String
 @export var personality: Personality

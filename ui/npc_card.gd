@@ -94,7 +94,7 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 ## Una riga per gli altri NPC.
 static func short(lines: PackedStringArray, mind: NpcMind) -> void:
 	var next := mind.next_commitment()
-	lines.append("%s: %s · umore %.0f · %s%s" % [mind.display_name.get_slice(" ", 0), doing(mind), mind.satisfaction, thought(mind), "" if next == "" else " · poi " + next])
+	lines.append("%s: %s · umore %.0f · %s%s" % [mind.first_name(), doing(mind), mind.satisfaction, thought(mind), "" if next == "" else " · poi " + next])
 
 
 static func doing(mind: NpcMind) -> String:
