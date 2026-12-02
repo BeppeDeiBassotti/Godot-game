@@ -18,8 +18,8 @@ const VALLE := "res://data/terreno/valle.json"
 const ROAD_NORTH := 1
 const MINE_PATH := 6
 const TRAILS := [2, 3, 4, 5, 6]
-## Dove inizia il sentiero della miniera, lungo la strada nord.
-const MINE_PATH_START := Vector3(2.0, 0.0, -120.0)
+## Dove il sentiero della miniera si stacca dalla strada nord.
+const MINE_PATH_START := Vector3(-26.9, 0.0, -120.0)
 ## Cantina di Ernesto, in coordinate della casa (vedi kit_casa.py, sottoscala()):
 ## davanti alla porta, appena dentro, e chinati accanto alla botola.
 const CELLAR_POINTS := [Vector3(-1.96, 0.0, -2.62), Vector3(-1.96, 0.0, -1.9), Vector3(-1.96, 0.0, -1.25)]
