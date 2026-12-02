@@ -355,7 +355,9 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
 	# il banco di traverso, dal muro di sinistra: dietro c'è il retro con la dispensa
-	z_front = -zi + 1.7
+	# (a 2 m dal muro di fondo: dietro, tra gli scaffali e il banco, ci passano la Pina e chi
+	# entra dalla finestra del retro; con 1,7 m il corridoio era troppo stretto)
+	z_front = -zi + 2.0
 	b0, b1 = -xi + 0.05, 0.9
 	extra.box((b0, 0, z_front - 0.6), (b1, 1.0, z_front), by_normal("legno_chiaro", "legno"))
 	extra.box((b0 - 0.03, 1.0, z_front - 0.63), (b1 + 0.03, 1.05, z_front + 0.04), "legno_scuro")
@@ -626,10 +628,12 @@ def casa_maestra() -> tuple[House, Mesh, Mesh]:
 	ly = st.h_ground
 	for j in range(4):
 		libro(extra, s * (xi - 1.85), ly + j * 0.05, -zi + 0.3, 0.2 * j, ("azzurro", "crema", "rosso_scuri", "nero")[j], w=0.17, d=0.24, h=0.05)
-	# --- fuori: la bicicletta col cestino contro il muro davanti, i vasi di lavanda
-	bicicletta(extra, col, s * (xi - 1.0), D / 2 + 0.3, (1.0, 0.0))
+	# --- fuori: la bicicletta col cestino contro il muro davanti, i vasi di lavanda.
+	# La bici sta dall'altra parte rispetto alla porta (prima la sbarrava: non si entrava)
+	# e i vasi tra la porta e lo spigolo.
+	bicicletta(extra, col, door_x - s * 1.75, D / 2 + 0.3, (1.0, 0.0))
 	for k in range(3):
-		x = -s * (xi - 0.4) + s * k * 0.35
+		x = s * (W / 2 - 0.3) - s * k * 0.3
 		extra.lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.25), (0.0, 0.25)], 6, "cotto", center=(x, 0.0, D / 2 + 0.25))
 		extra.prism_y((x, 0, D / 2 + 0.25), 0.12, 5, 0.25, 0.45, "uva")
 	return h, extra, col

@@ -355,7 +355,10 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	house.contenitori.append({"kind": "baule", "pos": ((lo + hi) / 2, st.h_ground, -zi + 2.45), "rot": 0.0})
 	house.contenitori.append({"kind": "comodino", "pos": (s * (xi - 1.32), st.h_ground, -zi + 0.22), "rot": 0.0})
 	if kind == "casa":
-		house.contenitori.append({"kind": "frigo", "pos": (sink_x - s * 0.95, 0.0, -zi + 0.32), "rot": 0.0})
+		# con la cantina nel sottoscala il frigo va dall'altra parte del lavello: tra la scala
+		# e il muro di fondo c'è il corridoio per la porta della cantina, che il frigo chiudeva
+		frigo_x = sink_x + s * 0.95 if st.cellar else sink_x - s * 0.95
+		house.contenitori.append({"kind": "frigo", "pos": (frigo_x, 0.0, -zi + 0.32), "rot": 0.0})
 	if kind in ("casa", "stalla"):
 		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
 	# piede e cima della scala (si sale verso il retro, −Z): per i NavigationLink3D degli NPC

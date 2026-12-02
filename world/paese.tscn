@@ -1283,7 +1283,7 @@ place_id = &"casa_ernesto"
 content_ids = Array[StringName]([&"foto_squadra_1974", &"chiave_cantina_ernesto"])
 
 [node name="frigo_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("43_frigo")]
-transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -16.326, 0.000, 12.652)
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -17.415, 0.000, 11.096)
 container_id = &"frigo_ernesto"
 owner_id = &"ernesto"
 place_id = &"casa_ernesto"
@@ -2631,7 +2631,7 @@ kind = &"cucina"
 place_id = &"negozio"
 
 [node name="negozio_dietro_banco_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, 9.034, 0.000, 29.466)
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, 8.956, 0.000, 29.176)
 script = ExtResource("73_postazione")
 kind = &"dietro_banco"
 place_id = &"negozio"
