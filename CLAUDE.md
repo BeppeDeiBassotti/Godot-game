@@ -66,6 +66,7 @@ Le descrizioni dei sistemi stanno in `docs/sistemi/`, una pagina per gruppo. **P
 | `docs/sistemi/oggetti_ed_economia.md` | Oggetti e inventario, barra rapida, mani, chiavi e serrature, i tre tipi di oggetti, soldi e commercio |
 | `docs/sistemi/percezione_e_proprieta.md` | Vista e udito, furti, visite e bussare, intrusi |
 | `docs/sistemi/combattimento.md` | Rissa, armi, parata e fiato, morte e soccorso, zombie |
+| `docs/sistemi/animali.md` | Cervello delle bestie, carezze, uccelli sugli alberi |
 | `docs/sistemi/dialoghi.md` | Frasari, finestra di dialogo, voci dei personaggi, il mondo nelle battute, sfida, risposte scritte, conoscenze, taccuino, chiacchiere, argomenti |
 
 Regole che attraversano tutti i sistemi (i dettagli sono nelle pagine):

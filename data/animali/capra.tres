@@ -16,4 +16,6 @@ wander_radius = 7.0
 sound = &"capra"
 sleep_from = 21
 sleep_to = 5
+pet_name = "la capra"
+pet_reaction = "ti dà una testata affettuosa"
 loot = {"carne_cruda": 3}
