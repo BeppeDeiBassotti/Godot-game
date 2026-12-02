@@ -174,4 +174,4 @@ func load_dict(d: Dictionary) -> void:
 	pantry = int(d.get("pantry", pantry))
 	lights_on = bool(d.get("lights_on", lights_on))
 	door_locked = bool(d.get("door_locked", door_locked))
-	cautious_hours_left = float(d.get("cautious_hours_left", 0.0))
+	cautious_hours_left = float(d.get("cautious_hours_left", cautious_hours_left))

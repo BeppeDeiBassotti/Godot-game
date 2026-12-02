@@ -10,6 +10,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Revisione dopo la 0.7
 - **Fare la spesa non è più entrare in casa d'altri**: al banco del negozio aperto la Pina non ti tratta da intruso (la casa sua e di Nino è il piano di sopra). A negozio chiuso, chi è dentro è un intruso come prima (revisione 0.7).
+- **Salvataggi**: una cassa d'altri portata via resta "portata via" dopo F5/F9 (il suo posto si salva) e lanciarla da vicino non conta come averla rimessa; quello che tenevi afferrato non resta "in mano" dopo un caricamento; una serratura scassinata (bottega o casa) non si richiude da sola caricando; un abitante morto prima del caricamento non torna con la mente vecchia; la prudenza di una casa dopo un furto non si azzera con un salvataggio vecchio. La versione nel menu iniziale dice 0.7 (revisione 0.7).
+- **Salvataggi della 0.6 nella 0.7**: Ernesto e Rosa ritrovano Ines e Gigi (e restano sposati), tutti hanno i rapporti di partenza con i nuovi abitanti, e gli oggetti dei nuovi non prendono l'id di oggetti già salvati (revisione 0.7).
 - **Gigi ha la chiave dell'osteria**: quando Rosa esce non resta più chiuso fuori dal suo banco (revisione 0.7).
 
 ### Economia

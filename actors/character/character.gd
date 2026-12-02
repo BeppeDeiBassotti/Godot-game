@@ -126,6 +126,7 @@ func _ready() -> void:
 	if agent == null:
 		var world := get_node_or_null(^"/root/WorldState")
 		agent = world.agent_for(character_id) if world != null else AgentState.create(character_id)
+	agent.drop_carried()  # un corpo appena nato non tiene afferrato niente (l'agente può venire dalla scena di prima)
 	agent.equipment_changed.connect(_on_equipment_changed)
 	_give_starting_items()
 	# Se l'AgentState aveva già qualcosa addosso (es. dopo un caricamento), mostralo.

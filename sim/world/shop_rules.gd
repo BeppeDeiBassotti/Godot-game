@@ -6,8 +6,8 @@ extends RefCounted
 ## "lavoro" di RoleRules). Senza di lui è chiusa: la porta si chiude (a chiave, se ha
 ## una serratura con lo stesso id del luogo), gli abitanti non ci vanno a mangiare né a
 ## fare la spesa (WorldContext.locked_places), e il giocatore non ci entra.
-## Lo stato vivo sta in WorldState.shops; si rifà dal posto di chi ci lavora, quindi
-## non si salva. Vedi docs/sistemi/percezione_e_proprieta.md, "Botteghe".
+## Lo stato vivo sta in WorldState.shops e si salva con il mondo (WorldSave); al
+## caricamento torna com'era senza toccare le serrature (WorldState.restore_shops). Vedi docs/sistemi/percezione_e_proprieta.md, "Botteghe".
 
 const TAG := &"bottega"
 
