@@ -794,7 +794,9 @@ initial_relationships = {
 "giulia": Vector2(-30, -20),
 &"ines": Vector2(60, 55),
 &"michele": Vector2(35, 20),
+&"nino": Vector2(20, 15),
 "ottavio": Vector2(50, 60),
+&"pina": Vector2(20, 25),
 "rosa": Vector2(20, -10)
 }
 phrase_book = ExtResource("8_0naos")

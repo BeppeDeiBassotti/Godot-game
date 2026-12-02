@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_p_negozio"]
+script = ExtResource("1_topic")
+id = &"p_negozio"
+question = "Come va il negozio?"
+about = &"negozio"
+answer_surface = "Si vende! Pane, latte, salamino. E adesso anche la spesa che prima si faceva dalla Rosa."
+answer_half = "Si vende, sì. Ma metà del paese compra a credito. Io segno tutto, eh. Tutto."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"pina_quaderno"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_p_quaderno"]
+script = ExtResource("1_topic")
+id = &"p_quaderno"
+question = "Che cosa <<segna|segni>>, sul quaderno?"
+parent_id = &"p_negozio"
+requires_knowledge = Array[StringName]([&"pina_quaderno"])
+secret_id = &"quaderno_debiti"
+sensitivity = 8.0
+answer_surface = "I conti. Cosa vuole che segni, le poesie?"
+answer_truth = "Chi mi deve dei soldi e quanto. Ernesto niente, lui paga. Don Livio le candele. E la Rosa... la Rosa mi deve più di quanto crede. Ma questo resta tra noi."
+min_rapport_truth = 45.0
+teaches_truth = Array[StringName]([&"pina_debiti", &"rosa_debito_pina"])
+lie = "Niente di che. Le ordinazioni della corriera. Farina, sale."
+lie_teaches = Array[StringName]([&"pina_dice_ordini"])
+
+[sub_resource type="Resource" id="Resource_p_nino"]
+script = ExtResource("1_topic")
+id = &"p_nino"
+question = "E Nino, com'è?"
+about = &"nino"
+answer_surface = "Una peste. Fa domande dalla mattina alla sera. Perché questo, perché quello."
+answer_half = "Mi chiede del papà. Io gli dico che è lontano. Lontano è una parola comoda."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"nino_senza_padre"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_p_padre"]
+script = ExtResource("1_topic")
+id = &"p_padre"
+question = "Chi è il padre di Nino?"
+about = &"nino"
+requires_knowledge = Array[StringName]([&"nino_senza_padre"])
+hidden_by_knowledge = Array[StringName]([&"gigi_padre_nino"])
+secret_id = &"quaderno_debiti"
+sensitivity = 14.0
+answer_surface = "Non sono affari <<suoi|tuoi>>. Ecco."
+answer_truth = "Uno che sta zitto, e io sto zitta con lui. Uno che gli porta le caramelle. Basta, ho detto anche troppo."
+min_rapport_truth = 60.0
+teaches_truth = Array[StringName]([&"gigi_caramelle_nino"])
+refusal = "Di questo non si parla. Mai."
+
+[sub_resource type="Resource" id="Resource_p_paese"]
+script = ExtResource("1_topic")
+id = &"p_paese"
+question = "Che cosa compra la gente, qui?"
+answer_surface = "Ernesto il martedì, sempre il martedì. Don Livio pane, una mela e una candela. Ogni giorno una candela."
+answer_half = "Don Livio di candele ne compra troppe. In chiesa ne vedo accese due. Le altre dove vanno?"
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"livio_candele"])
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_p_negozio"), SubResource("Resource_p_quaderno"), SubResource("Resource_p_nino"), SubResource("Resource_p_padre"), SubResource("Resource_p_paese")])

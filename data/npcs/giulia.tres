@@ -767,7 +767,9 @@ initial_relationships = {
 &"gigi": Vector2(15, 5),
 &"ines": Vector2(20, 15),
 &"michele": Vector2(25, 15),
+&"nino": Vector2(30, 20),
 &"ottavio": Vector2(50, 40),
+&"pina": Vector2(25, 15),
 &"rosa": Vector2(30, -10)
 }
 phrase_book = SubResource("Resource_hehob")
