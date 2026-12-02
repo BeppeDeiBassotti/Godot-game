@@ -165,7 +165,7 @@ func _process(delta: float) -> void:
 static func _vital_row(title: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.custom_minimum_size = Vector2(240, 0)
+	row.custom_minimum_size = Vector2(210, 0)
 	var label := UiStyle.label(title, 11, UiStyle.TEXT_DIM)
 	label.custom_minimum_size = Vector2(42, 0)
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))

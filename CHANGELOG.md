@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- Le barre di salute e fiato in basso a sinistra sono più corte e non toccano più la prima casella della barra rapida (PR #133).
+
 ### Modelli e asset
 - Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
 
