@@ -37,6 +37,14 @@ extends Resource
 ## Verso (id di autoload/audio.gd, docs/AUDIO.md). &"" = muto.
 @export var sound: StringName = &""
 
+@export_group("Carezze")
+## Come si chiama nel suggerimento: "E: accarezza il gatto".
+@export var pet_name: String = ""
+## Cosa fa quando lo accarezzi ("fa le fusa"). Vuoto = selvatico, non si lascia toccare.
+@export var pet_reaction: String = ""
+## Il verso mentre lo accarezzi (&"" = il suo `sound`).
+@export var pet_sound: StringName = &""
+
 @export_group("Bottino")
 ## Cosa lascia se muore: item_id -> quanti.
 @export var loot: Dictionary = {}

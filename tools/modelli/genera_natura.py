@@ -495,19 +495,24 @@ ANIMALI = [
 		behaviour={"walk_speed": 1.0, "run_speed": 9.0, "health": 15.0, "flee_distance": 10.0, "wander_radius": 20.0, "sleep_from": 10, "sleep_to": 16},
 		loot={"carne_cruda": 1, "pelle_di_lepre": 1}),
 	Animale("gatto", "Gatto della piazza", (0.14, 0.28, 0.42), "pelo_gatto", "pelo_gatto", extra={"zampe": 0.45, "testa": 0.45, "muso_lungo": 0.15, "orecchie": 0.45, "coda": 0.8, "macchie": "bianco"},
-		behaviour={"walk_speed": 0.7, "run_speed": 5.0, "health": 15.0, "flee_distance": 2.5, "wander_radius": 14.0, "sleep_from": 13, "sleep_to": 16, "sound": ""},
+		behaviour={"walk_speed": 0.7, "run_speed": 5.0, "health": 15.0, "flee_distance": 2.5, "wander_radius": 14.0, "sleep_from": 13, "sleep_to": 16, "sound": "",
+			"pet_name": "il gatto", "pet_reaction": "fa le fusa", "pet_sound": "fusa"},
 		loot={}),
 	Animale("cane_ottavio", "Il cane di Ottavio", (0.22, 0.55, 0.75), "pelo_cane", extra={"zampe": 0.5, "testa": 0.45, "muso_lungo": 0.6, "orecchie": 0.4, "coda": 0.4, "collare": True},
-		behaviour={"walk_speed": 1.4, "run_speed": 6.0, "health": 40.0, "wander_radius": 6.0, "owner_id": "ottavio", "sleep_from": 23, "sleep_to": 6, "sound": "cane"},
+		behaviour={"walk_speed": 1.4, "run_speed": 6.0, "health": 40.0, "wander_radius": 6.0, "owner_id": "ottavio", "sleep_from": 23, "sleep_to": 6, "sound": "cane",
+			"pet_name": "il cane di Ottavio", "pet_reaction": "scodinzola tutto contento"},
 		loot={"collare": 1}),
 	Animale("maiale_ernesto", "Il maiale da tartufi di Ernesto", (0.4, 0.6, 1.0), "rosa_maiale", "rosa_maiale", extra={"zampe": 0.3, "testa": 0.5, "muso_lungo": 0.35, "orecchie": 0.35, "coda": 0.1},
-		behaviour={"walk_speed": 1.0, "run_speed": 3.0, "health": 80.0, "wander_radius": 6.0, "owner_id": "ernesto", "sleep_from": 21, "sleep_to": 6, "truffle_finder": True, "sound": "maiale"},
+		behaviour={"walk_speed": 1.0, "run_speed": 3.0, "health": 80.0, "wander_radius": 6.0, "owner_id": "ernesto", "sleep_from": 21, "sleep_to": 6, "truffle_finder": True, "sound": "maiale",
+			"pet_name": "il maiale di Ernesto", "pet_reaction": "grugnisce contento"},
 		loot={"carne_cruda": 5}),
 	Animale("mucca", "Mucca", (0.6, 1.35, 1.9), "pezzato_mucca", "rosa_maiale", extra={"zampe": 0.45, "testa": 0.38, "muso_lungo": 0.5, "orecchie": 0.3, "corna": 0.12, "macchie": "nero", "coda": 0.4, "testa_bassa": True},
-		behaviour={"walk_speed": 0.5, "run_speed": 2.5, "health": 200.0, "wander_radius": 7.0, "sound": "mucca", "sleep_from": 21, "sleep_to": 5},
+		behaviour={"walk_speed": 0.5, "run_speed": 2.5, "health": 200.0, "wander_radius": 7.0, "sound": "mucca", "sleep_from": 21, "sleep_to": 5,
+			"pet_name": "la mucca", "pet_reaction": "ti annusa la mano"},
 		loot={"carne_cruda": 8}),
 	Animale("capra", "Capra", (0.3, 0.75, 0.9), "pelo_capra", extra={"zampe": 0.5, "testa": 0.42, "muso_lungo": 0.5, "orecchie": 0.35, "corna": 0.18, "coda": 0.12},
-		behaviour={"walk_speed": 0.7, "run_speed": 4.0, "health": 50.0, "flee_distance": 3.0, "wander_radius": 7.0, "sound": "capra", "sleep_from": 21, "sleep_to": 5},
+		behaviour={"walk_speed": 0.7, "run_speed": 4.0, "health": 50.0, "flee_distance": 3.0, "wander_radius": 7.0, "sound": "capra", "sleep_from": 21, "sleep_to": 5,
+			"pet_name": "la capra", "pet_reaction": "ti dà una testata affettuosa"},
 		loot={"carne_cruda": 3}),
 ]
 
@@ -576,6 +581,13 @@ damage = {float(dmg)}
 '''
 
 
+# Campi dell'AnimalDefinition che sono testi a schermo (String), non id (StringName).
+# Carezze: pet_name = come si chiama nel suggerimento ("E: accarezza il gatto"),
+# pet_reaction = cosa fa quando lo accarezzi (vuoto = selvatico, non si lascia toccare),
+# pet_sound = il verso in quel momento (se manca, il suo `sound`).
+TESTI_ANIMALE = {"pet_name", "pet_reaction"}
+
+
 def _animal_tres(a: Animale) -> str:
 	w, h, L = a.size
 	lines = [
@@ -593,6 +605,8 @@ def _animal_tres(a: Animale) -> str:
 	for k, v in a.behaviour.items():
 		if isinstance(v, bool):
 			lines.append(f"{k} = {'true' if v else 'false'}")
+		elif isinstance(v, str) and k in TESTI_ANIMALE:
+			lines.append(f'{k} = "{v}"')
 		elif isinstance(v, str):
 			lines.append(f'{k} = &"{v}"')
 		else:
