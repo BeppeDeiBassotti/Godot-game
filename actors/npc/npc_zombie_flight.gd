@@ -8,12 +8,22 @@ extends RefCounted
 
 ## Ogni quanti secondi reali si guarda intorno.
 const LOOK_EVERY := 0.4
-## Sotto questa distanza scappa dritto dalla parte opposta, invece di andare a casa.
+## Sotto questa distanza scappa, invece di andare a casa.
 const FLEE_FROM := 12.0
+## Una volta in fuga, smette solo oltre questa distanza: senza questo margine, a 12 metri
+## tornerebbe verso casa (cioè verso lo zombie) e subito dopo scapperebbe, avanti e indietro.
+const SAFE_FROM := 18.0
+## Quanto lontano guarda per scegliere dove scappare, e in quante direzioni.
+const FLEE_STEP := 7.0
+const FLEE_DIRECTIONS := 12
 
 var _npc: Npc
 var _look_in := 0.0
 var _zombie: Node3D
+var _fleeing := false
+## Dove sta scappando: un punto della navmesh scelto ogni LOOK_EVERY, non a ogni passo
+## (un punto che cambia sempre fa ricalcolare il percorso e non lo fa partire mai).
+var _flee_to := Vector3.INF
 
 
 func _init(npc: Npc) -> void:
@@ -30,22 +40,54 @@ func update(delta: float) -> bool:
 	var now: float = GameClock.time.total_hours
 	if not ZombieScare.is_panicking(mind, now):
 		return false
-	if _zombie != null and is_instance_valid(_zombie) and not (_zombie as Character).is_dead():
-		var away := _npc.global_position - _zombie.global_position
-		away.y = 0.0
-		if away.length() < FLEE_FROM:
-			_npc.move_input = _npc.steer_to(_npc.global_position + away.normalized() * 6.0)
+	var at_home := _npc.current_house == mind.npc_id
+	if at_home:
+		_fleeing = false  # in casa sua è al sicuro (lo scorridore non entra): non esce a scappare
+	elif _zombie != null and is_instance_valid(_zombie) and not (_zombie as Character).is_dead():
+		var dist := _flat(_npc.global_position - _zombie.global_position).length()
+		_fleeing = dist < (SAFE_FROM if _fleeing else FLEE_FROM)
+		if _fleeing:
+			if _flee_to == Vector3.INF or _flat(_flee_to - _npc.global_position).length() < 1.5:
+				_flee_to = _pick_flee_point(mind)
+			_npc.move_input = _npc.steer_to(_flee_to)
 			_npc.wants_sprint = true
 			return true
+	else:
+		_fleeing = false
+	_flee_to = Vector3.INF
 	# lontano dallo zombie: a casa. Se quello che sta facendo è già in casa sua (il letto), lo lasci fare.
 	var target: PlaceInfo = WorldState.places.get(mind.current_target)
 	if mind.home_place == &"" or (target != null and target.owner_id == mind.npc_id):
 		return false
-	if _npc.current_house == mind.npc_id:
+	if at_home:
 		return true  # dentro: aspetta che passi
 	_npc.move_input = _npc.steer_to(WorldState.place_position(mind.home_place, _npc.global_position))
 	_npc.wants_sprint = true
 	return true
+
+
+## Dove scappare: fra i punti della navmesh tutt'intorno, quello che allontana di più dallo
+## zombie, preferendo a parità quelli verso casa (così la fuga porta anche al riparo).
+func _pick_flee_point(mind: NpcMind) -> Vector3:
+	var pos := _npc.global_position
+	var map := _npc.get_world_3d().navigation_map
+	var home := WorldState.place_position(mind.home_place, pos) if mind.home_place != &"" else pos
+	var best := pos
+	var best_score := -INF
+	for i in FLEE_DIRECTIONS:
+		var a := TAU * float(i) / float(FLEE_DIRECTIONS)
+		var point := NavigationServer3D.map_get_closest_point(map, pos + Vector3(cos(a), 0.0, sin(a)) * FLEE_STEP)
+		if _flat(point - pos).length() < 2.0:
+			continue  # lì c'è un ostacolo (una panca, un muro): non ci si allontana
+		var score := _flat(point - _zombie.global_position).length() - 0.4 * _flat(point - home).length()
+		if score > best_score:
+			best_score = score
+			best = point
+	return best
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
 
 
 func _look_around() -> void:
