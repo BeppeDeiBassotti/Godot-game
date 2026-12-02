@@ -76,6 +76,11 @@ func _full(lines: PackedStringArray) -> void:
 	var player := get_tree().get_first_node_in_group(&"player") as Character
 	if player != null and player.inventory != null:
 		lines.append("Il tuo inventario: %s" % player.inventory.summary())
+	if player != null and player.agent != null and player.agent.carrying != null:
+		var held := player.agent.carrying
+		lines.append("Afferrato: %s (%.1f kg)%s%s" % [held.display_name, held.weight,
+			(" · di %s" % held.owner_id) if held.owner_id != &"" and held.owner_id != player.character_id else "",
+			" · portato via" if player.agent.carrying_away else ""])
 	if player != null:
 		_nature(lines, player)
 	var lungo := get_tree().get_first_node_in_group(&"lungo") as Stalker

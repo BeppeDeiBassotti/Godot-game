@@ -128,6 +128,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_weapons.on_mouse_motion((event as InputEventMouseMotion).relative)
 		return
+	if _character != null and _character.is_grabbing():
+		# con un oggetto afferrato le mani sono occupate: il clic lo lancia
+		if event.is_action_pressed(&"attack"):
+			_character.throw_grabbed()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"attack"):
 		use()
 	elif event.is_action_pressed(&"reload"):
@@ -425,6 +431,8 @@ func shooter_id() -> StringName:
 
 
 func controls_locked() -> bool:
+	if _character != null and _character.is_grabbing():
+		return true  # le mani tengono un oggetto: niente colpi, mira o parata
 	return _character != null and _character.has_method(&"controls_locked") and _character.call(&"controls_locked")
 
 

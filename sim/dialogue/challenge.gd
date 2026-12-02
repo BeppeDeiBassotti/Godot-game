@@ -96,7 +96,8 @@ static func is_foreign(item: ItemInstance, carrier_id: StringName) -> bool:
 
 
 ## La cosa d'altri che si vede addosso a `agent`: in mano, e da vicino (`close`) anche
-## alla cintura (barra rapida). Null se non ne ha. Quello che sta nello zaino non si vede.
+## alla cintura (barra rapida), e quello che porta afferrato lontano dal suo posto (GrabRules).
+## Null se non ne ha. Quello che sta nello zaino non si vede.
 static func spotted(agent: AgentState, close: bool = false) -> ItemInstance:
 	if agent == null:
 		return null
@@ -104,6 +105,9 @@ static func spotted(agent: AgentState, close: bool = false) -> ItemInstance:
 		var held := agent.equipped_in(slot)
 		if is_foreign(held, agent.id):
 			return held
+	# una cosa d'altri portata in braccio lontano dal suo posto si vede eccome
+	if agent.carrying_away and is_foreign(agent.carrying, agent.id):
+		return agent.carrying
 	if close and agent.hotbar != null:
 		for item: ItemInstance in agent.hotbar.slots:
 			if is_foreign(item, agent.id):

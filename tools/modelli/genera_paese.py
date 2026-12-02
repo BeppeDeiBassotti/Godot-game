@@ -220,6 +220,23 @@ class Scene:
 		)
 
 
+# Mobili e cose ingombranti che si spostano afferrandole (E tenuto, GrabRules): edificio →
+# [(oggetto, di lato rispetto alla porta, in fuori dalla porta, rotazione in gradi)]. Il padrone
+# è quello dell'edificio (ABITANTI, PADRONI): portarli via è prenderli. Quelli fuori dalle case
+# restano un po' discosti dalla porta, per non intralciare chi entra.
+# TODO(milestone 2): le sedie e gli sgabelli dentro le case sono ancora parte del modello della
+# casa; diventeranno mobili da spostare quando si sistemeranno gli interni.
+MOBILI = {
+	"casa_giocatore": [("sedia", 1.3, 1.5, 200), ("cassa", -1.4, 1.4, 10)],
+	"casa_ernesto": [("sgabello", 1.3, 1.5, 0), ("cassa", -1.4, 1.5, -15)],
+	"casa_rosa": [("sedia", 1.3, 1.4, 160)],
+	"casa_ottavio": [("sgabello", 1.3, 1.6, 0), ("sacco", -1.4, 1.4, 30)],
+	"casa_giulia": [("sedia", 1.3, 1.4, 190)],
+	"casa_don_livio": [("sedia", -1.3, 1.4, 170)],
+	"osteria": [("sedia", 1.6, 1.8, 180), ("sedia", 2.3, 1.9, 150), ("sedia", -1.6, 1.8, 200), ("damigiana", -2.4, 1.3, 0)],
+	"negozio": [("sacco", 1.4, 1.4, 20), ("cassa", -1.4, 1.4, 0)],
+}
+
 # Serrature delle case: la chiave ha id "chiave_<lock_id>" (data/items/, la crea il sistema delle chiavi).
 SERRATURE = {
 	"casa_ernesto": "casa_ernesto", "casa_rosa": "casa_rosa", "casa_don_livio": "casa_don_livio",
@@ -379,6 +396,31 @@ display_name = "{NOMI_CONTENITORI[kind]}"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {h / 2:.3f}, 0)
 shape = SubResource("BoxShape3D_cont")
 """)
+
+
+def mobili(sc: "Scene", houses: dict, where: dict) -> None:
+	"""Le cose ingombranti davanti alle case (MOBILI): Pickup che si spostano con E tenuto."""
+	for name, rows in MOBILI.items():
+		if name not in houses or not houses[name].doors:
+			continue
+		x, z, th, _p = where[name]
+		d = houses[name].doors[0]
+		u, n = d["u"], d.get("n") or tuple(-c for c in d["open"])
+		cx = d["hinge"][0] + u[0] * d["width"] / 2
+		cz = d["hinge"][2] + u[2] * d["width"] / 2
+		owner = ABITANTI.get(name, PADRONI.get(name, ""))
+		for k, (kind, side, out, deg) in enumerate(rows):
+			lx = cx + u[0] * side + n[0] * out
+			lz = cz + u[2] * side + n[2] * out
+			dx, dz = rot_y(th, lx, lz)
+			wx, wz = x + dx, z + dz
+			lines = [
+				f'[node name="{kind}_{name}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(f"res://assets/oggetti/{kind}.tscn")}")]',
+				f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.02, wz, th + math.radians(deg))}",
+			]
+			if owner:
+				lines.append(f'owner_id = &"{owner}"')
+			sc.node("\n".join(lines))
 
 
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
@@ -723,12 +765,16 @@ def main() -> None:
 		"",
 		'[node name="Postazioni" type="Node3D" parent="."]',
 		"",
+		# sedie, casse, damigiane: oggetti veri (world/items/pickup.gd), fuori da Navigazione
+		'[node name="Mobili" type="Node3D" parent="."]',
+		"",
 	]
 	# armeria (aggiunta per ultima, così le altre risorse tengono il loro numero):
 	# la scena con lo script che mette armi e munizioni sui banchi
 	ax, az = ARMERIA
 	sc.instance("Armeria", f"{nav}/Case", "res://world/armeria.tscn", tr(ax, ground(ax, az), az, 0.0))
 	sc.place("armeria", ax, ground(ax, az), az, [])
+	mobili(sc, houses, where)
 	body[0:0] = sc.subs
 	# l'intestazione si scrive alla fine, quando tutte le risorse esterne sono note
 	head = f"[gd_scene load_steps={len(sc.ext) + len(sc.subs) + 2} format=3]\n\n" + "\n".join(sc.ext) + "\n\n"

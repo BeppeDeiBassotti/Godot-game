@@ -86,7 +86,8 @@ const KEYS := [
 		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale); con una lama, un attrezzo o a mani nude alzare la guardia (alzata all'ultimo para tutto e lascia scoperto chi colpiva)"],
 		["Clic sinistro tenuto", "con un'arma bianca: caricare un colpo più forte (costa più fiato), parte quando si lascia"],
 		["1 – 6", "scegliere un posto della barra rapida: in mano il suo oggetto, a mani vuote se il posto è vuoto (di nuovo sullo stesso oggetto: mani vuote)"],
-		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"]]],
+		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"],
+		["E tenuto premuto", "afferrare un oggetto e portarlo davanti a te; le cose ingombranti (sedie, casse, damigiane) si possono solo spostare così. E di nuovo o G per lasciarlo, clic sinistro per lanciarlo"]]],
 	["Case e persone", [
 		["F", "chiudere o aprire a chiave, scassinare, forzare"], ["B", "bussare a una porta"],
 		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"], ["T nel dialogo", "rispondere con parole tue: il campo compare solo quando un abitante ti fa una domanda precisa (un invito, una richiesta, una cosa d'altri da spiegare)"]]],

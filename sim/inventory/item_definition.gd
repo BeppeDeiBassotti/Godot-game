@@ -18,6 +18,10 @@ const ITEMS_DIR := "res://data/items/"
 @export_file("*.tscn") var scene_path: String
 ## Categorie: &"cibo", &"attrezzo", &"arma", &"combustibile", ...
 @export var tags: Array[StringName] = []
+## Come si porta: &"tasca" (in inventario, il solito) o &"ingombrante" (sedie, casse,
+## damigiane: non entra in tasca né nei contenitori, si sposta solo afferrandolo con E
+## tenuto premuto). Vedi GrabRules.
+@export var carry: StringName = &"tasca"
 @export_group("Zaino")
 ## Se > 0 l'oggetto si indossa sulla schiena (AgentState.SLOT_BACK) e aggiunge
 ## queste caselle all'inventario.
@@ -39,6 +43,11 @@ func has_tag(tag: StringName) -> bool:
 ## Vero se si indossa sulla schiena (uno zaino, una gerla...).
 func is_backpack() -> bool:
 	return extra_slots > 0 or extra_weight > 0.0
+
+
+## Vero se è ingombrante: si sposta afferrandolo, non si mette in tasca (GrabRules).
+func is_bulky() -> bool:
+	return carry == &"ingombrante"
 
 
 ## Vero se è una chiave (apre una serratura).

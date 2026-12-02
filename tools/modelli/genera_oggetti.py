@@ -816,6 +816,72 @@ def panino() -> Mesh:
 	return m
 
 
+# --- Mobili e cose ingombranti: non stanno in tasca, si spostano afferrandole (E tenuto) --------
+# Origine a terra sotto il centro; chi siede guarda verso −Z (lo schienale sta a +Z).
+def sedia() -> Mesh:
+	"""Sedia di legno impagliata con lo schienale."""
+	m = Mesh()
+	m.box((-0.2, 0.42, -0.2), (0.2, 0.46, 0.2), "paglia")
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			top = 0.95 if sz > 0 else 0.42
+			m.box((sx * 0.17 - 0.02, 0.0, sz * 0.17 - 0.02), (sx * 0.17 + 0.02, top, sz * 0.17 + 0.02), "legno_scuro")
+	for y in (0.62, 0.78, 0.92):
+		m.box((-0.17, y, 0.16), (0.17, y + 0.05, 0.19), "legno")
+	m.box((-0.17, 0.16, -0.17), (0.17, 0.19, -0.15), "legno_scuro")  # traversa davanti
+	return m
+
+
+def sgabello() -> Mesh:
+	"""Sgabello rotondo a tre gambe, da mungitura o da cucina."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.17, 0.17, 0.4, 0.45, 8, "legno")
+	for k in range(3):
+		a = math.tau * k / 3
+		x, z = math.cos(a) * 0.11, math.sin(a) * 0.11
+		m.box((x - 0.02, 0.0, z - 0.02), (x + 0.02, 0.4, z + 0.02), "legno_scuro")
+	return m
+
+
+def cassa() -> Mesh:
+	"""Cassa di legno a doghe, per le mele o la legna minuta."""
+	m = Mesh()
+	w, h, d = 0.6, 0.42, 0.4
+	m.box((-w / 2, 0.0, -d / 2), (w / 2, 0.03, d / 2), "legno_scuro")
+	for k in range(3):
+		y0 = 0.04 + k * 0.13
+		m.box((-w / 2, y0, -d / 2), (w / 2, y0 + 0.1, -d / 2 + 0.02), "legno_chiaro")
+		m.box((-w / 2, y0, d / 2 - 0.02), (w / 2, y0 + 0.1, d / 2), "legno_chiaro")
+		m.box((-w / 2, y0, -d / 2), (-w / 2 + 0.02, y0 + 0.1, d / 2), "legno_chiaro")
+		m.box((w / 2 - 0.02, y0, -d / 2), (w / 2, y0 + 0.1, d / 2), "legno_chiaro")
+	for sx in (-1, 1):
+		for sz in (-1, 1):
+			m.box((sx * (w / 2 - 0.03) - 0.025, 0.0, sz * (d / 2 - 0.03) - 0.025), (sx * (w / 2 - 0.03) + 0.025, h, sz * (d / 2 - 0.03) + 0.025), "legno")
+	return m
+
+
+def damigiana() -> Mesh:
+	"""Damigiana di vetro verde nella sua veste di paglia, con il collo e il tappo."""
+	m = Mesh()
+	prof = [(0.0, 0.0), (0.19, 0.02), (0.24, 0.16), (0.23, 0.32), (0.14, 0.44), (0.05, 0.5), (0.05, 0.6), (0.0, 0.6)]
+	m.lathe(prof, 10, "verde_scuri")
+	m.frustum((0, 0, 0), 0.245, 0.24, 0.02, 0.26, 10, "paglia")
+	m.frustum((0, 0, 0), 0.055, 0.055, 0.58, 0.63, 6, "cotto")
+	for k in range(2):
+		a = math.pi * k
+		m.box((math.cos(a) * 0.23 - 0.02, 0.26, -0.02), (math.cos(a) * 0.23 + 0.02, 0.44, 0.02), "paglia")
+	return m
+
+
+def sacco() -> Mesh:
+	"""Sacco di juta pieno (farina, patate), legato in cima."""
+	m = Mesh()
+	prof = [(0.0, 0.0), (0.2, 0.02), (0.24, 0.18), (0.22, 0.4), (0.1, 0.56), (0.05, 0.6), (0.09, 0.68), (0.0, 0.7)]
+	m.lathe(prof, 7, "fieno")
+	m.frustum((0, 0, 0), 0.06, 0.06, 0.56, 0.6, 6, "legno_scuro")  # lo spago
+	return m
+
+
 ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
 	"zappa": zappa, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
@@ -830,11 +896,13 @@ OUT_ATTIVITA = ROOT / "assets" / "modelli" / "attivita"
 class Item:
 	id: str
 	name: str
-	category: str  # cibo | attrezzo | arma_bianca | arma_da_fuoco | esplosivo | munizioni | sostanza
+	category: str  # cibo | mobile | attrezzo | arma_bianca | arma_da_fuoco | esplosivo | munizioni | sostanza
 	weight: float
 	model: object
 	weapon: dict = field(default_factory=dict)
 	glb: str = ""  # modello condiviso (es. tutte le lettere usano "lettera"); vuoto = id
+	carry: str = ""  # "ingombrante" = non entra in tasca, si sposta afferrandolo (GrabRules)
+	seat: bool = False  # ci si siede sopra (un Seat figlio, per gli abitanti)
 
 
 # Hanno il filo o la punta: un colpo può uccidere (CombatRules.is_lethal); il resto lascia a terra.
@@ -928,6 +996,12 @@ CATALOGO = [
 		"kind": "lancio", "damage": 0, "fire_interval": 0.9, "impulse": 0, "projectile": "granata",
 		"projectile_speed": 15, "blast_radius": 7.0, "blast_damage": 140, "fuse": 2.8, "noise_radius": 220,
 	}),
+	# mobili e cose ingombranti: si spostano tenendo premuto E, non si mettono in tasca
+	Item("sedia", "Sedia", "mobile", 4.0, sedia, carry="ingombrante", seat=True),
+	Item("sgabello", "Sgabello", "mobile", 2.0, sgabello, carry="ingombrante", seat=True),
+	Item("cassa", "Cassa di legno", "mobile", 6.0, cassa, carry="ingombrante"),
+	Item("damigiana", "Damigiana", "mobile", 18.0, damigiana, carry="ingombrante"),
+	Item("sacco", "Sacco di farina", "mobile", 25.0, sacco, carry="ingombrante"),
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
 	Item("scatola_cartucce", "Scatola di cartucce", "munizioni", 0.5, scatola_cartucce),
 	Item("scatola_7_62", "Caricatori 7,62", "munizioni", 0.9, scatola_7_62),
@@ -1008,6 +1082,11 @@ DESCRIZIONI = {
 	"ak47": ("Un fucile d'assalto. Tieni premuto per sparare a raffica.", ("arma",)),
 	"lanciamissili": ("Un tubo lanciarazzi. Un colpo, poi bisogna ricaricare.", ("arma",)),
 	"granata": ("Una granata a mano. Si lancia: scoppia dopo tre secondi.", ("arma", "arma_da_fuoco")),
+	"sedia": ("Una sedia di legno con il fondo di paglia. Scricchiola ma tiene.", ()),
+	"sgabello": ("Uno sgabello a tre gambe. Non traballa mai, nemmeno sui pavimenti storti.", ()),
+	"cassa": ("Una cassa di legno a doghe. Buona per le mele, per la legna, per salirci sopra.", ()),
+	"damigiana": ("Una damigiana di vino nella sua veste di paglia. Pesa come un bambino.", ()),
+	"sacco": ("Un sacco di farina da venticinque chili. Portarlo è un lavoro.", ()),
 	"scatola_7_62": ("Due caricatori da trenta colpi per l'AK-47.", ()),
 	"scatola_cecchino": ("Una scatola di cartucce per il fucile da cecchino.", ()),
 	"razzo": ("Un razzo per il lanciamissili.", ()),
@@ -1027,14 +1106,27 @@ MUNIZIONI = {"scatola_proiettili": 16, "scatola_cartucce": 10, "scatola_7_62": 6
 def _scene(item: Item, mesh: Mesh) -> str:
 	mn, mx = mesh.bounds()
 	size = [max(0.02, mx[i] - mn[i]) for i in range(3)]
+	if item.seat:
+		# sedie e sgabelli: la forma arriva fino alla seduta (lo schienale non la alza), così
+		# il peso sta in basso e posati a terra non si ribaltano
+		mx = (mx[0], min(mx[1], 0.47), mx[2])
+		size[1] = mx[1] - mn[1]
 	center = [(mx[i] + mn[i]) / 2 for i in range(3)]
 	cls = "".join(w.capitalize() for w in item.id.split("_"))
 	extra = f'metadata/munizioni = {MUNIZIONI[item.id]}\n' if item.id in MUNIZIONI else ""
-	return f'''[gd_scene load_steps=5 format=3]
+	seat = ""
+	if item.seat:
+		# il posto a sedere va con la sedia (world/sedile.gd): il luogo lo dà la posizione
+		seat = f'''
+[node name="Posto" type="Marker3D" parent="."]
+script = ExtResource("4_seat")
+'''
+	seat_res = '\n[ext_resource type="Script" path="res://world/sedile.gd" id="4_seat"]' if item.seat else ""
+	return f'''[gd_scene load_steps={6 if item.seat else 5} format=3]
 
 [ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
 [ext_resource type="Resource" path="res://data/items/{item.id}.tres" id="2_def"]
-[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/{item.glb or item.id}.glb" id="3_mod"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/{item.glb or item.id}.glb" id="3_mod"]{seat_res}
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
 size = Vector3({size[0]:.4f}, {size[1]:.4f}, {size[2]:.4f})
@@ -1050,13 +1142,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {center[0]:.4f}, {center[1]:.
 shape = SubResource("BoxShape3D_ogg")
 
 [node name="Modello" parent="." instance=ExtResource("3_mod")]
-'''
+{seat}'''
 
 
 def _definition_tres(item: Item) -> str:
 	desc, extra_tags = DESCRIZIONI.get(item.id, ("", ()))
 	desc = desc.replace('"', '\\"')
 	tag_list = ", ".join(f'&"{t}"' for t in (item.category, *extra_tags))
+	carry = f'carry = &"{item.carry}"\n' if item.carry else ""
 	return f'''[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
@@ -1069,7 +1162,7 @@ description = "{desc}"
 weight = {item.weight}
 scene_path = "res://assets/oggetti/{item.id}.tscn"
 tags = Array[StringName]([{tag_list}])
-'''
+{carry}'''
 
 
 def _weapon_tres(item: Item) -> str:
