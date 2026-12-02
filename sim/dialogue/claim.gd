@@ -18,6 +18,7 @@ const ACT_WORDS := {
 	&"scopo": "chiedi cosa vuole dalla vita", &"racconta": "racconti una voce", &"entrare": "chiedi di entrare",
 	&"favore": "chiedi un favore", &"si": "dici di sì", &"no": "dici di no", &"minaccia": "una minaccia",
 	&"calma": "cerchi di calmarlo", &"accusa": "un'accusa", &"parolaccia": "una parolaccia", &"flirt": "fai il filo", &"fuori_tema": "non c'entra niente",
+	&"compra": "vuoi comprare", &"vende": "vuoi vendere", &"offerta": "fai un'offerta",
 }
 
 ## Challenge.Move, oppure -1 se la frase non dice cosa sostiene.
@@ -36,6 +37,8 @@ var forgot: bool = false
 var text: String = ""
 ## Che tipo di frase è (PhraseActs): per le frasi che non parlano di una cosa d'altri.
 var act: StringName = &""
+## La cifra nominata, in euro (-1 se nessuna): "ti do 5 euro".
+var amount: int = -1
 ## Con che tono è detta (PhraseActs.POLITE / NEUTRAL / ROUGH), &"" se non si sa.
 var tone: StringName = &""
 ## Quanto ne è sicuro chi l'ha letta (0..1).

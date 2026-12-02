@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="PriceList" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/economy/price_list.gd" id="1_prezzi"]
+
+[resource]
+script = ExtResource("1_prezzi")
+by_item = {
+&"ak47": 900,
+&"castagna": 1,
+&"fucile": 400,
+&"fucile_cecchino": 1200,
+&"gallinaccio": 4,
+&"genziana": 3,
+&"granata": 120,
+&"grifola": 6,
+&"katana": 150,
+&"lanciamissili": 2500,
+&"legna": 2,
+&"ovolo_buono": 10,
+&"pelle_di_lepre": 6,
+&"pistola": 300,
+&"porcino": 8,
+&"porcino_estivo": 7,
+&"porcino_nero": 9,
+&"razzo": 200,
+&"stella_alpina": 5,
+&"tartufo_bianco": 60,
+&"zaino": 30,
+&"zanna_di_cinghiale": 12
+}
+by_tag = {
+&"arma_bianca": 25,
+&"arma_da_fuoco": 250,
+&"attrezzo": 12,
+&"carne": 5,
+&"cibo": 1,
+&"combustibile": 2,
+&"esplosivo": 80,
+&"fiore": 1,
+&"frutta": 1,
+&"frutto": 1,
+&"fungo": 3,
+&"materiale": 2,
+&"munizioni": 3,
+&"scasso": 15,
+&"verdura": 1
+}
+default_price = 2
+not_for_sale_tags = Array[StringName]([&"ricordo", &"carta", &"chiave", &"trofeo", &"soldi"])
+purses = {
+&"don_livio": 40,
+&"ernesto": 60,
+&"giulia": 120,
+&"ottavio": 80,
+&"rosa": 150
+}
+player_purse = 25
