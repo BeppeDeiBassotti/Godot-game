@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
+[ext_resource type="Resource" path="res://data/items/sacco.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/sacco.glb" id="3_mod"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
+size = Vector3(0.4562, 0.7000, 0.4680)
+
+[node name="Sacco" type="RigidBody3D"]
+mass = 25.0
+continuous_cd = true
+script = ExtResource("1_ogg")
+definition = ExtResource("2_def")
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0119, 0.3500, 0.0000)
+shape = SubResource("BoxShape3D_ogg")
+
+[node name="Modello" parent="." instance=ExtResource("3_mod")]

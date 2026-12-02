@@ -72,6 +72,9 @@ func total_weight() -> float:
 
 ## Vero se c'è posto e il peso non supera il limite.
 func can_add(item: ItemInstance) -> bool:
+	# le cose ingombranti (sedie, casse) non stanno in tasca né nei cassetti: si spostano afferrandole
+	if item != null and item.definition != null and item.definition.is_bulky():
+		return false
 	return item != null and not items.has(item) and items.size() < max_slots and total_weight() + item.weight <= max_weight + 0.0001
 
 

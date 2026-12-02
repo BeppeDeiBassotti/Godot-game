@@ -61,6 +61,11 @@ const FOOD_BY_TAG := [
 	[&"frutto", {&"fame": 8.0, &"sete": 4.0, &"bagno": -3.0}],
 	[&"fungo", {&"fame": 10.0, &"bagno": -2.0}],
 ]
+## Mangiare rimette in sesto: salute ridata per ogni punto di fame saziato e,
+## meno, di sete (una pagnotta ≈ 15 punti, una scodella di minestra ≈ 28).
+const HEAL_PER_FOOD_POINT := 0.5
+const HEAL_PER_DRINK_POINT := 0.1
+
 ## Un fungo che non si mangia (non commestibile, velenoso) non sazia: fa solo danni.
 const NOT_FOOD_TAGS: Array[StringName] = [&"non_commestibile", &"velenoso"]
 
@@ -92,12 +97,20 @@ static func food_value(def: ItemDefinition) -> Dictionary:
 
 
 ## L'agente mangia un oggetto: sazia secondo food_value(). Gli effetti dei funghi
-## (avvelenamenti) restano a FoodEffects. Restituisce i punti dati.
+## (avvelenamenti) restano a FoodEffects. Ridà anche un po' di salute (health_value()).
+## Restituisce i punti dati.
 static func eat(agent: AgentState, def: ItemDefinition) -> Dictionary:
 	var value := food_value(def)
 	if agent != null:
 		apply(agent, value, 1.0)
+		agent.condition.heal(health_value(value))
 	return value
+
+
+## Quanta salute ridà un cibo che sazia così (food_value()).
+static func health_value(value: Dictionary) -> float:
+	return maxf(float(value.get(&"fame", 0.0)), 0.0) * HEAL_PER_FOOD_POINT \
+			+ maxf(float(value.get(&"sete", 0.0)), 0.0) * HEAL_PER_DRINK_POINT
 
 
 ## Applica `satisfies` (bisogno -> punti per ora, come NpcAction.satisfies) per

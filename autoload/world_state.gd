@@ -632,6 +632,17 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	theft_witnessed.emit(taker_id, victim_id, witnesses)
 
 
+## Una cosa d'altri portata via afferrandola (GrabRules) è stata rimessa al suo posto
+## prima che il padrone se ne accorgesse: per lui non è mai sparita (come HomeTheft
+## quando un oggetto torna in casa).
+func report_item_returned(item: ItemInstance) -> void:
+	if item == null:
+		return
+	var owner_mind: NpcMind = minds.get(item.owner_id)
+	if owner_mind != null:
+		owner_mind.stolen_items.erase(item.uid)
+
+
 ## Porta unica dei colpi tra persone (R6): la chiama il corpo colpito
 ## (Character.take_hit) dopo aver tolto la salute; `outcome` è CombatRules.Outcome.
 ## Le regole (reazioni, testimoni, ricordi, morte) sono in WorldCombat.

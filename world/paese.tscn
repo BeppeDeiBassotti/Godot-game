@@ -1,4 +1,4 @@
-[gd_scene load_steps=134 format=3]
+[gd_scene load_steps=139 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -96,6 +96,11 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/montagne.glb" id="94_montagne"]
 [ext_resource type="Script" path="res://world/sottobosco.gd" id="95_sottobosco"]
 [ext_resource type="PackedScene" path="res://world/armeria.tscn" id="96_armeria"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/sedia.tscn" id="97_sedia"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/cassa.tscn" id="98_cassa"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/sgabello.tscn" id="99_sgabello"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/sacco.tscn" id="100_sacco"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/damigiana.tscn" id="101_damigiana"]
 
 [sub_resource type="BoxShape3D" id="forma_fontana_bere"]
 size = Vector3(3.5, 1.0, 3.5)
@@ -269,6 +274,8 @@ layout_json = "res://data/terreno/valle.json"
 [node name="Sedili" type="Node3D" parent="."]
 
 [node name="Postazioni" type="Node3D" parent="."]
+
+[node name="Mobili" type="Node3D" parent="."]
 
 [node name="casa_giocatore" parent="Navigazione/Case" instance=ExtResource("1_casa_giocatore")]
 transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 10.065, 0.000, 14.923)
@@ -2795,3 +2802,61 @@ transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 15.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.000, -0.002, 46.000)
 script = ExtResource("29_place_marker")
 place_id = &"armeria"
+
+[node name="sedia_casa_giocatore_1" parent="Mobili" instance=ExtResource("97_sedia")]
+transform = Transform3D(0.5878, 0, 0.8090, 0, 1.0000, 0, -0.8090, 0, 0.5878, 7.111, 0.020, 11.258)
+owner_id = &"player"
+
+[node name="cassa_casa_giocatore_2" parent="Mobili" instance=ExtResource("98_cassa")]
+transform = Transform3D(-0.7193, 0, -0.6947, 0, 1.0000, 0, 0.6947, 0, -0.7193, 9.406, 0.020, 9.831)
+owner_id = &"player"
+
+[node name="sgabello_casa_ernesto_1" parent="Mobili" instance=ExtResource("99_sgabello")]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -12.326, 0.020, 5.950)
+owner_id = &"ernesto"
+
+[node name="cassa_casa_ernesto_2" parent="Mobili" instance=ExtResource("98_cassa")]
+transform = Transform3D(-0.3420, 0, 0.9397, 0, 1.0000, 0, -0.9397, 0, -0.3420, -10.778, 0.020, 8.162)
+owner_id = &"ernesto"
+
+[node name="sedia_casa_rosa_1" parent="Mobili" instance=ExtResource("97_sedia")]
+transform = Transform3D(0.6691, 0, 0.7431, 0, 1.0000, 0, -0.7431, 0, 0.6691, 12.241, 0.020, 4.967)
+owner_id = &"rosa"
+
+[node name="sgabello_casa_ottavio_1" parent="Mobili" instance=ExtResource("99_sgabello")]
+transform = Transform3D(-0.0349, 0, -0.9994, 0, 1.0000, 0, 0.9994, 0, -0.0349, 25.625, 0.020, 2.896)
+owner_id = &"ottavio"
+
+[node name="sacco_casa_ottavio_2" parent="Mobili" instance=ExtResource("100_sacco")]
+transform = Transform3D(0.4695, 0, -0.8829, 0, 1.0000, 0, 0.8829, 0, 0.4695, 25.919, 0.020, 0.205)
+owner_id = &"ottavio"
+
+[node name="sedia_casa_giulia_1" parent="Mobili" instance=ExtResource("97_sedia")]
+transform = Transform3D(-0.9272, 0, 0.3746, 0, 1.0000, 0, -0.3746, 0, -0.9272, 9.057, 0.020, -9.799)
+owner_id = &"giulia"
+
+[node name="sedia_casa_don_livio_1" parent="Mobili" instance=ExtResource("97_sedia")]
+transform = Transform3D(-0.3420, 0, -0.9397, 0, 1.0000, 0, 0.9397, 0, -0.3420, -13.432, 0.020, -1.048)
+owner_id = &"don_livio"
+
+[node name="sedia_osteria_1" parent="Mobili" instance=ExtResource("97_sedia")]
+transform = Transform3D(-0.2756, 0, 0.9613, 0, 1.0000, 0, -0.9613, 0, -0.2756, 13.428, 0.020, -2.186)
+owner_id = &"rosa"
+
+[node name="sedia_osteria_2" parent="Mobili" instance=ExtResource("97_sedia")]
+transform = Transform3D(0.2419, 0, 0.9703, 0, 1.0000, 0, -0.9703, 0, 0.2419, 13.524, 0.020, -1.485)
+owner_id = &"rosa"
+
+[node name="sedia_osteria_3" parent="Mobili" instance=ExtResource("97_sedia")]
+transform = Transform3D(-0.5878, 0, 0.8090, 0, 1.0000, 0, -0.8090, 0, -0.5878, 12.546, 0.020, -5.262)
+owner_id = &"rosa"
+
+[node name="damigiana_osteria_4" parent="Mobili" instance=ExtResource("101_damigiana")]
+transform = Transform3D(0.2756, 0, -0.9613, 0, 1.0000, 0, 0.9613, 0, 0.2756, 12.806, 0.020, -6.169)
+owner_id = &"rosa"
+
+[node name="sacco_negozio_1" parent="Mobili" instance=ExtResource("100_sacco")]
+transform = Transform3D(-0.8192, 0, -0.5736, 0, 1.0000, 0, 0.5736, 0, -0.8192, 5.576, 0.020, 22.431)
+
+[node name="cassa_negozio_2" parent="Mobili" instance=ExtResource("98_cassa")]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 8.280, 0.020, 21.707)
