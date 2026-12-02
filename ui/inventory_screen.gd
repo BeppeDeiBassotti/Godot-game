@@ -155,7 +155,7 @@ func _refresh() -> void:
 		(_ui.body_cells[slot] as ItemCell).show_item(it, 1, _ammo(it))
 		(_ui.body_names[slot] as Label).text = it.display_name if it != null else "—"
 	_ui.health_bar.value = agent.condition.health
-	_ui.weight_label.text = "PESO %.1f / %.0f KG" % [inv.total_weight(), inv.max_weight]
+	_ui.weight_label.text = "PESO %.1f / %.0f KG  ·  IN TASCA %s" % [inv.total_weight(), inv.max_weight, Money.text(agent.money)]
 	_ui.weight_bar.max_value = inv.max_weight
 	_ui.weight_bar.value = inv.total_weight()
 	_ui.bag_title.text = "Zaino" if agent.equipped_in(AgentState.SLOT_BACK) != null else "Tasche"

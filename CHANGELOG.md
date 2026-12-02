@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Documentazione
+- Scheda 14, nuovi abitanti (release 0.7): chi sono i nove abitanti nuovi, come parlano, dove vivono, i loro segreti in bozza, gli edifici nuovi e l'ordine delle PR (PR #112).
+
+### Mondo
+- La miniera sta in cima ai tornanti (fix 0.3): l'imbocco con il portale sbarrato, i binari e il carrello è in fondo al sentiero che parte dalla strada del nord, quella col cartello "Miniera · Passo", su una spianata dove il sentiero arriva in piano. Lassù c'è anche il banco del fabbro per copiare le chiavi. Il piazzale in basso, dove prima c'era la miniera, resta il luogo dove gli abitanti "vanno alla miniera" (Giulia ci fotografa): l'imbocco è troppo lontano per i loro percorsi. Per cambiare sentiero basta `MINE_PATH` in `tools/modelli/terreno.py` (PR #113).
+
 ### Bisogni (release 0.4)
 - Ritocchi ai mobili: nel bagno di sopra di ogni casa c'è una lampadina fioca sempre accesa (di notte il gabinetto non è più al buio), il tuo materasso è color paglia sporca e non si confonde più con muri e pavimento, e il lavabo non ha più la striscia nera sul davanti (#121).
 - I tuoi bisogni, sempre in vista in basso a destra: **fame, sete, sonno, igiene e bagno**, che calano col tempo come quelli degli abitanti. Sotto un quarto la barra si fa rossiccia e compare un avviso ("Hai sete.", "Ti scappa."), quasi a zero lampeggia. Il cibo sazia (carne più di tutto, frutta e verdura un po' e la frutta toglie anche sete, i funghi buoni poco, quelli velenosi niente). Fame o sete a zero tolgono salute piano piano; se muori di stenti ti risvegli a terra con un tozzo di pane. La vescica a zero cede: igiene a terra e un po' di vergogna (#116).
@@ -40,7 +46,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Suoni stile cartoon (primo giro): passi su erba, pietra, legno e ghiaia (cinque varianti ciascuno invece di tre), salto, atterraggio, raccogliere e posare, porte che si aprono, si chiudono e restano bloccate, chiave, pugni e colpi, fendenti delle lame, parata (e "ding" della parata a tempo), clic a vuoto e rimbalzo della granata adesso sono registrazioni vere, pulite e un po' stilizzate, prese da pacchetti **CC0** (Kenney e SFX Kit di Wyzowl: pubblico dominio, nessun obbligo). Crediti in `docs/CREDITI_AUDIO.md`; un importatore (`tools/audio/importa_cc0.py`) li scarica, li taglia, li pareggia di volume e li converte in OGG (65 file, mezzo mega). Ambiente, campana, animali, spari e zombie restano quelli generati, per ora (PR #115).
 
 ### Strumenti
+- Roadmap aggiornata alla chiusura della 0.4: cosa manca per chiuderla, ordine delle quattro PR rimaste (miniera, economia, salvataggi, scheda dei nuovi abitanti) e punti in cui si toccano (PR #119).
 - Roadmap del progetto: versioni dalla 0.1 alla 0.7, ordine di unione delle PR aperte, conflitti tra i lavori paralleli e metodo di coordinamento (`docs/ROADMAP.md`) (PR #117).
+
+### Economia
+- Soldi e commercio (release 0.5, primo pezzo): tutti hanno euro in tasca (tu parti con 25 €, li vedi nell'inventario accanto al peso). Con chiunque puoi **comprare** ("Cosa vende?…", la merce col prezzo), **vendere** ("Le vendo una cosa…"), **contrattare** e **barattare** ("Le do qualcosa in cambio…"), e quando ti ha detto un prezzo puoi rispondere scrivendo con **T** ("ti do 3 euro", "è troppo caro", "affare fatto"). Ognuno stima le cose a modo suo: a chi ha fame il cibo vale di più, quello che gli serve per un obiettivo non lo vende e lo paga bene, agli amici fa lo sconto, a chi non sopporta alza il prezzo e con chi ce l'ha non tratta; il tirchio tira sul prezzo, il generoso cede prima. Un'offerta da ridere lo offende e dopo un po' lascia perdere; un affare pulito se lo ricorda. Nessuno compra funghi velenosi né roba che riconosce come d'altri, e se provi a vendergli la sua roba te ne chiede conto. Chi è onesto, se gli dai in cambio più di quanto vale, ti dà il resto. Prezzi e soldi di partenza stanno in `data/economia/prezzi.tres`; in F3 i soldi di ognuno (PR #108).
 
 ### Combattimento
 - Gli zombie scendono in paese (fix 0.3): qualche notte, quando in paese è tutto tranquillo, il regista manda giù dal bosco uno zombie che gira in piazzetta fino all'alba e poi torna su. Insegue chi vede: morde te, mentre gli abitanti li fa solo scappare (la loro morte è per sempre e non la decide un evento a caso). Chi lo vede grida, scappa e corre a chiudersi in casa; chi sente il grido fa lo stesso. La porta resta chiusa a chiave per un giorno e mezzo, l'umore cala e il giorno dopo in paese non si parla d'altro, anche con te. Chi è testa calda si spaventa meno a lungo (#109).
