@@ -201,6 +201,9 @@ def _paths() -> list:
 	# primo tratto in piano dal bordo del paese all'inizio del sentiero
 	paths[1].insert(0, (-34.0, -6.0))
 	paths[2].insert(0, (-26.0, -26.0))
+	# il sentiero della miniera si stacca dalla strada nord (prima cominciava in mezzo al
+	# prato, a 26 m dalla strada, e non si capiva da dove si saliva)
+	paths[4].insert(0, (float(valley_x(-120.0)), -120.0))
 	return [_join_at_first_meeting(p, paths[:i]) for i, p in enumerate(paths)]
 
 

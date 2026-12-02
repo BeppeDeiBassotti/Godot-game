@@ -29,3 +29,5 @@ jobs:
         run: tools/ci/prova_salvataggio.sh ./godot
       - name: Giro di prova del giocatore (dialoghi a caso, mobili, finestre, salva e carica)
         run: tools/ci/giro_del_giocatore.sh ./godot
+      - name: Zone raggiungibili (il giocatore arriva a piedi in ogni posto)
+        run: tools/ci/zone_raggiungibili.sh ./godot

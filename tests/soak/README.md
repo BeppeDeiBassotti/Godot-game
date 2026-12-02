@@ -38,6 +38,28 @@ mobile non parte o non si ferma. In fondo dice quali tipi di riga ha visto e qua
 La CI lo lancia con `tools/ci/giro_del_giocatore.sh`. Se aggiungi un tipo di riga o una
 finestra, falla provare anche a lui.
 
+## Zone raggiungibili (`zone_raggiungibili.gd`)
+
+Porta il giocatore, camminando con i suoi tasti, in ogni posto del paese: ogni luogo (case,
+piani di sopra, edifici nuovi, stalla, cascina, pascolo, bosco, armeria), la cantina di Ernesto
+fino alla botola, l'imbocco della miniera in cima ai tornanti, la fine di ogni sentiero, il
+cartello della zona degli zombie, e dentro ogni casa scavalcando la finestra. Il percorso viene
+dalla navmesh o, fuori dall'area cotta, dalle strisce di strade e sentieri di `valle.json`; le
+porte le apre. Controlla anche che ogni postazione stia sulla navmesh.
+
+```
+godot --headless --fixed-fps 30 --path . --script res://tests/soak/zone_raggiungibili.gd -- solo=cantina traccia=1
+```
+
+- `solo=testo`: prova solo i posti il cui nome contiene il testo.
+- `traccia=1`: stampa dove si trova il giocatore ogni 10 fotogrammi.
+
+Esce con 1 se un posto non si raggiunge, e dice dove si è fermato e contro cosa sbatteva.
+Dura poco più di un minuto. La CI lo lancia con `tools/ci/zone_raggiungibili.sh`.
+
+`mappa_casa.gd -- casa=negozio mezzo=4` disegna in caratteri la pianta delle collisioni di un
+edificio (passo 10 cm, a tre altezze): serve a trovare il mobile che chiude un passaggio.
+
 ## Costo dei tick (`costo_dei_tick.gd`)
 
 Misura sulla scena vera quanto dura un tick cognitivo (`NpcMind.tick` con il contesto di

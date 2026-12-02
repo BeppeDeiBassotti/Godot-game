@@ -394,7 +394,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 		if house.cellar:
 			c = house.cellar
 			porta(sc, f"cantina_{name.removeprefix('casa_')}", f"{name}_cantina", c["door"], (x, z, th),
-				{"display_name": "Porta della cantina", "lock_id": "cantina_" + name.removeprefix("casa_"), "angle": 100.0})
+				{"display_name": "Porta della cantina", "lock_id": "cantina_" + name.removeprefix("casa_"), "angle": 90.0})
 			t = dict(c["trapdoor"], open=(0.0, 1.0, 0.0))
 			porta(sc, f"botola_{name.removeprefix('casa_')}", f"{name}_botola", t, (x, z, th),
 				{"display_name": "Botola", "lock_id": "botola_" + name.removeprefix("casa_"), "sealed": True,

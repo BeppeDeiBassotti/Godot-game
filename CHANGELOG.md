@@ -12,6 +12,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
 
 ### Mondo
+- **Si arriva dappertutto**: la **cantina di Ernesto** ora si raggiunge (il frigo della cucina chiudeva il corridoio tra la scala e il muro di fondo: adesso sta dall'altra parte del lavello, e la porta della cantina si apre verso dentro invece di spingerti via nel corridoio), si entra dalla porta della **casetta della maestra** (la bicicletta la sbarrava: ora è appoggiata dall'altra parte, i vasi di lavanda verso lo spigolo) e nel **negozio** il retro dietro il banco è largo abbastanza per la Pina e per chi entra dalla finestra (prima chi la scavalcava restava chiuso tra scaffali e banco) (PR #131).
+- Strumenti: prova **zone raggiungibili** in CI. Sulla scena vera porta il giocatore, camminando, in 47 posti: ogni luogo, i piani di sopra, la cantina fino alla botola, la miniera in cima ai tornanti, la fine di ogni sentiero, il cartello degli zombie, dentro ogni casa dalla finestra; e controlla che ogni postazione degli abitanti stia sulla navmesh. Con `mappa_casa.gd` si vede la pianta delle collisioni di un edificio (PR #131).
+- Il **sentiero della miniera** si stacca dalla strada nord: prima cominciava in mezzo al prato, 26 m più in là, e non si capiva da dove si saliva (PR #131).
 - I sei lampioni della piazza fanno luce: si accendono al crepuscolo e si spengono all'alba, con una piccola dissolvenza, e di notte la piazza ha pozze di luce calda (`world/luce_lampione.gd`, generata da `genera_paese.py`) (PR #130).
 
 ### Aspetto degli abitanti
