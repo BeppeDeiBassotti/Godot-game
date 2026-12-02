@@ -60,6 +60,7 @@ var _tilt_left := 0.0
 
 func _ready() -> void:
 	_rng.seed = 1974
+	GameClock.time_skipped.connect(_on_time_skipped)
 	_model = MODEL.instantiate()
 	add_child(_model)
 	_head = _model.get_node_or_null(^"Testa") as Node3D
@@ -100,6 +101,11 @@ func _process(delta: float) -> void:
 					_rest_left = 2.0
 		Phase.WATCHING, Phase.FRONT:
 			_watch(delta, player, cam)
+
+
+## Le ore saltate non contano come ore passate nel bosco: l'inquietudine riparte da adesso.
+func _on_time_skipped(_hours: float) -> void:
+	_last_hours = GameClock.time.total_hours
 
 
 ## Dove sei: nel bosco di notte (haunting) o no; fa scorrere l'inquietudine.

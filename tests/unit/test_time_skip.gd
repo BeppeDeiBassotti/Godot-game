@@ -33,14 +33,25 @@ func test_player_needs_drop_but_not_below_the_floor() -> void:
 	player.needs = NeedRules.player_needs()
 	var health := player.condition.health
 	for i in 24 * 4:
-		var before := TimeSkip.need_values(player)
-		NeedRules.step(player, TimeSkip.STEP_HOURS)
-		TimeSkip.protect_player(player, before)
+		TimeSkip.step_player(player, TimeSkip.STEP_HOURS, null, i * TimeSkip.STEP_HOURS)
 	for id: StringName in player.needs:
 		var v := (player.needs[id] as Need).value
 		assert_true(v >= TimeSkip.PLAYER_FLOOR - 0.001, "%s non sotto il minimo: %.1f" % [id, v])
 	assert_true((player.needs[&"fame"] as Need).value < 50.0, "in un giorno la fame si sente")
 	assert_almost(player.condition.health, health, 0.001, "un salto non fa male:")
+
+
+func test_a_skip_starting_starved_does_not_hurt() -> void:
+	var player := AgentState.create(AgentState.PLAYER_ID)
+	player.needs = NeedRules.player_needs()
+	for id: StringName in player.needs:
+		(player.needs[id] as Need).value = 0.0
+	var health := player.condition.health
+	for i in 24 * 4:
+		TimeSkip.step_player(player, TimeSkip.STEP_HOURS, null, i * TimeSkip.STEP_HOURS)
+	assert_almost(player.condition.health, health, 0.001, "con fame e sete a zero un salto non toglie salute:")
+	assert_eq(player.accidents, 0, "e niente incidenti della vescica:")
+	assert_false(player.condition.is_dead(), "e non si muore")
 
 
 func test_sleeping_through_a_skip_restores_energy() -> void:
@@ -50,9 +61,7 @@ func test_sleeping_through_a_skip_restores_energy() -> void:
 	energy.value = 30.0
 	var bed: NpcAction = load("res://data/attivita/dormire.tres")
 	for i in 8 * 4:
-		var before := TimeSkip.need_values(player)
-		NeedRules.step(player, TimeSkip.STEP_HOURS, bed)
-		TimeSkip.protect_player(player, before)
+		TimeSkip.step_player(player, TimeSkip.STEP_HOURS, bed, i * TimeSkip.STEP_HOURS)
 	assert_true(energy.value > 80.0, "a letto il sonno risale: %.1f" % energy.value)
 
 

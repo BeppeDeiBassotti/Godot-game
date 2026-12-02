@@ -19,6 +19,16 @@ var _was_hearing := false
 var _entry_reported := false
 
 
+func _ready() -> void:
+	GameClock.time_skipped.connect(_on_time_skipped)
+
+
+## Dopo un salto di tempo si ricomincia a contare da adesso: le ore saltate non sono
+## ore passate a guardarti (altrimenti ti scoprirebbe in un colpo).
+func _on_time_skipped(_hours: float) -> void:
+	_last_hours = GameClock.time.total_hours
+
+
 func _physics_process(delta: float) -> void:
 	_left -= delta
 	if _left > 0.0:

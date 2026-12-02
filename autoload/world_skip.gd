@@ -9,6 +9,9 @@ extends RefCounted
 var _w: Node  # WorldState
 ## L'ultimo salto, per il pannello F3: {from, to, ms} (vuoto = nessuno).
 var last: Dictionary = {}
+## Vero mentre il paese vive le ore saltate: chi parla ad alta voce (NpcVoice) tace,
+## le chiacchiere fuori scena non si sentono.
+var active := false
 
 
 func _init(world: Node) -> void:
@@ -33,12 +36,13 @@ func skip_to(target: float) -> float:
 	var from_hour := GameClock.time.hour_int()
 	var player: AgentState = _w.agents.get(AgentState.PLAYER_ID)
 	var last_t := from
+	active = true
 	for t in TimeSkip.steps(from, target):
 		GameClock.time.total_hours = t
 		_step_minds(t)
 		_step_player(player, t - last_t, t)
 		last_t = t
-	_w.forget_runtime()
+	active = false
 	last = {"from": from, "to": target, "ms": Time.get_ticks_msec() - started}
 	GameClock.after_skip(from_day, from_hour, target - from)
 	return target - from
@@ -57,6 +61,10 @@ func _step_minds(now: float) -> void:
 		var last_tick: float = _w._last_tick_hours.get(id, now)
 		_w._last_tick_hours[id] = now
 		mind.tick(now - last_tick, ctx)
+		if mind.is_dead():
+			# morto fuori scena (un moribondo senza soccorso): la porta di sempre
+			_w.kill(id, mind.agent.condition.cause_of_death, mind.agent.condition.killed_by)
+			continue
 		if mind.current != null and mind.current_target != &"" and not mind.is_knocked_out():
 			ctx.npc_places[id] = mind.current_target
 		_w.npc_places[id] = ctx.npc_places.get(id, &"")
@@ -69,10 +77,5 @@ func _step_minds(now: float) -> void:
 func _step_player(player: AgentState, hours: float, now: float) -> void:
 	if player == null or hours <= 0.0:
 		return
-	if player.needs.is_empty():
-		player.needs = NeedRules.player_needs()
-	var before := TimeSkip.need_values(player)
-	NeedRules.step(player, hours, _w.player_doing)
-	SubstanceRules.step(player, hours, now)
-	TimeSkip.protect_player(player, before)
+	TimeSkip.step_player(player, hours, _w.player_doing, now)
 	_w._player_last_hours = now

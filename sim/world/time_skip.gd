@@ -69,6 +69,25 @@ static func protect_player(agent: AgentState, before: Dictionary) -> void:
 		need.value = maxf(need.value, floor_value)
 
 
+## Un passo del salto per il giocatore: i bisogni calano (o il sonno risale se `doing`
+## è dormire sul materasso), le sostanze scorrono, ma il salto non fa male: niente
+## sotto PLAYER_FLOOR, niente salute persa per fame o sete già a zero e niente
+## incidenti della vescica (NeedRules.hardship) mentre il tempo passa da solo.
+static func step_player(agent: AgentState, hours: float, doing: NpcAction, now: float) -> void:
+	if agent == null or hours <= 0.0:
+		return
+	if agent.needs.is_empty():
+		agent.needs = NeedRules.player_needs()
+	var before := need_values(agent)
+	var health := agent.condition.health
+	var accidents := agent.accidents
+	NeedRules.step(agent, hours, doing)
+	SubstanceRules.step(agent, hours, now)
+	protect_player(agent, before)
+	agent.condition.health = maxf(agent.condition.health, health)
+	agent.accidents = accidents
+
+
 ## I valori dei bisogni del giocatore (id -> valore), da passare a protect_player().
 static func need_values(agent: AgentState) -> Dictionary:
 	var out := {}

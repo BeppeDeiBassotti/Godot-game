@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Il menu di pausa (Esc): il gioco si ferma e si sceglie fra riprendere, le impostazioni
 ## (volumi, sensibilità del mouse e il resto del movimento), l'elenco dei comandi, lo
 ## schermo intero, il tempo (saltare a un'ora del giorno con WorldState.skipping, la
-## velocità con GameClock.speed), salvare o caricare la partita (SaveSystem), ricominciare da capo o uscire. Impostazioni e comandi sono le pagine
+## velocità con GameClock.set_game_speed), salvare o caricare la partita (SaveSystem), ricominciare da capo o uscire. Impostazioni e comandi sono le pagine
 ## del pannello F10 (ui/audio_settings_panel.gd, aperto da Audio.open_settings()).
 ## Lo crea actors/player/player.gd; si apre solo se nessun'altra finestra è aperta.
 ## Solo interfaccia: nessuna regola di gioco.

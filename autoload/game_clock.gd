@@ -29,14 +29,15 @@ func _process(delta: float) -> void:
 		hour_changed.emit(time.day(), time.hour_int())
 
 
-## Dopo un salto di tempo (WorldSkip): i segnali di un cambio d'ora e di giorno una
-## volta sola (non uno per ogni ora saltata: niente campane a raffica), poi time_skipped.
+## Dopo un salto di tempo (WorldSkip): prima time_skipped (i corpi vanno al loro posto,
+## così un salvataggio automatico all'ora nuova li trova lì), poi i segnali di un cambio
+## d'ora e di giorno una volta sola (niente campane a raffica).
 func after_skip(old_day: int, old_hour: int, hours: float) -> void:
+	time_skipped.emit(hours)
 	if time.day() != old_day:
 		day_changed.emit(time.day())
 	if time.hour_int() != old_hour or time.day() != old_day:
 		hour_changed.emit(time.day(), time.hour_int())
-	time_skipped.emit(hours)
 
 
 ## Fa correre tutto il gioco `scale` volte più in fretta (orologio, passi, animazioni),
