@@ -54,6 +54,25 @@ func test_a_skip_starting_starved_does_not_hurt() -> void:
 	assert_false(player.condition.is_dead(), "e non si muore")
 
 
+func test_nobody_dies_during_a_skip() -> void:
+	var cond := AgentCondition.new()
+	cond.health = 0.0
+	cond.dying_since = 10.0
+	var t := 10.0
+	for i in 24 * 4:
+		var life := TimeSkip.life_before(cond)
+		t += TimeSkip.STEP_HOURS
+		cond.update(t)
+		TimeSkip.keep_alive(cond, life, TimeSkip.STEP_HOURS)
+	assert_false(cond.is_dead(), "un moribondo non muore in un salto di 24 ore")
+	assert_true(cond.is_dying(), "resta a terra moribondo")
+	assert_almost(cond.dying_hours_left(t), CombatRules.DYING_HOURS, 0.01, "con le stesse ore davanti:")
+	var dead := AgentCondition.new()
+	dead.cause_of_death = CombatRules.CAUSE_KILLED
+	TimeSkip.keep_alive(dead, TimeSkip.life_before(dead), 1.0)
+	assert_true(dead.is_dead(), "chi era già morto resta morto")
+
+
 func test_sleeping_through_a_skip_restores_energy() -> void:
 	var player := AgentState.create(AgentState.PLAYER_ID)
 	player.needs = NeedRules.player_needs()
