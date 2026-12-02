@@ -277,7 +277,10 @@ CONTENUTI = {
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
-	"municipio": {}, "negozio": {}, "caserma": {}, "ambulatorio": {}, "casa_maestra": {}, "baita_margaro": {},
+	"municipio": {}, "negozio": {}, "ambulatorio": {}, "casa_maestra": {},
+	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
+	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
+	"baita_margaro": {"credenza": ["canna", "canna", "canna", "cime_canapa"]},
 	"osteria": {
 		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
 	},
