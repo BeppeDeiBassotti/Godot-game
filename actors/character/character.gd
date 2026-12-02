@@ -336,9 +336,9 @@ func _base_speed() -> float:
 
 
 ## Quanto le sostanze prese lo fanno andare più svelto o più piano (1 = sobrio):
-## cocaina ×2, metanfetamina ×3, canapa ×0,5 (SubstanceRules, scheda 16).
+## cocaina ×2, metanfetamina ×3, canapa ×0,5, l'astinenza un po' meno (SubstanceRules, scheda 16).
 func substance_speed() -> float:
-	if agent == null or agent.condition.effects.is_empty():
+	if agent == null or (agent.condition.effects.is_empty() and agent.condition.dependence.is_empty()):
 		return 1.0
 	return SubstanceRules.speed_factor(agent.condition, game_hour())
 

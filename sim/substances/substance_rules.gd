@@ -99,6 +99,7 @@ static func take(condition: AgentCondition, item_id: StringName, now: float) -> 
 	var doses := maxi(int(d.get("doses", 1)), 1)
 	for i in doses:
 		condition.add_effect(StringName(d["effect"]), now, 0.0, float(d["hours"]), float(d.get("damage", 0.0)) / doses, item_id)
+		Dependence.on_dose(condition, StringName(d["effect"]), now)
 	return true
 
 
@@ -119,9 +120,9 @@ static func has(condition: AgentCondition, effect: StringName, now: float) -> bo
 
 ## Quanto va veloce rispetto al normale (1 = sobrio).
 static func speed_factor(condition: AgentCondition, now: float) -> float:
-	if condition == null or condition.effects.is_empty():
+	if condition == null or (condition.effects.is_empty() and condition.dependence.is_empty()):
 		return 1.0
-	var f := 1.0
+	var f := Dependence.speed_factor(condition, now)  # l'astinenza rallenta
 	for effect: StringName in EFFECTS:
 		if has(condition, effect, now):
 			f *= float(EFFECTS[effect]["speed"])
@@ -143,6 +144,23 @@ static func garbles_talk(condition: AgentCondition, now: float) -> bool:
 	return has(condition, METH, now)
 
 
+## Quanto si apre di più chi ha bevuto o fumato canapa (punti di intesa col giocatore,
+## LineGrammar.rapport): un bicchiere offerto fa parlare. Al momento dell'ultimo aggiornamento.
+const LOOSE_PER_DRINK := 6.0
+const LOOSE_CANNABIS := 8.0
+const LOOSE_MAX := 25.0
+
+
+static func loose_tongue(condition: AgentCondition) -> float:
+	if condition == null or condition.effects.is_empty():
+		return 0.0
+	var now := condition.last_update()
+	var v := doses_of(condition, ALCOHOL, now) * LOOSE_PER_DRINK
+	if has(condition, CANNABIS, now):
+		v += LOOSE_CANNABIS
+	return minf(v, LOOSE_MAX)
+
+
 ## Cosa vede da fuori chi lo guarda.
 static func signs(condition: AgentCondition, now: float) -> Sign:
 	if condition == null or condition.effects.is_empty():
@@ -162,9 +180,13 @@ static func signs(condition: AgentCondition, now: float) -> Sign:
 
 
 ## Fa passare `hours` ore di gioco sui bisogni di `agent`: la canapa mette fame,
-## la cocaina e la metanfetamina tengono svegli. Chiamata dopo NeedRules.step().
+## la cocaina e la metanfetamina tengono svegli; poi la dipendenza (Dependence.step).
+## Per il giocatore la chiama WorldState dopo NeedRules.step(), per gli abitanti NpcMind.tick().
 static func step(agent: AgentState, hours: float, now: float) -> void:
-	if agent == null or agent.condition == null or hours <= 0.0 or agent.condition.effects.is_empty():
+	if agent == null or agent.condition == null or hours <= 0.0:
+		return
+	Dependence.step(agent, hours, now)
+	if agent.condition.effects.is_empty():
 		return
 	for effect: StringName in EFFECTS:
 		if not has(agent.condition, effect, now):
@@ -185,4 +207,7 @@ static func describe(condition: AgentCondition, now: float) -> String:
 			parts.append("%s%s" % [effect, " ×%d" % n if n > 1 else ""])
 	if inverts_look(condition, now):
 		parts.append("visuale rovesciata")
+	var dep := Dependence.describe(condition, now)
+	if dep != "":
+		parts.append("dipendenza: " + dep)
 	return ", ".join(parts)

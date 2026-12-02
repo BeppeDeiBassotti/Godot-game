@@ -64,22 +64,24 @@ Le abitudini stanno in `tools/build_npcs.gd`, che è del thread "Popolare il pae
 
 Un abitante nuovo, `.tres` come gli altri (scheda 14), dopo l'appuntato.
 
-- **Chi è**: sui trent'anni, magro, sempre in movimento, vestiti sporchi. Nome da decidere con l'utente (proposta: **Dario detto "Scheggia"**).
+- **Chi è**: sui trent'anni, magro, sempre in movimento, vestiti sporchi. Nome: **Dario detto "Scheggia"** (proposta, l'utente ha risposto sì alle domande del 02/12).
 - **Dove vive**: per strada. Dorme sulla panchina della fermata o sotto la tettoia della chiesa; niente casa, niente chiave, un sacco a pelo. Serve che "dormire" accetti un luogo pubblico con un tag (`riparo`).
 - **Voce**: parla male e strambo, frasi spezzate, salta di palo in frasca, ripete le parole, ride da solo, chiama tutti "capo". Si scrive in `tools/build_voices.gd` come gli altri.
 - **Carattere**: impulsività alta, moralità bassa, fiducia bassa; `likes` con tutte le sostanze (complice di chiunque).
 - **Cosa fa**: si fa di metanfetamina (e di quello che trova), chiede spiccioli, vende roba al giocatore (cocaina, metanfetamina, canne) a prezzi che cambiano col suo umore, ruba per dispetto (`NpcTheft` c'è già).
 - **Come lo vede il paese**: stima di partenza bassa da quasi tutti; Don Livio prova a salvarlo (un obiettivo che nasce da solo, come "andare a trovare chi sta male"); l'appuntato lo tiene d'occhio (e forse ci compra).
 
-## 4. Dopo (da decidere)
+## 4. Dipendenza, offrire, esagerare (S4, fatto)
 
-Domande aperte all'utente, non bloccano niente:
-- **Dipendenza**: un bisogno nuovo che cala (come la fame) per chi prende spesso la stessa cosa? Oggi gli effetti passano e basta.
-- **Offrire** una sostanza a un abitante dal dialogo: proposta "l'abitante decide lui se accettare, secondo il carattere; mai di nascosto".
-- **Abitanti che esagerano da soli**: Ernesto ubriaco che fa una scenata (un evento del regista con la condizione "ubriaco").
-- **Legge** (scheda 15, carabiniere e cella): il tag `droga` è quello che l'appuntato sequestra; verbale, ricordi, notte in cella.
-- **Sbronze degli abitanti visibili**: oggi un abitante che beve rallenta o accelera (la velocità vale per tutti), ma gli altri non se ne accorgono: servirebbe percepire gli altri abitanti (scheda 1).
-- **Dosi in un oggetto solo** (un pacchetto da venti, una busta di trinciato da più pipate): oggi ogni oggetto si consuma intero.
+L'utente ha detto sì a tutte e tre (02/12/2026).
+
+**Dipendenza** (`sim/substances/dependence.gd`, `Dependence`). Ogni sostanza ha il suo contatore 0..100 in `AgentCondition.dependence` (con l'ora dell'ultima dose in `last_dose`, tutto salvato). Ogni dose lo alza (`PER_DOSE`: metanfetamina 25, cocaina 14, tabacco 10, alcol 6, canapa 4); senza la sostanza in corpo scende di `DECAY_PER_HOUR` (6 al giorno). Da `HOOKED` (30) in su, dopo `CRAVE_AFTER` ore dall'ultima dose (tabacco 3, metanfetamina 6, cocaina 8, alcol e canapa 12) cresce la **voglia** (0..1, in `CRAVE_RAMP_HOURS`); da `WITHDRAWAL_AT` c'è l'**astinenza** (`WITHDRAWAL`): cocaina ×0,85, metanfetamina ×0,75, alcol ×0,92; sonno che cala; salute che scende per alcol e metanfetamina ma mai sotto `FLOOR_HEALTH` (20). Il giocatore vede "Ti serve una sigaretta." e i bordi scuri che tremano; gli abitanti perdono umore e scelgono più volentieri l'azione che dà la sostanza (`Dependence.pull()` in `NpcAction.score()`). In F3: "sostanze: … dipendenza: alcol 42 (voglia 0,6)".
+
+**Offrire** (`sim/substances/offer_talk.gd`, `OfferTalk`, riga `DialogueOption.Kind.OFFER` "Offri: …", al massimo due sostanze, una volta al giorno per abitante). Accetta se `appeal()` (quanto attira la sostanza + gusti + dipendenza + impulsività − moralità + stima per il giocatore) ± un po' di caso supera `ACCEPT_AT`: l'oggetto passa a lui (`Inventory.transfer`), lo prende davanti a te, ricordo `shared_substance` (buono) e un po' d'affetto. Chi rifiuta la droga (canapa, cocaina, metanfetamina) con moralità da 55 in su si offende: ricordo `offered_drugs`. A un bambino è sempre no, chiude il discorso, sospetto alto e ricordo `offered_drugs` pesantissimo che gira. Chi ha bevuto o fumato **si apre di più**: `SubstanceRules.loose_tongue()` entra in `LineGrammar.rapport()` (6 punti a dose d'alcol, 8 con la canapa, al massimo 25). Situazioni `offerta_si`, `offerta_no`, `offerta_indignato`, `offerta_bambino`.
+
+**Esagerare** (`sim/substances/substance_habits.gd`, `SubstanceHabits`). Un abitante che prende una sostanza con un'azione (`NpcAction.start()` → `consume()`) ne prende una seconda, se ce l'ha, con probabilità da impulsività e dipendenza meno moralità. Da ubriaco o strafatto, una volta al giorno al massimo (`act_up()`, da `WorldState._check_act_up()`): se lì c'è qualcuno che stima sotto `MindMemory.GRUDGE` gli fa una **scenata** (`SocialIntentions.outburst()`), altrimenti **canta** (`sbronza_canto`) o **sproloquia** (`strafatto_sproloquio`); chi c'era se lo ricorda (`seen_high` sull'abitante) e lo racconta.
+
+Ancora da fare: la mira che trema in astinenza da alcol; il medico che aiuta a smettere (con le cure della 0.7); il tossico che parte con la dipendenza alta (nel suo `.tres`, campo da aggiungere a `NpcDefinition` o un dono iniziale).
 
 ## 5. Pezzi
 
@@ -88,4 +90,5 @@ Domande aperte all'utente, non bloccano niente:
 | S1 | Regole, effetti, oggetti, sguardo degli abitanti, dialogo storpiato, animazione | thread delle droghe | questa PR |
 | S2 | Abitudini di Ernesto, Ottavio, Giulia; Tóni e appuntato | thread dei nuovi abitanti | dopo S1, dentro N3–N8 |
 | S3 | Il tossico | thread dei nuovi abitanti | ultimo della 0.7 |
-| S4 | Dipendenza, offrire, scenate, sequestro | da decidere | dopo la 0.7 |
+| S4 | Dipendenza, offrire, abitanti che esagerano | thread delle droghe | in PR #139 |
+| S5 | Sequestro, verbale e cella | con la scheda 15 | dopo la 0.7 |

@@ -379,6 +379,7 @@ func _process(delta: float) -> void:
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
 		_check_high(minds[npc_id])
+		_check_act_up(minds[npc_id])
 		_check_stolen_items(minds[npc_id])
 		combat.check_dead_animals(minds[npc_id])
 	combat.watch_the_fallen(delta)
@@ -433,6 +434,27 @@ func _check_high(mind: NpcMind) -> void:
 		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, SubstanceSight.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 	armed_seen.emit(mind.npc_id, seen["situation"], {})
+
+
+## Un abitante ubriaco o strafatto combina qualcosa (SubstanceHabits.act_up): la scenata
+## a chi gli sta antipatico, o canta e sproloquia; chi c'era se lo ricorda e lo racconta.
+func _check_act_up(mind: NpcMind) -> void:
+	if mind.agent.condition.effects.is_empty():
+		return
+	var ctx := make_context()
+	var done := SubstanceHabits.act_up(mind, ctx)
+	if done.is_empty():
+		return
+	var witnesses: Array[StringName] = done["witnesses"]
+	if done["kind"] == &"scenata":
+		var other: NpcMind = minds.get(done["with"])
+		if other != null:
+			SocialIntentions.outburst(mind, other, ctx.total_hours())
+	else:
+		armed_seen.emit(mind.npc_id, done["situation"], {})
+	if not witnesses.is_empty():
+		var fact := RumorBus.make_fact(mind.npc_id, SubstanceSight.VERB, &"", npc_places.get(mind.npc_id, &""), SubstanceHabits.WITNESS_WEIGHT)
+		RumorBus.report(fact, witnesses)
 
 
 ## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.

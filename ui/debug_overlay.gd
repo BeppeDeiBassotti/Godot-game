@@ -152,3 +152,6 @@ func _nature(lines: PackedStringArray, player: Character) -> void:
 			eff.append(String(e))
 		lines.append("  salute %.0f%s%s" % [cond.health, (" · " + ", ".join(eff)) if not eff.is_empty() else "",
 			" · qualcosa in incubazione" if cond.incubating(GameClock.time.total_hours) else ""])
+		var drugs := SubstanceRules.describe(cond, GameClock.time.total_hours)
+		if drugs != "":
+			lines.append("  sostanze: " + drugs)

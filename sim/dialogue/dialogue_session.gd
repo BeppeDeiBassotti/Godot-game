@@ -232,6 +232,7 @@ func options() -> Array[DialogueOption]:
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
+			out.append_array(OfferTalk.root_options(self))
 			var listed := 0
 			for t in available_topics():
 				if listed >= MAX_TOPICS:
@@ -513,6 +514,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = TradeTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.NAME_SAY, DialogueOption.Kind.NAME_NICKNAME, DialogueOption.Kind.NAME_REFUSE, DialogueOption.Kind.NAME_OFFER:
 			npc_line = NameTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.OFFER:
+			npc_line = OfferTalk.choose(self, o, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.

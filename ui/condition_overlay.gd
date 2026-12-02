@@ -60,6 +60,7 @@ var _dead_left := -1.0
 var _was_down := false
 var _t := 0.0
 var _inverted_told := false
+var _craving_told: StringName = &""
 
 
 func _ready() -> void:
@@ -111,6 +112,16 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("drunk", drunk)
 	_mat.set_shader_parameter("wired", wired)
 	_mat.set_shader_parameter("wasted", wasted)
+	# la voglia e l'astinenza (Dependence): un avviso, poi buio ai bordi e tremolio
+	var want := Dependence.strongest(cond, now)
+	var craving: float = want["craving"]
+	if craving >= 0.3 and want["effect"] != _craving_told:
+		_say("Ti serve %s." % Dependence.WANT_TEXT.get(want["effect"], "qualcosa"))
+	_craving_told = want["effect"] if craving >= 0.3 else &""
+	if craving >= Dependence.WITHDRAWAL_AT:
+		dark = maxf(dark, 0.35 * craving)
+		wasted = maxf(wasted, 0.25 * craving)
+		_mat.set_shader_parameter("wasted", wasted)
 	if SubstanceRules.inverts_look(cond, now) and not _inverted_told:
 		_say("Il mondo è sottosopra. Anche il collo.")
 	_inverted_told = SubstanceRules.inverts_look(cond, now)

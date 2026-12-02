@@ -125,7 +125,8 @@ static func rapport(mind: NpcMind) -> float:
 	var r: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
 	if r == null:
 		return 0.0
-	return r.trust + mind.regard_for(AgentState.PLAYER_ID) * 0.5 - r.suspicion * 0.5
+	# chi ha bevuto o fumato si apre di più (SubstanceRules.loose_tongue, scheda 16)
+	return r.trust + mind.regard_for(AgentState.PLAYER_ID) * 0.5 - r.suspicion * 0.5 + SubstanceRules.loose_tongue(mind.agent.condition)
 
 
 ## Sceglie una variante per ogni [[a|b|c]].

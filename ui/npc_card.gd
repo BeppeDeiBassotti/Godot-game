@@ -86,6 +86,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			cond.stamina,
 			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
 			Assault.FIGHT_AT, Assault.FLEE_BELOW])
+	var drugs := SubstanceRules.describe(cond, cond.last_update())
+	if drugs != "":
+		lines.append("  sostanze: " + drugs)
 
 
 ## Una riga per gli altri NPC.

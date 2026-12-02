@@ -216,5 +216,166 @@ func test_villager_drinking_grappa_gets_drunk() -> void:
 	assert_eq(SubstanceRules.doses_of(ernesto.agent.condition, SubstanceRules.ALCOHOL, _now() + 0.1), 2)
 
 
+
+# --- Dipendenza, offrire, esagerare (S4) ------------------------------------
+
+func test_dependence_grows_and_craving_comes() -> void:
+	var c := AgentCondition.new()
+	c.update(0.0)
+	SubstanceRules.take(c, &"metanfetamina", 0.0)
+	assert_false(Dependence.is_hooked(c, SubstanceRules.METH), "una volta sola non basta")
+	SubstanceRules.take(c, &"metanfetamina", 1.0)
+	assert_true(Dependence.is_hooked(c, SubstanceRules.METH))
+	assert_eq(Dependence.craving(c, SubstanceRules.METH, 2.0), 0.0, "finché ce l'ha in corpo, niente voglia")
+	var later := 4.0 + Dependence.CRAVE_AFTER[SubstanceRules.METH] + Dependence.CRAVE_RAMP_HOURS
+	assert_true(Dependence.craving(c, SubstanceRules.METH, later) > Dependence.WITHDRAWAL_AT)
+	assert_true(Dependence.in_withdrawal(c, later))
+	assert_almost(SubstanceRules.speed_factor(c, later), 0.75, 0.001, "il crollo")
+
+
+func test_withdrawal_hurts_but_does_not_kill() -> void:
+	var agent := AgentState.create(&"altro")
+	agent.needs = NeedRules.player_needs()
+	var c := agent.condition
+	c.update(0.0)
+	for i in 3:
+		SubstanceRules.take(c, &"metanfetamina", 0.0)
+	c.health = 30.0
+	for h in range(10, 40):
+		SubstanceRules.step(agent, 1.0, float(h))
+	assert_almost(c.health, Dependence.FLOOR_HEALTH, 0.01)
+	assert_false(c.is_dead())
+
+
+func test_dependence_fades_without_the_substance() -> void:
+	var agent := AgentState.create(&"altro")
+	SubstanceRules.take(agent.condition, &"sigaretta", 0.0)
+	SubstanceRules.take(agent.condition, &"sigaretta", 0.5)
+	SubstanceRules.take(agent.condition, &"sigaretta", 1.0)
+	var before := Dependence.level(agent.condition, SubstanceRules.NICOTINE)
+	assert_almost(before, 30.0)
+	SubstanceRules.step(agent, 24.0, 30.0)
+	assert_true(Dependence.level(agent.condition, SubstanceRules.NICOTINE) < before - 5.0)
+
+
+func test_dependence_is_saved() -> void:
+	SubstanceRules.take(player.condition, &"cocaina", 1.0)
+	var back := AgentCondition.from_dict(JSON.parse_string(JSON.stringify(SaveCodec.plain(player.condition.to_dict()))))
+	assert_almost(Dependence.level(back, SubstanceRules.COCAINE), 14.0)
+	assert_almost(float(back.last_dose[SubstanceRules.COCAINE]), 1.0)
+
+
+func test_craving_villager_prefers_the_habit() -> void:
+	var c := AgentCondition.new()
+	for i in 4:
+		SubstanceRules.take(c, &"sigaretta", 0.0)
+	assert_eq(Dependence.pull(c, &"sigaretta", 0.2), 1.0)
+	assert_true(Dependence.pull(c, &"sigaretta", 10.0) > 2.0)
+	assert_eq(Dependence.pull(c, &"pane", 10.0), 1.0)
+
+
+func test_impulsive_villager_overdoes() -> void:
+	var ernesto := _mind("ernesto")
+	ernesto.personality.impulsivity = 100.0
+	ernesto.personality.morality = 0.0
+	var calm := _mind("ernesto")
+	calm.personality.impulsivity = 0.0
+	calm.personality.morality = 100.0
+	assert_true(SubstanceHabits.overdo_chance(ernesto, &"grappa") > SubstanceHabits.overdo_chance(calm, &"grappa") + 0.3)
+	for i in 3:
+		Inventory.transfer(ctx.items.create(ItemDefinition.find(&"grappa"), &"ernesto"), null, ernesto.agent.inventory, &"ernesto", 0.0)
+	var took := 0
+	for i in 2:
+		took += SubstanceHabits.consume(ernesto, &"grappa", ctx)
+	assert_eq(ernesto.agent.inventory.count(&"grappa"), 3 - (took - 2), "ogni dose in più è una bottiglia presa")
+
+
+func test_drunk_villager_makes_a_scene_once_a_day() -> void:
+	var rosa := _mind("rosa")
+	var giulia := _mind("giulia")
+	rosa.relationship_with(&"giulia").affection = -60.0
+	rosa.personality.impulsivity = 100.0
+	for i in 2:
+		SubstanceRules.take(rosa.agent.condition, &"grappa", _now())
+	var done := {}
+	for i in 200:
+		done = SubstanceHabits.act_up(rosa, ctx)
+		if not done.is_empty():
+			break
+	assert_eq(done.get("kind"), &"scenata")
+	assert_eq(done.get("with"), &"giulia")
+	assert_true(SubstanceHabits.act_up(rosa, ctx).is_empty(), "una volta al giorno")
+	assert_true(giulia != null)
+
+
+func test_drunk_villager_sings_when_nobody_is_hated() -> void:
+	var rosa := _mind("rosa")
+	rosa.personality.impulsivity = 100.0
+	for i in 2:
+		SubstanceRules.take(rosa.agent.condition, &"grappa", _now())
+	var done := {}
+	for i in 200:
+		done = SubstanceHabits.act_up(rosa, ctx)
+		if not done.is_empty():
+			break
+	assert_eq(done.get("kind"), &"spettacolo")
+	assert_eq(done.get("situation"), &"sbronza_canto")
+
+
+func _offer(m: NpcMind, item_id: StringName) -> DialogueSession:
+	var item := ctx.items.create(ItemDefinition.find(item_id), ME)
+	Inventory.transfer(item, null, player.inventory, ME, 0.0)
+	var s := DialogueSession.start(m, ctx, [m.phrase_book, BASE], MENU, ctx.rng, {})
+	var row: DialogueOption = null
+	for o in s.options():
+		if o.kind == DialogueOption.Kind.OFFER and o.item == item:
+			row = o
+	assert_not_null(row, "manca la riga Offri")
+	if row != null:
+		s.choose_option(row, ctx, ctx.rng)
+	return s
+
+
+func test_who_likes_it_accepts_and_drinks() -> void:
+	var ernesto := _mind("ernesto")
+	ernesto.personality.likes.append(SubstanceRules.ALCOHOL)
+	ernesto.agent.condition.update(_now())
+	var s := _offer(ernesto, &"grappa")
+	assert_eq(player.inventory.count(&"grappa"), 0, "la grappa è passata a lui")
+	assert_eq(SubstanceRules.doses_of(ernesto.agent.condition, SubstanceRules.ALCOHOL, _now() + 0.1), 2)
+	assert_true(s.take_facts().any(func(m: Memory) -> bool: return m.verb == &"shared_substance" and m.emotional_weight > 0.0))
+	var again := DialogueSession.start(ernesto, ctx, [ernesto.phrase_book, BASE], MENU, ctx.rng, {})
+	assert_false(again.options().any(func(o: DialogueOption) -> bool: return o.kind == DialogueOption.Kind.OFFER), "una volta al giorno")
+
+
+func test_moral_villager_is_offended_by_hard_drugs() -> void:
+	var livio := _mind("don_livio")
+	livio.personality.morality = 90.0
+	livio.agent.condition.update(_now())
+	var s := _offer(livio, &"metanfetamina")
+	assert_eq(player.inventory.count(&"metanfetamina"), 1, "non l'ha presa")
+	assert_true(s.take_facts().any(func(m: Memory) -> bool: return m.verb == &"offered_drugs" and m.emotional_weight < -15.0))
+
+
+func test_children_always_refuse_and_it_is_a_scandal() -> void:
+	var kid := _mind("rosa")
+	kid.age = 10
+	kid.personality.likes.append(SubstanceRules.NICOTINE)
+	kid.agent.condition.update(_now())
+	var s := _offer(kid, &"sigaretta")
+	assert_true(s.over)
+	assert_eq(player.inventory.count(&"sigaretta"), 1)
+	assert_true(s.take_facts().any(func(m: Memory) -> bool: return m.verb == &"offered_drugs" and m.emotional_weight <= OfferTalk.CHILD_WEIGHT))
+
+
+func test_a_drink_loosens_the_tongue() -> void:
+	var rosa := _mind("rosa")
+	rosa.relationship_with(ME)
+	rosa.agent.condition.update(_now())
+	var sober := LineGrammar.rapport(rosa)
+	SubstanceRules.take(rosa.agent.condition, &"grappa", _now())
+	rosa.agent.condition.update(_now() + 0.1)
+	assert_almost(LineGrammar.rapport(rosa) - sober, 2 * SubstanceRules.LOOSE_PER_DRINK, 0.5)
+
 func assert_ne_text(actual: String, unexpected: String) -> void:
 	assert_true(actual != unexpected, "atteso diverso da \"%s\"" % unexpected)
