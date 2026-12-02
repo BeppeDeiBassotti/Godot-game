@@ -42,6 +42,12 @@ const ACCUSE := &"accusa"
 const SWEAR := &"parolaccia"
 const FLIRT := &"flirt"
 const OFF_TOPIC := &"fuori_tema"
+# Commercio (TradeTalk). Per ora li riconoscono solo le parole chiave: il mini-modello
+# non li conosce ancora (ModelReader non li sovrascrive, vedi TRADE).
+const BUY := &"compra"
+const SELL := &"vende"
+const OFFER := &"offerta"
+const TRADE: Array[StringName] = [BUY, SELL, OFFER]
 
 ## Atto -> mossa di Challenge.
 const MOVES := {
