@@ -69,7 +69,7 @@ func passing(player: Character) -> void:
 	if said.is_empty():
 		return
 	var situation: StringName = said["situation"]
-	_npc.say_line(_npc.line_for(situation, PassingTalk.LINES[situation]))
+	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, PassingTalk.LINES[situation]), said["values"]))
 	hush(2.0)
 
 

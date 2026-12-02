@@ -111,6 +111,8 @@ var trade_view: int = -1
 var bartering := false
 var trade_closed := false
 var stock: Array[Inventory] = []
+## La domanda sul nome del giocatore che aspetta risposta (NameTalk.ASK o CLEAR), o &"".
+var name_question: StringName = &""
 ## Il giocatore (soldi e tasche), da ctx.player.
 var player_agent: AgentState
 var _just_lied := false
@@ -140,9 +142,16 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		s.player_inventory = ctx.player.inventory
 		s.player_agent = ctx.player
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
+	# i nomi del giocatore sentiti in giro tornano? (PlayerNames)
+	PlayerNames.notice(p_mind, ctx.total_hours())
 	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
 	s.busy = opening[1] == &"occupato"
+	# chi sa come si chiama il giocatore lo saluta per nome (NameTalk)
+	if opening[1] == &"saluto":
+		var by_name := NameTalk.greet(s, ctx, rng)
+		if by_name != "":
+			s.npc_line = by_name
 	s.remember(&"talked_to", 0.0)
 	if not s.busy:
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
@@ -160,8 +169,16 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 			var intro := Acquaintance.introduce(s, ctx, rng) if armed == "" else ""
 			if intro != "":
 				s.npc_line = "%s %s" % [s.npc_line, intro]
-			var in_mind := IntentTalk.opening(s, ctx, rng)
-			if in_mind == "":
+				# si è presentato: adesso tocca al giocatore dire come si chiama (NameTalk)
+				if s.knowledge.has_met(p_mind.npc_id):
+					s.npc_line = "%s %s" % [s.npc_line, NameTalk.ask(s, ctx, rng)]
+			elif armed == "":
+				# ha scoperto che in giro il giocatore usa un altro nome: prima di tutto, quello
+				var doubt := NameTalk.opening(s, ctx, rng)
+				if doubt != "":
+					s.npc_line = "%s %s" % [s.npc_line, doubt]
+			var in_mind := IntentTalk.opening(s, ctx, rng) if s.name_question == &"" else ""
+			if in_mind == "" and s.name_question == &"":
 				in_mind = WorldTalk.opening(s, ctx, rng)
 			if in_mind != "":
 				s.npc_line = "%s %s" % [s.npc_line, in_mind]
@@ -199,6 +216,8 @@ func options() -> Array[DialogueOption]:
 		return out
 	if not challenge.is_empty():
 		return ChallengeTalk.options(self)
+	if name_question != &"":
+		return NameTalk.options(self)
 	if TradeTalk.active(self):
 		return TradeTalk.options(self).slice(0, MAX_ROWS)
 	match view:
@@ -232,6 +251,7 @@ func options() -> Array[DialogueOption]:
 			out = out.slice(0, MAX_ROWS - closing.size())
 			out.append_array(closing)
 		View.CHAT:
+			out.append_array(NameTalk.chat_options(self))
 			out.append_array(GoalTalk.chat_options(self))
 			for c in available_choices():
 				if not c.ends_dialogue:
@@ -363,12 +383,12 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 ## una mano (IntentTalk), oppure gli ha appena fatto un prezzo ("per lei, 5 €") e si
 ## può rispondere con una cifra (TradeTalk).
 func is_asked() -> bool:
-	return not challenge.is_empty() or awaits_yes_or_no() or deal != null
+	return not challenge.is_empty() or awaits_yes_or_no() or deal != null or name_question != &""
 
 
 ## La domanda aperta vuole un sì o un no (invito, richiesta di una mano).
 func awaits_yes_or_no() -> bool:
-	return challenge.is_empty() and deal == null and (pending_invite >= 0.0 or pending_ask != &"")
+	return challenge.is_empty() and deal == null and name_question == &"" and (pending_invite >= 0.0 or pending_ask != &"")
 
 
 ## Si può rispondere scrivendo? Solo quando l'abitante ha fatto una domanda precisa
@@ -389,7 +409,11 @@ func say_text(text: String, ctx: WorldContext, rng: RandomNumberGenerator) -> bo
 	_just_lied = false
 	if not challenge.is_empty():
 		npc_line = ChallengeTalk.answer_text(self, text, ctx, rng)
+	elif name_question != &"" and NameTalk.is_answer(self, text):
+		npc_line = NameTalk.answer_text(self, text, ctx, rng)
 	else:
+		# una domanda invece del nome: la domanda sul nome cade (si potrà dire dopo)
+		name_question = &""
 		last_claim = ChallengeTalk.read(self, text)
 		npc_line = FreeTalk.say(self, last_claim, ctx, rng)
 		view = View.ROOT
@@ -482,6 +506,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = ChallengeTalk.answer(self, o, ctx, rng)
 		DialogueOption.Kind.TRADE:
 			npc_line = TradeTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.NAME_SAY, DialogueOption.Kind.NAME_NICKNAME, DialogueOption.Kind.NAME_REFUSE, DialogueOption.Kind.NAME_OFFER:
+			npc_line = NameTalk.choose(self, o, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
@@ -751,6 +777,9 @@ func _expose(t: DialogueTopic, level: int) -> void:
 
 func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
 	last_situation = situation
+	# ogni battuta al giocatore può chiamarlo per nome: {tuo_nome} (NameTalk, PlayerNames)
+	if not extra.has("tuo_nome"):
+		extra = extra.merged({"tuo_nome": mind.player_alias.name if mind.player_alias.name != "" else "forestiero"})
 	var text := PlayerTalk.say(books, situation, mind, ctx, rng, &"", extra)
 	if text != "":
 		return text

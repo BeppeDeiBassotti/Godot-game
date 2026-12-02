@@ -28,7 +28,11 @@ const LINES := {
 	&"passa_corsa": "Dove <<corre|corri>>, che non c'è fretta?",
 	&"passa_accovacciato": "E <<Lei|tu>> cosa <<fa|fai>> lì piegato?",
 	&"passa_notte": "A quest'ora in giro?",
+	&"passa_saluto_nome": "<<Buongiorno|Ciao>>, {tuo_nome}.",
+	&"passa_amico_nome": "Oh, {tuo_nome}!",
 }
+## Il saluto per nome di chi sa come si chiama il giocatore (PlayerNames).
+const BY_NAME := {&"passa_saluto": &"passa_saluto_nome", &"passa_amico": &"passa_amico_nome"}
 
 
 ## Vero se è passato abbastanza dall'ultima battuta (controllo che non costa niente,
@@ -62,7 +66,11 @@ static func remark(mind: NpcMind, ctx: WorldContext, doing: StringName = &"") ->
 		return {}
 	if situation == &"passa_accovacciato":
 		mind.relationship_with(AgentState.PLAYER_ID).add_suspicion(SNEAK_SUSPICION)
-	return {"situation": situation, "values": {Challenge.LISTENER: Challenge.LISTENER_PLAYER}}
+	var values := {Challenge.LISTENER: Challenge.LISTENER_PLAYER}
+	if BY_NAME.has(situation) and mind.player_alias.trusts_name():
+		situation = BY_NAME[situation]
+		values["tuo_nome"] = mind.player_alias.name
+	return {"situation": situation, "values": values}
 
 
 ## Quale battuta, dalla più urgente: quello che fa di strano, il rancore, il saluto.

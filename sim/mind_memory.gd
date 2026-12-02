@@ -21,6 +21,7 @@ const JUDGED := {
 	&"reads_mail": 0.8, &"sells": 0.6, &"night_at_mine": 0.5, &"hides": 0.4,
 	&"debts": 0.3, &"talks_to_goat": 0.2,
 	&"traded_with": 0.5, &"lowballed": 0.6,
+	&"two_names": 0.6, &"gave_false_name": 0.8,
 }
 ## Punti di stima per punto di peso emotivo di un ricordo ancora vivissimo.
 const REGARD_PER_WEIGHT := 0.4

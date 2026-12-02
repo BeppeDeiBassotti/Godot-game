@@ -41,6 +41,10 @@ enum Kind {
 	PRESS,          ## dice una cosa del tipo `act` (PhraseActs: FlirtTalk, PressTalk)
 	TRADE,          ## comprare, vendere, barattare, contrattare: operazione `trade_op` (TradeTalk)
 	CHALLENGE,      ## l'NPC chiede conto di una cosa d'altri che hai addosso: rispondi `move` (ChallengeTalk)
+	NAME_SAY,       ## "Mi chiamo `spoken_name`." (NameTalk)
+	NAME_NICKNAME,  ## "È un soprannome." quando ti chiede conto dei nomi diversi (NameTalk)
+	NAME_REFUSE,    ## non dice il nome, o non spiega perché ne usa due (NameTalk)
+	NAME_OFFER,     ## "Non mi sono presentato: mi chiamo…": apre la domanda del nome (NameTalk)
 }
 
 var kind: Kind
@@ -65,6 +69,8 @@ var trade_op: StringName = &""
 var amount: int = -1
 ## I particolari della risposta (dove, quando, chi), per le righe CHALLENGE che li hanno.
 var claim: Claim
+## Il nome che il giocatore dice, per le righe NAME_SAY.
+var spoken_name: String = ""
 
 
 static func make(p_kind: Kind, p_label: String) -> DialogueOption:
@@ -79,4 +85,5 @@ func npc_answers() -> bool:
 	return kind in [Kind.CHOICE, Kind.TOPIC, Kind.PERSON, Kind.TELL, Kind.INVENT, Kind.ASK_ENTER,
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
-		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.TRADE]
+		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.TRADE,
+		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER]

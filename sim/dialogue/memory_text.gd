@@ -80,10 +80,14 @@ const VERBS := {
 	&"blew_up": "{s} ha fatto saltare qualcosa: un botto da far tremare i vetri{luogo}",
 	&"hurt_animal": "{s} ha ferito una bestia di {o}{luogo}",
 	&"killed_animal": "{s} ha ammazzato una bestia di {o}{luogo}",
+	&"introduced_as": "{s} dice di chiamarsi {o}",
+	&"two_names": "{s} gira con più di un nome: {o}",
+	&"gave_false_name": "{s} ha dato un nome falso a {o}",
 }
 
 
-## `names`: id -> nome da mostrare (gli NPC). Il giocatore è sempre "il forestiero".
+## `names`: id -> nome da mostrare (gli NPC). Il giocatore è "il forestiero", a meno che
+## `names` non dica come lo chiama chi racconta (PlayerNames.names_for).
 static func describe(m: Memory, names: Dictionary) -> String:
 	var template: String = VERBS.get(m.verb, "{s} e {o}: qualcosa è successo{luogo}")
 	var place := "" if m.place == &"" else " (%s)" % pretty(m.place)
@@ -96,7 +100,7 @@ static func describe(m: Memory, names: Dictionary) -> String:
 
 static func name_of(id: StringName, names: Dictionary) -> String:
 	if id == AgentState.PLAYER_ID:
-		return "il forestiero"
+		return String(names[id]) if names.has(id) else "il forestiero"
 	if names.has(id):
 		return String(names[id])
 	return pretty(id)
