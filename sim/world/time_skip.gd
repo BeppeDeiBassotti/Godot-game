@@ -12,7 +12,10 @@ extends RefCounted
 ##   (un salto non fa male e non uccide: scelta dell'utente, 02/12/2026);
 ## - se salta il tempo sdraiato sul materasso (Esc mentre dorme) il giocatore dorme
 ##   per tutto il salto e il sonno risale (stessa regola del materasso, NeedRules.step);
-##   in piedi tutti i bisogni calano (regola concordata con l'utente, 02/12/2026).
+##   in piedi tutti i bisogni calano (regola concordata con l'utente, 02/12/2026);
+## - durante un salto non muore nessuno e nessuno si fa male (scelta dell'utente,
+##   02/12/2026: è uno strumento da sviluppatore): l'orologio di chi è moribondo si
+##   ferma, la salute non scende, fame, sete, veleni o sostanze non uccidono (keep_alive).
 
 ## Ampiezza di un passo della simulazione fuori scena (ore di gioco).
 const STEP_HOURS := 0.25
@@ -79,13 +82,34 @@ static func step_player(agent: AgentState, hours: float, doing: NpcAction, now: 
 	if agent.needs.is_empty():
 		agent.needs = NeedRules.player_needs()
 	var before := need_values(agent)
-	var health := agent.condition.health
+	var life := life_before(agent.condition)
 	var accidents := agent.accidents
 	NeedRules.step(agent, hours, doing)
 	SubstanceRules.step(agent, hours, now)
+	agent.condition.update(now)  # i veleni scorrono, ma keep_alive non li lascia uccidere
 	protect_player(agent, before)
-	agent.condition.health = maxf(agent.condition.health, health)
+	keep_alive(agent.condition, life, hours)
 	agent.accidents = accidents
+
+
+## Com'era la vita di qualcuno prima di un passo del salto, da passare a keep_alive().
+static func life_before(cond: AgentCondition) -> Dictionary:
+	return {"health": cond.health, "dying_since": cond.dying_since, "dead": cond.is_dead()}
+
+
+## Dopo un passo di `hours` ore: chi era vivo resta vivo, con la salute di prima o più,
+## e se era moribondo il suo tempo non è passato (dying_since va avanti con il salto).
+## Chi era già morto prima del salto resta morto.
+static func keep_alive(cond: AgentCondition, before: Dictionary, hours: float) -> void:
+	if bool(before.get("dead", false)):
+		return
+	if cond.is_dead():
+		cond.cause_of_death = &""
+		cond.killed_by = &""
+	cond.health = maxf(cond.health, float(before.get("health", cond.health)))
+	var dying_since := float(before.get("dying_since", -1.0))
+	if dying_since >= 0.0:
+		cond.dying_since = dying_since + hours
 
 
 ## I valori dei bisogni del giocatore (id -> valore), da passare a protect_player().
