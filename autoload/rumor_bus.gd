@@ -55,6 +55,8 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 	var row := SocialIntentions.meet(a, b, GameClock.time.total_hours, said).has(Intention.TELL_OFF)
 	if not row:
 		told = RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours)
+		# il forestiero è la novità del paese: come si chiama passa di bocca in bocca
+		told.append_array(PlayerNames.gossip(a, b, WorldState.rng, GameClock.time.total_hours))
 	# quello che si sono detti davvero diventa un copione che si legge e si origlia
 	lines_spoken.emit(Chatter.script(a, b, said, told, WorldState.make_context(), _names()))
 	if row:

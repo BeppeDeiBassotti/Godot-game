@@ -68,6 +68,8 @@ const OTHERS := {
 	"intento_corte": ["ora"],
 	# presentarsi (Acquaintance)
 	"presentazione": ["nome"], "presentazione_no": [], "scritto_non_conosci": [], "scritto_si_o_no": [],
+	# il nome del giocatore (NameTalk ha la sua tabella; qui il passaggio e le chiacchiere)
+	"passa_saluto_nome": ["tuo_nome"], "passa_amico_nome": ["tuo_nome"], "tra_nome_diverso": ["chi", "nome", "sentito"],
 }
 
 
@@ -82,6 +84,12 @@ func _allowed() -> Dictionary:
 			for m in re.search_all(String(table[key])):
 				names.append(m.get_string(1))
 			out[String(key)] = names
+	# nel dialogo {tuo_nome} arriva sempre (DialogueSession.say_or), {saluto} lo mette NameTalk
+	for key: Variant in NameTalk.LINES:
+		var names: Array = ["tuo_nome", "saluto"]
+		for m in re.search_all(String(NameTalk.LINES[key])):
+			names.append(m.get_string(1))
+		out[String(key)] = names
 	return out
 
 
@@ -134,7 +142,8 @@ func test_rendered_lines_are_clean() -> void:
 	var rng := seeded_rng()
 	var values := {}
 	for s: String in ["saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
-			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome"]:
+			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome",
+			"tuo_nome", "sentito"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)

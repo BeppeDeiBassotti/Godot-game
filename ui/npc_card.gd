@@ -55,6 +55,7 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  cambiato: %s%s" % [changed, "" if mind.drift.history.is_empty() else "  [%s]" % mind.drift.history[-1]])
 	lines.append("  pensa: " + thought(mind))
 	lines.append("  faccia: " + FaceRules.describe(mind))
+	lines.append("  ti chiama: %s" % PlayerNames.describe(mind))
 	if mind.voice != null:
 		lines.append("  voce: ti dà del %s (intesa %.0f) · %s" % ["tu" if LineGrammar.uses_tu(mind) else "Lei", LineGrammar.rapport(mind), mind.voice.notes.get_slice(".", 0)])
 	if mind.reaction != null:

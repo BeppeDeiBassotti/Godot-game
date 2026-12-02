@@ -21,6 +21,9 @@ var people: Dictionary = {}
 ## Vero = conosce già tutti (i test, e i salvataggi di prima). La partita vera
 ## comincia con false: WorldState.
 var knows_everyone: bool = true
+## Il nome che il giocatore ha detto a ognuno presentandosi: id dell'abitante -> nome
+## (PlayerNames, NameTalk). Serve al taccuino e alle righe "Mi chiamo…" già usate.
+var aliases: Dictionary = {}
 
 
 func knows(fact_id: StringName) -> bool:
@@ -58,6 +61,8 @@ func hear(m: Memory) -> void:
 	rumors.add(m)
 	# una voce fa anche i nomi: di chi parla, adesso il giocatore ha sentito parlare
 	for id: StringName in [m.subject, m.object]:
+		if id == m.object and PlayerNames.NAME_VERBS.has(m.verb):
+			continue  # l'oggetto è un nome detto dal giocatore, non un abitante
 		if id != &"" and id != AgentState.PLAYER_ID and id != m.heard_from:
 			hear_of(id, m.heard_from, m.game_time)
 
@@ -90,6 +95,16 @@ func meet(id: StringName, hour: float) -> bool:
 	return true
 
 
+## I nomi che il giocatore ha usato presentandosi, senza doppioni, nell'ordine.
+func names_used() -> Array[String]:
+	var out: Array[String] = []
+	for id: StringName in aliases:
+		var name := String(aliases[id])
+		if name != "" and not out.has(name):
+			out.append(name)
+	return out
+
+
 ## Un abitante ha confermato la voce `key` ("è vero che…?", AskAbout): resta scritto
 ## chi l'ha confermata e se l'ha vista con i suoi occhi, e la voce diventa più
 ## credibile quando il giocatore la racconta.
@@ -120,7 +135,7 @@ func to_dict() -> Dictionary:
 	var known := {}
 	for id: StringName in people:
 		known[String(id)] = (people[id] as Dictionary).duplicate()
-	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone}
+	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone, "aliases": SaveCodec.plain(aliases)}
 
 
 static func from_dict(data: Dictionary) -> PlayerKnowledge:
@@ -135,4 +150,7 @@ static func from_dict(data: Dictionary) -> PlayerKnowledge:
 	for k: Variant in known:
 		pk.people[StringName(k)] = (known[k] as Dictionary).duplicate()
 	pk.knows_everyone = bool(data.get("knows_everyone", true))
+	var given: Dictionary = data.get("aliases", {})
+	for k: Variant in given:
+		pk.aliases[StringName(k)] = String(given[k])
 	return pk
