@@ -1295,7 +1295,7 @@ shape = SubResource("forma_finestra_casa_ernesto")
 transform = Transform3D(-0.5736, 0.0000, 0.8192, 0.0000, 1.0000, -0.0000, -0.8192, -0.0000, -0.5736, -15.213, 0.000, 13.509)
 script = ExtResource("31_porta")
 door_id = &"cantina_ernesto"
-open_angle_deg = 100.0
+open_angle_deg = -90.0
 display_name = "Porta della cantina"
 lock_id = &"cantina_ernesto"
 

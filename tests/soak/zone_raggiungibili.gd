@@ -22,7 +22,10 @@ const TRAILS := [2, 3, 4, 5, 6]
 const MINE_PATH_START := Vector3(-26.9, 0.0, -120.0)
 ## Cantina di Ernesto, in coordinate della casa (vedi kit_casa.py, sottoscala()):
 ## davanti alla porta, appena dentro, e chinati accanto alla botola.
-const CELLAR_POINTS := [Vector3(-1.96, 0.0, -2.62), Vector3(-1.96, 0.0, -1.9), Vector3(-1.96, 0.0, -1.25)]
+## Prima si va in cucina (sulla navmesh), poi dritti nel corridoio tra la scala e il muro
+## di fondo, che è troppo stretto per la navmesh ma non per il giocatore.
+const CELLAR_KITCHEN := Vector3(-0.9, 0.0, -1.9)
+const CELLAR_POINTS := [Vector3(-0.9, 0.0, -2.62), Vector3(-1.96, 0.0, -2.62), Vector3(-1.96, 0.0, -1.9), Vector3(-1.96, 0.0, -1.25)]
 ## Ogni quanti fotogrammi senza muoversi prova un rimedio, e quando rinuncia.
 const STALL_FRAMES := 60
 const GIVE_UP_FRAMES := 330
@@ -128,8 +131,8 @@ func _build_targets() -> void:
 			_add(id, [{"to": m.global_position}], m.global_position)
 	# la cantina di Ernesto, fino alla botola (chinati)
 	var house := current_scene.find_child("Case", true, false).get_node(^"casa_ernesto") as Node3D
-	var cellar: Array = [{"to": house.to_global(CELLAR_POINTS[0])}]
-	for p: Vector3 in CELLAR_POINTS.slice(1):
+	var cellar: Array = [{"to": house.to_global(CELLAR_KITCHEN)}]
+	for p: Vector3 in CELLAR_POINTS:
 		cellar.append({"to": house.to_global(p), "direct": true})
 	_add("cantina_ernesto", cellar, house.to_global(CELLAR_POINTS[-1]), true)
 	# la fine di ogni sentiero
@@ -241,6 +244,8 @@ func _next_leg() -> bool:
 	else:
 		# fuori dall'area cotta la navmesh porta al suo bordo, lontano: lì si va dritti
 		var path := _nav_path(here, leg.to)
+		if trace:
+			print("navmesh da %s a %s: %d punti, l'ultimo %s" % [_fmt(here), _fmt(leg.to), path.size(), _fmt(path[path.size() - 1]) if not path.is_empty() else "-"])
 		if not path.is_empty() and path[path.size() - 1].distance_to(leg.to) < 1.5:
 			_points.append_array(path)
 		_points.append(leg.to)
@@ -264,6 +269,7 @@ func _step() -> bool:
 	_frames += 1
 	_release()
 	if _points.is_empty() or _i >= _points.size():
+		_crouch = target.crouch and _crouch  # a ogni tappa si torna in piedi, se si può
 		if not _next_leg():
 			return _finish(target)
 		if _points.is_empty():
@@ -297,16 +303,15 @@ func _step() -> bool:
 		_side = 0
 	else:
 		_stall += 1
-	if _stall == STALL_FRAMES and target.crouch:
-		_crouch = true
+	# prima ci si scansa a destra e a sinistra (uno spigolo preso in pieno), poi ci si china
+	# (dove serve) e si salta; il lato cambia ogni mezzo secondo finché non si sblocca
+	_side = 0
+	if _stall > STALL_FRAMES * 0.5:
+		_side = 1 if int(_stall / 15.0) % 2 == 0 else -1
+	if _stall == STALL_FRAMES:
+		_crouch = true  # sotto una gronda bassa o un soffitto in pendenza ci si china
 	elif _stall == STALL_FRAMES * 2:
 		_jump = true
-	elif _stall == STALL_FRAMES * 3:
-		_side = 1
-	elif _stall == STALL_FRAMES * 4:
-		_side = -1
-	elif _stall == STALL_FRAMES * 4 + 30:
-		_side = 0
 	if _stall > GIVE_UP_FRAMES or _frames > _limit:
 		var why := "fermo" if _stall > GIVE_UP_FRAMES else "troppo lento"
 		_fail(target, "%s a %s, a %.1f m dal punto %d di %d (sbatte contro %s)" % [why, _fmt(_player.global_position), flat.length(), _i + 1, _points.size(), _last_hit])
