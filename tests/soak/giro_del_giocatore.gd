@@ -45,6 +45,9 @@ var _wait := 0
 var _round := 0
 
 
+var _door_left_open := NodePath()
+
+
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("giri="):
@@ -91,6 +94,7 @@ func _physics_process(_delta: float) -> bool:
 		6:
 			_load()
 		7:
+			_check_loaded()
 			_wait = 30
 		8:
 			_talk_round(0, false)
@@ -322,6 +326,20 @@ func _find(under: Node, type_name: String) -> Node:
 
 func _save() -> void:
 	paused = false
+	# ogni porta ha il suo nome nel salvataggio: due uguali si scambierebbero lo stato
+	var seen: Dictionary = {}
+	for door in root.get_tree().get_nodes_in_group(&"porte"):
+		if door.has_method(&"state_id"):
+			if seen.has(door.state_id()):
+				_problem("due porte con lo stesso nome nel salvataggio: %s" % door.state_id())
+			seen[door.state_id()] = true
+	# una porta lasciata aperta deve ritrovarsi aperta dopo il caricamento
+	for door in root.get_tree().get_nodes_in_group(&"porte"):
+		if door.has_method(&"state_id") and not door.is_open() and not door.is_locked() and not door.sealed:
+			door.open()
+			if door.is_open():
+				_door_left_open = door.get_path()
+				break
 	var saves := root.get_node(^"SaveSystem")
 	if not saves.save_game("giro_di_prova"):
 		_problem("il salvataggio non riesce")
@@ -331,6 +349,15 @@ func _load() -> void:
 	var saves := root.get_node(^"SaveSystem")
 	saves.load_game("giro_di_prova")
 	_wait = 20
+
+
+func _check_loaded() -> void:
+	if _door_left_open.is_empty():
+		_problem("nessuna porta da lasciare aperta per la prova del salvataggio")
+		return
+	var door: Node = root.get_node_or_null(_door_left_open)
+	if door == null or not door.is_open():
+		_problem("la porta %s era aperta al salvataggio e dopo il caricamento è chiusa" % _door_left_open)
 
 
 func _report() -> void:

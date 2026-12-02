@@ -11,6 +11,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Revisione dopo la 0.6
 - Dialoghi, frasi rotte sistemate: maiuscola dopo il punto ("Madonna santa! Quella pistola!"), il genere segue l'oggetto ("quella fotografia è mia", "quel coltello: lo metta via"), "Sto bevendo" invece di "Sto bere" e "Ho da fare: messa del mattino" per gli impegni, orari tondi ("alle 19:05", non "19:01"), dei funghi si dice il nome comune ("quel porcino"), i nomi propri restano maiuscoli ("fotografia di Ginevra"), nessuno annuncia più che "ha a letto" (PR #123).
 - Lei e tu: chi dà del tu (Rosa, Giulia, Ottavio, ed Ernesto quando prende confidenza) lo fa anche negli argomenti, nei motivi di un rancore ("mi hai insultato") e nelle battute di ripiego; anche le tue domande seguono il registro (PR #123).
+- Salvataggi completati: dopo un caricamento le **porte** restano aperte o chiuse come le avevi lasciate, la **stufa** accesa resta accesa, e ogni arma tiene i **colpi nel caricatore** che aveva (prima si riempiva da sola). I colpi adesso stanno nell'arma, non nelle mani: se la posi e la riprendi, o la passi a un altro, sono gli stessi (PR #124).
 - Strumenti: **giro di prova del giocatore** in CI. Sulla scena vera parla con tutti a caso, usa i mobili, apre contenitori e finestre, salva e ricarica, e si ferma se trova una battuta rotta o un errore (PR #123).
 
 ### Documentazione
