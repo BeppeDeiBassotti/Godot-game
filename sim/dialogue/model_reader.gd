@@ -22,8 +22,8 @@ func _init(p_model: PhraseModel = null) -> void:
 
 func read(text: String, lexicon: PhraseReader.Lexicon) -> Claim:
 	var c := super.read(text, lexicon)
-	if model == null or not model.is_ready():
-		return c
+	if model == null or not model.is_ready() or PhraseActs.TRADE.has(c.act):
+		return c  # comprare e vendere il modello non li conosce ancora: valgono le parole chiave
 	var res := model.classify(for_model(text, lexicon))
 	var act: StringName = res["act"]
 	var sure: float = res["confidence"]

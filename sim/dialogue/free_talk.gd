@@ -40,6 +40,8 @@ static func say(s: DialogueSession, claim: Claim, ctx: WorldContext, rng: Random
 	# ha fatto una domanda da sì o no: finché non risponde non si parla d'altro
 	if s.awaits_yes_or_no() and claim.act != PhraseActs.YES and claim.act != PhraseActs.NO:
 		return _say(s, &"scritto_si_o_no", ctx, rng)
+	if PhraseActs.TRADE.has(claim.act):
+		return TradeTalk.say_text(s, claim, ctx, rng)
 	match claim.act:
 		PhraseActs.THREAT:
 			return PressTalk.threaten(s, ctx, rng)

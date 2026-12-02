@@ -51,6 +51,7 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"told_player": mind.told_player.duplicate(),
 		"seen_clues": mind.seen_clues.duplicate(),
 		"challenged": mind.challenged.duplicate(),
+		"attachments": SaveCodec.plain(mind.attachments),
 	}
 
 
@@ -124,6 +125,11 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	var ch := SaveCodec.by_uid(d.get("challenged", {}))
 	for uid: int in ch:
 		mind.challenged[uid] = int(ch[uid])
+	if d.has("attachments"):
+		mind.attachments.clear()
+		var att: Dictionary = d["attachments"]
+		for item_id: Variant in att:
+			mind.attachments[StringName(item_id)] = float(att[item_id])
 	# Si riparte senza azione: al prossimo tick sceglie da capo.
 	mind.current = null
 	mind.current_target = &""

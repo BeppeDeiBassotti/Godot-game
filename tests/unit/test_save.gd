@@ -70,6 +70,12 @@ func test_minds_round_trip_after_three_days() -> void:
 	ernesto.stolen_items[42] = {"hour": 30.0, "item": &"mela", "suspect": &"player"}
 	ernesto.challenged[7] = 2
 	ernesto.topic_state(&"miniera")["level"] = 2
+	ernesto.agent.money = 87
+	ernesto.attachments[&"coltello"] = 0.8
+	var amore := ernesto.relationship_with(&"rosa")
+	amore.attraction = 42.0
+	amore.chemistry = 0.66
+	ernesto.recent_tics.assign(["neh", "mah"])
 	var saved := {}
 	for id in IDS:
 		saved[id] = _through_json(MindSave.to_dict(minds[id]))
@@ -83,6 +89,11 @@ func test_minds_round_trip_after_three_days() -> void:
 			assert_eq(fresh.stolen_items[42]["suspect"], &"player")
 			assert_eq(int(fresh.challenged[7]), 2)
 			assert_eq(fresh.memory.memories.size(), ernesto.memory.memories.size())
+			assert_eq(fresh.agent.money, 87, "i soldi dell'abitante tornano")
+			assert_almost(float(fresh.attachments[&"coltello"]), 0.8)
+			assert_almost(fresh.relationship_with(&"rosa").attraction, 42.0)
+			assert_almost(fresh.relationship_with(&"rosa").chemistry, 0.66)
+			assert_eq(fresh.recent_tics, ["neh", "mah"] as Array[String])
 
 
 func test_loaded_mind_keeps_living() -> void:
@@ -135,6 +146,7 @@ func test_player_needs_of_04_round_trip() -> void:
 		values[id] = v
 		v += 17.0
 	a.accidents = 2
+	a.money = 23
 	var saved := _through_json(a.to_dict())
 	var b := AgentState.create(AgentState.PLAYER_ID)
 	b.needs = NeedRules.player_needs()
@@ -143,8 +155,23 @@ func test_player_needs_of_04_round_trip() -> void:
 	for id: StringName in values:
 		assert_almost(b.needs[id].value, float(values[id]))
 	assert_eq(b.accidents, 2)
+	assert_eq(b.money, 23, "i soldi in tasca (0.5) tornano")
 	assert_true(b.needs.has(&"bagno"), "il bagno c'è")
 	assert_true(_same(b.to_dict(), saved))
+
+
+## Il forestiero: chi ha conosciuto di persona e di chi ha solo sentito parlare.
+func test_player_knowledge_people_round_trip() -> void:
+	var pk := PlayerKnowledge.new()
+	pk.knows_everyone = false
+	pk.meet(&"rosa", 8.0)
+	pk.hear_of(&"ottavio", &"rosa", 9.5)
+	var back := PlayerKnowledge.from_dict(_through_json(pk.to_dict()))
+	assert_false(back.knows_everyone)
+	assert_true(back.has_met(&"rosa"))
+	assert_true(back.knows_person(&"ottavio"))
+	assert_false(back.has_met(&"ottavio"))
+	assert_false(back.knows_person(&"giulia"))
 
 
 func test_household_and_relationship_write_enums_by_name() -> void:

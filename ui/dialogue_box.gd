@@ -41,6 +41,7 @@ var _understood := ""
 const CHOICE_FONT_SIZE := 14
 ## Cosa suggerisce il campo di scrittura, secondo la domanda che l'abitante ha fatto.
 const HINT_CHALLENGE := "T: rispondi con parole tue (per esempio: l'ho trovato in piazza ieri sera  ·  me l'ha dato Rosa)"
+const HINT_DEAL := "T: rispondi con parole tue (per esempio: ti do 3 euro  ·  è troppo caro  ·  affare fatto)"
 const HINT_YES_NO := "T: rispondi con parole tue (per esempio: volentieri, ci sarò  ·  stasera non posso)"
 const CHOICES_FADE_SECONDS := 0.15
 
@@ -97,6 +98,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	session.at_door = at_door
 	session.reader = ModelReader.new(PHRASE_MODEL)
 	session.player_inventory = p_player.get(&"inventory") as Inventory
+	session.stock = WorldState.stock_of(mind.npc_id)  # quello che può vendere dai suoi mobili qui
 	_learned_shown = 0
 	_heard_shown = 0
 	_report_facts()
@@ -284,7 +286,7 @@ func _show_choices() -> void:
 	if not _typing:
 		choices_box.modulate.a = 1.0
 		_answer_edit.visible = session.can_type()
-		_answer_edit.placeholder_text = HINT_YES_NO if session.awaits_yes_or_no() else HINT_CHALLENGE
+		_answer_edit.placeholder_text = HINT_YES_NO if session.awaits_yes_or_no() else (HINT_DEAL if session.deal != null and session.challenge.is_empty() else HINT_CHALLENGE)
 		_update_hint()
 
 

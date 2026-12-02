@@ -8,6 +8,9 @@ extends RefCounted
 ## giocatore li avrà uguali (basta riempire `needs`).
 
 signal equipment_changed(slot: StringName, item: ItemInstance)
+## I soldi in tasca sono cambiati (Money.pay()).
+@warning_ignore("unused_signal")
+signal money_changed(amount: int)
 
 ## Id del giocatore: usare sempre questa costante invece di scrivere &"player".
 const PLAYER_ID := &"player"
@@ -50,6 +53,8 @@ var accidents: int = 0
 var condition := AgentCondition.new()
 ## La barra rapida (tasti 1–6): quali oggetti dell'inventario stanno a portata di mano.
 var hotbar: Hotbar
+## Euro in tasca (interi). Si cambiano solo con Money.pay() (sim/economy/money.gd).
+var money: int = 0
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
 var _hands: Dictionary = {SLOT_MAIN: null, SLOT_OFF: null}
 var _last_back: ItemInstance  # per accorgersi quando lo zaino cambia
@@ -202,7 +207,7 @@ func to_dict() -> Dictionary:
 			"personality_axis": String(n.personality_axis), "weight": n.weight}
 	return {"inventory": inventory.to_dict(), "hands": hands, "hotbar": hotbar.to_dict(),
 		"needs": need_rows, "satisfaction": satisfaction, "mood_bonus": mood_bonus,
-		"accidents": accidents, "condition": condition.to_dict()}
+		"accidents": accidents, "money": money, "condition": condition.to_dict()}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -228,6 +233,9 @@ func load_dict(d: Dictionary) -> void:
 	satisfaction = float(d.get("satisfaction", satisfaction))
 	mood_bonus = float(d.get("mood_bonus", 0.0))
 	accidents = int(d.get("accidents", 0))
+	if d.has("money"):
+		money = int(d["money"])
+		money_changed.emit(money)
 	if d.has("condition"):
 		condition = AgentCondition.from_dict(d["condition"])
 	for slot in SLOTS:
