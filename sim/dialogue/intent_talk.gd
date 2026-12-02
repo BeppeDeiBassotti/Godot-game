@@ -9,29 +9,29 @@ extends RefCounted
 
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id).
 const LINES := {
-	&"intento_grazie": "Aspetti, glielo volevo dire: grazie. Non mi scordo che {motivo}.",
-	&"intento_sfuriata": "Proprio lei. Non mi sono scordato che {motivo}, e non mi è andata giù.",
-	&"intento_pace": "Senta. Tra noi è andata storta, ma non mi va di portarmela dietro. Pietra sopra.",
+	&"intento_grazie": "<<Aspetti, glielo|Aspetta, te lo>> volevo dire: grazie. Non mi scordo che {motivo}.",
+	&"intento_sfuriata": "Proprio <<lei|tu>>. Non mi sono scordato che {motivo}, e non mi è andata giù.",
+	&"intento_pace": "<<Senta|Senti>>. Tra noi è andata storta, ma non mi va di portarmela dietro. Pietra sopra.",
 	&"intento_maldicenza": "E un consiglio: occhio a {chi}. Si sa che {voce}.",
-	&"intento_chiede": "Senta, se le capita tra le mani {oggetto}, a me servirebbe proprio.",
-	&"intento_invito": "Stasera verso le {ora} sono all'osteria. Se le va, beviamo un bicchiere.",
+	&"intento_chiede": "<<Senta, se le|Senti, se ti>> capita tra le mani {oggetto}, a me servirebbe proprio.",
+	&"intento_invito": "Stasera verso le {ora} sono all'osteria. Se <<le|ti>> va, beviamo un bicchiere.",
 	&"intento_corte": "<<Senta|Senti>>… stasera verso le {ora} sono all'osteria. Mi farebbe piacere se <<venisse|venissi>>. Ecco, l'ho detto.",
 	&"invito_si": "Bene. L'aspetto.",
 	&"invito_no": "Sarà per un'altra volta.",
-	&"intento_ritrovo": "Lo sa? Stasera c'è la {cosa}, verso le {ora}. Venga anche lei, c'è tutto il paese.",
-	&"intento_sospetto": "Glielo dico in faccia: da quando è sparita {cosa} io penso a lei. Se c'entra, lo vengo a sapere.",
-	&"intento_chiama": "Ehi! Aspetti un momento.",
-	&"promessa_si": "La ringrazio. Ci conto.",
+	&"intento_ritrovo": "<<Lo sa|Lo sai>>? Stasera c'è la {cosa}, verso le {ora}. <<Venga anche lei|Vieni anche tu>>, c'è tutto il paese.",
+	&"intento_sospetto": "<<Glielo|Te lo>> dico in faccia: da quando è sparita {cosa} io penso a <<lei|te>>. Se <<c'entra|c'entri>>, lo vengo a sapere.",
+	&"intento_chiama": "Ehi! <<Aspetti|Aspetta>> un momento.",
+	&"promessa_si": "<<La|Ti>> ringrazio. Ci conto.",
 	&"promessa_no": "Pazienza, mi arrangio.",
 }
 ## Il bene ricevuto, detto in faccia ("non mi scordo che...").
 const GOOD_TURNS := {
-	&"gave": "mi ha portato quello che mi serviva",
-	&"comforted": "mi è stato vicino",
-	&"helped": "mi ha dato una mano",
-	&"kept_company": "è venuto a bere un bicchiere con me",
+	&"gave": "mi <<ha|hai>> portato quello che mi serviva",
+	&"comforted": "mi <<è|sei>> stato vicino",
+	&"helped": "mi <<ha|hai>> dato una mano",
+	&"kept_company": "<<è|sei>> venuto a bere un bicchiere con me",
 }
-const SOMETHING_GOOD := "è stato gentile con me"
+const SOMETHING_GOOD := "<<è|sei>> stato gentile con me"
 ## Stima minima per chiedere una mano al giocatore, e intesa minima per sparlare con lui.
 const ASKS_FROM := 5.0
 const GOSSIPS_FROM := 0.0

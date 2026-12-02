@@ -33,14 +33,14 @@ const WEIGHT_PASSED := -12.0
 ## Situazioni di frasario (facoltative) con la battuta di ripiego.
 ## Segnaposto: {oggetto}, {padrone}, {chi}, {luogo}.
 const LINES := {
-	&"sfida_colto_contraddice": "Un momento. Prima mi ha raccontato un'altra storia. Si metta d'accordo con sé stesso.",
-	&"sfida_colto_versione": "Strano. A {chi} ha raccontato tutta un'altra storia.",
-	&"sfida_colto_io": "Io? Io non le ho dato proprio niente.",
-	&"sfida_colto_casa": "In casa di {padrone}, dice. E lei in casa di {padrone} cosa ci faceva?",
+	&"sfida_colto_contraddice": "Un momento. Prima mi <<ha|hai>> raccontato un'altra storia. <<Si metta|Mettiti>> d'accordo con <<sé|te>> stesso.",
+	&"sfida_colto_versione": "Strano. A {chi} <<ha|hai>> raccontato tutta un'altra storia.",
+	&"sfida_colto_io": "Io? Io non <<le|ti>> ho dato proprio niente.",
+	&"sfida_colto_casa": "In casa di {padrone}, <<dice|dici>>. E <<lei|tu>> in casa di {padrone} cosa ci <<faceva|facevi>>?",
 	&"sfida_colto_cero": "{luogo}? C'ero anch'io, {luogo}, e per terra non c'era proprio niente.",
 	&"sfida_non_ci_credo_su": "{chi}? No. {chi} una cosa così non la fa.",
 	&"sfida_vago": "Non ricorda dove, non ricorda quando. Comodo.",
-	&"sfida_non_capisce": "Non ho capito. Me lo dica chiaro: dove l'ha preso?",
+	&"sfida_non_capisce": "Non ho capito. <<Me lo dica|Dimmelo>> chiaro: dove <<l'ha|l'hai>> pres((o|a))?",
 }
 
 

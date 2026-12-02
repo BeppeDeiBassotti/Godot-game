@@ -54,7 +54,7 @@ func test_apology_for_a_small_wrong_works_once() -> void:
 	var sorry := _option(s, DialogueOption.Kind.APOLOGIZE)
 	assert_not_null(sorry, "c'è un torto: si può chiedere scusa")
 	s.choose_option(sorry, ctx, ctx.rng)
-	assert_eq(s.npc_line, GrudgeTalk.LINES[&"scuse_accettate"])
+	assert_eq(s.npc_line, LineGrammar.register(GrudgeTalk.LINES[&"scuse_accettate"], false))
 	var after := mind.regard_for(AgentState.PLAYER_ID)
 	assert_true(after > before + 5.0 and after < 0.0, "va meglio ma non è tutto a posto: %.1f -> %.1f" % [before, after])
 	assert_true(_option(_start(), DialogueOption.Kind.APOLOGIZE) == null, "per lo stesso torto non ci si scusa due volte")
@@ -66,7 +66,7 @@ func test_apology_for_a_grave_wrong_is_worth_little() -> void:
 	var m := _wrong(&"stole_from", -60.0)
 	var s := _start()
 	s.choose_option(_option(s, DialogueOption.Kind.APOLOGIZE), ctx, ctx.rng)
-	assert_eq(s.npc_line, GrudgeTalk.LINES[&"scuse_fredde"])
+	assert_eq(s.npc_line, LineGrammar.register(GrudgeTalk.LINES[&"scuse_fredde"], false))
 	assert_true(m.salience > 0.6, "un furto non si cancella con due parole: %.2f" % m.salience)
 
 
@@ -87,7 +87,7 @@ func test_a_stranger_is_refused_without_a_grudge_line() -> void:
 	var s := _start()
 	s.view = DialogueSession.View.CHAT
 	s.choose_option(_option(s, DialogueOption.Kind.ASK_FAVOUR), ctx, ctx.rng)
-	assert_eq(s.npc_line, GoalTalk.LINES[&"favore_no"])
+	assert_eq(s.npc_line, LineGrammar.register(GoalTalk.LINES[&"favore_no"], false))
 
 
 func test_the_door_stays_shut_and_he_says_why() -> void:

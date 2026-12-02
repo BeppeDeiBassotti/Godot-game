@@ -755,7 +755,7 @@ func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator
 	if text != "":
 		return text
 	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
-	return LineGrammar.render(fallback, mind, rng, listener, true).format(extra)
+	return LineGrammar.finish(LineGrammar.render(fallback, mind, rng, listener, true), LineGrammar.registered(extra, mind, listener))
 
 
 ## Quello che ha appena detto è una bugia: la faccia lo tradisce per un attimo (ReactionRules).

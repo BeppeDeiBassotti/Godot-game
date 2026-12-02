@@ -4,7 +4,8 @@ extends Resource
 ## Le frasi sono dati (data/dialogue/*.tres): per aggiungerne una non serve codice.
 ##
 ## Segnaposto nel testo: {saluto} (Buongiorno/Buonasera/... secondo l'ora),
-## {npc} (nome dell'NPC), {azione} (cosa sta facendo, in minuscolo).
+## {npc} (nome dell'NPC), {azione} (cosa sta facendo: "bere", "messa del mattino"),
+## {sto} (la frase intera: "sto bevendo", "ho da fare: messa del mattino").
 
 ## Situazioni: &"saluto", &"chiacchiera", &"lamentela", &"occupato" e quelle
 ## delle risposte nel dialogo (&"come_va", &"cosa_fai", &"voce", &"niente_voci",

@@ -66,7 +66,7 @@ static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, 
 	if mind.recent_lines.size() > MEMORY_OF_LINES:
 		mind.recent_lines.pop_front()
 	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
-	return fill(LineGrammar.render(line.text, mind, rng, listener, line.npc_id != &""), mind, ctx.hour, extra)
+	return fill(LineGrammar.render(line.text, mind, rng, listener, line.npc_id != &""), mind, ctx.hour, LineGrammar.registered(extra, mind, listener))
 
 
 ## Fa crescere l'affetto verso il giocatore, al massimo una volta ogni
@@ -84,14 +84,61 @@ static func gain_affection(mind: NpcMind, amount: float, now: float) -> bool:
 
 
 static func fill(text: String, mind: NpcMind, hour: float, extra: Dictionary = {}) -> String:
-	var doing := mind.current.display_name.to_lower() if mind.current != null else "niente"
+	var doing := action_name(mind.current.display_name) if mind.current != null else ""
 	var values := {
 		"saluto": mind.voice.greet(greeting_for_hour(hour)) if mind.voice != null else greeting_for_hour(hour),
 		"npc": mind.display_name.get_slice(" ", 0),
-		"azione": doing,
+		"azione": doing if doing != "" else "niente",
+		"sto": doing_clause(doing),
 	}
 	values.merge(extra, true)
-	return text.format(values)
+	return LineGrammar.finish(text, values)
+
+
+## Il nome di un'azione da dire a voce: "Lavorare col portatile (c'è segnale)" ->
+## "lavorare col portatile". I nomi propri dentro restano maiuscoli.
+static func action_name(display_name: String) -> String:
+	var n := display_name.strip_edges()
+	var paren := n.find(" (")
+	if paren > 0:
+		n = n.substr(0, paren)
+	if n.length() > 1:
+		n = n[0].to_lower() + n.substr(1)
+	return n
+
+
+## Gerundi che non seguono la regola.
+const IRREGULAR_GERUNDS := {"fare": "facendo", "far": "facendo", "bere": "bevendo", "dire": "dicendo"}
+
+## La frase "sto ..." per un'azione (segnaposto {sto}): "sto bevendo", "sto mangiando
+## all'osteria", "sto lavandomi"; se il nome non è un verbo ("messa del mattino"),
+## "ho da fare: messa del mattino". Senza azione: "non sto facendo niente".
+static func doing_clause(action: String) -> String:
+	if action == "":
+		return "non sto facendo niente"
+	var first := action.get_slice(" ", 0)
+	var g := gerund(first)
+	if g == "":
+		return "ho da fare: " + action
+	return "sto " + g + action.substr(first.length())
+
+
+## "mangiare" -> "mangiando", "lavarsi" -> "lavandomi"; "" se non è un infinito.
+static func gerund(verb: String) -> String:
+	var v := verb.to_lower()
+	if IRREGULAR_GERUNDS.has(v):
+		return IRREGULAR_GERUNDS[v]
+	if v.length() < 4:
+		return ""
+	if v.ends_with("arsi"):
+		return v.trim_suffix("arsi") + "andomi"
+	if v.ends_with("ersi") or v.ends_with("irsi"):
+		return v.left(v.length() - 4) + "endomi"
+	if v.ends_with("are"):
+		return v.trim_suffix("are") + "ando"
+	if v.ends_with("ere") or v.ends_with("ire"):
+		return v.left(v.length() - 3) + "endo"
+	return ""
 
 
 static func greeting_for_hour(hour: float) -> String:

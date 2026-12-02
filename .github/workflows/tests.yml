@@ -27,3 +27,5 @@ jobs:
         run: tools/ci/prova_movimento.sh ./godot
       - name: Prova del salvataggio (salva, ricarica, stato identico)
         run: tools/ci/prova_salvataggio.sh ./godot
+      - name: Giro di prova del giocatore (dialoghi a caso, mobili, finestre, salva e carica)
+        run: tools/ci/giro_del_giocatore.sh ./godot

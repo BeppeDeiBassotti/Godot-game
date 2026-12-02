@@ -203,7 +203,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pv28t"]
 script = ExtResource("1_jhgod")
 situation = &"occupato"
-text = "Dopo. Sto {azione}."
+text = "Dopo. {sto}."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -253,7 +253,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_vce07"]
 script = ExtResource("1_jhgod")
 situation = &"cosa_fai"
-text = "Sto {azione}. Le bestie non aspettano."
+text = "{sto}. Le bestie non aspettano."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -570,7 +570,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_t4wry"]
 script = ExtResource("1_jhgod")
 situation = &"mondo_arma_freddo"
-text = "{arma}. Bassa. Qui si spara solo ai lupi."
+text = "{arma}. Bass((o|a)). Qui si spara solo ai lupi."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -591,7 +591,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ff6f6"]
 script = ExtResource("1_jhgod")
 situation = &"mondo_impegno_ora"
-text = "Sono a {impegno}. Dopo."
+text = "Ho da fare. {impegno}. Dopo."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1116,14 +1116,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_eno84"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_chiede_mio"
-text = "Quello è mio. {oggetto}. Perché ce l'hai tu?"
+text = "È roba mia. {oggetto}. Perché ce l'hai tu?"
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_me3ic"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_insiste"
-text = "Non hai risposto. Dove l'hai preso?"
+text = "Non hai risposto. Dove l'hai pres((o|a))?"
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1151,7 +1151,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_x6o77"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_crede_mio"
-text = "Trovato. Può darsi. Ma è mio. Ridammelo."
+text = "Trovat((o|a)). Può darsi. Ma è roba mia. Ridammela."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1165,7 +1165,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ihg7h"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_minaccia"
-text = "Mi prendi in giro. È mio. Via. Non finisce qui."
+text = "Mi prendi in giro. È roba mia. Via. Non finisce qui."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1186,7 +1186,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_snndb"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_riporti"
-text = "Riportalo a {padrone}. Lo cerca."
+text = "Riportal((o|a)) a {padrone}. ((Lo|La)) cerca."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1200,21 +1200,21 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cg8ou"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_dico_trovato"
-text = "Trovato. Per terra."
+text = "Trovat((o|a)). Per terra."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_6cq4s"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_dico_dato"
-text = "Me l'ha dato {padrone}."
+text = "Me l'ha dat((o|a)) {padrone}."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_ai5bh"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_dico_mio"
-text = "È mio."
+text = "È ((mio|mia))."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1970,7 +1970,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8mi01"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_non_capisce"
-text = "Eh? Dove l'hai preso?"
+text = "Eh? Dove l'hai pres((o|a))?"
 npc_id = &"ottavio"
 weight = 4.0
 

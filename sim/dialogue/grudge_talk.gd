@@ -14,20 +14,20 @@ const LINES := {
 }
 ## Come l'NPC dice in faccia al giocatore il torto che ricorda ("non mi sono scordato che...").
 const TO_YOUR_FACE := {
-	&"insulted": "mi ha insultato",
-	&"stole_from": "mi ha derubato",
-	&"stole": "ha rubato",
-	&"entered_home": "mi è entrato in casa",
-	&"lied_about": "mi ha mentito",
-	&"forced_lock": "ha forzato una serratura",
-	&"picked_lock": "armeggiava con una serratura",
-	&"climbed_window": "è passato da una finestra",
-	&"missing_item": "mi è sparita della roba e in giro c'era lei",
-	&"asked_about": "fa troppe domande",
-	&"broke_promise": "aveva promesso e non si è visto",
-	&"stood_up": "mi ha fatto aspettare all'osteria per niente",
+	&"insulted": "mi <<ha|hai>> insultato",
+	&"stole_from": "mi <<ha|hai>> derubato",
+	&"stole": "<<ha|hai>> rubato",
+	&"entered_home": "mi <<è|sei>> entrato in casa",
+	&"lied_about": "mi <<ha|hai>> mentito",
+	&"forced_lock": "<<ha|hai>> forzato una serratura",
+	&"picked_lock": "<<armeggiava|armeggiavi>> con una serratura",
+	&"climbed_window": "<<è|sei>> passato da una finestra",
+	&"missing_item": "mi è sparita della roba e in giro <<c'era lei|c'eri tu>>",
+	&"asked_about": "<<fa|fai>> troppe domande",
+	&"broke_promise": "<<aveva promesso e non si è|avevi promesso e non ti sei>> visto",
+	&"stood_up": "mi <<ha|hai>> fatto aspettare all'osteria per niente",
 }
-const SOMETHING := "ha fatto quello che ha fatto"
+const SOMETHING := "<<ha fatto quello che ha|hai fatto quello che hai>> fatto"
 
 
 ## La riga da mettere nell'elenco principale: compare solo se c'è un torto da farsi perdonare.
@@ -51,7 +51,7 @@ static func refusal(s: DialogueSession, situation: StringName, ctx: WorldContext
 	if why == null:
 		return ""
 	var values := {"motivo": TO_YOUR_FACE.get(why.verb, SOMETHING)}
-	return s.say_or(situation, ctx, rng, String(LINES[situation]).format(values), values)
+	return s.say_or(situation, ctx, rng, LINES[situation], values)
 
 
 ## Il torto del giocatore che gli pesa di più adesso, se ce l'ha con lui; altrimenti null.

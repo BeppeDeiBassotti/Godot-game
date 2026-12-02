@@ -16,7 +16,7 @@ affection_delta = 1.0
 [sub_resource type="Resource" id="Resource_o_ginevra_dice"]
 script = ExtResource("1_topic")
 id = &"o_ginevra_dice"
-question = "E cosa le ha detto, ultimamente?"
+question = "E cosa <<le|ti>> ha detto, ultimamente?"
 parent_id = &"o_ginevra"
 answer_surface = "Che il minatore cammina di notte. Verso la miniera. Il giovedì."
 teaches_surface = Array[StringName]([&"ernesto_visto_notte"])
@@ -27,7 +27,7 @@ teaches_half = Array[StringName]([&"rosa_paura_posta"])
 [sub_resource type="Resource" id="Resource_o_miniera"]
 script = ExtResource("1_topic")
 id = &"o_miniera"
-question = "È mai stato dentro la miniera?"
+question = "<<È|Sei>> mai stato dentro la miniera?"
 about = &"miniera"
 secret_id = &"lampada"
 sensitivity = 8.0
@@ -44,13 +44,13 @@ lie_teaches = Array[StringName]([&"ottavio_dice_niente"])
 [sub_resource type="Resource" id="Resource_o_cosa_trovato"]
 script = ExtResource("1_topic")
 id = &"o_cosa_trovato"
-question = "Che cosa ha trovato, in miniera?"
+question = "Che cosa <<ha|hai>> trovato, in miniera?"
 requires_knowledge = Array[StringName]([&"ottavio_trovato_qualcosa"])
 hidden_by_knowledge = Array[StringName]([&"ottavio_lampada"])
 secret_id = &"lampada"
 sensitivity = 10.0
 answer_surface = "Una cosa. Ginevra dice di non parlarne."
-answer_truth = "Una lampada. Con un nome sopra. Moretti. Non lo dica a nessuno, soprattutto non al minatore."
+answer_truth = "Una lampada. Con un nome sopra. Moretti. Non <<lo dica|dirlo>> a nessuno, soprattutto non al minatore."
 min_rapport_truth = 35.0
 teaches_truth = Array[StringName]([&"ottavio_lampada", &"lampada_moretti"])
 

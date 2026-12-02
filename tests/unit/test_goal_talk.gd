@@ -136,13 +136,13 @@ func test_favour_needs_rapport_then_becomes_a_goal_and_is_collected() -> void:
 	var ask := _option(s, DialogueOption.Kind.ASK_FAVOUR)
 	assert_not_null(ask, "tra le chiacchiere si può chiedere il favore")
 	s.choose_option(ask, ctx, ctx.rng)
-	assert_eq(s.npc_line, GoalTalk.LINES[&"favore_no"], "a uno sconosciuto dice di no:")
+	assert_eq(s.npc_line, LineGrammar.register(GoalTalk.LINES[&"favore_no"], false), "a uno sconosciuto dice di no:")
 	assert_true(mind.goals.open_goals().is_empty())
 	_befriend(40.0)
 	s = _start()
 	s.view = DialogueSession.View.CHAT
 	s.choose_option(_option(s, DialogueOption.Kind.ASK_FAVOUR), ctx, ctx.rng)
-	assert_eq(s.npc_line, GoalTalk.LINES[&"favore_si"])
+	assert_eq(s.npc_line, LineGrammar.register(GoalTalk.LINES[&"favore_si"], false))
 	var g := mind.goals.find(&"favore_verdura")
 	assert_not_null(g, "il favore è diventato un suo obiettivo")
 	assert_eq(g.about, AgentState.PLAYER_ID)
@@ -159,7 +159,7 @@ func test_favour_needs_rapport_then_becomes_a_goal_and_is_collected() -> void:
 	var collect := _option(s, DialogueOption.Kind.COLLECT_FAVOUR)
 	assert_not_null(collect, "a favore finito compare la riga per ritirarlo")
 	s.choose_option(collect, ctx, ctx.rng)
-	assert_eq(s.npc_line, GoalTalk.LINES[&"favore_pronto"])
+	assert_eq(s.npc_line, LineGrammar.register(GoalTalk.LINES[&"favore_pronto"], false))
 	assert_eq(bag.count(&"cavolo"), 2, "i cavoli passano al giocatore:")
 	assert_true(_option(_start(), DialogueOption.Kind.COLLECT_FAVOUR) == null, "una volta sola")
 
@@ -171,7 +171,7 @@ func test_failed_favour_is_admitted() -> void:
 	g.state = Goal.State.FAILED
 	var s := _start()
 	s.choose_option(_option(s, DialogueOption.Kind.COLLECT_FAVOUR), ctx, ctx.rng)
-	assert_eq(s.npc_line, GoalTalk.LINES[&"favore_fallito"])
+	assert_eq(s.npc_line, LineGrammar.register(GoalTalk.LINES[&"favore_fallito"], false))
 	assert_true(g.delivered)
 
 
@@ -195,7 +195,7 @@ func test_life_goal_needs_more_rapport_from_the_reserved() -> void:
 	var s := _start()
 	s.view = DialogueSession.View.CHAT
 	s.choose_option(_option(s, DialogueOption.Kind.LIFE_GOAL), ctx, ctx.rng)
-	assert_eq(s.npc_line, GoalTalk.LINES[&"scopo_vita_no"], "a uno sconosciuto non lo dice:")
+	assert_eq(s.npc_line, LineGrammar.register(GoalTalk.LINES[&"scopo_vita_no"], false), "a uno sconosciuto non lo dice:")
 	s.view = DialogueSession.View.CHAT
 	assert_true(_option(s, DialogueOption.Kind.LIFE_GOAL) == null, "e nella stessa chiacchierata non si insiste")
 	_befriend(60.0)
