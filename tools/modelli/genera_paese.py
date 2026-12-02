@@ -57,12 +57,12 @@ BAITA = (-47.0, -22.0, math.pi / 2)
 # Luoghi dentro le case: (place_id, edificio, punto dell'edificio, tag, apertura, chiusura)
 # All'osteria si beve gratis e si fa la spesa (la piccola bottega di Rosa al bancone).
 LUOGHI_CASE = [
-	("osteria", "osteria", "bancone", ["acqua", "spesa", "bagno", "bottega"], 7.0, 24.0),
+	("osteria", "osteria", "bancone", ["acqua", "bagno", "bottega"], 7.0, 24.0),
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
 	# edifici nuovi, ancora vuoti: i tag (bagno, spesa, casa) arrivano con chi ci abita
 	("municipio", "municipio", "dentro", [], 0.0, 24.0),
-	("negozio", "negozio", "dentro", ["bottega"], 0.0, 24.0),
+	("negozio", "negozio", "dentro", ["spesa", "bottega"], 7.5, 19.5),  # la spesa si fa dalla Pina
 	("caserma", "caserma", "dentro", [], 0.0, 24.0),
 	("ambulatorio", "ambulatorio", "dentro", [], 0.0, 24.0),
 	("casa_maestra", "casa_maestra", "dentro", [], 0.0, 24.0),
@@ -72,12 +72,19 @@ LUOGHI_CASE = [
 # Case degli NPC: (proprietario, edificio). Per ognuna: "casa_<id>" al lavello (tag acqua e casa:
 # la fontanella di casa, preferita alle altre fonti) e "letto_<id>" accanto al letto, entrambi
 # del proprietario (owner_id), più una luce che la simulazione accende e spegne (world/house_light.gd).
+def casa_di(owner: str, building: str) -> str:
+	"""Il luogo "casa" di chi abita in `building`: la casa stessa, o casa_<id> sopra una bottega."""
+	return building if building.startswith("casa_") else f"casa_{owner}"
+
+
 CASE_NPC = [
 	("ernesto", "casa_ernesto"),
 	("rosa", "casa_rosa"),
 	("don_livio", "casa_don_livio"),
 	("giulia", "casa_giulia"),
 	("ottavio", "casa_ottavio"),
+	# chi abita sopra la sua bottega: la casa è un luogo a parte (casa_<id>), al lavello di sopra
+	("pina", "negozio"),
 ]
 
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
@@ -242,11 +249,13 @@ SERRATURE = {
 	"casa_ernesto": "casa_ernesto", "casa_rosa": "casa_rosa", "casa_don_livio": "casa_don_livio",
 	"casa_giulia": "casa_giulia", "casa_ottavio": "casa_ottavio", "casa_giocatore": "casa_giocatore",
 	"osteria": "osteria",  # la chiude Rosa quando se ne va (ShopRules); la chiave l'ha lei
+	"negozio": "negozio",  # la chiude la Pina; una chiave ce l'ha lei, l'altra Nino
 }
 # Chi abita in ogni casa (proprietario degli oggetti nei contenitori).
 ABITANTI = {
 	"casa_ernesto": "ernesto", "casa_rosa": "rosa", "casa_don_livio": "don_livio",
 	"casa_giulia": "giulia", "casa_ottavio": "ottavio", "casa_giocatore": "player",
+	"negozio": "pina",  # la bottega e la casa di sopra sono della Pina
 }
 # Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
 PADRONI = {"osteria": "rosa"}
@@ -254,7 +263,7 @@ PADRONI = {"osteria": "rosa"}
 PUBBLICI = {"chiesa", "municipio", "ambulatorio"}
 # Botteghe: aperte solo quando dentro c'è chi ci lavora (NpcDefinition.workplaces), e
 # allora la porta si spalanca da sola; senza di lui chiuse (a chiave, se hanno la
-# serratura). Vedi sim/world/shop_rules.gd. Il negozio resta chiuso finché non arriva Pina.
+# serratura). Vedi sim/world/shop_rules.gd. Apre e chiude con la Pina.
 BOTTEGHE = {"osteria", "negozio"}
 # Insegne sulle facciate: edificio → (testo, grandezza, colore)
 INSEGNE = {
@@ -301,7 +310,15 @@ CONTENUTI = {
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
-	"municipio": {}, "negozio": {}, "ambulatorio": {}, "casa_maestra": {},
+	# la Pina: di sopra la sua roba, nel retro la dispensa del negozio (credenza_2: la merce)
+	"negozio": {
+		"frigo": ["latte", "formaggio", "mela"],
+		"credenza": ["pane", "cipolla"],
+		"comodino": ["barattolo_monete"],
+		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
+			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino"],
+	},
+	"municipio": {}, "ambulatorio": {}, "casa_maestra": {},
 	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
 	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
 	"baita_margaro": {"credenza": ["canna", "canna", "canna", "cime_canapa"]},
@@ -470,9 +487,10 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			# dell'appartamento di sopra e l'archivio del piano terra): il secondo
 			# prende "_2", altrimenti Godot trova due nodi con lo stesso nome
 			used_ids[cid] = used_ids.get(cid, 0) + 1
-			first = used_ids[cid] == 1  # il contenuto di CONTENUTI va solo al primo
+			nth = used_ids[cid]
+			first = nth == 1  # il contenuto di CONTENUTI va solo al primo
 			if not first:
-				cid = f"{cid}_{used_ids[cid]}"
+				cid = f"{cid}_{nth}"
 			path = f"res://world/contenitori/{kind}.tscn"
 			lines = [
 				f'[node name="{cid}" parent="Navigazione/Contenitori" instance=ExtResource("{sc.res(path)}")]',
@@ -483,7 +501,8 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			]
 			if cdef.get("name"):
 				lines.append(f'display_name = "{cdef["name"]}"')
-			items = contents.get(kind, []) if first else []
+			# il secondo dello stesso tipo prende il suo contenuto da "<tipo>_2" (la dispensa del negozio)
+			items = contents.get(kind, []) if first else contents.get(f"{kind}_{nth}", [])
 			if items:
 				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
 			sc.node("\n".join(lines))
@@ -633,8 +652,9 @@ def main() -> None:
 		sc.place(place_id, x, y, z, tags, o, c)
 	for owner, building in CASE_NPC:
 		punti = where[building][3]
+		home = casa_di(owner, building)
 		x, y, z = world(building, punti["acqua"])
-		sc.place(building, x, y, z, ["acqua", "casa", "bagno"], owner=owner)
+		sc.place(home, x, y, z, ["acqua", "casa", "bagno"], owner=owner)
 		x, y, z = world(building, punti["letto"])
 		sc.place(f"letto_{owner}", x, y, z, ["letto"], owner=owner)
 		for other, point in punti.get("letti_extra", {}).items():  # chi abita con lui (scheda 14)
@@ -642,7 +662,7 @@ def main() -> None:
 			sc.place(f"letto_{other}", x, y, z, ["letto"], owner=other)
 		sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
 		x, y, z = world(building, punti["dentro"])
-		sc.house_light(f"Luce_{owner}", building, x, y + 2.2, z)
+		sc.house_light(f"Luce_{owner}", home, x, y + 2.2, z)
 		if "luce_bagno" in punti:
 			x, y, z = world(building, punti["luce_bagno"])
 			sc.night_light(f"LuceBagno_{owner}", x, y, z)

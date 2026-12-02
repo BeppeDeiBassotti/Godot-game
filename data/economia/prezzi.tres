@@ -69,7 +69,9 @@ purses = {
 &"giulia": 120,
 &"ines": 80,
 &"michele": 30,
+&"nino": 15,
 &"ottavio": 80,
+&"pina": 200,
 &"rosa": 150
 }
 player_purse = 25
@@ -84,7 +86,8 @@ action_payees = {
 &"bicchiere": &"rosa",
 &"carte": &"rosa",
 &"osteria": &"rosa",
-&"pranzo_osteria": &"rosa"
+&"pranzo_osteria": &"rosa",
+&"spesa": &"pina"
 }
 wages = {
 &"don_livio": {

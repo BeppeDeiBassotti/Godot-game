@@ -3,7 +3,7 @@ extends TestCase
 ## perfetti e arrivano subito dove la mente vuole andare. Controlla che la
 ## giornata di ognuno sia credibile, dal mattino alla sera.
 
-const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi"]
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino"]
 const STEP := 0.05
 ## Chi dorme nel letto del marito o della moglie (scheda 14).
 const SHARED_BED := {&"ines": &"ernesto", &"gigi": &"rosa"}
