@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
+
 ### Mondo
 - I sei lampioni della piazza fanno luce: si accendono al crepuscolo e si spengono all'alba, con una piccola dissolvenza, e di notte la piazza ha pozze di luce calda (`world/luce_lampione.gd`, generata da `genera_paese.py`) (PR #130).
 

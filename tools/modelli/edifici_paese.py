@@ -248,7 +248,7 @@ def municipio() -> tuple[House, Mesh, Mesh]:
 		width=10.0, depth=8.0, h_ground=3.0, h_upper=2.5, pitch_deg=24, overhang=0.6,
 		ground_mat="pietra_chiara", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
-		floor_mat="pietra_chiara", upper_floor_mat="legno", roof_mat="piode",
+		floor_mat="ceppi", upper_floor_mat="legno", roof_mat="piode",
 		shutter_mat="verde_scuri", frame_mat="pietra_chiara", log_corners=False, quoins=True,
 		balcony=True, balcony_mat="ferro", stair_side=-1, door_s=0.5,
 		windows={"front": 2, "back": 2, "left": 1, "right": 2},
@@ -343,7 +343,7 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 		width=7.0, depth=7.6, h_ground=2.9, h_upper=2.3, pitch_deg=30, overhang=0.7,
 		ground_mat="pietra", upper_mat="legno", gable_mat="legno",
 		inner_mat="intonaco_bianco", upper_inner_mat="legno_chiaro",
-		floor_mat="cotto", upper_floor_mat="legno_chiaro",
+		floor_mat="ceppi", upper_floor_mat="legno_chiaro",
 		shutter_mat="verde_scuri", frame_mat="legno_chiaro", log_corners=True, balcony=False,
 		stair_side=1, door_s=0.36,
 		windows={"front": 2, "back": 1, "left": 0, "right": 0},
@@ -492,7 +492,7 @@ def ambulatorio() -> tuple[House, Mesh, Mesh]:
 		width=7.0, depth=7.6, h_ground=2.8, h_upper=2.3, pitch_deg=30, overhang=0.6,
 		ground_mat="intonaco_ocra", upper_mat="intonaco_ocra", gable_mat="intonaco_ocra",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
-		floor_mat="pietra_chiara", upper_floor_mat="legno", roof_mat="piode",
+		floor_mat="ceppi", upper_floor_mat="legno", roof_mat="piode",
 		shutter_mat="verde_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
 		balcony=False, stair_side=1, door_s=0.4,
 		windows={"front": 1, "back": 1, "left": 2, "right": 0},
@@ -660,7 +660,11 @@ class Baita(House):
 		# travi del tetto a vista e il solaio del fienile sopra metà stanza
 		self.roof()
 		self.chimney()
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		# zoccolo di pietra scura: solo il bordo esterno (se coprisse tutta la pianta nasconderebbe il pavimento)
+		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, -D / 2 + 0.01), "pietra_scura")
+		self.vis.box((-W / 2 - 0.06, 0, D / 2 - 0.01), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (-W / 2 + 0.01, 0.3, D / 2 + 0.06), "pietra_scura")
+		self.vis.box((W / 2 - 0.01, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
 		return self
 
 
