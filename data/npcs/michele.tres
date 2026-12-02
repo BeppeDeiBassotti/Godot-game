@@ -497,7 +497,9 @@ initial_relationships = {
 &"gigi": Vector2(0, 0),
 &"giulia": Vector2(20, 15),
 &"ines": Vector2(70, 65),
+&"nino": Vector2(5, 10),
 &"ottavio": Vector2(30, 30),
+&"pina": Vector2(10, 5),
 &"rosa": Vector2(5, 0)
 }
 phrase_book = SubResource("Resource_u16kl")

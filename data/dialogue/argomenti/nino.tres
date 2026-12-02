@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_n_papa"]
+script = ExtResource("1_topic")
+id = &"n_papa"
+question = "Ce l'hai un papà?"
+answer_surface = "Sì, ma non so chi è. La mamma dice che è lontano. Quanto lontano? Tu lo sai?"
+teaches_surface = Array[StringName]([&"nino_senza_padre"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_n_caramelle"]
+script = ExtResource("1_topic")
+id = &"n_caramelle"
+question = "Chi ti dà le caramelle?"
+about = &"gigi"
+answer_surface = "Gigi! Di nascosto. Dice di non dirlo alla Rosa. Perché?"
+teaches_surface = Array[StringName]([&"gigi_caramelle_nino"])
+answer_half = "Gigi mi guarda come la mamma quando dormo. Me l'ha detto la mamma che lei mi guarda quando dormo."
+min_rapport_half = 25.0
+
+[sub_resource type="Resource" id="Resource_n_michele"]
+script = ExtResource("1_topic")
+id = &"n_michele"
+question = "Conosci Michele?"
+about = &"michele"
+answer_surface = "È il mio amico. Lui non lo sa. Non parla mai."
+answer_half = "Di notte va nel bosco. L'ho visto dalla finestra. Io non ci vado, ho paura. Lui no."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"michele_bosco_notte"])
+
+[sub_resource type="Resource" id="Resource_n_sentito"]
+script = ExtResource("1_topic")
+id = &"n_sentito"
+question = "Hai sentito qualcosa, in giro?"
+answer_surface = "La mamma dice che la Rosa ha la lingua lunga. E che Don Livio compra troppe candele."
+teaches_surface = Array[StringName]([&"livio_candele"])
+answer_half = "E la mamma ha detto alla Rosa che sul quaderno c'è scritto il suo nome. Cosa vuol dire?"
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"pina_quaderno"])
+
+[sub_resource type="Resource" id="Resource_n_cane"]
+script = ExtResource("1_topic")
+id = &"n_cane"
+question = "Ti piace il cane di Ottavio?"
+answer_surface = "Sì! Corre velocissimo. Io quasi. Un giorno lo batto."
+answer_half = "Ottavio dice che il cane sa chi sale sul campanile di notte. Io non ci credo. Però il cane abbaia."
+min_rapport_half = 15.0
+teaches_half = Array[StringName]([&"qualcuno_sale_campanile"])
+affection_delta = 1.0
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_n_papa"), SubResource("Resource_n_caramelle"), SubResource("Resource_n_michele"), SubResource("Resource_n_sentito"), SubResource("Resource_n_cane")])
