@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Natura
+- **Gli uccelli stanno sugli alberi**: prima il cinguettio era un suono attaccato al giocatore e sembrava che gli uccelli ti seguissero dappertutto. Ora cantano da alcuni alberi veri intorno a te, si sentono venire da lì, e se ti avvicini a un albero lo stormo si alza con un frullo d'ali e per un po' su quell'albero non torna. In piazza, lontano dal bosco, quasi non si sentono; nel bosco fitto sì. Di notte dormono (PR #137).
+- **Gli animali si accarezzano**: guarda il gatto, il cane di Ottavio, il maiale di Ernesto, una mucca o una capra e premi E. Si fermano, si girano verso di te, fanno il verso (il gatto le fusa) e sopra la testa leggi cosa fanno ("Il cane di Ottavio scodinzola tutto contento"); dopo una carezza per un'ora non scappano più. Il gatto è diffidente: avvicinati accovacciato. Chi è stato ferito da poco si scansa; cinghiali e lepri non si lasciano toccare (PR #137).
+
 ### Dialoghi
 - **Il tuo nome lo scegli tu, a ognuno**: dopo la presentazione l'abitante ti chiede come ti chiami, scrivi il nome che vuoi (o non lo dici) e da lì ti chiama così, nel dialogo e quando gli passi vicino. Puoi dare a ognuno un nome diverso, ma il paese chiacchiera: chi si ritrova con due nomi se ne accorge, si insospettisce, lo racconta in giro ("Luigi? A me ha detto Marco!") e la volta dopo te ne chiede conto. Confermare, ammettere, "è un soprannome" o "non sono affari tuoi" hanno ognuno il suo seguito, e chi non ti crede parla di te come di "quello che si fa chiamare Marco". Si vede in F3 e nel taccuino, e si salva (PR #135).
 

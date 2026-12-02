@@ -56,6 +56,8 @@ var _last_pos: Dictionary = {}        # Character -> Vector3
 var _purse_watched_at := 0
 var _bell_left := 0
 var _bell_timer := 0.0
+## Gli uccelli posati sugli alberi intorno al giocatore (autoload/audio_birds.gd).
+var _birds := AudioBirds.new()
 var _warned: Dictionary = {}
 var _activity_timers: Dictionary = {}  # Character -> secondi al prossimo suono dell'attività
 var _loops: Array[AudioStreamPlayer3D] = []  # suoni continui attaccati ai nodi
@@ -443,7 +445,9 @@ func _update_ambience(delta: float) -> void:
 	for a: AudioStreamPlayer in _ambience.values():
 		if not a.playing and a.stream != null:
 			a.play()
-	var mix := SoundRules.ambience_mix(GameClock.time.hour())
+	var hour := GameClock.time.hour()
+	_birds.update(self, delta, SoundRules.day_amount(hour))
+	var mix := SoundRules.ambience_mix(hour, _birds.tree_count)
 	for id: StringName in _ambience:
 		var a: AudioStreamPlayer = _ambience[id]
 		var target := AMBIENCE_DB + linear_to_db(maxf(float(mix[id]), 0.001))

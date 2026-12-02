@@ -666,6 +666,49 @@ def fuoco() -> np.ndarray:
 	return make_loop(x, 0.5)
 
 
+def cinguettio() -> np.ndarray:
+	"""Un uccello solo su un albero: una frase breve (gli uccelli stanno sugli alberi, vedi sim/audio/bird_song.gd)."""
+	d = 1.6
+	x = np.zeros(int(d * SR))
+	base = float(rng.uniform(2600, 4300))
+	kind = int(rng.integers(0, 3))
+	at = 0.02
+	if kind == 0:  # serie di cip
+		for k in range(int(rng.integers(3, 7))):
+			place(x, chirp(base, base * 1.25, 0.06) * 0.5, at + k * 0.1)
+	elif kind == 1:  # fischio che scende e risale
+		place(x, chirp(base * 1.2, base * 0.8, 0.22) * 0.45, at)
+		place(x, chirp(base * 0.85, base * 1.15, 0.18) * 0.4, at + 0.3)
+	else:  # trillo
+		for k in range(10):
+			place(x, chirp(base * 1.1, base * 0.95, 0.035) * 0.4, at + k * 0.045)
+	return fade(x)
+
+
+def frullo() -> np.ndarray:
+	"""Uno stormo che si alza da un albero: battiti d'ali fitti che si allontanano, e due cip d'allarme."""
+	d = 1.4
+	x = np.zeros(int(d * SR))
+	for k in range(26):
+		at = k * 0.045 + float(rng.uniform(0.0, 0.02))
+		dd = 0.05
+		gain = (1.0 - at / d) ** 1.5
+		place(x, bandpass(noise(dd), 500, 3500) * env_ad(dd, 0.004, 60) * gain, at)
+	place(x, chirp(4200, 3600, 0.05) * 0.35, 0.05)
+	place(x, chirp(4400, 3800, 0.05) * 0.3, 0.18)
+	return fade(x)
+
+
+def fusa() -> np.ndarray:
+	"""Il gatto che fa le fusa: un ronzio basso che va e viene col respiro."""
+	d = 1.8
+	t = t_axis(d)
+	puls = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 26 * t))
+	breath = 0.6 + 0.4 * np.sin(np.pi * t / (d / 2.0)) ** 2
+	x = lowpass(noise(d), 350) * puls * breath
+	return fade(x, 0.08, 0.2)
+
+
 def main() -> None:
 	os.makedirs(OUT, exist_ok=True)
 	print("Ambiente:")
@@ -746,6 +789,11 @@ def main() -> None:
 	save("russa", russa(), 0.5)
 	save("carta", carta(), 0.4)
 	save("fuoco", fuoco(), 0.5)
+	print("Uccelli sugli alberi e bestie da accarezzare:")
+	for k in range(1, 5):
+		save(f"cinguettio_{k}", cinguettio(), 0.55)
+	save("frullo", frullo(), 0.6)
+	save("fusa", fusa(), 0.5)
 
 
 if __name__ == "__main__":
