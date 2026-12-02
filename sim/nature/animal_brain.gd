@@ -5,6 +5,18 @@ extends RefCounted
 ## Stati: gironzola, fermo, dorme, scappa, segue il padrone, carica, morto.
 
 enum Mode { IDLE, WANDER, SLEEP, FLEE, FOLLOW, CHARGE, DEAD }
+## Com'è andata una carezza: si lascia accarezzare, si scansa (spaventato o ferito da
+## poco), non si lascia proprio toccare (selvatico o morto).
+enum PetResult { ACCEPTS, SHIES, NO }
+
+## Dopo una carezza resta tranquillo per un'ora di gioco: non scappa più da chi gli
+## passa vicino (ma un colpo lo rimette in allarme).
+const CALM_HOURS := 1.0
+const CALM_FLEE := 0.0
+## Chi si avvicina accovacciato, piano, lo spaventa da metà distanza.
+const CROUCH_FLEE := 0.5
+## Ore dopo un colpo in cui non si fa toccare.
+const WARY_HOURS := 6.0
 
 var definition: AnimalDefinition
 var mode: Mode = Mode.IDLE
@@ -22,6 +34,12 @@ var owner_asleep := false
 var owner_wait: Variant = null
 ## Il padrone è lontano: lo raggiunge di corsa.
 var _far := false
+## Chi gli fa paura si sta avvicinando accovacciato (lo scrive il corpo prima di think()).
+var threat_crouching := false
+## Fino a quando (ore di gioco) resta tranquillo dopo una carezza.
+var calm_until := -1.0
+## Ore di gioco dell'ultimo colpo ricevuto.
+var hurt_at := -INF
 ## Oltre questi metri dal padrone corre invece di camminare.
 const CATCH_UP := 12.0
 
@@ -49,12 +67,13 @@ func think(pos: Vector3, threat: Variant, owner_pos: Variant, hour: float, now: 
 			mode = Mode.CHARGE
 			target = threat
 			return mode
-		if def.flee_distance > 0.0 and d < def.flee_distance:
+		var flee := flee_distance_now(now)
+		if flee > 0.0 and d < flee:
 			mode = Mode.FLEE
 			var away := _flat(pos) - _flat(threat)
 			if away.length() < 0.01:
 				away = Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1))
-			target = pos + away.normalized() * def.flee_distance * 1.5
+			target = pos + away.normalized() * maxf(flee, def.flee_distance * 0.5) * 1.5
 			return mode
 	if def.follows_owner and owner_pos != null:
 		return _stay_with_owner(pos, owner_pos, dt, rng)
@@ -117,6 +136,34 @@ func _stay_with_owner(pos: Vector3, owner_pos: Vector3, dt: float, rng: RandomNu
 	return mode
 
 
+## Da quanto vicino scappa adesso: niente dopo una carezza, la metà se ci si avvicina accovacciati.
+func flee_distance_now(now: float) -> float:
+	var d := definition.flee_distance
+	if now < calm_until:
+		d *= CALM_FLEE
+	if threat_crouching:
+		d *= CROUCH_FLEE
+	return d
+
+
+## Si può provare ad accarezzarlo? (Non selvatico e non morto.)
+func can_be_petted() -> bool:
+	return mode != Mode.DEAD and definition.pet_reaction != ""
+
+
+## Qualcuno lo accarezza all'ora `now` (ore di gioco totali). Se si lascia fare, si
+## ferma qualche secondo a godersela (anche se dormiva) e per un'ora resta tranquillo.
+func pet(now: float, rng: RandomNumberGenerator) -> PetResult:
+	if not can_be_petted():
+		return PetResult.NO
+	if mode == Mode.FLEE or mode == Mode.CHARGE or now < hurt_at + WARY_HOURS:
+		return PetResult.SHIES
+	calm_until = now + CALM_HOURS
+	mode = Mode.IDLE
+	_idle_left = rng.randf_range(3.0, 5.0)
+	return PetResult.ACCEPTS
+
+
 func is_sleep_time(hour: float) -> bool:
 	var f := definition.sleep_from
 	var t := definition.sleep_to
@@ -133,6 +180,8 @@ func hurt(damage: float, now: float) -> bool:
 		return true
 	health -= damage
 	angry_until = now + 0.5
+	hurt_at = now
+	calm_until = -1.0
 	if health <= 0.0:
 		mode = Mode.DEAD
 		return true

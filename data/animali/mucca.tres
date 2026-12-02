@@ -15,4 +15,6 @@ wander_radius = 7.0
 sound = &"mucca"
 sleep_from = 21
 sleep_to = 5
+pet_name = "la mucca"
+pet_reaction = "ti annusa la mano"
 loot = {"carne_cruda": 8}
