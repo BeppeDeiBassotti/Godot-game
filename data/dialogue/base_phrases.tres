@@ -240,7 +240,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_5k4v7"]
 script = ExtResource("1_0pdjw")
 situation = &"chiacchiera"
-text = "Adesso sono qui a {azione}. Ma due parole si fanno."
+text = "Adesso {sto}. Ma due parole si fanno."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -618,7 +618,7 @@ weight = 1.0
 [sub_resource type="Resource" id="Resource_ouyt7"]
 script = ExtResource("1_0pdjw")
 situation = &"occupato"
-text = "Adesso no, sono qui a {azione}."
+text = "Adesso no, {sto}."
 npc_id = &""
 action_id = &""
 need_id = &""
@@ -697,12 +697,12 @@ min_satisfaction = 40.0
 [sub_resource type="Resource" id="Resource_dlg4"]
 script = ExtResource("1_0pdjw")
 situation = &"cosa_fai"
-text = "Non <<vede|vedi>>? Sto {azione}."
+text = "Non <<vede|vedi>>? {sto}."
 
 [sub_resource type="Resource" id="Resource_dlg5"]
 script = ExtResource("1_0pdjw")
 situation = &"cosa_fai"
-text = "Eh, sto {azione}. Qualcuno lo deve pur fare."
+text = "Eh, {sto}. Qualcuno lo deve pur fare."
 min_satisfaction = 40.0
 
 [sub_resource type="Resource" id="Resource_dlg6"]

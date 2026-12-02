@@ -55,22 +55,22 @@ const WEIGHT_BACK := 8.0
 ## Situazioni di frasario (facoltative) con la battuta di ripiego. Chi chiede: sfida_*;
 ## chi risponde, quando è un abitante: sfida_dico_*. Segnaposto: {oggetto}, {padrone}.
 const LINES := {
-	&"sfida_chiede": "Un momento: {oggetto} è di {padrone}. Come mai ce l'ha lei?",
-	&"sfida_chiede_mio": "Fermo lì: {oggetto} è roba mia. Come mai ce l'ha lei?",
-	&"sfida_insiste": "Non ho capito la risposta. Gliel'ho chiesto con le buone: dove l'ha preso?",
+	&"sfida_chiede": "Un momento: {oggetto} è di {padrone}. Come mai ce <<l'ha lei|l'hai tu>>?",
+	&"sfida_chiede_mio": "Fermo lì: {oggetto} è roba mia. Come mai ce <<l'ha lei|l'hai tu>>?",
+	&"sfida_insiste": "Non ho capito la risposta. <<Gliel'ho|Te l'ho>> chiesto con le buone: dove <<l'ha|l'hai>> pres((o|a))?",
 	&"sfida_indaga": "Ah sì? E dove, di preciso? Quando?",
 	&"sfida_lascia": "Va bene, va bene. Non ho detto niente.",
 	&"sfida_crede": "Ah, ecco. Allora niente.",
-	&"sfida_crede_mio": "Trovato, dice. Può darsi. Comunque è mio: me lo ridà?",
+	&"sfida_crede_mio": "Trovat((o|a)), <<dice|dici>>. Può darsi. Comunque è ((mio|mia)): me ((lo|la)) <<ridà|ridai>>?",
 	&"sfida_non_crede": "Mah. Sarà.",
-	&"sfida_minaccia": "Lei mi prende in giro. Quella è roba mia: fuori dai piedi, e non finisce qui.",
-	&"sfida_al_padrone": "Come vuole. Vorrà dire che lo chiedo a {padrone}.",
+	&"sfida_minaccia": "<<Lei mi prende|Mi prendi>> in giro. Quella è roba mia: fuori dai piedi, e non finisce qui.",
+	&"sfida_al_padrone": "Come <<vuole|vuoi>>. Vorrà dire che lo chiedo a {padrone}.",
 	&"sfida_restituito": "Ecco. Così va meglio.",
-	&"sfida_riporti": "Bravo. Glielo riporti, che lo starà cercando.",
+	&"sfida_riporti": "Bravo. <<Riporti|Riporta>> tutto a {padrone}, che ((lo|la)) starà cercando.",
 	&"sfida_dico_rifiuto": "Non sono affari tuoi.",
-	&"sfida_dico_trovato": "L'ho trovato per terra.",
-	&"sfida_dico_dato": "Me l'ha dato {padrone}.",
-	&"sfida_dico_mio": "È mio, da sempre.",
+	&"sfida_dico_trovato": "L'ho trovat((o|a)) per terra.",
+	&"sfida_dico_dato": "Me l'ha dat((o|a)) {padrone}.",
+	&"sfida_dico_mio": "È ((mio|mia)), da sempre.",
 	&"sfida_dico_rendo": "Hai ragione. Tieni.",
 }
 const SAYS := {

@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 
 const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]
 ## Segnaposto che PlayerTalk.fill riempie sempre nel dialogo.
-const ALWAYS := ["saluto", "npc", "azione"]
+const ALWAYS := ["saluto", "npc", "azione", "sto"]
 ## Situazioni del frasario comune e quelle senza tabella LINES, con i loro segnaposto.
 const OTHERS := {
 	"saluto": [], "chiacchiera": [], "lamentela": [], "occupato": [], "come_va": [], "cosa_fai": [],
@@ -133,15 +133,15 @@ func test_markers_are_balanced() -> void:
 func test_rendered_lines_are_clean() -> void:
 	var rng := seeded_rng()
 	var values := {}
-	for s: String in ["saluto", "npc", "azione", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
+	for s: String in ["saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
 			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)
 		for l in mind.voice.book.lines:
 			for listener: StringName in [LineGrammar.PLAYER, &"rosa"]:
-				var out := LineGrammar.render(l.text, mind, rng, listener).format(values)
-				assert_false(out.contains("<<") or out.contains(">>") or out.contains("[[") or out.contains("{"), "%s: %s" % [id, out])
+				var out := LineGrammar.finish(LineGrammar.render(l.text, mind, rng, listener), values)
+				assert_false(out.contains("<<") or out.contains(">>") or out.contains("[[") or out.contains("{") or out.contains("((") or out.contains("))"), "%s: %s" % [id, out])
 				var plain := out.replace("...", "…")
 				assert_false(plain.contains("  ") or plain.contains(",,") or plain.contains(".,") or plain.contains(" .") or plain.contains("?.") or plain.contains("!."), "%s: punteggiatura: %s" % [id, out])
 

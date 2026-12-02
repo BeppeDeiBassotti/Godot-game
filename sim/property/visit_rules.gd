@@ -44,7 +44,7 @@ const LINES := {
 	&"porta_rifiuta": "Non è il momento. Arrivederci.",
 	&"porta_ostile": "Vattene, non apro a gente come te!",
 	&"porta_chiede": "Sì? Chi è?",
-	&"intruso": "Ehi! Chi ti ha fatto entrare in casa mia?",
+	&"intruso": "Ehi! Chi <<le|ti>> ha fatto entrare in casa mia?",
 	&"intruso_amico": "Oh, sei tu. Entra pure, fai come a casa tua.",
 }
 

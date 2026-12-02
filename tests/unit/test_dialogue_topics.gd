@@ -131,7 +131,7 @@ func test_refusal_when_no_level_reached() -> void:
 	mind.topic_state(&"e_74")["level"] = 1
 	_set_rapport(0.0)
 	var text := s.ask_topic(t, ctx, ctx.rng)
-	assert_eq(text, t.refusal, "a uno sconosciuto non dice chi mancava")
+	assert_eq(text, LineGrammar.register(t.refusal, false), "a uno sconosciuto non dice chi mancava")
 	assert_eq(mind.topic_state(&"e_settimo")["level"], 0)
 
 

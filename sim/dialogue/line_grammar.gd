@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## Nei testi:
 ##   [[uno|due|tre]]  varianti: ne sceglie una, evitando quelle dette da poco;
-##   <<Lei|tu>>       registro: la prima se dà del Lei a chi ascolta, la seconda se dà del tu.
+##   <<Lei|tu>>       registro: la prima se dà del Lei a chi ascolta, la seconda se dà del tu;
+##   ((mio|mia))      genere della cosa di cui si parla ({oggetto} o {arma}): maschile|femminile.
 ## Poi la VoiceProfile dell'abitante aggiunge i suoi tic.
 
 ## Chi ascolta è il giocatore (altrimenti è l'id di un abitante).
@@ -14,6 +15,10 @@ const PLAYER := &"giocatore"
 ## Quanti tic recenti l'abitante evita di ripetere.
 const MEMORY_OF_TICS := 4
 ## Una frase che comincia già con un'interiezione non ne prende un'altra davanti.
+## I segnaposto che nominano una cosa: il loro genere decide i ((maschile|femminile)).
+const THING_KEYS := ["oggetto", "arma"]
+## Saluti che dopo una virgola vanno in minuscolo.
+const MID_SENTENCE := ["Buongiorno", "Buonasera", "Buon pomeriggio", "Buonanotte"]
 const INTERJECTIONS := ["Oh", "Ah", "Eh", "Mh", "Mah", "Ehi", "Boh", "Ok", "Cioè", "Senti", "Senta",
 	"Allora", "Boja", "Uff", "Ugh", "Ehm", "Madonna", "Shh", "Uhm", "Aspetta", "Aspetti", "Dunque",
 	"Ecco", "Gesù", "Ma", "No", "Sì", "Bene", "Va", "Zzz"]
@@ -28,6 +33,69 @@ static func render(text: String, mind: NpcMind, rng: RandomNumberGenerator, list
 	out = register(out, uses_tu(mind, listener))
 	if mind.voice != null:
 		out = voice(out, mind.voice, mind, rng, crafted)
+	return out
+
+
+## L'ultimo passo di ogni battuta, dopo render(): riempie i {segnaposto}, accorda i
+## ((maschile|femminile)) con la cosa nominata e sistema maiuscole e spazi. Chi dice
+## una battuta chiama questa invece di String.format().
+static func finish(text: String, values: Dictionary = {}) -> String:
+	return tidy(agree(text.format(values), _thing_is_feminine(values)))
+
+
+## I valori dei segnaposto possono avere un registro anche loro ("mi <<ha|hai>> mentito"):
+## lo risolve qui chi sa a chi sta parlando l'abitante, prima di finish().
+static func registered(values: Dictionary, mind: NpcMind, listener: StringName = PLAYER) -> Dictionary:
+	var out := values
+	for key: Variant in values:
+		if values[key] is String and (values[key] as String).contains("<<"):
+			if out == values:
+				out = values.duplicate()
+			out[key] = register(values[key], mind != null and uses_tu(mind, listener))
+	return out
+
+
+## Risolve ogni ((maschile|femminile)).
+static func agree(text: String, feminine: bool) -> String:
+	var out := text
+	var start := out.find("((")
+	while start >= 0:
+		var end := out.find("))", start)
+		if end < 0:
+			break
+		var parts := out.substr(start + 2, end - start - 2).split("|")
+		var chosen: String = parts[1] if feminine and parts.size() > 1 else parts[0]
+		out = out.substr(0, start) + chosen + out.substr(end + 2)
+		start = out.find("((", start + chosen.length())
+	return out
+
+
+## La cosa di cui parla la battuta ({oggetto}, altrimenti {arma}) è femminile?
+static func _thing_is_feminine(values: Dictionary) -> bool:
+	for key: String in THING_KEYS:
+		if values.has(key) and String(values[key]) != "":
+			return MemoryText.is_feminine(String(values[key]))
+	return false
+
+
+## Maiuscola a inizio battuta e dopo un punto (non dopo i puntini), un saluto in mezzo
+## alla frase torna minuscolo ("Oh, buongiorno!"), niente spazi doppi.
+static func tidy(text: String) -> String:
+	var out := text
+	while out.contains("  "):
+		out = out.replace("  ", " ")
+	for greeting: String in MID_SENTENCE:
+		out = out.replace(", " + greeting, ", " + greeting.to_lower())
+	if out.length() > 0 and _is_letter(out[0]):
+		out = out[0].to_upper() + out.substr(1)
+	var i := 0
+	while i < out.length() - 2:
+		var c := out[i]
+		if (c == "." or c == "!" or c == "?") and out[i + 1] == " " and (i == 0 or out[i - 1] != "."):
+			var next := out[i + 2]
+			if _is_letter(next) and next != next.to_upper():
+				out = out.substr(0, i + 2) + next.to_upper() + out.substr(i + 3)
+		i += 1
 	return out
 
 

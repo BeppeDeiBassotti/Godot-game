@@ -34,7 +34,7 @@ const LINES := {
 	&"commercio_offre": "Per {oggetto} <<le|ti>> do {prezzo}. Non di più.",
 	&"commercio_non_vende": "Quello non si vende.",
 	&"commercio_non_compra": "E cosa me ne faccio? No, grazie.",
-	&"commercio_mio": "Ma {oggetto} è mia! E <<vorrebbe|vorresti>> vendermela?",
+	&"commercio_mio": "Ma {oggetto} è ((mio|mia))! E <<vorrebbe|vorresti>> vendermel((o|a))?",
 	&"commercio_rubato": "Questa è roba di {padrone}. Non la compro, e <<farebbe|faresti>> bene a rendergliela.",
 	&"commercio_controfferta": "Facciamo {prezzo}, e non se ne parla più.",
 	&"commercio_offesa": "{offerta}? Mi <<prende|prendi>> in giro? Il prezzo è {prezzo}.",

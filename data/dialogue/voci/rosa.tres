@@ -220,7 +220,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_7kpp2"]
 script = ExtResource("1_1j44s")
 situation = &"occupato"
-text = "Adesso no, tesoro, sto {azione}. Due minuti. Due."
+text = "Adesso no, tesoro, {sto}. Due minuti. Due."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -264,7 +264,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xwlwg"]
 script = ExtResource("1_1j44s")
 situation = &"cosa_fai"
-text = "Sto {azione}, tesoro. Qualcuno deve pur farlo. E pagare le tasse."
+text = "{sto}, tesoro. Qualcuno deve pur farlo. E pagare le tasse."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -595,7 +595,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_gxibs"]
 script = ExtResource("1_1j44s")
 situation = &"mondo_arma_freddo"
-text = "{arma}. Tienila bassa, tesoro. Ho visto di tutto, in osteria."
+text = "{arma}. Tienil((o|a)) bass((o|a)), tesoro. Ho visto di tutto, in osteria."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -623,7 +623,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_oab2p"]
 script = ExtResource("1_1j44s")
 situation = &"mondo_impegno"
-text = "Alle {ora} ho {impegno}. Ma intanto chiacchieriamo, che il tempo vola."
+text = "Alle {ora} ho da fare: {impegno}. Ma intanto chiacchieriamo, che il tempo vola."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1057,14 +1057,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xitm2"]
 script = ExtResource("1_1j44s")
 situation = &"oggetto_sparito"
-text = "Dov'è finito {oggetto}? Qualcuno è entrato! Madonna, mi hanno derubata!"
+text = "Dov'è finit((o|a)) {oggetto}? Qualcuno è entrato! Madonna, mi hanno derubata!"
 npc_id = &"rosa"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_kjeu0"]
 script = ExtResource("1_1j44s")
 situation = &"oggetto_sparito_sospetto"
-text = "{oggetto} è sparito. E qui c'è stato solo {chi}. Solo {chi}, eh."
+text = "{oggetto} è sparit((o|a)). E qui c'è stato solo {chi}. Solo {chi}, eh."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1120,7 +1120,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ktfwr"]
 script = ExtResource("1_1j44s")
 situation = &"sfida_insiste"
-text = "Non ho capito, tesoro. Te lo richiedo con le buone: dove l'hai preso?"
+text = "Non ho capito, tesoro. Te lo richiedo con le buone: dove l'hai pres((o|a))?"
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1148,7 +1148,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_n0qdb"]
 script = ExtResource("1_1j44s")
 situation = &"sfida_crede_mio"
-text = "Trovato, dici. Può darsi. Ma è mio, tesoro: me lo ridai?"
+text = "Trovat((o|a)), dici. Può darsi. Ma è roba mia, tesoro: me la ridai?"
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1183,7 +1183,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_dqu2k"]
 script = ExtResource("1_1j44s")
 situation = &"sfida_riporti"
-text = "Bravo. Riportalo a {padrone}, che lo starà cercando."
+text = "Bravo. Riportal((o|a)) a {padrone}, che ((lo|la)) starà cercando."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1197,21 +1197,21 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_kd5j7"]
 script = ExtResource("1_1j44s")
 situation = &"sfida_dico_trovato"
-text = "L'ho trovato per terra, giuro. Per terra!"
+text = "L'ho trovat((o|a)) per terra, giuro. Per terra!"
 npc_id = &"rosa"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_1d58g"]
 script = ExtResource("1_1j44s")
 situation = &"sfida_dico_dato"
-text = "Me l'ha dato {padrone}. Chiedi pure."
+text = "Me l'ha dat((o|a)) {padrone}. Chiedi pure."
 npc_id = &"rosa"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_0xr32"]
 script = ExtResource("1_1j44s")
 situation = &"sfida_dico_mio"
-text = "È mio! Da sempre! Ma ti pare?"
+text = "È ((mio|mia))! Da sempre! Ma ti pare?"
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1785,7 +1785,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_35ip3"]
 script = ExtResource("1_1j44s")
 situation = &"mostra_curioso"
-text = "Fammi vedere... {oggetto}! E dove l'hai trovato? Racconta, racconta."
+text = "Fammi vedere... {oggetto}! E dove l'hai trovat((o|a))? Racconta, racconta."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1995,7 +1995,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_y6kky"]
 script = ExtResource("1_1j44s")
 situation = &"sfida_non_capisce"
-text = "Eh? Tesoro, non ho capito niente. Dimmelo semplice: dove l'hai preso?"
+text = "Eh? Tesoro, non ho capito niente. Dimmelo semplice: dove l'hai pres((o|a))?"
 npc_id = &"rosa"
 weight = 4.0
 

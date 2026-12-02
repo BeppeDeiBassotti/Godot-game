@@ -152,7 +152,7 @@ func _on_agent_died(npc_id: StringName, _killer_id: StringName) -> void:
 func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionary) -> void:
 	if npc_id != _npc.mind.npc_id or not can_speak():
 		return
-	_npc.say_line(_npc.line_for(situation, WorldTalk.LINES[situation]).format(values))
+	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, WorldTalk.LINES[situation]), values))
 	hush(2.0)
 
 
@@ -168,7 +168,7 @@ func _on_lines_spoken(lines: Array[Dictionary]) -> void:
 		var situation: StringName = line["situation"]
 		var values: Dictionary = line["values"]
 		var listener := StringName(values.get(Challenge.LISTENER, LineGrammar.PLAYER))
-		var text := _npc.line_for(situation, line["fallback"], listener).format(values)
+		var text := LineGrammar.finish(_npc.line_for(situation, line["fallback"], listener), values)
 		if i == 0:
 			_speak(text, line.get("memory"))
 		else:
@@ -204,11 +204,11 @@ func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: String
 		return
 	var def := ItemDefinition.find(item_id)
 	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
-	var values := {"oggetto": what.to_lower(), "chi": name_of(suspect).get_slice(" ", 0)}
-	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finito il mio {oggetto}? Qualcuno è entrato in casa!")
+	var values := {"oggetto": MemoryText.my(what), "chi": name_of(suspect).get_slice(" ", 0)}
+	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finit((o|a)) {oggetto}? Qualcuno è entrato in casa!")
 	if suspect != &"":
-		text = _npc.line_for(&"oggetto_sparito_sospetto", "Il mio {oggetto} è sparito... e qui c'è stato solo {chi}.")
-	_npc.say_line(text.format(values))
+		text = _npc.line_for(&"oggetto_sparito_sospetto", "{oggetto} è sparit((o|a))... e qui c'è stato solo {chi}.")
+	_npc.say_line(LineGrammar.finish(text, values))
 
 
 ## Un evento del regista gli fa dire una battuta (situazione di frasario facoltativa,
@@ -217,7 +217,7 @@ func _on_line_said(npc_id: StringName, situation: StringName, fallback: String, 
 	if npc_id != _npc.mind.npc_id:
 		return
 	var listener: StringName = about if about != &"" else LineGrammar.PLAYER
-	_npc.say_line(_npc.line_for(situation, fallback, listener).format({"chi": name_of(about).get_slice(" ", 0)}))
+	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, fallback, listener), {"chi": name_of(about).get_slice(" ", 0)}))
 	hush()
 
 

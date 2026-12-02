@@ -234,10 +234,11 @@ func lines(now: float) -> PackedStringArray:
 	return out
 
 
-## "07:30" da ore di gioco totali.
+## "07:30" da ore di gioco totali, ai cinque minuti (nessuno dice "alle 19:01").
 static func clock(total_hours: float) -> String:
-	var h := fposmod(total_hours, 24.0)
-	return "%02d:%02d" % [int(h), int(round((h - int(h)) * 60.0)) % 60]
+	var minutes := int(round(fposmod(total_hours, 24.0) * 12.0)) * 5 % 1440
+	@warning_ignore("integer_division")
+	return "%02d:%02d" % [minutes / 60, minutes % 60]
 
 
 func to_dict() -> Dictionary:

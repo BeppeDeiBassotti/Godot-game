@@ -206,7 +206,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_46pde"]
 script = ExtResource("1_qc2uw")
 situation = &"occupato"
-text = "Un momento, figliolo, sto {azione}. Ehm. Subito."
+text = "Un momento, figliolo, {sto}. Ehm. Subito."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -250,7 +250,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rys3s"]
 script = ExtResource("1_qc2uw")
 situation = &"cosa_fai"
-text = "Sto {azione}. Ehm. Ognuno ha la sua croce."
+text = "{sto}. Ehm. Ognuno ha la sua croce."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -560,14 +560,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_if6wm"]
 script = ExtResource("1_qc2uw")
 situation = &"mondo_arma_paura"
-text = "Santo cielo! {arma}! La metta via, la prego, la prego!"
+text = "Santo cielo! {arma}! ((Lo|La)) metta via, la prego, la prego!"
 npc_id = &"don_livio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_cq4ov"]
 script = ExtResource("1_qc2uw")
 situation = &"mondo_arma_paura"
-text = "In nomine Patris... metta giù {arma}, figliolo. Con quella io non parlo."
+text = "In nomine Patris... metta giù {arma}, figliolo. Con ((quello|quella)) io non parlo."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -581,7 +581,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6dv0t"]
 script = ExtResource("1_qc2uw")
 situation = &"mondo_arma_freddo"
-text = "{arma}. La tenga bassa, figliolo. Beati gli operatori di pace."
+text = "{arma}. ((Lo|La)) tenga bass((o|a)), figliolo. Beati gli operatori di pace."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -602,14 +602,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_vflb5"]
 script = ExtResource("1_qc2uw")
 situation = &"mondo_impegno_ora"
-text = "Mi scusi, sono nel mezzo di {impegno}. Due parole. Una."
+text = "Mi scusi, mi trova nel mezzo: {impegno}. Due parole. Una."
 npc_id = &"don_livio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_rtly7"]
 script = ExtResource("1_qc2uw")
 situation = &"mondo_impegno"
-text = "Alle {ora} ho {impegno}. Non posso fare tardi. Cioè, posso, ma poi mi sento in colpa."
+text = "Alle {ora} ho da fare: {impegno}. Non posso fare tardi. Cioè, posso, ma poi mi sento in colpa."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -1043,7 +1043,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_o7dhx"]
 script = ExtResource("1_qc2uw")
 situation = &"oggetto_sparito"
-text = "Dov'è finito {oggetto}? Qualcuno è entrato in canonica. Santo cielo."
+text = "Dov'è finit((o|a)) {oggetto}? Qualcuno è entrato in canonica. Santo cielo."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -1099,14 +1099,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_04pfe"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_chiede_mio"
-text = "Ma... {oggetto} è mio! Come mai ce <<l'ha lei|l'hai tu>>? Cioè, me lo spieghi."
+text = "Ma... {oggetto} è ((mio|mia))! Come mai ce <<l'ha lei|l'hai tu>>? Cioè, me lo spieghi."
 npc_id = &"don_livio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_1bdij"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_insiste"
-text = "Non ho capito la risposta. Glielo chiedo con le buone, come sempre: dove <<l'ha|l'hai>> preso?"
+text = "Non ho capito la risposta. Glielo chiedo con le buone, come sempre: dove <<l'ha|l'hai>> pres((o|a))?"
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -1134,7 +1134,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ewbvp"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_crede_mio"
-text = "Trovato, <<dice|dici>>. Può darsi. Ma è mio: <<me lo ridà|me lo ridai>>? Per carità."
+text = "Trovat((o|a)), <<dice|dici>>. Può darsi. Ma è roba mia: <<me la ridà|me la ridai>>? Per carità."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -1169,7 +1169,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_qvidi"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_riporti"
-text = "Bravo, figliolo. <<Lo riporti|Riportalo>> a {padrone}, che lo starà cercando."
+text = "Bravo, figliolo. <<Riporti|Riporta>> tutto a {padrone}, che ((lo|la)) starà cercando."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -1183,21 +1183,21 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_25gvt"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_dico_trovato"
-text = "L'ho trovato per terra. Lo giuro. Cioè, non si giura. Ma è vero."
+text = "L'ho trovat((o|a)) per terra. Lo giuro. Cioè, non si giura. Ma è vero."
 npc_id = &"don_livio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_41dee"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_dico_dato"
-text = "Me l'ha dato {padrone}. Per la parrocchia."
+text = "Me l'ha dat((o|a)) {padrone}. Per la parrocchia."
 npc_id = &"don_livio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_rhgtl"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_dico_mio"
-text = "È mio. Da sempre. Credo."
+text = "È ((mio|mia)). Da sempre. Credo."
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -1743,7 +1743,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ygkpy"]
 script = ExtResource("1_qc2uw")
 situation = &"mostra_curioso"
-text = "Mi faccia vedere... {oggetto}. Interessante. E dove l'ha trovato?"
+text = "Mi faccia vedere... {oggetto}. Interessante. E dove l'ha trovat((o|a))?"
 npc_id = &"don_livio"
 weight = 4.0
 
@@ -1953,7 +1953,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1iq2c"]
 script = ExtResource("1_qc2uw")
 situation = &"sfida_non_capisce"
-text = "Non ho capito, figliolo. Me lo dica chiaro: dove l'ha preso?"
+text = "Non ho capito, figliolo. Me lo dica chiaro: dove l'ha pres((o|a))?"
 npc_id = &"don_livio"
 weight = 4.0
 

@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Revisione dopo la 0.6
+- Dialoghi, frasi rotte sistemate: maiuscola dopo il punto ("Madonna santa! Quella pistola!"), il genere segue l'oggetto ("quella fotografia è mia", "quel coltello: lo metta via"), "Sto bevendo" invece di "Sto bere" e "Ho da fare: messa del mattino" per gli impegni, orari tondi ("alle 19:05", non "19:01"), dei funghi si dice il nome comune ("quel porcino"), i nomi propri restano maiuscoli ("fotografia di Ginevra"), nessuno annuncia più che "ha a letto" (PR #123).
+- Lei e tu: chi dà del tu (Rosa, Giulia, Ottavio, ed Ernesto quando prende confidenza) lo fa anche negli argomenti, nei motivi di un rancore ("mi hai insultato") e nelle battute di ripiego; anche le tue domande seguono il registro (PR #123).
+- Strumenti: **giro di prova del giocatore** in CI. Sulla scena vera parla con tutti a caso, usa i mobili, apre contenitori e finestre, salva e ricarica, e si ferma se trova una battuta rotta o un errore (PR #123).
+
 ### Documentazione
 - Scheda 14, nuovi abitanti (release 0.7): chi sono i nove abitanti nuovi, come parlano, dove vivono, i loro segreti in bozza, gli edifici nuovi e l'ordine delle PR (PR #112).
 

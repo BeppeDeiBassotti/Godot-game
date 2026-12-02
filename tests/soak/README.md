@@ -16,3 +16,24 @@ Esce con 1 se qualcuno ha rinunciato a una meta, è rimasto fermo più di
 ha saltato più di metà dei suoi impegni. In fondo stampa l'agenda di ognuno
 (rispettati / in ritardo / saltati) e l'elenco degli impegni saltati.
 La CI lo lancia con `tools/ci/prova_movimento.sh`.
+
+## Giro di prova del giocatore
+
+`giro_del_giocatore.gd` fa sulla scena vera quello che farebbe una persona alla tastiera,
+ma a caso e in fretta: parla con ogni abitante scegliendo righe a caso (a mani vuote,
+armato, con roba d'altri, con i soldi, alla porta), scrive frasi nel campo quando c'è,
+usa ogni mobile, apre contenitori e finestre, salva e ricarica.
+
+```
+godot --headless --fixed-fps 30 --path . --script res://tests/soak/giro_del_giocatore.gd -- giri=9 seme=1
+```
+
+- `giri=N`: quante volte fa il giro di tutti gli abitanti (tra un giro e l'altro passano 5 ore di gioco).
+- `seme=N`: la sequenza di scelte (stesso seme = stesse scelte).
+- `stampa=1`: stampa ogni battuta e ogni riga scelta, per rileggere i dialoghi.
+
+Esce con 1 se una battuta esce rotta (segnaposto o pezzi di `[[…]]`, `<<…>>`, `((…))`
+rimasti, minuscola dopo il punto, battuta vuota), se un menu resta senza righe, se un
+mobile non parte o non si ferma. In fondo dice quali tipi di riga ha visto e quali no.
+La CI lo lancia con `tools/ci/giro_del_giocatore.sh`. Se aggiungi un tipo di riga o una
+finestra, falla provare anche a lui.

@@ -123,7 +123,7 @@ func test_fresh_memory_about_player_comes_out() -> void:
 	_fact(ME, &"insulted", &"giulia", -30.0)
 	var facts := WorldTalk.collect(mind, ctx)
 	assert_eq(facts[0].situation, &"mondo_ricordo_male")
-	assert_true(_start().npc_line.contains("mi ha insultato"))
+	assert_true(_start().npc_line.contains("mi hai insultato"))  # Giulia dà del tu
 
 
 func test_proud_one_keeps_the_hurt_to_himself() -> void:

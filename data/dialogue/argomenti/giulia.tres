@@ -6,14 +6,14 @@
 [sub_resource type="Resource" id="Resource_g_milano"]
 script = ExtResource("1_topic")
 id = &"g_milano"
-question = "Perché è tornata da Milano?"
+question = "Perché <<è|sei>> tornata da Milano?"
 about = &"giulia"
 secret_id = &"nonno_miniera"
 sensitivity = 4.0
 answer_surface = "Lavoro da remoto. Qui si sta tranquilli, e l'affitto è zero."
 answer_half = "Diciamo che Milano mi ha stancata. Tutti di corsa, nessuno che si ricorda di te."
 min_rapport_half = 25.0
-answer_truth = "Ho perso il lavoro. Non l'ho detto a nessuno, qui. Non lo dica lei."
+answer_truth = "Ho perso il lavoro. Non l'ho detto a nessuno, qui. Non <<lo dica lei|dirlo tu>>."
 min_rapport_truth = 55.0
 teaches_truth = Array[StringName]([&"giulia_senza_lavoro"])
 lie = "Mi hanno promossa. Posso lavorare da dove voglio, anche da qui."
@@ -22,7 +22,7 @@ lie_teaches = Array[StringName]([&"giulia_dice_promossa"])
 [sub_resource type="Resource" id="Resource_g_miniera"]
 script = ExtResource("1_topic")
 id = &"g_miniera"
-question = "Le interessa la miniera?"
+question = "<<Le|Ti>> interessa la miniera?"
 about = &"miniera"
 secret_id = &"nonno_miniera"
 sensitivity = 3.0
@@ -37,19 +37,19 @@ teaches_truth = Array[StringName]([&"giulia_indaga", &"incidente_74", &"settimo_
 [sub_resource type="Resource" id="Resource_g_caposquadra"]
 script = ExtResource("1_topic")
 id = &"g_caposquadra"
-question = "Sa chi era il caposquadra nel '74?"
+question = "<<Sa|Sai>> chi era il caposquadra nel '74?"
 parent_id = &"g_miniera"
 about = &"miniera"
-answer_surface = "No. Nei documenti del comune quella riga è cancellata a penna. Lei lo sa?"
-answer_half = "Se lo scopre, me lo dica. Le giuro che non farò scenate. Forse."
+answer_surface = "No. Nei documenti del comune quella riga è cancellata a penna. <<Lei lo sa|Tu lo sai>>?"
+answer_half = "Se lo <<scopre|scopri>>, <<me lo dica|dimmelo>>. <<Le|Ti>> giuro che non farò scenate. Forse."
 min_rapport_half = 20.0
 
 [sub_resource type="Resource" id="Resource_g_lampada"]
 script = ExtResource("1_topic")
 id = &"g_lampada"
-question = "C'è una lampada da minatore con il nome di suo nonno."
+question = "C'è una lampada da minatore con il nome di <<suo|tuo>> nonno."
 requires_knowledge = Array[StringName]([&"lampada_moretti"])
-answer_surface = "Una lampada? Con il suo nome? Dov'è? La prego, mi dica dov'è!"
+answer_surface = "Una lampada? Con il suo nome? Dov'è? <<La|Ti>> prego, <<mi dica|dimmi>> dov'è!"
 affection_delta = 3.0
 trust_delta = 5.0
 
@@ -69,7 +69,7 @@ question = "Ho visto la lettera di licenziamento."
 requires_knowledge = Array[StringName]([&"oggetto_lettera_licenziamento"])
 secret_id = &"nonno_miniera"
 sensitivity = 15.0
-answer_truth = "Mi ha frugato in casa? ...Sì, mi hanno licenziata. Contento? Ora lo sa. Se lo dice a Rosa lo sa tutta la valle."
+answer_truth = "Mi <<ha|hai>> frugato in casa? ...Sì, mi hanno licenziata. Contento? Ora lo <<sa|sai>>. Se lo <<dice|dici>> a Rosa lo sa tutta la valle."
 min_rapport_truth = -100.0
 teaches_truth = Array[StringName]([&"giulia_senza_lavoro"])
 affection_delta = -8.0

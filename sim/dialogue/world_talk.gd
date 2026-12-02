@@ -10,24 +10,24 @@ extends RefCounted
 
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id).
 const LINES := {
-	&"mondo_arma_paura": "Metta via {arma}. Finché ce l'ha in mano, io con lei non parlo.",
+	&"mondo_arma_paura": "<<Metta|Metti>> via {arma}. Finché ce <<l'ha|l'hai>> in mano, io con <<lei|te>> non parlo.",
 	&"mondo_arma_casa": "Con {arma} in mano, in casa mia? Fuori. Subito.",
-	&"mondo_arma_freddo": "Prima cosa: {arma} la tenga bassa. Qui non siamo in guerra.",
+	&"mondo_arma_freddo": "Prima cosa: {arma} va tenut((o|a)) bass((o|a)). Qui non siamo in guerra.",
 	&"mondo_arma_addosso": "Vedo che gira con {arma}. Qui non usa.",
-	&"mondo_attrezzo": "Va a lavorare, con {arma}? Era ora che qualcuno lo facesse.",
+	&"mondo_attrezzo": "<<Va|Vai>> a lavorare, con {arma}? Era ora che qualcuno lo facesse.",
 	&"mondo_impegno_ora": "Mi prende nel mezzo: {impegno}.",
-	&"mondo_impegno": "Ho poco tempo: alle {ora} ho {impegno}.",
+	&"mondo_impegno": "Ho poco tempo. Alle {ora} ho da fare: {impegno}.",
 	&"mondo_nebbia": "Che nebbia, oggi. Non si vede il campanile.",
 	&"mondo_sereno": "Bella giornata, almeno quello.",
 	&"mondo_velato": "Cielo coperto. Cambia il tempo.",
 	&"mondo_notte": "A quest'ora in giro? La gente per bene dorme.",
-	&"mondo_evento": "Ha sentito? Pare che {voce}.",
+	&"mondo_evento": "<<Ha|Hai>> sentito? Pare che {voce}.",
 	&"mondo_ricordo_bene": "E non mi scordo che {motivo}.",
-	&"mondo_ricordo_male": "E non creda che mi sia scordato che {motivo}.",
-	&"mondo_ferito": "Ma lei è ferito. Si sieda, si faccia vedere da qualcuno.",
-	&"mondo_malato": "Ha una faccia che non mi piace. Cos'ha mangiato?",
-	&"mondo_legame_coppia": "Lo sa che io e {chi} ci vediamo? Ormai lo sa tutto il paese.",
-	&"mondo_legame_cotta": "Non lo dica in giro, ma {chi}... be'. Mi fa un certo effetto.",
+	&"mondo_ricordo_male": "E non <<creda|credere>> che mi sia scordato che {motivo}.",
+	&"mondo_ferito": "Ma <<lei è|sei>> ferito. <<Si sieda, si faccia|Siediti, fatti>> vedere da qualcuno.",
+	&"mondo_malato": "<<Ha|Hai>> una faccia che non mi piace. <<Cos'ha|Cos'hai>> mangiato?",
+	&"mondo_legame_coppia": "<<Lo sa|Lo sai>> che io e {chi} ci vediamo? Ormai lo sa tutto il paese.",
+	&"mondo_legame_cotta": "Non <<lo dica|dirlo>> in giro, ma {chi}... be'. Mi fa un certo effetto.",
 	&"mondo_niente": "Niente di nuovo. Qui non succede mai niente.",
 }
 ## Sotto questa importanza un fatto non vale la pena di dirlo da solo dopo il saluto.
@@ -188,14 +188,24 @@ static func _player_state(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext
 static func _commitments(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext) -> void:
 	var now := ctx.total_hours()
 	var due := mind.agenda.due(now)
-	if not due.is_empty():
+	if not due.is_empty() and not _is_private(due):
 		out.append(TalkFact.make(&"impegno", 18.0 + 20.0 * float(due["importance"]), &"mondo_impegno_ora", "impegno|%s" % due["id"], {"impegno": String(due["label"]).to_lower()}))
 		return
 	for e in mind.agenda.entries:
 		var start := float(e["start"])
-		if e["outcome"] == "PENDING" and start > now and start - now <= SOON_HOURS:
+		if e["outcome"] == "PENDING" and start > now and start - now <= SOON_HOURS and not _is_private(e):
 			out.append(TalkFact.make(&"impegno", 12.0 + 20.0 * float(e["importance"]), &"mondo_impegno", "impegno|%s" % e["id"], {"impegno": String(e["label"]).to_lower(), "ora": Agenda.clock(start)}))
 			return
+
+
+## Impegni di cui non si parla: andare a letto, il bagno.
+const PRIVATE_ACTIONS := ["dormire", "gabinetto"]
+
+static func _is_private(entry: Dictionary) -> bool:
+	for id: Variant in entry.get("actions", []):
+		if PRIVATE_ACTIONS.has(String(id)):
+			return true
+	return false
 
 
 ## I suoi legami (Bonds): con chi sta lo dice volentieri, una volta ogni BOND_EVERY_DAYS;

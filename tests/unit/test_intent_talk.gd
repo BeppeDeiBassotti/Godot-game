@@ -57,7 +57,7 @@ func test_nothing_in_mind_nothing_added() -> void:
 func test_thanks_come_first_and_only_once() -> void:
 	_fact(ME, &"gave", &"chiodi", 30.0)
 	var s := _start()
-	assert_true(s.npc_line.contains("grazie") and s.npc_line.contains("mi ha portato quello che mi serviva"), s.npc_line)
+	assert_true(s.npc_line.contains("grazie") and s.npc_line.contains("mi hai portato quello che mi serviva"), s.npc_line)
 	assert_true(mind.intentions.toward(ME) == null, "detto: l'intenzione è chiusa")
 	assert_false(_start().npc_line.contains("grazie"), "non lo ripete ogni volta")
 
@@ -67,7 +67,7 @@ func test_the_impulsive_tell_you_off_and_feel_better() -> void:
 	mind.relationship_with(ME).adjust_lasting(-20.0, 0.0)
 	var angry := mind.regard_for(ME)
 	var s := _start()
-	assert_true(s.npc_line.contains("mi ha insultato"), s.npc_line)
+	assert_true(s.npc_line.contains("mi hai insultato"), s.npc_line)  # Giulia dà del tu
 	assert_true(mind.regard_for(ME) > angry + 5.0, "si è sfogata: %.1f, prima %.1f" % [mind.regard_for(ME), angry])
 
 

@@ -107,20 +107,66 @@ static func pretty(id: StringName) -> String:
 	return String(id).replace("_", " ")
 
 
-## "quella pistola", "quel coltello", "quell'accetta", "quello zaino": il nome di un
-## oggetto con il dimostrativo giusto, in minuscolo. Il genere si indovina dalla prima
-## parola (finisce in -a = femminile), con le eccezioni in FEMININE.
-const FEMININE: Array[String] = ["chiave", "croce", "carne"]
+## "quella pistola", "quel coltello", "quell'accetta", "quello zaino", "quelle lettere":
+## il nome di un oggetto con il dimostrativo giusto. Di un nome doppio ("Boletus edulis -
+## porcino") resta quello comune; i nomi propri dentro restano maiuscoli ("di Ginevra").
+## Il genere si indovina dalla prima parola (finisce in -a = femminile), con le eccezioni.
+const FEMININE: Array[String] = ["chiave", "croce", "carne", "pelle", "stella"]
+const MASCULINE: Array[String] = ["lanciamissili"]
+const PLURAL_F: Array[String] = ["lettere", "cartucce", "fragole"]
+const PLURAL_M: Array[String] = ["caricatori", "mirtilli"]
+const DEMONSTRATIVES: Array[String] = ["quella ", "quelle ", "quello ", "quel ", "quei ", "quegli ", "quell'",
+	"il mio ", "la mia ", "le mie ", "i miei ", "lo "]
 
 static func that(item_name: String) -> String:
-	var n := item_name.to_lower()
-	var first := n.get_slice(" ", 0)
+	var n := common_name(item_name)
+	var first := n.get_slice(" ", 0).to_lower()
 	if first == "":
 		return "quella roba"
 	var vowel := "aeiou".contains(first[0])
-	if first.ends_with("a") or FEMININE.has(first):
+	if PLURAL_F.has(first):
+		return "quelle " + n
+	if PLURAL_M.has(first):
+		return ("quegli " if vowel else "quei ") + n
+	if is_feminine(n):
 		return ("quell'" if vowel else "quella ") + n
 	if vowel:
 		return "quell'" + n
 	var harsh := first[0] == "z" or (first[0] == "s" and first.length() > 1 and not "aeiou".contains(first[1]))
 	return ("quello " if harsh else "quel ") + n
+
+
+## "il mio coltello", "la mia fotografia di Ginevra", "le mie lettere".
+static func my(item_name: String) -> String:
+	var n := common_name(item_name)
+	var first := n.get_slice(" ", 0).to_lower()
+	if PLURAL_F.has(first):
+		return "le mie " + n
+	if PLURAL_M.has(first):
+		return "i miei " + n
+	return ("la mia " if is_feminine(n) else "il mio ") + n
+
+
+## Il nome da dire a voce: la parte dopo " - " (i funghi hanno anche il nome latino),
+## con la minuscola all'inizio se non è una sigla ("AK-47").
+static func common_name(item_name: String) -> String:
+	var n := item_name.strip_edges()
+	var dash := n.rfind(" - ")
+	if dash >= 0:
+		n = n.substr(dash + 3)
+	if n.length() > 1 and n[1] == n[1].to_lower():
+		n = n[0].to_lower() + n.substr(1)
+	return n
+
+
+## Il nome di una cosa (anche già con "quella" davanti) è femminile?
+static func is_feminine(thing: String) -> bool:
+	var n := thing.strip_edges().to_lower()
+	for d: String in DEMONSTRATIVES:
+		if n.begins_with(d):
+			n = n.substr(d.length())
+			break
+	var first := n.get_slice(" ", 0)
+	if MASCULINE.has(first) or PLURAL_M.has(first):
+		return false
+	return first.ends_with("a") or FEMININE.has(first) or PLURAL_F.has(first)
