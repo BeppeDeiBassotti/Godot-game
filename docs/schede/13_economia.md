@@ -23,12 +23,18 @@ Vende dalle tasche e dai suoi mobili nel luogo dove si trova (`WorldState.stock_
 
 Il mini-modello delle frasi non conosce ancora i tre atti del commercio: li riconoscono le parole chiave e `ModelReader` non li sovrascrive. Da fare al prossimo riaddestramento: modelli di frase in `tools/frasi/genera_frasi.py`, righe in `prova_a_mano.tsv`, poi togliere l'eccezione in `ModelReader`.
 
-## E2 — I mestieri (dopo che lo 0.4 è in main)
+## E2 — I mestieri (fatto, dopo lo 0.4)
 
-Tocca le azioni e le giornate degli abitanti (`tools/build_npcs.gd`), gli stessi file dei bisogni dello 0.4: per questo viene dopo.
+Fatto senza toccare `tools/build_npcs.gd` (lo modifica anche il thread degli abitanti nuovi, 0.7): spese e guadagni sono **righe del listino**, cercate per id dell'azione.
 
-- `NpcAction.cost` / `earns`: un bicchiere all'osteria costa a chi beve e va a Rosa; la spesa (`restocks_pantry`) costa; Ottavio vende formaggio, Ernesto la legna, Giulia le foto. Chi resta senza soldi rinuncia (una `Consideration` sui soldi) e ci sta male.
-- Lavoretti pagati per il giocatore: un favore (`NpcDefinition.favours`) può avere una paga.
-- Borseggiare i soldi (le tasche mostrano anche gli euro, `TheftRules` come per gli oggetti).
-- Debiti tra abitanti (il ricordo `debts` esiste già) e prestiti, come intenzione sociale.
-- I soldi nel salvataggio (0.6): `AgentState.money` è un intero, si salva con l'agente.
+- **Spese** (`PriceList.action_costs`, `action_payees`): il pranzo all'osteria (8 €), un bicchiere o la briscola (3 €), le carte del giovedì (2 €) vanno a Rosa; la spesa (10 €) esce dal paese (andrà alla bottega quando arriva chi la tiene, 0.7). Rosa all'osteria sua non paga.
+- **Mestieri** (`PriceList.wages`, abitante → azione → euro ogni volta che la fa): Ottavio munge (latte e formaggio), Ernesto spacca legna e intaglia, Giulia lavora da remoto, Don Livio dice messa (le offerte), Rosa cucina, serve e porta la posta. In una settimana di prova (`test_village_day.gd`) nessuno resta al verde e l'osteria incassa.
+- **Chi paga** lo decide `Livelihood` (`sim/economy/livelihood.gd`): `NpcAction.is_available()` chiede `affordable()` (senza soldi niente extra; il mangiare e la spesa si fanno lo stesso), `NpcAction.start()` chiama `settle()` (paga con `Money.pay()`, incassa il mestiere; se mancano soldi dà quello che ha e perde umore, `BROKE_MOOD`). I soldi vanno all'`AgentState` di chi incassa, da `WorldContext.agents`.
+- **Soldi di partenza**: gli abitanti li ricevono in `NpcMind.from_definition()`, il giocatore in `WorldState.register_agent()`.
+- **Lavoretti pagati**: portare a un abitante l'oggetto che gli manca per un obiettivo (`GoalTalk`, riga "Ti ho portato questo") adesso si paga: `Livelihood.pay_for_errand()` dà quanto lo pagherebbe comprandolo (`Appraisal.bid`), se ha i soldi e non ce l'ha con te. Situazione facoltativa `obiettivo_aiuto_pagato` (`{soldi}`).
+- **Borseggio dei soldi**: nelle tasche aperte c'è "Prendi i soldi (X €)" (`ui/inventory_screen.gd`). Regole in `TheftRules.attempt_money()` (come un oggetto leggero, `MONEY_WEIGHT`), il furto da notare ha chiave `MONEY_KEY` e oggetto `soldi`; il corpo passa da `Character.steal_money()` → `Money.pay()`.
+
+Ancora da fare:
+- Debiti tra abitanti e prestiti, come intenzione sociale (il ricordo `debts` esiste già); "segnare sul conto" all'osteria per chi è al verde.
+- I soldi nel salvataggio (0.6, #110): fatto. `AgentState.money` si salva con l'agente (giocatore e menti), il furto dei soldi da notare con `stolen_items` (prova in `test_livelihood.gd`).
+- Il mini-modello delle frasi riaddestrato con gli atti del commercio (oggi solo parole chiave).

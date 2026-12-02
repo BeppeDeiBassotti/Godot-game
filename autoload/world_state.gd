@@ -110,8 +110,8 @@ func place_position(place_id: StringName, fallback: Vector3) -> Vector3:
 
 
 func register_agent(agent: AgentState) -> void:
-	if not agents.has(agent.id):
-		Money.give_start(agent)  # i soldi di partenza del listino, una volta sola
+	if not agents.has(agent.id) and agent.id == AgentState.PLAYER_ID:
+		Money.give_start(agent)  # gli abitanti li hanno già da NpcMind.from_definition()
 	agents[agent.id] = agent
 
 
@@ -341,6 +341,7 @@ func make_context() -> WorldContext:
 	ctx.player_place = player_place
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.ages = ages()
+	ctx.agents = agents
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():

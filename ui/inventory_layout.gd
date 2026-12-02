@@ -31,6 +31,8 @@ var container_title: Label
 var container_owner: Label
 var container_grid: GridContainer
 var container_note: Label
+## "Prendi i soldi (12 €)": c'è solo aprendo le tasche di qualcuno che ne ha.
+var container_money: Button
 var status: Label
 var menu: PopupMenu
 var inspector: ItemInspector
@@ -196,6 +198,11 @@ func _build_container() -> Control:
 	container_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	container_note.custom_minimum_size = Vector2(CONTAINER_COLUMNS * (ItemCell.SIZE.x + 5) - 5, 0)
 	box.add_child(container_note)
+	container_money = Button.new()
+	container_money.focus_mode = Control.FOCUS_NONE
+	container_money.add_theme_font_size_override("font_size", 12)
+	container_money.visible = false
+	box.add_child(container_money)
 	return container_panel
 
 

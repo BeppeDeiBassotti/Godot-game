@@ -27,6 +27,11 @@ const TOUCH_ALERT := 0.12
 const NOTICE_AFTER_HOURS := 3.0
 ## Se al momento del furto aveva già un po' di sospetto, poi penserà a te.
 const SUSPECT_AWARENESS := 0.2
+## Il portafoglio nelle tasche: pesa come un oggetto leggero. Il furto dei soldi si
+## ricorda in stolen_items con questa chiave (non è un uid) e l'oggetto &"soldi".
+const MONEY_WEIGHT := 0.2
+const MONEY_KEY := -1
+const MONEY_ITEM := &"soldi"
 ## Perdita di affetto e fiducia quando ti scopre.
 const CAUGHT_AFFECTION := -30.0
 const CAUGHT_TRUST := -40.0
@@ -91,6 +96,28 @@ static func attempt(victim: NpcMind, thief_id: StringName, thief_crouching: bool
 		caught(victim, thief_id)
 		return Result.CAUGHT
 	victim.stolen_items[item.uid] = {"hour": now, "item": item.item_id, "suspect": thief_id if aw.level >= SUSPECT_AWARENESS else &""}
+	return Result.OK
+
+
+## Tenta di prendere i soldi dalle tasche di `victim` (tutti: il portafoglio è uno).
+## Come attempt(), ma pesa poco; il furto da notare ha la chiave MONEY_KEY e l'oggetto
+## &"soldi". Non sposta niente: se è OK il chiamante passa da Money.pay() (R6).
+static func attempt_money(victim: NpcMind, thief_id: StringName, thief_crouching: bool, now: float, rng: RandomNumberGenerator) -> Result:
+	var pre := can_attempt(victim, thief_id, thief_crouching)
+	if pre != Result.OK:
+		return pre
+	if victim.agent == null or victim.agent.money <= 0:
+		return Result.NOT_THERE
+	if victim.is_knocked_out():
+		victim.stolen_items[MONEY_KEY] = {"hour": now, "item": MONEY_ITEM, "suspect": thief_id}
+		return Result.OK
+	var aw := victim.awareness_of(thief_id)
+	var chance := catch_chance(aw.level, MONEY_WEIGHT, victim.is_asleep())
+	aw.alert(TOUCH_ALERT * (ASLEEP_FACTOR if victim.is_asleep() else 1.0))
+	if rng.randf() < chance:
+		caught(victim, thief_id)
+		return Result.CAUGHT
+	victim.stolen_items[MONEY_KEY] = {"hour": now, "item": MONEY_ITEM, "suspect": thief_id if aw.level >= SUSPECT_AWARENESS else &""}
 	return Result.OK
 
 

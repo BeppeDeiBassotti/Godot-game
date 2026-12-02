@@ -431,6 +431,16 @@ func steal_from(victim: Node, item: ItemInstance) -> TheftRules.Result:
 	return _theft_actions.steal_from(victim, item)
 
 
+## Prende i soldi dalle tasche di `victim` (regole in TheftRules.attempt_money).
+func steal_money(victim: Node) -> TheftRules.Result:
+	return _theft_actions.steal_money(victim)
+
+
+## Gli euro presi con l'ultimo steal_money().
+func last_stolen_money() -> int:
+	return _theft_actions.last_money
+
+
 ## Ha preso `item` da terra o da un contenitore: se era di un NPC è un furto
 ## (chi lo vede reagisce, altrimenti il padrone se ne accorgerà: HomeTheft).
 func took_item(item: ItemInstance) -> void:
