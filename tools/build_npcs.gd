@@ -910,6 +910,7 @@ func aldo() -> NpcDefinition:
 		act(T, &"giro_piazza", "Il giro della piazza, a farsi vedere", &"salutare", &"piazzetta", 0.75, 0.9, {&"socialita": 18.0, &"scopo": 6.0}, [window(12.0, 13.0)], [[12.25, 12.75]]),
 		at_station(act(A, &"pratiche", "Le pratiche del pomeriggio", &"scrivere", &"municipio", 1.0, 0.6, {&"scopo": 12.0}, [days(FERIALI), window(15.0, 17.0)], [[15.0, 16.5]]), &"timbrare"),
 		act(T, &"osteria", "Un bicchiere all'osteria, in qualità di sindaco", &"bere_seduto", &"osteria", 1.0, 0.8, {&"socialita": 20.0, &"divertimento": 15.0, &"sete": 6.0}, [window(18.0, 22.0)], [[18.5, 20.0]]),
+		at_station(act(A, &"ordinanze", "Scrivere un'ordinanza", &"scrivere", &"municipio", 1.0, 1.2, {&"scopo": 20.0}, [need_c(&"scopo"), window(8.0, 19.0)], [[15.0, 17.0]]), &"timbrare"),
 		cards(),
 		sunday_mass(1.0),
 	])
@@ -948,6 +949,7 @@ func chiara() -> NpcDefinition:
 		at_station(act(A, &"correggere", "Correggere i quaderni", &"scrivere", &"casa_maestra", 1.0, 0.9, {&"scopo": 15.0}, [days(LUN_SAB), window(14.0, 17.0)], [[14.5, 16.0]]), &"scrivere"),
 		act(A, &"passeggiata", "Passeggiare col libro", &"leggere", &"piazzetta", 1.0, 0.8, {&"divertimento": 22.0, &"socialita": 6.0}, [window(16.0, 19.0)], [[17.0, 18.5]]),
 		at_station(act(A, &"leggere", "Leggere a casa", &"leggere", &"casa_maestra", 1.0, 0.5, {&"divertimento": 18.0}, [window(20.0, 22.5)], [[20.5, 22.0]]), &"leggere"),
+		at_station(act(A, &"poesie", "Scrivere poesie sul paese", &"scrivere", &"casa_maestra", 1.0, 1.2, {&"scopo": 18.0, &"divertimento": 6.0}, [need_c(&"scopo"), window(9.0, 21.0)], [[15.0, 17.0]]), &"scrivere"),
 		sunday_mass(0.7),
 	])
 	d.schedule = [

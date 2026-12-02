@@ -308,25 +308,52 @@ target_place = &"osteria"
 animation = &"bere_seduto"
 
 [sub_resource type="Resource" id="Resource_d2730"]
+script = ExtResource("3_2euw1")
+need_id = &"scopo"
+
+[sub_resource type="Resource" id="Resource_dx80x"]
+script = ExtResource("4_k2y5n")
+open_hour = 8.0
+close_hour = 19.0
+
+[sub_resource type="Curve" id="Curve_vq6j6"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.7083333, 1), 0.0, -23.999989, 1, 1, Vector2(0.75, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 6
+
+[sub_resource type="Resource" id="Resource_l16s1"]
+script = ExtResource("1_4i03f")
+id = &"ordinanze"
+display_name = "Scrivere un'ordinanza"
+base_weight = 1.2
+considerations = Array[ExtResource("2_mrdjj")]([SubResource("Resource_d2730"), SubResource("Resource_dx80x")])
+routine_bonus = SubResource("Curve_vq6j6")
+satisfies = {
+&"scopo": 20.0
+}
+target_place = &"municipio"
+animation = &"scrivere"
+station = &"timbrare"
+
+[sub_resource type="Resource" id="Resource_v0ls2"]
 script = ExtResource("7_s8ylw")
 days = Array[int]([3])
 
-[sub_resource type="Resource" id="Resource_dx80x"]
+[sub_resource type="Resource" id="Resource_01guu"]
 script = ExtResource("4_k2y5n")
 open_hour = 20.5
 close_hour = 23.5
 
-[sub_resource type="Curve" id="Curve_vq6j6"]
+[sub_resource type="Curve" id="Curve_rtveq"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.8333333, 0), 0.0, 23.999989, 1, 1, Vector2(0.875, 1), 23.999989, 0.0, 1, 1, Vector2(0.9375, 1), 0.0, -23.999989, 1, 1, Vector2(0.9791667, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[sub_resource type="Resource" id="Resource_l16s1"]
+[sub_resource type="Resource" id="Resource_8bha3"]
 script = ExtResource("6_od1pc")
 id = &"carte"
 display_name = "Partita a carte all'osteria"
 base_weight = 0.4
-considerations = Array[ExtResource("2_mrdjj")]([SubResource("Resource_d2730"), SubResource("Resource_dx80x")])
-routine_bonus = SubResource("Curve_vq6j6")
+considerations = Array[ExtResource("2_mrdjj")]([SubResource("Resource_v0ls2"), SubResource("Resource_01guu")])
+routine_bonus = SubResource("Curve_rtveq")
 satisfies = {
 &"divertimento": 30.0,
 &"socialita": 20.0
@@ -336,25 +363,25 @@ duration_hours = 1.5
 animation = &"giocare_carte"
 station = &"carte"
 
-[sub_resource type="Resource" id="Resource_v0ls2"]
+[sub_resource type="Resource" id="Resource_8o7ih"]
 script = ExtResource("7_s8ylw")
 days = Array[int]([6])
 
-[sub_resource type="Resource" id="Resource_01guu"]
+[sub_resource type="Resource" id="Resource_fy7y8"]
 script = ExtResource("4_k2y5n")
 open_hour = 9.5
 close_hour = 11.0
 
-[sub_resource type="Curve" id="Curve_rtveq"]
+[sub_resource type="Curve" id="Curve_dux38"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.35416666, 0), 0.0, 23.999989, 1, 1, Vector2(0.39583334, 1), 23.999989, 0.0, 1, 1, Vector2(0.45833334, 1), 0.0, -24.000006, 1, 1, Vector2(0.5, 0), -24.000006, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 6
 
-[sub_resource type="Resource" id="Resource_8bha3"]
+[sub_resource type="Resource" id="Resource_nlfgf"]
 script = ExtResource("6_od1pc")
 id = &"messa"
 display_name = "Messa della domenica"
-considerations = Array[ExtResource("2_mrdjj")]([SubResource("Resource_v0ls2"), SubResource("Resource_01guu")])
-routine_bonus = SubResource("Curve_rtveq")
+considerations = Array[ExtResource("2_mrdjj")]([SubResource("Resource_8o7ih"), SubResource("Resource_fy7y8")])
+routine_bonus = SubResource("Curve_dux38")
 satisfies = {
 &"scopo": 8.0,
 &"socialita": 12.0
@@ -362,7 +389,7 @@ satisfies = {
 target_place = &"chiesa"
 animation = &"seduto"
 
-[sub_resource type="Resource" id="Resource_8o7ih"]
+[sub_resource type="Resource" id="Resource_gti8b"]
 script = ExtResource("6_od1pc")
 id = &"visita"
 display_name = "Passare a trovare qualcuno"
@@ -374,7 +401,7 @@ satisfies = {
 duration_hours = 0.75
 animation = &"parlare"
 
-[sub_resource type="Resource" id="Resource_fy7y8"]
+[sub_resource type="Resource" id="Resource_2ridc"]
 script = ExtResource("6_od1pc")
 id = &"bicchiere"
 display_name = "Un bicchiere in compagnia"
@@ -388,7 +415,7 @@ satisfies = {
 target_place = &"osteria"
 animation = &"bere_seduto"
 
-[sub_resource type="Resource" id="Resource_dux38"]
+[sub_resource type="Resource" id="Resource_6a1ol"]
 script = ExtResource("9_dp1cb")
 label = "Passare da {chi}"
 action_id = &"visita"
@@ -398,18 +425,18 @@ from_hour = 15.0
 once_a_day = true
 at_about_home = true
 
-[sub_resource type="Resource" id="Resource_nlfgf"]
+[sub_resource type="Resource" id="Resource_4cnxq"]
 script = ExtResource("8_06nmm")
 id = &"ricambiare"
 label = "Ricambiare {chi}"
-steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_dux38")])
+steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_6a1ol")])
 deadline_days = 4
 reward_mood = 8.0
 fail_mood = -4.0
 auto = true
 intention = &"thank"
 
-[sub_resource type="Resource" id="Resource_gti8b"]
+[sub_resource type="Resource" id="Resource_60sdh"]
 script = ExtResource("9_dp1cb")
 label = "Dirne quattro a {chi}"
 action_id = &"visita"
@@ -419,11 +446,11 @@ from_hour = 10.0
 once_a_day = true
 at_about_home = true
 
-[sub_resource type="Resource" id="Resource_2ridc"]
+[sub_resource type="Resource" id="Resource_5xqk1"]
 script = ExtResource("8_06nmm")
 id = &"dirlo_in_faccia"
 label = "Dirlo in faccia a {chi}"
-steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_gti8b")])
+steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_60sdh")])
 deadline_days = 3
 importance = 0.6
 reward_mood = 6.0
@@ -432,7 +459,7 @@ auto = true
 intention = &"tell_off"
 cooldown_days = 5
 
-[sub_resource type="Resource" id="Resource_6a1ol"]
+[sub_resource type="Resource" id="Resource_t3eh1"]
 script = ExtResource("9_dp1cb")
 label = "Portare a {chi} quello che gli manca"
 action_id = &"visita"
@@ -442,11 +469,11 @@ from_hour = 9.0
 once_a_day = true
 at_about_home = true
 
-[sub_resource type="Resource" id="Resource_4cnxq"]
+[sub_resource type="Resource" id="Resource_dvu45"]
 script = ExtResource("8_06nmm")
 id = &"dare_una_mano"
 label = "Dare una mano a {chi}"
-steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_6a1ol")])
+steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_t3eh1")])
 deadline_days = 3
 reward_mood = 10.0
 fail_mood = -3.0
@@ -454,7 +481,7 @@ auto = true
 intention = &"help"
 cooldown_days = 5
 
-[sub_resource type="Resource" id="Resource_60sdh"]
+[sub_resource type="Resource" id="Resource_pjd4t"]
 script = ExtResource("9_dp1cb")
 label = "Chiarirsi con {chi}"
 action_id = &"visita"
@@ -464,11 +491,11 @@ from_hour = 10.0
 once_a_day = true
 at_about_home = true
 
-[sub_resource type="Resource" id="Resource_5xqk1"]
+[sub_resource type="Resource" id="Resource_xnq0d"]
 script = ExtResource("8_06nmm")
 id = &"fare_pace"
 label = "Fare pace con {chi}"
-steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_60sdh")])
+steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_pjd4t")])
 deadline_days = 4
 importance = 0.55
 reward_mood = 10.0
@@ -477,7 +504,7 @@ auto = true
 intention = &"make_peace"
 cooldown_days = 5
 
-[sub_resource type="Resource" id="Resource_t3eh1"]
+[sub_resource type="Resource" id="Resource_hrju7"]
 script = ExtResource("9_dp1cb")
 label = "Passare da {chi} di nascosto"
 action_id = &"visita"
@@ -488,11 +515,11 @@ to_hour = 18.0
 once_a_day = true
 at_about_home = true
 
-[sub_resource type="Resource" id="Resource_dvu45"]
+[sub_resource type="Resource" id="Resource_vn1ki"]
 script = ExtResource("8_06nmm")
 id = &"dispetto"
 label = "Fare un dispetto a {chi}"
-steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_t3eh1")])
+steps = Array[ExtResource("9_dp1cb")]([SubResource("Resource_hrju7")])
 deadline_days = 3
 importance = 0.45
 reward_mood = 4.0
@@ -500,34 +527,34 @@ fail_mood = -2.0
 auto = true
 intention = &"spite"
 
-[sub_resource type="Resource" id="Resource_pjd4t"]
+[sub_resource type="Resource" id="Resource_a0sug"]
 script = ExtResource("10_h32ec")
 id = &"fame"
 value = 70.0
 decay_per_hour = 4.0
 weight = 1.2
 
-[sub_resource type="Resource" id="Resource_xnq0d"]
+[sub_resource type="Resource" id="Resource_07w43"]
 script = ExtResource("10_h32ec")
 id = &"sete"
 value = 75.0
 decay_per_hour = 6.0
 weight = 1.2
 
-[sub_resource type="Resource" id="Resource_hrju7"]
+[sub_resource type="Resource" id="Resource_6ovfb"]
 script = ExtResource("10_h32ec")
 id = &"energia"
 value = 95.0
 decay_per_hour = 3.0
 
-[sub_resource type="Resource" id="Resource_vn1ki"]
+[sub_resource type="Resource" id="Resource_ofcd1"]
 script = ExtResource("10_h32ec")
 id = &"igiene"
 value = 60.0
 decay_per_hour = 2.5
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_a0sug"]
+[sub_resource type="Resource" id="Resource_dtpjo"]
 script = ExtResource("10_h32ec")
 id = &"socialita"
 value = 60.0
@@ -535,25 +562,25 @@ decay_per_hour = 3.0
 personality_axis = &"sociability"
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_07w43"]
+[sub_resource type="Resource" id="Resource_qxgtj"]
 script = ExtResource("10_h32ec")
 id = &"divertimento"
 value = 60.0
 decay_per_hour = 3.0
 weight = 0.8
 
-[sub_resource type="Resource" id="Resource_6ovfb"]
+[sub_resource type="Resource" id="Resource_2w5vq"]
 script = ExtResource("10_h32ec")
 id = &"scopo"
 value = 50.0
 
-[sub_resource type="Resource" id="Resource_ofcd1"]
+[sub_resource type="Resource" id="Resource_6fdho"]
 script = ExtResource("10_h32ec")
 id = &"bagno"
 value = 80.0
 weight = 0.6
 
-[sub_resource type="Resource" id="Resource_dtpjo"]
+[sub_resource type="Resource" id="Resource_8c5rn"]
 script = ExtResource("11_l1mlm")
 sociability = 70.0
 trust = 40.0
@@ -570,28 +597,28 @@ values = {
 likes = Array[StringName]([&"municipio", &"osteria"])
 dislikes = Array[StringName]([&"bosco"])
 
-[sub_resource type="Resource" id="Resource_qxgtj"]
+[sub_resource type="Resource" id="Resource_wakvb"]
 script = ExtResource("12_ow7xk")
 text = "{saluto}. In qualità di sindaco le do il benvenuto. Primo: benvenuto. Secondo: si pulisca le scarpe."
 npc_id = &"aldo"
 
-[sub_resource type="Resource" id="Resource_2w5vq"]
+[sub_resource type="Resource" id="Resource_vcjdc"]
 script = ExtResource("12_ow7xk")
 situation = &"chiacchiera"
 text = "Si procederà, a tempo debito, alla sistemazione della fontana. Il tempo debito è da stabilire."
 npc_id = &"aldo"
 
-[sub_resource type="Resource" id="Resource_6fdho"]
+[sub_resource type="Resource" id="Resource_26bik"]
 script = ExtResource("12_ow7xk")
 situation = &"occupato"
 text = "Un momento. Sto protocollando."
 npc_id = &"aldo"
 
-[sub_resource type="Resource" id="Resource_8c5rn"]
+[sub_resource type="Resource" id="Resource_sg1y5"]
 script = ExtResource("13_0euye")
-lines = Array[ExtResource("12_ow7xk")]([SubResource("Resource_qxgtj"), SubResource("Resource_2w5vq"), SubResource("Resource_6fdho")])
+lines = Array[ExtResource("12_ow7xk")]([SubResource("Resource_wakvb"), SubResource("Resource_vcjdc"), SubResource("Resource_26bik")])
 
-[sub_resource type="Resource" id="Resource_wakvb"]
+[sub_resource type="Resource" id="Resource_0ix0y"]
 script = ExtResource("14_m8ery")
 id = &"ufficio"
 label = "L'ufficio in municipio"
@@ -601,7 +628,7 @@ start_hour = 9.0
 duration_hours = 3.0
 importance = 0.8
 
-[sub_resource type="Resource" id="Resource_vcjdc"]
+[sub_resource type="Resource" id="Resource_qpx7a"]
 script = ExtResource("14_m8ery")
 id = &"messa"
 label = "Messa in prima fila"
@@ -610,7 +637,7 @@ days = Array[int]([6])
 start_hour = 10.0
 importance = 0.9
 
-[sub_resource type="Resource" id="Resource_26bik"]
+[sub_resource type="Resource" id="Resource_etkpx"]
 script = ExtResource("14_m8ery")
 id = &"giro"
 label = "Il giro della piazza"
@@ -619,7 +646,7 @@ start_hour = 12.25
 duration_hours = 0.5
 tolerance_hours = 1.0
 
-[sub_resource type="Resource" id="Resource_sg1y5"]
+[sub_resource type="Resource" id="Resource_bkteq"]
 script = ExtResource("14_m8ery")
 id = &"osteria"
 label = "Il bicchiere della sera"
@@ -627,7 +654,7 @@ action_id = &"osteria"
 start_hour = 18.5
 tolerance_hours = 1.0
 
-[sub_resource type="Resource" id="Resource_0ix0y"]
+[sub_resource type="Resource" id="Resource_s72nq"]
 script = ExtResource("14_m8ery")
 id = &"carte"
 label = "Carte all'osteria"
@@ -637,7 +664,7 @@ start_hour = 21.0
 duration_hours = 1.25
 importance = 0.7
 
-[sub_resource type="Resource" id="Resource_qpx7a"]
+[sub_resource type="Resource" id="Resource_sf3mx"]
 script = ExtResource("14_m8ery")
 id = &"letto"
 label = "A letto"
@@ -647,7 +674,7 @@ duration_hours = 6.0
 tolerance_hours = 1.5
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_etkpx"]
+[sub_resource type="Resource" id="Resource_51t8s"]
 script = ExtResource("16_wq14g")
 id = &"comune_cancellato"
 owner_id = &"aldo"
@@ -660,14 +687,14 @@ id = &"aldo"
 display_name = "Cav. Aldo Ferraris"
 age = 64
 description = "Il sindaco. Parla in burocratese, numera le cose, tira fuori la fascia tricolore per niente."
-personality = SubResource("Resource_dtpjo")
+personality = SubResource("Resource_8c5rn")
 home_place = &"casa_aldo"
-needs = Array[ExtResource("10_h32ec")]([SubResource("Resource_pjd4t"), SubResource("Resource_xnq0d"), SubResource("Resource_hrju7"), SubResource("Resource_vn1ki"), SubResource("Resource_a0sug"), SubResource("Resource_07w43"), SubResource("Resource_6ovfb"), SubResource("Resource_ofcd1")])
-actions = Array[ExtResource("1_4i03f")]([SubResource("Resource_e15wb"), SubResource("Resource_djqso"), SubResource("Resource_c8t2p"), SubResource("Resource_6k21q"), SubResource("Resource_m8i7x"), SubResource("Resource_j3728"), SubResource("Resource_bhqfb"), SubResource("Resource_66a60"), SubResource("Resource_cx2es"), SubResource("Resource_qh5wc"), SubResource("Resource_6d11s"), SubResource("Resource_714mv"), SubResource("Resource_l16s1"), SubResource("Resource_8bha3"), SubResource("Resource_8o7ih"), SubResource("Resource_fy7y8")])
-schedule = Array[ExtResource("14_m8ery")]([SubResource("Resource_wakvb"), SubResource("Resource_vcjdc"), SubResource("Resource_26bik"), SubResource("Resource_sg1y5"), SubResource("Resource_0ix0y"), SubResource("Resource_qpx7a")])
-goals = Array[ExtResource("8_06nmm")]([SubResource("Resource_nlfgf"), SubResource("Resource_2ridc"), SubResource("Resource_4cnxq"), SubResource("Resource_5xqk1"), SubResource("Resource_dvu45")])
+needs = Array[ExtResource("10_h32ec")]([SubResource("Resource_a0sug"), SubResource("Resource_07w43"), SubResource("Resource_6ovfb"), SubResource("Resource_ofcd1"), SubResource("Resource_dtpjo"), SubResource("Resource_qxgtj"), SubResource("Resource_2w5vq"), SubResource("Resource_6fdho")])
+actions = Array[ExtResource("1_4i03f")]([SubResource("Resource_e15wb"), SubResource("Resource_djqso"), SubResource("Resource_c8t2p"), SubResource("Resource_6k21q"), SubResource("Resource_m8i7x"), SubResource("Resource_j3728"), SubResource("Resource_bhqfb"), SubResource("Resource_66a60"), SubResource("Resource_cx2es"), SubResource("Resource_qh5wc"), SubResource("Resource_6d11s"), SubResource("Resource_714mv"), SubResource("Resource_l16s1"), SubResource("Resource_8bha3"), SubResource("Resource_nlfgf"), SubResource("Resource_gti8b"), SubResource("Resource_2ridc")])
+schedule = Array[ExtResource("14_m8ery")]([SubResource("Resource_0ix0y"), SubResource("Resource_qpx7a"), SubResource("Resource_etkpx"), SubResource("Resource_bkteq"), SubResource("Resource_s72nq"), SubResource("Resource_sf3mx")])
+goals = Array[ExtResource("8_06nmm")]([SubResource("Resource_4cnxq"), SubResource("Resource_5xqk1"), SubResource("Resource_dvu45"), SubResource("Resource_xnq0d"), SubResource("Resource_vn1ki")])
 life_goal = "Che nessuno scopra mai che Pianvecchio non esiste più sulle carte"
-secrets = Array[ExtResource("16_wq14g")]([SubResource("Resource_etkpx")])
+secrets = Array[ExtResource("16_wq14g")]([SubResource("Resource_51t8s")])
 initial_relationships = {
 &"chiara": Vector2(30, 30),
 &"don_livio": Vector2(25, 30),
@@ -684,7 +711,7 @@ initial_relationships = {
 workplaces = {
 &"municipio": "sindaco"
 }
-phrase_book = SubResource("Resource_8c5rn")
+phrase_book = SubResource("Resource_sg1y5")
 spare_key_spot = &"comodino"
 pantry_start = 3
 skin_color = Color(0.88, 0.7, 0.6, 1)
