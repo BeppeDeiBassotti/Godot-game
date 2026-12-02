@@ -89,6 +89,11 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _user == null:
 		return
+	if event.is_action_pressed("ui_cancel") and _doing != null and _doing.id == &"dormire" and _user.has_method("open_pause_menu"):
+		# a letto Esc apre il menu di pausa: da lì si fa passare il tempo dormendo
+		get_viewport().set_input_as_handled()
+		_user.call("open_pause_menu")
+		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("jump"):
 		get_viewport().set_input_as_handled()
 		_stop()
@@ -156,7 +161,7 @@ func _show_screen(a: NpcAction) -> void:
 func _caption_for(a: NpcAction) -> String:
 	match a.id:
 		&"dormire":
-			return "Dormi sul materasso... (E per alzarti)"
+			return "Dormi sul materasso... (E per alzarti, Esc per dormire fino a un'ora)"
 		&"gabinetto":
 			return "Un attimo di raccoglimento... (E per smettere)"
 	return "%s... (E per smettere)" % a.display_name

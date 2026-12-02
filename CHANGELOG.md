@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- **Far passare il tempo**: nel menu di pausa (Esc) scegli un'ora e "Fai passare il tempo". Il paese vive davvero le ore saltate: gli abitanti dormono, mangiano, rispettano gli impegni e chiacchierano fuori scena, e alla fine li ritrovi dove la loro giornata li ha portati (a letto alle 3, all'osteria la sera). Il tempo va solo avanti (le 7 quando sono le 15 vuol dire domani). I tuoi bisogni calano come se avessi aspettato, ma mai sotto 10; se salti dormendo sul materasso (Esc a letto) il sonno risale (PR #TODO).
+- **Velocità del gioco** x1, x2, x4, x8 nello stesso menu: corre tutto, anche i passi degli abitanti, così arrivano in tempo ai loro impegni (PR #TODO).
+
 ### Bisogni
 - **Mangiare fa recuperare salute**: ogni cibo ridà salute secondo quanto sazia (una pagnotta circa 15 punti, una scodella di minestra quasi 30), bere un poco. Non rialza chi è moribondo o svenuto: lì serve il soccorso (PR #143).
 
