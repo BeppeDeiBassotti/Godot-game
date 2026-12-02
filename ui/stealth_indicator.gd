@@ -51,7 +51,8 @@ func _process(_delta: float) -> void:
 	var text := ""
 	var color := HIDDEN_COLOR
 	if aw != null and aw.detected:
-		text = "VISTO  ·  %s" % (best["mind"] as NpcMind).display_name
+		var seer := best["mind"] as NpcMind
+		text = "VISTO  ·  %s" % Acquaintance.shown_name(WorldState.player_knowledge, seer.npc_id, seer.display_name)
 		color = SEEN_COLOR
 	elif aw != null and aw.state() == Awareness.State.SUSPICIOUS:
 		text = "TI SENTONO..."

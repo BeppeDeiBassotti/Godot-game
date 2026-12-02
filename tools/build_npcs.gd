@@ -1,6 +1,6 @@
 extends SceneTree
 ## Genera le schede degli abitanti (Rosa, Don Livio, Giulia, Ottavio e quelli della 0.7:
-## Ines, Michele, Gigi) e aggiorna quella di Ernesto con le cose comuni (letto, dispensa,
+## Ines, Michele, Gigi, la Pina e Nino) e aggiorna quella di Ernesto con le cose comuni (letto, dispensa,
 ## spesa, messa, chiavi, famiglia).
 ## Uso:  godot --headless --path . --script res://tools/build_npcs.gd
 ## Le schede si possono poi ritoccare nell'editor; rilanciare questo script le riscrive.
@@ -20,13 +20,27 @@ const BLADDER_NEED := [&"bagno", 80, 5.0, 0.6]
 const DRINK_FILLS := -60.0
 const MEAL_FILLS := -12.0
 ## Come Ernesto vede i nuovi (la sua scheda è scritta a mano: qui si aggiunge solo questo).
-const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30)}
+const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30),
+	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15)}
+## Come gli altri vedono la Pina e Nino (N4): affetto, fiducia. Gigi a Nino vuole un bene
+## che non si spiega (è suo figlio, e non lo sa nessuno tranne la Pina); Michele lo scansa.
+const RELATIONS_N4 := {
+	&"rosa": {&"pina": Vector2(30, 15), &"nino": Vector2(25, 20)},
+	&"don_livio": {&"pina": Vector2(25, 30), &"nino": Vector2(30, 30)},
+	&"giulia": {&"pina": Vector2(25, 15), &"nino": Vector2(30, 20)},
+	&"ottavio": {&"pina": Vector2(15, 20), &"nino": Vector2(35, 30)},
+	&"ines": {&"pina": Vector2(30, 25), &"nino": Vector2(35, 30)},
+	&"michele": {&"pina": Vector2(10, 5), &"nino": Vector2(5, 10)},
+	&"gigi": {&"pina": Vector2(30, 40), &"nino": Vector2(60, 45)},
+}
 ## Pranzo e cena valgono a casa o all'osteria (e al sacco, per chi ce l'ha).
 const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
 
 func _init() -> void:
-	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi()]:
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino()]:
+		for other: StringName in RELATIONS_N4.get(def.id, {}):
+			def.initial_relationships[other] = RELATIONS_N4[def.id][other]
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
 	_check(ResourceSaver.save(patch_ernesto(load("res://data/npcs/ernesto.tres")), "res://data/npcs/ernesto.tres"), &"ernesto")
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
@@ -781,6 +795,87 @@ func gigi() -> NpcDefinition:
 	])
 	_look(d, Color(0.86, 0.66, 0.56), Color(0.85, 0.85, 0.8), Color(0.22, 0.2, 0.18), Color(0.7, 0.7, 0.7), 1.04)
 	social(d)
+	return d
+
+
+func pina() -> NpcDefinition:
+	var d := definition(&"pina", "Giuseppina Rinaldi", 44, "La Pina del negozio. Conta a voce alta, parla a diminutivi, sa cosa ha comprato ognuno e lo dice.",
+		character(personality(85, 45, 80, 55, 50), [&"pettegolo", &"calcolatore", &"caloroso"],
+			{&"soldi": 75.0, &"famiglia": 85.0, &"comunita": 55.0, &"lavoro": 70.0, &"verita": 35.0}, [&"negozio", &"messa"], [&"osteria"]), &"casa_pina", H.OPEN_BY_DAY, &"comodino",
+		{&"nino": Vector2(85, 70), &"rosa": Vector2(20, 10), &"gigi": Vector2(15, 30), &"ernesto": Vector2(20, 30), &"ines": Vector2(30, 25),
+			&"michele": Vector2(10, 5), &"don_livio": Vector2(25, 35), &"giulia": Vector2(30, 20), &"ottavio": Vector2(15, 25)})
+	d.family = {&"nino": &"figlio"}
+	d.pantry_start = 4
+	d.needs = needs({&"socialita": &"sociability"})
+	d.actions = common(&"casa_pina", [[22.5, 24.0], [0.0, 6.5]], [[6.5, 7.0]], [[7.0, 7.5], [12.75, 13.75], [19.5, 20.5]])
+	d.actions.append_array([
+		at_station(act(T, &"bottega", "Stare al banco del negozio", &"servire", &"negozio", 1.5, 1.2, {&"scopo": 18.0, &"socialita": 18.0, &"divertimento": 6.0}, [days(LUN_SAB), window(7.75, 19.25)], [[8.0, 12.5], [15.5, 19.0]]), &"dietro_banco"),
+		at_station(act(A, &"cucinare", "Cucinare per lei e Nino", &"cucinare", &"casa_pina", 0.75, 0.8, {&"scopo": 10.0}, [window(12.25, 13.0)], [[12.25, 13.0]]), &"cucina"),
+		# a negozio chiuso, prima di riaprire: due chiacchiere in piazza (a lei piace sapere)
+		act(T, &"piazza", "Due chiacchiere in piazza", &"parlare", &"piazzetta", 0.75, 0.8, {&"divertimento": 22.0, &"socialita": 15.0}, [window(13.75, 15.5)], [[14.0, 15.25]]),
+		act(A, &"conti", "Fare i conti del negozio", &"scrivere", &"casa_pina", 0.75, 0.6, {&"scopo": 12.0}, [window(20.5, 22.0)], [[20.75, 21.5]]),
+		act(T, &"osteria", "Un bicchiere all'osteria, a sentire cosa si dice", &"bere_seduto", &"osteria", 0.75, 0.25, {&"socialita": 18.0, &"divertimento": 8.0}, [need_c(&"socialita"), days([6]), window(16.0, 19.0)], [[16.5, 18.0]]),
+		sunday_mass(1.2),
+	])
+	d.schedule = [
+		commit(&"negozio_mattina", "Il negozio, la mattina", &"bottega", 8.0, 4.25, 0.9, LUN_SAB, 0.5),
+		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.8, DOMENICA),
+		commit(&"pranzo", "Pranzo con Nino", &"mangiare", 13.0, 0.6, 0.5, TUTTI, 1.0, PASTO),
+		commit(&"negozio_pomeriggio", "Il negozio, il pomeriggio", &"bottega", 15.5, 3.5, 0.9, LUN_SAB, 0.5),
+		commit(&"conti", "I conti", &"conti", 20.75, 0.6, 0.4, LUN_SAB, 1.0),
+		bedtime(22.5),
+	]
+	d.workplaces = {&"negozio": "bottegaia"}  # al banco è la bottegaia; fuori una paesana (RoleRules)
+	d.starting_items.append(load("res://data/items/chiave_negozio.tres"))  # apre e chiude il negozio (ShopRules)
+	d.life_goal = "Far studiare Nino in città, e che nessuno gli dica niente prima di lei"
+	d.secrets = [secret(&"quaderno_debiti", &"pina", "Tiene un quaderno con i debiti di tutti: chi le deve soldi e quanto. Sa che il padre di Nino è Gigi, il marito di Rosa, e lo tace.")]
+	d.phrase_book = phrases(&"pina", [
+		["saluto", "{saluto}! Cosa le do? Un etto di salamino? Due panini? E poi? Cos'altro?"],
+		["chiacchiera", "La Rosa ieri ha preso tre etti di burro. Tre! Chissà cosa cucina."],
+		["occupato", "Un attimino che peso, poi sono da <<lei|te>>. Uno, due, tre etti e mezzo..."],
+	])
+	_look(d, Color(0.93, 0.76, 0.64), Color(0.35, 0.5, 0.72), Color(0.3, 0.26, 0.3), Color(0.42, 0.24, 0.12), 0.93)
+	social(d)
+	return d
+
+
+func nino() -> NpcDefinition:
+	var d := definition(&"nino", "Nino Rinaldi", 9, "Figlio della Pina. Allegro, chiede sempre \"perché?\" e ripete le cose dei grandi parola per parola, senza capirle.",
+		character(personality(95, 85, 95, 80, 60), [&"pettegolo", &"caloroso", &"impulsivo"],
+			{&"famiglia": 80.0, &"comunita": 50.0, &"verita": 60.0}, [&"piazzetta", &"bestie"], [&"messa"]), &"casa_pina", H.OPEN_BY_DAY, &"comodino",
+		{&"pina": Vector2(80, 70), &"gigi": Vector2(50, 40), &"ottavio": Vector2(45, 40), &"michele": Vector2(40, 20), &"rosa": Vector2(20, 15),
+			&"ernesto": Vector2(20, 15), &"ines": Vector2(30, 25), &"don_livio": Vector2(20, 25), &"giulia": Vector2(35, 20)})
+	d.family = {&"pina": &"madre"}
+	d.pantry_start = 4
+	d.needs = needs({&"socialita": &"sociability"})
+	d.actions = common(&"casa_pina", [[21.25, 24.0], [0.0, 7.5]], [[7.5, 8.0]], [[7.5, 8.0], [12.75, 13.75], [19.5, 20.5]])
+	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fa la mamma
+	d.actions.append_array([
+		# TODO(milestone 2): con la maestra (scheda 14, N5) la mattina si va a scuola, al municipio
+		act(A, &"compiti", "Fare i compiti", &"scrivere", &"casa_pina", 1.5, 0.8, {&"scopo": 25.0}, [days(LUN_SAB), window(8.5, 12.25)], [[9.0, 11.5]]),
+		# in piazza parla con chi c'è: è così che le voci dei grandi girano, ripetute tali e quali
+		act(T, &"giocare", "Giocare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 1.0, {&"divertimento": 25.0, &"socialita": 20.0}, [window(14.0, 18.5)], [[14.5, 17.0]]),
+		act(A, &"cane", "Correre dietro al cane di Ottavio", &"guardarsi_intorno", &"prato_capre", 0.75, 0.6, {&"divertimento": 30.0, &"scopo": 6.0}, [window(15.0, 18.0)], [[15.5, 17.0]]),
+		act(T, &"aiutare", "Dare una mano al negozio", &"armeggiare", &"negozio", 0.75, 0.7, {&"scopo": 20.0, &"socialita": 10.0}, [window(17.0, 19.0)], [[17.25, 18.5]]),
+		act(T, &"con_la_mamma", "Stare con la mamma", &"seduto", &"casa_pina", 0.75, 0.6, {&"socialita": 25.0}, [need_c(&"socialita"), window(19.0, 21.25)], [[20.0, 21.0]]),
+		sunday_mass(0.8),
+	])
+	d.schedule = [
+		commit(&"compiti", "Compiti", &"compiti", 9.0, 2.0, 0.5, LUN_SAB, 1.0),
+		commit(&"messa", "Messa con la mamma", &"messa", 10.0, 1.0, 0.8, DOMENICA),
+		commit(&"pranzo", "Pranzo", &"mangiare", 13.0, 0.6, 0.6, TUTTI, 1.0, PASTO),
+		commit(&"piazza", "In piazza", &"giocare", 14.5, 1.5, 0.5, TUTTI, 1.0),
+		commit(&"negozio", "Aiutare la mamma", &"aiutare", 17.5, 0.75, 0.4, LUN_SAB, 1.0),
+		bedtime(21.25),
+	]
+	d.starting_items.append(load("res://data/items/chiave_negozio.tres"))  # la seconda chiave: torna a casa da solo
+	d.life_goal = "Sapere chi è il suo papà"
+	d.phrase_book = phrases(&"nino", [
+		["saluto", "Ciao! Chi sei? Perché sei qui? Sei un turista?"],
+		["chiacchiera", "La mamma dice che la Rosa ha la lingua lunga. Quanto lunga?"],
+		["occupato", "Adesso no, sto facendo una cosa importante!"],
+	])
+	_look(d, Color(0.94, 0.78, 0.66), Color(0.85, 0.3, 0.25), Color(0.2, 0.25, 0.4), Color(0.45, 0.28, 0.12), 1.0)
 	return d
 
 

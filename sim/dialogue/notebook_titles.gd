@@ -61,4 +61,12 @@ const TITLES := {
 	&"gigi_dice_caffe": "Gigi dice che a carte si gioca un caffè",
 	&"gigi_caramelle_nino": "Gigi porta caramelle a Nino di nascosto",
 	&"gigi_padre_nino": "Gigi è il padre di Nino",
+	# La Pina
+	&"pina_quaderno": "La Pina segna su un quaderno chi compra a credito",
+	&"pina_debiti": "Il quaderno dei debiti della Pina",
+	&"rosa_debito_pina": "La Rosa deve dei soldi alla Pina",
+	&"pina_dice_ordini": "La Pina dice che sul quaderno ci sono gli ordini",
+	&"livio_candele": "Don Livio compra una candela al giorno",
+	# Nino
+	&"nino_senza_padre": "Nino non sa chi è suo padre",
 }

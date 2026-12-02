@@ -70,7 +70,7 @@ func _ready() -> void:
 	_main.add_child(_gap(4))
 	_button(_main, "Salva partita", _save)
 	_load_button = _button(_main, "Carica partita", func() -> void: _ask("Caricare la partita salvata? Quello che hai fatto dopo si perde.", _load))
-	_button(_main, "Ricomincia da capo", func() -> void: _ask("Ricominciare da capo? La partita in corso si perde.", _restart))
+	_button(_main, "Nuova partita", func() -> void: _ask("Cominciare una nuova partita? Quello che non hai salvato si perde.", _restart))
 	_button(_main, "Esci dal gioco", func() -> void: _ask("Uscire dal gioco? La partita in corso si perde.", _quit))
 
 	_confirm = VBoxContainer.new()
@@ -238,11 +238,15 @@ func _back() -> void:
 	_main.visible = true
 
 
-## Ricomincia da capo: riapre il gioco come un processo nuovo, così orologio, paese e
+## Nuova partita: riapre il gioco come un processo nuovo, così orologio, paese e
 ## ricordi ripartono puliti (sono negli autoload, che una scena ricaricata non azzera).
-## TODO(milestone 5): con il salvataggio, ricominciare da un salvataggio scelto.
+## Il gioco riaperto salta il menu iniziale (SaveSystem.NEW_GAME_ARG) e parte subito.
 func _restart() -> void:
-	OS.create_process(OS.get_executable_path(), OS.get_cmdline_args())
+	var args := OS.get_cmdline_args()
+	args.append("--")
+	args.append_array(OS.get_cmdline_user_args())
+	args.append(SaveSystem.NEW_GAME_ARG)
+	OS.create_process(OS.get_executable_path(), args)
 	get_tree().quit()
 
 

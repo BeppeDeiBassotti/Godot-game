@@ -354,6 +354,16 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	h.punti = arreda_sopra(h, extra, col)
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
+	# la brandina di Nino, di sopra, tra il tavolino e il muro davanti (scheda 14, N4)
+	# (come letto(), ma con la testata contro il muro davanti, z alto)
+	y, x0, x1, z0, z1 = st.h_ground, -0.9, 0.0, 1.95, 3.35
+	extra.box((x0, y, z0), (x1, y + 0.35, z1), "legno_scuro")
+	extra.box((x0 + 0.05, y + 0.35, z0 + 0.05), (x1 - 0.05, y + 0.5, z1 - 0.05), "crema")
+	extra.box((x0 + 0.03, y + 0.45, z0 + 0.03), (x1 - 0.03, y + 0.55, z1 - 0.55), "rosso_scuri")
+	extra.box((x0 + 0.15, y + 0.5, z1 - 0.45), (x1 - 0.15, y + 0.62, z1 - 0.1), "bianco")
+	extra.box((x0, y, z1), (x1, y + 0.8, z1 + 0.06), "legno_scuro")
+	col.box((x0, y, z0), (x1, y + 0.55, z1 + 0.06), "legno")
+	h.punti.setdefault("letti_extra", {})["nino"] = (0.4, st.h_ground, 2.6)
 	# il banco di traverso, dal muro di sinistra: dietro c'è il retro con la dispensa
 	# (a 2 m dal muro di fondo: dietro, tra gli scaffali e il banco, ci passano la Pina e chi
 	# entra dalla finestra del retro; con 1,7 m il corridoio era troppo stretto)

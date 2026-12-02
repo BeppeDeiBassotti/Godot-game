@@ -9,13 +9,15 @@ const HOMES := {
 	&"don_livio": [Vector3(-19.9, 0, -3.5), Vector3(-19.6, 3.0, -5.1)],
 	&"giulia": [Vector3(10.8, 0, -17.4), Vector3(12.2, 2.7, -16.5)],
 	&"ottavio": [Vector3(33.6, 0, 1.1), Vector3(33.6, 2.8, 2.9)],
+	&"pina": [Vector3(6.3, 2.9, 29.8), Vector3(9.6, 2.9, 29.0)],  # sopra il negozio
 }
 
 
 static func village() -> Dictionary:
 	var list: Array[PlaceInfo] = [
 		PlaceInfo.create(&"piazzetta", Vector3(0, 0, 2.8), [&"acqua"]),
-		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"spesa", &"bagno"], 7.0, 24.0),
+		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"bagno"], 7.0, 24.0),
+		PlaceInfo.create(&"negozio", Vector3(7.6, 0, 24.6), [&"spesa", &"bottega"], 7.5, 19.5),
 		PlaceInfo.create(&"chiesa", Vector3(-13.7, 0, -15.2)),
 		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3), [&"bagno"]),
 		PlaceInfo.create(&"prato_capre", Vector3(21.5, 0, -12.8)),
@@ -29,6 +31,7 @@ static func village() -> Dictionary:
 		list.append(PlaceInfo.create(StringName("letto_" + owner), pos[1], [&"letto"], 0.0, 24.0, owner))
 	# chi abita con un altro (scheda 14): il suo letto in casa d'altri
 	list.append(PlaceInfo.create(&"letto_michele", Vector3(-13.1, 2.8, 9.4), [&"letto"], 0.0, 24.0, &"michele"))
+	list.append(PlaceInfo.create(&"letto_nino", Vector3(6.2, 2.9, 24.6), [&"letto"], 0.0, 24.0, &"nino"))
 	var d := {}
 	for p in list:
 		d[p.id] = p

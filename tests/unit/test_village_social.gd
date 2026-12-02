@@ -3,7 +3,7 @@ extends TestCase
 ## (chiacchiere, intenzioni realizzate, serate): il paese si muove ma resta tranquillo.
 ## Vedi docs/schede/08_intenzioni_sociali.md, sezione 4.
 
-const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi"]
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino"]
 const STEP := 0.05
 ## Ore di strada a ogni cambio di azione: senza, i bisogni non scendono mai abbastanza
 ## da far sentire a qualcuno la solitudine (nel gioco vero si cammina).
