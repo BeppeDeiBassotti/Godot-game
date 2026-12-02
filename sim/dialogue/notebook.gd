@@ -65,7 +65,8 @@ static func people(knowledge: PlayerKnowledge, names: Dictionary, titles: Dictio
 				opinions.append(MemoryText.name_of(StringName(String(fact).trim_prefix(prefix)), names))
 			else:
 				told.append(title(fact, names, titles))
-		out.append({"id": id, "name": String(names[id]), "rumors": about, "told": told, "opinions": opinions, "met": knowledge.has_met(id)})
+		out.append({"id": id, "name": String(names[id]), "rumors": about, "told": told, "opinions": opinions, "met": knowledge.has_met(id),
+			"alias": String(knowledge.aliases.get(id, ""))})
 	return out
 
 

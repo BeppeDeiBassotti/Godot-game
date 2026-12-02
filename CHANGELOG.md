@@ -8,6 +8,27 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Dialoghi
+- **Il tuo nome lo scegli tu, a ognuno**: dopo la presentazione l'abitante ti chiede come ti chiami, scrivi il nome che vuoi (o non lo dici) e da lì ti chiama così, nel dialogo e quando gli passi vicino. Puoi dare a ognuno un nome diverso, ma il paese chiacchiera: chi si ritrova con due nomi se ne accorge, si insospettisce, lo racconta in giro ("Luigi? A me ha detto Marco!") e la volta dopo te ne chiede conto. Confermare, ammettere, "è un soprannome" o "non sono affari tuoi" hanno ognuno il suo seguito, e chi non ti crede parla di te come di "quello che si fa chiamare Marco". Si vede in F3 e nel taccuino, e si salva (PR #135).
+
+### Armi
+- **Mira con pistola e AK corretta**: mirando col tasto destro un blocco nero largo copriva il centro dello schermo e il bersaglio. Era la tacca di mira disegnata come una piastra piena, e sotto c'era il castello dell'arma alzato troppo. Ora il mirino meccanico è piccolo e aperto (asticella e due dentini sotto il centro) e l'arma resta appena sotto il punto di mira: il bersaglio si vede intero (PR #134).
+
+### Interazione
+- Le barre di salute e fiato in basso a sinistra sono più corte e non toccano più la prima casella della barra rapida (PR #133).
+
+### Modelli e asset
+- Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
+
+### Mondo
+- **Si arriva dappertutto**: la **cantina di Ernesto** ora si raggiunge (il frigo della cucina chiudeva il corridoio tra la scala e il muro di fondo: adesso sta dall'altra parte del lavello, e la porta della cantina si apre verso dentro invece di spingerti via nel corridoio), si entra dalla porta della **casetta della maestra** (la bicicletta la sbarrava: ora è appoggiata dall'altra parte, i vasi di lavanda verso lo spigolo) e nel **negozio** il retro dietro il banco è largo abbastanza per la Pina e per chi entra dalla finestra (prima chi la scavalcava restava chiuso tra scaffali e banco) (PR #131).
+- Strumenti: prova **zone raggiungibili** in CI. Sulla scena vera porta il giocatore, camminando, in 47 posti: ogni luogo, i piani di sopra, la cantina fino alla botola, la miniera in cima ai tornanti, la fine di ogni sentiero, il cartello degli zombie, dentro ogni casa dalla finestra; e controlla che ogni postazione degli abitanti stia sulla navmesh. Con `mappa_casa.gd` si vede la pianta delle collisioni di un edificio (PR #131).
+- Il **sentiero della miniera** si stacca dalla strada nord: prima cominciava in mezzo al prato, 26 m più in là, e non si capiva da dove si saliva (PR #131).
+- I sei lampioni della piazza fanno luce: si accendono al crepuscolo e si spengono all'alba, con una piccola dissolvenza, e di notte la piazza ha pozze di luce calda (`world/luce_lampione.gd`, generata da `genera_paese.py`) (PR #130).
+
+### Aspetto degli abitanti
+- Ernesto ha il barbone: la barba (corta o lunga, `NpcDefinition.beard`) si costruisce sul viso e prende il colore dei capelli (PR #130).
+
 ### Nuovi abitanti (0.7)
 - **Famiglie e bambini**, pronti per gli abitanti nuovi: una casa può avere più abitanti, con la dispensa in comune, la luce accesa finché qualcuno è sveglio e la porta chiusa da chi va a letto per ultimo; ad aprire quando bussi va chi è in casa. Marito e moglie partono già in coppia, genitori e figli sono famiglia (si vede in F3 e lo dicono se chiedi). I **bambini** hanno il corpo più piccolo e **non si possono ferire**: un colpo li spaventa e basta, scappano dal genitore più vicino, chi vede la prende molto peggio che con un grande e il paese lo racconta come una cosa grave. La **bestia che segue sempre il padrone** (sarà la capra del margaro): gli sta vicina, lo aspetta fuori dalle case, dorme davanti a casa quando dorme lui (PR #129).
 - **Edifici nuovi**, ancora vuoti: il **municipio** con la scuoletta al piano terra (lavagna, cattedra, tre banchi) e l'ufficio del sindaco, il **negozio** alimentari con banco, bilancia e scaffali pieni, la **caserma** dei carabinieri con la **cella** a sbarre, la **casa del medico** con l'ambulatorio, la **casetta della maestra** piena di libri e la **baita del margaro** fuori paese, con la caldaia del formaggio e il recinto della capra. Tutti visitabili, con il bagno e la finestra che si apre come ingresso alternativo; le botteghe hanno la casa al piano di sopra. Comune, negozio e ambulatorio restano aperti (PR #128).

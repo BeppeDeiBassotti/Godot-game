@@ -18,8 +18,9 @@ const KICK_KEEP := 0.3
 const SWAY_PER_PIXEL := 0.0009
 const SWAY_MAX := 0.06
 const SWAY_RETURN := 9.0
-## Spostamento dell'arma mirando: la canna va al centro della vista.
-const AIM_OFFSET := Vector3(-0.16, 0.125, 0.07)
+## Spostamento dell'arma mirando: la canna va al centro della vista, ma il castello resta
+## appena sotto il punto di mira (più in alto il modello copriva il bersaglio).
+const AIM_OFFSET := Vector3(-0.16, 0.085, 0.07)
 const AIM_SPEED := 9.0
 ## Secondi di "grilletto prenotato": un clic appena prima che l'arma sia pronta spara lo stesso.
 const BUFFER := 0.12

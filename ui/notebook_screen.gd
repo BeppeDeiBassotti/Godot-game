@@ -127,6 +127,8 @@ func _fill_people(page: VBoxContainer, rows: Array[Dictionary]) -> int:
 		page.add_child(UiStyle.label(String(r["name"]), 16, UiStyle.HIGHLIGHT))
 		if not bool(r.get("met", true)):
 			page.add_child(_line("Ne hai solo sentito parlare."))
+		elif String(r.get("alias", "")) != "":
+			page.add_child(_line("Ti sei presentato come %s." % String(r["alias"])))
 		elif told.is_empty() and about.is_empty() and opinions.is_empty():
 			page.add_child(_line("Vi siete presentati."))
 		for t: String in told:

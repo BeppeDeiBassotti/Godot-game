@@ -248,7 +248,7 @@ def municipio() -> tuple[House, Mesh, Mesh]:
 		width=10.0, depth=8.0, h_ground=3.0, h_upper=2.5, pitch_deg=24, overhang=0.6,
 		ground_mat="pietra_chiara", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
-		floor_mat="pietra_chiara", upper_floor_mat="legno", roof_mat="piode",
+		floor_mat="ceppi", upper_floor_mat="legno", roof_mat="piode",
 		shutter_mat="verde_scuri", frame_mat="pietra_chiara", log_corners=False, quoins=True,
 		balcony=True, balcony_mat="ferro", stair_side=-1, door_s=0.5,
 		windows={"front": 2, "back": 2, "left": 1, "right": 2},
@@ -343,7 +343,7 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 		width=7.0, depth=7.6, h_ground=2.9, h_upper=2.3, pitch_deg=30, overhang=0.7,
 		ground_mat="pietra", upper_mat="legno", gable_mat="legno",
 		inner_mat="intonaco_bianco", upper_inner_mat="legno_chiaro",
-		floor_mat="cotto", upper_floor_mat="legno_chiaro",
+		floor_mat="ceppi", upper_floor_mat="legno_chiaro",
 		shutter_mat="verde_scuri", frame_mat="legno_chiaro", log_corners=True, balcony=False,
 		stair_side=1, door_s=0.36,
 		windows={"front": 2, "back": 1, "left": 0, "right": 0},
@@ -355,7 +355,9 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
 	# il banco di traverso, dal muro di sinistra: dietro c'è il retro con la dispensa
-	z_front = -zi + 1.7
+	# (a 2 m dal muro di fondo: dietro, tra gli scaffali e il banco, ci passano la Pina e chi
+	# entra dalla finestra del retro; con 1,7 m il corridoio era troppo stretto)
+	z_front = -zi + 2.0
 	b0, b1 = -xi + 0.05, 0.9
 	extra.box((b0, 0, z_front - 0.6), (b1, 1.0, z_front), by_normal("legno_chiaro", "legno"))
 	extra.box((b0 - 0.03, 1.0, z_front - 0.63), (b1 + 0.03, 1.05, z_front + 0.04), "legno_scuro")
@@ -492,7 +494,7 @@ def ambulatorio() -> tuple[House, Mesh, Mesh]:
 		width=7.0, depth=7.6, h_ground=2.8, h_upper=2.3, pitch_deg=30, overhang=0.6,
 		ground_mat="intonaco_ocra", upper_mat="intonaco_ocra", gable_mat="intonaco_ocra",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
-		floor_mat="pietra_chiara", upper_floor_mat="legno", roof_mat="piode",
+		floor_mat="ceppi", upper_floor_mat="legno", roof_mat="piode",
 		shutter_mat="verde_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
 		balcony=False, stair_side=1, door_s=0.4,
 		windows={"front": 1, "back": 1, "left": 2, "right": 0},
@@ -626,10 +628,12 @@ def casa_maestra() -> tuple[House, Mesh, Mesh]:
 	ly = st.h_ground
 	for j in range(4):
 		libro(extra, s * (xi - 1.85), ly + j * 0.05, -zi + 0.3, 0.2 * j, ("azzurro", "crema", "rosso_scuri", "nero")[j], w=0.17, d=0.24, h=0.05)
-	# --- fuori: la bicicletta col cestino contro il muro davanti, i vasi di lavanda
-	bicicletta(extra, col, s * (xi - 1.0), D / 2 + 0.3, (1.0, 0.0))
+	# --- fuori: la bicicletta col cestino contro il muro davanti, i vasi di lavanda.
+	# La bici sta dall'altra parte rispetto alla porta (prima la sbarrava: non si entrava)
+	# e i vasi tra la porta e lo spigolo.
+	bicicletta(extra, col, door_x - s * 1.75, D / 2 + 0.3, (1.0, 0.0))
 	for k in range(3):
-		x = -s * (xi - 0.4) + s * k * 0.35
+		x = s * (W / 2 - 0.3) - s * k * 0.3
 		extra.lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.25), (0.0, 0.25)], 6, "cotto", center=(x, 0.0, D / 2 + 0.25))
 		extra.prism_y((x, 0, D / 2 + 0.25), 0.12, 5, 0.25, 0.45, "uva")
 	return h, extra, col
@@ -660,7 +664,11 @@ class Baita(House):
 		# travi del tetto a vista e il solaio del fienile sopra metà stanza
 		self.roof()
 		self.chimney()
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		# zoccolo di pietra scura: solo il bordo esterno (se coprisse tutta la pianta nasconderebbe il pavimento)
+		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, -D / 2 + 0.01), "pietra_scura")
+		self.vis.box((-W / 2 - 0.06, 0, D / 2 - 0.01), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (-W / 2 + 0.01, 0.3, D / 2 + 0.06), "pietra_scura")
+		self.vis.box((W / 2 - 0.01, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
 		return self
 
 

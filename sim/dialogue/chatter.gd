@@ -42,6 +42,7 @@ const LINES := {
 	&"tra_tempo_sereno": "Bella giornata, almeno quella.",
 	&"tra_giu": "Lascia stare, oggi non è giornata.",
 	&"tra_congedo": "Ci vediamo.",
+	&"tra_nome_diverso": "{sentito}? Ma a me ha detto che si chiama {nome}!",
 }
 const SAID := {
 	Intention.THANK: [&"tra_grazie", &"tra_grazie_risposta"],
@@ -76,13 +77,27 @@ static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx
 	for m: Memory in told:
 		var teller: NpcMind = a if m.heard_from == a.npc_id else b
 		var hearer: NpcMind = b if teller == a else a
-		_add(out, teller, hearer, &"tra_voce", names, {"voce": MemoryText.describe(m, names)}, m)
-		_add(out, hearer, teller, &"tra_voce_crede" if m.reliability >= BELIEVES else &"tra_voce_dubbio", names)
+		# il giocatore, chi racconta lo chiama come lo conosce lui ("quello che si fa chiamare Marco")
+		_add(out, teller, hearer, &"tra_voce", names, {"voce": MemoryText.describe(m, PlayerNames.names_for(teller, names, m))}, m)
+		var other_name := _clashing_name(hearer, m)
+		if other_name != "":
+			_add(out, hearer, teller, &"tra_nome_diverso", names, {"nome": other_name, "sentito": String(m.object)})
+		else:
+			_add(out, hearer, teller, &"tra_voce_crede" if m.reliability >= BELIEVES else &"tra_voce_dubbio", names)
 	if out.size() <= 2:
 		_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
 	if out.size() < MAX_LINES:
 		_add(out, b, a, &"tra_congedo", names)
 	return out.slice(0, MAX_LINES)
+
+
+## Chi ascolta si è sentito dire dal giocatore un nome diverso da quello che gli
+## raccontano (PlayerNames): restituisce il suo, o "".
+static func _clashing_name(hearer: NpcMind, m: Memory) -> String:
+	if m.verb != PlayerNames.VERB_GIVEN or m.subject != AgentState.PLAYER_ID:
+		return ""
+	var own := hearer.player_alias.name
+	return own if own != "" and own != String(m.object) else ""
 
 
 static func _greeting(mind: NpcMind, other_id: StringName) -> StringName:

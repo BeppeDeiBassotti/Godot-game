@@ -428,7 +428,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	st = Style(
 		width=5.6, depth=6.6, h_upper=1.9, pitch_deg=30,
 		upper_mat="pietra", gable_mat="pietra", upper_inner_mat="intonaco_sporco",
-		inner_mat="intonaco_sporco", floor_mat="pietra_chiara",
+		inner_mat="intonaco_sporco", floor_mat="ceppi",
 		shutter_mat="legno", frame_mat="pietra_chiara", log_corners=False, balcony=False,
 		windows={"front": 1, "back": 1, "left": 1, "right": 1},
 		upper_windows={"front": 1, "back": 1},
@@ -452,7 +452,7 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	st = Style(
 		width=6.4, depth=7.4, h_ground=2.9, h_upper=2.5, pitch_deg=28,
 		ground_mat="intonaco_rosa", upper_mat="intonaco_rosa", gable_mat="intonaco_rosa",
-		upper_inner_mat="intonaco_bianco", floor_mat="cotto", upper_floor_mat="legno_chiaro",
+		upper_inner_mat="intonaco_bianco", floor_mat="ceppi", upper_floor_mat="legno_chiaro",
 		shutter_mat="verde_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
 		balcony=True, balcony_mat="ferro", stair_side=1, door_s=0.3,
 		windows={"front": 1, "back": 2, "left": 2, "right": 1},
@@ -476,7 +476,7 @@ def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 		width=6.8, depth=7.0, h_ground=3.0, h_upper=2.6, pitch_deg=26,
 		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_ocra", upper_inner_mat="intonaco_bianco",
-		floor_mat="pietra_chiara", upper_floor_mat="legno",
+		floor_mat="ceppi", upper_floor_mat="legno",
 		shutter_mat="verde_scuri", frame_mat="pietra_chiara", log_corners=False, quoins=True,
 		balcony=False, door_s=0.5, stair_side=-1,
 		windows={"front": 2, "back": 2, "left": 1, "right": 1},
@@ -598,7 +598,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		width=9.0, depth=8.0, h_ground=3.0, h_upper=2.4, pitch_deg=26,
 		ground_mat="intonaco_ocra", upper_mat="intonaco_ocra", gable_mat="intonaco_ocra",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
-		floor_mat="cotto", upper_floor_mat="legno",
+		floor_mat="ceppi", upper_floor_mat="legno",
 		shutter_mat="rosso_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
 		balcony=False, stair_side=-1, door_s=0.5, open_window=False,
 		windows={"front": 2, "back": 1, "left": 1, "right": 2},
@@ -673,7 +673,11 @@ class Chiesa(House):
 		self.roof()
 		if st.quoins:
 			self.quoin_stones()
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		# zoccolo di pietra scura: solo il bordo esterno (se coprisse tutta la pianta nasconderebbe il pavimento)
+		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, -D / 2 + 0.01), "pietra_scura")
+		self.vis.box((-W / 2 - 0.06, 0, D / 2 - 0.01), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (-W / 2 + 0.01, 0.3, D / 2 + 0.06), "pietra_scura")
+		self.vis.box((W / 2 - 0.01, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
 		return self
 
 
@@ -710,7 +714,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	st = Style(
 		width=7.0, depth=12.0, h_ground=6.0, h_upper=0.0, pitch_deg=32, overhang=0.5,
 		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
-		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco", floor_mat="pietra_chiara",
+		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco", floor_mat="ceppi",
 		shutter_mat=None, frame_mat="pietra_chiara", log_corners=False, quoins=True,
 		balcony=False, chimney=False, door_s=0.5, open_window=False,
 	)
@@ -739,9 +743,9 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 		for sx in (-1, 1):
 			x0, x1 = sorted((sx * 0.65, sx * (xi - 0.25)))
 			extra.box((x0, 0.42, z), (x1, 0.48, z + 0.4), "legno")
-			extra.box((x0, 0.48, z + 0.38), (x1, 0.95, z + 0.45), "legno_scuro")
+			extra.box((x0, 0.48, z + 0.38), (x1, 0.95, z + 0.45), "legno")
 			for x in (x0 + 0.05, x1 - 0.1):
-				extra.box((x, 0, z), (x + 0.05, 0.42, z + 0.4), "legno_scuro")
+				extra.box((x, 0, z), (x + 0.05, 0.42, z + 0.4), "legno")
 			col.box((x0, 0, z), (x1, 0.95, z + 0.45), "legno")
 			n = max(1, int((x1 - x0 - 0.2) / 0.6))
 			for i in range(n):

@@ -420,12 +420,14 @@ class House:
 		self.vis.box((dx0, 1.9, ze0), (dx1, top, ze1), by_normal("legno_vecchio", "legno_scuro"))
 		self.col.box((dx0, 1.9, ze0), (dx1, top, ze1), "pietra")
 		self.vis.box((dx0 - 0.06, 1.9, ze0 - 0.02), (dx1 + 0.06, 1.98, ze1 + 0.02), "trave")
-		# porta: cardine sul lato del muro esterno, si apre verso la stanza (−Z)
+		# porta: cardine sul lato del muro esterno, si apre verso la cantina (+Z): aperta verso
+		# la stanza spazzava il corridoio stretto tra la scala e il muro di fondo e spingeva via
+		# chi ci stava davanti
 		hinge_x = dx0 if st.stair_side < 0 else dx1
 		u = (1, 0, 0) if st.stair_side < 0 else (-1, 0, 0)
 		cx = (ex0 + ex1) / 2
 		self.cellar = {
-			"door": {"hinge": (hinge_x + u[0] * 0.01, 0.0, ze0 + 0.02), "u": u, "open": (0, 0, -1), "width": 0.76, "height": 1.88, "mat": "legno_vecchio"},
+			"door": {"hinge": (hinge_x + u[0] * 0.01, 0.0, ze0 + 0.02), "u": u, "open": (0, 0, 1), "width": 0.76, "height": 1.88, "mat": "legno_vecchio"},
 			# botola nel pavimento, a metà: ci si arriva chinati
 			"trapdoor": {"hinge": (cx - 0.35, 0.05, sz0 + 1.6), "u": (0, 0, -1), "axis": (1, 0, 0), "width": 0.7, "height": 0.7},
 			"inside": (ex0, sz0, ex1, sz1),

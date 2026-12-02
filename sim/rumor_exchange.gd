@@ -33,6 +33,8 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 		SocialTalk.hear(speaker, listener, heard, SocialTalk.is_badmouthing(speaker, m), now)
 		listener.memory.add(heard)
 		react_to_rumor_about_self(listener, heard)
+		# un altro nome del giocatore? se ne accorge (PlayerNames)
+		PlayerNames.on_heard(listener, heard, now)
 		return heard
 	return null
 

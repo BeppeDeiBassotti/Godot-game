@@ -199,6 +199,15 @@ class Scene:
 			"light_color = Color(1, 0.8, 0.55, 1)\nlight_energy = 0.8\nomni_range = 2.8"
 		)
 
+	def street_light(self, name: str, x: float, y: float, z: float) -> None:
+		"""Luce di un lampione: si accende da sola quando fa buio (world/luce_lampione.gd)."""
+		self.node(
+			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
+			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})\n"
+			f"visible = false\nlight_color = Color(1, 0.8, 0.52, 1)\nlight_energy = 0.0\nomni_range = 9.0\nomni_attenuation = 1.4\n"
+			f'script = ExtResource("{self.res("res://world/luce_lampione.gd", "Script")}")'
+		)
+
 	def house_light(self, name: str, house_id: str, x: float, y: float, z: float, energy: float = 1.4, reach: float = 6.0) -> None:
 		self.node(
 			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
@@ -385,7 +394,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 		if house.cellar:
 			c = house.cellar
 			porta(sc, f"cantina_{name.removeprefix('casa_')}", f"{name}_cantina", c["door"], (x, z, th),
-				{"display_name": "Porta della cantina", "lock_id": "cantina_" + name.removeprefix("casa_"), "angle": 100.0})
+				{"display_name": "Porta della cantina", "lock_id": "cantina_" + name.removeprefix("casa_"), "angle": 90.0})
 			t = dict(c["trapdoor"], open=(0.0, 1.0, 0.0))
 			porta(sc, f"botola_{name.removeprefix('casa_')}", f"{name}_botola", t, (x, z, th),
 				{"display_name": "Botola", "lock_id": "botola_" + name.removeprefix("casa_"), "sealed": True,
@@ -518,7 +527,11 @@ def main() -> None:
 			sc.seat(f"Panchina{k + 1}_{j + 1}", x + ox, ground(x, z), z + oz, th, "piazzetta")
 	for k, deg in enumerate([20, 95, 160, 200, 250, 340]):
 		x, z = polar(10.0, deg)
-		put("lampione", f"Lampione{k + 1}", x, z, face_center(x, z) + math.pi)
+		th = face_center(x, z) + math.pi
+		put("lampione", f"Lampione{k + 1}", x, z, th)
+		# la lanterna sporge di 0,5 m sul davanti del palo, a 3 m d'altezza
+		ox, oz = rot_y(th, 0.0, 0.5)
+		sc.street_light(f"LuceLampione{k + 1}", x + ox, ground(x, z) + 2.9, z + oz)
 	for k, deg in enumerate([48, 228]):
 		x, z = polar(11.8, deg)
 		put("tiglio", f"Tiglio{k + 1}", x, z, math.radians(deg))

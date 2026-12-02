@@ -39,8 +39,9 @@ var _serial := 0
 const NEUTRAL_FACE := FaceRules.NEUTRAL
 
 
-## Costruisce i pezzi. `brow_color` = colore dei capelli.
-func build(brow_color: Color) -> void:
+## Costruisce i pezzi. `brow_color` = colore dei capelli (e della barba, se c'è);
+## `beard` = 0 niente, 1 corta, 2 barbone.
+func build(brow_color: Color, beard: int = 0) -> void:
 	var white := _material(EYE_WHITE)
 	var dark := _material(PUPIL)
 	var brow := _material(brow_color.darkened(0.15))
@@ -52,6 +53,22 @@ func build(brow_color: Color) -> void:
 		_brows.append(_box(Vector3(0.052, 0.013, 0.012), Vector3(side * EYE_X, BROW_Y, FRONT - 0.001), brow))
 		_corners.append(_box(Vector3(0.022, 0.011, 0.008), Vector3(side * 0.03, MOUTH_Y, FRONT - 0.001), lips))
 	_mouth = _box(Vector3(0.04, 0.011, 0.008), Vector3(0, MOUTH_Y, FRONT - 0.001), lips)
+	if beard > 0:
+		_build_beard(brow_color.darkened(0.05), beard)
+
+
+## Barba a pezzi piani sotto e ai lati della bocca (la bocca resta libera) + baffi.
+func _build_beard(color: Color, size: int) -> void:
+	var mat := _material(color)
+	var z := FRONT + 0.001
+	if size >= 2:
+		_box(Vector3(0.21, 0.07, 0.034), Vector3(0, 0.03, z), mat)  # mento e guance basse
+		_box(Vector3(0.05, 0.12, 0.034), Vector3(-0.085, 0.085, z), mat)  # basette
+		_box(Vector3(0.05, 0.12, 0.034), Vector3(0.085, 0.085, z), mat)
+		_box(Vector3(0.13, 0.09, 0.03), Vector3(0, -0.04, z + 0.005), mat)  # barbone che scende
+	else:
+		_box(Vector3(0.15, 0.04, 0.026), Vector3(0, 0.04, z), mat)
+	_box(Vector3(0.08, 0.016, 0.016), Vector3(0, MOUTH_Y + 0.026, FRONT - 0.003), mat)  # baffi
 
 
 ## A ogni frame: l'espressione e lo sguardo dalla mente. `look_at_point` è dove si
