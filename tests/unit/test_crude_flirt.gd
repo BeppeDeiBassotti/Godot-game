@@ -36,6 +36,7 @@ func _mind(id: String) -> NpcMind:
 	m.goals.goals.clear()
 	m.first_goals.clear()
 	m.agenda.entries.clear()
+	_free(m)
 	ctx.npc_places[m.npc_id] = &"piazzetta"
 	return m
 
@@ -229,3 +230,14 @@ func test_every_line_has_a_fallback_in_the_right_form() -> void:
 	assert_true(MemoryText.VERBS.has(FlirtTalk.VERB) and MindMemory.JUDGED.has(FlirtTalk.VERB))
 	for act: StringName in [PhraseActs.SWEAR, PhraseActs.FLIRT]:
 		assert_true(Claim.ACT_WORDS.has(act) and MODEL.acts.has(String(act)))
+
+
+## Qui si provano i legami tra persone libere: niente famiglia né coppie di partenza
+## (Rosa e Gigi, Ernesto e Ines: scheda 14).
+func _free(m: NpcMind) -> void:
+	m.family.clear()
+	for id: StringName in m.relationships:
+		var rel: Relationship = m.relationships[id]
+		if rel.has_tag(Bonds.TAG_COUPLE):
+			rel.tags.erase(Bonds.TAG_COUPLE)
+			rel.attraction = 0.0

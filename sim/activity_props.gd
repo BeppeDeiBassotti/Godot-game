@@ -36,7 +36,7 @@ const BY_ANIMATION := {
 const BARE: Array[StringName] = [
 	&"dormire", &"bere", &"lavarsi", &"seduto", &"seduto_panca", &"parlare",
 	&"guardarsi_intorno", &"pregare", &"celebrare", &"suonare_campana", &"salutare",
-	&"chiamare_aiuto", &"accovacciato", &"estirpare",
+	&"chiamare_aiuto", &"accovacciato", &"estirpare", &"armeggiare",
 	# a un tavolo: l'oggetto (il portatile di Giulia, il quaderno) è già sul mobile
 	&"scrivere",
 ]

@@ -3,8 +3,10 @@ extends TestCase
 ## perfetti e arrivano subito dove la mente vuole andare. Controlla che la
 ## giornata di ognuno sia credibile, dal mattino alla sera.
 
-const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi"]
 const STEP := 0.05
+## Chi dorme nel letto del marito o della moglie (scheda 14).
+const SHARED_BED := {&"ines": &"ernesto", &"gigi": &"rosa"}
 
 
 ## Ritorna anche "outcomes": {npc_id: {esito: quanti impegni}}.
@@ -19,7 +21,7 @@ func _simulate(days: int, rng_seed := 3) -> Dictionary:
 		var mind := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
 		minds[id] = mind
 		ctx.agents[mind.npc_id] = mind.agent  # i soldi passano davvero (Livelihood)
-		ctx.households[mind.household.house_id] = mind.household
+		Household.join(mind, ctx.households)
 	var places := {}
 	var talks := [0]
 	var outcomes := {}
@@ -70,7 +72,7 @@ func test_everybody_sleeps_at_night_in_their_bed() -> void:
 		var nights := 0
 		for d in range(1, 7):
 			var seen: Array = r.places[id].get(d * 24 + 2, [])  # le 2 di notte
-			if ("letto_%s:dorme" % id) in seen:
+			if ("letto_%s:dorme" % SHARED_BED.get(id, id)) in seen:
 				nights += 1
 		assert_true(nights >= 5, "%s dorme nel suo letto alle 2 almeno 5 notti su 6: %d" % [id, nights])
 

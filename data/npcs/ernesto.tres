@@ -784,9 +784,16 @@ goals = Array[ExtResource("8_rvh4o")]([SubResource("Resource_q8yjo"), SubResourc
 favours = Array[ExtResource("8_rvh4o")]([SubResource("Resource_k0akv")])
 life_goal = "Arrivare in fondo senza dover raccontare cosa successe in miniera"
 secrets = Array[ExtResource("10_2x7kp")]([SubResource("Resource_16sso")])
+family = {
+&"ines": &"moglie",
+&"michele": &"figlio"
+}
 initial_relationships = {
 "don_livio": Vector2(40, 50),
+&"gigi": Vector2(25, 30),
 "giulia": Vector2(-30, -20),
+&"ines": Vector2(60, 55),
+&"michele": Vector2(35, 20),
 "ottavio": Vector2(50, 60),
 "rosa": Vector2(20, -10)
 }

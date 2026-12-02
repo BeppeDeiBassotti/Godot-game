@@ -697,10 +697,16 @@ goals = Array[ExtResource("8_vc02y")]([SubResource("Resource_i5tgj"), SubResourc
 favours = Array[ExtResource("8_vc02y")]([SubResource("Resource_si5q3")])
 life_goal = "Vendere l'osteria e andarsene al mare prima di diventare vecchia"
 secrets = Array[ExtResource("18_utafy")]([SubResource("Resource_hnpvi")])
+family = {
+&"gigi": &"marito"
+}
 initial_relationships = {
 &"don_livio": Vector2(10, 30),
 &"ernesto": Vector2(30, 20),
+&"gigi": Vector2(45, 35),
 &"giulia": Vector2(40, 10),
+&"ines": Vector2(35, 25),
+&"michele": Vector2(15, 10),
 &"ottavio": Vector2(-10, 20)
 }
 phrase_book = SubResource("Resource_u7lrq")

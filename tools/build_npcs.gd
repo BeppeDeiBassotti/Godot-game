@@ -1,6 +1,7 @@
 extends SceneTree
-## Genera le schede dei quattro abitanti nuovi (Rosa, Don Livio, Giulia, Ottavio) e
-## aggiorna quella di Ernesto con le cose comuni (letto, dispensa, spesa, messa, chiavi).
+## Genera le schede degli abitanti (Rosa, Don Livio, Giulia, Ottavio e quelli della 0.7:
+## Ines, Michele, Gigi) e aggiorna quella di Ernesto con le cose comuni (letto, dispensa,
+## spesa, messa, chiavi, famiglia).
 ## Uso:  godot --headless --path . --script res://tools/build_npcs.gd
 ## Le schede si possono poi ritoccare nell'editor; rilanciare questo script le riscrive.
 
@@ -18,12 +19,14 @@ const BLADDER_NEED := [&"bagno", 80, 5.0, 0.6]
 ## Quanto riempiono la vescica bere e mangiare, in punti di "bagno" per ora d'azione.
 const DRINK_FILLS := -60.0
 const MEAL_FILLS := -12.0
+## Come Ernesto vede i nuovi (la sua scheda è scritta a mano: qui si aggiunge solo questo).
+const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30)}
 ## Pranzo e cena valgono a casa o all'osteria (e al sacco, per chi ce l'ha).
 const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
 
 func _init() -> void:
-	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio()]:
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi()]:
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
 	_check(ResourceSaver.save(patch_ernesto(load("res://data/npcs/ernesto.tres")), "res://data/npcs/ernesto.tres"), &"ernesto")
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
@@ -390,7 +393,9 @@ func rosa() -> NpcDefinition:
 	var d := definition(&"rosa", "Rosa Pedrazzini", 58, "Ostessa. Calorosa, pettegola, calcolatrice. È l'hub delle voci.",
 		character(personality(90, 55, 85, 50, 45), [&"caloroso", &"pettegolo", &"calcolatore"],
 			{&"soldi": 80.0, &"comunita": 65.0, &"lavoro": 65.0, &"verita": 25.0}, [&"osteria", &"cucinare", &"servire"], [&"bosco"]), &"casa_rosa", H.OPEN_BY_DAY, &"cassetto_credenza",
-		{&"ernesto": Vector2(30, 20), &"don_livio": Vector2(10, 30), &"giulia": Vector2(40, 10), &"ottavio": Vector2(-10, 20)})
+		{&"ernesto": Vector2(30, 20), &"don_livio": Vector2(10, 30), &"giulia": Vector2(40, 10), &"ottavio": Vector2(-10, 20),
+			&"gigi": Vector2(45, 35), &"ines": Vector2(35, 25), &"michele": Vector2(15, 10)})
+	d.family = {&"gigi": &"marito"}
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_rosa", [[23.5, 24.0], [0.0, 7.0]], [[7.0, 8.0]], [[7.5, 8.5]])
 	d.actions[-1].base_weight = 1.0  # l'ostessa mangia al bancone
@@ -435,7 +440,8 @@ func don_livio() -> NpcDefinition:
 	var d := definition(&"don_livio", "Don Livio Ferrari", 66, "Parroco. Gentile, ansioso, ambiguo. Custode delle confessioni.",
 		character(personality(60, 65, 50, 20, 60), [&"gentile", &"ansioso", &"ambiguo"],
 			{&"comunita": 85.0, &"fede": 35.0, &"soldi": 25.0, &"verita": 45.0}, [&"breviario", &"orto_canonica"], [&"carte"]), &"casa_don_livio", H.OPEN_BY_DAY, &"cassetto",
-		{&"ernesto": Vector2(50, 40), &"rosa": Vector2(20, -20), &"giulia": Vector2(30, 30), &"ottavio": Vector2(40, 50)})
+		{&"ernesto": Vector2(50, 40), &"rosa": Vector2(20, -20), &"giulia": Vector2(30, 30), &"ottavio": Vector2(40, 50),
+			&"ines": Vector2(35, 40), &"michele": Vector2(25, 20), &"gigi": Vector2(20, 10)})
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_don_livio", [[22.0, 24.0], [0.0, 5.5]], [[6.0, 6.5]], [[12.0, 13.0], [19.5, 20.5]])
 	var visite := act(T, &"visite", "Visita alle case", &"parlare", &"", 1.0, 1.0, {&"scopo": 15.0, &"socialita": 15.0}, [days(LUN_SAB), window(15.0, 18.5)], [[16.0, 17.5]])
@@ -491,7 +497,8 @@ func giulia() -> NpcDefinition:
 	var d := definition(&"giulia", "Giulia Moretti", 31, "Tornata da Milano. Brillante, inquieta, idealista. Indaga sulla miniera.",
 		character(personality(55, 40, 90, 70, 75), [&"brillante", &"inquieto", &"idealista"],
 			{&"verita": 90.0, &"famiglia": 70.0, &"lavoro": 70.0, &"fede": 20.0, &"soldi": 35.0}, [&"fotografare", &"bosco", &"miniera"], [&"messa"]), &"casa_giulia", H.ALWAYS_LOCKED, &"valigia",
-		{&"ernesto": Vector2(-10, -40), &"rosa": Vector2(30, -10), &"don_livio": Vector2(20, 10), &"ottavio": Vector2(50, 40)})
+		{&"ernesto": Vector2(-10, -40), &"rosa": Vector2(30, -10), &"don_livio": Vector2(20, 10), &"ottavio": Vector2(50, 40),
+			&"ines": Vector2(20, 15), &"michele": Vector2(25, 15), &"gigi": Vector2(15, 5)})
 	d.needs = needs({&"socialita": &"sociability", &"divertimento": &"impulsivity"})
 	d.actions = common(&"casa_giulia", [[0.5, 8.0]], [[8.0, 9.0]], [[8.5, 9.5], [13.0, 14.0], [20.0, 21.0]])
 	d.actions.append_array([
@@ -535,7 +542,8 @@ func ottavio() -> NpcDefinition:
 	var d := definition(&"ottavio", "Ottavio Zanetti", 45, "Pastore. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra.",
 		character(personality(20, 70, 30, 60, 55), [&"taciturno", &"stralunato", &"generoso"],
 			{&"lavoro": 70.0, &"comunita": 30.0, &"soldi": 30.0, &"verita": 60.0}, [&"prato_capre", &"stalla", &"mungere"], [&"piazzetta"]), &"casa_ottavio", H.KEY_UNDER_MAT, &"sotto_zerbino",
-		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30)})
+		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30),
+			&"ines": Vector2(20, 25), &"michele": Vector2(40, 45), &"gigi": Vector2(5, 0)})
 	d.needs = needs({&"socialita": &"sociability"})
 	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello da pastore, sempre in tasca
 	d.actions = common(&"casa_ottavio", [[21.0, 24.0], [0.0, 4.5]], [[4.5, 5.0], [18.0, 19.0]], [[7.0, 8.0], [12.5, 13.5], [19.0, 20.0]])
@@ -586,6 +594,9 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	d.key_habit = H.ALWAYS_LOCKED
 	d.spare_key_spot = &"cassapanca"
 	d.pantry_start = 3
+	d.family = {&"ines": &"moglie", &"michele": &"figlio"}
+	for other: StringName in NEW_RELATIONS_ERNESTO:
+		d.initial_relationships[other] = NEW_RELATIONS_ERNESTO[other]
 	var has_bladder := false
 	for n in d.needs:
 		if n.id == &"energia":
@@ -652,6 +663,118 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.8, GIOVEDI),
 		bedtime(22.25),
 	]
+	social(d)
+	return d
+
+
+# --- 0.7: la famiglia di Ernesto e Gigi (scheda 14, N3) ------------------------------
+
+func ines() -> NpcDefinition:
+	var d := definition(&"ines", "Ines Bertola", 33, "Moglie di Ernesto. Svelta, affettuosa, comanda in casa. Finisce le frasi del marito.",
+		character(personality(75, 60, 55, 55, 65), [&"caloroso", &"leale"],
+			{&"famiglia": 90.0, &"comunita": 60.0, &"lavoro": 60.0, &"verita": 40.0}, [&"cucinare", &"piazzetta", &"messa"], [&"miniera"]), &"casa_ernesto", H.ALWAYS_LOCKED, &"cassapanca",
+		{&"ernesto": Vector2(55, 50), &"michele": Vector2(80, 60), &"rosa": Vector2(30, 20), &"don_livio": Vector2(30, 35), &"giulia": Vector2(20, 15), &"ottavio": Vector2(20, 25), &"gigi": Vector2(20, 15)})
+	d.family = {&"ernesto": &"marito", &"michele": &"figlio"}
+	d.pantry_start = 3
+	d.needs = needs({&"socialita": &"sociability"})
+	d.actions = common(&"casa_ernesto", [[22.5, 24.0], [0.0, 6.5]], [[6.5, 7.0]], [[7.0, 7.5], [12.5, 13.5], [19.5, 20.5]])
+	d.actions.append_array([
+		at_station(act(A, &"cucinare", "Cucinare per casa", &"cucinare", &"casa_ernesto", 1.0, 1.0, {&"scopo": 18.0}, [window(10.0, 12.5)], [[11.0, 12.0]]), &"cucina"),
+		act(T, &"rammendare", "Rammendare in piazza con chi passa", &"seduto_panca", &"piazzetta", 1.5, 0.9, {&"scopo": 10.0, &"socialita": 18.0}, [window(14.5, 18.0)], [[15.0, 17.0]]),
+		act(A, &"faccende", "Le faccende di casa", &"armeggiare", &"casa_ernesto", 1.0, 0.6, {&"scopo": 14.0}, [window(8.0, 11.0)], [[8.0, 10.0]]),
+		act(T, &"osteria", "Un bicchiere all'osteria", &"bere_seduto", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [need_c(&"socialita"), window(18.0, 22.0)], [[19.0, 21.0]]),
+		sunday_mass(1.2),
+	])
+	d.schedule = [
+		commit(&"faccende", "Faccende", &"faccende", 8.0, 1.5, 0.4, LUN_SAB, 1.0),
+		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.8, DOMENICA),
+		commit(&"cucina", "Cucinare il pranzo", &"cucinare", 11.0, 0.9, 0.6, TUTTI, 0.75),
+		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.5, TUTTI, 1.0, PASTO),
+		commit(&"piazza", "Rammendo in piazza", &"rammendare", 15.0, 1.5, 0.5, LUN_SAB, 1.0),
+		bedtime(22.5),
+	]
+	d.life_goal = "Tenere insieme la famiglia, e che Michele un giorno parli"
+	d.secrets = [secret(&"copre_michele", &"ines", "Sa che Michele esce di notte e va nel bosco. Lascia la porta accostata e lo copre con Ernesto.")]
+	d.phrase_book = phrases(&"ines", [
+		["saluto", "{saluto}! <<Lei è|Tu sei>> quello nuovo. Io sono la moglie di Ernesto, sì, quella giovane. Lo so cosa dicono."],
+		["chiacchiera", "Ernesto brontola, ma è buono come il pane. Il pane di ieri, però."],
+		["occupato", "Un attimo, che se si brucia il sugo chi lo sente."],
+	])
+	_look(d, Color(0.93, 0.78, 0.66), Color(0.82, 0.55, 0.15), Color(0.28, 0.24, 0.3), Color(0.12, 0.08, 0.06), 0.94)
+	social(d)
+	return d
+
+
+func michele() -> NpcDefinition:
+	var d := definition(&"michele", "Michele", 11, "Figlio di Ernesto e Ines. Silenzioso, schivo. Di notte gira per il bosco, e nessuno sa perché.",
+		character(personality(10, 25, 90, 40, 60), [&"taciturno", &"riservato", &"stralunato"],
+			{&"famiglia": 55.0, &"comunita": 15.0, &"verita": 70.0}, [&"bosco", &"leggere"], [&"piazzetta", &"messa"]), &"casa_ernesto", H.ALWAYS_LOCKED, &"cassapanca",
+		{&"ernesto": Vector2(30, 25), &"ines": Vector2(70, 65), &"ottavio": Vector2(30, 30), &"don_livio": Vector2(5, 10), &"rosa": Vector2(5, 0), &"giulia": Vector2(20, 15), &"gigi": Vector2(0, 0)})
+	d.family = {&"ernesto": &"padre", &"ines": &"madre"}
+	d.pantry_start = 3
+	d.needs = needs({&"socialita": &"sociability"})
+	# dorme tardi: prima di andare a letto, di nascosto, il bosco
+	d.actions = common(&"casa_ernesto", [[0.5, 8.0]], [[8.0, 8.5]], [[8.0, 8.5], [12.5, 13.5], [19.5, 20.5]])
+	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fanno i grandi
+	d.actions.append_array([
+		act(A, &"compiti", "Fare i compiti", &"leggere", &"casa_ernesto", 1.5, 0.9, {&"scopo": 15.0}, [days(LUN_SAB), window(8.5, 12.5)], [[9.0, 11.5]]),
+		act(A, &"bosco", "Sparire nel bosco", &"guardarsi_intorno", &"bosco", 1.5, 1.0, {&"divertimento": 25.0, &"scopo": 8.0}, [window(14.0, 18.5)], [[15.0, 18.0]]),
+		act(A, &"bosco_notte", "Girare per il bosco di notte", &"guardarsi_intorno", &"bosco", 1.0, 0.8, {&"divertimento": 30.0, &"scopo": 10.0}, [window(22.5, 1.0)], [[23.0, 24.0], [0.0, 0.5]]),
+		# un bambino che non parla con nessuno, con la mamma sì: la sera, a casa
+		act(T, &"con_la_mamma", "Stare vicino alla mamma", &"seduto", &"casa_ernesto", 0.75, 0.7, {&"socialita": 30.0}, [need_c(&"socialita"), window(19.0, 22.5)], [[20.5, 21.5]]),
+		act(A, &"giocare", "Starsene per conto suo in piazza", &"seduto_panca", &"piazzetta", 0.75, 0.3, {&"divertimento": 12.0}, [window(17.0, 19.5)], [[17.5, 19.0]]),
+		sunday_mass(0.6),
+	])
+	d.schedule = [
+		commit(&"compiti", "Compiti", &"compiti", 9.0, 2.0, 0.5, LUN_SAB, 1.0),
+		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.7, DOMENICA),
+		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.6, TUTTI, 1.0, PASTO),
+		commit(&"bosco", "Il bosco", &"bosco", 15.5, 2.0, 0.5, TUTTI, 1.0),
+		commit(&"bosco_notte", "Il bosco di notte", &"bosco_notte", 23.0, 0.9, 0.8, TUTTI, 0.75),
+		bedtime(0.5),
+	]
+	d.life_goal = "Nessuno lo sa"
+	d.phrase_book = phrases(&"michele", [
+		["saluto", "Mh."],
+		["chiacchiera", "..."],
+		["occupato", "No."],
+	])
+	_look(d, Color(0.9, 0.76, 0.64), Color(0.22, 0.32, 0.24), Color(0.24, 0.22, 0.2), Color(0.12, 0.08, 0.06), 1.0)
+	return d
+
+
+func gigi() -> NpcDefinition:
+	var d := definition(&"gigi", "Gigi Pedrazzini", 63, "Marito di Rosa, dietro il banco dell'osteria. Barzellette che non fanno ridere, la storia della trota.",
+		character(personality(80, 60, 35, 55, 40), [&"caloroso", &"calcolatore"],
+			{&"famiglia": 45.0, &"comunita": 60.0, &"soldi": 55.0, &"verita": 30.0}, [&"osteria", &"carte"], [&"bosco"]), &"casa_rosa", H.OPEN_BY_DAY, &"cassetto_credenza",
+		{&"rosa": Vector2(40, 30), &"ernesto": Vector2(30, 30), &"don_livio": Vector2(15, 20), &"giulia": Vector2(25, 10), &"ottavio": Vector2(10, 15), &"ines": Vector2(25, 20), &"michele": Vector2(5, 5)})
+	d.family = {&"rosa": &"moglie"}
+	d.needs = needs({&"socialita": &"sociability"})
+	d.actions = common(&"casa_rosa", [[0.0, 8.0]], [[8.0, 8.5]], [[8.5, 9.0]])
+	d.actions[-2].base_weight = 1.0  # mangia all'osteria, come Rosa
+	d.actions.append_array([
+		act(A, &"cantina", "Tirare su il vino dalla cantina", &"armeggiare", &"osteria", 0.75, 0.9, {&"scopo": 15.0}, [days(LUN_SAB), window(9.0, 11.0)], [[9.5, 10.5]]),
+		act(T, &"banco", "Asciugare bicchieri al banco", &"servire", &"osteria", 1.5, 1.2, {&"scopo": 12.0, &"socialita": 18.0, &"divertimento": 8.0}, [window(11.0, 24.0)], [[11.5, 14.0], [18.0, 23.5]]),
+		act(T, &"giro_piazza", "Due chiacchiere in piazza", &"parlare", &"piazzetta", 0.75, 0.6, {&"socialita": 15.0}, [window(15.0, 17.5)], [[15.5, 17.0]]),
+		cards(),
+		sunday_mass(0.5),
+	])
+	d.schedule = [
+		commit(&"cantina", "Il vino dalla cantina", &"cantina", 9.75, 0.6, 0.5, LUN_SAB, 1.0),
+		commit(&"banco_pranzo", "Al banco a pranzo", &"banco", 11.75, 2.0, 0.7, TUTTI, 0.75),
+		commit(&"piazza", "Chiacchiere in piazza", &"giro_piazza", 15.5, 0.75, 0.3, TUTTI, 1.0),
+		commit(&"banco_sera", "Al banco la sera", &"banco", 18.25, 3.0, 0.7, TUTTI, 0.75),
+		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.8, GIOVEDI),
+		bedtime(23.75),
+	]
+	d.life_goal = "Arrivare alla pensione senza che Rosa scopra niente"
+	d.secrets = [secret(&"padre_nino", &"gigi", "È il padre di Nino, il figlio della Pina. Rosa non lo sa. E il giovedì si gioca a carte, di nascosto, l'incasso della settimana.")]
+	d.phrase_book = phrases(&"gigi", [
+		["saluto", "{saluto}! <<Lo sa|Lo sai>> quella del carabiniere e della trota? No? Meglio così."],
+		["chiacchiera", "Ai miei tempi le trote erano lunghe così. Adesso sono lunghe così. Colpa del governo."],
+		["occupato", "Un momento, che asciugo questo bicchiere. È sempre lo stesso, ma va asciugato."],
+	])
+	_look(d, Color(0.86, 0.66, 0.56), Color(0.85, 0.85, 0.8), Color(0.22, 0.2, 0.18), Color(0.7, 0.7, 0.7), 1.04)
 	social(d)
 	return d
 

@@ -24,6 +24,12 @@ static func cost_of(action: NpcAction, mind: NpcMind, prices: PriceList = null) 
 		return 0
 	if payee_of(action, list) == mind.npc_id:
 		return 0
+	# a un bambino il piatto lo offre l'oste, o lo pagano i suoi (scheda 14)
+	if Childhood.is_child(mind):
+		return 0
+	# marito e moglie non si pagano tra loro (Gigi all'osteria di Rosa)
+	if mind.family.get(payee_of(action, list), &"") in Childhood.SPOUSES:
+		return 0
 	return int(list.action_costs.get(action.id, 0))
 
 

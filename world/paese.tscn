@@ -603,11 +603,18 @@ tags = Array[StringName]([&"acqua", &"casa", &"bagno"])
 owner_id = &"ernesto"
 
 [node name="letto_ernesto" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.944, 2.800, 10.583)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.658, 2.800, 10.992)
 script = ExtResource("29_place_marker")
 place_id = &"letto_ernesto"
 tags = Array[StringName]([&"letto"])
 owner_id = &"ernesto"
+
+[node name="letto_michele" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.115, 2.800, 9.427)
+script = ExtResource("29_place_marker")
+place_id = &"letto_michele"
+tags = Array[StringName]([&"letto"])
+owner_id = &"michele"
 
 [node name="Scala_ernesto" type="NavigationLink3D" parent="Scale"]
 start_position = Vector3(-11.591, 0.000, 10.557)
@@ -637,7 +644,7 @@ tags = Array[StringName]([&"acqua", &"casa", &"bagno"])
 owner_id = &"rosa"
 
 [node name="letto_rosa" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.411, 2.900, 6.279)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.224, 2.900, 6.742)
 script = ExtResource("29_place_marker")
 place_id = &"letto_rosa"
 tags = Array[StringName]([&"letto"])
@@ -891,14 +898,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
 shape = SubResource("forma_finestra_casa_rosa")
 
 [node name="baule_rosa" parent="Navigazione/Contenitori" instance=ExtResource("42_baule")]
-transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 18.404, 2.900, 4.901)
+transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 18.310, 2.900, 5.133)
 container_id = &"baule_rosa"
 owner_id = &"rosa"
 place_id = &"casa_rosa"
 content_ids = Array[StringName]([&"cassa_osteria"])
 
 [node name="comodino_rosa" parent="Navigazione/Contenitori" instance=ExtResource("43_comodino")]
-transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 20.165, 2.900, 6.497)
+transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 19.977, 2.900, 6.960)
 container_id = &"comodino_rosa"
 owner_id = &"rosa"
 place_id = &"casa_rosa"
@@ -1324,14 +1331,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.350, 0.350, 0)
 shape = SubResource("forma_botola_ernesto")
 
 [node name="baule_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("42_baule")]
-transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -16.273, 2.800, 9.014)
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -16.129, 2.800, 9.219)
 container_id = &"baule_ernesto"
 owner_id = &"ernesto"
 place_id = &"casa_ernesto"
 content_ids = Array[StringName]([&"rotolo_banconote", &"sega"])
 
 [node name="comodino_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("43_comodino")]
-transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -17.629, 2.800, 10.965)
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -17.342, 2.800, 11.374)
 container_id = &"comodino_ernesto"
 owner_id = &"ernesto"
 place_id = &"casa_ernesto"

@@ -815,7 +815,10 @@ secrets = Array[ExtResource("17_qpqeg")]([SubResource("Resource_ju7yt")])
 initial_relationships = {
 &"don_livio": Vector2(20, 20),
 &"ernesto": Vector2(60, 70),
+&"gigi": Vector2(5, 0),
 &"giulia": Vector2(40, 30),
+&"ines": Vector2(20, 25),
+&"michele": Vector2(40, 45),
 &"rosa": Vector2(0, -30)
 }
 phrase_book = SubResource("Resource_dddan")

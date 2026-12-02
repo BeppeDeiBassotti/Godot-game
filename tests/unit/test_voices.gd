@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Le voci degli abitanti (D1): LineGrammar e i frasari in data/dialogue/voci/.
 
-const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]
+const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi"]
 ## Segnaposto che PlayerTalk.fill riempie sempre nel dialogo.
 const ALWAYS := ["saluto", "npc", "azione", "sto"]
 ## Situazioni del frasario comune e quelle senza tabella LINES, con i loro segnaposto.
@@ -64,7 +64,7 @@ const OTHERS := {
 	"parolaccia_offeso": [], "parolaccia_basta": [], "parolaccia_ride": [], "parolaccia_niente": [],
 	"insulto_pesante_caccia": [], "insulto_pesante_ferito": [], "insulto_pesante_gelo": [],
 	"flirt_gelo": [], "flirt_impegnato": ["chi"], "flirt_troppo": [], "flirt_basta": [], "flirt_ride": [],
-	"flirt_imbarazzo": [], "flirt_arrossisce": [], "flirt_gradito": [], "flirt_ricambia": [],
+	"flirt_imbarazzo": [], "flirt_arrossisce": [], "flirt_gradito": [], "flirt_ricambia": [], "flirt_bambino": [],
 	"intento_corte": ["ora"],
 	# presentarsi (Acquaintance)
 	"presentazione": ["nome"], "presentazione_no": [], "scritto_non_conosci": [], "scritto_si_o_no": [],
