@@ -51,6 +51,8 @@ extends Resource
 @export var shirt_color := Color(0.36, 0.42, 0.33)
 @export var pants_color := Color(0.27, 0.24, 0.22)
 @export var hair_color := Color(0.25, 0.18, 0.12)
+## Barba (stesso colore dei capelli): 0 = niente, 1 = corta, 2 = barbone lungo.
+@export_range(0, 2) var beard := 0
 @export var shoes_color := Color(0.18, 0.14, 0.11)
 ## Statura rispetto a quella di base (circa 1,8 m).
 @export_range(0.8, 1.2) var height_scale: float = 1.0

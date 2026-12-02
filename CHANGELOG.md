@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- I sei lampioni della piazza fanno luce: si accendono al crepuscolo e si spengono all'alba, con una piccola dissolvenza, e di notte la piazza ha pozze di luce calda (`world/luce_lampione.gd`, generata da `genera_paese.py`) (PR #130).
+
+### Aspetto degli abitanti
+- Ernesto ha il barbone: la barba (corta o lunga, `NpcDefinition.beard`) si costruisce sul viso e prende il colore dei capelli (PR #130).
+
 ### Nuovi abitanti (0.7)
 - **Famiglie e bambini**, pronti per gli abitanti nuovi: una casa può avere più abitanti, con la dispensa in comune, la luce accesa finché qualcuno è sveglio e la porta chiusa da chi va a letto per ultimo; ad aprire quando bussi va chi è in casa. Marito e moglie partono già in coppia, genitori e figli sono famiglia (si vede in F3 e lo dicono se chiedi). I **bambini** hanno il corpo più piccolo e **non si possono ferire**: un colpo li spaventa e basta, scappano dal genitore più vicino, chi vede la prende molto peggio che con un grande e il paese lo racconta come una cosa grave. La **bestia che segue sempre il padrone** (sarà la capra del margaro): gli sta vicina, lo aspetta fuori dalle case, dorme davanti a casa quando dorme lui (PR #129).
 - **Edifici nuovi**, ancora vuoti: il **municipio** con la scuoletta al piano terra (lavagna, cattedra, tre banchi) e l'ufficio del sindaco, il **negozio** alimentari con banco, bilancia e scaffali pieni, la **caserma** dei carabinieri con la **cella** a sbarre, la **casa del medico** con l'ambulatorio, la **casetta della maestra** piena di libri e la **baita del margaro** fuori paese, con la caldaia del formaggio e il recinto della capra. Tutti visitabili, con il bagno e la finestra che si apre come ingresso alternativo; le botteghe hanno la casa al piano di sopra. Comune, negozio e ambulatorio restano aperti (PR #128).
