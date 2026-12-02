@@ -27,6 +27,9 @@ const SLOT_AUTO := "automatico"
 const AUTO_EVERY_HOURS := 6
 
 var registry := SaveRegistry.new()
+## Passato al gioco riaperto da "Nuova partita" nel menu di pausa: niente menu iniziale.
+const NEW_GAME_ARG := "--nuova-partita"
+
 ## Vero mentre si sta caricando (la scena si ricarica): niente salvataggi automatici.
 var busy := false
 
@@ -37,7 +40,7 @@ func _ready() -> void:
 	GameClock.hour_changed.connect(_on_hour_changed)
 	# Il menu iniziale, una volta sola all'avvio del gioco vero (non in headless:
 	# la CI e le prove partono direttamente nel paese).
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has(NEW_GAME_ARG):
 		_show_start_menu.call_deferred()
 
 

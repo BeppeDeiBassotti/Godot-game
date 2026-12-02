@@ -194,7 +194,7 @@ static func pick(s: DialogueSession, item: ItemInstance, side: int, ctx: WorldCo
 	var d := Deal.open(mind, side, item, AgentState.PLAYER_ID)
 	if d == null:
 		if side == Deal.Side.SELL:
-			var poor := Appraisal.want(mind, item.definition) >= Appraisal.NO_INTEREST and Prices.tradable(item.definition) and mind.agent != null and mind.agent.money <= 0
+			var poor := Appraisal.bid(mind, item.definition, AgentState.PLAYER_ID, false) > 0  # la vorrebbe, ma in tasca non ha abbastanza
 			return _say(s, &"commercio_senza_soldi" if poor else &"commercio_non_compra", ctx, rng)
 		return _say(s, &"commercio_non_vende", ctx, rng)
 	s.deal = d

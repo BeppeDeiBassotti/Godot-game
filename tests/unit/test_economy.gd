@@ -97,6 +97,36 @@ func test_nobody_buys_poisonous_mushrooms() -> void:
 	assert_true(Appraisal.bid(m, ItemDefinition.find(&"porcino"), ME) > 0)
 
 
+func test_nobody_buys_what_he_has_no_use_for() -> void:
+	var priest := _mind("don_livio")
+	assert_eq(Appraisal.bid(priest, ItemDefinition.find(&"katana"), ME), 0, "il parroco non compra una katana")
+	assert_eq(Appraisal.bid(priest, ItemDefinition.find(&"genziana"), ME), 0, "né un fiore che non gli serve")
+	assert_eq(Appraisal.reason(priest, ItemDefinition.find(&"katana")), &"")
+	assert_true(Appraisal.bid(priest, ItemDefinition.find(&"pane"), ME) > 0, "il pane lo compra chiunque")
+
+
+func test_buys_the_tools_of_his_own_work_once() -> void:
+	var m := _mind("ernesto", 500)
+	var axe := ItemDefinition.find(&"accetta")
+	for item: ItemInstance in m.agent.inventory.items.duplicate():
+		if item.item_id == &"accetta":
+			Inventory.transfer(item, m.agent.inventory, null, &"ernesto", 0.0)
+	assert_eq(Appraisal.reason(m, axe), &"usa", "l'accetta gli serve per spaccare la legna")
+	var without := Appraisal.bid(m, axe, ME)
+	assert_true(without > 0)
+	_give(m.agent, &"accetta", &"ernesto")
+	assert_true(Appraisal.want(m, axe) < Appraisal.NO_INTEREST, "un'altra accetta non gli serve")
+
+
+func test_does_not_empty_his_pockets_for_a_tool() -> void:
+	var m := _mind("ernesto", 10)
+	var axe := ItemDefinition.find(&"accetta")
+	for item: ItemInstance in m.agent.inventory.items.duplicate():
+		if item.item_id == &"accetta":
+			Inventory.transfer(item, m.agent.inventory, null, &"ernesto", 0.0)
+	assert_true(Appraisal.bid(m, axe, ME) <= 5, "per un attrezzo spende al più metà di quello che ha")
+
+
 func test_friends_get_a_discount_enemies_pay_more() -> void:
 	var m := _mind("rosa")
 	var item := _give(m.agent, &"zucca", &"rosa")
