@@ -419,6 +419,8 @@ func _process(delta: float) -> void:
 		_update_shops()
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
+		_check_high(minds[npc_id])
+		_check_act_up(minds[npc_id])
 		_check_stolen_items(minds[npc_id])
 		combat.check_dead_animals(minds[npc_id])
 	combat.watch_the_fallen(delta)
@@ -436,6 +438,7 @@ func _tick_player(now: float) -> void:
 		_player_last_hours = now
 		return
 	NeedRules.step(agent, now - _player_last_hours, player_doing)
+	SubstanceRules.step(agent, now - _player_last_hours, now)  # la canapa mette fame, la cocaina tiene svegli
 	_player_last_hours = now
 
 
@@ -453,6 +456,46 @@ func _check_armed(mind: NpcMind) -> void:
 		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, ArmedRules.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 	armed_seen.emit(mind.npc_id, seen["situation"], {"arma": MemoryText.that(seen["item"].display_name)})
+
+
+## Un abitante che vede il giocatore ubriaco o fatto (SubstanceSight.notice): la prima
+## volta del giorno resta il ricordo "l'ho visto conciato", e lo dice ad alta voce
+## (stesso segnale delle armi: NpcVoice cerca la battuta della situazione).
+func _check_high(mind: NpcMind) -> void:
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	var player: AgentState = agents.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected or player == null or player.condition.effects.is_empty():
+		return
+	if not SubstanceSight.is_due(mind, GameClock.time.total_hours):
+		return
+	var seen := SubstanceSight.notice(mind, make_context())
+	if seen.is_empty():
+		return
+	if seen["first"] and float(seen["weight"]) != 0.0:
+		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, SubstanceSight.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
+		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+	armed_seen.emit(mind.npc_id, seen["situation"], {})
+
+
+## Un abitante ubriaco o strafatto combina qualcosa (SubstanceHabits.act_up): la scenata
+## a chi gli sta antipatico, o canta e sproloquia; chi c'era se lo ricorda e lo racconta.
+func _check_act_up(mind: NpcMind) -> void:
+	if mind.agent.condition.effects.is_empty():
+		return
+	var ctx := make_context()
+	var done := SubstanceHabits.act_up(mind, ctx)
+	if done.is_empty():
+		return
+	var witnesses: Array[StringName] = done["witnesses"]
+	if done["kind"] == &"scenata":
+		var other: NpcMind = minds.get(done["with"])
+		if other != null:
+			SocialIntentions.outburst(mind, other, ctx.total_hours())
+	else:
+		armed_seen.emit(mind.npc_id, done["situation"], {})
+	if not witnesses.is_empty():
+		var fact := RumorBus.make_fact(mind.npc_id, SubstanceSight.VERB, &"", npc_places.get(mind.npc_id, &""), SubstanceHabits.WITNESS_WEIGHT)
+		RumorBus.report(fact, witnesses)
 
 
 ## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.

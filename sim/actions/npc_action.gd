@@ -89,6 +89,8 @@ func score(mind: NpcMind, ctx: WorldContext) -> float:
 			return 0.0
 	if routine_bonus != null:
 		s *= 1.0 + routine_strength * routine_bonus.sample(fposmod(ctx.hour, 24.0) / 24.0)
+	if consumes_item != &"" and mind.agent != null and not mind.agent.condition.dependence.is_empty():
+		s *= Dependence.pull(mind.agent.condition, consumes_item, ctx.total_hours())  # la voglia (scheda 16)
 	return s * ctx.rng.randf_range(0.95, 1.05)  # rumore anti-robot
 
 
@@ -142,6 +144,9 @@ func start(mind: NpcMind, ctx: WorldContext) -> void:
 		var item := mind.agent.inventory.find(consumes_item)
 		if item != null:
 			Inventory.consume(item, mind.agent.inventory, mind.npc_id, ctx.total_hours())
+			# la grappa, il trinciato: l'effetto è lo stesso del giocatore, e a volte
+			# esagera con una dose in più (SubstanceHabits, scheda 16)
+			SubstanceHabits.consume(mind, consumes_item, ctx)
 
 
 ## Vero se, per questa azione, ha senso andare a raccogliere qualcosa.

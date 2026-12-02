@@ -342,6 +342,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	if household != null:
 		household.cool_down(delta_hours)
 	agent.condition.update(_now)
+	SubstanceRules.step(agent, delta_hours, _now)  # sostanze in corpo e dipendenza (scheda 16)
 	if is_knocked_out():
 		agent.update_satisfaction(delta_hours)
 		return  # a terra, svenuto: niente azioni né scelte finché non si rialza

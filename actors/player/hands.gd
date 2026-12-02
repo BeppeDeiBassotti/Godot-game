@@ -281,7 +281,7 @@ static func _scene_path(item: ItemInstance) -> String:
 static func _category_of(def: ItemDefinition) -> StringName:
 	if def == null:
 		return &"attrezzo"
-	for tag: StringName in [&"esplosivo", &"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo"]:
+	for tag: StringName in [&"esplosivo", &"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo", &"sostanza"]:
 		if def.has_tag(tag):
 			return tag
 	return &"attrezzo"
@@ -300,7 +300,7 @@ func use() -> void:
 		_weapons.throw()
 	elif weapon != null:
 		_weapons.melee.begin_charge()  # il colpo parte al rilascio: tenendo premuto si carica
-	elif category == &"cibo":
+	elif category == &"cibo" or category == &"sostanza":
 		_eat()
 
 
@@ -333,6 +333,12 @@ func _punch_hit() -> void:
 
 
 func _eat() -> void:
+	# il trinciato e le cime si fumano solo con la pipa (SubstanceRules.tool_for)
+	var missing := SubstanceRules.missing_tool(item_id, _character.inventory) if _character != null else ""
+	if missing != "":
+		_toast(missing)
+		_busy = 0.6
+		return
 	_busy = 0.9
 	var t := create_tween()
 	t.tween_property(_view, "position", Vector3(0.0, -0.1, -0.2), 0.3)
@@ -349,6 +355,8 @@ func _finish_eating() -> void:
 			NeedRules.eat(_character.agent, item.definition)
 		# funghi velenosi e simili: l'effetto sta nei dati (data/natura/*.tres)
 		FoodEffects.eat(_character.agent.condition, item_id, _character.game_hour())
+		# alcol, tabacco e droghe: sim/substances/substance_rules.gd (scheda 16)
+		SubstanceRules.take(_character.agent.condition, item_id, _character.game_hour())
 	if _character != null and item != null:
 		_character.equip(null)
 		Inventory.consume(item, _character.inventory, _character.character_id, _character.game_hour())
@@ -448,3 +456,13 @@ static func _mouse(button: MouseButton) -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()
 	e.button_index = button
 	return e
+
+
+## Un avviso breve nell'HUD del giocatore (ui/hud.gd), se c'è.
+func _toast(text: String) -> void:
+	if _character == null:
+		return
+	for c in _character.get_children():
+		if c.has_method(&"toast"):
+			c.toast(text)
+			return
