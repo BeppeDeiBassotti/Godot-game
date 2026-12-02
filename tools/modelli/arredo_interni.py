@@ -157,6 +157,14 @@ def gabinetto(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: in
 	m.box((x0, y, zs - 0.03), (x1, y + 1.6, zs + 0.03), by_normal("legno_vecchio", "legno"))
 	col.box((x0, y, zs - 0.03), (x1, y + 1.6, zs + 0.03), "legno")
 	col.box((cx - 0.2, y, cz - 0.2), (cx + 0.2, y + 0.42, cz + 0.2), "legno")
+	# lampada a muro tra la tazza e il paravento: braccio d'ottone e lampadina nuda
+	# (la luce vera la mette genera_paese.py da punti["luce_bagno"])
+	zl = cz - 0.32
+	xb = x_wall + facing * 0.02
+	m.box((min(x_wall, xb), y + 1.66, zl - 0.06), (max(x_wall, xb), y + 1.8, zl + 0.06), "ottone")
+	xa = x_wall + facing * 0.14
+	m.box((min(xb, xa), y + 1.71, zl - 0.015), (max(xb, xa), y + 1.74, zl + 0.015), "ottone")
+	m.lathe([(0.0, 0.0), (0.035, 0.01), (0.045, 0.06), (0.025, 0.1), (0.0, 0.1)], 8, "vetro_lume", center=(xa, y + 1.62, zl))
 	return ("gabinetto", cx, y, cz, -facing * math.pi / 2)
 
 
@@ -191,7 +199,7 @@ def materasso_lercio(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: fl
 	"""Il letto del giocatore: un materasso sfondato buttato per terra su due bancali,
 	pieno di macchie, con una coperta militare appallottolata."""
 	m.box((x0, y, z0), (x1, y + 0.12, z1), "legno_vecchio")
-	m.box((x0 + 0.04, y + 0.12, z0 + 0.04), (x1 - 0.04, y + 0.3, z1 - 0.04), by_normal("crema", "cartone"))
+	m.box((x0 + 0.04, y + 0.12, z0 + 0.04), (x1 - 0.04, y + 0.3, z1 - 0.04), by_normal("faggio", "faggio_scuro"))
 	for k, (fx, fz, r) in enumerate(((0.3, 0.25, 0.16), (0.7, 0.6, 0.22), (0.4, 0.8, 0.12))):
 		mx, mz = x0 + (x1 - x0) * fx, z0 + (z1 - z0) * fz
 		m.prism_y((mx, 0, mz), r, 6, y + 0.3, y + 0.32, "macchia", rot=k)
@@ -200,16 +208,13 @@ def materasso_lercio(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: fl
 
 
 def rubinetto_arrugginito(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> tuple:
-	"""Un vecchio lavandino di pietra crepato, a 85 cm, con un tubo che esce dal muro e
+	"""Un vecchio lavandino di pietra, a 85 cm, con un tubo che esce dal muro e
 	un rubinetto di metallo chiaro macchiato di ruggine (si legge da lontano sul muro
 	sporco). facing: verso dove guarda (+1 = +Z). Restituisce dove si sta (x, z) e lo
 	yaw di chi beve (verso il muro)."""
 	z0, z1 = sorted((z_wall, z_wall + facing * 0.5))
 	m.box((cx - 0.38, 0, z0), (cx + 0.38, 0.85, z1), by_normal("pietra", "pietra"))
 	m.box((cx - 0.3, 0.7, z0 + 0.06), (cx + 0.3, 0.86, z1 - 0.06), "acqua")
-	# la crepa sul davanti, staccata di 2 cm
-	zc = z1 if facing > 0 else z0
-	m.box((cx + 0.1, 0.05, min(zc, zc + facing * 0.02)), (cx + 0.13, 0.7, max(zc, zc + facing * 0.02)), "nero")
 	zt = z_wall + facing * 0.05
 	m.box((cx - 0.03, 0.86, min(zt, zt + facing * 0.03)), (cx + 0.03, 1.25, max(zt, zt + facing * 0.03)), "acciaio")
 	m.box((cx - 0.03, 1.2, min(zt, zt + facing * 0.24)), (cx + 0.03, 1.25, max(zt, zt + facing * 0.24)), "acciaio")
@@ -343,6 +348,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa") -> dic
 	# accanto al catino, dietro un paravento, il gabinetto
 	wc = gabinetto(extra, col, s * xi, st.h_ground, wash_z + 0.95, -s)
 	punti["postazioni"].append(wc)
+	punti["luce_bagno"] = (s * xi - s * 0.45, st.h_ground + 1.75, wash_z + 0.95 - 0.32)
 	house.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": (wc[1], wc[2], wc[3]), "size": (0.42, 0.45, 0.42)})
 	# contenitori apribili (nodi a parte, world/contenitore.gd): baule ai piedi del letto,
 	# comodino accanto alla testata, credenza e frigo giù in cucina

@@ -173,11 +173,20 @@ class Scene:
 			"travel_cost = 0.3"
 		)
 
-	def house_light(self, name: str, house_id: str, x: float, y: float, z: float) -> None:
+	def night_light(self, name: str, x: float, y: float, z: float) -> None:
+		"""Lampadina del bagno, sempre accesa e debole: di notte il gabinetto si vede
+		anche quando il resto della casa è spento."""
 		self.node(
 			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
 			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})\n"
-			"visible = false\nlight_color = Color(1, 0.78, 0.5, 1)\nlight_energy = 1.4\nomni_range = 6.0\n"
+			"light_color = Color(1, 0.8, 0.55, 1)\nlight_energy = 0.8\nomni_range = 2.8"
+		)
+
+	def house_light(self, name: str, house_id: str, x: float, y: float, z: float, energy: float = 1.4, reach: float = 6.0) -> None:
+		self.node(
+			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
+			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})\n"
+			f"visible = false\nlight_color = Color(1, 0.78, 0.5, 1)\nlight_energy = {energy}\nomni_range = {reach}\n"
 			f'script = ExtResource("{self.res("res://world/house_light.gd", "Script")}")\n'
 			f'house_id = &"{house_id}"'
 		)
@@ -504,6 +513,9 @@ def main() -> None:
 		sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
 		x, y, z = world(building, punti["dentro"])
 		sc.house_light(f"Luce_{owner}", building, x, y + 2.2, z)
+		if "luce_bagno" in punti:
+			x, y, z = world(building, punti["luce_bagno"])
+			sc.night_light(f"LuceBagno_{owner}", x, y, z)
 	ow = genera_case.casa_ottavio()[0].st.width
 	x, y, z = world("casa_ottavio", (-ow / 2 - 3.75, 0.0, 4.8))
 	sc.place("stalla", x, y, z, ["bagno"])  # c'è la latrina di Ottavio
