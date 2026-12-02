@@ -421,6 +421,12 @@ omni_range = 6.0
 script = ExtResource("23_house_light")
 house_id = &"casa_ernesto"
 
+[node name="LuceBagno_ernesto" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.475, 4.550, 7.694)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 2.8
+
 [node name="casa_rosa" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.849, 0.000, 7.670)
 script = ExtResource("22_place_marker")
@@ -448,6 +454,12 @@ light_energy = 1.4
 omni_range = 6.0
 script = ExtResource("23_house_light")
 house_id = &"casa_rosa"
+
+[node name="LuceBagno_rosa" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.984, 4.650, 3.870)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 2.8
 
 [node name="casa_don_livio" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.853, 0.000, -3.450)
@@ -477,6 +489,12 @@ omni_range = 6.0
 script = ExtResource("23_house_light")
 house_id = &"casa_don_livio"
 
+[node name="LuceBagno_don_livio" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.571, 4.750, -5.386)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 2.8
+
 [node name="casa_giulia" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.794, 0.000, -17.369)
 script = ExtResource("22_place_marker")
@@ -505,6 +523,12 @@ omni_range = 6.0
 script = ExtResource("23_house_light")
 house_id = &"casa_giulia"
 
+[node name="LuceBagno_giulia" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.742, 4.450, -12.473)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 2.8
+
 [node name="casa_ottavio" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.631, 0.000, 1.124)
 script = ExtResource("22_place_marker")
@@ -532,6 +556,12 @@ light_energy = 1.4
 omni_range = 6.0
 script = ExtResource("23_house_light")
 house_id = &"casa_ottavio"
+
+[node name="LuceBagno_ottavio" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.158, 4.550, 3.720)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 2.8
 
 [node name="stalla" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.437, 0.000, -6.331)
