@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Armi
+- **Mira con pistola e AK corretta**: mirando col tasto destro un blocco nero largo copriva il centro dello schermo e il bersaglio. Era la tacca di mira disegnata come una piastra piena, e sotto c'era il castello dell'arma alzato troppo. Ora il mirino meccanico è piccolo e aperto (asticella e due dentini sotto il centro) e l'arma resta appena sotto il punto di mira: il bersaglio si vede intero (PR #NUM).
+
 ### Modelli e asset
 - Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
 
