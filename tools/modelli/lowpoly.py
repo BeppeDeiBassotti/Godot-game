@@ -167,6 +167,12 @@ PALETTE_NATURA: list[tuple[str, tuple[int, int, int]]] = [
 	("muso", (60, 50, 50)),
 	("corno", (210, 200, 170)),
 	("collare_rosso", (180, 30, 30)),
+	# il Lungo (tools/modelli/genera_creatura.py)
+	("pelle_lungo", (88, 84, 82)),
+	("pelo_lungo", (30, 28, 32)),
+	("palco_lungo", (78, 66, 56)),
+	("orbita", (12, 10, 12)),
+	("osso_lungo", (196, 188, 170)),
 ]
 GRID = 16  # caselle per lato (fino a 256 colori)
 CELL = 8  # pixel per casella
@@ -503,14 +509,17 @@ def _overlap_2d(pa, pb, n) -> bool:
 
 
 def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str = "palette.png") -> None:
-	"""nodes: (nome nodo, mesh, è_visibile). I nodi non visibili sono collisioni.
+	"""nodes: (nome nodo, mesh, è_visibile[, posizione]). I nodi non visibili sono collisioni.
+	La posizione facoltativa (x, y, z) sposta il nodo: la mesh resta attorno alla sua
+	origine, che diventa il perno (serve per girare testa e braccia da codice).
 
 	Godot riconosce il suffisso "-colonly" nel nome e crea un corpo statico
 	con la forma della mesh, senza disegnarla.
 	"""
 	w = GlbWriter()
 	gltf_nodes, meshes = [], []
-	for name, mesh, visible in nodes:
+	for entry in nodes:
+		name, mesh, visible = entry[0], entry[1], entry[2]
 		if not mesh.faces:
 			continue
 		prims = []
@@ -525,7 +534,10 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 		else:
 			prims.append(_primitive(w, mesh.faces, None, False))
 		meshes.append({"name": name, "primitives": prims})
-		gltf_nodes.append({"name": name, "mesh": len(meshes) - 1})
+		node = {"name": name, "mesh": len(meshes) - 1}
+		if len(entry) > 3:
+			node["translation"] = [float(v) for v in entry[3]]
+		gltf_nodes.append(node)
 	gltf = {
 		"asset": {"version": "2.0", "generator": "Pianvecchio tools/modelli"},
 		"scene": 0,

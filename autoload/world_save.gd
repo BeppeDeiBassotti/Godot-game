@@ -15,6 +15,7 @@ func _init(world: Node) -> void:
 func register(registry: SaveRegistry) -> void:
 	registry.register(&"orologio", _save_clock, _load_clock, 10)
 	registry.register(&"mondo", _save_world, _load_world, 20)
+	registry.register(&"lungo", _save_stalker, _load_stalker, 22)
 	registry.register(&"agenti", _save_agents, _load_agents, 30)
 	registry.register(&"contenitori", _save_containers, _load_containers, 40)
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
@@ -49,6 +50,15 @@ func _load_world(d: Dictionary) -> void:
 	_w.animals.load_dict(d.get("animals", {}))
 	_w.gunfire = Gunfire.from_dict(d.get("gunfire", {}))
 	_w.player_knowledge = PlayerKnowledge.from_dict(d.get("player_knowledge", {}))
+
+
+## Il Lungo (StalkerState): dove si trova adesso non si salva, riparte nascosto.
+func _save_stalker() -> Dictionary:
+	return _w.stalker.to_dict()
+
+
+func _load_stalker(d: Dictionary) -> void:
+	_w.stalker = StalkerState.from_dict(d)
 
 
 ## Gli agenti senza mente (il giocatore): quelli degli abitanti viaggiano con la mente.

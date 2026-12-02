@@ -519,6 +519,56 @@ def zombie_morte() -> np.ndarray:
 	return fade(voce(95, d, (100, 700), -0.6, 1.4) * env_ad(d, 0.02, 3))
 
 
+# --- Il Lungo (la creatura del bosco di notte) --------------------------------
+
+def lungo_ramo() -> np.ndarray:
+	"""Un ramo secco che si spezza, lontano: due schiocchi secchi e un fruscio."""
+	d = 0.6
+	x = np.zeros(int(d * SR))
+	for at, amp in [(0.0, 1.0), (0.07, 0.6)]:
+		c = 0.04
+		place(x, bandpass(noise(c), 900, 5000) * env_ad(c, 0.0005, 90) * amp, at)
+	place(x, lowpass(noise(0.4), 1800) * env_ad(0.4, 0.02, 9) * 0.25, 0.1)
+	return fade(x)
+
+
+def lungo_respiro() -> np.ndarray:
+	"""Un respiro lungo e basso, troppo vicino: dentro e fuori, rauco."""
+	d = 2.2
+	t = t_axis(d)
+	breath = lowpass(noise(d), 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
+	shape = np.sin(np.pi * np.clip(t / 0.9, 0, 1)) * 0.6 + np.sin(np.pi * np.clip((t - 1.0) / 1.2, 0, 1)) * (t > 1.0)
+	growl = voce(55, d, (60, 400), -0.1, 2.0) * 0.25
+	return fade((breath + growl) * shape, 0.05, 0.3)
+
+
+def lungo_stridio() -> np.ndarray:
+	"""Lo strillo quando te lo trovi davanti: un verso di cervo che si rompe in un urlo."""
+	d = 1.3
+	t = t_axis(d)
+	f = 380 + 900 * np.clip(t / 0.25, 0, 1) - 500 * np.clip((t - 0.4) / 0.9, 0, 1)
+	phase = 2 * np.pi * np.cumsum(f) / SR
+	saw = 2 * ((phase / (2 * np.pi)) % 1.0) - 1
+	x = bandpass(saw + 1.2 * noise(d), 500, 4200)
+	x += bandpass(np.sin(phase * 1.5), 600, 3000) * 0.4  # una seconda voce stonata
+	return fade(x * env_ad(d, 0.01, 2.2), 0.005, 0.25)
+
+
+def lungo_sussurro() -> np.ndarray:
+	"""Parole che non si capiscono: sillabe di fruscio filtrate come una voce lontana."""
+	d = 2.4
+	x = np.zeros(int(d * SR))
+	at = 0.05
+	k = 0
+	while at < d - 0.3:
+		syl = 0.12 + 0.08 * (k % 3)
+		lo = 600 + 250 * (k % 4)
+		place(x, bandpass(noise(syl), lo, lo + 1600) * np.sin(np.pi * t_axis(syl) / syl) ** 2, at)
+		at += syl + 0.05 + 0.12 * (k % 2)
+		k += 1
+	return fade(lowpass(x, 3500), 0.05, 0.3)
+
+
 # --- Elenco -----------------------------------------------------------------
 # --- Vita di tutti i giorni (revisione dopo la 0.6) ---------------------------
 
@@ -789,6 +839,11 @@ def main() -> None:
 	save("russa", russa(), 0.5)
 	save("carta", carta(), 0.4)
 	save("fuoco", fuoco(), 0.5)
+	print("Il Lungo:")
+	save("lungo_ramo", lungo_ramo(), 0.7)
+	save("lungo_respiro", lungo_respiro(), 0.6)
+	save("lungo_stridio", lungo_stridio(), 0.9)
+	save("lungo_sussurro", lungo_sussurro(), 0.5)
 	print("Uccelli sugli alberi e bestie da accarezzare:")
 	for k in range(1, 5):
 		save(f"cinguettio_{k}", cinguettio(), 0.55)

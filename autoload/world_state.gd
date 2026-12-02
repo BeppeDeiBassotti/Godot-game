@@ -71,6 +71,8 @@ var locks := LockRegistry.new()
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
+## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
+var stalker := StalkerState.new()
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
 
@@ -393,6 +395,7 @@ func make_context() -> WorldContext:
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.ages = ages()
 	ctx.agents = agents
+	ctx.stalker = stalker
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():
@@ -644,6 +647,18 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 ## Un animale colpito (actors/animal/animal.gd): vedi WorldCombat.report_animal_hit().
 func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
 	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos)
+
+
+## Il giocatore è stato `hours` ore di gioco nel bosco di notte (`haunting`) o fuori:
+## porta unica dell'inquietudine del Lungo (StalkerRules.tick).
+func stalker_tick(hours: float, haunting: bool) -> void:
+	StalkerRules.tick(stalker, hours, haunting, GameClock.time.total_hours)
+
+
+## Il giocatore ha visto il Lungo (l'ha guardato abbastanza): StalkerRules.on_seen.
+## In paese chi lo incontra il giorno dopo glielo legge in faccia (WorldTalk).
+func report_stalker_seen() -> void:
+	StalkerRules.on_seen(stalker, GameClock.time.total_hours)
 
 
 ## Un abitante ha visto uno zombie in `pos`: vedi WorldCombat.report_zombie_seen().

@@ -517,22 +517,24 @@ transform = Transform3D(0.7813, 0, 0.1721, 0, 0.8000, 0, -0.1721, 0, 0.7813, 15.
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 3.400, -0.048, 48.000)
 
 [node name="NomePaese" type="Label3D" parent="Navigazione/Arredo/CartelloPaese"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)
-pixel_size = 0.004
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)
+pixel_size = 0.0028
 modulate = Color(0.1, 0.1, 0.12, 1)
 font_size = 64
 outline_size = 0
+double_sided = false
 text = "PIANVECCHIO"
 
 [node name="CartelloUscita" parent="Navigazione/Arredo" instance=ExtResource("26_cartello")]
 transform = Transform3D(-1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, -1.0000, -3.400, 0.073, -45.000)
 
 [node name="Uscita" type="Label3D" parent="Navigazione/Arredo/CartelloUscita"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)
-pixel_size = 0.004
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)
+pixel_size = 0.0024
 modulate = Color(0.1, 0.1, 0.12, 1)
-font_size = 48
+font_size = 56
 outline_size = 0
+double_sided = false
 text = "Miniera  ·  Passo"
 
 [node name="Fermata" parent="Navigazione/Arredo" instance=ExtResource("27_fermata")]

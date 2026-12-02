@@ -126,9 +126,11 @@ func _build_sign() -> void:
 	var label := Label3D.new()
 	label.text = "NON PROSEGUIRE\nquelli che c'erano\nnon sono più loro"
 	label.font_size = 40
-	label.pixel_size = 0.004
+	# piccola abbastanza da restare dentro la tavola (1,6 × 0,7 m), con un margine
+	label.pixel_size = 0.003
 	label.modulate = Color(0.6, 0.06, 0.05)
 	label.outline_size = 0
+	label.double_sided = false  # da dietro la tavola è vuota, non scritta a specchio
 	label.position = Vector3(0, 1.85, -0.115)
 	label.rotation.y = PI
 	root.add_child(label)

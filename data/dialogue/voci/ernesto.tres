@@ -829,1855 +829,1869 @@ weight = 4.0
 
 [sub_resource type="Resource" id="Resource_378xt"]
 script = ExtResource("1_4aljg")
+situation = &"mondo_lungo_visto"
+text = "Quella faccia la conosco. Nel '74 ce l'avevano in tanti. <<È stato|Sei stato>> nel bosco, stanotte, neh? Quello lungo. Non <<lo guardi|guardarlo>> mai due volte."
+npc_id = &"ernesto"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8s4hd"]
+script = ExtResource("1_4aljg")
+situation = &"mondo_lungo_avviso"
+text = "Di notte il bosco <<lo lasci|lascialo>> stare. C'è uno lungo che cammina storto. Mi ha chiamato con la voce di mio fratello, una volta. Mio fratello è morto nel '71."
+npc_id = &"ernesto"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fp6ok"]
+script = ExtResource("1_4aljg")
 situation = &"mondo_evento"
 text = "<<Ha|Hai>> sentito? {voce}. Mah."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_8s4hd"]
+[sub_resource type="Resource" id="Resource_hldiw"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_evento"
 text = "Dicono che {voce}. Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_fp6ok"]
+[sub_resource type="Resource" id="Resource_iho04"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_ricordo_bene"
 text = "E non me lo scordo, che {motivo}. Neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hldiw"]
+[sub_resource type="Resource" id="Resource_jgoy6"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_ricordo_bene"
 text = "Lo so cosa <<ha|hai>> fatto: {motivo}. Grazie. Non lo ripeto."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_iho04"]
+[sub_resource type="Resource" id="Resource_xmvw0"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_ricordo_male"
 text = "E non <<creda|credere>> che me lo sia scordato: {motivo}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_jgoy6"]
+[sub_resource type="Resource" id="Resource_cshw3"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_ricordo_male"
 text = "Io non dimentico, neh. {motivo}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_xmvw0"]
+[sub_resource type="Resource" id="Resource_86wsg"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_ferito"
 text = "<<Lei sanguina. Si sieda|Sanguini. Siediti>>. Ho visto uomini svenire per meno."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cshw3"]
+[sub_resource type="Resource" id="Resource_yc4lb"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_ferito"
 text = "<<È ferito. Stringa forte. Poi vada|Sei ferito. Stringi forte. Poi va'>> da qualcuno."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_86wsg"]
+[sub_resource type="Resource" id="Resource_7bgwq"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_malato"
 text = "<<Ha|Hai>> una faccia gialla come la polvere di zolfo. Cosa <<ha|hai>> mangiato, funghi?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_yc4lb"]
+[sub_resource type="Resource" id="Resource_yxy8o"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_niente"
 text = "Niente. Qui non succede mai niente. Ed è meglio così, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7bgwq"]
+[sub_resource type="Resource" id="Resource_hye7u"]
 script = ExtResource("1_4aljg")
 situation = &"obiettivo"
 text = "Ho da fare una cosa: {obiettivo}. Adesso tocca a questo: {passo}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_yxy8o"]
+[sub_resource type="Resource" id="Resource_5lhgv"]
 script = ExtResource("1_4aljg")
 situation = &"obiettivo"
 text = "Sto dietro a {obiettivo}. Un passo alla volta: {passo}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hye7u"]
+[sub_resource type="Resource" id="Resource_b5hf6"]
 script = ExtResource("1_4aljg")
 situation = &"obiettivo_bloccato"
 text = "Vorrei {obiettivo}, ma sono fermo. Mi manca {oggetto}. Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5lhgv"]
+[sub_resource type="Resource" id="Resource_sqi6g"]
 script = ExtResource("1_4aljg")
 situation = &"obiettivo_manca"
 text = "Per {obiettivo} mi serve {oggetto}. Prima quello."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_b5hf6"]
+[sub_resource type="Resource" id="Resource_kkoix"]
 script = ExtResource("1_4aljg")
 situation = &"obiettivo_fallito"
 text = "Volevo {obiettivo}. Non è andata. Non se ne parla più."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_sqi6g"]
+[sub_resource type="Resource" id="Resource_80518"]
 script = ExtResource("1_4aljg")
 situation = &"obiettivo_aiuto"
 text = "Proprio quello che mi serviva. Grazie. Non me lo scordo, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_kkoix"]
+[sub_resource type="Resource" id="Resource_86h7p"]
 script = ExtResource("1_4aljg")
 situation = &"obiettivo_aiuto_pieno"
 text = "Grazie, ma adesso non saprei dove metterlo."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_80518"]
+[sub_resource type="Resource" id="Resource_40wit"]
 script = ExtResource("1_4aljg")
 situation = &"scopo_vita"
 text = "Se proprio <<vuole|vuoi>> saperlo: {scopo}. Ecco. Basta così."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_86h7p"]
+[sub_resource type="Resource" id="Resource_5ebil"]
 script = ExtResource("1_4aljg")
 situation = &"scopo_vita_no"
 text = "Campare. Come tutti. Cosa <<vuole che le|vuoi che ti>> dica."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_40wit"]
+[sub_resource type="Resource" id="Resource_7ddt5"]
 script = ExtResource("1_4aljg")
 situation = &"favore_si"
 text = "Va bene. Lo faccio. <<Mi dia|Dammi>> qualche giorno, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5ebil"]
+[sub_resource type="Resource" id="Resource_3uuas"]
 script = ExtResource("1_4aljg")
 situation = &"favore_no"
 text = "Favori a chi non conosco? No."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7ddt5"]
+[sub_resource type="Resource" id="Resource_7gvw5"]
 script = ExtResource("1_4aljg")
 situation = &"favore_troppo"
 text = "Adesso ho già troppe cose per le mani. Più avanti."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_3uuas"]
+[sub_resource type="Resource" id="Resource_lj0m3"]
 script = ExtResource("1_4aljg")
 situation = &"favore_pronto"
 text = "Ecco qua. Detto e fatto."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7gvw5"]
+[sub_resource type="Resource" id="Resource_e5bpe"]
 script = ExtResource("1_4aljg")
 situation = &"favore_pieno"
 text = "È pronto, ma <<lei non ha posto. Torni|non hai posto. Torna>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lj0m3"]
+[sub_resource type="Resource" id="Resource_8nggx"]
 script = ExtResource("1_4aljg")
 situation = &"favore_perso"
 text = "L'avevo messo da parte. Non c'è più. Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_e5bpe"]
+[sub_resource type="Resource" id="Resource_k44k3"]
 script = ExtResource("1_4aljg")
 situation = &"favore_fallito"
 text = "Quella cosa che mi <<aveva|avevi>> chiesto... non ce l'ho fatta. Mi spiace, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_8nggx"]
+[sub_resource type="Resource" id="Resource_6c2x0"]
 script = ExtResource("1_4aljg")
 situation = &"intento_grazie"
 text = "<<Aspetti|Aspetta>>. Volevo dirlo: grazie. Non mi scordo che {motivo}. Fine del discorso."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_k44k3"]
+[sub_resource type="Resource" id="Resource_pbyna"]
 script = ExtResource("1_4aljg")
 situation = &"intento_sfuriata"
 text = "Proprio <<lei|tu>>. Non mi è andata giù che {motivo}. <<Glielo|Te lo>> dico in faccia, come si faceva una volta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6c2x0"]
+[sub_resource type="Resource" id="Resource_os621"]
 script = ExtResource("1_4aljg")
 situation = &"intento_pace"
 text = "<<Senta|Senti>>. Tra noi è andata storta. Io non porto rancore a lungo. Pietra sopra, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_pbyna"]
+[sub_resource type="Resource" id="Resource_n1mva"]
 script = ExtResource("1_4aljg")
 situation = &"intento_maldicenza"
 text = "E un consiglio: occhio a {chi}. Si sa che {voce}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_os621"]
+[sub_resource type="Resource" id="Resource_fp3o3"]
 script = ExtResource("1_4aljg")
 situation = &"intento_chiede"
 text = "Se <<le|ti>> capita {oggetto}, a me servirebbe. Non lo chiedo due volte."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_n1mva"]
+[sub_resource type="Resource" id="Resource_pfc76"]
 script = ExtResource("1_4aljg")
 situation = &"intento_invito"
 text = "Stasera verso le {ora} sono all'osteria. Un bicchiere, se <<vuole|vuoi>>. Offro io. Una volta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_fp3o3"]
+[sub_resource type="Resource" id="Resource_8gd17"]
 script = ExtResource("1_4aljg")
 situation = &"invito_si"
 text = "Bene. Non <<faccia|fare>> tardi, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_pfc76"]
+[sub_resource type="Resource" id="Resource_5ejyg"]
 script = ExtResource("1_4aljg")
 situation = &"invito_no"
 text = "Come <<vuole|vuoi>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_8gd17"]
+[sub_resource type="Resource" id="Resource_n5x1w"]
 script = ExtResource("1_4aljg")
 situation = &"intento_ritrovo"
 text = "Stasera c'è la {cosa}, verso le {ora}. C'è tutto il paese. Anche io, purtroppo."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5ejyg"]
+[sub_resource type="Resource" id="Resource_4uekn"]
 script = ExtResource("1_4aljg")
 situation = &"intento_sospetto"
 text = "<<Glielo|Te lo>> dico in faccia: da quando è sparita {cosa}, penso a <<lei|te>>. Se <<c'entra|c'entri>>, lo vengo a sapere."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_n5x1w"]
+[sub_resource type="Resource" id="Resource_hcpj0"]
 script = ExtResource("1_4aljg")
 situation = &"intento_chiama"
 text = "Ehi! <<Lei|Tu>>. <<Venga|Vieni>> qui un momento."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4uekn"]
+[sub_resource type="Resource" id="Resource_0c62s"]
 script = ExtResource("1_4aljg")
 situation = &"intento_chiama"
 text = "Forestiero! Un momento."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hcpj0"]
+[sub_resource type="Resource" id="Resource_2qgm2"]
 script = ExtResource("1_4aljg")
 situation = &"promessa_si"
 text = "Bene. Ci conto, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0c62s"]
+[sub_resource type="Resource" id="Resource_bv214"]
 script = ExtResource("1_4aljg")
 situation = &"promessa_no"
 text = "Mi arrangio. Mi sono sempre arrangiato."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2qgm2"]
+[sub_resource type="Resource" id="Resource_molsh"]
 script = ExtResource("1_4aljg")
 situation = &"scuse_accettate"
 text = "Va bene. Acqua passata. Quasi."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_bv214"]
+[sub_resource type="Resource" id="Resource_tdu3o"]
 script = ExtResource("1_4aljg")
 situation = &"scuse_fredde"
 text = "Le scuse costano poco. Vedremo."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_molsh"]
+[sub_resource type="Resource" id="Resource_cvylr"]
 script = ExtResource("1_4aljg")
 situation = &"favore_rancore"
 text = "Un favore? Dopo che {motivo}? No."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_tdu3o"]
+[sub_resource type="Resource" id="Resource_hh184"]
 script = ExtResource("1_4aljg")
 situation = &"porta_rancore"
 text = "No. Non dopo che {motivo}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cvylr"]
+[sub_resource type="Resource" id="Resource_aoplw"]
 script = ExtResource("1_4aljg")
 situation = &"porta_chiede"
 text = "Chi è? Se è il prete, non ci sono."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hh184"]
+[sub_resource type="Resource" id="Resource_pvltu"]
 script = ExtResource("1_4aljg")
 situation = &"porta_entra"
 text = "<<Entri. Si pulisca|Entra. Pulisciti>> le scarpe, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_aoplw"]
+[sub_resource type="Resource" id="Resource_jv43v"]
 script = ExtResource("1_4aljg")
 situation = &"porta_rifiuta"
 text = "Non è il momento. Cerea."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_pvltu"]
+[sub_resource type="Resource" id="Resource_55xe5"]
 script = ExtResource("1_4aljg")
 situation = &"porta_ostile"
 text = "Via di qui! Non apro a gente come <<lei|te>>!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_jv43v"]
+[sub_resource type="Resource" id="Resource_84afo"]
 script = ExtResource("1_4aljg")
 situation = &"intruso"
 text = "Boja! Chi <<l'ha|ti ha>> fatto entrare in casa mia?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_55xe5"]
+[sub_resource type="Resource" id="Resource_4ciso"]
 script = ExtResource("1_4aljg")
 situation = &"intruso"
 text = "Fuori da casa mia! Fuori!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_84afo"]
+[sub_resource type="Resource" id="Resource_25sx6"]
 script = ExtResource("1_4aljg")
 situation = &"intruso_amico"
 text = "Oh, <<è lei. Entri, entri. Ma non tocchi|sei tu. Entra, entra. Ma non toccare>> il legno."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4ciso"]
+[sub_resource type="Resource" id="Resource_i0yd1"]
 script = ExtResource("1_4aljg")
 situation = &"insospettito"
 text = "Chi c'è? <<Venga|Vieni>> fuori."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_25sx6"]
+[sub_resource type="Resource" id="Resource_dgs4e"]
 script = ExtResource("1_4aljg")
 situation = &"insospettito"
 text = "Mh. Ho sentito qualcosa."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_i0yd1"]
+[sub_resource type="Resource" id="Resource_32ts3"]
 script = ExtResource("1_4aljg")
 situation = &"furto_sospetto"
 text = "Mh. <<La|Ti>> tengo d'occhio, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_dgs4e"]
+[sub_resource type="Resource" id="Resource_t8w73"]
 script = ExtResource("1_4aljg")
 situation = &"furto_avvertimento"
 text = "Ehi! <<Me lo ridia|Ridammelo>> subito, o lo sa tutto il paese!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_32ts3"]
+[sub_resource type="Resource" id="Resource_rpxvw"]
 script = ExtResource("1_4aljg")
 situation = &"furto_ostile"
 text = "Ladro! Sparisci, prima che prenda il bastone!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_t8w73"]
+[sub_resource type="Resource" id="Resource_01oww"]
 script = ExtResource("1_4aljg")
 situation = &"furto_fuga"
 text = "Aiuto! Al ladro!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rpxvw"]
+[sub_resource type="Resource" id="Resource_13ul8"]
 script = ExtResource("1_4aljg")
 situation = &"rissa_avverte"
 text = "Giù le mani. Ho spaccato roccia, posso spaccare anche <<lei|te>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_01oww"]
+[sub_resource type="Resource" id="Resource_pakee"]
 script = ExtResource("1_4aljg")
 situation = &"rissa_ostile"
 text = "Fuori di qui, delinquente!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_13ul8"]
+[sub_resource type="Resource" id="Resource_hqj6s"]
 script = ExtResource("1_4aljg")
 situation = &"rissa_fuga"
 text = "Boja... aiuto! Aiuto!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_pakee"]
+[sub_resource type="Resource" id="Resource_7i05m"]
 script = ExtResource("1_4aljg")
 situation = &"rissa_attacca"
 text = "Ah sì? Allora vieni, che ti faccio vedere come si faceva in miniera!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hqj6s"]
+[sub_resource type="Resource" id="Resource_ymwk3"]
 script = ExtResource("1_4aljg")
 situation = &"rissa_difende"
 text = "Lascialo stare, vigliacco!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7i05m"]
+[sub_resource type="Resource" id="Resource_cskj5"]
 script = ExtResource("1_4aljg")
 situation = &"rissa_a_terra"
 text = "Ugh... boja..."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ymwk3"]
+[sub_resource type="Resource" id="Resource_g0ye3"]
 script = ExtResource("1_4aljg")
 situation = &"oggetto_sparito"
 text = "Dov'è finit((o|a)) {oggetto}? Qualcuno è entrato in casa mia. Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cskj5"]
+[sub_resource type="Resource" id="Resource_nbg1u"]
 script = ExtResource("1_4aljg")
 situation = &"oggetto_sparito_sospetto"
 text = "{oggetto} è sparit((o|a)). E qui c'è stato solo {chi}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_g0ye3"]
+[sub_resource type="Resource" id="Resource_gjrsy"]
 script = ExtResource("1_4aljg")
 situation = &"bloccato"
 text = "Boja, non si passa. Qualcuno mi dia una mano."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_nbg1u"]
+[sub_resource type="Resource" id="Resource_pwmso"]
 script = ExtResource("1_4aljg")
 situation = &"evento_lite"
 text = "{chi}! Adesso basta. Te lo dico davanti a tutti, così lo sentono."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gjrsy"]
+[sub_resource type="Resource" id="Resource_6qcuc"]
 script = ExtResource("1_4aljg")
 situation = &"evento_giro"
 text = "Stasera offro io. Un giro solo, neh. Non abituatevi."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_pwmso"]
+[sub_resource type="Resource" id="Resource_t5b7v"]
 script = ExtResource("1_4aljg")
 situation = &"evento_pace"
 text = "Su, {chi} non è cattivo. Testa dura, ma non cattivo. Lascia stare."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6qcuc"]
+[sub_resource type="Resource" id="Resource_wbiue"]
 script = ExtResource("1_4aljg")
 situation = &"evento_castagnata"
 text = "Castagne e vino nuovo stasera. Venite, che le castagne non aspettano."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_t5b7v"]
+[sub_resource type="Resource" id="Resource_lnfig"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_chiede"
 text = "Un momento. {oggetto} è di {padrone}. Come mai ce <<l'ha lei|l'hai tu>>?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_wbiue"]
+[sub_resource type="Resource" id="Resource_4d5np"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_chiede_mio"
 text = "Fermo. {oggetto} è roba mia. Come mai ce <<l'ha lei|l'hai tu>>?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lnfig"]
+[sub_resource type="Resource" id="Resource_h6h0m"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_chiede_mio"
 text = "Boja. Quella è roba mia. Dove <<l'ha|l'hai>> presa?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4d5np"]
+[sub_resource type="Resource" id="Resource_7cv51"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_insiste"
 text = "Non mi <<ha|hai>> risposto, neh. Dove <<l'ha|l'hai>> pres((o|a))?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_h6h0m"]
+[sub_resource type="Resource" id="Resource_t28uu"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_indaga"
 text = "Ah sì? Dove, di preciso? E quando?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7cv51"]
+[sub_resource type="Resource" id="Resource_x7vci"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_lascia"
 text = "Mh. Va bene. Per stavolta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_t28uu"]
+[sub_resource type="Resource" id="Resource_x4rfh"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_crede"
 text = "Ah. Allora niente."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_x7vci"]
+[sub_resource type="Resource" id="Resource_vufcv"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_crede_mio"
 text = "Trovat((o|a)). Può darsi. Ma è roba mia: <<me la ridia|ridammela>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_x4rfh"]
+[sub_resource type="Resource" id="Resource_gvypm"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_non_crede"
 text = "Balle. Ma <<la|ti>> tengo d'occhio."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vufcv"]
+[sub_resource type="Resource" id="Resource_gcw2h"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_minaccia"
 text = "Mi <<prende|prendi>> in giro. Quella è roba mia. Fuori dai piedi, e non finisce qui, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gvypm"]
+[sub_resource type="Resource" id="Resource_yoscl"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_al_padrone"
 text = "Come <<vuole|vuoi>>. Lo chiedo a {padrone}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gcw2h"]
+[sub_resource type="Resource" id="Resource_6tq48"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_restituito"
 text = "Ecco. Così va bene."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_yoscl"]
+[sub_resource type="Resource" id="Resource_il4eu"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_riporti"
 text = "Bene. <<Riporti|Riporta>> tutto a {padrone}, che ((lo|la)) cerca."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6tq48"]
+[sub_resource type="Resource" id="Resource_0wnoj"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_dico_rifiuto"
 text = "Non sono affari tuoi, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_il4eu"]
+[sub_resource type="Resource" id="Resource_w2g0f"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_dico_trovato"
 text = "L'ho trovat((o|a)) per terra. Basta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0wnoj"]
+[sub_resource type="Resource" id="Resource_0wnfa"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_dico_dato"
 text = "Me l'ha dat((o|a)) {padrone}. Chiedi a lui."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_w2g0f"]
+[sub_resource type="Resource" id="Resource_0ly2y"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_dico_mio"
 text = "È ((mio|mia)). Da sempre."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0wnfa"]
+[sub_resource type="Resource" id="Resource_hsf4w"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_dico_rendo"
 text = "Va bene. Tieni. Non se ne parla più."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0ly2y"]
+[sub_resource type="Resource" id="Resource_u3aa1"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_legame_coppia"
 text = "<<Lo sa|Lo sai>> che io e {chi}... ecco. Ci vediamo. Alla mia età. Non <<rida|ridere>>, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hsf4w"]
+[sub_resource type="Resource" id="Resource_o5g3u"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_legame_coppia"
 text = "Io e {chi}, sì. Il paese parla. Che parli."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_u3aa1"]
+[sub_resource type="Resource" id="Resource_3s8pi"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_legame_cotta"
 text = "Non lo <<dica|dire>> in giro. {chi}... mi fa tremare le mani. Come prima di una volata in galleria."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_o5g3u"]
+[sub_resource type="Resource" id="Resource_f4r03"]
 script = ExtResource("1_4aljg")
 situation = &"voce_piaccio"
 text = "{persona}? A me? Boja. Ma cosa <<dice|dici>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_3s8pi"]
+[sub_resource type="Resource" id="Resource_1g4um"]
 script = ExtResource("1_4aljg")
 situation = &"voce_piaccio"
 text = "{persona}... Mah. Alla mia età si guarda il legno, non la gente. ...Davvero?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_f4r03"]
+[sub_resource type="Resource" id="Resource_0b206"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto"
 text = "Cerea, {chi}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1g4um"]
+[sub_resource type="Resource" id="Resource_fflf3"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto"
 text = "{chi}. Mh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0b206"]
+[sub_resource type="Resource" id="Resource_wm51q"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto_amico"
 text = "Oh, {chi}. Cerea, neh. Tutto bene?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_fflf3"]
+[sub_resource type="Resource" id="Resource_hjx13"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto_amico"
 text = "{chi}! Vieni qui, che ti offro un bicchiere. Uno."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_wm51q"]
+[sub_resource type="Resource" id="Resource_cmwpt"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto_rancore"
 text = "{chi}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hjx13"]
+[sub_resource type="Resource" id="Resource_2lak4"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto_rancore"
 text = "Mh. Ancora tu, {chi}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cmwpt"]
+[sub_resource type="Resource" id="Resource_sl54y"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto_coppia"
 text = "Ah, {chi}. Ti aspettavo. Cioè, passavo di qui."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2lak4"]
+[sub_resource type="Resource" id="Resource_d1jl5"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto_coppia"
 text = "{chi}. Stai bene, oggi. Basta, l'ho detto."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_sl54y"]
+[sub_resource type="Resource" id="Resource_a4ox7"]
 script = ExtResource("1_4aljg")
 situation = &"tra_saluto_cotta"
 text = "C-cerea, {chi}. Bella giornata, neh. Cioè, la giornata."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_d1jl5"]
+[sub_resource type="Resource" id="Resource_1lgna"]
 script = ExtResource("1_4aljg")
 situation = &"tra_voce"
 text = "Lo sai, {chi}? Si dice che {voce}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_a4ox7"]
+[sub_resource type="Resource" id="Resource_4rbuj"]
 script = ExtResource("1_4aljg")
 situation = &"tra_voce"
 text = "{chi}, senti questa: {voce}. Io non l'ho detto, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1lgna"]
+[sub_resource type="Resource" id="Resource_sej61"]
 script = ExtResource("1_4aljg")
 situation = &"tra_voce_crede"
 text = "Boja. Ci credo."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4rbuj"]
+[sub_resource type="Resource" id="Resource_rwj3y"]
 script = ExtResource("1_4aljg")
 situation = &"tra_voce_crede"
 text = "Mh. Può essere."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_sej61"]
+[sub_resource type="Resource" id="Resource_0ktmt"]
 script = ExtResource("1_4aljg")
 situation = &"tra_voce_dubbio"
 text = "Balle, {chi}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rwj3y"]
+[sub_resource type="Resource" id="Resource_s31w3"]
 script = ExtResource("1_4aljg")
 situation = &"tra_voce_dubbio"
 text = "Mah. La gente parla."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0ktmt"]
+[sub_resource type="Resource" id="Resource_typqe"]
 script = ExtResource("1_4aljg")
 situation = &"tra_grazie"
 text = "{chi}. Grazie, neh. Non mi scordo che {motivo}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_s31w3"]
+[sub_resource type="Resource" id="Resource_mwy2k"]
 script = ExtResource("1_4aljg")
 situation = &"tra_grazie_risposta"
 text = "Ma figurati. Basta così."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_typqe"]
+[sub_resource type="Resource" id="Resource_hra3b"]
 script = ExtResource("1_4aljg")
 situation = &"tra_grazie_risposta"
 text = "Niente, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mwy2k"]
+[sub_resource type="Resource" id="Resource_b1cex"]
 script = ExtResource("1_4aljg")
 situation = &"tra_sfuriata"
 text = "{chi}! Non mi è andata giù che {motivo}. Te lo dico in faccia, come si faceva una volta!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hra3b"]
+[sub_resource type="Resource" id="Resource_guyja"]
 script = ExtResource("1_4aljg")
 situation = &"tra_sfuriata_risposta"
 text = "Ehi, calma, vecchio orso."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_b1cex"]
+[sub_resource type="Resource" id="Resource_snsql"]
 script = ExtResource("1_4aljg")
 situation = &"tra_sfuriata_risposta"
 text = "Boja, non urlare. Ti sento."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_guyja"]
+[sub_resource type="Resource" id="Resource_biw3s"]
 script = ExtResource("1_4aljg")
 situation = &"tra_pace"
 text = "{chi}. Senti. Pietra sopra, neh. Non ho voglia di portarmela dietro."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_snsql"]
+[sub_resource type="Resource" id="Resource_o17s0"]
 script = ExtResource("1_4aljg")
 situation = &"tra_pace_risposta"
 text = "Va bene. Pietra sopra."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_biw3s"]
+[sub_resource type="Resource" id="Resource_h5rex"]
 script = ExtResource("1_4aljg")
 situation = &"tra_pace_risposta"
 text = "Mh. Va bene, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_o17s0"]
+[sub_resource type="Resource" id="Resource_rgt03"]
 script = ExtResource("1_4aljg")
 situation = &"tra_invito"
 text = "{chi}, stasera un bicchiere all'osteria? Offro io. Una volta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_h5rex"]
+[sub_resource type="Resource" id="Resource_1gxqn"]
 script = ExtResource("1_4aljg")
 situation = &"tra_corte"
 text = "{chi}... stasera, se vuoi, all'osteria. Io e te. Ecco. L'ho detto."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rgt03"]
+[sub_resource type="Resource" id="Resource_h14uv"]
 script = ExtResource("1_4aljg")
 situation = &"tra_invito_si"
 text = "Va bene. Ci sono, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1gxqn"]
+[sub_resource type="Resource" id="Resource_54ua7"]
 script = ExtResource("1_4aljg")
 situation = &"tra_invito_no"
 text = "No. Un'altra volta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_h14uv"]
+[sub_resource type="Resource" id="Resource_xfpxy"]
 script = ExtResource("1_4aljg")
 situation = &"tra_impegno"
 text = "Adesso non posso, {chi}: {impegno}. Dopo."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_54ua7"]
+[sub_resource type="Resource" id="Resource_ksayv"]
 script = ExtResource("1_4aljg")
 situation = &"tra_tempo_nebbia"
 text = "Nebbia, {chi}. La montagna si nasconde."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_xfpxy"]
+[sub_resource type="Resource" id="Resource_mswo3"]
 script = ExtResource("1_4aljg")
 situation = &"tra_tempo_nebbia"
 text = "Con questa nebbia non si vede il campanile, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ksayv"]
+[sub_resource type="Resource" id="Resource_5vmwg"]
 script = ExtResource("1_4aljg")
 situation = &"tra_tempo_sereno"
 text = "Bel tempo, {chi}. Dura poco."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mswo3"]
+[sub_resource type="Resource" id="Resource_8kwj4"]
 script = ExtResource("1_4aljg")
 situation = &"tra_tempo_sereno"
 text = "Sereno. Si vede il colle."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5vmwg"]
+[sub_resource type="Resource" id="Resource_s20tq"]
 script = ExtResource("1_4aljg")
 situation = &"tra_giu"
 text = "Hai una faccia, {chi}. Cosa c'è?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_8kwj4"]
+[sub_resource type="Resource" id="Resource_bxmys"]
 script = ExtResource("1_4aljg")
 situation = &"tra_giu"
 text = "Su, {chi}. Tieni duro. Come in galleria."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_s20tq"]
+[sub_resource type="Resource" id="Resource_6kn5e"]
 script = ExtResource("1_4aljg")
 situation = &"tra_congedo"
 text = "Cerea, {chi}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_bxmys"]
+[sub_resource type="Resource" id="Resource_a0c8h"]
 script = ExtResource("1_4aljg")
 situation = &"tra_congedo"
 text = "Ciao neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6kn5e"]
+[sub_resource type="Resource" id="Resource_x3beo"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_rifiuto"
 text = "Degli altri non parlo. Mai fatto, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_a0c8h"]
+[sub_resource type="Resource" id="Resource_gniut"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_basta"
 text = "Basta domande. Non sono un ufficio informazioni."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_x3beo"]
+[sub_resource type="Resource" id="Resource_f5dcu"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_basta"
 text = "Boja, quante domande. Per oggi basta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gniut"]
+[sub_resource type="Resource" id="Resource_lbqsg"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_dove_qui"
 text = "{chi}? È lì. Ha gli occhi, <<li usi|usali>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_f5dcu"]
+[sub_resource type="Resource" id="Resource_3av8o"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_dove_casa"
 text = "{chi}? A quest'ora è a casa. Dove sta la gente per bene."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lbqsg"]
+[sub_resource type="Resource" id="Resource_ei644"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_dove_posto"
 text = "{chi}? {luogo}, credo. Come tutti i giorni, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_3av8o"]
+[sub_resource type="Resource" id="Resource_ofxtp"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_dove_boh"
 text = "{chi}? Non gli tengo il guinzaglio."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ei644"]
+[sub_resource type="Resource" id="Resource_r7gsx"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_dove_rancore"
 text = "Non lo so. E se lo sapessi, <<le|ti>> direi di stargli lontano."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ofxtp"]
+[sub_resource type="Resource" id="Resource_gyegd"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_dove_tace"
 text = "Con quella roba addosso? Neanche per sogno."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_r7gsx"]
+[sub_resource type="Resource" id="Resource_8n2no"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_coppia"
 text = "Io e {chi}, sì. Alla mia età. Non c'è niente da ridere, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gyegd"]
+[sub_resource type="Resource" id="Resource_3odbs"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_cotta"
 text = "{chi}... Mah. Mi fa effetto. Non <<lo dica|dirlo>> in giro, che la gente ride."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_8n2no"]
+[sub_resource type="Resource" id="Resource_euf5b"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_ex"
 text = "Con {chi} è finita. Il legno si spacca, e basta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_3odbs"]
+[sub_resource type="Resource" id="Resource_x66mb"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_rivale"
 text = "{chi} mi sta tra i piedi. Sa lui perché."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_euf5b"]
+[sub_resource type="Resource" id="Resource_7qtlb"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_amico"
 text = "{chi}? Uno di cui mi fido. Ce ne sono pochi."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_x66mb"]
+[sub_resource type="Resource" id="Resource_idxvl"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_rancore"
 text = "Con {chi} non ci parliamo. {motivo}. Basta così."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7qtlb"]
+[sub_resource type="Resource" id="Resource_0s1k4"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_tace"
 text = "Sono cose mie e di {chi}. Fine."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_idxvl"]
+[sub_resource type="Resource" id="Resource_mygum"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_legame_niente"
 text = "{chi}? Ci si saluta. Cerea e cerea."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0s1k4"]
+[sub_resource type="Resource" id="Resource_hxt4c"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_paura"
 text = "{luogo}? Non ci vado volentieri. Ho le mie ragioni."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mygum"]
+[sub_resource type="Resource" id="Resource_b8niq"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_piace"
 text = "{luogo}? Ci sto bene. Lì nessuno mi rompe le scatole."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hxt4c"]
+[sub_resource type="Resource" id="Resource_2y8u0"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_nonpiace"
 text = "{luogo}? Se posso, giro alla larga, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_b8niq"]
+[sub_resource type="Resource" id="Resource_ly84q"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_chiuso"
 text = "{luogo}? Chiuso. Apre alle {apre}. Si aspetta, come si faceva una volta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2y8u0"]
+[sub_resource type="Resource" id="Resource_27h3k"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_vado"
 text = "{luogo}? Ci vado alle {ora}: {impegno}. Puntuale."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ly84q"]
+[sub_resource type="Resource" id="Resource_csviu"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_chi"
 text = "{luogo}? Adesso c'è {chi}. Fate voi."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_27h3k"]
+[sub_resource type="Resource" id="Resource_exoh1"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_mio"
 text = "È casa mia. Cosa c'è da sapere?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_csviu"]
+[sub_resource type="Resource" id="Resource_cvv03"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_niente"
 text = "{luogo}? Un posto. Come un altro."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_exoh1"]
+[sub_resource type="Resource" id="Resource_7l256"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_visto"
 text = "È vero. L'ho visto io. Non ho bisogno di occhiali."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cvv03"]
+[sub_resource type="Resource" id="Resource_m2bpi"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_sentito"
 text = "L'ho sentito da {fonte}. Sarà vero. O no. La gente parla."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7l256"]
+[sub_resource type="Resource" id="Resource_fgh4y"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_difende"
 text = "Di {chi}? Balle. E non <<lo ripeta|ripeterlo>> davanti a me."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_m2bpi"]
+[sub_resource type="Resource" id="Resource_ht7c5"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_boh"
 text = "Mai sentito. Chi lo dice?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_fgh4y"]
+[sub_resource type="Resource" id="Resource_lija5"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_pulce"
 text = "Mai sentito... Però, boja. Adesso ci penso."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ht7c5"]
+[sub_resource type="Resource" id="Resource_kpg7m"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_tace"
 text = "Io non so niente. Niente, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lija5"]
+[sub_resource type="Resource" id="Resource_64lh4"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_ammette"
 text = "...È vero. Tanto vale dirlo. Ma non qui."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_kpg7m"]
+[sub_resource type="Resource" id="Resource_jy7jg"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_nega"
 text = "Io? Balle. Chi mette in giro queste cose ha la lingua lunga."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_64lh4"]
+[sub_resource type="Resource" id="Resource_b323x"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_vero_bugia"
 text = "È una bugia. E voglio sapere chi la racconta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_jy7jg"]
+[sub_resource type="Resource" id="Resource_r5ltk"]
 script = ExtResource("1_4aljg")
 situation = &"mostra_prova_cede"
 text = "...Sì. È quello che <<pensa|pensi>>. Ma non qui. Non adesso, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_b323x"]
+[sub_resource type="Resource" id="Resource_vw33l"]
 script = ExtResource("1_4aljg")
 situation = &"mostra_prova_nega"
 text = "Mai vista. Non so cosa sia. E neanche <<lei|tu>>, se è furbo."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_r5ltk"]
+[sub_resource type="Resource" id="Resource_us3g6"]
 script = ExtResource("1_4aljg")
 situation = &"mostra_prova_turbato"
 text = "Dove <<l'ha|l'hai>> presa? Boja. <<La metta|Mettila>> via. Subito."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vw33l"]
+[sub_resource type="Resource" id="Resource_75ge6"]
 script = ExtResource("1_4aljg")
 situation = &"mostra_regalo"
 text = "<<Gliel'ho|Te l'ho>> dato io. <<Lo tenga|Tienilo>> da conto, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_us3g6"]
+[sub_resource type="Resource" id="Resource_cr5c4"]
 script = ExtResource("1_4aljg")
 situation = &"mostra_di_altri"
 text = "È roba di {padrone}. Io non ho visto niente."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_75ge6"]
+[sub_resource type="Resource" id="Resource_pwonq"]
 script = ExtResource("1_4aljg")
 situation = &"mostra_curioso"
 text = "Mh. {oggetto}. Dove <<l'ha|l'hai>> trovato, un affare così?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cr5c4"]
+[sub_resource type="Resource" id="Resource_ch6er"]
 script = ExtResource("1_4aljg")
 situation = &"mostra_niente"
 text = "E cosa devo dire? Mai visto."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_pwonq"]
+[sub_resource type="Resource" id="Resource_cpswe"]
 script = ExtResource("1_4aljg")
 situation = &"tono_scherzo_bene"
 text = "Ah. Questa è buona. Quasi."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ch6er"]
+[sub_resource type="Resource" id="Resource_x2s1m"]
 script = ExtResource("1_4aljg")
 situation = &"tono_scherzo_male"
 text = "...Era una battuta? Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cpswe"]
+[sub_resource type="Resource" id="Resource_07v0d"]
 script = ExtResource("1_4aljg")
 situation = &"tono_gentile_bene"
 text = "Be'. Grazie, neh. Non capita spesso."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_x2s1m"]
+[sub_resource type="Resource" id="Resource_uttbv"]
 script = ExtResource("1_4aljg")
 situation = &"tono_gentile_male"
 text = "Sì, sì. Cosa <<vuole|vuoi>>, adesso?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_07v0d"]
+[sub_resource type="Resource" id="Resource_1tqjx"]
 script = ExtResource("1_4aljg")
 situation = &"tono_diretto_bene"
 text = "Ecco, così si parla. Senza giri."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_uttbv"]
+[sub_resource type="Resource" id="Resource_k4qsg"]
 script = ExtResource("1_4aljg")
 situation = &"tono_diretto_male"
 text = "Calma. Con me non si alza la voce."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1tqjx"]
+[sub_resource type="Resource" id="Resource_w4wnd"]
 script = ExtResource("1_4aljg")
 situation = &"fine_impegno"
 text = "Adesso vado: {impegno}. Non faccio tardi, io."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_k4qsg"]
+[sub_resource type="Resource" id="Resource_0fynd"]
 script = ExtResource("1_4aljg")
 situation = &"fine_bisogno"
 text = "Basta così: {bisogno}. Ne riparliamo."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_w4wnd"]
+[sub_resource type="Resource" id="Resource_wogut"]
 script = ExtResource("1_4aljg")
 situation = &"fine_stanco"
 text = "Abbiamo parlato abbastanza. Cerea."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0fynd"]
+[sub_resource type="Resource" id="Resource_881ir"]
 script = ExtResource("1_4aljg")
 situation = &"passa_saluto"
 text = "Cerea."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_wogut"]
+[sub_resource type="Resource" id="Resource_qwafo"]
 script = ExtResource("1_4aljg")
 situation = &"passa_saluto"
 text = "Cerea, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_881ir"]
+[sub_resource type="Resource" id="Resource_owqvo"]
 script = ExtResource("1_4aljg")
 situation = &"passa_amico"
 text = "Oh, <<guardi|guarda>> chi si vede. Cerea!"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_qwafo"]
+[sub_resource type="Resource" id="Resource_vif1j"]
 script = ExtResource("1_4aljg")
 situation = &"passa_amico"
 text = "Toh. <<Passi|Passa>> a trovarmi, una volta."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_owqvo"]
+[sub_resource type="Resource" id="Resource_sqp5v"]
 script = ExtResource("1_4aljg")
 situation = &"passa_rancore"
 text = "Ancora <<Lei|tu>>. Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vif1j"]
+[sub_resource type="Resource" id="Resource_15n2w"]
 script = ExtResource("1_4aljg")
 situation = &"passa_rancore"
 text = "Mh. <<Giri|Gira>> al largo, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_sqp5v"]
+[sub_resource type="Resource" id="Resource_jga2n"]
 script = ExtResource("1_4aljg")
 situation = &"passa_corsa"
 text = "Piano! Dove <<corre|corri>>, che non brucia niente?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_15n2w"]
+[sub_resource type="Resource" id="Resource_t3cwk"]
 script = ExtResource("1_4aljg")
 situation = &"passa_corsa"
 text = "Boja, che furia."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_jga2n"]
+[sub_resource type="Resource" id="Resource_22aac"]
 script = ExtResource("1_4aljg")
 situation = &"passa_accovacciato"
 text = "E lì piegato cosa <<cerca|cerchi>>? I funghi in mezzo al paese?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_t3cwk"]
+[sub_resource type="Resource" id="Resource_yie67"]
 script = ExtResource("1_4aljg")
 situation = &"passa_accovacciato"
 text = "Mh. Cosa <<fa|fai>> lì sotto?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_22aac"]
+[sub_resource type="Resource" id="Resource_5i6pc"]
 script = ExtResource("1_4aljg")
 situation = &"passa_notte"
 text = "A quest'ora in giro? Ai miei tempi si dormiva."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_yie67"]
+[sub_resource type="Resource" id="Resource_b6mqc"]
 script = ExtResource("1_4aljg")
 situation = &"passa_notte"
 text = "Di notte la gente perbene sta a casa, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5i6pc"]
+[sub_resource type="Resource" id="Resource_17hcq"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_colto_contraddice"
 text = "Un momento. Prima <<mi ha|mi hai>> raccontato un'altra storia, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_b6mqc"]
+[sub_resource type="Resource" id="Resource_t3q1g"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_colto_versione"
 text = "Strano. A {chi} <<ha|hai>> raccontato tutt'altro."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_17hcq"]
+[sub_resource type="Resource" id="Resource_mr6ij"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_colto_io"
 text = "Io? Io non <<le ho|ti ho>> dato niente. Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_t3q1g"]
+[sub_resource type="Resource" id="Resource_je3ml"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_colto_casa"
 text = "In casa di {padrone}, <<dice|dici>>. E cosa ci <<faceva|facevi>>, in casa di {padrone}?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mr6ij"]
+[sub_resource type="Resource" id="Resource_lxpvb"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_colto_cero"
 text = "{luogo}? C'ero anch'io. Per terra non c'era niente."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_je3ml"]
+[sub_resource type="Resource" id="Resource_phvp7"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_non_ci_credo_su"
 text = "{chi}? No. {chi} la roba degli altri non la tocca."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lxpvb"]
+[sub_resource type="Resource" id="Resource_gm3ov"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_vago"
 text = "Non <<ricorda|ricordi>> dove, non <<ricorda|ricordi>> quando. Comodo, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_phvp7"]
+[sub_resource type="Resource" id="Resource_k4cqy"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_non_capisce"
 text = "Eh? <<Parli|Parla>> chiaro. Dove <<l'ha|l'hai>> pres((o|a))?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gm3ov"]
+[sub_resource type="Resource" id="Resource_58cg6"]
 script = ExtResource("1_4aljg")
 situation = &"scritto_non_capisce"
 text = "Eh? <<Parli come mangia|Parla come mangi>>, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_k4cqy"]
+[sub_resource type="Resource" id="Resource_uu3co"]
 script = ExtResource("1_4aljg")
 situation = &"scritto_chi"
 text = "Di chi <<parla|parli>>? Qui siamo in pochi, ma un nome ce l'hanno tutti."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_58cg6"]
+[sub_resource type="Resource" id="Resource_e27vh"]
 script = ExtResource("1_4aljg")
 situation = &"scritto_dove"
 text = "Dove? <<Dica|Di'>> il posto, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_uu3co"]
+[sub_resource type="Resource" id="Resource_0a0yo"]
 script = ExtResource("1_4aljg")
 situation = &"scritto_non_ora"
 text = "Su quello non ho niente da dire. Non adesso."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_e27vh"]
+[sub_resource type="Resource" id="Resource_vux1h"]
 script = ExtResource("1_4aljg")
 situation = &"minaccia_paura"
 text = "Boja. Va bene, va bene. Me ne vado."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0a0yo"]
+[sub_resource type="Resource" id="Resource_716aw"]
 script = ExtResource("1_4aljg")
 situation = &"minaccia_fredda"
 text = "A me? Fuori da qui, neh. Subito."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vux1h"]
+[sub_resource type="Resource" id="Resource_h2blj"]
 script = ExtResource("1_4aljg")
 situation = &"minaccia_sfida"
 text = "Ho tenuto su una galleria con le mani. <<Provi|Prova>>, se ha coraggio."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_716aw"]
+[sub_resource type="Resource" id="Resource_la1ba"]
 script = ExtResource("1_4aljg")
 situation = &"calma_bene"
 text = "Mh. Va bene. Passata."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_h2blj"]
+[sub_resource type="Resource" id="Resource_4bul1"]
 script = ExtResource("1_4aljg")
 situation = &"calma_male"
 text = "Non mi <<dica|dire>> di calmarmi. Boja."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_la1ba"]
+[sub_resource type="Resource" id="Resource_y77c4"]
 script = ExtResource("1_4aljg")
 situation = &"calma_niente"
 text = "Calmo? Sono calmissimo. Cosa <<vuole|vuoi>>?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4bul1"]
+[sub_resource type="Resource" id="Resource_78ayi"]
 script = ExtResource("1_4aljg")
 situation = &"accusa_offeso"
 text = "Io? Ho la coscienza pulita come un fazzoletto della domenica."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_y77c4"]
+[sub_resource type="Resource" id="Resource_7bo5k"]
 script = ExtResource("1_4aljg")
 situation = &"accusa_nega"
 text = "Io? No. Niente. Non so di cosa <<parla|parli>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_78ayi"]
+[sub_resource type="Resource" id="Resource_ojk20"]
 script = ExtResource("1_4aljg")
 situation = &"accusa_basta"
 text = "Basta. Con me si è chiuso, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7bo5k"]
+[sub_resource type="Resource" id="Resource_68bly"]
 script = ExtResource("1_4aljg")
 situation = &"parolaccia_offeso"
 text = "Calma con le parole, neh. Qui non siamo in miniera."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ojk20"]
+[sub_resource type="Resource" id="Resource_auxld"]
 script = ExtResource("1_4aljg")
 situation = &"parolaccia_basta"
 text = "Ho detto basta. Cerea."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_68bly"]
+[sub_resource type="Resource" id="Resource_bplfc"]
 script = ExtResource("1_4aljg")
 situation = &"parolaccia_ride"
 text = "Boja! Ecco uno che parla chiaro."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_auxld"]
+[sub_resource type="Resource" id="Resource_4xap2"]
 script = ExtResource("1_4aljg")
 situation = &"parolaccia_niente"
 text = "Boja. Ci vuole, ogni tanto."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_bplfc"]
+[sub_resource type="Resource" id="Resource_21sm4"]
 script = ExtResource("1_4aljg")
 situation = &"insulto_pesante_caccia"
 text = "Cosa <<ha|hai>> detto? Fuori dai piedi, prima che mi scaldi."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4xap2"]
+[sub_resource type="Resource" id="Resource_evc10"]
 script = ExtResource("1_4aljg")
 situation = &"insulto_pesante_ferito"
 text = "...Questa non me la meritavo. Non da <<Lei|te>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_21sm4"]
+[sub_resource type="Resource" id="Resource_uxt5k"]
 script = ExtResource("1_4aljg")
 situation = &"insulto_pesante_gelo"
 text = "Bene. Adesso so chi <<è|sei>>. Abbiamo finito, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_evc10"]
+[sub_resource type="Resource" id="Resource_t7f3w"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_gelo"
 text = "Alla mia età? <<Lasci|Lascia>> perdere, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_uxt5k"]
+[sub_resource type="Resource" id="Resource_1wa3k"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_impegnato"
 text = "Io sto con {chi}, neh. Certe cose <<le dica|dille>> a un altro."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_t7f3w"]
+[sub_resource type="Resource" id="Resource_lsng5"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_troppo"
 text = "Adesso basta, neh. Una volta passi, due no."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1wa3k"]
+[sub_resource type="Resource" id="Resource_7obvd"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_basta"
 text = "Basta. Ne riparliamo quando <<le|ti>> è passata."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lsng5"]
+[sub_resource type="Resource" id="Resource_5em82"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_ride"
 text = "Boja! Era da cinquant'anni che non me lo diceva nessuno."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7obvd"]
+[sub_resource type="Resource" id="Resource_tyq5t"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_imbarazzo"
 text = "Mh. Grazie. Parliamo d'altro, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5em82"]
+[sub_resource type="Resource" id="Resource_ebpra"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_arrossisce"
 text = "Io... boja. Non si dicono certe cose a un vecchio."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_tyq5t"]
+[sub_resource type="Resource" id="Resource_c4dv4"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_gradito"
 text = "Però. Fa piacere, anche a un vecchio minatore."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ebpra"]
+[sub_resource type="Resource" id="Resource_vtwgu"]
 script = ExtResource("1_4aljg")
 situation = &"flirt_ricambia"
 text = "Ci pensavo anch'io, neh. <<Si faccia|Fatti>> vedere, una sera."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_c4dv4"]
+[sub_resource type="Resource" id="Resource_h6uvx"]
 script = ExtResource("1_4aljg")
 situation = &"intento_corte"
 text = "<<Senta|Senti>>. Stasera alle {ora} sono all'osteria. Se <<viene|vieni>>, offro io. Ecco."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vtwgu"]
+[sub_resource type="Resource" id="Resource_51phc"]
 script = ExtResource("1_4aljg")
 situation = &"scritto_si_o_no"
 text = "Eh? Sì o no, neh. Non ho tempo da perdere."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_h6uvx"]
+[sub_resource type="Resource" id="Resource_0a60j"]
 script = ExtResource("1_4aljg")
 situation = &"presentazione"
 text = "Io sono {nome}. Qui mi conoscono tutti, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_51phc"]
+[sub_resource type="Resource" id="Resource_oog2i"]
 script = ExtResource("1_4aljg")
 situation = &"presentazione_no"
 text = "Il mio nome? <<Non serve che lo sappia|Non serve che tu lo sappia>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0a60j"]
+[sub_resource type="Resource" id="Resource_y8ivi"]
 script = ExtResource("1_4aljg")
 situation = &"scritto_non_conosci"
 text = "Chi? Mai sentito, neh. Non è di qui."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_oog2i"]
+[sub_resource type="Resource" id="Resource_kb2ys"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_nome"
 text = "E <<lei|tu>>? Come <<la|ti>> chiamano, giù in pianura?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_y8ivi"]
+[sub_resource type="Resource" id="Resource_wm48n"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_nome"
 text = "E <<lei|tu>>, chi <<è|sei>>? Un nome ce l'<<avrà|avrai>>, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_kb2ys"]
+[sub_resource type="Resource" id="Resource_7siou"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_nome_sentito"
 text = "E <<lei|tu>> <<sarebbe|saresti>> quel {sentito}, neh? In paese se ne parla."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_wm48n"]
+[sub_resource type="Resource" id="Resource_572hi"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_nome_dopo"
 text = "Ah, ecco. Pensavo <<fosse|fossi>> muto. Allora, come <<si chiama|ti chiami>>?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7siou"]
+[sub_resource type="Resource" id="Resource_rc81h"]
 script = ExtResource("1_4aljg")
 situation = &"nome_ricevuto"
 text = "{tuo_nome}. Mh. Me lo segno, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_572hi"]
+[sub_resource type="Resource" id="Resource_0f2b1"]
 script = ExtResource("1_4aljg")
 situation = &"nome_ricevuto"
 text = "{tuo_nome}. Nome da pianura. Va bene."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rc81h"]
+[sub_resource type="Resource" id="Resource_5wwdk"]
 script = ExtResource("1_4aljg")
 situation = &"nome_ricevuto_sentito"
 text = "{tuo_nome}, appunto. Qui le notizie corrono più del torrente."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0f2b1"]
+[sub_resource type="Resource" id="Resource_0p3o4"]
 script = ExtResource("1_4aljg")
 situation = &"nome_diverso_subito"
 text = "{tuo_nome}? Boja. In giro dicono {sentito}. Qualcosa non torna, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5wwdk"]
+[sub_resource type="Resource" id="Resource_546jo"]
 script = ExtResource("1_4aljg")
 situation = &"nome_non_capito"
 text = "Eh? Il nome, ho chiesto. Non un discorso."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0p3o4"]
+[sub_resource type="Resource" id="Resource_y4k4c"]
 script = ExtResource("1_4aljg")
 situation = &"nome_gia_preso"
 text = "{tuo_nome}? Ma va' là. Quello è un nome di qui, e non è il <<suo|tuo>>."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_546jo"]
+[sub_resource type="Resource" id="Resource_gntsu"]
 script = ExtResource("1_4aljg")
 situation = &"nome_volgare"
 text = "Boja, che spiritoso. In miniera uno così lo mandavamo a spingere i carrelli."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_y4k4c"]
+[sub_resource type="Resource" id="Resource_w5naa"]
 script = ExtResource("1_4aljg")
 situation = &"nome_rifiuto"
 text = "Come <<vuole|vuoi>>. Per me <<resta|resti>> il forestiero, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gntsu"]
+[sub_resource type="Resource" id="Resource_nmsbk"]
 script = ExtResource("1_4aljg")
 situation = &"saluto_nome"
 text = "{saluto}, {tuo_nome}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_w5naa"]
+[sub_resource type="Resource" id="Resource_mtrjd"]
 script = ExtResource("1_4aljg")
 situation = &"saluto_nome"
 text = "Cerea, {tuo_nome}. Ancora in giro, neh?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_nmsbk"]
+[sub_resource type="Resource" id="Resource_ucbtr"]
 script = ExtResource("1_4aljg")
 situation = &"saluto_nome"
 text = "Oh, {tuo_nome}. {saluto}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mtrjd"]
+[sub_resource type="Resource" id="Resource_1y6vs"]
 script = ExtResource("1_4aljg")
 situation = &"saluto_nome_dubbio"
 text = "{saluto}, {tuo_nome}. O come <<si chiama|ti chiami>> oggi."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ucbtr"]
+[sub_resource type="Resource" id="Resource_tatog"]
 script = ExtResource("1_4aljg")
 situation = &"saluto_nome_dubbio"
 text = "Mh. {tuo_nome}. Se è quello il nome, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1y6vs"]
+[sub_resource type="Resource" id="Resource_hpu82"]
 script = ExtResource("1_4aljg")
 situation = &"nome_dubbio"
 text = "Fermo lì. A me <<ha|hai>> detto {tuo_nome}. In paese dicono {sentito}. La roccia ha una vena sola, neh: qual è?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_tatog"]
+[sub_resource type="Resource" id="Resource_wybfn"]
 script = ExtResource("1_4aljg")
 situation = &"nome_confermato"
 text = "Mh. Allora qualcuno ha le orecchie piene di segatura. Va bene."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hpu82"]
+[sub_resource type="Resource" id="Resource_33oty"]
 script = ExtResource("1_4aljg")
 situation = &"nome_confermato_no"
 text = "Sì, sì. E io sono il re di Sardegna, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_wybfn"]
+[sub_resource type="Resource" id="Resource_getwd"]
 script = ExtResource("1_4aljg")
 situation = &"nome_cambiato"
 text = "Ah. Quindi a me <<ha|hai>> raccontato una balla. Boja. Me lo ricordo, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_33oty"]
+[sub_resource type="Resource" id="Resource_ctpnd"]
 script = ExtResource("1_4aljg")
 situation = &"nome_soprannome_si"
 text = "Un soprannome. In miniera ne avevamo tutti. Va bene."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_getwd"]
+[sub_resource type="Resource" id="Resource_uph1f"]
 script = ExtResource("1_4aljg")
 situation = &"nome_soprannome_no"
 text = "Soprannome. Eh già. E io ho vent'anni."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ctpnd"]
+[sub_resource type="Resource" id="Resource_puktf"]
 script = ExtResource("1_4aljg")
 situation = &"nome_affari"
 text = "Affari miei no, ma del paese sì. <<Si regoli|Regolati>>, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_uph1f"]
+[sub_resource type="Resource" id="Resource_sy537"]
 script = ExtResource("1_4aljg")
 situation = &"nome_ancora_altro"
 text = "{tuo_nome}?! Boja, un altro ancora. Ma quanti nomi <<ha|hai>>, come le gallerie?"
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_puktf"]
+[sub_resource type="Resource" id="Resource_6the5"]
 script = ExtResource("1_4aljg")
 situation = &"passa_saluto_nome"
 text = "Cerea, {tuo_nome}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_sy537"]
+[sub_resource type="Resource" id="Resource_erx7h"]
 script = ExtResource("1_4aljg")
 situation = &"passa_saluto_nome"
 text = "{tuo_nome}. Neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6the5"]
+[sub_resource type="Resource" id="Resource_cvkcq"]
 script = ExtResource("1_4aljg")
 situation = &"passa_amico_nome"
 text = "Oh, {tuo_nome}! Una sera <<venga|vieni>> che <<le|ti>> offro un bicchiere."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_erx7h"]
+[sub_resource type="Resource" id="Resource_51kqk"]
 script = ExtResource("1_4aljg")
 situation = &"tra_nome_diverso"
 text = "{sentito}? Boja. A me ha detto {nome}, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cvkcq"]
+[sub_resource type="Resource" id="Resource_tt8ko"]
 script = ExtResource("1_4aljg")
 situation = &"tra_nome_diverso"
 text = "Ma va' là. A me ha detto che si chiama {nome}."
 npc_id = &"ernesto"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_51kqk"]
+[sub_resource type="Resource" id="Resource_qvj46"]
 script = ExtResource("2_fi231")
-lines = Array[ExtResource("1_4aljg")]([SubResource("Resource_fpmud"), SubResource("Resource_imdfc"), SubResource("Resource_o66ce"), SubResource("Resource_k16rb"), SubResource("Resource_dbbre"), SubResource("Resource_crmlc"), SubResource("Resource_lmbg6"), SubResource("Resource_6ys0c"), SubResource("Resource_khnny"), SubResource("Resource_j3n4d"), SubResource("Resource_hsqol"), SubResource("Resource_ytfx3"), SubResource("Resource_bty54"), SubResource("Resource_s8uf4"), SubResource("Resource_weu51"), SubResource("Resource_fyqow"), SubResource("Resource_f6dmc"), SubResource("Resource_b6eg7"), SubResource("Resource_16r2e"), SubResource("Resource_4h53q"), SubResource("Resource_t5bwb"), SubResource("Resource_ncljf"), SubResource("Resource_ihorf"), SubResource("Resource_iefwj"), SubResource("Resource_mcya3"), SubResource("Resource_joiwp"), SubResource("Resource_0p2a7"), SubResource("Resource_lmtyl"), SubResource("Resource_sg383"), SubResource("Resource_nuijj"), SubResource("Resource_vimg7"), SubResource("Resource_lgpu6"), SubResource("Resource_3gthf"), SubResource("Resource_7wxss"), SubResource("Resource_m5gaj"), SubResource("Resource_ryvvx"), SubResource("Resource_fajni"), SubResource("Resource_fsymx"), SubResource("Resource_khexj"), SubResource("Resource_chuba"), SubResource("Resource_0v2ul"), SubResource("Resource_0pw53"), SubResource("Resource_18arb"), SubResource("Resource_flvas"), SubResource("Resource_ktgnv"), SubResource("Resource_lkiu5"), SubResource("Resource_y807c"), SubResource("Resource_n880f"), SubResource("Resource_ln2gf"), SubResource("Resource_aagst"), SubResource("Resource_sv3rb"), SubResource("Resource_4mycj"), SubResource("Resource_8kkj2"), SubResource("Resource_srfpg"), SubResource("Resource_3pq5d"), SubResource("Resource_qssap"), SubResource("Resource_1g4jb"), SubResource("Resource_afead"), SubResource("Resource_h86si"), SubResource("Resource_culhd"), SubResource("Resource_1iqfs"), SubResource("Resource_4k4qi"), SubResource("Resource_v1t3r"), SubResource("Resource_lhrdm"), SubResource("Resource_1keu1"), SubResource("Resource_cd8wq"), SubResource("Resource_01nbp"), SubResource("Resource_dt4w5"), SubResource("Resource_fk7e8"), SubResource("Resource_dpteo"), SubResource("Resource_ydvil"), SubResource("Resource_myygf"), SubResource("Resource_8a0rr"), SubResource("Resource_8f5s7"), SubResource("Resource_va6l6"), SubResource("Resource_jeyu7"), SubResource("Resource_6rt5m"), SubResource("Resource_j1nxh"), SubResource("Resource_ey8wg"), SubResource("Resource_4ja4s"), SubResource("Resource_e4o8n"), SubResource("Resource_x5b2x"), SubResource("Resource_uv5o7"), SubResource("Resource_er1bx"), SubResource("Resource_1h2tl"), SubResource("Resource_5ckfn"), SubResource("Resource_jnmuj"), SubResource("Resource_lpdlc"), SubResource("Resource_6q0la"), SubResource("Resource_nkf21"), SubResource("Resource_x5dqq"), SubResource("Resource_t17x2"), SubResource("Resource_ioep8"), SubResource("Resource_7yfj7"), SubResource("Resource_q18t3"), SubResource("Resource_88bbn"), SubResource("Resource_b1w3d"), SubResource("Resource_fvbwx"), SubResource("Resource_oevmp"), SubResource("Resource_ufuu4"), SubResource("Resource_3c5ap"), SubResource("Resource_hnp5w"), SubResource("Resource_ypek5"), SubResource("Resource_d6bb2"), SubResource("Resource_pfwxi"), SubResource("Resource_l701k"), SubResource("Resource_jg3v2"), SubResource("Resource_iipup"), SubResource("Resource_66t38"), SubResource("Resource_6y68n"), SubResource("Resource_lgrhg"), SubResource("Resource_lgy58"), SubResource("Resource_5v7k6"), SubResource("Resource_378xt"), SubResource("Resource_8s4hd"), SubResource("Resource_fp6ok"), SubResource("Resource_hldiw"), SubResource("Resource_iho04"), SubResource("Resource_jgoy6"), SubResource("Resource_xmvw0"), SubResource("Resource_cshw3"), SubResource("Resource_86wsg"), SubResource("Resource_yc4lb"), SubResource("Resource_7bgwq"), SubResource("Resource_yxy8o"), SubResource("Resource_hye7u"), SubResource("Resource_5lhgv"), SubResource("Resource_b5hf6"), SubResource("Resource_sqi6g"), SubResource("Resource_kkoix"), SubResource("Resource_80518"), SubResource("Resource_86h7p"), SubResource("Resource_40wit"), SubResource("Resource_5ebil"), SubResource("Resource_7ddt5"), SubResource("Resource_3uuas"), SubResource("Resource_7gvw5"), SubResource("Resource_lj0m3"), SubResource("Resource_e5bpe"), SubResource("Resource_8nggx"), SubResource("Resource_k44k3"), SubResource("Resource_6c2x0"), SubResource("Resource_pbyna"), SubResource("Resource_os621"), SubResource("Resource_n1mva"), SubResource("Resource_fp3o3"), SubResource("Resource_pfc76"), SubResource("Resource_8gd17"), SubResource("Resource_5ejyg"), SubResource("Resource_n5x1w"), SubResource("Resource_4uekn"), SubResource("Resource_hcpj0"), SubResource("Resource_0c62s"), SubResource("Resource_2qgm2"), SubResource("Resource_bv214"), SubResource("Resource_molsh"), SubResource("Resource_tdu3o"), SubResource("Resource_cvylr"), SubResource("Resource_hh184"), SubResource("Resource_aoplw"), SubResource("Resource_pvltu"), SubResource("Resource_jv43v"), SubResource("Resource_55xe5"), SubResource("Resource_84afo"), SubResource("Resource_4ciso"), SubResource("Resource_25sx6"), SubResource("Resource_i0yd1"), SubResource("Resource_dgs4e"), SubResource("Resource_32ts3"), SubResource("Resource_t8w73"), SubResource("Resource_rpxvw"), SubResource("Resource_01oww"), SubResource("Resource_13ul8"), SubResource("Resource_pakee"), SubResource("Resource_hqj6s"), SubResource("Resource_7i05m"), SubResource("Resource_ymwk3"), SubResource("Resource_cskj5"), SubResource("Resource_g0ye3"), SubResource("Resource_nbg1u"), SubResource("Resource_gjrsy"), SubResource("Resource_pwmso"), SubResource("Resource_6qcuc"), SubResource("Resource_t5b7v"), SubResource("Resource_wbiue"), SubResource("Resource_lnfig"), SubResource("Resource_4d5np"), SubResource("Resource_h6h0m"), SubResource("Resource_7cv51"), SubResource("Resource_t28uu"), SubResource("Resource_x7vci"), SubResource("Resource_x4rfh"), SubResource("Resource_vufcv"), SubResource("Resource_gvypm"), SubResource("Resource_gcw2h"), SubResource("Resource_yoscl"), SubResource("Resource_6tq48"), SubResource("Resource_il4eu"), SubResource("Resource_0wnoj"), SubResource("Resource_w2g0f"), SubResource("Resource_0wnfa"), SubResource("Resource_0ly2y"), SubResource("Resource_hsf4w"), SubResource("Resource_u3aa1"), SubResource("Resource_o5g3u"), SubResource("Resource_3s8pi"), SubResource("Resource_f4r03"), SubResource("Resource_1g4um"), SubResource("Resource_0b206"), SubResource("Resource_fflf3"), SubResource("Resource_wm51q"), SubResource("Resource_hjx13"), SubResource("Resource_cmwpt"), SubResource("Resource_2lak4"), SubResource("Resource_sl54y"), SubResource("Resource_d1jl5"), SubResource("Resource_a4ox7"), SubResource("Resource_1lgna"), SubResource("Resource_4rbuj"), SubResource("Resource_sej61"), SubResource("Resource_rwj3y"), SubResource("Resource_0ktmt"), SubResource("Resource_s31w3"), SubResource("Resource_typqe"), SubResource("Resource_mwy2k"), SubResource("Resource_hra3b"), SubResource("Resource_b1cex"), SubResource("Resource_guyja"), SubResource("Resource_snsql"), SubResource("Resource_biw3s"), SubResource("Resource_o17s0"), SubResource("Resource_h5rex"), SubResource("Resource_rgt03"), SubResource("Resource_1gxqn"), SubResource("Resource_h14uv"), SubResource("Resource_54ua7"), SubResource("Resource_xfpxy"), SubResource("Resource_ksayv"), SubResource("Resource_mswo3"), SubResource("Resource_5vmwg"), SubResource("Resource_8kwj4"), SubResource("Resource_s20tq"), SubResource("Resource_bxmys"), SubResource("Resource_6kn5e"), SubResource("Resource_a0c8h"), SubResource("Resource_x3beo"), SubResource("Resource_gniut"), SubResource("Resource_f5dcu"), SubResource("Resource_lbqsg"), SubResource("Resource_3av8o"), SubResource("Resource_ei644"), SubResource("Resource_ofxtp"), SubResource("Resource_r7gsx"), SubResource("Resource_gyegd"), SubResource("Resource_8n2no"), SubResource("Resource_3odbs"), SubResource("Resource_euf5b"), SubResource("Resource_x66mb"), SubResource("Resource_7qtlb"), SubResource("Resource_idxvl"), SubResource("Resource_0s1k4"), SubResource("Resource_mygum"), SubResource("Resource_hxt4c"), SubResource("Resource_b8niq"), SubResource("Resource_2y8u0"), SubResource("Resource_ly84q"), SubResource("Resource_27h3k"), SubResource("Resource_csviu"), SubResource("Resource_exoh1"), SubResource("Resource_cvv03"), SubResource("Resource_7l256"), SubResource("Resource_m2bpi"), SubResource("Resource_fgh4y"), SubResource("Resource_ht7c5"), SubResource("Resource_lija5"), SubResource("Resource_kpg7m"), SubResource("Resource_64lh4"), SubResource("Resource_jy7jg"), SubResource("Resource_b323x"), SubResource("Resource_r5ltk"), SubResource("Resource_vw33l"), SubResource("Resource_us3g6"), SubResource("Resource_75ge6"), SubResource("Resource_cr5c4"), SubResource("Resource_pwonq"), SubResource("Resource_ch6er"), SubResource("Resource_cpswe"), SubResource("Resource_x2s1m"), SubResource("Resource_07v0d"), SubResource("Resource_uttbv"), SubResource("Resource_1tqjx"), SubResource("Resource_k4qsg"), SubResource("Resource_w4wnd"), SubResource("Resource_0fynd"), SubResource("Resource_wogut"), SubResource("Resource_881ir"), SubResource("Resource_qwafo"), SubResource("Resource_owqvo"), SubResource("Resource_vif1j"), SubResource("Resource_sqp5v"), SubResource("Resource_15n2w"), SubResource("Resource_jga2n"), SubResource("Resource_t3cwk"), SubResource("Resource_22aac"), SubResource("Resource_yie67"), SubResource("Resource_5i6pc"), SubResource("Resource_b6mqc"), SubResource("Resource_17hcq"), SubResource("Resource_t3q1g"), SubResource("Resource_mr6ij"), SubResource("Resource_je3ml"), SubResource("Resource_lxpvb"), SubResource("Resource_phvp7"), SubResource("Resource_gm3ov"), SubResource("Resource_k4cqy"), SubResource("Resource_58cg6"), SubResource("Resource_uu3co"), SubResource("Resource_e27vh"), SubResource("Resource_0a0yo"), SubResource("Resource_vux1h"), SubResource("Resource_716aw"), SubResource("Resource_h2blj"), SubResource("Resource_la1ba"), SubResource("Resource_4bul1"), SubResource("Resource_y77c4"), SubResource("Resource_78ayi"), SubResource("Resource_7bo5k"), SubResource("Resource_ojk20"), SubResource("Resource_68bly"), SubResource("Resource_auxld"), SubResource("Resource_bplfc"), SubResource("Resource_4xap2"), SubResource("Resource_21sm4"), SubResource("Resource_evc10"), SubResource("Resource_uxt5k"), SubResource("Resource_t7f3w"), SubResource("Resource_1wa3k"), SubResource("Resource_lsng5"), SubResource("Resource_7obvd"), SubResource("Resource_5em82"), SubResource("Resource_tyq5t"), SubResource("Resource_ebpra"), SubResource("Resource_c4dv4"), SubResource("Resource_vtwgu"), SubResource("Resource_h6uvx"), SubResource("Resource_51phc"), SubResource("Resource_0a60j"), SubResource("Resource_oog2i"), SubResource("Resource_y8ivi"), SubResource("Resource_kb2ys"), SubResource("Resource_wm48n"), SubResource("Resource_7siou"), SubResource("Resource_572hi"), SubResource("Resource_rc81h"), SubResource("Resource_0f2b1"), SubResource("Resource_5wwdk"), SubResource("Resource_0p3o4"), SubResource("Resource_546jo"), SubResource("Resource_y4k4c"), SubResource("Resource_gntsu"), SubResource("Resource_w5naa"), SubResource("Resource_nmsbk"), SubResource("Resource_mtrjd"), SubResource("Resource_ucbtr"), SubResource("Resource_1y6vs"), SubResource("Resource_tatog"), SubResource("Resource_hpu82"), SubResource("Resource_wybfn"), SubResource("Resource_33oty"), SubResource("Resource_getwd"), SubResource("Resource_ctpnd"), SubResource("Resource_uph1f"), SubResource("Resource_puktf"), SubResource("Resource_sy537"), SubResource("Resource_6the5"), SubResource("Resource_erx7h"), SubResource("Resource_cvkcq")])
+lines = Array[ExtResource("1_4aljg")]([SubResource("Resource_fpmud"), SubResource("Resource_imdfc"), SubResource("Resource_o66ce"), SubResource("Resource_k16rb"), SubResource("Resource_dbbre"), SubResource("Resource_crmlc"), SubResource("Resource_lmbg6"), SubResource("Resource_6ys0c"), SubResource("Resource_khnny"), SubResource("Resource_j3n4d"), SubResource("Resource_hsqol"), SubResource("Resource_ytfx3"), SubResource("Resource_bty54"), SubResource("Resource_s8uf4"), SubResource("Resource_weu51"), SubResource("Resource_fyqow"), SubResource("Resource_f6dmc"), SubResource("Resource_b6eg7"), SubResource("Resource_16r2e"), SubResource("Resource_4h53q"), SubResource("Resource_t5bwb"), SubResource("Resource_ncljf"), SubResource("Resource_ihorf"), SubResource("Resource_iefwj"), SubResource("Resource_mcya3"), SubResource("Resource_joiwp"), SubResource("Resource_0p2a7"), SubResource("Resource_lmtyl"), SubResource("Resource_sg383"), SubResource("Resource_nuijj"), SubResource("Resource_vimg7"), SubResource("Resource_lgpu6"), SubResource("Resource_3gthf"), SubResource("Resource_7wxss"), SubResource("Resource_m5gaj"), SubResource("Resource_ryvvx"), SubResource("Resource_fajni"), SubResource("Resource_fsymx"), SubResource("Resource_khexj"), SubResource("Resource_chuba"), SubResource("Resource_0v2ul"), SubResource("Resource_0pw53"), SubResource("Resource_18arb"), SubResource("Resource_flvas"), SubResource("Resource_ktgnv"), SubResource("Resource_lkiu5"), SubResource("Resource_y807c"), SubResource("Resource_n880f"), SubResource("Resource_ln2gf"), SubResource("Resource_aagst"), SubResource("Resource_sv3rb"), SubResource("Resource_4mycj"), SubResource("Resource_8kkj2"), SubResource("Resource_srfpg"), SubResource("Resource_3pq5d"), SubResource("Resource_qssap"), SubResource("Resource_1g4jb"), SubResource("Resource_afead"), SubResource("Resource_h86si"), SubResource("Resource_culhd"), SubResource("Resource_1iqfs"), SubResource("Resource_4k4qi"), SubResource("Resource_v1t3r"), SubResource("Resource_lhrdm"), SubResource("Resource_1keu1"), SubResource("Resource_cd8wq"), SubResource("Resource_01nbp"), SubResource("Resource_dt4w5"), SubResource("Resource_fk7e8"), SubResource("Resource_dpteo"), SubResource("Resource_ydvil"), SubResource("Resource_myygf"), SubResource("Resource_8a0rr"), SubResource("Resource_8f5s7"), SubResource("Resource_va6l6"), SubResource("Resource_jeyu7"), SubResource("Resource_6rt5m"), SubResource("Resource_j1nxh"), SubResource("Resource_ey8wg"), SubResource("Resource_4ja4s"), SubResource("Resource_e4o8n"), SubResource("Resource_x5b2x"), SubResource("Resource_uv5o7"), SubResource("Resource_er1bx"), SubResource("Resource_1h2tl"), SubResource("Resource_5ckfn"), SubResource("Resource_jnmuj"), SubResource("Resource_lpdlc"), SubResource("Resource_6q0la"), SubResource("Resource_nkf21"), SubResource("Resource_x5dqq"), SubResource("Resource_t17x2"), SubResource("Resource_ioep8"), SubResource("Resource_7yfj7"), SubResource("Resource_q18t3"), SubResource("Resource_88bbn"), SubResource("Resource_b1w3d"), SubResource("Resource_fvbwx"), SubResource("Resource_oevmp"), SubResource("Resource_ufuu4"), SubResource("Resource_3c5ap"), SubResource("Resource_hnp5w"), SubResource("Resource_ypek5"), SubResource("Resource_d6bb2"), SubResource("Resource_pfwxi"), SubResource("Resource_l701k"), SubResource("Resource_jg3v2"), SubResource("Resource_iipup"), SubResource("Resource_66t38"), SubResource("Resource_6y68n"), SubResource("Resource_lgrhg"), SubResource("Resource_lgy58"), SubResource("Resource_5v7k6"), SubResource("Resource_378xt"), SubResource("Resource_8s4hd"), SubResource("Resource_fp6ok"), SubResource("Resource_hldiw"), SubResource("Resource_iho04"), SubResource("Resource_jgoy6"), SubResource("Resource_xmvw0"), SubResource("Resource_cshw3"), SubResource("Resource_86wsg"), SubResource("Resource_yc4lb"), SubResource("Resource_7bgwq"), SubResource("Resource_yxy8o"), SubResource("Resource_hye7u"), SubResource("Resource_5lhgv"), SubResource("Resource_b5hf6"), SubResource("Resource_sqi6g"), SubResource("Resource_kkoix"), SubResource("Resource_80518"), SubResource("Resource_86h7p"), SubResource("Resource_40wit"), SubResource("Resource_5ebil"), SubResource("Resource_7ddt5"), SubResource("Resource_3uuas"), SubResource("Resource_7gvw5"), SubResource("Resource_lj0m3"), SubResource("Resource_e5bpe"), SubResource("Resource_8nggx"), SubResource("Resource_k44k3"), SubResource("Resource_6c2x0"), SubResource("Resource_pbyna"), SubResource("Resource_os621"), SubResource("Resource_n1mva"), SubResource("Resource_fp3o3"), SubResource("Resource_pfc76"), SubResource("Resource_8gd17"), SubResource("Resource_5ejyg"), SubResource("Resource_n5x1w"), SubResource("Resource_4uekn"), SubResource("Resource_hcpj0"), SubResource("Resource_0c62s"), SubResource("Resource_2qgm2"), SubResource("Resource_bv214"), SubResource("Resource_molsh"), SubResource("Resource_tdu3o"), SubResource("Resource_cvylr"), SubResource("Resource_hh184"), SubResource("Resource_aoplw"), SubResource("Resource_pvltu"), SubResource("Resource_jv43v"), SubResource("Resource_55xe5"), SubResource("Resource_84afo"), SubResource("Resource_4ciso"), SubResource("Resource_25sx6"), SubResource("Resource_i0yd1"), SubResource("Resource_dgs4e"), SubResource("Resource_32ts3"), SubResource("Resource_t8w73"), SubResource("Resource_rpxvw"), SubResource("Resource_01oww"), SubResource("Resource_13ul8"), SubResource("Resource_pakee"), SubResource("Resource_hqj6s"), SubResource("Resource_7i05m"), SubResource("Resource_ymwk3"), SubResource("Resource_cskj5"), SubResource("Resource_g0ye3"), SubResource("Resource_nbg1u"), SubResource("Resource_gjrsy"), SubResource("Resource_pwmso"), SubResource("Resource_6qcuc"), SubResource("Resource_t5b7v"), SubResource("Resource_wbiue"), SubResource("Resource_lnfig"), SubResource("Resource_4d5np"), SubResource("Resource_h6h0m"), SubResource("Resource_7cv51"), SubResource("Resource_t28uu"), SubResource("Resource_x7vci"), SubResource("Resource_x4rfh"), SubResource("Resource_vufcv"), SubResource("Resource_gvypm"), SubResource("Resource_gcw2h"), SubResource("Resource_yoscl"), SubResource("Resource_6tq48"), SubResource("Resource_il4eu"), SubResource("Resource_0wnoj"), SubResource("Resource_w2g0f"), SubResource("Resource_0wnfa"), SubResource("Resource_0ly2y"), SubResource("Resource_hsf4w"), SubResource("Resource_u3aa1"), SubResource("Resource_o5g3u"), SubResource("Resource_3s8pi"), SubResource("Resource_f4r03"), SubResource("Resource_1g4um"), SubResource("Resource_0b206"), SubResource("Resource_fflf3"), SubResource("Resource_wm51q"), SubResource("Resource_hjx13"), SubResource("Resource_cmwpt"), SubResource("Resource_2lak4"), SubResource("Resource_sl54y"), SubResource("Resource_d1jl5"), SubResource("Resource_a4ox7"), SubResource("Resource_1lgna"), SubResource("Resource_4rbuj"), SubResource("Resource_sej61"), SubResource("Resource_rwj3y"), SubResource("Resource_0ktmt"), SubResource("Resource_s31w3"), SubResource("Resource_typqe"), SubResource("Resource_mwy2k"), SubResource("Resource_hra3b"), SubResource("Resource_b1cex"), SubResource("Resource_guyja"), SubResource("Resource_snsql"), SubResource("Resource_biw3s"), SubResource("Resource_o17s0"), SubResource("Resource_h5rex"), SubResource("Resource_rgt03"), SubResource("Resource_1gxqn"), SubResource("Resource_h14uv"), SubResource("Resource_54ua7"), SubResource("Resource_xfpxy"), SubResource("Resource_ksayv"), SubResource("Resource_mswo3"), SubResource("Resource_5vmwg"), SubResource("Resource_8kwj4"), SubResource("Resource_s20tq"), SubResource("Resource_bxmys"), SubResource("Resource_6kn5e"), SubResource("Resource_a0c8h"), SubResource("Resource_x3beo"), SubResource("Resource_gniut"), SubResource("Resource_f5dcu"), SubResource("Resource_lbqsg"), SubResource("Resource_3av8o"), SubResource("Resource_ei644"), SubResource("Resource_ofxtp"), SubResource("Resource_r7gsx"), SubResource("Resource_gyegd"), SubResource("Resource_8n2no"), SubResource("Resource_3odbs"), SubResource("Resource_euf5b"), SubResource("Resource_x66mb"), SubResource("Resource_7qtlb"), SubResource("Resource_idxvl"), SubResource("Resource_0s1k4"), SubResource("Resource_mygum"), SubResource("Resource_hxt4c"), SubResource("Resource_b8niq"), SubResource("Resource_2y8u0"), SubResource("Resource_ly84q"), SubResource("Resource_27h3k"), SubResource("Resource_csviu"), SubResource("Resource_exoh1"), SubResource("Resource_cvv03"), SubResource("Resource_7l256"), SubResource("Resource_m2bpi"), SubResource("Resource_fgh4y"), SubResource("Resource_ht7c5"), SubResource("Resource_lija5"), SubResource("Resource_kpg7m"), SubResource("Resource_64lh4"), SubResource("Resource_jy7jg"), SubResource("Resource_b323x"), SubResource("Resource_r5ltk"), SubResource("Resource_vw33l"), SubResource("Resource_us3g6"), SubResource("Resource_75ge6"), SubResource("Resource_cr5c4"), SubResource("Resource_pwonq"), SubResource("Resource_ch6er"), SubResource("Resource_cpswe"), SubResource("Resource_x2s1m"), SubResource("Resource_07v0d"), SubResource("Resource_uttbv"), SubResource("Resource_1tqjx"), SubResource("Resource_k4qsg"), SubResource("Resource_w4wnd"), SubResource("Resource_0fynd"), SubResource("Resource_wogut"), SubResource("Resource_881ir"), SubResource("Resource_qwafo"), SubResource("Resource_owqvo"), SubResource("Resource_vif1j"), SubResource("Resource_sqp5v"), SubResource("Resource_15n2w"), SubResource("Resource_jga2n"), SubResource("Resource_t3cwk"), SubResource("Resource_22aac"), SubResource("Resource_yie67"), SubResource("Resource_5i6pc"), SubResource("Resource_b6mqc"), SubResource("Resource_17hcq"), SubResource("Resource_t3q1g"), SubResource("Resource_mr6ij"), SubResource("Resource_je3ml"), SubResource("Resource_lxpvb"), SubResource("Resource_phvp7"), SubResource("Resource_gm3ov"), SubResource("Resource_k4cqy"), SubResource("Resource_58cg6"), SubResource("Resource_uu3co"), SubResource("Resource_e27vh"), SubResource("Resource_0a0yo"), SubResource("Resource_vux1h"), SubResource("Resource_716aw"), SubResource("Resource_h2blj"), SubResource("Resource_la1ba"), SubResource("Resource_4bul1"), SubResource("Resource_y77c4"), SubResource("Resource_78ayi"), SubResource("Resource_7bo5k"), SubResource("Resource_ojk20"), SubResource("Resource_68bly"), SubResource("Resource_auxld"), SubResource("Resource_bplfc"), SubResource("Resource_4xap2"), SubResource("Resource_21sm4"), SubResource("Resource_evc10"), SubResource("Resource_uxt5k"), SubResource("Resource_t7f3w"), SubResource("Resource_1wa3k"), SubResource("Resource_lsng5"), SubResource("Resource_7obvd"), SubResource("Resource_5em82"), SubResource("Resource_tyq5t"), SubResource("Resource_ebpra"), SubResource("Resource_c4dv4"), SubResource("Resource_vtwgu"), SubResource("Resource_h6uvx"), SubResource("Resource_51phc"), SubResource("Resource_0a60j"), SubResource("Resource_oog2i"), SubResource("Resource_y8ivi"), SubResource("Resource_kb2ys"), SubResource("Resource_wm48n"), SubResource("Resource_7siou"), SubResource("Resource_572hi"), SubResource("Resource_rc81h"), SubResource("Resource_0f2b1"), SubResource("Resource_5wwdk"), SubResource("Resource_0p3o4"), SubResource("Resource_546jo"), SubResource("Resource_y4k4c"), SubResource("Resource_gntsu"), SubResource("Resource_w5naa"), SubResource("Resource_nmsbk"), SubResource("Resource_mtrjd"), SubResource("Resource_ucbtr"), SubResource("Resource_1y6vs"), SubResource("Resource_tatog"), SubResource("Resource_hpu82"), SubResource("Resource_wybfn"), SubResource("Resource_33oty"), SubResource("Resource_getwd"), SubResource("Resource_ctpnd"), SubResource("Resource_uph1f"), SubResource("Resource_puktf"), SubResource("Resource_sy537"), SubResource("Resource_6the5"), SubResource("Resource_erx7h"), SubResource("Resource_cvkcq"), SubResource("Resource_51kqk"), SubResource("Resource_tt8ko")])
 
 [resource]
 script = ExtResource("3_rldtt")
@@ -2698,4 +2712,4 @@ swaps = {
 cut_chance = 0.25
 greeting = "Cerea"
 notes = "Burbero piemontese. Frasi corte, 'neh' in coda, 'boja' quando si scalda. Parla di roccia e di legno. Lei a tutti; tu solo a chi se lo merita."
-book = SubResource("Resource_51kqk")
+book = SubResource("Resource_qvj46")
