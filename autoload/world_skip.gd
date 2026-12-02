@@ -54,9 +54,10 @@ func _step_minds(now: float) -> void:
 	var minds: Dictionary = _w.minds
 	var ctx: WorldContext = _w.make_context()
 	TimeSkip.place_minds(ctx, minds)
-	for id: StringName in minds:
-		var mind: NpcMind = minds[id]
-		if mind.is_dead():
+	# sulle chiavi copiate: chi muore durante il giro esce da `minds` (WorldCombat.kill)
+	for id: StringName in minds.keys():
+		var mind: NpcMind = minds.get(id)
+		if mind == null or mind.is_dead():
 			continue
 		var last_tick: float = _w._last_tick_hours.get(id, now)
 		_w._last_tick_hours[id] = now
