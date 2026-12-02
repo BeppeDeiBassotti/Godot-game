@@ -9,6 +9,10 @@ extends AnimatableBody3D
 ## - Gli NPC che vanno verso la porta la aprono da soli (se è chiusa a chiave, solo
 ##   se hanno la chiave) e la richiudono quando si sono allontanati.
 ## - Una porta `sealed` non si apre mai (la botola nella cantina di Ernesto).
+## - Da dentro si apre sempre, anche chiusa a chiave: nessuno resta chiuso in casa d'altri.
+## - Una porta con `shop_id` è quella di una bottega (ShopRules): si spalanca da sola
+##   quando apre (c'è chi ci lavora) e si chiude quando chiude; chiusa, non entra nessuno
+##   tranne chi ci lavora (con la chiave, se c'è la serratura).
 ## Generata da tools/modelli/genera_paese.py: si registra nel gruppo &"porte".
 
 signal opened(by: Node)
@@ -28,6 +32,8 @@ signal blocked(by: Node)
 @export var sealed := false
 ## Cosa si legge provando ad aprire una porta sigillata.
 @export_multiline var sealed_text := "Non si apre."
+## La bottega di cui è la porta (place_id con il tag &"bottega"); vuoto = nessuna.
+@export var shop_id: StringName
 ## Gli NPC la aprono passando.
 @export var npc_auto_open := true
 ## Secondi dopo che l'ultimo NPC si è allontanato prima di richiuderla.
@@ -57,6 +63,8 @@ var _label_time := 0.0
 const KNOCK_WAIT_SECONDS := 4.0
 var _knock_wait := 0.0
 var _answering := false
+## Com'era la bottega l'ultima volta che la porta l'ha guardata (-1 = mai).
+var _shop_state := -1
 
 
 func _ready() -> void:
@@ -76,6 +84,8 @@ func _ready() -> void:
 		_apply()
 		_note_state()
 	WorldState.loaded.connect(_on_world_loaded)
+	if shop_id != &"":
+		WorldState.shop_changed.connect(_on_shop_changed)
 	if npc_auto_open and not sealed:
 		_make_sensor.call_deferred()
 
@@ -162,11 +172,41 @@ func try_open(by: Node = null) -> bool:
 	if sealed:
 		_refuse(by, sealed_text)
 		return false
-	if is_locked() and not _npc_can_unlock(by):
-		_refuse(by, "Chiusa a chiave.")
+	var inside := by is Node3D and _is_inside(by as Node3D)
+	if shop_id != &"" and lock_id == &"" and not inside and not _shop_open() and not _works_here(by):
+		_refuse(by, WorldState.shop_closed_text(shop_id))
+		return false
+	if is_locked() and not inside and not _npc_can_unlock(by):
+		_refuse(by, WorldState.shop_closed_text(shop_id) if shop_id != &"" and not _shop_open() else "Chiusa a chiave.")
 		return false
 	open(by)
 	return true
+
+
+## Vero se la bottega di questa porta è aperta adesso.
+func _shop_open() -> bool:
+	return shop_id == &"" or WorldState.is_shop_open(shop_id)
+
+
+## Vero se `by` lavora nella bottega di questa porta (ci entra anche quando è chiusa).
+func _works_here(by: Node) -> bool:
+	var mind: Variant = by.get(&"mind") if by != null else null
+	return mind is NpcMind and (mind as NpcMind).workplaces.has(shop_id)
+
+
+## La bottega ha aperto (la porta si spalanca) o chiuso (la porta si chiude).
+func _on_shop_changed(place_id: StringName, now_open: bool) -> void:
+	if place_id != shop_id or _shop_state == int(now_open):
+		return
+	_shop_state = int(now_open)
+	if now_open:
+		_opened_by_npc = false  # resta spalancata: non la richiude chi passa
+		if _open:
+			_note_state()
+		else:
+			open()
+	else:
+		close()
 
 
 ## La apre senza controllare la serratura.
@@ -283,10 +323,11 @@ func _npc_can_unlock(by: Node) -> bool:
 	return locks != null and agent != null and locks.can_unlock(agent, lock_id)
 
 
-## Vero se `body` è dalla parte di dentro: la stessa del luogo a cui la serratura appartiene.
+## Vero se `body` è dalla parte di dentro: la stessa del luogo a cui la serratura (o
+## la bottega) appartiene.
 func _is_inside(body: Node3D) -> bool:
-	var def: LockDefinition = WorldState.locks.definition(lock_id)
-	var place: PlaceInfo = WorldState.places.get(def.place_id) if def != null else null
+	var def: LockDefinition = WorldState.locks.definition(lock_id) if lock_id != &"" else null
+	var place: PlaceInfo = WorldState.places.get(def.place_id if def != null else shop_id)
 	if body == null or place == null:
 		return false
 	var center := _center_position()

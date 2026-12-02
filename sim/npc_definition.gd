@@ -28,6 +28,10 @@ extends Resource
 @export var family: Dictionary = {}
 ## Relazioni iniziali: altro_id -> Vector2(affetto, fiducia).
 @export var initial_relationships: Dictionary = {}
+## Dove lavora: place_id -> mestiere da dire ("osteria" -> "ostessa"). Lì il suo ruolo
+## è "lavoro" (RoleRules): le battute @lavoro valgono solo lì, e se il posto è una
+## bottega (tag &"bottega") è aperta solo quando lui c'è (ShopRules).
+@export var workplaces: Dictionary = {}
 ## Frasi dell'NPC. Se vuoto usa solo il frasario comune (data/dialogue/base_phrases.tres).
 @export var phrase_book: PhraseBook
 ## Oggetti che ha addosso all'inizio (es. le chiavi di casa).

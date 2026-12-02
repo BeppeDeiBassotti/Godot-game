@@ -42,6 +42,9 @@ extends Resource
 @export_range(-100, 100) var max_about_affection: float = 100.0
 @export_range(-100, 100) var min_about_trust: float = -100.0
 @export_range(-100, 100) var max_about_trust: float = 100.0
+## Solo quando l'NPC ha questo ruolo adesso (RoleRules: &"lavoro", &"casa",
+## &"ospite", &"fuori"; &"" = sempre). "Un bicchiere?" di Rosa vale solo al lavoro.
+@export var role: StringName = &""
 @export var weight: float = 1.0
 
 
@@ -69,6 +72,8 @@ func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: S
 		var t := mind.trust_for(about_person)
 		if a < min_about_affection or a > max_about_affection or t < min_about_trust or t > max_about_trust:
 			return false
+	if role != &"" and role != mind.role:
+		return false
 	if remembers_verb != &"" and not mind.memory.knows(remembered_key(mind)):
 		return false
 	if personality_axis != &"":
@@ -88,6 +93,7 @@ func effective_weight() -> float:
 	if from_hour > 0.0 or to_hour < 24.0: specificity += 1
 	if personality_axis != &"": specificity += 1
 	if remembers_verb != &"": specificity += 3
+	if role != &"": specificity += 2
 	if about_id != &"": specificity += 3
 	if min_about_affection > -100.0 or max_about_affection < 100.0: specificity += 1
 	if min_about_trust > -100.0 or max_about_trust < 100.0: specificity += 1
