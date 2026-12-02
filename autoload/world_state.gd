@@ -126,8 +126,7 @@ func agent_for(id: StringName) -> AgentState:
 
 func register_npc(mind: NpcMind) -> void:
 	minds[mind.npc_id] = mind
-	if mind.household != null:
-		households[mind.household.house_id] = mind.household
+	Household.join(mind, households)
 	if mind.agent != null:
 		register_agent(mind.agent)
 	npc_places[mind.npc_id] = &""
@@ -220,6 +219,12 @@ func set_npc_position(npc_id: StringName, pos: Vector3) -> void:
 	npc_positions[npc_id] = pos
 
 
+## Vero se `npc_id` è adesso in un luogo di casa sua (o di chi ci abita con lui).
+func is_at_home(npc_id: StringName) -> bool:
+	var here: PlaceInfo = places.get(npc_places.get(npc_id, &""))
+	return here != null and Household.same_home(here.owner_id, npc_id, households)
+
+
 ## Aggiorna luci e serratura della casa di un NPC (chiamata dopo ogni suo tick).
 var _doors_synced: Dictionary = {}  # npc_id -> true dopo il primo allineamento della porta
 
@@ -227,10 +232,15 @@ var _doors_synced: Dictionary = {}  # npc_id -> true dopo il primo allineamento 
 func _update_household(mind: NpcMind) -> void:
 	if mind.household == null:
 		return
-	var here: PlaceInfo = places.get(npc_places.get(mind.npc_id, &""))
-	var at_home := here != null and here.owner_id == mind.npc_id
+	var home := {}
+	var asleep := {}
+	for id: StringName in mind.household.members:
+		var m: NpcMind = minds.get(id)
+		if m != null:
+			home[id] = is_at_home(id)
+			asleep[id] = m.is_asleep()
 	var was_locked := mind.household.door_locked
-	mind.household.update(GameClock.time.hour(), at_home, mind.is_asleep())
+	mind.household.update_family(GameClock.time.hour(), home, asleep)
 	# La porta vera (LockRegistry) segue l'abitudine solo quando il padrone decide di
 	# chiudere o aprire: se nel frattempo qualcuno l'ha aperta o forzata, resta così.
 	if mind.household.door_locked != was_locked or not _doors_synced.has(mind.npc_id):
@@ -420,8 +430,7 @@ func _check_stolen_items(mind: NpcMind) -> void:
 	if mind.stolen_items.is_empty():
 		return
 	var now := GameClock.time.total_hours
-	var here: PlaceInfo = places.get(npc_places.get(mind.npc_id, &""))
-	var at_home := here != null and here.owner_id == mind.npc_id
+	var at_home := is_at_home(mind.npc_id)
 	var noticed := TheftRules.newly_noticed(mind, now)
 	noticed.append_array(HomeTheft.newly_noticed(mind, now, at_home, _uids_owned_by(mind.npc_id)))
 	for rec in noticed:
@@ -448,11 +457,37 @@ func _uids_owned_by(owner_id: StringName) -> Dictionary:
 ## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): il padrone, se è in
 ## casa e sveglio, va ad aprire (il suo corpo ascolta door_knocked).
 func knock_on_door(owner_id: StringName, visitor: Character, door: Node3D) -> void:
-	var host: NpcMind = minds.get(owner_id)
+	var host: NpcMind = minds.get(door_host(owner_id))
 	if host == null or visitor == null:
 		return
 	VisitRules.knock(host, visitor.character_id, GameClock.time.total_hours)
-	door_knocked.emit(owner_id, visitor.character_id, door, visitor)
+	door_knocked.emit(host.npc_id, visitor.character_id, door, visitor)
+
+
+## L'ospite di uno di casa è ospite di tutti: chi l'ha fatto entrare l'ha detto agli altri.
+func _share_guest(host: NpcMind, visitor_id: StringName) -> void:
+	var h := household_of(host.npc_id)
+	if h == null:
+		return
+	for id in h.members:
+		var m: NpcMind = minds.get(id)
+		if m != null and m != host and m.guests.has(visitor_id):
+			host.guests[visitor_id] = maxf(float(host.guests.get(visitor_id, 0.0)), float(m.guests[visitor_id]))
+
+
+## Chi viene ad aprire alla casa di `owner_id`: il primo di casa che è dentro e
+## sveglio (in ordine: padrone, poi gli altri), altrimenti il padrone stesso.
+func door_host(owner_id: StringName) -> StringName:
+	var h := household_of(owner_id)
+	if h == null:
+		return owner_id
+	var order: Array[StringName] = [owner_id]
+	order.append_array(h.members)
+	for id: StringName in order:
+		var m: NpcMind = minds.get(id)
+		if m != null and not m.is_asleep() and is_at_home(id):
+			return id
+	return owner_id
 
 
 ## Il padrone di casa vede `intruder_id` in casa sua (una volta per visita, dalla
@@ -461,6 +496,7 @@ func report_intrusion(intruder_id: StringName, owner_id: StringName) -> void:
 	var host: NpcMind = minds.get(owner_id)
 	if host == null:
 		return
+	_share_guest(host, intruder_id)
 	var reaction := VisitRules.on_intruder(host, intruder_id, GameClock.time.total_hours)
 	if reaction == VisitRules.Intrusion.ALARMED:
 		var fact := RumorBus.make_fact(intruder_id, &"entered_home", owner_id, host.home_place, -20.0)
@@ -538,14 +574,9 @@ func rescue(victim_id: StringName, rescuer_id: StringName) -> bool:
 	return combat.rescue(victim_id, rescuer_id)
 
 
-## La casa di `owner_id` (null se non ne ha o se &"").
+## La casa in cui abita `owner_id` (null se non ne ha o se &"").
 func household_of(owner_id: StringName) -> Household:
-	if owner_id == &"":
-		return null
-	for h: Household in households.values():
-		if h.owner_id == owner_id:
-			return h
-	return null
+	return Household.of(owner_id, households)
 
 
 ## L'NPC che si è accorto di più di `target_id` e quanto: {mind, awareness}

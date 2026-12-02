@@ -61,7 +61,7 @@ func _full(lines: PackedStringArray) -> void:
 	lines.append_array(Director.describe(true))
 	var houses: PackedStringArray = []
 	for h: Household in WorldState.households.values():
-		houses.append("%s: dispensa %d%s%s" % [h.owner_id, h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])
+		houses.append("%s: dispensa %d%s%s" % [", ".join(h.members), h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])
 	lines.append("Case: " + "  |  ".join(houses))
 	if not WorldState.stuck_log.is_empty():
 		var last: Dictionary = WorldState.stuck_log[-1]

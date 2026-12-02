@@ -15,7 +15,11 @@ enum KeyHabit {
 const KEY_ON_OWNER := &"addosso"
 
 var house_id: StringName       # place_id della casa, es. &"casa_rosa"
+## Il primo abitante registrato (quello della porta e delle chiavi di partenza).
 var owner_id: StringName
+## Tutti quelli che ci abitano, owner_id compreso (scheda 14: famiglie). La dispensa,
+## le luci e la porta sono di tutti: chi è in casa accende, l'ultimo che dorme chiude.
+var members: Array[StringName] = []
 var key_habit: KeyHabit = KeyHabit.OPEN_BY_DAY
 ## Dove sta la chiave di scorta: &"cassapanca", &"cassetto", &"sotto_zerbino", ...
 var spare_key_spot: StringName = &"cassapanca"
@@ -34,10 +38,56 @@ static func create(house: StringName, owner: StringName, habit: KeyHabit, spare_
 	var h := Household.new()
 	h.house_id = house
 	h.owner_id = owner
+	h.members = [owner] as Array[StringName]
 	h.key_habit = habit
 	h.spare_key_spot = spare_spot
 	h.pantry = portions
 	return h
+
+
+## Qualcun altro viene ad abitare qui (moglie, figlio, marito).
+func add_member(id: StringName) -> void:
+	if id != &"" and not id in members:
+		members.append(id)
+
+
+func has_member(id: StringName) -> bool:
+	return id != &"" and (id == owner_id or id in members)
+
+
+## Mette la casa di `mind` in `homes` (place_id -> Household). Se qualcuno ci abita
+## già (moglie, figlio), la casa è una sola: la mente va a stare in quella, con la
+## dispensa comune (scheda 14, famiglie).
+static func join(mind: NpcMind, homes: Dictionary) -> void:
+	if mind.household == null:
+		return
+	var existing: Household = homes.get(mind.household.house_id)
+	# se lui c'è già, è la casa della scena di prima (Ricomincia, Carica): si rifà
+	if existing != null and existing != mind.household and not existing.has_member(mind.npc_id):
+		existing.add_member(mind.npc_id)
+		mind.household = existing
+	else:
+		homes[mind.household.house_id] = mind.household
+
+
+## La casa in cui abita `id` (null se nessuna): `households` è place_id -> Household.
+static func of(id: StringName, households: Dictionary) -> Household:
+	if id == &"":
+		return null
+	for h: Household in households.values():
+		if h.has_member(id):
+			return h
+	return null
+
+
+## Vero se `a` e `b` sono la stessa persona o abitano sotto lo stesso tetto.
+static func same_home(a: StringName, b: StringName, households: Dictionary) -> bool:
+	if a == &"" or b == &"":
+		return false
+	if a == b:
+		return true
+	var h := of(a, households)
+	return h != null and h.has_member(b)
 
 
 func take_portion() -> bool:
@@ -56,14 +106,15 @@ func pantry_need() -> float:
 	return 1.0 - float(pantry) / float(pantry_capacity)
 
 
-## Chi può aprire la porta adesso: il padrone (chiave addosso), chiunque se la porta
+## Chi può aprire la porta adesso: chi ci abita (chiave addosso), chiunque se la porta
 ## non è chiusa a chiave, o chi ha trovato la chiave di scorta.
 func can_open(agent_id: StringName, has_spare_key: bool = false) -> bool:
-	return not door_locked or agent_id == owner_id or has_spare_key
+	return not door_locked or has_member(agent_id) or has_spare_key
 
 
-## Aggiorna luci e serratura in base a dove è il padrone, a cosa fa e all'ora.
-## owner_home: il padrone è dentro casa; asleep: sta dormendo.
+## Aggiorna luci e serratura in base a chi è in casa, a cosa fa e all'ora.
+## owner_home: qualcuno di casa è dentro; asleep: chi è dentro dorme tutto.
+## Con più abitanti li riassume `update_family()`.
 func update(hour: float, owner_home: bool, asleep: bool) -> void:
 	var dark := hour < 7.0 or hour >= 18.5
 	lights_on = owner_home and dark and not asleep
@@ -77,6 +128,20 @@ func update(hour: float, owner_home: bool, asleep: bool) -> void:
 			door_locked = not owner_home or asleep
 	if is_cautious():
 		door_locked = true
+
+
+## Come update(), da dove sono tutti quelli di casa: `home` e `asleep` sono
+## npc_id -> bool. Le luci restano accese se qualcuno in casa è sveglio; la notte la
+## porta la chiude chi va a letto per ultimo (cioè quando dormono tutti quelli dentro).
+func update_family(hour: float, home: Dictionary, asleep: Dictionary) -> void:
+	var anyone_home := false
+	var awake_home := false
+	for id: StringName in members:
+		if home.get(id, false):
+			anyone_home = true
+			if not asleep.get(id, false):
+				awake_home = true
+	update(hour, anyone_home, anyone_home and not awake_home)
 
 
 ## Dopo un furto: per `hours` ore di gioco la porta resta chiusa a chiave.
@@ -94,7 +159,7 @@ func cool_down(delta_hours: float) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"house_id": house_id, "owner_id": owner_id, "key_habit": KeyHabit.keys()[key_habit], "spare_key_spot": spare_key_spot,
+	return {"house_id": house_id, "owner_id": owner_id, "members": members.duplicate(), "key_habit": KeyHabit.keys()[key_habit], "spare_key_spot": spare_key_spot,
 		"pantry": pantry, "lights_on": lights_on, "door_locked": door_locked, "cautious_hours_left": cautious_hours_left}
 
 

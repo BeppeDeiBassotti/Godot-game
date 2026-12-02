@@ -15,6 +15,15 @@ var health: float = 40.0
 ## Ore di gioco in cui resta arrabbiato dopo un colpo.
 var angry_until: float = -1.0
 var _idle_left: float = 0.0
+## Per chi segue sempre il padrone (AnimalDefinition.follows_owner), li scrive il corpo
+## prima di think(): il padrone dorme; dove aspettarlo se è in una casa privata (null =
+## lo segue dov'è).
+var owner_asleep := false
+var owner_wait: Variant = null
+## Il padrone è lontano: lo raggiunge di corsa.
+var _far := false
+## Oltre questi metri dal padrone corre invece di camminare.
+const CATCH_UP := 12.0
 
 
 static func create(def: AnimalDefinition, p_home: Vector3) -> AnimalBrain:
@@ -47,6 +56,8 @@ func think(pos: Vector3, threat: Variant, owner_pos: Variant, hour: float, now: 
 				away = Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1))
 			target = pos + away.normalized() * def.flee_distance * 1.5
 			return mode
+	if def.follows_owner and owner_pos != null:
+		return _stay_with_owner(pos, owner_pos, dt, rng)
 	if is_sleep_time(hour):
 		mode = Mode.SLEEP
 		return mode
@@ -68,6 +79,41 @@ func think(pos: Vector3, threat: Variant, owner_pos: Variant, hour: float, now: 
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(0.3, 1.0) * def.wander_radius
 		target = center + Vector3(cos(a) * r, 0.0, sin(a) * r)
+	return mode
+
+
+## Chi segue sempre il padrone: se lui dorme dorme davanti a casa, se è in una casa
+## privata lo aspetta fuori (`owner_wait`), altrimenti gli sta a pochi metri e intanto
+## bruca lì intorno.
+func _stay_with_owner(pos: Vector3, owner_pos: Vector3, dt: float, rng: RandomNumberGenerator) -> Mode:
+	var def := definition
+	_far = false
+	if owner_asleep:
+		if _flat(pos).distance_to(_flat(home)) > 1.5:
+			mode = Mode.FOLLOW
+			target = home
+			_far = _flat(pos).distance_to(_flat(home)) > CATCH_UP
+			return mode
+		mode = Mode.SLEEP
+		return mode
+	var anchor: Vector3 = owner_wait if owner_wait != null else owner_pos
+	var d := _flat(pos).distance_to(_flat(anchor))
+	if d > def.follow_distance:
+		mode = Mode.FOLLOW
+		target = anchor
+		_far = d > CATCH_UP
+		return mode
+	if mode == Mode.WANDER and _flat(pos).distance_to(_flat(target)) > 0.4:
+		return mode
+	if mode != Mode.IDLE:
+		mode = Mode.IDLE
+		_idle_left = rng.randf_range(2.0, 6.0)
+	_idle_left -= dt
+	if _idle_left <= 0.0:
+		mode = Mode.WANDER
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(0.3, 1.0) * def.follow_distance * 0.6
+		target = anchor + Vector3(cos(a) * r, 0.0, sin(a) * r)
 	return mode
 
 
@@ -98,7 +144,7 @@ func speed() -> float:
 		Mode.FLEE, Mode.CHARGE:
 			return definition.run_speed
 		Mode.FOLLOW:
-			return definition.walk_speed * 2.0
+			return definition.run_speed if _far else definition.walk_speed * 2.0
 		Mode.WANDER:
 			return definition.walk_speed
 	return 0.0

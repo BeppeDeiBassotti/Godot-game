@@ -100,11 +100,12 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 	var best: StringName = &""
 	var best_cost := INF
 	for p in ctx.open_places_with_tag(target_tag):
-		if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and p.owner_id != mind.npc_id:
+		var mine := ctx.lives_at(mind.npc_id, p)  # suo o di chi abita con lui
+		if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and not mine:
 			continue
-		if owner_filter == OwnerFilter.OWN and p.owner_id != mind.npc_id:
+		if owner_filter == OwnerFilter.OWN and not mine:
 			continue
-		if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or p.owner_id == mind.npc_id):
+		if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or mine):
 			continue
 		if owner_filter == OwnerFilter.OTHERS and not ctx.owner_at_home(p.owner_id):
 			continue  # una visita a casa vuota non ha senso

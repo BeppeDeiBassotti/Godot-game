@@ -40,7 +40,7 @@ func update(delta: float) -> bool:
 	var now: float = GameClock.time.total_hours
 	if not ZombieScare.is_panicking(mind, now):
 		return false
-	var at_home := _npc.current_house == mind.npc_id
+	var at_home := Household.same_home(_npc.current_house, mind.npc_id, WorldState.households)
 	if at_home:
 		_fleeing = false  # in casa sua è al sicuro (lo scorridore non entra): non esce a scappare
 	elif _zombie != null and is_instance_valid(_zombie) and not (_zombie as Character).is_dead():
@@ -57,7 +57,7 @@ func update(delta: float) -> bool:
 	_flee_to = Vector3.INF
 	# lontano dallo zombie: a casa. Se quello che sta facendo è già in casa sua (il letto), lo lasci fare.
 	var target: PlaceInfo = WorldState.places.get(mind.current_target)
-	if mind.home_place == &"" or (target != null and target.owner_id == mind.npc_id):
+	if mind.home_place == &"" or (target != null and Household.same_home(target.owner_id, mind.npc_id, WorldState.households)):
 		return false
 	if at_home:
 		return true  # dentro: aspetta che passi

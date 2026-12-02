@@ -50,6 +50,7 @@ const LINES := {
 	&"chiedi_legame_ex": "Con {chi} è finita. Non <<mi faccia|farmi>> parlare.",
 	&"chiedi_legame_rivale": "{chi} mi sta tra i piedi. E sa bene perché.",
 	&"chiedi_legame_amico": "Con {chi} ci si vuole bene, da una vita.",
+	&"chiedi_legame_famiglia": "{chi}? È {ruolo}. In famiglia ci si sopporta e ci si vuole bene.",
 	&"chiedi_legame_rancore": "Con {chi} non ci parliamo. {motivo}, ecco perché.",
 	&"chiedi_legame_tace": "Sono cose mie e di {chi}.",
 	&"chiedi_legame_niente": "Con {chi}? Ci si saluta. Niente di più.",
@@ -224,6 +225,9 @@ static func bond(s: DialogueSession, person: StringName, ctx: WorldContext, rng:
 			return _say(s, &"chiedi_legame_cotta", ctx, rng, values)
 		Bonds.Kind.EX:
 			return _say(s, &"chiedi_legame_ex", ctx, rng, values)
+		Bonds.Kind.FAMILY:
+			values["ruolo"] = Childhood.mine(mind.family[person])
+			return _say(s, &"chiedi_legame_famiglia", ctx, rng, values)
 		Bonds.Kind.FRIEND:
 			return _say(s, &"chiedi_legame_amico", ctx, rng, values)
 	var rel: Relationship = mind.relationships.get(person)
@@ -251,7 +255,7 @@ static func place(s: DialogueSession, place_id: StringName, ctx: WorldContext, r
 	var names: Array = PLACES.get(place_id, [MemoryText.pretty(place_id).capitalize(), MemoryText.pretty(place_id)])
 	var values := {"luogo": names[0]}
 	var info: PlaceInfo = ctx.places.get(place_id)
-	if place_id == mind.home_place or (info != null and info.owner_id == mind.npc_id):
+	if place_id == mind.home_place or ctx.lives_at(mind.npc_id, info):
 		return _say(s, &"chiedi_posto_mio", ctx, rng, values)
 	if MindMemory.dread(mind, place_id) >= DREADS:
 		return _say(s, &"chiedi_posto_paura", ctx, rng, values)

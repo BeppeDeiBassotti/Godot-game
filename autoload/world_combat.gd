@@ -29,17 +29,20 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 			Assault.on_down(mind, victim_id)
 	var victim: NpcMind = _w.minds.get(victim_id)
 	if victim != null and attacker_id != &"" and attacker_id != victim_id:
+		# un bambino (Childhood): scappa sempre, e chi vede la prende peggio
+		var child := Childhood.is_child(victim)
 		if outcome != CombatRules.Outcome.DEAD:
-			reactions[victim_id] = Assault.on_hit(victim, attacker_id, gun)
+			reactions[victim_id] = Childhood.on_hit(victim, attacker_id) if child else Assault.on_hit(victim, attacker_id, gun)
 		for mind: NpcMind in _w.minds.values():
 			if mind == victim or mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
 				continue
 			var aw: Awareness = mind.awareness.get(attacker_id)
 			if aw != null and aw.detected:
-				reactions[mind.npc_id] = Assault.on_witness(mind, attacker_id, victim_id, gun)
+				reactions[mind.npc_id] = Childhood.on_witness(mind, attacker_id, victim_id, gun) if child or Childhood.is_child(mind) else Assault.on_witness(mind, attacker_id, victim_id, gun)
 		var witnesses: Array[StringName] = []
 		witnesses.assign(reactions.keys())
-		var fact := RumorBus.make_fact(attacker_id, Mortality.fact_verb(outcome), victim_id, place_id, Mortality.fact_weight(outcome))
+		var weight := minf(Mortality.fact_weight(outcome), Childhood.HIT_WEIGHT) if child else Mortality.fact_weight(outcome)
+		var fact := RumorBus.make_fact(attacker_id, Mortality.fact_verb(outcome), victim_id, place_id, weight)
 		RumorBus.report(fact, witnesses)
 	_w.hit_reported.emit(attacker_id, victim_id, down, reactions)
 	if outcome == CombatRules.Outcome.DEAD and victim != null:

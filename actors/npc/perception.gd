@@ -73,7 +73,7 @@ func _sight_of(target: Character, npc: Character, mind: NpcMind) -> float:
 
 ## La prima volta che vede il giocatore in casa sua se lo ricorda (R10: una volta per visita).
 func _remember_entry(target: Character, mind: NpcMind, aw: Awareness) -> void:
-	if target.current_house != mind.npc_id:
+	if not Household.same_home(target.current_house, mind.npc_id, WorldState.households):
 		_entry_reported = false
 		return
 	if _entry_reported or not aw.detected:

@@ -159,7 +159,9 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	# moribondo: muore subito e si risveglia malconcio (ui/condition_overlay.gd)
 	var lethal := CombatRules.is_lethal(weapon)
 	var outright := lethal and (is_player or _body.dies_at_once or CombatRules.kills_outright(weapon, zone))
-	var outcome := cond.take_damage(amount, now, attacker_id, CombatRules.knockout_hours(is_player), lethal, outright)
+	var outcome := CombatRules.Outcome.HURT
+	if not _body.unharmable:
+		outcome = cond.take_damage(amount, now, attacker_id, CombatRules.knockout_hours(is_player), lethal, outright)
 	if outcome == CombatRules.Outcome.NONE:
 		return
 	var down := outcome != CombatRules.Outcome.HURT

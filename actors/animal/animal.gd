@@ -25,6 +25,8 @@ var _think_left := 0.0
 var _model: Node3D
 var _step := 0.0
 var _owner_node: Node3D
+## Dove il padrone era l'ultima volta fuori da una casa privata (lì lo aspetta).
+var _last_outside := Vector3.INF
 var _last_attacker: Node3D
 var _dig_left := 0.0
 var _hours_since_dig := 0.0
@@ -147,6 +149,8 @@ func _think() -> void:
 	var owner_pos: Variant = null
 	if is_instance_valid(_owner_node):
 		owner_pos = _owner_node.global_position
+		if definition.follows_owner:
+			_watch_owner()
 	if brain.mode == AnimalBrain.Mode.CHARGE and _last_attacker != null:
 		threat = _last_attacker.global_position
 	var before := brain.mode
@@ -158,6 +162,19 @@ func _think() -> void:
 	if brain.mode != AnimalBrain.Mode.SLEEP and (_sound_left <= 0.0 or scared):
 		_sound_left = _rng.randf_range(20.0, 60.0)
 		_play_sound()
+
+
+## Per chi segue sempre il padrone: dorme? È dentro una casa privata? Allora la
+## bestia lo aspetta dove l'ha visto l'ultima volta fuori (la soglia).
+func _watch_owner() -> void:
+	var mind: Variant = _owner_node.get(&"mind")
+	brain.owner_asleep = mind != null and (mind as NpcMind).is_asleep()
+	var house: StringName = _owner_node.get(&"current_house") if _owner_node.get(&"current_house") != null else &""
+	if house == &"":
+		_last_outside = _owner_node.global_position
+		brain.owner_wait = null
+	elif _last_outside != Vector3.INF:
+		brain.owner_wait = _last_outside
 
 
 func _play_sound() -> void:

@@ -40,27 +40,36 @@ func weekday() -> int:
 	return GameTime.weekday_of(day)
 
 
+## La casa in cui abita `npc_id`, da solo o in famiglia (null se nessuna).
 func household_of(npc_id: StringName) -> Household:
-	for h: Household in households.values():
-		if h.owner_id == npc_id:
-			return h
-	return null
+	return Household.of(npc_id, households)
+
+
+## Vero se `place` è di `npc_id` o di qualcuno che abita con lui (casa sua).
+func lives_at(npc_id: StringName, place: PlaceInfo) -> bool:
+	return place != null and Household.same_home(place.owner_id, npc_id, households)
 
 
 ## Luoghi chiusi a chiave adesso (place_id -> padrone): la porta di casa ha lo
-## stesso id del luogo. Solo il padrone, che ha la chiave, ci entra.
+## stesso id del luogo. Solo chi ci abita, che ha la chiave, ci entra.
 var locked_places: Dictionary = {}
 
 
 ## Vero se `npc_id` non può entrare in `place`: porta chiusa a chiave e non è casa sua.
 func is_shut_out(npc_id: StringName, place: StringName) -> bool:
-	return locked_places.has(place) and locked_places[place] != npc_id
+	return locked_places.has(place) and not Household.same_home(locked_places[place], npc_id, households)
 
 
-## Vero se il padrone è in uno dei suoi luoghi (casa, letto): si può bussare.
+## Vero se il padrone, o qualcuno che abita con lui, è in casa: si può bussare.
 func owner_at_home(owner_id: StringName) -> bool:
-	var p: PlaceInfo = places.get(place_of(owner_id))
-	return p != null and p.owner_id == owner_id
+	var h := household_of(owner_id)
+	var people: Array[StringName] = [owner_id]
+	if h != null:
+		people.append_array(h.members)
+	for id in people:
+		if lives_at(id, places.get(place_of(id))):
+			return true
+	return false
 
 
 ## Ore di gioco totali dall'inizio (come GameTime.total_hours).

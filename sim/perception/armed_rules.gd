@@ -116,7 +116,7 @@ static func stance(mind: NpcMind, other_id: StringName, t: Threat, drawn: bool =
 ## Vero se il giocatore e `mind` sono in un luogo che è di `mind` (casa sua).
 static func in_home_of(mind: NpcMind, ctx: WorldContext) -> bool:
 	var place: PlaceInfo = ctx.places.get(ctx.player_place)
-	return place != null and place.owner_id == mind.npc_id and ctx.place_of(mind.npc_id) == ctx.player_place
+	return ctx.lives_at(mind.npc_id, place) and ctx.place_of(mind.npc_id) == ctx.player_place
 
 
 ## `mind` si trova davanti il giocatore armato (nel dialogo o vedendolo passare): cosa

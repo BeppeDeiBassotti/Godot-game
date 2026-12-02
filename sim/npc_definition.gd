@@ -22,6 +22,10 @@ extends Resource
 ## Lo scopo di vita, a parole: per ora si racconta soltanto (F3, più avanti i dialoghi).
 @export var life_goal: String = ""
 @export var secrets: Array[Secret] = []
+## La famiglia: altro_id -> ruolo che l'altro ha per lui (&"moglie", &"marito",
+## &"padre", &"madre", &"figlio", &"figlia"). Marito e moglie partono in coppia
+## (Bonds), i genitori sono quelli da cui corre un bambino (Childhood).
+@export var family: Dictionary = {}
 ## Relazioni iniziali: altro_id -> Vector2(affetto, fiducia).
 @export var initial_relationships: Dictionary = {}
 ## Frasi dell'NPC. Se vuoto usa solo il frasario comune (data/dialogue/base_phrases.tres).
