@@ -193,6 +193,103 @@ def borraccia() -> Mesh:
 	return m
 
 
+# --- Sostanze (scheda 16): alcol, tabacco, canapa, polveri ----------------------------
+def grappa() -> Mesh:
+	"""Bottiglietta di grappa senza etichetta, col tappo di sughero: roba di cantina."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.03, 0.03, -0.09, 0.03, 7, "vetro_lume")
+	m.frustum((0, 0, 0), 0.03, 0.011, 0.03, 0.07, 7, "vetro_lume")
+	m.frustum((0, 0, 0), 0.011, 0.011, 0.07, 0.11, 6, "vetro_lume")
+	m.frustum((0, 0, 0), 0.012, 0.012, 0.105, 0.125, 6, "legno_chiaro")
+	m.box((-0.031, -0.04, -0.005), (0.031, -0.01, 0.005), "crema")  # un nastro di carta scritto a mano
+	return m
+
+
+def sigaretta() -> Mesh:
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.0045, -0.03, 0.035, "bianco", 6)
+	cil_z(m, (0, 0, 0), 0.0046, 0.035, 0.05, "zucca", 6)  # il filtro
+	cil_z(m, (0, 0, 0), 0.0044, -0.034, -0.03, "grigio_satana", 6)  # la cenere
+	return m
+
+
+def trinciato() -> Mesh:
+	"""La busta del trinciato forte, piegata."""
+	m = Mesh()
+	m.box((-0.045, -0.012, -0.06), (0.045, 0.012, 0.06), "cotto")
+	m.box((-0.046, 0.0, -0.06), (0.046, 0.013, -0.02), "legno_scuro")  # la patta
+	m.box((-0.025, 0.0125, 0.0), (0.025, 0.0135, 0.04), "crema")  # l'etichetta
+	return m
+
+
+def pipa() -> Mesh:
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.016, 0.019, -0.02, 0.025, 8, "legno_scuro")  # il fornello
+	cil_z(m, (0, -0.012, 0), 0.005, 0.015, 0.1, "legno_scuro", 6)  # la cannuccia
+	cil_z(m, (0, -0.012, 0), 0.0052, 0.1, 0.125, "acciaio_scuro", 6)  # il bocchino
+	return m
+
+
+def canna() -> Mesh:
+	"""Una canna già rollata, a cono, con la punta attorcigliata."""
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.007, -0.045, 0.04, "bianco", 6, r1=0.004)
+	cil_z(m, (0, 0, 0), 0.0042, 0.04, 0.052, "crema", 6)  # il cartoncino
+	cil_z(m, (0, 0, 0), 0.0035, -0.058, -0.045, "bianco", 4, r1=0.007)  # la punta
+	return m
+
+
+def cime_canapa() -> Mesh:
+	"""Un mazzetto di cime di canapa, seccate: verde scuro e qualche pistillo."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.004, -0.06, 0.02, "verde_scuri", 5)
+	for k, (x, y, z, r) in enumerate([(0, 0.03, 0, 0.022), (0.014, 0.0, 0.006, 0.017), (-0.013, -0.015, -0.004, 0.016), (0.0, 0.055, 0.004, 0.014)]):
+		sfera(m, (x, y, z), r, "edera" if k % 2 else "verde_scuri", 6, squash=1.3)
+	sfera(m, (0.006, 0.04, 0.012), 0.004, "zucca", 4)
+	return m
+
+
+def bustina(color: str) -> Mesh:
+	"""Una bustina di plastica chiusa con la polvere dentro."""
+	m = Mesh()
+	m.box((-0.022, -0.003, -0.03), (0.022, 0.003, 0.03), "vetro_lume")
+	m.box((-0.018, -0.002, -0.026), (0.018, 0.005, 0.016), color)
+	m.box((-0.022, -0.0032, 0.024), (0.022, 0.0032, 0.03), "rosso_scuri")  # la chiusura
+	return m
+
+
+def cocaina() -> Mesh:
+	return bustina("bianco")
+
+
+def metanfetamina() -> Mesh:
+	m = bustina("azzurro")
+	for x, z in [(-0.01, -0.012), (0.008, -0.004), (0.002, 0.008)]:
+		m.box((x - 0.004, 0.004, z - 0.004), (x + 0.004, 0.009, z + 0.004), "azzurro")  # i cristalli
+	return m
+
+
+def pianta_canapa() -> Mesh:
+	"""Una pianta di canapa nel vaso, alta un metro e mezzo: non si raccoglie, fa crescere le cime
+	(world/nature/pianta_canapa.tscn)."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.16, 0.2, 0.0, 0.28, 8, "cotto")
+	m.frustum((0, 0, 0), 0.19, 0.19, 0.26, 0.29, 8, "legno_scuro")  # la terra
+	cil_y(m, (0, 0, 0), 0.018, 0.28, 1.5, "verde_scuri", 5)
+	for k in range(7):
+		y = 0.5 + k * 0.15
+		reach = 0.38 - k * 0.04
+		for j in range(5):
+			a = math.radians(j * 72 + k * 31)
+			tip = (math.cos(a) * reach, y + 0.08, math.sin(a) * reach)
+			u = (math.cos(a), 0.25, math.sin(a))
+			v = (-math.sin(a), 0.0, math.cos(a))
+			c = (tip[0] * 0.55, y + 0.04, tip[2] * 0.55)
+			m.obox(c, u, v, reach, 0.07, 0.008, "edera" if (j + k) % 2 else "verde_scuri")
+	sfera(m, (0, 1.55, 0), 0.07, "verde_scuri", 6, squash=1.6)
+	return m
+
+
 # --- Attrezzi --------------------------------------------------------------------
 def martello() -> Mesh:
 	m = Mesh()
@@ -789,6 +886,7 @@ ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
 	"zappa": zappa, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
 	"bicchiere": bicchiere, "carte": carte, "forchetta": forchetta, "panino": panino,
+	"sigaretta": sigaretta, "pipa": pipa, "canna": canna, "pianta_canapa": pianta_canapa,
 }
 OUT_ATTIVITA = ROOT / "assets" / "modelli" / "attivita"
 
@@ -798,7 +896,7 @@ OUT_ATTIVITA = ROOT / "assets" / "modelli" / "attivita"
 class Item:
 	id: str
 	name: str
-	category: str  # cibo | mobile | attrezzo | arma_bianca | arma_da_fuoco | esplosivo | munizioni
+	category: str  # cibo | mobile | attrezzo | arma_bianca | arma_da_fuoco | esplosivo | munizioni | sostanza
 	weight: float
 	model: object
 	weapon: dict = field(default_factory=dict)
@@ -837,6 +935,15 @@ CATALOGO = [
 	Item("vino", "Bottiglia di vino", "cibo", 1.0, vino),
 	Item("latte", "Bottiglia di latte", "cibo", 1.0, latte),
 	Item("borraccia", "Borraccia d'acqua", "cibo", 0.8, borraccia),
+	# Sostanze (scheda 16): cosa fanno lo dice sim/substances/substance_rules.gd
+	Item("grappa", "Grappa clandestina", "sostanza", 0.5, grappa),
+	Item("sigaretta", "Sigaretta", "sostanza", 0.01, sigaretta),
+	Item("trinciato", "Busta di trinciato", "sostanza", 0.05, trinciato),
+	Item("pipa", "Pipa", "attrezzo", 0.08, pipa),
+	Item("canna", "Canna", "sostanza", 0.01, canna),
+	Item("cime_canapa", "Cime di canapa", "sostanza", 0.03, cime_canapa),
+	Item("cocaina", "Bustina di cocaina", "sostanza", 0.01, cocaina),
+	Item("metanfetamina", "Bustina di metanfetamina", "sostanza", 0.01, metanfetamina),
 	Item("martello", "Martello", "attrezzo", 0.6, martello, melee(15, 1.6, 0.6)),
 	Item("sega", "Sega", "attrezzo", 0.7, sega, melee(8, 1.7, 0.7)),
 	Item("pala", "Pala", "attrezzo", 2.0, pala, melee(14, 2.2, 0.9, 7)),
@@ -944,6 +1051,14 @@ DESCRIZIONI = {
 	"vino": ("Rosso della casa. L'etichetta è scritta a mano.", ("bevanda", "vino")),
 	"latte": ("Latte di capra munto stamattina.", ("bevanda", "latte")),
 	"borraccia": ("Una borraccia militare piena d'acqua della fontana.", ("bevanda", "acqua_da_bere")),
+	"grappa": ("Senza etichetta, tappo di sughero. Odora di cantina e di guai. Alla seconda il mondo si capovolge.", ("bevanda", "alcolico", "da_bere")),
+	"sigaretta": ("Una sigaretta col filtro arancione.", ("tabacco", "da_fumare")),
+	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
+	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
+	"canna": ("Già rollata, a cono. Profuma di prato e di guai.", ("droga", "da_fumare")),
+	"cime_canapa": ("Cime seccate di canapa. Si fumano nella pipa.", ("droga", "da_fumare")),
+	"cocaina": ("Polvere bianca in una bustina. Fa correre, e il cuore ancora di più.", ("droga", "da_tirare")),
+	"metanfetamina": ("Cristalli azzurrini in una bustina. Velocissimi, e ti mangiano vivo.", ("droga", "da_tirare")),
 	"martello": ("Un martello da carpentiere.", ("arma",)),
 	"sega": ("Una sega a mano per la legna.", ("arma",)),
 	"pala": ("Una pala con il manico consumato.", ("arma",)),

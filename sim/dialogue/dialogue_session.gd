@@ -133,6 +133,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.knowledge = p_knowledge if p_knowledge != null else PlayerKnowledge.new()
 	s.askable_places = AskAbout.places(ctx)
 	s.here = ctx.player_place
+	RoleRules.update(p_mind, ctx)  # dove è adesso: al lavoro, a casa, fuori (le battute ne tengono conto)
 	s.lexicon.names = p_names
 	s.lexicon.listener = p_mind.npc_id
 	s.lexicon.hour = ctx.hour
@@ -158,6 +159,11 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
 		if armed != "":
 			s.npc_line = armed
+		else:
+			# ubriaco o fatto: lo si vede prima di tutto il resto (SubstanceSight, scheda 16)
+			var high := SubstanceSight.opening(s, ctx, rng)
+			if high != "":
+				s.npc_line = "%s %s" % [s.npc_line, high]
 		# poi una cosa d'altri che ha addosso: finché non risponde non si parla d'altro
 		var asks := ChallengeTalk.opening(s, ctx, rng) if not s.over else ""
 		if asks != "":
@@ -227,6 +233,7 @@ func options() -> Array[DialogueOption]:
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
+			out.append_array(OfferTalk.root_options(self))
 			var listed := 0
 			for t in available_topics():
 				if listed >= MAX_TOPICS:
@@ -508,6 +515,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = TradeTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.NAME_SAY, DialogueOption.Kind.NAME_NICKNAME, DialogueOption.Kind.NAME_REFUSE, DialogueOption.Kind.NAME_OFFER:
 			npc_line = NameTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.OFFER:
+			npc_line = OfferTalk.choose(self, o, ctx, rng)
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.

@@ -4,7 +4,7 @@ extends TestCase
 
 const BASE: PhraseBook = preload("res://data/dialogue/base_phrases.tres")
 const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
-const NPCS := [&"ernesto", &"rosa", &"giulia", &"don_livio", &"ottavio"]
+const NPCS := [&"ernesto", &"rosa", &"giulia", &"don_livio", &"ottavio", &"ines", &"michele", &"gigi"]
 
 var mind: NpcMind
 var ctx: WorldContext

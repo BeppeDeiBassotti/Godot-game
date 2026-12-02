@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_i_rammendo"]
+script = ExtResource("1_topic")
+id = &"i_rammendo"
+question = "Che cosa <<sta|stai>> cucendo?"
+answer_surface = "Calze. In questa casa le calze si consumano come il pane."
+answer_half = "Facevo la sarta, a Biella. Poi alla fiera di Oropa ho conosciuto Ernesto. Dicono che è troppo vecchio per me. La gente ha sempre qualcosa da dire, Madonna santa."
+min_rapport_half = 15.0
+teaches_half = Array[StringName]([&"ines_biella"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_i_ernesto"]
+script = ExtResource("1_topic")
+id = &"i_ernesto"
+question = "E con Ernesto, come va?"
+about = &"ernesto"
+answer_surface = "Ernesto è un brav'uomo. Parla poco, ma quando parla vale."
+answer_half = "Di notte esce, lui. Io faccio finta di dormire. In questa casa si fa finta in tanti."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"ernesto_visto_notte"])
+
+[sub_resource type="Resource" id="Resource_i_michele"]
+script = ExtResource("1_topic")
+id = &"i_michele"
+question = "E Michele, come sta?"
+about = &"michele"
+secret_id = &"copre_michele"
+sensitivity = 8.0
+answer_surface = "Michele è un bambino buono. Studia, aiuta, non dà fastidio a nessuno."
+answer_half = "È un bambino che dorme poco. Lo sento girare per casa, la notte."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"michele_dorme_poco"])
+answer_truth = "Esce. Di notte va nel bosco. Io gli lascio la porta accostata e a Ernesto non dico niente. Torna sempre, eh. Sempre con le scarpe asciutte, anche quando piove."
+min_rapport_truth = 50.0
+teaches_truth = Array[StringName]([&"michele_bosco_notte", &"ines_copre_michele"])
+lie = "Dorme come un sasso, da quando era piccolo. Bisogna svegliarlo con le cannonate."
+lie_teaches = Array[StringName]([&"ines_dice_dorme"])
+
+[sub_resource type="Resource" id="Resource_i_michele_bosco"]
+script = ExtResource("1_topic")
+id = &"i_michele_bosco"
+question = "<<Lo sa|Lo sai>> che Michele va nel bosco, di notte?"
+about = &"michele"
+requires_knowledge = Array[StringName]([&"michele_bosco_notte"])
+hidden_by_knowledge = Array[StringName]([&"ines_copre_michele"])
+secret_id = &"copre_michele"
+sensitivity = 12.0
+answer_surface = "Chi l'ha detto? Gente che parla. Michele di notte dorme."
+answer_truth = "Non <<lo dica|dirlo>> a Ernesto, per carità. Dove va non lo so. Non me l'ha mai detto e io non gliel'ho chiesto: ho paura della risposta."
+min_rapport_truth = 40.0
+teaches_truth = Array[StringName]([&"ines_copre_michele"])
+
+[sub_resource type="Resource" id="Resource_i_paese"]
+script = ExtResource("1_topic")
+id = &"i_paese"
+question = "Come <<si trova|ti trovi>> in paese?"
+answer_surface = "Bene. Quassù l'aria è buona e la gente si fa gli affari suoi. Quasi tutta."
+answer_half = "L'ostessa mi guarda come se le dovessi dei soldi. E Gigi ride sempre, anche quando non c'è niente da ridere."
+min_rapport_half = 20.0
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_i_rammendo"), SubResource("Resource_i_ernesto"), SubResource("Resource_i_michele"), SubResource("Resource_i_michele_bosco"), SubResource("Resource_i_paese")])

@@ -61,3 +61,57 @@ func test_real_animals_have_models_and_loot_items() -> void:
 			assert_not_null(ItemDefinition.find(StringName(item_id)), "bottino %s di %s" % [item_id, id])
 	var pig := load("res://data/animali/maiale_ernesto.tres") as AnimalDefinition
 	assert_true(pig.truffle_finder and pig.owner_id == &"ernesto")
+
+
+# --- carezze ---------------------------------------------------------------------------
+
+func _tame() -> AnimalDefinition:
+	var d := _def()
+	d.flee_distance = 2.5
+	d.pet_name = "il gatto"
+	d.pet_reaction = "fa le fusa"
+	return d
+
+
+func test_wild_animals_cannot_be_petted() -> void:
+	var b := AnimalBrain.create(_def(), Vector3.ZERO)
+	assert_false(b.can_be_petted())
+	assert_eq(b.pet(1.0, seeded_rng()), AnimalBrain.PetResult.NO)
+
+
+func test_crouching_lets_you_get_close() -> void:
+	var b := AnimalBrain.create(_tame(), Vector3.ZERO)
+	var close := Vector3(1.5, 0, 0)
+	assert_eq(b.think(Vector3.ZERO, close, null, 12.0, 1.0, 0.4, seeded_rng()), AnimalBrain.Mode.FLEE, "in piedi lo spaventi")
+	b.mode = AnimalBrain.Mode.IDLE
+	b.threat_crouching = true
+	assert_true(b.think(Vector3.ZERO, close, null, 12.0, 1.0, 0.4, seeded_rng()) != AnimalBrain.Mode.FLEE, "accovacciato no")
+
+
+func test_petting_calms_it_for_a_while() -> void:
+	var b := AnimalBrain.create(_tame(), Vector3.ZERO)
+	var rng := seeded_rng()
+	assert_eq(b.pet(10.0, rng), AnimalBrain.PetResult.ACCEPTS)
+	assert_eq(b.mode, AnimalBrain.Mode.IDLE)
+	# subito dopo resta lì anche se gli stai accanto in piedi
+	assert_true(b.think(Vector3.ZERO, Vector3(0.6, 0, 0), null, 12.0, 10.2, 0.4, rng) != AnimalBrain.Mode.FLEE)
+	# dopo un'ora torna come prima
+	assert_eq(b.think(Vector3.ZERO, Vector3(0.6, 0, 0), null, 12.0, 11.5, 0.4, rng), AnimalBrain.Mode.FLEE)
+
+
+func test_hurt_animals_shy_away_from_a_caress() -> void:
+	var b := AnimalBrain.create(_tame(), Vector3.ZERO)
+	b.hurt(2.0, 5.0)
+	assert_eq(b.pet(6.0, seeded_rng()), AnimalBrain.PetResult.SHIES, "ferito da poco non si fa toccare")
+	assert_eq(b.pet(5.0 + AnimalBrain.WARY_HOURS + 0.1, seeded_rng()), AnimalBrain.PetResult.ACCEPTS, "col tempo se lo dimentica")
+	b.hurt(100.0, 20.0)
+	assert_eq(b.pet(30.0, seeded_rng()), AnimalBrain.PetResult.NO, "morto no")
+
+
+func test_village_animals_can_be_petted_wild_ones_not() -> void:
+	for id: StringName in [&"gatto", &"cane_ottavio", &"maiale_ernesto", &"mucca", &"capra"]:
+		var d := load("res://data/animali/%s.tres" % id) as AnimalDefinition
+		assert_true(d.pet_reaction != "" and d.pet_name != "", "%s si accarezza" % id)
+	for id: StringName in [&"cinghiale", &"lepre"]:
+		var d := load("res://data/animali/%s.tres" % id) as AnimalDefinition
+		assert_eq(d.pet_reaction, "", "%s è selvatico" % id)

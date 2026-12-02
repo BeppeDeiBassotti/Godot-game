@@ -24,7 +24,7 @@ I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camin
 
 ## Palette
 
-I nomi dei colori sono in `PALETTE` dentro `tools/modelli/lowpoly.py` (per esempio `pietra`, `piode`, `legno_scuro`, `intonaco_rosa`, `verde_scuri`). Per cambiare un colore in **tutti** i modelli basta cambiare il suo valore RGB e rigenerare. Per aggiungerne uno, aggiungilo **in fondo** alla lista, così le caselle esistenti non si spostano. I colori della natura (funghi, fiori, animali) stanno in una lista a parte, `PALETTE_NATURA`, che occupa le caselle da `NATURA_START` (192) in poi: `PALETTE` può crescere fino a 192 colori senza toccarli. Funghi, fiori, frutti e animali li genera `tools/modelli/genera_natura.py`.
+I nomi dei colori sono in `PALETTE` dentro `tools/modelli/lowpoly.py` (per esempio `pietra`, `piode`, `legno_scuro`, `intonaco_rosa`, `verde_scuri`). Per cambiare un colore in **tutti** i modelli basta cambiare il suo valore RGB e rigenerare. Per aggiungerne uno, aggiungilo **in fondo** alla lista, così le caselle esistenti non si spostano. I colori della natura (funghi, fiori, animali) stanno in una lista a parte, `PALETTE_NATURA`, che occupa le caselle da `NATURA_START` (192) in poi: `PALETTE` può crescere fino a 192 colori senza toccarli. Funghi, fiori, frutti e animali li genera `tools/modelli/genera_natura.py`; il Lungo, la creatura del bosco di notte, `tools/modelli/genera_creatura.py` (`assets/modelli/creature/lungo.glb`, con testa e braccia in nodi a parte col loro perno).
 
 L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compress_to=0`) e i modelli usano il filtro "nearest": così i colori restano esatti anche da lontano.
 
@@ -58,7 +58,7 @@ L'import di `palette.png` ha la compressione VRAM disattivata (`detect_3d/compre
 
 Gli edifici della 0.7 stanno in `tools/modelli/edifici_paese.py` (`EDIFICI`): le botteghe (comune, negozio, caserma, ambulatorio) hanno l'appartamento al piano di sopra con `arreda_sopra()` (letto, lavabo, gabinetto, cucina col lavello, tavolino, frigo, credenza, baule, comodino), così il piano terra resta libero per il mestiere. La baita è `Baita`, una casa del kit a un piano solo.
 
-Dentro ogni casa `tools/modelli/arredo_interni.py` mette tavolo e panche, stufa, lavello con il rubinetto, e al piano di sopra letto e cassapanca (la casa della zia ha solo un tavolo). `arreda_casa()` restituisce anche i punti utili agli NPC (ingresso, centro della stanza, lavello, letto), che il generatore del paese usa per i luoghi.
+Dentro ogni casa `tools/modelli/arredo_interni.py` mette tavolo e panche, stufa, lavello con il rubinetto, e al piano di sopra letto e cassapanca (`double_bed=True` per le coppie: matrimoniale largo 1,5 m, nelle case di Ernesto e Rosa; un letto in più per un altro di casa va in `punti["letti_extra"][id]`, e `genera_paese.py` ne fa il luogo `letto_<id>`, come la brandina di Michele) (la casa della zia ha solo un tavolo). `arreda_casa()` restituisce anche i punti utili agli NPC (ingresso, centro della stanza, lavello, letto), che il generatore del paese usa per i luoghi.
 
 ## Paesaggio
 

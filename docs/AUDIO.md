@@ -3,7 +3,7 @@
 Audio semplice e **in stile cartoon**, come la grafica low poly (scelta dell'utente, 01/12/2026: suoni credibili ma puliti, non realistici). I suoni vengono da due fonti e li fa suonare un piccolo autoload guidato dagli eventi:
 
 - **registrazioni CC0** (`.ogg`): passi, porte, oggetti, botte, fendenti e parate, da pacchetti di Kenney e dal SFX Kit di Wyzowl. Pubblico dominio: si possono tenere nel repository senza obblighi; i crediti sono comunque in `docs/CREDITI_AUDIO.md`;
-- **suoni generati da codice** (`.wav`): ambiente, campana, animali, armi da fuoco, esplosioni, zombie, mangiare.
+- **suoni generati da codice** (`.wav`): ambiente, campana, animali, armi da fuoco, esplosioni, zombie, il Lungo (`lungo_ramo`, `lungo_respiro`, `lungo_stridio`, `lungo_sussurro`), mangiare.
 
 ## Dove sta cosa
 
@@ -22,6 +22,8 @@ Rigenerare i suoni: `python3 tools/audio/genera_suoni.py` (sintetici) e `python3
 ## Cosa suona da solo
 
 - **Ambiente**: vento sempre, uccelli di giorno, grilli di notte, con passaggi morbidi all'alba (5–7) e al tramonto (19–21).
+- **Uccelli sugli alberi**: cantano (`cinguettio_1`–`4`) da alcuni alberi veri intorno al giocatore e volano via con un `frullo` se ti avvicini; il coro di fondo `amb_uccelli` è forte solo nel bosco fitto. Regole in `sim/audio/bird_song.gd`, vedi `docs/sistemi/animali.md`.
+- **Carezze**: il gatto fa le `fusa`, le altre bestie il loro verso.
 - **Campana** della chiesa: batte le ore dalle 7 alle 21 (alle 15 tre colpi), si sente in tutta la valle.
 - **Passi** di giocatore e NPC, con la superficie sotto i piedi (erba, pietra, legno, ghiaia); più forti di corsa, quasi muti accovacciati.
 - **Salto, atterraggio, raccogliere, posare** (segnali di `Character`).

@@ -519,6 +519,56 @@ def zombie_morte() -> np.ndarray:
 	return fade(voce(95, d, (100, 700), -0.6, 1.4) * env_ad(d, 0.02, 3))
 
 
+# --- Il Lungo (la creatura del bosco di notte) --------------------------------
+
+def lungo_ramo() -> np.ndarray:
+	"""Un ramo secco che si spezza, lontano: due schiocchi secchi e un fruscio."""
+	d = 0.6
+	x = np.zeros(int(d * SR))
+	for at, amp in [(0.0, 1.0), (0.07, 0.6)]:
+		c = 0.04
+		place(x, bandpass(noise(c), 900, 5000) * env_ad(c, 0.0005, 90) * amp, at)
+	place(x, lowpass(noise(0.4), 1800) * env_ad(0.4, 0.02, 9) * 0.25, 0.1)
+	return fade(x)
+
+
+def lungo_respiro() -> np.ndarray:
+	"""Un respiro lungo e basso, troppo vicino: dentro e fuori, rauco."""
+	d = 2.2
+	t = t_axis(d)
+	breath = lowpass(noise(d), 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
+	shape = np.sin(np.pi * np.clip(t / 0.9, 0, 1)) * 0.6 + np.sin(np.pi * np.clip((t - 1.0) / 1.2, 0, 1)) * (t > 1.0)
+	growl = voce(55, d, (60, 400), -0.1, 2.0) * 0.25
+	return fade((breath + growl) * shape, 0.05, 0.3)
+
+
+def lungo_stridio() -> np.ndarray:
+	"""Lo strillo quando te lo trovi davanti: un verso di cervo che si rompe in un urlo."""
+	d = 1.3
+	t = t_axis(d)
+	f = 380 + 900 * np.clip(t / 0.25, 0, 1) - 500 * np.clip((t - 0.4) / 0.9, 0, 1)
+	phase = 2 * np.pi * np.cumsum(f) / SR
+	saw = 2 * ((phase / (2 * np.pi)) % 1.0) - 1
+	x = bandpass(saw + 1.2 * noise(d), 500, 4200)
+	x += bandpass(np.sin(phase * 1.5), 600, 3000) * 0.4  # una seconda voce stonata
+	return fade(x * env_ad(d, 0.01, 2.2), 0.005, 0.25)
+
+
+def lungo_sussurro() -> np.ndarray:
+	"""Parole che non si capiscono: sillabe di fruscio filtrate come una voce lontana."""
+	d = 2.4
+	x = np.zeros(int(d * SR))
+	at = 0.05
+	k = 0
+	while at < d - 0.3:
+		syl = 0.12 + 0.08 * (k % 3)
+		lo = 600 + 250 * (k % 4)
+		place(x, bandpass(noise(syl), lo, lo + 1600) * np.sin(np.pi * t_axis(syl) / syl) ** 2, at)
+		at += syl + 0.05 + 0.12 * (k % 2)
+		k += 1
+	return fade(lowpass(x, 3500), 0.05, 0.3)
+
+
 # --- Elenco -----------------------------------------------------------------
 # --- Vita di tutti i giorni (revisione dopo la 0.6) ---------------------------
 
@@ -666,6 +716,49 @@ def fuoco() -> np.ndarray:
 	return make_loop(x, 0.5)
 
 
+def cinguettio() -> np.ndarray:
+	"""Un uccello solo su un albero: una frase breve (gli uccelli stanno sugli alberi, vedi sim/audio/bird_song.gd)."""
+	d = 1.6
+	x = np.zeros(int(d * SR))
+	base = float(rng.uniform(2600, 4300))
+	kind = int(rng.integers(0, 3))
+	at = 0.02
+	if kind == 0:  # serie di cip
+		for k in range(int(rng.integers(3, 7))):
+			place(x, chirp(base, base * 1.25, 0.06) * 0.5, at + k * 0.1)
+	elif kind == 1:  # fischio che scende e risale
+		place(x, chirp(base * 1.2, base * 0.8, 0.22) * 0.45, at)
+		place(x, chirp(base * 0.85, base * 1.15, 0.18) * 0.4, at + 0.3)
+	else:  # trillo
+		for k in range(10):
+			place(x, chirp(base * 1.1, base * 0.95, 0.035) * 0.4, at + k * 0.045)
+	return fade(x)
+
+
+def frullo() -> np.ndarray:
+	"""Uno stormo che si alza da un albero: battiti d'ali fitti che si allontanano, e due cip d'allarme."""
+	d = 1.4
+	x = np.zeros(int(d * SR))
+	for k in range(26):
+		at = k * 0.045 + float(rng.uniform(0.0, 0.02))
+		dd = 0.05
+		gain = (1.0 - at / d) ** 1.5
+		place(x, bandpass(noise(dd), 500, 3500) * env_ad(dd, 0.004, 60) * gain, at)
+	place(x, chirp(4200, 3600, 0.05) * 0.35, 0.05)
+	place(x, chirp(4400, 3800, 0.05) * 0.3, 0.18)
+	return fade(x)
+
+
+def fusa() -> np.ndarray:
+	"""Il gatto che fa le fusa: un ronzio basso che va e viene col respiro."""
+	d = 1.8
+	t = t_axis(d)
+	puls = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 26 * t))
+	breath = 0.6 + 0.4 * np.sin(np.pi * t / (d / 2.0)) ** 2
+	x = lowpass(noise(d), 350) * puls * breath
+	return fade(x, 0.08, 0.2)
+
+
 def main() -> None:
 	os.makedirs(OUT, exist_ok=True)
 	print("Ambiente:")
@@ -746,6 +839,16 @@ def main() -> None:
 	save("russa", russa(), 0.5)
 	save("carta", carta(), 0.4)
 	save("fuoco", fuoco(), 0.5)
+	print("Il Lungo:")
+	save("lungo_ramo", lungo_ramo(), 0.7)
+	save("lungo_respiro", lungo_respiro(), 0.6)
+	save("lungo_stridio", lungo_stridio(), 0.9)
+	save("lungo_sussurro", lungo_sussurro(), 0.5)
+	print("Uccelli sugli alberi e bestie da accarezzare:")
+	for k in range(1, 5):
+		save(f"cinguettio_{k}", cinguettio(), 0.55)
+	save("frullo", frullo(), 0.6)
+	save("fusa", fusa(), 0.5)
 
 
 if __name__ == "__main__":

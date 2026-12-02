@@ -28,6 +28,7 @@ const BY_ANIMATION := {
 	&"mangiare": &"panino",
 	&"bere_seduto": &"bicchiere",
 	&"mungere": &"secchio",
+	&"fumare": &"sigaretta",  # la pipa o la canna le sceglie l'azione con NpcAction.prop
 }
 
 ## Le animazioni che si fanno a mani vuote, per scelta: niente oggetto e va bene così.
@@ -36,7 +37,7 @@ const BY_ANIMATION := {
 const BARE: Array[StringName] = [
 	&"dormire", &"bere", &"lavarsi", &"seduto", &"seduto_panca", &"parlare",
 	&"guardarsi_intorno", &"pregare", &"celebrare", &"suonare_campana", &"salutare",
-	&"chiamare_aiuto", &"accovacciato", &"estirpare",
+	&"chiamare_aiuto", &"accovacciato", &"estirpare", &"armeggiare",
 	# a un tavolo: l'oggetto (il portatile di Giulia, il quaderno) è già sul mobile
 	&"scrivere",
 ]

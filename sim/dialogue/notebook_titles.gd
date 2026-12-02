@@ -48,4 +48,17 @@ const TITLES := {
 	&"ottavio_trovato_qualcosa": "Ottavio ha trovato qualcosa in miniera",
 	&"ottavio_lampada": "Ottavio tiene una lampada nascosta nel fieno",
 	&"ottavio_dice_niente": "Ottavio dice che in miniera ci sono solo sassi",
+	# Ines
+	&"ines_biella": "Ines faceva la sarta a Biella",
+	&"ines_copre_michele": "Ines copre Michele con Ernesto",
+	&"ines_dice_dorme": "Ines dice che Michele dorme come un sasso",
+	# Michele
+	&"michele_dorme_poco": "Michele dorme poco",
+	&"michele_bosco_notte": "Michele va nel bosco di notte",
+	&"michele_conta_passi": "Michele conta i passi fino al larice storto",
+	# Gigi
+	&"gigi_gioca_incasso": "Gigi si gioca l'incasso a carte il giovedì",
+	&"gigi_dice_caffe": "Gigi dice che a carte si gioca un caffè",
+	&"gigi_caramelle_nino": "Gigi porta caramelle a Nino di nascosto",
+	&"gigi_padre_nino": "Gigi è il padre di Nino",
 }

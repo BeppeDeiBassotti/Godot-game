@@ -329,6 +329,9 @@ const INVITE_LATER := &"later"
 ## un piccolo dispiacere. In ogni caso per un po' non lo invita di nuovo.
 ## `kind`: l'intenzione che lo muove (BE_WITH, o COURT se gli piace: un no brucia di più).
 static func invite(host: NpcMind, guest: NpcMind, now: float, kind: StringName = Intention.BE_WITH) -> StringName:
+	if Childhood.is_child(host) or Childhood.is_child(guest):
+		done(host, kind, guest.npc_id, int(now / 24.0) + 1)  # un bambino all'osteria la sera no
+		return INVITE_LATER
 	if evening_slot(host, null, now) < 0.0:
 		return INVITE_LATER
 	if guest.regard_for(host.npc_id) < ACCEPTS_FROM:
@@ -502,7 +505,7 @@ static func _want(mind: NpcMind, person: StringName, day: int = 0) -> Dictionary
 			best = _made(Intention.THANK, (MIN_STRENGTH + c * THANK_PER_POINT) * lerpf(0.8, 1.2, p.morality / 100.0), good)
 		elif regard >= HELPS_FROM - CharacterTraits.help_ease(p).y and p.morality >= HELPS_MORALITY - CharacterTraits.help_ease(p).x and _trouble_of(mind, person) != null:
 			best = _made(Intention.HELP, (HELP_STRENGTH + regard * 0.5) * lerpf(0.8, 1.2, p.morality / 100.0), _trouble_of(mind, person))
-		elif regard >= FOND:
+		elif regard >= FOND and not Childhood.is_child(mind):
 			# chi sta con qualcuno ha sempre un po' voglia di vederlo
 			var lonely := maxf(_loneliness(mind), COUPLE_LONGING if Bonds.kind(mind, person) == Bonds.Kind.COUPLE else 0.0)
 			if lonely > 0.0:

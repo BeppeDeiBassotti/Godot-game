@@ -17,4 +17,6 @@ sleep_from = 21
 sleep_to = 6
 truffle_finder = true
 sound = &"maiale"
+pet_name = "il maiale di Ernesto"
+pet_reaction = "grugnisce contento"
 loot = {"carne_cruda": 5}

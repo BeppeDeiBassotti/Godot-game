@@ -63,6 +63,11 @@ func _full(lines: PackedStringArray) -> void:
 	for h: Household in WorldState.households.values():
 		houses.append("%s: dispensa %d%s%s" % [", ".join(h.members), h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])
 	lines.append("Case: " + "  |  ".join(houses))
+	var shops: PackedStringArray = []
+	for id: StringName in WorldState.shops:
+		shops.append("%s %s" % [MemoryText.pretty(id), "aperta" if WorldState.shops[id] else "chiusa"])
+	if not shops.is_empty():
+		lines.append("Botteghe: " + "  |  ".join(shops))
 	if not WorldState.stuck_log.is_empty():
 		var last: Dictionary = WorldState.stuck_log[-1]
 		lines.append("Bloccati finora: %d (ultimo: %s verso %s)" % [WorldState.stuck_log.size(), last["npc"], last["target"]])
@@ -78,6 +83,9 @@ func _full(lines: PackedStringArray) -> void:
 			" · portato via" if player.agent.carrying_away else ""])
 	if player != null:
 		_nature(lines, player)
+	var lungo := get_tree().get_first_node_in_group(&"lungo") as Stalker
+	lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
+		(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
 	var bodies: Dictionary = {}  # npc_id -> Character
 	for node in get_tree().get_nodes_in_group(&"npc"):
 		var c := node as Character
@@ -157,3 +165,6 @@ func _nature(lines: PackedStringArray, player: Character) -> void:
 			eff.append(String(e))
 		lines.append("  salute %.0f%s%s" % [cond.health, (" · " + ", ".join(eff)) if not eff.is_empty() else "",
 			" · qualcosa in incubazione" if cond.incubating(GameClock.time.total_hours) else ""])
+		var drugs := SubstanceRules.describe(cond, GameClock.time.total_hours)
+		if drugs != "":
+			lines.append("  sostanze: " + drugs)

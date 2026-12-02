@@ -57,12 +57,12 @@ BAITA = (-47.0, -22.0, math.pi / 2)
 # Luoghi dentro le case: (place_id, edificio, punto dell'edificio, tag, apertura, chiusura)
 # All'osteria si beve gratis e si fa la spesa (la piccola bottega di Rosa al bancone).
 LUOGHI_CASE = [
-	("osteria", "osteria", "bancone", ["acqua", "spesa", "bagno"], 7.0, 24.0),
+	("osteria", "osteria", "bancone", ["acqua", "spesa", "bagno", "bottega"], 7.0, 24.0),
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
 	# edifici nuovi, ancora vuoti: i tag (bagno, spesa, casa) arrivano con chi ci abita
 	("municipio", "municipio", "dentro", [], 0.0, 24.0),
-	("negozio", "negozio", "dentro", [], 0.0, 24.0),
+	("negozio", "negozio", "dentro", ["bottega"], 0.0, 24.0),
 	("caserma", "caserma", "dentro", [], 0.0, 24.0),
 	("ambulatorio", "ambulatorio", "dentro", [], 0.0, 24.0),
 	("casa_maestra", "casa_maestra", "dentro", [], 0.0, 24.0),
@@ -138,10 +138,12 @@ class Scene:
 	def instance(self, name: str, parent: str, path: str, transform: str) -> None:
 		self.node(f'[node name="{name}" parent="{parent}" instance=ExtResource("{self.res(path)}")]\ntransform = {transform}')
 
-	def label(self, name: str, parent: str, transform: str, text: str, size: int = 64, pixel: float = 0.004, color: str = "Color(0.1, 0.1, 0.12, 1)") -> None:
+	def label(self, name: str, parent: str, transform: str, text: str, size: int = 64, pixel: float = 0.004, color: str = "Color(0.1, 0.1, 0.12, 1)", one_side: bool = False) -> None:
+		"""Una scritta 3D. `one_side` = si legge solo da davanti (i cartelli: da dietro niente scritta a specchio)."""
+		extra = "\ndouble_sided = false" if one_side else ""
 		self.node(
 			f'[node name="{name}" type="Label3D" parent="{parent}"]\ntransform = {transform}\n'
-			f'pixel_size = {pixel}\nmodulate = {color}\nfont_size = {size}\noutline_size = 0\ntext = "{text}"'
+			f'pixel_size = {pixel}\nmodulate = {color}\nfont_size = {size}\noutline_size = 0{extra}\ntext = "{text}"'
 		)
 
 	def place(self, place_id: str, x: float, y: float, z: float, tags: list[str], open_h: float = 0.0, close_h: float = 24.0, owner: str = "") -> None:
@@ -239,6 +241,7 @@ MOBILI = {
 SERRATURE = {
 	"casa_ernesto": "casa_ernesto", "casa_rosa": "casa_rosa", "casa_don_livio": "casa_don_livio",
 	"casa_giulia": "casa_giulia", "casa_ottavio": "casa_ottavio", "casa_giocatore": "casa_giocatore",
+	"osteria": "osteria",  # la chiude Rosa quando se ne va (ShopRules); la chiave l'ha lei
 }
 # Chi abita in ogni casa (proprietario degli oggetti nei contenitori).
 ABITANTI = {
@@ -248,7 +251,11 @@ ABITANTI = {
 # Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
 PADRONI = {"osteria": "rosa"}
 # Edifici con la porta aperta di giorno a tutti (gli altri senza serratura restano accostati).
-PUBBLICI = {"osteria", "chiesa", "municipio", "negozio", "ambulatorio"}
+PUBBLICI = {"chiesa", "municipio", "ambulatorio"}
+# Botteghe: aperte solo quando dentro c'è chi ci lavora (NpcDefinition.workplaces), e
+# allora la porta si spalanca da sola; senza di lui chiuse (a chiave, se hanno la
+# serratura). Vedi sim/world/shop_rules.gd. Il negozio resta chiuso finché non arriva Pina.
+BOTTEGHE = {"osteria", "negozio"}
 # Insegne sulle facciate: edificio → (testo, grandezza, colore)
 INSEGNE = {
 	"osteria": ("Al Cervo", 72, "Color(0.95, 0.85, 0.55, 1)"),
@@ -263,11 +270,12 @@ CONTENUTI = {
 		"frigo": ["patata", "patata", "cipolla", "cavolo"],
 		"credenza": ["coltello", "lettera_ines", "chiave_casa_ernesto"],
 		"comodino": ["foto_squadra_1974", "chiave_cantina_ernesto"],
-		"baule": ["rotolo_banconote", "sega"],
+		# la grappa clandestina di Ernesto, nascosta (scheda 16)
+		"baule": ["rotolo_banconote", "sega", "grappa", "grappa", "grappa"],
 	},
 	"casa_rosa": {
 		"frigo": ["pomodoro", "uva", "mela", "mela"],
-		"credenza": ["lettere_altrui", "chiave_casa_rosa"],
+		"credenza": ["lettere_altrui", "chiave_casa_rosa", "chiave_osteria"],
 		"comodino": ["offerta_societa"],
 		"baule": ["cassa_osteria"],
 	},
@@ -280,12 +288,12 @@ CONTENUTI = {
 	"casa_giulia": {
 		"frigo": ["pomodoro", "mela", "pera"],
 		"credenza": ["lettera_licenziamento", "chiave_casa_giulia"],
-		"comodino": ["taccuino_giulia", "foto_nonno"],
+		"comodino": ["taccuino_giulia", "foto_nonno", "sigaretta", "sigaretta", "sigaretta"],
 		"baule": ["cacciavite"],
 	},
 	"casa_ottavio": {
 		"credenza": ["formaggio", "formaggio", "latte", "latte", "pane", "patata", "salame"],
-		"comodino": ["foto_ginevra"],
+		"comodino": ["foto_ginevra", "pipa", "trinciato", "trinciato"],
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
@@ -293,7 +301,10 @@ CONTENUTI = {
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
-	"municipio": {}, "negozio": {}, "caserma": {}, "ambulatorio": {}, "casa_maestra": {}, "baita_margaro": {},
+	"municipio": {}, "negozio": {}, "ambulatorio": {}, "casa_maestra": {},
+	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
+	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
+	"baita_margaro": {"credenza": ["canna", "canna", "canna", "cime_canapa"]},
 	"osteria": {
 		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
 	},
@@ -427,7 +438,9 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			elif name in SERRATURE:
 				props["lock_id"] = SERRATURE[name]
 			elif name in PUBBLICI:
-				props["start_open"] = True  # osteria, chiesa, comune, negozio, ambulatorio: aperti
+				props["start_open"] = True  # chiesa, comune, ambulatorio: aperti
+			if name in BOTTEGHE and not d.get("node"):
+				props["shop_id"] = name  # si apre e si chiude con la bottega
 			porta(sc, node, f"{name}_{k}", d, (x, z, th), props)
 		# finestra che si apre e si scavalca: l'ingresso alternativo (world/finestra.gd)
 		for k, d in enumerate(house.windows):
@@ -601,10 +614,12 @@ def main() -> None:
 		x, z = polar(r, deg)
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
 	# cartelli sulle due strade
+	# la parte bianca dentro il bordo è larga 1,4 m: la scritta resta sotto 1,25 m
+	# (pixel_size piccolo) e sta davanti alla tavola, con i pali dietro
 	put("cartello", "CartelloPaese", 3.4, 48.0, 0.0)
-	sc.label("NomePaese", f"{nav}/Arredo/CartelloPaese", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "PIANVECCHIO")
+	sc.label("NomePaese", f"{nav}/Arredo/CartelloPaese", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)", "PIANVECCHIO", 64, 0.0028, one_side=True)
 	put("cartello", "CartelloUscita", -3.4, -45.0, math.pi)
-	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "Miniera  ·  Passo", 48)
+	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)", "Miniera  ·  Passo", 56, 0.0024, one_side=True)
 	# fermata della corriera, rivolta verso la strada
 	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)  # stesso angolo della postazione "posta"
 	# miniera in cima ai tornanti, con l'ingresso verso chi sale
@@ -622,6 +637,9 @@ def main() -> None:
 		sc.place(building, x, y, z, ["acqua", "casa", "bagno"], owner=owner)
 		x, y, z = world(building, punti["letto"])
 		sc.place(f"letto_{owner}", x, y, z, ["letto"], owner=owner)
+		for other, point in punti.get("letti_extra", {}).items():  # chi abita con lui (scheda 14)
+			x, y, z = world(building, point)
+			sc.place(f"letto_{other}", x, y, z, ["letto"], owner=other)
 		sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
 		x, y, z = world(building, punti["dentro"])
 		sc.house_light(f"Luce_{owner}", building, x, y + 2.2, z)

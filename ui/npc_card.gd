@@ -24,7 +24,7 @@ const NEED_THOUGHTS := {
 ## `place`: dove si trova adesso; `names`: id -> nome breve degli NPC (per i ricordi).
 static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName, names: Dictionary, ctx: WorldContext = null) -> void:
 	lines.append("== %s ==  umore %s %.0f (tende a %.0f) · %s in tasca" % [mind.display_name, mood_word(mind.satisfaction), mind.satisfaction, mind.satisfaction_target(), Money.text(mind.agent.money if mind.agent != null else 0)])
-	lines.append("  sta facendo: %s%s" % [doing(mind), "" if place == &"" else "  (ora a %s)" % MemoryText.pretty(place)])
+	lines.append("  sta facendo: %s%s · ruolo: %s" % [doing(mind), "" if place == &"" else "  (ora a %s)" % MemoryText.pretty(place), RoleRules.describe(mind)])
 	var why := reasons(mind, 3)
 	if why != "":
 		lines.append("  perché: " + why)
@@ -86,6 +86,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			cond.stamina,
 			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
 			Assault.FIGHT_AT, Assault.FLEE_BELOW])
+	var drugs := SubstanceRules.describe(cond, cond.last_update())
+	if drugs != "":
+		lines.append("  sostanze: " + drugs)
 
 
 ## Una riga per gli altri NPC.

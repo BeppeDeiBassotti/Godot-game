@@ -3,7 +3,7 @@ extends TestCase
 ## (chiacchiere, intenzioni realizzate, serate): il paese si muove ma resta tranquillo.
 ## Vedi docs/schede/08_intenzioni_sociali.md, sezione 4.
 
-const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio"]
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi"]
 const STEP := 0.05
 ## Ore di strada a ogni cambio di azione: senza, i bisogni non scendono mai abbastanza
 ## da far sentire a qualcuno la solitudine (nel gioco vero si cammina).
@@ -35,7 +35,7 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 	for id in IDS:
 		var mind := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
 		minds[id] = mind
-		ctx.households[mind.household.house_id] = mind.household
+		Household.join(mind, ctx.households)
 		outcomes[id] = {"RESPECTED": 0, "LATE": 0, "MISSED": 0}
 	for id in IDS:
 		var mind: NpcMind = minds[id]

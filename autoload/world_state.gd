@@ -25,6 +25,8 @@ signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringNa
 signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 ## Il giocatore ha origliato una voce da `speaker_id`.
 signal overheard(memory: Memory, speaker_id: StringName)
+## Una bottega ha aperto o chiuso (ShopRules): la porta la segue.
+signal shop_changed(place_id: StringName, open: bool)
 ## Un salvataggio è stato appena caricato: chi mostra lo stato (porte, luci, interfaccia) si riallinea.
 @warning_ignore("unused_signal")
 signal loaded
@@ -44,6 +46,8 @@ var places: Dictionary = {}       # place_id -> PlaceInfo
 var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
 var npc_positions: Dictionary = {}
 var households: Dictionary = {}     # place_id della casa -> Household  # npc_id -> Vector3
+## Le botteghe (ShopRules): place_id -> aperta adesso. Si rifà da chi c'è al banco.
+var shops: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 ## Giocatore e NPC: id -> AgentState (inventario e, in futuro, bisogni).
 var agents: Dictionary = {}
@@ -67,6 +71,8 @@ var locks := LockRegistry.new()
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
+## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
+var stalker := StalkerState.new()
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
 
@@ -90,6 +96,7 @@ func forget_runtime() -> void:
 	for id: StringName in _last_tick_hours.keys():
 		_last_tick_hours[id] = now
 	_doors_synced.clear()
+	shops.clear()  # le botteghe si riallineano a chi c'è al banco al primo tick
 	stuck_log.clear()
 
 
@@ -127,6 +134,10 @@ func agent_for(id: StringName) -> AgentState:
 func register_npc(mind: NpcMind) -> void:
 	minds[mind.npc_id] = mind
 	Household.join(mind, households)
+	# il padrone di una casa con più abitanti è quello della serratura, non chi arriva prima
+	var home := mind.household
+	if home != null and locks.definition(home.house_id) != null and home.has_member(locks.definition(home.house_id).owner_id):
+		home.owner_id = locks.definition(home.house_id).owner_id
 	if mind.agent != null:
 		register_agent(mind.agent)
 	npc_places[mind.npc_id] = &""
@@ -248,6 +259,36 @@ func _update_household(mind: NpcMind) -> void:
 		locks.set_locked(mind.household.house_id, mind.household.door_locked)
 
 
+## Apre e chiude le botteghe secondo chi c'è al banco (ShopRules). Come per le case, la
+## serratura vera (stesso id del luogo) cambia solo quando cambia la bottega: se intanto
+## qualcuno l'ha scassinata o forzata, resta così.
+func _update_shops() -> void:
+	var now := ShopRules.states(places, GameClock.time.hour(), minds)
+	for id: StringName in now:
+		if shops.get(id) == now[id]:
+			continue
+		shops[id] = now[id]
+		if locks.has_lock(id):
+			locks.set_locked(id, not now[id])
+		shop_changed.emit(id, now[id])
+
+
+## Vero se il luogo è aperto: una bottega solo con qualcuno al banco, gli altri a orario.
+func is_shop_open(place_id: StringName) -> bool:
+	if shops.has(place_id):
+		return shops[place_id]
+	var p: PlaceInfo = places.get(place_id)
+	return p == null or p.is_open(GameClock.time.hour())
+
+
+## Cosa c'è scritto sulla porta di una bottega chiusa.
+func shop_closed_text(place_id: StringName) -> String:
+	var names: Array[String] = []
+	for id in ShopRules.keepers(place_id, minds):
+		names.append((minds[id] as NpcMind).display_name.get_slice(" ", 0))
+	return ShopRules.closed_text(places.get(place_id), GameClock.time.hour(), names)
+
+
 ## Un obiettivo riuscito che riguardava un altro abitante lascia il segno anche a lui:
 ## un'intenzione realizzata (SocialIntentions.carry_out) o una visita che fa bene
 ## (GoalTriggers.comfort).
@@ -354,11 +395,17 @@ func make_context() -> WorldContext:
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.ages = ages()
 	ctx.agents = agents
+	ctx.stalker = stalker
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
+	# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
+	for id: StringName in shops:
+		if not shops[id] and not ctx.locked_places.has(id):
+			var keepers := ShopRules.keepers(id, minds)
+			ctx.locked_places[id] = keepers[0] if not keepers.is_empty() else &""
 	ctx.rng = rng
 	return ctx
 
@@ -376,8 +423,11 @@ func _process(delta: float) -> void:
 		_last_tick_hours[npc_id] = now
 		minds[npc_id].tick(delta_hours, make_context())
 		_update_household(minds[npc_id])
+		_update_shops()
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
+		_check_high(minds[npc_id])
+		_check_act_up(minds[npc_id])
 		_check_stolen_items(minds[npc_id])
 		combat.check_dead_animals(minds[npc_id])
 	combat.watch_the_fallen(delta)
@@ -395,6 +445,7 @@ func _tick_player(now: float) -> void:
 		_player_last_hours = now
 		return
 	NeedRules.step(agent, now - _player_last_hours, player_doing)
+	SubstanceRules.step(agent, now - _player_last_hours, now)  # la canapa mette fame, la cocaina tiene svegli
 	_player_last_hours = now
 
 
@@ -412,6 +463,46 @@ func _check_armed(mind: NpcMind) -> void:
 		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, ArmedRules.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 	armed_seen.emit(mind.npc_id, seen["situation"], {"arma": MemoryText.that(seen["item"].display_name)})
+
+
+## Un abitante che vede il giocatore ubriaco o fatto (SubstanceSight.notice): la prima
+## volta del giorno resta il ricordo "l'ho visto conciato", e lo dice ad alta voce
+## (stesso segnale delle armi: NpcVoice cerca la battuta della situazione).
+func _check_high(mind: NpcMind) -> void:
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	var player: AgentState = agents.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected or player == null or player.condition.effects.is_empty():
+		return
+	if not SubstanceSight.is_due(mind, GameClock.time.total_hours):
+		return
+	var seen := SubstanceSight.notice(mind, make_context())
+	if seen.is_empty():
+		return
+	if seen["first"] and float(seen["weight"]) != 0.0:
+		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, SubstanceSight.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
+		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
+	armed_seen.emit(mind.npc_id, seen["situation"], {})
+
+
+## Un abitante ubriaco o strafatto combina qualcosa (SubstanceHabits.act_up): la scenata
+## a chi gli sta antipatico, o canta e sproloquia; chi c'era se lo ricorda e lo racconta.
+func _check_act_up(mind: NpcMind) -> void:
+	if mind.agent.condition.effects.is_empty():
+		return
+	var ctx := make_context()
+	var done := SubstanceHabits.act_up(mind, ctx)
+	if done.is_empty():
+		return
+	var witnesses: Array[StringName] = done["witnesses"]
+	if done["kind"] == &"scenata":
+		var other: NpcMind = minds.get(done["with"])
+		if other != null:
+			SocialIntentions.outburst(mind, other, ctx.total_hours())
+	else:
+		armed_seen.emit(mind.npc_id, done["situation"], {})
+	if not witnesses.is_empty():
+		var fact := RumorBus.make_fact(mind.npc_id, SubstanceSight.VERB, &"", npc_places.get(mind.npc_id, &""), SubstanceHabits.WITNESS_WEIGHT)
+		RumorBus.report(fact, witnesses)
 
 
 ## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.
@@ -567,6 +658,18 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 ## Un animale colpito (actors/animal/animal.gd): vedi WorldCombat.report_animal_hit().
 func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
 	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos)
+
+
+## Il giocatore è stato `hours` ore di gioco nel bosco di notte (`haunting`) o fuori:
+## porta unica dell'inquietudine del Lungo (StalkerRules.tick).
+func stalker_tick(hours: float, haunting: bool) -> void:
+	StalkerRules.tick(stalker, hours, haunting, GameClock.time.total_hours)
+
+
+## Il giocatore ha visto il Lungo (l'ha guardato abbastanza): StalkerRules.on_seen.
+## In paese chi lo incontra il giorno dopo glielo legge in faccia (WorldTalk).
+func report_stalker_seen() -> void:
+	StalkerRules.on_seen(stalker, GameClock.time.total_hours)
 
 
 ## Un abitante ha visto uno zombie in `pos`: vedi WorldCombat.report_zombie_seen().

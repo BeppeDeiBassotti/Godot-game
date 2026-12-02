@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"sigaretta"
+display_name = "Sigaretta"
+description = "Una sigaretta col filtro arancione."
+weight = 0.01
+scene_path = "res://assets/oggetti/sigaretta.tscn"
+tags = Array[StringName]([&"sostanza", &"tabacco", &"da_fumare"])

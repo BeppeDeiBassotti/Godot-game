@@ -22,6 +22,7 @@ const JUDGED := {
 	&"debts": 0.3, &"talks_to_goat": 0.2,
 	&"traded_with": 0.5, &"lowballed": 0.6,
 	&"two_names": 0.6, &"gave_false_name": 0.8,
+	&"seen_high": 0.6, &"shared_substance": 0.6, &"offered_drugs": 1.0,
 }
 ## Punti di stima per punto di peso emotivo di un ricordo ancora vivissimo.
 const REGARD_PER_WEIGHT := 0.4
@@ -64,6 +65,14 @@ const APOLOGY_GRAVE := 0.8
 const GRAVE := 50.0
 ## Dopo averglielo detto in faccia gli resta questa parte del rancore.
 const VENT := 0.5
+## I torti per cui si chiedono scuse (owed_apology): cose fatte, non sospetti
+## ("missing_item", "suspected"), curiosità ("asked_about") o impressioni ("came_armed").
+const APOLOGY_VERBS: Array[StringName] = [
+	&"insulted", &"stole", &"stole_from", &"lied_about", &"entered_home", &"forced_lock",
+	&"picked_lock", &"climbed_window", &"hit", &"knocked_out", &"threatened", &"accused",
+	&"cursed_at", &"broke_promise", &"stood_up", &"lowballed", &"gave_false_name",
+	&"hurt_animal", &"killed_animal", &"blew_up", &"nearly_killed", &"badmouthed", &"made_a_scene",
+]
 ## Sopra questa impulsività salta un impegno pur di non incontrare chi non sopporta.
 const SKIPS_IMPULSIVITY := 60.0
 
@@ -276,11 +285,43 @@ static func wrong_to_apologize_for(mind: NpcMind, from: StringName) -> Memory:
 	return worst
 
 
+## Il torto più pesante che `from` ha fatto DAVVERO a lui e per cui gli deve delle
+## scuse, o null. Più stretto di wrong_to_apologize_for(): conta solo un torto vero
+## (non un sospetto, una cosa che "si dice" e non è successa, un'arma vista addosso),
+## fatto a lui, in casa sua o alle sue bestie, che gli pesa ancora. È la regola della
+## riga "Ti devo delle scuse" del giocatore (GrudgeTalk).
+static func owed_apology(mind: NpcMind, from: StringName) -> Memory:
+	var worst: Memory = null
+	var heaviest := -NOTICEABLE
+	for m in mind.memory.about(from):
+		if m.apologized or not m.is_true or not APOLOGY_VERBS.has(m.verb) or not _done_to(mind, m):
+			continue
+		var c := contribution(mind, m)
+		if c < heaviest:
+			heaviest = c
+			worst = m
+	return worst
+
+
+## Vero se il fatto `m` l'ha subito lui: a lui, in casa sua, alle sue cose o bestie
+## (l'oggetto del ricordo è lui), o una promessa fatta a lui (la ricorda di prima mano).
+static func _done_to(mind: NpcMind, m: Memory) -> bool:
+	if m.object == mind.npc_id:
+		return true
+	if m.place != &"" and m.place == mind.home_place:
+		return true
+	return m.verb == &"broke_promise" and m.source != Memory.Source.HEARD
+
+
 ## `from` chiede scusa del suo torto più pesante: il ricordo perde forza, molto se era
 ## una cosa leggera e lui perdona facilmente, poco se era grave. Vale una volta per
 ## torto. Restituisce true se le scuse sono state prese bene (torto leggero).
 static func apologize(mind: NpcMind, from: StringName) -> bool:
-	var m := wrong_to_apologize_for(mind, from)
+	return accept_apology(mind, wrong_to_apologize_for(mind, from))
+
+
+## Le scuse per il torto `m` (vedi apologize()). False anche se `m` è null.
+static func accept_apology(mind: NpcMind, m: Memory) -> bool:
 	if m == null:
 		return false
 	var grave := absf(m.emotional_weight) >= GRAVE

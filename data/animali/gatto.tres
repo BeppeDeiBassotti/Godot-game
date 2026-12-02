@@ -16,4 +16,7 @@ wander_radius = 14.0
 sleep_from = 13
 sleep_to = 16
 sound = &""
+pet_name = "il gatto"
+pet_reaction = "fa le fusa"
+pet_sound = &"fusa"
 loot = {}

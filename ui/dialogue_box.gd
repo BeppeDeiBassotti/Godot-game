@@ -16,6 +16,8 @@ const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
 ## Il mini-modello che capisce le frasi scritte (tools/frasi/addestra.py lo rigenera).
 const PHRASE_MODEL: PhraseModel = preload("res://data/dialogue/modello_frasi.tres")
 ## Caratteri al secondo con cui compare la battuta dell'NPC (valore in data/feeling/giocatore.tres).
+## La casualità delle parole storpiate (non tocca quella della simulazione).
+var _rng := RandomNumberGenerator.new()
 var type_speed: float = 90.0
 ## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
 const MAX_DISTANCE := 4.0
@@ -137,6 +139,8 @@ func choose(index: int) -> void:
 	if index < 0 or index >= _choices.size():
 		return
 	Audio.play_ui(&"ui_clic", -10.0)
+	if _garbled():
+		index = SubstanceTalk.misfire(index, _choices.size(), _rng)  # strafatto: parte un'altra riga
 	var asked_entry := session.entry_answer
 	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
 	_report_facts()
@@ -154,6 +158,8 @@ func _on_answer_written(text: String) -> void:
 	if not is_open() or _typing or not session.can_type():
 		return
 	var asked_entry := session.entry_answer
+	if _garbled():
+		text = SubstanceTalk.garble(text, _rng, SubstanceTalk.TYPED_WORD_CHANCE)
 	if not session.say_text(text, WorldState.make_context(), WorldState.rng):
 		return
 	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
@@ -270,6 +276,9 @@ func _show_choices() -> void:
 	var labels: PackedStringArray = []
 	for c in _choices:
 		labels.append(PlayerTalk.fill(LineGrammar.player_line(c.label, session.mind), session.mind, WorldState.make_context().hour))
+	if _garbled():
+		for i in labels.size():
+			labels[i] = SubstanceTalk.garble(labels[i], _rng)
 	if session.over or labels.is_empty():
 		labels = ["(Fine)"]
 		session.over = true
@@ -359,3 +368,9 @@ func _names() -> Dictionary:
 		var first := mind.display_name.get_slice(" ", 0)
 		names[mind.npc_id] = mind.display_name.get_slice(" ", 0) + " " + mind.display_name.get_slice(" ", 1) if first == "Don" else first
 	return names
+
+
+## Vero se il giocatore è strafatto e le parole gli scappano (SubstanceRules, scheda 16).
+func _garbled() -> bool:
+	var agent := player.get(&"agent") as AgentState if is_instance_valid(player) else null
+	return agent != null and not agent.condition.effects.is_empty() and SubstanceRules.garbles_talk(agent.condition, GameClock.time.total_hours)

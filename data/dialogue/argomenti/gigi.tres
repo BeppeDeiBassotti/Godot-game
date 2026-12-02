@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_g_osteria"]
+script = ExtResource("1_topic")
+id = &"g_osteria"
+question = "Come va l'osteria?"
+about = &"osteria"
+answer_surface = "Si tira avanti! Il vino è buono, i clienti un po' meno, ah ah."
+answer_half = "Rosa la sera fa i conti e sospira. Io porto su il vino dalla cantina e faccio finta di non sentire."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"rosa_conti"])
+
+[sub_resource type="Resource" id="Resource_g_trota"]
+script = ExtResource("1_topic")
+id = &"g_trota"
+question = "Che cos'è quella trota sul muro?"
+answer_surface = "Quattro chili e due, nel '79, nel torrente qui sotto! Nessuno ci crede."
+answer_half = "Va bene, va bene: era della pescheria di Biella. Ma il torrente gliel'ho fatto vedere, alla trota."
+min_rapport_half = 15.0
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_g_carte"]
+script = ExtResource("1_topic")
+id = &"g_carte"
+question = "Si gioca forte, il giovedì?"
+secret_id = &"padre_nino"
+sensitivity = 5.0
+answer_surface = "Briscola, tra amici. Due soldi per il gusto."
+answer_half = "Due soldi, ehm. Più di due. Ma non <<lo dica|dirlo>> a Rosa."
+min_rapport_half = 30.0
+answer_truth = "L'incasso della settimana. Lo perdo e lo rimetto, lo perdo e lo rimetto. Rosa crede che i conti non tornino per colpa della società di Torino."
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"gigi_gioca_incasso"])
+lie = "Si gioca un caffè, salve salve. Chi perde offre il caffè."
+lie_teaches = Array[StringName]([&"gigi_dice_caffe"])
+
+[sub_resource type="Resource" id="Resource_g_bottega"]
+script = ExtResource("1_topic")
+id = &"g_bottega"
+question = "Come va con la bottega del paese?"
+secret_id = &"padre_nino"
+sensitivity = 10.0
+answer_surface = "La bottega? C'è tutto, e quello che non c'è la Pina lo ordina."
+answer_half = "Il bambino della Pina, Nino, è sveglio come una faina. Gli porto le caramelle di nascosto. Che male c'è."
+min_rapport_half = 40.0
+teaches_half = Array[StringName]([&"gigi_caramelle_nino"])
+answer_truth = "Nino è mio. La Pina non vuole niente, solo che stia zitto. E io sto zitto. Ma le caramelle gliele porto."
+min_rapport_truth = 70.0
+teaches_truth = Array[StringName]([&"gigi_padre_nino"])
+
+[sub_resource type="Resource" id="Resource_g_michele"]
+script = ExtResource("1_topic")
+id = &"g_michele"
+question = "<<Ha|Hai>> mai visto il figlio di Ernesto, di notte?"
+about = &"michele"
+answer_surface = "Michele? Quello non lo vedi neanche di giorno, ah ah."
+answer_half = "Una volta, chiudendo l'osteria, l'ho visto passare verso il bosco. Scalzo. Non l'ho detto a nessuno: i bambini fanno cose strane."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"michele_bosco_notte"])
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_g_osteria"), SubResource("Resource_g_trota"), SubResource("Resource_g_carte"), SubResource("Resource_g_bottega"), SubResource("Resource_g_michele")])

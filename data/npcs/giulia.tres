@@ -764,6 +764,9 @@ secrets = Array[ExtResource("17_siig2")]([SubResource("Resource_jwx3t")])
 initial_relationships = {
 &"don_livio": Vector2(20, 10),
 &"ernesto": Vector2(-10, -40),
+&"gigi": Vector2(15, 5),
+&"ines": Vector2(20, 15),
+&"michele": Vector2(25, 15),
 &"ottavio": Vector2(50, 40),
 &"rosa": Vector2(30, -10)
 }

@@ -33,7 +33,15 @@ by_item = {
 &"tartufo_bianco": 60,
 &"vino": 8,
 &"zaino": 30,
-&"zanna_di_cinghiale": 12
+&"zanna_di_cinghiale": 12,
+&"grappa": 6,
+&"sigaretta": 1,
+&"trinciato": 4,
+&"pipa": 10,
+&"canna": 5,
+&"cime_canapa": 4,
+&"cocaina": 60,
+&"metanfetamina": 40
 }
 by_tag = {
 &"arma_bianca": 25,
@@ -57,7 +65,10 @@ not_for_sale_tags = Array[StringName]([&"ricordo", &"carta", &"chiave", &"trofeo
 purses = {
 &"don_livio": 40,
 &"ernesto": 60,
+&"gigi": 90,
 &"giulia": 120,
+&"ines": 80,
+&"michele": 30,
 &"ottavio": 80,
 &"rosa": 150
 }
@@ -83,6 +94,13 @@ wages = {
 &"ernesto": {
 &"intagliare": 2,
 &"legna": 3
+},
+&"gigi": {
+&"banco": 1,
+&"cantina": 1
+},
+&"ines": {
+&"rammendare": 4
 },
 &"giulia": {
 &"lavoro_remoto": 6

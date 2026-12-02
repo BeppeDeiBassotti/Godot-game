@@ -33,6 +33,9 @@ var player: AgentState
 ## id -> AgentState di tutti (soldi e tasche): chi paga un bicchiere li dà a Rosa
 ## (Livelihood). Vuoto nei test che non ne hanno bisogno: i soldi escono dal paese.
 var agents: Dictionary = {}
+## Il Lungo e il giocatore (StalkerState): chi gli parla sa se l'ha visto stanotte
+## (WorldTalk). Null nei test che non ne hanno bisogno.
+var stalker: StalkerState
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).

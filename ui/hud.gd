@@ -221,8 +221,14 @@ static func _use_hint(item: ItemInstance) -> String:
 		return "clic: spara · R: ricarica"
 	if def.has_tag(&"arma_bianca"):
 		return "clic: colpisci"
-	if def.has_tag(&"cibo"):
-		return "clic: mangia"
+	if def.has_tag(&"da_fumare"):
+		return "clic: fuma"
+	if def.has_tag(&"da_tirare"):
+		return "clic: tira"
+	if def.has_tag(&"bevanda"):
+		return "clic: bevi"
+	if def.has_tag(&"cibo") or def.has_tag(&"sostanza"):
+		return "clic: mangia" if def.has_tag(&"cibo") else "clic: prendi"
 	if def.is_key():
 		return "F sulla porta: chiudi o apri"
 	return "G: posa"
