@@ -1431,9 +1431,9 @@ container_id = &"credenza_municipio"
 owner_id = &""
 place_id = &"municipio"
 
-[node name="credenza_municipio" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
+[node name="credenza_municipio_2" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(0.9744, 0, 0.2250, 0, 1.0000, 0, -0.2250, 0, 0.9744, -29.639, 0.000, 2.317)
-container_id = &"credenza_municipio"
+container_id = &"credenza_municipio_2"
 owner_id = &""
 place_id = &"municipio"
 display_name = "Archivio comunale"
@@ -1520,9 +1520,9 @@ container_id = &"credenza_caserma"
 owner_id = &""
 place_id = &"caserma"
 
-[node name="credenza_caserma" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
+[node name="credenza_caserma_2" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -6.051, 0.000, 31.663)
-container_id = &"credenza_caserma"
+container_id = &"credenza_caserma_2"
 owner_id = &""
 place_id = &"caserma"
 display_name = "Armadio dei reperti"
@@ -1595,9 +1595,9 @@ container_id = &"credenza_negozio"
 owner_id = &""
 place_id = &"negozio"
 
-[node name="credenza_negozio" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
+[node name="credenza_negozio_2" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 6.275, 0.000, 30.567)
-container_id = &"credenza_negozio"
+container_id = &"credenza_negozio_2"
 owner_id = &""
 place_id = &"negozio"
 display_name = "Dispensa del negozio"
@@ -1745,9 +1745,9 @@ container_id = &"credenza_ambulatorio"
 owner_id = &""
 place_id = &"ambulatorio"
 
-[node name="credenza_ambulatorio" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
+[node name="credenza_ambulatorio_2" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(0.9397, 0, 0.3420, 0, 1.0000, 0, -0.3420, 0, 0.9397, -12.909, 0.000, -28.451)
-container_id = &"credenza_ambulatorio"
+container_id = &"credenza_ambulatorio_2"
 owner_id = &""
 place_id = &"ambulatorio"
 display_name = "Armadietto dei farmaci"

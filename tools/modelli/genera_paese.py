@@ -403,6 +403,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 		# contenitori
 		owner = ABITANTI.get(name, PADRONI.get(name, ""))
 		contents = CONTENUTI.get(name, {})
+		used_ids: dict[str, int] = {}
 		for cdef in house.contenitori:
 			kind = cdef["kind"]
 			if kind not in contents and name not in CONTENUTI:
@@ -410,6 +411,13 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			cx, cy, cz = cdef["pos"]
 			dx, dz = rot_y(th, cx, cz)
 			cid = f"{kind}_{owner}" if name in ABITANTI else f"{kind}_{name}"
+			# due contenitori dello stesso tipo nello stesso edificio (la credenza
+			# dell'appartamento di sopra e l'archivio del piano terra): il secondo
+			# prende "_2", altrimenti Godot trova due nodi con lo stesso nome
+			used_ids[cid] = used_ids.get(cid, 0) + 1
+			first = used_ids[cid] == 1  # il contenuto di CONTENUTI va solo al primo
+			if not first:
+				cid = f"{cid}_{used_ids[cid]}"
 			path = f"res://world/contenitori/{kind}.tscn"
 			lines = [
 				f'[node name="{cid}" parent="Navigazione/Contenitori" instance=ExtResource("{sc.res(path)}")]',
@@ -420,7 +428,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			]
 			if cdef.get("name"):
 				lines.append(f'display_name = "{cdef["name"]}"')
-			items = contents.get(kind, [])
+			items = contents.get(kind, []) if first else []
 			if items:
 				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
 			sc.node("\n".join(lines))
