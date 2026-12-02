@@ -39,6 +39,10 @@ var killed_by: StringName = &""
 ## pochi secondi. Misurato in secondi reali passati dal corpo (BlockRules).
 var stamina: float = BlockRules.STAMINA_MAX
 var _stamina_rest := 0.0  # secondi prima che riprenda a tornare
+## Dipendenza da ogni sostanza (effetto -> 0..100) e ora dell'ultima dose (effetto -> ore
+## di gioco): le regole stanno in SubstanceRules (scheda 16).
+var dependence: Dictionary = {}
+var last_dose: Dictionary = {}
 var _last_update: float = -1.0
 
 
@@ -82,6 +86,11 @@ func update(now: float) -> void:
 		health = minf(100.0, health + REGEN_PER_HOUR * (now - from))
 	health = maxf(health, 0.0)
 	_last_update = now
+
+
+## Ore di gioco dell'ultimo aggiornamento (−1 = mai).
+func last_update() -> float:
+	return _last_update
 
 
 func is_dead() -> bool:
@@ -225,7 +234,8 @@ func revive(p_health: float = 50.0) -> void:
 func to_dict() -> Dictionary:
 	return {"health": health, "effects": effects.duplicate(true), "cause_of_death": cause_of_death,
 		"knocked_out_until": knocked_out_until, "knocked_out_by": knocked_out_by,
-		"dying_since": dying_since, "dying_by": dying_by, "killed_by": killed_by, "stamina": stamina}
+		"dying_since": dying_since, "dying_by": dying_by, "killed_by": killed_by, "stamina": stamina,
+		"dependence": dependence.duplicate(), "last_dose": last_dose.duplicate()}
 
 
 static func from_dict(d: Dictionary) -> AgentCondition:
@@ -240,4 +250,10 @@ static func from_dict(d: Dictionary) -> AgentCondition:
 	c.dying_by = StringName(d.get("dying_by", ""))
 	c.killed_by = StringName(d.get("killed_by", ""))
 	c.stamina = float(d.get("stamina", BlockRules.STAMINA_MAX))
+	var dep: Dictionary = d.get("dependence", {})
+	for k: Variant in dep:
+		c.dependence[StringName(k)] = float(dep[k])
+	var last: Dictionary = d.get("last_dose", {})
+	for k: Variant in last:
+		c.last_dose[StringName(k)] = float(last[k])
 	return c

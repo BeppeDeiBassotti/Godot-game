@@ -322,6 +322,10 @@ func horizontal_speed() -> float:
 
 
 func current_speed() -> float:
+	return _base_speed() * substance_speed()
+
+
+func _base_speed() -> float:
 	if is_crouching:
 		return crouch_speed
 	if _combat.blocking:
@@ -329,6 +333,14 @@ func current_speed() -> float:
 	if wants_sprint and _combat.may_sprint():
 		return sprint_speed
 	return walk_speed
+
+
+## Quanto le sostanze prese lo fanno andare più svelto o più piano (1 = sobrio):
+## cocaina ×2, metanfetamina ×3, canapa ×0,5, l'astinenza un po' meno (SubstanceRules, scheda 16).
+func substance_speed() -> float:
+	if agent == null or (agent.condition.effects.is_empty() and agent.condition.dependence.is_empty()):
+		return 1.0
+	return SubstanceRules.speed_factor(agent.condition, game_hour())
 
 
 ## Rumore che fa (0..1): servirà alla percezione degli NPC (milestone 3).

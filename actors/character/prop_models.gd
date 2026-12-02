@@ -31,6 +31,9 @@ const PIECES := {
 	&"forchetta": [{"socket": &"mano_principale", "model": DIR + "forchetta.glb", "pos": Vector3(0, 0.04, 0), "rot": Vector3(180, 0, 0)}],
 	&"panino": [{"socket": &"mano_principale", "model": DIR + "panino.glb", "pos": Vector3(0, 0, -0.02), "rot": Vector3(0, 0, 0)}],
 	&"bicchiere": [{"socket": &"mano_principale", "model": DIR + "bicchiere.glb", "pos": Vector3(0, 0.02, -0.03), "rot": Vector3(-90, 0, 0)}],
+	&"sigaretta": [{"socket": &"mano_principale", "model": DIR + "sigaretta.glb", "pos": Vector3(0, -0.06, -0.02), "rot": Vector3(0, 90, 0)}],
+	&"canna": [{"socket": &"mano_principale", "model": DIR + "canna.glb", "pos": Vector3(0, -0.06, -0.02), "rot": Vector3(0, 90, 0)}],
+	&"pipa": [{"socket": &"mano_principale", "model": DIR + "pipa.glb", "pos": Vector3(0, -0.04, -0.03), "rot": Vector3(180, 0, 0)}],
 	&"secchio": [{"socket": &"grembo", "model": OGGETTI + "secchio.glb", "pos": Vector3(0, -0.04, -0.4), "rot": Vector3(0, 0, 0)}],
 }
 

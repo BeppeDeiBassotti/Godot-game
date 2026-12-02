@@ -994,7 +994,7 @@ transform = Transform3D(-0.0349, 0, -0.9994, 0, 1.0000, 0, 0.9994, 0, -0.0349, 3
 container_id = &"comodino_ottavio"
 owner_id = &"ottavio"
 place_id = &"casa_ottavio"
-content_ids = Array[StringName]([&"foto_ginevra"])
+content_ids = Array[StringName]([&"foto_ginevra", &"pipa", &"trinciato", &"trinciato"])
 
 [node name="credenza_ottavio" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(-0.9994, 0, 0.0349, 0, 1.0000, 0, -0.0349, 0, -0.9994, 28.381, 0.000, 3.903)
@@ -1129,7 +1129,7 @@ transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 12.
 container_id = &"comodino_giulia"
 owner_id = &"giulia"
 place_id = &"casa_giulia"
-content_ids = Array[StringName]([&"taccuino_giulia", &"foto_nonno"])
+content_ids = Array[StringName]([&"taccuino_giulia", &"foto_nonno", &"sigaretta", &"sigaretta", &"sigaretta"])
 
 [node name="frigo_giulia" parent="Navigazione/Contenitori" instance=ExtResource("44_frigo")]
 transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 10.349, 0.000, -18.449)
@@ -1337,7 +1337,7 @@ transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -
 container_id = &"baule_ernesto"
 owner_id = &"ernesto"
 place_id = &"casa_ernesto"
-content_ids = Array[StringName]([&"rotolo_banconote", &"sega"])
+content_ids = Array[StringName]([&"rotolo_banconote", &"sega", &"grappa", &"grappa", &"grappa"])
 
 [node name="comodino_ernesto" parent="Navigazione/Contenitori" instance=ExtResource("43_comodino")]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -17.342, 2.800, 11.374)
@@ -1528,6 +1528,7 @@ transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, -4.
 container_id = &"credenza_caserma"
 owner_id = &""
 place_id = &"caserma"
+content_ids = Array[StringName]([&"cocaina", &"cocaina", &"metanfetamina"])
 
 [node name="credenza_caserma_2" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -6.051, 0.000, 31.663)
@@ -1815,6 +1816,7 @@ transform = Transform3D(-1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, -1.0000, -
 container_id = &"credenza_baita_margaro"
 owner_id = &""
 place_id = &"baita_margaro"
+content_ids = Array[StringName]([&"canna", &"canna", &"canna", &"cime_canapa"])
 
 [node name="stufa_baita_margaro" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -48.950, 0.000, -24.250)
