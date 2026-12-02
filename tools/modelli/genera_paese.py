@@ -65,7 +65,6 @@ LUOGHI_CASE = [
 	("negozio", "negozio", "dentro", ["spesa", "bottega"], 7.5, 19.5),  # la spesa si fa dalla Pina
 	("caserma", "caserma", "dentro", [], 0.0, 24.0),
 	("ambulatorio", "ambulatorio", "dentro", [], 0.0, 24.0),
-	("casa_maestra", "casa_maestra", "dentro", [], 0.0, 24.0),
 	("baita_margaro", "baita_margaro", "dentro", [], 0.0, 24.0),
 ]
 
@@ -85,6 +84,8 @@ CASE_NPC = [
 	("ottavio", "casa_ottavio"),
 	# chi abita sopra la sua bottega: la casa è un luogo a parte (casa_<id>), al lavello di sopra
 	("pina", "negozio"),
+	("aldo", "municipio"),  # il sindaco, sopra il comune (casa_aldo)
+	("chiara", "casa_maestra"),  # la maestra
 ]
 
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
@@ -250,12 +251,15 @@ SERRATURE = {
 	"casa_giulia": "casa_giulia", "casa_ottavio": "casa_ottavio", "casa_giocatore": "casa_giocatore",
 	"osteria": "osteria",  # la chiude Rosa quando se ne va (ShopRules); la chiave l'ha lei
 	"negozio": "negozio",  # la chiude la Pina; una chiave ce l'ha lei, l'altra Nino
+	"casa_maestra": "casa_maestra",
 }
 # Chi abita in ogni casa (proprietario degli oggetti nei contenitori).
 ABITANTI = {
 	"casa_ernesto": "ernesto", "casa_rosa": "rosa", "casa_don_livio": "don_livio",
 	"casa_giulia": "giulia", "casa_ottavio": "ottavio", "casa_giocatore": "player",
 	"negozio": "pina",  # la bottega e la casa di sopra sono della Pina
+	"municipio": "aldo",  # il comune (l'archivio) e l'appartamento di sopra: il sindaco
+	"casa_maestra": "chiara",
 }
 # Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
 PADRONI = {"osteria": "rosa"}
@@ -318,7 +322,17 @@ CONTENUTI = {
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
 			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino"],
 	},
-	"municipio": {}, "ambulatorio": {}, "casa_maestra": {},
+	"municipio": {
+		"frigo": ["formaggio", "pane"],
+		"credenza": ["vino", "pane"],
+		"comodino": ["rotolo_banconote"],
+	},
+	"casa_maestra": {
+		"frigo": ["latte", "mela", "pera"],
+		"credenza": ["pane", "chiave_casa_maestra"],
+		"comodino": ["mirtilli"],
+	},
+	"ambulatorio": {},
 	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
 	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
 	"baita_margaro": {"credenza": ["canna", "canna", "canna", "cime_canapa"]},

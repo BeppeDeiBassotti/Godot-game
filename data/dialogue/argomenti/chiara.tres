@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_c_scuola"]
+script = ExtResource("1_topic")
+id = &"c_scuola"
+question = "Come va la scuola?"
+about = &"municipio"
+answer_surface = "Benissimo! Due alunni, ma che alunni. La scuola più piccola della provincia, credo."
+answer_half = "Nino non sta fermo un minuto e Michele non dice una parola. Insieme fanno un alunno normale."
+min_rapport_half = 15.0
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_c_michele"]
+script = ExtResource("1_topic")
+id = &"c_michele"
+question = "E Michele, a scuola?"
+about = &"michele"
+answer_surface = "Bravissimo in matematica. Un po' silenzioso, ma il silenzio non è un difetto."
+answer_half = "Nei temi scrive sempre del bosco di notte. Il tema era 'le mie vacanze'. Ho chiesto a Ines, mi ha detto che è fantasia."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"michele_temi_bosco"])
+
+[sub_resource type="Resource" id="Resource_c_nino"]
+script = ExtResource("1_topic")
+id = &"c_nino"
+question = "E Nino?"
+about = &"nino"
+answer_surface = "Un terremoto. Simpatico, però. Ha la parlantina della mamma."
+answer_half = "Nel tema sul papà ha disegnato un uomo col grembiule dell'osteria. Gli ho chiesto chi era. Ha detto 'uno a caso'."
+min_rapport_half = 35.0
+teaches_half = Array[StringName]([&"nino_disegno_grembiule"])
+
+[sub_resource type="Resource" id="Resource_c_poeti"]
+script = ExtResource("1_topic")
+id = &"c_poeti"
+question = "<<Le|Ti>> piace la poesia?"
+answer_surface = "'Sempre caro mi fu quest'ermo colle'. Ecco, quassù l'ermo colle c'è davvero. Anche troppo."
+answer_half = "Scrivo anch'io. Poesie brutte, sul paese. Una fa: 'Pianvecchio, nebbia e fontana, la posta arriva una volta a settimana'. Vede? Brutte."
+min_rapport_half = 20.0
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_c_futuro"]
+script = ExtResource("1_topic")
+id = &"c_futuro"
+question = "<<Pensa|Pensi>> di restare, a Pianvecchio?"
+secret_id = &"trasferimento"
+sensitivity = 6.0
+answer_surface = "Chi lo sa. Dove c'è una scuola, c'è una maestra."
+answer_half = "Ogni settimana guardo la posta. Ogni settimana niente."
+min_rapport_half = 25.0
+answer_truth = "Ho chiesto il trasferimento a Torino, due anni fa. La lettera dovrebbe arrivare con la corriera e passare dalla Rosa. A volte penso che la Rosa la legga prima di me. A volte penso che spero non arrivi."
+min_rapport_truth = 50.0
+teaches_truth = Array[StringName]([&"chiara_trasferimento"])
+lie = "Restare? Ma certo! Dove lo trovo un posto così bello?"
+lie_teaches = Array[StringName]([&"chiara_dice_resta"])
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_c_scuola"), SubResource("Resource_c_michele"), SubResource("Resource_c_nino"), SubResource("Resource_c_poeti"), SubResource("Resource_c_futuro")])

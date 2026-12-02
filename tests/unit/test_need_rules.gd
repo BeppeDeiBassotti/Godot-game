@@ -134,7 +134,7 @@ func test_villager_goes_to_the_toilet_when_it_presses() -> void:
 
 
 func test_villagers_have_the_toilet() -> void:
-	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino"]:
+	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara"]:
 		var d: NpcDefinition = load("res://data/npcs/%s.tres" % id)
 		assert_true(d.needs.any(func(n: Need) -> bool: return n.id == NeedRules.BLADDER), "%s ha il bisogno del bagno" % id)
 		assert_true(d.actions.any(func(a: NpcAction) -> bool: return a.id == &"gabinetto"), "%s sa dove andare" % id)
