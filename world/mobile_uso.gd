@@ -72,6 +72,7 @@ func interact(by: Node) -> void:
 	if by.has_method("lock_controls"):
 		by.lock_controls(LOCK, true)
 	_show_screen(a)
+	Audio.play_ui(SoundRules.fixture_sound(a.id), -6.0)
 
 
 func _process(delta: float) -> void:
@@ -107,6 +108,8 @@ func _stop() -> void:
 	if is_instance_valid(_user):
 		if _user.has_method("lock_controls"):
 			_user.lock_controls(LOCK, false)
+		if a != null:
+			Audio.play_ui(SoundRules.fixture_end_sound(a.id, display_name), -6.0)
 		if a != null and a.id == &"dormire":
 			_toast(_user, "Ti svegli. Sono le %s." % GameClock.time.formatted())
 	_user = null

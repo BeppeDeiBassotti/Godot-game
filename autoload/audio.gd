@@ -53,9 +53,11 @@ var _rng := RandomNumberGenerator.new()
 var _ambience: Dictionary = {}        # StringName -> AudioStreamPlayer
 var _walkers: Dictionary = {}         # Character -> metri percorsi dall'ultimo passo
 var _last_pos: Dictionary = {}        # Character -> Vector3
+var _purse_watched_at := 0
 var _bell_left := 0
 var _bell_timer := 0.0
 var _warned: Dictionary = {}
+var _activity_timers: Dictionary = {}  # Character -> secondi al prossimo suono dell'attività
 var _loops: Array[AudioStreamPlayer3D] = []  # suoni continui attaccati ai nodi
 ## Volumi scelti dal giocatore (generale, ambiente, effetti, campane), salvati su file.
 var settings := AudioSettings.new()
@@ -208,6 +210,7 @@ func play_ui(id: StringName, volume_db := 0.0) -> void:
 	p.stream = stream
 	p.volume_db = volume_db
 	p.bus = BUS_EFFECTS
+	p.process_mode = Node.PROCESS_MODE_ALWAYS  # anche a gioco fermo (menu di pausa)
 	p.finished.connect(p.queue_free)
 	add_child(p)
 	p.play()
@@ -258,6 +261,8 @@ func _load_sounds() -> void:
 
 
 func _stream(id: StringName) -> AudioStream:
+	if id == &"":
+		return null  # "nessun suono" detto apposta (SoundRules)
 	var list: Array = _sounds.get(id, [])
 	if list.is_empty():
 		if not _warned.has(id):
@@ -294,6 +299,7 @@ func _watch_character(c: Character) -> void:
 	_walkers[c] = 0.0
 	c.tree_exiting.connect(func() -> void:
 		_walkers.erase(c)
+		_activity_timers.erase(c)
 		_last_pos.erase(c))
 	c.jumped.connect(func() -> void: play_at(&"salto", c.global_position, -6.0, 15.0))
 	var watched_at := Time.get_ticks_msec()
@@ -303,6 +309,37 @@ func _watch_character(c: Character) -> void:
 			play_at(&"atterraggio", c.global_position, -4.0, 20.0))
 	c.picked_up.connect(func(_i: ItemInstance) -> void: play_at(&"raccogli", c.global_position, -4.0, 10.0))
 	c.dropped.connect(func(_i: ItemInstance) -> void: play_at(&"posa", c.global_position, -4.0, 12.0))
+	_watch_purse.call_deferred(c)
+
+
+## I soldi del giocatore che cambiano tintinnano (l'agente c'è solo dopo il _ready del corpo).
+func _watch_purse(c: Character) -> void:
+	if not is_instance_valid(c) or c.agent == null or c.agent.id != AgentState.PLAYER_ID:
+		return
+	if c.agent.money_changed.is_connected(_on_money_changed):
+		return
+	_purse_watched_at = Time.get_ticks_msec()
+	c.agent.money_changed.connect(_on_money_changed)
+
+
+func _on_money_changed(_amount: int) -> void:
+	# non all'avvio o dopo un caricamento, quando la tasca si riempie da sola
+	if Time.get_ticks_msec() - _purse_watched_at > 1500:
+		play_ui(&"monete", -6.0)
+
+
+## Chi fa un'attività rumorosa (spacca la legna, zappa, munge, russa) si sente da vicino.
+func _update_activities(delta: float) -> void:
+	for c: Character in _walkers.keys():
+		var cfg := SoundRules.activity_sound(c.activity)
+		if cfg.is_empty() or c.horizontal_speed() > 0.3:
+			_activity_timers.erase(c)
+			continue
+		var left := float(_activity_timers.get(c, float(cfg[1]) * 0.5)) - delta
+		if left <= 0.0:
+			play_at(cfg[0], c.global_position + Vector3.UP, cfg[2], cfg[3], 0.1)
+			left = float(cfg[1])
+		_activity_timers[c] = left
 
 
 func _watch_hands(hands: Node) -> void:
@@ -322,7 +359,10 @@ func _watch_hands(hands: Node) -> void:
 	if hands.has_signal(&"thrown"):
 		hands.connect(&"thrown", func(_id: StringName) -> void: play_ui(&"granata_lancio", -4.0))
 	if hands.has_signal(&"item_used"):
-		hands.connect(&"item_used", func(_id: StringName) -> void: play_ui(&"mangia", -4.0))
+		hands.connect(&"item_used", func(id: StringName) -> void:
+			var path := "res://data/items/%s.tres" % id
+			var def := load(path) as ItemDefinition if ResourceLoader.exists(path) else null
+			play_ui(SoundRules.use_sound(def.tags if def != null else []), -4.0))
 	if hands.has_signal(&"target_hit"):
 		hands.connect(&"target_hit", func(target: Node, _dmg: float, _id: StringName) -> void:
 			if target is Node3D:
@@ -345,6 +385,7 @@ func _on_hour_changed(_day: int, hour: int) -> void:
 
 func _process(delta: float) -> void:
 	_update_ambience(delta)
+	_update_activities(delta)
 	if _bell_left > 0:
 		_bell_timer -= delta
 		if _bell_timer <= 0.0:

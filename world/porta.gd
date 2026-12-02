@@ -120,7 +120,7 @@ func knock(by: Node) -> void:
 		_say("È già aperta.")
 		return
 	var host := house_owner()
-	Audio.play_at(&"porta_bloccata", _handle_position(), 0.0, 25.0)
+	Audio.play_at(&"bussa", _handle_position(), 0.0, 25.0)
 	_say("Toc toc toc...")
 	if host == &"" or not (by is Character) or (by as Character).character_id == host:
 		return

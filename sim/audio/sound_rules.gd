@@ -26,9 +26,55 @@ const NAME_HINTS := {
 	"terreno": &"erba",
 }
 
+## Attività che si sentono da vicino: animazione -> [suono, ogni quanti secondi, dB, metri].
+## Un'attività nuova che fa rumore è una riga qui (e il suo suono in tools/audio/genera_suoni.py).
+const ACTIVITY_SOUNDS := {
+	&"spaccare_legna": [&"spacca_legna", 1.7, -3.0, 45.0],
+	&"zappare": [&"zappa", 1.5, -8.0, 25.0],
+	&"orto": [&"zappa", 2.4, -12.0, 18.0],
+	&"intagliare": [&"intaglio", 1.2, -12.0, 12.0],
+	&"bere": [&"bevi", 2.2, -12.0, 10.0],
+	&"bere_seduto": [&"bevi", 5.0, -14.0, 10.0],
+	&"lavarsi": [&"acqua", 1.8, -10.0, 12.0],
+	&"mangiare": [&"mangia", 2.4, -14.0, 9.0],
+	&"mangiare_seduto": [&"mangia", 3.0, -14.0, 9.0],
+	&"cucinare": [&"pentola", 2.6, -12.0, 14.0],
+	&"mungere": [&"mungi", 0.9, -12.0, 10.0],
+	&"giocare_carte": [&"carta", 2.8, -12.0, 10.0],
+	&"dormire": [&"russa", 4.5, -16.0, 7.0],
+}
+
+## Quello che il giocatore fa a un mobile (id dell'attività -> suono all'inizio).
+const FIXTURE_SOUNDS := {
+	&"bere": &"bevi",
+	&"sciacquarsi": &"acqua",
+}
+
 ## La campana suona le ore dalle 7 alle 21 (di notte il paese dorme).
 const BELL_FIRST_HOUR := 7
 const BELL_LAST_HOUR := 21
+
+
+## Il suono di chi fa `animation` sul posto: [suono, periodo, dB, metri], o [] se è silenziosa.
+static func activity_sound(animation: StringName) -> Array:
+	return ACTIVITY_SOUNDS.get(animation, [])
+
+
+## Il suono quando il giocatore comincia `activity_id` a un mobile (&"" = niente).
+static func fixture_sound(activity_id: StringName) -> StringName:
+	return FIXTURE_SOUNDS.get(activity_id, &"")
+
+
+## Il suono quando smette: lo sciacquone, ma solo dove c'è l'acqua (non nelle latrine).
+static func fixture_end_sound(activity_id: StringName, fixture_name: String) -> StringName:
+	if activity_id == &"gabinetto" and fixture_name.to_lower().contains("gabinetto"):
+		return &"sciacquone"
+	return &""
+
+
+## Il suono di un oggetto usato dalle mani: quello che si beve fa "glu", il resto si mastica.
+static func use_sound(tags: Array) -> StringName:
+	return &"bevi" if tags.has(&"bevanda") else &"mangia"
 
 
 ## Quanti rintocchi alle ore `hour` (0..23): 0 = silenzio.

@@ -97,6 +97,7 @@ func open() -> void:
 	if character.has_method("controls_locked") and character.controls_locked():
 		return
 	is_open = true
+	Audio.play_ui(&"ui_apri", -8.0)
 	_ui.root.visible = true
 	_ui.window.visible = true
 	if not character.inventory.changed.is_connected(_refresh):
@@ -125,6 +126,8 @@ func open_container(inventory: Inventory, title: String, take_hook: Callable = C
 
 
 func close() -> void:
+	if is_open:
+		Audio.play_ui(&"ui_chiudi", -8.0)
 	is_open = false
 	_ui.root.visible = false
 	_ui.menu.hide()

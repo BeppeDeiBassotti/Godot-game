@@ -25,6 +25,9 @@ var _label: Label3D
 var _label_time := 0.0
 
 
+var _crackle: AudioStreamPlayer3D
+
+
 func _ready() -> void:
 	add_to_group(&"stufe")
 	_light = OmniLight3D.new()
@@ -96,6 +99,11 @@ func _update_fire() -> void:
 	if _light.visible != lit:
 		_light.visible = lit
 		_glow.visible = lit
+	if lit and _crackle == null:
+		_crackle = Audio.attach_loop(self, &"fuoco", -10.0, 12.0)
+	elif not lit and _crackle != null:
+		_crackle.queue_free()
+		_crackle = null
 	if lit:
 		_light.light_energy = 1.1 + 0.15 * sin(Time.get_ticks_msec() * 0.013)
 
