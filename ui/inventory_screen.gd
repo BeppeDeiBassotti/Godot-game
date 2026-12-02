@@ -32,6 +32,9 @@ var _ui: InventoryLayout
 var _status_left := 0.0
 ## Presa speciale per le tasche degli NPC (vedi open_container()).
 var _take_hook: Callable = Callable()
+## Tasche di qualcuno: di chi sono i soldi e chi li prende (Player._take_money).
+var _money_agent: AgentState
+var _money_hook: Callable = Callable()
 ## Contenitore aperto (comodino, baule...) o null.
 var _container: Inventory
 var _container_title := ""
@@ -55,6 +58,7 @@ func _ready() -> void:
 		_hook(cell)
 	_ui.menu.id_pressed.connect(_on_menu)
 	_ui.inspector.closed.connect(func() -> void: _ui.window.visible = true)
+	_ui.container_money.pressed.connect(_take_money)
 	ItemIcons.shared(get_tree()).icon_ready.connect(func(_id: StringName) -> void: _refresh())
 
 
@@ -112,12 +116,14 @@ func open() -> void:
 ## `take_hook` (facoltativo) sostituisce la presa normale: riceve l'oggetto e
 ## restituisce un messaggio ("" = fatto). Lo usano le tasche degli NPC (furto),
 ## dove non si può neanche mettere dentro niente.
-func open_container(inventory: Inventory, title: String, take_hook: Callable = Callable()) -> void:
+func open_container(inventory: Inventory, title: String, take_hook: Callable = Callable(), money_agent: AgentState = null, money_hook: Callable = Callable()) -> void:
 	if is_open:
 		close()
 	_container = inventory
 	_container_title = title
 	_take_hook = take_hook
+	_money_agent = money_agent
+	_money_hook = money_hook
 	if not _container.changed.is_connected(_refresh):
 		_container.changed.connect(_refresh)
 	open()
@@ -143,6 +149,8 @@ func _forget_container() -> void:
 		_container.changed.disconnect(_refresh)
 	_container = null
 	_take_hook = Callable()
+	_money_agent = null
+	_money_hook = Callable()
 
 
 # --- Aggiornamento ------------------------------------------------------------
@@ -193,6 +201,9 @@ func _refresh_container() -> void:
 	if _container == null:
 		return
 	_ui.container_title.text = _container_title
+	_ui.container_money.visible = _money_hook.is_valid() and _money_agent != null and _money_agent.money > 0
+	if _ui.container_money.visible:
+		_ui.container_money.text = "Prendi i soldi (%s)" % Money.text(_money_agent.money)
 	_ui.container_owner.text = "%d / %d" % [_container.items.size(), _container.max_slots]
 	var foreign := false
 	for i in maxi(_container.max_slots, _container.items.size()):
@@ -230,6 +241,17 @@ func _hook(cell: ItemCell) -> void:
 func _ammo(item: ItemInstance) -> String:
 	var hands := get_tree().get_first_node_in_group(&"mani")
 	return hands.call(&"ammo_text", item) if hands != null and item != null else ""
+
+
+## "Prendi i soldi": decide il giocatore (Player._take_money, TheftRules).
+func _take_money() -> void:
+	if not _money_hook.is_valid():
+		return
+	var msg: String = _money_hook.call()
+	if msg != "":
+		_show_status(msg)
+	if is_open:
+		_refresh()
 
 
 func _show_status(text: String) -> void:

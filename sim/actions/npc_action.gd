@@ -74,6 +74,8 @@ func is_available(mind: NpcMind, ctx: WorldContext) -> bool:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null and home.pantry <= 0:
 			return false  # dispensa vuota: prima bisogna fare la spesa
+	if not Livelihood.affordable(self, mind):
+		return false  # costa e non ha i soldi (il cibo invece si prende lo stesso)
 	return true
 
 
@@ -127,6 +129,7 @@ static func _can_enter(mind: NpcMind, ctx: WorldContext, place: StringName) -> b
 
 ## Chiamata una volta, al primo tick in cui l'NPC è sul posto.
 func start(mind: NpcMind, ctx: WorldContext) -> void:
+	Livelihood.settle(self, mind, ctx)  # quello che costa e quello che rende (listino)
 	if uses_pantry or restocks_pantry > 0:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null:

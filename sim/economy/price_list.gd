@@ -19,3 +19,13 @@ const PATH := "res://data/economia/prezzi.tres"
 @export var purses: Dictionary = {}
 ## Euro in tasca al giocatore all'inizio.
 @export var player_purse: int = 25
+
+@export_group("Mestieri")
+## id dell'azione -> quanto costa a chi la fa (il pranzo all'osteria, la spesa).
+@export var action_costs: Dictionary = {}
+## id dell'azione -> chi incassa (&"rosa" per l'osteria). Se manca, i soldi escono
+## dal paese (la spesa giù a valle).
+# TODO(milestone 0.7): la spesa va alla bottega quando arriva chi la tiene.
+@export var action_payees: Dictionary = {}
+## id dell'abitante -> {id dell'azione -> euro guadagnati ogni volta che la fa}.
+@export var wages: Dictionary = {}

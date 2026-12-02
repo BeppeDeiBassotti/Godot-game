@@ -33,7 +33,7 @@ func _mind(id: String, cash := 50) -> NpcMind:
 	m.agenda.entries.clear()
 	for need_id: StringName in m.agent.needs:
 		(m.agent.needs[need_id] as Need).value = 80.0
-	Money.pay(null, m.agent, cash)
+	m.agent.money = cash  # i soldi del listino non contano: ogni prova sa quanti ne ha
 	ctx.npc_places[m.npc_id] = &"piazzetta"
 	return m
 

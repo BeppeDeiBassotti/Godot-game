@@ -18,6 +18,7 @@ func _simulate(days: int, rng_seed := 3) -> Dictionary:
 	for id in IDS:
 		var mind := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
 		minds[id] = mind
+		ctx.agents[mind.npc_id] = mind.agent  # i soldi passano davvero (Livelihood)
 		ctx.households[mind.household.house_id] = mind.household
 	var places := {}
 	var talks := [0]
@@ -104,6 +105,19 @@ func test_people_meet_and_needs_hold() -> void:
 		assert_true(mind.satisfaction > 30.0, "%s è ragionevolmente contento: %.0f" % [id, mind.satisfaction])
 		for n: Need in mind.needs.values():
 			assert_true(n.value > 5.0, "%s: %s non crolla (%.0f)" % [id, n.id, n.value])
+
+
+func test_money_goes_round_in_a_week() -> void:
+	var r := _simulate(7)
+	var start := {}
+	for id in IDS:
+		start[id] = Prices.starting_purse(id)
+	var rosa: NpcMind = r.minds[&"rosa"]
+	assert_true(rosa.agent.money > int(start[&"rosa"]), "l'osteria incassa: %d" % rosa.agent.money)
+	for id in IDS:
+		var mind: NpcMind = r.minds[id]
+		print("  soldi dopo una settimana: %s %d (partito con %d)" % [id, mind.agent.money, start[id]])
+		assert_true(mind.agent.money > 0, "%s non resta al verde in una settimana: %d" % [id, mind.agent.money])
 
 
 func test_agenda_is_mostly_respected() -> void:

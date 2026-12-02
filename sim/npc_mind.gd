@@ -163,6 +163,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	mind.age = def.age
 	mind.home_place = def.home_place
 	mind.agent = AgentState.create(def.id)
+	Money.give_start(mind.agent)  # i soldi di partenza del listino
 	mind.personality = def.personality.living_copy() if def.personality else Personality.new()
 	mind.drift = CharacterDrift.create(mind.personality)
 	for n in def.needs:
