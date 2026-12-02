@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- **Il Lungo**: di notte, nel bosco fitto lontano dal paese, qualcosa ti segue. Alto quasi tre metri, curvo, con un teschio da cervo e una pelle non sua sulle spalle; due occhi chiari tra gli alberi. Ricompare alle tue spalle, si avvicina quando non guardi, sparisce se lo fissi o gli vai incontro, a volte chiama con la voce di qualcuno che conosci e una volta per notte te lo trovi davanti. Non attacca. In paese, se l'hai visto, te lo leggono in faccia, e la sera ti avvertono di non andare per boschi. Si vede in F3 e si salva (PR #NUM).
+
 ### Dialoghi
 - **Il tuo nome lo scegli tu, a ognuno**: dopo la presentazione l'abitante ti chiede come ti chiami, scrivi il nome che vuoi (o non lo dici) e da lì ti chiama così, nel dialogo e quando gli passi vicino. Puoi dare a ognuno un nome diverso, ma il paese chiacchiera: chi si ritrova con due nomi se ne accorge, si insospettisce, lo racconta in giro ("Luigi? A me ha detto Marco!") e la volta dopo te ne chiede conto. Confermare, ammettere, "è un soprannome" o "non sono affari tuoi" hanno ognuno il suo seguito, e chi non ti crede parla di te come di "quello che si fa chiamare Marco". Si vede in F3 e nel taccuino, e si salva (PR #135).
 

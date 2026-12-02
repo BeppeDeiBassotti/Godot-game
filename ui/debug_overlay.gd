@@ -73,6 +73,9 @@ func _full(lines: PackedStringArray) -> void:
 		lines.append("Il tuo inventario: %s" % player.inventory.summary())
 	if player != null:
 		_nature(lines, player)
+	var lungo := get_tree().get_first_node_in_group(&"lungo") as Stalker
+	lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
+		(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
 	var bodies: Dictionary = {}  # npc_id -> Character
 	for node in get_tree().get_nodes_in_group(&"npc"):
 		var c := node as Character

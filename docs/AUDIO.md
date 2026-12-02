@@ -3,7 +3,7 @@
 Audio semplice e **in stile cartoon**, come la grafica low poly (scelta dell'utente, 01/12/2026: suoni credibili ma puliti, non realistici). I suoni vengono da due fonti e li fa suonare un piccolo autoload guidato dagli eventi:
 
 - **registrazioni CC0** (`.ogg`): passi, porte, oggetti, botte, fendenti e parate, da pacchetti di Kenney e dal SFX Kit di Wyzowl. Pubblico dominio: si possono tenere nel repository senza obblighi; i crediti sono comunque in `docs/CREDITI_AUDIO.md`;
-- **suoni generati da codice** (`.wav`): ambiente, campana, animali, armi da fuoco, esplosioni, zombie, mangiare.
+- **suoni generati da codice** (`.wav`): ambiente, campana, animali, armi da fuoco, esplosioni, zombie, il Lungo (`lungo_ramo`, `lungo_respiro`, `lungo_stridio`, `lungo_sussurro`), mangiare.
 
 ## Dove sta cosa
 
