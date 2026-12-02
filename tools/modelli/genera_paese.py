@@ -138,10 +138,12 @@ class Scene:
 	def instance(self, name: str, parent: str, path: str, transform: str) -> None:
 		self.node(f'[node name="{name}" parent="{parent}" instance=ExtResource("{self.res(path)}")]\ntransform = {transform}')
 
-	def label(self, name: str, parent: str, transform: str, text: str, size: int = 64, pixel: float = 0.004, color: str = "Color(0.1, 0.1, 0.12, 1)") -> None:
+	def label(self, name: str, parent: str, transform: str, text: str, size: int = 64, pixel: float = 0.004, color: str = "Color(0.1, 0.1, 0.12, 1)", one_side: bool = False) -> None:
+		"""Una scritta 3D. `one_side` = si legge solo da davanti (i cartelli: da dietro niente scritta a specchio)."""
+		extra = "\ndouble_sided = false" if one_side else ""
 		self.node(
 			f'[node name="{name}" type="Label3D" parent="{parent}"]\ntransform = {transform}\n'
-			f'pixel_size = {pixel}\nmodulate = {color}\nfont_size = {size}\noutline_size = 0\ntext = "{text}"'
+			f'pixel_size = {pixel}\nmodulate = {color}\nfont_size = {size}\noutline_size = 0{extra}\ntext = "{text}"'
 		)
 
 	def place(self, place_id: str, x: float, y: float, z: float, tags: list[str], open_h: float = 0.0, close_h: float = 24.0, owner: str = "") -> None:
@@ -559,10 +561,12 @@ def main() -> None:
 		x, z = polar(r, deg)
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
 	# cartelli sulle due strade
+	# la parte bianca dentro il bordo è larga 1,4 m: la scritta resta sotto 1,25 m
+	# (pixel_size piccolo) e sta davanti alla tavola, con i pali dietro
 	put("cartello", "CartelloPaese", 3.4, 48.0, 0.0)
-	sc.label("NomePaese", f"{nav}/Arredo/CartelloPaese", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "PIANVECCHIO")
+	sc.label("NomePaese", f"{nav}/Arredo/CartelloPaese", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)", "PIANVECCHIO", 64, 0.0028, one_side=True)
 	put("cartello", "CartelloUscita", -3.4, -45.0, math.pi)
-	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.045)", "Miniera  ·  Passo", 48)
+	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)", "Miniera  ·  Passo", 56, 0.0024, one_side=True)
 	# fermata della corriera, rivolta verso la strada
 	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)  # stesso angolo della postazione "posta"
 	# miniera in cima ai tornanti, con l'ingresso verso chi sale
