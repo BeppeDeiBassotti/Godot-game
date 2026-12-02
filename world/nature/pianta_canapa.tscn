@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/modelli/attivita/pianta_canapa.glb" id="1_mod"]
+[ext_resource type="Script" path="res://world/items/item_spawner.gd" id="2_spawner"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/cime_canapa.tscn" id="3_cime"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_vaso"]
+height = 0.29
+radius = 0.2
+
+[node name="PiantaCanapa" type="StaticBody3D"]
+
+[node name="Modello" parent="." instance=ExtResource("1_mod")]
+
+[node name="Vaso" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.145, 0)
+shape = SubResource("CylinderShape3D_vaso")
+
+[node name="Cime" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+script = ExtResource("2_spawner")
+item_scene = ExtResource("3_cime")
+count = 2
+radius = 0.18
+respawn_hours = 24.0

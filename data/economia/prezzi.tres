@@ -33,7 +33,15 @@ by_item = {
 &"tartufo_bianco": 60,
 &"vino": 8,
 &"zaino": 30,
-&"zanna_di_cinghiale": 12
+&"zanna_di_cinghiale": 12,
+&"grappa": 6,
+&"sigaretta": 1,
+&"trinciato": 4,
+&"pipa": 10,
+&"canna": 5,
+&"cime_canapa": 4,
+&"cocaina": 60,
+&"metanfetamina": 40
 }
 by_tag = {
 &"arma_bianca": 25,

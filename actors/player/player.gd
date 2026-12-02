@@ -112,6 +112,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		# mirando (campo visivo stretto) la vista gira più piano: il mirino resta fermo
 		var sens := feel.mouse_sensitivity * (camera.fov / maxf(feel.fov, 1.0) if aim_fov > 0.0 else 1.0)
+		# troppa grappa: la visuale va al contrario (SubstanceRules.inverts_look, scheda 16)
+		if agent != null and not agent.condition.effects.is_empty() and SubstanceRules.inverts_look(agent.condition, game_hour()):
+			sens = -sens
 		rotate_y(-event.relative.x * sens)
 		head.rotate_x(-event.relative.y * sens)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))

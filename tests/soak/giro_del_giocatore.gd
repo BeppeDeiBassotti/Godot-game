@@ -24,7 +24,10 @@ const KITS := [
 	[&"coltello", &"porcino", &"legna", &"patata", &"mela"],
 	[&"diario_parroco", &"taccuino_giulia", &"foto_squadra_1974"],
 	[&"fucile", &"granata", &"castagna", &"genziana", &"cipolla", &"cavolo"],
+	[&"canna", &"grappa", &"sigaretta", &"pipa", &"trinciato", &"cocaina"],
 ]
+## Conciato in modi diversi a ogni giro (scheda 16): sobrio, ubriaco, fatto, strafatto.
+const HIGHS: Array[StringName] = [&"", &"grappa", &"canna", &"metanfetamina", &"cocaina"]
 
 var rounds := 6
 var steps := 40
@@ -142,6 +145,10 @@ func _talk_round(r: int, at_door: bool) -> void:
 	_dress(player, KITS[r % KITS.size()])
 	var agent: AgentState = player.get(&"agent")
 	agent.money = 5 + 40 * (r % 3)
+	agent.condition.effects.clear()
+	var high := HIGHS[r % HIGHS.size()]
+	for i in (2 if high == &"grappa" else 1):
+		SubstanceRules.take(agent.condition, high, root.get_node(^"GameClock").time.total_hours)
 	_seed(world, r)
 	for npc in _npcs():
 		var mind: NpcMind = npc.get(&"mind")

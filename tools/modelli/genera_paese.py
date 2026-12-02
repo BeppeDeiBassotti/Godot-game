@@ -251,7 +251,8 @@ CONTENUTI = {
 		"frigo": ["patata", "patata", "cipolla", "cavolo"],
 		"credenza": ["coltello", "lettera_ines", "chiave_casa_ernesto"],
 		"comodino": ["foto_squadra_1974", "chiave_cantina_ernesto"],
-		"baule": ["rotolo_banconote", "sega"],
+		# la grappa clandestina di Ernesto, nascosta (scheda 16)
+		"baule": ["rotolo_banconote", "sega", "grappa", "grappa", "grappa"],
 	},
 	"casa_rosa": {
 		"frigo": ["pomodoro", "uva", "mela", "mela"],
@@ -268,12 +269,12 @@ CONTENUTI = {
 	"casa_giulia": {
 		"frigo": ["pomodoro", "mela", "pera"],
 		"credenza": ["lettera_licenziamento", "chiave_casa_giulia"],
-		"comodino": ["taccuino_giulia", "foto_nonno"],
+		"comodino": ["taccuino_giulia", "foto_nonno", "sigaretta", "sigaretta", "sigaretta"],
 		"baule": ["cacciavite"],
 	},
 	"casa_ottavio": {
 		"credenza": ["formaggio", "formaggio", "latte", "latte", "pane", "patata", "salame"],
-		"comodino": ["foto_ginevra"],
+		"comodino": ["foto_ginevra", "pipa", "trinciato", "trinciato"],
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
@@ -281,7 +282,10 @@ CONTENUTI = {
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
-	"municipio": {}, "negozio": {}, "caserma": {}, "ambulatorio": {}, "casa_maestra": {}, "baita_margaro": {},
+	"municipio": {}, "negozio": {}, "ambulatorio": {}, "casa_maestra": {},
+	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
+	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
+	"baita_margaro": {"credenza": ["canna", "canna", "canna", "cime_canapa"]},
 	"osteria": {
 		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
 	},

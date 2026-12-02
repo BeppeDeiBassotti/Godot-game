@@ -294,6 +294,13 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, TABLE), _pose(0.9, TABLE, {J_SH_R: Vector3(42, 0, -14), J_EL_R: Vector3(128, 0, 0), J_HEAD: Vector3(-15, 0, 0)}),
 		_pose(1.5, TABLE, {J_SH_R: Vector3(42, 0, -14), J_EL_R: Vector3(128, 0, 0), J_HEAD: Vector3(-18, 0, 0)}),
 		_pose(2.2, TABLE), _pose(3.0, TABLE, {J_HEAD: Vector3(0, 12, 0)})]},
+	# fumare in piedi: la mano alla bocca, una boccata, il fumo verso l'alto (scheda 16)
+	&"fumare": {"length": 3.2, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_SH_R: Vector3(18, 0, -10), J_EL_R: Vector3(75, 0, 0)}),
+		_pose(0.9, ARMS_REST, {J_SH_R: Vector3(42, 0, -16), J_EL_R: Vector3(132, 0, 0)}),
+		_pose(1.5, ARMS_REST, {J_SH_R: Vector3(42, 0, -16), J_EL_R: Vector3(132, 0, 0), J_HEAD: Vector3(3, 0, 0)}),
+		_pose(2.2, ARMS_REST, {J_SH_R: Vector3(18, 0, -10), J_EL_R: Vector3(75, 0, 0), J_HEAD: Vector3(-16, 0, 0)}),
+		_pose(3.2, ARMS_REST, {J_SH_R: Vector3(18, 0, -10), J_EL_R: Vector3(75, 0, 0)})]},
 	&"salutare": {"length": 0.8, "loop": true, "keys": [
 		_pose(0.0, ARMS_REST, {J_HEAD: Vector3(-3, 0, 0), J_SH_R: Vector3(140, 0, 15), J_EL_R: Vector3(35, 0, 0)}),
 		_pose(0.4, ARMS_REST, {J_HEAD: Vector3(-3, 0, 0), J_SH_R: Vector3(140, 0, 38), J_EL_R: Vector3(20, 0, 0)}),

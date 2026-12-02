@@ -109,7 +109,7 @@ Restano quattro PR. Economia e salvataggi sono già riallineate a `main`; minier
 
 ### Numeri delle schede
 
-1–12 in `main`. **13** economia (#108). **14** nuovi abitanti (#112). **15** prenotata per la legge (carabiniere e cella, 0.7). Prossimo libero: **16**.
+1–12 in `main`. **13** economia (#108). **14** nuovi abitanti (#112). **15** prenotata per la legge (carabiniere e cella, 0.7). **16** sostanze (alcol, tabacco, droghe). Prossimo libero: **17**.
 
 ## 5. Cosa resta delle prime schede
 
