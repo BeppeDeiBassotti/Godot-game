@@ -178,7 +178,9 @@ static func _cause_text(cond: AgentCondition) -> String:
 		if ZombieData.is_zombie_id(cond.killed_by):
 			return "Ti hanno sbranato."
 		var mind: NpcMind = WorldState.minds.get(cond.killed_by)
-		return "Ti ha ucciso %s." % (mind.display_name if mind != null else "qualcuno")
+		if mind == null or not Acquaintance.knows_name(WorldState.player_knowledge, mind.npc_id):
+			return "Ti ha ucciso uno sconosciuto."
+		return "Ti ha ucciso %s." % mind.display_name
 	if SubstanceRules.is_substance(cond.cause_of_death):
 		var def := ItemDefinition.find(cond.cause_of_death)
 		return "Troppa roba (%s)." % (def.display_name.to_lower() if def != null else String(cond.cause_of_death))

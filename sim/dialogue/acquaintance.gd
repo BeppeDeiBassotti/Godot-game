@@ -9,7 +9,7 @@ extends RefCounted
 ## sezione 2i.
 
 ## Come si legge chi non si è ancora presentato.
-const STRANGER := "Sconosciuto"
+const STRANGER := "???"
 ## Situazioni di frasario (facoltative) con la battuta di ripiego.
 const LINES := {
 	&"presentazione": "Non ci conosciamo, mi pare. Io sono {nome}.",
@@ -72,7 +72,12 @@ static func names_a_stranger(s: DialogueSession, text: String) -> bool:
 ## Il nome da mostrare sopra un corpo o in una finestra: quello vero solo se si è
 ## presentato (averne sentito parlare non dice che faccia ha).
 static func shown_name(knowledge: PlayerKnowledge, id: StringName, real: String) -> String:
-	return real if knowledge == null or knowledge.has_met(id) else STRANGER
+	return real if knows_name(knowledge, id) else STRANGER
+
+
+## Il giocatore sa come si chiama chi ha davanti (si sono presentati)?
+static func knows_name(knowledge: PlayerKnowledge, id: StringName) -> bool:
+	return knowledge == null or knowledge.has_met(id)
 
 
 ## Toglie la punteggiatura, tiene le maiuscole: "Rosa," -> "Rosa", ma "rosa" non è Rosa.

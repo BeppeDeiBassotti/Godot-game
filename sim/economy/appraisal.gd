@@ -6,6 +6,12 @@ extends RefCounted
 ## e chi ha davanti (a un amico fa lo sconto, a chi non sopporta alza il prezzo, con chi
 ## ce l'ha non tratta proprio). Nessuna regola per oggetto: un abitante nuovo o un
 ## oggetto nuovo funzionano da soli.
+##
+## Compra solo quello che gli serve davvero (`reason`): da mangiare e da bere, quello che
+## gli manca per un obiettivo, gli attrezzi delle sue attività e dei suoi gusti. Il resto
+## ("e cosa me ne faccio?") non lo compra, e una cosa che dura (un attrezzo, un'arma) se
+## ce l'ha già non gliene serve un'altra. Per un capriccio non spende più di metà di
+## quello che ha in tasca.
 
 ## Quanto ci guadagna chi vende: il prezzo chiesto è base × (1 + MARGIN), quello
 ## offerto per comprare base × (1 − MARGIN).
@@ -16,9 +22,18 @@ const HUNGER_BONUS := 1.0
 const GOAL_NEED := 2.0
 ## Roba che usa nelle sue giornate (Ownership.uses): la vuole un po' di più.
 const USES_IT := 1.3
-## Da quante ne ha in tasca, un'altra gli interessa meno.
+## Da quante ne ha in tasca, un'altra gli interessa meno (roba che si consuma).
 const HAS_PLENTY := 3
 const PLENTY := 0.6
+## Una cosa che dura (attrezzo, arma) che ha già: un'altra non gli serve.
+const HAS_ONE := 0.2
+## Il cibo vale questo anche a pancia piena (in casa si mangia tutti i giorni).
+const FOOD_BASE := 0.8
+## Quello che si consuma: cibo e bevande, legna, materiali.
+const CONSUMABLE_TAGS: Array[StringName] = [&"cibo", &"bevanda", &"combustibile", &"materiale"]
+## Per quello che non gli serve per vivere o per un obiettivo spende al massimo questa
+## parte di quello che ha in tasca.
+const WHIM_SHARE := 0.5
 ## Una cosa che non gli piace (Personality.dislikes) vale la metà.
 const DISLIKES := 0.5
 ## Sotto questo interesse non la compra.
@@ -41,19 +56,56 @@ static func want(mind: NpcMind, def: ItemDefinition) -> float:
 	for tag in UNWANTED_TAGS:
 		if def.has_tag(tag):
 			return 0.0
+	var why := reason(mind, def)
+	if why == &"":
+		return 0.0
 	var w := 1.0
-	if def.has_tag(&"cibo") and mind.agent != null and mind.agent.needs.has(HUNGER):
-		var hunger: float = (mind.agent.needs[HUNGER] as Need).value
-		w += HUNGER_BONUS * clampf(1.0 - hunger / 100.0, 0.0, 1.0)
-	if needed_for_goal(mind, def.id):
-		w *= GOAL_NEED
-	elif Ownership.uses(mind, def.id):
-		w *= USES_IT
-	if mind.agent != null and mind.agent.inventory.count(def.id) >= HAS_PLENTY:
-		w *= PLENTY
+	if is_food(def):
+		w = FOOD_BASE
+		if mind.agent != null and mind.agent.needs.has(HUNGER):
+			var hunger: float = (mind.agent.needs[HUNGER] as Need).value
+			w += HUNGER_BONUS * clampf(1.0 - hunger / 100.0, 0.0, 1.0)
+	if why == &"obiettivo":
+		w = maxf(w, 1.0) * GOAL_NEED
+	elif why == &"usa":
+		w = maxf(w, 1.0) * USES_IT
+	var owned := mind.agent.inventory.count(def.id) if mind.agent != null else 0
+	if is_consumable(def):
+		if owned >= HAS_PLENTY:
+			w *= PLENTY
+	elif owned >= 1 and why != &"obiettivo":
+		w *= HAS_ONE
 	if mind.personality != null and mind.personality.dislikes.has(def.id):
 		w *= DISLIKES
 	return w
+
+
+## Perché `mind` comprerebbe una cosa di tipo `def`: &"obiettivo" (gli manca per un
+## obiettivo aperto), &"usa" (la usa nelle sue attività o nei suoi gusti), &"cibo" (si
+## mangia o si beve), &"" = non gli serve a niente.
+static func reason(mind: NpcMind, def: ItemDefinition) -> StringName:
+	if def == null:
+		return &""
+	if needed_for_goal(mind, def.id):
+		return &"obiettivo"
+	if Ownership.uses(mind, def.id):
+		return &"usa"
+	if is_food(def):
+		return &"cibo"
+	return &""
+
+
+## Si mangia o si beve (gli alcolici no: quelli li compra chi li usa).
+static func is_food(def: ItemDefinition) -> bool:
+	return def.has_tag(&"cibo") or (def.has_tag(&"bevanda") and not def.has_tag(&"alcolico"))
+
+
+## Si consuma (se ne compra più d'uno senza strano).
+static func is_consumable(def: ItemDefinition) -> bool:
+	for tag in CONSUMABLE_TAGS:
+		if def.has_tag(tag):
+			return true
+	return false
 
 
 ## Gli manca per un obiettivo aperto (il passo di adesso chiede quell'oggetto)?
@@ -132,4 +184,7 @@ static func bid(mind: NpcMind, def: ItemDefinition, seller: StringName, cash_onl
 	if not cash_only:
 		return value
 	var cash := mind.agent.money if mind.agent != null else 0
+	var why := reason(mind, def)
+	if why != &"obiettivo" and why != &"cibo":
+		cash = floori(cash * WHIM_SHARE)  # per un attrezzo non si svuota le tasche
 	return mini(value, cash) if cash > 0 else 0

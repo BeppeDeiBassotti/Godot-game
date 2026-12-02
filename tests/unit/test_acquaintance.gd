@@ -51,6 +51,7 @@ func test_at_the_start_the_player_knows_nobody() -> void:
 		assert_false(knowledge.knows_person(id))
 		assert_false(knowledge.has_met(id))
 	assert_eq(Acquaintance.shown_name(knowledge, &"rosa", "Rosa Ferraris"), Acquaintance.STRANGER)
+	assert_eq(Acquaintance.STRANGER, "???", "chi non si è presentato è ??? sopra la testa")
 	assert_true(PlayerKnowledge.new().knows_person(&"rosa"), "senza dirlo vale come prima: conosce tutti")
 
 
