@@ -332,6 +332,22 @@ func test_seeing_someone_sad_starts_a_visit_at_their_home() -> void:
 	assert_true(mind.choose_action(ctx) == null, "a porta chiusa a chiave non insiste")
 	action.base_weight = 1.0
 	assert_true(mind.choose_action(ctx) == null, "nemmeno se la visita gli andrebbe comunque")
+	# e l'ora dell'impegno non ce lo rimanda mentre fa altro (faceva avanti e indietro)
+	var other := NpcAction.new()
+	other.id = &"bere"
+	other.base_weight = 1.0
+	other.duration_hours = 2.0
+	mind.actions = [action, other]
+	action.base_weight = 0.0
+	mind.door_blocked(ctx)  # il corpo ha trovato chiuso: sceglie altro
+	assert_eq(mind.current.id, &"bere")
+	var third := NpcAction.new()  # gli viene voglia d'altro: è qui che l'impegno lo richiamava
+	third.id = &"osteria"
+	third.base_weight = 5.0
+	mind.actions.append(third)
+	for i in 6:
+		mind.tick(0.02, ctx)
+		assert_true(mind.current == null or mind.current.id != &"visita_conforto", "resta su altro finché la porta è chiusa")
 
 
 func test_comfort_cheers_up_the_other_and_is_remembered() -> void:

@@ -400,9 +400,17 @@ func _interrupt_for_commitment(ctx: WorldContext) -> void:
 		# l'ora, lascia lì e va all'impegno. Il bisogno lo sistema appena ha finito.
 		for id: String in due["actions"]:
 			for a in actions:
-				if String(a.id) == id and a.is_available(self, ctx) and not _is_rested_for(a):
+				if String(a.id) == id and a.is_available(self, ctx) and not _is_rested_for(a) and not _is_shut_out_for(a, ctx):
 					_set_current(a, ctx)
 					return
+
+
+## Vero se l'impegno di `a` è in una casa dove adesso non si entra (chiusa a chiave, o
+## ci ha già sbattuto il naso): l'ora non basta a rimandarcelo, altrimenti fa avanti e
+## indietro tra la porta chiusa e quello che stava facendo.
+func _is_shut_out_for(a: NpcAction, ctx: WorldContext) -> bool:
+	var forced := agenda.place_for(a.id, ctx.total_hours())
+	return forced != &"" and (ctx.is_shut_out(npc_id, forced) or is_shut_out_of(forced, ctx.total_hours()))
 
 
 ## Se un bisogno è diventato urgente e l'azione in corso non lo soddisfa,
