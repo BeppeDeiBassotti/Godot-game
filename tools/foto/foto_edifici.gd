@@ -57,12 +57,12 @@ func _plan() -> void:
 		_shots.append([b + "_dentro", o + fwd * 3.0 + side * 0.6 + up * 1.6, o - fwd * 3.0 + up * 0.8])
 		_shots.append([b + "_sopra", o + fwd * 2.6 + side * 0.4 + up * 4.4, o - fwd * 3.0 + up * 3.2])
 	# i letti delle famiglie (N3): matrimoniale e brandina, visti dal centro della stanza
-	for bed: String in ["letto_ernesto", "letto_michele", "letto_rosa", "letto_pina", "letto_nino", "letto_aldo", "letto_chiara"]:
+	for bed: String in ["letto_ernesto", "letto_michele", "letto_rosa", "letto_pina", "letto_nino", "letto_aldo", "letto_chiara", "letto_ettore", "lettino_ambulatorio_1"]:
 		var m := get_tree().root.find_child(bed, true, false) as Node3D
 		if m != null:
 			_shots.append([bed, m.global_position + Vector3(1.8, 1.2, 1.2), m.global_position + up * 0.3])
 	# gli abitanti nuovi, di fronte
-	for who: String in ["Ines", "Michele", "Gigi", "Pina", "Nino", "Aldo", "Chiara"]:
+	for who: String in ["Ines", "Michele", "Gigi", "Pina", "Nino", "Aldo", "Chiara", "Ettore"]:
 		var n := get_tree().current_scene.find_child(who, true, false) as Node3D
 		if n != null:
 			_shots.append(["abitante_" + who.to_lower(), n.global_position + n.global_basis.z * 2.2 + up * 1.4, n.global_position + up * 1.0])

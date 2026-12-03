@@ -21,7 +21,7 @@ const DRINK_FILLS := -60.0
 const MEAL_FILLS := -12.0
 ## Come Ernesto vede i nuovi (la sua scheda è scritta a mano: qui si aggiunge solo questo).
 const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30),
-	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15), &"aldo": Vector2(0, 10), &"chiara": Vector2(25, 25)}
+	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15), &"aldo": Vector2(0, 10), &"chiara": Vector2(25, 25), &"ettore": Vector2(5, 15)}
 ## Come gli altri vedono il sindaco e la maestra (N5). Il sindaco lo sopportano; la maestra
 ## piace a tutti, ai bambini di più.
 const RELATIONS_N5 := {
@@ -34,6 +34,22 @@ const RELATIONS_N5 := {
 	&"gigi": {&"aldo": Vector2(20, 15), &"chiara": Vector2(30, 20)},
 	&"pina": {&"aldo": Vector2(15, 20), &"chiara": Vector2(30, 25)},
 	&"nino": {&"aldo": Vector2(20, 20), &"chiara": Vector2(55, 50)},
+}
+## Come gli altri vedono il medico (N6): lo rispettano, un po' lo temono (le prognosi
+## sono sempre nere); Don Livio ci litiga volentieri alle carte, i bambini hanno paura
+## delle punture.
+const RELATIONS_N6 := {
+	&"rosa": {&"ettore": Vector2(20, 25)},
+	&"don_livio": {&"ettore": Vector2(25, 30)},
+	&"giulia": {&"ettore": Vector2(15, 20)},
+	&"ottavio": {&"ettore": Vector2(10, 15)},
+	&"ines": {&"ettore": Vector2(20, 30)},
+	&"michele": {&"ettore": Vector2(0, 5)},
+	&"gigi": {&"ettore": Vector2(20, 20)},
+	&"pina": {&"ettore": Vector2(25, 25)},
+	&"nino": {&"ettore": Vector2(-5, 10)},
+	&"aldo": {&"ettore": Vector2(25, 30)},
+	&"chiara": {&"ettore": Vector2(25, 25)},
 }
 ## Come gli altri vedono la Pina e Nino (N4): affetto, fiducia. Gigi a Nino vuole un bene
 ## che non si spiega (è suo figlio, e non lo sa nessuno tranne la Pina); Michele lo scansa.
@@ -54,8 +70,8 @@ const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
 
 func _init() -> void:
-	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara()]:
-		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5]:
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore()]:
+		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6]:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
@@ -992,6 +1008,53 @@ func chiara() -> NpcDefinition:
 		["occupato", "Un attimo che finisco la riga."],
 	])
 	_look(d, Color(0.95, 0.8, 0.7), Color(0.75, 0.45, 0.6), Color(0.3, 0.32, 0.45), Color(0.35, 0.2, 0.1), 0.95)
+	social(d)
+	return d
+
+
+## Il medico (N6): il dottor Ettore Benvenuti, sopra l'ambulatorio. Riceve il martedì e il
+## venerdì mattina, gli altri pomeriggi fa le visite a casa, la sera passeggia col
+## bastone; ipocondriaco, si misura la febbre due volte al giorno. Al lettino
+## dell'ambulatorio, quando c'è lui, il giocatore si fa curare (world/lettino.gd).
+func ettore() -> NpcDefinition:
+	var d := definition(&"ettore", "Dott. Ettore Benvenuti", 56, "Il medico. Parla in latinorum, fa prognosi cupe (\"vedremo, vedremo\") ed è ipocondriaco: si misura la febbre da solo.",
+		character(personality(45, 40, 70, 30, 65), [&"ansioso", &"orgoglioso"],
+			{&"lavoro": 75.0, &"verita": 45.0, &"comunita": 50.0, &"fede": 20.0}, [&"leggere", &"osteria"], [&"bosco", &"miniera"]), &"casa_ettore", H.OPEN_BY_DAY, &"comodino",
+		{&"ernesto": Vector2(10, 20), &"rosa": Vector2(20, 20), &"don_livio": Vector2(25, 25), &"giulia": Vector2(20, 20), &"ottavio": Vector2(5, 10),
+			&"ines": Vector2(25, 30), &"michele": Vector2(20, 15), &"gigi": Vector2(15, 15), &"pina": Vector2(20, 20), &"nino": Vector2(20, 15),
+			&"aldo": Vector2(20, 25), &"chiara": Vector2(45, 30)})
+	d.short_name = "Ettore"  # non "Dott.": il titolo è nel nome intero (NpcMind.first_name())
+	d.pantry_start = 3
+	d.needs = needs({&"socialita": &"sociability"})
+	d.actions = common(&"casa_ettore", [[23.0, 24.0], [0.0, 6.75]], [[6.75, 7.25]], [[7.25, 7.75], [12.75, 13.75], [19.5, 20.5]])
+	var visite := act(T, &"visite_mediche", "Visite a domicilio", &"parlare", &"", 1.0, 1.0, {&"scopo": 18.0, &"socialita": 10.0}, [days([0, 2, 3]), window(15.0, 18.0)], [[15.5, 17.0]])
+	visite.target_tag = &"casa"
+	visite.owner_filter = NpcAction.OwnerFilter.OTHERS
+	d.actions.append_array([
+		at_station(act(T, &"ambulatorio", "Ricevere in ambulatorio", &"parlare", &"ambulatorio", 1.5, 1.3, {&"scopo": 25.0, &"socialita": 10.0}, [days([1, 4]), window(8.5, 12.5)], [[9.0, 12.0]]), &"visitare"),
+		visite,
+		at_station(act(A, &"ricette", "Scrivere ricette e referti", &"scrivere", &"ambulatorio", 1.0, 1.2, {&"scopo": 18.0}, [need_c(&"scopo"), window(8.0, 19.0)], [[10.0, 11.5], [14.5, 15.5]]), &"scrivere"),
+		act(A, &"febbre", "Misurarsi la febbre", &"seduto", &"casa_ettore", 0.25, 0.9, {&"scopo": 4.0, &"divertimento": 2.0}, [window(7.0, 22.5)], [[7.75, 8.25], [21.5, 22.0]]),
+		act(A, &"passeggiata", "Passeggiata col bastone", &"guardarsi_intorno", &"piazzetta", 1.0, 0.8, {&"divertimento": 18.0, &"socialita": 8.0}, [window(17.0, 19.5)], [[17.5, 18.5]]),
+		act(A, &"riviste", "Leggere le riviste mediche", &"leggere", &"casa_ettore", 1.0, 0.6, {&"divertimento": 15.0, &"scopo": 6.0}, [window(20.0, 22.75)], [[20.5, 22.0]]),
+		cards(),
+	])
+	d.schedule = [
+		commit(&"ambulatorio", "L'ambulatorio", &"ambulatorio", 9.0, 3.0, 0.9, [1, 4] as Array[int], 0.5),
+		commit(&"visite", "Le visite a domicilio", &"visite_mediche", 15.5, 1.5, 0.6, [0, 2, 3] as Array[int], 1.0),
+		commit(&"passeggiata", "La passeggiata", &"passeggiata", 17.5, 0.75, 0.4, TUTTI, 1.0),
+		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.6, GIOVEDI),
+		bedtime(23.0),
+	]
+	d.workplaces = {&"ambulatorio": "medico"}
+	d.life_goal = "Che almeno una volta, prima di andare in pensione, qualcuno lo chiami \"professore\""
+	d.secrets = [secret(&"specializzazione", &"ettore", "Non ha mai finito la specializzazione: il diploma appeso in ambulatorio è di suo cugino, che ha lo stesso nome.")]
+	d.phrase_book = phrases(&"ettore", [
+		["saluto", "{saluto}. Lingua fuori, prego. No, scherzo. Forse."],
+		["chiacchiera", "Vedremo, vedremo. In medicina tutto si vede, prima o poi. Di solito poi."],
+		["occupato", "Un momento, sto contando le pulsazioni. Le mie."],
+	])
+	_look(d, Color(0.9, 0.75, 0.65), Color(0.85, 0.85, 0.82), Color(0.25, 0.25, 0.28), Color(0.55, 0.55, 0.55), 0.97)
 	social(d)
 	return d
 
