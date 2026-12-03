@@ -63,6 +63,8 @@ by_tag = {
 default_price = 2
 not_for_sale_tags = Array[StringName]([&"ricordo", &"carta", &"chiave", &"trofeo", &"soldi"])
 purses = {
+&"aldo": 180,
+&"chiara": 90,
 &"don_livio": 40,
 &"ernesto": 60,
 &"gigi": 90,
@@ -90,6 +92,13 @@ action_payees = {
 &"spesa": &"pina"
 }
 wages = {
+&"aldo": {
+&"timbrare": 5
+},
+&"chiara": {
+&"correggere": 1,
+&"insegnare": 6
+},
 &"don_livio": {
 &"messa": 12,
 &"messa_mattina": 5

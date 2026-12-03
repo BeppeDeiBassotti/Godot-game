@@ -2,10 +2,10 @@ extends SceneTree
 ## Prova del salto di tempo sulla scena vera: fa partire il paese, salta alle 22 e poi
 ## alle 3 di notte (WorldSkip, come il menu di pausa), stampa quanto ci mette e dove
 ## ricompare ognuno, poi lascia girare la scena qualche secondo. Alla fine mette a terra
-## moribondo un abitante e salta di 4 ore (più di CombatRules.DYING_HOURS): deve morire
-## per la porta di sempre (WorldState.kill, in dead_minds). Esce con 1 se un abitante
-## non ricompare sulla sua meta, se il salto non porta all'ora giusta o se il moribondo
-## non muore.
+## moribondo un abitante e salta di 4 ore (più di CombatRules.DYING_HOURS): nel salto non
+## muore nessuno, deve essere ancora moribondo con le stesse ore davanti. Esce con 1 se
+## un abitante non ricompare sulla sua meta, se il salto non porta all'ora giusta o se
+## il moribondo muore.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/salto_di_tempo.gd
 
 const WARMUP_FRAMES := 90
@@ -57,7 +57,7 @@ func _jump(hour: float) -> void:
 			_problems.append("%s non è ricomparso sulla meta %s (è a %s)" % [mind.npc_id, target, place])
 
 
-## Un moribondo senza soccorso muore durante il salto, e il salto arriva in fondo.
+## Un moribondo senza soccorso non muore durante il salto: il suo tempo è fermo.
 func _dying_jump() -> void:
 	var world := root.get_node(^"WorldState")
 	var clock := root.get_node(^"GameClock")
@@ -69,12 +69,17 @@ func _dying_jump() -> void:
 	var cond: Variant = mind.agent.condition
 	cond.health = 0.0
 	cond.dying_since = clock.time.total_hours
+	var left: float = mind.dying_hours_left()
 	var from: float = clock.time.total_hours
 	var hours: float = world.skipping.skip_to(from + 4.0)
-	print("salto di %.1f ore con %s moribondo: %s" % [hours, victim, "morto" if world.dead_minds.has(victim) else "ancora vivo"])
+	var after: float = mind.dying_hours_left()
+	print("salto di %.1f ore con %s moribondo: %s, ore rimaste %.2f -> %.2f" % [hours, victim, "morto" if mind.is_dead() else "vivo", left, after])
 	if absf(hours - 4.0) > 0.01:
 		_problems.append("il salto con un moribondo si è fermato a %.2f ore" % hours)
-	if not world.dead_minds.has(victim) or world.minds.has(victim):
-		_problems.append("%s moribondo non è morto durante il salto (dead_minds)" % victim)
-	if not world.deaths.is_dead(victim):
-		_problems.append("%s non è nel registro dei morti" % victim)
+	if mind.is_dead() or world.dead_minds.has(victim) or not world.minds.has(victim):
+		_problems.append("%s è morto durante il salto" % victim)
+	elif not mind.is_dying() or absf(after - left) > 0.3:
+		_problems.append("%s: il tempo del moribondo è andato avanti nel salto (%.2f -> %.2f)" % [victim, left, after])
+	# lo si rimette in piedi, così la scena finisce pulita
+	cond.dying_since = -1.0
+	cond.health = 50.0

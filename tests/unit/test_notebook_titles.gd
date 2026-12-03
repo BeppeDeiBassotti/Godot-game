@@ -3,7 +3,7 @@ extends TestCase
 ## finestra (Notebook.when, due_text, solid_word): ogni fatto degli argomenti scritti ha un titolo
 ## leggibile, e date, scadenze e solidità si leggono come in un taccuino.
 
-const NPCS := [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino"]
+const NPCS := [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara"]
 
 
 func test_every_fact_of_the_topics_has_a_title() -> void:

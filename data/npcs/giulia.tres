@@ -762,6 +762,8 @@ favours = Array[ExtResource("8_cbjxp")]([SubResource("Resource_kkht5")])
 life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
 secrets = Array[ExtResource("17_siig2")]([SubResource("Resource_jwx3t")])
 initial_relationships = {
+&"aldo": Vector2(-5, 5),
+&"chiara": Vector2(40, 30),
 &"don_livio": Vector2(20, 10),
 &"ernesto": Vector2(-10, -40),
 &"gigi": Vector2(15, 5),

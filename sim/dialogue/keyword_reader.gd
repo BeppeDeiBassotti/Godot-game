@@ -69,6 +69,8 @@ const PLACE_WORDS := {
 const NICKNAMES := {
 	&"don_livio": ["don livio", "livio", "parroco", "prete", "il don"],
 	&"pina": ["pina", "la pina", "giuseppina", "la bottegaia"],
+	&"aldo": ["aldo", "il sindaco", "il cavaliere"],
+	&"chiara": ["chiara", "la maestra"],
 }
 const TO_LISTENER := ["dato lei", "data lei", "hai dato tu", "hai data tu", "dato tu", "regalato lei", "regalato tu"]
 const OWNER_WORDS := ["il padrone", "il proprietario", "la padrona", "la proprietaria"]

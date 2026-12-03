@@ -61,11 +61,9 @@ func _step_minds(now: float) -> void:
 			continue
 		var last_tick: float = _w._last_tick_hours.get(id, now)
 		_w._last_tick_hours[id] = now
+		var life := TimeSkip.life_before(mind.agent.condition)
 		mind.tick(now - last_tick, ctx)
-		if mind.is_dead():
-			# morto fuori scena (un moribondo senza soccorso): la porta di sempre
-			_w.kill(id, mind.agent.condition.cause_of_death, mind.agent.condition.killed_by)
-			continue
+		TimeSkip.keep_alive(mind.agent.condition, life, now - last_tick)  # nel salto non muore nessuno
 		if mind.current != null and mind.current_target != &"" and not mind.is_knocked_out():
 			ctx.npc_places[id] = mind.current_target
 		_w.npc_places[id] = ctx.npc_places.get(id, &"")

@@ -69,4 +69,15 @@ const TITLES := {
 	&"livio_candele": "Don Livio compra una candela al giorno",
 	# Nino
 	&"nino_senza_padre": "Nino non sa chi è suo padre",
+	# Il sindaco Aldo
+	&"aldo_ordinanze": "Il sindaco si scrive e si timbra le ordinanze da solo",
+	&"provincia_non_scrive": "La provincia non scrive al sindaco da parecchio",
+	&"aldo_comune_cancellato": "Pianvecchio non c'è più sulle carte della provincia",
+	&"aldo_dice_timbro": "Il sindaco dice che la provincia gli ha rinnovato il timbro",
+	&"aldo_vedovo": "La fascia del sindaco l'ha cucita la moglie, morta",
+	&"chiara_trasferimento": "La maestra aspetta il trasferimento in città",
+	# La maestra Chiara
+	&"michele_temi_bosco": "Nei temi Michele scrive sempre del bosco di notte",
+	&"nino_disegno_grembiule": "Nino ha disegnato il papà col grembiule dell'osteria",
+	&"chiara_dice_resta": "La maestra dice che resterà a Pianvecchio",
 }

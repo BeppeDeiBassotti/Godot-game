@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="3_player"]
@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://data/npcs/gigi.tres" id="32_gigi"]
 [ext_resource type="Resource" path="res://data/npcs/pina.tres" id="33_pina"]
 [ext_resource type="Resource" path="res://data/npcs/nino.tres" id="34_nino"]
+[ext_resource type="Resource" path="res://data/npcs/aldo.tres" id="35_aldo"]
+[ext_resource type="Resource" path="res://data/npcs/chiara.tres" id="36_chiara"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6_debug"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/mela.tscn" id="7_mela"]
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
@@ -103,6 +105,14 @@ definition = ExtResource("33_pina")
 [node name="Nino" parent="." instance=ExtResource("4_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.1, 20.0)
 definition = ExtResource("34_nino")
+
+[node name="Aldo" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, 0.1, 5.0)
+definition = ExtResource("35_aldo")
+
+[node name="Chiara" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0.1, -21.5)
+definition = ExtResource("36_chiara")
 
 [node name="Giulia" parent="." instance=ExtResource("4_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.1, -16.5)
