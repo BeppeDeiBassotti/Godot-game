@@ -93,7 +93,8 @@ action_payees = {
 }
 wages = {
 &"aldo": {
-&"timbrare": 5
+&"pratiche": 4,
+&"timbrare": 10
 },
 &"chiara": {
 &"correggere": 1,
@@ -101,21 +102,21 @@ wages = {
 },
 &"don_livio": {
 &"messa": 12,
-&"messa_mattina": 5
+&"messa_mattina": 7
 },
 &"ernesto": {
-&"intagliare": 2,
-&"legna": 3
+&"intagliare": 5,
+&"legna": 6
 },
 &"gigi": {
-&"banco": 1,
-&"cantina": 1
+&"banco": 2,
+&"cantina": 2
 },
 &"ines": {
-&"rammendare": 4
+&"rammendare": 9
 },
 &"giulia": {
-&"lavoro_remoto": 6
+&"lavoro_remoto": 8
 },
 &"ottavio": {
 &"stalla": 5,

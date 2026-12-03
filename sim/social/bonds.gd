@@ -52,11 +52,20 @@ const LEFT_WEIGHT := -50.0
 const LEFT_MOOD := -16.0
 const JEALOUS_AFFECTION := -22.0
 const JEALOUS_MOOD := -8.0
+## Gelosia tra sposati (spouse_jealousy): sotto questa gelosia ci passa sopra; il peso
+## del ricordo sul rivale e sul compagno, a gelosia 1.
+const JEALOUS_MIN := 0.45
+const RIVAL_WEIGHT := -35.0
+const PARTNER_WEIGHT := -14.0
 ## Verbi dei ricordi (soggetto, oggetto): girano come ogni voce.
 const VERB_TOGETHER := &"together_with"
 const VERB_LEFT := &"broke_up_with"
 const VERB_FANCIES := &"fancies"
 const VERB_LET_DOWN := &"let_down"
+const VERB_FLIRTED := &"flirted_with"
+const VERB_MADE_JEALOUS := &"made_jealous"
+## Ruoli di famiglia (NpcDefinition.family) di chi è sposato con lui.
+const SPOUSE_ROLES: Array[StringName] = [&"moglie", &"marito"]
 ## Esiti di settle().
 const TOGETHER := &"together"
 const LET_DOWN := &"let_down"
@@ -242,10 +251,12 @@ static func daily(mind: NpcMind, day: int) -> Array[StringName]:
 	if mind.bonds_day == day:
 		return dumped
 	mind.bonds_day = day
+	spouse_jealousy(mind, float(day - 1) * 24.0)
 	for id: StringName in mind.relationships:
 		var rel: Relationship = mind.relationships[id]
 		if rel.has_tag(TAG_COUPLE):
-			if mind.regard_for(id) < BREAK_BELOW:
+			# marito e moglie non si lasciano: tengono il muso (spouse_jealousy, la stima)
+			if mind.regard_for(id) < BREAK_BELOW and not is_spouse(mind, id):
 				_end(rel)
 				dumped.append(id)
 			continue
@@ -288,6 +299,62 @@ static func _jealousy(mind: NpcMind, loved: StringName) -> void:
 		mind.agent.add_mood(JEALOUS_MOOD)
 
 
+## `other_id` è il marito o la moglie di `mind` (NpcDefinition.family).
+static func is_spouse(mind: NpcMind, other_id: StringName) -> bool:
+	return SPOUSE_ROLES.has(StringName(mind.family.get(other_id, &"")))
+
+
+## Gelosia tra sposati: `mind` ha visto o sentito dire che un altro fa il filo al suo
+## compagno (o esce con lui), o che il compagno ha un debole per un altro. Secondo il
+## carattere (CharacterTraits.jealousy) ci passa sopra oppure: quell'altro diventa un
+## rivale (una volta sola), gli resta un ricordo brutto di lui ("fa il filo a Ines",
+## che gira come ogni voce), tiene il muso al compagno (stima giù, umore giù) e, se è
+## geloso abbastanza, va a dirglielo in faccia (SocialIntentions: TELL_OFF). Vale anche
+## per il giocatore. Restituisce i rivali nuovi.
+static func spouse_jealousy(mind: NpcMind, now: float) -> Array[StringName]:
+	var found: Array[StringName] = []
+	var partner := partner_of(mind)
+	if partner == &"":
+		return found
+	var f := CharacterTraits.jealousy(mind.personality)
+	if f < JEALOUS_MIN:
+		return found
+	for m: Memory in mind.memory.memories.duplicate():
+		var rival := _rival_in(m, partner, mind.npc_id)
+		if rival == &"" or found.has(rival):
+			continue
+		var rel := mind.relationship_with(rival)
+		if rel.has_tag(TAG_RIVAL):
+			continue
+		rel.add_tag(TAG_RIVAL)
+		rel.adjust_lasting(JEALOUS_AFFECTION * f, -5.0 * f)
+		mind.agent.add_mood(JEALOUS_MOOD * f)
+		if not (m.verb == VERB_FLIRTED and m.subject == rival and m.object == partner):
+			_remember(mind, rival, VERB_FLIRTED, partner, RIVAL_WEIGHT * f, now)
+		else:
+			m.emotional_weight = minf(m.emotional_weight, RIVAL_WEIGHT * f)
+		_remember(mind, partner, VERB_MADE_JEALOUS, mind.npc_id, PARTNER_WEIGHT * f, now)
+		found.append(rival)
+	return found
+
+
+## Chi c'entra con il compagno in questo ricordo (fa il filo, ha un debole, ci sta
+## insieme). &"" = nessuno.
+static func _rival_in(m: Memory, partner: StringName, me: StringName) -> StringName:
+	var other := &""
+	match m.verb:
+		VERB_FLIRTED:
+			other = m.subject if m.object == partner else &""
+		VERB_FANCIES, VERB_TOGETHER:
+			if m.subject == partner:
+				other = m.object
+			elif m.object == partner:
+				other = m.subject
+	if other == me or other == partner or other == LockRules.SOMEONE:
+		return &""
+	return other
+
+
 ## Per F3: "sta con Rosa", "ha un debole per Giulia", "amico di Ernesto".
 static func lines(mind: NpcMind, names: Dictionary = {}) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -303,6 +370,9 @@ static func lines(mind: NpcMind, names: Dictionary = {}) -> PackedStringArray:
 			if k == Kind.CRUSH or k == Kind.COUPLE:
 				text += " (%d)" % int(attraction(mind, id))
 			out.append(text)
+		var rel: Relationship = mind.relationships.get(id)
+		if rel != null and rel.has_tag(TAG_RIVAL):
+			out.append("geloso di %s" % MemoryText.name_of(id, names))
 	return out
 
 

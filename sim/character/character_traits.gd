@@ -24,6 +24,7 @@ const TRAITS := {
 	&"brillante": "crede meno alle voci che gli raccontano",
 	&"stralunato": "lo sguardo gli vaga e si stupisce di tutto",
 	&"inquieto": "non tiene fermi gli occhi",
+	&"geloso": "se un altro fa il filo alla moglie (o al marito) se ne accorge subito, tiene il muso e va a dirglielo in faccia",
 }
 
 ## Tratti che cambiano la grinta di chi chiede conto di qualcosa (vedi grit()).
@@ -178,6 +179,28 @@ static func love_factor(p: Personality) -> float:
 	if p.has_trait(&"riservato") or p.has_trait(&"taciturno") or p.has_trait(&"orgoglioso"):
 		f *= 0.8
 	return f
+
+
+## Quanto se la prende chi è sposato quando sa che un altro fa il filo al compagno, o
+## che il compagno ha un debole per un altro (Bonds.spouse_jealousy). Sotto
+## Bonds.JEALOUS_MIN ci passa sopra; da JEALOUS_CONFRONT va a dirglielo in faccia.
+## Chi è impulsivo se la prende di più, chi è gentile o ha molta fede di meno, il
+## calcolatore lo tiene per sé; il tratto "geloso" lo fa scattare sempre.
+static func jealousy(p: Personality) -> float:
+	if p == null:
+		return 0.5
+	var f := lerpf(0.3, 1.0, p.impulsivity / 100.0)
+	if p.has_trait(&"geloso"):
+		f = maxf(f, 1.0) * 1.5
+	if p.has_trait(&"gentile") or p.value_of(&"fede") >= 75.0:
+		f *= 0.6
+	if p.has_trait(&"calcolatore"):
+		f *= 0.8
+	return f
+
+
+## Da questa gelosia va ad affrontare il rivale (SocialIntentions: TELL_OFF).
+const JEALOUS_CONFRONT := 1.0
 
 
 ## Quanto più facilmente gli viene la tentazione di un dispetto (SocialIntentions.spite_chance).

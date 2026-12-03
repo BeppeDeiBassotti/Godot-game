@@ -241,3 +241,72 @@ func _free(m: NpcMind) -> void:
 		if rel.has_tag(Bonds.TAG_COUPLE):
 			rel.tags.erase(Bonds.TAG_COUPLE)
 			rel.attraction = 0.0
+
+
+## Una mente con la sua famiglia (marito e moglie già in coppia), a differenza di _mind().
+func _married(id: String) -> NpcMind:
+	var m := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
+	m.satisfaction = 70.0
+	m.goals.goals.clear()
+	m.first_goals.clear()
+	m.agenda.entries.clear()
+	return m
+
+
+func _flirt_memory(who: StringName, with: StringName) -> Memory:
+	var m := Memory.new()
+	m.subject = who
+	m.verb = Bonds.VERB_FLIRTED
+	m.object = with
+	m.emotional_weight = 6.0
+	return m
+
+
+func test_a_jealous_husband_sulks_and_confronts_who_courts_his_wife() -> void:
+	var ernesto := _married("ernesto")
+	assert_eq(Bonds.partner_of(ernesto), &"ines", "partono sposati")
+	ernesto.memory.add(_flirt_memory(AgentState.PLAYER_ID, &"ines"))
+	var regard_player := ernesto.regard_for(AgentState.PLAYER_ID)
+	var regard_wife := ernesto.regard_for(&"ines")
+	var mood := ernesto.agent.mood_bonus
+	Bonds.daily(ernesto, 4)
+	assert_true(ernesto.relationship_with(AgentState.PLAYER_ID).has_tag(Bonds.TAG_RIVAL), "il forestiero è un rivale")
+	assert_true(ernesto.regard_for(AgentState.PLAYER_ID) < MindMemory.GRUDGE, "ce l'ha con lui: %.0f" % ernesto.regard_for(AgentState.PLAYER_ID))
+	assert_true(ernesto.regard_for(AgentState.PLAYER_ID) < regard_player)
+	assert_true(ernesto.regard_for(&"ines") < regard_wife, "tiene il muso a Ines")
+	assert_true(ernesto.agent.mood_bonus < mood)
+	assert_true(ernesto.memory.knows("ines|made_jealous|ernesto"))
+	assert_eq(Bonds.kind(ernesto, &"ines"), Bonds.Kind.COUPLE, "ma restano marito e moglie")
+	assert_eq(SocialIntentions._want(ernesto, AgentState.PLAYER_ID, 4).get("kind"), Intention.TELL_OFF, "va a dirglielo in faccia")
+	var after: float = ernesto.relationship_with(AgentState.PLAYER_ID).baseline_affection
+	Bonds.daily(ernesto, 5)
+	assert_eq(ernesto.relationship_with(AgentState.PLAYER_ID).baseline_affection, after, "una volta sola")
+	assert_true(Array(Bonds.lines(ernesto)).any(func(l: String) -> bool: return l.begins_with("geloso di")), "si vede in F3")
+
+
+func test_a_rumor_that_the_wife_fancies_another_makes_him_jealous_of_him() -> void:
+	var ernesto := _married("ernesto")
+	var m := Memory.new()
+	m.subject = &"ines"
+	m.verb = Bonds.VERB_FANCIES
+	m.object = &"gigi"
+	m.source = Memory.Source.HEARD
+	m.reliability = 0.8
+	ernesto.memory.add(m)
+	assert_eq(Bonds.spouse_jealousy(ernesto, 80.0), [&"gigi"] as Array[StringName])
+
+
+func test_a_calm_spouse_lets_it_go() -> void:
+	var ines := _married("ines")
+	ines.personality.impulsivity = 0.0
+	ines.personality.traits.append(&"gentile")
+	ines.memory.add(_flirt_memory(&"giulia", &"ernesto"))
+	assert_true(Bonds.spouse_jealousy(ines, 80.0).is_empty(), "ci passa sopra")
+
+
+func test_husband_and_wife_do_not_break_up_they_sulk() -> void:
+	var ernesto := _married("ernesto")
+	ernesto.relationship_with(&"ines").adjust_lasting(-90.0, 0.0)
+	ernesto.relationship_with(&"ines").affection = -60.0
+	assert_true(Bonds.daily(ernesto, 4).is_empty(), "non la lascia")
+	assert_eq(Bonds.kind(ernesto, &"ines"), Bonds.Kind.COUPLE)
