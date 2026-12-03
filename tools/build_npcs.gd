@@ -1107,9 +1107,7 @@ func toni() -> NpcDefinition:
 	d.life_goal = "Finire i suoi giorni lassù con Bianchina, senza che il comune mandi mai nessuno a contargli le capre"
 	d.secrets = [secret(&"bosco_di_notte", &"toni", "Di notte, dalla baita, vede Michele che gira da solo per il bosco. Non l'ha mai detto a nessuno, nemmeno a Ernesto.")]
 	d.phrase_book = phrases(&"toni", [
-		["saluto", "{saluto}. Mh."],
 		["chiacchiera", "Chi va piano va sano e va lontano. E chi va in paese torna stanco."],
-		["occupato", "Mh. Dopo. Adesso c'è la capra."],
 	])
 	_look(d, Color(0.78, 0.58, 0.45), Color(0.38, 0.3, 0.22), Color(0.26, 0.23, 0.19), Color(0.88, 0.88, 0.85), 0.93)
 	social(d)

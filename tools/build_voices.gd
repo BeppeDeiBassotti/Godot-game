@@ -3513,6 +3513,16 @@ func toni() -> VoiceProfile:
 		"flirt_troppo": ["Basta. Mh."],
 		"flirt_basta": ["Basta! Vattene."],
 		"flirt_impegnato": ["Mh. Il mio cuore è già di {chi}. E di Bianchina."],
+		"ripetuto": ["Te l'ho già detto. Mh. La capra l'ha capito al primo colpo.", "Già detto, neh."],
+		"cosa_fai_privato": ["Cose mie. Mh.", "Dietro la baita. Cose da vecchio."],
+		"mondo_impegno_ritardo": ["Dovrei già essere altrove: {impegno}. Boja, sono in ritardo. Bianchina, muoviti."],
+		"attivita_mungere": ["Quello che vuole lei. Bianchina dà il latte a chi le sta simpatico. A me, quasi sempre.", "Mezzo secchio. Il resto se lo tiene per i fiori."],
+		"attivita_toma": ["Latte, caglio, e il fuoco giusto. E stare zitti, che il latte sente.", "Una forma ogni due giorni. Non di più: la toma non ha fretta."],
+		"attivita_pascolo": ["L'erba lassù è più buona. Ottavio lo sa, per quello ci prova.", "Bianchina mangia, io guardo. Facciamo a metà."],
+		"attivita_toma_pina": ["Due forme. La Pina le pesa e fa una faccia. Poi paga.", "Quella che avanza. Il resto è mio."],
+		"attivita_canna": ["Mh. Erbe. Di montagna. Fanno bene alle ossa e male alla memoria.", "Tabacco. Più o meno."],
+		"attivita_piante": ["Piante mie. Mh. Crescono bene, quassù. Non chiedere altro.", "Erbe per la pipa. Le annaffio io, le fuma Tóni."],
+		"dorme": ["Zzz... Bianchina... torna qui... zzz."],
 	})
 	return v
 
