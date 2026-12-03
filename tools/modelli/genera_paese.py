@@ -88,6 +88,21 @@ CASE_NPC = [
 	("chiara", "casa_maestra"),  # la maestra
 ]
 
+def luogo_di(building: str, place: list) -> str:
+	"""Il luogo di una postazione o di un sedile: quello scritto accanto, o l'edificio. Il
+	segnaposto dell'appartamento sopra una bottega (edifici_paese.CASA_SOPRA) diventa la casa
+	di chi ci abita (casa_pina sopra il negozio), così lavarsi, gabinetto, cucina e tavola
+	sono di casa sua; se di sopra non abita ancora nessuno restano della bottega."""
+	if not place:
+		return building
+	if place[0] == edifici_paese.CASA_SOPRA:
+		for owner, b in CASE_NPC:
+			if b == building:
+				return casa_di(owner, building)
+		return building
+	return place[0]
+
+
 BOSCO = (-29.7, -26.8)  # radura nel bosco a nord-ovest, dove si fa legna
 # Imbocco della miniera: in cima ai tornanti (terreno.MINE_PATH), con la sua rotazione.
 MINIERA = MINE
@@ -710,9 +725,9 @@ def main() -> None:
 
 	# posti a sedere dentro gli edifici (banchi della chiesa, panche delle tavolate)
 	for building, (bx, bz, th, punti) in where.items():
-		for i, (sx, sy, sz, yaw) in enumerate(punti.get("sedili", []) if punti else []):
+		for i, (sx, sy, sz, yaw, *place) in enumerate(punti.get("sedili", []) if punti else []):
 			x, y, z = world(building, (sx, sy, sz))
-			sc.seat(f"{building}_{i + 1}", x, y, z, th + yaw, building)
+			sc.seat(f"{building}_{i + 1}", x, y, z, th + yaw, luogo_di(building, place))
 
 	# postazioni delle attività (cucinare, servire, carte, mungere, messa, campana)
 	for building, (bx, bz, th, punti) in where.items():
@@ -720,7 +735,7 @@ def main() -> None:
 		for kind, sx, sy, sz, yaw, *place in punti.get("postazioni", []) if punti else []:
 			count[kind] = count.get(kind, 0) + 1
 			x, y, z = world(building, (sx, sy, sz))
-			sc.station(f"{building}_{kind}_{count[kind]}", kind, x, y, z, th + yaw, place[0] if place else building)
+			sc.station(f"{building}_{kind}_{count[kind]}", kind, x, y, z, th + yaw, luogo_di(building, place))
 	fth = -math.pi / 2
 	dx, dz = rot_y(fth, FERMATA_POSTA[0], FERMATA_POSTA[2])
 	px, pz = FERMATA[0] + dx, FERMATA[1] + dz

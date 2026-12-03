@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **Le case sopra le botteghe sono complete**: la Pina, Nino e il sindaco Aldo si lavano al loro catino, vanno al loro gabinetto, la Pina cucina ai suoi fornelli e mangiano seduti al tavolo di casa. Prima lavabo, gabinetto, cucina e tavola di sopra erano del negozio e del municipio, e loro si lavavano in piedi in mezzo alla stanza e mangiavano per terra (PR #TODO).
+- **Controllo delle routine**: un nuovo controllo (`tests/soak/routine_abitanti.gd`) guarda per ogni abitante letto, catino, gabinetto, luoghi e postazioni delle attività, orari, chiavi delle porte di casa e del lavoro, e scrive la routine di tutti per la tabella Excel (PR #TODO).
+
 ### Economia
 - **Non tutti comprano tutto**: un abitante compra solo quello che gli serve: da mangiare e da bere, quello che gli manca per un obiettivo, gli attrezzi delle sue attività (l'accetta a Ernesto, se non ce l'ha già). Il parroco non ti compra più una katana e nessuno un fiore che non usa: "E cosa me ne faccio?". Un attrezzo che ha già non lo ricompra, e per un capriccio non spende più di metà dei soldi che ha in tasca (PR #145).
 
