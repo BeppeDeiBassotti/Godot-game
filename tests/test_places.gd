@@ -11,6 +11,7 @@ const HOMES := {
 	&"ottavio": [Vector3(33.6, 0, 1.1), Vector3(33.6, 2.8, 2.9)],
 	&"pina": [Vector3(6.3, 2.9, 29.8), Vector3(9.6, 2.9, 29.0)],  # sopra il negozio
 	&"aldo": [Vector3(-28.2, 3.0, 9.7), Vector3(-29.6, 3.0, 3.5)],  # sopra il municipio
+	&"ettore": [Vector3(-8.9, 2.8, -29.2), Vector3(-12.1, 2.8, -28.0)],  # sopra l'ambulatorio
 }
 
 
@@ -21,6 +22,7 @@ static func village() -> Dictionary:
 		PlaceInfo.create(&"negozio", Vector3(7.6, 0, 24.6), [&"spesa", &"bottega"], 7.5, 19.5),
 		PlaceInfo.create(&"chiesa", Vector3(-13.7, 0, -15.2)),
 		PlaceInfo.create(&"municipio", Vector3(-23.9, 0, 5.5)),
+		PlaceInfo.create(&"ambulatorio", Vector3(-9.5, 0, -24.0)),
 		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3), [&"bagno"]),
 		PlaceInfo.create(&"prato_capre", Vector3(21.5, 0, -12.8)),
 		PlaceInfo.create(&"fermata", Vector3(2.6, 0, 37.2)),

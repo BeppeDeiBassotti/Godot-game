@@ -533,6 +533,8 @@ def ambulatorio() -> tuple[House, Mesh, Mesh]:
 	extra.obox(((lx0 + lx1) / 2, 0.8, lz0 + 0.2), (1, 0, 0), (0, 1, 0.6), 0.6, 0.2, 0.12, "rame_verde")  # testata alzata
 	col.box((lx0, 0.0, lz0), (lx1, 0.73, lz1), "legno")
 	h.punti["postazioni"].append(("visitare", lx1 + 0.45, 0.0, (lz0 + lz1) / 2, math.pi / 2))  # accanto, rivolto al lettino
+	# ci si sdraia col tasto E per farsi curare, quando c'è il medico (world/lettino.gd)
+	h.mobili.append({"script": "res://world/lettino.gd", "name": "Lettino", "pos": ((lx0 + lx1) / 2, 0.0, (lz0 + lz1) / 2), "size": (lx1 - lx0, 0.75, lz1 - lz0)})
 	# paravento a tre ante tra il lettino e la porta
 	for k in range(3):
 		z = lz1 + 0.1 + k * 0.5

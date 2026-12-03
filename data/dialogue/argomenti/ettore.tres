@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_e_ambulatorio"]
+script = ExtResource("1_topic")
+id = &"e_ambulatorio"
+question = "Quando è aperto l'ambulatorio?"
+about = &"ambulatorio"
+answer_surface = "Martedì e venerdì mattina, dalle nove a mezzogiorno. Gli altri giorni faccio il giro delle case. Il medico condotto conduce, appunto."
+answer_half = "Se sta male si stenda sul lettino, di là. Quindici euro e la rimetto in piedi. Ma deve esserci io, eh: il lettino da solo non cura nessuno."
+min_rapport_half = 10.0
+teaches_half = Array[StringName]([&"ettore_lettino"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_e_salute"]
+script = ExtResource("1_topic")
+id = &"e_salute"
+question = "Come sta, dottore?"
+answer_surface = "Bene, bene. Pressione regolare. Credo. Me la misuro tre volte al giorno, per scrupolo."
+answer_half = "Stamattina avevo un formicolio al braccio sinistro. Poi era il gatto che ci dormiva sopra. Ma non si sa mai. Ho trentasette e due, sa? Febbricola."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"ettore_ipocondriaco"])
+
+[sub_resource type="Resource" id="Resource_e_diploma"]
+script = ExtResource("1_topic")
+id = &"e_diploma"
+question = "Che specializzazione ha, dottore?"
+secret_id = &"specializzazione"
+sensitivity = 8.0
+answer_surface = "Medicina interna. C'è il diploma appeso in ambulatorio, con la cornice dorata."
+answer_half = "Padova, con lode. O era Pavia? Insomma, una di quelle con la P. Sono passati tanti anni."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"ettore_diploma_confuso"])
+answer_truth = "Il diploma è di mio cugino. Ettore Benvenuti anche lui, stesso nome, stessa nonna. Io la specializzazione non l'ho finita: mi mancava un esame, poi è morto il vecchio medico e qui serviva qualcuno. Il cugino non lo sa. Il paese neanche. Resti tra noi, mi raccomando."
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"ettore_diploma_cugino"])
+lie = "Medicina interna, Padova, centodieci e lode. Mi chiamavano già professore, all'epoca."
+lie_teaches = Array[StringName]([&"ettore_dice_professore"])
+
+[sub_resource type="Resource" id="Resource_e_funghi"]
+script = ExtResource("1_topic")
+id = &"e_funghi"
+question = "Dei funghi, che ne dice?"
+about = &"bosco"
+answer_surface = "Che se ne raccoglie uno che non conosce, me lo porti prima di mangiarlo. Non dopo. Dopo è tardi."
+answer_half = "L'anno scorso Ottavio ha mangiato un'amanita perché 'era bella rossa'. L'ho tenuto due giorni sul lettino. Dice che era stata la grappa."
+min_rapport_half = 20.0
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_e_prete"]
+script = ExtResource("1_topic")
+id = &"e_prete"
+question = "E Don Livio?"
+about = &"don_livio"
+answer_surface = "Ci dividiamo i malati: io il corpo, lui il resto. Un buon accordo."
+answer_half = "Quando vado in visita da qualcuno, lui arriva sempre mezz'ora dopo. Non capisco se mi segue o se si fida poco della mia medicina."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"livio_segue_dottore"])
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_e_ambulatorio"), SubResource("Resource_e_salute"), SubResource("Resource_e_diploma"), SubResource("Resource_e_funghi"), SubResource("Resource_e_prete")])

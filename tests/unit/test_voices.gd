@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Le voci degli abitanti (D1): LineGrammar e i frasari in data/dialogue/voci/.
 
-const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara"]
+const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore"]
 ## Segnaposto che PlayerTalk.fill riempie sempre nel dialogo.
 const ALWAYS := ["saluto", "npc", "azione", "sto"]
 ## Situazioni del frasario comune e quelle senza tabella LINES, con i loro segnaposto.
