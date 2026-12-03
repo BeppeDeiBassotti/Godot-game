@@ -48,6 +48,8 @@ const MIN_SLEEP_HOURS := 5.0
 
 var npc_id: StringName
 var display_name: String
+## Il nome con cui lo chiamano (da NpcDefinition.short_name); vuoto = vedi first_name().
+var short_name: String = ""
 var age: int = 0
 ## La famiglia (da NpcDefinition.family): altro_id -> ruolo che l'altro ha per lui.
 var family: Dictionary = {}
@@ -170,6 +172,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	var mind := NpcMind.new()
 	mind.npc_id = def.id
 	mind.display_name = def.display_name
+	mind.short_name = def.short_name
 	mind.age = def.age
 	mind.home_place = def.home_place
 	for place: Variant in def.workplaces:
@@ -206,6 +209,12 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	if def.home_place != &"":
 		mind.household = Household.create(def.home_place, def.id, def.key_habit, def.spare_key_spot, def.pantry_start)
 	return mind
+
+
+## Il nome con cui lo si chiama nelle battute, sulle porte e in F3: quello corto della
+## scheda ("Pina") o la prima parola del nome. Chi costruisce un nome corto passa da qui.
+func first_name() -> String:
+	return short_name if short_name != "" else display_name.get_slice(" ", 0)
 
 
 ## Affetto verso `other_id` senza creare la relazione se non c'è (per leggere soltanto).

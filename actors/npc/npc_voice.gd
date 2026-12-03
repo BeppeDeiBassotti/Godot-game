@@ -208,7 +208,7 @@ func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: String
 		return
 	var def := ItemDefinition.find(item_id)
 	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
-	var values := {"oggetto": MemoryText.my(what), "chi": name_of(suspect).get_slice(" ", 0)}
+	var values := {"oggetto": MemoryText.my(what), "chi": first_name_of(suspect)}
 	var text := _npc.line_for(&"oggetto_sparito", "Dov'è finit((o|a)) {oggetto}? Qualcuno è entrato in casa!")
 	if suspect != &"":
 		text = _npc.line_for(&"oggetto_sparito_sospetto", "{oggetto} è sparit((o|a))... e qui c'è stato solo {chi}.")
@@ -223,8 +223,14 @@ func _on_line_said(npc_id: StringName, situation: StringName, fallback: String, 
 	if npc_id != _npc.mind.npc_id:
 		return
 	var listener: StringName = about if about != &"" else LineGrammar.PLAYER
-	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, fallback, listener), {"chi": name_of(about).get_slice(" ", 0)}))
+	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, fallback, listener), {"chi": first_name_of(about)}))
 	hush()
+
+
+## Il nome corto di `id` per una battuta ("Pina", non "Giuseppina").
+static func first_name_of(id: StringName) -> String:
+	var other: NpcMind = WorldState.minds.get(id)
+	return other.first_name() if other != null else name_of(id).get_slice(" ", 0)
 
 
 static func name_of(id: StringName) -> String:

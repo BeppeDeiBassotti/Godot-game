@@ -80,8 +80,7 @@ func release(throw_speed: float = 0.0) -> void:
 	var p := target
 	target = null
 	if _body.agent != null:
-		_body.agent.carrying = null
-		_body.agent.carrying_away = false
+		_body.agent.drop_carried()
 	if p == null or not is_instance_valid(p):
 		_item = null
 		return
@@ -94,7 +93,9 @@ func release(throw_speed: float = 0.0) -> void:
 		# posato: una cosa piccola segue un po' lo slancio, un mobile si appoggia e basta
 		p.linear_velocity = Vector3.ZERO if p.definition.is_bulky() else p.linear_velocity.limit_length(1.5)
 		p.angular_velocity = Vector3.ZERO
-	_check_ownership(p)
+	# rimesso a posto conta solo se lo si posa: un lancio parte da qui ma finisce altrove
+	if throw_speed <= 0.0:
+		_check_ownership(p)
 	_item = null
 
 

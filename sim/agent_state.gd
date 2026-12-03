@@ -201,6 +201,13 @@ func _on_inventory_changed() -> void:
 			equipment_changed.emit(slot, null)
 
 
+## Non tiene più niente afferrato: lo chiama chi lascia la presa, il caricamento e
+## il corpo che nasce (l'AgentState del giocatore sopravvive alla scena).
+func drop_carried() -> void:
+	carrying = null
+	carrying_away = false
+
+
 ## Per il salvataggio: inventario, mani, barra rapida, bisogni, umore e salute.
 ## Un bisogno si salva intero, così chi non ne aveva (il giocatore) li ritrova.
 func to_dict() -> Dictionary:
@@ -218,6 +225,7 @@ func to_dict() -> Dictionary:
 
 
 func load_dict(d: Dictionary) -> void:
+	drop_carried()  # quello che teneva afferrato non si salva: al caricamento è per terra
 	inventory.load_dict(d.get("inventory", {}))
 	_last_back = inventory.capacity_item
 	var hands: Dictionary = d.get("hands", {})

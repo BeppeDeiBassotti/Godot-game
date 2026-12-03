@@ -80,7 +80,7 @@ func _refresh() -> void:
 	var names := {}
 	var books := {}
 	for mind: NpcMind in minds:
-		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
+		names[mind.npc_id] = mind.first_name()
 		var path := "res://data/dialogue/argomenti/%s.tres" % mind.npc_id
 		if ResourceLoader.exists(path):
 			books[mind.npc_id] = load(path) as TopicBook

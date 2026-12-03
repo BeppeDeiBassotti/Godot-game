@@ -31,5 +31,16 @@ func to_dict() -> Dictionary:
 	return {"next_uid": next_uid}
 
 
+## Il contatore torna quello salvato: gli oggetti che la scena appena rinata aveva
+## creato vengono sostituiti da quelli del salvataggio. Quelli che invece restano
+## (vedi renumber()) prendono un id nuovo dopo questa chiamata.
 func from_dict(data: Dictionary) -> void:
 	next_uid = int(data.get("next_uid", 1))
+
+
+## Dà a `item` un id nuovo. Dopo un caricamento, per gli oggetti di partenza di chi nel
+## salvataggio non c'era (un abitante o un mobile arrivato con una versione nuova):
+## la scena gli aveva dato un id che può essere già di un oggetto salvato.
+func renumber(item: ItemInstance) -> void:
+	item.uid = next_uid
+	next_uid += 1

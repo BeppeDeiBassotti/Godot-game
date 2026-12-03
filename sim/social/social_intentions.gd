@@ -181,6 +181,9 @@ static func _roll_temptations(mind: NpcMind, ctx: WorldContext) -> void:
 	for person in _known_people(mind):
 		if person == AgentState.PLAYER_ID or int(book.tempt_rolled.get(person, 0)) == ctx.day:
 			continue
+		# a chi abita sotto lo stesso tetto non si ruba per dispetto: è roba di casa
+		if Household.same_home(mind.npc_id, person, ctx.households):
+			continue
 		# un dispetto matura: ci deve rimuginare almeno da ieri, senza averlo già sfogato
 		var held := book.toward(person)
 		if held == null or held.born_day >= ctx.day or not STEWING.has(held.kind):
@@ -375,11 +378,14 @@ static func book_date(mind: NpcMind, other_id: StringName, other_name: String, s
 
 ## Un ritrovo per tutto il paese (un evento del regista: la castagnata): chi non è in
 ## rotta con chi invita e ha la serata libera si mette in agenda lo stesso impegno
-## (voce con `group` = gli invitati e `event`). Restituisce chi ha detto di sì.
+## (voce con `group` = gli invitati e `event`). Solo gli adulti. Restituisce chi ha detto di sì.
 static func gather(minds: Dictionary, host: StringName, event: StringName, label: String, start: float, hours: float) -> Array[StringName]:
 	var coming: Array[StringName] = []
-	var invited: Array = minds.keys().map(func(id: StringName) -> String: return String(id))
-	for id: StringName in minds:
+	# i bambini non sono invitati a bere un bicchiere la sera: non hanno l'azione
+	# dell'impegno, lo mancherebbero e ci starebbero male per niente
+	var adults: Array = minds.keys().filter(func(id: StringName) -> bool: return id == host or not Childhood.is_child(minds[id]))
+	var invited: Array = adults.map(func(id: StringName) -> String: return String(id))
+	for id: StringName in adults:
 		var mind: NpcMind = minds[id]
 		# chi organizza c'è comunque: la serata è sua, il resto aspetta
 		if id != host and (mind.regard_for(host) < GATHER_FROM or not is_equal_approx(mind.agenda.free_slot(start, start + hours, hours), start)):

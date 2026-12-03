@@ -8,6 +8,17 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Revisione dopo la 0.7
+- **Fare la spesa non è più entrare in casa d'altri**: al banco del negozio aperto la Pina non ti tratta da intruso (la casa sua e di Nino è il piano di sopra). A negozio chiuso, chi è dentro è un intruso come prima (revisione 0.7).
+- **Salvataggi**: una cassa d'altri portata via resta "portata via" dopo F5/F9 (il suo posto si salva) e lanciarla da vicino non conta come averla rimessa; quello che tenevi afferrato non resta "in mano" dopo un caricamento; una serratura scassinata (bottega o casa) non si richiude da sola caricando; un abitante morto prima del caricamento non torna con la mente vecchia; la prudenza di una casa dopo un furto non si azzera con un salvataggio vecchio. La versione nel menu iniziale dice 0.7 (revisione 0.7).
+- **Salvataggi della 0.6 nella 0.7**: Ernesto e Rosa ritrovano Ines e Gigi (e restano sposati), tutti hanno i rapporti di partenza con i nuovi abitanti, e gli oggetti dei nuovi non prendono l'id di oggetti già salvati (revisione 0.7).
+- **I bambini fuori dagli eventi da grandi**: Nino non organizza più la castagnata, nessun bambino offre un giro all'osteria o fa una scenata in piazza, e la serata all'osteria non finisce nell'agenda di Michele e Nino (che la mancavano e ci stavano male) (revisione 0.7).
+- **I soldi vanno a chi è al banco**: un bicchiere all'osteria lo incassa Gigi quando Rosa non c'è; un morto non incassa più (revisione 0.7).
+- **La Pina si chiama Pina**: nelle battute, sulla porta del negozio ("Chiuso: Pina non c'è") e in F3 non è più "Giuseppina", e una frase scritta che dice "la Pina" o "la bottegaia" parla di lei. Lo stesso per il sindaco: è "Aldo" (non "Cav."), e si capiscono "il sindaco" e "la maestra" (revisione 0.7).
+- **Niente scenate ai bambini, niente dispetti in casa**: un ubriaco non se la prende con Michele o Nino, e a chi abita sotto lo stesso tetto non si ruba per dispetto (revisione 0.7).
+- **Il grappino di Ernesto**: il martedì e il sabato sera, tornato dall'osteria, Ernesto si beve un grappino della sua seduto in casa (ne ha quattro addosso), e ogni tanto esagera. È la prima abitudine degli abitanti con le sostanze: prima beveva o fumava solo chi riceveva un'offerta dal giocatore. Le altre (pipa di Ottavio, sigarette di Giulia) restano da fare (revisione 0.7).
+- **Gigi ha la chiave dell'osteria**: quando Rosa esce non resta più chiuso fuori dal suo banco (revisione 0.7).
+
 ### Economia
 - **Non tutti comprano tutto**: un abitante compra solo quello che gli serve: da mangiare e da bere, quello che gli manca per un obiettivo, gli attrezzi delle sue attività (l'accetta a Ernesto, se non ce l'ha già). Il parroco non ti compra più una katana e nessuno un fiore che non usa: "E cosa me ne faccio?". Un attrezzo che ha già non lo ricompra, e per un capriccio non spende più di metà dei soldi che ha in tasca (PR #145).
 

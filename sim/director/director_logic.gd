@@ -233,7 +233,7 @@ func _note(s: Storylet, now: float, cast: Dictionary = {}, minds: Dictionary = {
 	var title := s.display_name
 	var names: PackedStringArray = []
 	for id: StringName in cast.values():
-		names.append((minds[id] as NpcMind).display_name.get_slice(" ", 0) if minds.has(id) else String(id))
+		names.append((minds[id] as NpcMind).first_name() if minds.has(id) else String(id))
 	if not names.is_empty():
 		title += " (%s)" % ", ".join(names)
 	history.append({"id": String(s.id), "name": title, "hour": now})
