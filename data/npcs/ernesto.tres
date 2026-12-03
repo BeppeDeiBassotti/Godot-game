@@ -692,7 +692,7 @@ trust = 30.0
 curiosity = 40.0
 impulsivity = 35.0
 morality = 70.0
-traits = Array[StringName]([&"burbero", &"leale", &"orgoglioso", &"riservato"])
+traits = Array[StringName]([&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso"])
 values = {
 &"comunita": 35.0,
 &"famiglia": 60.0,

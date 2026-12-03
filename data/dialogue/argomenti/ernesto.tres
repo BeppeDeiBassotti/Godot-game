@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="TopicBook" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
 [ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
@@ -127,6 +127,27 @@ teaches_truth = Array[StringName]([&"ernesto_caposquadra"])
 affection_delta = -5.0
 trust_delta = 4.0
 
+[sub_resource type="Resource" id="Resource_e_michele"]
+script = ExtResource("1_topic")
+id = &"e_michele"
+question = "E Michele, <<suo|tuo>> figlio?"
+about = &"michele"
+answer_surface = "Michele studia. È bravo coi numeri. Più di me."
+answer_half = "È un bambino normale. Normale. Non <<stia|stare>> a sentire la gente."
+min_rapport_half = 25.0
+
+[sub_resource type="Resource" id="Resource_e_michele_notte"]
+script = ExtResource("1_topic")
+id = &"e_michele_notte"
+question = "<<Lo sa|Lo sai>> che Michele esce, di notte?"
+parent_id = &"e_michele"
+about = &"michele"
+requires_knowledge = Array[StringName]([&"michele_bosco_notte"])
+answer_surface = "No."
+answer_half = "In questa casa ognuno ha le sue notti. <<Lasci|Lascia>> stare il bambino."
+min_rapport_half = 40.0
+affection_delta = -2.0
+
 [resource]
 script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_e_legno"), SubResource("Resource_e_miniera"), SubResource("Resource_e_74"), SubResource("Resource_e_settimo"), SubResource("Resource_e_notte"), SubResource("Resource_e_nonno_giulia"), SubResource("Resource_e_foto"), SubResource("Resource_e_lampada"), SubResource("Resource_e_bugia")])
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_e_legno"), SubResource("Resource_e_miniera"), SubResource("Resource_e_74"), SubResource("Resource_e_settimo"), SubResource("Resource_e_notte"), SubResource("Resource_e_nonno_giulia"), SubResource("Resource_e_foto"), SubResource("Resource_e_lampada"), SubResource("Resource_e_bugia"), SubResource("Resource_e_michele"), SubResource("Resource_e_michele_notte")])

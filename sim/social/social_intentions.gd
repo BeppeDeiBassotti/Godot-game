@@ -500,6 +500,8 @@ static func _want(mind: NpcMind, person: StringName, day: int = 0) -> Dictionary
 		best = _made(Intention.MAKE_PEACE, hurt * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 	elif -regard >= -MindMemory.GRUDGE:
 		best = _made(_grudge_kind(p, -regard, person != AgentState.PLAYER_ID and mind.intentions.is_tempted(person, day)), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
+		if _jealous_confront(mind, person):
+			best["kind"] = Intention.TELL_OFF  # il geloso va a dirglielo in faccia
 	elif p.morality >= FAIR_MORALITY and _own_wrong(mind, person) != null:
 		best = _made(Intention.MAKE_PEACE, REMORSE_STRENGTH * lerpf(0.8, 1.2, p.morality / 100.0), _own_wrong(mind, person))
 	elif Bonds.wants_to_court(mind, person) > 0.0:
@@ -535,6 +537,12 @@ static func _hurt_by_friend(mind: NpcMind, p: Personality, person: StringName) -
 	if p.morality < FAIR_MORALITY or p.impulsivity >= HOT_IMPULSIVITY:
 		return 0.0
 	return -MindMemory.fresh(mind, person)
+
+
+## È un rivale in amore (Bonds.spouse_jealousy) e lui è geloso abbastanza da affrontarlo.
+static func _jealous_confront(mind: NpcMind, person: StringName) -> bool:
+	var rel: Relationship = mind.relationships.get(person)
+	return rel != null and rel.has_tag(Bonds.TAG_RIVAL) and CharacterTraits.jealousy(mind.personality) >= CharacterTraits.JEALOUS_CONFRONT
 
 
 ## Come sfoga un rancore di questa misura, secondo il carattere.

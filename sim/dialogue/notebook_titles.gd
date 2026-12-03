@@ -50,7 +50,6 @@ const TITLES := {
 	&"ottavio_dice_niente": "Ottavio dice che in miniera ci sono solo sassi",
 	# Ines
 	&"ines_biella": "Ines faceva la sarta a Biella",
-	&"ines_copre_michele": "Ines copre Michele con Ernesto",
 	&"ines_dice_dorme": "Ines dice che Michele dorme come un sasso",
 	# Michele
 	&"michele_dorme_poco": "Michele dorme poco",
