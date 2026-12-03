@@ -5,6 +5,8 @@ extends TestCase
 
 const SCENE := "res://world/paese.tscn"
 const BUILDINGS: Array[String] = ["municipio", "negozio", "caserma", "ambulatorio", "casa_maestra", "baita_margaro"]
+## Chi abita sopra la bottega: lavabo, gabinetto e cucina di sopra sono della sua casa.
+const HOME_ABOVE := {"municipio": "casa_aldo", "negozio": "casa_pina"}
 
 
 func _text() -> String:
@@ -14,6 +16,11 @@ func _text() -> String:
 func _count_stations(text: String, kind: String, place: String) -> int:
 	var re := RegEx.create_from_string('parent="Postazioni"\\]\\ntransform = [^\\n]+\\nscript = [^\\n]+\\nkind = &"%s"\\nplace_id = &"%s"' % [kind, place])
 	return re.search_all(text).size()
+
+
+## Le postazioni di casa di un edificio: le sue, o quelle della casa di sopra se ci abita qualcuno.
+func _home_stations(text: String, kind: String, building: String) -> int:
+	return _count_stations(text, kind, building) + _count_stations(text, kind, HOME_ABOVE.get(building, "-"))
 
 
 func test_every_building_is_placed_with_its_place() -> void:
@@ -27,7 +34,7 @@ func test_every_building_has_an_alternative_entrance_and_a_toilet() -> void:
 	var text := _text()
 	for b in BUILDINGS:
 		assert_true(text.contains('[node name="finestra_%s" type="AnimatableBody3D" parent="Porte"]' % b), "%s ha la finestra che si apre" % b)
-		assert_eq(_count_stations(text, "gabinetto", b), 1, "%s ha il gabinetto" % b)
+		assert_eq(_home_stations(text, "gabinetto", b), 1, "%s ha il gabinetto" % b)
 
 
 func test_trade_stations_exist() -> void:
@@ -39,7 +46,15 @@ func test_trade_stations_exist() -> void:
 	assert_eq(_count_stations(text, "visitare", "ambulatorio"), 1, "lettino del medico")
 	assert_eq(_count_stations(text, "caseificare", "baita_margaro"), 1, "caldaia del formaggio")
 	for b: String in ["municipio", "negozio", "caserma", "ambulatorio", "casa_maestra", "baita_margaro"]:
-		assert_eq(_count_stations(text, "cucina", b), 1, "%s ha dove cucinare" % b)
+		assert_eq(_home_stations(text, "cucina", b), 1, "%s ha dove cucinare" % b)
+
+
+func test_flats_above_shops_belong_to_who_lives_there() -> void:
+	var text := _text()
+	for b: String in HOME_ABOVE:
+		for kind: String in ["lavarsi", "gabinetto", "cucina"]:
+			assert_eq(_count_stations(text, kind, HOME_ABOVE[b]), 1, "%s: %s di sopra è di %s" % [b, kind, HOME_ABOVE[b]])
+			assert_eq(_count_stations(text, kind, b), 0, "%s: niente %s della bottega" % [b, kind])
 
 
 func test_the_cell_has_a_barred_door() -> void:

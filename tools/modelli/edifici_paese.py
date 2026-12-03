@@ -33,6 +33,12 @@ def _sopra(fn, house: House, extra: Mesh, col: Mesh, *args):
 	return out
 
 
+## Segnaposto del luogo per postazioni e sedili dell'appartamento di sopra (arreda_sopra):
+## genera_paese.py lo cambia nella casa di chi ci abita (casa_pina, casa_aldo...), o nella
+## bottega stessa se lì non abita ancora nessuno.
+CASA_SOPRA = "@casa"
+
+
 def arreda_sopra(house: House, extra: Mesh, col: Mesh) -> dict:
 	"""L'appartamento al piano di sopra di una bottega: letto, lavabo e gabinetto come nelle
 	altre case, più la cucina con il lavello e un tavolino. Il piano terra lo arreda chi
@@ -87,6 +93,10 @@ def arreda_sopra(house: House, extra: Mesh, col: Mesh) -> dict:
 	# piede e cima della scala, per i NavigationLink3D degli NPC
 	punti["scala_giu"] = ((sx0 + sx1) / 2, 0.0, sz1 + 0.4)
 	punti["scala_su"] = ((sx0 + sx1) / 2, y, sz0 - 0.4)
+	# tutto quello che sta di sopra è della casa di chi ci abita, non della bottega: il luogo
+	# lo sceglie genera_paese.py (casa_di), qui solo il segnaposto
+	punti["postazioni"] = [(*p, CASA_SOPRA) for p in punti["postazioni"]]
+	punti["sedili"] = [(*p, CASA_SOPRA) for p in punti["sedili"]]
 	return punti
 
 

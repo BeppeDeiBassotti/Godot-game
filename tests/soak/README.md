@@ -38,6 +38,12 @@ mobile non parte o non si ferma. In fondo dice quali tipi di riga ha visto e qua
 La CI lo lancia con `tools/ci/giro_del_giocatore.sh`. Se aggiungi un tipo di riga o una
 finestra, falla provare anche a lui.
 
+## Routine degli abitanti (`routine_abitanti.gd`)
+
+Controllo veloce (pochi secondi, senza far passare il tempo) che ogni abitante abbia quello che la sua giornata chiede: letto, catino e gabinetto in casa, luoghi e postazioni delle sue attività, luoghi aperti all'ora giusta, azioni degli impegni e degli obiettivi, chiavi delle porte chiuse di casa sua e del suo lavoro. Gli errori fanno uscire con 1; gli avvisi (postazioni contese, osteria chiusa a chiave quando Rosa non c'è) no.
+
+    godot --headless --path . --script res://tests/soak/routine_abitanti.gd [-- json=/tmp/routine.json]
+
 ## Zone raggiungibili (`zone_raggiungibili.gd`)
 
 Porta il giocatore, camminando con i suoi tasti, in ogni posto del paese: ogni luogo (case,
