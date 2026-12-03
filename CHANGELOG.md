@@ -16,6 +16,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **I soldi vanno a chi è al banco**: un bicchiere all'osteria lo incassa Gigi quando Rosa non c'è; un morto non incassa più (revisione 0.7).
 - **La Pina si chiama Pina**: nelle battute, sulla porta del negozio ("Chiuso: Pina non c'è") e in F3 non è più "Giuseppina", e una frase scritta che dice "la Pina" o "la bottegaia" parla di lei (revisione 0.7).
 - **Niente scenate ai bambini, niente dispetti in casa**: un ubriaco non se la prende con Michele o Nino, e a chi abita sotto lo stesso tetto non si ruba per dispetto (revisione 0.7).
+- **Il grappino di Ernesto**: il martedì e il sabato sera, tornato dall'osteria, Ernesto si beve un grappino della sua seduto in casa (ne ha quattro addosso), e ogni tanto esagera. È la prima abitudine degli abitanti con le sostanze: prima beveva o fumava solo chi riceveva un'offerta dal giocatore. Le altre (pipa di Ottavio, sigarette di Giulia) restano da fare (revisione 0.7).
 - **Gigi ha la chiave dell'osteria**: quando Rosa esce non resta più chiuso fuori dal suo banco (revisione 0.7).
 
 ### Economia

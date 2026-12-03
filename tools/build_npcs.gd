@@ -33,6 +33,9 @@ const RELATIONS_N4 := {
 	&"michele": {&"pina": Vector2(10, 5), &"nino": Vector2(5, 10)},
 	&"gigi": {&"pina": Vector2(30, 40), &"nino": Vector2(60, 45)},
 }
+## Le sere del grappino di Ernesto (martedì e sabato) e le bottiglie che ha addosso.
+const GRAPPA_DAYS: Array[int] = [1, 5]
+const GRAPPA_ON_HIM := 4
 ## Pranzo e cena valgono a casa o all'osteria (e al sacco, per chi ce l'ha).
 const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
@@ -606,6 +609,19 @@ func ottavio() -> NpcDefinition:
 	return d
 
 
+## L'abitudine di Ernesto (scheda 16, S2): il martedì e il sabato, tornato dall'osteria,
+## un grappino della sua seduto in casa prima di andare a letto. `consumes_item` fa il
+## resto (NpcAction.start → SubstanceHabits.consume: l'effetto, e a volte una dose in
+## più). Due sere la settimana: abbastanza per vederlo brillo, troppo poco per la
+## dipendenza (Dependence: 12 punti a grappa, ne scendono 6 al giorno). Finita la
+## fiaschetta si siede lo stesso con il bicchiere, ma è vuoto.
+static func evening_grappa() -> NpcAction:
+	var a := act(A, &"grappa", "Un grappino dopo cena", &"bere_seduto", &"casa_ernesto", 0.5, 0.5,
+		{&"divertimento": 12.0, &"sete": 4.0}, [days(GRAPPA_DAYS), window(20.75, 22.25)], [[20.75, 22.0]])
+	a.consumes_item = &"grappa"
+	return a
+
+
 func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato"],
 		{&"lavoro": 75.0, &"famiglia": 60.0, &"verita": 35.0, &"comunita": 35.0}, [&"intagliare", &"bosco", &"zappare"], [&"miniera", &"fotografare"])
@@ -629,7 +645,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		d.needs.append(b)
 	var keep: Array[NpcAction] = []
 	for a in d.actions:
-		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", &"gabinetto", SocialIntentions.DATE_ACTION]:
+		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", &"gabinetto", &"grappa", SocialIntentions.DATE_ACTION]:
 			continue
 		if a.id == &"bere":
 			a.satisfies = {&"sete": 300.0, &"bagno": DRINK_FILLS}
@@ -660,7 +676,13 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	keep.append(toilet_action())
 	keep.append(at_station(act(A, &"legna", "Spaccare la legna", &"spaccare_legna", &"casa_ernesto", 1.0, 0.6, {&"scopo": 18.0, &"divertimento": 4.0}, [days(LUN_SAB), window(13.0, 18.0)], [[14.0, 15.0]]), &"spaccare_legna"))
 	keep.append(cards())
+	keep.append(evening_grappa())
 	d.actions = keep
+	# la fiaschetta che ha addosso (le altre bottiglie restano nel baule): rilanciando non si sommano
+	var grappa: ItemDefinition = load("res://data/items/grappa.tres")
+	d.starting_items = d.starting_items.filter(func(i: ItemDefinition) -> bool: return i != grappa)
+	for i in GRAPPA_ON_HIM:
+		d.starting_items.append(grappa)
 	d.life_goal = "Arrivare in fondo senza dover raccontare cosa successe in miniera"
 	d.goals = [auto_goal(&"legna_inverno", "Legna per l'inverno", [
 		_daily(giving(step("Far legna nel bosco", &"bosco", 3.0, 10.5, 19.5, 1.0), &"legna", 2)),

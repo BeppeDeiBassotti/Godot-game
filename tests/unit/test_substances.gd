@@ -400,3 +400,39 @@ func test_a_drunk_never_makes_a_scene_at_a_child() -> void:
 			break
 	assert_eq(done.get("kind"), &"spettacolo", "canta, non se la prende con lui")
 	assert_true((done.get("witnesses", []) as Array).has(&"michele"), "ma lui c'era e ha visto")
+
+
+## Revisione 0.7 (scheda 16, S2): il grappino di Ernesto, la sera, da solo. L'azione è
+## nella sua scheda, consuma una grappa che ha addosso e gli dà l'effetto; senza
+## bottiglie non succede niente.
+func test_ernesto_has_his_evening_grappa() -> void:
+	var def: NpcDefinition = load("res://data/npcs/ernesto.tres")
+	var on_him := def.starting_items.filter(func(i: ItemDefinition) -> bool: return i.id == &"grappa")
+	assert_true(on_him.size() >= 2, "la fiaschetta addosso: %d" % on_him.size())
+	var ernesto := _mind("ernesto")
+	var habit: NpcAction = null
+	for a in ernesto.actions:
+		if a.id == &"grappa":
+			habit = a
+	assert_not_null(habit, "l'abitudine è un'azione della scheda")
+	assert_eq(habit.consumes_item, &"grappa")
+	ctx.places[&"casa_ernesto"] = PlaceInfo.create(&"casa_ernesto", Vector3.ZERO, [&"casa"] as Array[StringName], 0.0, 24.0, &"ernesto")
+	ctx.npc_places[&"ernesto"] = &"casa_ernesto"
+	ctx.day = 6  # sabato
+	ctx.hour = 21.25
+	assert_true(habit.score(ernesto, ctx) > 0.0, "il sabato sera gli va")
+	ctx.day = 4
+	assert_eq(habit.score(ernesto, ctx), 0.0, "il giovedì no (ci sono le carte)")
+	ctx.day = 6
+	ctx.hour = 15.0
+	assert_eq(habit.score(ernesto, ctx), 0.0, "e non di pomeriggio")
+	ctx.hour = 21.25
+	habit.start(ernesto, ctx)
+	assert_eq(SubstanceRules.signs(ernesto.agent.condition, _now()), SubstanceRules.Sign.NONE, "senza bottiglia è un bicchiere vuoto")
+	for i in 2:
+		Inventory.transfer(ctx.items.create(ItemDefinition.find(&"grappa"), &"ernesto"), null, ernesto.agent.inventory, &"ernesto", 0.0)
+	habit.start(ernesto, ctx)
+	assert_true(ernesto.agent.inventory.count(&"grappa") < 2, "una bottiglia in meno")
+	assert_true(SubstanceRules.signs(ernesto.agent.condition, _now()) > SubstanceRules.Sign.NONE, "e si vede che ha bevuto")
+	for m in [_mind("michele"), _mind("nino")]:
+		assert_true(m.actions.all(func(a: NpcAction) -> bool: return a.consumes_item == &"" or not SubstanceRules.BY_ITEM.has(a.consumes_item)), "i bambini non hanno abitudini del genere")
