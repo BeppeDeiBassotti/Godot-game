@@ -687,6 +687,7 @@ life_goal = "Che nessuno scopra mai che Pianvecchio non esiste più sulle carte"
 secrets = Array[ExtResource("16_wq14g")]([SubResource("Resource_s72nq")])
 initial_relationships = {
 &"chiara": Vector2(30, 30),
+&"cuccurullo": Vector2(0, 10),
 &"don_livio": Vector2(25, 30),
 &"ernesto": Vector2(10, 25),
 &"ettore": Vector2(25, 30),

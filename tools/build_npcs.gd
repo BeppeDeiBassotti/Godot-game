@@ -22,7 +22,7 @@ const MEAL_FILLS := -12.0
 ## Come Ernesto vede i nuovi (la sua scheda è scritta a mano: qui si aggiunge solo questo).
 const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30),
 	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15), &"aldo": Vector2(0, 10), &"chiara": Vector2(25, 25), &"ettore": Vector2(5, 15),
-	&"toni": Vector2(40, 45)}
+	&"toni": Vector2(40, 45), &"cuccurullo": Vector2(-5, 5)}
 ## Come gli altri vedono il sindaco e la maestra (N5). Il sindaco lo sopportano; la maestra
 ## piace a tutti, ai bambini di più.
 const RELATIONS_N5 := {
@@ -69,6 +69,27 @@ const RELATIONS_N7 := {
 	&"chiara": {&"toni": Vector2(15, 10)},
 	&"ettore": {&"toni": Vector2(0, 10)},
 }
+## Come gli altri vedono l'appuntato (N8): un forestiero in divisa, mandato quassù. Lo
+## salutano con rispetto e gli dicono poco; Nino è affascinato dalla divisa, Michele lo
+## scansa, Tóni (con le piante dietro il recinto) lo tiene alla larga, il sindaco lo sopporta.
+const RELATIONS_N8 := {
+	&"rosa": {&"cuccurullo": Vector2(15, 15)},
+	&"don_livio": {&"cuccurullo": Vector2(15, 25)},
+	&"giulia": {&"cuccurullo": Vector2(5, 5)},
+	&"ottavio": {&"cuccurullo": Vector2(-5, 10)},
+	&"ines": {&"cuccurullo": Vector2(15, 20)},
+	&"michele": {&"cuccurullo": Vector2(-5, 0)},
+	&"gigi": {&"cuccurullo": Vector2(10, 15)},
+	&"pina": {&"cuccurullo": Vector2(20, 20)},
+	&"nino": {&"cuccurullo": Vector2(35, 25)},
+	&"aldo": {&"cuccurullo": Vector2(0, 10)},
+	&"chiara": {&"cuccurullo": Vector2(15, 15)},
+	&"ettore": {&"cuccurullo": Vector2(15, 20)},
+	&"toni": {&"cuccurullo": Vector2(-10, 0)},
+}
+## Quello che l'appuntato ha addosso all'inizio: sigarette e due dosi dall'armadio dei reperti.
+const SIGARETTE_ON_HIM := 6
+const COCA_ON_HIM := 2
 ## Le canne che Tóni ha addosso all'inizio (le altre nella credenza della baita).
 const CANNE_ON_HIM := 3
 ## Come gli altri vedono la Pina e Nino (N4): affetto, fiducia. Gigi a Nino vuole un bene
@@ -90,8 +111,8 @@ const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
 
 func _init() -> void:
-	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore(), toni()]:
-		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7]:
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore(), toni(), cuccurullo()]:
+		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7, RELATIONS_N8]:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
@@ -1033,7 +1054,7 @@ func ettore() -> NpcDefinition:
 		visite,
 		at_station(act(A, &"ricette", "Scrivere ricette e referti", &"scrivere", &"ambulatorio", 1.0, 1.2, {&"scopo": 18.0}, [need_c(&"scopo"), window(8.0, 19.0)], [[10.0, 11.5], [14.5, 15.5]]), &"scrivere"),
 		act(A, &"febbre", "Misurarsi la febbre", &"seduto", &"casa_ettore", 0.25, 0.9, {&"scopo": 4.0, &"divertimento": 2.0}, [window(7.0, 22.5)], [[7.75, 8.25], [21.5, 22.0]]),
-		act(A, &"passeggiata", "Passeggiata col bastone", &"guardarsi_intorno", &"piazzetta", 1.0, 0.8, {&"divertimento": 18.0, &"socialita": 8.0}, [window(17.0, 19.5)], [[17.5, 18.5]]),
+		act(A, &"passeggiata", "Passeggiata col bastone", &"guardarsi_intorno", &"piazzetta", 1.0, 0.8, {&"divertimento": 18.0, &"socialita": 14.0}, [window(17.0, 19.5)], [[17.5, 18.5]]),
 		act(A, &"riviste", "Leggere le riviste mediche", &"leggere", &"casa_ettore", 1.0, 0.6, {&"divertimento": 15.0, &"scopo": 6.0}, [window(20.0, 22.75)], [[20.5, 22.0]]),
 		cards(),
 	])
@@ -1110,6 +1131,62 @@ func toni() -> NpcDefinition:
 		["chiacchiera", "Chi va piano va sano e va lontano. E chi va in paese torna stanco."],
 	])
 	_look(d, Color(0.78, 0.58, 0.45), Color(0.38, 0.3, 0.22), Color(0.26, 0.23, 0.19), Color(0.88, 0.88, 0.85), 0.93)
+	social(d)
+	return d
+
+
+## L'appuntato (N8, scheda 15): Salvatore Cuccurullo, 31 anni, napoletano, sopra la caserma.
+## La mattina i verbali in ufficio, il pomeriggio il giro di pattuglia, la sera telefona a
+## casa. Ha sempre freddo e nostalgia del mare. Fuma sigarette in pubblico; la cocaina la
+## prende di nascosto, di sopra, dall'armadio dei reperti (scheda 16). È lui che fa
+## rispettare la legge (Justice: workplaces caserma): multe e cella.
+func cuccurullo() -> NpcDefinition:
+	var d := definition(&"cuccurullo", "App. Salvatore Cuccurullo", 31, "L'appuntato. Formale e verbalizzante (\"si dà atto che\", \"favorisca i documenti\"), napoletano, ha sempre freddo e nostalgia del mare. Arresta chi fa del male alla gente.",
+		character(personality(50, 30, 60, 40, 60), [&"orgoglioso", &"ansioso"],
+			{&"lavoro": 80.0, &"verita": 60.0, &"famiglia": 70.0, &"comunita": 40.0}, [&"mare", &"osteria", &"cocaina"], [&"bosco", &"freddo"]), &"casa_cuccurullo", H.OPEN_BY_DAY, &"comodino",
+		{&"aldo": Vector2(0, 5), &"chiara": Vector2(50, 40), &"ettore": Vector2(20, 25), &"rosa": Vector2(20, 20), &"don_livio": Vector2(15, 20),
+			&"ernesto": Vector2(5, 10), &"ines": Vector2(15, 15), &"michele": Vector2(5, 5), &"gigi": Vector2(15, 15), &"pina": Vector2(20, 20),
+			&"nino": Vector2(25, 20), &"giulia": Vector2(10, 10), &"ottavio": Vector2(5, 10), &"toni": Vector2(0, 5)})
+	d.short_name = "Cuccurullo"  # non "App.": il titolo è nel nome intero (NpcMind.first_name())
+	d.pantry_start = 3
+	d.needs = needs({&"socialita": &"sociability"})
+	d.starting_items.append(load("res://data/items/chiave_cella.tres"))
+	for i in SIGARETTE_ON_HIM:
+		d.starting_items.append(load("res://data/items/sigaretta.tres"))
+	for i in COCA_ON_HIM:
+		d.starting_items.append(load("res://data/items/cocaina.tres"))
+	d.actions = common(&"casa_cuccurullo", [[23.0, 24.0], [0.0, 6.5]], [[6.5, 7.0]], [[7.0, 7.5], [12.75, 13.75], [19.25, 20.25]])
+	var sigaretta := act(A, &"sigaretta", "Una sigaretta in ufficio", &"fumare", &"caserma", 0.25, 0.9, {&"divertimento": 10.0}, [window(10.5, 18.5)], [[11.0, 11.5], [17.75, 18.25]])
+	sigaretta.prop = &"sigaretta"
+	sigaretta.consumes_item = &"sigaretta"
+	var coca := act(A, &"reperti", "Di sopra, a controllare i reperti", &"armeggiare", &"casa_cuccurullo", 0.25, 0.8, {&"divertimento": 15.0, &"energia": 10.0}, [window(13.75, 15.0)], [[14.0, 14.5]])
+	coca.consumes_item = &"cocaina"
+	d.actions.append_array([
+		at_station(act(A, &"verbali", "Scrivere i verbali", &"scrivere", &"caserma", 1.5, 1.3, {&"scopo": 25.0}, [days(LUN_SAB), window(8.0, 12.5)], [[8.5, 12.0]]), &"scrivere"),
+		act(T, &"pattuglia", "Il giro di pattuglia", &"guardarsi_intorno", &"piazzetta", 1.0, 1.1, {&"scopo": 15.0, &"socialita": 10.0}, [window(15.0, 18.0)], [[15.5, 17.0]]),
+		act(A, &"telefonata", "Telefonare a casa, a Napoli", &"parlare", &"casa_cuccurullo", 0.5, 0.9, {&"socialita": 25.0, &"divertimento": 8.0}, [window(20.25, 22.5)], [[20.5, 21.25]]),
+		act(T, &"osteria", "Un caffè corretto all'osteria", &"bere_seduto", &"osteria", 0.75, 0.5, {&"socialita": 15.0, &"sete": 6.0}, [days([2, 5] as Array[int]), window(18.25, 20.0)], [[18.5, 19.25]]),
+		at_station(act(A, &"rapporti", "Scrivere rapporti che nessuno leggerà", &"scrivere", &"caserma", 1.0, 1.1, {&"scopo": 18.0}, [need_c(&"scopo"), window(8.0, 19.0)], [[13.75, 15.0]]), &"scrivere"),
+		sigaretta, coca,
+		sunday_mass(0.8),
+	])
+	d.schedule = [
+		commit(&"ufficio", "L'ufficio in caserma", &"verbali", 8.5, 3.5, 0.9, LUN_SAB, 0.5),
+		commit(&"pattuglia", "Il giro di pattuglia", &"pattuglia", 15.5, 1.0, 0.7, TUTTI, 1.0),
+		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.5, DOMENICA),
+		commit(&"telefonata", "La telefonata a casa", &"telefonata", 20.5, 0.5, 0.6, TUTTI, 1.0),
+		bedtime(23.0),
+	]
+	d.workplaces = {&"caserma": "appuntato"}
+	d.life_goal = "Farsi trasferire al mare, e diventare maresciallo davvero prima che sua madre venga a trovarlo"
+	d.secrets = [
+		secret(&"punizione", &"cuccurullo", "L'hanno mandato quassù per punizione, dopo un pasticcio a Napoli. Alla madre scrive che è maresciallo e che comanda una stazione grande."),
+		secret(&"reperti", &"cuccurullo", "La cocaina dell'armadio dei reperti la sta finendo lui, una riga alla volta.", [&"cocaina"]),
+	]
+	d.phrase_book = phrases(&"cuccurullo", [
+		["chiacchiera", "Si dà atto che oggi fa freddo. Pure oggi. Al paese mio a quest'ora si fa il bagno."],
+	])
+	_look(d, Color(0.85, 0.68, 0.55), Color(0.12, 0.14, 0.22), Color(0.12, 0.14, 0.22), Color(0.1, 0.08, 0.07), 0.96)
 	social(d)
 	return d
 

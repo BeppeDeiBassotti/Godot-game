@@ -329,7 +329,7 @@ considerations = Array[ExtResource("2_esso5")]([SubResource("Resource_g2o1u")])
 routine_bonus = SubResource("Curve_r5ga8")
 satisfies = {
 &"divertimento": 18.0,
-&"socialita": 8.0
+&"socialita": 14.0
 }
 target_place = &"piazzetta"
 animation = &"guardarsi_intorno"
@@ -680,6 +680,7 @@ secrets = Array[ExtResource("16_luykj")]([SubResource("Resource_b33vf")])
 initial_relationships = {
 &"aldo": Vector2(20, 25),
 &"chiara": Vector2(45, 30),
+&"cuccurullo": Vector2(15, 20),
 &"don_livio": Vector2(25, 25),
 &"ernesto": Vector2(10, 20),
 &"gigi": Vector2(15, 15),

@@ -35,3 +35,5 @@ jobs:
         run: tools/ci/case_dalla_posizione.sh ./godot
       - name: Reazioni umane (orto, sedia d'altri, chi avvisa chi)
         run: tools/ci/reazioni_umane.sh ./godot
+      - name: La legge (arresto, multa, cauzione, evasione)
+        run: tools/ci/legge_in_paese.sh ./godot

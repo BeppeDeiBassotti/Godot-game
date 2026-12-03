@@ -100,7 +100,9 @@ static func is_indoor(has_ceiling: bool, walls_hit: int) -> bool:
 ## Contano prima i luoghi dello stesso piano (entro FLOOR_GAP di quota): la camera di
 ## Nino sopra il bancone non fa del negozio casa sua. Una bottega pubblica aperta
 ## (`hour` = ora di gioco, negativa = non si guarda l'orario) allo stesso piano vale
-## come un luogo di nessuno: se è la più vicina, lì non si è in casa d'altri. Solo se
+## come un luogo di nessuno, e così un ufficio pubblico (tag `pubblico`: comune, caserma
+## e cella, ambulatorio) a qualunque ora: se è il più vicino, lì non si è in casa
+## d'altri (il medico che abita sopra l'ambulatorio non vede intrusi giù). Solo se
 ## al proprio piano non c'è niente si guarda agli altri piani (un solaio senza luoghi).
 static func house_owner_at(pos: Vector3, places: Dictionary, indoor: bool, hour: float = -1.0) -> StringName:
 	if not indoor:
@@ -111,7 +113,9 @@ static func house_owner_at(pos: Vector3, places: Dictionary, indoor: bool, hour:
 	var other: StringName = &""
 	var other_dist := HOUSE_RADIUS
 	for p: PlaceInfo in places.values():
-		var shop := p.owner_id == &"" and p.has_tag(&"bottega") and (hour < 0.0 or p.is_open(hour))
+		# una bottega aperta o un ufficio pubblico (comune, caserma, ambulatorio): lì non si
+		# è in casa di chi abita di sopra
+		var shop := p.owner_id == &"" and (p.has_tag(&"pubblico") or (p.has_tag(&"bottega") and (hour < 0.0 or p.is_open(hour))))
 		if p.owner_id == &"" and not shop:
 			continue
 		var d := Vector2(p.position.x - pos.x, p.position.z - pos.z).length()

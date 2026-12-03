@@ -583,6 +583,7 @@ place_id = &"casa_giocatore"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.921, 0.000, 5.523)
 script = ExtResource("29_place_marker")
 place_id = &"municipio"
+tags = Array[StringName]([&"pubblico"])
 
 [node name="negozio" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.611, 0.000, 24.619)
@@ -596,11 +597,19 @@ close_hour = 19.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.696, 0.000, 25.631)
 script = ExtResource("29_place_marker")
 place_id = &"caserma"
+tags = Array[StringName]([&"pubblico"])
+
+[node name="cella" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.951, 0.000, 29.505)
+script = ExtResource("29_place_marker")
+place_id = &"cella"
+tags = Array[StringName]([&"pubblico"])
 
 [node name="ambulatorio" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.465, 0.000, -23.958)
 script = ExtResource("29_place_marker")
 place_id = &"ambulatorio"
+tags = Array[StringName]([&"pubblico"])
 
 [node name="casa_ernesto" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.313, 0.000, 11.484)
@@ -944,6 +953,40 @@ light_energy = 1.4
 omni_range = 6.0
 script = ExtResource("30_house_light")
 house_id = &"baita_margaro"
+
+[node name="casa_cuccurullo" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.063, 2.900, 30.935)
+script = ExtResource("29_place_marker")
+place_id = &"casa_cuccurullo"
+tags = Array[StringName]([&"acqua", &"casa", &"bagno"])
+owner_id = &"cuccurullo"
+
+[node name="letto_cuccurullo" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.313, 2.900, 29.796)
+script = ExtResource("29_place_marker")
+place_id = &"letto_cuccurullo"
+tags = Array[StringName]([&"letto"])
+owner_id = &"cuccurullo"
+
+[node name="Scala_cuccurullo" type="NavigationLink3D" parent="Scale"]
+start_position = Vector3(-3.651, 0.000, 25.991)
+end_position = Vector3(-4.984, 2.900, 30.965)
+travel_cost = 0.3
+
+[node name="Luce_cuccurullo" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.696, 2.200, 25.631)
+visible = false
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.4
+omni_range = 6.0
+script = ExtResource("30_house_light")
+house_id = &"casa_cuccurullo"
+
+[node name="LuceBagno_cuccurullo" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.149, 4.650, 25.513)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 2.8
 
 [node name="stalla" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.437, 0.000, -6.331)
@@ -1651,6 +1694,7 @@ script = ExtResource("31_porta")
 door_id = &"porta_caserma"
 open_angle_deg = 95.0
 display_name = "Porta"
+start_open = true
 
 [node name="Anta" parent="Porte/porta_caserma" instance=ExtResource("61_caserma_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1666,6 +1710,7 @@ door_id = &"cella_caserma"
 open_angle_deg = 100.0
 display_name = "Porta della cella"
 npc_auto_open = false
+lock_id = &"cella"
 
 [node name="Anta" parent="Porte/cella_caserma" instance=ExtResource("62_caserma_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1690,37 +1735,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
 shape = SubResource("forma_finestra_caserma")
 
-[node name="baule_caserma" parent="Navigazione/Contenitori" instance=ExtResource("42_baule")]
+[node name="baule_cuccurullo" parent="Navigazione/Contenitori" instance=ExtResource("42_baule")]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -10.807, 2.900, 28.162)
-container_id = &"baule_caserma"
-owner_id = &""
+container_id = &"baule_cuccurullo"
+owner_id = &"cuccurullo"
 place_id = &"caserma"
 
-[node name="comodino_caserma" parent="Navigazione/Contenitori" instance=ExtResource("43_comodino")]
+[node name="comodino_cuccurullo" parent="Navigazione/Contenitori" instance=ExtResource("43_comodino")]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -10.592, 2.900, 30.529)
-container_id = &"comodino_caserma"
-owner_id = &""
+container_id = &"comodino_cuccurullo"
+owner_id = &"cuccurullo"
 place_id = &"caserma"
 
-[node name="frigo_caserma" parent="Navigazione/Contenitori" instance=ExtResource("44_frigo")]
+[node name="frigo_cuccurullo" parent="Navigazione/Contenitori" instance=ExtResource("44_frigo")]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -8.123, 2.900, 31.087)
-container_id = &"frigo_caserma"
-owner_id = &""
+container_id = &"frigo_cuccurullo"
+owner_id = &"cuccurullo"
 place_id = &"caserma"
+content_ids = Array[StringName]([&"latte", &"formaggio"])
 
-[node name="credenza_caserma" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
+[node name="credenza_cuccurullo" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, -4.791, 2.900, 25.416)
-container_id = &"credenza_caserma"
-owner_id = &""
+container_id = &"credenza_cuccurullo"
+owner_id = &"cuccurullo"
 place_id = &"caserma"
-content_ids = Array[StringName]([&"cocaina", &"cocaina", &"metanfetamina"])
+content_ids = Array[StringName]([&"pane", &"pane", &"sigaretta", &"sigaretta"])
 
-[node name="credenza_caserma_2" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
+[node name="credenza_cuccurullo_2" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -6.051, 0.000, 31.663)
-container_id = &"credenza_caserma_2"
-owner_id = &""
+container_id = &"credenza_cuccurullo_2"
+owner_id = &"cuccurullo"
 place_id = &"caserma"
 display_name = "Armadio dei reperti"
+content_ids = Array[StringName]([&"cocaina", &"cocaina", &"metanfetamina"])
 
 [node name="gabinetto_caserma" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -10.153, 2.900, 25.180)
@@ -1729,7 +1776,7 @@ collision_mask = 0
 script = ExtResource("34_mobile_uso")
 display_name = "Gabinetto"
 activity = ExtResource("38_gabinetto")
-owner_id = &""
+owner_id = &"cuccurullo"
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/gabinetto_caserma"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
@@ -2519,22 +2566,22 @@ place_id = &"caserma"
 [node name="caserma_2" type="Marker3D" parent="Sedili"]
 transform = Transform3D(0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, 0.2588, -7.157, 2.900, 27.484)
 script = ExtResource("16_sedile")
-place_id = &"caserma"
+place_id = &"casa_cuccurullo"
 
 [node name="caserma_3" type="Marker3D" parent="Sedili"]
 transform = Transform3D(0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, 0.2588, -7.002, 2.900, 26.905)
 script = ExtResource("16_sedile")
-place_id = &"caserma"
+place_id = &"casa_cuccurullo"
 
 [node name="caserma_4" type="Marker3D" parent="Sedili"]
 transform = Transform3D(-0.2588, 0, -0.9659, 0, 1.0000, 0, 0.9659, 0, -0.2588, -8.413, 2.900, 27.148)
 script = ExtResource("16_sedile")
-place_id = &"caserma"
+place_id = &"casa_cuccurullo"
 
 [node name="caserma_5" type="Marker3D" parent="Sedili"]
 transform = Transform3D(-0.2588, 0, -0.9659, 0, 1.0000, 0, 0.9659, 0, -0.2588, -8.258, 2.900, 26.568)
 script = ExtResource("16_sedile")
-place_id = &"caserma"
+place_id = &"casa_cuccurullo"
 
 [node name="negozio_1" type="Marker3D" parent="Sedili"]
 transform = Transform3D(-0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, -0.2588, 8.154, 2.900, 26.182)
@@ -2870,19 +2917,19 @@ place_id = &"municipio"
 transform = Transform3D(0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, 0.2588, -9.926, 2.900, 26.225)
 script = ExtResource("75_postazione")
 kind = &"lavarsi"
-place_id = &"caserma"
+place_id = &"casa_cuccurullo"
 
 [node name="caserma_gabinetto_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.2588, 0, -0.9659, 0, 1.0000, 0, 0.9659, 0, -0.2588, -10.153, 2.900, 25.180)
 script = ExtResource("75_postazione")
 kind = &"gabinetto"
-place_id = &"caserma"
+place_id = &"casa_cuccurullo"
 
 [node name="caserma_cucina_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -7.059, 2.900, 30.595)
 script = ExtResource("75_postazione")
 kind = &"cucina"
-place_id = &"caserma"
+place_id = &"casa_cuccurullo"
 
 [node name="caserma_scrivere_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, -9.475, 0.000, 26.863)

@@ -92,6 +92,9 @@ const VERBS := {
 	&"took_away": "{s} si è portato via roba di {o}{luogo}",
 	&"loitered": "{s} si aggirava attorno a casa di {o}",
 	&"death_reported": "della morte di {s} è già stato avvertito chi di dovere",
+	&"arrested": "{s} ha messo in cella {o}",
+	&"fined": "{s} ha fatto la multa a {o}{luogo}",
+	&"escaped_cell": "{s} è scappato dalla cella della caserma",
 }
 
 

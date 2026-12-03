@@ -753,6 +753,7 @@ secrets = Array[ExtResource("17_siig2")]([SubResource("Resource_7pe43")])
 initial_relationships = {
 &"aldo": Vector2(-5, 5),
 &"chiara": Vector2(40, 30),
+&"cuccurullo": Vector2(5, 5),
 &"don_livio": Vector2(20, 10),
 &"ernesto": Vector2(-10, -40),
 &"ettore": Vector2(15, 20),

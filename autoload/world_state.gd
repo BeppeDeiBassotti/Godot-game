@@ -97,6 +97,10 @@ var saving := WorldSave.new(self)
 var skipping := WorldSkip.new(self)
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
+## La legge (scheda 15): chi l'appuntato insegue, chi ha già pagato, chi è in cella.
+var law := LawBook.new()
+## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
+var policing := WorldLaw.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -500,7 +504,9 @@ func _process(delta: float) -> void:
 		property.check_denounce(minds[npc_id])
 		combat.check_dead_animals(minds[npc_id])
 		combat.check_corpses(minds[npc_id])
+		policing.check(minds[npc_id])
 	combat.watch_the_fallen(delta)
+	policing.update()
 	_tick_player(GameClock.time.total_hours)
 
 

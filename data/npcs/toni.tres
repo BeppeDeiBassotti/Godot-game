@@ -767,6 +767,7 @@ secrets = Array[ExtResource("16_fa5he")]([SubResource("Resource_cpivk")])
 initial_relationships = {
 &"aldo": Vector2(-10, 0),
 &"chiara": Vector2(10, 10),
+&"cuccurullo": Vector2(-10, 0),
 &"don_livio": Vector2(5, 10),
 &"ernesto": Vector2(40, 45),
 &"ettore": Vector2(0, 5),

@@ -22,6 +22,7 @@ func add(m: Memory) -> void:
 		return
 	existing.salience = 1.0
 	existing.apologized = false  # l'ha rifatto: le scuse di prima non valgono più
+	existing.game_time = maxf(existing.game_time, m.game_time)  # conta l'ultima volta (scheda 15)
 	if m.reliability > existing.reliability:
 		memories.erase(existing)
 		memories.append(m)

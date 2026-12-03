@@ -34,7 +34,7 @@ const WEIGHT_LOITERED := -8.0
 const GRADES := {
 	&"moved_thing": Grade.ODD, &"loitered": Grade.ODD, &"opened_window": Grade.ODD,
 	&"took_away": Grade.NUISANCE, &"entered_home": Grade.NUISANCE, &"climbed_window": Grade.NUISANCE,
-	&"picked_lock": Grade.NUISANCE, &"carries_item_of": Grade.NUISANCE,
+	&"picked_lock": Grade.NUISANCE, &"carries_item_of": Grade.NUISANCE, &"escaped_cell": Grade.NUISANCE,
 	&"stole_from": Grade.THEFT, &"stole": Grade.THEFT, &"missing_item": Grade.THEFT, &"forced_lock": Grade.THEFT,
 	&"hit": Grade.VIOLENCE, &"knocked_out": Grade.VIOLENCE, &"threatened": Grade.VIOLENCE,
 	&"hurt_animal": Grade.VIOLENCE, &"blew_up": Grade.VIOLENCE,
@@ -46,7 +46,7 @@ const LABELS := {
 	Grade.VIOLENCE: "un violento", Grade.GRAVE: "un assassino",
 }
 ## Etichette che dipendono dal fatto più che dal grado.
-const VERB_LABELS := {&"threatened": "un molestatore", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie"}
+const VERB_LABELS := {&"threatened": "un molestatore", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie"}
 ## Nomi a schermo (F3).
 const NAMES := {
 	Grade.NONE: "niente", Grade.ODD: "stramberia", Grade.NUISANCE: "bravata", Grade.THEFT: "furto",

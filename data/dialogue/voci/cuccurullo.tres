@@ -1,0 +1,1956 @@
+[gd_resource type="Resource" script_class="VoiceProfile" format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_2om0w"]
+[ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_lsnyf"]
+[ext_resource type="Script" path="res://sim/dialogue/voice_profile.gd" id="3_6r1uw"]
+
+[sub_resource type="Resource" id="Resource_ke8fp"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. Appuntato Cuccurullo, stazione di Pianvecchio. Tutto in ordine?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_28and"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. Si dà atto che fa freddo. Pure oggi."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rgprb"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. Favorisca... no, niente, è l'abitudine."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vewtf"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. È venuto a sporgere denuncia? Si accomodi, che il verbale lo scrivo io."
+npc_id = &"cuccurullo"
+role = &"lavoro"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1m2ew"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. Il sottoscritto è in servizio. Mi dica."
+npc_id = &"cuccurullo"
+role = &"lavoro"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hxkq0"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. Fuori servizio un appuntato resta appuntato. Mi dica."
+npc_id = &"cuccurullo"
+role = &"fuori"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b5jhr"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. A quest'ora al paese mio si sente già il mare. Qua si sentono le capre."
+npc_id = &"cuccurullo"
+from_hour = 5.0
+to_hour = 12.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jv2vd"]
+script = ExtResource("1_2om0w")
+text = "Alt. Chi va là? Ah, è Lei. A quest'ora, in giro? Si dà atto."
+npc_id = &"cuccurullo"
+from_hour = 21.0
+to_hour = 5.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7pspc"]
+script = ExtResource("1_2om0w")
+text = "Uè, eccolo! Venga, venga, che con Lei si parla volentieri."
+npc_id = &"cuccurullo"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sadqn"]
+script = ExtResource("1_2om0w")
+text = "Lei. La tengo d'occhio. Che sia messo a verbale."
+npc_id = &"cuccurullo"
+max_affection = -15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_24inl"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. Non è giornata. Ho telefonato a mammà e c'era il mare, nel telefono."
+npc_id = &"cuccurullo"
+max_satisfaction = 35.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_00obf"]
+script = ExtResource("1_2om0w")
+text = "{saluto}. In casa mia? Mi trova fuori servizio, ma con le scarpe."
+npc_id = &"cuccurullo"
+role = &"casa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jlooc"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Si dà atto che oggi fa freddo. Pure oggi. Al paese mio a quest'ora si fa il bagno."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fw8hd"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Il sottoscritto è stato assegnato a questa stazione per esigenze di servizio. Esigenze di chi, non è dato sapere."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t13rj"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Qua il reato più grave dell'anno è stata una gallina. Poi è arrivato Lei, e vediamo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_isskd"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Mia madre crede che comando una stazione grande. Questa è una stazione. È grande per una persona."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pwvew"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Il mare. Lei lo ha visto, il mare? Qua c'è la nebbia, che è il mare dei poveri."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fykej"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Ogni sera telefono a casa. La linea cade sempre sulla parte importante."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dcnsw"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Ho comprato un altro maglione. Sono tre. Ho freddo uguale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jmsb6"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Oggi va bene. Nessun verbale, sole, e la Rosa mi ha fatto il caffè come a Napoli. Quasi."
+npc_id = &"cuccurullo"
+min_satisfaction = 70.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lxko4"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Bella giornata! Si dà atto con soddisfazione."
+npc_id = &"cuccurullo"
+min_satisfaction = 70.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hq8mq"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "In caserma non viene nessuno. O il paese è onesto, o non si fida."
+npc_id = &"cuccurullo"
+role = &"lavoro"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hl0ws"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Scrivo rapporti. Li mando in valle. Non risponde nessuno, ma li mando."
+npc_id = &"cuccurullo"
+role = &"lavoro"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0kjxd"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "A Lei lo dico: certe sere mi siedo davanti alla cella vuota e ci parlo. Non lo dica."
+npc_id = &"cuccurullo"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_72yvr"]
+script = ExtResource("1_2om0w")
+situation = &"chiacchiera"
+text = "Lo sa che il ritratto del presidente in ufficio è di due presidenti fa? Non me l'hanno mai cambiato."
+npc_id = &"cuccurullo"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ssc1m"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Ho fame. Qua la pizza non sanno cos'è."
+npc_id = &"cuccurullo"
+need_id = &"fame"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bnins"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Ho sete. Un caffè, servirebbe. Uno vero."
+npc_id = &"cuccurullo"
+need_id = &"sete"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_f4cpi"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Sono stanco. Il servizio logora, anche quando non succede niente."
+npc_id = &"cuccurullo"
+need_id = &"energia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wohuc"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Non parla con me nessuno. La divisa mette soggezione, si vede."
+npc_id = &"cuccurullo"
+need_id = &"socialita"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dlr32"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Niente da fare. Un appuntato senza reati è un uomo con un cappello."
+npc_id = &"cuccurullo"
+need_id = &"scopo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ktcrm"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Mi devo dare una sistemata. La divisa va tenuta in ordine."
+npc_id = &"cuccurullo"
+need_id = &"igiene"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hpotx"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Che noia. Neanche un furto di legna."
+npc_id = &"cuccurullo"
+need_id = &"divertimento"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ll2la"]
+script = ExtResource("1_2om0w")
+situation = &"lamentela"
+text = "Mi scusi, mi assento un momento. Esigenze di servizio."
+npc_id = &"cuccurullo"
+need_id = &"bagno"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dl3qo"]
+script = ExtResource("1_2om0w")
+situation = &"occupato"
+text = "Shh. Siamo a messa. Dopo, prego."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cmsf4"]
+script = ExtResource("1_2om0w")
+situation = &"occupato"
+text = "Dopo la funzione. In chiesa si sta composti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oon8v"]
+script = ExtResource("1_2om0w")
+situation = &"ripetuto"
+text = "Gliel'ho già detto. Agli atti risulta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g5b17"]
+script = ExtResource("1_2om0w")
+situation = &"cosa_fai_privato"
+text = "Questioni personali. Non sono oggetto di verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8vun2"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_impegno_ritardo"
+text = "Dovrei già essere altrove: {impegno}. Si dà atto del ritardo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5v231"]
+script = ExtResource("1_2om0w")
+situation = &"attivita_verbali"
+text = "Si dà atto, si mette a verbale, si firma. Poi si archivia. Poi non lo legge nessuno."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b5bmn"]
+script = ExtResource("1_2om0w")
+situation = &"attivita_pattuglia"
+text = "Per ora. In questo mestiere il per ora è la parte importante."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iwu24"]
+script = ExtResource("1_2om0w")
+situation = &"attivita_sigaretta"
+text = "Sono contate. Mi arrivano da valle una volta al mese, come la posta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_57klw"]
+script = ExtResource("1_2om0w")
+situation = &"dorme"
+text = "Zzz... favorisca... i documenti... zzz... mammà..."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gerni"]
+script = ExtResource("1_2om0w")
+situation = &"come_va"
+text = "Bene, grazie. A parte il freddo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1qbbk"]
+script = ExtResource("1_2om0w")
+situation = &"come_va"
+text = "Come un napoletano in montagna. Cioè male, con dignità."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vuywl"]
+script = ExtResource("1_2om0w")
+situation = &"come_va"
+text = "Benissimo! Mi sento un maresciallo."
+npc_id = &"cuccurullo"
+min_satisfaction = 70.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nng2d"]
+script = ExtResource("1_2om0w")
+situation = &"come_va"
+text = "Male. Ma non lo metta a verbale."
+npc_id = &"cuccurullo"
+max_satisfaction = 35.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lveql"]
+script = ExtResource("1_2om0w")
+situation = &"cosa_fai"
+text = "{sto}. In servizio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8iktt"]
+script = ExtResource("1_2om0w")
+situation = &"cosa_fai"
+text = "{azione}, come da regolamento."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c361e"]
+script = ExtResource("1_2om0w")
+situation = &"voce"
+text = "A titolo informale, non è una deposizione: si dice che {voce}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qji7o"]
+script = ExtResource("1_2om0w")
+situation = &"voce"
+text = "Mi è stato riferito che {voce}. Da verificare."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_osjiq"]
+script = ExtResource("1_2om0w")
+situation = &"niente_voci"
+text = "Niente da segnalare. Purtroppo. Cioè, per fortuna."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_41c2p"]
+script = ExtResource("1_2om0w")
+situation = &"niente_voci"
+text = "Nessuna notizia di reato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rgo4a"]
+script = ExtResource("1_2om0w")
+situation = &"confidenza"
+text = "Va bene. Mi dica pure, in via confidenziale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tcbn3"]
+script = ExtResource("1_2om0w")
+situation = &"confidenza"
+text = "Lei mi pare una persona per bene. Domandi."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1oe3v"]
+script = ExtResource("1_2om0w")
+situation = &"offeso"
+text = "Ma come si permette? Oltraggio a pubblico ufficiale, questo!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dyn53"]
+script = ExtResource("1_2om0w")
+situation = &"offeso"
+text = "Badi a come parla. Sono in divisa."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_svwor"]
+script = ExtResource("1_2om0w")
+situation = &"congedo"
+text = "Arrivederci. Righi dritto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i5gel"]
+script = ExtResource("1_2om0w")
+situation = &"congedo"
+text = "Vada pure. E si copra, che qua si gela."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jx0av"]
+script = ExtResource("1_2om0w")
+situation = &"congedo"
+text = "Buona giornata. Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bfvp2"]
+script = ExtResource("1_2om0w")
+situation = &"congedo"
+text = "A presto! E se passa dalla caserma, il caffè c'è. Non buono, ma c'è."
+npc_id = &"cuccurullo"
+min_affection = 30.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p73ip"]
+script = ExtResource("1_2om0w")
+situation = &"rifiuto"
+text = "Su questo non posso esprimermi. Segreto d'ufficio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hxpqc"]
+script = ExtResource("1_2om0w")
+situation = &"rifiuto"
+text = "Non insista. Non è materia di conversazione."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1vbks"]
+script = ExtResource("1_2om0w")
+situation = &"opinione_se_stesso"
+text = "Io? Un servitore dello Stato. In un posto dove lo Stato si è dimenticato di essere."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eena0"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "{persona}? Persona incensurata. Per quanto mi risulta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kq2bn"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "{persona}. Agli atti non c'è niente. Ma gli atti sono pochi."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mpiy5"]
+script = ExtResource("1_2om0w")
+situation = &"opinione_rifiuto"
+text = "Sulle persone il sottoscritto non si pronuncia. Si pronuncia il giudice."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o21lm"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "Il sindaco fa il suo. Io faccio il mio. Ci diamo del Lei e ci sopportiamo con rispetto."
+npc_id = &"cuccurullo"
+about_id = &"aldo"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_phtic"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "Il sindaco firma ordinanze che non valgono la carta. Io non dico niente. Per ora."
+npc_id = &"cuccurullo"
+about_id = &"aldo"
+max_about_affection = 0.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_00nrs"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "La maestra... una persona di cultura. Di grande cultura. E di grande... insomma, una persona."
+npc_id = &"cuccurullo"
+about_id = &"chiara"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g605t"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "La maestra mi corregge i verbali. Con la penna rossa."
+npc_id = &"cuccurullo"
+about_id = &"chiara"
+max_about_affection = 0.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pageq"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "Il dottore è una brava persona. Pure lui ha freddo, pure lui sta qua per sbaglio."
+npc_id = &"cuccurullo"
+about_id = &"ettore"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i4rr3"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "La Rosa mi fa il caffè. A lei darei una medaglia."
+npc_id = &"cuccurullo"
+about_id = &"rosa"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nm00b"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "Il margaro, lassù. Fuma roba che odora strano. Ma il sottoscritto non sale fino alla baita senza motivo."
+npc_id = &"cuccurullo"
+about_id = &"toni"
+max_about_affection = 0.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_csya1"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "Il margaro è un uomo tranquillo. Le capre non fanno reati."
+npc_id = &"cuccurullo"
+about_id = &"toni"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bboi6"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "Il signor Ernesto è un uomo d'altri tempi. Mi guarda storto, ma con educazione."
+npc_id = &"cuccurullo"
+about_id = &"ernesto"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8bxmf"]
+script = ExtResource("1_2om0w")
+situation = &"opinione"
+text = "Il signor Ernesto non mi saluta. Si dà atto."
+npc_id = &"cuccurullo"
+about_id = &"ernesto"
+max_about_affection = 0.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w3ivg"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_notte"
+text = "È notte. Il sottoscritto è vigile. Più o meno."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_812c5"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_nebbia"
+text = "Con questa nebbia non si vede chi commette reati. Ma neanche loro vedono me."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gyile"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_sereno"
+text = "Sereno. Si vedono le montagne. Il mare no, ma pazienza."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i305f"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_velato"
+text = "Cielo coperto. Come il mio umore."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xdrev"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_arma_addosso"
+text = "{arma}. Ha il porto d'armi? No? Lo metto a verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jxn6r"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_arma_addosso"
+text = "Lei gira con {arma}. Si dà atto. E stia attento a cosa ne fa."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oafge"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_arma_paura"
+text = "Metta giù {arma}! Subito! Sono un pubblico ufficiale!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nv336"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_arma_freddo"
+text = "{arma}. Ne ho viste, a Napoli. Le consiglio di metterla via, per il suo bene."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tbemh"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_arma_casa"
+text = "In caserma con {arma}? Fuori. O dentro la cella, scelga Lei."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x1m52"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_attrezzo"
+text = "{arma}. Attrezzo da lavoro. Va bene, purché resti tale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l64tk"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_impegno_ora"
+text = "Adesso no: {impegno}. Servizio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kom3a"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_impegno"
+text = "Alle {ora} sono impegnato: {impegno}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qlf7w"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_evento"
+text = "Mi risulta che {voce}. Indagherò."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x1vh0"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_ricordo_bene"
+text = "Il sottoscritto ricorda che {motivo}. Glielo riconosco."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xg5m1"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_ricordo_male"
+text = "Agli atti risulta che {motivo}. Non me lo sono scordato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sximh"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_ferito"
+text = "Lei è ferito! Chi è stato? Vada dal dottore, poi venga a sporgere denuncia."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mvt4d"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_malato"
+text = "Ha una brutta cera. Il dottore riceve il martedì e il venerdì."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a5wpn"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_niente"
+text = "Niente da segnalare."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5uk76"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_lungo_visto"
+text = "Lei ha la faccia di uno che ha visto qualcosa nel bosco. Non lo metta a verbale: non ci crederebbe nessuno. Neanche io. Credo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vrtwx"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_lungo_avviso"
+text = "Di notte nel bosco non ci vada. Non è un ordine, è un consiglio. Ho sentito cose che non so scrivere in un verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5g6fx"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_legame_coppia"
+text = "Due fidanzati. Al paese mio si sposano in fretta. Qua ci pensano un inverno."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5fnmf"]
+script = ExtResource("1_2om0w")
+situation = &"mondo_legame_cotta"
+text = "Si vede che è innamorato. Lo so riconoscere. Lo sono anch'io. Cioè, no. Non lo metta a verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j43xo"]
+script = ExtResource("1_2om0w")
+situation = &"porta_chiede"
+text = "Chi è? Stazione dei carabinieri, il sottoscritto è fuori servizio ma risponde."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uxivc"]
+script = ExtResource("1_2om0w")
+situation = &"porta_entra"
+text = "Entri pure. Si pulisca le scarpe, che il pavimento l'ho lavato io."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_62a5i"]
+script = ExtResource("1_2om0w")
+situation = &"porta_rifiuta"
+text = "Non è orario. Se è un'emergenza, bussi più forte."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qspfv"]
+script = ExtResource("1_2om0w")
+situation = &"porta_ostile"
+text = "Non apro. E si allontani, che sono armato di pazienza. Finita."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2004x"]
+script = ExtResource("1_2om0w")
+situation = &"porta_rancore"
+text = "No. Non dopo che {motivo}. È agli atti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oikkw"]
+script = ExtResource("1_2om0w")
+situation = &"intruso"
+text = "Lei è in casa di un pubblico ufficiale! Fuori, o la arresto!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3pws5"]
+script = ExtResource("1_2om0w")
+situation = &"intruso_amico"
+text = "Ah, è Lei. Mi ha fatto prendere un colpo. Bussi, la prossima volta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b86us"]
+script = ExtResource("1_2om0w")
+situation = &"furto_ostile"
+text = "Furto aggravato, sotto gli occhi del sottoscritto! Fermo!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_81kuu"]
+script = ExtResource("1_2om0w")
+situation = &"furto_avvertimento"
+text = "Quello lo rimetta dov'era. Subito. È un ordine."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v2mv3"]
+script = ExtResource("1_2om0w")
+situation = &"furto_sospetto"
+text = "La tengo d'occhio. Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h24ed"]
+script = ExtResource("1_2om0w")
+situation = &"furto_fuga"
+text = "Al ladro! Fermatelo!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aq28x"]
+script = ExtResource("1_2om0w")
+situation = &"oggetto_sparito"
+text = "Manca {oggetto}! Un furto. In caserma! Questa poi."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ardi7"]
+script = ExtResource("1_2om0w")
+situation = &"oggetto_sparito_sospetto"
+text = "{oggetto} è sparito. È passato solo {chi}. Annoto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oeq8v"]
+script = ExtResource("1_2om0w")
+situation = &"rissa_fuga"
+text = "Rinforzi! Mi servono rinforzi! Non ci sono rinforzi..."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bnrel"]
+script = ExtResource("1_2om0w")
+situation = &"rissa_avverte"
+text = "Fermi! In nome della legge, fermi!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cifba"]
+script = ExtResource("1_2om0w")
+situation = &"rissa_ostile"
+text = "Aggressione a pubblico ufficiale! Si aggrava la sua posizione!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wedpx"]
+script = ExtResource("1_2om0w")
+situation = &"rissa_attacca"
+text = "Adesso basta! Le metto le mani addosso io, per legge!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0l5wx"]
+script = ExtResource("1_2om0w")
+situation = &"rissa_difende"
+text = "Giù le mani dall'Arma!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8s2vs"]
+script = ExtResource("1_2om0w")
+situation = &"rissa_a_terra"
+text = "Ugh... mammà..."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pq87x"]
+script = ExtResource("1_2om0w")
+situation = &"tra_saluto"
+text = "{saluto}, {chi}. Tutto in ordine?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8hkbj"]
+script = ExtResource("1_2om0w")
+situation = &"tra_saluto"
+text = "{chi}. Si dà atto che La vedo bene."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o41w6"]
+script = ExtResource("1_2om0w")
+situation = &"tra_saluto_amico"
+text = "{chi}! Uè! Come stiamo?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mf42u"]
+script = ExtResource("1_2om0w")
+situation = &"tra_saluto_rancore"
+text = "{chi}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q347j"]
+script = ExtResource("1_2om0w")
+situation = &"tra_saluto_rancore"
+text = "Mh. Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vxxey"]
+script = ExtResource("1_2om0w")
+situation = &"tra_congedo"
+text = "La saluto, {chi}. Righi dritto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_021er"]
+script = ExtResource("1_2om0w")
+situation = &"tra_voce"
+text = "{chi}, in via informale: mi risulta che {voce}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kn7d0"]
+script = ExtResource("1_2om0w")
+situation = &"tra_voce_crede"
+text = "Ah. Lo metto agli atti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_trnv2"]
+script = ExtResource("1_2om0w")
+situation = &"tra_voce_dubbio"
+text = "Pettegolezzi. Senza prove non procedo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y032x"]
+script = ExtResource("1_2om0w")
+situation = &"tra_grazie"
+text = "{chi}, grazie: il sottoscritto ricorda che {motivo}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4m8k7"]
+script = ExtResource("1_2om0w")
+situation = &"tra_grazie_risposta"
+text = "Dovere. Servo lo Stato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c4s2t"]
+script = ExtResource("1_2om0w")
+situation = &"tra_sfuriata"
+text = "{chi}! Agli atti risulta che {motivo}! E non mi è andata giù!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u4ywm"]
+script = ExtResource("1_2om0w")
+situation = &"tra_sfuriata_risposta"
+text = "Si calmi, o la metto a verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qnxuy"]
+script = ExtResource("1_2om0w")
+situation = &"tra_pace"
+text = "{chi}, archiviamo. Facciamo pace."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ro6uh"]
+script = ExtResource("1_2om0w")
+situation = &"tra_pace_risposta"
+text = "D'accordo. Archiviato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b467b"]
+script = ExtResource("1_2om0w")
+situation = &"tra_invito"
+text = "{chi}, stasera un caffè corretto all'osteria? Per il freddo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_epaq2"]
+script = ExtResource("1_2om0w")
+situation = &"tra_invito_si"
+text = "Volentieri. Corretto, mi raccomando."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v683l"]
+script = ExtResource("1_2om0w")
+situation = &"tra_invito_no"
+text = "Stasera sono di servizio. Cioè, di telefonata."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1uc5y"]
+script = ExtResource("1_2om0w")
+situation = &"tra_impegno"
+text = "Dopo, {chi}: {impegno}. Servizio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4yiii"]
+script = ExtResource("1_2om0w")
+situation = &"tra_tempo_nebbia"
+text = "Nebbia, {chi}. Il mare dei poveri."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_trxa0"]
+script = ExtResource("1_2om0w")
+situation = &"tra_tempo_sereno"
+text = "Sereno, {chi}. Si vedono le montagne, e basta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xtkj7"]
+script = ExtResource("1_2om0w")
+situation = &"tra_giu"
+text = "{chi}, La vedo giù. Se qualcuno Le ha fatto qualcosa, la caserma è sempre aperta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yn8iy"]
+script = ExtResource("1_2om0w")
+situation = &"tra_corte"
+text = "{chi}... stasera, all'osteria. Se Le va. Offro io. Non è un ordine, è un invito."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_22lc1"]
+script = ExtResource("1_2om0w")
+situation = &"passa_saluto"
+text = "{saluto}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_f8svj"]
+script = ExtResource("1_2om0w")
+situation = &"passa_saluto"
+text = "Tutto in ordine."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w23gv"]
+script = ExtResource("1_2om0w")
+situation = &"passa_amico"
+text = "Uè! Buongiorno!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_orli7"]
+script = ExtResource("1_2om0w")
+situation = &"passa_rancore"
+text = "Mh. La tengo d'occhio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j3rj8"]
+script = ExtResource("1_2om0w")
+situation = &"passa_rancore"
+text = "Lei."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kv1uo"]
+script = ExtResource("1_2om0w")
+situation = &"passa_corsa"
+text = "Piano! Dove scappa? Ha qualcosa da dichiarare?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ksxcb"]
+script = ExtResource("1_2om0w")
+situation = &"passa_accovacciato"
+text = "Cosa fa lì accovacciato? Si alzi, che è sospetto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_evapp"]
+script = ExtResource("1_2om0w")
+situation = &"passa_notte"
+text = "A quest'ora in giro? Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_60wcg"]
+script = ExtResource("1_2om0w")
+situation = &"gia_detto"
+text = "Come già messo a verbale:"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_racnb"]
+script = ExtResource("1_2om0w")
+situation = &"gia_detto"
+text = "Ribadisco:"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_04ivv"]
+script = ExtResource("1_2om0w")
+situation = &"cambia_discorso"
+text = "Non è materia di conversazione. Ha visto che freddo?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_188qv"]
+script = ExtResource("1_2om0w")
+situation = &"cambia_discorso"
+text = "Parliamo d'altro. Del mare, per esempio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_axq0a"]
+script = ExtResource("1_2om0w")
+situation = &"insistenza"
+text = "Lei insiste. Anche questo è agli atti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0bgxe"]
+script = ExtResource("1_2om0w")
+situation = &"basta"
+text = "Basta così. Può andare."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aai6p"]
+script = ExtResource("1_2om0w")
+situation = &"basta"
+text = "Il colloquio è terminato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6pybl"]
+script = ExtResource("1_2om0w")
+situation = &"voce_nuova"
+text = "{persona}? Non mi risultava. Annoto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uvje1"]
+script = ExtResource("1_2om0w")
+situation = &"voce_gia_nota"
+text = "Mi risulta già. Il sottoscritto è informato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5a01n"]
+script = ExtResource("1_2om0w")
+situation = &"non_ci_credo"
+text = "{persona}? Senza prove non ci credo. Sono un tutore della legge, non della chiacchiera."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7tir3"]
+script = ExtResource("1_2om0w")
+situation = &"voce_falsa_su_di_me"
+text = "Falso! Diffamazione! Potrei procedere d'ufficio!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l078v"]
+script = ExtResource("1_2om0w")
+situation = &"voce_vera_su_di_me"
+text = "...Chi gliel'ha detto? Non lo ripeta. Glielo chiedo da uomo, non da appuntato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x1hqe"]
+script = ExtResource("1_2om0w")
+situation = &"intento_grazie"
+text = "Un momento. Grazie: il sottoscritto ricorda che {motivo}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v0hqu"]
+script = ExtResource("1_2om0w")
+situation = &"intento_sfuriata"
+text = "Lei! Agli atti risulta che {motivo}. Non mi è andata giù."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0etog"]
+script = ExtResource("1_2om0w")
+situation = &"intento_pace"
+text = "Senta, archiviamo la questione. Facciamo pace."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q4qot"]
+script = ExtResource("1_2om0w")
+situation = &"intento_invito"
+text = "Stasera alle {ora}, all'osteria. Un caffè corretto. Offro io."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_74utj"]
+script = ExtResource("1_2om0w")
+situation = &"intento_chiama"
+text = "Lei! Un momento, prego!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_06afg"]
+script = ExtResource("1_2om0w")
+situation = &"intento_maldicenza"
+text = "In via del tutto informale: stia attento a {chi}. Si dice che {voce}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yh364"]
+script = ExtResource("1_2om0w")
+situation = &"intento_chiede"
+text = "Se le capita {oggetto}, me lo porti in caserma. Mi serve. Per servizio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0v4ra"]
+script = ExtResource("1_2om0w")
+situation = &"intento_ritrovo"
+text = "Stasera c'è la {cosa}, verso le {ora}. Ci sarò. In servizio d'ordine."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0tbig"]
+script = ExtResource("1_2om0w")
+situation = &"intento_sospetto"
+text = "Glielo dico chiaro: da quando è sparita {cosa}, il sottoscritto pensa a Lei. Indago."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lk6ab"]
+script = ExtResource("1_2om0w")
+situation = &"intento_corte"
+text = "Senta... stasera alle {ora} sono all'osteria. Se viene, offro io. Fuori servizio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2hfqx"]
+script = ExtResource("1_2om0w")
+situation = &"invito_si"
+text = "Bene. A stasera."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iysly"]
+script = ExtResource("1_2om0w")
+situation = &"invito_no"
+text = "Peccato. Sarà per un'altra volta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0ebbs"]
+script = ExtResource("1_2om0w")
+situation = &"scuse_accettate"
+text = "Scuse accettate. Archiviamo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ssclk"]
+script = ExtResource("1_2om0w")
+situation = &"scuse_fredde"
+text = "Mh. Prendo atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vx1fh"]
+script = ExtResource("1_2om0w")
+situation = &"tono_scherzo_bene"
+text = "Ah ah! Bella questa. Al paese mio ne diciamo di peggio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8heta"]
+script = ExtResource("1_2om0w")
+situation = &"tono_scherzo_male"
+text = "Non scherzi con un pubblico ufficiale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ysl4o"]
+script = ExtResource("1_2om0w")
+situation = &"tono_gentile_bene"
+text = "Lei è gentile. Si dà atto con piacere."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ve8s8"]
+script = ExtResource("1_2om0w")
+situation = &"tono_gentile_male"
+text = "Sì, sì. Venga al punto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fy6fl"]
+script = ExtResource("1_2om0w")
+situation = &"tono_diretto_bene"
+text = "Diretto. Mi piace. Come un verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d4gjv"]
+script = ExtResource("1_2om0w")
+situation = &"tono_diretto_male"
+text = "Moderi i toni. Sono in divisa."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1dl4s"]
+script = ExtResource("1_2om0w")
+situation = &"fine_impegno"
+text = "Devo andare: {impegno}. Servizio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h1tmy"]
+script = ExtResource("1_2om0w")
+situation = &"fine_bisogno"
+text = "Mi scusi: {bisogno}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q4on2"]
+script = ExtResource("1_2om0w")
+situation = &"fine_stanco"
+text = "Basta, sono stanco. Chiudo il verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_go76k"]
+script = ExtResource("1_2om0w")
+situation = &"minaccia_paura"
+text = "Va bene, va bene! Ma è tutto agli atti, eh!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a0dmr"]
+script = ExtResource("1_2om0w")
+situation = &"minaccia_fredda"
+text = "Mi minaccia? Minaccia a pubblico ufficiale. Ci pensi bene."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q1kqv"]
+script = ExtResource("1_2om0w")
+situation = &"minaccia_sfida"
+text = "Ci provi. Poi la cella la inauguriamo con Lei."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3pleu"]
+script = ExtResource("1_2om0w")
+situation = &"calma_bene"
+text = "Ha ragione. Mi ricompongo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6qbr1"]
+script = ExtResource("1_2om0w")
+situation = &"calma_male"
+text = "Non mi dica di calmarmi! Sono io che dico agli altri di calmarsi!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hv0s0"]
+script = ExtResource("1_2om0w")
+situation = &"calma_niente"
+text = "Sono calmissimo. Da regolamento."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3mr74"]
+script = ExtResource("1_2om0w")
+situation = &"accusa_offeso"
+text = "Io? Lei accusa l'Arma? Si rende conto?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ikfxr"]
+script = ExtResource("1_2om0w")
+situation = &"accusa_nega"
+text = "Non è vero. E lo metto a verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_66nek"]
+script = ExtResource("1_2om0w")
+situation = &"parolaccia_offeso"
+text = "Linguaggio scurrile in presenza di pubblico ufficiale. Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_04ccf"]
+script = ExtResource("1_2om0w")
+situation = &"parolaccia_ride"
+text = "Eh. Al paese mio la diciamo meglio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8te7g"]
+script = ExtResource("1_2om0w")
+situation = &"presentazione"
+text = "Appuntato Salvatore Cuccurullo, comandante della stazione di Pianvecchio. L'unico, per la verità."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mgtmb"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_nome"
+text = "E Lei? Favorisca le generalità."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mwrg7"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_nome_sentito"
+text = "Lei è quel {sentito}? Mi è stato segnalato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r0sum"]
+script = ExtResource("1_2om0w")
+situation = &"nome_ricevuto"
+text = "{tuo_nome}. Agli atti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jlq1r"]
+script = ExtResource("1_2om0w")
+situation = &"nome_ricevuto_sentito"
+text = "{tuo_nome}, come mi risultava. Bene."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vpfc3"]
+script = ExtResource("1_2om0w")
+situation = &"nome_diverso_subito"
+text = "{tuo_nome}? Ma a me risulta {sentito}. Falsa dichiarazione di generalità? Annoto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4atxc"]
+script = ExtResource("1_2om0w")
+situation = &"nome_rifiuto"
+text = "Rifiuta di dare le generalità. Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5pp5b"]
+script = ExtResource("1_2om0w")
+situation = &"saluto_nome"
+text = "{saluto}, {tuo_nome}. Tutto in ordine?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rinnu"]
+script = ExtResource("1_2om0w")
+situation = &"saluto_nome"
+text = "Ah, {tuo_nome}. Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lx302"]
+script = ExtResource("1_2om0w")
+situation = &"saluto_nome_dubbio"
+text = "{saluto}... {tuo_nome}. Se le generalità sono vere."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iktqg"]
+script = ExtResource("1_2om0w")
+situation = &"nome_cambiato"
+text = "Lei mi ha dato generalità false. È agli atti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_taujx"]
+script = ExtResource("1_2om0w")
+situation = &"passa_saluto_nome"
+text = "{saluto}, {tuo_nome}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hv4am"]
+script = ExtResource("1_2om0w")
+situation = &"passa_amico_nome"
+text = "Uè, {tuo_nome}! Buongiorno!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5nvtg"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_dove_qui"
+text = "{chi}? È lì. A due passi. Il sottoscritto vede tutto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1jrxw"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_dove_casa"
+text = "{chi}? A quest'ora è a casa. Mi risulta."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iemyp"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_dove_posto"
+text = "{chi}? {luogo}, secondo i miei appunti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bxyui"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_dove_boh"
+text = "{chi}? Non mi risulta. Non è sotto sorveglianza."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_70t3t"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_dove_rancore"
+text = "Non lo so. E se lo sapessi non glielo direi."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cfkgu"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_dove_tace"
+text = "Con quella roba addosso? Non dico niente. Anzi, Le chiedo io qualcosa."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xai8o"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_paura"
+text = "{luogo}? Non ci vado senza rinforzi. E rinforzi non ce ne sono."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4q8ey"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_piace"
+text = "{luogo}? Mi piace. Si sta caldi."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uo2nq"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_nonpiace"
+text = "{luogo}? Freddo. Come tutto, quassù."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k587j"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_chiuso"
+text = "{luogo}? Chiuso. Apre alle {apre}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8hnxc"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_vado"
+text = "{luogo}? Ci vado alle {ora}: {impegno}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7lk2j"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_chi"
+text = "{luogo}? Adesso c'è {chi}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5xs0c"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_mio"
+text = "È la caserma. O casa mia. Sono la stessa cosa, purtroppo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_78nov"]
+script = ExtResource("1_2om0w")
+situation = &"chiedi_posto_niente"
+text = "{luogo}? Niente da segnalare."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4kngt"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_chiede"
+text = "Un momento. {oggetto} è di {padrone}. Come mai ce l'ha Lei? Favorisca spiegazioni."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ktt2a"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_chiede_mio"
+text = "Quello è mio! Dove l'ha preso? Lo metto a verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0htew"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_insiste"
+text = "Non mi ha risposto. Dove l'ha preso?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y7es4"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_indaga"
+text = "Ah sì? Dove, di preciso? E quando? Mi servono i dettagli per il verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_prarm"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_lascia"
+text = "Va bene. Per stavolta non procedo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kr5fk"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_crede"
+text = "Ah. Allora è tutto in regola."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ba0yj"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_crede_mio"
+text = "Trovato, dice. Può darsi. Ma è mio: me lo restituisca."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_67h2r"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_non_crede"
+text = "Non ci credo. La tengo d'occhio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_txaje"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_minaccia"
+text = "Mi prende in giro? Quello è mio. Se ne vada, e la denuncia gliela faccio io."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xfavk"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_al_padrone"
+text = "Come vuole. Lo chiedo a {padrone}, e poi vediamo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bhexu"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_restituito"
+text = "Ecco. Restituzione spontanea: ne terrò conto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_55i4t"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_riporti"
+text = "Bene. Lo riporti a {padrone}. Controllerò."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yvafa"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_dico_rifiuto"
+text = "Non sono affari Suoi. Cioè, sì, sono un appuntato. Ma no."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i7oyw"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_dico_trovato"
+text = "L'ho trovato per terra. Lo stavo per mettere tra i reperti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4er75"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_dico_dato"
+text = "Me l'ha dato {padrone}. Chieda a lui."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5kt6v"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_dico_mio"
+text = "È mio. Regolarmente."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pmp8s"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_dico_rendo"
+text = "Va bene. Tenga. Archiviamo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p1flu"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_colto_contraddice"
+text = "Un momento. Prima mi ha raccontato un'altra versione. Dichiarazioni contraddittorie."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t1mwe"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_colto_versione"
+text = "Strano. A {chi} ha raccontato tutt'altro. Me l'hanno riferito."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0ssom"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_colto_io"
+text = "Io? Io non Le ho dato niente. Si dà atto."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7rmrw"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_colto_casa"
+text = "In casa di {padrone}? E cosa ci faceva, in casa di {padrone}? Violazione di domicilio?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8br3b"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_colto_cero"
+text = "{luogo}? C'ero anch'io, in pattuglia. Per terra non c'era niente."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v08go"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_non_ci_credo_su"
+text = "{chi}? No. {chi} è incensurato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fbqq4"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_vago"
+text = "Non ricorda dove, non ricorda quando. Reticenza. La metto a verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0ioyc"]
+script = ExtResource("1_2om0w")
+situation = &"sfida_non_capisce"
+text = "Come? Parli chiaro. Dove l'ha preso?"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lytc2"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_gradito"
+text = "Oh. Mi lusinga. Fuori servizio, s'intende."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pcwxo"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_arrossisce"
+text = "Ehm. Grazie. Fa caldo, all'improvviso. Per la prima volta da quando sono qua."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e1u6w"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_ricambia"
+text = "Anche Lei... Lei mi piace. Ecco, l'ho detto. Non lo metta a verbale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4hodp"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_ride"
+text = "Ah ah! Ma che dice? Sono in divisa!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gq0pb"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_imbarazzo"
+text = "Ehm. Parliamo d'altro. Del regolamento, per esempio."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6upyn"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_gelo"
+text = "No. Non è appropriato."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_136sk"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_troppo"
+text = "Basta, per favore. Sono un pubblico ufficiale."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dg5g0"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_basta"
+text = "Basta! Si allontani."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2jl1e"]
+script = ExtResource("1_2om0w")
+situation = &"flirt_impegnato"
+text = "Lei è gentile, ma il mio cuore è già impegnato. Con {chi}. Non lo dica."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nw54v"]
+script = ExtResource("1_2om0w")
+situation = &"legge_alt"
+text = "Alt! Lei! Fermo dove sta! Favorisca i documenti!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_geh4g"]
+script = ExtResource("1_2om0w")
+situation = &"legge_alt"
+text = "In nome della legge, fermo! Non mi faccia correre, che col freddo mi si chiudono i bronchi!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bag1u"]
+script = ExtResource("1_2om0w")
+situation = &"legge_alt"
+text = "Ehi, Lei! Fermo lì! Carabinieri!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8auju"]
+script = ExtResource("1_2om0w")
+situation = &"legge_multa"
+text = "Si dà atto che {fatto}. Sono {multa} di multa. Favorisca."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gg2d7"]
+script = ExtResource("1_2om0w")
+situation = &"legge_multa"
+text = "Verbale numero... uno. Per il fatto che {fatto}: {multa}. E ringrazi che non la porto dentro."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xxsl0"]
+script = ExtResource("1_2om0w")
+situation = &"legge_multa"
+text = "Favorisca i documenti. Per il fatto che {fatto}, la sanzione è di {multa}."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8c85t"]
+script = ExtResource("1_2om0w")
+situation = &"legge_multa_niente"
+text = "Non ha i soldi? Allora la multa la sconta in cella. Prego, mi segua."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5cqag"]
+script = ExtResource("1_2om0w")
+situation = &"legge_multa_niente"
+text = "Nullatenente. Si dà atto. La pena si converte in ore di cella: andiamo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aj4qh"]
+script = ExtResource("1_2om0w")
+situation = &"legge_arresto"
+text = "Lei è in arresto. {fatto}. In cella: {ore} ore. E finalmente la inauguriamo."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7y44r"]
+script = ExtResource("1_2om0w")
+situation = &"legge_arresto"
+text = "In nome della legge, La dichiaro in arresto: {fatto}. Mi segua senza storie."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_owrly"]
+script = ExtResource("1_2om0w")
+situation = &"legge_arresto"
+text = "Si dà atto che {fatto}. Le mani dove le vedo. In caserma, {ore} ore."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_femco"]
+script = ExtResource("1_2om0w")
+situation = &"legge_rilascio"
+text = "Pena scontata. Può andare. E che non La riveda qua dentro."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_25b8e"]
+script = ExtResource("1_2om0w")
+situation = &"legge_rilascio"
+text = "Fuori. Righi dritto, e si ricordi di questa cella."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0jd65"]
+script = ExtResource("1_2om0w")
+situation = &"legge_evaso"
+text = "È scappato dalla cella! Sotto il mio naso! Lo riprendo, parola di appuntato!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xv537"]
+script = ExtResource("1_2om0w")
+situation = &"legge_evaso"
+text = "Evaso! Mannaggia! Che figura con la stazione di valle!"
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sx6qy"]
+script = ExtResource("1_2om0w")
+situation = &"morto_saputo"
+text = "Madonna santa. Arrivo subito. Nessuno tocchi niente: è una scena del crimine."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8f25f"]
+script = ExtResource("1_2om0w")
+situation = &"morto_saputo"
+text = "Cosa? {morto}? Mi faccia vedere. E che nessuno si allontani: verbale per tutti."
+npc_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d8p5l"]
+script = ExtResource("2_lsnyf")
+lines = Array[ExtResource("1_2om0w")]([SubResource("Resource_ke8fp"), SubResource("Resource_28and"), SubResource("Resource_rgprb"), SubResource("Resource_vewtf"), SubResource("Resource_1m2ew"), SubResource("Resource_hxkq0"), SubResource("Resource_b5jhr"), SubResource("Resource_jv2vd"), SubResource("Resource_7pspc"), SubResource("Resource_sadqn"), SubResource("Resource_24inl"), SubResource("Resource_00obf"), SubResource("Resource_jlooc"), SubResource("Resource_fw8hd"), SubResource("Resource_t13rj"), SubResource("Resource_isskd"), SubResource("Resource_pwvew"), SubResource("Resource_fykej"), SubResource("Resource_dcnsw"), SubResource("Resource_jmsb6"), SubResource("Resource_lxko4"), SubResource("Resource_hq8mq"), SubResource("Resource_hl0ws"), SubResource("Resource_0kjxd"), SubResource("Resource_72yvr"), SubResource("Resource_ssc1m"), SubResource("Resource_bnins"), SubResource("Resource_f4cpi"), SubResource("Resource_wohuc"), SubResource("Resource_dlr32"), SubResource("Resource_ktcrm"), SubResource("Resource_hpotx"), SubResource("Resource_ll2la"), SubResource("Resource_dl3qo"), SubResource("Resource_cmsf4"), SubResource("Resource_oon8v"), SubResource("Resource_g5b17"), SubResource("Resource_8vun2"), SubResource("Resource_5v231"), SubResource("Resource_b5bmn"), SubResource("Resource_iwu24"), SubResource("Resource_57klw"), SubResource("Resource_gerni"), SubResource("Resource_1qbbk"), SubResource("Resource_vuywl"), SubResource("Resource_nng2d"), SubResource("Resource_lveql"), SubResource("Resource_8iktt"), SubResource("Resource_c361e"), SubResource("Resource_qji7o"), SubResource("Resource_osjiq"), SubResource("Resource_41c2p"), SubResource("Resource_rgo4a"), SubResource("Resource_tcbn3"), SubResource("Resource_1oe3v"), SubResource("Resource_dyn53"), SubResource("Resource_svwor"), SubResource("Resource_i5gel"), SubResource("Resource_jx0av"), SubResource("Resource_bfvp2"), SubResource("Resource_p73ip"), SubResource("Resource_hxpqc"), SubResource("Resource_1vbks"), SubResource("Resource_eena0"), SubResource("Resource_kq2bn"), SubResource("Resource_mpiy5"), SubResource("Resource_o21lm"), SubResource("Resource_phtic"), SubResource("Resource_00nrs"), SubResource("Resource_g605t"), SubResource("Resource_pageq"), SubResource("Resource_i4rr3"), SubResource("Resource_nm00b"), SubResource("Resource_csya1"), SubResource("Resource_bboi6"), SubResource("Resource_8bxmf"), SubResource("Resource_w3ivg"), SubResource("Resource_812c5"), SubResource("Resource_gyile"), SubResource("Resource_i305f"), SubResource("Resource_xdrev"), SubResource("Resource_jxn6r"), SubResource("Resource_oafge"), SubResource("Resource_nv336"), SubResource("Resource_tbemh"), SubResource("Resource_x1m52"), SubResource("Resource_l64tk"), SubResource("Resource_kom3a"), SubResource("Resource_qlf7w"), SubResource("Resource_x1vh0"), SubResource("Resource_xg5m1"), SubResource("Resource_sximh"), SubResource("Resource_mvt4d"), SubResource("Resource_a5wpn"), SubResource("Resource_5uk76"), SubResource("Resource_vrtwx"), SubResource("Resource_5g6fx"), SubResource("Resource_5fnmf"), SubResource("Resource_j43xo"), SubResource("Resource_uxivc"), SubResource("Resource_62a5i"), SubResource("Resource_qspfv"), SubResource("Resource_2004x"), SubResource("Resource_oikkw"), SubResource("Resource_3pws5"), SubResource("Resource_b86us"), SubResource("Resource_81kuu"), SubResource("Resource_v2mv3"), SubResource("Resource_h24ed"), SubResource("Resource_aq28x"), SubResource("Resource_ardi7"), SubResource("Resource_oeq8v"), SubResource("Resource_bnrel"), SubResource("Resource_cifba"), SubResource("Resource_wedpx"), SubResource("Resource_0l5wx"), SubResource("Resource_8s2vs"), SubResource("Resource_pq87x"), SubResource("Resource_8hkbj"), SubResource("Resource_o41w6"), SubResource("Resource_mf42u"), SubResource("Resource_q347j"), SubResource("Resource_vxxey"), SubResource("Resource_021er"), SubResource("Resource_kn7d0"), SubResource("Resource_trnv2"), SubResource("Resource_y032x"), SubResource("Resource_4m8k7"), SubResource("Resource_c4s2t"), SubResource("Resource_u4ywm"), SubResource("Resource_qnxuy"), SubResource("Resource_ro6uh"), SubResource("Resource_b467b"), SubResource("Resource_epaq2"), SubResource("Resource_v683l"), SubResource("Resource_1uc5y"), SubResource("Resource_4yiii"), SubResource("Resource_trxa0"), SubResource("Resource_xtkj7"), SubResource("Resource_yn8iy"), SubResource("Resource_22lc1"), SubResource("Resource_f8svj"), SubResource("Resource_w23gv"), SubResource("Resource_orli7"), SubResource("Resource_j3rj8"), SubResource("Resource_kv1uo"), SubResource("Resource_ksxcb"), SubResource("Resource_evapp"), SubResource("Resource_60wcg"), SubResource("Resource_racnb"), SubResource("Resource_04ivv"), SubResource("Resource_188qv"), SubResource("Resource_axq0a"), SubResource("Resource_0bgxe"), SubResource("Resource_aai6p"), SubResource("Resource_6pybl"), SubResource("Resource_uvje1"), SubResource("Resource_5a01n"), SubResource("Resource_7tir3"), SubResource("Resource_l078v"), SubResource("Resource_x1hqe"), SubResource("Resource_v0hqu"), SubResource("Resource_0etog"), SubResource("Resource_q4qot"), SubResource("Resource_74utj"), SubResource("Resource_06afg"), SubResource("Resource_yh364"), SubResource("Resource_0v4ra"), SubResource("Resource_0tbig"), SubResource("Resource_lk6ab"), SubResource("Resource_2hfqx"), SubResource("Resource_iysly"), SubResource("Resource_0ebbs"), SubResource("Resource_ssclk"), SubResource("Resource_vx1fh"), SubResource("Resource_8heta"), SubResource("Resource_ysl4o"), SubResource("Resource_ve8s8"), SubResource("Resource_fy6fl"), SubResource("Resource_d4gjv"), SubResource("Resource_1dl4s"), SubResource("Resource_h1tmy"), SubResource("Resource_q4on2"), SubResource("Resource_go76k"), SubResource("Resource_a0dmr"), SubResource("Resource_q1kqv"), SubResource("Resource_3pleu"), SubResource("Resource_6qbr1"), SubResource("Resource_hv0s0"), SubResource("Resource_3mr74"), SubResource("Resource_ikfxr"), SubResource("Resource_66nek"), SubResource("Resource_04ccf"), SubResource("Resource_8te7g"), SubResource("Resource_mgtmb"), SubResource("Resource_mwrg7"), SubResource("Resource_r0sum"), SubResource("Resource_jlq1r"), SubResource("Resource_vpfc3"), SubResource("Resource_4atxc"), SubResource("Resource_5pp5b"), SubResource("Resource_rinnu"), SubResource("Resource_lx302"), SubResource("Resource_iktqg"), SubResource("Resource_taujx"), SubResource("Resource_hv4am"), SubResource("Resource_5nvtg"), SubResource("Resource_1jrxw"), SubResource("Resource_iemyp"), SubResource("Resource_bxyui"), SubResource("Resource_70t3t"), SubResource("Resource_cfkgu"), SubResource("Resource_xai8o"), SubResource("Resource_4q8ey"), SubResource("Resource_uo2nq"), SubResource("Resource_k587j"), SubResource("Resource_8hnxc"), SubResource("Resource_7lk2j"), SubResource("Resource_5xs0c"), SubResource("Resource_78nov"), SubResource("Resource_4kngt"), SubResource("Resource_ktt2a"), SubResource("Resource_0htew"), SubResource("Resource_y7es4"), SubResource("Resource_prarm"), SubResource("Resource_kr5fk"), SubResource("Resource_ba0yj"), SubResource("Resource_67h2r"), SubResource("Resource_txaje"), SubResource("Resource_xfavk"), SubResource("Resource_bhexu"), SubResource("Resource_55i4t"), SubResource("Resource_yvafa"), SubResource("Resource_i7oyw"), SubResource("Resource_4er75"), SubResource("Resource_5kt6v"), SubResource("Resource_pmp8s"), SubResource("Resource_p1flu"), SubResource("Resource_t1mwe"), SubResource("Resource_0ssom"), SubResource("Resource_7rmrw"), SubResource("Resource_8br3b"), SubResource("Resource_v08go"), SubResource("Resource_fbqq4"), SubResource("Resource_0ioyc"), SubResource("Resource_lytc2"), SubResource("Resource_pcwxo"), SubResource("Resource_e1u6w"), SubResource("Resource_4hodp"), SubResource("Resource_gq0pb"), SubResource("Resource_6upyn"), SubResource("Resource_136sk"), SubResource("Resource_dg5g0"), SubResource("Resource_2jl1e"), SubResource("Resource_nw54v"), SubResource("Resource_geh4g"), SubResource("Resource_bag1u"), SubResource("Resource_8auju"), SubResource("Resource_gg2d7"), SubResource("Resource_xxsl0"), SubResource("Resource_8c85t"), SubResource("Resource_5cqag"), SubResource("Resource_aj4qh"), SubResource("Resource_7y44r"), SubResource("Resource_owrly"), SubResource("Resource_femco"), SubResource("Resource_25b8e"), SubResource("Resource_0jd65"), SubResource("Resource_xv537"), SubResource("Resource_sx6qy"), SubResource("Resource_8f25f")])
+
+[resource]
+script = ExtResource("3_6r1uw")
+npc_id = &"cuccurullo"
+tu_from_rapport = 0.0
+openers = Array[String](["Dunque.", "Allora.", "Uè."])
+opener_chance = 0.3
+low_mood_openers = Array[String](["Mannaggia.", "Eh."])
+closers = Array[String]([". Si dà atto.", ", e mi creda."])
+closer_chance = 0.2
+fillers = Array[String](["per così dire", "come si suol dire"])
+filler_chance = 0.1
+notes = "Appuntato. Linguaggio da verbale con il napoletano che scappa; freddo e nostalgia del mare; Lei a tutti. Arresta chi fa del male alla gente. Sui reperti e sulla cella cambia discorso."
+book = SubResource("Resource_d8p5l")

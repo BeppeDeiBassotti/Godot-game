@@ -62,6 +62,7 @@ func _ready() -> void:
 	fight = NpcFight.new(self)
 	dread = NpcDread.new(self)
 	reporter = NpcReport.new(self)
+	law = NpcLaw.new(self)
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
@@ -101,6 +102,8 @@ var _stare_left := 0.0
 var dread: NpcDread
 ## Corre a dire di un morto a chi di dovere (NpcReport).
 var reporter: NpcReport
+## La legge (scheda 15): in cella ci resta; l'appuntato insegue i colpevoli (NpcLaw).
+var law: NpcLaw
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
 var rescuer: NpcRescue
 ## Scappa dagli zombie e corre a chiudersi in casa (actors/npc/npc_zombie_flight.gd).
@@ -138,6 +141,8 @@ func _think(delta: float) -> void:
 	navigation.idle()
 	if is_knocked_out():
 		return  # a terra: Character mostra l'animazione, la mente aspetta che si rialzi
+	if law.jailed():
+		return  # in cella: il corpo resta dentro finché non esce
 	if conversation_partner != null:
 		if seated:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
@@ -157,6 +162,9 @@ func _think(delta: float) -> void:
 		_stand_if_moving()
 		return
 	if reporter.update(delta):
+		_stand_if_moving()
+		return
+	if law.update(delta):
 		_stand_if_moving()
 		return
 	if approach.update(delta, _player(), here):

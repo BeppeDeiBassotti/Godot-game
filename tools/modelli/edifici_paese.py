@@ -424,7 +424,7 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 def caserma() -> tuple[House, Mesh, Mesh]:
 	"""La stazione dei carabinieri: intonaco grigio, le inferriate al piano terra, la
 	tabella blu sopra la porta e la bandiera. Dentro l'ufficio dell'appuntato e la cella
-	con la porta a sbarre (mai usata); sopra la sua stanza."""
+	con la porta a sbarre (mai usata, fino all'appuntato: scheda 15); sopra la sua stanza."""
 	st = Style(
 		width=8.0, depth=7.6, h_ground=2.9, h_upper=2.3, pitch_deg=26, overhang=0.5,
 		ground_mat="intonaco_sporco", upper_mat="intonaco_sporco", gable_mat="intonaco_sporco",
@@ -453,6 +453,8 @@ def caserma() -> tuple[House, Mesh, Mesh]:
 		"hinge": (gap0 + 0.02, 0.0, cz1), "u": (1, 0, 0), "n": (0, 0, 1), "open": (0, 0, -1),
 		"width": gap1 - gap0 - 0.04, "height": 2.03, "mat": "ferro", "kind": "sbarre", "node": "cella",
 	})
+	# il luogo della cella (scheda 15): dove l'appuntato mette chi arresta
+	h.punti["cella"] = ((cx0 + xi) / 2 - 0.3, 0.0, (cz1 - zi) / 2)
 	# branda, coperta e secchio dentro la cella
 	extra.box((xi - 0.75, 0.0, -zi + 0.2), (xi - 0.05, 0.45, -zi + 2.1), by_normal("verde_oliva", "ferro"))
 	col.box((xi - 0.75, 0.0, -zi + 0.2), (xi - 0.05, 0.45, -zi + 2.1), "ferro")

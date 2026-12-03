@@ -59,6 +59,9 @@ const QUESTIONS := {
 	"toma_pina": ["Quanta toma <<porta|porti>> giù?", "Due forme. Il resto me lo mangio io."],
 	"canna": ["Cosa <<fuma|fumi>>?", "Erbe di montagna. Fanno bene alle ossa."],
 	"piante": ["Che piante sono?", "Piante mie. Crescono e basta."],
+	"verbali": ["Cosa <<sta|stai>> scrivendo?", "Verbali. Si dà atto, si mette a verbale, si firma."],
+	"pattuglia": ["Tutto tranquillo?", "Per ora. Il per ora è la parte importante."],
+	"sigaretta": ["Me ne <<offre|offri>> una?", "Sono contate. Come tutto, quassù."],
 }
 
 
