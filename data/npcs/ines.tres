@@ -619,7 +619,7 @@ importance = 0.4
 script = ExtResource("16_0csyx")
 id = &"copre_michele"
 owner_id = &"ines"
-description = "Sa che Michele esce di notte e va nel bosco. Lascia la porta accostata e lo copre con Ernesto."
+description = "Sa che Michele esce di notte e va nel bosco, e lo sa anche Ernesto. Fanno finta tutti e due che sia un bambino normale e non ne parlano con nessuno."
 exposure = 5.0
 
 [resource]

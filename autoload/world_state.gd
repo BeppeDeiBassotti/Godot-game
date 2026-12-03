@@ -349,6 +349,28 @@ func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
 		SocialIntentions.after_date(mind, entry, other, GameClock.time.total_hours, rng)
 		_settle_bond(mind, other)
 		_settle_bond(other, mind)
+		_seen_courting(mind, other)
+
+
+## Una serata con chi gli piace, quando uno dei due è sposato con un terzo: chi c'era
+## l'ha visto ("fa il filo a Ines"), e da lì la voce arriva anche al marito o alla
+## moglie (Bonds.spouse_jealousy).
+func _seen_courting(a: NpcMind, b: NpcMind) -> void:
+	if Bonds.attraction(a, b.npc_id) < Bonds.CRUSH:
+		return
+	var married := false
+	for m: NpcMind in [a, b]:
+		var p := Bonds.partner_of(m)
+		married = married or (p != &"" and p != a.npc_id and p != b.npc_id)
+	if not married:
+		return
+	var place: StringName = npc_places.get(a.npc_id, &"")
+	var witnesses: Array[StringName] = []
+	for id: StringName in minds:
+		if place != &"" and id != a.npc_id and id != b.npc_id and npc_places.get(id, &"") == place and not (minds[id] as NpcMind).is_asleep():
+			witnesses.append(id)
+	if not witnesses.is_empty():
+		RumorBus.report(RumorBus.make_fact(a.npc_id, Bonds.VERB_FLIRTED, b.npc_id, place, -5.0), witnesses)
 
 
 ## Dopo una serata in due: si mettono insieme, o uno si dichiara e l'altro dice di no

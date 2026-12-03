@@ -31,12 +31,9 @@ about = &"michele"
 secret_id = &"copre_michele"
 sensitivity = 8.0
 answer_surface = "Michele è un bambino buono. Studia, aiuta, non dà fastidio a nessuno."
-answer_half = "È un bambino che dorme poco. Lo sento girare per casa, la notte."
+answer_half = "Dorme poco, come suo padre. Ma è un bambino normale, eh. Normalissimo. Perché me lo <<chiede|chiedi>>?"
 min_rapport_half = 25.0
 teaches_half = Array[StringName]([&"michele_dorme_poco"])
-answer_truth = "Esce. Di notte va nel bosco. Io gli lascio la porta accostata e a Ernesto non dico niente. Torna sempre, eh. Sempre con le scarpe asciutte, anche quando piove."
-min_rapport_truth = 50.0
-teaches_truth = Array[StringName]([&"michele_bosco_notte", &"ines_copre_michele"])
 lie = "Dorme come un sasso, da quando era piccolo. Bisogna svegliarlo con le cannonate."
 lie_teaches = Array[StringName]([&"ines_dice_dorme"])
 
@@ -46,13 +43,12 @@ id = &"i_michele_bosco"
 question = "<<Lo sa|Lo sai>> che Michele va nel bosco, di notte?"
 about = &"michele"
 requires_knowledge = Array[StringName]([&"michele_bosco_notte"])
-hidden_by_knowledge = Array[StringName]([&"ines_copre_michele"])
 secret_id = &"copre_michele"
 sensitivity = 12.0
 answer_surface = "Chi l'ha detto? Gente che parla. Michele di notte dorme."
-answer_truth = "Non <<lo dica|dirlo>> a Ernesto, per carità. Dove va non lo so. Non me l'ha mai detto e io non gliel'ho chiesto: ho paura della risposta."
-min_rapport_truth = 40.0
-teaches_truth = Array[StringName]([&"ines_copre_michele"])
+answer_half = "Michele è un bambino come gli altri. Va a scuola, fa i compiti, aiuta in casa. Parliamo d'altro, Madonna santa."
+min_rapport_half = 30.0
+affection_delta = -1.0
 
 [sub_resource type="Resource" id="Resource_i_paese"]
 script = ExtResource("1_topic")

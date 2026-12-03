@@ -72,6 +72,7 @@ const VERBS := {
 	&"threatened": "{s} ha minacciato {o}{luogo}",
 	&"accused": "{s} ha dato del delinquente a {o}",
 	&"flirted_with": "{s} ha fatto il filo a {o}",
+	&"made_jealous": "{s} ha fatto ingelosire {o}",
 	&"cursed_at": "{s} ha coperto di insulti {o}",
 	&"hit": "{s} ha messo le mani addosso a {o}{luogo}",
 	&"knocked_out": "{s} ha pestato {o} fino a lasciarlo a terra{luogo}",

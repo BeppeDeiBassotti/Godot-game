@@ -637,7 +637,7 @@ static func evening_grappa() -> NpcAction:
 
 
 func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
-	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato"],
+	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso"],
 		{&"lavoro": 75.0, &"famiglia": 60.0, &"verita": 35.0, &"comunita": 35.0}, [&"intagliare", &"bosco", &"zappare"], [&"miniera", &"fotografare"])
 	d.key_habit = H.ALWAYS_LOCKED
 	d.spare_key_spot = &"cassapanca"
@@ -748,7 +748,7 @@ func ines() -> NpcDefinition:
 		bedtime(22.5),
 	]
 	d.life_goal = "Tenere insieme la famiglia, e che Michele un giorno parli"
-	d.secrets = [secret(&"copre_michele", &"ines", "Sa che Michele esce di notte e va nel bosco. Lascia la porta accostata e lo copre con Ernesto.")]
+	d.secrets = [secret(&"copre_michele", &"ines", "Sa che Michele esce di notte e va nel bosco, e lo sa anche Ernesto. Fanno finta tutti e due che sia un bambino normale e non ne parlano con nessuno.")]
 	d.phrase_book = phrases(&"ines", [
 		["saluto", "{saluto}! <<Lei è|Tu sei>> quello nuovo. Io sono la moglie di Ernesto, sì, quella giovane. Lo so cosa dicono."],
 		["chiacchiera", "Ernesto brontola, ma è buono come il pane. Il pane di ieri, però."],
