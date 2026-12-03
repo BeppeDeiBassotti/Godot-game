@@ -65,6 +65,8 @@ var dead_minds: Dictionary = {}
 var combat := WorldCombat.new(self)
 ## Le sezioni del salvataggio che riguardano la simulazione (aiutante: autoload/world_save.gd).
 var saving := WorldSave.new(self)
+## Il salto di tempo dal menu di pausa (aiutante: autoload/world_skip.gd).
+var skipping := WorldSkip.new(self)
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).

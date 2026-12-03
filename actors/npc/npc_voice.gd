@@ -161,6 +161,8 @@ func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionar
 ## Un botta e risposta tra abitanti (una chiacchierata, la sfida per una cosa d'altri):
 ## dice le sue battute al suo turno, una ogni SECONDS_PER_LINE.
 func _on_lines_spoken(lines: Array[Dictionary]) -> void:
+	if WorldState.skipping.active:
+		return  # chiacchiere delle ore saltate: fuori scena, non si sentono
 	var mine := false
 	for i in lines.size():
 		var line: Dictionary = lines[i]
@@ -216,6 +218,8 @@ func _on_thing_missed(owner_id: StringName, item_id: StringName, suspect: String
 ## Un evento del regista gli fa dire una battuta (situazione di frasario facoltativa,
 ## con la battuta di ripiego; `{chi}` = l'altra persona dell'evento).
 func _on_line_said(npc_id: StringName, situation: StringName, fallback: String, about: StringName) -> void:
+	if WorldState.skipping.active:
+		return
 	if npc_id != _npc.mind.npc_id:
 		return
 	var listener: StringName = about if about != &"" else LineGrammar.PLAYER

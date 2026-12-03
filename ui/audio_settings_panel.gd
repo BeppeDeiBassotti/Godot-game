@@ -98,7 +98,7 @@ const KEYS := [
 		["Esamina", "vista 3D: trascina per girare, tasto destro per spostare, rotellina per lo zoom"]]],
 	["Altro", [
 		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["F10", "impostazioni e questo elenco"], ["F5", "salva la partita"], ["F9", "carica la partita salvata"],
-		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "menu di pausa (riprendi, audio, mouse, comandi, schermo intero, salva, carica, ricomincia, esci) o chiudere una finestra"],
+		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "menu di pausa (riprendi, audio, mouse, comandi, schermo intero, far passare il tempo, velocità del gioco, salva, carica, ricomincia, esci; a letto: dormire fino a un'ora) o chiudere una finestra"],
 		["E su un contenitore aperto", "richiuderlo (anche le tasche di qualcuno)"]]],
 ]
 

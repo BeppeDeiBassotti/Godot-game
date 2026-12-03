@@ -56,6 +56,7 @@ func _ready() -> void:
 	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
 	WorldState.door_knocked.connect(_on_door_knocked)
+	GameClock.time_skipped.connect(_on_time_skipped)
 	door_visit = NpcDoorVisit.new(self)
 	approach = NpcApproach.new(self, mind)
 	fight = NpcFight.new(self)
@@ -245,6 +246,22 @@ func _on_action_changed(action: NpcAction) -> void:
 	navigation.reset()
 	_fetch_done = false
 	_fetch_target = null
+
+
+## Il tempo è saltato avanti (menu di pausa): la mente ha già vissuto quelle ore fuori
+## scena (WorldSkip), il corpo ricompare dove lei lo vuole, già arrivato. Chi è a
+## terra o morto resta dov'è.
+func _on_time_skipped(_hours: float) -> void:
+	if mind.is_dead() or is_knocked_out():
+		return
+	spot.release()
+	conversation_partner = null
+	if mind.current_target != &"" and WorldState.places.has(mind.current_target):
+		global_position = _target_position()
+	velocity = Vector3.ZERO
+	navigation.reset()
+	WorldState.set_npc_position(mind.npc_id, global_position)
+	WorldState.set_npc_place(mind.npc_id, mind.current_target)
 
 
 func _target_position() -> Vector3:
