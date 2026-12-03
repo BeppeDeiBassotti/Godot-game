@@ -83,7 +83,7 @@ func _allowed() -> Dictionary:
 	for s: String in OTHERS:
 		out[s] = OTHERS[s]
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
-	for table: Dictionary in [SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES, LawRules.LINES, Justice.LINES]:
+	for table: Dictionary in [Offense.LINES, YardRules.LINES, ExplainTalk.LINES, LawRules.LINES, SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES, Justice.LINES]:
 		for key: Variant in table:
 			var names: Array = []
 			for m in re.search_all(String(table[key])):
@@ -149,9 +149,9 @@ func test_markers_are_balanced() -> void:
 func test_rendered_lines_are_clean() -> void:
 	var rng := seeded_rng()
 	var values := {}
-	for s: String in ["saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
+	for s: String in ["morto", "colpevole", "etichetta", "fatto", "saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
 			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome",
-			"tuo_nome", "sentito", "fatto", "multa", "ore", "morto"]:
+			"tuo_nome", "sentito", "multa", "ore"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)

@@ -126,4 +126,4 @@ Regole nate dal controllo notturno dei dialoghi (dicembre 2026): ogni battuta de
 - **Impegni**: "ho da fare: …" lo dice solo chi lo sta facendo e non è al suo posto di lavoro o in compagnia; chi a quell'ora è altrove dice che è in ritardo (`mondo_impegno_ritardo`). L'etichetta dell'impegno tiene le maiuscole dei nomi (`LineGrammar.lower_label`, elenco `PROPER`: un abitante nuovo aggiunge lì il suo nome).
 - **Bambini**: non invitano a bere (situazione `intento_gioca`), chiedono conto solo delle cose loro, hanno battute loro per armi, sostanze, il Lungo, domande e sfide.
 - **Controlli**: `tests/unit/test_action_talk.gd`; `test_voices.gd` conosce le situazioni nuove.
-
+- **Reazioni proporzionate, voce per abitante**: le situazioni di `Offense`, `YardRules`, `ExplainTalk` e `LawRules` (`roba_*`, `furto_altrui_avvertimento`, `cortile_*`, `spiega_chiede` / `spiega_accetta` / `spiega_rifiuta`, `morto_corre`) hanno una battuta per ognuno dei tredici in `tools/build_voices.gd`; le altre restano al ripiego del loro `LINES`. Nelle battute con `{oggetto}` si evita il pronome ("rimetta tutto dov'era") perché l'oggetto può essere maschile o femminile.
