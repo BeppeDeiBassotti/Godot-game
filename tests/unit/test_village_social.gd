@@ -3,7 +3,7 @@ extends TestCase
 ## (chiacchiere, intenzioni realizzate, serate): il paese si muove ma resta tranquillo.
 ## Vedi docs/schede/08_intenzioni_sociali.md, sezione 4.
 
-const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore"]
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni"]
 const STEP := 0.05
 ## Ore di strada a ogni cambio di azione: senza, i bisogni non scendono mai abbastanza
 ## da far sentire a qualcuno la solitudine (nel gioco vero si cammina).
@@ -160,7 +160,9 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 	var minds: Dictionary = r["minds"]
 	var done: Dictionary = r["done"]
 	assert_true(done["tell_off"] <= 2, "al massimo un paio di sfuriate, non una al giorno: %s" % done)
-	assert_true(float(r["peak"]) >= 40.0, "il regista sente il torto: picco di tensione %.1f" % r["peak"])
+	# ben sopra la noia del regista; con più abitanti un torto solo pesa un po' meno
+	# (il polso è per testa, VillagePulse.REFERENCE_PEOPLE / N)
+	assert_true(float(r["peak"]) >= DirectorLogic.BORED_TENSION + 15.0, "il regista sente il torto: picco di tensione %.1f" % r["peak"])
 	assert_true(float(r["late"]) < float(r["peak"]) * 0.5, "e poi la tensione rientra: da %.1f a %.1f negli ultimi tre giorni (alla fine %.1f: %s)" % [r["peak"], r["late"], r["tension"], r["why"]])
 	for id in IDS:
 		var mind: NpcMind = minds[id]

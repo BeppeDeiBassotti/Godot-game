@@ -53,6 +53,11 @@ LAYOUT = [
 # La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
 # verso il paese (+X): (x, z, rotazione). Il terreno lì è già in piano a quota 0.
 BAITA = (-47.0, -22.0, math.pi / 2)
+# Dove Tóni porta Bianchina a pascolare (luogo "alpeggio"), nella stessa radura della baita.
+ALPEGGIO = (-50.0, -29.0)
+# Le piante di canapa di Tóni, nascoste dietro il recinto della capra (scheda 16, N7).
+CANAPA = [(-55.5, -26.5), (-56.3, -25.6), (-55.2, -27.6)]
+CANAPAIA = (-54.2, -26.4)  # il luogo davanti alle piante
 
 # Luoghi dentro le case: (place_id, edificio, punto dell'edificio, tag, apertura, chiusura)
 # All'osteria si beve gratis e si fa la spesa (la piccola bottega di Rosa al bancone).
@@ -65,15 +70,18 @@ LUOGHI_CASE = [
 	("negozio", "negozio", "dentro", ["spesa", "bottega"], 7.5, 19.5),  # la spesa si fa dalla Pina
 	("caserma", "caserma", "dentro", [], 0.0, 24.0),
 	("ambulatorio", "ambulatorio", "dentro", [], 0.0, 24.0),
-	("baita_margaro", "baita_margaro", "dentro", [], 0.0, 24.0),
 ]
 
 # Case degli NPC: (proprietario, edificio). Per ognuna: "casa_<id>" al lavello (tag acqua e casa:
 # la fontanella di casa, preferita alle altre fonti) e "letto_<id>" accanto al letto, entrambi
 # del proprietario (owner_id), più una luce che la simulazione accende e spegne (world/house_light.gd).
+# Edifici che sono tutti casa (niente bottega sotto): il luogo di casa ha il nome dell'edificio.
+CASE_INTERE = {"baita_margaro"}
+
+
 def casa_di(owner: str, building: str) -> str:
 	"""Il luogo "casa" di chi abita in `building`: la casa stessa, o casa_<id> sopra una bottega."""
-	return building if building.startswith("casa_") else f"casa_{owner}"
+	return building if building.startswith("casa_") or building in CASE_INTERE else f"casa_{owner}"
 
 
 CASE_NPC = [
@@ -87,6 +95,7 @@ CASE_NPC = [
 	("aldo", "municipio"),  # il sindaco, sopra il comune (casa_aldo)
 	("ettore", "ambulatorio"),  # il medico, sopra l'ambulatorio (casa_ettore)
 	("chiara", "casa_maestra"),  # la maestra
+	("toni", "baita_margaro"),  # il margaro, fuori paese: la baita è tutta casa sua
 ]
 
 def luogo_di(building: str, place: list) -> str:
@@ -268,6 +277,7 @@ SERRATURE = {
 	"osteria": "osteria",  # la chiude Rosa quando se ne va (ShopRules); la chiave l'ha lei
 	"negozio": "negozio",  # la chiude la Pina; una chiave ce l'ha lei, l'altra Nino
 	"casa_maestra": "casa_maestra",
+	"baita_margaro": "baita_margaro",  # Tóni la chiude quando va via; la chiave di scorta è sotto il sasso
 }
 # Chi abita in ogni casa (proprietario degli oggetti nei contenitori).
 ABITANTI = {
@@ -277,6 +287,7 @@ ABITANTI = {
 	"ambulatorio": "ettore",  # l'ambulatorio e la casa di sopra: il medico
 	"municipio": "aldo",  # il comune (l'archivio) e l'appartamento di sopra: il sindaco
 	"casa_maestra": "chiara",
+	"baita_margaro": "toni",
 }
 # Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
 PADRONI = {"osteria": "rosa"}
@@ -358,7 +369,10 @@ CONTENUTI = {
 	},
 	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
 	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
-	"baita_margaro": {"credenza": ["canna", "canna", "canna", "cime_canapa"]},
+	"baita_margaro": {
+		"credenza": ["canna", "canna", "canna", "canna", "cime_canapa", "formaggio", "formaggio", "pane"],
+		"baule": ["chiave_baita_margaro", "trinciato"],
+	},
 	"osteria": {
 		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
 	},
@@ -700,14 +714,16 @@ def main() -> None:
 	for owner, building in CASE_NPC:
 		punti = where[building][3]
 		home = casa_di(owner, building)
-		x, y, z = world(building, punti["acqua"])
+		# il punto di casa sta tra i muri (BuildingZones): il lavello, o "casa" se l'acqua è fuori
+		x, y, z = world(building, punti.get("casa", punti["acqua"]))
 		sc.place(home, x, y, z, ["acqua", "casa", "bagno"], owner=owner)
 		x, y, z = world(building, punti["letto"])
 		sc.place(f"letto_{owner}", x, y, z, ["letto"], owner=owner)
 		for other, point in punti.get("letti_extra", {}).items():  # chi abita con lui (scheda 14)
 			x, y, z = world(building, point)
 			sc.place(f"letto_{other}", x, y, z, ["letto"], owner=other)
-		sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
+		if "scala_giu" in punti:  # la baita è a un piano solo
+			sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
 		x, y, z = world(building, punti["dentro"])
 		sc.house_light(f"Luce_{owner}", home, x, y + 2.2, z)
 		if "luce_bagno" in punti:
@@ -726,6 +742,12 @@ def main() -> None:
 	# all'imbocco della miniera c'è il banco da lavoro: lì si copiano le chiavi
 	sc.place("imbocco_miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, ["fabbro"])
 	sc.place("fermata", FERMATA[0] - 1.0, 0.0, FERMATA[1] + 1.2, [])
+	# il pascolo alto di Tóni, nella radura della baita oltre la latrina (N7)
+	ax, az = ALPEGGIO
+	sc.place("alpeggio", ax, ground(ax, az), az, [])
+	# le piante di canapa dietro il recinto: lì Tóni raccoglie le cime per la pipa
+	cx, cz = CANAPAIA
+	sc.place("canapaia", cx, ground(cx, cz), cz, [])
 
 	# --- porte, contenitori, luci, cantina ---------------------------------------
 	porte_e_contenitori(sc, houses, where)
@@ -842,6 +864,9 @@ def main() -> None:
 	sc.instance("Armeria", f"{nav}/Case", "res://world/armeria.tscn", tr(ax, ground(ax, az), az, 0.0))
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
+	# le piante di canapa di Tóni (fuori da Navigazione: le cime si raccolgono e ricrescono)
+	for i, (cx, cz) in enumerate(CANAPA):
+		sc.instance(f"Canapa{i + 1}", "Mobili", "res://world/nature/pianta_canapa.tscn", tr(cx, ground(cx, cz), cz, i * 1.3))
 	body[0:0] = sc.subs
 	# l'intestazione si scrive alla fine, quando tutte le risorse esterne sono note
 	head = f"[gd_scene load_steps={len(sc.ext) + len(sc.subs) + 2} format=3]\n\n" + "\n".join(sc.ext) + "\n\n"

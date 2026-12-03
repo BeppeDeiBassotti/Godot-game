@@ -830,7 +830,8 @@ initial_relationships = {
 &"nino": Vector2(20, 15),
 "ottavio": Vector2(50, 60),
 &"pina": Vector2(20, 25),
-"rosa": Vector2(20, -10)
+"rosa": Vector2(20, -10),
+&"toni": Vector2(40, 45)
 }
 phrase_book = ExtResource("8_0naos")
 starting_items = Array[ExtResource("22_itemdef")]([ExtResource("20_chiave"), ExtResource("21_cantina"), ExtResource("21_accetta"), ExtResource("22_7pj0s"), ExtResource("22_7pj0s"), ExtResource("22_7pj0s"), ExtResource("22_7pj0s")])
