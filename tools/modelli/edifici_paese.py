@@ -753,7 +753,10 @@ def baita_margaro() -> tuple[House, Mesh, Mesh]:
 	extra.box((ax - 0.04, 0.0, az - 1.2), (ax + 0.04, 1.1, az - 1.1), "legno_vecchio")
 	extra.box((ax - 0.03, 1.0, az - 1.15), (ax + 0.03, 1.05, az - 0.85), "rame")
 	col.box((ax - 0.4, 0.0, az - 1.2), (ax + 0.4, 0.6, az + 1.0), "legno")
-	punti["acqua"] = (ax + 0.85, 0.0, az)
+	# dalla parte di fuori: tra l'abbeveratoio e il muro non si passa. Tóni si lava lì, all'aperto
+	punti["acqua"] = (ax - 0.9, 0.0, az)
+	punti["casa"] = punti["dentro"]  # il luogo di casa sta dentro la baita, non all'abbeveratoio
+	punti["postazioni"].append(("lavarsi", ax - 0.9, 0.0, az + 0.5, -math.pi / 2))
 	h.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Abbeveratoio", "pos": (ax, 0.0, az), "size": (0.8, 0.6, 2.0)})
 	wc = latrina(extra, col, W / 2 + 1.6, D / 2 - 0.3)
 	punti["postazioni"].append(wc)

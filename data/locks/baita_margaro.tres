@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LockDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/locks/lock_definition.gd" id="1_lock"]
+
+[resource]
+script = ExtResource("1_lock")
+id = &"baita_margaro"
+display_name = "la porta della baita del margaro"
+owner_id = &"toni"
+place_id = &"baita_margaro"
+starts_locked = true
+difficulty = 0.25

@@ -54,6 +54,11 @@ const QUESTIONS := {
 	"ricette": ["Cosa <<sta|stai>> scrivendo?", "Ricette. Ognuno ha la sua."],
 	"riviste": ["Cosa <<sta|stai>> leggendo?", "Una rivista. Ci si tiene aggiornati."],
 	"grappa": ["È buona, la grappa?", "Scalda. Che è quello che deve fare."],
+	"mungere": ["Quanto latte fa, la capra?", "Quello che vuole lei. Oggi è di buon umore."],
+	"toma": ["Come si fa la toma?", "Latte, caglio e pazienza. Soprattutto pazienza."],
+	"toma_pina": ["Quanta toma <<porta|porti>> giù?", "Due forme. Il resto me lo mangio io."],
+	"canna": ["Cosa <<fuma|fumi>>?", "Erbe di montagna. Fanno bene alle ossa."],
+	"piante": ["Che piante sono?", "Piante mie. Crescono e basta."],
 }
 
 

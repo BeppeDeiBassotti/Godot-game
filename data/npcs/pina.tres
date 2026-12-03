@@ -679,7 +679,8 @@ initial_relationships = {
 &"michele": Vector2(10, 5),
 &"nino": Vector2(85, 70),
 &"ottavio": Vector2(15, 25),
-&"rosa": Vector2(20, 10)
+&"rosa": Vector2(20, 10),
+&"toni": Vector2(20, 25)
 }
 workplaces = {
 &"negozio": "bottegaia"

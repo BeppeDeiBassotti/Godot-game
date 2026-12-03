@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://world/nature/bosco_natura.gd" id="1_bosco"]
 [ext_resource type="PackedScene" path="res://actors/animal/animal.tscn" id="2_animale"]
@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/animali/lepre.tres" id="7_lepre"]
 [ext_resource type="Resource" path="res://data/animali/maiale_ernesto.tres" id="8_maiale_ernesto"]
 [ext_resource type="Resource" path="res://data/animali/mucca.tres" id="9_mucca"]
+[ext_resource type="Resource" path="res://data/animali/bianchina.tres" id="10_bianchina"]
 
 [node name="Natura" type="Node3D"]
 
@@ -28,6 +29,10 @@ definition = ExtResource("3_cane_ottavio")
 [node name="MaialeErnesto" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 15)
 definition = ExtResource("8_maiale_ernesto")
+
+[node name="Bianchina" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, -19.5)
+definition = ExtResource("10_bianchina")
 
 [node name="Cinghiale1" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 0, -120)

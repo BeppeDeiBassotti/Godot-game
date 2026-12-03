@@ -697,7 +697,8 @@ initial_relationships = {
 &"nino": Vector2(15, 15),
 &"ottavio": Vector2(0, 10),
 &"pina": Vector2(20, 25),
-&"rosa": Vector2(20, 15)
+&"rosa": Vector2(20, 15),
+&"toni": Vector2(-5, 5)
 }
 workplaces = {
 &"municipio": "sindaco"

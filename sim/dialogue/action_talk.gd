@@ -104,6 +104,16 @@ const SAYS := {
 	"febbre": ["mi sto misurando la febbre", "misurarmi la febbre"],
 	"riviste": ["sto leggendo una rivista medica", "leggere una rivista medica"],
 	"passeggiata@ettore": ["faccio due passi, per la circolazione", "due passi per la circolazione"],
+	"mungere": ["sto mungendo la capra", "mungere la capra"],
+	"toma": ["sto facendo la toma", "fare la toma"],
+	"pascolo@toni": ["sono all'alpeggio con Bianchina", "stare all'alpeggio con Bianchina"],
+	"bianchina": ["sto facendo due chiacchiere con la capra", "due chiacchiere con la capra"],
+	"toma_pina": ["sto portando la toma alla Pina", "portare la toma alla Pina"],
+	"osteria@toni": ["bevo un bicchiere, poi risalgo", "un bicchiere prima di risalire"],
+	# le sue erbe: ne parla poco e di sbieco (il resto lo dice l'argomento "Che cosa fumi?")
+	"canna": ["mi sto facendo una fumata", "una fumata"],
+	"pipa": ["mi fumo la pipa", "la pipa della sera"],
+	"piante": ["sto badando alle mie piante", "badare alle mie piante"],
 }
 ## Dove sta andando, finché è per strada: luogo -> "all'osteria".
 const TOWARD := {
