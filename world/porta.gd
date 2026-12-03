@@ -103,6 +103,8 @@ func is_locked() -> bool:
 
 ## Suggerimento sotto il mirino (ui/interaction_prompt.gd).
 func interaction_hint() -> String:
+	if door_id == Justice.CELL_DOOR and not _open and WorldState.policing.bail_hint() != "":
+		return WorldState.policing.bail_hint()  # da dentro la cella: la cauzione (scheda 15)
 	if _open:
 		return "E: chiudi %s" % display_name.to_lower()
 	var text := "E: apri %s" % display_name.to_lower()
@@ -157,8 +159,11 @@ func inside_point(distance: float) -> Vector3:
 	return center + inward.normalized() * distance
 
 
-## E sulla porta: la apre o la chiude.
+## E sulla porta: la apre o la chiude. Dalla cella, chi è dentro paga la cauzione.
 func interact(by: Node) -> void:
+	if door_id == Justice.CELL_DOOR and not _open and WorldState.law.is_jailed(AgentState.PLAYER_ID) and by != null and by.is_in_group(&"player"):
+		WorldState.policing.pay_bail(by)
+		return
 	if _open:
 		close(by)
 	else:

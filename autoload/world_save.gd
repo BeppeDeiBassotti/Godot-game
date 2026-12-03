@@ -23,6 +23,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"contenitori", _save_containers, _load_containers, 40)
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
 	registry.register(&"menti", _save_minds, _load_minds, 50)
+	registry.register(&"legge", _save_law, _load_law, 55)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
 
@@ -152,6 +153,15 @@ func _load_minds(d: Dictionary) -> void:
 			_w.npc_places.erase(id)
 	_w.forget_runtime()
 	_w.restore_shops(_saved_shops)
+
+
+## La legge (scheda 15): inseguimento, conti pagati, chi è in cella.
+func _save_law() -> Dictionary:
+	return _w.law.to_dict()
+
+
+func _load_law(d: Dictionary) -> void:
+	_w.law.load_dict(d)
 
 
 func _save_director() -> Dictionary:

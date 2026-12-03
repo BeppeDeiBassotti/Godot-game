@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Le voci degli abitanti (D1): LineGrammar e i frasari in data/dialogue/voci/.
 
-const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni"]
+const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo"]
 ## Segnaposto che PlayerTalk.fill riempie sempre nel dialogo.
 const ALWAYS := ["saluto", "npc", "azione", "sto"]
 ## Situazioni del frasario comune e quelle senza tabella LINES, con i loro segnaposto.
@@ -83,7 +83,7 @@ func _allowed() -> Dictionary:
 	for s: String in OTHERS:
 		out[s] = OTHERS[s]
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
-	for table: Dictionary in [Offense.LINES, YardRules.LINES, ExplainTalk.LINES, LawRules.LINES, SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES]:
+	for table: Dictionary in [Offense.LINES, YardRules.LINES, ExplainTalk.LINES, LawRules.LINES, SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES, Justice.LINES]:
 		for key: Variant in table:
 			var names: Array = []
 			for m in re.search_all(String(table[key])):
@@ -151,7 +151,7 @@ func test_rendered_lines_are_clean() -> void:
 	var values := {}
 	for s: String in ["morto", "colpevole", "etichetta", "fatto", "saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
 			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome",
-			"tuo_nome", "sentito"]:
+			"tuo_nome", "sentito", "multa", "ore"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)

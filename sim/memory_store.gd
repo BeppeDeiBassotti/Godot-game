@@ -22,7 +22,15 @@ func add(m: Memory) -> void:
 		return
 	existing.salience = 1.0
 	existing.apologized = false  # l'ha rifatto: le scuse di prima non valgono più
+	# Conta l'ultima volta, e si ricorda la prima (scheda 15: multe pagate, chi ha cominciato).
+	var first := minf(existing.started(), m.started())
+	var latest := maxf(existing.game_time, m.game_time)
+	existing.game_time = latest
+	existing.first_time = first if first < latest else -1.0
 	if m.reliability > existing.reliability:
+		m.game_time = latest
+		m.first_time = existing.first_time
+		m.salience = 1.0
 		memories.erase(existing)
 		memories.append(m)
 

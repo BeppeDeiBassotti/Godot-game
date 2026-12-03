@@ -6,7 +6,7 @@ extends TestCase
 const SCENE := "res://world/paese.tscn"
 const BUILDINGS: Array[String] = ["municipio", "negozio", "caserma", "ambulatorio", "casa_maestra", "baita_margaro"]
 ## Chi abita sopra la bottega: lavabo, gabinetto e cucina di sopra sono della sua casa.
-const HOME_ABOVE := {"municipio": "casa_aldo", "negozio": "casa_pina", "ambulatorio": "casa_ettore"}
+const HOME_ABOVE := {"municipio": "casa_aldo", "negozio": "casa_pina", "ambulatorio": "casa_ettore", "caserma": "casa_cuccurullo"}
 
 
 func _text() -> String:
@@ -66,7 +66,7 @@ func test_the_cell_has_a_barred_door() -> void:
 
 func test_shops_and_offices_are_open_homes_are_not() -> void:
 	var text := _text()
-	for b: String in ["municipio", "ambulatorio"]:
+	for b: String in ["municipio", "ambulatorio", "caserma"]:
 		var at := text.find('[node name="porta_%s" type="AnimatableBody3D"' % b)
 		assert_true(at >= 0 and text.substr(at, 500).contains("start_open = true"), "%s è aperto" % b)
 	# le botteghe si aprono da sole solo quando c'è chi ci lavora (ShopRules)
@@ -74,6 +74,6 @@ func test_shops_and_offices_are_open_homes_are_not() -> void:
 		var at := text.find('[node name="porta_%s" type="AnimatableBody3D"' % b)
 		var door := text.substr(at, 500)
 		assert_true(at >= 0 and door.contains('shop_id = &"%s"' % b) and not door.contains("start_open = true"), "%s è una bottega" % b)
-	for b: String in ["caserma", "casa_maestra", "baita_margaro"]:
+	for b: String in ["casa_maestra", "baita_margaro"]:
 		var at := text.find('[node name="porta_%s" type="AnimatableBody3D"' % b)
 		assert_true(at >= 0 and not text.substr(at, 500).contains("start_open = true"), "%s è accostata" % b)

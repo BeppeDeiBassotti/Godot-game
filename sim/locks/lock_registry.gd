@@ -69,6 +69,14 @@ func break_lock(lock_id: StringName) -> void:
 	changed.emit(lock_id)
 
 
+## Una serratura forzata viene aggiustata (resta aperta: poi si chiude con set_locked).
+func repair(lock_id: StringName) -> void:
+	if not is_broken(lock_id):
+		return
+	_locks[lock_id]["broken"] = false
+	changed.emit(lock_id)
+
+
 ## Serrature di cui `owner_id` è il proprietario.
 func owned_by(owner_id: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []

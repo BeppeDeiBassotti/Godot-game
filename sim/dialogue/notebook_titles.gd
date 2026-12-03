@@ -94,4 +94,13 @@ const TITLES := {
 	&"toni_guarda_bosco": "Di notte Tóni guarda il bosco dalla baita e sta zitto",
 	&"toni_vede_michele": "Tóni vede Michele passare di notte nel bosco",
 	&"toni_dice_nessuno": "Tóni dice che di notte nel bosco non gira nessuno",
+	&"cuccurullo_telefona": "L'appuntato telefona a sua madre ogni sera e le dice che fa caldo",
+	&"cuccurullo_cauzione": "Dalla cella si esce pagando la cauzione, ma non chi ha ammazzato",
+	&"cuccurullo_cella_vuota": "La cella della caserma non è mai stata usata",
+	&"cuccurullo_malinteso": "L'appuntato a Napoli ha avuto un malinteso con un superiore e una macchina",
+	&"cuccurullo_punizione": "L'appuntato è quassù per punizione e alla madre scrive che è maresciallo",
+	&"cuccurullo_promozione": "L'appuntato dice di essere quassù per una promozione",
+	&"cuccurullo_reperti": "Nell'armadio dei reperti c'è roba sequestrata anni fa",
+	&"cuccurullo_cocaina": "L'appuntato si fa la cocaina dei reperti",
+	&"cuccurullo_dice_carte": "L'appuntato dice che nell'armadio dei reperti ci sono solo carte",
 }

@@ -114,6 +114,14 @@ const SAYS := {
 	"canna": ["mi sto facendo una fumata", "una fumata"],
 	"pipa": ["mi fumo la pipa", "la pipa della sera"],
 	"piante": ["sto badando alle mie piante", "badare alle mie piante"],
+	# l'appuntato: tutto in linguaggio da verbale; i "reperti" sono la sua cocaina e non lo dice
+	"verbali": ["sto redigendo i verbali", "redigere i verbali"],
+	"rapporti": ["sto stendendo un rapporto", "stendere un rapporto"],
+	"pattuglia": ["sono in servizio di pattuglia", "il servizio di pattuglia"],
+	"telefonata": ["sto telefonando a casa, a mammà", "telefonare a mammà"],
+	"sigaretta": ["mi fumo una sigaretta, fuori servizio un momento", "una sigaretta"],
+	"reperti": ["sto controllando i reperti, cose d'ufficio", "controllare i reperti"],
+	"osteria@cuccurullo": ["prendo un caffè corretto, per il freddo", "un caffè corretto"],
 }
 ## Dove sta andando, finché è per strada: luogo -> "all'osteria".
 const TOWARD := {

@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="3_player"]
@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/npcs/chiara.tres" id="36_chiara"]
 [ext_resource type="Resource" path="res://data/npcs/ettore.tres" id="37_ettore"]
 [ext_resource type="Resource" path="res://data/npcs/toni.tres" id="38_toni"]
+[ext_resource type="Resource" path="res://data/npcs/cuccurullo.tres" id="39_cuccurullo"]
 [ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="6_debug"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/mela.tscn" id="7_mela"]
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="8_legna"]
@@ -123,6 +124,10 @@ definition = ExtResource("37_ettore")
 [node name="Toni" parent="." instance=ExtResource("4_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.0, 0.1, -21.0)
 definition = ExtResource("38_toni")
+
+[node name="Cuccurullo" parent="." instance=ExtResource("4_npc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 0.1, 25.0)
+definition = ExtResource("39_cuccurullo")
 
 [node name="Giulia" parent="." instance=ExtResource("4_npc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.1, -16.5)

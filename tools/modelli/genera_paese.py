@@ -66,10 +66,13 @@ LUOGHI_CASE = [
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
 	# edifici nuovi, ancora vuoti: i tag (bagno, spesa, casa) arrivano con chi ci abita
-	("municipio", "municipio", "dentro", [], 0.0, 24.0),
+	# uffici pubblici (tag "pubblico"): chi ci entra in orario non è in casa di chi abita di
+	# sopra; a ufficio chiuso sì (la cella invece è sempre la cella)
+	("municipio", "municipio", "dentro", ["pubblico"], 8.0, 19.0),
 	("negozio", "negozio", "dentro", ["spesa", "bottega"], 7.5, 19.5),  # la spesa si fa dalla Pina
-	("caserma", "caserma", "dentro", [], 0.0, 24.0),
-	("ambulatorio", "ambulatorio", "dentro", [], 0.0, 24.0),
+	("caserma", "caserma", "dentro", ["pubblico"], 7.0, 21.0),
+	("cella", "caserma", "cella", ["pubblico"], 0.0, 24.0),  # la cella della caserma (scheda 15)
+	("ambulatorio", "ambulatorio", "dentro", ["pubblico"], 8.0, 19.0),
 ]
 
 # Case degli NPC: (proprietario, edificio). Per ognuna: "casa_<id>" al lavello (tag acqua e casa:
@@ -96,6 +99,7 @@ CASE_NPC = [
 	("ettore", "ambulatorio"),  # il medico, sopra l'ambulatorio (casa_ettore)
 	("chiara", "casa_maestra"),  # la maestra
 	("toni", "baita_margaro"),  # il margaro, fuori paese: la baita è tutta casa sua
+	("cuccurullo", "caserma"),  # l'appuntato, sopra la caserma (casa_cuccurullo)
 ]
 
 def luogo_di(building: str, place: list) -> str:
@@ -279,6 +283,8 @@ SERRATURE = {
 	"casa_maestra": "casa_maestra",
 	"baita_margaro": "baita_margaro",  # Tóni la chiude quando va via; la chiave di scorta è sotto il sasso
 }
+# Porte interne con la serratura: la cella della caserma (scheda 15, chiave all'appuntato).
+SERRATURE_INTERNE = {"cella": "cella"}
 # Chi abita in ogni casa (proprietario degli oggetti nei contenitori).
 ABITANTI = {
 	"casa_ernesto": "ernesto", "casa_rosa": "rosa", "casa_don_livio": "don_livio",
@@ -288,11 +294,12 @@ ABITANTI = {
 	"municipio": "aldo",  # il comune (l'archivio) e l'appartamento di sopra: il sindaco
 	"casa_maestra": "chiara",
 	"baita_margaro": "toni",
+	"caserma": "cuccurullo",  # la caserma e la stanza di sopra: l'appuntato
 }
 # Mobili fuori dalle case con un padrone: la dispensa dell'osteria è di Rosa.
 PADRONI = {"osteria": "rosa"}
 # Edifici con la porta aperta di giorno a tutti (gli altri senza serratura restano accostati).
-PUBBLICI = {"chiesa", "municipio", "ambulatorio"}
+PUBBLICI = {"chiesa", "municipio", "ambulatorio", "caserma"}
 # Botteghe: aperte solo quando dentro c'è chi ci lavora (NpcDefinition.workplaces), e
 # allora la porta si spalanca da sola; senza di lui chiuse (a chiave, se hanno la
 # serratura). Vedi sim/world/shop_rules.gd. Apre e chiude con la Pina.
@@ -368,7 +375,12 @@ CONTENUTI = {
 		"credenza_2": ["arnica", "arnica", "grappa"],
 	},
 	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
-	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
+	# di sopra la roba dell'appuntato, giù l'armadio dei reperti (credenza_2)
+	"caserma": {
+		"frigo": ["latte", "formaggio"],
+		"credenza": ["pane", "pane", "sigaretta", "sigaretta"],
+		"credenza_2": ["cocaina", "cocaina", "metanfetamina"],
+	},
 	"baita_margaro": {
 		"credenza": ["canna", "canna", "canna", "canna", "cime_canapa", "formaggio", "formaggio", "pane"],
 		"baule": ["chiave_baita_margaro", "trinciato"],
@@ -503,6 +515,8 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				# arriva con chi ne ha la chiave
 				node = f"{d['node']}_{name}"
 				props = {"display_name": "Porta della " + d["node"], "npc_auto_open": False, "angle": 100.0}
+				if d["node"] in SERRATURE_INTERNE:
+					props["lock_id"] = SERRATURE_INTERNE[d["node"]]
 			elif name in SERRATURE:
 				props["lock_id"] = SERRATURE[name]
 			elif name in PUBBLICI:

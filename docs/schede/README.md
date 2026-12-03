@@ -15,6 +15,7 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 | 10 | [Facce, reazioni e carattere](10_facce_e_carattere.md) | Tratti, valori, gusti e hobby che pesano sulle scelte; il carattere che cambia piano; la nuvoletta di reazione dopo ogni interazione e una faccia che segue umore e carattere e tradisce chi mente |
 | 13 | [Economia](13_economia.md) | Euro in tasca, listino, ognuno stima le cose secondo bisogni, carattere e rapporti; comprare, vendere, contrattare e barattare; poi i mestieri |
 | 14 | [Nuovi abitanti](14_nuovi_abitanti.md) | Release 0.7: nove abitanti nuovi (Ines e Michele, Gigi, sindaco, la Pina e Nino, carabiniere, margaro con la capra, medico, maestra), gli edifici che servono e le cose nuove che il paese deve saper fare (bambini, capra che segue, cella, negozio, cure) |
+| 15 | [La legge](15_legge.md) | L'appuntato sa solo quello che sa la sua mente: multe per bravate e furti, cella per chi fa del male a una persona (il doppio se è un bambino), cauzione, evasione |
 | 16 | [Sostanze](16_sostanze.md) | Alcol, tabacco e droghe: grappa che rovescia la visuale, cocaina ×2, canapa ×0,5 e verde, metanfetamina ×3 che storpia le parole; gli abitanti che se ne accorgono; chi fuma e chi si fa; il tossico |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
