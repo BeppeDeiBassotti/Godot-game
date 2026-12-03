@@ -67,6 +67,7 @@ purses = {
 &"chiara": 90,
 &"don_livio": 40,
 &"ernesto": 60,
+&"ettore": 150,
 &"gigi": 90,
 &"giulia": 120,
 &"ines": 80,
@@ -103,6 +104,10 @@ wages = {
 &"don_livio": {
 &"messa": 12,
 &"messa_mattina": 7
+},
+&"ettore": {
+&"ambulatorio": 10,
+&"visite_mediche": 6
 },
 &"ernesto": {
 &"intagliare": 5,

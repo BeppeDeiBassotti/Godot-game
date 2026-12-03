@@ -64,6 +64,11 @@ static func fact_weight(outcome: CombatRules.Outcome) -> float:
 	return Assault.HIT_WEIGHT
 
 
+## Il medico (Medicine.is_doctor) soccorre anche chi stima poco, e passa davanti agli
+## altri: di tanto si abbassa la stima che gli serve, e di tanto cresce la sua voglia.
+const DOCTOR_EASE := 40.0
+const DOCTOR_FIRST := 30.0
+
 ## Quanto `mind` ha voglia di soccorrere `victim_id` (−INF = non lo fa).
 ## `dist` = metri dal moribondo, `attacker_dist` = metri tra chi ha colpito e il
 ## moribondo (INF se non c'è o non si sa).
@@ -80,9 +85,12 @@ static func will_to_rescue(mind: NpcMind, victim_id: StringName, attacker_id: St
 	var morality := mind.personality.morality if mind.personality != null else 50.0
 	var need := RESCUE_REGARD - (MORAL_REGARD * clampf((morality - MORAL_FROM) / (100.0 - MORAL_FROM), 0.0, 1.0))
 	need -= CharacterTraits.help_ease(mind.personality).y
+	var doctor := Medicine.is_doctor(mind)
+	if doctor:
+		need -= DOCTOR_EASE  # il medico soccorre anche chi stima poco: è il suo mestiere
 	if regard < need:
 		return -INF
-	return regard - need - dist
+	return regard - need - dist + (DOCTOR_FIRST if doctor else 0.0)
 
 
 ## Chi va a soccorrere `victim_id`: il più volenteroso tra quelli che lo vedono, o &"".
