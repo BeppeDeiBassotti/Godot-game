@@ -584,6 +584,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.921, 0.000, 5.523)
 script = ExtResource("29_place_marker")
 place_id = &"municipio"
 tags = Array[StringName]([&"pubblico"])
+open_hour = 8.0
+close_hour = 19.0
 
 [node name="negozio" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.611, 0.000, 24.619)
@@ -598,6 +600,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.696, 0.000, 25.631)
 script = ExtResource("29_place_marker")
 place_id = &"caserma"
 tags = Array[StringName]([&"pubblico"])
+open_hour = 7.0
+close_hour = 21.0
 
 [node name="cella" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.951, 0.000, 29.505)
@@ -610,6 +614,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.465, 0.000, -23.958)
 script = ExtResource("29_place_marker")
 place_id = &"ambulatorio"
 tags = Array[StringName]([&"pubblico"])
+open_hour = 8.0
+close_hour = 19.0
 
 [node name="casa_ernesto" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.313, 0.000, 11.484)

@@ -5,7 +5,9 @@ extends SceneTree
 ##  2. Il giocatore paga la cauzione dalla porta della cella: esce, la porta si apre.
 ##  3. L'appuntato sa di un furto: lo raggiunge e gli fa la multa (soldi in meno, niente cella).
 ##  4. Di nuovo in cella; la serratura cede (scasso): è un'evasione, l'appuntato lo sa.
-##  5. Rosa ha picchiato Nino: l'appuntato porta in cella anche lei, il corpo resta dentro.
+##  5. Rosa ha picchiato Nino: l'appuntato porta in cella anche lei, il corpo resta dentro
+##     (la serratura forzata prima è stata aggiustata).
+##  6. Rosa esce mentre il giocatore resta dentro: la portano fuori dalla cella.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/legge_in_paese.gd
 
 const P := &"player"  # AgentState.PLAYER_ID
@@ -147,7 +149,7 @@ func _run_step() -> bool:
 			_wait = 15
 		6:
 			_check(book.is_jailed(P), "di nuovo in cella")
-			_ws.locks.set_locked(Justice.CELL_LOCK, false)  # come uno scasso riuscito
+			_ws.locks.break_lock(Justice.CELL_LOCK)  # la serratura forzata: resta rotta
 			_wait = 10
 		7:
 			_check(not book.is_jailed(P), "scassinata la serratura si è fuori")
@@ -165,9 +167,18 @@ func _run_step() -> bool:
 		8:
 			_check(book.is_jailed(&"rosa"), "anche gli abitanti finiscono in cella (%s)" % book.describe(_now()))
 			_check(book.bail_for(&"rosa", _now()) == 0, "per un bambino niente cauzione")
+			_check(_ws.locks.is_locked(Justice.CELL_LOCK) and not _ws.locks.is_broken(Justice.CELL_LOCK), "la serratura forzata è stata aggiustata e la cella è chiusa")
 			_wait = 60
 		9:
 			_check(_in_cell(_rosa.global_position), "Rosa resta nella cella (%s)" % _rosa.global_position)
+			_check(book.is_jailed(&"rosa"), "e non risulta evasa")
+			# 6. il giocatore dentro con lei; Rosa esce prima: la portano fuori
+			_ws.policing.jail(P, 5.0, Justice.BAIL_PER_HOUR)
+			_ws.policing.release(&"rosa")
+			_wait = 30
+		10:
+			_check(not _in_cell(_rosa.global_position), "Rosa liberata è fuori dalla cella (%s)" % _rosa.global_position)
+			_check(book.is_jailed(P) and _ws.locks.is_locked(Justice.CELL_LOCK), "il giocatore resta dentro, chiuso")
 			print("=== Fine: %d problemi ===" % _problems.size())
 			quit(1 if not _problems.is_empty() else 0)
 			return true

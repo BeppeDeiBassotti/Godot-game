@@ -8,7 +8,7 @@ L'appuntato **Salvatore Cuccurullo** (`data/npcs/cuccurullo.tres`, da `tools/bui
 
 ## Cosa sa
 
-Solo quello che sa la sua mente, come ogni abitante: i ricordi visti o sentiti dire (voci, denunce, chi corre a dirgli di un morto). Per muoversi un fatto deve essere **credibile**: visto, o sentito con affidabilità da `Justice.MIN_RELIABILITY` (0,55) in su.
+Solo quello che sa la sua mente, come ogni abitante: i ricordi visti o sentiti dire (voci, denunce, chi corre a dirgli di un morto). Per muoversi un fatto deve essere **credibile**: visto, o sentito con affidabilità da `Justice.MIN_RELIABILITY` (0,55) in su. I **sospetti** non contano (`Justice.SUSPICIONS`: `missing_item`, "in giro c'era lui quando è sparita la roba"). Nemmeno la **legittima difesa** (`Justice.self_defense()`): minacciare o picchiare chi ti aveva attaccato per primo, al massimo un'ora prima (`SELF_DEFENSE_HOURS`), non è un fatto da cella; mandarlo a terra o ammazzarlo sì. Chi ha cominciato si vede da `Memory.started()`, la prima volta del fatto (`MemoryStore.add()` tiene l'ora dell'ultima in `game_time` e la prima in `first_time`).
 
 ## Il caso (`sim/law/justice.gd`, `Justice`)
 
@@ -39,9 +39,9 @@ Si salva nella sezione `legge` (ordine 55, `autoload/world_save.gd`). In F3: "Le
 ## Il giro (`autoload/world_law.gd`, `WorldLaw`, in `WorldState.policing`)
 
 1. `check()` a ogni tick della mente dell'appuntato, se è sveglio, in piedi e non in cella: apre il caso più pesante.
-2. Il corpo (`actors/npc/npc_law.gd`, `NpcLaw`) va dal colpevole; entro `CALL_DISTANCE` (12 m) grida `legge_alt` e corre.
+2. Il corpo (`actors/npc/npc_law.gd`, `NpcLaw`) sa dov'è il colpevole **solo se lo vede**: il giocatore con la sua percezione (`Awareness`), un abitante a vista libera entro 16 m, chiunque a meno di 3 m. Se non lo vede va a guardare dove l'ha visto l'ultima volta, poi dove è successo il fatto più grave e a casa sua (`WorldLaw.search_points()`); finiti i posti fa la sua vita finché non rinuncia. Quando lo vede ci va; entro `CALL_DISTANCE` (12 m) grida `legge_alt` e corre.
 3. A `REACH` (1,8 m) `confront()`: multa pagata con `Money.pay()` (i soldi vanno allo Stato, ricordo `fined`), oppure `jail()`: il giocatore viene portato al luogo `cella`, un abitante ci va da solo (`NpcLaw.jailed()` ce lo tiene), la porta `cella_caserma` si chiude e la serratura `cella` (`data/locks/cella.tres`) scatta. Ricordo `arrested` (soggetto l'appuntato) per lui, l'arrestato e chi vede.
-4. `update()` ogni fotogramma: chi ha finito esce (`release()`: se in cella non resta nessuno la porta si apre, altrimenti lo si ritrova in caserma); se la porta si apre o la serratura cede con qualcuno dentro è un'**evasione**: i conti di prima tornano aperti e nasce il fatto `escaped_cell` (grado NUISANCE, "un evaso"), che l'appuntato sa subito.
+4. `update()` ogni fotogramma: chi ha finito esce (`release()`: se in cella non resta nessuno la porta si apre, altrimenti l'appuntato lo porta fuori, giocatore o abitante, e lo si ritrova in caserma); se la porta si apre o la serratura cede con qualcuno dentro è un'**evasione**: i conti di prima tornano aperti e nasce il fatto `escaped_cell` (grado NUISANCE, "un evaso"), che l'appuntato sa subito. Una serratura forzata resta rotta (`LockRegistry.break_lock()`): al prossimo arresto l'appuntato la fa aggiustare (`LockRegistry.repair()`) prima di chiudere, così la cella torna a tenere. Le battute `legge_rilascio` e `legge_evaso` le dice solo se è sveglio e in caserma.
 
 ## Uscire dalla cella
 

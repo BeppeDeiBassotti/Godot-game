@@ -3,14 +3,16 @@ extends RefCounted
 ## Il corpo e la legge (scheda 15), tolto da npc.gd come NpcReport: qui non si decide
 ## niente (lo decidono Justice e WorldLaw).
 ## - jailed(): un abitante in cella resta in cella (ci torna se il tempo salta).
-## - update(): l'appuntato va dal colpevole che insegue (WorldState.law.pursuit),
-##   camminando e poi correndo; da vicino gli grida "Alt!", arrivato lo multa o lo
+## - update(): l'appuntato cerca il colpevole che insegue (WorldState.law.pursuit) dove
+##   pensa che sia; quando lo vede ci va, camminando e poi correndo; da vicino gli grida "Alt!", arrivato lo multa o lo
 ##   porta in cella (WorldLaw.confront) e lo dice ad alta voce.
 
 ## Ogni quanti secondi reali ricontrolla dov'è il colpevole.
 const CHECK_SECONDS := 1.0
 ## Fuori da questo raggio (metri, in piano) dal centro della cella ci viene riportato.
 const CELL_RADIUS := 1.2
+## Da così vicino (metri) se ne accorge anche senza guardare.
+const NOTICE_DISTANCE := 3.0
 
 var _npc: Npc
 var _target := Vector3.ZERO
@@ -18,6 +20,9 @@ var _has_target := false
 var _check_left := 0.0
 var _called := false
 var _chasing: StringName = &""
+var _seen := false
+## Dove andare a cercarlo, il primo per primo (quando non lo vede).
+var _search: Array[Vector3] = []
 
 
 func _init(npc: Npc) -> void:
@@ -33,6 +38,7 @@ func jailed() -> bool:
 	var off := _npc.global_position - cell
 	off.y = 0.0
 	if off.length() > CELL_RADIUS or absf(_npc.global_position.y - cell.y) > PerceptionRules.FLOOR_GAP:
+		_npc.spot.release()  # se era seduto si alza e lascia il posto
 		_npc.global_position = cell
 		_npc.velocity = Vector3.ZERO
 		_npc.navigation.reset()
@@ -41,6 +47,9 @@ func jailed() -> bool:
 
 
 ## Una passata: true se sta inseguendo qualcuno (il resto aspetta).
+## Sa dov'è il colpevole solo se lo vede (o gli va addosso): altrimenti va a guardare dove
+## l'ha visto l'ultima volta, poi dove è successo il fatto e a casa sua
+## (WorldLaw.search_points); finiti i posti fa la sua vita, e il caso resta aperto.
 func update(delta: float) -> bool:
 	var book: LawBook = WorldState.law
 	var mind := _npc.mind
@@ -53,15 +62,34 @@ func update(delta: float) -> bool:
 		_chasing = book.pursuit
 		_called = false
 		_check_left = 0.0
+		_has_target = false
+		_search = WorldState.policing.search_points(_chasing)
 	_check_left -= delta
 	if _check_left <= 0.0:
 		_check_left = CHECK_SECONDS
-		_has_target = _locate(_chasing)
+		_seen = _sees(_chasing)
+		if _seen:
+			_has_target = true
+			_search = [_target]  # se lo perde di vista, va a guardare lì
+		elif not _has_target and not _search.is_empty():
+			_target = _search[0]
+			_has_target = true
 	if not _has_target:
 		return false  # non sa dov'è: fa la sua vita, e intanto il caso resta aperto
 	var to := _target - _npc.global_position
 	to.y = 0.0
 	var far := to.length() > Justice.REACH or absf(_target.y - _npc.global_position.y) > PerceptionRules.FLOOR_GAP
+	if not _seen:
+		if far:
+			_npc.move_input = _npc.steer_to(_target)
+			_npc.wants_sprint = false
+			return true
+		# arrivato dove pensava di trovarlo, e non c'è: prova il posto dopo
+		if not _search.is_empty():
+			_search.pop_front()
+		_has_target = false
+		_check_left = 0.0
+		return true
 	if to.length() < Justice.CALL_DISTANCE and not _called:
 		_called = true
 		_npc.say_line(LineGrammar.finish(_npc.line_for(&"legge_alt", Justice.LINES[&"legge_alt"], _chasing), {}))
@@ -81,15 +109,36 @@ func update(delta: float) -> bool:
 	return true
 
 
-## Dove sta adesso `id` (il giocatore o un abitante). Falso se non si sa.
-func _locate(id: StringName) -> bool:
-	if id == AgentState.PLAYER_ID:
-		var player := _npc.get_tree().get_first_node_in_group(&"player") as Node3D
-		if player == null:
-			return false
-		_target = player.global_position
-		return true
-	if not WorldState.npc_positions.has(id):
+## Vero se in questo momento vede `id` (e allora _target = dove sta): il giocatore con la
+## sua percezione (Awareness), un abitante a vista libera entro VIEW_DISTANCE. Da vicino
+## (NOTICE_DISTANCE) se ne accorge comunque.
+func _sees(id: StringName) -> bool:
+	var body := _body_of(id)
+	if body == null:
 		return false
-	_target = WorldState.npc_positions[id]
-	return true
+	var d := body.global_position.distance_to(_npc.global_position)
+	var seen := d < NOTICE_DISTANCE
+	if not seen and id == AgentState.PLAYER_ID:
+		var aw: Awareness = _npc.mind.awareness.get(id)
+		seen = aw != null and aw.detected
+	elif not seen and d <= PerceptionRules.VIEW_DISTANCE:
+		var eye := Vector3(0.0, 1.5, 0.0)
+		var query := PhysicsRayQueryParameters3D.create(_npc.global_position + eye, body.global_position + eye)
+		var exclude: Array[RID] = [_npc.get_rid()]
+		if body is CollisionObject3D:
+			exclude.append((body as CollisionObject3D).get_rid())
+		query.exclude = exclude
+		seen = _npc.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	if seen:
+		_target = body.global_position
+	return seen
+
+
+## Il corpo di `id`: il giocatore o un abitante (null se non c'è).
+func _body_of(id: StringName) -> Node3D:
+	if id == AgentState.PLAYER_ID:
+		return _npc.get_tree().get_first_node_in_group(&"player") as Node3D
+	for n in _npc.get_tree().get_nodes_in_group(&"npc"):
+		if n.get(&"character_id") == id:
+			return n as Node3D
+	return null

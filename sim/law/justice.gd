@@ -46,6 +46,13 @@ const ANIMAL_FINES := {&"hurt_animal": 40, &"blew_up": 40, &"killed_animal": 80}
 const FINE_PER_HOUR := 10
 ## Cauzione: euro per ogni ora che resta.
 const BAIL_PER_HOUR := 15
+## Sospetti, non fatti: "in giro c'era lui quando è sparita la roba" non basta per una multa.
+const SUSPICIONS: Array[StringName] = [&"missing_item"]
+## Legittima difesa: un fatto così contro chi ti aveva attaccato per primo (al massimo
+## SELF_DEFENSE_HOURS prima) non conta. Andare oltre (mandare a terra, ammazzare) conta.
+const SELF_DEFENSE: Array[StringName] = [&"threatened", &"hit"]
+const ATTACKS: Array[StringName] = [&"threatened", &"hit", &"knocked_out", &"nearly_killed"]
+const SELF_DEFENSE_HOURS := 1.0
 ## Una voce sentita deve essere almeno così credibile per muoversi.
 const MIN_RELIABILITY := 0.55
 ## A questa distanza (metri) dal colpevole lo ferma.
@@ -83,15 +90,30 @@ static func credible(m: Memory) -> bool:
 
 
 ## I fatti di `culprit` che l'appuntato (`mind`) sa e non ha ancora fatto pagare
-## (dopo l'ora `since`).
+## (dopo l'ora `since`). Niente sospetti e niente legittima difesa.
 static func open_facts(mind: NpcMind, culprit: StringName, since: float) -> Array[Memory]:
 	var out: Array[Memory] = []
 	for m: Memory in mind.memory.about(culprit):
-		if m.game_time <= since or m.salience < Offense.MIN_SALIENCE or not credible(m):
+		if m.game_time <= since or m.salience < Offense.MIN_SALIENCE or not credible(m) or m.verb in SUSPICIONS:
+			continue
+		if m.verb in SELF_DEFENSE and self_defense(mind, m):
 			continue
 		if ARREST_HOURS.has(m.verb) or ANIMAL_FINES.has(m.verb) or FINES.has(Offense.GRADES.get(m.verb, Offense.Grade.NONE)):
 			out.append(m)
 	return out
+
+
+## Vero se `mind` sa che la vittima di `m` aveva attaccato per prima chi ha fatto `m`
+## (poco prima, e la prima volta prima della sua): allora si è difeso.
+static func self_defense(mind: NpcMind, m: Memory) -> bool:
+	for verb: StringName in ATTACKS:
+		var first := mind.memory.find_by_key("%s|%s|%s" % [m.object, verb, m.subject])
+		if first == null or not credible(first):
+			continue
+		var gap := m.started() - first.started()
+		if gap > 0.0 and gap <= SELF_DEFENSE_HOURS:
+			return true
+	return false
 
 
 ## Il caso contro `culprit` per quello che `mind` sa dopo `since`. `ages`: id -> età

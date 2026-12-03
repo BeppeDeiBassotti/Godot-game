@@ -66,12 +66,13 @@ LUOGHI_CASE = [
 	("chiesa", "chiesa", "dentro", [], 0.0, 24.0),
 	("casa_giocatore", "casa_giocatore", "dentro", [], 0.0, 24.0),
 	# edifici nuovi, ancora vuoti: i tag (bagno, spesa, casa) arrivano con chi ci abita
-	# uffici pubblici (tag "pubblico"): chi ci entra non è in casa di chi abita di sopra
-	("municipio", "municipio", "dentro", ["pubblico"], 0.0, 24.0),
+	# uffici pubblici (tag "pubblico"): chi ci entra in orario non è in casa di chi abita di
+	# sopra; a ufficio chiuso sì (la cella invece è sempre la cella)
+	("municipio", "municipio", "dentro", ["pubblico"], 8.0, 19.0),
 	("negozio", "negozio", "dentro", ["spesa", "bottega"], 7.5, 19.5),  # la spesa si fa dalla Pina
-	("caserma", "caserma", "dentro", ["pubblico"], 0.0, 24.0),
+	("caserma", "caserma", "dentro", ["pubblico"], 7.0, 21.0),
 	("cella", "caserma", "cella", ["pubblico"], 0.0, 24.0),  # la cella della caserma (scheda 15)
-	("ambulatorio", "ambulatorio", "dentro", ["pubblico"], 0.0, 24.0),
+	("ambulatorio", "ambulatorio", "dentro", ["pubblico"], 8.0, 19.0),
 ]
 
 # Case degli NPC: (proprietario, edificio). Per ognuna: "casa_<id>" al lavello (tag acqua e casa:

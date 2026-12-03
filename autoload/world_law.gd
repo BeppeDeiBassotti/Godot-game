@@ -63,7 +63,7 @@ func confront(culprit: StringName) -> Dictionary:
 	var cop_id := officer()
 	var cop: NpcMind = _w.minds.get(cop_id)
 	book.pursuit = &""
-	if cop == null or culprit == &"":
+	if cop == null or culprit == &"" or not _alive().has(culprit):
 		return {}
 	var now: float = GameClock.time.total_hours
 	var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages())
@@ -97,7 +97,7 @@ func jail(id: StringName, hours: float, bail_per_hour: int) -> void:
 	var now: float = GameClock.time.total_hours
 	book.jail(id, now, hours, bail_per_hour)
 	if id == AgentState.PLAYER_ID:
-		var player := _w.get_tree().get_first_node_in_group(&"player") as Node3D
+		var player := _body(id)
 		if player != null:
 			player.global_position = cell_position()
 			if player is CharacterBody3D:
@@ -107,6 +107,27 @@ func jail(id: StringName, hours: float, bail_per_hour: int) -> void:
 			"Sulla porta: E per pagare la cauzione (%s)." % Money.text(bail) if bail > 0 else "Niente cauzione: si aspetta (o si scassina)."])
 	_shut_cell()
 	_report(Justice.VERB_ARRESTED, id, Justice.WEIGHT_ARRESTED, officer())
+
+
+## Dove l'appuntato va a cercare `culprit` quando non lo vede: dove è successo il fatto
+## più grave che sa, poi casa sua (per un abitante). Lo sa chiunque in paese.
+func search_points(culprit: StringName) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var cop: NpcMind = _w.minds.get(officer())
+	if cop == null:
+		return out
+	var places: Array[StringName] = []
+	var c := Justice.case_for(cop, culprit, (_w.law as LawBook).settled_until(culprit), _w.ages())
+	if c["worst"] != null:
+		places.append((c["worst"] as Memory).place)
+	var mind: NpcMind = _w.minds.get(culprit)
+	if mind != null and mind.household != null:
+		places.append(mind.household.house_id)
+	for p: StringName in places:
+		var pos: Vector3 = _w.place_position(p, Vector3.INF)
+		if p != &"" and pos != Vector3.INF and not out.has(pos):
+			out.append(pos)
+	return out
 
 
 ## Il punto in mezzo alla cella.
@@ -132,7 +153,8 @@ func update() -> void:
 
 ## `id` esce dalla cella (pena finita o cauzione pagata). Se dentro non resta nessuno la
 ## porta si apre; altrimenti l'appuntato lo fa uscire e richiude (lo si ritrova in caserma).
-func release(id: StringName) -> void:
+## `toast`: l'avviso "pena scontata" (chi ha pagato la cauzione ha già il suo).
+func release(id: StringName, toast := true) -> void:
 	var book: LawBook = _w.law
 	book.release(id)
 	if book.jailed.is_empty():
@@ -140,14 +162,15 @@ func release(id: StringName) -> void:
 		var door := _cell_door()
 		if door != null:
 			door.call(&"open")
-	elif id == AgentState.PLAYER_ID:
-		var player := _w.get_tree().get_first_node_in_group(&"player") as Node3D
-		if player != null:
-			player.global_position = _w.place_position(Justice.OFFICER_PLACE, player.global_position)
-	_toast_player(id, "Pena scontata: sei libero.")
-	var cop := officer()
-	if cop != &"":
-		RumorBus.lines_spoken.emit([{"who": cop, "situation": &"legge_rilascio", "fallback": String(Justice.LINES[&"legge_rilascio"]), "values": {Challenge.LISTENER: id}}] as Array[Dictionary])
+	else:
+		var body := _body(id)
+		if body != null:
+			body.global_position = _w.place_position(Justice.OFFICER_PLACE, body.global_position)
+			if body is CharacterBody3D:
+				(body as CharacterBody3D).velocity = Vector3.ZERO
+	if toast:
+		_toast_player(id, "Pena scontata: sei libero.")
+	_officer_says(&"legge_rilascio", id)
 
 
 ## Il giocatore paga la cauzione dalla porta della cella. Vero se è uscito.
@@ -163,8 +186,8 @@ func pay_bail(by: Node) -> bool:
 	if not Money.pay(_w.agent_for(AgentState.PLAYER_ID), null, amount):
 		UsableFixture._toast(by, "La cauzione è di %s: non li hai." % Money.text(amount))
 		return false
-	UsableFixture._toast(by, "Cauzione pagata: %s." % Money.text(amount))
-	release(AgentState.PLAYER_ID)
+	UsableFixture._toast(by, "Cauzione pagata: %s. Sei libero." % Money.text(amount))
+	release(AgentState.PLAYER_ID, false)
 	return true
 
 
@@ -189,15 +212,39 @@ func _escape(id: StringName) -> void:
 		witnesses.append(cop)  # la cella è sua: se ne accorge
 	RumorBus.report(RumorBus.make_fact(id, Justice.VERB_ESCAPED, Justice.OFFICER_PLACE, Justice.OFFICER_PLACE, Justice.WEIGHT_ESCAPED), witnesses)
 	_toast_player(id, "Sei fuori dalla cella. Ma adesso sei un evaso.")
-	if cop != &"":
-		RumorBus.lines_spoken.emit([{"who": cop, "situation": &"legge_evaso", "fallback": String(Justice.LINES[&"legge_evaso"]), "values": {Challenge.LISTENER: id}}] as Array[Dictionary])
+	_officer_says(&"legge_evaso", id)
 
 
+## L'appuntato dice `situation` a `listener` solo se è sveglio e in caserma (vicino alla
+## cella): da di sopra, addormentato, non si sente.
+func _officer_says(situation: StringName, listener: StringName) -> void:
+	var cop := officer()
+	var mind: NpcMind = _w.minds.get(cop)
+	if mind == null or mind.is_asleep() or mind.is_knocked_out():
+		return
+	if not (_w.npc_places.get(cop, &"") in [Justice.OFFICER_PLACE, Justice.CELL_PLACE]):
+		return
+	RumorBus.lines_spoken.emit([{"who": cop, "situation": situation, "fallback": String(Justice.LINES[situation]), "values": {Challenge.LISTENER: listener}}] as Array[Dictionary])
+
+
+## Chiude la cella. Se la serratura era stata forzata l'appuntato la fa aggiustare prima:
+## altrimenti non si chiuderebbe più e ogni arresto sarebbe subito un'evasione.
 func _shut_cell() -> void:
 	var door := _cell_door()
 	if door != null:
 		door.call(&"close")
+	_w.locks.repair(Justice.CELL_LOCK)
 	_w.locks.set_locked(Justice.CELL_LOCK, true)
+
+
+## Il corpo di `id` (il giocatore o un abitante), o null.
+func _body(id: StringName) -> Node3D:
+	if id == AgentState.PLAYER_ID:
+		return _w.get_tree().get_first_node_in_group(&"player") as Node3D
+	for n in _w.get_tree().get_nodes_in_group(&"npc"):
+		if n.get(&"character_id") == id:
+			return n as Node3D
+	return null
 
 
 func _cell_door() -> Node:

@@ -11,6 +11,9 @@ var verb: StringName             # cosa: &"took", &"lied_about", &"went_to"
 var object: StringName           # cosa/chi è coinvolto
 var place: StringName
 var game_time: float = 0.0       # ore di gioco totali (vedi GameTime)
+## Quando è successo la prima volta, se il fatto si è ripetuto (game_time tiene l'ultima);
+## -1 = non si è ripetuto (vedi started()).
+var first_time: float = -1.0
 var source: Source = Source.SEEN
 var heard_from: StringName = &""
 ## Chi ha messo in giro il fatto per primo (il testimone o chi l'ha inventato).
@@ -29,6 +32,11 @@ func key() -> String:
 	return "%s|%s|%s" % [subject, verb, object]
 
 
+## L'ora della prima volta (chi ha cominciato una rissa: Justice).
+func started() -> float:
+	return first_time if first_time >= 0.0 else game_time
+
+
 ## Copia del ricordo come la racconterebbe `by`, con deformazione casuale.
 ## `distortion` è la probabilità (0..1) che un dettaglio cambi.
 func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Memory:
@@ -39,6 +47,7 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 	copy.object = object
 	copy.place = place
 	copy.game_time = game_time
+	copy.first_time = first_time
 	copy.emotional_weight = emotional_weight
 	copy.is_true = is_true
 	copy.source = Source.HEARD
@@ -57,7 +66,7 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 func to_dict() -> Dictionary:
 	return {
 		"id": String(id), "subject": String(subject), "verb": String(verb), "object": String(object),
-		"place": String(place), "game_time": game_time, "source": Source.keys()[source],
+		"place": String(place), "game_time": game_time, "first_time": first_time, "source": Source.keys()[source],
 		"heard_from": String(heard_from), "origin": String(origin), "reliability": reliability,
 		"emotional_weight": emotional_weight, "salience": salience, "is_true": is_true,
 		"times_retold": times_retold, "apologized": apologized,
@@ -72,6 +81,7 @@ static func from_dict(d: Dictionary) -> Memory:
 	m.object = StringName(d.get("object", ""))
 	m.place = StringName(d.get("place", ""))
 	m.game_time = float(d.get("game_time", 0.0))
+	m.first_time = float(d.get("first_time", -1.0))
 	m.source = Source.get(String(d.get("source", "SEEN")), Source.SEEN) as Source
 	m.heard_from = StringName(d.get("heard_from", ""))
 	m.origin = StringName(d.get("origin", ""))

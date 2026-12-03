@@ -160,3 +160,53 @@ func test_the_law_is_saved() -> void:
 	back.escape(&"gigi")
 	assert_eq(back.settled_until(&"gigi"), -INF, "prima non aveva mai pagato niente")
 	assert_eq(LawBook.new().describe(0.0), "tutto tranquillo")
+
+
+func test_a_suspicion_is_not_a_fine() -> void:
+	var cop := _cop()
+	_knows(cop, &"missing_item", &"rosa", 10.0)
+	assert_eq(Justice.case_for(cop, P, -INF, AGES)["sanction"], Justice.Sanction.NONE, "\"in giro c'era lui\" non è un furto provato")
+
+
+func test_self_defense_is_not_a_crime() -> void:
+	var cop := _cop()
+	_knows(cop, Assault.VERB_HIT, P, 10.0, &"rosa")  # Rosa lo picchia per prima
+	_knows(cop, Assault.VERB_HIT, &"rosa", 10.2)      # lui risponde
+	assert_eq(Justice.case_for(cop, P, -INF, AGES)["sanction"], Justice.Sanction.NONE, "si è difeso")
+	assert_eq(Justice.case_for(cop, &"rosa", -INF, AGES)["sanction"], Justice.Sanction.ARREST, "in cella ci va chi ha cominciato")
+	_knows(cop, Mortality.VERB_KILLED, &"rosa", 10.3)
+	assert_eq(Justice.case_for(cop, P, -INF, AGES)["hours"], 72.0, "ammazzarla non è più difendersi")
+
+
+func test_who_started_survives_repeated_blows() -> void:
+	var cop := _cop()
+	_knows(cop, Assault.VERB_HIT, P, 10.0, &"rosa")
+	_knows(cop, Assault.VERB_HIT, &"rosa", 10.2)
+	_knows(cop, Assault.VERB_HIT, P, 10.4, &"rosa")  # la rissa va avanti
+	_knows(cop, Assault.VERB_HIT, &"rosa", 10.5)
+	var m := cop.memory.find_by_key("%s|%s|rosa" % [P, Assault.VERB_HIT])
+	assert_eq(m.game_time, 10.5, "conta l'ultima volta")
+	assert_eq(m.started(), 10.2, "ma si ricorda la prima")
+	assert_eq(Justice.case_for(cop, P, -INF, AGES)["sanction"], Justice.Sanction.NONE, "ha cominciato Rosa")
+	var back := Memory.from_dict(JSON.parse_string(JSON.stringify(m.to_dict())))
+	assert_eq(back.started(), 10.2, "la prima volta si salva")
+
+
+func test_a_more_reliable_copy_keeps_the_latest_time() -> void:
+	var cop := _cop()
+	_knows(cop, Assault.VERB_HIT, &"rosa", 12.0, P, true, 0.6)
+	_knows(cop, Assault.VERB_HIT, &"rosa", 10.0)  # l'ha visto lui, ma era la volta prima
+	var m := cop.memory.find_by_key("%s|%s|rosa" % [P, Assault.VERB_HIT])
+	assert_eq(m.source, Memory.Source.SEEN, "tiene la versione più affidabile")
+	assert_eq(m.game_time, 12.0, "con l'ora dell'ultima volta")
+	assert_eq(m.started(), 10.0)
+
+
+func test_a_forced_cell_lock_gets_repaired() -> void:
+	var locks := LockRegistry.new()
+	locks.register(load("res://data/locks/cella.tres"))
+	locks.break_lock(Justice.CELL_LOCK)
+	assert_false(locks.set_locked(Justice.CELL_LOCK, true), "forzata non si chiude")
+	locks.repair(Justice.CELL_LOCK)
+	assert_true(locks.set_locked(Justice.CELL_LOCK, true), "aggiustata sì")
+	assert_false(locks.is_broken(Justice.CELL_LOCK))

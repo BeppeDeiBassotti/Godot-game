@@ -23,10 +23,11 @@ func _mean_regard(minds: Dictionary) -> float:
 ## cominciare, per agitare le acque. Ritorna {minds, done, outcomes, start}.
 func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> Dictionary:
 	var ctx := WorldContext.new()
-	# il seme è un paese a caso tra tanti: con quindici abitanti (N8) il 3 faceva cadere
-	# Ottavio al 67% degli impegni e la cena di Rosa fallita all'ultimo giorno teneva su
-	# la tensione; con 4, 5 e 6 le stesse regole passano. Le prove guardano la tendenza,
-	# non un caso fortunato o sfortunato.
+	# il seme è un paese a caso tra tanti. Con quindici abitanti (N8) le estrazioni da
+	# ctx.rng si spostano, e con il 3 il regista tirava fuori 8 eventi in due settimane
+	# (3 zombie in paese), più del ritmo "ogni due o tre giorni": falliscono le due
+	# prove che lo contano, non per colpa dell'appuntato. Con 4, 5 e 6 le stesse regole
+	# passano. Le prove guardano la tendenza, non un caso fortunato o sfortunato.
 	ctx.rng = seeded_rng(4)
 	ctx.places = TestPlaces.village()
 	ctx.items = ItemRegistry.new()
