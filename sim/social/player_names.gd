@@ -36,6 +36,12 @@ const MIN_RELIABILITY := 0.3
 const GOSSIP_CHANCE := 0.45
 ## Lunghezza massima di un nome (lettere e spazi).
 const MAX_LENGTH := 24
+## Parole che in un nome non ci sono mai: se la risposta comincia così è una frase.
+const NOT_A_NAME: Array[String] = ["me", "mi", "ti", "te", "ci", "vi", "lo", "la", "le", "li", "gli", "ne", "si", "sì",
+	"no", "non", "ho", "hai", "ha", "è", "sei", "sono", "siamo", "do", "dai", "dà", "dato", "fatto", "detto", "trovato",
+	"mio", "mia", "tuo", "tua", "suo", "sua", "che", "chi", "cosa", "come", "dove", "quando", "perché", "con", "un", "una",
+	"uno", "il", "i", "gli", "troppo", "molto", "poco", "euro", "volentieri", "subito", "affare", "rendo", "voglio",
+	"vuoi", "posso", "puoi", "fai", "fa", "va", "vai", "vado", "questo", "questa", "quello", "quella", "niente", "qualcosa"]
 ## Come si legge un nome scritto: quello che viene dopo una di queste parole...
 const PREFIXES: Array[String] = [" il mio nome e ", " il mio nome è ", " mi chiamo ", " mi chiamano ", " chiamami ",
 	" chiamatemi ", " mi faccio chiamare ", " io sono ", " sono "]
@@ -243,6 +249,10 @@ static func read_name(text: String) -> String:
 		if w == "," or STOPS.has(w) or words.size() >= 2:
 			break
 		words.append(w)
+	# una frase non è un nome: "me l'ha dato Rosa", "sei bellissima", "ti do 3 euro"
+	for w in words:
+		if NOT_A_NAME.has(w) or w.contains("'") and not w.begins_with("d'"):
+			return ""
 	var capitalised := PackedStringArray()
 	for w in words:
 		capitalised.append(w[0].to_upper() + w.substr(1))

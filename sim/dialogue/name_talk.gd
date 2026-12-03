@@ -41,7 +41,7 @@ const LINES := {
 	&"nome_ricevuto": "{tuo_nome}. Piacere.",
 	&"nome_ricevuto_sentito": "Ah, allora è proprio {tuo_nome}. Piacere.",
 	&"nome_diverso_subito": "{tuo_nome}? Strano. In giro dicono {sentito}.",
-	&"nome_non_capito": "Come, scusi? Il nome, dico.",
+	&"nome_non_capito": "Come, <<scusi|scusa>>? Il nome, dico.",
 	&"nome_gia_preso": "{tuo_nome}? Qui {tuo_nome} è già un altro. Il nome vero, su.",
 	&"nome_volgare": "Spiritoso. Il nome vero, se <<ne ha|ne hai>> uno.",
 	&"nome_rifiuto": "Come <<vuole|vuoi>>. Resterà il forestiero.",

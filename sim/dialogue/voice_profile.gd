@@ -59,7 +59,6 @@ func greet(normal: String) -> String:
 			"Buongiorno": return "'Giorno"
 			"Buon pomeriggio": return "'Sera"
 			"Buonasera": return "'Sera"
-			"Buonanotte": return "'Notte"
 		return normal
 	return greeting
 
