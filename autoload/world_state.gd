@@ -101,6 +101,10 @@ var locks := LockRegistry.new()
 var law := LawBook.new()
 ## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
 var policing := WorldLaw.new(self)
+## Le ordinanze del sindaco e il registro dei patentini (scheda 17, data/ordinanze/).
+var ordinances := OrdinanceBook.new()
+## Chi viola le ordinanze e chi lo vede; il patentino dal sindaco (autoload/world_ordinances.gd).
+var ordinance_watch := WorldOrdinances.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -121,6 +125,7 @@ func _ready() -> void:
 		var path := LOCKS_DIR + file.trim_suffix(".remap")
 		if path.ends_with(".tres"):
 			locks.register(load(path) as LockDefinition)
+	ordinance_watch.post_all()
 
 
 ## Dopo un caricamento: dimentica i conti del momento (tick, porte già allineate,
@@ -466,6 +471,7 @@ func make_context() -> WorldContext:
 	ctx.ages = ages()
 	ctx.agents = agents
 	ctx.stalker = stalker
+	ctx.ordinances = ordinances
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 	for id in locks.locked_ids():
@@ -505,6 +511,7 @@ func _process(delta: float) -> void:
 		combat.check_dead_animals(minds[npc_id])
 		combat.check_corpses(minds[npc_id])
 		policing.check(minds[npc_id])
+		ordinance_watch.check(minds[npc_id])
 	combat.watch_the_fallen(delta)
 	policing.update()
 	_tick_player(GameClock.time.total_hours)

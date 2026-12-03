@@ -74,6 +74,10 @@ const TITLES := {
 	&"aldo_comune_cancellato": "Pianvecchio non c'è più sulle carte della provincia",
 	&"aldo_dice_timbro": "Il sindaco dice che la provincia gli ha rinnovato il timbro",
 	&"aldo_vedovo": "La fascia del sindaco l'ha cucita la moglie, morta",
+	# Le ordinanze (scheda 17)
+	&"ordinanza_patentino_funghi": "Ordinanza: funghi solo col patentino (30 € in municipio, multa 40 €)",
+	&"ordinanza_divieto_orinare": "Ordinanza: vietato fare pipì per strada in paese (multa 20 €)",
+	&"ordinanza_divieto_armi": "Ordinanza: niente armi in vista in paese (multa 50 €)",
 	&"chiara_trasferimento": "La maestra aspetta il trasferimento in città",
 	# La maestra Chiara
 	&"michele_temi_bosco": "Nei temi Michele scrive sempre del bosco di notte",

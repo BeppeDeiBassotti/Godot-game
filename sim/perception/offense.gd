@@ -33,6 +33,7 @@ const WEIGHT_LOITERED := -8.0
 ## Il grado di ogni fatto, a ricordo vivo.
 const GRADES := {
 	&"moved_thing": Grade.ODD, &"loitered": Grade.ODD, &"opened_window": Grade.ODD,
+	&"peed_in_public": Grade.ODD, &"foraged_unlicensed": Grade.ODD,  # ordinanze (scheda 17)
 	&"took_away": Grade.NUISANCE, &"entered_home": Grade.NUISANCE, &"climbed_window": Grade.NUISANCE,
 	&"picked_lock": Grade.NUISANCE, &"carries_item_of": Grade.NUISANCE, &"escaped_cell": Grade.NUISANCE,
 	&"stole_from": Grade.THEFT, &"stole": Grade.THEFT, &"missing_item": Grade.THEFT, &"forced_lock": Grade.THEFT,
@@ -46,7 +47,8 @@ const LABELS := {
 	Grade.VIOLENCE: "un violento", Grade.GRAVE: "un assassino",
 }
 ## Etichette che dipendono dal fatto più che dal grado.
-const VERB_LABELS := {&"threatened": "un molestatore", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie"}
+const VERB_LABELS := {&"threatened": "un molestatore", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
+	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino"}
 ## Nomi a schermo (F3).
 const NAMES := {
 	Grade.NONE: "niente", Grade.ODD: "stramberia", Grade.NUISANCE: "bravata", Grade.THEFT: "furto",

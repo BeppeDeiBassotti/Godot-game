@@ -259,6 +259,7 @@ func options() -> Array[DialogueOption]:
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			out.append_array(OfferTalk.root_options(self))
+			out.append_array(PermitTalk.root_options(self))
 			out.append_array(ActivityTalk.root_options(self))
 			# prima le domande su quello che sta facendo, poi quelle mai fatte, poi le già fatte
 			var listed := 0
@@ -592,6 +593,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = NameTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.OFFER:
 			npc_line = OfferTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.PERMIT:
+			npc_line = PermitTalk.choose(self, ctx, rng)
 		DialogueOption.Kind.EXPLAIN:
 			npc_line = ExplainTalk.answer(self, o, ctx, rng)
 			view = View.ROOT

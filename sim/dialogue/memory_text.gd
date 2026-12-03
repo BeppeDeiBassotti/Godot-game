@@ -95,6 +95,11 @@ const VERBS := {
 	&"arrested": "{s} ha messo in cella {o}",
 	&"fined": "{s} ha fatto la multa a {o}{luogo}",
 	&"escaped_cell": "{s} è scappato dalla cella della caserma",
+	&"peed_in_public": "{s} l'hanno visto fare pipì per strada{luogo}",
+	&"foraged_unlicensed": "{s} raccoglie funghi senza il patentino{luogo}",
+	&"armed_in_village": "{s} girava armato in paese{luogo}, contro l'ordinanza",
+	&"got_permit": "{s} ha fatto il patentino per i funghi in municipio",
+	&"officer_fired": "{s} ha sparato a {o}{luogo}",
 }
 
 

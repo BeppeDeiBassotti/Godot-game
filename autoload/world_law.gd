@@ -10,6 +10,12 @@ extends RefCounted
 ## - pay_bail(): il giocatore paga la cauzione dalla porta della cella.
 
 var _w: Node  # WorldState
+## La forza della legge (scheda 17, O3): id -> ora di gioco dell'ultima violenza (colpo
+## dato o sparo). Dura pochi secondi (LawForce.RECENT_VIOLENCE_HOURS): non si salva.
+var _last_violence := {}
+## Contro chi l'appuntato ha la pistola puntata adesso (&"" = nessuno): i suoi colpi
+## contro di lui sono in servizio (is_lawful).
+var force_target: StringName = &""
 
 
 func _init(world: Node) -> void:
@@ -19,6 +25,28 @@ func _init(world: Node) -> void:
 ## L'appuntato adesso (&"" se non c'è o è morto).
 func officer() -> StringName:
 	return Justice.officer(_w.minds)
+
+
+## `who` ha appena fatto violenza (ha colpito qualcuno o ha sparato). I colpi in servizio
+## dell'appuntato non contano.
+func note_violence(who: StringName) -> void:
+	if who == &"" or (who == officer() and force_target != &""):
+		return
+	_last_violence[who] = GameClock.time.total_hours
+
+
+## Da quante ore `who` non fa violenza (INF = mai, da quando è partito il gioco).
+func hours_since_violence(who: StringName) -> float:
+	if not _last_violence.has(who):
+		return INF
+	return GameClock.time.total_hours - float(_last_violence[who])
+
+
+## Il colpo (o lo sparo, `victim_id` vuoto) di `attacker_id` è dell'appuntato in servizio.
+func is_lawful(attacker_id: StringName, victim_id: StringName = &"") -> bool:
+	if attacker_id == &"" or force_target == &"" or attacker_id != officer():
+		return false
+	return victim_id == &"" or victim_id == force_target
 
 
 ## Chi si può fermare: il giocatore e gli abitanti vivi, con l'età (per i bambini).
@@ -46,14 +74,20 @@ func check(mind: NpcMind) -> void:
 		elif now - book.pursuit_since > Justice.GIVE_UP_HOURS:
 			book.give_up(now, Justice.RETRY_HOURS)
 		return
-	var who := Justice.next_culprit(mind, book, _alive(), _w.ages(), now)
+	var who := Justice.next_culprit(mind, book, _alive(), _w.ages(), now, fines())
 	if who != &"":
 		book.start_pursuit(who, now)
 
 
 func _has_case(mind: NpcMind, who: StringName) -> bool:
-	var c := Justice.case_for(mind, who, (_w.law as LawBook).settled_until(who), _w.ages())
+	var c := Justice.case_for(mind, who, (_w.law as LawBook).settled_until(who), _w.ages(), fines())
 	return c["sanction"] != Justice.Sanction.NONE
+
+
+## Le multe delle ordinanze in vigore oggi (scheda 17): verbo -> euro.
+func fines() -> Dictionary:
+	var book: OrdinanceBook = _w.ordinances
+	return book.fines(GameClock.time.day()) if book != null else {}
 
 
 ## L'appuntato ha raggiunto chi inseguiva: multa (se può pagarla) o cella. Restituisce la
@@ -66,12 +100,13 @@ func confront(culprit: StringName) -> Dictionary:
 	if cop == null or culprit == &"" or not _alive().has(culprit):
 		return {}
 	var now: float = GameClock.time.total_hours
-	var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages())
+	var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages(), fines())
 	if c["sanction"] == Justice.Sanction.NONE:
 		return {}
 	var names: Dictionary = RumorBus.names()
 	var fact_text := MemoryText.describe(c["worst"], names) if c["worst"] != null else "ha combinato un guaio"
 	var values := {"fatto": fact_text, Challenge.LISTENER: culprit}
+	_learn_ordinance(culprit, c["worst"], cop_id, now)
 	if c["sanction"] == Justice.Sanction.FINE:
 		var fine: int = c["fine"]
 		values["multa"] = Money.text(fine)
@@ -88,6 +123,16 @@ func confront(culprit: StringName) -> Dictionary:
 	values["ore"] = str(int(ceilf(h)))
 	jail(culprit, h, c["bail"])
 	return {"situation": &"legge_arresto", "values": values}
+
+
+## Chi prende una multa per un'ordinanza (il giocatore) se la segna nel taccuino.
+func _learn_ordinance(culprit: StringName, worst: Memory, cop_id: StringName, now: float) -> void:
+	if culprit != AgentState.PLAYER_ID or worst == null or not Ordinances.is_breach_verb(worst.verb):
+		return
+	var book: OrdinanceBook = _w.ordinances
+	for id: StringName in book.posted:
+		if (book.posted[id] as OrdinanceDefinition).verb == worst.verb:
+			_w.player_knowledge.learn(StringName("ordinanza_%s" % id), cop_id, now)
 
 
 ## `id` va in cella per `hours` ore (`bail_per_hour` = euro di cauzione per ora, 0 = niente).
@@ -117,7 +162,7 @@ func search_points(culprit: StringName) -> Array[Vector3]:
 	if cop == null:
 		return out
 	var places: Array[StringName] = []
-	var c := Justice.case_for(cop, culprit, (_w.law as LawBook).settled_until(culprit), _w.ages())
+	var c := Justice.case_for(cop, culprit, (_w.law as LawBook).settled_until(culprit), _w.ages(), fines())
 	if c["worst"] != null:
 		places.append((c["worst"] as Memory).place)
 	var mind: NpcMind = _w.minds.get(culprit)

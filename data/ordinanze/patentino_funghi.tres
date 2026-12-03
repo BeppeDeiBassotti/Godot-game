@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="OrdinanceDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/law/ordinance_definition.gd" id="1_7m8ij"]
+
+[resource]
+script = ExtResource("1_7m8ij")
+id = &"patentino_funghi"
+title = "Raccolta dei funghi epigei: obbligo di patentino comunale"
+text = "IL SINDACO
+visto il regolamento comunale, considerata la tutela del sottobosco,
+ORDINA
+primo: la raccolta dei funghi epigei sul territorio comunale è consentita ai soli titolari di patentino;
+secondo: il patentino si rilascia presso la casa comunale, previo versamento di euro 30, ed è valido un anno;
+terzo: ai trasgressori la sanzione di euro 40.
+Il Sindaco, Cav. Aldo Ferraris"
+verb = &"foraged_unlicensed"
+fine = 40
+area = &"ovunque"

@@ -22,6 +22,11 @@ func _init(world: Node) -> void:
 ## `killed` (Mortality.fact_verb). Chi finisce a terra fa smettere chi lo menava.
 ## `gun`: il colpo era d'arma da fuoco (fa più paura).
 func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules.Outcome, gun: bool, place_id: StringName) -> void:
+	if _w.policing.is_lawful(attacker_id, victim_id):
+		_lawful_hit(attacker_id, victim_id, outcome, place_id)
+		return
+	if attacker_id != victim_id:
+		_w.policing.note_violence(attacker_id)
 	var reactions := {}
 	var down := outcome >= CombatRules.Outcome.KNOCKED_OUT
 	if down:
@@ -49,13 +54,43 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 		kill(victim_id, CombatRules.CAUSE_KILLED, attacker_id)
 
 
+## Un colpo dell'appuntato in servizio (LawForce): non è un'aggressione. Chi è a terra fa
+## smettere chi lo menava, chi vede si spaventa e ricorda `officer_fired` (peso 0: non
+## toglie la stima), nessuno si rivolta contro di lui.
+func _lawful_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules.Outcome, place_id: StringName) -> void:
+	var down := outcome >= CombatRules.Outcome.KNOCKED_OUT
+	if down:
+		for mind: NpcMind in _w.minds.values():
+			Assault.on_down(mind, victim_id)
+	var now := GameClock.time.total_hours
+	var witnesses: Array[StringName] = []
+	for mind: NpcMind in _w.minds.values():
+		if mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
+			continue
+		var aw: Awareness = mind.awareness.get(attacker_id)
+		if mind.npc_id == victim_id or (aw != null and aw.detected):
+			witnesses.append(mind.npc_id)
+			ReactionRules.react(mind, Reaction.Kind.ALARM, attacker_id, now)
+	if not witnesses.is_empty():
+		RumorBus.report(RumorBus.make_fact(attacker_id, LawForce.VERB_FIRED, victim_id, place_id, 0.0), witnesses)
+	_w.hit_reported.emit(attacker_id, victim_id, down, {})
+	if outcome == CombatRules.Outcome.DEAD and _w.minds.has(victim_id):
+		kill(victim_id, CombatRules.CAUSE_KILLED, attacker_id)
+
+
 ## Uno sparo o un'esplosione: lo sentono tutti entro `radius` metri (segnale
 ## noise_made, come gli scassi). Chi vedeva il tiratore ricorda lui, gli altri
 ## "qualcuno"; una raffica diventa un fatto solo una volta ogni Gunfire.REPORT_EVERY_HOURS.
+## Gli spari dell'appuntato in servizio (LawForce) chi li vede li ricorda come
+## `officer_fired`, senza colpa.
 func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion: bool) -> void:
 	if radius <= 0.0:
 		return
 	_w.noise_made.emit(pos, radius, &"esplosione" if explosion else &"sparo")
+	var lawful: bool = not explosion and _w.policing.is_lawful(shooter_id)
+	# sparare nel bosco (a caccia, agli zombie) non fa di nessuno un pericolo: in paese sì
+	if not lawful and Ordinances.in_village(pos):
+		_w.policing.note_violence(shooter_id)
 	var now := GameClock.time.total_hours
 	if not _w.gunfire.should_report(shooter_id, now):
 		return
@@ -67,7 +102,9 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 	saw.assign(who["saw"])
 	var heard: Array[StringName] = []
 	heard.assign(who["heard"])
-	if not saw.is_empty():
+	if not saw.is_empty() and lawful:
+		RumorBus.report(RumorBus.make_fact(shooter_id, LawForce.VERB_FIRED, _w.policing.force_target, place, 0.0), saw)
+	elif not saw.is_empty():
 		RumorBus.report(RumorBus.make_fact(shooter_id, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), saw)
 	if not heard.is_empty():
 		RumorBus.report(RumorBus.make_fact(Gunfire.SOMEONE, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), heard)

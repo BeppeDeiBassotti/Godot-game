@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
 [ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
@@ -12,6 +12,15 @@ answer_surface = "Amministro. Primo: protocollo. Secondo: timbro. Terzo: vigilo.
 answer_half = "Mi scrivo le ordinanze, me le timbro e le appendo in bacheca. Le legge la Rosa, ogni tanto. Gli altri no, ma le rispettano lo stesso. Quasi."
 min_rapport_half = 15.0
 teaches_half = Array[StringName]([&"aldo_ordinanze"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_a_ordinanze"]
+script = ExtResource("1_topic")
+id = &"a_ordinanze"
+question = "Ci sono regole, qui in paese?"
+about = &"municipio"
+answer_surface = "Tre ordinanze in vigore, affisse in bacheca. Primo: funghi solo col patentino, trenta euro qui in municipio, se no quaranta di multa. Secondo: vietato orinare sulla pubblica via, venti euro. Terzo: niente armi in vista nel centro abitato, cinquanta. Le fa rispettare l'Arma."
+teaches_surface = Array[StringName]([&"ordinanza_patentino_funghi", &"ordinanza_divieto_orinare", &"ordinanza_divieto_armi"])
 affection_delta = 1.0
 
 [sub_resource type="Resource" id="Resource_a_provincia"]
@@ -61,4 +70,4 @@ teaches_half = Array[StringName]([&"chiara_trasferimento"])
 
 [resource]
 script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_a_comune"), SubResource("Resource_a_provincia"), SubResource("Resource_a_fascia"), SubResource("Resource_a_paese"), SubResource("Resource_a_maestra")])
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_a_comune"), SubResource("Resource_a_ordinanze"),SubResource("Resource_a_provincia"), SubResource("Resource_a_fascia"), SubResource("Resource_a_paese"), SubResource("Resource_a_maestra")])

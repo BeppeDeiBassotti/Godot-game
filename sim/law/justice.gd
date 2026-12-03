@@ -90,15 +90,16 @@ static func credible(m: Memory) -> bool:
 
 
 ## I fatti di `culprit` che l'appuntato (`mind`) sa e non ha ancora fatto pagare
-## (dopo l'ora `since`). Niente sospetti e niente legittima difesa.
-static func open_facts(mind: NpcMind, culprit: StringName, since: float) -> Array[Memory]:
+## (dopo l'ora `since`). Niente sospetti e niente legittima difesa. `ordinance_fines`:
+## verbo -> euro per le ordinanze in vigore (OrdinanceBook.fines(), scheda 17).
+static func open_facts(mind: NpcMind, culprit: StringName, since: float, ordinance_fines: Dictionary = {}) -> Array[Memory]:
 	var out: Array[Memory] = []
 	for m: Memory in mind.memory.about(culprit):
 		if m.game_time <= since or m.salience < Offense.MIN_SALIENCE or not credible(m) or m.verb in SUSPICIONS:
 			continue
 		if m.verb in SELF_DEFENSE and self_defense(mind, m):
 			continue
-		if ARREST_HOURS.has(m.verb) or ANIMAL_FINES.has(m.verb) or FINES.has(Offense.GRADES.get(m.verb, Offense.Grade.NONE)):
+		if ARREST_HOURS.has(m.verb) or ANIMAL_FINES.has(m.verb) or ordinance_fines.has(m.verb) or FINES.has(Offense.GRADES.get(m.verb, Offense.Grade.NONE)):
 			out.append(m)
 	return out
 
@@ -119,13 +120,13 @@ static func self_defense(mind: NpcMind, m: Memory) -> bool:
 ## Il caso contro `culprit` per quello che `mind` sa dopo `since`. `ages`: id -> età
 ## (per sapere se la vittima è un bambino). Restituisce
 ## {sanction, hours, fine, bail (euro per ora, 0 = niente cauzione), worst: Memory}.
-static func case_for(mind: NpcMind, culprit: StringName, since: float, ages: Dictionary) -> Dictionary:
+static func case_for(mind: NpcMind, culprit: StringName, since: float, ages: Dictionary, ordinance_fines: Dictionary = {}) -> Dictionary:
 	var hours := 0.0
 	var fine := 0
 	var bail := true
 	var worst: Memory = null
 	var worst_score := 0.0
-	for m: Memory in open_facts(mind, culprit, since):
+	for m: Memory in open_facts(mind, culprit, since, ordinance_fines):
 		var score := 0.0
 		if ARREST_HOURS.has(m.verb):
 			var h: float = ARREST_HOURS[m.verb]
@@ -137,7 +138,7 @@ static func case_for(mind: NpcMind, culprit: StringName, since: float, ages: Dic
 			hours += h
 			score = 1000.0 + h
 		else:
-			var f: int = ANIMAL_FINES.get(m.verb, FINES.get(Offense.GRADES.get(m.verb, Offense.Grade.NONE), 0))
+			var f: int = ANIMAL_FINES.get(m.verb, ordinance_fines.get(m.verb, FINES.get(Offense.GRADES.get(m.verb, Offense.Grade.NONE), 0)))
 			fine += f
 			score = float(f)
 		if score > worst_score:
@@ -154,7 +155,7 @@ static func case_for(mind: NpcMind, culprit: StringName, since: float, ages: Dic
 ## (prima gli arresti, poi le multe più alte). Mai sé stesso, i bambini, i morti, chi è
 ## già in cella (`book`), chi ha appena seminato l'appuntato. `alive`: id -> true per chi si può fermare (giocatore e
 ## abitanti vivi). &"" = nessuno.
-static func next_culprit(mind: NpcMind, book: LawBook, alive: Dictionary, ages: Dictionary, now: float) -> StringName:
+static func next_culprit(mind: NpcMind, book: LawBook, alive: Dictionary, ages: Dictionary, now: float, ordinance_fines: Dictionary = {}) -> StringName:
 	var best := &""
 	var best_score := 0.0
 	var seen := {}
@@ -165,7 +166,7 @@ static func next_culprit(mind: NpcMind, book: LawBook, alive: Dictionary, ages: 
 		seen[who] = true
 		if Childhood.is_child_age(int(ages.get(who, 0))) or book.waiting(who, now):
 			continue
-		var c := case_for(mind, who, book.settled_until(who), ages)
+		var c := case_for(mind, who, book.settled_until(who), ages, ordinance_fines)
 		var score: float = float(c["hours"]) * 100.0 + float(c["fine"])
 		if c["sanction"] != Sanction.NONE and score > best_score:
 			best_score = score

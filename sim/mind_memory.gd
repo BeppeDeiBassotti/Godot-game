@@ -24,6 +24,7 @@ const JUDGED := {
 	&"two_names": 0.6, &"gave_false_name": 0.8,
 	&"seen_high": 0.6, &"shared_substance": 0.6, &"offered_drugs": 1.0,
 	&"moved_thing": 0.5, &"took_away": 0.8, &"loitered": 0.5,
+	&"peed_in_public": 0.6, &"foraged_unlicensed": 0.2, &"armed_in_village": 0.3,
 }
 ## Punti di stima per punto di peso emotivo di un ricordo ancora vivissimo.
 const REGARD_PER_WEIGHT := 0.4

@@ -1151,6 +1151,8 @@ func cuccurullo() -> NpcDefinition:
 	d.pantry_start = 3
 	d.needs = needs({&"socialita": &"sociability"})
 	d.starting_items.append(load("res://data/items/chiave_cella.tres"))
+	# l'arma di servizio (scheda 17, LawForce): in tasca, la tira fuori solo se serve
+	d.starting_items.append(load("res://data/items/pistola.tres"))
 	for i in SIGARETTE_ON_HIM:
 		d.starting_items.append(load("res://data/items/sigaretta.tres"))
 	for i in COCA_ON_HIM:

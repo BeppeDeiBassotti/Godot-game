@@ -92,6 +92,7 @@ const SAYS := {
 	"cercare": ["sto cercando Ginevra", "cercare Ginevra"],
 	"timbrare": ["sto timbrando le carte", "timbrare le carte"],
 	"ordinanze": ["sto scrivendo un'ordinanza", "scrivere un'ordinanza"],
+	"pipi_fuori": ["sto facendo un bisogno", "fare un bisogno"],
 	"pratiche": ["sto sbrigando le pratiche", "le pratiche"],
 	"insegnare": ["sto facendo lezione", "fare lezione"],
 	"correggere": ["sto correggendo i quaderni", "correggere i quaderni"],
