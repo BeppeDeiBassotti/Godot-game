@@ -1,4 +1,4 @@
-[gd_scene load_steps=141 format=3]
+[gd_scene load_steps=142 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -102,6 +102,7 @@
 [ext_resource type="PackedScene" path="res://assets/oggetti/sgabello.tscn" id="100_sgabello"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/sacco.tscn" id="101_sacco"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/damigiana.tscn" id="102_damigiana"]
+[ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="103_pianta_canapa"]
 
 [sub_resource type="BoxShape3D" id="forma_fontana_bere"]
 size = Vector3(3.5, 1.0, 3.5)
@@ -601,11 +602,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.465, 0.000, -23.958)
 script = ExtResource("29_place_marker")
 place_id = &"ambulatorio"
 
-[node name="baita_margaro" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.650, 0.000, -20.920)
-script = ExtResource("29_place_marker")
-place_id = &"baita_margaro"
-
 [node name="casa_ernesto" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.313, 0.000, 11.484)
 script = ExtResource("29_place_marker")
@@ -926,6 +922,29 @@ light_color = Color(1, 0.8, 0.55, 1)
 light_energy = 0.8
 omni_range = 2.8
 
+[node name="baita_margaro" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.000, 0.000, -16.700)
+script = ExtResource("29_place_marker")
+place_id = &"baita_margaro"
+tags = Array[StringName]([&"acqua", &"casa", &"bagno"])
+owner_id = &"toni"
+
+[node name="letto_toni" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.350, 0.000, -20.800)
+script = ExtResource("29_place_marker")
+place_id = &"letto_toni"
+tags = Array[StringName]([&"letto"])
+owner_id = &"toni"
+
+[node name="Luce_toni" type="OmniLight3D" parent="Luci"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.650, 2.200, -20.920)
+visible = false
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.4
+omni_range = 6.0
+script = ExtResource("30_house_light")
+house_id = &"baita_margaro"
+
 [node name="stalla" type="Marker3D" parent="Luoghi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.437, 0.000, -6.331)
 script = ExtResource("29_place_marker")
@@ -957,6 +976,16 @@ tags = Array[StringName]([&"fabbro"])
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.600, 0.000, 37.200)
 script = ExtResource("29_place_marker")
 place_id = &"fermata"
+
+[node name="alpeggio" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.000, 0.000, -29.000)
+script = ExtResource("29_place_marker")
+place_id = &"alpeggio"
+
+[node name="canapaia" type="Marker3D" parent="Luoghi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.200, 0.000, -26.400)
+script = ExtResource("29_place_marker")
+place_id = &"canapaia"
 
 [node name="porta_casa_giocatore" type="AnimatableBody3D" parent="Porte"]
 transform = Transform3D(-0.8290, -0.0000, -0.5592, 0.0000, 1.0000, 0.0000, 0.5592, 0.0000, -0.8290, 9.417, 0.000, 11.512)
@@ -1962,6 +1991,7 @@ script = ExtResource("31_porta")
 door_id = &"porta_baita_margaro"
 open_angle_deg = 95.0
 display_name = "Porta"
+lock_id = &"baita_margaro"
 
 [node name="Anta" parent="Porte/porta_baita_margaro" instance=ExtResource("71_baita_margaro_0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1986,18 +2016,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.330, 0.340, 0)
 shape = SubResource("forma_finestra_baita_margaro")
 
-[node name="baule_baita_margaro" parent="Navigazione/Contenitori" instance=ExtResource("42_baule")]
+[node name="baule_toni" parent="Navigazione/Contenitori" instance=ExtResource("42_baule")]
 transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -46.950, 0.000, -19.870)
-container_id = &"baule_baita_margaro"
-owner_id = &""
+container_id = &"baule_toni"
+owner_id = &"toni"
 place_id = &"baita_margaro"
+content_ids = Array[StringName]([&"chiave_baita_margaro", &"trinciato"])
 
-[node name="credenza_baita_margaro" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
+[node name="credenza_toni" parent="Navigazione/Contenitori" instance=ExtResource("33_credenza")]
 transform = Transform3D(-1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, -1.0000, -45.850, 0.000, -19.590)
-container_id = &"credenza_baita_margaro"
-owner_id = &""
+container_id = &"credenza_toni"
+owner_id = &"toni"
 place_id = &"baita_margaro"
-content_ids = Array[StringName]([&"canna", &"canna", &"canna", &"cime_canapa"])
+content_ids = Array[StringName]([&"canna", &"canna", &"canna", &"canna", &"cime_canapa", &"formaggio", &"formaggio", &"pane"])
 
 [node name="stufa_baita_margaro" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -48.950, 0.000, -24.250)
@@ -2014,7 +2045,7 @@ collision_mask = 0
 script = ExtResource("34_mobile_uso")
 display_name = "Abbeveratoio"
 activity = ExtResource("36_bere")
-owner_id = &""
+owner_id = &"toni"
 alt_activity = ExtResource("37_sciacquarsi")
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/abbeveratoio_baita_margaro"]
@@ -2028,7 +2059,7 @@ collision_mask = 0
 script = ExtResource("34_mobile_uso")
 display_name = "Latrina"
 activity = ExtResource("38_gabinetto")
-owner_id = &""
+owner_id = &"toni"
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/latrina_baita_margaro_1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
@@ -2955,6 +2986,12 @@ script = ExtResource("75_postazione")
 kind = &"caseificare"
 place_id = &"baita_margaro"
 
+[node name="baita_margaro_lavarsi_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -45.500, 0.000, -16.700)
+script = ExtResource("75_postazione")
+kind = &"lavarsi"
+place_id = &"baita_margaro"
+
 [node name="baita_margaro_gabinetto_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, -0.0000, -45.000, 0.000, -26.600)
 script = ExtResource("75_postazione")
@@ -3034,3 +3071,12 @@ owner_id = &"pina"
 [node name="cassa_negozio_2" parent="Mobili" instance=ExtResource("99_cassa")]
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 8.280, 0.020, 21.707)
 owner_id = &"pina"
+
+[node name="Canapa1" parent="Mobili" instance=ExtResource("103_pianta_canapa")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -55.500, 0.000, -26.500)
+
+[node name="Canapa2" parent="Mobili" instance=ExtResource("103_pianta_canapa")]
+transform = Transform3D(0.2675, 0, 0.9636, 0, 1.0000, 0, -0.9636, 0, 0.2675, -56.300, 0.000, -25.600)
+
+[node name="Canapa3" parent="Mobili" instance=ExtResource("103_pianta_canapa")]
+transform = Transform3D(-0.8569, 0, 0.5155, 0, 1.0000, 0, -0.5155, 0, -0.8569, -55.200, 0.000, -27.600)

@@ -531,7 +531,8 @@ initial_relationships = {
 &"michele": Vector2(40, 20),
 &"ottavio": Vector2(45, 40),
 &"pina": Vector2(80, 70),
-&"rosa": Vector2(20, 15)
+&"rosa": Vector2(20, 15),
+&"toni": Vector2(25, 10)
 }
 phrase_book = SubResource("Resource_iuhq3")
 starting_items = Array[ExtResource("15_t1tqa")]([ExtResource("16_5qkxr")])

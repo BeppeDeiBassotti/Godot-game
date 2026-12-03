@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_t_bianchina"]
+script = ExtResource("1_topic")
+id = &"t_bianchina"
+question = "Come si chiama la capra?"
+answer_surface = "Bianchina. Mh. Perché è bianca. Non serve tanta fantasia, lassù."
+answer_half = "Mi viene dietro da otto anni. Anche all'osteria. La Rosa all'inizio diceva di no, poi le ha dato il pane. Adesso la capra ha il suo posto e io no."
+min_rapport_half = 10.0
+teaches_half = Array[StringName]([&"toni_bianchina_osteria"])
+affection_delta = 2.0
+
+[sub_resource type="Resource" id="Resource_t_toma"]
+script = ExtResource("1_topic")
+id = &"t_toma"
+question = "Che cosa fai, lassù?"
+about = &"baita_margaro"
+answer_surface = "Mungo, faccio la toma, porto la capra al pascolo. Il martedì e il sabato scendo dalla Pina."
+answer_half = "La toma la pago io, al comune, in natura. Il sindaco è salito una volta a contarmi le capre. Una. Ha scritto 'una' sul registro ed è sceso. Da allora mi porta rispetto."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"toni_toma_pina"])
+
+[sub_resource type="Resource" id="Resource_t_ottavio"]
+script = ExtResource("1_topic")
+id = &"t_ottavio"
+question = "E Ottavio?"
+about = &"ottavio"
+answer_surface = "Mh. Fa il mio mestiere. Male."
+answer_half = "Dice che il prato di là è suo. Il prato è dell'erba, e l'erba è di chi ci arriva prima. Io ci arrivo prima: mi alzo alle cinque. Lui alle cinque e un quarto."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"toni_rivale_ottavio"])
+
+[sub_resource type="Resource" id="Resource_t_fumo"]
+script = ExtResource("1_topic")
+id = &"t_fumo"
+question = "Che cosa fumi?"
+answer_surface = "Tabacco. Mh. Più o meno."
+answer_half = "Erbe di montagna. Le coltivo io, dietro il recinto. Fanno bene alle ossa e male alla memoria. Non ricordo chi me l'ha detto."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"toni_canapa"])
+
+[sub_resource type="Resource" id="Resource_t_notte"]
+script = ExtResource("1_topic")
+id = &"t_notte"
+question = "Di notte vedi qualcuno nel bosco?"
+about = &"bosco"
+secret_id = &"bosco_di_notte"
+sensitivity = 7.0
+answer_surface = "Di notte dormo. Mh. Quasi sempre."
+answer_half = "Il bosco di notte è pieno. Animali. Vento. Altre cose. Io dalla baita guardo, e sto zitto. Chi sta zitto non sbaglia."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"toni_guarda_bosco"])
+answer_truth = "Il ragazzo. Quello di Ernesto. Passa sotto la baita quasi ogni notte, da solo, senza lanterna. Non so dove va e non gliel'ho mai chiesto. A Ernesto non l'ho detto. Non so se lui lo sa. Non dirlo tu."
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"toni_vede_michele"])
+lie = "Nessuno. Chi vuoi che giri nel bosco di notte? Solo i caprioli."
+lie_teaches = Array[StringName]([&"toni_dice_nessuno"])
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_t_bianchina"), SubResource("Resource_t_toma"), SubResource("Resource_t_ottavio"), SubResource("Resource_t_fumo"), SubResource("Resource_t_notte")])

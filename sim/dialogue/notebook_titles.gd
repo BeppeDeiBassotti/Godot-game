@@ -86,4 +86,12 @@ const TITLES := {
 	&"ettore_diploma_cugino": "Il diploma del dottore è di suo cugino, con lo stesso nome",
 	&"ettore_dice_professore": "Il dottore dice che lo chiamavano già professore",
 	&"livio_segue_dottore": "Don Livio arriva sempre dopo il dottore dai malati",
+	# Il margaro Tóni
+	&"toni_bianchina_osteria": "La capra di Tóni ha il suo posto all'osteria",
+	&"toni_toma_pina": "Tóni porta la toma alla Pina il martedì e il sabato",
+	&"toni_rivale_ottavio": "Tóni e Ottavio si contendono il pascolo",
+	&"toni_canapa": "Tóni coltiva certe erbe dietro il recinto della capra",
+	&"toni_guarda_bosco": "Di notte Tóni guarda il bosco dalla baita e sta zitto",
+	&"toni_vede_michele": "Tóni vede Michele passare di notte nel bosco",
+	&"toni_dice_nessuno": "Tóni dice che di notte nel bosco non gira nessuno",
 }

@@ -21,7 +21,8 @@ const DRINK_FILLS := -60.0
 const MEAL_FILLS := -12.0
 ## Come Ernesto vede i nuovi (la sua scheda è scritta a mano: qui si aggiunge solo questo).
 const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30),
-	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15), &"aldo": Vector2(0, 10), &"chiara": Vector2(25, 25), &"ettore": Vector2(5, 15)}
+	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15), &"aldo": Vector2(0, 10), &"chiara": Vector2(25, 25), &"ettore": Vector2(5, 15),
+	&"toni": Vector2(40, 45)}
 ## Come gli altri vedono il sindaco e la maestra (N5). Il sindaco lo sopportano; la maestra
 ## piace a tutti, ai bambini di più.
 const RELATIONS_N5 := {
@@ -51,6 +52,25 @@ const RELATIONS_N6 := {
 	&"aldo": {&"ettore": Vector2(25, 30)},
 	&"chiara": {&"ettore": Vector2(25, 25)},
 }
+## Come gli altri vedono il margaro (N7): uno che scende poco e parla meno. Ottavio fa lo
+## stesso mestiere e se lo contendono, i pascoli: poca stima, ma rispetto. Michele lo
+## incontra di notte nel bosco, e Tóni non lo dice a nessuno.
+const RELATIONS_N7 := {
+	&"rosa": {&"toni": Vector2(10, 15)},
+	&"don_livio": {&"toni": Vector2(10, 15)},
+	&"giulia": {&"toni": Vector2(20, 15)},
+	&"ottavio": {&"toni": Vector2(-10, 25)},
+	&"ines": {&"toni": Vector2(15, 20)},
+	&"michele": {&"toni": Vector2(30, 35)},
+	&"gigi": {&"toni": Vector2(10, 10)},
+	&"pina": {&"toni": Vector2(20, 25)},
+	&"nino": {&"toni": Vector2(25, 10)},
+	&"aldo": {&"toni": Vector2(-5, 5)},
+	&"chiara": {&"toni": Vector2(15, 10)},
+	&"ettore": {&"toni": Vector2(0, 10)},
+}
+## Le canne che Tóni ha addosso all'inizio (le altre nella credenza della baita).
+const CANNE_ON_HIM := 3
 ## Come gli altri vedono la Pina e Nino (N4): affetto, fiducia. Gigi a Nino vuole un bene
 ## che non si spiega (è suo figlio, e non lo sa nessuno tranne la Pina); Michele lo scansa.
 const RELATIONS_N4 := {
@@ -70,8 +90,8 @@ const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
 
 func _init() -> void:
-	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore()]:
-		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6]:
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore(), toni()]:
+		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7]:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
@@ -1055,6 +1075,67 @@ func ettore() -> NpcDefinition:
 		["occupato", "Un momento, sto contando le pulsazioni. Le mie."],
 	])
 	_look(d, Color(0.9, 0.75, 0.65), Color(0.85, 0.85, 0.82), Color(0.25, 0.25, 0.28), Color(0.55, 0.55, 0.55), 0.97)
+	social(d)
+	return d
+
+
+## Il margaro (N7): Tóni Gallo, 70 anni, nella baita fuori paese con la capra Bianchina che
+## lo segue dappertutto (data/animali/bianchina.tres, follows_owner). All'alba munge e fa la
+## toma alla caldaia, poi porta Bianchina all'alpeggio; il martedì e il sabato scende in
+## paese a portare la toma alla Pina e a bere un bicchiere. Fuma tanto: una canna al
+## pascolo, la pipa con le cime la sera; le cime le raccoglie dalle sue piante dietro il
+## recinto (pianta_canapa, scheda 16). Di notte vede chi gira nel bosco e non lo dice.
+func toni() -> NpcDefinition:
+	var d := definition(&"toni", "Tóni Gallo", 70, "Il margaro. Vive in baita con la capra Bianchina, parla per proverbi e grugniti, più alla capra che alle persone. Fuma parecchio, e non solo tabacco.",
+		character(personality(20, 35, 30, 35, 60), [&"taciturno", &"burbero", &"leale"],
+			{&"lavoro": 80.0, &"verita": 55.0, &"comunita": 15.0, &"soldi": 30.0}, [&"bestie", &"alpeggio", &"canapa", &"bosco"], [&"municipio", &"piazzetta"]), &"baita_margaro", H.KEY_UNDER_MAT, &"sotto_zerbino",
+		{&"ernesto": Vector2(40, 45), &"rosa": Vector2(10, 10), &"don_livio": Vector2(5, 10), &"giulia": Vector2(10, 5), &"ottavio": Vector2(-10, 25),
+			&"ines": Vector2(20, 20), &"michele": Vector2(30, 25), &"gigi": Vector2(15, 10), &"pina": Vector2(25, 30), &"nino": Vector2(15, 10),
+			&"aldo": Vector2(-10, 0), &"chiara": Vector2(10, 10), &"ettore": Vector2(0, 5)})
+	d.short_name = "Tóni"
+	d.pantry_start = 4
+	d.needs = needs({&"socialita": &"sociability"})
+	for i in CANNE_ON_HIM:
+		d.starting_items.append(load("res://data/items/canna.tres"))
+	d.starting_items.append(load("res://data/items/pipa.tres"))
+	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello da margaro
+	d.actions = common(&"baita_margaro", [[21.25, 24.0], [0.0, 4.75]], [[4.75, 5.25]], [[5.25, 5.75], [19.0, 19.75]])
+	var canna := act(A, &"canna", "Una canna al pascolo", &"fumare", &"alpeggio", 0.5, 1.0, {&"divertimento": 20.0}, [window(13.0, 15.5)], [[13.25, 14.0]])
+	canna.prop = &"canna"
+	canna.consumes_item = &"canna"
+	var pipa := act(A, &"pipa", "La pipa della sera", &"fumare", &"baita_margaro", 0.5, 1.0, {&"divertimento": 20.0}, [window(19.0, 20.75)], [[19.5, 20.25]])
+	pipa.prop = &"pipa"
+	pipa.consumes_item = &"cime_canapa"
+	var piante := act(A, &"piante", "Curare le piante dietro il recinto", &"accovacciato", &"canapaia", 0.5, 1.0, {&"scopo": 8.0, &"divertimento": 4.0}, [window(16.5, 19.0)], [[17.0, 18.0]])
+	piante.pick_up_item = &"cime_canapa"
+	piante.pick_up_limit = 3
+	d.actions.append_array([
+		act(A, &"mungere", "Mungere Bianchina", &"mungere", &"alpeggio", 0.5, 1.2, {&"scopo": 15.0}, [window(5.5, 7.5)], [[6.0, 6.6]]),
+		at_station(act(A, &"toma", "Fare la toma alla caldaia", &"cucinare", &"baita_margaro", 1.5, 1.3, {&"scopo": 25.0}, [window(6.5, 10.0)], [[7.25, 8.75]]), &"caseificare"),
+		act(A, &"pascolo", "All'alpeggio con Bianchina", &"guardarsi_intorno", &"alpeggio", 3.0, 1.3, {&"scopo": 10.0, &"divertimento": 10.0, &"socialita": 6.0}, [window(9.0, 17.0)], [[10.0, 14.5]]),
+		act(A, &"pranzo_sacco", "Pane e toma al pascolo", &"mangiare", &"alpeggio", 0.5, 1.2, {&"fame": 90.0}, [need_c(&"fame"), window(11.5, 14.5)], [[12.0, 13.0]]),
+		act(A, &"bianchina", "Parlare con Bianchina", &"parlare", &"baita_margaro", 0.75, 0.7, {&"socialita": 25.0, &"divertimento": 15.0}, [need_c(&"socialita"), window(18.5, 20.75)], [[20.25, 20.75]]),
+		act(T, &"toma_pina", "Portare la toma alla Pina", &"parlare", &"negozio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 8.0}, [days([1, 5]), window(14.5, 17.0)], [[15.0, 16.0]]),
+		act(T, &"osteria", "Un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [days([1, 5]), window(16.0, 19.5)], [[16.5, 18.5]]),
+		canna, pipa, piante,
+	])
+	d.schedule = [
+		commit(&"mungitura", "Mungere Bianchina", &"mungere", 6.0, 0.6, 0.8, TUTTI, 0.75),
+		commit(&"toma", "La toma", &"toma", 7.25, 1.5, 0.9, TUTTI, 0.75),
+		commit(&"alpeggio", "All'alpeggio", &"pascolo", 10.0, 4.0, 0.7, TUTTI, 1.25),
+		commit(&"paese", "La toma alla Pina", &"toma_pina", 15.0, 0.5, 0.7, [1, 5] as Array[int], 1.0),
+		commit(&"osteria", "Il bicchiere in paese", &"osteria", 16.5, 1.25, 0.5, [1, 5] as Array[int], 1.0),
+		bedtime(21.25),
+	]
+	d.workplaces = {&"baita_margaro": "casaro", &"alpeggio": "pastore"}
+	d.life_goal = "Finire i suoi giorni lassù con Bianchina, senza che il comune mandi mai nessuno a contargli le capre"
+	d.secrets = [secret(&"bosco_di_notte", &"toni", "Di notte, dalla baita, vede Michele che gira da solo per il bosco. Non l'ha mai detto a nessuno, nemmeno a Ernesto.")]
+	d.phrase_book = phrases(&"toni", [
+		["saluto", "{saluto}. Mh."],
+		["chiacchiera", "Chi va piano va sano e va lontano. E chi va in paese torna stanco."],
+		["occupato", "Mh. Dopo. Adesso c'è la capra."],
+	])
+	_look(d, Color(0.78, 0.58, 0.45), Color(0.38, 0.3, 0.22), Color(0.26, 0.23, 0.19), Color(0.88, 0.88, 0.85), 0.93)
 	social(d)
 	return d
 

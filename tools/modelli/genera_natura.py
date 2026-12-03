@@ -514,6 +514,11 @@ ANIMALI = [
 		behaviour={"walk_speed": 0.7, "run_speed": 4.0, "health": 50.0, "flee_distance": 3.0, "wander_radius": 7.0, "sound": "capra", "sleep_from": 21, "sleep_to": 5,
 			"pet_name": "la capra", "pet_reaction": "ti dà una testata affettuosa"},
 		loot={"carne_cruda": 3}),
+	# la capra di Tóni il margaro (scheda 14, N7): bianca, col collare, lo segue dappertutto
+	Animale("bianchina", "Bianchina, la capra di Tóni", (0.28, 0.72, 0.85), "bianco", extra={"zampe": 0.5, "testa": 0.42, "muso_lungo": 0.5, "orecchie": 0.35, "corna": 0.15, "coda": 0.12, "collare": True},
+		behaviour={"walk_speed": 1.2, "run_speed": 4.0, "health": 50.0, "flee_distance": 2.0, "wander_radius": 3.0, "owner_id": "toni", "follows_owner": True, "sound": "capra", "sleep_from": 21, "sleep_to": 5,
+			"pet_name": "Bianchina", "pet_reaction": "ti bruca la manica e poi torna da Tóni"},
+		loot={"collare": 1}),
 ]
 
 

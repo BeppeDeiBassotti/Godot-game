@@ -824,7 +824,8 @@ initial_relationships = {
 &"michele": Vector2(40, 45),
 &"nino": Vector2(35, 30),
 &"pina": Vector2(15, 20),
-&"rosa": Vector2(0, -30)
+&"rosa": Vector2(0, -30),
+&"toni": Vector2(-10, 25)
 }
 workplaces = {
 &"prato_capre": "pastore",

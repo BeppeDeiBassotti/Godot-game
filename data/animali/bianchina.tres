@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="AnimalDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/animal_definition.gd" id="1_anim"]
+
+[resource]
+script = ExtResource("1_anim")
+id = &"bianchina"
+display_name = "Bianchina, la capra di Tóni"
+model_path = "res://assets/modelli/animali/bianchina.glb"
+body_size = Vector3(0.28, 0.72, 0.85)
+walk_speed = 1.2
+run_speed = 4.0
+health = 50.0
+flee_distance = 2.0
+wander_radius = 3.0
+owner_id = &"toni"
+follows_owner = true
+sound = &"capra"
+sleep_from = 21
+sleep_to = 5
+pet_name = "Bianchina"
+pet_reaction = "ti bruca la manica e poi torna da Tóni"
+loot = {"collare": 1}
