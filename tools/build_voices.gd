@@ -3978,6 +3978,20 @@ func cuccurullo() -> VoiceProfile:
 		"legge_arresto": ["Lei è in arresto. {fatto}. In cella: {ore} ore. E finalmente la inauguriamo.", "In nome della legge, La dichiaro in arresto: {fatto}. Mi segua senza storie.", "Si dà atto che {fatto}. Le mani dove le vedo. In caserma, {ore} ore."],
 		"legge_rilascio": ["Pena scontata. Può andare. E che non La riveda qua dentro.", "Fuori. Righi dritto, e si ricordi di questa cella."],
 		"legge_evaso": ["È scappato dalla cella! Sotto il mio naso! Lo riprendo, parola di appuntato!", "Evaso! Mannaggia! Che figura con la stazione di valle!"],
+		# le reazioni proporzionate (Offense, YardRules, ExplainTalk, LawRules)
+		"roba_posa": ["Un momento. {oggetto} è di {padrone}. La posi, prego. Si dà atto."],
+		"roba_posa_mia": ["Quello è mio. {oggetto}, per la precisione. Lo rimetta dov'era."],
+		"roba_riporta": ["Dove va con {oggetto}? È di {padrone}. Lo riporti, o diventa furto. E il furto è verbale."],
+		"roba_tornata": ["Ecco. Restituzione spontanea. Non procedo."],
+		"furto_altrui_avvertimento": ["L'ho vista. Riporti la roba a {padrone}, o ci vediamo in caserma."],
+		"cortile_saluto": ["Uè, buongiorno! Passava di qua? Tutto in ordine?"],
+		"cortile_chiede": ["Desidera? Si aggira qui intorno da un po'. Si dà atto."],
+		"cortile_via": ["Si allontani dalla caserma, prego. Non è un posto per passeggiare."],
+		"cortile_basta": ["Le ho detto di allontanarsi! Ultimo avviso, poi procedo."],
+		"spiega_chiede": ["Un momento. Agli atti risulta che {motivo}. Ha qualcosa da dichiarare?"],
+		"spiega_accetta": ["Va bene. Prendo atto della spiegazione. Archiviamo."],
+		"spiega_rifiuta": ["Non regge. La sua versione non regge. Ci rivedremo."],
+		"morto_corre": ["{morto}! A terra! Nessuno tocchi niente! Qualcuno chiami... sono io quello da chiamare!"],
 		"morto_saputo": ["Madonna santa. Arrivo subito. Nessuno tocchi niente: è una scena del crimine.", "Cosa? {morto}? Mi faccia vedere. E che nessuno si allontani: verbale per tutti."],
 	})
 	return v
