@@ -49,6 +49,10 @@ const QUESTIONS := {
 	"giocare": ["A cosa giochi?", "A niente. Gioco."],
 	"cane": ["È tuo, il cane?", "No. È di Ottavio. Però viene con me."],
 	"aiutare": ["Aiuti la mamma?", "Sì. Metto a posto le scatole."],
+	"ambulatorio": ["Tanta gente, oggi?", "Poca. Meglio così, per loro."],
+	"visite_mediche": ["Da chi <<va|vai>> in visita?", "Da chi non può scendere in ambulatorio."],
+	"ricette": ["Cosa <<sta|stai>> scrivendo?", "Ricette. Ognuno ha la sua."],
+	"riviste": ["Cosa <<sta|stai>> leggendo?", "Una rivista. Ci si tiene aggiornati."],
 	"grappa": ["È buona, la grappa?", "Scalda. Che è quello che deve fare."],
 }
 

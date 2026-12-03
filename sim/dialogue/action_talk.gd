@@ -98,6 +98,12 @@ const SAYS := {
 	"leggere": ["sto leggendo", "leggere"],
 	"passeggiata": ["passeggio col mio libro", "passeggiare col libro"],
 	"poesie": ["sto scrivendo due versi", "scrivere due versi"],
+	"ambulatorio": ["sto ricevendo in ambulatorio", "ricevere in ambulatorio"],
+	"visite_mediche": ["sto facendo le visite a domicilio", "le visite a domicilio"],
+	"ricette": ["sto scrivendo le ricette", "scrivere le ricette"],
+	"febbre": ["mi sto misurando la febbre", "misurarmi la febbre"],
+	"riviste": ["sto leggendo una rivista medica", "leggere una rivista medica"],
+	"passeggiata@ettore": ["faccio due passi, per la circolazione", "due passi per la circolazione"],
 }
 ## Dove sta andando, finché è per strada: luogo -> "all'osteria".
 const TOWARD := {

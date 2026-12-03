@@ -1028,9 +1028,7 @@ func ettore() -> NpcDefinition:
 	d.life_goal = "Che almeno una volta, prima di andare in pensione, qualcuno lo chiami \"professore\""
 	d.secrets = [secret(&"specializzazione", &"ettore", "Non ha mai finito la specializzazione: il diploma appeso in ambulatorio è di suo cugino, che ha lo stesso nome.")]
 	d.phrase_book = phrases(&"ettore", [
-		["saluto", "{saluto}. Lingua fuori, prego. No, scherzo. Forse."],
 		["chiacchiera", "Vedremo, vedremo. In medicina tutto si vede, prima o poi. Di solito poi."],
-		["occupato", "Un momento, sto contando le pulsazioni. Le mie."],
 	])
 	_look(d, Color(0.9, 0.75, 0.65), Color(0.85, 0.85, 0.82), Color(0.25, 0.25, 0.28), Color(0.55, 0.55, 0.55), 0.97)
 	social(d)

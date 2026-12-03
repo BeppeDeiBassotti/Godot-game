@@ -8,7 +8,7 @@ const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
 const TOPICS: TopicBook = preload("res://data/dialogue/argomenti/ernesto.tres")
 const ME := AgentState.PLAYER_ID
 const NAMES := {&"ernesto": "Ernesto", &"rosa": "Rosa", &"giulia": "Giulia", &"ottavio": "Ottavio", &"don_livio": "Don Livio"}
-const VILLAGERS := ["ernesto", "rosa", "don_livio", "giulia", "ottavio", "ines", "michele", "gigi", "pina", "nino", "aldo", "chiara"]
+const VILLAGERS := ["ernesto", "rosa", "don_livio", "giulia", "ottavio", "ines", "michele", "gigi", "pina", "nino", "aldo", "chiara", "ettore"]
 
 var ctx: WorldContext
 var rng: RandomNumberGenerator
