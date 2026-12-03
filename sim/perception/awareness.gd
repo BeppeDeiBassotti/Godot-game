@@ -89,7 +89,7 @@ func alert(amount: float) -> void:
 
 func to_dict() -> Dictionary:
 	return {"target": target_id, "level": level, "detected": detected, "last_seen": last_seen_hour, "in_house": known_in_house, "seen_in_house": last_seen_in_house_hour,
-		"loiter_hours": loiter_hours, "loiter_stage": loiter_stage, "loiter_seen": loiter_seen_hour}
+		"loiter_hours": loiter_hours, "loiter_stage": YardRules.Stage.keys()[loiter_stage], "loiter_seen": loiter_seen_hour}
 
 
 static func from_dict(d: Dictionary) -> Awareness:
@@ -100,6 +100,6 @@ static func from_dict(d: Dictionary) -> Awareness:
 	a.known_in_house = StringName(d.get("in_house", ""))
 	a.last_seen_in_house_hour = d.get("seen_in_house", -1.0)
 	a.loiter_hours = float(d.get("loiter_hours", 0.0))
-	a.loiter_stage = int(d.get("loiter_stage", 0))
+	a.loiter_stage = maxi(YardRules.Stage.keys().find(String(d.get("loiter_stage", "NONE"))), 0)
 	a.loiter_seen_hour = float(d.get("loiter_seen", -1.0))
 	return a

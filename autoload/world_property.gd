@@ -17,6 +17,11 @@ var _w: Node  # WorldState
 var _denounce_from := {}
 
 
+## Dopo un caricamento: le attese contate sull'orologio di prima non valgono più.
+func reset() -> void:
+	_denounce_from.clear()
+
+
 func _init(world: Node) -> void:
 	_w = world
 
@@ -48,6 +53,9 @@ func report_item_moved(taker_id: StringName, item: ItemInstance, place_id: Strin
 		saw = true
 		if now - float(mind.rebukes.get(item.uid, -INF)) < REBUKE_EVERY_HOURS:
 			continue
+		for uid: int in mind.rebukes.keys():
+			if now - float(mind.rebukes[uid]) >= REBUKE_EVERY_HOURS:
+				mind.rebukes.erase(uid)  # i rimproveri vecchi non servono più
 		mind.rebukes[item.uid] = now
 		Offense.on_meddling(mind, taker_id)
 		lines[mind.npc_id] = &"roba_posa_mia" if _is_theirs(mind, item.owner_id) else &"roba_posa"

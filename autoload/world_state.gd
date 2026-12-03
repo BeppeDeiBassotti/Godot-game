@@ -691,6 +691,9 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 			witnesses.append(id)
 	if not witnesses.has(victim_id):
 		HomeTheft.record(victim, item, GameClock.time.total_hours)
+	else:
+		# l'ha visto adesso: se l'aveva già segnata come "portata via" non la conta due volte
+		victim.stolen_items.erase(item.uid)
 	if witnesses.is_empty():
 		return
 	for w in witnesses:

@@ -13,6 +13,7 @@ var _target: StringName = &""
 var _check_left := 0.0
 var _called := false
 var _since := -1.0
+var _pause_until := -INF
 
 
 func _init(npc: Npc) -> void:
@@ -26,18 +27,27 @@ func update(delta: float) -> bool:
 		_target = &""
 		_called = false
 		_since = -1.0
+		_pause_until = -INF
 		return false
 	var now := GameClock.time.total_hours
-	if _since < 0.0:
-		_since = now
+	if now < _pause_until:
+		return false
 	_check_left -= delta
-	if _check_left <= 0.0 or _target == &"":
+	if _check_left <= 0.0:
 		_check_left = CHECK_SECONDS
 		_target = WorldState.combat.report_target(mind.npc_id)
-	if _target == &"" or now - _since > LawRules.GIVE_UP_HOURS or not WorldState.npc_positions.has(_target):
-		# nessuno a cui dirlo: per adesso lascia perdere (ci ripenserà quando rivede il corpo)
-		LawRules.learn_reported(mind, mind.reporting)
-		mind.reporting = &""
+	if _target == &"" or not WorldState.npc_positions.has(_target):
+		# nessuno in piedi a cui dirlo (di notte chi di dovere dorme): fa altro e ci
+		# riprova; la notizia gli resta in testa (mind.reporting)
+		_since = -1.0
+		return false
+	if _since < 0.0:
+		_since = now
+	if now - _since > LawRules.GIVE_UP_HOURS:
+		# non riesce ad arrivarci: lascia stare per un po', poi ci riprova
+		_since = -1.0
+		_called = false
+		_pause_until = now + LawRules.RETRY_HOURS
 		return false
 	if not _called:
 		_called = true

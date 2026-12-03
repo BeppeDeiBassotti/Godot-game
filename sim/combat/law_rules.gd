@@ -19,7 +19,9 @@ const FIND_DISTANCE := 11.0
 ## A questa distanza da chi deve avvertire glielo dice.
 const TELL_DISTANCE := 2.6
 ## Dopo queste ore di gioco senza riuscirci lascia perdere (ci riproverà se lo rivede).
-const GIVE_UP_HOURS := 4.0
+const GIVE_UP_HOURS := 1.5
+## Dopo aver rinunciato, tra quante ore ci riprova.
+const RETRY_HOURS := 2.0
 ## Quanto pesa per l'autorità la notizia di chi è stato.
 const KILLER_AFFECTION := -30.0
 const KILLER_TRUST := -40.0

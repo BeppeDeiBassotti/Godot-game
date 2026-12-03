@@ -13,7 +13,7 @@ Il corpo (`actors/npc/perception.gd`) misura angolo, distanza, muri e luce e pas
 
 Dove: `sim/world/building_zones.gd` (`BuildingZones`, in `WorldState.buildings`), `world/navigazione.gd` (li registra all'avvio dalle scatole dei modelli), `Character._update_house()`.
 
-`Character.current_house` vale il padrone solo se il personaggio sta **dentro la pianta dell'edificio**, tolta la gronda (`EAVE_MARGIN`). Il soffitto sopra la testa e i muri attorno non bastano: sotto una gronda, accanto all'orto o alla legnaia si è all'aperto, e una cosa presa lì non è "presa in casa". Lo controlla sulla scena vera `tests/soak/case_dalla_posizione.gd` (in CI). Un edificio nuovo entra da solo (è un figlio di `Case` in `paese.tscn`).
+`Character.current_house` vale il padrone solo se il personaggio sta **dentro la pianta dell'edificio**, tolta la gronda (`EAVE_MARGIN`). Il soffitto sopra la testa e i muri attorno non bastano (quello resta `is_indoor`, "al chiuso", che vale anche in miniera o sotto una tettoia e serve a luce, zombie e Lungo): sotto una gronda, accanto all'orto o alla legnaia si è all'aperto, e una cosa presa lì non è "presa in casa". Lo controlla sulla scena vera `tests/soak/case_dalla_posizione.gd` (in CI). Un edificio nuovo entra da solo (è un figlio di `Case` in `paese.tscn`).
 
 ## Gravità e reputazione
 
@@ -33,7 +33,7 @@ In F3: "per lui sei … (grado)", se ti chiederà conto, come ti sta davanti, da
 
 Dove: `sim/property/yard_rules.gd` (`YardRules`), chiamato da `actors/npc/perception.gd`, stato in `Awareness` (`loiter_hours`, `loiter_stage`, salvato).
 
-Il cortile di uno è la fascia a ridosso dei muri di casa sua (`BuildingZones.YARD_MARGIN`) e l'intorno delle sue postazioni all'aperto (orto, legnaia: `SPOT_RADIUS`); botteghe, chiesa e luoghi senza padrone non ne hanno. **Passarci non è niente.** Solo se il padrone ti vede restarci a lungo (`ASK_AFTER`, circa un minuto vero; di notte la metà) ti chiede cosa ci fai (`cortile_chiede`), poi ti manda via (`cortile_via`, fatto `loitered`), poi avverte (`cortile_basta`, `WARNING`). Chi ti stima (`FRIENDLY`) ti saluta e basta (`cortile_saluto`); ospiti e gente di casa stanno dove vogliono. Dopo `FORGET_HOURS` senza vederti lì si riparte da zero.
+Il cortile di uno è la fascia a ridosso dei muri di casa sua (`BuildingZones.YARD_MARGIN`) e l'intorno delle sue postazioni all'aperto (orto, legnaia: `SPOT_RADIUS`); botteghe, chiesa e luoghi senza padrone non ne hanno. **Passarci non è niente.** Solo se il padrone ti vede restarci a lungo (`ASK_AFTER`, circa un minuto vero; di notte la metà) ti chiede cosa ci fai (`cortile_chiede`), poi ti manda via (`cortile_via`, fatto `loitered`), poi avverte (`cortile_basta`, `WARNING`). Chi ti stima (`FRIENDLY`) ti saluta e basta (`cortile_saluto`); ospiti e gente di casa stanno dove vogliono. Fuori dal cortile il conto cala in fretta (`COOL_FACTOR`: passarci davanti più volte non si somma), chi ha appena bussato aspetta alla porta senza che conti, e dopo `FORGET_HOURS` senza vederti lì si riparte da zero.
 
 ## Visite e bussare
 

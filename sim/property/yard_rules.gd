@@ -21,6 +21,8 @@ const WARN_AFTER := 1.3
 ## Di notte ci mette la metà.
 const NIGHT_FACTOR := 2.0
 ## Da questa stima in su non sospetta: saluta.
+## Fuori dal cortile il conto cala a questa velocità (per ora passata).
+const COOL_FACTOR := 3.0
 const FRIENDLY := 15.0
 ## Dopo queste ore senza vederti lì ricomincia da capo.
 const FORGET_HOURS := 1.5
@@ -29,7 +31,7 @@ const ASK_SUSPICION := 6.0
 
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id).
 const LINES := {
-	&"cortile_saluto": "[[Ehi, ciao! Come va?|Oh, sei tu. Tutto bene?|Ehilà! Serve qualcosa?]]",
+	&"cortile_saluto": "[[Ehi, ciao! Come va?|Oh, <<è lei|sei tu>>. Tutto bene?|Ehilà! Serve qualcosa?]]",
 	&"cortile_chiede": "[[Ehi! Cosa ci <<fa|fai>> lì?|<<Cerca|Cerchi>> qualcosa, lì?|Oh! <<Ha|Hai>> perso qualcosa nel mio cortile?]]",
 	&"cortile_via": "[[Su, via di lì. Quella è casa mia, non la piazza.|Adesso basta: <<si tolga|togliti>> da lì.]]",
 	&"cortile_basta": "[[<<Le|Ti>> ho detto di andare via! Fuori dalla mia proprietà!|Ancora lì? Fuori, o chiamo gente!]]",
@@ -41,7 +43,10 @@ const SITUATIONS := {Event.GREET: &"cortile_saluto", Event.ASK: &"cortile_chiede
 ## (non in casa: quello è un'intrusione, VisitRules) e lui lo vede. Restituisce cosa fa
 ## adesso il padrone, una volta per gradino.
 static func step(owner: NpcMind, aw: Awareness, in_yard: bool, delta_hours: float, now: float) -> Event:
-	if not in_yard or not aw.detected:
+	if not in_yard or not aw.detected or VisitRules.knocked_recently(owner, aw.target_id, now):
+		# fuori dal cortile il conto cala: passarci davanti più volte non si somma, e chi
+		# ha appena bussato sta aspettando alla porta
+		aw.loiter_hours = maxf(0.0, aw.loiter_hours - delta_hours * COOL_FACTOR)
 		if aw.loiter_seen_hour >= 0.0 and now - aw.loiter_seen_hour > FORGET_HOURS:
 			aw.loiter_hours = 0.0
 			aw.loiter_stage = Stage.NONE

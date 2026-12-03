@@ -408,3 +408,27 @@ func test_nobody_defends_a_stranger() -> void:
 	giulia.relationships.erase(P)
 	assert_eq(Offense.denounce(ernesto, giulia, theft, rng)["verdict"], Offense.Verdict.WARY, "anche se chi parla non le piace")
 	assert_true(giulia.relationship_with(P).suspicion > 0.0)
+
+
+func test_walking_past_several_times_does_not_add_up() -> void:
+	var ernesto := _mind("ernesto")
+	var aw := _aware(ernesto)
+	var now := 10.0
+	for lap in 8:
+		# dieci minuti di gioco davanti a casa, poi altrettanti lontano
+		for i in 3:
+			assert_eq(YardRules.step(ernesto, aw, true, 0.05, now), YardRules.Event.NONE, "giro %d" % lap)
+			now += 0.05
+		for i in 3:
+			YardRules.step(ernesto, aw, false, 0.05, now)
+			now += 0.05
+	assert_eq(ernesto.hostility_toward(P), Hostility.Level.NONE)
+
+
+func test_who_just_knocked_waits_at_the_door_in_peace() -> void:
+	var ernesto := _mind("ernesto")
+	var aw := _aware(ernesto)
+	VisitRules.knock(ernesto, P, 10.0)
+	for i in 10:
+		assert_eq(YardRules.step(ernesto, aw, true, 0.05, 10.0 + i * 0.05), YardRules.Event.NONE)
+	assert_eq(aw.loiter_hours, 0.0)

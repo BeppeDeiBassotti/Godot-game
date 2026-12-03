@@ -214,7 +214,7 @@ func check_corpses(mind: NpcMind) -> void:
 	var here: Variant = _w.npc_positions.get(mind.npc_id)
 	if here is Vector3:
 		for dead_id: StringName in _w.corpses:
-			if LawRules.saw_death(mind, dead_id):
+			if not _w.deaths.dead.has(dead_id) or LawRules.saw_death(mind, dead_id):
 				continue
 			var at: Vector3 = _w.corpses[dead_id]
 			if at.distance_to(here) > LawRules.FIND_DISTANCE or absf(at.y - (here as Vector3).y) > PerceptionRules.FLOOR_GAP:
@@ -241,11 +241,16 @@ func _find_corpse(mind: NpcMind, dead_id: StringName) -> void:
 
 
 ## A chi `informer_id` va a dirlo: l'autorità (LawRules.authority) se c'è e si sa
-## dov'è; altrimenti l'adulto sveglio più vicino. &"" = nessuno.
+## dov'è. Se dorme o è a terra si aspetta (&""): ci andrà quando è in piedi. Se non c'è
+## nessuna autorità, o è lei che ha ammazzato, l'adulto sveglio più vicino. Mai chi ha
+## ammazzato. &"" = per adesso nessuno.
 func report_target(informer_id: StringName) -> StringName:
+	var informer: NpcMind = _w.minds.get(informer_id)
+	var killer: StringName = _w.deaths.killer_of(informer.reporting) if informer != null and informer.reporting != &"" else &""
 	var who := LawRules.authority(_w.minds)
-	if who != &"" and who != informer_id and _w.npc_positions.has(who):
-		return who
+	if who != &"" and who != informer_id and who != killer and _w.npc_positions.has(who):
+		var chief: NpcMind = _w.minds[who]
+		return &"" if chief.is_asleep() or chief.is_knocked_out() else who
 	var here: Variant = _w.npc_positions.get(informer_id)
 	if not here is Vector3:
 		return &""
@@ -253,7 +258,7 @@ func report_target(informer_id: StringName) -> StringName:
 	var best_d := INF
 	for id: StringName in _w.npc_positions:
 		var m: NpcMind = _w.minds.get(id)
-		if m == null or id == informer_id or m.is_asleep() or m.is_knocked_out() or Childhood.is_child(m):
+		if m == null or id == informer_id or id == killer or m.is_asleep() or m.is_knocked_out() or Childhood.is_child(m):
 			continue
 		var d: float = (_w.npc_positions[id] as Vector3).distance_to(here)
 		if d < best_d:

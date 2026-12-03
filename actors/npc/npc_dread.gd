@@ -69,6 +69,10 @@ func update(delta: float, player: Character, dist: float, seen: bool) -> bool:
 
 ## La battuta di chi non ti parla più (quando gli premi E, o mentre ti ha davanti).
 func line() -> String:
+	# sul momento: può chiederglielo prima della prima passata, o appena sveglio
+	var player := _npc.get_tree().get_first_node_in_group(&"player") as Character
+	if player != null:
+		_stance = Offense.stance(_npc.mind, player.character_id)
 	var situation := Offense.stance_situation(_stance)
 	return _npc.line_for(situation, Offense.LINES[situation]) if situation != &"" else "..."
 
