@@ -71,10 +71,17 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	mind.memory.load_dict(d.get("memory", {}))
 	mind.fresh_cache.clear()
 	mind.fresh_cache_version = -1
-	mind.relationships.clear()
+	# Le relazioni della scheda che il salvataggio non conosce restano (con il legame
+	# di coppia di Bonds.start_family): in un salvataggio di una versione prima certi
+	# abitanti non c'erano ancora (Ines, Gigi, la Pina, Nino). Le altre sono quelle salvate.
+	var from_definition := mind.relationships
+	mind.relationships = {}
 	var rels: Dictionary = d.get("relationships", {})
 	for id: Variant in rels:
 		mind.relationships[StringName(id)] = Relationship.from_dict(rels[id])
+	for id: StringName in from_definition:
+		if not mind.relationships.has(id):
+			mind.relationships[id] = from_definition[id]
 	mind.awareness.clear()
 	var aware: Dictionary = d.get("awareness", {})
 	for id: Variant in aware:

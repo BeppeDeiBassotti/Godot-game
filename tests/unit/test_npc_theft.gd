@@ -164,3 +164,20 @@ func test_intention_book_round_trip_keeps_temptations() -> void:
 	copy.load_dict(rosa.intentions.to_dict())
 	assert_true(copy.is_tempted(&"ernesto", 6))
 	assert_eq(int(copy.tempt_rolled[&"ernesto"]), 5)
+
+
+## Revisione 0.7: a chi abita sotto lo stesso tetto non viene la tentazione del dispetto.
+func test_no_spite_under_the_same_roof() -> void:
+	var home := Household.create(&"casa_rosa", &"rosa", Household.KeyHabit.OPEN_BY_DAY, &"cassapanca")
+	home.add_member(&"ernesto")
+	ctx.households[&"casa_rosa"] = home
+	_wrong(&"ernesto", rosa)
+	_wrong(&"ernesto", rosa, -80.0)
+	for d in 60:
+		ctx.day += 1
+		for m in rosa.memory.memories:
+			m.salience = 1.0
+		SocialIntentions.update(rosa, ctx)
+		var held := rosa.intentions.toward(&"ernesto")
+		assert_true(held == null or held.kind != Intention.SPITE, "niente dispetti in casa (giorno %d)" % d)
+	assert_false(rosa.intentions.tempted.has(&"ernesto"))

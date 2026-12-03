@@ -664,6 +664,7 @@ exposure = 5.0
 script = ExtResource("15_pjop1")
 id = &"pina"
 display_name = "Giuseppina Rinaldi"
+short_name = "Pina"
 age = 44
 description = "La Pina del negozio. Conta a voce alta, parla a diminutivi, sa cosa ha comprato ognuno e lo dice."
 personality = SubResource("Resource_s3t48")

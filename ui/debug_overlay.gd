@@ -50,7 +50,7 @@ func _compact(lines: PackedStringArray) -> void:
 	lines.append("%s  x%.0f" % [GameClock.time.formatted(), GameClock.speed * GameClock.game_speed])
 	for mind: NpcMind in WorldState.minds.values():
 		var doing := mind.current.display_name if mind.current != null else "-"
-		lines.append("%s: %s · umore %.0f · affetto %.0f" % [mind.display_name.get_slice(" ", 0), doing, mind.satisfaction, mind.affection_for(AgentState.PLAYER_ID)])
+		lines.append("%s: %s · umore %.0f · affetto %.0f" % [mind.first_name(), doing, mind.satisfaction, mind.affection_for(AgentState.PLAYER_ID)])
 	_deaths(lines)
 	lines.append_array(Director.describe(false))
 	lines.append("F3 dettagli")
@@ -98,7 +98,7 @@ func _full(lines: PackedStringArray) -> void:
 	var focus := _focus_id(player, bodies)
 	var names: Dictionary = {}  # npc_id -> nome breve, per raccontare i ricordi
 	for mind: NpcMind in WorldState.minds.values():
-		names[mind.npc_id] = mind.display_name.get_slice(" ", 0)
+		names[mind.npc_id] = mind.first_name()
 	for mind: NpcMind in WorldState.minds.values():
 		if mind.npc_id == focus:
 			lines.append("")
@@ -127,7 +127,7 @@ func _deaths(lines: PackedStringArray) -> void:
 	for id: StringName in WorldState.deaths.dead:
 		var d: Dictionary = WorldState.deaths.dead[id]
 		var mind: NpcMind = WorldState.dead_minds.get(id)
-		var who := mind.display_name.get_slice(" ", 0) if mind != null else String(id)
+		var who := mind.first_name() if mind != null else String(id)
 		lines.append("MORTO: %s (%s%s)" % [who, d["cause"], (", da " + String(d["killer"])) if d["killer"] != "" else ""])
 
 

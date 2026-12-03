@@ -217,7 +217,7 @@ func _mimic(player: Node3D, pos: Vector3) -> void:
 	var names: Array[String] = []
 	for mind: NpcMind in WorldState.minds.values():
 		if WorldState.player_knowledge.has_met(mind.npc_id):
-			names.append(mind.display_name.get_slice(" ", 0))
+			names.append(mind.first_name())
 	names.sort()
 	StalkerRules.note_mimic(WorldState.stalker)
 	Audio.play_at(&"lungo_sussurro", pos + Vector3.UP * 2.0, 0.0, 70.0)

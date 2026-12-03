@@ -18,7 +18,7 @@ signal loaded(slot: String)
 ## Qualcosa è andato storto (file rotto, versione più nuova): il messaggio è per il giocatore.
 signal failed(message: String)
 
-const GAME_VERSION := "0.6"
+const GAME_VERSION := "0.7"
 const SAVE_DIR := "user://salvataggi/"
 ## La casella del salvataggio a mano e quella del salvataggio automatico.
 const SLOT_MANUAL := "partita"
@@ -232,7 +232,14 @@ func _save_pickups() -> Dictionary:
 	var rows: Array[Dictionary] = []
 	for p in _loose_pickups():
 		var item := p.preview_item()
-		rows.append({"item": item.to_dict(), "pos": p.global_position.snappedf(0.001), "rot": p.global_rotation.snappedf(0.001)})
+		var row := {"item": item.to_dict(), "pos": p.global_position.snappedf(0.001), "rot": p.global_rotation.snappedf(0.001)}
+		# il suo posto (Pickup.home_position): senza, dopo un caricamento una cassa
+		# portata via avrebbe per posto il punto in cui è stata lasciata
+		# (chi non l'ha ancora annotato, un mobile fermo, è al suo posto)
+		row["home"] = (p.home_position if p.home_position != Vector3.INF else p.global_position).snappedf(0.001)
+		row["home_house"] = p.home_house
+		row["home_house_known"] = p.home_house_known
+		rows.append(row)
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["item"]["uid"]) < int(b["item"]["uid"]))
 	return {"items": rows}
 
@@ -260,3 +267,8 @@ func _load_pickups(d: Dictionary) -> void:
 		parent.add_child(node)
 		node.global_position = SaveCodec.vec3(row.get("pos"), Vector3.ZERO)
 		node.global_rotation = SaveCodec.vec3(row.get("rot"), Vector3.ZERO)
+		# un salvataggio vecchio non ha il posto: resta dov'è adesso (lo prende da sé)
+		if row.has("home"):
+			node.home_position = SaveCodec.vec3(row.get("home"), node.global_position)
+			node.home_house = StringName(row.get("home_house", ""))
+			node.home_house_known = bool(row.get("home_house_known", false))

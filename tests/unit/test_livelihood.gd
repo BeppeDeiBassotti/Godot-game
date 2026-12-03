@@ -131,3 +131,33 @@ func test_money_and_stolen_money_survive_a_save() -> void:
 	assert_eq(back.agent.money, 7, "i soldi tornano con il salvataggio")
 	assert_true(back.stolen_items.has(TheftRules.MONEY_KEY), "e anche il furto dei soldi da notare")
 	assert_eq(back.stolen_items[TheftRules.MONEY_KEY]["item"], TheftRules.MONEY_ITEM)
+
+
+## Revisione 0.7: i soldi vanno a chi è al banco, non a un nome fisso; mai a un morto.
+func test_money_goes_to_whoever_is_at_the_counter() -> void:
+	var ernesto := _mind("ernesto", 40)
+	var rosa := _mind("rosa", 0)
+	var gigi := _mind("gigi", 0)
+	var drink := _action(ernesto, &"osteria")
+	var cost := Livelihood.cost_of(drink, ernesto)
+	ctx.on_duty[&"osteria"] = [&"gigi"] as Array[StringName]
+	Livelihood.settle(drink, ernesto, ctx)
+	assert_eq(gigi.agent.money, cost, "Rosa non c'è: incassa Gigi, che è al banco")
+	assert_eq(rosa.agent.money, 0)
+	ctx.on_duty[&"osteria"] = [&"gigi", &"rosa"] as Array[StringName]
+	Livelihood.settle(drink, ernesto, ctx)
+	assert_eq(rosa.agent.money, cost, "con tutti e due al banco incassa l'ostessa")
+	# nessuno al banco: va a chi dice il listino, se è vivo
+	ctx.on_duty.clear()
+	Livelihood.settle(drink, ernesto, ctx)
+	assert_eq(rosa.agent.money, cost * 2)
+	rosa.agent.condition.health = 0.0
+	rosa.agent.condition.cause_of_death = &"caduta"
+	assert_true(rosa.agent.condition.is_dead())
+	var before := ernesto.agent.money
+	Livelihood.settle(drink, ernesto, ctx)
+	assert_eq(rosa.agent.money, cost * 2, "un morto non incassa")
+	assert_eq(ernesto.agent.money, before - cost, "ma il bicchiere si paga lo stesso")
+	ctx.on_duty[&"osteria"] = [&"gigi"] as Array[StringName]
+	Livelihood.settle(drink, ernesto, ctx)
+	assert_eq(gigi.agent.money, cost * 2, "e con Gigi al banco va a lui")

@@ -365,8 +365,8 @@ func _names() -> Dictionary:
 	var names := {}
 	for mind: NpcMind in WorldState.minds.values():
 		# il nome di battesimo; "Don Livio" resta intero
-		var first := mind.display_name.get_slice(" ", 0)
-		names[mind.npc_id] = mind.display_name.get_slice(" ", 0) + " " + mind.display_name.get_slice(" ", 1) if first == "Don" else first
+		var first := mind.first_name()
+		names[mind.npc_id] = first + " " + mind.display_name.get_slice(" ", 1) if first == "Don" else first
 	return names
 
 

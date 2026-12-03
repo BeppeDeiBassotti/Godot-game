@@ -5,6 +5,9 @@ extends RefCounted
 ## Solo stato di sim/: i corpi e gli oggetti per terra li salva SaveSystem.
 
 var _w: Node  # WorldState
+## Le botteghe del salvataggio che si sta caricando (place_id -> aperta): si rimettono
+## dopo le menti, in _load_minds().
+var _saved_shops: Dictionary = {}
 
 
 func _init(world: Node) -> void:
@@ -35,7 +38,7 @@ func _save_world() -> Dictionary:
 	return {"rng": {"seed": str(_w.rng.seed), "state": str(_w.rng.state)},
 		"items": _w.items.to_dict(), "locks": _w.locks.to_dict(), "deaths": _w.deaths.to_dict(),
 		"animals": _w.animals.to_dict(), "gunfire": _w.gunfire.to_dict(),
-		"player_knowledge": _w.player_knowledge.to_dict()}
+		"player_knowledge": _w.player_knowledge.to_dict(), "shops": _w.shops.duplicate()}
 
 
 func _load_world(d: Dictionary) -> void:
@@ -50,6 +53,7 @@ func _load_world(d: Dictionary) -> void:
 	_w.animals.load_dict(d.get("animals", {}))
 	_w.gunfire = Gunfire.from_dict(d.get("gunfire", {}))
 	_w.player_knowledge = PlayerKnowledge.from_dict(d.get("player_knowledge", {}))
+	_saved_shops = d.get("shops", {})
 
 
 ## Il Lungo (StalkerState): dove si trova adesso non si salva, riparte nascosto.
@@ -98,6 +102,17 @@ func _load_containers(d: Dictionary) -> void:
 		var c: Variant = _w.containers.get(StringName(key))
 		if c != null:
 			(c["inventory"] as Inventory).load_dict(d[key])
+	# un contenitore che il salvataggio non conosce (versione prima) tiene la roba della
+	# scena, con id nuovi: quelli di partenza possono essere già di oggetti salvati
+	if not d.is_empty():
+		for id: StringName in _w.containers:
+			if not d.has(String(id)):
+				_renumber(_w.containers[id]["inventory"])
+
+
+func _renumber(inventory: Inventory) -> void:
+	for item in inventory.items:
+		_w.items.renumber(item)
 
 
 func _save_minds() -> Dictionary:
@@ -111,14 +126,18 @@ func _save_minds() -> Dictionary:
 ## Le menti le ha già create la scena (ogni Npc dalla sua scheda): qui si versa lo
 ## stato salvato. Chi nel salvataggio è morto esce dalle menti vive, come in kill().
 func _load_minds(d: Dictionary) -> void:
+	# le menti appena create dalla scena vincono su quelle dei morti di prima del
+	# caricamento (dead_minds sopravvive alla scena: sarebbe la mente vecchia)
 	var all := {}
-	for group: Dictionary in [_w.minds, _w.dead_minds]:
+	for group: Dictionary in [_w.dead_minds, _w.minds]:
 		for id: StringName in group:
 			all[id] = group[id]
 	_w.dead_minds.clear()
 	for id: StringName in all:
 		var mind: NpcMind = all[id]
 		_w.minds[id] = mind
+		if not d.is_empty() and not d.has(String(id)):
+			_renumber(mind.agent.inventory)  # non c'era nel salvataggio: vedi _load_containers()
 		MindSave.load_dict(mind, d.get(String(id), {}))
 		if mind.household != null:
 			_w.households[mind.household.house_id] = mind.household
@@ -128,6 +147,7 @@ func _load_minds(d: Dictionary) -> void:
 			_w.npc_positions.erase(id)
 			_w.npc_places.erase(id)
 	_w.forget_runtime()
+	_w.restore_shops(_saved_shops)
 
 
 func _save_director() -> Dictionary:

@@ -53,7 +53,7 @@ Le abitudini stanno in `tools/build_npcs.gd`, che è del thread "Popolare il pae
 
 | Chi | Cosa | Come |
 | --- | --- | --- |
-| **Ernesto** | grappa clandestina | la sera, `bere_seduto`, `consumes_item = grappa`; la grappa nel baule |
+| **Ernesto** | grappa clandestina | la sera, `bere_seduto`, `consumes_item = grappa`; la grappa nel baule. **Fatto** nella revisione 0.7: martedì e sabato, `evening_grappa()`, quattro bottiglie addosso (non c'è ancora un modo per un abitante di prendere roba dai suoi mobili o di farne altra: finite quelle, l'effetto non c'è più). |
 | **Ottavio** | pipa col trinciato | dopo cena davanti alla stalla, `fumare` con `prop = pipa` |
 | **Giulia** | qualche sigaretta | quando è nervosa, `fumare` (sigaretta); viene da Milano |
 | **Tóni** (N7) | canne, tante | `fumare` con `prop = canna` più volte al giorno; piante di canapa davanti alla baita e canne già rollate in casa; `likes` con `&"canapa"` (non giudica chi fuma) |
