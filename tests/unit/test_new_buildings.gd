@@ -6,7 +6,7 @@ extends TestCase
 const SCENE := "res://world/paese.tscn"
 const BUILDINGS: Array[String] = ["municipio", "negozio", "caserma", "ambulatorio", "casa_maestra", "baita_margaro"]
 ## Chi abita sopra la bottega: lavabo, gabinetto e cucina di sopra sono della sua casa.
-const HOME_ABOVE := {"municipio": "casa_aldo", "negozio": "casa_pina"}
+const HOME_ABOVE := {"municipio": "casa_aldo", "negozio": "casa_pina", "ambulatorio": "casa_ettore"}
 
 
 func _text() -> String:

@@ -706,6 +706,7 @@ initial_relationships = {
 &"chiara": Vector2(20, 15),
 &"don_livio": Vector2(10, 30),
 &"ernesto": Vector2(30, 20),
+&"ettore": Vector2(20, 25),
 &"gigi": Vector2(45, 35),
 &"giulia": Vector2(40, 10),
 &"ines": Vector2(35, 25),

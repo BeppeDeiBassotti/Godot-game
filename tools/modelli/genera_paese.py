@@ -85,6 +85,7 @@ CASE_NPC = [
 	# chi abita sopra la sua bottega: la casa è un luogo a parte (casa_<id>), al lavello di sopra
 	("pina", "negozio"),
 	("aldo", "municipio"),  # il sindaco, sopra il comune (casa_aldo)
+	("ettore", "ambulatorio"),  # il medico, sopra l'ambulatorio (casa_ettore)
 	("chiara", "casa_maestra"),  # la maestra
 ]
 
@@ -273,6 +274,7 @@ ABITANTI = {
 	"casa_ernesto": "ernesto", "casa_rosa": "rosa", "casa_don_livio": "don_livio",
 	"casa_giulia": "giulia", "casa_ottavio": "ottavio", "casa_giocatore": "player",
 	"negozio": "pina",  # la bottega e la casa di sopra sono della Pina
+	"ambulatorio": "ettore",  # l'ambulatorio e la casa di sopra: il medico
 	"municipio": "aldo",  # il comune (l'archivio) e l'appartamento di sopra: il sindaco
 	"casa_maestra": "chiara",
 }
@@ -347,7 +349,13 @@ CONTENUTI = {
 		"credenza": ["pane", "chiave_casa_maestra"],
 		"comodino": ["mirtilli"],
 	},
-	"ambulatorio": {},
+	# il medico: di sopra la sua roba, giù l'armadietto dei farmaci (credenza_2)
+	"ambulatorio": {
+		"frigo": ["latte", "formaggio", "mela"],
+		"credenza": ["pane", "vino"],
+		"comodino": ["barattolo_monete"],
+		"credenza_2": ["arnica", "arnica", "grappa"],
+	},
 	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
 	"caserma": {"credenza": ["cocaina", "cocaina", "metanfetamina"]},
 	"baita_margaro": {"credenza": ["canna", "canna", "canna", "cime_canapa"]},
@@ -566,11 +574,21 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				f"transform = {tr(x + dx, my, z + dz, th)}",
 				"collision_layer = 4",  # lo strato degli oggetti: non ferma chi cammina e non entra nella navmesh
 				"collision_mask = 0",
-				f'script = ExtResource("{sc.res("res://world/mobile_uso.gd", "Script")}")',
-				f'display_name = "{mob["name"]}"',
-				f'activity = ExtResource("{sc.res("res://data/attivita/" + mob["activity"] + ".tres", "Resource")}")',
-				f'owner_id = &"{ABITANTI.get(name, "")}"',
 			]
+			if mob.get("script"):
+				# un mobile con un comportamento suo (il lettino dell'ambulatorio: world/lettino.gd)
+				lines += [
+					f'script = ExtResource("{sc.res(mob["script"], "Script")}")',
+					f'display_name = "{mob["name"]}"',
+					f'place_id = &"{name}"',
+				]
+			else:
+				lines += [
+					f'script = ExtResource("{sc.res("res://world/mobile_uso.gd", "Script")}")',
+					f'display_name = "{mob["name"]}"',
+					f'activity = ExtResource("{sc.res("res://data/attivita/" + mob["activity"] + ".tres", "Resource")}")',
+					f'owner_id = &"{ABITANTI.get(name, "")}"',
+				]
 			if mob.get("alt"):
 				lines.append(f'alt_activity = ExtResource("{sc.res("res://data/attivita/" + mob["alt"] + ".tres", "Resource")}")')
 			sc.node("\n".join(lines))

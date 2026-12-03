@@ -79,4 +79,11 @@ const TITLES := {
 	&"michele_temi_bosco": "Nei temi Michele scrive sempre del bosco di notte",
 	&"nino_disegno_grembiule": "Nino ha disegnato il papà col grembiule dell'osteria",
 	&"chiara_dice_resta": "La maestra dice che resterà a Pianvecchio",
+	# Il dottor Ettore
+	&"ettore_lettino": "Il dottore cura sul lettino dell'ambulatorio, per 15 euro",
+	&"ettore_ipocondriaco": "Il dottore si misura la pressione tre volte al giorno",
+	&"ettore_diploma_confuso": "Il dottore non ricorda dove si è specializzato",
+	&"ettore_diploma_cugino": "Il diploma del dottore è di suo cugino, con lo stesso nome",
+	&"ettore_dice_professore": "Il dottore dice che lo chiamavano già professore",
+	&"livio_segue_dottore": "Don Livio arriva sempre dopo il dottore dai malati",
 }
