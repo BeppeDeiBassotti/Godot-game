@@ -83,7 +83,7 @@ func _allowed() -> Dictionary:
 	for s: String in OTHERS:
 		out[s] = OTHERS[s]
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
-	for table: Dictionary in [WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES]:
+	for table: Dictionary in [SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES]:
 		for key: Variant in table:
 			var names: Array = []
 			for m in re.search_all(String(table[key])):

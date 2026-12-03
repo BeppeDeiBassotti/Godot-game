@@ -1941,6 +1941,10 @@ func michele() -> VoiceProfile:
 		# a messa non si chiacchiera (ActionTalk.HUSHED)
 		"occupato": ["Shh.", "Dopo."],
 		# a misura di bambino: quello che un adulto direbbe con parole da grande
+		"mondo_strafatto": ["...No.", "Sei strano. Vado."],
+		"mondo_fatto": ["Hai gli occhi rossi."],
+		"mondo_ubriaco": ["Hai bevuto."],
+		"mondo_brillo": ["Mh. Hai bevuto."],
 		"mondo_arma_paura": ["...", "No. Via."],
 		"mondo_arma_casa": ["Il papà non vuole. Fuori."],
 		"mondo_arma_freddo": ["Mh. {arma}."],
@@ -2499,6 +2503,10 @@ func nino() -> VoiceProfile:
 		# a messa non si chiacchiera (ActionTalk.HUSHED)
 		"occupato": ["Shh! In chiesa non si parla. Lo dice la mamma.", "Dopo! Adesso c'è la messa."],
 		# a misura di bambino: quello che un adulto direbbe con parole da grande
+		"mondo_strafatto": ["Sei strano! Mi fai paura. Vado dalla mamma!"],
+		"mondo_fatto": ["Puzzi di strano! E hai gli occhi rossi. Sei malato?"],
+		"mondo_ubriaco": ["Cammini storto! Hai bevuto il vino dei grandi?"],
+		"mondo_brillo": ["Ridi da solo! Perché ridi?"],
 		"mondo_arma_paura": ["Quella è vera?! La mamma dice di stare lontano. Io sto lontano!", "Aiuto! Mettila via!"],
 		"mondo_arma_casa": ["In casa non si può! Lo dico alla mamma!"],
 		"mondo_arma_freddo": ["Uao. {arma}. È vera? Posso toccare? No, eh."],

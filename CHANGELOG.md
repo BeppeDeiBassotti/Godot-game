@@ -8,6 +8,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Dialoghi
+- **Controllo notturno della coerenza** (#154): chi dorme non ti dice più "un attimo che servo" (dorme: "Zzz..."), a messa ti sussurrano "dopo", di notte nessuno ti saluta con "buonanotte" o "buongiorno", e quello che uno sta facendo lo dice in prima persona ("sto cucinando per me e Nino", "sto andando all'osteria") invece di leggere l'etichetta dell'azione. Bagno e lavarsi si dicono con riguardo.
+- **Domande su quello che stanno facendo** (#154): a chi zappa puoi chiedere dell'orto, a chi munge delle bestie, a chi serve se c'è gente; ognuno risponde a modo suo. La domanda sull'intaglio di Ernesto c'è solo mentre intaglia, o dopo che sei passato vicino al suo banco.
+- **Domande già fatte in grigio** (#154): nell'elenco quelle nuove vengono prima, quelle già fatte restano in grigio; se richiedi una cosa già detta ti rispondono "gliel'ho già detto" e non "ho detto di no".
+- **Voci dei dodici ripassate** (#154): via i tic che cadevano a caso ("Lasciamo perdere.", "Primo:", "uno, due, tre"), Lei e tu coerenti (la Pina dà del Lei, Ines e la maestra del tu), saluti da bancone solo al banco, niente presentazioni ripetute, battute a misura di bambino per Michele e Nino (armi, sostanze, il Lungo, sfide), le frasi comuni non finiscono più in bocca a chi ha le sue.
+- **Voci e impegni che tornano** (#154): nessuno ti conferma una voce che gli hai detto tu, le voci inventate devono stare in piedi (niente debiti ai bambini, niente "Ines vende l'osteria"), "ho da fare" lo dice solo chi è davvero preso, i nomi restano maiuscoli ("pranzo con Nino").
+
 ### IA NPC
 - **Rancori con il loro motivo**: chi ce l'ha con te ti dice perché ("mi hai minacciato", "sei venuto qui con un'arma", "mi hai dato un nome falso"…) invece di "hai fatto quello che hai fatto"; e nessuno ha più paura del posto dove lavora (l'ostessa all'osteria) o di un posto solo per una chiacchiera sentita dire (revisione dei dialoghi).
 - **Le case sopra le botteghe sono complete**: la Pina, Nino e il sindaco Aldo si lavano al loro catino, vanno al loro gabinetto, la Pina cucina ai suoi fornelli e mangiano seduti al tavolo di casa. Prima lavabo, gabinetto, cucina e tavola di sopra erano del negozio e del municipio, e loro si lavavano in piedi in mezzo alla stanza e mangiavano per terra (PR #150).

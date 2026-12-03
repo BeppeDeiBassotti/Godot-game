@@ -158,7 +158,7 @@ static func gerund(verb: String) -> String:
 
 static func greeting_for_hour(hour: float) -> String:
 	var h := fposmod(hour, 24.0)
-	if h >= 4.0 and h < 13.0:
+	if h >= 5.0 and h < 13.0:
 		return "Buongiorno"
 	if h >= 13.0 and h < 17.0:
 		return "Buon pomeriggio"
