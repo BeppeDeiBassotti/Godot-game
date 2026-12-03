@@ -211,6 +211,21 @@ func test_a_place_with_a_bad_memory_is_avoided_while_it_lasts() -> void:
 	assert_eq(drink.choose_target(mind, ctx), &"fontana", "quando l'ha dimenticato ci torna")
 
 
+## Il posto dove lavora non lo teme, e una voce sentita dire non basta (revisione 0.7:
+## l'ostessa che non voleva più andare all'osteria per una chiacchiera).
+func test_no_dread_of_the_workplace_nor_of_hearsay() -> void:
+	mind.memory.add(_at(_fact(LockRules.SOMEONE, &"stole_from", &"ernesto", -60.0), &"osteria"))
+	mind.workplaces[&"osteria"] = "oste"
+	assert_eq(MindMemory.dread(mind, &"osteria"), 0.0, "ci lavora")
+	mind.workplaces.clear()
+	assert_true(MindMemory.dread(mind, &"osteria") > 0.9, "senza lavorarci, il furto subito pesa")
+	var heard := _at(_fact(&"rosa", &"hit", &"giulia", -60.0), &"piazza")
+	heard.source = Memory.Source.HEARD
+	heard.heard_from = &"rosa"
+	mind.memory.add(heard)
+	assert_eq(MindMemory.dread(mind, &"piazza"), 0.0, "sentito dire non basta")
+
+
 func test_he_stays_on_guard_for_days_after_a_break_in() -> void:
 	mind.home_place = &"casa_ernesto"
 	mind.household = Household.new()
