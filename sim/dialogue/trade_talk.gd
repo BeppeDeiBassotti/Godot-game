@@ -27,7 +27,7 @@ const DEAL_MEMORY := 4.0
 const LOWBALL_MEMORY := -5.0
 
 const LINES := {
-	&"commercio_vetrina": "<<Guardi|Guarda>> pure: roba buona, prezzi onesti.",
+	&"commercio_vetrina": "<<Guardi|Guarda>> pure. Ecco quello che ho.",
 	&"commercio_niente": "Oggi non ho niente da vendere.",
 	&"commercio_mostra": "Sentiamo. Cosa <<ha|hai>>?",
 	&"commercio_prezzo": "{oggetto}? Per <<lei|te>>, {prezzo}.",

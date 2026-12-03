@@ -48,6 +48,9 @@ const HINT_YES_NO := "T: rispondi con parole tue (per esempio: volentieri, ci sa
 const CHOICES_FADE_SECONDS := 0.15
 
 @onready var root: Control = $Root
+## Il colore di una domanda già fatta.
+const ASKED_COLOR := Color(0.55, 0.54, 0.5)
+
 @onready var name_label: Label = $Root/Panel/Margin/VBox/Testa/Nome
 @onready var line_label: Label = $Root/Panel/Margin/VBox/Battuta
 @onready var choices_box: VBoxContainer = $Root/Panel/Margin/VBox/Scelte
@@ -289,7 +292,9 @@ func _show_choices() -> void:
 		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
-		b.add_theme_color_override(&"font_color", Color(0.85, 0.82, 0.74))
+		# le domande già fatte restano in grigio: si vede a colpo d'occhio cosa c'è di nuovo
+		var asked := i < _choices.size() and _choices[i].asked
+		b.add_theme_color_override(&"font_color", ASKED_COLOR if asked else Color(0.85, 0.82, 0.74))
 		b.add_theme_color_override(&"font_hover_color", Color(1.0, 0.85, 0.45))
 		b.pressed.connect(choose.bind(i))
 		choices_box.add_child(b)

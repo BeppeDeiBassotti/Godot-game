@@ -23,11 +23,19 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 	# sono più quelle di una volta", "mangerei la capra di Ottavio"). Restano le comuni
 	# legate a un ricordo preciso, che nessuna voce copre.
 	var own := candidates.filter(func(l: DialogueLine) -> bool: return l.npc_id != &"" or l.remembers_verb != &"")
-	if not own.is_empty():
+	# con una frase sua sola la ripeterebbe all'infinito: allora valgono anche le comuni
+	if own.size() >= 2 or (own.size() == 1 and not mind.recent_lines.has(_key(own[0]))):
 		candidates.assign(own)
 	var fresh := candidates.filter(func(l: DialogueLine) -> bool: return not mind.recent_lines.has(_key(l)))
 	if not fresh.is_empty():
 		candidates.assign(fresh)
+	else:
+		# le ha dette tutte da poco: quella detta da più tempo, mai l'ultima due volte di fila
+		var oldest: DialogueLine = candidates[0]
+		for l in candidates:
+			if mind.recent_lines.find(_key(l)) < mind.recent_lines.find(_key(oldest)):
+				oldest = l
+		return oldest
 	var total := 0.0
 	for l in candidates:
 		total += l.effective_weight()

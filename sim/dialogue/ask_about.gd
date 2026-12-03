@@ -80,12 +80,13 @@ const LINES := {
 	&"chiedi_posto_chiuso": "{luogo}? A quest'ora <<trova|trovi>> chiuso. Si apre alle {apre}.",
 	&"chiedi_posto_lavoro": "{luogo}? Ci lavoro: lì faccio {mestiere}. Che c'è da sapere?",
 	&"chiedi_posto_cosa": "{luogo}? {cosa}",
-	&"chiedi_posto_vado": "{luogo}? Ci vado alle {ora}: {impegno}.",
+	&"chiedi_posto_vado": "{luogo}? Ci vado alle {ora}. Ho da fare: {impegno}.",
 	&"chiedi_posto_chi": "{luogo}? Adesso ci <<trova|trovi>> {chi}.",
 	&"chiedi_posto_mio": "È casa mia. Che c'è da sapere?",
 	&"chiedi_posto_niente": "{luogo}? Un posto come un altro.",
 	&"chiedi_vero_visto": "È vero. L'ho visto con i miei occhi.",
 	&"chiedi_vero_sentito": "L'ho sentito anch'io, da {fonte}. Sarà vero.",
+	&"chiedi_vero_da_te": "Me l'<<ha|hai>> detto <<lei|tu>>. Io ne so quanto prima.",
 	&"chiedi_vero_difende": "Di {chi}? Non ci credo, e non <<lo ripeta|ripeterlo>>.",
 	&"chiedi_vero_boh": "Mai sentito. Chi lo dice?",
 	&"chiedi_vero_pulce": "Mai sentito… Però, ora che me lo <<dice|dici>>…",
@@ -173,6 +174,10 @@ static func checkable(s: DialogueSession) -> Array[Memory]:
 	var out: Array[Memory] = []
 	for m in s.knowledge.rumors.most_interesting(DialogueSession.MAX_TELL + 3):
 		if s.checked.has(m.key()) or m.heard_from == s.mind.npc_id:
+			continue
+		# quello che sa solo perché gliel'ha detto il giocatore non lo può confermare
+		var own := s.mind.memory.find_by_key(m.key())
+		if own != null and own.source == Memory.Source.HEARD and own.heard_from == AgentState.PLAYER_ID:
 			continue
 		out.append(m)
 		if out.size() >= DialogueSession.MAX_TELL:
@@ -300,7 +305,7 @@ static func place(s: DialogueSession, place_id: StringName, ctx: WorldContext, r
 	var visit := next_visit(mind, place_id, ctx.total_hours())
 	if not visit.is_empty():
 		values["ora"] = Agenda.clock(float(visit["start"]))
-		values["impegno"] = String(visit["label"]).to_lower()
+		values["impegno"] = LineGrammar.lower_label(String(visit["label"]))
 		return _say(s, &"chiedi_posto_vado", ctx, rng, values)
 	if mind.personality.dislikes.has(place_id):
 		return _say(s, &"chiedi_posto_nonpiace", ctx, rng, values)
@@ -354,6 +359,9 @@ static func verify(s: DialogueSession, m: Memory, ctx: WorldContext, rng: Random
 		s.lied()
 		return _say(s, &"chiedi_vero_tace", ctx, rng, values)
 	var seen := own.source == Memory.Source.SEEN
+	if not seen and own.heard_from == AgentState.PLAYER_ID:
+		# una conferma in tondo non vale: lo sa solo perché gliel'ha detto il giocatore
+		return _say(s, &"chiedi_vero_da_te", ctx, rng, values)
 	s.knowledge.confirm(m.key(), mind.npc_id, seen)
 	if seen:
 		return _say(s, &"chiedi_vero_visto", ctx, rng, values)

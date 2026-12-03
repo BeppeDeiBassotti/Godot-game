@@ -25,6 +25,32 @@ var knows_everyone: bool = true
 ## (PlayerNames, NameTalk). Serve al taccuino e alle righe "Mi chiamo…" già usate.
 var aliases: Dictionary = {}
 
+## Le cose che ha guardato da vicino (una postazione, un banco di lavoro): id -> ora.
+## Non sono indizi del taccuino: servono a non fargli chiedere di cose mai viste.
+var seen: Dictionary = {}
+## Da quanti metri una postazione conta come vista da vicino.
+const SEEN_RADIUS := 3.0
+
+
+## L'id di una postazione vista: "intagliare@casa_ernesto".
+static func thing_id(kind: StringName, place: StringName) -> StringName:
+	return StringName("%s@%s" % [kind, place])
+
+
+## Ha guardato da vicino una cosa. Restituisce true se è la prima volta.
+func see(thing: StringName, hour: float) -> bool:
+	if seen.has(thing):
+		return false
+	seen[thing] = hour
+	return true
+
+
+func has_seen_any(things: Array[StringName]) -> bool:
+	for t in things:
+		if seen.has(t):
+			return true
+	return false
+
 
 func knows(fact_id: StringName) -> bool:
 	return facts.has(fact_id)
@@ -135,7 +161,7 @@ func to_dict() -> Dictionary:
 	var known := {}
 	for id: StringName in people:
 		known[String(id)] = (people[id] as Dictionary).duplicate()
-	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone, "aliases": SaveCodec.plain(aliases)}
+	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone, "aliases": SaveCodec.plain(aliases), "seen": SaveCodec.plain(seen)}
 
 
 static func from_dict(data: Dictionary) -> PlayerKnowledge:
@@ -153,4 +179,7 @@ static func from_dict(data: Dictionary) -> PlayerKnowledge:
 	var given: Dictionary = data.get("aliases", {})
 	for k: Variant in given:
 		pk.aliases[StringName(k)] = String(given[k])
+	var looked: Dictionary = data.get("seen", {})
+	for k: Variant in looked:
+		pk.seen[StringName(k)] = float(looked[k])
 	return pk

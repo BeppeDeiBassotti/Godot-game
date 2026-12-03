@@ -7,7 +7,7 @@
 script = ExtResource("1_topic")
 id = &"r_paese"
 question = "Chi c'è in paese?"
-answer_surface = "Cinque anime e una capra. Ernesto, il minatore. Don Livio. Giulia, tornata da Milano. Ottavio con le sue bestie. E io, che li sfamo tutti."
+answer_surface = "Una dozzina di anime e una capra. Ernesto, il minatore, con la Ines e il bambino. Don Livio. Giulia, tornata da Milano. Ottavio con le sue bestie. La Pina del negozio, il sindaco, la maestra. E io e il mio Gigi, che li sfamiamo tutti."
 teaches_surface = Array[StringName]([&"conosce_paese"])
 answer_half = "E ognuno ha le sue storie, eh. Ernesto per esempio la notte esce. Lo dice Ottavio, che vede tutto dalla stalla."
 min_rapport_half = 10.0

@@ -85,6 +85,8 @@ var asked: int = 0
 var checked: Array[String] = []
 ## I posti di cui si può chiedere in questo mondo (AskAbout.places(), presi all'apertura).
 var askable_places: Array[StringName] = []
+## Le righe già chieste in questa conversazione (DialogueOption.ask_key()): la finestra le mostra in grigio.
+var _asked_keys: Dictionary = {}
 ## L'ultima situazione di frasario detta con say_or() (per i test e per F3).
 var last_situation: StringName = &""
 ## Gli oggetti (uid) già mostrati in questa conversazione (ShowItem).
@@ -120,6 +122,8 @@ var player_agent: AgentState
 ## Aperture che prendono il posto del saluto invece di aggiungersi.
 const COLD_OPENINGS: Array[StringName] = [&"intento_sfuriata", &"intento_sospetto"]
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id).
+const FROM_YOU_LINE := "Me ne <<ha|hai>> già parlato <<lei|tu>>. Io ne so quanto prima."
+const TO_ME_LINE := "A me? {persona}? Non mi risulta. Ma adesso ci sto attento."
 const PRIVATE_LINE := "<<Abbia|Abbi>> pazienza: {sto}. Un momento e ci sono."
 const REPEATED_LINE := "<<Gliel'ho|Te l'ho>> già detto, e più di una volta. Non ho altro da aggiungere."
 var _just_lied := false
@@ -249,8 +253,10 @@ func options() -> Array[DialogueOption]:
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			out.append_array(OfferTalk.root_options(self))
+			out.append_array(ActivityTalk.root_options(self))
+			# prima le domande su quello che sta facendo, poi quelle mai fatte, poi le già fatte
 			var listed := 0
-			for t in available_topics():
+			for t in _ordered(available_topics()):
 				if listed >= MAX_TOPICS:
 					break
 				out.append(_topic_option(t))
@@ -332,7 +338,45 @@ func options() -> Array[DialogueOption]:
 				o.template = tpl
 				out.append(o)
 			out.append(_back())
-	return out.slice(0, MAX_ROWS)
+	out = out.slice(0, MAX_ROWS)
+	for o in out:
+		o.asked = was_asked(o)
+	return out
+
+
+## Questa riga è già stata chiesta? Gli argomenti lo ricordano anche da una
+## conversazione all'altra (mind.topic_progress), il resto solo in questa.
+func was_asked(o: DialogueOption) -> bool:
+	if o.kind == DialogueOption.Kind.TOPIC:
+		return int((mind.topic_progress.get(o.topic.id, {}) as Dictionary).get("asks", 0)) > 0
+	var key := o.ask_key()
+	return key != "" and _asked_keys.has(key)
+
+
+## C'è tra i suoi argomenti una domanda scritta apposta per l'azione `action_id`?
+func has_topic_during(action_id: StringName) -> bool:
+	for t in topics.topics:
+		if t.during_actions.has(action_id) and _topic_visible(t):
+			return true
+	return false
+
+
+func _ordered(list: Array[DialogueTopic]) -> Array[DialogueTopic]:
+	var now: Array[DialogueTopic] = []
+	var fresh: Array[DialogueTopic] = []
+	var old: Array[DialogueTopic] = []
+	for t in list:
+		if not t.during_actions.is_empty() and _doing(t):
+			now.append(t)
+		elif int((mind.topic_progress.get(t.id, {}) as Dictionary).get("asks", 0)) == 0:
+			fresh.append(t)
+		else:
+			old.append(t)
+	return now + fresh + old
+
+
+func _doing(t: DialogueTopic) -> bool:
+	return mind.current != null and t.during_actions.has(mind.current.id) and ActionTalk.has_arrived(mind)
 
 
 ## Le risposte del menu (DialogueChoice) disponibili adesso, nell'ordine del menu.
@@ -370,6 +414,9 @@ func _topic_visible(t: DialogueTopic) -> bool:
 	# una domanda che fa il nome di qualcuno che il giocatore non conosce non si può fare
 	if Acquaintance.names_a_stranger(self, t.question):
 		return false
+	# una domanda su quello che fa: solo mentre lo fa, o se il giocatore ha visto la cosa
+	if not t.during_actions.is_empty() and not _doing(t) and not knowledge.has_seen_any(t.seen_things):
+		return false
 	if t.parent_id != &"":
 		var parent_state: Dictionary = mind.topic_progress.get(t.parent_id, {})
 		if int(parent_state.get("level", 0)) < 1:
@@ -395,6 +442,9 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 	var before := ReactionRules.snapshot(mind, AgentState.PLAYER_ID)
 	_just_lied = false
 	_choose(o, ctx, rng)
+	var key := o.ask_key()
+	if key != "":
+		_asked_keys[key] = true
 	if o.npc_answers():
 		TalkEnd.after_turn(self, ctx, rng)
 		Acquaintance.listen(self, npc_line, ctx.total_hours())
@@ -467,6 +517,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			choose(o.choice, ctx, rng)
 		DialogueOption.Kind.TOPIC:
 			ask_topic(o.topic, ctx, rng)
+		DialogueOption.Kind.ACTIVITY:
+			npc_line = ActivityTalk.ask(self, o, ctx, rng)
 		DialogueOption.Kind.PERSON:
 			npc_line = opinion_of(o.person, ctx, rng)
 		DialogueOption.Kind.TELL:
@@ -722,6 +774,10 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		RumorExchange.react_to_rumor_about_self(mind, heard)
 		rel.adjust_lasting(-5.0, -5.0)
 		return say_or(&"voce_falsa_su_di_me", ctx, rng, "Questa è una bugia, e <<lei lo sa|tu lo sai>>.")
+	var own := mind.memory.find_by_key(m.key())
+	if own != null and own.source == Memory.Source.HEARD and own.heard_from == AgentState.PLAYER_ID:
+		# gliel'ha già detto (o chiesto) lui: non "lo sapevo già, me l'ha detto la mamma"
+		return say_or(&"voce_da_te", ctx, rng, FROM_YOU_LINE, {"persona": name})
 	if mind.memory.knows(m.key()):
 		return say_or(&"voce_gia_nota", ctx, rng, "Lo so, lo so. Lo sanno tutti.", {"persona": name})
 	var believe := clampf(0.3 + mind.trust_for(AgentState.PLAYER_ID) / 100.0 + mind.personality.trust / 200.0 + mind.personality.curiosity / 400.0 - CharacterTraits.doubt(mind.personality), 0.1, 0.95)
@@ -730,6 +786,10 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		return say_or(&"non_ci_credo", ctx, rng, "Mah. Non ci credo.", {"persona": name})
 	mind.memory.add(heard)
 	rel.adjust_lasting(0.0, 1.0)
+	if heard.object == mind.npc_id and heard.verb != Bonds.VERB_FANCIES:
+		# una cosa che avrebbero fatto a lui e di cui non sa niente: ci crede a metà
+		heard.reliability *= 0.5
+		return say_or(&"voce_a_me", ctx, rng, TO_ME_LINE, {"persona": name})
 	if heard.verb == Bonds.VERB_FANCIES and heard.object == mind.npc_id:
 		# gli dicono che piace a qualcuno: se ci crede, qualcosa può accendersi (Bonds)
 		Bonds.on_heard(mind, heard, ctx.ages, rng)
