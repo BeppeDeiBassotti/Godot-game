@@ -9,8 +9,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
-- **Le case sopra le botteghe sono complete**: la Pina, Nino e il sindaco Aldo si lavano al loro catino, vanno al loro gabinetto, la Pina cucina ai suoi fornelli e mangiano seduti al tavolo di casa. Prima lavabo, gabinetto, cucina e tavola di sopra erano del negozio e del municipio, e loro si lavavano in piedi in mezzo alla stanza e mangiavano per terra (PR #TODO).
-- **Controllo delle routine**: un nuovo controllo (`tests/soak/routine_abitanti.gd`) guarda per ogni abitante letto, catino, gabinetto, luoghi e postazioni delle attività, orari, chiavi delle porte di casa e del lavoro, e scrive la routine di tutti per la tabella Excel (PR #TODO).
+- **Le case sopra le botteghe sono complete**: la Pina, Nino e il sindaco Aldo si lavano al loro catino, vanno al loro gabinetto, la Pina cucina ai suoi fornelli e mangiano seduti al tavolo di casa. Prima lavabo, gabinetto, cucina e tavola di sopra erano del negozio e del municipio, e loro si lavavano in piedi in mezzo alla stanza e mangiavano per terra (PR #150).
+- **Controllo delle routine**: un nuovo controllo (`tests/soak/routine_abitanti.gd`) guarda per ogni abitante letto, catino, gabinetto, luoghi e postazioni delle attività, orari, chiavi delle porte di casa e del lavoro, e scrive la routine di tutti per la tabella Excel (PR #150).
 
 ### Economia
 - **Non tutti comprano tutto**: un abitante compra solo quello che gli serve: da mangiare e da bere, quello che gli manca per un obiettivo, gli attrezzi delle sue attività (l'accetta a Ernesto, se non ce l'ha già). Il parroco non ti compra più una katana e nessuno un fiore che non usa: "E cosa me ne faccio?". Un attrezzo che ha già non lo ricompra, e per un capriccio non spende più di metà dei soldi che ha in tasca (PR #145).
@@ -20,7 +20,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **"???" sopra la testa di chi non conosci**: finché un abitante non si è presentato, il suo nome non compare da nessuna parte, nemmeno sopra la testa mentre fa le sue cose o nell'avviso "VISTO" (PR #145).
 
 ### Strumenti
-- **Nel salto di tempo non muore nessuno**: chi è a terra moribondo resta com'era, con le stesse ore per essere soccorso; nessuno perde salute per fame, sete, veleni o sostanze mentre il tempo passa da solo (PR #TODO).
+- **Nel salto di tempo non muore nessuno**: chi è a terra moribondo resta com'era, con le stesse ore per essere soccorso; nessuno perde salute per fame, sete, veleni o sostanze mentre il tempo passa da solo (PR #150).
 - **Far passare il tempo**: nel menu di pausa (Esc) scegli un'ora e "Fai passare il tempo". Il paese vive davvero le ore saltate: gli abitanti dormono, mangiano, rispettano gli impegni e chiacchierano fuori scena, e alla fine li ritrovi dove la loro giornata li ha portati (a letto alle 3, all'osteria la sera). Il tempo va solo avanti (le 7 quando sono le 15 vuol dire domani). I tuoi bisogni calano come se avessi aspettato, ma mai sotto 10; se salti dormendo sul materasso (Esc a letto) il sonno risale (PR #146).
 - **Velocità del gioco** x1, x2, x4, x8 nello stesso menu: corre tutto, anche i passi degli abitanti, così arrivano in tempo ai loro impegni (PR #146).
 
