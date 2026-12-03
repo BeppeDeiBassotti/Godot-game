@@ -20,7 +20,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **"???" sopra la testa di chi non conosci**: finché un abitante non si è presentato, il suo nome non compare da nessuna parte, nemmeno sopra la testa mentre fa le sue cose o nell'avviso "VISTO" (PR #145).
 
 ### Strumenti
-- **Nel salto di tempo non muore nessuno**: chi è a terra moribondo resta com'era, con le stesse ore per essere soccorso; nessuno perde salute per fame, sete, veleni o sostanze mentre il tempo passa da solo (PR #150).
+- **Nel salto di tempo non muore nessuno**: chi è a terra moribondo resta com'era, con le stesse ore per essere soccorso; nessuno perde salute per fame, sete, veleni o sostanze mentre il tempo passa da solo (PR #147).
 - **Far passare il tempo**: nel menu di pausa (Esc) scegli un'ora e "Fai passare il tempo". Il paese vive davvero le ore saltate: gli abitanti dormono, mangiano, rispettano gli impegni e chiacchierano fuori scena, e alla fine li ritrovi dove la loro giornata li ha portati (a letto alle 3, all'osteria la sera). Il tempo va solo avanti (le 7 quando sono le 15 vuol dire domani). I tuoi bisogni calano come se avessi aspettato, ma mai sotto 10; se salti dormendo sul materasso (Esc a letto) il sonno risale (PR #146).
 - **Velocità del gioco** x1, x2, x4, x8 nello stesso menu: corre tutto, anche i passi degli abitanti, così arrivano in tempo ai loro impegni (PR #146).
 
