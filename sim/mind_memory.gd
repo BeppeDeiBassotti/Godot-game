@@ -23,6 +23,7 @@ const JUDGED := {
 	&"traded_with": 0.5, &"lowballed": 0.6,
 	&"two_names": 0.6, &"gave_false_name": 0.8,
 	&"seen_high": 0.6, &"shared_substance": 0.6, &"offered_drugs": 1.0,
+	&"moved_thing": 0.5, &"took_away": 0.8, &"loitered": 0.5,
 }
 ## Punti di stima per punto di peso emotivo di un ricordo ancora vivissimo.
 const REGARD_PER_WEIGHT := 0.4
@@ -72,6 +73,7 @@ const APOLOGY_VERBS: Array[StringName] = [
 	&"picked_lock", &"climbed_window", &"hit", &"knocked_out", &"threatened", &"accused",
 	&"cursed_at", &"broke_promise", &"stood_up", &"lowballed", &"gave_false_name",
 	&"hurt_animal", &"killed_animal", &"blew_up", &"nearly_killed", &"badmouthed", &"made_a_scene",
+	&"moved_thing", &"took_away", &"loitered",
 ]
 ## Sopra questa impulsività salta un impegno pur di non incontrare chi non sopporta.
 const SKIPS_IMPULSIVITY := 60.0

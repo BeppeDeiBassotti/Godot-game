@@ -87,6 +87,10 @@ const VERBS := {
 	&"introduced_as": "{s} dice di chiamarsi {o}",
 	&"two_names": "{s} gira con più di un nome: {o}",
 	&"gave_false_name": "{s} ha dato un nome falso a {o}",
+	&"moved_thing": "{s} metteva le mani sulla roba di {o}{luogo}",
+	&"took_away": "{s} si è portato via roba di {o}{luogo}",
+	&"loitered": "{s} si aggirava attorno a casa di {o}",
+	&"death_reported": "della morte di {s} è già stato avvertito chi di dovere",
 }
 
 

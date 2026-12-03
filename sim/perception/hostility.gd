@@ -28,6 +28,9 @@ const NEXT_LEVEL := {
 ## Soglie di rabbia (vedi anger()).
 const HOSTILE_AT := 65.0
 const WARNING_AT := 45.0
+## La prima volta che ti scopre non va oltre l'avvertimento ("ridammelo"), a meno che
+## la rabbia non arrivi qui: a tutti si dà un'occasione di rimediare. Dalla seconda no.
+const FURIOUS_AT := 95.0
 ## Chi è poco impulsivo e non abbastanza arrabbiato scappa (e lo racconta in giro).
 const FLEE_MAX_IMPULSIVITY := 25.0
 ## Ogni furto già visto aggiunge rabbia.
@@ -64,7 +67,7 @@ static func anger(personality: Personality, affection: float, thefts_seen: int, 
 ## Il grado di reazione a un furto scoperto, secondo il carattere.
 static func reaction_to_theft(personality: Personality, affection: float, thefts_seen: int, extra := 0.0) -> Level:
 	var a := anger(personality, affection, thefts_seen, extra)
-	if a >= HOSTILE_AT:
+	if a >= HOSTILE_AT and (thefts_seen > 0 or a >= FURIOUS_AT):
 		return Level.HOSTILE
 	if a >= WARNING_AT:
 		return Level.WARNING
@@ -96,9 +99,25 @@ static func tick(rel: Relationship, delta_hours: float) -> void:
 		rel.hostility_hours_left = DURATION_HOURS.get(rel.hostility, 0.0) - spare
 
 
-## Chi è ostile, in fuga o ti sta menando non si ferma a chiacchierare.
+## Chi è ostile, in fuga o ti sta menando non si ferma a chiacchierare. Chi è solo
+## ostile o spaventato ti lascia però spiegare, una volta per torto (ExplainTalk): lo
+## decide chi apre il dialogo (Npc.interact).
 static func refuses_talk(level: Level) -> bool:
 	return level == Level.HOSTILE or level == Level.FLEEING or level == Level.ATTACKING
+
+
+## Scende di un gradino adesso (le scuse prese a metà, ExplainTalk).
+static func lower(rel: Relationship) -> void:
+	if rel.hostility == Level.NONE:
+		return
+	rel.hostility = NEXT_LEVEL[rel.hostility]
+	rel.hostility_hours_left = DURATION_HOURS.get(rel.hostility, 0.0)
+
+
+## Gli passa del tutto (scuse accettate, roba rimessa a posto).
+static func clear(rel: Relationship) -> void:
+	rel.hostility = Level.NONE
+	rel.hostility_hours_left = 0.0
 
 
 ## Quanto è grave un grado (la fuga vale come un avvertimento).

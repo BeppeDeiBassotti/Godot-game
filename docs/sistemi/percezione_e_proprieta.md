@@ -9,6 +9,32 @@ Dove: `sim/perception/`, vedi la sezione 6 di `docs/ARCHITETTURA.md`.
 
 Il corpo (`actors/npc/perception.gd`) misura angolo, distanza, muri e luce e passa i numeri a `PerceptionRules`; il risultato è un `Awareness` nella mente (`mind.awareness_of(id)`: misuratore 0..1, `detected`, `known_in_house`). Il luogo/casa di un personaggio viene dalla posizione (`Character.current_house`, `is_indoor`). `PerceptionRules.house_owner_at()` guarda prima i luoghi del proprio piano (entro `FLOOR_GAP` di quota) e una bottega pubblica aperta vale come luogo di nessuno: al banco del negozio non si è in casa della Pina e di Nino, che abitano di sopra; a negozio chiuso sì. Rubare passa da `Character.steal_from()` → `TheftRules.attempt()` → `Inventory.transfer()`; le reazioni sono `Hostility.Level` in `Relationship.hostility` e calano da sole nel `tick`. Nuove situazioni di frasario (facoltative, c'è una battuta di ripiego): `insospettito`, `furto_sospetto`, `furto_avvertimento`, `furto_ostile`, `furto_fuga`. Prendere roba di un NPC da terra o da un contenitore passa da `Character.took_item()` → `WorldState.report_item_taken()` (regole in `HomeTheft`: testimoni, furto notato al ritorno a casa, sospetto su chi era in casa, `Household.become_cautious()`). Altre situazioni facoltative: `oggetto_sparito`, `oggetto_sparito_sospetto`.
 
+## In casa vuol dire tra i muri
+
+Dove: `sim/world/building_zones.gd` (`BuildingZones`, in `WorldState.buildings`), `world/navigazione.gd` (li registra all'avvio dalle scatole dei modelli), `Character._update_house()`.
+
+`Character.current_house` vale il padrone solo se il personaggio sta **dentro la pianta dell'edificio**, tolta la gronda (`EAVE_MARGIN`). Il soffitto sopra la testa e i muri attorno non bastano: sotto una gronda, accanto all'orto o alla legnaia si è all'aperto, e una cosa presa lì non è "presa in casa". Lo controlla sulla scena vera `tests/soak/case_dalla_posizione.gd` (in CI). Un edificio nuovo entra da solo (è un figlio di `Case` in `paese.tscn`).
+
+## Gravità e reputazione
+
+Dove: `sim/perception/offense.gd` (`Offense`), porte in `autoload/world_property.gd` (`WorldProperty`, aiutante di `WorldState`).
+
+Regola del progetto: **niente è vietato, tutto ha conseguenze, e le conseguenze sono proporzionate**. Ogni fatto che il paese ricorda ha un grado (`Offense.GRADES`, per verbo): `ODD` stramberia (ha preso in mano roba d'altri, `moved_thing`), `NUISANCE` bravata (se l'è portata via `took_away`, girava attorno a casa `loitered`, è entrato in casa), `THEFT`, `VIOLENCE`, `GRAVE` (un morto, uno quasi ammazzato, una bestia ammazzata per il suo padrone e per chi gli vuole bene). Dal grado vengono l'etichetta con cui ne parlano (`label()`: un tipo strambo, un teppista, un ladro, un molestatore, un violento, un assassino), la voglia di dirlo in giro (`spread_urge()`: di più se è toccato a lui o a un suo caro) e se gli rivolgono ancora la parola (`shuns()`: solo per `GRAVE`).
+
+- **Roba d'altri in mano** (`CharacterGrab` → `GrabRules`): sollevarla o spostarla è una stramberia (`WorldState.report_item_moved()`: chi vede e sa di chi è lo rimprovera una volta ogni due ore di gioco per oggetto, `mind.rebukes`); portarla via è una bravata (`report_item_carried_off()`: chi vede avverte, il padrone la segna con `HomeTheft.record(..., seen_taker)`); diventa **furto** solo se dopo `HomeTheft.CARRIED_GRACE_HOURS` non è tornata al suo posto. Rimetterla a posto calma chi era solo in allarme (`report_item_returned()` → `Offense.on_returned()`).
+- **Le parole di chi guarda** dipendono da chi è il padrone: il padrone dice "ridammelo" (`furto_*`, `roba_posa_mia`, `roba_riporta_mia`), gli altri "mettilo giù, non è tuo" (`roba_posa`, `roba_riporta`, `furto_altrui_*` con `{padrone}`).
+- **La prima volta è un avvertimento**: `Hostility.reaction_to_theft()` dà `HOSTILE` solo a chi è già stato colto (`thefts_seen`, intrusioni) o se la rabbia supera `FURIOUS_AT`. Così resta modo di spiegarsi (vedi "Spiegarsi" in `dialoghi.md`).
+- **Convincere chi si ha vicino** (`WorldProperty.check_denounce()` → `Offense.denounce()`): chi vede il giocatore, sa di lui una cosa da `NUISANCE` in su e ha un abitante entro 12 m glielo dice ad alta voce (`denuncia`). Chi ascolta si convince, resta nel dubbio o non ci crede (`belief()`: stima e fiducia per chi parla, stima per l'accusato, carattere; di uno che non conosce un sospetto gli viene sempre) e risponde (`denuncia_crede`, `denuncia_dubbio`, `denuncia_non_crede`). Lo stesso fatto esce anche nelle chiacchiere normali (`RumorExchange._burning()`). Segnale `WorldState.denounced`.
+- **Fatti gravi** (`actors/npc/npc_dread.gd`, `Offense.stance()`): a chi ha ammazzato non parlano più; secondo coraggio e carattere gli si rivoltano contro (`grave_aggressivo`), restano impietriti e tremano (`grave_terrore`) o scappano (`grave_fuga`); i bambini scappano sempre.
+
+In F3: "per lui sei … (grado)", se ti chiederà conto, come ti sta davanti, da quanto sei nel suo cortile. Prove: `test_offense.gd`, e sulla scena vera `tests/soak/reazioni_umane.gd` (in CI).
+
+## Attorno a casa
+
+Dove: `sim/property/yard_rules.gd` (`YardRules`), chiamato da `actors/npc/perception.gd`, stato in `Awareness` (`loiter_hours`, `loiter_stage`, salvato).
+
+Il cortile di uno è la fascia a ridosso dei muri di casa sua (`BuildingZones.YARD_MARGIN`) e l'intorno delle sue postazioni all'aperto (orto, legnaia: `SPOT_RADIUS`); botteghe, chiesa e luoghi senza padrone non ne hanno. **Passarci non è niente.** Solo se il padrone ti vede restarci a lungo (`ASK_AFTER`, circa un minuto vero; di notte la metà) ti chiede cosa ci fai (`cortile_chiede`), poi ti manda via (`cortile_via`, fatto `loitered`), poi avverte (`cortile_basta`, `WARNING`). Chi ti stima (`FRIENDLY`) ti saluta e basta (`cortile_saluto`); ospiti e gente di casa stanno dove vogliono. Dopo `FORGET_HOURS` senza vederti lì si riparte da zero.
+
 ## Visite e bussare
 
 Dove: `sim/property/visit_rules.gd`.

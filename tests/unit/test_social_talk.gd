@@ -105,9 +105,8 @@ func test_a_friend_is_warned_first_about_what_was_done_to_him() -> void:
 	var told := RumorExchange.tell(giulia, ernesto, rng, ctx.total_hours())
 	assert_not_null(told, "a un amico lo dice anche se è di poche parole")
 	assert_eq(told.verb, &"stole_from")
-	var stranger := _mind(&"rosa")
-	giulia.memory.add(_fact(&"ottavio", &"stole_from", &"rosa", -50.0))
-	assert_true(RumorExchange.tell(giulia, stranger, rng, ctx.total_hours()) == null, "a una che non le sta a cuore no")
+	# (un furto adesso lo racconta anche a chi non le sta a cuore, con la voglia che
+	# dice Offense.spread_urge: vedi test_offense.gd)
 
 
 ## --- Aiutare ------------------------------------------------------------------------

@@ -7,9 +7,11 @@ extends RefCounted
 ## - Un tocco di E raccoglie in tasca come sempre; tenuto premuto afferra.
 ## - Gli oggetti ingombranti (ItemDefinition.carry = CARRY_BULKY: sedie, casse,
 ##   damigiane) non entrano in tasca: si possono solo spostare così.
-## - Portare via la roba di un altro conta come prenderla (HomeTheft): se la sposti
-##   lontano dal suo posto o la porti fuori dalla casa del padrone. Spostarla di poco
-##   (una sedia dell'osteria verso un altro tavolo) non è niente.
+## - La roba di un altro, a gradi (Offense): prenderla in mano davanti a qualcuno è una
+##   stramberia (un rimprovero: "mettila giù"); portarla lontano dal suo posto o fuori
+##   dalla casa del padrone è una bravata (un avvertimento: "riportala"); diventa un
+##   furto solo se non torna al suo posto (HomeTheft.CARRIED_GRACE_HOURS). Rimessa a
+##   posto, chi era in allarme si calma.
 ## Logica pura: niente nodi.
 
 ## Secondi di E tenuto premuto prima che diventi "afferra" (sotto è un tocco).
@@ -31,6 +33,8 @@ const THROW_SPEED_MAX := 10.0
 const THROW_SPEED_MIN := 2.0
 ## Oltre questi metri dal suo posto, la roba di un altro è "portata via".
 const TAKEN_DISTANCE := 12.0
+## Spostata di almeno questi metri dal suo posto, chi vede dice qualcosa ("mettila giù").
+const MEDDLE_DISTANCE := 0.6
 ## Rimessa entro questi metri dal suo posto (e nella casa giusta) è "tornata".
 const RETURNED_DISTANCE := 4.0
 
@@ -90,6 +94,12 @@ static func is_taken_away(owner_id: StringName, carrier_id: StringName, home: Ve
 	if home_house == owner_id and now_house != owner_id:
 		return true
 	return _flat_distance(home, now) > TAKEN_DISTANCE
+
+
+## La roba di un altro tenuta in mano e mossa dal suo posto, ma non ancora portata via:
+## chi guarda lo trova strano e lo dice, niente di più (Offense.on_meddling).
+static func is_meddling(home: Vector3, now: Vector3) -> bool:
+	return _flat_distance(home, now) >= MEDDLE_DISTANCE
 
 
 ## Rimessa al suo posto: abbastanza vicina e, se era in casa del padrone, di nuovo lì.

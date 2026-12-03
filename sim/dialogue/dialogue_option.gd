@@ -46,6 +46,7 @@ enum Kind {
 	NAME_REFUSE,    ## non dice il nome, o non spiega perché ne usa due (NameTalk)
 	NAME_OFFER,     ## "Non mi sono presentato: mi chiamo…": apre la domanda del nome (NameTalk)
 	OFFER,          ## offre la sostanza `item` (OfferTalk, scheda 16)
+	EXPLAIN,        ## l'NPC gli chiede conto di un torto: risponde `move` (ExplainTalk)
 }
 
 var kind: Kind
@@ -63,7 +64,7 @@ var goal: Goal
 var favour: GoalDefinition
 ## PhraseActs.FLIRT / THREAT / ACCUSE / CALM, per le righe PRESS.
 var act: StringName = &""
-## Challenge.Move, per le righe CHALLENGE.
+## Challenge.Move, per le righe CHALLENGE; ExplainTalk.Move per le righe EXPLAIN.
 var move: int = -1
 ## TradeTalk: l'operazione della riga e la cifra offerta (in euro, -1 = nessuna).
 var trade_op: StringName = &""
@@ -87,4 +88,4 @@ func npc_answers() -> bool:
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
 		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.TRADE,
-		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER]
+		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.EXPLAIN]

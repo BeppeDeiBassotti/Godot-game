@@ -16,9 +16,17 @@ const ACCEPT_AT := 20.0
 const JITTER := 10.0
 ## Chi ha l'effetto tra i gusti: tanto in più.
 const LIKED := 60.0
-## Moralità da cui una droga rifiutata è un'offesa.
+## Moralità da cui una droga rifiutata è un'offesa; per la roba pesante (HEAVY) basta meno.
 const OFFENDED_FROM := 55.0
+const OFFENDED_FROM_HEAVY := 40.0
 const HARD: Array[StringName] = [SubstanceRules.CANNABIS, SubstanceRules.COCAINE, SubstanceRules.METH]
+## Cocaina e metanfetamina: l'offesa pesa di più, lascia il segno nel rapporto e chi
+## non si offende ci resta comunque male (un po' di stima in meno).
+const HEAVY: Array[StringName] = [SubstanceRules.COCAINE, SubstanceRules.METH]
+const HEAVY_FACTOR := 2.0
+const HEAVY_AFFECTION := -5.0
+const HEAVY_TRUST := -8.0
+const HEAVY_UNEASY_WEIGHT := -5.0
 ## Pesi dei ricordi.
 const SHARED_WEIGHT := 5.0
 const SHARED_LIKED_WEIGHT := 10.0
@@ -95,9 +103,15 @@ static func choose(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 		s.remember(&"shared_substance", SHARED_LIKED_WEIGHT if mind.personality.likes.has(effect) else SHARED_WEIGHT)
 		PlayerTalk.gain_affection(mind, AFFECTION, now)
 		return s.say_or(&"offerta_si", ctx, rng, LINES[&"offerta_si"], {"oggetto": MemoryText.that(item.display_name)})
-	if HARD.has(effect) and mind.personality.morality >= OFFENDED_FROM:
-		s.remember(&"offered_drugs", OFFENDED_WEIGHT * mind.personality.morality / 50.0)
+	var heavy := HEAVY.has(effect)
+	if HARD.has(effect) and mind.personality.morality >= (OFFENDED_FROM_HEAVY if heavy else OFFENDED_FROM):
+		s.remember(&"offered_drugs", OFFENDED_WEIGHT * (HEAVY_FACTOR if heavy else 1.0) * mind.personality.morality / 50.0)
+		if heavy:
+			mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(HEAVY_AFFECTION, HEAVY_TRUST)
 		return s.say_or(&"offerta_indignato", ctx, rng, LINES[&"offerta_indignato"], {"oggetto": MemoryText.that(item.display_name)})
+	if heavy and not mind.personality.likes.has(effect):
+		# non si scandalizza, ma una riga di cocaina offerta così non fa una bella impressione
+		s.remember(&"offered_drugs", HEAVY_UNEASY_WEIGHT)
 	return s.say_or(&"offerta_no", ctx, rng, LINES[&"offerta_no"])
 
 

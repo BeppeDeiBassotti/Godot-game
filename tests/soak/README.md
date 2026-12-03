@@ -63,6 +63,24 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/zone_raggiung
 Esce con 1 se un posto non si raggiunge, e dice dove si è fermato e contro cosa sbatteva.
 Dura poco più di un minuto. La CI lo lancia con `tools/ci/zone_raggiungibili.sh`.
 
+## Case dalla posizione (`case_dalla_posizione.gd`)
+
+Controlla che "sei in casa di qualcuno" (`Character.current_house`) voglia dire stare tra i
+suoi muri: un giro di punti a un metro da ogni edificio non deve risultare in casa di
+nessuno (sotto la gronda, accanto all'orto), e ogni casa con un padrone deve dare il suo
+padrone. Con `-- mappa=1` stampa la pianta di ogni casa. Dura pochi secondi. La CI lo lancia
+con `tools/ci/case_dalla_posizione.sh`. Se tocchi edifici, tetti o `BuildingZones`, lancialo.
+
+## Reazioni umane (`reazioni_umane.gd`)
+
+Rifà sulla scena vera le scene che facevano reagire male gli abitanti: il giocatore fermo
+accanto all'orto di Ernesto (niente), a lungo dentro l'orto (gli chiede cosa ci fa), la sedia
+di Don Livio presa in mano (un rimprovero con le parole di chi non è il padrone), portata via
+(un avvertimento e una spiegazione da dare, non un ladro), rimessa a posto (gli passa), ed
+Ernesto che dice a Giulia di un furto. Dura circa due minuti. La CI lo lancia con
+`tools/ci/reazioni_umane.sh`. Se tocchi `Offense`, `YardRules`, `GrabRules`, `HomeTheft`,
+`Hostility` o la percezione, lancialo.
+
 `mappa_casa.gd -- casa=negozio mezzo=4` disegna in caratteri la pianta delle collisioni di un
 edificio (passo 10 cm, a tre altezze): serve a trovare il mobile che chiude un passaggio.
 
