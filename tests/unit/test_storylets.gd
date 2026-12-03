@@ -332,3 +332,31 @@ func test_the_suspected_takes_it_badly_for_a_while_and_the_return_clears_most_of
 	gone.finish(minds, ctx, {&"chi": &"ottavio"})
 	assert_almost(m.emotional_weight, -22.0 * StoryEffect.CLEARED, 0.01, "tornata la capra, il sospetto pesa poco")
 	assert_true(ottavio.regard_for(&"giulia") > low + 3.0, "e la stima risale")
+
+
+## Revisione 0.7: i ruoli degli eventi non vanno ai bambini (Nino ha la socievolezza
+## per organizzare la castagnata), e un ritrovo all'osteria non li mette in agenda.
+func test_children_get_no_roles_and_no_evening_at_the_osteria() -> void:
+	var nino := NpcMind.new()
+	nino.npc_id = &"nino"
+	nino.age = 9
+	nino.personality = Personality.new()
+	nino.personality.sociability = 95.0
+	minds[&"nino"] = nino
+	var feast := _story("castagnata")
+	ctx.hour = 9.0
+	ctx.day = 6
+	assert_true(feast.try_cast(minds, ctx, DirectorLogic.State.LIVELY, ctx.rng) == null, "un bambino non organizza la castagnata")
+	_mind(&"rosa").personality.sociability = 90.0
+	for i in 10:
+		assert_eq(feast.try_cast(minds, ctx, DirectorLogic.State.LIVELY, ctx.rng), {&"chi": &"rosa"})
+	var treat := _story("giro_offerto")
+	ctx.hour = 19.0
+	_put(&"osteria", [&"nino", &"giulia", &"ernesto"])
+	assert_true(treat.try_cast(minds, ctx, DirectorLogic.State.TENSE, ctx.rng) == null, "né offre un giro")
+	var start := (ctx.day - 1) * 24.0 + 19.0
+	var coming := SocialIntentions.gather(minds, &"rosa", &"castagnata", "Castagnata", start, 1.5)
+	assert_false(coming.has(&"nino"), "non è tra gli invitati")
+	assert_true(nino.agenda.entries.is_empty(), "e non ha l'impegno in agenda")
+	var entry: Dictionary = _mind(&"rosa").agenda.entries.filter(func(x: Dictionary) -> bool: return x.get("event", "") == "castagnata")[0]
+	assert_false((entry["group"] as Array).has("nino"))

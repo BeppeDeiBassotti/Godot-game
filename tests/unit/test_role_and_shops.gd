@@ -149,9 +149,18 @@ func test_a_closed_shop_keeps_customers_away_but_not_its_keeper() -> void:
 	assert_eq(shopping.choose_target(ernesto, ctx), &"", "e la spesa lì neanche")
 
 
-func test_rosa_carries_the_key_of_the_osteria() -> void:
-	var def: NpcDefinition = load("res://data/npcs/rosa.tres")
-	var ids: Array[StringName] = []
-	for item_def in def.starting_items:
-		ids.append(item_def.id)
-	assert_true(ids.has(&"chiave_osteria"), "la chiave dell'osteria ce l'ha addosso lei: %s" % [ids])
+func test_keepers_carry_the_key_of_their_shop() -> void:
+	# chi lavora in una bottega con la serratura ne ha la chiave addosso: se no resta
+	# fuori quando l'altro se ne va (Gigi all'osteria senza Rosa)
+	for file in DirAccess.get_files_at("res://data/npcs/"):
+		if not file.ends_with(".tres"):
+			continue
+		var def: NpcDefinition = load("res://data/npcs/" + file)
+		var ids: Array[StringName] = []
+		for item_def in def.starting_items:
+			ids.append(item_def.id)
+		for shop: Variant in def.workplaces:
+			if ResourceLoader.exists("res://data/locks/%s.tres" % shop):
+				assert_true(ids.has(StringName("chiave_%s" % shop)), "%s lavora a %s e ne ha la chiave: %s" % [def.id, shop, ids])
+	var hostess: NpcDefinition = load("res://data/npcs/rosa.tres")
+	assert_true(hostess.workplaces.has(&"osteria") or hostess.workplaces.has("osteria"))

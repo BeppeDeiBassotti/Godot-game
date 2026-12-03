@@ -685,6 +685,7 @@ exposure = 5.0
 script = ExtResource("15_qh7os")
 id = &"aldo"
 display_name = "Cav. Aldo Ferraris"
+short_name = "Aldo"
 age = 64
 description = "Il sindaco. Parla in burocratese, numera le cose, tira fuori la fascia tricolore per niente."
 personality = SubResource("Resource_8c5rn")

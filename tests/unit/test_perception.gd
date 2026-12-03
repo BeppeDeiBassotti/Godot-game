@@ -86,6 +86,24 @@ func test_house_owner_from_position() -> void:
 	assert_eq(PerceptionRules.house_owner_at(Vector3(20, 0, 0), places, true), &"", "troppo lontano")
 
 
+func test_shop_floor_is_not_the_home_upstairs() -> void:
+	# le misure del negozio vero: il bancone a terra, la camera di Nino sopra
+	var places := {
+		&"negozio": PlaceInfo.create(&"negozio", Vector3(7.61, 0, 24.62), [&"spesa", &"bottega"] as Array[StringName], 7.5, 19.5),
+		&"casa_pina": PlaceInfo.create(&"casa_pina", Vector3(9.57, 2.9, 28.96), [&"casa"] as Array[StringName], 0.0, 24.0, &"pina"),
+		&"letto_nino": PlaceInfo.create(&"letto_nino", Vector3(6.19, 2.9, 24.64), [&"letto"] as Array[StringName], 0.0, 24.0, &"nino"),
+	}
+	var counter := Vector3(7.0, 0, 25.5)
+	assert_eq(PerceptionRules.house_owner_at(counter, places, true, 10.0), &"", "a negozio aperto il cliente non è in casa d'altri")
+	assert_eq(PerceptionRules.house_owner_at(counter, places, true, 24.0 * 3 + 10.0), &"", "l'ora è quella del giorno")
+	assert_eq(PerceptionRules.house_owner_at(counter, places, true, 23.0), &"nino", "a negozio chiuso sì")
+	assert_eq(PerceptionRules.house_owner_at(Vector3(6.5, 2.9, 25.0), places, true, 10.0), &"nino", "di sopra è casa loro anche di giorno")
+	assert_eq(PerceptionRules.house_owner_at(Vector3(9.0, 2.9, 28.0), places, true, 10.0), &"pina")
+	# un piano senza luoghi (una cantina) resta della casa che ha sopra
+	var house := {&"casa_ernesto": PlaceInfo.create(&"casa_ernesto", Vector3(0, 0, 0), [], 0.0, 24.0, &"ernesto")}
+	assert_eq(PerceptionRules.house_owner_at(Vector3(1, -2.6, 0), house, true, 10.0), &"ernesto")
+
+
 func test_under_the_eaves_is_not_indoors() -> void:
 	# misurato nel paese: fuori dalla finestra di Giulia, sotto la gronda, 3-4 muri su 8;
 	# dentro le case 5-8 (la sala dell'osteria 5)

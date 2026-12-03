@@ -25,6 +25,8 @@ const INDOOR_DAY_FACTOR := 0.6
 const LAMP_LIGHT := 0.85
 ## Raggio entro cui un luogo con proprietario conta come "la sua casa".
 const HOUSE_RADIUS := 7.0
+## Oltre questa differenza di quota (m) un luogo è a un altro piano.
+const FLOOR_GAP := 1.5
 ## Al chiuso: oltre al soffitto, il corpo lancia WALL_DIRECTIONS raggi orizzontali lunghi
 ## WALL_PROBE metri e conta quanti trovano un muro. Sotto la gronda, fuori da una finestra,
 ## c'è il tetto sopra ma i muri sono solo da una parte: non è "dentro".
@@ -95,16 +97,30 @@ static func is_indoor(has_ceiling: bool, walls_hit: int) -> bool:
 ## Di chi è la casa in cui si trova `pos` (&"" = fuori o luogo pubblico). Il corpo
 ## dice se è al chiuso (`indoor`, c'è un soffitto sopra); qui si sceglie il luogo
 ## con proprietario più vicino entro HOUSE_RADIUS (R9: il luogo viene dalla posizione).
-static func house_owner_at(pos: Vector3, places: Dictionary, indoor: bool) -> StringName:
+## Contano prima i luoghi dello stesso piano (entro FLOOR_GAP di quota): la camera di
+## Nino sopra il bancone non fa del negozio casa sua. Una bottega pubblica aperta
+## (`hour` = ora di gioco, negativa = non si guarda l'orario) allo stesso piano vale
+## come un luogo di nessuno: se è la più vicina, lì non si è in casa d'altri. Solo se
+## al proprio piano non c'è niente si guarda agli altri piani (un solaio senza luoghi).
+static func house_owner_at(pos: Vector3, places: Dictionary, indoor: bool, hour: float = -1.0) -> StringName:
 	if not indoor:
 		return &""
 	var best: StringName = &""
 	var best_dist := HOUSE_RADIUS
+	var found_here := false
+	var other: StringName = &""
+	var other_dist := HOUSE_RADIUS
 	for p: PlaceInfo in places.values():
-		if p.owner_id == &"":
+		var shop := p.owner_id == &"" and p.has_tag(&"bottega") and (hour < 0.0 or p.is_open(hour))
+		if p.owner_id == &"" and not shop:
 			continue
 		var d := Vector2(p.position.x - pos.x, p.position.z - pos.z).length()
-		if d < best_dist:
-			best_dist = d
-			best = p.owner_id
-	return best
+		if absf(p.position.y - pos.y) <= FLOOR_GAP:
+			if d < best_dist:
+				best_dist = d
+				best = p.owner_id
+				found_here = true
+		elif not shop and d < other_dist:
+			other_dist = d
+			other = p.owner_id
+	return best if found_here else other

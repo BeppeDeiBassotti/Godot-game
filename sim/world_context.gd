@@ -36,6 +36,9 @@ var agents: Dictionary = {}
 ## Il Lungo e il giocatore (StalkerState): chi gli parla sa se l'ha visto stanotte
 ## (WorldTalk). Null nei test che non ne hanno bisogno.
 var stalker: StalkerState
+## Chi è al banco di ogni bottega adesso (ShopRules.keepers_on_duty): place_id ->
+## Array[StringName]. Chi paga un bicchiere o la spesa paga uno di loro (Livelihood).
+var on_duty: Dictionary = {}
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).

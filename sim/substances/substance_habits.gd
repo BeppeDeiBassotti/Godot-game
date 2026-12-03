@@ -76,6 +76,9 @@ static func act_up(mind: NpcMind, ctx: WorldContext) -> Dictionary:
 	for other in here:
 		if other == AgentState.PLAYER_ID:
 			continue
+		# con un bambino non ci si sfoga, nemmeno da ubriachi (però vede, ed è un testimone)
+		if Childhood.is_child_age(int(ctx.ages.get(other, 0))):
+			continue
 		var r := mind.regard_for(other)
 		if r < worst_regard:
 			worst_regard = r

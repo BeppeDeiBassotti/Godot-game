@@ -97,9 +97,23 @@ func forget_runtime() -> void:
 	var now := GameClock.time.total_hours
 	for id: StringName in _last_tick_hours.keys():
 		_last_tick_hours[id] = now
-	_doors_synced.clear()
-	shops.clear()  # le botteghe si riallineano a chi c'è al banco al primo tick
+	# le serrature hanno il loro stato salvato: non si riallineano all'abitudine di casa
+	# (una porta scassinata resta aperta finché il padrone non decide di richiudere)
+	for id: StringName in minds:
+		_doors_synced[id] = true
 	stuck_log.clear()
+
+
+## Dopo un caricamento: le botteghe tornano com'erano al salvataggio (`saved`: place_id
+## -> aperta), senza toccare le serrature, che hanno il loro stato salvato: una
+## serratura scassinata a bottega chiusa resta aperta. Chi manca in `saved` (un
+## salvataggio vecchio) parte da chi c'è al banco adesso. Poi _update_shops() riprende
+## dai cambiamenti, come sempre.
+func restore_shops(saved: Dictionary) -> void:
+	shops = ShopRules.states(places, GameClock.time.hour(), minds)
+	for id: StringName in shops:
+		if saved.has(String(id)):
+			shops[id] = bool(saved[String(id)])
 
 
 func register_place(info: PlaceInfo) -> void:
@@ -287,7 +301,7 @@ func is_shop_open(place_id: StringName) -> bool:
 func shop_closed_text(place_id: StringName) -> String:
 	var names: Array[String] = []
 	for id in ShopRules.keepers(place_id, minds):
-		names.append((minds[id] as NpcMind).display_name.get_slice(" ", 0))
+		names.append((minds[id] as NpcMind).first_name())
 	return ShopRules.closed_text(places.get(place_id), GameClock.time.hour(), names)
 
 
@@ -403,6 +417,8 @@ func make_context() -> WorldContext:
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
+	for id: StringName in shops:
+		ctx.on_duty[id] = ShopRules.keepers_on_duty(id, minds)
 	# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
 	for id: StringName in shops:
 		if not shops[id] and not ctx.locked_places.has(id):

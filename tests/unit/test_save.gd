@@ -191,3 +191,59 @@ func test_household_and_relationship_write_enums_by_name() -> void:
 	var r2 := Relationship.from_dict(rd)
 	assert_eq(r2.hostility, Hostility.Level.FLEEING)
 	assert_eq(r2.tags, [&"lied_to_me"])
+
+
+## Revisione 0.7: quello che teneva afferrato non si salva, e l'AgentState del giocatore
+## sopravvive alla scena: al caricamento non deve restare "in mano".
+func test_loading_drops_what_was_carried() -> void:
+	var reg := ItemRegistry.new()
+	var a := AgentState.create(AgentState.PLAYER_ID)
+	var saved := _through_json(a.to_dict())
+	a.carrying = reg.create(ItemDefinition.find(&"mela"), &"rosa")
+	a.carrying_away = true
+	a.load_dict(saved)
+	assert_true(a.carrying == null, "niente in mano dopo il caricamento")
+	assert_false(a.carrying_away)
+
+
+## Un salvataggio della 0.6 non conosce Gigi: caricandolo, Rosa tiene la relazione
+## della scheda con lui (e restano sposati), mentre le relazioni salvate vincono.
+func test_old_save_keeps_relationships_with_new_villagers() -> void:
+	var rosa := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	rosa.relationship_with(&"ernesto").affection = -33.0
+	var saved := _through_json(MindSave.to_dict(rosa))
+	(saved["relationships"] as Dictionary).erase("gigi")
+	(saved["relationships"] as Dictionary).erase("nino")
+	var loaded := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	MindSave.load_dict(loaded, saved)
+	assert_almost(loaded.affection_for(&"ernesto"), -33.0)
+	assert_true(loaded.relationships.has(&"nino"), "la relazione della scheda con chi non c'era")
+	assert_eq(Bonds.partner_of(loaded), &"gigi", "marito e moglie restano in coppia")
+	# chi si è lasciato nel gioco non torna in coppia per questo
+	var broken := _through_json(MindSave.to_dict(rosa))
+	(broken["relationships"]["gigi"]["tags"] as Array).erase(String(Bonds.TAG_COUPLE))
+	var after := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	MindSave.load_dict(after, broken)
+	assert_eq(Bonds.partner_of(after), &"", "una relazione salvata non viene riscritta dalla scheda")
+
+
+## Gli oggetti di partenza di chi nel salvataggio non c'era prendono un id oltre
+## quelli salvati (WorldSave li rinumera dopo aver rimesso il contatore).
+func test_kept_fresh_items_get_ids_past_the_saved_ones() -> void:
+	var reg := ItemRegistry.new()
+	var mela := reg.create(ItemDefinition.find(&"mela"))
+	assert_eq(mela.uid, 1)
+	reg.from_dict({"next_uid": 40.0})
+	assert_eq(reg.next_uid, 40)
+	reg.renumber(mela)
+	assert_eq(mela.uid, 40)
+	assert_eq(reg.next_uid, 41)
+
+
+func test_household_without_caution_in_the_save_keeps_its_own() -> void:
+	var h := Household.create(&"casa_rosa", &"rosa", Household.KeyHabit.OPEN_BY_DAY, &"cassapanca")
+	h.become_cautious(12.0)
+	var d := _through_json(h.to_dict())
+	d.erase("cautious_hours_left")
+	h.load_dict(d)
+	assert_almost(h.cautious_hours_left, 12.0)
