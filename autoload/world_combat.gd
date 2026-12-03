@@ -201,3 +201,95 @@ func report_zombie_seen(npc_id: StringName, pos: Vector3) -> bool:
 		ZombieScare.on_alarm(_w.minds.get(id), false, place, now)
 	_w.notable(RumorBus.make_fact(ZombieScare.ZOMBIE, ZombieScare.VERB, &"", place, ZombieScare.WEIGHT), [npc_id] as Array[StringName])
 	return true
+
+
+# --- Un morto in paese (LawRules) ----------------------------------------------
+
+## Un abitante sveglio che arriva vicino a un corpo e non sapeva: lo trova (ricordo
+## `died`, spavento, lo grida), e chi sa di un morto di cui l'autorità non è stata
+## avvertita si mette in testa di andarlo a dire (mind.reporting). Da chiamare a ogni tick.
+func check_corpses(mind: NpcMind) -> void:
+	if _w.deaths.dead.is_empty() or mind.is_asleep() or mind.is_knocked_out():
+		return
+	var here: Variant = _w.npc_positions.get(mind.npc_id)
+	if here is Vector3:
+		for dead_id: StringName in _w.corpses:
+			if not _w.deaths.dead.has(dead_id) or LawRules.saw_death(mind, dead_id):
+				continue
+			var at: Vector3 = _w.corpses[dead_id]
+			if at.distance_to(here) > LawRules.FIND_DISTANCE or absf(at.y - (here as Vector3).y) > PerceptionRules.FLOOR_GAP:
+				continue
+			# un muro in mezzo: chi è fuori non vede un morto in casa
+			if _w.buildings.building_at(at + Vector3.UP) != _w.buildings.building_at((here as Vector3) + Vector3.UP):
+				continue
+			_find_corpse(mind, dead_id)
+	if mind.reporting == &"" and mind.rescuing == &"":
+		var killers := {}
+		for dead_id: StringName in _w.deaths.dead:
+			killers[dead_id] = _w.deaths.killer_of(dead_id)
+		mind.reporting = LawRules.next_report(mind, killers, LawRules.authority(_w.minds))
+		if mind.reporting != &"":
+			_w.report_started.emit(mind.npc_id, mind.reporting)
+
+
+func _find_corpse(mind: NpcMind, dead_id: StringName) -> void:
+	var now: float = GameClock.time.total_hours
+	var place: StringName = _w.place_at(_w.corpses[dead_id], 8.0)
+	RumorBus.report(RumorBus.make_fact(dead_id, Mortality.VERB_DIED, &"", place, Mortality.WEIGHT[Mortality.VERB_DIED]), [mind.npc_id] as Array[StringName])
+	ReactionRules.react(mind, Reaction.Kind.ALARM, &"", now)
+	_w.corpse_found.emit(mind.npc_id, dead_id)
+
+
+## A chi `informer_id` va a dirlo: l'autorità (LawRules.authority) se c'è e si sa
+## dov'è. Se dorme o è a terra si aspetta (&""): ci andrà quando è in piedi. Se non c'è
+## nessuna autorità, o è lei che ha ammazzato, l'adulto sveglio più vicino. Mai chi ha
+## ammazzato. &"" = per adesso nessuno.
+func report_target(informer_id: StringName) -> StringName:
+	var informer: NpcMind = _w.minds.get(informer_id)
+	var killer: StringName = _w.deaths.killer_of(informer.reporting) if informer != null and informer.reporting != &"" else &""
+	var who := LawRules.authority(_w.minds)
+	if who != &"" and who != informer_id and who != killer and _w.npc_positions.has(who):
+		var chief: NpcMind = _w.minds[who]
+		return &"" if chief.is_asleep() or chief.is_knocked_out() else who
+	var here: Variant = _w.npc_positions.get(informer_id)
+	if not here is Vector3:
+		return &""
+	var best := &""
+	var best_d := INF
+	for id: StringName in _w.npc_positions:
+		var m: NpcMind = _w.minds.get(id)
+		if m == null or id == informer_id or id == killer or m.is_asleep() or m.is_knocked_out() or Childhood.is_child(m):
+			continue
+		var d: float = (_w.npc_positions[id] as Vector3).distance_to(here)
+		if d < best_d:
+			best_d = d
+			best = id
+	return best
+
+
+## `informer_id` ha raggiunto `listener_id` e gli dice del morto che aveva in testa
+## (LawRules.on_reported). Le battute passano da RumorBus.lines_spoken.
+func report_death_to(informer_id: StringName, listener_id: StringName) -> void:
+	var informer: NpcMind = _w.minds.get(informer_id)
+	var listener: NpcMind = _w.minds.get(listener_id)
+	if informer == null:
+		return
+	var dead_id := informer.reporting
+	informer.reporting = &""
+	if listener == null or dead_id == &"":
+		return
+	var res := LawRules.on_reported(informer, listener, dead_id, _w.rng)
+	var culprit: StringName = res["culprit"]
+	var names: Dictionary = RumorBus.names()
+	var dead_mind: NpcMind = _w.dead_minds.get(dead_id)
+	var dead_name: String = dead_mind.first_name() if dead_mind != null else MemoryText.name_of(dead_id, names)
+	var values := {"chi": listener.first_name(), "morto": dead_name, "colpevole": MemoryText.name_of(culprit, names), Challenge.LISTENER: listener.npc_id}
+	var says := &"morto_denuncia_colpevole" if culprit != &"" else &"morto_denuncia"
+	var lines: Array[Dictionary] = [
+		{"who": informer_id, "situation": says, "fallback": String(LawRules.LINES[says]), "values": values},
+		{"who": listener_id, "situation": &"morto_saputo", "fallback": String(LawRules.LINES[&"morto_saputo"]), "values": {"morto": dead_name, Challenge.LISTENER: informer_id}},
+	]
+	RumorBus.lines_spoken.emit(lines)
+	for m: Memory in res["facts"]:
+		RumorBus.rumor_spread.emit(informer_id, listener_id, m)
+	_w.death_reported.emit(informer_id, listener_id, dead_id, culprit)

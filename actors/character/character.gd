@@ -526,7 +526,11 @@ func _update_house(delta: float) -> void:
 			if not space.intersect_ray(query).is_empty():
 				walls += 1
 	is_indoor = PerceptionRules.is_indoor(ceiling, walls)
-	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, is_indoor, game_hour())
+	# "al chiuso" resta com'era (vale anche in miniera, sotto una tettoia, alla fermata);
+	# "in casa di qualcuno" invece solo tra i muri di un edificio, non sotto la sua gronda
+	# o nell'orto accanto (BuildingZones)
+	var in_walls := is_indoor and (WorldState.buildings.is_empty() or WorldState.buildings.building_at(from) != &"")
+	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, in_walls, game_hour())
 	if character_id == AgentState.PLAYER_ID:
 		WorldState.player_place = WorldState.place_at(global_position, PLAYER_PLACE_RADIUS)
 		WorldState.player_position = global_position

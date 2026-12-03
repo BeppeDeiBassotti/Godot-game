@@ -137,10 +137,35 @@ static func variants(text: String, mind: NpcMind, rng: RandomNumberGenerator) ->
 		var end := out.find("]]", start)
 		if end < 0:
 			break
-		var options := out.substr(start + 2, end - start - 2).split("|")
-		var chosen := _pick_fresh(Array(options), mind, rng)
+		var options := split_options(out.substr(start + 2, end - start - 2))
+		var chosen := _pick_fresh(options, mind, rng)
 		out = out.substr(0, start) + chosen + out.substr(end + 2)
 		start = out.find("[[", start + chosen.length())
+	return out
+
+
+## Divide "a|b|c" alle sbarre, ma non a quelle dentro un <<Lei|tu>> o un ((o|a)):
+## così una variante può avere il suo registro e il suo genere.
+static func split_options(text: String) -> Array:
+	var out: Array = []
+	var depth := 0
+	var from := 0
+	var i := 0
+	while i < text.length():
+		var two := text.substr(i, 2)
+		if two == "<<" or two == "((":
+			depth += 1
+			i += 2
+			continue
+		if two == ">>" or two == "))":
+			depth = maxi(0, depth - 1)
+			i += 2
+			continue
+		if text[i] == "|" and depth == 0:
+			out.append(text.substr(from, i - from))
+			from = i + 1
+		i += 1
+	out.append(text.substr(from))
 	return out
 
 

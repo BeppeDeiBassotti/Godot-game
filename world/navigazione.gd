@@ -15,6 +15,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint() or navigation_mesh == null:
 		return
 	add_to_group(&"navigazione")
+	_register_buildings()
 	for i in wait_physics_frames:
 		await get_tree().physics_frame
 	# la mappa di navigazione deve usare le stesse celle della navmesh
@@ -43,3 +44,23 @@ func _make_player_avoidable() -> void:
 			obstacle.height = 1.8
 			obstacle.avoidance_enabled = true
 			node.add_child(obstacle)
+
+
+## Dice a WorldState dove finiscono i muri di ogni edificio (BuildingZones): la scatola
+## del modello, nelle coordinate dell'edificio. Così "in casa" lo è solo chi è tra i muri.
+func _register_buildings() -> void:
+	var houses := get_node_or_null(^"Case")
+	if houses == null:
+		return
+	for house in houses.get_children():
+		if not house is Node3D:
+			continue
+		var into_house := (house as Node3D).global_transform.affine_inverse()
+		var box := AABB()
+		var found := false
+		for mesh: MeshInstance3D in house.find_children("*", "MeshInstance3D", true, false):
+			var part := (into_house * mesh.global_transform) * mesh.get_aabb()
+			box = box.merge(part) if found else part
+			found = true
+		if found:
+			WorldState.buildings.add(StringName(house.name), (house as Node3D).global_transform, box)

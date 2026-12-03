@@ -33,6 +33,11 @@ var known_in_house: StringName = &""
 ## Ora di gioco (totale) dell'ultima volta che l'ha visto in casa sua; -1 = mai.
 ## Serve a sospettare di qualcuno quando sparisce qualcosa (HomeTheft).
 var last_seen_in_house_hour: float = -1.0
+## Ore di gioco passate, sotto i suoi occhi, attorno a casa sua (YardRules), a che punto
+## è arrivato con lui (YardRules.Stage) e l'ultima ora in cui ce l'ha visto.
+var loiter_hours: float = 0.0
+var loiter_stage: int = 0
+var loiter_seen_hour: float = -1.0
 
 
 static func create(id: StringName) -> Awareness:
@@ -83,7 +88,8 @@ func alert(amount: float) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"target": target_id, "level": level, "detected": detected, "last_seen": last_seen_hour, "in_house": known_in_house, "seen_in_house": last_seen_in_house_hour}
+	return {"target": target_id, "level": level, "detected": detected, "last_seen": last_seen_hour, "in_house": known_in_house, "seen_in_house": last_seen_in_house_hour,
+		"loiter_hours": loiter_hours, "loiter_stage": YardRules.Stage.keys()[loiter_stage], "loiter_seen": loiter_seen_hour}
 
 
 static func from_dict(d: Dictionary) -> Awareness:
@@ -93,4 +99,7 @@ static func from_dict(d: Dictionary) -> Awareness:
 	a.last_seen_hour = d.get("last_seen", -1.0)
 	a.known_in_house = StringName(d.get("in_house", ""))
 	a.last_seen_in_house_hour = d.get("seen_in_house", -1.0)
+	a.loiter_hours = float(d.get("loiter_hours", 0.0))
+	a.loiter_stage = maxi(YardRules.Stage.keys().find(String(d.get("loiter_stage", "NONE"))), 0)
+	a.loiter_seen_hour = float(d.get("loiter_seen", -1.0))
 	return a

@@ -117,8 +117,9 @@ func test_greedy_thief_gets_caught_eventually() -> void:
 
 
 func test_reaction_depends_on_character() -> void:
-	# Giulia: impulsiva e morale -> ostile.
-	assert_eq(Hostility.reaction_to_theft(_personality(70, 75, 40), 0.0, 0), Hostility.Level.HOSTILE)
+	# Giulia: impulsiva e morale -> la prima volta avverte, alla seconda è ostile.
+	assert_eq(Hostility.reaction_to_theft(_personality(70, 75, 40), 0.0, 0), Hostility.Level.WARNING)
+	assert_eq(Hostility.reaction_to_theft(_personality(70, 75, 40), 0.0, 1), Hostility.Level.HOSTILE)
 	# Ernesto: burbero ma non impulsivo -> avvertimento.
 	assert_eq(Hostility.reaction_to_theft(_personality(35, 70, 30), 0.0, 0), Hostility.Level.WARNING)
 	# Don Livio: mite e poco impulsivo -> scappa (e lo racconta).

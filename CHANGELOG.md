@@ -8,6 +8,20 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Reazioni degli abitanti
+- **Niente è vietato, ma le reazioni sono proporzionate**: quello che combini ha un grado. Prendere in mano la sedia di un altro è una stramberia ("un tipo strambo"), portarsela via una bravata ("un teppista"), e diventa un furto ("un ladro") solo se dopo un'ora non l'hai rimessa a posto. Rimetterla a posto calma chi ti aveva visto (PR #155).
+- **Le parole giuste**: chi ti vede con la roba di un altro non dice più "ridammela" ma "Ehi, teppista! Rimetti quella sedia dov'era!", "Ti ho visto: quella sedia non è roba tua!". "Ridammela" lo dice solo il padrone (PR #155).
+- **Accanto all'orto non sei in casa sua**: "in casa di qualcuno" adesso vuol dire tra i suoi muri. Prima bastava passare sotto la gronda o vicino all'orto per sentirsi dire "chi ti ha fatto entrare in casa mia?", e una cosa presa lì fuori contava come rubata in casa (PR #155).
+- **Attorno a casa**: passare vicino all'orto o alla legnaia di uno non è niente. Se ti vede restarci a lungo ti chiede cosa ci fai, poi ti manda via, poi si arrabbia; se ti stima viene a dirti "Ehi, ciao, come va?" e basta (PR #155).
+- **Un'occasione per spiegarsi**: chi ce l'ha con te ti parla ancora. Te lo dice in faccia ("Fermo lì: ti ho visto portare via la roba di Don Livio. Allora?") e puoi rispondere: è stato uno sbaglio, chiedo scusa, non sono stato io, non sono affari tuoi. Secondo quanto era grave, il suo carattere e quante scuse ha già sentito, la accetta, la prende a metà o ti manda via. La prima volta che ti coglie a rubare ti avverte; è al secondo colpo che diventa ostile (PR #155).
+- **Chi ha fatto una cosa grave**: a chi ha ammazzato una persona (o la bestia di qualcuno) non parlano più. Secondo il carattere ti si rivoltano contro, restano impietriti a tremare o scappano (PR #155).
+- **Chi è arrabbiato lo dice a chi ha vicino**: se Ernesto ce l'ha con te e Giulia è lì accanto, glielo dice ("Giulia! Occhio a quello lì: è un ladro"). Lei gli crede subito se lo stima, resta nel dubbio se non ti conosce, non ci crede se stima te più di lui. Più la cosa è grave e personale (entrato in casa, derubato, toccati i suoi cari), più ha voglia di farlo sapere in giro (PR #155).
+- **Offrire cocaina o metanfetamina costa stima**: chi ha un po' di morale (Giulia, Don Livio) si offende di più e se lo ricorda a lungo; anche chi non si scandalizza non ne ha una bella impressione (PR #155).
+- **Un morto in paese**: chi trova un corpo si spaventa e corre ad avvertire l'autorità (per ora il sindaco Aldo, poi l'appuntato), facendo il nome se ha visto chi è stato. Chi sa che è già stato detto non ci va (PR #155).
+
+### Strumenti
+- **Due prove nuove sulla scena vera**: `tests/soak/case_dalla_posizione.gd` (attorno a ogni edificio non si è in casa di nessuno) e `tests/soak/reazioni_umane.gd` (orto di Ernesto, sedia di Don Livio, Ernesto che avvisa Giulia). `run_tests.gd -- solo=nome` lancia un solo file di test. In F3 si legge cosa sei per ogni abitante (PR #155).
+
 ### Dialoghi
 - **Controllo notturno della coerenza** (#154): chi dorme non ti dice più "un attimo che servo" (dorme: "Zzz..."), a messa ti sussurrano "dopo", di notte nessuno ti saluta con "buonanotte" o "buongiorno", e quello che uno sta facendo lo dice in prima persona ("sto cucinando per me e Nino", "sto andando all'osteria") invece di leggere l'etichetta dell'azione. Bagno e lavarsi si dicono con riguardo.
 - **Domande su quello che stanno facendo** (#154): a chi zappa puoi chiedere dell'orto, a chi munge delle bestie, a chi serve se c'è gente; ognuno risponde a modo suo. La domanda sull'intaglio di Ernesto c'è solo mentre intaglia, o dopo che sei passato vicino al suo banco.

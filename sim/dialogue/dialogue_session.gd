@@ -78,6 +78,8 @@ var armed_stance: int = -1
 ## La sfida in corso (stato di Challenge.ask()): l'NPC ha chiesto conto di una cosa
 ## d'altri che il giocatore ha addosso e aspetta una risposta. Vuoto se non c'è.
 var challenge: Dictionary = {}
+## L'NPC gli sta chiedendo conto di un torto (ExplainTalk): {"memory"}; vuoto = no.
+var explain: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
 ## Quante domande "Chiedi di…" ha già fatto in questa conversazione (AskAbout).
 var asked: int = 0
@@ -157,7 +159,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
 	# i nomi del giocatore sentiti in giro tornano? (PlayerNames)
 	PlayerNames.notice(p_mind, ctx.total_hours())
-	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
+	# un torto di cui chiedergli conto viene prima di tutto, saluto compreso (ExplainTalk)
+	var accuse := ExplainTalk.opening(s, ctx, rng)
+	var opening: Array = [accuse, &"spiega"] if accuse != "" else PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
 	s.busy = PlayerTalk.UNAVAILABLE.has(opening[1])
 	# chi sa come si chiama il giocatore lo saluta per nome (NameTalk)
@@ -166,7 +170,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		if by_name != "":
 			s.npc_line = by_name
 	s.remember(&"talked_to", 0.0)
-	if not s.busy:
+	if not s.busy and s.explain.is_empty():
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
 		var high := ""
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
@@ -239,6 +243,8 @@ func options() -> Array[DialogueOption]:
 		for c in available_choices():
 			out.append(_choice_option(c))
 		return out
+	if not explain.is_empty():
+		return ExplainTalk.options(self)
 	if not challenge.is_empty():
 		return ChallengeTalk.options(self)
 	if name_question != &"":
@@ -586,6 +592,9 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = NameTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.OFFER:
 			npc_line = OfferTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.EXPLAIN:
+			npc_line = ExplainTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.

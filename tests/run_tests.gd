@@ -1,6 +1,7 @@
 extends SceneTree
 ## Esegue tutti i test in res://tests/unit/ senza aprire nessuna scena.
 ## Uso:  godot --headless --script res://tests/run_tests.gd
+## Un file solo: aggiungi in fondo  -- solo=test_offense  (anche un pezzo del nome).
 ## Esce con codice 0 se tutto passa, 1 altrimenti (utile per la CI).
 
 const TEST_DIR := "res://tests/unit/"
@@ -14,9 +15,15 @@ func _init() -> void:
 	# questo logger, e un test con errori nel log è fallito.
 	var errors := ErrorLog.new()
 	OS.add_logger(errors)
+	var only := ""
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("solo="):
+			only = arg.trim_prefix("solo=")
 	var files := DirAccess.get_files_at(TEST_DIR)
 	for file in files:
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
+			continue
+		if only != "" and not file.contains(only):
 			continue
 		var script: GDScript = load(TEST_DIR + file)
 		if script == null:

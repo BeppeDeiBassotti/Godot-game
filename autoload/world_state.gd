@@ -17,6 +17,28 @@ signal door_knocked(owner_id: StringName, visitor_id: StringName, door: Node3D, 
 signal intruder_found(owner_id: StringName, intruder_id: StringName, reaction: int)
 ## `owner_id` si è accorto che gli manca `item_id` (sospettato: &"" se nessuno).
 signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName)
+## Qualcuno ha in mano, si porta via o ha rimesso a posto una cosa d'altri (Offense):
+## `lines` = chi dice cosa (npc_id -> situazione di Offense.LINES).
+@warning_ignore("unused_signal")
+signal thing_meddled(taker_id: StringName, owner_id: StringName, item_id: StringName, lines: Dictionary)
+## Il padrone `owner_id` dice qualcosa a `who`, fermo da un pezzo attorno a casa sua
+## (YardRules): `situation` = cortile_saluto, cortile_chiede, cortile_via, cortile_basta.
+@warning_ignore("unused_signal")
+signal yard_event(owner_id: StringName, who: StringName, situation: StringName)
+## `npc_id` ha trovato il corpo di `dead_id` (WorldCombat.check_corpses).
+@warning_ignore("unused_signal")
+signal corpse_found(npc_id: StringName, dead_id: StringName)
+## `npc_id` corre a dire del morto `dead_id` a chi di dovere (LawRules).
+@warning_ignore("unused_signal")
+signal report_started(npc_id: StringName, dead_id: StringName)
+## `informer_id` ha detto a `listener_id` (l'appuntato, il sindaco, o chi ha trovato) che
+## `dead_id` è morto; `culprit` = chi ha visto ammazzarlo (&"" = non l'ha visto).
+## È l'aggancio per la legge: chi fa l'autorità reagisce da qui.
+@warning_ignore("unused_signal")
+signal death_reported(informer_id: StringName, listener_id: StringName, dead_id: StringName, culprit: StringName)
+## `accuser_id` ha messo in guardia `listener_id` su `about` (Offense.Verdict).
+@warning_ignore("unused_signal")
+signal denounced(accuser_id: StringName, listener_id: StringName, about: StringName, verdict: int)
 ## `attacker_id` ha colpito `victim_id`: `reactions` = id dell'NPC (vittima o testimone)
 ## -> Hostility.Level scelto. I corpi dicono la loro battuta (NpcVoice).
 ## Un abitante ha visto il giocatore armato e lo dice ad alta voce (NpcVoice):
@@ -43,8 +65,12 @@ signal rescue_started(rescuer_id: StringName, victim_id: StringName)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
+## Dove finiscono i muri di ogni edificio (le scatole le registra world/navigazione.gd).
+var buildings := BuildingZones.new()
 var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
 var npc_positions: Dictionary = {}
+## I corpi dei morti: id -> posizione (la dice il corpo, Npc). Chi ci arriva vicino lo trova.
+var corpses: Dictionary = {}
 var households: Dictionary = {}     # place_id della casa -> Household  # npc_id -> Vector3
 ## Le botteghe (ShopRules): place_id -> aperta adesso. Si rifà da chi c'è al banco.
 var shops: Dictionary = {}
@@ -63,6 +89,8 @@ var deaths := DeathRegistry.new()
 var dead_minds: Dictionary = {}
 ## Colpi, spari, morte e soccorso (aiutante: autoload/world_combat.gd).
 var combat := WorldCombat.new(self)
+## Roba d'altri, cortili, e chi mette in guardia i vicini (vedi WorldProperty).
+var property := WorldProperty.new(self)
 ## Le sezioni del salvataggio che riguardano la simulazione (aiutante: autoload/world_save.gd).
 var saving := WorldSave.new(self)
 ## Il salto di tempo dal menu di pausa (aiutante: autoload/world_skip.gd).
@@ -469,7 +497,9 @@ func _process(delta: float) -> void:
 		_check_high(minds[npc_id])
 		_check_act_up(minds[npc_id])
 		_check_stolen_items(minds[npc_id])
+		property.check_denounce(minds[npc_id])
 		combat.check_dead_animals(minds[npc_id])
+		combat.check_corpses(minds[npc_id])
 	combat.watch_the_fallen(delta)
 	_tick_player(GameClock.time.total_hours)
 
@@ -567,6 +597,9 @@ func _check_stolen_items(mind: NpcMind) -> void:
 	for rec in noticed:
 		var suspect: StringName = rec["suspect"]
 		var fact := RumorBus.make_fact(suspect if suspect != &"" else &"qualcuno", &"missing_item", rec["item"], npc_places.get(mind.npc_id, &""), HomeTheft.rumor_weight(suspect))
+		if rec.get("seen", false):
+			# l'aveva visto portarsela via: non è un sospetto, è un furto
+			fact = RumorBus.make_fact(suspect, &"stole_from", mind.npc_id, npc_places.get(mind.npc_id, &""), -60.0)
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 		thing_missed.emit(mind.npc_id, rec["item"], suspect)
 
@@ -658,6 +691,9 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 			witnesses.append(id)
 	if not witnesses.has(victim_id):
 		HomeTheft.record(victim, item, GameClock.time.total_hours)
+	else:
+		# l'ha visto adesso: se l'aveva già segnata come "portata via" non la conta due volte
+		victim.stolen_items.erase(item.uid)
 	if witnesses.is_empty():
 		return
 	for w in witnesses:
@@ -672,15 +708,23 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	theft_witnessed.emit(taker_id, victim_id, witnesses)
 
 
-## Una cosa d'altri portata via afferrandola (GrabRules) è stata rimessa al suo posto
-## prima che il padrone se ne accorgesse: per lui non è mai sparita (come HomeTheft
-## quando un oggetto torna in casa).
-func report_item_returned(item: ItemInstance) -> void:
-	if item == null:
-		return
-	var owner_mind: NpcMind = minds.get(item.owner_id)
-	if owner_mind != null:
-		owner_mind.stolen_items.erase(item.uid)
+## Chi in questo momento vede `id` (Awareness), sveglio e in piedi.
+func seeing(id: StringName) -> Array[NpcMind]:
+	return property.seeing(id)
+
+
+## Roba d'altri presa in mano, portata via, rimessa a posto (R6): le regole sono in
+## WorldProperty e Offense. Non è un furto finché non resta via.
+func report_item_moved(taker_id: StringName, item: ItemInstance, place_id: StringName) -> bool:
+	return property.report_item_moved(taker_id, item, place_id)
+
+
+func report_item_carried_off(taker_id: StringName, item: ItemInstance, place_id: StringName) -> void:
+	property.report_item_carried_off(taker_id, item, place_id)
+
+
+func report_item_returned(item: ItemInstance, by_id: StringName = &"") -> void:
+	property.report_item_returned(item, by_id)
 
 
 ## Porta unica dei colpi tra persone (R6): la chiama il corpo colpito
@@ -716,6 +760,11 @@ func report_stalker_seen() -> void:
 ## True se lo grida (spavento nuovo).
 func report_zombie_seen(npc_id: StringName, pos: Vector3) -> bool:
 	return combat.report_zombie_seen(npc_id, pos)
+
+
+## Un abitante è arrivato da chi doveva avvertire di un morto: vedi WorldCombat.
+func report_death_to(informer_id: StringName, listener_id: StringName) -> void:
+	combat.report_death_to(informer_id, listener_id)
 
 
 ## Porta unica della morte di un abitante (scheda 2, C4): per sempre.

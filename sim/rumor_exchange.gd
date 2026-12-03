@@ -16,6 +16,11 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 	var purpose := SocialTalk.pick(speaker, listener)
 	if purpose != null:
 		candidates.append(purpose)
+	# un torto grave o che lo tocca di persona lo racconta anche chi non è in vena di
+	# chiacchiere: più è grave e personale, più ne ha voglia (Offense.spread_urge)
+	var burning := _burning(speaker, listener, rng)
+	if burning != null:
+		candidates.append(burning)
 	# Più socievole = più propenso a raccontare (Rosa quasi tutto, Ernesto quasi niente).
 	# Il buonumore scioglie la lingua, il malumore la lega.
 	var willingness := speaker.personality.sociability / 100.0 * speaker.satisfaction_factor() * CharacterTraits.gossip_factor(speaker.personality)
@@ -32,6 +37,7 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
 		SocialTalk.hear(speaker, listener, heard, SocialTalk.is_badmouthing(speaker, m), now)
 		listener.memory.add(heard)
+		LawRules.share_report(speaker, listener, heard)
 		react_to_rumor_about_self(listener, heard)
 		# un altro nome del giocatore? se ne accorge (PlayerNames)
 		PlayerNames.on_heard(listener, heard, now)
@@ -64,3 +70,18 @@ static func exchange(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator, now: fl
 	a.relationship_with(b.npc_id).adjust(1.0, 0.0)
 	b.relationship_with(a.npc_id).adjust(1.0, 0.0)
 	return told
+
+
+## Il torto che `speaker` ha più voglia di raccontare a `listener` (che non lo sa e non
+## ne è l'autore), se il tiro della voglia riesce; altrimenti null.
+static func _burning(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator) -> Memory:
+	var best: Memory = null
+	var best_urge := 0.0
+	for m: Memory in speaker.memory.memories:
+		if m.subject == listener.npc_id or m.subject == speaker.npc_id or not Offense.GRADES.has(m.verb) or listener.memory.knows(m.key()):
+			continue
+		var u := Offense.spread_urge(speaker, m)
+		if u > best_urge:
+			best_urge = u
+			best = m
+	return best if best != null and rng.randf() < best_urge else null

@@ -42,6 +42,10 @@ func _save_world() -> Dictionary:
 
 
 func _load_world(d: Dictionary) -> void:
+	# quello che l'autoload ricorda della partita di prima non vale più: i corpi li
+	# riscrivono i morti di questa, le denunce a voce ripartono
+	_w.corpses.clear()
+	_w.property.reset()
 	var rng: Dictionary = d.get("rng", {})
 	if rng.has("seed"):
 		# seed e state sono interi a 64 bit: in JSON viaggiano come testo.

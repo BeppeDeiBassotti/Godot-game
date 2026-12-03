@@ -159,6 +159,11 @@ var told_player: Dictionary = {}
 var seen_clues: Array[StringName] = []
 ## Oggetti d'altri di cui ha già chiesto conto a chi li portava (Challenge): uid -> giorno.
 var challenged: Dictionary = {}
+## Per quali cose d'altri ha già rimproverato chi le aveva in mano: uid -> ora di gioco
+## (WorldProperty.report_item_moved: non lo ripete ogni secondo). Da salvare.
+var rebukes: Dictionary = {}
+## Di quale morto sta andando a dare la notizia (LawRules), o &"". Da salvare.
+var reporting: StringName = &""
 ## Quanto è attaccato a certi oggetti comuni (id del tipo -> 0..1), se scritto a mano:
 ## vedi Ownership.attachment(). Vuoto = si ricava da quello che fa.
 var attachments: Dictionary = {}
