@@ -29,7 +29,7 @@ static func is_offered(s: DialogueSession) -> bool:
 
 ## Il giocatore chiede il patentino: paga e lo riceve, o non ha i soldi, o ce l'ha già.
 static func choose(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
-	var book := ctx.ordinances
+	var book: OrdinanceBook = ctx.ordinances
 	var now := ctx.total_hours()
 	var who := AgentState.PLAYER_ID
 	if book != null and book.has_permit(who, now):
