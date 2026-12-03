@@ -101,7 +101,7 @@ func _fits(cast: Dictionary, minds: Dictionary, ctx: WorldContext, state: int) -
 func _candidates(minds: Dictionary) -> Array:
 	if not adults_only:
 		return minds.keys()
-	return minds.keys().filter(func(id: StringName) -> bool: return not Childhood.is_child(minds[id]))
+	return minds.keys().filter(func(who: StringName) -> bool: return not Childhood.is_child(minds[who]))
 
 
 ## Tutti i modi di dare i ruoli ad abitanti diversi.

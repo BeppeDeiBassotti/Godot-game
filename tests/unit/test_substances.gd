@@ -434,5 +434,5 @@ func test_ernesto_has_his_evening_grappa() -> void:
 	habit.start(ernesto, ctx)
 	assert_true(ernesto.agent.inventory.count(&"grappa") < 2, "una bottiglia in meno")
 	assert_true(SubstanceRules.signs(ernesto.agent.condition, _now()) > SubstanceRules.Sign.NONE, "e si vede che ha bevuto")
-	for m in [_mind("michele"), _mind("nino")]:
+	for m: NpcMind in [_mind("michele"), _mind("nino")]:
 		assert_true(m.actions.all(func(a: NpcAction) -> bool: return a.consumes_item == &"" or not SubstanceRules.BY_ITEM.has(a.consumes_item)), "i bambini non hanno abitudini del genere")

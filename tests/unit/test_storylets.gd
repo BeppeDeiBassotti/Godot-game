@@ -350,10 +350,10 @@ func test_children_get_no_roles_and_no_evening_at_the_osteria() -> void:
 	_mind(&"rosa").personality.sociability = 90.0
 	for i in 10:
 		assert_eq(feast.try_cast(minds, ctx, DirectorLogic.State.LIVELY, ctx.rng), {&"chi": &"rosa"})
-	var round := _story("giro_offerto")
+	var treat := _story("giro_offerto")
 	ctx.hour = 19.0
 	_put(&"osteria", [&"nino", &"giulia", &"ernesto"])
-	assert_true(round.try_cast(minds, ctx, DirectorLogic.State.TENSE, ctx.rng) == null, "né offre un giro")
+	assert_true(treat.try_cast(minds, ctx, DirectorLogic.State.TENSE, ctx.rng) == null, "né offre un giro")
 	var start := (ctx.day - 1) * 24.0 + 19.0
 	var coming := SocialIntentions.gather(minds, &"rosa", &"castagnata", "Castagnata", start, 1.5)
 	assert_false(coming.has(&"nino"), "non è tra gli invitati")

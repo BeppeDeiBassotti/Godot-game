@@ -162,5 +162,5 @@ func test_keepers_carry_the_key_of_their_shop() -> void:
 		for shop: Variant in def.workplaces:
 			if ResourceLoader.exists("res://data/locks/%s.tres" % shop):
 				assert_true(ids.has(StringName("chiave_%s" % shop)), "%s lavora a %s e ne ha la chiave: %s" % [def.id, shop, ids])
-	var rosa: NpcDefinition = load("res://data/npcs/rosa.tres")
-	assert_true(rosa.workplaces.has(&"osteria") or rosa.workplaces.has("osteria"))
+	var hostess: NpcDefinition = load("res://data/npcs/rosa.tres")
+	assert_true(hostess.workplaces.has(&"osteria") or hostess.workplaces.has("osteria"))
