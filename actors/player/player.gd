@@ -45,6 +45,7 @@ const KNOCKED_OUT_EXTRA := 0.5
 ## se lo si lascia prima è un tocco (raccogli). null = E non è premuto su un oggetto.
 var _press_target: Pickup
 var _press_time := 0.0
+var _look_wait := 0.0
 
 
 ## Blocca i comandi (movimento, visuale, interazione) finché almeno una sorgente
@@ -121,6 +122,19 @@ func _on_landed() -> void:
 	_land_dip = FeelRules.land_dip(_fall_speed, feel.land_dip_per_speed, feel.land_dip_max)
 
 
+## Due volte al secondo: le postazioni a due passi contano come viste da vicino (il banco
+## da intaglio di Ernesto), così poi se ne può chiedere (DialogueTopic.seen_things).
+func _look_around(delta: float) -> void:
+	_look_wait -= delta
+	if _look_wait > 0.0:
+		return
+	_look_wait = 0.5
+	for node in get_tree().get_nodes_in_group(&"postazioni"):
+		var w := node as Workstation
+		if w != null and w.global_position.distance_to(global_position) <= PlayerKnowledge.SEEN_RADIUS:
+			WorldState.player_knowledge.see(PlayerKnowledge.thing_id(w.kind, w.place_id), GameClock.time.total_hours)
+
+
 func _learn_items() -> void:
 	for item in inventory.items:
 		WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
@@ -180,6 +194,7 @@ func _physics_process(delta: float) -> void:
 			_since_jump_press = 0.0
 	_update_press(delta)
 	_update_jump(delta)
+	_look_around(delta)
 	_turn_to_face(delta)
 	_fall_speed = maxf(-velocity.y, 0.0)
 	super._physics_process(delta)

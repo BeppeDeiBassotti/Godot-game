@@ -17,6 +17,9 @@ extends RefCounted
 const FROM_HOME := &"casa"
 ## Rabbia in più se ti vede prendere roba sua (vedi Hostility.anger()).
 const HOME_ANGER := 15.0
+## Una cosa portata via sotto i suoi occhi (afferrata, GrabRules): se entro queste ore
+## di gioco non è tornata al suo posto, per il padrone è rubata.
+const CARRIED_GRACE_HOURS := 1.0
 ## Si accorge che manca qualcosa dopo almeno quest'ora di gioco passata a casa.
 const NOTICE_AT_HOME_AFTER := 1.0
 ## Sospetta di chi ha visto in casa sua entro queste ore prima del furto.
@@ -67,9 +70,12 @@ static func seen_by_bystander(witness: NpcMind, thief_id: StringName, victim_id:
 	return level
 
 
-## Nessuno ha visto: il padrone se ne accorgerà più tardi.
-static func record(owner: NpcMind, item: ItemInstance, now: float) -> void:
+## Nessuno ha visto: il padrone se ne accorgerà più tardi. `seen_taker`: il padrone ha
+## visto chi se la portava via (una cosa afferrata): se non torna, sa chi è stato.
+static func record(owner: NpcMind, item: ItemInstance, now: float, seen_taker: StringName = &"") -> void:
 	owner.stolen_items[item.uid] = {"hour": now, "item": item.item_id, "suspect": &"", "from": FROM_HOME}
+	if seen_taker != &"":
+		owner.stolen_items[item.uid]["seen"] = seen_taker
 
 
 ## Furti in casa di cui il padrone si accorge adesso. `at_home`: è in casa sua;
@@ -83,6 +89,15 @@ static func newly_noticed(owner: NpcMind, now: float, at_home: bool, still_there
 			continue
 		if still_there.has(uid):
 			owner.stolen_items.erase(uid)  # è tornato al suo posto prima che se ne accorgesse
+			continue
+		# portata via sotto i suoi occhi e non riportata: adesso è un furto, e sa di chi
+		var seen := StringName(rec.get("seen", ""))
+		if seen != &"":
+			if now - float(rec["hour"]) < CARRIED_GRACE_HOURS:
+				continue
+			owner.stolen_items.erase(uid)
+			TheftRules.caught(owner, seen, HOME_ANGER)
+			out.append({"uid": uid, "item": rec["item"], "suspect": seen, "seen": true})
 			continue
 		if not at_home or now - float(rec["hour"]) < NOTICE_AT_HOME_AFTER:
 			continue

@@ -146,6 +146,8 @@ static func wants_to_ask(asker: NpcMind, carrier_id: StringName, item: ItemInsta
 		return false
 	if int(asker.challenged.get(item.uid, 0)) == day or not recognises(asker, item):
 		return false
+	if Childhood.is_child(asker):
+		return item.owner_id == asker.npc_id  # un bambino rivuole le sue cose, non fa l'interrogatorio per quelle degli altri
 	return item.owner_id == asker.npc_id or nosiness(asker, carrier_id, item.owner_id) >= NOSY
 
 

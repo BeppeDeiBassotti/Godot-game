@@ -61,6 +61,7 @@ func _physics_process(delta: float) -> void:
 		heard.emit(target)
 	_was_hearing = hearing > 0.0
 	_remember_entry(target, mind, aw)
+	_watch_yard(target, mind, aw, dt, now)
 
 
 ## Quanto vede il bersaglio adesso (0..1): cono, luce sul bersaglio, muri in mezzo.
@@ -91,3 +92,14 @@ func _remember_entry(target: Character, mind: NpcMind, aw: Awareness) -> void:
 	_entry_reported = true
 	# Ospite, amico o intruso: lo decide VisitRules (bussare, inviti, fiducia).
 	WorldState.report_intrusion(target.character_id, mind.npc_id)
+
+
+## Il giocatore fermo da un pezzo attorno a casa sua, sotto i suoi occhi (YardRules):
+## un saluto se lo stima, altrimenti chiede, manda via, avverte. Mentre parla con
+## qualcuno non conta.
+func _watch_yard(target: Character, mind: NpcMind, aw: Awareness, dt: float, now: float) -> void:
+	if mind.home_place == &"":
+		return
+	var talking: bool = target.has_method(&"controls_locked") and target.call(&"controls_locked")
+	var in_yard := not talking and target.current_house == &"" and WorldState.property.in_yard_of(mind, target.global_position)
+	WorldState.property.report_loitering(mind.npc_id, target.character_id, YardRules.step(mind, aw, in_yard, dt, now))

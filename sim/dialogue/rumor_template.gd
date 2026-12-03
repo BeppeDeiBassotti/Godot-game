@@ -15,3 +15,20 @@ const LISTENER := &"tu"
 ## Per queste persone la "voce inventata" è in realtà vera (es. Ernesto va
 ## davvero di notte alla miniera): il ricordo nasce vero.
 @export var true_for: Array[StringName] = []
+## Non si può dire di un bambino (debiti, amori, l'osteria in vendita).
+@export var adults_only: bool = false
+## Solo di queste persone ha senso dirlo (vuoto = di chiunque): l'osteria la vende chi ce l'ha.
+@export var only_for: Array[StringName] = []
+
+
+## Ha senso dire questa cosa di `person` a `listener`? `ages`: id -> età (0 = non si sa).
+func fits(person: StringName, listener: NpcMind, ages: Dictionary) -> bool:
+	if not only_for.is_empty() and not only_for.has(person):
+		return false
+	if adults_only and Childhood.is_child_age(int(ages.get(person, 30))):
+		return false
+	if object == LISTENER:
+		# "ha un debole per te" non si dice a un bambino, né di uno di famiglia
+		if Childhood.is_child(listener) or listener.family.has(person):
+			return false
+	return true

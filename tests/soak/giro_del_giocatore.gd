@@ -293,6 +293,11 @@ func _dress(player: Node3D, kit: Array) -> void:
 # --- Mobili, contenitori, finestre -----------------------------------------
 
 func _use_fixtures() -> void:
+	# nell'attesa dopo le chiacchiere un abitante può essere venuto lui a parlare
+	# (NpcApproach): qui si provano i mobili, quel dialogo si chiude
+	var open_box: Node = get_first_node_in_group(&"dialogue_box")
+	if open_box != null and open_box.is_open():
+		open_box.close()
 	var player := _player()
 	var agent: AgentState = player.get(&"agent")
 	var world := _world()

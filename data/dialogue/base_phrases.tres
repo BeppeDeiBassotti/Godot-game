@@ -702,7 +702,7 @@ text = "Non <<vede|vedi>>? {sto}."
 [sub_resource type="Resource" id="Resource_dlg5"]
 script = ExtResource("1_0pdjw")
 situation = &"cosa_fai"
-text = "Eh, {sto}. Qualcuno lo deve pur fare."
+text = "Eh, {sto}."
 min_satisfaction = 40.0
 
 [sub_resource type="Resource" id="Resource_dlg6"]
@@ -1020,7 +1020,7 @@ max_about_affection = -30.0
 [sub_resource type="Resource" id="Resource_arg38"]
 script = ExtResource("1_0pdjw")
 situation = &"opinione"
-text = "{persona} è simpatica, ma io non le racconterei niente."
+text = "{persona}? Simpatia sì, ma i fatti miei non glieli racconterei."
 min_about_affection = 0.0
 max_about_trust = -15.0
 

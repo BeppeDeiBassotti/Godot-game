@@ -130,7 +130,8 @@ static func on_intruder(owner: NpcMind, intruder_id: StringName, now: float) -> 
 	rel.add_tag(&"intruder")
 	# Bussare e poi entrare lo stesso, o farlo di nuovo, è peggio.
 	var extra := INTRUSION_ANGER + (20.0 if was_refused else 0.0) + (rel.intrusions - 1) * 15.0
-	var level := Hostility.reaction_to_theft(owner.personality, rel.affection, 0, extra)
+	# la prima volta al più avverte; da recidivo (o già colto a rubare) diventa ostile
+	var level := Hostility.reaction_to_theft(owner.personality, rel.affection, rel.thefts_seen + rel.intrusions - 1, extra)
 	if level == Hostility.Level.FLEEING:
 		level = Hostility.Level.SUSPICIOUS  # in casa sua non scappa: ti tiene d'occhio
 	Hostility.raise(rel, level)

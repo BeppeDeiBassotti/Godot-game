@@ -18,6 +18,11 @@ var occupant: Node3D
 
 func _ready() -> void:
 	add_to_group(&"postazioni")
+	# quelle all'aperto fanno "cortile" della casa a cui appartengono (YardRules)
+	# (senza nominare l'autoload: lo script si carica anche nei test, senza il paese)
+	var world := get_node_or_null(^"/root/WorldState")
+	if world != null:
+		world.get("buildings").call("add_spot", place_id, global_position)
 
 
 func is_free() -> bool:

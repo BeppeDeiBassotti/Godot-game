@@ -51,6 +51,8 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"told_player": mind.told_player.duplicate(),
 		"seen_clues": mind.seen_clues.duplicate(),
 		"challenged": mind.challenged.duplicate(),
+		"rebukes": mind.rebukes.duplicate(),
+		"reporting": mind.reporting,
 		"attachments": SaveCodec.plain(mind.attachments),
 		"player_alias": mind.player_alias.to_dict(),
 	}
@@ -103,7 +105,7 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	var stolen := SaveCodec.by_uid(d.get("stolen_items", {}))
 	for uid: int in stolen:
 		var rec: Dictionary = (stolen[uid] as Dictionary).duplicate()
-		for k: String in ["item", "suspect", "from"]:
+		for k: String in ["item", "suspect", "from", "seen"]:
 			if rec.has(k):
 				rec[k] = StringName(rec[k])
 		mind.stolen_items[uid] = rec
@@ -129,6 +131,11 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 		mind.topic_progress[StringName(id)] = t
 	mind.told_player = SaveCodec.ints_by_id(d.get("told_player", {}))
 	mind.seen_clues = SaveCodec.names(d.get("seen_clues", []))
+	mind.rebukes.clear()
+	var rb := SaveCodec.by_uid(d.get("rebukes", {}))
+	for uid: int in rb:
+		mind.rebukes[uid] = float(rb[uid])
+	mind.reporting = StringName(d.get("reporting", ""))
 	mind.challenged.clear()
 	var ch := SaveCodec.by_uid(d.get("challenged", {}))
 	for uid: int in ch:

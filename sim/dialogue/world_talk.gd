@@ -16,6 +16,7 @@ const LINES := {
 	&"mondo_arma_addosso": "Vedo che gira con {arma}. Qui non usa.",
 	&"mondo_attrezzo": "<<Va|Vai>> a lavorare, con {arma}? Era ora che qualcuno lo facesse.",
 	&"mondo_impegno_ora": "Mi prende nel mezzo: {impegno}.",
+	&"mondo_impegno_ritardo": "A quest'ora dovrei già essere altrove: {impegno}. Sono in ritardo.",
 	&"mondo_impegno": "Ho poco tempo. Alle {ora} ho da fare: {impegno}.",
 	&"mondo_nebbia": "Che nebbia, oggi. Non si vede il campanile.",
 	&"mondo_sereno": "Bella giornata, almeno quello.",
@@ -30,7 +31,7 @@ const LINES := {
 	&"mondo_legame_cotta": "Non <<lo dica|dirlo>> in giro, ma {chi}... be'. Mi fa un certo effetto.",
 	&"mondo_niente": "Niente di nuovo. Qui non succede mai niente.",
 	&"mondo_lungo_visto": "<<Ha|Hai>> [[una faccia...|gli occhi di chi non ha dormito.|il bianco negli occhi.]] Stanotte <<era|eri>> nel bosco. L'<<ha|hai>> visto anche <<lei|tu>>, quello lungo. Non <<ci torni|tornarci>>.",
-	&"mondo_lungo_avviso": "Per i boschi, di notte, non <<ci vada|andarci>>. Lassù c'è quello lungo: chiama con la voce dei tuoi. Quelli su al bosco vecchio, prima di diventare così, li ha chiamati lui.",
+	&"mondo_lungo_avviso": "Per i boschi, di notte, non <<ci vada|andarci>>. Lassù c'è quello lungo: chiama con la voce dei <<suoi|tuoi>>. Quelli su al bosco vecchio, prima di diventare così, li ha chiamati lui.",
 }
 ## Sotto questa importanza un fatto non vale la pena di dirlo da solo dopo il saluto.
 const MIN_IMPORTANCE := 10.0
@@ -198,17 +199,35 @@ static func _commitments(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext)
 	var now := ctx.total_hours()
 	var due := mind.agenda.due(now)
 	if not due.is_empty() and not _is_private(due):
-		out.append(TalkFact.make(&"impegno", 18.0 + 20.0 * float(due["importance"]), &"mondo_impegno_ora", "impegno|%s" % due["id"], {"impegno": String(due["label"]).to_lower()}))
+		# chi è al suo posto di lavoro, o sta già facendo quella cosa in compagnia, non se
+		# ne scusa: la bottegaia al banco serve, chi chiacchiera in piazza chiacchiera
+		if _is_doing(mind, due) and (RoleRules.on_duty(mind, mind.role_place) or _is_social(mind)):
+			return
+		# "mi prende nel mezzo" lo dice solo chi lo sta facendo davvero; chi è ancora
+		# altrove (Rosa a casa all'ora del servizio) dice che è in ritardo
+		var situation := &"mondo_impegno_ora" if _is_doing(mind, due) else &"mondo_impegno_ritardo"
+		out.append(TalkFact.make(&"impegno", 18.0 + 20.0 * float(due["importance"]), situation, "impegno|%s" % due["id"], {"impegno": LineGrammar.lower_label(String(due["label"]))}))
 		return
 	for e in mind.agenda.entries:
 		var start := float(e["start"])
 		if e["outcome"] == "PENDING" and start > now and start - now <= SOON_HOURS and not _is_private(e):
-			out.append(TalkFact.make(&"impegno", 12.0 + 20.0 * float(e["importance"]), &"mondo_impegno", "impegno|%s" % e["id"], {"impegno": String(e["label"]).to_lower(), "ora": Agenda.clock(start)}))
+			out.append(TalkFact.make(&"impegno", 12.0 + 20.0 * float(e["importance"]), &"mondo_impegno", "impegno|%s" % e["id"], {"impegno": LineGrammar.lower_label(String(e["label"])), "ora": Agenda.clock(start)}))
 			return
 
 
-## Impegni di cui non si parla: andare a letto, il bagno.
-const PRIVATE_ACTIONS := ["dormire", "gabinetto"]
+## Sta facendo adesso una delle azioni di quell'impegno, arrivato sul posto?
+static func _is_doing(mind: NpcMind, entry: Dictionary) -> bool:
+	return mind.current != null and ActionTalk.has_arrived(mind) and (entry.get("actions", []) as Array).has(String(mind.current.id))
+
+
+## Impegni di cui non si parla: andare a letto, il bagno, i giri di Michele nel bosco.
+const PRIVATE_ACTIONS := ["dormire", "gabinetto", "lavarsi", "bosco_notte"]
+
+
+## Quello che sta facendo è stare con gli altri (piazza, osteria, carte): parlare con
+## qualcuno ne fa parte, non lo interrompe.
+static func _is_social(mind: NpcMind) -> bool:
+	return mind.current != null and float(mind.current.satisfies.get(&"socialita", 0.0)) > 0.0
 
 static func _is_private(entry: Dictionary) -> bool:
 	for id: Variant in entry.get("actions", []):
@@ -227,6 +246,8 @@ static func _bonds(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext, names
 		var who := MemoryText.name_of(id, names)
 		match Bonds.kind(mind, id):
 			Bonds.Kind.COUPLE:
+				if mind.family.get(id, &"") in Childhood.SPOUSES:
+					continue  # marito e moglie da una vita non sono una notizia da dare
 				out.append(TalkFact.make(&"legame", 15.0, &"mondo_legame_coppia", "coppia|%s|%d" % [id, slot], {"chi": who}))
 			Bonds.Kind.CRUSH:
 				if mind.regard_for(AgentState.PLAYER_ID) >= CONFIDES_FROM and not CharacterTraits.is_reserved(mind.personality) and not CharacterTraits.masks_feelings(mind.personality):

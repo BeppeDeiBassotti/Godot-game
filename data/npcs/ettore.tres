@@ -596,26 +596,15 @@ dislikes = Array[StringName]([&"bosco", &"miniera"])
 
 [sub_resource type="Resource" id="Resource_8e8g5"]
 script = ExtResource("12_kh0kk")
-text = "{saluto}. Lingua fuori, prego. No, scherzo. Forse."
-npc_id = &"ettore"
-
-[sub_resource type="Resource" id="Resource_6barv"]
-script = ExtResource("12_kh0kk")
 situation = &"chiacchiera"
 text = "Vedremo, vedremo. In medicina tutto si vede, prima o poi. Di solito poi."
 npc_id = &"ettore"
 
-[sub_resource type="Resource" id="Resource_ng8ik"]
-script = ExtResource("12_kh0kk")
-situation = &"occupato"
-text = "Un momento, sto contando le pulsazioni. Le mie."
-npc_id = &"ettore"
-
-[sub_resource type="Resource" id="Resource_lmoa7"]
+[sub_resource type="Resource" id="Resource_6barv"]
 script = ExtResource("13_lh2q0")
-lines = Array[ExtResource("12_kh0kk")]([SubResource("Resource_8e8g5"), SubResource("Resource_6barv"), SubResource("Resource_ng8ik")])
+lines = Array[ExtResource("12_kh0kk")]([SubResource("Resource_8e8g5")])
 
-[sub_resource type="Resource" id="Resource_p0sml"]
+[sub_resource type="Resource" id="Resource_ng8ik"]
 script = ExtResource("14_m6m8y")
 id = &"ambulatorio"
 label = "L'ambulatorio"
@@ -625,7 +614,7 @@ start_hour = 9.0
 duration_hours = 3.0
 importance = 0.9
 
-[sub_resource type="Resource" id="Resource_rby17"]
+[sub_resource type="Resource" id="Resource_lmoa7"]
 script = ExtResource("14_m6m8y")
 id = &"visite"
 label = "Le visite a domicilio"
@@ -636,7 +625,7 @@ duration_hours = 1.5
 tolerance_hours = 1.0
 importance = 0.6
 
-[sub_resource type="Resource" id="Resource_ku7ep"]
+[sub_resource type="Resource" id="Resource_p0sml"]
 script = ExtResource("14_m6m8y")
 id = &"passeggiata"
 label = "La passeggiata"
@@ -646,7 +635,7 @@ duration_hours = 0.75
 tolerance_hours = 1.0
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_b33vf"]
+[sub_resource type="Resource" id="Resource_rby17"]
 script = ExtResource("14_m6m8y")
 id = &"carte"
 label = "Carte all'osteria"
@@ -656,7 +645,7 @@ start_hour = 21.0
 duration_hours = 1.25
 importance = 0.6
 
-[sub_resource type="Resource" id="Resource_nwuch"]
+[sub_resource type="Resource" id="Resource_ku7ep"]
 script = ExtResource("14_m6m8y")
 id = &"letto"
 label = "A letto"
@@ -666,7 +655,7 @@ duration_hours = 6.0
 tolerance_hours = 1.5
 importance = 0.4
 
-[sub_resource type="Resource" id="Resource_txx6c"]
+[sub_resource type="Resource" id="Resource_b33vf"]
 script = ExtResource("16_luykj")
 id = &"specializzazione"
 owner_id = &"ettore"
@@ -684,10 +673,10 @@ personality = SubResource("Resource_26jin")
 home_place = &"casa_ettore"
 needs = Array[ExtResource("10_y2lst")]([SubResource("Resource_h4c2a"), SubResource("Resource_kqfwg"), SubResource("Resource_c8n54"), SubResource("Resource_j1a33"), SubResource("Resource_lqeud"), SubResource("Resource_v2f05"), SubResource("Resource_qxpwd"), SubResource("Resource_axyfk")])
 actions = Array[ExtResource("1_cxl0n")]([SubResource("Resource_y13rx"), SubResource("Resource_3v5kl"), SubResource("Resource_gujpa"), SubResource("Resource_7t183"), SubResource("Resource_l7f38"), SubResource("Resource_dgxrs"), SubResource("Resource_nuncl"), SubResource("Resource_nq47u"), SubResource("Resource_8mgep"), SubResource("Resource_wfk8d"), SubResource("Resource_smfhm"), SubResource("Resource_i28i6"), SubResource("Resource_sg04o"), SubResource("Resource_o3j1f"), SubResource("Resource_7ynbe"), SubResource("Resource_m1qrh"), SubResource("Resource_q5ag3")])
-schedule = Array[ExtResource("14_m6m8y")]([SubResource("Resource_p0sml"), SubResource("Resource_rby17"), SubResource("Resource_ku7ep"), SubResource("Resource_b33vf"), SubResource("Resource_nwuch")])
+schedule = Array[ExtResource("14_m6m8y")]([SubResource("Resource_ng8ik"), SubResource("Resource_lmoa7"), SubResource("Resource_p0sml"), SubResource("Resource_rby17"), SubResource("Resource_ku7ep")])
 goals = Array[ExtResource("8_v8r7e")]([SubResource("Resource_bpnlo"), SubResource("Resource_r7ff5"), SubResource("Resource_7us55"), SubResource("Resource_i3rof"), SubResource("Resource_yeld1")])
 life_goal = "Che almeno una volta, prima di andare in pensione, qualcuno lo chiami \"professore\""
-secrets = Array[ExtResource("16_luykj")]([SubResource("Resource_txx6c")])
+secrets = Array[ExtResource("16_luykj")]([SubResource("Resource_b33vf")])
 initial_relationships = {
 &"aldo": Vector2(20, 25),
 &"chiara": Vector2(45, 30),
@@ -706,7 +695,7 @@ initial_relationships = {
 workplaces = {
 &"ambulatorio": "medico"
 }
-phrase_book = SubResource("Resource_lmoa7")
+phrase_book = SubResource("Resource_6barv")
 spare_key_spot = &"comodino"
 pantry_start = 3
 skin_color = Color(0.9, 0.75, 0.65, 1)

@@ -6,7 +6,9 @@
 [sub_resource type="Resource" id="Resource_e_legno"]
 script = ExtResource("1_topic")
 id = &"e_legno"
-question = "Cosa <<sta|stai>> intagliando?"
+question = "Cosa <<intaglia|intagli>>, a quel banco?"
+during_actions = Array[StringName]([&"intagliare"])
+seen_things = Array[StringName]([&"intagliare@casa_ernesto"])
 answer_surface = "Animali. Capre, camosci. Una volta un gallo, ma è venuto male."
 answer_half = "Mio padre intagliava. Le mani devono fare qualcosa, se no la testa pensa."
 min_rapport_half = 15.0

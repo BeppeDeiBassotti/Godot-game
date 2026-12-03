@@ -60,6 +60,8 @@ func _ready() -> void:
 	door_visit = NpcDoorVisit.new(self)
 	approach = NpcApproach.new(self, mind)
 	fight = NpcFight.new(self)
+	dread = NpcDread.new(self)
+	reporter = NpcReport.new(self)
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
@@ -94,6 +96,11 @@ var voice: NpcVoice
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
 var fight: NpcFight
+var _stare_left := 0.0
+## Come sta davanti a chi ha fatto una cosa grave: aggredisce, trema, scappa (NpcDread).
+var dread: NpcDread
+## Corre a dire di un morto a chi di dovere (NpcReport).
+var reporter: NpcReport
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
 var rescuer: NpcRescue
 ## Scappa dagli zombie e corre a chiudersi in casa (actors/npc/npc_zombie_flight.gd).
@@ -118,6 +125,7 @@ func _think(delta: float) -> void:
 		move_input = Vector3.ZERO
 		activity = &""
 		activity_prop = &""
+		WorldState.corpses[mind.npc_id] = global_position  # chi ci arriva vicino lo trova
 		return  # per sempre: il corpo resta a terra, la mente non pensa più
 	WorldState.set_npc_position(mind.npc_id, global_position)
 	var here := _current_place()
@@ -146,6 +154,9 @@ func _think(delta: float) -> void:
 	if door_visit.update(delta):
 		return
 	if _react_to_player(delta):
+		_stand_if_moving()
+		return
+	if reporter.update(delta):
 		_stand_if_moving()
 		return
 	if approach.update(delta, _player(), here):
@@ -290,8 +301,15 @@ func interact(player: Node) -> void:
 		return
 	if is_knocked_out():
 		return
-	var level := mind.hostility_toward((player as Character).character_id if player is Character else AgentState.PLAYER_ID)
-	if Hostility.refuses_talk(level):
+	var who := (player as Character).character_id if player is Character else AgentState.PLAYER_ID
+	# chi sa di un fatto grave (un morto ammazzato, una sua bestia) non parla più
+	if Offense.shuns(mind, who):
+		say_line(dread.line())
+		return
+	var level := mind.hostility_toward(who)
+	# chi è ostile o spaventato per qualcosa di meno ti lascia spiegare, una volta per
+	# torto (ExplainTalk); a chi non ha più niente da spiegare, e a chi sta menando, no
+	if Hostility.refuses_talk(level) and (level == Hostility.Level.ATTACKING or ExplainTalk.pending(mind, who) == null):
 		say_line(voice.reaction_line(level))
 		return
 	DialogueBox.open_for(self, player)
@@ -315,6 +333,16 @@ func interaction_hint() -> String:
 ## Il giocatore è stato sorpreso a rubargli qualcosa: si gira e reagisce.
 func on_caught_stealing(thief: Character) -> void:
 	voice.caught(thief.character_id)
+
+
+## Si ferma a guardare `id` per `seconds` secondi (per ora solo il giocatore).
+func look_at_for(id: StringName, seconds: float) -> void:
+	if id == AgentState.PLAYER_ID and not seated:
+		_stare_left = seconds
+
+
+func flee_point(to: Vector3) -> Vector3:
+	return _flee_point(to)
 
 
 ## Dove scappa lontano dal giocatore (`to` = dal corpo al giocatore): via di corsa;
@@ -368,6 +396,13 @@ func _react_to_player(delta: float) -> bool:
 	if unharmable and level in [Hostility.Level.ATTACKING, Hostility.Level.HOSTILE]:
 		level = Hostility.Level.FLEEING  # un bambino non mena e non insegue: scappa
 	var aw: Awareness = mind.awareness.get(player.character_id)
+	if level != Hostility.Level.ATTACKING and dread.update(delta, player, dist, aw != null and aw.detected):
+		return true
+	if _stare_left > 0.0:
+		# si ferma a guardarlo mentre gli dice qualcosa (un rimprovero, "cosa ci fai lì?")
+		_stare_left -= delta
+		face(player.global_position, delta)
+		return true
 	match level:
 		Hostility.Level.ATTACKING:
 			if fight.update(delta, player, dist):

@@ -89,8 +89,12 @@ func _challenge(asker: NpcMind, carrier: NpcMind) -> bool:
 
 
 ## id -> nome di battesimo, per le battute.
+func names() -> Dictionary:
+	return _names()
+
+
 func _names() -> Dictionary:
-	var names := {}
+	var out := {}
 	for mind: NpcMind in WorldState.minds.values():
-		names[mind.npc_id] = mind.first_name()
-	return names
+		out[mind.npc_id] = mind.first_name()
+	return out

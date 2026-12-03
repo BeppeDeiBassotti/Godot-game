@@ -76,7 +76,9 @@ func test_entering_after_a_no_is_worse_and_depends_on_character() -> void:
 	var g := NpcMind.from_definition(GIULIA)
 	VisitRules.refuse(g, P)
 	VisitRules.on_intruder(g, P, 11.0)
-	assert_eq(g.hostility_toward(P), Hostility.Level.HOSTILE, "Giulia è impulsiva")
+	assert_eq(g.hostility_toward(P), Hostility.Level.WARNING, "la prima volta avverte anche Giulia")
+	VisitRules.on_intruder(g, P, 12.0)
+	assert_eq(g.hostility_toward(P), Hostility.Level.HOSTILE, "alla seconda, impulsiva com'è, non la passa")
 
 
 func test_repeated_intrusions_close_the_door_for_good() -> void:

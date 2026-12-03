@@ -66,7 +66,7 @@ func test_every_action_of_every_villager_has_a_clause() -> void:
 		var def := load("res://data/npcs/%s.tres" % id) as NpcDefinition
 		for a: NpcAction in def.actions:
 			var clause := PlayerTalk.doing_clause(PlayerTalk.action_name(a.display_name))
-			assert_true(clause.begins_with("sto ") or clause.begins_with("mi sto ") or clause.begins_with("ho da fare: "), "%s: %s" % [a.id, clause])
+			assert_true(clause.begins_with("sto ") or clause.begins_with("mi sto ") or clause.begins_with("sono ") or clause.begins_with("ho da fare: "), "%s: %s" % [a.id, clause])
 			assert_false(clause.contains("("), "%s: %s" % [a.id, clause])
 
 

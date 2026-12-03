@@ -69,6 +69,11 @@ const OTHERS := {
 	# presentarsi (Acquaintance)
 	"presentazione": ["nome"], "presentazione_no": [], "scritto_non_conosci": [], "scritto_si_o_no": [],
 	# il nome del giocatore (NameTalk ha la sua tabella; qui il passaggio e le chiacchiere)
+	# controllo di coerenza: chi dorme, cose private, domande ripetute, chiacchiere per ora e meteo
+	"voce_da_te": ["persona"], "voce_a_me": ["persona"], "chiedi_vero_da_te": [],
+	"dorme": [], "ripetuto": [], "cosa_fai_privato": [], "intento_gioca": [],
+	"chiedi_posto_lavoro": ["luogo", "mestiere"], "chiedi_posto_cosa": ["luogo", "cosa"],
+	"tra_tempo_velato": ["chi"], "tra_sera": ["chi"], "tra_notte": ["chi"],
 	"passa_saluto_nome": ["tuo_nome"], "passa_amico_nome": ["tuo_nome"], "tra_nome_diverso": ["chi", "nome", "sentito"],
 }
 
@@ -78,12 +83,15 @@ func _allowed() -> Dictionary:
 	for s: String in OTHERS:
 		out[s] = OTHERS[s]
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
-	for table: Dictionary in [WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES]:
+	for table: Dictionary in [SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES]:
 		for key: Variant in table:
 			var names: Array = []
 			for m in re.search_all(String(table[key])):
 				names.append(m.get_string(1))
 			out[String(key)] = names
+	# le domande su quello che sta facendo (ActivityTalk): una situazione per azione
+	for action: String in ActivityTalk.QUESTIONS:
+		out["attivita_%s" % action] = []
 	# nel dialogo {tuo_nome} arriva sempre (DialogueSession.say_or), {saluto} lo mette NameTalk
 	for key: Variant in NameTalk.LINES:
 		var names: Array = ["tuo_nome", "saluto"]

@@ -29,6 +29,8 @@ var _tilt := Basis.IDENTITY
 var _far_for := 0.0
 var _check_left := 0.0
 var _taken := false
+## Già visto (e rimproverato) con questa cosa d'altri in mano, in questa presa.
+var _meddled := false
 
 
 func _init(body: Character) -> void:
@@ -63,7 +65,8 @@ func grab(p: Pickup) -> String:
 	var last: Dictionary = _item.history[-1] if not _item.history.is_empty() else {}
 	_taken = last.get("how", &"") == &"portato" and last.get("by", &"") == _body.character_id
 	_far_for = 0.0
-	_check_left = 0.0
+	_check_left = CHECK_SECONDS
+	_meddled = false
 	var b := p.global_basis.orthonormalized()
 	var yaw := b.get_euler().y
 	_yaw_offset = yaw - _body.global_rotation.y
@@ -155,6 +158,7 @@ func _check_ownership(p: Pickup) -> void:
 	if _item == null or _item.owner_id == &"" or _item.owner_id == _body.character_id:
 		return
 	var now_house := _body.current_house
+	var place := WorldState.place_at(_body.global_position, 6.0) if _body.is_inside_tree() else &""
 	if not _taken and p.is_held():
 		if GrabRules.is_taken_away(_item.owner_id, _body.character_id, p.home_position, p.global_position, p.home_house, now_house):
 			_taken = true
@@ -162,10 +166,15 @@ func _check_ownership(p: Pickup) -> void:
 				_body.agent.carrying_away = true
 			# nella storia resta che l'ha portato via lui: è la riga che conta per HomeTheft
 			_item.history.append({"by": _body.character_id, "from": &"mondo", "to": _body.character_id, "hour": _body.game_hour(), "how": &"portato"})
-			_body.took_item(_item)
+			# non è ancora un furto: chi vede lo avverte, e il padrone lo considera rubato
+			# solo se non torna al suo posto (WorldState.report_item_carried_off)
+			WorldState.report_item_carried_off(_body.character_id, _item, place)
+		elif not _meddled and GrabRules.is_meddling(p.home_position, p.global_position):
+			# ce l'ha in mano e basta: una stramberia, chi vede lo rimprovera
+			_meddled = WorldState.report_item_moved(_body.character_id, _item, place)
 	elif _taken and not p.is_held():
 		if GrabRules.is_back_home(_item.owner_id, p.home_position, p.global_position, p.home_house, now_house):
 			_taken = false
 			if not _item.history.is_empty() and _item.history[-1].get("how", &"") == &"portato":
 				_item.history.pop_back()
-			WorldState.report_item_returned(_item)
+			WorldState.report_item_returned(_item, _body.character_id)

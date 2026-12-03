@@ -78,6 +78,16 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			" (VISTO)" if aw != null and aw.detected else "",
 			" · sa che sei in casa" if aw != null and aw.known_in_house != &"" else "",
 			Hostility.NAMES[hostility], mind.stolen_items.size()])
+	# cosa pensa che tu sia (Offense), se ti deve una domanda, se ti tiene d'occhio in cortile
+	var grade := Offense.grade(mind, AgentState.PLAYER_ID)
+	if grade != Offense.Grade.NONE or (aw != null and aw.loiter_hours > 0.0) or mind.reporting != &"":
+		var stance := Offense.stance(mind, AgentState.PLAYER_ID)
+		lines.append("  per lui sei %s (%s)%s%s%s%s" % [
+			Offense.label(mind, AgentState.PLAYER_ID) if grade != Offense.Grade.NONE else "uno qualunque", Offense.NAMES[grade],
+			" · ti chiederà conto" if ExplainTalk.pending(mind, AgentState.PLAYER_ID) != null else "",
+			" · non ti parla più: %s" % Offense.Stance.keys()[stance] if stance != Offense.Stance.NONE else "",
+			" · nel suo cortile da %.2f h (%s)" % [aw.loiter_hours, YardRules.Stage.keys()[aw.loiter_stage]] if aw != null and aw.loiter_hours > 0.0 else "",
+			" · corre a denunciare la morte di %s" % MemoryText.name_of(mind.reporting, names) if mind.reporting != &"" else ""])
 	var cond := mind.agent.condition
 	var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
 	if cond.health < 100.0 or (rel != null and rel.has_tag(Assault.TAG)):

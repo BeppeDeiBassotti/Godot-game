@@ -88,6 +88,10 @@ const VERBS := {
 	&"introduced_as": "{s} dice di chiamarsi {o}",
 	&"two_names": "{s} gira con più di un nome: {o}",
 	&"gave_false_name": "{s} ha dato un nome falso a {o}",
+	&"moved_thing": "{s} metteva le mani sulla roba di {o}{luogo}",
+	&"took_away": "{s} si è portato via roba di {o}{luogo}",
+	&"loitered": "{s} si aggirava attorno a casa di {o}",
+	&"death_reported": "della morte di {s} è già stato avvertito chi di dovere",
 }
 
 
@@ -95,7 +99,14 @@ const VERBS := {
 ## `names` non dica come lo chiama chi racconta (PlayerNames.names_for).
 static func describe(m: Memory, names: Dictionary) -> String:
 	var template: String = VERBS.get(m.verb, "{s} e {o}: qualcosa è successo{luogo}")
-	var place := "" if m.place == &"" else " (%s)" % pretty(m.place)
+	# il luogo detto a voce: "all'osteria", non "(osteria)"
+	var place := ""
+	if ActionTalk.TOWARD.has(m.place):
+		place = " %s" % String(ActionTalk.TOWARD[m.place])
+	elif String(m.place).begins_with("casa_"):
+		place = " a %s" % pretty(m.place)
+	elif m.place != &"":
+		place = " (%s)" % pretty(m.place)
 	return template.format({
 		"s": name_of(m.subject, names),
 		"o": name_of(m.object, names),

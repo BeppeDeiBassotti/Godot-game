@@ -31,3 +31,7 @@ jobs:
         run: tools/ci/giro_del_giocatore.sh ./godot
       - name: Zone raggiungibili (il giocatore arriva a piedi in ogni posto)
         run: tools/ci/zone_raggiungibili.sh ./godot
+      - name: Case dalla posizione (in casa d'altri solo tra i muri)
+        run: tools/ci/case_dalla_posizione.sh ./godot
+      - name: Reazioni umane (orto, sedia d'altri, chi avvisa chi)
+        run: tools/ci/reazioni_umane.sh ./godot

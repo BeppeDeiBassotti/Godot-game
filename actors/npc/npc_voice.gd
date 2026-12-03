@@ -36,9 +36,12 @@ func _init(npc: Npc) -> void:
 	WorldState.theft_witnessed.connect(_on_theft_witnessed)
 	WorldState.thing_missed.connect(_on_thing_missed)
 	WorldState.intruder_found.connect(_on_intruder_found)
+	WorldState.thing_meddled.connect(_on_thing_meddled)
+	WorldState.yard_event.connect(_on_yard_event)
 	WorldState.hit_reported.connect(_on_hit_reported)
 	WorldState.armed_seen.connect(_on_armed_seen)
 	WorldState.agent_died.connect(_on_agent_died)
+	WorldState.corpse_found.connect(_on_corpse_found)
 	Director.line_said.connect(_on_line_said)
 	RumorBus.lines_spoken.connect(_on_lines_spoken)
 
@@ -100,6 +103,11 @@ func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLA
 		return _npc.line_for(fight, Assault.LINES[fight], other_id)
 	if not SITUATIONS.has(level):
 		return "..."
+	# la roba non era sua: non dice "ridammelo", dice "non è tuo, mettilo a posto"
+	var victim := Offense.victim_of_theft(_npc.mind, other_id)
+	var situation := StringName(String(SITUATIONS[level]).replace("furto_", "furto_altrui_"))
+	if victim != &"" and Offense.LINES.has(situation) and not Offense.wronged_me(_npc.mind, other_id):
+		return LineGrammar.finish(_npc.line_for(situation, Offense.LINES[situation], other_id), {"padrone": first_name_of(victim)})
 	return _npc.line_for(SITUATIONS[level], Hostility.DEFAULT_LINES[level], other_id)
 
 
@@ -148,6 +156,14 @@ func _on_agent_died(npc_id: StringName, _killer_id: StringName) -> void:
 	hush(3.0)
 
 
+## Ha trovato un corpo a terra: lo grida.
+func _on_corpse_found(npc_id: StringName, _dead_id: StringName) -> void:
+	if npc_id != _npc.mind.npc_id:
+		return
+	_npc.say_line(_npc.line_for(&"morto_trovato", Mortality.LINES[&"morto_trovato"]))
+	hush(2.0)
+
+
 ## Ha visto il giocatore con un'arma addosso (ArmedRules) o conciato (SubstanceSight),
 ## da WorldState: glielo dice.
 func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionary) -> void:
@@ -190,6 +206,31 @@ func _speak(text: String, memory: Variant) -> void:
 	var player := _npc.get_tree().get_first_node_in_group(&"player") as Node3D
 	if memory is Memory and player != null and player.global_position.distance_to(_npc.global_position) <= HEAR_RADIUS:
 		WorldState.overhear(memory, _npc.mind.npc_id)
+
+
+## Ha visto qualcuno con in mano una cosa d'altri, portarsela via o rimetterla a posto
+## (WorldProperty): lo dice, con le parole giuste secondo di chi è la cosa.
+func _on_thing_meddled(taker_id: StringName, owner_id: StringName, item_id: StringName, lines: Dictionary) -> void:
+	var me := _npc.mind.npc_id
+	if not lines.has(me):
+		return
+	var def := ItemDefinition.find(item_id)
+	var what: String = def.display_name if def != null else String(item_id).replace("_", " ")
+	var situation: StringName = lines[me]
+	var values := {"oggetto": MemoryText.that(what), "padrone": first_name_of(owner_id)}
+	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, Offense.LINES[situation], taker_id), values))
+	_npc.look_at_for(taker_id, 2.5)
+	hush()
+
+
+## Qualcuno è fermo da un pezzo attorno a casa sua (YardRules): lo saluta, gli chiede
+## cosa ci fa, lo manda via.
+func _on_yard_event(owner_id: StringName, who: StringName, situation: StringName) -> void:
+	if owner_id != _npc.mind.npc_id:
+		return
+	_npc.say_line(_npc.line_for(situation, YardRules.LINES[situation], who))
+	_npc.look_at_for(who, 2.5)
+	hush()
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,

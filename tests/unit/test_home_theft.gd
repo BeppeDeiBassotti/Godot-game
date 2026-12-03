@@ -51,9 +51,11 @@ func test_owner_who_sees_gets_angrier_than_for_pickpocketing() -> void:
 	p.impulsivity = 40.0
 	p.morality = 60.0
 	p.trust = 40.0
-	# Al limite: il borseggio lo fa solo sospettare, la roba di casa lo fa avvertire.
-	assert_eq(Hostility.reaction_to_theft(p, 0.0, 0), Hostility.Level.WARNING)
-	assert_eq(Hostility.reaction_to_theft(p, 0.0, 0, HomeTheft.HOME_ANGER), Hostility.Level.HOSTILE)
+	# La roba di casa fa arrabbiare di più: la prima volta resta un avvertimento
+	# (c'è ancora modo di spiegarsi), ma a chi l'ha già fatto non la passa più.
+	assert_true(Hostility.anger(p, 0.0, 0, HomeTheft.HOME_ANGER) > Hostility.anger(p, 0.0, 0))
+	assert_eq(Hostility.reaction_to_theft(p, 0.0, 0, HomeTheft.HOME_ANGER), Hostility.Level.WARNING)
+	assert_eq(Hostility.reaction_to_theft(p, 0.0, 1, HomeTheft.HOME_ANGER), Hostility.Level.HOSTILE)
 	var ernesto := NpcMind.from_definition(ERNESTO)
 	var level := HomeTheft.seen_by_owner(ernesto, P)
 	assert_true(level != Hostility.Level.NONE)

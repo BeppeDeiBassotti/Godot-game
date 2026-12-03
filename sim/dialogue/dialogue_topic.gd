@@ -23,6 +23,13 @@ extends Resource
 ## Se il giocatore sa già una di queste cose la domanda non compare più.
 @export var hidden_by_knowledge: Array[StringName] = []
 
+## La domanda riguarda quello che l'NPC sta facendo: compare (in cima) solo mentre fa una
+## di queste azioni. Vuoto = sempre.
+@export var during_actions: Array[StringName] = []
+## Con `during_actions`: compare anche se il giocatore ha visto da vicino una di queste
+## cose (PlayerKnowledge.looked_at, es. &"intagliare@casa_ernesto": il banco da intaglio).
+@export var seen_things: Array[StringName] = []
+
 @export_group("Risposte")
 ## Livello 1: quello che dice a tutti.
 @export_multiline var answer_surface: String

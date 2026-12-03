@@ -495,10 +495,8 @@ func rosa() -> NpcDefinition:
 	d.life_goal = "Vendere l'osteria e andarsene al mare prima di diventare vecchia"
 	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.", [&"lettere_altrui", &"offerta_societa"])]
 	d.phrase_book = phrases(&"rosa", [
-		["saluto", "{saluto}, tesoro! Un bicchiere? L'acqua è gratis, il resto no."],
 		["chiacchiera", "Qui all'osteria passa tutto il paese. Tutto, eh."],
 		["chiacchiera", "La posta è arrivata. Niente per <<lei|te>>, mi pare. Mi pare."],
-		["occupato", "Un attimo che servo, poi sono tutta <<sua|tua>>."],
 	])
 	_look(d, Color(0.92, 0.74, 0.62), Color(0.62, 0.2, 0.22), Color(0.25, 0.22, 0.28), Color(0.55, 0.52, 0.5), 0.95)
 	social(d)
@@ -553,10 +551,8 @@ func don_livio() -> NpcDefinition:
 	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
 	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.", [&"diario_parroco", &"busta_offerte"])]
 	d.phrase_book = phrases(&"don_livio", [
-		["saluto", "Pace a lei, figliolo. {saluto}."],
 		["chiacchiera", "La messa del mattino? Vengono in pochi. A volte nessuno. Il Signore ascolta lo stesso, dicono."],
 		["chiacchiera", "La campana stanotte... no, non ero io. Cioè, sì. Lasci stare."],
-		["occupato", "Mi scusi, ho la messa. Venga anche lei, se vuole."],
 	])
 	_look(d, Color(0.86, 0.7, 0.6), Color(0.1, 0.1, 0.12), Color(0.1, 0.1, 0.12), Color(0.85, 0.85, 0.85), 1.02)
 	social(d)
@@ -598,10 +594,8 @@ func giulia() -> NpcDefinition:
 	d.life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
 	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.", [&"taccuino_giulia", &"foto_nonno", &"lettera_licenziamento"])]
 	d.phrase_book = phrases(&"giulia", [
-		["saluto", "Ehi! {saluto}. <<Anche lei|Anche tu>> qui per l'aria buona? Sì, certo."],
 		["chiacchiera", "In piazza c'è l'unica tacca di segnale del paese. Ci lavoro, se così si può dire."],
 		["chiacchiera", "<<Lei sa|Tu sai>> qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."],
-		["occupato", "<<Scusi|Scusa>>, sono in riunione. Cioè, sto mandando una mail."],
 	])
 	_look(d, Color(0.9, 0.75, 0.64), Color(0.24, 0.42, 0.6), Color(0.2, 0.22, 0.3), Color(0.32, 0.2, 0.12), 0.97)
 	social(d)
@@ -649,10 +643,8 @@ func ottavio() -> NpcDefinition:
 	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 	d.secrets = [secret(&"lampada", &"ottavio", "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla.")]
 	d.phrase_book = phrases(&"ottavio", [
-		["saluto", "Mh. Ginevra dice che <<lei è|sei>> a posto. {saluto}."],
 		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],
-		["occupato", "Shh. Le bestie."],
 	])
 	_look(d, Color(0.8, 0.62, 0.5), Color(0.45, 0.36, 0.22), Color(0.3, 0.3, 0.26), Color(0.15, 0.12, 0.1), 1.08)
 	social(d)
@@ -786,9 +778,7 @@ func ines() -> NpcDefinition:
 	d.life_goal = "Tenere insieme la famiglia, e che Michele un giorno parli"
 	d.secrets = [secret(&"copre_michele", &"ines", "Sa che Michele esce di notte e va nel bosco, e lo sa anche Ernesto. Fanno finta tutti e due che sia un bambino normale e non ne parlano con nessuno.")]
 	d.phrase_book = phrases(&"ines", [
-		["saluto", "{saluto}! <<Lei è|Tu sei>> quello nuovo. Io sono la moglie di Ernesto, sì, quella giovane. Lo so cosa dicono."],
 		["chiacchiera", "Ernesto brontola, ma è buono come il pane. Il pane di ieri, però."],
-		["occupato", "Un attimo, che se si brucia il sugo chi lo sente."],
 	])
 	_look(d, Color(0.93, 0.78, 0.66), Color(0.82, 0.55, 0.15), Color(0.28, 0.24, 0.3), Color(0.12, 0.08, 0.06), 0.94)
 	social(d)
@@ -827,9 +817,7 @@ func michele() -> NpcDefinition:
 	]
 	d.life_goal = "Nessuno lo sa"
 	d.phrase_book = phrases(&"michele", [
-		["saluto", "Mh."],
 		["chiacchiera", "..."],
-		["occupato", "No."],
 	])
 	_look(d, Color(0.9, 0.76, 0.64), Color(0.22, 0.32, 0.24), Color(0.24, 0.22, 0.2), Color(0.12, 0.08, 0.06), 1.0)
 	return d
@@ -864,9 +852,7 @@ func gigi() -> NpcDefinition:
 	d.life_goal = "Arrivare alla pensione senza che Rosa scopra niente"
 	d.secrets = [secret(&"padre_nino", &"gigi", "È il padre di Nino, il figlio della Pina. Rosa non lo sa. E il giovedì si gioca a carte, di nascosto, l'incasso della settimana.")]
 	d.phrase_book = phrases(&"gigi", [
-		["saluto", "{saluto}! <<Lo sa|Lo sai>> quella del carabiniere e della trota? No? Meglio così."],
 		["chiacchiera", "Ai miei tempi le trote erano lunghe così. Adesso sono lunghe così. Colpa del governo."],
-		["occupato", "Un momento, che asciugo questo bicchiere. È sempre lo stesso, ma va asciugato."],
 	])
 	_look(d, Color(0.86, 0.66, 0.56), Color(0.85, 0.85, 0.8), Color(0.22, 0.2, 0.18), Color(0.7, 0.7, 0.7), 1.04)
 	social(d)
@@ -906,9 +892,7 @@ func pina() -> NpcDefinition:
 	d.life_goal = "Far studiare Nino in città, e che nessuno gli dica niente prima di lei"
 	d.secrets = [secret(&"quaderno_debiti", &"pina", "Tiene un quaderno con i debiti di tutti: chi le deve soldi e quanto. Sa che il padre di Nino è Gigi, il marito di Rosa, e lo tace.")]
 	d.phrase_book = phrases(&"pina", [
-		["saluto", "{saluto}! Cosa le do? Un etto di salamino? Due panini? E poi? Cos'altro?"],
 		["chiacchiera", "La Rosa ieri ha preso tre etti di burro. Tre! Chissà cosa cucina."],
-		["occupato", "Un attimino che peso, poi sono da <<lei|te>>. Uno, due, tre etti e mezzo..."],
 	])
 	_look(d, Color(0.93, 0.76, 0.64), Color(0.35, 0.5, 0.72), Color(0.3, 0.26, 0.3), Color(0.42, 0.24, 0.12), 0.93)
 	social(d)
@@ -948,9 +932,7 @@ func nino() -> NpcDefinition:
 	d.starting_items.append(load("res://data/items/chiave_negozio.tres"))  # la seconda chiave: torna a casa da solo
 	d.life_goal = "Sapere chi è il suo papà"
 	d.phrase_book = phrases(&"nino", [
-		["saluto", "Ciao! Chi sei? Perché sei qui? Sei un turista?"],
 		["chiacchiera", "La mamma dice che la Rosa ha la lingua lunga. Quanto lunga?"],
-		["occupato", "Adesso no, sto facendo una cosa importante!"],
 	])
 	_look(d, Color(0.94, 0.78, 0.66), Color(0.85, 0.3, 0.25), Color(0.2, 0.25, 0.4), Color(0.45, 0.28, 0.12), 1.0)
 	return d
@@ -987,9 +969,7 @@ func aldo() -> NpcDefinition:
 	d.life_goal = "Che nessuno scopra mai che Pianvecchio non esiste più sulle carte"
 	d.secrets = [secret(&"comune_cancellato", &"aldo", "Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore, e lui non l'ha mai detto a nessuno: le ordinanze non valgono niente e lo stipendio se lo paga da solo.")]
 	d.phrase_book = phrases(&"aldo", [
-		["saluto", "{saluto}. In qualità di sindaco le do il benvenuto. Primo: benvenuto. Secondo: si pulisca le scarpe."],
 		["chiacchiera", "Si procederà, a tempo debito, alla sistemazione della fontana. Il tempo debito è da stabilire."],
-		["occupato", "Un momento. Sto protocollando."],
 	])
 	_look(d, Color(0.88, 0.7, 0.6), Color(0.2, 0.22, 0.3), Color(0.18, 0.18, 0.2), Color(0.85, 0.85, 0.85), 0.98)
 	social(d)
@@ -1023,9 +1003,7 @@ func chiara() -> NpcDefinition:
 	d.life_goal = "Andarsene in città, a insegnare in una scuola vera. O forse no"
 	d.secrets = [secret(&"trasferimento", &"chiara", "Ha chiesto il trasferimento in città e aspetta la lettera, che passa per le mani di Rosa.")]
 	d.phrase_book = phrases(&"chiara", [
-		["saluto", "{saluto}! Lei è nuovo? Che bello, una faccia nuova. Come dice il poeta: sempre caro mi fu..."],
 		["chiacchiera", "Si dice 'a me piace', non 'a me mi piace'. Scusi, è più forte di me."],
-		["occupato", "Un attimo che finisco la riga."],
 	])
 	_look(d, Color(0.95, 0.8, 0.7), Color(0.75, 0.45, 0.6), Color(0.3, 0.32, 0.45), Color(0.35, 0.2, 0.1), 0.95)
 	social(d)
@@ -1070,9 +1048,7 @@ func ettore() -> NpcDefinition:
 	d.life_goal = "Che almeno una volta, prima di andare in pensione, qualcuno lo chiami \"professore\""
 	d.secrets = [secret(&"specializzazione", &"ettore", "Non ha mai finito la specializzazione: il diploma appeso in ambulatorio è di suo cugino, che ha lo stesso nome.")]
 	d.phrase_book = phrases(&"ettore", [
-		["saluto", "{saluto}. Lingua fuori, prego. No, scherzo. Forse."],
 		["chiacchiera", "Vedremo, vedremo. In medicina tutto si vede, prima o poi. Di solito poi."],
-		["occupato", "Un momento, sto contando le pulsazioni. Le mie."],
 	])
 	_look(d, Color(0.9, 0.75, 0.65), Color(0.85, 0.85, 0.82), Color(0.25, 0.25, 0.28), Color(0.55, 0.55, 0.55), 0.97)
 	social(d)
