@@ -40,7 +40,7 @@ static func village() -> Dictionary:
 	list.append(PlaceInfo.create(&"casa_maestra", Vector3(7.5, 0, -28.0), [&"acqua", &"casa", &"bagno"], 0.0, 24.0, &"chiara"))
 	list.append(PlaceInfo.create(&"letto_chiara", Vector3(6.5, 2.6, -28.2), [&"letto"], 0.0, 24.0, &"chiara"))
 	# il margaro: la baita è tutta casa sua (la casa è all'abbeveratoio), più l'alpeggio e le piante
-	list.append(PlaceInfo.create(&"baita_margaro", Vector3(-46.0, 0, -16.7), [&"acqua", &"casa", &"bagno"], 0.0, 24.0, &"toni"))
+	list.append(PlaceInfo.create(&"baita_margaro", Vector3(-45.7, 0, -20.9), [&"acqua", &"casa", &"bagno"], 0.0, 24.0, &"toni"))
 	list.append(PlaceInfo.create(&"letto_toni", Vector3(-48.4, 0, -20.8), [&"letto"], 0.0, 24.0, &"toni"))
 	list.append(PlaceInfo.create(&"alpeggio", Vector3(-50.0, 0, -29.0)))
 	list.append(PlaceInfo.create(&"canapaia", Vector3(-54.2, 0, -26.4)))

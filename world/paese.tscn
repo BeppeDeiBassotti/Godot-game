@@ -923,7 +923,7 @@ light_energy = 0.8
 omni_range = 2.8
 
 [node name="baita_margaro" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.000, 0.000, -16.700)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.650, 0.000, -20.920)
 script = ExtResource("29_place_marker")
 place_id = &"baita_margaro"
 tags = Array[StringName]([&"acqua", &"casa", &"bagno"])

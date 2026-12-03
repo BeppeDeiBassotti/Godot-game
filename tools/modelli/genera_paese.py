@@ -714,7 +714,8 @@ def main() -> None:
 	for owner, building in CASE_NPC:
 		punti = where[building][3]
 		home = casa_di(owner, building)
-		x, y, z = world(building, punti["acqua"])
+		# il punto di casa sta tra i muri (BuildingZones): il lavello, o "casa" se l'acqua è fuori
+		x, y, z = world(building, punti.get("casa", punti["acqua"]))
 		sc.place(home, x, y, z, ["acqua", "casa", "bagno"], owner=owner)
 		x, y, z = world(building, punti["letto"])
 		sc.place(f"letto_{owner}", x, y, z, ["letto"], owner=owner)
