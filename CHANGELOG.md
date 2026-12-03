@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Documentazione
+- **Si lavora con Claude Code**: nuovo `docs/PASSAGGIO.md` con il passaggio di consegne dal Project (decisioni, domande aperte, cosa resta da fare); `CLAUDE.md` spiega il nuovo modo di lavorare: sessione locale sul PC di casa, sessione cloud quando sei fuori o di notte, cartella aggiornata con GitHub Desktop invece degli ZIP (PR #159).
+
 ### Reazioni degli abitanti
 - **Niente è vietato, ma le reazioni sono proporzionate**: quello che combini ha un grado. Prendere in mano la sedia di un altro è una stramberia ("un tipo strambo"), portarsela via una bravata ("un teppista"), e diventa un furto ("un ladro") solo se dopo un'ora non l'hai rimessa a posto. Rimetterla a posto calma chi ti aveva visto (PR #155).
 - **Le parole giuste**: chi ti vede con la roba di un altro non dice più "ridammela" ma "Ehi, teppista! Rimetti quella sedia dov'era!", "Ti ho visto: quella sedia non è roba tua!". "Ridammela" lo dice solo il padrone (PR #155).
