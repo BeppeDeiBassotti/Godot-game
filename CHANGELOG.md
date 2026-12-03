@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- **Rancori con il loro motivo**: chi ce l'ha con te ti dice perché ("mi hai minacciato", "sei venuto qui con un'arma", "mi hai dato un nome falso"…) invece di "hai fatto quello che hai fatto"; e nessuno ha più paura del posto dove lavora (l'ostessa all'osteria) o di un posto solo per una chiacchiera sentita dire (revisione dei dialoghi).
 - **Le case sopra le botteghe sono complete**: la Pina, Nino e il sindaco Aldo si lavano al loro catino, vanno al loro gabinetto, la Pina cucina ai suoi fornelli e mangiano seduti al tavolo di casa. Prima lavabo, gabinetto, cucina e tavola di sopra erano del negozio e del municipio, e loro si lavavano in piedi in mezzo alla stanza e mangiavano per terra (PR #150).
 - **Controllo delle routine**: un nuovo controllo (`tests/soak/routine_abitanti.gd`) guarda per ogni abitante letto, catino, gabinetto, luoghi e postazioni delle attività, orari, chiavi delle porte di casa e del lavoro, e scrive la routine di tutti per la tabella Excel (PR #150).
 

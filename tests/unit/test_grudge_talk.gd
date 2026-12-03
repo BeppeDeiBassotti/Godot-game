@@ -134,3 +134,14 @@ func test_apology_is_owed_for_a_true_wrong_he_heard_about() -> void:
 	var s := _start()
 	s.choose_option(_option(s, DialogueOption.Kind.APOLOGIZE), ctx, ctx.rng)
 	assert_true(m.apologized, "le scuse vanno a quel torto")
+
+
+## Ogni torto che si può farsi perdonare (e gli altri torti del giocatore che pesano) ha
+## le sue parole: niente "ha fatto quello che ha fatto" quando il motivo c'è (revisione 0.7).
+func test_every_wrong_has_words() -> void:
+	for verb: StringName in MindMemory.APOLOGY_VERBS:
+		assert_true(GrudgeTalk.TO_YOUR_FACE.has(verb), "manca il motivo per %s" % verb)
+	# e i torti del giocatore che non si scusano ma pesano lo stesso
+	for verb: StringName in [&"came_armed", &"shots_fired", &"carries_item_of", &"opened_window", &"suspected",
+			&"told_off", &"turned_down", &"let_down", &"flirted_with", &"made_jealous", &"passed_on", &"killed"]:
+		assert_true(GrudgeTalk.TO_YOUR_FACE.has(verb), "manca il motivo per %s" % verb)
