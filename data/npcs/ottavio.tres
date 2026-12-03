@@ -813,6 +813,8 @@ favours = Array[ExtResource("8_jxd04")]([SubResource("Resource_dtnua")])
 life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 secrets = Array[ExtResource("17_qpqeg")]([SubResource("Resource_ju7yt")])
 initial_relationships = {
+&"aldo": Vector2(-10, 5),
+&"chiara": Vector2(20, 20),
 &"don_livio": Vector2(20, 20),
 &"ernesto": Vector2(60, 70),
 &"gigi": Vector2(5, 0),

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_a_comune"]
+script = ExtResource("1_topic")
+id = &"a_comune"
+question = "Che cosa fa il sindaco, qui?"
+about = &"municipio"
+answer_surface = "Amministro. Primo: protocollo. Secondo: timbro. Terzo: vigilo. Il comune non si governa da solo, sa."
+answer_half = "Mi scrivo le ordinanze, me le timbro e le appendo in bacheca. Le legge la Rosa, ogni tanto. Gli altri no, ma le rispettano lo stesso. Quasi."
+min_rapport_half = 15.0
+teaches_half = Array[StringName]([&"aldo_ordinanze"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_a_provincia"]
+script = ExtResource("1_topic")
+id = &"a_provincia"
+question = "E dalla provincia, notizie?"
+parent_id = &"a_comune"
+requires_knowledge = Array[StringName]([&"aldo_ordinanze"])
+secret_id = &"comune_cancellato"
+sensitivity = 10.0
+answer_surface = "Le pratiche seguono il loro corso. La provincia ha i suoi tempi, noi i nostri."
+answer_half = "Non scrivono da un po'. Da parecchio. Ma il silenzio, in amministrazione, è assenso."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"provincia_non_scrive"])
+answer_truth = "Sulle carte nuove Pianvecchio non c'è. Un errore di un geometra, millenovecento e qualcosa. Ho scritto undici volte. Lo stipendio me lo pago da solo, col fondo cassa. Se lo dice in giro, il paese non esiste più. Capisce?"
+min_rapport_truth = 55.0
+teaches_truth = Array[StringName]([&"aldo_comune_cancellato"])
+lie = "Ottimi rapporti. Mi hanno appena rinnovato il timbro. Guardi che bel timbro."
+lie_teaches = Array[StringName]([&"aldo_dice_timbro"])
+
+[sub_resource type="Resource" id="Resource_a_fascia"]
+script = ExtResource("1_topic")
+id = &"a_fascia"
+question = "<<Porta|Porti>> sempre la fascia?"
+answer_surface = "La fascia tricolore è un simbolo. I simboli non vanno in ferie."
+answer_half = "Mia moglie me l'ha cucita da una tovaglia, buonanima. È più bella di quella vera."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"aldo_vedovo"])
+
+[sub_resource type="Resource" id="Resource_a_paese"]
+script = ExtResource("1_topic")
+id = &"a_paese"
+question = "Che cosa ne <<pensa|pensi>> del paese?"
+answer_surface = "Una comunità esemplare. Primo: nessuna lite registrata. Secondo: nessuna multa non pagata."
+answer_half = "Ernesto non mi saluta, Ottavio mi lascia le capre davanti al municipio e Don Livio fa le sue ordinanze dal pulpito. Concorrenza sleale."
+min_rapport_half = 20.0
+
+[sub_resource type="Resource" id="Resource_a_maestra"]
+script = ExtResource("1_topic")
+id = &"a_maestra"
+question = "E la maestra?"
+about = &"chiara"
+answer_surface = "Una risorsa preziosa per la comunità. La scuola è aperta finché c'è lei."
+answer_half = "Aspetta il trasferimento. Lo so perché la posta la smista la Rosa e la Rosa lo sa. Se se ne va, i bambini li mandiamo giù a valle e il comune chiude un altro ufficio."
+min_rapport_half = 35.0
+teaches_half = Array[StringName]([&"chiara_trasferimento"])
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_a_comune"), SubResource("Resource_a_provincia"), SubResource("Resource_a_fascia"), SubResource("Resource_a_paese"), SubResource("Resource_a_maestra")])

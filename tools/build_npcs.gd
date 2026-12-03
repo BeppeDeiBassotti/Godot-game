@@ -1,6 +1,6 @@
 extends SceneTree
 ## Genera le schede degli abitanti (Rosa, Don Livio, Giulia, Ottavio e quelli della 0.7:
-## Ines, Michele, Gigi, la Pina e Nino) e aggiorna quella di Ernesto con le cose comuni (letto, dispensa,
+## Ines, Michele, Gigi, la Pina, Nino, il sindaco Aldo e la maestra Chiara) e aggiorna quella di Ernesto con le cose comuni (letto, dispensa,
 ## spesa, messa, chiavi, famiglia).
 ## Uso:  godot --headless --path . --script res://tools/build_npcs.gd
 ## Le schede si possono poi ritoccare nell'editor; rilanciare questo script le riscrive.
@@ -21,7 +21,20 @@ const DRINK_FILLS := -60.0
 const MEAL_FILLS := -12.0
 ## Come Ernesto vede i nuovi (la sua scheda è scritta a mano: qui si aggiunge solo questo).
 const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30),
-	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15)}
+	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15), &"aldo": Vector2(0, 10), &"chiara": Vector2(25, 25)}
+## Come gli altri vedono il sindaco e la maestra (N5). Il sindaco lo sopportano; la maestra
+## piace a tutti, ai bambini di più.
+const RELATIONS_N5 := {
+	&"rosa": {&"aldo": Vector2(15, 10), &"chiara": Vector2(20, 15)},
+	&"don_livio": {&"aldo": Vector2(15, 25), &"chiara": Vector2(35, 35)},
+	&"giulia": {&"aldo": Vector2(-5, 5), &"chiara": Vector2(40, 30)},
+	&"ottavio": {&"aldo": Vector2(-10, 5), &"chiara": Vector2(20, 20)},
+	&"ines": {&"aldo": Vector2(10, 15), &"chiara": Vector2(35, 30)},
+	&"michele": {&"aldo": Vector2(0, 0), &"chiara": Vector2(35, 30)},
+	&"gigi": {&"aldo": Vector2(20, 15), &"chiara": Vector2(30, 20)},
+	&"pina": {&"aldo": Vector2(15, 20), &"chiara": Vector2(30, 25)},
+	&"nino": {&"aldo": Vector2(20, 20), &"chiara": Vector2(55, 50)},
+}
 ## Come gli altri vedono la Pina e Nino (N4): affetto, fiducia. Gigi a Nino vuole un bene
 ## che non si spiega (è suo figlio, e non lo sa nessuno tranne la Pina); Michele lo scansa.
 const RELATIONS_N4 := {
@@ -38,9 +51,10 @@ const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
 
 func _init() -> void:
-	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino()]:
-		for other: StringName in RELATIONS_N4.get(def.id, {}):
-			def.initial_relationships[other] = RELATIONS_N4[def.id][other]
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara()]:
+		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5]:
+			for other: StringName in table.get(def.id, {}):
+				def.initial_relationships[other] = table[def.id][other]
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
 	_check(ResourceSaver.save(patch_ernesto(load("res://data/npcs/ernesto.tres")), "res://data/npcs/ernesto.tres"), &"ernesto")
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
@@ -735,7 +749,9 @@ func michele() -> NpcDefinition:
 	d.actions = common(&"casa_ernesto", [[0.5, 8.0]], [[8.0, 8.5]], [[8.0, 8.5], [12.5, 13.5], [19.5, 20.5]])
 	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fanno i grandi
 	d.actions.append_array([
-		act(A, &"compiti", "Fare i compiti", &"leggere", &"casa_ernesto", 1.5, 0.9, {&"scopo": 15.0}, [days(LUN_SAB), window(8.5, 12.5)], [[9.0, 11.5]]),
+		# a scuola dalla maestra, in un banco in fondo; a casa i compiti, prima del bosco
+		act(A, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 18.0, &"socialita": 8.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]),
+		act(A, &"compiti", "Fare i compiti", &"leggere", &"casa_ernesto", 0.75, 0.6, {&"scopo": 10.0}, [days(LUN_SAB), window(13.75, 15.25)], [[14.0, 15.0]]),
 		act(A, &"bosco", "Sparire nel bosco", &"guardarsi_intorno", &"bosco", 1.5, 1.0, {&"divertimento": 25.0, &"scopo": 8.0}, [window(14.0, 18.5)], [[15.0, 18.0]]),
 		act(A, &"bosco_notte", "Girare per il bosco di notte", &"guardarsi_intorno", &"bosco", 1.0, 0.8, {&"divertimento": 30.0, &"scopo": 10.0}, [window(22.5, 1.0)], [[23.0, 24.0], [0.0, 0.5]]),
 		# un bambino che non parla con nessuno, con la mamma sì: la sera, a casa
@@ -744,7 +760,7 @@ func michele() -> NpcDefinition:
 		sunday_mass(0.6),
 	])
 	d.schedule = [
-		commit(&"compiti", "Compiti", &"compiti", 9.0, 2.0, 0.5, LUN_SAB, 1.0),
+		commit(&"scuola", "Scuola", &"scuola", 8.5, 3.75, 0.9, LUN_SAB, 0.5),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.7, DOMENICA),
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.6, TUTTI, 1.0, PASTO),
 		commit(&"bosco", "Il bosco", &"bosco", 15.5, 2.0, 0.5, TUTTI, 1.0),
@@ -851,8 +867,9 @@ func nino() -> NpcDefinition:
 	d.actions = common(&"casa_pina", [[21.25, 24.0], [0.0, 7.5]], [[7.5, 8.0]], [[7.5, 8.0], [12.75, 13.75], [19.5, 20.5]])
 	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fa la mamma
 	d.actions.append_array([
-		# TODO(milestone 2): con la maestra (scheda 14, N5) la mattina si va a scuola, al municipio
-		act(A, &"compiti", "Fare i compiti", &"scrivere", &"casa_pina", 1.5, 0.8, {&"scopo": 25.0}, [days(LUN_SAB), window(8.5, 12.25)], [[9.0, 11.5]]),
+		# a scuola dalla maestra, al municipio (scheda 14, N5): chiacchiera anche lì
+		act(T, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 25.0, &"socialita": 10.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]),
+		act(A, &"compiti", "Fare i compiti", &"scrivere", &"casa_pina", 0.5, 0.5, {&"scopo": 10.0}, [days(LUN_SAB), window(13.75, 14.5)], [[13.75, 14.25]]),
 		# in piazza parla con chi c'è: è così che le voci dei grandi girano, ripetute tali e quali
 		act(T, &"giocare", "Giocare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 1.0, {&"divertimento": 25.0, &"socialita": 20.0}, [window(14.0, 18.5)], [[14.5, 17.0]]),
 		act(A, &"cane", "Correre dietro al cane di Ottavio", &"guardarsi_intorno", &"prato_capre", 0.75, 0.6, {&"divertimento": 30.0, &"scopo": 6.0}, [window(15.0, 18.0)], [[15.5, 17.0]]),
@@ -861,7 +878,7 @@ func nino() -> NpcDefinition:
 		sunday_mass(0.8),
 	])
 	d.schedule = [
-		commit(&"compiti", "Compiti", &"compiti", 9.0, 2.0, 0.5, LUN_SAB, 1.0),
+		commit(&"scuola", "Scuola", &"scuola", 8.5, 3.75, 0.9, LUN_SAB, 0.5),
 		commit(&"messa", "Messa con la mamma", &"messa", 10.0, 1.0, 0.8, DOMENICA),
 		commit(&"pranzo", "Pranzo", &"mangiare", 13.0, 0.6, 0.6, TUTTI, 1.0, PASTO),
 		commit(&"piazza", "In piazza", &"giocare", 14.5, 1.5, 0.5, TUTTI, 1.0),
@@ -876,6 +893,81 @@ func nino() -> NpcDefinition:
 		["occupato", "Adesso no, sto facendo una cosa importante!"],
 	])
 	_look(d, Color(0.94, 0.78, 0.66), Color(0.85, 0.3, 0.25), Color(0.2, 0.25, 0.4), Color(0.45, 0.28, 0.12), 1.0)
+	return d
+
+
+func aldo() -> NpcDefinition:
+	var d := definition(&"aldo", "Cav. Aldo Ferraris", 64, "Il sindaco. Parla in burocratese, numera le cose, tira fuori la fascia tricolore per niente.",
+		character(personality(70, 40, 40, 35, 45), [&"orgoglioso", &"calcolatore"],
+			{&"comunita": 80.0, &"lavoro": 70.0, &"verita": 20.0, &"soldi": 50.0}, [&"municipio", &"osteria"], [&"bosco"]), &"casa_aldo", H.OPEN_BY_DAY, &"comodino",
+		{&"rosa": Vector2(20, 15), &"gigi": Vector2(20, 20), &"don_livio": Vector2(25, 30), &"ernesto": Vector2(10, 25), &"ines": Vector2(15, 15),
+			&"giulia": Vector2(5, 0), &"ottavio": Vector2(0, 10), &"pina": Vector2(20, 25), &"nino": Vector2(15, 15), &"michele": Vector2(0, 5), &"chiara": Vector2(30, 30)})
+	d.pantry_start = 3
+	d.needs = needs({&"socialita": &"sociability"})
+	d.actions = common(&"casa_aldo", [[23.0, 24.0], [0.0, 7.0]], [[7.0, 7.5]], [[7.5, 8.0], [12.75, 13.75], [19.5, 20.5]])
+	d.actions.append_array([
+		at_station(act(A, &"timbrare", "Timbrare le carte in municipio", &"scrivere", &"municipio", 1.5, 1.2, {&"scopo": 22.0}, [days(LUN_SAB), window(8.5, 12.25)], [[9.0, 12.0]]), &"timbrare"),
+		act(T, &"giro_piazza", "Il giro della piazza, a farsi vedere", &"salutare", &"piazzetta", 0.75, 0.9, {&"socialita": 18.0, &"scopo": 6.0}, [window(12.0, 13.0)], [[12.25, 12.75]]),
+		at_station(act(A, &"pratiche", "Le pratiche del pomeriggio", &"scrivere", &"municipio", 1.0, 0.6, {&"scopo": 12.0}, [days(FERIALI), window(15.0, 17.0)], [[15.0, 16.5]]), &"timbrare"),
+		act(T, &"osteria", "Un bicchiere all'osteria, in qualità di sindaco", &"bere_seduto", &"osteria", 1.0, 0.8, {&"socialita": 20.0, &"divertimento": 15.0, &"sete": 6.0}, [window(18.0, 22.0)], [[18.5, 20.0]]),
+		at_station(act(A, &"ordinanze", "Scrivere un'ordinanza", &"scrivere", &"municipio", 1.0, 1.2, {&"scopo": 20.0}, [need_c(&"scopo"), window(8.0, 19.0)], [[15.0, 17.0]]), &"timbrare"),
+		cards(),
+		sunday_mass(1.0),
+	])
+	d.schedule = [
+		commit(&"ufficio", "L'ufficio in municipio", &"timbrare", 9.0, 3.0, 0.8, LUN_SAB, 0.5),
+		commit(&"messa", "Messa in prima fila", &"messa", 10.0, 1.0, 0.9, DOMENICA),
+		commit(&"giro", "Il giro della piazza", &"giro_piazza", 12.25, 0.5, 0.5, TUTTI, 1.0),
+		commit(&"osteria", "Il bicchiere della sera", &"osteria", 18.5, 1.0, 0.5, TUTTI, 1.0),
+		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.7, GIOVEDI),
+		bedtime(23.0),
+	]
+	d.workplaces = {&"municipio": "sindaco"}
+	d.life_goal = "Che nessuno scopra mai che Pianvecchio non esiste più sulle carte"
+	d.secrets = [secret(&"comune_cancellato", &"aldo", "Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore, e lui non l'ha mai detto a nessuno: le ordinanze non valgono niente e lo stipendio se lo paga da solo.")]
+	d.phrase_book = phrases(&"aldo", [
+		["saluto", "{saluto}. In qualità di sindaco le do il benvenuto. Primo: benvenuto. Secondo: si pulisca le scarpe."],
+		["chiacchiera", "Si procederà, a tempo debito, alla sistemazione della fontana. Il tempo debito è da stabilire."],
+		["occupato", "Un momento. Sto protocollando."],
+	])
+	_look(d, Color(0.88, 0.7, 0.6), Color(0.2, 0.22, 0.3), Color(0.18, 0.18, 0.2), Color(0.85, 0.85, 0.85), 0.98)
+	social(d)
+	return d
+
+
+func chiara() -> NpcDefinition:
+	var d := definition(&"chiara", "Chiara Rovere", 33, "La maestra. Entusiasta, corregge l'italiano di tutti, cita i poeti. Aspetta il trasferimento in città.",
+		character(personality(70, 65, 90, 45, 70), [&"caloroso", &"curioso"],
+			{&"verita": 70.0, &"comunita": 55.0, &"lavoro": 65.0, &"famiglia": 40.0}, [&"leggere", &"scrivere", &"bosco"], [&"osteria"]), &"casa_maestra", H.OPEN_BY_DAY, &"credenza",
+		{&"nino": Vector2(50, 45), &"michele": Vector2(45, 30), &"pina": Vector2(25, 25), &"ines": Vector2(30, 30), &"ernesto": Vector2(15, 20), &"rosa": Vector2(15, 5),
+			&"gigi": Vector2(15, 15), &"don_livio": Vector2(30, 35), &"giulia": Vector2(40, 30), &"ottavio": Vector2(20, 20), &"aldo": Vector2(10, 15)})
+	d.pantry_start = 3
+	d.needs = needs({&"socialita": &"sociability"})
+	d.actions = common(&"casa_maestra", [[22.75, 24.0], [0.0, 6.75]], [[6.75, 7.25]], [[7.25, 7.75], [12.75, 13.75], [19.25, 20.25]])
+	d.actions.append_array([
+		at_station(act(T, &"insegnare", "Fare lezione", &"parlare", &"municipio", 1.5, 1.3, {&"scopo": 25.0, &"socialita": 12.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]), &"insegnare"),
+		at_station(act(A, &"correggere", "Correggere i quaderni", &"scrivere", &"casa_maestra", 1.0, 0.9, {&"scopo": 15.0}, [days(LUN_SAB), window(14.0, 17.0)], [[14.5, 16.0]]), &"scrivere"),
+		act(A, &"passeggiata", "Passeggiare col libro", &"leggere", &"piazzetta", 1.0, 0.8, {&"divertimento": 22.0, &"socialita": 6.0}, [window(16.0, 19.0)], [[17.0, 18.5]]),
+		at_station(act(A, &"leggere", "Leggere a casa", &"leggere", &"casa_maestra", 1.0, 0.5, {&"divertimento": 18.0}, [window(20.0, 22.5)], [[20.5, 22.0]]), &"leggere"),
+		at_station(act(A, &"poesie", "Scrivere poesie sul paese", &"scrivere", &"casa_maestra", 1.0, 1.2, {&"scopo": 18.0, &"divertimento": 6.0}, [need_c(&"scopo"), window(9.0, 21.0)], [[15.0, 17.0]]), &"scrivere"),
+		sunday_mass(0.7),
+	])
+	d.schedule = [
+		commit(&"scuola", "La scuola", &"insegnare", 8.5, 3.75, 0.95, LUN_SAB, 0.5),
+		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.5, DOMENICA),
+		commit(&"quaderni", "I quaderni da correggere", &"correggere", 14.5, 1.0, 0.5, LUN_SAB, 1.0),
+		bedtime(22.75),
+	]
+	d.workplaces = {&"municipio": "maestra"}
+	d.life_goal = "Andarsene in città, a insegnare in una scuola vera. O forse no"
+	d.secrets = [secret(&"trasferimento", &"chiara", "Ha chiesto il trasferimento in città e aspetta la lettera, che passa per le mani di Rosa.")]
+	d.phrase_book = phrases(&"chiara", [
+		["saluto", "{saluto}! Lei è nuovo? Che bello, una faccia nuova. Come dice il poeta: sempre caro mi fu..."],
+		["chiacchiera", "Si dice 'a me piace', non 'a me mi piace'. Scusi, è più forte di me."],
+		["occupato", "Un attimo che finisco la riga."],
+	])
+	_look(d, Color(0.95, 0.8, 0.7), Color(0.75, 0.45, 0.6), Color(0.3, 0.32, 0.45), Color(0.35, 0.2, 0.1), 0.95)
+	social(d)
 	return d
 
 

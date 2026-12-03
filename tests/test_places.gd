@@ -10,6 +10,7 @@ const HOMES := {
 	&"giulia": [Vector3(10.8, 0, -17.4), Vector3(12.2, 2.7, -16.5)],
 	&"ottavio": [Vector3(33.6, 0, 1.1), Vector3(33.6, 2.8, 2.9)],
 	&"pina": [Vector3(6.3, 2.9, 29.8), Vector3(9.6, 2.9, 29.0)],  # sopra il negozio
+	&"aldo": [Vector3(-28.2, 3.0, 9.7), Vector3(-29.6, 3.0, 3.5)],  # sopra il municipio
 }
 
 
@@ -19,6 +20,7 @@ static func village() -> Dictionary:
 		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"bagno"], 7.0, 24.0),
 		PlaceInfo.create(&"negozio", Vector3(7.6, 0, 24.6), [&"spesa", &"bottega"], 7.5, 19.5),
 		PlaceInfo.create(&"chiesa", Vector3(-13.7, 0, -15.2)),
+		PlaceInfo.create(&"municipio", Vector3(-23.9, 0, 5.5)),
 		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3), [&"bagno"]),
 		PlaceInfo.create(&"prato_capre", Vector3(21.5, 0, -12.8)),
 		PlaceInfo.create(&"fermata", Vector3(2.6, 0, 37.2)),
@@ -32,6 +34,9 @@ static func village() -> Dictionary:
 	# chi abita con un altro (scheda 14): il suo letto in casa d'altri
 	list.append(PlaceInfo.create(&"letto_michele", Vector3(-13.1, 2.8, 9.4), [&"letto"], 0.0, 24.0, &"michele"))
 	list.append(PlaceInfo.create(&"letto_nino", Vector3(6.2, 2.9, 24.6), [&"letto"], 0.0, 24.0, &"nino"))
+	# la maestra: la sua casetta non si chiama come lei
+	list.append(PlaceInfo.create(&"casa_maestra", Vector3(7.5, 0, -28.0), [&"acqua", &"casa", &"bagno"], 0.0, 24.0, &"chiara"))
+	list.append(PlaceInfo.create(&"letto_chiara", Vector3(6.5, 2.6, -28.2), [&"letto"], 0.0, 24.0, &"chiara"))
 	var d := {}
 	for p in list:
 		d[p.id] = p
