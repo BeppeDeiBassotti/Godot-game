@@ -16,7 +16,8 @@ const LINES := {
 	&"intento_chiede": "<<Senta, se le|Senti, se ti>> capita tra le mani {oggetto}, a me servirebbe proprio.",
 	&"intento_invito": "Stasera verso le {ora} sono all'osteria. Se <<le|ti>> va, beviamo un bicchiere.",
 	&"intento_corte": "<<Senta|Senti>>… stasera verso le {ora} sono all'osteria. Mi farebbe piacere se <<venisse|venissi>>. Ecco, l'ho detto.",
-	&"invito_si": "Bene. L'aspetto.",
+	&"intento_gioca": "Dopo giochiamo? Io sono in piazza.",
+	&"invito_si": "Bene. <<L'aspetto|Ti aspetto>>.",
 	&"invito_no": "Sarà per un'altra volta.",
 	&"intento_ritrovo": "<<Lo sa|Lo sai>>? Stasera c'è la {cosa}, verso le {ora}. <<Venga anche lei|Vieni anche tu>>, c'è tutto il paese.",
 	&"intento_sospetto": "<<Glielo|Te lo>> dico in faccia: da quando è sparita {cosa} io penso a <<lei|te>>. Se <<c'entra|c'entri>>, lo vengo a sapere.",
@@ -60,6 +61,10 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 	var mind := s.mind
 	var held := mind.intentions.toward(AgentState.PLAYER_ID)
 	var why := mind.memory.find_by_key(held.reason) if held != null and held.reason != "" else null
+	if held != null and INVITES.has(held.kind) and Childhood.is_child(mind):
+		# un bambino non invita a bere un bicchiere: chiede di giocare, e finisce lì
+		SocialIntentions.done(mind, held.kind, AgentState.PLAYER_ID, ctx.day)
+		return _say(s, &"intento_gioca", ctx, rng)
 	if held != null and INVITES.has(held.kind):
 		var start := SocialIntentions.evening_slot(mind, null, ctx.total_hours())
 		if start >= 0.0:

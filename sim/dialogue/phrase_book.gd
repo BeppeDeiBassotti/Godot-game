@@ -18,6 +18,13 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 				candidates.append(line)
 	if candidates.is_empty():
 		return null
+	# Chi ha frasi sue per questa situazione dice quelle: le frasi comuni sono scritte per
+	# "un paesano qualunque" e in bocca a un bambino o al margaro stonano ("le gambe non
+	# sono più quelle di una volta", "mangerei la capra di Ottavio"). Restano le comuni
+	# legate a un ricordo preciso, che nessuna voce copre.
+	var own := candidates.filter(func(l: DialogueLine) -> bool: return l.npc_id != &"" or l.remembers_verb != &"")
+	if not own.is_empty():
+		candidates.assign(own)
 	var fresh := candidates.filter(func(l: DialogueLine) -> bool: return not mind.recent_lines.has(_key(l)))
 	if not fresh.is_empty():
 		candidates.assign(fresh)

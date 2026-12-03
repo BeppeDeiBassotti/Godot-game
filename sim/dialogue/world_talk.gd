@@ -16,6 +16,7 @@ const LINES := {
 	&"mondo_arma_addosso": "Vedo che gira con {arma}. Qui non usa.",
 	&"mondo_attrezzo": "<<Va|Vai>> a lavorare, con {arma}? Era ora che qualcuno lo facesse.",
 	&"mondo_impegno_ora": "Mi prende nel mezzo: {impegno}.",
+	&"mondo_impegno_ritardo": "A quest'ora dovrei già essere altrove: {impegno}. Sono in ritardo.",
 	&"mondo_impegno": "Ho poco tempo. Alle {ora} ho da fare: {impegno}.",
 	&"mondo_nebbia": "Che nebbia, oggi. Non si vede il campanile.",
 	&"mondo_sereno": "Bella giornata, almeno quello.",
@@ -198,13 +199,21 @@ static func _commitments(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext)
 	var now := ctx.total_hours()
 	var due := mind.agenda.due(now)
 	if not due.is_empty() and not _is_private(due):
-		out.append(TalkFact.make(&"impegno", 18.0 + 20.0 * float(due["importance"]), &"mondo_impegno_ora", "impegno|%s" % due["id"], {"impegno": String(due["label"]).to_lower()}))
+		# "mi prende nel mezzo" lo dice solo chi lo sta facendo davvero; chi è ancora
+		# altrove (Rosa a casa all'ora del servizio) dice che è in ritardo
+		var situation := &"mondo_impegno_ora" if _is_doing(mind, due) else &"mondo_impegno_ritardo"
+		out.append(TalkFact.make(&"impegno", 18.0 + 20.0 * float(due["importance"]), situation, "impegno|%s" % due["id"], {"impegno": String(due["label"]).to_lower()}))
 		return
 	for e in mind.agenda.entries:
 		var start := float(e["start"])
 		if e["outcome"] == "PENDING" and start > now and start - now <= SOON_HOURS and not _is_private(e):
 			out.append(TalkFact.make(&"impegno", 12.0 + 20.0 * float(e["importance"]), &"mondo_impegno", "impegno|%s" % e["id"], {"impegno": String(e["label"]).to_lower(), "ora": Agenda.clock(start)}))
 			return
+
+
+## Sta facendo adesso una delle azioni di quell'impegno, arrivato sul posto?
+static func _is_doing(mind: NpcMind, entry: Dictionary) -> bool:
+	return mind.current != null and ActionTalk.has_arrived(mind) and (entry.get("actions", []) as Array).has(String(mind.current.id))
 
 
 ## Impegni di cui non si parla: andare a letto, il bagno.
@@ -227,6 +236,8 @@ static func _bonds(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext, names
 		var who := MemoryText.name_of(id, names)
 		match Bonds.kind(mind, id):
 			Bonds.Kind.COUPLE:
+				if mind.family.get(id, &"") in Childhood.SPOUSES:
+					continue  # marito e moglie da una vita non sono una notizia da dare
 				out.append(TalkFact.make(&"legame", 15.0, &"mondo_legame_coppia", "coppia|%s|%d" % [id, slot], {"chi": who}))
 			Bonds.Kind.CRUSH:
 				if mind.regard_for(AgentState.PLAYER_ID) >= CONFIDES_FROM and not CharacterTraits.is_reserved(mind.personality) and not CharacterTraits.masks_feelings(mind.personality):

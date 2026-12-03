@@ -72,8 +72,8 @@ static func pressing(mind: NpcMind, now: float) -> Dictionary:
 ## congedo e chiude. Non interrompe una domanda aperta (sfida, promessa, invito).
 static func after_turn(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> void:
 	s.turns += 1
-	if s.over or not s.challenge.is_empty() or s.pending_ask != &"" or s.pending_invite >= 0.0:
-		return
+	if s.over or s.is_asked():
+		return  # ha appena fatto una domanda (il nome, un prezzo, un invito): aspetta la risposta
 	var why := reason(s, ctx)
 	if why.is_empty():
 		return

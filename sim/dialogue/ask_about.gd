@@ -12,11 +12,31 @@ const PLACES := {
 	&"piazzetta": ["La piazza", "in piazza"],
 	&"osteria": ["L'osteria", "all'osteria"],
 	&"chiesa": ["La chiesa", "in chiesa"],
+	&"negozio": ["Il negozio", "al negozio"],
+	&"municipio": ["Il municipio", "in municipio"],
 	&"miniera": ["La miniera", "su alla miniera"],
 	&"bosco": ["Il bosco", "nel bosco"],
 	&"cascina": ["La cascina", "alla cascina"],
 	&"pascolo": ["Il pascolo", "al pascolo"],
 	&"fermata": ["La fermata", "alla fermata"],
+}
+## Posti senza una riga nel menu ma dove qualcuno può essere ("Dove trovo Ottavio?").
+const ELSEWHERE := {
+	&"stalla": "alla stalla", &"prato_capre": "al prato delle capre", &"imbocco_miniera": "su alla miniera",
+	&"ambulatorio": "all'ambulatorio", &"caserma": "in caserma", &"baita_margaro": "su alla baita",
+}
+## Cos'è un posto, detto da chi non ha niente di suo da dirne: quello che sanno tutti.
+const ABOUT := {
+	&"piazzetta": "È il cuore del paese: la fontana, le panchine. Prima o poi ci passano tutti.",
+	&"osteria": "Si mangia e si beve. La sera ci si ritrova mezzo paese.",
+	&"chiesa": "La messa è al mattino, e la domenica ci va tutto il paese. La sera suona la campana.",
+	&"negozio": "Pane, latte e il resto della spesa. La domenica è chiuso.",
+	&"municipio": "Ci sono l'ufficio del sindaco e la scuola. La mattina si lavora, lì dentro.",
+	&"miniera": "È chiusa dal '74. Sta in cima ai tornanti, e non c'è niente da vedere.",
+	&"bosco": "Castagni in basso, larici più su. Di giorno ci si va volentieri. Di notte no.",
+	&"cascina": "Ci sono la stalla e le bestie: mucche e capre.",
+	&"pascolo": "Ci stanno le bestie quando è giornata. Erba, vento e campanacci.",
+	&"fermata": "Ci passa la corriera per il fondovalle. Quando passa.",
 }
 ## Domande che sopporta in una conversazione prima di averne abbastanza.
 const PATIENCE := 4
@@ -57,7 +77,9 @@ const LINES := {
 	&"chiedi_posto_paura": "{luogo}? Non ci vado volentieri, dopo quello che è successo.",
 	&"chiedi_posto_piace": "{luogo}? Ci sto bene. Ci andrei tutti i giorni.",
 	&"chiedi_posto_nonpiace": "{luogo}? Se posso, giro alla larga.",
-	&"chiedi_posto_chiuso": "{luogo}? A quest'ora è chiuso. Apre alle {apre}.",
+	&"chiedi_posto_chiuso": "{luogo}? A quest'ora <<trova|trovi>> chiuso. Si apre alle {apre}.",
+	&"chiedi_posto_lavoro": "{luogo}? Ci lavoro: lì faccio {mestiere}. Che c'è da sapere?",
+	&"chiedi_posto_cosa": "{luogo}? {cosa}",
 	&"chiedi_posto_vado": "{luogo}? Ci vado alle {ora}: {impegno}.",
 	&"chiedi_posto_chi": "{luogo}? Adesso ci <<trova|trovi>> {chi}.",
 	&"chiedi_posto_mio": "È casa mia. Che c'è da sapere?",
@@ -188,10 +210,11 @@ static func where(s: DialogueSession, person: StringName, ctx: WorldContext, rng
 	if s.mind.regard_for(person) < MindMemory.GRUDGE:
 		return _say(s, &"chiedi_dove_rancore", ctx, rng, values)
 	var info: PlaceInfo = ctx.places.get(there)
-	if info != null and info.owner_id == person:
+	# casa sua è anche quella dove abita con i suoi (Ines da Ernesto), e il suo letto
+	if info != null and (info.owner_id == person or ctx.lives_at(person, info)):
 		return _say(s, &"chiedi_dove_casa", ctx, rng, values)
-	if PLACES.has(there):
-		values["luogo"] = PLACES[there][1]
+	if PLACES.has(there) or ELSEWHERE.has(there):
+		values["luogo"] = PLACES[there][1] if PLACES.has(there) else ELSEWHERE[there]
 		return _say(s, &"chiedi_dove_posto", ctx, rng, values)
 	return _say(s, &"chiedi_dove_boh", ctx, rng, values)
 
@@ -257,6 +280,10 @@ static func place(s: DialogueSession, place_id: StringName, ctx: WorldContext, r
 	var info: PlaceInfo = ctx.places.get(place_id)
 	if place_id == mind.home_place or ctx.lives_at(mind.npc_id, info):
 		return _say(s, &"chiedi_posto_mio", ctx, rng, values)
+	if mind.workplaces.has(place_id):
+		# del posto dove lavora parla da chi ci lavora, non da uno che ne ha paura
+		values["mestiere"] = _job(String(mind.workplaces[place_id]))
+		return _say(s, &"chiedi_posto_lavoro", ctx, rng, values)
 	if MindMemory.dread(mind, place_id) >= DREADS:
 		return _say(s, &"chiedi_posto_paura", ctx, rng, values)
 	if info != null and not info.is_open(ctx.hour):
@@ -279,6 +306,9 @@ static func place(s: DialogueSession, place_id: StringName, ctx: WorldContext, r
 		return _say(s, &"chiedi_posto_nonpiace", ctx, rng, values)
 	if mind.personality.likes.has(place_id):
 		return _say(s, &"chiedi_posto_piace", ctx, rng, values)
+	if ABOUT.has(place_id):
+		values["cosa"] = ABOUT[place_id]
+		return _say(s, &"chiedi_posto_cosa", ctx, rng, values)
 	return _say(s, &"chiedi_posto_niente", ctx, rng, values)
 
 
@@ -347,6 +377,15 @@ static func _about_me(s: DialogueSession, m: Memory, rel: Relationship, ctx: Wor
 		return _say(s, &"chiedi_vero_ammette", ctx, rng)
 	s.lied()
 	return _say(s, &"chiedi_vero_nega", ctx, rng)
+
+
+## "ostessa" -> "l'ostessa", "maestra" -> "la maestra", "parroco" -> "il parroco".
+static func _job(title: String) -> String:
+	if title == "":
+		return "il mio mestiere"
+	if title.left(1) in ["a", "e", "i", "o", "u"]:
+		return "l'" + title
+	return ("la " if title.ends_with("a") else "il ") + title
 
 
 static func _capital(text: String) -> String:

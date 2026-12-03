@@ -28,7 +28,7 @@ reply = 2
 [sub_resource type="Resource" id="Resource_insulto"]
 script = ExtResource("1_choice")
 id = &"insulto"
-text = "<<Sa che lei mi sta|Sai che mi stai>> proprio antipatico?"
+text = "<<Sa che non la|Sai che non ti>> sopporto proprio?"
 reply_situation = &"offeso"
 affection_delta = -8.0
 trust_delta = -3.0
@@ -45,7 +45,7 @@ ends_dialogue = true
 [sub_resource type="Resource" id="Resource_lascia_stare"]
 script = ExtResource("1_choice")
 id = &"lascia_stare"
-text = "(Lascialo stare)"
+text = "(Lascia stare)"
 reply_situation = &"occupato"
 when = 1
 ends_dialogue = true
@@ -70,6 +70,7 @@ script = ExtResource("3_rumor")
 verb = &"reads_mail"
 object = &"posta"
 text = "Dicono che {persona} apra la posta degli altri."
+adults_only = true
 emotional_weight = -40.0
 true_for = Array[StringName]([&"rosa"])
 
@@ -78,6 +79,8 @@ script = ExtResource("3_rumor")
 verb = &"sells"
 object = &"osteria"
 text = "{persona} sta vendendo l'osteria di nascosto."
+adults_only = true
+only_for = Array[StringName]([&"rosa", &"gigi"])
 emotional_weight = -35.0
 true_for = Array[StringName]([&"rosa"])
 
@@ -93,7 +96,8 @@ true_for = Array[StringName]([&"ottavio"])
 script = ExtResource("3_rumor")
 verb = &"debts"
 object = &""
-text = "{persona} è pieno di debiti, <<sa|sai>>?"
+text = "{persona} è nei debiti fino al collo, <<sa|sai>>?"
+adults_only = true
 emotional_weight = -25.0
 
 [sub_resource type="Resource" id="Resource_voce6"]
@@ -101,6 +105,7 @@ script = ExtResource("3_rumor")
 verb = &"lied_about"
 object = &"miniera"
 text = "{persona} mente su quello che è successo in miniera."
+adults_only = true
 emotional_weight = -50.0
 true_for = Array[StringName]([&"ernesto"])
 
@@ -108,7 +113,8 @@ true_for = Array[StringName]([&"ernesto"])
 script = ExtResource("3_rumor")
 verb = &"fancies"
 object = &"tu"
-text = "{persona} ha un debole per lei. Si vede lontano un miglio."
+text = "{persona} ha un debole per <<lei|te>>. Si vede lontano un miglio."
+adults_only = true
 emotional_weight = 15.0
 
 [resource]

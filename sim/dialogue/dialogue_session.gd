@@ -52,6 +52,8 @@ var view: View = View.ROOT
 var pending_facts: Array[Memory] = []
 ## id -> nome da mostrare (gli altri abitanti; vedi MemoryText).
 var names: Dictionary = {}
+## id -> età (da ctx.ages): di un bambino certe cose non si dicono.
+var ages: Dictionary = {}
 ## Cosa ha imparato il giocatore in questa conversazione (per la UI).
 var learned: Array[StringName] = []
 ## Di chi ha sentito fare il nome per la prima volta in questa conversazione (per la UI).
@@ -115,6 +117,11 @@ var stock: Array[Inventory] = []
 var name_question: StringName = &""
 ## Il giocatore (soldi e tasche), da ctx.player.
 var player_agent: AgentState
+## Aperture che prendono il posto del saluto invece di aggiungersi.
+const COLD_OPENINGS: Array[StringName] = [&"intento_sfuriata", &"intento_sospetto"]
+## Battute di ripiego (situazioni di frasario facoltative, stesso id).
+const PRIVATE_LINE := "<<Abbia|Abbi>> pazienza: {sto}. Un momento e ci sono."
+const REPEATED_LINE := "<<Gliel'ho|Te l'ho>> già detto, e più di una volta. Non ho altro da aggiungere."
 var _just_lied := false
 var _ask_person: StringName = &""
 var _used: Array[StringName] = []
@@ -131,6 +138,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.names = p_names
 	s.topics = p_topics if p_topics != null else TopicBook.new()
 	s.knowledge = p_knowledge if p_knowledge != null else PlayerKnowledge.new()
+	s.ages = ctx.ages
 	s.askable_places = AskAbout.places(ctx)
 	s.here = ctx.player_place
 	RoleRules.update(p_mind, ctx)  # dove è adesso: al lavoro, a casa, fuori (le battute ne tengono conto)
@@ -147,7 +155,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	PlayerNames.notice(p_mind, ctx.total_hours())
 	var opening := PlayerTalk.open(p_mind, ctx, p_books, rng)
 	s.npc_line = opening[0]
-	s.busy = opening[1] == &"occupato"
+	s.busy = PlayerTalk.UNAVAILABLE.has(opening[1])
 	# chi sa come si chiama il giocatore lo saluta per nome (NameTalk)
 	if opening[1] == &"saluto":
 		var by_name := NameTalk.greet(s, ctx, rng)
@@ -156,14 +164,16 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.remember(&"talked_to", 0.0)
 	if not s.busy:
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
+		var high := ""
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
 		if armed != "":
 			s.npc_line = armed
 		else:
 			# ubriaco o fatto: lo si vede prima di tutto il resto (SubstanceSight, scheda 16)
-			var high := SubstanceSight.opening(s, ctx, rng)
+			high = SubstanceSight.opening(s, ctx, rng)
 			if high != "":
-				s.npc_line = "%s %s" % [s.npc_line, high]
+				# chi chiude il discorso per questo non fa prima il saluto di tutti i giorni
+				s.npc_line = high if s.over else "%s %s" % [s.npc_line, high]
 		# poi una cosa d'altri che ha addosso: finché non risponde non si parla d'altro
 		var asks := ChallengeTalk.opening(s, ctx, rng) if not s.over else ""
 		if asks != "":
@@ -183,10 +193,15 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 				var doubt := NameTalk.opening(s, ctx, rng)
 				if doubt != "":
 					s.npc_line = "%s %s" % [s.npc_line, doubt]
-			var in_mind := IntentTalk.opening(s, ctx, rng) if s.name_question == &"" else ""
-			if in_mind == "" and s.name_question == &"":
+			# ha appena commentato com'è conciato: per questa volta basta, niente inviti né meteo
+			var free := s.name_question == &"" and high == ""
+			var in_mind := IntentTalk.opening(s, ctx, rng) if free else ""
+			if in_mind == "" and free:
 				in_mind = WorldTalk.opening(s, ctx, rng)
-			if in_mind != "":
+			if in_mind != "" and COLD_OPENINGS.has(s.last_situation):
+				# una sfuriata non comincia con "Che bello vederti!": va dritto al punto
+				s.npc_line = in_mind
+			elif in_mind != "":
 				s.npc_line = "%s %s" % [s.npc_line, in_mind]
 	Acquaintance.listen(s, s.npc_line, ctx.total_hours())
 	ReactionRules.after(p_mind, AgentState.PLAYER_ID, before, ctx.total_hours())
@@ -310,6 +325,8 @@ func options() -> Array[DialogueOption]:
 			out.append(_back())
 		View.INVENT_WHAT:
 			for tpl in menu.invented_rumors:
+				if not tpl.fits(_invent_person, mind, ages):
+					continue  # di un bambino non si dice che è pieno di debiti
 				var o := DialogueOption.make(DialogueOption.Kind.INVENT, "«%s»" % tpl.text.format({"persona": MemoryText.name_of(_invent_person, names)}))
 				o.person = _invent_person
 				o.template = tpl
@@ -563,7 +580,11 @@ func choose(choice: DialogueChoice, ctx: WorldContext, rng: RandomNumberGenerato
 		DialogueChoice.Reply.VOCE:
 			text = _tell_rumor(ctx, rng)
 	if text == "" and choice.reply_situation == &"cosa_fai":
-		text = GoalTalk.what_doing(self, ctx, rng)
+		if ActionTalk.is_private(mind) and ActionTalk.has_arrived(mind):
+			# al bagno o a lavarsi non si fanno battute sul lavoro: lo dice con riguardo
+			text = say_or(&"cosa_fai_privato", ctx, rng, PRIVATE_LINE)
+		else:
+			text = GoalTalk.what_doing(self, ctx, rng)
 	if text == "":
 		text = PlayerTalk.say(books, choice.reply_situation, mind, ctx, rng)
 	if text == "":
@@ -627,14 +648,18 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 			text = say_or(&"basta", ctx, rng, "Basta. Ho detto basta.")
 			rel.adjust_lasting(INSIST_AFFECTION, -2.0)
 			over = true
+		elif stuck >= PATIENCE and known_level > 0:
+			# ha già risposto: non può dire "ho detto di no", dice che l'ha già detto
+			text = say_or(&"ripetuto", ctx, rng, REPEATED_LINE)
+			rel.adjust_lasting(INSIST_AFFECTION, 0.0)
 		elif stuck >= PATIENCE:
-			text = say_or(&"insistenza", ctx, rng, "Ancora? Gliel'ho detto: non insista.")
+			text = say_or(&"insistenza", ctx, rng, "Ancora? <<Gliel'ho|Te l'ho>> detto: non <<insista|insistere>>.")
 			rel.adjust_lasting(INSIST_AFFECTION, 0.0)
 		elif known_level == 0:
-			text = LineGrammar.render(t.refusal, mind, rng, LineGrammar.PLAYER, true) if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che la riguardano.")
+			text = LineGrammar.render(t.refusal, mind, rng, LineGrammar.PLAYER, true) if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che <<la|ti>> riguardano.")
 		else:
 			var said: String = t.lie if bool(st["lied"]) and known_level == 3 else t.answer(known_level)
-			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "Gliel'ho già detto."), LineGrammar.register(said, LineGrammar.uses_tu(mind))]
+			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "<<Gliel'ho|Te l'ho>> già detto."), LineGrammar.register(said, LineGrammar.uses_tu(mind))]
 	npc_line = PlayerTalk.fill(text, mind, ctx.hour)
 	return npc_line
 
@@ -655,9 +680,9 @@ func opinion_of(person: StringName, ctx: WorldContext, rng: RandomNumberGenerato
 	var name := MemoryText.name_of(person, names)
 	remember(&"asked_about", 0.0, person)
 	if person == mind.npc_id:
-		return say_or(&"opinione_se_stesso", ctx, rng, "Di me? Che vuole che pensi.")
+		return say_or(&"opinione_se_stesso", ctx, rng, "Di me? Che <<vuole|vuoi>> che pensi.")
 	if rapport() < -20.0:
-		return say_or(&"opinione_rifiuto", ctx, rng, "Non parlo degli altri con lei.", {"persona": name})
+		return say_or(&"opinione_rifiuto", ctx, rng, "Non parlo degli altri con <<lei|te>>.", {"persona": name})
 	var text := PlayerTalk.say(books, &"opinione", mind, ctx, rng, &"", {"persona": name}, person)
 	if text == "":
 		text = "%s? Mah." % name
@@ -693,10 +718,10 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		if m.is_true:
 			# Una verità su di lui: si chiede come fa il giocatore a saperla.
 			rel.add_suspicion(25.0)
-			return say_or(&"voce_vera_su_di_me", ctx, rng, "Chi... chi gliel'ha detto?")
+			return say_or(&"voce_vera_su_di_me", ctx, rng, "Chi... chi <<gliel'ha|te l'ha>> detto?")
 		RumorExchange.react_to_rumor_about_self(mind, heard)
 		rel.adjust_lasting(-5.0, -5.0)
-		return say_or(&"voce_falsa_su_di_me", ctx, rng, "Questa è una bugia, e lei lo sa.")
+		return say_or(&"voce_falsa_su_di_me", ctx, rng, "Questa è una bugia, e <<lei lo sa|tu lo sai>>.")
 	if mind.memory.knows(m.key()):
 		return say_or(&"voce_gia_nota", ctx, rng, "Lo so, lo so. Lo sanno tutti.", {"persona": name})
 	var believe := clampf(0.3 + mind.trust_for(AgentState.PLAYER_ID) / 100.0 + mind.personality.trust / 200.0 + mind.personality.curiosity / 400.0 - CharacterTraits.doubt(mind.personality), 0.1, 0.95)

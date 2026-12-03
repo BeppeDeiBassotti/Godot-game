@@ -40,6 +40,9 @@ const LINES := {
 	&"tra_impegno": "Scappo, che tra poco ho {impegno}.",
 	&"tra_tempo_nebbia": "Che nebbia oggi. Non si vede il campanile.",
 	&"tra_tempo_sereno": "Bella giornata, almeno quella.",
+	&"tra_tempo_velato": "Cielo coperto. Cambia il tempo.",
+	&"tra_sera": "Si è fatto buio presto, stasera.",
+	&"tra_notte": "Ancora in piedi, a quest'ora?",
 	&"tra_giu": "Lascia stare, oggi non è giornata.",
 	&"tra_congedo": "Ci vediamo.",
 	&"tra_nome_diverso": "{sentito}? Ma a me ha detto che si chiama {nome}!",
@@ -141,7 +144,18 @@ static func _small_talk(mind: NpcMind, ctx: WorldContext) -> StringName:
 		return &"tra_impegno"
 	if mind.satisfaction < 35.0:
 		return &"tra_giu"
-	return &"tra_tempo_nebbia" if Weather.for_day(ctx.day) == Weather.Kind.NEBBIOSO else &"tra_tempo_sereno"
+	# del cielo si parla finché si vede: col buio si parla dell'ora
+	var h := fposmod(ctx.hour, 24.0)
+	if h >= WorldTalk.NIGHT_FROM or h < WorldTalk.NIGHT_TO:
+		return &"tra_notte"
+	if h < 6.0 or h >= 20.0:
+		return &"tra_sera"
+	match Weather.for_day(ctx.day):
+		Weather.Kind.NEBBIOSO:
+			return &"tra_tempo_nebbia"
+		Weather.Kind.SERENO:
+			return &"tra_tempo_sereno"
+	return &"tra_tempo_velato"
 
 
 static func _small_values(mind: NpcMind, ctx: WorldContext) -> Dictionary:

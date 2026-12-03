@@ -16,6 +16,10 @@ const MEMORY_OF_LINES := 4
 const AFFECTION_COOLDOWN_HOURS := 1.0
 ## Sotto questa soddisfazione le chiacchiere non fanno crescere l'affetto.
 const MIN_MOOD_FOR_AFFECTION := 30.0
+## Quello che "dice" chi dorme.
+const SLEEPING := "Zzz..."
+## Situazioni in cui l'abitante non è disponibile a parlare.
+const UNAVAILABLE: Array[StringName] = [&"occupato", &"dorme"]
 
 
 ## La prima battuta dell'NPC. Restituisce [testo, situazione].
@@ -23,6 +27,10 @@ static func open(mind: NpcMind, ctx: WorldContext, books: Array[PhraseBook], rng
 	var now := ctx.total_hours()
 	var situation := &"chiacchiera"
 	var about_need: StringName = &""
+	if mind.is_asleep():
+		# chi dorme non dice "un attimo che servo": dorme (frasi sue in `dorme`, se ne ha)
+		var asleep := say(books, &"dorme", mind, ctx, rng)
+		return [asleep if asleep != "" else SLEEPING, &"dorme"]
 	if is_busy(mind):
 		situation = &"occupato"
 	elif mind.last_player_talk < 0.0 or now - mind.last_player_talk > GREET_AGAIN_AFTER_HOURS:
@@ -39,7 +47,7 @@ static func open(mind: NpcMind, ctx: WorldContext, books: Array[PhraseBook], rng
 		text = say(books, situation, mind, ctx, rng)
 	if text == "":
 		text = "..."
-	if situation != &"occupato":
+	if not UNAVAILABLE.has(situation):
 		mind.last_player_talk = now
 		gain_affection(mind, 1.0 if situation == &"chiacchiera" else 0.5, now)
 	return [text, situation]
@@ -50,9 +58,10 @@ static func respond(mind: NpcMind, ctx: WorldContext, books: Array[PhraseBook], 
 	return open(mind, ctx, books, rng)[0]
 
 
-## Un NPC che sta facendo un'azione non interrompibile (dormire) non parla.
+## Un NPC che sta facendo un'azione non interrompibile (dormire) non parla, e a messa
+## nemmeno (ActionTalk.HUSHED): risponde con la battuta `occupato` e basta.
 static func is_busy(mind: NpcMind) -> bool:
-	return mind.current != null and not mind.current.interruptible
+	return mind.current != null and (not mind.current.interruptible or ActionTalk.is_hushed(mind))
 
 
 ## Sceglie una frase della situazione, la ricorda tra le recenti e riempie i
@@ -84,12 +93,12 @@ static func gain_affection(mind: NpcMind, amount: float, now: float) -> bool:
 
 
 static func fill(text: String, mind: NpcMind, hour: float, extra: Dictionary = {}) -> String:
-	var doing := action_name(mind.current.display_name) if mind.current != null else ""
+	# cosa sta facendo, detto da lui in prima persona (ActionTalk)
 	var values := {
 		"saluto": mind.voice.greet(greeting_for_hour(hour)) if mind.voice != null else greeting_for_hour(hour),
 		"npc": mind.first_name(),
-		"azione": doing if doing != "" else "niente",
-		"sto": doing_clause(doing),
+		"azione": ActionTalk.name(mind),
+		"sto": ActionTalk.clause(mind),
 	}
 	values.merge(extra, true)
 	return LineGrammar.finish(text, values)
@@ -109,6 +118,8 @@ static func action_name(display_name: String) -> String:
 
 ## Gerundi che non seguono la regola.
 const IRREGULAR_GERUNDS := {"fare": "facendo", "far": "facendo", "bere": "bevendo", "dire": "dicendo"}
+## "Stare al banco" non diventa "sto stando al banco": "sono al banco".
+const BEING := ["stare", "starsene", "restare"]
 
 ## La frase "sto ..." per un'azione (segnaposto {sto}): "sto bevendo", "sto mangiando
 ## all'osteria", "mi sto lavando"; se il nome non è un verbo ("messa del mattino"),
@@ -117,6 +128,8 @@ static func doing_clause(action: String) -> String:
 	if action == "":
 		return "non sto facendo niente"
 	var first := action.get_slice(" ", 0)
+	if BEING.has(first.to_lower()):
+		return "sono" + action.substr(first.length())
 	var g := gerund(first)
 	if g == "":
 		return "ho da fare: " + action
@@ -145,10 +158,9 @@ static func gerund(verb: String) -> String:
 
 static func greeting_for_hour(hour: float) -> String:
 	var h := fposmod(hour, 24.0)
-	if h >= 5.0 and h < 13.0:
+	if h >= 4.0 and h < 13.0:
 		return "Buongiorno"
 	if h >= 13.0 and h < 17.0:
 		return "Buon pomeriggio"
-	if h >= 17.0 and h < 23.0:
-		return "Buonasera"
-	return "Buonanotte"
+	# di notte ci si saluta ancora con "buonasera": "buonanotte" è un congedo, non un saluto
+	return "Buonasera"
