@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **Le case sopra le botteghe sono complete**: la Pina, Nino e il sindaco Aldo si lavano al loro catino, vanno al loro gabinetto, la Pina cucina ai suoi fornelli e mangiano seduti al tavolo di casa. Prima lavabo, gabinetto, cucina e tavola di sopra erano del negozio e del municipio, e loro si lavavano in piedi in mezzo alla stanza e mangiavano per terra (PR #150).
+- **Controllo delle routine**: un nuovo controllo (`tests/soak/routine_abitanti.gd`) guarda per ogni abitante letto, catino, gabinetto, luoghi e postazioni delle attività, orari, chiavi delle porte di casa e del lavoro, e scrive la routine di tutti per la tabella Excel (PR #150).
+
 ### Revisione dopo la 0.7
 - **Fare la spesa non è più entrare in casa d'altri**: al banco del negozio aperto la Pina non ti tratta da intruso (la casa sua e di Nino è il piano di sopra). A negozio chiuso, chi è dentro è un intruso come prima (revisione 0.7).
 - **Salvataggi**: una cassa d'altri portata via resta "portata via" dopo F5/F9 (il suo posto si salva) e lanciarla da vicino non conta come averla rimessa; quello che tenevi afferrato non resta "in mano" dopo un caricamento; una serratura scassinata (bottega o casa) non si richiude da sola caricando; un abitante morto prima del caricamento non torna con la mente vecchia; la prudenza di una casa dopo un furto non si azzera con un salvataggio vecchio. La versione nel menu iniziale dice 0.7 (revisione 0.7).
@@ -27,7 +31,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **"???" sopra la testa di chi non conosci**: finché un abitante non si è presentato, il suo nome non compare da nessuna parte, nemmeno sopra la testa mentre fa le sue cose o nell'avviso "VISTO" (PR #145).
 
 ### Strumenti
-- **Nel salto di tempo non muore nessuno**: chi è a terra moribondo resta com'era, con le stesse ore per essere soccorso; nessuno perde salute per fame, sete, veleni o sostanze mentre il tempo passa da solo (PR #TODO).
+- **Nel salto di tempo non muore nessuno**: chi è a terra moribondo resta com'era, con le stesse ore per essere soccorso; nessuno perde salute per fame, sete, veleni o sostanze mentre il tempo passa da solo (PR #147).
 - **Far passare il tempo**: nel menu di pausa (Esc) scegli un'ora e "Fai passare il tempo". Il paese vive davvero le ore saltate: gli abitanti dormono, mangiano, rispettano gli impegni e chiacchierano fuori scena, e alla fine li ritrovi dove la loro giornata li ha portati (a letto alle 3, all'osteria la sera). Il tempo va solo avanti (le 7 quando sono le 15 vuol dire domani). I tuoi bisogni calano come se avessi aspettato, ma mai sotto 10; se salti dormendo sul materasso (Esc a letto) il sonno risale (PR #146).
 - **Velocità del gioco** x1, x2, x4, x8 nello stesso menu: corre tutto, anche i passi degli abitanti, così arrivano in tempo ai loro impegni (PR #146).
 
