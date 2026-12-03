@@ -227,13 +227,16 @@ static func _liking(mind: NpcMind, other: StringName) -> float:
 ## --- Ricordi che diventano abitudini e obiettivi (M3) -------------------------
 
 ## Quanto gli pesa tornare in `place` (0..1): i fatti brutti che ricorda di lì.
+## Casa sua e i posti dove lavora non li teme (l'ostessa all'osteria ci va comunque), e
+## le voci sentite dire non bastano: conta quello che ha visto o subito lì.
 static func dread(mind: NpcMind, place: StringName) -> float:
-	if place == &"" or place == mind.home_place:
+	if place == &"" or place == mind.home_place or mind.workplaces.has(place):
 		return 0.0
 	var total := 0.0
 	for m in mind.memory.memories:
-		if m.place == place and m.emotional_weight < 0.0 and JUDGED.has(m.verb) and m.subject != mind.npc_id:
-			total -= m.emotional_weight * m.salience * (HEARD if m.source == Memory.Source.HEARD else 1.0)
+		if m.place == place and m.emotional_weight < 0.0 and JUDGED.has(m.verb) and m.subject != mind.npc_id \
+				and m.source != Memory.Source.HEARD:
+			total -= m.emotional_weight * m.salience
 	return clampf(total / DREAD_FULL, 0.0, 1.0)
 
 
