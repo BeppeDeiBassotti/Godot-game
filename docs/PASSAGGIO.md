@@ -1,0 +1,371 @@
+# Pianvecchio: riepilogo completo per Claude Code
+
+Aggiornato al **3 dicembre 2026, sera**. `main` è alla PR **#158** (commit `f6e754f`), con **1001 test** unitari verdi. Nessuna PR e nessuna issue aperta in questo momento.
+
+Questo documento è il passaggio di consegne per chi riprende il lavoro (Claude Code o un'altra sessione). Riassume idea, personaggi, sistemi già fatti, cosa funziona e cosa no, le decisioni prese dall'utente e quello che resta da fare. I dettagli tecnici stanno nel repository: qui ci sono i rimandi giusti e soprattutto le cose che **non** stanno nel codice (decisioni, preferenze, regole di lavoro).
+
+---
+
+## 0. Istruzioni del Project (testuali)
+
+> Merge delle PR: l'utente autorizza in modo permanente a unire le PR in main quando è il momento giusto, cioè dopo la revisione del thread "Revisionare codice e architettura", con i test verdi e nell'ordine corretto, senza chiedere conferma.
+
+---
+
+## 1. Da leggere prima di toccare il codice
+
+| File | Perché |
+| --- | --- |
+| `CLAUDE.md` | Regole del repository: versione di Godot, comandi, cartelle, convenzioni, test, Git, stato attuale. **Vincolante.** |
+| `docs/ARCHITETTURA.md` | Dove va il codice nuovo: regole R1–R13 (citale per numero nelle revisioni), "una porta sola" per ogni cambiamento (R6), debiti tecnici aperti |
+| `docs/sistemi/*.md` | Una pagina per gruppo di sistemi già fatti (11 pagine): regole decise e dove sta il codice. **Chi cambia un sistema aggiorna la sua pagina nella stessa PR** |
+| `docs/schede/*.md` | Schede tecniche scritte prima del codice (1–16). Prossimo numero libero: **17** |
+| `docs/ROADMAP.md` | Versioni, ordine di unione, conflitti tra thread. **Attenzione: è ferma al 02/12 notte** (dice che 0.5, 0.6 e 0.7 sono "aperte": sono tutte in `main`). Va aggiornata |
+| `docs/GDD.md` | Game design (bozza 0.1). La fonte di verità è il documento online: https://claude.ai/artifact/TJkPVEDDWpwoU9k6aYdeP9 |
+| `docs/STILE.md`, `docs/MODELLI.md`, `docs/AUDIO.md` | Direzione artistica, modelli generati da codice, audio |
+| `CHANGELOG.md` | Una riga per novità, tutto sotto "In arrivo". Registro online per sistema: https://claude.ai/artifact/GVw2NydtohzizCYVFdWNHw |
+
+---
+
+## 2. L'idea
+
+**Pianvecchio** è un gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una frazione di montagna del nord Italia (circa 1.300 m, una valle laterale delle Alpi, una sola strada a tornanti). Un tempo ci vivevano duecento persone; all'inizio del progetto cinque, oggi quattordici.
+
+Frase di sintesi del GDD: *"Un paese di cinque persone, un segreto per ciascuno, e tutti si ricordano di te."*
+
+**Obiettivo vero del progetto** (decisione dell'utente, 30/11/2026): **la vita e l'intelligenza degli NPC sono LO scopo principale; tutto il resto è contorno.** Pochi abitanti simulati in profondità: bisogni, Utility AI, agenda, obiettivi, ricordi, opinioni, relazioni, voci che girano e si deformano, segreti, eventi di un regista.
+
+Pilastri (dal GDD):
+1. **Pochi NPC, profondissimi.** Ogni sistema si giudica da quanto rende credibile un singolo abitante.
+2. **Il paese parla.** Ogni azione diventa un fatto, ogni fatto una voce. L'informazione è la vera risorsa.
+3. **Il mondo non aspetta.** Tempo reale, routine, eventi che succedono anche senza il giocatore.
+4. **Mistero e assurdo, senza spiegare tutto.** Le cose strane sono normali per chi ci vive.
+5. **Tre modi di stare al mondo.** Osservatore, membro della comunità o forza destabilizzante: non si scelgono, emergono dalle azioni.
+
+Tono: misterioso, assurdo, sandbox sociale (Twin Peaks, Kentucky Route Zero, Untitled Goose Game, Dwarf Fortress in miniatura). Visivamente: valle alpina fredda e quieta, palette fredde, poligoni pieni senza texture, il caldo è raro e significa qualcosa.
+
+**Il giocatore** arriva come **forestiero**: non conosce nessuno, e ogni primo incontro è una presentazione. Sceglie il nome che vuole dire a ognuno (anche nomi diversi, e il paese se ne accorge). Lo scopo di base deciso dall'utente è **sistemare la casa ereditata da una vecchia zia** (con l'aiuto e i materiali degli abitanti), ma l'utente ha chiesto di **non sviluppare per ora la storia della zia**. La casa del giocatore c'è (`casa_giocatore`: materasso lercio, rubinetto arrugginito, secchio).
+
+**Tempo**: 2,5 minuti reali = 1 ora di gioco (`GameTime.REAL_SECONDS_PER_GAME_HOUR`), una giornata dura circa un'ora reale. Il giorno 1 è lunedì 1° ottobre, anno di 360 giorni. Si può far passare il tempo e accelerare (x1–x8) dal menu di pausa.
+
+---
+
+## 3. Il paese e i luoghi
+
+Generato da codice (`tools/modelli/genera_paese.py` → `world/paese.tscn`; valle da `tools/modelli/valle.py` → `data/terreno/valle.json`). Tutti gli edifici sono **visitabili dentro** (insistenza dell'utente), ognuno con **1–2 ingressi alternativi** (cantina, scala esterna, finestra).
+
+- **Piazza** con fontana, lampioni, panchine, mobili spostabili.
+- **Osteria "Al Cervo"** (Rosa e Gigi), **negozio** alimentari (Pina), **municipio** con la **scuoletta** (sindaco e maestra), **caserma** con la **cella** (appuntato), **ambulatorio** con la casa del medico, **casa della maestra**.
+- Case di Ernesto (con cantina nel sottoscala e botola sigillata), Rosa, Don Livio, Giulia, Ottavio (con stalla), casa del giocatore.
+- **Chiesetta** con campanile (la campana a volte suona da sola di notte).
+- **Cascina** con pascoli, mucche e capre; **prato delle capre** di Ottavio.
+- **Baita del margaro** fuori paese, verso l'alpeggio, con le piante di canapa di Tóni.
+- **Miniera** in cima ai tornanti del sentiero nord (con il banco del fabbro).
+- **Fermata della corriera**; **armeria** abbandonata con armi gratis (resta così per sempre, decisione dell'utente).
+- **Bosco** a zone per quota e distanza dal torrente: in basso betulle, faggi, castagni; in alto abeti rossi e bianchi, larici. Più cespugli.
+- **Zona degli zombie** nel bosco a nord-ovest, oltre il cartello "NON PROSEGUIRE".
+- Di notte, nel bosco fitto lontano dal paese: **il Lungo** (vedi sotto).
+
+Riferimenti fotografici per il futuro rifacimento della mappa: `/mnt/project-files/riferimenti/mappa/` (`chiesa.png`: facciata barocca crema/gialla, lesene, rosone blu, orologio nel timpano, zoccolo in pietra; `municipio.png`: villa alpina con cantonali in pietra, portico ad archi con balcone della bandiera, tetti rossi e gronde in legno intagliato). Borgate reali suggerite: Chiappera, Chianale, Paraloup, Marmora (CN).
+
+---
+
+## 4. Personaggi e famiglie
+
+Quattordici abitanti, ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/build_voices.gd`, argomenti in `data/dialogue/argomenti/<id>.tres`.
+
+### Famiglia Bonfanti (casa di Ernesto)
+- **Ernesto Bonfanti**, 74, ex minatore. Burbero, leale, orgoglioso, riservato, **geloso**. Barbone bianco. Orto, intaglio sul ceppo, legna, osteria la sera. Grappa clandestina nel baule (il martedì e il sabato sera se ne beve una, ogni tanto esagera). Parla "Cerea", "neh", "boja"; dà del Lei, poi del tu da intesa 60. Ha un maiale da tartufi.
+- **Ines**, 33, sua moglie. Cucina, rammenda in piazzetta, va a messa. Finisce le frasi del marito, "Madonna santa".
+- **Michele** ("Michelino"), 11, loro figlio. Silenzioso e schivo, "Mh.", "No.". Scuola, poi bosco e torrente. **Di notte gira per il bosco, e il perché non si sa e non si saprà mai** (decisione dell'utente). I genitori lo sanno, ma se gli chiedi sviano e fanno finta che sia un bambino normale; il paese preferisce non parlarne.
+
+### Famiglia dell'osteria (casa di Rosa)
+- **Rosa Pedrazzini**, 58, ostessa. Calorosa, pettegola, calcolatrice: l'**hub delle voci**. "Tesoro", dà del tu subito.
+- **Gigi**, 63, suo marito, dietro il banco. Barzellette che non fanno ridere, la storia della trota. **È il padre segreto di Nino**: Rosa non lo sa, la Pina sì. Ha la chiave dell'osteria.
+
+### Il negozio (sopra il negozio)
+- **La Pina** (Giuseppina Rinaldi), 44, bottegaia. Conta a voce alta, diminutivi, sa cosa ha comprato ognuno; dà del Lei. Ha il quaderno dei debiti (solo in bozza).
+- **Nino**, 9, suo figlio. Allegro, chiede "perché?", ripete le voci dei grandi senza capirle. Non sa chi è suo padre.
+- **Bruno**, marito della Pina, autista della corriera: **esiste solo nel design, non va aggiunto per ora**. Se la Pina muore, il negozio resta chiuso finché Bruno non esiste.
+
+### Gli altri
+- **Don Livio Ferrari**, 66, parroco. Gentile, ansioso, ambiguo; "ehm", "cioè", latino; dà sempre del Lei ("figliolo"). Messa, visite, campana.
+- **Giulia Moretti**, 31, tornata da Milano. Brillante, inquieta, idealista; "tipo", "cioè". Lavora al portatile in piazza (unico segnale), fotografa i larici, fuma sigarette. Molto morale (si offende se le offri droga).
+- **Ottavio Zanetti**, 45, pastore. Taciturno, stralunato, generoso; "'Giorno". Parla con la capra **Ginevra** (che "gli dice delle cose"), ha un cane. Fuma la pipa col trinciato.
+- **Cav. Aldo Ferraris**, 64, sindaco (sopra il municipio). Burocratese, "primo, secondo, terzo", fascia tricolore in tasca. Riceve le denunce dei morti se l'appuntato non c'è.
+- **Chiara Rovere**, 33, la maestra (single, carina). Corregge l'italiano di tutti, cita i poeti, insegna a Michele e Nino la mattina.
+- **Dott. Ettore Benvenuti**, 56, medico (sopra l'ambulatorio). Latinorum, prognosi cupe, ipocondriaco. Ambulatorio martedì e venerdì mattina, visite a casa; cura il giocatore sul lettino (15 €); è il primo a soccorrere un moribondo.
+- **Tóni Gallo**, 70, margaro (baita fuori paese). Proverbi, dialetto, grugniti; parla più alla capra **Bianchina** (che lo segue ovunque, anche all'osteria, e lo aspetta fuori dalle case private). Munge, fa la toma, va all'alpeggio. **Fuma molta canapa** (canne all'alpeggio, pipa con le cime la sera, coltiva le piante alla "canapaia"). Rivale di pascolo di Ottavio, vecchio amico di poche parole di Ernesto.
+- **App. Salvatore Cuccurullo**, 31, carabiniere napoletano (sopra la caserma). Parla come un verbale ("si dà atto che", "favorisca i documenti"), ha sempre freddo, telefona a mammà. Fuma e, di nascosto, **si fa la cocaina** dell'armadio dei reperti. Arresta chi fa del male a bambini o adulti.
+
+### In arrivo (ultimo abitante della 0.7)
+- **Dario detto "Scheggia"** (nome proposto, l'utente ha detto sì alle domande ma non ha confermato esplicitamente il nome): il **tossico** che vive per strada (panchina della fermata o tettoia della chiesa), metanfetamina e tutto il resto, parla male e strambo, chiama tutti "capo", vende droga al giocatore, ruba per dispetto. Don Livio prova a salvarlo, l'appuntato lo tiene d'occhio. Piano: `docs/schede/16_sostanze.md`, sezione 3.
+
+### Rapporti di partenza notevoli
+Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figli hanno il legame di famiglia. La maestra piace all'appuntato e al medico (lei non se ne accorge). Nino segue Michele, Michele lo scansa. Il sindaco e l'appuntato si danno del Lei e si sopportano. Il medico e Don Livio discutono di anima e corpo alle carte del giovedì. Ernesto e Giulia partono freddi; Ottavio stima molto Ernesto.
+
+### La storia della miniera e i segreti: NON DECISI
+Nei file c'è una **bozza** (incidente del 17 ottobre 1974 nella galleria "Santa Barbara", Pietro Moretti mai ritrovato; Ernesto caposquadra che ha coperto la verità; Rosa che apre la posta e vende l'osteria a una società; Giulia nipote di Pietro che indaga; Don Livio che non crede più; Ottavio con la lampada col nome inciso). **All'utente la bozza "non piace granché"**: ha chiesto tre proposte e segreti **non tutti legati alla miniera**. Proposte fatte, nessuna scelta: miniera A (oro inesistente, truffa di paese, finto crollo), B (breccia nel '74 in una grotta murata con lago ed eco ritardata), C (ancora lavorata di notte, cristalli contrabbandati in Svizzera; consigliata); segreti slegati: il marito di Rosa scappato con i soldi della cooperativa (ora superato: Gigi esiste), Don Livio gemello che ha preso il posto del vero prete nel '98, Giulia che scrive un giallo sul paese con i nomi veri, Ginevra che in realtà è la quarta capra. Anche i segreti dei nove nuovi (scheda 14) sono bozze. **Non scrivere lore nuova senza la scelta dell'utente**: le leve sui segreti (ricatto, confessione, "L'offerta") aspettano lei.
+
+---
+
+## 5. Comandi del giocatore
+
+WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** chiavi, scasso, forzare. **B** bussare. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (compatta, completa, nascosta), **Esc** pausa.
+
+---
+
+## 6. Versioni uscite
+
+| Versione | Nome | Cosa porta |
+| --- | --- | --- |
+| 0.1 | Il paese vive | Cinque abitanti con routine, obiettivi, ricordi, intenzioni, regista |
+| 0.2 | Parole | Dialoghi col mondo vivo, voci, taccuino, frasi scritte |
+| 0.3 | Ferro e polvere | Armi, armeria, parata, morte con soccorso, zombie (+ fix 0.3, #106) |
+| 0.4 | Bisogni | Fame, sete, sonno, igiene, bagno per il giocatore; gabinetti per tutti (#116, #121) |
+| 0.5 | Economia | Euro, prezzi, comprare/vendere/contrattare/barattare, mestieri e paghe (#108, #120) |
+| 0.6 | Salvataggi | F5/F9, automatico ogni 6 ore, menu iniziale (#110) |
+| Revisione completa | | #123–#127 dopo la 0.6 |
+| **0.7** | Nuovi abitanti | **Quasi finita**: N1–N8 in `main` (#128–#158). Mancano le ordinanze del sindaco e il tossico |
+
+Fuori numerazione, entrati tra la 0.6 e la 0.7: il Lungo (#140), sostanze (#139), afferrare e lanciare (#143), uccelli e carezze (#137), nomi scelti dal giocatore (#135), botteghe con padrone (#138), salto di tempo e velocità (#146, #147), reazioni proporzionate (#155), coerenza dei dialoghi (#152, #154, #157).
+
+---
+
+## 7. Meccaniche già fatte (per sistema)
+
+Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
+
+### Vita quotidiana (`vita_quotidiana.md`)
+- **Bisogni** 0..100: fame, sete, energia, igiene, bagno, socialità, divertimento, scopo (+ sicurezza, curiosità dove servono). **Soddisfazione** = media lenta pesata, fa da umore generale. Gli NPC non muoiono di fame (salute minima 15), il giocatore sì.
+- **Utility AI**: `NpcAction` generiche guidate dai dati (`target_place`, `satisfies`, `considerations`, `routine_bonus`), `NpcMind.choose_action()`.
+- **Acqua**: la fonte più vicina, prima quella di casa; fontana pubblica; acqua gratis all'osteria.
+- **Case e famiglie**: `Household` con più membri, dispensa comune, luce accesa finché qualcuno è sveglio, porta chiusa da chi va a letto per ultimo; chiavi per abitudine.
+- **Posti a sedere e postazioni** (`Seat`, `NpcAction.station`): orto, banco d'intaglio, tavolo delle carte, mungitura, cucina, lettino, lavagna, ecc., ognuna con la sua animazione e il suo oggetto di scena.
+- **Hobby** scelti dal carattere (`data/hobbies/catalogo.tres`).
+- **Bisogni del giocatore** visibili (`NeedsHud`), mobili d'uso (`world/mobile_uso.gd`) che applicano la stessa `NpcAction` degli abitanti (regola R3). Il cibo ridà salute.
+
+### Agenda e obiettivi (`agenda_e_obiettivi.md`)
+- **Agenda**: impegni fissi morbidi con orario, tolleranza ed esito; saltarne uno pesa sull'umore. Carte all'osteria il giovedì alle 21, messa la domenica, scuola la mattina, giornate tipo per ognuno. Un sistema che vuole far fare qualcosa a un NPC **aggiunge una voce d'agenda**, non forza `mind.current`.
+- **Obiettivi a più passi** (O1–O4): la legna per l'inverno di Ernesto, la cena del sabato di Rosa, obiettivi che nascono da soli (Don Livio visita chi sta male, Giulia fotografa i larici, Ottavio si rimette in pari), scopo di vita di ognuno, favori chiesti dal giocatore che diventano obiettivi dell'NPC, riservatezza sui fallimenti.
+
+### Rapporti (`rapporti.md`)
+- **Ricordi** (`Memory`, `MemoryStore`) con fonte, affidabilità, peso emotivo, salienza che decade. **Stima** = affetto + giudizio fresco dai ricordi (`mind.regard_for(id)`), residuo quando un ricordo forte si dimentica, perdono secondo il carattere.
+- **Intenzioni sociali** (I1–I5): fare pace, scusarsi, sparlare, invitare a bere, aiutare, difendere gli amici; con il giocatore: ti dicono per primi cosa avevano in mente, ti chiedono una mano, ricordano le promesse, ti vengono incontro.
+- **Legami** (`Bonds`): amicizie, cotte, coppie, gelosie (vere tra sposati, secondo il carattere), rotture; nascono da chiacchiere, serate, caso e voci. Cotte anche per il giocatore (niente coppia col giocatore).
+- **Carattere** (scheda 10): tratti, valori, gusti che pesano su perdono, favori, aiuto, chiacchiere, voci, attività; il carattere cambia piano (`CharacterDrift`).
+- **Facce e reazioni**: viso che segue umore e carattere, sguardi, nuvoletta di reazione per tre secondi dopo ogni interazione; chi mente mostra la reazione finta ma la faccia lo tradisce per un attimo.
+
+### Il regista (`regista.md`)
+- **Polso del paese** (`VillagePulse`: tensione, coesione, umore; stati piatto, vivo, teso) e `DirectorLogic` che sceglie al massimo un evento all'ora con un motivo vero.
+- **Storylet** dichiarativi (`tools/build_storylets.gd` → `data/storylets/`): la campana di notte, la lite in piazza, il giro offerto, la buona parola, la castagnata del sabato d'autunno, Ginevra che sparisce per un giorno, uno zombie che scende in paese. Ruoli solo per adulti.
+- **Animali con un nome** (`AnimalRegistry`), Bianchina che segue Tóni.
+
+### Movimento e corpo (`movimento_e_corpo.md`)
+- Navmesh cotta all'avvio, scale con `NavigationLink3D`, porte che si aprono al passaggio, aggiramento tra personaggi, punti personali nei luoghi, rimedi a gradi quando uno è bloccato (`StuckTracker`) fino alla richiesta d'aiuto.
+- **Corpo condiviso** giocatore/NPC (`Character`), omino low-poly animato con decine di animazioni (elenco in `tools/build_character_model.gd`, galleria F6), oggetti di scena per attività, bambini più piccoli, barbe.
+
+### Dialoghi (`dialoghi.md`, il sistema più grande)
+- **Finestra di dialogo** compatta, argomenti con tre livelli di sincerità secondo l'intesa, seguiti, sblocchi da conoscenze e oggetti, bugie smascherabili, sospetto, opinioni, voci raccontate e inventate.
+- **Voci per abitante** (`LineGrammar` + `VoiceProfile`): caricaturali, ognuno con i suoi tic, Lei/tu coerente, saluti secondo l'ora, battute secondo il ruolo e il luogo (`RoleRules`: lavoro, casa, ospite, fuori).
+- **Il mondo nelle battute** (`WorldTalk`): eventi, impegni, ricordi su di te, meteo, notte, armi addosso.
+- **Sfida per le cose d'altri** (anche tra abitanti), **Spiegarsi** (`ExplainTalk`), **Chiedi di…**, **Mostra…** (solo oggetti speciali), **tono**, **fine naturale**, **battute al passaggio**, **chiacchiere tra abitanti** che si leggono sopra le teste e si origliano.
+- **Risposte scritte senza LLM**: parole chiave + **mini-modello offline** (classificatore lineare in GDScript, addestrato con `tools/frasi/`); decide sempre la simulazione (`ClaimJudge`). Il campo T compare **solo** alle domande precise (sfida, invito o richiesta sì/no, il nome). Minacce, accuse, calma e corteggiamento sono righe dei menu ("Cambia registro…"). Parolacce e insulti pesanti.
+- **Conoscenze**: si chiede solo di chi si è conosciuto o sentito nominare; "???" sopra chi non conosci.
+- **Nome del giocatore** scelto a ogni presentazione; chi scopre due nomi se ne ricorda e lo dice in giro.
+- **Taccuino** (J): voci, persone, indizi, promesse, bugie.
+- **Coerenza** con quello che succede: chi dorme dorme, a messa si sussurra, attività dette in prima persona, domande sull'attività in corso, domande già fatte in grigio, voci che non tornano indietro al giocatore come conferma.
+- Babbling vocale (sillabe, bus "Voci").
+
+### Percezione e proprietà (`percezione_e_proprieta.md`)
+- **Vista** (cono, luce, muri) e **udito** (passi), indicatore visto/nascosto, "sa che sei in casa". "In casa" vuol dire tra i muri (`BuildingZones`), non sotto la gronda.
+- **Borseggio** da accovacciati, **furti in casa** notati anche dopo, **case in guardia** dopo un furto, **bussare** e farsi far entrare, **intrusi**, **cortile** (restarci a lungo fa chiedere e poi mandare via).
+- **Reazioni proporzionate** (`Offense.GRADES`): stramberia, bravata, furto, violenza, fatto grave. Etichette: "tipo strambo", teppista, ladro, molestatore. Chi ti vede con la roba d'altri lo dice nel modo giusto; chi è arrabbiato **convince chi ha vicino** secondo la stima; solo i fatti gravi tolgono la parola (aggressivi, terrorizzati o in fuga, secondo il carattere).
+- **Botteghe** aperte solo con il padrone al banco.
+
+### Oggetti ed economia (`oggetti_ed_economia.md`)
+- Inventario a caselle e peso, mani principale e secondaria, zaino, barra rapida, ispezione 3D. Oggetti come istanze uniche con padrone e storia, mossi solo da `Inventory.transfer()`.
+- **Tre tipi di oggetti**: unici (padrone evidente), anonimi (patata, munizioni), riconoscibili (dipende da quanto il padrone ci tiene).
+- **Afferrare** (E tenuto) e **lanciare**, **ingombranti** (sedie, casse, damigiane) solo spostabili; portare via roba d'altri diventa furto solo se non la rimetti a posto entro un'ora.
+- **Chiavi** in due copie per casa, porte e contenitori chiusi, scasso e forzatura rumorosi.
+- **Economia**: euro interi in `AgentState.money` (`Money.pay()` unica porta), listino `data/economia/prezzi.tres`, stima del valore secondo bisogni, obiettivi, carattere e rapporti; comprare, vendere, contrattare, barattare (righe nei menu); osteria e spesa costano, mestieri e lavoretti rendono, paghe alzate; ognuno compra solo quello che gli serve.
+
+### Combattimento (`combattimento.md`)
+- Rissa a pugni, zone del corpo, **a terra** invece che morti con i pugni; dieci armi (lame, pistola, fucili, AK, cecchino, razzo, granate) con mira, raffica, cannocchiale, esplosioni, particelle a pixel; spari sentiti dal paese; **parata e fiato**.
+- **Morte permanente con soccorso**: moribondo per qualche ora, si salva se soccorso; arma da fuoco alla testa uccide subito. Lutto, piani cancellati. Abitanti che tirano fuori la loro arma bianca (Ernesto accetta, Ottavio coltello).
+- **Bambini non feribili**: il colpo si vede, il bambino scappa dal genitore, il paese lo sa come aggressione grave.
+- **Un morto in paese**: chi lo trova grida e corre ad avvertire l'autorità (appuntato, o il sindaco se l'appuntato non c'è), facendo il nome del colpevole se l'ha visto.
+- **Zombie** nella zona lontana, duri contro le armi da fuoco; ogni tanto uno scende in paese di notte (porte chiuse, fughe, chiacchiere).
+- **Il Lungo**: creatura horror originale (quasi tre metri, teschio da cervo, pelle non sua sulle spalle, occhi chiari), di notte nel bosco fitto ti segue, ricompare alle spalle, sparisce se lo fissi, imita le voci di chi conosci, una notte si fa trovare davanti e strilla. Non attacca. Gli abitanti ti avvertono e ti leggono in faccia se l'hai visto.
+
+### Legge (`legge.md`, scheda 15)
+- L'appuntato sa solo quello che sa la sua mente (visto o sentito con affidabilità ≥ 0,55; i sospetti non contano; la legittima difesa non si punisce).
+- Multe per bravate (10 €), furti (25 €), bestie ferite o uccise (40/80 €); **cella** per chi fa del male a una persona (3–72 ore, doppio se la vittima è un bambino, niente cauzione per i casi gravissimi).
+- Inseguimento (ti trova solo se ti vede), cauzione 15 €/ora, evasione con lo scasso (è un reato), far uscire un altro.
+
+### Sostanze (scheda 16)
+- **Grappa** (oltre una soglia la visuale si rovescia), vino, **sigarette**, **pipa e trinciato**, **canapa** (velocità ×0,5 e schermo verde), **cocaina** (×2), **metanfetamina** (×3, perde salute, parole storpiate). Chi ti vede ubriaco o fatto se ne accorge.
+- **Dipendenza**, voglia e astinenza; **"Offri…"** nel dialogo (offrire droga costa stima ai morali); abitanti che esagerano. Abitudini di Ernesto, Ottavio, Giulia, Tóni, appuntato.
+
+### Natura e animali (`animali.md`)
+- 26 funghi piemontesi + castagne, mirtilli, fragoline, fiori d'alta quota, che nascono per mese, quota, albero ospite, torrente, pascolo; nome "Nome scientifico - nome comune"; porcino nero rarissimo; tartufo solo col maiale di Ernesto. Effetti se mangiati (avvelenamenti).
+- Animali con cervello semplice (gatto, cane, maiale, mucche, capre, cinghiali, lepri), **carezze**, **uccelli** che cantano dagli alberi veri e si alzano quando ti avvicini.
+
+### Mondo, interfaccia, strumenti
+- Giorno/notte, meteo deterministico (sereno, nebbia, notti blu), lampioni, vetri accesi di notte, porte e stufe con stato salvato.
+- HUD (barra rapida, salute, fiato, avvisi, ora), bisogni, mirino che si apre con la dispersione, taccuino, inventario, menu di pausa, impostazioni F10, **F3 debug** (strumento di design: ogni sistema nuovo ci si fa vedere).
+- **Salvataggio**: `SaveSystem` con sezioni registrate (`orologio` 10, `lungo` 22, `mondo` 20, `agenti` 30, `contenitori` 40, `mobili` 45, `menti` 50, `legge` 55, `regista` 60, `corpi` 90, `oggetti_a_terra` 95); casella manuale + automatica ogni 6 ore; un salvataggio della 0.6 si carica nella 0.7.
+- **Audio** cartoon: CC0 registrati (`tools/audio/importa_cc0.py`) + generati (`genera_suoni.py`).
+- **Modelli** tutti generati da Python (`tools/modelli/`, un'unica `palette.png`).
+
+---
+
+## 8. Cosa funziona e cosa no
+
+### Funziona (verificato)
+- **1001 test unitari** verdi su `main` (#158). In CI con Godot 4.7.2: test, controllo di avvio (tratta gli avvisi GDScript come errori), prova lunga di movimento, giro del giocatore, prova di salvataggio, reazioni umane, case dalla posizione, zone raggiungibili (47 posti), legge in paese.
+- Ultimo "mega controllo" notturno su `main` `7ede8c7` (notte del 3/12, dopo #146–#157): tutto pulito, prova di 72 ore compresa (solo Tóni ha saltato una "toma alla Pina" ed Ettore una passeggiata).
+- Prestazioni: 0,24 ms per tick con 14 menti, tick più lungo 6,7 ms (soglia dello scatto 8 ms).
+- Salvataggi vecchi: la 0.6 si carica nella 0.7 (matrimoni, rapporti con i nuovi, id degli oggetti rinumerati).
+
+### Non funziona o manca (dai documenti, dalle revisioni e dal codice)
+**Debito tecnico aperto in `docs/ARCHITETTURA.md`** (D1–D10 e D11, D12, S-b, S-d sono tutti chiusi):
+- **S-a**: gli oggetti per terra esistono solo come nodi `Pickup`; il salvataggio li raccoglie dalla scena ma la simulazione non sa dove sono. Serve `WorldState.world_items` prima di NPC che cercano oggetti.
+
+**Note aperte delle revisioni** (da verificare, non bloccanti):
+- Edifici `pubblico` (municipio, caserma, ambulatorio): entrarci alle 3 di notte non conta come intrusione; andrebbero gli orari di apertura come per le botteghe (`perception_rules.gd`).
+- Piccole della legge: `legge_rilascio` e `legge_evaso` si sentono anche se l'appuntato dorme di sopra; la cauzione mostra due avvisi; un NPC arrestato da seduto tiene il posto prenotato; `confront()` non ricontrolla che il colpevole sia vivo.
+- `test_village_social.gd` è fragile rispetto al seme casuale (spostato al seme 4); il ritmo del regista con 14 abitanti a volte supera "un evento ogni due o tre giorni".
+- `NpcMind.choose_action` rifà a mano il controllo della porta chiusa che c'è già in `_is_shut_out_for()`.
+- Punti deboli delle prove lunghe: il letto di Giulia (8.1, -12.5), Don Livio verso `casa_giulia` a 48 h; 5 giocatori di carte per 4 postazioni il giovedì; Ernesto e Ines condividono il catino alle 6:45.
+- `FeelParams` in `sim/` fa I/O con `ConfigFile`; `told_off` può far nascere faide (attesa 5 giorni).
+- La sonda del giocatore non prova mai le righe `GIVE_ITEM`, `COLLECT_FAVOUR`, `PROMISE_YES/NO`.
+- `character.gd` è oltre 500 righe (delegatori di parata e fiato da spostare in un aiutante).
+- `docs/ROADMAP.md` non è aggiornata dopo la 0.4.
+
+**Sistemi rimasti a metà (stub o TODO nel codice):**
+- **Deformazione delle voci**: oggi le voci si esagerano soltanto; non cambiano ancora luogo, oggetto o colpevole (`sim/memory.gd`). Protezione dei propri segreti nelle chiacchiere (`rumor_exchange.gd`).
+- **Segreti dinamici**: l'esposizione di un segreto non alza ancora il bisogno di sicurezza (`sim/secret.gd`). Compressione dei ricordi solo stub.
+- **Percezione**: gli NPC non percepiscono altri NPC, oggetti e corpi in generale (solo il giocatore, più i casi speciali: furti, morti); `perception.saw/heard` non va ancora in `RumorBus`.
+- **Allerta e stanze** (scheda 1): niente `Alertness`, niente stanze con livelli di accesso, prestiti, incastrare qualcuno.
+- **Lancio che fa male e fa rumore** (scheda 3, L1), portare a due mani, trascinare corpi; NPC che spostano mobili; sedie dentro le case ancora parte del modello.
+- **NPC con armi da fuoco**, assenza notata, cure e bende (oltre al lettino del medico), mettere oggetti nelle tasche altrui, mano secondaria (lanterna).
+- **Natura non salvata**; stato dei cervelli degli animali non salvato (voluto per carezze e calma).
+- **Debiti e prestiti** (il quaderno della Pina è solo lore); la dispensa dell'osteria non si rifornisce.
+- **Bianchina che sparisce** e Tóni che la cerca (TODO 0.7); amici che aiutano Ottavio a cercare Ginevra.
+- Mini-modello delle frasi da riaddestrare con le mosse del commercio (oggi solo parole chiave).
+- Leve sui segreti, ricatto, regali veri, storylet "La confessione" e "L'offerta": aspettano la lore.
+- Lo stile è ancora "sereno e luminoso" più che misterioso (poca nebbia: `docs/STILE.md`).
+- Finale a cartolina, stagioni, neve: non iniziati.
+
+---
+
+## 9. Decisioni prese dall'utente (da rispettare)
+
+### Direzione
+- **La vita degli NPC è la priorità.** Scaletta: 1) routine solida → 2) obiettivi → 3) ricordi → opinioni → 4) intenzioni sociali → 5) regista → 6) LLM solo come "voce". **1–5 fatti. Al 6 l'utente ha detto "non ora"**: niente LLM senza un nuovo via esplicito.
+- **Niente è vietato, tutto ha conseguenze proporzionate.** Nessuna azione del giocatore verso bambini o adulti viene bloccata; ogni azione ha conseguenze (scandalo, ricordi, opinioni, l'appuntato). I bambini restano non feribili. Un fatto nuovo che il paese giudica prende un grado in `Offense.GRADES`, non una reazione scritta a mano. Gli abitanti danno **sempre un'occasione di spiegarsi**; rifiutano di parlare solo per fatti gravi o ripetuti (uccidere una persona o un animale).
+- Offrire cocaina abbassa la stima dei morali (Giulia). Chi trova un morto corre dal carabiniere, a meno che sappia che è già stato avvertito.
+- **Giocatore e NPC fanno le stesse cose**: stessi bisogni, inventario, azioni fisiche (R2, R3).
+- Il ruolo del giocatore (osservatore, membro, destabilizzante) emerge dalle scelte.
+
+### Mondo e stile
+- Modelli **generati da codice**, case **visitabili dentro**, ogni casa con 1–2 ingressi alternativi, si bussa alle porte.
+- Terreno: valle a terrazze fatta a mano e migliorata in codice, facce piatte. **Terrain3D rifiutato**: non riproporlo.
+- Meteo: sole, nebbia, notti blu. Flora per quota e distanza dal torrente.
+- Suoni: **stile cartoon, solo CC0** (Kenney per primo). Oculus Audio Pack è CC BY 4.0: chiedere prima.
+- **Niente rifiniture premature** (es. luci di riempimento negli interni) che i tanti aggiornamenti in arrivo rovinerebbero.
+- **Rinviato al rifacimento delle case**: la latrina deve avere muri e porta.
+- Armeria: capanno abbandonato con armi gratis, per sempre.
+
+### Dialoghi
+- Personaggi **diversi e caricaturali**, ognuno col suo modo di parlare; reagiscono alle armi.
+- Strumenti esterni per i dialoghi (Dialogic e simili) **rifiutati**.
+- Il giocatore parte senza conoscere nessuno; si chiede solo di chi si conosce o si è sentito nominare.
+- Frasi scritte **senza LLM**: classificatore offline, decide la simulazione. Il campo T solo alle domande precise.
+- La sfida per le cose d'altri vale per **ogni** oggetto con padrone diverso da chi lo porta, anche tra NPC. "Mostra…" solo per pochi oggetti speciali. Le scuse possono fallire.
+
+### Personaggi
+- Morte degli NPC **permanente, con soccorso**.
+- Michele: mistero mai spiegato. Ines 33 anni, Ernesto 74. Padre di Nino = Gigi. Pina 44. Bruno solo nel design.
+- Gelosie vere tra sposati, secondo il carattere (Ernesto geloso), anche quando il giocatore corteggia uno sposato.
+- Paghe alzate (le famiglie restavano al verde).
+- Droghe (02/12): miscuglio di sostanze "di paese" e droghe reali (niente sostanza inventata della miniera); sì a dipendenza, offrire agli NPC, NPC che esagerano. I bambini restano fuori da tutto.
+
+### Domande ancora senza risposta (non bloccano)
+- Storia della miniera e segreti (vedi sopra): la più importante.
+- Don Livio può innamorarsi? (ha fede 35)
+- Nome del tossico ("Scheggia" proposto).
+- Salvataggi liberi o uno solo (oggi: uno manuale + uno automatico).
+- Armi viste solo in mano o anche nella barra rapida.
+- Una 0.8 con ciò che manca delle schede 1 e 3 (allerta, stanze, lancio, ingombranti): proposta, non confermata.
+
+---
+
+## 10. Cosa resta da fare
+
+### Per chiudere la 0.7
+1. **Ordinanze del sindaco** come effetti del regista (es. "divieto di raccogliere funghi la domenica", "festa del paese"), rispettate secondo il carattere. Oggi non c'è nessuno storylet del genere.
+2. **Il tossico** (S3 della scheda 16): abitante senza casa (serve che "dormire" accetti un luogo pubblico con tag `riparo`), voce, abitudini, vendita di droga, Don Livio che prova a salvarlo.
+3. Bianchina che sparisce e Tóni che la cerca.
+4. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
+
+### Dopo la 0.7
+- **S5** della scheda 16: sequestro delle sostanze, verbale e cella. Interrogatori nel dialogo; un'autorità di valle se l'appuntato muore.
+- **0.8 proposta**: allerta e stanze (scheda 1), lancio, due mani, trascinare (scheda 3). Serve al carabiniere, ai materiali per la casa della zia, a nascondere i corpi.
+- Debito S-a (oggetti per terra nella simulazione).
+- Deformazione vera delle voci, segreti dinamici, percezione di altri NPC e oggetti.
+- Debiti e prestiti; rifornimento della dispensa dell'osteria; NPC che cercano funghi; cucinare; cure.
+- Natura nel salvataggio.
+- Rifacimento della mappa e delle case con le foto di riferimento (latrine con muri e porta lì).
+- Lore della miniera e segreti, quando l'utente sceglie; poi leve sui segreti, ricatto, "La confessione", "L'offerta", titoli del taccuino.
+- Stile più misterioso (nebbia, luce).
+
+---
+
+## 11. Come lavorare con questo utente
+
+- **Scrive in italiano** ed è **alle prime armi con GitHub**: rispondi in italiano, con istruzioni passo passo. Odia aprire GitHub.
+- **Descrizioni delle PR in italiano**, con "Come provarla" per principianti (aprire Godot, importare, Play, cosa guardare). Ogni PR aggiorna `CHANGELOG.md` (in cima sotto "In arrivo", sezione giusta, numero della PR) e la pagina in `docs/sistemi/`. Ricorda all'utente il registro online; lui preferisce che si aggiorni in blocco quando i thread finiscono, non a ogni unione.
+- **Godot 4.7.2** (lo usa da ZIP, Vulkan, GTX 1050 Ti). Se vede errori di parsing, quasi sempre ha copiato lo ZIP sopra la cartella vecchia: dirgli di chiudere Godot, estrarre lo ZIP in una **cartella nuova e vuota**, importare `project.godot` e scegliere sempre "Ricarica". Il numero di poligoni della navmesh è il controllo rapido che la cartella è aggiornata.
+- **Link per scaricare**: quando chiede "la release" o il pacchetto, rispondi **solo con il link diretto allo ZIP**, niente pagine GitHub. Vuole la versione nel nome: etichetta su `main` (es. `v0.7`) e link `https://github.com/BeppeDeiBassotti/godot-game/archive/refs/tags/<tag>.zip`; ripiego `https://github.com/BeppeDeiBassotti/godot-game/archive/refs/heads/main.zip`. Le sessioni cloud **non possono creare etichette** (push dei tag e API refs danno 403): o si dà lo ZIP di `main`, o si chiede all'utente di creare l'etichetta da GitHub Releases. Vuole versioni intermedie da provare appena ce n'è una.
+- **Unione delle PR**: vedi le istruzioni del Project in cima. Ordine: prima `sim/` e dati, poi corpi e interfaccia, per ultima la documentazione. I file generati (`paese.tscn`, `.tres` degli abitanti, `character_model.tscn`, `valle.json`, `.glb`, voci) **non si uniscono a mano: si unisce il generatore e si rigenera** (R12).
+- **Quante prove prima di unire**: di giorno, con l'utente sveglio, il minimo (revisione del diff, controllo di avvio e test unitari sul ramo unito a `main`, fidarsi della CI). Il **"mega controllo"** di tutto (tutti gli script di CI, prova di 72 ore, zone, giro, salvataggio) si fa **di notte**, e la prova di 72 ore solo alla fine della notte, dopo che le PR della notte sono unite. PR di soli dialoghi possono saltare la prova lunga.
+- **Ruoli di coordinamento** (thread fissi): "Revisionare codice e architettura" (revisione e ordine di unione), "Definire la direzione artistica" (coerenza di stile), "Pianificare i sistemi principali" (roadmap), "Tenere il registro degli aggiornamenti" (registro online). Si svegliano a ogni versione chiusa e quando partono più thread in parallelo.
+- **Ripartizione dei modelli**: Fable per pianificazione, simulazione e revisioni; Opus per lore e voci dei dialoghi; Sonnet per arte e feeling a basso costo. Crediti abbondanti per lavori in parallelo.
+- Nomina sempre **la versione in corso** quando parli di un aggiornamento.
+- All'utente arrivano solo le scelte vere; il resto si decide, si scrive e si va avanti.
+
+### Trappole pratiche
+- L'import headless di Godot 4.7.2 riscrive circa 115 file `.import` (`*.glb.import`, `icon.svg.import`): **prima di ogni commit** `git checkout -- assets icon.svg.import`. I file `.uid` accanto agli script invece si committano. Mai committare `.godot/`.
+- Foto in headless: Vulkan con `VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json` + `xvfb-run` (OpenGL viene slavato). Salti di orologio grandi negli script delle foto svuotano i bisogni (massimo +4 h).
+- Altezza del terreno: usare `tools/modelli/terreno.height`, non le quote di `valle.json`.
+- Nelle sessioni cloud il force-push è bloccato: dopo uno squash-merge, unire `main` nel ramo (o `git merge -s ours` del ramo remoto vecchio) invece di riscrivere la storia.
+- Dalle sessioni cloud si scaricano solo cose da GitHub (kenney.nl, opengameart, freesound danno 403): i suoni CC0 si prendono da mirror GitHub fissati per commit.
+- Mai `((..))` dentro `<<..>>` nei testi delle voci; le battute passano sempre da `DialogueSession.say_or(...)` e `LineGrammar.finish()`.
+
+### Come aggiungere un abitante (lista imparata nella 0.7)
+- `tools/build_npcs.gd`: funzione + elenco in `_init` + `RELATIONS_Nx`; `short_name` se il nome comincia con un titolo; le azioni di riempimento hanno `base_weight > 0`; niente saluti scritti lì (solo `chiacchiera`).
+- Case sopra le botteghe: `(id, edificio)` in `CASE_NPC` di `genera_paese.py` + `HOME_ABOVE` in `tests/unit/test_new_buildings.gd`; poi `ABITANTI`, `CONTENUTI`.
+- Nodo in `test_scene.tscn`, `HOMES` in `tests/test_places.gd`, id nelle liste dei test, borsellino e paga in `prezzi.tres`.
+- Voce in fondo a `tools/build_voices.gd` (almeno 120 righe, `{saluto}`, `<<Lei|tu>>`, `@lavoro`, `mondo_arma_*`, `sfida_*`, `chiedi_*`, `intento_*`, `mondo_lungo_*`, `ripetuto`, `cosa_fai_privato`, `mondo_impegno_ritardo`, `dorme`, `attivita_<azione>`); azioni in `ActionTalk.SAYS` e `QUESTIONS`; nome in `LineGrammar` `PROPER`; argomenti in `data/dialogue/argomenti/<id>.tres` + titoli in `notebook_titles.gd`.
+- Lanciare `tests/soak/routine_abitanti.gd`; foto in `tools/foto/foto_edifici.gd`, in `/mnt/project-files/foto_0.7/nX/`.
+
+---
+
+## 12. Comandi essenziali
+
+```bash
+# Godot 4.7.2 (se nell'ambiente ce n'è un'altra)
+curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip && unzip -q godot.zip
+
+godot --headless --path . --import                                  # prima volta: cache delle classi
+godot --headless --path . --script res://tests/run_tests.gd         # test (0 = tutto verde); -- solo=nome per un file
+tools/ci/controlla_avvio.sh percorso/di/godot                       # carica ogni script e scena, fa partire il paese
+tools/ci/prova_movimento.sh  (ORE_PROVA=72 per tre giorni)           # prova lunga del movimento
+tools/ci/giro_del_giocatore.sh  (stampa=1 per leggere i dialoghi)    # il giocatore parla con tutti, salva e ricarica
+tools/ci/prova_salvataggio.sh | reazioni_umane.sh | case_dalla_posizione.sh | zone_raggiungibili.sh | legge_in_paese.sh
+godot --path .                                                       # gioco (scena: res://world/test_scene.tscn)
+```
+
+Repository: https://github.com/BeppeDeiBassotti/godot-game (ramo principale `main`).

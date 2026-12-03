@@ -4,12 +4,29 @@ Istruzioni per chi (umano o Claude) lavora su questo repository. Leggile prima d
 
 ## Il progetto
 
-Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una frazione di montagna del nord Italia (*Pianvecchio*). Pochi NPC (5) simulati in profondità: bisogni, Utility AI, memoria, relazioni, voci che si propagano deformandosi, segreti, storylet. Mondo in tempo reale, tono misterioso/assurdo, sandbox sociale.
+Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una frazione di montagna del nord Italia (*Pianvecchio*). Pochi NPC (14 a dicembre 2026) simulati in profondità: bisogni, Utility AI, memoria, relazioni, voci che si propagano deformandosi, segreti, storylet. Mondo in tempo reale, tono misterioso/assurdo, sandbox sociale.
 
 - **Design:** `docs/GDD.md` (esportato dal documento online, che resta la fonte di verità). Prima di implementare un sistema, rileggi la sezione corrispondente.
 - **Roadmap:** `docs/ROADMAP.md` dice le versioni, l'ordine di unione delle PR aperte, i file contesi tra thread paralleli e il primo numero libero per una scheda nuova. Guardala prima di aprire una PR.
 - **Architettura:** `docs/ARCHITETTURA.md` dice dove va il codice nuovo e quali regole seguire (R1–R13) perché le funzioni future non sbattano contro l'architettura. Leggilo prima di aggiungere un sistema; elenca anche i debiti tecnici noti da sistemare.
-- **Utente:** scrive in italiano ed è alle prime armi con GitHub. Rispondi e spiega in italiano, con istruzioni passo passo.
+- **Utente:** scrive in italiano, **non sa programmare** ed è alle prime armi con GitHub. Rispondi e spiega in italiano, con istruzioni passo passo; non chiedergli mai di usare il terminale o di scrivere codice.
+- **Passaggio di consegne:** `docs/PASSAGGIO.md` riassume tutto quello che non sta nel codice: decisioni dell'utente da rispettare, lore non ancora scelta, domande aperte, cosa resta da fare, trappole pratiche. **Leggilo all'inizio di ogni sessione**, insieme a questo file. Dove i due non concordano sul modo di lavorare, vale la sezione "Come lavora l'utente" qui sotto.
+
+## Come lavora l'utente (da dicembre 2026)
+
+Il lavoro si fa con **Claude Code**, in due modi, sullo stesso repository GitHub:
+
+- **Sessione locale** sul PC di casa (Windows, app desktop di Claude, sezione Code, ambiente Local). La cartella è il clone fatto con GitHub Desktop (`Documenti\GitHub\Godot-game`), la stessa che l'utente apre in Godot 4.7.2. Qui puoi lanciare Godot per test e controlli; gli script `tools/ci/*.sh` richiedono Git Bash.
+- **Sessione cloud** (ambiente Cloud), quando l'utente è fuori casa o quando va a dormire e spegne il PC: il lavoro deve andare avanti da solo, anche per tutta la notte (è il momento giusto per il "mega controllo" notturno descritto in `docs/PASSAGGIO.md`). Al mattino l'utente aggiorna la cartella con GitHub Desktop e prova. Qui Godot va scaricato come indicato sotto; se non si può, dillo e lascia i controlli alla CI.
+
+Regole:
+
+- **Inizio sessione locale**: prima di tutto scarica gli aggiornamenti da GitHub (`git pull` su `main`) e controlla che non ci siano modifiche locali non salvate.
+- **Unione delle PR**: l'utente autorizza in modo permanente a unire le PR in `main` quando è il momento giusto (test verdi, CI verde, ordine corretto), senza chiedere conferma. Non chiedergli di premere "Merge" su GitHub.
+- **Dopo ogni unione** dì all'utente di aggiornare la cartella sul PC: in GitHub Desktop **Fetch origin** e poi **Pull origin**, poi in Godot scegliere **Ricarica** se lo chiede. Niente più ZIP da scaricare ed estrarre: le istruzioni sugli ZIP in `docs/PASSAGGIO.md` valgono solo se l'utente li chiede esplicitamente.
+- **Una sessione alla volta**: se l'utente apre una sessione locale mentre una cloud ha lavoro non unito, avvisalo prima di toccare gli stessi file.
+- **Fine sessione**: aggiorna `docs/PASSAGGIO.md` (decisioni nuove dell'utente, cosa resta da fare, stato della versione) nella stessa PR del lavoro, così la sessione successiva riparte da lì.
+- All'utente arrivano solo le scelte vere; il resto si decide e si va avanti.
 
 ## Versione e comandi
 
@@ -109,6 +126,8 @@ Regole che attraversano tutti i sistemi (i dettagli sono nelle pagine):
 - **Ogni PR aggiorna `CHANGELOG.md`**: una riga per novità in cima, sotto "In arrivo", nella sezione del sistema giusto, con il numero della PR. Ricorda nella risposta all'utente di aggiornare anche il registro online (link in testa a `CHANGELOG.md`).
 
 ## Stato attuale (aggiornalo quando cambia)
+
+> **Questa sezione è ferma a prima della 0.7.** Lo stato aggiornato (versioni uscite, sistemi fatti, cosa manca) è in `docs/PASSAGGIO.md`, sezioni 6–10.
 
 - Milestone 1 (fondamenta) impostata: controller FPS, scena greybox, orologio, giorno/notte.
 - Milestone 2 avviata: tutti e 5 gli NPC (`data/npcs/*.tres`, i quattro nuovi generati da `tools/build_npcs.gd`) con 7 bisogni, soddisfazione, utility e routine diverse per giorno della settimana; camminano sulla navmesh del paese e salgono le scale (`NavigationLink3D` in `paese.tscn`) fino al letto. `test_village_day.gd` simula una settimana di tutto il paese.
