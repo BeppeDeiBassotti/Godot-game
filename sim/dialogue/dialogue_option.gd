@@ -46,6 +46,7 @@ enum Kind {
 	NAME_REFUSE,    ## non dice il nome, o non spiega perché ne usa due (NameTalk)
 	NAME_OFFER,     ## "Non mi sono presentato: mi chiamo…": apre la domanda del nome (NameTalk)
 	OFFER,          ## offre la sostanza `item` (OfferTalk, scheda 16)
+	ACTIVITY,       ## chiede di quello che sta facendo adesso: azione `act` (ActivityTalk)
 	EXPLAIN,        ## l'NPC gli chiede conto di un torto: risponde `move` (ExplainTalk)
 }
 
@@ -73,6 +74,9 @@ var amount: int = -1
 var claim: Claim
 ## Il nome che il giocatore dice, per le righe NAME_SAY.
 var spoken_name: String = ""
+## Già chiesta (in questa conversazione, o per gli argomenti anche prima): la finestra
+## la mostra in grigio. Si può scegliere lo stesso.
+var asked: bool = false
 
 
 static func make(p_kind: Kind, p_label: String) -> DialogueOption:
@@ -88,4 +92,27 @@ func npc_answers() -> bool:
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
 		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.TRADE,
-		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.EXPLAIN]
+		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN]
+
+
+## La chiave con cui la conversazione ricorda di averla già chiesta ("" = non si segna:
+## i passaggi tra elenchi, le risposte alle domande dell'abitante).
+func ask_key() -> String:
+	match kind:
+		Kind.TOPIC:
+			return "argomento:%s" % topic.id
+		Kind.PERSON:
+			return "opinione:%s" % person
+		Kind.WHERE_IS:
+			return "dove:%s" % person
+		Kind.BOND_WITH:
+			return "legame:%s" % person
+		Kind.PLACE:
+			return "posto:%s" % place
+		Kind.VERIFY:
+			return "vero:%s" % (memory.key() if memory != null else "")
+		Kind.ACTIVITY:
+			return "attivita:%s" % act
+		Kind.LIFE_GOAL:
+			return "scopo"
+	return ""

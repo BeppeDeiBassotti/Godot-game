@@ -27,7 +27,7 @@ func test_first_greets_then_chats() -> void:
 func test_placeholders_are_filled() -> void:
 	var e := _ernesto()
 	var text := PlayerTalk.fill("{saluto}, sono {npc}. Sto {azione}.", e[0], 20.0)
-	assert_eq(text, "Cerea, sono Ernesto. Sto niente.", "Ernesto saluta a modo suo (VoiceProfile.greeting)")
+	assert_eq(text, "Cerea, sono Ernesto. Sto niente di speciale.", "Ernesto saluta a modo suo (VoiceProfile.greeting)")
 
 
 func test_sleeping_npc_is_busy() -> void:
