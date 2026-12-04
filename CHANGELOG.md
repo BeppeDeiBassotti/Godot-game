@@ -9,10 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Legge e ordinanze
-- **Le ordinanze del sindaco**: tre regole del Comune, firmate dal Cav. Aldo Ferraris. Per i funghi ci vuole il patentino (multa 40 €). In paese è vietato fare pipì per strada (20 €) e girare armati, con un'arma in mano o la pistola alla cintura (50 €). Il sindaco te le spiega ("Ci sono regole, qui in paese?") e finiscono nel taccuino. Se l'appuntato lo viene a sapere ti multa e ti dice quale ordinanza hai violato (ordinanze 0.7).
-- **Il patentino per i funghi**: si fa in municipio dal sindaco, per 30 €, e vale un anno. Conta il registro del Comune: se perdi il foglio resti in regola (ordinanze 0.7).
-- **La pipì all'aperto**: col tasto U, quando ti scappa, all'aperto. Fuori dal paese non importa a nessuno; in paese chi ti vede ci resta male, ancora di più se è una persona morale ("Ma che schifo! Davanti a tutti!"), e l'appuntato ti multa (ordinanze 0.7).
-- **L'appuntato ha la pistola e la usa se serve**: a chi ha una pistola in mano la punta e grida "Fermo! Getti l'arma!", senza sparare. A chi ha appena colpito qualcuno o sparato in paese e tiene ancora l'arma in mano, dopo l'avvertimento spara. Quando posi l'arma la rimette via ("Così va meglio."). Per il paese i suoi colpi in servizio non sono un'aggressione (ordinanze 0.7).
+- **Le ordinanze del sindaco**: tre regole del Comune, firmate dal Cav. Aldo Ferraris. Per i funghi ci vuole il patentino (multa 40 €). In paese è vietato fare pipì per strada (20 €) e girare armati, con un'arma in mano o la pistola alla cintura (50 €). Il sindaco te le spiega ("Ci sono regole, qui in paese?") e finiscono nel taccuino. Se l'appuntato lo viene a sapere ti multa e ti dice quale ordinanza hai violato (PR #160).
+- **Il patentino per i funghi**: si fa in municipio dal sindaco, per 30 €, e vale un anno. Conta il registro del Comune: se perdi il foglio resti in regola (PR #160).
+- **La pipì all'aperto**: col tasto U, quando ti scappa, all'aperto. Fuori dal paese non importa a nessuno; in paese chi ti vede ci resta male, ancora di più se è una persona morale ("Ma che schifo! Davanti a tutti!"), e l'appuntato ti multa (PR #160).
+- **L'appuntato ha la pistola e la usa se serve**: a chi ha una pistola in mano la punta e grida "Fermo! Getti l'arma!", senza sparare. A chi ha appena colpito qualcuno o sparato in paese e tiene ancora l'arma in mano, dopo l'avvertimento spara. Quando posi l'arma la rimette via ("Così va meglio."). Per il paese i suoi colpi in servizio non sono un'aggressione (PR #160).
 
 ### Documentazione
 - **Si lavora con Claude Code**: nuovo `docs/PASSAGGIO.md` con il passaggio di consegne dal Project (decisioni, domande aperte, cosa resta da fare); `CLAUDE.md` spiega il nuovo modo di lavorare: sessione locale sul PC di casa, sessione cloud quando sei fuori o di notte, cartella aggiornata con GitHub Desktop invece degli ZIP (PR #159).
