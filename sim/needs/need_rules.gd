@@ -123,6 +123,21 @@ static func apply(agent: AgentState, satisfies: Dictionary, hours: float) -> voi
 			need.satisfy(float(satisfies[key]) * hours)
 
 
+## Fare pipì all'aperto (scheda 17): si può solo se scappa, cioè se il bisogno di bagno
+## è sceso di almeno Ordinances.PEE_MIN punti. Vale per il giocatore e per gli abitanti.
+static func can_relieve_outdoors(agent: AgentState) -> bool:
+	var need: Need = agent.needs.get(&"bagno") if agent != null else null
+	return need != null and need.value <= 100.0 - Ordinances.PEE_MIN
+
+
+## Svuota il bisogno di bagno, come il gabinetto. Restituisce se è servito.
+static func relieve_outdoors(agent: AgentState) -> bool:
+	if not can_relieve_outdoors(agent):
+		return false
+	(agent.needs[&"bagno"] as Need).satisfy(100.0)
+	return true
+
+
 ## Un passo di tempo per il giocatore (lo chiama WorldState a ogni frame): i bisogni
 ## calano come per un abitante (più piano se dorme) e l'attività che sta facendo
 ## (`doing`: dormire sul materasso, bere al rubinetto, il secchio; null = niente)

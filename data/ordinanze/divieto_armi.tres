@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OrdinanceDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/law/ordinance_definition.gd" id="1_uammx"]
+
+[resource]
+script = ExtResource("1_uammx")
+id = &"divieto_armi"
+title = "Divieto di circolare armati nel centro abitato"
+text = "IL SINDACO
+per la tranquillità pubblica,
+ORDINA
+primo: è vietato circolare nel centro abitato con armi bianche in mano o con armi da fuoco in vista;
+secondo: sono esclusi gli attrezzi da lavoro e l'Arma dei Carabinieri;
+terzo: ai trasgressori la sanzione di euro 50.
+Il Sindaco, Cav. Aldo Ferraris"
+verb = &"armed_in_village"
+fine = 50

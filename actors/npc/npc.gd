@@ -21,6 +21,8 @@ var _say_timer := 0.0
 ## Oggetto da raccogliere per l'azione corrente (null = nessuno / già fatto).
 var _fetch_target: Pickup
 var _fetch_done := false
+## Sta facendo pipì all'aperto (per dirlo ai testimoni una volta sola, quando comincia).
+var _relieving := false
 ## Trova la strada sulla navmesh del paese e si sblocca da solo (actors/npc/npc_navigation.gd).
 var navigation: NpcNavigation
 ## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
@@ -63,6 +65,7 @@ func _ready() -> void:
 	dread = NpcDread.new(self)
 	reporter = NpcReport.new(self)
 	law = NpcLaw.new(self)
+	gun = NpcGun.new(self)
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
@@ -104,6 +107,8 @@ var dread: NpcDread
 var reporter: NpcReport
 ## La legge (scheda 15): in cella ci resta; l'appuntato insegue i colpevoli (NpcLaw).
 var law: NpcLaw
+## L'appuntato e la sua pistola: la tira fuori e la usa se serve (NpcGun, scheda 17).
+var gun: NpcGun
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
 var rescuer: NpcRescue
 ## Scappa dagli zombie e corre a chiudersi in casa (actors/npc/npc_zombie_flight.gd).
@@ -150,6 +155,9 @@ func _think(delta: float) -> void:
 		else:
 			face(conversation_partner.global_position, delta)
 		return
+	if gun.update(delta):
+		_stand_if_moving()
+		return
 	if zombie_flight.update(delta):
 		_stand_if_moving()
 		return
@@ -186,6 +194,16 @@ func _think(delta: float) -> void:
 	# l'oggetto dell'attività solo se la fa davvero (non seduto per terra in mancanza di un posto)
 	if activity != &"" and (activity == mind.current.animation or activity == spot.animation):
 		activity_prop = ActivityProps.for_action(mind.current)
+	_note_relief()
+
+
+## Un abitante che fa pipì all'aperto (un'azione con l'animazione `orinare`, scheda 17):
+## quando comincia, chi lo vede nell'abitato se lo ricorda (WorldOrdinances.peed).
+func _note_relief() -> void:
+	var peeing := activity == &"orinare"
+	if peeing and not _relieving:
+		WorldState.ordinance_watch.peed(mind.npc_id, global_position, is_indoor)
+	_relieving = peeing
 
 
 ## Il luogo in cui si trova adesso, dalla posizione (R9): la meta se c'è arrivato,

@@ -1026,6 +1026,8 @@ RICORDI = [
 	("taccuino_giulia", "Taccuino di Giulia", "diario", "Appunti fitti: i nomi dei minatori del 1974, orari, e una riga sottolineata due volte: \"chi era il caposquadra?\""),
 	("foto_nonno", "Fotografia del nonno", "fotografia", "Un minatore giovane con il casco in mano. Dietro, a matita: \"Papà, 1973\"."),
 	("lettera_licenziamento", "Lettera da Milano", "lettera", "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\" Spiegazzata e poi stirata con la mano."),
+	# il Comune (scheda 17): lo fa il sindaco in municipio, non sta in nessun contenitore
+	("patentino_funghi", "Patentino per i funghi", "lettera", "Comune di Pianvecchio. Autorizzazione alla raccolta dei funghi epigei, valida un anno. Timbro, firma e una macchia di caffè."),
 	# Ottavio
 	("foto_ginevra", "Fotografia di Ginevra", "fotografia", "Una capra in posa, con un fiocco rosso. Dietro: \"Ginevra, che sa le cose\"."),
 	("barattolo_monete", "Barattolo di monete", "barattolo", "Pieno di monete. Sul coperchio: \"per il veterinario di Ginevra\"."),

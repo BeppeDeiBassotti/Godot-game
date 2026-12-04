@@ -499,6 +499,18 @@ func took_item(item: ItemInstance) -> void:
 	_theft_actions.took(item)
 
 
+## Pipì all'aperto (scheda 17): solo fuori dalle case e se scappa. Il gesto dura
+## Ordinances.PEE_SECONDS; alla fine il bisogno si svuota e, nell'abitato, chi l'ha visto
+## se lo ricorda (WorldOrdinances.peed). Vale per il giocatore e per gli abitanti.
+func relieve_outdoors() -> bool:
+	if is_busy() or is_indoor or not NeedRules.can_relieve_outdoors(agent):
+		return false
+	start_long_action(&"orinare", Ordinances.PEE_SECONDS, func() -> void:
+		NeedRules.relieve_outdoors(agent)
+		WorldState.ordinance_watch.peed(character_id, global_position, is_indoor))
+	return true
+
+
 ## Sorpreso con le mani nelle tasche di `victim` (anche senza aver preso niente).
 func caught_stealing(victim: Node) -> void:
 	_theft_actions.caught_stealing(victim)
@@ -584,6 +596,8 @@ func _finish_pick_up() -> void:
 			equip(item, AgentState.SLOT_BACK)
 		picked_up.emit(item)
 		took_item(item)
+		# un fungo senza patentino è contro l'ordinanza (scheda 17)
+		WorldState.ordinance_watch.picked(character_id, item, global_position)
 	else:
 		target.release()
 

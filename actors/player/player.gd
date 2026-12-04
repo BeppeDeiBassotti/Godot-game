@@ -174,6 +174,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		var door := looked_at()
 		if door != null and door.has_method(&"knock"):
 			door.knock(self)
+	elif event.is_action_pressed("relieve"):
+		_relieve()
+
+
+## U: pipì all'aperto (scheda 17). Dice perché no, se non si può.
+func _relieve() -> void:
+	if is_indoor:
+		UsableFixture._toast(self, "Qui dentro no: c'è il gabinetto.")
+	elif not NeedRules.can_relieve_outdoors(agent):
+		UsableFixture._toast(self, "Non ti scappa.")
+	elif relieve_outdoors():
+		UsableFixture._toast(self, "Ti liberi contro un muro." if Ordinances.in_village(global_position) else "Ti liberi dietro un albero.")
 
 
 func _physics_process(delta: float) -> void:

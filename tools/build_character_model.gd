@@ -309,6 +309,13 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, -30), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, 30), J_EL_R: Vector3(10, 0, 0)}),
 		_pose(0.45, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, 5), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, -5), J_EL_R: Vector3(10, 0, 0)}),
 		_pose(0.9, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(165, 0, -30), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(165, 0, 30), J_EL_R: Vector3(10, 0, 0)})]},
+	# pipì all'aperto (scheda 17): in piedi, gambe un po' larghe, mani davanti, testa che si
+	# guarda attorno; ogni tanto la testa all'indietro, di sollievo
+	&"orinare": {"length": 3.0, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_LEG_L: Vector3(0, 0, -6), J_LEG_R: Vector3(0, 0, 6), J_SH_L: Vector3(28, 0, 14), J_EL_L: Vector3(55, 0, 0), J_SH_R: Vector3(28, 0, -14), J_EL_R: Vector3(55, 0, 0), J_HEAD: Vector3(14, 0, 0)}),
+		_pose(1.0, ARMS_REST, {J_LEG_L: Vector3(0, 0, -6), J_LEG_R: Vector3(0, 0, 6), J_SH_L: Vector3(28, 0, 14), J_EL_L: Vector3(55, 0, 0), J_SH_R: Vector3(28, 0, -14), J_EL_R: Vector3(55, 0, 0), J_HEAD: Vector3(4, 40, 0)}),
+		_pose(2.0, ARMS_REST, {J_LEG_L: Vector3(0, 0, -6), J_LEG_R: Vector3(0, 0, 6), J_SH_L: Vector3(28, 0, 14), J_EL_L: Vector3(55, 0, 0), J_SH_R: Vector3(28, 0, -14), J_EL_R: Vector3(55, 0, 0), J_HEAD: Vector3(-18, 0, 0)}),
+		_pose(3.0, ARMS_REST, {J_LEG_L: Vector3(0, 0, -6), J_LEG_R: Vector3(0, 0, 6), J_SH_L: Vector3(28, 0, 14), J_EL_L: Vector3(55, 0, 0), J_SH_R: Vector3(28, 0, -14), J_EL_R: Vector3(55, 0, 0), J_HEAD: Vector3(14, 0, 0)})]},
 	# --- Rissa (CombatRules): pugno con la preparazione che si vede, colpo incassato, a terra ---
 	&"pugno": {"length": 0.6, "loop": false, "keys": [
 		_pose(0.0, GUARD),

@@ -39,6 +39,9 @@ var stalker: StalkerState
 ## Chi è al banco di ogni bottega adesso (ShopRules.keepers_on_duty): place_id ->
 ## Array[StringName]. Chi paga un bicchiere o la spesa paga uno di loro (Livelihood).
 var on_duty: Dictionary = {}
+## Le ordinanze del sindaco e il registro dei patentini (scheda 17): il sindaco ci scrive
+## chi ha fatto il patentino (PermitTalk). Null nei test che non ne hanno bisogno.
+var ordinances: OrdinanceBook
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).

@@ -99,7 +99,7 @@ Quattordici abitanti, ognuno un `.tres` in `data/npcs/` generato da `tools/build
 - **App. Salvatore Cuccurullo**, 31, carabiniere napoletano (sopra la caserma). Parla come un verbale ("si dà atto che", "favorisca i documenti"), ha sempre freddo, telefona a mammà. Fuma e, di nascosto, **si fa la cocaina** dell'armadio dei reperti. Arresta chi fa del male a bambini o adulti.
 
 ### In arrivo (ultimo abitante della 0.7)
-- **Dario detto "Scheggia"** (nome proposto, l'utente ha detto sì alle domande ma non ha confermato esplicitamente il nome): il **tossico** che vive per strada (panchina della fermata o tettoia della chiesa), metanfetamina e tutto il resto, parla male e strambo, chiama tutti "capo", vende droga al giocatore, ruba per dispetto. Don Livio prova a salvarlo, l'appuntato lo tiene d'occhio. Piano: `docs/schede/16_sostanze.md`, sezione 3.
+- **Bill** (nome scelto dall'utente il 04/12/2026; "Dario detto Scheggia" scartato): il **tossico** che vive per strada (panchina della fermata o tettoia della chiesa), metanfetamina e tutto il resto, parla male e strambo, chiama tutti "capo", vende droga al giocatore, ruba per dispetto. Don Livio prova a salvarlo, l'appuntato lo tiene d'occhio. Piano: `docs/schede/16_sostanze.md`, sezione 3, e `docs/schede/17_ordinanze.md`, sezione 6 (fa pipì per strada e si prende le multe che non paga).
 
 ### Rapporti di partenza notevoli
 Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figli hanno il legame di famiglia. La maestra piace all'appuntato e al medico (lei non se ne accorge). Nino segue Michele, Michele lo scansa. Il sindaco e l'appuntato si danno del Lei e si sopportano. Il medico e Don Livio discutono di anima e corpo alle carte del giovedì. Ernesto e Giulia partono freddi; Ottavio stima molto Ernesto.
@@ -111,7 +111,7 @@ Nei file c'è una **bozza** (incidente del 17 ottobre 1974 nella galleria "Santa
 
 ## 5. Comandi del giocatore
 
-WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** chiavi, scasso, forzare. **B** bussare. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (compatta, completa, nascosta), **Esc** pausa.
+WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** chiavi, scasso, forzare. **B** bussare. **U** fare pipì all'aperto. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (compatta, completa, nascosta), **Esc** pausa.
 
 ---
 
@@ -126,7 +126,7 @@ WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: r
 | 0.5 | Economia | Euro, prezzi, comprare/vendere/contrattare/barattare, mestieri e paghe (#108, #120) |
 | 0.6 | Salvataggi | F5/F9, automatico ogni 6 ore, menu iniziale (#110) |
 | Revisione completa | | #123–#127 dopo la 0.6 |
-| **0.7** | Nuovi abitanti | **Quasi finita**: N1–N8 in `main` (#128–#158). Mancano le ordinanze del sindaco e il tossico |
+| **0.7** | Nuovi abitanti | **Quasi finita**: N1–N8 in `main` (#128–#158); ordinanze del sindaco, patentino, pipì e pistola dell'appuntato sul ramo `ordinanze-0.7` (04/12/2026, scheda 17 O1–O3). Manca Bill (il tossico) |
 
 Fuori numerazione, entrati tra la 0.6 e la 0.7: il Lungo (#140), sostanze (#139), afferrare e lanciare (#143), uccelli e carezze (#137), nomi scelti dal giocatore (#135), botteghe con padrone (#138), salto di tempo e velocità (#146, #147), reazioni proporzionate (#155), coerenza dei dialoghi (#152, #154, #157).
 
@@ -202,6 +202,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - L'appuntato sa solo quello che sa la sua mente (visto o sentito con affidabilità ≥ 0,55; i sospetti non contano; la legittima difesa non si punisce).
 - Multe per bravate (10 €), furti (25 €), bestie ferite o uccise (40/80 €); **cella** per chi fa del male a una persona (3–72 ore, doppio se la vittima è un bambino, niente cauzione per i casi gravissimi).
 - Inseguimento (ti trova solo se ti vede), cauzione 15 €/ora, evasione con lo scasso (è un reato), far uscire un altro.
+- **Ordinanze del sindaco** (scheda 17): patentino per i funghi (si fa in municipio dal sindaco, 30 €, un anno; senza, multa 40 €), divieto di pipì per strada (20 €), divieto di girare armati in paese (arma in mano o pistola alla cintura, 50 €). Valgono nell'abitato (50 m dalla fontana), il patentino ovunque. Il sindaco le spiega, finiscono nel taccuino, l'appuntato multa e dice quale ordinanza.
+- **La pistola dell'appuntato**: a chi ha una pistola in mano la punta e avverte senza sparare; a chi ha appena colpito o sparato in paese e tiene un'arma in mano spara dopo l'avvertimento. Rinfodera quando l'arma è giù. I colpi in servizio non tolgono stima.
 
 ### Sostanze (scheda 16)
 - **Grappa** (oltre una soglia la visuale si rovescia), vino, **sigarette**, **pipa e trinciato**, **canapa** (velocità ×0,5 e schermo verde), **cocaina** (×2), **metanfetamina** (×3, perde salute, parole storpiate). Chi ti vede ubriaco o fatto se ne accorge.
@@ -214,7 +216,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ### Mondo, interfaccia, strumenti
 - Giorno/notte, meteo deterministico (sereno, nebbia, notti blu), lampioni, vetri accesi di notte, porte e stufe con stato salvato.
 - HUD (barra rapida, salute, fiato, avvisi, ora), bisogni, mirino che si apre con la dispersione, taccuino, inventario, menu di pausa, impostazioni F10, **F3 debug** (strumento di design: ogni sistema nuovo ci si fa vedere).
-- **Salvataggio**: `SaveSystem` con sezioni registrate (`orologio` 10, `lungo` 22, `mondo` 20, `agenti` 30, `contenitori` 40, `mobili` 45, `menti` 50, `legge` 55, `regista` 60, `corpi` 90, `oggetti_a_terra` 95); casella manuale + automatica ogni 6 ore; un salvataggio della 0.6 si carica nella 0.7.
+- **Salvataggio**: `SaveSystem` con sezioni registrate (`orologio` 10, `lungo` 22, `mondo` 20, `agenti` 30, `contenitori` 40, `mobili` 45, `menti` 50, `legge` 55, `ordinanze` 56, `regista` 60, `corpi` 90, `oggetti_a_terra` 95); casella manuale + automatica ogni 6 ore; un salvataggio della 0.6 si carica nella 0.7.
 - **Audio** cartoon: CC0 registrati (`tools/audio/importa_cc0.py`) + generati (`genera_suoni.py`).
 - **Modelli** tutti generati da Python (`tools/modelli/`, un'unica `palette.png`).
 
@@ -223,7 +225,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ## 8. Cosa funziona e cosa no
 
 ### Funziona (verificato)
-- **1001 test unitari** verdi su `main` (#158). In CI con Godot 4.7.2: test, controllo di avvio (tratta gli avvisi GDScript come errori), prova lunga di movimento, giro del giocatore, prova di salvataggio, reazioni umane, case dalla posizione, zone raggiungibili (47 posti), legge in paese.
+- **1001 test unitari** verdi su `main` (#158); **1021** sul ramo `ordinanze-0.7` (controllo di avvio, giro del giocatore e reazioni umane verdi in locale il 04/12). In CI con Godot 4.7.2: test, controllo di avvio (tratta gli avvisi GDScript come errori), prova lunga di movimento, giro del giocatore, prova di salvataggio, reazioni umane, case dalla posizione, zone raggiungibili (47 posti), legge in paese.
 - Ultimo "mega controllo" notturno su `main` `7ede8c7` (notte del 3/12, dopo #146–#157): tutto pulito, prova di 72 ore compresa (solo Tóni ha saltato una "toma alla Pina" ed Ettore una passeggiata).
 - Prestazioni: 0,24 ms per tick con 14 menti, tick più lungo 6,7 ms (soglia dello scatto 8 ms).
 - Salvataggi vecchi: la 0.6 si carica nella 0.7 (matrimoni, rapporti con i nuovi, id degli oggetti rinumerati).
@@ -235,7 +237,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 **Note aperte delle revisioni** (da verificare, non bloccanti):
 - Edifici `pubblico` (municipio, caserma, ambulatorio): entrarci alle 3 di notte non conta come intrusione; andrebbero gli orari di apertura come per le botteghe (`perception_rules.gd`).
 - Piccole della legge: `legge_rilascio` e `legge_evaso` si sentono anche se l'appuntato dorme di sopra; la cauzione mostra due avvisi; un NPC arrestato da seduto tiene il posto prenotato; `confront()` non ricontrolla che il colpevole sia vivo.
-- `test_village_social.gd` è fragile rispetto al seme casuale (spostato al seme 4); il ritmo del regista con 14 abitanti a volte supera "un evento ogni due o tre giorni".
+- `test_village_social.gd` è fragile rispetto al seme casuale (spostato al seme 4); il ritmo del regista con 14 abitanti a volte supera "un evento ogni due o tre giorni". Il 04/12 dare a Tóni l'azione "pipì dietro il recinto" lo faceva fallire con i semi 4 e 5 (Rosa che a tre settimane vuole ancora sparlare di Ottavio): l'azione è stata tolta. Con Bill (15° abitante) va ricontrollato.
 - `NpcMind.choose_action` rifà a mano il controllo della porta chiusa che c'è già in `_is_shut_out_for()`.
 - Punti deboli delle prove lunghe: il letto di Giulia (8.1, -12.5), Don Livio verso `casa_giulia` a 48 h; 5 giocatori di carte per 4 postazioni il giovedì; Ernesto e Ines condividono il catino alle 6:45.
 - `FeelParams` in `sim/` fa I/O con `ConfigFile`; `told_off` può far nascere faide (attesa 5 giorni).
@@ -249,7 +251,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Percezione**: gli NPC non percepiscono altri NPC, oggetti e corpi in generale (solo il giocatore, più i casi speciali: furti, morti); `perception.saw/heard` non va ancora in `RumorBus`.
 - **Allerta e stanze** (scheda 1): niente `Alertness`, niente stanze con livelli di accesso, prestiti, incastrare qualcuno.
 - **Lancio che fa male e fa rumore** (scheda 3, L1), portare a due mani, trascinare corpi; NPC che spostano mobili; sedie dentro le case ancora parte del modello.
-- **NPC con armi da fuoco**, assenza notata, cure e bende (oltre al lettino del medico), mettere oggetti nelle tasche altrui, mano secondaria (lanterna).
+- **NPC con armi da fuoco** (oltre all'appuntato, che dal 04/12 ha la pistola), assenza notata, cure e bende (oltre al lettino del medico), mettere oggetti nelle tasche altrui, mano secondaria (lanterna).
 - **Natura non salvata**; stato dei cervelli degli animali non salvato (voluto per carezze e calma).
 - **Debiti e prestiti** (il quaderno della Pina è solo lore); la dispensa dell'osteria non si rifornisce.
 - **Bianchina che sparisce** e Tóni che la cerca (TODO 0.7); amici che aiutano Ottavio a cercare Ginevra.
@@ -290,12 +292,13 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Michele: mistero mai spiegato. Ines 33 anni, Ernesto 74. Padre di Nino = Gigi. Pina 44. Bruno solo nel design.
 - Gelosie vere tra sposati, secondo il carattere (Ernesto geloso), anche quando il giocatore corteggia uno sposato.
 - Paghe alzate (le famiglie restavano al verde).
+- Il tossico si chiama **Bill** (04/12).
+- **Ordinanze** (04/12): a funghi si va sempre, ma prima si fa il **patentino** in municipio pagando **30 €**; fare pipì per strada si può ed è contro un'ordinanza; girare armati è contro un'ordinanza; **il carabiniere ha un'arma e la usa se necessario**. Scelte prese da Claude (non dell'utente, si possono cambiare): multe 40/20/50 €, patentino valido un anno, abitato = 50 m dalla fontana, pistola puntata senza sparare a chi ha solo un'arma in mano, sparo solo dopo violenza recente e avvertimento.
 - Droghe (02/12): miscuglio di sostanze "di paese" e droghe reali (niente sostanza inventata della miniera); sì a dipendenza, offrire agli NPC, NPC che esagerano. I bambini restano fuori da tutto.
 
 ### Domande ancora senza risposta (non bloccano)
 - Storia della miniera e segreti (vedi sopra): la più importante.
 - Don Livio può innamorarsi? (ha fede 35)
-- Nome del tossico ("Scheggia" proposto).
 - Salvataggi liberi o uno solo (oggi: uno manuale + uno automatico).
 - Armi viste solo in mano o anche nella barra rapida.
 - Una 0.8 con ciò che manca delle schede 1 e 3 (allerta, stanze, lancio, ingombranti): proposta, non confermata.
@@ -305,8 +308,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ## 10. Cosa resta da fare
 
 ### Per chiudere la 0.7
-1. **Ordinanze del sindaco** come effetti del regista (es. "divieto di raccogliere funghi la domenica", "festa del paese"), rispettate secondo il carattere. Oggi non c'è nessuno storylet del genere.
-2. **Il tossico** (S3 della scheda 16): abitante senza casa (serve che "dormire" accetti un luogo pubblico con tag `riparo`), voce, abitudini, vendita di droga, Don Livio che prova a salvarlo.
+1. **Ordinanze del sindaco**: fatte sul ramo `ordinanze-0.7` (scheda 17, O1–O3): da pubblicare, PR, CI e unione. Restano, da fare dove c'è Python: la **bacheca 3D** davanti al municipio (`genera_paese.py`) e il **suono della pipì** (`genera_suoni.py`). Dopo la 0.7: ordinanze a tempo del regista ("festa del paese", "coprifuoco").
+2. **Bill, il tossico** (S3 della scheda 16, sezione 6 della scheda 17): abitante senza casa (serve che "dormire" accetti un luogo pubblico con tag `riparo`, e il riparo va in `genera_paese.py`: quindi in una sessione con Python), voce, abitudini, vendita di droga, Don Livio che prova a salvarlo, **pipì per strada** (un'azione con l'animazione `orinare`: il resto è già pronto) e multe che non paga. Ricontrollare `test_village_social.gd`.
 3. Bianchina che sparisce e Tóni che la cerca.
 4. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
 
@@ -342,6 +345,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Altezza del terreno: usare `tools/modelli/terreno.height`, non le quote di `valle.json`.
 - Nelle sessioni cloud il force-push è bloccato: dopo uno squash-merge, unire `main` nel ramo (o `git merge -s ours` del ramo remoto vecchio) invece di riscrivere la storia.
 - Dalle sessioni cloud si scaricano solo cose da GitHub (kenney.nl, opengameart, freesound danno 403): i suoni CC0 si prendono da mirror GitHub fissati per commit.
+- **Sessione locale sul PC dell'utente** (04/12): Godot è `C:\Users\Giacomo\Desktop\Godot.exe` (funziona headless da PowerShell, l'output si legge con `2>&1 | ForEach-Object { "$_" }`); git è quello di GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`), **senza credenziali**: `pull` e `push` falliscono, il ramo lo pubblica l'utente con "Publish branch" / "Push origin" in GitHub Desktop. **Niente Python** (generatori dei modelli, del paese e dei suoni solo in cloud) e niente Git Bash (gli script `tools/ci/*.sh` si rifanno a mano con gli stessi comandi di Godot). Non modificare file con `Get-Content`/`Set-Content` di PowerShell 5.1: rovinano le lettere accentate (UTF-8 letto come ANSI).
+- L'editor di Godot aperto da prima che esistesse una classe nuova può non saperne il tipo: `var x := ctx.campo_nuovo` dà "Cannot infer the type" nell'editor anche se in headless passa. Con le classi nuove scrivere il tipo per esteso (`var x: OrdinanceBook = ...`) e dire all'utente "Progetto → Ricarica progetto corrente".
 - Mai `((..))` dentro `<<..>>` nei testi delle voci; le battute passano sempre da `DialogueSession.say_or(...)` e `LineGrammar.finish()`.
 
 ### Come aggiungere un abitante (lista imparata nella 0.7)

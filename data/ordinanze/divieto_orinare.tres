@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OrdinanceDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/law/ordinance_definition.gd" id="1_bp1nx"]
+
+[resource]
+script = ExtResource("1_bp1nx")
+id = &"divieto_orinare"
+title = "Divieto di minzione sulla pubblica via"
+text = "IL SINDACO
+considerato il decoro dell'abitato e segnalazioni pervenute,
+ORDINA
+primo: è vietato orinare sulla pubblica via, sui muri, nelle fontane e negli orti altrui;
+secondo: i servizi igienici sono a disposizione presso l'osteria e le private abitazioni, previo permesso;
+terzo: ai trasgressori la sanzione di euro 20.
+Il Sindaco, Cav. Aldo Ferraris"
+verb = &"peed_in_public"
+fine = 20

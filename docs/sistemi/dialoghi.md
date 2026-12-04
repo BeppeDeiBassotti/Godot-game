@@ -105,6 +105,12 @@ Dove: `sim/dialogue/chatter.gd`, scheda 11 sezione 5.
 
 `Chatter.script(a, b, said, told, ctx, names)` non inventa niente: mette in fila il saluto dal legame (`Bonds.kind()`), quello che si sono detti per via delle intenzioni (il registro `spoken` di `SocialIntentions.meet()`), le voci passate (`RumorExchange.exchange()`) con la reazione, e due parole se non c'è altro. `RumorBus.conversation()` lo manda con `lines_spoken` (righe `{who, situation, fallback, values, memory?}`); `NpcVoice` le dice una ogni `SECONDS_PER_LINE`, e una voce detta entro `HEAR_RADIUS` dal giocatore passa da `WorldState.overhear()` (la impara, avviso nell'HUD). Situazioni facoltative `tra_*` con ripiego in `Chatter.LINES` (col tu, `{chi}` = chi ascolta). Una cosa nuova che due abitanti si dicono è una riga in più in `script()`, non una battuta scritta altrove.
 
+## Il patentino in municipio
+
+Dove: `sim/dialogue/permit_talk.gd` (`PermitTalk`, riga `DialogueOption.Kind.PERMIT`).
+
+Con il sindaco (chi lavora in municipio, adulto) e solo quando si è in municipio compare "Il patentino per i funghi (30 €)": paga con `Money.pay()`, registro in `OrdinanceBook`, oggetto `patentino_funghi` con `Inventory.transfer()`, conoscenza `ordinanza_patentino_funghi`. Battute `patentino_fatto`, `patentino_niente_soldi`, `patentino_gia` con ripiego in `Ordinances.LINES`. Il sindaco spiega le ordinanze nell'argomento `a_ordinanze`.
+
 ## Argomenti
 
 Dove: `DialogueTopic` in `data/dialogue/argomenti/<npc_id>.tres`.

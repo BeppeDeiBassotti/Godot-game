@@ -24,6 +24,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
 	registry.register(&"menti", _save_minds, _load_minds, 50)
 	registry.register(&"legge", _save_law, _load_law, 55)
+	registry.register(&"ordinanze", _save_ordinances, _load_ordinances, 56)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
 
@@ -162,6 +163,15 @@ func _save_law() -> Dictionary:
 
 func _load_law(d: Dictionary) -> void:
 	_w.law.load_dict(d)
+
+
+## Le ordinanze (scheda 17): solo il registro dei patentini, i manifesti vengono dai dati.
+func _save_ordinances() -> Dictionary:
+	return _w.ordinances.to_dict()
+
+
+func _load_ordinances(d: Dictionary) -> void:
+	_w.ordinances.load_dict(d)
 
 
 func _save_director() -> Dictionary:

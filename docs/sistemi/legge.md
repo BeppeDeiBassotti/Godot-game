@@ -54,6 +54,18 @@ Si salva nella sezione `legge` (ordine 55, `autoload/world_save.gd`). In F3: "Le
 
 Situazioni di frasario facoltative con ripiego in `Justice.LINES`: `legge_alt`, `legge_multa` ({fatto}, {multa}), `legge_multa_niente`, `legge_arresto` ({fatto}, {ore}), `legge_rilascio`, `legge_evaso`. L'appuntato le ha tutte nella sua voce (`tools/build_voices.gd`).
 
+## Le ordinanze del sindaco (scheda 17)
+
+Dove: `sim/law/ordinances.gd` (`Ordinances`, regole pure), `sim/law/ordinance_definition.gd` e `data/ordinanze/*.tres` (i manifesti, da `tools/build_ordinances.gd`), `sim/law/ordinance_book.gd` (`OrdinanceBook`, in `WorldState.ordinances`: ordinanze in vigore e registro dei patentini, sezione di salvataggio `ordinanze` 56), `autoload/world_ordinances.gd` (`WorldOrdinances`, in `WorldState.ordinance_watch`).
+
+Tre ordinanze: patentino per i funghi (40 €, ovunque), divieto di fare pipì per strada (20 €, nell'abitato), divieto di girare armati (50 €, nell'abitato: arma in mano o pistola alla cintura). L'abitato è il cerchio di 50 m attorno alla fontana. Chi viola un'ordinanza fa nascere un ricordo con il suo verbo in chi lo vede (`foraged_unlicensed`, `peed_in_public`; `armed_in_village` solo nell'appuntato). L'appuntato lo multa come una bravata: `Justice` riceve le multe da `OrdinanceBook.fines(giorno)`, e quando multa il giocatore gli insegna l'ordinanza (`ordinanza_<id>`, nel taccuino). Il patentino lo fa il sindaco in municipio per 30 € (`PermitTalk`); conta il registro, non la carta. Dettagli in `docs/schede/17_ordinanze.md`.
+
+## La pistola dell'appuntato (scheda 17, O3)
+
+Dove: `sim/law/law_force.gd` (`LawForce`, regole pure), `actors/npc/npc_gun.gd` (`NpcGun`, il corpo), `WorldLaw.note_violence` / `hours_since_violence` / `force_target` / `is_lawful`.
+
+L'appuntato ha la `pistola` in tasca (dalla scheda). A chi vede con un'arma da fuoco in mano la punta e grida "Fermo! Getti l'arma!" senza sparare; a chi ha appena colpito qualcuno o sparato in paese (meno di 15 s reali) e ha ancora un'arma in mano spara dopo 2,5 s di avvertimento, un colpo ogni 0,9 s, fino a 30 m. Smette e rinfodera quando l'arma non è più in mano o il bersaglio è a terra. I suoi colpi in servizio non sono un'aggressione: chi vede si spaventa e ricorda `officer_fired` (peso 0, non toglie stima). Battute `legge_fermo_o_sparo`, `legge_arma_giu` con ripiego in `LawForce.LINES`.
+
 ## Dopo
 
-Sequestro delle sostanze (scheda 16, S5), interrogatori nel dialogo, un'autorità di valle se l'appuntato muore.
+Sequestro delle sostanze e delle armi (scheda 16, S5), interrogatori nel dialogo, un'autorità di valle se l'appuntato muore, la bacheca 3D delle ordinanze, ordinanze a tempo del regista.
