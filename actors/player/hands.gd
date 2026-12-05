@@ -174,6 +174,7 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 		pose.origin.z -= maxf(0.0, HandsEffects.find_back(model) - LONG_GUN_BACK)
 	_view = HandsEffects.make_view("Impugnato", pose, model)
 	_view.set_meta(&"posa", _view.transform)
+	_view.add_child(HandsEffects.make_arm(pose.basis, HandsEffects.grip_of(model, category)))
 	_weapons.rig.add_child(_view)
 	weapon = WeaponData.for_item(item_id)
 	firearm = null
