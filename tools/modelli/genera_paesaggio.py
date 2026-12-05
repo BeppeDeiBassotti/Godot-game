@@ -345,11 +345,11 @@ def betulla(height: float, seed: int) -> Mesh:
 		y = height * (0.12 + i * 0.13)
 		m.obox((0.0, y, 0.0), (rng.uniform(-1, 1), 0, 1), (0, 1, 0), 0.12 * height / 10 + 0.06, 0.08, 0.3 * height / 10, "nero")
 	for y, r, color in [(0.5, 0.17, "betulla"), (0.67, 0.15, "larice"), (0.82, 0.11, "betulla")]:
-		zolla(m, (rng.uniform(-0.2, 0.2), y * height, rng.uniform(-0.2, 0.2)), r * height, r * height * 1.25, ("pioppo_chiaro", color, "larice_scuro"), rng, 7)
+		zolla(m, (rng.uniform(-0.2, 0.2), y * height, rng.uniform(-0.2, 0.2)), r * height, r * height * 1.25, ("pioppo_chiaro", color, "larice_scuro"), rng, 6)
 	return m
 
 
-def zolla(m: Mesh, c: tuple, rx: float, ry: float, tones: tuple[str, str, str], rng: random.Random, sides: int = 8) -> None:
+def zolla(m: Mesh, c: tuple, rx: float, ry: float, tones: tuple[str, str, str], rng: random.Random, sides: int = 6) -> None:
 	"""Un grumo di foglie: solido di rotazione schiacciato e un po' storto, chiaro in cima e
 	scuro sotto (tre toni: cima, fianco, sotto), così la chioma ha volume e non sembra una lanterna."""
 	top, side, bottom = tones
@@ -391,16 +391,16 @@ def _ricci(m: Mesh, rng: random.Random, height: float, width: float) -> None:
 
 
 def faggio(height: float, seed: int) -> Mesh:
-	return latifoglia(height, seed, "pietra", ("faggio_chiaro", "faggio", "faggio_scuro", "faggio_scuro"), height * 0.34, 5)
+	return latifoglia(height, seed, "pietra", ("faggio_chiaro", "faggio", "faggio_scuro", "faggio_scuro"), height * 0.34, 4)
 
 
 def castagno(height: float, seed: int) -> Mesh:
-	return latifoglia(height, seed, "corteccia", ("castagno_chiaro", "castagno", "castagno_scuro", "castagno_scuro"), height * 0.44, 6)
+	return latifoglia(height, seed, "corteccia", ("castagno_chiaro", "castagno", "castagno_scuro", "castagno_scuro"), height * 0.44, 5)
 
 
 def quercia(height: float, seed: int) -> Mesh:
 	"""Quercia (rovere): tronco grosso e chioma larga e bassa, foglie brune d'autunno."""
-	return latifoglia(height, seed, "corteccia", ("quercia_chiara", "quercia", "quercia_scura", "quercia_scura"), height * 0.52, 7)
+	return latifoglia(height, seed, "corteccia", ("quercia_chiara", "quercia", "quercia_scura", "quercia_scura"), height * 0.52, 5)
 
 
 def pioppo(height: float, seed: int) -> Mesh:
@@ -411,7 +411,7 @@ def pioppo(height: float, seed: int) -> Mesh:
 	for i in range(4):
 		y = height * (0.34 + i * 0.17)
 		r = height * 0.115 * (1.0 - i * 0.12)
-		zolla(m, (rng.uniform(-0.12, 0.12), y, rng.uniform(-0.12, 0.12)), r, r * 1.5, ("pioppo_chiaro", "pioppo", "betulla"), rng, 7)
+		zolla(m, (rng.uniform(-0.12, 0.12), y, rng.uniform(-0.12, 0.12)), r, r * 1.5, ("pioppo_chiaro", "pioppo", "betulla"), rng, 6)
 	return m
 
 
