@@ -57,18 +57,29 @@ func build(brow_color: Color, beard: int = 0) -> void:
 		_build_beard(brow_color.darkened(0.05), beard)
 
 
-## Barba a pezzi piani sotto e ai lati della bocca (la bocca resta libera) + baffi.
+## Barba a volumi: il mento e la mascella sotto la bocca (la bocca resta libera), le
+## basette lungo le guance e i baffi che scendono ai lati.
 func _build_beard(color: Color, size: int) -> void:
-	var mat := _material(color)
-	var z := FRONT + 0.001
+	var tris: Array = []
 	if size >= 2:
-		_box(Vector3(0.21, 0.07, 0.034), Vector3(0, 0.03, z), mat)  # mento e guance basse
-		_box(Vector3(0.05, 0.12, 0.034), Vector3(-0.085, 0.085, z), mat)  # basette
-		_box(Vector3(0.05, 0.12, 0.034), Vector3(0.085, 0.085, z), mat)
-		_box(Vector3(0.13, 0.09, 0.03), Vector3(0, -0.04, z + 0.005), mat)  # barbone che scende
+		# barbone: parte dalle guance e scende a punta sul petto
+		BodyMesh.loft_y(tris, [[0.068, 0.205, 0.2, -0.018], [0.02, 0.19, 0.18, -0.03], [-0.04, 0.15, 0.14, -0.05], [-0.1, 0.08, 0.07, -0.07]], 0.3)
+		for side: float in [-1.0, 1.0]:
+			BodyMesh.loft_y(tris, [[0.06, 0.05, 0.16, -0.035, side * 0.085], [0.12, 0.04, 0.13, -0.025, side * 0.095], [0.175, 0.03, 0.09, -0.01, side * 0.104]], 0.3)
 	else:
-		_box(Vector3(0.15, 0.04, 0.026), Vector3(0, 0.04, z), mat)
-	_box(Vector3(0.08, 0.016, 0.016), Vector3(0, MOUTH_Y + 0.026, FRONT - 0.003), mat)  # baffi
+		BodyMesh.loft_y(tris, [[0.066, 0.19, 0.19, -0.015], [0.035, 0.16, 0.16, -0.025], [0.015, 0.1, 0.1, -0.03]], 0.3)
+		for side: float in [-1.0, 1.0]:
+			BodyMesh.loft_y(tris, [[0.06, 0.03, 0.12, -0.03, side * 0.09], [0.16, 0.022, 0.08, -0.01, side * 0.104]], 0.3)
+	# baffi: dal centro verso i lati, con le punte che scendono
+	for side: float in [-1.0, 1.0]:
+		BodyMesh.loft_between(tris, Vector3(0, MOUTH_Y + 0.024, FRONT - 0.012), Vector3(side * 0.05, MOUTH_Y + 0.008, FRONT - 0.004),
+			[[0.0, 0.02, 0.024], [0.6, 0.018, 0.02], [1.0, 0.012, 0.012]], 0.3)
+	var mi := MeshInstance3D.new()
+	mi.mesh = BodyMesh.to_mesh(tris)
+	mi.material_override = _material(color)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta(&"part", &"face")
+	add_child(mi)
 
 
 ## A ogni frame: l'espressione e lo sguardo dalla mente. `look_at_point` è dove si

@@ -10,7 +10,9 @@ extends RefCounted
 
 const HAIR_STYLES: Array[StringName] = [&"", &"lunghi", &"crocchia", &"codino", &"calvo"]
 const HEADWEAR: Array[StringName] = [&"", &"coppola", &"kepi", &"lana", &"cappello"]
-const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali"]
+const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia"]
+## Quanto sporge la pancia davanti (metri): grembiule e fascia si spostano avanti.
+const BELLY := 0.065
 
 const HEAD := ^"Hips/Spine/Head"
 const SPINE := ^"Hips/Spine"
@@ -31,6 +33,8 @@ static func apply(model: Node3D, def: NpcDefinition) -> void:
 	o._model = model
 	o._hair(def.hair_style, def.hair_color)
 	o._headwear(def.headwear, def.accent_color)
+	if def.headwear != &"":
+		o._hide_cap()
 	for g: StringName in def.outfit:
 		o._garment(g, def)
 
@@ -46,19 +50,31 @@ func _mat(color: Color) -> StandardMaterial3D:
 
 ## Un pezzo colorato appeso al nodo `at` del modello.
 func _box(at: NodePath, label: String, size: Vector3, pos: Vector3, color: Color, rot_deg := Vector3.ZERO) -> void:
+	var tris: Array = []
+	BodyMesh.block(tris, size, Vector3.ZERO, 0.2)
+	_add(at, label, tris, color, pos, rot_deg)
+
+
+## Un solido già fatto (triangoli di BodyMesh) appeso al nodo `at` del modello.
+func _add(at: NodePath, label: String, tris: Array, color: Color, pos := Vector3.ZERO, rot_deg := Vector3.ZERO) -> void:
 	var parent := _model.get_node_or_null(at) as Node3D
-	if parent == null:
+	if parent == null or tris.is_empty():
 		return
-	var mesh := BoxMesh.new()
-	mesh.size = size
 	var mi := MeshInstance3D.new()
 	mi.name = label
-	mi.mesh = mesh
+	mi.mesh = BodyMesh.to_mesh(tris)
 	mi.material_override = _mat(color)
 	mi.set_meta(&"part", &"face")  # CharacterModel.apply_appearance() non lo ricolora
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)
+
+
+## Solido lungo Y appeso al nodo `at` (sezioni come BodyMesh.loft_y).
+func _loft(at: NodePath, label: String, sections: Array, color: Color, bevel := BodyMesh.BEVEL) -> void:
+	var tris: Array = []
+	BodyMesh.loft_y(tris, sections, bevel)
+	_add(at, label, tris, color)
 
 
 func _hide_hair() -> void:
@@ -68,64 +84,92 @@ func _hide_hair() -> void:
 			mi.visible = false
 
 
+## Sotto un cappello la calotta dei capelli sparisce (spunterebbe dai lati); la nuca resta.
+func _hide_cap() -> void:
+	var mi := _model.get_node_or_null(NodePath(str(HEAD) + "/Capelli")) as Node3D
+	if mi != null:
+		mi.visible = false
+
+
 func _hair(style: StringName, c: Color) -> void:
 	match style:
 		&"lunghi":
-			_box(HEAD, "Chioma", Vector3(0.236, 0.4, 0.05), Vector3(0, 0.06, 0.115), c)
+			# chioma che scende dietro fino alle spalle e due ciocche sui lati
+			_loft(HEAD, "Chioma", [[0.27, 0.232, 0.1, 0.075], [0.12, 0.236, 0.09, 0.09], [-0.06, 0.22, 0.07, 0.1], [-0.1, 0.18, 0.05, 0.1]], c, 0.3)
 			for s: float in [-1.0, 1.0]:
-				_box(HEAD, "Ciocca", Vector3(0.03, 0.28, 0.2), Vector3(s * 0.123, 0.13, 0.01), c)
+				_loft(HEAD, "Ciocca", [[0.27, 0.035, 0.2, 0.005, s * 0.112], [0.1, 0.035, 0.17, 0.02, s * 0.117], [0.0, 0.03, 0.12, 0.04, s * 0.115]], c, 0.3)
 		&"crocchia":
-			_box(HEAD, "Crocchia", Vector3(0.1, 0.1, 0.1), Vector3(0, 0.34, 0.09), c)
+			_loft(HEAD, "Crocchia", [[0.27, 0.08, 0.07, 0.14], [0.3, 0.12, 0.11, 0.15], [0.35, 0.11, 0.1, 0.14], [0.375, 0.06, 0.055, 0.13]], c, 0.3)
 		&"codino":
-			_box(HEAD, "Codino", Vector3(0.06, 0.22, 0.06), Vector3(0, 0.15, 0.15), c)
-			_box(HEAD, "Laccio", Vector3(0.08, 0.04, 0.08), Vector3(0, 0.27, 0.14), c.darkened(0.3))
+			var tail: Array = []
+			BodyMesh.loft_between(tail, Vector3(0, 0.27, 0.12), Vector3(0, 0.03, 0.17), [[0.0, 0.07, 0.07], [0.3, 0.06, 0.06], [1.0, 0.03, 0.03]], 0.3)
+			_add(HEAD, "Codino", tail, c)
+			_box(HEAD, "Laccio", Vector3(0.075, 0.03, 0.075), Vector3(0, 0.25, 0.128), c.darkened(0.3))
 		&"calvo":
 			_hide_hair()
-			for s: float in [-1.0, 1.0]:
-				_box(HEAD, "Lato", Vector3(0.025, 0.1, 0.17), Vector3(s * 0.118, 0.12, 0.04), c)
-			_box(HEAD, "Nuca bassa", Vector3(0.2, 0.07, 0.03), Vector3(0, 0.1, 0.115), c)
+			# corona di capelli attorno alla nuca e sopra le orecchie, la cima nuda
+			_loft(HEAD, "Corona", [[0.1, 0.2, 0.11, 0.065], [0.15, 0.226, 0.13, 0.058], [0.215, 0.228, 0.135, 0.056], [0.235, 0.2, 0.12, 0.06]], c, 0.25)
 
 
 func _headwear(kind: StringName, c: Color) -> void:
 	match kind:
 		&"coppola":
-			_box(HEAD, "Coppola", Vector3(0.25, 0.06, 0.27), Vector3(0, 0.305, 0.0), c)
-			_box(HEAD, "Visiera", Vector3(0.2, 0.02, 0.07), Vector3(0, 0.285, -0.14), c.darkened(0.15))
+			_loft(HEAD, "Coppola", [[0.255, 0.236, 0.248, 0.004], [0.3, 0.25, 0.27, -0.01], [0.335, 0.215, 0.24, -0.006], [0.345, 0.15, 0.17, 0.0]], c, 0.2)
+			var visor: Array = []
+			BodyMesh.loft_z(visor, [[-0.1, 0.2, 0.025, 0.275], [-0.15, 0.19, 0.02, 0.27], [-0.18, 0.16, 0.016, 0.262]], 0.3)
+			_add(HEAD, "Visiera", visor, c.darkened(0.15))
 		&"kepi":
-			_box(HEAD, "Kepi", Vector3(0.245, 0.1, 0.245), Vector3(0, 0.33, 0.0), c)
-			_box(HEAD, "Visiera", Vector3(0.2, 0.015, 0.08), Vector3(0, 0.285, -0.15), Color(0.08, 0.08, 0.1))
-			_box(HEAD, "Fregio", Vector3(0.05, 0.04, 0.012), Vector3(0, 0.33, -0.126), Color(0.8, 0.7, 0.3))
+			_loft(HEAD, "Kepi", [[0.255, 0.236, 0.246], [0.3, 0.238, 0.25], [0.375, 0.246, 0.256], [0.385, 0.23, 0.24]], c, 0.25)
+			var visor: Array = []
+			BodyMesh.loft_z(visor, [[-0.11, 0.2, 0.02, 0.27], [-0.17, 0.18, 0.015, 0.26], [-0.19, 0.15, 0.012, 0.255]], 0.3)
+			_add(HEAD, "Visiera", visor, Color(0.08, 0.08, 0.1))
+			_box(HEAD, "Fregio", Vector3(0.05, 0.04, 0.012), Vector3(0, 0.33, -0.128), Color(0.8, 0.7, 0.3))
 		&"lana":
-			_box(HEAD, "Berretto", Vector3(0.245, 0.11, 0.245), Vector3(0, 0.325, 0.0), c)
-			_box(HEAD, "Risvolto", Vector3(0.255, 0.04, 0.255), Vector3(0, 0.28, 0.0), c.lightened(0.18))
-			_box(HEAD, "Pompon", Vector3(0.07, 0.07, 0.07), Vector3(0, 0.42, 0.0), c.lightened(0.18))
+			_loft(HEAD, "Berretto", [[0.25, 0.238, 0.248], [0.32, 0.23, 0.24, 0.004], [0.38, 0.17, 0.18, 0.008], [0.405, 0.08, 0.09, 0.01]], c, 0.22)
+			_loft(HEAD, "Risvolto", [[0.245, 0.25, 0.26], [0.29, 0.248, 0.258]], c.lightened(0.18), 0.22)
+			_loft(HEAD, "Pompon", [[0.395, 0.05, 0.05, 0.01], [0.415, 0.08, 0.08, 0.01], [0.445, 0.07, 0.07, 0.01], [0.46, 0.035, 0.035, 0.01]], c.lightened(0.18), 0.3)
 		&"cappello":
-			_box(HEAD, "Tesa", Vector3(0.36, 0.02, 0.36), Vector3(0, 0.285, 0.0), c)
-			_box(HEAD, "Cupola", Vector3(0.23, 0.1, 0.23), Vector3(0, 0.34, 0.0), c)
-			_box(HEAD, "Nastro", Vector3(0.235, 0.03, 0.235), Vector3(0, 0.305, 0.0), c.darkened(0.4))
+			_loft(HEAD, "Tesa", [[0.272, 0.36, 0.38, -0.005], [0.292, 0.37, 0.39, -0.005]], c, 0.32)
+			_loft(HEAD, "Cupola", [[0.28, 0.226, 0.236], [0.36, 0.215, 0.225, 0.004], [0.395, 0.18, 0.19, 0.006], [0.405, 0.12, 0.13, 0.006]], c, 0.25)
+			_loft(HEAD, "Nastro", [[0.292, 0.232, 0.242], [0.322, 0.228, 0.238, 0.002]], c.darkened(0.4), 0.25)
 
 
 func _garment(kind: StringName, def: NpcDefinition) -> void:
 	var c := def.accent_color
+	var belly := BELLY if def.outfit.has(&"pancia") else 0.0
 	match kind:
+		&"pancia":
+			# corporatura: la maglia gonfia davanti, sopra la cintura
+			_loft(SPINE, "Pancia", [[-0.02, 0.32, 0.205, 0.0], [0.08, 0.345, 0.2 + belly * 2.0, -belly], [0.2, 0.355, 0.2 + belly * 2.0, -belly * 0.9], [0.33, 0.37, 0.235, -0.01]], def.shirt_color, 0.3)
 		&"gonna":
-			_box(HIPS, "Gonna", Vector3(0.4, 0.32, 0.27), Vector3(0, -0.15, 0), c)
+			_loft(HIPS, "Gonna", [[0.08, 0.33, 0.215], [-0.05, 0.37, 0.25], [-0.32, 0.43, 0.3], [-0.34, 0.425, 0.295]], c, 0.3)
 		&"grembiule":
-			_box(SPINE, "Grembiule alto", Vector3(0.3, 0.3, 0.02), Vector3(0, 0.16, -0.121), c)
-			_box(HIPS, "Grembiule basso", Vector3(0.32, 0.38, 0.02), Vector3(0, -0.17, -0.111), c)
+			# sulla pancia il grembiule sporge e ricade dritto
+			_loft(SPINE, "Grembiule alto", [[0.1 if belly > 0.0 else 0.0, 0.27, 0.02, -0.115 - belly * 2.0], [0.22, 0.25, 0.02, -0.125 - belly * 1.6], [0.3, 0.24, 0.02, -0.132 - belly * 0.2], [0.33, 0.22, 0.02, -0.128]], c, 0.2)
+			_loft(HIPS, "Grembiule basso", [[0.17 if belly > 0.0 else 0.07, 0.28, 0.02, -0.115 - belly * 2.0], [0.07, 0.3, 0.02, -0.11 - belly * 1.4], [-0.1, 0.33, 0.02, -0.12 - belly * 0.6], [-0.38, 0.36, 0.02, -0.125 - belly * 0.6]], c, 0.2)
 		&"gilet":
-			_box(SPINE, "Gilet", Vector3(0.396, 0.3, 0.236), Vector3(0, 0.13, 0), c)
+			_loft(SPINE, "Gilet", [[-0.02, 0.322, 0.207], [0.12, 0.312, 0.202], [0.3, 0.382, 0.247, -0.008], [0.43, 0.405, 0.236, -0.002], [0.46, 0.37, 0.22]], c, 0.28)
 		&"sciarpa":
-			_box(SPINE, "Sciarpa", Vector3(0.3, 0.07, 0.28), Vector3(0, 0.49, 0), c)
-			_box(SPINE, "Capo", Vector3(0.07, 0.26, 0.02), Vector3(0.08, 0.35, -0.131), c)
+			_loft(SPINE, "Sciarpa", [[0.455, 0.32, 0.25, 0.0], [0.5, 0.29, 0.23, 0.005], [0.56, 0.2, 0.17, 0.01]], c, 0.3)
+			var tail: Array = []
+			BodyMesh.loft_between(tail, Vector3(0.07, 0.48, -0.125), Vector3(0.09, 0.26, -0.135), [[0.0, 0.075, 0.025], [1.0, 0.07, 0.02]], 0.2)
+			_add(SPINE, "Capo", tail, c)
 		&"tonaca":
-			_box(HIPS, "Tonaca", Vector3(0.42, 0.74, 0.3), Vector3(0, -0.33, 0), def.shirt_color)
+			_loft(HIPS, "Tonaca", [[0.09, 0.325, 0.21], [-0.1, 0.36, 0.24], [-0.7, 0.44, 0.31], [-0.74, 0.435, 0.305]], def.shirt_color, 0.3)
 		&"camice":
-			_box(HIPS, "Camice", Vector3(0.42, 0.5, 0.3), Vector3(0, -0.2, 0), def.shirt_color)
-			_box(SPINE, "Camice alto", Vector3(0.396, 0.5, 0.236), Vector3(0, 0.25, 0), def.shirt_color)
+			_loft(HIPS, "Camice", [[0.09, 0.33, 0.215], [-0.1, 0.355, 0.235], [-0.45, 0.4, 0.27], [-0.47, 0.395, 0.265]], def.shirt_color, 0.3)
+			_loft(SPINE, "Camice alto", [[-0.02, 0.322, 0.207], [0.12, 0.312, 0.202], [0.3, 0.382, 0.247, -0.008], [0.43, 0.405, 0.236, -0.002], [0.5, 0.34, 0.2, 0.005]], def.shirt_color, 0.28)
 		&"fascia":
-			_box(SPINE, "Fascia", Vector3(0.075, 0.5, 0.236), Vector3(0, 0.28, 0), SASH_GREEN, Vector3(0, 0, -38))
-			_box(SPINE, "Fascia rossa", Vector3(0.025, 0.5, 0.24), Vector3(0.03, 0.28, 0), SASH_RED, Vector3(0, 0, -38))
+			# tricolore di traverso, dalla spalla destra al fianco sinistro, aderente al busto
+			for band: Array in [[0.0, 0.075, SASH_GREEN, 0.0, "Fascia"], [0.028, 0.026, SASH_RED, 0.006, "Fascia rossa"]]:
+				var sash: Array = []
+				var dx: float = band[0]
+				var grow: float = band[3]
+				BodyMesh.loft_between(sash, Vector3(0.14 + dx, 0.47, 0.0), Vector3(-0.13 + dx, 0.04, 0.0), [
+					[0.0, band[1], 0.21 + grow, -0.002], [0.3, band[1], 0.25 + grow + belly * 0.4, -0.008 - belly * 0.2],
+					[0.55, band[1], 0.245 + grow + belly * 1.8, -0.008 - belly * 0.9], [0.8, band[1], 0.215 + grow + belly * 2.0, -belly],
+					[1.0, band[1], 0.215 + grow + belly * 1.2, -belly * 0.6]], 0.25)
+				_add(SPINE, band[4], sash, band[2])
 		&"occhiali":
 			for s: float in [-1.0, 1.0]:
 				var x := s * CharacterFace.EYE_X
