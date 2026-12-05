@@ -73,7 +73,7 @@ Riferimenti fotografici per il futuro rifacimento della mappa: `/mnt/project-fil
 
 ## 4. Personaggi e famiglie
 
-Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/build_voices.gd`, argomenti in `tools/argomenti/<id>.gd` (generati in `data/dialogue/argomenti/<id>.tres` da `tools/build_topics.gd`).
+Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/voci/<id>.gd` (generate in `data/dialogue/voci/<id>.tres` da `tools/build_voices.gd`), argomenti in `tools/argomenti/<id>.gd` (generati in `data/dialogue/argomenti/<id>.tres` da `tools/build_topics.gd`).
 
 ### Famiglia Bonfanti (casa di Ernesto)
 - **Ernesto Bonfanti**, 74, ex minatore. Burbero, leale, orgoglioso, riservato, **geloso**. Barbone bianco. Orto, intaglio sul ceppo, legna, osteria la sera. Grappa clandestina nel baule (il martedì e il sabato sera se ne beve una, ogni tanto esagera). Parla "Cerea", "neh", "boja"; dà del Lei, poi del tu da intesa 60. Ha un maiale da tartufi.
@@ -370,7 +370,7 @@ Piccole cose della legge rimaste (S5 della scheda 16: sequestro, verbale e cella
 - `tools/build_npcs.gd`: funzione + elenco in `_init` + `RELATIONS_Nx`; `short_name` se il nome comincia con un titolo; le azioni di riempimento hanno `base_weight > 0`; niente saluti scritti lì (solo `chiacchiera`).
 - Case sopra le botteghe: `(id, edificio)` in `CASE_NPC` di `genera_paese.py` + `HOME_ABOVE` in `tests/unit/test_new_buildings.gd`; poi `ABITANTI`, `CONTENUTI`.
 - Nodo in `test_scene.tscn`, `HOMES` in `tests/test_places.gd`, id nelle liste dei test, borsellino e paga in `prezzi.tres`.
-- Voce in fondo a `tools/build_voices.gd` (almeno 120 righe, `{saluto}`, `<<Lei|tu>>`, `@lavoro`, `mondo_arma_*`, `sfida_*`, `chiedi_*`, `intento_*`, `mondo_lungo_*`, `ripetuto`, `cosa_fai_privato`, `mondo_impegno_ritardo`, `dorme`, `attivita_<azione>`); azioni in `ActionTalk.SAYS` e `QUESTIONS`; nome in `LineGrammar` `PROPER`; argomenti in `tools/argomenti/<id>.gd` (poi `tools/build_topics.gd`) + titoli in `notebook_titles.gd`.
+- Voce in un file nuovo `tools/voci/<id>.gd`, con `static func voice()` (almeno 120 righe, `{saluto}`, `<<Lei|tu>>`, `@lavoro`, `mondo_arma_*`, `sfida_*`, `chiedi_*`, `intento_*`, `mondo_lungo_*`, `ripetuto`, `cosa_fai_privato`, `mondo_impegno_ritardo`, `dorme`, `attivita_<azione>`); azioni in `ActionTalk.SAYS` e `QUESTIONS`; nome in `LineGrammar` `PROPER`; argomenti in `tools/argomenti/<id>.gd` (poi `tools/build_topics.gd`) + titoli in `notebook_titles.gd`.
 - Lanciare `tests/soak/routine_abitanti.gd`; foto in `tools/foto/foto_edifici.gd`, in `/mnt/project-files/foto_0.7/nX/`.
 
 ---
