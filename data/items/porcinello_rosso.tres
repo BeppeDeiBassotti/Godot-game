@@ -8,5 +8,6 @@ id = &"porcinello_rosso"
 display_name = "Leccinum vulpinum - porcinello rosso"
 description = "La crava delle conifere: cappello rosso volpe, squame scure sul gambo. Nelle peccete in quota."
 weight = 0.1
+volume = 0.97
 scene_path = "res://assets/oggetti/porcinello_rosso.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

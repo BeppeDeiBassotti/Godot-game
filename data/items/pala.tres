@@ -8,5 +8,6 @@ id = &"pala"
 display_name = "Pala"
 description = "Una pala con il manico consumato."
 weight = 2.0
+volume = 10.92
 scene_path = "res://assets/oggetti/pala.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])

@@ -8,5 +8,6 @@ id = &"cortinario_orellano"
 display_name = "Cortinarius orellanus - cortinario orellano"
 description = "MORTALE. Un fungo fulvo qualunque, senza segni particolari. Nessun sintomo per giorni, poi i reni smettono di funzionare."
 weight = 0.04
+volume = 0.37
 scene_path = "res://assets/oggetti/cortinario_orellano.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"mortale"])

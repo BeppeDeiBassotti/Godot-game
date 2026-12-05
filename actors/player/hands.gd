@@ -83,6 +83,8 @@ var _item: ItemInstance
 var _camera: Camera3D
 var _effects := HandsEffects.new()
 var _off_view: Node3D
+## La luce della torcia (un oggetto con il tag &"luce" in una delle due mani).
+var _torch: SpotLight3D
 var _weapons: HandsWeapons
 
 
@@ -238,6 +240,7 @@ func ammo_boxes() -> int:
 
 
 func _on_equipped_changed(item: ItemInstance) -> void:
+	_update_torch()
 	if _character != null and _character.agent != null:
 		_character.agent.hotbar.note_held(item)
 	var path := _scene_path(item)
@@ -247,9 +250,11 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 	hold(load(path), item)
 
 
-## La mano secondaria si limita a mostrare l'oggetto a sinistra (non si usa ancora).
-## TODO(milestone 4): usare l'oggetto della mano secondaria (lanterna, scudo...).
+## La mano secondaria mostra l'oggetto a sinistra: si tiene e basta (le armi lì non
+## sparano e non feriscono), salvo la torcia che fa luce. F scambia le mani.
+## TODO(milestone 4): altri usi della mano secondaria (scudo, lanterna da appendere...).
 func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
+	_update_torch()
 	if slot != AgentState.SLOT_OFF:
 		return
 	if _off_view != null:
@@ -266,6 +271,29 @@ func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	# la posa della mano destra, specchiata a sinistra
 	_off_view = HandsEffects.make_view("ManoSecondaria", off_hand_pose, model)
 	add_child(_off_view)
+
+
+## Accende la luce se in una delle due mani c'è una torcia (tag &"luce"), se no la spegne.
+func _update_torch() -> void:
+	var lit := false
+	if _character != null and _character.agent != null:
+		for slot: StringName in [AgentState.SLOT_MAIN, AgentState.SLOT_OFF]:
+			var it := _character.agent.equipped_in(slot)
+			lit = lit or (it != null and it.definition != null and it.definition.has_tag(&"luce"))
+	if lit and _torch == null:
+		_torch = SpotLight3D.new()
+		_torch.name = "Torcia"
+		_torch.light_color = Color(1.0, 0.93, 0.78)
+		_torch.light_energy = 3.0
+		_torch.spot_range = 22.0
+		_torch.spot_angle = 26.0
+		_torch.spot_attenuation = 1.2
+		_torch.shadow_enabled = true
+		_torch.position = Vector3(-0.15, -0.1, -0.2)
+		add_child(_torch)
+	elif not lit and _torch != null:
+		_torch.queue_free()
+		_torch = null
 
 
 ## Appena raccolto un oggetto, se le mani sono vuote lo si impugna.

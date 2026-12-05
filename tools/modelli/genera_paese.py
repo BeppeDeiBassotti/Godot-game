@@ -350,7 +350,7 @@ CONTENUTI = {
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
-		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia"],
+		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia"],
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
@@ -360,7 +360,7 @@ CONTENUTI = {
 		"credenza": ["pane", "cipolla"],
 		"comodino": ["barattolo_monete"],
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
-			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino"],
+			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia"],
 	},
 	"municipio": {
 		"frigo": ["formaggio", "pane"],
@@ -506,6 +506,30 @@ def mobili(sc: "Scene", houses: dict, where: dict) -> None:
 			if owner:
 				lines.append(f'owner_id = &"{owner}"')
 			sc.node("\n".join(lines))
+
+
+def oggetti_sparsi(sc: "Scene", where: dict) -> None:
+	"""Gli oggetti veri che un edificio lascia in giro (punti["oggetti"]: tipo, x, y, z, yaw in
+	coordinate del modello), come il ceppo di Ernesto con l'accetta e la legna: Pickup sotto
+	Mobili, del padrone dell'edificio. Quelli piccoli si raccolgono, il ceppo si sposta."""
+	for name, (x, z, th, punti) in where.items():
+		owner = ABITANTI.get(name, PADRONI.get(name, ""))
+		for k, (kind, lx, ly, lz, yaw) in enumerate((punti or {}).get("oggetti", [])):
+			dx, dz = rot_y(th, lx, lz)
+			wx, wz = x + dx, z + dz
+			lines = [
+				f'[node name="{kind}_{name}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
+				f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.02 + ly, wz, th + yaw)}",
+			]
+			if owner:
+				lines.append(f'owner_id = &"{owner}"')
+			sc.node("\n".join(lines))
+
+
+def _scena_oggetto(kind: str) -> str:
+	"""La scena di un oggetto: assets/oggetti/ (generati) o world/items/ (fatti a mano, la legna)."""
+	gen = ROOT / "assets" / "oggetti" / f"{kind}.tscn"
+	return f"res://assets/oggetti/{kind}.tscn" if gen.exists() else f"res://world/items/{kind}.tscn"
 
 
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
@@ -931,6 +955,7 @@ def main() -> None:
 	sc.instance("Armeria", f"{nav}/Case", "res://world/armeria.tscn", tr(ax, ground(ax, az), az, 0.0))
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
+	oggetti_sparsi(sc, where)
 	# le piante di canapa di Tóni (fuori da Navigazione: le cime si raccolgono e ricrescono)
 	for i, (cx, cz) in enumerate(CANAPA):
 		sc.instance(f"Canapa{i + 1}", "Mobili", "res://world/nature/pianta_canapa.tscn", tr(cx, ground(cx, cz), cz, i * 1.3))

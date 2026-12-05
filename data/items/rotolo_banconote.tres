@@ -8,5 +8,6 @@ id = &"rotolo_banconote"
 display_name = "Rotolo di banconote"
 description = "Banconote vecchie strette da un elastico. Troppi soldi per una pensione da minatore."
 weight = 0.05
+volume = 0.3
 scene_path = "res://assets/oggetti/rotolo_banconote.tscn"
 tags = Array[StringName]([&"ricordo", &"soldi"])

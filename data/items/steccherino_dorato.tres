@@ -8,5 +8,6 @@ id = &"steccherino_dorato"
 display_name = "Hydnum repandum - steccherino dorato"
 description = "Cappello color albicocca chiaro; sotto, al posto delle lamelle, tanti aculei fragili. Faggete e abetaie, fino ai primi geli."
 weight = 0.07
+volume = 0.44
 scene_path = "res://assets/oggetti/steccherino_dorato.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

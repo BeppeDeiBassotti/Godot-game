@@ -8,5 +8,6 @@ id = &"foto_nonno"
 display_name = "Fotografia del nonno"
 description = "Un minatore giovane con il casco in mano. Dietro, a matita: \"Papà, 1973\"."
 weight = 0.05
+volume = 0.26
 scene_path = "res://assets/oggetti/foto_nonno.tscn"
 tags = Array[StringName]([&"ricordo"])

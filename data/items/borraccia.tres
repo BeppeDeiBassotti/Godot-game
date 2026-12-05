@@ -8,5 +8,6 @@ id = &"borraccia"
 display_name = "Borraccia d'acqua"
 description = "Una borraccia militare piena d'acqua della fontana."
 weight = 0.8
+volume = 2.38
 scene_path = "res://assets/oggetti/borraccia.tscn"
 tags = Array[StringName]([&"cibo", &"bevanda", &"acqua_da_bere"])

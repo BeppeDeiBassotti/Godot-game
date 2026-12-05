@@ -8,5 +8,6 @@ id = &"mazza_di_tamburo"
 display_name = "Macrolepiota procera - mazza di tamburo"
 description = "Un ombrello alto fino a trenta centimetri, con le squame brune e un anello che scorre sul gambo. Radure e margini dei boschi."
 weight = 0.12
+volume = 8.86
 scene_path = "res://assets/oggetti/mazza_di_tamburo.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

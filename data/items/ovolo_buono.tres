@@ -8,5 +8,6 @@ id = &"ovolo_buono"
 display_name = "Amanita caesarea - ovolo buono"
 description = "Il côcôn dei piemontesi: arancio vivo, lamelle e gambo giallo uovo, volva bianca a sacco. Querce e castagni assolati. Vietato raccoglierlo ancora chiuso."
 weight = 0.1
+volume = 0.99
 scene_path = "res://assets/oggetti/ovolo_buono.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

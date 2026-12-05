@@ -8,5 +8,6 @@ id = &"lettera_licenziamento"
 display_name = "Lettera da Milano"
 description = "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\" Spiegazzata e poi stirata con la mano."
 weight = 0.05
+volume = 0.35
 scene_path = "res://assets/oggetti/lettera_licenziamento.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])
