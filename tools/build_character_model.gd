@@ -54,6 +54,24 @@ func _init() -> void:
 
 
 # --- Corpo -------------------------------------------------------------------
+# Ogni pezzo è un solido a facce piene: una serie di sezioni (ottagoni ricavati da un
+# rettangolo smussato) unite tra loro, così braccia e gambe si assottigliano, il busto
+# ha petto e vita, la testa ha mascella e cranio, mani e scarpe hanno la loro forma.
+# I pezzi dello stesso colore appesi alla stessa articolazione diventano una sola mesh
+# (meno chiamate di disegno). Le misure seguono le vecchie scatole, così le animazioni,
+# i punti d'aggancio, il viso (CharacterFace) e i capi (CharacterOutfit) restano al
+# loro posto.
+
+const BEVEL_HEAD := 0.16
+## Testa, mani e piedi un po' più grandi del vero (stile caricaturale).
+const HEAD_SCALE := 1.1
+const HAND_SCALE := 1.15
+const FOOT_SCALE := 1.08
+
+## mesh in costruzione: nome -> {"parent": Node3D, "part": String, "tris": Array}
+var _pieces: Dictionary = {}
+var _order: Array[String] = []
+
 
 func _material(part: String) -> StandardMaterial3D:
 	if not _materials.has(part):
@@ -77,54 +95,107 @@ func _joint(parent: Node3D, owner_node: Node, joint_name: String, pos: Vector3) 
 	return j
 
 
-## Un parallelepipedo colorato. `part` (skin/shirt/pants/hair/shoes) dice quale
-## colore riceve: CharacterModel.apply_appearance() lo legge dai metadati.
-func _box(parent: Node3D, owner_node: Node, box_name: String, size: Vector3, pos: Vector3, part: String) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh.material = _material(part)
-	var mi := MeshInstance3D.new()
-	mi.name = box_name
-	mi.mesh = mesh
-	mi.position = pos
-	mi.set_meta(&"part", part)
-	parent.add_child(mi)
-	mi.owner = owner_node
+## La lista di triangoli della mesh `piece_name` (la crea appesa a `parent`).
+## `part` (skin/shirt/pants/hair/shoes) dice quale colore riceve:
+## CharacterModel.apply_appearance() lo legge dai metadati.
+func _piece(parent: Node3D, piece_name: String, part: String) -> Array:
+	if not _pieces.has(piece_name):
+		_pieces[piece_name] = {"parent": parent, "part": part, "tris": []}
+		_order.append(piece_name)
+	return _pieces[piece_name]["tris"]
+
+
+## Trasforma in mesh i pezzi raccolti, con le normali piatte (facce piene).
+func _finish_pieces(owner_node: Node) -> void:
+	for piece_name: String in _order:
+		var info: Dictionary = _pieces[piece_name]
+		var mesh := BodyMesh.to_mesh(info["tris"], _material(info["part"]))
+		var mi := MeshInstance3D.new()
+		mi.name = piece_name
+		mi.mesh = mesh
+		mi.set_meta(&"part", info["part"])
+		(info["parent"] as Node3D).add_child(mi)
+		mi.owner = owner_node
+
+
+## Ingrandisce i triangoli da `from` in poi attorno a `pivot`.
+static func _grow(tris: Array, from: int, pivot: Vector3, factor: float) -> void:
+	for i in range(from, tris.size()):
+		tris[i] = pivot + ((tris[i] as Vector3) - pivot) * factor
 
 
 func _build_body(model_root: Node3D) -> void:
 	var hips := _joint(model_root, model_root, "Hips", Vector3(0, HIPS_Y, 0))
-	_box(hips, model_root, "Bacino", Vector3(0.34, 0.16, 0.2), Vector3(0, 0.0, 0), "pants")
+	BodyMesh.loft_y(_piece(hips, "Bacino", "pants"), [
+		[-0.11, 0.30, 0.19, 0.0], [-0.06, 0.335, 0.21, 0.0], [0.03, 0.335, 0.21, 0.0], [0.085, 0.31, 0.195, 0.0]])
+	# cintura
+	BodyMesh.loft_y(_piece(hips, "Cintura", "shoes"), [[0.035, 0.342, 0.216], [0.075, 0.33, 0.21]], 0.3)
 
 	var spine := _joint(hips, model_root, "Spine", Vector3(0, 0.07, 0))
-	_box(spine, model_root, "Busto", Vector3(0.38, 0.5, 0.22), Vector3(0, 0.25, 0), "shirt")
+	BodyMesh.loft_y(_piece(spine, "Busto", "shirt"), [
+		[-0.01, 0.31, 0.195, 0.0], [0.12, 0.3, 0.19, 0.0], [0.3, 0.37, 0.235, -0.008],
+		[0.43, 0.395, 0.225, -0.002], [0.5, 0.33, 0.19, 0.005], [0.545, 0.17, 0.13, 0.01]])
 	# Punto d'aggancio dello zaino indossato (AgentState.SLOT_BACK), dietro la schiena (+Z).
 	_joint(spine, model_root, "Schiena", Vector3(0, 0.28, 0.13))
 
 	var head := _joint(spine, model_root, "Head", Vector3(0, 0.52, 0))
-	_box(head, model_root, "Collo", Vector3(0.1, 0.06, 0.1), Vector3(0, 0.02, 0), "skin")
-	_box(head, model_root, "Testa", Vector3(0.22, 0.24, 0.22), Vector3(0, 0.16, 0), "skin")
-	_box(head, model_root, "Capelli", Vector3(0.24, 0.07, 0.25), Vector3(0, 0.29, 0.005), "hair")
-	_box(head, model_root, "Nuca", Vector3(0.234, 0.16, 0.05), Vector3(0, 0.2, 0.11), "hair")
-	_box(head, model_root, "Naso", Vector3(0.04, 0.05, 0.05), Vector3(0, 0.14, -0.13), "skin")
+	# testa un po' più grande del vero: stile caricaturale (viso e capi la seguono)
+	head.scale = Vector3.ONE * HEAD_SCALE
+	var skin := _piece(head, "Testa", "skin")
+	BodyMesh.loft_y(skin, [[-0.01, 0.1, 0.1, 0.01], [0.06, 0.095, 0.095, 0.012]], 0.3)  # collo
+	BodyMesh.loft_y(skin, [
+		[0.03, 0.11, 0.11, -0.025], [0.075, 0.18, 0.21, -0.005], [0.13, 0.205, 0.215, 0.0],
+		[0.2, 0.215, 0.225, 0.0], [0.26, 0.205, 0.215, 0.003], [0.3, 0.165, 0.175, 0.008],
+		[0.318, 0.09, 0.1, 0.01]], BEVEL_HEAD)
+	# naso: stretto in alto, sporge in basso
+	BodyMesh.loft_y(skin, [[0.118, 0.046, 0.05, -0.128], [0.135, 0.044, 0.05, -0.13], [0.178, 0.028, 0.02, -0.114]], 0.3)
+	for sx: float in [-1.0, 1.0]:
+		BodyMesh.loft_between(skin, Vector3(sx * 0.1, 0.16, 0.012), Vector3(sx * 0.13, 0.165, 0.02),
+			[[0.0, 0.065, 0.045], [1.0, 0.058, 0.04]], 0.3)  # orecchie
+	var hair := _piece(head, "Capelli", "hair")
+	# calotta: dalla fronte (sopra le sopracciglia) alla cima
+	BodyMesh.loft_y(hair, [[0.252, 0.226, 0.236, 0.004], [0.29, 0.21, 0.222, 0.008], [0.322, 0.16, 0.175, 0.012], [0.34, 0.08, 0.09, 0.014]], BEVEL_HEAD)
+	# nuca e lati, dietro le orecchie (a parte: sotto un cappello resta, la calotta no)
+	BodyMesh.loft_y(_piece(head, "Nuca", "hair"), [[0.095, 0.19, 0.07, 0.088], [0.18, 0.226, 0.13, 0.058], [0.258, 0.228, 0.17, 0.042]], 0.25)
 
 	for side: String in ["L", "R"]:
 		var sx := -1.0 if side == "L" else 1.0
 		var shoulder := _joint(spine, model_root, "Shoulder" + side, Vector3(0.245 * sx, 0.46, 0))
-		_box(shoulder, model_root, "Braccio" + side, Vector3(0.1, 0.3, 0.11), Vector3(0, -0.12, 0), "shirt")
+		BodyMesh.loft_y(_piece(shoulder, "Braccio" + side, "shirt"), [
+			[0.035, 0.09, 0.1, 0.0, -0.012 * sx], [-0.01, 0.118, 0.12, 0.0], [-0.08, 0.115, 0.118, 0.0],
+			[-0.26, 0.09, 0.095, 0.0], [-0.3, 0.084, 0.09, 0.0]])
 		var elbow := _joint(shoulder, model_root, "Elbow" + side, Vector3(0, -0.27, 0))
-		_box(elbow, model_root, "Avambraccio" + side, Vector3(0.085, 0.24, 0.09), Vector3(0, -0.12, 0), "skin")
-		_box(elbow, model_root, "Mano" + side, Vector3(0.09, 0.08, 0.1), Vector3(0, -0.27, 0), "skin")
+		var sleeve := _piece(elbow, "Avambraccio" + side, "shirt")
+		BodyMesh.loft_y(sleeve, [[0.03, 0.088, 0.093, 0.0], [-0.07, 0.092, 0.1, -0.004], [-0.2, 0.074, 0.08, 0.0]])
+		BodyMesh.loft_y(sleeve, [[-0.19, 0.084, 0.09, 0.0], [-0.232, 0.08, 0.086, 0.0]], 0.3)  # polsino
+		# mano: piatta verso la coscia (spessa in x, larga in z), dita unite un po' piegate,
+		# pollice in avanti
+		var hand := _piece(elbow, "Mano" + side, "skin")
+		var hand_from := hand.size()
+		BodyMesh.loft_y(hand, [
+			[-0.228, 0.046, 0.066, 0.0], [-0.255, 0.052, 0.09, -0.006], [-0.3, 0.048, 0.094, -0.008],
+			[-0.335, 0.042, 0.088, -0.006], [-0.36, 0.034, 0.072, 0.004]], 0.32)
+		BodyMesh.loft_between(hand, Vector3(-sx * 0.008, -0.255, -0.04), Vector3(-sx * 0.016, -0.305, -0.07),
+			[[0.0, 0.032, 0.03], [1.0, 0.025, 0.024]], 0.3)
+		_grow(hand, hand_from, Vector3(0, -0.23, 0), HAND_SCALE)
 		# Punti d'aggancio degli oggetti in mano: Presa = mano principale (destra),
 		# PresaL = mano secondaria (sinistra). Vedi AgentState.SLOT_MAIN / SLOT_OFF.
 		_joint(elbow, model_root, "Presa" if side == "R" else "PresaL", Vector3(0, -0.3, -0.03))
 
 		var leg := _joint(hips, model_root, "Leg" + side, Vector3(0.095 * sx, -0.04, 0))
-		_box(leg, model_root, "Coscia" + side, Vector3(0.14, 0.42, 0.15), Vector3(0, -0.2, 0), "pants")
+		BodyMesh.loft_y(_piece(leg, "Coscia" + side, "pants"), [
+			[0.04, 0.15, 0.17, 0.0], [-0.1, 0.158, 0.165, -0.004], [-0.38, 0.122, 0.13, 0.0], [-0.44, 0.114, 0.12, 0.0]])
 		var knee := _joint(leg, model_root, "Knee" + side, Vector3(0, -0.42, 0))
-		_box(knee, model_root, "Stinco" + side, Vector3(0.12, 0.4, 0.13), Vector3(0, -0.2, 0), "pants")
+		BodyMesh.loft_y(_piece(knee, "Stinco" + side, "pants"), [
+			[0.03, 0.116, 0.122, 0.0], [-0.12, 0.122, 0.135, 0.01], [-0.33, 0.1, 0.106, 0.0], [-0.4, 0.106, 0.112, 0.0]])
 		var ankle := _joint(knee, model_root, "Ankle" + side, Vector3(0, -0.41, 0))
-		_box(ankle, model_root, "Piede" + side, Vector3(0.12, 0.07, 0.24), Vector3(0, -0.02, -0.05), "shoes")
+		# scarpa: tacco dietro, collo del piede alto, punta che si abbassa
+		var foot := _piece(ankle, "Piede" + side, "shoes")
+		BodyMesh.loft_z(foot, [
+			[0.065, 0.09, 0.07, -0.02], [0.035, 0.108, 0.095, -0.008], [-0.04, 0.115, 0.085, -0.014],
+			[-0.12, 0.118, 0.06, -0.026], [-0.175, 0.1, 0.045, -0.033], [-0.195, 0.07, 0.032, -0.039]])
+		_grow(foot, 0, Vector3(0, -0.055, 0.03), FOOT_SCALE)
+	_finish_pieces(model_root)
 
 
 # --- Animazioni --------------------------------------------------------------

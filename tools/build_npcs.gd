@@ -1292,14 +1292,14 @@ const ASPETTI := {
 	&"ernesto": [&"", &"coppola", [&"gilet"], Color(0.32, 0.27, 0.22)],
 	&"ines": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.3, 0.4, 0.5)],
 	&"michele": [&"lunghi", &"", [], Color(0.3, 0.3, 0.3)],
-	&"gigi": [&"calvo", &"", [&"grembiule"], Color(0.85, 0.84, 0.78)],
+	&"gigi": [&"calvo", &"", [&"pancia", &"grembiule"], Color(0.85, 0.84, 0.78)],
 	&"pina": [&"lunghi", &"", [&"grembiule"], Color(0.84, 0.82, 0.74)],
 	&"nino": [&"", &"lana", [], Color(0.28, 0.4, 0.62)],
-	&"aldo": [&"calvo", &"", [&"fascia"], Color(0.3, 0.3, 0.3)],
+	&"aldo": [&"calvo", &"", [&"pancia", &"fascia"], Color(0.3, 0.3, 0.3)],
 	&"chiara": [&"lunghi", &"", [&"gonna", &"occhiali"], Color(0.36, 0.3, 0.45)],
 	&"ettore": [&"calvo", &"", [&"camice", &"occhiali"], Color(0.3, 0.3, 0.3)],
 	&"toni": [&"", &"cappello", [&"gilet", &"sciarpa"], Color(0.34, 0.38, 0.26)],
-	&"cuccurullo": [&"", &"kepi", [], Color(0.14, 0.16, 0.26)],
+	&"cuccurullo": [&"", &"kepi", [&"pancia"], Color(0.14, 0.16, 0.26)],
 	&"bill": [&"", &"lana", [&"sciarpa"], Color(0.4, 0.36, 0.24)],
 }
 

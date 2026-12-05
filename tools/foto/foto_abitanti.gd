@@ -13,6 +13,11 @@ var _out := ""
 var _views: Array[Dictionary] = []
 var _step := 0
 var _plain := false
+## Con `solo=ernesto,rosa` fotografa solo quegli abitanti, più da vicino.
+var _only: PackedStringArray = []
+## Distanza e altezza guardata della camera (con `dist=` e `alt=`, per i primi piani).
+var _dist := 7.0
+var _alt := 0.9
 
 
 func _ready() -> void:
@@ -21,6 +26,12 @@ func _ready() -> void:
 			_out = a.substr(5)
 		elif a == "senza":
 			_plain = true  # la foto "prima": solo i colori
+		elif a.begins_with("solo="):
+			_only = a.substr(5).split(",")
+		elif a.begins_with("dist="):
+			_dist = float(a.substr(5))
+		elif a.begins_with("alt="):
+			_alt = float(a.substr(4))
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.62, 0.68, 0.74)
@@ -39,6 +50,8 @@ func _ready() -> void:
 		if f.ends_with(".tres"):
 			ids.append(f.get_basename())
 	ids.sort()
+	if not _only.is_empty():
+		ids = ids.filter(func(id: String) -> bool: return _only.has(id))
 	var n := ids.size()
 	var step_x := 0.95
 	for i in n:
@@ -65,6 +78,9 @@ func _ready() -> void:
 	# davanti = -Z del modello: yaw 180 li mostra di fronte alla camera, 215 di tre quarti
 	for yaw: float in [180.0, 215.0, 0.0]:
 		var nome := "fronte" if yaw == 180.0 else ("tre_quarti" if yaw == 215.0 else "dietro")
+		if not _only.is_empty():
+			_views.append({"file": nome, "cx": 0.0, "yaw": yaw})
+			continue
 		_views.append({"file": nome + "_sinistra", "cx": -3.6, "yaw": yaw})
 		_views.append({"file": nome + "_destra", "cx": 3.6, "yaw": yaw})
 
@@ -92,8 +108,8 @@ func _process(_d: float) -> void:
 
 
 func _apply(v: Dictionary) -> void:
-	_cam.position = Vector3(float(v["cx"]), 1.15, 7.0)
-	_cam.look_at(Vector3(float(v["cx"]), 0.9, 0.0))
+	_cam.position = Vector3(float(v["cx"]), _alt + 0.25, _dist)
+	_cam.look_at(Vector3(float(v["cx"]), _alt, 0.0))
 	for c in get_children():
 		if c is CharacterModel:
 			c.rotation_degrees.y = float(v["yaw"])
