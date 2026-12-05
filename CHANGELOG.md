@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Modelli e asset
+- **Animali meno a scatola**: cinghiale, lepre, gatto, cane, maiale, mucca, capre hanno il corpo a botte (petto più alto della groppa), il collo che unisce testa e corpo, il muso che si restringe, occhi e naso scuri, zampe a due pezzi con lo zoccolo scuro e la coda che cade (quella del gatto resta alta). Costano il doppio di prima (280–376 triangoli contro 120–216), ma gli animali in scena sono poche decine. Foto prima/dopo con `tools/foto/animali.tscn`.
 - **Alberi a foglia larga con più volume**: faggio, castagno, quercia, betulla e pioppo non hanno più la chioma a "lanterne" staccate dal tronco. Ora sono grumi di foglie sovrapposti, chiari in cima e scuri sotto, con il tronco che si biforca dentro la chioma. Quattro toni nuovi in fondo alla palette (`faggio_chiaro`, `castagno_chiaro`, `quercia_chiara`, `pioppo_chiaro`). Foto prima/dopo con `tools/foto/alberi.tscn`.
 - **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
 
