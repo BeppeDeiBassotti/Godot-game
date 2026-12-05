@@ -56,6 +56,26 @@ const VERBS := {
 	&"rang_alone": "stanotte la campana ha suonato da sola",
 	&"saw_zombie": "uno di quelli del bosco è sceso in paese, l'hanno visto{luogo}",
 	&"came_armed": "{s} gira con un'arma in mano{luogo}",
+	# i segreti (scheda 18): di solito parla `Secret.told_as`, queste sono il ripiego
+	&"odd_habit": "{s} ha una stranezza che non dice a nessuno",
+	&"lied_about_self": "{s} non è quello che racconta di essere",
+	&"served_time": "{s} è stato in prigione",
+	&"cheats_on": "{s} ha un'altra storia",
+	&"fathered": "{s} ha un figlio che non ha mai riconosciuto",
+	&"hides_kin": "{s} ha un parente che finge di non conoscere",
+	&"gambles": "{s} si gioca i soldi",
+	&"uses_drugs": "{s} si droga di nascosto",
+	&"distills": "{s} fa la grappa di nascosto",
+	&"bigamy": "{s} era già sposato",
+	&"snoops": "{s} ficca il naso nelle cose degli altri",
+	&"embezzled": "{s} ha preso soldi che non erano suoi",
+	&"smuggles": "{s} fa contrabbando",
+	&"swindles": "{s} imbroglia la gente",
+	&"impersonates": "{s} si fa passare per un altro",
+	&"fakes_profession": "{s} fa un mestiere senza averne il titolo",
+	&"deals": "{s} vende roba",
+	&"harmed": "{s} ha fatto del male a qualcuno",
+	&"ran_over": "{s} ha investito una persona ed è scappato",
 	&"seen_high": "{s} l'hanno visto ubriaco fradicio, o fatto di chissà cosa{luogo}",
 	&"shared_substance": "{s} e {o} hanno bevuto e fumato insieme{luogo}",
 	&"offered_drugs": "{s} va in giro a offrire droga, anche a {o}{luogo}",
@@ -111,6 +131,10 @@ const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina"}
 ## `names` non dica come lo chiama chi racconta (PlayerNames.names_for).
 static func describe(m: Memory, names: Dictionary) -> String:
 	var template: String = VERBS.get(m.verb, "{s} e {o}: qualcosa è successo{luogo}")
+	# un segreto si racconta con le sue parole (Secret.told_as, con {s} = il padrone)
+	var secret := SecretCatalog.shared().by_fact(m.key())
+	if secret != null and secret.told_as != "":
+		return secret.told_as.format({"s": name_of(m.subject, names)})
 	# il luogo detto a voce: "all'osteria", non "(osteria)"
 	var place := ""
 	if ActionTalk.TOWARD.has(m.place):

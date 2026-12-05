@@ -5,15 +5,154 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_sk21a"]
 
 [sub_resource type="Resource" id="Resource_al5rk"]
+script = ExtResource("3_sk21a")
+id = &"carta_d_identita_bill"
+secret_id = &"figlio_del_sindaco"
+kind = 1
+ref = &"carta_d_identita_bill"
+place = &"riparo_bill"
+strength = 55.0
+proof = true
+note = "Nel sacco a pelo di Bill una carta d'identità scaduta: Ferraris Guglielmo, nato a Pianvecchio."
+
+[sub_resource type="Resource" id="Resource_8mpxt"]
+script = ExtResource("3_sk21a")
+id = &"foto_di_un_ragazzo"
+secret_id = &"figlio_del_sindaco"
+kind = 1
+ref = &"foto_di_un_ragazzo"
+place = &"casa_aldo"
+note = "Nel cassetto del sindaco la foto di un ragazzo: ha gli occhi di Bill."
+
+[sub_resource type="Resource" id="Resource_vxu1p"]
+script = ExtResource("3_sk21a")
+id = &"papa_da_ubriaco@figlio_del_sindaco"
+secret_id = &"figlio_del_sindaco"
+kind = 4
+ref = &"papa_da_ubriaco"
+note = "Da ubriaco, Bill ha chiamato il sindaco \"papà\"."
+
+[sub_resource type="Resource" id="Resource_o7fju"]
+script = ExtResource("3_sk21a")
+id = &"don_livio@figlio_del_sindaco"
+secret_id = &"figlio_del_sindaco"
+kind = 5
+ref = &"don_livio"
+strength = 25.0
+note = "Don Livio: \"Quel ragazzo ha una casa, qui. Solo che è chiusa a chiave.\""
+
+[sub_resource type="Resource" id="Resource_230h8"]
+script = ExtResource("2_2lo3s")
+id = &"figlio_del_sindaco"
+owner_id = &"bill"
+title = "Bill è il figlio del sindaco"
+vague_title = "Chi è Bill"
+kind = 2
+description = "Si chiama Guglielmo Ferraris: è il figlio di Aldo. Il padre l'ha cacciato di casa vent'anni fa, e ora fa finta di non conoscerlo. Bill è tornato in paese per fargli vergogna."
+fact_verb = &"hides_kin"
+fact_object = &"figlio_del_sindaco"
+told_as = "{s} si chiama Guglielmo Ferraris: è il figlio del sindaco, che fa finta di non conoscerlo"
+vague_as = Array[String](["Bill è di qui", "Il sindaco conosce Bill"])
+involved = Array[StringName]([&"aldo"])
+known_by = Array[StringName]([&"don_livio"])
+stake = 90.0
+cover = "Sono di passaggio, capo."
+aftermath = Array[StringName]([&"scena", &"vergogna"])
+clues = Array[ExtResource("3_sk21a")]([SubResource("Resource_al5rk"), SubResource("Resource_8mpxt"), SubResource("Resource_vxu1p"), SubResource("Resource_o7fju")])
+
+[sub_resource type="Resource" id="Resource_lc1i1"]
+script = ExtResource("3_sk21a")
+id = &"lattina_alla_fermata"
+secret_id = &"lattina"
+kind = 1
+ref = &"lattina_alla_fermata"
+place = &"fermata"
+strength = 50.0
+proof = true
+note = "Dietro la panca della fermata una lattina di monete, con un biglietto: \"per Sara, 7 anni\"."
+
+[sub_resource type="Resource" id="Resource_ww41b"]
+script = ExtResource("3_sk21a")
+id = &"disegni_di_bill"
+secret_id = &"lattina"
+kind = 1
+ref = &"disegni_di_bill"
+place = &"riparo_bill"
+note = "Sotto la tettoia, disegni a pastello: un cane, una casa, \"papà ti pensa\"."
+
+[sub_resource type="Resource" id="Resource_q7eta"]
+script = ExtResource("3_sk21a")
+id = &"don_livio@lattina"
+secret_id = &"lattina"
+kind = 5
+ref = &"don_livio"
+note = "Don Livio: Bill ha qualcuno a cui pensare, a Torino."
+
+[sub_resource type="Resource" id="Resource_3kmj7"]
 script = ExtResource("2_2lo3s")
 id = &"lattina"
 owner_id = &"bill"
 title = "La lattina di Bill"
-vague_title = "Bill mette via delle monete"
-description = "Le monete dell'elemosina non le spende tutte: una parte la mette in una lattina sotto il sacco a pelo, e non dice per chi."
-draft = true
+vague_title = "La lattina di Bill"
+description = "Ha una figlia di sei anni in affido a Torino. Mette da parte le monete in una lattina per il suo compleanno e le manda un disegno ogni settimana."
+fact_verb = &"odd_habit"
+fact_object = &"lattina"
+told_as = "{s} ha una figlia in affido a Torino, e mette via le monete per lei"
+vague_as = Array[String](["Bill ha dei soldi nascosti"])
+known_by = Array[StringName]([&"don_livio"])
+stake = 55.0
+cover = "Spiccioli per la roba, capo."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_sk21a")]([SubResource("Resource_lc1i1"), SubResource("Resource_ww41b"), SubResource("Resource_q7eta")])
+
+[sub_resource type="Resource" id="Resource_43vl2"]
+script = ExtResource("3_sk21a")
+id = &"prende_la_toma"
+secret_id = &"toma_di_bill"
+kind = 3
+ref = &"prendere_toma"
+place = &"alpeggio"
+strength = 60.0
+note = "Di notte Bill sale al sasso, prende la toma e la mangia tornando giù."
+
+[sub_resource type="Resource" id="Resource_kpu4x"]
+script = ExtResource("3_sk21a")
+id = &"briciole_di_toma"
+secret_id = &"toma_di_bill"
+kind = 1
+ref = &"briciole_di_toma"
+place = &"riparo_bill"
+strength = 40.0
+proof = true
+note = "Sotto la tettoia di Bill, croste di toma con il marchio dell'alpeggio di Tóni."
+
+[sub_resource type="Resource" id="Resource_kqjei"]
+script = ExtResource("3_sk21a")
+id = &"sai_di_formaggio@toma_di_bill"
+secret_id = &"toma_di_bill"
+kind = 4
+ref = &"sai_di_formaggio"
+strength = 20.0
+note = "Bill sa di formaggio, e dice che è il sapone."
+
+[sub_resource type="Resource" id="Resource_6i5nr"]
+script = ExtResource("2_2lo3s")
+id = &"toma_di_bill"
+owner_id = &"bill"
+title = "La toma la mangia Bill"
+vague_title = "Chi mangia la toma"
+kind = 1
+description = "È lui che ogni notte si mangia la toma che Tóni lascia per il Lungo."
+fact_verb = &"odd_habit"
+fact_object = &"toma_di_bill"
+told_as = "{s} ogni notte si mangia la toma che Tóni lascia per il Lungo"
+vague_as = Array[String](["Il Lungo mangia la toma di Tóni"])
+stake = 25.0
+cover = "Io? Formaggio? Mai, capo."
+aftermath = Array[StringName]([&"sollievo", &"scena"])
+clues = Array[ExtResource("3_sk21a")]([SubResource("Resource_43vl2"), SubResource("Resource_kpu4x"), SubResource("Resource_kqjei")])
 
 [resource]
 script = ExtResource("1_8tywp")
 owner_id = &"bill"
-secrets = Array[ExtResource("2_2lo3s")]([SubResource("Resource_al5rk")])
+secrets = Array[ExtResource("2_2lo3s")]([SubResource("Resource_230h8"), SubResource("Resource_3kmj7"), SubResource("Resource_6i5nr")])

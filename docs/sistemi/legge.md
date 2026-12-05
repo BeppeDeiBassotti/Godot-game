@@ -22,6 +22,11 @@ Solo quello che sa la sua mente, come ogni abitante: i ricordi visti o sentiti d
 | bestie ferite, esplosioni / bestie ammazzate | multa di 40 / 80 € |
 | minacce, botte, a terra, quasi ammazzato, ammazzato **una persona** | cella: 3, 6, 10, 24, 72 ore (`ARREST_HOURS`) |
 | evasione (`escaped_cell`) | 6 ore in più |
+| segreti che sono reati (scheda 18): grappa di nascosto, droga, bigamia, posta aperta, truffa, soldi presi dalla cassa, mestiere senza titolo | multa di 20–200 € (`VERB_FINES`) |
+| contrabbando, sostituzione di persona, spaccio, pirata della strada | cella: 24, 12, 12, 48 ore (l'ultimo senza cauzione) |
+| figli e parenti nascosti, gioco, tradimenti | niente: il paese giudica, la legge no (`NOT_A_CRIME`) |
+
+La multa di un fatto la dice `Justice.fine_for(verbo, ordinanze)`.
 
 Se la vittima è un bambino le ore raddoppiano e la **cauzione** non c'è; non c'è nemmeno per "quasi ammazzato" e "ammazzato". In una volta al massimo 96 ore. Chi non ha i soldi della multa va in cella per un'ora ogni 10 €. Il giocatore e gli abitanti si possono arrestare; i bambini no, l'appuntato nemmeno.
 

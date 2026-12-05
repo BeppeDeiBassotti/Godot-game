@@ -103,7 +103,7 @@ func test_news_answer_uses_fresh_event() -> void:
 	_fact(&"ottavio", &"goat_missing", &"ginevra", -40.0, 2.0)
 	mind.told_player["meteo"] = ctx.day
 	var s := _start()
-	mind.told_player.erase("evento|" + mind.memory.memories[0].key())
+	mind.told_player.erase("evento|" + mind.memory.memories[-1].key())
 	var text := WorldTalk.news(s, ctx, ctx.rng)
 	assert_true(text.contains("Ginevra"), text)
 	assert_eq(WorldTalk.news(s, ctx, ctx.rng), "")

@@ -5,15 +5,155 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_yij4w"]
 
 [sub_resource type="Resource" id="Resource_23oi4"]
+script = ExtResource("3_yij4w")
+id = &"lettera_del_provveditorato"
+secret_id = &"trasferimento"
+kind = 1
+ref = &"lettera_del_provveditorato"
+place = &"osteria"
+strength = 60.0
+proof = true
+note = "Nel cassetto dell'osteria una lettera del provveditorato per Chiara: trasferimento accettato. È lì da settimane."
+
+[sub_resource type="Resource" id="Resource_1xgl7"]
+script = ExtResource("3_yij4w")
+id = &"chiede_della_posta"
+secret_id = &"trasferimento"
+kind = 3
+ref = &"chiedere_posta"
+place = &"osteria"
+strength = 20.0
+note = "Chiara chiede ogni giorno se c'è posta per lei."
+
+[sub_resource type="Resource" id="Resource_fjrku"]
+script = ExtResource("3_yij4w")
+id = &"rosa@trasferimento"
+secret_id = &"trasferimento"
+kind = 5
+ref = &"rosa"
+note = "Rosa: \"La maestra sta bene dove sta.\" L'ha detto guardando il cassetto."
+
+[sub_resource type="Resource" id="Resource_pojnl"]
 script = ExtResource("2_k1t7m")
 id = &"trasferimento"
 owner_id = &"chiara"
 title = "La maestra ha chiesto il trasferimento"
-vague_title = "La maestra aspetta una lettera"
-description = "Ha chiesto il trasferimento in città e aspetta la lettera, che passa per le mani di Rosa."
-draft = true
+vague_title = "La lettera della maestra"
+description = "Ha chiesto il trasferimento in città. La risposta, accettata, è arrivata da settimane, ma Rosa l'ha tenuta nel cassetto: senza maestra la scuola chiude e l'osteria perde clienti."
+fact_verb = &"lied_about_self"
+fact_object = &"trasferimento"
+told_as = "{s} ha chiesto il trasferimento in città, e la risposta ce l'ha Rosa nel cassetto"
+vague_as = Array[String](["La maestra se ne va"])
+known_by = Array[StringName]([&"rosa"])
+stake = 55.0
+cover = "Io qui sto benissimo."
+aftermath = Array[StringName]([&"scena"])
+clues = Array[ExtResource("3_yij4w")]([SubResource("Resource_23oi4"), SubResource("Resource_1xgl7"), SubResource("Resource_fjrku")])
+
+[sub_resource type="Resource" id="Resource_xom8n"]
+script = ExtResource("3_yij4w")
+id = &"bozze_del_margaro"
+secret_id = &"fiamma_dolomiti"
+kind = 1
+ref = &"bozze_del_margaro"
+place = &"casa_maestra"
+strength = 60.0
+proof = true
+note = "A casa della maestra le bozze de \"Il margaro selvaggio\", corrette a mano con la sua scrittura. Dedica: \"a T.\""
+
+[sub_resource type="Resource" id="Resource_c4gwh"]
+script = ExtResource("3_yij4w")
+id = &"scaffale_fiamma"
+secret_id = &"fiamma_dolomiti"
+kind = 1
+ref = &"scaffale_fiamma"
+place = &"negozio"
+strength = 20.0
+note = "In negozio uno scaffale di romanzi di Fiamma Dolomiti. Vanno via bene."
+
+[sub_resource type="Resource" id="Resource_tocoy"]
+script = ExtResource("3_yij4w")
+id = &"pina@fiamma_dolomiti"
+secret_id = &"fiamma_dolomiti"
+kind = 5
+ref = &"pina"
+strength = 20.0
+note = "La Pina: i libri di Fiamma Dolomiti arrivano in negozio prima che in città."
+
+[sub_resource type="Resource" id="Resource_ridbh"]
+script = ExtResource("3_yij4w")
+id = &"che_bozze_correggi@fiamma_dolomiti"
+secret_id = &"fiamma_dolomiti"
+kind = 4
+ref = &"che_bozze_correggi"
+strength = 15.0
+note = "Chiara sa a memoria una frase de \"Il margaro selvaggio\"."
+
+[sub_resource type="Resource" id="Resource_5qni1"]
+script = ExtResource("2_k1t7m")
+id = &"fiamma_dolomiti"
+owner_id = &"chiara"
+title = "Fiamma Dolomiti"
+vague_title = "Fiamma Dolomiti"
+kind = 1
+description = "Scrive romanzi rosa piccanti con lo pseudonimo Fiamma Dolomiti. L'eroe dell'ultimo, \"Il margaro selvaggio\", è chiaramente Tóni."
+fact_verb = &"lied_about_self"
+fact_object = &"fiamma_dolomiti"
+told_as = "{s} è Fiamma Dolomiti, quella dei romanzi piccanti, e nell'ultimo c'è Tóni"
+vague_as = Array[String](["La maestra legge libri sconci", "C'è un libro su Tóni"])
+stake = 55.0
+cover = "Correggo bozze per una casa editrice."
+aftermath = Array[StringName]([&"vergogna", &"sollievo"])
+clues = Array[ExtResource("3_yij4w")]([SubResource("Resource_xom8n"), SubResource("Resource_c4gwh"), SubResource("Resource_tocoy"), SubResource("Resource_ridbh")])
+
+[sub_resource type="Resource" id="Resource_k836v"]
+script = ExtResource("3_yij4w")
+id = &"registro_del_fondo"
+secret_id = &"soldi_scuola"
+kind = 1
+ref = &"registro_del_fondo"
+place = &"scuola"
+strength = 50.0
+proof = true
+note = "Il registro del fondo della scuola non torna: prelievi piccoli, sempre di notte."
+
+[sub_resource type="Resource" id="Resource_4wnii"]
+script = ExtResource("3_yij4w")
+id = &"lettere_di_minaccia"
+secret_id = &"soldi_scuola"
+kind = 1
+ref = &"lettere_di_minaccia"
+place = &"casa_maestra"
+strength = 35.0
+note = "Lettere da Torino: \"Ultimo avviso, professoressa.\""
+
+[sub_resource type="Resource" id="Resource_8gs4e"]
+script = ExtResource("3_yij4w")
+id = &"telefono_di_notte"
+secret_id = &"soldi_scuola"
+kind = 3
+ref = &"giocare_al_telefono"
+place = &"piazzetta"
+note = "A notte fonda Chiara è in piazza col telefono, e non sta telefonando."
+
+[sub_resource type="Resource" id="Resource_f5tsj"]
+script = ExtResource("2_k1t7m")
+id = &"soldi_scuola"
+owner_id = &"chiara"
+title = "I soldi della scuola"
+vague_title = "I soldi della scuola"
+kind = 2
+description = "Gioca d'azzardo sul telefono, di notte, in piazza dove c'è campo. Ha debiti con gente di Torino che le scrive lettere di minaccia, e prende dal fondo della scuola."
+fact_verb = &"embezzled"
+fact_object = &"soldi_scuola"
+told_as = "{s} gioca d'azzardo e prende i soldi dal fondo della scuola"
+vague_as = Array[String](["Mancano soldi alla scuola", "La maestra ha debiti"])
+stake = 90.0
+cover = "Il gasolio è aumentato."
+aftermath = Array[StringName]([&"giustizia", &"perde_posto", &"rimedia"])
+clues = Array[ExtResource("3_yij4w")]([SubResource("Resource_k836v"), SubResource("Resource_4wnii"), SubResource("Resource_8gs4e")])
 
 [resource]
 script = ExtResource("1_cx427")
 owner_id = &"chiara"
-secrets = Array[ExtResource("2_k1t7m")]([SubResource("Resource_23oi4")])
+secrets = Array[ExtResource("2_k1t7m")]([SubResource("Resource_pojnl"), SubResource("Resource_5qni1"), SubResource("Resource_f5tsj")])

@@ -69,3 +69,68 @@ func test_finished_secrets_can_be_discovered() -> void:
 		assert_true(has_proof, "%s: almeno una prova" % who)
 		assert_true(without_talk > 0.0, "%s: almeno un indizio non a parole" % who)
 		assert_true(SecretRules.max_strength(s) >= SecretRules.KNOWS_AT, "%s: nessuna strada porta a saperlo" % who)
+
+
+# --- I 45 segreti approvati (docs/storia/segreti.md) --------------------------------
+
+func test_every_villager_has_three_secrets_and_the_mine_is_shared() -> void:
+	for id in npcs:
+		var mind := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
+		var finished := 0
+		for s in mind.secrets + mind.confided:
+			if not s.draft and s.holders().has(id) and (s.owner_id == id or s.involved.has(id)):
+				finished += 1
+		assert_true(finished >= 3, "%s ha i suoi tre segreti: %d" % [id, finished])
+	var mine := cat.find(&"miniera")
+	assert_eq(mine.owner_id, &"ernesto")
+	assert_true(mine.involved.has(&"don_livio") and mine.involved.has(&"aldo"), "nel giro sono in tre")
+	assert_eq(Offense.GRADES[mine.fact_verb], Offense.Grade.THEFT)
+
+
+func test_aftermath_uses_the_closed_list() -> void:
+	var allowed: Array[StringName] = [&"sollievo", &"vergogna", &"smette", &"rompe_coppia", &"gelosia", &"perde_posto",
+		&"rimedia", &"nega_per_sempre", &"scena", &"giustizia"]
+	for s in cat.all():
+		for a in s.aftermath:
+			assert_true(allowed.has(a), "segreto %s: voce di aftermath sconosciuta %s" % [s.id, a])
+		if not s.draft:
+			assert_true(s.told_as.contains("{s}"), "segreto %s: told_as nomina il padrone con {s}" % s.id)
+
+
+func test_a_secret_is_told_with_its_own_words_and_kept_by_who_holds_it() -> void:
+	var pina := NpcMind.from_definition(load("res://data/npcs/pina.tres"))
+	var fact: Memory = null
+	for m: Memory in pina.memory.about(&"gigi"):
+		if m.verb == &"fathered":
+			fact = m
+	assert_not_null(fact, "la Pina sa di Gigi e Nino")
+	assert_eq(MemoryText.describe(fact, {&"gigi": "Gigi"}), "Gigi è il padre di Nino")
+	assert_true(SecretRules.keeps(pina, fact))
+	assert_eq(Offense.spread_urge(pina, fact), 0.0, "non lo va a dire in giro")
+	assert_eq(Offense.label(pina, &"gigi"), "", "e non lo giudica come una novità")
+	assert_true(RumorDistortion.is_secret(fact))
+	assert_false(RumorDistortion.can_move(fact), "un segreto non cambia posto")
+	# chi lo viene a sapere da fuori invece lo giudica
+	var rosa := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	var heard := fact.retold(&"pina", 0.0, seeded_rng())
+	heard.reliability = 0.9
+	rosa.memory.add(heard)
+	assert_eq(Offense.label(rosa, &"gigi"), "uno con un figlio nascosto")
+
+
+func test_the_law_follows_the_verb() -> void:
+	assert_eq(Justice.fine_for(&"fathered"), 0, "non è cosa da appuntato")
+	assert_eq(Justice.fine_for(&"hides_kin"), 0)
+	assert_eq(Justice.fine_for(&"odd_habit"), 0)
+	assert_eq(Justice.fine_for(&"served_time"), 0, "ha già pagato")
+	assert_true(Justice.fine_for(&"fakes_profession") > Justice.fine_for(&"distills"), "multa grossa per il finto dottore")
+	assert_eq(Justice.fine_for(&"stole_from"), Justice.FINES[Offense.Grade.THEFT], "i fatti di prima non cambiano")
+	for verb: StringName in [&"smuggles", &"impersonates", &"deals", &"ran_over"]:
+		assert_true(Justice.ARREST_HOURS.has(verb), "%s: cella" % verb)
+	var cuccurullo := NpcMind.from_definition(load("res://data/npcs/cuccurullo.tres"))
+	var told := cat.find(&"viale_monza").fact_memory(10.0).retold(&"rosa", 0.0, seeded_rng())
+	told.reliability = 0.9
+	cuccurullo.memory.add(told)
+	var open_case := Justice.case_for(cuccurullo, &"giulia", 0.0, {})
+	assert_eq(open_case["sanction"], Justice.Sanction.ARREST, "se l'appuntato ci crede, arresta")
+	assert_eq(int(open_case["bail"]), 0)
