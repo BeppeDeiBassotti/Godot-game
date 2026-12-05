@@ -62,6 +62,9 @@ signal agent_died(npc_id: StringName, killer_id: StringName)
 signal rescued(victim_id: StringName, rescuer_id: StringName)
 @warning_ignore("unused_signal")
 signal rescue_started(rescuer_id: StringName, victim_id: StringName)
+## Un lavoro della casa della zia è finito (scheda 21): il cantiere cambia aspetto.
+@warning_ignore("unused_signal")
+signal house_job_done(job_id: StringName)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
@@ -108,6 +111,12 @@ var policing := WorldLaw.new(self)
 var ordinances := OrdinanceBook.new()
 ## Chi viola le ordinanze e chi lo vede; il patentino dal sindaco (autoload/world_ordinances.gd).
 var ordinance_watch := WorldOrdinances.new(self)
+## La casa della zia (scheda 21): a che punto sono i lavori (si salva nella sezione `casa`)
+## e i modelli dei lavori (data/casa/, non hanno stato).
+var house := HouseState.new()
+var house_jobs := RenovationCatalog.load_all()
+## Le porte dei lavori: posare i materiali, lavorare, l'aiuto degli abitanti (autoload/world_house.gd).
+var house_works := WorldHouse.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -210,6 +219,7 @@ func register_npc(mind: NpcMind) -> void:
 	_last_tick_hours[mind.npc_id] = GameClock.time.total_hours
 	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
 	mind.goal_changed.connect(_on_goal_changed.bind(mind))
+	house_works.teach(mind)
 	mind.commitment_resolved.connect(_on_commitment_resolved.bind(mind))
 	mind.broke_up.connect(_on_broke_up.bind(mind))
 
@@ -358,6 +368,7 @@ func shop_closed_text(place_id: StringName) -> String:
 ## un'intenzione realizzata (SocialIntentions.carry_out) o una visita che fa bene
 ## (GoalTriggers.comfort).
 func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
+	house_works.on_goal(mind, event, goal)
 	var other: NpcMind = minds.get(goal.about)  # null se non è un abitante, o se è morto
 	if event != GoalBook.Event.ACHIEVED or other == null:
 		return
@@ -510,6 +521,8 @@ func make_context() -> WorldContext:
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
+	ctx.house = house
+	ctx.house_jobs = house_jobs
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 		if (minds[id] as NpcMind).is_asleep():
