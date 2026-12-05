@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
+
 ### Mondo
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
 

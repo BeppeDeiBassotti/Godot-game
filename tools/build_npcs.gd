@@ -117,6 +117,9 @@ func _init() -> void:
 				def.initial_relationships[other] = table[def.id][other]
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
 	_check(ResourceSaver.save(patch_ernesto(load("res://data/npcs/ernesto.tres")), "res://data/npcs/ernesto.tres"), &"ernesto")
+	for id: StringName in ASPETTI:
+		var path := "res://data/npcs/%s.tres" % id
+		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
 	DirAccess.make_dir_recursive_absolute("res://data/attivita")
 	for a: NpcAction in player_activities():
@@ -1199,3 +1202,36 @@ static func _look(d: NpcDefinition, skin: Color, shirt: Color, pants: Color, hai
 	d.pants_color = pants
 	d.hair_color = hair
 	d.height_scale = h
+
+
+## Pettinatura, copricapo e capi in più di ognuno (vedi CharacterOutfit): [pettinatura, copricapo,
+## capi, colore dei capi]. I colori sono smorzati: i caldi vivi stanno solo su superfici piccole.
+const ASPETTI := {
+	&"rosa": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.82, 0.8, 0.74)],
+	&"don_livio": [&"calvo", &"", [&"tonaca"], Color(0.1, 0.1, 0.12)],
+	&"giulia": [&"codino", &"", [&"sciarpa"], Color(0.78, 0.45, 0.25)],
+	&"ottavio": [&"", &"coppola", [&"gilet"], Color(0.3, 0.33, 0.24)],
+	&"ernesto": [&"", &"coppola", [&"gilet"], Color(0.32, 0.27, 0.22)],
+	&"ines": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.3, 0.4, 0.5)],
+	&"michele": [&"lunghi", &"", [], Color(0.3, 0.3, 0.3)],
+	&"gigi": [&"calvo", &"", [&"grembiule"], Color(0.85, 0.84, 0.78)],
+	&"pina": [&"lunghi", &"", [&"grembiule"], Color(0.84, 0.82, 0.74)],
+	&"nino": [&"", &"lana", [], Color(0.28, 0.4, 0.62)],
+	&"aldo": [&"calvo", &"", [&"fascia"], Color(0.3, 0.3, 0.3)],
+	&"chiara": [&"lunghi", &"", [&"gonna", &"occhiali"], Color(0.36, 0.3, 0.45)],
+	&"ettore": [&"calvo", &"", [&"camice", &"occhiali"], Color(0.3, 0.3, 0.3)],
+	&"toni": [&"", &"cappello", [&"gilet", &"sciarpa"], Color(0.34, 0.38, 0.26)],
+	&"cuccurullo": [&"", &"kepi", [], Color(0.14, 0.16, 0.26)],
+}
+
+
+static func patch_aspetto(d: NpcDefinition) -> NpcDefinition:
+	var row: Array = ASPETTI[d.id]
+	d.hair_style = row[0]
+	d.headwear = row[1]
+	var garments: Array[StringName] = []
+	for g: StringName in row[2]:
+		garments.append(g)
+	d.outfit = garments
+	d.accent_color = row[3]
+	return d
