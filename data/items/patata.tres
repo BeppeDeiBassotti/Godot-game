@@ -8,5 +8,6 @@ id = &"patata"
 display_name = "Patata"
 description = "Una patata di montagna, ancora sporca di terra."
 weight = 0.2
+volume = 0.39
 scene_path = "res://assets/oggetti/patata.tscn"
 tags = Array[StringName]([&"cibo", &"verdura"])

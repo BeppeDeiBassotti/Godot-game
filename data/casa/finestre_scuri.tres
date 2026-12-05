@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_xj0ev"]
+
+[resource]
+script = ExtResource("1_xj0ev")
+id = &"finestre_scuri"
+label = "Raddrizzare gli scuri"
+area = &"finestre"
+before_text = "Gli scuri pendono da un cardine solo e sbattono a ogni colpo di vento."
+after_text = "Gli scuri chiudono dritti e non sbattono più."
+materials = {
+&"asse": 2,
+&"cardine": 4,
+&"chiodi": 1
+}
+tools = Array[StringName]([&"martello", &"cacciavite"])
+hours = 3.0
+skilled = {
+&"ernesto": 1.3
+}
+ask_help = "Mi darebbe una mano con gli scuri di casa?"
+help_session = 1.5
+effects = {
+&"tepore": 0.1
+}

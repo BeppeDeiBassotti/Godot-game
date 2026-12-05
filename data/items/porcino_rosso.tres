@@ -8,5 +8,6 @@ id = &"porcino_rosso"
 display_name = "Boletus pinophilus - porcino rosso"
 description = "In Piemonte pôrsin rôs: cappello rosso mattone. Sotto abeti e castagni, a fine primavera e di nuovo in autunno."
 weight = 0.22
+volume = 1.25
 scene_path = "res://assets/oggetti/porcino_rosso.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

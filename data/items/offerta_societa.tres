@@ -8,5 +8,6 @@ id = &"offerta_societa"
 display_name = "Lettera della società"
 description = "Carta intestata Alpi Turismo S.r.l.: un'offerta per l'osteria \"e per i terreni dell'ex miniera\". Firmata, ma non ancora spedita."
 weight = 0.05
+volume = 0.35
 scene_path = "res://assets/oggetti/offerta_societa.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])

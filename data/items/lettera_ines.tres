@@ -8,5 +8,6 @@ id = &"lettera_ines"
 display_name = "Lettera mai spedita"
 description = "Datata novembre 1974: \"Cara Ines, non posso dirti cosa è successo laggiù. Ho fatto quello che dovevo.\" Il resto è cancellato a penna, con forza."
 weight = 0.05
+volume = 0.35
 scene_path = "res://assets/oggetti/lettera_ines.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])

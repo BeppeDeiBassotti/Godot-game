@@ -8,5 +8,6 @@ id = &"vino"
 display_name = "Bottiglia di vino"
 description = "Rosso della casa. L'etichetta è scritta a mano."
 weight = 1.0
+volume = 1.69
 scene_path = "res://assets/oggetti/vino.tscn"
 tags = Array[StringName]([&"cibo", &"bevanda", &"vino"])

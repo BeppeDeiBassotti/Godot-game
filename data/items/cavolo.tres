@@ -8,5 +8,6 @@ id = &"cavolo"
 display_name = "Cavolo"
 description = "Un cavolo verza, pesante e fresco."
 weight = 1.0
+volume = 5.56
 scene_path = "res://assets/oggetti/cavolo.tscn"
 tags = Array[StringName]([&"cibo", &"verdura"])

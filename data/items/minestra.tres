@@ -8,5 +8,6 @@ id = &"minestra"
 display_name = "Scodella di minestra"
 description = "Minestra di verdure e orzo, ancora tiepida."
 weight = 0.5
+volume = 2.17
 scene_path = "res://assets/oggetti/minestra.tscn"
 tags = Array[StringName]([&"cibo", &"piatto"])

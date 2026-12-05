@@ -12,6 +12,9 @@ const ITEMS_DIR := "res://data/items/"
 @export_multiline var description: String
 ## Peso in kg.
 @export var weight: float = 0.5
+## Volume in litri (la scatola che contiene il modello): dice quanti ne stanno in una
+## casella e se va in tasca (ItemSize). 0 = stimato dal peso. Lo scrivono i generatori.
+@export var volume: float = 0.0
 ## Scena da usare per mettere l'oggetto nel mondo (RigidBody3D + world/items/pickup.gd).
 ## È un percorso e non un PackedScene per evitare il riferimento circolare
 ## (la scena punta già a questo .tres).

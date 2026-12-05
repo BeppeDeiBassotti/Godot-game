@@ -8,6 +8,7 @@ id = &"cassa"
 display_name = "Cassa di legno"
 description = "Una cassa di legno a doghe. Buona per le mele, per la legna, per salirci sopra."
 weight = 6.0
+volume = 100.8
 scene_path = "res://assets/oggetti/cassa.tscn"
 tags = Array[StringName]([&"mobile"])
 carry = &"ingombrante"

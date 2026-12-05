@@ -8,5 +8,6 @@ id = &"machete"
 display_name = "Machete"
 description = "Un machete dalla lama larga. Apre la strada nei rovi, e non solo."
 weight = 0.8
+volume = 0.99
 scene_path = "res://assets/oggetti/machete.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])

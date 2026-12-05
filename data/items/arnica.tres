@@ -8,5 +8,6 @@ id = &"arnica"
 display_name = "Arnica montana - arnica"
 description = "Un fiore giallo arruffato dei pascoli magri di montagna. Buono per le contusioni, velenoso da mangiare."
 weight = 0.01
+volume = 0.28
 scene_path = "res://assets/oggetti/arnica.tscn"
 tags = Array[StringName]([&"fiore", &"non_commestibile"])

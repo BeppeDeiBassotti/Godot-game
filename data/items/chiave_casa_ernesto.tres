@@ -8,6 +8,7 @@ id = &"chiave_casa_ernesto"
 display_name = "Chiave di casa Ernesto"
 description = "Una chiave di ferro grossa e consumata, con un nastrino rosso sbiadito."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"casa_ernesto"
