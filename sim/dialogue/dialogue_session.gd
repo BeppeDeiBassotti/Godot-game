@@ -604,7 +604,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 
 ## Alla porta: decide se far entrare il giocatore (VisitRules). Se dice di no, chiude.
 func _ask_enter(ctx: WorldContext, rng: RandomNumberGenerator) -> void:
-	var answer := VisitRules.decide(mind, AgentState.PLAYER_ID, ctx.hour)
+	# la riga mostra la percentuale: l'esito è quello (Persuasion), non un'altra regola
+	var answer := VisitRules.Answer.LET_IN if Persuasion.grants(Persuasion.enter_chance(mind, ctx.hour), mind.npc_id, ctx) else VisitRules.Answer.REFUSE
 	entry_answer = answer
 	if answer == VisitRules.Answer.LET_IN:
 		VisitRules.invite(mind, AgentState.PLAYER_ID, ctx.total_hours())

@@ -285,7 +285,7 @@ Scelte di Claude, non dell'utente:
 4. **Nessun bisogno nuovo** "sicurezza": l'ansia per un segreto entra nell'umore e nelle scelte.
 5. **Un segreto può uscire anche senza il giocatore**, ma di rado.
 
-Domande per l'utente (non bloccano):
+Domande per l'utente: **chiuse il 05/12/2026**. Risposte: 1) sì, il numero anche su scuse, "posso entrare?" e favori (fatto); 2) sì, un ricattato con fegato può aggredire (S5); 3) sì, i bambini possono lasciarsi scappare i segreti dei grandi (S5, `SecretSlip`). In più: molta attenzione alle voci che si deformano, con un'opzione sì/no nel menu.
 
 1. Il numero a destra lo vuoi **su tutte** le righe dove provi a convincere (anche "posso entrare?", le scuse, i favori) o solo dove inganni, minacci o usi un segreto?
 2. Quando un ricatto fallisce e il ricattato ha fegato e un segreto scuro, può arrivare **ad aggredirti**? (Proposta: sì, è una conseguenza proporzionata.)
