@@ -16,6 +16,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
 
 ### Correzioni e comodità
+- **"In casa" solo tra i muri**: avvicinarsi all'orto di Ernesto, passare accanto alla legnaia o alla scala fuori non conta più come entrare in casa sua. Se resti fermo nell'orto o nel cortile di qualcuno e ti vede, ti chiede cosa ci fai lì, ti viene incontro e apre il dialogo con le solite risposte (PR #185).
+- **Tronchi solidi**: anche gli alberi tra le case e l'albero gigante hanno il tronco solido, la chioma resta attraversabile; gli abitanti ci girano attorno (PR #185).
 - **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
 - **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).
 - **Lo scatto parte da terra**: premere Maiusc in aria dopo un salto non ti fa più accelerare; si corre quando si ritocca terra (PR #181).
