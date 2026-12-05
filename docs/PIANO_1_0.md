@@ -93,7 +93,7 @@ Se Fable non è disponibile, le revisioni **restano in sospeso** e si fanno appe
 ### Regole per spendere poco
 
 1. **Un padrone per file conteso.** In ogni versione un solo thread tocca `tools/modelli/genera_paese.py`, uno solo `tools/build_npcs.gd`, uno solo le voci. Gli altri gli passano le richieste.
-2. **Dividere `tools/build_voices.gd`** (oggi un file solo da 300 KB) in un file per abitante, come primo lavoro della 0.9: chi scrive la voce di Rosa non deve leggere quella degli altri quattordici, e due thread possono scrivere voci insieme.
+2. **(Fatto) Dividere `tools/build_voices.gd`** (oggi un file solo da 300 KB) in un file per abitante, come primo lavoro della 0.9: chi scrive la voce di Rosa non deve leggere quella degli altri quattordici, e due thread possono scrivere voci insieme.
 3. **Ogni thread legge solo**: `CLAUDE.md`, le sezioni 9–11 di `docs/PASSAGGIO.md`, la sua scheda e la sua pagina in `docs/sistemi/`. Non tutto il repository.
 4. **Scheda prima del codice** per ogni sistema nuovo (Fable, breve), poi il codice a pezzi piccoli. Numeri riservati: **18** segreti e leve, **19** copertura dei dialoghi e scene, **20** case e stanze, **21** cose da fare e casa della zia, **22** la voce (LLM), **23** arrivo e partenza.
 5. **Scrittura prima, codice dopo**: storia, segreti e scene passano dall'utente come documento da approvare in blocco; solo dopo diventano dati. Niente lore scritta due volte.

@@ -8,5 +8,6 @@ id = &"pipa"
 display_name = "Pipa"
 description = "Una pipa di radica, consumata dai denti."
 weight = 0.08
+volume = 0.25
 scene_path = "res://assets/oggetti/pipa.tscn"
 tags = Array[StringName]([&"attrezzo"])

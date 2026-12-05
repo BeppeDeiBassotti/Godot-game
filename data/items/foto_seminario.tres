@@ -8,5 +8,6 @@ id = &"foto_seminario"
 display_name = "Fotografia del seminario"
 description = "Seminaristi in fila, 1978. Un giovane Don Livio è l'unico che non sorride."
 weight = 0.05
+volume = 0.26
 scene_path = "res://assets/oggetti/foto_seminario.tscn"
 tags = Array[StringName]([&"ricordo"])

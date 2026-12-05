@@ -8,5 +8,6 @@ id = &"trombetta_dei_morti"
 display_name = "Craterellus cornucopioides - trombetta dei morti"
 description = "La trômbëtta dij mort: una tromba nera e cava, quasi invisibile tra le foglie. In gruppi sotto faggi e castagni."
 weight = 0.02
+volume = 0.24
 scene_path = "res://assets/oggetti/trombetta_dei_morti.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

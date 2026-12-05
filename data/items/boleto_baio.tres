@@ -8,5 +8,6 @@ id = &"boleto_baio"
 display_name = "Imleria badia - boleto baio"
 description = "Cappello color castagna, lucido se bagnato; i pori gialli diventano blu se li tocchi. Nelle abetaie."
 weight = 0.1
+volume = 0.68
 scene_path = "res://assets/oggetti/boleto_baio.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

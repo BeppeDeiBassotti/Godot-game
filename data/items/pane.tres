@@ -8,5 +8,6 @@ id = &"pane"
 display_name = "Pagnotta"
 description = "Una pagnotta di segale, con la crosta dura. Dura una settimana."
 weight = 0.4
+volume = 5.08
 scene_path = "res://assets/oggetti/pane.tscn"
 tags = Array[StringName]([&"cibo", &"pane"])

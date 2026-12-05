@@ -8,5 +8,6 @@ id = &"salame"
 display_name = "Salame"
 description = "Un salame stagionato in cantina."
 weight = 0.3
+volume = 0.73
 scene_path = "res://assets/oggetti/salame.tscn"
 tags = Array[StringName]([&"cibo", &"salume"])

@@ -4,9 +4,13 @@ extends StaticBody3D
 ## manifesti in vigore (OrdinanceBook, in WorldState.ordinances) e col tasto E il
 ## giocatore li legge: le ordinanze finiscono nel taccuino (`ordinanza_<id>`), come
 ## quando gliele spiega il sindaco o gliele fa pagare l'appuntato.
-## Messa da tools/modelli/genera_paese.py (BACHECA_ORDINANZE).
+## Messa da tools/modelli/genera_paese.py (BACHECA_ORDINANZE). La stessa scena fa
+## anche la bacheca della piazza (`kind` = &"paese"): appuntamenti della settimana,
+## chi cerca qualcosa, avvisi. Cosa c'è scritto lo decide NoticeBoard (sim/world/),
+## la finestra che si apre con E è ui/notice_screen.gd.
 
-const TITLE := "ORDINANZE DEL SINDACO"
+## Quale bacheca: NoticeBoard.ORDINANCES (municipio) o NoticeBoard.VILLAGE (piazza).
+@export var kind: StringName = NoticeBoard.ORDINANCES
 ## Dove sta la scritta sulla tavola (coordinate del modello della bacheca).
 const TEXT_AT := Vector3(0.0, 1.42, 0.045)
 
@@ -43,15 +47,11 @@ func interact(by: Node) -> void:
 	if agent == null or agent.id != AgentState.PLAYER_ID:
 		return
 	var posted := _in_force()
-	if posted.is_empty():
-		UsableFixture._toast(by, "La bacheca è vuota.")
-		return
-	var now: float = GameClock.time.total_hours
-	var rows: PackedStringArray = []
-	for def in posted:
-		WorldState.player_knowledge.learn(StringName("ordinanza_%s" % def.id), &"", now)
-		rows.append("%s (multa %s)" % [def.title, Money.text(def.fine)] if def.fine > 0 else def.title)
-	UsableFixture._toast(by, "Alla bacheca: " + "; ".join(rows) + ".")
+	if kind == NoticeBoard.ORDINANCES:
+		var now: float = GameClock.time.total_hours
+		for def in posted:
+			WorldState.player_knowledge.learn(StringName("ordinanza_%s" % def.id), &"", now)
+	NoticeScreen.open_for(by, String(NoticeBoard.TITLES.get(kind, "Bacheca")), NoticeBoard.sheets(kind, posted, GameClock.time.day(), WorldState.minds))
 
 
 func _in_force() -> Array[OrdinanceDefinition]:
@@ -61,7 +61,11 @@ func _in_force() -> Array[OrdinanceDefinition]:
 
 func _refresh() -> void:
 	_shown_day = GameClock.time.day()
-	var rows: PackedStringArray = [TITLE, ""]
-	for def in _in_force():
-		rows.append("· " + def.title)
+	var rows: PackedStringArray = [String(NoticeBoard.TITLES.get(kind, "Bacheca")).to_upper(), ""]
+	if kind == NoticeBoard.ORDINANCES:
+		for def in _in_force():
+			rows.append("· " + def.title)
+	else:
+		for row: String in NoticeBoard.weekly_rows(GameClock.time.day()).slice(0, 2):
+			rows.append(row)
 	_label.text = "\n".join(rows)

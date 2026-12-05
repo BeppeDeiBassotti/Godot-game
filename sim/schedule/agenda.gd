@@ -206,6 +206,12 @@ func resolve(now: float) -> Array[Dictionary]:
 	return closed
 
 
+## Ci rinuncia: la finestra dell'impegno si chiude adesso, e al prossimo resolve()
+## esce con l'esito che ha (di solito saltato), come se il tempo fosse finito.
+static func give_up(entry: Dictionary, now: float) -> void:
+	entry["tolerance"] = now - float(entry["start"]) - float(entry["duration"])
+
+
 ## Punti di umore per un impegno chiuso (negativi se saltato o in ritardo).
 static func mood_effect(entry: Dictionary) -> float:
 	var per_outcome := {"RESPECTED": MOOD_RESPECTED, "LATE": MOOD_LATE, "MISSED": MOOD_MISSED}

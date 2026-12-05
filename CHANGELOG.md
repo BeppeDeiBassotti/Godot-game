@@ -12,6 +12,24 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Arena degli zombie a ondate** (prima parte della 0.10, per ora in una scena di prova: in Godot apri `world/arena_zombie.tscn` e premi F6): una fossa con una rampa, una leva e sei tane nei muri. Tiri la leva e parte l'orda: 4 zombie alla prima ondata, poi sempre di più, più duri e più svelti. Dalla terza ondata arrivano i **corridori** (camicia rossa, svelti e fragili), ogni cinque ondate un **bruto** (grosso, lento, durissimo). Finita un'ondata hai 20 secondi di pausa (la leva chiama subito la prossima), qualche euro in tasca e munizioni sulla pietra dei premi, con una granata ogni tre ondate e un razzo ogni cinque. Se esci dalla fossa per più di 8 secondi l'orda si scioglie. Il tabellone segna ondata, zombie rimasti e primato; il primato si salva. L'armeria è lì accanto. Il posto vero a nord del paese arriva con la mappa nuova (PR #188).
 - **Le scene di prova non toccano la partita**: nelle anteprime (oggetti, natura, arena) non compare più il menu iniziale e F5 non salva sopra la partita vera (PR #188).
 
+### Oggetti e inventario
+- **Le cose piccole si impilano**: due mele occupano una casella sola con scritto 2, e nella barra rapida c'è un posto solo per tutte. Quante ne stanno in una casella dipende da quanto è grande l'oggetto: 8 mele, funghi o chiavi, 4 porcini, 2 bottiglie, una pagnotta. Armi, attrezzi e zaini stanno sempre da soli. La roba di un altro (la mela rubata a Ernesto) fa pila a parte. Nell'inventario e nei contenitori "Prendi", "Metti dentro" e il trascinamento spostano tutta la pila; dal clic destro puoi prenderne o posarne uno solo (PR #182).
+- **Ogni oggetto ha le sue misure**: peso e volume decidono se va in tasca, se si può solo spostare afferrandolo (sedie, casse, il ceppo) o se è fisso (armadi, letti, panche, che restano parte delle case). Un test controlla che ogni oggetto sia nella classe giusta (PR #182).
+- **Il ceppo di Ernesto è vero**: la legna spaccata per terra e l'accetta si raccolgono (l'accetta è un'arma come le altre), il ceppo si sposta tenendo premuto E. Sono roba di Ernesto: portarli via è prenderli (PR #182).
+- **La mano sinistra, come in Minecraft**: una casellina a sinistra della barra rapida, sempre visibile. **F** scambia l'oggetto tra mano destra e sinistra (guardando una serratura F fa la serratura come prima). Nella sinistra tieni qualsiasi cosa, ma le armi lì non sparano e non feriscono (PR #182).
+- **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
+
+### Correzioni e comodità
+- **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
+- **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).
+- **Lo scatto parte da terra**: premere Maiusc in aria dopo un salto non ti fa più accelerare; si corre quando si ritocca terra (PR #181).
+- **"Offri…" più in basso**: dopo aver comprato qualcosa la riga per offrirlo non è più la prima del dialogo, sta vicino al commercio (PR #181).
+- **Animali più bassi e con il loro cursore**: versi delle bestie e cinguettii hanno il volume "Animali" nel pannello audio, e partono più bassi (PR #181).
+- **"Il paese adesso" nel Tab**: il riquadro che stava sempre in alto a sinistra ora è una colonna della finestra del Tab, più chiara: data, polso del paese e, per ogni abitante, cosa fa e dove, l'umore e cosa pensa di te, a parole e in numero. La vista piccola resta con F3 (PR #181).
+- **Menu di pausa più ordinato**: "Creatura horror" e "Voci che si deformano" stanno nel sottomenu **Gameplay**; il blocco per far passare il tempo ha un riquadro e un titolo suoi (PR #181).
+- **Le bacheche si leggono**: con E si apre una finestra. Quella della piazza ha gli appuntamenti della settimana (messe, scuola, corriera, carte del giovedì), chi cerca qualcosa (un lavoretto: "Ernesto cerca legna") e gli avvisi; quella del municipio le ordinanze in vigore e gli orari degli uffici (PR #181).
+- **Nomi sopra le teste più leggibili**: da lontano la scritta è un po' più grande, da vicino un pelo più piccola (PR #181).
+
 ### Abitanti
 - **Bill, il quindicesimo abitante** (PR #168): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.
@@ -38,6 +56,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
 
 ### Mondo
+- **Funghi, fiori e frutti raccolti restano raccolti dopo il salvataggio**: ogni fonte che si riforma (bosco, legna) salva cosa le è rimasto attorno, l'età di ogni pezzo (per il marciume) e da quante ore aspetta di farne ricomparire uno. Nuova sezione `fonti` del salvataggio (nessun cambio di formato: un salvataggio vecchio si carica come prima).
 - **Il Lungo è spento di base** (PR #179): per vederlo bisogna accenderlo dal menu di pausa (Esc, "Creatura horror: spenta" → "accesa"). Chi l'aveva già acceso o spento con il pulsante tiene la sua scelta.
 - **Il Lungo si può spegnere** (PR #174): nel menu di pausa (Esc) c'è il pulsante "Creatura horror: accesa/spenta", per chi non ama l'horror. Spento, la creatura non esce più, niente inquietudine né voci nel bosco, e in paese nessuno ne parla. La scelta resta per tutte le partite.
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
@@ -68,6 +87,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Un morto in paese**: chi trova un corpo si spaventa e corre ad avvertire l'autorità (per ora il sindaco Aldo, poi l'appuntato), facendo il nome se ha visto chi è stato. Chi sa che è già stato detto non ci va (PR #155).
 
 ### Strumenti
+- **Voci divise per abitante**: `tools/build_voices.gd` (300 KB) diventa un lanciatore; la voce di ognuno sta in `tools/voci/<abitante>.gd` con gli aiutanti in `tools/voci/_base.gd`. Le voci generate sono identiche a prima (diff vuoto).
 - **Due prove nuove sulla scena vera**: `tests/soak/case_dalla_posizione.gd` (attorno a ogni edificio non si è in casa di nessuno) e `tests/soak/reazioni_umane.gd` (orto di Ernesto, sedia di Don Livio, Ernesto che avvisa Giulia). `run_tests.gd -- solo=nome` lancia un solo file di test. In F3 si legge cosa sei per ogni abitante (PR #155).
 
 ### Dialoghi

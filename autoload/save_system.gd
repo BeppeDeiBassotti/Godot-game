@@ -53,6 +53,7 @@ func _register_core() -> void:
 	WorldState.saving.register(registry)
 	registry.register(&"corpi", _save_bodies, _load_bodies, 90)
 	registry.register(&"oggetti_a_terra", _save_pickups, _load_pickups, 95)
+	registry.register(&"fonti", _save_sources, _load_sources, 96)
 
 
 ## Aggiunge una sezione al salvataggio (vedi SaveRegistry.register).
@@ -229,6 +230,34 @@ func _loose_pickups() -> Array[Pickup]:
 				and p.definition != null and not p.get_parent().has_method(&"_spawn_scene"):
 			out.append(p)
 	return out
+
+
+## Le fonti che si riformano (funghi, fiori, frutti, legna): cosa è rimasto attorno a
+## ognuna e a che ora ricomparirà il resto. Chiave = percorso della fonte nella scena.
+func _save_sources() -> Dictionary:
+	var rows := {}
+	for node in get_tree().get_nodes_in_group(&"fonti"):
+		if node.has_method(&"save_state"):
+			rows[node.call(&"save_key")] = node.call(&"save_state")
+	return {"fonti": rows}
+
+
+## Le fonti già nate si aggiornano subito; le altre (il bosco nasce dopo qualche
+## fotogramma) trovano lo stato pronto quando arrivano e lo scarto sparisce dopo 10 s.
+func _load_sources(d: Dictionary) -> void:
+	var rows: Variant = d.get("fonti", {})
+	if not rows is Dictionary:
+		return
+	var spawner := load("res://world/items/item_spawner.gd")
+	spawner.pending.clear()
+	for node in get_tree().get_nodes_in_group(&"fonti"):
+		if node.has_method(&"load_state"):
+			var key: String = node.call(&"save_key")
+			if (rows as Dictionary).has(key):
+				node.call(&"load_state", rows[key])
+				(rows as Dictionary).erase(key)
+	spawner.pending = rows
+	get_tree().create_timer(10.0).timeout.connect(func() -> void: spawner.pending.clear())
 
 
 func _save_pickups() -> Dictionary:

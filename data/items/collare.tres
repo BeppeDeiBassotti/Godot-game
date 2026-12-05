@@ -8,5 +8,6 @@ id = &"collare"
 display_name = "Collare"
 description = "Un collare di cuoio rosso con la fibbia d'ottone."
 weight = 0.1
+volume = 0.53
 scene_path = "res://assets/oggetti/collare.tscn"
 tags = Array[StringName]([&"materiale"])

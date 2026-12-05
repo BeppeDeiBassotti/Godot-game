@@ -1,7 +1,7 @@
 class_name VoiceProfile
 extends Resource
 ## La voce di un abitante: come parla, non cosa dice (piano D1 in docs/schede/11_dialoghi.md).
-## Una per abitante in data/dialogue/voci/<npc_id>.tres, scritte da tools/build_voices.gd.
+## Una per abitante in data/dialogue/voci/<npc_id>.tres, scritte in tools/voci/<id>.gd e generate da tools/build_voices.gd.
 ## La legge LineGrammar.render() su ogni battuta, qualunque sistema l'abbia scelta:
 ## tic (intercalari in testa, in coda, in mezzo), parole sue, frasi tagliate o ripetute,
 ## e se dà del tu o del Lei al giocatore. Le frasi sue stanno in `book`.

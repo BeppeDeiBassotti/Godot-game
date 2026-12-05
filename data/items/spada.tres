@@ -8,5 +8,6 @@ id = &"spada"
 display_name = "Spada"
 description = "Una spada dritta a due fili, pesante. Colpisce largo."
 weight = 1.4
+volume = 8.78
 scene_path = "res://assets/oggetti/spada.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])

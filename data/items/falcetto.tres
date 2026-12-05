@@ -8,5 +8,6 @@ id = &"falcetto"
 display_name = "Falcetto"
 description = "Un falcetto per l'erba."
 weight = 0.4
+volume = 1.9
 scene_path = "res://assets/oggetti/falcetto.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])
