@@ -46,6 +46,8 @@ const REFUSES_BELOW := -20.0
 const ADMITS_FROM := 30.0
 ## Da questa moralità la ammette comunque (non sa mentire).
 const HONEST := 65.0
+## Quanto resta credibile una voce quando uno che c'era dice che è stato un altro.
+const WRONG_PERSON := 0.3
 ## Da qui in su un posto gli fa paura abbastanza da dirlo.
 const DREADS := 0.3
 ## Da questa curiosità una domanda gli mette la pulce nell'orecchio.
@@ -85,6 +87,8 @@ const LINES := {
 	&"chiedi_posto_mio": "È casa mia. Che c'è da sapere?",
 	&"chiedi_posto_niente": "{luogo}? Un posto come un altro.",
 	&"chiedi_vero_visto": "È vero. L'ho visto con i miei occhi.",
+	&"chiedi_vero_visto_altrove": "È vero, l'ho visto io. Ma è stato {luogo}, non dove dicono.",
+	&"chiedi_vero_altro": "No. Non è stato {chi}: è stato {altro}. L'ho visto con i miei occhi.",
 	&"chiedi_vero_sentito": "L'ho sentito anch'io, da {fonte}. Sarà vero.",
 	&"chiedi_vero_da_te": "Me l'<<ha|hai>> detto <<lei|tu>>. Io ne so quanto prima.",
 	&"chiedi_vero_difende": "Di {chi}? Non ci credo, e non <<lo ripeta|ripeterlo>>.",
@@ -348,6 +352,14 @@ static func verify(s: DialogueSession, m: Memory, ctx: WorldContext, rng: Random
 		rel.adjust(-1.0, 0.0)
 		return _say(s, &"chiedi_vero_difende", ctx, rng, values)
 	if own == null:
+		var other := _seen_version(mind, m)
+		if other != null:
+			# lui ha visto com'è andata: la voce ha sbagliato persona
+			m.reliability *= WRONG_PERSON
+			s.knowledge.hear(other.retold(mind.npc_id, 0.0, rng))
+			s.knowledge.confirm(other.key(), mind.npc_id, true)
+			values["altro"] = MemoryText.name_of(other.subject, s.names)
+			return _say(s, &"chiedi_vero_altro", ctx, rng, values)
 		if mind.personality.curiosity >= NOSY or CharacterTraits.gossip_factor(mind.personality) > 1.0:
 			# una domanda è già mezza voce: chi è curioso se la segna
 			var heard := m.retold(AgentState.PLAYER_ID, 0.0, rng)
@@ -364,9 +376,24 @@ static func verify(s: DialogueSession, m: Memory, ctx: WorldContext, rng: Random
 		return _say(s, &"chiedi_vero_da_te", ctx, rng, values)
 	s.knowledge.confirm(m.key(), mind.npc_id, seen)
 	if seen:
+		if m.place != &"" and own.place != &"" and own.place != m.place:
+			# la voce ha sbagliato posto: chi c'era lo rimette a posto
+			m.place = own.place
+			m.distorted.erase(RumorDistortion.PLACE)
+			values["luogo"] = Claim.place_phrase(own.place, s.names)
+			return _say(s, &"chiedi_vero_visto_altrove", ctx, rng, values)
 		return _say(s, &"chiedi_vero_visto", ctx, rng, values)
 	values["fonte"] = MemoryText.name_of(own.heard_from, s.names) if own.heard_from != &"" else "qualcuno"
 	return _say(s, &"chiedi_vero_sentito", ctx, rng, values)
+
+
+## La stessa cosa che `mind` ha visto fare a un altro (la voce ha sbagliato persona), se
+## è disposto a dirlo: non il male di chi stima, e non lui stesso. O null.
+static func _seen_version(mind: NpcMind, m: Memory) -> Memory:
+	for other in RumorDistortion.other_versions(mind.memory, m):
+		if other.source == Memory.Source.SEEN and other.subject != mind.npc_id and not SocialTalk.protects(mind, other):
+			return other
+	return null
 
 
 ## Una voce su di lui, chiesta in faccia.

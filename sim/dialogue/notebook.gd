@@ -16,7 +16,9 @@ const OPINION := "opinione_"
 # --- Voci ----------------------------------------------------------------------
 
 ## Le voci che il giocatore conosce, le più interessanti prima. Ogni riga:
-## {key, text, about, from, hour, yours, confirmed_by: Array[String], seen, solid}.
+## {key, text, about, from, hour, yours, confirmed_by: Array[String], seen, solid,
+## others: Array[String]}. `others` = chi altro, secondo altre voci, avrebbe fatto la
+## stessa cosa (versioni che non vanno d'accordo: RumorDistortion).
 ## `yours` = l'ha inventata lui; `seen` = almeno uno l'ha vista con i suoi occhi;
 ## `solid` = quanto regge quando la racconta (0..1).
 static func rumors(knowledge: PlayerKnowledge, names: Dictionary) -> Array[Dictionary]:
@@ -28,7 +30,11 @@ static func rumors(knowledge: PlayerKnowledge, names: Dictionary) -> Array[Dicti
 		for id: String in who:
 			by.append(MemoryText.name_of(StringName(id), names))
 			seen = seen or bool(who[id])
+		var others: Array[String] = []
+		for v in RumorDistortion.other_versions(knowledge.rumors, m):
+			others.append(MemoryText.name_of(v.subject, names))
 		out.append({
+			"others": others,
 			"key": m.key(),
 			"text": _capital(MemoryText.describe(m, names)) + ".",
 			"about": m.subject,

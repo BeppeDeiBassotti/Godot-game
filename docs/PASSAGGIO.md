@@ -250,7 +250,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - `character.gd` è oltre 500 righe (delegatori di parata e fiato da spostare in un aiutante).
 
 **Sistemi rimasti a metà (stub o TODO nel codice):**
-- **Deformazione delle voci**: oggi le voci si esagerano soltanto; non cambiano ancora luogo, oggetto o colpevole (`sim/memory.gd`). Protezione dei propri segreti nelle chiacchiere (`rumor_exchange.gd`).
+- **Deformazione delle voci**: fatta il 05/12 (S7 della scheda 18, `sim/rumor_distortion.gd`): peso, posto e colpevole. Manca la versione annacquata dei segreti (arriva con i dati dei segreti). Protezione dei propri segreti nelle chiacchiere (`rumor_exchange.gd`).
 - **Segreti dinamici**: l'esposizione di un segreto non alza ancora il bisogno di sicurezza (`sim/secret.gd`). Compressione dei ricordi solo stub.
 - **Percezione**: gli NPC non percepiscono altri NPC, oggetti e corpi in generale (solo il giocatore, più i casi speciali: furti, morti); `perception.saw/heard` non va ancora in `RumorBus`.
 - **Allerta e stanze** (scheda 1): niente `Alertness`, niente stanze con livelli di accesso, prestiti, incastrare qualcuno.
