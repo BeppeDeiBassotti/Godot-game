@@ -75,6 +75,12 @@ var amount: int = -1
 var claim: Claim
 ## Il nome che il giocatore dice, per le righe NAME_SAY.
 var spoken_name: String = ""
+## La percentuale di riuscita, se la riga è una prova (ingannare, intimidire, convincere):
+## 5..95, oppure -1 = non è una prova. La scrive Persuasion.annotate(); la finestra la
+## mostra a destra. `chance_kind` è un Persuasion.Kind, `chance_why` i motivi a parole.
+var chance: int = -1
+var chance_kind: int = -1
+var chance_why := PackedStringArray()
 ## Già chiesta (in questa conversazione, o per gli argomenti anche prima): la finestra
 ## la mostra in grigio. Si può scegliere lo stesso.
 var asked: bool = false

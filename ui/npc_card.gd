@@ -96,6 +96,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			cond.stamina,
 			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
 			Assault.FIGHT_AT, Assault.FLEE_BELOW])
+	if ctx != null:
+		lines.append("  " + Persuasion.debug_line(mind, ctx).to_lower())
 	var drugs := SubstanceRules.describe(cond, cond.last_update())
 	if drugs != "":
 		lines.append("  sostanze: " + drugs)

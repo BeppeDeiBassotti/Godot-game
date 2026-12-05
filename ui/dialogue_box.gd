@@ -50,6 +50,9 @@ const CHOICES_FADE_SECONDS := 0.15
 @onready var root: Control = $Root
 ## Il colore di una domanda già fatta.
 const ASKED_COLOR := Color(0.55, 0.54, 0.5)
+## La percentuale di riuscita a destra della riga: difficile, incerto, facile (Persuasion.band).
+const CHANCE_COLORS := {-1: UiStyle.WARNING, 0: UiStyle.HIGHLIGHT, 1: UiStyle.WEAR}
+const CHANCE_MARGIN := 12.0
 
 @onready var name_label: Label = $Root/Panel/Margin/VBox/Testa/Nome
 @onready var line_label: Label = $Root/Panel/Margin/VBox/Battuta
@@ -276,6 +279,8 @@ func _show_choices() -> void:
 		choices_box.remove_child(c)
 		c.queue_free()
 	_choices = session.options()
+	# le righe che sono una prova (ingannare, intimidire, convincere) hanno la percentuale
+	Persuasion.annotate(_choices, session, WorldState.make_context())
 	var labels: PackedStringArray = []
 	for c in _choices:
 		labels.append(PlayerTalk.fill(LineGrammar.player_line(c.label, session.mind), session.mind, WorldState.make_context().hour))
@@ -297,12 +302,35 @@ func _show_choices() -> void:
 		b.add_theme_color_override(&"font_color", ASKED_COLOR if asked else Color(0.85, 0.82, 0.74))
 		b.add_theme_color_override(&"font_hover_color", Color(1.0, 0.85, 0.45))
 		b.pressed.connect(choose.bind(i))
+		if i < _choices.size() and _choices[i].chance >= 0:
+			_add_chance(b, _choices[i])
 		choices_box.add_child(b)
 	if not _typing:
 		choices_box.modulate.a = 1.0
 		_answer_edit.visible = session.can_type()
 		_answer_edit.placeholder_text = HINT_YES_NO if session.awaits_yes_or_no() else (HINT_DEAL if session.deal != null and session.challenge.is_empty() else HINT_CHALLENGE)
 		_update_hint()
+
+
+## La percentuale di riuscita a destra della riga, con il colore della fascia; passando
+## sopra la riga, al posto degli aiuti in alto a destra compaiono i motivi (Persuasion.hint).
+func _add_chance(b: Button, o: DialogueOption) -> void:
+	var l := Label.new()
+	l.text = "%d%%" % o.chance
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
+	l.add_theme_color_override(&"font_color", CHANCE_COLORS[Persuasion.band(o.chance)])
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.offset_right = -CHANCE_MARGIN
+	b.add_child(l)
+	var why := Persuasion.hint(o)
+	b.mouse_entered.connect(func() -> void: hint_label.text = why)
+	# a finestra chiusa i bottoni restano fino al prossimo dialogo: niente da aggiornare
+	b.mouse_exited.connect(func() -> void:
+		if is_open():
+			_update_hint())
 
 
 func _update_hint() -> void:
