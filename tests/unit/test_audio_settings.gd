@@ -7,6 +7,7 @@ func test_defaults_bells_quieter_than_the_rest() -> void:
 	assert_almost(s.get_volume(&"Generale"), 1.0)
 	assert_almost(s.get_volume(&"Effetti"), 1.0)
 	assert_true(s.get_volume(&"Campane") < s.get_volume(&"Effetti"), "le campane devono partire più basse")
+	assert_true(s.get_volume(&"Animali") < s.get_volume(&"Campane"), "i versi degli animali partono bassi")
 
 
 func test_volume_is_clamped_and_mute_is_silent() -> void:

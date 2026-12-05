@@ -124,6 +124,7 @@ var visage: CharacterFace
 
 func _physics_process(delta: float) -> void:
 	_think(delta)
+	_keep_seat()
 	super._physics_process(delta)
 	_update_label(delta)
 
@@ -401,6 +402,22 @@ func door_answered(let_in: bool) -> void:
 	door_visit.answered(let_in)
 
 
+## Da seduto il corpo resta com'è la seduta (sedia, panca, panchina): girato dalla
+## sua parte e con l'animazione da seduto, qualunque cosa abbia deciso il _think
+## (guardare il giocatore, insospettirsi, salutare). Se invece deve camminare si alza.
+func _keep_seat() -> void:
+	if not seated:
+		return
+	if move_input.length() > 0.01:
+		spot.release()
+		return
+	if is_instance_valid(spot.spot):
+		rotation.y = spot.spot.global_rotation.y
+	if spot.animation != &"":
+		activity = spot.animation
+		activity_prop = spot.prop
+
+
 ## Chi era seduto (o a una postazione) e adesso deve muoversi si alza: scappare,
 ## menare, correre a soccorrere qualcuno.
 func _stand_if_moving() -> void:
@@ -520,6 +537,8 @@ func end_conversation() -> void:
 
 
 func face(point: Vector3, delta: float) -> void:
+	if seated:
+		return  # da seduto resta girato come la seduta: guarda solo con gli occhi
 	var to := point - global_position
 	if Vector2(to.x, to.z).length() > 0.05:
 		rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), clampf(turn_speed * delta, 0.0, 1.0))
@@ -537,6 +556,7 @@ func say_line(text: String) -> void:
 
 func _update_label(delta: float) -> void:
 	_bubble.follow(mind.reaction, delta)
+	_scale_label()
 	if visage != null:
 		var look: Variant = null
 		if conversation_partner != null:
@@ -551,6 +571,22 @@ func _update_label(delta: float) -> void:
 		return
 	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
 	label.text = "%s\n%s" % [shown_name(), doing]
+
+
+## Grandezza della scritta sopra la testa (pixel_size di npc.tscn) e quanto cresce
+## con la distanza: da vicino un pelo più piccola, da lontano un po' più grande.
+const LABEL_PIXEL := 0.003
+const LABEL_NEAR := 0.8
+const LABEL_PER_METER := 0.035
+const LABEL_MAX := 2.2
+
+
+func _scale_label() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var d := cam.global_position.distance_to(label.global_position)
+	label.pixel_size = LABEL_PIXEL * clampf(LABEL_NEAR + LABEL_PER_METER * d, LABEL_NEAR, LABEL_MAX)
 
 
 ## Come il giocatore: ciò che raccoglie lo tiene in mano, se la mano è libera
