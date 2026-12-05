@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_r0ldd"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_3l7eg"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_qlor4"]
+
+[sub_resource type="Resource" id="Resource_7kyx4"]
+script = ExtResource("3_qlor4")
+id = &"fiori_ingresso_miniera"
+secret_id = &"miniera_1974"
+kind = 1
+ref = &"fiori_ingresso_miniera"
+place = &"miniera"
+strength = 35.0
+note = "Fiori freschi all'ingresso della miniera."
+
+[sub_resource type="Resource" id="Resource_xwxwg"]
+script = ExtResource("3_qlor4")
+id = &"lettera_ines@miniera_1974"
+secret_id = &"miniera_1974"
+ref = &"lettera_ines"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_v3big"]
+script = ExtResource("3_qlor4")
+id = &"foto_squadra_1974@miniera_1974"
+secret_id = &"miniera_1974"
+ref = &"foto_squadra_1974"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_4rywp"]
+script = ExtResource("2_3l7eg")
+id = &"miniera_1974"
+owner_id = &"ernesto"
+title = "Ernesto e l'incidente del '74"
+vague_title = "Ernesto non parla della miniera"
+description = "Era il caposquadra il giorno dell'incidente in miniera e ha coperto la verità. Di notte porta qualcosa all'ingresso della miniera."
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_7kyx4"), SubResource("Resource_xwxwg"), SubResource("Resource_v3big")])
+draft = true
+
+[resource]
+script = ExtResource("1_r0ldd")
+owner_id = &"ernesto"
+secrets = Array[ExtResource("2_3l7eg")]([SubResource("Resource_4rywp")])

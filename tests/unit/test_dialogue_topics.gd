@@ -163,7 +163,8 @@ func test_found_item_unlocks_topic() -> void:
 func test_truth_exposes_secret_and_teaches() -> void:
 	var s := _start()
 	mind.personality.morality = 100.0  # non mente
-	var exposure := mind.secret(&"miniera_1974").exposure
+	var sec := mind.secret(&"miniera_1974")
+	assert_eq(SecretRules.level(know, sec), SecretRules.Level.NONE)
 	_set_rapport(100.0, 100.0)
 	for i in 5:
 		s.ask_topic(_topic(s, &"e_miniera"), ctx, ctx.rng)
@@ -173,7 +174,8 @@ func test_truth_exposes_secret_and_teaches() -> void:
 	assert_eq(st["level"], 3, "con piena fiducia arriva alla verità")
 	if not bool(st["lied"]):
 		assert_true(know.knows(&"ernesto_caposquadra"), "il giocatore lo sa")
-		assert_true(mind.secret(&"miniera_1974").exposure > exposure, "il segreto è più esposto")
+		assert_eq(SecretRules.level(know, sec), SecretRules.Level.KNOWS, "gliel'ha detto lui: adesso lo sa")
+		assert_true(SecretRules.exposure(sec, {&"ernesto": mind}, SecretRules.level(know, sec)) > SecretRules.exposure(sec, {&"ernesto": mind}), "il segreto è più esposto")
 
 
 func test_npc_can_lie_and_lie_is_consistent() -> void:

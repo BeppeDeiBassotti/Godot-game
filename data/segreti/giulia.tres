@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_b4hty"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_4iqle"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_pfux8"]
+
+[sub_resource type="Resource" id="Resource_8aq48"]
+script = ExtResource("3_pfux8")
+id = &"taccuino_giulia@nonno_miniera"
+secret_id = &"nonno_miniera"
+ref = &"taccuino_giulia"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_vye3p"]
+script = ExtResource("3_pfux8")
+id = &"foto_nonno@nonno_miniera"
+secret_id = &"nonno_miniera"
+ref = &"foto_nonno"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_bhq56"]
+script = ExtResource("3_pfux8")
+id = &"lettera_licenziamento@nonno_miniera"
+secret_id = &"nonno_miniera"
+ref = &"lettera_licenziamento"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_7w1pc"]
+script = ExtResource("2_4iqle")
+id = &"nonno_miniera"
+owner_id = &"giulia"
+title = "Giulia indaga sul nonno morto in miniera"
+vague_title = "Giulia fa troppe domande sulla miniera"
+description = "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice."
+clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_8aq48"), SubResource("Resource_vye3p"), SubResource("Resource_bhq56")])
+draft = true
+
+[resource]
+script = ExtResource("1_b4hty")
+owner_id = &"giulia"
+secrets = Array[ExtResource("2_4iqle")]([SubResource("Resource_7w1pc")])

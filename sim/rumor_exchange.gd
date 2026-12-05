@@ -26,8 +26,8 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 	if rng.randf() <= willingness:
 		candidates.append_array(speaker.memory.most_interesting(5))
 	for m in candidates:
-		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m):
-			continue  # già sentita, o un guaio suo che un riservato si tiene
+		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m) or SecretRules.keeps(speaker, m):
+			continue  # già sentita, un guaio suo che un riservato si tiene, o un segreto
 		var heard: Memory
 		if SocialTalk.protects(speaker, m):
 			# il male di un amico se lo tiene, o lo scarica su uno che non sopporta
@@ -38,7 +38,6 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 			if listener.memory.knows(heard.key()):
 				continue
 		else:
-			# TODO(scheda 18, S6): proteggere i propri segreti.
 			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker), rng)
 			RumorDistortion.detail(heard, m, speaker, listener, homes)
 		# La fiducia nella fonte pesa sull'affidabilità percepita.

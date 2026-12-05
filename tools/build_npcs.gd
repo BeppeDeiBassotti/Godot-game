@@ -390,17 +390,6 @@ static func character(p: Personality, traits: Array[StringName], values: Diction
 	return p
 
 
-## `clues`: gli oggetti che sono indizi del segreto (ShowItem: mostrarglieli lo scuote).
-static func secret(id: StringName, owner: StringName, text: String, clues: Array[StringName] = []) -> Secret:
-	var s := Secret.new()
-	s.clues = clues
-	s.id = id
-	s.owner_id = owner
-	s.description = text
-	s.exposure = 5.0
-	return s
-
-
 static func phrases(npc: StringName, rows: Array) -> PhraseBook:
 	var book := PhraseBook.new()
 	for r: Array in rows:
@@ -544,7 +533,6 @@ func rosa() -> NpcDefinition:
 	d.workplaces = {&"osteria": "ostessa"}  # lì è l'ostessa; fuori è una vicina (RoleRules)
 	d.starting_items.append(load("res://data/items/chiave_osteria.tres"))  # apre e chiude la bottega (ShopRules)
 	d.life_goal = "Vendere l'osteria e andarsene al mare prima di diventare vecchia"
-	d.secrets = [secret(&"posta_aperta", &"rosa", "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera.", [&"lettere_altrui", &"offerta_societa"])]
 	d.phrase_book = phrases(&"rosa", [
 		["chiacchiera", "Qui all'osteria passa tutto il paese. Tutto, eh."],
 		["chiacchiera", "La posta è arrivata. Niente per <<lei|te>>, mi pare. Mi pare."],
@@ -606,7 +594,6 @@ func don_livio() -> NpcDefinition:
 	]
 	d.workplaces = {&"chiesa": "parroco"}
 	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
-	d.secrets = [secret(&"senza_fede", &"don_livio", "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.", [&"diario_parroco", &"busta_offerte"])]
 	d.phrase_book = phrases(&"don_livio", [
 		["chiacchiera", "La messa del mattino? Vengono in pochi. A volte nessuno. Il Signore ascolta lo stesso, dicono."],
 		["chiacchiera", "La campana stanotte... no, non ero io. Cioè, sì. Lasci stare."],
@@ -649,7 +636,6 @@ func giulia() -> NpcDefinition:
 		bedtime(0.5),
 	]
 	d.life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
-	d.secrets = [secret(&"nonno_miniera", &"giulia", "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.", [&"taccuino_giulia", &"foto_nonno", &"lettera_licenziamento"])]
 	d.phrase_book = phrases(&"giulia", [
 		["chiacchiera", "In piazza c'è l'unica tacca di segnale del paese. Ci lavoro, se così si può dire."],
 		["chiacchiera", "<<Lei sa|Tu sai>> qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."],
@@ -698,7 +684,6 @@ func ottavio() -> NpcDefinition:
 	]
 	d.workplaces = {&"stalla": "margaro", &"prato_capre": "pastore"}
 	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
-	d.secrets = [secret(&"lampada", &"ottavio", "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla.")]
 	d.phrase_book = phrases(&"ottavio", [
 		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],
@@ -833,7 +818,6 @@ func ines() -> NpcDefinition:
 		bedtime(22.5),
 	]
 	d.life_goal = "Tenere insieme la famiglia, e che Michele un giorno parli"
-	d.secrets = [secret(&"copre_michele", &"ines", "Sa che Michele esce di notte e va nel bosco, e lo sa anche Ernesto. Fanno finta tutti e due che sia un bambino normale e non ne parlano con nessuno.")]
 	d.phrase_book = phrases(&"ines", [
 		["chiacchiera", "Ernesto brontola, ma è buono come il pane. Il pane di ieri, però."],
 	])
@@ -907,7 +891,6 @@ func gigi() -> NpcDefinition:
 		bedtime(23.75),
 	]
 	d.life_goal = "Arrivare alla pensione senza che Rosa scopra niente"
-	d.secrets = [secret(&"padre_nino", &"gigi", "È il padre di Nino, il figlio della Pina. Rosa non lo sa. E il giovedì si gioca a carte, di nascosto, l'incasso della settimana.")]
 	d.phrase_book = phrases(&"gigi", [
 		["chiacchiera", "Ai miei tempi le trote erano lunghe così. Adesso sono lunghe così. Colpa del governo."],
 	])
@@ -947,7 +930,6 @@ func pina() -> NpcDefinition:
 	d.workplaces = {&"negozio": "bottegaia"}  # al banco è la bottegaia; fuori una paesana (RoleRules)
 	d.starting_items.append(load("res://data/items/chiave_negozio.tres"))  # apre e chiude il negozio (ShopRules)
 	d.life_goal = "Far studiare Nino in città, e che nessuno gli dica niente prima di lei"
-	d.secrets = [secret(&"quaderno_debiti", &"pina", "Tiene un quaderno con i debiti di tutti: chi le deve soldi e quanto. Sa che il padre di Nino è Gigi, il marito di Rosa, e lo tace.")]
 	d.phrase_book = phrases(&"pina", [
 		["chiacchiera", "La Rosa ieri ha preso tre etti di burro. Tre! Chissà cosa cucina."],
 	])
@@ -1024,7 +1006,6 @@ func aldo() -> NpcDefinition:
 	d.short_name = "Aldo"  # non "Cav.": il titolo è nel nome intero (NpcMind.first_name())
 	d.workplaces = {&"municipio": "sindaco"}
 	d.life_goal = "Che nessuno scopra mai che Pianvecchio non esiste più sulle carte"
-	d.secrets = [secret(&"comune_cancellato", &"aldo", "Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore, e lui non l'ha mai detto a nessuno: le ordinanze non valgono niente e lo stipendio se lo paga da solo.")]
 	d.phrase_book = phrases(&"aldo", [
 		["chiacchiera", "Si procederà, a tempo debito, alla sistemazione della fontana. Il tempo debito è da stabilire."],
 	])
@@ -1058,7 +1039,6 @@ func chiara() -> NpcDefinition:
 	]
 	d.workplaces = {&"municipio": "maestra"}
 	d.life_goal = "Andarsene in città, a insegnare in una scuola vera. O forse no"
-	d.secrets = [secret(&"trasferimento", &"chiara", "Ha chiesto il trasferimento in città e aspetta la lettera, che passa per le mani di Rosa.")]
 	d.phrase_book = phrases(&"chiara", [
 		["chiacchiera", "Si dice 'a me piace', non 'a me mi piace'. Scusi, è più forte di me."],
 	])
@@ -1103,7 +1083,6 @@ func ettore() -> NpcDefinition:
 	]
 	d.workplaces = {&"ambulatorio": "medico"}
 	d.life_goal = "Che almeno una volta, prima di andare in pensione, qualcuno lo chiami \"professore\""
-	d.secrets = [secret(&"specializzazione", &"ettore", "Non ha mai finito la specializzazione: il diploma appeso in ambulatorio è di suo cugino, che ha lo stesso nome.")]
 	d.phrase_book = phrases(&"ettore", [
 		["chiacchiera", "Vedremo, vedremo. In medicina tutto si vede, prima o poi. Di solito poi."],
 	])
@@ -1164,7 +1143,6 @@ func toni() -> NpcDefinition:
 	]
 	d.workplaces = {&"baita_margaro": "casaro", &"alpeggio": "pastore"}
 	d.life_goal = "Finire i suoi giorni lassù con Bianchina, senza che il comune mandi mai nessuno a contargli le capre"
-	d.secrets = [secret(&"bosco_di_notte", &"toni", "Di notte, dalla baita, vede Michele che gira da solo per il bosco. Non l'ha mai detto a nessuno, nemmeno a Ernesto.")]
 	d.phrase_book = phrases(&"toni", [
 		["chiacchiera", "Chi va piano va sano e va lontano. E chi va in paese torna stanco."],
 	])
@@ -1219,10 +1197,6 @@ func cuccurullo() -> NpcDefinition:
 	]
 	d.workplaces = {&"caserma": "appuntato"}
 	d.life_goal = "Farsi trasferire al mare, e diventare maresciallo davvero prima che sua madre venga a trovarlo"
-	d.secrets = [
-		secret(&"punizione", &"cuccurullo", "L'hanno mandato quassù per punizione, dopo un pasticcio a Napoli. Alla madre scrive che è maresciallo e che comanda una stazione grande."),
-		secret(&"reperti", &"cuccurullo", "La cocaina dell'armadio dei reperti la sta finendo lui, una riga alla volta.", [&"cocaina"]),
-	]
 	d.phrase_book = phrases(&"cuccurullo", [
 		["chiacchiera", "Si dà atto che oggi fa freddo. Pure oggi. Al paese mio a quest'ora si fa il bagno."],
 	])
@@ -1292,7 +1266,6 @@ func bill() -> NpcDefinition:
 	]
 	d.workplaces = {}
 	d.life_goal = "Arrivare a domani. E dopodomani, se avanza qualcosa"
-	d.secrets = [secret(&"lattina", &"bill", "Le monete dell'elemosina non le spende tutte: una parte la mette in una lattina sotto il sacco a pelo, e non dice per chi.")]
 	d.phrase_book = phrases(&"bill", [
 		["chiacchiera", "Capo, capo. Ce l'hai un euro? Due? Facciamo due, capo."],
 	])

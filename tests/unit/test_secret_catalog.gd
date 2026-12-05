@@ -1,0 +1,71 @@
+extends TestCase
+## La prova del piano (scheda 18): ogni segreto del catalogo è scritto bene e si può
+## scoprire. Le bozze (Secret.draft) passano solo i controlli di forma: quando il
+## thread dei dati le riscrive e toglie `draft`, valgono tutti.
+
+var cat: SecretCatalog
+var npcs: Array[StringName] = []
+
+
+func _init() -> void:
+	cat = SecretCatalog.load_dir(SecretCatalog.DIR)
+	npcs.clear()
+	for f in DirAccess.get_files_at("res://data/npcs"):
+		if f.ends_with(".tres"):
+			npcs.append(StringName(f.trim_suffix(".tres")))
+
+
+func test_catalog_is_loaded_and_minds_get_their_secrets() -> void:
+	assert_true(cat.all().size() >= 15, "i segreti di bozza ci sono tutti: %d" % cat.all().size())
+	var ernesto := NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))
+	assert_not_null(ernesto.secret(&"miniera_1974"))
+	assert_eq(SecretCatalog.shared().find(&"miniera_1974"), ernesto.secret(&"miniera_1974"), "modelli condivisi")
+
+
+func test_every_secret_is_well_formed() -> void:
+	var clue_ids := {}
+	for s in cat.all():
+		var who := "segreto %s" % s.id
+		assert_true(npcs.has(s.owner_id), "%s: padrone sconosciuto %s" % [who, s.owner_id])
+		assert_true(s.title != "" and s.vague_title != "", "%s: titolo e titolo vago" % who)
+		for other: StringName in s.involved + s.known_by:
+			assert_true(npcs.has(other) and other != s.owner_id, "%s: %s non è un abitante" % [who, other])
+		assert_eq(SecretRules.needs_cycles(s).size(), 0, "%s: giro in needs" % who)
+		for c in s.clues:
+			assert_false(clue_ids.has(c.id), "%s: indizio %s doppio" % [who, c.id])
+			clue_ids[c.id] = true
+			assert_eq(c.secret_id, s.id, "%s: indizio %s di un altro segreto" % [who, c.id])
+			assert_true(c.strength > 0.0, "%s: indizio %s senza forza" % [who, c.id])
+			for n in c.needs:
+				assert_not_null(s.clue(n), "%s: %s aspetta un indizio che non c'è (%s)" % [who, c.id, n])
+			match c.kind:
+				Clue.Kind.ITEM:
+					assert_true(ResourceLoader.exists("res://data/items/%s.tres" % c.ref), "%s: l'oggetto %s non esiste" % [who, c.ref])
+				Clue.Kind.TESTIMONY:
+					assert_true(npcs.has(c.ref), "%s: testimone sconosciuto %s" % [who, c.ref])
+
+
+func test_finished_secrets_can_be_discovered() -> void:
+	for s in cat.all():
+		if s.draft:
+			continue
+		var who := "segreto %s" % s.id
+		assert_true(s.has_fact(), "%s: manca il fatto" % who)
+		assert_true(Offense.GRADES.has(s.fact_verb), "%s: il verbo %s non ha un grado in Offense.GRADES" % [who, s.fact_verb])
+		assert_true(MemoryText.VERBS.has(s.fact_verb), "%s: il verbo %s non ha una frase in MemoryText" % [who, s.fact_verb])
+		assert_true(s.told_as != "" and not s.vague_as.is_empty(), "%s: come si racconta, e una versione annacquata" % who)
+		assert_true(s.cover != "", "%s: manca la copertura" % who)
+		assert_true(s.clues.size() >= 3, "%s: almeno tre indizi" % who)
+		var kinds := {}
+		var has_proof := false
+		var without_talk := 0.0
+		for c in s.clues:
+			kinds[c.kind] = true
+			has_proof = has_proof or c.proof
+			assert_true(c.note != "", "%s: l'indizio %s non ha la riga del taccuino" % [who, c.id])
+			if c.kind != Clue.Kind.TOLD:
+				without_talk += c.strength
+		assert_true(kinds.size() >= 2, "%s: indizi di almeno due tipi" % who)
+		assert_true(has_proof, "%s: almeno una prova" % who)
+		assert_true(without_talk > 0.0, "%s: almeno un indizio non a parole" % who)
+		assert_true(SecretRules.max_strength(s) >= SecretRules.KNOWS_AT, "%s: nessuna strada porta a saperlo" % who)

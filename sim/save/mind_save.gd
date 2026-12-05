@@ -14,9 +14,6 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 	var aware := {}
 	for id: StringName in mind.awareness:
 		aware[String(id)] = (mind.awareness[id] as Awareness).to_dict()
-	var secrets := {}
-	for s in mind.secrets:
-		secrets[String(s.id)] = s.exposure
 	return {
 		"agent": mind.agent.to_dict(),
 		"personality": mind.personality.to_dict(),
@@ -26,7 +23,6 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"memory": mind.memory.to_dict(),
 		"relationships": rels,
 		"awareness": aware,
-		"secrets": secrets,
 		"household": mind.household.to_dict() if mind.household != null else {},
 		"agenda": mind.agenda.to_dict(),
 		"goals": mind.goals.to_dict(),
@@ -88,9 +84,6 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	var aware: Dictionary = d.get("awareness", {})
 	for id: Variant in aware:
 		mind.awareness[StringName(id)] = Awareness.from_dict(aware[id])
-	var secrets: Dictionary = d.get("secrets", {})
-	for s in mind.secrets:
-		s.exposure = float(secrets.get(String(s.id), s.exposure))
 	if mind.household != null:
 		mind.household.load_dict(d.get("household", {}))
 	mind.agenda = Agenda.from_dict(d.get("agenda", {}))

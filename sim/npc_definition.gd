@@ -24,7 +24,6 @@ extends Resource
 @export var favours: Array[GoalDefinition] = []
 ## Lo scopo di vita, a parole: per ora si racconta soltanto (F3, più avanti i dialoghi).
 @export var life_goal: String = ""
-@export var secrets: Array[Secret] = []
 ## La famiglia: altro_id -> ruolo che l'altro ha per lui (&"moglie", &"marito",
 ## &"padre", &"madre", &"figlio", &"figlia"). Marito e moglie partono in coppia
 ## (Bonds), i genitori sono quelli da cui corre un bambino (Childhood).

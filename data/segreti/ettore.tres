@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_5wdoq"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_ojlf8"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_s76ux"]
+
+[sub_resource type="Resource" id="Resource_86a5c"]
+script = ExtResource("2_ojlf8")
+id = &"specializzazione"
+owner_id = &"ettore"
+title = "Il diploma del dottore è di suo cugino"
+vague_title = "Il diploma in ambulatorio ha qualcosa che non va"
+description = "Non ha mai finito la specializzazione: il diploma appeso in ambulatorio è di suo cugino, che ha lo stesso nome."
+draft = true
+
+[resource]
+script = ExtResource("1_5wdoq")
+owner_id = &"ettore"
+secrets = Array[ExtResource("2_ojlf8")]([SubResource("Resource_86a5c")])

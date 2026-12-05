@@ -90,7 +90,10 @@ var fresh_cache: Dictionary = {}
 var fresh_cache_version := -1
 var relationships: Dictionary = {}   # StringName -> Relationship
 var actions: Array[NpcAction] = []
+## I segreti in cui è dentro, da padrone o da complice: modelli del catalogo, condivisi
+## (SecretCatalog). E quelli d'altri che sa dall'inizio e si tiene. Non si salvano.
 var secrets: Array[Secret] = []
+var confided: Array[Secret] = []
 var phrase_book: PhraseBook
 ## La sua casa (dispensa, luci, porta). WorldState la registra in `households`.
 var household: Household
@@ -201,8 +204,7 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 		mind.goals.learn(g)
 		if g != null and g.starts_active:
 			mind.first_goals.append(g.id)
-	for s in def.secrets:
-		mind.secrets.append(s.duplicate())
+	SecretRules.attach(mind, SecretCatalog.shared(), 0.0)
 	for other: Variant in def.initial_relationships:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)

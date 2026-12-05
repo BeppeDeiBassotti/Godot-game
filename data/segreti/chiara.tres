@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_cx427"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_k1t7m"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_yij4w"]
+
+[sub_resource type="Resource" id="Resource_23oi4"]
+script = ExtResource("2_k1t7m")
+id = &"trasferimento"
+owner_id = &"chiara"
+title = "La maestra ha chiesto il trasferimento"
+vague_title = "La maestra aspetta una lettera"
+description = "Ha chiesto il trasferimento in città e aspetta la lettera, che passa per le mani di Rosa."
+draft = true
+
+[resource]
+script = ExtResource("1_cx427")
+owner_id = &"chiara"
+secrets = Array[ExtResource("2_k1t7m")]([SubResource("Resource_23oi4")])

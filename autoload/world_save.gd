@@ -25,6 +25,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"menti", _save_minds, _load_minds, 50)
 	registry.register(&"legge", _save_law, _load_law, 55)
 	registry.register(&"ordinanze", _save_ordinances, _load_ordinances, 56)
+	registry.register(&"segreti", _save_secrets, _load_secrets, 57)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
 
@@ -163,6 +164,15 @@ func _save_law() -> Dictionary:
 
 func _load_law(d: Dictionary) -> void:
 	_w.law.load_dict(d)
+
+
+## I segreti (scheda 18): patti e conseguenze scattate. Chi sa cosa è nelle menti.
+func _save_secrets() -> Dictionary:
+	return _w.secrets.to_dict()
+
+
+func _load_secrets(d: Dictionary) -> void:
+	_w.secrets.load_dict(d)
 
 
 ## Le ordinanze (scheda 17): solo il registro dei patentini, i manifesti vengono dai dati.

@@ -26,7 +26,6 @@ const CALM_SUSPICION := -6.0
 const ACCUSE_AFFECTION := -4.0
 const ACCUSE_TRUST := -3.0
 const ACCUSE_SUSPICION := 8.0
-const BURIED := 50.0
 ## Situazioni di frasario (facoltative) con la battuta di ripiego.
 const LINES := {
 	&"minaccia_paura": "Va bene, va bene! Non <<mi faccia|farmi>> niente. Me ne vado, non ho visto niente.",
@@ -135,11 +134,8 @@ static func calm(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerat
 
 
 ## Ha un segreto ancora sepolto: un'accusa lo tocca sul vivo.
-static func has_something_to_hide(mind: NpcMind) -> bool:
-	for secret: Secret in mind.secrets:
-		if secret != null and secret.exposure < BURIED:
-			return true
-	return false
+static func has_something_to_hide(mind: NpcMind, knowledge: PlayerKnowledge = null) -> bool:
+	return SecretRules.hides_from_player(mind, knowledge)
 
 
 ## Il giocatore lo accusa. Chi ha qualcosa da nascondere nega e si allarma (la faccia
@@ -153,7 +149,7 @@ static func accuse(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGener
 		s.over = true
 		return _say(s, &"accusa_basta", ctx, rng)
 	s.pressed.append(PhraseActs.ACCUSE)
-	if has_something_to_hide(s.mind):
+	if has_something_to_hide(s.mind, s.knowledge):
 		rel.add_suspicion(ACCUSE_SUSPICION)
 		s.lied()
 		return _say(s, &"accusa_nega", ctx, rng)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_8tywp"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_2lo3s"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_sk21a"]
+
+[sub_resource type="Resource" id="Resource_al5rk"]
+script = ExtResource("2_2lo3s")
+id = &"lattina"
+owner_id = &"bill"
+title = "La lattina di Bill"
+vague_title = "Bill mette via delle monete"
+description = "Le monete dell'elemosina non le spende tutte: una parte la mette in una lattina sotto il sacco a pelo, e non dice per chi."
+draft = true
+
+[resource]
+script = ExtResource("1_8tywp")
+owner_id = &"bill"
+secrets = Array[ExtResource("2_2lo3s")]([SubResource("Resource_al5rk")])

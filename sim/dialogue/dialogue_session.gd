@@ -31,9 +31,6 @@ const PATIENCE_END := 4
 const INSIST_AFFECTION := -4.0
 ## Fiducia guadagnata quando l'NPC si apre di un livello su un argomento.
 const OPEN_UP_TRUST := 2.0
-## Esposizione del segreto quando l'NPC dice la mezza verità / la verità.
-const EXPOSE_HALF := 5.0
-const EXPOSE_TRUTH := 20.0
 
 var mind: NpcMind
 var books: Array[PhraseBook] = []
@@ -698,7 +695,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 			text = LineGrammar.render(t.answer(level), mind, rng, LineGrammar.PLAYER, true)
 			for l in range(known_level + 1, level + 1):
 				learn(t.teaches(l), ctx)
-			_expose(t, level)
+			_expose(t, level, ctx.total_hours())
 		st["level"] = level
 		rel.adjust_lasting(minf(t.affection_delta, 0.0), t.trust_delta + OPEN_UP_TRUST)
 		if t.affection_delta > 0.0:
@@ -875,16 +872,14 @@ func learn(ids: Array[StringName], ctx: WorldContext) -> void:
 			learned.append(id)
 
 
-func _expose(t: DialogueTopic, level: int) -> void:
+func _expose(t: DialogueTopic, level: int, hour: float) -> void:
 	if t.secret_id == &"":
 		return
 	var s := mind.secret(t.secret_id)
 	if s == null:
 		return
-	if level >= 3:
-		s.expose(EXPOSE_TRUTH)
-	elif level == 2:
-		s.expose(EXPOSE_HALF)
+	# quello che ha detto è un indizio in più per il giocatore (SecretRules.level)
+	SecretRules.told(knowledge, s, t.id, level, hour)
 
 
 func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
