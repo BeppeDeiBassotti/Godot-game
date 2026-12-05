@@ -178,7 +178,7 @@ func test_old_save_format_drops_stored_exposure() -> void:
 	assert_almost(float(data["sections"]["menti"]["ernesto"]["now"]), 3.0)
 	var mind := NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))
 	MindSave.load_dict(mind, {"secrets": {"miniera_1974": 25.0}})
-	assert_eq(mind.secrets.size(), 1, "i segreti vengono dal catalogo, non dal salvataggio")
+	assert_eq(mind.secrets.size(), SecretCatalog.shared().of(&"ernesto").size(), "i segreti vengono dal catalogo, non dal salvataggio")
 
 
 func test_accusation_stings_only_while_the_player_does_not_know() -> void:

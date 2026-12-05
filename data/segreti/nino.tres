@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_r066n"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_jom55"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_dlpof"]
+
+[sub_resource type="Resource" id="Resource_nct50"]
+script = ExtResource("3_dlpof")
+id = &"disegno_papa_carabiniere"
+secret_id = &"papa_carabiniere"
+kind = 1
+ref = &"disegno_papa_carabiniere"
+place = &"casa_pina"
+strength = 55.0
+proof = true
+note = "Un disegno di Nino: \"io e papà carabiniere\"."
+
+[sub_resource type="Resource" id="Resource_mlrsq"]
+script = ExtResource("3_dlpof")
+id = &"nino_marcia"
+secret_id = &"papa_carabiniere"
+kind = 3
+ref = &"seguire_appuntato"
+place = &"piazzetta"
+note = "Nino marcia dietro l'appuntato e gli fa il saluto."
+
+[sub_resource type="Resource" id="Resource_uf7ux"]
+script = ExtResource("3_dlpof")
+id = &"chi_e_tuo_papa@papa_carabiniere"
+secret_id = &"papa_carabiniere"
+kind = 4
+ref = &"chi_e_tuo_papa"
+note = "Nino dice che suo papà porta la divisa."
+
+[sub_resource type="Resource" id="Resource_ml6lo"]
+script = ExtResource("2_jom55")
+id = &"papa_carabiniere"
+owner_id = &"nino"
+title = "Nino crede che suo padre sia l'appuntato"
+vague_title = "Il papà di Nino"
+kind = 1
+description = "Non sa chi è suo padre e ha deciso che è l'appuntato. Lo segue, gli fa il saluto, lo dice agli altri."
+fact_verb = &"odd_habit"
+fact_object = &"papa_carabiniere"
+told_as = "{s} è convinto che suo padre sia l'appuntato"
+vague_as = Array[String](["Nino dice che il papà è un carabiniere"])
+stake = 25.0
+cover = "Me l'ha detto un uccellino."
+aftermath = Array[StringName]([&"vergogna"])
+clues = Array[ExtResource("3_dlpof")]([SubResource("Resource_nct50"), SubResource("Resource_mlrsq"), SubResource("Resource_uf7ux")])
+
+[sub_resource type="Resource" id="Resource_qfayw"]
+script = ExtResource("3_dlpof")
+id = &"carte_di_caramelle"
+secret_id = &"spia_di_rosa"
+kind = 1
+ref = &"carte_di_caramelle"
+place = &"casa_pina"
+strength = 50.0
+proof = true
+note = "Sotto il letto di Nino un mucchio di carte delle caramelle dell'osteria."
+
+[sub_resource type="Resource" id="Resource_8g43h"]
+script = ExtResource("3_dlpof")
+id = &"nino_alla_finestra"
+secret_id = &"spia_di_rosa"
+kind = 3
+ref = &"fare_la_spia"
+place = &"osteria"
+strength = 35.0
+note = "Nino alla finestra dell'osteria parla con Rosa e prende una caramella."
+
+[sub_resource type="Resource" id="Resource_la0ni"]
+script = ExtResource("3_dlpof")
+id = &"rosa@spia_di_rosa"
+secret_id = &"spia_di_rosa"
+kind = 5
+ref = &"rosa"
+note = "Rosa: quello che si dice in negozio lei lo sa, e non dice come."
+
+[sub_resource type="Resource" id="Resource_x1ick"]
+script = ExtResource("2_jom55")
+id = &"spia_di_rosa"
+owner_id = &"nino"
+title = "Nino fa la spia per Rosa"
+vague_title = "Le caramelle di Nino"
+description = "Rosa lo paga in caramelle per sapere cosa si dice in negozio. La mamma non lo sa."
+fact_verb = &"odd_habit"
+fact_object = &"spia_di_rosa"
+told_as = "{s} racconta a Rosa quello che si dice in negozio, per una caramella"
+vague_as = Array[String](["Rosa sa tutto quello che si dice in negozio"])
+known_by = Array[StringName]([&"rosa"])
+stake = 25.0
+cover = "Me le ha regalate la Rosa perché sono bravo."
+aftermath = Array[StringName]([&"smette", &"scena"])
+clues = Array[ExtResource("3_dlpof")]([SubResource("Resource_qfayw"), SubResource("Resource_8g43h"), SubResource("Resource_la0ni")])
+
+[sub_resource type="Resource" id="Resource_5vc2r"]
+script = ExtResource("3_dlpof")
+id = &"dito_di_gesso"
+secret_id = &"statua_rotta"
+kind = 1
+ref = &"dito_di_gesso"
+place = &"casa_pina"
+strength = 55.0
+proof = true
+note = "Nella scatola dei tesori di Nino c'è un dito di gesso."
+
+[sub_resource type="Resource" id="Resource_3jnts"]
+script = ExtResource("3_dlpof")
+id = &"mano_incollata"
+secret_id = &"statua_rotta"
+kind = 1
+ref = &"mano_incollata"
+place = &"chiesa"
+strength = 25.0
+note = "La mano della statua di Santa Barbara è incollata male, e le manca un dito."
+
+[sub_resource type="Resource" id="Resource_1dhc1"]
+script = ExtResource("3_dlpof")
+id = &"michele@statua_rotta"
+secret_id = &"statua_rotta"
+kind = 5
+ref = &"michele"
+strength = 35.0
+note = "Michele, della statua: \"Non sono stato io.\" E basta."
+
+[sub_resource type="Resource" id="Resource_4scif"]
+script = ExtResource("2_jom55")
+id = &"statua_rotta"
+owner_id = &"nino"
+title = "La mano di Santa Barbara l'ha rotta Nino"
+vague_title = "La mano della santa"
+description = "Ha rotto lui la mano della statua di Santa Barbara in chiesa, e la colpa se l'è presa Michele senza dire niente."
+fact_verb = &"odd_habit"
+fact_object = &"statua_rotta"
+told_as = "{s} ha rotto la mano della statua di Santa Barbara, e la colpa l'ha presa Michele"
+vague_as = Array[String](["In chiesa la statua si è rotta di notte"])
+known_by = Array[StringName]([&"michele"])
+stake = 25.0
+cover = "È caduta da sola."
+aftermath = Array[StringName]([&"rimedia"])
+clues = Array[ExtResource("3_dlpof")]([SubResource("Resource_5vc2r"), SubResource("Resource_3jnts"), SubResource("Resource_1dhc1")])
+
+[resource]
+script = ExtResource("1_r066n")
+owner_id = &"nino"
+secrets = Array[ExtResource("2_jom55")]([SubResource("Resource_ml6lo"), SubResource("Resource_x1ick"), SubResource("Resource_4scif")])

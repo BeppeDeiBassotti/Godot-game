@@ -837,8 +837,8 @@ func _tell_rumor(ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	for m in mind.memory.most_interesting(RUMOR_CANDIDATES):
 		# Non racconta al giocatore le cose che il giocatore stesso ha fatto,
 		# né due volte la stessa cosa nella stessa conversazione.
-		if m.subject == AgentState.PLAYER_ID or _told.has(m.key()):
-			continue
+		if m.subject == AgentState.PLAYER_ID or _told.has(m.key()) or SecretRules.keeps(mind, m):
+			continue  # i segreti non escono come una voce qualunque (SecretSlip, le leve)
 		_told.append(m.key())
 		knowledge.hear(m.retold(mind.npc_id, 0.0, rng), ctx.total_hours())
 		return PlayerTalk.say(books, &"voce", mind, ctx, rng, &"", {"voce": MemoryText.describe(m, names)})

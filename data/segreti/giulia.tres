@@ -6,36 +6,183 @@
 
 [sub_resource type="Resource" id="Resource_8aq48"]
 script = ExtResource("3_pfux8")
+id = &"lettera_licenziamento@promozione_finta"
+secret_id = &"promozione_finta"
+ref = &"lettera_licenziamento"
+strength = 60.0
+proof = true
+note = "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\""
+
+[sub_resource type="Resource" id="Resource_vye3p"]
+script = ExtResource("3_pfux8")
+id = &"stessa_pagina"
+secret_id = &"promozione_finta"
+kind = 3
+ref = &"portatile"
+place = &"piazzetta"
+strength = 25.0
+note = "Il portatile di Giulia è aperto sempre sulla stessa pagina."
+
+[sub_resource type="Resource" id="Resource_bhq56"]
+script = ExtResource("3_pfux8")
+id = &"come_va_il_lavoro@promozione_finta"
+secret_id = &"promozione_finta"
+kind = 4
+ref = &"come_va_il_lavoro"
+strength = 20.0
+note = "Del lavoro Giulia parla al passato, e se ne accorge."
+
+[sub_resource type="Resource" id="Resource_7w1pc"]
+script = ExtResource("2_4iqle")
+id = &"promozione_finta"
+owner_id = &"giulia"
+title = "Giulia è stata licenziata"
+vague_title = "Il lavoro di Giulia"
+description = "Dice di essere stata promossa e di lavorare da qui. L'hanno licenziata."
+fact_verb = &"lied_about_self"
+fact_object = &"promozione_finta"
+told_as = "{s} non è stata promossa: a Milano l'hanno licenziata"
+vague_as = Array[String](["Giulia è tornata perché a Milano le è andata male"])
+stake = 25.0
+cover = "Lavoro da remoto, mi hanno promossa."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_8aq48"), SubResource("Resource_vye3p"), SubResource("Resource_bhq56")])
+
+[sub_resource type="Resource" id="Resource_jwhl3"]
+script = ExtResource("3_pfux8")
+id = &"capitoli_stampati"
+secret_id = &"giallo"
+kind = 1
+ref = &"capitoli_stampati"
+place = &"casa_giulia"
+strength = 60.0
+proof = true
+note = "Nel cassetto di Giulia i capitoli di un giallo: \"Il vecchio Ernesto pulì il martello nella neve.\""
+
+[sub_resource type="Resource" id="Resource_vsnx2"]
+script = ExtResource("3_pfux8")
+id = &"scrive_e_guarda"
+secret_id = &"giallo"
+kind = 3
+ref = &"scrivere"
+place = &"piazzetta"
+strength = 25.0
+note = "Giulia scrive guardando la gente della piazza, e chiude il quaderno se ti avvicini."
+
+[sub_resource type="Resource" id="Resource_j6uyn"]
+script = ExtResource("3_pfux8")
+id = &"cosa_scrivi@giallo"
+secret_id = &"giallo"
+kind = 4
+ref = &"cosa_scrivi"
+strength = 20.0
+note = "\"Una tesi sulla montagna.\" Ma la tesi ha dei dialoghi."
+
+[sub_resource type="Resource" id="Resource_hds7l"]
+script = ExtResource("2_4iqle")
+id = &"giallo"
+owner_id = &"giulia"
+title = "Il giallo di Giulia"
+vague_title = "Il libro di Giulia"
+kind = 1
+description = "Scrive un romanzo giallo ambientato a Pianvecchio, con i nomi veri. L'assassino è Ernesto."
+fact_verb = &"odd_habit"
+fact_object = &"giallo"
+told_as = "{s} scrive un giallo su Pianvecchio con i nomi veri, e l'assassino è Ernesto"
+vague_as = Array[String](["Giulia scrive di noi", "Giulia dice che Ernesto ha ammazzato qualcuno"])
+stake = 25.0
+cover = "È una tesi sulla montagna."
+aftermath = Array[StringName]([&"scena", &"sollievo"])
+clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_jwhl3"), SubResource("Resource_vsnx2"), SubResource("Resource_j6uyn")])
+
+[sub_resource type="Resource" id="Resource_1kw4n"]
+script = ExtResource("3_pfux8")
+id = &"ritaglio_viale_monza"
+secret_id = &"viale_monza"
+kind = 1
+ref = &"ritaglio_viale_monza"
+place = &"casa_giulia"
+strength = 55.0
+proof = true
+note = "Un ritaglio di giornale: \"Pirata della strada in viale Monza, ciclista in coma\". La data è di una settimana prima del suo ritorno."
+
+[sub_resource type="Resource" id="Resource_0snux"]
+script = ExtResource("3_pfux8")
+id = &"lettere_dell_avvocato"
+secret_id = &"viale_monza"
+kind = 1
+ref = &"lettere_dell_avvocato"
+place = &"casa_giulia"
+note = "Lettere di un avvocato di Milano, non aperte."
+
+[sub_resource type="Resource" id="Resource_b8w2d"]
+script = ExtResource("3_pfux8")
+id = &"paura_della_bicicletta"
+secret_id = &"viale_monza"
+kind = 3
+ref = &"spaventarsi"
+place = &"piazzetta"
+strength = 20.0
+note = "Quando passa una bicicletta Giulia si irrigidisce e guarda da un'altra parte."
+
+[sub_resource type="Resource" id="Resource_pii4s"]
+script = ExtResource("3_pfux8")
+id = &"perche_sei_tornata@viale_monza"
+secret_id = &"viale_monza"
+kind = 4
+ref = &"perche_sei_tornata"
+strength = 15.0
+note = "\"Avevo bisogno d'aria.\" Le tremava la voce."
+
+[sub_resource type="Resource" id="Resource_a0ydf"]
+script = ExtResource("2_4iqle")
+id = &"viale_monza"
+owner_id = &"giulia"
+title = "Viale Monza"
+vague_title = "Perché Giulia è tornata"
+kind = 2
+description = "A Milano, una notte, ha investito un ciclista ed è scappata. Lui è ancora in coma. È per questo che è tornata."
+fact_verb = &"ran_over"
+fact_object = &"viale_monza"
+told_as = "{s} a Milano ha investito un ciclista ed è scappata"
+vague_as = Array[String](["Giulia a Milano ha combinato qualcosa"])
+stake = 90.0
+cover = "Avevo bisogno d'aria."
+aftermath = Array[StringName]([&"giustizia", &"vergogna"])
+clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_1kw4n"), SubResource("Resource_0snux"), SubResource("Resource_b8w2d"), SubResource("Resource_pii4s")])
+
+[sub_resource type="Resource" id="Resource_o61ob"]
+script = ExtResource("3_pfux8")
 id = &"taccuino_giulia@nonno_miniera"
 secret_id = &"nonno_miniera"
 ref = &"taccuino_giulia"
 strength = 35.0
 
-[sub_resource type="Resource" id="Resource_vye3p"]
+[sub_resource type="Resource" id="Resource_slckb"]
 script = ExtResource("3_pfux8")
 id = &"foto_nonno@nonno_miniera"
 secret_id = &"nonno_miniera"
 ref = &"foto_nonno"
 strength = 35.0
 
-[sub_resource type="Resource" id="Resource_bhq56"]
+[sub_resource type="Resource" id="Resource_qpldf"]
 script = ExtResource("3_pfux8")
 id = &"lettera_licenziamento@nonno_miniera"
 secret_id = &"nonno_miniera"
 ref = &"lettera_licenziamento"
 strength = 35.0
 
-[sub_resource type="Resource" id="Resource_7w1pc"]
+[sub_resource type="Resource" id="Resource_dscpi"]
 script = ExtResource("2_4iqle")
 id = &"nonno_miniera"
 owner_id = &"giulia"
 title = "Giulia indaga sul nonno morto in miniera"
 vague_title = "Giulia fa troppe domande sulla miniera"
 description = "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice."
-clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_8aq48"), SubResource("Resource_vye3p"), SubResource("Resource_bhq56")])
+clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_o61ob"), SubResource("Resource_slckb"), SubResource("Resource_qpldf")])
 draft = true
 
 [resource]
 script = ExtResource("1_b4hty")
 owner_id = &"giulia"
-secrets = Array[ExtResource("2_4iqle")]([SubResource("Resource_7w1pc")])
+secrets = Array[ExtResource("2_4iqle")]([SubResource("Resource_7w1pc"), SubResource("Resource_hds7l"), SubResource("Resource_a0ydf"), SubResource("Resource_dscpi")])

@@ -9,26 +9,157 @@ script = ExtResource("3_pb4a4")
 id = &"lettere_altrui@posta_aperta"
 secret_id = &"posta_aperta"
 ref = &"lettere_altrui"
-strength = 35.0
+strength = 60.0
+proof = true
+note = "Lettere indirizzate a mezzo paese, aperte col vapore e richiuse con cura."
 
 [sub_resource type="Resource" id="Resource_lu5jk"]
 script = ExtResource("3_pb4a4")
-id = &"offerta_societa@posta_aperta"
+id = &"moka_senza_caffe"
 secret_id = &"posta_aperta"
-ref = &"offerta_societa"
-strength = 35.0
+kind = 1
+ref = &"moka_senza_caffe"
+place = &"osteria"
+strength = 25.0
+note = "All'osteria la moka è sul fuoco, ma dentro non c'è caffè."
 
 [sub_resource type="Resource" id="Resource_n2ilf"]
+script = ExtResource("3_pb4a4")
+id = &"buste_incollate_due_volte"
+secret_id = &"posta_aperta"
+kind = 1
+ref = &"buste_incollate_due_volte"
+place = &"osteria"
+strength = 25.0
+note = "Le buste che passano dall'osteria sono incollate due volte."
+
+[sub_resource type="Resource" id="Resource_w0bn6"]
+script = ExtResource("3_pb4a4")
+id = &"chiara@posta_aperta"
+secret_id = &"posta_aperta"
+kind = 5
+ref = &"chiara"
+strength = 20.0
+note = "Chiara: la sua posta arriva sempre con giorni di ritardo, e sgualcita."
+
+[sub_resource type="Resource" id="Resource_ikkas"]
 script = ExtResource("2_53gjv")
 id = &"posta_aperta"
 owner_id = &"rosa"
-title = "La posta aperta e l'osteria in vendita"
-vague_title = "Rosa sa troppo della posta degli altri"
-description = "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera."
-clues = Array[ExtResource("3_pb4a4")]([SubResource("Resource_670r0"), SubResource("Resource_lu5jk")])
-draft = true
+title = "Rosa apre la posta di tutti"
+vague_title = "La posta in ritardo"
+description = "La posta del paese passa dall'osteria, e lei la apre col vapore della moka prima di consegnarla. È così che sa tutto."
+fact_verb = &"snoops"
+fact_object = &"posta_aperta"
+told_as = "{s} apre la posta di tutti col vapore della moka"
+vague_as = Array[String](["Rosa legge le cartoline", "Rosa sa sempre tutto prima"])
+stake = 55.0
+cover = "La corriera l'ha portata tardi."
+aftermath = Array[StringName]([&"vergogna", &"smette", &"giustizia"])
+clues = Array[ExtResource("3_pb4a4")]([SubResource("Resource_670r0"), SubResource("Resource_lu5jk"), SubResource("Resource_n2ilf"), SubResource("Resource_w0bn6")])
+
+[sub_resource type="Resource" id="Resource_peaa2"]
+script = ExtResource("3_pb4a4")
+id = &"cartella_di_rosa"
+secret_id = &"malattia_rosa"
+kind = 1
+ref = &"cartella_di_rosa"
+place = &"ambulatorio"
+strength = 55.0
+proof = true
+note = "In ambulatorio la cartella di Rosa: esami di Torino, e non sono buoni."
+
+[sub_resource type="Resource" id="Resource_aiymq"]
+script = ExtResource("3_pb4a4")
+id = &"pastiglie_nel_cassetto"
+secret_id = &"malattia_rosa"
+kind = 1
+ref = &"pastiglie_nel_cassetto"
+place = &"casa_rosa"
+note = "Nel cassetto di Rosa, sotto i tovaglioli, scatole di pastiglie."
+
+[sub_resource type="Resource" id="Resource_otd8d"]
+script = ExtResource("3_pb4a4")
+id = &"offerta_societa@malattia_rosa"
+secret_id = &"malattia_rosa"
+ref = &"offerta_societa"
+strength = 20.0
+note = "Un'offerta per comprare l'osteria, firmata ma non spedita."
+
+[sub_resource type="Resource" id="Resource_lokkh"]
+script = ExtResource("3_pb4a4")
+id = &"ettore@malattia_rosa"
+secret_id = &"malattia_rosa"
+kind = 5
+ref = &"ettore"
+strength = 20.0
+note = "Ettore, di Rosa: \"Segreto professionale.\" Ma ha abbassato gli occhi."
+
+[sub_resource type="Resource" id="Resource_xmw2m"]
+script = ExtResource("2_53gjv")
+id = &"malattia_rosa"
+owner_id = &"rosa"
+title = "Rosa è malata"
+vague_title = "Le gite di Rosa"
+kind = 2
+description = "È malata, grave, e non l'ha detto a Gigi. Fa i conti per vendere l'osteria e lasciarlo sistemato. Il mercoledì non va dalla sarta: va in ospedale a Torino."
+fact_verb = &"odd_habit"
+fact_object = &"malattia_rosa"
+told_as = "{s} è malata, grave, e non l'ha detto a nessuno"
+vague_as = Array[String](["Rosa vuole vendere l'osteria", "Rosa sta male"])
+known_by = Array[StringName]([&"ettore"])
+stake = 55.0
+cover = "Vado a Torino dalla sarta."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_pb4a4")]([SubResource("Resource_peaa2"), SubResource("Resource_aiymq"), SubResource("Resource_otd8d"), SubResource("Resource_lokkh")])
+
+[sub_resource type="Resource" id="Resource_1k4p6"]
+script = ExtResource("3_pb4a4")
+id = &"scatoloni_bertoldi"
+secret_id = &"agnolotti"
+kind = 1
+ref = &"scatoloni_bertoldi"
+place = &"osteria"
+strength = 60.0
+proof = true
+note = "In fondo alla dispensa dell'osteria, scatoloni \"Agnolotti Bertoldi, surgelati\"."
+
+[sub_resource type="Resource" id="Resource_vph1q"]
+script = ExtResource("3_pb4a4")
+id = &"ordine_nel_quaderno"
+secret_id = &"agnolotti"
+kind = 1
+ref = &"ordine_nel_quaderno"
+place = &"negozio"
+note = "Nel quaderno della Pina un ordine fisso: \"Bertoldi, 6 scatoloni, per R., di notte\"."
+
+[sub_resource type="Resource" id="Resource_hqu32"]
+script = ExtResource("3_pb4a4")
+id = &"pina@agnolotti"
+secret_id = &"agnolotti"
+kind = 5
+ref = &"pina"
+note = "La Pina: certi scatoloni per l'osteria arrivano col buio."
+
+[sub_resource type="Resource" id="Resource_g6owe"]
+script = ExtResource("2_53gjv")
+id = &"agnolotti"
+owner_id = &"rosa"
+title = "Gli agnolotti sono surgelati"
+vague_title = "La cucina dell'osteria"
+kind = 1
+description = "I famosi agnolotti della casa sono surgelati: li compra a scatoloni da un grossista, e la Pina glieli fa arrivare di notte."
+fact_verb = &"lied_about_self"
+fact_object = &"agnolotti"
+told_as = "{s} gli agnolotti della casa li compra surgelati"
+vague_as = Array[String](["All'osteria qualcosa non è fatto in casa"])
+known_by = Array[StringName]([&"pina"])
+stake = 55.0
+cover = "La pasta la tiro io la mattina presto."
+aftermath = Array[StringName]([&"nega_per_sempre", &"vergogna"])
+clues = Array[ExtResource("3_pb4a4")]([SubResource("Resource_1k4p6"), SubResource("Resource_vph1q"), SubResource("Resource_hqu32")])
 
 [resource]
 script = ExtResource("1_y2hag")
 owner_id = &"rosa"
-secrets = Array[ExtResource("2_53gjv")]([SubResource("Resource_n2ilf")])
+secrets = Array[ExtResource("2_53gjv")]([SubResource("Resource_ikkas"), SubResource("Resource_xmw2m"), SubResource("Resource_g6owe")])

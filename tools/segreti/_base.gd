@@ -65,6 +65,12 @@ static func place(id: StringName, thing: StringName, where: StringName, strength
 	return clue(Clue.Kind.PLACE, id, thing, strength, note, false, extra.merged({"place": where}))
 
 
+## Una cosa guardata da vicino che non lascia dubbi (un documento letto, una cosa che
+## c'è e non dovrebbe esserci): è una prova anche senza portarla via.
+static func evidence(id: StringName, thing: StringName, where: StringName, strength: float, note: String, extra: Dictionary = {}) -> Clue:
+	return clue(Clue.Kind.PLACE, id, thing, strength, note, true, extra.merged({"place": where}))
+
+
 ## Il padrone visto fare una cosa (ref = id dell'azione).
 static func witnessed(id: StringName, action: StringName, where: StringName, strength: float, note: String, extra: Dictionary = {}) -> Clue:
 	return clue(Clue.Kind.WITNESSED, id, action, strength, note, false, extra.merged({"place": where}))

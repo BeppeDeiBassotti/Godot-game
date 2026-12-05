@@ -40,6 +40,13 @@ const GRADES := {
 	&"hit": Grade.VIOLENCE, &"knocked_out": Grade.VIOLENCE, &"threatened": Grade.VIOLENCE,
 	&"hurt_animal": Grade.VIOLENCE, &"blew_up": Grade.VIOLENCE,
 	&"nearly_killed": Grade.GRAVE, &"killed": Grade.GRAVE, &"killed_animal": Grade.GRAVE,
+	# le famiglie di verbi dei segreti (scheda 18, sezione 2): il grado sta qui, non nel segreto
+	&"odd_habit": Grade.ODD, &"lied_about_self": Grade.ODD, &"served_time": Grade.ODD,
+	&"cheats_on": Grade.NUISANCE, &"fathered": Grade.NUISANCE, &"hides_kin": Grade.NUISANCE,
+	&"gambles": Grade.NUISANCE, &"uses_drugs": Grade.NUISANCE, &"distills": Grade.NUISANCE, &"bigamy": Grade.NUISANCE,
+	&"snoops": Grade.THEFT, &"embezzled": Grade.THEFT, &"smuggles": Grade.THEFT, &"swindles": Grade.THEFT,
+	&"impersonates": Grade.THEFT, &"fakes_profession": Grade.THEFT, &"deals": Grade.THEFT,
+	&"harmed": Grade.VIOLENCE, &"ran_over": Grade.GRAVE,
 }
 ## Come lo chiamano, per grado (nelle battute: "quello è {etichetta}").
 const LABELS := {
@@ -48,7 +55,13 @@ const LABELS := {
 }
 ## Etichette che dipendono dal fatto più che dal grado.
 const VERB_LABELS := {&"threatened": "un molestatore", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
-	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino"}
+	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino",
+	&"odd_habit": "un tipo strambo", &"lied_about_self": "un contaballe", &"served_time": "uno che è stato dentro",
+	&"cheats_on": "uno che ha l'amante", &"fathered": "uno con un figlio nascosto", &"hides_kin": "uno che rinnega i suoi",
+	&"gambles": "uno col vizio del gioco", &"uses_drugs": "uno che si droga", &"distills": "uno che fa la grappa di nascosto",
+	&"bigamy": "un bigamo", &"snoops": "un ficcanaso", &"embezzled": "uno con le mani nella cassa",
+	&"smuggles": "un contrabbandiere", &"swindles": "un imbroglione", &"impersonates": "un impostore",
+	&"fakes_profession": "un impostore", &"deals": "uno spacciatore", &"ran_over": "un pirata della strada"}
 ## Nomi a schermo (F3).
 const NAMES := {
 	Grade.NONE: "niente", Grade.ODD: "stramberia", Grade.NUISANCE: "bravata", Grade.THEFT: "furto",
@@ -119,7 +132,8 @@ static func believes(m: Memory) -> bool:
 static func known(mind: NpcMind, other: StringName) -> Array[Memory]:
 	var out: Array[Memory] = []
 	for m: Memory in mind.memory.about(other):
-		if GRADES.has(m.verb) and m.salience >= MIN_SALIENCE and believes(m):
+		# un segreto che custodisce da anni non è una novità da giudicare (SecretRules.keeps)
+		if GRADES.has(m.verb) and m.salience >= MIN_SALIENCE and believes(m) and not SecretRules.keeps(mind, m):
 			out.append(m)
 	out.sort_custom(func(a: Memory, b: Memory) -> bool:
 		var ga := grade_for(mind, a)
@@ -167,8 +181,8 @@ static func is_dear(mind: NpcMind, other: StringName) -> bool:
 ## con quanto è personale (in casa mia < rubato a me < fatto del male ai miei), e cala
 ## man mano che il ricordo sbiadisce.
 static func spread_urge(mind: NpcMind, m: Memory) -> float:
-	if m == null or not GRADES.has(m.verb) or not believes(m):
-		return 0.0
+	if m == null or not GRADES.has(m.verb) or not believes(m) or SecretRules.keeps(mind, m):
+		return 0.0  # un segreto suo, o che custodisce, non lo va a dire in giro
 	var u := float(URGE[grade_for(mind, m)])
 	if is_dear(mind, m.object):
 		u *= TO_MY_DEAR

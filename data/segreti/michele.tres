@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_a6s2j"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_mwugh"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_h0b8h"]
+
+[sub_resource type="Resource" id="Resource_lrjj0"]
+script = ExtResource("3_h0b8h")
+id = &"latta_sotto_il_ponte"
+secret_id = &"gazza"
+kind = 1
+ref = &"latta_sotto_il_ponte"
+place = &"piazzetta"
+strength = 60.0
+proof = true
+note = "Sotto il ponte una latta piena di cose luccicanti: occhiali, un ditale, una chiave."
+
+[sub_resource type="Resource" id="Resource_eul5g"]
+script = ExtResource("3_h0b8h")
+id = &"gazza_sul_davanzale"
+secret_id = &"gazza"
+kind = 3
+ref = &"chiamare_gazza"
+place = &"piazzetta"
+note = "Una gazza prende una cosa da un davanzale e la porta a Michele."
+
+[sub_resource type="Resource" id="Resource_pj6g7"]
+script = ExtResource("3_h0b8h")
+id = &"nino@gazza"
+secret_id = &"gazza"
+kind = 5
+ref = &"nino"
+strength = 35.0
+note = "Nino: Michele ha un uccello che gli porta i tesori."
+
+[sub_resource type="Resource" id="Resource_un2m8"]
+script = ExtResource("2_mwugh")
+id = &"gazza"
+owner_id = &"michele"
+title = "La gazza di Michele"
+vague_title = "Le cose sparite"
+kind = 1
+description = "Ha addomesticato una gazza che gli porta le cose luccicanti del paese: gli occhiali di riserva di Ettore, un ditale di Ines, una chiave di troppo. Stanno in una latta sotto il ponte."
+fact_verb = &"odd_habit"
+fact_object = &"gazza"
+told_as = "{s} ha una gazza che ruba le cose luccicanti, e lui le tiene sotto il ponte"
+vague_as = Array[String](["In paese c'è un ladro di cose piccole"])
+known_by = Array[StringName]([&"nino"])
+stake = 25.0
+cover = "Mh."
+aftermath = Array[StringName]([&"rimedia"])
+clues = Array[ExtResource("3_h0b8h")]([SubResource("Resource_lrjj0"), SubResource("Resource_eul5g"), SubResource("Resource_pj6g7")])
+
+[sub_resource type="Resource" id="Resource_k6ji7"]
+script = ExtResource("3_h0b8h")
+id = &"quaderno_nel_banco"
+secret_id = &"poesie"
+kind = 1
+ref = &"quaderno_nel_banco"
+place = &"scuola"
+strength = 60.0
+proof = true
+note = "Nel banco di Michele un quaderno di poesie, una per ogni abitante."
+
+[sub_resource type="Resource" id="Resource_na826"]
+script = ExtResource("3_h0b8h")
+id = &"chiara@poesie"
+secret_id = &"poesie"
+kind = 5
+ref = &"chiara"
+strength = 35.0
+note = "Chiara: ha trovato un quaderno di Michele e non ci dorme la notte."
+
+[sub_resource type="Resource" id="Resource_6d4lm"]
+script = ExtResource("3_h0b8h")
+id = &"una_frase_intera@poesie"
+secret_id = &"poesie"
+kind = 4
+ref = &"una_frase_intera"
+strength = 20.0
+note = "Michele ti ha detto una frase intera, e poi ha fatto finta di niente."
+
+[sub_resource type="Resource" id="Resource_ymdvh"]
+script = ExtResource("2_mwugh")
+id = &"poesie"
+owner_id = &"michele"
+title = "Le poesie di Michele"
+vague_title = "Il quaderno di Michele"
+kind = 1
+description = "Parla benissimo. Scrive poesie perfette, una per ogni abitante, strane e precise. Il \"Mh.\" è una scelta."
+fact_verb = &"odd_habit"
+fact_object = &"poesie"
+told_as = "{s} scrive poesie su tutti quelli del paese, e parla benissimo quando vuole"
+vague_as = Array[String](["Michele sa scrivere più della maestra"])
+known_by = Array[StringName]([&"chiara"])
+stake = 25.0
+cover = "Mh."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_h0b8h")]([SubResource("Resource_k6ji7"), SubResource("Resource_na826"), SubResource("Resource_6d4lm")])
+
+[sub_resource type="Resource" id="Resource_otfdr"]
+script = ExtResource("3_h0b8h")
+id = &"disegno_in_classe"
+secret_id = &"disegno_miniera"
+kind = 1
+ref = &"disegno_in_classe"
+place = &"scuola"
+strength = 55.0
+proof = true
+note = "Il disegno appeso in classe: un uomo con la barba bianca dentro la montagna, con una luce."
+
+[sub_resource type="Resource" id="Resource_wedfe"]
+script = ExtResource("3_h0b8h")
+id = &"chi_e_nel_disegno@disegno_miniera"
+secret_id = &"disegno_miniera"
+kind = 4
+ref = &"chi_e_nel_disegno"
+note = "Michele, del disegno, dice solo: \"È inventato.\""
+
+[sub_resource type="Resource" id="Resource_qm6kq"]
+script = ExtResource("3_h0b8h")
+id = &"matite_consumate"
+secret_id = &"disegno_miniera"
+kind = 1
+ref = &"matite_consumate"
+place = &"casa_ernesto"
+strength = 15.0
+note = "In camera di Michele altre prove dello stesso disegno, sempre con la luce gialla."
+
+[sub_resource type="Resource" id="Resource_ud3n5"]
+script = ExtResource("2_mwugh")
+id = &"disegno_miniera"
+owner_id = &"michele"
+title = "Michele ha visto suo padre alla miniera"
+vague_title = "Il disegno di Michele"
+description = "Ha visto suo padre di notte alla miniera, con la lanterna, e non l'ha detto a nessuno. L'ha solo disegnato."
+fact_verb = &"odd_habit"
+fact_object = &"disegno_miniera"
+told_as = "{s} ha visto suo padre di notte alla miniera e l'ha disegnato"
+vague_as = Array[String](["Michele disegna i fantasmi della miniera"])
+stake = 25.0
+cover = "È inventato."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_h0b8h")]([SubResource("Resource_otfdr"), SubResource("Resource_wedfe"), SubResource("Resource_qm6kq")])
+
+[resource]
+script = ExtResource("1_a6s2j")
+owner_id = &"michele"
+secrets = Array[ExtResource("2_mwugh")]([SubResource("Resource_un2m8"), SubResource("Resource_ymdvh"), SubResource("Resource_ud3n5")])

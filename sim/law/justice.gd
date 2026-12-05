@@ -32,9 +32,12 @@ const WEIGHT_ESCAPED := -15.0
 const ARREST_HOURS := {
 	&"threatened": 3.0, &"hit": 6.0, &"knocked_out": 10.0,
 	&"nearly_killed": 24.0, &"killed": 72.0, &"escaped_cell": 6.0,
+	# i segreti che sono reati (scheda 18): contrabbando, sostituzione di persona,
+	# spaccio, e chi ha investito uno ed è scappato
+	&"smuggles": 24.0, &"impersonates": 12.0, &"deals": 12.0, &"ran_over": 48.0,
 }
 ## Fatti per cui non c'è cauzione.
-const NO_BAIL: Array[StringName] = [&"nearly_killed", &"killed"]
+const NO_BAIL: Array[StringName] = [&"nearly_killed", &"killed", &"ran_over"]
 ## Più di così in cella non si sta in una volta.
 const MAX_HOURS := 96.0
 ## Con un bambino come vittima le ore si moltiplicano (e niente cauzione).
@@ -42,6 +45,13 @@ const CHILD_FACTOR := 2.0
 ## Multe in euro, per grado (Offense.Grade) e per i fatti sulle bestie.
 const FINES := {Offense.Grade.NUISANCE: 10, Offense.Grade.THEFT: 25}
 const ANIMAL_FINES := {&"hurt_animal": 40, &"blew_up": 40, &"killed_animal": 80}
+## Multe che dipendono dal fatto più che dal grado (i segreti che sono reati, scheda 18).
+const VERB_FINES := {
+	&"distills": 30, &"bigamy": 80, &"uses_drugs": 20, &"snoops": 25, &"swindles": 40,
+	&"embezzled": 100, &"fakes_profession": 200,
+}
+## Cose che il paese giudica ma la legge no: l'appuntato alza le spalle.
+const NOT_A_CRIME: Array[StringName] = [&"fathered", &"hides_kin", &"gambles", &"cheats_on", &"harmed"]
 ## Quanto vale un'ora di cella per chi non paga la multa.
 const FINE_PER_HOUR := 10
 ## Cauzione: euro per ogni ora che resta.
@@ -89,6 +99,18 @@ static func credible(m: Memory) -> bool:
 	return m.source != Memory.Source.HEARD or m.reliability >= MIN_RELIABILITY
 
 
+## La multa per un fatto (0 = non è cosa da multa): per le bestie, per i segreti che
+## sono reati, per le ordinanze in vigore, e per gli altri dal grado.
+static func fine_for(verb: StringName, ordinance_fines: Dictionary = {}) -> int:
+	if NOT_A_CRIME.has(verb):
+		return 0
+	if ANIMAL_FINES.has(verb):
+		return int(ANIMAL_FINES[verb])
+	if VERB_FINES.has(verb):
+		return int(VERB_FINES[verb])
+	return int(ordinance_fines.get(verb, FINES.get(Offense.GRADES.get(verb, Offense.Grade.NONE), 0)))
+
+
 ## I fatti di `culprit` che l'appuntato (`mind`) sa e non ha ancora fatto pagare
 ## (dopo l'ora `since`). Niente sospetti e niente legittima difesa. `ordinance_fines`:
 ## verbo -> euro per le ordinanze in vigore (OrdinanceBook.fines(), scheda 17).
@@ -99,7 +121,7 @@ static func open_facts(mind: NpcMind, culprit: StringName, since: float, ordinan
 			continue
 		if m.verb in SELF_DEFENSE and self_defense(mind, m):
 			continue
-		if ARREST_HOURS.has(m.verb) or ANIMAL_FINES.has(m.verb) or ordinance_fines.has(m.verb) or FINES.has(Offense.GRADES.get(m.verb, Offense.Grade.NONE)):
+		if ARREST_HOURS.has(m.verb) or fine_for(m.verb, ordinance_fines) > 0:
 			out.append(m)
 	return out
 
@@ -138,7 +160,7 @@ static func case_for(mind: NpcMind, culprit: StringName, since: float, ages: Dic
 			hours += h
 			score = 1000.0 + h
 		else:
-			var f: int = ANIMAL_FINES.get(m.verb, ordinance_fines.get(m.verb, FINES.get(Offense.GRADES.get(m.verb, Offense.Grade.NONE), 0)))
+			var f := fine_for(m.verb, ordinance_fines)
 			fine += f
 			score = float(f)
 		if score > worst_score:

@@ -5,15 +5,108 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_1em16"]
 
 [sub_resource type="Resource" id="Resource_xtrgv"]
+script = ExtResource("3_1em16")
+id = &"lettera_della_provincia"
+secret_id = &"comune_cancellato"
+kind = 1
+ref = &"lettera_della_provincia"
+place = &"municipio"
+strength = 60.0
+proof = true
+note = "Nel cassetto chiuso del sindaco: \"Il Comune di Pianvecchio risulta soppresso.\" La lettera ha quindici anni."
+
+[sub_resource type="Resource" id="Resource_s771d"]
+script = ExtResource("3_1em16")
+id = &"timbro_fatto_a_mano"
+secret_id = &"comune_cancellato"
+kind = 1
+ref = &"timbro_fatto_a_mano"
+place = &"municipio"
+strength = 25.0
+note = "Il timbro del Comune è intagliato in una patata di legno: fatto a mano."
+
+[sub_resource type="Resource" id="Resource_68hyp"]
+script = ExtResource("3_1em16")
+id = &"rosa@comune_cancellato"
+secret_id = &"comune_cancellato"
+kind = 5
+ref = &"rosa"
+strength = 20.0
+note = "Rosa: al Comune non arriva una lettera ufficiale da anni."
+
+[sub_resource type="Resource" id="Resource_yuxp4"]
+script = ExtResource("3_1em16")
+id = &"e_la_provincia@comune_cancellato"
+secret_id = &"comune_cancellato"
+kind = 4
+ref = &"e_la_provincia"
+strength = 15.0
+note = "\"La Provincia è lenta.\" Il sindaco ha sudato."
+
+[sub_resource type="Resource" id="Resource_l82gb"]
 script = ExtResource("2_nmew5")
 id = &"comune_cancellato"
 owner_id = &"aldo"
 title = "Il Comune che non esiste più"
-vague_title = "Le carte del sindaco hanno qualcosa di strano"
-description = "Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore, e lui non l'ha mai detto a nessuno: le ordinanze non valgono niente e lo stipendio se lo paga da solo."
-draft = true
+vague_title = "Le carte del Comune"
+kind = 1
+description = "Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore. Lui non l'ha mai detto: le ordinanze non valgono niente, e i soldi del Comune vengono dalla miniera."
+fact_verb = &"lied_about_self"
+fact_object = &"comune_cancellato"
+told_as = "il Comune di Pianvecchio è stato cancellato da anni, e {s} fa finta di niente"
+vague_as = Array[String](["Il Comune non ha più soldi", "Le multe non valgono"])
+stake = 90.0
+cover = "La Provincia è lenta, le lettere arrivano a Domodossola."
+aftermath = Array[StringName]([&"nega_per_sempre", &"scena"])
+clues = Array[ExtResource("3_1em16")]([SubResource("Resource_xtrgv"), SubResource("Resource_s771d"), SubResource("Resource_68hyp"), SubResource("Resource_yuxp4")])
+
+[sub_resource type="Resource" id="Resource_x31m6"]
+script = ExtResource("3_1em16")
+id = &"ricevuta_dell_ordine"
+secret_id = &"cavaliere"
+kind = 1
+ref = &"ricevuta_dell_ordine"
+place = &"casa_aldo"
+strength = 55.0
+proof = true
+note = "Una ricevuta: \"Ordine di San Bernardo del Monferrato, diploma di Cavaliere, euro 49,00\"."
+
+[sub_resource type="Resource" id="Resource_n2kgx"]
+script = ExtResource("3_1em16")
+id = &"diploma_col_sigillo_storto"
+secret_id = &"cavaliere"
+kind = 1
+ref = &"diploma_col_sigillo_storto"
+place = &"municipio"
+strength = 25.0
+note = "Il diploma di Cavaliere in municipio ha il sigillo storto e un errore di stampa."
+
+[sub_resource type="Resource" id="Resource_7h5gs"]
+script = ExtResource("3_1em16")
+id = &"pina@cavaliere"
+secret_id = &"cavaliere"
+kind = 5
+ref = &"pina"
+note = "La Pina: il pacco del Cavaliere l'ha ritirato lei, contrassegno."
+
+[sub_resource type="Resource" id="Resource_1f04s"]
+script = ExtResource("2_nmew5")
+id = &"cavaliere"
+owner_id = &"aldo"
+title = "Il Cavaliere per posta"
+vague_title = "Il Cavaliere"
+description = "Il titolo di Cavaliere l'ha comprato per posta: quarantanove euro all'Ordine di San Bernardo del Monferrato, che non esiste."
+fact_verb = &"lied_about_self"
+fact_object = &"cavaliere"
+told_as = "{s} il titolo di Cavaliere l'ha comprato per posta, per quarantanove euro"
+vague_as = Array[String](["Aldo non è Cavaliere"])
+known_by = Array[StringName]([&"pina"])
+stake = 25.0
+cover = "Me l'hanno dato per meriti civili."
+aftermath = Array[StringName]([&"nega_per_sempre"])
+clues = Array[ExtResource("3_1em16")]([SubResource("Resource_x31m6"), SubResource("Resource_n2kgx"), SubResource("Resource_7h5gs")])
 
 [resource]
 script = ExtResource("1_2mov3")
 owner_id = &"aldo"
-secrets = Array[ExtResource("2_nmew5")]([SubResource("Resource_xtrgv")])
+secrets = Array[ExtResource("2_nmew5")]([SubResource("Resource_l82gb"), SubResource("Resource_1f04s")])

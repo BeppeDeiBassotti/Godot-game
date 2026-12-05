@@ -126,9 +126,15 @@ static func detail(heard: Memory, source: Memory, speaker: NpcMind, listener: Np
 ## Il posto di `m` si può confondere? No se il fatto è successo in una casa o è legato
 ## al posto (una serratura, una finestra), e no per violenze e fatti gravi.
 static func can_move(m: Memory, homes: Array[StringName] = []) -> bool:
-	if is_home(m.place) or homes.has(m.place) or m.object == m.place or PLACE_BOUND.has(m.verb):
+	if is_home(m.place) or homes.has(m.place) or m.object == m.place or PLACE_BOUND.has(m.verb) or is_secret(m):
 		return false
 	return int(Offense.GRADES.get(m.verb, Offense.Grade.NONE)) <= MOVABLE_UP_TO
+
+
+## `m` è il fatto di un segreto (SecretCatalog): dice chi è una persona, non si può
+## spostare né dare a un altro. Come si annacqua lo dice il segreto (Secret.vague_as).
+static func is_secret(m: Memory) -> bool:
+	return SecretCatalog.shared().by_fact(m.key()) != null
 
 
 ## `place` è la casa di qualcuno, a giudicare dal nome (casa_…, baita_…). Chi ha
@@ -173,7 +179,7 @@ static func scapegoat(speaker: NpcMind, listener: NpcMind, m: Memory, rules: Set
 		return &""
 	if speaker.personality.morality >= BLAMES_BELOW or not SocialTalk.protects(speaker, m):
 		return &""
-	if not BLAMABLE.has(int(Offense.GRADES.get(m.verb, Offense.Grade.NONE))) or NEVER_BLAMED.has(m.verb):
+	if not BLAMABLE.has(int(Offense.GRADES.get(m.verb, Offense.Grade.NONE))) or NEVER_BLAMED.has(m.verb) or is_secret(m):
 		return &""
 	var best := &""
 	var worst := DISLIKED

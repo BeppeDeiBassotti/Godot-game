@@ -5,15 +5,154 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_jnmoo"]
 
 [sub_resource type="Resource" id="Resource_vuaj6"]
+script = ExtResource("3_jnmoo")
+id = &"due_quaderni"
+secret_id = &"quaderno_debiti"
+kind = 1
+ref = &"due_quaderni"
+place = &"negozio"
+strength = 65.0
+proof = true
+note = "Sotto il banco due quaderni dei debiti: stessi nomi, cifre diverse."
+
+[sub_resource type="Resource" id="Resource_jems5"]
+script = ExtResource("3_jnmoo")
+id = &"quanto_ti_devo@quaderno_debiti"
+secret_id = &"quaderno_debiti"
+kind = 4
+ref = &"quanto_ti_devo"
+strength = 25.0
+note = "Il conto che ti fa la Pina è più alto di quello che ricordavi."
+
+[sub_resource type="Resource" id="Resource_fkxkl"]
+script = ExtResource("3_jnmoo")
+id = &"somme_a_matita"
+secret_id = &"quaderno_debiti"
+kind = 1
+ref = &"somme_a_matita"
+place = &"negozio"
+strength = 20.0
+note = "Su un foglietto accanto alla cassa, somme rifatte a matita con un \"+10\"."
+
+[sub_resource type="Resource" id="Resource_hwtmn"]
 script = ExtResource("2_lkkev")
 id = &"quaderno_debiti"
 owner_id = &"pina"
-title = "Il quaderno dei debiti della Pina"
-vague_title = "La Pina tiene un quaderno sotto il banco"
-description = "Tiene un quaderno con i debiti di tutti: chi le deve soldi e quanto. Sa che il padre di Nino è Gigi, il marito di Rosa, e lo tace."
-draft = true
+title = "Il quaderno doppio della Pina"
+vague_title = "I conti della Pina"
+description = "Ha due quaderni dei debiti: quello vero e quello che mostra, dove aggiunge un dieci per cento inventato."
+fact_verb = &"swindles"
+fact_object = &"quaderno_debiti"
+told_as = "{s} tiene due quaderni dei debiti e su quello che mostra aggiunge il dieci per cento"
+vague_as = Array[String](["La Pina sbaglia i conti a suo favore"])
+stake = 55.0
+cover = "Sono gli interessi, tesoro, li fanno tutti."
+aftermath = Array[StringName]([&"rimedia", &"vergogna", &"giustizia"])
+clues = Array[ExtResource("3_jnmoo")]([SubResource("Resource_vuaj6"), SubResource("Resource_jems5"), SubResource("Resource_fkxkl")])
+
+[sub_resource type="Resource" id="Resource_f0ex6"]
+script = ExtResource("3_jnmoo")
+id = &"giacca_di_bruno"
+secret_id = &"bruno_non_torna"
+kind = 1
+ref = &"giacca_di_bruno"
+place = &"casa_pina"
+strength = 50.0
+proof = true
+note = "La giacca da autista di Bruno sull'attaccapanni, coperta da tre anni di polvere."
+
+[sub_resource type="Resource" id="Resource_555hb"]
+script = ExtResource("3_jnmoo")
+id = &"orario_della_corriera"
+secret_id = &"bruno_non_torna"
+kind = 1
+ref = &"orario_della_corriera"
+place = &"fermata"
+note = "Alla fermata, tra i nomi degli autisti, nessun Bruno."
+
+[sub_resource type="Resource" id="Resource_oqhov"]
+script = ExtResource("3_jnmoo")
+id = &"gigi@bruno_non_torna"
+secret_id = &"bruno_non_torna"
+kind = 5
+ref = &"gigi"
+strength = 25.0
+note = "Gigi: Bruno, in paese, non si vede da un pezzo."
+
+[sub_resource type="Resource" id="Resource_1wbp5"]
+script = ExtResource("3_jnmoo")
+id = &"quando_torna_bruno@bruno_non_torna"
+secret_id = &"bruno_non_torna"
+kind = 4
+ref = &"quando_torna_bruno"
+strength = 20.0
+note = "\"La settimana prossima.\" La Pina lo dice da tre anni."
+
+[sub_resource type="Resource" id="Resource_2hwjr"]
+script = ExtResource("2_lkkev")
+id = &"bruno_non_torna"
+owner_id = &"pina"
+title = "Bruno non torna"
+vague_title = "Dov'è Bruno"
+kind = 2
+description = "Il marito Bruno, l'autista della corriera, se n'è andato tre anni fa, quando ha scoperto che Nino non era suo. Lei dice a tutti che è sempre in giro con la corriera."
+fact_verb = &"lied_about_self"
+fact_object = &"bruno_non_torna"
+told_as = "il marito di {s} se n'è andato tre anni fa e non torna"
+vague_as = Array[String](["Bruno ha un'altra famiglia in pianura", "Bruno è morto"])
+known_by = Array[StringName]([&"gigi"])
+stake = 55.0
+cover = "È in giro con la corriera, torna la settimana prossima."
+aftermath = Array[StringName]([&"vergogna", &"sollievo"])
+clues = Array[ExtResource("3_jnmoo")]([SubResource("Resource_f0ex6"), SubResource("Resource_555hb"), SubResource("Resource_oqhov"), SubResource("Resource_1wbp5")])
+
+[sub_resource type="Resource" id="Resource_p76wy"]
+script = ExtResource("3_jnmoo")
+id = &"schedina_incorniciata"
+secret_id = &"vincita"
+kind = 1
+ref = &"schedina_incorniciata"
+place = &"negozio"
+strength = 60.0
+proof = true
+note = "Dietro il calendario del negozio, una schedina incorniciata con sei numeri cerchiati."
+
+[sub_resource type="Resource" id="Resource_8qiii"]
+script = ExtResource("3_jnmoo")
+id = &"lettere_della_banca"
+secret_id = &"vincita"
+kind = 1
+ref = &"lettere_della_banca"
+place = &"casa_pina"
+note = "Lettere di una banca di Torino, \"gestione patrimoni\", indirizzate alla Pina."
+
+[sub_resource type="Resource" id="Resource_00mrm"]
+script = ExtResource("3_jnmoo")
+id = &"rosa@vincita"
+secret_id = &"vincita"
+kind = 5
+ref = &"rosa"
+strength = 20.0
+note = "Rosa: alla Pina la banca scrive un po' troppo spesso."
+
+[sub_resource type="Resource" id="Resource_lepr3"]
+script = ExtResource("2_lkkev")
+id = &"vincita"
+owner_id = &"pina"
+title = "La Pina ha vinto al Superenalotto"
+vague_title = "La Pina ha i soldi"
+kind = 1
+description = "Due anni fa ha vinto quattrocentomila euro al Superenalotto. Continua a tenere il negozio e a rincorrere i debiti da due euro perché non sa cos'altro fare."
+fact_verb = &"odd_habit"
+fact_object = &"vincita"
+told_as = "{s} ha vinto quattrocentomila euro al Superenalotto e non l'ha detto a nessuno"
+vague_as = Array[String](["La Pina ha un tesoro sotto il pavimento"])
+stake = 55.0
+cover = "Arriviamo a fine mese per miracolo."
+aftermath = Array[StringName]([&"sollievo", &"scena"])
+clues = Array[ExtResource("3_jnmoo")]([SubResource("Resource_p76wy"), SubResource("Resource_8qiii"), SubResource("Resource_00mrm")])
 
 [resource]
 script = ExtResource("1_o66b7")
 owner_id = &"pina"
-secrets = Array[ExtResource("2_lkkev")]([SubResource("Resource_vuaj6")])
+secrets = Array[ExtResource("2_lkkev")]([SubResource("Resource_hwtmn"), SubResource("Resource_2hwjr"), SubResource("Resource_lepr3")])

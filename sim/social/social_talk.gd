@@ -84,7 +84,7 @@ static func _worst_news(speaker: NpcMind, listener: NpcMind, filter: Callable) -
 	for m in speaker.memory.memories:
 		if not _is_blame(m) or m.subject == speaker.npc_id or m.subject == listener.npc_id or not filter.call(m):
 			continue
-		if listener.memory.knows(m.key()) or protects(speaker, m):
+		if listener.memory.knows(m.key()) or protects(speaker, m) or SecretRules.keeps(speaker, m):
 			continue
 		if worst == null or MemoryStore.interest(m) > MemoryStore.interest(worst):
 			worst = m

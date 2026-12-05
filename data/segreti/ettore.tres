@@ -5,15 +5,146 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_s76ux"]
 
 [sub_resource type="Resource" id="Resource_86a5c"]
+script = ExtResource("3_s76ux")
+id = &"lettera_del_cugino"
+secret_id = &"specializzazione"
+kind = 1
+ref = &"lettera_del_cugino"
+place = &"casa_ettore"
+strength = 55.0
+proof = true
+note = "Una lettera: \"Caro Ettore, quando mi ridai la laurea? Tuo cugino Ettore.\""
+
+[sub_resource type="Resource" id="Resource_y8fec"]
+script = ExtResource("3_s76ux")
+id = &"diploma_anno_sbagliato"
+secret_id = &"specializzazione"
+kind = 1
+ref = &"diploma_anno_sbagliato"
+place = &"ambulatorio"
+strength = 35.0
+note = "Sul diploma in ambulatorio l'anno di nascita è di dieci anni prima del suo."
+
+[sub_resource type="Resource" id="Resource_gdq0u"]
+script = ExtResource("3_s76ux")
+id = &"dove_ti_sei_laureato@specializzazione"
+secret_id = &"specializzazione"
+kind = 4
+ref = &"dove_ti_sei_laureato"
+strength = 15.0
+note = "\"A Pavia.\" La settimana scorsa era Torino."
+
+[sub_resource type="Resource" id="Resource_v7hv5"]
 script = ExtResource("2_ojlf8")
 id = &"specializzazione"
 owner_id = &"ettore"
 title = "Il diploma del dottore è di suo cugino"
-vague_title = "Il diploma in ambulatorio ha qualcosa che non va"
-description = "Non ha mai finito la specializzazione: il diploma appeso in ambulatorio è di suo cugino, che ha lo stesso nome."
-draft = true
+vague_title = "Il diploma del dottore"
+kind = 2
+description = "Non si è mai laureato: gli è mancato l'ultimo esame. Il diploma appeso in ambulatorio è di suo cugino, che si chiama come lui."
+fact_verb = &"fakes_profession"
+fact_object = &"specializzazione"
+told_as = "{s} non si è mai laureato: il diploma in ambulatorio è di suo cugino"
+vague_as = Array[String](["Il dottore non è un dottore"])
+stake = 90.0
+cover = "La specializzazione l'ho fatta a Pavia."
+aftermath = Array[StringName]([&"perde_posto", &"nega_per_sempre", &"giustizia"])
+clues = Array[ExtResource("3_s76ux")]([SubResource("Resource_86a5c"), SubResource("Resource_y8fec"), SubResource("Resource_gdq0u")])
+
+[sub_resource type="Resource" id="Resource_urdui"]
+script = ExtResource("3_s76ux")
+id = &"bara_nel_ripostiglio"
+secret_id = &"bara"
+kind = 1
+ref = &"bara_nel_ripostiglio"
+place = &"ambulatorio"
+strength = 60.0
+proof = true
+note = "Nel ripostiglio dell'ambulatorio c'è una bara, con dentro un cuscino e una coperta."
+
+[sub_resource type="Resource" id="Resource_fm0xf"]
+script = ExtResource("3_s76ux")
+id = &"ricevuta_pompe_funebri"
+secret_id = &"bara"
+kind = 1
+ref = &"ricevuta_pompe_funebri"
+place = &"casa_ettore"
+note = "Una ricevuta delle pompe funebri: \"modello Riposo, noce, consegna a domicilio\"."
+
+[sub_resource type="Resource" id="Resource_t8j7w"]
+script = ExtResource("3_s76ux")
+id = &"dorme_nella_bara"
+secret_id = &"bara"
+kind = 3
+ref = &"dormire_nella_bara"
+place = &"ambulatorio"
+strength = 40.0
+note = "Il dottore dorme nella bara, con le mani incrociate."
+
+[sub_resource type="Resource" id="Resource_6icql"]
+script = ExtResource("2_ojlf8")
+id = &"bara"
+owner_id = &"ettore"
+title = "La bara del dottore"
+vague_title = "Il ripostiglio dell'ambulatorio"
+kind = 1
+description = "Si è comprato la bara e la tiene nel ripostiglio dell'ambulatorio. Ogni tanto ci dorme dentro, per abituarsi."
+fact_verb = &"odd_habit"
+fact_object = &"bara"
+told_as = "{s} tiene una bara nel ripostiglio dell'ambulatorio, e ogni tanto ci dorme"
+vague_as = Array[String](["Il dottore dorme in una bara"])
+stake = 25.0
+cover = "È un armadio per le lenzuola."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_s76ux")]([SubResource("Resource_urdui"), SubResource("Resource_fm0xf"), SubResource("Resource_t8j7w")])
+
+[sub_resource type="Resource" id="Resource_husd1"]
+script = ExtResource("3_s76ux")
+id = &"mazzo_segnato"
+secret_id = &"carte_segnate"
+kind = 1
+ref = &"mazzo_segnato"
+place = &"ambulatorio"
+strength = 60.0
+proof = true
+note = "Nella borsa del dottore un mazzo di carte con dei puntini d'ago sul dorso."
+
+[sub_resource type="Resource" id="Resource_14hdq"]
+script = ExtResource("3_s76ux")
+id = &"lente_in_tasca"
+secret_id = &"carte_segnate"
+kind = 3
+ref = &"carte"
+place = &"osteria"
+strength = 25.0
+note = "Durante le carte il dottore tira fuori una lente \"per leggere\", ma non legge niente."
+
+[sub_resource type="Resource" id="Resource_f2x11"]
+script = ExtResource("3_s76ux")
+id = &"don_livio@carte_segnate"
+secret_id = &"carte_segnate"
+kind = 5
+ref = &"don_livio"
+strength = 20.0
+note = "Don Livio: il dottore vince troppo perché sia la Provvidenza."
+
+[sub_resource type="Resource" id="Resource_tv2ym"]
+script = ExtResource("2_ojlf8")
+id = &"carte_segnate"
+owner_id = &"ettore"
+title = "Le carte segnate"
+vague_title = "La fortuna del dottore"
+description = "Al giovedì vince perché bara: il mazzo è segnato. È così che Gigi perde l'incasso."
+fact_verb = &"swindles"
+fact_object = &"carte_segnate"
+told_as = "{s} alle carte del giovedì bara con un mazzo segnato"
+vague_as = Array[String](["Alle carte qualcuno bara"])
+stake = 55.0
+cover = "È statistica, caro."
+aftermath = Array[StringName]([&"rimedia", &"scena"])
+clues = Array[ExtResource("3_s76ux")]([SubResource("Resource_husd1"), SubResource("Resource_14hdq"), SubResource("Resource_f2x11")])
 
 [resource]
 script = ExtResource("1_5wdoq")
 owner_id = &"ettore"
-secrets = Array[ExtResource("2_ojlf8")]([SubResource("Resource_86a5c")])
+secrets = Array[ExtResource("2_ojlf8")]([SubResource("Resource_v7hv5"), SubResource("Resource_6icql"), SubResource("Resource_tv2ym")])
