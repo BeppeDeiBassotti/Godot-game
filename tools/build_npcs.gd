@@ -12,6 +12,10 @@ const FERIALI: Array[int] = [0, 1, 2, 3, 4]
 const LUN_SAB: Array[int] = [0, 1, 2, 3, 4, 5]
 const DOMENICA: Array[int] = [6]
 const GIOVEDI: Array[int] = [3]
+## Le notti della miniera: tra martedì e mercoledì, tra sabato e domenica (dopo mezzanotte).
+const NOTTI_MINIERA: Array[int] = [2, 6]
+## I giorni in cui Ernesto si alza all'ora solita (gli altri ha fatto la notte in miniera).
+const GIORNI_RIPOSATI: Array[int] = [0, 1, 3, 4, 5]
 const TUTTI: Array[int] = []
 const AUTUNNO: Array[StringName] = [&"autunno"]
 ## Il bisogno del bagno: [id, valore iniziale, punti persi per ora, peso nell'umore].
@@ -643,7 +647,7 @@ func giulia() -> NpcDefinition:
 		commit(&"osteria", "Domande all'osteria", &"osteria", 20.0, 1.5, 0.5, TUTTI, 1.0),
 		bedtime(0.5),
 	]
-	d.life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
+	d.life_goal = "Finire il libro che sta scrivendo, e ricominciare da qui"
 	d.phrase_book = phrases(&"giulia", [
 		["chiacchiera", "In piazza c'è l'unica tacca di segnale del paese. Ci lavoro, se così si può dire."],
 		["chiacchiera", "<<Lei sa|Tu sai>> qualcosa della miniera? No? Peccato. Nessuno sa mai niente, qui."],
@@ -707,6 +711,15 @@ func ottavio() -> NpcDefinition:
 ## più). Due sere la settimana: abbastanza per vederlo brillo, troppo poco per la
 ## dipendenza (Dependence: 12 punti a grappa, ne scendono 6 al giorno). Finita la
 ## fiaschetta si siede lo stesso con il bicchiere, ma è vuoto.
+## Scavare nel cunicolo del vento: si fa solo come impegno nascosto (utilità di base
+## zero: da sola non la sceglie mai).
+static func night_dig() -> NpcAction:
+	var a := act(A, &"scavare_miniera", "Scavare nel cunicolo", &"zappare", &"miniera", 1.5, 0.0,
+		{&"scopo": 10.0}, [days(NOTTI_MINIERA), window(0.5, 4.5)], [])
+	a.interruptible = false  # è salito apposta: la sete aspetta (rinuncia solo se lo vedono, CovertRules)
+	return a
+
+
 static func evening_grappa() -> NpcAction:
 	var a := act(A, &"grappa", "Un grappino dopo cena", &"bere_seduto", &"casa_ernesto", 0.5, 0.5,
 		{&"divertimento": 12.0, &"sete": 4.0}, [days(GRAPPA_DAYS), window(20.75, 22.25)], [[20.75, 22.0]])
@@ -769,13 +782,14 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	keep.append(at_station(act(A, &"legna", "Spaccare la legna", &"spaccare_legna", &"casa_ernesto", 1.0, 0.6, {&"scopo": 18.0, &"divertimento": 4.0}, [days(LUN_SAB), window(13.0, 18.0)], [[14.0, 15.0]]), &"spaccare_legna"))
 	keep.append(cards())
 	keep.append(evening_grappa())
+	keep.append(night_dig())
 	d.actions = keep
 	# la fiaschetta che ha addosso (le altre bottiglie restano nel baule): rilanciando non si sommano
 	var grappa: ItemDefinition = load("res://data/items/grappa.tres")
 	d.starting_items = d.starting_items.filter(func(i: ItemDefinition) -> bool: return i != grappa)
 	for i in GRAPPA_ON_HIM:
 		d.starting_items.append(grappa)
-	d.life_goal = "Arrivare in fondo senza dover raccontare cosa successe in miniera"
+	d.life_goal = "Arrivare in fondo lasciando qualcosa all'Ines e al bambino"
 	d.goals = [auto_goal(&"legna_inverno", "Legna per l'inverno", [
 		_daily(giving(step("Far legna nel bosco", &"bosco", 3.0, 10.5, 19.5, 1.0), &"legna", 2)),
 		needing(step("Spaccarla e accatastarla", &"legna", 2.0, 10.5, 19.5, 1.0), &"legna", 2,
@@ -785,15 +799,25 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		giving(step("Cogliere due cavoli per il forestiero", &"orto", 1.0, 10.5, 19.0, 1.0), &"cavolo", 2),
 	], 4, 12.0)]
 	d.schedule = [
-		commit(&"piazza", "Giro in piazza", &"giro_piazza", 7.0, 0.5, 0.3, TUTTI, 0.75),
-		commit(&"orto", "Orto", &"orto", 8.0, 3.0, 0.7, LUN_SAB, 0.75),
+		# dopo una notte alla miniera dorme di più: niente giro in piazza, e nell'orto più tardi
+		commit(&"piazza", "Giro in piazza", &"giro_piazza", 7.0, 0.5, 0.3, GIORNI_RIPOSATI, 0.75),
+		commit(&"orto", "Orto", &"orto", 8.0, 3.0, 0.7, [0, 1, 3, 4, 5], 0.75),
+		commit(&"orto", "Orto", &"orto", 9.75, 1.75, 0.6, [2], 1.0),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.8, DOMENICA),
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.5, 0.6, 0.5, TUTTI, 1.0, PASTO),
 		commit(&"legna", "Legna", &"legna", 14.0, 0.9, 0.4, LUN_SAB, 1.0),
 		commit(&"intaglio", "Intaglio", &"intagliare", 15.5, 2.0, 0.5, TUTTI, 1.0),
-		commit(&"osteria", "Osteria", &"osteria", 19.5, 1.25, 0.4, TUTTI, 1.0),
+		# le sere di martedì e sabato niente osteria: a letto con le galline (vedi sotto)
+		commit(&"osteria", "Osteria", &"osteria", 19.5, 1.25, 0.4, [0, 2, 3, 4, 6], 1.0),
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.8, GIOVEDI),
-		bedtime(22.25),
+		bedtime(22.25, [0, 2, 3, 4, 6]),
+		# le sere prima della miniera (martedì e sabato) va a letto prestissimo, per alzarsi
+		# all'una: la sveglia suona solo dopo NpcMind.MIN_SLEEP_HOURS di sonno
+		commit(&"letto", "A letto", &"dormire", 19.75, 5.0, 0.6, [1, 5], 0.75),
+		# la vena (docs/storia/segreti.md): il martedì e il sabato notte esce all'una e
+		# torna verso le quattro (la salita è lunga: un'ora e mezza di lavoro vero).
+		# A chi chiede: "un grappino". Regole in CovertRules.
+		covert(commit(&"miniera_notte", "Alla miniera", &"scavare_miniera", 1.0, 1.5, 0.9, NOTTI_MINIERA, 2.0), &"miniera", &"grappa"),
 	]
 	social(d)
 	return d
