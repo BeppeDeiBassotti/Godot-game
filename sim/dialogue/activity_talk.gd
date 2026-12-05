@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## Un'attività nuova di cui si può chiedere è una riga in QUESTIONS; come risponde un
 ## abitante preciso sta nel suo frasario, situazione "attivita_<azione>"
-## (tools/build_voices.gd), con la risposta qui sotto come ripiego.
+## (tools/voci/<abitante>.gd), con la risposta qui sotto come ripiego.
 
 ## Azione -> [domanda del giocatore, risposta di ripiego].
 const QUESTIONS := {
