@@ -5,7 +5,7 @@ extends OmniLight3D
 ## (finestre, lampioni) è la protagonista (vedi docs/STILE.md).
 
 ## Energia a piena accensione.
-const FULL_ENERGY := 1.6
+const FULL_ENERGY := 2.2
 ## Ore di gioco (0..24) in cui è spenta del tutto / accesa del tutto.
 const OFF_FROM_HOUR := 7.0
 const OFF_UNTIL_HOUR := 17.0
