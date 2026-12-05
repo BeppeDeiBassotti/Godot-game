@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_7oxos"]
+
+[resource]
+script = ExtResource("1_7oxos")
+id = &"stufa_focolare"
+label = "Rifare il focolare della stufa"
+area = &"stufa"
+before_text = "I mattoni del focolare si sbriciolano tra le dita e lo sportello non chiude."
+after_text = "Mattoni nuovi, sportello che chiude: la stufa tiene il fuoco fino a mattina."
+requires = Array[StringName]([&"stufa_canna"])
+materials = {
+&"calce": 1,
+&"mattone": 6
+}
+tools = Array[StringName]([&"martello"])
+hours = 4.0
+skilled = {
+&"gigi": 1.2,
+&"toni": 1.2
+}
+ask_help = "Mi darebbe una mano a rifare il focolare della stufa?"
+effects = {
+&"tepore": 0.4
+}

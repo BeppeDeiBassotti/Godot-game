@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_wsdga"]
+
+[resource]
+script = ExtResource("1_wsdga")
+id = &"letto_materasso"
+label = "Fare un pagliericcio nuovo"
+area = &"letto"
+before_text = "Il materasso della zia è sfondato e lercio. Meglio non chiedersi di cosa."
+after_text = "Un pagliericcio nuovo, che sa di fieno. Ci si dorme."
+requires = Array[StringName]([&"letto_telaio"])
+materials = {
+&"paglia": 4,
+&"tela": 2
+}
+skilled = {
+&"ines": 1.4,
+&"ottavio": 1.2,
+&"rosa": 1.2
+}
+ask_help = "Mi darebbe una mano a cucire un pagliericcio?"
+help_rapport = 8.0
+help_session = 1.0
+effects = {
+&"riposo": 0.6
+}

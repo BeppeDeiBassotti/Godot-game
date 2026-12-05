@@ -279,5 +279,7 @@ func _schedule(agenda: Agenda, g: Goal, def: GoalDefinition, step: GoalStep, is_
 	var entry := agenda.add(StringName("%s_%d" % [g.goal_id, g.step]), named(step.label, g), [step.action_id], slot, duration, def.importance, 1.0, day)
 	entry["goal"] = String(g.goal_id)
 	entry["goal_main"] = is_main
-	if step.at_about_home and homes.has(g.about):
+	if step.at_place != &"":
+		entry["place"] = String(step.at_place)
+	elif step.at_about_home and homes.has(g.about):
 		entry["place"] = String(homes[g.about])
