@@ -1,6 +1,6 @@
 # Pianvecchio: riepilogo completo per Claude Code
 
-Aggiornato al **3 dicembre 2026, sera**. `main` è alla PR **#158** (commit `f6e754f`), con **1001 test** unitari verdi. Nessuna PR e nessuna issue aperta in questo momento.
+Aggiornato al **5 dicembre 2026**. `main` è alla PR **#160** (ordinanze del sindaco), con **1021 test** unitari. Il 05/12 l'utente ha deciso la direzione fino alla 1.0: **leggi `docs/PIANO_1_0.md`**.
 
 Questo documento è il passaggio di consegne per chi riprende il lavoro (Claude Code o un'altra sessione). Riassume idea, personaggi, sistemi già fatti, cosa funziona e cosa no, le decisioni prese dall'utente e quello che resta da fare. I dettagli tecnici stanno nel repository: qui ci sono i rimandi giusti e soprattutto le cose che **non** stanno nel codice (decisioni, preferenze, regole di lavoro).
 
@@ -19,8 +19,9 @@ Questo documento è il passaggio di consegne per chi riprende il lavoro (Claude 
 | `CLAUDE.md` | Regole del repository: versione di Godot, comandi, cartelle, convenzioni, test, Git, stato attuale. **Vincolante.** |
 | `docs/ARCHITETTURA.md` | Dove va il codice nuovo: regole R1–R13 (citale per numero nelle revisioni), "una porta sola" per ogni cambiamento (R6), debiti tecnici aperti |
 | `docs/sistemi/*.md` | Una pagina per gruppo di sistemi già fatti (11 pagine): regole decise e dove sta il codice. **Chi cambia un sistema aggiorna la sua pagina nella stessa PR** |
-| `docs/schede/*.md` | Schede tecniche scritte prima del codice (1–16). Prossimo numero libero: **17** |
-| `docs/ROADMAP.md` | Versioni, ordine di unione, conflitti tra thread. **Attenzione: è ferma al 02/12 notte** (dice che 0.5, 0.6 e 0.7 sono "aperte": sono tutte in `main`). Va aggiornata |
+| `docs/PIANO_1_0.md` | **La direzione fino alla 1.0** (decisioni dell'utente del 05/12/2026): versioni, cosa vuol dire "finita", cosa si rimanda, modelli e regole per spendere poco |
+| `docs/schede/*.md` | Schede tecniche scritte prima del codice (1–17). 18–23 riservati dal piano; prossimo libero: **24** |
+| `docs/ROADMAP.md` | A che punto siamo: stato delle versioni, ordine di unione, file contesi tra thread, numeri delle schede |
 | `docs/GDD.md` | Game design (bozza 0.1). La fonte di verità è il documento online: https://claude.ai/artifact/TJkPVEDDWpwoU9k6aYdeP9 |
 | `docs/STILE.md`, `docs/MODELLI.md`, `docs/AUDIO.md` | Direzione artistica, modelli generati da codice, audio |
 | `CHANGELOG.md` | Una riga per novità, tutto sotto "In arrivo". Registro online per sistema: https://claude.ai/artifact/GVw2NydtohzizCYVFdWNHw |
@@ -61,7 +62,7 @@ Generato da codice (`tools/modelli/genera_paese.py` → `world/paese.tscn`; vall
 - **Cascina** con pascoli, mucche e capre; **prato delle capre** di Ottavio.
 - **Baita del margaro** fuori paese, verso l'alpeggio, con le piante di canapa di Tóni.
 - **Miniera** in cima ai tornanti del sentiero nord (con il banco del fabbro).
-- **Fermata della corriera**; **armeria** abbandonata con armi gratis (resta così per sempre, decisione dell'utente).
+- **Fermata della corriera**; **armeria** abbandonata con armi gratis (resta così per sempre, decisione dell'utente; nella 0.10 si sposta a nord con gli zombie).
 - **Bosco** a zone per quota e distanza dal torrente: in basso betulle, faggi, castagni; in alto abeti rossi e bianchi, larici. Più cespugli.
 - **Zona degli zombie** nel bosco a nord-ovest, oltre il cartello "NON PROSEGUIRE".
 - Di notte, nel bosco fitto lontano dal paese: **il Lungo** (vedi sotto).
@@ -104,8 +105,12 @@ Quattordici abitanti, ognuno un `.tres` in `data/npcs/` generato da `tools/build
 ### Rapporti di partenza notevoli
 Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figli hanno il legame di famiglia. La maestra piace all'appuntato e al medico (lei non se ne accorge). Nino segue Michele, Michele lo scansa. Il sindaco e l'appuntato si danno del Lei e si sopportano. Il medico e Don Livio discutono di anima e corpo alle carte del giovedì. Ernesto e Giulia partono freddi; Ottavio stima molto Ernesto.
 
-### La storia della miniera e i segreti: NON DECISI
-Nei file c'è una **bozza** (incidente del 17 ottobre 1974 nella galleria "Santa Barbara", Pietro Moretti mai ritrovato; Ernesto caposquadra che ha coperto la verità; Rosa che apre la posta e vende l'osteria a una società; Giulia nipote di Pietro che indaga; Don Livio che non crede più; Ottavio con la lampada col nome inciso). **All'utente la bozza "non piace granché"**: ha chiesto tre proposte e segreti **non tutti legati alla miniera**. Proposte fatte, nessuna scelta: miniera A (oro inesistente, truffa di paese, finto crollo), B (breccia nel '74 in una grotta murata con lago ed eco ritardata), C (ancora lavorata di notte, cristalli contrabbandati in Svizzera; consigliata); segreti slegati: il marito di Rosa scappato con i soldi della cooperativa (ora superato: Gigi esiste), Don Livio gemello che ha preso il posto del vero prete nel '98, Giulia che scrive un giallo sul paese con i nomi veri, Ginevra che in realtà è la quarta capra. Anche i segreti dei nove nuovi (scheda 14) sono bozze. **Non scrivere lore nuova senza la scelta dell'utente**: le leve sui segreti (ricatto, confessione, "L'offerta") aspettano lei.
+### La storia della miniera e i segreti: DECISA LA DIREZIONE (05/12/2026)
+- **La miniera si lavora ancora, di notte: cristalli portati di contrabbando in Svizzera.** Sono coinvolti **solo Don Livio, il sindaco Aldo ed Ernesto**, non tutto il paese.
+- **I segreti delle persone e la miniera si scoprono fino in fondo; le cose strane no**: il Lungo, gli zombie, la campana e Michele restano senza spiegazione.
+- Segreti **di ogni tipo**, dal più scemo al più sconvolgente, **tre per abitante**: li propone Claude in una lista sola e l'utente approva, cambia o scarta. **Finché la lista non è approvata non si scrivono dati di lore.**
+- Con un segreto il giocatore può **ricattare, dirlo in giro, tenerlo per guadagnare fiducia, denunciare**.
+- La **vecchia bozza** (incidente del 17 ottobre 1974, Pietro Moretti, Ernesto caposquadra, Rosa che vende l'osteria, Giulia nipote che indaga, la lampada di Ottavio) è ancora in `data/dialogue/argomenti/*.tres` e in `notebook_titles.gd`: all'utente non piaceva e **va riscritta** nella 0.8. Qualche pezzo si può riusare come segreto singolo se l'utente lo approva nella lista. Già decisi e da tenere: Gigi padre di Nino, la cocaina dell'appuntato, la grappa di Ernesto, la canapa di Tóni.
 
 ---
 
@@ -126,7 +131,7 @@ WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: r
 | 0.5 | Economia | Euro, prezzi, comprare/vendere/contrattare/barattare, mestieri e paghe (#108, #120) |
 | 0.6 | Salvataggi | F5/F9, automatico ogni 6 ore, menu iniziale (#110) |
 | Revisione completa | | #123–#127 dopo la 0.6 |
-| **0.7** | Nuovi abitanti | **Quasi finita**: N1–N8 in `main` (#128–#158); ordinanze del sindaco, patentino, pipì e pistola dell'appuntato sul ramo `ordinanze-0.7` (04/12/2026, scheda 17 O1–O3). Manca Bill (il tossico) |
+| **0.7** | Nuovi abitanti | **In chiusura**: N1–N8 (#128–#158) e ordinanze del sindaco, patentino, pipì e pistola dell'appuntato (#160, scheda 17 O1–O3) in `main`. Mancano Bill (il tossico), Bianchina che sparisce, bacheca e suono della pipì |
 
 Fuori numerazione, entrati tra la 0.6 e la 0.7: il Lungo (#140), sostanze (#139), afferrare e lanciare (#143), uccelli e carezze (#137), nomi scelti dal giocatore (#135), botteghe con padrone (#138), salto di tempo e velocità (#146, #147), reazioni proporzionate (#155), coerenza dei dialoghi (#152, #154, #157).
 
@@ -225,7 +230,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ## 8. Cosa funziona e cosa no
 
 ### Funziona (verificato)
-- **1001 test unitari** verdi su `main` (#158); **1021** sul ramo `ordinanze-0.7` (controllo di avvio, giro del giocatore e reazioni umane verdi in locale il 04/12). In CI con Godot 4.7.2: test, controllo di avvio (tratta gli avvisi GDScript come errori), prova lunga di movimento, giro del giocatore, prova di salvataggio, reazioni umane, case dalla posizione, zone raggiungibili (47 posti), legge in paese.
+- **1021 test unitari** su `main` (#160; controllo di avvio, giro del giocatore e reazioni umane verdi in locale il 04/12). In CI con Godot 4.7.2: test, controllo di avvio (tratta gli avvisi GDScript come errori), prova lunga di movimento, giro del giocatore, prova di salvataggio, reazioni umane, case dalla posizione, zone raggiungibili (47 posti), legge in paese.
 - Ultimo "mega controllo" notturno su `main` `7ede8c7` (notte del 3/12, dopo #146–#157): tutto pulito, prova di 72 ore compresa (solo Tóni ha saltato una "toma alla Pina" ed Ettore una passeggiata).
 - Prestazioni: 0,24 ms per tick con 14 menti, tick più lungo 6,7 ms (soglia dello scatto 8 ms).
 - Salvataggi vecchi: la 0.6 si carica nella 0.7 (matrimoni, rapporti con i nuovi, id degli oggetti rinumerati).
@@ -243,7 +248,6 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - `FeelParams` in `sim/` fa I/O con `ConfigFile`; `told_off` può far nascere faide (attesa 5 giorni).
 - La sonda del giocatore non prova mai le righe `GIVE_ITEM`, `COLLECT_FAVOUR`, `PROMISE_YES/NO`.
 - `character.gd` è oltre 500 righe (delegatori di parata e fiato da spostare in un aiutante).
-- `docs/ROADMAP.md` non è aggiornata dopo la 0.4.
 
 **Sistemi rimasti a metà (stub o TODO nel codice):**
 - **Deformazione delle voci**: oggi le voci si esagerano soltanto; non cambiano ancora luogo, oggetto o colpevole (`sim/memory.gd`). Protezione dei propri segreti nelle chiacchiere (`rumor_exchange.gd`).
@@ -265,7 +269,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ## 9. Decisioni prese dall'utente (da rispettare)
 
 ### Direzione
-- **La vita degli NPC è la priorità.** Scaletta: 1) routine solida → 2) obiettivi → 3) ricordi → opinioni → 4) intenzioni sociali → 5) regista → 6) LLM solo come "voce". **1–5 fatti. Al 6 l'utente ha detto "non ora"**: niente LLM senza un nuovo via esplicito.
+- **La vita degli NPC è la priorità.** Scaletta: 1) routine solida → 2) obiettivi → 3) ricordi → opinioni → 4) intenzioni sociali → 5) regista → 6) LLM solo come "voce". **1–5 fatti. Al 6 l'utente ha detto sì il 05/12/2026**: LLM **locale, gratuito, senza internet**, solo come voce (versione 0.12 del piano, dopo una prova sul suo PC). Niente servizi a pagamento.
 - **Niente è vietato, tutto ha conseguenze proporzionate.** Nessuna azione del giocatore verso bambini o adulti viene bloccata; ogni azione ha conseguenze (scandalo, ricordi, opinioni, l'appuntato). I bambini restano non feribili. Un fatto nuovo che il paese giudica prende un grado in `Offense.GRADES`, non una reazione scritta a mano. Gli abitanti danno **sempre un'occasione di spiegarsi**; rifiutano di parlare solo per fatti gravi o ripetuti (uccidere una persona o un animale).
 - Offrire cocaina abbassa la stima dei morali (Giulia). Chi trova un morto corre dal carabiniere, a meno che sappia che è già stato avvertito.
 - **Giocatore e NPC fanno le stesse cose**: stessi bisogni, inventario, azioni fisiche (R2, R3).
@@ -296,12 +300,22 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Ordinanze** (04/12): a funghi si va sempre, ma prima si fa il **patentino** in municipio pagando **30 €**; fare pipì per strada si può ed è contro un'ordinanza; girare armati è contro un'ordinanza; **il carabiniere ha un'arma e la usa se necessario**. Scelte prese da Claude (non dell'utente, si possono cambiare): multe 40/20/50 €, patentino valido un anno, abitato = 50 m dalla fontana, pistola puntata senza sparare a chi ha solo un'arma in mano, sparo solo dopo violenza recente e avvertimento.
 - Droghe (02/12): miscuglio di sostanze "di paese" e droghe reali (niente sostanza inventata della miniera); sì a dipendenza, offrire agli NPC, NPC che esagerano. I bambini restano fuori da tutto.
 
+### Direzione fino alla 1.0 (05/12/2026, dettagli in `docs/PIANO_1_0.md`)
+- Sandbox libero **e** segreti da scoprire. Il gioco **non finisce** se il giocatore non parte con la corriera (cartolina finale); **game over** se muore o prende l'ergastolo. Storia dosata su 25–30 ore. Rigiocabilità: non ora.
+- **Dialoghi "quasi alla Baldur's Gate 3"**: tantissime battute coerenti e reattive, più scene scritte a mano con scelte che pesano. Niente regia della camera, niente prove a dadi, niente voci recitate. **Percentuale di riuscita** a destra della riga quando il giocatore inganna, intimidisce o convince.
+- Dopo NPC e dialoghi viene **"cose da fare"** (tanti oggetti e attività, la casa della zia come sistema, senza la sua storia); poi atmosfera e rifinitura.
+- **Mappa intermedia** (case più grandi, stanze) nel piano; la **mappa definitiva** quando l'utente ha le foto, dopo la 1.0.
+- **Armeria e zombie a nord**, lontano lungo il sentiero, con un'**arena infossata per le ondate a turni**; ogni tanto uno zombie scende ancora in paese. Armi e creature non si ampliano oltre. Le armi restano gratis.
+- **Fermi a quindici abitanti**; valutare i doppioni e coprire le figure mancanti cambiando personaggi esistenti.
+- Rimandati a dopo la 1.0: neve e stagioni, più salvataggi, inglese, gamepad, abitanti con armi da fuoco.
+- Il gioco **verrà pubblicato** (gratis o a pagamento: da decidere). Solo materiale libero. **Niente censura adesso**: smussature per i negozi solo alla fine.
+- La 1.0 **tra qualche settimana**. **Ritmo e crediti: chiederlo all'utente a ogni sessione** (medio = due o tre thread). **Versioni da provare: solo quando le chiede lui.**
+
 ### Domande ancora senza risposta (non bloccano)
-- Storia della miniera e segreti (vedi sopra): la più importante.
-- Don Livio può innamorarsi? (ha fede 35)
-- Salvataggi liberi o uno solo (oggi: uno manuale + uno automatico).
+- La lista dei 45 segreti (da proporre e far approvare: primo lavoro della 0.8).
+- Don Livio può innamorarsi? (ha fede 35) Da chiedere insieme alla lista dei segreti.
 - Armi viste solo in mano o anche nella barra rapida.
-- Una 0.8 con ciò che manca delle schede 1 e 3 (allerta, stanze, lancio, ingombranti): proposta, non confermata.
+- Gratis o a pagamento, e dove pubblicare.
 
 ---
 
@@ -314,15 +328,9 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 4. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
 
 ### Dopo la 0.7
-- **S5** della scheda 16: sequestro delle sostanze, verbale e cella. Interrogatori nel dialogo; un'autorità di valle se l'appuntato muore.
-- **0.8 proposta**: allerta e stanze (scheda 1), lancio, due mani, trascinare (scheda 3). Serve al carabiniere, ai materiali per la casa della zia, a nascondere i corpi.
-- Debito S-a (oggetti per terra nella simulazione).
-- Deformazione vera delle voci, segreti dinamici, percezione di altri NPC e oggetti.
-- Debiti e prestiti; rifornimento della dispensa dell'osteria; NPC che cercano funghi; cucinare; cure.
-- Natura nel salvataggio.
-- Rifacimento della mappa e delle case con le foto di riferimento (latrine con muri e porta lì).
-- Lore della miniera e segreti, quando l'utente sceglie; poi leve sui segreti, ricatto, "La confessione", "L'offerta", titoli del taccuino.
-- Stile più misterioso (nebbia, luce).
+Vale `docs/PIANO_1_0.md`: **0.8 Segreti** (storia, 45 segreti, indizi, leve, percentuale, voci che si deformano, segreti dinamici) → **0.9 Parole** e **0.10 Case e stanze** in parallelo (dialoghi ricchi e scene; mappa intermedia, stanze, allerta, debito S-a, percezione di altri abitanti e oggetti, armeria e arena a nord) → **0.11 Cose da fare** (casa della zia, cucinare, debiti e prestiti, lancio, due mani, trascinare, cure, abitanti a funghi, dispensa dell'osteria) → **0.12 La voce** (LLM locale) → **1.0 Arrivo e partenza** (corriera e cartolina, game over, atmosfera, natura nel salvataggio, revisione finale).
+
+Piccole cose della legge rimaste (S5 della scheda 16: sequestro, verbale e cella; interrogatori; un'autorità di valle se l'appuntato muore; l'**ergastolo** come game over) vanno con la 0.8 dove toccano la denuncia, il resto con la 1.0.
 
 ---
 
@@ -331,11 +339,11 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Scrive in italiano** ed è **alle prime armi con GitHub**: rispondi in italiano, con istruzioni passo passo. Odia aprire GitHub.
 - **Descrizioni delle PR in italiano**, con "Come provarla" per principianti (aprire Godot, importare, Play, cosa guardare). Ogni PR aggiorna `CHANGELOG.md` (in cima sotto "In arrivo", sezione giusta, numero della PR) e la pagina in `docs/sistemi/`. Ricorda all'utente il registro online; lui preferisce che si aggiorni in blocco quando i thread finiscono, non a ogni unione.
 - **Godot 4.7.2** (lo usa da ZIP, Vulkan, GTX 1050 Ti). Se vede errori di parsing, quasi sempre ha copiato lo ZIP sopra la cartella vecchia: dirgli di chiudere Godot, estrarre lo ZIP in una **cartella nuova e vuota**, importare `project.godot` e scegliere sempre "Ricarica". Il numero di poligoni della navmesh è il controllo rapido che la cartella è aggiornata.
-- **Link per scaricare**: quando chiede "la release" o il pacchetto, rispondi **solo con il link diretto allo ZIP**, niente pagine GitHub. Vuole la versione nel nome: etichetta su `main` (es. `v0.7`) e link `https://github.com/BeppeDeiBassotti/godot-game/archive/refs/tags/<tag>.zip`; ripiego `https://github.com/BeppeDeiBassotti/godot-game/archive/refs/heads/main.zip`. Le sessioni cloud **non possono creare etichette** (push dei tag e API refs danno 403): o si dà lo ZIP di `main`, o si chiede all'utente di creare l'etichetta da GitHub Releases. Vuole versioni intermedie da provare appena ce n'è una.
+- **Link per scaricare**: quando chiede "la release" o il pacchetto, rispondi **solo con il link diretto allo ZIP**, niente pagine GitHub. Vuole la versione nel nome: etichetta su `main` (es. `v0.7`) e link `https://github.com/BeppeDeiBassotti/godot-game/archive/refs/tags/<tag>.zip`; ripiego `https://github.com/BeppeDeiBassotti/godot-game/archive/refs/heads/main.zip`. Le sessioni cloud **non possono creare etichette** (push dei tag e API refs danno 403): o si dà lo ZIP di `main`, o si chiede all'utente di creare l'etichetta da GitHub Releases. **Dal 05/12 le versioni da provare si danno solo quando le chiede lui**, con due righe su cosa provare e il promemoria di Fetch origin e Pull origin in GitHub Desktop.
 - **Unione delle PR**: vedi le istruzioni del Project in cima. Ordine: prima `sim/` e dati, poi corpi e interfaccia, per ultima la documentazione. I file generati (`paese.tscn`, `.tres` degli abitanti, `character_model.tscn`, `valle.json`, `.glb`, voci) **non si uniscono a mano: si unisce il generatore e si rigenera** (R12).
 - **Quante prove prima di unire**: di giorno, con l'utente sveglio, il minimo (revisione del diff, controllo di avvio e test unitari sul ramo unito a `main`, fidarsi della CI). Il **"mega controllo"** di tutto (tutti gli script di CI, prova di 72 ore, zone, giro, salvataggio) si fa **di notte**, e la prova di 72 ore solo alla fine della notte, dopo che le PR della notte sono unite. PR di soli dialoghi possono saltare la prova lunga.
-- **Ruoli di coordinamento** (thread fissi): "Revisionare codice e architettura" (revisione e ordine di unione), "Definire la direzione artistica" (coerenza di stile), "Pianificare i sistemi principali" (roadmap), "Tenere il registro degli aggiornamenti" (registro online). Si svegliano a ogni versione chiusa e quando partono più thread in parallelo.
-- **Ripartizione dei modelli**: Fable per pianificazione, simulazione e revisioni; Opus per lore e voci dei dialoghi; Sonnet per arte e feeling a basso costo. Crediti abbondanti per lavori in parallelo.
+- **Ruoli di coordinamento** (thread fissi): "Pianificare il gioco fino alla 1.0" (regia: piano e roadmap), "Revisionare codice e architettura" (revisione e ordine di unione, a ogni PR), "Definire la direzione artistica" e "Tenere il registro degli aggiornamenti" (solo a versione chiusa).
+- **Ripartizione dei modelli**: Fable per schede, simulazione e revisioni; Opus per storia, segreti, voci e scene; Sonnet per generatori, arte, interfaccia, documenti e lavori ripetitivi. Se Fable non c'è, le revisioni aspettano. **Il ritmo (quanti thread insieme) si chiede all'utente a ogni sessione.** Regole per spendere poco: `docs/PIANO_1_0.md`, sezione 4.
 - Nomina sempre **la versione in corso** quando parli di un aggiornamento.
 - All'utente arrivano solo le scelte vere; il resto si decide, si scrive e si va avanti.
 

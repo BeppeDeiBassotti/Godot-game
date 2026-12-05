@@ -1,8 +1,10 @@
 # Roadmap di Pianvecchio
 
-Aggiornata il **02/12/2026, notte**, alla chiusura della 0.4. La tiene il thread "Pianificare i sistemi principali". Dice a che punto siamo, cosa viene dopo, in che ordine unire le PR e dove i lavori paralleli si pestano i piedi.
+Aggiornata il **05/12/2026**. La tiene il thread di regia ("Pianificare il gioco fino alla 1.0"). Dice a che punto siamo, cosa viene dopo, in che ordine unire le PR e dove i lavori paralleli si pestano i piedi.
 
-Le schede in `docs/schede/` dicono *come* fare un sistema. Questa pagina dice *quando* e *in che ordine*.
+- **Dove andiamo e perché**: `docs/PIANO_1_0.md` (versioni fino alla 1.0, cosa vuol dire "finita", cosa si rimanda, come ci si organizza).
+- **Come si fa un sistema**: le schede in `docs/schede/`.
+- Questa pagina dice **a che punto siamo oggi**.
 
 ## 1. Le versioni
 
@@ -10,114 +12,104 @@ Le schede in `docs/schede/` dicono *come* fare un sistema. Questa pagina dice *q
 | --- | --- | --- | --- |
 | 0.1 | Il paese vive | uscita | Cinque abitanti con routine, obiettivi, ricordi, intenzioni, regista |
 | 0.2 | Parole | uscita | Dialoghi col mondo vivo, voci, taccuino, frasi scritte |
-| 0.3 | Ferro e polvere | uscita | Armi, armeria, parata, morte con soccorso, zombie |
-| fix 0.3 | | uscita | #106 (mirini, lame, menu di pausa), #109 (zombie in paese), #114 (scrivere solo alle domande), #115 (suoni cartoon), #118 (voci). La miniera in cima ai tornanti (#113) è rimasta fuori e si unisce da sola |
-| 0.4 | Bisogni | **in `main`** dal 02/12 (#116); restano i passi di chiusura, vedi sotto | Fame, sete, sonno, igiene e bagno per il giocatore; gabinetti per tutti |
-| **0.5** | Economia | E1 = PR #108 aperta; E2 dopo la 0.6 | Soldi (euro, un numero), prezzi, comprare, vendere, contrattare; poi mestieri che rendono |
-| **0.6** | Salvataggi semplici | PR #110 aperta, riallineata a `main` | F5/F9, salvataggio automatico, menu iniziale |
-| **Revisione completa** | | da aprire quando la 0.6 è in `main` | Ricontrollo di tutto il codice e dei buchi evidenti (animazioni, oggetti, suoni, dialoghi, impostazioni) |
-| **0.7** | Nuovi abitanti | piano = PR #112 (solo documento) | Nove abitanti e i loro edifici; il codice parte **dopo** la revisione |
+| 0.3 | Ferro e polvere | uscita | Armi, armeria, parata, morte con soccorso, zombie (+ fix 0.3) |
+| 0.4 | Bisogni | uscita | Fame, sete, sonno, igiene e bagno per il giocatore; gabinetti per tutti |
+| 0.5 | Economia | uscita | Euro, prezzi, comprare, vendere, contrattare, mestieri e paghe |
+| 0.6 | Salvataggi | uscita | F5/F9, salvataggio automatico, menu iniziale; poi la revisione completa (#123–#127) |
+| **0.7** | Nuovi abitanti | **in chiusura** | Quattordici abitanti, legge, sostanze, ordinanze (#128–#160) in `main`. Mancano Bill, Bianchina che sparisce, la bacheca e il suono della pipì |
+| 0.8 | Segreti | prossima | Storia della miniera, 45 segreti, indizi, ricatto, denuncia, percentuale di riuscita, voci che si deformano |
+| 0.9 | Parole | in parallelo alla 0.10 | Dialoghi ricchi e reattivi, scene scritte a mano |
+| 0.10 | Case e stanze | in parallelo alla 0.9 | Mappa intermedia, stanze e allerta, oggetti nella simulazione, armeria e arena degli zombie a nord |
+| 0.11 | Cose da fare | | Casa della zia, cucinare, debiti, lancio e trascinare, tanti oggetti e attività |
+| 0.12 | La voce | sperimentale | LLM locale e gratuito, solo come voce |
+| 1.0 | Arrivo e partenza | | Corriera e cartolina, game over, storia su 30 giorni, atmosfera, revisione finale |
 
-Perché la revisione sta prima del codice della 0.7: passare da 5 a 14 menti moltiplica ogni difetto e ogni lentezza. Conviene farlo su una base pulita e salvabile.
+Scopo e criterio di "finita" di ognuna: `docs/PIANO_1_0.md`, sezione 2.
 
-### Cosa manca per chiudere la 0.4
-
-Il codice è in `main`. Della lista "versione chiusa" (punto 4) restano:
+### Cosa manca per chiudere la 0.7
 
 | Passo | Chi |
 | --- | --- |
-| Sezione "0.4" con la data in `CHANGELOG.md` e registro online | Registro |
-| Sguardo alle schermate nuove: barre dei bisogni, menu di pausa, mirini | Stile |
-| Link allo ZIP della versione per l'utente (etichetta `v0.4` su `main`) | Coordinatore con l'utente |
+| Bill, il tossico (scheda 16 sezione 3, scheda 17 sezione 6): senza casa, riparo in `genera_paese.py`, voce, vendita, pipì per strada, multe non pagate | Thread 0.7 (Fable) |
+| Bianchina che sparisce e Tóni che la cerca | Thread 0.7 |
+| Bacheca 3D delle ordinanze davanti al municipio, suono della pipì | Thread 0.7 (serve Python: sessione cloud) |
+| Ricontrollare `test_village_social.gd` con 15 menti e il ritmo del regista | Thread 0.7 |
+| Controllo notturno completo, sezione 0.7 in `CHANGELOG.md`, registro online, sguardo dello stile | Revisione, Registro, Stile |
 
-## 2. Ordine di unione delle PR aperte
+## 2. PR aperte e ordine di unione
 
-Restano quattro PR. Economia e salvataggi sono già riallineate a `main`; miniera e scheda dei nuovi abitanti ancora no.
+Nessuna PR aperta oltre a quella di questo piano (solo documenti). Quando ce ne sono più di una, l'ordine si scrive qui.
 
-| # | PR | Stato | Perché in questo punto |
-| --- | --- | --- | --- |
-| 1 | #113 miniera | in conflitto | `paese.tscn` e `valle.json` sono generati: si prende `main`, si unisce `genera_paese.py` e si **rigenera** (R12). Per prima, così chi viene dopo trova il paese fermo |
-| 2 | #108 economia E1 (0.5) | pulita, già riallineata a `main` | Tocca `sim/agent_state.gd` e i file dei dialoghi cambiati dalla 0.4 e dal fix 0.3 |
-| 3 | #110 salvataggi (0.6) | pulita, già riallineata; si riallinea ancora dopo #113 e #108 | **Per ultima**: così salva già bisogni e soldi, e si prova una volta sola su tutto |
-| 4 | #112 scheda dei nuovi abitanti | in conflitto (solo `CHANGELOG.md` e `README.md` delle schede) | Solo documento, in qualsiasi momento |
+Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la documentazione. I file generati non si uniscono a mano: si unisce il generatore e si rigenera (R12).
 
-## 3. Conflitti e dipendenze tra i thread
+## 3. File contesi e dipendenze
 
-### Da sistemare adesso
-
-| Cosa | Chi | Cosa fare |
-| --- | --- | --- |
-| **Comprare dai menu** (#108) | economia | Dalla #114 il campo T compare solo quando l'abitante fa una domanda. Confermato dal thread il 02/12: comprare, vendere, contrattare, barattare e rifiutare hanno ognuno la sua **riga nei menu**; il campo T compare solo a trattativa aperta, quando l'abitante ha appena fatto un prezzo. La revisione controlla che passi da `is_asked()` |
-| **`sim/agent_state.gd`** toccato da #108 (soldi) e #110 (salvataggio), dopo la #116 (bisogni) | economia, salvataggi | Unire nell'ordine del punto 2. La #110, presa per ultima, aggiunge al suo test di andata e ritorno i bisogni del giocatore (`sim/needs/need_rules.gd`) e i soldi |
-| **`ui/pause_menu.gd`** nato con la #106, toccato dalla #110 | salvataggi | La #110 mette "Salva" e "Carica" nel menu di pausa che ora è in `main`: si riallinea a quel file, non lo riscrive |
-| **`ui/hud.gd`** toccato dalla #110; in `main` ci sono ora segni vitali (#106) e `ui/needs_hud.gd` (#116) | salvataggi, stile | La #110 si riallinea. La direzione artistica controlla che segni vitali, bisogni e avvisi di salvataggio non si sovrappongano |
-| **`world/paese.tscn` e `genera_paese.py`** | miniera | Mai risolvere a mano il file generato: si unisce il generatore e si rigenera. Dopo, prova lunga |
-| **Formato dei salvataggi** | salvataggi | La 0.6 esce con `format` 1 che contiene già bisogni e soldi. Da lì ogni stato nuovo fa salire il numero |
-
-### Dipendenze dei prossimi lavori
+| File | Regola |
+| --- | --- |
+| `tools/modelli/genera_paese.py`, `world/paese.tscn`, `data/terreno/valle.json` | Un solo thread per versione. Nella 0.7 è il thread di Bill (riparo, bacheca); nella 0.10 quello della mappa intermedia. Nessun altro lo tocca nel frattempo |
+| `tools/build_npcs.gd` e i `.tres` degli abitanti | Un solo thread per versione. Nella 0.7 Bill; nella 0.8 chi mette in agenda la miniera di notte |
+| `tools/build_voices.gd` (300 KB, un file solo) | Finché non è diviso per abitante (primo lavoro della 0.9), un solo thread alla volta scrive voci |
+| `data/dialogue/argomenti/*.tres`, `sim/dialogue/notebook_titles.gd` | Bozza della vecchia storia: li riscrive il thread dei dati dei segreti (0.8), dopo l'approvazione della lista |
+| `sim/agent_state.gd`, `sim/save/mind_save.gd` | Ogni stato nuovo nasce salvabile con il suo test di andata e ritorno; se cambia la forma del file, `SaveRegistry.FORMAT` sale |
 
 | Lavoro | Aspetta |
 | --- | --- |
-| Economia E2 (mestieri che rendono, lavoretti pagati) | 0.6 unita (i soldi guadagnati vanno salvati). La 0.4 c'è già |
-| Revisione completa | 0.6 unita |
-| Codice della 0.7 | Revisione completa finita; 0.5 e 0.6 unite (stessi file: `build_npcs.gd`, `genera_paese.py`) |
-| Negozio di Pina (0.7) | Economia E1: oggi la spesa si fa al banco di Rosa, il negozio la sostituisce |
-| Appuntato e cella (0.7) | Le offese e l'allerta della scheda 1 (vedi punto 5): senza, il carabiniere non ha niente a cui reagire |
-| Dottore (0.7) | Morte con soccorso (c'è) e cure (mancano: bende, attività `curare`) |
+| Codice dei segreti e delle leve (0.8) | La 0.7 unita (stessi file della legge e dei dialoghi) |
+| Dati dei segreti (0.8) | La lista approvata dall'utente |
+| Parole (0.9) | La 0.8 chiusa |
+| Case e stanze (0.10) | La 0.7 unita (stesso generatore) |
+| Cose da fare (0.11) | La 0.10 chiusa |
+| La voce (0.12) | La 0.9 chiusa e la prova di fattibilità sul PC dell'utente |
 
 ### Rischi da tenere d'occhio
 
-- **Salvataggi vecchi.** Dalla 0.6 in poi ogni versione che aggiunge stato deve far salire il numero di formato e saper leggere il file precedente (scheda 4, "Versioni"). Con nove abitanti nuovi un salvataggio della 0.6 deve caricarsi lo stesso.
-- **Prestazioni con 14 menti.** Misurato dalla revisione (02/12/2026, `tests/soak/costo_dei_tick.gd`): 0,24 ms a tick con 14 menti, meno di 3 ms di pensiero al secondo. Regge; da rimisurare quando i nove abitanti nuovi ci sono davvero. Il tick più lungo (6,7 ms) è vicino alla soglia dello scatto: se cresce, sfalsare i controlli della mezz'ora.
-- **Il mini-modello delle frasi.** Le mosse del commercio oggi le riconoscono solo le parole chiave: il modello va riaddestrato quando la 0.5 è unita, non prima.
-- **`CLAUDE.md` troppo lungo.** Fatto dalla revisione (02/12/2026): le descrizioni dei sistemi stanno in `docs/sistemi/` (nove pagine), in `CLAUDE.md` restano regole e rimandi. Una PR che cambia un sistema aggiorna la sua pagina, così due thread toccano `CLAUDE.md` molto meno spesso.
-- **`CHANGELOG.md` senza versioni.** Tutto sta ancora sotto "In arrivo". Il thread del registro lo taglia in 0.1, 0.2, 0.3 e da qui in poi chiude una sezione a ogni versione.
+- **Salvataggi vecchi.** Ogni versione che aggiunge stato sa leggere il file precedente. Con la mappa intermedia (0.10) le posizioni salvate cambiano: decidere lì se i salvataggi vecchi si caricano o si dichiarano scaduti.
+- **Prestazioni.** 0,24 ms a tick con 14 menti, tick più lungo 6,7 ms contro una soglia di 8. Da rimisurare con 15 menti, e di nuovo quando gli abitanti percepiscono altri abitanti e oggetti (0.10).
+- **Prove fragili.** `test_village_social.gd` dipende dal seme casuale: se un'azione nuova lo fa fallire, prima si guarda se il difetto è vero.
+- **Tanto testo.** Con la 0.9 le voci crescono molto: la tabella di copertura e il giro del giocatore devono trovare da soli battute mancanti e ripetizioni, non lo sguardo di chi rilegge.
+- **LLM locale.** Dipende dal PC dell'utente: per questo la prova di fattibilità viene prima del lavoro vero.
 
 ## 4. Il metodo
 
 ### Chi coordina
 
-| Ruolo | Thread | Cosa controlla |
+| Ruolo | Thread | Quando si sveglia |
 | --- | --- | --- |
-| Roadmap | Pianificare i sistemi principali | Questa pagina: ordine, dipendenze, conflitti |
-| Revisione | Revisionare codice e architettura | Regole R1–R13, test, ordine di unione, debiti tecnici |
-| Stile | Definire la direzione artistica | `docs/STILE.md`: che modelli, interfaccia e suoni stiano insieme |
-| Registro | Tenere il registro degli aggiornamenti | `CHANGELOG.md` e registro online |
+| Regia | Pianificare il gioco fino alla 1.0 | A inizio e fine versione; tiene questa pagina e il piano |
+| Revisione | Revisionare codice e architettura (Fable) | A ogni PR; controllo completo di notte |
+| Stile | Definire la direzione artistica | Solo a versione chiusa |
+| Registro | Tenere il registro degli aggiornamenti | Solo a versione chiusa |
 
-### Quando si fa il punto
-
-- **A ogni versione chiusa** (tutte le sue PR in `main`): i quattro ruoli fanno un giro.
-- **Ogni volta che partono tre o più thread in parallelo**: prima di partire, la roadmap dice quali file sono contesi e in che ordine si unisce.
+Modelli, numero di thread e regole per spendere poco: `docs/PIANO_1_0.md`, sezione 4.
 
 ### Cosa vuol dire "versione chiusa"
 
-1. Tutte le PR della versione sono in `main`, con test, controllo di avvio e prova lunga verdi.
-2. Un salvataggio della versione prima si carica ancora (dalla 0.6).
-3. `CHANGELOG.md` ha la sezione della versione con la data; il registro online è aggiornato.
-4. Questa pagina è aggiornata: stato, PR, conflitti risolti tolti.
-5. La direzione artistica ha guardato le schermate nuove.
-6. L'utente ha il link allo ZIP della versione.
+1. Tutte le PR della versione sono in `main` e il criterio di "finita" del piano è soddisfatto.
+2. Controllo notturno completo pulito (tutti gli script di `tools/ci/`, prova di 72 ore).
+3. Un salvataggio della versione prima si carica ancora, o è scritto chiaro che non si può.
+4. `CHANGELOG.md` ha la sezione della versione con la data; il registro online è aggiornato.
+5. Questa pagina e `docs/PASSAGGIO.md` sono aggiornati.
+6. La direzione artistica ha guardato le schermate nuove.
+
+Lo ZIP o il promemoria di aggiornare la cartella si danno **quando l'utente chiede la versione**, non a ogni chiusura.
 
 ### Regole per i thread paralleli
 
-- Un thread, una versione, un ramo. Il titolo della PR dice la versione tra parentesi.
+- Un thread, un argomento, un ramo. Il titolo della PR dice la versione tra parentesi.
 - Prima di aprire una PR si prende `main`. Chi arriva dopo si adatta.
-- I file generati (`paese.tscn`, i `.tres` degli abitanti, `character_model.tscn`, `valle.json`) non si uniscono a mano: si unisce il generatore e si rigenera.
-- Una scheda nuova prende il **primo numero libero in `main` più le PR aperte**; lo si controlla qui sotto.
-- Uno stato nuovo in `sim/` nasce salvabile e con il suo test di andata e ritorno.
+- Una scheda nuova prende il primo numero libero; lo si controlla qui sotto.
+- Uno stato nuovo in `sim/` nasce salvabile e si vede in F3.
 - All'utente arrivano solo le scelte vere. Il resto si decide, si scrive e si va avanti.
 
 ### Numeri delle schede
 
-1–12 in `main`. **13** economia (#108). **14** nuovi abitanti (#112). **15** la legge (appuntato e cella, N8 della 0.7). **16** sostanze (alcol, tabacco, droghe). Prossimo libero: **17**.
+1–17 in `main`. Riservati dal piano: **18** segreti e leve, **19** copertura dei dialoghi e scene, **20** case e stanze, **21** cose da fare e casa della zia, **22** la voce (LLM), **23** arrivo e partenza. Prossimo libero: **24**.
 
 ## 5. Cosa resta delle prime schede
 
-| Scheda | Fatto | Manca |
+| Scheda | Manca | Dove va |
 | --- | --- | --- |
-| 1 Proprietà, allerta, fiducia | Visite e bussare, intrusi, furti da casa, tre tipi di oggetti, sfida per le cose d'altri | Stanze con livelli di accesso, stato di allerta (`Alertness`), percepire altri abitanti e corpi, prestiti, incastrare qualcuno |
-| 2 Combattimento | Tutto: danni a zone, parata e fiato, abitanti che combattono, morte con soccorso | Assenza notata, cure e bende, abitanti con armi da fuoco |
-| 3 Ingombranti e lancio | Solo le granate | Lancio degli oggetti, portare a due mani, trascinare |
-| 4 Salvataggio | Versione semplice in arrivo (0.6) | Porte aperte, colpi nei caricatori, natura, oggetti per terra, più caselle |
-
-Proposta per dopo la 0.7, da confermare quando ci arriviamo: una **0.8** con ciò che manca delle schede 1 e 3 (allerta, stanze, lancio, ingombranti). Serve al carabiniere, ai materiali per la casa della zia e a nascondere i corpi.
+| 1 Proprietà, allerta, fiducia | Stanze con livelli di accesso, `Alertness`, percepire altri abitanti e corpi, prestiti, incastrare qualcuno | 0.10 (stanze, allerta, percezione), 0.11 (prestiti), 0.8 (incastrare qualcuno, con le leve) |
+| 2 Combattimento | Assenza notata, cure e bende | 0.10 (assenza), 0.11 (cure). Abitanti con armi da fuoco: dopo la 1.0 |
+| 3 Ingombranti e lancio | Lancio che fa male e rumore, due mani, trascinare | 0.11 |
+| 4 Salvataggio | Natura, più caselle | Natura nella 1.0; più caselle dopo |
