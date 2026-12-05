@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Cose da fare (0.11)
+- **La casa della zia, primo passo** (PR #187): il gioco ora sa cosa c'è da fare per sistemare la casa. Dieci lavori in cinque parti (tetto, finestre, stufa, letto, acqua), ognuno con i suoi materiali (assi, chiodi, piode, vetri…), gli attrezzi, le ore e, per i più grossi, due mani in più: travetti, piode, canna fumaria e tubi da soli non si finiscono. Chiedere una mano è un favore: chi dice di sì trova il tempo nei suoi tre giorni e viene a casa tua (se non l'hai chiusa a chiave); chi è del mestiere rende di più (Ernesto col legno, Tóni con le piode, Gigi con i tubi). La casa sistemata dà riparo, tepore, riposo e acqua. Tutto si salva. **Per ora si vede solo in F3** ("Casa della zia: 0/10 lavori…"): i materiali come oggetti, il cantiere da usare con E e la domanda nel dialogo arrivano con i prossimi passi. Progetto in `docs/schede/21_cose_da_fare_e_casa.md`.
+
 ### Abitanti
 - **Bill, il quindicesimo abitante** (PR #168): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.
