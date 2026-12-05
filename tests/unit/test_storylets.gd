@@ -360,3 +360,22 @@ func test_children_get_no_roles_and_no_evening_at_the_osteria() -> void:
 	assert_true(nino.agenda.entries.is_empty(), "e non ha l'impegno in agenda")
 	var entry: Dictionary = _mind(&"rosa").agenda.entries.filter(func(x: Dictionary) -> bool: return x.get("event", "") == "castagnata")[0]
 	assert_false((entry["group"] as Array).has("nino"))
+
+
+func test_bianchina_goes_missing_and_toni_looks_for_her() -> void:
+	var gone := _story("bianchina_sparisce")
+	var toni := NpcMind.from_definition(load("res://data/npcs/toni.tres"))
+	minds[&"toni"] = toni
+	ctx.animals = AnimalRegistry.new()
+	ctx.animals.register(&"ginevra", &"ottavio", &"stalla")
+	ctx.day = 4
+	ctx.hour = 14.0
+	assert_true(gone.try_cast(minds, ctx, DirectorLogic.State.FLAT, ctx.rng) == null, "la capra di un altro non conta")
+	ctx.animals.register(&"bianchina", &"toni", &"baita_margaro")
+	var cast: Variant = gone.try_cast(minds, ctx, DirectorLogic.State.FLAT, ctx.rng)
+	assert_eq(cast, {&"chi": &"toni"}, "tocca al margaro")
+	gone.apply(minds, ctx, cast)
+	assert_true(ctx.animals.is_missing(&"bianchina", ctx.total_hours()))
+	assert_false(ctx.animals.is_missing(&"ginevra", ctx.total_hours()), "Ginevra resta dov'è")
+	assert_not_null(toni.goals.find(&"cercare_bianchina"), "si mette a cercarla")
+	assert_not_null(_has(&"rosa", "toni|goat_missing|bianchina"), "lo sa tutto il paese")

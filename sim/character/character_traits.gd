@@ -24,6 +24,7 @@ const TRAITS := {
 	&"brillante": "crede meno alle voci che gli raccontano",
 	&"stralunato": "lo sguardo gli vaga e si stupisce di tutto",
 	&"inquieto": "non tiene fermi gli occhi",
+	&"lunatico": "vende secondo l'umore: su di giri fa lo sconto, giù di corda alza il prezzo",
 	&"geloso": "se un altro fa il filo alla moglie (o al marito) se ne accorge subito, tiene il muso e va a dirglielo in faccia",
 }
 
@@ -292,3 +293,15 @@ static func describe(p: Personality) -> String:
 	if not p.dislikes.is_empty():
 		parts.append("non sopporta: " + ", ".join(p.dislikes.map(func(t: StringName) -> String: return String(t))))
 	return " · ".join(parts)
+
+
+## Prezzo di chi è lunatico (Bill): quello che chiede cambia con l'umore, da MOODY_HIGH
+## quando è a terra a MOODY_LOW quando è su di giri. Gli altri: 1.
+const MOODY_HIGH := 1.5
+const MOODY_LOW := 0.7
+
+
+static func moody_price(mind: NpcMind) -> float:
+	if mind.personality == null or not mind.personality.has_trait(&"lunatico") or mind.agent == null:
+		return 1.0
+	return lerpf(MOODY_HIGH, MOODY_LOW, clampf(mind.agent.satisfaction / 100.0, 0.0, 1.0))

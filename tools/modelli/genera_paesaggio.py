@@ -336,6 +336,42 @@ def fermata() -> tuple[Mesh, Mesh]:
 	return m, c
 
 
+def riparo() -> tuple[Mesh, Mesh]:
+	"""Il riparo di Bill vicino alla fermata: una tettoia di lamiera su quattro pali storti,
+	un bancale per parete, cartoni per terra e un sacco a pelo. L'apertura guarda +Z."""
+	m, c = Mesh(), Mesh()
+	# pali: dietro bassi, davanti alti (la lamiera pende all'indietro)
+	for x in (-1.3, 1.3):
+		m.box((x - 0.05, 0, -0.95), (x + 0.05, 1.5, -0.85), "legno_vecchio")
+		m.box((x - 0.05, 0, 0.75), (x + 0.05, 1.95, 0.85), "legno_vecchio")
+		c.box((x - 0.07, 0, -0.97), (x + 0.07, 1.5, -0.83), "legno")
+		c.box((x - 0.07, 0, 0.73), (x + 0.07, 1.95, 0.87), "legno")
+	# la lamiera, in due fogli di colore diverso, con un sasso sopra perché non voli
+	m.extrude([(-1.5, 1.45, -1.15), (0.1, 1.45, -1.15), (0.1, 2.0, 1.05), (-1.5, 2.0, 1.05)], (0, 0.04, 0), "ruggine")
+	m.extrude([(0.0, 1.47, -1.15), (1.5, 1.47, -1.15), (1.5, 2.02, 1.0), (0.0, 2.02, 1.0)], (0, 0.04, 0), "ferro")
+	m.box((0.6, 1.78, -0.1), (0.9, 1.92, 0.15), "pietra")
+	# parete di fondo: un bancale in piedi (assi con le fessure) e un telo
+	for i in range(5):
+		y = 0.08 + i * 0.26
+		m.box((-1.25, y, -0.92), (0.2, y + 0.18, -0.88), "legno_chiaro" if i % 2 else "legno_vecchio")
+	m.box((0.2, 0.0, -0.92), (1.25, 1.35, -0.9), "azzurro")
+	c.box((-1.3, 0, -0.95), (1.3, 1.35, -0.85), "legno")
+	# per terra: cartoni, il sacco a pelo arrotolato a metà, il cuscino
+	m.box((-1.15, 0.0, -0.8), (0.35, 0.03, 0.6), "cartone")
+	m.box((-1.05, 0.03, -0.7), (-0.35, 0.16, 0.5), "verde_scuri")
+	m.box((-1.0, 0.16, -0.7), (-0.4, 0.2, -0.1), "verde_cavolo")
+	m.box((-0.95, 0.03, -0.78), (-0.45, 0.2, -0.68), "intonaco_sporco")
+	# una cassetta rovesciata per tavolo, una bottiglia, una lattina, il sacchetto
+	m.box((0.55, 0.0, -0.7), (1.05, 0.38, -0.25), "legno")
+	c.box((0.55, 0.0, -0.7), (1.05, 0.38, -0.25), "legno")
+	m.prism_y((0.7, 0, -0.5), 0.045, 6, 0.38, 0.62, "abete")
+	m.prism_y((0.7, 0, -0.5), 0.018, 6, 0.62, 0.72, "abete")
+	m.prism_y((0.92, 0, -0.38), 0.04, 6, 0.38, 0.5, "acciaio")
+	m.box((0.5, 0.0, 0.1), (0.85, 0.3, 0.4), "bianco")
+	m.box((0.95, 0.0, 0.2), (1.2, 0.22, 0.45), "giallo")
+	return m, c
+
+
 def betulla(height: float, seed: int) -> Mesh:
 	"""Betulla: tronco bianco con le macchie nere, chioma stretta e gialla d'autunno."""
 	rng = random.Random(seed)
@@ -734,7 +770,7 @@ def main() -> None:
 	arredo = {
 		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "tiglio": tiglio,
 		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello,
-		"miniera": miniera, "fermata": fermata, "cascina": cascina, "mucca": mucca, "capra": capra,
+		"miniera": miniera, "fermata": fermata, "riparo": riparo, "cascina": cascina, "mucca": mucca, "capra": capra,
 		"recinto_pascolo": lambda: recinto_pascolo(26.0, 20.0, center=RECINTO),
 	}
 	for name, fn in arredo.items():

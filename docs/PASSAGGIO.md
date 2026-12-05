@@ -73,7 +73,7 @@ Riferimenti fotografici per il futuro rifacimento della mappa: `/mnt/project-fil
 
 ## 4. Personaggi e famiglie
 
-Quattordici abitanti, ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/build_voices.gd`, argomenti in `data/dialogue/argomenti/<id>.tres`.
+Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/build_voices.gd`, argomenti in `data/dialogue/argomenti/<id>.tres`.
 
 ### Famiglia Bonfanti (casa di Ernesto)
 - **Ernesto Bonfanti**, 74, ex minatore. Burbero, leale, orgoglioso, riservato, **geloso**. Barbone bianco. Orto, intaglio sul ceppo, legna, osteria la sera. Grappa clandestina nel baule (il martedì e il sabato sera se ne beve una, ogni tanto esagera). Parla "Cerea", "neh", "boja"; dà del Lei, poi del tu da intesa 60. Ha un maiale da tartufi.
@@ -100,7 +100,7 @@ Quattordici abitanti, ognuno un `.tres` in `data/npcs/` generato da `tools/build
 - **App. Salvatore Cuccurullo**, 31, carabiniere napoletano (sopra la caserma). Parla come un verbale ("si dà atto che", "favorisca i documenti"), ha sempre freddo, telefona a mammà. Fuma e, di nascosto, **si fa la cocaina** dell'armadio dei reperti. Arresta chi fa del male a bambini o adulti.
 
 ### In arrivo (ultimo abitante della 0.7)
-- **Bill** (nome scelto dall'utente il 04/12/2026; "Dario detto Scheggia" scartato): il **tossico** che vive per strada (panchina della fermata o tettoia della chiesa), metanfetamina e tutto il resto, parla male e strambo, chiama tutti "capo", vende droga al giocatore, ruba per dispetto. Don Livio prova a salvarlo, l'appuntato lo tiene d'occhio. Piano: `docs/schede/16_sostanze.md`, sezione 3, e `docs/schede/17_ordinanze.md`, sezione 6 (fa pipì per strada e si prende le multe che non paga).
+- **Bill** (nome scelto dall'utente il 04/12/2026; "Dario detto Scheggia" scartato; **in `main` dal 05/12, PR #168**): il **tossico** che vive per strada (tettoia `riparo_bill` sul sentiero dietro la fermata, sacco a pelo `letto_bill`; gira di notte e dorme dalle 3 alle 10 circa, perché la roba lo tiene sveglio; la roba gli arriva con la corriera tutti i giorni tranne la domenica; le dosi prese per abitudine dagli abitanti non tolgono salute, `SubstanceHabits.HABIT_DAMAGE`), metanfetamina e tutto il resto, parla male e strambo, chiama tutti "capo", vende droga al giocatore, ruba per dispetto. Don Livio prova a salvarlo, l'appuntato lo tiene d'occhio. Piano: `docs/schede/16_sostanze.md`, sezione 3, e `docs/schede/17_ordinanze.md`, sezione 6 (fa pipì per strada e si prende le multe che non paga).
 
 ### Rapporti di partenza notevoli
 Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figli hanno il legame di famiglia. La maestra piace all'appuntato e al medico (lei non se ne accorge). Nino segue Michele, Michele lo scansa. Il sindaco e l'appuntato si danno del Lei e si sopportano. Il medico e Don Livio discutono di anima e corpo alle carte del giovedì. Ernesto e Giulia partono freddi; Ottavio stima molto Ernesto.
@@ -131,7 +131,7 @@ WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: r
 | 0.5 | Economia | Euro, prezzi, comprare/vendere/contrattare/barattare, mestieri e paghe (#108, #120) |
 | 0.6 | Salvataggi | F5/F9, automatico ogni 6 ore, menu iniziale (#110) |
 | Revisione completa | | #123–#127 dopo la 0.6 |
-| **0.7** | Nuovi abitanti | **In chiusura**: N1–N8 (#128–#158) e ordinanze del sindaco, patentino, pipì e pistola dell'appuntato (#160, scheda 17 O1–O3) in `main`. Mancano Bill (il tossico), Bianchina che sparisce, bacheca e suono della pipì |
+| **0.7** | Nuovi abitanti | **In chiusura**: N1–N8 (#128–#158) e ordinanze del sindaco, patentino, pipì e pistola dell'appuntato (#160, scheda 17 O1–O3) in `main`. Bill, Bianchina che sparisce, bacheca e suono della pipì con la PR #168 (05/12). Restano solo i passi di "versione chiusa" |
 
 Fuori numerazione, entrati tra la 0.6 e la 0.7: il Lungo (#140), sostanze (#139), afferrare e lanciare (#143), uccelli e carezze (#137), nomi scelti dal giocatore (#135), botteghe con padrone (#138), salto di tempo e velocità (#146, #147), reazioni proporzionate (#155), coerenza dei dialoghi (#152, #154, #157).
 
@@ -242,7 +242,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 **Note aperte delle revisioni** (da verificare, non bloccanti):
 - Edifici `pubblico` (municipio, caserma, ambulatorio): entrarci alle 3 di notte non conta come intrusione; andrebbero gli orari di apertura come per le botteghe (`perception_rules.gd`).
 - Piccole della legge: `legge_rilascio` e `legge_evaso` si sentono anche se l'appuntato dorme di sopra; la cauzione mostra due avvisi; un NPC arrestato da seduto tiene il posto prenotato; `confront()` non ricontrolla che il colpevole sia vivo.
-- `test_village_social.gd` è fragile rispetto al seme casuale (spostato al seme 4); il ritmo del regista con 14 abitanti a volte supera "un evento ogni due o tre giorni". Il 04/12 dare a Tóni l'azione "pipì dietro il recinto" lo faceva fallire con i semi 4 e 5 (Rosa che a tre settimane vuole ancora sparlare di Ottavio): l'azione è stata tolta. Con Bill (15° abitante) va ricontrollato.
+- `test_village_social.gd` è fragile rispetto al seme casuale (spostato al seme 4); il ritmo del regista con 14 abitanti a volte supera "un evento ogni due o tre giorni". Il 04/12 dare a Tóni l'azione "pipì dietro il recinto" lo faceva fallire con i semi 4 e 5 (Rosa che a tre settimane vuole ancora sparlare di Ottavio): l'azione è stata tolta. Con Bill (15° abitante, 05/12) il seme resta il 4 (passano il 4 e il 9, non il 6 e il 10: a Rosa resta la voglia di sparlare di Ottavio, oppure la tensione rientra di poco meno della metà). Bill che chiacchierava in piazza e all'osteria faceva da megafono alle voci e il torto non si ricuciva più con nessun seme: per questo le sue azioni `bighellonare` e `osteria` non sono chiacchiere (solo `elemosina` lo è). La prova resta fragile: da rendere robusta (media su più semi) nel prossimo controllo notturno.
 - `NpcMind.choose_action` rifà a mano il controllo della porta chiusa che c'è già in `_is_shut_out_for()`.
 - Punti deboli delle prove lunghe: il letto di Giulia (8.1, -12.5), Don Livio verso `casa_giulia` a 48 h; 5 giocatori di carte per 4 postazioni il giovedì; Ernesto e Ines condividono il catino alle 6:45.
 - `FeelParams` in `sim/` fa I/O con `ConfigFile`; `told_off` può far nascere faide (attesa 5 giorni).
@@ -323,10 +323,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ## 10. Cosa resta da fare
 
 ### Per chiudere la 0.7
-1. **Ordinanze del sindaco**: fatte sul ramo `ordinanze-0.7` (scheda 17, O1–O3): da pubblicare, PR, CI e unione. Restano, da fare dove c'è Python: la **bacheca 3D** davanti al municipio (`genera_paese.py`) e il **suono della pipì** (`genera_suoni.py`). Dopo la 0.7: ordinanze a tempo del regista ("festa del paese", "coprifuoco").
-2. **Bill, il tossico** (S3 della scheda 16, sezione 6 della scheda 17): abitante senza casa (serve che "dormire" accetti un luogo pubblico con tag `riparo`, e il riparo va in `genera_paese.py`: quindi in una sessione con Python), voce, abitudini, vendita di droga, Don Livio che prova a salvarlo, **pipì per strada** (un'azione con l'animazione `orinare`: il resto è già pronto) e multe che non paga. Ricontrollare `test_village_social.gd`.
-3. Bianchina che sparisce e Tóni che la cerca.
-4. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
+1. Ordinanze, bacheca, suono della pipì, Bill e Bianchina che sparisce: **fatti** (#160, #168). Di Bill restano per dopo: rubare per dispetto solo a chi lo tratta male (oggi vale la regola di tutti, `NpcTheft`), l'appuntato che forse compra da lui, il legame con il sindaco Aldo proposto nei segreti (PR #164, da approvare).
+2. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
 
 ### Dopo la 0.7
 **Scheda 18 scritta (05/12)**: `docs/schede/18_segreti_e_leve.md` è il progetto tecnico della 0.8 (dati di segreti e indizi, gradi di conoscenza, attività nascoste e pedinamento, le leve nel dialogo, la percentuale di riuscita con la "soglia del giorno" al posto dei dadi, cosa succede quando un segreto esce, voci che si deformano) con il piano delle PR S1–S8 e, alla sezione 10, cosa deve consegnare il thread di scrittura per ogni segreto. Il codice parte quando la 0.7 è in `main`.

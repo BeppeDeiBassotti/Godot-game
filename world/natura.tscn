@@ -33,6 +33,9 @@ definition = ExtResource("8_maiale_ernesto")
 [node name="Bianchina" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.5, 0, -19.5)
 definition = ExtResource("10_bianchina")
+animal_id = &"bianchina"
+keeper_id = &"toni"
+home_place = &"baita_margaro"
 
 [node name="Cinghiale1" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 95, 0, -120)

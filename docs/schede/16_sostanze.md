@@ -62,9 +62,11 @@ Le abitudini stanno in `tools/build_npcs.gd`, che è del thread "Popolare il pae
 
 ## 3. Il tossico (S3, ultimo abitante della 0.7)
 
+> **Fatto il 05/12/2026 (PR #168).** Si chiama **Bill** (nome scelto dall'utente). Com'è venuto: casa = la tettoia `riparo_bill` (luogo con i tag `casa`, `riparo`, `strada`) con il sacco a pelo `letto_bill`, messi da `genera_paese.py`; gira di notte e dorme dalle 3 (la metanfetamina gli tiene alta l'energia, quindi il suo "dormire" non guarda la stanchezza ma l'ora); azioni `roba` (tre volte al giorno, mai una dose sopra l'altra: `SubstanceHabits.still_on`), `corriera` (tutti i giorni tranne la domenica gli arriva la roba: `NpcAction.gains`), `elemosina`, `pipi_fuori`; tratto `lunatico` (`CharacterTraits.moody_price`, letto da `Appraisal.ask`); Don Livio ha l'obiettivo settimanale `salvare_bill`. Le dosi prese per abitudine non tolgono salute (`HABIT_DAMAGE`), altrimenti un abitante con un vizio muore in una settimana. Non fatto: l'appuntato che compra da lui.
+
 Un abitante nuovo, `.tres` come gli altri (scheda 14), dopo l'appuntato.
 
-- **Chi è**: sui trent'anni, magro, sempre in movimento, vestiti sporchi. Nome: **Dario detto "Scheggia"** (proposta, l'utente ha risposto sì alle domande del 02/12).
+- **Chi è**: sui trent'anni, magro, sempre in movimento, vestiti sporchi. Nome: **Bill** (scelto dall'utente il 04/12; "Dario detto Scheggia" scartato).
 - **Dove vive**: per strada. Dorme sulla panchina della fermata o sotto la tettoia della chiesa; niente casa, niente chiave, un sacco a pelo. Serve che "dormire" accetti un luogo pubblico con un tag (`riparo`).
 - **Voce**: parla male e strambo, frasi spezzate, salta di palo in frasca, ripete le parole, ride da solo, chiama tutti "capo". Si scrive in `tools/build_voices.gd` come gli altri.
 - **Carattere**: impulsività alta, moralità bassa, fiducia bassa; `likes` con tutte le sostanze (complice di chiunque).

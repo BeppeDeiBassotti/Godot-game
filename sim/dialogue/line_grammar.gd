@@ -377,7 +377,7 @@ static func _first_sentence_end(text: String) -> int:
 ## pochi nomi propri delle battute. Un abitante nuovo aggiunge qui il suo nome.
 const PROPER := ["Don", "Rosa", "Ernesto", "Giulia", "Ottavio", "Ginevra", "Milano", "Dio", "Gesù", "Livio",
 	"Ines", "Michele", "Gigi", "Luigi", "Pina", "Giuseppina", "Nino", "Aldo", "Chiara", "Tóni", "Bianchina",
-	"Pianvecchio", "Madonna", "Signore", "Natale", "Pasqua", "Ettore"]
+	"Pianvecchio", "Madonna", "Signore", "Natale", "Pasqua", "Ettore", "Bill"]
 
 
 ## L'etichetta di un impegno detta a metà frase: "Pranzo con Nino" -> "pranzo con Nino"

@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="Storylet" format=3]
+
+[ext_resource type="Script" path="res://sim/storylets/story_condition.gd" id="1_2lxka"]
+[ext_resource type="Script" path="res://sim/storylets/story_effect.gd" id="2_rfaf4"]
+[ext_resource type="Script" path="res://sim/goals/goal_definition.gd" id="3_mp8ad"]
+[ext_resource type="Script" path="res://sim/goals/goal_step.gd" id="4_d25a7"]
+[ext_resource type="Script" path="res://sim/storylets/storylet.gd" id="5_qvuow"]
+
+[sub_resource type="Resource" id="Resource_aaxew"]
+script = ExtResource("1_2lxka")
+kind = &"hours"
+from = 13.0
+to = 16.0
+
+[sub_resource type="Resource" id="Resource_6d2ob"]
+script = ExtResource("1_2lxka")
+kind = &"states"
+values = Array[StringName]([&"piatto", &"vivo"])
+
+[sub_resource type="Resource" id="Resource_l7g8p"]
+script = ExtResource("1_2lxka")
+kind = &"owns"
+values = Array[StringName]([&"bianchina"])
+role = &"chi"
+
+[sub_resource type="Resource" id="Resource_2yevl"]
+script = ExtResource("2_rfaf4")
+kind = &"vanish"
+subject = &"bianchina"
+hours = 18.0
+
+[sub_resource type="Resource" id="Resource_bf2fs"]
+script = ExtResource("2_rfaf4")
+kind = &"say"
+verb = &"evento_bianchina"
+role = &"chi"
+text = "Bianchina? Bianchina! Era qui dietro... Chi l'ha vista, la mia capra?"
+
+[sub_resource type="Resource" id="Resource_e1ljn"]
+script = ExtResource("4_d25a7")
+label = "Cercare Bianchina nel bosco"
+action_id = &"cercare"
+hours = 4.0
+from_hour = 7.0
+to_hour = 20.0
+
+[sub_resource type="Resource" id="Resource_ow2t5"]
+script = ExtResource("3_mp8ad")
+id = &"cercare_bianchina"
+label = "Ritrovare Bianchina"
+steps = Array[ExtResource("4_d25a7")]([SubResource("Resource_e1ljn")])
+deadline_days = 2
+importance = 0.6
+reward_mood = 0.0
+fail_mood = 0.0
+
+[sub_resource type="Resource" id="Resource_8km1e"]
+script = ExtResource("2_rfaf4")
+kind = &"give_goal"
+role = &"chi"
+goal = SubResource("Resource_ow2t5")
+
+[sub_resource type="Resource" id="Resource_eaboe"]
+script = ExtResource("2_rfaf4")
+kind = &"mood"
+amount = -12.0
+role = &"chi"
+who = &"role"
+
+[sub_resource type="Resource" id="Resource_7ytiy"]
+script = ExtResource("2_rfaf4")
+kind = &"remember"
+subject = &"chi"
+verb = &"goat_missing"
+object = &"bianchina"
+place = &"alpeggio"
+amount = -8.0
+
+[sub_resource type="Resource" id="Resource_cirm2"]
+script = ExtResource("2_rfaf4")
+kind = &"suspect"
+verb = &"suspected"
+object = &"bianchina"
+amount = -22.0
+role = &"chi"
+
+[sub_resource type="Resource" id="Resource_njin6"]
+script = ExtResource("2_rfaf4")
+kind = &"return"
+subject = &"bianchina"
+
+[sub_resource type="Resource" id="Resource_3g2ym"]
+script = ExtResource("2_rfaf4")
+kind = &"drop_goal"
+role = &"chi"
+goal = SubResource("Resource_ow2t5")
+
+[sub_resource type="Resource" id="Resource_nb2ii"]
+script = ExtResource("2_rfaf4")
+kind = &"say"
+verb = &"evento_bianchina_torna"
+role = &"chi"
+text = "Bianchina! Eccola, la strega. E dove sei stata, eh? Hai l'aria di una che ha mangiato le piante."
+
+[sub_resource type="Resource" id="Resource_ajgy2"]
+script = ExtResource("2_rfaf4")
+kind = &"mood"
+amount = 12.0
+role = &"chi"
+who = &"role"
+
+[sub_resource type="Resource" id="Resource_mnus1"]
+script = ExtResource("2_rfaf4")
+kind = &"remember"
+subject = &"chi"
+verb = &"goat_back"
+object = &"bianchina"
+place = &"baita_margaro"
+amount = 6.0
+
+[resource]
+script = ExtResource("5_qvuow")
+id = &"bianchina_sparisce"
+display_name = "Bianchina sparisce"
+kind = 0
+chance = 0.25
+cooldown_days = 25.0
+roles = Array[StringName]([&"chi"])
+conditions = Array[ExtResource("1_2lxka")]([SubResource("Resource_aaxew"), SubResource("Resource_6d2ob"), SubResource("Resource_l7g8p")])
+effects = Array[ExtResource("2_rfaf4")]([SubResource("Resource_2yevl"), SubResource("Resource_bf2fs"), SubResource("Resource_8km1e"), SubResource("Resource_eaboe"), SubResource("Resource_7ytiy"), SubResource("Resource_cirm2")])
+duration_hours = 18.0
+end_effects = Array[ExtResource("2_rfaf4")]([SubResource("Resource_njin6"), SubResource("Resource_3g2ym"), SubResource("Resource_nb2ii"), SubResource("Resource_ajgy2"), SubResource("Resource_mnus1")])

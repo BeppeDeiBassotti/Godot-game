@@ -70,6 +70,7 @@ purses = {
 &"ettore": 150,
 &"toni": 60,
 &"cuccurullo": 110,
+&"bill": 6,
 &"gigi": 90,
 &"giulia": 120,
 &"ines": 80,
@@ -117,6 +118,9 @@ wages = {
 },
 &"cuccurullo": {
 &"verbali": 12
+},
+&"bill": {
+&"elemosina": 3
 },
 &"ernesto": {
 &"intagliare": 5,

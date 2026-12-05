@@ -22,6 +22,12 @@ const SCENE_KEY := "scena_sbronza"
 ## Peso del ricordo di chi lo vede conciato (verbo SubstanceSight.VERB).
 const WITNESS_WEIGHT := -4.0
 
+## Chi la prende da sé, per abitudine, ci ha fatto il callo: di una dose gli resta
+## questa parte del danno (zero: se no un abitante che si fa ogni giorno morirebbe in
+## una settimana). L'effetto, la dipendenza e l'astinenza restano interi: a fargli male
+## è restare senza.
+const HABIT_DAMAGE := 0.0
+
 const LINES := {
 	&"sbronza_canto": "[[♪ Quel mazzolin di fiori... che vien dalla montagna... ♪|♪ E la Violetta, la va, la va... ♪|Un brindisi! A me! Che nessuno me lo fa mai!]]",
 	&"strafatto_sproloquio": "[[Le capre! Le capre parlano, capo, io le ho sentite!|Zitti tutti, sento la miniera che respira...|Ho un piano. Un piano grosso. Domani ve lo dico. Forse.]]",
@@ -32,14 +38,31 @@ const LINES := {
 ## e forse una dose in più se ne ha ancora con sé. Restituisce le dosi prese.
 static func consume(mind: NpcMind, item_id: StringName, ctx: WorldContext) -> int:
 	var now := ctx.total_hours()
-	if not SubstanceRules.take(mind.agent.condition, item_id, now):
+	if not _take(mind.agent.condition, item_id, now):
 		return 0
 	var extra := mind.agent.inventory.find(item_id)
 	if extra == null or ctx.rng.randf() >= overdo_chance(mind, item_id):
 		return 1
 	Inventory.consume(extra, mind.agent.inventory, mind.npc_id, now)
-	SubstanceRules.take(mind.agent.condition, item_id, now)
+	_take(mind.agent.condition, item_id, now)
 	return 2
+
+
+## `item_id` è una sostanza di cui `cond` sente ancora l'effetto (NpcAction.score: finché
+## dura non ne prende un'altra; la dose in più, se esagera, la prende sul momento).
+static func still_on(cond: AgentCondition, item_id: StringName, now: float) -> bool:
+	var d: Dictionary = SubstanceRules.BY_ITEM.get(item_id, {})
+	return not d.is_empty() and SubstanceRules.has(cond, StringName(d["effect"]), now)
+
+
+## Una dose presa per abitudine: come SubstanceRules.take(), con il danno di HABIT_DAMAGE.
+static func _take(cond: AgentCondition, item_id: StringName, now: float) -> bool:
+	var before := cond.effects.size()
+	if not SubstanceRules.take(cond, item_id, now):
+		return false
+	for i in range(before, cond.effects.size()):
+		cond.effects[i].damage = float(cond.effects[i].damage) * HABIT_DAMAGE
+	return true
 
 
 static func overdo_chance(mind: NpcMind, item_id: StringName) -> float:

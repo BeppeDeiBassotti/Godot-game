@@ -752,6 +752,7 @@ life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
 secrets = Array[ExtResource("17_siig2")]([SubResource("Resource_7pe43")])
 initial_relationships = {
 &"aldo": Vector2(-5, 5),
+&"bill": Vector2(5, -10),
 &"chiara": Vector2(40, 30),
 &"cuccurullo": Vector2(5, 5),
 &"don_livio": Vector2(20, 10),

@@ -107,4 +107,11 @@ const TITLES := {
 	&"cuccurullo_reperti": "Nell'armadio dei reperti c'è roba sequestrata anni fa",
 	&"cuccurullo_cocaina": "L'appuntato si fa la cocaina dei reperti",
 	&"cuccurullo_dice_carte": "L'appuntato dice che nell'armadio dei reperti ci sono solo carte",
+	&"bill_casa_persa": "Bill una casa ce l'aveva, tanto tempo fa",
+	&"bill_corriera": "Ogni giorno, tranne la domenica, uno della corriera porta a Bill le sue caramelle",
+	&"bill_vende": "Bill vende certa roba, e il prezzo dipende da come si è svegliato",
+	&"bill_multe": "Bill non paga le multe dell'appuntato: le sconta in cella, al caldo",
+	&"bill_mette_via": "Bill mette da parte qualche moneta dell'elemosina",
+	&"bill_lattina": "Bill tiene una lattina di monete sotto il sacco a pelo, per una persona lontana",
+	&"bill_dice_niente_spiccioli": "Bill dice che gli spiccioli non glieli dà nessuno",
 }

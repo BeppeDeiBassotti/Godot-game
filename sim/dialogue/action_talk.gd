@@ -93,6 +93,18 @@ const SAYS := {
 	"timbrare": ["sto timbrando le carte", "timbrare le carte"],
 	"ordinanze": ["sto scrivendo un'ordinanza", "scrivere un'ordinanza"],
 	"pipi_fuori": ["sto facendo un bisogno", "fare un bisogno"],
+	"pipi_fuori@bill": ["la faccio qui, capo, girati", "farla per strada"],
+	"cercare@toni": ["sto cercando Bianchina", "cercare Bianchina"],
+	"avanzi": ["mangio quello che c'è nel sacchetto", "mangiare dal sacchetto"],
+	"sciacquarsi": ["mi do una sciacquata alla fontana", "sciacquarmi"],
+	"elemosina": ["chiedo due spiccioli a chi passa", "chiedere spiccioli"],
+	"panchina": ["sto sulla panchina della fermata", "stare sulla panchina"],
+	"bighellonare": ["giro, capo, giro", "girare"],
+	"giro_notte": ["giro di notte, capo, che di giorno c'è troppa gente", "girare di notte"],
+	"osteria@bill": ["vedo se qualcuno offre un bicchiere", "scroccare un bicchiere"],
+	"roba": ["faccio una cosa mia, capo", "una cosa sua"],
+	"corriera": ["aspetto uno, con la corriera", "aspettare uno alla fermata"],
+	"visita_bill": ["vado a dire due parole a Bill", "due parole a Bill"],
 	"pratiche": ["sto sbrigando le pratiche", "le pratiche"],
 	"insegnare": ["sto facendo lezione", "fare lezione"],
 	"correggere": ["sto correggendo i quaderni", "correggere i quaderni"],
@@ -130,7 +142,7 @@ const TOWARD := {
 	&"negozio": "al negozio", &"municipio": "in municipio", &"stalla": "alla stalla", &"pascolo": "al pascolo",
 	&"prato_capre": "dalle capre", &"cascina": "alla cascina", &"fermata": "alla fermata della corriera",
 	&"miniera": "su verso la miniera", &"imbocco_miniera": "su verso la miniera", &"ambulatorio": "all'ambulatorio",
-	&"caserma": "in caserma", &"baita_margaro": "su alla baita",
+	&"caserma": "in caserma", &"baita_margaro": "su alla baita", &"riparo_bill": "alla tettoia di Bill", &"alpeggio": "all'alpeggio",
 }
 ## Cose che per strada si dicono senza dire dove ("sto andando in bagno" non si dice).
 const ON_THE_WAY := "sto andando a sbrigare una cosa"

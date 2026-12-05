@@ -595,6 +595,19 @@ def acqua() -> np.ndarray:
 	return fade(x, 0.02, 0.1)
 
 
+def pipi() -> np.ndarray:
+	"""Pipì all'aperto (scheda 17): uno scroscio sottile che tentenna, con due gocce in coda.
+	Ha il suo generatore casuale: aggiungerlo non cambia gli altri suoni."""
+	r = np.random.default_rng(17)
+	d = 2.4
+	t = t_axis(d)
+	x = bandpass(r.uniform(-1.0, 1.0, int(d * SR)), 1800, 7000)
+	x *= (0.7 + 0.3 * np.sin(2 * np.pi * 5.5 * t + 0.6 * np.sin(2 * np.pi * 0.9 * t))) * np.clip(np.minimum(t / 0.15, (d - t) / 0.5), 0.0, 1.0) * 0.5
+	for at, f in [(1.95, 900.0), (2.15, 760.0)]:
+		place(x, goccia(f, 0.05) * 0.5, at)
+	return fade(x, 0.02, 0.1)
+
+
 def sciacquone() -> np.ndarray:
 	d = 2.2
 	t = t_axis(d)
@@ -849,6 +862,8 @@ def main() -> None:
 		save(f"cinguettio_{k}", cinguettio(), 0.55)
 	save("frullo", frullo(), 0.6)
 	save("fusa", fusa(), 0.5)
+	print("Ordinanze:")
+	save("pipi", pipi(), 0.4)
 
 
 if __name__ == "__main__":

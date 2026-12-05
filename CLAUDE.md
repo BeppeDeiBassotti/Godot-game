@@ -4,7 +4,7 @@ Istruzioni per chi (umano o Claude) lavora su questo repository. Leggile prima d
 
 ## Il progetto
 
-Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una frazione di montagna del nord Italia (*Pianvecchio*). Pochi NPC (14 a dicembre 2026) simulati in profondità: bisogni, Utility AI, memoria, relazioni, voci che si propagano deformandosi, segreti, storylet. Mondo in tempo reale, tono misterioso/assurdo, sandbox sociale.
+Gioco **Godot 4 (GDScript), low-poly, in prima persona**, ambientato in una frazione di montagna del nord Italia (*Pianvecchio*). Pochi NPC (15 a dicembre 2026) simulati in profondità: bisogni, Utility AI, memoria, relazioni, voci che si propagano deformandosi, segreti, storylet. Mondo in tempo reale, tono misterioso/assurdo, sandbox sociale.
 
 - **Design:** `docs/GDD.md` (esportato dal documento online, che resta la fonte di verità). Prima di implementare un sistema, rileggi la sezione corrispondente.
 - **Piano fino alla 1.0:** `docs/PIANO_1_0.md` dice la direzione decisa dall'utente il 05/12/2026: le versioni fino alla 1.0, cosa vuol dire "finita" per ognuna, cosa si rimanda, quali modelli usare e le regole per spendere poco. Se un altro documento dice una direzione diversa, vale il piano.

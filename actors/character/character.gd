@@ -505,6 +505,7 @@ func took_item(item: ItemInstance) -> void:
 func relieve_outdoors() -> bool:
 	if is_busy() or is_indoor or not NeedRules.can_relieve_outdoors(agent):
 		return false
+	Audio.play_at(&"pipi", global_position + Vector3.UP * 0.6, -10.0, 9.0)
 	start_long_action(&"orinare", Ordinances.PEE_SECONDS, func() -> void:
 		NeedRules.relieve_outdoors(agent)
 		WorldState.ordinance_watch.peed(character_id, global_position, is_indoor))

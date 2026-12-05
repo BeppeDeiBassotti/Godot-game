@@ -134,10 +134,12 @@ func test_villager_goes_to_the_toilet_when_it_presses() -> void:
 
 
 func test_villagers_have_the_toilet() -> void:
-	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo"]:
+	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo", &"bill"]:
 		var d: NpcDefinition = load("res://data/npcs/%s.tres" % id)
 		assert_true(d.needs.any(func(n: Need) -> bool: return n.id == NeedRules.BLADDER), "%s ha il bisogno del bagno" % id)
-		assert_true(d.actions.any(func(a: NpcAction) -> bool: return a.id == &"gabinetto"), "%s sa dove andare" % id)
+		# Bill non ha un gabinetto: la fa per strada (scheda 17)
+		var where := &"pipi_fuori" if id == &"bill" else &"gabinetto"
+		assert_true(d.actions.any(func(a: NpcAction) -> bool: return a.id == where), "%s sa dove andare" % id)
 
 
 func test_ready_food_and_drinks() -> void:

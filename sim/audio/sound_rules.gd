@@ -42,6 +42,7 @@ const ACTIVITY_SOUNDS := {
 	&"mungere": [&"mungi", 0.9, -12.0, 10.0],
 	&"giocare_carte": [&"carta", 2.8, -12.0, 10.0],
 	&"dormire": [&"russa", 4.5, -16.0, 7.0],
+	&"orinare": [&"pipi", 2.6, -12.0, 9.0],
 }
 
 ## Quello che il giocatore fa a un mobile (id dell'attività -> suono all'inizio).
