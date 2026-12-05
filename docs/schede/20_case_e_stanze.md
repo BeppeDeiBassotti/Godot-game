@@ -18,7 +18,7 @@ Sei idee.
 3. **Il padrone reagisce a gradini**: ti rimanda di là, chiede, ti mette alla porta, e solo se resti diventa un'intrusione. Chi chiede **apre un dialogo**: è lì che ti spieghi.
 4. **L'allerta** è lo stato generale di un abitante ("c'è qualcosa che non va"): sale con rumori, serrature rotte, cose sparite, spari, corpi; lo fa guardare meglio, andare a vedere, chiudersi in casa o correre a chiamare qualcuno, secondo il carattere. Un fatto serio lascia **inquietudine** per giorni: porta a chiave, sonno leggero.
 5. **Gli abitanti vedono anche gli altri abitanti, gli oggetti e i corpi**, non solo il giocatore; e gli oggetti per terra esistono nella simulazione (`WorldItems`), così uno può accorgersi che la sua accetta non è più sul ceppo.
-6. **A nord**: la vecchia armeria e, poco oltre, la cava infossata dove si chiama l'orda.
+6. **A nord**: la vecchia armeria e, poco oltre, la cava infossata dove si chiama l'orda (le ondate sono già fatte nella PR #188: qui resta da metterle sulla mappa).
 
 Niente di tutto questo rifà raggi e distanze: si legge `Awareness`, si alza `Hostility`, i fatti passano da `RumorBus.report()` e prendono un grado in `Offense.GRADES` (R6).
 
@@ -245,18 +245,10 @@ Oggi `actors/npc/perception.gd` misura solo il giocatore, dieci volte al secondo
 - **Dove**: sulla strada che sale a nord, **oltre il bivio della miniera**, abbastanza lontano che uno sparo in arena arrivi in paese quasi spento (`Gunfire`: `scale` vicino a zero) e che nessuna routine ci passi. Prima la **vecchia armeria** (lo stesso capanno, le stesse armi gratis, il cartello); un centinaio di metri oltre, la **cava**: una conca infossata di 30–35 m con le pareti ripide e una sola rampa.
 - **Terreno**: una voce in `FLATS` per l'armeria e una **conca** nuova in `terreno.py` (un pianoro col segno meno). Nessun luogo (`PlaceMarker`): gli abitanti non ci vanno.
 - **La zona di oggi** nel bosco a nord-ovest si toglie; il cartello "NON PROSEGUIRE" va alla rampa. Nella cava, fuori dalle ondate, girano due o tre zombie come oggi.
-- **L'orda**: in mezzo alla cava c'è la **sirena a manovella**. Girarla fa partire le ondate.
+- **L'orda** è già fatta a parte (PR #188, thread "Creare l'arena degli zombie a ondate"): regole in `sim/combat/wave_rules.gd` (`WaveRules`) e stato in `WorldState.waves` (`WaveState`, sezione di salvataggio `ondate`, si salvano solo i record); il corpo è `world/arena_zombie.gd` (`ZombieArena`, con la leva `world/leva_arena.gd`), per ora in una scena di prova (`world/arena_zombie.tscn`). Numeri e premi stanno in `docs/sistemi/combattimento.md`, "Arena degli zombie a ondate": qui non si ripetono.
+- **Cosa resta a questa versione** (H8): scavare la conca vera a nord, metterci un nodo `ZombieArena` con `with_ground = false`, spostare l'armeria lì accanto, togliere la zona vecchia.
 
-| Regola (`sim/combat/horde_rules.gd`, `HordeRules`; stato `HordeState` in `WorldState.horde`) | Valore di partenza |
-| --- | --- |
-| Zombie dell'ondata *n* | 4 + 2*n*, al massimo 24 vivi insieme (gli altri entrano man mano) |
-| Salute e passo | +8% e +3% a ondata, fino a ×2 e ×1,4 |
-| Pausa tra le ondate | 20 secondi veri, con un colpo di sirena |
-| Fine | muori; esci dalla cava per più di 20 s; giri di nuovo la manovella |
-| Premio | nessun oggetto nuovo (le armi non si ampliano): il **record** resta scritto sul cartello della cava e nel taccuino |
-| Da dove entrano | da punti sul bordo, lontani dal giocatore, scelti con il `RandomNumberGenerator` della partita |
-
-Gli zombie dell'orda non escono dalla cava e non vengono rimpiazzati. **Lo scorridore** che il regista manda in paese (`zombie_in_paese`) parte dalla cava invece che dal bosco; il resto non cambia. In paese l'orda non si sa, a meno che qualcuno senta gli spari: allora vale l'allerta.
+Gli zombie dell'orda non escono dalla cava. **Lo scorridore** che il regista manda in paese (`zombie_in_paese`) parte dalla cava invece che dal bosco; il resto non cambia. In paese l'orda non si sa, a meno che qualcuno senta gli spari: allora vale l'allerta.
 
 ## 10. Salvataggio
 
@@ -266,7 +258,7 @@ Gli zombie dell'orda non escono dalla cava e non vengono rimpiazzati. **Lo scorr
 | `RoomWatch` | dentro `Awareness` (accanto a `loiter_*`), per coppia | `menti` (`MindSave`) |
 | `Alertness` | `NpcMind.alertness` | `menti` |
 | `WorldItems` | `WorldState.world_items` | `oggetti_a_terra` (95): la scrive il registro, non più la scena. I nodi si ricreano da lì |
-| `HordeState` (record, ondata in corso no) | `WorldState.horde` | `mondo` |
+| `WaveState` (solo i record) | `WorldState.waves` | `ondate` (c'è già, PR #188) |
 | Porte interne, latrine occupate | `FixtureStates` | `mobili` (c'è già) |
 
 Tutti con `d.get(campo, predefinito)`: un salvataggio vecchio si carica tranquillo, senza allerta e senza conti aperti.
@@ -290,7 +282,6 @@ Da fare con gli agganci:
 - `tests/soak/reazioni_umane.gd`: il padrone che viene a chiedere nell'orto apre il dialogo; l'ospite che sale in camera viene rimandato giù.
 - `tests/soak/zone_raggiungibili.gd` e `paese_in_movimento.gd` sulla mappa nuova (porte interne, latrine).
 - `test_village_day.gd` e `test_village_social.gd` restano verdi: una settimana senza giocatore **non deve produrre intrusioni né allarmi** tra abitanti.
-- Una prova dell'orda senza scena (`HordeRules`: conti delle ondate, fine, record).
 
 ## 13. Come si spezza in PR
 
@@ -304,7 +295,7 @@ Da fare con gli agganci:
 | **H5** | `WorldItems` collegato a `Pickup` e al salvataggio; il posto vuoto notato; S-a chiuso | `pickup.gd`, `save_system.gd` | Fable |
 | **H6** | Vedere abitanti, oggetti e corpi (`NoticeRules`); misura delle prestazioni | `perception.gd` | Fable |
 | **H7** | Assenza notata | `sim/social/` | Fable |
-| **H8** | A nord: armeria spostata, cava, `HordeRules`, sirena, record | `terreno.py`, `genera_paese.py`, `zona_zombie.gd` | Sonnet + Fable |
+| **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava | `terreno.py`, `genera_paese.py`, `zona_zombie.gd` | Sonnet |
 | **H9** | Piante degli altri edifici (osteria, negozio, municipio, caserma, ambulatorio, maestra, baita, sacrestia); luci nelle stanze | generatori | Sonnet |
 | **H10** | Chiusura: salvataggi vecchi, controllo notturno sulla mappa nuova, `docs/sistemi/` | | Fable |
 
@@ -314,6 +305,5 @@ H2, H4 e H5 toccano file diversi tra loro e si possono fare in parallelo; H1 e H
 
 1. **Quanto più grandi le case?** Proposta: circa 8×9 m, due o tre stanze per piano. Più grandi vuol dire paese più largo e più strada da fare.
 2. **Salvataggi di prima della mappa nuova**: proposta, si caricano ma ci si ritrova a casa (sezione 10).
-3. **L'orda dà un premio?** Proposta: solo il record. In alternativa soldi, o una cosa da mostrare in paese.
-4. **Aprire la latrina occupata**: proposta, si può e fa ridere (una stramberia). In alternativa la porta resta chiusa.
-5. **Indicatore dell'allerta**: proposta, nessuna barra; si capisce da facce, battute e F3 (il GDD dice "nessun indicatore di sospetto").
+3. **Aprire la latrina occupata**: proposta, si può e fa ridere (una stramberia). In alternativa la porta resta chiusa.
+4. **Indicatore dell'allerta**: proposta, nessuna barra; si capisce da facce, battute e F3 (il GDD dice "nessun indicatore di sospetto").

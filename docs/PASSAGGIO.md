@@ -317,7 +317,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ### Domande ancora senza risposta (non bloccano)
 - Scheda 18 (segreti e leve, 05/12), tre domande in fondo alla scheda: la percentuale su tutte le righe dove si convince o solo su inganno, minaccia e segreti; se un ricattato con fegato può aggredire; se i bambini possono lasciarsi scappare i segreti dei grandi. Si procede con le proposte della scheda.
 - Armi viste solo in mano o anche nella barra rapida.
-- Scheda 20 (case e stanze, 05/12), cinque domande in fondo alla scheda. Si procede con le proposte.
+- Scheda 20 (case e stanze, 05/12), quattro domande in fondo alla scheda. Si procede con le proposte.
 - Gratis o a pagamento, e dove pubblicare.
 
 ---
@@ -340,7 +340,7 @@ L'utente ha detto che dopo le PR asset #165–#171 la grafica non era migliorata
 
 Vale `docs/PIANO_1_0.md`: **0.8 Segreti** (storia, 45 segreti, indizi, leve, percentuale, voci che si deformano, segreti dinamici) → **0.9 Parole** e **0.10 Case e stanze** in parallelo (dialoghi ricchi e scene; mappa intermedia, stanze, allerta, debito S-a, percezione di altri abitanti e oggetti, armeria e arena a nord) → **0.11 Cose da fare** (casa della zia, cucinare, debiti e prestiti, lancio, due mani, trascinare, cure, abitanti a funghi, dispensa dell'osteria) → **0.12 La voce** (LLM locale) → **1.0 Arrivo e partenza** (corriera e cartolina, game over, atmosfera, natura nel salvataggio, revisione finale).
 
-**Scheda 20 scritta (05/12, sera)**: `docs/schede/20_case_e_stanze.md` è il progetto della 0.10: stanze con livelli di accesso, "in casa" solo tra i muri (regola dell'utente del 05/12: nell'orto e nel cortile il padrone al più viene a chiedere cosa ci fai, col dialogo), reazione a gradini, allerta e inquietudine, vedere altri abitanti, oggetti e corpi, oggetti per terra nella simulazione, latrine con muri e porta, armeria e arena a nord, salvataggi, piano delle PR H0–H10. H0 (scheda e regole pure) è fatta. In fondo alla scheda cinque domande per l'utente che non bloccano (quanto più grandi le case, salvataggi vecchi sulla mappa nuova, premio dell'orda, latrina occupata, indicatore dell'allerta): si procede con le proposte.
+**Scheda 20 scritta (05/12, sera)**: `docs/schede/20_case_e_stanze.md` è il progetto della 0.10: stanze con livelli di accesso, "in casa" solo tra i muri (regola dell'utente del 05/12: nell'orto e nel cortile il padrone al più viene a chiedere cosa ci fai, col dialogo), reazione a gradini, allerta e inquietudine, vedere altri abitanti, oggetti e corpi, oggetti per terra nella simulazione, latrine con muri e porta, armeria e arena a nord, salvataggi, piano delle PR H0–H10. H0 (scheda e regole pure) è fatta. In fondo alla scheda quattro domande per l'utente che non bloccano (quanto più grandi le case, salvataggi vecchi sulla mappa nuova, latrina occupata, indicatore dell'allerta): si procede con le proposte.
 
 Piccole cose della legge rimaste (S5 della scheda 16: sequestro, verbale e cella; interrogatori; un'autorità di valle se l'appuntato muore; l'**ergastolo** come game over) vanno con la 0.8 dove toccano la denuncia, il resto con la 1.0.
 
