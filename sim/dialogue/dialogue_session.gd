@@ -13,7 +13,7 @@ extends RefCounted
 ## sospette) non vengono scritti nella memoria da qui: la UI li manda a
 ## RumorBus.report() (R6).
 
-enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY, SHOW, PRESS }
+enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY, SHOW, PRESS, INTERESTS, GIFT }
 
 ## Quanti ricordi più interessanti l'NPC considera quando racconta le voci.
 const RUMOR_CANDIDATES := 5
@@ -280,6 +280,7 @@ func options() -> Array[DialogueOption]:
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_ASK, "Chiedi di…"))
 			if not ShowItem.showable(self).is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_SHOW, "Mostra…"))
+			out.append_array(GiftTalk.root_options(self))
 			out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
@@ -295,6 +296,7 @@ func options() -> Array[DialogueOption]:
 		View.CHAT:
 			out.append_array(NameTalk.chat_options(self))
 			out.append_array(GoalTalk.chat_options(self))
+			out.append_array(InterestTalk.chat_options(self))
 			for c in available_choices():
 				if not c.ends_dialogue:
 					out.append(_choice_option(c))
@@ -305,6 +307,12 @@ func options() -> Array[DialogueOption]:
 			out.append(_back())
 		View.PRESS:
 			out.append_array(PressTalk.options(self))
+			out.append(_back())
+		View.INTERESTS:
+			out.append_array(InterestTalk.options(self))
+			out.append(_back())
+		View.GIFT:
+			out.append_array(GiftTalk.options(self))
 			out.append(_back())
 		View.FOLLOWUP:
 			for t in available_topics(_followup.id if _followup != null else &""):
@@ -607,10 +615,19 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 		DialogueOption.Kind.EXPLAIN:
 			npc_line = ExplainTalk.answer(self, o, ctx, rng)
 			view = View.ROOT
+		DialogueOption.Kind.OPEN_INTERESTS:
+			view = View.INTERESTS
+		DialogueOption.Kind.INTEREST:
+			npc_line = InterestTalk.talk(self, o.act, ctx, rng)
+		DialogueOption.Kind.OPEN_GIFT:
+			view = View.GIFT
+		DialogueOption.Kind.GIFT:
+			npc_line = GiftTalk.give(self, o.item, ctx, rng)
+			view = View.ROOT
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
 		# Un elenco vuoto (tutto chiesto) riporta all'elenco principale.
-		if not over and view != View.ROOT and (options().size() <= 1 or (view >= View.ASK and not AskAbout.willing(self))):
+		if not over and view != View.ROOT and (options().size() <= 1 or (view >= View.ASK and view < View.INTERESTS and not AskAbout.willing(self))):
 			view = View.ROOT
 
 

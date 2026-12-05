@@ -882,6 +882,85 @@ def sacco() -> Mesh:
 	return m
 
 
+
+# --- Giochi (Interests): si trovano, si comprano e si regalano; non si giocano davvero ---
+
+def mazzo_carte() -> Mesh:
+	"""Un mazzo di carte piacentine nella sua scatolina, con due carte che sporgono."""
+	m = Mesh()
+	m.box((-0.032, 0.0, -0.05), (0.032, 0.02, 0.05), "rosso_scuri")
+	m.box((-0.028, 0.0201, -0.044), (0.028, 0.021, 0.0), "crema")  # l'etichetta
+	m.box((-0.03, 0.004, 0.05), (0.03, 0.017, 0.056), "bianco")  # le carte che spuntano
+	m.box((-0.012, 0.0211, -0.03), (0.012, 0.022, -0.012), "giallo")  # il denaro disegnato
+	return m
+
+
+def _scacchi(m: Mesh, half: float, dark: str, light: str, h: float) -> None:
+	"""Il piano a scacchi 8x8: una tavola chiara e le caselle scure sopra."""
+	m.box((-half - 0.012, 0.0, -half - 0.012), (half + 0.012, h, half + 0.012), "legno_scuro")
+	m.box((-half, h, -half), (half, h + 0.002, half), light)
+	cell = 2 * half / 8
+	for i in range(8):
+		for j in range(8):
+			if (i + j) % 2 == 0:
+				x0, z0 = -half + i * cell, -half + j * cell
+				m.box((x0, h + 0.002, z0), (x0 + cell, h + 0.004, z0 + cell), dark)
+
+
+def scacchiera() -> Mesh:
+	"""Scacchiera di legno con qualche pezzo ancora in piedi: re, regina, torri, pedoni."""
+	m = Mesh()
+	_scacchi(m, 0.14, "legno_scuro", "legno_chiaro", 0.018)
+	top = 0.022
+	cell = 0.28 / 8
+	for k, (i, j, kind) in enumerate([(4, 0, "re"), (3, 0, "regina"), (0, 0, "torre"), (2, 1, "pedone"), (5, 1, "pedone"),
+			(4, 7, "re"), (7, 7, "torre"), (3, 6, "pedone"), (4, 4, "pedone")]):
+		x, z = -0.14 + (i + 0.5) * cell, -0.14 + (j + 0.5) * cell
+		col = "bianco" if j < 4 else "nero"
+		hgt = {"re": 0.06, "regina": 0.055, "torre": 0.04, "pedone": 0.03}[kind]
+		m.frustum((x, 0, z), 0.012, 0.007, top, top + hgt * 0.8, 6, col)
+		sfera(m, (x, top + hgt * 0.85, z), 0.008, col, 6)
+	return m
+
+
+def dama() -> Mesh:
+	"""Damiera con le pedine rosse e nere, tonde e piatte."""
+	m = Mesh()
+	_scacchi(m, 0.14, "nero", "crema", 0.018)
+	top = 0.022
+	cell = 0.28 / 8
+	for i in range(8):
+		for j in list(range(2)) + list(range(6, 8)):
+			if (i + j) % 2 == 0:
+				x, z = -0.14 + (i + 0.5) * cell, -0.14 + (j + 0.5) * cell
+				m.frustum((x, 0, z), 0.014, 0.014, top, top + 0.008, 8, "rosso_scuri" if j < 4 else "nero")
+	return m
+
+
+def bocce() -> Mesh:
+	"""Una cassetta di legno con quattro bocce e il pallino."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.12), (0.2, 0.012, 0.12), "legno")
+	for x0, z0, x1, z1 in [(-0.2, -0.12, 0.2, -0.108), (-0.2, 0.108, 0.2, 0.12), (-0.2, -0.12, -0.188, 0.12), (0.188, -0.12, 0.2, 0.12)]:
+		m.box((x0, 0.0, z0), (x1, 0.06, z1), "legno")
+	for k, (x, z) in enumerate([(-0.12, -0.05), (-0.03, -0.05), (-0.12, 0.05), (-0.03, 0.05)]):
+		sfera(m, (x, 0.055, z), 0.045, "rosso_scuri" if k < 2 else "verde_scuri", 8)
+	sfera(m, (0.1, 0.03, 0.0), 0.018, "giallo", 6)
+	return m
+
+
+def tombola() -> Mesh:
+	"""La tombola: il cartellone, qualche cartella e il sacchetto dei numeri."""
+	m = Mesh()
+	m.box((-0.15, 0.0, -0.1), (0.15, 0.006, 0.1), "crema")  # il cartellone
+	for i in range(6):
+		for j in range(3):
+			x, z = -0.13 + i * 0.05, -0.07 + j * 0.06
+			m.box((x, 0.006, z), (x + 0.035, 0.008, z + 0.04), "rosso_scuri" if (i + j) % 3 == 0 else "bianco")
+	prof = [(0.0, 0.0), (0.045, 0.01), (0.055, 0.05), (0.04, 0.09), (0.015, 0.1), (0.025, 0.12), (0.0, 0.12)]
+	m.lathe(prof, 7, "paglia", center=(0.19, 0.0, 0.0))  # il sacchetto
+	return m
+
 ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
 	"zappa": zappa, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
@@ -996,6 +1075,12 @@ CATALOGO = [
 		"kind": "lancio", "damage": 0, "fire_interval": 0.9, "impulse": 0, "projectile": "granata",
 		"projectile_speed": 15, "blast_radius": 7.0, "blast_damage": 140, "fuse": 2.8, "noise_radius": 220,
 	}),
+	# giochi (Interests): il tag del tema li lega a chi ha quel gioco tra i gusti
+	Item("mazzo_carte", "Mazzo di carte", "gioco", 0.1, mazzo_carte),
+	Item("scacchiera", "Scacchiera", "gioco", 1.2, scacchiera),
+	Item("dama", "Dama", "gioco", 1.0, dama),
+	Item("bocce", "Bocce", "gioco", 4.0, bocce),
+	Item("tombola", "Tombola", "gioco", 0.6, tombola),
 	# mobili e cose ingombranti: si spostano tenendo premuto E, non si mettono in tasca
 	Item("sedia", "Sedia", "mobile", 4.0, sedia, carry="ingombrante", seat=True),
 	Item("sgabello", "Sgabello", "mobile", 2.0, sgabello, carry="ingombrante", seat=True),
@@ -1057,6 +1142,11 @@ DESCRIZIONI = {
 	"sigaretta": ("Una sigaretta col filtro arancione.", ("tabacco", "da_fumare")),
 	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
 	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
+	"mazzo_carte": ("Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette.", ("carte",)),
+	"scacchiera": ("Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo.", ("scacchi",)),
+	"dama": ("Una damiera con le pedine rosse e nere.", ("dama",)),
+	"bocce": ("Quattro bocce e il pallino nella loro cassetta. Pesano.", ("bocce",)),
+	"tombola": ("Il cartellone, le cartelle e il sacchetto con i novanta numeri.", ("tombola",)),
 	"canna": ("Già rollata, a cono. Profuma di prato e di guai.", ("droga", "da_fumare")),
 	"cime_canapa": ("Cime seccate di canapa. Si fumano nella pipa.", ("droga", "da_fumare")),
 	"cocaina": ("Polvere bianca in una bustina. Fa correre, e il cuore ancora di più.", ("droga", "da_tirare")),

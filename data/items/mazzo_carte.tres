@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mazzo_carte"
+display_name = "Mazzo di carte"
+description = "Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette."
+weight = 0.1
+scene_path = "res://assets/oggetti/mazzo_carte.tscn"
+tags = Array[StringName]([&"gioco", &"carte"])

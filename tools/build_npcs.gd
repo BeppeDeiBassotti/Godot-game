@@ -136,14 +136,40 @@ const GRAPPA_ON_HIM := 4
 ## Pranzo e cena valgono a casa o all'osteria (e al sacco, per chi ce l'ha).
 const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
+## Argomenti e giochi preferiti (Interests, sim/character/interests.gd): [gli piacciono,
+## non li sopporta]. Si aggiungono ai gusti scritti nelle schede. Chi gioca a carte il
+## giovedì non detesta le carte, chi cucina non detesta la cucina (i gusti pesano anche
+## sulle attività).
+const INTERESTS := {
+	&"ernesto": [[&"carte", &"funghi", &"vecchi_tempi"], [&"libri"]],
+	&"rosa": [[&"tombola", &"cucina"], [&"scacchi"]],
+	&"don_livio": [[&"scacchi", &"libri"], []],  # le carte le detesta già
+	&"giulia": [[&"fotografia", &"montagna", &"carte"], [&"tombola"]],
+	&"ottavio": [[&"bestie", &"bocce"], [&"libri"]],
+	&"ines": [[&"cucina", &"dama"], [&"bocce"]],
+	&"michele": [[&"scacchi", &"libri"], [&"tombola"]],
+	&"gigi": [[&"carte", &"vino"], [&"libri"]],
+	&"pina": [[&"tombola", &"cucina"], [&"montagna"]],
+	&"nino": [[&"bocce", &"bestie"], [&"libri"]],
+	&"aldo": [[&"scacchi", &"vino"], [&"bestie"]],
+	&"chiara": [[&"libri", &"dama", &"funghi"], [&"vino"]],
+	&"ettore": [[&"dama", &"funghi"], [&"bocce"]],
+	&"toni": [[&"bestie", &"montagna", &"carte"], [&"fotografia"]],
+	&"cuccurullo": [[&"cucina", &"bocce"], [&"montagna"]],
+	&"bill": [[&"carte", &"vecchi_tempi"], [&"bestie"]],
+}
+## Il gioco che qualcuno ha in casa (in tasca, per ora: lo può regalare o vendere).
+const GAME_ITEMS := {&"gigi": &"mazzo_carte", &"don_livio": &"scacchiera", &"chiara": &"dama", &"ottavio": &"bocce"}
+
 
 func _init() -> void:
 	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore(), toni(), cuccurullo(), bill()]:
 		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7, RELATIONS_N8, RELATIONS_N9]:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
+		add_interests(def)
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
-	_check(ResourceSaver.save(patch_ernesto(load("res://data/npcs/ernesto.tres")), "res://data/npcs/ernesto.tres"), &"ernesto")
+	_check(ResourceSaver.save(add_interests(patch_ernesto(load("res://data/npcs/ernesto.tres"))), "res://data/npcs/ernesto.tres"), &"ernesto")
 	for id: StringName in ASPETTI:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
@@ -712,6 +738,22 @@ static func evening_grappa() -> NpcAction:
 		{&"divertimento": 12.0, &"sete": 4.0}, [days(GRAPPA_DAYS), window(20.75, 22.25)], [[20.75, 22.0]])
 	a.consumes_item = &"grappa"
 	return a
+
+
+## Aggiunge ai gusti gli argomenti preferiti e detestati, e il gioco che ha (INTERESTS).
+func add_interests(d: NpcDefinition) -> NpcDefinition:
+	var pair: Array = INTERESTS.get(d.id, [[], []])
+	for id: StringName in pair[0]:
+		if not d.personality.likes.has(id):
+			d.personality.likes.append(id)
+	for id: StringName in pair[1]:
+		if not d.personality.dislikes.has(id):
+			d.personality.dislikes.append(id)
+	if GAME_ITEMS.has(d.id):
+		var game: ItemDefinition = load("res://data/items/%s.tres" % GAME_ITEMS[d.id])
+		if not d.starting_items.has(game):
+			d.starting_items.append(game)
+	return d
 
 
 func patch_ernesto(d: NpcDefinition) -> NpcDefinition:

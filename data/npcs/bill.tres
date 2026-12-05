@@ -530,8 +530,8 @@ values = {
 &"soldi": 70.0,
 &"verita": 15.0
 }
-likes = Array[StringName]([&"metanfetamina", &"cocaina", &"canapa", &"alcol", &"nicotina", &"fermata"])
-dislikes = Array[StringName]([&"caserma", &"municipio"])
+likes = Array[StringName]([&"metanfetamina", &"cocaina", &"canapa", &"alcol", &"nicotina", &"fermata", &"carte", &"vecchi_tempi"])
+dislikes = Array[StringName]([&"caserma", &"municipio", &"bestie"])
 
 [sub_resource type="Resource" id="Resource_fqpxo"]
 script = ExtResource("11_xi406")

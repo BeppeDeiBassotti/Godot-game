@@ -360,7 +360,8 @@ CONTENUTI = {
 		"credenza": ["pane", "cipolla"],
 		"comodino": ["barattolo_monete"],
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
-			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino"],
+			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino",
+			"mazzo_carte", "mazzo_carte", "dama", "tombola", "scacchiera"],
 	},
 	"municipio": {
 		"frigo": ["formaggio", "pane"],
@@ -391,7 +392,8 @@ CONTENUTI = {
 		"baule": ["chiave_baita_margaro", "trinciato"],
 	},
 	"osteria": {
-		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
+		# in fondo il mazzo delle carte del giovedì (Interests)
+		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino", "mazzo_carte"],
 	},
 }
 NOMI_CONTENITORI = {"frigo": "Frigorifero", "credenza": "Credenza", "comodino": "Comodino", "baule": "Baule"}
