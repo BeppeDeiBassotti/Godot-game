@@ -26,6 +26,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"legge", _save_law, _load_law, 55)
 	registry.register(&"ordinanze", _save_ordinances, _load_ordinances, 56)
 	registry.register(&"segreti", _save_secrets, _load_secrets, 57)
+	registry.register(&"casa", _save_house, _load_house, 58)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
 
@@ -183,6 +184,16 @@ func _save_ordinances() -> Dictionary:
 
 func _load_ordinances(d: Dictionary) -> void:
 	_w.ordinances.load_dict(d)
+
+
+## La casa della zia (scheda 21): materiali posati, ore fatte, chi ha dato una mano.
+## I modelli dei lavori vengono dai dati (data/casa/).
+func _save_house() -> Dictionary:
+	return _w.house.to_dict()
+
+
+func _load_house(d: Dictionary) -> void:
+	_w.house.load_dict(d)
 
 
 func _save_director() -> Dictionary:
