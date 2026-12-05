@@ -16,6 +16,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
 
 ### Correzioni e comodità
+- **Porte di casa chiuse di base**: una porta aperta da un abitante si richiude appena non passa più nessuno (chi sta fermo lì vicino, seduto o a dormire, non la tiene aperta); una lasciata aperta da te si chiude da sola dopo un po' che sei lontano. Botteghe aperte, chiesa e uffici restano aperti (PR #185).
+- **Chi ti guarda gira anche la testa**, non solo gli occhi (fino a 40° di lato, un po' in su e in giù) (PR #185).
+- **I nomi sopra le teste seguono la testa**: chi si siede o si china abbassa anche la scritta (PR #185).
+- **Bacheche senza scritte sul modello** (si leggono solo con E) e, nel Tab, **"Il paese adesso" tutto a sinistra** con addosso e tasche di nuovo al centro (PR #185).
 - **"In casa" solo tra i muri**: avvicinarsi all'orto di Ernesto, passare accanto alla legnaia o alla scala fuori non conta più come entrare in casa sua. Se resti fermo nell'orto o nel cortile di qualcuno e ti vede, ti chiede cosa ci fai lì, ti viene incontro e apre il dialogo con le solite risposte (PR #185).
 - **Tronchi solidi**: anche gli alberi tra le case e l'albero gigante hanno il tronco solido, la chioma resta attraversabile; gli abitanti ci girano attorno (PR #185).
 - **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
