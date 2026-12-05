@@ -327,6 +327,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 2. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
 
 ### Dopo la 0.7
+**Scheda 18, fatti S7 e S2 (05/12)**: le voci che si deformano (`RumorDistortion`) e la percentuale di riuscita (`Persuasion`, soglia del giorno al posto dei dadi). Mancano S1 e S3–S6, che aspettano la 0.7 in `main`. Domanda aperta per l'utente: mettere il numero anche sulle righe con esito oggi certo (scuse, "posso entrare?", favori).
+
 **Scheda 18 scritta (05/12)**: `docs/schede/18_segreti_e_leve.md` è il progetto tecnico della 0.8 (dati di segreti e indizi, gradi di conoscenza, attività nascoste e pedinamento, le leve nel dialogo, la percentuale di riuscita con la "soglia del giorno" al posto dei dadi, cosa succede quando un segreto esce, voci che si deformano) con il piano delle PR S1–S8 e, alla sezione 10, cosa deve consegnare il thread di scrittura per ogni segreto. Il codice parte quando la 0.7 è in `main`.
 
 Vale `docs/PIANO_1_0.md`: **0.8 Segreti** (storia, 45 segreti, indizi, leve, percentuale, voci che si deformano, segreti dinamici) → **0.9 Parole** e **0.10 Case e stanze** in parallelo (dialoghi ricchi e scene; mappa intermedia, stanze, allerta, debito S-a, percezione di altri abitanti e oggetti, armeria e arena a nord) → **0.11 Cose da fare** (casa della zia, cucinare, debiti e prestiti, lancio, due mani, trascinare, cure, abitanti a funghi, dispensa dell'osteria) → **0.12 La voce** (LLM locale) → **1.0 Arrivo e partenza** (corriera e cartolina, game over, atmosfera, natura nel salvataggio, revisione finale).

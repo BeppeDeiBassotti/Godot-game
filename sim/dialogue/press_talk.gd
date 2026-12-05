@@ -75,24 +75,22 @@ static func use(s: DialogueSession, act: StringName, ctx: WorldContext, rng: Ran
 	return threaten(s, ctx, rng)
 
 
-## Il giocatore minaccia. Chi ha poco fegato si spaventa e scappa dal discorso (e lo
-## racconterà), chi ne ha tanto la prende come una sfida, gli altri ti cacciano.
+## Il giocatore minaccia. Se la minaccia riesce (Persuasion.threat_chance: meno fegato
+## ha, più è facile) si spaventa e scappa dal discorso, e lo racconterà. Se non riesce,
+## chi ha tanto fegato la prende come una sfida e gli altri ti cacciano.
 ## In ogni caso il discorso finisce e il fatto resta.
 static func threaten(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var mind := s.mind
 	var rel := mind.relationship_with(AgentState.PLAYER_ID)
-	var seen := ArmedRules.sight(ctx.player, false, ctx.hour) if ctx.player != null else {}
-	var drawn := bool(seen.get("drawn", false)) and int(seen.get("threat", ArmedRules.Threat.NONE)) >= ArmedRules.Threat.BLADE
-	var gun := drawn and int(seen.get("threat", ArmedRules.Threat.NONE)) == ArmedRules.Threat.GUN
-	var courage := Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), mind.agent.condition.health, gun)
-	if drawn and not gun:
-		courage -= ARMED_FEAR
+	# prima di toccare la stima: il numero a schermo è quello di prima della minaccia
+	var courage := Persuasion.threat_courage(s, ctx)
+	var scared := Persuasion.passes(Persuasion.threat_chance(s, ctx), mind.npc_id, Persuasion.Kind.INTIMIDATE, ctx)
 	rel.adjust_lasting(THREAT_AFFECTION, THREAT_TRUST)
 	rel.add_suspicion(THREAT_SUSPICION)
 	s.remember(VERB_THREAT, WEIGHT_THREAT)
 	s.over = true
 	var now := ctx.total_hours()
-	if courage < Assault.FLEE_BELOW:
+	if scared:
 		Hostility.raise(rel, Hostility.Level.FLEEING)
 		ReactionRules.react(mind, Reaction.Kind.ALARM, AgentState.PLAYER_ID, now)
 		return _say(s, &"minaccia_paura", ctx, rng)
@@ -112,7 +110,7 @@ static func is_upset(mind: NpcMind) -> bool:
 
 
 ## Probabilità (0..1) che le parole buone facciano effetto: intesa, socievolezza, e
-## niente armi in mano.
+## niente armi in mano. È il numero a destra della riga (Persuasion).
 static func calm_chance(s: DialogueSession, ctx: WorldContext) -> float:
 	var c := CALM_BASE + s.rapport() / 200.0 + (s.mind.personality.sociability - 50.0) / 200.0
 	if ctx.player != null and bool(ArmedRules.sight(ctx.player, false, ctx.hour).get("drawn", false)):
@@ -126,7 +124,7 @@ static func calm(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerat
 	if not is_upset(s.mind) or s.pressed.has(PhraseActs.CALM):
 		return _say(s, &"calma_niente", ctx, rng)
 	s.pressed.append(PhraseActs.CALM)
-	if rng.randf() >= calm_chance(s, ctx):
+	if not Persuasion.passes(calm_chance(s, ctx), s.mind.npc_id, Persuasion.Kind.CONVINCE, ctx):
 		return _say(s, &"calma_male", ctx, rng)
 	var rel := s.mind.relationship_with(AgentState.PLAYER_ID)
 	if rel.hostility != Hostility.Level.NONE:

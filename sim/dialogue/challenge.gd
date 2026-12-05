@@ -180,8 +180,10 @@ static func moves_for(owns: bool, wants_back: bool, used: Array) -> Array[int]:
 ## il furto, oppure è il padrone e gli si dice che è un regalo suo o che non è suo.
 ## `giver`: chi gliel'avrebbe dato, se non il padrone (al padrone si può dire "me l'ha
 ## dato Rosa": non lo sa per certo, ma gli suona come "l'ho trovato").
-static func credibility(asker: NpcMind, carrier_id: StringName, item: ItemInstance, move: Move, giver: StringName = &"") -> float:
-	if not CREDIBLE.has(move) or saw_theft(asker, carrier_id, item.owner_id):
+## `all_he_knows` = false: come la stima chi racconta, che non sa se l'altro l'ha visto
+## rubare (Persuasion: il numero a schermo).
+static func credibility(asker: NpcMind, carrier_id: StringName, item: ItemInstance, move: Move, giver: StringName = &"", all_he_knows := true) -> float:
+	if not CREDIBLE.has(move) or (all_he_knows and saw_theft(asker, carrier_id, item.owner_id)):
 		return 0.0
 	var c := float(CREDIBLE[move])
 	if item.owner_id == asker.npc_id:
@@ -243,7 +245,15 @@ static func resolve(asker: NpcMind, carrier_id: StringName, state: Dictionary, m
 		_:
 			var verdict := ClaimJudge.weigh(asker, carrier_id, state, claim, ctx, names)
 			var caught: bool = verdict["caught"]
-			var believed := not caught and rng.randf() < credibility(asker, carrier_id, item, move, ClaimJudge.giver_of(claim, item.owner_id)) * float(verdict["factor"])
+			var credible := credibility(asker, carrier_id, item, move, ClaimJudge.giver_of(claim, item.owner_id)) * float(verdict["factor"])
+			var believed := false
+			if caught or credible <= 0.0:
+				pass  # l'ha visto, o la storia non sta in piedi: non c'è niente da pesare
+			elif carrier_id == AgentState.PLAYER_ID and ctx != null:
+				# con il giocatore niente dadi: la soglia di oggi (Persuasion)
+				believed = Persuasion.passes(credible, asker.npc_id, Persuasion.Kind.DECEIVE, ctx)
+			else:
+				believed = rng.randf() < credible
 			ClaimJudge.note(asker, carrier_id, item, claim, believed, ctx.total_hours() if ctx != null else 0.0)
 			state["story"] = move
 			if believed:

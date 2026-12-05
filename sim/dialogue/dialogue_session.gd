@@ -792,8 +792,8 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		return say_or(&"voce_da_te", ctx, rng, FROM_YOU_LINE, {"persona": name})
 	if mind.memory.knows(m.key()):
 		return say_or(&"voce_gia_nota", ctx, rng, "Lo so, lo so. Lo sanno tutti.", {"persona": name})
-	var believe := clampf(0.3 + mind.trust_for(AgentState.PLAYER_ID) / 100.0 + mind.personality.trust / 200.0 + mind.personality.curiosity / 400.0 - CharacterTraits.doubt(mind.personality), 0.1, 0.95)
-	if rng.randf() > believe:
+	var kind := Persuasion.Kind.DECEIVE if m.origin == AgentState.PLAYER_ID and not m.is_true else Persuasion.Kind.CONVINCE
+	if not Persuasion.passes(rumor_belief(), mind.npc_id, kind, ctx):
 		rel.adjust(0.0, -1.0)
 		return say_or(&"non_ci_credo", ctx, rng, "Mah. Non ci credo.", {"persona": name})
 	mind.memory.add(heard)
@@ -807,6 +807,12 @@ func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> Str
 		Bonds.on_heard(mind, heard, ctx.ages, rng)
 		return say_or(&"voce_piaccio", ctx, rng, "A me? Ma cosa dice... {persona}?", {"persona": name})
 	return say_or(&"voce_nuova", ctx, rng, "Davvero? Questa non la sapevo.", {"persona": name})
+
+
+## Quanto è disposto a credere a una voce raccontata dal giocatore (0..1): la fiducia
+## in lui e il carattere. È il numero a destra della riga (Persuasion).
+func rumor_belief() -> float:
+	return clampf(0.3 + mind.trust_for(AgentState.PLAYER_ID) / 100.0 + mind.personality.trust / 200.0 + mind.personality.curiosity / 400.0 - CharacterTraits.doubt(mind.personality), 0.1, 0.95)
 
 
 ## Restituisce e svuota i fatti da mandare a RumorBus.report().

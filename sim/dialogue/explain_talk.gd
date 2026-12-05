@@ -181,7 +181,7 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 				return s.say_or(&"spiega_bugia", ctx, rng, LINES[&"spiega_bugia"], values)
 			m.apologized = true
 			# la sua parola contro quella di chi gliel'ha raccontato
-			if 0.5 + mind.trust_for(who) / 150.0 - mind.trust_for(m.heard_from) / 200.0 + (rng.randf() - 0.5) * 0.2 >= 0.5:
+			if Persuasion.passes(Persuasion.deny_chance(mind, m), mind.npc_id, Persuasion.Kind.DECEIVE if m.is_true else Persuasion.Kind.CONVINCE, ctx):
 				m.reliability *= 0.4
 				Hostility.clear(rel)
 				mind.memory.version += 1

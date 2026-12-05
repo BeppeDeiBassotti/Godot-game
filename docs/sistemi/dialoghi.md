@@ -65,6 +65,19 @@ Dove: scheda 11 sezione 2h.
 
 Atti `PhraseActs.SWEAR` e `FLIRT`. Una parolaccia va a `CrudeTalk.swear()` (`sim/dialogue/crude_talk.gd`; il gusto è `CharacterTraits.swearing_taste()`: un tratto che lo cambia è una riga in `SWEARING`), un insulto con una parola di `CrudeTalk.VULGAR` a `heavy_insult()` (ricordo `cursed_at`, chiude il discorso; l'insulto leggero resta la riga dei menu). Fare il filo va a `FlirtTalk.flirt()` (`sim/dialogue/flirt_talk.gd`), che non ha regole sue sull'amore: chiede a `Bonds` (intesa `chemistry()`, `after_flirt()` una volta al giorno, `partner_of()`), al carattere (`CharacterTraits.is_shy()`) e lascia il ricordo `flirted_with`. Da `Bonds.CRUSH` nasce `Intention.COURT` anche verso il giocatore: `IntentTalk` la tratta come un invito (`INVITES`, situazione `intento_corte`, `DialogueSession.invite_kind`), un no passa da `Bonds.turned_down()` e la serata da `Bonds.after_evening_with()`. Niente coppia con il giocatore, per ora. Situazioni facoltative `parolaccia_*`, `insulto_pesante_*`, `flirt_*` con ripiego nei loro `LINES`.
 
+## La percentuale di riuscita
+
+Quando il giocatore prova a **ingannare, intimidire o convincere**, a destra della riga compare una percentuale (`Persuasion`, `sim/dialogue/persuasion.gd`; scheda 18, sezione 6). Regole:
+
+- **Il numero mostrato è il numero usato.** `Persuasion.annotate(righe, sessione, ctx)` scrive `DialogueOption.chance` (5–95, di cinque in cinque; −1 = non è una prova), `chance_kind` e `chance_why` (al massimo tre motivi a parole); la finestra (`ui/dialogue_box.gd`) lo disegna a destra con il colore della fascia (sotto 35, tra 35 e 65, da 65 in su) e, passando sulla riga, mostra in alto a destra nella finestra i motivi ("Intimidire: 60% · Hai un'arma in mano · Non è un attaccabrighe").
+- **Niente dadi.** Ogni abitante ha una **soglia del giorno** per ogni tipo di prova (`Persuasion.threshold()`: dipende dal seme della partita, che si salva, da chi è, dal tipo e dal giorno). Il tentativo riesce se la probabilità supera la soglia (`Persuasion.passes()`). Riprovare o ricaricare non cambia l'esito: cambia se cambiano i fatti (stima, fiducia, arma in mano) o il giorno. Le soglie di oggi si leggono in F3.
+- **Le formule restano dove sono**: `PressTalk.calm_chance()` (calmare), `Persuasion.threat_chance()` dal fegato di `Assault.courage()` (minacciare: se riesce scappa, se no chi ha fegato sfida e gli altri cacciano), `Challenge.credibility()` (una storia su una cosa d'altri), `DialogueSession.rumor_belief()` (una voce raccontata o inventata), `Persuasion.deny_chance()` (negare una cosa che gli hanno raccontato).
+- **Il numero è la stima del giocatore**: non conta quello che lui non può sapere (l'abitante l'ha visto rubare, ha già sentito un'altra versione). In quei casi il tentativo fallisce lo stesso e l'abitante dice perché (`ClaimJudge`).
+- Tra abitanti (la sfida per le cose d'altri) resta il tiro con `rng`: la soglia vale solo per il giocatore.
+- Una riga nuova che è una prova: un ramo in `Persuasion.annotate()` e `Persuasion.passes()` al posto di `rng.randf()` dove si decide.
+
+Non hanno ancora il numero le righe con esito già certo (scuse, "posso entrare?", favori): domanda aperta nella scheda 18.
+
 ## Conoscere gli abitanti
 
 Dove: `sim/dialogue/acquaintance.gd`, `Acquaintance`, scheda 11 sezione 2i.
