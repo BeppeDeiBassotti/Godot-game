@@ -127,6 +127,9 @@ func show_item(def: ItemDefinition, item: ItemInstance = null, viewer_id: String
 	_pivot.add_child(node)
 	_frame(node)
 	_title.text = def.display_name
+	# guardare un oggetto da vicino (leggere una lettera) è trovarlo: può essere un indizio
+	if viewer_id == AgentState.PLAYER_ID:
+		WorldState.player_knowledge.found_item(def.id, GameClock.time.total_hours)
 	if item != null:
 		var lines := InventoryItemView.tooltip(item).split("\n", true, 2)
 		_meta.text = lines[1] if lines.size() > 1 else ""

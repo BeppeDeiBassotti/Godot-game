@@ -21,7 +21,23 @@ I quindici segreti di oggi sono **bozze** (`Secret.draft`): titolo, storia e gli
 - sotto 30: niente; da 30: **sospetto**; da 70, o con una confessione: **lo so**;
 - **ho la prova**: lo sa e ha un indizio `proof`; se la prova è un oggetto vale solo finché ce l'ha addosso.
 
-Per ora gli indizi arrivano da due strade che c'erano già: una risposta del padrone a un argomento con `secret_id` (`SecretRules.told()`: la mezza verità è un sospetto, la verità vale come saperlo) e un oggetto-indizio mostrato al padrone (`ShowItem`). Le altre strade (oggetti trovati e letti, posti, origliare, pedinare) sono i passi S3 e S4.
+## Da dove arrivano gli indizi
+
+Nessuna porta nuova: `ClueBook` (`sim/secrets/clue_book.gd`) confronta con gli indizi gli eventi che `PlayerKnowledge` riceve già.
+
+| Strada | Evento | Indizio |
+| --- | --- | --- |
+| Oggetti | `found_item()`: raccolto, oppure guardato nella vista 3D (leggere una lettera è trovarla, anche senza prenderla) | `ITEM` con `ref` = id dell'oggetto |
+| Posti | `see()`: una postazione a due passi (`thing_id`), o un `ClueSpot` (`world/indizio.gd`, un `Marker3D` nel gruppo `indizi` con il suo `thing`) | `PLACE` con `ref` = la cosa, solo nella sua fascia oraria |
+| Voci | `hear()`: una voce raccontata o origliata che è il fatto di un segreto | l'indizio generico "sentito dire" (forza 30) |
+| Il padrone | una risposta a un argomento con `secret_id` (`SecretRules.told()`: la mezza verità è un sospetto, la verità vale come saperlo); un oggetto-indizio mostrato a lui (`ShowItem`) | `TOLD`, oppure "accennato" / "confessato" |
+| Gli altri | "Chiedi di…" → "In che rapporti siete?": chi sa un segreto di quella persona può lasciarsi scappare la versione annacquata (`SecretSlip`) | `TESTIMONY` con `ref` = chi parla, o "sentito dire" |
+
+`SecretSlip.would_talk()`: niente dadi. Chi non c'entra ne parla a chi stima almeno un po'; chi custodisce il segreto o vuole bene al padrone lo copre, a meno di stimare molto il giocatore o di aver bevuto (`SubstanceRules.loose_tongue`); i pettegoli parlano prima, i taciturni dopo. Chi c'è dentro non parla mai.
+
+Ogni indizio nuovo finisce in `PlayerKnowledge.fresh_clues`; il giocatore (`player.gd`) ne fa un avviso a schermo ("Indizio: …"). Il taccuino ha la pagina **Segreti** (`Notebook.secrets()`): titolo vago finché è un sospetto, grado a parole, gli indizi con la loro riga dal più recente, le prove segnate.
+
+Vedere il padrone fare una cosa e pedinarlo (`WITNESSED`), e le chiacchiere riservate da origliare (`OVERHEARD`), sono il passo S4.
 
 ## Quanto è uscito
 
@@ -35,4 +51,4 @@ Chi ha un segreto, o ne custodisce uno, **non lo racconta** chiacchierando (`Sec
 
 Sezione `segreti` (ordine 57): `SecretBook` con i patti (silenzio, ricatto: S5) e le conseguenze già scattate (S6). `SaveRegistry.FORMAT` è 2: il vecchio campo `secrets` delle menti si butta. In F3, nella scheda dell'abitante più vicino: ogni segreto con quanto ne sai e quanto è uscito.
 
-In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`.
+In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`, `test_clues.gd`.

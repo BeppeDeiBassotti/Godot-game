@@ -8,12 +8,13 @@ extends CanvasLayer
 ## e una riga in _fill().
 
 const LOCK_SOURCE := &"taccuino"
-const PAGES := ["Voci", "Persone", "Indizi", "In sospeso", "Bugie"]
+const PAGES := ["Voci", "Persone", "Indizi", "Segreti", "In sospeso", "Bugie"]
 ## Quando una pagina è vuota.
 const EMPTY := [
 	"Nessuna voce, per ora. Parla con la gente, o tendi l'orecchio quando chiacchierano tra loro.",
 	"Non sai ancora niente di nessuno.",
 	"Niente da annotare. Fai domande, raccogli oggetti, mostrali a chi li riconosce.",
+	"Nessun segreto, per ora. Guarda in giro, leggi quello che trovi, ascolta.",
 	"Nessuna promessa, nessun invito, nessun favore in sospeso.",
 	"Nessuno ti ha ancora preso in castagna. O non te ne sei accorto.",
 ]
@@ -90,8 +91,9 @@ func _refresh() -> void:
 		_fill_rumors(_pages[0], Notebook.rumors(knowledge, names), now),
 		_fill_people(_pages[1], Notebook.people(knowledge, names, titles)),
 		_fill_clues(_pages[2], Notebook.clues(knowledge, names, titles), now),
-		_fill_pending(_pages[3], Notebook.pending(WorldState.minds.values(), GameClock.time.day(), now, names), GameClock.time.day()),
-		_fill_lies(_pages[4], Notebook.contradictions(knowledge, books, names, titles)),
+		_fill_secrets(_pages[3], Notebook.secrets(knowledge, SecretCatalog.shared(), names, SecretRules.carried_ids(WorldState.agents.get(AgentState.PLAYER_ID))), now),
+		_fill_pending(_pages[4], Notebook.pending(WorldState.minds.values(), GameClock.time.day(), now, names), GameClock.time.day()),
+		_fill_lies(_pages[5], Notebook.contradictions(knowledge, books, names, titles)),
 	]
 	for i in PAGES.size():
 		if int(counts[i]) == 0:
@@ -150,6 +152,18 @@ func _fill_clues(page: VBoxContainer, rows: Array[Dictionary], now: float) -> in
 		var from := String(r["from"])
 		var meta := ("da %s · " % from if from != "" else "l'hai scoperto da te · ") + Notebook.when(float(r["hour"]), now)
 		_entry(page, String(r["title"]), meta, UiStyle.TEXT)
+	return rows.size()
+
+
+## Ogni segreto con il suo grado, e sotto gli indizi che hai.
+func _fill_secrets(page: VBoxContainer, rows: Array[Dictionary], now: float) -> int:
+	_clear(page)
+	for r in rows:
+		var level: int = r["level"]
+		var color := UiStyle.HIGHLIGHT if level >= SecretRules.Level.PROOF else (UiStyle.TEXT if level >= SecretRules.Level.KNOWS else UiStyle.TEXT_DIM)
+		_entry(page, String(r["title"]), "%s · %s" % [String(r["level_name"]), Notebook.when(float(r["hour"]), now)], color)
+		for c: Dictionary in r["clues"]:
+			page.add_child(_dim("    %s%s  (%s, %s)" % ["Prova: " if bool(c["proof"]) else "", String(c["note"]), String(c["kind"]), Notebook.when(float(c["hour"]), now)]))
 	return rows.size()
 
 

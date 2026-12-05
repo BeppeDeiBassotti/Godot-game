@@ -35,6 +35,15 @@ const SEEN_RADIUS := 3.0
 ## Gli indizi dei segreti che ha trovato (scheda 18): id dell'indizio -> {"hour", "how"}.
 ## Cosa ne viene fuori (sospetto, lo so, prova) lo dice SecretRules.level().
 var clues: Dictionary = {}
+## Gli indizi appena trovati, per l'avviso a schermo: chi li mostra svuota l'elenco.
+## Non si salva.
+var fresh_clues: Array[StringName] = []
+## Il catalogo con cui confrontare quello che succede (null = quello del gioco).
+var catalog: SecretCatalog
+
+
+func secrets_catalog() -> SecretCatalog:
+	return catalog if catalog != null else SecretCatalog.shared()
 
 
 ## Ha trovato un indizio. Restituisce true se è nuovo.
@@ -42,6 +51,7 @@ func find_clue(clue_id: StringName, hour: float, how: String = "") -> bool:
 	if clues.has(clue_id):
 		return false
 	clues[clue_id] = {"hour": hour, "how": how}
+	fresh_clues.append(clue_id)
 	return true
 
 
@@ -56,6 +66,8 @@ static func thing_id(kind: StringName, place: StringName) -> StringName:
 
 ## Ha guardato da vicino una cosa. Restituisce true se è la prima volta.
 func see(thing: StringName, hour: float) -> bool:
+	# un indizio può valere solo a certe ore: si guarda ogni volta, non solo la prima
+	ClueBook.seen(secrets_catalog(), self, thing, hour)
 	if looked_at.has(thing):
 		return false
 	looked_at[thing] = hour
@@ -97,11 +109,13 @@ func learn(fact_id: StringName, from: StringName, hour: float) -> bool:
 
 ## Il giocatore trova o raccoglie un oggetto: impara "oggetto_<id>".
 func found_item(item_id: StringName, hour: float) -> bool:
+	ClueBook.item(secrets_catalog(), self, item_id, hour)
 	return learn(StringName("oggetto_%s" % item_id), AgentState.PLAYER_ID, hour)
 
 
 func hear(m: Memory) -> void:
 	rumors.add(m)
+	ClueBook.heard(secrets_catalog(), self, m)
 	# una voce fa anche i nomi: di chi parla, adesso il giocatore ha sentito parlare
 	for id: StringName in [m.subject, m.object]:
 		if id == m.object and PlayerNames.NAME_VERBS.has(m.verb):
