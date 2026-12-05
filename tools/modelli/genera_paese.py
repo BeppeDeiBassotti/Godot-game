@@ -177,8 +177,8 @@ class Scene:
 	def node(self, text: str) -> None:
 		self.nodes.append(text.strip("\n") + "\n")
 
-	def instance(self, name: str, parent: str, path: str, transform: str) -> None:
-		self.node(f'[node name="{name}" parent="{parent}" instance=ExtResource("{self.res(path)}")]\ntransform = {transform}')
+	def instance(self, name: str, parent: str, path: str, transform: str, extra: str = "") -> None:
+		self.node(f'[node name="{name}" parent="{parent}" instance=ExtResource("{self.res(path)}")]\ntransform = {transform}' + (f"\n{extra}" if extra else ""))
 
 	def label(self, name: str, parent: str, transform: str, text: str, size: int = 64, pixel: float = 0.004, color: str = "Color(0.1, 0.1, 0.12, 1)", one_side: bool = False) -> None:
 		"""Una scritta 3D. `one_side` = si legge solo da davanti (i cartelli: da dietro niente scritta a specchio)."""
@@ -639,6 +639,13 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			)
 
 
+def muri(house) -> str:
+	"""La pianta dei muri (larghezza, profondità), centrata sull'origine dell'edificio:
+	"in casa" vale solo lì dentro (world/navigazione.gd → BuildingZones), non nell'orto,
+	sotto la legnaia o sulla scala fuori che stanno nello stesso modello."""
+	return f"metadata/muri = Vector2({house.st.width:.3f}, {house.st.depth:.3f})"
+
+
 def main() -> None:
 	sc = Scene()
 	sc.subs.append('[sub_resource type="BoxShape3D" id="forma_fontana_bere"]\nsize = Vector3(3.5, 1.0, 3.5)\n')
@@ -659,11 +666,11 @@ def main() -> None:
 		x, z = polar(r, deg)
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
-		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th))
+		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
 	bx, bz, b_th = BAITA
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
 	where["baita_margaro"] = (bx, bz, b_th, houses["baita_margaro"].punti)
-	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th))
+	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th), muri(houses["baita_margaro"]))
 
 	def world(name: str, local: tuple[float, float, float]) -> tuple[float, float, float]:
 		x, z, th, _p = where[name]
@@ -715,6 +722,16 @@ def main() -> None:
 	# l'albero gigante: un abete bianco molto più alto di tutti gli altri, ben visibile dalla piazza
 	x, z = polar(38, 55)
 	put("abete_medio", "AlberoGigante", x, z, 0.4, 2.6)
+	# i tronchi sono solidi (la chioma no): un cilindro per albero, che scala con lui;
+	# come quelli della pineta (world/pineta.gd), e la navmesh ci gira attorno
+	sc.subs.append('[sub_resource type="CylinderShape3D" id="forma_tronco"]\nheight = 4.0\nradius = 0.3\n')
+	for name in [f"Albero{k + 1}" for k in range(6)] + ["AlberoGigante"]:
+		sc.node(f'[node name="Tronco" type="StaticBody3D" parent="{nav}/Arredo/{name}"]')
+		sc.node(
+			f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Arredo/{name}/Tronco"]\n'
+			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)\n"
+			'shape = SubResource("forma_tronco")'
+		)
 	# cartelli sulle due strade
 	# la parte bianca dentro il bordo è larga 1,4 m: la scritta resta sotto 1,25 m
 	# (pixel_size piccolo) e sta davanti alla tavola, con i pali dietro

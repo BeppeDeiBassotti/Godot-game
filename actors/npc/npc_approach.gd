@@ -28,6 +28,9 @@ var _check := CHECK_SECONDS
 ## Gli va incontro per una cosa d'altri che ha in mano: uid dell'oggetto e giorno, o -1.
 var _item_uid := -1
 var _day := 0
+## Gli va incontro perché l'ha trovato fermo nel suo orto o cortile (YardRules: "cosa
+## ci fai lì?"): niente intenzione da chiudere, solo il dialogo da aprire.
+var _yard := false
 
 
 func _init(npc: Npc, mind: NpcMind) -> void:
@@ -37,6 +40,20 @@ func _init(npc: Npc, mind: NpcMind) -> void:
 
 func is_active() -> bool:
 	return _player != null
+
+
+## Il giocatore è fermo nel suo orto o cortile e gli ha chiesto cosa ci fa lì: gli va
+## incontro e, se il giocatore si ferma, apre il dialogo con le solite righe.
+func call_over(player: Character) -> void:
+	if is_active() or player == null or _mind.is_asleep():
+		return
+	_player = player
+	_yard = true
+	_item_uid = -1
+	_left = PATIENCE
+	_still = 0.0
+	if _npc.spot != null:
+		_npc.spot.release()
 
 
 ## Da chiamare nel _think del corpo: true finché se ne occupa (il resto aspetta).
@@ -63,7 +80,7 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 		_npc.say_line(IntentTalk.call_line(_mind, _npc.dialogue_books(), WorldState.make_context(), WorldState.rng))
 	_left -= delta
 	# se nel frattempo gliel'ha già detto (il giocatore gli ha parlato per primo), basta così
-	var said := _mind.intentions.toward(AgentState.PLAYER_ID) == null if _item_uid < 0 else int(_mind.challenged.get(_item_uid, 0)) == _day
+	var said := false if _yard else (_mind.intentions.toward(AgentState.PLAYER_ID) == null if _item_uid < 0 else int(_mind.challenged.get(_item_uid, 0)) == _day)
 	if not is_instance_valid(_player) or _left <= 0.0 or said:
 		_stop()
 		return false
@@ -86,5 +103,7 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 
 
 func _stop() -> void:
-	IntentTalk.approach_ended(_mind, GameClock.time.total_hours)
+	if not _yard:
+		IntentTalk.approach_ended(_mind, GameClock.time.total_hours)
+	_yard = false
 	_player = null

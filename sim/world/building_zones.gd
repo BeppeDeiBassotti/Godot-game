@@ -22,9 +22,13 @@ var spots: Array[Dictionary] = []
 
 
 ## Registra un edificio: `to_world` è la sua trasformazione, `model_box` la scatola del
-## modello nelle sue coordinate (tetto e gronde compresi).
-func add(id: StringName, to_world: Transform3D, model_box: AABB) -> void:
+## modello nelle sue coordinate (tetto e gronde compresi). `exact` = la scatola è già
+## la pianta dei muri (dal generatore): non si stringe.
+func add(id: StringName, to_world: Transform3D, model_box: AABB, exact := false) -> void:
 	var box := model_box
+	if exact:
+		boxes[id] = {"inverse": to_world.affine_inverse(), "box": box}
+		return
 	var cut := Vector3(minf(EAVE_MARGIN, box.size.x * 0.25), 0.0, minf(EAVE_MARGIN, box.size.z * 0.25))
 	box.position += cut
 	box.size -= cut * 2.0
