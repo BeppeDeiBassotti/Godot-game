@@ -25,6 +25,10 @@ var _born: Dictionary = {}  # Pickup -> ore di gioco in cui è nato
 var _hours_since_spawn := 0.0
 var _rng := RandomNumberGenerator.new()
 
+## Stato letto da un salvataggio per le fonti che non sono ancora nate (il bosco
+## nasce due fotogrammi dopo la scena): chiave = `save_key()`, valore = Dictionary.
+static var pending: Dictionary = {}
+
 
 func _ready() -> void:
 	if item_scene == null and species_pool.is_empty():
@@ -38,6 +42,50 @@ func _ready() -> void:
 	var clock := get_node_or_null(^"/root/GameClock")
 	if clock != null:
 		clock.hour_changed.connect(_on_hour_changed)
+	add_to_group(&"fonti")
+	var key := save_key()
+	if pending.has(key):
+		load_state(pending[key] as Dictionary)
+		pending.erase(key)
+
+
+## Il nome della fonte nel salvataggio: il suo percorso dentro la scena di gioco.
+func save_key() -> String:
+	var root := get_tree().current_scene
+	return String(root.get_path_to(self)) if root != null else String(get_path())
+
+
+func save_state() -> Dictionary:
+	var st := SpawnerState.new()
+	st.hours_since_spawn = _hours_since_spawn
+	for p in _spawned:
+		if is_instance_valid(p) and not p.is_queued_for_deletion() and p.get_parent() == self \
+				and p.scene_file_path != "":
+			st.add(p.scene_file_path, p.position, p.rotation.y, float(_born.get(p, NatureWorld.now())), p.freeze)
+	return st.to_dict()
+
+
+## Toglie quello che è nato da solo e rimette quello salvato.
+func load_state(d: Dictionary) -> void:
+	for p in _spawned:
+		if is_instance_valid(p):
+			p.remove_from_group(&"pickup")
+			p.queue_free()
+	_spawned.clear()
+	_born.clear()
+	var st := SpawnerState.from_dict(d, NatureWorld.now())
+	_hours_since_spawn = st.hours_since_spawn
+	for row in st.items:
+		var scene := load(String(row["scene"])) as PackedScene
+		var p := scene.instantiate() as Pickup if scene != null else null
+		if p == null:
+			continue
+		add_child(p)
+		p.position = row["pos"]
+		p.rotation.y = float(row["yaw"])
+		p.freeze = bool(row["frozen"])
+		_spawned.append(p)
+		_born[p] = float(row["born"])
 
 
 func _on_hour_changed(_day: int, _hour: int) -> void:

@@ -181,3 +181,9 @@ func test_no_spite_under_the_same_roof() -> void:
 		var held := rosa.intentions.toward(&"ernesto")
 		assert_true(held == null or held.kind != Intention.SPITE, "niente dispetti in casa (giorno %d)" % d)
 	assert_false(rosa.intentions.tempted.has(&"ernesto"))
+
+
+func test_owner_downstairs_counts_as_home() -> void:
+	assert_true(NpcTheft.owner_in_building(&"caserma", &"caserma"), "di sotto in caserma è in casa sua")
+	assert_false(NpcTheft.owner_in_building(&"caserma", &""), "fuori all'aperto non c'è")
+	assert_false(NpcTheft.owner_in_building(&"", &""), "una casa senza edificio non conta")

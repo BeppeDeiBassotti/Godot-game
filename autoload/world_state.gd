@@ -380,6 +380,8 @@ func _spite(thief: NpcMind, victim: NpcMind) -> void:
 		var other: NpcMind = minds[id]
 		if id != thief.npc_id and npc_places.get(id, &"") == home and not other.is_asleep() and not other.is_knocked_out():
 			present.append(id)
+	if _owner_at_home(victim) and not present.has(victim.npc_id):
+		present.append(victim.npc_id)  # è di sotto o in un'altra stanza: c'è
 	var stock: Array[Inventory] = []
 	for id: StringName in containers:
 		if containers[id]["owner"] == victim.npc_id:
@@ -387,6 +389,30 @@ func _spite(thief: NpcMind, victim: NpcMind) -> void:
 	var got := NpcTheft.carry_out(thief, victim, stock, present, GameClock.time.total_hours, rng)
 	if not got.is_empty():
 		report_item_taken(thief.npc_id, got["item"], home, got["seen_by"])
+
+
+## Il padrone è tra i muri di casa sua (anche a un altro piano), dalla posizione.
+func _owner_at_home(victim: NpcMind) -> bool:
+	var home: PlaceInfo = places.get(victim.home_place)
+	if home == null or not npc_positions.has(victim.npc_id):
+		return false
+	return NpcTheft.owner_in_building(buildings.building_at(home.position), buildings.building_at(npc_positions[victim.npc_id]))
+
+
+## Chi ha in agenda il dispetto e trova il padrone in casa (anche di sotto, al lavoro)
+## ci rinuncia per oggi invece di salirgli in camera: riproverà un altro giorno.
+func _check_spite_visit(mind: NpcMind) -> void:
+	var now := GameClock.time.total_hours
+	var due := mind.agenda.due(now)
+	if due.is_empty() or due.get("goal", "") == "":
+		return
+	var def: GoalDefinition = mind.goals.definitions.get(StringName(due["goal"]))
+	var goal := mind.goals.find(StringName(due["goal"]))
+	if def == null or goal == null or def.intention != Intention.SPITE:
+		return
+	var victim: NpcMind = minds.get(goal.about)
+	if victim != null and not victim.is_asleep() and _owner_at_home(victim):
+		Agenda.give_up(due, now)
 
 
 ## Un impegno preso in due (invito) si è chiuso: resta il ricordo della serata o della buca.
@@ -526,6 +552,7 @@ func _process(delta: float) -> void:
 		combat.check_corpses(minds[npc_id])
 		policing.check(minds[npc_id])
 		_check_covert_seen(minds[npc_id])
+		_check_spite_visit(minds[npc_id])
 		ordinance_watch.check(minds[npc_id])
 	combat.watch_the_fallen(delta)
 	policing.update()

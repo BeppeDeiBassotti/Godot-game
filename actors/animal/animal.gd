@@ -190,7 +190,7 @@ func _play_sound(id: StringName = &"") -> void:
 	var audio := get_node_or_null(^"/root/Audio")
 	var sound := id if id != &"" else definition.sound
 	if audio != null and sound != &"":
-		audio.play_at(sound, global_position + Vector3.UP * definition.body_size.y * 0.7)
+		audio.play_at(sound, global_position + Vector3.UP * definition.body_size.y * 0.7, 0.0, audio.DEFAULT_MAX_DISTANCE, 0.08, audio.BUS_ANIMALS)
 
 
 # --- carezze ------------------------------------------------------------------------------

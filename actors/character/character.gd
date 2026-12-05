@@ -107,6 +107,9 @@ var _long_action := false  # il gesto in corso è lungo (start_long_action), non
 var _pending_pickup: Pickup
 var _after_busy: Callable  # cosa fare quando finisce un gesto lungo (es. scasso)
 var _was_on_floor := true
+## La velocità che aveva a terra: in aria non si accelera (Maiusc premuto in volo
+## fa correre solo quando si ritocca terra), si può solo rallentare.
+var _ground_speed := 0.0
 ## Di chi è la casa in cui si trova (&"" = fuori o luogo pubblico) e se è al chiuso:
 ## si ricavano dalla posizione (R9) e servono alla percezione degli NPC.
 var current_house: StringName = &""
@@ -169,6 +172,10 @@ func _physics_process(delta: float) -> void:
 	if is_busy() or down:
 		dir = Vector3.ZERO
 	var speed := current_speed()
+	if on_floor:
+		_ground_speed = speed
+	else:
+		speed = minf(speed, _ground_speed)
 	_combat.breathe(delta, dir.length() > 0.1 and speed >= sprint_speed and on_floor)
 	var target := dir * speed
 	var accel := acceleration if dir.length() > 0.01 else braking

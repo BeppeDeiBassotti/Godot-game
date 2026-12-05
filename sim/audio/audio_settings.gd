@@ -7,12 +7,14 @@ extends RefCounted
 
 const MASTER := &"Master"
 ## Categorie con i bus corrispondenti: id, nome a schermo, volume di partenza.
-## Le campane partono più basse delle altre: si sentono in tutta la valle.
+## Le campane partono più basse delle altre: si sentono in tutta la valle. Gli animali
+## (versi delle bestie e cinguettii) partono bassi: ripetuti, a lungo stancano.
 const CATEGORIES := [
 	{"id": &"Generale", "label": "Generale", "default": 1.0},
 	{"id": &"Ambiente", "label": "Ambiente", "default": 1.0},
 	{"id": &"Effetti", "label": "Effetti", "default": 1.0},
 	{"id": &"Campane", "label": "Campane", "default": 0.5},
+	{"id": &"Animali", "label": "Animali", "default": 0.35},
 	{"id": &"Voci", "label": "Voci (borbottio)", "default": 0.6},
 ]
 ## Il bus generale è il Master di Godot.

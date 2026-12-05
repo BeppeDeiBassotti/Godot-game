@@ -578,8 +578,19 @@ transform = Transform3D(-0.2250, 0, 0.9744, 0, 1.0000, 0, -0.9744, 0, -0.2250, -
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("29_bacheca_ordinanze")
+kind = &"ordinanze"
 
 [node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/BachecaOrdinanze/Leggere"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("forma_bacheca")
+
+[node name="Leggere" type="StaticBody3D" parent="Navigazione/Arredo/Bacheca"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("29_bacheca_ordinanze")
+kind = &"paese"
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/Bacheca/Leggere"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 shape = SubResource("forma_bacheca")
 

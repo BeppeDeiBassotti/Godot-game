@@ -9,7 +9,18 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Mondo
-- **Sul campanile con la corda**: l'ambulatorio è stato spostato più in là perché copriva la corda della campana. Ora ti aggrappi alla corda con E, sali con W e scendi con S (Spazio per lasciare la presa); in cima entri nella cella, che ha le aperture un po' più larghe, e con E suoni la campana a martello. La sente tutta la valle: tutti si allarmano, chi dorme si sveglia, gli adulti lasciano quello che fanno e corrono in piazza a vedere. Chi ti ha visto lassù se lo ricorda e lo racconta (è una bravata), gli altri sanno che "qualcuno" ha suonato. Per scendere, E sulla corda dalla cella.
+- **Sul campanile con la corda**: l'ambulatorio è stato spostato più in là perché copriva la corda della campana. Ora ti aggrappi alla corda con E, sali con W e scendi con S (Spazio per lasciare la presa); in cima entri nella cella, che ha le aperture un po' più larghe, e con E suoni la campana a martello. La sente tutta la valle: tutti si allarmano, chi dorme si sveglia, gli adulti lasciano quello che fanno e corrono in piazza a vedere. Chi ti ha visto lassù se lo ricorda e lo racconta (è una bravata), gli altri sanno che "qualcuno" ha suonato. Per scendere, E sulla corda dalla cella (PR #186).
+
+### Correzioni e comodità
+- **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
+- **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).
+- **Lo scatto parte da terra**: premere Maiusc in aria dopo un salto non ti fa più accelerare; si corre quando si ritocca terra (PR #181).
+- **"Offri…" più in basso**: dopo aver comprato qualcosa la riga per offrirlo non è più la prima del dialogo, sta vicino al commercio (PR #181).
+- **Animali più bassi e con il loro cursore**: versi delle bestie e cinguettii hanno il volume "Animali" nel pannello audio, e partono più bassi (PR #181).
+- **"Il paese adesso" nel Tab**: il riquadro che stava sempre in alto a sinistra ora è una colonna della finestra del Tab, più chiara: data, polso del paese e, per ogni abitante, cosa fa e dove, l'umore e cosa pensa di te, a parole e in numero. La vista piccola resta con F3 (PR #181).
+- **Menu di pausa più ordinato**: "Creatura horror" e "Voci che si deformano" stanno nel sottomenu **Gameplay**; il blocco per far passare il tempo ha un riquadro e un titolo suoi (PR #181).
+- **Le bacheche si leggono**: con E si apre una finestra. Quella della piazza ha gli appuntamenti della settimana (messe, scuola, corriera, carte del giovedì), chi cerca qualcosa (un lavoretto: "Ernesto cerca legna") e gli avvisi; quella del municipio le ordinanze in vigore e gli orari degli uffici (PR #181).
+- **Nomi sopra le teste più leggibili**: da lontano la scritta è un po' più grande, da vicino un pelo più piccola (PR #181).
 
 ### Abitanti
 - **Bill, il quindicesimo abitante** (PR #168): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
@@ -28,6 +39,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Le voci si deformano davvero** (S7 della scheda 18): chi racconta una cosa sentita dire può sbagliare il posto; chi vuole coprire un amico e ha poca morale dà la colpa a uno che non sopporta, e l'innocente se la prende con chi ha messo in giro la storia. Può toccare anche a te. Con "È vero che…?" chi c'era rimette a posto il luogo o ti dice chi è stato davvero, e il taccuino segna quando della stessa storia girano versioni diverse (PR #166).
 
 ### Modelli e asset
+- **Luce del giorno più calda e meno blu**: il sole d'autunno è più forte e caldo, le ombre restano fredde ma non tingono più tutto di azzurro. Pelle, intonaci, legno e foglie hanno di nuovo il loro colore e il lastricato della piazza non è più bianco abbagliante. Colori più pieni (tonemap AgX). La notte resta blu con le finestre gialle, e i lampioni illuminano un po' più di prima (PR #180).
 - **Abitanti rifatti da zero**: niente più omini di scatole. Corpo a facce piene con spalle, petto e vita, braccia e gambe che si assottigliano, mani con il pollice, scarpe con tacco e punta, maniche lunghe col polsino e cintura; testa con mascella, naso, orecchie e capelli a calotta, un po' più grande del vero (stile caricaturale). Cappelli, gonne, tonaca, camice, grembiuli, sciarpe, fascia del sindaco e barbe rifatti con la stessa forma; Gigi, il sindaco e l'appuntato hanno la pancia. Tutte le animazioni restano. Costo: circa +2% di triangoli sulla piazza, stesse chiamate di disegno (PR #176).
 - **Le mani si vedono quando impugni qualcosa**: in prima persona, con un attrezzo, un'arma o un frutto in mano, compaiono mano e un breve avambraccio color pelle, che reggono l'oggetto dal manico, dall'impugnatura o da sotto, e lo seguono nei fendenti e nel rinculo. Prima si vedeva solo l'oggetto fluttuante. Foto con `tools/foto/mani.tscn`.
 - **Arredo all'aperto più curato**: la panchina ha schienale inclinato, braccioli e piedritti con cappello; il lampione ha lo zoccolo, l'anello sul fusto, la mensola e la lanterna a vetri con il cappello; il carretto ha le ruote a raggi col cerchione di ferro e il mozzo; la botte ha il ventre più tondo e quattro cerchi. Foto con `tools/foto/arredo.tscn`.
@@ -36,6 +48,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
 
 ### Mondo
+- **Funghi, fiori e frutti raccolti restano raccolti dopo il salvataggio**: ogni fonte che si riforma (bosco, legna) salva cosa le è rimasto attorno, l'età di ogni pezzo (per il marciume) e da quante ore aspetta di farne ricomparire uno. Nuova sezione `fonti` del salvataggio (nessun cambio di formato: un salvataggio vecchio si carica come prima).
 - **Il Lungo è spento di base** (PR #179): per vederlo bisogna accenderlo dal menu di pausa (Esc, "Creatura horror: spenta" → "accesa"). Chi l'aveva già acceso o spento con il pulsante tiene la sua scelta.
 - **Il Lungo si può spegnere** (PR #174): nel menu di pausa (Esc) c'è il pulsante "Creatura horror: accesa/spenta", per chi non ama l'horror. Spento, la creatura non esce più, niente inquietudine né voci nel bosco, e in paese nessuno ne parla. La scelta resta per tutte le partite.
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
@@ -66,6 +79,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Un morto in paese**: chi trova un corpo si spaventa e corre ad avvertire l'autorità (per ora il sindaco Aldo, poi l'appuntato), facendo il nome se ha visto chi è stato. Chi sa che è già stato detto non ci va (PR #155).
 
 ### Strumenti
+- **Voci divise per abitante**: `tools/build_voices.gd` (300 KB) diventa un lanciatore; la voce di ognuno sta in `tools/voci/<abitante>.gd` con gli aiutanti in `tools/voci/_base.gd`. Le voci generate sono identiche a prima (diff vuoto).
 - **Due prove nuove sulla scena vera**: `tests/soak/case_dalla_posizione.gd` (attorno a ogni edificio non si è in casa di nessuno) e `tests/soak/reazioni_umane.gd` (orto di Ernesto, sedia di Don Livio, Ernesto che avvisa Giulia). `run_tests.gd -- solo=nome` lancia un solo file di test. In F3 si legge cosa sei per ogni abitante (PR #155).
 
 ### Dialoghi
