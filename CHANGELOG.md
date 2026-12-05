@@ -27,6 +27,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
 
 ### Mondo
+- **Il Lungo si può spegnere** (PR #174): nel menu di pausa (Esc) c'è il pulsante "Creatura horror: accesa/spenta", per chi non ama l'horror. Spento, la creatura non esce più, niente inquietudine né voci nel bosco, e in paese nessuno ne parla. La scelta resta per tutte le partite.
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
 
 ### Legge e ordinanze

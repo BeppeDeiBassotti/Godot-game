@@ -155,3 +155,15 @@ func test_evening_warning_once() -> void:
 	assert_true(m.told_player.has(WorldTalk.LUNGO_WARN_KEY), s.npc_line)
 	ctx.day += 3
 	assert_false(_situations(m, ctx).has(&"mondo_lungo_avviso"), "una volta sola")
+
+
+func test_switched_off_nobody_talks_about_it() -> void:
+	# spento dal menu di pausa: WorldState passa al contesto stalker = null
+	var setup := _setup(19.0, "rosa")
+	var m: NpcMind = setup[0]
+	var ctx: WorldContext = setup[1]
+	StalkerRules.on_seen(ctx.stalker, ctx.total_hours() - 2.0)
+	ctx.stalker = null
+	var said := _situations(m, ctx)
+	assert_false(said.has(&"mondo_lungo_visto"))
+	assert_false(said.has(&"mondo_lungo_avviso"))

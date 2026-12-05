@@ -61,5 +61,7 @@ Dove: richiesta dell'utente del 02/12/2026 ("una creatura horror che ti segue da
 
 **In paese** (`WorldTalk._woods()`): chi ti parla entro `LUNGO_SEEN_HOURS` ore da quando l'hai visto te lo legge in faccia (`mondo_lungo_visto`); la sera (`LUNGO_WARN_FROM`–`LUNGO_WARN_TO`) ognuno ti avverte una volta sola di non andare per boschi col buio (`mondo_lungo_avviso`, chiave `lungo_avviso` in `told_player`), prima di tutto se ti ha già seguito; chi è riservato (Ottavio) lo dice solo a chi è già stato seguito. Le cinque voci hanno le loro battute in `tools/build_voices.gd`. Il legame con gli zombie è nella storia che raccontano: "quelli su al bosco vecchio, prima di diventare così, li ha chiamati lui". In F3: inquietudine, avvistamenti, notti e se ti sta seguendo adesso.
 
+**Si può spegnere** (richiesta dell'utente del 05/12/2026, per chi non ama l'horror): nel menu di pausa (Esc) il pulsante "Creatura horror: accesa/spenta". È una preferenza di chi gioca, non della partita: sta in `user://impostazioni_gioco.cfg` (sezione `gioco`, chiave `lungo`), letta da `WorldState` all'avvio, e vale per tutte le partite. Spento (`WorldState.stalker_enabled = false`): il corpo non esce e sparisce se era fuori, l'inquietudine torna a zero, niente voci né strilli, F3 dice "spento", e `WorldState.make_context()` passa `ctx.stalker = null`, così in paese nessuno ne parla.
+
 Foto per controllarlo: `tools/foto/foto_lungo.gd` (autoload per una volta con `override.cfg`, sotto `xvfb-run`). Test: `tests/unit/test_stalker.gd`.
 

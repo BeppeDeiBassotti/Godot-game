@@ -114,6 +114,10 @@ var fixtures := FixtureStates.new()
 var player_knowledge := PlayerKnowledge.new()
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
+## Il Lungo si può spegnere dal menu di pausa (per chi non ama l'horror). È una
+## preferenza di chi gioca, non della partita: sta in GAME_SETTINGS_PATH, non nel salvataggio.
+var stalker_enabled := true
+const GAME_SETTINGS_PATH := "user://impostazioni_gioco.cfg"
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
 
@@ -129,6 +133,9 @@ func _ready() -> void:
 		if path.ends_with(".tres"):
 			locks.register(load(path) as LockDefinition)
 	ordinance_watch.post_all()
+	var cfg := ConfigFile.new()
+	if cfg.load(GAME_SETTINGS_PATH) == OK:
+		stalker_enabled = bool(cfg.get_value("gioco", "lungo", true))
 
 
 ## Dopo un caricamento: dimentica i conti del momento (tick, porte già allineate,
@@ -473,7 +480,7 @@ func make_context() -> WorldContext:
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.ages = ages()
 	ctx.agents = agents
-	ctx.stalker = stalker
+	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
@@ -764,6 +771,15 @@ func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc
 ## porta unica dell'inquietudine del Lungo (StalkerRules.tick).
 func stalker_tick(hours: float, haunting: bool) -> void:
 	StalkerRules.tick(stalker, hours, haunting, GameClock.time.total_hours)
+
+
+## Accende o spegne il Lungo e lo ricorda per le prossime partite.
+func set_stalker_enabled(on: bool) -> void:
+	stalker_enabled = on
+	var cfg := ConfigFile.new()
+	cfg.load(GAME_SETTINGS_PATH)
+	cfg.set_value("gioco", "lungo", on)
+	cfg.save(GAME_SETTINGS_PATH)
 
 
 ## Il giocatore ha visto il Lungo (l'ha guardato abbastanza): StalkerRules.on_seen.
