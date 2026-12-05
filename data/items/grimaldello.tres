@@ -8,5 +8,6 @@ id = &"grimaldello"
 display_name = "Grimaldello"
 description = "Due ferretti piegati legati con lo spago. Tenuto in mano, col tasto F si prova ad aprire una serratura senza chiave. Fa poco rumore, ma a volte si spezza."
 weight = 0.1
+volume = 0.07
 scene_path = "res://world/items/grimaldello.tscn"
 tags = Array[StringName]([&"attrezzo", &"scasso"])

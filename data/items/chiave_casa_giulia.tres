@@ -8,6 +8,7 @@ id = &"chiave_casa_giulia"
 display_name = "Chiave di casa Giulia"
 description = "Una chiave moderna, a doppia mappa: in paese nessuno ha una serratura così."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"casa_giulia"

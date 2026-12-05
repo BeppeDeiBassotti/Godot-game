@@ -245,7 +245,7 @@ static func _give(step: GoalStep, inventory: Inventory, items: ItemRegistry, now
 	if step.gives_item == null or inventory == null or items == null:
 		return
 	for i in step.gives_count:
-		if inventory.free_slots() <= 0 or inventory.total_weight() + step.gives_item.weight > inventory.max_weight:
+		if not inventory.has_room_for(step.gives_item, inventory.owner_id):
 			return  # non ci sta: non nasce nemmeno (niente oggetti orfani nel registro)
 		Inventory.transfer(items.create(step.gives_item, inventory.owner_id), null, inventory, inventory.owner_id, now)
 

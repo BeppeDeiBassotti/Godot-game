@@ -8,5 +8,6 @@ id = &"secchio"
 display_name = "Secchio"
 description = "Un secchio di latta."
 weight = 1.0
+volume = 25.8
 scene_path = "res://assets/oggetti/secchio.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])

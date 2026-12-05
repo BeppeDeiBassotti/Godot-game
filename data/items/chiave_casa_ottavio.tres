@@ -8,6 +8,7 @@ id = &"chiave_casa_ottavio"
 display_name = "Chiave di casa Ottavio"
 description = "Una chiave che sembra non usata da anni: Ottavio non chiude mai."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"casa_ottavio"

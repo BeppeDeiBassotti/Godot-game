@@ -36,6 +36,8 @@ var container_money: Button
 var status: Label
 var menu: PopupMenu
 var inspector: ItemInspector
+## "Il paese adesso", la prima colonna (ui/village_panel.gd).
+var village: VillagePanel
 
 
 ## Lo sfondo che accetta un oggetto trascinato fuori dalle finestre (= posalo a terra).
@@ -70,6 +72,8 @@ func _init() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 14)
 	outer.add_child(cols)
+	village = VillagePanel.new()  # a sinistra; con un contenitore aperto lascia il posto
+	cols.add_child(village)
 	cols.add_child(_build_body())
 	cols.add_child(_build_bag())
 	cols.add_child(_build_container())

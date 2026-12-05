@@ -73,7 +73,7 @@ Riferimenti fotografici per il futuro rifacimento della mappa: `/mnt/project-fil
 
 ## 4. Personaggi e famiglie
 
-Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/build_voices.gd`, argomenti in `tools/argomenti/<id>.gd` (generati in `data/dialogue/argomenti/<id>.tres` da `tools/build_topics.gd`).
+Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/voci/<id>.gd` (generate in `data/dialogue/voci/<id>.tres` da `tools/build_voices.gd`), argomenti in `tools/argomenti/<id>.gd` (generati in `data/dialogue/argomenti/<id>.tres` da `tools/build_topics.gd`).
 
 ### Famiglia Bonfanti (casa di Ernesto)
 - **Ernesto Bonfanti**, 74, ex minatore. Burbero, leale, orgoglioso, riservato, **geloso**. Barbone bianco. Orto, intaglio sul ceppo, legna, osteria la sera. Grappa clandestina nel baule (il martedì e il sabato sera se ne beve una, ogni tanto esagera). Parla "Cerea", "neh", "boja"; dà del Lei, poi del tu da intesa 60. Ha un maiale da tartufi.
@@ -116,7 +116,7 @@ Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figl
 
 ## 5. Comandi del giocatore
 
-WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** chiavi, scasso, forzare. **B** bussare. **U** fare pipì all'aperto. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (compatta, completa, nascosta), **Esc** pausa.
+WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** guardando una serratura: chiavi, scasso, forzare; altrove scambia mano destra e sinistra (come in Minecraft). **B** bussare. **U** fare pipì all'aperto. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (all'avvio nascosto; poi compatta, completa), **Esc** pausa (le regole di gioco, creatura horror e voci che si deformano, nel sottomenu **Gameplay**).
 
 ---
 
@@ -190,6 +190,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Oggetti ed economia (`oggetti_ed_economia.md`)
 - Inventario a caselle e peso, mani principale e secondaria, zaino, barra rapida, ispezione 3D. Oggetti come istanze uniche con padrone e storia, mossi solo da `Inventory.transfer()`.
+- **Pile e misure** (05/12/2026): ogni tipo ha il volume in litri (`ItemDefinition.volume`, dai generatori); `ItemSize` dice quanti per casella (1/2/4/8, decisione dell'utente: "seguire il volume cubico", mela 8) e la classe tasca / ingombrante / fisso. Mano sinistra alla Minecraft (casellina a sinistra della barra, F scambia), torcia. L'utente rivedrà a occhio le taglie: sono valori di prima mano, si cambiano in `ItemSize` (`CELL_LITRES`, soglie). Restano da convertire in oggetti veri le altre cose piccole disegnate dentro i modelli delle case (statuine e coltellino sul banco di Ernesto, attrezzi della cantina, sacchi): vanno fatte come il ceppo, `punti["oggetti"]` in `genera_case.py`.
 - **Tre tipi di oggetti**: unici (padrone evidente), anonimi (patata, munizioni), riconoscibili (dipende da quanto il padrone ci tiene).
 - **Afferrare** (E tenuto) e **lanciare**, **ingombranti** (sedie, casse, damigiane) solo spostabili; portare via roba d'altri diventa furto solo se non la rimetti a posto entro un'ora.
 - **Chiavi** in due copie per casa, porte e contenitori chiusi, scasso e forzatura rumorosi.
@@ -224,7 +225,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Mondo, interfaccia, strumenti
 - Giorno/notte, meteo deterministico (sereno, nebbia, notti blu), lampioni, vetri accesi di notte, porte e stufe con stato salvato.
-- HUD (barra rapida, salute, fiato, avvisi, ora), bisogni, mirino che si apre con la dispersione, taccuino, inventario, menu di pausa, impostazioni F10, **F3 debug** (strumento di design: ogni sistema nuovo ci si fa vedere).
+- HUD (barra rapida, salute, fiato, avvisi, ora), bisogni, **"Il paese adesso"** come prima colonna del Tab (`ui/village_panel.gd`: cosa fa ognuno, umore, cosa pensa di te; il giocatore l'ha voluto lì e non sempre a schermo, 05/12/2026), bacheche leggibili in piazza e al municipio (`NoticeBoard`), cursore audio **Animali** (parte basso), mirino che si apre con la dispersione, taccuino, inventario, menu di pausa, impostazioni F10, **F3 debug** (strumento di design: ogni sistema nuovo ci si fa vedere).
 - **Salvataggio**: `SaveSystem` con sezioni registrate (`orologio` 10, `lungo` 22, `mondo` 20, `agenti` 30, `contenitori` 40, `mobili` 45, `menti` 50, `legge` 55, `ordinanze` 56, `regista` 60, `corpi` 90, `oggetti_a_terra` 95); casella manuale + automatica ogni 6 ore; un salvataggio della 0.6 si carica nella 0.7.
 - **Audio** cartoon: CC0 registrati (`tools/audio/importa_cc0.py`) + generati (`genera_suoni.py`).
 - **Modelli** tutti generati da Python (`tools/modelli/`, un'unica `palette.png`).
@@ -376,7 +377,7 @@ Piccole cose della legge rimaste (S5 della scheda 16: sequestro, verbale e cella
 - `tools/build_npcs.gd`: funzione + elenco in `_init` + `RELATIONS_Nx`; `short_name` se il nome comincia con un titolo; le azioni di riempimento hanno `base_weight > 0`; niente saluti scritti lì (solo `chiacchiera`).
 - Case sopra le botteghe: `(id, edificio)` in `CASE_NPC` di `genera_paese.py` + `HOME_ABOVE` in `tests/unit/test_new_buildings.gd`; poi `ABITANTI`, `CONTENUTI`.
 - Nodo in `test_scene.tscn`, `HOMES` in `tests/test_places.gd`, id nelle liste dei test, borsellino e paga in `prezzi.tres`.
-- Voce in fondo a `tools/build_voices.gd` (almeno 120 righe, `{saluto}`, `<<Lei|tu>>`, `@lavoro`, `mondo_arma_*`, `sfida_*`, `chiedi_*`, `intento_*`, `mondo_lungo_*`, `ripetuto`, `cosa_fai_privato`, `mondo_impegno_ritardo`, `dorme`, `attivita_<azione>`); azioni in `ActionTalk.SAYS` e `QUESTIONS`; nome in `LineGrammar` `PROPER`; argomenti in `tools/argomenti/<id>.gd` (poi `tools/build_topics.gd`) + titoli in `notebook_titles.gd`.
+- Voce in un file nuovo `tools/voci/<id>.gd`, con `static func voice()` (almeno 120 righe, `{saluto}`, `<<Lei|tu>>`, `@lavoro`, `mondo_arma_*`, `sfida_*`, `chiedi_*`, `intento_*`, `mondo_lungo_*`, `ripetuto`, `cosa_fai_privato`, `mondo_impegno_ritardo`, `dorme`, `attivita_<azione>`); azioni in `ActionTalk.SAYS` e `QUESTIONS`; nome in `LineGrammar` `PROPER`; argomenti in `tools/argomenti/<id>.gd` (poi `tools/build_topics.gd`) + titoli in `notebook_titles.gd`.
 - Lanciare `tests/soak/routine_abitanti.gd`; foto in `tools/foto/foto_edifici.gd`, in `/mnt/project-files/foto_0.7/nX/`.
 
 ---

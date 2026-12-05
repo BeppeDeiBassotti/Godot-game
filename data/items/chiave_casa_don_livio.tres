@@ -8,6 +8,7 @@ id = &"chiave_casa_don_livio"
 display_name = "Chiave della canonica"
 description = "Pesante chiave d'ottone. La porta del prete dovrebbe restare sempre aperta."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"casa_don_livio"

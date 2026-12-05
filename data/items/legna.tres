@@ -8,5 +8,6 @@ id = &"legna"
 display_name = "Legna"
 description = "Un ciocco di legno di larice. Buono per il fuoco o per intagliare."
 weight = 2.0
+volume = 9.8
 scene_path = "res://world/items/legna.tscn"
 tags = Array[StringName]([&"combustibile", &"materiale"])

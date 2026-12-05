@@ -3,7 +3,7 @@ extends RefCounted
 ## Il ruolo che un abitante ha ADESSO, dal posto in cui si trova (logica pura).
 ## Rosa al bancone dell'osteria fa l'ostessa; la stessa Rosa in piazza è una vicina
 ## che chiacchiera, a casa sua è la padrona di casa. Le battute (DialogueLine.role,
-## chiave "@lavoro" / "@casa" / "@ospite" / "@fuori" in tools/build_voices.gd) e le
+## chiave "@lavoro" / "@casa" / "@ospite" / "@fuori" in tools/voci/<abitante>.gd) e le
 ## botteghe (ShopRules) leggono questo, non il posto: così un abitante nuovo con un
 ## mestiere nuovo è solo una riga in `NpcDefinition.workplaces`.
 ## Vedi docs/sistemi/dialoghi.md, "Luogo e ruolo".

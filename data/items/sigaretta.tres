@@ -8,5 +8,6 @@ id = &"sigaretta"
 display_name = "Sigaretta"
 description = "Una sigaretta col filtro arancione."
 weight = 0.01
+volume = 0.03
 scene_path = "res://assets/oggetti/sigaretta.tscn"
 tags = Array[StringName]([&"sostanza", &"tabacco", &"da_fumare"])

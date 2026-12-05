@@ -8,5 +8,6 @@ id = &"lettera_zia"
 display_name = "Lettera della zia"
 description = "\"Se leggi questa lettera la casa è tua. Aggiustala piano piano, e non dare retta a quello che dicono della miniera.\""
 weight = 0.05
+volume = 0.35
 scene_path = "res://assets/oggetti/lettera_zia.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])
