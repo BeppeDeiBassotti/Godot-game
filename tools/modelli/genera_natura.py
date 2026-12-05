@@ -439,51 +439,81 @@ class Animale:
 	loot: dict = field(default_factory=dict)
 
 
+def _sagoma(m: Mesh, x0: float, x1: float, pts_yz: list, color) -> None:
+	"""Prisma largo da x0 a x1 la cui sagoma vista di lato (y, z) è un poligono convesso."""
+	m.extrude([(x0, y, z) for y, z in pts_yz], (x1 - x0, 0.0, 0.0), color)
+
+
 def quadrupede(a: Animale) -> Mesh:
-	"""Un quadrupede low-poly: testa verso −Z (il davanti in Godot), zampe a terra a y=0."""
+	"""Un quadrupede low-poly: testa verso −Z (il davanti in Godot), zampe a terra a y=0.
+	Corpo a botte (petto più alto della groppa), collo che unisce testa e corpo, zampe a due
+	pezzi con lo zoccolo scuro, occhi e naso: le facce restano piane, ma la sagoma si legge."""
 	m = Mesh()
 	w, h, L = a.size
 	e = a.extra
 	leg_h = h * e.get("zampe", 0.5)
 	body_h = h - leg_h
-	lw = w * 0.22
-	# zampe
+	lw = w * 0.24
+	pelo = a.pelo
+	zampa = e.get("colore_zampe", pelo)
+	# zampe: coscia più larga, stinco sottile, zoccolo scuro
+	hoof = min(0.05, leg_h * 0.12)
 	for sx in (-1, 1):
 		for sz in (-1, 1):
-			cx, cz = sx * (w / 2 - lw * 0.7), sz * (L / 2 - lw * 1.2)
-			m.box((cx - lw / 2, 0.0, cz - lw / 2), (cx + lw / 2, leg_h + 0.02, cz + lw / 2), e.get("colore_zampe", a.pelo))
-	# corpo
-	m.box((-w / 2, leg_h, -L / 2), (w / 2, h, L / 2), a.pelo)
+			cx, cz = sx * (w / 2 - lw * 0.7), sz * (L / 2 - lw * 1.3)
+			front = sz < 0
+			top = leg_h + 0.04
+			mid = leg_h * 0.45
+			m.box((cx - lw * 0.55, mid, cz - lw * 0.6), (cx + lw * 0.55, top, cz + lw * 0.6), zampa)
+			k = 0.38 if front else 0.34
+			m.box((cx - lw * k, hoof, cz - lw * k), (cx + lw * k, mid + 0.01, cz + lw * k), zampa)
+			m.box((cx - lw * 0.46, 0.0, cz - lw * 0.46), (cx + lw * 0.46, hoof, cz + lw * 0.5), "muso")
+	# corpo a botte: sagoma di lato estrusa per tutta la larghezza
+	y0, y1 = leg_h, h
+	_sagoma(m, -w / 2, w / 2, [
+		(y0 + body_h * 0.12, -L / 2), (y1, -L / 2 + L * 0.07), (y1 - body_h * 0.05, L / 2 - L * 0.08),
+		(y1 - body_h * 0.14, L / 2), (y0 + body_h * 0.3, L / 2 - L * 0.02), (y0, L / 2 - L * 0.2), (y0, -L / 2 + L * 0.22),
+	], pelo)
 	if "macchie" in e:
-		for i, (x, z) in enumerate(((0.3, -0.2), (-0.3, 0.15), (0.1, 0.3))):
-			m.box((w * x - w * 0.18, h - 0.002, L * z - L * 0.12), (w * x + w * 0.18, h + 0.004, L * z + L * 0.12), e["macchie"])
-			m.box((w / 2 - 0.002, leg_h + body_h * 0.3, L * z - L * 0.1), (w / 2 + 0.004, leg_h + body_h * 0.8, L * z + L * 0.1), e["macchie"])
-	# testa
+		for x, z in ((0.3, -0.2), (-0.3, 0.15), (0.1, 0.3)):
+			m.box((w * x - w * 0.14, h - 0.002, L * z - L * 0.09), (w * x + w * 0.14, h + 0.004, L * z + L * 0.09), e["macchie"])
+			m.box((w / 2 - 0.002, leg_h + body_h * 0.3, L * z - L * 0.08), (w / 2 + 0.004, leg_h + body_h * 0.75, L * z + L * 0.08), e["macchie"])
+	# testa e collo
 	hs = e.get("testa", 0.45) * h
 	hy = h - hs * 0.2 if not e.get("testa_bassa") else leg_h + body_h * 0.3
-	hz = -L / 2 - hs * 0.45
-	m.box((-hs * 0.45, hy - hs * 0.5, hz - hs * 0.5), (hs * 0.45, hy + hs * 0.4, hz + hs * 0.5), a.pelo)
-	# muso
+	hz = -L / 2 - hs * 0.3
+	nk = hs * 0.42
+	_sagoma(m, -nk, nk, [(y1 - body_h * 0.05, -L / 2 + L * 0.2), (y1, -L / 2 + L * 0.05), (hy + hs * 0.35, hz + hs * 0.2), (hy - hs * 0.45, hz + hs * 0.3), (y0 + body_h * 0.4, -L / 2 + L * 0.02)], pelo)
+	hx = hs * 0.45
+	_sagoma(m, -hx, hx, [(hy - hs * 0.5, hz - hs * 0.45), (hy + hs * 0.4, hz - hs * 0.4), (hy + hs * 0.42, hz + hs * 0.45), (hy - hs * 0.5, hz + hs * 0.5)], pelo)
+	# muso che si restringe
 	sl = e.get("muso_lungo", 0.4) * hs
-	m.box((-hs * 0.25, hy - hs * 0.45, hz - hs * 0.5 - sl), (hs * 0.25, hy - hs * 0.05, hz - hs * 0.5), a.muso if e.get("muso_colore", True) else a.pelo)
+	mc = a.muso if e.get("muso_colore", True) else pelo
+	_sagoma(m, -hs * 0.26, hs * 0.26, [(hy - hs * 0.45, hz - hs * 0.45 - sl), (hy - hs * 0.08, hz - hs * 0.45 - sl * 0.85), (hy - hs * 0.04, hz - hs * 0.4), (hy - hs * 0.5, hz - hs * 0.4)], mc)
+	m.box((-hs * 0.1, hy - hs * 0.2, hz - hs * 0.45 - sl - 0.004), (hs * 0.1, hy - hs * 0.05, hz - hs * 0.45 - sl + 0.01), "orbita")  # naso
+	# occhi
+	for sx in (-1, 1):
+		ex = sx * (hx + 0.003)
+		m.box((ex - 0.006, hy + hs * 0.12, hz - hs * 0.28), (ex + 0.006, hy + hs * 0.27, hz - hs * 0.14), "orbita")
 	# orecchie
 	ear = e.get("orecchie", 0.3) * hs
 	for sx in (-1, 1):
-		m.obox((sx * hs * 0.3, hy + hs * 0.4 + ear / 2, hz + hs * 0.2), (1, 0, 0), (sx * 0.25, 1, 0.1), ear * 0.4, ear, 0.01, e.get("colore_orecchie", a.pelo))
+		m.obox((sx * hs * 0.32, hy + hs * 0.4 + ear / 2, hz + hs * 0.25), (1, 0, 0), (sx * 0.25, 1, 0.1), ear * 0.4, ear, 0.012, e.get("colore_orecchie", pelo))
 	# corna
 	if "corna" in e:
 		for sx in (-1, 1):
-			m.obox((sx * hs * 0.25, hy + hs * 0.5 + e["corna"] / 2, hz + hs * 0.05), (1, 0, 0), (sx * 0.3, 1, 0.4), 0.02, e["corna"], 0.02, "corno")
+			m.obox((sx * hs * 0.25, hy + hs * 0.5 + e["corna"] / 2, hz + hs * 0.1), (1, 0, 0), (sx * 0.3, 1, 0.4), 0.02, e["corna"], 0.02, "corno")
 	# zanne
 	if e.get("zanne"):
 		for sx in (-1, 1):
-			m.obox((sx * hs * 0.27, hy - hs * 0.15, hz - hs * 0.5 - sl * 0.8), (1, 0, 0), (sx * 0.3, 1, -0.3), 0.012, hs * 0.25, 0.012, "osso")
+			m.obox((sx * hs * 0.27, hy - hs * 0.15, hz - hs * 0.45 - sl * 0.7), (1, 0, 0), (sx * 0.3, 1, -0.3), 0.012, hs * 0.25, 0.012, "osso")
 	# coda
 	t = e.get("coda", 0.25) * L
-	m.obox((0, h - 0.03, L / 2 + t / 2), (1, 0, 0), (0, 0.4, 1), 0.03, t, 0.03, e.get("colore_coda", a.pelo))
+	su = 1.2 if e.get("coda_su") else -0.7  # il gatto la tiene alta, gli altri la lasciano cadere
+	m.obox((0, h - 0.06 - (0 if su > 0 else t * 0.3), L / 2 + t * 0.4), (1, 0, 0), (0, su, 1), 0.035, t, 0.035, e.get("colore_coda", pelo))
 	# collare
 	if e.get("collare"):
-		m.box((-hs * 0.47, hy - hs * 0.5, hz + hs * 0.3), (hs * 0.47, hy - hs * 0.3, hz + hs * 0.45), "collare_rosso")
+		m.box((-nk * 1.05, hy - hs * 0.5, hz + hs * 0.3), (nk * 1.05, hy - hs * 0.25, hz + hs * 0.5), "collare_rosso")
 	return m
 
 
@@ -494,7 +524,7 @@ ANIMALI = [
 	Animale("lepre", "Lepre", (0.18, 0.3, 0.5), "pelo_lepre", "pelo_lepre", extra={"zampe": 0.35, "testa": 0.5, "orecchie": 1.3, "coda": 0.12, "colore_coda": "bianco"},
 		behaviour={"walk_speed": 1.0, "run_speed": 9.0, "health": 15.0, "flee_distance": 10.0, "wander_radius": 20.0, "sleep_from": 10, "sleep_to": 16},
 		loot={"carne_cruda": 1, "pelle_di_lepre": 1}),
-	Animale("gatto", "Gatto della piazza", (0.14, 0.28, 0.42), "pelo_gatto", "pelo_gatto", extra={"zampe": 0.45, "testa": 0.45, "muso_lungo": 0.15, "orecchie": 0.45, "coda": 0.8, "macchie": "bianco"},
+	Animale("gatto", "Gatto della piazza", (0.14, 0.28, 0.42), "pelo_gatto", "pelo_gatto", extra={"zampe": 0.45, "testa": 0.45, "muso_lungo": 0.15, "orecchie": 0.45, "coda": 0.8, "coda_su": True, "macchie": "bianco"},
 		behaviour={"walk_speed": 0.7, "run_speed": 5.0, "health": 15.0, "flee_distance": 2.5, "wander_radius": 14.0, "sleep_from": 13, "sleep_to": 16, "sound": "",
 			"pet_name": "il gatto", "pet_reaction": "fa le fusa", "pet_sound": "fusa"},
 		loot={}),
