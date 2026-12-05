@@ -300,6 +300,9 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Ordinanze** (04/12): a funghi si va sempre, ma prima si fa il **patentino** in municipio pagando **30 €**; fare pipì per strada si può ed è contro un'ordinanza; girare armati è contro un'ordinanza; **il carabiniere ha un'arma e la usa se necessario**. Scelte prese da Claude (non dell'utente, si possono cambiare): multe 40/20/50 €, patentino valido un anno, abitato = 50 m dalla fontana, pistola puntata senza sparare a chi ha solo un'arma in mano, sparo solo dopo violenza recente e avvertimento.
 - Droghe (02/12): miscuglio di sostanze "di paese" e droghe reali (niente sostanza inventata della miniera); sì a dipendenza, offrire agli NPC, NPC che esagerano. I bambini restano fuori da tutto.
 
+### Segreti (05/12/2026)
+- **Lista dei 45 segreti e storia della miniera approvate** in `docs/storia/segreti.md`: fonte unica della storia. Don Livio può innamorarsi (della Pina); Ottavio diventa il portalettere e l'unico pastore è Tóni; segreti scuri e svolte (Bill figlio del sindaco, Don Livio gemello) approvati.
+
 ### Direzione fino alla 1.0 (05/12/2026, dettagli in `docs/PIANO_1_0.md`)
 - Sandbox libero **e** segreti da scoprire. Il gioco **non finisce** se il giocatore non parte con la corriera (cartolina finale); **game over** se muore o prende l'ergastolo. Storia dosata su 25–30 ore. Rigiocabilità: non ora.
 - **Dialoghi "quasi alla Baldur's Gate 3"**: tantissime battute coerenti e reattive, più scene scritte a mano con scelte che pesano. Niente regia della camera, niente prove a dadi, niente voci recitate. **Percentuale di riuscita** a destra della riga quando il giocatore inganna, intimidisce o convince.
@@ -312,9 +315,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - La 1.0 **tra qualche settimana**. **Ritmo e crediti: chiederlo all'utente a ogni sessione** (medio = due o tre thread). **Versioni da provare: solo quando le chiede lui.**
 
 ### Domande ancora senza risposta (non bloccano)
-- La lista dei 45 segreti (da proporre e far approvare: primo lavoro della 0.8).
 - Scheda 18 (segreti e leve, 05/12), tre domande in fondo alla scheda: la percentuale su tutte le righe dove si convince o solo su inganno, minaccia e segreti; se un ricattato con fegato può aggredire; se i bambini possono lasciarsi scappare i segreti dei grandi. Si procede con le proposte della scheda.
-- Don Livio può innamorarsi? (ha fede 35) Da chiedere insieme alla lista dei segreti.
 - Armi viste solo in mano o anche nella barra rapida.
 - Gratis o a pagamento, e dove pubblicare.
 
