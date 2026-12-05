@@ -53,6 +53,13 @@ func adjust_lasting(d_affection: float, d_trust: float) -> void:
 	baseline_trust = clampf(baseline_trust + d_trust * 0.5, -100.0, 100.0)
 
 
+## Un gesto gentile: l'affetto sale di `d_affection` e la base di quella parte
+## (`lasting`, 0..1), così non torna tutto indietro in poche ore (Warmth).
+func warm(d_affection: float, lasting: float) -> void:
+	adjust(d_affection, 0.0)
+	baseline_affection = clampf(baseline_affection + d_affection * lasting, -100.0, 100.0)
+
+
 ## Lento ritorno verso i valori di base se non succede niente.
 func drift_to_baseline(delta_hours: float, rate_per_hour: float = 0.5) -> void:
 	affection = move_toward(affection, baseline_affection, rate_per_hour * delta_hours)

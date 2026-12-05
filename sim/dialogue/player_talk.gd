@@ -11,11 +11,12 @@ const GREET_AGAIN_AFTER_HOURS := 2.0
 const COMPLAINT_THRESHOLD := 35.0
 ## Quante frasi recenti l'NPC evita di ripetere.
 const MEMORY_OF_LINES := 4
-## Ore di gioco tra due aumenti di affetto dovuti alle chiacchiere (1 ora = 2,5 minuti reali).
-## Così riaprire il dialogo di continuo non fa salire l'affetto all'infinito (R10).
-const AFFECTION_COOLDOWN_HOURS := 1.0
+## Ore di gioco tra due aumenti di affetto dovuti allo stesso gesto, per i gesti senza
+## un'attesa loro (1 ora = 2,5 minuti reali). Ogni gesto ha la sua attesa e c'è un tetto
+## al giorno: vedi Warmth (R10).
+const AFFECTION_COOLDOWN_HOURS := Warmth.DEFAULT_COOLDOWN
 ## Sotto questa soddisfazione le chiacchiere non fanno crescere l'affetto.
-const MIN_MOOD_FOR_AFFECTION := 30.0
+const MIN_MOOD_FOR_AFFECTION := Warmth.MIN_MOOD
 ## Quello che "dice" chi dorme.
 const SLEEPING := "Zzz..."
 ## Situazioni in cui l'abitante non è disponibile a parlare.
@@ -49,7 +50,11 @@ static func open(mind: NpcMind, ctx: WorldContext, books: Array[PhraseBook], rng
 		text = "..."
 	if not UNAVAILABLE.has(situation):
 		mind.last_player_talk = now
-		gain_affection(mind, 1.0 if situation == &"chiacchiera" else 0.5, now)
+		# il primo saluto della giornata scalda un poco, ripassare a fare due parole anche
+		if situation == &"saluto":
+			gain_affection(mind, 1.0, now, &"saluto")
+		elif situation == &"chiacchiera" or situation == &"lamentela":
+			gain_affection(mind, 1.0, now, &"chiacchiera")
 	return [text, situation]
 
 
@@ -78,18 +83,11 @@ static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, 
 	return fill(LineGrammar.render(line.text, mind, rng, listener, line.npc_id != &""), mind, ctx.hour, LineGrammar.registered(extra, mind, listener))
 
 
-## Fa crescere l'affetto verso il giocatore, al massimo una volta ogni
-## AFFECTION_COOLDOWN_HOURS e solo se l'NPC è di umore decente.
+## Fa crescere l'affetto verso il giocatore per il gesto `kind`: ogni gesto ha la sua
+## attesa, c'è un tetto al giorno e serve un umore decente (Warmth.gain()).
 ## Restituisce true se l'affetto è cambiato.
-static func gain_affection(mind: NpcMind, amount: float, now: float) -> bool:
-	if amount <= 0.0 or mind.satisfaction < MIN_MOOD_FOR_AFFECTION:
-		return false
-	if mind.last_player_affection_gain >= 0.0 and now - mind.last_player_affection_gain < AFFECTION_COOLDOWN_HOURS:
-		return false
-	# Il caloroso si scalda in fretta, il burbero poco (CharacterTraits).
-	mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(amount * CharacterTraits.chat_warmth(mind.personality), 0.0)
-	mind.last_player_affection_gain = now
-	return true
+static func gain_affection(mind: NpcMind, amount: float, now: float, kind: StringName = &"chiacchiera") -> bool:
+	return Warmth.gain(mind, kind, amount, now) > 0.0
 
 
 static func fill(text: String, mind: NpcMind, hour: float, extra: Dictionary = {}) -> String:

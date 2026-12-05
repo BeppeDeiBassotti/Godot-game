@@ -29,6 +29,8 @@ const PATIENCE := 2
 const PATIENCE_END := 4
 ## Affetto perso a ogni insistenza di troppo.
 const INSIST_AFFECTION := -4.0
+## Affetto perso sul momento a richiedere una cosa che ha già detto.
+const REPEAT_AFFECTION := -1.5
 ## Fiducia guadagnata quando l'NPC si apre di un livello su un argomento.
 const OPEN_UP_TRUST := 2.0
 
@@ -94,6 +96,9 @@ var shown: Array[int] = []
 var tones: Array[StringName] = []
 ## Quante volte l'abitante ha risposto in questa conversazione (TalkEnd).
 var turns: int = 0
+## In questa conversazione è successo qualcosa di storto (un fatto brutto, un tono che
+## non è piaciuto, un tema che detesta): niente "due belle chiacchiere" (Warmth).
+var soured := false
 ## Chi traduce in un Claim le risposte scritte a mano (di serie cerca parole chiave;
 ## un altro traduttore, anche un modello linguistico, si mette qui e nient'altro cambia).
 var reader: PhraseReader = KeywordReader.new()
@@ -208,6 +213,11 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 				s.npc_line = in_mind
 			elif in_mind != "":
 				s.npc_line = "%s %s" % [s.npc_line, in_mind]
+	if not s.busy and s.explain.is_empty() and not s.over:
+		# lo stai fermando di nuovo mentre ha fretta: te lo fa notare, o ti manda via (Hurry)
+		var hurried := Hurry.opening(s, ctx, rng)
+		if hurried != "":
+			s.npc_line = hurried
 	Acquaintance.listen(s, s.npc_line, ctx.total_hours())
 	ReactionRules.after(p_mind, AgentState.PLAYER_ID, before, ctx.total_hours())
 	if s.armed_stance >= 0:
@@ -629,7 +639,7 @@ func choose(choice: DialogueChoice, ctx: WorldContext, rng: RandomNumberGenerato
 	_used.append(choice.id)
 	var now := ctx.total_hours()
 	if choice.affection_delta > 0.0:
-		PlayerTalk.gain_affection(mind, choice.affection_delta, now)
+		PlayerTalk.gain_affection(mind, choice.affection_delta, now, StringName("scelta_" + String(choice.id)))
 	elif choice.affection_delta < 0.0 or choice.trust_delta != 0.0:
 		mind.relationship_with(AgentState.PLAYER_ID).adjust_lasting(minf(choice.affection_delta, 0.0), choice.trust_delta)
 	if choice.fact_verb != &"":
@@ -705,7 +715,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 		st["level"] = level
 		rel.adjust_lasting(minf(t.affection_delta, 0.0), t.trust_delta + OPEN_UP_TRUST)
 		if t.affection_delta > 0.0:
-			PlayerTalk.gain_affection(mind, t.affection_delta, ctx.total_hours())
+			PlayerTalk.gain_affection(mind, t.affection_delta, ctx.total_hours(), &"domanda")
 		_followup = t
 		view = View.FOLLOWUP
 	else:
@@ -713,15 +723,19 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 		var stuck := int(st["stuck"])
 		if stuck >= PATIENCE_END:
 			text = say_or(&"basta", ctx, rng, "Basta. Ho detto basta.")
+			soured = true
 			rel.adjust_lasting(INSIST_AFFECTION, -2.0)
 			over = true
 		elif stuck >= PATIENCE and known_level > 0:
 			# ha già risposto: non può dire "ho detto di no", dice che l'ha già detto
 			text = say_or(&"ripetuto", ctx, rng, REPEATED_LINE)
-			rel.adjust_lasting(INSIST_AFFECTION, 0.0)
+			# ripetere una domanda già risposta è una svista, non un torto: dà fastidio sul momento
+			soured = true
+			rel.adjust(REPEAT_AFFECTION, 0.0)
 		elif stuck >= PATIENCE:
 			text = say_or(&"insistenza", ctx, rng, "Ancora? <<Gliel'ho|Te l'ho>> detto: non <<insista|insistere>>.")
-			rel.adjust_lasting(INSIST_AFFECTION, 0.0)
+			soured = true
+			rel.adjust(INSIST_AFFECTION, 0.0)
 		elif known_level == 0:
 			text = LineGrammar.render(t.refusal, mind, rng, LineGrammar.PLAYER, true) if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che <<la|ti>> riguardano.")
 		else:
@@ -926,6 +940,8 @@ func _back() -> DialogueOption:
 
 
 func remember(verb: StringName, weight: float, object: StringName = &"") -> void:
+	if weight < 0.0:
+		soured = true
 	var m := Memory.new()
 	m.subject = AgentState.PLAYER_ID
 	m.verb = verb

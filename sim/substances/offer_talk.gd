@@ -101,7 +101,7 @@ static func choose(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 		Inventory.consume(item, mind.agent.inventory, mind.npc_id, now)
 		SubstanceRules.take(mind.agent.condition, item.item_id, now)
 		s.remember(&"shared_substance", SHARED_LIKED_WEIGHT if mind.personality.likes.has(effect) else SHARED_WEIGHT)
-		PlayerTalk.gain_affection(mind, AFFECTION, now)
+		PlayerTalk.gain_affection(mind, AFFECTION, now, &"offerta")
 		return s.say_or(&"offerta_si", ctx, rng, LINES[&"offerta_si"], {"oggetto": MemoryText.that(item.display_name)})
 	var heavy := HEAVY.has(effect)
 	if HARD.has(effect) and mind.personality.morality >= (OFFENDED_FROM_HEAVY if heavy else OFFENDED_FROM):

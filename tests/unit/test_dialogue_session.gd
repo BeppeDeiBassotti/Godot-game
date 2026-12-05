@@ -38,19 +38,24 @@ func test_spamming_dialogue_does_not_raise_affection_forever() -> void:
 	for i in 50:
 		var s := _start()
 		s.choose(_choice(s, &"come_va"), ctx, ctx.rng)
-	assert_true(_affection() <= 1.0, "50 dialoghi nello stesso momento: affetto %s" % _affection())
+	# saluto, due parole e "come va" contano una volta ciascuno (Warmth): non 50
+	assert_true(_affection() <= 4.0, "50 dialoghi nello stesso momento: affetto %s" % _affection())
 
 
 func test_affection_grows_again_after_cooldown() -> void:
 	_start()
 	var first := _affection()
-	assert_true(first > 0.0, "la prima chiacchierata conta")
-	ctx.hour += PlayerTalk.AFFECTION_COOLDOWN_HOURS * 0.5
+	assert_true(first > 0.0, "il primo saluto conta")
+	ctx.hour += 0.5
 	_start()
-	assert_almost(_affection(), first, 0.001, "troppo presto: niente aumento")
-	ctx.hour += PlayerTalk.AFFECTION_COOLDOWN_HOURS
+	var second := _affection()
+	assert_true(second > first, "ripassare a fare due parole è un gesto diverso dal saluto")
+	ctx.hour += 0.5
 	_start()
-	assert_true(_affection() > first, "dopo l'attesa l'affetto cresce di nuovo")
+	assert_almost(_affection(), second, 0.001, "troppo presto: niente aumento")
+	ctx.hour += Warmth.COOLDOWN[&"chiacchiera"]
+	_start()
+	assert_true(_affection() > second, "dopo l'attesa l'affetto cresce di nuovo")
 
 
 func test_reading_affection_does_not_create_relationship() -> void:
