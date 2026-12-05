@@ -32,3 +32,17 @@ Oltre ai cinque assi la `Personality` ha `traits` (id di `CharacterTraits.TRAITS
 Dove: `sim/character/`, scheda 10 sezioni 3–4.
 
 Una `Reaction` dice cosa un abitante **prova** (`felt`) e cosa **mostra** (`shown`) dopo un'interazione: `LIKE`, `ANGER`, `ALARM`, `PUZZLED`, `TRUST_UP`, `TRUST_DOWN`. Nasce solo da `ReactionRules`: `DialogueSession` fotografa il rapporto col giocatore prima di ogni battuta e chiama `ReactionRules.after()` (una bugia appena detta è `ALARM`), e il `tick` chiama `ReactionRules.watch()` (ostilità che sale, un rumore sospetto). Cosa mostrare lo decide `shown_for()` dal carattere (`CharacterTraits.masks_feelings()` / `hides_hurt()`). Un sistema nuovo che deve far reagire qualcuno chiama `ReactionRules.react(mind, kind, chi, ora)`. Il corpo disegna `shown` nella nuvoletta (`ui/reaction_bubble.gd`) e sul viso (`actors/character/character_face.gd`) l'espressione di `FaceRules.expression()`: per `MICRO_SECONDS` quella provata se è mascherata, poi quella mostrata, poi quella di base (umore, tratti, ostilità, sonno). Lo sguardo (`FaceRules.gaze()`: segue, di sbieco, in basso, vaga) viene da carattere, stima e umore. Un tratto che deve vedersi in faccia è un caso in `FaceRules.base()`.
+
+## Voci che si deformano
+
+Una voce è un `Memory` che passa di bocca in bocca (`RumorExchange.tell()` → `Memory.retold()`): a ogni passaggio perde affidabilità. Cosa cambia per strada lo decide `RumorDistortion` (`sim/rumor_distortion.gd`), e non a caso: dipende da chi racconta.
+
+- **Esagera** chiunque, più spesso gli impulsivi (`RumorDistortion.chance()`): il fatto diventa più grave di com'era.
+- **Confonde il posto** solo chi la cosa l'ha sentita dire (chi c'era sa dov'era): la sposta in un altro posto che conosce. Mai in una casa, e mai dove chi ascolta abita o lavora: lì saprebbe che non è vero, e un fatto "in casa mia" lo prenderebbe come fatto a lui (`Offense.is_personal()`).
+- **Dà la colpa a un altro** chi vuole bene al vero colpevole (`SocialTalk.protects()`), ha poca morale (sotto `BLAMES_BELOW`) e ha uno che non sopporta (stima sotto `DISLIKED`): invece di tacere racconta il fatto mettendoci lui. Solo per bravate e furti, mai davanti all'accusato, mai accusando il derubato. Nasce un ricordo **falso** (`is_true = false`) con lui come `origin`: quando torna all'orecchio dell'innocente, se la prende con chi l'ha messa in giro (`RumorExchange.react_to_rumor_about_self()`). Può essere accusato anche il giocatore.
+
+Posto e colpevole non si tirano a sorte a ogni chiacchiera: dipendono da chi parla, con chi e di cosa (`RumorDistortion._roll()`), così chi mente ripete sempre la stessa bugia. `Memory.distorted` segna cosa è cambiato (`peso`, `luogo`, `colpevole`) e si salva; il giocatore non lo vede.
+
+Per il giocatore: con "È vero che…?" chi c'era **rimette a posto il luogo** (`chiedi_vero_visto_altrove`) o **dice chi è stato davvero** (`chiedi_vero_altro`: la versione giusta entra nel taccuino confermata, quella sbagliata regge molto meno). Nel taccuino una voce che ha altre versioni lo dice: "altri dicono che è stato…" (`Notebook.rumors()`, campo `others`).
+
+Prove: `tests/unit/test_rumor_distortion.gd`, `test_ask_about.gd`. Se tocchi queste regole rilancia `test_village_social.gd`: un posto sbagliato non deve mai far nascere rancori da solo.

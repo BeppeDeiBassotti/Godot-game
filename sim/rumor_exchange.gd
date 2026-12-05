@@ -3,14 +3,12 @@ extends RefCounted
 ## Logica pura della propagazione delle voci tra due NPC che chiacchierano.
 ## L'autoload RumorBus la chiama; i test la chiamano direttamente.
 
-## Probabilità base che un dettaglio si deformi a ogni passaggio.
-const BASE_DISTORTION := 0.15
-
 
 ## `speaker` racconta a `listener` il ricordo più interessante che il listener
 ## non conosce ancora. Restituisce il ricordo trasmesso, o null. Se ha uno scopo
 ## (sparlare di qualcuno, mettere in guardia un amico: SocialTalk.pick) racconta prima
-## quello, anche se non è in vena; il male di chi stima se lo tiene.
+## quello, anche se non è in vena; il male di chi stima se lo tiene, oppure, se ha poca
+## morale e uno che non sopporta, lo racconta dando la colpa a lui (RumorDistortion).
 static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float = 0.0) -> Memory:
 	var candidates: Array[Memory] = []
 	var purpose := SocialTalk.pick(speaker, listener)
@@ -27,11 +25,21 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 	if rng.randf() <= willingness:
 		candidates.append_array(speaker.memory.most_interesting(5))
 	for m in candidates:
-		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m) or SocialTalk.protects(speaker, m):
-			continue  # già sentita, un guaio suo che un riservato si tiene, o il male di un amico
-		# TODO(milestone 4): proteggere i propri segreti.
-		var distortion := BASE_DISTORTION * (0.5 + speaker.personality.impulsivity / 100.0)
-		var heard := m.retold(speaker.npc_id, distortion, rng)
+		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m):
+			continue  # già sentita, o un guaio suo che un riservato si tiene
+		var heard: Memory
+		if SocialTalk.protects(speaker, m):
+			# il male di un amico se lo tiene, o lo scarica su uno che non sopporta
+			var goat := RumorDistortion.scapegoat(speaker, listener, m)
+			if goat == &"":
+				continue
+			heard = RumorDistortion.blame(m, speaker.npc_id, goat, rng)
+			if listener.memory.knows(heard.key()):
+				continue
+		else:
+			# TODO(scheda 18, S6): proteggere i propri segreti.
+			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker), rng)
+			RumorDistortion.detail(heard, m, speaker, listener)
 		# La fiducia nella fonte pesa sull'affidabilità percepita.
 		var trust := listener.trust_for(speaker.npc_id)
 		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)

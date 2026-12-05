@@ -1,0 +1,133 @@
+class_name RumorDistortion
+extends RefCounted
+## Come una voce cambia passando di bocca in bocca (logica pura, aiutante di
+## RumorExchange). Non cambia a caso: cambia secondo chi la racconta.
+##
+## - Chi l'ha vista ESAGERA (lo fa già Memory.retold: più grave di com'era).
+## - Chi l'ha solo sentita, oltre a esagerare, può CONFONDERE IL POSTO con un altro
+##   che conosce.
+## - Chi vuole bene al colpevole e ha poca morale DÀ LA COLPA A UN ALTRO, uno che non
+##   sopporta: è una bugia con un motivo, e nasce un innocente accusato.
+## Posto e colpevole non si tirano a sorte ogni volta: dipendono da chi racconta, a chi e
+## cosa (_roll). Così uno che scarica la colpa lo fa sempre, con la stessa bugia, e la
+## casualità del resto del paese non si sposta.
+## Il ricordo segna cosa è cambiato (Memory.distorted). Resta vero se cambia solo un
+## particolare; diventa falso se cambia il colpevole.
+## Vedi docs/schede/18_segreti_e_leve.md, sezione 8.
+
+## Cosa è cambiato (voci di Memory.distorted).
+const WEIGHT := &"peso"
+const PLACE := &"luogo"
+const CULPRIT := &"colpevole"
+
+## Probabilità base che un particolare cambi a ogni passaggio (più alta per gli impulsivi).
+const BASE := 0.15
+## Quando una voce sentita dire si deforma, quanto spesso è il posto a cambiare.
+const PLACE_SHARE := 0.6
+## Sopra questa moralità nessuno dà la colpa a un innocente.
+const BLAMES_BELOW := 50.0
+## Stima da cui in giù uno è un buon capro espiatorio.
+const DISLIKED := -20.0
+## Probabilità massima di scaricare la colpa (moralità zero).
+const BLAME_CHANCE := 0.5
+## Solo per bravate e furti: nessuno inventa un assassino per coprire un amico.
+const BLAMABLE: Array[int] = [Offense.Grade.NUISANCE, Offense.Grade.THEFT]
+
+
+## Probabilità (0..1) che `speaker` cambi un particolare raccontando.
+static func chance(speaker: NpcMind) -> float:
+	return BASE * (0.5 + speaker.personality.impulsivity / 100.0)
+
+
+## `heard` è la copia di `source` appena raccontata da `speaker` (Memory.retold), già
+## esagerata se la deformazione è scattata. Se chi racconta l'aveva solo sentita può
+## cambiare anche il posto. Restituisce cosa è cambiato: PLACE, WEIGHT o &"" (niente).
+## Mai in una casa, e mai dove chi ascolta abita o lavora: lì saprebbe che non è vero,
+## e un fatto "in casa mia" lo prenderebbe come fatto a lui (Offense.is_personal).
+static func detail(heard: Memory, source: Memory, speaker: NpcMind, listener: NpcMind) -> StringName:
+	if is_equal_approx(heard.emotional_weight, source.emotional_weight):
+		return &""  # non è scattata adesso
+	if source.source != Memory.Source.HEARD or source.place == &"":
+		return WEIGHT
+	var others: Array[StringName] = []
+	for p in known_places(speaker, source.place):
+		if not is_home(p) and p != speaker.home_place and p != listener.home_place and not listener.workplaces.has(p) and not listener.workplaces.has(String(p)):
+			others.append(p)
+	if others.is_empty() or _roll([speaker.npc_id, listener.npc_id, source.key(), "posto"]) >= PLACE_SHARE:
+		return WEIGHT
+	heard.place = others[int(_roll([speaker.npc_id, source.key(), "quale"]) * others.size()) % others.size()]
+	if not heard.distorted.has(PLACE):
+		heard.distorted.append(PLACE)
+	return PLACE
+
+
+## `place` è la casa di qualcuno.
+static func is_home(place: StringName) -> bool:
+	return String(place).begins_with("casa_")
+
+
+## I posti che `mind` conosce (casa, lavoro, dove sono successe le cose che ricorda),
+## tranne `except`, in ordine stabile.
+static func known_places(mind: NpcMind, except: StringName = &"") -> Array[StringName]:
+	var out: Array[StringName] = []
+	var all: Array[StringName] = [mind.home_place]
+	for w: Variant in mind.workplaces:
+		all.append(StringName(w))
+	for m: Memory in mind.memory.memories:
+		all.append(m.place)
+	for p in all:
+		if p != &"" and p != except and not out.has(p):
+			out.append(p)
+	return out
+
+
+## A chi `speaker` darebbe la colpa di `m` parlando con `listener`, o &"". Solo se il
+## vero colpevole è uno che stima (se no la racconta com'è), se ha poca morale, se il
+## fatto è una bravata o un furto, e se ha sotto mano uno che non sopporta.
+static func scapegoat(speaker: NpcMind, listener: NpcMind, m: Memory) -> StringName:
+	if speaker.personality.morality >= BLAMES_BELOW or not SocialTalk.protects(speaker, m):
+		return &""
+	if not BLAMABLE.has(int(Offense.GRADES.get(m.verb, Offense.Grade.NONE))):
+		return &""
+	var best := &""
+	var worst := DISLIKED
+	for id: StringName in speaker.relationships:
+		if id == listener.npc_id or id == m.subject or id == m.object or id == speaker.npc_id:
+			continue
+		var regard := speaker.regard_for(id)
+		if regard <= worst:
+			worst = regard
+			best = id
+	if best == &"":
+		return &""
+	var p := BLAME_CHANCE * (1.0 - speaker.personality.morality / BLAMES_BELOW)
+	return best if _roll([speaker.npc_id, best, m.key(), "colpa"]) < p else &""
+
+
+## La voce `m` come la racconta `speaker` dando la colpa a `goat`: un fatto falso,
+## messo in giro da lui.
+static func blame(m: Memory, speaker_id: StringName, goat: StringName, rng: RandomNumberGenerator) -> Memory:
+	var heard := m.retold(speaker_id, 0.0, rng)
+	heard.subject = goat
+	heard.is_true = false
+	heard.origin = speaker_id
+	if not heard.distorted.has(CULPRIT):
+		heard.distorted.append(CULPRIT)
+	return heard
+
+
+## Un numero tra 0 e 1 che dipende solo da `parts`: sempre lo stesso per le stesse cose.
+static func _roll(parts: Array) -> float:
+	return float(absi(hash("|".join(PackedStringArray(parts)))) % 10000) / 10000.0
+
+
+## Le altre versioni dello stesso fatto in `store`: stessa cosa fatta alla stessa
+## persona o roba, ma da un altro (chi dice che è stato uno, chi un altro).
+static func other_versions(store: MemoryStore, m: Memory) -> Array[Memory]:
+	var out: Array[Memory] = []
+	if m.object == &"":
+		return out
+	for other: Memory in store.memories:
+		if other != m and other.verb == m.verb and other.object == m.object and other.subject != m.subject:
+			out.append(other)
+	return out

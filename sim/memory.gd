@@ -25,6 +25,9 @@ var is_true: bool = true         # nascosto agli NPC: serve a debug e storylet
 var times_retold: int = 0
 ## Chi l'ha fatto ha già chiesto scusa per questo fatto (le scuse valgono una volta).
 var apologized: bool = false
+## Cosa è cambiato rispetto a come è andata, passando di bocca in bocca
+## (RumorDistortion.WEIGHT / PLACE / CULPRIT). Vuoto = raccontata com'era.
+var distorted: Array[StringName] = []
 
 
 ## Chiave che identifica "lo stesso fatto" a prescindere da chi lo racconta.
@@ -56,9 +59,12 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 	copy.reliability = reliability * 0.8
 	copy.salience = 1.0
 	copy.times_retold = times_retold + 1
+	copy.distorted = distorted.duplicate()
 	if rng.randf() < distortion:
-		# TODO(milestone 4): cambiare anche luogo/oggetto/colpevole, non solo esagerare.
+		# chi racconta esagera; posto e colpevole li cambia RumorDistortion
 		copy.emotional_weight = clampf(emotional_weight * 1.5, -100.0, 100.0)
+		if not copy.distorted.has(&"peso"):
+			copy.distorted.append(&"peso")
 	return copy
 
 
@@ -69,7 +75,7 @@ func to_dict() -> Dictionary:
 		"place": String(place), "game_time": game_time, "first_time": first_time, "source": Source.keys()[source],
 		"heard_from": String(heard_from), "origin": String(origin), "reliability": reliability,
 		"emotional_weight": emotional_weight, "salience": salience, "is_true": is_true,
-		"times_retold": times_retold, "apologized": apologized,
+		"times_retold": times_retold, "apologized": apologized, "distorted": SaveCodec.plain(distorted),
 	}
 
 
@@ -91,6 +97,8 @@ static func from_dict(d: Dictionary) -> Memory:
 	m.is_true = bool(d.get("is_true", true))
 	m.times_retold = int(d.get("times_retold", 0))
 	m.apologized = bool(d.get("apologized", false))
+	for tag: Variant in d.get("distorted", []):
+		m.distorted.append(StringName(tag))
 	return m
 
 

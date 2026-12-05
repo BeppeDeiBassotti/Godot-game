@@ -213,6 +213,43 @@ func test_verify_confirms_what_was_seen() -> void:
 	assert_eq(again.confirmed_by(heard.key()).size(), 1, "le conferme si salvano")
 
 
+func test_verify_puts_the_place_right() -> void:
+	# la voce ha sbagliato posto (RumorDistortion): chi c'era lo corregge
+	var rosa := _mind("rosa")
+	var saw := _fact(&"ottavio", &"stole", &"giulia", -40.0)
+	saw.place = &"osteria"
+	rosa.memory.add(saw)
+	var heard := _fact(&"ottavio", &"stole", &"giulia", -40.0, Memory.Source.HEARD)
+	heard.place = &"miniera"
+	heard.distorted.append(RumorDistortion.PLACE)
+	heard.heard_from = &"giulia"
+	knowledge.hear(heard)
+	var s := _start(rosa)
+	_warm(rosa)
+	AskAbout.verify(s, heard, ctx, rng)
+	assert_eq(s.last_situation, &"chiedi_vero_visto_altrove")
+	assert_eq(heard.place, &"osteria")
+	assert_eq(knowledge.confirmed_by(heard.key()), [&"rosa"] as Array[StringName])
+
+
+func test_verify_names_the_real_culprit() -> void:
+	# la voce dà la colpa alla persona sbagliata: chi ha visto dice chi è stato
+	var rosa := _mind("rosa")
+	rosa.memory.add(_fact(&"ottavio", &"stole", &"giulia", -40.0))
+	var heard := _fact(&"don_livio", &"stole", &"giulia", -40.0, Memory.Source.HEARD)
+	heard.reliability = 0.6
+	heard.is_true = false
+	heard.heard_from = &"giulia"
+	knowledge.hear(heard)
+	var s := _start(rosa)
+	_warm(rosa)
+	AskAbout.verify(s, heard, ctx, rng)
+	assert_eq(s.last_situation, &"chiedi_vero_altro")
+	assert_true(heard.reliability < 0.3, "la versione sbagliata regge molto meno")
+	assert_true(knowledge.rumors.knows("ottavio|stole|giulia"), "adesso sai chi è stato")
+	assert_eq(knowledge.confirmed_by("ottavio|stole|giulia"), [&"rosa"] as Array[StringName])
+
+
 func test_verify_unknown_plants_a_doubt_in_the_curious() -> void:
 	var heard := _fact(&"bruno", &"stole", &"carla", -40.0, Memory.Source.HEARD)
 	knowledge.hear(heard)

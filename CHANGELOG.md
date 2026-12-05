@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Segreti e voci (0.8)
+- **Le voci si deformano davvero** (S7 della scheda 18): chi racconta una cosa sentita dire può sbagliare il posto; chi vuole coprire un amico e ha poca morale dà la colpa a uno che non sopporta, e l'innocente se la prende con chi ha messo in giro la storia. Può toccare anche a te. Con "È vero che…?" chi c'era rimette a posto il luogo o ti dice chi è stato davvero, e il taccuino segna quando della stessa storia girano versioni diverse (PR #NNN).
+
 ### Mondo
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
 
