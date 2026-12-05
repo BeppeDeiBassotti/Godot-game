@@ -844,4 +844,7 @@ pants_color = Color(0.22, 0.24, 0.3, 1)
 hair_color = Color(0.82, 0.82, 0.8, 1)
 beard = 2
 shoes_color = Color(0.2, 0.15, 0.1, 1)
+headwear = &"coppola"
+outfit = Array[StringName]([&"gilet"])
+accent_color = Color(0.32, 0.27, 0.22, 1)
 height_scale = 0.97

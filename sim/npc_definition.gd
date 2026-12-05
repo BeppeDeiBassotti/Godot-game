@@ -61,5 +61,15 @@ extends Resource
 ## Barba (stesso colore dei capelli): 0 = niente, 1 = corta, 2 = barbone lungo.
 @export_range(0, 2) var beard := 0
 @export var shoes_color := Color(0.18, 0.14, 0.11)
+## Pettinatura (vedi CharacterOutfit.HAIR_STYLES): &"" = corti (quella dell'omino), &"lunghi",
+## &"crocchia", &"codino", &"calvo" (solo ai lati).
+@export var hair_style: StringName = &""
+## Cosa porta in testa (CharacterOutfit.HEADWEAR): &"" niente, &"coppola", &"kepi", &"lana", &"cappello".
+@export var headwear: StringName = &""
+## Capi e accessori sopra il corpo (CharacterOutfit.GARMENTS): &"gonna", &"grembiule", &"gilet",
+## &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali".
+@export var outfit: Array[StringName] = []
+## Colore dei capi e del copricapo (grembiule, cappello, sciarpa...).
+@export var accent_color := Color(0.4, 0.33, 0.25)
 ## Statura rispetto a quella di base (circa 1,8 m).
 @export_range(0.8, 1.2) var height_scale: float = 1.0

@@ -851,4 +851,7 @@ skin_color = Color(0.86, 0.7, 0.6, 1)
 shirt_color = Color(0.1, 0.1, 0.12, 1)
 pants_color = Color(0.1, 0.1, 0.12, 1)
 hair_color = Color(0.85, 0.85, 0.85, 1)
+hair_style = &"calvo"
+outfit = Array[StringName]([&"tonaca"])
+accent_color = Color(0.1, 0.1, 0.12, 1)
 height_scale = 1.02
