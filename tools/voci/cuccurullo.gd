@@ -275,4 +275,21 @@ static func voice() -> VoiceProfile:
 		"morto_corre": ["{morto}! A terra! Nessuno tocchi niente! Qualcuno chiami... sono io quello da chiamare!"],
 		"morto_saputo": ["Madonna santa. Arrivo subito. Nessuno tocchi niente: è una scena del crimine.", "Cosa? {morto}? Mi faccia vedere. E che nessuno si allontani: verbale per tutti."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"cuccurullo", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_cucina": ["La cucina, uè! Il ragù di mia madre cuoceva otto ore. Qui il pomodoro non sa di niente. Niente.", "Dunque, il caffè va fatto con la moka napoletana. Lo metta a verbale."],
+	"interesse_ama_bocce": ["Le bocce, ebbene. Al paese mio si giocava sul lungomare. Qui sulla ghiaia, col freddo. Ma si gioca.", "Accostare, dunque, è una questione di precisione. Come redigere un verbale."],
+	"interesse_tiepido": ["{tema}. Dunque, prendo nota.", "Allora, {tema}... non rientra nelle mie competenze."],
+	"interesse_odia": ["La montagna? Uè, per carità. Freddo, salite e nebbia. Mi manca il mare.", "Dunque, cambiamo argomento. Per favore."],
+	"regalo_adora": ["Uè! {oggetto}! Ma che gentilezza. Questo, mi creda, non lo scordo.", "Dunque... per me? Grazie, grazie assai."],
+	"regalo_grazie": ["La ringrazio. {oggetto}, apprezzato."],
+	"regalo_no": ["No, guardi, un appuntato non accetta {oggetto}. Potrebbe sembrare una cosa storta."],
+	"fretta_ancora": ["Ancora lei? Le ho detto che {motivo}. Faccia presto."],
+	"fretta_basta": ["Dunque, basta! Mi lasci andare, o la metto a verbale per intralcio!"],
+}

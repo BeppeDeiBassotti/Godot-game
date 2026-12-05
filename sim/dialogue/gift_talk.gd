@@ -75,7 +75,7 @@ static func giftable(s: DialogueSession) -> Array[ItemInstance]:
 
 static func options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
-	for item in giftable(s).slice(0, MAX_ROWS):
+	for item: ItemInstance in giftable(s).slice(0, MAX_ROWS):
 		var o := DialogueOption.make(DialogueOption.Kind.GIFT, item.display_name)
 		o.item = item
 		out.append(o)

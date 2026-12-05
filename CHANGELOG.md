@@ -8,6 +8,15 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Rapporti
+- **L'affetto sale davvero**: ogni gesto gentile ha la sua attesa (il saluto non "mangia" più il complimento), quello che guadagni resta e non torna indietro in poche ore, e le cose belle diventano ricordi come i torti: un complimento o una battuta riusciti, due belle chiacchiere filate lisce, il suo argomento preferito, un regalo. Rifatti in giorni diversi pesano sempre di più; un tetto al giorno impedisce di comprare qualcuno parlando a raffica. Richiedere una cosa già detta dà fastidio solo sul momento (PR #NN).
+- **Argomenti e giochi preferiti**: "Parliamo di…" nelle chiacchiere, con tredici temi (carte, scacchi, dama, bocce, tombola, funghi, cucina, bestie, montagna, libri, fotografia, vino, i vecchi tempi). Ognuno ne ama due o tre, tra cui un gioco, e ne detesta uno; quello che scopri va nel taccuino. Vino e vecchi tempi solo con un po' di confidenza (PR #NN).
+- **Regala…**: puoi regalare quello che hai addosso. Piace di più se gli serve o è dei suoi gusti, moltissimo se è il suo gioco preferito; certe cose le rifiuta, la roba sua la riprende ringraziando (PR #NN).
+- **Chi ha fretta si scoccia**: con un impegno importante o un bisogno urgente, se lo fermi di nuovo ti concede ogni volta meno battute, te lo fa notare e alla fine ti manda via ("mi lasci andare!"), ognuno a modo suo; e se lo ricorda (PR #NN).
+
+### Oggetti
+- **Cinque giochi**: mazzo di carte, scacchiera, dama, bocce e tombola. Al negozio della Pina, il mazzo anche all'osteria; Gigi, Don Livio, la maestra e Ottavio ne hanno uno. Non si gioca davvero: si regalano e se ne parla (PR #NN).
+
 ### Correzioni e comodità
 - **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
 - **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).
