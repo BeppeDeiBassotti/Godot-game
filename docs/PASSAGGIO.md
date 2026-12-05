@@ -116,7 +116,7 @@ Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figl
 
 ## 5. Comandi del giocatore
 
-WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** chiavi, scasso, forzare. **B** bussare. **U** fare pipì all'aperto. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (compatta, completa, nascosta), **Esc** pausa.
+WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** chiavi, scasso, forzare. **B** bussare. **U** fare pipì all'aperto. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (all'avvio nascosto; poi compatta, completa), **Esc** pausa (le regole di gioco, creatura horror e voci che si deformano, nel sottomenu **Gameplay**).
 
 ---
 
@@ -220,7 +220,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Mondo, interfaccia, strumenti
 - Giorno/notte, meteo deterministico (sereno, nebbia, notti blu), lampioni, vetri accesi di notte, porte e stufe con stato salvato.
-- HUD (barra rapida, salute, fiato, avvisi, ora), bisogni, mirino che si apre con la dispersione, taccuino, inventario, menu di pausa, impostazioni F10, **F3 debug** (strumento di design: ogni sistema nuovo ci si fa vedere).
+- HUD (barra rapida, salute, fiato, avvisi, ora), bisogni, **"Il paese adesso"** come prima colonna del Tab (`ui/village_panel.gd`: cosa fa ognuno, umore, cosa pensa di te; il giocatore l'ha voluto lì e non sempre a schermo, 05/12/2026), bacheche leggibili in piazza e al municipio (`NoticeBoard`), cursore audio **Animali** (parte basso), mirino che si apre con la dispersione, taccuino, inventario, menu di pausa, impostazioni F10, **F3 debug** (strumento di design: ogni sistema nuovo ci si fa vedere).
 - **Salvataggio**: `SaveSystem` con sezioni registrate (`orologio` 10, `lungo` 22, `mondo` 20, `agenti` 30, `contenitori` 40, `mobili` 45, `menti` 50, `legge` 55, `ordinanze` 56, `regista` 60, `corpi` 90, `oggetti_a_terra` 95); casella manuale + automatica ogni 6 ore; un salvataggio della 0.6 si carica nella 0.7.
 - **Audio** cartoon: CC0 registrati (`tools/audio/importa_cc0.py`) + generati (`genera_suoni.py`).
 - **Modelli** tutti generati da Python (`tools/modelli/`, un'unica `palette.png`).

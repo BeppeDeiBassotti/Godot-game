@@ -50,6 +50,14 @@ static func pick(thief: NpcMind, victim_id: StringName, stock: Array[Inventory],
 	return found[-1]
 
 
+## Il padrone è tra i muri di casa sua, anche in un'altra stanza o a un altro piano
+## (Cuccurullo in caserma sotto la sua stanza): il dispetto non si fa, e chi l'ha in
+## agenda non ci sale neanche. `home_building` = l'edificio della casa, `owner_building`
+## = quello in cui sta il padrone adesso (BuildingZones; &"" = all'aperto).
+static func owner_in_building(home_building: StringName, owner_building: StringName) -> bool:
+	return home_building != &"" and home_building == owner_building
+
+
 ## `thief` è arrivato a casa di `victim` per il dispetto. `present`: chi c'è in casa ed è
 ## sveglio (lui escluso). Se c'è il padrone non se la sente e lascia perdere; altrimenti
 ## prende una cosa da `stock` (passa di mano qui), il rancore si sfoga e l'intenzione
