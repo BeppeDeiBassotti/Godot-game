@@ -8,5 +8,6 @@ id = &"scatola_7_62"
 display_name = "Caricatori 7,62"
 description = "Due caricatori da trenta colpi per l'AK-47."
 weight = 0.9
+volume = 0.58
 scene_path = "res://assets/oggetti/scatola_7_62.tscn"
 tags = Array[StringName]([&"munizioni"])

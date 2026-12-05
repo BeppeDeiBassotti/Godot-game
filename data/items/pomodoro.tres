@@ -8,5 +8,6 @@ id = &"pomodoro"
 display_name = "Pomodoro"
 description = "Un pomodoro maturo, l'ultimo della stagione."
 weight = 0.12
+volume = 0.31
 scene_path = "res://assets/oggetti/pomodoro.tscn"
 tags = Array[StringName]([&"cibo", &"verdura"])

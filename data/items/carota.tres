@@ -8,5 +8,6 @@ id = &"carota"
 display_name = "Carota"
 description = "Una carota dell'orto, con il ciuffo."
 weight = 0.1
+volume = 0.3
 scene_path = "res://assets/oggetti/carota.tscn"
 tags = Array[StringName]([&"cibo", &"verdura"])

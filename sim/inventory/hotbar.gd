@@ -11,6 +11,9 @@ extends RefCounted
 ## - un oggetto che esce lascia il posto, e se nell'inventario c'è un altro oggetto
 ##   dello stesso tipo prende il suo posto (mangi una mela, arriva la successiva);
 ## - un oggetto sta in un posto solo: assegnarlo altrove scambia i due posti;
+## - un posto indica una pila intera (Inventory.stacks(): 8 mele in una casella): la
+##   seconda mela raccolta va nella pila della prima e non prende un altro posto, e due
+##   posti non indicano mai la stessa pila;
 ## - un posto si può scegliere anche se è vuoto (`selected`): vuol dire mani vuote.
 
 const SIZE := 6
@@ -19,6 +22,9 @@ var slots: Array[ItemInstance] = []
 ## Il posto scelto adesso (−1 = nessuno). Può essere vuoto: si sta a mani vuote.
 var selected := -1
 var inventory: Inventory
+## L'oggetto nella mano sinistra (lo tiene aggiornato AgentState): la sua pila sta lì e
+## non nella barra.
+var apart: ItemInstance
 ## Gli oggetti che l'inventario aveva all'ultimo controllo: serve a capire chi è nuovo.
 var _known: Array[ItemInstance] = []
 
@@ -46,6 +52,26 @@ func has(item: ItemInstance) -> bool:
 	return index_of(item) >= 0
 
 
+## Vero se la pila dell'oggetto è già nella barra (l'oggetto stesso o uno della sua pila).
+func covers(item: ItemInstance) -> bool:
+	if pile_index(item) >= 0:
+		return true
+	if apart == null or item == null:
+		return false
+	return item == apart or (inventory != null and inventory.stack_of(item).has(apart))
+
+
+## La pila indicata dal posto `index` (vuota se il posto è vuoto).
+func pile_at(index: int) -> Array:
+	var item := item_at(index)
+	if item == null:
+		return []
+	if inventory == null:
+		return [item]
+	var pile := inventory.stack_of(item)
+	return pile if not pile.is_empty() else [item]
+
+
 ## Primo posto libero, o -1.
 func first_free() -> int:
 	return slots.find(null)
@@ -56,7 +82,7 @@ func first_free() -> int:
 func assign(item: ItemInstance, index: int) -> bool:
 	if index < 0 or index >= SIZE or item == null or inventory == null or not inventory.has(item):
 		return false
-	var old := index_of(item)
+	var old := pile_index(item)  # un altro della stessa pila già nella barra: si sposta la pila
 	if old == index:
 		return true
 	var there := slots[index]
@@ -104,7 +130,18 @@ func clear(index: int) -> void:
 
 
 func remove(item: ItemInstance) -> void:
-	clear(index_of(item))
+	clear(pile_index(item))
+
+
+## Il posto che indica la pila dell'oggetto (l'oggetto stesso o un altro della pila), o -1.
+func pile_index(item: ItemInstance) -> int:
+	var at := index_of(item)
+	if at >= 0 or inventory == null or item == null:
+		return at
+	for other: ItemInstance in inventory.stack_of(item):
+		if has(other):
+			return index_of(other)
+	return -1
 
 
 ## Rimette la barra d'accordo con l'inventario (chiamata a ogni suo cambiamento).
@@ -117,9 +154,20 @@ func sync() -> void:
 		if item == null or inventory.has(item):
 			continue
 		slots[i] = _same_kind_off_bar(item.item_id)
-	# chi è entrato va nel primo posto libero
+	# due posti sulla stessa pila (due mele raccolte prima delle pile): ne resta uno
+	var piles := inventory.stacks()
+	var seen: Array = []
+	for i in SIZE:
+		if slots[i] == null:
+			continue
+		var pile := _pile_in(piles, slots[i])
+		if seen.has(pile) or (apart != null and pile.has(apart)):
+			slots[i] = null
+		else:
+			seen.append(pile)
+	# chi è entrato va nel primo posto libero, se la sua pila non c'è già
 	for item in inventory.items:
-		if _known.has(item) or has(item):
+		if _known.has(item) or covers(item):
 			continue
 		if item.definition != null and item.definition.is_backpack():
 			continue
@@ -132,9 +180,16 @@ func sync() -> void:
 
 func _same_kind_off_bar(item_id: StringName) -> ItemInstance:
 	for other in inventory.items:
-		if other.item_id == item_id and not has(other):
+		if other.item_id == item_id and not covers(other):
 			return other
 	return null
+
+
+static func _pile_in(piles: Array[Array], item: ItemInstance) -> Array:
+	for pile: Array in piles:
+		if pile.has(item):
+			return pile
+	return [item]
 
 
 ## Per il salvataggio: gli uid degli oggetti (0 = posto vuoto).

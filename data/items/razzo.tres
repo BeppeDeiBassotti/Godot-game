@@ -8,5 +8,6 @@ id = &"razzo"
 display_name = "Razzo"
 description = "Un razzo per il lanciamissili."
 weight = 2.2
+volume = 11.66
 scene_path = "res://assets/oggetti/razzo.tscn"
 tags = Array[StringName]([&"munizioni"])
