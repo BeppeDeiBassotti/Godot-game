@@ -51,6 +51,56 @@ static func make_fist() -> Node3D:
 	return fist
 
 
+## Il braccio che regge l'oggetto impugnato: mano, avambraccio e manica low-poly che dal punto
+## di presa escono verso il basso a destra dello schermo. `item_basis` è la rotazione
+## dell'oggetto in mano: il braccio la annulla per restare allineato alla camera, e siccome
+## è figlio dell'oggetto (`grip` = dove lo regge, nel suo sistema) ne segue fendenti, rinculo e ricarica.
+static func make_arm(item_basis: Basis, grip: Vector3 = Vector3.ZERO) -> Node3D:
+	var arm := Node3D.new()
+	arm.name = "Braccio"
+	arm.transform = Transform3D(item_basis.inverse(), grip)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.87, 0.69, 0.56)
+	var sleeve := StandardMaterial3D.new()
+	sleeve.albedo_color = Color(0.36, 0.42, 0.33)
+	for part: Array in [
+		[Vector3(0.09, 0.085, 0.1), Vector3(0.0, 0.0, 0.0), skin],
+		[Vector3(0.075, 0.07, 0.2), Vector3(0.03, -0.045, 0.14), skin],
+		[Vector3(0.105, 0.095, 0.3), Vector3(0.07, -0.095, 0.38), sleeve],
+	]:
+		var mi := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = part[0]
+		mi.mesh = box
+		mi.position = part[1]
+		mi.rotation = Vector3(0.0, 0.0, -0.12) if part[2] == sleeve else Vector3(0.0, 0.0, -0.08)
+		mi.material_override = part[2]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		arm.add_child(mi)
+	return arm
+
+
+## Dove si impugna l'oggetto (nel sistema del modello): in fondo al manico per attrezzi e lame,
+## sotto la sagoma per il cibo, in basso e dietro per le armi da fuoco (dove sta l'impugnatura).
+static func grip_of(model: Node3D, category: StringName) -> Vector3:
+	var box := AABB()
+	var first := true
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var b := (mi as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		return Vector3.ZERO
+	var c := box.get_center()
+	match category:
+		&"arma_da_fuoco":
+			return Vector3(c.x, box.position.y + box.size.y * 0.2, box.end.z - maxf(0.04, box.size.z * 0.22))
+		&"cibo", &"munizioni", &"esplosivo":
+			return Vector3(c.x, box.position.y - 0.03, c.z + 0.02)
+		_:
+			return Vector3(c.x, box.position.y + 0.06, c.z)
+
+
 ## La bocca della canna: il punto più avanti (−Z) del modello.
 static func find_muzzle(model: Node3D) -> Vector3:
 	var front := 0.0

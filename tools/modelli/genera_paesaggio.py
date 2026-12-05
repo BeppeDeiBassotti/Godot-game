@@ -128,28 +128,39 @@ def _facing_center(tri):
 
 # --- Arredo della piazza ----------------------------------------------------------
 def panchina() -> tuple[Mesh, Mesh]:
+	"""Panchina di pietra e legno: sedile a tre assi, schienale inclinato, braccioli."""
 	m, c = Mesh(), Mesh()
 	for x in (-0.75, 0.75):
-		m.box((x - 0.06, 0, -0.22), (x + 0.06, 0.42, 0.22), "pietra")
+		m.box((x - 0.07, 0, -0.24), (x + 0.07, 0.42, 0.24), "pietra")
+		m.box((x - 0.09, 0.42, -0.26), (x + 0.09, 0.46, 0.26), "pietra")  # cappello del piedritto
+		m.box((x - 0.05, 0.46, -0.2), (x + 0.05, 0.66, -0.14), "legno_scuro")  # bracciolo: montante
+		m.box((x - 0.05, 0.66, -0.24), (x + 0.05, 0.7, 0.2), "legno_scuro")  # bracciolo: piano
 	for i in range(3):
 		z = -0.2 + i * 0.14
-		m.box((-0.95, 0.42, z), (0.95, 0.46, z + 0.12), "legno")
+		m.box((-0.95, 0.46, z), (0.95, 0.5, z + 0.12), "legno")
+	# schienale inclinato all'indietro, due assi sopra due montanti
 	for i in range(2):
-		y = 0.6 + i * 0.16
-		m.box((-0.95, y, 0.24), (0.95, y + 0.12, 0.28), "legno")
+		y = 0.62 + i * 0.17
+		dz = 0.24 + (y - 0.5) * 0.25
+		m.box((-0.95, y, dz), (0.95, y + 0.13, dz + 0.04), "legno")
 	for x in (-0.7, 0.7):
-		m.box((x - 0.04, 0.42, 0.24), (x + 0.04, 0.9, 0.3), "legno_scuro")
-	c.box((-0.95, 0, -0.22), (0.95, 0.46, 0.3), "pietra")
+		m.obox((x, 0.74, 0.3), (1, 0, 0), (0, 1, 0.25), 0.07, 0.6, 0.05, "legno_scuro")
+	c.box((-0.95, 0, -0.26), (0.95, 0.5, 0.34), "pietra")
 	return m, c
 
 
 def lampione() -> tuple[Mesh, Mesh]:
+	"""Lampione di ferro: base a zoccolo, fusto con anello, braccio e lanterna a vetri con cappello."""
 	m, c = Mesh(), Mesh()
-	m.frustum((0, 0, 0), 0.14, 0.12, 0.0, 0.3, 8, "ferro")
-	m.frustum((0, 0, 0), 0.05, 0.04, 0.3, 3.2, 6, "ferro")
-	m.box((-0.03, 3.1, -0.03), (0.03, 3.16, 0.5), "ferro")
-	m.frustum((0, 0, 0.5), 0.04, 0.18, 2.95, 3.12, 6, "ferro")
-	m.frustum((0, 0, 0.5), 0.1, 0.1, 2.9, 2.96, 6, "giallo")
+	m.frustum((0, 0, 0), 0.16, 0.13, 0.0, 0.18, 8, "ferro")
+	m.frustum((0, 0, 0), 0.13, 0.07, 0.18, 0.4, 8, "ferro")
+	m.frustum((0, 0, 0), 0.05, 0.04, 0.4, 3.2, 6, "ferro")
+	m.frustum((0, 0, 0), 0.09, 0.09, 1.4, 1.46, 6, "ferro")  # anello
+	m.box((-0.03, 3.1, -0.03), (0.03, 3.16, 0.5), "ferro")  # braccio
+	m.obox((0, 3.0, 0.1), (0, 0, 1), (0, 1, 0), 0.3, 0.22, 0.03, "ferro")  # mensola sotto il braccio
+	m.frustum((0, 0, 0.5), 0.1, 0.11, 2.86, 2.9, 6, "ferro")  # piatto della lanterna
+	m.frustum((0, 0, 0.5), 0.1, 0.13, 2.9, 3.08, 6, "giallo")  # vetri
+	m.frustum((0, 0, 0.5), 0.15, 0.03, 3.08, 3.22, 6, "ferro")  # cappello
 	c.box((-0.14, 0, -0.14), (0.14, 3.2, 0.14), "ferro")
 	return m, c
 
@@ -209,10 +220,16 @@ def carretto() -> tuple[Mesh, Mesh]:
 	for sz in (-1, 1):
 		m.box((-0.6, 0.52, sz * 0.9 - 0.04), (0.6, 0.85, sz * 0.9 + 0.04), "legno_vecchio")
 	for sx in (-1, 1):
+		# ruota: cerchione di ferro, mozzo e otto raggi (invece di un disco pieno)
 		tmp = Mesh()
-		tmp.frustum((0, 0, 0), 0.45, 0.45, -0.05, 0.05, 10, by_normal("legno_scuro", "ferro"))
+		tmp.frustum((0, 0, 0), 0.45, 0.45, -0.05, 0.05, 10, "ferro")
+		tmp.frustum((0, 0, 0), 0.43, 0.43, -0.03, 0.03, 10, "legno_scuro")
 		for pts, name in tmp.faces:
 			m.faces.append(([(sx * 0.7 + p[1], 0.45 + p[0], p[2]) for p in pts], name))
+		for i in range(4):
+			ang = i * math.pi / 4
+			m.obox((sx * 0.7, 0.45, 0.0), (0, 0, 1), (0, math.cos(ang), math.sin(ang)), 0.05, 0.84, 0.04, "legno_scuro")
+		m.box((sx * 0.7 - 0.07, 0.38, -0.07), (sx * 0.7 + 0.07, 0.52, 0.07), "ferro")
 	for sx in (-0.3, 0.3):
 		m.box((sx - 0.03, 0.4, 0.9), (sx + 0.03, 0.46, 2.0), "legno_vecchio")
 	m.box((-0.55, 0.52, -0.85), (0.55, 0.75, 0.2), "fieno")
@@ -222,10 +239,11 @@ def carretto() -> tuple[Mesh, Mesh]:
 
 def botte() -> tuple[Mesh, Mesh]:
 	m, c = Mesh(), Mesh()
-	m.lathe([(0.26, 0.0), (0.32, 0.25), (0.32, 0.5), (0.26, 0.75)], 10, by_normal("legno_chiaro", "legno"))
-	for y in (0.08, 0.66):
-		m.frustum((0, 0, 0), 0.3, 0.3, y, y + 0.04, 10, "ferro")
-	c.prism_y((0, 0, 0), 0.32, 8, 0.0, 0.75, "legno")
+	m.lathe([(0.24, 0.0), (0.31, 0.16), (0.35, 0.38), (0.31, 0.6), (0.24, 0.76)], 10, by_normal("legno_chiaro", "legno"))
+	for y, r in ((0.1, 0.285), (0.3, 0.345), (0.46, 0.345), (0.66, 0.285)):
+		m.frustum((0, 0, 0), r, r, y, y + 0.035, 10, "ferro")
+	m.frustum((0, 0, 0), 0.24, 0.24, 0.76, 0.78, 10, "legno_scuro")
+	c.prism_y((0, 0, 0), 0.34, 8, 0.0, 0.78, "legno")
 	return m, c
 
 
