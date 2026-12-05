@@ -63,6 +63,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_open and _ui.village.visible:
+		_ui.village.tick(delta)
 	if _status_left > 0.0:
 		_status_left -= delta
 		if _status_left <= 0.0:
@@ -110,6 +112,8 @@ func open() -> void:
 	if character.has_method("lock_controls"):
 		character.lock_controls(LOCK_SOURCE, true)
 	_refresh()
+	if _ui.village.visible:
+		_ui.village.refresh()
 
 
 ## Apre l'inventario affiancato a un contenitore (comodino, baule, frigo...).
@@ -196,6 +200,7 @@ func _refresh() -> void:
 
 func _refresh_container() -> void:
 	_ui.container_panel.visible = _container != null
+	_ui.village.visible = _container == null
 	for child in _ui.container_grid.get_children():
 		_ui.container_grid.remove_child(child)
 		child.queue_free()

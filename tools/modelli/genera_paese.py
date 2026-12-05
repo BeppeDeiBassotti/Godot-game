@@ -754,16 +754,20 @@ def main() -> None:
 	b_yaw = where["municipio"][2]
 	put("bacheca", "BachecaOrdinanze", bx, bz, b_yaw)
 	sc.subs.append('[sub_resource type="BoxShape3D" id="forma_bacheca"]\nsize = Vector3(1.5, 2.2, 0.5)\n')
-	sc.node(
-		f'[node name="Leggere" type="StaticBody3D" parent="{nav}/Arredo/BachecaOrdinanze"]\n'
-		"collision_layer = 4\ncollision_mask = 0\n"
-		f'script = ExtResource("{sc.res("res://world/bacheca_ordinanze.gd", "Script")}")'
-	)
-	sc.node(
-		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Arredo/BachecaOrdinanze/Leggere"]\n'
-		"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)\n"
-		'shape = SubResource("forma_bacheca")'
-	)
+	# tutte e due le bacheche si leggono con E: quella del municipio (ordinanze) e quella
+	# della piazza (appuntamenti, chi cerca qualcosa, avvisi: sim/world/notice_board.gd)
+	for board, kind in (("BachecaOrdinanze", "ordinanze"), ("Bacheca", "paese")):
+		sc.node(
+			f'[node name="Leggere" type="StaticBody3D" parent="{nav}/Arredo/{board}"]\n'
+			"collision_layer = 4\ncollision_mask = 0\n"
+			f'script = ExtResource("{sc.res("res://world/bacheca_ordinanze.gd", "Script")}")\n'
+			f'kind = &"{kind}"'
+		)
+		sc.node(
+			f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Arredo/{board}/Leggere"]\n'
+			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)\n"
+			'shape = SubResource("forma_bacheca")'
+		)
 	# miniera in cima ai tornanti, con l'ingresso verso chi sale
 	mx, mz, m_th = MINIERA[:3]
 	put("miniera", "Miniera", mx, mz, m_th, y=ground(mx, mz))

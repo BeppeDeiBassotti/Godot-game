@@ -41,7 +41,7 @@ Dispensa (`uses_pantry` consuma, `restocks_pantry` riempie, `PantryConsideration
 
 ## Posti a sedere
 
-`world/sedile.gd` (classe `Seat`, gruppo `sedili`, generati da `genera_paese.py` dai `punti["sedili"]` degli edifici e dalle panchine). Un'azione con un'animazione da seduti (`seduto`, `mangiare_seduto`, `scrivere`...) fa andare l'NPC al posto libero più vicino dello stesso luogo (entro 8 m, `Seat.place_id`); `seduto` usa l'animazione `seduto_panca`; senza posti si siede per terra. Mobili nuovi con sedute: aggiungi i loro posti in `punti["sedili"]`.
+`world/sedile.gd` (classe `Seat`, gruppo `sedili`, generati da `genera_paese.py` dai `punti["sedili"]` degli edifici e dalle panchine). Un'azione con un'animazione da seduti (`seduto`, `mangiare_seduto`, `scrivere`...) fa andare l'NPC al posto libero più vicino dello stesso luogo (entro 8 m, `Seat.place_id`); `seduto` usa l'animazione `seduto_panca`; senza posti si siede per terra. Mobili nuovi con sedute: aggiungi i loro posti in `punti["sedili"]`. **Da seduti** il corpo resta girato come la seduta (−Z del `Seat`) e con l'animazione da seduto qualunque cosa decida il `_think` (`Npc._keep_seat()`; `Npc.face()` da seduti non gira): guarda solo con gli occhi; se deve camminare si alza prima (`NpcSpot.release()`, che lo rimette dove era arrivato).
 
 ## Postazioni
 

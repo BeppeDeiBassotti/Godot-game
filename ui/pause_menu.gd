@@ -19,6 +19,8 @@ var _main: VBoxContainer
 var _confirm: VBoxContainer
 var _confirm_label: Label
 var _confirm_action := Callable()
+## Il sottomenu "Gameplay": gli interruttori delle regole del gioco (creatura, voci).
+var _gameplay: VBoxContainer
 var _fullscreen: Button
 var _lungo_button: Button
 var _rumors_button: Button
@@ -67,15 +69,26 @@ func _ready() -> void:
 	_button(_main, "Mouse e movimento", func() -> void: _open_settings(TAB_MOVEMENT))
 	_button(_main, "Comandi", func() -> void: _open_settings(TAB_KEYS))
 	_fullscreen = _button(_main, "", _toggle_fullscreen)
-	_lungo_button = _button(_main, "", _toggle_lungo)
-	_rumors_button = _button(_main, "", _toggle_rumors)
+	_button(_main, "Gameplay", _open_gameplay)
 	_main.add_child(_gap(4))
-	_build_time_rows(_main)
+	_build_time_box(_main)
 	_main.add_child(_gap(4))
 	_button(_main, "Salva partita", _save)
 	_load_button = _button(_main, "Carica partita", func() -> void: _ask("Caricare la partita salvata? Quello che hai fatto dopo si perde.", _load))
 	_button(_main, "Nuova partita", func() -> void: _ask("Cominciare una nuova partita? Quello che non hai salvato si perde.", _restart))
 	_button(_main, "Esci dal gioco", func() -> void: _ask("Uscire dal gioco? La partita in corso si perde.", _quit))
+
+	_gameplay = VBoxContainer.new()
+	_gameplay.add_theme_constant_override("separation", 8)
+	_gameplay.visible = false
+	box.add_child(_gameplay)
+	var sub := UiStyle.label("Gameplay", 16, UiStyle.TEXT)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_gameplay.add_child(sub)
+	_lungo_button = _button(_gameplay, "", _toggle_lungo)
+	_rumors_button = _button(_gameplay, "", _toggle_rumors)
+	_gameplay.add_child(_gap(4))
+	_button(_gameplay, "Indietro", _back)
 
 	_confirm = VBoxContainer.new()
 	_confirm.add_theme_constant_override("separation", 8)
@@ -163,6 +176,24 @@ func _reopen() -> void:
 # --- Il tempo -------------------------------------------------------------------
 
 
+## Il riquadro del tempo, staccato dagli altri pulsanti con un bordo e un titolo:
+## l'ora a cui saltare (‹ ›), il pulsante e la velocità.
+func _build_time_box(parent: VBoxContainer) -> void:
+	var frame := PanelContainer.new()
+	var style := UiStyle.panel_box(12.0, Color(0.13, 0.12, 0.1, 0.95))
+	style.border_color = Color(UiStyle.HIGHLIGHT, 0.55)
+	style.set_border_width_all(2)
+	frame.add_theme_stylebox_override("panel", style)
+	parent.add_child(frame)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 8)
+	frame.add_child(inner)
+	var head := UiStyle.label("FAR PASSARE IL TEMPO", 12, UiStyle.HIGHLIGHT)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	inner.add_child(head)
+	_build_time_rows(inner)
+
+
 ## Le righe del tempo: l'ora a cui saltare (‹ ›), il pulsante e la velocità.
 func _build_time_rows(parent: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
@@ -180,7 +211,7 @@ func _build_time_rows(parent: VBoxContainer) -> void:
 	_skip_note = UiStyle.label("", 12, UiStyle.TEXT_DIM)
 	_skip_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_skip_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_skip_note.custom_minimum_size = Vector2(300, 0)
+	_skip_note.custom_minimum_size = Vector2(276, 0)
 	parent.add_child(_skip_note)
 	_speed_button = _button(parent, "", _cycle_speed)
 
@@ -264,7 +295,13 @@ func _ask(question: String, action: Callable) -> void:
 
 func _back() -> void:
 	_confirm.visible = false
+	_gameplay.visible = false
 	_main.visible = true
+
+
+func _open_gameplay() -> void:
+	_main.visible = false
+	_gameplay.visible = true
 
 
 ## Nuova partita: riapre il gioco come un processo nuovo, così orologio, paese e

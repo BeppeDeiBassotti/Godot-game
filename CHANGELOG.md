@@ -15,6 +15,17 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **La mano sinistra, come in Minecraft**: una casellina a sinistra della barra rapida, sempre visibile. **F** scambia l'oggetto tra mano destra e sinistra (guardando una serratura F fa la serratura come prima). Nella sinistra tieni qualsiasi cosa, ma le armi lì non sparano e non feriscono (PR #182).
 - **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
 
+### Correzioni e comodità
+- **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
+- **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).
+- **Lo scatto parte da terra**: premere Maiusc in aria dopo un salto non ti fa più accelerare; si corre quando si ritocca terra (PR #181).
+- **"Offri…" più in basso**: dopo aver comprato qualcosa la riga per offrirlo non è più la prima del dialogo, sta vicino al commercio (PR #181).
+- **Animali più bassi e con il loro cursore**: versi delle bestie e cinguettii hanno il volume "Animali" nel pannello audio, e partono più bassi (PR #181).
+- **"Il paese adesso" nel Tab**: il riquadro che stava sempre in alto a sinistra ora è una colonna della finestra del Tab, più chiara: data, polso del paese e, per ogni abitante, cosa fa e dove, l'umore e cosa pensa di te, a parole e in numero. La vista piccola resta con F3 (PR #181).
+- **Menu di pausa più ordinato**: "Creatura horror" e "Voci che si deformano" stanno nel sottomenu **Gameplay**; il blocco per far passare il tempo ha un riquadro e un titolo suoi (PR #181).
+- **Le bacheche si leggono**: con E si apre una finestra. Quella della piazza ha gli appuntamenti della settimana (messe, scuola, corriera, carte del giovedì), chi cerca qualcosa (un lavoretto: "Ernesto cerca legna") e gli avvisi; quella del municipio le ordinanze in vigore e gli orari degli uffici (PR #181).
+- **Nomi sopra le teste più leggibili**: da lontano la scritta è un po' più grande, da vicino un pelo più piccola (PR #181).
+
 ### Abitanti
 - **Bill, il quindicesimo abitante** (PR #168): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.

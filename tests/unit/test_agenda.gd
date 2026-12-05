@@ -231,3 +231,12 @@ func test_thursday_cards_gather_people_at_the_osteria() -> void:
 			if c.action_id == &"carte" and c.applies_on(3) and not c.applies_on(2):
 				players += 1
 	assert_true(players >= 3, "il giovedì sera giocano a carte almeno in tre: %d" % players)
+
+
+func test_give_up_closes_the_entry_now() -> void:
+	var a := _agenda(1)
+	var e: Dictionary = a.entries[0]
+	Agenda.give_up(e, 8.5)
+	var closed := a.resolve(8.5)
+	assert_eq(closed.size(), 1, "rinunciato, l'impegno si chiude subito:")
+	assert_eq(e["outcome"], "MISSED")
