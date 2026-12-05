@@ -201,7 +201,7 @@ Problemi che non bloccano le PR aperte, ma vanno sistemati **prima** delle funzi
 
 | # | Problema | Dove | Va sistemato prima di | Regola |
 | --- | --- | --- | --- | --- |
-| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: il salvataggio li raccoglie dalla scena (`SaveSystem._save_pickups`), ma la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione) | `world/items/pickup.gd`, `autoload/world_state.gd` | NPC che cercano oggetti, proprietà | R1, R8 |
+| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: il salvataggio li raccoglie dalla scena (`SaveSystem._save_pickups`), ma la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione). Il registro c'è (`WorldItems`, `sim/items/world_items.gd`, scheda 20): manca collegarlo a `Pickup` e al salvataggio (H5) | `world/items/pickup.gd`, `autoload/world_state.gd` | NPC che cercano oggetti, proprietà | R1, R8 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.
 

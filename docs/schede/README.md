@@ -18,6 +18,7 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 | 15 | [La legge](15_legge.md) | L'appuntato sa solo quello che sa la sua mente: multe per bravate e furti, cella per chi fa del male a una persona (il doppio se è un bambino), cauzione, evasione |
 | 16 | [Sostanze](16_sostanze.md) | Alcol, tabacco e droghe: grappa che rovescia la visuale, cocaina ×2, canapa ×0,5 e verde, metanfetamina ×3 che storpia le parole; gli abitanti che se ne accorgono; chi fuma e chi si fa; il tossico |
 | 18 | [Segreti, indizi e leve](18_segreti_e_leve.md) | Versione 0.8: un segreto è un fatto che ancora non gira; il giocatore lo scopre a gradi dagli indizi (oggetti, posti, discorsi origliati, pedinamenti, confidenze) e lo usa nel dialogo (metterlo davanti, silenzio, ricatto, dirlo in giro, denuncia); percentuale di riuscita a destra delle righe; voci che si deformano |
+| 20 | [Case, stanze e allerta](20_case_e_stanze.md) | Versione 0.10: ogni edificio diviso in stanze con un livello di accesso (all'aperto, pubblica, ospiti, privata, proibita); "in casa" solo tra i muri, nell'orto il padrone viene a chiedere; reazione a gradini; allerta generale degli abitanti e inquietudine che dura giorni; vedere altri abitanti, oggetti e corpi; oggetti per terra nella simulazione; latrine con muri e porta; armeria e arena degli zombie a nord |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato

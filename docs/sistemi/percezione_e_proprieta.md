@@ -35,6 +35,21 @@ Dove: `sim/property/yard_rules.gd` (`YardRules`), chiamato da `actors/npc/percep
 
 Il cortile di uno è la fascia a ridosso dei muri di casa sua (`BuildingZones.YARD_MARGIN`) e l'intorno delle sue postazioni all'aperto (orto, legnaia: `SPOT_RADIUS`); botteghe, chiesa e luoghi senza padrone non ne hanno. **Passarci non è niente.** Solo se il padrone ti vede restarci a lungo (`ASK_AFTER`, circa un minuto vero; di notte la metà) ti chiede cosa ci fai (`cortile_chiede`), poi ti manda via (`cortile_via`, fatto `loitered`), poi avverte (`cortile_basta`, `WARNING`). Chi ti stima (`FRIENDLY`) ti saluta e basta (`cortile_saluto`); ospiti e gente di casa stanno dove vogliono. Fuori dal cortile il conto cala in fretta (`COOL_FACTOR`: passarci davanti più volte non si somma), chi ha appena bussato aspetta alla porta senza che conti, e dopo `FORGET_HOURS` senza vederti lì si riparte da zero.
 
+## Stanze e allerta (regole pronte, non ancora collegate)
+
+Dove: `sim/world/room_info.gd`, `sim/world/room_map.gd`, `sim/property/room_rules.gd`, `sim/property/room_watch.gd`, `sim/perception/alertness.gd`, `sim/items/world_items.gd`; progetto e piano degli agganci in `docs/schede/20_case_e_stanze.md` (versione 0.10).
+
+Sono **regole pure con i loro test**, che niente chiama ancora: nel gioco oggi vale quello scritto sopra. Chi le collega (PR H2–H6 della scheda) aggiorna questa sezione e toglie l'avviso.
+
+- **Stanze** (`RoomInfo`, `RoomMap`): ogni edificio diviso in stanze con padrone e livello (`OPEN` all'aperto, `PUBLIC`, `GUESTS`, `PRIVATE`, `FORBIDDEN`), scritte dal generatore in `data/terreno/stanze.json` nelle coordinate dell'edificio. `RoomMap.room_at(posizione)`: un punto in una scatola; vince il chiuso sull'aperto e la stanza più piccola. `check()` trova gli errori del generatore.
+- **In casa** (`RoomRules.is_in_house()`): la sola definizione. Al chiuso, in una stanza con padrone che adesso è riservata. Orti e cortili (`OPEN`) non sono mai casa: lì vale solo "Attorno a casa" (decisione dell'utente, 05/12/2026). Una stanza `PUBLIC` chiusa con un padrone vale come privata; le stanze degli ospiti di notte pure.
+- **Chi può starci** (`RoomRules.verdict()`): libero, di casa, ospite, ospite fuori posto, intruso, proibito. Per id: vale anche tra abitanti. Nella stanza proibita non entra nemmeno chi abita lì, solo il padrone e i `keepers`. Aprire un mobile vuole più fiducia che stare nella stanza (`may_open()`).
+- **A gradini** (`RoomRules.step()`, stato in `RoomWatch`): conta il tempo sotto gli occhi del padrone; ti rimanda di là, chiede, ti mette alla porta, e solo se resti scatta l'intrusione (da applicare con `WorldState.report_intrusion()`). Di notte o in una stanza privata niente domande; nella stanza proibita basta farsi vedere. La pazienza viene da carattere, stima, volte precedenti e allerta. Situazioni facoltative: `stanza_di_la_no`, `stanza_chiede`, `stanza_fuori`, `stanza_proibita`, `stanza_basta`.
+- **Allerta** (`Alertness`): `level` (l'allarme del momento, cala in ore) e `unease` (l'inquietudine, resta giorni). Uno stimolo è una riga in `STIMULI`. Effetti da leggere: `attention_factor()`, `patience_factor()`, `locks_door()`, `hides_spare_key()`, `sleeps_lightly()`, `check_pull()` per l'azione `controllare`, `respond()` (tende l'orecchio, va a vedere, si chiude in casa, corre a chiamare, scappa) secondo fegato e carattere. Si attacca tra abitanti (`catch_from()`).
+- **Oggetti per terra** (`WorldItems`): dove sono, da quando, chi li ha messi lì, e il loro posto (`out_of_place()`: spostati o spariti). È il registro del debito S-a.
+
+Prove: `test_rooms.gd`, `test_alertness.gd`, `test_world_items.gd`.
+
 ## Visite e bussare
 
 Dove: `sim/property/visit_rules.gd`.
