@@ -247,3 +247,22 @@ func test_household_without_caution_in_the_save_keeps_its_own() -> void:
 	d.erase("cautious_hours_left")
 	h.load_dict(d)
 	assert_almost(h.cautious_hours_left, 12.0)
+
+
+func test_spawner_state_round_trip_keeps_picked_mushrooms_gone() -> void:
+	var st := SpawnerState.new()
+	st.hours_since_spawn = 7.5
+	st.add("res://world/items/fungo.tscn", Vector3(1.2, 0.03, -0.4), 1.5, 100.0, true)
+	st.add("res://world/items/fungo.tscn", Vector3(-0.5, 0.03, 0.9), 0.2, 130.0, true)
+	var back := SpawnerState.from_dict(_through_json(st.to_dict()), 140.0)
+	assert_eq(back.items.size(), 2, "i due pezzi rimasti tornano")
+	assert_eq(back.hours_since_spawn, 7.5, "il tempo di ricrescita riparte da dove era")
+	assert_eq(float(back.items[1]["born"]), 130.0, "l'età serve al marciume")
+	assert_true((back.items[0]["pos"] as Vector3).is_equal_approx(Vector3(1.2, 0.03, -0.4)), "posto")
+	assert_true(bool(back.items[0]["frozen"]), "resta appoggiato al terreno")
+	# nessun pezzo nato nel futuro, righe senza scena scartate
+	var odd := SpawnerState.from_dict({"items": [{"scene": "a", "born": 999.0}, {"scene": ""}, 3]}, 50.0)
+	assert_eq(odd.items.size(), 1)
+	assert_eq(float(odd.items[0]["born"]), 50.0)
+	# fonte svuotata: salvata vuota resta vuota
+	assert_eq(SpawnerState.from_dict(_through_json(SpawnerState.new().to_dict()), 0.0).items.size(), 0)

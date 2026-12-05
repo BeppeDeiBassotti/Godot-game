@@ -47,7 +47,7 @@ Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la
 | --- | --- |
 | `tools/modelli/genera_paese.py`, `world/paese.tscn`, `data/terreno/valle.json` | Un solo thread per versione. Nella 0.7 è il thread di Bill (riparo, bacheca); nella 0.10 quello della mappa intermedia. Nessun altro lo tocca nel frattempo |
 | `tools/build_npcs.gd` e i `.tres` degli abitanti | Un solo thread per versione. Nella 0.7 Bill; nella 0.8 chi mette in agenda la miniera di notte |
-| `tools/build_voices.gd` (300 KB, un file solo) | Finché non è diviso per abitante (primo lavoro della 0.9), un solo thread alla volta scrive voci |
+| `tools/voci/<abitante>.gd` (voci, un file per abitante dalla 0.9) | Thread diversi possono scrivere voci insieme se toccano abitanti diversi; `tools/voci/_base.gd` e `build_voices.gd` solo un thread |
 | `sim/dialogue/dialogue_session.gd`, `ask_about.gd`, `chatter.gd` | Nella 0.8 sono dei segreti (S5, S6). I passi P3–P5 della scheda 19 (luoghi e fatti nelle battute, scene nel gioco, non ripetersi) partono dopo S6 |
 | `tools/ci/copertura_voci.sh` (il numero `MINIMO`) | Lo alza chi unisce una PR di voci, alla misura nuova meno un punto. Due PR di voci insieme: la seconda prende `main` e lo rialza |
 | `data/dialogue/argomenti/*.tres`, `sim/dialogue/notebook_titles.gd` | Bozza della vecchia storia: li riscrive il thread dei dati dei segreti (0.8), dopo l'approvazione della lista |

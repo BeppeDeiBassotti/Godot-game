@@ -41,3 +41,8 @@ si sentono più. Di notte dormono. Il coro di fondo `amb_uccelli` (senza posizio
 (`BirdSong.bed_amount()`, passato a `SoundRules.ambience_mix(ora, alberi)`): in piazza quasi non c'è.
 Il nodo è `AudioBirds` (`autoload/audio_birds.gd`, aiutante dell'autoload `Audio`), che ogni mezzo secondo chiede a
 `BirdSong` e fa suonare. È solo audio: non si salva.
+
+
+## Funghi, fiori e frutti nel salvataggio
+
+Le fonti che si riformano (`world/items/item_spawner.gd`, gruppo `fonti`: punti del bosco `bosco_natura.gd`, legna) salvano il loro stato con `SpawnerState` (`sim/nature/spawner_state.gd`): i pezzi rimasti (scena, posto, età) e le ore dall'ultima nascita. Sezione `fonti` (ordine 96) di `SaveSystem`, chiave = percorso della fonte nella scena. Il bosco nasce due fotogrammi dopo la scena, quindi lo stato non ancora usato aspetta in `item_spawner.pending` e la fonte lo prende appena nasce (scartato dopo 10 s). I pezzi delle fonti non sono nella sezione `oggetti_a_terra`. Un salvataggio senza la sezione lascia le fonti come nascono.

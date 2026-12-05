@@ -13,7 +13,7 @@ Versione 0.9 "Parole" di [`docs/PIANO_1_0.md`](../PIANO_1_0.md). Scritta il 05/1
 
 ## 2. Cosa vuol dire "coperto"
 
-**Casella** = quello che un abitante deve saper dire in un caso preciso. La chiave è quella che si scrive già nei generatori delle voci: `saluto`, `lamentela:fame`, `opinione@su=rosa`.
+**Casella** = quello che un abitante deve saper dire in un caso preciso. La chiave è quella che si scrive già nei file delle voci (`tools/voci/<abitante>.gd`): `saluto`, `lamentela:fame`, `opinione@su=rosa`.
 
 **Battute di una casella** = le frasi **sue** (con il suo `npc_id`) in quella casella. Una frase con le varianti `[[a|b|c]]` conta per tre, perché `LineGrammar` ne sceglie una fresca ogni volta. Le frasi comuni di `base_phrases.tres` e le battute di ripiego non contano: sono la voce di "un paesano qualunque".
 
@@ -209,14 +209,14 @@ La tabella dice se le battute **ci sono**; il criterio del piano chiede anche ch
 | Sigla | Cosa | Chi | File | Quando |
 | --- | --- | --- | --- | --- |
 | **P1** ✅ | Questa scheda, `VoiceCoverage`, la prova di copertura in CI, il formato delle scene con svolgimento, registro e controllo, `tools/build_scenes.gd` | Fable | `sim/dialogue/voice_coverage.gd`, `sim/dialogue/scene/`, `tests/soak/copertura_voci.gd`, `tools/` | Fatto |
-| **P2** | Riempire la tabella: prima le 43 situazioni che nessuno ha, le opinioni sui familiari, i doppioni tra le voci della 0.7; poi abitante per abitante fino a "piena" | Opus, di notte | i file delle voci divisi per abitante | Appena il thread "Dividere le voci per abitante" ha unito |
+| **P2** | Riempire la tabella: prima le 43 situazioni che nessuno ha, le opinioni sui familiari, i doppioni tra le voci della 0.7; poi abitante per abitante fino a "piena" | Opus, di notte | `tools/voci/<abitante>.gd` (divisi dalla #184) | Subito |
 | **P3** | Luoghi e fatti chiesti dal codice (`@su=` sui posti, `commento_<grado>`) | Fable | `ask_about.gd`, `dialogue_session.gd`, `chatter.gd` | Dopo S6 |
 | **P4** | Le scene nel gioco: `SceneFacts`, sessione, finestra, salvataggio, F3, taccuino, giro del giocatore | Fable | `dialogue_session.gd`, `ui/dialogue_box.gd`, `autoload/world_save.gd` | Dopo S6 |
 | **P5** | Non ripetersi dal vivo: conto nel giro del giocatore, memoria delle frasi del giorno | Fable | `giro_del_giocatore.gd`, `player_talk.gd`, `mind_save.gd` | Dopo P3 |
 | **P6** | Le scene: documento per l'utente (una per abitante, tre per Don Livio, Aldo ed Ernesto), poi i dati | Opus, poi Fable per la revisione | `tools/scene/` | Il documento subito; i dati dopo P4 |
 | **P7** | Chiusura: tabella piena, minimo della CI a 100, giro del giocatore senza ripetizioni | Fable | `tools/ci/copertura_voci.sh` | Fine 0.9 |
 
-Chi scrive voci (P2) lavora così: lancia la prova con `solo=<abitante>`, scrive le caselle dell'elenco, rigenera, rilancia finché l'abitante è pieno, alza `MINIMO` in `tools/ci/copertura_voci.sh`. Non serve leggere il codice.
+Chi scrive voci (P2) lavora così: lancia la prova con `solo=<abitante>`, scrive le caselle dell'elenco in `tools/voci/<abitante>.gd`, rigenera con `tools/build_voices.gd`, rilancia finché l'abitante è pieno, alza `MINIMO` in `tools/ci/copertura_voci.sh`. Non serve leggere il codice.
 
 **Quanto testo è.** Portare tutti a "piena" vuol dire circa 5.200 caselle da riempire o irrobustire: a due battute per casella (quattro per le frequenti) sono nell'ordine di **9.000–10.000 battute nuove**, contro le 4.400 di oggi. È il lavoro notturno previsto dal piano (regola 7), e va fatto a blocchi per famiglia di situazioni, non per abitante intero, così le voci restano confrontabili.
 

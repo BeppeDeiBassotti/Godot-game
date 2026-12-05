@@ -7,7 +7,7 @@ extends RefCounted
 ## (tests/soak/copertura_voci.gd sulla cartella vera, i test con frasi scritte a mano).
 ##
 ## Una "casella" è quello che un abitante deve saper dire in un caso preciso:
-## "saluto", "lamentela:fame", "opinione@su=rosa" (stesse chiavi di tools/build_voices.gd).
+## "saluto", "lamentela:fame", "opinione@su=rosa" (stesse chiavi di tools/voci/<abitante>.gd).
 ## Di ogni casella si conta il FONDO: quante frasi sue restano nello stato peggiore tra
 ## quelli che capitano davvero (umore, stima per il giocatore, ora, ruolo). Tre saluti che
 ## valgono solo da amici lasciano il fondo a zero: con un forestiero parla la frase comune.
