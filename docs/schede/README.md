@@ -18,6 +18,7 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 | 15 | [La legge](15_legge.md) | L'appuntato sa solo quello che sa la sua mente: multe per bravate e furti, cella per chi fa del male a una persona (il doppio se è un bambino), cauzione, evasione |
 | 16 | [Sostanze](16_sostanze.md) | Alcol, tabacco e droghe: grappa che rovescia la visuale, cocaina ×2, canapa ×0,5 e verde, metanfetamina ×3 che storpia le parole; gli abitanti che se ne accorgono; chi fuma e chi si fa; il tossico |
 | 18 | [Segreti, indizi e leve](18_segreti_e_leve.md) | Versione 0.8: un segreto è un fatto che ancora non gira; il giocatore lo scopre a gradi dagli indizi (oggetti, posti, discorsi origliati, pedinamenti, confidenze) e lo usa nel dialogo (metterlo davanti, silenzio, ricatto, dirlo in giro, denuncia); percentuale di riuscita a destra delle righe; voci che si deformano |
+| 19 | [Copertura dei dialoghi e scene](19_copertura_e_scene.md) | Versione 0.9: una prova automatica legge le voci e dice, abitante per abitante, dove non ha parole sue, dove ne ha una sola e quali frasi sono doppie; il formato delle scene scritte a mano, con scelte, prove con la percentuale, finali che lasciano il segno |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato

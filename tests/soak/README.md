@@ -96,3 +96,27 @@ che ogni mente guarda a ogni tick.
 
 Misura del 02/12/2026: 5 menti 0,15 ms a tick (0,6 ms al secondo); 14 menti 0,24 ms a tick
 (2,7 ms al secondo), il tick più lungo 6,7 ms.
+
+## Copertura delle voci (`copertura_voci.gd`)
+
+Legge le voci vere (`data/dialogue/voci/*.tres`) e dice, abitante per abitante, dove non ha
+parole sue, dove ne ha una sola e la ripeterà, quali frasi sono doppie, di quali altri
+abitanti e di quali posti non ha niente da dire, e quante scene scritte a mano ha. L'elenco
+delle situazioni lo ricava dal codice (le costanti `LINES`, le chiamate a `say_or`, gli
+storylet). Non fa partire il paese: dura pochi secondi. Regole e soglie nella scheda 19
+(`docs/schede/19_copertura_e_scene.md`).
+
+```
+godot --headless --path . --script res://tests/soak/copertura_voci.gd -- solo=rosa
+```
+
+- `solo=id`: un abitante solo, con ogni casella per esteso.
+- `tutto=1`: tutte le caselle di tutti.
+- `md=percorso`, `json=percorso`: scrive la tabella in Markdown o il rapporto intero in JSON.
+- `minimo=N`: esce con 1 se la copertura totale è sotto N per cento.
+
+Esce con 1 per una situazione che nessun codice chiede (un refuso nella chiave: quelle frasi
+non verrebbero mai dette), per una scena scritta a mano con un errore (`SceneCheck`), per una
+voce che manca. I buchi di copertura non fanno fallire: sono la misura di quanto resta da
+scrivere. La CI lo lancia con `tools/ci/copertura_voci.sh`, che ha il minimo sotto cui fallisce:
+chi aggiunge frasi lo alza. Se tocchi le voci, lancialo.
