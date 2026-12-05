@@ -73,6 +73,27 @@ func test_never_moves_into_a_home_or_where_the_listener_lives_or_works() -> void
 		assert_eq(heard.place, &"negozio", "l'unico altro posto è dove lavora lui, o una casa")
 
 
+func test_never_moves_into_a_home_with_another_name() -> void:
+	# la baita di Tóni è casa sua anche se non si chiama "casa_"; e l'elenco vero delle
+	# case copre anche i nomi che non si riconoscono
+	assert_true(RumorDistortion.is_home(&"baita_margaro"))
+	var toni := _mind(&"toni")
+	toni.home_place = &"rifugio"
+	var homes := RumorDistortion.homes_of({&"toni": toni, &"rosa": _mind(&"rosa")})
+	assert_eq(homes, [&"rifugio"] as Array[StringName])
+	var rosa := _mind(&"rosa")
+	for place: StringName in [&"baita_margaro", &"rifugio"]:
+		var visit := _theft(&"gigi", &"aldo")
+		visit.place = place
+		rosa.memory.add(visit)
+	var source := _theft().retold(&"aldo", 0.0, seeded_rng())
+	for i in 100:
+		source.object = StringName("derubato_%d" % i)
+		var heard := source.retold(&"rosa", 1.0, seeded_rng(i))
+		RumorDistortion.detail(heard, source, rosa, _mind(&"aldo"), homes)
+		assert_eq(heard.place, &"negozio")
+
+
 func test_no_other_place_no_move() -> void:
 	var rosa := _mind(&"rosa")
 	var source := _theft().retold(&"aldo", 0.0, seeded_rng())
@@ -178,6 +199,26 @@ func test_other_versions_and_notebook() -> void:
 		var others: Array = row["others"]
 		assert_eq(others.size(), 1)
 		assert_eq(others[0], "Gigi" if row["about"] == &"bill" else "Bill")
+
+
+func test_two_thefts_on_different_days_are_not_versions() -> void:
+	# due furti veri alla stessa persona, in giorni diversi, sono due fatti
+	var pk := PlayerKnowledge.new()
+	var first := _theft(&"gigi")
+	first.game_time = 10.0
+	var second := _theft(&"bill")
+	second.game_time = 100.0
+	pk.hear(first.retold(&"aldo", 0.0, seeded_rng()))
+	pk.hear(second.retold(&"aldo", 0.0, seeded_rng()))
+	assert_true(RumorDistortion.other_versions(pk.rumors, pk.rumors.memories[0]).is_empty())
+	for row in Notebook.rumors(pk, {}):
+		assert_true((row["others"] as Array).is_empty(), "nessun \"altri dicono\"")
+	# la versione nata da una colpa scaricata tiene l'ora del fatto vero
+	var fake := RumorDistortion.blame(first, &"rosa", &"toni", seeded_rng())
+	pk.hear(fake)
+	var versions := RumorDistortion.other_versions(pk.rumors, pk.rumors.find_by_key(fake.key()))
+	assert_eq(versions.size(), 1)
+	assert_eq(versions[0].subject, &"gigi")
 
 
 func test_distorted_survives_save() -> void:

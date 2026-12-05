@@ -43,15 +43,19 @@ static func chance(speaker: NpcMind) -> float:
 ## esagerata se la deformazione è scattata. Se chi racconta l'aveva solo sentita può
 ## cambiare anche il posto. Restituisce cosa è cambiato: PLACE, WEIGHT o &"" (niente).
 ## Mai in una casa, e mai dove chi ascolta abita o lavora: lì saprebbe che non è vero,
-## e un fatto "in casa mia" lo prenderebbe come fatto a lui (Offense.is_personal).
-static func detail(heard: Memory, source: Memory, speaker: NpcMind, listener: NpcMind) -> StringName:
+## e un fatto "in casa mia" il padrone lo prenderebbe come fatto a lui, anche quando la
+## voce gli arriva dopo altri passaggi (Offense.is_personal). `homes`: le case di tutti
+## (i `home_place` delle menti), che non sempre si riconoscono dal nome.
+static func detail(heard: Memory, source: Memory, speaker: NpcMind, listener: NpcMind, homes: Array[StringName] = []) -> StringName:
+	# la deformazione è scattata se il peso è cambiato: un fatto senza peso (o già al
+	# massimo) non cambia mai posto, e va bene così
 	if is_equal_approx(heard.emotional_weight, source.emotional_weight):
 		return &""  # non è scattata adesso
 	if source.source != Memory.Source.HEARD or source.place == &"":
 		return WEIGHT
 	var others: Array[StringName] = []
 	for p in known_places(speaker, source.place):
-		if not is_home(p) and p != speaker.home_place and p != listener.home_place and not listener.workplaces.has(p) and not listener.workplaces.has(String(p)):
+		if not is_home(p) and not homes.has(p) and p != speaker.home_place and p != listener.home_place and not listener.workplaces.has(p) and not listener.workplaces.has(String(p)):
 			others.append(p)
 	if others.is_empty() or _roll([speaker.npc_id, listener.npc_id, source.key(), "posto"]) >= PLACE_SHARE:
 		return WEIGHT
@@ -61,9 +65,21 @@ static func detail(heard: Memory, source: Memory, speaker: NpcMind, listener: Np
 	return PLACE
 
 
-## `place` è la casa di qualcuno.
+## `place` è la casa di qualcuno, a giudicare dal nome (casa_…, baita_…). Chi ha
+## l'elenco vero delle case lo passa a detail() in `homes`.
 static func is_home(place: StringName) -> bool:
-	return String(place).begins_with("casa_")
+	var id := String(place)
+	return id.begins_with("casa_") or id.begins_with("baita_")
+
+
+## Le case di tutti: i `home_place` delle menti in `minds` (id -> NpcMind).
+static func homes_of(minds: Dictionary) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: Variant in minds:
+		var home: StringName = (minds[id] as NpcMind).home_place
+		if home != &"" and not out.has(home):
+			out.append(home)
+	return out
 
 
 ## I posti che `mind` conosce (casa, lavoro, dove sono successe le cose che ricorda),
@@ -121,13 +137,20 @@ static func _roll(parts: Array) -> float:
 	return float(absi(hash("|".join(PackedStringArray(parts)))) % 10000) / 10000.0
 
 
+## Due versioni parlano dello stesso fatto solo se è successo nello stesso momento
+## (ore di gioco): due furti allo stesso derubato in giorni diversi sono due fatti.
+const SAME_MOMENT_HOURS := 1.0
+
+
 ## Le altre versioni dello stesso fatto in `store`: stessa cosa fatta alla stessa
-## persona o roba, ma da un altro (chi dice che è stato uno, chi un altro).
+## persona o roba, nello stesso momento, ma da un altro (chi dice che è stato uno, chi
+## un altro). Una versione nata da blame() tiene l'ora del fatto vero (Memory.retold).
 static func other_versions(store: MemoryStore, m: Memory) -> Array[Memory]:
 	var out: Array[Memory] = []
 	if m.object == &"":
 		return out
 	for other: Memory in store.memories:
-		if other != m and other.verb == m.verb and other.object == m.object and other.subject != m.subject:
+		if other != m and other.verb == m.verb and other.object == m.object and other.subject != m.subject \
+				and absf(other.started() - m.started()) <= SAME_MOMENT_HOURS:
 			out.append(other)
 	return out

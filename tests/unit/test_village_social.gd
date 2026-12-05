@@ -51,7 +51,7 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 			for kind in said:
 				done[String(kind)] += 1
 			if not said.has(Intention.TELL_OFF):
-				RumorExchange.exchange(mind, other, ctx.rng, ctx.total_hours()))
+				RumorExchange.exchange(mind, other, ctx.rng, ctx.total_hours(), RumorDistortion.homes_of(minds)))
 		mind.action_changed.connect(func(_a: NpcAction) -> void: on_the_road[id] = TRAVEL)
 		mind.goal_changed.connect(func(ev: GoalBook.Event, g: Goal) -> void:
 			if ev != GoalBook.Event.ACHIEVED or not minds.has(g.about):

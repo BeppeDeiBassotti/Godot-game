@@ -250,6 +250,25 @@ func test_verify_names_the_real_culprit() -> void:
 	assert_eq(knowledge.confirmed_by("ottavio|stole|giulia"), [&"rosa"] as Array[StringName])
 
 
+func test_verify_does_not_deny_another_theft_from_the_same_person() -> void:
+	# Rosa ha visto Ottavio rubare a Giulia la settimana scorsa; la voce dice che ieri
+	# è stato Don Livio: sono due fatti, lei non sa niente del secondo
+	var rosa := _mind("rosa")
+	var old := _fact(&"ottavio", &"stole", &"giulia", -40.0)
+	old.game_time = 5.0
+	rosa.memory.add(old)
+	var heard := _fact(&"don_livio", &"stole", &"giulia", -40.0, Memory.Source.HEARD)
+	heard.game_time = 150.0
+	heard.reliability = 0.6
+	heard.heard_from = &"giulia"
+	knowledge.hear(heard)
+	var s := _start(rosa)
+	_warm(rosa)
+	AskAbout.verify(s, heard, ctx, rng)
+	assert_true(s.last_situation != &"chiedi_vero_altro", "non smentisce: %s" % s.last_situation)
+	assert_almost(heard.reliability, 0.6, 0.001, "la voce vera non perde credito")
+
+
 func test_verify_unknown_plants_a_doubt_in_the_curious() -> void:
 	var heard := _fact(&"bruno", &"stole", &"carla", -40.0, Memory.Source.HEARD)
 	knowledge.hear(heard)
