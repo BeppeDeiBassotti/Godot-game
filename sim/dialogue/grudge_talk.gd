@@ -70,7 +70,10 @@ static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 
 ## Il giocatore chiede scusa. Restituisce la battuta dell'NPC.
 static func apologize(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
-	var accepted := MindMemory.accept_apology(s.mind, MindMemory.owed_apology(s.mind, AgentState.PLAYER_ID))
+	var wrong := MindMemory.owed_apology(s.mind, AgentState.PLAYER_ID)
+	# la riga mostra la percentuale: le accetta se passa (Persuasion); il torto pesa meno comunque
+	var accepted := Persuasion.grants(Persuasion.apology_chance(s.mind, wrong), s.mind.npc_id, ctx)
+	MindMemory.accept_apology(s.mind, wrong, not accepted)
 	var situation := &"scuse_accettate" if accepted else &"scuse_fredde"
 	return s.say_or(situation, ctx, rng, LINES[situation])
 

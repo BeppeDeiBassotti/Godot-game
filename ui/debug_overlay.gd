@@ -87,8 +87,11 @@ func _full(lines: PackedStringArray) -> void:
 	if player != null:
 		_nature(lines, player)
 	var lungo := get_tree().get_first_node_in_group(&"lungo") as Stalker
-	lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
-		(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
+	if not WorldState.stalker_enabled:
+		lines.append("Il Lungo: spento (menu di pausa)")
+	else:
+		lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
+			(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
 	var bodies: Dictionary = {}  # npc_id -> Character
@@ -110,6 +113,9 @@ func _full(lines: PackedStringArray) -> void:
 				lines.append("  segreto%s: %s · tu: %s · uscito %.0f%s" % [" (bozza)" if s.draft else "", s.shown_title(true),
 					SecretRules.LEVEL_NAMES[WorldState.secret_level(s)], WorldState.secret_exposure(s),
 					"" if s.owner_id == mind.npc_id else " · di %s" % s.owner_id])
+			var covert := CovertRules.describe(mind, GameClock.time.total_hours, GameClock.time.day())
+			if covert != "":
+				lines.append("  " + covert)
 			var body: Character = bodies.get(mind.npc_id)
 			if body != null and body.inventory != null:
 				var anim_name: StringName = body.model.anim.assigned_animation if body.model != null else &""

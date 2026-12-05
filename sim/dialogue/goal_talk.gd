@@ -149,7 +149,7 @@ static func _give(s: DialogueSession, g: Goal, ctx: WorldContext, rng: RandomNum
 
 static func _ask_favour(s: DialogueSession, def: GoalDefinition, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var mind := s.mind
-	if s.rapport() < def.min_rapport - CharacterTraits.favour_ease(s.mind.personality):
+	if not Persuasion.grants(Persuasion.favour_chance(s, def), mind.npc_id, ctx):
 		var why := GrudgeTalk.refusal(s, &"favore_rancore", ctx, rng)
 		return why if why != "" else _say(s, &"favore_no", ctx, rng)
 	var g := mind.give_goal(def, ctx.day)

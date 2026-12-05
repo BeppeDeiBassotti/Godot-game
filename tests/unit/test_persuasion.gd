@@ -176,3 +176,56 @@ func test_deny_depends_on_whose_word_weighs_more() -> void:
 	assert_true(Persuasion.deny_chance(rosa, m) < even, "si fida di chi gliel'ha detto")
 	rosa.relationship_with(ME).adjust_lasting(0.0, 80.0)
 	assert_true(Persuasion.deny_chance(rosa, m) > even, "si fida di più di te")
+
+
+func _wrong(m: NpcMind, verb: StringName, weight: float) -> Memory:
+	var w := Memory.new()
+	w.subject = ME
+	w.verb = verb
+	w.object = m.npc_id
+	w.emotional_weight = weight
+	m.memory.add(w)
+	return w
+
+
+func test_grants_is_sure_at_the_ends_and_follows_the_threshold_between() -> void:
+	assert_true(Persuasion.grants(1.0, &"rosa", ctx), "un sì sicuro")
+	assert_false(Persuasion.grants(0.0, &"rosa", ctx), "un no sicuro")
+	assert_eq(Persuasion.grants(0.5, &"rosa", ctx), Persuasion.passes(0.5, &"rosa", Persuasion.Kind.CONVINCE, ctx))
+	assert_eq(Persuasion.shown_sure(0.0), 0)
+	assert_eq(Persuasion.shown_sure(1.3), 100)
+	assert_eq(Persuasion.shown_sure(0.52), Persuasion.shown(0.52))
+
+
+func test_apology_weighs_the_wrong_and_a_grave_one_is_a_sure_no() -> void:
+	var m := _mind("ernesto")
+	var light := Persuasion.apology_chance(m, _wrong(m, &"insulted", -15.0))
+	var heavy := Persuasion.apology_chance(m, _wrong(m, &"insulted", -45.0))
+	assert_true(light > heavy and heavy > 0.0, "più pesa meno le accetta: %.2f, %.2f" % [light, heavy])
+	assert_eq(Persuasion.apology_chance(m, _wrong(m, &"stole_from", -60.0)), 0.0, "un torto grave non si scusa a parole")
+
+
+func test_apology_row_shows_the_number_it_uses() -> void:
+	var m := _mind("ernesto")
+	var w := _wrong(m, &"insulted", -40.0)
+	var s := _start(m)
+	var seen := false
+	var options := s.options()
+	Persuasion.annotate(options, s, ctx)
+	for o in options:
+		if o.kind == DialogueOption.Kind.APOLOGIZE:
+			seen = true
+			assert_eq(o.chance, Persuasion.shown_sure(Persuasion.apology_chance(m, w)))
+			assert_eq(o.chance_kind, int(Persuasion.Kind.CONVINCE))
+	assert_true(seen, "la riga delle scuse c'è")
+
+
+func test_enter_follows_esteem_and_hostility_shuts_the_door() -> void:
+	var m := _mind("rosa")
+	var cold := Persuasion.enter_chance(m, 10.0)
+	m.relationship_with(ME).adjust_lasting(30.0, 30.0)
+	var warm := Persuasion.enter_chance(m, 10.0)
+	assert_true(warm > cold, "chi ti stima apre più volentieri: %.2f -> %.2f" % [cold, warm])
+	assert_true(Persuasion.enter_chance(m, 23.5) < warm, "di notte meno")
+	m.relationship_with(ME).hostility = Hostility.Level.HOSTILE
+	assert_eq(Persuasion.enter_chance(m, 10.0), 0.0, "chi ce l'ha con te non apre")

@@ -22,6 +22,8 @@ var animals: AnimalRegistry
 ## L'umore che ognuno ha in faccia (npc_id -> soddisfazione 0..100): chi è nello
 ## stesso luogo lo vede. Vuoto nei test che non ne hanno bisogno.
 var moods: Dictionary = {}
+## Chi dorme adesso (npc_id -> true): chi dorme non vede e non fa compagnia.
+var asleep: Dictionary = {}
 ## Il luogo in cui si trova il giocatore (&"" = da nessuna parte / non si sa). Non sta
 ## in npc_places: gli NPC non lo contano come compagnia per chiacchierare da soli.
 var player_place: StringName = &""

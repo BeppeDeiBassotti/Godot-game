@@ -97,6 +97,60 @@ static func clues(knowledge: PlayerKnowledge, names: Dictionary, titles: Diction
 	return out
 
 
+## La pagina "Segreti" (scheda 18): ogni segreto almeno sospettato, con il titolo (vago
+## finché è un sospetto), il grado a parole e gli indizi con la loro riga, dal più
+## recente. `carried`: gli oggetti che il giocatore ha addosso (una prova vale finché c'è).
+static func secrets(knowledge: PlayerKnowledge, catalog: SecretCatalog, names: Dictionary, carried: Array[StringName] = []) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s in catalog.all():
+		var level := SecretRules.level(knowledge, s, carried)
+		if level == SecretRules.Level.NONE:
+			continue
+		var rows: Array[Dictionary] = []
+		var last := 0.0
+		for c in s.clues:
+			if not knowledge.has_clue(c.id):
+				continue
+			var info: Dictionary = knowledge.clues[c.id]
+			var note := c.note if c.note != "" else _clue_note(c, names)
+			if not SecretRules.speaks(knowledge, c):
+				note += " (non sai ancora cosa vuol dire)"
+			rows.append({"note": note, "kind": Clue.KIND_NAMES[c.kind], "hour": float(info["hour"]), "proof": c.proof})
+			last = maxf(last, float(info["hour"]))
+		for extra: Array in [[Clue.confessed_id(s.id), "Te l'ha detto %s." % MemoryText.name_of(s.owner_id, names)],
+				[Clue.hinted_id(s.id), "%s te l'ha fatto capire a mezze parole." % MemoryText.name_of(s.owner_id, names)],
+				[Clue.heard_id(s.id), "L'hai sentito dire in giro."],
+				[Clue.seen_id(s.id), "L'hai visto con i tuoi occhi."]]:
+			if knowledge.has_clue(extra[0]):
+				var hour := float((knowledge.clues[extra[0]] as Dictionary)["hour"])
+				rows.append({"note": extra[1], "kind": "a parole", "hour": hour, "proof": false})
+				last = maxf(last, hour)
+		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["hour"] > b["hour"])
+		out.append({
+			"id": s.id,
+			"title": s.shown_title(level >= SecretRules.Level.KNOWS),
+			"owner": MemoryText.name_of(s.owner_id, names),
+			"level": level,
+			"level_name": SecretRules.LEVEL_NAMES[level],
+			"clues": rows,
+			"hour": last,
+		})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["hour"] > b["hour"])
+	return out
+
+
+## La riga di un indizio che non ne ha una scritta.
+static func _clue_note(c: Clue, names: Dictionary) -> String:
+	match c.kind:
+		Clue.Kind.ITEM:
+			return "%s." % _capital(_item_name(String(c.ref)))
+		Clue.Kind.TESTIMONY:
+			return "Te ne ha parlato %s." % MemoryText.name_of(c.ref, names)
+		Clue.Kind.TOLD:
+			return "Te ne ha parlato lui."
+	return "Una cosa che hai visto."
+
+
 ## Il titolo leggibile di un fatto: quello scritto nei dati (`titles`: id -> titolo),
 ## altrimenti uno ricavato dall'id per i fatti che nascono dal gioco.
 static func title(fact: StringName, names: Dictionary, titles: Dictionary = {}) -> String:

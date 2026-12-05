@@ -201,7 +201,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Bambini non feribili**: il colpo si vede, il bambino scappa dal genitore, il paese lo sa come aggressione grave.
 - **Un morto in paese**: chi lo trova grida e corre ad avvertire l'autorità (appuntato, o il sindaco se l'appuntato non c'è), facendo il nome del colpevole se l'ha visto.
 - **Zombie** nella zona lontana, duri contro le armi da fuoco; ogni tanto uno scende in paese di notte (porte chiuse, fughe, chiacchiere).
-- **Il Lungo**: creatura horror originale (quasi tre metri, teschio da cervo, pelle non sua sulle spalle, occhi chiari), di notte nel bosco fitto ti segue, ricompare alle spalle, sparisce se lo fissi, imita le voci di chi conosci, una notte si fa trovare davanti e strilla. Non attacca. Gli abitanti ti avvertono e ti leggono in faccia se l'hai visto.
+- **Il Lungo**: creatura horror originale (quasi tre metri, teschio da cervo, pelle non sua sulle spalle, occhi chiari), di notte nel bosco fitto ti segue, ricompare alle spalle, sparisce se lo fissi, imita le voci di chi conosci, una notte si fa trovare davanti e strilla. Non attacca. Gli abitanti ti avvertono e ti leggono in faccia se l'hai visto. Si può spegnere dal menu di pausa (Esc, "Creatura horror"; richiesta dell'utente del 05/12/2026 per un'amica a cui non piace l'horror): la scelta vale per tutte le partite.
 
 ### Legge (`legge.md`, scheda 15)
 - L'appuntato sa solo quello che sa la sua mente (visto o sentito con affidabilità ≥ 0,55; i sospetti non contano; la legittima difesa non si punisce).
@@ -251,7 +251,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 **Sistemi rimasti a metà (stub o TODO nel codice):**
 - **Deformazione delle voci**: fatta il 05/12 (S7 della scheda 18, `sim/rumor_distortion.gd`): peso, posto e colpevole. Manca la versione annacquata dei segreti (arriva con i dati dei segreti). Protezione dei propri segreti nelle chiacchiere (`rumor_exchange.gd`).
-- **Segreti**: dal 05/12 (S1 della scheda 18) i segreti stanno in `tools/segreti/<abitante>.gd` → `data/segreti/`, il giocatore li scopre a gradi dagli indizi (`SecretRules.level`) e l'esposizione si calcola dalle menti (`docs/sistemi/segreti.md`). I quindici di oggi sono bozze. Mancano: indizi nel mondo (S3), pedinamenti (S4), leve (S5), conseguenze (S6), segreti dinamici (S8). Compressione dei ricordi solo stub.
+- **Segreti**: dal 05/12 (S1 della scheda 18) i segreti stanno in `tools/segreti/<abitante>.gd` → `data/segreti/`, il giocatore li scopre a gradi dagli indizi (`SecretRules.level`) e l'esposizione si calcola dalle menti (`docs/sistemi/segreti.md`). I quindici di oggi sono bozze. Fatti anche gli indizi nel mondo (S3: oggetti, posti, voci, testimonianze, pagina "Segreti" del taccuino). Fatte le attività nascoste (S4: impegni nascosti, prudenza, copertura, vederlo fare, chiacchiere riservate; nessun abitante ne ha ancora una: la miniera di notte la scrive il thread dei dati). Mancano: , leve (S5), conseguenze (S6), segreti dinamici (S8). Compressione dei ricordi solo stub.
 - **Percezione**: gli NPC non percepiscono altri NPC, oggetti e corpi in generale (solo il giocatore, più i casi speciali: furti, morti); `perception.saw/heard` non va ancora in `RumorBus`.
 - **Allerta e stanze** (scheda 1): niente `Alertness`, niente stanze con livelli di accesso, prestiti, incastrare qualcuno.
 - **Lancio che fa male e fa rumore** (scheda 3, L1), portare a due mani, trascinare corpi; NPC che spostano mobili; sedie dentro le case ancora parte del modello.
@@ -300,6 +300,9 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Ordinanze** (04/12): a funghi si va sempre, ma prima si fa il **patentino** in municipio pagando **30 €**; fare pipì per strada si può ed è contro un'ordinanza; girare armati è contro un'ordinanza; **il carabiniere ha un'arma e la usa se necessario**. Scelte prese da Claude (non dell'utente, si possono cambiare): multe 40/20/50 €, patentino valido un anno, abitato = 50 m dalla fontana, pistola puntata senza sparare a chi ha solo un'arma in mano, sparo solo dopo violenza recente e avvertimento.
 - Droghe (02/12): miscuglio di sostanze "di paese" e droghe reali (niente sostanza inventata della miniera); sì a dipendenza, offrire agli NPC, NPC che esagerano. I bambini restano fuori da tutto.
 
+### Segreti (05/12/2026)
+- **Lista dei 45 segreti e storia della miniera approvate** in `docs/storia/segreti.md`: fonte unica della storia. Don Livio può innamorarsi (della Pina); Ottavio diventa il portalettere e l'unico pastore è Tóni; segreti scuri e svolte (Bill figlio del sindaco, Don Livio gemello) approvati.
+
 ### Direzione fino alla 1.0 (05/12/2026, dettagli in `docs/PIANO_1_0.md`)
 - Sandbox libero **e** segreti da scoprire. Il gioco **non finisce** se il giocatore non parte con la corriera (cartolina finale); **game over** se muore o prende l'ergastolo. Storia dosata su 25–30 ore. Rigiocabilità: non ora.
 - **Dialoghi "quasi alla Baldur's Gate 3"**: tantissime battute coerenti e reattive, più scene scritte a mano con scelte che pesano. Niente regia della camera, niente prove a dadi, niente voci recitate. **Percentuale di riuscita** a destra della riga quando il giocatore inganna, intimidisce o convince.
@@ -312,9 +315,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - La 1.0 **tra qualche settimana**. **Ritmo e crediti: chiederlo all'utente a ogni sessione** (medio = due o tre thread). **Versioni da provare: solo quando le chiede lui.**
 
 ### Domande ancora senza risposta (non bloccano)
-- La lista dei 45 segreti (da proporre e far approvare: primo lavoro della 0.8).
 - Scheda 18 (segreti e leve, 05/12), tre domande in fondo alla scheda: la percentuale su tutte le righe dove si convince o solo su inganno, minaccia e segreti; se un ricattato con fegato può aggredire; se i bambini possono lasciarsi scappare i segreti dei grandi. Si procede con le proposte della scheda.
-- Don Livio può innamorarsi? (ha fede 35) Da chiedere insieme alla lista dei segreti.
 - Armi viste solo in mano o anche nella barra rapida.
 - Gratis o a pagamento, e dove pubblicare.
 
@@ -330,7 +331,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 L'utente ha detto che dopo le PR asset #165–#171 la grafica non era migliorata abbastanza e ha permesso di rifare i modelli da zero. Il controllo con foto vere (`tools/foto/foto_resa.gd`, cartella `/mnt/project-files/grafica/`) ha mostrato due problemi: abitanti a scatole e **luce che schiaccia tutto nel grigio-azzurro** (pelle grigia, intonaci blu, poco contrasto). Obiettivo concordato con la direzione artistica: low-poly illustrato a facce piene; di giorno sole d'autunno caldo e basso contro ombre e ambiente freddi; notte blu con i lampioni caldi; facce piatte; abitanti caricaturali e diversi (Ernesto col barbone bianco); SSAO spento di default (GTX 1050 Ti). Piano a piccole PR: 1) corpi degli abitanti rifatti (`BodyMesh`, fatto); 2) luce, tonemap e colore del cielo, con una luce di riempimento calda negli interni; 3) varietà dei visi (nasi, orecchie, corporature). Edifici e mappa non si toccano: si rifanno nella 0.10. Il paese costa circa 1 milione di triangoli e 700–1.500 chiamate di disegno per inquadratura: il grosso è il bosco, non gli abitanti.
 
 ### Dopo la 0.7
-**Scheda 18, fatti S7 e S2 (05/12)**: le voci che si deformano (`RumorDistortion`) e la percentuale di riuscita (`Persuasion`, soglia del giorno al posto dei dadi). Mancano S1 e S3–S6, che aspettano la 0.7 in `main`. Domanda aperta per l'utente: mettere il numero anche sulle righe con esito oggi certo (scuse, "posso entrare?", favori).
+**Scheda 18, fatti S7 e S2 (05/12)**: le voci che si deformano (`RumorDistortion`) e la percentuale di riuscita (`Persuasion`, soglia del giorno al posto dei dadi). Mancano S1 e S3–S6, che aspettano la 0.7 in `main`. Deciso dall'utente (05/12, sera): il numero va anche su scuse, "posso entrare?" e favori (fatto, con 0 e 100 quando l'esito è sicuro); un ricattato con fegato può aggredire; i bambini possono lasciarsi scappare i segreti dei grandi; le voci che si deformano vanno trattate con molta attenzione e devono avere un'opzione sì/no nel menu (fatto: menu di pausa, di partenza accese, con i limiti contro le assurdità descritti in `docs/sistemi/rapporti.md`).
 
 **Scheda 18 scritta (05/12)**: `docs/schede/18_segreti_e_leve.md` è il progetto tecnico della 0.8 (dati di segreti e indizi, gradi di conoscenza, attività nascoste e pedinamento, le leve nel dialogo, la percentuale di riuscita con la "soglia del giorno" al posto dei dadi, cosa succede quando un segreto esce, voci che si deformano) con il piano delle PR S1–S8 e, alla sezione 10, cosa deve consegnare il thread di scrittura per ogni segreto. Il codice parte quando la 0.7 è in `main`.
 

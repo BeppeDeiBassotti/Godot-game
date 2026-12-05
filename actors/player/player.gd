@@ -133,6 +133,43 @@ func _look_around(delta: float) -> void:
 		var w := node as Workstation
 		if w != null and w.global_position.distance_to(global_position) <= PlayerKnowledge.SEEN_RADIUS:
 			WorldState.player_knowledge.see(PlayerKnowledge.thing_id(w.kind, w.place_id), GameClock.time.total_hours)
+	for node in get_tree().get_nodes_in_group(&"indizi"):
+		var spot := node as ClueSpot
+		if spot != null and spot.global_position.distance_to(global_position) <= spot.radius:
+			WorldState.player_knowledge.see(spot.thing, GameClock.time.total_hours)
+	_watch_covert()
+	_announce_clues()
+
+
+## Chi sta facendo una cosa di nascosto, a portata di vista e senza muri in mezzo: il
+## giocatore l'ha visto fare (WorldState.player_witnessed): distanza secondo la luce
+## (CovertRules.witness_reach) e niente muri in mezzo.
+func _watch_covert() -> void:
+	var now: float = GameClock.time.total_hours
+	for node in get_tree().get_nodes_in_group(&"npc"):
+		var npc := node as Npc
+		if npc == null or npc.mind == null or not CovertRules.is_doing(npc.mind, now):
+			continue
+		var light := PerceptionRules.light_at(GameClock.time.hour(), false, false)
+		if npc.global_position.distance_to(global_position) > CovertRules.witness_reach(light):
+			continue
+		var query := PhysicsRayQueryParameters3D.create(camera.global_position, npc.global_position + Vector3.UP * 1.2)
+		query.exclude = [get_rid(), npc.get_rid()]
+		if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+			WorldState.player_witnessed(npc.mind.npc_id)
+
+
+## Un avviso per ogni indizio appena trovato (da qualunque strada: ClueBook).
+func _announce_clues() -> void:
+	var knowledge: PlayerKnowledge = WorldState.player_knowledge
+	if knowledge.fresh_clues.is_empty():
+		return
+	var catalog := knowledge.secrets_catalog()
+	for id in knowledge.fresh_clues:
+		var clue := catalog.clue(id)
+		UsableFixture._toast(self, "Indizio: %s" % clue.note if clue != null and clue.note != "" else "Indizio nuovo nel taccuino (J).")
+	knowledge.fresh_clues.clear()
+	Audio.play_ui(&"ui_apri")
 
 
 func _learn_items() -> void:

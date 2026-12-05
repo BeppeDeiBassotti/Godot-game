@@ -246,6 +246,14 @@ static func commit(id: StringName, label: String, action: StringName, start: flo
 	return Commitment.create(id, label, action, start, dur, importance, on_days, tolerance, alternatives)
 
 
+## Rende nascosto un impegno (scheda 18): appartiene al segreto `secret` e, a chi chiede,
+## l'abitante dice di fare `cover` (un'altra sua azione). Regole in CovertRules.
+static func covert(c: Commitment, secret: StringName, cover: StringName) -> Commitment:
+	c.covert_secret = secret
+	c.cover_action = cover
+	return c
+
+
 ## "A letto alle 22": chiama verso il letto, e far tardi pesa un po' sull'umore.
 static func bedtime(hour: float, on_days: Array[int] = TUTTI) -> Commitment:
 	return commit(&"letto", "A letto", &"dormire", hour, 6.0, 0.4, on_days, 1.5)

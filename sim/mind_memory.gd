@@ -327,10 +327,10 @@ static func apologize(mind: NpcMind, from: StringName) -> bool:
 
 
 ## Le scuse per il torto `m` (vedi apologize()). False anche se `m` è null.
-static func accept_apology(mind: NpcMind, m: Memory) -> bool:
+static func accept_apology(mind: NpcMind, m: Memory, cold := false) -> bool:
 	if m == null:
 		return false
-	var grave := absf(m.emotional_weight) >= GRAVE
+	var grave := cold or absf(m.emotional_weight) >= GRAVE
 	var left := APOLOGY_GRAVE if grave else APOLOGY_LIGHT
 	m.salience *= clampf(left / forgiveness(mind.personality), 0.1, 0.95)
 	m.apologized = true

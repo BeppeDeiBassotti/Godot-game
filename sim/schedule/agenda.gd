@@ -61,7 +61,10 @@ func plan_day(day: int, commitments: Array[Commitment], impulsivity: float = 0.0
 		var late := 0.0
 		if rng != null:
 			late = rng.randf_range(-0.1, MAX_LATENESS) * impulsivity / 100.0
-		add(c.id, c.label, c.action_ids(), day_start + c.start_hour + late, c.duration_hours, c.importance, c.tolerance_hours, day)
+		var entry := add(c.id, c.label, c.action_ids(), day_start + c.start_hour + late, c.duration_hours, c.importance, c.tolerance_hours, day)
+		if c.covert_secret != &"":
+			entry["covert"] = String(c.covert_secret)
+			entry["cover"] = String(c.cover_action)
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["start"] < b["start"])
 
 
@@ -220,7 +223,7 @@ func next_text(now: float) -> String:
 
 ## L'agenda di oggi riga per riga: "✓ 07:00 Messa", "… 10:00 Visite (in corso)", "○ 12:30 Pranzo".
 func lines(now: float) -> PackedStringArray:
-	const MARKS := {"RESPECTED": "✓", "LATE": "✓ in ritardo", "MISSED": "✗ saltato"}
+	const MARKS := {"RESPECTED": "✓", "LATE": "✓ in ritardo", "MISSED": "✗ saltato", "GIVEN_UP": "✗ rinunciato"}
 	var out: PackedStringArray = []
 	for e in entries:
 		var mark := "○"
@@ -230,7 +233,7 @@ func lines(now: float) -> PackedStringArray:
 			mark = "… %d%%" % int(100.0 * float(e["done"]) / maxf(float(e["duration"]), 0.01))
 		elif now > float(e["start"]) + float(e["tolerance"]):
 			mark = "! in ritardo"
-		out.append("%s %s %s" % [mark, clock(float(e["start"])), e["label"]])
+		out.append("%s %s %s%s" % [mark, clock(float(e["start"])), e["label"], " (di nascosto: %s)" % e["covert"] if e.has("covert") else ""])
 	return out
 
 

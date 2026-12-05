@@ -205,7 +205,7 @@ static func _gossip(s: DialogueSession, rng: RandomNumberGenerator) -> Memory:
 		for m in MindMemory.reasons(s.mind, i.toward, 3):
 			if MindMemory.contribution(s.mind, m) >= 0.0 or s.knowledge.rumors.knows(m.key()):
 				continue
-			s.knowledge.hear(m.retold(s.mind.npc_id, 0.0, rng))
+			s.knowledge.hear(m.retold(s.mind.npc_id, 0.0, rng), s.mind._now)
 			return m
 	return null
 

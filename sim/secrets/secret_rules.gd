@@ -22,6 +22,11 @@ const BURIED := 15.0
 ## Da qui in su lo sanno tutti (le conseguenze: S6).
 const PUBLIC := 60.0
 ## Come è stato trovato un indizio (PlayerKnowledge.clues, campo "how").
+## Quanto pesa averlo sentito dire in giro.
+const HEARD_STRENGTH := 30.0
+const HOW_FOUND := "trovato"
+const HOW_SEEN := "visto"
+const HOW_HEARD := "sentito"
 const HOW_SHOWN := "mostrato"
 const HOW_TOLD := "detto"
 
@@ -34,6 +39,10 @@ static func strength(knowledge: PlayerKnowledge, secret: Secret) -> float:
 			total += c.strength
 	if knowledge.has_clue(Clue.hinted_id(secret.id)):
 		total += HINT_STRENGTH
+	if knowledge.has_clue(Clue.heard_id(secret.id)):
+		total += HEARD_STRENGTH
+	if knowledge.has_clue(Clue.seen_id(secret.id)):
+		total += CovertRules.WITNESSED_STRENGTH
 	return total
 
 

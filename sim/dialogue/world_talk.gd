@@ -291,5 +291,5 @@ static func _sky(out: Array[TalkFact], mind: NpcMind, ctx: WorldContext) -> void
 static func _tell(s: DialogueSession, f: TalkFact, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	s.mind.told_player[f.key] = ctx.day
 	if f.memory != null and not s.knowledge.rumors.knows(f.memory.key()):
-		s.knowledge.hear(f.memory.retold(s.mind.npc_id, 0.0, rng))
+		s.knowledge.hear(f.memory.retold(s.mind.npc_id, 0.0, rng), ctx.total_hours())
 	return s.say_or(f.situation, ctx, rng, LINES[f.situation], f.values)

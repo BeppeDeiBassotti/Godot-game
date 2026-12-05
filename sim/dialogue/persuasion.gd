@@ -70,11 +70,63 @@ static func shown(chance: float) -> int:
 	return clampi(int(roundf(real(chance) * 100.0 / STEP)) * STEP, int(MIN_CHANCE * 100.0), int(MAX_CHANCE * 100.0))
 
 
+## Il numero per le richieste che possono essere un sì o un no sicuro (grants()):
+## 0 e 100 quando lo sono davvero, così il numero a schermo è quello usato.
+static func shown_sure(chance: float) -> int:
+	if chance <= 0.0:
+		return 0
+	return 100 if chance >= 1.0 else shown(chance)
+
+
 ## -1 difficile, 0 incerto, 1 facile: la fascia di colore del numero.
 static func band(percent: int) -> int:
 	if percent < LOW:
 		return -1
 	return 1 if percent >= HIGH else 0
+
+
+# --- Chiedere: scuse, "posso entrare?", favori (decisione dell'utente, 05/12) ---------
+## Qui la regola di fondo è una soglia (abbastanza fiducia, abbastanza intesa): attorno
+## alla soglia c'è una fascia in cui dipende dalla giornata, fuori è un sì o un no sicuro.
+
+## Mezza larghezza della fascia incerta, in punti di fiducia / intesa.
+const ENTER_SPAN := 20.0
+const FAVOUR_SPAN := 12.0
+## Quanto il carattere di chi perdona sposta le scuse.
+const FORGIVING := 0.3
+
+
+## Chiede una cosa con probabilità `chance` (anche fuori da 0..1): sopra 1 è un sì
+## sicuro, sotto 0 un no sicuro, in mezzo decide la soglia del giorno.
+static func grants(chance: float, npc_id: StringName, ctx: WorldContext) -> bool:
+	if chance >= 1.0:
+		return true
+	return chance > 0.0 and passes(chance, npc_id, Kind.CONVINCE, ctx)
+
+
+## "Posso entrare?": dal punteggio di VisitRules.entry_score (fiducia, stima, carattere,
+## ora, fama di ladro, intrusioni). Chi ce l'ha con lui non apre.
+static func enter_chance(mind: NpcMind, hour: float) -> float:
+	var level := mind.hostility_toward(AgentState.PLAYER_ID)
+	if level in [Hostility.Level.WARNING, Hostility.Level.HOSTILE, Hostility.Level.FLEEING, Hostility.Level.ATTACKING]:
+		return 0.0
+	return 0.5 + (VisitRules.entry_score(mind, AgentState.PLAYER_ID, hour) - VisitRules.LET_IN_AT) / (2.0 * ENTER_SPAN)
+
+
+## Un favore: l'intesa contro quella che il favore chiede (meno per chi è servizievole).
+static func favour_chance(s: DialogueSession, def: GoalDefinition) -> float:
+	var needed := def.min_rapport - CharacterTraits.favour_ease(s.mind.personality)
+	if s.rapport() < needed and GrudgeTalk.grudge(s.mind) != null:
+		return 0.0  # con un rancore aperto prima ci si scusa: è un no sicuro, e dice perché
+	return 0.5 + (s.rapport() - needed) / (2.0 * FAVOUR_SPAN)
+
+
+## Le scuse per il torto `wrong`: più era pesante meno le accetta, e conta quanto
+## perdona di suo. Che le accetti o no, il torto pesa comunque meno (MindMemory).
+static func apology_chance(mind: NpcMind, wrong: Memory) -> float:
+	if wrong == null or absf(wrong.emotional_weight) >= MindMemory.GRAVE:
+		return 0.0  # un torto grave non si cancella con due parole
+	return 1.2 - 0.8 * absf(wrong.emotional_weight) / MindMemory.GRAVE + (MindMemory.forgiveness(mind.personality) - 1.0) * FORGIVING
 
 
 # --- Le prove --------------------------------------------------------------------
@@ -116,6 +168,15 @@ static func deny_chance(mind: NpcMind, m: Memory) -> float:
 static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: WorldContext) -> void:
 	for o in options:
 		match o.kind:
+			DialogueOption.Kind.ASK_ENTER:
+				_mark(o, Kind.CONVINCE, enter_chance(s.mind, ctx.hour), _enter_factors(s.mind, ctx.hour), true)
+			DialogueOption.Kind.ASK_FAVOUR:
+				if o.favour != null:
+					_mark(o, Kind.CONVINCE, favour_chance(s, o.favour), _favour_factors(s), true)
+			DialogueOption.Kind.APOLOGIZE:
+				var wrong := MindMemory.owed_apology(s.mind, AgentState.PLAYER_ID)
+				if wrong != null:
+					_mark(o, Kind.CONVINCE, apology_chance(s.mind, wrong), _apology_factors(s.mind, wrong), true)
 			DialogueOption.Kind.PRESS:
 				if o.act == PhraseActs.THREAT:
 					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
@@ -157,8 +218,8 @@ static func debug_line(mind: NpcMind, ctx: WorldContext) -> String:
 		int(threshold_now(mind.npc_id, Kind.CONVINCE, ctx) * 100.0)]
 
 
-static func _mark(o: DialogueOption, kind: Kind, chance: float, why: PackedStringArray) -> void:
-	o.chance = shown(chance)
+static func _mark(o: DialogueOption, kind: Kind, chance: float, why: PackedStringArray, sure := false) -> void:
+	o.chance = shown_sure(chance) if sure else shown(chance)
 	o.chance_kind = kind
 	o.chance_why = why.slice(0, MAX_FACTORS)
 
@@ -220,3 +281,39 @@ static func _calm_factors(s: DialogueSession, ctx: WorldContext) -> PackedString
 	elif s.mind.personality.sociability <= 35.0:
 		out.append("È un tipo chiuso")
 	return out
+
+
+static func _enter_factors(mind: NpcMind, hour: float) -> PackedStringArray:
+	var why: PackedStringArray = []
+	var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
+	if mind.hostility_toward(AgentState.PLAYER_ID) != Hostility.Level.NONE:
+		why.append("Ce l'ha con te")
+	if rel != null and (rel.has_tag(&"thief") or rel.has_tag(&"suspected_thief")):
+		why.append("Ti crede un ladro")
+	if rel != null and rel.intrusions > 0:
+		why.append("Sei già entrato senza permesso")
+	if VisitRules.is_night(hour):
+		why.append("È notte")
+	why.append_array(_people_factors(mind))
+	return why
+
+
+static func _favour_factors(s: DialogueSession) -> PackedStringArray:
+	var why: PackedStringArray = []
+	if GrudgeTalk.grudge(s.mind) != null:
+		why.append("Ce l'ha con te")
+	why.append_array(_people_factors(s.mind))
+	return why
+
+
+static func _apology_factors(mind: NpcMind, wrong: Memory) -> PackedStringArray:
+	var why: PackedStringArray = []
+	if absf(wrong.emotional_weight) >= MindMemory.GRAVE:
+		why.append("È stata una cosa grave")
+	var forgiving := MindMemory.forgiveness(mind.personality)
+	if forgiving >= 1.15:
+		why.append("Perdona facilmente")
+	elif forgiving <= 0.85:
+		why.append("Non perdona facilmente")
+	why.append_array(_people_factors(mind))
+	return why

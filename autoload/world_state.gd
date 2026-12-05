@@ -114,6 +114,10 @@ var fixtures := FixtureStates.new()
 var player_knowledge := PlayerKnowledge.new()
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
+## Il Lungo si può spegnere dal menu di pausa (per chi non ama l'horror). È una
+## preferenza di chi gioca, non della partita: sta in GAME_SETTINGS_PATH, non nel salvataggio.
+var stalker_enabled := true
+const GAME_SETTINGS_PATH := "user://impostazioni_gioco.cfg"
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
 
@@ -129,6 +133,9 @@ func _ready() -> void:
 		if path.ends_with(".tres"):
 			locks.register(load(path) as LockDefinition)
 	ordinance_watch.post_all()
+	var cfg := ConfigFile.new()
+	if cfg.load(GAME_SETTINGS_PATH) == OK:
+		stalker_enabled = bool(cfg.get_value("gioco", "lungo", true))
 
 
 ## Dopo un caricamento: dimentica i conti del momento (tick, porte già allineate,
@@ -447,7 +454,7 @@ func _on_broke_up(other_id: StringName, mind: NpcMind) -> void:
 func overhear(memory: Memory, speaker_id: StringName) -> void:
 	if player_knowledge == null or player_knowledge.rumors.knows(memory.key()):
 		return
-	player_knowledge.hear(memory.retold(speaker_id, 0.0, rng))
+	player_knowledge.hear(memory.retold(speaker_id, 0.0, rng), GameClock.time.total_hours)
 	overheard.emit(memory, speaker_id)
 
 
@@ -473,10 +480,12 @@ func make_context() -> WorldContext:
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.ages = ages()
 	ctx.agents = agents
-	ctx.stalker = stalker
+	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
+		if (minds[id] as NpcMind).is_asleep():
+			ctx.asleep[id] = true
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
@@ -514,6 +523,7 @@ func _process(delta: float) -> void:
 		combat.check_dead_animals(minds[npc_id])
 		combat.check_corpses(minds[npc_id])
 		policing.check(minds[npc_id])
+		_check_covert_seen(minds[npc_id])
 		ordinance_watch.check(minds[npc_id])
 	combat.watch_the_fallen(delta)
 	policing.update()
@@ -766,6 +776,15 @@ func stalker_tick(hours: float, haunting: bool) -> void:
 	StalkerRules.tick(stalker, hours, haunting, GameClock.time.total_hours)
 
 
+## Accende o spegne il Lungo e lo ricorda per le prossime partite.
+func set_stalker_enabled(on: bool) -> void:
+	stalker_enabled = on
+	var cfg := ConfigFile.new()
+	cfg.load(GAME_SETTINGS_PATH)
+	cfg.set_value("gioco", "lungo", on)
+	cfg.save(GAME_SETTINGS_PATH)
+
+
 ## Il giocatore ha visto il Lungo (l'ha guardato abbastanza): StalkerRules.on_seen.
 ## In paese chi lo incontra il giorno dopo glielo legge in faccia (WorldTalk).
 func report_stalker_seen() -> void:
@@ -822,6 +841,36 @@ func secret_level(s: Secret) -> SecretRules.Level:
 ## Quanto un segreto è uscito, 0–100: si calcola dalle menti, al massimo una volta all'ora.
 func secret_exposure(s: Secret) -> float:
 	return secrets.exposure_of(s, minds, secret_level(s), GameClock.time.total_hours)
+
+
+## Il giocatore ha visto `npc_id` fare la sua cosa nascosta: è un indizio (CovertRules).
+func player_witnessed(npc_id: StringName) -> void:
+	var mind: NpcMind = minds.get(npc_id)
+	if mind == null or mind.current == null:
+		return
+	var s := mind.secret(CovertRules.current_secret(mind, GameClock.time.total_hours))
+	if s != null:
+		CovertRules.witnessed(player_knowledge, s, mind.current.id, GameClock.time.total_hours)
+
+
+## Un abitante che non c'entra si trova davanti `mind` mentre fa la sua cosa nascosta
+## (è arrivato dopo: prima, lui avrebbe rinunciato): il fatto gira come ogni altro.
+func _check_covert_seen(mind: NpcMind) -> void:
+	var now: float = GameClock.time.total_hours
+	if not CovertRules.is_doing(mind, now):
+		return
+	var s := mind.secret(CovertRules.current_secret(mind, now))
+	if s == null or not s.has_fact():
+		return
+	var place: StringName = npc_places.get(mind.npc_id, &"")
+	for id: StringName in minds:
+		var other: NpcMind = minds[id]
+		if place == &"" or id == mind.npc_id or npc_places.get(id, &"") != place or other.is_asleep():
+			continue
+		var m := CovertRules.fact_for_witness(other, s, now)
+		if m != null:
+			m.place = place
+			RumorBus.report(m, [id] as Array[StringName])
 
 
 ## Somma dell'esposizione di tutti i segreti.
