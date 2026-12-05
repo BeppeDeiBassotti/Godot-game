@@ -312,7 +312,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - La 1.0 **tra qualche settimana**. **Ritmo e crediti: chiederlo all'utente a ogni sessione** (medio = due o tre thread). **Versioni da provare: solo quando le chiede lui.**
 
 ### Domande ancora senza risposta (non bloccano)
-- La lista dei 45 segreti: **proposta** in `docs/storia/segreti.md` (05/12), in attesa dell'approvazione dell'utente; con lei le domande su Don Livio innamorato (L3) e su Ottavio portalettere (doppione con Tóni).
+- La lista dei 45 segreti: **proposta** in `docs/storia/segreti.md` (05/12), in attesa dell'approvazione dell'utente; Decisi il 05/12: Don Livio può innamorarsi (della Pina); Ottavio diventa il portalettere e l'unico pastore è Tóni. Ancora aperte: i segreti scuri e le due svolte (Bill figlio del sindaco, Don Livio gemello).
 - Scheda 18 (segreti e leve, 05/12), tre domande in fondo alla scheda: la percentuale su tutte le righe dove si convince o solo su inganno, minaccia e segreti; se un ricattato con fegato può aggredire; se i bambini possono lasciarsi scappare i segreti dei grandi. Si procede con le proposte della scheda.
 - Armi viste solo in mano o anche nella barra rapida.
 - Gratis o a pagamento, e dove pubblicare.

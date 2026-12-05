@@ -148,7 +148,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 
 ### Rosa Pedrazzini
 
-**R1 · La posta** 🟢 — La posta del paese passa dall'osteria, e lei la apre col vapore della moka prima di consegnarla. È così che sa tutto.
+**R1 · La posta** 🟢 — La posta del paese, che Ottavio porta su dalla fermata, passa dall'osteria, e lei la apre col vapore della moka prima di consegnarla. È così che sa tutto.
 - Chi lo sa: nessuno. Chiara sospetta.
 - Indizi: buste incollate due volte; la moka accesa senza caffè; lettere che arrivano in ritardo.
 - Leve: ⚖️ denuncia, violazione della corrispondenza · in giro, nessuno le lascia più la posta e lei perde la sua miniera di voci · ricatto, ti racconta quello che legge.
@@ -190,11 +190,10 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 - Indizi: una lettera da Buenos Aires firmata "Livio"; il latino sbagliato; nelle foto del seminario Livio scrive con la sinistra, lui con la destra.
 - Leve: ⚖️ denuncia, sostituzione di persona · in giro, il paese non sa se ridere o piangere; le messe si svuotano · ricatto, fa tutto quello che vuoi · silenzio, ti racconta di sua madre.
 
-**L3 · Le lettere alla Pina** 🟢 — È innamorato della Pina. Le scrive lettere che non spedisce, nascoste nel breviario.
+**L3 · Le lettere alla Pina** 🟢 — (Approvato dall'utente il 05/12: Don Livio può innamorarsi.) È innamorato della Pina. Le scrive lettere che non spedisce, nascoste nel breviario.
 - Chi lo sa: nessuno.
 - Indizi: le lettere nel breviario; arrossisce quando lei passa.
 - Leve: dirlo alla Pina (che si crede ancora sposata, P2) · in giro, scandaletto in canonica.
-- **Domanda per te**: Don Livio può innamorarsi? Se no, al posto di L3 metto un'altra cosa piccola.
 
 ### Giulia Moretti
 
@@ -220,10 +219,10 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 - Indizi: quattro collari con quattro date in stalla; una vecchia foto con una Ginevra che ha le macchie al posto sbagliato.
 - Leve: in giro, il paese ride e Ottavio ci sta malissimo · silenzio, Ginevra "ti dice" una cosa vera.
 
-**O2 · I cippi** 🟢 — Ogni anno sposta di qualche metro i cippi di confine del pascolo, per rubare erba a Tóni.
+**O2 · Le lettere di Tóni** 🟢 — Da portalettere, le lettere per la baita di Tóni non le porta: la salita è lunga e Tóni gli sta antipatico. Le tiene in un sacco nel fienile. Tóni da anni crede che nessuno gli scriva più.
 - Chi lo sa: nessuno.
-- Indizi: terra smossa attorno ai cippi; la vecchia mappa catastale in municipio.
-- Leve: dirlo a Tóni, guerra di pascolo · ⚖️ denuncia, multa · ricatto, formaggio e favori.
+- Indizi: il sacco di lettere ingiallite nel fienile; Tóni che dice "a me non scrive più nessuno, neanche la pensione"; il timbro dell'ufficio postale sulle buste di tre anni fa.
+- Leve: portarle a Tóni, guerra tra i due · ⚖️ denuncia, multa · ricatto, ti porta la posta a domicilio.
 
 **O3 · Il fuoco** 🔴 — A diciott'anni ha dato fuoco alla cascina di suo padre, che lo picchiava. Il padre è morto nell'incendio. Ha fatto otto anni di carcere. Ernesto è stato l'unico a non voltargli le spalle, ed è per questo che lo stima tanto.
 - Chi lo sa: Ernesto.
@@ -343,7 +342,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 
 ## 4. Doppioni tra abitanti (da decidere insieme alla lista)
 
-- **Ottavio e Tóni**: due pastori che parlano con una capra. È il doppione più forte. Proposta: Ottavio diventa il **portalettere** del paese (porta la posta dalla fermata all'osteria, dove Rosa la apre, R1), tiene le capre come passione e Ginevra resta. Tóni resta il margaro.
+- **Ottavio e Tóni** (deciso dall'utente il 05/12): **Ottavio diventa il portalettere** del paese (porta la posta dalla fermata all'osteria, dove Rosa la apre, R1, e poi la consegna). Tiene solo Ginevra, la capra che gli dice delle cose, e il cane. **L'unico vero pastore è Tóni.** Da fare nei dati: mestiere, agenda e luoghi di Ottavio, e la stalla e il prato delle capre che passano a Tóni o restano vuoti.
 - **Rosa e la Pina**: due che sanno tutto. Si distinguono così: Rosa **racconta**, la Pina **conta e tace** (tiene, non sparge).
 - **Ettore, Aldo e Cuccurullo**: tre parlate da gergo (latinorum, burocratese, verbale). Restano: sono diverse tra loro e i segreti le rendono persone diverse.
 - **Chiara e Giulia**: due trentenni istruite. I segreti le separano: la maestra con le sue doppie vite, Giulia in fuga da Milano.
@@ -382,7 +381,7 @@ Per ogni segreto: il **verbo** (famiglia della scheda 18; *nuovo* = una riga da 
 | Gi2 | Il libro di Giulia | `odd_habit` | poco | "È una tesi sulla montagna" | "Giulia scrive di noi" · "Giulia dice che Ernesto ha ammazzato qualcuno" | scena, sollievo |
 | Gi3 | Perché Giulia è tornata | `harmed` (GRAVE: omissione di soccorso) | tutto | "Avevo bisogno d'aria" | "Giulia a Milano ha combinato qualcosa" | giustizia, vergogna |
 | O1 | Ginevra | `odd_habit` | poco | "È sempre lei, guardala" | "Ottavio ha cambiato capra" · "Ginevra non invecchia" | vergogna |
-| O2 | I confini del pascolo | `swindles` | poco | "I cippi li sposta la neve" | "Qualcuno ruba l'erba a Tóni" | rimedia, scena (con Tóni) |
+| O2 | Il sacco nel fienile | `snoops` | poco | "Per la baita non è arrivato niente" | "La posta si perde per strada" | rimedia (porta il sacco a Tóni), scena (con Tóni) |
 | O3 | Il passato di Ottavio | `harmed` (pena scontata: l'appuntato non procede) | abbastanza | "Sono stato via per lavoro, in Svizzera" | "Ottavio è stato in prigione" · "Ottavio ha bruciato una casa" | vergogna, sollievo |
 | A2 | Le carte del Comune | `lied_about_self` | tutto | "La Provincia è lenta, le lettere arrivano a Domodossola" | "Il Comune non ha più soldi" · "Le multe non valgono" | nega_per_sempre, scena |
 | A3 | Il Cavaliere | `lied_about_self` | poco | "Me l'hanno dato per meriti civili" | "Aldo non è Cavaliere" | nega_per_sempre |
@@ -412,7 +411,7 @@ Verbi nuovi richiesti alla scheda 18: `distills`, `bigamy`, `swindles`, `imperso
 
 ## 7. Domande aperte per l'utente
 
-1. **Don Livio può innamorarsi?** (L3, la Pina). Se no, L3 diventa un'altra cosa piccola.
-2. **Ottavio portalettere**, per non avere due pastori con la capra? (sezione 4)
-3. **I segreti più scuri** vanno bene così? Sono la moglie di Tóni sotto il larice (T3), Giulia che ha investito un ciclista (Gi3), Ines già sposata (I2), Rosa malata (R2) e Ottavio con l'incendio (O3).
-4. **Le due svolte grosse**: Bill figlio del sindaco (B1) e Don Livio che in realtà è il gemello (L2). Se ti sembrano troppo, ho delle alternative più leggere.
+Risposte già date (05/12): Don Livio può innamorarsi (L3 resta); Ottavio diventa il portalettere e l'unico pastore è Tóni (O2 riscritto).
+
+1. **I segreti più scuri** vanno bene così? Sono la moglie di Tóni sotto il larice (T3), Giulia che ha investito un ciclista (Gi3), Ines già sposata (I2), Rosa malata (R2) e Ottavio con l'incendio (O3).
+2. **Le due svolte grosse**: Bill figlio del sindaco (B1) e Don Livio che in realtà è il gemello (L2). Se ti sembrano troppo, ho delle alternative più leggere.
