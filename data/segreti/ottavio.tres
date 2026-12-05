@@ -150,16 +150,7 @@ cover = "Sono stato via per lavoro, in Svizzera."
 aftermath = Array[StringName]([&"vergogna", &"sollievo"])
 clues = Array[ExtResource("3_uo63a")]([SubResource("Resource_xrghk"), SubResource("Resource_dh7l2"), SubResource("Resource_dh46y"), SubResource("Resource_a5wqy")])
 
-[sub_resource type="Resource" id="Resource_boe8m"]
-script = ExtResource("2_h5mqm")
-id = &"lampada"
-owner_id = &"ottavio"
-title = "La lampada della miniera nascosta in stalla"
-vague_title = "Ottavio nasconde qualcosa in stalla"
-description = "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla."
-draft = true
-
 [resource]
 script = ExtResource("1_42ae6")
 owner_id = &"ottavio"
-secrets = Array[ExtResource("2_h5mqm")]([SubResource("Resource_6ve3l"), SubResource("Resource_85lfp"), SubResource("Resource_rnmo8"), SubResource("Resource_boe8m")])
+secrets = Array[ExtResource("2_h5mqm")]([SubResource("Resource_6ve3l"), SubResource("Resource_85lfp"), SubResource("Resource_rnmo8")])

@@ -1,71 +1,108 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_o586j"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_vivfo"]
 
-[sub_resource type="Resource" id="Resource_c_napoli"]
-script = ExtResource("1_topic")
-id = &"c_napoli"
+[sub_resource type="Resource" id="Resource_a1plc"]
+script = ExtResource("2_vivfo")
+id = &"di_dove_sei"
 question = "Di dove è, appuntato?"
 answer_surface = "Napoli. Il mare, il sole, il caffè. Qua ho trovato la nebbia, le capre e la Rosa. La Rosa almeno il caffè lo fa."
-answer_half = "Ogni sera telefono a mammà. Le dico che fa caldo. Non è vero niente: dormo con due maglioni e il berretto."
-min_rapport_half = 10.0
-teaches_half = Array[StringName]([&"cuccurullo_telefona"])
+answer_half = "Napoli, sì. Il quartiere... quello col Vesuvio davanti. Quello famoso. Si dà atto che a Napoli i quartieri sono parecchi. Parecchi."
+min_rapport_half = 30.0
+answer_truth = "...Treviglio. Provincia di Bergamo. L'accento l'ho preso dai film: pensavo che un carabiniere napoletano fosse più simpatico. Lo è, no? Lo è. Mammà al telefono risponde in bergamasco. Non lo dica a nessuno, uè. Cioè: per cortesia."
+min_rapport_truth = 70.0
+teaches_half = Array[StringName]([&"cuccurullo_napoli_vaga"])
+teaches_truth = Array[StringName]([&"cuccurullo_bergamo"])
+secret_id = &"bergamo"
+sensitivity = 3.0
+lie = "Napoli nel cuore, sempre. Jamme, jamme."
+lie_teaches = Array[StringName]([&"cuccurullo_dice_napoli"])
+
+[sub_resource type="Resource" id="Resource_jl2bc"]
+script = ExtResource("2_vivfo")
+id = &"c_mamma"
+question = "Telefona spesso a casa?"
+answer_surface = "Ogni sera a mammà. Le dico che fa caldo. Non è vero niente: dormo con due maglioni e il berretto."
+teaches_surface = Array[StringName]([&"cuccurullo_telefona"])
 affection_delta = 2.0
 
-[sub_resource type="Resource" id="Resource_c_legge"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_edfvt"]
+script = ExtResource("2_vivfo")
 id = &"c_legge"
 question = "Cosa fa, se uno combina un guaio?"
-about = &"caserma"
 answer_surface = "Dipende dal guaio. Bravate e furti: multa, e si paga subito. Chi mette le mani addosso alla gente va in cella. Con i bambini, il doppio."
 answer_half = "Dalla cella si esce scontando la pena o pagando la cauzione, quindici euro l'ora. Chi ha ammazzato, niente cauzione. Chi scappa, la paga doppia. È tutto scritto. L'ho scritto io."
 min_rapport_half = 5.0
 teaches_half = Array[StringName]([&"cuccurullo_cauzione"])
+about = &"caserma"
 
-[sub_resource type="Resource" id="Resource_c_cella"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_1mav7"]
+script = ExtResource("2_vivfo")
 id = &"c_cella"
 question = "La cella l'ha mai usata?"
-about = &"cella"
 answer_surface = "La cella è in perfetta efficienza. Pulita, la branda rifatta, il secchio lucido."
 answer_half = "...No. Mai. In tre anni nessuno. La pulisco ogni sabato, nel caso. Certe sere mi siedo davanti e aspetto. Non lo dica in giro."
 min_rapport_half = 25.0
 teaches_half = Array[StringName]([&"cuccurullo_cella_vuota"])
+about = &"cella"
 
-[sub_resource type="Resource" id="Resource_c_maresciallo"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_bptok"]
+script = ExtResource("2_vivfo")
 id = &"c_maresciallo"
 question = "Perché l'hanno mandata quassù?"
+answer_surface = "Esigenze di servizio. Si dà atto."
+answer_half = "Diciamo che a Napoli c'è stato un malinteso. Un arresto. Il nipote di una persona importante. Molto importante. Troppo importante."
+min_rapport_half = 30.0
+answer_truth = "Mi hanno mandato qua per punizione. A mammà scrivo che sono maresciallo e che comando una stazione grande, con dieci uomini. Se viene a trovarmi muoio. Lei non lo dica a nessuno. Glielo chiedo da uomo."
+min_rapport_truth = 55.0
+teaches_half = Array[StringName]([&"cuccurullo_malinteso"])
+teaches_truth = Array[StringName]([&"cuccurullo_punizione"])
 secret_id = &"punizione"
 sensitivity = 7.0
-answer_surface = "Esigenze di servizio. Si dà atto."
-answer_half = "Diciamo che a Napoli c'è stato un malinteso. Con un superiore. E con la macchina di servizio. E con il mare, dove è finita la macchina."
-min_rapport_half = 30.0
-teaches_half = Array[StringName]([&"cuccurullo_malinteso"])
-answer_truth = "Mi hanno mandato qua per punizione. A mammà scrivo che sono maresciallo, che comando una stazione grande, con dieci uomini. Se viene a trovarmi muoio. Lei non lo dica a nessuno. Glielo chiedo da uomo."
-min_rapport_truth = 55.0
-teaches_truth = Array[StringName]([&"cuccurullo_punizione"])
-lie = "Mi hanno chiesto loro di venire. Promozione. Serviva un uomo di fiducia, quassù."
+lie = "Ho chiesto io la montagna. Per l'aria. L'aria fa bene ai polmoni e alla carriera."
 lie_teaches = Array[StringName]([&"cuccurullo_promozione"])
 
-[sub_resource type="Resource" id="Resource_c_reperti"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_wma44"]
+script = ExtResource("2_vivfo")
 id = &"c_reperti"
 question = "Cosa tiene nell'armadio dei reperti?"
-about = &"caserma"
-secret_id = &"reperti"
-sensitivity = 8.0
-answer_surface = "Reperti. Materiale sequestrato. Non sono affari Suoi, con rispetto."
+answer_surface = "Reperti. Materiale sequestrato. Non sono affari Suoi, con rispetto parlando."
 answer_half = "Un po' di roba sequestrata anni fa a un forestiero. Sta lì in attesa che la valle mandi a prenderla. Non la manda nessuno."
 min_rapport_half = 35.0
-teaches_half = Array[StringName]([&"cuccurullo_reperti"])
 answer_truth = "...La sto finendo io. Una riga ogni tanto, per il freddo, per non pensare. Lo so, lo so. Se lo dice in giro sono finito. E con me la legge, quassù."
-min_rapport_truth = 65.0
+min_rapport_truth = 80.0
+teaches_half = Array[StringName]([&"cuccurullo_reperti"])
 teaches_truth = Array[StringName]([&"cuccurullo_cocaina"])
+secret_id = &"reperti"
+sensitivity = 8.0
 lie = "Niente. Carte. Verbali vecchi. Polvere."
 lie_teaches = Array[StringName]([&"cuccurullo_dice_carte"])
+about = &"caserma"
+
+[sub_resource type="Resource" id="Resource_pfqnf"]
+script = ExtResource("2_vivfo")
+id = &"c_naso"
+question = "Ha il naso che cola, appuntato."
+requires_any_clue = Array[StringName]([&"tira_su", &"sacchetto_leggero", &"registro_corretto"])
+answer_surface = "Il freddo. Qua si gela. Si dà atto che il sottoscritto è nato in un clima mediterraneo."
+answer_half = "Lei è uno che osserva. Pure io. Facciamo che ognuno osserva le cose sue, eh? Jamme."
+min_rapport_half = 60.0
+teaches_half = Array[StringName]([&"cuccurullo_avverte"])
+secret_id = &"reperti"
+sensitivity = 12.0
+affection_delta = -1.0
+
+[sub_resource type="Resource" id="Resource_ix1lc"]
+script = ExtResource("2_vivfo")
+id = &"c_nino"
+question = "Nino <<la|ti>> segue dappertutto, lo sa?"
+answer_surface = "Si dà atto che il minore Rinaldi Nino mi fa il saluto militare. Corretto, peraltro."
+answer_half = "Dice che sono il suo papà. Io non so cosa rispondere. Mammà mia, io non ho mai neanche... insomma. Gli faccio il saluto e basta."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"nino_crede_appuntato"])
+about = &"nino"
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_c_napoli"), SubResource("Resource_c_legge"), SubResource("Resource_c_cella"), SubResource("Resource_c_maresciallo"), SubResource("Resource_c_reperti")])
+script = ExtResource("1_o586j")
+topics = Array[ExtResource("2_vivfo")]([SubResource("Resource_a1plc"), SubResource("Resource_jl2bc"), SubResource("Resource_edfvt"), SubResource("Resource_1mav7"), SubResource("Resource_bptok"), SubResource("Resource_wma44"), SubResource("Resource_pfqnf"), SubResource("Resource_ix1lc")])

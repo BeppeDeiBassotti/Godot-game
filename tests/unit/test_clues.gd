@@ -151,8 +151,8 @@ func test_notebook_secrets_page() -> void:
 
 func test_real_catalog_item_clue() -> void:
 	var k := PlayerKnowledge.new()
-	k.found_item(&"lettera_ines", 1.0)
-	assert_true(k.has_clue(&"lettera_ines@miniera_1974"), "le bozze di oggi: la lettera è un indizio su Ernesto")
+	k.found_item(&"lettera_licenziamento", 1.0)
+	assert_true(k.has_clue(&"lettera_licenziamento@promozione_finta"), "la lettera è un indizio su Giulia")
 	var rows := Notebook.secrets(k, SecretCatalog.shared(), NAMES)
 	assert_eq(rows.size(), 1)
-	assert_eq(String(rows[0]["title"]), "Ernesto non parla della miniera")
+	assert_eq(String(rows[0]["title"]), "Il lavoro di Giulia")

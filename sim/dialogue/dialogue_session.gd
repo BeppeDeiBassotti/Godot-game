@@ -415,6 +415,8 @@ func _topic_visible(t: DialogueTopic) -> bool:
 		return false
 	if not t.hidden_by_knowledge.is_empty() and knowledge.knows_any(t.hidden_by_knowledge):
 		return false
+	if not t.requires_any_clue.is_empty() and not t.requires_any_clue.any(knowledge.has_clue):
+		return false
 	# una domanda che fa il nome di qualcuno che il giocatore non conosce non si può fare
 	if Acquaintance.names_a_stranger(self, t.question):
 		return false
@@ -670,7 +672,8 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	if t.sensitivity > 0.0:
 		rel.add_suspicion(t.sensitivity)
 	if t.about != &"":
-		remember(&"asked_about", -5.0 if t.secret_id != &"" else 0.0, t.about)
+		# fa domande su un segreto suo: non gli piace (su quello di un altro, no)
+		remember(&"asked_about", -5.0 if mind.secret(t.secret_id) != null else 0.0, t.about)
 	var known_level := int(st["level"])
 	var level := t.level_for(rapport())
 	var text := ""
@@ -879,10 +882,14 @@ func _expose(t: DialogueTopic, level: int, hour: float) -> void:
 	if t.secret_id == &"":
 		return
 	var s := mind.secret(t.secret_id)
-	if s == null:
+	if s != null:
+		# quello che ha detto è un indizio in più per il giocatore (SecretRules.level)
+		SecretRules.told(knowledge, s, t.id, level, hour)
 		return
-	# quello che ha detto è un indizio in più per il giocatore (SecretRules.level)
-	SecretRules.told(knowledge, s, t.id, level, hour)
+	# il segreto di un altro, che lui conosce o ha intravisto: è la sua testimonianza
+	var other := knowledge.secrets_catalog().find(t.secret_id)
+	if other != null and level >= 2:
+		ClueBook.testimony(knowledge, other, mind.npc_id, hour)
 
 
 func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:

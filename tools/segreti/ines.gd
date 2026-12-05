@@ -51,8 +51,4 @@ static func secrets() -> Array[Secret]:
 			S.place(&"rivista_segnata", &"rivista_segnata", &"casa_ernesto", 20.0, "La rivista aperta sulla rubrica di Nonna Cesira, con le correzioni a matita."),
 			S.testimony(&"pina@nonna_cesira", &"pina", 35.0, "La Pina: gli assegni di Nonna Cesira li ritira sempre la stessa persona."),
 		]),
-		# vecchie bozze (storia scartata): le nominano ancora gli argomenti dei dialoghi;
-		# vanno via quando gli argomenti vengono riscritti sulla storia approvata
-		S.draft(&"copre_michele", &"ines", "Ines sa delle notti di Michele", "Ines non parla volentieri di Michele",
-			"Sa che Michele esce di notte e va nel bosco, e lo sa anche Ernesto. Fanno finta tutti e due che sia un bambino normale e non ne parlano con nessuno."),
 	]

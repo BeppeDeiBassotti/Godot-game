@@ -105,31 +105,7 @@ cover = "Sono preghiere."
 aftermath = Array[StringName]([&"vergogna"])
 clues = Array[ExtResource("3_bb7cg")]([SubResource("Resource_8k34l"), SubResource("Resource_3l7yy"), SubResource("Resource_ullsf")])
 
-[sub_resource type="Resource" id="Resource_qkiiq"]
-script = ExtResource("3_bb7cg")
-id = &"diario_parroco@senza_fede"
-secret_id = &"senza_fede"
-ref = &"diario_parroco"
-strength = 35.0
-
-[sub_resource type="Resource" id="Resource_lhse5"]
-script = ExtResource("3_bb7cg")
-id = &"busta_offerte@senza_fede"
-secret_id = &"senza_fede"
-ref = &"busta_offerte"
-strength = 35.0
-
-[sub_resource type="Resource" id="Resource_1wltp"]
-script = ExtResource("2_v5010")
-id = &"senza_fede"
-owner_id = &"don_livio"
-title = "Il parroco che non crede più"
-vague_title = "Don Livio e la campana: qualcosa non torna"
-description = "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo."
-clues = Array[ExtResource("3_bb7cg")]([SubResource("Resource_qkiiq"), SubResource("Resource_lhse5")])
-draft = true
-
 [resource]
 script = ExtResource("1_rvvjm")
 owner_id = &"don_livio"
-secrets = Array[ExtResource("2_v5010")]([SubResource("Resource_hhnpf"), SubResource("Resource_sfm0o"), SubResource("Resource_1wltp")])
+secrets = Array[ExtResource("2_v5010")]([SubResource("Resource_hhnpf"), SubResource("Resource_sfm0o")])

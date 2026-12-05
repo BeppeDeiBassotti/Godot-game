@@ -1,63 +1,117 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_et2d4"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_4oe4o"]
 
-[sub_resource type="Resource" id="Resource_i_rammendo"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_5hgte"]
+script = ExtResource("2_4oe4o")
 id = &"i_rammendo"
 question = "Che cosa <<sta|stai>> cucendo?"
 answer_surface = "Calze. In questa casa le calze si consumano come il pane."
-answer_half = "Facevo la sarta, a Biella. Poi alla fiera di Oropa ho conosciuto Ernesto. Dicono che è troppo vecchio per me. La gente ha sempre qualcosa da dire, Madonna santa."
+answer_half = "Facevo la sarta. Sono salita da Genova, poi Biella, poi alla fiera di Oropa ho conosciuto Ernesto. Dicono che è troppo vecchio per me. La gente ha sempre qualcosa da dire, Madonna santa."
 min_rapport_half = 15.0
-teaches_half = Array[StringName]([&"ines_biella"])
+teaches_half = Array[StringName]([&"ines_genova"])
 affection_delta = 1.0
 
-[sub_resource type="Resource" id="Resource_i_ernesto"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_3gioc"]
+script = ExtResource("2_4oe4o")
+id = &"prima_di_pianvecchio"
+question = "E prima, a Genova?"
+requires_knowledge = Array[StringName]([&"ines_genova"])
+answer_surface = "Il mare, il porto. La nebbia di mare, che è diversa da questa: sa di sale."
+answer_half = "Sono venuta su per lavorare. Non avevo nessuno. Nessuno! ...Perché mi guardi così? Parliamo d'altro."
+min_rapport_half = 30.0
+answer_truth = "A ventidue anni mi sono sposata, a Genova. Lui beveva. Sono scappata con una valigia e non ho mai firmato niente. Il matrimonio con Ernesto non vale, capisci? Se lo sa lui, con quella gelosia... Madonna santa."
+min_rapport_truth = 90.0
+teaches_half = Array[StringName]([&"ines_dice_nessuno"])
+teaches_truth = Array[StringName]([&"ines_gia_sposata"])
+secret_id = &"gia_sposata"
+sensitivity = 8.0
+lie = "Niente, prima. Lavoravo e basta. Una vita noiosa, ti addormenteresti."
+lie_teaches = Array[StringName]([&"ines_dice_niente_prima"])
+
+[sub_resource type="Resource" id="Resource_4deo6"]
+script = ExtResource("2_4oe4o")
+id = &"i_foto"
+question = "Ho visto una foto di nozze. Tu, con un altro uomo."
+requires_any_clue = Array[StringName]([&"foto_di_nozze", &"lettera_avvocato_genova"])
+answer_surface = "Mia sorella, al suo matrimonio. Ci somigliavamo tanto. Tanto."
+answer_half = "Rimettila dove l'hai trovata. Ti prego. Ti prego. Ernesto non deve vederla mai."
+min_rapport_half = 60.0
+teaches_half = Array[StringName]([&"ines_foto_nozze"])
+secret_id = &"gia_sposata"
+sensitivity = 25.0
+affection_delta = -4.0
+
+[sub_resource type="Resource" id="Resource_6ea80"]
+script = ExtResource("2_4oe4o")
+id = &"hai_visto_mio_marito"
+question = "C'è qualcosa che <<la|ti>> preoccupa?"
+answer_surface = "Le calze, i conti, il bambino. Le solite cose."
+answer_half = "Senti... hai visto mio marito con qualcuno? Di notte? Una donna? Il martedì e il sabato esce, e torna che sa di freddo. Dimmi la verità, eh."
+answer_truth = "Lo seguo, sai. Fino al ponte. Poi ho paura del buio e torno indietro. Ho fatto una lista di tutte le donne del paese, con le croci. Le ho crocettate quasi tutte. Restano la maestra e la Pina."
+teaches_half = Array[StringName]([&"ines_crede_amante", &"ernesto_visto_notte"])
+teaches_truth = Array[StringName]([&"ines_lista_donne"])
+secret_id = &"amante_che_non_ce"
+sensitivity = 4.0
+lie = "Niente, niente. Sono stanca, tutto qui. Non dormo bene."
+lie_teaches = Array[StringName]([&"ines_dice_stanca"])
+
+[sub_resource type="Resource" id="Resource_cjdle"]
+script = ExtResource("2_4oe4o")
 id = &"i_ernesto"
 question = "E con Ernesto, come va?"
-about = &"ernesto"
 answer_surface = "Ernesto è un brav'uomo. Parla poco, ma quando parla vale."
-answer_half = "Di notte esce, lui. Io faccio finta di dormire. In questa casa si fa finta in tanti."
-min_rapport_half = 25.0
-teaches_half = Array[StringName]([&"ernesto_visto_notte"])
+answer_half = "Ha i suoi orgogli. Le carte, in casa, le leggo io: le bollette, il giornale, le ordinanze. Lui dice che ha gli occhiali rotti. Sono rotti da quarant'anni, quegli occhiali."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"ines_legge_per_ernesto"])
+secret_id = &"non_sa_leggere"
+about = &"ernesto"
 
-[sub_resource type="Resource" id="Resource_i_michele"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_j81db"]
+script = ExtResource("2_4oe4o")
+id = &"i_cesira"
+question = "<<Legge|Leggi>> la rivista con le ricette di Nonna Cesira?"
+answer_surface = "Io quella rivista la leggo e basta."
+answer_half = "Brava, la Nonna Cesira. Bravissima. Le ricette sono... ispirate. Diciamo ispirate."
+min_rapport_half = 30.0
+answer_truth = "Sono io! Nonna Cesira sono io. Mando le ricette e vinco i premi. Le copio dalla Rosa, quando le scrive sulla lavagna. Non dirglielo, che mi cava gli occhi con la forchetta."
+min_rapport_truth = 65.0
+teaches_half = Array[StringName]([&"cesira_ricette_ispirate"])
+teaches_truth = Array[StringName]([&"ines_e_cesira"])
+secret_id = &"nonna_cesira"
+sensitivity = 5.0
+lie = "Io? Io quella rivista la leggo e basta. Chi ha il tempo di scrivere, con un marito e un bambino?"
+lie_teaches = Array[StringName]([&"ines_dice_solo_lettrice"])
+
+[sub_resource type="Resource" id="Resource_1qwcr"]
+script = ExtResource("2_4oe4o")
 id = &"i_michele"
 question = "E Michele, come sta?"
-about = &"michele"
-secret_id = &"copre_michele"
-sensitivity = 8.0
 answer_surface = "Michele è un bambino buono. Studia, aiuta, non dà fastidio a nessuno."
 answer_half = "Dorme poco, come suo padre. Ma è un bambino normale, eh. Normalissimo. Perché me lo <<chiede|chiedi>>?"
 min_rapport_half = 25.0
 teaches_half = Array[StringName]([&"michele_dorme_poco"])
-lie = "Dorme come un sasso, da quando era piccolo. Bisogna svegliarlo con le cannonate."
-lie_teaches = Array[StringName]([&"ines_dice_dorme"])
+about = &"michele"
 
-[sub_resource type="Resource" id="Resource_i_michele_bosco"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_woprd"]
+script = ExtResource("2_4oe4o")
 id = &"i_michele_bosco"
 question = "<<Lo sa|Lo sai>> che Michele va nel bosco, di notte?"
-about = &"michele"
 requires_knowledge = Array[StringName]([&"michele_bosco_notte"])
-secret_id = &"copre_michele"
-sensitivity = 12.0
 answer_surface = "Chi l'ha detto? Gente che parla. Michele di notte dorme."
 answer_half = "Michele è un bambino come gli altri. Va a scuola, fa i compiti, aiuta in casa. Parliamo d'altro, Madonna santa."
 min_rapport_half = 30.0
 affection_delta = -1.0
+about = &"michele"
 
-[sub_resource type="Resource" id="Resource_i_paese"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_dcj1f"]
+script = ExtResource("2_4oe4o")
 id = &"i_paese"
 question = "Come <<si trova|ti trovi>> in paese?"
 answer_surface = "Bene. Quassù l'aria è buona e la gente si fa gli affari suoi. Quasi tutta."
 answer_half = "L'ostessa mi guarda come se le dovessi dei soldi. E Gigi ride sempre, anche quando non c'è niente da ridere."
-min_rapport_half = 20.0
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_i_rammendo"), SubResource("Resource_i_ernesto"), SubResource("Resource_i_michele"), SubResource("Resource_i_michele_bosco"), SubResource("Resource_i_paese")])
+script = ExtResource("1_et2d4")
+topics = Array[ExtResource("2_4oe4o")]([SubResource("Resource_5hgte"), SubResource("Resource_3gioc"), SubResource("Resource_4deo6"), SubResource("Resource_6ea80"), SubResource("Resource_cjdle"), SubResource("Resource_j81db"), SubResource("Resource_1qwcr"), SubResource("Resource_woprd"), SubResource("Resource_dcj1f")])

@@ -1,62 +1,134 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_2ljxu"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_c3g5q"]
 
-[sub_resource type="Resource" id="Resource_c_scuola"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_ebl4s"]
+script = ExtResource("2_c3g5q")
 id = &"c_scuola"
 question = "Come va la scuola?"
-about = &"municipio"
 answer_surface = "Benissimo! Due alunni, ma che alunni. La scuola più piccola della provincia, credo."
 answer_half = "Nino non sta fermo un minuto e Michele non dice una parola. Insieme fanno un alunno normale."
 min_rapport_half = 15.0
 affection_delta = 1.0
+about = &"scuola"
 
-[sub_resource type="Resource" id="Resource_c_michele"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_pmrya"]
+script = ExtResource("2_c3g5q")
 id = &"c_michele"
 question = "E Michele, a scuola?"
-about = &"michele"
-answer_surface = "Bravissimo in matematica. Un po' silenzioso, ma il silenzio non è un difetto."
-answer_half = "Nei temi scrive sempre del bosco di notte. Il tema era 'le mie vacanze'. Ho chiesto a Ines, mi ha detto che è fantasia."
+answer_surface = "Bravissimo in matematica. Un po' silenzioso, ma il silenzio non è un difetto. È una figura retorica."
+answer_half = "Ho trovato il suo quaderno nel banco. Poesie, una per ogni persona del paese. Perfette. Strane e perfette. Da uno che dice solo 'mh'. Non ci dormo, la notte."
 min_rapport_half = 30.0
-teaches_half = Array[StringName]([&"michele_temi_bosco"])
+teaches_half = Array[StringName]([&"michele_poesie_voce"])
+secret_id = &"poesie"
+about = &"michele"
 
-[sub_resource type="Resource" id="Resource_c_nino"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_rlmhk"]
+script = ExtResource("2_c3g5q")
 id = &"c_nino"
 question = "E Nino?"
-about = &"nino"
 answer_surface = "Un terremoto. Simpatico, però. Ha la parlantina della mamma."
-answer_half = "Nel tema sul papà ha disegnato un uomo col grembiule dell'osteria. Gli ho chiesto chi era. Ha detto 'uno a caso'."
+answer_half = "Nel tema sul papà ha disegnato un carabiniere, col cappello e tutto. Gli ho chiesto chi era. Ha detto: 'Segreto di servizio'."
 min_rapport_half = 35.0
-teaches_half = Array[StringName]([&"nino_disegno_grembiule"])
+teaches_half = Array[StringName]([&"nino_papa_divisa"])
+about = &"nino"
 
-[sub_resource type="Resource" id="Resource_c_poeti"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_lihwi"]
+script = ExtResource("2_c3g5q")
 id = &"c_poeti"
 question = "<<Le|Ti>> piace la poesia?"
 answer_surface = "'Sempre caro mi fu quest'ermo colle'. Ecco, quassù l'ermo colle c'è davvero. Anche troppo."
-answer_half = "Scrivo anch'io. Poesie brutte, sul paese. Una fa: 'Pianvecchio, nebbia e fontana, la posta arriva una volta a settimana'. Vede? Brutte."
-min_rapport_half = 20.0
+answer_half = "Scrivo anch'io. Poesie brutte, sul paese. Una fa: 'Pianvecchio, nebbia e fontana, la posta arriva una volta a settimana'. Vedi? Brutte."
 affection_delta = 1.0
 
-[sub_resource type="Resource" id="Resource_c_futuro"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_ovsk3"]
+script = ExtResource("2_c3g5q")
 id = &"c_futuro"
 question = "<<Pensa|Pensi>> di restare, a Pianvecchio?"
+answer_surface = "Chi lo sa. Dove c'è una scuola, c'è una maestra."
+answer_half = "Ogni giorno chiedo se c'è posta. Ogni giorno niente. Si dice 'nulla', in italiano corretto. Nulla."
+min_rapport_half = 25.0
+answer_truth = "Ho chiesto il trasferimento a Torino. La risposta doveva arrivare settimane fa. A volte penso che la Rosa la legga prima di me. 'Legga', congiuntivo. Ecco: lo penso al congiuntivo."
+teaches_half = Array[StringName]([&"chiara_chiede_posta"])
+teaches_truth = Array[StringName]([&"chiara_trasferimento"])
 secret_id = &"trasferimento"
 sensitivity = 6.0
-answer_surface = "Chi lo sa. Dove c'è una scuola, c'è una maestra."
-answer_half = "Ogni settimana guardo la posta. Ogni settimana niente."
-min_rapport_half = 25.0
-answer_truth = "Ho chiesto il trasferimento a Torino, due anni fa. La lettera dovrebbe arrivare con la corriera e passare dalla Rosa. A volte penso che la Rosa la legga prima di me. A volte penso che spero non arrivi."
-min_rapport_truth = 50.0
-teaches_truth = Array[StringName]([&"chiara_trasferimento"])
-lie = "Restare? Ma certo! Dove lo trovo un posto così bello?"
+lie = "Restare? Ma certo! Io qui sto benissimo. Dove lo trovo un posto così?"
 lie_teaches = Array[StringName]([&"chiara_dice_resta"])
 
+[sub_resource type="Resource" id="Resource_n6jo8"]
+script = ExtResource("2_c3g5q")
+id = &"c_posta"
+question = "Come arriva la posta, qui?"
+answer_surface = "Con la corriera, poi Ottavio, poi la Rosa, poi forse tu. Una filiera."
+answer_half = "Arriva chiusa. Chiusa due volte, però: la colla sopra la colla. A scuola insegno che non si fanno supposizioni. Però."
+min_rapport_half = 35.0
+teaches_half = Array[StringName]([&"buste_incollate_voce"])
+secret_id = &"posta_aperta"
+about = &"posta"
+
+[sub_resource type="Resource" id="Resource_dwacu"]
+script = ExtResource("2_c3g5q")
+id = &"che_bozze_correggi"
+question = "Cosa <<fa|fai>> la sera, dopo la scuola?"
+answer_surface = "Correggo bozze per una casa editrice. Virgole, accenti. Un lavoro da certosini."
+answer_half = "Bozze di romanzi... sentimentali. 'Le sue mani, ruvide come la corteccia del larice...' Questo, per esempio, l'ho corretto io. Lo so a memoria. Per caso."
+min_rapport_half = 30.0
+answer_truth = "Fiamma Dolomiti sono io. Sì, quella del 'Margaro selvaggio'. Mezza valle li compra di nascosto dalla Pina. Tóni? Che c'entra Tóni? Chi ha detto Tóni? Si dice 'chi ha nominato'."
+min_rapport_truth = 70.0
+teaches_half = Array[StringName]([&"chiara_sa_margaro"])
+teaches_truth = Array[StringName]([&"chiara_fiamma"])
+secret_id = &"fiamma_dolomiti"
+sensitivity = 4.0
+lie = "Virgole. Solo virgole. Una vita di virgole."
+lie_teaches = Array[StringName]([&"chiara_dice_bozze"])
+
+[sub_resource type="Resource" id="Resource_gsgam"]
+script = ExtResource("2_c3g5q")
+id = &"c_bozze"
+question = "Sul tavolo c'erano le bozze del 'Margaro selvaggio'."
+hidden_by_knowledge = Array[StringName]([&"chiara_fiamma"])
+requires_any_clue = Array[StringName]([&"bozze_del_margaro", &"scaffale_fiamma"])
+answer_truth = "Le correggo! Le correggo e basta. ...Va bene. Le scrivo. Ma se lo dici a Tóni mi trasferisco da sola, a piedi, stanotte."
+min_rapport_truth = -100.0
+teaches_truth = Array[StringName]([&"chiara_fiamma"])
+secret_id = &"fiamma_dolomiti"
+sensitivity = 12.0
+affection_delta = -3.0
+trust_delta = 2.0
+
+[sub_resource type="Resource" id="Resource_8qv5b"]
+script = ExtResource("2_c3g5q")
+id = &"c_fondo"
+question = "Come si paga la scuola, qui?"
+answer_surface = "Il sindaco ha un fondo. Non chiedermi da dove vengono i soldi: insegno italiano, non ragioneria."
+answer_half = "Quest'anno il fondo non basta mai. Il gasolio è aumentato. Molto. Tanto. Moltissimo: il superlativo assoluto, si usa così."
+min_rapport_half = 45.0
+answer_truth = "Gioco. Di notte, col telefono, in piazza dove c'è campo. Ho perso dei soldi con gente di Torino che mi scrive lettere brutte. E ho preso dal fondo della scuola. Lo rimetto. Lo rimetto, giuro. 'Lo rimetterò': futuro semplice."
+min_rapport_truth = 85.0
+teaches_surface = Array[StringName]([&"aldo_paga_scuola"])
+teaches_half = Array[StringName]([&"chiara_fondo_non_basta"])
+teaches_truth = Array[StringName]([&"chiara_gioca"])
+secret_id = &"soldi_scuola"
+sensitivity = 6.0
+lie = "Il gasolio è aumentato, te l'ho detto. Le caldaie bevono più di Gigi."
+lie_teaches = Array[StringName]([&"chiara_dice_gasolio"])
+about = &"scuola"
+
+[sub_resource type="Resource" id="Resource_drng4"]
+script = ExtResource("2_c3g5q")
+id = &"c_telefono"
+question = "Ti ho vista in piazza a notte fonda, col telefono."
+requires_any_clue = Array[StringName]([&"telefono_di_notte", &"lettere_di_minaccia", &"registro_del_fondo"])
+answer_surface = "C'è campo solo lì. Telefonavo a mia madre. A mezzanotte. È nottambula."
+answer_half = "Non dirlo al sindaco. Ti prego. Non a lui."
+min_rapport_half = 60.0
+teaches_half = Array[StringName]([&"chiara_teme_sindaco"])
+secret_id = &"soldi_scuola"
+sensitivity = 15.0
+affection_delta = -2.0
+
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_c_scuola"), SubResource("Resource_c_michele"), SubResource("Resource_c_nino"), SubResource("Resource_c_poeti"), SubResource("Resource_c_futuro")])
+script = ExtResource("1_2ljxu")
+topics = Array[ExtResource("2_c3g5q")]([SubResource("Resource_ebl4s"), SubResource("Resource_pmrya"), SubResource("Resource_rlmhk"), SubResource("Resource_lihwi"), SubResource("Resource_ovsk3"), SubResource("Resource_n6jo8"), SubResource("Resource_dwacu"), SubResource("Resource_gsgam"), SubResource("Resource_8qv5b"), SubResource("Resource_drng4")])

@@ -16,10 +16,10 @@ func _init() -> void:
 
 
 func test_catalog_is_loaded_and_minds_get_their_secrets() -> void:
-	assert_true(cat.all().size() >= 15, "i segreti di bozza ci sono tutti: %d" % cat.all().size())
+	assert_true(cat.all().size() >= 15, "i segreti ci sono tutti: %d" % cat.all().size())
 	var ernesto := NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))
-	assert_not_null(ernesto.secret(&"miniera_1974"))
-	assert_eq(SecretCatalog.shared().find(&"miniera_1974"), ernesto.secret(&"miniera_1974"), "modelli condivisi")
+	assert_not_null(ernesto.secret(&"miniera"))
+	assert_eq(SecretCatalog.shared().find(&"miniera"), ernesto.secret(&"miniera"), "modelli condivisi")
 
 
 func test_every_secret_is_well_formed() -> void:

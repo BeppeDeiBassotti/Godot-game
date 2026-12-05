@@ -34,11 +34,4 @@ static func secrets() -> Array[Secret]:
 			S.witnessed(&"arrossisce", &"salutare", &"negozio", 25.0, "Quando passa la Pina, Don Livio arrossisce e sbaglia il saluto."),
 			S.told(&"e_la_pina@lettere_alla_pina", &"e_la_pina", 25.0, "Se gli nomini la Pina, Don Livio perde il filo."),
 		]),
-		# vecchie bozze (storia scartata): le nominano ancora gli argomenti dei dialoghi;
-		# vanno via quando gli argomenti vengono riscritti sulla storia approvata
-		S.draft(&"senza_fede", &"don_livio", "Il parroco che non crede più", "Don Livio e la campana: qualcosa non torna",
-			"Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo.", [
-			S.item(&"diario_parroco@senza_fede", &"diario_parroco", 35.0, ""),
-			S.item(&"busta_offerte@senza_fede", &"busta_offerte", 35.0, ""),
-		]),
 	]

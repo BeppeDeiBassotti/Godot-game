@@ -172,16 +172,7 @@ cover = "Io quella rivista la leggo e basta."
 aftermath = Array[StringName]([&"scena", &"sollievo"])
 clues = Array[ExtResource("3_55r7r")]([SubResource("Resource_cv3uv"), SubResource("Resource_12ae3"), SubResource("Resource_uusv7"), SubResource("Resource_6o0qt")])
 
-[sub_resource type="Resource" id="Resource_g7u40"]
-script = ExtResource("2_b06yy")
-id = &"copre_michele"
-owner_id = &"ines"
-title = "Ines sa delle notti di Michele"
-vague_title = "Ines non parla volentieri di Michele"
-description = "Sa che Michele esce di notte e va nel bosco, e lo sa anche Ernesto. Fanno finta tutti e due che sia un bambino normale e non ne parlano con nessuno."
-draft = true
-
 [resource]
 script = ExtResource("1_rhmtb")
 owner_id = &"ines"
-secrets = Array[ExtResource("2_b06yy")]([SubResource("Resource_ea8cc"), SubResource("Resource_vvoi2"), SubResource("Resource_h3lff"), SubResource("Resource_g7u40")])
+secrets = Array[ExtResource("2_b06yy")]([SubResource("Resource_ea8cc"), SubResource("Resource_vvoi2"), SubResource("Resource_h3lff")])

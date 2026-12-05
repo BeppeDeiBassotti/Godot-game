@@ -47,12 +47,4 @@ static func secrets() -> Array[Secret]:
 			S.witnessed(&"paura_della_bicicletta", &"spaventarsi", &"piazzetta", 20.0, "Quando passa una bicicletta Giulia si irrigidisce e guarda da un'altra parte."),
 			S.told(&"perche_sei_tornata@viale_monza", &"perche_sei_tornata", 15.0, "\"Avevo bisogno d'aria.\" Le tremava la voce."),
 		]),
-		# vecchie bozze (storia scartata): le nominano ancora gli argomenti dei dialoghi;
-		# vanno via quando gli argomenti vengono riscritti sulla storia approvata
-		S.draft(&"nonno_miniera", &"giulia", "Giulia indaga sul nonno morto in miniera", "Giulia fa troppe domande sulla miniera",
-			"Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice.", [
-			S.item(&"taccuino_giulia@nonno_miniera", &"taccuino_giulia", 35.0, ""),
-			S.item(&"foto_nonno@nonno_miniera", &"foto_nonno", 35.0, ""),
-			S.item(&"lettera_licenziamento@nonno_miniera", &"lettera_licenziamento", 35.0, ""),
-		]),
 	]

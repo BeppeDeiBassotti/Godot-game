@@ -1012,7 +1012,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8nggx"]
 script = ExtResource("1_4aljg")
 situation = &"mondo_lungo_visto"
-text = "Quella faccia la conosco. Nel '74 ce l'avevano in tanti. <<È stato|Sei stato>> nel bosco, stanotte, neh? Quello lungo. Non <<lo guardi|guardarlo>> mai due volte."
+text = "Quella faccia la conosco. In miniera ce l'avevano in tanti, dopo una frana. <<È stato|Sei stato>> nel bosco, stanotte, neh? Quello lungo. Non <<lo guardi|guardarlo>> mai due volte."
 npc_id = &"ernesto"
 weight = 4.0
 
