@@ -36,7 +36,7 @@ var container_money: Button
 var status: Label
 var menu: PopupMenu
 var inspector: ItemInspector
-## "Il paese adesso", la prima colonna (ui/village_panel.gd).
+## "Il paese adesso", tutto a sinistra (ui/village_panel.gd).
 var village: VillagePanel
 
 
@@ -65,6 +65,12 @@ func _init() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(center)
+	# "Il paese adesso" tutto a sinistra, fuori dalle colonne che restano al centro
+	village = VillagePanel.new()
+	village.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	village.grow_vertical = Control.GROW_DIRECTION_BOTH
+	village.offset_left = 16
+	root.add_child(village)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 10)
 	center.add_child(outer)
@@ -72,8 +78,6 @@ func _init() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 14)
 	outer.add_child(cols)
-	village = VillagePanel.new()  # a sinistra; con un contenitore aperto lascia il posto
-	cols.add_child(village)
 	cols.add_child(_build_body())
 	cols.add_child(_build_bag())
 	cols.add_child(_build_container())
