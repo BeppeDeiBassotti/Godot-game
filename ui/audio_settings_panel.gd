@@ -80,7 +80,8 @@ func _ready() -> void:
 const KEYS := [
 	["Muoversi", [
 		["W A S D", "camminare"], ["Mouse", "guardarsi intorno"], ["Maiusc", "correre (finché c'è fiato)"],
-		["Ctrl", "accovacciarsi (anche per non farsi vedere)"], ["Spazio", "saltare"]]],
+		["Ctrl", "accovacciarsi (anche per non farsi vedere)"], ["Spazio", "saltare"],
+		["E sulla corda", "aggrapparsi alla corda del campanile: W sale, S scende, Spazio o E lascia la presa; in cima, E sulla campana per suonarla"]]],
 	["Mani e oggetti", [
 		["E", "raccogliere, parlare, aprire, usare un mobile (letto, rubinetto, gabinetto, stufa), soccorrere chi è a terra"], ["Clic sinistro", "usare l'oggetto in mano: colpire, sparare (tenendo premuto l'AK-47 spara a raffica), lanciare la granata, mangiare; a mani vuote un pugno"],
 		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale); con una lama, un attrezzo o a mani nude alzare la guardia (alzata all'ultimo para tutto e lascia scoperto chi colpiva)"],

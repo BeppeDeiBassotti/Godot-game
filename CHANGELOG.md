@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- **Sul campanile con la corda**: l'ambulatorio è stato spostato più in là perché copriva la corda della campana. Ora ti aggrappi alla corda con E, sali con W e scendi con S (Spazio per lasciare la presa); in cima entri nella cella, che ha le aperture un po' più larghe, e con E suoni la campana a martello. La sente tutta la valle: tutti si allarmano, chi dorme si sveglia, gli adulti lasciano quello che fanno e corrono in piazza a vedere. Chi ti ha visto lassù se lo ricorda e lo racconta (è una bravata), gli altri sanno che "qualcuno" ha suonato. Per scendere, E sulla corda dalla cella.
+
 ### Abitanti
 - **Bill, il quindicesimo abitante** (PR #168): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.

@@ -40,7 +40,7 @@ func _load_clock(d: Dictionary) -> void:
 func _save_world() -> Dictionary:
 	return {"rng": {"seed": str(_w.rng.seed), "state": str(_w.rng.state)},
 		"items": _w.items.to_dict(), "locks": _w.locks.to_dict(), "deaths": _w.deaths.to_dict(),
-		"animals": _w.animals.to_dict(), "gunfire": _w.gunfire.to_dict(),
+		"animals": _w.animals.to_dict(), "gunfire": _w.gunfire.to_dict(), "bell": _w.bell.to_dict(),
 		"player_knowledge": _w.player_knowledge.to_dict(), "shops": _w.shops.duplicate()}
 
 
@@ -59,6 +59,7 @@ func _load_world(d: Dictionary) -> void:
 	_w.deaths.load_dict(d.get("deaths", {}))
 	_w.animals.load_dict(d.get("animals", {}))
 	_w.gunfire = Gunfire.from_dict(d.get("gunfire", {}))
+	_w.bell = BellAlarm.from_dict(d.get("bell", {}))
 	_w.player_knowledge = PlayerKnowledge.from_dict(d.get("player_knowledge", {}))
 	_saved_shops = d.get("shops", {})
 

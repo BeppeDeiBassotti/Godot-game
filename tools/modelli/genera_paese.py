@@ -48,7 +48,7 @@ LAYOUT = [
 	("caserma", 345, 29.0),
 	("negozio", 15, 28.0),
 	("casa_maestra", 165, 27.0),
-	("ambulatorio", 200, 28.0),
+	("ambulatorio", 195, 28.0),  # staccato dalla corda del campanile (spostato di 5°)
 ]
 # La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
 # verso il paese (+X): (x, z, rotazione). Il terreno lì è già in piano a quota 0.
@@ -739,6 +739,36 @@ def main() -> None:
 		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Arredo/BachecaOrdinanze/Leggere"]\n'
 		"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)\n"
 		'shape = SubResource("forma_bacheca")'
+	)
+	# la corda del campanile (world/corda_campana.gd): ci si arrampica fino alla cella, e
+	# lassù la campana (world/campana_chiesa.gd) si suona con E. Coordinate della chiesa.
+	corda = houses["chiesa"].punti_corda
+	cx, _cy, cz = corda["base"]
+	top = corda["cima"]
+	sc.subs.append(f'[sub_resource type="BoxShape3D" id="forma_corda"]\nsize = Vector3(0.16, {top + 1.4:.2f}, 0.16)\n')
+	sc.subs.append('[sub_resource type="SphereShape3D" id="forma_campana"]\nradius = 0.32\n')
+	sc.node(
+		f'[node name="CordaCampana" type="StaticBody3D" parent="{nav}/Case/chiesa"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {cx:.3f}, 0, {cz:.3f})\n"
+		"collision_layer = 4\ncollision_mask = 0\n"
+		f'script = ExtResource("{sc.res("res://world/corda_campana.gd", "Script")}")\n'
+		f"top_y = {top:.2f}\nlanding_x = {corda['dentro']:.2f}"
+	)
+	sc.node(
+		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Case/chiesa/CordaCampana"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {0.6 + (top + 1.4) / 2:.3f}, 0)\n"
+		'shape = SubResource("forma_corda")'
+	)
+	bx, by, bz = corda["campana"]
+	sc.node(
+		f'[node name="Campana" type="StaticBody3D" parent="{nav}/Case/chiesa"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {bx:.3f}, {by:.3f}, {bz:.3f})\n"
+		"collision_layer = 4\ncollision_mask = 0\n"
+		f'script = ExtResource("{sc.res("res://world/campana_chiesa.gd", "Script")}")'
+	)
+	sc.node(
+		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Case/chiesa/Campana"]\n'
+		'shape = SubResource("forma_campana")'
 	)
 	# miniera in cima ai tornanti, con l'ingresso verso chi sale
 	mx, mz, m_th = MINIERA[:3]
