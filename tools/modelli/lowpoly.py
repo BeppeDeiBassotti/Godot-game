@@ -111,6 +111,11 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("ghiaia_strada", (98, 94, 86)),
 	("erba_secca", (112, 112, 74)),
 	("solco", (80, 70, 60)),
+	# toni più chiari per la cima delle chiome (genera_paesaggio.py: zolla())
+	("faggio_chiaro", (208, 134, 64)),
+	("castagno_chiaro", (146, 142, 66)),
+	("quercia_chiara", (150, 128, 58)),
+	("pioppo_chiaro", (222, 200, 90)),
 ]
 # Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
 # aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).
