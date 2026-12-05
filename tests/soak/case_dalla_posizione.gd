@@ -48,6 +48,8 @@ func _process(_delta: float) -> bool:
 		for p: PlaceInfo in ws.places.values():
 			if p.owner_id == &"" or not p.has_tag(&"casa") or seen.has(p.id):
 				continue
+			if p.has_tag(&"riparo"):
+				continue  # la tettoia di Bill è casa sua ma sta all'aperto: lì nessuno è "in casa" di qualcuno
 			seen[p.id] = true
 			_points.append({"check": "dentro", "house": p.id, "owner": p.owner_id, "pos": p.position + Vector3(0, 0.3, 0)})
 			if not _map:
