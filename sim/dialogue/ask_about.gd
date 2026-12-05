@@ -263,7 +263,7 @@ static func _bond(s: DialogueSession, person: StringName, ctx: WorldContext, rng
 			crush.object = person
 			crush.emotional_weight = 10.0
 			crush.game_time = ctx.total_hours()
-			s.knowledge.hear(crush.retold(mind.npc_id, 0.0, rng))
+			s.knowledge.hear(crush.retold(mind.npc_id, 0.0, rng), ctx.total_hours())
 			return _say(s, &"chiedi_legame_cotta", ctx, rng, values)
 		Bonds.Kind.EX:
 			return _say(s, &"chiedi_legame_ex", ctx, rng, values)
@@ -282,7 +282,7 @@ static func _bond(s: DialogueSession, person: StringName, ctx: WorldContext, rng
 			if MindMemory.contribution(mind, m) < 0.0:
 				# il motivo del rancore è una voce che adesso il giocatore conosce
 				values["motivo"] = _capital(MemoryText.describe(m, s.names))
-				s.knowledge.hear(m.retold(mind.npc_id, 0.0, rng))
+				s.knowledge.hear(m.retold(mind.npc_id, 0.0, rng), ctx.total_hours())
 				return _say(s, &"chiedi_legame_rancore", ctx, rng, values)
 		return _say(s, &"chiedi_legame_tace", ctx, rng, values)
 	return _say(s, &"chiedi_legame_niente", ctx, rng, values)
@@ -366,7 +366,7 @@ static func verify(s: DialogueSession, m: Memory, ctx: WorldContext, rng: Random
 		if other != null:
 			# lui ha visto com'è andata: la voce ha sbagliato persona
 			m.reliability *= WRONG_PERSON
-			s.knowledge.hear(other.retold(mind.npc_id, 0.0, rng))
+			s.knowledge.hear(other.retold(mind.npc_id, 0.0, rng), ctx.total_hours())
 			s.knowledge.confirm(other.key(), mind.npc_id, true)
 			values["altro"] = MemoryText.name_of(other.subject, s.names)
 			return _say(s, &"chiedi_vero_altro", ctx, rng, values)

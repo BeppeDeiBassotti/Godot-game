@@ -76,7 +76,7 @@ Quando il giocatore prova a **ingannare, intimidire o convincere**, a destra del
 - Tra abitanti (la sfida per le cose d'altri) resta il tiro con `rng`: la soglia vale solo per il giocatore.
 - Una riga nuova che è una prova: un ramo in `Persuasion.annotate()` e `Persuasion.passes()` al posto di `rng.randf()` dove si decide.
 
-Non hanno ancora il numero le righe con esito già certo (scuse, "posso entrare?", favori): domanda aperta nella scheda 18.
+**Scuse, "posso entrare?" e favori** hanno il numero anche loro (deciso dall'utente il 05/12/2026), e sono prove di tipo Convinci: `Persuasion.enter_chance()` (dal punteggio di `VisitRules.entry_score()`), `favour_chance()` (dall'intesa rispetto a quella che il favore chiede) e `apology_chance()` (più il torto pesa meno le accetta, e conta quanto perdona di suo). Qui un esito può essere sicuro, e allora il numero è **0** o **100**: chi ce l'ha con te non apre, un torto grave (`MindMemory.GRAVE`) non si scusa a parole, e chi ha un rancore aperto non fa favori finché non ti scusi (dice perché, con `GrudgeTalk.refusal()`). Decide `Persuasion.grants()`. Scuse non accettate fanno comunque pesare un po' meno il torto, come prima per i torti gravi.
 
 ## Conoscere gli abitanti
 

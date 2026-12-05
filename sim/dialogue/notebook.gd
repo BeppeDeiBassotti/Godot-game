@@ -119,7 +119,8 @@ static func secrets(knowledge: PlayerKnowledge, catalog: SecretCatalog, names: D
 			last = maxf(last, float(info["hour"]))
 		for extra: Array in [[Clue.confessed_id(s.id), "Te l'ha detto %s." % MemoryText.name_of(s.owner_id, names)],
 				[Clue.hinted_id(s.id), "%s te l'ha fatto capire a mezze parole." % MemoryText.name_of(s.owner_id, names)],
-				[Clue.heard_id(s.id), "L'hai sentito dire in giro."]]:
+				[Clue.heard_id(s.id), "L'hai sentito dire in giro."],
+				[Clue.seen_id(s.id), "L'hai visto con i tuoi occhi."]]:
 			if knowledge.has_clue(extra[0]):
 				var hour := float((knowledge.clues[extra[0]] as Dictionary)["hour"])
 				rows.append({"note": extra[1], "kind": "a parole", "hour": hour, "proof": false})

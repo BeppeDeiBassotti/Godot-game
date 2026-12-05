@@ -3,7 +3,8 @@ extends RefCounted
 ## Come una voce cambia passando di bocca in bocca (logica pura, aiutante di
 ## RumorExchange). Non cambia a caso: cambia secondo chi la racconta.
 ##
-## - Chi l'ha vista ESAGERA (lo fa già Memory.retold: più grave di com'era).
+## - Chi l'ha vista ESAGERA (lo fa già Memory.retold: più grave di com'era), ma solo
+##   fino al tetto del suo grado (cap_weight): una bravata non pesa mai come un morto.
 ## - Chi l'ha solo sentita, oltre a esagerare, può CONFONDERE IL POSTO con un altro
 ##   che conosce.
 ## - Chi vuole bene al colpevole e ha poca morale DÀ LA COLPA A UN ALTRO, uno che non
@@ -32,6 +33,63 @@ const DISLIKED := -20.0
 const BLAME_CHANCE := 0.5
 ## Solo per bravate e furti: nessuno inventa un assassino per coprire un amico.
 const BLAMABLE: Array[int] = [Offense.Grade.NUISANCE, Offense.Grade.THEFT]
+## Fatti che non si possono dare a un altro senza dire una cosa assurda: dalla cella è
+## evaso chi c'era dentro, la roba addosso ce l'ha chi ce l'ha, una cosa sparita non ha
+## ancora un colpevole.
+const NEVER_BLAMED: Array[StringName] = [&"escaped_cell", &"carries_item_of", &"missing_item"]
+## Fatti legati al posto dove sono successi: una porta forzata o una finestra scavalcata
+## non si spostano in piazza.
+const PLACE_BOUND: Array[StringName] = [&"entered_home", &"climbed_window", &"opened_window", &"picked_lock", &"forced_lock", &"escaped_cell", &"loitered"]
+## Fino a che grado il posto si può confondere: dove hanno picchiato o ammazzato
+## qualcuno il paese lo sa bene (e ci corre l'autorità).
+const MOVABLE_UP_TO := Offense.Grade.THEFT
+
+
+## Fin dove si può gonfiare una voce, per grado del fatto (peso in valore assoluto):
+## a forza di passaggi una sedia spostata non diventa un fatto grave.
+const WEIGHT_CAP := {
+	Offense.Grade.ODD: 30.0, Offense.Grade.NUISANCE: 50.0, Offense.Grade.THEFT: 75.0,
+	Offense.Grade.VIOLENCE: 95.0, Offense.Grade.GRAVE: 100.0,
+}
+
+
+## Tiene il peso di `heard` (appena esagerata da `source`) sotto il tetto del suo grado.
+## Non la fa mai pesare meno di com'era arrivata.
+static func cap_weight(heard: Memory, source: Memory) -> void:
+	var grade := int(Offense.GRADES.get(heard.verb, Offense.Grade.NONE))
+	if not WEIGHT_CAP.has(grade):
+		return
+	var top := maxf(float(WEIGHT_CAP[grade]), absf(source.emotional_weight))
+	heard.emotional_weight = clampf(heard.emotional_weight, -top, top)
+
+
+## Quello che serve per deformare senza dire assurdità, preparato da chi conosce il
+## paese (RumorBus): se le voci si deformano (opzione del menu di pausa), chi non può
+## essere accusato (morti, bambini) e dove abita ognuno.
+class Setup extends RefCounted:
+	var enabled := true
+	var off_limits: Array[StringName] = []
+	var home_of: Dictionary = {}
+
+	## `goat` abita dove è successo il fatto, o con chi l'ha subito: accusarlo di essere
+	## entrato o di aver rubato in casa sua non sta in piedi.
+	func lives_there(goat: StringName, m: Memory) -> bool:
+		var home: StringName = home_of.get(goat, &"")
+		return home != &"" and (home == m.place or home == home_of.get(m.object, &""))
+
+
+## Il Setup del paese: `minds` (id -> NpcMind), i morti in `dead`. I bambini non si
+## accusano (l'appuntato non mette in cella un bambino per una bugia altrui).
+static func setup(minds: Dictionary, dead: Array[StringName] = [], enabled := true) -> Setup:
+	var out := Setup.new()
+	out.enabled = enabled
+	out.off_limits = dead.duplicate()
+	for id: Variant in minds:
+		var mind := minds[id] as NpcMind
+		out.home_of[StringName(id)] = mind.home_place
+		if Childhood.is_child(mind):
+			out.off_limits.append(StringName(id))
+	return out
 
 
 ## Probabilità (0..1) che `speaker` cambi un particolare raccontando.
@@ -47,11 +105,11 @@ static func chance(speaker: NpcMind) -> float:
 ## voce gli arriva dopo altri passaggi (Offense.is_personal). `homes`: le case di tutti
 ## (i `home_place` delle menti), che non sempre si riconoscono dal nome.
 static func detail(heard: Memory, source: Memory, speaker: NpcMind, listener: NpcMind, homes: Array[StringName] = []) -> StringName:
-	# la deformazione è scattata se il peso è cambiato: un fatto senza peso (o già al
-	# massimo) non cambia mai posto, e va bene così
-	if is_equal_approx(heard.emotional_weight, source.emotional_weight):
+	if not heard.just_distorted:
 		return &""  # non è scattata adesso
 	if source.source != Memory.Source.HEARD or source.place == &"":
+		return WEIGHT
+	if not can_move(source, homes):
 		return WEIGHT
 	var others: Array[StringName] = []
 	for p in known_places(speaker, source.place):
@@ -63,6 +121,14 @@ static func detail(heard: Memory, source: Memory, speaker: NpcMind, listener: Np
 	if not heard.distorted.has(PLACE):
 		heard.distorted.append(PLACE)
 	return PLACE
+
+
+## Il posto di `m` si può confondere? No se il fatto è successo in una casa o è legato
+## al posto (una serratura, una finestra), e no per violenze e fatti gravi.
+static func can_move(m: Memory, homes: Array[StringName] = []) -> bool:
+	if is_home(m.place) or homes.has(m.place) or m.object == m.place or PLACE_BOUND.has(m.verb):
+		return false
+	return int(Offense.GRADES.get(m.verb, Offense.Grade.NONE)) <= MOVABLE_UP_TO
 
 
 ## `place` è la casa di qualcuno, a giudicare dal nome (casa_…, baita_…). Chi ha
@@ -100,15 +166,21 @@ static func known_places(mind: NpcMind, except: StringName = &"") -> Array[Strin
 ## A chi `speaker` darebbe la colpa di `m` parlando con `listener`, o &"". Solo se il
 ## vero colpevole è uno che stima (se no la racconta com'è), se ha poca morale, se il
 ## fatto è una bravata o un furto, e se ha sotto mano uno che non sopporta.
-static func scapegoat(speaker: NpcMind, listener: NpcMind, m: Memory) -> StringName:
+## Mai un morto o un bambino, mai uno che abita lì, mai per i fatti di NEVER_BLAMED
+## (vedi Setup): la bugia deve stare in piedi.
+static func scapegoat(speaker: NpcMind, listener: NpcMind, m: Memory, rules: Setup = null) -> StringName:
+	if rules != null and not rules.enabled:
+		return &""
 	if speaker.personality.morality >= BLAMES_BELOW or not SocialTalk.protects(speaker, m):
 		return &""
-	if not BLAMABLE.has(int(Offense.GRADES.get(m.verb, Offense.Grade.NONE))):
+	if not BLAMABLE.has(int(Offense.GRADES.get(m.verb, Offense.Grade.NONE))) or NEVER_BLAMED.has(m.verb):
 		return &""
 	var best := &""
 	var worst := DISLIKED
 	for id: StringName in speaker.relationships:
 		if id == listener.npc_id or id == m.subject or id == m.object or id == speaker.npc_id:
+			continue
+		if rules != null and (rules.off_limits.has(id) or rules.lives_there(id, m)):
 			continue
 		var regard := speaker.regard_for(id)
 		if regard <= worst:

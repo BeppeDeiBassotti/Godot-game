@@ -22,10 +22,17 @@ static func seen(catalog: SecretCatalog, knowledge: PlayerKnowledge, thing: Stri
 
 ## Ha sentito una voce (raccontata a lui o origliata): se è il fatto di un segreto,
 ## da adesso è almeno un sospetto.
-static func heard(catalog: SecretCatalog, knowledge: PlayerKnowledge, m: Memory) -> Array[Clue]:
+static func heard(catalog: SecretCatalog, knowledge: PlayerKnowledge, m: Memory, hour: float) -> Array[Clue]:
 	var out: Array[Clue] = []
 	var secret := catalog.by_fact(m.key())
-	if secret != null and knowledge.find_clue(Clue.heard_id(secret.id), m.game_time, SecretRules.HOW_HEARD):
+	if secret != null and secret.holders().has(m.heard_from):
+		# l'ha detto uno che c'è dentro: era un discorso riservato, origliato
+		for c in secret.clues:
+			if c.kind == Clue.Kind.OVERHEARD and knowledge.find_clue(c.id, hour, SecretRules.HOW_HEARD):
+				out.append(c)
+		if not out.is_empty():
+			return out
+	if secret != null and knowledge.find_clue(Clue.heard_id(secret.id), hour, SecretRules.HOW_HEARD):
 		var c := Clue.new()
 		c.id = Clue.heard_id(secret.id)
 		c.secret_id = secret.id

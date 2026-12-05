@@ -113,6 +113,9 @@ func _full(lines: PackedStringArray) -> void:
 				lines.append("  segreto%s: %s · tu: %s · uscito %.0f%s" % [" (bozza)" if s.draft else "", s.shown_title(true),
 					SecretRules.LEVEL_NAMES[WorldState.secret_level(s)], WorldState.secret_exposure(s),
 					"" if s.owner_id == mind.npc_id else " · di %s" % s.owner_id])
+			var covert := CovertRules.describe(mind, GameClock.time.total_hours, GameClock.time.day())
+			if covert != "":
+				lines.append("  " + covert)
 			var body: Character = bodies.get(mind.npc_id)
 			if body != null and body.inventory != null:
 				var anim_name: StringName = body.model.anim.assigned_animation if body.model != null else &""

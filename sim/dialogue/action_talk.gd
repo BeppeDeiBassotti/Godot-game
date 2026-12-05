@@ -153,7 +153,10 @@ static func clause(mind: NpcMind) -> String:
 	if mind == null or mind.current == null:
 		return IDLE
 	var action := mind.current
-	if not has_arrived(mind):
+	var cover := covering(mind)
+	if cover != null:
+		action = cover  # sta facendo una cosa di nascosto: dice l'altra (CovertRules)
+	elif not has_arrived(mind):
 		return going(mind)
 	var row := _row(mind, action.id)
 	if not row.is_empty():
@@ -165,11 +168,26 @@ static func clause(mind: NpcMind) -> String:
 static func name(mind: NpcMind) -> String:
 	if mind == null or mind.current == null:
 		return IDLE_NAME
-	var row := _row(mind, mind.current.id)
+	var cover := covering(mind)
+	var action := cover if cover != null else mind.current
+	var row := _row(mind, action.id)
 	if not row.is_empty():
 		return row[1]
-	var n := PlayerTalk.action_name(mind.current.display_name)
+	var n := PlayerTalk.action_name(action.display_name)
 	return n if n != "" else IDLE_NAME
+
+
+## L'azione che dice di fare mentre ne fa una di nascosto (null se non nasconde niente).
+static func covering(mind: NpcMind) -> NpcAction:
+	if mind == null or mind.current == null:
+		return null
+	var id := CovertRules.cover_of(mind, mind._now)
+	if id == &"":
+		return null
+	for a in mind.actions:
+		if a.id == id:
+			return a
+	return null
 
 
 ## È arrivato dove l'azione si fa (la mente ha cominciato a farla)?
