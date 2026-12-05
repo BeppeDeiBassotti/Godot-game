@@ -114,9 +114,9 @@ var fixtures := FixtureStates.new()
 var player_knowledge := PlayerKnowledge.new()
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
-## Il Lungo si può spegnere dal menu di pausa (per chi non ama l'horror). È una
+## Il Lungo si accende dal menu di pausa: di base è spento (per chi non ama l'horror). È una
 ## preferenza di chi gioca, non della partita: sta in GAME_SETTINGS_PATH, non nel salvataggio.
-var stalker_enabled := true
+var stalker_enabled := false
 const GAME_SETTINGS_PATH := "user://impostazioni_gioco.cfg"
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
@@ -135,7 +135,7 @@ func _ready() -> void:
 	ordinance_watch.post_all()
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
-		stalker_enabled = bool(cfg.get_value("gioco", "lungo", true))
+		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))
 
 
 ## Dopo un caricamento: dimentica i conti del momento (tick, porte già allineate,
