@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Abitanti
-- **Bill, il quindicesimo abitante** (PR #167): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
+- **Bill, il quindicesimo abitante** (PR #168): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.
 - **Bianchina sparisce**: ogni tanto, di pomeriggio, la capra di Tóni non si trova più. Tóni lascia tutto e va a cercarla nel bosco, il paese ne parla ("Bianchina, la capra di Tóni, è sparita") e lui sospetta di chi stima poco. Dopo qualche ora torna da sola.
 
@@ -20,8 +20,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
 
 ### Legge e ordinanze
-- **La bacheca delle ordinanze**: davanti al municipio c'è la bacheca con le ordinanze in vigore. Con E le leggi: le multe finiscono tra le cose che sai (PR #167).
-- **Il suono della pipì** (PR #167): per te e per gli abitanti.
+- **La bacheca delle ordinanze**: davanti al municipio c'è la bacheca con le ordinanze in vigore. Con E le leggi: le multe finiscono tra le cose che sai (PR #168).
+- **Il suono della pipì** (PR #168): per te e per gli abitanti.
 - **Le ordinanze del sindaco**: tre regole del Comune, firmate dal Cav. Aldo Ferraris. Per i funghi ci vuole il patentino (multa 40 €). In paese è vietato fare pipì per strada (20 €) e girare armati, con un'arma in mano o la pistola alla cintura (50 €). Il sindaco te le spiega ("Ci sono regole, qui in paese?") e finiscono nel taccuino. Se l'appuntato lo viene a sapere ti multa e ti dice quale ordinanza hai violato (PR #160).
 - **Il patentino per i funghi**: si fa in municipio dal sindaco, per 30 €, e vale un anno. Conta il registro del Comune: se perdi il foglio resti in regola (PR #160).
 - **La pipì all'aperto**: col tasto U, quando ti scappa, all'aperto. Fuori dal paese non importa a nessuno; in paese chi ti vede ci resta male, ancora di più se è una persona morale ("Ma che schifo! Davanti a tutti!"), e l'appuntato ti multa (PR #160).

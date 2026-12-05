@@ -100,7 +100,7 @@ Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` gener
 - **App. Salvatore Cuccurullo**, 31, carabiniere napoletano (sopra la caserma). Parla come un verbale ("si dà atto che", "favorisca i documenti"), ha sempre freddo, telefona a mammà. Fuma e, di nascosto, **si fa la cocaina** dell'armadio dei reperti. Arresta chi fa del male a bambini o adulti.
 
 ### In arrivo (ultimo abitante della 0.7)
-- **Bill** (nome scelto dall'utente il 04/12/2026; "Dario detto Scheggia" scartato; **in `main` dal 05/12, PR #167**): il **tossico** che vive per strada (tettoia `riparo_bill` sul sentiero dietro la fermata, sacco a pelo `letto_bill`; gira di notte e dorme dalle 3 alle 10 circa, perché la roba lo tiene sveglio; la roba gli arriva con la corriera tutti i giorni tranne la domenica; le dosi prese per abitudine dagli abitanti non tolgono salute, `SubstanceHabits.HABIT_DAMAGE`), metanfetamina e tutto il resto, parla male e strambo, chiama tutti "capo", vende droga al giocatore, ruba per dispetto. Don Livio prova a salvarlo, l'appuntato lo tiene d'occhio. Piano: `docs/schede/16_sostanze.md`, sezione 3, e `docs/schede/17_ordinanze.md`, sezione 6 (fa pipì per strada e si prende le multe che non paga).
+- **Bill** (nome scelto dall'utente il 04/12/2026; "Dario detto Scheggia" scartato; **in `main` dal 05/12, PR #168**): il **tossico** che vive per strada (tettoia `riparo_bill` sul sentiero dietro la fermata, sacco a pelo `letto_bill`; gira di notte e dorme dalle 3 alle 10 circa, perché la roba lo tiene sveglio; la roba gli arriva con la corriera tutti i giorni tranne la domenica; le dosi prese per abitudine dagli abitanti non tolgono salute, `SubstanceHabits.HABIT_DAMAGE`), metanfetamina e tutto il resto, parla male e strambo, chiama tutti "capo", vende droga al giocatore, ruba per dispetto. Don Livio prova a salvarlo, l'appuntato lo tiene d'occhio. Piano: `docs/schede/16_sostanze.md`, sezione 3, e `docs/schede/17_ordinanze.md`, sezione 6 (fa pipì per strada e si prende le multe che non paga).
 
 ### Rapporti di partenza notevoli
 Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figli hanno il legame di famiglia. La maestra piace all'appuntato e al medico (lei non se ne accorge). Nino segue Michele, Michele lo scansa. Il sindaco e l'appuntato si danno del Lei e si sopportano. Il medico e Don Livio discutono di anima e corpo alle carte del giovedì. Ernesto e Giulia partono freddi; Ottavio stima molto Ernesto.
@@ -131,7 +131,7 @@ WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E**: r
 | 0.5 | Economia | Euro, prezzi, comprare/vendere/contrattare/barattare, mestieri e paghe (#108, #120) |
 | 0.6 | Salvataggi | F5/F9, automatico ogni 6 ore, menu iniziale (#110) |
 | Revisione completa | | #123–#127 dopo la 0.6 |
-| **0.7** | Nuovi abitanti | **In chiusura**: N1–N8 (#128–#158) e ordinanze del sindaco, patentino, pipì e pistola dell'appuntato (#160, scheda 17 O1–O3) in `main`. Bill, Bianchina che sparisce, bacheca e suono della pipì con la PR #167 (05/12). Restano solo i passi di "versione chiusa" |
+| **0.7** | Nuovi abitanti | **In chiusura**: N1–N8 (#128–#158) e ordinanze del sindaco, patentino, pipì e pistola dell'appuntato (#160, scheda 17 O1–O3) in `main`. Bill, Bianchina che sparisce, bacheca e suono della pipì con la PR #168 (05/12). Restano solo i passi di "versione chiusa" |
 
 Fuori numerazione, entrati tra la 0.6 e la 0.7: il Lungo (#140), sostanze (#139), afferrare e lanciare (#143), uccelli e carezze (#137), nomi scelti dal giocatore (#135), botteghe con padrone (#138), salto di tempo e velocità (#146, #147), reazioni proporzionate (#155), coerenza dei dialoghi (#152, #154, #157).
 
@@ -323,7 +323,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 ## 10. Cosa resta da fare
 
 ### Per chiudere la 0.7
-1. Ordinanze, bacheca, suono della pipì, Bill e Bianchina che sparisce: **fatti** (#160, #167). Di Bill restano per dopo: rubare per dispetto solo a chi lo tratta male (oggi vale la regola di tutti, `NpcTheft`), l'appuntato che forse compra da lui, il legame con il sindaco Aldo proposto nei segreti (PR #164, da approvare).
+1. Ordinanze, bacheca, suono della pipì, Bill e Bianchina che sparisce: **fatti** (#160, #168). Di Bill restano per dopo: rubare per dispetto solo a chi lo tratta male (oggi vale la regola di tutti, `NpcTheft`), l'appuntato che forse compra da lui, il legame con il sindaco Aldo proposto nei segreti (PR #164, da approvare).
 2. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
 
 ### Dopo la 0.7
