@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Le voci degli abitanti (D1): LineGrammar e i frasari in data/dialogue/voci/.
 
-const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo"]
+const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo", &"bill"]
 ## Segnaposto che PlayerTalk.fill riempie sempre nel dialogo.
 const ALWAYS := ["saluto", "npc", "azione", "sto"]
 ## Situazioni del frasario comune e quelle senza tabella LINES, con i loro segnaposto.
@@ -14,7 +14,7 @@ const OTHERS := {
 	"insospettito": [], "furto_sospetto": [], "furto_avvertimento": [], "furto_ostile": [], "furto_fuga": [],
 	"oggetto_sparito": ["oggetto"], "oggetto_sparito_sospetto": ["oggetto", "chi"], "bloccato": [],
 	"evento_lite": ["chi"], "evento_giro": [], "evento_pace": ["chi"], "evento_castagnata": [],
-	"evento_ginevra": [], "evento_ginevra_torna": [],
+	"evento_ginevra": [], "evento_ginevra_torna": [], "evento_bianchina": [], "evento_bianchina_torna": [],
 	# legami tra abitanti (Bonds)
 	"mondo_legame_coppia": ["chi"], "mondo_legame_cotta": ["chi"], "voce_piaccio": ["persona"],
 	# tra abitanti, ad alta voce (Chatter): {chi} = chi ascolta

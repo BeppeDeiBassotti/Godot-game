@@ -16,7 +16,7 @@ Aggiornata il **05/12/2026**. La tiene il thread di regia ("Pianificare il gioco
 | 0.4 | Bisogni | uscita | Fame, sete, sonno, igiene e bagno per il giocatore; gabinetti per tutti |
 | 0.5 | Economia | uscita | Euro, prezzi, comprare, vendere, contrattare, mestieri e paghe |
 | 0.6 | Salvataggi | uscita | F5/F9, salvataggio automatico, menu iniziale; poi la revisione completa (#123–#127) |
-| **0.7** | Nuovi abitanti | **in chiusura** | Quattordici abitanti, legge, sostanze, ordinanze (#128–#160) in `main`. Mancano Bill, Bianchina che sparisce, la bacheca e il suono della pipì |
+| **0.7** | Nuovi abitanti | **in chiusura** | Quindici abitanti, legge, sostanze, ordinanze (#128–#160), Bill, Bianchina che sparisce, bacheca e suono della pipì (#167). Mancano solo i passi di versione chiusa |
 | 0.8 | Segreti | prossima | Storia della miniera, 45 segreti, indizi, ricatto, denuncia, percentuale di riuscita, voci che si deformano |
 | 0.9 | Parole | in parallelo alla 0.10 | Dialoghi ricchi e reattivi, scene scritte a mano |
 | 0.10 | Case e stanze | in parallelo alla 0.9 | Mappa intermedia, stanze e allerta, oggetti nella simulazione, armeria e arena degli zombie a nord |
@@ -30,10 +30,7 @@ Scopo e criterio di "finita" di ognuna: `docs/PIANO_1_0.md`, sezione 2.
 
 | Passo | Chi |
 | --- | --- |
-| Bill, il tossico (scheda 16 sezione 3, scheda 17 sezione 6): senza casa, riparo in `genera_paese.py`, voce, vendita, pipì per strada, multe non pagate | Thread 0.7 (Fable) |
-| Bianchina che sparisce e Tóni che la cerca | Thread 0.7 |
-| Bacheca 3D delle ordinanze davanti al municipio, suono della pipì | Thread 0.7 (serve Python: sessione cloud) |
-| Ricontrollare `test_village_social.gd` con 15 menti e il ritmo del regista | Thread 0.7 |
+| Bill, Bianchina che sparisce, bacheca, suono della pipì, `test_village_social.gd` con 15 menti | fatti (#167, 05/12/2026) |
 | Controllo notturno completo, sezione 0.7 in `CHANGELOG.md`, registro online, sguardo dello stile | Revisione, Registro, Stile |
 
 ## 2. PR aperte e ordine di unione

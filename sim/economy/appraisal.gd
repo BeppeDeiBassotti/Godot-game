@@ -166,7 +166,7 @@ static func ask(mind: NpcMind, item: ItemInstance, buyer: StringName) -> int:
 	var price := float(Prices.base(def)) * (1.0 + MARGIN)
 	price *= maxf(1.0, want(mind, def))  # se gli serve, la cede cara
 	price *= 1.0 + ATTACHMENT_MARKUP * Ownership.attachment(mind, def) * (0.0 if Ownership.kind(def) == Ownership.Kind.ANONYMOUS else 1.0)
-	price *= regard_factor(mind, buyer) * greed(mind)
+	price *= regard_factor(mind, buyer) * greed(mind) * CharacterTraits.moody_price(mind)
 	return maxi(1, roundi(price))
 
 

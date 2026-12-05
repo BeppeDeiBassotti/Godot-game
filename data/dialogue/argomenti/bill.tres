@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+
+[sub_resource type="Resource" id="Resource_b_strada"]
+script = ExtResource("1_topic")
+id = &"b_strada"
+question = "Come sei finito a dormire qui?"
+about = &"riparo_bill"
+answer_surface = "Qui si sta bene, capo. La lamiera tiene. Quasi. Quando piove suona, è come avere la radio."
+answer_half = "Una casa ce l'avevo, capo. Tanto tempo fa. Poi la porta si è chiusa, e io ero dalla parte sbagliata. Succede."
+min_rapport_half = 20.0
+teaches_half = Array[StringName]([&"bill_casa_persa"])
+affection_delta = 2.0
+
+[sub_resource type="Resource" id="Resource_b_corriera"]
+script = ExtResource("1_topic")
+id = &"b_corriera"
+question = "Chi aspetti alla fermata?"
+about = &"fermata"
+answer_surface = "Nessuno, capo. Guardo la corriera. È bella, la corriera. Azzurra."
+answer_half = "Tutti i giorni, tranne la domenica, scende uno. Non scende proprio: apre il finestrino. Mi porta le caramelle. Tu non l'hai visto, capo, e io neanche."
+min_rapport_half = 15.0
+teaches_half = Array[StringName]([&"bill_corriera"])
+
+[sub_resource type="Resource" id="Resource_b_roba"]
+script = ExtResource("1_topic")
+id = &"b_roba"
+question = "Cos'è che vendi?"
+answer_surface = "Caramelle, capo. Caramelle per grandi. Ce n'è che fanno correre, ce n'è che fanno ridere. Il prezzo dipende da come mi sveglio. Chiedimi cosa ho, se ti interessa."
+teaches_surface = Array[StringName]([&"bill_vende"])
+
+[sub_resource type="Resource" id="Resource_b_multe"]
+script = ExtResource("1_topic")
+id = &"b_multe"
+question = "È vero che l'appuntato ti fa le multe?"
+about = &"caserma"
+answer_surface = "Venti euro perché piscio, capo. Venti! E dove devo andare, che un gabinetto non ce l'ho? Io non pago. Non ho di che. Allora mi porta in cella, due ore, al caldo. Chi ci guadagna, secondo te?"
+teaches_surface = Array[StringName]([&"bill_multe"])
+affection_delta = 1.0
+
+[sub_resource type="Resource" id="Resource_b_lattina"]
+script = ExtResource("1_topic")
+id = &"b_lattina"
+question = "Cosa ci fai con gli spiccioli?"
+secret_id = &"lattina"
+sensitivity = 6.0
+answer_surface = "Li spendo, capo. Cosa vuoi che ci faccia? Li spendo."
+answer_half = "Non tutti. Qualcuno lo metto via. In un posto. Non ti dico dove, capo, che poi lo sai."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"bill_mette_via"])
+answer_truth = "Ho una lattina sotto il sacco a pelo. Ogni giorno una moneta, anche quando non mangio. Non è per me, capo. È per una persona. Lontano. Non chiedermi chi."
+min_rapport_truth = 60.0
+teaches_truth = Array[StringName]([&"bill_lattina"])
+lie = "Spiccioli? Quali spiccioli? Non mi dà niente nessuno, capo. Guarda le tasche."
+lie_teaches = Array[StringName]([&"bill_dice_niente_spiccioli"])
+
+[resource]
+script = ExtResource("2_book")
+topics = Array[ExtResource("1_topic")]([SubResource("Resource_b_strada"), SubResource("Resource_b_corriera"), SubResource("Resource_b_roba"), SubResource("Resource_b_multe"), SubResource("Resource_b_lattina")])

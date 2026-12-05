@@ -50,8 +50,8 @@ const VERBS := {
 	&"treated": "{s} ha offerto da bere a tutti{luogo}",
 	&"calmed": "{s} ha messo una buona parola per {o}",
 	&"invites_all": "stasera da {s} c'è la {o}: sono invitati tutti",
-	&"goat_missing": "Ginevra, la capra di {s}, è sparita dalla stalla",
-	&"goat_back": "Ginevra, la capra di {s}, è tornata da sola",
+	&"goat_missing": "{o}, la capra di {s}, è sparita",
+	&"goat_back": "{o}, la capra di {s}, è tornata da sola",
 	&"suspected": "dicono che {s} c'entri con la sparizione di {o}",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
 	&"saw_zombie": "uno di quelli del bosco è sceso in paese, l'hanno visto{luogo}",
@@ -103,6 +103,10 @@ const VERBS := {
 }
 
 
+## Le bestie con un nome (AnimalRegistry): nei racconti si chiamano così.
+const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina"}
+
+
 ## `names`: id -> nome da mostrare (gli NPC). Il giocatore è "il forestiero", a meno che
 ## `names` non dica come lo chiama chi racconta (PlayerNames.names_for).
 static func describe(m: Memory, names: Dictionary) -> String:
@@ -123,6 +127,8 @@ static func describe(m: Memory, names: Dictionary) -> String:
 
 
 static func name_of(id: StringName, names: Dictionary) -> String:
+	if PETS.has(id):
+		return String(PETS[id])
 	if id == AgentState.PLAYER_ID:
 		return String(names[id]) if names.has(id) else "il forestiero"
 	if names.has(id):

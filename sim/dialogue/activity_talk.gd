@@ -12,6 +12,8 @@ extends RefCounted
 
 ## Azione -> [domanda del giocatore, risposta di ripiego].
 const QUESTIONS := {
+	"elemosina": ["Come va la raccolta?", "Poco. La gente ha le tasche cucite."],
+	"corriera": ["Aspetti qualcuno?", "Uno. Deve arrivare con la corriera."],
 	"orto": ["Come va l'orto?", "Va come vuole lui. Io zappo, il resto lo fa il tempo."],
 	"orto_canonica": ["Come va l'orto?", "Va come vuole lui. Io zappo, il resto lo fa il tempo."],
 	"legna": ["Tanta legna da fare?", "Quella che serve per l'inverno. Qui l'inverno è lungo."],

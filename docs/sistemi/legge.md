@@ -69,3 +69,5 @@ L'appuntato ha la `pistola` in tasca (dalla scheda). A chi vede con un'arma da f
 ## Dopo
 
 Sequestro delle sostanze e delle armi (scheda 16, S5), interrogatori nel dialogo, un'autorità di valle se l'appuntato muore, la bacheca 3D delle ordinanze, ordinanze a tempo del regista.
+
+**La bacheca** (05/12/2026): davanti al municipio, `world/bacheca_ordinanze.gd` (`OrdinanceBoard`, messa da `genera_paese.py` in `BACHECA_ORDINANZE`) mostra i titoli delle ordinanze in vigore; con E il giocatore le legge e le impara (`ordinanza_<id>` in `WorldState.player_knowledge`) senza dover prendere una multa. **Un abitante che viola un'ordinanza**: Bill fa pipì per strada (`pipi_fuori`), chi lo vede se lo ricorda e l'appuntato lo multa; non avendo i soldi, `Justice` trasforma la multa in cella (`hours_for_fine`). Il suono `pipi` parte da `Character.relieve_outdoors()` per il giocatore e da `SoundRules.ACTIVITY_SOUNDS[&"orinare"]` per gli abitanti.

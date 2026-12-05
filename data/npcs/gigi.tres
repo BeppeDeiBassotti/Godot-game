@@ -639,6 +639,7 @@ family = {
 }
 initial_relationships = {
 &"aldo": Vector2(20, 15),
+&"bill": Vector2(10, -10),
 &"chiara": Vector2(30, 20),
 &"cuccurullo": Vector2(10, 15),
 &"don_livio": Vector2(15, 20),

@@ -125,6 +125,11 @@ MINIERA = MINE
 # troppo lontano per la navmesh del paese: lassù ci arriva solo il giocatore.
 PIAZZALE_MINIERA = (-15.4, -71.1)
 FERMATA = (3.6, 36.0)
+# il riparo di Bill (N9): la tettoia di lamiera dall'altra parte della strada, pochi metri
+# dopo la fermata, con l'apertura verso la strada (+X): (x, z, rotazione)
+RIPARO = (-6.0, 38.5, math.pi / 2)
+# la bacheca delle ordinanze davanti al municipio, a destra della porta (coordinate dell'edificio)
+BACHECA_ORDINANZE = (2.7, 0.0, 5.0)
 # l'armeria (genera_armeria.py + world/armeria.tscn), oltre la fermata, con la porta verso la strada (−X)
 ARMERIA = (15.0, 46.0)  # fermata della corriera, sulla strada che arriva da sud
 # davanti alla cassetta della posta della fermata (coordinate del modello, guarda verso −Z)
@@ -719,12 +724,29 @@ def main() -> None:
 	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)", "Miniera  ·  Passo", 56, 0.0024, one_side=True)
 	# fermata della corriera, rivolta verso la strada
 	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)  # stesso angolo della postazione "posta"
+	put("riparo", "RiparoBill", RIPARO[0], RIPARO[1], RIPARO[2])
+	# la bacheca delle ordinanze (world/bacheca_ordinanze.gd): si legge con E
+	bx, _by, bz = world("municipio", BACHECA_ORDINANZE)
+	b_yaw = where["municipio"][2]
+	put("bacheca", "BachecaOrdinanze", bx, bz, b_yaw)
+	sc.subs.append('[sub_resource type="BoxShape3D" id="forma_bacheca"]\nsize = Vector3(1.5, 2.2, 0.5)\n')
+	sc.node(
+		f'[node name="Leggere" type="StaticBody3D" parent="{nav}/Arredo/BachecaOrdinanze"]\n'
+		"collision_layer = 4\ncollision_mask = 0\n"
+		f'script = ExtResource("{sc.res("res://world/bacheca_ordinanze.gd", "Script")}")'
+	)
+	sc.node(
+		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Arredo/BachecaOrdinanze/Leggere"]\n'
+		"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)\n"
+		'shape = SubResource("forma_bacheca")'
+	)
 	# miniera in cima ai tornanti, con l'ingresso verso chi sale
 	mx, mz, m_th = MINIERA[:3]
 	put("miniera", "Miniera", mx, mz, m_th, y=ground(mx, mz))
 
 	# --- luoghi ---------------------------------------------------------------
-	sc.place("piazzetta", 0.0, 0.0, 2.8, ["acqua"])
+	# "strada": i posti all'aperto dove Bill la fa (azione pipi_fuori, scheda 17)
+	sc.place("piazzetta", 0.0, 0.0, 2.8, ["acqua", "strada"])
 	for place_id, building, point, tags, o, c in LUOGHI_CASE:
 		x, y, z = world(building, where[building][3][point])
 		sc.place(place_id, x, y, z, tags, o, c)
@@ -758,7 +780,14 @@ def main() -> None:
 	dx, dz = rot_y(m_th, 1.6, 6.5)
 	# all'imbocco della miniera c'è il banco da lavoro: lì si copiano le chiavi
 	sc.place("imbocco_miniera", mx + dx, ground(mx + dx, mz + dz), mz + dz, ["fabbro"])
-	sc.place("fermata", FERMATA[0] - 1.0, 0.0, FERMATA[1] + 1.2, [])
+	sc.place("fermata", FERMATA[0] - 1.0, 0.0, FERMATA[1] + 1.2, ["strada"])
+	# il riparo di Bill: per la simulazione è casa sua (ci dorme, lì lo vanno a trovare),
+	# ma non è un edificio (BuildingZones): passarci davanti non è entrare in casa di nessuno
+	rx, rz, r_th = RIPARO
+	dx, dz = rot_y(r_th, 0.3, 1.6)
+	sc.place("riparo_bill", rx + dx, ground(rx + dx, rz + dz), rz + dz, ["casa", "riparo", "strada"], owner="bill")
+	dx, dz = rot_y(r_th, -0.7, -0.1)
+	sc.place("letto_bill", rx + dx, ground(rx + dx, rz + dz), rz + dz, ["letto", "riparo"], owner="bill")
 	# il pascolo alto di Tóni, nella radura della baita oltre la latrina (N7)
 	ax, az = ALPEGGIO
 	sc.place("alpeggio", ax, ground(ax, az), az, [])

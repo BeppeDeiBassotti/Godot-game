@@ -3,7 +3,7 @@ extends TestCase
 ## (chiacchiere, intenzioni realizzate, serate): il paese si muove ma resta tranquillo.
 ## Vedi docs/schede/08_intenzioni_sociali.md, sezione 4.
 
-const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo"]
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo", &"bill"]
 const STEP := 0.05
 ## Ore di strada a ogni cambio di azione: senza, i bisogni non scendono mai abbastanza
 ## da far sentire a qualcuno la solitudine (nel gioco vero si cammina).
@@ -28,6 +28,8 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 	# (3 zombie in paese), più del ritmo "ogni due o tre giorni": falliscono le due
 	# prove che lo contano, non per colpa dell'appuntato. Con 4, 5 e 6 le stesse regole
 	# passano. Le prove guardano la tendenza, non un caso fortunato o sfortunato.
+	# Con Bill (quindicesimo, 05/12) passano il 4 e il 9; con il 6 e il 10 a Rosa resta
+	# la voglia di sparlare di Ottavio dopo tre settimane: è fragile, vedi docs/PASSAGGIO.md.
 	ctx.rng = seeded_rng(4)
 	ctx.places = TestPlaces.village()
 	ctx.items = ItemRegistry.new()

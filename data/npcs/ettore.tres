@@ -679,6 +679,7 @@ life_goal = "Che almeno una volta, prima di andare in pensione, qualcuno lo chia
 secrets = Array[ExtResource("16_luykj")]([SubResource("Resource_b33vf")])
 initial_relationships = {
 &"aldo": Vector2(20, 25),
+&"bill": Vector2(0, -15),
 &"chiara": Vector2(45, 30),
 &"cuccurullo": Vector2(15, 20),
 &"don_livio": Vector2(25, 25),

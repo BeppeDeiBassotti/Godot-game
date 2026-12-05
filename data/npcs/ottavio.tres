@@ -803,6 +803,7 @@ life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 secrets = Array[ExtResource("17_qpqeg")]([SubResource("Resource_5jtjd")])
 initial_relationships = {
 &"aldo": Vector2(-10, 5),
+&"bill": Vector2(10, 0),
 &"chiara": Vector2(20, 20),
 &"cuccurullo": Vector2(-5, 10),
 &"don_livio": Vector2(20, 20),

@@ -3,7 +3,7 @@ extends TestCase
 ## perfetti e arrivano subito dove la mente vuole andare. Controlla che la
 ## giornata di ognuno sia credibile, dal mattino alla sera.
 
-const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo"]
+const IDS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo", &"bill"]
 const STEP := 0.05
 ## Chi dorme nel letto del marito o della moglie (scheda 14).
 const SHARED_BED := {&"ines": &"ernesto", &"gigi": &"rosa"}
@@ -71,10 +71,11 @@ func test_everybody_sleeps_at_night_in_their_bed() -> void:
 	for id in IDS:
 		var nights := 0
 		for d in range(1, 7):
-			var seen: Array = r.places[id].get(d * 24 + 2, [])  # le 2 di notte
+			var hour := 6 if id == &"bill" else 2  # Bill gira di notte e crolla verso le 3
+			var seen: Array = r.places[id].get(d * 24 + hour, [])
 			if ("letto_%s:dorme" % SHARED_BED.get(id, id)) in seen:
 				nights += 1
-		assert_true(nights >= 5, "%s dorme nel suo letto alle 2 almeno 5 notti su 6: %d" % [id, nights])
+		assert_true(nights >= 5, "%s dorme nel suo letto di notte almeno 5 notti su 6: %d" % [id, nights])
 
 
 func test_daily_routines() -> void:

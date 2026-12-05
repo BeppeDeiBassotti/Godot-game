@@ -18,7 +18,7 @@ const HOMES := {
 
 static func village() -> Dictionary:
 	var list: Array[PlaceInfo] = [
-		PlaceInfo.create(&"piazzetta", Vector3(0, 0, 2.8), [&"acqua"]),
+		PlaceInfo.create(&"piazzetta", Vector3(0, 0, 2.8), [&"acqua", &"strada"]),
 		PlaceInfo.create(&"osteria", Vector3(20.2, 0, -3.3), [&"acqua", &"bagno"], 7.0, 24.0),
 		PlaceInfo.create(&"negozio", Vector3(7.6, 0, 24.6), [&"spesa", &"bottega"], 7.5, 19.5),
 		PlaceInfo.create(&"chiesa", Vector3(-13.7, 0, -15.2)),
@@ -28,7 +28,7 @@ static func village() -> Dictionary:
 		PlaceInfo.create(&"cella", Vector3(-10.0, 0, 29.5), [&"pubblico"]),
 		PlaceInfo.create(&"stalla", Vector3(26.4, 0, -6.3), [&"bagno"]),
 		PlaceInfo.create(&"prato_capre", Vector3(21.5, 0, -12.8)),
-		PlaceInfo.create(&"fermata", Vector3(2.6, 0, 37.2)),
+		PlaceInfo.create(&"fermata", Vector3(2.6, 0, 37.2), [&"strada"]),
 		PlaceInfo.create(&"bosco", Vector3(-29.7, 0, -26.8)),
 		PlaceInfo.create(&"miniera", Vector3(-15.4, 1.2, -71.1)),
 	]
@@ -47,6 +47,9 @@ static func village() -> Dictionary:
 	list.append(PlaceInfo.create(&"letto_toni", Vector3(-48.4, 0, -20.8), [&"letto"], 0.0, 24.0, &"toni"))
 	list.append(PlaceInfo.create(&"alpeggio", Vector3(-50.0, 0, -29.0)))
 	list.append(PlaceInfo.create(&"canapaia", Vector3(-54.2, 0, -26.4)))
+	# Bill: la tettoia vicino alla fermata è casa sua (non un edificio), col sacco a pelo
+	list.append(PlaceInfo.create(&"riparo_bill", Vector3(-4.4, 0, 38.2), [&"casa", &"riparo", &"strada"], 0.0, 24.0, &"bill"))
+	list.append(PlaceInfo.create(&"letto_bill", Vector3(-6.1, 0, 39.2), [&"letto", &"riparo"], 0.0, 24.0, &"bill"))
 	var d := {}
 	for p in list:
 		d[p.id] = p

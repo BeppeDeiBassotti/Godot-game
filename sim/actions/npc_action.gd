@@ -61,6 +61,12 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 ## Se non vuoto, all'inizio dell'azione sul posto l'NPC usa (e consuma) un
 ## oggetto di questo tipo, se ce l'ha (es. intagliare consuma &"legna").
 @export var consumes_item: StringName = &""
+## Quello che l'azione gli fa arrivare in tasca quando comincia sul posto: id
+## dell'oggetto -> quanti (li crea il registro, ctx.items), finché di quel tipo ne ha
+## meno di `gains_limit`. La roba che Bill ritira da quello della corriera: per chi non
+## produce niente con le sue mani; chi raccoglie da terra usa pick_up_item.
+@export var gains: Dictionary = {}
+@export var gains_limit: int = 4
 
 
 ## Vero se l'azione si può fare adesso: c'è un luogo adatto e ci si può entrare,
@@ -89,6 +95,8 @@ func score(mind: NpcMind, ctx: WorldContext) -> float:
 			return 0.0
 	if routine_bonus != null:
 		s *= 1.0 + routine_strength * routine_bonus.sample(fposmod(ctx.hour, 24.0) / 24.0)
+	if consumes_item != &"" and mind.agent != null and SubstanceHabits.still_on(mind.agent.condition, consumes_item, ctx.total_hours()):
+		return 0.0  # ne ha ancora in corpo: non ne prende un'altra subito
 	if consumes_item != &"" and mind.agent != null and not mind.agent.condition.dependence.is_empty():
 		s *= Dependence.pull(mind.agent.condition, consumes_item, ctx.total_hours())  # la voglia (scheda 16)
 	return s * ctx.rng.randf_range(0.95, 1.05)  # rumore anti-robot
@@ -148,6 +156,24 @@ func start(mind: NpcMind, ctx: WorldContext) -> void:
 			# la grappa, il trinciato: l'effetto è lo stesso del giocatore, e a volte
 			# esagera con una dose in più (SubstanceHabits, scheda 16)
 			SubstanceHabits.consume(mind, consumes_item, ctx)
+	_gain(mind, ctx)
+
+
+## Quello che l'azione gli fa arrivare in tasca (gains), finché c'è posto.
+func _gain(mind: NpcMind, ctx: WorldContext) -> void:
+	if gains.is_empty() or mind.agent == null or ctx.items == null:
+		return
+	var inv := mind.agent.inventory
+	for key: Variant in gains:
+		var def := ItemDefinition.find(StringName(key))
+		if def == null:
+			continue
+		for i in int(gains[key]):
+			if inv.count(def.id) >= gains_limit:
+				break
+			var item := ctx.items.create(def, mind.npc_id)
+			if not Inventory.transfer(item, null, inv, mind.npc_id, ctx.total_hours()):
+				break
 
 
 ## Vero se, per questa azione, ha senso andare a raccogliere qualcosa.

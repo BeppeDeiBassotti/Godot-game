@@ -74,7 +74,7 @@ L'utente ha scelto il nome: **Bill**. Il resto come nella scheda 16, sezione 3. 
 | Sigla | Cosa | Stato |
 | --- | --- | --- |
 | O1 | Ordinanze in `sim/law/`, multe, patentino dal sindaco, divieto di armi, argomento del sindaco e taccuino | fatto (04/12/2026) |
-| O2 | Pipì all'aperto: giocatore (U), animazione, abitanti pronti | fatto; mancano il suono e un abitante che la fa (Bill) |
+| O2 | Pipì all'aperto: giocatore (U), animazione, abitanti pronti | fatto; suono e Bill con la PR #167 (05/12/2026) |
 | O3 | Appuntato con la pistola (`LawForce`, `NpcGun`) | fatto (04/12/2026) |
-| O4 | Bill | da fare, scheda 16 S3 |
-| poi | Bacheca 3D davanti al municipio; ordinanze a tempo scelte dal regista ("festa del paese", "coprifuoco"), rispettate secondo il carattere; sequestro delle armi (scheda 16, S5) | dopo |
+| O4 | Bill; bacheca 3D davanti al municipio (`world/bacheca_ordinanze.gd`, con E si leggono le ordinanze in vigore) | fatto (05/12/2026, PR #167) |
+| poi | Ordinanze a tempo scelte dal regista ("festa del paese", "coprifuoco"), rispettate secondo il carattere; sequestro delle armi (scheda 16, S5) | dopo |

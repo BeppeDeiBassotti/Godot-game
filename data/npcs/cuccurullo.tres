@@ -711,6 +711,7 @@ life_goal = "Farsi trasferire al mare, e diventare maresciallo davvero prima che
 secrets = Array[ExtResource("16_ca1kq")]([SubResource("Resource_wks30"), SubResource("Resource_2dyjl")])
 initial_relationships = {
 &"aldo": Vector2(0, 5),
+&"bill": Vector2(-10, -30),
 &"chiara": Vector2(50, 40),
 &"don_livio": Vector2(15, 20),
 &"ernesto": Vector2(5, 10),

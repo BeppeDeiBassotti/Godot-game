@@ -22,7 +22,7 @@ const MEAL_FILLS := -12.0
 ## Come Ernesto vede i nuovi (la sua scheda è scritta a mano: qui si aggiunge solo questo).
 const NEW_RELATIONS_ERNESTO := {&"ines": Vector2(60, 55), &"michele": Vector2(35, 20), &"gigi": Vector2(25, 30),
 	&"pina": Vector2(20, 25), &"nino": Vector2(20, 15), &"aldo": Vector2(0, 10), &"chiara": Vector2(25, 25), &"ettore": Vector2(5, 15),
-	&"toni": Vector2(40, 45), &"cuccurullo": Vector2(-5, 5)}
+	&"toni": Vector2(40, 45), &"cuccurullo": Vector2(-5, 5), &"bill": Vector2(-5, -15)}
 ## Come gli altri vedono il sindaco e la maestra (N5). Il sindaco lo sopportano; la maestra
 ## piace a tutti, ai bambini di più.
 const RELATIONS_N5 := {
@@ -87,6 +87,33 @@ const RELATIONS_N8 := {
 	&"ettore": {&"cuccurullo": Vector2(15, 20)},
 	&"toni": {&"cuccurullo": Vector2(-10, 0)},
 }
+## Come gli altri vedono Bill (N9): uno che dorme alla fermata e chiede spiccioli. Poca
+## stima e ancora meno fiducia, ma non rancore (sopra MindMemory.GRUDGE: i rancori se li
+## guadagna da solo). Don Livio ci tiene, Tóni lo lascia stare, i bambini lo trovano
+## buffo; la Pina e l'appuntato lo tengono d'occhio. Il sindaco non lo guarda nemmeno.
+const RELATIONS_N9 := {
+	&"rosa": {&"bill": Vector2(0, -15)},
+	&"don_livio": {&"bill": Vector2(30, 5)},
+	&"giulia": {&"bill": Vector2(5, -10)},
+	&"ottavio": {&"bill": Vector2(10, 0)},
+	&"ines": {&"bill": Vector2(-8, -20)},
+	&"michele": {&"bill": Vector2(5, 0)},
+	&"gigi": {&"bill": Vector2(10, -10)},
+	&"pina": {&"bill": Vector2(-10, -30)},
+	&"nino": {&"bill": Vector2(15, -5)},
+	&"aldo": {&"bill": Vector2(-12, -25)},
+	&"chiara": {&"bill": Vector2(5, -10)},
+	&"ettore": {&"bill": Vector2(0, -15)},
+	&"toni": {&"bill": Vector2(15, 5)},
+	&"cuccurullo": {&"bill": Vector2(-10, -30)},
+}
+## Quello che Bill ha addosso all'inizio, e quanta roba gli porta quello della corriera
+## (ogni giorno tranne la domenica) finché non ne ha BILL_STASH. Le tasche tengono 12 cose.
+const BILL_METH := 5
+const BILL_COCA := 1
+const BILL_CANNE := 2
+const BILL_DELIVERY := 5
+const BILL_STASH := 7
 ## Quello che l'appuntato ha addosso all'inizio: sigarette e due dosi dall'armadio dei reperti.
 const SIGARETTE_ON_HIM := 6
 const COCA_ON_HIM := 2
@@ -111,8 +138,8 @@ const PASTO: Array[StringName] = [&"pranzo_osteria", &"pranzo_sacco"]
 
 
 func _init() -> void:
-	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore(), toni(), cuccurullo()]:
-		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7, RELATIONS_N8]:
+	for def: NpcDefinition in [rosa(), don_livio(), giulia(), ottavio(), ines(), michele(), gigi(), pina(), nino(), aldo(), chiara(), ettore(), toni(), cuccurullo(), bill()]:
+		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7, RELATIONS_N8, RELATIONS_N9]:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
@@ -553,6 +580,12 @@ func don_livio() -> NpcDefinition:
 	conforto.at_about_home = true
 	d.goals = [auto_goal(&"stare_vicino", "Stare vicino a {chi}", [conforto], 4, 0.6,
 		{"sees_sad_below": 45.0, "cooldown_days": 4, "about_mood": 10.0, "reward_mood": 10.0})]
+	# Bill (N9): ogni mercoledì, quando Bill si alza (tardi), va a parlargli sotto la tettoia
+	d.actions.append(act(T, &"visita_bill", "Parlare a Bill, sotto la sua tettoia", &"parlare", &"riparo_bill", 0.75, 0.0, {&"scopo": 20.0, &"socialita": 8.0}, [], []))
+	var salvare := weekly_goal(&"salvare_bill", "Rimettere Bill sulla buona strada", [step("Parlare a Bill sotto la sua tettoia", &"visita_bill", 0.75, 11.0, 12.5, 0.75)], 2, 2, 0.5)
+	salvare.reward_mood = 6.0
+	salvare.fail_mood = -3.0
+	d.goals.append(salvare)
 	d.favours = [favour(&"favore_cipolle", "Cipolle per il forestiero", "Avrebbe due cipolle dell'orto della canonica?", [
 		giving(step("Cavare due cipolle per il forestiero", &"orto_canonica", 1.0, 8.5, 18.0, 1.0), &"cipolla", 2),
 	], 4)]
@@ -1115,6 +1148,8 @@ func toni() -> NpcDefinition:
 		act(T, &"toma_pina", "Portare la toma alla Pina", &"parlare", &"negozio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 8.0}, [days([1, 5]), window(14.5, 17.0)], [[15.0, 16.0]]),
 		act(T, &"osteria", "Un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [days([1, 5]), window(16.0, 19.5)], [[16.5, 18.5]]),
 		canna, pipa, piante,
+		# solo quando Bianchina sparisce (storylet bianchina_sparisce): la voce d'agenda la chiama
+		act(A, &"cercare", "Cercare Bianchina", &"chiamare_aiuto", &"bosco", 1.5, 0.0, {&"scopo": 10.0}, [], []),
 	])
 	d.schedule = [
 		commit(&"mungitura", "Mungere Bianchina", &"mungere", 6.0, 0.6, 0.8, TUTTI, 0.75),
@@ -1189,6 +1224,76 @@ func cuccurullo() -> NpcDefinition:
 		["chiacchiera", "Si dà atto che oggi fa freddo. Pure oggi. Al paese mio a quest'ora si fa il bagno."],
 	])
 	_look(d, Color(0.85, 0.68, 0.55), Color(0.12, 0.14, 0.22), Color(0.12, 0.14, 0.22), Color(0.1, 0.08, 0.07), 0.96)
+	social(d)
+	return d
+
+
+## Bill (N9, scheda 16 sezione 3 e scheda 17 sezione 6): il tossico, sui trent'anni. Non ha
+## casa: dorme nel sacco a pelo sotto una tettoia di lamiera vicino alla fermata (il luogo
+## `riparo_bill`, che per la simulazione è casa sua: lì lo vanno a trovare). Vive di notte:
+## la metanfetamina lo tiene sveglio (energia), va a dormire verso le tre e si alza alle
+## undici. Chiede spiccioli in piazza, alle due e mezza aspetta "quello della corriera"
+## che gli porta la roba (NpcAction.gains), si fa tre volte al giorno, la sera scrocca
+## all'osteria e poi gira per il paese vuoto. Vende quello che ha in tasca (Appraisal: è
+## `lunatico`, il prezzo cambia con l'umore). Non ha un gabinetto: la fa per strada
+## (`pipi_fuori`, animazione `orinare`), si prende le multe dell'ordinanza e, non avendo
+## i soldi, le sconta in cella. Impulsività appena sotto la soglia delle sfuriate: i
+## rancori li sfoga rubando (NpcTheft). Se resta senza roba va in astinenza (Dependence).
+func bill() -> NpcDefinition:
+	var d := definition(&"bill", "Bill", 29, "Vive per strada, sotto una tettoia vicino alla fermata. Magro, sempre in movimento, parla a scatti e chiama tutti \"capo\". Chiede spiccioli, e vende certa roba.",
+		character(personality(60, 20, 55, 50, 15), [&"lunatico", &"inquieto", &"stralunato"],
+			{&"soldi": 70.0, &"comunita": 10.0, &"verita": 15.0}, [&"metanfetamina", &"cocaina", &"canapa", &"alcol", &"nicotina", &"fermata"], [&"caserma", &"municipio"]), &"riparo_bill", H.OPEN_BY_DAY, &"",
+		{&"don_livio": Vector2(20, 25), &"toni": Vector2(20, 15), &"rosa": Vector2(10, 5), &"gigi": Vector2(15, 10), &"nino": Vector2(15, 10),
+			&"michele": Vector2(5, 5), &"ottavio": Vector2(5, 5), &"giulia": Vector2(10, 0), &"chiara": Vector2(10, 5), &"ettore": Vector2(0, 0),
+			&"ernesto": Vector2(-5, 0), &"ines": Vector2(0, 0), &"pina": Vector2(-5, -5), &"aldo": Vector2(-10, -20), &"cuccurullo": Vector2(-10, -25)})
+	d.pantry_start = 0
+	d.needs = needs({&"socialita": &"sociability"})
+	for row: Array in [[&"metanfetamina", BILL_METH], [&"cocaina", BILL_COCA], [&"canna", BILL_CANNE]]:
+		for i in int(row[1]):
+			d.starting_items.append(load("res://data/items/%s.tres" % row[0]))
+	# niente casa: il sacco a pelo, la fontana, quello che c'è nel sacchetto, e per strada il resto
+	var dormire := sleep_action([[3.0, 9.0]])
+	(dormire.considerations.back() as TimeWindowConsideration).open_hour = 2.5  # lui a letto ci va all'alba
+	(dormire.considerations.back() as TimeWindowConsideration).close_hour = 9.0
+	dormire.considerations.remove_at(0)  # crolla quando è ora, non quando è stanco: la roba lo tiene su
+	var pipi := toilet_action()
+	pipi.id = &"pipi_fuori"
+	pipi.display_name = "Farla per strada"
+	pipi.animation = &"orinare"
+	pipi.station = &""
+	pipi.target_tag = &"strada"
+	pipi.home_preference = 1.0
+	var roba := act(A, &"roba", "Farsi, dietro la tettoia", &"armeggiare", &"riparo_bill", 0.25, 0.3, {&"divertimento": 30.0}, [], [[11.25, 12.0], [16.75, 17.5], [20.0, 20.75]])
+	roba.consumes_item = &"metanfetamina"
+	var corriera := act(A, &"corriera", "Aspettare quello della corriera", &"guardarsi_intorno", &"fermata", 0.75, 1.3, {&"scopo": 25.0}, [days(LUN_SAB), window(14.0, 16.5)], [[14.5, 15.5]])
+	corriera.gains = {&"metanfetamina": BILL_DELIVERY}
+	corriera.gains_limit = BILL_STASH
+	d.actions = [
+		dormire, drink_action(), pipi,
+		act(A, &"avanzi", "Mangiare quello che c'è nel sacchetto", &"mangiare", &"riparo_bill", 0.5, 1.0, {&"fame": 80.0, &"bagno": MEAL_FILLS}, [need_c(&"fame")], [[11.0, 11.5], [20.0, 20.75]]),
+		osteria_meal(0.4),
+		act(A, &"sciacquarsi", "Sciacquarsi alla fontana", &"lavarsi", &"piazzetta", 0.25, 0.5, {&"igiene": 160.0}, [need_c(&"igiene")], []),
+		act(A, &"riposare", "Stare seduto", &"seduto", &"", 0.5, 0.1, {&"energia": 2.0}, [], []),
+		act(T, &"elemosina", "Chiedere spiccioli in piazza", &"parlare", &"piazzetta", 1.5, 1.2, {&"scopo": 20.0, &"socialita": 12.0}, [window(11.5, 14.5)], [[12.0, 14.0]]),
+		act(A, &"panchina", "Stare sulla panchina della fermata", &"seduto", &"fermata", 1.0, 0.6, {&"energia": 3.0, &"divertimento": 10.0, &"scopo": 5.0}, [], [[15.5, 16.5], [2.0, 3.0]]),
+		act(A, &"bighellonare", "Bighellonare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 0.8, {&"divertimento": 15.0, &"socialita": 12.0, &"scopo": 6.0}, [window(16.0, 21.0)], [[17.5, 20.0]]),
+		act(A, &"osteria", "Scroccare un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.6, {&"socialita": 18.0, &"divertimento": 18.0}, [need_c(&"socialita"), window(20.5, 23.5)], [[21.0, 22.75]]),
+		act(A, &"giro_notte", "Girare per il paese di notte", &"guardarsi_intorno", &"piazzetta", 1.0, 0.7, {&"divertimento": 14.0, &"scopo": 10.0}, [window(23.5, 3.0)], [[0.0, 2.0]]),
+		roba, corriera,
+	]
+	d.schedule = [
+		commit(&"elemosina", "Gli spiccioli in piazza", &"elemosina", 12.0, 1.5, 0.5, TUTTI, 1.5),
+		commit(&"corriera", "Quello della corriera", &"corriera", 14.5, 0.75, 0.8, LUN_SAB, 1.5),
+		commit(&"giro", "Il giro in piazza", &"bighellonare", 18.0, 1.0, 0.3, TUTTI, 1.5),
+		commit(&"letto", "Nel sacco a pelo", &"dormire", 3.0, 6.0, 0.4, TUTTI, 1.5),
+	]
+	d.workplaces = {}
+	d.life_goal = "Arrivare a domani. E dopodomani, se avanza qualcosa"
+	d.secrets = [secret(&"lattina", &"bill", "Le monete dell'elemosina non le spende tutte: una parte la mette in una lattina sotto il sacco a pelo, e non dice per chi.")]
+	d.phrase_book = phrases(&"bill", [
+		["chiacchiera", "Capo, capo. Ce l'hai un euro? Due? Facciamo due, capo."],
+	])
+	_look(d, Color(0.8, 0.66, 0.56), Color(0.42, 0.4, 0.3), Color(0.22, 0.24, 0.3), Color(0.5, 0.42, 0.25), 0.99)
 	social(d)
 	return d
 

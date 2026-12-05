@@ -10,7 +10,7 @@ const K := Storylet.Kind
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute("res://data/storylets")
-	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola(), castagnata(), ginevra_sparisce(), zombie_in_paese()]:
+	for s: Storylet in [campana(), lite_in_piazza(), giro_offerto(), buona_parola(), castagnata(), ginevra_sparisce(), bianchina_sparisce(), zombie_in_paese()]:
 		var err := ResourceSaver.save(s, "res://data/storylets/%s.tres" % s.id)
 		print("%s: %s" % [s.id, "ok" if err == OK else "ERRORE %d" % err])
 	quit()
@@ -138,6 +138,42 @@ func ginevra_sparisce() -> Storylet:
 		say(&"chi", &"", &"evento_ginevra_torna", "Ginevra! Eccoti. Dove ti eri cacciata, brutta bestia?"),
 		mood(10.0, &"", 0.0, E.ROLE, &"chi"),
 		remember(&"chi", &"goat_back", &"ginevra", &"stalla", 6.0),
+	]
+	return s
+
+
+## Un pomeriggio, all'alpeggio, Bianchina non è più dietro a Tóni (di solito non lo
+## molla un passo). Lui pianta lì tutto e la cerca nel bosco fino a sera, lo viene a
+## sapere il paese, e il sospetto cade su chi stima meno (spesso Ottavio, il rivale di
+## pascolo; anche su di te). Il mattino dopo la capra è di nuovo alla baita, con l'aria
+## di chi ha mangiato quello che non doveva: il sospetto resta.
+func bianchina_sparisce() -> Storylet:
+	var s := story(&"bianchina_sparisce", "Bianchina sparisce", K.DIVIDES, 0.25, 25.0, 24.0)
+	s.roles = [&"chi"]
+	s.conditions = [hours(13.0, 16.0), states([&"piatto", &"vivo"]), owns(&"chi", &"bianchina")]
+	s.duration_hours = 18.0
+	var search := GoalDefinition.new()
+	search.id = &"cercare_bianchina"
+	search.label = "Ritrovare Bianchina"
+	search.steps = [GoalStep.create("Cercare Bianchina nel bosco", &"cercare", 4.0, 7.0, 20.0, 1.5)]
+	search.deadline_days = 2
+	search.importance = 0.6
+	search.reward_mood = 0.0
+	search.fail_mood = 0.0
+	s.effects = [
+		vanish(&"bianchina", 18.0),
+		say(&"chi", &"", &"evento_bianchina", "Bianchina? Bianchina! Era qui dietro... Chi l'ha vista, la mia capra?"),
+		with_goal(E.GIVE_GOAL, &"chi", search),
+		mood(-12.0, &"", 0.0, E.ROLE, &"chi"),
+		remember(&"chi", &"goat_missing", &"bianchina", &"alpeggio", -8.0),
+		suspect(&"chi", &"suspected", &"bianchina", -22.0),
+	]
+	s.end_effects = [
+		back(&"bianchina"),
+		with_goal(E.DROP_GOAL, &"chi", search),
+		say(&"chi", &"", &"evento_bianchina_torna", "Bianchina! Eccola, la strega. E dove sei stata, eh? Hai l'aria di una che ha mangiato le piante."),
+		mood(12.0, &"", 0.0, E.ROLE, &"chi"),
+		remember(&"chi", &"goat_back", &"bianchina", &"baita_margaro", 6.0),
 	]
 	return s
 
