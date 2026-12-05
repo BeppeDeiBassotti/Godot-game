@@ -33,6 +33,12 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  agenda (prossimo: %s):" % (mind.next_commitment() if mind.next_commitment() != "" else "niente"))
 		for row in agenda:
 			lines.append("    " + row)
+	if ctx != null and ctx.debts != null:
+		var now := ctx.total_hours()
+		for d in ctx.debts.of_debtor(mind.npc_id):
+			lines.append("  deve: %s a %s (%s)" % [Money.text(d.amount), MemoryText.name_of(d.creditor, names), ctx.debts.describe_one(d, now).get_slice("(", 1).trim_suffix(")")])
+		for d in ctx.debts.of_creditor(mind.npc_id):
+			lines.append("  deve avere: %s da %s (%s)" % [Money.text(d.amount), MemoryText.name_of(d.debtor, names), ctx.debts.describe_one(d, now).get_slice("(", 1).trim_suffix(")")])
 	for goal in mind.goal_lines():
 		lines.append("  obiettivo: " + goal)
 	for want in SocialIntentions.lines(mind, names):

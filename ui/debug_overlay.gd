@@ -93,6 +93,7 @@ func _full(lines: PackedStringArray) -> void:
 		lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
 			(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
+	lines.append("Debiti: %s" % WorldState.debts.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
 	var bodies: Dictionary = {}  # npc_id -> Character
 	for node in get_tree().get_nodes_in_group(&"npc"):

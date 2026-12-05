@@ -26,6 +26,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"legge", _save_law, _load_law, 55)
 	registry.register(&"ordinanze", _save_ordinances, _load_ordinances, 56)
 	registry.register(&"segreti", _save_secrets, _load_secrets, 57)
+	registry.register(&"debiti", _save_debts, _load_debts, 58)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
 
@@ -182,6 +183,16 @@ func _save_ordinances() -> Dictionary:
 
 func _load_ordinances(d: Dictionary) -> void:
 	_w.ordinances.load_dict(d)
+
+
+## I debiti (DebtBook): chi deve a chi, credito perso, precedenti. Un salvataggio di
+## prima dei debiti arriva vuoto: allora ripartono quelli di inizio partita.
+func _save_debts() -> Dictionary:
+	return _w.debts.to_dict()
+
+
+func _load_debts(d: Dictionary) -> void:
+	_w.debts.load_dict(d)
 
 
 func _save_director() -> Dictionary:

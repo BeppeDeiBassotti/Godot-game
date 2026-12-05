@@ -94,6 +94,7 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Una porta si apre o si chiude, una stufa si accende | il nodo (`world/porta.gd`, `world/stufa.gd`) lo scrive in `WorldState.fixtures` (`FixtureStates`, `sim/world/fixture_states.gd`), che si salva nella sezione `mobili`; un mobile nuovo con uno stato fa lo stesso |
 | Un rumore che gli NPC possono sentire | `WorldState.make_noise()` (ricordo via `RumorBus.report()` per chi è nel raggio) |
 | Dei soldi passano da una tasca a un'altra | `Money.pay()` (`sim/economy/money.gd`); un affare intero (oggetto + soldi + proprietà) passa da `Trade.close()` |
+| Un debito nasce, cresce o viene saldato | `DebtRules.put_on_tab()` / `lend()` / `repay()` / `forgive()` sul `DebtBook` (`WorldState.debts`); i soldi li muove comunque `Money.pay()`. I fatti (`left_unpaid`, `paid_back`, `lent_money`) li riporta `WorldDebts` |
 | Un oggetto cambia mano o finisce per terra | `Inventory.transfer()` (o `Inventory.consume()` se viene distrutto: mangiato, bruciato, intagliato) |
 | Un personaggio impugna un oggetto o si mette lo zaino | `AgentState.equip()` / `AgentState.unequip()` |
 | Succede un fatto che qualcuno può ricordare | `RumorBus.report()` |

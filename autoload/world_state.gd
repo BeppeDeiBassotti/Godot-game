@@ -52,6 +52,9 @@ signal shop_changed(place_id: StringName, open: bool)
 ## Un salvataggio è stato appena caricato: chi mostra lo stato (porte, luci, interfaccia) si riallinea.
 @warning_ignore("unused_signal")
 signal loaded
+## Un debito è nato, cambiato o stato saldato (per chi li mostra: taccuino, F3).
+@warning_ignore("unused_signal")
+signal debts_changed
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
@@ -104,6 +107,10 @@ var secrets := SecretBook.new()
 var law := LawBook.new()
 ## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
 var policing := WorldLaw.new(self)
+## Il registro dei debiti: chi deve quanto a chi (sim/economy/debt_book.gd), e le sue
+## porte in paese: saldi, solleciti, credito perso, prestiti (autoload/world_debts.gd).
+var debts := DebtBook.new()
+var lending := WorldDebts.new(self)
 ## Le ordinanze del sindaco e il registro dei patentini (scheda 17, data/ordinanze/).
 var ordinances := OrdinanceBook.new()
 ## Chi viola le ordinanze e chi lo vede; il patentino dal sindaco (autoload/world_ordinances.gd).
@@ -482,6 +489,8 @@ func make_context() -> WorldContext:
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
+	ctx.debts = debts
+	ctx.minds = minds
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 		if (minds[id] as NpcMind).is_asleep():
@@ -523,6 +532,7 @@ func _process(delta: float) -> void:
 		combat.check_dead_animals(minds[npc_id])
 		combat.check_corpses(minds[npc_id])
 		policing.check(minds[npc_id])
+		lending.check(minds[npc_id])
 		_check_covert_seen(minds[npc_id])
 		ordinance_watch.check(minds[npc_id])
 	combat.watch_the_fallen(delta)
@@ -805,6 +815,7 @@ func report_death_to(informer_id: StringName, listener_id: StringName) -> void:
 ## Porta unica della morte di un abitante (scheda 2, C4): per sempre.
 func kill(npc_id: StringName, cause: StringName, killer_id: StringName = &"") -> void:
 	combat.kill(npc_id, cause, killer_id)
+	lending.on_death(npc_id)
 
 
 ## `rescuer_id` (abitante o giocatore) ha soccorso il moribondo `victim_id`.

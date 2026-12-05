@@ -41,6 +41,12 @@ var stalker: StalkerState
 ## Chi è al banco di ogni bottega adesso (ShopRules.keepers_on_duty): place_id ->
 ## Array[StringName]. Chi paga un bicchiere o la spesa paga uno di loro (Livelihood).
 var on_duty: Dictionary = {}
+## Il registro dei debiti (chi segna sul quaderno, chi deve a chi) e le menti di tutti
+## (id -> NpcMind): chi non ha i soldi chiede a chi incassa se gli fa credito, e quello
+## decide con la sua testa (Livelihood, DebtRules). Null / vuoto nei test che non ne
+## hanno bisogno: allora nessuno segna niente.
+var debts: DebtBook
+var minds: Dictionary = {}
 ## Le ordinanze del sindaco e il registro dei patentini (scheda 17): il sindaco ci scrive
 ## chi ha fatto il patentino (PermitTalk). Null nei test che non ne hanno bisogno.
 var ordinances: OrdinanceBook
