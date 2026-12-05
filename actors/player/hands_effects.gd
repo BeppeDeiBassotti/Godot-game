@@ -51,7 +51,7 @@ static func make_fist() -> Node3D:
 	return fist
 
 
-## Il braccio che regge l'oggetto impugnato: mano, avambraccio e manica low-poly che dal punto
+## Il braccio che regge l'oggetto impugnato: mano e avambraccio low-poly che dal punto
 ## di presa escono verso il basso a destra dello schermo. `item_basis` è la rotazione
 ## dell'oggetto in mano: il braccio la annulla per restare allineato alla camera, e siccome
 ## è figlio dell'oggetto (`grip` = dove lo regge, nel suo sistema) ne segue fendenti, rinculo e ricarica.
@@ -61,19 +61,17 @@ static func make_arm(item_basis: Basis, grip: Vector3 = Vector3.ZERO) -> Node3D:
 	arm.transform = Transform3D(item_basis.inverse(), grip)
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color(0.87, 0.69, 0.56)
-	var sleeve := StandardMaterial3D.new()
-	sleeve.albedo_color = Color(0.36, 0.42, 0.33)
+	# solo mano e un breve avambraccio: una manica lunga, nei fendenti, finirebbe davanti alla camera
 	for part: Array in [
-		[Vector3(0.09, 0.085, 0.1), Vector3(0.0, 0.0, 0.0), skin],
-		[Vector3(0.075, 0.07, 0.2), Vector3(0.03, -0.045, 0.14), skin],
-		[Vector3(0.105, 0.095, 0.3), Vector3(0.07, -0.095, 0.38), sleeve],
+		[Vector3(0.08, 0.075, 0.09), Vector3(0.0, 0.0, 0.0), skin],
+		[Vector3(0.065, 0.06, 0.1), Vector3(0.02, -0.03, 0.09), skin],
 	]:
 		var mi := MeshInstance3D.new()
 		var box := BoxMesh.new()
 		box.size = part[0]
 		mi.mesh = box
 		mi.position = part[1]
-		mi.rotation = Vector3(0.0, 0.0, -0.12) if part[2] == sleeve else Vector3(0.0, 0.0, -0.08)
+		mi.rotation = Vector3(0.0, 0.0, -0.08)
 		mi.material_override = part[2]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arm.add_child(mi)
@@ -94,7 +92,7 @@ static func grip_of(model: Node3D, category: StringName) -> Vector3:
 	var c := box.get_center()
 	match category:
 		&"arma_da_fuoco":
-			return Vector3(c.x, box.position.y + box.size.y * 0.2, box.end.z - maxf(0.04, box.size.z * 0.22))
+			return Vector3(c.x, box.position.y + box.size.y * 0.05, box.end.z - maxf(0.04, box.size.z * 0.22))
 		&"cibo", &"munizioni", &"esplosivo":
 			return Vector3(c.x, box.position.y - 0.03, c.z + 0.02)
 		_:
