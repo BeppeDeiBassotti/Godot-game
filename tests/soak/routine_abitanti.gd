@@ -82,7 +82,7 @@ func _audit_npc(d: NpcDefinition, places: Dictionary, locks: LockRegistry, stati
 		_errors.append("%s: la casa %s non esiste" % [id, d.home_place])
 	else:
 		for tag: StringName in [&"casa", &"acqua", &"bagno"]:
-			if not home.has_tag(tag):
+			if not home.has_tag(tag) and not (tag != &"casa" and home.has_tag(&"riparo")):
 				_warnings.append("%s: la casa %s non ha il tag %s" % [id, d.home_place, tag])
 	# il letto: suo o del coniuge
 	var bed := &""
@@ -91,8 +91,16 @@ func _audit_npc(d: NpcDefinition, places: Dictionary, locks: LockRegistry, stati
 			bed = p.id
 	if bed == &"" and actions.has(&"dormire"):
 		_errors.append("%s: non ha un letto (né suo né del coniuge)" % id)
-	# le postazioni di casa che servono a tutti
+	# le postazioni di casa che servono a tutti (chi vive sotto una tettoia, Bill, si
+	# lava alla fontana e la fa per strada: gli bastano quelle due azioni)
+	var homeless := home != null and home.has_tag(&"riparo")
+	if homeless:
+		for needed: StringName in [&"sciacquarsi", &"pipi_fuori"]:
+			if not actions.has(needed):
+				_errors.append("%s: vive per strada ma non ha l'azione \"%s\"" % [id, needed])
 	for kind: StringName in [&"lavarsi", &"gabinetto"]:
+		if homeless:
+			break
 		if not stations.has("%s/%s" % [d.home_place, kind]):
 			_errors.append("%s: in casa (%s) manca la postazione \"%s\"" % [id, d.home_place, kind])
 	var row := {"nome": d.display_name, "eta": d.age, "casa": String(d.home_place), "letto": String(bed),

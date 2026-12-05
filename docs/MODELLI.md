@@ -166,3 +166,8 @@ Come i posti a sedere (`punti["sedili"]`), ogni edificio può esportare `punti["
 ## Finestre apribili (ingresso alternativo)
 
 `kit_casa.py` sceglie in ogni casa (non osteria, chiesa e casa in rovina: `Style.open_window`) la prima finestra del piano terra sul retro, o sui fianchi, e la segna `finestra_apribile`: il muro ha il buco, ma vetro e telaio sono un'anta a parte (`assets/modelli/porte/<casa>_finestra_0.glb`, da `anta_finestra()` in `genera_case.py`) con il cardine annotato in `house.windows`. `genera_paese.py` la monta in `Porte` come `finestra_<casa>` con `world/finestra.gd` (classe `HouseWindow`, estende `Door`): E la apre (cigola), E sulla finestra aperta la scavalca. Tutti e due fanno rumore e lasciano un ricordo (`opened_window`, `climbed_window`). `tests/unit/test_house_windows.gd` controlla che ogni casa abitata ne abbia una.
+
+
+## Aspetto degli abitanti
+
+Il corpo (`actors/character/character_model.tscn`) è uno solo per tutti e cambia colore (`apply_appearance`). Quello che distingue gli abitanti in più sta in `actors/character/character_outfit.gd` (`CharacterOutfit.apply`): pettinatura (`hair_style`), copricapo (`headwear`), capi (`outfit`) e il loro colore (`accent_color`), letti da `NpcDefinition`. Sono parallelepipedi appesi a `Head`, `Spine` o `Hips` (non toccano la scena generata e seguono le animazioni; i pezzi hanno `part = face` così `apply_appearance` non li ricolora). I valori di ognuno sono nella tabella `ASPETTI` di `tools/build_npcs.gd`: cambia una riga e rilancia `godot --headless --path . --script res://tools/build_npcs.gd`. Un capo nuovo = una voce in `GARMENTS` e un ramo in `_garment()`. Foto di tutti in fila: scena `tools/foto/abitanti.tscn` (vedi il commento in `foto_abitanti.gd`).

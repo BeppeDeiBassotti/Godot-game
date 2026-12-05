@@ -313,6 +313,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Domande ancora senza risposta (non bloccano)
 - La lista dei 45 segreti (da proporre e far approvare: primo lavoro della 0.8).
+- Scheda 18 (segreti e leve, 05/12), tre domande in fondo alla scheda: la percentuale su tutte le righe dove si convince o solo su inganno, minaccia e segreti; se un ricattato con fegato può aggredire; se i bambini possono lasciarsi scappare i segreti dei grandi. Si procede con le proposte della scheda.
 - Don Livio può innamorarsi? (ha fede 35) Da chiedere insieme alla lista dei segreti.
 - Armi viste solo in mano o anche nella barra rapida.
 - Gratis o a pagamento, e dove pubblicare.
@@ -326,6 +327,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 2. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
 
 ### Dopo la 0.7
+**Scheda 18 scritta (05/12)**: `docs/schede/18_segreti_e_leve.md` è il progetto tecnico della 0.8 (dati di segreti e indizi, gradi di conoscenza, attività nascoste e pedinamento, le leve nel dialogo, la percentuale di riuscita con la "soglia del giorno" al posto dei dadi, cosa succede quando un segreto esce, voci che si deformano) con il piano delle PR S1–S8 e, alla sezione 10, cosa deve consegnare il thread di scrittura per ogni segreto. Il codice parte quando la 0.7 è in `main`.
+
 Vale `docs/PIANO_1_0.md`: **0.8 Segreti** (storia, 45 segreti, indizi, leve, percentuale, voci che si deformano, segreti dinamici) → **0.9 Parole** e **0.10 Case e stanze** in parallelo (dialoghi ricchi e scene; mappa intermedia, stanze, allerta, debito S-a, percezione di altri abitanti e oggetti, armeria e arena a nord) → **0.11 Cose da fare** (casa della zia, cucinare, debiti e prestiti, lancio, due mani, trascinare, cure, abitanti a funghi, dispensa dell'osteria) → **0.12 La voce** (LLM locale) → **1.0 Arrivo e partenza** (corriera e cartolina, game over, atmosfera, natura nel salvataggio, revisione finale).
 
 Piccole cose della legge rimaste (S5 della scheda 16: sequestro, verbale e cella; interrogatori; un'autorità di valle se l'appuntato muore; l'**ergastolo** come game over) vanno con la 0.8 dove toccano la denuncia, il resto con la 1.0.

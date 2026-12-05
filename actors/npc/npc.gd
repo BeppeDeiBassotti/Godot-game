@@ -89,6 +89,7 @@ func _ready() -> void:
 			visage.name = "Faccia"
 			head.add_child(visage)
 			visage.build(definition.hair_color, definition.beard)
+		CharacterOutfit.apply(model, definition)
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 

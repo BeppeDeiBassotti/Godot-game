@@ -13,19 +13,22 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.
 - **Bianchina sparisce**: ogni tanto, di pomeriggio, la capra di Tóni non si trova più. Tóni lascia tutto e va a cercarla nel bosco, il paese ne parla ("Bianchina, la capra di Tóni, è sparita") e lui sospetta di chi stima poco. Dopo qualche ora torna da sola.
 
-### Legge e ordinanze
-- **La bacheca delle ordinanze**: davanti al municipio c'è la bacheca con le ordinanze in vigore. Con E le leggi: le multe finiscono tra le cose che sai (PR #167).
-- **Il suono della pipì** (PR #167): per te e per gli abitanti.
+### Modelli e asset
+- **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
 
 ### Mondo
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
 
+### Legge e ordinanze
+- **La bacheca delle ordinanze**: davanti al municipio c'è la bacheca con le ordinanze in vigore. Con E le leggi: le multe finiscono tra le cose che sai (PR #167).
+- **Il suono della pipì** (PR #167): per te e per gli abitanti.
 - **Le ordinanze del sindaco**: tre regole del Comune, firmate dal Cav. Aldo Ferraris. Per i funghi ci vuole il patentino (multa 40 €). In paese è vietato fare pipì per strada (20 €) e girare armati, con un'arma in mano o la pistola alla cintura (50 €). Il sindaco te le spiega ("Ci sono regole, qui in paese?") e finiscono nel taccuino. Se l'appuntato lo viene a sapere ti multa e ti dice quale ordinanza hai violato (PR #160).
 - **Il patentino per i funghi**: si fa in municipio dal sindaco, per 30 €, e vale un anno. Conta il registro del Comune: se perdi il foglio resti in regola (PR #160).
 - **La pipì all'aperto**: col tasto U, quando ti scappa, all'aperto. Fuori dal paese non importa a nessuno; in paese chi ti vede ci resta male, ancora di più se è una persona morale ("Ma che schifo! Davanti a tutti!"), e l'appuntato ti multa (PR #160).
 - **L'appuntato ha la pistola e la usa se serve**: a chi ha una pistola in mano la punta e grida "Fermo! Getti l'arma!", senza sparare. A chi ha appena colpito qualcuno o sparato in paese e tiene ancora l'arma in mano, dopo l'avvertimento spara. Quando posi l'arma la rimette via ("Così va meglio."). Per il paese i suoi colpi in servizio non sono un'aggressione (PR #160).
 
 ### Documentazione
+- **Scheda 18, segreti, indizi e leve**: il progetto tecnico della versione 0.8, prima del codice. Un segreto è un fatto che ancora non gira; si scopre a gradi (sospetto, lo so, ho la prova) da oggetti, posti, discorsi origliati, pedinamenti e confidenze; si usa nel dialogo per mettere uno davanti ai fatti, promettere il silenzio, ricattare, dirlo in giro o denunciare. La percentuale di riuscita a destra delle righe è il numero che la simulazione usa davvero, senza dadi. In fondo il piano delle PR S1–S8 (PR #163).
 - **Il piano fino alla 1.0**: nuovo `docs/PIANO_1_0.md` con le decisioni dell'intervista del 05/12 (sandbox e segreti, la miniera lavorata di notte, dialoghi molto più ricchi, cose da fare, mappa intermedia, LLM locale, pubblicazione) e le versioni dalla 0.8 "Segreti" alla 1.0 "Arrivo e partenza", ognuna con il suo criterio di "finita". `docs/ROADMAP.md` e `docs/PASSAGGIO.md` aggiornati (PR #162).
 - **Si lavora con Claude Code**: nuovo `docs/PASSAGGIO.md` con il passaggio di consegne dal Project (decisioni, domande aperte, cosa resta da fare); `CLAUDE.md` spiega il nuovo modo di lavorare: sessione locale sul PC di casa, sessione cloud quando sei fuori o di notte, cartella aggiornata con GitHub Desktop invece degli ZIP (PR #159).
 

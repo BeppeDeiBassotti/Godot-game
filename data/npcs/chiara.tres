@@ -666,4 +666,7 @@ skin_color = Color(0.95, 0.8, 0.7, 1)
 shirt_color = Color(0.75, 0.45, 0.6, 1)
 pants_color = Color(0.3, 0.32, 0.45, 1)
 hair_color = Color(0.35, 0.2, 0.1, 1)
+hair_style = &"lunghi"
+outfit = Array[StringName]([&"gonna", &"occhiali"])
+accent_color = Color(0.36, 0.3, 0.45, 1)
 height_scale = 0.95

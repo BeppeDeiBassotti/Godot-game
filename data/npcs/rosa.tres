@@ -717,4 +717,7 @@ skin_color = Color(0.92, 0.74, 0.62, 1)
 shirt_color = Color(0.62, 0.2, 0.22, 1)
 pants_color = Color(0.25, 0.22, 0.28, 1)
 hair_color = Color(0.55, 0.52, 0.5, 1)
+hair_style = &"crocchia"
+outfit = Array[StringName]([&"gonna", &"grembiule"])
+accent_color = Color(0.82, 0.8, 0.74, 1)
 height_scale = 0.95
