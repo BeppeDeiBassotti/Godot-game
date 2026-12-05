@@ -8,5 +8,6 @@ id = &"pelle_di_lepre"
 display_name = "Pelle di lepre"
 description = "Una pelle morbida, buona per foderare un paio di guanti."
 weight = 0.2
+volume = 1.23
 scene_path = "res://assets/oggetti/pelle_di_lepre.tscn"
 tags = Array[StringName]([&"materiale"])

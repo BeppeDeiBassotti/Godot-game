@@ -8,6 +8,7 @@ id = &"chiave_osteria"
 display_name = "Chiave dell'osteria"
 description = "Una chiave grossa, di ferro, con un cervo inciso sull'anello."
 weight = 0.08
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"osteria"

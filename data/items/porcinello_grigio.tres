@@ -8,5 +8,6 @@ id = &"porcinello_grigio"
 display_name = "Leccinum scabrum - porcinello grigio"
 description = "Una delle crave: cappello bruno grigio, gambo alto e bianco con squamette nere. Solo sotto le betulle."
 weight = 0.08
+volume = 0.73
 scene_path = "res://assets/oggetti/porcinello_grigio.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

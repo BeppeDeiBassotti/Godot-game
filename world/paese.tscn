@@ -1,4 +1,4 @@
-[gd_scene load_steps=149 format=3]
+[gd_scene load_steps=152 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -106,7 +106,10 @@
 [ext_resource type="PackedScene" path="res://assets/oggetti/sgabello.tscn" id="104_sgabello"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/sacco.tscn" id="105_sacco"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/damigiana.tscn" id="106_damigiana"]
-[ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="107_pianta_canapa"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/ceppo.tscn" id="107_ceppo"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/accetta.tscn" id="108_accetta"]
+[ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="109_legna"]
+[ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="110_pianta_canapa"]
 
 [sub_resource type="BoxShape3D" id="forma_fontana_bere"]
 size = Vector3(3.5, 1.0, 3.5)
@@ -332,7 +335,7 @@ transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 7
 transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, 6.988, 0.000, -26.080)
 
 [node name="ambulatorio" parent="Navigazione/Case" instance=ExtResource("13_ambulatorio")]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -7.247, 0.000, -27.046)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -5.822, 0.000, -27.388)
 
 [node name="baita_margaro" parent="Navigazione/Case" instance=ExtResource("14_baita_margaro")]
 transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -47.000, 0.000, -22.000)
@@ -673,7 +676,7 @@ place_id = &"cella"
 tags = Array[StringName]([&"pubblico"])
 
 [node name="ambulatorio" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.341, 0.000, -24.691)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.038, 0.000, -25.042)
 script = ExtResource("33_place_marker")
 place_id = &"ambulatorio"
 tags = Array[StringName]([&"pubblico"])
@@ -933,26 +936,26 @@ light_energy = 0.8
 omni_range = 2.8
 
 [node name="casa_ettore" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.287, 2.800, -29.839)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.717, 2.800, -30.128)
 script = ExtResource("33_place_marker")
 place_id = &"casa_ettore"
 tags = Array[StringName]([&"acqua", &"casa", &"bagno"])
 owner_id = &"ettore"
 
 [node name="letto_ettore" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.571, 2.800, -28.960)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.043, 2.800, -29.421)
 script = ExtResource("33_place_marker")
 place_id = &"letto_ettore"
 tags = Array[StringName]([&"letto"])
 owner_id = &"ettore"
 
 [node name="Scala_ettore" type="NavigationLink3D" parent="Scale"]
-start_position = Vector3(-3.875, 0.000, -24.895)
-end_position = Vector3(-5.170, 2.800, -29.725)
+start_position = Vector3(-2.567, 0.000, -25.064)
+end_position = Vector3(-3.607, 2.800, -29.955)
 travel_cost = 0.3
 
 [node name="Luce_ettore" type="OmniLight3D" parent="Luci"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.341, 2.200, -24.691)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.038, 2.200, -25.042)
 visible = false
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.4
@@ -961,7 +964,7 @@ script = ExtResource("34_house_light")
 house_id = &"casa_ettore"
 
 [node name="LuceBagno_ettore" type="OmniLight3D" parent="Luci"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.407, 4.550, -24.676)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.103, 4.550, -25.135)
 light_color = Color(1, 0.8, 0.55, 1)
 light_energy = 0.8
 omni_range = 2.8
@@ -1134,7 +1137,7 @@ transform = Transform3D(0.5592, 0, -0.8290, 0, 1.0000, 0, 0.8290, 0, 0.5592, 10.
 container_id = &"credenza_player"
 owner_id = &"player"
 place_id = &"casa_giocatore"
-content_ids = Array[StringName]([&"lettera_zia", &"chiave_casa_giocatore", &"pane", &"formaggio", &"mela", &"mela", &"borraccia"])
+content_ids = Array[StringName]([&"lettera_zia", &"chiave_casa_giocatore", &"pane", &"formaggio", &"mela", &"mela", &"borraccia", &"torcia"])
 
 [node name="materasso_casa_giocatore" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 13.043, 0.000, 15.447)
@@ -1931,7 +1934,7 @@ container_id = &"credenza_pina_2"
 owner_id = &"pina"
 place_id = &"negozio"
 display_name = "Dispensa del negozio"
-content_ids = Array[StringName]([&"pane", &"pane", &"pane", &"formaggio", &"formaggio", &"salame", &"salame", &"latte", &"latte", &"patata", &"patata", &"patata", &"carota", &"carota", &"cipolla", &"mela", &"mela", &"pera", &"pomodoro", &"uva", &"vino"])
+content_ids = Array[StringName]([&"pane", &"pane", &"pane", &"formaggio", &"formaggio", &"salame", &"salame", &"latte", &"latte", &"patata", &"patata", &"patata", &"carota", &"carota", &"cipolla", &"mela", &"mela", &"pera", &"pomodoro", &"uva", &"vino", &"torcia"])
 
 [node name="gabinetto_negozio" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 9.411, 2.900, 24.344)
@@ -2026,7 +2029,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 shape = SubResource("forma_mobile_0_42_0_45_0_42")
 
 [node name="porta_ambulatorio" type="AnimatableBody3D" parent="Porte"]
-transform = Transform3D(0.9659, 0.0000, 0.2588, 0.0000, 1.0000, -0.0000, -0.2588, 0.0000, 0.9659, -7.474, 0.000, -23.372)
+transform = Transform3D(0.9781, 0.0000, 0.2079, 0.0000, 1.0000, -0.0000, -0.2079, 0.0000, 0.9781, -6.240, 0.000, -23.731)
 script = ExtResource("35_porta")
 door_id = &"porta_ambulatorio"
 open_angle_deg = 95.0
@@ -2041,7 +2044,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.470, 1.040, 0)
 shape = SubResource("forma_porta_ambulatorio")
 
 [node name="finestra_ambulatorio" type="AnimatableBody3D" parent="Porte"]
-transform = Transform3D(-0.9659, 0.0000, -0.2588, 0.0000, 1.0000, 0.0000, 0.2588, 0.0000, -0.9659, -7.810, 1.010, -30.617)
+transform = Transform3D(-0.9781, 0.0000, -0.2079, 0.0000, 1.0000, 0.0000, 0.2079, 0.0000, -0.9781, -6.197, 1.010, -30.984)
 script = ExtResource("44_finestra")
 door_id = &"finestra_ambulatorio"
 open_angle_deg = 100.0
@@ -2057,34 +2060,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.380, 0.490, 0)
 shape = SubResource("forma_finestra_ambulatorio")
 
 [node name="baule_ettore" parent="Navigazione/Contenitori" instance=ExtResource("46_baule")]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -10.065, 2.800, -27.326)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -8.622, 2.800, -27.815)
 container_id = &"baule_ettore"
 owner_id = &"ettore"
 place_id = &"ambulatorio"
 
 [node name="comodino_ettore" parent="Navigazione/Contenitori" instance=ExtResource("47_comodino")]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -9.851, 2.800, -29.692)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -8.283, 2.800, -30.167)
 container_id = &"comodino_ettore"
 owner_id = &"ettore"
 place_id = &"ambulatorio"
 content_ids = Array[StringName]([&"barattolo_monete"])
 
 [node name="frigo_ettore" parent="Navigazione/Contenitori" instance=ExtResource("48_frigo")]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -8.347, 2.800, -29.992)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -6.766, 2.800, -30.387)
 container_id = &"frigo_ettore"
 owner_id = &"ettore"
 place_id = &"ambulatorio"
 content_ids = Array[StringName]([&"latte", &"formaggio", &"mela"])
 
 [node name="credenza_ettore" parent="Navigazione/Contenitori" instance=ExtResource("37_credenza")]
-transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, -5.016, 2.800, -24.321)
+transform = Transform3D(-0.9781, 0, -0.2079, 0, 1.0000, 0, 0.2079, 0, -0.9781, -3.736, 2.800, -24.550)
 container_id = &"credenza_ettore"
 owner_id = &"ettore"
 place_id = &"ambulatorio"
 content_ids = Array[StringName]([&"pane", &"vino"])
 
 [node name="credenza_ettore_2" parent="Navigazione/Contenitori" instance=ExtResource("37_credenza")]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -10.380, 0.000, -29.467)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -8.824, 0.000, -29.970)
 container_id = &"credenza_ettore_2"
 owner_id = &"ettore"
 place_id = &"ambulatorio"
@@ -2092,7 +2095,7 @@ display_name = "Armadietto dei farmaci"
 content_ids = Array[StringName]([&"arnica", &"arnica", &"grappa"])
 
 [node name="gabinetto_ambulatorio" type="StaticBody3D" parent="Navigazione/Contenitori"]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -9.411, 2.800, -24.344)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -8.124, 2.800, -24.803)
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("38_mobile_uso")
@@ -2105,7 +2108,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
 shape = SubResource("forma_mobile_0_42_0_45_0_42")
 
 [node name="lettino_ambulatorio_1" type="StaticBody3D" parent="Navigazione/Contenitori"]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -10.149, 0.000, -27.252)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -8.709, 0.000, -27.746)
 collision_layer = 4
 collision_mask = 0
 script = ExtResource("74_lettino")
@@ -2708,32 +2711,32 @@ script = ExtResource("16_sedile")
 place_id = &"casa_maestra"
 
 [node name="ambulatorio_1" type="Marker3D" parent="Sedili"]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -9.004, 0.000, -23.366)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -7.769, 0.000, -23.805)
 script = ExtResource("16_sedile")
 place_id = &"ambulatorio"
 
 [node name="ambulatorio_2" type="Marker3D" parent="Sedili"]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -8.473, 0.000, -23.508)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -7.231, 0.000, -23.919)
 script = ExtResource("16_sedile")
 place_id = &"ambulatorio"
 
 [node name="ambulatorio_3" type="Marker3D" parent="Sedili"]
-transform = Transform3D(0.2588, 0, -0.9659, 0, 1.0000, 0, 0.9659, 0, 0.2588, -8.154, 2.800, -26.182)
+transform = Transform3D(0.2079, 0, -0.9781, 0, 1.0000, 0, 0.9781, 0, 0.2079, -6.773, 2.800, -26.573)
 script = ExtResource("16_sedile")
 place_id = &"casa_ettore"
 
 [node name="ambulatorio_4" type="Marker3D" parent="Sedili"]
-transform = Transform3D(0.2588, 0, -0.9659, 0, 1.0000, 0, 0.9659, 0, 0.2588, -7.999, 2.800, -25.602)
+transform = Transform3D(0.2079, 0, -0.9781, 0, 1.0000, 0, 0.9781, 0, 0.2079, -6.648, 2.800, -25.986)
 script = ExtResource("16_sedile")
 place_id = &"casa_ettore"
 
 [node name="ambulatorio_5" type="Marker3D" parent="Sedili"]
-transform = Transform3D(-0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, -0.2588, -6.898, 2.800, -26.518)
+transform = Transform3D(-0.2079, 0, 0.9781, 0, 1.0000, 0, -0.9781, 0, -0.2079, -5.501, 2.800, -26.843)
 script = ExtResource("16_sedile")
 place_id = &"casa_ettore"
 
 [node name="ambulatorio_6" type="Marker3D" parent="Sedili"]
-transform = Transform3D(-0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, -0.2588, -6.743, 2.800, -25.939)
+transform = Transform3D(-0.2079, 0, 0.9781, 0, 1.0000, 0, -0.9781, 0, -0.2079, -5.376, 2.800, -26.256)
 script = ExtResource("16_sedile")
 place_id = &"casa_ettore"
 
@@ -3076,31 +3079,31 @@ kind = &"leggere"
 place_id = &"casa_maestra"
 
 [node name="ambulatorio_lavarsi_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(-0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, -0.2588, -9.184, 2.800, -25.388)
+transform = Transform3D(-0.2079, 0, 0.9781, 0, 1.0000, 0, -0.9781, 0, -0.2079, -7.843, 2.800, -25.834)
 script = ExtResource("79_postazione")
 kind = &"lavarsi"
 place_id = &"casa_ettore"
 
 [node name="ambulatorio_gabinetto_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(0.2588, 0, -0.9659, 0, 1.0000, 0, 0.9659, 0, 0.2588, -9.411, 2.800, -24.344)
+transform = Transform3D(0.2079, 0, -0.9781, 0, 1.0000, 0, 0.9781, 0, 0.2079, -8.124, 2.800, -24.803)
 script = ExtResource("79_postazione")
 kind = &"gabinetto"
 place_id = &"casa_ettore"
 
 [node name="ambulatorio_cucina_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -7.283, 2.800, -29.500)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -5.729, 2.800, -29.841)
 script = ExtResource("79_postazione")
 kind = &"cucina"
 place_id = &"casa_ettore"
 
 [node name="ambulatorio_visitare_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(-0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, -0.2588, -9.376, 0.000, -27.459)
+transform = Transform3D(-0.2079, 0, 0.9781, 0, 1.0000, 0, -0.9781, 0, -0.2079, -7.926, 0.000, -27.912)
 script = ExtResource("79_postazione")
 kind = &"visitare"
 place_id = &"ambulatorio"
 
 [node name="ambulatorio_scrivere_1" type="Marker3D" parent="Postazioni"]
-transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, -7.803, 0.000, -29.123)
+transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -6.269, 0.000, -29.491)
 script = ExtResource("79_postazione")
 kind = &"scrivere"
 place_id = &"ambulatorio"
@@ -3203,11 +3206,35 @@ owner_id = &"pina"
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 8.280, 0.020, 21.707)
 owner_id = &"pina"
 
-[node name="Canapa1" parent="Mobili" instance=ExtResource("107_pianta_canapa")]
+[node name="ceppo_casa_ernesto_1" parent="Mobili" instance=ExtResource("107_ceppo")]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -12.467, 0.020, 14.101)
+owner_id = &"ernesto"
+
+[node name="accetta_casa_ernesto_2" parent="Mobili" instance=ExtResource("108_accetta")]
+transform = Transform3D(-0.9359, 0, 0.3522, 0, 1.0000, 0, -0.3522, 0, -0.9359, -12.467, 0.520, 14.101)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_3" parent="Mobili" instance=ExtResource("109_legna")]
+transform = Transform3D(-0.7900, 0, 0.6131, 0, 1.0000, 0, -0.6131, 0, -0.7900, -12.606, 0.100, 13.466)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_4" parent="Mobili" instance=ExtResource("109_legna")]
+transform = Transform3D(-0.9047, 0, -0.4260, 0, 1.0000, 0, 0.4260, 0, -0.9047, -13.085, 0.100, 13.740)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_5" parent="Mobili" instance=ExtResource("109_legna")]
+transform = Transform3D(-0.3247, 0, -0.9458, 0, 1.0000, 0, 0.9458, 0, -0.3247, -11.742, 0.100, 14.264)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_6" parent="Mobili" instance=ExtResource("109_legna")]
+transform = Transform3D(-0.9982, 0, 0.0599, 0, 1.0000, 0, -0.0599, 0, -0.9982, -12.192, 0.100, 13.359)
+owner_id = &"ernesto"
+
+[node name="Canapa1" parent="Mobili" instance=ExtResource("110_pianta_canapa")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -55.500, 0.000, -26.500)
 
-[node name="Canapa2" parent="Mobili" instance=ExtResource("107_pianta_canapa")]
+[node name="Canapa2" parent="Mobili" instance=ExtResource("110_pianta_canapa")]
 transform = Transform3D(0.2675, 0, 0.9636, 0, 1.0000, 0, -0.9636, 0, 0.2675, -56.300, 0.000, -25.600)
 
-[node name="Canapa3" parent="Mobili" instance=ExtResource("107_pianta_canapa")]
+[node name="Canapa3" parent="Mobili" instance=ExtResource("110_pianta_canapa")]
 transform = Transform3D(-0.8569, 0, 0.5155, 0, 1.0000, 0, -0.5155, 0, -0.8569, -55.200, 0.000, -27.600)

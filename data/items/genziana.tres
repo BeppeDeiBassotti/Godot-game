@@ -8,5 +8,6 @@ id = &"genziana"
 display_name = "Gentiana acaulis - genziana"
 description = "Una grande campana blu quasi senza gambo, nei prati d'alta quota."
 weight = 0.01
+volume = 0.17
 scene_path = "res://assets/oggetti/genziana.tscn"
 tags = Array[StringName]([&"fiore", &"non_commestibile"])

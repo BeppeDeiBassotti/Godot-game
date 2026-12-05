@@ -8,5 +8,6 @@ id = &"fucile_cecchino"
 display_name = "Fucile da cecchino"
 description = "Un fucile a otturatore con il cannocchiale. Tasto destro per guardarci dentro."
 weight = 6.0
+volume = 30.69
 scene_path = "res://assets/oggetti/fucile_cecchino.tscn"
 tags = Array[StringName]([&"arma_da_fuoco", &"arma"])

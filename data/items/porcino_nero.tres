@@ -8,5 +8,6 @@ id = &"porcino_nero"
 display_name = "Boletus aereus - porcino nero"
 description = "Il morô: cappello quasi nero, carne sodissima. Rarissimo, solo sui versanti caldi e asciutti dei castagneti."
 weight = 0.22
+volume = 1.04
 scene_path = "res://assets/oggetti/porcino_nero.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

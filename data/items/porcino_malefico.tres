@@ -8,5 +8,6 @@ id = &"porcino_malefico"
 display_name = "Rubroboletus satanas - porcino malefico"
 description = "TOSSICO. Cappello bianco grigio, pori e gambo rosso sangue, carne che vira al blu. Vomito violento per ore. Raro, su terreni calcarei e caldi."
 weight = 0.3
+volume = 1.61
 scene_path = "res://assets/oggetti/porcino_malefico.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"tossico"])

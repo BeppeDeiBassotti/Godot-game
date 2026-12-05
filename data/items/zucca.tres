@@ -8,5 +8,6 @@ id = &"zucca"
 display_name = "Zucca"
 description = "Una zucca arancione. Pesa parecchio."
 weight = 4.0
+volume = 17.97
 scene_path = "res://assets/oggetti/zucca.tscn"
 tags = Array[StringName]([&"cibo", &"verdura"])

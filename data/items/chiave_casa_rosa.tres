@@ -8,6 +8,7 @@ id = &"chiave_casa_rosa"
 display_name = "Chiave di casa Rosa"
 description = "Chiave semplice, legata a un tappo di sughero dell'osteria."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"casa_rosa"

@@ -8,5 +8,6 @@ id = &"canna"
 display_name = "Canna"
 description = "Già rollata, a cono. Profuma di prato e di guai."
 weight = 0.01
+volume = 0.04
 scene_path = "res://assets/oggetti/canna.tscn"
 tags = Array[StringName]([&"sostanza", &"droga", &"da_fumare"])

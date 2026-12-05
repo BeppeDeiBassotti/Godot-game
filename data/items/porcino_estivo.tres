@@ -8,5 +8,6 @@ id = &"porcino_estivo"
 display_name = "Boletus aestivalis - porcino estivo"
 description = "Il primo porcino dell'anno: cappello nocciola chiaro e vellutato, gambo tutto reticolato. Querce e castagni dopo i temporali."
 weight = 0.18
+volume = 0.91
 scene_path = "res://assets/oggetti/porcino_estivo.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

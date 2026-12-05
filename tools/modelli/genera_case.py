@@ -65,17 +65,18 @@ def banco(m: Mesh, col: Mesh, x: float, z: float) -> tuple:
 	return ("intagliare", x, 0.0, z + 0.7, 0.0)
 
 
-def ceppo(m: Mesh, col: Mesh, x: float, z: float, facing: tuple[float, float]) -> tuple:
-	"""Ceppo per spaccare la legna con l'accetta piantata e i pezzi spaccati intorno.
-	`facing` è la direzione (x, z) verso cui guarda chi spacca: la postazione sta dietro."""
-	m.prism_y((x, 0, z), 0.3, 8, 0.0, 0.45, by_normal("ceppi", "corteccia"))
-	col.box((x - 0.28, 0, z - 0.28), (x + 0.28, 0.45, z + 0.28), "legno")
-	# accetta piantata di sbieco
-	m.obox((x + 0.05, 0.6, z), (0.45, 1, 0), (0, 0, 1), 0.45, 0.035, 0.035, "legno_chiaro")
-	m.obox((x - 0.03, 0.48, z), (1, -0.2, 0), (0, 0, 1), 0.16, 0.1, 0.02, "acciaio")
-	# pezzi già spaccati
-	for k, (dx, dz, a) in enumerate([(0.55, 0.2, 0.3), (0.62, -0.25, 1.4), (-0.5, 0.45, 2.2), (0.4, 0.55, 0.9)]):
-		m.prism_y((x + dx, 0, z + dz), 0.09, 3, 0.0, 0.35 if k % 2 else 0.3, by_normal("ceppi", "corteccia"), rot=a)
+def ceppo(oggetti: list, x: float, z: float, facing: tuple[float, float]) -> tuple:
+	"""Ceppo per spaccare la legna con l'accetta sopra e i pezzi spaccati intorno.
+	Non è più disegnato nel modello della casa: sono oggetti veri (`oggetti`, che
+	genera_paese.py mette sotto Mobili): il ceppo si sposta afferrandolo, l'accetta e la
+	legna si raccolgono. `facing` è la direzione (x, z) verso cui guarda chi spacca: la
+	postazione sta dietro."""
+	oggetti.append(("ceppo", x, 0.0, z, 0.0))
+	# l'accetta posata di traverso sul ceppo
+	oggetti.append(("accetta", x, 0.5, z, 0.6))
+	# pezzi già spaccati per terra
+	for dx, dz, a in [(0.6, 0.25, 0.3), (0.65, -0.3, 1.4), (-0.55, 0.5, 2.2), (0.45, 0.65, 0.9)]:
+		oggetti.append(("legna", x + dx, 0.08, z + dz, a))
 	fx, fz = facing
 	n = math.hypot(fx, fz)
 	fx, fz = fx / n, fz / n
@@ -444,7 +445,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
 	post = h.punti.setdefault("postazioni", [])
 	# il ceppo davanti alla catasta: si spacca guardando verso la legnaia (+X)
-	post.append(ceppo(extra, col, -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
+	post.append(ceppo(h.punti.setdefault("oggetti", []), -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
 	post.append(banco(extra, col, -1.0, st.depth / 2 + 1.6))
 	post += orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
 	return h, extra, col

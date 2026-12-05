@@ -8,5 +8,6 @@ id = &"granata"
 display_name = "Granata"
 description = "Una granata a mano. Si lancia: scoppia dopo tre secondi."
 weight = 0.4
+volume = 0.52
 scene_path = "res://assets/oggetti/granata.tscn"
 tags = Array[StringName]([&"esplosivo", &"arma", &"arma_da_fuoco"])

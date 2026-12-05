@@ -8,6 +8,7 @@ id = &"chiave_baita_margaro"
 display_name = "Chiave della baita del margaro"
 description = "Una chiave di ferro grossa e storta, legata a uno spago che sa di capra."
 weight = 0.08
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"baita_margaro"

@@ -8,5 +8,6 @@ id = &"tartufo_bianco"
 display_name = "Tuber magnatum - tartufo bianco"
 description = "La trifola d'Alba: vive sotto terra vicino a querce e pioppi, nei terreni umidi lungo il torrente. Senza un animale addestrato non lo trovi."
 weight = 0.06
+volume = 0.09
 scene_path = "res://assets/oggetti/tartufo_bianco.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

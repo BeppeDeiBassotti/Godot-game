@@ -8,5 +8,6 @@ id = &"barattolo_monete"
 display_name = "Barattolo di monete"
 description = "Pieno di monete. Sul coperchio: \"per il veterinario di Ginevra\"."
 weight = 0.3
+volume = 1.35
 scene_path = "res://assets/oggetti/barattolo_monete.tscn"
 tags = Array[StringName]([&"ricordo", &"soldi"])
