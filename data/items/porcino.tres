@@ -8,5 +8,6 @@ id = &"porcino"
 display_name = "Boletus edulis - porcino"
 description = "Il re del bosco: cappello bruno, pori bianchi poi gialli, gambo panciuto con un reticolo chiaro. Faggete, castagneti e abetaie, da fine estate."
 weight = 0.2
+volume = 1.1
 scene_path = "res://assets/oggetti/porcino.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

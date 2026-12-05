@@ -8,5 +8,6 @@ id = &"randello"
 display_name = "Randello"
 description = "Un bastone nodoso."
 weight = 1.0
+volume = 6.7
 scene_path = "res://assets/oggetti/randello.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])

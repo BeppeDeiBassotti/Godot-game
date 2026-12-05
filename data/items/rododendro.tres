@@ -8,5 +8,6 @@ id = &"rododendro"
 display_name = "Rhododendron ferrugineum - rododendro rosso"
 description = "Un rametto di rododendro: fiori rosa acceso e foglie ruggine sotto. Copre i versanti sopra il bosco a inizio estate."
 weight = 0.04
+volume = 0.61
 scene_path = "res://assets/oggetti/rododendro.tscn"
 tags = Array[StringName]([&"fiore", &"non_commestibile"])

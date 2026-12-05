@@ -8,5 +8,6 @@ id = &"porcino_amaro"
 display_name = "Tylopilus felleus - porcino amaro"
 description = "Sembra un porcino, ma i pori diventano rosa e il gambo ha un reticolo scuro. Amaro come il fiele: rovina un intero risotto."
 weight = 0.15
+volume = 0.88
 scene_path = "res://assets/oggetti/porcino_amaro.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"non_commestibile"])

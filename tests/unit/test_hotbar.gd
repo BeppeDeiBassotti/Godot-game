@@ -55,8 +55,8 @@ func test_removed_item_is_replaced_by_same_kind() -> void:
 	var apple := _give(agent, MELA)
 	agent.hotbar.clear(0)
 	agent.hotbar.assign(apple, 3)
-	var second := _give(agent, MELA)
-	agent.hotbar.remove(second)  # la seconda mela resta solo nello zaino
+	var second := _give(agent, MELA)  # va nella pila della prima: non prende un altro posto
+	assert_eq(agent.hotbar.index_of(second), -1)
 	assert_true(Inventory.consume(apple, agent.inventory, agent.id, 1.0))
 	assert_eq(agent.hotbar.item_at(3), second, "mangiata una mela, arriva la successiva")
 	assert_true(Inventory.consume(second, agent.inventory, agent.id, 1.0))

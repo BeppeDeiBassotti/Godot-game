@@ -8,5 +8,6 @@ id = &"accetta"
 display_name = "Accetta"
 description = "Un'accetta per spaccare la legna."
 weight = 0.9
+volume = 2.3
 scene_path = "res://assets/oggetti/accetta.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])

@@ -8,6 +8,7 @@ id = &"zaino"
 display_name = "Zaino"
 description = "Un vecchio zaino di tela con le cinghie di cuoio. Indossato, fa portare molte più cose."
 weight = 1.2
+volume = 27.7
 scene_path = "res://world/items/zaino.tscn"
 tags = Array[StringName]([&"zaino", &"contenitore"])
 extra_slots = 12

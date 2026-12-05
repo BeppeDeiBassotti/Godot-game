@@ -8,6 +8,7 @@ id = &"sacco"
 display_name = "Sacco di farina"
 description = "Un sacco di farina da venticinque chili. Portarlo è un lavoro."
 weight = 25.0
+volume = 149.45
 scene_path = "res://assets/oggetti/sacco.tscn"
 tags = Array[StringName]([&"mobile"])
 carry = &"ingombrante"

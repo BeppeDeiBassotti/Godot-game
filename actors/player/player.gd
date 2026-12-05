@@ -204,9 +204,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			drop()
 	elif event.is_action_pressed("use_lock"):
+		# F guardando una serratura: chiave, grimaldello o forzare. Altrove: scambia le mani
 		var target := looked_at()
-		if target != null:
+		if target != null and Character.lock_id_of(target) != &"":
 			use_lock(target)
+		elif agent != null and not is_grabbing():
+			agent.swap_hands()
 	elif event.is_action_pressed("knock"):
 		var door := looked_at()
 		if door != null and door.has_method(&"knock"):

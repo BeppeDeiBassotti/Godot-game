@@ -8,5 +8,6 @@ id = &"uva"
 display_name = "Grappolo d'uva"
 description = "Un grappolo d'uva nera, dell'ultima vendemmia."
 weight = 0.3
+volume = 0.42
 scene_path = "res://assets/oggetti/uva.tscn"
 tags = Array[StringName]([&"cibo", &"frutta"])
