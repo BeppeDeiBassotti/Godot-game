@@ -8,5 +8,6 @@ id = &"scacchiera"
 display_name = "Scacchiera"
 description = "Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo."
 weight = 1.2
+volume = 7.49
 scene_path = "res://assets/oggetti/scacchiera.tscn"
 tags = Array[StringName]([&"gioco", &"scacchi"])

@@ -8,5 +8,6 @@ id = &"mazzo_carte"
 display_name = "Mazzo di carte"
 description = "Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette."
 weight = 0.1
+volume = 0.15
 scene_path = "res://assets/oggetti/mazzo_carte.tscn"
 tags = Array[StringName]([&"gioco", &"carte"])

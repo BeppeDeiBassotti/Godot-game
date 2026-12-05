@@ -1164,15 +1164,12 @@ DESCRIZIONI = {
 	"sigaretta": ("Una sigaretta col filtro arancione.", ("tabacco", "da_fumare")),
 	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
 	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
-<<<<<<< HEAD
+	"torcia": ("Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
 	"mazzo_carte": ("Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette.", ("carte",)),
 	"scacchiera": ("Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo.", ("scacchi",)),
 	"dama": ("Una damiera con le pedine rosse e nere.", ("dama",)),
 	"bocce": ("Quattro bocce e il pallino nella loro cassetta. Pesano.", ("bocce",)),
 	"tombola": ("Il cartellone, le cartelle e il sacchetto con i novanta numeri.", ("tombola",)),
-=======
-	"torcia": ("Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
->>>>>>> origin/main
 	"canna": ("Già rollata, a cono. Profuma di prato e di guai.", ("droga", "da_fumare")),
 	"cime_canapa": ("Cime seccate di canapa. Si fumano nella pipa.", ("droga", "da_fumare")),
 	"cocaina": ("Polvere bianca in una bustina. Fa correre, e il cuore ancora di più.", ("droga", "da_tirare")),

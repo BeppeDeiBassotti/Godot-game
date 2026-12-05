@@ -8,5 +8,6 @@ id = &"tombola"
 display_name = "Tombola"
 description = "Il cartellone, le cartelle e il sacchetto con i novanta numeri."
 weight = 0.6
+volume = 9.48
 scene_path = "res://assets/oggetti/tombola.tscn"
 tags = Array[StringName]([&"gioco", &"tombola"])

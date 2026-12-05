@@ -8,5 +8,6 @@ id = &"dama"
 display_name = "Dama"
 description = "Una damiera con le pedine rosse e nere."
 weight = 1.0
+volume = 2.77
 scene_path = "res://assets/oggetti/dama.tscn"
 tags = Array[StringName]([&"gioco", &"dama"])

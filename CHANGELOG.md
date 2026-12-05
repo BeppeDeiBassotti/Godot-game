@@ -8,23 +8,19 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
-<<<<<<< HEAD
 ### Rapporti
 - **L'affetto sale davvero**: ogni gesto gentile ha la sua attesa (il saluto non "mangia" più il complimento), quello che guadagni resta e non torna indietro in poche ore, e le cose belle diventano ricordi come i torti: un complimento o una battuta riusciti, due belle chiacchiere filate lisce, il suo argomento preferito, un regalo. Rifatti in giorni diversi pesano sempre di più; un tetto al giorno impedisce di comprare qualcuno parlando a raffica. Richiedere una cosa già detta dà fastidio solo sul momento (PR #NN).
 - **Argomenti e giochi preferiti**: "Parliamo di…" nelle chiacchiere, con tredici temi (carte, scacchi, dama, bocce, tombola, funghi, cucina, bestie, montagna, libri, fotografia, vino, i vecchi tempi). Ognuno ne ama due o tre, tra cui un gioco, e ne detesta uno; quello che scopri va nel taccuino. Vino e vecchi tempi solo con un po' di confidenza (PR #NN).
 - **Regala…**: puoi regalare quello che hai addosso. Piace di più se gli serve o è dei suoi gusti, moltissimo se è il suo gioco preferito; certe cose le rifiuta, la roba sua la riprende ringraziando (PR #NN).
 - **Chi ha fretta si scoccia**: con un impegno importante o un bisogno urgente, se lo fermi di nuovo ti concede ogni volta meno battute, te lo fa notare e alla fine ti manda via ("mi lasci andare!"), ognuno a modo suo; e se lo ricorda (PR #NN).
 
-### Oggetti
-- **Cinque giochi**: mazzo di carte, scacchiera, dama, bocce e tombola. Al negozio della Pina, il mazzo anche all'osteria; Gigi, Don Livio, la maestra e Ottavio ne hanno uno. Non si gioca davvero: si regalano e se ne parla (PR #NN).
-=======
 ### Oggetti e inventario
 - **Le cose piccole si impilano**: due mele occupano una casella sola con scritto 2, e nella barra rapida c'è un posto solo per tutte. Quante ne stanno in una casella dipende da quanto è grande l'oggetto: 8 mele, funghi o chiavi, 4 porcini, 2 bottiglie, una pagnotta. Armi, attrezzi e zaini stanno sempre da soli. La roba di un altro (la mela rubata a Ernesto) fa pila a parte. Nell'inventario e nei contenitori "Prendi", "Metti dentro" e il trascinamento spostano tutta la pila; dal clic destro puoi prenderne o posarne uno solo (PR #182).
 - **Ogni oggetto ha le sue misure**: peso e volume decidono se va in tasca, se si può solo spostare afferrandolo (sedie, casse, il ceppo) o se è fisso (armadi, letti, panche, che restano parte delle case). Un test controlla che ogni oggetto sia nella classe giusta (PR #182).
 - **Il ceppo di Ernesto è vero**: la legna spaccata per terra e l'accetta si raccolgono (l'accetta è un'arma come le altre), il ceppo si sposta tenendo premuto E. Sono roba di Ernesto: portarli via è prenderli (PR #182).
 - **La mano sinistra, come in Minecraft**: una casellina a sinistra della barra rapida, sempre visibile. **F** scambia l'oggetto tra mano destra e sinistra (guardando una serratura F fa la serratura come prima). Nella sinistra tieni qualsiasi cosa, ma le armi lì non sparano e non feriscono (PR #182).
 - **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
->>>>>>> origin/main
+- **Cinque giochi**: mazzo di carte, scacchiera, dama, bocce e tombola. Al negozio della Pina, il mazzo anche all'osteria; Gigi, Don Livio, la maestra e Ottavio ne hanno uno. Non si gioca davvero: si regalano e se ne parla (PR #NN).
 
 ### Correzioni e comodità
 - **"In casa" solo tra i muri**: avvicinarsi all'orto di Ernesto, passare accanto alla legnaia o alla scala fuori non conta più come entrare in casa sua. Se resti fermo nell'orto o nel cortile di qualcuno e ti vede, ti chiede cosa ci fai lì, ti viene incontro e apre il dialogo con le solite risposte (PR #185).

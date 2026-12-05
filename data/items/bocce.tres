@@ -8,5 +8,6 @@ id = &"bocce"
 display_name = "Bocce"
 description = "Quattro bocce e il pallino nella loro cassetta. Pesano."
 weight = 4.0
+volume = 9.6
 scene_path = "res://assets/oggetti/bocce.tscn"
 tags = Array[StringName]([&"gioco", &"bocce"])
