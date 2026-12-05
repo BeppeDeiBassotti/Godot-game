@@ -1,6 +1,6 @@
-# La storia della miniera e i segreti degli abitanti (proposta per la 0.8)
+# La storia della miniera e i segreti degli abitanti (0.8)
 
-> **Stato: PROPOSTA, da approvare dall'utente.** Finché l'utente non l'approva (in blocco, con le modifiche che vuole), **non si scrivono dati di lore** (`docs/PIANO_1_0.md`, regola 5). Quando è approvata, questo file diventa la fonte unica della storia: la scheda 18 (meccanica di segreti e leve) e i dati della 0.8 partono da qui.
+> **Stato: APPROVATA dall'utente il 05/12/2026**, con due modifiche: Don Livio può innamorarsi (L3) e Ottavio diventa il portalettere, l'unico pastore è Tóni (O2). Questo file è la fonte unica della storia: la scheda 18 (meccanica di segreti e leve) e i dati della 0.8 partono da qui. Cambiare un segreto = cambiare prima questo file.
 
 Regole decise dall'utente il 05/12/2026 (`docs/PIANO_1_0.md`):
 
@@ -340,7 +340,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 - **Rosa e la posta**: legge tutto (R1), tiene la lettera di Chiara (Ch1), ha visto le cartoline da Lugano.
 - Tutto il resto è **slegato**.
 
-## 4. Doppioni tra abitanti (da decidere insieme alla lista)
+## 4. Doppioni tra abitanti
 
 - **Ottavio e Tóni** (deciso dall'utente il 05/12): **Ottavio diventa il portalettere** del paese (porta la posta dalla fermata all'osteria, dove Rosa la apre, R1, e poi la consegna). Tiene solo Ginevra, la capra che gli dice delle cose, e il cane. **L'unico vero pastore è Tóni.** Da fare nei dati: mestiere, agenda e luoghi di Ottavio, e la stalla e il prato delle capre che passano a Tóni o restano vuoti.
 - **Rosa e la Pina**: due che sanno tutto. Si distinguono così: Rosa **racconta**, la Pina **conta e tace** (tiene, non sparge).
@@ -403,15 +403,15 @@ Per ogni segreto: il **verbo** (famiglia della scheda 18; *nuovo* = una riga da 
 
 Verbi nuovi richiesti alla scheda 18: `distills`, `bigamy`, `swindles`, `impersonates`, `fakes_profession`, `deals`, con il grado e la legge scritti in tabella.
 
-## 6. Cosa viene dopo l'approvazione
+## 6. Cosa viene dopo
 
 1. **Scheda 18** (Fable): meccanica di segreti e leve, cioè indizi, esposizione, ricatto, denuncia, percentuale di riuscita, voci che si deformano.
 2. **Dati della 0.8** (Opus + Fable): i segreti in `tools/build_npcs.gd` al posto delle bozze, gli argomenti in `data/dialogue/argomenti/`, gli oggetti-indizio nel mondo, la miniera di notte con il cunicolo.
 3. La vecchia bozza dell'incidente del 1974 sparisce da argomenti e taccuino.
 
-## 7. Domande aperte per l'utente
+## 7. Decisioni dell'utente (05/12/2026)
 
-Risposte già date (05/12): Don Livio può innamorarsi (L3 resta); Ottavio diventa il portalettere e l'unico pastore è Tóni (O2 riscritto).
-
-1. **I segreti più scuri** vanno bene così? Sono la moglie di Tóni sotto il larice (T3), Giulia che ha investito un ciclista (Gi3), Ines già sposata (I2), Rosa malata (R2) e Ottavio con l'incendio (O3).
-2. **Le due svolte grosse**: Bill figlio del sindaco (B1) e Don Livio che in realtà è il gemello (L2). Se ti sembrano troppo, ho delle alternative più leggere.
+- Don Livio può innamorarsi: L3 resta (la Pina).
+- Ottavio diventa il portalettere; l'unico vero pastore è Tóni (O2 riscritto).
+- I segreti scuri vanno bene così (T3, Gi3, I2, R2, O3).
+- Le due svolte vanno bene: Bill figlio del sindaco (B1), Don Livio gemello (L2).
