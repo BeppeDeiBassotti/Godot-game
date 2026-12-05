@@ -349,8 +349,70 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 - **Chiara e Giulia**: due trentenni istruite. I segreti le separano: la maestra con le sue doppie vite, Giulia in fuga da Milano.
 - **Ernesto e Tóni**: due vecchi burberi. Ernesto è orgoglio e lavoro; Tóni è proverbi, canapa e una colpa sotto un larice.
 
-## 5. Cosa viene dopo l'approvazione
+## 5. Schede per i dati (campi della scheda 18, sezione 10)
+
+Per ogni segreto: il **verbo** (famiglia della scheda 18; *nuovo* = una riga da aggiungere a `Offense.GRADES`, con il grado proposto), la **posta in gioco** (poco, abbastanza, tutto), la **copertura** (cosa racconta al posto della verità), una **voce annacquata** (come gira quando si deforma) e **cosa succede se lo sanno tutti** (voci della sezione 7 della scheda 18). Il titolo vago è quello che il taccuino scrive quando hai solo un sospetto. Chi c'è dentro, chi lo sa e gli indizi sono nella sezione 2.
+
+| Id | Titolo vago | Verbo | Posta | Copertura | Voce annacquata | Se lo sanno tutti |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Miniera** (E1, L1, A1) | Luci alla miniera | `smuggles` | tutto | Ernesto: "vado in cantina a farmi la grappa"; Don Livio: "pregavo"; Aldo: "riunione in Provincia" | "Di notte alla miniera ci va qualcuno, cercano l'oro" · "Il sindaco va in Svizzera a portare i soldi del Comune" | giustizia, scena, perde_posto (Aldo, Don Livio), nega_per_sempre (Aldo) |
+| E2 | La cantina di Ernesto | *nuovo* `distills` (NUISANCE, multa) | poco | "È grappa di un amico di Biella" | "Ernesto beve di nascosto in cantina" | sollievo |
+| E3 | Gli occhiali di Ernesto | `odd_habit` | abbastanza | "Ho lasciato gli occhiali a casa" | "Ernesto ci vede poco" · "Non è mai andato a scuola" | vergogna |
+| I1 | Ines e le notti di Ernesto | `odd_habit` | poco | "Non riuscivo a dormire, ho fatto due passi" | "L'Ines crede che il marito abbia l'amante" · "Ernesto ha l'amante" | gelosia, sollievo |
+| I2 | La vita di Ines prima | *nuovo* `bigamy` (NUISANCE, multa) | tutto | "Sono venuta su da Genova per lavorare, non avevo nessuno" | "L'Ines è scappata da qualcuno, a Genova" · "Ha un figlio a Genova" | gelosia, rompe_coppia, giustizia |
+| I3 | Chi è Nonna Cesira | `lied_about_self` | poco | "Io quella rivista la leggo e basta" | "Qualcuno in paese scrive sulla rivista" | scena (lite con Rosa), sollievo |
+| Mi1 | Le cose sparite | `odd_habit` | poco | — (non parla) | "In paese c'è un ladro di cose piccole" | rimedia (restituisce tutto) |
+| Mi2 | Il quaderno di Michele | `odd_habit` | poco | "Mh." | "Michele sa scrivere più della maestra" | sollievo |
+| Mi3 | Il disegno di Michele | `odd_habit` | poco | "È inventato." | "Michele disegna i fantasmi della miniera" | — (porta alla miniera) |
+| N1 | Il papà di Nino | `odd_habit` | poco | "Me l'ha detto un uccellino" | "Nino dice che il papà è un carabiniere" | vergogna (Cuccurullo) |
+| N2 | Le caramelle di Nino | `snoops` (solo voce, niente multa per un bambino) | poco | "Me le ha regalate la Rosa perché sono bravo" | "Rosa sa tutto quello che si dice in negozio" | smette, scena (Pina contro Rosa) |
+| N3 | La mano della santa | `odd_habit` | poco | "È caduta da sola" | "In chiesa la statua si è rotta di notte" | rimedia |
+| G1 | Il papà di Nino (vero) | `fathered` | tutto | "Gli voglio bene come a un nipote" | "Nino somiglia a qualcuno del paese" · "La Pina ha avuto una storia" | rompe_coppia, scena, vergogna |
+| G2 | La cassa dell'osteria | `gambles` | abbastanza | "Ho pagato il fornitore in contanti" | "All'osteria girano soldi alle carte" | smette, scena |
+| G3 | I sabati di Gigi | `lied_about_self` | poco | "Vado da mio fratello che sta male" | "Gigi ha un'altra donna a Torino" | sollievo, gelosia (Rosa, per la bugia) |
+| R1 | La posta in ritardo | `snoops` | abbastanza | "La corriera l'ha portata tardi" | "Rosa legge le cartoline" · "Rosa sa sempre tutto prima" | vergogna, smette, giustizia |
+| R2 | Le gite di Rosa | `odd_habit` | abbastanza | "Vado a Torino dalla sarta" | "Rosa vuole vendere l'osteria" · "Rosa sta male" | sollievo |
+| R3 | La cucina dell'osteria | `lied_about_self` | abbastanza | "La pasta la tiro io la mattina presto" | "All'osteria qualcosa non è fatto in casa" | nega_per_sempre, vergogna |
+| P1 | I conti della Pina | *nuovo* `swindles` (THEFT, multa) | abbastanza | "Sono gli interessi, tesoro, li fanno tutti" | "La Pina sbaglia i conti a suo favore" | rimedia, vergogna, giustizia |
+| P2 | Dov'è Bruno | `lied_about_self` | abbastanza | "È in giro con la corriera, torna la settimana prossima" | "Bruno ha un'altra famiglia in pianura" · "Bruno è morto" | vergogna, sollievo |
+| P3 | La Pina ha i soldi | `odd_habit` | abbastanza | "Arriviamo a fine mese per miracolo" | "La Pina ha un tesoro sotto il pavimento" | sollievo, scena (tutti a chiedere prestiti) |
+| L2 | Chi è Don Livio | *nuovo* `impersonates` (THEFT, cella) | tutto | "Il latino si dimentica, figliolo" | "Don Livio non è un prete vero" · "Don Livio ha un fratello in America" | perde_posto, vergogna, giustizia |
+| L3 | Le lettere nel breviario | `odd_habit` | abbastanza | "Sono preghiere" | "Il prete scrive lettere a una donna" | vergogna |
+| Gi1 | Il lavoro di Giulia | `lied_about_self` | poco | "Lavoro da remoto, mi hanno promossa" | "Giulia è tornata perché a Milano le è andata male" | sollievo |
+| Gi2 | Il libro di Giulia | `odd_habit` | poco | "È una tesi sulla montagna" | "Giulia scrive di noi" · "Giulia dice che Ernesto ha ammazzato qualcuno" | scena, sollievo |
+| Gi3 | Perché Giulia è tornata | `harmed` (GRAVE: omissione di soccorso) | tutto | "Avevo bisogno d'aria" | "Giulia a Milano ha combinato qualcosa" | giustizia, vergogna |
+| O1 | Ginevra | `odd_habit` | poco | "È sempre lei, guardala" | "Ottavio ha cambiato capra" · "Ginevra non invecchia" | vergogna |
+| O2 | I confini del pascolo | `swindles` | poco | "I cippi li sposta la neve" | "Qualcuno ruba l'erba a Tóni" | rimedia, scena (con Tóni) |
+| O3 | Il passato di Ottavio | `harmed` (pena scontata: l'appuntato non procede) | abbastanza | "Sono stato via per lavoro, in Svizzera" | "Ottavio è stato in prigione" · "Ottavio ha bruciato una casa" | vergogna, sollievo |
+| A2 | Le carte del Comune | `lied_about_self` | tutto | "La Provincia è lenta, le lettere arrivano a Domodossola" | "Il Comune non ha più soldi" · "Le multe non valgono" | nega_per_sempre, scena |
+| A3 | Il Cavaliere | `lied_about_self` | poco | "Me l'hanno dato per meriti civili" | "Aldo non è Cavaliere" | nega_per_sempre |
+| Ch1 | La lettera della maestra | `lied_about_self` (Chiara); `snoops` (Rosa, che la tiene) | abbastanza | Chiara: "Io qui sto benissimo" | "La maestra se ne va" | scena (Chiara contro Rosa) |
+| Ch2 | Fiamma Dolomiti | `lied_about_self` | abbastanza | "Correggo bozze per una casa editrice" | "La maestra legge libri sconci" · "C'è un libro su Tóni" | vergogna, sollievo |
+| Ch3 | I soldi della scuola | `embezzled` | tutto | "Il gasolio è aumentato" | "Mancano soldi alla scuola" · "La maestra ha debiti" | giustizia, perde_posto, rimedia |
+| Et1 | Il diploma del dottore | *nuovo* `fakes_profession` (THEFT, multa grossa) | tutto | "La specializzazione l'ho fatta a Pavia" | "Il dottore non è un dottore" | perde_posto, nega_per_sempre, giustizia |
+| Et2 | Il ripostiglio dell'ambulatorio | `odd_habit` | poco | "È un armadio per le lenzuola" | "Il dottore dorme in una bara" | sollievo |
+| Et3 | La fortuna del dottore | `swindles` | abbastanza | "È statistica, caro" | "Alle carte qualcuno bara" | rimedia (ridà i soldi a Gigi), scena |
+| T1 | La canapaia di Tóni | *nuovo* `deals` (THEFT, cella) | abbastanza | "È per le bestie, fa bene alle capre" | "Tóni vende erba" | smette, giustizia |
+| T2 | La toma sul sasso | `odd_habit` | poco | "È per le volpi" | "Tóni dà da mangiare al Lungo" | — (resta un mistero) |
+| T3 | La moglie di Tóni | `killed` (GRAVE) | tutto | "È scappata con un francese nel '79" | "La moglie di Tóni non è mai arrivata in Francia" | giustizia, nega_per_sempre |
+| C1 | L'armadio dei reperti | `embezzled` + `uses_drugs` | tutto | "Il naso cola per il freddo, qui si gela" | "L'appuntato tira su col naso un po' troppo" | perde_posto, giustizia |
+| C2 | Perché l'appuntato è qui | `lied_about_self` | abbastanza | "Ho chiesto io la montagna, per l'aria" | "L'appuntato l'hanno punito" | vergogna |
+| C3 | L'accento dell'appuntato | `lied_about_self` | poco | "Napoli nel cuore, sempre" | "L'appuntato non è napoletano" | sollievo (parla normale) |
+| B1 | Chi è Bill | `hides_kin` | tutto (per Aldo) | Bill: "Sono di passaggio, capo"; Aldo: "Mai visto prima" | "Bill è di qui" · "Il sindaco conosce Bill" | scena (Aldo e Bill in piazza), vergogna (Aldo) |
+| B2 | La lattina di Bill | `odd_habit` | abbastanza | "Spiccioli per la roba, capo" | "Bill ha dei soldi nascosti" | sollievo |
+| B3 | Chi mangia la toma | `odd_habit` | poco | "Io? Formaggio? Mai, capo" | "Il Lungo mangia la toma di Tóni" | sollievo, scena (con Tóni) |
+
+Verbi nuovi richiesti alla scheda 18: `distills`, `bigamy`, `swindles`, `impersonates`, `fakes_profession`, `deals`, con il grado e la legge scritti in tabella.
+
+## 6. Cosa viene dopo l'approvazione
 
 1. **Scheda 18** (Fable): meccanica di segreti e leve, cioè indizi, esposizione, ricatto, denuncia, percentuale di riuscita, voci che si deformano.
 2. **Dati della 0.8** (Opus + Fable): i segreti in `tools/build_npcs.gd` al posto delle bozze, gli argomenti in `data/dialogue/argomenti/`, gli oggetti-indizio nel mondo, la miniera di notte con il cunicolo.
 3. La vecchia bozza dell'incidente del 1974 sparisce da argomenti e taccuino.
+
+## 7. Domande aperte per l'utente
+
+1. **Don Livio può innamorarsi?** (L3, la Pina). Se no, L3 diventa un'altra cosa piccola.
+2. **Ottavio portalettere**, per non avere due pastori con la capra? (sezione 4)
+3. **I segreti più scuri** vanno bene così? Sono la moglie di Tóni sotto il larice (T3), Giulia che ha investito un ciclista (Gi3), Ines già sposata (I2), Rosa malata (R2) e Ottavio con l'incendio (O3).
+4. **Le due svolte grosse**: Bill figlio del sindaco (B1) e Don Livio che in realtà è il gemello (L2). Se ti sembrano troppo, ho delle alternative più leggere.
