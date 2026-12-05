@@ -8,6 +8,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+<<<<<<< HEAD
 ### Rapporti
 - **L'affetto sale davvero**: ogni gesto gentile ha la sua attesa (il saluto non "mangia" più il complimento), quello che guadagni resta e non torna indietro in poche ore, e le cose belle diventano ricordi come i torti: un complimento o una battuta riusciti, due belle chiacchiere filate lisce, il suo argomento preferito, un regalo. Rifatti in giorni diversi pesano sempre di più; un tetto al giorno impedisce di comprare qualcuno parlando a raffica. Richiedere una cosa già detta dà fastidio solo sul momento (PR #NN).
 - **Argomenti e giochi preferiti**: "Parliamo di…" nelle chiacchiere, con tredici temi (carte, scacchi, dama, bocce, tombola, funghi, cucina, bestie, montagna, libri, fotografia, vino, i vecchi tempi). Ognuno ne ama due o tre, tra cui un gioco, e ne detesta uno; quello che scopri va nel taccuino. Vino e vecchi tempi solo con un po' di confidenza (PR #NN).
@@ -16,8 +17,18 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Oggetti
 - **Cinque giochi**: mazzo di carte, scacchiera, dama, bocce e tombola. Al negozio della Pina, il mazzo anche all'osteria; Gigi, Don Livio, la maestra e Ottavio ne hanno uno. Non si gioca davvero: si regalano e se ne parla (PR #NN).
+=======
+### Oggetti e inventario
+- **Le cose piccole si impilano**: due mele occupano una casella sola con scritto 2, e nella barra rapida c'è un posto solo per tutte. Quante ne stanno in una casella dipende da quanto è grande l'oggetto: 8 mele, funghi o chiavi, 4 porcini, 2 bottiglie, una pagnotta. Armi, attrezzi e zaini stanno sempre da soli. La roba di un altro (la mela rubata a Ernesto) fa pila a parte. Nell'inventario e nei contenitori "Prendi", "Metti dentro" e il trascinamento spostano tutta la pila; dal clic destro puoi prenderne o posarne uno solo (PR #182).
+- **Ogni oggetto ha le sue misure**: peso e volume decidono se va in tasca, se si può solo spostare afferrandolo (sedie, casse, il ceppo) o se è fisso (armadi, letti, panche, che restano parte delle case). Un test controlla che ogni oggetto sia nella classe giusta (PR #182).
+- **Il ceppo di Ernesto è vero**: la legna spaccata per terra e l'accetta si raccolgono (l'accetta è un'arma come le altre), il ceppo si sposta tenendo premuto E. Sono roba di Ernesto: portarli via è prenderli (PR #182).
+- **La mano sinistra, come in Minecraft**: una casellina a sinistra della barra rapida, sempre visibile. **F** scambia l'oggetto tra mano destra e sinistra (guardando una serratura F fa la serratura come prima). Nella sinistra tieni qualsiasi cosa, ma le armi lì non sparano e non feriscono (PR #182).
+- **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
+>>>>>>> origin/main
 
 ### Correzioni e comodità
+- **"In casa" solo tra i muri**: avvicinarsi all'orto di Ernesto, passare accanto alla legnaia o alla scala fuori non conta più come entrare in casa sua. Se resti fermo nell'orto o nel cortile di qualcuno e ti vede, ti chiede cosa ci fai lì, ti viene incontro e apre il dialogo con le solite risposte (PR #185).
+- **Tronchi solidi**: anche gli alberi tra le case e l'albero gigante hanno il tronco solido, la chioma resta attraversabile; gli abitanti ci girano attorno (PR #185).
 - **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
 - **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).
 - **Lo scatto parte da terra**: premere Maiusc in aria dopo un salto non ti fa più accelerare; si corre quando si ritocca terra (PR #181).
@@ -54,6 +65,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
 
 ### Mondo
+- **Funghi, fiori e frutti raccolti restano raccolti dopo il salvataggio**: ogni fonte che si riforma (bosco, legna) salva cosa le è rimasto attorno, l'età di ogni pezzo (per il marciume) e da quante ore aspetta di farne ricomparire uno. Nuova sezione `fonti` del salvataggio (nessun cambio di formato: un salvataggio vecchio si carica come prima).
 - **Il Lungo è spento di base** (PR #179): per vederlo bisogna accenderlo dal menu di pausa (Esc, "Creatura horror: spenta" → "accesa"). Chi l'aveva già acceso o spento con il pulsante tiene la sua scelta.
 - **Il Lungo si può spegnere** (PR #174): nel menu di pausa (Esc) c'è il pulsante "Creatura horror: accesa/spenta", per chi non ama l'horror. Spento, la creatura non esce più, niente inquietudine né voci nel bosco, e in paese nessuno ne parla. La scelta resta per tutte le partite.
 - **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.

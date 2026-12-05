@@ -89,7 +89,7 @@ const KEYS := [
 		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"],
 		["E tenuto premuto", "afferrare un oggetto e portarlo davanti a te; le cose ingombranti (sedie, casse, damigiane) si possono solo spostare così. E di nuovo o G per lasciarlo, clic sinistro per lanciarlo"]]],
 	["Case e persone", [
-		["F", "chiudere o aprire a chiave, scassinare, forzare"], ["B", "bussare a una porta"],
+		["F", "su una serratura: chiudere o aprire a chiave, scassinare, forzare; altrove: scambiare mano destra e sinistra"], ["B", "bussare a una porta"],
 		["U", "fare pipì all'aperto, quando scappa (in paese c'è l'ordinanza: 20 € di multa se l'appuntato lo sa)"],
 		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"], ["T nel dialogo", "rispondere con parole tue: il campo compare solo quando un abitante ti fa una domanda precisa (un invito, una richiesta, una cosa d'altri da spiegare)"]]],
 	["Inventario (Tab)", [

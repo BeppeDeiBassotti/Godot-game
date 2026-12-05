@@ -8,5 +8,6 @@ id = &"cocaina"
 display_name = "Bustina di cocaina"
 description = "Polvere bianca in una bustina. Fa correre, e il cuore ancora di più."
 weight = 0.01
+volume = 0.05
 scene_path = "res://assets/oggetti/cocaina.tscn"
 tags = Array[StringName]([&"sostanza", &"droga", &"da_tirare"])

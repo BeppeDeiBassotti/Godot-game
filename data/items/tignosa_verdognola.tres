@@ -8,5 +8,6 @@ id = &"tignosa_verdognola"
 display_name = "Amanita phalloides - tignosa verdognola"
 description = "MORTALE. Cappello verde oliva, lamelle bianche, anello e sacco bianco alla base. I sintomi arrivano dopo molte ore, quando il fegato è già colpito."
 weight = 0.06
+volume = 0.85
 scene_path = "res://assets/oggetti/tignosa_verdognola.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"mortale"])

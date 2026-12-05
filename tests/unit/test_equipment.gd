@@ -70,7 +70,7 @@ func test_full_backpack_cannot_be_removed_or_dropped() -> void:
 	a.equip(bag, AgentState.SLOT_BACK)
 	# Riempie oltre la capacità senza zaino (anche senza contare lo zaino stesso).
 	for i in AgentState.BASE_SLOTS + 1:
-		_give(a, MELA)
+		_give(a, load("res://data/items/coltello.tres"))  # uno per casella (le mele si impilano)
 	assert_true(a.inventory.items.size() - 1 > AgentState.BASE_SLOTS)
 	assert_false(a.unequip(AgentState.SLOT_BACK), "le cose non ci starebbero più")
 	assert_false(a.equip(bag, AgentState.SLOT_MAIN), "neanche spostandolo in mano")

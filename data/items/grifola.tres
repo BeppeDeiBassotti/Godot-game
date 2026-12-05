@@ -8,5 +8,6 @@ id = &"grifola"
 display_name = "Grifola frondosa - grifola"
 description = "Un cespo di ventagli grigi alla base delle querce e dei castagni vecchi, anche di qualche chilo. C'è chi in valle la chiama liberin."
 weight = 1.5
+volume = 5.54
 scene_path = "res://assets/oggetti/grifola.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

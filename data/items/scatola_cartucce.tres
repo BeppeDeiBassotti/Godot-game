@@ -8,5 +8,6 @@ id = &"scatola_cartucce"
 display_name = "Scatola di cartucce"
 description = "Una scatola di cartucce da caccia."
 weight = 0.5
+volume = 0.86
 scene_path = "res://assets/oggetti/scatola_cartucce.tscn"
 tags = Array[StringName]([&"munizioni"])

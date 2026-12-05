@@ -231,6 +231,9 @@ func _on_yard_event(owner_id: StringName, who: StringName, situation: StringName
 	_npc.say_line(_npc.line_for(situation, YardRules.LINES[situation], who))
 	_npc.look_at_for(who, 2.5)
 	hush()
+	# "cosa ci fai lì?": viene a chiedertelo da vicino e apre il dialogo
+	if situation == YardRules.SITUATIONS[YardRules.Event.ASK] and who == AgentState.PLAYER_ID:
+		_npc.approach.call_over(_npc._player())
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,

@@ -8,5 +8,6 @@ id = &"rastrello"
 display_name = "Rastrello"
 description = "Un rastrello di legno per il fieno."
 weight = 1.2
+volume = 24.82
 scene_path = "res://assets/oggetti/rastrello.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])

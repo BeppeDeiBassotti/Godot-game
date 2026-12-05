@@ -1,4 +1,4 @@
-[gd_scene load_steps=145 format=3]
+[gd_scene load_steps=149 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -104,10 +104,17 @@
 [ext_resource type="PackedScene" path="res://assets/oggetti/sgabello.tscn" id="102_sgabello"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/sacco.tscn" id="103_sacco"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/damigiana.tscn" id="104_damigiana"]
-[ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="105_pianta_canapa"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/ceppo.tscn" id="105_ceppo"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/accetta.tscn" id="106_accetta"]
+[ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="107_legna"]
+[ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="108_pianta_canapa"]
 
 [sub_resource type="BoxShape3D" id="forma_fontana_bere"]
 size = Vector3(3.5, 1.0, 3.5)
+
+[sub_resource type="CylinderShape3D" id="forma_tronco"]
+height = 4.0
+radius = 0.3
 
 [sub_resource type="BoxShape3D" id="forma_bacheca"]
 size = Vector3(1.5, 2.2, 0.5)
@@ -289,45 +296,59 @@ layout_json = "res://data/terreno/valle.json"
 
 [node name="casa_giocatore" parent="Navigazione/Case" instance=ExtResource("1_casa_giocatore")]
 transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 10.065, 0.000, 14.923)
+metadata/muri = Vector2(6.000, 7.000)
 
 [node name="casa_rosa" parent="Navigazione/Case" instance=ExtResource("2_casa_rosa")]
 transform = Transform3D(-0.3746, 0, -0.9272, 0, 1.0000, 0, 0.9272, 0, -0.3746, 16.689, 0.000, 6.743)
+metadata/muri = Vector2(6.400, 7.400)
 
 [node name="casa_ottavio" parent="Navigazione/Case" instance=ExtResource("3_casa_ottavio")]
 transform = Transform3D(-0.0349, 0, -0.9994, 0, 1.0000, 0, 0.9994, 0, -0.0349, 30.981, 0.000, 1.082)
+metadata/muri = Vector2(7.000, 8.000)
 
 [node name="osteria" parent="Navigazione/Case" instance=ExtResource("4_osteria")]
 transform = Transform3D(0.2756, 0, -0.9613, 0, 1.0000, 0, 0.9613, 0, 0.2756, 18.264, 0.000, -5.237)
+metadata/muri = Vector2(9.000, 8.000)
 
 [node name="casa_giulia" parent="Navigazione/Case" instance=ExtResource("5_casa_giulia")]
 transform = Transform3D(0.8480, 0, -0.5299, 0, 1.0000, 0, 0.5299, 0, 0.8480, 9.539, 0.000, -15.265)
+metadata/muri = Vector2(6.600, 7.600)
 
 [node name="chiesa" parent="Navigazione/Case" instance=ExtResource("6_chiesa")]
 transform = Transform3D(0.7431, 0, 0.6691, 0, 1.0000, 0, -0.6691, 0, 0.7431, -14.052, 0.000, -15.606)
+metadata/muri = Vector2(7.000, 12.000)
 
 [node name="casa_don_livio" parent="Navigazione/Case" instance=ExtResource("7_casa_don_livio")]
 transform = Transform3D(0.1736, 0, 0.9848, 0, 1.0000, 0, -0.9848, 0, 0.1736, -17.727, 0.000, -3.126)
+metadata/muri = Vector2(6.800, 7.000)
 
 [node name="casa_ernesto" parent="Navigazione/Case" instance=ExtResource("8_casa_ernesto")]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -14.745, 0.000, 10.324)
+metadata/muri = Vector2(5.600, 6.600)
 
 [node name="municipio" parent="Navigazione/Case" instance=ExtResource("9_municipio")]
 transform = Transform3D(-0.2250, 0, 0.9744, 0, 1.0000, 0, -0.9744, 0, -0.2250, -26.308, 0.000, 6.074)
+metadata/muri = Vector2(10.000, 8.000)
 
 [node name="caserma" parent="Navigazione/Case" instance=ExtResource("10_caserma")]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, -7.506, 0.000, 28.012)
+metadata/muri = Vector2(8.000, 7.600)
 
 [node name="negozio" parent="Navigazione/Case" instance=ExtResource("11_negozio")]
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 7.247, 0.000, 27.046)
+metadata/muri = Vector2(7.000, 7.600)
 
 [node name="casa_maestra" parent="Navigazione/Case" instance=ExtResource("12_casa_maestra")]
 transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, 6.988, 0.000, -26.080)
+metadata/muri = Vector2(5.600, 6.600)
 
 [node name="ambulatorio" parent="Navigazione/Case" instance=ExtResource("13_ambulatorio")]
 transform = Transform3D(0.9397, 0, 0.3420, 0, 1.0000, 0, -0.3420, 0, 0.9397, -9.577, 0.000, -26.311)
+metadata/muri = Vector2(7.000, 7.600)
 
 [node name="baita_margaro" parent="Navigazione/Case" instance=ExtResource("14_baita_margaro")]
 transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -47.000, 0.000, -22.000)
+metadata/muri = Vector2(6.000, 5.400)
 
 [node name="Insegna" type="Label3D" parent="Navigazione/Case/osteria"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 2.600, 4.110)
@@ -532,6 +553,48 @@ transform = Transform3D(0.7813, 0, 0.1721, 0, 0.8000, 0, -0.1721, 0, 0.7813, 15.
 
 [node name="AlberoGigante" parent="Navigazione/Arredo" instance=ExtResource("25_abete_medio")]
 transform = Transform3D(2.3948, 0, 1.0125, 0, 2.6000, 0, -1.0125, 0, 2.3948, 31.128, 0.000, 21.796)
+
+[node name="Tronco" type="StaticBody3D" parent="Navigazione/Arredo/Albero1"]
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/Albero1/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("forma_tronco")
+
+[node name="Tronco" type="StaticBody3D" parent="Navigazione/Arredo/Albero2"]
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/Albero2/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("forma_tronco")
+
+[node name="Tronco" type="StaticBody3D" parent="Navigazione/Arredo/Albero3"]
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/Albero3/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("forma_tronco")
+
+[node name="Tronco" type="StaticBody3D" parent="Navigazione/Arredo/Albero4"]
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/Albero4/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("forma_tronco")
+
+[node name="Tronco" type="StaticBody3D" parent="Navigazione/Arredo/Albero5"]
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/Albero5/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("forma_tronco")
+
+[node name="Tronco" type="StaticBody3D" parent="Navigazione/Arredo/Albero6"]
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/Albero6/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("forma_tronco")
+
+[node name="Tronco" type="StaticBody3D" parent="Navigazione/Arredo/AlberoGigante"]
+
+[node name="Forma" type="CollisionShape3D" parent="Navigazione/Arredo/AlberoGigante/Tronco"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("forma_tronco")
 
 [node name="CartelloPaese" parent="Navigazione/Arredo" instance=ExtResource("26_cartello")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 3.400, -0.048, 48.000)
@@ -1105,7 +1168,7 @@ transform = Transform3D(0.5592, 0, -0.8290, 0, 1.0000, 0, 0.8290, 0, 0.5592, 10.
 container_id = &"credenza_player"
 owner_id = &"player"
 place_id = &"casa_giocatore"
-content_ids = Array[StringName]([&"lettera_zia", &"chiave_casa_giocatore", &"pane", &"formaggio", &"mela", &"mela", &"borraccia"])
+content_ids = Array[StringName]([&"lettera_zia", &"chiave_casa_giocatore", &"pane", &"formaggio", &"mela", &"mela", &"borraccia", &"torcia"])
 
 [node name="materasso_casa_giocatore" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 13.043, 0.000, 15.447)
@@ -1902,7 +1965,7 @@ container_id = &"credenza_pina_2"
 owner_id = &"pina"
 place_id = &"negozio"
 display_name = "Dispensa del negozio"
-content_ids = Array[StringName]([&"pane", &"pane", &"pane", &"formaggio", &"formaggio", &"salame", &"salame", &"latte", &"latte", &"patata", &"patata", &"patata", &"carota", &"carota", &"cipolla", &"mela", &"mela", &"pera", &"pomodoro", &"uva", &"vino", &"mazzo_carte", &"mazzo_carte", &"dama", &"tombola", &"scacchiera"])
+content_ids = Array[StringName]([&"pane", &"pane", &"pane", &"formaggio", &"formaggio", &"salame", &"salame", &"latte", &"latte", &"patata", &"patata", &"patata", &"carota", &"carota", &"cipolla", &"mela", &"mela", &"pera", &"pomodoro", &"uva", &"vino", &"torcia", &"mazzo_carte", &"mazzo_carte", &"dama", &"tombola", &"scacchiera"])
 
 [node name="gabinetto_negozio" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 9.411, 2.900, 24.344)
@@ -3174,11 +3237,35 @@ owner_id = &"pina"
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 8.280, 0.020, 21.707)
 owner_id = &"pina"
 
-[node name="Canapa1" parent="Mobili" instance=ExtResource("105_pianta_canapa")]
+[node name="ceppo_casa_ernesto_1" parent="Mobili" instance=ExtResource("105_ceppo")]
+transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -12.467, 0.020, 14.101)
+owner_id = &"ernesto"
+
+[node name="accetta_casa_ernesto_2" parent="Mobili" instance=ExtResource("106_accetta")]
+transform = Transform3D(-0.9359, 0, 0.3522, 0, 1.0000, 0, -0.3522, 0, -0.9359, -12.467, 0.520, 14.101)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_3" parent="Mobili" instance=ExtResource("107_legna")]
+transform = Transform3D(-0.7900, 0, 0.6131, 0, 1.0000, 0, -0.6131, 0, -0.7900, -12.606, 0.100, 13.466)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_4" parent="Mobili" instance=ExtResource("107_legna")]
+transform = Transform3D(-0.9047, 0, -0.4260, 0, 1.0000, 0, 0.4260, 0, -0.9047, -13.085, 0.100, 13.740)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_5" parent="Mobili" instance=ExtResource("107_legna")]
+transform = Transform3D(-0.3247, 0, -0.9458, 0, 1.0000, 0, 0.9458, 0, -0.3247, -11.742, 0.100, 14.264)
+owner_id = &"ernesto"
+
+[node name="legna_casa_ernesto_6" parent="Mobili" instance=ExtResource("107_legna")]
+transform = Transform3D(-0.9982, 0, 0.0599, 0, 1.0000, 0, -0.0599, 0, -0.9982, -12.192, 0.100, 13.359)
+owner_id = &"ernesto"
+
+[node name="Canapa1" parent="Mobili" instance=ExtResource("108_pianta_canapa")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -55.500, 0.000, -26.500)
 
-[node name="Canapa2" parent="Mobili" instance=ExtResource("105_pianta_canapa")]
+[node name="Canapa2" parent="Mobili" instance=ExtResource("108_pianta_canapa")]
 transform = Transform3D(0.2675, 0, 0.9636, 0, 1.0000, 0, -0.9636, 0, 0.2675, -56.300, 0.000, -25.600)
 
-[node name="Canapa3" parent="Mobili" instance=ExtResource("105_pianta_canapa")]
+[node name="Canapa3" parent="Mobili" instance=ExtResource("108_pianta_canapa")]
 transform = Transform3D(-0.8569, 0, 0.5155, 0, 1.0000, 0, -0.5155, 0, -0.8569, -55.200, 0.000, -27.600)

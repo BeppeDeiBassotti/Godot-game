@@ -21,7 +21,7 @@ const CONTAINER_ZONE := &"contenitore"
 const GRID_ZONE := &"griglia"
 const BAR_ZONE := &"barra"
 
-enum Menu { MAIN, OFF, BACK, EAT, BAR, INSPECT, COPY, DROP, PUT, TAKE }
+enum Menu { MAIN, OFF, BACK, EAT, BAR, INSPECT, COPY, DROP, PUT, TAKE, DROP_ALL, TAKE_ONE, PUT_ONE }
 
 var character: Character
 var is_open := false
@@ -167,32 +167,33 @@ func _refresh() -> void:
 	var held := character.equipped
 	for slot: StringName in _ui.body_cells:
 		var it := agent.equipped_in(slot)
-		(_ui.body_cells[slot] as ItemCell).show_item(it, 1, _ammo(it))
+		(_ui.body_cells[slot] as ItemCell).show_item(it, inv.stack_of(it).size(), _ammo(it))
 		(_ui.body_names[slot] as Label).text = it.display_name if it != null else "—"
 	_ui.health_bar.value = agent.condition.health
 	_ui.weight_label.text = "PESO %.1f / %.0f KG  ·  IN TASCA %s" % [inv.total_weight(), inv.max_weight, Money.text(agent.money)]
 	_ui.weight_bar.max_value = inv.max_weight
 	_ui.weight_bar.value = inv.total_weight()
 	_ui.bag_title.text = "Zaino" if agent.equipped_in(AgentState.SLOT_BACK) != null else "Tasche"
-	_ui.capacity_label.text = "%d / %d caselle" % [inv.items.size(), inv.max_slots]
-	# Lo zaino: quello che non è nella barra, in mano sinistra o sulla schiena, più le caselle libere.
+	_ui.capacity_label.text = "%d / %d caselle" % [inv.used_slots(), inv.max_slots]
+	# Lo zaino: le pile che non sono nella barra, in mano sinistra o sulla schiena, più le
+	# caselle libere. Una pila (8 mele) è una casella sola con il numero in basso.
 	for child in _ui.grid.get_children():
 		_ui.grid.remove_child(child)
 		child.queue_free()
 	var n := 0
-	for it in inv.items:
-		var slot := character.slot_of(it)
-		if agent.hotbar.has(it) or slot == AgentState.SLOT_OFF or slot == AgentState.SLOT_BACK:
+	for pile: Array in inv.stacks():
+		if _pile_elsewhere(pile):
 			continue
+		var it: ItemInstance = held if pile.has(held) else pile[0]
 		var cell := _new_cell(GRID_ZONE, n)
-		cell.show_item(it, 1, _ammo(it))
+		cell.show_item(it, pile.size(), _ammo(it))
 		cell.set_selected(it == held)
 		n += 1
 	for i in inv.free_slots():
 		_new_cell(GRID_ZONE, n + i).show_item(null)
 	for i in Hotbar.SIZE:
 		var it := agent.hotbar.item_at(i)
-		_ui.bar_cells[i].show_item(it, 1, _ammo(it))
+		_ui.bar_cells[i].show_item(it, agent.hotbar.pile_at(i).size(), _ammo(it))
 		_ui.bar_cells[i].set_selected(it != null and it == held)
 	_refresh_container()
 
@@ -209,12 +210,14 @@ func _refresh_container() -> void:
 	_ui.container_money.visible = _money_hook.is_valid() and _money_agent != null and _money_agent.money > 0
 	if _ui.container_money.visible:
 		_ui.container_money.text = "Prendi i soldi (%s)" % Money.text(_money_agent.money)
-	_ui.container_owner.text = "%d / %d" % [_container.items.size(), _container.max_slots]
+	var piles := _container.stacks()
+	_ui.container_owner.text = "%d / %d" % [piles.size(), _container.max_slots]
 	var foreign := false
-	for i in maxi(_container.max_slots, _container.items.size()):
-		var it: ItemInstance = _container.items[i] if i < _container.items.size() else null
+	for i in maxi(_container.max_slots, piles.size()):
+		var pile: Array = piles[i] if i < piles.size() else []
+		var it: ItemInstance = pile[0] if not pile.is_empty() else null
 		var cell := _new_cell(CONTAINER_ZONE, i, _ui.container_grid)
-		cell.show_item(it)
+		cell.show_item(it, pile.size())
 		if it != null and it.owner_id != &"" and it.owner_id != character.character_id:
 			foreign = true
 	if _take_hook.is_valid():
@@ -223,6 +226,23 @@ func _refresh_container() -> void:
 		_ui.container_note.text = "Non è roba tua: prenderla conta come furto se qualcuno lo scopre."
 	else:
 		_ui.container_note.text = ""
+
+
+## La pila è già mostrata altrove: nella barra, in mano sinistra o sulla schiena.
+func _pile_elsewhere(pile: Array) -> bool:
+	var agent := character.agent
+	for it: ItemInstance in pile:
+		var slot := character.slot_of(it)
+		if agent.hotbar.has(it) or slot == AgentState.SLOT_OFF or slot == AgentState.SLOT_BACK:
+			return true
+	return false
+
+
+## La pila di cui fa parte l'oggetto di una casella (nel contenitore o in tasca).
+func _pile_of(item: ItemInstance, in_container: bool) -> Array:
+	var inv := _container if in_container else character.inventory
+	var pile := inv.stack_of(item) if inv != null else []
+	return pile if not pile.is_empty() else [item]
 
 
 func _new_cell(zone: StringName, index: int, parent: Control = null) -> ItemCell:
@@ -276,7 +296,7 @@ func cell_clicked(cell: ItemCell, event: InputEventMouseButton) -> void:
 		_quick_move(cell)
 	elif event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
 		if in_container:
-			_take(cell.item)
+			_take_pile(cell.item)
 		else:
 			_toggle_slot(cell.item, AgentState.SLOT_MAIN)
 
@@ -297,12 +317,12 @@ func cell_can_drop(cell: ItemCell, data: Dictionary) -> bool:
 func cell_drop(cell: ItemCell, data: Dictionary) -> void:
 	var item: ItemInstance = data["item"]
 	if data["zone"] == CONTAINER_ZONE:
-		if cell.zone == CONTAINER_ZONE or not _take(item):
+		if cell.zone == CONTAINER_ZONE or not _take_pile(item):
 			return
 	var hotbar := character.agent.hotbar
 	match cell.zone:
 		CONTAINER_ZONE:
-			_put(item)
+			_put_pile(item)
 		BAR_ZONE:
 			if character.slot_of(item) == AgentState.SLOT_OFF or character.slot_of(item) == AgentState.SLOT_BACK:
 				character.equip(null, character.slot_of(item))
@@ -323,7 +343,10 @@ func ground_can_drop(data: Variant) -> bool:
 
 
 func ground_drop(data: Variant) -> void:
-	_drop(data["item"])
+	for it: ItemInstance in _pile_of(data["item"], false):
+		if not character.inventory.has(it) or character.drop(it) == null:
+			break
+	_refresh()
 
 
 ## Maiusc+clic: dal contenitore allo zaino e viceversa; senza contenitore, dentro o
@@ -331,9 +354,9 @@ func ground_drop(data: Variant) -> void:
 func _quick_move(cell: ItemCell) -> void:
 	var item := cell.item
 	if cell.zone == CONTAINER_ZONE:
-		_take(item)
+		_take_pile(item)
 	elif _container != null and not _take_hook.is_valid():
-		_put(item)
+		_put_pile(item)
 	else:
 		_toggle_bar(item)
 
@@ -356,8 +379,11 @@ func _open_menu(item: ItemInstance, in_container: bool, at: Vector2) -> void:
 	var m := _ui.menu
 	m.clear()
 	var def := item.definition
+	var many := _pile_of(item, in_container).size()
 	if in_container:
-		m.add_item("Prendi", Menu.TAKE)
+		m.add_item("Prendi" if many == 1 else "Prendi tutti (%d)" % many, Menu.TAKE)
+		if many > 1 and not _take_hook.is_valid():
+			m.add_item("Prendine uno", Menu.TAKE_ONE)
 	else:
 		var slot := character.slot_of(item)
 		if def != null and def.is_backpack():
@@ -369,14 +395,18 @@ func _open_menu(item: ItemInstance, in_container: bool, at: Vector2) -> void:
 		if def == null or not def.is_backpack():
 			m.add_item("Togli dalla barra" if character.agent.hotbar.has(item) else "Metti nella barra", Menu.BAR)
 		if _container != null and not _take_hook.is_valid():
-			m.add_item("Metti dentro", Menu.PUT)
+			m.add_item("Metti dentro" if many == 1 else "Metti dentro tutti (%d)" % many, Menu.PUT)
+			if many > 1:
+				m.add_item("Mettine dentro uno", Menu.PUT_ONE)
 		if def != null and def.is_key() and character.can_copy_keys_here():
 			m.add_item("Fai una copia", Menu.COPY)
 	if ItemIcons.model_of(def) != null:
 		m.add_item("Esamina", Menu.INSPECT)
 	if not in_container:
 		m.add_separator()
-		m.add_item("Posa a terra", Menu.DROP)
+		m.add_item("Posa a terra" if many == 1 else "Posane a terra uno", Menu.DROP)
+		if many > 1:
+			m.add_item("Posa a terra tutti (%d)" % many, Menu.DROP_ALL)
 	m.reset_size()
 	m.position = Vector2i(at)
 	m.popup()
@@ -404,9 +434,15 @@ func _on_menu(id: int) -> void:
 				_show_status("Non c'è posto per la copia.")
 		Menu.DROP:
 			_drop(item)
+		Menu.DROP_ALL:
+			ground_drop({"item": item})
 		Menu.PUT:
+			_put_pile(item)
+		Menu.PUT_ONE:
 			_put(item)
 		Menu.TAKE:
+			_take_pile(item)
+		Menu.TAKE_ONE:
 			_take(item)
 	_refresh()
 
@@ -431,6 +467,27 @@ func _take(item: ItemInstance) -> bool:
 		return true
 	_show_status("Non ci sta: posa qualcosa o trova uno zaino.")
 	return false
+
+
+## Tutta la pila dal contenitore all'inventario (dalle tasche di un altro, uno alla volta:
+## ogni presa è un tentativo di borseggio). True se almeno il primo è entrato.
+func _take_pile(item: ItemInstance) -> bool:
+	if _take_hook.is_valid():
+		return _take(item)
+	var ok := false
+	for it: ItemInstance in _pile_of(item, true):
+		if not _take(it):
+			break
+		ok = true
+	return ok
+
+
+## Tutta la pila dall'inventario al contenitore.
+func _put_pile(item: ItemInstance) -> void:
+	for it: ItemInstance in _pile_of(item, false):
+		_put(it)
+		if _take_hook.is_valid() or character.inventory.has(it):
+			break  # non è entrato (o sono le tasche di un altro): ci si ferma
 
 
 ## Dall'inventario al contenitore.

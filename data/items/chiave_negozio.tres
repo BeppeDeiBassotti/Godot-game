@@ -8,6 +8,7 @@ id = &"chiave_negozio"
 display_name = "Chiave del negozio"
 description = "Una chiave d'ottone con un nastrino rosso e un'etichetta: ALIMENTARI."
 weight = 0.06
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"negozio"

@@ -23,10 +23,10 @@ func test_weight_limit() -> void:
 
 func test_slot_limit() -> void:
 	var inv := Inventory.create(&"player", 100.0, 2)
-	assert_true(Inventory.transfer(_apple(), null, inv, &"player", 0.0))
-	assert_true(Inventory.transfer(_apple(), null, inv, &"player", 0.0))
-	assert_false(Inventory.transfer(_apple(), null, inv, &"player", 0.0), "posti finiti")
-	assert_eq(inv.count(&"mela"), 2)
+	assert_true(Inventory.transfer(registry.create(LEGNA), null, inv, &"player", 0.0))
+	assert_true(Inventory.transfer(registry.create(LEGNA), null, inv, &"player", 0.0))
+	assert_false(Inventory.transfer(registry.create(LEGNA), null, inv, &"player", 0.0), "posti finiti")
+	assert_eq(inv.count(&"legna"), 2)
 
 
 func test_transfer_keeps_identity_owner_and_history() -> void:

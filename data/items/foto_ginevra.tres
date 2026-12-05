@@ -8,5 +8,6 @@ id = &"foto_ginevra"
 display_name = "Fotografia di Ginevra"
 description = "Una capra in posa, con un fiocco rosso. Dietro: \"Ginevra, che sa le cose\"."
 weight = 0.05
+volume = 0.26
 scene_path = "res://assets/oggetti/foto_ginevra.tscn"
 tags = Array[StringName]([&"ricordo"])

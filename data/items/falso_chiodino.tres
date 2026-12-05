@@ -8,5 +8,6 @@ id = &"falso_chiodino"
 display_name = "Hypholoma fasciculare - falso chiodino"
 description = "TOSSICO. A cespi sulle ceppaie come il chiodino, ma giallo zolfo, lamelle verdastre, niente anello e sapore amarissimo."
 weight = 0.02
+volume = 0.16
 scene_path = "res://assets/oggetti/falso_chiodino.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"tossico"])

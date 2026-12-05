@@ -8,5 +8,6 @@ id = &"piccone"
 display_name = "Piccone"
 description = "Un piccone da minatore. Sul manico qualcuno ha inciso delle tacche."
 weight = 2.5
+volume = 28.08
 scene_path = "res://assets/oggetti/piccone.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])
