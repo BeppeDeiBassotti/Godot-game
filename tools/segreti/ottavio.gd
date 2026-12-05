@@ -48,8 +48,4 @@ static func secrets() -> Array[Secret]:
 			S.witnessed(&"evita_l_appuntato", &"cambiare_strada", &"piazzetta", 15.0, "Quando vede l'appuntato, Ottavio cambia strada."),
 			S.testimony(&"ernesto@fuoco", &"ernesto", 30.0, "Ernesto: \"Ottavio ha già pagato. Più di quello che doveva.\""),
 		]),
-		# vecchie bozze (storia scartata): le nominano ancora gli argomenti dei dialoghi;
-		# vanno via quando gli argomenti vengono riscritti sulla storia approvata
-		S.draft(&"lampada", &"ottavio", "La lampada della miniera nascosta in stalla", "Ottavio nasconde qualcosa in stalla",
-			"Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla."),
 	]

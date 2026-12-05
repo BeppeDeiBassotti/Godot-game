@@ -32,7 +32,7 @@ const ABOUT := {
 	&"chiesa": "La messa è al mattino, e la domenica ci va tutto il paese. La sera suona la campana.",
 	&"negozio": "Pane, latte e il resto della spesa. La domenica è chiuso.",
 	&"municipio": "Ci sono l'ufficio del sindaco e la scuola. La mattina si lavora, lì dentro.",
-	&"miniera": "È chiusa dal '74. Sta in cima ai tornanti, e non c'è niente da vedere.",
+	&"miniera": "La miniera di talco, chiusa dall'ottantasei. Sta in cima ai tornanti, col cancello del Comune. Non c'è niente da vedere.",
 	&"bosco": "Castagni in basso, larici più su. Di giorno ci si va volentieri. Di notte no.",
 	&"cascina": "Ci sono la stalla e le bestie: mucche e capre.",
 	&"pascolo": "Ci stanno le bestie quando è giornata. Erba, vento e campanacci.",

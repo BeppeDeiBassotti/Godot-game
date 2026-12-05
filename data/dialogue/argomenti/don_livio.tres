@@ -1,72 +1,188 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_txrwb"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_q541r"]
 
-[sub_resource type="Resource" id="Resource_l_campana"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_n4vbh"]
+script = ExtResource("2_q541r")
 id = &"l_campana"
 question = "La campana suona davvero da sola?"
-about = &"campana"
-secret_id = &"senza_fede"
-sensitivity = 4.0
 answer_surface = "Il Signore ha i suoi modi."
-answer_half = "Io di notte non la tocco. Questo glielo posso giurare su quello che vuole."
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"campana_non_livio"])
-answer_truth = "Non è un miracolo. È il vento nel campanile rotto, o qualcuno che sale. Ma la gente ci crede, e credere aiuta."
+answer_half = "Io di notte non la tocco. Glielo giuro su... ehm, su quello che vuole."
+answer_truth = "Non lo so chi la suona, figliolo. Non lo so. E non sono sicuro di volerlo sapere. Timor Domini, cioè... timore e basta."
 min_rapport_truth = 55.0
-teaches_truth = Array[StringName]([&"campana_non_miracolo"])
+teaches_half = Array[StringName]([&"campana_non_livio"])
+teaches_truth = Array[StringName]([&"campana_nessuno_sa"])
+about = &"campana"
 
-[sub_resource type="Resource" id="Resource_l_fede"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_3tttb"]
+script = ExtResource("2_q541r")
 id = &"l_fede"
 question = "Lei ci crede, nei miracoli?"
 parent_id = &"l_campana"
-secret_id = &"senza_fede"
-sensitivity = 10.0
 answer_surface = "Certo. È il mio mestiere, crederci."
-answer_half = "Ci credevo. Adesso... ci provo, ogni mattina."
+answer_half = "Ehm. Diciamo che la messa la so a memoria. A memoria, figliolo, come le poesie a scuola. Il resto è... un'altra faccenda."
 min_rapport_half = 35.0
-answer_truth = "Da anni non credo più a niente. Ma qui hanno bisogno di qualcuno che dica messa, e io sono qui."
-min_rapport_truth = 65.0
-teaches_truth = Array[StringName]([&"livio_senza_fede"])
+answer_truth = "Non sono Livio. Sono Lino, il fratello. Gemelli. Lui nel novantotto è scappato in Argentina con una donna, e io ho messo la tonaca per non dare il dispiacere alla mamma. La messa l'ho imparata dai libri. Mea culpa, mea... cioè, la mia."
+min_rapport_truth = 85.0
+teaches_half = Array[StringName]([&"livio_messa_a_memoria"])
+teaches_truth = Array[StringName]([&"livio_e_lino"])
+secret_id = &"gemello"
+sensitivity = 8.0
 lie = "Ogni giorno di più, figliolo. Ogni giorno di più."
 lie_teaches = Array[StringName]([&"livio_dice_fede"])
 
-[sub_resource type="Resource" id="Resource_l_confessioni"]
-script = ExtResource("1_topic")
-id = &"l_confessioni"
-question = "La gente si confessa, qui?"
-answer_surface = "Poco. Ma quando lo fanno, pesa."
-answer_half = "C'è chi da cinquant'anni si porta dietro una frana sulla coscienza. Non le dico chi."
-min_rapport_half = 30.0
-teaches_half = Array[StringName]([&"qualcuno_colpa_74", &"incidente_74"])
-
-[sub_resource type="Resource" id="Resource_l_ernesto"]
-script = ExtResource("1_topic")
-id = &"l_ernesto"
-question = "Ernesto era in miniera nel '74?"
-requires_knowledge = Array[StringName]([&"incidente_74"])
-about = &"ernesto"
-answer_surface = "Ernesto c'era. C'erano tutti, allora."
-answer_half = "Guidava lui la squadra. Lo sanno i vecchi; gli altri hanno scelto di dimenticarlo."
+[sub_resource type="Resource" id="Resource_c0wet"]
+script = ExtResource("2_q541r")
+id = &"dove_hai_studiato"
+question = "Dove ha studiato, Don Livio?"
+answer_surface = "In seminario. A... ehm, a Novara. Sì. Novara."
+answer_half = "Del seminario ricordo poco. Le scale. Un cortile. Mio fratello... cioè, i miei compagni. Ma parliamo d'altro, figliolo, è passato tanto tempo."
 min_rapport_half = 25.0
-teaches_half = Array[StringName]([&"ernesto_caposquadra_voce"])
+teaches_half = Array[StringName]([&"livio_fratello"])
+secret_id = &"gemello"
+sensitivity = 6.0
 
-[sub_resource type="Resource" id="Resource_l_diario"]
-script = ExtResource("1_topic")
-id = &"l_diario"
-question = "Ho letto il suo diario."
-requires_knowledge = Array[StringName]([&"oggetto_diario_parroco"])
-secret_id = &"senza_fede"
-sensitivity = 25.0
-answer_truth = "...Allora sa. Non ci credo più, a niente. Ma la prego: lasci al paese la sua campana e i suoi miracoli. Sono tutto quello che hanno."
+[sub_resource type="Resource" id="Resource_4ihwe"]
+script = ExtResource("2_q541r")
+id = &"l_latino"
+question = "Il latino della messa, prima, era... strano."
+requires_any_clue = Array[StringName]([&"latino_sbagliato", &"foto_seminario@gemello"])
+answer_surface = "Il latino si dimentica, figliolo. Anche il Papa sbaglia le declinazioni. Credo."
+answer_half = "Ehm. Il latino l'ho imparato tardi. Da solo. Da un libro. Cioè, in seminario. Da un libro del seminario."
+min_rapport_half = 40.0
+secret_id = &"gemello"
+sensitivity = 12.0
+affection_delta = -1.0
+
+[sub_resource type="Resource" id="Resource_skclc"]
+script = ExtResource("2_q541r")
+id = &"l_buenos_aires"
+question = "Ho visto una lettera da Buenos Aires, firmata Livio."
+requires_any_clue = Array[StringName]([&"lettera_da_buenos_aires"])
+answer_surface = "È di un parente. Un cugino. In famiglia ci chiamiamo tutti Livio, è una tradizione. Una tradizione!"
+answer_half = "Mio fratello. Sta bene, mi scrive. Lui ha fatto altre scelte. Io ho fatto le sue. Cioè... non mi faccia dire altro, la prego."
+min_rapport_half = 50.0
+teaches_half = Array[StringName]([&"livio_fratello_argentina"])
+secret_id = &"gemello"
+sensitivity = 20.0
+affection_delta = -3.0
+
+[sub_resource type="Resource" id="Resource_kh563"]
+script = ExtResource("2_q541r")
+id = &"e_la_pina"
+question = "E la Pina, del negozio?"
+answer_surface = "Una brava donna. Brava. Mi tiene da parte il pane."
+answer_half = "La Pina... ehm. Ha degli occhi... cioè, ha un negozio molto ordinato. Molto. Di cosa parlavamo?"
+min_rapport_half = 25.0
+answer_truth = "Le scrivo delle lettere. Non le spedisco. Le tengo nel breviario, tra i salmi. Un prete non dovrebbe, lo so. Ma il cuore non ha letto il diritto canonico, figliolo."
+min_rapport_truth = 75.0
+teaches_half = Array[StringName]([&"livio_arrossisce_pina"])
+teaches_truth = Array[StringName]([&"livio_ama_pina"])
+secret_id = &"lettere_alla_pina"
+sensitivity = 5.0
+lie = "La Pina? Una parrocchiana come le altre. Prego per lei come prego per tutti. Né più né meno. Meno, anzi."
+lie_teaches = Array[StringName]([&"livio_dice_parrocchiana"])
+about = &"pina"
+
+[sub_resource type="Resource" id="Resource_e5gu5"]
+script = ExtResource("2_q541r")
+id = &"l_breviario"
+question = "Nel <<suo|tuo>> breviario ci sono delle lettere per la Pina."
+hidden_by_knowledge = Array[StringName]([&"livio_ama_pina"])
+requires_any_clue = Array[StringName]([&"lettere_nel_breviario"])
+answer_truth = "Sono preghiere. Preghiere con... ehm, con un destinatario preciso. Non gliele dica, per carità. È una donna sposata. Con quello della corriera. Che non c'è mai, ma è sposata."
 min_rapport_truth = -100.0
-teaches_truth = Array[StringName]([&"livio_senza_fede"])
-affection_delta = -4.0
+teaches_truth = Array[StringName]([&"livio_ama_pina"])
+secret_id = &"lettere_alla_pina"
+sensitivity = 15.0
+affection_delta = -2.0
 trust_delta = 3.0
 
+[sub_resource type="Resource" id="Resource_lsm0h"]
+script = ExtResource("2_q541r")
+id = &"l_offerte"
+question = "La busta delle offerte è sempre piena?"
+answer_surface = "Il Signore provvede, figliolo."
+answer_half = "Il paese è generoso. Molto. Più di quanto... ehm. Abbiamo rifatto il tetto e la corda della campana. Deo gratias. E a chi di dovere."
+min_rapport_half = 35.0
+teaches_half = Array[StringName]([&"livio_offerte_generose"])
+secret_id = &"miniera"
+sensitivity = 6.0
+about = &"chiesa"
+
+[sub_resource type="Resource" id="Resource_m101w"]
+script = ExtResource("2_q541r")
+id = &"l_franchi"
+question = "Nella busta delle offerte ci sono dei franchi svizzeri."
+requires_any_clue = Array[StringName]([&"franchi_nella_busta"])
+answer_surface = "Turisti! Svizzeri, di passaggio. Vengono per la campana. La campana è famosa, in Svizzera."
+answer_half = "Non tocchi quella busta, figliolo. La prego. Ci sono cose che tengono in piedi un paese, e nessuno deve chiedere da dove vengono. Nemmeno io me lo chiedo. Quasi mai."
+min_rapport_half = 50.0
+teaches_half = Array[StringName]([&"livio_franchi"])
+secret_id = &"miniera"
+sensitivity = 18.0
+affection_delta = -3.0
+
+[sub_resource type="Resource" id="Resource_s6cb0"]
+script = ExtResource("2_q541r")
+id = &"l_sacrestia"
+question = "L'altra notte in sacrestia c'era la luce accesa."
+requires_any_clue = Array[StringName]([&"visto_in_sacrestia"])
+answer_surface = "Pregavo. Si prega anche di notte. Anzi, di notte si prega meglio: Dio ha meno da fare."
+answer_half = "Pulivo delle... reliquie. Sassi del monte. Il Signore li ha messi lì, qualcuno dovrà pure tirarli fuori. Non mi chieda chi. Per carità di Dio, non me lo chieda."
+min_rapport_half = 60.0
+teaches_half = Array[StringName]([&"livio_pulisce_sassi"])
+secret_id = &"miniera"
+sensitivity = 20.0
+affection_delta = -2.0
+
+[sub_resource type="Resource" id="Resource_sktmm"]
+script = ExtResource("2_q541r")
+id = &"l_bill"
+question = "Perché aiuta quello della fermata?"
+answer_surface = "Le opere di misericordia, figliolo. Dar da mangiare agli affamati. È nel programma."
+answer_half = "Mette via le monetine per una bambina. Sua figlia, a Torino. Ogni settimana le manda un disegno, e io imbusto. Non lo dica a nessuno: è l'unica cosa che ha."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"bill_figlia"])
+secret_id = &"lattina"
+about = &"bill"
+
+[sub_resource type="Resource" id="Resource_7xu7m"]
+script = ExtResource("2_q541r")
+id = &"l_bill_famiglia"
+question = "E la famiglia di Bill?"
+parent_id = &"l_bill"
+answer_surface = "Tutti abbiamo un padre, figliolo. Anche quelli che dormono alla fermata."
+answer_half = "Il padre ce l'ha qui, a cento metri. Con la fascia. Non dica che gliel'ho detto io: ci provo, a rimetterli insieme. Ma il sindaco ha la testa più dura del campanile."
+min_rapport_half = 50.0
+teaches_half = Array[StringName]([&"bill_figlio_sindaco_voce"])
+secret_id = &"figlio_del_sindaco"
+sensitivity = 4.0
+about = &"bill"
+
+[sub_resource type="Resource" id="Resource_e0qpo"]
+script = ExtResource("2_q541r")
+id = &"l_ines"
+question = "L'Ines viene a confessarsi?"
+answer_surface = "Il segreto della confessione, figliolo. Sigillum. È sacro."
+answer_half = "Le dico solo che a Genova non ha fatto solo la sarta. E che certi sacramenti, cioè... certi sacramenti non si cancellano col trasloco. Non ho detto niente. Niente. Requiem."
+min_rapport_half = 50.0
+teaches_half = Array[StringName]([&"ines_genova_voce"])
+secret_id = &"gia_sposata"
+sensitivity = 3.0
+about = &"ines"
+
+[sub_resource type="Resource" id="Resource_l71dq"]
+script = ExtResource("2_q541r")
+id = &"l_carte"
+question = "Gioca a carte anche lei, il giovedì?"
+answer_surface = "Io guardo. Guardare non è peccato."
+answer_half = "Il dottore vince sempre. Sempre. E guarda le carte con una lentina, 'per la presbiopia'. Io non accuso nessuno, figliolo. Ma anche la Provvidenza ha i suoi limiti."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"ettore_vince_sempre"])
+secret_id = &"carte_segnate"
+
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_l_campana"), SubResource("Resource_l_fede"), SubResource("Resource_l_confessioni"), SubResource("Resource_l_ernesto"), SubResource("Resource_l_diario")])
+script = ExtResource("1_txrwb")
+topics = Array[ExtResource("2_q541r")]([SubResource("Resource_n4vbh"), SubResource("Resource_3tttb"), SubResource("Resource_c0wet"), SubResource("Resource_4ihwe"), SubResource("Resource_skclc"), SubResource("Resource_kh563"), SubResource("Resource_e5gu5"), SubResource("Resource_lsm0h"), SubResource("Resource_m101w"), SubResource("Resource_s6cb0"), SubResource("Resource_sktmm"), SubResource("Resource_7xu7m"), SubResource("Resource_e0qpo"), SubResource("Resource_l71dq")])

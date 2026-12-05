@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_lxvpq"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_hn8ft"]
 
-[sub_resource type="Resource" id="Resource_m_scuola"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_tw6mp"]
+script = ExtResource("2_hn8ft")
 id = &"m_scuola"
 question = "Che cosa studi?"
 answer_surface = "Le frazioni."
@@ -12,22 +12,68 @@ answer_half = "Mi piacciono i numeri che non finiscono. Tre, uno, quattro, uno, 
 min_rapport_half = 15.0
 affection_delta = 1.0
 
-[sub_resource type="Resource" id="Resource_m_bosco"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_nb8so"]
+script = ExtResource("2_hn8ft")
+id = &"una_frase_intera"
+question = "Ti piace scrivere?"
+answer_surface = "Mh."
+answer_half = "Le parole sono come i sassi del torrente: se le metti nell'ordine giusto, l'acqua ci passa sopra e fa una musica. ...Mh."
+min_rapport_half = 30.0
+answer_truth = "Ne scrivo una per ognuno. Anche per te. Non è finita."
+min_rapport_truth = 65.0
+refusal = "..."
+teaches_half = Array[StringName]([&"michele_frase_intera"])
+teaches_truth = Array[StringName]([&"michele_poesie"])
+secret_id = &"poesie"
+sensitivity = 3.0
+
+[sub_resource type="Resource" id="Resource_rod1r"]
+script = ExtResource("2_hn8ft")
+id = &"chi_e_nel_disegno"
+question = "Chi c'è nel disegno appeso in classe?"
+requires_any_clue = Array[StringName]([&"disegno_in_classe", &"disegno_di_michele"])
+answer_surface = "È inventato."
+answer_half = "Uno con la luce. Dentro la montagna. Di notte la montagna, ogni tanto, ha una luce."
+min_rapport_half = 35.0
+answer_truth = "Il papà. Con la lanterna. Entra nel monte. Io c'ero per conto mio. Non dirlo."
+min_rapport_truth = 70.0
+refusal = "..."
+teaches_half = Array[StringName]([&"luci_sentiero_miniera"])
+teaches_truth = Array[StringName]([&"michele_papa_nel_monte"])
+secret_id = &"disegno_miniera"
+sensitivity = 6.0
+
+[sub_resource type="Resource" id="Resource_55uuu"]
+script = ExtResource("2_hn8ft")
+id = &"m_gazza"
+question = "Hai un animale?"
+answer_surface = "Mh."
+answer_half = "Una gazza. Non è mia. Io sono suo. Porta le cose che brillano."
+min_rapport_half = 30.0
+answer_truth = "Sotto il ponte c'è una latta. Gli occhiali del dottore, il ditale della mamma, una chiave. Li ha presi lei. Puoi riportarli. Lei non si offende."
+min_rapport_truth = 60.0
+refusal = "..."
+teaches_half = Array[StringName]([&"michele_gazza"])
+teaches_truth = Array[StringName]([&"michele_latta_ponte"])
+secret_id = &"gazza"
+sensitivity = 3.0
+
+[sub_resource type="Resource" id="Resource_2pwgv"]
+script = ExtResource("2_hn8ft")
 id = &"m_bosco"
 question = "Vai mai nel bosco?"
-about = &"bosco"
 answer_surface = "Mh."
 answer_half = "Di giorno ci sono i funghi. Di notte ci sono altre cose."
 min_rapport_half = 25.0
-teaches_half = Array[StringName]([&"michele_bosco_notte"])
 answer_truth = "Conto i passi. Da casa al larice storto sono milleduecentoquattordici. Ogni notte uguale. Se un giorno sono di più, vuol dire che è cambiato qualcosa."
 min_rapport_truth = 60.0
-teaches_truth = Array[StringName]([&"michele_conta_passi"])
 refusal = "..."
+teaches_half = Array[StringName]([&"michele_bosco_notte"])
+teaches_truth = Array[StringName]([&"michele_conta_passi"])
+about = &"bosco"
 
-[sub_resource type="Resource" id="Resource_m_bosco_perche"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_1kssl"]
+script = ExtResource("2_hn8ft")
 id = &"m_bosco_perche"
 question = "Perché ci vai, di notte?"
 parent_id = &"m_bosco"
@@ -37,25 +83,35 @@ answer_half = "Perché di giorno non c'è."
 min_rapport_half = 40.0
 refusal = "..."
 
-[sub_resource type="Resource" id="Resource_m_papa"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_6ehsn"]
+script = ExtResource("2_hn8ft")
 id = &"m_papa"
 question = "Vai d'accordo col papà?"
-about = &"ernesto"
 answer_surface = "Mh. Sì."
 answer_half = "Il papà di notte va verso la miniera. Io vado dall'altra parte."
-min_rapport_half = 20.0
 teaches_half = Array[StringName]([&"ernesto_visto_notte"])
+about = &"ernesto"
 
-[sub_resource type="Resource" id="Resource_m_animali"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_agchb"]
+script = ExtResource("2_hn8ft")
+id = &"m_statua"
+question = "Cos'è successo alla statua della chiesa?"
+answer_surface = "Mh."
+answer_half = "Non sono stato io. Ma va bene così."
+min_rapport_half = 40.0
+refusal = "..."
+teaches_half = Array[StringName]([&"michele_non_statua"])
+secret_id = &"statua_rotta"
+about = &"chiesa"
+
+[sub_resource type="Resource" id="Resource_kwtdp"]
+script = ExtResource("2_hn8ft")
 id = &"m_animali"
 question = "Ti piacciono gli animali?"
 answer_surface = "La capra di Ottavio mi guarda. Le altre capre no."
 answer_half = "Ginevra sa dove vado. Non lo dice a nessuno."
-min_rapport_half = 20.0
 affection_delta = 1.0
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_m_scuola"), SubResource("Resource_m_bosco"), SubResource("Resource_m_bosco_perche"), SubResource("Resource_m_papa"), SubResource("Resource_m_animali")])
+script = ExtResource("1_lxvpq")
+topics = Array[ExtResource("2_hn8ft")]([SubResource("Resource_tw6mp"), SubResource("Resource_nb8so"), SubResource("Resource_rod1r"), SubResource("Resource_55uuu"), SubResource("Resource_2pwgv"), SubResource("Resource_1kssl"), SubResource("Resource_6ehsn"), SubResource("Resource_agchb"), SubResource("Resource_kwtdp")])

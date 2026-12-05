@@ -278,41 +278,7 @@ cover = "Ho lasciato gli occhiali a casa."
 aftermath = Array[StringName]([&"vergogna"])
 clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_ip78m"), SubResource("Resource_qgqxc"), SubResource("Resource_husou"), SubResource("Resource_ma3x6")])
 
-[sub_resource type="Resource" id="Resource_fpkm7"]
-script = ExtResource("3_qlor4")
-id = &"fiori_ingresso_miniera"
-secret_id = &"miniera_1974"
-kind = 1
-ref = &"fiori_ingresso_miniera"
-place = &"miniera"
-strength = 35.0
-note = "Fiori freschi all'ingresso della miniera."
-
-[sub_resource type="Resource" id="Resource_qlh4e"]
-script = ExtResource("3_qlor4")
-id = &"lettera_ines@miniera_1974"
-secret_id = &"miniera_1974"
-ref = &"lettera_ines"
-strength = 35.0
-
-[sub_resource type="Resource" id="Resource_g2ay0"]
-script = ExtResource("3_qlor4")
-id = &"foto_squadra_1974@miniera_1974"
-secret_id = &"miniera_1974"
-ref = &"foto_squadra_1974"
-strength = 35.0
-
-[sub_resource type="Resource" id="Resource_tgc8h"]
-script = ExtResource("2_3l7eg")
-id = &"miniera_1974"
-owner_id = &"ernesto"
-title = "Ernesto e l'incidente del '74"
-vague_title = "Ernesto non parla della miniera"
-description = "Era il caposquadra il giorno dell'incidente in miniera e ha coperto la verità. Di notte porta qualcosa all'ingresso della miniera."
-clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_fpkm7"), SubResource("Resource_qlh4e"), SubResource("Resource_g2ay0")])
-draft = true
-
 [resource]
 script = ExtResource("1_r0ldd")
 owner_id = &"ernesto"
-secrets = Array[ExtResource("2_3l7eg")]([SubResource("Resource_wv6t5"), SubResource("Resource_osdxf"), SubResource("Resource_err6d"), SubResource("Resource_tgc8h")])
+secrets = Array[ExtResource("2_3l7eg")]([SubResource("Resource_wv6t5"), SubResource("Resource_osdxf"), SubResource("Resource_err6d")])

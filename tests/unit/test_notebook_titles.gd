@@ -33,13 +33,13 @@ func test_titles_are_used_and_read_well() -> void:
 
 func test_lie_page_names_the_liar_with_a_title() -> void:
 	var k := PlayerKnowledge.new()
-	k.learn(&"ernesto_dice_di_riposo", &"ernesto", 10.0)
-	k.learn(&"ernesto_caposquadra_voce", &"rosa", 12.0)
+	k.learn(&"ernesto_dice_biella", &"ernesto", 10.0)
+	k.learn(&"grappa_di_ernesto_voce", &"toni", 12.0)
 	var books := {&"ernesto": load("res://data/dialogue/argomenti/ernesto.tres") as TopicBook}
-	var rows := Notebook.contradictions(k, books, {&"ernesto": "Ernesto", &"rosa": "Rosa"}, NotebookTitles.TITLES)
+	var rows := Notebook.contradictions(k, books, {&"ernesto": "Ernesto", &"toni": "Tóni"}, NotebookTitles.TITLES)
 	assert_false(rows.is_empty())
 	assert_eq(rows[0]["liar"], "Ernesto")
-	assert_eq(rows[0]["lie"], NotebookTitles.TITLES[&"ernesto_dice_di_riposo"])
+	assert_eq(rows[0]["lie"], NotebookTitles.TITLES[&"ernesto_dice_biella"])
 
 
 func test_when_reads_like_a_notebook() -> void:

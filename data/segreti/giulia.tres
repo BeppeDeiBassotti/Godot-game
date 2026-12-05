@@ -151,38 +151,7 @@ cover = "Avevo bisogno d'aria."
 aftermath = Array[StringName]([&"giustizia", &"vergogna"])
 clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_1kw4n"), SubResource("Resource_0snux"), SubResource("Resource_b8w2d"), SubResource("Resource_pii4s")])
 
-[sub_resource type="Resource" id="Resource_o61ob"]
-script = ExtResource("3_pfux8")
-id = &"taccuino_giulia@nonno_miniera"
-secret_id = &"nonno_miniera"
-ref = &"taccuino_giulia"
-strength = 35.0
-
-[sub_resource type="Resource" id="Resource_slckb"]
-script = ExtResource("3_pfux8")
-id = &"foto_nonno@nonno_miniera"
-secret_id = &"nonno_miniera"
-ref = &"foto_nonno"
-strength = 35.0
-
-[sub_resource type="Resource" id="Resource_qpldf"]
-script = ExtResource("3_pfux8")
-id = &"lettera_licenziamento@nonno_miniera"
-secret_id = &"nonno_miniera"
-ref = &"lettera_licenziamento"
-strength = 35.0
-
-[sub_resource type="Resource" id="Resource_dscpi"]
-script = ExtResource("2_4iqle")
-id = &"nonno_miniera"
-owner_id = &"giulia"
-title = "Giulia indaga sul nonno morto in miniera"
-vague_title = "Giulia fa troppe domande sulla miniera"
-description = "Suo nonno morì nell'incidente in miniera e lei sta indagando. Ha perso il lavoro a Milano e non lo dice."
-clues = Array[ExtResource("3_pfux8")]([SubResource("Resource_o61ob"), SubResource("Resource_slckb"), SubResource("Resource_qpldf")])
-draft = true
-
 [resource]
 script = ExtResource("1_b4hty")
 owner_id = &"giulia"
-secrets = Array[ExtResource("2_4iqle")]([SubResource("Resource_7w1pc"), SubResource("Resource_hds7l"), SubResource("Resource_a0ydf"), SubResource("Resource_dscpi")])
+secrets = Array[ExtResource("2_4iqle")]([SubResource("Resource_7w1pc"), SubResource("Resource_hds7l"), SubResource("Resource_a0ydf")])

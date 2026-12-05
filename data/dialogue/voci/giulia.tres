@@ -46,7 +46,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_jcmvi"]
 script = ExtResource("1_im0ct")
 situation = &"chiacchiera"
-text = "Qui dentro ho tutto: portatile, caffè, documenti del '74. Mi manca solo il wifi. E una vita sociale."
+text = "Qui dentro ho tutto: portatile, caffè, il quaderno del nonno. Mi manca solo il wifi. E una vita sociale."
 npc_id = &"giulia"
 role = &"casa"
 weight = 4.0
@@ -126,7 +126,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_2fkwe"]
 script = ExtResource("1_im0ct")
 situation = &"chiacchiera"
-text = "Mio nonno lavorava in miniera. Il '74, sai. Nessuno me ne parla. Tipo, nessuno."
+text = "Mio nonno lavorava in miniera, a Santa Barbara. Nessuno me ne parla. Tipo, nessuno."
 npc_id = &"giulia"
 weight = 4.0
 
@@ -154,7 +154,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_joaby"]
 script = ExtResource("1_im0ct")
 situation = &"chiacchiera"
-text = "A te lo dico: ho trovato dei documenti. Del '74. Non posso dire di più. Ancora."
+text = "A te lo dico: sto scrivendo una cosa. Su di noi. Non posso dire di più. Ancora."
 npc_id = &"giulia"
 min_affection = 30.0
 weight = 4.0
@@ -716,7 +716,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_va3s2"]
 script = ExtResource("1_im0ct")
 situation = &"opinione"
-text = "Il prete diventa bianco quando parlo del '74. Interessante, no?"
+text = "Il prete diventa bianco quando parlo della miniera. Interessante, no?"
 npc_id = &"giulia"
 about_id = &"don_livio"
 max_about_affection = 0.0

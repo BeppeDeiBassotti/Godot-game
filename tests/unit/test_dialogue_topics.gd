@@ -95,10 +95,10 @@ func test_answer_depth_follows_rapport() -> void:
 
 func test_followup_appears_only_after_parent() -> void:
 	var s := _start()
-	assert_false(_option_ids(s).has(&"e_74"), "il seguito non c'è prima della domanda")
+	assert_false(_option_ids(s).has(&"e_miniera_oggi"), "il seguito non c'è prima della domanda")
 	s.ask_topic(_topic(s, &"e_miniera"), ctx, ctx.rng)
 	assert_eq(s.view, DialogueSession.View.FOLLOWUP, "dopo la risposta, botta e risposta")
-	assert_true(_option_ids(s).has(&"e_74"), "compare il seguito")
+	assert_true(_option_ids(s).has(&"e_miniera_oggi"), "compare il seguito")
 
 
 func test_repeating_gets_already_told_then_anger() -> void:
@@ -126,54 +126,61 @@ func test_topic_disappears_when_everything_is_said() -> void:
 
 func test_refusal_when_no_level_reached() -> void:
 	var s := _start()
-	var t := _topic(s, &"e_settimo")
-	mind.topic_state(&"e_miniera")["level"] = 1
-	mind.topic_state(&"e_74")["level"] = 1
+	var t := _topic(s, &"e_michele_notte")
+	mind.topic_state(&"e_michele")["level"] = 1
 	_set_rapport(0.0)
 	var text := s.ask_topic(t, ctx, ctx.rng)
-	assert_eq(text, LineGrammar.register(t.refusal, false), "a uno sconosciuto non dice chi mancava")
-	assert_eq(mind.topic_state(&"e_settimo")["level"], 0)
+	assert_eq(text, LineGrammar.register(t.refusal, false), "a uno sconosciuto delle notti del figlio non dice niente")
+	assert_eq(mind.topic_state(&"e_michele_notte")["level"], 0)
 
 
 func test_knowledge_unlocks_topics_across_npcs() -> void:
 	var s := _start()
-	assert_false(_option_ids(s).has(&"e_nonno_giulia"), "senza sapere niente non si può chiedere")
-	# Giulia racconta del nonno...
-	_use(&"giulia")
+	assert_false(_option_ids(s).has(&"e_notte"), "senza sapere niente non si può chiedere")
+	# Rosa racconta che Ernesto esce di notte...
+	_use(&"rosa")
 	var k := PlayerKnowledge.new()
 	know = k
 	_set_rapport(20.0)
-	var sg := _start()
-	sg.ask_topic(_topic(sg, &"g_miniera"), ctx, ctx.rng)
-	assert_true(k.knows(&"giulia_nonno_miniera"), "imparato da Giulia")
+	var sr := _start()
+	sr.ask_topic(_topic(sr, &"r_paese"), ctx, ctx.rng)
+	assert_true(k.knows(&"ernesto_visto_notte"), "imparato da Rosa")
 	# ...e con Ernesto compare la domanda nuova.
 	_use(&"ernesto")
 	know = k
 	var se := _start()
 	se.view = DialogueSession.View.ROOT
-	assert_true(_option_ids(se).has(&"e_nonno_giulia"), "sbloccato con Ernesto")
+	assert_true(_option_ids(se).has(&"e_notte"), "sbloccato con Ernesto")
 
 
 func test_found_item_unlocks_topic() -> void:
-	know.found_item(&"foto_squadra_1974", 10.0)
-	var s := _start()
-	assert_true(_option_ids(s).has(&"e_foto"), "la foto trovata apre un argomento")
+	_use(&"rosa")
+	assert_false(_option_ids(_start()).has(&"r_vendere"))
+	know.found_item(&"offerta_societa", 10.0)
+	assert_true(_option_ids(_start()).has(&"r_vendere"), "le carte trovate aprono un argomento")
+
+
+func test_found_clue_unlocks_topic() -> void:
+	assert_false(_option_ids(_start()).has(&"e_grappa"), "senza indizi della grappa la domanda non c'è")
+	know.find_clue(&"alambicco", 10.0, SecretRules.HOW_SEEN)
+	assert_true(_option_ids(_start()).has(&"e_grappa"), "l'alambicco visto in cantina apre la domanda")
 
 
 func test_truth_exposes_secret_and_teaches() -> void:
 	var s := _start()
 	mind.personality.morality = 100.0  # non mente
-	var sec := mind.secret(&"miniera_1974")
+	var sec := mind.secret(&"non_sa_leggere")
 	assert_eq(SecretRules.level(know, sec), SecretRules.Level.NONE)
 	_set_rapport(100.0, 100.0)
 	for i in 5:
-		s.ask_topic(_topic(s, &"e_miniera"), ctx, ctx.rng)
-		if mind.topic_state(&"e_miniera")["level"] == 3:
+		s.ask_topic(_topic(s, &"leggimi_la_bacheca"), ctx, ctx.rng)
+		if mind.topic_state(&"leggimi_la_bacheca")["level"] == 3:
 			break
-	var st := mind.topic_state(&"e_miniera")
+	var st := mind.topic_state(&"leggimi_la_bacheca")
 	assert_eq(st["level"], 3, "con piena fiducia arriva alla verità")
+	assert_true(know.has_clue(&"leggimi_la_bacheca@non_sa_leggere"), "la mezza verità è l'indizio scritto per quell'argomento")
 	if not bool(st["lied"]):
-		assert_true(know.knows(&"ernesto_caposquadra"), "il giocatore lo sa")
+		assert_true(know.knows(&"ernesto_non_legge"), "il giocatore lo sa")
 		assert_eq(SecretRules.level(know, sec), SecretRules.Level.KNOWS, "gliel'ha detto lui: adesso lo sa")
 		assert_true(SecretRules.exposure(sec, {&"ernesto": mind}, SecretRules.level(know, sec)) > SecretRules.exposure(sec, {&"ernesto": mind}), "il segreto è più esposto")
 
@@ -186,13 +193,13 @@ func test_npc_can_lie_and_lie_is_consistent() -> void:
 		_use(&"ernesto")
 		mind.personality.morality = 0.0
 		var s := _start()
-		var t := _topic(s, &"e_miniera")
+		var t := _topic(s, &"leggimi_la_bacheca")
 		_set_rapport(100.0, 100.0)
 		ctx.rng.seed = seed_value
 		s.ask_topic(t, ctx, ctx.rng)
-		if bool(mind.topic_state(&"e_miniera")["lied"]):
+		if bool(mind.topic_state(&"leggimi_la_bacheca")["lied"]):
 			lied = true
-			assert_true(know.knows(&"ernesto_dice_di_riposo"), "il giocatore si porta a casa la bugia")
+			assert_true(know.knows(&"ernesto_dice_letto"), "il giocatore si porta a casa la bugia")
 			var again := s.ask_topic(t, ctx, ctx.rng)
 			assert_true(again.contains(t.lie), "ripete la stessa bugia: %s" % again)
 			break
@@ -200,13 +207,13 @@ func test_npc_can_lie_and_lie_is_consistent() -> void:
 
 
 func test_lie_can_be_confronted() -> void:
-	know.learn(&"ernesto_dice_di_riposo", &"ernesto", 1.0)
+	know.learn(&"ernesto_dice_biella", &"ernesto", 1.0)
 	var s := _start()
-	assert_false(_option_ids(s).has(&"e_bugia"), "senza la verità non si può smascherare")
-	know.learn(&"ernesto_caposquadra_voce", &"rosa", 2.0)
-	assert_true(_option_ids(s).has(&"e_bugia"), "con la verità da un altro sì")
-	s.ask_topic(_topic(s, &"e_bugia"), ctx, ctx.rng)
-	assert_true(know.knows(&"ernesto_caposquadra"), "ammette")
+	assert_false(_option_ids(s).has(&"e_biella"), "senza la verità non si può smascherare")
+	know.learn(&"grappa_di_ernesto_voce", &"toni", 2.0)
+	assert_true(_option_ids(s).has(&"e_biella"), "con la verità da un altro sì")
+	s.ask_topic(_topic(s, &"e_biella"), ctx, ctx.rng)
+	assert_true(know.knows(&"ernesto_fa_grappa"), "ammette")
 
 
 func test_questions_near_secret_raise_suspicion_and_are_remembered() -> void:
@@ -314,8 +321,9 @@ func test_false_rumor_reaching_subject_hurts_origin() -> void:
 
 
 func test_options_fit_number_keys() -> void:
-	know.found_item(&"foto_squadra_1974", 1.0)
-	know.learn(&"giulia_nonno_miniera", &"giulia", 1.0)
+	know.find_clue(&"alambicco", 1.0)
+	know.find_clue(&"scheggia_fluorite", 1.0)
+	know.learn(&"ernesto_dice_cantina", &"ernesto", 1.0)
 	know.learn(&"ernesto_visto_notte", &"rosa", 1.0)
 	var s := _start()
 	assert_true(s.options().size() <= 9, "al massimo 9 righe")
@@ -334,3 +342,41 @@ func test_first_question_near_secret_always_gets_an_answer() -> void:
 		ctx.rng.seed = seed_value
 		s.ask_topic(_topic(s, &"e_miniera"), ctx, ctx.rng)
 		assert_true(int(mind.topic_state(&"e_miniera")["level"]) >= 1, "la prima volta risponde almeno in superficie (seme %d)" % seed_value)
+
+
+func test_answer_about_someone_elses_secret_is_testimony() -> void:
+	# Rosa non è dentro la miniera: quello che ha visto (le cartoline da Lugano) è la sua testimonianza.
+	_use(&"rosa")
+	_set_rapport(40.0)
+	var s := _start()
+	assert_true(mind.secret(&"miniera") == null, "la miniera non è un segreto di Rosa")
+	s.ask_topic(_topic(s, &"r_sindaco"), ctx, ctx.rng)
+	assert_true(know.knows(&"aldo_cartoline_lugano"))
+	assert_true(know.has_clue(&"rosa@miniera"), "l'indizio scritto per Rosa")
+	assert_eq(mind.relationship_with(AgentState.PLAYER_ID).suspicion, 0.0, "senza sensibilità non si insospettisce")
+
+
+func test_every_told_clue_has_its_topic() -> void:
+	# Gli indizi "detto da lui" dei segreti (tools/segreti/) puntano a un argomento del
+	# padrone, sullo stesso segreto, con almeno una mezza verità che li faccia scattare.
+	for s: Secret in SecretCatalog.shared().all():
+		for c in s.clues:
+			if c.kind != Clue.Kind.TOLD:
+				continue
+			var book: TopicBook = load("res://data/dialogue/argomenti/%s.tres" % s.owner_id)
+			var t := book.find(c.ref)
+			assert_not_null(t, "%s: manca l'argomento %s di %s" % [c.id, c.ref, s.owner_id])
+			if t != null:
+				assert_eq(t.secret_id, s.id, "%s: l'argomento parla di un altro segreto" % c.id)
+				assert_true(t.answer_half != "" or t.answer_truth != "", "%s: niente mezza verità" % c.id)
+
+
+func test_topics_name_only_real_secrets_and_clues() -> void:
+	var cat := SecretCatalog.shared()
+	for npc: StringName in NPCS:
+		var book: TopicBook = load("res://data/dialogue/argomenti/%s.tres" % npc)
+		for t in book.topics:
+			if t.secret_id != &"":
+				assert_not_null(cat.find(t.secret_id), "%s: segreto %s inesistente" % [t.id, t.secret_id])
+			for c in t.requires_any_clue:
+				assert_true(cat.clues.has(c), "%s: indizio %s inesistente" % [t.id, c])

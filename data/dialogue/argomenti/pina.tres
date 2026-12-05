@@ -1,69 +1,161 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_e3iog"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_qt4c0"]
 
-[sub_resource type="Resource" id="Resource_p_negozio"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_gnk1b"]
+script = ExtResource("2_qt4c0")
 id = &"p_negozio"
 question = "Come va il negozio?"
-about = &"negozio"
-answer_surface = "Si vende! Pane, latte, salamino. E adesso anche la spesa che prima si faceva dalla Rosa."
+answer_surface = "Si vende! Pane, latte, salamino. E poi? Cos'altro? Un po' di tutto, quello che serve."
 answer_half = "Si vende, sì. Ma metà del paese compra a credito. Io segno tutto, eh. Tutto."
-min_rapport_half = 20.0
 teaches_half = Array[StringName]([&"pina_quaderno"])
 affection_delta = 1.0
+about = &"negozio"
 
-[sub_resource type="Resource" id="Resource_p_quaderno"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_sj0u2"]
+script = ExtResource("2_qt4c0")
 id = &"p_quaderno"
 question = "Che cosa <<segna|segni>>, sul quaderno?"
 parent_id = &"p_negozio"
 requires_knowledge = Array[StringName]([&"pina_quaderno"])
-secret_id = &"quaderno_debiti"
-sensitivity = 8.0
 answer_surface = "I conti. Cosa vuole che segni, le poesie?"
 answer_truth = "Chi mi deve dei soldi e quanto. Ernesto niente, lui paga. Don Livio le candele. E la Rosa... la Rosa mi deve più di quanto crede. Ma questo resta tra noi."
 min_rapport_truth = 45.0
 teaches_truth = Array[StringName]([&"pina_debiti", &"rosa_debito_pina"])
-lie = "Niente di che. Le ordinazioni della corriera. Farina, sale."
+secret_id = &"quaderno_debiti"
+sensitivity = 8.0
+lie = "Niente di che. Le ordinazioni della corriera. Farina, sale, due etti di pazienza."
 lie_teaches = Array[StringName]([&"pina_dice_ordini"])
 
-[sub_resource type="Resource" id="Resource_p_nino"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_kocsp"]
+script = ExtResource("2_qt4c0")
+id = &"quanto_ti_devo"
+question = "Quanto <<le|ti>> devo, in tutto?"
+answer_surface = "Vediamo, vediamo... niente, niente. Per adesso niente. Un etto di salamino?"
+answer_half = "Allora: due, più due, più il dieci per cento, fanno quattro e quaranta. Più il dieci. Cinque. Arrotondiamo a cinque e cinquanta."
+min_rapport_half = 25.0
+answer_truth = "Ho due quaderni. Uno vero e uno che faccio vedere, col dieci per cento in più. Le banche lo chiamano interesse, io lo chiamo stipendio. Non lo dica alla Rosa: lei mi deve più di tutti."
+min_rapport_truth = 70.0
+teaches_half = Array[StringName]([&"pina_conti_gonfi"])
+teaches_truth = Array[StringName]([&"pina_due_quaderni"])
+secret_id = &"quaderno_debiti"
+sensitivity = 6.0
+lie = "Sono gli interessi, li fanno tutti. Anche le banche. Soprattutto le banche."
+lie_teaches = Array[StringName]([&"pina_dice_interessi"])
+
+[sub_resource type="Resource" id="Resource_3hjj6"]
+script = ExtResource("2_qt4c0")
+id = &"p_affari"
+question = "Le cose vanno bene?"
+answer_surface = "Arriviamo a fine mese per miracolo. Per miracolo! Due etti di prosciutto?"
+answer_half = "Diciamo che non mi lamento. Non mi lamento. Ma uno che non sa cosa fare continua a fare quello che faceva. Non è vero?"
+min_rapport_half = 40.0
+answer_truth = "Ho vinto al Superenalotto. Quattrocentomila euro, due anni fa. La schedina è dietro il calendario. E io sono ancora qui a rincorrere i due euro di Tóni, perché cos'altro dovrei fare? Andare al mare da sola?"
+min_rapport_truth = 80.0
+teaches_half = Array[StringName]([&"pina_non_si_lamenta"])
+teaches_truth = Array[StringName]([&"pina_vincita"])
+secret_id = &"vincita"
+sensitivity = 4.0
+lie = "Arriviamo a fine mese per miracolo. Lo segno anche quello, sul quaderno: miracoli, zero."
+lie_teaches = Array[StringName]([&"pina_dice_fine_mese"])
+
+[sub_resource type="Resource" id="Resource_r36ke"]
+script = ExtResource("2_qt4c0")
+id = &"quando_torna_bruno"
+question = "Quando torna <<suo|tuo>> marito?"
+answer_surface = "La settimana prossima. È in giro con la corriera, Bruno. Sempre in giro."
+answer_half = "La settimana prossima. ...Lo dico da tre anni, eh? Me ne accorgo anch'io. E poi? Cos'altro le serve?"
+min_rapport_half = 35.0
+answer_truth = "Non torna. Se n'è andato tre anni fa, quando ha capito che Nino non era suo. La giacca l'ho lasciata sull'attaccapanni perché Nino la vede e chiede meno. Sto zitta io, sta zitto chi sa. Così si tira avanti."
+min_rapport_truth = 75.0
+teaches_half = Array[StringName]([&"bruno_tre_anni"])
+teaches_truth = Array[StringName]([&"bruno_andato"])
+secret_id = &"bruno_non_torna"
+sensitivity = 6.0
+lie = "La settimana prossima! Mi ha mandato una cartolina da Cuneo. L'ho persa, ma me l'ha mandata."
+lie_teaches = Array[StringName]([&"pina_dice_cartolina"])
+about = &"pina"
+
+[sub_resource type="Resource" id="Resource_1ju3h"]
+script = ExtResource("2_qt4c0")
 id = &"p_nino"
 question = "E Nino, com'è?"
-about = &"nino"
 answer_surface = "Una peste. Fa domande dalla mattina alla sera. Perché questo, perché quello."
 answer_half = "Mi chiede del papà. Io gli dico che è lontano. Lontano è una parola comoda."
 min_rapport_half = 30.0
 teaches_half = Array[StringName]([&"nino_senza_padre"])
 affection_delta = 1.0
+about = &"nino"
 
-[sub_resource type="Resource" id="Resource_p_padre"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_qmcan"]
+script = ExtResource("2_qt4c0")
 id = &"p_padre"
 question = "Chi è il padre di Nino?"
-about = &"nino"
 requires_knowledge = Array[StringName]([&"nino_senza_padre"])
 hidden_by_knowledge = Array[StringName]([&"gigi_padre_nino"])
-secret_id = &"quaderno_debiti"
-sensitivity = 14.0
 answer_surface = "Non sono affari <<suoi|tuoi>>. Ecco."
-answer_truth = "Uno che sta zitto, e io sto zitta con lui. Uno che gli porta le caramelle. Basta, ho detto anche troppo."
-min_rapport_truth = 60.0
-teaches_truth = Array[StringName]([&"gigi_caramelle_nino"])
+answer_half = "Uno che sta zitto, e io sto zitta con lui. Uno che gli porta le caramelle e mi lascia una busta ogni mese. Basta, ho detto anche troppo."
+min_rapport_half = 55.0
 refusal = "Di questo non si parla. Mai."
+teaches_half = Array[StringName]([&"gigi_caramelle_nino"])
+secret_id = &"padre_nino"
+sensitivity = 14.0
+about = &"nino"
 
-[sub_resource type="Resource" id="Resource_p_paese"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_jaqbp"]
+script = ExtResource("2_qt4c0")
 id = &"p_paese"
 question = "Che cosa compra la gente, qui?"
 answer_surface = "Ernesto il martedì, sempre il martedì. Don Livio pane, una mela e una candela. Ogni giorno una candela."
-answer_half = "Don Livio di candele ne compra troppe. In chiesa ne vedo accese due. Le altre dove vanno?"
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"livio_candele"])
+answer_half = "Don Livio una volta mi ha pagato con venti franchi svizzeri. 'Per sbaglio', ha detto. Un prete coi franchi svizzeri, quassù. Io non dico niente. Io conto."
+min_rapport_half = 30.0
+teaches_surface = Array[StringName]([&"livio_candele"])
+teaches_half = Array[StringName]([&"livio_franchi_pina"])
+secret_id = &"miniera"
+
+[sub_resource type="Resource" id="Resource_2im3e"]
+script = ExtResource("2_qt4c0")
+id = &"p_pacchi"
+question = "<<Ritira|Ritiri>> anche i pacchi, per il paese?"
+answer_surface = "Pacchi, buste, assegni. Passa tutto dal negozio. Io ritiro, segno e sto zitta."
+answer_half = "Il sindaco una volta ha ricevuto un diploma, per posta. Col sigillo. Da un ordine di San Qualcosa. Quarantanove euro, contrassegno. Non le ho detto niente."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"aldo_diploma_posta"])
+secret_id = &"cavaliere"
+
+[sub_resource type="Resource" id="Resource_d0a4j"]
+script = ExtResource("2_qt4c0")
+id = &"p_assegni"
+question = "E cos'altro arriva?"
+parent_id = &"p_pacchi"
+answer_surface = "Le riviste. Quella delle ricette, quella dei romanzi."
+answer_half = "All'Ines arrivano degli assegni intestati a una certa Cesira. Io li cambio e non chiedo. Chi sono io per chiedere?"
+min_rapport_half = 45.0
+teaches_half = Array[StringName]([&"cesira_assegni"])
+secret_id = &"nonna_cesira"
+
+[sub_resource type="Resource" id="Resource_qnljm"]
+script = ExtResource("2_qt4c0")
+id = &"p_notte"
+question = "Le consegne arrivano anche di notte?"
+parent_id = &"p_pacchi"
+answer_surface = "Di notte si dorme."
+answer_half = "La Rosa riceve degli scatoloni, di notte. Agnolotti, se proprio vuole saperlo. Bertoldi. Ma non gliel'ho detto io, e lei non l'ha sentito."
+min_rapport_half = 50.0
+teaches_half = Array[StringName]([&"agnolotti_bertoldi_voce"])
+secret_id = &"agnolotti"
+
+[sub_resource type="Resource" id="Resource_isa0l"]
+script = ExtResource("2_qt4c0")
+id = &"p_romanzi"
+question = "Che romanzi <<vende|vendi>>?"
+answer_surface = "Romanzi rosa. Vanno via come il pane, li compra mezza valle. Di nascosto."
+answer_half = "L'ultimo si chiama 'Il margaro selvaggio', di una certa Fiamma Dolomiti. Il margaro ha la barba, la capra e un brutto carattere. Non so a chi abbia pensato."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"fiamma_margaro"])
+secret_id = &"fiamma_dolomiti"
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_p_negozio"), SubResource("Resource_p_quaderno"), SubResource("Resource_p_nino"), SubResource("Resource_p_padre"), SubResource("Resource_p_paese")])
+script = ExtResource("1_e3iog")
+topics = Array[ExtResource("2_qt4c0")]([SubResource("Resource_gnk1b"), SubResource("Resource_sj0u2"), SubResource("Resource_kocsp"), SubResource("Resource_3hjj6"), SubResource("Resource_r36ke"), SubResource("Resource_1ju3h"), SubResource("Resource_qmcan"), SubResource("Resource_jaqbp"), SubResource("Resource_2im3e"), SubResource("Resource_d0a4j"), SubResource("Resource_qnljm"), SubResource("Resource_isa0l")])

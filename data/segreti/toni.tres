@@ -153,16 +153,7 @@ cover = "È scappata con un francese nel '79."
 aftermath = Array[StringName]([&"giustizia", &"nega_per_sempre"])
 clues = Array[ExtResource("3_wjph0")]([SubResource("Resource_qdj3w"), SubResource("Resource_1bp03"), SubResource("Resource_uj1he")])
 
-[sub_resource type="Resource" id="Resource_l7cbb"]
-script = ExtResource("2_am1ga")
-id = &"bosco_di_notte"
-owner_id = &"toni"
-title = "Tóni vede Michele nel bosco di notte"
-vague_title = "Tóni di notte vede qualcosa dalla baita"
-description = "Di notte, dalla baita, vede Michele che gira da solo per il bosco. Non l'ha mai detto a nessuno, nemmeno a Ernesto."
-draft = true
-
 [resource]
 script = ExtResource("1_lwsx8")
 owner_id = &"toni"
-secrets = Array[ExtResource("2_am1ga")]([SubResource("Resource_bts0g"), SubResource("Resource_vfla6"), SubResource("Resource_tfm6v"), SubResource("Resource_l7cbb")])
+secrets = Array[ExtResource("2_am1ga")]([SubResource("Resource_bts0g"), SubResource("Resource_vfla6"), SubResource("Resource_tfm6v")])

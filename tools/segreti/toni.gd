@@ -48,8 +48,4 @@ static func secrets() -> Array[Secret]:
 			S.witnessed(&"mai_sotto_il_larice", &"evitare_larice", &"alpeggio", 20.0, "Tóni fa il giro largo: sotto quel larice non si siede mai."),
 			S.told(&"tua_moglie_ti_scrive@larice", &"tua_moglie_ti_scrive", 20.0, "Dalla Francia, in quarant'anni, neanche una cartolina."),
 		]),
-		# vecchie bozze (storia scartata): le nominano ancora gli argomenti dei dialoghi;
-		# vanno via quando gli argomenti vengono riscritti sulla storia approvata
-		S.draft(&"bosco_di_notte", &"toni", "Tóni vede Michele nel bosco di notte", "Tóni di notte vede qualcosa dalla baita",
-			"Di notte, dalla baita, vede Michele che gira da solo per il bosco. Non l'ha mai detto a nessuno, nemmeno a Ernesto."),
 	]

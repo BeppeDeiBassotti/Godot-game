@@ -87,10 +87,10 @@ true_for = Array[StringName]([&"rosa"])
 [sub_resource type="Resource" id="Resource_voce4"]
 script = ExtResource("3_rumor")
 verb = &"hides"
-object = &"lampada"
+object = &"cristalli"
 text = "{persona} nasconde qualcosa della miniera in casa."
 emotional_weight = -30.0
-true_for = Array[StringName]([&"ottavio"])
+true_for = Array[StringName]([&"ernesto", &"don_livio"])
 
 [sub_resource type="Resource" id="Resource_voce5"]
 script = ExtResource("3_rumor")

@@ -653,7 +653,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pc82f"]
 script = ExtResource("1_3ymmx")
 situation = &"opinione"
-text = "La milanese mi chiede dei morti del '74. I morti non li visito."
+text = "La milanese mi chiede dei minatori di una volta. Io curo i vivi. Quasi tutti."
 npc_id = &"ettore"
 about_id = &"giulia"
 max_about_affection = 0.0
