@@ -35,7 +35,8 @@ const NIGHT_HORIZON := Color(0.14, 0.18, 0.27)
 const NIGHT_FOG := Color(0.20, 0.24, 0.34)
 const NIGHT_FOG_DENSITY := 0.010
 const NIGHT_AMBIENT := 0.25
-## Di notte l'ambiente resta blu: le sagome si leggono e le finestre gialle spiccano.
+## Di notte l'ambiente viene tutto dal cielo, come prima della luce nuova (all'utente
+## piaceva di più: più calda); questo colore conta solo nel crepuscolo.
 const NIGHT_AMBIENT_COLOR := Color(0.46, 0.56, 0.86)
 ## Quanta luce ambiente viene dal cielo (il resto è il colore "ambient_color"): tutta
 ## dal cielo azzurro tingeva di blu ogni ombra.
@@ -44,6 +45,10 @@ const SKY_AMBIENT_SHARE := 0.3
 ## di notte più alta, perché il tonemap AgX schiaccia gli scuri e i lampioni sparivano.
 const DAY_EXPOSURE := 0.92
 const NIGHT_EXPOSURE := 1.35
+## Saturazione: di notte più alta, così la luce gialla di finestre e lampioni resta calda
+## (AgX la sbiadisce).
+const DAY_SATURATION := 1.12
+const NIGHT_SATURATION := 1.4
 const DUSK_HORIZON := Color(0.86, 0.56, 0.40)
 ## La luna: luce fredda e debole (night_energy), sempre dall'alto.
 const MOON_COLOR := Color(0.62, 0.72, 1.0)
@@ -106,8 +111,9 @@ func _process(_delta: float) -> void:
 	_env.fog_density = lerpf(NIGHT_FOG_DENSITY, float(w["density"]), atm)
 	_env.ambient_light_energy = lerpf(NIGHT_AMBIENT, float(w["ambient"]), atm)
 	_env.ambient_light_color = NIGHT_AMBIENT_COLOR.lerp(w["ambient_color"], atm)
-	_env.ambient_light_sky_contribution = lerpf(0.8, SKY_AMBIENT_SHARE, atm)
+	_env.ambient_light_sky_contribution = lerpf(1.0, SKY_AMBIENT_SHARE, atm)
 	_env.tonemap_exposure = lerpf(NIGHT_EXPOSURE, DAY_EXPOSURE, atm)
+	_env.adjustment_saturation = lerpf(NIGHT_SATURATION, DAY_SATURATION, atm)
 	if _sky != null:
 		_sky.sky_top_color = NIGHT_TOP.lerp(w["top"], atm)
 		var hor: Color = NIGHT_HORIZON.lerp(w["horizon"], atm)

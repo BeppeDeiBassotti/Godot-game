@@ -42,7 +42,7 @@ Regola di design (utente, 30/11/2026): oltre alla porta, ogni casa abitata ha **
 
 ## 5. Luce, nebbia e cielo
 
-Valori oggi (dicembre 2026) in `world/test_scene.tscn` / `world/day_night.gd`: tonemap **AgX** con contrasto 1,06 e saturazione 1,12; esposizione 0,92 di giorno e 1,35 di notte (AgX schiaccia gli scuri, senza i lampioni sparirebbero); sole `day_energy` 1,35 per il meteo (sereno 1,2: colore caldo `(1.0, 0.88, 0.72)`); luce ambiente per il 30% dal cielo e per il resto da un colore grigio-freddo (`ambient_color` del meteo, sereno `(0.66, 0.68, 0.74)` a 0,38), di notte blu `(0.46, 0.56, 0.86)` e per l'80% dal cielo. Prima l'ambiente veniva tutto dal cielo azzurro e tingeva di blu pelle, intonaci e legno: il contrasto è **sole caldo contro ombre fredde ma tenui**. SSAO spento (GTX 1050 Ti). Foto prima/dopo con `tools/foto/foto_resa.gd`.
+Valori oggi (dicembre 2026) in `world/test_scene.tscn` / `world/day_night.gd`: tonemap **AgX** con contrasto 1,06 e saturazione 1,12; esposizione 0,92 di giorno e 1,35 di notte (AgX schiaccia gli scuri, senza i lampioni sparirebbero); sole `day_energy` 1,35 per il meteo (sereno 1,2: colore caldo `(1.0, 0.88, 0.72)`); luce ambiente per il 30% dal cielo e per il resto da un colore grigio-freddo (`ambient_color` del meteo, sereno `(0.66, 0.68, 0.74)` a 0,38), di notte tutta dal cielo (come prima: l'utente la preferisce più calda) con saturazione 1,4, così la luce gialla di finestre e lampioni resta calda. Prima l'ambiente veniva tutto dal cielo azzurro e tingeva di blu pelle, intonaci e legno: il contrasto è **sole caldo contro ombre fredde ma tenui**. SSAO spento (GTX 1050 Ti). Foto prima/dopo con `tools/foto/foto_resa.gd`.
 
 **Direzione (da applicare in una PR a parte, con le foto prima/dopo):**
 
