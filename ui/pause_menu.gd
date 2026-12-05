@@ -20,6 +20,7 @@ var _confirm: VBoxContainer
 var _confirm_label: Label
 var _confirm_action := Callable()
 var _fullscreen: Button
+var _lungo_button: Button
 var _load_button: Button
 var _hour_label: Label
 var _skip_note: Label
@@ -65,6 +66,7 @@ func _ready() -> void:
 	_button(_main, "Mouse e movimento", func() -> void: _open_settings(TAB_MOVEMENT))
 	_button(_main, "Comandi", func() -> void: _open_settings(TAB_KEYS))
 	_fullscreen = _button(_main, "", _toggle_fullscreen)
+	_lungo_button = _button(_main, "", _toggle_lungo)
 	_main.add_child(_gap(4))
 	_build_time_rows(_main)
 	_main.add_child(_gap(4))
@@ -101,6 +103,7 @@ func open() -> void:
 		return
 	_back()
 	_refresh_fullscreen()
+	_refresh_lungo()
 	_load_button.disabled = SaveSystem.latest_slot() == ""
 	_pick_hour = fposmod(floorf(GameClock.time.hour()) + 1.0, 24.0)  # di solito: l'ora dopo
 	_refresh_time()
@@ -224,6 +227,17 @@ func _toggle_fullscreen() -> void:
 func _refresh_fullscreen() -> void:
 	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	_fullscreen.text = "Finestra" if full else "Schermo intero"
+
+
+## Il Lungo, la creatura horror del bosco di notte: si spegne per chi non ama la paura.
+func _toggle_lungo() -> void:
+	WorldState.set_stalker_enabled(not WorldState.stalker_enabled)
+	_refresh_lungo()
+
+
+func _refresh_lungo() -> void:
+	_lungo_button.text = "Creatura horror: accesa" if WorldState.stalker_enabled else "Creatura horror: spenta"
+	_lungo_button.tooltip_text = "Il Lungo, che di notte ti segue nel bosco. Spento non compare mai e in paese non se ne parla."
 
 
 func _ask(question: String, action: Callable) -> void:

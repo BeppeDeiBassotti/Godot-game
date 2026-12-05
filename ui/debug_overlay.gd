@@ -87,8 +87,11 @@ func _full(lines: PackedStringArray) -> void:
 	if player != null:
 		_nature(lines, player)
 	var lungo := get_tree().get_first_node_in_group(&"lungo") as Stalker
-	lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
-		(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
+	if not WorldState.stalker_enabled:
+		lines.append("Il Lungo: spento (menu di pausa)")
+	else:
+		lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
+			(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
 	var bodies: Dictionary = {}  # npc_id -> Character

@@ -83,6 +83,13 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if player == null or cam == null:
 		return
+	if not WorldState.stalker_enabled:
+		# spento dal menu di pausa: non esce, niente inquietudine né voci
+		haunting = false
+		if phase != Phase.HIDDEN:
+			_vanish(false)
+		WorldState.stalker.dread = 0.0
+		return
 	_check_left -= delta
 	if _check_left <= 0.0:
 		_check_left = CHECK_EVERY
