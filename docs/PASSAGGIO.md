@@ -312,8 +312,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - La 1.0 **tra qualche settimana**. **Ritmo e crediti: chiederlo all'utente a ogni sessione** (medio = due o tre thread). **Versioni da provare: solo quando le chiede lui.**
 
 ### Domande ancora senza risposta (non bloccano)
-- La lista dei 45 segreti (da proporre e far approvare: primo lavoro della 0.8).
-- Don Livio può innamorarsi? (ha fede 35) Da chiedere insieme alla lista dei segreti.
+- La lista dei 45 segreti: **proposta** in `docs/storia/segreti.md` (05/12), in attesa dell'approvazione dell'utente; con lei le domande su Don Livio innamorato (L3) e su Ottavio portalettere (doppione con Tóni).
 - Armi viste solo in mano o anche nella barra rapida.
 - Gratis o a pagamento, e dove pubblicare.
 

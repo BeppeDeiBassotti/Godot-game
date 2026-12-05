@@ -1,0 +1,356 @@
+# La storia della miniera e i segreti degli abitanti (proposta per la 0.8)
+
+> **Stato: PROPOSTA, da approvare dall'utente.** Finché l'utente non l'approva (in blocco, con le modifiche che vuole), **non si scrivono dati di lore** (`docs/PIANO_1_0.md`, regola 5). Quando è approvata, questo file diventa la fonte unica della storia: la scheda 18 (meccanica di segreti e leve) e i dati della 0.8 partono da qui.
+
+Regole decise dall'utente il 05/12/2026 (`docs/PIANO_1_0.md`):
+
+- La miniera **si lavora ancora, di notte**: cristalli portati di contrabbando in Svizzera. Ci sono dentro **solo Don Livio, il sindaco Aldo ed Ernesto**.
+- I segreti delle persone e la miniera **si scoprono fino in fondo**. Le cose strane (**il Lungo, gli zombie, la campana, le notti di Michele**) **restano senza spiegazione**: nessun segreto le chiude.
+- Tre segreti per abitante, **di ogni tipo**: piccoli e umani, assurdi e comici, scuri. Non tutti collegati tra loro.
+- Con un segreto il giocatore può **ricattare, dirlo in giro, tenerlo per sé** (fiducia) **o denunciarlo** all'appuntato.
+
+Già decisi e tenuti: Gigi padre di Nino (la Pina lo sa, Rosa no), la cocaina dell'appuntato, la grappa di Ernesto, la canapa di Tóni, il comune cancellato di Aldo, il diploma di Ettore, la posta aperta da Rosa. La vecchia bozza dell'incidente del 1974 (Pietro Moretti, la lampada di Ottavio, Giulia nipote che indaga, Rosa che vende l'osteria) **è scartata**.
+
+Come leggere ogni segreto:
+- **Tono**: 🟢 piccolo e umano · 🟡 assurdo o comico · 🔴 scuro.
+- **Chi lo sa**: oltre al padrone. È da queste persone che il segreto può uscire (voci, origliare, "Chiedi di…").
+- **Indizi**: cosa trova il giocatore nel mondo o nel dialogo. Ogni segreto ne ha almeno due, su strade diverse.
+- **Leve**: cosa succede se il giocatore **ricatta**, lo **dice in giro**, lo **denuncia** (⚖️ = è un reato, l'appuntato apre un caso; altrimenti l'appuntato alza le spalle) o **tace** (fiducia).
+
+---
+
+## 1. La miniera di Santa Barbara
+
+### Cosa è successo
+
+- **1986.** La miniera di talco di Santa Barbara chiude: non rende più. All'ultimo turno **Ernesto**, caposquadra, in fondo alla galleria bassa apre una geode: **cristallo di rocca limpido e fluorite rosa**, roba da collezionisti. Non lo dice a nessuno. Col permesso di chiusura in tasca fa saltare l'imbocco di quel ramo con l'ultima carica, e aspetta.
+- **1998.** Arriva **Don Livio**. In confessione Ernesto gli racconta della vena. Il prete, che di un commerciante di minerali a Lugano aveva sentito parlare, vede un'occasione: il tetto della chiesa piove dentro, la diocesi non manda una lira. Cominciano in due. Ernesto riapre di notte un cunicolo laterale che scavalca la frana, il **cunicolo del vento**.
+- **2009.** **Aldo** diventa sindaco e scopre due cose: che Pianvecchio è stato cancellato dalle carte della provincia (vedi A2) e che di notte c'è una luce sul sentiero della miniera, che è terreno del Comune. Sale a vedere, li coglie sul fatto e invece di denunciarli **entra nel giro**: lui ha la chiave del cancello, la macchina del Comune e una scusa per andare in città.
+
+### Come funziona oggi
+
+- **Il martedì e il sabato notte**, dall'una alle quattro, Ernesto sale alla miniera con la lanterna e il martello. A casa la scusa è la **grappa**: "vado giù in cantina a farmene una". I cristalli grezzi stanno sotto la **botola sigillata** della sua cantina.
+- **Don Livio** li pulisce e li sceglie in **sacrestia**, di notte, avvolti nei teli dell'altare, e li tiene nel doppiofondo dell'armadio dei paramenti.
+- **Aldo**, il primo lunedì del mese, va "in Provincia" con la Panda del Comune: i cristalli viaggiano nelle scatole dell'archivio. Li vende al **signor Keller** di Lugano, che paga in **franchi svizzeri**.
+- **I soldi** si dividono in tre. La parte di Aldo **tiene in piedi il Comune** che non esiste più: lo stipendio della maestra, il riscaldamento della scuola, il suo. La parte di Don Livio va nel tetto, nella corda nuova della campana e nella busta delle offerte, che così è sempre piena. Quella di Ernesto è in una latta nel pollaio: "per l'Ines e il bambino, per quando non ci sono più".
+- **Il pericolo**: la vena si sta esaurendo, Ernesto ha 74 anni e le ginocchia che non reggono, il cunicolo è instabile. Aggancio per il regista: una notte il cunicolo cede con Ernesto dentro.
+- **Le cose strane restano strane**: anche i tre hanno paura della campana che suona da sola. Non sono loro, e non sanno chi è.
+
+### Chi ha visto qualcosa senza capire
+
+- **Tóni** vede la lanterna sul sentiero di notte e crede che sia il Lungo (vedi T2).
+- **Rosa** ha visto passare cartoline da Lugano indirizzate al sindaco (vedi R1).
+- **La Pina** una volta ha ricevuto da Don Livio una banconota da 20 franchi "per sbaglio".
+- **Michele** ha visto suo padre lassù e l'ha disegnato (vedi Mi3). Questo non spiega perché Michele giri di notte: lui c'era per conto suo.
+- **Giulia** ha il quaderno del nonno, minatore a Santa Barbara, che parla di "una vena che il caposquadra non ha messo a rapporto". Non sa cosa voglia dire.
+
+### Come si scopre (strade per il giocatore)
+
+1. **Seguire Ernesto** il martedì o il sabato notte fino al cunicolo.
+2. **La sacrestia di notte**: Don Livio con i teli dell'altare e i cristalli sul tavolo.
+3. **Le carte di Aldo**: il registro delle "trasferte in Provincia" ogni primo lunedì, una ricevuta di *Keller Mineralien, Lugano*, la chiave nuova del cancello della miniera.
+4. **Indizi sparsi**: franchi svizzeri nella busta delle offerte, polvere bianca sugli scarponi di Ernesto all'alba, una scheggia di fluorite rosa nella cantina, il disegno di Michele, il quaderno del nonno di Giulia, il racconto delle "luci del Lungo" di Tóni.
+
+### Leve
+
+- ⚖️ **Denuncia**: l'appuntato è felicissimo (è il caso che lo riporta a Napoli, vedi C2) e arresta i tre. Il paese perde il prete, il sindaco e il suo vecchio: il Comune resta senza soldi, la scuola chiude, Chiara se ne va, Ines resta sola con Michele. Metà paese ti ringrazia, metà non ti parla più.
+- **Ricatto**: una parte dei soldi ogni mese, oppure **entrare nel giro come quarto** (aiutare Ernesto nel cunicolo, portare le scatole). Più chiedi, più Aldo cerca un modo per liberarsi di te.
+- **Dirlo in giro**: scandalo. Il paese si divide tra chi è indignato e chi dice "hanno tenuto in piedi il paese". Il polso del regista va in tensione per giorni.
+- **Silenzio**: i tre si fidano di te. Ernesto, quando le ginocchia non reggono più, ti chiede di salire al posto suo.
+
+---
+
+## 2. I segreti degli abitanti
+
+### Ernesto Bonfanti
+
+**E1 · La vena** 🔴 — È lui che ha trovato la vena e la scava di notte (sezione 1).
+
+**E2 · La grappa** 🟢 — Distilla grappa con un alambicco in cantina e la vende sottobanco.
+- Chi lo sa: Tóni (la compra), Gigi (la versa all'osteria in bottiglie senza etichetta).
+- Indizi: l'alambicco dietro la botte, l'odore in cantina, le bottiglie senza etichetta all'osteria.
+- Leve: ricatto, grappa gratis e qualche favore · in giro, ridono tutti (metà paese la beve) · ⚖️ denuncia, multa e alambicco sequestrato · silenzio, ti offre il primo bicchiere.
+
+**E3 · Non sa leggere** 🟢 — Da sessant'anni fa finta. Legge per lui l'Ines, "perché ha gli occhiali rotti".
+- Chi lo sa: Ines.
+- Indizi: tiene il giornale al contrario; ti chiede di leggergli la bacheca delle ordinanze "che ha lasciato gli occhiali a casa"; il patentino firmato con una croce.
+- Leve: ricatto, ti dà quasi tutto per vergogna · in giro, umiliazione: per qualche giorno non va all'osteria · silenzio, fiducia enorme ("Tu sei uno a posto, neh").
+
+### Ines
+
+**I1 · L'amante che non c'è** 🟡 — Crede che Ernesto, il martedì e il sabato notte, vada da un'altra donna. Prova a seguirlo, ma si ferma sempre al ponte perché ha paura del buio.
+- Chi lo sa: Rosa (gliel'ha confidato).
+- Indizi: ti chiede "Hai visto mio marito con qualcuno?"; nella scatola del cucito una lista di nomi di donne, con le croci.
+- Leve: dirle una bugia (un'amante) scatena la gelosia in casa · dirle la verità la porta dentro la storia della miniera · in giro, il paese ride di lei · silenzio, si confida con te.
+
+**I2 · Già sposata** 🔴 — A ventidue anni ha sposato un uomo a Genova ed è scappata. Non ha mai divorziato: il matrimonio con Ernesto non vale.
+- Chi lo sa: nessuno. Don Livio lo sospetta dalla confessione.
+- Indizi: la lettera di un avvocato di Genova (passata per le mani di Rosa); una foto di nozze con un altro uomo nel doppiofondo della scatola del cucito.
+- Leve: ricatto forte · in giro, scandalo e la gelosia di Ernesto · ⚖️ denuncia, bigamia: caso aperto, multa salata · silenzio, ti è grata per sempre.
+
+**I3 · Nonna Cesira** 🟡 — La "Nonna Cesira" della rubrica di cucina sulla rivista che tutti leggono è lei, e vince premi con le ricette che copia da Rosa. Rosa odia Nonna Cesira.
+- Chi lo sa: la Pina (le passano per il negozio la rivista e gli assegni dei premi).
+- Indizi: la rivista con la rubrica, un assegno intestato a "Cesira", le buste con lo pseudonimo.
+- Leve: ricatto, i soldi dei premi · in giro, Rosa le dichiara guerra · silenzio, ti cucina qualcosa. (Vedi anche R3: le ricette di Rosa vengono da una scatola.)
+
+### Michele (11 anni)
+
+I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno spiega perché Michele vada nel bosco di notte.**
+
+**Mi1 · La gazza** 🟡 — Ha addomesticato una gazza che gli porta le cose luccicanti del paese: le cose sparite da anni (gli occhiali di riserva di Ettore, un ditale di Ines, una chiave di troppo) sono nel suo nascondiglio sotto il ponte.
+- Chi lo sa: Nino (l'ha seguito una volta).
+- Indizi: la gazza che ruba dal davanzale; la latta sotto il ponte.
+- Leve: riportare le cose ai padroni li fa contenti · in giro, ridono e la gazza diventa famosa; i genitori si vergognano · silenzio, Michele ti dice una delle sue frasi.
+
+**Mi2 · Le poesie** 🟡 — Parla benissimo. Scrive poesie perfette, una per ogni abitante, strane e precise. Il "Mh." è una scelta.
+- Chi lo sa: Chiara (ha trovato il quaderno nel banco e ne è scossa).
+- Indizi: il quaderno nel banco di scuola; Chiara che ne parla se ti stima.
+- Leve: leggere le poesie dà mezzi indizi sugli altri abitanti · in giro, il paese lo guarda in modo diverso · silenzio, Michele ti lascia leggerne una.
+
+**Mi3 · Il disegno** 🟢 — Ha visto suo padre di notte alla miniera, con la lanterna, e non l'ha detto a nessuno. L'ha solo disegnato.
+- Chi lo sa: nessuno; il disegno è appeso in classe e Chiara non ci ha fatto caso.
+- Indizi: il disegno "papà nella montagna con la luce".
+- Leve: è una strada verso la miniera (sezione 1).
+
+### Nino (9 anni)
+
+**N1 · Il papà carabiniere** 🟡 — Non sa chi è suo padre e ha deciso che è l'appuntato. Lo segue, gli fa il saluto, lo dice agli altri.
+- Chi lo sa: tutti lo vedono, nessuno capisce.
+- Indizi: il disegno "io e papà carabiniere"; Nino che marcia dietro Cuccurullo.
+- Leve: dirgli la verità (Gigi) lo scombussola e fa uscire G1 · in giro, l'appuntato è imbarazzato e la Pina furiosa.
+
+**N2 · La spia di Rosa** 🟢 — Rosa lo paga in caramelle per sapere cosa si dice in negozio. La mamma non lo sa.
+- Chi lo sa: Rosa.
+- Indizi: le carte delle caramelle dell'osteria; Nino alla finestra dell'osteria.
+- Leve: dirlo alla Pina la fa litigare con Rosa · Nino ti fa la spia anche a te per una caramella.
+
+**N3 · La statua** 🟢 — Ha rotto lui la mano della statua di Santa Barbara in chiesa, e la colpa se l'è presa Michele senza dire niente.
+- Chi lo sa: Michele.
+- Indizi: un dito di gesso nella scatola dei tesori di Nino; la mano incollata male.
+- Leve: dirlo alla Pina, Nino in castigo e Michele scagionato · silenzio, Nino ti adora.
+
+### Gigi
+
+**G1 · Il padre di Nino** 🔴 — È il padre di Nino. Rosa non lo sa.
+- Chi lo sa: la Pina.
+- Indizi: Gigi che regala caramelle e monetine a Nino; una busta di soldi alla Pina ogni mese; una foto di Gigi a nove anni identico a Nino; nel quaderno della Pina "G. — per N.".
+- Leve: ricatto forte · in giro, Rosa lo butta fuori di casa per giorni, la Pina non parla più con nessuno · silenzio, Gigi è in debito con te.
+
+**G2 · L'incasso** 🟢 — Il giovedì si gioca a carte l'incasso della settimana, e lo perde.
+- Chi lo sa: Ettore (vince lui, vedi Et3).
+- Indizi: la cassa che il venerdì non torna; i pagherò firmati "G." nel cassetto di Ettore.
+- Leve: dirlo a Rosa, lite all'osteria · ricatto, consumazioni gratis.
+
+**G3 · Il Grande Luigini** 🟡 — Un sabato al mese, quando dice di andare dal fratello malato, fa il prestigiatore ai matrimoni a Torino. Le barzellette brutte all'osteria le dice apposta.
+- Chi lo sa: nessuno.
+- Indizi: un cilindro e un mazzo truccato in soffitta; un volantino "Il Grande Luigini"; non ha nessun fratello.
+- Leve: in giro, tutti vogliono lo spettacolo (e Rosa scopre che il fratello non esiste) · silenzio, ti insegna un trucco.
+
+### Rosa Pedrazzini
+
+**R1 · La posta** 🟢 — La posta del paese passa dall'osteria, e lei la apre col vapore della moka prima di consegnarla. È così che sa tutto.
+- Chi lo sa: nessuno. Chiara sospetta.
+- Indizi: buste incollate due volte; la moka accesa senza caffè; lettere che arrivano in ritardo.
+- Leve: ⚖️ denuncia, violazione della corrispondenza · in giro, nessuno le lascia più la posta e lei perde la sua miniera di voci · ricatto, ti racconta quello che legge.
+
+**R2 · La malattia** 🔴 — È malata, grave, e non l'ha detto a Gigi. Fa i conti per vendere l'osteria e lasciarlo sistemato.
+- Chi lo sa: Ettore (segreto medico).
+- Indizi: la cartella nell'ambulatorio; le pastiglie nel cassetto; le "gite a Torino" il mercoledì.
+- Leve: ricattarla è una vigliaccata e il paese lo viene a sapere · in giro, il paese si stringe attorno a lei · silenzio, fiducia profonda.
+
+**R3 · Gli agnolotti** 🟡 — I famosi agnolotti della casa sono surgelati: li compra a scatoloni da un grossista, e la Pina glieli fa arrivare di notte.
+- Chi lo sa: la Pina.
+- Indizi: gli scatoloni "Agnolotti Bertoldi" in fondo alla dispensa; l'ordine nel quaderno della Pina.
+- Leve: in giro, l'osteria perde la faccia (e Nonna Cesira, I3, ha copiato ricette di una scatola) · ricatto, mangi gratis.
+
+### La Pina (Giuseppina Rinaldi)
+
+**P1 · Il quaderno doppio** 🟢 — Ha due quaderni dei debiti: quello vero e quello che mostra, dove aggiunge un dieci per cento inventato.
+- Chi lo sa: nessuno.
+- Indizi: i due quaderni sotto il banco con cifre diverse.
+- Leve: ⚖️ denuncia, truffa · in giro, tutti rivogliono i soldi e il negozio si svuota · ricatto, ti cancella i debiti.
+
+**P2 · Bruno non torna** 🔴 — Il marito Bruno, l'autista della corriera, se n'è andato tre anni fa, quando ha scoperto che Nino non era suo. Lei dice a tutti che "è sempre in giro con la corriera".
+- Chi lo sa: Gigi (lo sospetta).
+- Indizi: Bruno non si vede mai; la sua giacca da autista ancora sull'attaccapanni, piena di polvere; alla fermata nessun autista si chiama Bruno.
+- Leve: in giro, pietà e chiacchiere, e Nino comincia a fare domande · silenzio, si confida con te.
+- Nota: tiene aperto il design di Bruno (solo progettato, non aggiunto): se un giorno arriva, torna da qui.
+
+**P3 · La vincita** 🟡 — Due anni fa ha vinto quattrocentomila euro al Superenalotto. Continua a tenere il negozio e a rincorrere i debiti da due euro perché non sa cos'altro fare.
+- Chi lo sa: nessuno. Rosa sospetta dalle lettere della banca.
+- Indizi: la schedina incorniciata dietro il calendario; le lettere della banca.
+- Leve: ricatto, soldi veri · in giro, tutti le chiedono prestiti, e Bill viene a rubare.
+
+### Don Livio Ferrari
+
+**L1 · La sacrestia** 🔴 — Pulisce e nasconde i cristalli, e mette i soldi nella busta delle offerte (sezione 1).
+
+**L2 · Il gemello** 🟡 — Non è Don Livio: è **Lino**, il gemello. Il vero Livio nel 1998 è scappato in Argentina con una donna, e Lino ha preso il suo posto per non dare il dispiacere alla madre. Per questo non crede in Dio: non ci ha mai creduto, e la messa l'ha imparata dai libri.
+- Chi lo sa: nessuno.
+- Indizi: una lettera da Buenos Aires firmata "Livio"; il latino sbagliato; nelle foto del seminario Livio scrive con la sinistra, lui con la destra.
+- Leve: ⚖️ denuncia, sostituzione di persona · in giro, il paese non sa se ridere o piangere; le messe si svuotano · ricatto, fa tutto quello che vuoi · silenzio, ti racconta di sua madre.
+
+**L3 · Le lettere alla Pina** 🟢 — È innamorato della Pina. Le scrive lettere che non spedisce, nascoste nel breviario.
+- Chi lo sa: nessuno.
+- Indizi: le lettere nel breviario; arrossisce quando lei passa.
+- Leve: dirlo alla Pina (che si crede ancora sposata, P2) · in giro, scandaletto in canonica.
+- **Domanda per te**: Don Livio può innamorarsi? Se no, al posto di L3 metto un'altra cosa piccola.
+
+### Giulia Moretti
+
+**Gi1 · La promozione** 🟢 — Dice di essere stata promossa e di lavorare da qui. L'hanno licenziata.
+- Chi lo sa: nessuno.
+- Indizi: la lettera di licenziamento; il portatile sempre aperto sulla stessa pagina.
+- Leve: in giro, figuraccia · silenzio, si confida.
+
+**Gi2 · Il giallo** 🟡 — Scrive un romanzo giallo ambientato a Pianvecchio, con i nomi veri. L'assassino è Ernesto.
+- Chi lo sa: nessuno.
+- Indizi: i capitoli stampati nel cassetto; il file sul portatile.
+- Leve: in giro, tutti vogliono leggerlo e chi c'è dentro si offende (Ernesto per primo) · ricatto, ti mette nel libro come eroe.
+
+**Gi3 · Viale Monza** 🔴 — A Milano, una notte, ha investito un ciclista ed è scappata. Lui è ancora in coma. È per questo che è tornata.
+- Chi lo sa: nessuno.
+- Indizi: il ritaglio di giornale "Pirata della strada in viale Monza"; si spaventa quando vede una bicicletta; le lettere dell'avvocato.
+- Leve: ⚖️ denuncia, fatto grave: l'appuntato la arresta · ricatto fortissimo · in giro, il paese la evita · silenzio, ti racconta tutto e piange.
+
+### Ottavio Zanetti
+
+**O1 · La quarta Ginevra** 🟡 — Ginevra, la capra che "gli dice delle cose", è la quarta con quel nome. Ogni volta che una muore la sostituisce di nascosto con una uguale, per non perdere la voce.
+- Chi lo sa: nessuno; Tóni lo sospetta.
+- Indizi: quattro collari con quattro date in stalla; una vecchia foto con una Ginevra che ha le macchie al posto sbagliato.
+- Leve: in giro, il paese ride e Ottavio ci sta malissimo · silenzio, Ginevra "ti dice" una cosa vera.
+
+**O2 · I cippi** 🟢 — Ogni anno sposta di qualche metro i cippi di confine del pascolo, per rubare erba a Tóni.
+- Chi lo sa: nessuno.
+- Indizi: terra smossa attorno ai cippi; la vecchia mappa catastale in municipio.
+- Leve: dirlo a Tóni, guerra di pascolo · ⚖️ denuncia, multa · ricatto, formaggio e favori.
+
+**O3 · Il fuoco** 🔴 — A diciott'anni ha dato fuoco alla cascina di suo padre, che lo picchiava. Il padre è morto nell'incendio. Ha fatto otto anni di carcere. Ernesto è stato l'unico a non voltargli le spalle, ed è per questo che lo stima tanto.
+- Chi lo sa: Ernesto.
+- Indizi: un ritaglio di giornale nel baule di Ernesto; il foglio di scarcerazione nella stalla; evita l'appuntato.
+- Leve: ⚖️ denuncia, l'appuntato apre il fascicolo e lo richiude: ha già pagato · in giro, il paese ha paura di lui · ricatto forte · silenzio, fiducia piena.
+
+### Cav. Aldo Ferraris
+
+**A1 · Il giro** 🔴 — Porta i cristalli in Svizzera e li vende (sezione 1).
+
+**A2 · Il comune cancellato** 🟡 — Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore. Lui non l'ha mai detto: **le ordinanze non valgono niente**, e i soldi del Comune vengono dalla miniera.
+- Chi lo sa: nessuno.
+- Indizi: la lettera della provincia nel cassetto chiuso; il timbro del Comune fatto a mano; nessuna lettera ufficiale arriva da anni (Rosa lo ha notato).
+- Leve: in giro, multe e patentini non valgono più niente e l'appuntato non sa più cosa fare · ricatto, ti condona tutto · silenzio, ti fa "cittadino onorario".
+
+**A3 · Il Cavaliere** 🟢 — Il titolo di Cavaliere l'ha comprato per posta: quarantanove euro all'"Ordine di San Bernardo del Monferrato", che non esiste.
+- Chi lo sa: la Pina (ha ritirato il pacco).
+- Indizi: il diploma incorniciato con il sigillo storto; la ricevuta.
+- Leve: in giro, tutti lo chiamano "Cavaliere" ridendo · silenzio, piccolo favore.
+
+### Chiara Rovere
+
+**Ch1 · Il trasferimento** 🟢 — Ha chiesto il trasferimento in città. La risposta (accettata) è arrivata da settimane, ma Rosa l'ha tenuta nel cassetto, perché senza maestra la scuola chiude e l'osteria perde clienti.
+- Chi lo sa: Rosa.
+- Indizi: Chiara che chiede ogni giorno se c'è posta; la lettera nel cassetto dell'osteria.
+- Leve: consegnarle la lettera, Chiara se ne va (o resta, se ha legato con qualcuno) · in giro, lite tra Chiara e Rosa.
+
+**Ch2 · Fiamma Dolomiti** 🟡 — Scrive romanzi rosa piccanti con lo pseudonimo "Fiamma Dolomiti". L'eroe dell'ultimo, "Il margaro selvaggio", è chiaramente Tóni.
+- Chi lo sa: la Pina (li vende in negozio senza sapere chi li scrive).
+- Indizi: le bozze a casa; i libri nello scaffale del negozio; la dedica "a T.".
+- Leve: in giro, la maestra perde prestigio e Tóni non sa se offendersi o vantarsi · ricatto, ti scrive dentro un libro.
+
+**Ch3 · I soldi della scuola** 🔴 — Gioca d'azzardo sul telefono, di notte, in piazza dove c'è campo. Ha debiti con gente di Torino che le scrive lettere di minaccia, e prende dal fondo della scuola (cioè dai soldi della miniera che le passa Aldo).
+- Chi lo sa: nessuno.
+- Indizi: le lettere di minaccia; il registro del fondo che non torna; Chiara al telefono a notte fonda.
+- Leve: ⚖️ denuncia, appropriazione · dirlo ad Aldo, furioso ma non può denunciarla senza scoprirsi · ricatto forte · silenzio, ti chiede aiuto.
+
+### Dott. Ettore Benvenuti
+
+**Et1 · Il diploma** 🔴 — Non si è mai laureato: gli è mancato l'ultimo esame. Il diploma appeso in ambulatorio è di suo cugino, che si chiama come lui.
+- Chi lo sa: nessuno.
+- Indizi: la lettera del cugino ("quando mi ridai la laurea?"); il diploma con l'anno di nascita sbagliato.
+- Leve: ⚖️ denuncia, esercizio abusivo: chiuso l'ambulatorio, il paese senza medico · in giro, nessuno si fa più visitare · ricatto, cure gratis.
+
+**Et2 · La bara** 🟡 — Si è comprato la bara e la tiene nel ripostiglio dell'ambulatorio. Ogni tanto ci dorme dentro, "per abituarsi".
+- Chi lo sa: nessuno.
+- Indizi: la bara nel ripostiglio; la ricevuta delle pompe funebri.
+- Leve: in giro, il paese ride e i pazienti si spaventano · silenzio, ti dà una prognosi lunghissima.
+
+**Et3 · Le carte segnate** 🟢 — Al giovedì vince perché bara: il mazzo è segnato. È così che Gigi perde l'incasso (G2).
+- Chi lo sa: nessuno; Don Livio sospetta.
+- Indizi: il mazzo segnato nella borsa; la lente in tasca durante le carte.
+- Leve: dirlo a Gigi, rissa all'osteria e soldi da ridare · ricatto, soldi · ⚖️ denuncia, truffa (piccola).
+
+### Tóni Gallo
+
+**T1 · La canapaia** 🟢 — Coltiva molta più canapa di quella che fuma, e il resto lo dà a Bill da vendere.
+- Chi lo sa: Bill.
+- Indizi: la canapaia troppo grande per uno; le cime seccate in soffitta; la roba di Bill che ha lo stesso odore.
+- Leve: ⚖️ denuncia, spaccio: arresto · ricatto, canapa gratis · in giro, Bill e Tóni sotto gli occhi dell'appuntato.
+
+**T2 · La toma per il Lungo** 🟡 — Ogni sera lascia una fetta di toma al limite del bosco "per il Lungo", da quando ha visto delle luci sul sentiero della miniera. La mattina la toma non c'è più (vedi B3).
+- Chi lo sa: nessuno.
+- Indizi: la fetta di toma sul sasso al tramonto; Tóni che ti racconta "le luci del Lungo" se ti stima. È una strada verso la miniera.
+- Leve: in giro, il paese lo prende in giro · silenzio, ti porta con sé una sera.
+
+**T3 · Il larice** 🔴 — Tutti dicono che la moglie nel '79 è scappata con un francese. È morta cadendo dal dirupo durante una lite; lui l'ha seppellita sotto il larice dell'alpeggio e ha raccontato che era scappata.
+- Chi lo sa: nessuno.
+- Indizi: la fede nella terra sotto il larice (si trova scavando); Tóni che non si siede mai sotto quel larice; nessuna lettera dalla Francia, mai.
+- Leve: ⚖️ denuncia, l'appuntato scava e arresta · ricatto fortissimo · in giro, il paese lo evita · silenzio, ti racconta come si chiamava.
+
+### App. Salvatore Cuccurullo
+
+**C1 · I reperti** 🔴 — La cocaina dell'armadio dei reperti la sta finendo lui, una riga alla volta.
+- Chi lo sa: nessuno.
+- Indizi: il sacchetto dei reperti sempre più leggero; il registro corretto a penna; il naso che cola "per il freddo".
+- Leve: ⚖️ denuncia (al comando, per lettera), lo trasferiscono e il paese resta senza legge · ricatto, chiude un occhio su tutto · silenzio, ti considera un amico.
+
+**C2 · La punizione** 🟢 — L'hanno mandato quassù per punizione: a Napoli ha arrestato per sbaglio il nipote del questore. Alla madre scrive che è maresciallo e comanda una stazione grande.
+- Chi lo sa: nessuno; Rosa ha letto una lettera.
+- Indizi: le lettere a mammà; il foglio di trasferimento "per motivi disciplinari".
+- Leve: in giro, figuraccia e il paese non lo prende più sul serio · silenzio, ti racconta di Napoli.
+
+**C3 · Bergamo** 🟡 — Non è napoletano: è di Bergamo. L'accento l'ha imparato dai film, perché pensava che un carabiniere napoletano fosse più simpatico. "Mammà" al telefono risponde in bergamasco.
+- Chi lo sa: nessuno.
+- Indizi: origliare una telefonata con mammà; la carta d'identità (nato a Treviglio).
+- Leve: in giro, il paese ride per una settimana · silenzio, con te parla normale.
+
+### Bill
+
+**B1 · Il figlio del sindaco** 🔴 — Si chiama Guglielmo Ferraris: è il figlio di Aldo. Il padre l'ha cacciato di casa vent'anni fa, e ora fa finta di non conoscerlo. Bill è tornato in paese per fargli vergogna.
+- Chi lo sa: Aldo, Don Livio (è per questo che prova a salvarlo).
+- Indizi: la foto di un ragazzo nel cassetto di Aldo; la carta d'identità di Bill; da ubriaco chiama Aldo "papà".
+- Leve: in giro, l'autorità del sindaco crolla · ricatto, Aldo paga · silenzio, Bill ti chiama per nome invece di "capo".
+
+**B2 · La lattina** 🟢 — Ha una figlia di sei anni in affido a Torino. Mette da parte le monete in una lattina per il suo compleanno e le manda un disegno ogni settimana.
+- Chi lo sa: Don Livio.
+- Indizi: la lattina nascosta alla fermata; i disegni.
+- Leve: rubargli la lattina ha conseguenze pesanti sulla tua reputazione · silenzio, fiducia, e Don Livio ti chiede di aiutarlo.
+
+**B3 · La toma** 🟡 — È lui che ogni notte si mangia la toma che Tóni lascia per il Lungo (T2).
+- Chi lo sa: nessuno.
+- Indizi: briciole di toma alla fermata; Bill che sa di formaggio.
+- Leve: dirlo a Tóni, che si arrabbia o si sente sollevato · silenzio, Bill ti offre mezza fetta. Del Lungo, intanto, non si sa niente.
+
+---
+
+## 3. Fili che legano (pochi, apposta)
+
+- **La miniera**: Ernesto, Don Livio, Aldo; la vedono senza capire Tóni, Rosa, la Pina, Michele, Giulia; i soldi passano per Chiara (Ch3) e tengono in piedi il comune cancellato (A2).
+- **Nino**: Gigi padre (G1), la Pina lo sa, Bruno se n'è andato (P2), Nino crede che il padre sia l'appuntato (N1).
+- **La cucina**: Rosa compra gli agnolotti (R3), Ines copia le ricette di Rosa (I3).
+- **Le carte del giovedì**: Ettore bara (Et3), Gigi perde l'incasso (G2).
+- **La toma**: Tóni la lascia per il Lungo (T2), Bill la mangia (B3).
+- **Rosa e la posta**: legge tutto (R1), tiene la lettera di Chiara (Ch1), ha visto le cartoline da Lugano.
+- Tutto il resto è **slegato**.
+
+## 4. Doppioni tra abitanti (da decidere insieme alla lista)
+
+- **Ottavio e Tóni**: due pastori che parlano con una capra. È il doppione più forte. Proposta: Ottavio diventa il **portalettere** del paese (porta la posta dalla fermata all'osteria, dove Rosa la apre, R1), tiene le capre come passione e Ginevra resta. Tóni resta il margaro.
+- **Rosa e la Pina**: due che sanno tutto. Si distinguono così: Rosa **racconta**, la Pina **conta e tace** (tiene, non sparge).
+- **Ettore, Aldo e Cuccurullo**: tre parlate da gergo (latinorum, burocratese, verbale). Restano: sono diverse tra loro e i segreti le rendono persone diverse.
+- **Chiara e Giulia**: due trentenni istruite. I segreti le separano: la maestra con le sue doppie vite, Giulia in fuga da Milano.
+- **Ernesto e Tóni**: due vecchi burberi. Ernesto è orgoglio e lavoro; Tóni è proverbi, canapa e una colpa sotto un larice.
+
+## 5. Cosa viene dopo l'approvazione
+
+1. **Scheda 18** (Fable): meccanica di segreti e leve, cioè indizi, esposizione, ricatto, denuncia, percentuale di riuscita, voci che si deformano.
+2. **Dati della 0.8** (Opus + Fable): i segreti in `tools/build_npcs.gd` al posto delle bozze, gli argomenti in `data/dialogue/argomenti/`, gli oggetti-indizio nel mondo, la miniera di notte con il cunicolo.
+3. La vecchia bozza dell'incidente del 1974 sparisce da argomenti e taccuino.
