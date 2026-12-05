@@ -226,3 +226,107 @@ func test_distorted_survives_save() -> void:
 	var back := Memory.from_dict(JSON.parse_string(JSON.stringify(heard.to_dict())))
 	assert_true(back.distorted.has(RumorDistortion.CULPRIT))
 	assert_true(Memory.from_dict({}).distorted.is_empty(), "un salvataggio vecchio si carica")
+
+
+# --- Niente assurdità, e l'opzione per spegnerle ------------------------------------
+
+func _heard(verb: StringName, place: StringName) -> Memory:
+	var m := _theft()
+	m.verb = verb
+	m.place = place
+	return m.retold(&"aldo", 0.0, seeded_rng())
+
+
+func test_a_story_never_outgrows_its_grade() -> void:
+	var source := _theft()
+	var m := source
+	for i in 6:
+		var next := m.retold(StringName("uno_%d" % i), 1.0, seeded_rng(i))
+		RumorDistortion.cap_weight(next, m)
+		m = next
+	assert_almost(m.emotional_weight, -RumorDistortion.WEIGHT_CAP[Offense.Grade.THEFT], 0.01, "un furto resta un furto")
+	var chair := _theft()
+	chair.verb = &"moved_thing"
+	chair.emotional_weight = -10.0
+	m = chair
+	for i in 6:
+		var next := m.retold(StringName("uno_%d" % i), 1.0, seeded_rng(i))
+		RumorDistortion.cap_weight(next, m)
+		m = next
+	assert_true(absf(m.emotional_weight) <= 30.0, "una sedia spostata non diventa un fatto grave: %.1f" % m.emotional_weight)
+	# non la fa mai pesare meno di com'era arrivata
+	var heavy := _theft()
+	heavy.emotional_weight = -90.0
+	var told := heavy.retold(&"rosa", 1.0, seeded_rng())
+	RumorDistortion.cap_weight(told, heavy)
+	assert_almost(told.emotional_weight, -90.0, 0.01)
+
+
+func test_place_bound_and_violent_facts_never_move() -> void:
+	var rosa := _mind(&"rosa")
+	rosa.workplaces = {&"osteria": "ostessa"}
+	var fixed: Array[Memory] = [_heard(&"forced_lock", &"negozio"), _heard(&"climbed_window", &"negozio"),
+		_heard(&"killed", &"negozio"), _heard(&"hit", &"negozio"), _heard(&"stole_from", &"casa_ernesto")]
+	for source in fixed:
+		assert_false(RumorDistortion.can_move(source), "%s a %s resta dov'è" % [source.verb, source.place])
+		for i in 30:
+			var heard := source.retold(&"rosa", 1.0, seeded_rng(i))
+			RumorDistortion.detail(heard, source, rosa, _mind(StringName("uno_%d" % i)))
+			assert_eq(heard.place, source.place)
+	assert_true(RumorDistortion.can_move(_heard(&"stole_from", &"negozio")), "un furto in bottega sì")
+
+
+func _blamed(rules: RumorDistortion.Setup, verb: StringName = &"stole_from") -> int:
+	var n := 0
+	for i in 100:
+		var fact := _theft(&"gigi", StringName("derubato_%d" % i))
+		fact.verb = verb
+		if RumorDistortion.scapegoat(_rosa_covering(), _mind(&"aldo"), fact, rules) == &"bill":
+			n += 1
+	return n
+
+
+func test_the_lie_must_stand_up() -> void:
+	var rules := RumorDistortion.Setup.new()
+	assert_true(_blamed(rules) > 15, "di solito ogni tanto scarica su Bill")
+	rules.off_limits = [&"bill"] as Array[StringName]
+	assert_eq(_blamed(rules), 0, "mai un morto o un bambino")
+	rules.off_limits = []
+	rules.home_of = {&"bill": &"negozio"}
+	assert_eq(_blamed(rules), 0, "mai uno che lì ci abita")
+	rules.home_of = {&"bill": &"casa_x"}
+	for i in 100:
+		rules.home_of[StringName("derubato_%d" % i)] = &"casa_x"
+	assert_eq(_blamed(rules), 0, "mai uno che abita con il derubato")
+	rules.home_of = {}
+	for verb: StringName in RumorDistortion.NEVER_BLAMED:
+		assert_eq(_blamed(rules, verb), 0, "%s non si dà a un altro" % verb)
+
+
+func test_setup_keeps_children_and_the_dead_out() -> void:
+	var kid := _mind(&"nino")
+	kid.age = 9
+	var man := _mind(&"aldo")
+	man.age = 60
+	man.home_place = &"municipio"
+	var rules := RumorDistortion.setup({&"nino": kid, &"aldo": man}, [&"toni"] as Array[StringName])
+	assert_true(rules.off_limits.has(&"nino") and rules.off_limits.has(&"toni"))
+	assert_false(rules.off_limits.has(&"aldo"))
+	assert_eq(rules.home_of[&"aldo"], &"municipio")
+
+
+func test_switched_off_rumors_pass_unchanged() -> void:
+	var off := RumorDistortion.Setup.new()
+	off.enabled = false
+	assert_eq(_blamed(off), 0, "nessuno dà la colpa a un altro")
+	for i in 40:
+		var rosa := _mind(&"rosa")
+		rosa.personality.sociability = 100.0
+		rosa.personality.impulsivity = 100.0
+		rosa.workplaces = {&"osteria": "ostessa"}
+		rosa.memory.add(_heard(&"stole_from", &"negozio"))
+		var heard := RumorExchange.tell(rosa, _mind(StringName("uno_%d" % i)), seeded_rng(i), 0.0, [], off)
+		if heard != null:
+			assert_almost(heard.emotional_weight, -40.0, 0.01, "com'era")
+			assert_eq(heard.place, &"negozio")
+			assert_true(heard.distorted.is_empty())

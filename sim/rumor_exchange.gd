@@ -10,7 +10,10 @@ extends RefCounted
 ## quello, anche se non è in vena; il male di chi stima se lo tiene, oppure, se ha poca
 ## morale e uno che non sopporta, lo racconta dando la colpa a lui (RumorDistortion).
 ## `homes`: le case di tutti (RumorDistortion.homes_of), dove una voce non si sposta mai.
-static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float = 0.0, homes: Array[StringName] = []) -> Memory:
+## `rules`: RumorDistortion.setup(); con `rules.enabled` falso le voci passano come sono
+## (nessuno esagera, sbaglia posto o dà la colpa a un altro).
+static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float = 0.0, homes: Array[StringName] = [], rules: RumorDistortion.Setup = null) -> Memory:
+	var distort := rules == null or rules.enabled
 	var candidates: Array[Memory] = []
 	var purpose := SocialTalk.pick(speaker, listener)
 	if purpose != null:
@@ -31,15 +34,19 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 		var heard: Memory
 		if SocialTalk.protects(speaker, m):
 			# il male di un amico se lo tiene, o lo scarica su uno che non sopporta
-			var goat := RumorDistortion.scapegoat(speaker, listener, m)
+			var goat := RumorDistortion.scapegoat(speaker, listener, m, rules)
 			if goat == &"":
 				continue
 			heard = RumorDistortion.blame(m, speaker.npc_id, goat, rng)
 			if listener.memory.knows(heard.key()):
 				continue
 		else:
-			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker), rng)
-			RumorDistortion.detail(heard, m, speaker, listener, homes)
+			# spente: il tiro si fa lo stesso (probabilità zero), così il resto del paese
+			# non cambia accendendo o spegnendo l'opzione
+			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker) if distort else 0.0, rng)
+			if distort:
+				RumorDistortion.cap_weight(heard, m)
+				RumorDistortion.detail(heard, m, speaker, listener, homes)
 		# La fiducia nella fonte pesa sull'affidabilità percepita.
 		var trust := listener.trust_for(speaker.npc_id)
 		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
@@ -69,10 +76,10 @@ static func react_to_rumor_about_self(listener: NpcMind, heard: Memory) -> bool:
 
 
 ## Una chiacchierata: ognuno può raccontare qualcosa all'altro.
-static func exchange(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator, now: float = 0.0, homes: Array[StringName] = []) -> Array[Memory]:
+static func exchange(a: NpcMind, b: NpcMind, rng: RandomNumberGenerator, now: float = 0.0, homes: Array[StringName] = [], rules: RumorDistortion.Setup = null) -> Array[Memory]:
 	var told: Array[Memory] = []
 	for pair: Array in [[a, b], [b, a]]:
-		var m := tell(pair[0], pair[1], rng, now, homes)
+		var m := tell(pair[0], pair[1], rng, now, homes, rules)
 		if m != null:
 			told.append(m)
 	a.relationship_with(b.npc_id).adjust(1.0, 0.0)

@@ -42,6 +42,13 @@ func started() -> float:
 
 ## Copia del ricordo come la racconterebbe `by`, con deformazione casuale.
 ## `distortion` è la probabilità (0..1) che un dettaglio cambi.
+## Quanto pesa di più una voce esagerata, a ogni passaggio in cui scatta.
+const EXAGGERATED := 1.5
+## Chi l'ha appena raccontata ci ha messo del suo in questo passaggio (non si salva:
+## serve solo a RumorDistortion.detail subito dopo retold()).
+var just_distorted := false
+
+
 func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Memory:
 	var copy := Memory.new()
 	copy.id = id
@@ -61,8 +68,10 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 	copy.times_retold = times_retold + 1
 	copy.distorted = distorted.duplicate()
 	if rng.randf() < distortion:
-		# chi racconta esagera; posto e colpevole li cambia RumorDistortion
-		copy.emotional_weight = clampf(emotional_weight * 1.5, -100.0, 100.0)
+		# chi racconta esagera (fin dove, lo decide RumorDistortion.cap_weight); posto e
+		# colpevole li cambia RumorDistortion
+		copy.just_distorted = true
+		copy.emotional_weight = clampf(emotional_weight * EXAGGERATED, -100.0, 100.0)
 		if not copy.distorted.has(&"peso"):
 			copy.distorted.append(&"peso")
 	return copy

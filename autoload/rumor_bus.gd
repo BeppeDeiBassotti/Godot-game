@@ -10,6 +10,35 @@ signal rumor_spread(from_id: StringName, to_id: StringName, memory: Memory)
 ## Chatter.script). NpcVoice le dice una dopo l'altra; chi è vicino le sente.
 signal lines_spoken(lines: Array[Dictionary])
 
+## Le voci che si deformano (RumorDistortion) si possono spegnere dal menu di pausa:
+## spente, ognuno racconta le cose come le ha sapute. È una preferenza di chi gioca,
+## non della partita: sta in WorldState.GAME_SETTINGS_PATH (lo stesso file del Lungo),
+## non nel salvataggio.
+var distortion_enabled := true
+
+
+func _ready() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(WorldState.GAME_SETTINGS_PATH) == OK:
+		distortion_enabled = bool(cfg.get_value("gioco", "voci_deformate", true))
+
+
+## Accende o spegne le voci che si deformano e lo ricorda per le prossime partite.
+func set_distortion_enabled(on: bool) -> void:
+	distortion_enabled = on
+	var cfg := ConfigFile.new()
+	cfg.load(WorldState.GAME_SETTINGS_PATH)
+	cfg.set_value("gioco", "voci_deformate", on)
+	cfg.save(WorldState.GAME_SETTINGS_PATH)
+
+
+## Le regole per deformare senza assurdità: mai accusati morti e bambini (RumorDistortion.Setup).
+func distortion_setup() -> RumorDistortion.Setup:
+	var dead: Array[StringName] = []
+	for id: Variant in WorldState.deaths.dead:
+		dead.append(StringName(id))
+	return RumorDistortion.setup(WorldState.minds, dead, distortion_enabled)
+
 
 ## Registra un fatto visto da `witnesses` (id degli NPC).
 func report(fact: Memory, witnesses: Array[StringName]) -> void:
@@ -54,7 +83,7 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 	var told: Array[Memory] = []
 	var row := SocialIntentions.meet(a, b, GameClock.time.total_hours, said).has(Intention.TELL_OFF)
 	if not row:
-		told = RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours, RumorDistortion.homes_of(WorldState.minds))
+		told = RumorExchange.exchange(a, b, WorldState.rng, GameClock.time.total_hours, RumorDistortion.homes_of(WorldState.minds), distortion_setup())
 		# il forestiero è la novità del paese: come si chiama passa di bocca in bocca
 		told.append_array(PlayerNames.gossip(a, b, WorldState.rng, GameClock.time.total_hours))
 	# quello che si sono detti davvero diventa un copione che si legge e si origlia
