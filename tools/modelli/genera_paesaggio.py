@@ -380,31 +380,39 @@ def betulla(height: float, seed: int) -> Mesh:
 	for i in range(5):
 		y = height * (0.12 + i * 0.13)
 		m.obox((0.0, y, 0.0), (rng.uniform(-1, 1), 0, 1), (0, 1, 0), 0.12 * height / 10 + 0.06, 0.08, 0.3 * height / 10, "nero")
-	for i, (y0, r, h) in enumerate([(0.35, 0.17, 0.35), (0.55, 0.15, 0.3), (0.72, 0.1, 0.28)]):
-		off = (rng.uniform(-0.15, 0.15), 0, rng.uniform(-0.15, 0.15))
-		color = "betulla" if i != 1 else "larice"
-		m.frustum(off, r * height, r * height * 0.55, height * y0, height * (y0 + h), 7, color, rot=rng.uniform(0, 1))
-		m.frustum(off, r * height * 0.55, 0.0, height * (y0 + h), height * (y0 + h + 0.06), 7, color, rot=rng.uniform(0, 1))
+	for y, r, color in [(0.5, 0.17, "betulla"), (0.67, 0.15, "larice"), (0.82, 0.11, "betulla")]:
+		zolla(m, (rng.uniform(-0.2, 0.2), y * height, rng.uniform(-0.2, 0.2)), r * height, r * height * 1.25, ("pioppo_chiaro", color, "larice_scuro"), rng, 6)
 	return m
 
 
-def latifoglia(height: float, seed: int, trunk: str, colors: tuple[str, str], width: float, blobs: int, extra=None) -> Mesh:
-	"""Albero a chioma tonda: tronco con due rami e grumi di foglie a tronco di cono."""
+def zolla(m: Mesh, c: tuple, rx: float, ry: float, tones: tuple[str, str, str], rng: random.Random, sides: int = 6) -> None:
+	"""Un grumo di foglie: solido di rotazione schiacciato e un po' storto, chiaro in cima e
+	scuro sotto (tre toni: cima, fianco, sotto), così la chioma ha volume e non sembra una lanterna."""
+	top, side, bottom = tones
+	pick = by_normal(top, side, bottom)
+	k = rng.uniform(0.85, 1.15)
+	profile = [(0.0, -ry * 0.85), (rx * 0.92, -ry * 0.3), (rx * k, ry * 0.2), (rx * 0.5, ry * 0.75), (0.0, ry)]
+	m.lathe(profile, sides, pick, center=c, rot=rng.uniform(0, 1))
+
+
+def latifoglia(height: float, seed: int, trunk: str, tones: tuple[str, str, str, str], width: float, blobs: int, extra=None) -> Mesh:
+	"""Albero a chioma tonda: tronco robusto che si biforca dentro la chioma e grumi di foglie
+	sovrapposti, larghi e che scendono in basso. `tones` = (cima, fianco, fianco scuro, sotto)."""
 	rng = random.Random(seed)
 	m = Mesh()
-	m.frustum((0, 0, 0), 0.26 * height / 10, 0.16 * height / 10, 0.0, height * 0.5, 7, trunk)
+	t = height / 10
+	m.frustum((0, 0, 0), 0.36 * t, 0.2 * t, 0.0, height * 0.55, 7, trunk)
 	for sx in (-1, 1):
-		m.obox((sx * 0.5, height * 0.45, 0.0), (sx * 0.8, 1, 0), (0, 0, 1), 0.18, height * 0.25, 0.18, trunk)
+		m.obox((sx * 0.45 * t, height * 0.52, 0.0), (sx * 0.75, 1, 0), (0, 0, 1), 0.2 * t + 0.08, height * 0.2, 0.2 * t + 0.08, trunk)
 	for i in range(blobs):
 		a = math.tau * i / blobs + rng.uniform(-0.3, 0.3)
-		rr = width * rng.uniform(0.25, 0.45) if i else 0.0
+		rr = width * rng.uniform(0.3, 0.5) if i else 0.0
 		cx, cz = math.cos(a) * rr, math.sin(a) * rr
-		y0 = height * rng.uniform(0.42, 0.55) + (0.0 if i else height * 0.1)
-		r = width * rng.uniform(0.45, 0.6)
-		h = height * rng.uniform(0.3, 0.4)
-		color = colors[i % 2]
-		m.frustum((cx, 0, cz), r * 0.7, r, y0, y0 + h * 0.4, 7, color, rot=rng.uniform(0, 1))
-		m.frustum((cx, 0, cz), r, r * 0.45, y0 + h * 0.4, y0 + h, 7, color, rot=rng.uniform(0, 1))
+		cy = height * (rng.uniform(0.56, 0.7) if i else 0.74) - (0.0 if i else 0.0)
+		rx = width * rng.uniform(0.5, 0.65)
+		ry = rx * rng.uniform(0.7, 0.85)
+		side = tones[1] if i % 2 == 0 else tones[2]
+		zolla(m, (cx, cy, cz), rx, ry, (tones[0], side, tones[2]), rng)
 	if extra:
 		extra(m, rng, height, width)
 	return m
@@ -419,28 +427,27 @@ def _ricci(m: Mesh, rng: random.Random, height: float, width: float) -> None:
 
 
 def faggio(height: float, seed: int) -> Mesh:
-	return latifoglia(height, seed, "pietra", ("faggio", "faggio_scuro"), height * 0.3, 5)
+	return latifoglia(height, seed, "pietra", ("faggio_chiaro", "faggio", "faggio_scuro", "faggio_scuro"), height * 0.34, 4)
 
 
 def castagno(height: float, seed: int) -> Mesh:
-	return latifoglia(height, seed, "corteccia", ("castagno", "castagno_scuro"), height * 0.42, 6)
+	return latifoglia(height, seed, "corteccia", ("castagno_chiaro", "castagno", "castagno_scuro", "castagno_scuro"), height * 0.44, 5)
 
 
 def quercia(height: float, seed: int) -> Mesh:
 	"""Quercia (rovere): tronco grosso e chioma larga e bassa, foglie brune d'autunno."""
-	return latifoglia(height, seed, "corteccia", ("quercia", "quercia_scura"), height * 0.5, 7)
+	return latifoglia(height, seed, "corteccia", ("quercia_chiara", "quercia", "quercia_scura", "quercia_scura"), height * 0.52, 5)
 
 
 def pioppo(height: float, seed: int) -> Mesh:
-	"""Pioppo cipressino lungo il torrente: alto e stretto, giallo."""
+	"""Pioppo cipressino lungo il torrente: alto e stretto, giallo, a grumi sovrapposti."""
 	rng = random.Random(seed)
 	m = Mesh()
-	m.frustum((0, 0, 0), 0.2 * height / 10, 0.08 * height / 10, 0.0, height * 0.5, 6, "pietra")
+	m.frustum((0, 0, 0), 0.22 * height / 10, 0.1 * height / 10, 0.0, height * 0.45, 6, "pietra")
 	for i in range(4):
-		y0 = height * (0.15 + i * 0.18)
-		r = height * 0.09 * (1.0 - i * 0.15)
-		m.frustum((rng.uniform(-0.1, 0.1), 0, rng.uniform(-0.1, 0.1)), r * 0.6, r, y0, y0 + height * 0.12, 6, "pioppo" if i % 2 == 0 else "betulla")
-		m.frustum((0, 0, 0), r, r * 0.4, y0 + height * 0.12, y0 + height * 0.26, 6, "pioppo")
+		y = height * (0.34 + i * 0.17)
+		r = height * 0.115 * (1.0 - i * 0.12)
+		zolla(m, (rng.uniform(-0.12, 0.12), y, rng.uniform(-0.12, 0.12)), r, r * 1.5, ("pioppo_chiaro", "pioppo", "betulla"), rng, 6)
 	return m
 
 

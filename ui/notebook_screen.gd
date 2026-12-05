@@ -112,6 +112,9 @@ func _fill_rumors(page: VBoxContainer, rows: Array[Dictionary], now: float) -> i
 		if not by.is_empty():
 			meta.append("confermata da %s%s" % [", ".join(PackedStringArray(by)), " (l'ha vista)" if bool(r["seen"]) else ""])
 		meta.append("regge: %s" % Notebook.solid_word(float(r["solid"])))
+		var others: Array = r["others"]
+		if not others.is_empty():
+			meta.append("altri dicono che è stato %s" % " o ".join(PackedStringArray(others)))
 		_entry(page, String(r["text"]), " · ".join(meta), UiStyle.HIGHLIGHT if bool(r["yours"]) else UiStyle.TEXT)
 	return rows.size()
 

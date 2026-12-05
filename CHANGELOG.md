@@ -13,7 +13,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.
 - **Bianchina sparisce**: ogni tanto, di pomeriggio, la capra di Tóni non si trova più. Tóni lascia tutto e va a cercarla nel bosco, il paese ne parla ("Bianchina, la capra di Tóni, è sparita") e lui sospetta di chi stima poco. Dopo qualche ora torna da sola.
 
+### Segreti e voci (0.8)
+- **Le voci si deformano davvero** (S7 della scheda 18): chi racconta una cosa sentita dire può sbagliare il posto; chi vuole coprire un amico e ha poca morale dà la colpa a uno che non sopporta, e l'innocente se la prende con chi ha messo in giro la storia. Può toccare anche a te. Con "È vero che…?" chi c'era rimette a posto il luogo o ti dice chi è stato davvero, e il taccuino segna quando della stessa storia girano versioni diverse (PR #166).
+
 ### Modelli e asset
+- **Alberi a foglia larga con più volume**: faggio, castagno, quercia, betulla e pioppo non hanno più la chioma a "lanterne" staccate dal tronco. Ora sono grumi di foglie sovrapposti, chiari in cima e scuri sotto, con il tronco che si biforca dentro la chioma. Quattro toni nuovi in fondo alla palette (`faggio_chiaro`, `castagno_chiaro`, `quercia_chiara`, `pioppo_chiaro`). Foto prima/dopo con `tools/foto/alberi.tscn`.
 - **Gli abitanti si riconoscono dalla sagoma**: ognuno ha la sua pettinatura (capelli lunghi, crocchia, codino, calvo), il suo copricapo (coppola, kepi dell'appuntato, berretto di lana di Nino, cappello del margaro), e i suoi capi (tonaca di Don Livio, camice e occhiali del medico, fascia tricolore del sindaco, grembiuli, gonne, sciarpe, gilet). Sono pezzi in più sopra l'omino, appesi alle articolazioni: seguono tutte le animazioni. Si cambiano in `ASPETTI` di `tools/build_npcs.gd`. Foto prima/dopo con `tools/foto/abitanti.tscn`.
 
 ### Mondo
