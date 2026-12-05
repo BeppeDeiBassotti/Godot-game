@@ -97,6 +97,9 @@ var saving := WorldSave.new(self)
 var skipping := WorldSkip.new(self)
 ## Serrature di porte e contenitori (data/locks/*.tres + stato vivo).
 var locks := LockRegistry.new()
+## I segreti (scheda 18): patti e conseguenze già scattate; i modelli stanno in
+## SecretCatalog, chi sa cosa nelle menti e in player_knowledge.clues.
+var secrets := SecretBook.new()
 ## La legge (scheda 15): chi l'appuntato insegue, chi ha già pagato, chi è in cella.
 var law := LawBook.new()
 ## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
@@ -811,10 +814,19 @@ func strongest_awareness_of(target_id: StringName) -> Dictionary:
 
 # --- Indicatori del paese (vedi GDD, "Stati del paese") ---
 
+## Quanto il giocatore sa di un segreto (una prova conta finché ce l'ha addosso).
+func secret_level(s: Secret) -> SecretRules.Level:
+	return SecretRules.level(player_knowledge, s, SecretRules.carried_ids(agents.get(AgentState.PLAYER_ID)))
+
+
+## Quanto un segreto è uscito, 0–100: si calcola dalle menti, al massimo una volta all'ora.
+func secret_exposure(s: Secret) -> float:
+	return secrets.exposure_of(s, minds, secret_level(s), GameClock.time.total_hours)
+
+
 ## Somma dell'esposizione di tutti i segreti.
 func truth_emerged() -> float:
 	var total := 0.0
-	for mind: NpcMind in minds.values():
-		for s in mind.secrets:
-			total += s.exposure
+	for s in SecretCatalog.shared().all():
+		total += secret_exposure(s)
 	return total

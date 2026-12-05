@@ -14,8 +14,6 @@ const KEEPSAKE := &"ricordo"
 ## I soldi sono "ricordi" per il generatore dei modelli, ma non c'è niente da mostrare.
 const NOT_SHOWN := &"soldi"
 const MAX_SHOWN := 7
-## Quanto si scopre un segreto la prima volta che il suo padrone si vede davanti un indizio.
-const EXPOSE_CLUE := 10.0
 const CLUE_SUSPICION := 15.0
 ## Da questa intesa, davanti alla prova, cede.
 const YIELDS_FROM := 30.0
@@ -63,7 +61,7 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 ## Il segreto di `mind` di cui `item_id` è un indizio, o null.
 static func secret_for(mind: NpcMind, item_id: StringName) -> Secret:
 	for sec in mind.secrets:
-		if sec.clues.has(item_id):
+		if sec.clue_for(Clue.Kind.ITEM, item_id) != null:
 			return sec
 	return null
 
@@ -106,7 +104,8 @@ static func _clue(s: DialogueSession, sec: Secret, item: ItemInstance, ctx: Worl
 	var mind := s.mind
 	if not mind.seen_clues.has(item.item_id):
 		mind.seen_clues.append(item.item_id)
-		sec.expose(EXPOSE_CLUE)
+		# adesso lui sa che l'hai trovato, e per te è un indizio (SecretRules.level)
+		s.knowledge.find_clue(sec.clue_for(Clue.Kind.ITEM, item.item_id).id, ctx.total_hours(), SecretRules.HOW_SHOWN)
 		mind.relationship_with(AgentState.PLAYER_ID).add_suspicion(CLUE_SUSPICION)
 	ReactionRules.react(mind, Reaction.Kind.ALARM, AgentState.PLAYER_ID, ctx.total_hours())
 	if s.rapport() >= YIELDS_FROM:

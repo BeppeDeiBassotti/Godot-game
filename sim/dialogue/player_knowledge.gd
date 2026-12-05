@@ -32,6 +32,23 @@ var looked_at: Dictionary = {}
 const SEEN_RADIUS := 3.0
 
 
+## Gli indizi dei segreti che ha trovato (scheda 18): id dell'indizio -> {"hour", "how"}.
+## Cosa ne viene fuori (sospetto, lo so, prova) lo dice SecretRules.level().
+var clues: Dictionary = {}
+
+
+## Ha trovato un indizio. Restituisce true se è nuovo.
+func find_clue(clue_id: StringName, hour: float, how: String = "") -> bool:
+	if clues.has(clue_id):
+		return false
+	clues[clue_id] = {"hour": hour, "how": how}
+	return true
+
+
+func has_clue(clue_id: StringName) -> bool:
+	return clues.has(clue_id)
+
+
 ## L'id di una postazione vista: "intagliare@casa_ernesto".
 static func thing_id(kind: StringName, place: StringName) -> StringName:
 	return StringName("%s@%s" % [kind, place])
@@ -161,7 +178,10 @@ func to_dict() -> Dictionary:
 	var known := {}
 	for id: StringName in people:
 		known[String(id)] = (people[id] as Dictionary).duplicate()
-	return {"facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone, "aliases": SaveCodec.plain(aliases), "seen": SaveCodec.plain(looked_at)}
+	var found := {}
+	for id: StringName in clues:
+		found[String(id)] = (clues[id] as Dictionary).duplicate()
+	return {"clues": found, "facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone, "aliases": SaveCodec.plain(aliases), "seen": SaveCodec.plain(looked_at)}
 
 
 static func from_dict(data: Dictionary) -> PlayerKnowledge:
@@ -179,6 +199,9 @@ static func from_dict(data: Dictionary) -> PlayerKnowledge:
 	var given: Dictionary = data.get("aliases", {})
 	for k: Variant in given:
 		pk.aliases[StringName(k)] = String(given[k])
+	var found: Dictionary = data.get("clues", {})
+	for k: Variant in found:
+		pk.clues[StringName(k)] = {"hour": float((found[k] as Dictionary).get("hour", 0.0)), "how": String((found[k] as Dictionary).get("how", ""))}
 	var looked: Dictionary = data.get("seen", {})
 	for k: Variant in looked:
 		pk.looked_at[StringName(k)] = float(looked[k])

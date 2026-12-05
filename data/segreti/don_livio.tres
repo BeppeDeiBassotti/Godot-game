@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_rvvjm"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_v5010"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_bb7cg"]
+
+[sub_resource type="Resource" id="Resource_3kijy"]
+script = ExtResource("3_bb7cg")
+id = &"diario_parroco@senza_fede"
+secret_id = &"senza_fede"
+ref = &"diario_parroco"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_lgpca"]
+script = ExtResource("3_bb7cg")
+id = &"busta_offerte@senza_fede"
+secret_id = &"senza_fede"
+ref = &"busta_offerte"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_a75gs"]
+script = ExtResource("2_v5010")
+id = &"senza_fede"
+owner_id = &"don_livio"
+title = "Il parroco che non crede più"
+vague_title = "Don Livio e la campana: qualcosa non torna"
+description = "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo."
+clues = Array[ExtResource("3_bb7cg")]([SubResource("Resource_3kijy"), SubResource("Resource_lgpca")])
+draft = true
+
+[resource]
+script = ExtResource("1_rvvjm")
+owner_id = &"don_livio"
+secrets = Array[ExtResource("2_v5010")]([SubResource("Resource_a75gs")])

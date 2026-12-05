@@ -12,7 +12,7 @@ extends RefCounted
 ## caricatore deve usare d.get("campo", predefinito).
 
 ## Versione della forma del file: sale di 1 quando cambia (vedi migrate()).
-const FORMAT := 1
+const FORMAT := 2
 
 ## id -> {save: Callable, load: Callable, order: int}
 var _sections: Dictionary = {}
@@ -64,6 +64,22 @@ func apply(data: Dictionary) -> String:
 
 
 ## Porta un salvataggio vecchio alla forma di oggi, un salto alla volta.
-## Per il formato 2: `if int(data.format) == 1: data = _from_1_to_2(data)`.
+## Un formato nuovo aggiunge qui il suo passo, come `_from_1_to_2`.
 static func migrate(data: Dictionary) -> Dictionary:
+	if int(data.get("format", 0)) <= 1:
+		data = _from_1_to_2(data)
+	return data
+
+
+## Formato 2 (scheda 18): l'esposizione dei segreti non si salva più nelle menti, si
+## calcola da chi ci crede. Il vecchio campo `secrets` di ogni mente si butta; la
+## sezione nuova `segreti` parte vuota.
+static func _from_1_to_2(data: Dictionary) -> Dictionary:
+	var sections: Dictionary = data.get("sections", {})
+	var minds: Variant = sections.get("menti", {})
+	if minds is Dictionary:
+		for id: Variant in minds:
+			if minds[id] is Dictionary:
+				(minds[id] as Dictionary).erase("secrets")
+	data["format"] = 2
 	return data

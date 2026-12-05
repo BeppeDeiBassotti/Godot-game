@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_42ae6"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_h5mqm"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_uo63a"]
+
+[sub_resource type="Resource" id="Resource_qklnc"]
+script = ExtResource("2_h5mqm")
+id = &"lampada"
+owner_id = &"ottavio"
+title = "La lampada della miniera nascosta in stalla"
+vague_title = "Ottavio nasconde qualcosa in stalla"
+description = "Sostiene che Ginevra gli dice delle cose, spesso vere. Ha trovato in miniera una lampada con un nome inciso e la tiene nascosta in stalla."
+draft = true
+
+[resource]
+script = ExtResource("1_42ae6")
+owner_id = &"ottavio"
+secrets = Array[ExtResource("2_h5mqm")]([SubResource("Resource_qklnc")])

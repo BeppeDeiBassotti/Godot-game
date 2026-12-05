@@ -105,6 +105,11 @@ func _full(lines: PackedStringArray) -> void:
 		if mind.npc_id == focus:
 			lines.append("")
 			NpcCard.detailed(lines, mind, WorldState.npc_places.get(mind.npc_id, &""), names, WorldState.make_context())
+			# i suoi segreti (scheda 18): quanto ne sai tu e quanto sono usciti
+			for s in mind.secrets:
+				lines.append("  segreto%s: %s · tu: %s · uscito %.0f%s" % [" (bozza)" if s.draft else "", s.shown_title(true),
+					SecretRules.LEVEL_NAMES[WorldState.secret_level(s)], WorldState.secret_exposure(s),
+					"" if s.owner_id == mind.npc_id else " · di %s" % s.owner_id])
 			var body: Character = bodies.get(mind.npc_id)
 			if body != null and body.inventory != null:
 				var anim_name: StringName = body.model.anim.assigned_animation if body.model != null else &""

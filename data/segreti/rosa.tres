@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_y2hag"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_53gjv"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_pb4a4"]
+
+[sub_resource type="Resource" id="Resource_670r0"]
+script = ExtResource("3_pb4a4")
+id = &"lettere_altrui@posta_aperta"
+secret_id = &"posta_aperta"
+ref = &"lettere_altrui"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_lu5jk"]
+script = ExtResource("3_pb4a4")
+id = &"offerta_societa@posta_aperta"
+secret_id = &"posta_aperta"
+ref = &"offerta_societa"
+strength = 35.0
+
+[sub_resource type="Resource" id="Resource_n2ilf"]
+script = ExtResource("2_53gjv")
+id = &"posta_aperta"
+owner_id = &"rosa"
+title = "La posta aperta e l'osteria in vendita"
+vague_title = "Rosa sa troppo della posta degli altri"
+description = "Apre la posta degli altri prima di consegnarla. Tratta di nascosto la vendita dell'osteria a una società che vuole riaprire la miniera."
+clues = Array[ExtResource("3_pb4a4")]([SubResource("Resource_670r0"), SubResource("Resource_lu5jk")])
+draft = true
+
+[resource]
+script = ExtResource("1_y2hag")
+owner_id = &"rosa"
+secrets = Array[ExtResource("2_53gjv")]([SubResource("Resource_n2ilf")])

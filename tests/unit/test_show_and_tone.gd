@@ -76,11 +76,13 @@ func test_clue_shakes_the_owner_of_the_secret() -> void:
 	var ernesto := _mind("ernesto")
 	var letter := _carry(&"lettera_ines", ME)
 	var sec := ernesto.secret(&"miniera_1974")
-	var before := sec.exposure
+	assert_almost(SecretRules.strength(knowledge, sec), 0.0)
 	var s := _start(ernesto)
 	_show(s, letter)
 	assert_true([&"mostra_prova_turbato", &"mostra_prova_nega"].has(s.last_situation), String(s.last_situation))
-	assert_almost(sec.exposure, before + ShowItem.EXPOSE_CLUE)
+	var after := SecretRules.strength(knowledge, sec)
+	assert_true(after > 0.0, "per il giocatore è un indizio in più")
+	assert_eq(SecretRules.level(knowledge, sec), SecretRules.Level.SUSPECT)
 	assert_true(s.suspicion() >= ShowItem.CLUE_SUSPICION)
 	assert_true(knowledge.knows(&"mostrato_lettera_ines_ernesto"), "gli argomenti scritti possono chiederlo")
 	assert_false(knowledge.knows(&"prova_miniera_1974"))
@@ -91,7 +93,7 @@ func test_clue_shakes_the_owner_of_the_secret() -> void:
 	s = _start(ernesto)
 	_show(s, letter)
 	assert_eq(s.last_situation, &"mostra_prova_cede")
-	assert_almost(sec.exposure, before + ShowItem.EXPOSE_CLUE)
+	assert_almost(SecretRules.strength(knowledge, sec), after, 0.001, "lo stesso indizio non conta due volte")
 	assert_true(knowledge.knows(&"prova_miniera_1974"))
 
 

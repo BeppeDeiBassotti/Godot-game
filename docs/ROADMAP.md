@@ -37,7 +37,7 @@ Scopo e criterio di "finita" di ognuna: `docs/PIANO_1_0.md`, sezione 2.
 
 Nessuna PR di codice aperta. Quando ce ne sono più di una, l'ordine si scrive qui.
 
-**Versione 0.8, codice dei segreti** (scheda 18, sezione 11; parte quando la 0.7 è in `main`): S1 dati e conoscenza → S3 indizi nel mondo → S4 attività nascoste e pedinamento → S5 leve → S6 quando un segreto esce. **S2** (la percentuale di riuscita) può andare in parallelo a S1; **S7** (voci che si deformano) in parallelo da S1 in poi; S8 (segreti dinamici, incastrare qualcuno) solo se avanza tempo. I dati veri dei 45 segreti entrano dopo S1 (formato) e dopo S4 (miniera di notte), con la lista approvata dall'utente.
+**Versione 0.8, codice dei segreti** (scheda 18, sezione 11; parte quando la 0.7 è in `main`): S1 dati e conoscenza (fatta) → S3 indizi nel mondo → S4 attività nascoste e pedinamento → S5 leve → S6 quando un segreto esce. **S2** (la percentuale di riuscita) può andare in parallelo a S1; **S7** (voci che si deformano) in parallelo da S1 in poi; S8 (segreti dinamici, incastrare qualcuno) solo se avanza tempo. I dati veri dei 45 segreti entrano dopo S1 (formato) e dopo S4 (miniera di notte), con la lista approvata dall'utente.
 
 Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la documentazione. I file generati non si uniscono a mano: si unisce il generatore e si rigenera (R12).
 

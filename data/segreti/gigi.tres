@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SecretSheet" format=3]
+
+[ext_resource type="Script" path="res://sim/secrets/secret_sheet.gd" id="1_lv621"]
+[ext_resource type="Script" path="res://sim/secrets/secret.gd" id="2_xk5jx"]
+[ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_dwij5"]
+
+[sub_resource type="Resource" id="Resource_ds85t"]
+script = ExtResource("2_xk5jx")
+id = &"padre_nino"
+owner_id = &"gigi"
+title = "Gigi è il padre di Nino"
+vague_title = "Gigi guarda Nino in un modo strano"
+description = "È il padre di Nino, il figlio della Pina. Rosa non lo sa. E il giovedì si gioca a carte, di nascosto, l'incasso della settimana."
+draft = true
+
+[resource]
+script = ExtResource("1_lv621")
+owner_id = &"gigi"
+secrets = Array[ExtResource("2_xk5jx")]([SubResource("Resource_ds85t")])
