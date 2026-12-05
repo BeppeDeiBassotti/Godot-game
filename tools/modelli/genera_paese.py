@@ -707,6 +707,9 @@ def main() -> None:
 	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (26, 240, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
 		x, z = polar(r, deg)
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
+	# l'albero gigante: un abete bianco molto più alto di tutti gli altri, ben visibile dalla piazza
+	x, z = polar(38, 55)
+	put("abete_medio", "AlberoGigante", x, z, 0.4, 2.6)
 	# cartelli sulle due strade
 	# la parte bianca dentro il bordo è larga 1,4 m: la scritta resta sotto 1,25 m
 	# (pixel_size piccolo) e sta davanti alla tavola, con i pali dietro

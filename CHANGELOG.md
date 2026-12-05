@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- **L'albero gigante**: un abete molto più alto di tutti gli altri, a nord-est della piazza, visibile da lontano. Serve anche a provare l'aggiornamento automatico del gioco.
+
 ### Legge e ordinanze
 - **Le ordinanze del sindaco**: tre regole del Comune, firmate dal Cav. Aldo Ferraris. Per i funghi ci vuole il patentino (multa 40 €). In paese è vietato fare pipì per strada (20 €) e girare armati, con un'arma in mano o la pistola alla cintura (50 €). Il sindaco te le spiega ("Ci sono regole, qui in paese?") e finiscono nel taccuino. Se l'appuntato lo viene a sapere ti multa e ti dice quale ordinanza hai violato (PR #160).
 - **Il patentino per i funghi**: si fa in municipio dal sindaco, per 30 €, e vale un anno. Conta il registro del Comune: se perdi il foglio resti in regola (PR #160).
