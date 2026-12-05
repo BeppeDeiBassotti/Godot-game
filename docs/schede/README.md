@@ -17,6 +17,7 @@ Schede scritte **prima del codice** (30/11/2026). Dicono cosa costruire, dove me
 | 14 | [Nuovi abitanti](14_nuovi_abitanti.md) | Release 0.7: nove abitanti nuovi (Ines e Michele, Gigi, sindaco, la Pina e Nino, carabiniere, margaro con la capra, medico, maestra), gli edifici che servono e le cose nuove che il paese deve saper fare (bambini, capra che segue, cella, negozio, cure) |
 | 15 | [La legge](15_legge.md) | L'appuntato sa solo quello che sa la sua mente: multe per bravate e furti, cella per chi fa del male a una persona (il doppio se è un bambino), cauzione, evasione |
 | 16 | [Sostanze](16_sostanze.md) | Alcol, tabacco e droghe: grappa che rovescia la visuale, cocaina ×2, canapa ×0,5 e verde, metanfetamina ×3 che storpia le parole; gli abitanti che se ne accorgono; chi fuma e chi si fa; il tossico |
+| 18 | [Segreti, indizi e leve](18_segreti_e_leve.md) | Versione 0.8: un segreto è un fatto che ancora non gira; il giocatore lo scopre a gradi dagli indizi (oggetti, posti, discorsi origliati, pedinamenti, confidenze) e lo usa nel dialogo (metterlo davanti, silenzio, ricatto, dirlo in giro, denuncia); percentuale di riuscita a destra delle righe; voci che si deformano |
 | 4 | [Salvataggio](04_salvataggio.md) | Si salva solo la simulazione in un file JSON con versione; ogni classe nuova nasce già salvabile |
 
 ## Ordine consigliato
