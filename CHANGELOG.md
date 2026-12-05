@@ -8,6 +8,17 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Correzioni e comodità
+- **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
+- **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).
+- **Lo scatto parte da terra**: premere Maiusc in aria dopo un salto non ti fa più accelerare; si corre quando si ritocca terra (PR #181).
+- **"Offri…" più in basso**: dopo aver comprato qualcosa la riga per offrirlo non è più la prima del dialogo, sta vicino al commercio (PR #181).
+- **Animali più bassi e con il loro cursore**: versi delle bestie e cinguettii hanno il volume "Animali" nel pannello audio, e partono più bassi (PR #181).
+- **"Il paese adesso" nel Tab**: il riquadro che stava sempre in alto a sinistra ora è una colonna della finestra del Tab, più chiara: data, polso del paese e, per ogni abitante, cosa fa e dove, l'umore e cosa pensa di te, a parole e in numero. La vista piccola resta con F3 (PR #181).
+- **Menu di pausa più ordinato**: "Creatura horror" e "Voci che si deformano" stanno nel sottomenu **Gameplay**; il blocco per far passare il tempo ha un riquadro e un titolo suoi (PR #181).
+- **Le bacheche si leggono**: con E si apre una finestra. Quella della piazza ha gli appuntamenti della settimana (messe, scuola, corriera, carte del giovedì), chi cerca qualcosa (un lavoretto: "Ernesto cerca legna") e gli avvisi; quella del municipio le ordinanze in vigore e gli orari degli uffici (PR #181).
+- **Nomi sopra le teste più leggibili**: da lontano la scritta è un po' più grande, da vicino un pelo più piccola (PR #181).
+
 ### Abitanti
 - **Bill, il quindicesimo abitante** (PR #168): vive per strada, sotto una tettoia con il sacco a pelo sul sentiero dietro la fermata. Gira di notte e dorme dalle 3 al mattino; a mezzogiorno chiede spiccioli in piazza, il pomeriggio aspetta "quello della corriera" (tutti i giorni tranne la domenica), la sera bighellona e prova a scroccare un bicchiere. Chiama tutti "capo" e ride da solo. Ha addosso metanfetamina, cocaina e canne e le vende: il prezzo cambia con l'umore (caro quando è a terra, svende quando è su di giri).
 - **Bill fa pipì per strada**: l'appuntato lo multa come multerebbe te, e siccome non paga finisce in cella per un paio d'ore. Il sindaco e la Pina non lo sopportano, Don Livio va a trovarlo alla tettoia due volte la settimana per rimetterlo in strada, Tóni lo tratta bene.
@@ -25,6 +36,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Le voci si deformano davvero** (S7 della scheda 18): chi racconta una cosa sentita dire può sbagliare il posto; chi vuole coprire un amico e ha poca morale dà la colpa a uno che non sopporta, e l'innocente se la prende con chi ha messo in giro la storia. Può toccare anche a te. Con "È vero che…?" chi c'era rimette a posto il luogo o ti dice chi è stato davvero, e il taccuino segna quando della stessa storia girano versioni diverse (PR #166).
 
 ### Modelli e asset
+- **Luce del giorno più calda e meno blu**: il sole d'autunno è più forte e caldo, le ombre restano fredde ma non tingono più tutto di azzurro. Pelle, intonaci, legno e foglie hanno di nuovo il loro colore e il lastricato della piazza non è più bianco abbagliante. Colori più pieni (tonemap AgX). La notte resta blu con le finestre gialle, e i lampioni illuminano un po' più di prima (PR #180).
 - **Abitanti rifatti da zero**: niente più omini di scatole. Corpo a facce piene con spalle, petto e vita, braccia e gambe che si assottigliano, mani con il pollice, scarpe con tacco e punta, maniche lunghe col polsino e cintura; testa con mascella, naso, orecchie e capelli a calotta, un po' più grande del vero (stile caricaturale). Cappelli, gonne, tonaca, camice, grembiuli, sciarpe, fascia del sindaco e barbe rifatti con la stessa forma; Gigi, il sindaco e l'appuntato hanno la pancia. Tutte le animazioni restano. Costo: circa +2% di triangoli sulla piazza, stesse chiamate di disegno (PR #176).
 - **Le mani si vedono quando impugni qualcosa**: in prima persona, con un attrezzo, un'arma o un frutto in mano, compaiono mano e un breve avambraccio color pelle, che reggono l'oggetto dal manico, dall'impugnatura o da sotto, e lo seguono nei fendenti e nel rinculo. Prima si vedeva solo l'oggetto fluttuante. Foto con `tools/foto/mani.tscn`.
 - **Arredo all'aperto più curato**: la panchina ha schienale inclinato, braccioli e piedritti con cappello; il lampione ha lo zoccolo, l'anello sul fusto, la mensola e la lanterna a vetri con il cappello; il carretto ha le ruote a raggi col cerchione di ferro e il mozzo; la botte ha il ventre più tondo e quattro cerchi. Foto con `tools/foto/arredo.tscn`.
@@ -63,6 +75,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Un morto in paese**: chi trova un corpo si spaventa e corre ad avvertire l'autorità (per ora il sindaco Aldo, poi l'appuntato), facendo il nome se ha visto chi è stato. Chi sa che è già stato detto non ci va (PR #155).
 
 ### Strumenti
+- **Voci divise per abitante**: `tools/build_voices.gd` (300 KB) diventa un lanciatore; la voce di ognuno sta in `tools/voci/<abitante>.gd` con gli aiutanti in `tools/voci/_base.gd`. Le voci generate sono identiche a prima (diff vuoto).
 - **Due prove nuove sulla scena vera**: `tests/soak/case_dalla_posizione.gd` (attorno a ogni edificio non si è in casa di nessuno) e `tests/soak/reazioni_umane.gd` (orto di Ernesto, sedia di Don Livio, Ernesto che avvisa Giulia). `run_tests.gd -- solo=nome` lancia un solo file di test. In F3 si legge cosa sei per ogni abitante (PR #155).
 
 ### Dialoghi

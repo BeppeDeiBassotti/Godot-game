@@ -265,7 +265,6 @@ func options() -> Array[DialogueOption]:
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
-			out.append_array(OfferTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))
 			out.append_array(ActivityTalk.root_options(self))
 			# prima le domande su quello che sta facendo, poi quelle mai fatte, poi le già fatte
@@ -281,6 +280,9 @@ func options() -> Array[DialogueOption]:
 			if not ShowItem.showable(self).is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_SHOW, "Mostra…"))
 			out.append_array(GiftTalk.root_options(self))
+			# "Offri…" in basso, accanto al commercio: appena comprata una cosa non è
+			# la prima che viene in mente di dargli indietro
+			out.append_array(OfferTalk.root_options(self))
 			out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
