@@ -92,6 +92,17 @@ func _build() -> void:
 	row.add_theme_constant_override("separation", 6)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.add_child(row)
+	# la mano sinistra, come in Minecraft: una casella più piccola a sinistra della barra,
+	# un po' staccata. F scambia l'oggetto con la mano destra.
+	_off_cell = ItemCell.new(Vector2(46, 46))
+	_off_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_off_cell.size_flags_vertical = Control.SIZE_SHRINK_END
+	_off_cell.set_key("F")
+	_off_cell.tooltip_text = "Mano sinistra"
+	row.add_child(_off_cell)
+	var off_gap := Control.new()
+	off_gap.custom_minimum_size = Vector2(14, 0)
+	row.add_child(off_gap)
 	for i in Hotbar.SIZE:
 		var cell := ItemCell.new()
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,10 +117,6 @@ func _build() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(4, 0)
 	row.add_child(gap)
-	_off_cell = ItemCell.new()
-	_off_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_off_cell.set_key("sx")
-	row.add_child(_off_cell)
 	_back_cell = ItemCell.new()
 	_back_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_back_cell)
@@ -186,19 +193,13 @@ func _refresh_bar() -> void:
 	for i in Hotbar.SIZE:
 		var item := agent.hotbar.item_at(i)
 		var cell := _bar_cells[i]
-		cell.show_item(item, _count_of(item), _ammo(item))
+		cell.show_item(item, agent.hotbar.pile_at(i).size(), _ammo(item))
 		cell.set_selected(i == agent.hotbar.selected or (item != null and item == held))
 	var off := agent.equipped_in(AgentState.SLOT_OFF)
-	_off_cell.show_item(off)
-	_off_cell.visible = off != null
+	_off_cell.show_item(off, _player.inventory.stack_of(off).size() if off != null else 1)
 	var back := agent.equipped_in(AgentState.SLOT_BACK)
 	_back_cell.show_item(back)
 	_back_cell.visible = back != null
-
-
-## Quanti oggetti dello stesso tipo ci sono nell'inventario (la mela "×3").
-func _count_of(item: ItemInstance) -> int:
-	return _player.inventory.count(item.item_id) if item != null else 0
 
 
 func _ammo(item: ItemInstance) -> String:

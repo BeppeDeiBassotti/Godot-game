@@ -8,5 +8,6 @@ id = &"zanna_di_cinghiale"
 display_name = "Zanna di cinghiale"
 description = "Una zanna ricurva, giallastra. Un trofeo da appendere all'osteria."
 weight = 0.1
+volume = 0.16
 scene_path = "res://assets/oggetti/zanna_di_cinghiale.tscn"
 tags = Array[StringName]([&"trofeo"])

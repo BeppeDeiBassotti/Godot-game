@@ -8,5 +8,6 @@ id = &"grappa"
 display_name = "Grappa clandestina"
 description = "Senza etichetta, tappo di sughero. Odora di cantina e di guai. Alla seconda il mondo si capovolge."
 weight = 0.5
+volume = 0.78
 scene_path = "res://assets/oggetti/grappa.tscn"
 tags = Array[StringName]([&"sostanza", &"bevanda", &"alcolico", &"da_bere"])

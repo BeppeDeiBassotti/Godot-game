@@ -8,5 +8,6 @@ id = &"carne_cruda"
 display_name = "Carne cruda"
 description = "Un taglio di carne fresca. Andrebbe cotta."
 weight = 1.0
+volume = 1.05
 scene_path = "res://assets/oggetti/carne_cruda.tscn"
 tags = Array[StringName]([&"cibo", &"carne"])

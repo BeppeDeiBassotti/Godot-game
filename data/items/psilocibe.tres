@@ -8,5 +8,6 @@ id = &"psilocibe"
 display_name = "Psilocybe semilanceata - psilocibe"
 description = "Piccolo cappello a punta su un gambo sottile. Solo nei pascoli concimati dalle mucche, in autunno. Allucinogeno."
 weight = 0.01
+volume = 0.03
 scene_path = "res://assets/oggetti/psilocibe.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"psicoattivo"])

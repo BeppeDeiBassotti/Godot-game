@@ -8,5 +8,6 @@ id = &"cime_canapa"
 display_name = "Cime di canapa"
 description = "Cime seccate di canapa. Si fumano nella pipa."
 weight = 0.03
+volume = 0.32
 scene_path = "res://assets/oggetti/cime_canapa.tscn"
 tags = Array[StringName]([&"sostanza", &"droga", &"da_fumare"])

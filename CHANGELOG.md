@@ -8,6 +8,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Oggetti e inventario
+- **Le cose piccole si impilano**: due mele occupano una casella sola con scritto 2, e nella barra rapida c'è un posto solo per tutte. Quante ne stanno in una casella dipende da quanto è grande l'oggetto: 8 mele, funghi o chiavi, 4 porcini, 2 bottiglie, una pagnotta. Armi, attrezzi e zaini stanno sempre da soli. La roba di un altro (la mela rubata a Ernesto) fa pila a parte. Nell'inventario e nei contenitori "Prendi", "Metti dentro" e il trascinamento spostano tutta la pila; dal clic destro puoi prenderne o posarne uno solo (PR #182).
+- **Ogni oggetto ha le sue misure**: peso e volume decidono se va in tasca, se si può solo spostare afferrandolo (sedie, casse, il ceppo) o se è fisso (armadi, letti, panche, che restano parte delle case). Un test controlla che ogni oggetto sia nella classe giusta (PR #182).
+- **Il ceppo di Ernesto è vero**: la legna spaccata per terra e l'accetta si raccolgono (l'accetta è un'arma come le altre), il ceppo si sposta tenendo premuto E. Sono roba di Ernesto: portarli via è prenderli (PR #182).
+- **La mano sinistra, come in Minecraft**: una casellina a sinistra della barra rapida, sempre visibile. **F** scambia l'oggetto tra mano destra e sinistra (guardando una serratura F fa la serratura come prima). Nella sinistra tieni qualsiasi cosa, ma le armi lì non sparano e non feriscono (PR #182).
+- **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
+
 ### Correzioni e comodità
 - **Chi è seduto resta girato come la seduta**: su sedie, panche e panchine gli abitanti non ruotano più per guardarti (ti seguono solo con gli occhi) e non mostrano più l'animazione in piedi dentro la sedia; se devono muoversi, prima si alzano (PR #181).
 - **Niente dispetti con il padrone in casa**: chi vuole fare un dispetto non sale più in camera di uno che sta al piano di sotto (Bill da Cuccurullo in caserma): rinuncia per oggi e riprova un altro giorno (PR #181).

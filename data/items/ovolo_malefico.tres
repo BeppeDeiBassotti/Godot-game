@@ -8,5 +8,6 @@ id = &"ovolo_malefico"
 display_name = "Amanita muscaria - ovolo malefico"
 description = "TOSSICO. Il fungo delle fiabe: rosso con le verruche bianche. Sotto betulle e abeti rossi. Confonde la mente e lo stomaco."
 weight = 0.09
+volume = 1.45
 scene_path = "res://assets/oggetti/ovolo_malefico.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"tossico"])

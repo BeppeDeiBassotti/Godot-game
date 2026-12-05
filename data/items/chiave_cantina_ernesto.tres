@@ -8,6 +8,7 @@ id = &"chiave_cantina_ernesto"
 display_name = "Chiave della cantina di Ernesto"
 description = "Piccola, arrugginita, con la punta limata a mano. Chissà cosa tiene in cantina."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"cantina_ernesto"

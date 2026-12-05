@@ -8,5 +8,6 @@ id = &"tignosa_bruna"
 display_name = "Amanita pantherina - tignosa bruna"
 description = "TOSSICO, più della muscaria. Cappello bruno con verruche bianche in cerchi, volva a bordo netto. Agitazione, confusione, visioni."
 weight = 0.06
+volume = 0.71
 scene_path = "res://assets/oggetti/tignosa_bruna.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"velenoso", &"tossico"])

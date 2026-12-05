@@ -8,5 +8,6 @@ id = &"forcone"
 display_name = "Forcone"
 description = "Un forcone a quattro denti, da stalla."
 weight = 1.6
+volume = 8.87
 scene_path = "res://assets/oggetti/forcone.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])
