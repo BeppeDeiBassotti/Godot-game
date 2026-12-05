@@ -19,6 +19,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"orologio", _save_clock, _load_clock, 10)
 	registry.register(&"mondo", _save_world, _load_world, 20)
 	registry.register(&"lungo", _save_stalker, _load_stalker, 22)
+	registry.register(&"ondate", _save_waves, _load_waves, 23)
 	registry.register(&"agenti", _save_agents, _load_agents, 30)
 	registry.register(&"contenitori", _save_containers, _load_containers, 40)
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
@@ -70,6 +71,15 @@ func _save_stalker() -> Dictionary:
 
 func _load_stalker(d: Dictionary) -> void:
 	_w.stalker = StalkerState.from_dict(d)
+
+
+## L'arena degli zombie (WaveState): solo i primati, un'orda in corso non si salva.
+func _save_waves() -> Dictionary:
+	return _w.waves.to_dict()
+
+
+func _load_waves(d: Dictionary) -> void:
+	_w.waves = WaveState.from_dict(d)
 
 
 ## Gli agenti senza mente (il giocatore): quelli degli abitanti viaggiano con la mente.

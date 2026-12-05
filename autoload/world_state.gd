@@ -114,6 +114,8 @@ var fixtures := FixtureStates.new()
 var player_knowledge := PlayerKnowledge.new()
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
+## L'orda a ondate dell'arena degli zombie (WaveRules): ondata in corso e primati.
+var waves := WaveState.new()
 ## Il Lungo si accende dal menu di pausa: di base è spento (per chi non ama l'horror). È una
 ## preferenza di chi gioca, non della partita: sta in GAME_SETTINGS_PATH, non nel salvataggio.
 var stalker_enabled := false

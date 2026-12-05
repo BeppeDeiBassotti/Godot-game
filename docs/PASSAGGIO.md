@@ -201,6 +201,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Bambini non feribili**: il colpo si vede, il bambino scappa dal genitore, il paese lo sa come aggressione grave.
 - **Un morto in paese**: chi lo trova grida e corre ad avvertire l'autorità (appuntato, o il sindaco se l'appuntato non c'è), facendo il nome del colpevole se l'ha visto.
 - **Zombie** nella zona lontana, duri contro le armi da fuoco; ogni tanto uno scende in paese di notte (porte chiuse, fughe, chiacchiere).
+- **Arena degli zombie a ondate** (06/12, prima parte della 0.10): regole in `WaveRules` (ondate che crescono, corridori e bruti, pausa, premio, primati salvati), per ora nella scena di prova `world/arena_zombie.tscn` (F6) con leva, tane e tabellone. **Resta**: metterla a nord con l'armeria in `genera_paese.py` quando si fa la mappa intermedia (nodo `ZombieArena` con `with_ground = false`).
 - **Il Lungo**: creatura horror originale (quasi tre metri, teschio da cervo, pelle non sua sulle spalle, occhi chiari), di notte nel bosco fitto ti segue, ricompare alle spalle, sparisce se lo fissi, imita le voci di chi conosci, una notte si fa trovare davanti e strilla. Non attacca. Gli abitanti ti avvertono e ti leggono in faccia se l'hai visto. Di base è spento e si accende dal menu di pausa (Esc, "Creatura horror"; spento di base per decisione dell'utente del 05/12/2026 sera; richiesta dell'utente del 05/12/2026 per un'amica a cui non piace l'horror): la scelta vale per tutte le partite.
 
 ### Legge (`legge.md`, scheda 15)
