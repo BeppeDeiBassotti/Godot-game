@@ -25,6 +25,12 @@ extends Resource
 @export var tolerance_hours: float = 0.5
 ## Quanto ci tiene (0..1): forza della spinta e peso sull'umore.
 @export_range(0, 1) var importance: float = 0.5
+## Attività nascosta (scheda 18): il segreto a cui appartiene (&"" = impegno normale) e
+## l'azione che dice di fare al suo posto. Le regole stanno in CovertRules. L'etichetta
+## (`label`) di un impegno nascosto è quella che lui direbbe ("Due passi"): è la sola
+## che finisce nelle battute.
+@export var covert_secret: StringName = &""
+@export var cover_action: StringName = &""
 
 
 func applies_on(weekday: int) -> bool:

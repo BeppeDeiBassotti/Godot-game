@@ -41,6 +41,8 @@ static func strength(knowledge: PlayerKnowledge, secret: Secret) -> float:
 		total += HINT_STRENGTH
 	if knowledge.has_clue(Clue.heard_id(secret.id)):
 		total += HEARD_STRENGTH
+	if knowledge.has_clue(Clue.seen_id(secret.id)):
+		total += CovertRules.WITNESSED_STRENGTH
 	return total
 
 

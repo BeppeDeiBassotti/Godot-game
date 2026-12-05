@@ -55,6 +55,11 @@ static func heard_id(secret: StringName) -> StringName:
 	return StringName("sentito@%s" % secret)
 
 
+## L'indizio "l'ho visto io fare" di un segreto che non ne ha uno scritto per quell'azione.
+static func seen_id(secret: StringName) -> StringName:
+	return StringName("visto@%s" % secret)
+
+
 ## L'indizio "me l'ha detto lui" (una confessione vale sempre come saperlo).
 static func confessed_id(secret: StringName) -> StringName:
 	return StringName("confessato@%s" % secret)

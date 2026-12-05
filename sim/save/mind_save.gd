@@ -29,6 +29,7 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"intentions": mind.intentions.to_dict(),
 		"now": mind._now,
 		"bonds_day": mind.bonds_day,
+		"covert": mind.covert.duplicate(true),
 		"rescuing": mind.rescuing,
 		"first_goals": mind.first_goals.duplicate(),
 		"noticed_missing_keys": mind.noticed_missing_keys.duplicate(),
@@ -91,6 +92,10 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	mind.intentions.load_dict(d.get("intentions", {}))
 	mind._now = float(d.get("now", 0.0))
 	mind.bonds_day = int(d.get("bonds_day", 0))
+	mind.covert.clear()
+	var covert: Dictionary = d.get("covert", {})
+	for k: Variant in covert:
+		mind.covert[String(k)] = {"scares": int((covert[k] as Dictionary).get("scares", 0)), "wary_until": int((covert[k] as Dictionary).get("wary_until", 0))}
 	mind.rescuing = StringName(d.get("rescuing", ""))
 	mind.first_goals = SaveCodec.names(d.get("first_goals", []))
 	mind.noticed_missing_keys = SaveCodec.by_uid(d.get("noticed_missing_keys", {}))

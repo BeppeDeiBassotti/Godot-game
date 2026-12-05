@@ -113,9 +113,10 @@ func found_item(item_id: StringName, hour: float) -> bool:
 	return learn(StringName("oggetto_%s" % item_id), AgentState.PLAYER_ID, hour)
 
 
-func hear(m: Memory) -> void:
+## `hour`: quando l'ha sentita (ore di gioco totali); senza, vale l'ora del fatto.
+func hear(m: Memory, hour: float = -1.0) -> void:
 	rumors.add(m)
-	ClueBook.heard(secrets_catalog(), self, m)
+	ClueBook.heard(secrets_catalog(), self, m, hour if hour >= 0.0 else m.game_time)
 	# una voce fa anche i nomi: di chi parla, adesso il giocatore ha sentito parlare
 	for id: StringName in [m.subject, m.object]:
 		if id == m.object and PlayerNames.NAME_VERBS.has(m.verb):

@@ -641,6 +641,8 @@ func choose(choice: DialogueChoice, ctx: WorldContext, rng: RandomNumberGenerato
 		DialogueChoice.Reply.VOCE:
 			text = _tell_rumor(ctx, rng)
 	if text == "" and choice.reply_situation == &"cosa_fai":
+		if ActionTalk.covering(mind) != null:
+			lied()  # dice la copertura: è una bugia, e in faccia per un attimo si vede
 		if ActionTalk.is_private(mind) and ActionTalk.has_arrived(mind):
 			# al bagno o a lavarsi non si fanno battute sul lavoro: lo dice con riguardo
 			text = say_or(&"cosa_fai_privato", ctx, rng, PRIVATE_LINE)
@@ -837,7 +839,7 @@ func _tell_rumor(ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 		if m.subject == AgentState.PLAYER_ID or _told.has(m.key()):
 			continue
 		_told.append(m.key())
-		knowledge.hear(m.retold(mind.npc_id, 0.0, rng))
+		knowledge.hear(m.retold(mind.npc_id, 0.0, rng), ctx.total_hours())
 		return PlayerTalk.say(books, &"voce", mind, ctx, rng, &"", {"voce": MemoryText.describe(m, names)})
 	return ""
 

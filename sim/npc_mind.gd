@@ -94,6 +94,9 @@ var actions: Array[NpcAction] = []
 ## (SecretCatalog). E quelli d'altri che sa dall'inizio e si tiene. Non si salvano.
 var secrets: Array[Secret] = []
 var confided: Array[Secret] = []
+## Le attività nascoste andate a vuoto (CovertRules): id del segreto -> {"scares": quante
+## volte l'hanno fatto rinunciare, "wary_until": fino a che giorno salta le notti}.
+var covert: Dictionary = {}
 var phrase_book: PhraseBook
 ## La sua casa (dispensa, luci, porta). WorldState la registra in `households`.
 var household: Household
@@ -376,6 +379,11 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	MindPlanning.close_commitments(self, ctx)
 	agent.update_satisfaction(delta_hours)
 
+	# una cosa nascosta, e si accorge di qualcuno: per stanotte lascia perdere
+	if CovertRules.check(self, ctx) != &"":
+		_set_current(choose_action(ctx), ctx)
+		return
+
 	if _current_is_finished():
 		_set_current(choose_action(ctx), ctx)
 	elif current.interruptible:
@@ -511,6 +519,8 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	for a in actions:
 		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a)
 		var pull := agenda.pull(a.id, now)
+		if CovertRules.is_covert_action(self, a.id):
+			s = 0.0  # una cosa nascosta si fa solo quando l'impegno la chiama
 		var forced := agenda.place_for(a.id, now)
 		if forced != &"" and (ctx.is_shut_out(npc_id, forced) or is_shut_out_of(forced, now)):
 			pull = 0.0  # la porta di quella casa è chiusa: oggi niente

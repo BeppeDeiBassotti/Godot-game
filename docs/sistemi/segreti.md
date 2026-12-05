@@ -37,7 +37,18 @@ Nessuna porta nuova: `ClueBook` (`sim/secrets/clue_book.gd`) confronta con gli i
 
 Ogni indizio nuovo finisce in `PlayerKnowledge.fresh_clues`; il giocatore (`player.gd`) ne fa un avviso a schermo ("Indizio: …"). Il taccuino ha la pagina **Segreti** (`Notebook.secrets()`): titolo vago finché è un sospetto, grado a parole, gli indizi con la loro riga dal più recente, le prove segnate.
 
-Vedere il padrone fare una cosa e pedinarlo (`WITNESSED`), e le chiacchiere riservate da origliare (`OVERHEARD`), sono il passo S4.
+## Attività nascoste e pedinamento
+
+Un segreto che si *fa* è un impegno normale dell'agenda con due campi in più su `Commitment`: `covert_secret` e `cover_action` (in `tools/build_npcs.gd`: `covert(commit(…), segreto, copertura)`). L'etichetta dell'impegno è quella che lui direbbe ("Due passi"): è la sola che finisce nelle battute. Le regole in più stanno in `CovertRules` (`sim/secrets/covert_rules.gd`):
+
+- **Solo quando l'impegno chiama**: un'azione nascosta fuori dal suo impegno vale zero (`is_covert_action`).
+- **Prudenza** (`check()`, a ogni tick della mente): se si accorge di qualcuno che non c'entra (il giocatore visto da poco, `Awareness`; un abitante sveglio nello stesso posto) lascia perdere per stanotte. La voce si chiude con l'esito `GIVEN_UP` ("rinunciato" in F3), l'umore ne risente, sospetta di chi l'ha visto. Dopo due spaventi diventa guardingo e salta le notti per due giorni (`mind.covert`, in `MindSave`).
+- **Copertura**: a "cosa stai facendo?" `ActionTalk` dice l'azione di copertura (`covering()`), ed è una bugia: `DialogueSession.lied()`, la faccia lo tradisce.
+- **Vederlo fare**: il giocatore (`player.gd`, due volte al secondo) che ha a portata di vista uno che la sta facendo davvero (`is_doing`: arrivato e cominciato), senza muri in mezzo, chiama `WorldState.player_witnessed()`: indizio `WITNESSED` scritto per quell'azione, o quello generico "l'ho visto io" (forza 50). Distanza: 40 metri in piena luce, 12 al buio (`witness_reach`).
+- **Anche gli abitanti vedono**: chi arriva mentre lui la sta facendo ricorda il fatto come visto e lo racconta come ogni altro (`RumorBus.report`). È raro: se c'era già qualcuno, lui avrebbe rinunciato.
+- **Chiacchiere riservate**: due che sono dentro lo stesso segreto, soli e convinti che nessuno li guardi, ogni tanto ne parlano (`Chatter.private_secret`, situazioni `tra_segreto`, `tra_segreto_zitto`). Chi origlia ha l'indizio `OVERHEARD` del segreto, o almeno il "sentito dire".
+
+Oggi nessun abitante ha un impegno nascosto: la miniera di notte la scrive il thread dei dati. La prova sulla scena vera (`tests/soak/segreti_scopribili.gd`, in CI con `tools/ci/segreti_scopribili.sh`) ne dà uno a Giulia: da sola va e comincia, il giocatore alle sue spalle la vede e ha l'indizio, a chi chiede direbbe la copertura, e quando lui le si pianta davanti lei rinuncia.
 
 ## Quanto è uscito
 
@@ -51,4 +62,4 @@ Chi ha un segreto, o ne custodisce uno, **non lo racconta** chiacchierando (`Sec
 
 Sezione `segreti` (ordine 57): `SecretBook` con i patti (silenzio, ricatto: S5) e le conseguenze già scattate (S6). `SaveRegistry.FORMAT` è 2: il vecchio campo `secrets` delle menti si butta. In F3, nella scheda dell'abitante più vicino: ogni segreto con quanto ne sai e quanto è uscito.
 
-In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`, `test_clues.gd`.
+In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`, `test_clues.gd`, `test_covert.gd`.

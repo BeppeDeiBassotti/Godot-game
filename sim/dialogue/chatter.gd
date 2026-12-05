@@ -19,6 +19,8 @@ const BELIEVES := 0.45
 ## Situazioni di frasario (facoltative) con la battuta di ripiego. Tra abitanti ci si dà
 ## del tu. Segnaposto: {chi} = chi ascolta, {voce}, {motivo}, {ora}, {impegno}.
 const LINES := {
+	&"tra_segreto": "Senti, quella faccenda… {voce}. Bisogna stare più attenti.",
+	&"tra_segreto_zitto": "Zitto. Non qui.",
 	&"tra_saluto": "Oh, {chi}.",
 	&"tra_saluto_amico": "{chi}! Che piacere.",
 	&"tra_saluto_rancore": "{chi}.",
@@ -87,11 +89,36 @@ static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx
 			_add(out, hearer, teller, &"tra_nome_diverso", names, {"nome": other_name, "sentito": String(m.object)})
 		else:
 			_add(out, hearer, teller, &"tra_voce_crede" if m.reliability >= BELIEVES else &"tra_voce_dubbio", names)
+	# due che condividono un segreto, convinti di essere soli, ne parlano (scheda 18):
+	# chi origlia ha un indizio (ClueBook.heard)
+	var shared := private_secret(a, b, ctx)
+	if shared != null and out.size() < MAX_LINES - 1:
+		var m := shared.fact_memory(ctx.total_hours())
+		m.heard_from = a.npc_id
+		_add(out, a, b, &"tra_segreto", names, {"voce": MemoryText.describe(m, names)}, m)
+		_add(out, b, a, &"tra_segreto_zitto", names)
 	if out.size() <= 2:
 		_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
 	if out.size() < MAX_LINES:
 		_add(out, b, a, &"tra_congedo", names)
 	return out.slice(0, MAX_LINES)
+
+
+## Quanto spesso due complici soli tirano fuori il discorso.
+const PRIVATE_CHANCE := 0.35
+
+
+## Il segreto di cui `a` e `b` parlerebbero adesso: ci sono dentro tutti e due, sono
+## soli (nessun altro sveglio nel posto), nessuno dei due si è accorto di qualcuno, e
+## stavolta ne hanno voglia. null se no.
+static func private_secret(a: NpcMind, b: NpcMind, ctx: WorldContext) -> Secret:
+	for s in a.secrets:
+		if not s.has_fact() or not b.secrets.has(s):
+			continue
+		if CovertRules.watcher(a, s.id, ctx) != &"" or CovertRules.watcher(b, s.id, ctx) != &"":
+			return null
+		return s if ctx.rng.randf() < PRIVATE_CHANCE else null
+	return null
 
 
 ## Chi ascolta si è sentito dire dal giocatore un nome diverso da quello che gli
