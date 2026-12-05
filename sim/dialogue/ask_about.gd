@@ -230,6 +230,16 @@ static func where(s: DialogueSession, person: StringName, ctx: WorldContext, rng
 
 ## "In che rapporti siete?": il legame vero (Bonds), detto o taciuto secondo il carattere.
 static func bond(s: DialogueSession, person: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var text := _bond(s, person, ctx, rng)
+	# chi sa un segreto di quella persona può lasciarsi scappare qualcosa (SecretSlip)
+	if not s.over and s.last_situation != &"chiedi_rifiuto" and s.last_situation != &"chiedi_basta":
+		var secret := SecretSlip.pick(s.mind, person, s.knowledge, s.knowledge.secrets_catalog())
+		if secret != null:
+			text = "%s %s" % [text, SecretSlip.say(s, secret, ctx, rng)]
+	return text
+
+
+static func _bond(s: DialogueSession, person: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var enough := _count(s, ctx, rng)
 	if enough != "":
 		return enough
