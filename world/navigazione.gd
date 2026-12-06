@@ -62,5 +62,12 @@ func _register_buildings() -> void:
 			var part := (into_house * mesh.global_transform) * mesh.get_aabb()
 			box = box.merge(part) if found else part
 			found = true
-		if found:
-			WorldState.buildings.add(StringName(house.name), (house as Node3D).global_transform, box)
+		if not found:
+			continue
+		# la pianta dei muri, se il generatore l'ha scritta (metadata "muri"): il modello
+		# comprende anche l'orto, la legnaia e la scala fuori, che non sono "in casa"
+		var walls: Variant = house.get_meta(&"muri", null)
+		if walls is Vector2:
+			var half := Vector3((walls as Vector2).x * 0.5, 0.0, (walls as Vector2).y * 0.5)
+			box = AABB(Vector3(-half.x, box.position.y, -half.z), Vector3(half.x * 2.0, box.size.y, half.z * 2.0))
+		WorldState.buildings.add(StringName(house.name), (house as Node3D).global_transform, box, walls is Vector2)

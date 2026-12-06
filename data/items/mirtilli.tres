@@ -8,5 +8,6 @@ id = &"mirtilli"
 display_name = "Vaccinium myrtillus - mirtillo nero"
 description = "Un rametto di mirtilli neri, dal sottobosco delle conifere in quota. Tingono le dita di viola."
 weight = 0.03
+volume = 0.19
 scene_path = "res://assets/oggetti/mirtilli.tscn"
 tags = Array[StringName]([&"cibo", &"frutto", &"commestibile"])

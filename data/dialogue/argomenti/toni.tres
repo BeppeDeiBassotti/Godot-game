@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_cygdu"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_pxd0s"]
 
-[sub_resource type="Resource" id="Resource_t_bianchina"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_ht01o"]
+script = ExtResource("2_pxd0s")
 id = &"t_bianchina"
 question = "Come si chiama la capra?"
 answer_surface = "Bianchina. Mh. Perché è bianca. Non serve tanta fantasia, lassù."
@@ -13,52 +13,137 @@ min_rapport_half = 10.0
 teaches_half = Array[StringName]([&"toni_bianchina_osteria"])
 affection_delta = 2.0
 
-[sub_resource type="Resource" id="Resource_t_toma"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_kjeta"]
+script = ExtResource("2_pxd0s")
 id = &"t_toma"
 question = "Che cosa fai, lassù?"
-about = &"baita_margaro"
-answer_surface = "Mungo, faccio la toma, porto la capra al pascolo. Il martedì e il sabato scendo dalla Pina."
-answer_half = "La toma la pago io, al comune, in natura. Il sindaco è salito una volta a contarmi le capre. Una. Ha scritto 'una' sul registro ed è sceso. Da allora mi porta rispetto."
-min_rapport_half = 20.0
+answer_surface = "Mungo, faccio la toma, porto le bestie al pascolo. Il martedì e il sabato scendo dalla Pina."
+answer_half = "La toma la pago al Comune, in natura. Il sindaco è salito una volta a contarmi le capre. Una. Ha scritto 'una' sul registro ed è sceso. Da allora mi porta rispetto."
 teaches_half = Array[StringName]([&"toni_toma_pina"])
+about = &"baita_margaro"
 
-[sub_resource type="Resource" id="Resource_t_ottavio"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_m4e5s"]
+script = ExtResource("2_pxd0s")
 id = &"t_ottavio"
 question = "E Ottavio?"
+answer_surface = "Mh. Faceva il mio mestiere. Male. Adesso fa il postino. Peggio."
+answer_half = "La sua capra, Ginevra. Dice che è sempre quella. Io me la ricordo con la macchia a destra. Adesso ce l'ha a sinistra. Le capre non cambiano lato, eh Bianchina?"
+teaches_half = Array[StringName]([&"ginevra_macchia"])
+secret_id = &"quarta_ginevra"
 about = &"ottavio"
-answer_surface = "Mh. Fa il mio mestiere. Male."
-answer_half = "Dice che il prato di là è suo. Il prato è dell'erba, e l'erba è di chi ci arriva prima. Io ci arrivo prima: mi alzo alle cinque. Lui alle cinque e un quarto."
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"toni_rivale_ottavio"])
 
-[sub_resource type="Resource" id="Resource_t_fumo"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_bmxfj"]
+script = ExtResource("2_pxd0s")
 id = &"t_fumo"
 question = "Che cosa fumi?"
 answer_surface = "Tabacco. Mh. Più o meno."
 answer_half = "Erbe di montagna. Le coltivo io, dietro il recinto. Fanno bene alle ossa e male alla memoria. Non ricordo chi me l'ha detto."
 min_rapport_half = 30.0
+answer_truth = "Ne coltivo più di quanta ne fumo. Il resto lo prende il ragazzo della fermata e la vende, e mi porta su il sale e il tabacco vero. Chi semina raccoglie, chi raccoglie vende. Eh, Bianchina?"
+min_rapport_truth = 65.0
 teaches_half = Array[StringName]([&"toni_canapa"])
+teaches_truth = Array[StringName]([&"toni_canapa_a_bill"])
+secret_id = &"canapaia"
+sensitivity = 5.0
+lie = "È per le bestie. Fa bene alle capre. Guarda Bianchina com'è serena."
+lie_teaches = Array[StringName]([&"toni_dice_per_capre"])
 
-[sub_resource type="Resource" id="Resource_t_notte"]
-script = ExtResource("1_topic")
-id = &"t_notte"
-question = "Di notte vedi qualcuno nel bosco?"
-about = &"bosco"
-secret_id = &"bosco_di_notte"
-sensitivity = 7.0
+[sub_resource type="Resource" id="Resource_6q8l7"]
+script = ExtResource("2_pxd0s")
+id = &"le_luci_del_lungo"
+question = "Di notte, dalla baita, vedi qualcosa?"
 answer_surface = "Di notte dormo. Mh. Quasi sempre."
-answer_half = "Il bosco di notte è pieno. Animali. Vento. Altre cose. Io dalla baita guardo, e sto zitto. Chi sta zitto non sbaglia."
+answer_half = "Le luci. Sul sentiero della miniera, il martedì e il sabato: una luce che sale e poi sparisce dentro il monte. È il Lungo. Gli lascio una fetta di toma sul sasso, ogni sera, così mi lascia stare. La mattina non c'è più. Mangia, il Lungo."
 min_rapport_half = 30.0
-teaches_half = Array[StringName]([&"toni_guarda_bosco"])
-answer_truth = "Il ragazzo. Quello di Ernesto. Passa sotto la baita quasi ogni notte, da solo, senza lanterna. Non so dove va e non gliel'ho mai chiesto. A Ernesto non l'ho detto. Non so se lui lo sa. Non dirlo tu."
-min_rapport_truth = 55.0
-teaches_truth = Array[StringName]([&"toni_vede_michele"])
-lie = "Nessuno. Chi vuoi che giri nel bosco di notte? Solo i caprioli."
-lie_teaches = Array[StringName]([&"toni_dice_nessuno"])
+teaches_half = Array[StringName]([&"luci_sentiero_miniera", &"toni_toma_lungo"])
+secret_id = &"toma_per_il_lungo"
+sensitivity = 5.0
+about = &"bosco"
+
+[sub_resource type="Resource" id="Resource_5hir2"]
+script = ExtResource("2_pxd0s")
+id = &"t_luci"
+question = "Che luce era?"
+parent_id = &"le_luci_del_lungo"
+answer_surface = "Una luce. Gialla. Che dondola."
+answer_half = "Una lanterna, quasi. E un rumore dentro il monte: tic, tic. Come uno che batte. Il Lungo batte, eh Bianchina? Chi l'avrebbe detto."
+min_rapport_half = 40.0
+teaches_half = Array[StringName]([&"luce_lanterna_martello"])
+secret_id = &"miniera"
+about = &"miniera"
+
+[sub_resource type="Resource" id="Resource_ahf1t"]
+script = ExtResource("2_pxd0s")
+id = &"t_toma_sasso"
+question = "Hai lasciato una fetta di toma su un sasso."
+requires_any_clue = Array[StringName]([&"toma_sul_sasso", &"lascia_la_toma"])
+answer_surface = "È per le volpi."
+answer_half = "Per il Lungo. Non ridere. Chi ride del Lungo, il Lungo se lo ricorda."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"toni_toma_lungo"])
+secret_id = &"toma_per_il_lungo"
+sensitivity = 6.0
+
+[sub_resource type="Resource" id="Resource_dy0jo"]
+script = ExtResource("2_pxd0s")
+id = &"tua_moglie_ti_scrive"
+question = "Eri sposato, Tóni?"
+answer_surface = "Mh. Una volta. È scappata con un francese, nel settantanove. Lo sanno tutti."
+answer_half = "Dalla Francia, in quarant'anni, neanche una cartolina. Neanche una. Le donne di qui sono così: quando vanno, vanno."
+min_rapport_half = 35.0
+answer_truth = "Non è andata in Francia. Litigavamo, sul dirupo. È scivolata. L'ho messa sotto il larice dell'alpeggio, quello dove non mi siedo mai. Si chiamava Teresa. Adesso lo sai. Bianchina, guarda da un'altra parte."
+min_rapport_truth = 90.0
+teaches_surface = Array[StringName]([&"toni_moglie_francese"])
+teaches_half = Array[StringName]([&"toni_nessuna_cartolina"])
+teaches_truth = Array[StringName]([&"toni_larice"])
+secret_id = &"larice"
+sensitivity = 6.0
+lie = "In Francia, col suo francese. Starà mangiando le lumache. Buon pro le faccia."
+lie_teaches = Array[StringName]([&"toni_dice_francia"])
+
+[sub_resource type="Resource" id="Resource_gvbrp"]
+script = ExtResource("2_pxd0s")
+id = &"t_larice"
+question = "Sotto il larice dell'alpeggio non ti siedi mai."
+requires_any_clue = Array[StringName]([&"mai_sotto_il_larice", &"fede_sotto_il_larice"])
+answer_surface = "C'è l'ombra sbagliata. Mh."
+answer_half = "Ci sono alberi che sono alberi, e alberi che sono altro. Quello lì lascialo stare."
+min_rapport_half = 70.0
+teaches_half = Array[StringName]([&"toni_larice_altro"])
+secret_id = &"larice"
+sensitivity = 18.0
+affection_delta = -3.0
+
+[sub_resource type="Resource" id="Resource_j4c3j"]
+script = ExtResource("2_pxd0s")
+id = &"t_grappa"
+question = "Cosa bevi, lassù?"
+answer_surface = "Acqua del torrente. E grappa. Più grappa."
+answer_half = "La grappa buona la fa il minatore, in cantina. Me ne porto su una damigiana al mese. Altro che Biella: a Biella l'acqua è cattiva."
+teaches_half = Array[StringName]([&"grappa_di_ernesto_voce"])
+secret_id = &"grappa_ernesto"
+
+[sub_resource type="Resource" id="Resource_1xq4b"]
+script = ExtResource("2_pxd0s")
+id = &"t_posta"
+question = "Ti arriva posta, alla baita?"
+answer_surface = "A me non scrive più nessuno. Neanche la pensione."
+answer_half = "Una volta mi scrivevano. Mia sorella, da Cuneo. La pensione, il veterinario. Poi più niente. Da tre anni. Come se fossi morto, eh Bianchina? Ma io sono qui."
+min_rapport_half = 25.0
+teaches_surface = Array[StringName]([&"toni_nessuno_scrive"])
+teaches_half = Array[StringName]([&"toni_niente_da_tre_anni"])
+secret_id = &"lettere_di_toni"
+
+[sub_resource type="Resource" id="Resource_s4vtb"]
+script = ExtResource("2_pxd0s")
+id = &"t_bosco"
+question = "E nel bosco, di notte, gira qualcuno?"
+answer_surface = "Animali. Vento. Altre cose. Mh."
+answer_half = "Il ragazzo di Ernesto. Passa sotto la baita quasi ogni notte, da solo, senza lanterna. Non so dove va e non gliel'ho mai chiesto. Chi sta zitto non sbaglia."
+min_rapport_half = 40.0
+teaches_half = Array[StringName]([&"toni_vede_michele", &"michele_bosco_notte"])
+about = &"bosco"
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_t_bianchina"), SubResource("Resource_t_toma"), SubResource("Resource_t_ottavio"), SubResource("Resource_t_fumo"), SubResource("Resource_t_notte")])
+script = ExtResource("1_cygdu")
+topics = Array[ExtResource("2_pxd0s")]([SubResource("Resource_ht01o"), SubResource("Resource_kjeta"), SubResource("Resource_m4e5s"), SubResource("Resource_bmxfj"), SubResource("Resource_6q8l7"), SubResource("Resource_5hir2"), SubResource("Resource_ahf1t"), SubResource("Resource_dy0jo"), SubResource("Resource_gvbrp"), SubResource("Resource_j4c3j"), SubResource("Resource_1xq4b"), SubResource("Resource_s4vtb")])

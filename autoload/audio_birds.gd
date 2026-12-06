@@ -9,8 +9,8 @@ const INTERVAL := 0.5
 ## Volume di un cinguettio e di un frullo (dB) e fin dove si sentono.
 const SONG_DB := -10.0
 const FLUSH_DB := -4.0
-## Il bus dell'ambiente (Audio.BUS_AMBIENT): il cursore "Ambiente" regola anche gli uccelli.
-const BUS := &"Ambiente"
+## Il bus degli animali (Audio.BUS_ANIMALS): il cursore "Animali" regola anche i cinguettii.
+const BUS := &"Animali"
 
 var song := BirdSong.new()
 ## Alberi entro BirdSong.HEAR_RADIUS dall'ultimo controllo: li usa il coro di fondo.

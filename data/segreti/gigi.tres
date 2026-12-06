@@ -5,15 +5,165 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_dwij5"]
 
 [sub_resource type="Resource" id="Resource_ds85t"]
+script = ExtResource("3_dwij5")
+id = &"foto_gigi_bambino"
+secret_id = &"padre_nino"
+kind = 1
+ref = &"foto_gigi_bambino"
+place = &"casa_rosa"
+strength = 50.0
+proof = true
+note = "Una foto di Gigi a nove anni: è identico a Nino."
+
+[sub_resource type="Resource" id="Resource_c1w8c"]
+script = ExtResource("3_dwij5")
+id = &"riga_nel_quaderno"
+secret_id = &"padre_nino"
+kind = 1
+ref = &"riga_nel_quaderno"
+place = &"negozio"
+strength = 40.0
+proof = true
+note = "Nel quaderno della Pina, ogni mese: \"G. — per N.\""
+
+[sub_resource type="Resource" id="Resource_5y272"]
+script = ExtResource("3_dwij5")
+id = &"busta_alla_pina"
+secret_id = &"padre_nino"
+kind = 3
+ref = &"dare_busta"
+place = &"negozio"
+note = "Gigi passa una busta alla Pina, senza comprare niente."
+
+[sub_resource type="Resource" id="Resource_a2d87"]
+script = ExtResource("3_dwij5")
+id = &"caramelle_a_nino"
+secret_id = &"padre_nino"
+kind = 3
+ref = &"regalare_a_nino"
+place = &"piazzetta"
+strength = 15.0
+note = "Gigi regala a Nino caramelle e monetine, e lo guarda a lungo."
+
+[sub_resource type="Resource" id="Resource_gbipt"]
+script = ExtResource("3_dwij5")
+id = &"pina@padre_nino"
+secret_id = &"padre_nino"
+kind = 5
+ref = &"pina"
+strength = 35.0
+note = "La Pina, di Gigi e Nino, ha detto mezza frase e poi si è morsa la lingua."
+
+[sub_resource type="Resource" id="Resource_xd1nf"]
 script = ExtResource("2_xk5jx")
 id = &"padre_nino"
 owner_id = &"gigi"
 title = "Gigi è il padre di Nino"
-vague_title = "Gigi guarda Nino in un modo strano"
-description = "È il padre di Nino, il figlio della Pina. Rosa non lo sa. E il giovedì si gioca a carte, di nascosto, l'incasso della settimana."
-draft = true
+vague_title = "Il papà di Nino (vero)"
+kind = 2
+description = "È il padre di Nino. La Pina lo sa, Rosa no. Ogni mese passa una busta di soldi alla Pina."
+fact_verb = &"fathered"
+fact_object = &"padre_nino"
+told_as = "{s} è il padre di Nino"
+vague_as = Array[String](["Nino somiglia a qualcuno del paese", "La Pina ha avuto una storia"])
+known_by = Array[StringName]([&"pina"])
+stake = 90.0
+cover = "Gli voglio bene come a un nipote."
+aftermath = Array[StringName]([&"rompe_coppia", &"scena", &"vergogna"])
+clues = Array[ExtResource("3_dwij5")]([SubResource("Resource_ds85t"), SubResource("Resource_c1w8c"), SubResource("Resource_5y272"), SubResource("Resource_a2d87"), SubResource("Resource_gbipt")])
+
+[sub_resource type="Resource" id="Resource_p1rxn"]
+script = ExtResource("3_dwij5")
+id = &"paghero_di_gigi"
+secret_id = &"incasso_carte"
+kind = 1
+ref = &"paghero_di_gigi"
+place = &"ambulatorio"
+strength = 55.0
+proof = true
+note = "Nel cassetto di Ettore dei pagherò firmati \"G.\""
+
+[sub_resource type="Resource" id="Resource_aj8gn"]
+script = ExtResource("3_dwij5")
+id = &"cassa_che_non_torna"
+secret_id = &"incasso_carte"
+kind = 1
+ref = &"cassa_che_non_torna"
+place = &"osteria"
+note = "Il venerdì la cassa dell'osteria non torna."
+
+[sub_resource type="Resource" id="Resource_1gw3t"]
+script = ExtResource("3_dwij5")
+id = &"ettore@incasso_carte"
+secret_id = &"incasso_carte"
+kind = 5
+ref = &"ettore"
+note = "Ettore: il giovedì Gigi punta più di quello che ha in tasca."
+
+[sub_resource type="Resource" id="Resource_713rm"]
+script = ExtResource("2_xk5jx")
+id = &"incasso_carte"
+owner_id = &"gigi"
+title = "Gigi si gioca l'incasso"
+vague_title = "La cassa dell'osteria"
+description = "Il giovedì si gioca a carte l'incasso della settimana, e lo perde con Ettore."
+fact_verb = &"gambles"
+fact_object = &"incasso_carte"
+told_as = "{s} il giovedì si gioca a carte l'incasso dell'osteria"
+vague_as = Array[String](["All'osteria girano soldi alle carte"])
+known_by = Array[StringName]([&"ettore"])
+stake = 55.0
+cover = "Ho pagato il fornitore in contanti."
+aftermath = Array[StringName]([&"smette", &"scena"])
+clues = Array[ExtResource("3_dwij5")]([SubResource("Resource_p1rxn"), SubResource("Resource_aj8gn"), SubResource("Resource_1gw3t")])
+
+[sub_resource type="Resource" id="Resource_e3x0n"]
+script = ExtResource("3_dwij5")
+id = &"volantino_luigini"
+secret_id = &"grande_luigini"
+kind = 1
+ref = &"volantino_luigini"
+place = &"casa_rosa"
+strength = 55.0
+proof = true
+note = "Un volantino: \"Il Grande Luigini, magia per matrimoni e cresime\". La faccia è quella di Gigi."
+
+[sub_resource type="Resource" id="Resource_bg0mc"]
+script = ExtResource("3_dwij5")
+id = &"cilindro_in_soffitta"
+secret_id = &"grande_luigini"
+kind = 1
+ref = &"cilindro_in_soffitta"
+place = &"casa_rosa"
+note = "In soffitta un cilindro e un mazzo di carte truccato."
+
+[sub_resource type="Resource" id="Resource_mmhn4"]
+script = ExtResource("3_dwij5")
+id = &"come_sta_tuo_fratello@grande_luigini"
+secret_id = &"grande_luigini"
+kind = 4
+ref = &"come_sta_tuo_fratello"
+strength = 25.0
+note = "Gigi del fratello malato non ricorda mai il nome uguale."
+
+[sub_resource type="Resource" id="Resource_yty2b"]
+script = ExtResource("2_xk5jx")
+id = &"grande_luigini"
+owner_id = &"gigi"
+title = "Il Grande Luigini"
+vague_title = "I sabati di Gigi"
+kind = 1
+description = "Un sabato al mese, quando dice di andare dal fratello malato, fa il prestigiatore ai matrimoni a Torino. Non ha nessun fratello. Le barzellette brutte le dice apposta."
+fact_verb = &"lied_about_self"
+fact_object = &"grande_luigini"
+told_as = "{s} non ha nessun fratello malato: a Torino fa il prestigiatore ai matrimoni"
+vague_as = Array[String](["Gigi ha un'altra donna a Torino"])
+stake = 25.0
+cover = "Vado da mio fratello che sta male."
+aftermath = Array[StringName]([&"sollievo", &"gelosia"])
+clues = Array[ExtResource("3_dwij5")]([SubResource("Resource_e3x0n"), SubResource("Resource_bg0mc"), SubResource("Resource_mmhn4")])
 
 [resource]
 script = ExtResource("1_lv621")
 owner_id = &"gigi"
-secrets = Array[ExtResource("2_xk5jx")]([SubResource("Resource_ds85t")])
+secrets = Array[ExtResource("2_xk5jx")]([SubResource("Resource_xd1nf"), SubResource("Resource_713rm"), SubResource("Resource_yty2b")])

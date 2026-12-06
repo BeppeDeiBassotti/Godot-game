@@ -6,29 +6,106 @@
 
 [sub_resource type="Resource" id="Resource_3kijy"]
 script = ExtResource("3_bb7cg")
-id = &"diario_parroco@senza_fede"
-secret_id = &"senza_fede"
-ref = &"diario_parroco"
-strength = 35.0
+id = &"lettera_da_buenos_aires"
+secret_id = &"gemello"
+kind = 1
+ref = &"lettera_da_buenos_aires"
+place = &"casa_don_livio"
+strength = 60.0
+proof = true
+note = "Una lettera da Buenos Aires: \"Caro Lino, come va la mia parrocchia?\" Firmato: Livio."
 
 [sub_resource type="Resource" id="Resource_lgpca"]
 script = ExtResource("3_bb7cg")
-id = &"busta_offerte@senza_fede"
-secret_id = &"senza_fede"
-ref = &"busta_offerte"
-strength = 35.0
+id = &"foto_seminario@gemello"
+secret_id = &"gemello"
+ref = &"foto_seminario"
+strength = 25.0
+note = "Nella foto del seminario il giovane Livio scrive con la sinistra. Don Livio usa la destra."
 
 [sub_resource type="Resource" id="Resource_a75gs"]
+script = ExtResource("3_bb7cg")
+id = &"latino_sbagliato"
+secret_id = &"gemello"
+kind = 3
+ref = &"celebrare"
+place = &"chiesa"
+strength = 20.0
+note = "A messa Don Livio sbaglia il latino, sempre negli stessi punti."
+
+[sub_resource type="Resource" id="Resource_8wvac"]
+script = ExtResource("3_bb7cg")
+id = &"dove_hai_studiato@gemello"
+secret_id = &"gemello"
+kind = 4
+ref = &"dove_hai_studiato"
+strength = 20.0
+note = "Del seminario Don Livio ricorda poco, e cambia discorso."
+
+[sub_resource type="Resource" id="Resource_hhnpf"]
 script = ExtResource("2_v5010")
-id = &"senza_fede"
+id = &"gemello"
 owner_id = &"don_livio"
-title = "Il parroco che non crede più"
-vague_title = "Don Livio e la campana: qualcosa non torna"
-description = "Non crede più in Dio da anni. Sa che la campana che suona da sola non è opera sua, ma lascia credere al miracolo."
-clues = Array[ExtResource("3_bb7cg")]([SubResource("Resource_3kijy"), SubResource("Resource_lgpca")])
-draft = true
+title = "Don Livio è suo fratello Lino"
+vague_title = "Chi è Don Livio"
+kind = 1
+description = "Non è Don Livio: è Lino, il gemello. Il vero Livio nel 1998 è scappato in Argentina con una donna, e Lino ha preso il suo posto per non dare il dispiacere alla madre. Non ha mai creduto in Dio: la messa l'ha imparata dai libri."
+fact_verb = &"impersonates"
+fact_object = &"gemello"
+told_as = "{s} non è un prete: è il gemello Lino, e il vero Don Livio è in Argentina"
+vague_as = Array[String](["Don Livio non è un prete vero", "Don Livio ha un fratello in America"])
+stake = 90.0
+cover = "Il latino si dimentica, figliolo."
+aftermath = Array[StringName]([&"perde_posto", &"vergogna", &"giustizia"])
+clues = Array[ExtResource("3_bb7cg")]([SubResource("Resource_3kijy"), SubResource("Resource_lgpca"), SubResource("Resource_a75gs"), SubResource("Resource_8wvac")])
+
+[sub_resource type="Resource" id="Resource_8k34l"]
+script = ExtResource("3_bb7cg")
+id = &"lettere_nel_breviario"
+secret_id = &"lettere_alla_pina"
+kind = 1
+ref = &"lettere_nel_breviario"
+place = &"chiesa"
+strength = 60.0
+proof = true
+note = "Tra le pagine del breviario, lettere mai spedite: \"Cara Giuseppina…\""
+
+[sub_resource type="Resource" id="Resource_3l7yy"]
+script = ExtResource("3_bb7cg")
+id = &"arrossisce"
+secret_id = &"lettere_alla_pina"
+kind = 3
+ref = &"salutare"
+place = &"negozio"
+strength = 25.0
+note = "Quando passa la Pina, Don Livio arrossisce e sbaglia il saluto."
+
+[sub_resource type="Resource" id="Resource_ullsf"]
+script = ExtResource("3_bb7cg")
+id = &"e_la_pina@lettere_alla_pina"
+secret_id = &"lettere_alla_pina"
+kind = 4
+ref = &"e_la_pina"
+strength = 25.0
+note = "Se gli nomini la Pina, Don Livio perde il filo."
+
+[sub_resource type="Resource" id="Resource_sfm0o"]
+script = ExtResource("2_v5010")
+id = &"lettere_alla_pina"
+owner_id = &"don_livio"
+title = "Don Livio è innamorato della Pina"
+vague_title = "Le lettere nel breviario"
+description = "È innamorato della Pina. Le scrive lettere che non spedisce, nascoste nel breviario."
+fact_verb = &"odd_habit"
+fact_object = &"lettere_alla_pina"
+told_as = "{s} è innamorato della Pina e le scrive lettere che non spedisce"
+vague_as = Array[String](["Il prete scrive lettere a una donna"])
+stake = 55.0
+cover = "Sono preghiere."
+aftermath = Array[StringName]([&"vergogna"])
+clues = Array[ExtResource("3_bb7cg")]([SubResource("Resource_8k34l"), SubResource("Resource_3l7yy"), SubResource("Resource_ullsf")])
 
 [resource]
 script = ExtResource("1_rvvjm")
 owner_id = &"don_livio"
-secrets = Array[ExtResource("2_v5010")]([SubResource("Resource_a75gs")])
+secrets = Array[ExtResource("2_v5010")]([SubResource("Resource_hhnpf"), SubResource("Resource_sfm0o")])

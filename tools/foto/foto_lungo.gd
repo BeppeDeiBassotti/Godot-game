@@ -73,6 +73,7 @@ func _process(_delta: float) -> void:
 			_player.global_position = _woods_spot() + Vector3.UP * 1.0
 			_player.velocity = Vector3.ZERO
 			_face(_player.global_position + Vector3.FORWARD)
+			WorldState.stalker_enabled = true  # di base è spento
 			WorldState.stalker.dread = 0.55
 			_step = 1
 		1:

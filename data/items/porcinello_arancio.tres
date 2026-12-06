@@ -8,5 +8,6 @@ id = &"porcinello_arancio"
 display_name = "Leccinum versipelle - porcinello arancio"
 description = "La crava arancione: cappello arancio fulvo con la pellicina che sborda. Sotto le betulle; la carne annerisce al taglio."
 weight = 0.1
+volume = 1.1
 scene_path = "res://assets/oggetti/porcinello_arancio.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

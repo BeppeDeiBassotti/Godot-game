@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_dr2kf"]
+
+[resource]
+script = ExtResource("1_dr2kf")
+id = &"tetto_piode"
+label = "Rimettere le piode"
+area = &"tetto"
+before_text = "Metà delle piode è scivolata giù: quando piove, piove anche dentro."
+after_text = "Le piode sono tornate al loro posto, una sull'altra. Dentro non piove più."
+requires = Array[StringName]([&"tetto_travi"])
+materials = {
+&"calce": 1,
+&"pioda": 8
+}
+tools = Array[StringName]([&"martello"])
+hours = 8.0
+min_help_hours = 3.0
+skilled = {
+&"ernesto": 1.2,
+&"ottavio": 1.3,
+&"toni": 1.5
+}
+ask_help = "Mi passerebbe le piode mentre le rimetto sul tetto?"
+help_rapport = 14.0
+help_session = 3.0
+effects = {
+&"riparo": 0.7
+}

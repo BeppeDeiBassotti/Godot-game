@@ -8,6 +8,7 @@ id = &"sgabello"
 display_name = "Sgabello"
 description = "Uno sgabello a tre gambe. Non traballa mai, nemmeno sui pavimenti storti."
 weight = 2.0
+volume = 52.02
 scene_path = "res://assets/oggetti/sgabello.tscn"
 tags = Array[StringName]([&"mobile"])
 carry = &"ingombrante"

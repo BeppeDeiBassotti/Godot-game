@@ -204,9 +204,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			drop()
 	elif event.is_action_pressed("use_lock"):
+		# F guardando una serratura: chiave, grimaldello o forzare. Altrove: scambia le mani
 		var target := looked_at()
-		if target != null:
+		if target != null and Character.lock_id_of(target) != &"":
 			use_lock(target)
+		elif agent != null and not is_grabbing():
+			agent.swap_hands()
 	elif event.is_action_pressed("knock"):
 		var door := looked_at()
 		if door != null and door.has_method(&"knock"):
@@ -230,6 +233,7 @@ func _physics_process(delta: float) -> void:
 	if controls_locked():
 		move_input = Vector3.ZERO
 		wants_sprint = false
+		climb_input = 0.0
 		wants_crouch = pocket_victim != null  # chi fruga nelle tasche resta basso
 		_watch_pockets()
 	else:
@@ -239,8 +243,12 @@ func _physics_process(delta: float) -> void:
 		if aim_fov > 0.0:
 			move_input *= AIM_MOVE_FACTOR
 		wants_crouch = Input.is_action_pressed("crouch")
+		climb_input = -input_dir.y  # appeso alla corda: avanti sale, indietro scende
 		if Input.is_action_just_pressed("jump"):
-			_since_jump_press = 0.0
+			if is_climbing():
+				stop_climb()  # lascia la corda (e cade)
+			else:
+				_since_jump_press = 0.0
 	_update_press(delta)
 	_update_jump(delta)
 	_look_around(delta)

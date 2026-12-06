@@ -6,39 +6,279 @@
 
 [sub_resource type="Resource" id="Resource_7kyx4"]
 script = ExtResource("3_qlor4")
-id = &"fiori_ingresso_miniera"
-secret_id = &"miniera_1974"
-kind = 1
-ref = &"fiori_ingresso_miniera"
+id = &"visto_al_cunicolo"
+secret_id = &"miniera"
+kind = 3
+ref = &"scavare_miniera"
 place = &"miniera"
-strength = 35.0
-note = "Fiori freschi all'ingresso della miniera."
+strength = 50.0
+note = "Ernesto entra di notte nel cunicolo del vento con la lanterna e il martello."
 
 [sub_resource type="Resource" id="Resource_xwxwg"]
 script = ExtResource("3_qlor4")
-id = &"lettera_ines@miniera_1974"
-secret_id = &"miniera_1974"
-ref = &"lettera_ines"
-strength = 35.0
+id = &"visto_in_sacrestia"
+secret_id = &"miniera"
+kind = 3
+ref = &"pulire_cristalli"
+place = &"chiesa"
+strength = 45.0
+note = "Don Livio di notte in sacrestia: sul tavolo, tra i teli dell'altare, dei cristalli."
 
 [sub_resource type="Resource" id="Resource_v3big"]
 script = ExtResource("3_qlor4")
-id = &"foto_squadra_1974@miniera_1974"
-secret_id = &"miniera_1974"
-ref = &"foto_squadra_1974"
-strength = 35.0
+id = &"ricevuta_keller"
+secret_id = &"miniera"
+kind = 1
+ref = &"ricevuta_keller"
+place = &"municipio"
+strength = 45.0
+proof = true
+note = "Una ricevuta di Keller Mineralien, Lugano, tra le carte del sindaco."
 
 [sub_resource type="Resource" id="Resource_4rywp"]
+script = ExtResource("3_qlor4")
+id = &"registro_trasferte"
+secret_id = &"miniera"
+kind = 1
+ref = &"registro_trasferte"
+place = &"municipio"
+strength = 20.0
+note = "Il registro del Comune: una trasferta \"in Provincia\" ogni primo lunedì del mese."
+
+[sub_resource type="Resource" id="Resource_r6vfo"]
+script = ExtResource("3_qlor4")
+id = &"chiave_cancello_miniera"
+secret_id = &"miniera"
+kind = 1
+ref = &"chiave_cancello_miniera"
+place = &"municipio"
+strength = 15.0
+note = "La chiave del cancello della miniera, nuova, nel cassetto del sindaco."
+
+[sub_resource type="Resource" id="Resource_6xhms"]
+script = ExtResource("3_qlor4")
+id = &"franchi_nella_busta"
+secret_id = &"miniera"
+kind = 1
+ref = &"franchi_nella_busta"
+place = &"chiesa"
+strength = 20.0
+note = "Nella busta delle offerte ci sono dei franchi svizzeri."
+
+[sub_resource type="Resource" id="Resource_uluww"]
+script = ExtResource("3_qlor4")
+id = &"scheggia_fluorite"
+secret_id = &"miniera"
+kind = 1
+ref = &"scheggia_fluorite"
+place = &"casa_ernesto"
+strength = 25.0
+note = "Una scheggia di fluorite rosa sul pavimento della cantina di Ernesto."
+
+[sub_resource type="Resource" id="Resource_7ml08"]
+script = ExtResource("3_qlor4")
+id = &"polvere_sugli_scarponi"
+secret_id = &"miniera"
+kind = 1
+ref = &"polvere_sugli_scarponi"
+place = &"casa_ernesto"
+strength = 15.0
+note = "All'alba gli scarponi di Ernesto sono bianchi di polvere di talco."
+
+[sub_resource type="Resource" id="Resource_do6od"]
+script = ExtResource("3_qlor4")
+id = &"disegno_di_michele"
+secret_id = &"miniera"
+kind = 1
+ref = &"disegno_di_michele"
+place = &"scuola"
+strength = 25.0
+note = "Un disegno di Michele appeso in classe: \"papà nella montagna con la luce\"."
+
+[sub_resource type="Resource" id="Resource_psy80"]
+script = ExtResource("3_qlor4")
+id = &"quaderno_del_nonno"
+secret_id = &"miniera"
+kind = 1
+ref = &"quaderno_del_nonno"
+place = &"casa_giulia"
+strength = 25.0
+note = "Il quaderno del nonno di Giulia: \"una vena che il caposquadra non ha messo a rapporto\"."
+
+[sub_resource type="Resource" id="Resource_7oa7b"]
+script = ExtResource("3_qlor4")
+id = &"toni@miniera"
+secret_id = &"miniera"
+kind = 5
+ref = &"toni"
+strength = 15.0
+note = "Tóni: di notte sul sentiero della miniera si vede una luce. Per lui è il Lungo."
+
+[sub_resource type="Resource" id="Resource_6dg4p"]
+script = ExtResource("3_qlor4")
+id = &"rosa@miniera"
+secret_id = &"miniera"
+kind = 5
+ref = &"rosa"
+strength = 15.0
+note = "Rosa: al sindaco arrivano cartoline da Lugano."
+
+[sub_resource type="Resource" id="Resource_bf1rp"]
+script = ExtResource("3_qlor4")
+id = &"pina@miniera"
+secret_id = &"miniera"
+kind = 5
+ref = &"pina"
+strength = 15.0
+note = "La Pina: una volta Don Livio ha pagato con venti franchi svizzeri, \"per sbaglio\"."
+
+[sub_resource type="Resource" id="Resource_m3qpf"]
+script = ExtResource("3_qlor4")
+id = &"complici_miniera"
+secret_id = &"miniera"
+kind = 2
+ref = &"complici_miniera"
+strength = 35.0
+note = "Due di loro, da soli, parlavano sottovoce della vena e di Lugano."
+
+[sub_resource type="Resource" id="Resource_wv6t5"]
 script = ExtResource("2_3l7eg")
-id = &"miniera_1974"
+id = &"miniera"
 owner_id = &"ernesto"
-title = "Ernesto e l'incidente del '74"
-vague_title = "Ernesto non parla della miniera"
-description = "Era il caposquadra il giorno dell'incidente in miniera e ha coperto la verità. Di notte porta qualcosa all'ingresso della miniera."
-clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_7kyx4"), SubResource("Resource_xwxwg"), SubResource("Resource_v3big")])
-draft = true
+title = "La vena di Santa Barbara"
+vague_title = "Luci alla miniera"
+kind = 2
+description = "Nel 1986, all'ultimo turno, Ernesto ha trovato una vena di cristallo di rocca e fluorite rosa e non l'ha messa a rapporto. Dal 1998 la scava di notte, il martedì e il sabato, dal cunicolo del vento. Don Livio pulisce i cristalli in sacrestia, il sindaco Aldo li porta a Lugano il primo lunedì del mese e li vende al signor Keller. I soldi tengono in piedi il Comune, la scuola e il tetto della chiesa."
+fact_verb = &"smuggles"
+fact_object = &"miniera"
+told_as = "{s}, Don Livio e il sindaco scavano cristalli di notte alla miniera e li vendono in Svizzera"
+vague_as = Array[String](["Di notte alla miniera ci va qualcuno, cercano l'oro", "Il sindaco va in Svizzera a portare i soldi del Comune"])
+involved = Array[StringName]([&"don_livio", &"aldo"])
+stake = 90.0
+cover = "Vado giù in cantina a farmi una grappa."
+aftermath = Array[StringName]([&"giustizia", &"scena", &"perde_posto", &"nega_per_sempre"])
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_7kyx4"), SubResource("Resource_xwxwg"), SubResource("Resource_v3big"), SubResource("Resource_4rywp"), SubResource("Resource_r6vfo"), SubResource("Resource_6xhms"), SubResource("Resource_uluww"), SubResource("Resource_7ml08"), SubResource("Resource_do6od"), SubResource("Resource_psy80"), SubResource("Resource_7oa7b"), SubResource("Resource_6dg4p"), SubResource("Resource_bf1rp"), SubResource("Resource_m3qpf")])
+
+[sub_resource type="Resource" id="Resource_x5aw0"]
+script = ExtResource("3_qlor4")
+id = &"alambicco"
+secret_id = &"grappa_ernesto"
+kind = 1
+ref = &"alambicco"
+place = &"casa_ernesto"
+strength = 60.0
+proof = true
+note = "Dietro la botte, in cantina, c'è un alambicco ancora tiepido."
+
+[sub_resource type="Resource" id="Resource_bqbbl"]
+script = ExtResource("3_qlor4")
+id = &"odore_in_cantina"
+secret_id = &"grappa_ernesto"
+kind = 1
+ref = &"odore_in_cantina"
+place = &"casa_ernesto"
+strength = 20.0
+note = "La cantina di Ernesto sa di vinaccia e di fumo."
+
+[sub_resource type="Resource" id="Resource_o0sot"]
+script = ExtResource("3_qlor4")
+id = &"bottiglie_senza_etichetta"
+secret_id = &"grappa_ernesto"
+kind = 1
+ref = &"bottiglie_senza_etichetta"
+place = &"osteria"
+strength = 25.0
+note = "All'osteria, sotto il banco, bottiglie di grappa senza etichetta."
+
+[sub_resource type="Resource" id="Resource_7pab5"]
+script = ExtResource("3_qlor4")
+id = &"toni@grappa_ernesto"
+secret_id = &"grappa_ernesto"
+kind = 5
+ref = &"toni"
+note = "Tóni: la grappa buona la fa Ernesto, e lui la compra."
+
+[sub_resource type="Resource" id="Resource_t1fgl"]
+script = ExtResource("3_qlor4")
+id = &"gigi@grappa_ernesto"
+secret_id = &"grappa_ernesto"
+kind = 5
+ref = &"gigi"
+note = "Gigi: la grappa dell'osteria non viene da Biella."
+
+[sub_resource type="Resource" id="Resource_osdxf"]
+script = ExtResource("2_3l7eg")
+id = &"grappa_ernesto"
+owner_id = &"ernesto"
+title = "La grappa di Ernesto"
+vague_title = "La cantina di Ernesto"
+description = "Distilla grappa con un alambicco in cantina e la vende sottobanco. Tóni la compra, Gigi la versa all'osteria in bottiglie senza etichetta."
+fact_verb = &"distills"
+fact_object = &"grappa_ernesto"
+told_as = "{s} distilla grappa in cantina e la vende sottobanco"
+vague_as = Array[String](["Ernesto beve di nascosto in cantina"])
+known_by = Array[StringName]([&"toni", &"gigi"])
+stake = 25.0
+cover = "È grappa di un amico di Biella."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_x5aw0"), SubResource("Resource_bqbbl"), SubResource("Resource_o0sot"), SubResource("Resource_7pab5"), SubResource("Resource_t1fgl")])
+
+[sub_resource type="Resource" id="Resource_ip78m"]
+script = ExtResource("3_qlor4")
+id = &"patentino_con_la_croce"
+secret_id = &"non_sa_leggere"
+kind = 1
+ref = &"patentino_con_la_croce"
+place = &"casa_ernesto"
+strength = 50.0
+proof = true
+note = "Il patentino dei funghi di Ernesto è firmato con una croce."
+
+[sub_resource type="Resource" id="Resource_qgqxc"]
+script = ExtResource("3_qlor4")
+id = &"giornale_al_contrario"
+secret_id = &"non_sa_leggere"
+kind = 3
+ref = &"leggere"
+place = &"osteria"
+note = "Ernesto tiene il giornale al contrario."
+
+[sub_resource type="Resource" id="Resource_husou"]
+script = ExtResource("3_qlor4")
+id = &"leggimi_la_bacheca@non_sa_leggere"
+secret_id = &"non_sa_leggere"
+kind = 4
+ref = &"leggimi_la_bacheca"
+strength = 25.0
+note = "Ernesto ti ha chiesto di leggergli la bacheca: \"ho lasciato gli occhiali a casa\"."
+
+[sub_resource type="Resource" id="Resource_ma3x6"]
+script = ExtResource("3_qlor4")
+id = &"ines@non_sa_leggere"
+secret_id = &"non_sa_leggere"
+kind = 5
+ref = &"ines"
+strength = 35.0
+note = "Ines: le carte, in casa, le legge lei."
+
+[sub_resource type="Resource" id="Resource_err6d"]
+script = ExtResource("2_3l7eg")
+id = &"non_sa_leggere"
+owner_id = &"ernesto"
+title = "Ernesto non sa leggere"
+vague_title = "Gli occhiali di Ernesto"
+description = "Da sessant'anni fa finta di saper leggere. Legge per lui l'Ines, \"perché ha gli occhiali rotti\"."
+fact_verb = &"odd_habit"
+fact_object = &"non_sa_leggere"
+told_as = "{s} non sa leggere, e da sessant'anni fa finta"
+vague_as = Array[String](["Ernesto ci vede poco", "Ernesto non è mai andato a scuola"])
+known_by = Array[StringName]([&"ines"])
+stake = 55.0
+cover = "Ho lasciato gli occhiali a casa."
+aftermath = Array[StringName]([&"vergogna"])
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_ip78m"), SubResource("Resource_qgqxc"), SubResource("Resource_husou"), SubResource("Resource_ma3x6")])
 
 [resource]
 script = ExtResource("1_r0ldd")
 owner_id = &"ernesto"
-secrets = Array[ExtResource("2_3l7eg")]([SubResource("Resource_4rywp")])
+secrets = Array[ExtResource("2_3l7eg")]([SubResource("Resource_wv6t5"), SubResource("Resource_osdxf"), SubResource("Resource_err6d")])

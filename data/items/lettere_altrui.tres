@@ -8,5 +8,6 @@ id = &"lettere_altrui"
 display_name = "Lettere degli altri"
 description = "Lettere indirizzate a mezzo paese, aperte col vapore e richiuse con cura."
 weight = 0.05
+volume = 0.35
 scene_path = "res://assets/oggetti/lettere_altrui.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])

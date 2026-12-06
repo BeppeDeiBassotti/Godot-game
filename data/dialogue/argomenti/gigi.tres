@@ -1,66 +1,113 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_lrmkn"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_pxl01"]
 
-[sub_resource type="Resource" id="Resource_g_osteria"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_7ghxe"]
+script = ExtResource("2_pxl01")
 id = &"g_osteria"
 question = "Come va l'osteria?"
-about = &"osteria"
 answer_surface = "Si tira avanti! Il vino è buono, i clienti un po' meno, ah ah."
-answer_half = "Rosa la sera fa i conti e sospira. Io porto su il vino dalla cantina e faccio finta di non sentire."
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"rosa_conti"])
+answer_half = "Rosa la sera fa i conti e sospira. Il mercoledì va a Torino dalla sarta e torna senza vestiti nuovi. Io porto su il vino dalla cantina e faccio finta di non vedere."
+teaches_half = Array[StringName]([&"rosa_conti", &"rosa_gite_torino"])
+about = &"osteria"
 
-[sub_resource type="Resource" id="Resource_g_trota"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_qmavt"]
+script = ExtResource("2_pxl01")
 id = &"g_trota"
 question = "Che cos'è quella trota sul muro?"
 answer_surface = "Quattro chili e due, nel '79, nel torrente qui sotto! Nessuno ci crede."
-answer_half = "Va bene, va bene: era della pescheria di Biella. Ma il torrente gliel'ho fatto vedere, alla trota."
+answer_half = "Va bene, va bene: era della pescheria di Biella. Ma il torrente gliel'ho fatto vedere, alla trota. Ai miei tempi bastava."
 min_rapport_half = 15.0
 affection_delta = 1.0
 
-[sub_resource type="Resource" id="Resource_g_carte"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_0xssg"]
+script = ExtResource("2_pxl01")
 id = &"g_carte"
 question = "Si gioca forte, il giovedì?"
-secret_id = &"padre_nino"
-sensitivity = 5.0
 answer_surface = "Briscola, tra amici. Due soldi per il gusto."
-answer_half = "Due soldi, ehm. Più di due. Ma non <<lo dica|dirlo>> a Rosa."
+answer_half = "Due soldi, ehm. Più di due. Ma non dirlo a Rosa."
 min_rapport_half = 30.0
-answer_truth = "L'incasso della settimana. Lo perdo e lo rimetto, lo perdo e lo rimetto. Rosa crede che i conti non tornino per colpa della società di Torino."
+answer_truth = "L'incasso della settimana. Lo perdo col dottore, lo rimetto, lo riperdo. Il venerdì Rosa conta la cassa e io dico che ho pagato il fornitore in contanti. Il fornitore sono io, ah ah. Non ridere."
 min_rapport_truth = 55.0
 teaches_truth = Array[StringName]([&"gigi_gioca_incasso"])
-lie = "Si gioca un caffè, salve salve. Chi perde offre il caffè."
+secret_id = &"incasso_carte"
+sensitivity = 5.0
+lie = "Si gioca un caffè! Chi perde offre il caffè. Ai miei tempi si giocava la mucca."
 lie_teaches = Array[StringName]([&"gigi_dice_caffe"])
 
-[sub_resource type="Resource" id="Resource_g_bottega"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_esj8d"]
+script = ExtResource("2_pxl01")
+id = &"g_vince"
+question = "E chi vince?"
+parent_id = &"g_carte"
+answer_surface = "Il dottore. Sempre il dottore. Dice che è statistica. Ah ah. Io la statistica non l'ho mai battuta."
+teaches_surface = Array[StringName]([&"ettore_vince_sempre"])
+
+[sub_resource type="Resource" id="Resource_16rbe"]
+script = ExtResource("2_pxl01")
+id = &"come_sta_tuo_fratello"
+question = "Dove vai, un sabato al mese?"
+answer_surface = "Da mio fratello, che sta male. Poveretto. Povero... Carlo."
+answer_half = "Da mio fratello Franco. Carlo? Ho detto Carlo? Franco. Si chiama Franco. Gli porto le barzellette, che lo tirano su. Ah ah."
+min_rapport_half = 30.0
+answer_truth = "Va bene, te lo dico. Un sabato al mese faccio il prestigiatore ai matrimoni, a Torino. 'Il Grande Luigini'. Colombe dal cappello, carte che spariscono. Le barzellette brutte qui le dico apposta, così nessuno sospetta che ho talento. Fratelli non ne ho."
+min_rapport_truth = 65.0
+teaches_half = Array[StringName]([&"gigi_fratello_nomi"])
+teaches_truth = Array[StringName]([&"gigi_grande_luigini"])
+secret_id = &"grande_luigini"
+sensitivity = 4.0
+lie = "Da mio fratello. Sta male. Molto male. Ma guarisce sempre il lunedì, ah ah."
+lie_teaches = Array[StringName]([&"gigi_dice_fratello"])
+
+[sub_resource type="Resource" id="Resource_vxx2w"]
+script = ExtResource("2_pxl01")
 id = &"g_bottega"
 question = "Come va con la bottega del paese?"
-secret_id = &"padre_nino"
-sensitivity = 10.0
 answer_surface = "La bottega? C'è tutto, e quello che non c'è la Pina lo ordina."
 answer_half = "Il bambino della Pina, Nino, è sveglio come una faina. Gli porto le caramelle di nascosto. Che male c'è."
 min_rapport_half = 40.0
+answer_truth = "Nino è mio. La Pina non vuole niente, solo che stia zitto. Ogni mese le lascio una busta. E le caramelle gliele porto. Rosa non lo sa. Rosa non deve saperlo mai."
+min_rapport_truth = 80.0
 teaches_half = Array[StringName]([&"gigi_caramelle_nino"])
-answer_truth = "Nino è mio. La Pina non vuole niente, solo che stia zitto. E io sto zitto. Ma le caramelle gliele porto."
-min_rapport_truth = 70.0
 teaches_truth = Array[StringName]([&"gigi_padre_nino"])
+secret_id = &"padre_nino"
+sensitivity = 10.0
+lie = "Gli voglio bene come a un nipote. Che c'è di male? Ai miei tempi i bambini si viziavano tutti, anche quelli degli altri."
+lie_teaches = Array[StringName]([&"gigi_dice_nipote"])
 
-[sub_resource type="Resource" id="Resource_g_michele"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_eklir"]
+script = ExtResource("2_pxl01")
+id = &"g_bruno"
+question = "E il marito della Pina?"
+answer_surface = "Bruno? Quello della corriera. Sempre in giro."
+answer_half = "In giro da tre anni, eh. La giacca è ancora sull'attaccapanni, piena di polvere. Io dico che non torna. Ma io non dico niente, ah ah. Zitto."
+min_rapport_half = 35.0
+teaches_half = Array[StringName]([&"bruno_non_torna_voce"])
+secret_id = &"bruno_non_torna"
+about = &"pina"
+
+[sub_resource type="Resource" id="Resource_xouua"]
+script = ExtResource("2_pxl01")
+id = &"g_grappa"
+question = "Da dove viene la grappa senza etichetta?"
+answer_surface = "Da Biella! Biella, la capitale della grappa. Lo sanno tutti."
+answer_half = "Da Biella come la mia trota, diciamo. Viene da molto più vicino. Da una cantina con dentro un minatore. Ah ah. Non l'hai sentito da me."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"grappa_di_ernesto_voce"])
+secret_id = &"grappa_ernesto"
+about = &"osteria"
+
+[sub_resource type="Resource" id="Resource_6bsv0"]
+script = ExtResource("2_pxl01")
 id = &"g_michele"
 question = "<<Ha|Hai>> mai visto il figlio di Ernesto, di notte?"
-about = &"michele"
 answer_surface = "Michele? Quello non lo vedi neanche di giorno, ah ah."
 answer_half = "Una volta, chiudendo l'osteria, l'ho visto passare verso il bosco. Scalzo. Non l'ho detto a nessuno: i bambini fanno cose strane."
 min_rapport_half = 25.0
 teaches_half = Array[StringName]([&"michele_bosco_notte"])
+about = &"michele"
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_g_osteria"), SubResource("Resource_g_trota"), SubResource("Resource_g_carte"), SubResource("Resource_g_bottega"), SubResource("Resource_g_michele")])
+script = ExtResource("1_lrmkn")
+topics = Array[ExtResource("2_pxl01")]([SubResource("Resource_7ghxe"), SubResource("Resource_qmavt"), SubResource("Resource_0xssg"), SubResource("Resource_esj8d"), SubResource("Resource_16rbe"), SubResource("Resource_vxx2w"), SubResource("Resource_eklir"), SubResource("Resource_xouua"), SubResource("Resource_6bsv0")])

@@ -5,32 +5,145 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_i2ofg"]
 
 [sub_resource type="Resource" id="Resource_61ywc"]
-script = ExtResource("2_sxaty")
-id = &"punizione"
-owner_id = &"cuccurullo"
-title = "L'appuntato è quassù per punizione"
-vague_title = "L'appuntato non è quello che scrive a casa"
-description = "L'hanno mandato quassù per punizione, dopo un pasticcio a Napoli. Alla madre scrive che è maresciallo e che comanda una stazione grande."
-draft = true
+script = ExtResource("3_i2ofg")
+id = &"registro_corretto"
+secret_id = &"reperti"
+kind = 1
+ref = &"registro_corretto"
+place = &"caserma"
+strength = 55.0
+proof = true
+note = "Il registro dei reperti: i grammi sono corretti a penna, ogni settimana un po' meno."
 
 [sub_resource type="Resource" id="Resource_xapsw"]
 script = ExtResource("3_i2ofg")
-id = &"cocaina@reperti"
+id = &"sacchetto_leggero"
 secret_id = &"reperti"
-ref = &"cocaina"
-strength = 35.0
+kind = 1
+ref = &"sacchetto_leggero"
+place = &"caserma"
+strength = 25.0
+note = "Il sacchetto dei reperti è mezzo vuoto, e il sigillo è rifatto."
 
 [sub_resource type="Resource" id="Resource_iym8h"]
+script = ExtResource("3_i2ofg")
+id = &"tira_su"
+secret_id = &"reperti"
+kind = 3
+ref = &"sniffare"
+place = &"caserma"
+strength = 40.0
+note = "L'appuntato, chino sulla scrivania, e non stava scrivendo."
+
+[sub_resource type="Resource" id="Resource_tqu51"]
 script = ExtResource("2_sxaty")
 id = &"reperti"
 owner_id = &"cuccurullo"
 title = "I reperti che spariscono"
-vague_title = "L'armadio dei reperti si svuota"
+vague_title = "L'armadio dei reperti"
+kind = 2
 description = "La cocaina dell'armadio dei reperti la sta finendo lui, una riga alla volta."
-clues = Array[ExtResource("3_i2ofg")]([SubResource("Resource_xapsw")])
-draft = true
+fact_verb = &"embezzled"
+fact_object = &"reperti"
+told_as = "{s} la cocaina dei reperti se la tira lui"
+vague_as = Array[String](["L'appuntato tira su col naso un po' troppo"])
+stake = 90.0
+cover = "Il naso cola per il freddo, qui si gela."
+aftermath = Array[StringName]([&"perde_posto", &"giustizia"])
+clues = Array[ExtResource("3_i2ofg")]([SubResource("Resource_61ywc"), SubResource("Resource_xapsw"), SubResource("Resource_iym8h")])
+
+[sub_resource type="Resource" id="Resource_5j2sn"]
+script = ExtResource("3_i2ofg")
+id = &"foglio_di_trasferimento"
+secret_id = &"punizione"
+kind = 1
+ref = &"foglio_di_trasferimento"
+place = &"caserma"
+strength = 55.0
+proof = true
+note = "Un foglio di trasferimento: \"per motivi disciplinari\"."
+
+[sub_resource type="Resource" id="Resource_170rd"]
+script = ExtResource("3_i2ofg")
+id = &"lettere_a_mamma"
+secret_id = &"punizione"
+kind = 1
+ref = &"lettere_a_mamma"
+place = &"casa_cuccurullo"
+note = "Brutte copie di lettere: \"Cara mammà, qui comando quaranta uomini.\""
+
+[sub_resource type="Resource" id="Resource_gluwn"]
+script = ExtResource("3_i2ofg")
+id = &"rosa@punizione"
+secret_id = &"punizione"
+kind = 5
+ref = &"rosa"
+strength = 20.0
+note = "Rosa: l'appuntato a casa scrive cose che qui non si vedono."
+
+[sub_resource type="Resource" id="Resource_7ncou"]
+script = ExtResource("2_sxaty")
+id = &"punizione"
+owner_id = &"cuccurullo"
+title = "L'appuntato è quassù per punizione"
+vague_title = "Perché l'appuntato è qui"
+description = "L'hanno mandato quassù per punizione: a Napoli ha arrestato per sbaglio il nipote del questore. Alla madre scrive che è maresciallo e comanda una stazione grande."
+fact_verb = &"lied_about_self"
+fact_object = &"punizione"
+told_as = "{s} è quassù per punizione, e alla madre scrive che è maresciallo"
+vague_as = Array[String](["L'appuntato l'hanno punito"])
+stake = 55.0
+cover = "Ho chiesto io la montagna, per l'aria."
+aftermath = Array[StringName]([&"vergogna"])
+clues = Array[ExtResource("3_i2ofg")]([SubResource("Resource_5j2sn"), SubResource("Resource_170rd"), SubResource("Resource_gluwn")])
+
+[sub_resource type="Resource" id="Resource_fr4us"]
+script = ExtResource("3_i2ofg")
+id = &"carta_d_identita_appuntato"
+secret_id = &"bergamo"
+kind = 1
+ref = &"carta_d_identita_appuntato"
+place = &"casa_cuccurullo"
+strength = 60.0
+proof = true
+note = "La carta d'identità dell'appuntato: nato a Treviglio, provincia di Bergamo."
+
+[sub_resource type="Resource" id="Resource_uohsv"]
+script = ExtResource("3_i2ofg")
+id = &"telefonata_con_mamma"
+secret_id = &"bergamo"
+kind = 2
+ref = &"telefonata_con_mamma"
+strength = 40.0
+note = "Al telefono con mammà l'appuntato parla bergamasco stretto."
+
+[sub_resource type="Resource" id="Resource_7hirg"]
+script = ExtResource("3_i2ofg")
+id = &"di_dove_sei@bergamo"
+secret_id = &"bergamo"
+kind = 4
+ref = &"di_dove_sei"
+strength = 15.0
+note = "Di Napoli l'appuntato conosce solo le cose che si vedono nei film."
+
+[sub_resource type="Resource" id="Resource_vkni1"]
+script = ExtResource("2_sxaty")
+id = &"bergamo"
+owner_id = &"cuccurullo"
+title = "L'appuntato è di Bergamo"
+vague_title = "L'accento dell'appuntato"
+kind = 1
+description = "Non è napoletano: è di Bergamo. L'accento l'ha imparato dai film, perché pensava che un carabiniere napoletano fosse più simpatico. Mammà al telefono risponde in bergamasco."
+fact_verb = &"lied_about_self"
+fact_object = &"bergamo"
+told_as = "{s} non è napoletano: è di Bergamo, e l'accento l'ha imparato dai film"
+vague_as = Array[String](["L'appuntato non è napoletano"])
+stake = 25.0
+cover = "Napoli nel cuore, sempre."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_i2ofg")]([SubResource("Resource_fr4us"), SubResource("Resource_uohsv"), SubResource("Resource_7hirg")])
 
 [resource]
 script = ExtResource("1_rn758")
 owner_id = &"cuccurullo"
-secrets = Array[ExtResource("2_sxaty")]([SubResource("Resource_61ywc"), SubResource("Resource_iym8h")])
+secrets = Array[ExtResource("2_sxaty")]([SubResource("Resource_tqu51"), SubResource("Resource_7ncou"), SubResource("Resource_vkni1")])

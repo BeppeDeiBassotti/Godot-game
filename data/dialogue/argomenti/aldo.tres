@@ -1,48 +1,142 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_meou0"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_dgk8m"]
 
-[sub_resource type="Resource" id="Resource_a_comune"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_06djd"]
+script = ExtResource("2_dgk8m")
 id = &"a_comune"
 question = "Che cosa fa il sindaco, qui?"
-about = &"municipio"
-answer_surface = "Amministro. Primo: protocollo. Secondo: timbro. Terzo: vigilo. Il comune non si governa da solo, sa."
+answer_surface = "Amministro. Primo: protocollo. Secondo: timbro. Terzo: vigilo. Il Comune non si governa da solo, sa."
 answer_half = "Mi scrivo le ordinanze, me le timbro e le appendo in bacheca. Le legge la Rosa, ogni tanto. Gli altri no, ma le rispettano lo stesso. Quasi."
 min_rapport_half = 15.0
 teaches_half = Array[StringName]([&"aldo_ordinanze"])
 affection_delta = 1.0
+about = &"municipio"
 
-[sub_resource type="Resource" id="Resource_a_ordinanze"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_7bx6t"]
+script = ExtResource("2_dgk8m")
 id = &"a_ordinanze"
 question = "Ci sono regole, qui in paese?"
-about = &"municipio"
 answer_surface = "Tre ordinanze in vigore, affisse in bacheca. Primo: funghi solo col patentino, trenta euro qui in municipio, se no quaranta di multa. Secondo: vietato orinare sulla pubblica via, venti euro. Terzo: niente armi in vista nel centro abitato, cinquanta. Le fa rispettare l'Arma."
 teaches_surface = Array[StringName]([&"ordinanza_patentino_funghi", &"ordinanza_divieto_orinare", &"ordinanza_divieto_armi"])
 affection_delta = 1.0
+about = &"municipio"
 
-[sub_resource type="Resource" id="Resource_a_provincia"]
-script = ExtResource("1_topic")
-id = &"a_provincia"
-question = "E dalla provincia, notizie?"
+[sub_resource type="Resource" id="Resource_tuyop"]
+script = ExtResource("2_dgk8m")
+id = &"e_la_provincia"
+question = "E dalla Provincia, notizie?"
 parent_id = &"a_comune"
 requires_knowledge = Array[StringName]([&"aldo_ordinanze"])
+answer_surface = "Le pratiche seguono il loro corso. La Provincia ha i suoi tempi, noi i nostri."
+answer_half = "La Provincia è lenta. Le lettere arrivano a Domodossola e poi tornano indietro. Ma il silenzio, in amministrazione, è assenso. Si procede."
+min_rapport_half = 30.0
+answer_truth = "Sulle carte nuove Pianvecchio non c'è. Un errore di un geometra. Ho scritto undici volte. In punta di diritto, le mie ordinanze non valgono niente. Ma il Comune va avanti lo stesso, con fondi propri. Se lo dice in giro, il paese non esiste più. Capisce?"
+min_rapport_truth = 80.0
+teaches_half = Array[StringName]([&"provincia_non_scrive"])
+teaches_truth = Array[StringName]([&"aldo_comune_cancellato"])
 secret_id = &"comune_cancellato"
 sensitivity = 10.0
-answer_surface = "Le pratiche seguono il loro corso. La provincia ha i suoi tempi, noi i nostri."
-answer_half = "Non scrivono da un po'. Da parecchio. Ma il silenzio, in amministrazione, è assenso."
-min_rapport_half = 30.0
-teaches_half = Array[StringName]([&"provincia_non_scrive"])
-answer_truth = "Sulle carte nuove Pianvecchio non c'è. Un errore di un geometra, millenovecento e qualcosa. Ho scritto undici volte. Lo stipendio me lo pago da solo, col fondo cassa. Se lo dice in giro, il paese non esiste più. Capisce?"
-min_rapport_truth = 55.0
-teaches_truth = Array[StringName]([&"aldo_comune_cancellato"])
 lie = "Ottimi rapporti. Mi hanno appena rinnovato il timbro. Guardi che bel timbro."
 lie_teaches = Array[StringName]([&"aldo_dice_timbro"])
 
-[sub_resource type="Resource" id="Resource_a_fascia"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_my8fr"]
+script = ExtResource("2_dgk8m")
+id = &"a_timbro"
+question = "Il timbro del Comune sembra fatto a mano."
+requires_any_clue = Array[StringName]([&"timbro_fatto_a_mano", &"lettera_della_provincia"])
+answer_surface = "Artigianato locale. Valorizziamo le eccellenze del territorio. Primo: il legno. Secondo: l'inchiostro."
+answer_half = "Quello vecchio si è consumato. Il nuovo... me lo sono fatto. Tanto chi controlla? Nessuno controlla. Nessuno."
+min_rapport_half = 55.0
+teaches_half = Array[StringName]([&"aldo_timbro_fatto"])
+secret_id = &"comune_cancellato"
+sensitivity = 15.0
+affection_delta = -2.0
+
+[sub_resource type="Resource" id="Resource_4jgtc"]
+script = ExtResource("2_dgk8m")
+id = &"a_cavaliere"
+question = "Perché <<la|ti>> chiamano Cavaliere?"
+answer_surface = "Per meriti civili. Il diploma è in municipio, incorniciato, col sigillo."
+answer_half = "Ordine di San Bernardo del Monferrato. Un ordine antico. Antichissimo. Fondato... recentemente, in un certo senso."
+min_rapport_half = 35.0
+answer_truth = "Quarantanove euro, per posta, in contrassegno. L'ordine non esiste: l'ho capito quando ho aperto il pacco. Ma 'Cavaliere' suona bene, e la fascia da sola non bastava."
+min_rapport_truth = 70.0
+teaches_half = Array[StringName]([&"aldo_ordine_strano"])
+teaches_truth = Array[StringName]([&"aldo_cavaliere_comprato"])
+secret_id = &"cavaliere"
+sensitivity = 4.0
+lie = "Me l'hanno conferito per meriti civili. C'era anche un prefetto. Credo un prefetto."
+lie_teaches = Array[StringName]([&"aldo_dice_meriti"])
+
+[sub_resource type="Resource" id="Resource_3kbue"]
+script = ExtResource("2_dgk8m")
+id = &"a_lunedi"
+question = "Dove va, il primo lunedì del mese?"
+answer_surface = "In Provincia. Riunione. Primo: pratiche. Secondo: firme. Terzo: rientro."
+answer_half = "In Provincia, e qualche volta più su. Un sindaco deve curare i rapporti con il territorio. Tutto il territorio. Anche quello oltre confine. Ma questo non è a verbale."
+min_rapport_half = 45.0
+teaches_surface = Array[StringName]([&"aldo_dice_provincia"])
+teaches_half = Array[StringName]([&"aldo_oltre_confine"])
+secret_id = &"miniera"
+sensitivity = 8.0
+
+[sub_resource type="Resource" id="Resource_ak813"]
+script = ExtResource("2_dgk8m")
+id = &"a_lugano"
+question = "Dice che va in Provincia. Ma le arrivano cartoline da Lugano."
+requires_knowledge = Array[StringName]([&"aldo_dice_provincia", &"aldo_cartoline_lugano"])
+answer_surface = "Cartoline? Gemellaggio! Pianvecchio è gemellato con un comune svizzero. C'è una delibera. La cerco. La cerco e gliela faccio vedere."
+secret_id = &"miniera"
+sensitivity = 20.0
+affection_delta = -3.0
+
+[sub_resource type="Resource" id="Resource_du47u"]
+script = ExtResource("2_dgk8m")
+id = &"a_ricevuta"
+question = "Tra le <<sue|tue>> carte c'è una ricevuta di una ditta di Lugano."
+requires_any_clue = Array[StringName]([&"ricevuta_keller", &"registro_trasferte", &"chiave_cancello_miniera"])
+answer_surface = "Lei ha frugato negli atti del Comune? Primo: è un reato. Secondo: è un acquisto di materiale didattico. Minerali. Da collezione. Per la scuola."
+answer_half = "Senta. Le cose che tengono in piedi questo paese non stanno scritte da nessuna parte. La scuola, il riscaldamento, lo stipendio della maestra. Vuole che chiuda tutto? No? Allora quella ricevuta non l'ha vista."
+min_rapport_half = 70.0
+teaches_half = Array[StringName]([&"aldo_paga_il_comune"])
+secret_id = &"miniera"
+sensitivity = 25.0
+affection_delta = -5.0
+
+[sub_resource type="Resource" id="Resource_u2ivy"]
+script = ExtResource("2_dgk8m")
+id = &"a_bill"
+question = "Conosce quello che dorme alla fermata?"
+answer_surface = "Un soggetto senza fissa dimora. In carico ai servizi sociali. Che non abbiamo."
+answer_half = "...Lo conoscevo. Tanto tempo fa. Era un'altra persona. Io ero un'altra persona. Fine della seduta."
+min_rapport_half = 50.0
+answer_truth = "È mio figlio. Guglielmo. L'ho cacciato di casa che era un ragazzo, e adesso dorme sotto una lamiera a cento metri dal municipio per farmela pagare. Ci riesce. Ci riesce benissimo."
+min_rapport_truth = 85.0
+teaches_half = Array[StringName]([&"aldo_conosce_bill"])
+teaches_truth = Array[StringName]([&"bill_figlio_sindaco"])
+secret_id = &"figlio_del_sindaco"
+sensitivity = 8.0
+lie = "Mai visto prima. Lo giuro sulla fascia."
+lie_teaches = Array[StringName]([&"aldo_dice_mai_visto"])
+about = &"bill"
+
+[sub_resource type="Resource" id="Resource_f5uy6"]
+script = ExtResource("2_dgk8m")
+id = &"a_papa"
+question = "<<Dice|Dici>> di non conoscere Bill. Ma Bill, da ubriaco, <<la|ti>> chiama papà."
+requires_knowledge = Array[StringName]([&"aldo_dice_mai_visto", &"bill_chiama_papa"])
+hidden_by_knowledge = Array[StringName]([&"bill_figlio_sindaco"])
+answer_surface = "Da ubriaco dice tante cose. Anche 'papà'. A tutti. ...Mi lasci in pace, la prego. Per una volta senza numeri: mi lasci in pace."
+teaches_surface = Array[StringName]([&"aldo_conosce_bill"])
+secret_id = &"figlio_del_sindaco"
+sensitivity = 15.0
+affection_delta = -4.0
+trust_delta = 3.0
+
+[sub_resource type="Resource" id="Resource_j5o4g"]
+script = ExtResource("2_dgk8m")
 id = &"a_fascia"
 question = "<<Porta|Porti>> sempre la fascia?"
 answer_surface = "La fascia tricolore è un simbolo. I simboli non vanno in ferie."
@@ -50,24 +144,25 @@ answer_half = "Mia moglie me l'ha cucita da una tovaglia, buonanima. È più bel
 min_rapport_half = 25.0
 teaches_half = Array[StringName]([&"aldo_vedovo"])
 
-[sub_resource type="Resource" id="Resource_a_paese"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_1lkkj"]
+script = ExtResource("2_dgk8m")
+id = &"a_maestra"
+question = "E la maestra?"
+answer_surface = "Una risorsa preziosa per la comunità. La scuola è aperta finché c'è lei."
+answer_half = "Lo stipendio glielo paga il Comune. Con fondi propri. Propri, sì. Se se ne va, la scuola chiude e i bambini scendono a valle. Non se ne deve andare. Non se ne deve andare."
+min_rapport_half = 35.0
+teaches_half = Array[StringName]([&"aldo_paga_maestra"])
+secret_id = &"miniera"
+sensitivity = 3.0
+about = &"chiara"
+
+[sub_resource type="Resource" id="Resource_f2o33"]
+script = ExtResource("2_dgk8m")
 id = &"a_paese"
 question = "Che cosa ne <<pensa|pensi>> del paese?"
 answer_surface = "Una comunità esemplare. Primo: nessuna lite registrata. Secondo: nessuna multa non pagata."
-answer_half = "Ernesto non mi saluta, Ottavio mi lascia le capre davanti al municipio e Don Livio fa le sue ordinanze dal pulpito. Concorrenza sleale."
-min_rapport_half = 20.0
-
-[sub_resource type="Resource" id="Resource_a_maestra"]
-script = ExtResource("1_topic")
-id = &"a_maestra"
-question = "E la maestra?"
-about = &"chiara"
-answer_surface = "Una risorsa preziosa per la comunità. La scuola è aperta finché c'è lei."
-answer_half = "Aspetta il trasferimento. Lo so perché la posta la smista la Rosa e la Rosa lo sa. Se se ne va, i bambini li mandiamo giù a valle e il comune chiude un altro ufficio."
-min_rapport_half = 35.0
-teaches_half = Array[StringName]([&"chiara_trasferimento"])
+answer_half = "Ernesto non mi saluta, il margaro mi lascia la capra davanti al municipio e Don Livio fa le sue ordinanze dal pulpito. Concorrenza sleale."
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_a_comune"), SubResource("Resource_a_ordinanze"),SubResource("Resource_a_provincia"), SubResource("Resource_a_fascia"), SubResource("Resource_a_paese"), SubResource("Resource_a_maestra")])
+script = ExtResource("1_meou0")
+topics = Array[ExtResource("2_dgk8m")]([SubResource("Resource_06djd"), SubResource("Resource_7bx6t"), SubResource("Resource_tuyop"), SubResource("Resource_my8fr"), SubResource("Resource_4jgtc"), SubResource("Resource_3kbue"), SubResource("Resource_ak813"), SubResource("Resource_du47u"), SubResource("Resource_u2ivy"), SubResource("Resource_f5uy6"), SubResource("Resource_j5o4g"), SubResource("Resource_1lkkj"), SubResource("Resource_f2o33")])

@@ -5,15 +5,174 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_55r7r"]
 
 [sub_resource type="Resource" id="Resource_t5oba"]
+script = ExtResource("3_55r7r")
+id = &"lista_di_nomi"
+secret_id = &"amante_che_non_ce"
+kind = 1
+ref = &"lista_di_nomi"
+place = &"casa_ernesto"
+strength = 50.0
+proof = true
+note = "Nella scatola del cucito una lista di nomi di donne, quasi tutti con una croce sopra."
+
+[sub_resource type="Resource" id="Resource_kkcui"]
+script = ExtResource("3_55r7r")
+id = &"hai_visto_mio_marito@amante_che_non_ce"
+secret_id = &"amante_che_non_ce"
+kind = 4
+ref = &"hai_visto_mio_marito"
+note = "Ines ti ha chiesto se hai visto suo marito con qualcuno."
+
+[sub_resource type="Resource" id="Resource_d0u8a"]
+script = ExtResource("3_55r7r")
+id = &"ines_al_ponte"
+secret_id = &"amante_che_non_ce"
+kind = 3
+ref = &"seguire_marito"
+place = &"piazzetta"
+note = "Ines di notte segue Ernesto fino al ponte, poi torna indietro."
+
+[sub_resource type="Resource" id="Resource_ty784"]
+script = ExtResource("3_55r7r")
+id = &"rosa@amante_che_non_ce"
+secret_id = &"amante_che_non_ce"
+kind = 5
+ref = &"rosa"
+note = "Rosa: l'Ines è convinta che Ernesto abbia un'altra."
+
+[sub_resource type="Resource" id="Resource_ea8cc"]
 script = ExtResource("2_b06yy")
-id = &"copre_michele"
+id = &"amante_che_non_ce"
 owner_id = &"ines"
-title = "Ines sa delle notti di Michele"
-vague_title = "Ines non parla volentieri di Michele"
-description = "Sa che Michele esce di notte e va nel bosco, e lo sa anche Ernesto. Fanno finta tutti e due che sia un bambino normale e non ne parlano con nessuno."
-draft = true
+title = "L'amante che non c'è"
+vague_title = "Ines e le notti di Ernesto"
+kind = 1
+description = "Crede che Ernesto, il martedì e il sabato notte, vada da un'altra donna. Prova a seguirlo ma si ferma sempre al ponte, perché ha paura del buio."
+fact_verb = &"odd_habit"
+fact_object = &"amante_che_non_ce"
+told_as = "{s} crede che il marito abbia l'amante, e di notte prova a seguirlo"
+vague_as = Array[String](["L'Ines crede che il marito abbia l'amante", "Ernesto ha l'amante"])
+known_by = Array[StringName]([&"rosa"])
+stake = 25.0
+cover = "Non riuscivo a dormire, ho fatto due passi."
+aftermath = Array[StringName]([&"gelosia", &"sollievo"])
+clues = Array[ExtResource("3_55r7r")]([SubResource("Resource_t5oba"), SubResource("Resource_kkcui"), SubResource("Resource_d0u8a"), SubResource("Resource_ty784")])
+
+[sub_resource type="Resource" id="Resource_yutd3"]
+script = ExtResource("3_55r7r")
+id = &"foto_di_nozze"
+secret_id = &"gia_sposata"
+kind = 1
+ref = &"foto_di_nozze"
+place = &"casa_ernesto"
+strength = 60.0
+proof = true
+note = "Nel doppiofondo della scatola del cucito, una foto di nozze: Ines giovane con un altro uomo."
+
+[sub_resource type="Resource" id="Resource_uo45y"]
+script = ExtResource("3_55r7r")
+id = &"lettera_avvocato_genova"
+secret_id = &"gia_sposata"
+kind = 1
+ref = &"lettera_avvocato_genova"
+place = &"osteria"
+strength = 35.0
+note = "Una lettera di un avvocato di Genova per Ines, passata dall'osteria."
+
+[sub_resource type="Resource" id="Resource_dyrvr"]
+script = ExtResource("3_55r7r")
+id = &"don_livio@gia_sposata"
+secret_id = &"gia_sposata"
+kind = 5
+ref = &"don_livio"
+strength = 20.0
+note = "Don Livio: su Ines c'è una cosa che non può dire, e si vede che gli pesa."
+
+[sub_resource type="Resource" id="Resource_iddms"]
+script = ExtResource("3_55r7r")
+id = &"prima_di_pianvecchio@gia_sposata"
+secret_id = &"gia_sposata"
+kind = 4
+ref = &"prima_di_pianvecchio"
+strength = 20.0
+note = "Quando le chiedi di Genova, Ines cambia discorso troppo in fretta."
+
+[sub_resource type="Resource" id="Resource_vvoi2"]
+script = ExtResource("2_b06yy")
+id = &"gia_sposata"
+owner_id = &"ines"
+title = "Ines era già sposata"
+vague_title = "La vita di Ines prima"
+kind = 2
+description = "A ventidue anni ha sposato un uomo a Genova ed è scappata. Non ha mai divorziato: il matrimonio con Ernesto non vale."
+fact_verb = &"bigamy"
+fact_object = &"gia_sposata"
+told_as = "{s} era già sposata a Genova e non ha mai divorziato"
+vague_as = Array[String](["L'Ines è scappata da qualcuno, a Genova", "L'Ines ha un figlio a Genova"])
+stake = 90.0
+cover = "Sono venuta su da Genova per lavorare, non avevo nessuno."
+aftermath = Array[StringName]([&"gelosia", &"rompe_coppia", &"giustizia"])
+clues = Array[ExtResource("3_55r7r")]([SubResource("Resource_yutd3"), SubResource("Resource_uo45y"), SubResource("Resource_dyrvr"), SubResource("Resource_iddms")])
+
+[sub_resource type="Resource" id="Resource_cv3uv"]
+script = ExtResource("3_55r7r")
+id = &"assegno_cesira"
+secret_id = &"nonna_cesira"
+kind = 1
+ref = &"assegno_cesira"
+place = &"casa_ernesto"
+strength = 55.0
+proof = true
+note = "Un assegno di un premio di cucina intestato a \"Cesira\", in casa di Ines."
+
+[sub_resource type="Resource" id="Resource_12ae3"]
+script = ExtResource("3_55r7r")
+id = &"buste_cesira"
+secret_id = &"nonna_cesira"
+kind = 1
+ref = &"buste_cesira"
+place = &"negozio"
+strength = 25.0
+note = "In negozio arrivano buste per \"Nonna Cesira, fermo posta Pianvecchio\"."
+
+[sub_resource type="Resource" id="Resource_uusv7"]
+script = ExtResource("3_55r7r")
+id = &"rivista_segnata"
+secret_id = &"nonna_cesira"
+kind = 1
+ref = &"rivista_segnata"
+place = &"casa_ernesto"
+strength = 20.0
+note = "La rivista aperta sulla rubrica di Nonna Cesira, con le correzioni a matita."
+
+[sub_resource type="Resource" id="Resource_6o0qt"]
+script = ExtResource("3_55r7r")
+id = &"pina@nonna_cesira"
+secret_id = &"nonna_cesira"
+kind = 5
+ref = &"pina"
+strength = 35.0
+note = "La Pina: gli assegni di Nonna Cesira li ritira sempre la stessa persona."
+
+[sub_resource type="Resource" id="Resource_h3lff"]
+script = ExtResource("2_b06yy")
+id = &"nonna_cesira"
+owner_id = &"ines"
+title = "Nonna Cesira è Ines"
+vague_title = "Chi è Nonna Cesira"
+kind = 1
+description = "La \"Nonna Cesira\" della rubrica di cucina sulla rivista che tutti leggono è lei, e vince premi con le ricette che copia da Rosa. Rosa odia Nonna Cesira."
+fact_verb = &"lied_about_self"
+fact_object = &"nonna_cesira"
+told_as = "{s} è la Nonna Cesira della rivista, e le ricette le copia da Rosa"
+vague_as = Array[String](["Qualcuno in paese scrive sulla rivista"])
+known_by = Array[StringName]([&"pina"])
+stake = 25.0
+cover = "Io quella rivista la leggo e basta."
+aftermath = Array[StringName]([&"scena", &"sollievo"])
+clues = Array[ExtResource("3_55r7r")]([SubResource("Resource_cv3uv"), SubResource("Resource_12ae3"), SubResource("Resource_uusv7"), SubResource("Resource_6o0qt")])
 
 [resource]
 script = ExtResource("1_rhmtb")
 owner_id = &"ines"
-secrets = Array[ExtResource("2_b06yy")]([SubResource("Resource_t5oba")])
+secrets = Array[ExtResource("2_b06yy")]([SubResource("Resource_ea8cc"), SubResource("Resource_vvoi2"), SubResource("Resource_h3lff")])

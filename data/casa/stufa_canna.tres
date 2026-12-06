@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_yj68l"]
+
+[resource]
+script = ExtResource("1_yj68l")
+id = &"stufa_canna"
+label = "Rifare la canna fumaria"
+area = &"stufa"
+before_text = "La canna è tappata da un nido e arrugginita a metà: se accendi, il fumo torna in casa."
+after_text = "La canna tira. Sul tetto il comignolo fuma dritto."
+requires = Array[StringName]([&"tetto_travi"])
+materials = {
+&"calce": 1,
+&"tubo_stufa": 2
+}
+tools = Array[StringName]([&"secchio", &"martello"])
+hours = 3.0
+min_help_hours = 1.0
+skilled = {
+&"gigi": 1.3,
+&"toni": 1.2
+}
+ask_help = "Mi terrebbe la canna da sotto mentre la infilo dal tetto?"
+help_session = 1.5
+effects = {
+&"tepore": 0.2
+}

@@ -28,6 +28,8 @@ const DEFAULT_MAX_DISTANCE := 40.0
 const BUS_AMBIENT := &"Ambiente"
 const BUS_EFFECTS := &"Effetti"
 const BUS_BELLS := &"Campane"
+## Versi degli animali e cinguettii (actors/animal/animal.gd, autoload/audio_birds.gd).
+const BUS_ANIMALS := &"Animali"
 ## Il borbottio dei dialoghi (sim/audio/babble_voice.gd, ui/dialogue_box.gd).
 const BUS_VOICES := &"Voci"
 const SETTINGS_PATH := "user://impostazioni_audio.cfg"
@@ -108,7 +110,7 @@ func _exit_tree() -> void:
 
 ## Crea i bus Ambiente, Effetti, Campane e Voci (mandano al Master) e applica i volumi salvati.
 func _setup_buses() -> void:
-	for id: StringName in [BUS_AMBIENT, BUS_EFFECTS, BUS_BELLS, BUS_VOICES]:
+	for id: StringName in [BUS_AMBIENT, BUS_EFFECTS, BUS_BELLS, BUS_ANIMALS, BUS_VOICES]:
 		if AudioServer.get_bus_index(id) < 0:
 			AudioServer.add_bus()
 			var idx := AudioServer.bus_count - 1

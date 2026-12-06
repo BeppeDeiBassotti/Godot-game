@@ -37,7 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from genera_oggetti import Item, _scene, cil_y, sfera  # noqa: E402
+from genera_oggetti import Item, _scene, cil_y, sfera, volume_litri  # noqa: E402
 from lowpoly import Mesh, save_glb, write_palette  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -557,7 +557,7 @@ def _ids(xs) -> str:
 	return ", ".join(f'&"{x}"' for x in xs)
 
 
-def _item_tres(id_: str, name: str, desc: str, weight: float, tags) -> str:
+def _item_tres(id_: str, name: str, desc: str, weight: float, tags, volume: float) -> str:
 	return f'''[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
@@ -568,6 +568,7 @@ id = &"{id_}"
 display_name = "{name}"
 description = "{desc}"
 weight = {weight}
+volume = {volume}
 scene_path = "res://assets/oggetti/{id_}.tscn"
 tags = Array[StringName]([{_ids(tags)}])
 '''
@@ -667,7 +668,7 @@ def main() -> None:
 		item = Item(s.id, f"{s.sci} - {s.comune}", "cibo", s.weight, s.model)
 		save_glb(OUT_GLB / f"{s.id}.glb", [("Modello", mesh, True)], "../palette.png")
 		(OUT_SCN / f"{s.id}.tscn").write_text(_scene(item, mesh))
-		(OUT_ITEMS / f"{s.id}.tres").write_text(_item_tres(s.id, item.name, s.desc, s.weight, _tags(s)))
+		(OUT_ITEMS / f"{s.id}.tres").write_text(_item_tres(s.id, item.name, s.desc, s.weight, _tags(s), volume_litri(mesh)))
 		(OUT_NATURA / f"{s.id}.tres").write_text(_species_tres(s))
 		print(f"{s.id}: {mesh.triangle_count()} triangoli")
 	for id_, name, cat, weight, model, desc, extra in BOTTINO:
@@ -675,7 +676,7 @@ def main() -> None:
 		item = Item(id_, name, cat, weight, model)
 		save_glb(OUT_GLB / f"{id_}.glb", [("Modello", mesh, True)], "../palette.png")
 		(OUT_SCN / f"{id_}.tscn").write_text(_scene(item, mesh))
-		(OUT_ITEMS / f"{id_}.tres").write_text(_item_tres(id_, name, desc, weight, (cat, *extra)))
+		(OUT_ITEMS / f"{id_}.tres").write_text(_item_tres(id_, name, desc, weight, (cat, *extra), volume_litri(mesh)))
 		print(f"{id_}: {mesh.triangle_count()} triangoli")
 	for a in ANIMALI:
 		mesh = quadrupede(a)

@@ -73,28 +73,28 @@ func test_only_special_things_can_be_shown() -> void:
 
 
 func test_clue_shakes_the_owner_of_the_secret() -> void:
-	var ernesto := _mind("ernesto")
-	var letter := _carry(&"lettera_ines", ME)
-	var sec := ernesto.secret(&"miniera_1974")
+	var giulia := _mind("giulia")
+	var letter := _carry(&"lettera_licenziamento", ME)
+	var sec := giulia.secret(&"promozione_finta")
 	assert_almost(SecretRules.strength(knowledge, sec), 0.0)
-	var s := _start(ernesto)
+	var s := _start(giulia)
 	_show(s, letter)
 	assert_true([&"mostra_prova_turbato", &"mostra_prova_nega"].has(s.last_situation), String(s.last_situation))
 	var after := SecretRules.strength(knowledge, sec)
 	assert_true(after > 0.0, "per il giocatore è un indizio in più")
 	assert_eq(SecretRules.level(knowledge, sec), SecretRules.Level.SUSPECT)
 	assert_true(s.suspicion() >= ShowItem.CLUE_SUSPICION)
-	assert_true(knowledge.knows(&"mostrato_lettera_ines_ernesto"), "gli argomenti scritti possono chiederlo")
-	assert_false(knowledge.knows(&"prova_miniera_1974"))
-	assert_eq(ernesto.reaction.felt, Reaction.Kind.ALARM)
+	assert_true(knowledge.knows(&"mostrato_lettera_licenziamento_giulia"), "gli argomenti scritti possono chiederlo")
+	assert_false(knowledge.knows(&"prova_promozione_finta"))
+	assert_eq(giulia.reaction.felt, Reaction.Kind.ALARM)
 	assert_false(ShowItem.showable(s).has(letter), "una volta per conversazione")
 	# la seconda volta il segreto non si scopre di nuovo; con abbastanza intesa cede
-	ernesto.relationship_with(ME).adjust_lasting(80.0, 80.0)
-	s = _start(ernesto)
+	giulia.relationship_with(ME).adjust_lasting(80.0, 80.0)
+	s = _start(giulia)
 	_show(s, letter)
 	assert_eq(s.last_situation, &"mostra_prova_cede")
 	assert_almost(SecretRules.strength(knowledge, sec), after, 0.001, "lo stesso indizio non conta due volte")
-	assert_true(knowledge.knows(&"prova_miniera_1974"))
+	assert_true(knowledge.knows(&"prova_promozione_finta"))
 
 
 func test_showing_his_own_thing_starts_the_challenge() -> void:

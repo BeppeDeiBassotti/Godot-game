@@ -1,22 +1,21 @@
 extends CanvasLayer
 ## Modalità debug (F3): strumento di design, solo per sviluppo.
 ## F3 passa da una modalità all'altra:
-##   COMPATTA (all'avvio): orologio e una riga per NPC, piccola, in alto a sinistra;
+##   NASCOSTA (all'avvio: lo stesso riassunto, più chiaro, è nel Tab, ui/village_panel.gd);
+##   COMPATTA: orologio e una riga per NPC, piccola, in alto a sinistra;
 ##   COMPLETA: scheda dell'NPC più vicino (bisogni a barre, cosa fa e perché,
 ##     a cosa pensa, cosa ricorda, cosa pensa di te) e una riga per gli altri;
-##   NASCOSTA.
 ## TODO(milestone 2): grafo delle relazioni e memorie sopra la testa degli NPC.
 
 enum Mode { COMPATTA, COMPLETA, NASCOSTA }
 
-var mode: Mode = Mode.COMPATTA
+var mode: Mode = Mode.NASCOSTA
 
 @onready var panel: PanelContainer = $Panel
 @onready var label: Label = $Panel/Label
 
 
 func _ready() -> void:
-	mode = Mode.COMPATTA if OS.is_debug_build() else Mode.NASCOSTA
 	_apply_mode()
 
 
@@ -92,8 +91,10 @@ func _full(lines: PackedStringArray) -> void:
 	else:
 		lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
 			(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
+	lines.append("Arena degli zombie: %s" % WorldState.waves.describe())
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
+	lines.append("Casa della zia: %s" % RenovationRules.describe(WorldState.house_jobs, WorldState.house))
 	var bodies: Dictionary = {}  # npc_id -> Character
 	for node in get_tree().get_nodes_in_group(&"npc"):
 		var c := node as Character

@@ -245,7 +245,7 @@ static func _give(step: GoalStep, inventory: Inventory, items: ItemRegistry, now
 	if step.gives_item == null or inventory == null or items == null:
 		return
 	for i in step.gives_count:
-		if inventory.free_slots() <= 0 or inventory.total_weight() + step.gives_item.weight > inventory.max_weight:
+		if not inventory.has_room_for(step.gives_item, inventory.owner_id):
 			return  # non ci sta: non nasce nemmeno (niente oggetti orfani nel registro)
 		Inventory.transfer(items.create(step.gives_item, inventory.owner_id), null, inventory, inventory.owner_id, now)
 
@@ -279,5 +279,7 @@ func _schedule(agenda: Agenda, g: Goal, def: GoalDefinition, step: GoalStep, is_
 	var entry := agenda.add(StringName("%s_%d" % [g.goal_id, g.step]), named(step.label, g), [step.action_id], slot, duration, def.importance, 1.0, day)
 	entry["goal"] = String(g.goal_id)
 	entry["goal_main"] = is_main
-	if step.at_about_home and homes.has(g.about):
+	if step.at_place != &"":
+		entry["place"] = String(step.at_place)
+	elif step.at_about_home and homes.has(g.about):
 		entry["place"] = String(homes[g.about])

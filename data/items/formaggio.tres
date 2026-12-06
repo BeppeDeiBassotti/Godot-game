@@ -8,5 +8,6 @@ id = &"formaggio"
 display_name = "Toma"
 description = "Uno spicchio di toma d'alpeggio. Sa di stalla, nel senso buono."
 weight = 0.3
+volume = 0.9
 scene_path = "res://assets/oggetti/formaggio.tscn"
 tags = Array[StringName]([&"cibo", &"formaggio"])

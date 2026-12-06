@@ -44,14 +44,14 @@ func can_remove(item: ItemInstance) -> bool:
 		return false
 	if item != capacity_item:
 		return true
-	return items.size() - 1 <= base_slots and total_weight() - item.weight <= base_weight + 0.0001
+	return _slots_without(item) <= base_slots and total_weight() - item.weight <= base_weight + 0.0001
 
 
 ## Indossa (o toglie, con null) lo zaino. Toglierlo fallisce se le cose non ci starebbero più.
 func set_capacity_item(item: ItemInstance) -> bool:
 	if item != null and not has(item):
 		return false
-	if item == null and capacity_item != null and (items.size() > base_slots or total_weight() > base_weight + 0.0001):
+	if item == null and capacity_item != null and (used_slots() > base_slots or total_weight() > base_weight + 0.0001):
 		return false
 	capacity_item = item
 	changed.emit()
@@ -60,7 +60,46 @@ func set_capacity_item(item: ItemInstance) -> bool:
 
 ## Caselle libere.
 func free_slots() -> int:
-	return max_slots - items.size()
+	return max_slots - used_slots()
+
+
+## Le pile: gli oggetti piccoli dello stesso tipo e padrone stanno insieme in una
+## casella, fino a ItemSize.stack_max() (8 mele, 2 bottiglie). Ogni pila è una casella.
+func stacks() -> Array[Array]:
+	return ItemSize.group(items)
+
+
+## Caselle occupate (le pile, non gli oggetti).
+func used_slots() -> int:
+	return stacks().size()
+
+
+## La pila in cui sta l'oggetto (vuota se non c'è).
+func stack_of(item: ItemInstance) -> Array:
+	for pile: Array in stacks():
+		if pile.has(item):
+			return pile
+	return []
+
+
+## Ci starebbe un oggetto di questo tipo (di `owner`)? Peso e caselle, pile comprese.
+func has_room_for(def: ItemDefinition, p_owner: StringName = &"") -> bool:
+	if def == null:
+		return false
+	var probe := ItemInstance.create(def, -1, p_owner)
+	return can_add(probe)
+
+
+func _slots_without(item: ItemInstance) -> int:
+	var rest: Array[ItemInstance] = items.duplicate()
+	rest.erase(item)
+	return ItemSize.group(rest).size()
+
+
+func _slots_with(item: ItemInstance) -> int:
+	var more: Array[ItemInstance] = items.duplicate()
+	more.append(item)
+	return ItemSize.group(more).size()
 
 
 func total_weight() -> float:
@@ -75,7 +114,7 @@ func can_add(item: ItemInstance) -> bool:
 	# le cose ingombranti (sedie, casse) non stanno in tasca né nei cassetti: si spostano afferrandole
 	if item != null and item.definition != null and item.definition.is_bulky():
 		return false
-	return item != null and not items.has(item) and items.size() < max_slots and total_weight() + item.weight <= max_weight + 0.0001
+	return item != null and not items.has(item) and _slots_with(item) <= max_slots and total_weight() + item.weight <= max_weight + 0.0001
 
 
 func has(item: ItemInstance) -> bool:

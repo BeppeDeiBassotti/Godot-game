@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_5thmt"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_s7d21"]
 
-[sub_resource type="Resource" id="Resource_e_legno"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_ohp8y"]
+script = ExtResource("2_s7d21")
 id = &"e_legno"
 question = "Cosa <<intaglia|intagli>>, a quel banco?"
 during_actions = Array[StringName]([&"intagliare"])
@@ -14,142 +14,192 @@ answer_half = "Mio padre intagliava. Le mani devono fare qualcosa, se no la test
 min_rapport_half = 15.0
 affection_delta = 1.0
 
-[sub_resource type="Resource" id="Resource_e_miniera"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_oygdv"]
+script = ExtResource("2_s7d21")
 id = &"e_miniera"
 question = "<<Lei lavorava|Lavoravi>> in miniera?"
-about = &"miniera"
-secret_id = &"miniera_1974"
+answer_surface = "Trentadue anni. Talco. Nell'ottantasei l'hanno chiusa, e amen."
+answer_half = "Caposquadra, ero. L'ultimo turno l'ho fatto io, e l'ultima carica l'ho messa io. Quello che c'è là sotto è roba del monte, neh. Il monte se la tiene."
+min_rapport_half = 25.0
+teaches_surface = Array[StringName]([&"ernesto_minatore", &"miniera_chiusa_86"])
+teaches_half = Array[StringName]([&"ernesto_ultimo_turno"])
+secret_id = &"miniera"
 sensitivity = 4.0
-answer_surface = "Trent'anni. Poi l'hanno chiusa, e amen."
-teaches_surface = Array[StringName]([&"ernesto_minatore"])
-answer_half = "Dopo il '74 non è stata più la stessa. Nessuno ci voleva più scendere."
-min_rapport_half = 15.0
-teaches_half = Array[StringName]([&"incidente_74"])
-answer_truth = "Quel giorno il caposquadra ero io. Ho dato io l'ordine di scendere nella galleria nuova. Siamo scesi in sette. Risaliti in sei."
-min_rapport_truth = 55.0
-teaches_truth = Array[StringName]([&"ernesto_caposquadra", &"incidente_74"])
-lie = "L'incidente? Ero di riposo, quel giorno. L'ho saputo la sera, all'osteria."
-lie_teaches = Array[StringName]([&"ernesto_dice_di_riposo", &"incidente_74"])
+about = &"miniera"
 
-[sub_resource type="Resource" id="Resource_e_74"]
-script = ExtResource("1_topic")
-id = &"e_74"
-question = "Cos'è successo nel '74?"
+[sub_resource type="Resource" id="Resource_u8g1r"]
+script = ExtResource("2_s7d21")
+id = &"e_miniera_oggi"
+question = "Ci <<torna|torni>> mai, lassù?"
 parent_id = &"e_miniera"
+answer_surface = "A fare cosa? È chiusa. C'è il cancello del Comune, col lucchetto."
+answer_half = "Uno che ci ha lasciato trent'anni ci torna a guardare, boja. Ma i tornanti, con queste ginocchia... Si sta meglio in cantina."
+min_rapport_half = 40.0
+teaches_half = Array[StringName]([&"ernesto_sale_miniera"])
+secret_id = &"miniera"
+sensitivity = 10.0
 about = &"miniera"
-secret_id = &"miniera_1974"
-sensitivity = 8.0
-answer_surface = "Una frana. Succede, in miniera."
-answer_half = "Una frana nella galleria nuova. Dicevano che i puntelli erano buoni. Dicevano."
-min_rapport_half = 25.0
-teaches_half = Array[StringName]([&"puntelli_74"])
-answer_truth = "I puntelli li avevo segnalati io, tre giorni prima. Nessuno ha fatto niente. Nemmeno io, alla fine."
-min_rapport_truth = 55.0
-teaches_truth = Array[StringName]([&"ernesto_sapeva_puntelli"])
 
-[sub_resource type="Resource" id="Resource_e_settimo"]
-script = ExtResource("1_topic")
-id = &"e_settimo"
-question = "Chi era quello che non è risalito?"
-parent_id = &"e_74"
-secret_id = &"miniera_1974"
-sensitivity = 6.0
-refusal = "Non <<mi chieda|chiedermi>> chi mancava."
-answer_half = "Si chiamava Moretti. Pietro Moretti. Aveva una nipotina, allora."
-min_rapport_half = 30.0
-teaches_half = Array[StringName]([&"settimo_moretti"])
-
-[sub_resource type="Resource" id="Resource_e_notte"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_ae40k"]
+script = ExtResource("2_s7d21")
 id = &"e_notte"
-question = "Dove <<va|vai>> la sera tardi, verso la miniera?"
+question = "Dove <<va|vai>>, il martedì e il sabato notte?"
 requires_knowledge = Array[StringName]([&"ernesto_visto_notte"])
-about = &"miniera"
-secret_id = &"miniera_1974"
-sensitivity = 15.0
 answer_surface = "A dormire, dove <<vuole|vuoi>> che vada."
-answer_truth = "Porto dei fiori all'ingresso della galleria. Ogni giovedì, da cinquant'anni. Adesso lo <<sa|sai>>."
-min_rapport_truth = 50.0
-teaches_truth = Array[StringName]([&"ernesto_fiori_miniera"])
-lie = "A fare due passi. L'aria della sera fa bene ai polmoni, dopo tanta miniera."
-lie_teaches = Array[StringName]([&"ernesto_dice_passeggiata"])
+answer_half = "Giù in cantina, a farmi una grappa. Alla mia età il sonno è come la corriera: passa quando vuole lui."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"ernesto_dice_cantina"])
+secret_id = &"miniera"
+sensitivity = 15.0
+about = &"miniera"
 
-[sub_resource type="Resource" id="Resource_e_nonno_giulia"]
-script = ExtResource("1_topic")
-id = &"e_nonno_giulia"
-question = "<<Conosceva|Conoscevi>> il nonno di Giulia?"
-requires_knowledge = Array[StringName]([&"giulia_nonno_miniera"])
-about = &"giulia"
-secret_id = &"miniera_1974"
-sensitivity = 12.0
-answer_surface = "Moretti? C'erano tanti Moretti."
-answer_half = "Pietro. Un bravo ragazzo. Era nella mia squadra."
-min_rapport_half = 25.0
-teaches_half = Array[StringName]([&"settimo_moretti"])
-answer_truth = "L'ho mandato giù io, quel giorno. Questo a Giulia non glielo dico. E nemmeno <<lei|tu>>, mi raccomando."
-min_rapport_truth = 60.0
-teaches_truth = Array[StringName]([&"ernesto_caposquadra"])
-
-[sub_resource type="Resource" id="Resource_e_foto"]
-script = ExtResource("1_topic")
-id = &"e_foto"
-question = "Ho trovato una foto della squadra del '74."
-requires_knowledge = Array[StringName]([&"oggetto_foto_squadra_1974"])
-secret_id = &"miniera_1974"
-sensitivity = 10.0
-answer_surface = "Dove <<l'ha|l'hai>> presa? ...Quello in mezzo, col casco storto, sono io. Il ragazzo a destra è Pietro."
-teaches_surface = Array[StringName]([&"settimo_moretti"])
-answer_half = "Eravamo in sette, nella foto. <<Conti|Conta>> le facce che <<vede|vedi>> ancora in paese."
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"ernesto_caposquadra_voce"])
-
-[sub_resource type="Resource" id="Resource_e_lampada"]
-script = ExtResource("1_topic")
-id = &"e_lampada"
-question = "Ottavio tiene nascosta una lampada da minatore col nome di Moretti."
-requires_knowledge = Array[StringName]([&"ottavio_lampada"])
-secret_id = &"miniera_1974"
-sensitivity = 10.0
-answer_surface = "...La lampada di Pietro. Credevo fosse rimasta sotto la frana. Ottavio non deve darla a Giulia, <<ha|hai>> capito?"
-affection_delta = -2.0
-teaches_surface = Array[StringName]([&"lampada_moretti"])
-
-[sub_resource type="Resource" id="Resource_e_bugia"]
-script = ExtResource("1_topic")
-id = &"e_bugia"
-question = "<<Lei mi ha|Mi hai>> detto che <<era|eri>> di riposo, nel '74. Ma il caposquadra <<era lei|eri tu>>."
-requires_knowledge = Array[StringName]([&"ernesto_dice_di_riposo", &"ernesto_caposquadra_voce"])
-hidden_by_knowledge = Array[StringName]([&"ernesto_caposquadra"])
-secret_id = &"miniera_1974"
+[sub_resource type="Resource" id="Resource_khkyp"]
+script = ExtResource("2_s7d21")
+id = &"e_luce_sentiero"
+question = "<<Lei dice|Dici>> che di notte sta in cantina. Ma sul sentiero della miniera c'è una luce."
+requires_knowledge = Array[StringName]([&"ernesto_dice_cantina", &"luci_sentiero_miniera"])
+answer_surface = "Una luce. Sarà il Lungo, come dice il margaro. Io sto in cantina. ...E <<lei|tu>> di notte non <<vada|andare>> su per quel sentiero, neh. È brutto. Si cade."
+secret_id = &"miniera"
 sensitivity = 20.0
-answer_truth = "...Chi <<gliel'ha|te l'ha>> detto? Va bene. Ero io. Ho mentito perché mentire è più facile che ricordare. Contento?"
-min_rapport_truth = -100.0
-teaches_truth = Array[StringName]([&"ernesto_caposquadra"])
-affection_delta = -5.0
-trust_delta = 4.0
+affection_delta = -3.0
+about = &"miniera"
 
-[sub_resource type="Resource" id="Resource_e_michele"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_nsvcc"]
+script = ExtResource("2_s7d21")
+id = &"e_pietra_rosa"
+question = "In cantina <<sua|tua>> c'era una pietra rosa, per terra."
+requires_any_clue = Array[StringName]([&"scheggia_fluorite"])
+answer_surface = "Un sasso. Ne ho le tasche piene da sessant'anni."
+answer_half = "Fluorite. Me la sono portata via l'ultimo giorno di miniera, per ricordo. Una, neh. Una sola."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"ernesto_fluorite_ricordo"])
+secret_id = &"miniera"
+sensitivity = 14.0
+affection_delta = -1.0
+
+[sub_resource type="Resource" id="Resource_36xm7"]
+script = ExtResource("2_s7d21")
+id = &"e_scarponi"
+question = "Stamattina <<aveva|avevi>> gli scarponi bianchi di polvere."
+requires_any_clue = Array[StringName]([&"polvere_sugli_scarponi"])
+answer_surface = "Farina. L'Ines fa il pane."
+answer_half = "Talco. Trent'anni di miniera, ce l'ho nelle ossa: esce da solo. ...Non mi guardi così, neh."
+min_rapport_half = 35.0
+secret_id = &"miniera"
+sensitivity = 12.0
+affection_delta = -1.0
+
+[sub_resource type="Resource" id="Resource_ttbh0"]
+script = ExtResource("2_s7d21")
+id = &"e_grappa"
+question = "La grappa che gira in paese la <<fa lei|fai tu>>?"
+requires_any_clue = Array[StringName]([&"alambicco", &"odore_in_cantina", &"bottiglie_senza_etichetta"])
+answer_surface = "Io? La compro. Da un amico di Biella."
+answer_half = "L'amico di Biella ha un alambicco come il mio, diciamo."
+min_rapport_half = 30.0
+answer_truth = "La faccio io, in cantina, dietro la botte. Gigi la versa all'osteria, il margaro se ne porta su una damigiana. Mezza valle la beve e nessuno chiede. Ne vuole un goccio? Così siamo complici, neh."
+teaches_truth = Array[StringName]([&"ernesto_fa_grappa"])
+secret_id = &"grappa_ernesto"
+sensitivity = 8.0
+lie = "È grappa di un amico di Biella. Bravo, l'amico. Un artista."
+lie_teaches = Array[StringName]([&"ernesto_dice_biella"])
+trust_delta = 2.0
+
+[sub_resource type="Resource" id="Resource_rv0qn"]
+script = ExtResource("2_s7d21")
+id = &"e_biella"
+question = "<<Mi ha|Mi hai>> detto che la grappa viene da Biella. Ma in paese dicono che la <<fa lei|fai tu>>."
+requires_knowledge = Array[StringName]([&"ernesto_dice_biella", &"grappa_di_ernesto_voce"])
+hidden_by_knowledge = Array[StringName]([&"ernesto_fa_grappa"])
+answer_truth = "Il margaro ha la lingua lunga come la barba. Va bene: la grappa è mia. Ma se lo sa il sindaco, la multa la paga chi ha parlato, neh."
+min_rapport_truth = -100.0
+teaches_truth = Array[StringName]([&"ernesto_fa_grappa"])
+secret_id = &"grappa_ernesto"
+sensitivity = 10.0
+affection_delta = -3.0
+trust_delta = 3.0
+
+[sub_resource type="Resource" id="Resource_lnrr3"]
+script = ExtResource("2_s7d21")
+id = &"leggimi_la_bacheca"
+question = "<<Ha|Hai>> letto le ordinanze in bacheca?"
+answer_surface = "Le ordinanze il sindaco le scrive per il sindaco. Io le salto."
+answer_half = "<<Me le legga lei|Leggimele tu>>, che ho lasciato gli occhiali a casa. Ad alta voce, neh. Piano."
+answer_truth = "Gli occhiali non ce li ho. Non li ho mai avuti. Non so leggere, ecco. A dodici anni ero già sotto terra, e le lettere non me le ha insegnate nessuno. L'Ines legge per me. Adesso lo <<sa|sai>> anche <<lei|tu>>. Basta così."
+min_rapport_truth = 70.0
+teaches_half = Array[StringName]([&"ernesto_occhiali"])
+teaches_truth = Array[StringName]([&"ernesto_non_legge"])
+secret_id = &"non_sa_leggere"
+sensitivity = 6.0
+lie = "Lette, lette. Roba da sindaco. Gli occhiali li ho a casa, ma le ho lette."
+lie_teaches = Array[StringName]([&"ernesto_dice_letto"])
+
+[sub_resource type="Resource" id="Resource_1gnhn"]
+script = ExtResource("2_s7d21")
+id = &"e_giornale"
+question = "Prima <<teneva|tenevi>> il giornale al contrario."
+requires_any_clue = Array[StringName]([&"giornale_al_contrario", &"patentino_con_la_croce"])
+answer_surface = "Guardavo le figure. Le figure si guardano come si vuole."
+answer_half = "Gli occhi, alla mia età, fanno quello che vogliono. Non <<lo dica|dirlo>> in giro, che il sindaco mi fa la multa anche per quello."
+min_rapport_half = 40.0
+secret_id = &"non_sa_leggere"
+sensitivity = 12.0
+affection_delta = -2.0
+
+[sub_resource type="Resource" id="Resource_s30vo"]
+script = ExtResource("2_s7d21")
+id = &"e_ines"
+question = "E l'Ines?"
+answer_surface = "L'Ines è la cosa migliore che mi è capitata dopo i settant'anni. E anche prima."
+answer_half = "La sera mi legge il giornale. Ha una bella voce. Io chiudo gli occhi e sento le notizie come la radio."
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"ines_legge_per_ernesto"])
+affection_delta = 1.0
+about = &"ines"
+
+[sub_resource type="Resource" id="Resource_arymc"]
+script = ExtResource("2_s7d21")
+id = &"e_ottavio"
+question = "Che <<ne pensa|ne pensi>> di Ottavio?"
+answer_surface = "Brav'uomo. Parla poco. Come me."
+answer_half = "Una volta, da ragazzo, il paese gli ha voltato le spalle. Io no. Uno sbaglia, paga, e poi basta. Non le dico altro, neh."
+min_rapport_half = 40.0
+teaches_half = Array[StringName]([&"ottavio_passato"])
+secret_id = &"fuoco"
+sensitivity = 3.0
+about = &"ottavio"
+
+[sub_resource type="Resource" id="Resource_6gr6e"]
+script = ExtResource("2_s7d21")
+id = &"e_campana"
+question = "E la campana che suona di notte?"
+answer_surface = "Il vento."
+answer_half = "Non è il vento. Neanche io so cos'è, e di cose sotto terra ne ho viste. Quando suona mi giro dall'altra parte e conto fino a cento."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"campana_nessuno_sa"])
+about = &"campana"
+
+[sub_resource type="Resource" id="Resource_qy8f1"]
+script = ExtResource("2_s7d21")
 id = &"e_michele"
 question = "E Michele, <<suo|tuo>> figlio?"
-about = &"michele"
 answer_surface = "Michele studia. È bravo coi numeri. Più di me."
 answer_half = "È un bambino normale. Normale. Non <<stia|stare>> a sentire la gente."
 min_rapport_half = 25.0
+about = &"michele"
 
-[sub_resource type="Resource" id="Resource_e_michele_notte"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_awtam"]
+script = ExtResource("2_s7d21")
 id = &"e_michele_notte"
 question = "<<Lo sa|Lo sai>> che Michele esce, di notte?"
 parent_id = &"e_michele"
-about = &"michele"
 requires_knowledge = Array[StringName]([&"michele_bosco_notte"])
-answer_surface = "No."
 answer_half = "In questa casa ognuno ha le sue notti. <<Lasci|Lascia>> stare il bambino."
 min_rapport_half = 40.0
+refusal = "No."
 affection_delta = -2.0
+about = &"michele"
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_e_legno"), SubResource("Resource_e_miniera"), SubResource("Resource_e_74"), SubResource("Resource_e_settimo"), SubResource("Resource_e_notte"), SubResource("Resource_e_nonno_giulia"), SubResource("Resource_e_foto"), SubResource("Resource_e_lampada"), SubResource("Resource_e_bugia"), SubResource("Resource_e_michele"), SubResource("Resource_e_michele_notte")])
+script = ExtResource("1_5thmt")
+topics = Array[ExtResource("2_s7d21")]([SubResource("Resource_ohp8y"), SubResource("Resource_oygdv"), SubResource("Resource_u8g1r"), SubResource("Resource_ae40k"), SubResource("Resource_khkyp"), SubResource("Resource_nsvcc"), SubResource("Resource_36xm7"), SubResource("Resource_ttbh0"), SubResource("Resource_rv0qn"), SubResource("Resource_lnrr3"), SubResource("Resource_1gnhn"), SubResource("Resource_s30vo"), SubResource("Resource_arymc"), SubResource("Resource_6gr6e"), SubResource("Resource_qy8f1"), SubResource("Resource_awtam")])

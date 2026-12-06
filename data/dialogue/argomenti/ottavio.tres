@@ -1,69 +1,136 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_7derh"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_hhyg1"]
 
-[sub_resource type="Resource" id="Resource_o_ginevra"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_qhabg"]
+script = ExtResource("2_hhyg1")
 id = &"o_ginevra"
 question = "Chi è Ginevra?"
-answer_surface = "La mia capra. La più sveglia del paese, me compreso."
-answer_half = "Mi dice delle cose. Lei ride, ma le cose che dice poi succedono."
+answer_surface = "La mia capra. La più sveglia del paese. Me compreso."
+answer_half = "Mi dice delle cose. Tu ridi. Poi succedono."
 min_rapport_half = 10.0
 teaches_half = Array[StringName]([&"ginevra_parla"])
 affection_delta = 1.0
 
-[sub_resource type="Resource" id="Resource_o_ginevra_dice"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_qyjke"]
+script = ExtResource("2_hhyg1")
 id = &"o_ginevra_dice"
-question = "E cosa <<le|ti>> ha detto, ultimamente?"
+question = "E cosa ti ha detto, ultimamente?"
 parent_id = &"o_ginevra"
-answer_surface = "Che il minatore cammina di notte. Verso la miniera. Il giovedì."
+answer_surface = "Che il minatore cammina di notte. Martedì e sabato."
+answer_half = "Che le buste che lascio all'osteria tornano indietro incollate due volte. Mh."
+min_rapport_half = 25.0
 teaches_surface = Array[StringName]([&"ernesto_visto_notte"])
-answer_half = "E che l'ostessa ha paura di qualcosa che arriva per posta."
-min_rapport_half = 25.0
-teaches_half = Array[StringName]([&"rosa_paura_posta"])
+teaches_half = Array[StringName]([&"buste_incollate_voce"])
+secret_id = &"posta_aperta"
 
-[sub_resource type="Resource" id="Resource_o_miniera"]
-script = ExtResource("1_topic")
-id = &"o_miniera"
-question = "<<È|Sei>> mai stato dentro la miniera?"
-about = &"miniera"
-secret_id = &"lampada"
-sensitivity = 8.0
-answer_surface = "Le capre ci vanno a brucare, lì davanti. Dentro no, dentro è buio."
-answer_half = "Una volta sono entrato, a cercare un capretto. Ho trovato una cosa."
-min_rapport_half = 25.0
-teaches_half = Array[StringName]([&"ottavio_trovato_qualcosa"])
-answer_truth = "Una lampada da minatore. C'è inciso un nome: P. Moretti. La tengo in stalla, nel fieno. Ginevra dice che non è ancora il momento."
-min_rapport_truth = 45.0
-teaches_truth = Array[StringName]([&"ottavio_lampada", &"lampada_moretti"])
-lie = "Niente. Sassi e pipistrelli. E una scarpa."
-lie_teaches = Array[StringName]([&"ottavio_dice_niente"])
+[sub_resource type="Resource" id="Resource_4x8g5"]
+script = ExtResource("2_hhyg1")
+id = &"o_ginevra_eta"
+question = "Quanti anni ha, Ginevra?"
+parent_id = &"o_ginevra"
+answer_surface = "È sempre lei. Guardala."
+answer_half = "Gli anni di Ginevra non si contano. Si rinnovano. Mh."
+min_rapport_half = 35.0
+answer_truth = "È la quarta. Quando una muore ne cerco una uguale, al mercato di Biella. Se no la voce se ne va. Le altre tre sono sotto il castagno. Non ridere."
+min_rapport_truth = 70.0
+teaches_half = Array[StringName]([&"ginevra_non_invecchia"])
+teaches_truth = Array[StringName]([&"ottavio_quarta_ginevra"])
+secret_id = &"quarta_ginevra"
+sensitivity = 6.0
+lie = "Sempre lei, dal primo giorno. Le capre buone durano."
+lie_teaches = Array[StringName]([&"ottavio_dice_sempre_lei"])
 
-[sub_resource type="Resource" id="Resource_o_cosa_trovato"]
-script = ExtResource("1_topic")
-id = &"o_cosa_trovato"
-question = "Che cosa <<ha|hai>> trovato, in miniera?"
-requires_knowledge = Array[StringName]([&"ottavio_trovato_qualcosa"])
-hidden_by_knowledge = Array[StringName]([&"ottavio_lampada"])
-secret_id = &"lampada"
+[sub_resource type="Resource" id="Resource_5onjc"]
+script = ExtResource("2_hhyg1")
+id = &"o_collari"
+question = "In stalla ci sono quattro collari, con quattro date."
+hidden_by_knowledge = Array[StringName]([&"ottavio_quarta_ginevra"])
+requires_any_clue = Array[StringName]([&"quattro_collari", &"foto_ginevra@quarta_ginevra"])
+answer_surface = "Collari. Si rompono."
+answer_half = "...Quattro Ginevre. Ma è sempre lei. Capisci? È sempre lei."
+min_rapport_half = 40.0
+teaches_half = Array[StringName]([&"ottavio_quarta_ginevra"])
+secret_id = &"quarta_ginevra"
 sensitivity = 10.0
-answer_surface = "Una cosa. Ginevra dice di non parlarne."
-answer_truth = "Una lampada. Con un nome sopra. Moretti. Non <<lo dica|dirlo>> a nessuno, soprattutto non al minatore."
-min_rapport_truth = 35.0
-teaches_truth = Array[StringName]([&"ottavio_lampada", &"lampada_moretti"])
+affection_delta = -2.0
 
-[sub_resource type="Resource" id="Resource_o_bestie"]
-script = ExtResource("1_topic")
-id = &"o_bestie"
-question = "Come vanno le bestie?"
-answer_surface = "Le mucche mangiano, le capre scappano. Tutto normale."
-answer_half = "Il cane abbaia alla chiesa, di notte. Lui sa chi sale sul campanile."
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"qualcuno_sale_campanile"])
+[sub_resource type="Resource" id="Resource_iad80"]
+script = ExtResource("2_hhyg1")
+id = &"o_posta"
+question = "Fai il postino?"
+answer_surface = "Su alla fermata, giù all'osteria. Poi casa per casa. Le gambe ce le ho."
+answer_half = "Le lettere le lascio all'ostessa. Lei le smista. Ci mette un po'. Mh."
+teaches_surface = Array[StringName]([&"ottavio_postino"])
+teaches_half = Array[StringName]([&"posta_lenta"])
+about = &"posta"
+
+[sub_resource type="Resource" id="Resource_d7wnx"]
+script = ExtResource("2_hhyg1")
+id = &"posta_per_la_baita"
+question = "E alla baita di Tóni, la posta?"
+answer_surface = "Per la baita non è arrivato niente."
+answer_half = "Per la baita non arriva mai niente. È lontana. È in salita. E Tóni è antipatico. Tre motivi."
+min_rapport_half = 35.0
+answer_truth = "Le tengo nel fienile, in un sacco. Tre anni. Non le ho aperte, eh. Solo non le ho portate. Lui dice che non gli scrive più nessuno. Gli scrivono. Ce le ho io."
+min_rapport_truth = 70.0
+teaches_half = Array[StringName]([&"ottavio_non_sale_baita"])
+teaches_truth = Array[StringName]([&"ottavio_sacco_lettere"])
+secret_id = &"lettere_di_toni"
+sensitivity = 8.0
+lie = "Niente, per la baita. A quello lì non scrive nessuno. Si capisce perché."
+lie_teaches = Array[StringName]([&"ottavio_dice_niente_baita"])
+about = &"toni"
+
+[sub_resource type="Resource" id="Resource_wygtj"]
+script = ExtResource("2_hhyg1")
+id = &"o_sacco"
+question = "Nel fienile c'è un sacco di lettere per Tóni."
+hidden_by_knowledge = Array[StringName]([&"ottavio_sacco_lettere"])
+requires_any_clue = Array[StringName]([&"sacco_di_lettere"])
+answer_truth = "Pesavano. La salita è lunga. ...Non dirglielo. Gliele porto io. Domani. Domani."
+min_rapport_truth = -100.0
+teaches_truth = Array[StringName]([&"ottavio_sacco_lettere"])
+secret_id = &"lettere_di_toni"
+sensitivity = 12.0
+affection_delta = -3.0
+trust_delta = 2.0
+
+[sub_resource type="Resource" id="Resource_wcygh"]
+script = ExtResource("2_hhyg1")
+id = &"o_passato"
+question = "Sei sempre stato qui?"
+answer_surface = "No. Sono stato via. In Svizzera, a lavorare."
+answer_half = "Via. Otto anni. Non in Svizzera. Ernesto lo sa. Quando sono tornato è venuto a prendermi alla corriera. Gli altri no."
+min_rapport_half = 45.0
+answer_truth = "Mio padre mi picchiava. A diciott'anni ho dato fuoco alla cascina. Lui era dentro. Non lo sapevo. Otto anni di carcere. Ho pagato. Ginevra lo sa. Adesso anche tu."
+min_rapport_truth = 85.0
+teaches_half = Array[StringName]([&"ottavio_otto_anni"])
+teaches_truth = Array[StringName]([&"ottavio_fuoco"])
+secret_id = &"fuoco"
+sensitivity = 6.0
+lie = "In Svizzera, a mungere. Le mucche svizzere sono puntuali."
+lie_teaches = Array[StringName]([&"ottavio_dice_svizzera"])
+
+[sub_resource type="Resource" id="Resource_q5as0"]
+script = ExtResource("2_hhyg1")
+id = &"o_toni"
+question = "Vai d'accordo con Tóni?"
+answer_surface = "Mh. No."
+answer_half = "Diceva che le mie capre gli mangiavano il prato. Adesso le capre non le ho più, e lui non sa con chi prendersela. Tengo solo Ginevra. E il cane."
+teaches_half = Array[StringName]([&"ottavio_solo_ginevra"])
+about = &"toni"
+
+[sub_resource type="Resource" id="Resource_wun4x"]
+script = ExtResource("2_hhyg1")
+id = &"o_cane"
+question = "E il cane?"
+answer_surface = "Mangia. Dorme. Abbaia."
+answer_half = "Abbaia alla campana, quando suona da sola. Poi va sotto il letto. Anch'io."
+teaches_half = Array[StringName]([&"campana_nessuno_sa"])
 affection_delta = 1.0
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_o_ginevra"), SubResource("Resource_o_ginevra_dice"), SubResource("Resource_o_miniera"), SubResource("Resource_o_cosa_trovato"), SubResource("Resource_o_bestie")])
+script = ExtResource("1_7derh")
+topics = Array[ExtResource("2_hhyg1")]([SubResource("Resource_qhabg"), SubResource("Resource_qyjke"), SubResource("Resource_4x8g5"), SubResource("Resource_5onjc"), SubResource("Resource_iad80"), SubResource("Resource_d7wnx"), SubResource("Resource_wygtj"), SubResource("Resource_wcygh"), SubResource("Resource_q5as0"), SubResource("Resource_wun4x")])

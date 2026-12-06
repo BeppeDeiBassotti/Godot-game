@@ -8,5 +8,6 @@ id = &"cacciavite"
 display_name = "Cacciavite"
 description = "Un cacciavite col manico rosso."
 weight = 0.15
+volume = 0.28
 scene_path = "res://assets/oggetti/cacciavite.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])

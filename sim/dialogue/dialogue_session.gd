@@ -255,7 +255,6 @@ func options() -> Array[DialogueOption]:
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
-			out.append_array(OfferTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))
 			out.append_array(ActivityTalk.root_options(self))
 			# prima le domande su quello che sta facendo, poi quelle mai fatte, poi le già fatte
@@ -270,6 +269,9 @@ func options() -> Array[DialogueOption]:
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_ASK, "Chiedi di…"))
 			if not ShowItem.showable(self).is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_SHOW, "Mostra…"))
+			# "Offri…" in basso, accanto al commercio: appena comprata una cosa non è
+			# la prima che viene in mente di dargli indietro
+			out.append_array(OfferTalk.root_options(self))
 			out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
@@ -414,6 +416,8 @@ func _topic_visible(t: DialogueTopic) -> bool:
 	if not knowledge.knows_all(t.requires_knowledge):
 		return false
 	if not t.hidden_by_knowledge.is_empty() and knowledge.knows_any(t.hidden_by_knowledge):
+		return false
+	if not t.requires_any_clue.is_empty() and not t.requires_any_clue.any(knowledge.has_clue):
 		return false
 	# una domanda che fa il nome di qualcuno che il giocatore non conosce non si può fare
 	if Acquaintance.names_a_stranger(self, t.question):
@@ -670,7 +674,8 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	if t.sensitivity > 0.0:
 		rel.add_suspicion(t.sensitivity)
 	if t.about != &"":
-		remember(&"asked_about", -5.0 if t.secret_id != &"" else 0.0, t.about)
+		# fa domande su un segreto suo: non gli piace (su quello di un altro, no)
+		remember(&"asked_about", -5.0 if mind.secret(t.secret_id) != null else 0.0, t.about)
 	var known_level := int(st["level"])
 	var level := t.level_for(rapport())
 	var text := ""
@@ -837,8 +842,8 @@ func _tell_rumor(ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	for m in mind.memory.most_interesting(RUMOR_CANDIDATES):
 		# Non racconta al giocatore le cose che il giocatore stesso ha fatto,
 		# né due volte la stessa cosa nella stessa conversazione.
-		if m.subject == AgentState.PLAYER_ID or _told.has(m.key()):
-			continue
+		if m.subject == AgentState.PLAYER_ID or _told.has(m.key()) or SecretRules.keeps(mind, m):
+			continue  # i segreti non escono come una voce qualunque (SecretSlip, le leve)
 		_told.append(m.key())
 		knowledge.hear(m.retold(mind.npc_id, 0.0, rng), ctx.total_hours())
 		return PlayerTalk.say(books, &"voce", mind, ctx, rng, &"", {"voce": MemoryText.describe(m, names)})
@@ -879,10 +884,14 @@ func _expose(t: DialogueTopic, level: int, hour: float) -> void:
 	if t.secret_id == &"":
 		return
 	var s := mind.secret(t.secret_id)
-	if s == null:
+	if s != null:
+		# quello che ha detto è un indizio in più per il giocatore (SecretRules.level)
+		SecretRules.told(knowledge, s, t.id, level, hour)
 		return
-	# quello che ha detto è un indizio in più per il giocatore (SecretRules.level)
-	SecretRules.told(knowledge, s, t.id, level, hour)
+	# il segreto di un altro, che lui conosce o ha intravisto: è la sua testimonianza
+	var other := knowledge.secrets_catalog().find(t.secret_id)
+	if other != null and level >= 2:
+		ClueBook.testimony(knowledge, other, mind.npc_id, hour)
 
 
 func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:

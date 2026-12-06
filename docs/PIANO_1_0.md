@@ -69,6 +69,15 @@ Tempi: con ritmo medio, **indicativamente da quattro a sei settimane**. È una s
 
 Neve e stagioni; mappa definitiva dalle foto; più caselle di salvataggio; inglese; gamepad; abitanti con armi da fuoco; ampliare armi e creature; rigiocabilità (carte rimescolate); storia della zia; Bruno e altri abitanti; smussature per i negozi; compressione dei ricordi, se non serve prima per le prestazioni.
 
+### Sviluppo probabile: il trekking fino alla miniera (idea dell'utente, 06/12/2026)
+
+Non parte ora: arriva **con la mappa definitiva**. Si scrive qui perché chi tocca la miniera, Ernesto o la mappa lo tenga presente.
+
+- Accanto al gioco in paese, una parte **più survival**: un **trekking lungo, complesso e impegnativo** che porta alla miniera, che nella mappa definitiva sta **molto lontana** dal paese.
+- **Ernesto lo fa spesso e sempre da solo**: non vuole mai nessuno con sé. Va a prendere **il pacco di droga prodotta dentro la miniera** e lo riporta in paese per venderla.
+- **Da chiarire con l'utente** (domanda già fatta il 06/12): la droga **sostituisce** i cristalli di contrabbando verso la Svizzera della storia approvata (`docs/storia/segreti.md`) o **si aggiunge**. Finché non risponde, la storia approvata non si cambia.
+- Cosa vuol dire per i lavori di adesso: la miniera di oggi, in cima ai tornanti, è un posto provvisorio; non investire in rifiniture lì. Il pedinamento di Ernesto (scheda 18, S4) è la base su cui il trekking si appoggerà. Fame, sete, fiato, meteo, notte e il Lungo ci sono già: il trekking li userà, non servono sistemi nuovi prima della mappa.
+
 Tagliato: voci recitate, regia della camera nei dialoghi, prove a dadi, LLM online a pagamento, strumenti esterni per i dialoghi, Terrain3D.
 
 ## 4. Come ci si organizza
@@ -93,7 +102,7 @@ Se Fable non è disponibile, le revisioni **restano in sospeso** e si fanno appe
 ### Regole per spendere poco
 
 1. **Un padrone per file conteso.** In ogni versione un solo thread tocca `tools/modelli/genera_paese.py`, uno solo `tools/build_npcs.gd`, uno solo le voci. Gli altri gli passano le richieste.
-2. **Dividere `tools/build_voices.gd`** (oggi un file solo da 300 KB) in un file per abitante, come primo lavoro della 0.9: chi scrive la voce di Rosa non deve leggere quella degli altri quattordici, e due thread possono scrivere voci insieme.
+2. **(Fatto) Dividere `tools/build_voices.gd`** (oggi un file solo da 300 KB) in un file per abitante, come primo lavoro della 0.9: chi scrive la voce di Rosa non deve leggere quella degli altri quattordici, e due thread possono scrivere voci insieme.
 3. **Ogni thread legge solo**: `CLAUDE.md`, le sezioni 9–11 di `docs/PASSAGGIO.md`, la sua scheda e la sua pagina in `docs/sistemi/`. Non tutto il repository.
 4. **Scheda prima del codice** per ogni sistema nuovo (Fable, breve), poi il codice a pezzi piccoli. Numeri riservati: **18** segreti e leve, **19** copertura dei dialoghi e scene, **20** case e stanze, **21** cose da fare e casa della zia, **22** la voce (LLM), **23** arrivo e partenza.
 5. **Scrittura prima, codice dopo**: storia, segreti e scene passano dall'utente come documento da approvare in blocco; solo dopo diventano dati. Niente lore scritta due volte.

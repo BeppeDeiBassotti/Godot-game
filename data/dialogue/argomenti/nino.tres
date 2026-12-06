@@ -1,56 +1,100 @@
-[gd_resource type="Resource" script_class="TopicBook" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="1_topic"]
-[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="2_book"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_yutyb"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_xm6al"]
 
-[sub_resource type="Resource" id="Resource_n_papa"]
-script = ExtResource("1_topic")
-id = &"n_papa"
+[sub_resource type="Resource" id="Resource_xwd8k"]
+script = ExtResource("2_xm6al")
+id = &"chi_e_tuo_papa"
 question = "Ce l'hai un papà?"
-answer_surface = "Sì, ma non so chi è. La mamma dice che è lontano. Quanto lontano? Tu lo sai?"
+answer_surface = "Sì, ma la mamma dice che è lontano. Quanto lontano? Tu lo sai?"
+answer_half = "Io lo so chi è. Porta la divisa e il cappello. Me l'ha detto un uccellino. L'uccellino sono io, ah ah."
+min_rapport_half = 15.0
+answer_truth = "È l'appuntato! Lo seguo e gli faccio il saluto, così. Lui fa finta di non capire perché è un segreto di servizio. La mamma dice che l'appuntato è un poveretto. Perché?"
+min_rapport_truth = 40.0
 teaches_surface = Array[StringName]([&"nino_senza_padre"])
+teaches_half = Array[StringName]([&"nino_papa_divisa"])
+teaches_truth = Array[StringName]([&"nino_crede_appuntato"])
+secret_id = &"papa_carabiniere"
+sensitivity = 2.0
 affection_delta = 1.0
 
-[sub_resource type="Resource" id="Resource_n_caramelle"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_ye7dj"]
+script = ExtResource("2_xm6al")
 id = &"n_caramelle"
 question = "Chi ti dà le caramelle?"
-about = &"gigi"
-answer_surface = "Gigi! Di nascosto. Dice di non dirlo alla Rosa. Perché?"
-teaches_surface = Array[StringName]([&"gigi_caramelle_nino"])
+answer_surface = "La Rosa! Perché sono bravo. Me l'ha detto lei che sono bravo."
+answer_half = "La Rosa mi dà una caramella se le dico cosa dicono in negozio. Ieri le ho detto che la Ines ha comprato tre etti di burro. Tre! Perché le interessa il burro?"
+min_rapport_half = 25.0
+teaches_half = Array[StringName]([&"nino_spia_rosa"])
+secret_id = &"spia_di_rosa"
+sensitivity = 3.0
+
+[sub_resource type="Resource" id="Resource_v7266"]
+script = ExtResource("2_xm6al")
+id = &"n_gigi"
+question = "E Gigi?"
+parent_id = &"n_caramelle"
+answer_surface = "Gigi mi dà le monetine di nascosto e dice di non dirlo alla Rosa. Perché?"
 answer_half = "Gigi mi guarda come la mamma quando dormo. Me l'ha detto la mamma che lei mi guarda quando dormo."
 min_rapport_half = 25.0
+teaches_surface = Array[StringName]([&"gigi_caramelle_nino"])
+about = &"gigi"
 
-[sub_resource type="Resource" id="Resource_n_michele"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_mrdqr"]
+script = ExtResource("2_xm6al")
 id = &"n_michele"
 question = "Conosci Michele?"
-about = &"michele"
 answer_surface = "È il mio amico. Lui non lo sa. Non parla mai."
-answer_half = "Di notte va nel bosco. L'ho visto dalla finestra. Io non ci vado, ho paura. Lui no."
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"michele_bosco_notte"])
+answer_half = "Ha una gazza! Una volta l'ho seguito: sotto il ponte c'è una latta piena di cose che brillano. Non dirgli che l'ho seguito."
+teaches_half = Array[StringName]([&"michele_latta_voce"])
+secret_id = &"gazza"
+about = &"michele"
 
-[sub_resource type="Resource" id="Resource_n_sentito"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_k0t77"]
+script = ExtResource("2_xm6al")
+id = &"n_michele_notte"
+question = "E di notte, Michele?"
+parent_id = &"n_michele"
+answer_surface = "Di notte va nel bosco. L'ho visto dalla finestra. Io non ci vado, ho paura. Lui no."
+teaches_surface = Array[StringName]([&"michele_bosco_notte"])
+about = &"michele"
+
+[sub_resource type="Resource" id="Resource_2wp54"]
+script = ExtResource("2_xm6al")
+id = &"n_statua"
+question = "Sai chi ha rotto la mano della santa, in chiesa?"
+answer_surface = "Michele! Lo dicono tutti."
+answer_half = "...Lo dicono tutti che è stato Michele. Lui non ha detto niente. Michele non dice mai niente. Perché me lo chiedi?"
+min_rapport_half = 30.0
+answer_truth = "Sono stato io. Giocavo a palla in chiesa. Il dito l'ho tenuto, è nella mia scatola dei tesori. Michele ha detto 'mh' e il prete ha pensato che era lui. Non dirlo alla mamma!"
+min_rapport_truth = 60.0
+teaches_surface = Array[StringName]([&"michele_colpa_statua"])
+teaches_truth = Array[StringName]([&"nino_statua"])
+secret_id = &"statua_rotta"
+sensitivity = 4.0
+lie = "È caduta da sola. Le statue cadono, lo dice la mamma. Le statue vecchie cadono."
+lie_teaches = Array[StringName]([&"nino_dice_caduta"])
+about = &"chiesa"
+
+[sub_resource type="Resource" id="Resource_k4sx4"]
+script = ExtResource("2_xm6al")
 id = &"n_sentito"
 question = "Hai sentito qualcosa, in giro?"
 answer_surface = "La mamma dice che la Rosa ha la lingua lunga. E che Don Livio compra troppe candele."
+answer_half = "E la mamma ha detto che il sindaco ha un diploma da quarantanove euro. Quanto costa un diploma vero?"
 teaches_surface = Array[StringName]([&"livio_candele"])
-answer_half = "E la mamma ha detto alla Rosa che sul quaderno c'è scritto il suo nome. Cosa vuol dire?"
-min_rapport_half = 20.0
-teaches_half = Array[StringName]([&"pina_quaderno"])
+teaches_half = Array[StringName]([&"aldo_diploma_posta"])
 
-[sub_resource type="Resource" id="Resource_n_cane"]
-script = ExtResource("1_topic")
+[sub_resource type="Resource" id="Resource_xamad"]
+script = ExtResource("2_xm6al")
 id = &"n_cane"
 question = "Ti piace il cane di Ottavio?"
 answer_surface = "Sì! Corre velocissimo. Io quasi. Un giorno lo batto."
-answer_half = "Ottavio dice che il cane sa chi sale sul campanile di notte. Io non ci credo. Però il cane abbaia."
+answer_half = "Ottavio dice che il cane sente la campana prima che suoni. Io non ci credo. Però il cane abbaia."
 min_rapport_half = 15.0
-teaches_half = Array[StringName]([&"qualcuno_sale_campanile"])
 affection_delta = 1.0
 
 [resource]
-script = ExtResource("2_book")
-topics = Array[ExtResource("1_topic")]([SubResource("Resource_n_papa"), SubResource("Resource_n_caramelle"), SubResource("Resource_n_michele"), SubResource("Resource_n_sentito"), SubResource("Resource_n_cane")])
+script = ExtResource("1_yutyb")
+topics = Array[ExtResource("2_xm6al")]([SubResource("Resource_xwd8k"), SubResource("Resource_ye7dj"), SubResource("Resource_v7266"), SubResource("Resource_mrdqr"), SubResource("Resource_k0t77"), SubResource("Resource_2wp54"), SubResource("Resource_k4sx4"), SubResource("Resource_xamad")])

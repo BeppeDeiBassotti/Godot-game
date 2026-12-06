@@ -5,15 +5,155 @@
 [ext_resource type="Script" path="res://sim/secrets/clue.gd" id="3_wjph0"]
 
 [sub_resource type="Resource" id="Resource_cfwx0"]
+script = ExtResource("3_wjph0")
+id = &"cime_in_soffitta"
+secret_id = &"canapaia"
+kind = 1
+ref = &"cime_in_soffitta"
+place = &"baita_margaro"
+strength = 55.0
+proof = true
+note = "Nella soffitta della baita cime di canapa a seccare: troppe per un uomo solo."
+
+[sub_resource type="Resource" id="Resource_3bh2o"]
+script = ExtResource("3_wjph0")
+id = &"canapaia_grande"
+secret_id = &"canapaia"
+kind = 1
+ref = &"canapaia_grande"
+place = &"canapaia"
+strength = 25.0
+note = "La canapaia di Tóni è grande come un campo di patate."
+
+[sub_resource type="Resource" id="Resource_s2kl7"]
+script = ExtResource("3_wjph0")
+id = &"sacchetto_a_bill"
+secret_id = &"canapaia"
+kind = 3
+ref = &"dare_sacchetto"
+place = &"riparo_bill"
+strength = 35.0
+note = "Tóni passa un sacchetto a Bill e prende dei soldi."
+
+[sub_resource type="Resource" id="Resource_1umpv"]
+script = ExtResource("3_wjph0")
+id = &"bill@canapaia"
+secret_id = &"canapaia"
+kind = 5
+ref = &"bill"
+note = "Bill: la roba buona \"scende dall'alpeggio, capo\"."
+
+[sub_resource type="Resource" id="Resource_bts0g"]
 script = ExtResource("2_am1ga")
-id = &"bosco_di_notte"
+id = &"canapaia"
 owner_id = &"toni"
-title = "Tóni vede Michele nel bosco di notte"
-vague_title = "Tóni di notte vede qualcosa dalla baita"
-description = "Di notte, dalla baita, vede Michele che gira da solo per il bosco. Non l'ha mai detto a nessuno, nemmeno a Ernesto."
-draft = true
+title = "La canapa di Tóni è da vendere"
+vague_title = "La canapaia di Tóni"
+description = "Coltiva molta più canapa di quella che fuma, e il resto lo dà a Bill da vendere."
+fact_verb = &"deals"
+fact_object = &"canapaia"
+told_as = "{s} coltiva canapa da vendere, e la vende Bill"
+vague_as = Array[String](["Tóni vende erba"])
+known_by = Array[StringName]([&"bill"])
+stake = 55.0
+cover = "È per le bestie, fa bene alle capre."
+aftermath = Array[StringName]([&"smette", &"giustizia"])
+clues = Array[ExtResource("3_wjph0")]([SubResource("Resource_cfwx0"), SubResource("Resource_3bh2o"), SubResource("Resource_s2kl7"), SubResource("Resource_1umpv")])
+
+[sub_resource type="Resource" id="Resource_dvuee"]
+script = ExtResource("3_wjph0")
+id = &"toma_sul_sasso"
+secret_id = &"toma_per_il_lungo"
+kind = 1
+ref = &"toma_sul_sasso"
+place = &"alpeggio"
+strength = 50.0
+proof = true
+note = "Al tramonto, su un sasso al limite del bosco, una fetta di toma su una foglia."
+
+[sub_resource type="Resource" id="Resource_408o4"]
+script = ExtResource("3_wjph0")
+id = &"lascia_la_toma"
+secret_id = &"toma_per_il_lungo"
+kind = 3
+ref = &"lasciare_toma"
+place = &"alpeggio"
+strength = 35.0
+note = "Tóni posa la toma sul sasso, si toglie il cappello e se ne va senza voltarsi."
+
+[sub_resource type="Resource" id="Resource_sophk"]
+script = ExtResource("3_wjph0")
+id = &"le_luci_del_lungo@toma_per_il_lungo"
+secret_id = &"toma_per_il_lungo"
+kind = 4
+ref = &"le_luci_del_lungo"
+note = "Tóni ti ha raccontato delle luci del Lungo sul sentiero della miniera."
+
+[sub_resource type="Resource" id="Resource_vfla6"]
+script = ExtResource("2_am1ga")
+id = &"toma_per_il_lungo"
+owner_id = &"toni"
+title = "La toma per il Lungo"
+vague_title = "La toma sul sasso"
+kind = 1
+description = "Ogni sera lascia una fetta di toma al limite del bosco, per il Lungo, da quando ha visto delle luci sul sentiero della miniera. La mattina la toma non c'è più."
+fact_verb = &"odd_habit"
+fact_object = &"toma_per_il_lungo"
+told_as = "{s} ogni sera lascia una fetta di toma al limite del bosco, per il Lungo"
+vague_as = Array[String](["Tóni dà da mangiare al Lungo"])
+stake = 25.0
+cover = "È per le volpi."
+aftermath = Array[StringName]([&"sollievo"])
+clues = Array[ExtResource("3_wjph0")]([SubResource("Resource_dvuee"), SubResource("Resource_408o4"), SubResource("Resource_sophk")])
+
+[sub_resource type="Resource" id="Resource_qdj3w"]
+script = ExtResource("3_wjph0")
+id = &"fede_sotto_il_larice"
+secret_id = &"larice"
+kind = 1
+ref = &"fede_sotto_il_larice"
+place = &"alpeggio"
+strength = 60.0
+proof = true
+note = "Scavando sotto il larice dell'alpeggio: una fede d'oro, e non solo quella."
+
+[sub_resource type="Resource" id="Resource_1bp03"]
+script = ExtResource("3_wjph0")
+id = &"mai_sotto_il_larice"
+secret_id = &"larice"
+kind = 3
+ref = &"evitare_larice"
+place = &"alpeggio"
+strength = 20.0
+note = "Tóni fa il giro largo: sotto quel larice non si siede mai."
+
+[sub_resource type="Resource" id="Resource_uj1he"]
+script = ExtResource("3_wjph0")
+id = &"tua_moglie_ti_scrive@larice"
+secret_id = &"larice"
+kind = 4
+ref = &"tua_moglie_ti_scrive"
+strength = 20.0
+note = "Dalla Francia, in quarant'anni, neanche una cartolina."
+
+[sub_resource type="Resource" id="Resource_tfm6v"]
+script = ExtResource("2_am1ga")
+id = &"larice"
+owner_id = &"toni"
+title = "Il larice di Tóni"
+vague_title = "La moglie di Tóni"
+kind = 2
+description = "Tutti dicono che la moglie nel '79 è scappata con un francese. È morta cadendo dal dirupo durante una lite; lui l'ha seppellita sotto il larice dell'alpeggio e ha raccontato che era scappata."
+fact_verb = &"killed"
+fact_object = &"larice"
+told_as = "la moglie di {s} non è scappata in Francia: è morta durante una lite, e lui l'ha seppellita sotto il larice"
+vague_as = Array[String](["La moglie di Tóni non è mai arrivata in Francia"])
+stake = 90.0
+cover = "È scappata con un francese nel '79."
+aftermath = Array[StringName]([&"giustizia", &"nega_per_sempre"])
+clues = Array[ExtResource("3_wjph0")]([SubResource("Resource_qdj3w"), SubResource("Resource_1bp03"), SubResource("Resource_uj1he")])
 
 [resource]
 script = ExtResource("1_lwsx8")
 owner_id = &"toni"
-secrets = Array[ExtResource("2_am1ga")]([SubResource("Resource_cfwx0")])
+secrets = Array[ExtResource("2_am1ga")]([SubResource("Resource_bts0g"), SubResource("Resource_vfla6"), SubResource("Resource_tfm6v")])

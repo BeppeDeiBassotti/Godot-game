@@ -22,6 +22,9 @@ extends Resource
 @export var requires_knowledge: Array[StringName] = []
 ## Se il giocatore sa già una di queste cose la domanda non compare più.
 @export var hidden_by_knowledge: Array[StringName] = []
+## Indizi dei segreti (Clue.id, PlayerKnowledge.clues): la domanda compare solo dopo
+## averne trovato almeno uno (un alambicco visto in cantina, una lettera letta). Vuoto = sempre.
+@export var requires_any_clue: Array[StringName] = []
 
 ## La domanda riguarda quello che l'NPC sta facendo: compare (in cima) solo mentre fa una
 ## di queste azioni. Vuoto = sempre.
@@ -51,8 +54,10 @@ extends Resource
 @export_group("")
 
 @export_group("Segreti e bugie")
-## Il segreto dell'NPC a cui l'argomento si avvicina (&"" = nessuno).
-## Chiederne alza il sospetto; dire la verità espone il segreto.
+## Il segreto a cui l'argomento si avvicina (&"" = nessuno). Chiederne alza il sospetto.
+## Se è suo (o ci è dentro), la mezza verità e la verità sono indizi per il giocatore
+## (SecretRules.told); se è di un altro che lui conosce, è la sua testimonianza
+## (ClueBook.testimony).
 @export var secret_id: StringName = &""
 ## Sospetto in più a ogni domanda (0..100).
 @export var sensitivity: float = 0.0
