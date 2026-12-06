@@ -166,6 +166,9 @@ static func title(fact: StringName, names: Dictionary, titles: Dictionary = {}) 
 		for npc: StringName in names:
 			if rest.ends_with("_%s" % npc):
 				return "Hai mostrato %s a %s" % [_item_name(rest.trim_suffix("_%s" % npc)), names[npc]]
+	var taste := InterestTalk.notebook_title(id, names)
+	if taste != "":
+		return taste
 	if id.begins_with(PROOF):
 		return "Davanti alla prova ha ceduto (%s)" % MemoryText.pretty(StringName(id.trim_prefix(PROOF)))
 	return _capital(MemoryText.pretty(fact))

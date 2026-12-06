@@ -41,6 +41,11 @@ static func book(npc_id: StringName, entries: Dictionary) -> PhraseBook:
 	return b
 
 
+## Aggiunge a un frasario le frasi di `entries` (stesse chiavi di book()).
+static func extend(b: PhraseBook, npc_id: StringName, entries: Dictionary) -> void:
+	b.lines.append_array(book(npc_id, entries).lines)
+
+
 ## Una frase dalla chiave "situazione[:bisogno][@condizione...]".
 static func _line(npc_id: StringName, key: String, text: String) -> DialogueLine:
 	var l := DialogueLine.new()

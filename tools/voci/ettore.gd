@@ -269,4 +269,21 @@ static func voice() -> VoiceProfile:
 		"flirt_basta": ["Basta! Vada via."],
 		"flirt_impegnato": ["Lei è gentile, ma il mio cuore è già occupato. Da {chi}. E dall'aritmia."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"ettore", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_dama": ["La dama, dunque. Un ottimo esercizio per la mente: previene la demenza. Forse. Gli studi sono incerti.", "Gioco a dama con me stesso, la sera. Perdo spesso. Preoccupante."],
+	"interesse_ama_funghi": ["I funghi, eh. Il cortinario orellano ti distrugge i reni in dieci giorni, senza sintomi. Affascinante.", "Dunque: se non è sicuro al cento per cento, non lo mangi. Anzi, non lo tocchi. Anzi, non lo guardi."],
+	"interesse_tiepido": ["{tema}. Mh. Non ha rilevanza clinica.", "Eh, {tema}. Non saprei."],
+	"interesse_odia": ["Le bocce? Lombalgie, distorsioni, e liti. Le vedo tutte in ambulatorio il lunedì.", "Preferirei di no. Mi viene già il mal di testa."],
+	"regalo_adora": ["Dunque... per me? {oggetto}. Questo... questo mi fa piacere. Molto. Clinicamente parlando.", "Mh. Grazie. Non me lo aspettavo. Mi sento quasi bene."],
+	"regalo_grazie": ["La ringrazio. {oggetto}, utile."],
+	"regalo_no": ["No, la ringrazio, {oggetto} non lo voglio. Questioni di principio."],
+	"fretta_ancora": ["Ancora? Le ho detto che {motivo}. Sia rapido."],
+	"fretta_basta": ["Basta, la prego! Mi lasci andare, che mi sale la pressione!"],
+}
