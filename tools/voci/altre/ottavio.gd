@@ -408,4 +408,18 @@ static func lines() -> Dictionary:
 		"voce_falsa_su_di_me": ["Falso. Io cammino, non faccio altro."],
 		"voce_gia_nota": ["Già saputo. Le notizie arrivano prima di me."],
 		"voce_vera_su_di_me": ["...Chi te l'ha detto? Dimmi chi."],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Mh. Sì. È così. Ginevra lo sapeva che arrivavi.", "Vero. Adesso lo sai. Cosa ci fai, con una cosa così?"],
+		"segreto_nega": ["No. Chi te l'ha detto sbaglia strada.", "Io? Io porto lettere. Basta."],
+		"segreto_nega_basta": ["Basta. Ho detto.", "Finito. Vado dalle bestie."],
+		"segreto_grato": ["Mh. Grazie. Ginevra dice che sei a posto.", "Grazie. Non dico altro. È tanto, per me."],
+		"segreto_gia_promesso": ["Già detto. Lo so. Le capre ricordano, io pure.", "Promesso una volta. Basta così."],
+		"ricatto_paga": ["{soldi}. Prendi. Vai via.", "Tieni {soldi}. Sparisci, prima che ti veda Ginevra."],
+		"ricatto_niente": ["Niente soldi. Ho formaggio. Vuoi formaggio?", "Tasche vuote. Come la buca delle lettere."],
+		"ricatto_rifiuta": ["No. Niente. Il cancello è lì.", "Da me no. Vai a raccontarlo alle capre."],
+		"ricatto_sfida": ["Dillo. A me già non parla nessuno.", "Racconta. Tanto la gente crede a quello che vuole."],
+		"ricatto_mani": ["Basta. Adesso ti caccio come una volpe.", "Hai sbagliato stalla. Ti faccio passare la voglia."],
+		"segreto_offre": ["{soldi}. Tuoi. E quella cosa resta in stalla. Va bene?", "Senti. {soldi}, e zitto. Con tutti."],
+		"segreto_offerta_si": ["Ecco {soldi}. Mai parlato.", "{soldi}. Siamo pari. Ginevra testimone."],
+		"segreto_offerta_no": ["No? Allora cosa vuoi. Dillo corto.", "Mh. Niente soldi. Allora cosa?"],
 	}

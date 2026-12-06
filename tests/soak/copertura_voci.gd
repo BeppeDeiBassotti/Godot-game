@@ -37,7 +37,7 @@ const CHILD_AGE := 14
 
 ## Situazioni che dice solo qualcuno: inizio dell'id -> chi.
 const ONLY := {
-	"legge_": [&"cuccurullo"], "giustizia_": [&"cuccurullo"], "cella_": [&"cuccurullo"],
+	"legge_": [&"cuccurullo"], "denuncia_parole": [&"cuccurullo"], "denuncia_presa": [&"cuccurullo"], "giustizia_": [&"cuccurullo"], "cella_": [&"cuccurullo"],
 	"patentino_": [&"aldo"],
 	"evento_ginevra": [&"ottavio"], "evento_bianchina": [&"toni"],
 }

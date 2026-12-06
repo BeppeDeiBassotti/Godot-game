@@ -1408,4 +1408,18 @@ static func lines() -> Dictionary:
 		"tra_voce_dubbio": [
 			"Mah. Sono chiacchiere da fontana, {chi}.",
 		],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Madonna santa. Va bene. È vero. Ma Ernesto non lo deve sapere, va bene?", "Su, inutile girarci attorno. È così. E adesso cosa vuoi fare?"],
+		"segreto_nega": ["Io? Madonna santa, ma chi ti mette in testa queste cose? Rosa?", "Ma va'. Ho una casa, un marito e un bambino. Il tempo per i segreti non ce l'ho."],
+		"segreto_nega_basta": ["Basta così. Ho detto no, e quando dico no è no.", "Su, chiudiamola qui. Ho la minestra sul fuoco."],
+		"segreto_grato": ["Grazie. Davvero, te lo dico io. Vieni a cena, una sera.", "Madonna, che sollievo. Ti voglio bene, sai? Non dirlo a Ernesto, che è geloso."],
+		"segreto_gia_promesso": ["Lo so, me l'hai già promesso. Non c'è bisogno, su.", "Sì, sì. Promesso è promesso. Io mi fido. Fino a un certo punto."],
+		"ricatto_paga": ["Ecco {soldi}. Sono i soldi della spesa. Adesso vattene, su.", "Tieni, {soldi}. E non farti più vedere sulla mia porta. Mai più."],
+		"ricatto_niente": ["Soldi? I soldi in casa li tiene Ernesto, e li conta due volte.", "Non ho niente, per carità. Al massimo una torta. Vuoi una torta?"],
+		"ricatto_rifiuta": ["Da me non prendi niente. Niente! Fuori, prima che chiami mio marito.", "Ricatti? A me? Ho visto di peggio, te lo dico io. Vattene."],
+		"ricatto_sfida": ["Dillo pure. Io in paese conosco tutti. Tu chi conosci?", "Vai, racconta. Vediamo a chi credono, a una moglie o a un forestiero."],
+		"ricatto_mani": ["Adesso basta! Ti do il mattarello, altro che ricatti!", "Fuori di qui! Madonna santa, ti prendo a schiaffi fino in piazza!"],
+		"segreto_offre": ["Senti. Quella cosa lì. Ti do {soldi} e non ne parliamo più, va bene?", "Su, facciamola corta: {soldi}, e tu non sai niente. Niente."],
+		"segreto_offerta_si": ["Ecco {soldi}. E da domani ci salutiamo e basta, va bene?", "{soldi}. Contali. E la bocca chiusa, te lo dico io."],
+		"segreto_offerta_no": ["Non li vuoi? Allora cosa vuoi, Madonna santa? Parla.", "No? E allora dimmi tu cosa vuoi da me. Su."],
 	}

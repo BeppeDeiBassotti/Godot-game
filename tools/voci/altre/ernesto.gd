@@ -749,4 +749,18 @@ static func lines() -> Dictionary:
 			"{chi}, hai sentito? {voce}. Mah.",
 			"Dicono in giro che {voce}. Io riporto e basta, {chi}.",
 		],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Mh. È così, neh. Adesso <<lo sa|lo sai>> anche <<lei|tu>>. Cosa <<pensa|pensi>> di farne?", "Boja. Sessant'anni zitto e arriva un forestiero. Sì. È vero."],
+		"segreto_nega": ["Io? Boja, <<si guardi|guardati>> allo specchio, prima di guardare me.", "Chiacchiere da fontana, neh. Non so di cosa <<parla|parli>>."],
+		"segreto_nega_basta": ["Ho detto di no. Il discorso è chiuso, come una galleria franata.", "Basta, neh. Ancora una parola e <<la|ti>> metto alla porta."],
+		"segreto_grato": ["Mh. <<Lei è uno|Tu sei uno>> a posto, neh. Non lo dico a tutti.", "Grazie. La parola si dà una volta sola. <<Lei|Tu>> la <<sua|tua>> l'<<ha|hai>> data."],
+		"segreto_gia_promesso": ["Me l'<<ha|hai>> già promesso. Una volta basta, neh. Come per la roccia.", "Lo so, lo so. Non serve ripeterlo. Serve mantenerlo."],
+		"ricatto_paga": ["Ecco {soldi}. E adesso fuori dai piedi, neh.", "Boja. {soldi}. <<Prenda|Prendi>> e <<sparisca|sparisci>>, e che nessuno sappia niente."],
+		"ricatto_niente": ["Soldi? Ho le tasche vuote come una galleria esaurita.", "Non ho niente addosso, neh. <<Vuole|Vuoi>> il coltello da intaglio? No. Allora niente."],
+		"ricatto_rifiuta": ["Da me non si cava niente. Neanche con la dinamite. Fuori.", "Ricatti a me? Boja. La porta è quella, neh."],
+		"ricatto_sfida": ["<<Lo racconti|Raccontalo>> pure. In paese credono a me da settant'anni, a <<lei|te>> da una settimana.", "<<Vada|Vai>>, <<parli|parla>>. Vediamo chi resta in piedi, neh."],
+		"ricatto_mani": ["Boja fauss. Le mani le ho fatte in miniera. Adesso <<gliele|te le>> faccio sentire.", "Ricattare me? <<Venga|Vieni>> qui, che <<le|ti>> insegno l'educazione, neh."],
+		"segreto_offre": ["<<Senta|Senti>>, neh. Quella cosa che <<sa|sai>>. {soldi}, e non se ne parla più.", "Mh. Ci sono {soldi}. Per <<lei|te>>. Se la bocca resta chiusa."],
+		"segreto_offerta_si": ["Ecco {soldi}. Stretta di mano, neh. Come si faceva una volta.", "{soldi}. Contati. E noi due non ci siamo mai parlati."],
+		"segreto_offerta_no": ["Non li <<vuole|vuoi>>? Boja. Allora <<mi dica|dimmi>> cosa <<vuole|vuoi>>.", "Mh. I soldi no. Allora cosa, neh? <<Parli|Parla>> chiaro."],
 	}

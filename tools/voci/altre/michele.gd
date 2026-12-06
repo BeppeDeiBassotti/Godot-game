@@ -375,4 +375,18 @@ static func lines() -> Dictionary:
 		"voce_gia_nota": ["Lo sapevo già."],
 		"voce_nuova": ["Ah. Questa no."],
 		"voce_piaccio": ["A me? (diventa rosso)", "Non è vero. ...Davvero?"],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["...Sì.", "È vero, ma non dirlo alla mamma."],
+		"segreto_nega": ["No.", "Non sono stato io!"],
+		"segreto_nega_basta": ["Basta, vai via.", "(si tappa le orecchie)"],
+		"segreto_grato": ["Grazie, davvero.", "Allora sei dei miei."],
+		"segreto_gia_promesso": ["Lo so, me l'hai già detto.", "Mh, già promesso."],
+		"ricatto_paga": ["Prendi {soldi}, sono del salvadanaio.", "Ecco {soldi} e una figurina, ma vai via."],
+		"ricatto_niente": ["Non ho soldi, ho solo un sasso bello.", "(svuota le tasche: un tappo, uno spago, niente soldi)"],
+		"ricatto_rifiuta": ["No, lo dico alla mamma!", "Non ti do niente, sei cattivo."],
+		"ricatto_sfida": ["Dillo, tanto non ci credono.", "Dillo pure, io non parlo con nessuno."],
+		"ricatto_mani": ["(ti dà uno spintone e scappa)", "Vai via, chiamo il papà!"],
+		"segreto_offre": ["Ti do {soldi} se non lo dici a nessuno.", "Ho {soldi} nel salvadanaio, sono tuoi se stai zitto."],
+		"segreto_offerta_si": ["Ecco {soldi}, adesso è un segreto di tutti e due.", "{soldi}, e adesso giura."],
+		"segreto_offerta_no": ["Cosa vuoi, allora?", "Se non vuoi i soldi, cosa vuoi?"],
 	}

@@ -531,4 +531,18 @@ static func lines() -> Dictionary:
 			"Nuvole basse, {chi}. Mi sembra di essere in tangenziale.",
 		],
 		"tra_voce": ["{chi}, hai sentito? {voce}.", "Allora {chi}: dicono che {voce}. Da verificare."],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Ok. Ok. Sì. È vero. Cioè, letteralmente vero. E adesso?", "Ugh. Ok, mi hai beccata. Cosa vuoi farne, tipo, esattamente?"],
+		"segreto_nega": ["Io? No, aspetta, chi te l'ha detto? È tipo fake news di paese.", "Cioè, no. Assolutamente no. Hai sbagliato persona. Tipo, del tutto."],
+		"segreto_nega_basta": ["Basta, ok? Fine della call. Non ho altro da dire.", "No, guarda, stop. Questa conversazione è chiusa. Chiusissima."],
+		"segreto_grato": ["Grazie. Cioè, davvero. Non hai idea. Ti devo tipo un favore enorme.", "Ok, mi viene da piangere. Grazie. Sei l'unico qui di cui mi fido, giuro."],
+		"segreto_gia_promesso": ["Sì, me l'hai già detto. Ho preso nota. Mentalmente, tipo.", "Lo so, lo so. Promesso. Non serve il follow-up, ok?"],
+		"ricatto_paga": ["Ecco {soldi}. Tipo il mio budget del mese. Ora sparisci, per favore.", "Tieni, {soldi}. Non ti conosco, non mi conosci. Deal?"],
+		"ricatto_niente": ["Soldi? Ho la carta, e qui il POS è una leggenda. Letteralmente niente.", "Sono al verde, giuro. Cioè, al verde verde. Cosa vuoi, le mie foto dei larici?"],
+		"ricatto_rifiuta": ["Ah, è un ricatto? Wow. No. Da me zero. Fuori, dai.", "Non ti do niente. Ho visto gente peggio di te a Milano, tipo in riunione."],
+		"ricatto_sfida": ["Dillo pure. Tanto qui mi guardano già storto. Uno in più, uno in meno.", "Racconta, vai. Sei più forestiero di me, tipo. Ti credono zero."],
+		"ricatto_mani": ["Ok, adesso basta! Mollami! Giuro che ti tiro il portatile in testa!", "Non toccarmi! Ho fatto krav maga a Milano. Tre lezioni. Bastano."],
+		"segreto_offre": ["Ok, senti. Quella cosa. Ti do {soldi} e non ne parliamo più. Tipo mai. Deal?", "Proposta: {soldi}, adesso, e tu dimentichi tutto. Win-win, no?"],
+		"segreto_offerta_si": ["Ecco {soldi}. Contratto chiuso. Io e te non ci siamo mai parlati.", "{soldi}. Ok. Adesso è tipo un NDA. Non esiste niente."],
+		"segreto_offerta_no": ["Non li vuoi? Ok, questo mi spaventa di più. Cosa vuoi, allora?", "Cioè, niente soldi? Allora dimmi tu, tipo, il prezzo vero."],
 	}

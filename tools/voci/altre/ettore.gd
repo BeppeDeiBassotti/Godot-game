@@ -440,4 +440,20 @@ static func lines() -> Dictionary:
 		"rissa_difende": ["Lo lasci stare! Le ossa altrui non sono un giocattolo!"],
 		"rissa_fuga": ["Aiuto! Picchiano il medico! Chi vi curerà, dopo?"],
 		"rissa_ostile": ["Via! Via da qui! E non torni nemmeno con la febbre a quaranta!"],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Mh. La diagnosi è corretta. Sì. È così. Ora mi dica cosa intende fare, che mi sale la pressione.", "Ahimè. Confiteor. È vero. E adesso <<lo sa|lo sai>>. Vedremo, vedremo cosa ne viene."],
+		"segreto_nega": ["Io? Diagnosi errata. Le consiglio una seconda opinione. Non la mia.", "Ma che dice. Lei ha la febbre, si vede. Trentotto, a occhio. Delira."],
+		"segreto_nega_basta": ["Basta. Caso chiuso. Il paziente è dimesso, cioè lei.", "Non ho altro da aggiungere. Ho anche un principio di raucedine."],
+		"segreto_grato": ["…Grazie. Lei mi ha appena abbassato la pressione di dieci punti. Me li sento.", "Gratias tibi. Non lo dimentico. Ho una pessima memoria, ma questo no."],
+		"segreto_gia_promesso": ["Me l'<<ha|hai>> già promesso. Mi fido. Ma non me lo ripeta, che mi viene l'ansia.", "Lo so, lo so. Terapia già prescritta: silenzio. Non serve ripetere la dose."],
+		"ricatto_paga": ["Tenga. {soldi}. E adesso sparisca. Che resti tra noi, come il segreto professionale.", "{soldi}. Ecco. Mi è salita la febbre solo a contarli."],
+		"ricatto_niente": ["Non ho un soldo. I pazienti pagano in uova. Vuole delle uova?", "Il portafoglio è vuoto. Come la sala d'attesa. Cosa vuole che le dia, uno sciroppo?"],
+		"ricatto_rifiuta": ["Da me non avrà niente. Primum non nocere: a me stesso. Fuori dall'ambulatorio.", "No. Vada a raccontarlo a chi vuole. Io intanto mi misuro la febbre."],
+		"ricatto_sfida": ["Lo dica pure. Vediamo a chi credono: all'unico medico per trenta chilometri o a un forestiero.", "Prego. Ma poi, quando le viene la bronchite, chi la cura? Ci pensi."],
+		"ricatto_mani": ["Adesso le faccio io una visita. Approfondita. Coi pugni!", "Fuori! O le applico il martelletto dei riflessi dove non si deve!"],
+		"segreto_offre": ["Senta… quella cosa che sa. Le do {soldi}, e non ne parliamo più. Né ora, né in punto di morte. D'accordo?", "Le propongo una cura: {soldi}, e un'amnesia permanente. Sua. Va bene?"],
+		"segreto_offerta_si": ["Ecco. {soldi}. E io e <<lei|te>> non ci siamo mai visti. Neanche in ambulatorio.", "{soldi}. Prenda e dimentichi. È la prescrizione."],
+		"segreto_offerta_no": ["Non li vuole? Ahimè. Allora mi dica cosa vuole. L'incertezza mi fa male al fegato.", "Rifiuta? Brutto segno. Prognosi riservata. Cosa vuole da me, allora?"],
 	}

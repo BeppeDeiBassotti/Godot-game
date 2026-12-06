@@ -444,4 +444,20 @@ static func lines() -> Dictionary:
 		"voce_piaccio": ["A me? {persona}? Ma cosa dici... Ho settant'anni e una capra.", "Mh. {persona}? Davvero? Bianchina, hai sentito? Siamo ancora belli."],
 		"voce_vera_su_di_me": ["Chi te l'ha detto? Mh. Non dirlo a nessuno. A nessuno, neh."],
 			"non_ci_credo": ["Bah. Balle. Anche Bianchina ci crederebbe di più, e Bianchina è una capra."],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["…Mh. Sì. È così. Eh, Bianchina? L'ha capito. Adesso cosa vuoi farne?", "Boh. Inutile girarci attorno, il lupo perde il pelo ma non il vizio. Sì. È vero."],
+		"segreto_nega": ["Mh. No. Chi te l'ha messa in testa, 'sta storia? Le chiacchiere del paese, neh.", "Io? Ma va'. Chi parla tanto sa poco. Bianchina, senti cosa dice questo."],
+		"segreto_nega_basta": ["Mh. Basta. Ho detto.", "Fine. Bianchina, andiamo, che qui c'è troppa gente."],
+		"segreto_grato": ["…Mh. Grazie. Bocca chiusa non prende mosche. Sei a posto, tu.", "Eh. Non me lo scordo. Bianchina neanche, e lei si ricorda tutto."],
+		"segreto_gia_promesso": ["Me l'hai già detto. Parola data è parola data, neh.", "Mh. Lo so. Una volta basta. Le cose dette due volte si consumano."],
+		"ricatto_paga": ["Mh. Tieni. {soldi}. E adesso sparisci, e che resti tra noi e la montagna.", "{soldi}. Prendi. Chi semina vento raccoglie tempesta, ricordatelo."],
+		"ricatto_niente": ["Soldi? Io ho capre. Vuoi una capra? Bianchina no, eh.", "Non ho un soldo, neh. Su all'alpeggio i soldi non servono. Cosa vuoi?"],
+		"ricatto_rifiuta": ["Mh. Niente. Da me niente. Torna giù in paese.", "Va' a raccontarlo a chi ti pare. Io torno dalle bestie, che almeno sono oneste."],
+		"ricatto_sfida": ["Dillo pure. Io sono qui da settant'anni. Tu da una settimana. Vediamo a chi credono.", "Mh. Racconta, racconta. Ma il paese le capre le conosce, i forestieri no."],
+		"ricatto_mani": ["Mh. Adesso ti faccio vedere io come passa la voglia. Vieni qua.", "Settant'anni ma le mani sono ancora buone. Te le faccio sentire."],
+		"segreto_offre": ["Senti… quella cosa che sai. Ti do {soldi}, e non se ne parla più. Mai. Va bene?", "Mh. {soldi}. Prendili, e scordati la strada dell'alpeggio. Neh?"],
+		"segreto_offerta_si": ["Ecco. {soldi}. E io e te non ci siamo mai visti. Eh, Bianchina?", "{soldi}. Mh. Adesso siamo pari. Tu zitto, io zitto."],
+		"segreto_offerta_no": ["Non li vuoi? Mh. Allora dimmi cosa vuoi. Chiaro.", "Boh. Chi non vuole soldi vuole altro. Cosa?"],
 	}

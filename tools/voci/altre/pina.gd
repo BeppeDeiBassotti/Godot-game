@@ -438,4 +438,20 @@ static func lines() -> Dictionary:
 		"tra_voce": ["Lo sai, {chi}? Dicono che {voce}. L'ho sentito al banco.", "{chi}, tienitelo per te: {voce}. Lo sanno già in tre.", "Hai sentito? Pare che {voce}. Me l'ha detto una cliente."],
 		"tra_voce_crede": ["Ma va'? Questa non l'avevo ancora sentita. Io!"],
 		"tra_voce_dubbio": ["Mah. Chi te l'ha detto, la Rosa? Allora credici a metà."],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["…Uno, due, tre. Va bene. È vero. Adesso <<lo sa|lo sai>>. E poi? Cos'altro <<vuole|vuoi>>?", "Abbassi la voce, che il banco ha orecchie. Sì. È così. Uno, due: l'ho detto."],
+		"segreto_nega": ["Io? Ma si figuri. Chi gliel'ha detto, la Rosa? Allora pesi la cosa: mezzo etto di vero, se va bene.", "Ma che dice! Io sto qui dietro il banco dalle sei alle sette. Quando le farei, certe cose?"],
+		"segreto_nega_basta": ["Basta. Questo argomento è finito, come il salamino del martedì.", "Le ho detto di no. E poi? Cos'altro? Niente. Arrivederci."],
+		"segreto_grato": ["…Grazie. Questa gliela segno in verde. Anzi, gliela segno nel cuore.", "Lei è una brava persona. Lo dico io, che di persone ne vedo passare tante al banco."],
+		"segreto_gia_promesso": ["Me l'<<ha|hai>> già promesso, eh. Io me le ricordo, le promesse. Come i debiti.", "Sì, sì, lo so. Mi fido. Ma non mi faccia contare le volte che me lo ripete."],
+		"ricatto_paga": ["Tenga. {soldi}. Contati due volte. E adesso fuori, che resti tra noi.", "Uno, due… {soldi}. Ecco. Ma lo scontrino non glielo faccio, sa."],
+		"ricatto_niente": ["Ho la cassa vuota. Vuota vuota. Cosa <<vuole|vuoi>>, un etto di salamino?", "Non ho un soldo, glielo giuro sul pane. Guardi, nel grembiule ho solo spaghi."],
+		"ricatto_rifiuta": ["Da me? Niente. Neanche un centesimo, neanche una caramella. Fuori dal negozio!", "Lei vada a raccontarlo a chi vuole. Io intanto la segno tra i clienti che non servo più."],
+		"ricatto_sfida": ["Lo dica pure in giro. Qui le chiacchiere passano tutte dal mio banco. Vediamo a chi credono.", "Prego, si accomodi. In paese mi conoscono da vent'anni, a lei da tre giorni."],
+		"ricatto_mani": ["Ah sì? Adesso le do io il resto, col mattarello!", "Fuori! Fuori o le tiro dietro la bilancia, piatti compresi!"],
+		"segreto_offre": ["Senta… quella cosa che sa. Le do {soldi}, e ce ne dimentichiamo tutti e due. Va bene? E poi? Niente, basta.", "Facciamo così: {soldi}, e io non so cosa sa lei, e lei non sa niente. Affare fatto?"],
+		"segreto_offerta_si": ["Ecco qua. {soldi}. Contati. E io e <<lei|te>> non ci siamo mai parlati.", "{soldi}. Tenga, tenga. E adesso parliamo del tempo, che è più sano."],
+		"segreto_offerta_no": ["Non li vuole? Ma allora… allora cosa vuole? Uno sconto? Me lo dica, che conto.", "Come vuole. Ma i soldi non rifiutati mi fanno più paura di quelli presi, sa."],
 	}

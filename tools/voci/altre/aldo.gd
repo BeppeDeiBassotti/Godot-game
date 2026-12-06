@@ -450,4 +450,20 @@ static func lines() -> Dictionary:
 		# varie
 		"non_ci_credo": ["{persona}? Mi faccia il piacere. Non c'è un timbro, non c'è una firma, non c'è niente."],
 		"niente_voci": ["Niente da riferire. Il paese tace, e il sindaco lo ringrazia.", "Nessuna voce. Silenzio amministrativo."],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Ehm. Primo: abbassi la voce. Secondo: sì. Terzo: cosa intende farne, a norma di regolamento?", "Si mette agli atti, in via del tutto riservata, che… sì. È così. Ora mi dica le sue intenzioni."],
+		"segreto_nega": ["Si tratta di un'insinuazione priva di fondamento amministrativo. Primo: no. Secondo: no.", "Lei confonde il sindaco con qualcun altro. Capita, ai forestieri non registrati."],
+		"segreto_nega_basta": ["La questione è archiviata. Senza seguito. Si proceda oltre.", "Ho già risposto. La seduta è tolta."],
+		"segreto_grato": ["La ringrazio. Si annoti che il sindaco ha un debito di riconoscenza. Non scritto, ovviamente.", "In qualità di sindaco… e di uomo… grazie. Agli atti, ma a voce bassa."],
+		"segreto_gia_promesso": ["Lei me l'ha già garantito. La promessa è protocollata. Non c'è bisogno di rinnovarla.", "Sì, sì. Patto già registrato. Non lo faccia scadere."],
+		"ricatto_paga": ["Tenga. {soldi}. Si consideri un contributo straordinario. E si dimentichi la strada del municipio.", "{soldi}. Non c'è ricevuta, non c'è delibera, non c'è mai stato questo incontro."],
+		"ricatto_niente": ["Il bilancio è in passivo, e anche il portafoglio. Cosa vuole che le dia, un timbro?", "Al momento non dispongo di fondi. Primo: è fine mese. Secondo: è sempre fine mese."],
+		"ricatto_rifiuta": ["Da me non avrà nulla. Primo: è un reato. Secondo: è maleducazione. Fuori dall'ufficio.", "Si respinge la richiesta. Senza appello. La porta è quella con la targa."],
+		"ricatto_sfida": ["Lo dica pure. Vediamo a chi credono: al sindaco da trent'anni o a un forestiero senza residenza.", "Prego, proceda. Io intanto indosso la fascia. Si vedrà da che parte sta il paese."],
+		"ricatto_mani": ["Adesso basta! Si procede all'allontanamento coatto. Con queste mani, se serve!", "In qualità di sindaco la butto fuori io. Di persona. Senza delibera!"],
+		"segreto_offre": ["Dunque. Quella cosa che lei sa. Le offro {soldi}, a titolo di… rimborso. E la questione si chiude. D'accordo?", "Propongo un accordo informale: {soldi}, e nessuno ne parla più. Né ora né in futuro."],
+		"segreto_offerta_si": ["Ecco. {soldi}. E io e lei non ci siamo mai incontrati, salvo diversa disposizione.", "{soldi}. Si consideri chiusa la pratica. Senza verbale."],
+		"segreto_offerta_no": ["Rifiuta? Ma allora… allora cosa vuole? Un incarico? Una targa? Me lo dica.", "Come preferisce. Ma un rifiuto, in amministrazione, preoccupa più di un sì."],
 	}

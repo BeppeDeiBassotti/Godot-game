@@ -396,4 +396,18 @@ static func lines() -> Dictionary:
 		"tra_tempo_sereno": ["Che sole, {chi}! Quasi quasi metto i tavoli fuori.", "Bel tempo, {chi}. Mi viene voglia di mare. Più del solito.", "Che cielo pulito, {chi}! Si vede fino al Monviso."],
 		"tra_tempo_velato": ["Cielo grigio, {chi}. Mi fanno male le ginocchia: cambia il tempo.", "Tutto coperto, {chi}. Né sole né pioggia. Come certi clienti: né pagano né se ne vanno.", "Che cielo triste, {chi}. Stasera la gente beve di più. Meno male.", "Coperto, coperto. Secondo me nevica entro sera, {chi}. Me lo sento."],
 		"tra_voce": ["{chi}, vieni qui. Non sai niente? {voce}. Ma non da me, eh!", "Senti questa, {chi}: {voce}. E l'ho saputo per prima, come sempre."],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Madonna santa. Sì, è vero. È vero. Adesso lo sai, tesoro. Contento?", "Va bene, va bene, hai vinto. È così. Ma abbassa la voce, eh. Abbassala."],
+		"segreto_nega": ["Io? Tesoro, io le cose le racconto, non le combino! Chi te l'ha detto?", "Ma figurati! Figurati! Queste sono chiacchiere, e le chiacchiere le faccio io."],
+		"segreto_nega_basta": ["Basta, tesoro. Basta! Ho un'osteria da mandare avanti.", "Ho detto di no e no resta. Cambiamo discorso. Subito, eh."],
+		"segreto_grato": ["Oh, tesoro. Grazie. Grazie davvero. Stasera il bicchiere te lo offro io. Davvero!", "Madonna, che peso mi togli. Ti voglio bene, sai? Non dirlo in giro."],
+		"segreto_gia_promesso": ["Lo so, tesoro, me l'hai già detto. Io mi segno tutto, anche le promesse.", "Sì, sì, promesso. Ce l'ho scritto qui, sul conto. Non farmi pentire, eh."],
+		"ricatto_paga": ["Ecco {soldi}. L'incasso di una sera, eh. Di una sera! E adesso sparisci.", "Tieni, {soldi}. Contali pure. E da me non mettere più piede. Più piede!"],
+		"ricatto_niente": ["Soldi? Tesoro, la cassa è vuota. Vuota! Qui mi pagano in formaggio.", "Non ho un centesimo, giuro. Vuoi un caffè? Quello te lo do. Il resto no."],
+		"ricatto_rifiuta": ["A me? Ricatti a me? Tesoro, io i debiti li faccio pagare, non li pago. Fuori!", "Non avrai una lira. Una lira! E stasera tutto il paese sa che razza sei."],
+		"ricatto_sfida": ["Dillo pure, tesoro. Io le voci le metto in giro da trent'anni. Vediamo chi vince.", "Vai, vai, raccontalo! Prima che arrivi in piazza io ne ho messe in giro tre su di te."],
+		"ricatto_mani": ["Madonna santa, adesso basta! Ti do il mestolo in testa. Il mestolo, eh!", "Brutto sciagurato! Te la faccio passare io la voglia, a ceffoni. A ceffoni!"],
+		"segreto_offre": ["Senti, tesoro. Quella cosa lì. Ti do {soldi} e non ne parliamo più. Più!", "Detto tra noi: {soldi}, subito, e tu quella cosa la dimentichi. Affare fatto?"],
+		"segreto_offerta_si": ["Ecco qua, {soldi}. Contati due volte. E noi non ci siamo mai detti niente.", "{soldi}, tesoro. E la bocca cucita, eh. Cucita!"],
+		"segreto_offerta_no": ["Non li vuoi? I soldi? Madonna, sei il primo. Allora cosa vuoi da me?", "Come vuoi, tesoro. Ma allora dimmelo tu, cosa vuoi. Dimmelo!"],
 	}

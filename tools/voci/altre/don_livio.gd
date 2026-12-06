@@ -425,4 +425,18 @@ static func lines() -> Dictionary:
 		"voce_falsa_su_di_me": ["Io? Ma è una calunnia! Figliolo, alla mia età. Ho le ginocchia rotte, non ce la farei neanche volendo."],
 		"voce_gia_nota": ["Ah, questa. Me l'hanno portata insieme al pane, stamattina. In paese le notizie arrivano prima della corriera."],
 		"voce_vera_su_di_me": ["Ehm. Questo... dove l'ha sentito? No, non me lo dica. Facciamo che non me l'ha detto. Va bene?"],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Ehm. Sì. È vero. Mea culpa, mea maxima culpa. Cosa vuole farne, figliolo?", "Santo cielo. Va bene. Cioè, non va bene per niente. Ma è vero."],
+		"segreto_nega": ["Io? No. Cioè, no. Assolutamente. Chi le ha detto una cosa simile, figliolo?", "Ehm, figliolo, sono un sacerdote. Non ho niente da nascondere. Credo."],
+		"segreto_nega_basta": ["Basta, la prego. Ho già detto tutto. Cioè, niente. Ho detto niente.", "Figliolo, la discussione è finita. Ite, missa est. Vada."],
+		"segreto_grato": ["Deo gratias. E grazie a lei, figliolo. Pregherò per lei. Davvero, stavolta.", "Ah. Grazie. Mi ha tolto un macigno dal petto. Cioè, un sassolino. No, un macigno."],
+		"segreto_gia_promesso": ["Sì, sì, me l'ha già promesso. Me lo ricordo. Me lo ricordo ogni notte.", "Lo so, figliolo. Una promessa basta. Due mi mettono l'ansia."],
+		"ricatto_paga": ["Ecco {soldi}. Sono... ehm, sono soldi miei. Li prenda e vada.", "Tenga, {soldi}. Signore, perdona lui. Cioè, anche me. Ma soprattutto lui."],
+		"ricatto_niente": ["Figliolo, ho fatto voto di povertà. Cioè, non proprio, ma è come se.", "Non ho niente, figliolo. Un rosario e due candele. Vuole una candela?"],
+		"ricatto_rifiuta": ["No. Neanche un centesimo. Vade retro, figliolo. Cioè, vada. Fuori.", "Il ricatto è peccato, sa? Grave. Da me non avrà niente. Esca, la prego."],
+		"ricatto_sfida": ["Lo dica pure. Chi crede a un forestiero contro il parroco? Ehm. Spero nessuno.", "Vada, racconti. Io ho il pulpito, figliolo. La domenica parlo più forte io."],
+		"ricatto_mani": ["Santo cielo, adesso basta! Le do una benedizione col candelabro! Cioè, la colpisco!", "Fuori! Anche Nostro Signore ha cacciato i mercanti dal tempio. A frustate, figliolo!"],
+		"segreto_offre": ["Figliolo, ehm. Quella cosa. Le do {soldi}. Per le opere di bene. Cioè, per il silenzio.", "Senta, a voce bassa: {soldi}, e lei dimentica tutto. Come in confessione. Va bene?"],
+		"segreto_offerta_si": ["Ecco {soldi}. Ego te absolvo. Cioè, no. Ma non ne parliamo più.", "{soldi}, figliolo. E io e lei non ci siamo mai visti. Deo gratias."],
+		"segreto_offerta_no": ["Non li vuole? Ehm. Allora, santo cielo, cosa vuole da me?", "Niente soldi? Questo mi spaventa di più, figliolo. Mi dica cosa vuole."],
 	}

@@ -85,7 +85,7 @@ func _allowed() -> Dictionary:
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
 	for table: Dictionary in [Offense.LINES, YardRules.LINES, ExplainTalk.LINES, LawRules.LINES, SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES, Justice.LINES, InterestTalk.LINES, GiftTalk.LINES, Hurry.LINES, CounterTalk.LINES, CuriousTalk.LINES, DebtRules.LINES,
 			AskAbout.LINES, SecretSlip.LINES, TradeTalk.LINES, GrabRules.LINES, LawForce.LINES, Ordinances.LINES,
-			Mortality.LINES, OfferTalk.LINES, SubstanceHabits.LINES, Chatter.LINES]:
+			Mortality.LINES, OfferTalk.LINES, SubstanceHabits.LINES, Chatter.LINES, SecretTalk.LINES]:
 		for key: Variant in table:
 			# si somma a quello che c'è già: le righe scritte a mano in OTHERS possono ammettere di più
 			var names: Array = (out.get(String(key), []) as Array).duplicate()

@@ -1502,4 +1502,20 @@ static func lines() -> Dictionary:
 		],
 			"scuse_accettate": ["Eh eh. Va bene, capo. Scuse accettate. Un euro e siamo pari, eh. Scherzo. Quasi.", "Ok, ok, capo. Pace. Io non porto rancore, non ho le tasche per portarlo."],
 		"scuse_fredde": ["Sì, sì, capo. Scuse. Le scuse non si mangiano, eh.", "Mh. Le ho sentite, capo. Le ho sentite. Adesso vai."],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["…Eh eh. Capo. Sì. Sì. È vero. Lo sai. Adesso lo sai. E adesso?", "Ok. Ok, capo. Mi hai preso. Preso preso. Che ci fai, con questa cosa?"],
+		"segreto_nega": ["Io? Capo, no. No no. Chi te l'ha detto? Quello lì? Quello lì mente. Sempre.", "Eh eh. Ma che dici, capo. Io dormo sotto la tettoia, io. Non faccio niente."],
+		"segreto_nega_basta": ["Basta, capo. Basta basta. Non mi va. Vado a fare un giro.", "Non ho niente da dire, capo. Niente. Zero. Ciao."],
+		"segreto_grato": ["…Capo. Grazie. Davvero. Nessuno mi dice mai una cosa così. Mai.", "Tu sei a posto, capo. A posto a posto. Me lo ricordo, giuro."],
+		"segreto_gia_promesso": ["Lo so, capo. Me l'hai già detto. Mi fido. Mi fido, eh.", "Già promesso, capo. Promesso promesso. Basta una volta, no?"],
+		"ricatto_paga": ["Tieni, capo. {soldi}. Era tutto. Tutto tutto. E adesso zitto, eh.", "{soldi}, capo. Ecco. Li ho contati due volte. Sono sempre pochi."],
+		"ricatto_niente": ["Soldi? Io? Capo, sono io che chiedo un euro a te. Eh eh. Non ho niente.", "Capo, guarda le tasche. Buchi. Solo buchi. Cosa ti do, un buco?"],
+		"ricatto_rifiuta": ["No, capo. No. A me no. Vai a dirlo a chi vuoi. Vai.", "Niente, capo. Da me niente. Tanto peggio di così non mi va."],
+		"ricatto_sfida": ["Dillo, capo. Dillo pure. A me non credono già. Peggio di così? Eh eh.", "Racconta, racconta. Il paese mi guarda già storto. Uno storto in più, capo."],
+		"ricatto_mani": ["Capo. No. Così no. Adesso ti spingo. Ti spingo forte, eh!", "Ah sì? Ah sì, capo? Vieni qua, vieni. Non ho niente da perdere, io."],
+		"segreto_offre": ["Capo… quella cosa che sai. Ti do {soldi}. Tutto quello che ho. E non ne parli. Ok? Ok?", "Senti, capo. {soldi}. Non è tanto. Ma tu stai zitto. Affare, capo?"],
+		"segreto_offerta_si": ["Ecco, capo. {soldi}. E noi due non ci siamo mai visti. Mai mai.", "{soldi}. Tieni. Adesso siamo amici, capo. Amici zitti."],
+		"segreto_offerta_no": ["Non li vuoi? Capo… allora cosa vuoi? Dimmelo. Dimmelo, che mi agito.", "Niente soldi? Strano, capo. Strano strano. E allora?"],
 	}

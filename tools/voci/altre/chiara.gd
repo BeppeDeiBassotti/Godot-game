@@ -477,4 +477,20 @@ static func lines() -> Dictionary:
 		"offerta_si": ["E va bene, un goccio solo. Non dirlo ai bambini.", "Un sorso. Solo uno. Per la poesia."],
 		"sbronza_canto": ["♪ Quel mazzolin di fiori... che vien dalla montagna... ♪ Ecco, ho dimenticato il resto.", "Un brindisi! A Leopardi! E a me, che nessuno mi brinda mai!"],
 		"strafatto_sproloquio": ["Le parole... le parole hanno i colori! Il congiuntivo è viola!", "Zitti tutti! Ho capito il senso della vita. È una virgola. Una virgola!"],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["…Va bene. È vero. Non c'è un poeta che mi salvi, stavolta. Cosa vuoi farne?", "Sì. Ecco. L'ho detto. Si dice «confessato», no? Adesso lo sai."],
+		"segreto_nega": ["Io? Ma no! Chi ti ha raccontato una cosa del genere? E con che grammatica, poi?", "Ma dai. Ti hanno raccontato una favola. E pure scritta male."],
+		"segreto_nega_basta": ["Basta, ti prego. Su questa storia ho già messo il punto. Punto e a capo.", "Non ho altro da dire. Lezione finita."],
+		"segreto_grato": ["…Grazie. Davvero. 'Amico è chi sa e tace'… non so chi l'ha detto. Forse io.", "Non me lo dimentico. Tra mille temi, questo me lo ricordo."],
+		"segreto_gia_promesso": ["Me l'hai già detto, lo so. Mi fido. Non farmi correggere il compito, eh.", "Sì, la promessa c'è già. Non ripeterla, che le cose ripetute perdono forza."],
+		"ricatto_paga": ["Tieni. {soldi}. E adesso vattene, e che resti tra noi. Si dice «tra noi», non «fra di noi».", "Ecco, {soldi}. Non è una cifra da poesia, ma è quello che ho."],
+		"ricatto_niente": ["Non ho un soldo. Faccio la maestra, ti ricordo. Cosa vuoi, un dettato?", "Le mie tasche sono vuote come la scuola ad agosto. Che cosa ti do?"],
+		"ricatto_rifiuta": ["No. Da me non avrai niente. Vai pure a raccontarlo. Fuori di qui.", "Ricattare una maestra. Bocciato. Senza appello. La porta è quella."],
+		"ricatto_sfida": ["Dillo pure. Vediamo a chi credono: alla maestra dei loro figli o a uno appena arrivato.", "Prego, racconta. Io intanto correggo i compiti di mezzo paese. Vedremo."],
+		"ricatto_mani": ["Adesso basta! Ti tiro dietro il vocabolario, ed è quello grosso!", "Fuori! O ti faccio passare la voglia a bacchettate, come una volta!"],
+		"segreto_offre": ["Senti… quella cosa che sai. Ti do {soldi} e non ne parliamo più. Con nessuno. Va bene?", "Facciamo così: {soldi}, e quella pagina la strappiamo. Insieme. Ci stai?"],
+		"segreto_offerta_si": ["Ecco. {soldi}. E io e te non ci siamo mai detti niente. Neanche una virgola.", "Tieni, {soldi}. Adesso è un segreto in due. Come nei romanzi. Quelli brutti."],
+		"segreto_offerta_no": ["Non li vuoi? Allora… allora dimmi cosa vuoi da me. Davvero, non capisco.", "Come vuoi. Ma un rifiuto così mi spaventa più di una minaccia, sai?"],
 	}

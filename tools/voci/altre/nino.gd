@@ -375,4 +375,20 @@ static func lines() -> Dictionary:
 		"voce_piaccio": ["Io? A {persona}? Che schifo! Cioè, che bello. Non lo so.", "Piaccio a {persona}? Ma io ho nove anni!"],
 		"voce_vera_su_di_me": ["Chi te l'ha detto? Non è vero! Cioè, sì."],
 		"non_ci_credo": ["Non ci credo! Le bugie non si dicono."],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["…Va bene. Sono stato io. Ma non dirlo alla mamma. Giuro che non lo faccio più.", "Come lo sai? Chi te l'ha detto? Uffa. Sì, è vero. Adesso sei arrabbiato?"],
+		"segreto_nega": ["Non sono stato io! Io ero a fare i compiti. Cioè, quasi.", "Io? No. Perché dici così? La mamma dice che le bugie hanno le gambe corte. Le mie sono lunghe."],
+		"segreto_nega_basta": ["Non ti parlo più. Basta. Vado a giocare.", "Uffa! Smettila! Io non so niente di niente!"],
+		"segreto_grato": ["Davvero non lo dici a nessuno? Grazie! Sei il mio amico più grande. Cioè, più alto.", "Giuri? Giura col mignolo. Ecco. Allora adesso siamo amici per sempre."],
+		"segreto_gia_promesso": ["Lo so, me l'hai già detto. Hai giurato col mignolo, vale per sempre.", "Sì, sì. Tu non lo dici. Però me lo ripeti sempre. Perché?"],
+		"ricatto_paga": ["Tieni… {soldi}. Erano del salvadanaio. Però adesso non lo dici, giuro?", "Ecco, {soldi}. È tutto quello che ho. Anche la moneta col buco."],
+		"ricatto_niente": ["Non ho soldi! Ho solo tre figurine e una caramella. La vuoi? È un po' leccata.", "Io sono piccolo, non ho i soldi. I soldi li ha la mamma, nella cassa."],
+		"ricatto_rifiuta": ["No! Non ti do niente! Lo dico alla mamma che sei cattivo!", "Non si chiedono i soldi ai bambini. Lo dice la maestra. Vai via!"],
+		"ricatto_sfida": ["Dillo pure! Tanto a me non mi credono mai, ma a te neanche, perché sei forestiero.", "E io dico che te lo sei inventato. Vediamo a chi credono, a un bambino o a te."],
+		"ricatto_mani": ["Sei cattivo! Ti spingo! Ecco! E adesso scappo e chiamo un grande!", "Lasciami stare! Ti do un calcio sullo stinco e corro dalla mamma!"],
+		"segreto_offre": ["Senti… quella cosa che sai. Ti do {soldi} del salvadanaio, e non lo dici. Va bene? Giuri?", "Se stai zitto ti do {soldi}. E anche una figurina doppia. Affare?"],
+		"segreto_offerta_si": ["Ecco. {soldi}. Adesso è un segreto di tutti e due. Shh.", "Tieni, {soldi}. Contali, perché io sbaglio sempre dopo il dieci."],
+		"segreto_offerta_no": ["Non li vuoi? Perché? Allora cosa vuoi? Una caramella? Un disegno?", "Non vuoi i soldi? Strano. I grandi vogliono sempre i soldi. Tu cosa vuoi?"],
 	}

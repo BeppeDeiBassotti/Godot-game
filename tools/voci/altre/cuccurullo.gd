@@ -418,4 +418,22 @@ static func lines() -> Dictionary:
 		"voce_nuova": ["Davvero? {persona}? Questa mi mancava. La metto agli atti."],
 		"voce_piaccio": ["A me? Ma che dice... {persona}? Davvero? Mi si scalda la faccia, per la prima volta da ottobre.", "{persona}? A me? Ma io sono... un appuntato. Non lo dica in giro. Anzi, lo dica."],
 		"voce_vera_su_di_me": ["Chi... chi gliel'ha detto? Non risponda. Me ne vado a fare il giro."],
+
+
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["…Si dà atto. È vero. Il sottoscritto ammette. Ora mi dica cosa vuole farne, e mi creda, sudo freddo.", "Uè… va bene. È così. Non lo metta a verbale. Cioè, non c'è verbale. Cosa vuole?"],
+		"segreto_nega": ["Il sottoscritto respinge ogni addebito. Chi Le ha messo in testa una cosa simile?", "Ma quando mai! Favorisca le prove, altrimenti è diffamazione a pubblico ufficiale."],
+		"segreto_nega_basta": ["Basta così. Si chiude il fascicolo. Non c'è altro da dichiarare.", "Ho detto di no. Circolare, circolare."],
+		"segreto_grato": ["…Grazie. Lei è una persona per bene. Al paese mio si direbbe: 'na brava perzona.", "Si dà atto della Sua lealtà. Il sottoscritto non lo dimentica. Mai."],
+		"segreto_gia_promesso": ["Me l'ha già detto. Agli atti c'è. Non mi faccia pentire, e mi creda.", "Sì, sì, la promessa è registrata. Non serve rifirmarla."],
+		"ricatto_paga": ["Tenga. {soldi}. E adesso sparisca. Si dà atto che questo incontro non è mai avvenuto.", "{soldi}. Uè, mi vergogno pure. Prenda e se ne vada, jamme."],
+		"ricatto_niente": ["Con lo stipendio da appuntato? Non ho un soldo addosso. Cosa vuole, una multa?", "Le tasche del sottoscritto sono vuote. Come la cella. Che vuole che Le dia?"],
+		"ricatto_rifiuta": ["Lei ricatta un pubblico ufficiale? Da me non avrà niente. Fuori, prima che La metta dentro.", "Niente. Vada a raccontarlo a chi vuole. Il sottoscritto ha la coscienza... in ordine."],
+		"ricatto_sfida": ["Lo dica pure. Vediamo a chi credono: all'Arma o a un forestiero senza documenti.", "Prego. Ma si ricordi che i verbali li scrivo io. Pure quelli su di Lei."],
+		"ricatto_mani": ["Uè! Adesso basta! Resistenza la faccio io a Lei, venga qua!", "Lei ha passato il segno. Il sottoscritto Le mette le mani addosso, e mi creda, legalmente."],
+		"segreto_offre": ["Senta… quella cosa che sa. Le do {soldi}, e non ne parliamo più. Con nessuno. Siamo d'accordo?", "Allora, in via del tutto informale: {soldi}, e Lei non ha mai visto niente. Va bene?"],
+		"segreto_offerta_si": ["Ecco. {soldi}. E io e Lei non ci siamo mai detti niente. Si dà atto. Cioè, no, non si dà atto.", "{soldi}. Prenda. Ufficialmente è una mancia per la stazione."],
+		"segreto_offerta_no": ["Non li vuole? Mannaggia. Allora mi dica Lei cosa vuole da me.", "Rifiuta? Questo mi preoccupa. Che vuole, allora? Me lo dica chiaro."],
+		"denuncia_parole": ["Parole, parole. Senza una prova il sottoscritto non procede. Mi porti qualcosa di concreto.", "Si dà atto della segnalazione. Ma senza riscontri non scrivo niente. Torni con una prova."],
+		"denuncia_presa": ["Questa è una cosa seria. Metto a verbale. Da qui in avanti se ne occupa l'Arma.", "Uè… allora è vero. Apro il fascicolo subito. Lei ha fatto il Suo dovere, il resto lo faccio io."],
 	}

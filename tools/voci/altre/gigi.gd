@@ -1417,4 +1417,18 @@ static func lines() -> Dictionary:
 		"voce_vera_su_di_me": [
 			"Chi te l'ha detto? Eh. Non è come sembra. Cioè, è come sembra, ma non dirlo.",
 		],
+		# leve sui segreti (S5–S6)
+		"segreto_ammette": ["Eh eh. Ehm. Sì. È vero, campione. Stavolta non c'è niente da ridere.", "Va bene, mi hai preso. Come la trota all'amo. Cosa vuoi farne?"],
+		"segreto_nega": ["Io? Campione, io racconto barzellette, mica ho segreti. Eh eh.", "Ma va'! Questa è più grossa della mia trota. Chi te l'ha detta?"],
+		"segreto_nega_basta": ["Basta, campione. Asciugo il bicchiere e non ne parliamo più.", "Ho detto di no. Banco chiuso, per questa storia."],
+		"segreto_grato": ["Grazie, campione. Ti devo un favore. Uno grosso. E un bicchiere.", "Eh... grazie. Sul serio. Per una volta non scherzo."],
+		"segreto_gia_promesso": ["Sì sì, me l'hai detto. Me lo ricordo meglio della storia della trota.", "Promesso, lo so. Una volta basta, campione."],
+		"ricatto_paga": ["Ecco {soldi}. Non dire a Rosa che ho aperto la cassa. E sparisci.", "Tieni {soldi}, campione. E stasera il bicchiere lo paghi come tutti."],
+		"ricatto_niente": ["Soldi? Li tiene Rosa. Io tengo solo lo strofinaccio.", "Niente in tasca, campione. Vuoi una barzelletta? È gratis. Si vede."],
+		"ricatto_rifiuta": ["Da me niente, campione. Neanche una barzelletta. Fuori.", "Ricatti all'oste? Ai miei tempi uno come te finiva nel torrente. Fuori!"],
+		"ricatto_sfida": ["Dillo pure. Qui nessuno mi prende sul serio, figurati te.", "Vai, racconta. Rideranno. Ridono sempre, quando c'entro io. Eh eh."],
+		"ricatto_mani": ["Adesso basta ridere, campione. Ti faccio uscire dalla porta senza aprirla!", "Ohé! Con l'oste no! Ti stendo sul banco come una trota!"],
+		"segreto_offre": ["Senti, campione. Quella cosa. {soldi}, e non ne parliamo più. Eh?", "Facciamo così: {soldi}, e un mese di bicchieri offerti. Ma zitto, eh."],
+		"segreto_offerta_si": ["Ecco {soldi}. Affare fatto. E non l'hai mai saputo, eh eh.", "{soldi}, campione. Mai successo niente. Come la mia trota: nessuno l'ha vista."],
+		"segreto_offerta_no": ["Non li vuoi? Allora cosa vuoi, campione? Così mi fai paura.", "Niente soldi? Questa sì che è una barzelletta. Cosa vuoi, allora?"],
 	}
