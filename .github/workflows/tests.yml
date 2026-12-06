@@ -41,3 +41,5 @@ jobs:
         run: tools/ci/arena_ondate.sh ./godot
       - name: La legge (arresto, multa, cauzione, evasione)
         run: tools/ci/legge_in_paese.sh ./godot
+      - name: Copertura delle voci (situazioni mai chieste, scene scritte a mano, frasi perse)
+        run: tools/ci/copertura_voci.sh ./godot
