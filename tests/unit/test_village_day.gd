@@ -95,7 +95,8 @@ func test_daily_routines() -> void:
 	var weekdays := [1, 2, 3, 4, 5]
 	assert_true(_count(p, &"don_livio", "chiesa", 7, [1, 2, 3, 4, 5, 6]) >= 4, "Don Livio dice messa la mattina")
 	assert_true(_count(p, &"giulia", "piazzetta", 10, weekdays) >= 3, "Giulia lavora in piazza nei giorni feriali")
-	assert_true(_count(p, &"ottavio", "prato_capre", 11, [1, 2, 3, 4, 5, 6, 7]) >= 4, "Ottavio porta le bestie al pascolo")
+	assert_true(_count(p, &"ottavio", "fermata", 8, [1, 2, 3, 4, 5, 6]) >= 4, "Ottavio ritira la posta alla corriera")
+	assert_true(_count(p, &"ottavio", "osteria", 9, [1, 2, 3, 4, 5, 6]) + _count(p, &"ottavio", "osteria", 10, [1, 2, 3, 4, 5, 6]) >= 4, "e la porta all'osteria")
 	assert_true(_count(p, &"rosa", "osteria", 20, [1, 2, 3, 4, 5, 6, 7]) >= 5, "Rosa la sera serve all'osteria")
 
 

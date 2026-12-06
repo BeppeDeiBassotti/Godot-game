@@ -11,6 +11,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Dialoghi
 - **Le 22 scene scritte a mano, prima bozza da approvare** (`docs/storia/scene.md`): tre per Ernesto, Don Livio e Aldo, una per ognuno degli altri. Ognuna parte da un segreto, ha almeno due momenti di scelta e quattro o più finali che lasciano il segno nel paese (fiducia, patti di silenzio, ricatti, obiettivi nuovi, voci). Le righe che non puoi ancora scegliere si vedono spente con il motivo. Le scene della miniera seguono la storia nuova del laboratorio. Ancora niente nel gioco: prima l'utente approva il testo (PR #206).
 
+### Abitanti (0.8)
+- **Ottavio fa il portalettere** (PR #211): alle otto ritira il sacco della posta alla corriera, poi fa il giro: osteria, municipio, negozio. A pranzo torna a casa, il pomeriggio porta Ginevra al prato e la sera la munge. Su alla baita di Tóni la posta non la porta (è uno dei suoi segreti). Rosa alla corriera adesso ritira solo i pacchi dell'osteria.
+
 ### Segreti (0.8)
 - **Gli indizi sono nel paese** (PR #208): 81 cose da trovare, ognuna al suo posto. Quelle in vista le noti arrivandoci vicino (la bara nel ripostiglio del dottore, i disegni sotto la tettoia di Bill, la canapaia di Tóni). Quelle chiuse in un cassetto, in un baule o in un armadio le trovi solo aprendo quel mobile: se è chiuso a chiave, serve la chiave o lo scasso. Ogni indizio trovato compare nel taccuino (J).
 
@@ -116,6 +119,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **L'appuntato ha la pistola e la usa se serve**: a chi ha una pistola in mano la punta e grida "Fermo! Getti l'arma!", senza sparare. A chi ha appena colpito qualcuno o sparato in paese e tiene ancora l'arma in mano, dopo l'avvertimento spara. Quando posi l'arma la rimette via ("Così va meglio."). Per il paese i suoi colpi in servizio non sono un'aggressione (PR #160).
 
 ### Documentazione
+- **La miniera cambia storia**: niente cristalli di contrabbando, dentro c'è un grande laboratorio di metanfetamina (decisione del 06/12). Segnato nel piano, nel passaggio e in testa a `docs/storia/segreti.md`, con l'elenco di storia e dati da riscrivere (PR #201).
 - **Piano: il trekking fino alla miniera** segnato come sviluppo probabile per quando ci sarà la mappa definitiva (un cammino lungo e duro, Ernesto che lo fa sempre da solo): `docs/PIANO_1_0.md`, sezione 3 (PR #194).
 - **La storia della miniera e i 45 segreti**: nuovo `docs/storia/segreti.md` con la miniera di Santa Barbara lavorata di notte da Ernesto, Don Livio e Aldo, tre segreti per ognuno dei quindici abitanti (chi li sa, indizi, cosa succede a ricattare, dirlo in giro, denunciare o tacere) e i doppioni tra abitanti (Ottavio diventa il portalettere). Approvata dall'utente (PR #164).
 - **Scheda 18, segreti, indizi e leve**: il progetto tecnico della versione 0.8, prima del codice. Un segreto è un fatto che ancora non gira; si scopre a gradi (sospetto, lo so, ho la prova) da oggetti, posti, discorsi origliati, pedinamenti e confidenze; si usa nel dialogo per mettere uno davanti ai fatti, promettere il silenzio, ricattare, dirlo in giro o denunciare. La percentuale di riuscita a destra delle righe è il numero che la simulazione usa davvero, senza dadi. In fondo il piano delle PR S1–S8 (PR #163).

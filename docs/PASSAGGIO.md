@@ -92,7 +92,7 @@ Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` gener
 ### Gli altri
 - **Don Livio Ferrari**, 66, parroco. Gentile, ansioso, ambiguo; "ehm", "cioè", latino; dà sempre del Lei ("figliolo"). Messa, visite, campana.
 - **Giulia Moretti**, 31, tornata da Milano. Brillante, inquieta, idealista; "tipo", "cioè". Lavora al portatile in piazza (unico segnale), fotografa i larici, fuma sigarette. Molto morale (si offende se le offri droga).
-- **Ottavio Zanetti**, 45, pastore. Taciturno, stralunato, generoso; "'Giorno". Parla con la capra **Ginevra** (che "gli dice delle cose"), ha un cane. Fuma la pipa col trinciato.
+- **Ottavio Zanetti**, 45, portalettere (dal 06/12: alle 8 ritira il sacco alla corriera, poi il giro osteria, municipio, negozio; il pomeriggio porta Ginevra al prato; il gregge è di Tóni, ma le capre sul prato sono ancora lì: le sposta chi rifà la mappa). Taciturno, stralunato, generoso; "'Giorno". Parla con la capra **Ginevra** (che "gli dice delle cose"), ha un cane. Fuma la pipa col trinciato.
 - **Cav. Aldo Ferraris**, 64, sindaco (sopra il municipio). Burocratese, "primo, secondo, terzo", fascia tricolore in tasca. Riceve le denunce dei morti se l'appuntato non c'è.
 - **Chiara Rovere**, 33, la maestra (single, carina). Corregge l'italiano di tutti, cita i poeti, insegna a Michele e Nino la mattina.
 - **Dott. Ettore Benvenuti**, 56, medico (sopra l'ambulatorio). Latinorum, prognosi cupe, ipocondriaco. Ambulatorio martedì e venerdì mattina, visite a casa; cura il giocatore sul lettino (15 €); è il primo a soccorrere un moribondo.
@@ -106,7 +106,7 @@ Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` gener
 Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figli hanno il legame di famiglia. La maestra piace all'appuntato e al medico (lei non se ne accorge). Nino segue Michele, Michele lo scansa. Il sindaco e l'appuntato si danno del Lei e si sopportano. Il medico e Don Livio discutono di anima e corpo alle carte del giovedì. Ernesto e Giulia partono freddi; Ottavio stima molto Ernesto.
 
 ### La storia della miniera e i segreti: DECISA LA DIREZIONE (05/12/2026)
-- **La miniera si lavora ancora, di notte: cristalli portati di contrabbando in Svizzera.** Sono coinvolti **solo Don Livio, il sindaco Aldo ed Ernesto**, non tutto il paese.
+- **La miniera si lavora ancora, di notte: dentro c'è un grande laboratorio di metanfetamina** (stile *Breaking Bad*). Decisione dell'utente del **06/12/2026**, che **sostituisce** i cristalli di contrabbando verso la Svizzera del 05/12: niente cristalli. **Storia e dati parlano ancora dei cristalli e vanno riscritti** (elenco in `docs/PIANO_1_0.md`, sezione 3); il laboratorio come luogo e il trekking per arrivarci vengono con la mappa definitiva. Ernesto fa il cammino sempre da solo, prende il pacco e lo vende in paese. Sono coinvolti **solo Don Livio, il sindaco Aldo ed Ernesto**, non tutto il paese.
 - **I segreti delle persone e la miniera si scoprono fino in fondo; le cose strane no**: il Lungo, gli zombie, la campana e Michele restano senza spiegazione.
 - Segreti **di ogni tipo**, dal più scemo al più sconvolgente, **tre per abitante**: li propone Claude in una lista sola e l'utente approva, cambia o scarta. **Finché la lista non è approvata non si scrivono dati di lore.**
 - Con un segreto il giocatore può **ricattare, dirlo in giro, tenerlo per guadagnare fiducia, denunciare**.

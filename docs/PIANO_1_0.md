@@ -15,7 +15,7 @@ Decisioni dell'utente del 05/12/2026 (da rispettare come quelle di `docs/PASSAGG
 - Rigiocabilità: non è un obiettivo, per ora.
 
 **Storia e segreti**
-- **La miniera si lavora ancora, di notte**: cristalli portati di contrabbando in Svizzera. Sono coinvolti **solo Don Livio, il sindaco Aldo ed Ernesto**, non tutto il paese. La vecchia bozza dell'incidente del 1974 è scartata come storia principale.
+- **La miniera si lavora ancora, di notte**: **dentro c'è un grande laboratorio che produce metanfetamina** (stile *Breaking Bad*; decisione dell'utente del 06/12/2026, che **sostituisce** i cristalli di contrabbando verso la Svizzera scelti il 05/12). Niente cristalli. Il laboratorio vero e proprio si costruisce più avanti, con la mappa definitiva. Sono coinvolti **solo Don Livio, il sindaco Aldo ed Ernesto**, non tutto il paese. La vecchia bozza dell'incidente del 1974 è scartata come storia principale.
 - **I segreti delle persone e la miniera si scoprono fino in fondo. Le cose strane no**: il Lungo, gli zombie, la campana e Michele restano senza spiegazione.
 - Segreti **di ogni tipo**, dal più scemo al più sconvolgente (piccoli e umani, assurdi, scuri). **Tre per abitante**, proposti da Claude in una lista sola che l'utente approva, cambia o scarta.
 - Con un segreto in mano il giocatore può fare **tutto**: ricattare, dirlo in giro, tenerlo per guadagnare fiducia, denunciare all'appuntato.
@@ -75,7 +75,8 @@ Non parte ora: arriva **con la mappa definitiva**. Si scrive qui perché chi toc
 
 - Accanto al gioco in paese, una parte **più survival**: un **trekking lungo, complesso e impegnativo** che porta alla miniera, che nella mappa definitiva sta **molto lontana** dal paese.
 - **Ernesto lo fa spesso e sempre da solo**: non vuole mai nessuno con sé. Va a prendere **il pacco di droga prodotta dentro la miniera** e lo riporta in paese per venderla.
-- **Da chiarire con l'utente** (domanda già fatta il 06/12): la droga **sostituisce** i cristalli di contrabbando verso la Svizzera della storia approvata (`docs/storia/segreti.md`) o **si aggiunge**. Finché non risponde, la storia approvata non si cambia.
+- **Deciso il 06/12**: la droga **sostituisce** i cristalli. Nella miniera c'è un **mega laboratorio di metanfetamina**; niente contrabbando di cristalli verso la Svizzera. Il laboratorio come luogo si fa più avanti ("lo faremo poi").
+- **Da riscrivere** (lavoro di storia, da far approvare all'utente prima di toccare i dati): la sezione 1 di `docs/storia/segreti.md` e i segreti che ne dipendono. Domande che la riscrittura deve proporre: chi cucina nel laboratorio, che parte hanno Don Livio e Aldo, a chi vende Ernesto in paese, che legame c'è con Bill (che si fa di metanfetamina ed è il figlio di Aldo) e con l'appuntato. Poi i dati: `tools/segreti/ernesto.gd` e `ottavio.gd`, `tools/argomenti/` di Aldo, Ottavio, Rosa, Don Livio e Pina, `sim/dialogue/notebook_titles.gd`, `sim/social/player_story.gd`, gli oggetti dei cristalli in `tools/modelli/genera_oggetti.py`, l'attività `pulire_cristalli`, e i test che li nominano.
 - Cosa vuol dire per i lavori di adesso: la miniera di oggi, in cima ai tornanti, è un posto provvisorio; non investire in rifiniture lì. Il pedinamento di Ernesto (scheda 18, S4) è la base su cui il trekking si appoggerà. Fame, sete, fiato, meteo, notte e il Lungo ci sono già: il trekking li userà, non servono sistemi nuovi prima della mappa.
 
 Tagliato: voci recitate, regia della camera nei dialoghi, prove a dadi, LLM online a pagamento, strumenti esterni per i dialoghi, Terrain3D.
