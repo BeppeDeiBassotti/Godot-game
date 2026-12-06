@@ -1126,7 +1126,7 @@ static func lines() -> Dictionary:
 			"Ohé, ma {oggetto} è ((mio|mia))! Dove l'hai pres((o|a)), campione?",
 		],
 		"sfida_colto_casa": [
-			"In casa di {padrone}, dici. E tu in casa di {padrone} cosa ci facevi? Il caffè?",
+			"Da {padrone}? E cosa ci facevi lì, il cameriere? Che io lo so, il mestiere: non si entra senza grembiule.",
 			"Ah, da {padrone}. E cosa ci facevi tu, da {padrone}? Spiegami questa, che è meglio delle mie.",
 		],
 		"sfida_colto_cero": [
@@ -1374,7 +1374,7 @@ static func lines() -> Dictionary:
 			"Coperto. Giornata da vino caldo, {chi}.",
 		],
 		"tra_voce": [
-			"Lo sai, {chi}? Dicono che {voce}.",
+			"{chi}, questa la sai? Non è una barzelletta, eh: dicono che {voce}. Eh eh. Però fa ridere lo stesso.",
 			"{chi}, senti questa: {voce}. Non è una barzelletta. Credo.",
 			"Al banco gira voce che {voce}, {chi}. Io riporto e basta.",
 		],

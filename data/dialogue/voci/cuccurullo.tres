@@ -5661,7 +5661,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_besst"]
 script = ExtResource("1_2om0w")
 situation = &"scuse_fredde"
-text = "Le scuse costano poco. Vediamo i fatti."
+text = "Le scuse le verbalizzo. Ma il verbale si chiude coi fatti, non con le parole."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -6235,7 +6235,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_mteda"]
 script = ExtResource("1_2om0w")
 situation = &"tra_tempo_sereno"
-text = "Bella giornata, {chi}. Almeno quella."
+text = "Sereno, {chi}. Il sole qui scalda come una pratica archiviata: poco."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -6256,7 +6256,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_o2bg3"]
 script = ExtResource("1_2om0w")
 situation = &"tra_tempo_velato"
-text = "Cielo coperto, {chi}. Cambia il tempo."
+text = "{chi}, cielo coperto. A Napoli a quest'ora... vabbuò, lasciamo stare. Qui cambia il tempo."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -6284,7 +6284,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rho6h"]
 script = ExtResource("1_2om0w")
 situation = &"tra_voce"
-text = "Lo sa, {chi}? Dicono che {voce}. Non è ufficiale."
+text = "{chi}, a titolo informativo e non verbalizzato: si dice che {voce}. Mettiamo agli atti col punto interrogativo."
 npc_id = &"cuccurullo"
 weight = 4.0
 

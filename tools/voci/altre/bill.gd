@@ -1453,13 +1453,13 @@ static func lines() -> Dictionary:
 			"{chi}, che cielo. Si vede fino al fondovalle. Si vede anche la corriera che non arriva.",
 		],
 		"tra_tempo_velato": [
-			"Cielo coperto, {chi}. Cambia il tempo.",
+			"Grigio, {chi}. Grigio grigio. Io lo sento nelle ossa, capo. Nelle ossa e nelle tasche.",
 			"Grigio, {chi}. Grigio grigio. Stasera forse piove.",
 			"{chi}, il cielo ha la mia faccia oggi. Eh eh.",
 			"Nuvole, {chi}. Sposto la roba sotto la lamiera. Per sicurezza.",
 		],
 		"tra_voce": [
-			"Lo sai, {chi}? Dicono che {voce}.",
+			"{chi}, capo, senti questa... eh eh... {voce}. Me l'ha detto il vento. Il vento e la Pina.",
 			"{chi}, capo. Ascolta. {voce}. Io non l'ho detto.",
 			"Alla fermata dicono che {voce}, {chi}. Io riferisco.",
 		],

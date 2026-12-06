@@ -2830,7 +2830,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6hd4h"]
 script = ExtResource("1_lj18a")
 situation = &"favore_si"
-text = "Va bene. Qualche giorno."
+text = "Sì. Ma piano."
 npc_id = &"michele"
 weight = 4.0
 
@@ -2893,7 +2893,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_h2nxl"]
 script = ExtResource("1_lj18a")
 situation = &"obiettivo_aiuto_pieno"
-text = "Grazie. Ma non ho posto."
+text = "(guarda le tasche piene) Non ci sta."
 npc_id = &"michele"
 weight = 4.0
 
@@ -2970,7 +2970,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_5hnfy"]
 script = ExtResource("1_lj18a")
 situation = &"promessa_si"
-text = "Bene. Me lo segno."
+text = "Mh. Me lo ricordo."
 npc_id = &"michele"
 weight = 4.0
 
@@ -3989,7 +3989,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4sj45"]
 script = ExtResource("1_lj18a")
 situation = &"presentazione_no"
-text = "Non te lo dico."
+text = "(scuote la testa) No."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4322,7 +4322,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xt5j5"]
 script = ExtResource("1_lj18a")
 situation = &"passa_amico_nome"
-text = "{tuo_nome}. Ti ho visto da lontano."
+text = "{tuo_nome}. Eri piccolo, laggiù. Adesso sei grande."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4644,7 +4644,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0jw5p"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_chiede"
-text = "{oggetto} è di {padrone}. Perché ce l'hai tu?"
+text = "{oggetto}. È di {padrone}. (indica)"
 npc_id = &"michele"
 weight = 4.0
 
@@ -4693,7 +4693,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_yre1w"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_colto_contraddice"
-text = "Prima hai detto un'altra cosa."
+text = "Prima era diverso."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4756,7 +4756,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0gae4"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_dico_dato"
-text = "Me l'ha dat((o|a)) {padrone}."
+text = "{padrone}. Me l'ha lasciat((o|a)) in mano."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4798,7 +4798,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_12sw0"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_dico_rifiuto"
-text = "Non sono affari tuoi."
+text = "(stringe forte) Mio."
 npc_id = &"michele"
 weight = 4.0
 
@@ -5141,7 +5141,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_tebu7"]
 script = ExtResource("1_lj18a")
 situation = &"tra_nome_diverso"
-text = "{sentito}? A me ha detto {nome}."
+text = "{nome}. A me ha detto {nome}. Non {sentito}."
 npc_id = &"michele"
 weight = 4.0
 
@@ -5400,7 +5400,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_gfct3"]
 script = ExtResource("1_lj18a")
 situation = &"voce"
-text = "Ho sentito una cosa: {voce}."
+text = "{voce}. L'ha detto uno. Io ero sotto la panca."
 npc_id = &"michele"
 weight = 4.0
 

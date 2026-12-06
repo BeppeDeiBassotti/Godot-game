@@ -4406,7 +4406,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xl13o"]
 script = ExtResource("1_jhgod")
 situation = &"intento_sfuriata"
-text = "Tu. {motivo}. Non mi è passata."
+text = "Ehi. {motivo}. Ce l'ho ancora qui. Nella borsa."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -4742,7 +4742,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1xkr8"]
 script = ExtResource("1_jhgod")
 situation = &"morto_denuncia"
-text = "{chi}! Corri! {morto}... non si muove più!"
+text = "{chi}. {morto}. Fermo. Troppo fermo. Vieni."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5305,7 +5305,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_c4udr"]
 script = ExtResource("1_jhgod")
 situation = &"passa_amico"
-text = "Oh. Guarda chi c'è."
+text = "Oh. Tu. Bene."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5417,7 +5417,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hbt7h"]
 script = ExtResource("1_jhgod")
 situation = &"porta_entra"
-text = "Entra. Pulisci le scarpe."
+text = "Dentro. Il cane non morde. Io sì."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5529,7 +5529,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ev8vc"]
 script = ExtResource("1_jhgod")
 situation = &"scuse_accettate"
-text = "Va bene. Acqua passata. Quasi."
+text = "Mh. Va bene. Ginevra perdona prima di me."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5571,7 +5571,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_qv5yb"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_colto_cero"
-text = "{luogo}? C'ero anch'io. Per terra non c'era niente."
+text = "{luogo}. Ci passo col giro. Niente per terra. Niente."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5620,7 +5620,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_adhj1"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_dico_mio"
-text = "È ((mio|mia)). Da sempre."
+text = "((Mio|Mia)). Chiedi al cane, lo sa."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5634,7 +5634,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_72uw7"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_dico_rifiuto"
-text = "Non sono affari tuoi."
+text = "Fatti miei. Come la posta."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5648,14 +5648,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_opsjk"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_indaga"
-text = "Ah sì? Dove, di preciso? E quando?"
+text = "Dove. Quando. Due parole, bastano."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_am40d"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_insiste"
-text = "Te l'ho chiesto con le buone. Dove l'hai pres((o|a))?"
+text = "Di nuovo. Dove l'hai pres((o|a)). Lento, che capisco."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5760,7 +5760,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hrduo"]
 script = ExtResource("1_jhgod")
 situation = &"spiega_crede"
-text = "Mah. {chi} parla tanto. Va bene. Niente."
+text = "{chi} esagera. Sempre. Va bene. Chiuso."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5900,7 +5900,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0v1d3"]
 script = ExtResource("1_jhgod")
 situation = &"tono_gentile_male"
-text = "Sì, sì. Cosa vuoi?"
+text = "Gentile. Troppo. Cosa serve?"
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5970,7 +5970,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_7qk64"]
 script = ExtResource("1_jhgod")
 situation = &"tra_invito_no"
-text = "Stasera no, {chi}. Un'altra volta."
+text = "No, {chi}. Sveglia presto. La corriera non aspetta."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6075,7 +6075,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ts17q"]
 script = ExtResource("1_jhgod")
 situation = &"tra_tempo_nebbia"
-text = "Che nebbia, {chi}. Non si vede il campanile."
+text = "Nebbia, {chi}. Le lettere stanno umide. Le parole pure."
 npc_id = &"ottavio"
 weight = 4.0
 

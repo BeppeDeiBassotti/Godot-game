@@ -9,7 +9,7 @@ GODOT="${1:-godot}"
 shift || true
 # Il minimo sale insieme alle voci: chi alza la copertura alza anche questo numero
 # (un punto sotto la misura, così un ritocco non fa fallire la CI).
-MINIMO=4
+MINIMO=85
 LOG="$(mktemp)"
 "$GODOT" --headless --path . --script res://tests/soak/copertura_voci.gd -- "minimo=$MINIMO" "$@" >"$LOG" 2>&1
 esito=$?

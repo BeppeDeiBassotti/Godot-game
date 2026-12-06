@@ -4281,7 +4281,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ufg4k"]
 script = ExtResource("1_1j44s")
 situation = &"commercio_offre"
-text = "Per {oggetto} ti do {prezzo}. Ed è già tanto, credimi."
+text = "{oggetto}? {prezzo}, tesoro. {prezzo}. E guarda che a un altro non lo davo."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -5369,7 +5369,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_3iioa"]
 script = ExtResource("1_1j44s")
 situation = &"morto_denuncia_colpevole"
-text = "{chi}! Hanno ammazzato {morto}! È stato {colpevole}, l'ho visto con questi occhi!"
+text = "{chi}, Madonna santa! {morto}, morto stecchito! È stato {colpevole}, l'ho visto, l'ho visto io!"
 npc_id = &"rosa"
 weight = 4.0
 

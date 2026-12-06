@@ -5760,7 +5760,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_y7o1b"]
 script = ExtResource("1_im0ct")
 situation = &"spiega_chiede_sentito"
-text = "Senti: in paese dicono che {fatto}. È vero?"
+text = "Ok, fact-checking veloce: in giro dicono che {fatto}. Vero o fake?"
 npc_id = &"giulia"
 weight = 4.0
 

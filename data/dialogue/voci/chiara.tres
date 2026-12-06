@@ -3498,7 +3498,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rrh4v"]
 script = ExtResource("1_ykq84")
 situation = &"sfida_chiede"
-text = "Un momento: {oggetto} è di {padrone}. Come mai ce l'hai tu?"
+text = "Scusa, una domanda da maestra: {oggetto} è di {padrone}. Soggetto, verbo, complemento: perché ce l'hai tu?"
 npc_id = &"chiara"
 weight = 4.0
 
@@ -3582,7 +3582,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_7q802"]
 script = ExtResource("1_ykq84")
 situation = &"sfida_colto_versione"
-text = "Strano. A {chi} hai raccontato tutta un'altra storia."
+text = "Mh, incoerenza nel testo. A {chi} hai raccontato un'altra versione. Rosso, in margine."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -6043,7 +6043,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_y6yr4"]
 script = ExtResource("1_ykq84")
 situation = &"tra_tempo_velato"
-text = "Cielo coperto, {chi}. Cambia il tempo."
+text = "Cielo di piombo, {chi}. «Nuvole grevi»... Pascoli? No, era Carducci. Comunque piove."
 npc_id = &"chiara"
 weight = 4.0
 

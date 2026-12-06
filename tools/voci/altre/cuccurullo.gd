@@ -336,7 +336,7 @@ static func lines() -> Dictionary:
 		"scritto_si_o_no": ["Non ho capito. Sì o no? Risposta secca, prego.", "Mi serve un sì o un no. Il forse non si mette a verbale."],
 		# scuse
 		"scuse_accettate": ["Va bene. Pratica chiusa. Acqua passata, o quasi."],
-		"scuse_fredde": ["Le scuse costano poco. Vediamo i fatti."],
+		"scuse_fredde": ["Le scuse le verbalizzo. Ma il verbale si chiude coi fatti, non con le parole."],
 		# sfida per la roba d'altri
 		"sfida_al_padrone": ["Va bene. Vorrà dire che sento {padrone}. E poi torno da Lei."],
 		"sfida_chiede": ["Fermo un momento: {oggetto} appartiene a {padrone}. Come mai lo tiene Lei?"],
@@ -404,9 +404,9 @@ static func lines() -> Dictionary:
 		"tra_sfuriata": ["{chi}, glielo dico in faccia: {motivo}. E non mi è andata giù per niente."],
 		"tra_sfuriata_risposta": ["Ma senta questo... Moderi i toni, {chi}."],
 		"tra_tempo_nebbia": ["Che nebbia, {chi}. Non si vede neanche il campanile.", "Con questa nebbia, {chi}, i ladri ci vedono meno di me. E io non vedo niente.", "Nebbia fitta, {chi}. Mi si appanna il berretto."],
-		"tra_tempo_sereno": ["Bella giornata, {chi}. Almeno quella.", "Che sole, {chi}! Quasi caldo. Quasi.", "Sereno, {chi}. Da lassù si vedrà fino alla pianura. Il mare no."],
-		"tra_tempo_velato": ["Cielo coperto, {chi}. Cambia il tempo.", "Grigio, {chi}. Come la divisa invernale.", "Si chiude il cielo, {chi}. Mi sa che stanotte nevica.", "Neanche oggi il sole, {chi}. Me lo segno."],
-		"tra_voce": ["Lo sa, {chi}? Dicono che {voce}. Non è ufficiale.", "{chi}, a titolo personale: {voce}. Da verificare.", "Mi è giunta voce, {chi}, che {voce}. Che ne pensa?"],
+		"tra_tempo_sereno": ["Sereno, {chi}. Il sole qui scalda come una pratica archiviata: poco.", "Che sole, {chi}! Quasi caldo. Quasi.", "Sereno, {chi}. Da lassù si vedrà fino alla pianura. Il mare no."],
+		"tra_tempo_velato": ["{chi}, cielo coperto. A Napoli a quest'ora... vabbuò, lasciamo stare. Qui cambia il tempo.", "Grigio, {chi}. Come la divisa invernale.", "Si chiude il cielo, {chi}. Mi sa che stanotte nevica.", "Neanche oggi il sole, {chi}. Me lo segno."],
+		"tra_voce": ["{chi}, a titolo informativo e non verbalizzato: si dice che {voce}. Mettiamo agli atti col punto interrogativo.", "{chi}, a titolo personale: {voce}. Da verificare.", "Mi è giunta voce, {chi}, che {voce}. Che ne pensa?"],
 		"tra_voce_crede": ["Ma davvero? Questa non la sapevo. E dovrei."],
 		"tra_voce_dubbio": ["Mah. Io non ci credo. Mi servono le prove."],
 		# voci

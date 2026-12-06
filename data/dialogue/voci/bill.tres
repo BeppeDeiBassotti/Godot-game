@@ -6950,7 +6950,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lqrxc"]
 script = ExtResource("1_fyjtw")
 situation = &"tra_tempo_velato"
-text = "Cielo coperto, {chi}. Cambia il tempo."
+text = "Grigio, {chi}. Grigio grigio. Io lo sento nelle ossa, capo. Nelle ossa e nelle tasche."
 npc_id = &"bill"
 weight = 4.0
 
@@ -6978,7 +6978,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_45f7c"]
 script = ExtResource("1_fyjtw")
 situation = &"tra_voce"
-text = "Lo sai, {chi}? Dicono che {voce}."
+text = "{chi}, capo, senti questa... eh eh... {voce}. Me l'ha detto il vento. Il vento e la Pina."
 npc_id = &"bill"
 weight = 4.0
 

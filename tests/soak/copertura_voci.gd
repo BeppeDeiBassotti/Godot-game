@@ -152,7 +152,8 @@ func _run() -> void:
 ## Legge gli script: le costanti LINES e le situazioni scritte a mano nelle chiamate.
 func _read_sources() -> void:
 	var literal := RegEx.create_from_string("(?:say_or|_say)\\(\\s*(?:s,\\s*)?&\"([a-z0-9_]+)\"|\\.say\\(\\s*books,\\s*&\"([a-z0-9_]+)\"")
-	var quoted := RegEx.create_from_string("\"([a-z0-9_]+?)(%s)?\"")
+	## anche "risposta_%s_%s": conta l'inizio fino al primo %s
+	var quoted := RegEx.create_from_string("\"([a-z0-9_]+?)(%s[a-z0-9_%]*)?\"")
 	for dir in SOURCE_DIRS:
 		for path in _scripts_in(dir):
 			var text := FileAccess.get_file_as_string(path)

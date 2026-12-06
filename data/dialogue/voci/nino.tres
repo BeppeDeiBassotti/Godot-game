@@ -2549,7 +2549,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xxpuh"]
 script = ExtResource("1_6bxsp")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "No! Non ti apro! Perché {motivo}, e la mamma dice che chi fa così resta fuori!"
 npc_id = &"nino"
 weight = 4.0
 
@@ -3643,7 +3643,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_i0edc"]
 script = ExtResource("1_6bxsp")
 situation = &"morto_denuncia_colpevole"
-text = "{chi}! Hanno ammazzato {morto}! È stato {colpevole}, l'ho visto io!"
+text = "{chi}, corri! {morto} non si sveglia più! C'era {colpevole}, giuro, l'ho visto da dietro il muretto!"
 npc_id = &"nino"
 weight = 4.0
 
@@ -3755,7 +3755,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6e81c"]
 script = ExtResource("1_6bxsp")
 situation = &"mostra_prova_nega"
-text = "Mai visto! Non so cos'è! Non mi interessa!"
+text = "Cos'è? Non è mio! Non l'ho mai toccato! Neanche con un dito!"
 npc_id = &"nino"
 weight = 4.0
 
@@ -4511,7 +4511,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hogul"]
 script = ExtResource("1_6bxsp")
 situation = &"spiega_ripreso"
-text = "E questo me lo riprendo!"
+text = "Ridammelo! È mio! Te l'avevo solo prestato per finta!"
 npc_id = &"nino"
 weight = 4.0
 
@@ -4616,7 +4616,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_f7os0"]
 script = ExtResource("1_6bxsp")
 situation = &"sfida_colto_io"
-text = "Io? Io non ti ho dato niente!"
+text = "Io? Ma io ho nove anni! Non regalo niente a nessuno, neanche le figurine!"
 npc_id = &"nino"
 weight = 4.0
 
@@ -4637,7 +4637,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_sxjk2"]
 script = ExtResource("1_6bxsp")
 situation = &"sfida_colto_versione"
-text = "Strano! A {chi} hai raccontato un'altra storia."
+text = "Ehi! A {chi} hai detto un'altra cosa! Io sento tutto, sai!"
 npc_id = &"nino"
 weight = 4.0
 
@@ -5302,7 +5302,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_7ag21"]
 script = ExtResource("1_6bxsp")
 situation = &"tra_voce"
-text = "Lo sai, {chi}? Dicono che {voce}."
+text = "{chi}! {chi}! Lo sai? Dicono che {voce}! Perché secondo te?"
 npc_id = &"nino"
 weight = 4.0
 

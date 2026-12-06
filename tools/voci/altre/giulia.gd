@@ -493,7 +493,7 @@ static func lines() -> Dictionary:
 		"spiega_accetta": ["Va bene. Può capitare. Chiuso qui."],
 		"spiega_bugia": ["Ti ho visto io! E mi prendi anche in giro?", "Non sei stato tu? Ero lì! Ho visto tutto!"],
 		"spiega_chiede": ["Un momento: {motivo}. Allora? Spiegami."],
-		"spiega_chiede_sentito": ["Senti: in paese dicono che {fatto}. È vero?", "Allora, gira voce che {fatto}. La tua versione?"],
+		"spiega_chiede_sentito": ["Ok, fact-checking veloce: in giro dicono che {fatto}. Vero o fake?", "Allora, gira voce che {fatto}. La tua versione?"],
 		"spiega_crede": ["Ok, in effetti {chi} parla tanto. Va bene.", "Ci sta. Le voci qui crescono come la nebbia. Ok, ci credo."],
 		"spiega_fredda": ["Sarà. Ma ti tengo d'occhio.", "Preso nota delle scuse. Vediamo i fatti."],
 		"spiega_rifiuta": ["Troppo comodo. No. Vai."],

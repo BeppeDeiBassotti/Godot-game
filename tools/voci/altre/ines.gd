@@ -845,7 +845,7 @@ static func lines() -> Dictionary:
 		],
 		"morto_denuncia_colpevole": [
 			"{chi}! Corri! Hanno ammazzato {morto}! È stato {colpevole}, l'ho visto con i miei occhi!",
-			"{chi}, presto! {morto} è morto, e {colpevole} l'ha fatto! Io c'ero!",
+			"{chi}! Madonna santa, {morto}! È stato {colpevole}, l'ho visto io, le mani mi tremano ancora!",
 		],
 		"morto_saputo": [
 			"Cosa? {morto}? Madonna santa. Vengo subito. Che nessuno lo tocchi.",
@@ -1138,7 +1138,7 @@ static func lines() -> Dictionary:
 			"Va bene. Acqua passata. Quasi tutta.",
 		],
 		"scuse_fredde": [
-			"Le scuse costano poco. Vediamo i fatti.",
+			"Le scuse, sì, va bene. Ma io mi ricordo, eh. Me lo segno come le ricette.",
 		],
 		# la sfida per la roba d'altri (Challenge)
 		"sfida_al_padrone": [
@@ -1364,7 +1364,7 @@ static func lines() -> Dictionary:
 			"{chi}... ciao. Che... che bella giornata, eh? Madonna santa.",
 		],
 		"tra_segreto": [
-			"Senti, quella faccenda... {voce}. Bisogna stare più attenti, {chi}.",
+			"{chi}, piano, che i muri hanno le orecchie: {voce}. Acqua in bocca, eh.",
 			"{chi}, a proposito di quella cosa: {voce}. Acqua in bocca, che i muri qui hanno orecchie.",
 		],
 		"tra_segreto_zitto": [
@@ -1382,7 +1382,7 @@ static func lines() -> Dictionary:
 			"Ma senti questa... Abbassa la cresta, {chi}.",
 		],
 		"tra_tempo_nebbia": [
-			"Che nebbia, {chi}. Non si vede neanche il campanile.",
+			"Che nebbione, {chi}. Ho steso i panni e adesso sono più bagnati di prima.",
 			"{chi}, con questa nebbia le lenzuola restano bagnate una settimana.",
 			"Nebbia fitta, {chi}. Ernesto dice che aspetta qualcosa. Io dico che aspetta il vento.",
 		],
@@ -1398,7 +1398,7 @@ static func lines() -> Dictionary:
 			"Il cielo si chiude, {chi}. Corro a ritirare i panni.",
 		],
 		"tra_voce": [
-			"Lo sai, {chi}? Dicono che {voce}.",
+			"{chi}, Madonna santa, l'hai saputa? Dicono che {voce}. Io non ci volevo credere.",
 			"{chi}, hai sentito? Pare che {voce}. Io non ci credevo.",
 			"Senti questa, {chi}: {voce}. Madonna santa, che paese.",
 		],

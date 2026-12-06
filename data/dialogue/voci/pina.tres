@@ -3361,7 +3361,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_nb8vm"]
 script = ExtResource("1_fgq4y")
 situation = &"promessa_no"
-text = "Pazienza. Mi arrangio, come sempre."
+text = "Va bene, va bene. Faccio da sola. Una, due, tre volte da sola, come sempre."
 npc_id = &"pina"
 weight = 4.0
 
@@ -4301,7 +4301,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_m5g0l"]
 script = ExtResource("1_fgq4y")
 situation = &"morto_denuncia_colpevole"
-text = "{chi}! Hanno ammazzato {morto}! È stato {colpevole}, l'ho visto con questi occhi!"
+text = "{chi}! {morto}! Morto! È stato {colpevole}, l'ho visto dalla vetrina, uno, due, tre colpi!"
 npc_id = &"pina"
 weight = 4.0
 
@@ -4567,7 +4567,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ocnfi"]
 script = ExtResource("1_fgq4y")
 situation = &"nome_confermato_no"
-text = "Sì, sì. E io sono la regina d'Inghilterra."
+text = "Sì, sì. E io faccio lo sconto il sabato. Dai, su."
 npc_id = &"pina"
 weight = 4.0
 
@@ -5096,7 +5096,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_e7qhu"]
 script = ExtResource("1_fgq4y")
 situation = &"rissa_fuga"
-text = "Aiuto! Mi ammazza! Aiuto!"
+text = "Aiuto! Nino, chiudi la porta! Aiuto!"
 npc_id = &"pina"
 weight = 4.0
 
@@ -5985,7 +5985,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_naxge"]
 script = ExtResource("1_fgq4y")
 situation = &"tra_tempo_velato"
-text = "Cielo coperto, {chi}. Cambia il tempo."
+text = "Coperto, {chi}. Domani vendo tre ombrelli e zero gelati, segnatelo."
 npc_id = &"pina"
 weight = 4.0
 

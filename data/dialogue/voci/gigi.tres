@@ -4988,7 +4988,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ppgfv"]
 script = ExtResource("1_8mg1r")
 situation = &"sfida_colto_casa"
-text = "In casa di {padrone}, dici. E tu in casa di {padrone} cosa ci facevi? Il caffè?"
+text = "Da {padrone}? E cosa ci facevi lì, il cameriere? Che io lo so, il mestiere: non si entra senza grembiule."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -5793,7 +5793,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rngw6"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_voce"
-text = "Lo sai, {chi}? Dicono che {voce}."
+text = "{chi}, questa la sai? Non è una barzelletta, eh: dicono che {voce}. Eh eh. Però fa ridere lo stesso."
 npc_id = &"gigi"
 weight = 4.0
 

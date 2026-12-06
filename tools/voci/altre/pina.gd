@@ -173,7 +173,7 @@ static func lines() -> Dictionary:
 		"obiettivo_manca": ["Sto dietro a {obiettivo}. Ma prima mi serve questo: {oggetto}. Senza, non si comincia.", "Ho in testa {obiettivo}. Prima però devo procurarmi una cosa: {oggetto}."],
 		"scopo_vita": ["Se proprio vuole saperlo: {scopo}. Il resto è salamino.", "Cosa voglio? Glielo dico piano, che al banco le orecchie sono tante: {scopo}."],
 		"scopo_vita_no": ["Che domande. Tenere aperto il negozio e far tornare i conti. E poi? Cos'altro?", "Campare. Contare. Chiudere la sera. Mica serve uno scopo: serve la cassa."],
-		"promessa_no": ["Pazienza. Mi arrangio, come sempre.", "Va bene, va bene. Lo segno sotto 'cose che faccio da sola'. È una lista lunga."],
+		"promessa_no": ["Va bene, va bene. Faccio da sola. Una, due, tre volte da sola, come sempre.", "Va bene, va bene. Lo segno sotto 'cose che faccio da sola'. È una lista lunga."],
 		"promessa_si": ["Grazie. Ci conto, eh. E io conto bene.", "Ah, bene. Lo segno: promessa. Non mi deluda."],
 
 		# fine della conversazione
@@ -279,7 +279,7 @@ static func lines() -> Dictionary:
 		# morti e soccorso (LawRules, Mortality)
 		"morto_corre": ["Un morto! C'è un morto! Oddio, {morto}! Chiamate qualcuno, presto!"],
 		"morto_denuncia": ["{chi}! Corra, presto! {morto} è a terra e non respira più! Non respira!", "{chi}, bisogna fare qualcosa: {morto}... è a terra. Non si muove. Venga, la prego!"],
-		"morto_denuncia_colpevole": ["{chi}! Hanno ammazzato {morto}! È stato {colpevole}, l'ho visto con questi occhi!", "{chi}, corra! {morto} è morto, e la colpa è di {colpevole}. Ero lì, ho visto tutto!"],
+		"morto_denuncia_colpevole": ["{chi}! {morto}! Morto! È stato {colpevole}, l'ho visto dalla vetrina, uno, due, tre colpi!", "{chi}, corra! {morto} è morto, e la colpa è di {colpevole}. Ero lì, ho visto tutto!"],
 		"morto_saputo": ["Cosa? {morto}? Madonna santa. Vengo. E nessuno tocchi niente, eh.", "{morto}... non è possibile. Ieri è venuto a prendere il pane. Fatemi vedere."],
 		"morto_trovato": ["No... no. Non è possibile. Oddio, non è possibile.", "Madonna... Ma è... no. No, no, no."],
 		"soccorso_corre": ["Oddio! Arrivo, arrivo! Nino, corri a chiamare il dottore!", "Resista! Sto arrivando! Madonna, che spavento."],
@@ -304,7 +304,7 @@ static func lines() -> Dictionary:
 		"nome_ancora_altro": ["{tuo_nome}?! Ancora un altro? Ma quanti nomi ha? Mi finisce la pagina.", "Adesso è {tuo_nome}? Lei cambia nome come la Rosa cambia grembiule."],
 		"nome_cambiato": ["Ah. Quindi mi ha raccontato una balla. Cancello, riscrivo. Bello."],
 		"nome_confermato": ["Mh. Allora qualcuno al banco ha capito male. Succede, ma di rado.", "Sarà. Allora correggo. A matita, perché non si sa mai."],
-		"nome_confermato_no": ["Sì, sì. E io sono la regina d'Inghilterra.", "Certo. E il salamino me lo regalano."],
+		"nome_confermato_no": ["Sì, sì. E io faccio lo sconto il sabato. Dai, su.", "Certo. E il salamino me lo regalano."],
 		"nome_diverso_subito": ["{tuo_nome}? Strano. Al banco tutti dicono {sentito}. Uno dei due ha sbagliato, e non sono io."],
 		"nome_dubbio": ["Aspetti. A me ha detto {tuo_nome}, ma in giro dicono {sentito}. Allora, come si chiama? Lo scrivo una volta sola.", "Un momento: {tuo_nome} o {sentito}? Sul quaderno c'è posto per uno solo."],
 		"nome_gia_preso": ["{tuo_nome}? Qui {tuo_nome} è già un altro, e mi deve pure dei soldi. Il nome vero, su.", "{tuo_nome}? Ce l'ho già, un {tuo_nome}, sul quaderno. Me ne dica un altro, quello vero."],
@@ -350,7 +350,7 @@ static func lines() -> Dictionary:
 		"rissa_attacca": ["Ah sì? Adesso gliele do io! Con la scopa!", "Ah, così? Venga qua, che le faccio il conto!"],
 		"rissa_avverte": ["Ehi! Giù le mani, o chiamo l'appuntato! Lo chiamo davvero!"],
 		"rissa_difende": ["Lasci stare, vigliacco! Se la prenda con uno della sua taglia!"],
-		"rissa_fuga": ["Aiuto! Mi ammazza! Aiuto!"],
+		"rissa_fuga": ["Aiuto! Nino, chiudi la porta! Aiuto!"],
 		"rissa_ostile": ["Fuori dal mio negozio, delinquente! Fuori!", "Via di qui! E non torni neanche per pagare!"],
 
 		# risposte scritte (FreeTalk)
@@ -434,7 +434,7 @@ static func lines() -> Dictionary:
 		"tra_sfuriata_risposta": ["Ma senti questo! Ancora a gridare. Io conto fino a dieci."],
 		"tra_tempo_nebbia": ["Che nebbia, {chi}. Dalla vetrina non vedo la fontana.", "Con la nebbia così la gente resta in casa. Oggi vendo la metà.", "Con questa nebbia la corriera passa e non la vedi neanche. Lo dice sempre mio marito."],
 		"tra_tempo_sereno": ["Bella giornata, {chi}. Metto fuori le cassette.", "Che cielo! Si vede fino al fondovalle.", "Con un sole così stasera tutti all'osteria, e domattina tutti da me per il pane."],
-		"tra_tempo_velato": ["Cielo coperto, {chi}. Cambia il tempo.", "Che grigio. Mi viene voglia di fare l'inventario.", "Coperto, coperto. Domani o piove o nevica.", "Il cielo è del colore della farina vecchia. Non mi piace."],
+		"tra_tempo_velato": ["Coperto, {chi}. Domani vendo tre ombrelli e zero gelati, segnatelo.", "Che grigio. Mi viene voglia di fare l'inventario.", "Coperto, coperto. Domani o piove o nevica.", "Il cielo è del colore della farina vecchia. Non mi piace."],
 		"tra_voce": ["Lo sai, {chi}? Dicono che {voce}. L'ho sentito al banco.", "{chi}, tienitelo per te: {voce}. Lo sanno già in tre.", "Hai sentito? Pare che {voce}. Me l'ha detto una cliente."],
 		"tra_voce_crede": ["Ma va'? Questa non l'avevo ancora sentita. Io!"],
 		"tra_voce_dubbio": ["Mah. Chi te l'ha detto, la Rosa? Allora credici a metà."],

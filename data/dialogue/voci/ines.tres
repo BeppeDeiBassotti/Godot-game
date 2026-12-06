@@ -4062,7 +4062,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_o3xhf"]
 script = ExtResource("1_o34ne")
 situation = &"morto_denuncia_colpevole"
-text = "{chi}, presto! {morto} è morto, e {colpevole} l'ha fatto! Io c'ero!"
+text = "{chi}! Madonna santa, {morto}! È stato {colpevole}, l'ho visto io, le mani mi tremano ancora!"
 npc_id = &"ines"
 weight = 4.0
 
@@ -5023,7 +5023,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_adovn"]
 script = ExtResource("1_o34ne")
 situation = &"scuse_fredde"
-text = "Le scuse costano poco. Vediamo i fatti."
+text = "Le scuse, sì, va bene. Ma io mi ricordo, eh. Me lo segno come le ricette."
 npc_id = &"ines"
 weight = 4.0
 
@@ -5730,7 +5730,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_najhg"]
 script = ExtResource("1_o34ne")
 situation = &"tra_segreto"
-text = "Senti, quella faccenda... {voce}. Bisogna stare più attenti, {chi}."
+text = "{chi}, piano, che i muri hanno le orecchie: {voce}. Acqua in bocca, eh."
 npc_id = &"ines"
 weight = 4.0
 
@@ -5786,7 +5786,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_c7rfb"]
 script = ExtResource("1_o34ne")
 situation = &"tra_tempo_nebbia"
-text = "Che nebbia, {chi}. Non si vede neanche il campanile."
+text = "Che nebbione, {chi}. Ho steso i panni e adesso sono più bagnati di prima."
 npc_id = &"ines"
 weight = 4.0
 
@@ -5856,7 +5856,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cwuqt"]
 script = ExtResource("1_o34ne")
 situation = &"tra_voce"
-text = "Lo sai, {chi}? Dicono che {voce}."
+text = "{chi}, Madonna santa, l'hai saputa? Dicono che {voce}. Io non ci volevo credere."
 npc_id = &"ines"
 weight = 4.0
 

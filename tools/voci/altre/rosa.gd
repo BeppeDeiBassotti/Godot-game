@@ -131,7 +131,7 @@ static func lines() -> Dictionary:
 		"commercio_non_compra": ["E cosa me ne faccio, tesoro? Lo metto sul bancone come soprammobile?", "No, no. Quella roba non la vuole nessuno. Nessuno."],
 		"commercio_non_vende": ["Quello no. Quello non ha prezzo. Ed è l'unica cosa che non ce l'ha.", "Non si vende, tesoro. Neanche a peso d'oro. Be'... no, neanche."],
 		"commercio_offesa": ["{offerta}? Tesoro, con {offerta} ti do il tappo. Il prezzo è {prezzo}.", "{offerta}? Madonna santa, mi vuoi rovinare? {prezzo}, e ringrazia."],
-		"commercio_offre": ["Per {oggetto} ti do {prezzo}. Ed è già tanto, credimi.", "{oggetto}? Ti offro {prezzo}. Non un centesimo di più, che ho un'osteria da mandare avanti."],
+		"commercio_offre": ["{oggetto}? {prezzo}, tesoro. {prezzo}. E guarda che a un altro non lo davo.", "{oggetto}? Ti offro {prezzo}. Non un centesimo di più, che ho un'osteria da mandare avanti."],
 		"commercio_posto": ["E dove lo metti, tesoro? Sei pieno come un tacchino a Natale.", "Non ti sta più niente addosso. Svuota le tasche e poi torna."],
 		"commercio_prezzo": ["{oggetto}? Per te, {prezzo}. Prezzo da amici, non dirlo in giro.", "{oggetto}, tesoro, costa {prezzo}. E ti assicuro che li vale. Li vale!"],
 		"commercio_rifiuta": ["Con te? No, tesoro. Con te gli affari li fa qualcun altro.", "Non faccio affari con chi non mi piace. È una regola della casa."],
@@ -257,7 +257,7 @@ static func lines() -> Dictionary:
 		# morti e soccorso
 		"morto_corre": ["Gesù Maria! {morto}! È a terra! Aiuto, aiuto!"],
 		"morto_denuncia": ["{chi}! Corri, corri: {morto} è a terra e non respira! Madonna santa!", "{chi}, vieni subito! {morto}... non si muove più! Non respira!"],
-		"morto_denuncia_colpevole": ["{chi}! Hanno ammazzato {morto}! È stato {colpevole}, l'ho visto con questi occhi!", "{chi}, presto! {morto} è morto, e l'ha fatto {colpevole}! Io c'ero!"],
+		"morto_denuncia_colpevole": ["{chi}, Madonna santa! {morto}, morto stecchito! È stato {colpevole}, l'ho visto, l'ho visto io!", "{chi}, presto! {morto} è morto, e l'ha fatto {colpevole}! Io c'ero!"],
 		"morto_saputo": ["Cosa? {morto}? Madonna santa... Fatemi vedere. Fatemi vedere!", "No... {morto}? Ma se ieri era al banco! Arrivo, arrivo."],
 		"morto_trovato": ["No... no, Madonna santa. Non così.", "Gesù Maria... ma è morto. È morto davvero."],
 		"soccorso_corre": ["Madonna santa! Arrivo, arrivo! Tieni duro!", "Resisti, tesoro! Sto arrivando!"],

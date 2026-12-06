@@ -169,6 +169,8 @@ Una **casella** è quello che un abitante deve saper dire in un caso preciso (`s
 - L'elenco delle situazioni viene dal codice: **una situazione nuova nasce con la sua battuta di ripiego in una costante `LINES`**, ed è quello che la mette nella tabella. Chi può dire cosa (appuntato, sindaco, bambini) sta in `ONLY`, `ONLY_CHILDREN` e `NOT_FOR_CHILDREN` in testa alla prova.
 - Una frase scritta per una situazione che nessun codice chiede fa **fallire** la prova (refuso nella chiave). I buchi no: sono la misura.
 - `tools/ci/copertura_voci.sh` ha un `MINIMO`: chi aggiunge frasi lo alza, così la copertura non torna indietro.
+- **Le battute in più** di ogni abitante stanno in `tools/voci/altre/<abitante>.gd` (`static func lines() -> Dictionary`, stesse chiavi del file principale): `tools/build_voices.gd` le aggiunge al suo frasario. Sono a parte perché i file principali li toccano anche altri lavori. Dal 06/12 (passo P2) la copertura è al 90,7% e il `MINIMO` è 85. Una situazione nuova: si scrive la battuta di ripiego nel `LINES` del sistema e poi due frasi per abitante (quattro per quelle frequenti), lì o nel file principale.
+- `test_voices.gd` conosce le situazioni dalle stesse tabelle `LINES` (tra abitanti `{chi}` vale sempre); una tabella nuova va aggiunta anche lì.
 - Le dimensioni in più (un'opinione per ogni altro abitante, una frase per ogni luogo con `chiedi_posto_cosa@su=<luogo>`, un commento per grado di fatto con `commento_<grado>`) si misurano già; luoghi e fatti il codice li chiederà dal passo P3 della scheda.
 
 ## Scene scritte a mano
