@@ -206,6 +206,7 @@ func _save_house() -> Dictionary:
 
 func _load_house(d: Dictionary) -> void:
 	_w.house.load_dict(d)
+	_w.house_works.refresh_favours()
 
 
 ## I debiti (DebtBook): chi deve a chi, credito perso, precedenti. Un salvataggio di
