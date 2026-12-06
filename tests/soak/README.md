@@ -120,3 +120,9 @@ non verrebbero mai dette), per una scena scritta a mano con un errore (`SceneChe
 voce che manca. I buchi di copertura non fanno fallire: sono la misura di quanto resta da
 scrivere. La CI lo lancia con `tools/ci/copertura_voci.sh`, che ha il minimo sotto cui fallisce:
 chi aggiunge frasi lo alza. Se tocchi le voci, lancialo.
+
+## Scena in Ink nel gioco
+
+`scena_ink_in_gioco.gd` parla a Bill sulla scena vera con le condizioni della scena "Sei anni"
+(in Ink, `data/dialogue/ink/sei_anni.ink`), sceglie due righe, chiude e controlla registro,
+indizio e che la scena non riparta. La CI la lancia con `tools/ci/scena_ink.sh`.

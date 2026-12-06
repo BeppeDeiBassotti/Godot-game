@@ -172,6 +172,9 @@ func _talk_round(r: int, at_door: bool) -> void:
 		if not box.is_open():
 			_problem("%s: il dialogo non si apre (giro %d)" % [mind.npc_id, r])
 			continue
+		if box.get(&"scene_view") != null:
+			box.close()  # è partita una scena scritta: la prova a parte scena_ink_in_gioco.gd
+			continue
 		_converse(box, mind, r)
 		box.close()
 
