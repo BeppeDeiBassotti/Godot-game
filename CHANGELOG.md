@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Segreti (0.8)
+- **Gli indizi sono nel paese** (PR #208): 81 cose da trovare, ognuna al suo posto. Quelle in vista le noti arrivandoci vicino (la bara nel ripostiglio del dottore, i disegni sotto la tettoia di Bill, la canapaia di Tóni). Quelle chiuse in un cassetto, in un baule o in un armadio le trovi solo aprendo quel mobile: se è chiuso a chiave, serve la chiave o lo scasso. Ogni indizio trovato compare nel taccuino (J).
+
 ### Economia (0.11)
 - **Debiti e prestiti, primo passo** (PR #192): il paese adesso tiene il conto di chi deve cosa a chi. La Pina e la Rosa hanno il quaderno: a chi non ha i soldi per mangiare o per la spesa segnano quello che manca, ma solo se c'è confidenza, e fino a una cifra che dipende da quanto lo stimano, dal loro carattere e da come si è comportato in passato. Chiunque può prestare soldi a un amico, con più confidenza ancora. Un debito ha una scadenza: dopo, chi deve avere lo ricorda ad alta voce quando incontra l'altro ("Bill, quei 23 €: quando me li dai?"), poi perde la pazienza, non gli fa più credito, lo stima di meno e lo racconta in giro; chi lo sente si fida meno anche lui. Chi è onesto salda appena può, il furbo solo quando glielo ricordano, Bill mai. Chi salda si riprende il credito, ma un po' più stretto. Se uno muore il suo conto si chiude; quello che doveva avere passa al marito o alla moglie. All'inizio ci sono già dei conti aperti (Bill con la Rosa e con Don Livio, Gigi con Ottavio, la Rosa con la Pina). Si salva, e in F3 c'è la riga "Debiti". **Per ora lo fanno gli abitanti tra loro**: le righe del dialogo per te ("Segna sul conto", "Mi presti…", saldare) arrivano con la prossima PR, e compariranno solo quando sei abbastanza in confidenza.
 ### Case e stanze (0.10)

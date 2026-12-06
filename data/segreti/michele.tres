@@ -13,7 +13,7 @@ ref = &"latta_sotto_il_ponte"
 place = &"piazzetta"
 strength = 60.0
 proof = true
-note = "Sotto il ponte una latta piena di cose luccicanti: occhiali, un ditale, una chiave."
+note = "Sotto il vecchio carretto della piazza una latta piena di cose luccicanti: occhiali, un ditale, una chiave."
 
 [sub_resource type="Resource" id="Resource_eul5g"]
 script = ExtResource("3_h0b8h")
