@@ -13,7 +13,9 @@ const SHAME := &"vergogna"
 const STOPS := &"smette"
 const BREAKUP := &"rompe_coppia"
 const JUSTICE := &"giustizia"
-const DONE: Array[StringName] = [RELIEF, SHAME, STOPS, BREAKUP, JUSTICE]
+const JEALOUSY := &"gelosia"
+const DENIES := &"nega_per_sempre"
+const DONE: Array[StringName] = [RELIEF, SHAME, STOPS, BREAKUP, JUSTICE, JEALOUSY, DENIES]
 
 ## Voce di SecretBook.fired: il padrone ha saputo della promessa rotta.
 const BETRAYED := &"tradito"
@@ -32,6 +34,10 @@ const SUSPEND_AT := 0.3
 ## Umore: il peso che se ne va, e la vergogna.
 const RELIEF_MOOD := 10.0
 const SHAME_MOOD := -12.0
+## La gelosia del marito o della moglie: stima, fiducia, umore.
+const JEALOUS_AFFECTION := -20.0
+const JEALOUS_TRUST := -30.0
+const JEALOUS_MOOD := -10.0
 ## Giorni chiuso in casa.
 const SHAME_DAYS := 3
 ## Chiave in NpcMind.covert (si salva con le attività nascoste).
@@ -120,6 +126,8 @@ static func check(book: SecretBook, secret: Secret, minds: Dictionary, exposure:
 						m.covert[String(secret.id)] = {"scares": 0, "wary_until": FOREVER}
 			BREAKUP:
 				_break_up(owner, minds, now)
+			JEALOUSY:
+				_jealous(owner, minds, now)
 	return fired
 
 
@@ -159,6 +167,23 @@ static func _break_up(owner: NpcMind, minds: Dictionary, now: float) -> void:
 		return
 	Bonds.left(owner, partner_id, now)
 	Bonds.left(partner, owner.npc_id, now)
+
+
+## Il marito o la moglie lo viene a sapere e gliela fa pagare: muso lungo, fiducia giù,
+## secondo quanto è geloso di carattere (CharacterTraits.jealousy). Resta insieme.
+static func _jealous(owner: NpcMind, minds: Dictionary, now: float) -> void:
+	var partner: NpcMind = minds.get(Bonds.partner_of(owner))
+	if partner == null or partner.is_dead():
+		return
+	var f := maxf(CharacterTraits.jealousy(partner.personality), 0.5)
+	partner.relationship_with(owner.npc_id).adjust_lasting(JEALOUS_AFFECTION * f, JEALOUS_TRUST * f)
+	partner.agent.add_mood(JEALOUS_MOOD * f)
+	ReactionRules.react(partner, Reaction.Kind.ANGER, owner.npc_id, now)
+
+
+## Ormai lo sanno tutti, e lui continua a dire che non è vero: non lo ammetterà mai.
+static func denies_forever(book: SecretBook, secret: Secret) -> bool:
+	return book.has_fired(secret.id, DENIES)
 
 
 ## Per F3.

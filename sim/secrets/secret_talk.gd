@@ -182,6 +182,8 @@ static func price(secret: Secret) -> int:
 
 ## Probabilità (0..1) che ammetta: quanto ne sa il giocatore, l'intesa, e quanto rischia.
 static func confront_chance(s: DialogueSession, secret: Secret) -> float:
+	if SecretAftermath.denies_forever(s.secret_book, secret):
+		return 0.0  # la sua versione contro quella del paese
 	var lvl := level(s, secret)
 	var c: float = CONFRONT_BASE.get(lvl, 0.0)
 	c += s.rapport() / 250.0 - secret.stake / 400.0
@@ -200,6 +202,9 @@ static func blackmail_chance(s: DialogueSession, secret: Secret, ctx: WorldConte
 ## I motivi a parole, per la colonna a destra.
 static func factors(s: DialogueSession, secret: Secret, act: StringName) -> PackedStringArray:
 	var why := PackedStringArray()
+	if act == CONFRONT and SecretAftermath.denies_forever(s.secret_book, secret):
+		why.append("Lo sanno tutti, e lui nega lo stesso")
+		return why
 	if act == DENOUNCE:
 		why.append("Hai una prova" if level(s, secret) >= SecretRules.Level.PROOF else "Sono solo parole: conta quanto si fida")
 		return why
@@ -222,7 +227,7 @@ static func confront(s: DialogueSession, secret: Secret, ctx: WorldContext, rng:
 		s.over = true
 		return _say(s, &"segreto_nega_basta", ctx, rng)
 	s.pressed.append(_tried(secret))
-	if Persuasion.passes(confront_chance(s, secret), s.mind.npc_id, Persuasion.Kind.CONVINCE, ctx):
+	if not SecretAftermath.denies_forever(s.secret_book, secret) and Persuasion.passes(confront_chance(s, secret), s.mind.npc_id, Persuasion.Kind.CONVINCE, ctx):
 		s.knowledge.find_clue(Clue.confessed_id(secret.id), ctx.total_hours(), SecretRules.HOW_TOLD)
 		rel.add_suspicion(CONFRONT_SUSPICION)
 		ReactionRules.react(s.mind, Reaction.Kind.ALARM, AgentState.PLAYER_ID, ctx.total_hours())

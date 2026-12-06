@@ -187,7 +187,7 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.CONVINCE, PressTalk.calm_chance(s, ctx), _calm_factors(s, ctx))
 			DialogueOption.Kind.SECRET_LEVER:
 				if o.secret != null and o.act == SecretTalk.CONFRONT:
-					_mark(o, Kind.CONVINCE, SecretTalk.confront_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act))
+					_mark(o, Kind.CONVINCE, SecretTalk.confront_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act), SecretAftermath.denies_forever(s.secret_book, o.secret))
 				elif o.secret != null and o.act == SecretTalk.BLACKMAIL:
 					_mark(o, Kind.INTIMIDATE, SecretTalk.blackmail_chance(s, o.secret, ctx), SecretTalk.factors(s, o.secret, o.act))
 				elif o.secret != null and o.act == SecretTalk.DENOUNCE:

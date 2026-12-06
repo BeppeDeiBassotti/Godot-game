@@ -103,3 +103,24 @@ func test_the_worried_owner_suspends_the_hidden_activity() -> void:
 	assert_true(CovertRules.is_wary(berto, &"forno", 6), "ricattato: per ora lascia perdere")
 	assert_false(CovertRules.is_wary(berto, &"forno", 7), "ma solo finché dura il pensiero")
 	assert_true(berto.agent.mood_bonus < mood, "e l'umore ne risente")
+
+
+func test_the_spouse_takes_it_badly_but_stays() -> void:
+	var book := SecretBook.new()
+	var s := _secret([SecretAftermath.JEALOUSY])
+	var berto := _mind(&"berto")
+	var lina := _mind(&"lina")
+	berto.relationship_with(&"lina").add_tag(Bonds.TAG_COUPLE)
+	lina.relationship_with(&"berto").add_tag(Bonds.TAG_COUPLE)
+	var before := lina.trust_for(&"berto")
+	SecretAftermath.check(book, s, {&"berto": berto, &"lina": lina}, 80.0, 10.0, 2)
+	assert_true(lina.trust_for(&"berto") < before - 10.0, "la fiducia crolla")
+	assert_eq(Bonds.partner_of(lina), &"berto", "ma restano insieme")
+
+
+func test_who_denies_forever_never_admits() -> void:
+	var book := SecretBook.new()
+	var s := _secret([SecretAftermath.DENIES])
+	assert_false(SecretAftermath.denies_forever(book, s))
+	SecretAftermath.check(book, s, {&"berto": _mind(&"berto")}, 80.0, 10.0, 2)
+	assert_true(SecretAftermath.denies_forever(book, s))
