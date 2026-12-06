@@ -65,7 +65,7 @@ static func swear(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenera
 		return _say(s, &"parolaccia_offeso", ctx, rng)
 	if taste >= AMUSED_FROM and mind.regard_for(AgentState.PLAYER_ID) > MindMemory.GRUDGE:
 		if not again:
-			PlayerTalk.gain_affection(mind, SWEAR_LIKED, now)
+			PlayerTalk.gain_affection(mind, SWEAR_LIKED, now, &"risata")
 			ReactionRules.react(mind, Reaction.Kind.LIKE, AgentState.PLAYER_ID, now)
 		return _say(s, &"parolaccia_ride", ctx, rng)
 	return _say(s, &"parolaccia_niente", ctx, rng)

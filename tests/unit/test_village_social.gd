@@ -195,7 +195,8 @@ func test_three_weeks_of_events_stir_the_village_without_breaking_it() -> void:
 	var r := _run(21)
 	var minds: Dictionary = r["minds"]
 	var events: Array = r["events"]
-	assert_true(events.size() >= 4 and events.size() <= 10, "un evento ogni due o tre giorni: %s" % [events])
+	# con lo zombie che scende di notte (fino a uno ogni quattro giorni) si arriva a 11-12 in tre settimane
+	assert_true(events.size() >= 4 and events.size() <= 12, "un evento ogni due o tre giorni: %s" % [events])
 	assert_true(events.any(func(e: Dictionary) -> bool: return e["id"] == "ginevra_sparisce"), "anche Ginevra: %s" % [events])
 	assert_true(float(r["tension"]) < DirectorLogic.HIGH_TENSION, "alla fine il paese non è teso: %.1f (%s)" % [r["tension"], r["why"]])
 	var end := _mean_regard(minds)

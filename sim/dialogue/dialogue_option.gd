@@ -49,6 +49,11 @@ enum Kind {
 	ACTIVITY,       ## chiede di quello che sta facendo adesso: azione `act` (ActivityTalk)
 	EXPLAIN,        ## l'NPC gli chiede conto di un torto: risponde `move` (ExplainTalk)
 	PERMIT,         ## dal sindaco, in municipio: "Il patentino per i funghi" (PermitTalk, scheda 17)
+	OPEN_INTERESTS, ## apre "Parliamo di…" (InterestTalk)
+	INTEREST,       ## tira fuori il tema `act` (Interests)
+	OPEN_GIFT,      ## apre "Regala…" (GiftTalk)
+	GIFT,           ## regala l'oggetto `item`
+	COUNTER_CHAT,   ## al banco: "Due chiacchiere…", ma sta lavorando (CounterTalk)
 	CURIOUS,        ## risponde `answer` a una domanda dell'abitante sulla sua vita (CuriousTalk)
 	THRESHOLD,      ## fermato sulle scale verso la parte privata: cosa risponde (ThresholdTalk)
 }
@@ -103,7 +108,8 @@ func npc_answers() -> bool:
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
 		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.TRADE,
-		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT, Kind.CURIOUS, Kind.THRESHOLD]
+		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT,
+		Kind.INTEREST, Kind.GIFT, Kind.COUNTER_CHAT, Kind.CURIOUS, Kind.THRESHOLD]
 
 
 ## La chiave con cui la conversazione ricorda di averla già chiesta ("" = non si segna:
@@ -126,4 +132,6 @@ func ask_key() -> String:
 			return "attivita:%s" % act
 		Kind.LIFE_GOAL:
 			return "scopo"
+		Kind.INTEREST:
+			return "tema:%s" % act
 	return ""

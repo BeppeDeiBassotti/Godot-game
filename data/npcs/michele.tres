@@ -418,8 +418,8 @@ values = {
 &"famiglia": 55.0,
 &"verita": 70.0
 }
-likes = Array[StringName]([&"bosco", &"leggere"])
-dislikes = Array[StringName]([&"piazzetta", &"messa"])
+likes = Array[StringName]([&"bosco", &"leggere", &"scacchi", &"libri"])
+dislikes = Array[StringName]([&"piazzetta", &"messa", &"tombola"])
 
 [sub_resource type="Resource" id="Resource_orsyn"]
 script = ExtResource("10_0kxup")

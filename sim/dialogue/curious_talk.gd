@@ -431,7 +431,7 @@ static func reply(s: DialogueSession, a: String, ctx: WorldContext, rng: RandomN
 	if heard == a:
 		return _say_line(s, &"curioso_sentito_si", ctx, rng)
 	if ans.has("reply"):
-		return _say(s, StringName("risposta_%s_%s" % [q, a]), ctx, rng, String(ans["reply"]), {})
+		return _say(s, StringName("risposta_%s" % ("%s_%s" % [q, a])), ctx, rng, String(ans["reply"]), {})
 	return _say_line(s, &"curioso_ok", ctx, rng)
 
 
