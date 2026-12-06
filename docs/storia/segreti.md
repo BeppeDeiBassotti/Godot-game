@@ -2,7 +2,7 @@
 
 > **Stato: APPROVATA dall'utente il 05/12/2026**, con due modifiche: Don Livio può innamorarsi (L3) e Ottavio diventa il portalettere, l'unico pastore è Tóni (O2). Questo file è la fonte unica della storia: la scheda 18 (meccanica di segreti e leve) e i dati della 0.8 partono da qui. Cambiare un segreto = cambiare prima questo file.
 
-> **06/12/2026: la miniera cambia.** L'utente ha deciso: **niente cristalli di contrabbando, solo produzione di metanfetamina**, con un grande laboratorio dentro la miniera (stile *Breaking Bad*). La sezione 1, i segreti E1, L1, A1 e i rimandi in Don Livio, Aldo, Ottavio, Rosa, la Pina, Michele, Giulia, Tóni, Bill e l'appuntato sono **riscritti come proposta, in attesa dell'approvazione dell'utente**. I dati non si toccano prima del suo sì. Tutto il resto del file resta approvato.
+> **06/12/2026: la miniera cambia.** L'utente ha deciso: **niente cristalli di contrabbando, solo produzione di metanfetamina**, con un grande laboratorio dentro la miniera (stile *Breaking Bad*). La sezione 1, i segreti E1, L1, A1 e i rimandi in Don Livio, Aldo, Ottavio, Rosa, la Pina, Michele, Giulia, Tóni, Bill e l'appuntato sono riscritti e **approvati dall'utente il 06/12/2026**.
 
 Regole decise dall'utente il 05/12/2026 (`docs/PIANO_1_0.md`):
 
@@ -23,7 +23,7 @@ Come leggere ogni segreto:
 
 ## 1. La miniera di Santa Barbara
 
-> **Proposta del 06/12/2026, da approvare.** Al posto dei cristalli c'è un **laboratorio di metanfetamina** dentro la miniera. Ci sono dentro sempre e solo **Ernesto, Don Livio e il sindaco Aldo**. Il laboratorio come posto da visitare si costruisce più avanti, con la mappa definitiva e il trekking (`docs/PIANO_1_0.md`); qui c'è la storia che i dati e le scene useranno da subito.
+> **Approvata dall'utente il 06/12/2026.** Al posto dei cristalli c'è un **laboratorio di metanfetamina** dentro la miniera. Ci sono dentro sempre e solo **Ernesto, Don Livio e il sindaco Aldo**. Il laboratorio come posto da visitare si costruisce più avanti, con la mappa definitiva e il trekking (`docs/PIANO_1_0.md`); qui c'è la storia che i dati e le scene useranno da subito.
 
 ### Cosa è successo
 
@@ -420,7 +420,7 @@ Verbi nuovi richiesti alla scheda 18: `distills`, `bigamy`, `swindles`, `imperso
 1. **Scheda 18** (Fable): meccanica di segreti e leve, cioè indizi, esposizione, ricatto, denuncia, percentuale di riuscita, voci che si deformano.
 2. **Dati della 0.8** (Opus + Fable): i segreti in `tools/build_npcs.gd` al posto delle bozze, gli argomenti in `data/dialogue/argomenti/`, gli oggetti-indizio nel mondo, la miniera di notte con il cunicolo.
 3. La vecchia bozza dell'incidente del 1974 sparisce da argomenti e taccuino.
-4. **Miniera nuova nei dati.** La PR #208 ha già cambiato il segreto `miniera` (verbo `cooks_drugs`, indizi `quaderno_delle_consegne`, `banconote_nella_busta`, `cristallo_azzurro`, `puzza_di_chimica`, azioni `cuocere_miniera` e `pesare_bustine`). **Dopo il sì** restano: le battute di `tools/argomenti/` (Ernesto, Don Livio, Aldo, Rosa, la Pina, Giulia), `sim/dialogue/notebook_titles.gd` e `ask_about.gd`, la storia del giocatore e `scelte_base`, gli oggetti-cristallo in `tools/modelli/genera_oggetti.py`, il testo del disegno di Michele e del quaderno del nonno, e le cose nuove di questa proposta: Ernesto che vende a Bill (verbo `deals`), Bill come strada verso Ernesto, l'appuntato che cerca il cuoco, Ottavio e gli scatoloni, la foto di Giulia, la leva "dirlo ad Aldo".
+4. **Miniera nuova nei dati.** La PR #208 ha già cambiato il segreto `miniera` (verbo `cooks_drugs`, indizi `quaderno_delle_consegne`, `banconote_nella_busta`, `cristallo_azzurro`, `puzza_di_chimica`, azioni `cuocere_miniera` e `pesare_bustine`). Restano da fare (thread "Riscrivere la storia della miniera"): le battute di `tools/argomenti/` (Ernesto, Don Livio, Aldo, Rosa, la Pina, Giulia), `sim/dialogue/notebook_titles.gd` e `ask_about.gd`, la storia del giocatore e `scelte_base`, gli oggetti-cristallo in `tools/modelli/genera_oggetti.py`, il testo del disegno di Michele e del quaderno del nonno, e le cose nuove di questa proposta: Ernesto che vende a Bill (verbo `deals`), Bill come strada verso Ernesto, l'appuntato che cerca il cuoco, Ottavio e gli scatoloni, la foto di Giulia, la leva "dirlo ad Aldo".
 
 ## 7. Decisioni dell'utente
 
@@ -428,4 +428,4 @@ Verbi nuovi richiesti alla scheda 18: `distills`, `bigamy`, `swindles`, `imperso
 - Ottavio diventa il portalettere; l'unico vero pastore è Tóni (O2 riscritto).
 - I segreti scuri vanno bene così (T3, Gi3, I2, R2, O3).
 - Le due svolte vanno bene: Bill figlio del sindaco (B1), Don Livio gemello (L2).
-- **06/12/2026**: niente cristalli di contrabbando, nella miniera c'è un grande laboratorio di metanfetamina (stile *Breaking Bad*), da costruire come posto più avanti. Ernesto ci va sempre da solo e riporta giù il pacco. La proposta della sezione 1 aspetta il sì dell'utente.
+- **06/12/2026**: niente cristalli di contrabbando, nella miniera c'è un grande laboratorio di metanfetamina (stile *Breaking Bad*), da costruire come posto più avanti. Ernesto ci va sempre da solo e riporta giù il pacco. La sezione 1 riscritta (Lino professore di chimica, Ernesto che vende a Bill, l'appuntato che cerca il cuoco) è approvata ("ok tutto", 06/12 sera).
