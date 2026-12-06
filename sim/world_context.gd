@@ -46,6 +46,9 @@ var on_duty: Dictionary = {}
 ## decide con la sua testa (Livelihood, DebtRules). Null / vuoto nei test che non ne
 ## hanno bisogno: allora nessuno segna niente.
 var debts: DebtBook
+## I patti sui segreti con il giocatore (SecretTalk: silenzio promesso, ricatto in corso).
+## Null nei test che non ne hanno bisogno: allora i patti durano una conversazione.
+var secrets: SecretBook
 var minds: Dictionary = {}
 ## Le ordinanze del sindaco e il registro dei patentini (scheda 17): il sindaco ci scrive
 ## chi ha fatto il patentino (PermitTalk). Null nei test che non ne hanno bisogno.
