@@ -290,3 +290,33 @@ func test_typed_buy_and_offer() -> void:
 	assert_true(s.say_text("ti do %d euro" % s.deal.price, ctx, rng))
 	assert_true(player.inventory.has(item), "affare fatto scrivendo: " + s.npc_line)
 	assert_false(s.can_type(), "affare chiuso, il campo sparisce")
+
+
+# --- Al banco (CounterTalk) -----------------------------------------------------------------
+
+func test_at_the_counter_no_haggling_and_anything_else() -> void:
+	var m := _mind("pina")
+	_give(m.agent, &"zucca", &"pina")
+	_give(m.agent, &"mela", &"pina")
+	Money.pay(null, player, 30)
+	var s := _start(m)
+	s.at_counter = true  # al lavoro nella sua bottega
+	var kinds := s.options().map(func(o: DialogueOption) -> DialogueOption.Kind: return o.kind)
+	assert_true(kinds.has(DialogueOption.Kind.COUNTER_CHAT), "al banco 'Due chiacchiere…' risponde che lavora")
+	assert_false(kinds.has(DialogueOption.Kind.OPEN_CHAT))
+	var chat: DialogueOption = s.options().filter(func(o: DialogueOption) -> bool: return o.kind == DialogueOption.Kind.COUNTER_CHAT)[0]
+	s.choose_option(chat, ctx, rng)
+	assert_true(s.npc_line.contains("lavorando"), s.npc_line)
+	s.choose_option(_trade_rows(s, TradeTalk.OPEN_BUY)[0], ctx, rng)
+	s.choose_option(_trade_rows(s, TradeTalk.PICK)[0], ctx, rng)
+	assert_true(_trade_rows(s, TradeTalk.OFFER).is_empty(), "al banco non si tratta")
+	var c := Claim.new()
+	c.act = PhraseActs.OFFER
+	c.text = "mi fai uno sconto?"
+	c.amount = -1
+	var price := s.deal.price
+	TradeTalk.say_text(s, c, ctx, rng)
+	assert_eq(s.deal.price, price, "il prezzo resta quello")
+	s.choose_option(_trade_rows(s, TradeTalk.ACCEPT)[0], ctx, rng)
+	assert_eq(s.trade_view, Deal.Side.BUY, "dopo l'affare ripropone la merce")
+	assert_false(_trade_rows(s, TradeTalk.PICK).is_empty())

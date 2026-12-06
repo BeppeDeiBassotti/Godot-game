@@ -187,4 +187,22 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["Ciao {tuo_nome}!"],
 		"passa_amico_nome": ["{tuo_nome}! Passa da me, ho un libro."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"chiara", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_libri": ["I libri! Oh, finalmente! «Nel mezzo del cammin di nostra vita»... e poi non mi ricordo più, ma è bellissimo lo stesso.", "Si dice «dei libri», non «di libri», ma va bene, va bene! Parliamone!"],
+	"interesse_ama_dama": ["La dama! La insegno ai bambini il venerdì: Nino perde e piange, Michele vince e non dice niente.", "Allora, la regola è: si mangia sempre, obbligatorio. Come i grilli."],
+	"interesse_ama_funghi": ["I funghi! Ho un libro con tutte le figure. Li riconosco tutti. Sulla carta.", "Ecco, il porcino ha i tubuli, non le lamelle. Lo ripeto ai bambini ogni anno."],
+	"interesse_tiepido": ["{tema}? Oh. Interessante. Più o meno.", "Allora, {tema}... non è proprio il mio campo, ma imparo volentieri."],
+	"interesse_odia": ["Il vino? No, grazie: mi gira la testa solo a sentirne l'odore.", "Ecco, preferirei parlare d'altro, se non ti dispiace."],
+	"regalo_adora": ["Oh! {oggetto}! Ma che pensiero meraviglioso! Grazie, grazie davvero!", "Per me? Ma tu sei... sei proprio... non trovo le parole, e sono una maestra!"],
+	"regalo_grazie": ["Oh, grazie! {oggetto} mi serve proprio."],
+	"regalo_no": ["Oh, no, grazie: {oggetto} non posso prenderlo. Davvero."],
+	"fretta_ancora": ["Ancora? Te l'ho detto: {motivo}. Faccio tardi!"],
+	"fretta_basta": ["Adesso basta, scusami, ma devo andare! I bambini mi aspettano, e non si fa aspettare chi impara!"],
+}

@@ -744,8 +744,8 @@ values = {
 &"lavoro": 75.0,
 &"verita": 35.0
 }
-likes = Array[StringName]([&"intagliare", &"bosco", &"zappare"])
-dislikes = Array[StringName]([&"miniera", &"fotografare"])
+likes = Array[StringName]([&"intagliare", &"bosco", &"zappare", &"carte", &"funghi", &"vecchi_tempi"])
+dislikes = Array[StringName]([&"miniera", &"fotografare", &"libri"])
 
 [sub_resource type="Resource" id="Resource_msqgs"]
 script = ExtResource("11_mf3sp")

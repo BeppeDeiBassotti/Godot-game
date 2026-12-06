@@ -25,8 +25,11 @@ const TRAIT_TASTE := {
 	BLUNT: {&"burbero": 0.25, &"idealista": 0.15, &"taciturno": 0.1, &"ansioso": -0.2, &"gentile": -0.1, &"orgoglioso": -0.15},
 }
 const BASE := {JOKE: 0.5, KIND: 0.7, BLUNT: 0.45}
-## Affetto guadagnato se va bene (con il solito limite di PlayerTalk.gain_affection).
-const GAIN := 2.0
+## Affetto guadagnato se va bene (con l'attesa del tono e il tetto del giorno: Warmth).
+## Un complimento o una battuta riusciti diventano anche un ricordo bello (Warmth.KIND_MEMORIES).
+const GAIN := 3.0
+## Il ricordo bello di ogni tono riuscito (il parlare chiaro dà fiducia, non un ricordo).
+const MEMORY := {KIND: &"complimented", JOKE: &"amused"}
 ## Affetto perso sul momento se va male.
 const LOSS := -2.0
 const FLATTERY_SUSPICION := 3.0
@@ -83,10 +86,13 @@ static func use(s: DialogueSession, tone: StringName, ctx: WorldContext, rng: Ra
 	var rel := mind.relationship_with(AgentState.PLAYER_ID)
 	var well := rng.randf() < taste(mind, tone)
 	if well:
-		PlayerTalk.gain_affection(mind, GAIN, ctx.total_hours())
+		PlayerTalk.gain_affection(mind, GAIN, ctx.total_hours(), StringName("tono_" + String(tone)))
+		if MEMORY.has(tone):
+			Warmth.remember_kindness(s, MEMORY[tone], ctx.total_hours())
 		if tone == BLUNT:
 			rel.adjust_lasting(0.0, BLUNT_TRUST)
 	else:
+		s.soured = true
 		rel.adjust(LOSS, 0.0)
 		if tone == KIND:
 			rel.add_suspicion(FLATTERY_SUSPICION)

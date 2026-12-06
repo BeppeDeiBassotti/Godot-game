@@ -118,7 +118,8 @@ Quando un lavoro finisce `WorldState` emette `house_job_done(job_id)`: è l'agga
 | C1 | Regole, dati, stato salvato, aiuto come favore, F3, test (questa PR) | fatto (06/12/2026) |
 | C2 | I 14 materiali come oggetti (`genera_oggetti.py`) con i prezzi | fatto (06/12/2026) |
 | C2b | Dove si trovano nel mondo: scaffali del negozio della Pina, cortile di Ernesto, cascina, banco del fabbro, piode attorno alla casa (`genera_paese.py`) | chi tiene `genera_paese.py` nella 0.10 |
-| C3 | Il cantiere nel gioco: un punto per ogni parte della casa (E: guarda, posa i materiali, lavora con l'animazione e il tempo che passa); "Mi darebbe una mano?" nel dialogo (`RenovationTalk`, con la percentuale), aiuto pagato, battute per abitante; pagina **Casa** nel taccuino | dopo S6 dei segreti (dialoghi e mobili sono contesi fino a lì) |
+| C3 | **Fatto (06/12)**: il cantiere nel gioco (cavalletto in casa, E apre la finestra dei lavori: posa i materiali, lavora un'ora col tempo che passa); "Mi darebbe una mano?" tra le chiacchiere come favore, con la percentuale; pagina **Casa** nel taccuino. Senza toccare i file dei dialoghi | fatto |
+| C3b | Un punto per ogni parte della casa al posto del cavalletto unico, l'animazione del lavoro, aiuto pagato, battute per abitante sull'aiuto | dopo S6 dei segreti e con le piante nuove (0.10) |
 | C4 | Gli effetti sui bisogni (sonno, acqua, freddo, pioggia), stufa accendibile; il modello della casa che cambia a ogni lavoro (varianti di tetto, scuri, vetri in `genera_case.py`) | con la 0.10 (case e stanze): stesso generatore |
 | C5 | Il paese che ne parla: un lavoro finito è un fatto (`RumorBus.report()`), chi ha aiutato lo racconta, il regista conta la casa nel polso (coesione) | dopo C3 |
 | poi | Lavori in più (cantina, orto, porta, imbiancare), mobili da costruire, aiutare gli altri con le loro case | dopo la 1.0, se piace |
