@@ -10,6 +10,14 @@ extends RefCounted
 ## - work(): il giocatore lavora per un po' (con gli attrezzi addosso).
 ## - ask_help(): un abitante ha detto di sì: gli nasce l'obiettivo di venire.
 ## - on_goal(): l'obiettivo d'aiuto è riuscito, le sue ore entrano nel lavoro.
+## - work_slice(): come work(), ma il tempo passa davvero (il cantiere, con E).
+## - refresh_favours(): tiene tra i favori di ogni abitante (NpcMind.favours) le righe
+##   "Mi darebbe una mano…?" dei lavori per cui adesso un aiuto serve: così la domanda
+##   compare tra le chiacchiere come ogni altro favore (GoalTalk), con la sua
+##   percentuale, senza una riga di dialogo scritta apposta.
+
+## Quanti lavori al massimo si propongono insieme nel dialogo: i più urgenti.
+const MAX_ASKED := 2
 
 var _w: Node  # WorldState
 ## I favori d'aiuto, uno per lavoro: modelli condivisi da tutte le menti.
@@ -28,6 +36,7 @@ func teach(mind: NpcMind) -> void:
 			_favours.append(RenovationHelp.favour(job))
 	for def in _favours:
 		mind.goals.learn(def)
+	_refresh_mind(mind)
 
 
 ## Il giocatore posa al cantiere di `job_id` quello che ha addosso di utile.
@@ -37,7 +46,10 @@ func deliver(job_id: StringName) -> Dictionary:
 	var player: AgentState = _w.agents.get(AgentState.PLAYER_ID)
 	if job == null or player == null:
 		return {}
-	return RenovationRules.deliver(job, _w.house, player.inventory, AgentState.PLAYER_ID, GameClock.time.total_hours)
+	var moved := RenovationRules.deliver(job, _w.house, player.inventory, AgentState.PLAYER_ID, GameClock.time.total_hours)
+	if not moved.is_empty():
+		refresh_favours()
+	return moved
 
 
 ## Il giocatore lavora a `job_id` per `hours` ore di gioco. Restituisce le ore andate
@@ -50,7 +62,48 @@ func work(job_id: StringName, hours: float) -> float:
 	var was_done: bool = _w.house.is_done(job.id)
 	var used := RenovationRules.work(job, _w.house, player.inventory, hours, GameClock.time.total_hours)
 	_announce(job, was_done)
+	refresh_favours()
 	return used
+
+
+## Il giocatore lavora a `job_id` per un pezzo (RenovationView.WORK_SLICE) e quel tempo
+## passa davvero: il paese vive l'ora fuori scena (WorldSkip) e fame, sete e sonno
+## calano come quando si aspetta. Restituisce le ore lavorate.
+func work_slice(job_id: StringName) -> float:
+	var used := work(job_id, RenovationView.WORK_SLICE)
+	if used > 0.0:
+		_w.skipping.skip_to(GameClock.time.total_hours + used)
+	return used
+
+
+## Rimette in pari i favori d'aiuto di tutti gli abitanti con lo stato dei lavori.
+## Va chiamata quando lo stato cambia (lo fanno le funzioni qui sopra) e dopo un caricamento.
+func refresh_favours() -> void:
+	for mind: NpcMind in _w.minds.values():
+		_refresh_mind(mind)
+
+
+## I nomi da mostrare degli oggetti dei lavori (materiali e attrezzi): item_id -> nome.
+func item_names() -> Dictionary:
+	var out := {}
+	for job in (_w.house_jobs as RenovationCatalog).ordered():
+		for id: StringName in job.material_ids() + job.tools:
+			if not out.has(id):
+				var path := "%s%s.tres" % [ItemDefinition.ITEMS_DIR, id]
+				var def := load(path) as ItemDefinition if ResourceLoader.exists(path) else null
+				if def != null and def.display_name != "":
+					out[id] = def.display_name
+	return out
+
+
+## I nomi degli abitanti che il giocatore conosce (gli altri non si nominano): npc_id -> nome.
+func people_names() -> Dictionary:
+	var out := {}
+	var knowledge: PlayerKnowledge = _w.player_knowledge
+	for mind: NpcMind in _w.minds.values():
+		if knowledge != null and knowledge.knows_person(mind.npc_id):
+			out[mind.npc_id] = mind.first_name()
+	return out
 
 
 ## `mind` ha detto di sì a dare una mano per `job_id`: gli nasce l'obiettivo (un
@@ -78,6 +131,22 @@ func on_goal(mind: NpcMind, event: GoalBook.Event, goal: Goal) -> void:
 		var was_done: bool = _w.house.is_done(job.id)
 		RenovationHelp.credit(job, _w.house, mind.npc_id, GameClock.time.total_hours)
 		_announce(job, was_done)
+		refresh_favours()
+
+
+func _refresh_mind(mind: NpcMind) -> void:
+	mind.favours = mind.favours.filter(func(d: GoalDefinition) -> bool:
+		return d != null and RenovationHelp.job_of(d.id) == &"")
+	for job in RenovationHelp.offered(_w.house_jobs, _w.house, mind.npc_id, mind.age, MAX_ASKED):
+		mind.favours.append(_favour_of(job))
+
+
+func _favour_of(job: RenovationJob) -> GoalDefinition:
+	var id := RenovationHelp.goal_id(job)
+	for def in _favours:
+		if def.id == id:
+			return def
+	return null
 
 
 func _job(job_id: StringName) -> RenovationJob:

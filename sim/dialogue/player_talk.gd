@@ -9,8 +9,10 @@ extends RefCounted
 const GREET_AGAIN_AFTER_HOURS := 2.0
 ## Sotto questo valore un bisogno può diventare argomento di lamentela.
 const COMPLAINT_THRESHOLD := 35.0
-## Quante frasi recenti l'NPC evita di ripetere.
-const MEMORY_OF_LINES := 4
+## Quante frasi dette l'NPC tiene a mente per non ripetersi: più o meno quelle di una
+## giornata di chiacchiere. Finché nella situazione ne ha una non detta dice quella;
+## quando le ha dette tutte riparte da quella detta da più tempo (PhraseBook.pick).
+const MEMORY_OF_LINES := 40
 ## Ore di gioco tra due aumenti di affetto dovuti allo stesso gesto, per i gesti senza
 ## un'attesa loro (1 ora = 2,5 minuti reali). Ogni gesto ha la sua attesa e c'è un tetto
 ## al giorno: vedi Warmth (R10).
@@ -69,6 +71,15 @@ static func is_busy(mind: NpcMind) -> bool:
 	return mind.current != null and (not mind.current.interruptible or ActionTalk.is_hushed(mind))
 
 
+## Segna una frase come detta. Una frase ridetta torna in fondo alla fila (una volta
+## sola), così "quella detta da più tempo" resta vero anche con una memoria lunga.
+static func note_said(mind: NpcMind, key: StringName) -> void:
+	mind.recent_lines.erase(key)
+	mind.recent_lines.append(key)
+	while mind.recent_lines.size() > MEMORY_OF_LINES:
+		mind.recent_lines.pop_front()
+
+
 ## Sceglie una frase della situazione, la ricorda tra le recenti e riempie i
 ## segnaposto. Restituisce "" se il frasario non ha niente di adatto.
 ## Il testo passa dalla voce dell'abitante (LineGrammar) prima dei segnaposto.
@@ -76,9 +87,7 @@ static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, 
 	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person)
 	if line == null:
 		return ""
-	mind.recent_lines.append(PhraseBook._key(line))
-	if mind.recent_lines.size() > MEMORY_OF_LINES:
-		mind.recent_lines.pop_front()
+	note_said(mind, PhraseBook._key(line))
 	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
 	return fill(LineGrammar.render(line.text, mind, rng, listener, line.npc_id != &""), mind, ctx.hour, LineGrammar.registered(extra, mind, listener))
 
