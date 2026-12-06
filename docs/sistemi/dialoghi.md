@@ -153,3 +153,25 @@ Regole nate dal controllo notturno dei dialoghi (dicembre 2026): ogni battuta de
 - **Bambini**: non invitano a bere (situazione `intento_gioca`), chiedono conto solo delle cose loro, hanno battute loro per armi, sostanze, il Lungo, domande e sfide.
 - **Controlli**: `tests/unit/test_action_talk.gd`; `test_voices.gd` conosce le situazioni nuove.
 - **Reazioni proporzionate, voce per abitante**: le situazioni di `Offense`, `YardRules`, `ExplainTalk` e `LawRules` (`roba_*`, `furto_altrui_avvertimento`, `cortile_*`, `spiega_chiede` / `spiega_accetta` / `spiega_rifiuta`, `morto_corre`) hanno una battuta per ognuno dei tredici in `tools/build_voices.gd`; le altre restano al ripiego del loro `LINES`. Nelle battute con `{oggetto}` si evita il pronome ("rimetta tutto dov'era") perché l'oggetto può essere maschile o femminile.
+
+## Copertura delle voci
+
+Dove: `sim/dialogue/voice_coverage.gd` (`VoiceCoverage`), `tests/soak/copertura_voci.gd`, scheda 19.
+
+Una **casella** è quello che un abitante deve saper dire in un caso preciso (`saluto`, `lamentela:fame`, `opinione@su=rosa`). Conta il **fondo**: quante battute sue restano nello stato peggiore tra umore, stima, ora e ruolo; una frase con `[[a|b|c]]` conta per tre. Sotto 2 (4 per le caselle che si sentono spesso, `VoiceCoverage.FREQUENT`) la casella è sottile. Le frasi comuni e i ripieghi non contano: sono la voce di tutti.
+
+- L'elenco delle situazioni viene dal codice: **una situazione nuova nasce con la sua battuta di ripiego in una costante `LINES`**, ed è quello che la mette nella tabella. Chi può dire cosa (appuntato, sindaco, bambini) sta in `ONLY`, `ONLY_CHILDREN` e `NOT_FOR_CHILDREN` in testa alla prova.
+- Una frase scritta per una situazione che nessun codice chiede fa **fallire** la prova (refuso nella chiave). I buchi no: sono la misura.
+- `tools/ci/copertura_voci.sh` ha un `MINIMO`: chi aggiunge frasi lo alza, così la copertura non torna indietro.
+- Le dimensioni in più (un'opinione per ogni altro abitante, una frase per ogni luogo con `chiedi_posto_cosa@su=<luogo>`, un commento per grado di fatto con `commento_<grado>`) si misurano già; luoghi e fatti il codice li chiederà dal passo P3 della scheda.
+
+## Scene scritte a mano
+
+Dove: `sim/dialogue/scene/`, `tools/build_scenes.gd`, `tools/scene/<abitante>.gd` → `data/dialogue/scene/<id>.tres`, scheda 19 sezione 6.
+
+Una scena (`TalkScene`) è un dialogo scritto riga per riga: momenti (`SceneBeat`), righe del giocatore (`SceneChoice`, anche come prova con la percentuale), condizioni (`SceneGate`) e conseguenze (`SceneEffect`). `SceneRun` la fa svolgere senza toccare il mondo: raccoglie le battute da mostrare e le **richieste** da eseguire. `SceneBook` ricorda scene vissute, finali e segni, e si salva.
+
+- Una scena comincia solo quando valgono le sue condizioni (`opens`), si vive una volta, e **ogni finale lascia qualcosa che resta** (`SceneEffect.LASTING`).
+- Le condizioni leggono solo valori passati da fuori; gli effetti sono richieste che passano dalle porte di sempre (R6). Una scena non comanda nessuno.
+- `SceneCheck.problems()` rifiuta vicoli ciechi, momenti irraggiungibili, giri senza uscita, meno di due finali, menu che possono restare vuoti, prove senza strada per il fallimento. `tools/build_scenes.gd` non salva una scena con errori.
+- **Non ancora nel gioco**: il collegamento con `DialogueSession`, finestra, salvataggio e taccuino è il passo P4 della scheda 19, dopo S6 dei segreti. Oggi nessuna scena è scritta: il testo passa prima dall'utente.
