@@ -86,6 +86,8 @@ var items := ItemRegistry.new()
 var animals := AnimalRegistry.new()
 ## Spari ed esplosioni già raccontati, per non fare di una raffica trenta ricordi.
 var gunfire := Gunfire.new()
+## La campana suonata a martello dal giocatore (BellAlarm): quando, per non ripetere l'allarme.
+var bell := BellAlarm.new()
 ## Chi è morto in paese (per sempre: scheda 2, C4).
 var deaths := DeathRegistry.new()
 ## Le menti di chi è morto: non pensano più, ma i ricordi degli altri le nominano.
@@ -831,6 +833,29 @@ func set_stalker_enabled(on: bool) -> void:
 ## In paese chi lo incontra il giorno dopo glielo legge in faccia (WorldTalk).
 func report_stalker_seen() -> void:
 	StalkerRules.on_seen(stalker, GameClock.time.total_hours)
+
+
+## `ringer_id` suona la campana dalla cella del campanile (world/campana_chiesa.gd):
+## la sente tutta la valle (noise_made), tutti si allarmano e chi può va in piazza a
+## vedere (BellAlarm). Chi vedeva il campanaro ricorda lui, gli altri "qualcuno".
+func report_bell_rung(ringer_id: StringName, pos: Vector3) -> void:
+	noise_made.emit(pos, BellAlarm.RADIUS, &"campana")
+	var now: float = GameClock.time.total_hours
+	if not bell.should_alarm(now):
+		return
+	var who := Gunfire.split(minds, ringer_id, Gunfire.hearers(npc_positions, pos, BellAlarm.RADIUS))
+	var saw: Array[StringName] = []
+	saw.assign(who["saw"])
+	var heard: Array[StringName] = []
+	heard.assign(who["heard"])
+	for id: StringName in saw + heard:
+		if BellAlarm.alarm(minds[id], ringer_id, saw.has(id), now) and not minds[id].is_asleep() \
+				and pos.distance_to(npc_positions[id]) < 45.0:
+			Director.line_said.emit(id, BellAlarm.SHOUT_SITUATION, BellAlarm.SHOUT_LINE, ringer_id)
+	if not saw.is_empty():
+		RumorBus.report(RumorBus.make_fact(ringer_id, BellAlarm.VERB, &"", &"chiesa", BellAlarm.WEIGHT), saw)
+	if not heard.is_empty():
+		RumorBus.report(RumorBus.make_fact(LockRules.SOMEONE, BellAlarm.VERB, &"", &"chiesa", BellAlarm.WEIGHT * 0.5), heard)
 
 
 ## Un abitante ha visto uno zombie in `pos`: vedi WorldCombat.report_zombie_seen().
