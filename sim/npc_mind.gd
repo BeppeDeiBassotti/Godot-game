@@ -150,6 +150,11 @@ var last_player_talk: float = -1.0
 ## Ora di gioco (totale) dell'ultimo aumento di affetto verso il giocatore
 ## dovuto a una chiacchierata; -1 = mai (vedi PlayerTalk.gain_affection()).
 var last_player_affection_gain: float = -1.0
+## I gesti gentili del giocatore (Warmth): gesto -> ora dell'ultimo guadagno, più il
+## giorno, l'affetto già dato oggi e i ricordi belli già cresciuti oggi. Da salvare.
+var warmth: Dictionary = {}
+## La pazienza consumata dal giocatore mentre ha fretta (Hurry): {"volte", "fino"}. Da salvare.
+var hurry: Dictionary = {}
 var recent_lines: Array[StringName] = []
 ## Come parla (VoiceProfile, da data/dialogue/voci/<id>.tres; null = voce neutra).
 var voice: VoiceProfile

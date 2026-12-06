@@ -259,4 +259,21 @@ static func voice() -> VoiceProfile:
 		"debito_sollecito": ["Capo, {chi}. Quei {soldi}. Anche io ho le mie spese, eh eh."],
 		"prestito_no": ["Capo, se li avessi non starei sotto una tettoia. Eh eh."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"bill", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_carte": ["Carte, capo. Carte. Una volta ho vinto una macchina. Una macchina. Poi l'ho persa. Eh eh.", "Le carte non mentono, capo. Chi le tiene sì."],
+	"interesse_ama_vecchi_tempi": ["Una volta, capo... una volta avevo una casa. Grande. Con il giardino. Eh eh. Una volta.", "I vecchi tempi, capo. Erano vecchi anche allora."],
+	"interesse_tiepido": ["{tema}, capo? Boh. Boh. Hai un euro?", "Eh eh. {tema}. Non so, capo."],
+	"interesse_odia": ["Bestie, no, capo. Una volta un cane mi ha... no. No.", "No, capo. No no."],
+	"regalo_adora": ["Per me, capo? {oggetto}? Eh eh... sei un amico. Un amico vero.", "Capo... capo. Grazie. Nessuno mi regala niente. Niente."],
+	"regalo_grazie": ["Grazie, capo. {oggetto}. Grazie."],
+	"regalo_no": ["No, capo, {oggetto} no. Tienilo."],
+	"fretta_ancora": ["Ancora, capo? Ho da fare. Da fare, sì."],
+	"fretta_basta": ["Capo, basta, devo andare! Andare!"],
+}

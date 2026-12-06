@@ -370,4 +370,21 @@ static func voice() -> VoiceProfile:
 		"debito_basta_tu": ["Mi dispiace. Ehm. Altri soldi no, finché non tornano i {soldi}."],
 		"debito_grazie": ["Oh, grazie. Ehm, non ce n'era fretta. Cioè, un po' sì."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"don_livio", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_scacchi": ["Gli scacchi! Ehm, una passione di gioventù. In seminario giocavamo di nascosto. Cioè, non di nascosto. Quasi.", "La difesa siciliana, figliolo. Tutto sta nell'aspettare che l'altro sbagli. Come nella vita. Ehm, più o meno."],
+	"interesse_ama_libri": ["I libri sono la mia compagnia, la sera. Sant'Agostino, Manzoni... e qualche giallo. Ehm, non lo dica al vescovo.", "Tolle, lege. Prendi e leggi. Ecco, l'ho detto in latino, scusi."],
+	"interesse_tiepido": ["Ah, {tema}. Ehm, sì, certo. Non sono molto ferrato, ecco.", "{tema}... Il Signore ci ha dato tante passioni. Questa, ehm, non a me."],
+	"interesse_odia": ["Le carte, ehm, no. Ho visto troppe famiglie rovinate al tavolino. Cambiamo discorso, la prego.", "Ecco, preferirei di no. Cioè, preferirei proprio di no."],
+	"regalo_adora": ["Oh! Ma figliolo, non doveva... {oggetto}! Dio gliene renda merito. Davvero. Davvero.", "Per me? Ehm, io... grazie. Non so cosa dire. Deo gratias, ecco."],
+	"regalo_grazie": ["Grazie, figliolo. È un pensiero gentile. Molto gentile."],
+	"regalo_no": ["Ehm, no, la ringrazio, ma {oggetto} non posso accettarlo. Non sarebbe... opportuno."],
+	"fretta_ancora": ["Ehm, di nuovo? Le ho detto che {motivo}. Faccia in fretta, la prego, che mi aspettano."],
+	"fretta_basta": ["Figliolo, per carità, mi lasci andare! Mi aspettano! Il Signore è paziente, io un po' meno!"],
+}

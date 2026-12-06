@@ -2,6 +2,8 @@
 
 > **Stato: APPROVATA dall'utente il 05/12/2026**, con due modifiche: Don Livio può innamorarsi (L3) e Ottavio diventa il portalettere, l'unico pastore è Tóni (O2). Questo file è la fonte unica della storia: la scheda 18 (meccanica di segreti e leve) e i dati della 0.8 partono da qui. Cambiare un segreto = cambiare prima questo file.
 
+> **ATTENZIONE, 06/12/2026: la sezione 1 è superata.** L'utente ha deciso: **niente cristalli di contrabbando, solo produzione di metanfetamina**, con un grande laboratorio dentro la miniera (stile *Breaking Bad*; il laboratorio come luogo si farà più avanti). Ernesto va alla miniera sempre da solo, prende il pacco e lo riporta in paese per venderlo. La sezione 1 e i segreti che parlano di cristalli, Lugano e franchi (E1, e i rimandi in quelli di Don Livio, Aldo, Ottavio, Rosa e Pina) **vanno riscritti e fatti approvare** prima di toccare i dati. Tutto il resto del file resta approvato.
+
 Regole decise dall'utente il 05/12/2026 (`docs/PIANO_1_0.md`):
 
 - La miniera **si lavora ancora, di notte**: cristalli portati di contrabbando in Svizzera. Ci sono dentro **solo Don Livio, il sindaco Aldo ed Ernesto**.

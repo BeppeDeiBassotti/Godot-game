@@ -376,4 +376,22 @@ static func voice() -> VoiceProfile:
 		"prestito_no": ["No. I soldi prestati rovinano le amicizie.", "Boja, no. Ho una famiglia."],
 		"prestito_si": ["Tieni. {soldi}. E li rivoglio, neh."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"ernesto", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_carte": ["Le carte, neh. Briscola. Il giovedì all'osteria, e guai a chi mi parla mentre conto i punti.", "Boja, il tresette. Mio padre lo giocava in galleria, sulla cassa della dinamite. Altri tempi."],
+	"interesse_ama_funghi": ["I funghi li trova chi sta zitto e guarda per terra. Il resto della gente cammina e basta.", "Porcini sotto i faggi, a settembre, dopo la pioggia. Dove, non <<glielo|te lo>> dico neanche sotto tortura, neh."],
+	"interesse_ama_vecchi_tempi": ["Una volta qui c'erano trecento anime, neh. Si ballava in piazza. Adesso si conta la gente sulle dita.", "Ai miei tempi si lavorava, si beveva e si stava zitti. Funzionava."],
+	"interesse_tiepido": ["Mah. {tema}. Roba da altri.", "Mh. Non ci capisco niente, di {tema}. E non mi interessa capirci."],
+	"interesse_odia": ["I libri? Boja. Carta. Il legno almeno serve a scaldarsi.", "<<Cambi|Cambia>> discorso, neh. Questa roba mi fa venire sonno."],
+	"regalo_adora": ["Boja. Questo sì. Non dovev<<a|i>>, neh. ...Grazie.", "Mh. {oggetto}. Lo tengo da conto. Non lo dico due volte."],
+	"regalo_grazie": ["Mh. Grazie, neh. Torna utile."],
+	"regalo_no": ["No. Non prendo roba così. <<Se la tenga|Tienitela>>, neh."],
+	"fretta_ancora": ["Ancora? Ho detto che ho da fare, neh. <<Faccia|Fai>> presto."],
+	"fretta_basta": ["Boja fauss! <<Mi lasci|Lasciami>> andare, che non ho tempo da perdere con le chiacchiere!"],
+}
