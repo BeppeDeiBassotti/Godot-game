@@ -252,6 +252,12 @@ static func voice() -> VoiceProfile:
 		"morto_saputo": ["Cosa? {morto}? Capo... no. No no no."],
 		"evento_lite": ["{chi}! Capo! Adesso te lo dico davanti a tutti!"],
 		"evento_giro": ["Stasera offro io! Cioè... qualcuno ha un euro da prestarmi?"],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_mai": ["Domani, capo. Domani sicuro. Eh eh.", "Capo, sono buono per pagare, lo sai. Aspetto quello della corriera.", "Li ho, capo, li ho. Solo non qui. Eh eh."],
+		"debito_scusa": ["Domani, capo. Domani sicuro. Eh eh."],
+		"prestito_chiedi": ["Capo, {chi}, capo. Mi allunghi {soldi}? Te li ridò. Giuro. Eh eh.", "{chi}! Capo! {soldi}, solo fino a domani. Domani sicuro."],
+		"debito_sollecito": ["Capo, {chi}. Quei {soldi}. Anche io ho le mie spese, eh eh."],
+		"prestito_no": ["Capo, se li avessi non starei sotto una tettoia. Eh eh."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"bill", GUSTI)
