@@ -119,6 +119,10 @@ var house := HouseState.new()
 var house_jobs := RenovationCatalog.load_all()
 ## Le porte dei lavori: posare i materiali, lavorare, l'aiuto degli abitanti (autoload/world_house.gd).
 var house_works := WorldHouse.new(self)
+## Le scene scritte a mano (scheda 19): quali sono successe e com'è finita ognuna (si
+## salva nella sezione `scene`), e la colla che le fa girare (autoload/world_scenes.gd).
+var scenes := SceneBook.new()
+var scene_works := WorldScenes.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).

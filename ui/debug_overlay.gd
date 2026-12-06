@@ -95,6 +95,7 @@ func _full(lines: PackedStringArray) -> void:
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
 	lines.append("Casa della zia: %s" % RenovationRules.describe(WorldState.house_jobs, WorldState.house))
+	lines.append("Scene: %s" % WorldState.scene_works.describe())
 	var bodies: Dictionary = {}  # npc_id -> Character
 	for node in get_tree().get_nodes_in_group(&"npc"):
 		var c := node as Character

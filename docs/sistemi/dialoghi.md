@@ -154,6 +154,14 @@ Regole nate dal controllo notturno dei dialoghi (dicembre 2026): ogni battuta de
 - **Controlli**: `tests/unit/test_action_talk.gd`; `test_voices.gd` conosce le situazioni nuove.
 - **Reazioni proporzionate, voce per abitante**: le situazioni di `Offense`, `YardRules`, `ExplainTalk` e `LawRules` (`roba_*`, `furto_altrui_avvertimento`, `cortile_*`, `spiega_chiede` / `spiega_accetta` / `spiega_rifiuta`, `morto_corre`) hanno una battuta per ognuno dei tredici in `tools/build_voices.gd`; le altre restano al ripiego del loro `LINES`. Nelle battute con `{oggetto}` si evita il pronome ("rimetta tutto dov'era") perché l'oggetto può essere maschile o femminile.
 
+## Non ripetersi
+
+Dove: `PlayerTalk.MEMORY_OF_LINES`, `PlayerTalk.note_said()`, `PhraseBook.pick()`.
+
+- Ogni mente tiene in `recent_lines` le ultime 40 frasi dette (salvate con la mente), ognuna una volta sola, la più recente in fondo. Chi fa dire una frase la segna con `PlayerTalk.note_said()`, non scrive nell'elenco a mano.
+- `PhraseBook.pick()` sceglie tra le frasi non dette; se le ha dette tutte prende quella detta da più tempo. Chi ha una sola frase sua per una situazione, quando l'ha appena detta, usa anche quelle comuni.
+- Il giro del giocatore (`tests/soak/giro_del_giocatore.gd`) conta le battute di almeno quattro parole tornate uguali nello stesso giorno di gioco, per abitante; con `ripetute=N` fallisce sopra N volte.
+
 ## Copertura delle voci
 
 Dove: `sim/dialogue/voice_coverage.gd` (`VoiceCoverage`), `tests/soak/copertura_voci.gd`, scheda 19.
@@ -174,4 +182,6 @@ Una scena (`TalkScene`) è un dialogo scritto riga per riga: momenti (`SceneBeat
 - Una scena comincia solo quando valgono le sue condizioni (`opens`), si vive una volta, e **ogni finale lascia qualcosa che resta** (`SceneEffect.LASTING`).
 - Le condizioni leggono solo valori passati da fuori; gli effetti sono richieste che passano dalle porte di sempre (R6). Una scena non comanda nessuno.
 - `SceneCheck.problems()` rifiuta vicoli ciechi, momenti irraggiungibili, giri senza uscita, meno di due finali, menu che possono restare vuoti, prove senza strada per il fallimento. `tools/build_scenes.gd` non salva una scena con errori.
-- **Non ancora nel gioco**: il collegamento con `DialogueSession`, finestra, salvataggio e taccuino è il passo P4 della scheda 19, dopo S6 dei segreti. Oggi nessuna scena è scritta: il testo passa prima dall'utente.
+- **Accanto al mondo** (P4, prima parte): `SceneFacts.collect()` raccoglie i valori dalla simulazione (una condizione nuova si aggiunge lì e in `SceneGate`); `SceneApply.apply()` esegue le richieste dalle porte pure (`Relationship.adjust_lasting()`, `Inventory.transfer()`, `Money.pay()`, `PlayerKnowledge`, `GoalBook.start()`) e restituisce quelle fallite e quelle che toccano al paese; `WorldScenes` (`autoload/world_scenes.gd`, in `WorldState.scene_works`) carica le scene, dice quale è pronta (`ready()`), la chiude (`finish()`: i ricordi passano da `RumorBus.report()`) e scrive il registro `WorldState.scenes`, salvato nella sezione `scene` (59). In F3 la riga "Scene" dice quante sono scritte, vissute e cosa è rimasto in sospeso.
+- **Patti e intenzioni** (`SceneEffect.PACT`, `INTENT`) restano in sospeso finché non c'è la loro porta (S5/S6 dei segreti).
+- **Non ancora nella finestra**: chiamare `WorldScenes.ready()` da `DialogueSession` e mostrare la scena nella finestra e nel taccuino è la seconda parte di P4, dopo S6 dei segreti. Oggi nessuna scena è scritta: il testo passa prima dall'utente.
