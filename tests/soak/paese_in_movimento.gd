@@ -192,6 +192,8 @@ func _report(now: float) -> void:
 			_problems.append("%s salta più di metà dei suoi impegni (%d su %d)" % [id, o["MISSED"], total])
 	for line in _missed:
 		print("    saltato, ", line)
+	print("Debiti: %s" % world.debts.describe(now))
+	print("  precedenti: %s · senza credito: %s" % [world.debts.records, world.debts.cut.keys()])
 	if _arrived == 0:
 		_problems.append("nessun NPC è mai arrivato da nessuna parte")
 	if _problems.is_empty():

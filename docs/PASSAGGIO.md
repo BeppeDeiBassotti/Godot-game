@@ -85,7 +85,7 @@ Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` gener
 - **Gigi**, 63, suo marito, dietro il banco. Barzellette che non fanno ridere, la storia della trota. **È il padre segreto di Nino**: Rosa non lo sa, la Pina sì. Ha la chiave dell'osteria.
 
 ### Il negozio (sopra il negozio)
-- **La Pina** (Giuseppina Rinaldi), 44, bottegaia. Conta a voce alta, diminutivi, sa cosa ha comprato ognuno; dà del Lei. Ha il quaderno dei debiti (solo in bozza).
+- **La Pina** (Giuseppina Rinaldi), 44, bottegaia. Conta a voce alta, diminutivi, sa cosa ha comprato ognuno; dà del Lei. Ha il quaderno dei debiti (dal 06/12 funziona: `docs/sistemi/oggetti_ed_economia.md`, "Debiti e prestiti").
 - **Nino**, 9, suo figlio. Allegro, chiede "perché?", ripete le voci dei grandi senza capirle. Non sa chi è suo padre.
 - **Bruno**, marito della Pina, autista della corriera: **esiste solo nel design, non va aggiunto per ora**. Se la Pina muore, il negozio resta chiuso finché Bruno non esiste.
 
@@ -194,6 +194,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Tre tipi di oggetti**: unici (padrone evidente), anonimi (patata, munizioni), riconoscibili (dipende da quanto il padrone ci tiene).
 - **Afferrare** (E tenuto) e **lanciare**, **ingombranti** (sedie, casse, damigiane) solo spostabili; portare via roba d'altri diventa furto solo se non la rimetti a posto entro un'ora.
 - **Chiavi** in due copie per casa, porte e contenitori chiusi, scasso e forzatura rumorosi.
+- **Debiti e prestiti** (06/12, primo passo della 0.11): `DebtBook` in `WorldState.debts`, regole in `DebtRules`, dati in `data/economia/quaderni.tres`. Conto sul quaderno (Pina, Rosa) e prestiti tra chiunque, con confidenza e limiti; scadenza, solleciti, credito perso, ricordo `left_unpaid` che gira; chi salda, chi no (Bill mai); eredità; debiti di partenza.
 - **Economia**: euro interi in `AgentState.money` (`Money.pay()` unica porta), listino `data/economia/prezzi.tres`, stima del valore secondo bisogni, obiettivi, carattere e rapporti; comprare, vendere, contrattare, barattare (righe nei menu); osteria e spesa costano, mestieri e lavoretti rendono, paghe alzate; ognuno compra solo quello che gli serve.
 
 ### Combattimento (`combattimento.md`)
@@ -263,7 +264,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Lancio che fa male e fa rumore** (scheda 3, L1), portare a due mani, trascinare corpi; NPC che spostano mobili; sedie dentro le case ancora parte del modello.
 - **NPC con armi da fuoco** (oltre all'appuntato, che dal 04/12 ha la pistola), assenza notata, cure e bende (oltre al lettino del medico), mettere oggetti nelle tasche altrui, mano secondaria (lanterna).
 - **Natura non salvata**; stato dei cervelli degli animali non salvato (voluto per carezze e calma).
-- **Debiti e prestiti** (il quaderno della Pina è solo lore); la dispensa dell'osteria non si rifornisce.
+- **Debiti e prestiti**: dal 06/12 c'è il sistema tra abitanti (registro, quaderni di Pina e Rosa, solleciti, credito perso, voci, salvataggio, F3). **Mancano le righe del dialogo per il giocatore** ("Segna sul conto", "Mi presti…", saldare, sollecitare, condonare), le battute per abitante e la pagina "Conti" del taccuino: seconda PR, dopo S6 dei segreti e la divisione delle voci. Le regole per il giocatore sono già in `DebtRules` e provate. La dispensa dell'osteria non si rifornisce.
 - **Bianchina che sparisce** e Tóni che la cerca (TODO 0.7); amici che aiutano Ottavio a cercare Ginevra.
 - Mini-modello delle frasi da riaddestrare con le mosse del commercio (oggi solo parole chiave).
 - Leve sui segreti, ricatto, regali veri, storylet "La confessione" e "L'offerta": aspettano la lore.
@@ -295,6 +296,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Strumenti esterni per i dialoghi (Dialogic e simili) **rifiutati**.
 - Il giocatore parte senza conoscere nessuno; si chiede solo di chi si conosce o si è sentito nominare.
 - Frasi scritte **senza LLM**: classificatore offline, decide la simulazione. Il campo T solo alle domande precise.
+- **Alcune righe del dialogo compaiono solo con abbastanza confidenza, ed è una progressione** (06/12/2026). Per i debiti: prima "Segna sul conto" (stima 8), poi "Mi presti…" (stima 25): `DebtRules.unlocked()`.
 - La sfida per le cose d'altri vale per **ogni** oggetto con padrone diverso da chi lo porta, anche tra NPC. "Mostra…" solo per pochi oggetti speciali. Le scuse possono fallire.
 
 ### Personaggi

@@ -80,7 +80,7 @@ func is_available(mind: NpcMind, ctx: WorldContext) -> bool:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null and home.pantry <= 0:
 			return false  # dispensa vuota: prima bisogna fare la spesa
-	if not Livelihood.affordable(self, mind):
+	if not Livelihood.affordable(self, mind, null, ctx):
 		return false  # costa e non ha i soldi (il cibo invece si prende lo stesso)
 	return true
 
