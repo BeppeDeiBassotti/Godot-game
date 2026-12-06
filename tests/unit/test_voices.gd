@@ -90,11 +90,14 @@ func _allowed() -> Dictionary:
 				names.append(m.get_string(1))
 			out[String(key)] = names
 	# le domande al giocatore (CuriousTalk): chiede_<domanda>, chiede_<domanda>_sentito, risposta_<domanda>_<risposta>
-	for q: StringName in PlayerStory.QUESTIONS:
-		var def: Dictionary = PlayerStory.QUESTIONS[q]
+	for q: StringName in PlayerStory.all_questions():
+		var def: Dictionary = PlayerStory.question(q)
 		var asked: Array = ["chi", "oggetto"]
 		out["chiede_%s" % q] = asked
 		out["chiede_%s_sentito" % q] = asked + ["x"]
+		out["riflessione_%s" % q] = asked
+		out["gusto_%s_uguale" % q] = []
+		out["gusto_%s_diverso" % q] = []
 		for ans: Dictionary in def["answers"]:
 			out["risposta_%s_%s" % [q, ans["id"]]] = []
 	# le domande su quello che sta facendo (ActivityTalk): una situazione per azione

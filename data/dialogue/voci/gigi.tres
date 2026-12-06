@@ -632,721 +632,735 @@ weight = 4.0
 
 [sub_resource type="Resource" id="Resource_hj72h"]
 script = ExtResource("1_8mg1r")
+situation = &"chiede_carte"
+text = "Giochi a carte? Briscola, scopa? Che il giovedì ci manca sempre il quarto."
+npc_id = &"gigi"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_56v63"]
+script = ExtResource("1_8mg1r")
+situation = &"gusto_carte_uguale"
+text = "Allora giovedì sera sei dei nostri. Ma non barare, che Ernesto se ne accorge."
+npc_id = &"gigi"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3jfbo"]
+script = ExtResource("1_8mg1r")
 situation = &"chiedi_nome"
 text = "E tu come ti chiami, campione? Così ti segno sul quaderno. Scherzo. Forse."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_56v63"]
+[sub_resource type="Resource" id="Resource_whkf2"]
 script = ExtResource("1_8mg1r")
 situation = &"chiedi_nome_sentito"
 text = "Aspetta aspetta: tu sei quel {sentito}? Al banco ti nominano spesso."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_3jfbo"]
+[sub_resource type="Resource" id="Resource_cr3pw"]
 script = ExtResource("1_8mg1r")
 situation = &"nome_ricevuto"
 text = "{tuo_nome}! Piacere. Uno con un nome così, ai miei tempi, faceva il cantante."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_whkf2"]
+[sub_resource type="Resource" id="Resource_e8nh4"]
 script = ExtResource("1_8mg1r")
 situation = &"nome_ricevuto_sentito"
 text = "Allora è vero, {tuo_nome}! Il bancone non sbaglia mai."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cr3pw"]
+[sub_resource type="Resource" id="Resource_io6i2"]
 script = ExtResource("1_8mg1r")
 situation = &"nome_diverso_subito"
 text = "{tuo_nome}? Mah. Al banco dicono {sentito}. E il banco, di solito, ha ragione."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_e8nh4"]
+[sub_resource type="Resource" id="Resource_wse2t"]
 script = ExtResource("1_8mg1r")
 situation = &"nome_volgare"
 text = "Eh eh, spiritoso! Questa la uso. Ma il nome vero?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_io6i2"]
+[sub_resource type="Resource" id="Resource_kammt"]
 script = ExtResource("1_8mg1r")
 situation = &"nome_rifiuto"
 text = "Va bene, uomo misterioso. Ti chiamerò campione e basta."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_wse2t"]
+[sub_resource type="Resource" id="Resource_sltwr"]
 script = ExtResource("1_8mg1r")
 situation = &"saluto_nome"
 text = "Ohé, {tuo_nome}!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_kammt"]
+[sub_resource type="Resource" id="Resource_5mtnl"]
 script = ExtResource("1_8mg1r")
 situation = &"saluto_nome"
 text = "{saluto}, {tuo_nome}!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_sltwr"]
+[sub_resource type="Resource" id="Resource_gbpw8"]
 script = ExtResource("1_8mg1r")
 situation = &"saluto_nome_dubbio"
 text = "Ciao... {tuo_nome}, o come ti chiami oggi."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5mtnl"]
+[sub_resource type="Resource" id="Resource_j0qdp"]
 script = ExtResource("1_8mg1r")
 situation = &"nome_cambiato"
 text = "Ah, mi hai raccontato una balla! Bravo. Anch'io lo faccio con la Rosa. Eh eh."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gbpw8"]
+[sub_resource type="Resource" id="Resource_06tu1"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_saluto_nome"
 text = "Ohé, {tuo_nome}!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_j0qdp"]
+[sub_resource type="Resource" id="Resource_7v8xh"]
 script = ExtResource("1_8mg1r")
 situation = &"gia_detto"
 text = "Te l'ho già detto, campione:"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_06tu1"]
+[sub_resource type="Resource" id="Resource_22eya"]
 script = ExtResource("1_8mg1r")
 situation = &"gia_detto"
 text = "Come dicevo:"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7v8xh"]
+[sub_resource type="Resource" id="Resource_6cpq4"]
 script = ExtResource("1_8mg1r")
 situation = &"cambia_discorso"
 text = "Sai cosa? Parliamo di trote."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_22eya"]
+[sub_resource type="Resource" id="Resource_rmc17"]
 script = ExtResource("1_8mg1r")
 situation = &"cambia_discorso"
 text = "Lasciamo perdere. Ti ho mai detto della trota?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6cpq4"]
+[sub_resource type="Resource" id="Resource_61xrb"]
 script = ExtResource("1_8mg1r")
 situation = &"insistenza"
 text = "Ohé, sei più insistente della Rosa quando non tornano i conti. E i conti non tornano mai."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rmc17"]
+[sub_resource type="Resource" id="Resource_kqs18"]
 script = ExtResource("1_8mg1r")
 situation = &"basta"
 text = "Basta così, campione. Il bicchiere mi chiama."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_61xrb"]
+[sub_resource type="Resource" id="Resource_ojymw"]
 script = ExtResource("1_8mg1r")
 situation = &"basta"
 text = "Va bene, chiudiamo. Come l'osteria: tardi."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_kqs18"]
+[sub_resource type="Resource" id="Resource_2wmvx"]
 script = ExtResource("1_8mg1r")
 situation = &"voce_nuova"
 text = "{persona}? Ma pensa! Al banco non l'avevo sentita."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ojymw"]
+[sub_resource type="Resource" id="Resource_8qrk7"]
 script = ExtResource("1_8mg1r")
 situation = &"voce_gia_nota"
 text = "Vecchia, campione. Al banco la sapevano anche i bicchieri."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2wmvx"]
+[sub_resource type="Resource" id="Resource_xvtom"]
 script = ExtResource("1_8mg1r")
 situation = &"non_ci_credo"
 text = "{persona}? Questa è più grossa della mia trota."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_8qrk7"]
+[sub_resource type="Resource" id="Resource_mckku"]
 script = ExtResource("1_8mg1r")
 situation = &"voce_falsa_su_di_me"
 text = "Io? Balle! Chiedi alla Rosa. Anzi no, non chiederle niente."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_xvtom"]
+[sub_resource type="Resource" id="Resource_2f85h"]
 script = ExtResource("1_8mg1r")
 situation = &"voce_vera_su_di_me"
 text = "...Eh eh. Chi te l'ha raccontata? Non dirla in giro, va bene?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mckku"]
+[sub_resource type="Resource" id="Resource_lbpwh"]
 script = ExtResource("1_8mg1r")
 situation = &"opinione"
 text = "{persona}? Paga e beve. Per me basta."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2f85h"]
+[sub_resource type="Resource" id="Resource_ndkhe"]
 script = ExtResource("1_8mg1r")
 situation = &"opinione"
 text = "{persona}. Brava persona. Ride poco alle mie barzellette, però."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lbpwh"]
+[sub_resource type="Resource" id="Resource_qfk6i"]
 script = ExtResource("1_8mg1r")
 situation = &"opinione_rifiuto"
 text = "Un oste non parla male dei clienti. Bene neanche, se possibile."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ndkhe"]
+[sub_resource type="Resource" id="Resource_m21so"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_arma_addosso"
 text = "Ohé, {arma}! All'osteria si entra disarmati. Tranne la Rosa, lei ha la lingua."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_qfk6i"]
+[sub_resource type="Resource" id="Resource_cs1qy"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_attrezzo"
 text = "{arma}. Bene, un uomo che lavora. Ai miei tempi lavoravo anch'io."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_m21so"]
+[sub_resource type="Resource" id="Resource_hhu6d"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_impegno_ora"
 text = "Adesso non posso, campione: {impegno}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cs1qy"]
+[sub_resource type="Resource" id="Resource_plo7n"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_impegno"
 text = "Alle {ora} ho da fare: {impegno}. Poi una briscola, se la Rosa non guarda."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hhu6d"]
+[sub_resource type="Resource" id="Resource_6uug2"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_evento"
 text = "Hai sentito? {voce}. Al banco non si parla d'altro."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_plo7n"]
+[sub_resource type="Resource" id="Resource_aguto"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_ricordo_bene"
 text = "Mi ricordo che {motivo}. Ti offro un bicchiere. Mezzo."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6uug2"]
+[sub_resource type="Resource" id="Resource_ivhnu"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_ricordo_male"
 text = "Non me lo scordo, che {motivo}. Neanche con la grappa."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_aguto"]
+[sub_resource type="Resource" id="Resource_k82jj"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_ferito"
 text = "Ohé, sei tutto rotto! Siediti, ti porto la grappa. Fuori e dentro."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ivhnu"]
+[sub_resource type="Resource" id="Resource_mi5it"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_malato"
 text = "Che faccia! Funghi? Ai miei tempi un amico ha mangiato un'amanita e ha visto la Madonna. Due volte."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_k82jj"]
+[sub_resource type="Resource" id="Resource_1ttth"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_niente"
 text = "Niente di nuovo, campione. Il bicchiere è sempre lo stesso."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mi5it"]
+[sub_resource type="Resource" id="Resource_0wx1g"]
 script = ExtResource("1_8mg1r")
 situation = &"intento_grazie"
 text = "Ohé, aspetta! Grazie, eh: mi ricordo che {motivo}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1ttth"]
+[sub_resource type="Resource" id="Resource_6kl1v"]
 script = ExtResource("1_8mg1r")
 situation = &"intento_sfuriata"
 text = "Senti, campione. Non mi è andata giù che {motivo}. Neanche un po'."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0wx1g"]
+[sub_resource type="Resource" id="Resource_0elra"]
 script = ExtResource("1_8mg1r")
 situation = &"intento_pace"
 text = "Dai, tra noi è andata storta. Un bicchiere e facciamo pace?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6kl1v"]
+[sub_resource type="Resource" id="Resource_u1q4b"]
 script = ExtResource("1_8mg1r")
 situation = &"intento_invito"
 text = "Stasera alle {ora}, all'osteria. Ti tengo il posto buono, vicino alla trota."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0elra"]
+[sub_resource type="Resource" id="Resource_870fb"]
 script = ExtResource("1_8mg1r")
 situation = &"invito_si"
 text = "Bravo! Il bicchiere ti aspetta."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_u1q4b"]
+[sub_resource type="Resource" id="Resource_btecn"]
 script = ExtResource("1_8mg1r")
 situation = &"invito_no"
 text = "Peccato. La trota ci rimarrà male."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_870fb"]
+[sub_resource type="Resource" id="Resource_vds66"]
 script = ExtResource("1_8mg1r")
 situation = &"intento_chiama"
 text = "Ohé! Campione! Aspetta!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_btecn"]
+[sub_resource type="Resource" id="Resource_whb06"]
 script = ExtResource("1_8mg1r")
 situation = &"scuse_accettate"
 text = "Va bene, passata. Ai miei tempi si faceva pace con una stretta di mano e un litro."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vds66"]
+[sub_resource type="Resource" id="Resource_2244o"]
 script = ExtResource("1_8mg1r")
 situation = &"scuse_fredde"
 text = "Mh. Vedremo. Le scuse sono come le trote: bisogna vederle."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_whb06"]
+[sub_resource type="Resource" id="Resource_ny5yn"]
 script = ExtResource("1_8mg1r")
 situation = &"porta_ostile"
 text = "Non apro! Vai via!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2244o"]
+[sub_resource type="Resource" id="Resource_84leh"]
 script = ExtResource("1_8mg1r")
 situation = &"porta_rancore"
 text = "No, campione. Non dopo che {motivo}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ny5yn"]
+[sub_resource type="Resource" id="Resource_m2er3"]
 script = ExtResource("1_8mg1r")
 situation = &"porta_rifiuta"
 text = "Adesso no, la Rosa riposa. E quando riposa la Rosa riposa tutto il paese."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_84leh"]
+[sub_resource type="Resource" id="Resource_83qrt"]
 script = ExtResource("1_8mg1r")
 situation = &"furto_avvertimento"
 text = "Ohé! Quello è mio. Rimettilo giù, eh."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_m2er3"]
+[sub_resource type="Resource" id="Resource_4jn1w"]
 script = ExtResource("1_8mg1r")
 situation = &"furto_sospetto"
 text = "Ti tengo d'occhio, campione. Gentilmente."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_83qrt"]
+[sub_resource type="Resource" id="Resource_syfom"]
 script = ExtResource("1_8mg1r")
 situation = &"rissa_avverte"
 text = "Calma, eh! Ai miei tempi ero un toro. Adesso sono un bue, ma pesante."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4jn1w"]
+[sub_resource type="Resource" id="Resource_gu2cd"]
 script = ExtResource("1_8mg1r")
 situation = &"oggetto_sparito"
 text = "Manca {oggetto}! Rosa! Hai preso tu {oggetto}?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_syfom"]
+[sub_resource type="Resource" id="Resource_y1ofg"]
 script = ExtResource("1_8mg1r")
 situation = &"evento_lite"
 text = "{chi}! Adesso basta, davanti a tutti te lo dico!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gu2cd"]
+[sub_resource type="Resource" id="Resource_kswlw"]
 script = ExtResource("1_8mg1r")
 situation = &"evento_giro"
 text = "Stasera offre la casa! Non ditelo alla Rosa."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_y1ofg"]
+[sub_resource type="Resource" id="Resource_ylkvo"]
 script = ExtResource("1_8mg1r")
 situation = &"evento_pace"
 text = "Su, {chi} è un brav'uomo. Lascia stare."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_kswlw"]
+[sub_resource type="Resource" id="Resource_6h8pp"]
 script = ExtResource("1_8mg1r")
 situation = &"evento_castagnata"
 text = "Castagne! Stasera all'osteria. Il vino lo porto io, le castagne la Rosa."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ylkvo"]
+[sub_resource type="Resource" id="Resource_qkuyj"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_saluto_amico"
 text = "Ohé, {chi}! Sai quella della trota?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6h8pp"]
+[sub_resource type="Resource" id="Resource_1jxvg"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_saluto_rancore"
 text = "{chi}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_qkuyj"]
+[sub_resource type="Resource" id="Resource_t2w7o"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_saluto_rancore"
 text = "Mh."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1jxvg"]
+[sub_resource type="Resource" id="Resource_1adq8"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_voce"
 text = "{chi}, al banco dicevano che {voce}. Io non ho detto niente."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_t2w7o"]
+[sub_resource type="Resource" id="Resource_baijc"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_voce_crede"
 text = "Ma va! Lo sapevo io."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1adq8"]
+[sub_resource type="Resource" id="Resource_101d6"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_voce_dubbio"
 text = "Balle. Più grosse della mia trota."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_baijc"]
+[sub_resource type="Resource" id="Resource_0wv18"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_grazie"
 text = "{chi}, grazie ancora: mi ricordo che {motivo}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_101d6"]
+[sub_resource type="Resource" id="Resource_q0gj1"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_grazie_risposta"
 text = "Ma figurati, campione!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_0wv18"]
+[sub_resource type="Resource" id="Resource_dr342"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_sfuriata"
 text = "{chi}! Non mi è andata giù che {motivo}!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_q0gj1"]
+[sub_resource type="Resource" id="Resource_2j55j"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_sfuriata_risposta"
 text = "Calma, calma. Ti verso qualcosa?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_dr342"]
+[sub_resource type="Resource" id="Resource_do6rx"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_pace"
 text = "{chi}, dai, pace. Offro io."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2j55j"]
+[sub_resource type="Resource" id="Resource_xu257"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_pace_risposta"
 text = "Pace! E un bicchiere."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_do6rx"]
+[sub_resource type="Resource" id="Resource_qmv4c"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_invito"
 text = "{chi}, stasera un bicchiere? Offro io. Cioè, la Rosa."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_xu257"]
+[sub_resource type="Resource" id="Resource_6vqb1"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_invito_si"
 text = "Eccome!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_qmv4c"]
+[sub_resource type="Resource" id="Resource_ukiw5"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_invito_no"
 text = "Stasera no, la Rosa mi ha messo in castigo."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6vqb1"]
+[sub_resource type="Resource" id="Resource_m5x53"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_impegno"
 text = "Dopo, {chi}: ho da fare: {impegno}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ukiw5"]
+[sub_resource type="Resource" id="Resource_vmikp"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_tempo_nebbia"
 text = "Nebbia, {chi}. Giornata da grappa."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_m5x53"]
+[sub_resource type="Resource" id="Resource_mdber"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_tempo_sereno"
 text = "Che sole, {chi}! Giornata da trote."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vmikp"]
+[sub_resource type="Resource" id="Resource_gnk4b"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_giu"
 text = "{chi}, che faccia! Siediti, che ti racconto quella del prete e della mucca."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mdber"]
+[sub_resource type="Resource" id="Resource_1qt1b"]
 script = ExtResource("1_8mg1r")
 situation = &"tono_scherzo_bene"
 text = "Eh eh eh! Questa me la segno. La racconto io, però."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_gnk4b"]
+[sub_resource type="Resource" id="Resource_ur4iy"]
 script = ExtResource("1_8mg1r")
 situation = &"tono_scherzo_male"
 text = "Mah. Le barzellette lasciale a me."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1qt1b"]
+[sub_resource type="Resource" id="Resource_y8g1f"]
 script = ExtResource("1_8mg1r")
 situation = &"tono_gentile_bene"
 text = "Grazie, campione. Sei una persona a modo."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ur4iy"]
+[sub_resource type="Resource" id="Resource_bi3pf"]
 script = ExtResource("1_8mg1r")
 situation = &"tono_gentile_male"
 text = "Sì, sì. Cosa ti serve?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_y8g1f"]
+[sub_resource type="Resource" id="Resource_2futj"]
 script = ExtResource("1_8mg1r")
 situation = &"tono_diretto_bene"
 text = "Così mi piace, dritto al punto. Come la Rosa."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_bi3pf"]
+[sub_resource type="Resource" id="Resource_rcqb4"]
 script = ExtResource("1_8mg1r")
 situation = &"tono_diretto_male"
 text = "Ohé, calma. Siamo in osteria, mica in caserma."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2futj"]
+[sub_resource type="Resource" id="Resource_duva4"]
 script = ExtResource("1_8mg1r")
 situation = &"fine_impegno"
 text = "Devo andare, campione: {impegno}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rcqb4"]
+[sub_resource type="Resource" id="Resource_7tevh"]
 script = ExtResource("1_8mg1r")
 situation = &"fine_bisogno"
 text = "Scusa, devo andare: {bisogno}."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_duva4"]
+[sub_resource type="Resource" id="Resource_526pc"]
 script = ExtResource("1_8mg1r")
 situation = &"fine_stanco"
 text = "Ho chiacchierato anche troppo. La Rosa dice che parlo più di lei. Non è vero."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7tevh"]
+[sub_resource type="Resource" id="Resource_465jn"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_amico"
 text = "Ohé, campione!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_526pc"]
+[sub_resource type="Resource" id="Resource_hi04j"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_amico"
 text = "Ciao bello! Passa dall'osteria."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_465jn"]
+[sub_resource type="Resource" id="Resource_vhjl8"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_rancore"
 text = "Mh."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hi04j"]
+[sub_resource type="Resource" id="Resource_5vtpn"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_rancore"
 text = "Ah. Tu."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vhjl8"]
+[sub_resource type="Resource" id="Resource_neirf"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_corsa"
 text = "Piano, campione! Mica c'è il fuoco."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5vtpn"]
+[sub_resource type="Resource" id="Resource_dvltb"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_accovacciato"
 text = "Cosa fai lì giù? Cerchi le trote?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_neirf"]
+[sub_resource type="Resource" id="Resource_it14b"]
 script = ExtResource("1_8mg1r")
 situation = &"minaccia_paura"
 text = "Va bene, va bene! Calma! Vado!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_dvltb"]
+[sub_resource type="Resource" id="Resource_e6tfw"]
 script = ExtResource("1_8mg1r")
 situation = &"minaccia_fredda"
 text = "Vai via, campione. Subito."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_it14b"]
+[sub_resource type="Resource" id="Resource_4yoxt"]
 script = ExtResource("1_8mg1r")
 situation = &"minaccia_sfida"
 text = "Prova, prova. Ho portato su botti più grosse di te."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_e6tfw"]
+[sub_resource type="Resource" id="Resource_mllxq"]
 script = ExtResource("1_8mg1r")
 situation = &"calma_bene"
 text = "Hai ragione. Respiro. Eh eh."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_4yoxt"]
+[sub_resource type="Resource" id="Resource_x1dbk"]
 script = ExtResource("1_8mg1r")
 situation = &"calma_male"
 text = "Calmo un corno!"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mllxq"]
+[sub_resource type="Resource" id="Resource_qnahv"]
 script = ExtResource("1_8mg1r")
 situation = &"calma_niente"
 text = "Ma io sono calmo! Sono sempre calmo. Chiedi alla Rosa. Anzi no."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_x1dbk"]
+[sub_resource type="Resource" id="Resource_quqse"]
 script = ExtResource("1_8mg1r")
 situation = &"accusa_offeso"
 text = "Io? Ma come ti permetti?"
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_qnahv"]
+[sub_resource type="Resource" id="Resource_vfekl"]
 script = ExtResource("1_8mg1r")
 situation = &"accusa_nega"
 text = "Non so niente, campione. Niente di niente."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_quqse"]
+[sub_resource type="Resource" id="Resource_h4o7u"]
 script = ExtResource("1_8mg1r")
 situation = &"parolaccia_offeso"
 text = "Ohé! In osteria si beve, non si bestemmia."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vfekl"]
+[sub_resource type="Resource" id="Resource_yvojp"]
 script = ExtResource("1_8mg1r")
 situation = &"parolaccia_ride"
 text = "Eh eh! Ai miei tempi si diceva peggio."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_h4o7u"]
+[sub_resource type="Resource" id="Resource_nyvpd"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_amico_nome"
 text = "Ohé, {tuo_nome}! Passa dall'osteria."
 npc_id = &"gigi"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_yvojp"]
+[sub_resource type="Resource" id="Resource_wwrx5"]
 script = ExtResource("2_thwth")
-lines = Array[ExtResource("1_8mg1r")]([SubResource("Resource_y4ypq"), SubResource("Resource_ywp4o"), SubResource("Resource_p3q5p"), SubResource("Resource_3ac7o"), SubResource("Resource_j37q2"), SubResource("Resource_7rh5b"), SubResource("Resource_w77nn"), SubResource("Resource_4l6kb"), SubResource("Resource_ek13q"), SubResource("Resource_1ak5e"), SubResource("Resource_g8x8g"), SubResource("Resource_0g1si"), SubResource("Resource_qfkxj"), SubResource("Resource_p7cq0"), SubResource("Resource_exfuu"), SubResource("Resource_82txc"), SubResource("Resource_hidcc"), SubResource("Resource_kmpmv"), SubResource("Resource_huf1y"), SubResource("Resource_ehrg4"), SubResource("Resource_yp14y"), SubResource("Resource_wdrui"), SubResource("Resource_owhkq"), SubResource("Resource_rapu8"), SubResource("Resource_wbeeq"), SubResource("Resource_mrmgf"), SubResource("Resource_n8kwq"), SubResource("Resource_rvfd0"), SubResource("Resource_gb0l2"), SubResource("Resource_jkoha"), SubResource("Resource_qf13q"), SubResource("Resource_j7a5l"), SubResource("Resource_vqqip"), SubResource("Resource_mm4cl"), SubResource("Resource_n0wjs"), SubResource("Resource_ie1pv"), SubResource("Resource_2t82l"), SubResource("Resource_6hxb0"), SubResource("Resource_4p4rw"), SubResource("Resource_h215b"), SubResource("Resource_5xuyt"), SubResource("Resource_1eb3f"), SubResource("Resource_gkoef"), SubResource("Resource_mrb5u"), SubResource("Resource_37jmp"), SubResource("Resource_sfw0v"), SubResource("Resource_ugbx7"), SubResource("Resource_eftwy"), SubResource("Resource_6h7k8"), SubResource("Resource_fbdek"), SubResource("Resource_e4l2i"), SubResource("Resource_ivlsl"), SubResource("Resource_b66yn"), SubResource("Resource_vj0g5"), SubResource("Resource_soa1x"), SubResource("Resource_ccveq"), SubResource("Resource_p1q2e"), SubResource("Resource_stn41"), SubResource("Resource_hg1yb"), SubResource("Resource_p1qc6"), SubResource("Resource_j43cp"), SubResource("Resource_n7ot4"), SubResource("Resource_qgyde"), SubResource("Resource_8stgp"), SubResource("Resource_aevta"), SubResource("Resource_gtfyc"), SubResource("Resource_fxe1i"), SubResource("Resource_n3hpl"), SubResource("Resource_5v6po"), SubResource("Resource_dhnya"), SubResource("Resource_531g6"), SubResource("Resource_naqnc"), SubResource("Resource_tc6ul"), SubResource("Resource_d745f"), SubResource("Resource_2fh72"), SubResource("Resource_6a3ve"), SubResource("Resource_ry18c"), SubResource("Resource_dbpg7"), SubResource("Resource_6vp8f"), SubResource("Resource_0onbd"), SubResource("Resource_geixj"), SubResource("Resource_vymrf"), SubResource("Resource_wqtve"), SubResource("Resource_mk0fp"), SubResource("Resource_85uw1"), SubResource("Resource_ighpw"), SubResource("Resource_hj72h"), SubResource("Resource_56v63"), SubResource("Resource_3jfbo"), SubResource("Resource_whkf2"), SubResource("Resource_cr3pw"), SubResource("Resource_e8nh4"), SubResource("Resource_io6i2"), SubResource("Resource_wse2t"), SubResource("Resource_kammt"), SubResource("Resource_sltwr"), SubResource("Resource_5mtnl"), SubResource("Resource_gbpw8"), SubResource("Resource_j0qdp"), SubResource("Resource_06tu1"), SubResource("Resource_7v8xh"), SubResource("Resource_22eya"), SubResource("Resource_6cpq4"), SubResource("Resource_rmc17"), SubResource("Resource_61xrb"), SubResource("Resource_kqs18"), SubResource("Resource_ojymw"), SubResource("Resource_2wmvx"), SubResource("Resource_8qrk7"), SubResource("Resource_xvtom"), SubResource("Resource_mckku"), SubResource("Resource_2f85h"), SubResource("Resource_lbpwh"), SubResource("Resource_ndkhe"), SubResource("Resource_qfk6i"), SubResource("Resource_m21so"), SubResource("Resource_cs1qy"), SubResource("Resource_hhu6d"), SubResource("Resource_plo7n"), SubResource("Resource_6uug2"), SubResource("Resource_aguto"), SubResource("Resource_ivhnu"), SubResource("Resource_k82jj"), SubResource("Resource_mi5it"), SubResource("Resource_1ttth"), SubResource("Resource_0wx1g"), SubResource("Resource_6kl1v"), SubResource("Resource_0elra"), SubResource("Resource_u1q4b"), SubResource("Resource_870fb"), SubResource("Resource_btecn"), SubResource("Resource_vds66"), SubResource("Resource_whb06"), SubResource("Resource_2244o"), SubResource("Resource_ny5yn"), SubResource("Resource_84leh"), SubResource("Resource_m2er3"), SubResource("Resource_83qrt"), SubResource("Resource_4jn1w"), SubResource("Resource_syfom"), SubResource("Resource_gu2cd"), SubResource("Resource_y1ofg"), SubResource("Resource_kswlw"), SubResource("Resource_ylkvo"), SubResource("Resource_6h8pp"), SubResource("Resource_qkuyj"), SubResource("Resource_1jxvg"), SubResource("Resource_t2w7o"), SubResource("Resource_1adq8"), SubResource("Resource_baijc"), SubResource("Resource_101d6"), SubResource("Resource_0wv18"), SubResource("Resource_q0gj1"), SubResource("Resource_dr342"), SubResource("Resource_2j55j"), SubResource("Resource_do6rx"), SubResource("Resource_xu257"), SubResource("Resource_qmv4c"), SubResource("Resource_6vqb1"), SubResource("Resource_ukiw5"), SubResource("Resource_m5x53"), SubResource("Resource_vmikp"), SubResource("Resource_mdber"), SubResource("Resource_gnk4b"), SubResource("Resource_1qt1b"), SubResource("Resource_ur4iy"), SubResource("Resource_y8g1f"), SubResource("Resource_bi3pf"), SubResource("Resource_2futj"), SubResource("Resource_rcqb4"), SubResource("Resource_duva4"), SubResource("Resource_7tevh"), SubResource("Resource_526pc"), SubResource("Resource_465jn"), SubResource("Resource_hi04j"), SubResource("Resource_vhjl8"), SubResource("Resource_5vtpn"), SubResource("Resource_neirf"), SubResource("Resource_dvltb"), SubResource("Resource_it14b"), SubResource("Resource_e6tfw"), SubResource("Resource_4yoxt"), SubResource("Resource_mllxq"), SubResource("Resource_x1dbk"), SubResource("Resource_qnahv"), SubResource("Resource_quqse"), SubResource("Resource_vfekl"), SubResource("Resource_h4o7u")])
+lines = Array[ExtResource("1_8mg1r")]([SubResource("Resource_y4ypq"), SubResource("Resource_ywp4o"), SubResource("Resource_p3q5p"), SubResource("Resource_3ac7o"), SubResource("Resource_j37q2"), SubResource("Resource_7rh5b"), SubResource("Resource_w77nn"), SubResource("Resource_4l6kb"), SubResource("Resource_ek13q"), SubResource("Resource_1ak5e"), SubResource("Resource_g8x8g"), SubResource("Resource_0g1si"), SubResource("Resource_qfkxj"), SubResource("Resource_p7cq0"), SubResource("Resource_exfuu"), SubResource("Resource_82txc"), SubResource("Resource_hidcc"), SubResource("Resource_kmpmv"), SubResource("Resource_huf1y"), SubResource("Resource_ehrg4"), SubResource("Resource_yp14y"), SubResource("Resource_wdrui"), SubResource("Resource_owhkq"), SubResource("Resource_rapu8"), SubResource("Resource_wbeeq"), SubResource("Resource_mrmgf"), SubResource("Resource_n8kwq"), SubResource("Resource_rvfd0"), SubResource("Resource_gb0l2"), SubResource("Resource_jkoha"), SubResource("Resource_qf13q"), SubResource("Resource_j7a5l"), SubResource("Resource_vqqip"), SubResource("Resource_mm4cl"), SubResource("Resource_n0wjs"), SubResource("Resource_ie1pv"), SubResource("Resource_2t82l"), SubResource("Resource_6hxb0"), SubResource("Resource_4p4rw"), SubResource("Resource_h215b"), SubResource("Resource_5xuyt"), SubResource("Resource_1eb3f"), SubResource("Resource_gkoef"), SubResource("Resource_mrb5u"), SubResource("Resource_37jmp"), SubResource("Resource_sfw0v"), SubResource("Resource_ugbx7"), SubResource("Resource_eftwy"), SubResource("Resource_6h7k8"), SubResource("Resource_fbdek"), SubResource("Resource_e4l2i"), SubResource("Resource_ivlsl"), SubResource("Resource_b66yn"), SubResource("Resource_vj0g5"), SubResource("Resource_soa1x"), SubResource("Resource_ccveq"), SubResource("Resource_p1q2e"), SubResource("Resource_stn41"), SubResource("Resource_hg1yb"), SubResource("Resource_p1qc6"), SubResource("Resource_j43cp"), SubResource("Resource_n7ot4"), SubResource("Resource_qgyde"), SubResource("Resource_8stgp"), SubResource("Resource_aevta"), SubResource("Resource_gtfyc"), SubResource("Resource_fxe1i"), SubResource("Resource_n3hpl"), SubResource("Resource_5v6po"), SubResource("Resource_dhnya"), SubResource("Resource_531g6"), SubResource("Resource_naqnc"), SubResource("Resource_tc6ul"), SubResource("Resource_d745f"), SubResource("Resource_2fh72"), SubResource("Resource_6a3ve"), SubResource("Resource_ry18c"), SubResource("Resource_dbpg7"), SubResource("Resource_6vp8f"), SubResource("Resource_0onbd"), SubResource("Resource_geixj"), SubResource("Resource_vymrf"), SubResource("Resource_wqtve"), SubResource("Resource_mk0fp"), SubResource("Resource_85uw1"), SubResource("Resource_ighpw"), SubResource("Resource_hj72h"), SubResource("Resource_56v63"), SubResource("Resource_3jfbo"), SubResource("Resource_whkf2"), SubResource("Resource_cr3pw"), SubResource("Resource_e8nh4"), SubResource("Resource_io6i2"), SubResource("Resource_wse2t"), SubResource("Resource_kammt"), SubResource("Resource_sltwr"), SubResource("Resource_5mtnl"), SubResource("Resource_gbpw8"), SubResource("Resource_j0qdp"), SubResource("Resource_06tu1"), SubResource("Resource_7v8xh"), SubResource("Resource_22eya"), SubResource("Resource_6cpq4"), SubResource("Resource_rmc17"), SubResource("Resource_61xrb"), SubResource("Resource_kqs18"), SubResource("Resource_ojymw"), SubResource("Resource_2wmvx"), SubResource("Resource_8qrk7"), SubResource("Resource_xvtom"), SubResource("Resource_mckku"), SubResource("Resource_2f85h"), SubResource("Resource_lbpwh"), SubResource("Resource_ndkhe"), SubResource("Resource_qfk6i"), SubResource("Resource_m21so"), SubResource("Resource_cs1qy"), SubResource("Resource_hhu6d"), SubResource("Resource_plo7n"), SubResource("Resource_6uug2"), SubResource("Resource_aguto"), SubResource("Resource_ivhnu"), SubResource("Resource_k82jj"), SubResource("Resource_mi5it"), SubResource("Resource_1ttth"), SubResource("Resource_0wx1g"), SubResource("Resource_6kl1v"), SubResource("Resource_0elra"), SubResource("Resource_u1q4b"), SubResource("Resource_870fb"), SubResource("Resource_btecn"), SubResource("Resource_vds66"), SubResource("Resource_whb06"), SubResource("Resource_2244o"), SubResource("Resource_ny5yn"), SubResource("Resource_84leh"), SubResource("Resource_m2er3"), SubResource("Resource_83qrt"), SubResource("Resource_4jn1w"), SubResource("Resource_syfom"), SubResource("Resource_gu2cd"), SubResource("Resource_y1ofg"), SubResource("Resource_kswlw"), SubResource("Resource_ylkvo"), SubResource("Resource_6h8pp"), SubResource("Resource_qkuyj"), SubResource("Resource_1jxvg"), SubResource("Resource_t2w7o"), SubResource("Resource_1adq8"), SubResource("Resource_baijc"), SubResource("Resource_101d6"), SubResource("Resource_0wv18"), SubResource("Resource_q0gj1"), SubResource("Resource_dr342"), SubResource("Resource_2j55j"), SubResource("Resource_do6rx"), SubResource("Resource_xu257"), SubResource("Resource_qmv4c"), SubResource("Resource_6vqb1"), SubResource("Resource_ukiw5"), SubResource("Resource_m5x53"), SubResource("Resource_vmikp"), SubResource("Resource_mdber"), SubResource("Resource_gnk4b"), SubResource("Resource_1qt1b"), SubResource("Resource_ur4iy"), SubResource("Resource_y8g1f"), SubResource("Resource_bi3pf"), SubResource("Resource_2futj"), SubResource("Resource_rcqb4"), SubResource("Resource_duva4"), SubResource("Resource_7tevh"), SubResource("Resource_526pc"), SubResource("Resource_465jn"), SubResource("Resource_hi04j"), SubResource("Resource_vhjl8"), SubResource("Resource_5vtpn"), SubResource("Resource_neirf"), SubResource("Resource_dvltb"), SubResource("Resource_it14b"), SubResource("Resource_e6tfw"), SubResource("Resource_4yoxt"), SubResource("Resource_mllxq"), SubResource("Resource_x1dbk"), SubResource("Resource_qnahv"), SubResource("Resource_quqse"), SubResource("Resource_vfekl"), SubResource("Resource_h4o7u"), SubResource("Resource_yvojp"), SubResource("Resource_nyvpd")])
 
 [resource]
 script = ExtResource("3_ww7lv")
@@ -1365,4 +1379,4 @@ swaps = {
 swap_chance = 0.5
 greeting = "Salve salve"
 notes = "Oste di supporto. Barzellette che non fanno ridere, 'ai miei tempi', la storia della trota, ride da solo ('eh eh'). Asciuga sempre lo stesso bicchiere. Su Nino cambia discorso."
-book = SubResource("Resource_yvojp")
+book = SubResource("Resource_wwrx5")

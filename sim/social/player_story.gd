@@ -22,10 +22,74 @@ const WEIGHT := 6.0
 const LIFE := &"vita"           ## la vita del giocatore: la prima risposta diventa la verità
 const OPINION := &"opinione"    ## cosa pensa di un altro abitante (la risposta arriva a lui)
 const IN_HAND := &"in_mano"     ## la cosa strana che ha in mano
+const TASTE := &"gusto"         ## un gusto ("ti piace il formaggio?"): come LIFE, ma muove l'affetto coi gusti di chi chiede
 ## Le verità fisse: domanda -> risposta.
 const FIXED_TRUTH := {&"motivo": &"zia"}
 ## Le domande che si fanno solo in certi momenti (non a caso nelle chiacchiere).
 const SITUATIONAL: Array[StringName] = [&"opinione", &"in_mano"]
+## Le risposte uguali per tutte le domande di gusto.
+const TASTE_ANSWERS := [
+	{"id": &"si", "row": "Sì, mi piace parecchio.", "x": "gli piace", "keys": ["si", "certo", "tanto", "parecchio", "molto", "adoro"], "likes": 1},
+	{"id": &"no", "row": "No, per niente.", "x": "non gli piace", "keys": ["no", "per niente", "schifo", "odio", "mai"], "likes": -1},
+	{"id": &"cosi", "row": "Così così.", "x": "gli è indifferente", "keys": ["cosi", "insomma", "dipende", "boh", "ogni tanto"], "likes": 0},
+]
+## Le domande di gusto (domande sciocche, Giacomo 05/12/2026: "dalla risposta si capisce
+## se all'abitante piaci"). Le fa chi ha un gusto forte su una delle "tags"
+## (Personality.taste: Tóni ama le bestie e la canapa, Rosa odia il bosco). "ask" =
+## la domanda, "said" = come gira ({x} = gli piace / non gli piace), "same" e "other" =
+## la battuta quando la pensate uguale o diverso (situazioni gusto_<id>_uguale / _diverso).
+const TASTES := {
+	&"formaggio": {"tags": [&"formaggio", &"bestie", &"alpeggio", &"mungere", &"stalla"],
+		"ask": "Ma a <<lei|te>> piace il formaggio? Quello vero, di malga, che puzza.",
+		"said": "{s} dice che il formaggio {x}",
+		"same": "Ecco! Si vede che <<è|sei>> una persona seria.",
+		"other": "Non <<le|ti>> piace il formaggio? E cosa <<ci fa|ci fai>> in montagna, allora?"},
+	&"erba": {"tags": [&"canapa"],
+		"ask": "E... quella roba lì, che si fuma. A <<lei|te>> piace?",
+		"said": "{s} dice che la roba che si fuma {x}",
+		"same": "Eh. Allora ci capiamo, noi due.",
+		"other": "Ah. Va be'. Fa' finta che non te l'ho chiesto."},
+	&"grappa": {"tags": [&"alcol", &"grappa"],
+		"ask": "<<Lei|Tu>>, la grappa, la <<beve|bevi>>?",
+		"said": "{s} dice che la grappa {x}",
+		"same": "Bravo. Uno che non beve, quassù, non si fida nessuno.",
+		"other": "Non beve? Mh. Strano, ma rispetto."},
+	&"bosco": {"tags": [&"bosco"],
+		"ask": "<<Le|Ti>> piace andare per boschi?",
+		"said": "{s} dice che il bosco {x}",
+		"same": "Eh, il bosco è l'unica chiesa che non chiude mai.",
+		"other": "Il bosco non <<le|ti>> piace? Peccato. O forse fa bene: là dentro succedono cose."},
+	&"carte": {"tags": [&"carte"],
+		"ask": "<<Gioca|Giochi>> a carte? Scopa, briscola, tresette?",
+		"said": "{s} dice che le carte {x}",
+		"same": "Allora giovedì sera all'osteria c'è un posto anche per <<lei|te>>.",
+		"other": "Niente carte? E la sera cosa <<fa|fai>>, guarda il muro?"},
+	&"cucina": {"tags": [&"cucinare", &"servire"],
+		"ask": "E a <<lei|te>> piace mangiare bene? Cucinare, dico.",
+		"said": "{s} dice che cucinare {x}",
+		"same": "Si vede! Chi mangia bene ha la faccia buona.",
+		"other": "Non <<le|ti>> piace? Madonna, e come <<fa|fai>> a campare?"},
+	&"leggere": {"tags": [&"leggere", &"scrivere", &"breviario"],
+		"ask": "<<Legge|Leggi>>, <<lei|tu>>? Libri, dico.",
+		"said": "{s} dice che leggere {x}",
+		"same": "Bene. Qui i libri sono pochi, ma quelli buoni.",
+		"other": "Non <<legge|leggi>>? Mah. Ognuno ha i suoi difetti."},
+	&"fotografie": {"tags": [&"fotografare"],
+		"ask": "<<Le|Ti>> piacciono le fotografie?",
+		"said": "{s} dice che le fotografie {x}",
+		"same": "Lo sapevo. Uno che guarda le cose.",
+		"other": "Non <<le|ti>> piacciono? Strano. Le fotografie restano, la gente no."},
+	&"bestie": {"tags": [&"bestie", &"prato_capre", &"stalla"],
+		"ask": "<<Le|Ti>> piacciono le bestie?",
+		"said": "{s} dice che le bestie {x}",
+		"same": "Bene. Chi vuol bene alle bestie non può essere cattivo del tutto.",
+		"other": "Non <<le|ti>> piacciono le bestie? Mh. Le bestie se ne accorgono, sa."},
+	&"mare": {"tags": [&"mare"],
+		"ask": "Il mare, <<le|ti>> piace? A me manca ogni giorno.",
+		"said": "{s} dice che il mare {x}",
+		"same": "Eh. Il mare. Qui ci sono solo pietre.",
+		"other": "Non <<le|ti>> piace il mare? Allora qui <<è|sei>> nel posto giusto."},
+}
 
 ## Le domande. Per ognuna: "step" = gradino di confidenza (CuriousTalk.STEP_RAPPORT),
 ## "kind", "ask" = la domanda (situazione chiede_<id>), "heard" = la domanda di chi
@@ -34,7 +98,10 @@ const SITUATIONAL: Array[StringName] = [&"opinione", &"in_mano"]
 ## Una risposta: "id", "row" = la riga del menu, "x" = come la si racconta, "keys" =
 ## parole che la riconoscono quando il giocatore scrive, "pleases" = valori del
 ## carattere (CharacterTraits.VALUES) a cui piace (+1) o dispiace (-1), "reply" =
-## battuta di ripiego dell'abitante (situazione risposta_<domanda>_<id>).
+## battuta di ripiego dell'abitante (situazione risposta_<domanda>_<id>), "for" = solo per
+## le cose in mano di quel tipo (&"attrezzo": attrezzi e armi; &"cosa": il resto, fiori,
+## funghi...). "reflect" = la riflessione che l'abitante fa prima di una domanda profonda
+## (Giacomo, 06/12/2026), situazione riflessione_<domanda>.
 const QUESTIONS := {
 	&"motivo": {"step": 0, "kind": LIFE,
 		"ask": "E cosa <<la|ti>> porta quassù, in un posto così?",
@@ -99,6 +166,7 @@ const QUESTIONS := {
 			{"id": &"niente", "row": "Niente di che.", "x": "senza fare niente", "keys": ["niente", "nulla", "dormo", "poco"], "pleases": {&"lavoro": -1}},
 		]},
 	&"famiglia": {"step": 2, "kind": LIFE,
+		"reflect": "Una casa senza nessuno dentro fa più freddo della neve, <<sa|sai>>.",
 		"ask": "<<Lei è sposato|Tu sei sposato>>?",
 		"heard": "Dicono che <<lei|tu>> {x}. È vero?",
 		"said": "{s} dice che {x}",
@@ -109,6 +177,7 @@ const QUESTIONS := {
 			{"id": &"separato", "row": "Separato.", "x": "è separato", "keys": ["separat", "divorz"], "pleases": {&"famiglia": -1}},
 		]},
 	&"lasciato": {"step": 2, "kind": LIFE,
+		"reflect": "Chi arriva quassù di solito scappa da qualcosa. O cerca qualcosa che giù non c'è più.",
 		"ask": "E in città, cosa <<si è lasciato|ti sei lasciato>> dietro?",
 		"heard": "Dicono che <<lei|tu>>, in città, {x}. È così?",
 		"said": "{s} dice che in città {x}",
@@ -120,6 +189,7 @@ const QUESTIONS := {
 				"reply": "Guai. Mh. Qui di guai ne abbiamo già abbastanza dei nostri."},
 		]},
 	&"paura": {"step": 3, "kind": LIFE,
+		"reflect": "La notte, qui, è lunga. Uno ha tutto il tempo di pensare alle cose che lo spaventano.",
 		"ask": "Di cosa <<ha|hai>> paura, <<lei|tu>>? Davvero, dico.",
 		"heard": "Dicono che <<lei ha|tu hai>> paura {x}. È vero?",
 		"said": "{s} ha confidato di avere paura {x}",
@@ -140,10 +210,12 @@ const QUESTIONS := {
 		"ask": "E {oggetto}, a cosa <<le|ti>> serve?",
 		"said": "{s} si porta in giro {cosa}: {x}",
 		"answers": [
-			{"id": &"lavoro", "row": "Mi serve per lavorare.", "x": "dice che gli serve per lavorare", "keys": ["lavor", "casa", "legna", "serve"], "pleases": {&"lavoro": 1}},
-			{"id": &"difesa", "row": "Per difendermi.", "x": "dice che è per difendersi", "keys": ["difend", "sicurezza", "zombi", "bestie", "lupi"], "weight": -6.0,
+			{"id": &"lavoro", "row": "Mi serve per lavorare.", "x": "dice che gli serve per lavorare", "keys": ["lavor", "casa", "legna", "serve"], "pleases": {&"lavoro": 1}, "for": &"attrezzo"},
+			{"id": &"difesa", "row": "Per difendermi.", "x": "dice che è per difendersi", "keys": ["difend", "sicurezza", "zombi", "bestie", "lupi"], "weight": -6.0, "for": &"attrezzo",
 				"reply": "Difendersi? E da chi, qui? Mh."},
-			{"id": &"trovato", "row": "L'ho trovato in giro.", "x": "dice di averlo trovato in giro", "keys": ["trovat", "per terra", "in giro"]},
+			{"id": &"trovato", "row": "L'ho trovato in giro.", "x": "dice di averlo trovato in giro", "keys": ["trovat", "per terra", "in giro", "raccolt"]},
+			{"id": &"regalo", "row": "È un regalo per qualcuno.", "x": "dice che è un regalo per qualcuno", "keys": ["regalo", "per qualcuno", "per una"], "for": &"cosa", "weight": 4.0},
+			{"id": &"piace", "row": "Mi piace, tutto qui.", "x": "dice che gli piace e basta", "keys": ["piace", "bello", "bella"], "for": &"cosa"},
 		]},
 }
 ## Parole che, scritte, dicono "non te lo dico".
@@ -156,7 +228,33 @@ const LEADING: Array[String] = ["faccio ", "sono ", "lavoro come ", "lavoro da "
 # --- Domande e risposte -------------------------------------------------------------
 
 static func question(q: StringName) -> Dictionary:
+	if TASTES.has(q):
+		var t: Dictionary = TASTES[q]
+		return {"step": 0, "kind": TASTE, "ask": t["ask"], "said": t["said"], "answers": TASTE_ANSWERS, "tags": t["tags"],
+			"heard": "Dicono che a <<lei|te>> %s {x}. È vero?" % _taste_subject(q)}
 	return QUESTIONS.get(q, {})
+
+
+## "il formaggio", "la grappa"... per la domanda di chi ha sentito in giro.
+static func _taste_subject(q: StringName) -> String:
+	var said := String(TASTES[q]["said"])
+	return said.replace("{s} dice che ", "").replace(" {x}", "")
+
+
+## Tutte le domande, quelle della vita e quelle di gusto.
+static func all_questions() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for q: StringName in QUESTIONS:
+		out.append(q)
+	for q: StringName in TASTES:
+		out.append(q)
+	return out
+
+
+## Come ricorda una domanda: della vita del giocatore o di gusto valgono come verità.
+static func is_story(q: StringName) -> bool:
+	var kind: StringName = question(q).get("kind", &"")
+	return kind == LIFE or kind == TASTE
 
 
 ## La chiave con cui un abitante ricorda la risposta: la domanda, più la persona per
@@ -195,7 +293,7 @@ static func truth(knowledge: PlayerKnowledge, q: StringName) -> String:
 ## Il giocatore risponde `a` alla domanda `q`: se la verità non c'è ancora, adesso c'è.
 ## Restituisce true se la risposta è una bugia.
 static func settle(knowledge: PlayerKnowledge, q: StringName, a: String) -> bool:
-	if String(question(q).get("kind", "")) != String(LIFE) or a == "":
+	if not is_story(q) or a == "":
 		return false
 	var t := truth(knowledge, q)
 	if t == "":
@@ -277,7 +375,7 @@ static func on_heard(listener: NpcMind, heard: Memory, _now: float) -> bool:
 	var k := StringName(parts[0])
 	var story := listener.story
 	story.heard[k] = parts[1]
-	if question(question_of(k)).get("kind", "") != LIFE:
+	if not is_story(question_of(k)):
 		return false
 	if story.has_answer(k) and story.answer(k) != parts[1] and not story.doubts.has(k):
 		story.doubts.append(k)

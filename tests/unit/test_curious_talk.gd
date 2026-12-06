@@ -150,6 +150,44 @@ func test_only_odd_things_in_hand_make_them_curious() -> void:
 	assert_true(qs.has(&"in_mano"), "chiede dell'accetta: %s" % [qs])
 
 
+func test_each_villager_has_his_own_interest_in_things() -> void:
+	var flower := ItemDefinition.find(&"genziana")
+	var apple := ItemDefinition.find(&"mela")
+	assert_true(CuriousTalk.item_interest(_mind("rosa"), flower) >= CuriousTalk.INTEREST_FROM, "i fiori interessano a Rosa")
+	assert_true(CuriousTalk.item_interest(_mind("ottavio"), flower) < CuriousTalk.INTEREST_FROM, "a Ottavio no")
+	for id: String in ["rosa", "ernesto", "ottavio"]:
+		assert_true(CuriousTalk.item_interest(_mind(id), apple) < CuriousTalk.INTEREST_FROM, "la mela non interessa a %s" % id)
+	var g := ctx.items.create(flower, ME)
+	Inventory.transfer(g, null, ctx.player.inventory, ME, 0.0)
+	ctx.player.equip(g, AgentState.SLOT_MAIN)
+	var s := _asked(_mind("rosa"), &"in_mano", &"genziana")
+	assert_not_null(_row(s, &"regalo"), "per un fiore: un regalo?")
+	assert_true(_row(s, &"difesa") == null, "un fiore non serve a difendersi")
+
+
+# --- gusti --------------------------------------------------------------------------
+
+func test_taste_questions_come_from_his_tastes_and_move_affection() -> void:
+	var toni := _mind("toni")
+	toni.story.told[&"motivo"] = {"a": "zia", "h": 0.0, "lie": false}
+	var qs := CuriousTalk.candidates(_start(toni), ctx.total_hours()).map(func(c: Dictionary) -> StringName: return c["q"])
+	assert_true(qs.has(&"formaggio") and qs.has(&"erba"), "Tóni chiede del formaggio e della roba che si fuma: %s" % [qs])
+	var before := toni.affection_for(ME)
+	_answer(_asked(toni, &"formaggio"), &"si")
+	assert_true(toni.affection_for(ME) > before, "la pensate uguale: gli piaci di più")
+	var toni2 := _mind("toni")
+	var before2 := toni2.affection_for(ME)
+	_answer(_asked(toni2, &"formaggio"), &"no")
+	assert_true(toni2.affection_for(ME) < before2, "il formaggio non ti piace: scende")
+	assert_eq(String(knowledge.story[&"formaggio"]), "si", "anche i gusti: la prima risposta è la verità")
+
+
+func test_deep_questions_come_after_a_reflection() -> void:
+	var livio := _mind("don_livio")
+	var s := _asked(livio, &"paura")
+	assert_true(s.npc_line.length() > String(PlayerStory.question(&"paura")["ask"]).length(), "prima una riflessione: " + s.npc_line)
+
+
 # --- scrivere -----------------------------------------------------------------------
 
 func test_written_answers_are_understood() -> void:
