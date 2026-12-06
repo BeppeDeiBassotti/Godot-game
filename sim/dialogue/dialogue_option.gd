@@ -50,6 +50,7 @@ enum Kind {
 	EXPLAIN,        ## l'NPC gli chiede conto di un torto: risponde `move` (ExplainTalk)
 	PERMIT,         ## dal sindaco, in municipio: "Il patentino per i funghi" (PermitTalk, scheda 17)
 	CURIOUS,        ## risponde `answer` a una domanda dell'abitante sulla sua vita (CuriousTalk)
+	THRESHOLD,      ## fermato sulle scale verso la parte privata: cosa risponde (ThresholdTalk)
 }
 
 var kind: Kind
@@ -102,7 +103,7 @@ func npc_answers() -> bool:
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
 		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.TRADE,
-		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT, Kind.CURIOUS]
+		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT, Kind.CURIOUS, Kind.THRESHOLD]
 
 
 ## La chiave con cui la conversazione ricorda di averla già chiesta ("" = non si segna:
