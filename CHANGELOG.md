@@ -18,7 +18,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Correzioni e comodità
 - **Nuova partita alle 9**: la partita nuova comincia alle 9 del mattino (il paese ci arriva vivendo dalle 7); nel menu iniziale, sotto "Nuova partita", con ‹ › scegli un'altra ora tra le 7 e le 20 (PR #191).
 - **Via il cespuglio dal riparo di Bill** (e dalla fermata della corriera), che copriva la tettoia (PR #191).
-- **Porte di casa chiuse di base**: una porta aperta da un abitante si richiude appena non passa più nessuno (chi sta fermo lì vicino, seduto o a dormire, non la tiene aperta); una lasciata aperta da te si chiude da sola dopo un po' che sei lontano. Botteghe aperte, chiesa e uffici restano aperti (PR #191).
 - **Chi ti guarda gira anche la testa**, non solo gli occhi (fino a 40° di lato, un po' in su e in giù) (PR #191).
 - **I nomi sopra le teste seguono la testa**: chi si siede o si china abbassa anche la scritta (PR #191).
 - **Bacheche senza scritte sul modello** (si leggono solo con E) e, nel Tab, **"Il paese adesso" tutto a sinistra** con addosso e tasche di nuovo al centro (PR #191).

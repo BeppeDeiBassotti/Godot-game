@@ -286,44 +286,8 @@ func _apply() -> void:
 
 # --- NPC -------------------------------------------------------------------------
 
-## Secondi con il giocatore lontano dopo cui una porta che ha lasciato aperta si chiude
-## da sé (le porte di casa di base stanno chiuse: chi è in casa la richiude), e quanto
-## lontano. Le botteghe aperte e le porte nate aperte (chiesa, uffici) restano come sono.
-const FORGOTTEN_SECONDS := 15.0
-const FORGOTTEN_DISTANCE := 6.0
-var _forgotten := 0.0
-
-
-func _close_forgotten(delta: float) -> void:
-	if not _open or _opened_by_npc or start_open or (shop_id != &"" and _shop_open()):
-		_forgotten = 0.0
-		return
-	var player := get_tree().get_first_node_in_group(&"player") as Node3D
-	if player != null and player.global_position.distance_to(_center_position()) < FORGOTTEN_DISTANCE:
-		_forgotten = 0.0
-		return
-	_forgotten += delta
-	if _forgotten >= FORGOTTEN_SECONDS and (_npcs_near.is_empty() or not _anyone_moving()):
-		close()
-
-
-func _anyone_moving() -> bool:
-	# conta chi è in giro lì vicino, anche fermo un attimo (aspetta qualcuno, si scansa):
-	# non conta solo chi è seduto o dorme, che la porta non la attraversa
-	for npc in _npcs_near:
-		if not is_instance_valid(npc) or npc.get(&"seated") == true:
-			continue
-		var mind: Variant = npc.get(&"mind")
-		if mind is NpcMind and (mind as NpcMind).is_asleep():
-			continue
-		return true
-	return false
-
-
 func _update_npcs(delta: float) -> void:
-	_close_forgotten(delta)
-	if _npcs_near.is_empty() or not _anyone_moving():
-		# nessuno che passa (chi sta fermo lì vicino, seduto o a dormire, non la tiene aperta)
+	if _npcs_near.is_empty():
 		if _opened_by_npc:
 			_close_timer -= delta
 			if _close_timer <= 0.0:
