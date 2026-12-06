@@ -137,11 +137,12 @@ static func is_secret(m: Memory) -> bool:
 	return SecretCatalog.shared().by_fact(m.key()) != null
 
 
-## `place` è la casa di qualcuno, a giudicare dal nome (casa_…, baita_…). Chi ha
+## `place` è la casa di qualcuno, a giudicare dal nome (casa_…, baita_…, il suo letto,
+## il suo riparo). Chi ha
 ## l'elenco vero delle case lo passa a detail() in `homes`.
 static func is_home(place: StringName) -> bool:
 	var id := String(place)
-	return id.begins_with("casa_") or id.begins_with("baita_")
+	return id.begins_with("casa_") or id.begins_with("baita_") or id.begins_with("letto_") or id.begins_with("riparo_")
 
 
 ## Le case di tutti: i `home_place` delle menti in `minds` (id -> NpcMind).

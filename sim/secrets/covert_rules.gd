@@ -79,7 +79,8 @@ static func insiders(mind: NpcMind, secret_id: StringName) -> Array[StringName]:
 
 
 ## Qualcuno che non c'entra e di cui `mind` si è accorto: il giocatore visto da poco
-## (Awareness), o un abitante sveglio nello stesso posto. &"" se si crede solo.
+## (Awareness), o un abitante sveglio nello stesso posto (non in casa sua). &"" se si
+## crede solo.
 static func watcher(mind: NpcMind, secret_id: StringName, ctx: WorldContext) -> StringName:
 	var now := ctx.total_hours()
 	var inside := insiders(mind, secret_id)
@@ -89,6 +90,11 @@ static func watcher(mind: NpcMind, secret_id: StringName, ctx: WorldContext) -> 
 			continue
 		if aw.detected or (aw.last_seen_hour >= 0.0 and now - aw.last_seen_hour <= SEEN_RECENTLY):
 			return id
+	# in casa sua chi è sveglio non lo ferma: per quelli di casa ha la sua scusa
+	# ("vado in cantina"). Conta chi trova fuori, per strada o sul posto.
+	var here := ctx.place_of(mind.npc_id)
+	if here == mind.home_place or String(here).begins_with("letto_"):
+		return &""
 	for other in ctx.others_at_same_place(mind.npc_id):
 		if not inside.has(other) and not bool(ctx.asleep.get(other, false)):
 			return other
