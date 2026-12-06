@@ -77,6 +77,8 @@ var armed_stance: int = -1
 var challenge: Dictionary = {}
 ## L'NPC gli sta chiedendo conto di un torto (ExplainTalk): {"memory"}; vuoto = no.
 var explain: Dictionary = {}
+## La domanda aperta di chi l'ha fermato sulle scale di casa sua (ThresholdTalk), o {}.
+var threshold: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
 ## Quante domande "Chiedi di…" ha già fatto in questa conversazione (AskAbout).
 var asked: int = 0
@@ -133,7 +135,7 @@ var _followup: DialogueTopic
 var _invent_person: StringName = &""
 
 
-static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null) -> DialogueSession:
+static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null, p_threshold := false) -> DialogueSession:
 	var s := DialogueSession.new()
 	s.mind = p_mind
 	s.books = p_books
@@ -159,6 +161,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	# un torto di cui chiedergli conto viene prima di tutto, saluto compreso (ExplainTalk)
 	var accuse := ExplainTalk.opening(s, ctx, rng)
 	var opening: Array = [accuse, &"spiega"] if accuse != "" else PlayerTalk.open(p_mind, ctx, p_books, rng)
+	# fermato sulle scale di casa sua: niente saluti, chiede dove va (ThresholdTalk)
+	if p_threshold and accuse == "" and not PlayerTalk.UNAVAILABLE.has(opening[1]):
+		opening = [ThresholdTalk.opening(s, ctx, rng), &"soglia"]
 	s.npc_line = opening[0]
 	s.busy = PlayerTalk.UNAVAILABLE.has(opening[1])
 	# chi sa come si chiama il giocatore lo saluta per nome (NameTalk)
@@ -167,7 +172,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		if by_name != "":
 			s.npc_line = by_name
 	s.remember(&"talked_to", 0.0)
-	if not s.busy and s.explain.is_empty():
+	if not s.busy and s.explain.is_empty() and s.threshold.is_empty():
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
 		var high := ""
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
@@ -242,6 +247,8 @@ func options() -> Array[DialogueOption]:
 		return out
 	if not explain.is_empty():
 		return ExplainTalk.options(self)
+	if not threshold.is_empty():
+		return ThresholdTalk.options(self)
 	if not challenge.is_empty():
 		return ChallengeTalk.options(self)
 	if name_question != &"":
@@ -598,6 +605,9 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = PermitTalk.choose(self, ctx, rng)
 		DialogueOption.Kind.EXPLAIN:
 			npc_line = ExplainTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
+		DialogueOption.Kind.THRESHOLD:
+			npc_line = ThresholdTalk.answer(self, o, ctx, rng)
 			view = View.ROOT
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()
