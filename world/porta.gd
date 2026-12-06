@@ -286,8 +286,46 @@ func _apply() -> void:
 
 # --- NPC -------------------------------------------------------------------------
 
+## Secondi con il giocatore lontano dopo cui una porta che ha lasciato aperta si chiude
+## da sé (le porte di casa di base stanno chiuse: chi è in casa la richiude), e quanto
+## lontano. Le botteghe aperte e le porte nate aperte (chiesa, uffici) restano come sono.
+const FORGOTTEN_SECONDS := 15.0
+const FORGOTTEN_DISTANCE := 6.0
+var _forgotten := 0.0
+
+
+func _close_forgotten(delta: float) -> void:
+	if not _open or _opened_by_npc or start_open or (shop_id != &"" and _shop_open()):
+		_forgotten = 0.0
+		return
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	if player != null and player.global_position.distance_to(_center_position()) < FORGOTTEN_DISTANCE:
+		_forgotten = 0.0
+		return
+	_forgotten += delta
+	if _forgotten >= FORGOTTEN_SECONDS and (_npcs_near.is_empty() or not _anyone_moving()):
+		close()
+
+
+func _anyone_moving() -> bool:
+	# conta chi si muove o vuole muoversi lì vicino: chi è seduto, sdraiato o fermo a fare
+	# altro non la tiene aperta (se poi riparte, la riapre). Non si guarda la mente: chi va
+	# a letto ha già l'azione "dormire" mentre cammina, e deve poter entrare.
+	for npc in _npcs_near:
+		if not is_instance_valid(npc) or npc.get(&"seated") == true:
+			continue
+		var wish: Variant = npc.get(&"move_input")
+		var vel := (npc as CharacterBody3D).velocity if npc is CharacterBody3D else Vector3.ZERO
+		vel.y = 0.0
+		if vel.length() > 0.1 or (wish is Vector3 and (wish as Vector3).length() > 0.1):
+			return true
+	return false
+
+
 func _update_npcs(delta: float) -> void:
-	if _npcs_near.is_empty():
+	_close_forgotten(delta)
+	if _npcs_near.is_empty() or not _anyone_moving():
+		# nessuno che passa (chi sta fermo lì vicino, seduto o a dormire, non la tiene aperta)
 		if _opened_by_npc:
 			_close_timer -= delta
 			if _close_timer <= 0.0:
@@ -323,6 +361,11 @@ func _npc_can_unlock(by: Node) -> bool:
 		return false  # il giocatore apre la serratura da sé (F)
 	if _is_inside(by as Node3D):
 		return true  # da dentro la serratura si gira a mano: nessuno resta chiuso in casa d'altri
+	var mind: Variant = by.get(&"mind")
+	if mind is NpcMind and (mind as NpcMind).household != null:
+		var house: Household = (mind as NpcMind).household
+		if house.house_id == lock_id and house.has_member((mind as NpcMind).npc_id):
+			return true  # chi ci abita ha la sua chiave, anche i bambini
 	var locks: Variant = WorldState.get(&"locks")
 	var agent: Variant = by.get(&"agent")
 	return locks != null and agent != null and locks.can_unlock(agent, lock_id)

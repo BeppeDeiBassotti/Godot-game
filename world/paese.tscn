@@ -2826,6 +2826,18 @@ script = ExtResource("79_postazione")
 kind = &"cucina"
 place_id = &"casa_rosa"
 
+[node name="casa_rosa_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.3746, 0, 0.9272, 0, 1.0000, 0, -0.9272, 0, 0.3746, 19.879, 3.350, 5.362)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_rosa"
+
+[node name="casa_rosa_letto_2" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.3746, 0, 0.9272, 0, 1.0000, 0, -0.9272, 0, 0.3746, 19.598, 3.350, 6.058)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_rosa"
+
 [node name="casa_rosa_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.9272, 0, -0.3746, 0, 1.0000, 0, 0.3746, 0, 0.9272, 16.419, 2.900, 4.476)
 script = ExtResource("79_postazione")
@@ -2842,6 +2854,12 @@ place_id = &"casa_rosa"
 transform = Transform3D(-0.0349, 0, -0.9994, 0, 1.0000, 0, 0.9994, 0, -0.0349, 33.384, 0.000, 3.917)
 script = ExtResource("79_postazione")
 kind = &"cucina"
+place_id = &"casa_ottavio"
+
+[node name="casa_ottavio_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.0349, 0, 0.9994, 0, 1.0000, 0, -0.9994, 0, 0.0349, 33.627, 3.250, 3.826)
+script = ExtResource("79_postazione")
+kind = &"letto"
 place_id = &"casa_ottavio"
 
 [node name="casa_ottavio_lavarsi_1" type="Marker3D" parent="Postazioni"]
@@ -2916,6 +2934,12 @@ script = ExtResource("79_postazione")
 kind = &"cucina"
 place_id = &"casa_giulia"
 
+[node name="casa_giulia_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.8480, 0, 0.5299, 0, 1.0000, 0, -0.5299, 0, -0.8480, 12.962, 3.150, -16.121)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_giulia"
+
 [node name="casa_giulia_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.5299, 0, -0.8480, 0, 1.0000, 0, 0.8480, 0, -0.5299, 10.737, 2.700, -13.219)
 script = ExtResource("79_postazione")
@@ -2958,6 +2982,12 @@ script = ExtResource("79_postazione")
 kind = &"cucina"
 place_id = &"casa_don_livio"
 
+[node name="casa_don_livio_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.1736, 0, -0.9848, 0, 1.0000, 0, 0.9848, 0, -0.1736, -19.490, 3.450, -6.026)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_don_livio"
+
 [node name="casa_don_livio_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.9848, 0, -0.1736, 0, 1.0000, 0, 0.1736, 0, 0.9848, -16.261, 3.000, -5.101)
 script = ExtResource("79_postazione")
@@ -2994,6 +3024,18 @@ script = ExtResource("79_postazione")
 kind = &"cucina"
 place_id = &"casa_ernesto"
 
+[node name="casa_ernesto_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1.0000, 0, 0.8192, 0, 0.5736, -17.176, 3.250, 10.409)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_ernesto"
+
+[node name="casa_ernesto_letto_2" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1.0000, 0, 0.8192, 0, 0.5736, -17.606, 3.250, 9.795)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_ernesto"
+
 [node name="casa_ernesto_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.8192, 0, 0.5736, 0, 1.0000, 0, -0.5736, 0, 0.8192, -14.761, 2.800, 8.383)
 script = ExtResource("79_postazione")
@@ -3004,6 +3046,12 @@ place_id = &"casa_ernesto"
 transform = Transform3D(-0.8192, 0, -0.5736, 0, 1.0000, 0, 0.5736, 0, -0.8192, -14.264, 2.800, 7.437)
 script = ExtResource("79_postazione")
 kind = &"gabinetto"
+place_id = &"casa_ernesto"
+
+[node name="casa_ernesto_letto_3" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.5736, 0, -0.8192, 0, 1.0000, 0, 0.8192, 0, 0.5736, -12.697, 3.250, 10.111)
+script = ExtResource("79_postazione")
+kind = &"letto"
 place_id = &"casa_ernesto"
 
 [node name="casa_ernesto_spaccare_legna_1" type="Marker3D" parent="Postazioni"]
@@ -3029,6 +3077,12 @@ transform = Transform3D(-0.5736, 0, 0.8192, 0, 1.0000, 0, -0.8192, 0, -0.5736, -
 script = ExtResource("79_postazione")
 kind = &"zappare"
 place_id = &"casa_ernesto"
+
+[node name="municipio_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.2250, 0, -0.9744, 0, 1.0000, 0, 0.9744, 0, 0.2250, -29.911, 3.450, 2.646)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_aldo"
 
 [node name="municipio_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.9744, 0, 0.2250, 0, 1.0000, 0, -0.2250, 0, 0.9744, -26.091, 3.000, 2.124)
@@ -3060,6 +3114,12 @@ script = ExtResource("79_postazione")
 kind = &"timbrare"
 place_id = &"municipio"
 
+[node name="caserma_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, -11.206, 3.350, 29.650)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_cuccurullo"
+
 [node name="caserma_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, 0.2588, -9.926, 2.900, 26.225)
 script = ExtResource("79_postazione")
@@ -3084,6 +3144,12 @@ script = ExtResource("79_postazione")
 kind = &"scrivere"
 place_id = &"caserma"
 
+[node name="negozio_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, 10.464, 3.350, 28.814)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_pina"
+
 [node name="negozio_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.2588, 0, -0.9659, 0, 1.0000, 0, 0.9659, 0, 0.2588, 9.184, 2.900, 25.388)
 script = ExtResource("79_postazione")
@@ -3102,6 +3168,12 @@ script = ExtResource("79_postazione")
 kind = &"cucina"
 place_id = &"casa_pina"
 
+[node name="negozio_letto_2" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 7.035, 3.350, 24.515)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"negozio"
+
 [node name="negozio_dietro_banco_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, 8.956, 0.000, 29.176)
 script = ExtResource("79_postazione")
@@ -3112,6 +3184,12 @@ place_id = &"negozio"
 transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, 5.474, 0.000, -28.349)
 script = ExtResource("79_postazione")
 kind = &"cucina"
+place_id = &"casa_maestra"
+
+[node name="casa_maestra_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, -0.9659, 5.633, 3.050, -28.555)
+script = ExtResource("79_postazione")
+kind = &"letto"
 place_id = &"casa_maestra"
 
 [node name="casa_maestra_lavarsi_1" type="Marker3D" parent="Postazioni"]
@@ -3137,6 +3215,12 @@ transform = Transform3D(0.2588, 0, 0.9659, 0, 1.0000, 0, -0.9659, 0, 0.2588, 6.7
 script = ExtResource("79_postazione")
 kind = &"leggere"
 place_id = &"casa_maestra"
+
+[node name="ambulatorio_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.9781, 0, -0.2079, 0, 1.0000, 0, 0.2079, 0, -0.9781, -8.942, 3.250, -29.322)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"casa_ettore"
 
 [node name="ambulatorio_lavarsi_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(-0.2079, 0, 0.9781, 0, 1.0000, 0, -0.9781, 0, -0.2079, -7.843, 2.800, -25.834)
@@ -3168,6 +3252,12 @@ script = ExtResource("79_postazione")
 kind = &"scrivere"
 place_id = &"ambulatorio"
 
+[node name="baita_margaro_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, -0.0000, -48.440, 0.450, -19.875)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"baita_margaro"
+
 [node name="baita_margaro_cucina_1" type="Marker3D" parent="Postazioni"]
 transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -48.200, 0.000, -24.250)
 script = ExtResource("79_postazione")
@@ -3197,6 +3287,12 @@ transform = Transform3D(0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, 0.0000, 2.9
 script = ExtResource("79_postazione")
 kind = &"posta"
 place_id = &"fermata"
+
+[node name="riparo_letto_1" type="Marker3D" parent="Postazioni"]
+transform = Transform3D(-0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, -0.0000, -6.050, 0.045, 39.200)
+script = ExtResource("79_postazione")
+kind = &"letto"
+place_id = &"riparo_bill"
 
 [node name="Armeria" parent="Navigazione/Case" instance=ExtResource("101_armeria")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 15.000, -0.002, 46.000)

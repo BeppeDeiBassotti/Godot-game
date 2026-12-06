@@ -21,6 +21,12 @@ const NEAR_SECONDS := 4.0
 const WALK_SECONDS := 45.0
 ## Animazioni che si fanno da seduti: senza postazione cercano un posto a sedere.
 const SEATED: Array[StringName] = [&"seduto", &"intagliare", &"giocare_carte", &"leggere", &"scrivere", &"portatile", &"mangiare_seduto", &"bere_seduto", &"mungere"]
+## Chi dorme si sdraia sul letto (postazione "letto" accanto al suo segnaposto, creata
+## da tools/modelli/arredo_interni.giacigli): come da seduti, posato lì senza collisione.
+const LYING := &"dormire"
+const BED := &"letto"
+## Entro quanti metri dal posto in cui dorme cerca il letto (il segnaposto è accanto al letto).
+const BED_SEARCH := 3.0
 
 ## Strato di collisione di chi è seduto (il 6): nessuno ci sbatte contro, ma i colpi
 ## (raggi su tutti gli strati) lo prendono lo stesso.
@@ -59,7 +65,7 @@ func is_taken() -> bool:
 ## corpo al posto giusto (imposta `move_input` tramite `steer`) e restituisce
 ## l'animazione da fare adesso (&"" mentre ci sta andando).
 func use(delta: float, place: StringName, action: NpcAction, steer: Callable) -> StringName:
-	var wants_seat := SEATED.has(action.animation)
+	var wants_seat := SEATED.has(action.animation) or action.animation == LYING
 	if action.station == &"" and not wants_seat:
 		return action.animation
 	animation = &"seduto_panca" if action.animation == &"seduto" else action.animation
@@ -157,6 +163,8 @@ func _flat_distance(point: Vector3) -> float:
 
 func _find(place: StringName, action: NpcAction, wants_seat: bool) -> Marker3D:
 	var tree := _body.get_tree()
+	if action.animation == LYING:
+		return Workstation.nearest_free(tree, _body.global_position, BED, &"", BED_SEARCH)
 	if action.station != &"":
 		var station := Workstation.nearest_free(tree, _body.global_position, action.station, place, STATION_SEARCH)
 		if station != null or not wants_seat:

@@ -901,6 +901,9 @@ def main() -> None:
 	dx, dz = rot_y(fth, FERMATA_POSTA[0], FERMATA_POSTA[2])
 	px, pz = FERMATA[0] + dx, FERMATA[1] + dz
 	sc.station("fermata_posta_1", "posta", px, ground(px, pz), pz, fth, "fermata")
+	# il sacco a pelo (genera_paesaggio.riparo): ci si sdraia con la testa sul cuscino, verso il fondo
+	dx, dz = rot_y(RIPARO[2], -0.7, -0.05)
+	sc.station("riparo_letto_1", "letto", RIPARO[0] + dx, ground(RIPARO[0] + dx, RIPARO[1] + dz) + 0.05, RIPARO[1] + dz, RIPARO[2] + math.pi, "riparo_bill")
 
 	# --- scena ------------------------------------------------------------------
 	valle.export()

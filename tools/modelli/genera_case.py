@@ -439,7 +439,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Ernesto e Ines
 	# Michele dorme di sopra, sulla brandina dall'altra parte della stanza (scheda 14)
-	letto(extra, col, -1.4, -0.6, 0.95, 2.75, st.h_ground)
+	h.punti.setdefault("postazioni", []).extend(letto(extra, col, -1.4, -0.6, 0.95, 2.75, st.h_ground))
 	h.punti.setdefault("letti_extra", {})["michele"] = (-0.2, st.h_ground, 1.85)
 	cantina_ernesto(h, extra, col)
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
