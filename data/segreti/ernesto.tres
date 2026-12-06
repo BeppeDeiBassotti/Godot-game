@@ -93,7 +93,7 @@ kind = 1
 ref = &"disegno_di_michele"
 place = &"scuola"
 strength = 25.0
-note = "Un disegno di Michele appeso in classe: \"papà nella montagna con la luce\"."
+note = "Un disegno di Michele appeso in classe: \"papà nella montagna con la luce e la faccia da mosca\". Quella faccia è una maschera antigas."
 
 [sub_resource type="Resource" id="Resource_psy80"]
 script = ExtResource("3_qlor4")
@@ -134,6 +134,34 @@ note = "La Pina: Ernesto compra sturalavandini e alcol a casse. \"Per la grappa\
 
 [sub_resource type="Resource" id="Resource_m3qpf"]
 script = ExtResource("3_qlor4")
+id = &"ottavio@miniera"
+secret_id = &"miniera"
+kind = 5
+ref = &"ottavio"
+strength = 15.0
+note = "Ottavio: dalla fermata porta su scatoloni del Comune, \"materiale per la scuola\", che tintinnano e puzzano di solvente."
+
+[sub_resource type="Resource" id="Resource_wv6t5"]
+script = ExtResource("3_qlor4")
+id = &"cuccurullo@miniera"
+secret_id = &"miniera"
+kind = 5
+ref = &"cuccurullo"
+strength = 20.0
+note = "L'appuntato: la bustina sequestrata a Bill è troppo pulita per venire da fuori. Qualcuno la fa qui vicino."
+
+[sub_resource type="Resource" id="Resource_x5aw0"]
+script = ExtResource("3_qlor4")
+id = &"foto_dei_larici"
+secret_id = &"miniera"
+kind = 1
+ref = &"foto_dei_larici"
+place = &"casa_giulia"
+strength = 20.0
+note = "Una foto notturna dei larici, di Giulia: dalla montagna, dove non ci sono case, sale un filo di fumo."
+
+[sub_resource type="Resource" id="Resource_bqbbl"]
+script = ExtResource("3_qlor4")
 id = &"complici_miniera"
 secret_id = &"miniera"
 kind = 2
@@ -141,7 +169,7 @@ ref = &"complici_miniera"
 strength = 35.0
 note = "Due di loro, da soli, parlavano sottovoce della \"cotta\" e della consegna di lunedì."
 
-[sub_resource type="Resource" id="Resource_wv6t5"]
+[sub_resource type="Resource" id="Resource_o0sot"]
 script = ExtResource("2_3l7eg")
 id = &"miniera"
 owner_id = &"ernesto"
@@ -157,9 +185,67 @@ involved = Array[StringName]([&"don_livio", &"aldo"])
 stake = 90.0
 cover = "Vado giù in cantina a farmi una grappa."
 aftermath = Array[StringName]([&"giustizia", &"scena", &"perde_posto", &"nega_per_sempre"])
-clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_7kyx4"), SubResource("Resource_xwxwg"), SubResource("Resource_v3big"), SubResource("Resource_4rywp"), SubResource("Resource_r6vfo"), SubResource("Resource_6xhms"), SubResource("Resource_uluww"), SubResource("Resource_7ml08"), SubResource("Resource_do6od"), SubResource("Resource_psy80"), SubResource("Resource_7oa7b"), SubResource("Resource_6dg4p"), SubResource("Resource_bf1rp"), SubResource("Resource_m3qpf")])
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_7kyx4"), SubResource("Resource_xwxwg"), SubResource("Resource_v3big"), SubResource("Resource_4rywp"), SubResource("Resource_r6vfo"), SubResource("Resource_6xhms"), SubResource("Resource_uluww"), SubResource("Resource_7ml08"), SubResource("Resource_do6od"), SubResource("Resource_psy80"), SubResource("Resource_7oa7b"), SubResource("Resource_6dg4p"), SubResource("Resource_bf1rp"), SubResource("Resource_m3qpf"), SubResource("Resource_wv6t5"), SubResource("Resource_x5aw0"), SubResource("Resource_bqbbl")])
 
-[sub_resource type="Resource" id="Resource_x5aw0"]
+[sub_resource type="Resource" id="Resource_7pab5"]
+script = ExtResource("3_qlor4")
+id = &"latta_nel_pollaio"
+secret_id = &"roba_a_bill"
+kind = 1
+ref = &"latta_nel_pollaio"
+place = &"casa_ernesto"
+strength = 45.0
+proof = true
+note = "Nella latta dei risparmi di Ernesto, sotto le banconote, un foglietto con delle croci e una B: venti, venti, venti. Una croce ogni domenica."
+
+[sub_resource type="Resource" id="Resource_t1fgl"]
+script = ExtResource("3_qlor4")
+id = &"spago_alla_fermata"
+secret_id = &"roba_a_bill"
+kind = 1
+ref = &"spago_alla_fermata"
+place = &"fermata"
+strength = 25.0
+note = "Sotto la panca della fermata una bustina vuota, chiusa con lo spago dell'orto: lo stesso nodo dei mazzi di Ernesto."
+
+[sub_resource type="Resource" id="Resource_osdxf"]
+script = ExtResource("3_qlor4")
+id = &"bill@roba_a_bill"
+secret_id = &"roba_a_bill"
+kind = 5
+ref = &"bill"
+strength = 40.0
+note = "Bill: \"La roba buona? Me la dà il vecchio con la barba, capo. La domenica, che il prete suona.\""
+
+[sub_resource type="Resource" id="Resource_ip78m"]
+script = ExtResource("3_qlor4")
+id = &"don_livio@roba_a_bill"
+secret_id = &"roba_a_bill"
+kind = 5
+ref = &"don_livio"
+strength = 20.0
+note = "Don Livio: da quando quel ragazzo è tornato, certi conti non tornano. Al grammo."
+
+[sub_resource type="Resource" id="Resource_qgqxc"]
+script = ExtResource("2_3l7eg")
+id = &"roba_a_bill"
+owner_id = &"ernesto"
+title = "Ernesto vende a Bill"
+vague_title = "Chi vende a Bill"
+kind = 2
+description = "La regola dei tre è una sola, l'ha messa il sindaco: in paese, mai. Ernesto la rompe: da ogni pacco toglie un pugno e lo vende a Bill, alla fermata, all'alba della domenica, per la latta \"per l'Ines e il bambino\". Bill è il figlio del sindaco, e non sa da dove viene la roba. Don Livio si accorge che il peso non torna, e tace."
+fact_verb = &"deals"
+fact_object = &"roba_a_bill"
+told_as = "{s} vende la droga a Bill, di nascosto dal sindaco"
+vague_as = Array[String](["Bill la roba la prende in paese", "Qualcuno del paese vende a Bill"])
+involved = Array[StringName]([&"bill"])
+known_by = Array[StringName]([&"don_livio"])
+stake = 85.0
+cover = "Bill? Gli do due lire per spaccarmi la legna."
+aftermath = Array[StringName]([&"scena", &"giustizia"])
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_7pab5"), SubResource("Resource_t1fgl"), SubResource("Resource_osdxf"), SubResource("Resource_ip78m")])
+
+[sub_resource type="Resource" id="Resource_husou"]
 script = ExtResource("3_qlor4")
 id = &"alambicco"
 secret_id = &"grappa_ernesto"
@@ -170,7 +256,7 @@ strength = 60.0
 proof = true
 note = "Dietro la botte, in cantina, c'è un alambicco ancora tiepido."
 
-[sub_resource type="Resource" id="Resource_bqbbl"]
+[sub_resource type="Resource" id="Resource_ma3x6"]
 script = ExtResource("3_qlor4")
 id = &"odore_in_cantina"
 secret_id = &"grappa_ernesto"
@@ -180,7 +266,7 @@ place = &"casa_ernesto"
 strength = 20.0
 note = "La cantina di Ernesto sa di vinaccia e di fumo."
 
-[sub_resource type="Resource" id="Resource_o0sot"]
+[sub_resource type="Resource" id="Resource_err6d"]
 script = ExtResource("3_qlor4")
 id = &"bottiglie_senza_etichetta"
 secret_id = &"grappa_ernesto"
@@ -190,7 +276,7 @@ place = &"osteria"
 strength = 25.0
 note = "All'osteria, sotto il banco, bottiglie di grappa senza etichetta."
 
-[sub_resource type="Resource" id="Resource_7pab5"]
+[sub_resource type="Resource" id="Resource_fpkm7"]
 script = ExtResource("3_qlor4")
 id = &"toni@grappa_ernesto"
 secret_id = &"grappa_ernesto"
@@ -198,7 +284,7 @@ kind = 5
 ref = &"toni"
 note = "Tóni: la grappa buona la fa Ernesto, e lui la compra."
 
-[sub_resource type="Resource" id="Resource_t1fgl"]
+[sub_resource type="Resource" id="Resource_qlh4e"]
 script = ExtResource("3_qlor4")
 id = &"gigi@grappa_ernesto"
 secret_id = &"grappa_ernesto"
@@ -206,7 +292,7 @@ kind = 5
 ref = &"gigi"
 note = "Gigi: la grappa dell'osteria non viene da Biella."
 
-[sub_resource type="Resource" id="Resource_osdxf"]
+[sub_resource type="Resource" id="Resource_g2ay0"]
 script = ExtResource("2_3l7eg")
 id = &"grappa_ernesto"
 owner_id = &"ernesto"
@@ -221,9 +307,9 @@ known_by = Array[StringName]([&"toni", &"gigi"])
 stake = 25.0
 cover = "È grappa di un amico di Biella."
 aftermath = Array[StringName]([&"sollievo"])
-clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_x5aw0"), SubResource("Resource_bqbbl"), SubResource("Resource_o0sot"), SubResource("Resource_7pab5"), SubResource("Resource_t1fgl")])
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_husou"), SubResource("Resource_ma3x6"), SubResource("Resource_err6d"), SubResource("Resource_fpkm7"), SubResource("Resource_qlh4e")])
 
-[sub_resource type="Resource" id="Resource_ip78m"]
+[sub_resource type="Resource" id="Resource_tgc8h"]
 script = ExtResource("3_qlor4")
 id = &"patentino_con_la_croce"
 secret_id = &"non_sa_leggere"
@@ -234,7 +320,7 @@ strength = 50.0
 proof = true
 note = "Il patentino dei funghi di Ernesto è firmato con una croce."
 
-[sub_resource type="Resource" id="Resource_qgqxc"]
+[sub_resource type="Resource" id="Resource_j7ar6"]
 script = ExtResource("3_qlor4")
 id = &"giornale_al_contrario"
 secret_id = &"non_sa_leggere"
@@ -243,7 +329,7 @@ ref = &"leggere"
 place = &"osteria"
 note = "Ernesto tiene il giornale al contrario."
 
-[sub_resource type="Resource" id="Resource_husou"]
+[sub_resource type="Resource" id="Resource_uwftk"]
 script = ExtResource("3_qlor4")
 id = &"leggimi_la_bacheca@non_sa_leggere"
 secret_id = &"non_sa_leggere"
@@ -252,7 +338,7 @@ ref = &"leggimi_la_bacheca"
 strength = 25.0
 note = "Ernesto ti ha chiesto di leggergli la bacheca: \"ho lasciato gli occhiali a casa\"."
 
-[sub_resource type="Resource" id="Resource_ma3x6"]
+[sub_resource type="Resource" id="Resource_ns7so"]
 script = ExtResource("3_qlor4")
 id = &"ines@non_sa_leggere"
 secret_id = &"non_sa_leggere"
@@ -261,7 +347,7 @@ ref = &"ines"
 strength = 35.0
 note = "Ines: le carte, in casa, le legge lei."
 
-[sub_resource type="Resource" id="Resource_err6d"]
+[sub_resource type="Resource" id="Resource_yj1np"]
 script = ExtResource("2_3l7eg")
 id = &"non_sa_leggere"
 owner_id = &"ernesto"
@@ -276,9 +362,9 @@ known_by = Array[StringName]([&"ines"])
 stake = 55.0
 cover = "Ho lasciato gli occhiali a casa."
 aftermath = Array[StringName]([&"vergogna"])
-clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_ip78m"), SubResource("Resource_qgqxc"), SubResource("Resource_husou"), SubResource("Resource_ma3x6")])
+clues = Array[ExtResource("3_qlor4")]([SubResource("Resource_tgc8h"), SubResource("Resource_j7ar6"), SubResource("Resource_uwftk"), SubResource("Resource_ns7so")])
 
 [resource]
 script = ExtResource("1_r0ldd")
 owner_id = &"ernesto"
-secrets = Array[ExtResource("2_3l7eg")]([SubResource("Resource_wv6t5"), SubResource("Resource_osdxf"), SubResource("Resource_err6d")])
+secrets = Array[ExtResource("2_3l7eg")]([SubResource("Resource_o0sot"), SubResource("Resource_qgqxc"), SubResource("Resource_g2ay0"), SubResource("Resource_yj1np")])

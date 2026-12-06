@@ -3545,6 +3545,24 @@ script = ExtResource("110_indizio")
 thing = &"cristallo_azzurro"
 radius = 1.5
 
+[node name="foto_dei_larici" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.633, 2.700, -17.140)
+script = ExtResource("110_indizio")
+thing = &"foto_dei_larici"
+inside = &"comodino_giulia"
+
+[node name="latta_nel_pollaio" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.129, 2.800, 9.219)
+script = ExtResource("110_indizio")
+thing = &"latta_nel_pollaio"
+inside = &"baule_ernesto"
+
+[node name="spago_alla_fermata" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.400, 0.000, 35.400)
+script = ExtResource("110_indizio")
+thing = &"spago_alla_fermata"
+radius = 1.3
+
 [node name="puzza_di_chimica" type="Marker3D" parent="Indizi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.825, 0.000, 8.587)
 script = ExtResource("110_indizio")
