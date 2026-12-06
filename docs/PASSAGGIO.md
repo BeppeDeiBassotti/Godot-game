@@ -92,7 +92,7 @@ Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` gener
 ### Gli altri
 - **Don Livio Ferrari**, 66, parroco. Gentile, ansioso, ambiguo; "ehm", "cioè", latino; dà sempre del Lei ("figliolo"). Messa, visite, campana.
 - **Giulia Moretti**, 31, tornata da Milano. Brillante, inquieta, idealista; "tipo", "cioè". Lavora al portatile in piazza (unico segnale), fotografa i larici, fuma sigarette. Molto morale (si offende se le offri droga).
-- **Ottavio Zanetti**, 45, pastore. Taciturno, stralunato, generoso; "'Giorno". Parla con la capra **Ginevra** (che "gli dice delle cose"), ha un cane. Fuma la pipa col trinciato.
+- **Ottavio Zanetti**, 45, portalettere (dal 06/12: alle 8 ritira il sacco alla corriera, poi il giro osteria, municipio, negozio; il pomeriggio porta Ginevra al prato; il gregge è di Tóni, ma le capre sul prato sono ancora lì: le sposta chi rifà la mappa). Taciturno, stralunato, generoso; "'Giorno". Parla con la capra **Ginevra** (che "gli dice delle cose"), ha un cane. Fuma la pipa col trinciato.
 - **Cav. Aldo Ferraris**, 64, sindaco (sopra il municipio). Burocratese, "primo, secondo, terzo", fascia tricolore in tasca. Riceve le denunce dei morti se l'appuntato non c'è.
 - **Chiara Rovere**, 33, la maestra (single, carina). Corregge l'italiano di tutti, cita i poeti, insegna a Michele e Nino la mattina.
 - **Dott. Ettore Benvenuti**, 56, medico (sopra l'ambulatorio). Latinorum, prognosi cupe, ipocondriaco. Ambulatorio martedì e venerdì mattina, visite a casa; cura il giocatore sul lettino (15 €); è il primo a soccorrere un moribondo.
