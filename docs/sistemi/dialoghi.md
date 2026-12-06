@@ -94,6 +94,12 @@ Si può dare a ognuno un nome diverso, e il paese se ne accorge. Il forestiero �
 
 All'incontro dopo, chi se n'è accorto ne chiede conto (`NameTalk.opening()`, `nome_dubbio`, apre `CLEAR`; se aveva già sentito un nome diverso lo dice subito, `nome_diverso_subito`). Risposte: confermare il nome che gli si era detto (ci crede se l'intesa non è a terra), ammettere l'altro (lo chiama col nome nuovo, ma resta il ricordo `gave_false_name`), "è un soprannome" (ci crede solo con un po' d'intesa), "non sono affari tuoi" (sospetto e un po' d'antipatia), oppure un nome ancora diverso (peggio di prima). Se non ci crede (`PlayerAlias.Doubt.LIAR`) lo saluta col dubbio (`saluto_nome_dubbio`) e con gli altri lo chiama "quello che si fa chiamare…". Tre nomi rimettono tutto in discussione anche dopo un chiarimento (`PlayerAlias.counted`). In F3 la riga "ti chiama:" dice il nome, quelli sentiti e il dubbio; nel taccuino ogni persona dice come ti sei presentato. Si salva (`MindSave`, `PlayerKnowledge.to_dict()`). Situazioni facoltative `chiedi_nome*`, `nome_*`, `saluto_nome*` con ripiego in `NameTalk.LINES`; voci dei cinque in `tools/build_voices.gd`.
 
+## Le domande al giocatore
+
+Gli abitanti fanno domande al giocatore (`CuriousTalk`, `PlayerStory`, stato in `NpcMind.story` = `StoryHeard`). Quando: nelle chiacchiere (dopo una riga di "Due chiacchiere…" o un tono, non dopo un insulto), dopo che gli hai detto il nome, e dopo una risposta a una loro domanda; una per conversazione, due per i curiosi (curiosità da 70) e i pettegoli, con una pausa di 3 ore di gioco; Michele mai. All'inizio di un dialogo chiedono solo conto di una versione che non torna. Cosa: le domande in `PlayerStory.QUESTIONS`, a gradini di confidenza (`CuriousTalk.STEP_RAPPORT` sull'intesa: 0 forestiero, 1 da 10, 2 da 25, 3 da 45; regola di Giacomo: le domande personali solo con la confidenza; chi sospetta di te sale di un gradino e rifiutare gli costa), pesate dai valori del carattere e dalle domande del cuore di ognuno (`FAVOURITES`); "cosa ci fa qui?" viene per prima. Situazionali: la cosa strana in mano (`CuriousTalk.is_odd`: attrezzi, armi, roba ingombrante, materiali; mai cibo, chiavi, carte: Giacomo, "non ti chiede perché hai una mela in mano"), e cosa pensi di un altro su cui chi chiede ha un'idea forte (dirne male lascia il ricordo `badmouthed`, che gira).
+
+La verità (Giacomo, 05/12/2026, "misto"): fissa la casa della zia (`PlayerStory.FIXED_TRUTH`); il resto lo decide la prima risposta (`PlayerKnowledge.story`), e la riga vera è segnata "(la verità)". Si risponde con le righe, con "Lasciamo stare" o "Non sono affari suoi", oppure scrivendo (è una domanda precisa: `PlayerStory.read_answer`, risposte libere per origine e lavoro). Ogni risposta diventa il ricordo `told_story` ("il forestiero dice di fare il cuoco") che gira come le voci; chi l'ha sentita chiede "dicono che… è vero?" (`chiede_<domanda>_sentito`), e chi aveva avuto un'altra versione se la segna (`PlayerStory.on_heard`, da `RumorExchange.tell`) e al dialogo dopo ne chiede conto (tenere il punto, ammettere, rifiutare). Affetto: rispondere scalda un po', una risposta che va d'accordo con i valori di chi chiede piace (fede, famiglia, lavoro, comunità), contro dispiace. Situazioni `chiede_*`, `risposta_<domanda>_<risposta>`, `curioso_*` con ripiego in `CuriousTalk.LINES` e nelle domande; voci in `tools/voci/<abitante>.gd`. In F3: "sa di te". Si salva (`MindSave`, `PlayerKnowledge`). Test: `test_curious_talk.gd`. Da fare: domande sui gusti ("ti piace il formaggio?", con i gusti del lavoro sull'affetto), bugie sui fatti con la percentuale, battute che ricordano le risposte ("Allora, ingegnere…"), pagina del taccuino "Cosa ho detto a chi", fermarti per strada.
+
 ## Conversazione viva
 
 Dove: scheda 11 sezione 3; quattro aiutanti di `DialogueSession`, regole pure, situazioni facoltative con ripiego nel loro `LINES`.
@@ -153,3 +159,25 @@ Regole nate dal controllo notturno dei dialoghi (dicembre 2026): ogni battuta de
 - **Bambini**: non invitano a bere (situazione `intento_gioca`), chiedono conto solo delle cose loro, hanno battute loro per armi, sostanze, il Lungo, domande e sfide.
 - **Controlli**: `tests/unit/test_action_talk.gd`; `test_voices.gd` conosce le situazioni nuove.
 - **Reazioni proporzionate, voce per abitante**: le situazioni di `Offense`, `YardRules`, `ExplainTalk` e `LawRules` (`roba_*`, `furto_altrui_avvertimento`, `cortile_*`, `spiega_chiede` / `spiega_accetta` / `spiega_rifiuta`, `morto_corre`) hanno una battuta per ognuno dei tredici in `tools/build_voices.gd`; le altre restano al ripiego del loro `LINES`. Nelle battute con `{oggetto}` si evita il pronome ("rimetta tutto dov'era") perché l'oggetto può essere maschile o femminile.
+
+## Copertura delle voci
+
+Dove: `sim/dialogue/voice_coverage.gd` (`VoiceCoverage`), `tests/soak/copertura_voci.gd`, scheda 19.
+
+Una **casella** è quello che un abitante deve saper dire in un caso preciso (`saluto`, `lamentela:fame`, `opinione@su=rosa`). Conta il **fondo**: quante battute sue restano nello stato peggiore tra umore, stima, ora e ruolo; una frase con `[[a|b|c]]` conta per tre. Sotto 2 (4 per le caselle che si sentono spesso, `VoiceCoverage.FREQUENT`) la casella è sottile. Le frasi comuni e i ripieghi non contano: sono la voce di tutti.
+
+- L'elenco delle situazioni viene dal codice: **una situazione nuova nasce con la sua battuta di ripiego in una costante `LINES`**, ed è quello che la mette nella tabella. Chi può dire cosa (appuntato, sindaco, bambini) sta in `ONLY`, `ONLY_CHILDREN` e `NOT_FOR_CHILDREN` in testa alla prova.
+- Una frase scritta per una situazione che nessun codice chiede fa **fallire** la prova (refuso nella chiave). I buchi no: sono la misura.
+- `tools/ci/copertura_voci.sh` ha un `MINIMO`: chi aggiunge frasi lo alza, così la copertura non torna indietro.
+- Le dimensioni in più (un'opinione per ogni altro abitante, una frase per ogni luogo con `chiedi_posto_cosa@su=<luogo>`, un commento per grado di fatto con `commento_<grado>`) si misurano già; luoghi e fatti il codice li chiederà dal passo P3 della scheda.
+
+## Scene scritte a mano
+
+Dove: `sim/dialogue/scene/`, `tools/build_scenes.gd`, `tools/scene/<abitante>.gd` → `data/dialogue/scene/<id>.tres`, scheda 19 sezione 6.
+
+Una scena (`TalkScene`) è un dialogo scritto riga per riga: momenti (`SceneBeat`), righe del giocatore (`SceneChoice`, anche come prova con la percentuale), condizioni (`SceneGate`) e conseguenze (`SceneEffect`). `SceneRun` la fa svolgere senza toccare il mondo: raccoglie le battute da mostrare e le **richieste** da eseguire. `SceneBook` ricorda scene vissute, finali e segni, e si salva.
+
+- Una scena comincia solo quando valgono le sue condizioni (`opens`), si vive una volta, e **ogni finale lascia qualcosa che resta** (`SceneEffect.LASTING`).
+- Le condizioni leggono solo valori passati da fuori; gli effetti sono richieste che passano dalle porte di sempre (R6). Una scena non comanda nessuno.
+- `SceneCheck.problems()` rifiuta vicoli ciechi, momenti irraggiungibili, giri senza uscita, meno di due finali, menu che possono restare vuoti, prove senza strada per il fallimento. `tools/build_scenes.gd` non salva una scena con errori.
+- **Non ancora nel gioco**: il collegamento con `DialogueSession`, finestra, salvataggio e taccuino è il passo P4 della scheda 19, dopo S6 dei segreti. Oggi nessuna scena è scritta: il testo passa prima dall'utente.

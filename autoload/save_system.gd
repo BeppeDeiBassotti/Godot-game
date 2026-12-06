@@ -187,9 +187,12 @@ func _read(slot: String) -> Dictionary:
 
 
 ## Si salva solo con il paese caricato (non dal menu, non da una scena di prova).
+## Solo nella scena del gioco: nelle scene di prova (anteprime, arena degli zombie) niente
+## menu iniziale e niente salvataggi, che finirebbero sopra la partita vera.
 func _in_village() -> bool:
 	var scene := get_tree().current_scene
-	return scene != null and not get_tree().get_nodes_in_group(&"character").is_empty()
+	return scene != null and scene.scene_file_path == String(ProjectSettings.get_setting("application/run/main_scene")) \
+		and not get_tree().get_nodes_in_group(&"character").is_empty()
 
 
 # --- Sezioni della scena: corpi e oggetti per terra ----------------------------

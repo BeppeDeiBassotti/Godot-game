@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_dywct"]
+
+[resource]
+script = ExtResource("1_dywct")
+id = &"acqua_tubi"
+label = "Cambiare i tubi marci"
+area = &"acqua"
+before_text = "Dal rubinetto esce un filo d'acqua color ruggine, e sotto il lavatoio gocciola."
+after_text = "Tubi nuovi fino al muro. Non gocciola più niente."
+materials = {
+&"guarnizione": 2,
+&"tubo": 3
+}
+tools = Array[StringName]([&"chiave_inglese"])
+hours = 4.0
+min_help_hours = 1.0
+skilled = {
+&"gigi": 1.4
+}
+ask_help = "Mi terrebbe i tubi mentre li stringo?"
+help_session = 1.5
+effects = {
+&"acqua": 0.6
+}

@@ -21,6 +21,10 @@ const VERBS := {
 	&"hides": "{s} nasconde {o} in casa",
 	&"talks_to_goat": "{s} parla con le capre, e le capre rispondono",
 	&"debts": "{s} è pieno di debiti",
+	&"left_unpaid": "{s} non ha pagato quello che deve a {o}",
+	&"paid_back": "{s} ha saldato il suo debito con {o}",
+	&"lent_money": "{s} ha prestato dei soldi a {o}",
+	&"forgave_debt": "{s} ha condonato un debito a {o}",
 	&"missing_key": "{s} non trova più la {o}",
 	&"forced_lock": "{s} ha forzato la serratura{luogo}",
 	&"picked_lock": "{s} armeggiava con la serratura{luogo}",
@@ -54,6 +58,7 @@ const VERBS := {
 	&"goat_back": "{o}, la capra di {s}, è tornata da sola",
 	&"suspected": "dicono che {s} c'entri con la sparizione di {o}",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
+	&"rang_bell": "{s} è salito sul campanile e ha suonato la campana a martello",
 	&"saw_zombie": "uno di quelli del bosco è sceso in paese, l'hanno visto{luogo}",
 	&"came_armed": "{s} gira con un'arma in mano{luogo}",
 	# i segreti (scheda 18): di solito parla `Secret.told_as`, queste sono il ripiego
@@ -130,6 +135,9 @@ const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina"}
 ## `names`: id -> nome da mostrare (gli NPC). Il giocatore è "il forestiero", a meno che
 ## `names` non dica come lo chiama chi racconta (PlayerNames.names_for).
 static func describe(m: Memory, names: Dictionary) -> String:
+	# quello che il giocatore ha raccontato di sé (PlayerStory)
+	if m.verb == PlayerStory.VERB:
+		return PlayerStory.describe(m, names)
 	var template: String = VERBS.get(m.verb, "{s} e {o}: qualcosa è successo{luogo}")
 	# un segreto si racconta con le sue parole (Secret.told_as, con {s} = il padrone)
 	var secret := SecretCatalog.shared().by_fact(m.key())

@@ -65,6 +65,8 @@ const GRAB_AT := 0.45
 var move_input := Vector3.ZERO
 var wants_sprint := false
 var wants_crouch := false
+## Su o giù per una corda (-1..1), quando ci è appeso (start_climb).
+var climb_input := 0.0
 ## Animazione dell'attività in corso quando sta fermo (es. &"intagliare"). &"" = nessuna.
 var activity: StringName = &""
 ## Oggetto di scena da tenere mentre si fa `activity` (sim/activity_props.gd), &"" = niente.
@@ -119,6 +121,7 @@ var _lock_actions := CharacterLocks.new(self)
 var _theft_actions := CharacterTheft.new(self)
 var _combat := CharacterCombat.new(self)
 var _grab := CharacterGrab.new(self)
+var _climb := CharacterClimb.new(self)
 
 @onready var model: CharacterModel = get_node_or_null("Model")
 @onready var collision: CollisionShape3D = $CollisionShape3D
@@ -148,6 +151,12 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		if model != null:
 			model.update_locomotion(0.0, false, true, 0.0, false, activity, activity_prop)
+		return
+	if _climb.is_active():
+		_climb.tick(delta)
+		_was_on_floor = false
+		if model != null:
+			model.update_locomotion(0.0, false, false, 0.0, false, &"", &"")
 		return
 	var on_floor := is_on_floor()
 	if not on_floor:
@@ -201,6 +210,22 @@ func jump(from_air := false) -> bool:
 	velocity.y = jump_velocity
 	jumped.emit()
 	return true
+
+
+## Si aggrappa a una corda (world/corda_campana.gd): vedi CharacterClimb.
+func start_climb(rope: BellRope) -> bool:
+	if seated or is_busy() or is_knocked_out() or is_grabbing():
+		return false
+	_climb.start(rope)
+	return true
+
+
+func stop_climb() -> void:
+	_climb.stop()
+
+
+func is_climbing() -> bool:
+	return _climb.is_active()
 
 
 ## Si china e raccoglie un oggetto del mondo. Restituisce false se è troppo

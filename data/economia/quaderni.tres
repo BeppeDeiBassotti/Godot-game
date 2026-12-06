@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="DebtTerms" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/economy/debt_terms.gd" id="1_quaderni"]
+
+[resource]
+script = ExtResource("1_quaderni")
+keepers = {
+&"pina": 30,
+&"rosa": 20
+}
+tab_days = 7
+loan_days = 5
+loan_cap = 50
+never_pay = Array[StringName]([&"bill"])
+padding = {
+&"pina": 0.1
+}
+starting = Array[Dictionary]([{
+"debtor": &"bill",
+"creditor": &"rosa",
+"amount": 23,
+"kind": &"conto",
+"days_ago": 40,
+"what": "bicchieri",
+"defaulted": true
+}, {
+"debtor": &"bill",
+"creditor": &"don_livio",
+"amount": 10,
+"kind": &"prestito",
+"days_ago": 3,
+"what": "per mangiare"
+}, {
+"debtor": &"gigi",
+"creditor": &"ottavio",
+"amount": 20,
+"kind": &"prestito",
+"days_ago": 2,
+"what": "una mano a carte andata male"
+}, {
+"debtor": &"ernesto",
+"creditor": &"pina",
+"amount": 12,
+"kind": &"conto",
+"days_ago": 4,
+"what": "spesa"
+}, {
+"debtor": &"chiara",
+"creditor": &"pina",
+"amount": 18,
+"kind": &"conto",
+"days_ago": 6,
+"what": "spesa e ricariche del telefono"
+}, {
+"debtor": &"toni",
+"creditor": &"rosa",
+"amount": 9,
+"kind": &"conto",
+"days_ago": 5,
+"what": "due pranzi"
+}, {
+"debtor": &"rosa",
+"creditor": &"pina",
+"amount": 300,
+"kind": &"prestito",
+"days_ago": 20,
+"days": 90,
+"what": "i fornitori dell'osteria, l'inverno scorso"
+}])

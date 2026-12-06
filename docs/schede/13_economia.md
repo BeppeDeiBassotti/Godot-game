@@ -35,6 +35,6 @@ Fatto senza toccare `tools/build_npcs.gd` (lo modifica anche il thread degli abi
 - **Borseggio dei soldi**: nelle tasche aperte c'è "Prendi i soldi (X €)" (`ui/inventory_screen.gd`). Regole in `TheftRules.attempt_money()` (come un oggetto leggero, `MONEY_WEIGHT`), il furto da notare ha chiave `MONEY_KEY` e oggetto `soldi`; il corpo passa da `Character.steal_money()` → `Money.pay()`.
 
 Ancora da fare:
-- Debiti tra abitanti e prestiti, come intenzione sociale (il ricordo `debts` esiste già); "segnare sul conto" all'osteria per chi è al verde.
+- ~~Debiti tra abitanti e prestiti; "segnare sul conto" all'osteria per chi è al verde.~~ Fatto il 06/12/2026 (0.11): vedi `docs/sistemi/oggetti_ed_economia.md`, "Debiti e prestiti". Restano le righe del dialogo per il giocatore.
 - I soldi nel salvataggio (0.6, #110): fatto. `AgentState.money` si salva con l'agente (giocatore e menti), il furto dei soldi da notare con `stolen_items` (prova in `test_livelihood.gd`).
 - Il mini-modello delle frasi riaddestrato con gli atti del commercio (oggi solo parole chiave).

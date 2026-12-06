@@ -19,6 +19,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"orologio", _save_clock, _load_clock, 10)
 	registry.register(&"mondo", _save_world, _load_world, 20)
 	registry.register(&"lungo", _save_stalker, _load_stalker, 22)
+	registry.register(&"ondate", _save_waves, _load_waves, 23)
 	registry.register(&"agenti", _save_agents, _load_agents, 30)
 	registry.register(&"contenitori", _save_containers, _load_containers, 40)
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
@@ -26,6 +27,8 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"legge", _save_law, _load_law, 55)
 	registry.register(&"ordinanze", _save_ordinances, _load_ordinances, 56)
 	registry.register(&"segreti", _save_secrets, _load_secrets, 57)
+	registry.register(&"casa", _save_house, _load_house, 58)
+	registry.register(&"debiti", _save_debts, _load_debts, 59)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
 
@@ -40,7 +43,7 @@ func _load_clock(d: Dictionary) -> void:
 func _save_world() -> Dictionary:
 	return {"rng": {"seed": str(_w.rng.seed), "state": str(_w.rng.state)},
 		"items": _w.items.to_dict(), "locks": _w.locks.to_dict(), "deaths": _w.deaths.to_dict(),
-		"animals": _w.animals.to_dict(), "gunfire": _w.gunfire.to_dict(),
+		"animals": _w.animals.to_dict(), "gunfire": _w.gunfire.to_dict(), "bell": _w.bell.to_dict(),
 		"player_knowledge": _w.player_knowledge.to_dict(), "shops": _w.shops.duplicate()}
 
 
@@ -59,6 +62,7 @@ func _load_world(d: Dictionary) -> void:
 	_w.deaths.load_dict(d.get("deaths", {}))
 	_w.animals.load_dict(d.get("animals", {}))
 	_w.gunfire = Gunfire.from_dict(d.get("gunfire", {}))
+	_w.bell = BellAlarm.from_dict(d.get("bell", {}))
 	_w.player_knowledge = PlayerKnowledge.from_dict(d.get("player_knowledge", {}))
 	_saved_shops = d.get("shops", {})
 
@@ -70,6 +74,15 @@ func _save_stalker() -> Dictionary:
 
 func _load_stalker(d: Dictionary) -> void:
 	_w.stalker = StalkerState.from_dict(d)
+
+
+## L'arena degli zombie (WaveState): solo i primati, un'orda in corso non si salva.
+func _save_waves() -> Dictionary:
+	return _w.waves.to_dict()
+
+
+func _load_waves(d: Dictionary) -> void:
+	_w.waves = WaveState.from_dict(d)
 
 
 ## Gli agenti senza mente (il giocatore): quelli degli abitanti viaggiano con la mente.
@@ -182,6 +195,26 @@ func _save_ordinances() -> Dictionary:
 
 func _load_ordinances(d: Dictionary) -> void:
 	_w.ordinances.load_dict(d)
+
+
+## La casa della zia (scheda 21): materiali posati, ore fatte, chi ha dato una mano.
+## I modelli dei lavori vengono dai dati (data/casa/).
+func _save_house() -> Dictionary:
+	return _w.house.to_dict()
+
+
+func _load_house(d: Dictionary) -> void:
+	_w.house.load_dict(d)
+
+
+## I debiti (DebtBook): chi deve a chi, credito perso, precedenti. Un salvataggio di
+## prima dei debiti arriva vuoto: allora ripartono quelli di inizio partita.
+func _save_debts() -> Dictionary:
+	return _w.debts.to_dict()
+
+
+func _load_debts(d: Dictionary) -> void:
+	_w.debts.load_dict(d)
 
 
 func _save_director() -> Dictionary:
