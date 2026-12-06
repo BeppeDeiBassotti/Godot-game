@@ -325,6 +325,12 @@ static func voice() -> VoiceProfile:
 		"presentazione_no": ["Nome? No."],
 		"scritto_non_conosci": ["Chi? Non c'è."],
 		# il nome del giocatore (NameTalk, PassingTalk, Chatter): {tuo_nome}, {sentito}, {nome}
+		"chiede_in_mano": ["E quello?", "{oggetto}. Perché?"],
+		"chiede_motivo": ["Perché qui?"],
+		"chiede_origine": ["Di dove?"],
+		"curioso_ok": ["Mh.", "Ah."],
+		"curioso_rifiuto": ["Va bene."],
+		"curioso_rifiuto_riservato": ["Giusto."],
 		"chiedi_nome": ["Tu?", "E tu. Nome?"],
 		"chiedi_nome_sentito": ["Sei quel {sentito}. O no."],
 		"chiedi_nome_dopo": ["Ah. Nome?"],

@@ -25,6 +25,7 @@ const JUDGED := {
 	&"seen_high": 0.6, &"shared_substance": 0.6, &"offered_drugs": 1.0,
 	&"moved_thing": 0.5, &"took_away": 0.8, &"loitered": 0.5,
 	&"complimented": 1.0, &"amused": 1.0, &"shared_interest": 1.0, &"chatted_nicely": 1.0, &"pestered": 1.0,
+	&"left_unpaid": 0.8, &"paid_back": 0.6, &"lent_money": 1.0, &"forgave_debt": 1.0,
 	&"peed_in_public": 0.6, &"foraged_unlicensed": 0.2, &"armed_in_village": 0.3,
 }
 ## Punti di stima per punto di peso emotivo di un ricordo ancora vivissimo.

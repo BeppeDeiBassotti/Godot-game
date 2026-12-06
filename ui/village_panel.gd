@@ -10,7 +10,7 @@ const REFRESH_SECONDS := 1.0
 ## Soglie (dall'alto) per dire l'umore a parole (soddisfazione 0..100).
 const MOODS := [[80.0, "contento"], [60.0, "sereno"], [40.0, "così così"], [20.0, "giù"], [-INF, "nero"]]
 ## Soglie (dall'alto) per dire quanto gli piaci (affetto -100..100).
-const FEELINGS := [[50.0, "ti vuole bene"], [20.0, "ti trova simpatico"], [-10.0, "neutro"], [-40.0, "non ti sopporta"], [-INF, "ti detesta"]]
+const FEELINGS := [[50.0, "ti adora"], [20.0, "simpatia"], [-10.0, "neutro"], [-40.0, "antipatia"], [-INF, "ti odia"]]
 const GOOD := Color(0.56, 0.69, 0.48)
 const BAD := Color(0.79, 0.44, 0.38)
 
@@ -31,7 +31,7 @@ func _init() -> void:
 	box.add_child(_clock)
 	_pulse = UiStyle.label("", 11, UiStyle.TEXT_DIM)
 	_pulse.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_pulse.custom_minimum_size = Vector2(420, 0)
+	_pulse.custom_minimum_size = Vector2(380, 0)
 	box.add_child(_pulse)
 	box.add_child(HSeparator.new())
 	_rows = GridContainer.new()
@@ -62,7 +62,10 @@ func refresh() -> void:
 	for id: StringName in ids:
 		var mind: NpcMind = WorldState.minds[id]
 		_rows.add_child(UiStyle.label(mind.first_name(), 12, UiStyle.TEXT))
-		_rows.add_child(UiStyle.label(_doing(mind), 12, UiStyle.TEXT))
+		var doing := UiStyle.label(_doing(mind), 12, UiStyle.TEXT)
+		doing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		doing.custom_minimum_size = Vector2(170, 0)
+		_rows.add_child(doing)
 		var mood := mind.satisfaction
 		_rows.add_child(UiStyle.label("%s (%.0f)" % [word_for(MOODS, mood), mood], 12, _tint(mood - 50.0)))
 		var fond := mind.affection_for(AgentState.PLAYER_ID)

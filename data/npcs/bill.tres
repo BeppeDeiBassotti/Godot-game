@@ -51,7 +51,7 @@ need_id = &"sete"
 script = ExtResource("1_buogg")
 id = &"bere"
 display_name = "Bere"
-base_weight = 1.5
+base_weight = 3.0
 considerations = Array[ExtResource("2_v52gp")]([SubResource("Resource_oqj1r")])
 satisfies = {
 &"bagno": -60.0,

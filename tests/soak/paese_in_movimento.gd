@@ -123,6 +123,10 @@ func _on_action_changed(action: NpcAction, npc: Node3D) -> void:
 func _on_commitment(entry: Dictionary, npc: Node3D) -> void:
 	var id := (npc.get(&"mind") as NpcMind).npc_id
 	var tally: Dictionary = _outcomes.get_or_add(id, {"RESPECTED": 0, "LATE": 0, "MISSED": 0})
+	if entry["outcome"] == CovertRules.GIVEN_UP:
+		# un'attività nascosta lasciata perdere perché c'era gente: non è un impegno saltato
+		print("  %s  %s: \"%s\" lasciato perdere (c'era qualcuno)" % [_clock(_now()), id, entry["label"]])
+		return
 	tally[entry["outcome"]] += 1
 	if entry["outcome"] == "MISSED":
 		_missed.append("%s: %s delle %s (fatto %.1f di %.1f ore)" % [id, entry["label"], _clock(entry["start"]), entry["done"], entry["duration"]])
@@ -188,6 +192,8 @@ func _report(now: float) -> void:
 			_problems.append("%s salta più di metà dei suoi impegni (%d su %d)" % [id, o["MISSED"], total])
 	for line in _missed:
 		print("    saltato, ", line)
+	print("Debiti: %s" % world.debts.describe(now))
+	print("  precedenti: %s · senza credito: %s" % [world.debts.records, world.debts.cut.keys()])
 	if _arrived == 0:
 		_problems.append("nessun NPC è mai arrivato da nessuna parte")
 	if _problems.is_empty():

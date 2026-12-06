@@ -83,7 +83,7 @@ func _allowed() -> Dictionary:
 	for s: String in OTHERS:
 		out[s] = OTHERS[s]
 	var re := RegEx.create_from_string("\\{(\\w+)\\}")
-	for table: Dictionary in [Offense.LINES, YardRules.LINES, ExplainTalk.LINES, LawRules.LINES, SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES, Justice.LINES, InterestTalk.LINES, GiftTalk.LINES, Hurry.LINES, CounterTalk.LINES]:
+	for table: Dictionary in [Offense.LINES, YardRules.LINES, ExplainTalk.LINES, LawRules.LINES, SubstanceSight.LINES, WorldTalk.LINES, GoalTalk.LINES, IntentTalk.LINES, GrudgeTalk.LINES, VisitRules.LINES, Assault.LINES, Justice.LINES, InterestTalk.LINES, GiftTalk.LINES, Hurry.LINES, CounterTalk.LINES, CuriousTalk.LINES]:
 		for key: Variant in table:
 			var names: Array = []
 			for m in re.search_all(String(table[key])):
@@ -93,6 +93,14 @@ func _allowed() -> Dictionary:
 	for topic: StringName in Interests.TOPICS:
 		out["interesse_ama_%s" % topic] = ["tema"]
 		out["interesse_odia_%s" % topic] = ["tema"]
+	# le domande al giocatore (CuriousTalk): chiede_<domanda>, chiede_<domanda>_sentito, risposta_<domanda>_<risposta>
+	for q: StringName in PlayerStory.QUESTIONS:
+		var def: Dictionary = PlayerStory.QUESTIONS[q]
+		var asked: Array = ["chi", "oggetto"]
+		out["chiede_%s" % q] = asked
+		out["chiede_%s_sentito" % q] = asked + ["x"]
+		for ans: Dictionary in def["answers"]:
+			out["risposta_%s_%s" % [q, ans["id"]]] = []
 	# le domande su quello che sta facendo (ActivityTalk): una situazione per azione
 	for action: String in ActivityTalk.QUESTIONS:
 		out["attivita_%s" % action] = []
@@ -155,7 +163,7 @@ func test_rendered_lines_are_clean() -> void:
 	var values := {}
 	for s: String in ["morto", "colpevole", "etichetta", "fatto", "saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
 			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome",
-			"tuo_nome", "sentito", "multa", "ore", "tema", "prezzo"]:
+			"tuo_nome", "sentito", "multa", "ore", "tema", "prezzo", "x", "mio"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)

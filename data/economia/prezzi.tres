@@ -46,7 +46,21 @@ by_item = {
 &"canna": 5,
 &"cime_canapa": 4,
 &"cocaina": 60,
-&"metanfetamina": 40
+&"metanfetamina": 40,
+&"asse": 4,
+&"chiodi": 3,
+&"pioda": 5,
+&"vetro": 8,
+&"mastice": 4,
+&"cardine": 2,
+&"tubo_stufa": 10,
+&"mattone": 3,
+&"calce": 4,
+&"tubo": 7,
+&"guarnizione": 1,
+&"rubinetto": 15,
+&"paglia": 1,
+&"tela": 4
 }
 by_tag = {
 &"arma_bianca": 25,

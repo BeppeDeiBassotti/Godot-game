@@ -42,6 +42,14 @@ func _ready() -> void:
 	# la CI e le prove partono direttamente nel paese).
 	if DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has(NEW_GAME_ARG):
 		_show_start_menu.call_deferred()
+	elif DisplayServer.get_name() != "headless":
+		# nuova partita dal menu Esc: senza menu iniziale, all'ora di partenza di base
+		_start_new_game.call_deferred()
+
+
+func _start_new_game() -> void:
+	if _in_village():
+		MainMenu.start_at(TimeSkip.NEW_GAME_HOUR)
 
 
 func _show_start_menu() -> void:

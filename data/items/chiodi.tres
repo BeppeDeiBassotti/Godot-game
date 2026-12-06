@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"chiodi"
+display_name = "Scatola di chiodi"
+description = "Una scatola di chiodi da carpentiere. Qualcuno è già storto."
+weight = 0.3
+volume = 0.27
+scene_path = "res://assets/oggetti/chiodi.tscn"
+tags = Array[StringName]([&"materiale", &"ferramenta"])

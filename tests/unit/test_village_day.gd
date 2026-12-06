@@ -66,8 +66,13 @@ func _count(places: Dictionary, id: StringName, place: String, hour: int, day_li
 	return n
 
 
+## Le notti (giorno che finisce) in cui Ernesto sale alla miniera: martedì e sabato.
+const MINE_NIGHTS: Array[int] = [2, 6]
+
+
 func test_everybody_sleeps_at_night_in_their_bed() -> void:
 	var r := _simulate(7)
+	var at_mine := 0
 	for id in IDS:
 		var nights := 0
 		for d in range(1, 7):
@@ -75,7 +80,13 @@ func test_everybody_sleeps_at_night_in_their_bed() -> void:
 			var seen: Array = r.places[id].get(d * 24 + hour, [])
 			if ("letto_%s:dorme" % SHARED_BED.get(id, id)) in seen:
 				nights += 1
+			elif id == &"ernesto" and d in MINE_NIGHTS:
+				# le notti di martedì e sabato è alla miniera, o per strada (scheda 18)
+				nights += 1
+				if seen.any(func(s: String) -> bool: return s.begins_with("miniera")):
+					at_mine += 1
 		assert_true(nights >= 5, "%s dorme nel suo letto di notte almeno 5 notti su 6: %d" % [id, nights])
+	assert_true(at_mine >= 1, "Ernesto alle due di notte del martedì o del sabato è alla miniera: %d" % at_mine)
 
 
 func test_daily_routines() -> void:
