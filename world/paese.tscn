@@ -3515,10 +3515,10 @@ script = ExtResource("110_indizio")
 thing = &"lettere_nel_breviario"
 radius = 1.2
 
-[node name="ricevuta_keller" type="Marker3D" parent="Indizi"]
+[node name="quaderno_delle_consegne" type="Marker3D" parent="Indizi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.639, 0.000, 2.317)
 script = ExtResource("110_indizio")
-thing = &"ricevuta_keller"
+thing = &"quaderno_delle_consegne"
 inside = &"credenza_aldo_2"
 
 [node name="registro_trasferte" type="Marker3D" parent="Indizi"]
@@ -3533,22 +3533,22 @@ script = ExtResource("110_indizio")
 thing = &"chiave_cancello_miniera"
 inside = &"credenza_aldo_2"
 
-[node name="franchi_nella_busta" type="Marker3D" parent="Indizi"]
+[node name="banconote_nella_busta" type="Marker3D" parent="Indizi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.717, 0.000, -15.234)
 script = ExtResource("110_indizio")
-thing = &"franchi_nella_busta"
+thing = &"banconote_nella_busta"
 radius = 1.5
 
-[node name="scheggia_fluorite" type="Marker3D" parent="Indizi"]
+[node name="cristallo_azzurro" type="Marker3D" parent="Indizi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.409, -2.150, 11.709)
 script = ExtResource("110_indizio")
-thing = &"scheggia_fluorite"
+thing = &"cristallo_azzurro"
 radius = 1.5
 
-[node name="polvere_sugli_scarponi" type="Marker3D" parent="Indizi"]
+[node name="puzza_di_chimica" type="Marker3D" parent="Indizi"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.825, 0.000, 8.587)
 script = ExtResource("110_indizio")
-thing = &"polvere_sugli_scarponi"
+thing = &"puzza_di_chimica"
 radius = 1.5
 
 [node name="disegno_di_michele" type="Marker3D" parent="Indizi"]

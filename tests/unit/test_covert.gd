@@ -26,7 +26,7 @@ func _init() -> void:
 	giulia.first_goals.clear()
 	secret = S.secret(&"scavi", &"giulia", {
 		"title": "Giulia scava di notte", "vague_title": "Giulia di notte esce",
-		"fact_verb": &"smuggles", "fact_object": &"cristalli", "involved": [&"rosa"],
+		"fact_verb": &"cooks_drugs", "fact_object": &"cristalli", "involved": [&"rosa"],
 	}, [S.witnessed(&"vista_scavare", &"foto_miniera", &"miniera", 60.0, "L'hai vista scavare all'imbocco, di notte."),
 		S.overheard(&"discorso", &"tra_segreto", 45.0, "Ne parlava sottovoce con Rosa.")])
 	giulia.secrets = [secret] as Array[Secret]
@@ -211,9 +211,9 @@ func test_ernesto_goes_to_the_mine_on_tuesday_and_saturday_nights() -> void:
 	assert_false(night.applies_on(0) or night.applies_on(3))
 	assert_not_null(SecretCatalog.shared().find(night.covert_secret), "il segreto esiste")
 	var mine := SecretCatalog.shared().find(&"miniera")
-	assert_not_null(mine.clue_for(Clue.Kind.WITNESSED, &"scavare_miniera"), "vederlo scavare è un indizio scritto")
+	assert_not_null(mine.clue_for(Clue.Kind.WITNESSED, &"cuocere_miniera"), "vederlo entrare è un indizio scritto")
 	var mind := NpcMind.from_definition(def)
-	assert_true(CovertRules.is_covert_action(mind, &"scavare_miniera"), "da sola non la sceglie mai")
+	assert_true(CovertRules.is_covert_action(mind, &"cuocere_miniera"), "da sola non la sceglie mai")
 
 
 func test_family_awake_at_home_does_not_stop_him() -> void:

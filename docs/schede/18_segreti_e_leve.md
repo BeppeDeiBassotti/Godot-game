@@ -49,7 +49,7 @@ La classe resta `Secret` (la usano già `NpcDefinition` e i frasari) ma diventa 
 | `uses_drugs` | sostanze di nascosto | NUISANCE | multa (scheda 16, S5) |
 | `snoops` | chi apre la posta, chi spia | THEFT | multa |
 | `embezzled` | soldi presi dove non si doveva | THEFT | multa grossa o cella |
-| `smuggles` | contrabbando (la miniera) | THEFT | cella |
+| `cooks_drugs` | fabbricare droga (la miniera; fino al 06/12 era `smuggles`, contrabbando) | THEFT | cella |
 | `harmed`, `killed` | il male fatto a qualcuno | VIOLENCE, GRAVE | cella (ci sono già) |
 
 Un segreto nuovo sceglie un verbo; un verbo nuovo è una riga in quelle tabelle e una in `MemoryText`. Nessun `if` per segreto.

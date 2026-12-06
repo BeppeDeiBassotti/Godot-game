@@ -61,7 +61,7 @@ static func topics() -> Array[DialogueTopic]:
 			"min_rapport_surface": -100.0, "affection_delta": -3.0,
 		}),
 		T.topic(&"a_ricevuta", "Tra le <<sue|tue>> carte c'è una ricevuta di una ditta di Lugano.", {
-			"clues": [&"ricevuta_keller", &"registro_trasferte", &"chiave_cancello_miniera"],
+			"clues": [&"quaderno_delle_consegne", &"registro_trasferte", &"chiave_cancello_miniera"],
 			"secret_id": &"miniera", "sensitivity": 25.0,
 			"answer_surface": "Lei ha frugato negli atti del Comune? Primo: è un reato. Secondo: è un acquisto di materiale didattico. Minerali. Da collezione. Per la scuola.",
 			"min_rapport_surface": -100.0, "affection_delta": -5.0,
