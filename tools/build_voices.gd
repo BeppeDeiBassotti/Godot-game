@@ -2,10 +2,15 @@ extends SceneTree
 ## Genera le voci degli abitanti: un file per abitante in tools/voci/<abitante>.gd
 ## (`static func voice() -> VoiceProfile`) diventa data/dialogue/voci/<abitante>.tres.
 ## I file che cominciano con "_" sono aiutanti (sintassi delle chiavi in tools/voci/_base.gd).
+## Le battute in più di un abitante stanno in tools/voci/altre/<abitante>.gd
+## (`static func lines() -> Dictionary`, stesse chiavi): si aggiungono al suo frasario.
+## Stanno in un file a parte perché il file principale lo toccano anche altri lavori.
 ## Uso:  godot --headless --path . --script res://tools/build_voices.gd
 ## Si possono ritoccare nell'editor; rilanciare questo script li riscrive.
 
+const V := preload("res://tools/voci/_base.gd")
 const SOURCES := "res://tools/voci"
+const EXTRA := "res://tools/voci/altre/%s.gd"
 
 
 func _init() -> void:
@@ -21,6 +26,10 @@ func _init() -> void:
 		if v.npc_id != StringName(file.trim_suffix(".gd")):
 			push_error("%s: l'id della voce è %s" % [file, v.npc_id])
 			failed = true
+		var extra := EXTRA % v.npc_id
+		if ResourceLoader.exists(extra):
+			var more: Dictionary = (load(extra) as GDScript).call("lines")
+			v.book.lines.append_array(V.book(v.npc_id, more).lines)
 		var err := ResourceSaver.save(v, VoiceProfile.DIR % v.npc_id)
 		print("%s: %d frasi, %s" % [v.npc_id, v.book.lines.size(), "ok" if err == OK else "ERRORE %d" % err])
 		failed = failed or err != OK
