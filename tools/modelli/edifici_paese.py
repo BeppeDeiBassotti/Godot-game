@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 
-from arredo_interni import catino, fornello, gabinetto, latrina, lavello, letto, panca, pentola, stufa, tavolata, tavolo
+from arredo_interni import catino, fornello, gabinetto, latrina, lavello, giacigli, letto, panca, pentola, stufa, tavolata, tavolo
 from kit_casa import UP, House, Opening, Style, _slots
 from lowpoly import Mesh, by_normal
 
@@ -62,7 +62,7 @@ def arreda_sopra(house: House, extra: Mesh, col: Mesh) -> dict:
 	bx1 = s * xi
 	bx0 = bx1 - s * 1.0
 	lo, hi = sorted((bx0, bx1))
-	letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, y)
+	punti["postazioni"].extend(letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, y))
 	punti["letto"] = ((lo + hi) / 2 - s * 0.9, y, -zi + 1.0)
 	house.contenitori.append({"kind": "baule", "pos": ((lo + hi) / 2, y, -zi + 2.45), "rot": 0.0})
 	house.contenitori.append({"kind": "comodino", "pos": (s * (xi - 1.32), y, -zi + 0.22), "rot": 0.0})
@@ -374,6 +374,7 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	extra.box((x0, y, z1), (x1, y + 0.8, z1 + 0.06), "legno_scuro")
 	col.box((x0, y, z0), (x1, y + 0.55, z1 + 0.06), "legno")
 	h.punti.setdefault("letti_extra", {})["nino"] = (0.4, st.h_ground, 2.6)
+	h.punti.setdefault("postazioni", []).extend(giacigli(x0, x1, z0, z1, y + 0.45, head_at_z0=False))
 	# il banco di traverso, dal muro di sinistra: dietro c'è il retro con la dispensa
 	# (a 2 m dal muro di fondo: dietro, tra gli scaffali e il banco, ci passano la Pina e chi
 	# entra dalla finestra del retro; con 1,7 m il corridoio era troppo stretto)
@@ -720,7 +721,7 @@ def baita_margaro() -> tuple[House, Mesh, Mesh]:
 		"postazioni": [],
 	}
 	# letto nell'angolo di fondo a sinistra
-	letto(extra, col, -xi + 0.05, -xi + 1.0, -zi + 0.06, -zi + 2.0, 0.0)
+	punti["postazioni"].extend(letto(extra, col, -xi + 0.05, -xi + 1.0, -zi + 0.06, -zi + 2.0, 0.0))
 	punti["letto"] = (-xi + 1.45, 0.0, -zi + 1.0)
 	h.contenitori.append({"kind": "baule", "pos": (-xi + 0.52, 0.0, -zi + 2.4), "rot": 0.0})
 	# la stufa nell'angolo di fondo a destra, con la pentola

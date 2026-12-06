@@ -236,14 +236,29 @@ def secchio_bisogni(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
 	col.box((cx - 0.19, 0, cz - 0.19), (cx + 0.19, 0.36, cz + 0.19), "ferro")
 
 
-def letto(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: float, y: float) -> None:
-	"""Letto di legno con materasso, coperta e cuscino (la testata è verso z0)."""
+def giacigli(x0: float, x1: float, z0: float, z1: float, y: float, head_at_z0: bool = True) -> list:
+	"""Le postazioni "letto" (world/postazione.gd) di un letto da x0 a x1 e da z0 a z1 col
+	piano del materasso a quota `y`: chi dorme ci si sdraia sopra con la testa sul cuscino
+	(l'animazione dormire ha la testa verso +Z locale, quindi la postazione guarda dai piedi
+	alla testata). Un letto largo ne ha due, uno per parte."""
+	width = abs(x1 - x0)
+	n = 2 if width >= 1.4 else 1
+	lo = min(x0, x1)
+	hz = z0 + 0.85 if head_at_z0 else z1 - 0.85
+	yaw = math.pi if head_at_z0 else 0.0
+	return [("letto", lo + width * (i + 0.5) / n, y, hz, yaw) for i in range(n)]
+
+
+def letto(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: float, y: float) -> list:
+	"""Letto di legno con materasso, coperta e cuscino (la testata è verso z0). Restituisce
+	le postazioni dove ci si sdraia (giacigli)."""
 	m.box((x0, y, z0), (x1, y + 0.35, z1), "legno_scuro")
 	m.box((x0 + 0.05, y + 0.35, z0 + 0.05), (x1 - 0.05, y + 0.5, z1 - 0.05), "crema")
 	m.box((x0 + 0.03, y + 0.45, z0 + 0.55), (x1 - 0.03, y + 0.55, z1 - 0.03), "rosso_scuri")
 	m.box((x0 + 0.15, y + 0.5, z0 + 0.1), (x1 - 0.15, y + 0.62, z0 + 0.45), "bianco")
 	m.box((x0, y, z0 - 0.06), (x1, y + 1.0, z0), "legno_scuro")
 	col.box((x0, y, z0 - 0.06), (x1, y + 0.55, z1), "legno")
+	return giacigli(x0, x1, z0, z1, y + 0.45)
 
 
 def cassapanca(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0) -> None:
@@ -342,7 +357,7 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double
 	bx1 = s * xi
 	bx0 = bx1 - s * bed_w
 	lo, hi = sorted((bx0, bx1))
-	letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, st.h_ground)
+	punti.setdefault("postazioni", []).extend(letto(extra, col, lo, hi, -zi + 0.06, -zi + 2.0, st.h_ground))
 	punti["letto"] = ((lo + hi) / 2 - s * (bed_w / 2 + 0.4), st.h_ground, -zi + 1.0)
 	# di sopra, contro il muro laterale dalla parte del letto: il catino per lavarsi
 	wash_z = min(1.1, zi - 0.8)

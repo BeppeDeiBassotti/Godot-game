@@ -96,6 +96,8 @@ static func voice() -> VoiceProfile:
 		"passa_saluto": ["Ohé!", "Salve salve!"],
 		"passa_notte": ["Notte, campione!"],
 		"presentazione": ["Gigi, per servirti. Il marito della Rosa. L'altra metà dell'osteria. La metà piccola."],
+		"chiede_carte": ["Giochi a carte? Briscola, scopa? Che il giovedì ci manca sempre il quarto."],
+		"gusto_carte_uguale": ["Allora giovedì sera sei dei nostri. Ma non barare, che Ernesto se ne accorge."],
 		"chiedi_nome": ["E tu come ti chiami, campione? Così ti segno sul quaderno. Scherzo. Forse."],
 		"chiedi_nome_sentito": ["Aspetta aspetta: tu sei quel {sentito}? Al banco ti nominano spesso."],
 		"nome_ricevuto": ["{tuo_nome}! Piacere. Uno con un nome così, ai miei tempi, faceva il cantante."],
