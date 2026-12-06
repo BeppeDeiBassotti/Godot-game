@@ -225,4 +225,21 @@ static func voice() -> VoiceProfile:
 		"passa_amico_nome": ["{tuo_nome}! Vieni a giocare!"],
 		"scritto_non_capisce": ["Eh? Non ho capito.", "Cosa vuol dire?"],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"nino", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_bocce": ["Le bocce! Io bocciamo tutto! Pam! Il pallino è volato fino alla fontana una volta!", "Gigi dice che ho la mano fortunata. Cosa vuol dire fortunata? Che vinco?"],
+	"interesse_ama_bestie": ["Le bestie! La capra di Tóni si chiama Bianchina e mangia tutto, anche i lacci! Perché mangia i lacci?", "Io da grande faccio il pastore. O il cane. Si può fare il cane?"],
+	"interesse_tiepido": ["{tema}? Boh. Perché?", "Mh, {tema}. È noioso? Sembra noioso."],
+	"interesse_odia": ["I libri? Bleah! La maestra me li fa leggere per forza!", "Noooo, che noia! Parliamo d'altro!"],
+	"regalo_adora": ["Per me?! {oggetto}! Grazie grazie grazie! Lo faccio vedere a tutti!", "Davvero è mio? Sei il più bravo del paese!"],
+	"regalo_grazie": ["Grazie! {oggetto}! Bello!"],
+	"regalo_no": ["Non lo voglio! La mamma dice che non devo prendere queste cose."],
+	"fretta_ancora": ["Ancora? Devo andare! {motivo}!"],
+	"fretta_basta": ["Uffa! Lasciami andare, che poi la mamma mi sgrida!"],
+}

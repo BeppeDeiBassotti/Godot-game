@@ -156,6 +156,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Rapporti (`rapporti.md`)
 - **Ricordi** (`Memory`, `MemoryStore`) con fonte, affidabilità, peso emotivo, salienza che decade. **Stima** = affetto + giudizio fresco dai ricordi (`mind.regard_for(id)`), residuo quando un ricordo forte si dimentica, perdono secondo il carattere.
+- **Affetto che si guadagna** (`Warmth`, 05/12/2026, richiesta dell'utente): gesti con attese separate, tetto al giorno, guadagno che resta, cose belle come ricordi che crescono giorno dopo giorno; "Parliamo di…" sugli argomenti e giochi preferiti (`Interests`, 13 temi, 5 giochi con oggetto), "Regala…" (`GiftTalk`), chi ha fretta si scoccia se lo fermi di nuovo (`Hurry`). **Regola dell'utente: certe righe si aprono solo con abbastanza confidenza, come una progressione** (vedi `rapporti.md`). Numeri da tarare con le revisioni dell'utente: non perderci tempo prima.
 - **Intenzioni sociali** (I1–I5): fare pace, scusarsi, sparlare, invitare a bere, aiutare, difendere gli amici; con il giocatore: ti dicono per primi cosa avevano in mente, ti chiedono una mano, ricordano le promesse, ti vengono incontro.
 - **Legami** (`Bonds`): amicizie, cotte, coppie, gelosie (vere tra sposati, secondo il carattere), rotture; nascono da chiacchiere, serate, caso e voci. Cotte anche per il giocatore (niente coppia col giocatore).
 - **Carattere** (scheda 10): tratti, valori, gusti che pesano su perdono, favori, aiuto, chiacchiere, voci, attività; il carattere cambia piano (`CharacterDrift`).

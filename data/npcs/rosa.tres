@@ -588,8 +588,8 @@ values = {
 &"soldi": 80.0,
 &"verita": 25.0
 }
-likes = Array[StringName]([&"osteria", &"cucinare", &"servire"])
-dislikes = Array[StringName]([&"bosco"])
+likes = Array[StringName]([&"osteria", &"cucinare", &"servire", &"tombola", &"cucina"])
+dislikes = Array[StringName]([&"bosco", &"scacchi"])
 
 [sub_resource type="Resource" id="Resource_ll12d"]
 script = ExtResource("14_skf5q")

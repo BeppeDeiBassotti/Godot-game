@@ -569,8 +569,8 @@ values = {
 &"soldi": 75.0,
 &"verita": 35.0
 }
-likes = Array[StringName]([&"negozio", &"messa"])
-dislikes = Array[StringName]([&"osteria"])
+likes = Array[StringName]([&"negozio", &"messa", &"tombola", &"cucina"])
+dislikes = Array[StringName]([&"osteria", &"montagna"])
 
 [sub_resource type="Resource" id="Resource_xmkcv"]
 script = ExtResource("12_vl4nc")

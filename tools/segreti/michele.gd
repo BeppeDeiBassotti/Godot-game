@@ -17,7 +17,7 @@ static func secrets() -> Array[Secret]:
 			"stake": 25.0, "cover": "Mh.",
 			"aftermath": [&"rimedia"],
 		}, [
-			S.evidence(&"latta_sotto_il_ponte", &"latta_sotto_il_ponte", &"piazzetta", 60.0, "Sotto il ponte una latta piena di cose luccicanti: occhiali, un ditale, una chiave."),
+			S.evidence(&"latta_sotto_il_ponte", &"latta_sotto_il_ponte", &"piazzetta", 60.0, "Sotto il vecchio carretto della piazza una latta piena di cose luccicanti: occhiali, un ditale, una chiave."),
 			S.witnessed(&"gazza_sul_davanzale", &"chiamare_gazza", &"piazzetta", 30.0, "Una gazza prende una cosa da un davanzale e la porta a Michele."),
 			S.testimony(&"nino@gazza", &"nino", 35.0, "Nino: Michele ha un uccello che gli porta i tesori."),
 		]),
