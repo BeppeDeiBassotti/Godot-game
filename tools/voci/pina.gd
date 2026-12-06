@@ -200,5 +200,14 @@ static func voice() -> VoiceProfile:
 		"nome_cambiato": ["Ah, quindi mi ha detto una balla. Me la segno, sa."],
 		"passa_saluto_nome": ["{saluto}, {tuo_nome}!"],
 		"passa_amico_nome": ["Ciao {tuo_nome}! Passa dal negozio."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_sollecito": ["{chi}, sul quadernino ci sono sempre quei {soldi}. Uno, due, tre... li conto ogni sera.", "{chi}, non per mettere fretta, ma quei {soldi} sono lì da un pezzetto."],
+		"debito_sollecito_perso": ["{chi}, i miei {soldi}. Li ho segnati in rosso, sa?", "Sempre {soldi}, {chi}. Il quadernino non dimentica."],
+		"debito_sollecito_tu": ["Sul quadernino ci sono sempre quei {soldi}, eh. Quando passa a saldare?", "Non per mettere fretta, ma mi deve {soldi}. Li ho contati due volte."],
+		"debito_basta": ["Basta così, {chi}. Finché non vedo i {soldi}, niente più conticino.", "Il quadernino per Lei è chiuso, {chi}. {soldi}, e poi ne riparliamo."],
+		"debito_basta_tu": ["Basta così. Finché non vedo i {soldi}, da me si paga subito e in contanti.", "Il quadernino per Lei è chiuso. {soldi}, e poi ne riparliamo."],
+		"debito_grazie": ["Oh, brava gente. Cancello subito la righetta.", "Uno, due, tre... tornano. Segnato, grazie."],
+		"prestito_no": ["Eh no, mi spiace. I soldini del negozio non si toccano.", "Prestare? Io segno la spesa, non faccio la banca."],
+		"prestito_si": ["Tenga. Ma lo segno, eh: {soldi}, con la data.", "Va bene, {soldi}. Sul quadernino, pagina a parte."],
 	})
 	return v

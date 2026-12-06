@@ -271,5 +271,10 @@ static func voice() -> VoiceProfile:
 		"attivita_canna": ["Mh. Erbe. Di montagna. Fanno bene alle ossa e male alla memoria.", "Tabacco. Più o meno."],
 		"attivita_piante": ["Piante mie. Mh. Crescono bene, quassù. Non chiedere altro.", "Erbe per la pipa. Le annaffio io, le fuma Tóni."],
 		"dorme": ["Zzz... Bianchina... torna qui... zzz."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_saldo": ["Tieni. {soldi}. Mh.", "{soldi}. Pari."],
+		"debito_scusa": ["Mh. Quando vendo le tome.", "Lo so."],
+		"prestito_si": ["Mh. Tieni. {soldi}."],
+		"prestito_no": ["No. Mh."],
 	})
 	return v

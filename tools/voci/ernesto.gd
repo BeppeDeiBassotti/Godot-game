@@ -367,5 +367,13 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["Cerea, {tuo_nome}.", "{tuo_nome}. Neh."],
 		"passa_amico_nome": ["Oh, {tuo_nome}! Una sera <<venga|vieni>> che <<le|ti>> offro un bicchiere."],
 		"tra_nome_diverso": ["{sentito}? Boja. A me ha detto {nome}, neh.", "Ma va' là. A me ha detto che si chiama {nome}."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_saldo": ["Tieni. {soldi}. Non mi piace avere conti in giro, neh.", "Ecco i {soldi}. Siamo pari."],
+		"debito_rata": ["{soldi}, per adesso. Il resto a fine settimana."],
+		"debito_scusa": ["Boja, lo so. Appena vendo la legna.", "Lo so. Non me lo dire due volte."],
+		"debito_sollecito": ["{chi}. Quei {soldi}. Non sono mica una banca, neh."],
+		"debito_sollecito_tu": ["Quei {soldi}. Non me li sono dimenticati, neh."],
+		"prestito_no": ["No. I soldi prestati rovinano le amicizie.", "Boja, no. Ho una famiglia."],
+		"prestito_si": ["Tieni. {soldi}. E li rivoglio, neh."],
 	})
 	return v

@@ -354,5 +354,11 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["'Giorno, {tuo_nome}.", "{tuo_nome}."],
 		"passa_amico_nome": ["Oh. {tuo_nome}."],
 		"tra_nome_diverso": ["{sentito}? A me ha detto {nome}.", "No. {nome}, ha detto a me."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_sollecito": ["{chi}. I {soldi}.", "{chi}. Quei {soldi}. Le bestie mangiano tutti i giorni."],
+		"debito_sollecito_tu": ["I {soldi}. Quando?"],
+		"debito_grazie": ["Bene.", "A posto."],
+		"prestito_si": ["Tieni. {soldi}."],
+		"prestito_no": ["No."],
 	})
 	return v
