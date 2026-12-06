@@ -553,7 +553,7 @@ func rosa() -> NpcDefinition:
 	d.actions = common(&"casa_rosa", [[23.5, 24.0], [0.0, 7.0]], [[7.0, 8.0]], [[7.5, 8.5]])
 	d.actions[-1].base_weight = 1.0  # l'ostessa mangia al bancone
 	d.actions.append_array([
-		at_station(act(T, &"posta", "Ritirare la posta alla corriera", &"guardarsi_intorno", &"fermata", 0.75, 1.0, {&"scopo": 15.0, &"socialita": 5.0}, [days(LUN_SAB), window(8.5, 10.5)], [[9.0, 10.0]]), &"posta"),
+		at_station(act(T, &"posta", "Ritirare i pacchi dell'osteria alla corriera", &"guardarsi_intorno", &"fermata", 0.75, 1.0, {&"scopo": 15.0, &"socialita": 5.0}, [days(LUN_SAB), window(8.75, 10.5)], [[9.0, 10.0]]), &"posta"),
 		at_station(act(A, &"cucinare", "Cucinare per l'osteria", &"cucinare", &"osteria", 1.0, 0.8, {&"scopo": 20.0}, [window(9.5, 12.0)], [[10.0, 11.0]]), &"cucina"),
 		at_station(act(T, &"servire", "Servire all'osteria", &"servire", &"osteria", 1.0, 1.2, {&"scopo": 15.0, &"socialita": 15.0, &"divertimento": 10.0, &"sete": 6.0}, [window(10.0, 24.0)], [[11.0, 14.5], [17.5, 23.5]]), &"dietro_banco"),
 		sunday_mass(1.0),
@@ -569,7 +569,7 @@ func rosa() -> NpcDefinition:
 		giving(step("Ritirare le patate per il forestiero", &"provviste", 0.75, 14.75, 17.5, 0.75), &"patata", 2),
 	], 4)]
 	d.schedule = [
-		commit(&"posta", "Posta alla corriera", &"posta", 9.0, 0.6, 0.5, LUN_SAB),
+		commit(&"posta", "Pacchi alla corriera", &"posta", 9.0, 0.6, 0.5, LUN_SAB),
 		commit(&"cucina", "Cucinare per l'osteria", &"cucinare", 10.0, 0.9, 0.5, LUN_SAB),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.5, DOMENICA),
 		commit(&"servizio_pranzo", "Servire il pranzo", &"servire", 11.25, 3.0, 0.8, TUTTI, 0.75),
@@ -692,7 +692,7 @@ func giulia() -> NpcDefinition:
 
 
 func ottavio() -> NpcDefinition:
-	var d := definition(&"ottavio", "Ottavio Zanetti", 45, "Pastore. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra.",
+	var d := definition(&"ottavio", "Ottavio Zanetti", 45, "Portalettere. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra.",
 		character(personality(20, 70, 30, 60, 55), [&"taciturno", &"stralunato", &"generoso"],
 			{&"lavoro": 70.0, &"comunita": 30.0, &"soldi": 30.0, &"verita": 60.0}, [&"prato_capre", &"stalla", &"mungere"], [&"piazzetta"]), &"casa_ottavio", H.KEY_UNDER_MAT, &"sotto_zerbino",
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30),
@@ -703,9 +703,15 @@ func ottavio() -> NpcDefinition:
 	d.actions.append_array([
 		at_station(act(A, &"stalla", "Mungere e governare le bestie", &"mungere", &"stalla", 1.5, 1.3, {&"scopo": 25.0}, [window(4.5, 9.0)], [[5.0, 7.0]]), &"mungere"),
 		at_station(act(A, &"stalla_sera", "Mungitura della sera", &"mungere", &"stalla", 1.0, 0.8, {&"scopo": 20.0}, [need_c(&"scopo"), window(16.5, 19.5)], [[17.5, 18.5]]), &"mungere"),
-		act(A, &"pranzo_sacco", "Pranzo al sacco al pascolo", &"mangiare", &"prato_capre", 0.5, 1.2, {&"fame": 90.0}, [need_c(&"fame"), days(LUN_SAB), window(11.5, 14.5)], [[12.0, 13.5]]),
+		# il portalettere (storia approvata il 05/12, O2): ritira il sacco alla corriera prima
+		# di Rosa, poi fa il giro: osteria, municipio, negozio. Su alla baita di Tóni non sale.
+		at_station(act(T, &"ritiro_posta", "Ritirare il sacco della posta alla corriera", &"guardarsi_intorno", &"fermata", 0.6, 1.3, {&"scopo": 20.0}, [days(LUN_SAB), window(7.75, 9.25)], [[8.0, 9.0]]), &"posta"),
+		act(T, &"consegna_osteria", "Portare la posta all'osteria", &"parlare", &"osteria", 0.6, 1.3, {&"scopo": 15.0, &"socialita": 10.0}, [days(LUN_SAB), window(9.0, 10.5)], [[9.25, 10.25]]),
+		act(T, &"consegna_municipio", "Portare la posta in municipio", &"parlare", &"municipio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 5.0}, [days(LUN_SAB), window(10.0, 11.5)], [[10.25, 11.0]]),
+		act(T, &"consegna_negozio", "Portare la posta al negozio", &"parlare", &"negozio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 5.0}, [days(LUN_SAB), window(10.75, 12.25)], [[11.0, 11.75]]),
 		cards(),
-		act(A, &"pascolo", "Al pascolo con le capre", &"guardarsi_intorno", &"prato_capre", 3.0, 1.3, {&"scopo": 10.0, &"divertimento": 10.0}, [days(LUN_SAB), window(7.5, 18.0)], [[8.0, 17.0]]),
+		# il gregge adesso è di Tóni: a lui restano Ginevra e il cane, e il pomeriggio la porta al prato
+		act(A, &"pascolo", "Al prato con Ginevra", &"guardarsi_intorno", &"prato_capre", 2.0, 1.1, {&"scopo": 10.0, &"divertimento": 15.0}, [days(LUN_SAB), window(8.5, 17.25)], [[14.5, 17.0]]),
 		act(A, &"ginevra", "Parlare con Ginevra", &"parlare", &"stalla", 1.0, 1.0, {&"socialita": 25.0, &"divertimento": 20.0}, [need_c(&"socialita")], [[19.5, 20.5]]),
 		# vale zero da sola: ci va solo quando un evento gli dà l'obiettivo di cercarla
 		act(A, &"cercare", "Cercare Ginevra", &"chiamare_aiuto", &"bosco", 1.5, 0.0, {&"scopo": 10.0}, [], []),
@@ -720,16 +726,17 @@ func ottavio() -> NpcDefinition:
 	], 4, 12.0)]
 	d.schedule = [
 		commit(&"mungitura", "Mungitura", &"stalla", 5.0, 1.5, 0.9, TUTTI),
-		commit(&"pascolo", "Pascolo", &"pascolo", 8.0, 6.0, 0.7, LUN_SAB, 1.0),
+		commit(&"ritiro_posta", "Posta alla corriera", &"ritiro_posta", 8.0, 0.6, 0.8, LUN_SAB, 1.0),
+		commit(&"giro_posta", "Giro della posta", &"consegna_osteria", 9.25, 0.6, 0.7, LUN_SAB, 1.0),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.6, DOMENICA),
-		commit(&"pranzo", "Pranzo", &"pranzo_sacco", 12.5, 0.45, 0.3, TUTTI, 1.0, [&"mangiare", &"pranzo_osteria"]),
+		commit(&"pranzo", "Pranzo", &"mangiare", 12.5, 0.45, 0.3, TUTTI, 1.0, [&"pranzo_osteria"]),
 		commit(&"mungitura_sera", "Mungitura della sera", &"stalla_sera", 17.5, 0.9, 0.7, TUTTI, 1.0),
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.6, GIOVEDI),
 		bedtime(21.0, [0, 1, 2, 4, 5, 6]),
 		bedtime(22.5, GIOVEDI),
 	]
-	d.workplaces = {&"stalla": "margaro", &"prato_capre": "pastore"}
-	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
+	d.workplaces = {&"fermata": "portalettere"}
+	d.life_goal = "Portare la posta finché le gambe reggono, e non restare mai senza la voce di Ginevra"
 	d.phrase_book = phrases(&"ottavio", [
 		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],

@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Abitanti (0.8)
+- **Ottavio fa il portalettere** (PR #NNN): alle otto ritira il sacco della posta alla corriera, poi fa il giro: osteria, municipio, negozio. A pranzo torna a casa, il pomeriggio porta Ginevra al prato e la sera la munge. Su alla baita di Tóni la posta non la porta (è uno dei suoi segreti). Rosa alla corriera adesso ritira solo i pacchi dell'osteria.
+
 ### Segreti (0.8)
 - **Gli indizi sono nel paese** (PR #208): 81 cose da trovare, ognuna al suo posto. Quelle in vista le noti arrivandoci vicino (la bara nel ripostiglio del dottore, i disegni sotto la tettoia di Bill, la canapaia di Tóni). Quelle chiuse in un cassetto, in un baule o in un armadio le trovi solo aprendo quel mobile: se è chiuso a chiave, serve la chiave o lo scasso. Ogni indizio trovato compare nel taccuino (J).
 
