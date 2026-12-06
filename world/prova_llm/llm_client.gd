@@ -1,8 +1,9 @@
 class_name LlmClient
 extends Node
 ## Parla con un LLM locale sul PC (prova della voce, world/prova_llm/). Funziona con
-## qualsiasi programma che offre l'API "stile OpenAI" su questo computer:
-## LM Studio (porta 1234), Ollama (porta 11434) o il server di llama.cpp (porta 8080).
+## qualsiasi programma che offre l'API "stile OpenAI" su questo computer: il motore
+## del gioco (llama.cpp acceso da LlmEngine, porta 8080), LM Studio (porta 1234) o
+## Ollama (porta 11434).
 ## Li prova in quest'ordine e usa il primo che risponde. Niente internet: solo 127.0.0.1.
 
 signal status_changed(text: String, ok: bool)
@@ -10,9 +11,9 @@ signal replied(text: String, seconds: float)
 signal failed(text: String)
 
 const SERVERS := [
+	{"name": "motore del gioco", "url": "http://127.0.0.1:8080"},
 	{"name": "LM Studio", "url": "http://127.0.0.1:1234"},
 	{"name": "Ollama", "url": "http://127.0.0.1:11434"},
-	{"name": "llama.cpp", "url": "http://127.0.0.1:8080"},
 ]
 ## Quanto aspettare una risposta prima di arrendersi (il primo messaggio carica il
 ## modello in memoria e può metterci di più).
@@ -45,7 +46,7 @@ func connect_to_server() -> bool:
 		model = id
 		status_changed.emit("Collegato a %s · modello: %s" % [server_name, model], true)
 		return true
-	status_changed.emit("Nessun modello trovato. Apri LM Studio, carica il modello e accendi il server (vedi docs/PROVA_LLM.md), poi premi «Ricollega».", false)
+	status_changed.emit("Modello non ancora acceso. Premi «Scarica e accendi il modello».", false)
 	return false
 
 

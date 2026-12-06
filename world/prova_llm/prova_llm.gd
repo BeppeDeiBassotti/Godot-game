@@ -1,6 +1,8 @@
 extends Node3D
 ## Scena di prova: si parla con Bill scrivendo, e le sue risposte le scrive un LLM
-## locale (LM Studio, Ollama o llama.cpp sul PC). Non è collegata al paese.
+## locale. Il motore (llama.cpp) e il modello li scarica e li accende il gioco
+## (LlmEngine); se sul PC c'è già LM Studio o Ollama acceso, usa quello. Non è
+## collegata al paese.
 ## Come provarla: docs/PROVA_LLM.md.
 ##
 ## Cosa decide il gioco e cosa decide il modello: la barra "Intesa con Bill" fa da
@@ -16,6 +18,7 @@ const MODEL_SCENE: PackedScene = preload("res://actors/character/character_model
 const TALK_SECONDS_PER_CHAR := 0.06
 
 var client: LlmClient
+var engine: LlmEngine
 var rng := RandomNumberGenerator.new()
 var history: Array = []
 var rapport := 10.0
@@ -31,6 +34,9 @@ var _topics_label: RichTextLabel
 var _thinking: Label
 var _system_preview: TextEdit
 var _situation: LineEdit
+var _engine_button: Button
+var _engine_bar: ProgressBar
+var _engine_label: Label
 
 
 func _ready() -> void:
@@ -43,10 +49,50 @@ func _ready() -> void:
 	client.status_changed.connect(_on_status)
 	client.replied.connect(_on_replied)
 	client.failed.connect(_on_failed)
+	engine = LlmEngine.new()
+	engine.name = "LlmEngine"
+	add_child(engine)
+	engine.progress.connect(_on_engine_progress)
+	engine.failed.connect(_on_engine_failed)
+	engine.ready_to_talk.connect(func() -> void:
+		_engine_button.disabled = false
+		_engine_button.text = "Motore acceso"
+		client.connect_to_server())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh_topics()
 	_add_line("[color=#999]Bill è sotto la tettoia della fermata. Scrivigli qualcosa e premi Invio.[/color]")
-	client.connect_to_server()
+	_boot()
+
+
+## Se un modello risponde già (il motore acceso prima, LM Studio) lo usa; se motore e
+## modello sono già scaricati li accende da soli; se no aspetta il pulsante.
+func _boot() -> void:
+	if await client.connect_to_server():
+		_engine_button.disabled = true
+		_engine_button.text = "Modello già acceso"
+		return
+	if engine.is_installed():
+		_start_engine()
+	else:
+		_engine_label.text = "La prima volta scarica il motore (llama.cpp, qualche decina di MB) e il modello Gemma 4 E2B (circa 3 GB) nella cartella dei dati del gioco. Le volte dopo si accende e basta."
+
+
+func _start_engine() -> void:
+	_engine_button.disabled = true
+	_engine_bar.visible = true
+	engine.install_and_start()
+
+
+func _on_engine_progress(text: String, fraction: float) -> void:
+	_engine_label.text = text
+	_engine_bar.value = fraction * 100.0
+
+
+func _on_engine_failed(text: String) -> void:
+	_engine_label.text = text
+	_engine_label.add_theme_color_override("font_color", UiStyle.WARNING)
+	_engine_button.disabled = false
+	_engine_button.text = "Riprova"
 
 
 func _process(delta: float) -> void:
@@ -192,6 +238,16 @@ func _build_ui() -> void:
 	_status = UiStyle.label("", 13, UiStyle.TEXT_DIM)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	side.add_child(_status)
+	_engine_button = Button.new()
+	_engine_button.text = "Scarica e accendi il modello"
+	_engine_button.pressed.connect(_start_engine)
+	side.add_child(_engine_button)
+	_engine_bar = UiStyle.bar(UiStyle.HIGHLIGHT, 8.0)
+	_engine_bar.visible = false
+	side.add_child(_engine_bar)
+	_engine_label = UiStyle.label("", 12, UiStyle.TEXT_DIM)
+	_engine_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(_engine_label)
 	var buttons := HBoxContainer.new()
 	side.add_child(buttons)
 	var reconnect := Button.new()
@@ -288,7 +344,7 @@ func _on_send() -> void:
 	if text == "" or client.busy:
 		return
 	if client.base_url == "":
-		_add_line("[color=#c98a6b]Nessun modello collegato: guarda le istruzioni a destra e premi «Ricollega».[/color]")
+		_add_line("[color=#c98a6b]Il modello non è ancora acceso: premi «Scarica e accendi il modello» a destra.[/color]")
 		return
 	_input.text = ""
 	_add_line("[color=#bbb][b]Tu:[/b] %s[/color]" % _escape(text))

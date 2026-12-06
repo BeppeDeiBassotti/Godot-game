@@ -8,56 +8,31 @@ Una scena a parte (non è nel paese) dove scrivi a **Bill** e le sue risposte le
 - **Il modello decide solo come dirlo**, con la voce di Bill (frasi spezzate, "capo", "eh eh"), presa dalle sue battute scritte a mano.
 - Il campo *Cosa sta succedendo* è il pezzo per i **rami di scena lasciati al modello**: una scena scritta a mano può dire "il forestiero ti ha appena dato cinque euro" e il modello improvvisa dentro quel momento, sempre con i limiti di sopra. Quando uscire dal ramo libero e tornare alle righe scritte lo deciderà il gioco, non il modello.
 
-## Cosa scaricare
+## Cosa serve
 
-Serve un programma che fa girare il modello e il modello stesso.
+Niente da installare. La scena scarica da sola, **una volta sola**, due cose nella cartella dei dati del gioco:
 
 | Cosa | Quale | Peso |
 | --- | --- | --- |
-| Programma | **LM Studio** (gratis, con finestre, niente terminale) | circa 500 MB |
-| Modello consigliato | **Gemma 4 E2B** di Google, versione **Q4_K_M** | circa 3 GB |
-| Se vuoi provarne uno più bravo ma più lento | **Gemma 4 E4B**, Q4_K_M | circa 5 GB |
+| Il motore | **llama.cpp**, gratis e open source, versione per schede video Vulkan (NVIDIA, AMD, Intel) | qualche decina di MB |
+| Il modello | **Gemma 4 E2B** di Google, versione **Q4_K_M** (licenza Apache 2.0, si può distribuire) | circa 3 GB |
 
-Perché questo: la tua scheda video (GTX 1050 Ti) ha 4 GB di memoria. Gemma 4 E2B ci sta quasi tutto, parla bene l'italiano (Google lo allena su più di 140 lingue) e risponde in pochi secondi. E4B è più furbo ma non ci sta tutto nella scheda video e usa anche la memoria normale, quindi va più piano: provalo dopo, per confronto.
+Perché questo modello: la tua scheda video (GTX 1050 Ti) ha 4 GB di memoria. Gemma 4 E2B ci sta, parla bene l'italiano (Google lo allena su più di 140 lingue) e risponde in pochi secondi.
+
+Così funzionerà anche nel gioco finito: il motore e il modello stanno dentro il gioco, il giocatore non vede nessun programma in più.
 
 ## Passo passo
-
-### 1. Installa LM Studio (una volta sola)
-
-1. Apri il sito **lmstudio.ai** e premi il pulsante per scaricarlo per Windows.
-2. Apri il file scaricato e segui l'installazione (sempre "Avanti").
-3. Apri LM Studio. Se ti chiede che tipo di utente sei, scegli quello più semplice; se ti propone di scaricare subito un modello, puoi saltare.
-
-### 2. Scarica il modello (una volta sola)
-
-1. Nella colonna a sinistra di LM Studio premi la **lente d'ingrandimento** (la ricerca dei modelli).
-2. Scrivi `gemma 4 e2b`.
-3. Scegli quello di **Google** (o di "lmstudio-community"), e tra le versioni quella che finisce con **Q4_K_M**.
-4. Premi **Download** e aspetta che finisca.
-
-### 3. Spegni il "ragionamento" (una volta sola)
-
-Gemma 4 sa "pensare prima di rispondere", ma per chiacchierare è solo lento.
-
-1. Carica il modello (passo 4, punto 2), poi apri le sue **impostazioni** (l'icona a ingranaggio accanto al nome del modello).
-2. Cerca **Enable Thinking** e spegnilo.
-
-Se non lo trovi non è grave: la scena prova a spegnerlo da sola, e se il modello ragiona troppo te lo dice.
-
-### 4. Accendi il server (ogni volta che vuoi provare)
-
-1. Nella colonna a sinistra apri la scheda **Developer** (l'icona `>_` o `<->`).
-2. In alto premi **Select a model to load** e scegli Gemma 4 E2B. Aspetta che si carichi.
-3. Accendi l'interruttore **Status: Running** (o premi **Start Server**). Deve comparire che il server è in funzione sulla porta **1234**.
-4. Lascia LM Studio aperto.
-
-### 5. Gioca la scena
 
 1. Aggiorna la cartella del gioco come al solito (GitHub Desktop: **Fetch origin**, poi **Pull origin**) e apri il progetto in Godot.
 2. Nel riquadro **FileSystem** in basso a sinistra apri `world` → `prova_llm` e fai doppio clic su `prova_llm.tscn`.
 3. Premi **F6** (oppure il pulsante "Esegui scena corrente", la claquette in alto a destra).
-4. In alto a destra deve comparire in verde **Collegato a LM Studio · modello: …**. Se è arancione, controlla il passo 4 e premi **Ricollega**.
-5. Scrivi a Bill in basso e premi **Invio**. Accanto a ogni risposta vedi quanti secondi ci ha messo.
+4. A destra premi **Scarica e accendi il modello**. La barra mostra lo scaricamento: 3 GB possono volerci da qualche minuto a mezz'ora, secondo la tua connessione. Non chiudere la scena nel frattempo.
+5. Quando ha finito, il motore si accende e carica il modello nella scheda video (qualche secondo). In alto a destra compare in verde **Collegato a motore del gioco**.
+6. Scrivi a Bill in basso e premi **Invio**. Accanto a ogni risposta vedi quanti secondi ci ha messo.
+
+Le volte dopo basta il passo 3: trova tutto già scaricato e si accende da solo. Quando chiudi la scena, il motore si spegne.
+
+Se Windows chiede il permesso per `llama-server`, è il motore: puoi dire di sì (lavora solo dentro il tuo PC, senza internet).
 
 ## Cosa provare
 
@@ -73,17 +48,20 @@ Se non lo trovi non è grave: la scena prova a spegnerlo da sola, e se il modell
 
 | Cosa vedi | Cosa fare |
 | --- | --- |
-| "Nessun modello trovato" | LM Studio è chiuso o il server è spento: passo 4, poi **Ricollega**. |
-| "è acceso ma non ha un modello caricato" | Nella scheda Developer scegli il modello in alto (passo 4, punto 2). |
-| La prima risposta ci mette tanto | Normale: la prima volta il modello si carica nella scheda video. Le successive vanno più in fretta. |
-| "ha passato tutto il tempo a ragionare" | Passo 3: spegni **Enable Thinking**. |
-| Risposte lentissime (più di 20 secondi) | Chiudi altri programmi pesanti (browser con tante schede, giochi). Se non basta, il modello è troppo grande per il PC: dimmelo. |
+| "Scaricamento interrotto" | Problema di connessione: premi **Riprova**, ricomincia da dove serve. |
+| "Non trovo il motore / il modello da scaricare" | Controlla di essere collegato a internet e premi **Riprova**. |
+| "Il motore si è chiuso da solo" | Forse la scheda video non ce la fa o i driver sono vecchi: dimmelo, proviamo un'altra versione del motore. |
+| La prima risposta ci mette tanto | Normale: la prima volta il modello si scalda. Le successive vanno più in fretta. |
+| Risposte lentissime (più di 20 secondi) | Chiudi altri programmi pesanti (browser con tante schede, giochi). Se non basta, dimmelo. |
 
-Funziona anche con **Ollama** (porta 11434) o con il server di **llama.cpp** (porta 8080): la scena li cerca da sola. LM Studio però è l'unico che non chiede di scrivere comandi.
+I file scaricati stanno nella cartella dei dati di Godot (`%APPDATA%\Godot\app_userdata\Pianvecchio\llm`): se vuoi liberare spazio, cancella quella cartella.
+
+Se sul PC hai già **LM Studio** o **Ollama** acceso con un modello, la scena usa quello invece del suo motore.
 
 ## Per chi lavora sul codice
 
 - `sim/voice/voice_prompt.gd` (`VoicePrompt`, puro): istruzioni al modello dalla scheda, dalla voce (`VoiceProfile`) e dagli argomenti (`TopicBook`) al livello concesso dall'intesa; il parametro `situation` per i rami di scena; pulizia della risposta. Test: `tests/unit/test_voice_prompt.gd`.
-- `world/prova_llm/llm_client.gd` (`LlmClient`): HTTP verso `127.0.0.1` con l'API stile OpenAI (`/v1/models`, `/v1/chat/completions`), prova LM Studio, Ollama, llama.cpp.
+- `world/prova_llm/llm_engine.gd` (`LlmEngine`): scarica llama.cpp (zip `win-vulkan-x64` dall'ultima uscita su GitHub) e il GGUF Q4_K_M da Hugging Face in `user://llm/`, accende `llama-server` sulla porta 8080 con `OS.create_process`, aspetta `/health`, lo spegne all'uscita. Test: `tests/unit/test_llm_engine.gd`.
+- `world/prova_llm/llm_client.gd` (`LlmClient`): HTTP verso `127.0.0.1` con l'API stile OpenAI (`/v1/models`, `/v1/chat/completions`): prova il motore del gioco (8080), poi LM Studio (1234) e Ollama (11434).
 - `world/prova_llm/prova_llm.tscn` + `.gd`: la scena, costruita da codice. Non è collegata al paese e non salva niente.
-- Prossimi passi se la prova va bene: la scheda 22, un interruttore nelle impostazioni, la voce dentro `DialogueSession` (la riga scelta dalla simulazione riscritta dal modello, con la riga scritta come ripiego) e il nodo "libero" delle scene scritte a mano.
+- Prossimi passi se la prova va bene: la scheda 22 (lì si decide se il motore va nel pacchetto del gioco o si scarica come qui, e se usare un componente aggiuntivo di Godot al posto del server), un interruttore nelle impostazioni, la voce dentro `DialogueSession` (la riga scelta dalla simulazione riscritta dal modello, con la riga scritta come ripiego) e il nodo "libero" delle scene scritte a mano.
