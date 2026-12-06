@@ -453,6 +453,14 @@ static func drink_action() -> NpcAction:
 	return bere
 
 
+## Bere per chi crolla a letto a ora fissa e non quando è stanco (Bill): la sete deve
+## vincere sul sacco a pelo, altrimenti si addormenta con la gola secca.
+static func thirsty_drink() -> NpcAction:
+	var bere := drink_action()
+	bere.base_weight = 3.0
+	return bere
+
+
 static func wash_action(home: StringName, wash: Array) -> NpcAction:
 	return at_station(act(A, &"lavarsi", "Lavarsi", &"lavarsi", home, 0.5, 1.0, {&"igiene": 100.0}, [need_c(&"igiene")], wash), &"lavarsi")
 
@@ -750,7 +758,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		d.needs.append(b)
 	var keep: Array[NpcAction] = []
 	for a in d.actions:
-		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", &"gabinetto", &"grappa", SocialIntentions.DATE_ACTION]:
+		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", &"gabinetto", &"grappa", &"scavare_miniera", SocialIntentions.DATE_ACTION]:
 			continue
 		if a.id == &"bere":
 			a.satisfies = {&"sete": 300.0, &"bagno": DRINK_FILLS}
@@ -1278,7 +1286,7 @@ func bill() -> NpcDefinition:
 	corriera.gains = {&"metanfetamina": BILL_DELIVERY}
 	corriera.gains_limit = BILL_STASH
 	d.actions = [
-		dormire, drink_action(), pipi,
+		dormire, thirsty_drink(), pipi,
 		act(A, &"avanzi", "Mangiare quello che c'è nel sacchetto", &"mangiare", &"riparo_bill", 0.5, 1.0, {&"fame": 80.0, &"bagno": MEAL_FILLS}, [need_c(&"fame")], [[11.0, 11.5], [20.0, 20.75]]),
 		osteria_meal(0.4),
 		act(A, &"sciacquarsi", "Sciacquarsi alla fontana", &"lavarsi", &"piazzetta", 0.25, 0.5, {&"igiene": 160.0}, [need_c(&"igiene")], []),
