@@ -15,7 +15,12 @@ const BREAKUP := &"rompe_coppia"
 const JUSTICE := &"giustizia"
 const JEALOUSY := &"gelosia"
 const DENIES := &"nega_per_sempre"
-const DONE: Array[StringName] = [RELIEF, SHAME, STOPS, BREAKUP, JUSTICE, JEALOUSY, DENIES]
+const REMEDY := &"rimedia"
+const SCENE := &"scena"
+## Deciso dall'utente il 06/12: chi ha un posto (appuntato, parroco, medico, maestra) lo
+## tiene, ma il paese lo stima molto meno e gli dà meno retta.
+const DISCREDIT := &"perde_posto"
+const DONE: Array[StringName] = [RELIEF, SHAME, STOPS, BREAKUP, JUSTICE, JEALOUSY, DENIES, REMEDY, SCENE, DISCREDIT]
 
 ## Voce di SecretBook.fired: il padrone ha saputo della promessa rotta.
 const BETRAYED := &"tradito"
@@ -42,6 +47,10 @@ const SHAME_MOOD := -12.0
 const JEALOUS_AFFECTION := -20.0
 const JEALOUS_TRUST := -30.0
 const JEALOUS_MOOD := -10.0
+## Lo screditato: quanto perde presso ogni abitante (stima, fiducia), e il suo umore.
+const DISCREDIT_AFFECTION := -15.0
+const DISCREDIT_TRUST := -35.0
+const DISCREDIT_MOOD := -10.0
 ## Giorni chiuso in casa.
 const SHAME_DAYS := 3
 ## Chiave in NpcMind.covert (si salva con le attività nascoste).
@@ -156,6 +165,10 @@ static func check(book: SecretBook, secret: Secret, minds: Dictionary, exposure:
 				_break_up(owner, minds, now)
 			JEALOUSY:
 				_jealous(owner, minds, now)
+			REMEDY:
+				_make_amends(secret, minds)
+			DISCREDIT:
+				_discredit(owner, secret, minds)
 	return fired
 
 
@@ -207,6 +220,32 @@ static func _jealous(owner: NpcMind, minds: Dictionary, now: float) -> void:
 	partner.relationship_with(owner.npc_id).adjust_lasting(JEALOUS_AFFECTION * f, JEALOUS_TRUST * f)
 	partner.agent.add_mood(JEALOUS_MOOD * f)
 	ReactionRules.react(partner, Reaction.Kind.ANGER, owner.npc_id, now)
+
+
+## Va a chiedere scusa a tutti quelli che lo sanno: ognuno accetta le scuse secondo il
+## suo carattere e la gravità (MindMemory.accept_apology, la porta delle scuse).
+## Restituisce quanti l'hanno ascoltato. La voce `scena` invece non fa niente qui: chi
+## chiama `check` la legge tra le voci scattate e avvisa il regista (DirectorLogic.notable).
+static func _make_amends(secret: Secret, minds: Dictionary) -> int:
+	var heard := 0
+	for id in SecretRules.believers(secret, minds):
+		var m: NpcMind = minds[id]
+		if not m.is_dead() and MindMemory.accept_apology(m, m.memory.find_by_key(secret.fact_key())):
+			heard += 1
+	return heard
+
+
+## Resta al suo posto, ma screditato: tutti gli abitanti fuori dal segreto lo stimano
+## meno e soprattutto si fidano meno (alla sua parola credono di meno, da lui vanno
+## meno volentieri: lo decide la stima, come per tutto il resto).
+static func _discredit(owner: NpcMind, secret: Secret, minds: Dictionary) -> void:
+	var inside := secret.holders()
+	for id: StringName in minds:
+		var m: NpcMind = minds[id]
+		if id == owner.npc_id or inside.has(id) or m.is_dead():
+			continue
+		m.relationship_with(owner.npc_id).adjust_lasting(DISCREDIT_AFFECTION, DISCREDIT_TRUST)
+	owner.agent.add_mood(DISCREDIT_MOOD)
 
 
 ## Ormai lo sanno tutti, e lui continua a dire che non è vero: non lo ammetterà mai.

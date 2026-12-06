@@ -31,7 +31,7 @@ func test_nothing_happens_while_it_is_buried() -> void:
 
 func test_public_secret_fires_each_entry_once() -> void:
 	var book := SecretBook.new()
-	var s := _secret([SecretAftermath.SHAME, SecretAftermath.STOPS, &"scena"])
+	var s := _secret([SecretAftermath.SHAME, SecretAftermath.STOPS, &"voce_futura"])
 	var berto := _mind(&"berto")
 	var minds := {&"berto": berto}
 	var fired := SecretAftermath.check(book, s, minds, 80.0, 10.0, 4)
@@ -40,7 +40,7 @@ func test_public_secret_fires_each_entry_once() -> void:
 	assert_false(SecretAftermath.is_ashamed(berto, 5 + SecretAftermath.SHAME_DAYS), "la vergogna passa")
 	assert_true(CovertRules.is_wary(berto, &"forno", 500), "l'attività nascosta è finita per sempre")
 	assert_true(SecretAftermath.check(book, s, minds, 90.0, 11.0, 4).is_empty(), "una volta sola")
-	assert_false(book.has_fired(&"forno", &"scena"))
+	assert_false(book.has_fired(&"forno", &"voce_futura"))
 
 
 func test_the_ashamed_skips_what_is_out_of_home_but_not_work() -> void:
@@ -143,3 +143,31 @@ func test_the_worried_owner_makes_unfound_proofs_disappear() -> void:
 	assert_true(SecretAftermath.is_gone(book, &"registro"))
 	assert_false(SecretAftermath.is_gone(book, &"sacchi"), "un indizio qualunque resta")
 	assert_true(SecretAftermath.hide_evidence(book, s, k, 0.9).is_empty(), "una volta sola")
+
+
+func test_who_makes_amends_is_forgiven_a_little_by_those_who_know() -> void:
+	var book := SecretBook.new()
+	var s := _secret([SecretAftermath.REMEDY, SecretAftermath.SCENE])
+	var berto := _mind(&"berto")
+	var lina := _mind(&"lina")
+	var fact := s.fact_memory(1.0)
+	fact.source = Memory.Source.SEEN
+	lina.memory.add(fact)
+	var before := lina.memory.find_by_key(s.fact_key()).salience
+	var fired := SecretAftermath.check(book, s, {&"berto": berto, &"lina": lina}, 80.0, 10.0, 2)
+	assert_true(fired.has(SecretAftermath.SCENE), "la scena la legge chi chiama")
+	var after := lina.memory.find_by_key(s.fact_key())
+	assert_true(after.apologized, "le ha chiesto scusa")
+	assert_true(after.salience < before, "e la cosa pesa meno")
+
+
+func test_who_is_found_out_keeps_the_job_but_is_discredited() -> void:
+	var book := SecretBook.new()
+	var s := _secret([SecretAftermath.DISCREDIT])
+	var berto := _mind(&"berto")
+	berto.workplaces = {&"forno": "fornaio"}
+	var lina := _mind(&"lina")
+	var before := lina.trust_for(&"berto")
+	SecretAftermath.check(book, s, {&"berto": berto, &"lina": lina}, 80.0, 10.0, 2)
+	assert_true(lina.trust_for(&"berto") < before - 20.0, "il paese si fida molto meno")
+	assert_true(berto.workplaces.has(&"forno"), "ma il posto lo tiene")
