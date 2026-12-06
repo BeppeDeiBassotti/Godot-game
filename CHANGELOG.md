@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- **Sul campanile con la corda**: l'ambulatorio è stato spostato più in là perché copriva la corda della campana. Ora ti aggrappi alla corda con E, sali con W e scendi con S (Spazio per lasciare la presa); in cima entri nella cella, che ha le aperture un po' più larghe, e con E suoni la campana a martello. La sente tutta la valle: tutti si allarmano, chi dorme si sveglia, gli adulti lasciano quello che fanno e corrono in piazza a vedere. Chi ti ha visto lassù se lo ricorda e lo racconta (è una bravata), gli altri sanno che "qualcuno" ha suonato. Per scendere, E sulla corda dalla cella (PR #186).
+
 ### Cose da fare (0.11)
 - **La casa della zia, primo passo** (PR #187): il gioco ora sa cosa c'è da fare per sistemare la casa. Dieci lavori in cinque parti (tetto, finestre, stufa, letto, acqua), ognuno con i suoi materiali (assi, chiodi, piode, vetri…), gli attrezzi, le ore e, per i più grossi, due mani in più: travetti, piode, canna fumaria e tubi da soli non si finiscono. Chiedere una mano è un favore: chi dice di sì trova il tempo nei suoi tre giorni e viene a casa tua (se non l'hai chiusa a chiave); chi è del mestiere rende di più (Ernesto col legno, Tóni con le piode, Gigi con i tubi). La casa sistemata dà riparo, tepore, riposo e acqua. Tutto si salva. **Per ora si vede solo in F3** ("Casa della zia: 0/10 lavori…"): i materiali come oggetti, il cantiere da usare con E e la domanda nel dialogo arrivano con i prossimi passi. Progetto in `docs/schede/21_cose_da_fare_e_casa.md`.
 
