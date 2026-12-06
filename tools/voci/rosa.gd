@@ -388,6 +388,16 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["Ciao, {tuo_nome}! Ciao!", "{tuo_nome}, tesoro!"],
 		"passa_amico_nome": ["{tuo_nome}! Passa dopo, che ti tengo da parte un bicchiere!"],
 		"tra_nome_diverso": ["{sentito}? Ma no, a me ha detto {nome}! {nome}, giuro!", "Madonna santa, {sentito}? A me ha detto che si chiama {nome}!"],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_sollecito": ["{chi}, tesoro, ci sarebbero quei {soldi}. La cantina non si riempie da sola.", "{chi}! Quei {soldi}: li vedo prima di Natale?"],
+		"debito_sollecito_perso": ["{chi}, i miei {soldi} li aspetto ancora, sai. E me li ricordo tutti.", "Madonna santa, {chi}: sempre {soldi}. Non crescono, ma neanche spariscono."],
+		"debito_sollecito_tu": ["Tesoro, ci sarebbero quei {soldi} sul conto. Quando <<passa|passi>>?", "Quei {soldi}, eh. Non che mi manchi il pane, ma i conti son conti."],
+		"debito_basta": ["Basta, {chi}. Qui si beve a soldi sul banco, d'ora in poi.", "Ho chiuso il quaderno, {chi}. Prima i {soldi}, poi il bicchiere."],
+		"debito_basta_tu": ["Basta, tesoro. Da oggi soldi sul banco, o niente.", "Ho chiuso il quaderno. Prima i {soldi}, poi il bicchiere."],
+		"debito_grazie": ["Oh, bravo! Così mi piaci. Cancello.", "Era ora, tesoro. Segnato."],
+		"debito_saldo": ["Tieni, {soldi}. Che non si dica in giro che la Rosa non paga."],
+		"prestito_no": ["Tesoro, no. Se presto a tutti chiudo l'osteria.", "Madonna santa, no. Ho i fornitori da pagare."],
+		"prestito_si": ["Tieni, {soldi}. Ma me li ridai, che io me li segno qui, in testa.", "Va bene, {soldi}. E non dirlo in giro, che poi fanno la fila."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"rosa", GUSTI)

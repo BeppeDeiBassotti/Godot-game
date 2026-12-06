@@ -192,6 +192,12 @@ static func voice() -> VoiceProfile:
 		"parolaccia_offeso": ["Ohé! In osteria si beve, non si bestemmia."],
 		"parolaccia_ride": ["Eh eh! Ai miei tempi si diceva peggio."],
 		"passa_amico_nome": ["Ohé, {tuo_nome}! Passa dall'osteria."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_saldo": ["Ohé, tieni: {soldi}. E alla prossima mano te li riprendo, eh eh.", "Ecco i {soldi}. Non dirlo alla Rosa."],
+		"debito_rata": ["Ohé, intanto {soldi}. Il resto quando la Rosa non guarda."],
+		"debito_scusa": ["Eh eh, lo so, lo so. Fammi vincere una mano e te li do.", "Ohé, con calma. Arrivano."],
+		"prestito_chiedi": ["Ohé, {chi}. Mi presti {soldi}? Che la Rosa non lo sappia."],
+		"debito_grazie": ["Ohé, bravo. Segno sul quaderno della Rosa."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"gigi", GUSTI)

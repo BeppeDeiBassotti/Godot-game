@@ -18,7 +18,7 @@ I segreti sono quelli della **storia approvata dall'utente il 05/12/2026** (`doc
 
 **Chi custodisce un segreto** (il padrone, i complici, chi lo sa dall'inizio: `SecretRules.keeps()`) non lo racconta (`RumorExchange`, `Offense.spread_urge()`, `SocialTalk`, le voci al giocatore) e non lo giudica come una novità (`Offense.known()`): la Pina non tratta Gigi da "uno con un figlio nascosto". Chi lo viene a sapere da fuori sì. Il fatto di un segreto non cambia posto e non si dà a un altro quando le voci si deformano (`RumorDistortion.is_secret()`).
 
-**Gli indizi, per ora, sono quasi tutti da mettere nel mondo.** Funzionano già: le testimonianze di chi sa (`SecretSlip`, "in che rapporti siete?"), gli oggetti che esistono (`lettere_altrui`, `lettera_licenziamento`, `foto_seminario`, `foto_ginevra`, `offerta_societa`) e le chiacchiere origliate. Le cose da guardare da vicino (`S.place`, e `S.evidence` quando sono una prova: un documento letto, una bara nel ripostiglio) aspettano un `ClueSpot` in `paese.tscn` con lo stesso id; le cose viste fare (`S.witnessed`) aspettano l'azione con quell'id nell'agenda di chi le fa (la miniera di notte per prima); Quando un documento diventa un oggetto vero (`tools/modelli/genera_oggetti.py`), l'indizio passa da `S.evidence` a `S.item(..., true)`.
+**Gli indizi nel mondo.** Le cose da guardare da vicino hanno tutte il loro posto nel paese: la tabella è `tools/modelli/indizi_paese.py` (id dell'indizio → un mobile, un punto di un edificio o un punto del mondo), `genera_paese.py` ne fa i `ClueSpot` sotto il nodo `Indizi` di `paese.tscn`, e un test (`test_secret_catalog.gd`) pretende che ogni indizio `PLACE` abbia il suo posto e viceversa. Un indizio **chiuso in un mobile** (`ClueSpot.inside` = id del contenitore) non si vede passando: si trova aprendo quel mobile (`ItemContainer.interact` → `ClueSpot.found_in`), quindi una serratura lo protegge. Gli altri si vedono arrivando a `radius` metri. Funzionano anche: le testimonianze di chi sa (`SecretSlip`, "in che rapporti siete?"), gli oggetti che esistono (`lettere_altrui`, `lettera_licenziamento`, `foto_seminario`, `foto_ginevra`, `offerta_societa`) e le chiacchiere origliate. Le cose da guardare da vicino (`S.place`, e `S.evidence` quando sono una prova: un documento letto, una bara nel ripostiglio) hanno un `ClueSpot` in `paese.tscn` con lo stesso id; le cose viste fare (`S.witnessed`) aspettano l'azione con quell'id nell'agenda di chi le fa (la miniera di notte per prima); Quando un documento diventa un oggetto vero (`tools/modelli/genera_oggetti.py`), l'indizio passa da `S.evidence` a `S.item(..., true)`.
 
 **Le risposte negli argomenti.** Gli argomenti dei dialoghi (`tools/argomenti/`, vedi `dialoghi.md`) sono riscritti sulla storia approvata: le vecchie bozze (`miniera_1974`, `senza_fede`, `nonno_miniera`, `copre_michele`, `lampada`, `bosco_di_notte`) non ci sono più. Ogni `S.told` ha il suo argomento; chi sa un segreto altrui lo lascia intendere nella mezza verità di un argomento (testimonianza), e trovare un indizio nel mondo apre la domanda giusta (`requires_any_clue`).
 
@@ -68,8 +68,30 @@ Chi ha un segreto, o ne custodisce uno, **non lo racconta** chiacchierando (`Sec
 
 `PressTalk.has_something_to_hide()`: un'accusa punge chi ha un segreto che il giocatore non sa ancora.
 
+## Le leve nel dialogo (S5)
+
+`SecretTalk` (`sim/secrets/secret_talk.gd`). Parlando con un abitante di cui il giocatore sospetta almeno un segreto compare la riga **"Quello che so…"** (dopo "Mostra…"): si sceglie il segreto (titolo vago finché è un sospetto) e poi la leva.
+
+- **Metterglielo davanti** (`CONFRONT`, sempre): la percentuale parte dal grado (sospetto 20, lo sa 55, prova 90), scende con quanto ha da perdere (`stake`) e sale con la confidenza (`rapport()`). Se ammette, il giocatore **lo sa** (indizio `Clue.confessed_id`); se nega resta sulle sue, e una seconda volta nella stessa conversazione taglia corto.
+- **Prometto di non dirlo** (`SILENCE`, da "lo sa" in su, una volta): patto `silenzio` in `SecretBook.pacts` (chiave `segreto@abitante`), affetto e fiducia salgono in proporzione alla posta.
+- **Ricattare** (`BLACKMAIL`, da "lo sa" in su): percentuale da grado, posta e fegato (`Persuasion.threat_courage`), meno 20 punti per ogni volta che ha già pagato. Se cede paga con `Money.pay()` (da 10 a 50 € secondo la posta, quello che ha) e il patto diventa `ricatto` con il conto delle volte. Se non cede: chi ha fegato ti sfida; **chi ha fegato e un segreto scuro passa alle mani** (deciso dall'utente il 05/12); i bambini mai. In ogni caso il ricatto è un fatto: verbo `blackmailed`, grado **violenza** in `Offense.GRADES`, 12 ore di cella in `Justice`; lo racconta, se ha con chi.
+- **Dirlo in giro**: nessuna riga nuova. Quello che il giocatore sa per certo entra tra le sue voci (`SecretTalk.make_tellable()`, all'inizio di ogni dialogo) e si racconta con "Ho sentito una cosa…" come ogni altra voce. Se c'era la promessa del silenzio il patto si segna `broken` (`SecretTalk.told_around()`); il padrone lo viene a sapere quando la cosa gira (vedi sotto). Ricattare dopo aver promesso è il verbo `betrayed_secret` (seccatura, non un reato).
+- **Denunciare all'appuntato**: è dirlo a lui; il caso lo apre `Justice` dal grado del fatto. Le reazioni dedicate arrivano con S6.
+
+La percentuale a destra la mette `Persuasion.annotate()` (convincere per il confronto, intimidire per il ricatto), con i motivi di `SecretTalk.factors()`. Le battute di ripiego sono in `SecretTalk.LINES` (`segreto_*`, `ricatto_*`); le voci per abitante sono da scrivere.
+
+## Quando esce (S6, prima parte)
+
+`SecretAftermath` (`sim/secrets/secret_aftermath.gd`), chiamato ogni ora da `WorldState._on_hour_secrets()` per ogni segreto con un fatto e il padrone vivo.
+
+- **La promessa rotta arriva al padrone**: se il giocatore aveva promesso il silenzio e l'ha raccontato (patto `broken`), quando la cosa comincia a girare (esposizione da `SecretRules.BURIED` in su) il padrone lo capisce: fatto `betrayed_secret` riferito a lui con `RumorBus.report()`, una volta sola (voce `tradito` in `SecretBook.fired`). Da lì la stima scende come per ogni torto, e lo racconta.
+- **Quando lo sanno tutti** (esposizione da `SecretRules.PUBLIC`, 60, in su) scattano una volta sola le voci di `Secret.aftermath`. Fatte: `sollievo` (umore su), `vergogna` (umore giù e tre giorni senza impegni fuori casa che non siano il lavoro: `SecretAftermath.after_plan()`, li chiude con `GIVEN_UP`), `smette` (l'attività nascosta finisce per sempre, per tutti quelli che c'entrano), `rompe_coppia` (`Bonds.left()` da tutte e due le parti), `giustizia` (niente di speciale: ci pensa `Justice`). **Non ancora fatte** (non si segnano, così scatteranno anche su una partita già cominciata): `gelosia`, `perde_posto`, `rimedia`, `nega_per_sempre`, `scena`.
+- Mancano ancora: la preoccupazione del padrone mentre il segreto è a rischio (`worry`: evitare chi sa, nascondere meglio la prova, sondare il giocatore), la contromossa di chi è ricattato, le reazioni dell'appuntato a una denuncia, il regista che legge l'esposizione.
+
+La vergogna sta in `NpcMind.covert["vergogna"]` (già salvato con le attività nascoste).
+
 ## Salvataggio e F3
 
-Sezione `segreti` (ordine 57): `SecretBook` con i patti (silenzio, ricatto: S5) e le conseguenze già scattate (S6). `SaveRegistry.FORMAT` è 2: il vecchio campo `secrets` delle menti si butta. In F3, nella scheda dell'abitante più vicino: ogni segreto con quanto ne sai e quanto è uscito.
+Sezione `segreti` (ordine 57): `SecretBook` con i patti (silenzio, ricatto: S5) e le conseguenze già scattate (S6). `SaveRegistry.FORMAT` è 2: il vecchio campo `secrets` delle menti si butta. In F3, nella scheda dell'abitante più vicino: ogni segreto con quanto ne sai, quanto è uscito e il patto che c'è sopra (silenzio, ricatto e quante volte, rotto) e le conseguenze già scattate.
 
-In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`, `test_clues.gd`, `test_covert.gd`.
+In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`, `test_clues.gd`, `test_covert.gd`, `test_secret_talk.gd`, `test_secret_aftermath.gd`.

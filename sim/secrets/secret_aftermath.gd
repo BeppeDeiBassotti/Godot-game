@@ -1,0 +1,119 @@
+class_name SecretAftermath
+extends RefCounted
+## Quando un segreto esce (scheda 18, sezione 7, passo S6). Due cose:
+## - il padrone viene a sapere che il giocatore aveva promesso di tacere e ha parlato;
+## - quando lo sanno tutti (SecretRules.PUBLIC) scattano, una volta sola, le voci
+##   dell'elenco `Secret.aftermath`. Ogni voce è una funzione piccola che usa una porta
+##   che c'è già (umore, agenda, impegni nascosti, legami). Le voci non ancora fatte
+##   non si segnano: scatteranno quando ci saranno, anche su una partita vecchia.
+
+## Le voci che questo file sa eseguire.
+const RELIEF := &"sollievo"
+const SHAME := &"vergogna"
+const STOPS := &"smette"
+const BREAKUP := &"rompe_coppia"
+const JUSTICE := &"giustizia"
+const DONE: Array[StringName] = [RELIEF, SHAME, STOPS, BREAKUP, JUSTICE]
+
+## Voce di SecretBook.fired: il padrone ha saputo della promessa rotta.
+const BETRAYED := &"tradito"
+## Da quanta esposizione il padrone capisce che la cosa gira.
+const NOTICED_AT := SecretRules.BURIED
+
+## Umore: il peso che se ne va, e la vergogna.
+const RELIEF_MOOD := 10.0
+const SHAME_MOOD := -12.0
+## Giorni chiuso in casa.
+const SHAME_DAYS := 3
+## Chiave in NpcMind.covert (si salva con le attività nascoste).
+const SHAME_KEY := "vergogna"
+## "Per sempre", in giorni di gioco.
+const FOREVER := 1000000
+
+
+## Il padrone scopre che il giocatore ha rotto la promessa del silenzio: restituisce il
+## fatto da riferire a lui (RumorBus.report), una volta sola; null se non c'è niente.
+static func betrayal(book: SecretBook, secret: Secret, owner: NpcMind, exposure: float, now: float) -> Memory:
+	if owner == null or exposure < NOTICED_AT:
+		return null
+	var pact: Dictionary = book.pacts.get(SecretTalk.pact_key(secret, owner.npc_id), {})
+	if not pact.has("broken") or not book.fire(secret.id, BETRAYED):
+		return null
+	var m := Memory.new()
+	m.subject = AgentState.PLAYER_ID
+	m.verb = SecretTalk.VERB_BETRAYED
+	m.object = owner.npc_id
+	m.emotional_weight = SecretTalk.WEIGHT_BETRAYED
+	m.origin = owner.npc_id
+	m.game_time = now
+	return m
+
+
+## Le conseguenze di un segreto di dominio pubblico. Restituisce le voci scattate ora.
+static func check(book: SecretBook, secret: Secret, minds: Dictionary, exposure: float, now: float, day: int) -> Array[StringName]:
+	var fired: Array[StringName] = []
+	var owner: NpcMind = minds.get(secret.owner_id)
+	if owner == null or exposure < SecretRules.PUBLIC:
+		return fired
+	for entry in secret.aftermath:
+		if not DONE.has(entry) or not book.fire(secret.id, entry):
+			continue
+		fired.append(entry)
+		match entry:
+			RELIEF:
+				owner.agent.add_mood(RELIEF_MOOD)
+			SHAME:
+				owner.agent.add_mood(SHAME_MOOD)
+				owner.covert[SHAME_KEY] = {"scares": 0, "wary_until": day + SHAME_DAYS}
+			STOPS:
+				for id: StringName in secret.holders():
+					var m: NpcMind = minds.get(id)
+					if m != null:
+						m.covert[String(secret.id)] = {"scares": 0, "wary_until": FOREVER}
+			BREAKUP:
+				_break_up(owner, minds, now)
+	return fired
+
+
+## È chiuso in casa per la vergogna.
+static func is_ashamed(mind: NpcMind, day: int) -> bool:
+	return day <= int((mind.covert.get(SHAME_KEY, {}) as Dictionary).get("wary_until", 0))
+
+
+## Dopo aver fatto l'agenda del giorno: chi si vergogna lascia perdere gli impegni
+## fuori casa che non sono il suo lavoro.
+static func after_plan(mind: NpcMind, day: int) -> void:
+	if not is_ashamed(mind, day):
+		return
+	for e in mind.agenda.entries:
+		if e["outcome"] != "PENDING" or int(e["day"]) != day:
+			continue
+		var place := _place_of(mind, e)
+		if place != &"" and place != mind.home_place and not mind.workplaces.has(place):
+			e["outcome"] = CovertRules.GIVEN_UP
+
+
+static func _place_of(mind: NpcMind, entry: Dictionary) -> StringName:
+	var ids: Array = entry.get("actions", [])
+	if ids.is_empty():
+		return &""
+	for a in mind.actions:
+		if a != null and String(a.id) == String(ids[0]):
+			return a.target_place
+	return &""
+
+
+## Il marito o la moglie lo viene a sapere e se ne va (Bonds.left da tutte e due le parti).
+static func _break_up(owner: NpcMind, minds: Dictionary, now: float) -> void:
+	var partner_id := Bonds.partner_of(owner)
+	var partner: NpcMind = minds.get(partner_id)
+	if partner == null:
+		return
+	Bonds.left(owner, partner_id, now)
+	Bonds.left(partner, owner.npc_id, now)
+
+
+## Per F3.
+static func describe(book: SecretBook, secret: Secret) -> String:
+	var rows: Array = book.fired.get(secret.id, [])
+	return "" if rows.is_empty() else "conseguenze: %s" % ", ".join(rows.map(func(r: Variant) -> String: return String(r)))

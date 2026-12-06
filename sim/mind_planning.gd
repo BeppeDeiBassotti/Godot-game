@@ -20,6 +20,7 @@ static func plan(mind: NpcMind, ctx: WorldContext) -> void:
 	mind.agenda.plan_day(ctx.day, mind.schedule, impulsivity, ctx.rng, now)
 	if mind.agenda.planned_day != planned:
 		CovertRules.after_plan(mind, ctx.day)
+		SecretAftermath.after_plan(mind, ctx.day)
 	for id in mind.first_goals:
 		mind.goals.start(id, ctx.day)
 	mind.first_goals.clear()

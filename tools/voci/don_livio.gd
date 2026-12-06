@@ -364,6 +364,15 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["Pax tecum, {tuo_nome}.", "Ehm, {tuo_nome}. Buona giornata."],
 		"passa_amico_nome": ["Oh, {tuo_nome}! Ehm, venga a messa, una volta."],
 		"tra_nome_diverso": ["{sentito}? Ehm, cioè... a me ha detto {nome}. Santo cielo."],
+		# debiti e prestiti (DebtRules.LINES)
+		"prestito_si": ["Ehm, sì, ecco. Tenga. {soldi}. Cioè, quando può.", "Va bene, va bene. {soldi}. Però, ehm, li usi per mangiare."],
+		"prestito_no": ["Ehm, cioè... adesso no. La cassetta delle offerte non è mia.", "Mi dispiace, davvero. Ehm. Stavolta non posso."],
+		"debito_sollecito": ["{chi}, ehm, non per insistere... ci sarebbero quei {soldi}.", "{chi}, cioè, quando può, eh. Quei {soldi}."],
+		"debito_sollecito_perso": ["{chi}, ehm. Quei {soldi}. Io prego, ma, cioè, non basta."],
+		"debito_sollecito_tu": ["Ehm, non per insistere... ci sarebbero quei {soldi}. Quando <<può|puoi>>."],
+		"debito_basta": ["{chi}, mi dispiace. Ehm. Altri soldi no. Una minestra sì, sempre."],
+		"debito_basta_tu": ["Mi dispiace. Ehm. Altri soldi no, finché non tornano i {soldi}."],
+		"debito_grazie": ["Oh, grazie. Ehm, non ce n'era fretta. Cioè, un po' sì."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"don_livio", GUSTI)
