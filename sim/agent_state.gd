@@ -179,8 +179,42 @@ func equip(item: ItemInstance, slot: StringName) -> bool:
 		_hands[previous] = null
 		equipment_changed.emit(previous, null)
 	_hands[slot] = item
+	if slot == SLOT_OFF and item != null and hotbar != null:
+		hotbar.remove(item)  # passa nella mano sinistra: lascia la barra (come in Minecraft)
+	_note_off_hand()
 	equipment_changed.emit(slot, item)
 	return true
+
+
+## F: l'oggetto della mano destra passa nella sinistra e viceversa, come in Minecraft.
+## Quello che era a sinistra prende il posto della barra da cui veniva quello di destra
+## (o il primo libero). False se le mani sono vuote.
+func swap_hands() -> bool:
+	var main: ItemInstance = _hands[SLOT_MAIN]
+	var off: ItemInstance = _hands[SLOT_OFF]
+	if main == null and off == null:
+		return false
+	var index := hotbar.pile_index(main) if hotbar != null and main != null else (hotbar.selected if hotbar != null else -1)
+	if hotbar != null and main != null:
+		hotbar.clear(index)
+	_hands[SLOT_MAIN] = off
+	_hands[SLOT_OFF] = main
+	_note_off_hand()
+	if hotbar != null and off != null:
+		if index < 0 or hotbar.item_at(index) != null:
+			index = hotbar.first_free()
+		if index >= 0:
+			hotbar.slots[index] = off
+		hotbar.selected = index
+	equipment_changed.emit(SLOT_OFF, main)
+	equipment_changed.emit(SLOT_MAIN, off)
+	return true
+
+
+## La barra deve sapere cosa c'è nella mano sinistra: quella pila non ci va.
+func _note_off_hand() -> void:
+	if hotbar != null:
+		hotbar.apart = _hands[SLOT_OFF]
 
 
 ## Svuota lo slot. Per lo zaino fallisce se le cose non ci starebbero più.
@@ -197,8 +231,18 @@ func _on_inventory_changed() -> void:
 	for slot: StringName in _hands:
 		var item: ItemInstance = _hands[slot]
 		if item != null and not inventory.has(item):
-			_hands[slot] = null
-			equipment_changed.emit(slot, null)
+			# a sinistra resta la pila: mangiata una mela, in mano c'è la successiva
+			var next := _same_pile_left(item) if slot == SLOT_OFF else null
+			_hands[slot] = next
+			_note_off_hand()
+			equipment_changed.emit(slot, next)
+
+
+func _same_pile_left(gone: ItemInstance) -> ItemInstance:
+	for other in inventory.items:
+		if ItemSize.stacks_with(other, gone) and slot_of(other) == &"" and (hotbar == null or not hotbar.covers(other)):
+			return other
+	return null
 
 
 ## Non tiene più niente afferrato: lo chiama chi lascia la presa, il caricamento e

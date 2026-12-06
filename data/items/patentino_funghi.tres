@@ -8,5 +8,6 @@ id = &"patentino_funghi"
 display_name = "Patentino per i funghi"
 description = "Comune di Pianvecchio. Autorizzazione alla raccolta dei funghi epigei, valida un anno. Timbro, firma e una macchia di caffè."
 weight = 0.05
+volume = 0.35
 scene_path = "res://assets/oggetti/patentino_funghi.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])

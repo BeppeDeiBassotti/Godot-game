@@ -8,5 +8,7 @@ id = &"chiave_inglese"
 display_name = "Chiave inglese"
 description = "Una chiave inglese regolabile."
 weight = 0.5
+volume = 0.08
+volume = 0.38
 scene_path = "res://assets/oggetti/chiave_inglese.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])

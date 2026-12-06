@@ -65,6 +65,8 @@ const GRAB_AT := 0.45
 var move_input := Vector3.ZERO
 var wants_sprint := false
 var wants_crouch := false
+## Su o giù per una corda (-1..1), quando ci è appeso (start_climb).
+var climb_input := 0.0
 ## Animazione dell'attività in corso quando sta fermo (es. &"intagliare"). &"" = nessuna.
 var activity: StringName = &""
 ## Oggetto di scena da tenere mentre si fa `activity` (sim/activity_props.gd), &"" = niente.
@@ -105,6 +107,9 @@ var _long_action := false  # il gesto in corso è lungo (start_long_action), non
 var _pending_pickup: Pickup
 var _after_busy: Callable  # cosa fare quando finisce un gesto lungo (es. scasso)
 var _was_on_floor := true
+## La velocità che aveva a terra: in aria non si accelera (Maiusc premuto in volo
+## fa correre solo quando si ritocca terra), si può solo rallentare.
+var _ground_speed := 0.0
 ## Di chi è la casa in cui si trova (&"" = fuori o luogo pubblico) e se è al chiuso:
 ## si ricavano dalla posizione (R9) e servono alla percezione degli NPC.
 var current_house: StringName = &""
@@ -116,6 +121,7 @@ var _lock_actions := CharacterLocks.new(self)
 var _theft_actions := CharacterTheft.new(self)
 var _combat := CharacterCombat.new(self)
 var _grab := CharacterGrab.new(self)
+var _climb := CharacterClimb.new(self)
 
 @onready var model: CharacterModel = get_node_or_null("Model")
 @onready var collision: CollisionShape3D = $CollisionShape3D
@@ -146,6 +152,12 @@ func _physics_process(delta: float) -> void:
 		if model != null:
 			model.update_locomotion(0.0, false, true, 0.0, false, activity, activity_prop)
 		return
+	if _climb.is_active():
+		_climb.tick(delta)
+		_was_on_floor = false
+		if model != null:
+			model.update_locomotion(0.0, false, false, 0.0, false, &"", &"")
+		return
 	var on_floor := is_on_floor()
 	if not on_floor:
 		velocity.y -= gravity * delta
@@ -160,6 +172,10 @@ func _physics_process(delta: float) -> void:
 	if is_busy() or down:
 		dir = Vector3.ZERO
 	var speed := current_speed()
+	if on_floor:
+		_ground_speed = speed
+	else:
+		speed = minf(speed, _ground_speed)
 	_combat.breathe(delta, dir.length() > 0.1 and speed >= sprint_speed and on_floor)
 	var target := dir * speed
 	var accel := acceleration if dir.length() > 0.01 else braking
@@ -194,6 +210,22 @@ func jump(from_air := false) -> bool:
 	velocity.y = jump_velocity
 	jumped.emit()
 	return true
+
+
+## Si aggrappa a una corda (world/corda_campana.gd): vedi CharacterClimb.
+func start_climb(rope: BellRope) -> bool:
+	if seated or is_busy() or is_knocked_out() or is_grabbing():
+		return false
+	_climb.start(rope)
+	return true
+
+
+func stop_climb() -> void:
+	_climb.stop()
+
+
+func is_climbing() -> bool:
+	return _climb.is_active()
 
 
 ## Si china e raccoglie un oggetto del mondo. Restituisce false se è troppo

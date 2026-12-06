@@ -8,5 +8,6 @@ id = &"sclerodermo"
 display_name = "Scleroderma citrinum - falso tartufo"
 description = "Una palla giallastra e screpolata, nera dentro. Non è un tartufo: fa stare male."
 weight = 0.05
+volume = 0.18
 scene_path = "res://assets/oggetti/sclerodermo.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"non_commestibile"])

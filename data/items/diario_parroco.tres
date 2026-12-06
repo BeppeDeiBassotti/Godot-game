@@ -8,5 +8,6 @@ id = &"diario_parroco"
 display_name = "Diario del parroco"
 description = "\"Ho pregato anche stanotte. Nessuno ha risposto. La campana invece ha suonato alle tre, e io ero qui, sveglio.\""
 weight = 0.3
+volume = 0.77
 scene_path = "res://assets/oggetti/diario_parroco.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])

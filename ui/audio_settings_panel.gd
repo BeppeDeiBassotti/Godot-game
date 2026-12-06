@@ -80,7 +80,8 @@ func _ready() -> void:
 const KEYS := [
 	["Muoversi", [
 		["W A S D", "camminare"], ["Mouse", "guardarsi intorno"], ["Maiusc", "correre (finché c'è fiato)"],
-		["Ctrl", "accovacciarsi (anche per non farsi vedere)"], ["Spazio", "saltare"]]],
+		["Ctrl", "accovacciarsi (anche per non farsi vedere)"], ["Spazio", "saltare"],
+		["E sulla corda", "aggrapparsi alla corda del campanile: W sale, S scende, Spazio o E lascia la presa; in cima, E sulla campana per suonarla"]]],
 	["Mani e oggetti", [
 		["E", "raccogliere, parlare, aprire, usare un mobile (letto, rubinetto, gabinetto, stufa), soccorrere chi è a terra"], ["Clic sinistro", "usare l'oggetto in mano: colpire, sparare (tenendo premuto l'AK-47 spara a raffica), lanciare la granata, mangiare; a mani vuote un pugno"],
 		["Clic destro", "mirare con un'arma da fuoco (col fucile da cecchino si guarda nel cannocchiale); con una lama, un attrezzo o a mani nude alzare la guardia (alzata all'ultimo para tutto e lascia scoperto chi colpiva)"],
@@ -89,7 +90,7 @@ const KEYS := [
 		["Rotellina / Q", "posto successivo della barra (anche quelli vuoti)"], ["R", "ricaricare"], ["G", "posare a terra l'oggetto in mano"],
 		["E tenuto premuto", "afferrare un oggetto e portarlo davanti a te; le cose ingombranti (sedie, casse, damigiane) si possono solo spostare così. E di nuovo o G per lasciarlo, clic sinistro per lanciarlo"]]],
 	["Case e persone", [
-		["F", "chiudere o aprire a chiave, scassinare, forzare"], ["B", "bussare a una porta"],
+		["F", "su una serratura: chiudere o aprire a chiave, scassinare, forzare; altrove: scambiare mano destra e sinistra"], ["B", "bussare a una porta"],
 		["U", "fare pipì all'aperto, quando scappa (in paese c'è l'ordinanza: 20 € di multa se l'appuntato lo sa)"],
 		["E da accovacciati", "frugare nelle tasche di qualcuno"], ["1 – 9", "scegliere una risposta nel dialogo"], ["T nel dialogo", "rispondere con parole tue: il campo compare solo quando un abitante ti fa una domanda precisa (un invito, una richiesta, una cosa d'altri da spiegare)"]]],
 	["Inventario (Tab)", [

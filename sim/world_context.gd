@@ -50,6 +50,10 @@ var minds: Dictionary = {}
 ## Le ordinanze del sindaco e il registro dei patentini (scheda 17): il sindaco ci scrive
 ## chi ha fatto il patentino (PermitTalk). Null nei test che non ne hanno bisogno.
 var ordinances: OrdinanceBook
+## La casa della zia (scheda 21): a che punto sono i lavori e i loro modelli, per i
+## dialoghi (chiedere una mano). Null nei test che non ne hanno bisogno.
+var house: HouseState
+var house_jobs: RenovationCatalog
 
 
 ## 0 = lunedì ... 6 = domenica (vedi GameTime).

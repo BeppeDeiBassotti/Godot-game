@@ -843,6 +843,26 @@ def sgabello() -> Mesh:
 	return m
 
 
+def ceppo() -> Mesh:
+	"""Il ceppo per spaccare la legna: un tronco basso e largo, con la corteccia ai lati.
+	Pesa troppo per la tasca: si sposta afferrandolo (ingombrante)."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.3, 8, 0.0, 0.45, by_normal("ceppi", "corteccia"))
+	return m
+
+
+def torcia() -> Mesh:
+	"""Torcia elettrica: corpo rosso, testa più larga con il vetro davanti (verso −Z, come
+	le canne delle armi). Accesa fa luce da tutte e due le mani (actors/player/hands.gd)."""
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.016, -0.03, 0.12, "manico_rosso", 8)
+	cil_z(m, (0, 0, 0), 0.016, -0.06, -0.03, "acciaio_scuro", 8, r1=0.026)
+	cil_z(m, (0, 0, 0), 0.026, -0.09, -0.06, "acciaio_scuro", 8)
+	cil_z(m, (0, 0, 0), 0.022, -0.093, -0.089, "vetro_lume", 8)
+	m.box((-0.006, 0.014, 0.0), (0.006, 0.022, 0.03), "nero")  # il pulsante
+	return m
+
+
 def cassa() -> Mesh:
 	"""Cassa di legno a doghe, per le mele o la legna minuta."""
 	m = Mesh()
@@ -940,6 +960,7 @@ CATALOGO = [
 	Item("sigaretta", "Sigaretta", "sostanza", 0.01, sigaretta),
 	Item("trinciato", "Busta di trinciato", "sostanza", 0.05, trinciato),
 	Item("pipa", "Pipa", "attrezzo", 0.08, pipa),
+	Item("torcia", "Torcia", "attrezzo", 0.35, torcia),
 	Item("canna", "Canna", "sostanza", 0.01, canna),
 	Item("cime_canapa", "Cime di canapa", "sostanza", 0.03, cime_canapa),
 	Item("cocaina", "Bustina di cocaina", "sostanza", 0.01, cocaina),
@@ -1000,6 +1021,7 @@ CATALOGO = [
 	Item("sedia", "Sedia", "mobile", 4.0, sedia, carry="ingombrante", seat=True),
 	Item("sgabello", "Sgabello", "mobile", 2.0, sgabello, carry="ingombrante", seat=True),
 	Item("cassa", "Cassa di legno", "mobile", 6.0, cassa, carry="ingombrante"),
+	Item("ceppo", "Ceppo", "mobile", 30.0, ceppo, carry="ingombrante"),
 	Item("damigiana", "Damigiana", "mobile", 18.0, damigiana, carry="ingombrante"),
 	Item("sacco", "Sacco di farina", "mobile", 25.0, sacco, carry="ingombrante"),
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
@@ -1057,6 +1079,7 @@ DESCRIZIONI = {
 	"sigaretta": ("Una sigaretta col filtro arancione.", ("tabacco", "da_fumare")),
 	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
 	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
+	"torcia": ("Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
 	"canna": ("Già rollata, a cono. Profuma di prato e di guai.", ("droga", "da_fumare")),
 	"cime_canapa": ("Cime seccate di canapa. Si fumano nella pipa.", ("droga", "da_fumare")),
 	"cocaina": ("Polvere bianca in una bustina. Fa correre, e il cuore ancora di più.", ("droga", "da_tirare")),
@@ -1087,6 +1110,7 @@ DESCRIZIONI = {
 	"sedia": ("Una sedia di legno con il fondo di paglia. Scricchiola ma tiene.", ()),
 	"sgabello": ("Uno sgabello a tre gambe. Non traballa mai, nemmeno sui pavimenti storti.", ()),
 	"cassa": ("Una cassa di legno a doghe. Buona per le mele, per la legna, per salirci sopra.", ()),
+	"ceppo": ("Un ceppo largo e segnato dai colpi: ci si spacca la legna sopra.", ()),
 	"damigiana": ("Una damigiana di vino nella sua veste di paglia. Pesa come un bambino.", ()),
 	"sacco": ("Un sacco di farina da venticinque chili. Portarlo è un lavoro.", ()),
 	"scatola_7_62": ("Due caricatori da trenta colpi per l'AK-47.", ()),
@@ -1147,7 +1171,17 @@ shape = SubResource("BoxShape3D_ogg")
 {seat}'''
 
 
-def _definition_tres(item: Item) -> str:
+def volume_litri(mesh: Mesh) -> float:
+	"""Volume della scatola che contiene il modello, in litri (ItemDefinition.volume): dice
+	quanti ne stanno in una casella e se va in tasca (sim/items/item_size.gd, ItemSize)."""
+	mn, mx = mesh.bounds()
+	v = 1.0
+	for i in range(3):
+		v *= max(0.02, mx[i] - mn[i])
+	return max(0.01, round(v * 1000.0, 2))
+
+
+def _definition_tres(item: Item, mesh: Mesh) -> str:
 	desc, extra_tags = DESCRIZIONI.get(item.id, ("", ()))
 	desc = desc.replace('"', '\\"')
 	tag_list = ", ".join(f'&"{t}"' for t in (item.category, *extra_tags))
@@ -1162,6 +1196,7 @@ id = &"{item.id}"
 display_name = "{item.name}"
 description = "{desc}"
 weight = {item.weight}
+volume = {volume_litri(mesh)}
 scene_path = "res://assets/oggetti/{item.id}.tscn"
 tags = Array[StringName]([{tag_list}])
 {carry}'''
@@ -1234,7 +1269,7 @@ def main() -> None:
 		mesh = item.model()
 		save_glb(OUT_GLB / f"{item.glb or item.id}.glb", [("Modello", mesh, True)], "../palette.png")
 		(OUT_SCN / f"{item.id}.tscn").write_text(_scene(item, mesh))
-		(OUT_ITEMS / f"{item.id}.tres").write_text(_definition_tres(item))
+		(OUT_ITEMS / f"{item.id}.tres").write_text(_definition_tres(item, mesh))
 		if item.weapon:
 			(OUT_ARMI / f"{item.id}.tres").write_text(_weapon_tres(item))
 		print(f"{item.id}: {mesh.triangle_count()} triangoli")

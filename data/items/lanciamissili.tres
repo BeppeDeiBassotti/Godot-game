@@ -8,5 +8,6 @@ id = &"lanciamissili"
 display_name = "Lanciamissili"
 description = "Un tubo lanciarazzi. Un colpo, poi bisogna ricaricare."
 weight = 7.0
+volume = 33.07
 scene_path = "res://assets/oggetti/lanciamissili.tscn"
 tags = Array[StringName]([&"arma_da_fuoco", &"arma"])

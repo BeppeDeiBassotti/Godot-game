@@ -8,5 +8,6 @@ id = &"pera"
 display_name = "Pera"
 description = "Una pera gialla, dolce e un po' farinosa."
 weight = 0.2
+volume = 0.72
 scene_path = "res://assets/oggetti/pera.tscn"
 tags = Array[StringName]([&"cibo", &"frutta"])

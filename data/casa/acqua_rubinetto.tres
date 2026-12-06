@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_e8tcn"]
+
+[resource]
+script = ExtResource("1_e8tcn")
+id = &"acqua_rubinetto"
+label = "Montare il rubinetto nuovo"
+area = &"acqua"
+before_text = "Il rubinetto è una crosta di ruggine: si apre a calci e non si chiude."
+after_text = "Un rubinetto d'ottone che si apre con due dita. L'acqua esce chiara."
+requires = Array[StringName]([&"acqua_tubi"])
+materials = {
+&"guarnizione": 1,
+&"rubinetto": 1
+}
+tools = Array[StringName]([&"chiave_inglese", &"cacciavite"])
+skilled = {
+&"gigi": 1.4
+}
+ask_help = "Mi darebbe una mano a montare il rubinetto?"
+help_rapport = 8.0
+help_session = 1.0
+effects = {
+&"acqua": 0.4
+}

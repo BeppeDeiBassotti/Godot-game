@@ -8,5 +8,6 @@ id = &"trinciato"
 display_name = "Busta di trinciato"
 description = "Trinciato forte da pipa. Senza la pipa non serve a niente."
 weight = 0.05
+volume = 0.28
 scene_path = "res://assets/oggetti/trinciato.tscn"
 tags = Array[StringName]([&"sostanza", &"tabacco", &"da_fumare"])

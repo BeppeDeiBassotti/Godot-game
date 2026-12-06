@@ -8,5 +8,6 @@ id = &"taccuino_giulia"
 display_name = "Taccuino di Giulia"
 description = "Appunti fitti: i nomi dei minatori del 1974, orari, e una riga sottolineata due volte: \"chi era il caposquadra?\""
 weight = 0.3
+volume = 0.77
 scene_path = "res://assets/oggetti/taccuino_giulia.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])

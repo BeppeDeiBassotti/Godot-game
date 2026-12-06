@@ -39,6 +39,8 @@ Nessuna PR di codice aperta. Quando ce ne sono più di una, l'ordine si scrive q
 
 **Versione 0.8, codice dei segreti** (scheda 18, sezione 11; parte quando la 0.7 è in `main`): S1 dati e conoscenza (fatta) → S3 indizi nel mondo (fatta) → S4 attività nascoste e pedinamento (fatta) → S5 leve → S6 quando un segreto esce. **S2** (la percentuale di riuscita) può andare in parallelo a S1; **S7** (voci che si deformano) in parallelo da S1 in poi; S8 (segreti dinamici, incastrare qualcuno) solo se avanza tempo. I dati veri dei 45 segreti entrano dopo S1 (formato) e dopo S4 (miniera di notte), con la lista approvata dall'utente.
 
+**Versione 0.10, case e stanze** (scheda 20, sezione 13): H0 scheda e regole pure (fatta: `RoomInfo`, `RoomMap`, `RoomRules`, `Alertness`, `WorldItems`, senza agganci) → H1 piante nuove e `stanze.json` (generatore, dopo il thread del campanile) → H2 agganci delle stanze (**dopo S5–S6** della scheda 18: stessi file) → H3 dialogo "cosa ci fai qui?". In parallelo a H2: H4 agganci dell'allerta, H5 oggetti per terra nel salvataggio. Poi H6 vedere abitanti, oggetti e corpi → H7 assenza notata; H8 armeria e arena a nord e H9 gli altri edifici, in fila sul generatore; H10 chiusura.
+
 Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la documentazione. I file generati non si uniscono a mano: si unisce il generatore e si rigenera (R12).
 
 ## 3. File contesi e dipendenze
@@ -47,10 +49,13 @@ Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la
 | --- | --- |
 | `tools/modelli/genera_paese.py`, `world/paese.tscn`, `data/terreno/valle.json` | Un solo thread per versione. Nella 0.7 è il thread di Bill (riparo, bacheca); nella 0.10 quello della mappa intermedia. Nessun altro lo tocca nel frattempo |
 | `tools/build_npcs.gd` e i `.tres` degli abitanti | Un solo thread per versione. Nella 0.7 Bill; nella 0.8 chi mette in agenda la miniera di notte |
-| `tools/build_voices.gd` (300 KB, un file solo) | Finché non è diviso per abitante (primo lavoro della 0.9), un solo thread alla volta scrive voci |
+| `tools/voci/<abitante>.gd` (voci, un file per abitante dalla 0.9) | Thread diversi possono scrivere voci insieme se toccano abitanti diversi; `tools/voci/_base.gd` e `build_voices.gd` solo un thread |
+| `sim/dialogue/dialogue_session.gd`, `ask_about.gd`, `chatter.gd` | Nella 0.8 sono dei segreti (S5, S6). I passi P3–P5 della scheda 19 (luoghi e fatti nelle battute, scene nel gioco, non ripetersi) partono dopo S6 |
+| `tools/ci/copertura_voci.sh` (il numero `MINIMO`) | Lo alza chi unisce una PR di voci, alla misura nuova meno un punto. Due PR di voci insieme: la seconda prende `main` e lo rialza |
 | `data/dialogue/argomenti/*.tres`, `sim/dialogue/notebook_titles.gd` | Bozza della vecchia storia: li riscrive il thread dei dati dei segreti (0.8), dopo l'approvazione della lista |
 | `tools/segreti/<abitante>.gd` → `data/segreti/*.tres` (dalla S1 della scheda 18) | Un file per abitante: i segreti non passano più da `tools/build_npcs.gd`. Lì restano solo gli impegni nascosti (la miniera di notte), che tocca un thread solo |
 | `sim/dialogue/dialogue_session.gd`, `ui/dialogue_box.gd`, `sim/perception/offense.gd`, `sim/law/justice.gd` | Li toccano S2, S5 e S6 della scheda 18: in fila, non insieme |
+| `actors/npc/perception.gd`, `sim/perception/awareness.gd`, `actors/character/character.gd` | Li toccano H2, H4 e H6 della scheda 20: H2 per primo, gli altri si adattano |
 | `sim/agent_state.gd`, `sim/save/mind_save.gd` | Ogni stato nuovo nasce salvabile con il suo test di andata e ritorno; se cambia la forma del file, `SaveRegistry.FORMAT` sale |
 
 | Lavoro | Aspetta |
@@ -104,13 +109,13 @@ Lo ZIP o il promemoria di aggiornare la cartella si danno **quando l'utente chie
 
 ### Numeri delle schede
 
-1–17 in `main`; **18** scritta (segreti, indizi e leve). Riservati dal piano: **19** copertura dei dialoghi e scene, **20** case e stanze, **21** cose da fare e casa della zia, **22** la voce (LLM), **23** arrivo e partenza. Prossimo libero: **24**.
+1–17 in `main`; **18** scritta (segreti, indizi e leve); **19** scritta (copertura dei dialoghi e scene scritte a mano, con il primo passo P1 di codice); **20** scritta (case, stanze e allerta); **21** scritta (la casa della zia; primo passo C1 fatto: regole, dati, salvataggio). Riservati dal piano: **22** la voce (LLM), **23** arrivo e partenza. Prossimo libero: **24**.
 
 ## 5. Cosa resta delle prime schede
 
 | Scheda | Manca | Dove va |
 | --- | --- | --- |
-| 1 Proprietà, allerta, fiducia | Stanze con livelli di accesso, `Alertness`, percepire altri abitanti e corpi, prestiti, incastrare qualcuno | 0.10 (stanze, allerta, percezione), 0.11 (prestiti), 0.8 (incastrare qualcuno, con le leve) |
+| 1 Proprietà, allerta, fiducia | Stanze con livelli di accesso, `Alertness`, percepire altri abitanti e corpi (regole pure fatte, agganci nella scheda 20), prestiti, incastrare qualcuno | 0.10 con la **scheda 20** (stanze, allerta, percezione), 0.11 (prestiti), 0.8 (incastrare qualcuno, con le leve) |
 | 2 Combattimento | Assenza notata, cure e bende | 0.10 (assenza), 0.11 (cure). Abitanti con armi da fuoco: dopo la 1.0 |
 | 3 Ingombranti e lancio | Lancio che fa male e rumore, due mani, trascinare | 0.11 |
 | 4 Salvataggio | Natura, più caselle | Natura nella 1.0; più caselle dopo |

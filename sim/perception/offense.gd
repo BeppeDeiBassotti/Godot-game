@@ -35,7 +35,7 @@ const GRADES := {
 	&"moved_thing": Grade.ODD, &"loitered": Grade.ODD, &"opened_window": Grade.ODD,
 	&"peed_in_public": Grade.ODD, &"foraged_unlicensed": Grade.ODD,  # ordinanze (scheda 17)
 	&"took_away": Grade.NUISANCE, &"entered_home": Grade.NUISANCE, &"climbed_window": Grade.NUISANCE,
-	&"picked_lock": Grade.NUISANCE, &"carries_item_of": Grade.NUISANCE, &"escaped_cell": Grade.NUISANCE,
+	&"picked_lock": Grade.NUISANCE, &"rang_bell": Grade.NUISANCE, &"carries_item_of": Grade.NUISANCE, &"escaped_cell": Grade.NUISANCE,
 	&"left_unpaid": Grade.NUISANCE,  # debiti non pagati (DebtRules)
 	&"stole_from": Grade.THEFT, &"stole": Grade.THEFT, &"missing_item": Grade.THEFT, &"forced_lock": Grade.THEFT,
 	&"hit": Grade.VIOLENCE, &"knocked_out": Grade.VIOLENCE, &"threatened": Grade.VIOLENCE,

@@ -58,6 +58,7 @@ const VERBS := {
 	&"goat_back": "{o}, la capra di {s}, è tornata da sola",
 	&"suspected": "dicono che {s} c'entri con la sparizione di {o}",
 	&"rang_alone": "stanotte la campana ha suonato da sola",
+	&"rang_bell": "{s} è salito sul campanile e ha suonato la campana a martello",
 	&"saw_zombie": "uno di quelli del bosco è sceso in paese, l'hanno visto{luogo}",
 	&"came_armed": "{s} gira con un'arma in mano{luogo}",
 	# i segreti (scheda 18): di solito parla `Secret.told_as`, queste sono il ripiego

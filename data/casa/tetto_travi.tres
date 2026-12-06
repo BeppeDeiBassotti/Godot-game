@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_174ps"]
+
+[resource]
+script = ExtResource("1_174ps")
+id = &"tetto_travi"
+label = "Rinforzare i travetti del tetto"
+area = &"tetto"
+before_text = "Tre travetti sono marci e il colmo si è seduto: da sotto si vede il cielo."
+after_text = "I travetti nuovi tengono. Il tetto è ancora aperto, ma non viene più giù."
+materials = {
+&"asse": 4,
+&"chiodi": 2
+}
+tools = Array[StringName]([&"martello", &"sega"])
+hours = 6.0
+min_help_hours = 2.0
+skilled = {
+&"ernesto": 1.5,
+&"ottavio": 1.2,
+&"toni": 1.2
+}
+ask_help = "Mi darebbe una mano a rinforzare i travetti del tetto?"
+help_rapport = 14.0
+effects = {
+&"riparo": 0.3
+}

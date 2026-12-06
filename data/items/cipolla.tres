@@ -8,5 +8,6 @@ id = &"cipolla"
 display_name = "Cipolla"
 description = "Una cipolla dorata. Fa piangere."
 weight = 0.15
+volume = 0.47
 scene_path = "res://assets/oggetti/cipolla.tscn"
 tags = Array[StringName]([&"cibo", &"verdura"])

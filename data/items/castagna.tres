@@ -8,5 +8,6 @@ id = &"castagna"
 display_name = "Castanea sativa - castagna"
 description = "Una castagna lucida appena uscita dal riccio. Il pane dei poveri delle valli."
 weight = 0.012
+volume = 0.02
 scene_path = "res://assets/oggetti/castagna.tscn"
 tags = Array[StringName]([&"cibo", &"frutto", &"commestibile"])

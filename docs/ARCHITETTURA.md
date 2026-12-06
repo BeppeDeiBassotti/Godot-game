@@ -113,6 +113,7 @@ Esempio corretto già nel codice: `NpcMind.current_target` tiene il luogo scelto
 | Il carattere di un NPC cambia | `CharacterDrift.update()` (una volta al giorno, dentro il `tick`) |
 | Un bisogno del corpo arriva a zero (fame, sete, vescica) | `NeedRules.hardship()` (da `AgentState.decay_needs()`, per giocatore e abitanti) |
 | Il giocatore usa un mobile per un bisogno (letto, rubinetto, gabinetto) | `UsableFixture.interact()` (`world/mobile_uso.gd`) → `WorldState.player_doing` = la stessa `NpcAction` degli abitanti, applicata da `NeedRules.step()` |
+| La casa della zia avanza (materiali posati, ore di lavoro, aiuto di un abitante) | `RenovationRules.deliver()` / `work()` / `add_help()` (`sim/house/`), chiamate da `WorldState.house_works` (`autoload/world_house.gd`); i materiali escono dalle tasche con `Inventory.consume()` |
 | Il tempo scorre | `GameClock` |
 
 Perché: quando arriverà la percezione (milestone 3), basterà agganciarla a queste porte per sapere *chi ha visto cosa*. Se un oggetto si sposta con `items.append()` diretto, il furto non verrà mai notato. Mai modificare `inventory.items` o `mind.memory` dall'esterno.
@@ -202,7 +203,7 @@ Problemi che non bloccano le PR aperte, ma vanno sistemati **prima** delle funzi
 
 | # | Problema | Dove | Va sistemato prima di | Regola |
 | --- | --- | --- | --- | --- |
-| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: il salvataggio li raccoglie dalla scena (`SaveSystem._save_pickups`), ma la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione) | `world/items/pickup.gd`, `autoload/world_state.gd` | NPC che cercano oggetti, proprietà | R1, R8 |
+| S-a | Gli oggetti per terra esistono solo come nodi `Pickup`: il salvataggio li raccoglie dalla scena (`SaveSystem._save_pickups`), ma la simulazione non sa dove sono. Serve un registro (`WorldState.world_items`, id → posizione). Il registro c'è (`WorldItems`, `sim/items/world_items.gd`, scheda 20): manca collegarlo a `Pickup` e al salvataggio (H5) | `world/items/pickup.gd`, `autoload/world_state.gd` | NPC che cercano oggetti, proprietà | R1, R8 |
 
 Quando un debito viene sistemato, la PR lo toglie da questa tabella.
 

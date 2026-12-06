@@ -8,5 +8,6 @@ id = &"busta_offerte"
 display_name = "Busta delle offerte"
 description = "Le offerte di tre domeniche. Ne manca una parte, e c'è un biglietto: \"restituirò\"."
 weight = 0.05
+volume = 0.35
 scene_path = "res://assets/oggetti/busta_offerte.tscn"
 tags = Array[StringName]([&"ricordo", &"carta"])
