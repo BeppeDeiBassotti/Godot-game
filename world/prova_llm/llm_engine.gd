@@ -190,7 +190,7 @@ func _download(url: String, path: String, label: String) -> bool:
 		var total := http.get_body_size()
 		var got := http.get_downloaded_bytes()
 		var frac := float(got) / float(total) if total > 0 else 0.0
-		progress.emit("%s: %d / %s MB" % [label, got / 1048576, str(total / 1048576) if total > 0 else "?"], frac)
+		progress.emit("%s: %d / %s MB" % [label, int(got / 1048576.0), str(int(total / 1048576.0)) if total > 0 else "?"], frac)
 	http.queue_free()
 	if int(done[1]) != HTTPRequest.RESULT_SUCCESS or int(done[2]) != 200:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -290,16 +290,16 @@ func _find_model() -> String:
 	return ""
 
 
-static func _find_file(dir: String, name: String, depth: int) -> String:
+static func _find_file(dir: String, file_name: String, depth: int) -> String:
 	var d := DirAccess.open(dir)
 	if d == null:
 		return ""
-	if d.file_exists(name):
-		return dir.path_join(name)
+	if d.file_exists(file_name):
+		return dir.path_join(file_name)
 	if depth <= 0:
 		return ""
 	for sub in d.get_directories():
-		var found := _find_file(dir.path_join(sub), name, depth - 1)
+		var found := _find_file(dir.path_join(sub), file_name, depth - 1)
 		if found != "":
 			return found
 	return ""
