@@ -90,6 +90,7 @@ func _ready() -> void:
 			head.add_child(visage)
 			visage.build(definition.hair_color, definition.beard)
 		CharacterOutfit.apply(model, definition)
+		_make_gaze_pivot()
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
 
@@ -564,6 +565,7 @@ func _update_label(delta: float) -> void:
 		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
 			look = _player().global_position + Vector3(0, 1.6, 0)
 		visage.follow(mind, look, delta)
+		_turn_head(look, delta)
 	if conversation_partner != null:
 		return  # le battute sono nella finestra di dialogo
 	if _say_timer > 0.0:
@@ -571,6 +573,57 @@ func _update_label(delta: float) -> void:
 		return
 	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
 	label.text = "%s\n%s" % [shown_name(), doing]
+
+
+## Quanto gira la testa verso chi guarda (oltre agli occhi) e quanto in fretta.
+const HEAD_TURN_MAX := deg_to_rad(40.0)
+const HEAD_TILT_MAX := deg_to_rad(15.0)
+const HEAD_TURN_SPEED := 5.0
+## Un perno sotto la testa animata: l'animazione muove "Head", lo sguardo gira questo.
+var _gaze_pivot: Node3D
+
+
+func _make_gaze_pivot() -> void:
+	var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D
+	if head == null:
+		return
+	_gaze_pivot = Node3D.new()
+	_gaze_pivot.name = "Sguardo"
+	var parts := head.get_children()
+	head.add_child(_gaze_pivot)
+	for part in parts:
+		part.reparent(_gaze_pivot, false)
+
+
+## Gira un po' la testa verso `look` (dove guarda, o null = dritto davanti).
+func _turn_head(look: Variant, delta: float) -> void:
+	if _gaze_pivot == null:
+		return
+	var yaw := 0.0
+	var pitch := 0.0
+	if look is Vector3 and not is_knocked_out() and not mind.is_dead():
+		var head := _gaze_pivot.get_parent() as Node3D
+		var local := head.global_transform.affine_inverse() * (look as Vector3)
+		if local.z < 0.0:  # davanti: dietro le spalle non si gira
+			yaw = clampf(atan2(-local.x, -local.z), -HEAD_TURN_MAX, HEAD_TURN_MAX)
+			pitch = clampf(atan2(local.y, Vector2(local.x, local.z).length()), -HEAD_TILT_MAX, HEAD_TILT_MAX)
+	var k := clampf(HEAD_TURN_SPEED * delta, 0.0, 1.0)
+	_gaze_pivot.rotation.y = lerp_angle(_gaze_pivot.rotation.y, yaw, k)
+	_gaze_pivot.rotation.x = lerp_angle(_gaze_pivot.rotation.x, pitch, k)
+
+
+## La scritta sopra la testa segue la testa (seduto, chino, a terra), sempre alla
+## stessa distanza sopra di lei: quella che c'è in piedi, presa la prima volta.
+var _label_gap := -1.0
+
+
+func _follow_head_with_label() -> void:
+	var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D if model != null else null
+	if head == null:
+		return
+	if _label_gap < 0.0:
+		_label_gap = maxf(label.global_position.y - head.global_position.y, 0.2)
+	label.global_position = head.global_position + Vector3.UP * _label_gap
 
 
 ## Grandezza della scritta sopra la testa (pixel_size di npc.tscn) e quanto cresce
@@ -582,6 +635,7 @@ const LABEL_MAX := 2.2
 
 
 func _scale_label() -> void:
+	_follow_head_with_label()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
