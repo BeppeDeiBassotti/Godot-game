@@ -8,5 +8,6 @@ id = &"gallinaccio"
 display_name = "Cantharellus cibarius - gallinaccio"
 description = "Il galèt: giallo tuorlo, a imbuto, con pieghe che scendono sul gambo. Profuma di albicocca. Terreni acidi sotto faggi, castagni e abeti."
 weight = 0.04
+volume = 0.33
 scene_path = "res://assets/oggetti/gallinaccio.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

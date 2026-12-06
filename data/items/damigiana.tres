@@ -8,6 +8,7 @@ id = &"damigiana"
 display_name = "Damigiana"
 description = "Una damigiana di vino nella sua veste di paglia. Pesa come un bambino."
 weight = 18.0
+volume = 146.8
 scene_path = "res://assets/oggetti/damigiana.tscn"
 tags = Array[StringName]([&"mobile"])
 carry = &"ingombrante"

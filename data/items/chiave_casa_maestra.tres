@@ -8,6 +8,7 @@ id = &"chiave_casa_maestra"
 display_name = "Chiave della casa della maestra"
 description = "Una chiave piccola con un portachiavi a forma di libro."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"casa_maestra"

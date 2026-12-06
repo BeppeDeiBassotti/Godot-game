@@ -8,5 +8,6 @@ id = &"fragole"
 display_name = "Fragaria vesca - fragolina di bosco"
 description = "Tre fragoline di bosco, piccole e profumatissime, lungo i sentieri e ai margini del bosco."
 weight = 0.01
+volume = 0.05
 scene_path = "res://assets/oggetti/fragole.tscn"
 tags = Array[StringName]([&"cibo", &"frutto", &"commestibile"])

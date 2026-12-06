@@ -8,5 +8,6 @@ id = &"latte"
 display_name = "Bottiglia di latte"
 description = "Latte di capra munto stamattina."
 weight = 1.0
+volume = 1.61
 scene_path = "res://assets/oggetti/latte.tscn"
 tags = Array[StringName]([&"cibo", &"bevanda", &"latte"])

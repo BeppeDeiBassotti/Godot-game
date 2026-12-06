@@ -65,17 +65,18 @@ def banco(m: Mesh, col: Mesh, x: float, z: float) -> tuple:
 	return ("intagliare", x, 0.0, z + 0.7, 0.0)
 
 
-def ceppo(m: Mesh, col: Mesh, x: float, z: float, facing: tuple[float, float]) -> tuple:
-	"""Ceppo per spaccare la legna con l'accetta piantata e i pezzi spaccati intorno.
-	`facing` è la direzione (x, z) verso cui guarda chi spacca: la postazione sta dietro."""
-	m.prism_y((x, 0, z), 0.3, 8, 0.0, 0.45, by_normal("ceppi", "corteccia"))
-	col.box((x - 0.28, 0, z - 0.28), (x + 0.28, 0.45, z + 0.28), "legno")
-	# accetta piantata di sbieco
-	m.obox((x + 0.05, 0.6, z), (0.45, 1, 0), (0, 0, 1), 0.45, 0.035, 0.035, "legno_chiaro")
-	m.obox((x - 0.03, 0.48, z), (1, -0.2, 0), (0, 0, 1), 0.16, 0.1, 0.02, "acciaio")
-	# pezzi già spaccati
-	for k, (dx, dz, a) in enumerate([(0.55, 0.2, 0.3), (0.62, -0.25, 1.4), (-0.5, 0.45, 2.2), (0.4, 0.55, 0.9)]):
-		m.prism_y((x + dx, 0, z + dz), 0.09, 3, 0.0, 0.35 if k % 2 else 0.3, by_normal("ceppi", "corteccia"), rot=a)
+def ceppo(oggetti: list, x: float, z: float, facing: tuple[float, float]) -> tuple:
+	"""Ceppo per spaccare la legna con l'accetta sopra e i pezzi spaccati intorno.
+	Non è più disegnato nel modello della casa: sono oggetti veri (`oggetti`, che
+	genera_paese.py mette sotto Mobili): il ceppo si sposta afferrandolo, l'accetta e la
+	legna si raccolgono. `facing` è la direzione (x, z) verso cui guarda chi spacca: la
+	postazione sta dietro."""
+	oggetti.append(("ceppo", x, 0.0, z, 0.0))
+	# l'accetta posata di traverso sul ceppo
+	oggetti.append(("accetta", x, 0.5, z, 0.6))
+	# pezzi già spaccati per terra
+	for dx, dz, a in [(0.6, 0.25, 0.3), (0.65, -0.3, 1.4), (-0.55, 0.5, 2.2), (0.45, 0.65, 0.9)]:
+		oggetti.append(("legna", x + dx, 0.08, z + dz, a))
 	fx, fz = facing
 	n = math.hypot(fx, fz)
 	fx, fz = fx / n, fz / n
@@ -444,7 +445,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
 	post = h.punti.setdefault("postazioni", [])
 	# il ceppo davanti alla catasta: si spacca guardando verso la legnaia (+X)
-	post.append(ceppo(extra, col, -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
+	post.append(ceppo(h.punti.setdefault("oggetti", []), -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
 	post.append(banco(extra, col, -1.0, st.depth / 2 + 1.6))
 	post += orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
 	return h, extra, col
@@ -684,19 +685,31 @@ class Chiesa(House):
 		return self
 
 
+# Il campanile: la cella è vuota dentro (pavimento a CELL0 + 0.1) e ci si sale con la
+# corda della campana (world/corda_campana.gd). Le misure le legge anche chiesa().
+CAMPANILE_A = 1.2
+CELL0, CELL1 = 9.5, 11.9
+CELL_PILLAR = 0.35  # pilastri sottili: aperture di 1,7 m per 2,3 m, ci passa una persona
+
+
 def campanile(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
 	"""Torre campanaria in pietra con la cella aperta, la campana e il tetto a punta."""
-	a = 1.2
-	cell0, cell1 = 9.5, 11.6
+	a = CAMPANILE_A
+	cell0, cell1, p = CELL0, CELL1, CELL_PILLAR
 	m.box((cx - a, 0, cz - a), (cx + a, cell0, cz + a), "pietra")
-	col.box((cx - a, 0, cz - a), (cx + a, 12.2, cz + a), "pietra")
+	# collisione: la torre piena fino al pavimento della cella, i quattro pilastri, il tetto
+	col.box((cx - a, 0, cz - a), (cx + a, cell0 + 0.1, cz + a), "pietra")
+	col.box((cx - a, cell1, cz - a), (cx + a, cell1 + 0.6, cz + a), "pietra")
 	# cornici
 	for y in (4.0, cell0 - 0.2):
 		m.box((cx - a - 0.08, y, cz - a - 0.08), (cx + a + 0.08, y + 0.2, cz + a + 0.08), "pietra_chiara")
 	# cella: quattro pilastri, campana e architrave
 	for sx in (-1, 1):
 		for sz in (-1, 1):
-			m.box((cx + sx * a - (0.45 if sx > 0 else 0), cell0, cz + sz * a - (0.45 if sz > 0 else 0)), (cx + sx * a + (0.45 if sx < 0 else 0), cell1, cz + sz * a + (0.45 if sz < 0 else 0)), "pietra")
+			lo = (cx + sx * a - (p if sx > 0 else 0), cell0, cz + sz * a - (p if sz > 0 else 0))
+			hi = (cx + sx * a + (p if sx < 0 else 0), cell1, cz + sz * a + (p if sz < 0 else 0))
+			m.box(lo, hi, "pietra")
+			col.box(lo, hi, "pietra")
 	m.box((cx - a, cell0 - 0.05, cz - a), (cx + a, cell0 + 0.1, cz + a), "pietra_scura")
 	m.lathe([(0.0, cell1 - 0.25), (0.12, cell1 - 0.3), (0.35, cell1 - 0.9), (0.5, cell1 - 1.3), (0.0, cell1 - 1.3)], 10, "rame", center=(cx, 0, cz))
 	m.box((cx - 0.6, cell1 - 0.3, cz - 0.05), (cx + 0.6, cell1 - 0.2, cz + 0.05), "trave")
@@ -757,10 +770,19 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	bx, bz = W / 2 + 1.5, -D / 2 + 1.5
 	campanile(extra, col, bx, bz)
 	# corda della campana: scende lungo il fianco libero della torre (+X), staccata dalle
-	# cornici, fino a una maniglia di legno all'altezza delle mani
-	rx, ry = bx + 1.2 + 0.15, 1.05
-	extra.box((rx - 0.02, ry, bz - 0.02), (rx + 0.02, 9.6, bz + 0.02), "paglia")
+	# cornici, fino a una maniglia di legno all'altezza delle mani. In alto pende da una
+	# trave che esce dall'apertura della cella, sopra la testa di chi ci passa.
+	rx, ry = bx + CAMPANILE_A + 0.15, 1.05
+	top = CELL1 - 0.15
+	extra.box((rx - 0.02, ry, bz - 0.02), (rx + 0.02, top, bz + 0.02), "paglia")
 	extra.box((rx - 0.05, ry - 0.22, bz - 0.05), (rx + 0.05, ry, bz + 0.05), "legno_scuro")
+	extra.box((bx + 0.5, top, bz - 0.05), (rx + 0.1, top + 0.12, bz + 0.05), "trave")
+	h.punti_corda = {
+		"base": (rx, 0.0, bz),            # piede della corda (il nodo world/corda_campana.gd)
+		"cima": CELL0 + 0.1,              # quota del pavimento della cella
+		"campana": (bx, CELL1 - 0.8, bz),  # centro della campana
+		"dentro": bx + 0.7 - rx,          # dove si posa chi arriva su (x rispetto alla corda)
+	}
 	h.punti = {
 		"ingresso": (0.0, 0.0, D / 2 + 1.2),
 		"dentro": (0.0, 0.0, 0.5),

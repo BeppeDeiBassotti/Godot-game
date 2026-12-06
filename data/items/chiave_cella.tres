@@ -8,6 +8,7 @@ id = &"chiave_cella"
 display_name = "Chiave della cella"
 description = "Una chiave lunga e lucida, che non ha mai girato in una serratura. Fino a oggi."
 weight = 0.08
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"cella"

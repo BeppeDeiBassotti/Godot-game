@@ -8,5 +8,6 @@ id = &"roncola"
 display_name = "Roncola"
 description = "Il pennato di montagna, per i rovi e i rami."
 weight = 0.7
+volume = 1.05
 scene_path = "res://assets/oggetti/roncola.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])

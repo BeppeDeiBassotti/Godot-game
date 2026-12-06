@@ -8,5 +8,6 @@ id = &"colombina_rossa"
 display_name = "Russula emetica - colombina rossa"
 description = "Rosso ciliegia, lamelle e gambo bianchissimi, fragile. Nei boschi umidi di abete. Piccante e purgativo: il nome dice tutto."
 weight = 0.04
+volume = 0.4
 scene_path = "res://assets/oggetti/colombina_rossa.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"non_commestibile"])

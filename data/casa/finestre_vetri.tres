@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_yxrp3"]
+
+[resource]
+script = ExtResource("1_yxrp3")
+id = &"finestre_vetri"
+label = "Mettere i vetri"
+area = &"finestre"
+before_text = "Alle finestre non c'è un vetro intero: c'è del cartone, e il cartone è fradicio."
+after_text = "Vetri nuovi, stuccati per bene: la luce entra e il vento no."
+materials = {
+&"mastice": 1,
+&"vetro": 4
+}
+tools = Array[StringName]([&"cacciavite"])
+hours = 4.0
+skilled = {
+&"don_livio": 1.3
+}
+ask_help = "Mi darebbe una mano a mettere i vetri?"
+effects = {
+&"tepore": 0.3
+}

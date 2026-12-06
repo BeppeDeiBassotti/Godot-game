@@ -28,6 +28,9 @@ extends Resource
 @export var once_a_day: bool = false
 ## Se vero il passo si fa a casa della persona di cui parla l'obiettivo (Goal.about).
 @export var at_about_home: bool = false
+## Se non vuoto il passo si fa in questo luogo (place_id), qualunque luogo l'azione
+## sceglierebbe da sé: dare una mano a casa del giocatore (RenovationHelp).
+@export var at_place: StringName = &""
 ## Cosa fare al suo posto quando manca quello che serve (comprare, cercare, chiedere).
 @export var fallback: GoalStep
 

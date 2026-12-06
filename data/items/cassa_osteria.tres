@@ -8,5 +8,6 @@ id = &"cassa_osteria"
 display_name = "Cassa dell'osteria"
 description = "Pochi spiccioli e un biglietto: \"debiti: vino, luce, Ottavio (formaggio)\"."
 weight = 0.05
+volume = 0.3
 scene_path = "res://assets/oggetti/cassa_osteria.tscn"
 tags = Array[StringName]([&"ricordo", &"soldi"])

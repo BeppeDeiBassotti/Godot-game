@@ -8,6 +8,7 @@ id = &"chiave_casa_giocatore"
 display_name = "Chiave di casa tua"
 description = "La chiave della casa che hai preso in affitto. L'hanno data a te e basta, dicono."
 weight = 0.05
+volume = 0.08
 scene_path = "res://world/items/chiave.tscn"
 tags = Array[StringName]([&"chiave"])
 opens_lock = &"casa_giocatore"

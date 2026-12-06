@@ -8,5 +8,6 @@ id = &"stella_alpina"
 display_name = "Leontopodium alpinum - stella alpina"
 description = "Una stella di feltro bianco, sulle rocce più alte. Specie protetta in Piemonte: raccoglierla è vietato."
 weight = 0.01
+volume = 0.13
 scene_path = "res://assets/oggetti/stella_alpina.tscn"
 tags = Array[StringName]([&"fiore", &"non_commestibile"])

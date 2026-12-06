@@ -8,5 +8,6 @@ id = &"laricino"
 display_name = "Suillus grevillei - laricino"
 description = "Cappello giallo oro viscido, anello bianco. Nasce solo sotto i larici."
 weight = 0.05
+volume = 0.5
 scene_path = "res://assets/oggetti/laricino.tscn"
 tags = Array[StringName]([&"cibo", &"fungo", &"commestibile"])

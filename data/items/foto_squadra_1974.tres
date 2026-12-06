@@ -8,5 +8,6 @@ id = &"foto_squadra_1974"
 display_name = "Fotografia della squadra"
 description = "Sei minatori davanti all'imbocco, estate 1974. Uno dei volti è stato grattato via con un'unghia."
 weight = 0.05
+volume = 0.26
 scene_path = "res://assets/oggetti/foto_squadra_1974.tscn"
 tags = Array[StringName]([&"ricordo"])

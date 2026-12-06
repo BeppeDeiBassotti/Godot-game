@@ -8,6 +8,7 @@ id = &"sedia"
 display_name = "Sedia"
 description = "Una sedia di legno con il fondo di paglia. Scricchiola ma tiene."
 weight = 4.0
+volume = 155.2
 scene_path = "res://assets/oggetti/sedia.tscn"
 tags = Array[StringName]([&"mobile"])
 carry = &"ingombrante"

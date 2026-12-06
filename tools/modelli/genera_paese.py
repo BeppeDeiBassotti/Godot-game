@@ -48,7 +48,7 @@ LAYOUT = [
 	("caserma", 345, 29.0),
 	("negozio", 15, 28.0),
 	("casa_maestra", 165, 27.0),
-	("ambulatorio", 200, 28.0),
+	("ambulatorio", 192, 28.0),  # staccato dalla corda del campanile: la corda resta a 3,7 m dal muro
 ]
 # La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
 # verso il paese (+X): (x, z, rotazione). Il terreno lì è già in piano a quota 0.
@@ -177,8 +177,8 @@ class Scene:
 	def node(self, text: str) -> None:
 		self.nodes.append(text.strip("\n") + "\n")
 
-	def instance(self, name: str, parent: str, path: str, transform: str) -> None:
-		self.node(f'[node name="{name}" parent="{parent}" instance=ExtResource("{self.res(path)}")]\ntransform = {transform}')
+	def instance(self, name: str, parent: str, path: str, transform: str, extra: str = "") -> None:
+		self.node(f'[node name="{name}" parent="{parent}" instance=ExtResource("{self.res(path)}")]\ntransform = {transform}' + (f"\n{extra}" if extra else ""))
 
 	def label(self, name: str, parent: str, transform: str, text: str, size: int = 64, pixel: float = 0.004, color: str = "Color(0.1, 0.1, 0.12, 1)", one_side: bool = False) -> None:
 		"""Una scritta 3D. `one_side` = si legge solo da davanti (i cartelli: da dietro niente scritta a specchio)."""
@@ -350,7 +350,7 @@ CONTENUTI = {
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
-		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia"],
+		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia"],
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
@@ -360,7 +360,7 @@ CONTENUTI = {
 		"credenza": ["pane", "cipolla"],
 		"comodino": ["barattolo_monete"],
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
-			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino"],
+			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia"],
 	},
 	"municipio": {
 		"frigo": ["formaggio", "pane"],
@@ -508,6 +508,30 @@ def mobili(sc: "Scene", houses: dict, where: dict) -> None:
 			sc.node("\n".join(lines))
 
 
+def oggetti_sparsi(sc: "Scene", where: dict) -> None:
+	"""Gli oggetti veri che un edificio lascia in giro (punti["oggetti"]: tipo, x, y, z, yaw in
+	coordinate del modello), come il ceppo di Ernesto con l'accetta e la legna: Pickup sotto
+	Mobili, del padrone dell'edificio. Quelli piccoli si raccolgono, il ceppo si sposta."""
+	for name, (x, z, th, punti) in where.items():
+		owner = ABITANTI.get(name, PADRONI.get(name, ""))
+		for k, (kind, lx, ly, lz, yaw) in enumerate((punti or {}).get("oggetti", [])):
+			dx, dz = rot_y(th, lx, lz)
+			wx, wz = x + dx, z + dz
+			lines = [
+				f'[node name="{kind}_{name}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
+				f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.02 + ly, wz, th + yaw)}",
+			]
+			if owner:
+				lines.append(f'owner_id = &"{owner}"')
+			sc.node("\n".join(lines))
+
+
+def _scena_oggetto(kind: str) -> str:
+	"""La scena di un oggetto: assets/oggetti/ (generati) o world/items/ (fatti a mano, la legna)."""
+	gen = ROOT / "assets" / "oggetti" / f"{kind}.tscn"
+	return f"res://assets/oggetti/{kind}.tscn" if gen.exists() else f"res://world/items/{kind}.tscn"
+
+
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 	scrivi_scene_contenitori()
 	for name, house in houses.items():
@@ -639,6 +663,13 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			)
 
 
+def muri(house) -> str:
+	"""La pianta dei muri (larghezza, profondità), centrata sull'origine dell'edificio:
+	"in casa" vale solo lì dentro (world/navigazione.gd → BuildingZones), non nell'orto,
+	sotto la legnaia o sulla scala fuori che stanno nello stesso modello."""
+	return f"metadata/muri = Vector2({house.st.width:.3f}, {house.st.depth:.3f})"
+
+
 def main() -> None:
 	sc = Scene()
 	sc.subs.append('[sub_resource type="BoxShape3D" id="forma_fontana_bere"]\nsize = Vector3(3.5, 1.0, 3.5)\n')
@@ -659,11 +690,11 @@ def main() -> None:
 		x, z = polar(r, deg)
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
-		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th))
+		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
 	bx, bz, b_th = BAITA
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
 	where["baita_margaro"] = (bx, bz, b_th, houses["baita_margaro"].punti)
-	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th))
+	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th), muri(houses["baita_margaro"]))
 
 	def world(name: str, local: tuple[float, float, float]) -> tuple[float, float, float]:
 		x, z, th, _p = where[name]
@@ -715,6 +746,16 @@ def main() -> None:
 	# l'albero gigante: un abete bianco molto più alto di tutti gli altri, ben visibile dalla piazza
 	x, z = polar(38, 55)
 	put("abete_medio", "AlberoGigante", x, z, 0.4, 2.6)
+	# i tronchi sono solidi (la chioma no): un cilindro per albero, che scala con lui;
+	# come quelli della pineta (world/pineta.gd), e la navmesh ci gira attorno
+	sc.subs.append('[sub_resource type="CylinderShape3D" id="forma_tronco"]\nheight = 4.0\nradius = 0.3\n')
+	for name in [f"Albero{k + 1}" for k in range(6)] + ["AlberoGigante"]:
+		sc.node(f'[node name="Tronco" type="StaticBody3D" parent="{nav}/Arredo/{name}"]')
+		sc.node(
+			f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Arredo/{name}/Tronco"]\n'
+			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)\n"
+			'shape = SubResource("forma_tronco")'
+		)
 	# cartelli sulle due strade
 	# la parte bianca dentro il bordo è larga 1,4 m: la scritta resta sotto 1,25 m
 	# (pixel_size piccolo) e sta davanti alla tavola, con i pali dietro
@@ -744,6 +785,36 @@ def main() -> None:
 			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)\n"
 			'shape = SubResource("forma_bacheca")'
 		)
+	# la corda del campanile (world/corda_campana.gd): ci si arrampica fino alla cella, e
+	# lassù la campana (world/campana_chiesa.gd) si suona con E. Coordinate della chiesa.
+	corda = houses["chiesa"].punti_corda
+	cx, _cy, cz = corda["base"]
+	top = corda["cima"]
+	sc.subs.append(f'[sub_resource type="BoxShape3D" id="forma_corda"]\nsize = Vector3(0.16, {top + 1.4:.2f}, 0.16)\n')
+	sc.subs.append('[sub_resource type="SphereShape3D" id="forma_campana"]\nradius = 0.32\n')
+	sc.node(
+		f'[node name="CordaCampana" type="StaticBody3D" parent="{nav}/Case/chiesa"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {cx:.3f}, 0, {cz:.3f})\n"
+		"collision_layer = 4\ncollision_mask = 0\n"
+		f'script = ExtResource("{sc.res("res://world/corda_campana.gd", "Script")}")\n'
+		f"top_y = {top:.2f}\nlanding_x = {corda['dentro']:.2f}"
+	)
+	sc.node(
+		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Case/chiesa/CordaCampana"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {0.6 + (top + 1.4) / 2:.3f}, 0)\n"
+		'shape = SubResource("forma_corda")'
+	)
+	bx, by, bz = corda["campana"]
+	sc.node(
+		f'[node name="Campana" type="StaticBody3D" parent="{nav}/Case/chiesa"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {bx:.3f}, {by:.3f}, {bz:.3f})\n"
+		"collision_layer = 4\ncollision_mask = 0\n"
+		f'script = ExtResource("{sc.res("res://world/campana_chiesa.gd", "Script")}")'
+	)
+	sc.node(
+		f'[node name="Forma" type="CollisionShape3D" parent="{nav}/Case/chiesa/Campana"]\n'
+		'shape = SubResource("forma_campana")'
+	)
 	# miniera in cima ai tornanti, con l'ingresso verso chi sale
 	mx, mz, m_th = MINIERA[:3]
 	put("miniera", "Miniera", mx, mz, m_th, y=ground(mx, mz))
@@ -914,6 +985,7 @@ def main() -> None:
 	sc.instance("Armeria", f"{nav}/Case", "res://world/armeria.tscn", tr(ax, ground(ax, az), az, 0.0))
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
+	oggetti_sparsi(sc, where)
 	# le piante di canapa di Tóni (fuori da Navigazione: le cime si raccolgono e ricrescono)
 	for i, (cx, cz) in enumerate(CANAPA):
 		sc.instance(f"Canapa{i + 1}", "Mobili", "res://world/nature/pianta_canapa.tscn", tr(cx, ground(cx, cz), cz, i * 1.3))

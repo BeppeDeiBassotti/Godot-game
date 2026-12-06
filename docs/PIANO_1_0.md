@@ -69,6 +69,15 @@ Tempi: con ritmo medio, **indicativamente da quattro a sei settimane**. È una s
 
 Neve e stagioni; mappa definitiva dalle foto; più caselle di salvataggio; inglese; gamepad; abitanti con armi da fuoco; ampliare armi e creature; rigiocabilità (carte rimescolate); storia della zia; Bruno e altri abitanti; smussature per i negozi; compressione dei ricordi, se non serve prima per le prestazioni.
 
+### Sviluppo probabile: il trekking fino alla miniera (idea dell'utente, 06/12/2026)
+
+Non parte ora: arriva **con la mappa definitiva**. Si scrive qui perché chi tocca la miniera, Ernesto o la mappa lo tenga presente.
+
+- Accanto al gioco in paese, una parte **più survival**: un **trekking lungo, complesso e impegnativo** che porta alla miniera, che nella mappa definitiva sta **molto lontana** dal paese.
+- **Ernesto lo fa spesso e sempre da solo**: non vuole mai nessuno con sé. Va a prendere **il pacco di droga prodotta dentro la miniera** e lo riporta in paese per venderla.
+- **Da chiarire con l'utente** (domanda già fatta il 06/12): la droga **sostituisce** i cristalli di contrabbando verso la Svizzera della storia approvata (`docs/storia/segreti.md`) o **si aggiunge**. Finché non risponde, la storia approvata non si cambia.
+- Cosa vuol dire per i lavori di adesso: la miniera di oggi, in cima ai tornanti, è un posto provvisorio; non investire in rifiniture lì. Il pedinamento di Ernesto (scheda 18, S4) è la base su cui il trekking si appoggerà. Fame, sete, fiato, meteo, notte e il Lungo ci sono già: il trekking li userà, non servono sistemi nuovi prima della mappa.
+
 Tagliato: voci recitate, regia della camera nei dialoghi, prove a dadi, LLM online a pagamento, strumenti esterni per i dialoghi, Terrain3D.
 
 ## 4. Come ci si organizza
