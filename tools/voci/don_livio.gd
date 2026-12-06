@@ -337,6 +337,10 @@ static func voice() -> VoiceProfile:
 		"curioso_male": ["Ehm. Ecco. Pregherò per lei, figliolo. Cioè, in senso buono."],
 		"curioso_ok": ["Ah. Ecco. Sì, sì.", "Capisco, figliolo. Cioè, capisco."],
 		"curioso_rifiuto": ["Ma certo, figliolo. Ognuno porta la sua croce. In silenzio, se vuole."],
+		"chiede_leggere": ["Ehm, figliolo... lei legge? Cioè, libri, intendo. Non solo il giornale."],
+		"gusto_leggere_uguale": ["Tolle, lege! Cioè, bene, molto bene. Le presto qualcosa, se vuole."],
+		"riflessione_paura": ["Sa, figliolo, la notte qui è lunga. Cioè, molto lunga. Anche per chi prega."],
+		"riflessione_famiglia": ["Ehm... non è bene che l'uomo sia solo, dice la Genesi. Cioè, lo dice, ecco."],
 		"chiedi_nome": ["E lei, figliolo, ehm... il suo nome di battesimo?", "E lei come si chiama? Nomen omen, dicevano i latini."],
 		"chiedi_nome_sentito": ["E lei... ehm, cioè, lei è quel {sentito} di cui si parla, figliolo?"],
 		"chiedi_nome_dopo": ["Ah, ehm, certo. Il suo nome, figliolo?"],
@@ -360,6 +364,15 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["Pax tecum, {tuo_nome}.", "Ehm, {tuo_nome}. Buona giornata."],
 		"passa_amico_nome": ["Oh, {tuo_nome}! Ehm, venga a messa, una volta."],
 		"tra_nome_diverso": ["{sentito}? Ehm, cioè... a me ha detto {nome}. Santo cielo."],
+		# debiti e prestiti (DebtRules.LINES)
+		"prestito_si": ["Ehm, sì, ecco. Tenga. {soldi}. Cioè, quando può.", "Va bene, va bene. {soldi}. Però, ehm, li usi per mangiare."],
+		"prestito_no": ["Ehm, cioè... adesso no. La cassetta delle offerte non è mia.", "Mi dispiace, davvero. Ehm. Stavolta non posso."],
+		"debito_sollecito": ["{chi}, ehm, non per insistere... ci sarebbero quei {soldi}.", "{chi}, cioè, quando può, eh. Quei {soldi}."],
+		"debito_sollecito_perso": ["{chi}, ehm. Quei {soldi}. Io prego, ma, cioè, non basta."],
+		"debito_sollecito_tu": ["Ehm, non per insistere... ci sarebbero quei {soldi}. Quando <<può|puoi>>."],
+		"debito_basta": ["{chi}, mi dispiace. Ehm. Altri soldi no. Una minestra sì, sempre."],
+		"debito_basta_tu": ["Mi dispiace. Ehm. Altri soldi no, finché non tornano i {soldi}."],
+		"debito_grazie": ["Oh, grazie. Ehm, non ce n'era fretta. Cioè, un po' sì."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"don_livio", GUSTI)

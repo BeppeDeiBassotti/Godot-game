@@ -2499,322 +2499,3939 @@ weight = 4.0
 
 [sub_resource type="Resource" id="Resource_j35pj"]
 script = ExtResource("1_im0ct")
+situation = &"chiede_fotografie"
+text = "Tipo, ti piacciono le foto? Cioè, quelle vere, non quelle del telefono."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m5eyo"]
+script = ExtResource("1_im0ct")
+situation = &"gusto_fotografie_uguale"
+text = "Ok, figo. Cioè, finalmente qualcuno. Un giorno ti faccio vedere i miei larici."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h18tx"]
+script = ExtResource("1_im0ct")
+situation = &"gusto_fotografie_diverso"
+text = "Cioè, no? Ok. Tipo, rispetto, ma no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y38br"]
+script = ExtResource("1_im0ct")
+situation = &"riflessione_lasciato"
+text = "Cioè, raga, nessuno viene quassù perché sta bene giù. Tipo, nessuno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vgord"]
+script = ExtResource("1_im0ct")
 situation = &"chiedi_nome"
 text = "E tu? Tipo, come ti chiami?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_m5eyo"]
+[sub_resource type="Resource" id="Resource_6cvsb"]
 script = ExtResource("1_im0ct")
 situation = &"chiedi_nome"
 text = "E tu chi sei? Cioè, nome?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_h18tx"]
+[sub_resource type="Resource" id="Resource_rewwq"]
 script = ExtResource("1_im0ct")
 situation = &"chiedi_nome_sentito"
 text = "Aspetta, tu sei quel {sentito}? Tipo, qui tutti ne parlano."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_y38br"]
+[sub_resource type="Resource" id="Resource_cepec"]
 script = ExtResource("1_im0ct")
 situation = &"chiedi_nome_dopo"
 text = "Ah, giusto! Ok, e come ti chiami?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vgord"]
+[sub_resource type="Resource" id="Resource_mvqi8"]
 script = ExtResource("1_im0ct")
 situation = &"nome_ricevuto"
 text = "{tuo_nome}, ok. Tipo, figo."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6cvsb"]
+[sub_resource type="Resource" id="Resource_b8a0e"]
 script = ExtResource("1_im0ct")
 situation = &"nome_ricevuto"
 text = "{tuo_nome}. Ok, ti salvo così. Cioè, in testa."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rewwq"]
+[sub_resource type="Resource" id="Resource_lkko3"]
 script = ExtResource("1_im0ct")
 situation = &"nome_ricevuto_sentito"
 text = "Ah ok, allora sei proprio {tuo_nome}. Tipo, confermato."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cepec"]
+[sub_resource type="Resource" id="Resource_usm4c"]
 script = ExtResource("1_im0ct")
 situation = &"nome_diverso_subito"
 text = "{tuo_nome}? Aspetta. Tipo, in giro dicono {sentito}. Cioè, boh?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mvqi8"]
+[sub_resource type="Resource" id="Resource_03enn"]
 script = ExtResource("1_im0ct")
 situation = &"nome_non_capito"
 text = "Eh? Cioè, il nome. Solo il nome, tipo."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_b8a0e"]
+[sub_resource type="Resource" id="Resource_cbjhb"]
 script = ExtResource("1_im0ct")
 situation = &"nome_gia_preso"
 text = "{tuo_nome}? Tipo, come quello di qui? No dai, quello vero."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lkko3"]
+[sub_resource type="Resource" id="Resource_6qpuh"]
 script = ExtResource("1_im0ct")
 situation = &"nome_volgare"
 text = "Ahah. Cioè, no. Tipo, il nome vero?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_usm4c"]
+[sub_resource type="Resource" id="Resource_7ljpg"]
 script = ExtResource("1_im0ct")
 situation = &"nome_rifiuto"
 text = "Ok, misterioso. Tipo, molto da film. Allora sei il forestiero."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_03enn"]
+[sub_resource type="Resource" id="Resource_64qjd"]
 script = ExtResource("1_im0ct")
 situation = &"saluto_nome"
 text = "Ehi, {tuo_nome}!"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_cbjhb"]
+[sub_resource type="Resource" id="Resource_q1fwk"]
 script = ExtResource("1_im0ct")
 situation = &"saluto_nome"
 text = "Ciao ciao, {tuo_nome}! Tutto ok?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6qpuh"]
+[sub_resource type="Resource" id="Resource_2k867"]
 script = ExtResource("1_im0ct")
 situation = &"saluto_nome"
 text = "{tuo_nome}! Tipo, ciao."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7ljpg"]
+[sub_resource type="Resource" id="Resource_uj7gk"]
 script = ExtResource("1_im0ct")
 situation = &"saluto_nome_dubbio"
 text = "Ehi... {tuo_nome}. Cioè, se ti chiami così, tipo."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_64qjd"]
+[sub_resource type="Resource" id="Resource_5bl18"]
 script = ExtResource("1_im0ct")
 situation = &"nome_dubbio"
 text = "Aspetta, tipo, una cosa. A me hai detto {tuo_nome}. Ma in giro dicono {sentito}. Cioè, quale?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_q1fwk"]
+[sub_resource type="Resource" id="Resource_8palt"]
 script = ExtResource("1_im0ct")
 situation = &"nome_confermato"
 text = "Ok, allora qualcuno ha capito male. Tipo, telefono senza fili."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_2k867"]
+[sub_resource type="Resource" id="Resource_alpvc"]
 script = ExtResource("1_im0ct")
 situation = &"nome_confermato_no"
 text = "Sì, certo. Cioè, no. Tipo, no."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_uj7gk"]
+[sub_resource type="Resource" id="Resource_g2baw"]
 script = ExtResource("1_im0ct")
 situation = &"nome_cambiato"
 text = "Aspetta, quindi a me hai detto una balla? Tipo, seriamente?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_5bl18"]
+[sub_resource type="Resource" id="Resource_lyr7x"]
 script = ExtResource("1_im0ct")
 situation = &"nome_soprannome_si"
 text = "Ah, un soprannome! Tipo un nickname. Ok, ci sta."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_8palt"]
+[sub_resource type="Resource" id="Resource_j1m5p"]
 script = ExtResource("1_im0ct")
 situation = &"nome_soprannome_no"
 text = "Un soprannome. Cioè, sì, come no. Tipo, bandiera rossa."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_alpvc"]
+[sub_resource type="Resource" id="Resource_1cg8l"]
 script = ExtResource("1_im0ct")
 situation = &"nome_affari"
 text = "Ok, cioè, wow. Tipo, super sospetto."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_g2baw"]
+[sub_resource type="Resource" id="Resource_seh37"]
 script = ExtResource("1_im0ct")
 situation = &"nome_ancora_altro"
 text = "{tuo_nome}?! Cioè, un altro? Tipo, quanti profili hai?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_lyr7x"]
+[sub_resource type="Resource" id="Resource_k5oeq"]
 script = ExtResource("1_im0ct")
 situation = &"passa_saluto_nome"
 text = "Ciao {tuo_nome}!"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_j1m5p"]
+[sub_resource type="Resource" id="Resource_xts6j"]
 script = ExtResource("1_im0ct")
 situation = &"passa_saluto_nome"
 text = "Ehi, {tuo_nome}!"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_1cg8l"]
+[sub_resource type="Resource" id="Resource_ssuwy"]
 script = ExtResource("1_im0ct")
 situation = &"passa_amico_nome"
 text = "{tuo_nome}! Tipo, aspetta, ti faccio una foto!"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_seh37"]
+[sub_resource type="Resource" id="Resource_7w6fd"]
 script = ExtResource("1_im0ct")
 situation = &"tra_nome_diverso"
 text = "{sentito}? Cioè, a me ha detto {nome}. Tipo, cosa?"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_k5oeq"]
+[sub_resource type="Resource" id="Resource_6bkc3"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_ama_fotografia"
 text = "La fotografia, ok, mi hai presa. Luce radente, mattino presto, nebbia sul torrente: praticamente la mia droga."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_xts6j"]
+[sub_resource type="Resource" id="Resource_u56g7"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_ama_fotografia"
 text = "Cioè, tipo: la gente pensa che sia il soggetto. No. È la luce. Sempre la luce."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ssuwy"]
+[sub_resource type="Resource" id="Resource_rybln"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_ama_montagna"
 text = "La montagna è l'unica cosa per cui sono tornata. Il resto del paese, boh. La montagna però, wow."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_7w6fd"]
+[sub_resource type="Resource" id="Resource_b4bju"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_ama_montagna"
 text = "Ho fatto il giro dei laghi sopra la miniera l'anno scorso. Panorama assurdo. Da rifare."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_6bkc3"]
+[sub_resource type="Resource" id="Resource_vhpl2"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_ama_carte"
 text = "Carte? Poker, ok. A Milano ci giocavo con quelli della redazione e li spennavo tutti. Tutti."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_u56g7"]
+[sub_resource type="Resource" id="Resource_sdx6y"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_ama_carte"
 text = "Giovedì all'osteria gioco a briscola con i vecchi. Mi fanno a pezzi, ma è il momento migliore della settimana."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_rybln"]
+[sub_resource type="Resource" id="Resource_xcxoq"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_tiepido"
 text = "{tema}? Boh, ok. Non è proprio il mio target, diciamo."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_b4bju"]
+[sub_resource type="Resource" id="Resource_ovmu4"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_tiepido"
 text = "Cioè, rispetto. Però {tema}, no, non mi accende."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_vhpl2"]
+[sub_resource type="Resource" id="Resource_odsaq"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_odia"
 text = "La tombola? No, ti prego. È tipo il punto più basso dell'intrattenimento umano."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_sdx6y"]
+[sub_resource type="Resource" id="Resource_mnpv1"]
 script = ExtResource("1_im0ct")
 situation = &"interesse_odia"
 text = "Ok, no. Cambiamo argomento prima che mi addormenti."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_xcxoq"]
+[sub_resource type="Resource" id="Resource_pmvje"]
 script = ExtResource("1_im0ct")
 situation = &"regalo_adora"
 text = "Aspetta. Per me? {oggetto}? Ok, sei ufficialmente la persona più gentile di questo paese. Grazie, davvero."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_ovmu4"]
+[sub_resource type="Resource" id="Resource_txgvb"]
 script = ExtResource("1_im0ct")
 situation = &"regalo_adora"
 text = "No, cioè, wow. {oggetto}. Mi hai proprio letto nel pensiero."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_odsaq"]
+[sub_resource type="Resource" id="Resource_qnmw8"]
 script = ExtResource("1_im0ct")
 situation = &"regalo_grazie"
 text = "Ah, carino, grazie! {oggetto} mi serve, tipo, davvero."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_mnpv1"]
+[sub_resource type="Resource" id="Resource_hjmp4"]
 script = ExtResource("1_im0ct")
 situation = &"regalo_tiepido"
 text = "Ok... grazie? {oggetto}. Lo apprezzo, eh. Più o meno."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_pmvje"]
+[sub_resource type="Resource" id="Resource_2py6s"]
 script = ExtResource("1_im0ct")
 situation = &"regalo_no"
 text = "No, guarda, {oggetto} tienilo tu. Non fa per me, sorry."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_txgvb"]
+[sub_resource type="Resource" id="Resource_sucrj"]
 script = ExtResource("1_im0ct")
 situation = &"fretta_ancora"
 text = "Di nuovo? Ok, te l'ho detto: {motivo}. Due secondi, eh."
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_qnmw8"]
+[sub_resource type="Resource" id="Resource_c13tv"]
 script = ExtResource("1_im0ct")
 situation = &"fretta_basta"
 text = "Ok, basta, scusa ma devo proprio andare! Ci sentiamo, giuro, ma adesso lasciami andare!"
 npc_id = &"giulia"
 weight = 4.0
 
-[sub_resource type="Resource" id="Resource_hjmp4"]
+[sub_resource type="Resource" id="Resource_6yexx"]
+script = ExtResource("1_im0ct")
+situation = &"accusa_basta"
+text = "Ok, stop. Non sono la sospettata del tuo podcast true crime."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_on58r"]
+script = ExtResource("1_im0ct")
+situation = &"accusa_nega"
+text = "Cosa? No. Tipo, zero. Chi ti ha venduto questa storia?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0crds"]
+script = ExtResource("1_im0ct")
+situation = &"accusa_offeso"
+text = "Mi stai accusando? A me? Ricontrolla le tue fonti, prima."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3kyjg"]
+script = ExtResource("1_im0ct")
+situation = &"calma_bene"
+text = "Ok. Ok. Respiro col diaframma, come nel tutorial. Parliamo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ooqxv"]
+script = ExtResource("1_im0ct")
+situation = &"calma_male"
+text = "Calma? Con te? Non abbiamo finito. Ti metto in agenda, tipo riunione."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vrp0k"]
+script = ExtResource("1_im0ct")
+situation = &"calma_niente"
+text = "Sono calmissima. Questa è la mia faccia normale. Purtroppo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_axvk5"]
+script = ExtResource("1_im0ct")
+situation = &"minaccia_fredda"
+text = "Ok. Hai appena detto la cosa sbagliata. Vai via e non tornare."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cnxm7"]
+script = ExtResource("1_im0ct")
+situation = &"minaccia_paura"
+text = "Ok! Ok, calma. Vado. Non ho visto niente, non dico niente a nessuno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6dl0t"]
+script = ExtResource("1_im0ct")
+situation = &"minaccia_sfida"
+text = "Ah sì? Vieni. Vediamo chi urla più forte. Ti avviso, io urlo forte."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mqbvc"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_basta"
+text = "Ok, batteria domande al due per cento. Ricarico e ne riparliamo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yeaum"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_dove_boh"
+text = "{chi}? Zero idea. Qui la gente sparisce nella nebbia e ricompare a cena."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ig1os"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_dove_casa"
+text = "{chi}? A casa, scommetto. Dopo una certa ora qui c'è un coprifuoco non scritto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rnrj8"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_dove_posto"
+text = "{chi}? {luogo}, se segue la sua routine. E qui tutti seguono la routine. Tutti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6w62l"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_dove_qui"
+text = "{chi}? Letteralmente a due metri. Girati."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_egwqx"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_dove_rancore"
+text = "Dove sia non è un mio problema. Chiedi a qualcun altro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dfyri"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_dove_tace"
+text = "Prima metti via quella roba. Poi, forse, ti faccio da navigatore."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4ayio"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_amico"
+text = "{chi}? Siamo in buona. Con {chi} si parla di cose vere, non solo del meteo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4bcdj"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_coppia"
+text = "{chi} e io? Sì, è ufficiale. Cioè, lo sa Rosa, quindi è ufficiale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yctrq"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_cotta"
+text = "{chi}? Ok, non guardarmi così. Forse. Un pochino. Acqua in bocca."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nv227"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_ex"
+text = "{chi}? Storia chiusa. Ho cancellato pure la chat. Mentalmente, perché qui non arrivano."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_07chf"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_famiglia"
+text = "{chi}? È {ruolo}. La famiglia: ti vuole bene e ti fa il terzo grado. Uguale a Milano."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q83ay"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_famiglia"
+text = "{chi}? È {ruolo}. Non ne sceglierei un altro. Cioè, certi giorni sì, ma no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jx0rv"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_niente"
+text = "{chi}? Buongiorno, buonasera. Rapporto da ascensore, ma senza ascensore."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u5hss"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_rancore"
+text = "{chi}? Non ci parliamo. {motivo}. E non ho voglia di riaprire la pratica."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cw4c3"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_rivale"
+text = "{chi}? Diciamo che siamo in competizione. Su cosa, lo sappiamo noi due."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_34v14"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_legame_tace"
+text = "Io e {chi}? Pagina privata. Niente link, niente screenshot."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b24pt"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_chi"
+text = "{luogo}? In questo momento c'è {chi}. Tipo diretta live."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r0gk3"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_chiuso"
+text = "{luogo}? Chiuso. Riapre alle {apre}. L'orario continuato qui non è ancora arrivato."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_adc4n"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Ecco, la descrizione ufficiale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pv8lq"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Allora: {cosa} Fine della brochure."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ryba7"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Larici, castagni e funghi che non so distinguere. Di notte ci sono andata col cavalletto. Mai più. Forse."
+npc_id = &"giulia"
+about_id = &"bosco"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x6jcp"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Aggiungo io: niente segnale, neanche in cima agli alberi. Ho provato."
+npc_id = &"giulia"
+about_id = &"bosco"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yyges"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Stalla, mucche, capre, e un odore che ti resta nel cappotto per tre giorni."
+npc_id = &"giulia"
+about_id = &"cascina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ogh3c"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Ci vado per le foto. Le mucche sono modelle pazzesche, stanno ferme."
+npc_id = &"giulia"
+about_id = &"cascina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cw64u"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Affreschi scrostati e panche che scricchiolano. Bellissima, onestamente."
+npc_id = &"giulia"
+about_id = &"chiesa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vshe6"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} E a volte suona anche di notte. Da sola. Nessuno ne parla, hai notato?"
+npc_id = &"giulia"
+about_id = &"chiesa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8gx2t"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Il mio cordone ombelicale con Milano. Una corriera, quando le gira bene."
+npc_id = &"giulia"
+about_id = &"fermata"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_slhq6"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Io ci aspetto i pacchi. Tipo un'ora a pacco."
+npc_id = &"giulia"
+about_id = &"fermata"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fudap"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Santa Barbara. Mio nonno ci lavorava. Tutti dicono che non c'è niente da vedere. Tutti con le stesse parole."
+npc_id = &"giulia"
+about_id = &"miniera"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iid5g"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Che è esattamente quello che si dice quando c'è qualcosa da vedere, no?"
+npc_id = &"giulia"
+about_id = &"miniera"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l8bhf"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Ufficio del sindaco e scuola nello stesso edificio. Efficienza alpina."
+npc_id = &"giulia"
+about_id = &"municipio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_no06b"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Ho chiesto di vedere l'archivio storico. Mi hanno guardata come se chiedessi le chiavi di casa."
+npc_id = &"giulia"
+about_id = &"municipio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gun6l"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? La Pina, la spesa e i prezzi che decide lei. Tipo un e-commerce, ma ti guarda."
+npc_id = &"giulia"
+about_id = &"negozio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pnd5b"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Niente avocado. Ho chiesto. Socialmente mi è costato caro."
+npc_id = &"giulia"
+about_id = &"negozio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h6rvd"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Il mio coworking serale. Vino della casa e gente che ti fissa."
+npc_id = &"giulia"
+about_id = &"osteria"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7ysdj"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Ed è l'unico posto dove le cose si sanno prima che succedano."
+npc_id = &"giulia"
+about_id = &"osteria"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y88mb"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Erba, vento, campanacci. Il posto più fotogenico della valle e non lo sa nessuno."
+npc_id = &"giulia"
+about_id = &"pascolo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e058p"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Ci vado quando devo pensare. Le capre giudicano meno della gente."
+npc_id = &"giulia"
+about_id = &"pascolo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_83ksx"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Fontana, due panchine e l'unica tacca di segnale. Il mio ufficio, praticamente."
+npc_id = &"giulia"
+about_id = &"piazzetta"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rmmee"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Consiglio da insider: la panchina di sinistra prende meglio."
+npc_id = &"giulia"
+about_id = &"piazzetta"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3jciw"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_lavoro"
+text = "{luogo}? Ci lavoro: {mestiere}. Il mio open space, diciamo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ymqvg"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_lavoro"
+text = "{luogo}? Lì faccio {mestiere}. Non è Milano, ma il caffè costa la metà."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_45okr"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_mio"
+text = "Casa mia. Base operativa. Non c'è niente da vedere, giuro. Proprio niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vhs0e"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_niente"
+text = "{luogo}? Non ci ho mai fatto una foto. Questo ti dice tutto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6rxa8"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_nonpiace"
+text = "{luogo}? Passo. Mi mette un'ansia che non so spiegare."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kg5ed"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_paura"
+text = "{luogo}? Dopo quella volta ci passo solo di giorno. E di corsa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qsnll"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_piace"
+text = "{luogo}? Il mio posto del cuore. Ci andrei anche senza segnale. Ok, soprattutto senza."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1f0io"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_posto_vado"
+text = "{luogo}? Sì, alle {ora}: {impegno}. Dopo sono libera. Credo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ak60q"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_rifiuto"
+text = "Gossip sugli altri? Con te no. Non abbiamo ancora quel livello di accesso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oahr7"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_segreto_scappa"
+text = "Io non ti ho detto niente, ok? Ma {voce}. Fonte riservata."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3bsqq"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_segreto_scappa"
+text = "Off the record, eh: {voce}. Se lo ripeti, io smentisco tutto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5wuvv"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_altro"
+text = "No, aspetta. Non {chi}: è stato {altro}. L'ho visto io, tipo in diretta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fd63m"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_altro"
+text = "Fake. Non è stato {chi}, è stato {altro}. Ero lì, ho anche l'orario preciso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fd43u"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_ammette"
+text = "...Sì. Ok. È vero. Non farmi quella faccia, ti prego."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iekyn"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_boh"
+text = "Questa mi manca. Chi l'ha messa in giro? Voglio un nome."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bo5d7"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_bugia"
+text = "Falso. Inventato da capo a piedi. Dimmi chi te l'ha detto, che ci parlo io."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3erg5"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_da_te"
+text = "Questa la so solo perché me l'hai detta tu. Quindi, fonte: tu."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kxo6g"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_da_te"
+text = "Aspetta, me l'hai raccontata tu. Non posso confermarti te stesso. Cioè, potrei, ma no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qlaaa"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_difende"
+text = "Su {chi}? Non ci credo neanche un po'. E tu non farla girare."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s0aqq"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_nega"
+text = "Io? Ahah. No. Chi è l'autore di questa fiction?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8113i"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_pulce"
+text = "Mai sentita. Però... ok, adesso ci penso. Grazie, eh. Stanotte non dormo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oiy18"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_sentito"
+text = "Me l'ha detto {fonte}. Quindi, tipo, vero al cinquanta per cento."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m1s1q"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_tace"
+text = "Non so niente. E se lo sapessi, comunque no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ji7o6"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_visto"
+text = "Confermo. Ero lì. Ho visto tutto, purtroppo per me."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_76kn4"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_visto_altrove"
+text = "Vero, l'ho visto io. Ma {luogo}, non dove racconta il paese."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1tyln"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_vero_visto_altrove"
+text = "Sì, è successo. Solo che era {luogo}. Le voci qui sbagliano sempre l'indirizzo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hbqrf"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_nome_dopo"
+text = "Giusto, scusa, salto sempre i passaggi. Il tuo nome?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yyqb3"]
+script = ExtResource("1_im0ct")
+situation = &"chiedi_nome_sentito"
+text = "Aspetta, aspetta. Il famoso {sentito}? Quello di cui parlano all'osteria?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rq1gu"]
+script = ExtResource("1_im0ct")
+situation = &"nome_affari"
+text = "Ok, non vuoi dirlo. Mi tengo i miei sospetti. Tutti quanti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pysi7"]
+script = ExtResource("1_im0ct")
+situation = &"nome_ancora_altro"
+text = "{tuo_nome}? Ancora un nome? Hai più alias di un hacker."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6v82j"]
+script = ExtResource("1_im0ct")
+situation = &"nome_cambiato"
+text = "Quindi a me hai dato un nome falso. Ok. Me lo segno. Con l'evidenziatore."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_imree"]
+script = ExtResource("1_im0ct")
+situation = &"nome_confermato"
+text = "Ok, allora qualcuno ha sentito male. Con questa nebbia succede."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_he57y"]
+script = ExtResource("1_im0ct")
+situation = &"nome_confermato_no"
+text = "Sì, sì. E io sono la regina d'Inghilterra."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0qntm"]
+script = ExtResource("1_im0ct")
+situation = &"nome_diverso_subito"
+text = "{tuo_nome}? Strano. In paese dicono {sentito}. Chi ha ragione?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4ymbd"]
+script = ExtResource("1_im0ct")
+situation = &"nome_dubbio"
+text = "Un attimo. A me hai detto {tuo_nome}, ma tutti dicono {sentito}. Versione definitiva, grazie."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ufayh"]
+script = ExtResource("1_im0ct")
+situation = &"nome_gia_preso"
+text = "{tuo_nome}? Ce n'è già uno qui, di {tuo_nome}. Dai, il nome vero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g2fkg"]
+script = ExtResource("1_im0ct")
+situation = &"nome_non_capito"
+text = "Scusa? Non ho capito. Il nome, solo quello. Facile."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r68t4"]
+script = ExtResource("1_im0ct")
+situation = &"nome_ricevuto_sentito"
+text = "Ah, allora sei {tuo_nome}! Avevo sentito bene. Piacere, finalmente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uat8t"]
+script = ExtResource("1_im0ct")
+situation = &"nome_rifiuto"
+text = "Non me lo dici. Ok. Sarai il nuovo arrivato misterioso. Molto noir."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sdy0c"]
+script = ExtResource("1_im0ct")
+situation = &"nome_soprannome_no"
+text = "Un soprannome? Certo. Come no. Non ci credo nemmeno un po'."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0n1kg"]
+script = ExtResource("1_im0ct")
+situation = &"nome_soprannome_si"
+text = "Un soprannome, ok. Comunque ti sta bene."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gqkca"]
+script = ExtResource("1_im0ct")
+situation = &"nome_volgare"
+text = "Divertentissimo. Il nome vero, per favore."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jcbgt"]
+script = ExtResource("1_im0ct")
+situation = &"saluto_nome_dubbio"
+text = "{saluto}, {tuo_nome}. Sempre che sia il tuo nome vero, eh."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_emamo"]
+script = ExtResource("1_im0ct")
+situation = &"presentazione"
+text = "Ciao! {nome}. Quella col portatile in piazza, hai presente? Piacere."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hvfw6"]
+script = ExtResource("1_im0ct")
+situation = &"presentazione_no"
+text = "Chi sono io? Non è rilevante, adesso. Next."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vugoq"]
+script = ExtResource("1_im0ct")
+text = "Ciao! Scusa, ho la testa da un'altra parte. Tipo, sempre."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fwwmb"]
+script = ExtResource("1_im0ct")
+text = "Ciao! Sono ospite anch'io, eh. Io non tocco niente, tu non toccare niente."
+npc_id = &"giulia"
+role = &"ospite"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fu2ul"]
+script = ExtResource("1_im0ct")
+situation = &"come_va"
+text = "Bene, dai. Ho dormito, ho mangiato, ho visto una mucca. Giornata produttiva."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qcgjy"]
+script = ExtResource("1_im0ct")
+situation = &"come_va"
+text = "Insomma. Il lavoro va. Cioè, va da remoto. Molto remoto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v6inl"]
+script = ExtResource("1_im0ct")
+situation = &"come_va"
+text = "Benissimo, grazie per l'interesse. Finto, ma grazie."
+npc_id = &"giulia"
+max_affection = -15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ffo55"]
+script = ExtResource("1_im0ct")
+situation = &"come_va"
+text = "Sveglia, come sempre a quest'ora. Le notti qui sono lunghissime."
+npc_id = &"giulia"
+from_hour = 21.0
+to_hour = 5.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yf0tc"]
+script = ExtResource("1_im0ct")
+situation = &"come_va"
+text = "Bene. Sto sistemando gli appunti. Non guardare il tavolo, ok?"
+npc_id = &"giulia"
+role = &"casa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gektt"]
+script = ExtResource("1_im0ct")
+situation = &"cosa_fai"
+text = "{azione}. Lo so, sembra niente. È niente, ma lo faccio con passione."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fn6wb"]
+script = ExtResource("1_im0ct")
+situation = &"cosa_fai"
+text = "{sto}. Cioè, ci provo. Poi mi distraggo con la nebbia."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d80j5"]
+script = ExtResource("1_im0ct")
+situation = &"cosa_fai_privato"
+text = "Niente. Cioè, cose. Cose private, tipo. Dopo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rcklg"]
+script = ExtResource("1_im0ct")
+situation = &"congedo"
+text = "Ciao! Se passi in piazza, sono quella attaccata al portatile."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jit6c"]
+script = ExtResource("1_im0ct")
+situation = &"congedo"
+text = "Notte. Chiudi bene la porta, che qui di notte si sentono passi."
+npc_id = &"giulia"
+from_hour = 21.0
+to_hour = 5.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ui3ol"]
+script = ExtResource("1_im0ct")
+situation = &"occupato"
+text = "Un attimo, sono occupata. Tipo, davvero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_edgnk"]
+script = ExtResource("1_im0ct")
+situation = &"occupato"
+text = "Non adesso. Dopo, promesso. Giuro sul segnale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j0j3b"]
+script = ExtResource("1_im0ct")
+situation = &"ripetuto"
+text = "L'ho appena detto. Tipo, trenta secondi fa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_csjsi"]
+script = ExtResource("1_im0ct")
+situation = &"ripetuto"
+text = "Ripeto? Ok: stessa cosa di prima, stessa voce."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dti3i"]
+script = ExtResource("1_im0ct")
+situation = &"niente_voci"
+text = "Niente. La notizia più grossa della settimana è che ha piovuto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3xy13"]
+script = ExtResource("1_im0ct")
+situation = &"niente_voci"
+text = "Zero. Anzi, se hai qualcosa tu, facciamo scambio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bka33"]
+script = ExtResource("1_im0ct")
+situation = &"voce"
+text = "Ultime notizie: {voce}. Da prendere con le pinze."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vqqlx"]
+script = ExtResource("1_im0ct")
+situation = &"voce"
+text = "Ok, gira questa: {voce}. Io intanto la segno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xocoa"]
+script = ExtResource("1_im0ct")
+situation = &"voce_a_me"
+text = "A me? Questa è nuova. Ok, adesso ci sto attenta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kxffc"]
+script = ExtResource("1_im0ct")
+situation = &"voce_a_me"
+text = "Su di me? Non mi risulta. Ma da oggi guardo meglio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7v2er"]
+script = ExtResource("1_im0ct")
+situation = &"voce_da_te"
+text = "Questa me l'hai detta tu. Niente di nuovo, sorry."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rg06w"]
+script = ExtResource("1_im0ct")
+situation = &"voce_da_te"
+text = "La so, me l'hai raccontata tu. Copia e incolla."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a3evx"]
+script = ExtResource("1_im0ct")
+situation = &"voce_falsa_su_di_me"
+text = "Su di me? Inventata da zero. Bel tentativo, chiunque sia."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_je1t7"]
+script = ExtResource("1_im0ct")
+situation = &"voce_gia_nota"
+text = "Lo so già. Qui le notizie arrivano prima della corriera."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nrqqq"]
+script = ExtResource("1_im0ct")
+situation = &"voce_vera_su_di_me"
+text = "Aspetta. Questa da dove viene? Nessuno doveva... Cioè, niente. Niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c4mha"]
+script = ExtResource("1_im0ct")
+situation = &"opinione_rifiuto"
+text = "Le mie opinioni sugli altri le tengo in bozza. Non pubblico."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0top6"]
+script = ExtResource("1_im0ct")
+situation = &"opinione_se_stesso"
+text = "Io? Una che ha lasciato Milano per un motivo. Ottimo motivo. Non chiedere quale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vooya"]
+script = ExtResource("1_im0ct")
+situation = &"scopo_vita"
+text = "Vuoi saperlo davvero? {scopo}. Ecco. Non ridere."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h61en"]
+script = ExtResource("1_im0ct")
+situation = &"scopo_vita_no"
+text = "Lo scopo? Arrivare a venerdì. Anche se qui non so mai che giorno è."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wvqc5"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Il Cavaliere. Parla come un modulo della Provincia. Ogni tanto sparisce con la Panda."
+npc_id = &"giulia"
+about_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5gyc4"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} vuole il titolo intero quando lo saluti. Io lo chiamo Aldo. Lo odia."
+npc_id = &"giulia"
+about_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4ow0b"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} mi ha detto che l'archivio del Comune è allagato. Tipo, tutto. Comodo, no?"
+npc_id = &"giulia"
+about_id = &"aldo"
+max_about_affection = 0.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3o7hn"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Mi ha chiesto un euro tre volte oggi. Gliel'ho dato tre volte. Siamo una squadra."
+npc_id = &"giulia"
+about_id = &"bill"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_734h1"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} è il personaggio più interessante del paese. Nessuno sa da dove arrivi. Io ho delle teorie."
+npc_id = &"giulia"
+about_id = &"bill"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q63g4"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? L'unica con cui parlo di libri. Anche se sui suoi è stranamente vaga."
+npc_id = &"giulia"
+about_id = &"chiara"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ppgrw"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "La maestra è brava. Troppo brava per stare qui. Mi chiedo sempre perché resti."
+npc_id = &"giulia"
+about_id = &"chiara"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r0srf"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} è una delle poche che non mi chiede quando torno a Milano. La adoro."
+npc_id = &"giulia"
+about_id = &"chiara"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wrolo"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Napoli nel cuore, dice lui. Ha sempre il raffreddore. Sempre."
+npc_id = &"giulia"
+about_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tb7xm"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} mi mette ansia. Cioè, non ho fatto niente. Ma le divise mi mettono ansia."
+npc_id = &"giulia"
+about_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8gdf1"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Il dottore. Parla latino come se fosse una password."
+npc_id = &"giulia"
+about_id = &"ettore"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3magv"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} alle carte vince sempre. Statistica, dice lui. Io dico inquietante."
+npc_id = &"giulia"
+about_id = &"ettore"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m0oki"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Simpaticissimo. Ogni sabato mi racconta di suo fratello che sta male. Ogni sabato."
+npc_id = &"giulia"
+about_id = &"gigi"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vat8a"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} è il barista migliore della valle. È anche l'unico, ok, ma conta."
+npc_id = &"giulia"
+about_id = &"gigi"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2hk0w"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Dolcissima. Mi ha chiesto se ho visto suo marito con qualcuno. Strano, no?"
+npc_id = &"giulia"
+about_id = &"ines"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3j7nn"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} legge un sacco di riviste di cucina. Tipo, un sacco. Le tiene nascoste sotto il cesto del cucito."
+npc_id = &"giulia"
+about_id = &"ines"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h3m8b"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Non parla. Però disegna. Ho visto un suo disegno e quella notte non ho dormito."
+npc_id = &"giulia"
+about_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4er1c"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} mi guarda come se sapesse una cosa che io non so. Ha undici anni. Inquietante."
+npc_id = &"giulia"
+about_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k6nev"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Un uragano di nove anni. Mi ha chiesto se il portatile è magico. Gli ho detto di sì."
+npc_id = &"giulia"
+about_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_60i71"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} ha sempre le tasche piene di caramelle. Non chiedo da dove arrivino."
+npc_id = &"giulia"
+about_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m2ou3"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Conta il resto due volte. Io ricontrollo lo scontrino tre."
+npc_id = &"giulia"
+about_id = &"pina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dpxu5"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} sa tutto ma non dice niente. Rispetto. Tipo, enorme."
+npc_id = &"giulia"
+about_id = &"pina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uqbe8"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona}? Parla solo per proverbi. Ne ho segnati quaranta. Non ne ho capito uno."
+npc_id = &"giulia"
+about_id = &"toni"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3xobs"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} giura di aver visto luci sul sentiero della miniera, di notte. Io gli credo. Cioè, voglio crederci."
+npc_id = &"giulia"
+about_id = &"toni"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3btb5"]
+script = ExtResource("1_im0ct")
+situation = &"opinione"
+text = "{persona} mi ha detto che chi fa troppe domande ha poche risposte e tanti nemici. Era un proverbio. Credo."
+npc_id = &"giulia"
+about_id = &"toni"
+max_about_affection = 0.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_76ag0"]
+script = ExtResource("1_im0ct")
+situation = &"commento_bravata"
+text = "Ahah, ok, no. Scemo, ma geniale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s52fu"]
+script = ExtResource("1_im0ct")
+situation = &"commento_bravata"
+text = "Bravata da paese. A Milano non se ne accorgerebbe nessuno, qui è prima pagina."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ask1e"]
+script = ExtResource("1_im0ct")
+situation = &"commento_buona_azione"
+text = "Ok, questa è bella. Mi ha sistemato la giornata, tipo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w0ku8"]
+script = ExtResource("1_im0ct")
+situation = &"commento_buona_azione"
+text = "Gente che si aiuta senza chiedere niente. Ecco perché sono tornata. Cioè, anche per questo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hgl2h"]
+script = ExtResource("1_im0ct")
+situation = &"commento_furto"
+text = "Rubare qui? Dove tutti sanno tutto di tutti? Coraggioso. Stupido, ma coraggioso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ljrjb"]
+script = ExtResource("1_im0ct")
+situation = &"commento_furto"
+text = "Un furto. Ok, stasera chiudo a chiave. Non l'avevo mai fatto, quassù."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_33m8i"]
+script = ExtResource("1_im0ct")
+situation = &"commento_grave"
+text = "No. Su questo non riesco a scherzare. Mi si gela tutto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t6gbh"]
+script = ExtResource("1_im0ct")
+situation = &"commento_grave"
+text = "Ci sono cose da cui non scappi. Ti seguono. Anche fin quassù."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p022v"]
+script = ExtResource("1_im0ct")
+situation = &"commento_stramberia"
+text = "Strano. Ma qui strano è tipo l'impostazione di default."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rw2mb"]
+script = ExtResource("1_im0ct")
+situation = &"commento_stramberia"
+text = "Ok, questa me la segno. Per un... progetto. Niente, lascia stare."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_od8ks"]
+script = ExtResource("1_im0ct")
+situation = &"commento_violenza"
+text = "Mani addosso? Qui? Mi fa paura, sul serio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c3eo7"]
+script = ExtResource("1_im0ct")
+situation = &"commento_violenza"
+text = "Ma siamo matti? Ci si picchia in un paese di quattro case?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sedmx"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_baratto"
+text = "{baratto} per {oggetto}? Aggiungi {resto} e chiudiamo il deal."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qqp76"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_baratto"
+text = "Scambio, ok: {baratto} contro {oggetto}, più {resto} di conguaglio. Business alpino."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n6w0y"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_basta"
+text = "Ok, trattativa chiusa. Ho altre call. Cioè, avrei."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cr7a4"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_basta"
+text = "Lasciamo perdere. Sei peggio di un fornitore a fine trimestre."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qg7df"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_controfferta"
+text = "Facciamo {prezzo}. Ultima offerta, poi chiudo il portatile."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fbx3p"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_controfferta"
+text = "Contro-proposta: {prezzo}. Win-win, dai."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x0wwv"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_cosa"
+text = "Cioè, cosa vuoi esattamente? Mandami un brief."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tbt7t"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_cosa"
+text = "Aspetta, di cosa stiamo parlando? Spiegami da capo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tj5i6"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_fatto"
+text = "Deal! Ci stringiamo la mano? Ok, ce la stringiamo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wbmkn"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_fatto"
+text = "Affare fatto. Lo metto a verbale. Mentalmente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l7eb2"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_fatto_resto"
+text = "Fatto. Ecco il resto: {resto}. Contati due volte."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ivvpr"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_fatto_resto"
+text = "Deal. Tieni, {resto} di resto. Niente scontrino, sorry."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fjm1d"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_lascia"
+text = "Ok, come vuoi. Zero pressione."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dutc5"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_lascia"
+text = "Ci sta. Se cambi idea sono in piazza, sulla panchina col segnale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i76wc"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_mio"
+text = "Aspetta, {oggetto} è ((mio|mia))! Vuoi rivendermel((o|a))? Pazzesco."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c2tnh"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_mio"
+text = "Tipo, {oggetto} è roba mia. Me ((lo|la)) stai vendendo? A me? Wow."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k6x4o"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_mostra"
+text = "Ok, fammi vedere. Cosa hai?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_huhvv"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_mostra"
+text = "Sentiamo l'offerta. Cosa porti?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7tylx"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_niente"
+text = "Non ho niente da vendere. Solo appunti, e quelli non si vendono."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bk2ig"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_niente"
+text = "Oggi niente. Il mio magazzino è uno zaino."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ag4m4"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_no_soldi"
+text = "Non ti bastano, mi sa. Budget insufficiente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cu271"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_no_soldi"
+text = "Mancano soldi. Ricontrolla le tasche, magari c'è un buco."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_omy85"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_non_compra"
+text = "E io cosa ci faccio? No, grazie, ho già troppa roba."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8p7ld"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_non_compra"
+text = "Mi spiace, non è nel mio target."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e0bwx"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_non_vende"
+text = "Quello no. Valore affettivo altissimo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qr65d"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_non_vende"
+text = "Non è in vendita. Proprio no, neanche per tanto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rxe8q"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_offesa"
+text = "{offerta}? Seriamente? Il prezzo è {prezzo}. Non sono una svendita."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rpf6m"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_offesa"
+text = "{offerta}? Ahah. No. {prezzo}, grazie."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1w34h"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_offre"
+text = "Per {oggetto} posso darti {prezzo}. Il mio budget è quello."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dhrug"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_offre"
+text = "{oggetto}? Ti offro {prezzo}. Prendere o lasciare. Cioè, prendere."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4qtf8"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_posto"
+text = "E dove lo metti? Hai lo zaino pieno, tipo Tetris perso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qfyyx"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_posto"
+text = "Nelle tue tasche non ci sta più niente. Libera spazio, prima."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qqs8t"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_prezzo"
+text = "{oggetto}? Per te, {prezzo}. Prezzo amici."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tsix8"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_prezzo"
+text = "{oggetto} viene {prezzo}. Ho fatto una ricerca di mercato. Seria."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u5p0m"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_rifiuta"
+text = "Con te niente affari. Policy aziendale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_otxvl"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_rifiuta"
+text = "Non mi fido abbastanza per trattare con te. Sorry."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qugpp"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_rubato"
+text = "Questa è di {padrone}. Non la compro, e ridagliela, dai."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xm8id"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_rubato"
+text = "Roba di {padrone}? No, grazie. Non voglio guai. Ne ho già."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o6tku"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_senza_soldi"
+text = "Vorrei, ma sono al verde. Lo stipendio arriva. Prima o poi arriva."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tcg57"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_senza_soldi"
+text = "Mi piacerebbe, ma il conto piange. Tipo, singhiozza."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5dlo2"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_vetrina"
+text = "Ecco la merce. Selezione curata, eh."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7ejds"]
+script = ExtResource("1_im0ct")
+situation = &"commercio_vetrina"
+text = "Guarda pure. Il catalogo è questo, non ce n'è un altro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_227gf"]
+script = ExtResource("1_im0ct")
+situation = &"cortile_basta"
+text = "Basta, ok? Vai via o mi metto a urlare, e qui si sente fino alla miniera."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_srmsr"]
+script = ExtResource("1_im0ct")
+situation = &"cortile_chiede"
+text = "Ehi! Cerchi qualcosa nel mio cortile? Tipo, cosa?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eg14j"]
+script = ExtResource("1_im0ct")
+situation = &"cortile_saluto"
+text = "Ciao! Passavi di qui? Ok, ma non guardare dalla finestra, dentro è un disastro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wwxrc"]
+script = ExtResource("1_im0ct")
+situation = &"cortile_via"
+text = "Ehi, no. Questo è privato. Sì, anche quassù esiste il privato."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_giqf2"]
+script = ExtResource("1_im0ct")
+situation = &"porta_chiede"
+text = "Chi è? Se sei il corriere col mio pacco, ti amo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d30u2"]
+script = ExtResource("1_im0ct")
+situation = &"porta_entra"
+text = "Vieni dentro, dai. Ignora i fogli. Tutti i fogli."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nkgqp"]
+script = ExtResource("1_im0ct")
+situation = &"porta_ostile"
+text = "No! Non ti apro! Vai via, ho il telefono in mano! Senza segnale, ma ce l'ho!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_otxb1"]
+script = ExtResource("1_im0ct")
+situation = &"porta_rancore"
+text = "Non apro. Dopo che {motivo}? Tipo, no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tq1vx"]
+script = ExtResource("1_im0ct")
+situation = &"porta_rifiuta"
+text = "Adesso no, sono in call. Cioè, quasi. Ci vediamo dopo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4ko05"]
+script = ExtResource("1_im0ct")
+situation = &"intruso"
+text = "Ehi! Cosa ci fai in casa mia? Chi ti ha aperto?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hdhsx"]
+script = ExtResource("1_im0ct")
+situation = &"intruso_amico"
+text = "Ah, sei tu! Entra. Ignora il disordine. E il cassetto. Soprattutto il cassetto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h7h6k"]
+script = ExtResource("1_im0ct")
+situation = &"evento_castagnata"
+text = "Castagnata stasera all'osteria! Vino nuovo e castagne bruciacchiate. Tipo aperitivo, ma vero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vwk6v"]
+script = ExtResource("1_im0ct")
+situation = &"evento_giro"
+text = "Giro offerto! Da me! Festeggio... una cosa. Lavoro. Non fate domande."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yfy4m"]
+script = ExtResource("1_im0ct")
+situation = &"evento_lite"
+text = "{chi}! No, adesso ne parliamo qui, davanti a tutti. Basta chat private."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c0h6b"]
+script = ExtResource("1_im0ct")
+situation = &"evento_pace"
+text = "Dai, {chi} non è cattivo. Siamo pochissimi, non possiamo farci la guerra."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cg3kt"]
+script = ExtResource("1_im0ct")
+situation = &"intento_chiama"
+text = "Ehi! Ehi, tu! Un secondo!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d4fqg"]
+script = ExtResource("1_im0ct")
+situation = &"intento_chiede"
+text = "Senti, se ti capita {oggetto}, pensami. Mi salveresti un progetto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8kccj"]
+script = ExtResource("1_im0ct")
+situation = &"intento_corte"
+text = "Allora... stasera verso le {ora} sono all'osteria. Se ci sei, mi fa piacere. Fine del messaggio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n8ljb"]
+script = ExtResource("1_im0ct")
+situation = &"intento_gioca"
+text = "Dopo una partita a carte? Io sono in piazza. Non so le regole, ma imparo in fretta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ymcsk"]
+script = ExtResource("1_im0ct")
+situation = &"intento_gioca"
+text = "Ti va di giocare a qualcosa, dopo? Sono in piazza. Tipo, sempre."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p2ftj"]
+script = ExtResource("1_im0ct")
+situation = &"intento_grazie"
+text = "Ehi! Grazie, eh. Davvero. Che {motivo}, non me lo scordo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eii1v"]
+script = ExtResource("1_im0ct")
+situation = &"intento_invito"
+text = "Stasera alle {ora} all'osteria? Offro io il primo. Poi si vede."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6m26e"]
+script = ExtResource("1_im0ct")
+situation = &"intento_maldicenza"
+text = "Tra noi: occhio a {chi}. Gira che {voce}. Io ti ho avvisato."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4rfja"]
+script = ExtResource("1_im0ct")
+situation = &"intento_pace"
+text = "Ok, senti. Noi due abbiamo avuto un bug. Reset? Reset."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rqu1b"]
+script = ExtResource("1_im0ct")
+situation = &"intento_ritrovo"
+text = "Ehi, stasera c'è la {cosa}, alle {ora}. Ci sono tutti. Tipo, tutti e quindici."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_elc6s"]
+script = ExtResource("1_im0ct")
+situation = &"intento_sfuriata"
+text = "Ecco, tu. Che {motivo}? Ce l'ho ancora qui. Proprio qui."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rkg7g"]
+script = ExtResource("1_im0ct")
+situation = &"intento_sospetto"
+text = "Non giro intorno: è sparita {cosa} e io penso a te. Convincimi del contrario."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_psujd"]
+script = ExtResource("1_im0ct")
+situation = &"invito_no"
+text = "Peccato. Ok, ti rimetto in calendario un'altra sera."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wsa32"]
+script = ExtResource("1_im0ct")
+situation = &"invito_si"
+text = "Perfetto. Ti tengo il posto vicino alla stufa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x34u1"]
+script = ExtResource("1_im0ct")
+situation = &"promessa_no"
+text = "Ok, nessun problema. Trovo un'altra soluzione. Ne trovo sempre una."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qq2kh"]
+script = ExtResource("1_im0ct")
+situation = &"promessa_si"
+text = "Davvero? Grazie! Lo metto in agenda con la stellina."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mru3p"]
+script = ExtResource("1_im0ct")
+situation = &"favore_fallito"
+text = "Il favore... non ci sono riuscita. Fail totale. Mi dispiace un sacco."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b0u47"]
+script = ExtResource("1_im0ct")
+situation = &"favore_no"
+text = "Un favore? Ci conosciamo da tipo cinque minuti. Più avanti, ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l12n2"]
+script = ExtResource("1_im0ct")
+situation = &"favore_perso"
+text = "Ce l'avevo, giuro. Poi... boh. In questa casa le cose spariscono."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wt0hj"]
+script = ExtResource("1_im0ct")
+situation = &"favore_pieno"
+text = "Pronto! Ma tu sei pieno. Liberati e torna."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_age6u"]
+script = ExtResource("1_im0ct")
+situation = &"favore_pronto"
+text = "Tadà! Fatto. Come promesso, e quasi in orario."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_68lq2"]
+script = ExtResource("1_im0ct")
+situation = &"favore_rancore"
+text = "Ah, adesso vuoi un favore? Dopo che {motivo}? Ok, no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m26nq"]
+script = ExtResource("1_im0ct")
+situation = &"favore_si"
+text = "Va bene, ci sto. Lo metto nella to-do list e ci penso io."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_37t4v"]
+script = ExtResource("1_im0ct")
+situation = &"favore_troppo"
+text = "Ho una to-do list lunga come i tornanti. Più avanti, ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5e2gh"]
+script = ExtResource("1_im0ct")
+situation = &"obiettivo_aiuto"
+text = "Questo è esattamente quello che mi serviva. Ti devo un favore. Grosso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hwilp"]
+script = ExtResource("1_im0ct")
+situation = &"obiettivo_aiuto_pagato"
+text = "Perfetto! Tieni, {soldi}. Il lavoro si paga, anche quassù."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b0quj"]
+script = ExtResource("1_im0ct")
+situation = &"obiettivo_aiuto_pagato"
+text = "Proprio questo! Ecco {soldi}. Fattura niente, ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a1a6n"]
+script = ExtResource("1_im0ct")
+situation = &"obiettivo_aiuto_pieno"
+text = "Grazie! Ma non ho posto. Zero spazio. Ripassa dopo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4vqef"]
+script = ExtResource("1_im0ct")
+situation = &"obiettivo_bloccato"
+text = "Vorrei {obiettivo}, ma sono ferma. Mi serve {oggetto}. E qui non consegna nessuno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ejy3p"]
+script = ExtResource("1_im0ct")
+situation = &"obiettivo_fallito"
+text = "Volevo {obiettivo}. Non è andata. Passo al piano B. Non ho un piano B."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0nfkc"]
+script = ExtResource("1_im0ct")
+situation = &"obiettivo_manca"
+text = "Sto lavorando a {obiettivo}. Mi manca {oggetto}. Idee?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mysc7"]
+script = ExtResource("1_im0ct")
+situation = &"fine_bisogno"
+text = "Scusa, devo staccare: {bisogno}. Torno, giuro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pguq8"]
+script = ExtResource("1_im0ct")
+situation = &"fine_impegno"
+text = "Oddio, l'ora. Devo scappare: {impegno}."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5q2nm"]
+script = ExtResource("1_im0ct")
+situation = &"fine_stanco"
+text = "Ok, oggi ho parlato più che in tutta la settimana. Pausa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ohd6j"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_arrossisce"
+text = "Ehm. Cioè. Sto diventando rossa? Non dirmelo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l64il"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_basta"
+text = "Stop, ok? Ne parliamo un'altra volta. Forse."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rannk"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_gelo"
+text = "No. Tipo, no. Lascia perdere, risparmiamo tempo tutti e due."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_el8yb"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_gradito"
+text = "Oh. Ok. Questa era carina. Puoi continuare, non mi lamento."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_covsa"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_imbarazzo"
+text = "Ahah. Grazie. Credo. Cambiamo argomento prima che muoia."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kmwaa"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_impegnato"
+text = "Ehi, io sto con {chi}. Quindi, tipo, no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1u876"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_ricambia"
+text = "Sai che anch'io ci pensavo? Ok, l'ho detto. Stasera passa all'osteria."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_glp08"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_ride"
+text = "Ahah! Ma sei serio? Ok, sei divertente. Ammettilo che lo fai apposta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qhu66"]
+script = ExtResource("1_im0ct")
+situation = &"flirt_troppo"
+text = "Ok, frena. Una battuta va bene, tre sono un problema."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7q0ue"]
+script = ExtResource("1_im0ct")
+situation = &"furto_altrui_avvertimento"
+text = "Ehi, ho visto tutto. Quella roba è di {padrone}. Rimettila dov'era."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vx3t6"]
+script = ExtResource("1_im0ct")
+situation = &"furto_altrui_ostile"
+text = "Al ladro! Ha rubato a {padrone}! Ho visto tutto!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c4a0k"]
+script = ExtResource("1_im0ct")
+situation = &"furto_altrui_ostile"
+text = "Ladro! Ti ho visto rubare a {padrone}! E ti ho pure fotografato!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bm7t8"]
+script = ExtResource("1_im0ct")
+situation = &"furto_altrui_sospetto"
+text = "Ehm. Ho visto. Non è roba tua."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8q5yk"]
+script = ExtResource("1_im0ct")
+situation = &"furto_altrui_sospetto"
+text = "Ok, faccio finta di niente. Ma ho visto. Tipo, tutto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_35bx4"]
+script = ExtResource("1_im0ct")
+situation = &"roba_posa"
+text = "{oggetto} non è tu((o|a)), è di {padrone}. Giù, dai."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_il2tr"]
+script = ExtResource("1_im0ct")
+situation = &"roba_posa_mia"
+text = "Ehi! {oggetto} è mi((o|a)). Rimettil((o|a)) dov'era, grazie."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4rc7a"]
+script = ExtResource("1_im0ct")
+situation = &"roba_riporta"
+text = "Ehi! Dove vai con {oggetto}? È di {padrone}. Riportal((o|a)) subito."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tqdjn"]
+script = ExtResource("1_im0ct")
+situation = &"roba_riporta_mia"
+text = "Ehi! Dove vai con {oggetto}? È mi((o|a))! Torna qui!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o540d"]
+script = ExtResource("1_im0ct")
+situation = &"roba_riporta_mia"
+text = "No no no, {oggetto} è roba mia! Torna indietro e rimettil((o|a)) a posto!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kljob"]
+script = ExtResource("1_im0ct")
+situation = &"roba_tornata"
+text = "Ecco. Grazie. Facciamo finta che non sia successo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5thcc"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia"
+text = "{chi}! Ascoltami: quello lì è {etichetta}. {fatto}. Te lo giuro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a5fps"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia"
+text = "{chi}, allerta: il nuovo arrivato è {etichetta}. {fatto}. Non dico altro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_adbcl"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia_crede"
+text = "Davvero? Lo sapevo. Cioè, avevo un sospetto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hmtmq"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia_crede"
+text = "Ok, me lo segno. Da oggi gli giro alla larga."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_givm1"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia_dubbio"
+text = "Boh. A me sembrava normale. Ma tengo gli occhi aperti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bls3j"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia_dubbio"
+text = "Sarà. Prima di crederci voglio vedere qualcosa con i miei occhi."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dfjiq"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia_non_crede"
+text = "Ma dai, {chi}. Secondo me ti sei confuso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nos6g"]
+script = ExtResource("1_im0ct")
+situation = &"denuncia_non_crede"
+text = "No, {chi}. Fonte debole. Non ci credo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fupxf"]
+script = ExtResource("1_im0ct")
+situation = &"grave_aggressivo"
+text = "Assassino! Non avvicinarti! Giuro che ti colpisco!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i01kw"]
+script = ExtResource("1_im0ct")
+situation = &"grave_aggressivo"
+text = "Hai il coraggio di farti vedere? Vattene! Subito!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l1eye"]
+script = ExtResource("1_im0ct")
+situation = &"grave_fuga"
+text = "Aiuto! È lui! Scappate!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_at7pb"]
+script = ExtResource("1_im0ct")
+situation = &"grave_fuga"
+text = "No no no! Aiuto! Via, via!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ka2lv"]
+script = ExtResource("1_im0ct")
+situation = &"grave_terrore"
+text = "Ti prego... non farmi niente. Non ho visto niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_px3x6"]
+script = ExtResource("1_im0ct")
+situation = &"grave_terrore"
+text = "Non dico niente a nessuno. Giuro. Lasciami andare..."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2ood6"]
+script = ExtResource("1_im0ct")
+situation = &"ingombrante"
+text = "Quello in tasca? Ahah, no. Tieni premuto E e spostalo, tipo trasloco."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qgcfo"]
+script = ExtResource("1_im0ct")
+situation = &"ingombrante"
+text = "Troppo grosso per le tasche. Tieni premuto E e trascinalo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0fh56"]
+script = ExtResource("1_im0ct")
+situation = &"troppo_pesante"
+text = "Troppo pesante. Non si alza. Fisica."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8tb87"]
+script = ExtResource("1_im0ct")
+situation = &"troppo_pesante"
+text = "Ugh. Pesa una tonnellata. Lascia stare, ci facciamo male."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xm2j6"]
+script = ExtResource("1_im0ct")
+situation = &"insulto_pesante_caccia"
+text = "Cosa hai detto? Ok. Vattene, prima che ti risponda come in tangenziale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_37pqs"]
+script = ExtResource("1_im0ct")
+situation = &"insulto_pesante_ferito"
+text = "...Wow. Non serviva. Davvero, non serviva."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sknar"]
+script = ExtResource("1_im0ct")
+situation = &"insulto_pesante_gelo"
+text = "Ok. Ricevuto. Ti ho bloccato. Nella vita vera."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c8hfm"]
+script = ExtResource("1_im0ct")
+situation = &"parolaccia_basta"
+text = "Ok, il linguaggio. Basta. Parliamo un'altra volta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0txcn"]
+script = ExtResource("1_im0ct")
+situation = &"parolaccia_niente"
+text = "Eh, ci sta. Dentro di me, uguale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4qn2a"]
+script = ExtResource("1_im0ct")
+situation = &"parolaccia_offeso"
+text = "Ehi. Le parolacce tienile per il traffico."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uvcy6"]
+script = ExtResource("1_im0ct")
+situation = &"parolaccia_ride"
+text = "Ahah! Ecco, finalmente qualcuno che dice le cose come stanno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i7ktk"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "Devo andare in bagno. Urgente. Tipo, molto urgente."
+npc_id = &"giulia"
+need_id = &"bagno"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dgudr"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "Scusa, devo correre. La fisiologia non ha segnale ma funziona benissimo."
+npc_id = &"giulia"
+need_id = &"bagno"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lj6fv"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "Mi annoio. Ho contato le tegole della chiesa. Due volte. Sono duecentododici."
+npc_id = &"giulia"
+need_id = &"divertimento"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3xl0f"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "Ho bisogno di dormire. Tipo una settimana, con le persiane chiuse."
+npc_id = &"giulia"
+need_id = &"energia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vs8w5"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "Non mi lavo da un giorno. Sembro una che fa trekking estremo. Per sbaglio."
+npc_id = &"giulia"
+need_id = &"igiene"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rhsxt"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "A volte mi chiedo cosa ci faccio qui. Poi apro il portatile e me lo richiedo."
+npc_id = &"giulia"
+need_id = &"scopo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nes2y"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "Ho sete. Mi serve acqua. O un caffè. Meglio un caffè."
+npc_id = &"giulia"
+need_id = &"sete"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6s8gg"]
+script = ExtResource("1_im0ct")
+situation = &"lamentela"
+text = "Mi manca parlare con qualcuno che risponda con più di una parola."
+npc_id = &"giulia"
+need_id = &"socialita"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xi2ux"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_arma_addosso"
+text = "Perché giri con {arma}? Qui il pericolo più grosso è una mucca nervosa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ynjgr"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_arma_casa"
+text = "Ehi. Con {arma}, in casa mia? No. Esci. Adesso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6fvqv"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_arma_freddo"
+text = "Metti giù {arma}, o almeno tienil((o|a)) bass((o|a)). Grazie."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e53bh"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_attrezzo"
+text = "Vai a lavorare con {arma}? Super autentico. Ti invidio, tipo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1enhx"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_ferito"
+text = "Oddio, sanguini. Fermati. Siediti. Qualcuno chiami il dottore!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yi2a7"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_impegno"
+text = "Ho una cosa alle {ora}: {impegno}. Quindi, versione breve."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ipye2"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_impegno_ora"
+text = "Mi becchi in pieno: {impegno}. Dammi due minuti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sabqr"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_impegno_ritardo"
+text = "No, sono in ritardo: {impegno}. Dovevo già essere lì da un pezzo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yfq24"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_legame_cotta"
+text = "Non dirlo a nessuno, ma {chi}... ok, mi fa effetto. Tanto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ywb7x"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_lungo_avviso"
+text = "Di notte nel bosco no, ok? Dicono che quello lungo ti chiama con la voce di chi conosci. Io non ci credo. Quasi."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5m7ah"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_lungo_visto"
+text = "Hai una faccia... Eri nel bosco, stanotte? Non tornarci. O portami con te. No, non tornarci."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ky7sh"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_malato"
+text = "Ehi, sei verde. Cosa hai mangiato? Funghi? Dimmi che non erano funghi."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kfnac"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_niente"
+text = "Niente. Ultime notizie: la corriera è passata. Una volta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i74mc"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_notte"
+text = "In giro di notte? Anche tu non dormi, eh. Qui si sentono troppe cose."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q7xvy"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_pipi"
+text = "Ehi! Davanti a tutti? C'è un bagno, sai?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o7a8l"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_pipi"
+text = "Ma che schifo! Siamo in piazza! Ci sono le panchine!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6lahc"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_ricordo_bene"
+text = "E comunque, che {motivo}? Me lo ricordo. Grazie, sul serio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fk0le"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_ricordo_male"
+text = "E non pensare che abbia dimenticato che {motivo}. In testa ho un archivio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jatyp"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_sereno"
+text = "Cielo pulito! Si vede fino al fondovalle. Quasi fino a Milano."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4p014"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_velato"
+text = "Cielo bianco. Luce piatta, oggi niente foto belle."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ktbjj"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_agitato"
+text = "Ehi, calmati. Mi stai facendo salire l'ansia."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iwgdp"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_agitato"
+text = "Respira, ok? Sembri uno al terzo caffè prima di una riunione."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q7mjb"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_brillo"
+text = "Ahah, hai fatto un salto all'osteria, eh?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qeh0x"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_brillo"
+text = "Sei un po' allegro, mi sa. Ok, nessun giudizio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cfdiv"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_complice"
+text = "Ah, anche tu? Ok. Ognuno ha le sue strategie di sopravvivenza."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dv7ed"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_complice"
+text = "Vedo, vedo. Io non dico niente se non dici niente tu."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1bmpb"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_fatto"
+text = "Che odore. E quegli occhi. Hai fumato roba strana, eh?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_85au4"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_fatto"
+text = "Sei tipo su un altro pianeta. Cosa hai preso?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vkfsy"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_strafatto"
+text = "No, guarda, in questo stato non ci parlo. Vai dal dottore."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ns60d"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_strafatto"
+text = "Ok, sei proprio partito. Siediti, bevi acqua, chiama qualcuno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_csuit"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_ubriaco"
+text = "Stai in piedi per miracolo. Vai a dormire, dai."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_37osi"]
+script = ExtResource("1_im0ct")
+situation = &"mondo_ubriaco"
+text = "Ehi, ondeggi. Torna a casa prima di finire nella fontana."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ywbgo"]
+script = ExtResource("1_im0ct")
+situation = &"offerta_indignato"
+text = "Ma per chi mi hai presa? Tieniti la tua roba e stammi lontano."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_by7b8"]
+script = ExtResource("1_im0ct")
+situation = &"offerta_indignato"
+text = "No, guarda. Non so cosa pensi di me, ma no. Vai."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_auu4h"]
+script = ExtResource("1_im0ct")
+situation = &"offerta_no"
+text = "No, grazie. Non è il mio genere."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oybf8"]
+script = ExtResource("1_im0ct")
+situation = &"offerta_no"
+text = "Passo. Un'altra volta, forse."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ce4ku"]
+script = ExtResource("1_im0ct")
+situation = &"offerta_si"
+text = "Ok, ma solo un sorso. Uno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nhd3p"]
+script = ExtResource("1_im0ct")
+situation = &"offerta_si"
+text = "Va bene. Giornata lunga, me lo merito."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7brjc"]
+script = ExtResource("1_im0ct")
+situation = &"sbronza_canto"
+text = "♪ Oh mia bela Madunina... ♪ Scusate. Nostalgia."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p88t4"]
+script = ExtResource("1_im0ct")
+situation = &"sbronza_canto"
+text = "Un brindisi! A Milano! No, a Pianvecchio! A tutti e due!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h4ctw"]
+script = ExtResource("1_im0ct")
+situation = &"strafatto_sproloquio"
+text = "Le montagne hanno il wifi. Io lo sento. La password è larice."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_acdhm"]
+script = ExtResource("1_im0ct")
+situation = &"strafatto_sproloquio"
+text = "Ho capito tutto. Il paese è un romanzo. Siamo tutti dentro un romanzo. Shh."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_myijv"]
+script = ExtResource("1_im0ct")
+situation = &"morto_corre"
+text = "Aiuto! C'è un morto! Qualcuno! Chiamate qualcuno!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bynar"]
+script = ExtResource("1_im0ct")
+situation = &"morto_denuncia"
+text = "{chi}! Vieni, subito: {morto} è a terra e non respira!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_banub"]
+script = ExtResource("1_im0ct")
+situation = &"morto_denuncia"
+text = "{chi}! Corri! {morto}... non si muove più!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y23uk"]
+script = ExtResource("1_im0ct")
+situation = &"morto_denuncia_colpevole"
+text = "{chi}! Hanno ammazzato {morto}! È stato {colpevole}, l'ho visto io!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ucq18"]
+script = ExtResource("1_im0ct")
+situation = &"morto_denuncia_colpevole"
+text = "{chi}, presto: {morto} è morto, ed è stato {colpevole}! Ero lì!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qiudj"]
+script = ExtResource("1_im0ct")
+situation = &"morto_saputo"
+text = "Cosa? {morto}? No... dove? Fammi vedere."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w6gy3"]
+script = ExtResource("1_im0ct")
+situation = &"morto_saputo"
+text = "Oddio. Vengo. Nessuno tocchi niente, ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_my8ee"]
+script = ExtResource("1_im0ct")
+situation = &"morto_trovato"
+text = "No. No, no, no. Non è vero..."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yx3ia"]
+script = ExtResource("1_im0ct")
+situation = &"morto_trovato"
+text = "Non respira... Oddio. Non di nuovo. Cioè... no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2ck71"]
+script = ExtResource("1_im0ct")
+situation = &"soccorso_corre"
+text = "Oddio! Resisti, arrivo!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qyr6l"]
+script = ExtResource("1_im0ct")
+situation = &"soccorso_corre"
+text = "Tieni duro! Sto arrivando! Non chiudere gli occhi!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a62wd"]
+script = ExtResource("1_im0ct")
+situation = &"soccorso_fatto"
+text = "Respira. Così. Non muoverti, ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mqy17"]
+script = ExtResource("1_im0ct")
+situation = &"soccorso_fatto"
+text = "Ok, ok, ci sono. Resta sveglio. Guardami."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lesqv"]
+script = ExtResource("1_im0ct")
+situation = &"mostra_curioso"
+text = "Wow, {oggetto}. Dove l'hai trovat((o|a))? Raccontami tutto, dall'inizio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_842eq"]
+script = ExtResource("1_im0ct")
+situation = &"mostra_di_altri"
+text = "Quella è di {padrone}. Io non so niente, non c'ero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5bxmj"]
+script = ExtResource("1_im0ct")
+situation = &"mostra_niente"
+text = "Mai vista in vita mia. Non so cosa dirti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ojmxl"]
+script = ExtResource("1_im0ct")
+situation = &"mostra_prova_cede"
+text = "...Ok. Sì. Hai capito. Ma qui no. Più tardi, da soli."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y5t84"]
+script = ExtResource("1_im0ct")
+situation = &"mostra_prova_nega"
+text = "No. Non so cos'è. Possiamo cambiare argomento?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fgkys"]
+script = ExtResource("1_im0ct")
+situation = &"mostra_prova_turbato"
+text = "Dove l'hai trovata? No, aspetta. Mettila via. Ti prego."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j35d1"]
+script = ExtResource("1_im0ct")
+situation = &"mostra_regalo"
+text = "Ma è quella che ti ho dato io! Trattala bene, eh."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wkh38"]
+script = ExtResource("1_im0ct")
+situation = &"passa_accovacciato"
+text = "Ehi, perché sei accucciato? Hai perso qualcosa?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1imhg"]
+script = ExtResource("1_im0ct")
+situation = &"passa_accovacciato"
+text = "Cerchi funghi? Lì? Ok."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6xaim"]
+script = ExtResource("1_im0ct")
+situation = &"passa_amico"
+text = "Oh, chi si vede! Ciao!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sqssw"]
+script = ExtResource("1_im0ct")
+situation = &"passa_amico"
+text = "Ehi! Il mio contatto preferito della valle!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oovlr"]
+script = ExtResource("1_im0ct")
+situation = &"passa_amico_nome"
+text = "Oh, {tuo_nome}! Ciao!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_siarc"]
+script = ExtResource("1_im0ct")
+situation = &"passa_amico_nome"
+text = "{tuo_nome}! Finalmente!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_86pmc"]
+script = ExtResource("1_im0ct")
+situation = &"passa_amico_nome"
+text = "Ehi, {tuo_nome}, dopo ti racconto una cosa!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tgaam"]
+script = ExtResource("1_im0ct")
+situation = &"passa_corsa"
+text = "Ehi, dove vai così di corsa? Va a fuoco qualcosa?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0j7j5"]
+script = ExtResource("1_im0ct")
+situation = &"passa_corsa"
+text = "Rallenta! Qui niente è urgente. Davvero niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mxr4h"]
+script = ExtResource("1_im0ct")
+situation = &"passa_notte"
+text = "Ancora in giro? A quest'ora?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rhk0f"]
+script = ExtResource("1_im0ct")
+situation = &"passa_notte"
+text = "Shh. Senti anche tu? No? Ok. Ciao."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nw5k3"]
+script = ExtResource("1_im0ct")
+situation = &"passa_rancore"
+text = "Ah. Sei tu."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gby5m"]
+script = ExtResource("1_im0ct")
+situation = &"passa_rancore"
+text = "Passa pure. Non ho niente da dirti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aia24"]
+script = ExtResource("1_im0ct")
+situation = &"passa_saluto"
+text = "Ciao, ciao!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qufhy"]
+script = ExtResource("1_im0ct")
+situation = &"passa_saluto"
+text = "Ehi! Tutto ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2dvai"]
+script = ExtResource("1_im0ct")
+situation = &"passa_saluto_nome"
+text = "Ciao, {tuo_nome}! Tutto ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5iy6j"]
+script = ExtResource("1_im0ct")
+situation = &"passa_saluto_nome"
+text = "Ehi {tuo_nome}, buona giornata!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eul1e"]
+script = ExtResource("1_im0ct")
+situation = &"rissa_a_terra"
+text = "Ahi... ok... sono viva. Credo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tsu4k"]
+script = ExtResource("1_im0ct")
+situation = &"rissa_attacca"
+text = "Vuoi la rissa? Hai scelto la persona sbagliata!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xg4c7"]
+script = ExtResource("1_im0ct")
+situation = &"rissa_avverte"
+text = "Fermo! Mani giù o urlo fino a Milano!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2wxse"]
+script = ExtResource("1_im0ct")
+situation = &"rissa_difende"
+text = "Ehi! Lascialo stare! Ma cosa fai?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4tjuy"]
+script = ExtResource("1_im0ct")
+situation = &"rissa_fuga"
+text = "Aiuto! Mi ammazza! Qualcuno, aiuto!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3l42a"]
+script = ExtResource("1_im0ct")
+situation = &"rissa_ostile"
+text = "Vattene! Fuori di qui! Sei pazzo!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1gk4b"]
+script = ExtResource("1_im0ct")
+situation = &"scritto_chi"
+text = "Chi? Nome e cognome, grazie."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2eu80"]
+script = ExtResource("1_im0ct")
+situation = &"scritto_dove"
+text = "Dove? Qui i posti sono tipo dieci, ma specifica."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1oh2d"]
+script = ExtResource("1_im0ct")
+situation = &"scritto_non_capisce"
+text = "Eh? Non ti seguo. Riprova, con calma."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_41w8o"]
+script = ExtResource("1_im0ct")
+situation = &"scritto_non_conosci"
+text = "Chi è? Tu qui non conosci nessuno con quel nome. Fidati."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bomap"]
+script = ExtResource("1_im0ct")
+situation = &"scritto_non_ora"
+text = "Su questo, adesso, niente. Più avanti forse."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a7k6c"]
+script = ExtResource("1_im0ct")
+situation = &"scritto_si_o_no"
+text = "Aspetta, era un sì o un no? Binario, per favore."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_63tgw"]
+script = ExtResource("1_im0ct")
+situation = &"scuse_accettate"
+text = "Va bene. Scuse accettate. Ripartiamo da zero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_it4f3"]
+script = ExtResource("1_im0ct")
+situation = &"scuse_fredde"
+text = "Scuse ricevute. Vediamo se cambia qualcosa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2y1jj"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_al_padrone"
+text = "Ok, non me lo dici. Chiederò a {padrone}, allora."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k12ae"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_chiede"
+text = "Scusa, ma {oggetto} non è di {padrone}? Perché ce l'hai tu?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xluub"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_chiede_mio"
+text = "Un momento: {oggetto} è roba mia. Perché ce l'hai tu?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nysxk"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_colto_casa"
+text = "In casa di {padrone}? E tu cosa ci facevi lì dentro?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y58m8"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_colto_cero"
+text = "{luogo}? Ero {luogo} anch'io. Per terra non c'era niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lhqrv"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_colto_contraddice"
+text = "Ferma tutto. Prima hai detto un'altra cosa. Quale versione è quella vera?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t7trt"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_colto_io"
+text = "Io? Non ti ho dato niente. Te lo sei sognato."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bv1ve"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_colto_versione"
+text = "Buffo. A {chi} hai raccontato una storia diversa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y7o1b"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_crede"
+text = "Ok, allora niente. Scusa per il sospetto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xjcsq"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_crede_mio"
+text = "Trovat((o|a)), ok. Ma è ((mio|mia)). Me ((lo|la)) ridai?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ggc3f"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_dico_dato"
+text = "{padrone} me l'ha dat((o|a)). Puoi verificare."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ucnlk"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_dico_mio"
+text = "È ((mio|mia)). L'ho sempre avut((o|a))."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hypni"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_dico_rendo"
+text = "Ok, hai ragione. Ecco. Scusa."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hlemb"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_dico_rifiuto"
+text = "Questo non è affar tuo. Ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_knyt6"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_dico_trovato"
+text = "L'ho trovat((o|a)) per terra. Lì, tipo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oe2ro"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_indaga"
+text = "Ah sì? Dove? Quando? Voglio luogo e orario."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5868h"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_insiste"
+text = "Non hai risposto. Dove l'hai pres((o|a))? Domanda semplice."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w53t8"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_lascia"
+text = "Ok, lascio stare. Non ho detto niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vhhco"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_minaccia"
+text = "Mi stai prendendo in giro. Quella è roba mia. Vattene. Non finisce qui."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7lrsy"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_non_capisce"
+text = "Non ho capito. Dove l'hai pres((o|a)), di preciso?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7jie2"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_non_ci_credo_su"
+text = "{chi}? No. Non è il tipo. Proprio no."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4ph55"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_non_crede"
+text = "Mh. Sarà. Non mi convince."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bxjop"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_restituito"
+text = "Grazie. Visto? Non era difficile."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iral0"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_riporti"
+text = "Bene. Riportal((o|a)) a {padrone}, che ((lo|la)) cerca."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fljaf"]
+script = ExtResource("1_im0ct")
+situation = &"sfida_vago"
+text = "Non sai dove, non sai quando. Comodissimo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bw36k"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_accetta"
+text = "Va bene. Può capitare. Chiuso qui."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1qn0b"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_bugia"
+text = "Ti ho visto io! E mi prendi anche in giro?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5ss58"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_bugia"
+text = "Non sei stato tu? Ero lì! Ho visto tutto!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j3ygc"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_chiede"
+text = "Un momento: {motivo}. Allora? Spiegami."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kpmwn"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_chiede_sentito"
+text = "Ok, fact-checking veloce: in giro dicono che {fatto}. Vero o fake?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_elbpo"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_chiede_sentito"
+text = "Allora, gira voce che {fatto}. La tua versione?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7ddsw"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_crede"
+text = "Ok, in effetti {chi} parla tanto. Va bene."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ytgeo"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_crede"
+text = "Ci sta. Le voci qui crescono come la nebbia. Ok, ci credo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8js23"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_fredda"
+text = "Sarà. Ma ti tengo d'occhio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l0s4g"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_fredda"
+text = "Preso nota delle scuse. Vediamo i fatti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8pskn"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_rifiuta"
+text = "Troppo comodo. No. Vai."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_12kxt"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_ripreso"
+text = "E questo lo riprendo io."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r5dft"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_ripreso"
+text = "Questo torna a casa. Con me."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o41bb"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_sfida"
+text = "Ah, così? Ok. Via di qui."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_88fy7"]
+script = ExtResource("1_im0ct")
+situation = &"spiega_sfida"
+text = "Bella risposta. Me la segno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bqipe"]
+script = ExtResource("1_im0ct")
+situation = &"tono_diretto_bene"
+text = "Diretto, finalmente. Così risparmiamo tempo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mrekc"]
+script = ExtResource("1_im0ct")
+situation = &"tono_diretto_male"
+text = "Ok, il tono. Non serve, davvero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0jt7k"]
+script = ExtResource("1_im0ct")
+situation = &"tono_gentile_bene"
+text = "Oh, che carino. Grazie, sul serio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rwn03"]
+script = ExtResource("1_im0ct")
+situation = &"tono_gentile_male"
+text = "Ok, gentile. E quindi? Cosa vuoi?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h1cc5"]
+script = ExtResource("1_im0ct")
+situation = &"tono_scherzo_bene"
+text = "Ahah! Bellissima. Te la rubo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2tbmw"]
+script = ExtResource("1_im0ct")
+situation = &"tono_scherzo_male"
+text = "Ehm. Era una battuta? Non ho riso."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oulf0"]
+script = ExtResource("1_im0ct")
+situation = &"tra_congedo"
+text = "Ok {chi}, ci vediamo!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gxeqf"]
+script = ExtResource("1_im0ct")
+situation = &"tra_congedo"
+text = "Vado, {chi}. A dopo!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wf8u3"]
+script = ExtResource("1_im0ct")
+situation = &"tra_corte"
+text = "{chi}... stasera all'osteria? Solo noi due? Ok, l'ho detto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rubcu"]
+script = ExtResource("1_im0ct")
+situation = &"tra_grazie"
+text = "{chi}, volevo ringraziarti. Che {motivo}, per me conta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ucn3j"]
+script = ExtResource("1_im0ct")
+situation = &"tra_impegno"
+text = "Scappo, {chi}: {impegno}. Ciao!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8r7rq"]
+script = ExtResource("1_im0ct")
+situation = &"tra_invito"
+text = "{chi}, un bicchiere stasera? Offro io."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eom1y"]
+script = ExtResource("1_im0ct")
+situation = &"tra_invito_no"
+text = "Stasera no, {chi}. Un'altra volta, giuro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qjnfl"]
+script = ExtResource("1_im0ct")
+situation = &"tra_nome_diverso"
+text = "{sentito}? A me si è presentato come {nome}. Qualcosa non torna."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g2uh3"]
+script = ExtResource("1_im0ct")
+situation = &"tra_notte"
+text = "{chi}? Anche tu sveglio?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wlihf"]
+script = ExtResource("1_im0ct")
+situation = &"tra_notte"
+text = "Ancora in piedi, {chi}? Qui di notte si sentono cose."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d7h77"]
+script = ExtResource("1_im0ct")
+situation = &"tra_pace"
+text = "{chi}, facciamo pace? Siamo troppo pochi per litigare."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s56jb"]
+script = ExtResource("1_im0ct")
+situation = &"tra_saluto"
+text = "Ehi, {chi}!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b3ble"]
+script = ExtResource("1_im0ct")
+situation = &"tra_saluto"
+text = "Oh, {chi}, ciao!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pcn47"]
+script = ExtResource("1_im0ct")
+situation = &"tra_saluto_cotta"
+text = "Ciao {chi}... ehm, ciao."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s417n"]
+script = ExtResource("1_im0ct")
+situation = &"tra_segreto"
+text = "{chi}, sai quella cosa? {voce}. Occhio."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k1dr1"]
+script = ExtResource("1_im0ct")
+situation = &"tra_segreto"
+text = "Tra noi, {chi}: {voce}. Stiamo attenti."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rsa56"]
+script = ExtResource("1_im0ct")
+situation = &"tra_segreto_zitto"
+text = "Shh. Non qui."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ws5qr"]
+script = ExtResource("1_im0ct")
+situation = &"tra_segreto_zitto"
+text = "Non adesso, {chi}. Ci sentono."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t8jd1"]
+script = ExtResource("1_im0ct")
+situation = &"tra_sera"
+text = "Già buio, {chi}. Qui la sera arriva tipo alle quattro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kmk2e"]
+script = ExtResource("1_im0ct")
+situation = &"tra_sera"
+text = "Si fa sera. Vado a casa prima della nebbia."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4xmo0"]
+script = ExtResource("1_im0ct")
+situation = &"tra_sfuriata"
+text = "{chi}, te lo dico: {motivo}. E non va bene."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1hkpv"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_nebbia"
+text = "Non si vede niente, {chi}. Neanche il campanile."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_boklb"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_nebbia"
+text = "Nebbia fitta. Se sparisco, cercatemi in piazza."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l00ux"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_sereno"
+text = "Cielo pulitissimo, {chi}. Si vede tutto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cpj27"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_sereno"
+text = "Che giornata, {chi}. Sembra una cartolina."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bfcrs"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_sereno"
+text = "Sole! Finalmente. Oggi la luce è perfetta."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mlwcs"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_velato"
+text = "Cielo grigio, {chi}. Mood milanese."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n0fy1"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_velato"
+text = "Coperto. Luce piatta, niente foto oggi."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ntsc6"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_velato"
+text = "Grigio. Domani piove, secondo me."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cgqti"]
+script = ExtResource("1_im0ct")
+situation = &"tra_tempo_velato"
+text = "Nuvole basse, {chi}. Mi sembra di essere in tangenziale."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xvryd"]
+script = ExtResource("1_im0ct")
+situation = &"tra_voce"
+text = "{chi}, hai sentito? {voce}."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gbapt"]
+script = ExtResource("1_im0ct")
+situation = &"tra_voce"
+text = "Allora {chi}: dicono che {voce}. Da verificare."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3jgfb"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_ammette"
+text = "Ok. Ok. Sì. È vero. Cioè, letteralmente vero. E adesso?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xicwl"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_ammette"
+text = "Ugh. Ok, mi hai beccata. Cosa vuoi farne, tipo, esattamente?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4x76u"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_nega"
+text = "Io? No, aspetta, chi te l'ha detto? È tipo fake news di paese."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fx6vl"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_nega"
+text = "Cioè, no. Assolutamente no. Hai sbagliato persona. Tipo, del tutto."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xtj7n"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_nega_basta"
+text = "Basta, ok? Fine della call. Non ho altro da dire."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_og76b"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_nega_basta"
+text = "No, guarda, stop. Questa conversazione è chiusa. Chiusissima."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7lmcf"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_grato"
+text = "Grazie. Cioè, davvero. Non hai idea. Ti devo tipo un favore enorme."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_82nmm"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_grato"
+text = "Ok, mi viene da piangere. Grazie. Sei l'unico qui di cui mi fido, giuro."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_faw24"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_gia_promesso"
+text = "Sì, me l'hai già detto. Ho preso nota. Mentalmente, tipo."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uxmrq"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_gia_promesso"
+text = "Lo so, lo so. Promesso. Non serve il follow-up, ok?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7mxxw"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_paga"
+text = "Ecco {soldi}. Tipo il mio budget del mese. Ora sparisci, per favore."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sr2l3"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_paga"
+text = "Tieni, {soldi}. Non ti conosco, non mi conosci. Deal?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_752rl"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_niente"
+text = "Soldi? Ho la carta, e qui il POS è una leggenda. Letteralmente niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3c6mm"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_niente"
+text = "Sono al verde, giuro. Cioè, al verde verde. Cosa vuoi, le mie foto dei larici?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jl4fg"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_rifiuta"
+text = "Ah, è un ricatto? Wow. No. Da me zero. Fuori, dai."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e1uym"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_rifiuta"
+text = "Non ti do niente. Ho visto gente peggio di te a Milano, tipo in riunione."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q7swv"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_sfida"
+text = "Dillo pure. Tanto qui mi guardano già storto. Uno in più, uno in meno."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4n8qc"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_sfida"
+text = "Racconta, vai. Sei più forestiero di me, tipo. Ti credono zero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j66sq"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_mani"
+text = "Ok, adesso basta! Mollami! Giuro che ti tiro il portatile in testa!"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1gmpy"]
+script = ExtResource("1_im0ct")
+situation = &"ricatto_mani"
+text = "Non toccarmi! Ho fatto krav maga a Milano. Tre lezioni. Bastano."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qdnrr"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_offre"
+text = "Ok, senti. Quella cosa. Ti do {soldi} e non ne parliamo più. Tipo mai. Deal?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kckp5"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_offre"
+text = "Proposta: {soldi}, adesso, e tu dimentichi tutto. Win-win, no?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p5qkm"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_offerta_si"
+text = "Ecco {soldi}. Contratto chiuso. Io e te non ci siamo mai parlati."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_npvux"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_offerta_si"
+text = "{soldi}. Ok. Adesso è tipo un NDA. Non esiste niente."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h2a6f"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_offerta_no"
+text = "Non li vuoi? Ok, questo mi spaventa di più. Cosa vuoi, allora?"
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8p1uy"]
+script = ExtResource("1_im0ct")
+situation = &"segreto_offerta_no"
+text = "Cioè, niente soldi? Allora dimmi tu, tipo, il prezzo vero."
+npc_id = &"giulia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cfexv"]
 script = ExtResource("2_0votv")
-lines = Array[ExtResource("1_im0ct")]([SubResource("Resource_wcjyv"), SubResource("Resource_t1tsc"), SubResource("Resource_g1mio"), SubResource("Resource_5yis4"), SubResource("Resource_1lep2"), SubResource("Resource_edkib"), SubResource("Resource_jcmvi"), SubResource("Resource_5la2n"), SubResource("Resource_gjpwm"), SubResource("Resource_1j782"), SubResource("Resource_2q5a2"), SubResource("Resource_4fqlh"), SubResource("Resource_8i6y6"), SubResource("Resource_8o4o0"), SubResource("Resource_86fu7"), SubResource("Resource_5srsi"), SubResource("Resource_51amg"), SubResource("Resource_2fkwe"), SubResource("Resource_8x82v"), SubResource("Resource_6ps6g"), SubResource("Resource_2ihcf"), SubResource("Resource_joaby"), SubResource("Resource_8ce3x"), SubResource("Resource_amekt"), SubResource("Resource_md5ra"), SubResource("Resource_hvlk3"), SubResource("Resource_4wyfn"), SubResource("Resource_1dgjl"), SubResource("Resource_q1vvb"), SubResource("Resource_7y5kh"), SubResource("Resource_ran16"), SubResource("Resource_s15fl"), SubResource("Resource_hv8db"), SubResource("Resource_jdghr"), SubResource("Resource_gho5e"), SubResource("Resource_idcq3"), SubResource("Resource_5sr14"), SubResource("Resource_01kam"), SubResource("Resource_54iu4"), SubResource("Resource_pokhr"), SubResource("Resource_g320s"), SubResource("Resource_3ysdv"), SubResource("Resource_hu21s"), SubResource("Resource_8s6a4"), SubResource("Resource_sdp7m"), SubResource("Resource_vk7ja"), SubResource("Resource_jfvbk"), SubResource("Resource_xtnfp"), SubResource("Resource_5t31q"), SubResource("Resource_y3k72"), SubResource("Resource_gd6bf"), SubResource("Resource_4gfs7"), SubResource("Resource_irxhy"), SubResource("Resource_wapbt"), SubResource("Resource_kg6fa"), SubResource("Resource_dptkh"), SubResource("Resource_qkrnc"), SubResource("Resource_v63s7"), SubResource("Resource_ov1nv"), SubResource("Resource_a2oy3"), SubResource("Resource_ls6ry"), SubResource("Resource_bm88l"), SubResource("Resource_rahkm"), SubResource("Resource_hlrfn"), SubResource("Resource_abdr2"), SubResource("Resource_w0242"), SubResource("Resource_6ycci"), SubResource("Resource_si7xj"), SubResource("Resource_sjnrm"), SubResource("Resource_u0dem"), SubResource("Resource_ylmxs"), SubResource("Resource_yawvb"), SubResource("Resource_7gvul"), SubResource("Resource_s6knf"), SubResource("Resource_e12ut"), SubResource("Resource_2g8sf"), SubResource("Resource_q3bho"), SubResource("Resource_3a2px"), SubResource("Resource_kjvgx"), SubResource("Resource_ux7h8"), SubResource("Resource_jbc52"), SubResource("Resource_sbu4b"), SubResource("Resource_nwhgp"), SubResource("Resource_v4f6o"), SubResource("Resource_riwv0"), SubResource("Resource_c7b65"), SubResource("Resource_p7ke8"), SubResource("Resource_13wuk"), SubResource("Resource_chvrx"), SubResource("Resource_edqcs"), SubResource("Resource_umlww"), SubResource("Resource_n78gf"), SubResource("Resource_se0m3"), SubResource("Resource_gw42x"), SubResource("Resource_8lpd3"), SubResource("Resource_bbiat"), SubResource("Resource_urfra"), SubResource("Resource_5tn67"), SubResource("Resource_va3s2"), SubResource("Resource_8afwy"), SubResource("Resource_rxmlr"), SubResource("Resource_ld7xr"), SubResource("Resource_i3h53"), SubResource("Resource_afvws"), SubResource("Resource_vuyvy"), SubResource("Resource_qip5q"), SubResource("Resource_4y87y"), SubResource("Resource_kqddk"), SubResource("Resource_bv7d5"), SubResource("Resource_3s5jf"), SubResource("Resource_c4pdu"), SubResource("Resource_rbhcp"), SubResource("Resource_4jywu"), SubResource("Resource_d087x"), SubResource("Resource_7f2es"), SubResource("Resource_g4ygj"), SubResource("Resource_t0la4"), SubResource("Resource_x3coo"), SubResource("Resource_nlyav"), SubResource("Resource_jfdqx"), SubResource("Resource_r5vso"), SubResource("Resource_7i3w6"), SubResource("Resource_jnfg3"), SubResource("Resource_ivnry"), SubResource("Resource_hks3t"), SubResource("Resource_dxoml"), SubResource("Resource_5x0uq"), SubResource("Resource_vxb0p"), SubResource("Resource_v08hp"), SubResource("Resource_c33cs"), SubResource("Resource_h6vli"), SubResource("Resource_a6lim"), SubResource("Resource_8l24r"), SubResource("Resource_xxund"), SubResource("Resource_bayy2"), SubResource("Resource_o6vwj"), SubResource("Resource_c36l5"), SubResource("Resource_ei7na"), SubResource("Resource_w8kar"), SubResource("Resource_rxcg3"), SubResource("Resource_ekx55"), SubResource("Resource_cgf7g"), SubResource("Resource_6nmd3"), SubResource("Resource_v2emo"), SubResource("Resource_ogimi"), SubResource("Resource_8yvu7"), SubResource("Resource_lpuck"), SubResource("Resource_i5j8x"), SubResource("Resource_oyj66"), SubResource("Resource_hjaqr"), SubResource("Resource_ftaoh"), SubResource("Resource_j1fpc"), SubResource("Resource_vlw1h"), SubResource("Resource_qfh54"), SubResource("Resource_5bvg0"), SubResource("Resource_x75tn"), SubResource("Resource_06ore"), SubResource("Resource_4cmc7"), SubResource("Resource_1looh"), SubResource("Resource_bt7bs"), SubResource("Resource_obbbx"), SubResource("Resource_rdwb8"), SubResource("Resource_kj5i1"), SubResource("Resource_3datt"), SubResource("Resource_rdhol"), SubResource("Resource_7cniw"), SubResource("Resource_jghxc"), SubResource("Resource_jmyrm"), SubResource("Resource_eqri1"), SubResource("Resource_xs3ra"), SubResource("Resource_rspke"), SubResource("Resource_dcxuo"), SubResource("Resource_41ft3"), SubResource("Resource_efj1g"), SubResource("Resource_5pv4m"), SubResource("Resource_2s5ib"), SubResource("Resource_gi3m4"), SubResource("Resource_8j32i"), SubResource("Resource_btdsh"), SubResource("Resource_qg2op"), SubResource("Resource_8ia2h"), SubResource("Resource_r6j8p"), SubResource("Resource_nkkw3"), SubResource("Resource_a58ly"), SubResource("Resource_igrax"), SubResource("Resource_s6kg2"), SubResource("Resource_scobk"), SubResource("Resource_vd3gh"), SubResource("Resource_s00pu"), SubResource("Resource_uc68b"), SubResource("Resource_x2hwc"), SubResource("Resource_ct1sl"), SubResource("Resource_vyogt"), SubResource("Resource_f5ve8"), SubResource("Resource_ud7yg"), SubResource("Resource_51bbx"), SubResource("Resource_r80g6"), SubResource("Resource_nfkjh"), SubResource("Resource_mmrge"), SubResource("Resource_w3rjh"), SubResource("Resource_kwrwy"), SubResource("Resource_e6364"), SubResource("Resource_y0fab"), SubResource("Resource_5ne18"), SubResource("Resource_2bpe8"), SubResource("Resource_38bce"), SubResource("Resource_cdlxw"), SubResource("Resource_h0ftu"), SubResource("Resource_sig7q"), SubResource("Resource_7ltn1"), SubResource("Resource_3sxk7"), SubResource("Resource_akroa"), SubResource("Resource_mnpfu"), SubResource("Resource_gj6fd"), SubResource("Resource_le8nb"), SubResource("Resource_38xx1"), SubResource("Resource_omrbw"), SubResource("Resource_s3hke"), SubResource("Resource_a6lrb"), SubResource("Resource_05uss"), SubResource("Resource_txnrk"), SubResource("Resource_mpx3x"), SubResource("Resource_o4uag"), SubResource("Resource_x5a3a"), SubResource("Resource_f2ug6"), SubResource("Resource_i3d2e"), SubResource("Resource_7o3uy"), SubResource("Resource_b5flk"), SubResource("Resource_shyy7"), SubResource("Resource_4lboo"), SubResource("Resource_6hwne"), SubResource("Resource_ys5f0"), SubResource("Resource_a1ush"), SubResource("Resource_j76wo"), SubResource("Resource_st8p4"), SubResource("Resource_bvm2k"), SubResource("Resource_ncvfx"), SubResource("Resource_hkudb"), SubResource("Resource_8s7iy"), SubResource("Resource_wq3ob"), SubResource("Resource_2714k"), SubResource("Resource_jes3t"), SubResource("Resource_qi1o2"), SubResource("Resource_jevsg"), SubResource("Resource_m74c0"), SubResource("Resource_842ob"), SubResource("Resource_ro0nx"), SubResource("Resource_hdjcy"), SubResource("Resource_t471h"), SubResource("Resource_oots6"), SubResource("Resource_k5q21"), SubResource("Resource_3wa13"), SubResource("Resource_k3d6x"), SubResource("Resource_3dmau"), SubResource("Resource_v4wxj"), SubResource("Resource_40nfa"), SubResource("Resource_paiwn"), SubResource("Resource_hgsdg"), SubResource("Resource_s47x6"), SubResource("Resource_laaq3"), SubResource("Resource_vthjc"), SubResource("Resource_el7xg"), SubResource("Resource_laflq"), SubResource("Resource_ih42g"), SubResource("Resource_aeqmj"), SubResource("Resource_nc8ex"), SubResource("Resource_urk3o"), SubResource("Resource_tsnaa"), SubResource("Resource_ux4mn"), SubResource("Resource_xxk6d"), SubResource("Resource_e3yc8"), SubResource("Resource_u660q"), SubResource("Resource_7kfuy"), SubResource("Resource_2tggw"), SubResource("Resource_qtpel"), SubResource("Resource_jlmsr"), SubResource("Resource_c7k0a"), SubResource("Resource_gkclf"), SubResource("Resource_w0aoq"), SubResource("Resource_cxs1p"), SubResource("Resource_j3rgl"), SubResource("Resource_2seta"), SubResource("Resource_jwl54"), SubResource("Resource_vlco7"), SubResource("Resource_1s6fw"), SubResource("Resource_rv4yx"), SubResource("Resource_2v35q"), SubResource("Resource_71j70"), SubResource("Resource_d6hei"), SubResource("Resource_f6mvw"), SubResource("Resource_r7or5"), SubResource("Resource_rbwml"), SubResource("Resource_3o3b7"), SubResource("Resource_c7rm6"), SubResource("Resource_20eyw"), SubResource("Resource_7vqrp"), SubResource("Resource_tmoa1"), SubResource("Resource_mnupv"), SubResource("Resource_faxpw"), SubResource("Resource_hwojl"), SubResource("Resource_rnn7h"), SubResource("Resource_5xgrv"), SubResource("Resource_fc3gi"), SubResource("Resource_0qfyb"), SubResource("Resource_uhh38"), SubResource("Resource_d66lm"), SubResource("Resource_6mwmw"), SubResource("Resource_eyuf7"), SubResource("Resource_5xril"), SubResource("Resource_2l4wd"), SubResource("Resource_25n5i"), SubResource("Resource_jf5qn"), SubResource("Resource_cqu5b"), SubResource("Resource_6hktb"), SubResource("Resource_41pxe"), SubResource("Resource_amu4o"), SubResource("Resource_kpqgn"), SubResource("Resource_yknt1"), SubResource("Resource_kmgfa"), SubResource("Resource_ennvj"), SubResource("Resource_knmlq"), SubResource("Resource_3xx7i"), SubResource("Resource_hqm3p"), SubResource("Resource_cs1h0"), SubResource("Resource_0a2jt"), SubResource("Resource_kx7tg"), SubResource("Resource_gstbd"), SubResource("Resource_2urag"), SubResource("Resource_ac3ul"), SubResource("Resource_uck5e"), SubResource("Resource_ee1f3"), SubResource("Resource_rvj88"), SubResource("Resource_t47at"), SubResource("Resource_e6lrf"), SubResource("Resource_o2qs7"), SubResource("Resource_44r0f"), SubResource("Resource_u0y8p"), SubResource("Resource_iie76"), SubResource("Resource_v1qrg"), SubResource("Resource_eycj7"), SubResource("Resource_ksnwv"), SubResource("Resource_fb3fb"), SubResource("Resource_q78ua"), SubResource("Resource_5q4no"), SubResource("Resource_dl2cj"), SubResource("Resource_2q0u3"), SubResource("Resource_ecch8"), SubResource("Resource_02j8s"), SubResource("Resource_13blg"), SubResource("Resource_qwfui"), SubResource("Resource_tbpev"), SubResource("Resource_lx0aq"), SubResource("Resource_j35pj"), SubResource("Resource_m5eyo"), SubResource("Resource_h18tx"), SubResource("Resource_y38br"), SubResource("Resource_vgord"), SubResource("Resource_6cvsb"), SubResource("Resource_rewwq"), SubResource("Resource_cepec"), SubResource("Resource_mvqi8"), SubResource("Resource_b8a0e"), SubResource("Resource_lkko3"), SubResource("Resource_usm4c"), SubResource("Resource_03enn"), SubResource("Resource_cbjhb"), SubResource("Resource_6qpuh"), SubResource("Resource_7ljpg"), SubResource("Resource_64qjd"), SubResource("Resource_q1fwk"), SubResource("Resource_2k867"), SubResource("Resource_uj7gk"), SubResource("Resource_5bl18"), SubResource("Resource_8palt"), SubResource("Resource_alpvc"), SubResource("Resource_g2baw"), SubResource("Resource_lyr7x"), SubResource("Resource_j1m5p"), SubResource("Resource_1cg8l"), SubResource("Resource_seh37"), SubResource("Resource_k5oeq"), SubResource("Resource_xts6j"), SubResource("Resource_ssuwy"), SubResource("Resource_7w6fd"), SubResource("Resource_6bkc3"), SubResource("Resource_u56g7"), SubResource("Resource_rybln"), SubResource("Resource_b4bju"), SubResource("Resource_vhpl2"), SubResource("Resource_sdx6y"), SubResource("Resource_xcxoq"), SubResource("Resource_ovmu4"), SubResource("Resource_odsaq"), SubResource("Resource_mnpv1"), SubResource("Resource_pmvje"), SubResource("Resource_txgvb"), SubResource("Resource_qnmw8")])
+lines = Array[ExtResource("1_im0ct")]([SubResource("Resource_wcjyv"), SubResource("Resource_t1tsc"), SubResource("Resource_g1mio"), SubResource("Resource_5yis4"), SubResource("Resource_1lep2"), SubResource("Resource_edkib"), SubResource("Resource_jcmvi"), SubResource("Resource_5la2n"), SubResource("Resource_gjpwm"), SubResource("Resource_1j782"), SubResource("Resource_2q5a2"), SubResource("Resource_4fqlh"), SubResource("Resource_8i6y6"), SubResource("Resource_8o4o0"), SubResource("Resource_86fu7"), SubResource("Resource_5srsi"), SubResource("Resource_51amg"), SubResource("Resource_2fkwe"), SubResource("Resource_8x82v"), SubResource("Resource_6ps6g"), SubResource("Resource_2ihcf"), SubResource("Resource_joaby"), SubResource("Resource_8ce3x"), SubResource("Resource_amekt"), SubResource("Resource_md5ra"), SubResource("Resource_hvlk3"), SubResource("Resource_4wyfn"), SubResource("Resource_1dgjl"), SubResource("Resource_q1vvb"), SubResource("Resource_7y5kh"), SubResource("Resource_ran16"), SubResource("Resource_s15fl"), SubResource("Resource_hv8db"), SubResource("Resource_jdghr"), SubResource("Resource_gho5e"), SubResource("Resource_idcq3"), SubResource("Resource_5sr14"), SubResource("Resource_01kam"), SubResource("Resource_54iu4"), SubResource("Resource_pokhr"), SubResource("Resource_g320s"), SubResource("Resource_3ysdv"), SubResource("Resource_hu21s"), SubResource("Resource_8s6a4"), SubResource("Resource_sdp7m"), SubResource("Resource_vk7ja"), SubResource("Resource_jfvbk"), SubResource("Resource_xtnfp"), SubResource("Resource_5t31q"), SubResource("Resource_y3k72"), SubResource("Resource_gd6bf"), SubResource("Resource_4gfs7"), SubResource("Resource_irxhy"), SubResource("Resource_wapbt"), SubResource("Resource_kg6fa"), SubResource("Resource_dptkh"), SubResource("Resource_qkrnc"), SubResource("Resource_v63s7"), SubResource("Resource_ov1nv"), SubResource("Resource_a2oy3"), SubResource("Resource_ls6ry"), SubResource("Resource_bm88l"), SubResource("Resource_rahkm"), SubResource("Resource_hlrfn"), SubResource("Resource_abdr2"), SubResource("Resource_w0242"), SubResource("Resource_6ycci"), SubResource("Resource_si7xj"), SubResource("Resource_sjnrm"), SubResource("Resource_u0dem"), SubResource("Resource_ylmxs"), SubResource("Resource_yawvb"), SubResource("Resource_7gvul"), SubResource("Resource_s6knf"), SubResource("Resource_e12ut"), SubResource("Resource_2g8sf"), SubResource("Resource_q3bho"), SubResource("Resource_3a2px"), SubResource("Resource_kjvgx"), SubResource("Resource_ux7h8"), SubResource("Resource_jbc52"), SubResource("Resource_sbu4b"), SubResource("Resource_nwhgp"), SubResource("Resource_v4f6o"), SubResource("Resource_riwv0"), SubResource("Resource_c7b65"), SubResource("Resource_p7ke8"), SubResource("Resource_13wuk"), SubResource("Resource_chvrx"), SubResource("Resource_edqcs"), SubResource("Resource_umlww"), SubResource("Resource_n78gf"), SubResource("Resource_se0m3"), SubResource("Resource_gw42x"), SubResource("Resource_8lpd3"), SubResource("Resource_bbiat"), SubResource("Resource_urfra"), SubResource("Resource_5tn67"), SubResource("Resource_va3s2"), SubResource("Resource_8afwy"), SubResource("Resource_rxmlr"), SubResource("Resource_ld7xr"), SubResource("Resource_i3h53"), SubResource("Resource_afvws"), SubResource("Resource_vuyvy"), SubResource("Resource_qip5q"), SubResource("Resource_4y87y"), SubResource("Resource_kqddk"), SubResource("Resource_bv7d5"), SubResource("Resource_3s5jf"), SubResource("Resource_c4pdu"), SubResource("Resource_rbhcp"), SubResource("Resource_4jywu"), SubResource("Resource_d087x"), SubResource("Resource_7f2es"), SubResource("Resource_g4ygj"), SubResource("Resource_t0la4"), SubResource("Resource_x3coo"), SubResource("Resource_nlyav"), SubResource("Resource_jfdqx"), SubResource("Resource_r5vso"), SubResource("Resource_7i3w6"), SubResource("Resource_jnfg3"), SubResource("Resource_ivnry"), SubResource("Resource_hks3t"), SubResource("Resource_dxoml"), SubResource("Resource_5x0uq"), SubResource("Resource_vxb0p"), SubResource("Resource_v08hp"), SubResource("Resource_c33cs"), SubResource("Resource_h6vli"), SubResource("Resource_a6lim"), SubResource("Resource_8l24r"), SubResource("Resource_xxund"), SubResource("Resource_bayy2"), SubResource("Resource_o6vwj"), SubResource("Resource_c36l5"), SubResource("Resource_ei7na"), SubResource("Resource_w8kar"), SubResource("Resource_rxcg3"), SubResource("Resource_ekx55"), SubResource("Resource_cgf7g"), SubResource("Resource_6nmd3"), SubResource("Resource_v2emo"), SubResource("Resource_ogimi"), SubResource("Resource_8yvu7"), SubResource("Resource_lpuck"), SubResource("Resource_i5j8x"), SubResource("Resource_oyj66"), SubResource("Resource_hjaqr"), SubResource("Resource_ftaoh"), SubResource("Resource_j1fpc"), SubResource("Resource_vlw1h"), SubResource("Resource_qfh54"), SubResource("Resource_5bvg0"), SubResource("Resource_x75tn"), SubResource("Resource_06ore"), SubResource("Resource_4cmc7"), SubResource("Resource_1looh"), SubResource("Resource_bt7bs"), SubResource("Resource_obbbx"), SubResource("Resource_rdwb8"), SubResource("Resource_kj5i1"), SubResource("Resource_3datt"), SubResource("Resource_rdhol"), SubResource("Resource_7cniw"), SubResource("Resource_jghxc"), SubResource("Resource_jmyrm"), SubResource("Resource_eqri1"), SubResource("Resource_xs3ra"), SubResource("Resource_rspke"), SubResource("Resource_dcxuo"), SubResource("Resource_41ft3"), SubResource("Resource_efj1g"), SubResource("Resource_5pv4m"), SubResource("Resource_2s5ib"), SubResource("Resource_gi3m4"), SubResource("Resource_8j32i"), SubResource("Resource_btdsh"), SubResource("Resource_qg2op"), SubResource("Resource_8ia2h"), SubResource("Resource_r6j8p"), SubResource("Resource_nkkw3"), SubResource("Resource_a58ly"), SubResource("Resource_igrax"), SubResource("Resource_s6kg2"), SubResource("Resource_scobk"), SubResource("Resource_vd3gh"), SubResource("Resource_s00pu"), SubResource("Resource_uc68b"), SubResource("Resource_x2hwc"), SubResource("Resource_ct1sl"), SubResource("Resource_vyogt"), SubResource("Resource_f5ve8"), SubResource("Resource_ud7yg"), SubResource("Resource_51bbx"), SubResource("Resource_r80g6"), SubResource("Resource_nfkjh"), SubResource("Resource_mmrge"), SubResource("Resource_w3rjh"), SubResource("Resource_kwrwy"), SubResource("Resource_e6364"), SubResource("Resource_y0fab"), SubResource("Resource_5ne18"), SubResource("Resource_2bpe8"), SubResource("Resource_38bce"), SubResource("Resource_cdlxw"), SubResource("Resource_h0ftu"), SubResource("Resource_sig7q"), SubResource("Resource_7ltn1"), SubResource("Resource_3sxk7"), SubResource("Resource_akroa"), SubResource("Resource_mnpfu"), SubResource("Resource_gj6fd"), SubResource("Resource_le8nb"), SubResource("Resource_38xx1"), SubResource("Resource_omrbw"), SubResource("Resource_s3hke"), SubResource("Resource_a6lrb"), SubResource("Resource_05uss"), SubResource("Resource_txnrk"), SubResource("Resource_mpx3x"), SubResource("Resource_o4uag"), SubResource("Resource_x5a3a"), SubResource("Resource_f2ug6"), SubResource("Resource_i3d2e"), SubResource("Resource_7o3uy"), SubResource("Resource_b5flk"), SubResource("Resource_shyy7"), SubResource("Resource_4lboo"), SubResource("Resource_6hwne"), SubResource("Resource_ys5f0"), SubResource("Resource_a1ush"), SubResource("Resource_j76wo"), SubResource("Resource_st8p4"), SubResource("Resource_bvm2k"), SubResource("Resource_ncvfx"), SubResource("Resource_hkudb"), SubResource("Resource_8s7iy"), SubResource("Resource_wq3ob"), SubResource("Resource_2714k"), SubResource("Resource_jes3t"), SubResource("Resource_qi1o2"), SubResource("Resource_jevsg"), SubResource("Resource_m74c0"), SubResource("Resource_842ob"), SubResource("Resource_ro0nx"), SubResource("Resource_hdjcy"), SubResource("Resource_t471h"), SubResource("Resource_oots6"), SubResource("Resource_k5q21"), SubResource("Resource_3wa13"), SubResource("Resource_k3d6x"), SubResource("Resource_3dmau"), SubResource("Resource_v4wxj"), SubResource("Resource_40nfa"), SubResource("Resource_paiwn"), SubResource("Resource_hgsdg"), SubResource("Resource_s47x6"), SubResource("Resource_laaq3"), SubResource("Resource_vthjc"), SubResource("Resource_el7xg"), SubResource("Resource_laflq"), SubResource("Resource_ih42g"), SubResource("Resource_aeqmj"), SubResource("Resource_nc8ex"), SubResource("Resource_urk3o"), SubResource("Resource_tsnaa"), SubResource("Resource_ux4mn"), SubResource("Resource_xxk6d"), SubResource("Resource_e3yc8"), SubResource("Resource_u660q"), SubResource("Resource_7kfuy"), SubResource("Resource_2tggw"), SubResource("Resource_qtpel"), SubResource("Resource_jlmsr"), SubResource("Resource_c7k0a"), SubResource("Resource_gkclf"), SubResource("Resource_w0aoq"), SubResource("Resource_cxs1p"), SubResource("Resource_j3rgl"), SubResource("Resource_2seta"), SubResource("Resource_jwl54"), SubResource("Resource_vlco7"), SubResource("Resource_1s6fw"), SubResource("Resource_rv4yx"), SubResource("Resource_2v35q"), SubResource("Resource_71j70"), SubResource("Resource_d6hei"), SubResource("Resource_f6mvw"), SubResource("Resource_r7or5"), SubResource("Resource_rbwml"), SubResource("Resource_3o3b7"), SubResource("Resource_c7rm6"), SubResource("Resource_20eyw"), SubResource("Resource_7vqrp"), SubResource("Resource_tmoa1"), SubResource("Resource_mnupv"), SubResource("Resource_faxpw"), SubResource("Resource_hwojl"), SubResource("Resource_rnn7h"), SubResource("Resource_5xgrv"), SubResource("Resource_fc3gi"), SubResource("Resource_0qfyb"), SubResource("Resource_uhh38"), SubResource("Resource_d66lm"), SubResource("Resource_6mwmw"), SubResource("Resource_eyuf7"), SubResource("Resource_5xril"), SubResource("Resource_2l4wd"), SubResource("Resource_25n5i"), SubResource("Resource_jf5qn"), SubResource("Resource_cqu5b"), SubResource("Resource_6hktb"), SubResource("Resource_41pxe"), SubResource("Resource_amu4o"), SubResource("Resource_kpqgn"), SubResource("Resource_yknt1"), SubResource("Resource_kmgfa"), SubResource("Resource_ennvj"), SubResource("Resource_knmlq"), SubResource("Resource_3xx7i"), SubResource("Resource_hqm3p"), SubResource("Resource_cs1h0"), SubResource("Resource_0a2jt"), SubResource("Resource_kx7tg"), SubResource("Resource_gstbd"), SubResource("Resource_2urag"), SubResource("Resource_ac3ul"), SubResource("Resource_uck5e"), SubResource("Resource_ee1f3"), SubResource("Resource_rvj88"), SubResource("Resource_t47at"), SubResource("Resource_e6lrf"), SubResource("Resource_o2qs7"), SubResource("Resource_44r0f"), SubResource("Resource_u0y8p"), SubResource("Resource_iie76"), SubResource("Resource_v1qrg"), SubResource("Resource_eycj7"), SubResource("Resource_ksnwv"), SubResource("Resource_fb3fb"), SubResource("Resource_q78ua"), SubResource("Resource_5q4no"), SubResource("Resource_dl2cj"), SubResource("Resource_2q0u3"), SubResource("Resource_ecch8"), SubResource("Resource_02j8s"), SubResource("Resource_13blg"), SubResource("Resource_qwfui"), SubResource("Resource_tbpev"), SubResource("Resource_lx0aq"), SubResource("Resource_j35pj"), SubResource("Resource_m5eyo"), SubResource("Resource_h18tx"), SubResource("Resource_y38br"), SubResource("Resource_vgord"), SubResource("Resource_6cvsb"), SubResource("Resource_rewwq"), SubResource("Resource_cepec"), SubResource("Resource_mvqi8"), SubResource("Resource_b8a0e"), SubResource("Resource_lkko3"), SubResource("Resource_usm4c"), SubResource("Resource_03enn"), SubResource("Resource_cbjhb"), SubResource("Resource_6qpuh"), SubResource("Resource_7ljpg"), SubResource("Resource_64qjd"), SubResource("Resource_q1fwk"), SubResource("Resource_2k867"), SubResource("Resource_uj7gk"), SubResource("Resource_5bl18"), SubResource("Resource_8palt"), SubResource("Resource_alpvc"), SubResource("Resource_g2baw"), SubResource("Resource_lyr7x"), SubResource("Resource_j1m5p"), SubResource("Resource_1cg8l"), SubResource("Resource_seh37"), SubResource("Resource_k5oeq"), SubResource("Resource_xts6j"), SubResource("Resource_ssuwy"), SubResource("Resource_7w6fd"), SubResource("Resource_6bkc3"), SubResource("Resource_u56g7"), SubResource("Resource_rybln"), SubResource("Resource_b4bju"), SubResource("Resource_vhpl2"), SubResource("Resource_sdx6y"), SubResource("Resource_xcxoq"), SubResource("Resource_ovmu4"), SubResource("Resource_odsaq"), SubResource("Resource_mnpv1"), SubResource("Resource_pmvje"), SubResource("Resource_txgvb"), SubResource("Resource_qnmw8"), SubResource("Resource_hjmp4"), SubResource("Resource_2py6s"), SubResource("Resource_sucrj"), SubResource("Resource_c13tv"), SubResource("Resource_6yexx"), SubResource("Resource_on58r"), SubResource("Resource_0crds"), SubResource("Resource_3kyjg"), SubResource("Resource_ooqxv"), SubResource("Resource_vrp0k"), SubResource("Resource_axvk5"), SubResource("Resource_cnxm7"), SubResource("Resource_6dl0t"), SubResource("Resource_mqbvc"), SubResource("Resource_yeaum"), SubResource("Resource_ig1os"), SubResource("Resource_rnrj8"), SubResource("Resource_6w62l"), SubResource("Resource_egwqx"), SubResource("Resource_dfyri"), SubResource("Resource_4ayio"), SubResource("Resource_4bcdj"), SubResource("Resource_yctrq"), SubResource("Resource_nv227"), SubResource("Resource_07chf"), SubResource("Resource_q83ay"), SubResource("Resource_jx0rv"), SubResource("Resource_u5hss"), SubResource("Resource_cw4c3"), SubResource("Resource_34v14"), SubResource("Resource_b24pt"), SubResource("Resource_r0gk3"), SubResource("Resource_adc4n"), SubResource("Resource_pv8lq"), SubResource("Resource_ryba7"), SubResource("Resource_x6jcp"), SubResource("Resource_yyges"), SubResource("Resource_ogh3c"), SubResource("Resource_cw64u"), SubResource("Resource_vshe6"), SubResource("Resource_8gx2t"), SubResource("Resource_slhq6"), SubResource("Resource_fudap"), SubResource("Resource_iid5g"), SubResource("Resource_l8bhf"), SubResource("Resource_no06b"), SubResource("Resource_gun6l"), SubResource("Resource_pnd5b"), SubResource("Resource_h6rvd"), SubResource("Resource_7ysdj"), SubResource("Resource_y88mb"), SubResource("Resource_e058p"), SubResource("Resource_83ksx"), SubResource("Resource_rmmee"), SubResource("Resource_3jciw"), SubResource("Resource_ymqvg"), SubResource("Resource_45okr"), SubResource("Resource_vhs0e"), SubResource("Resource_6rxa8"), SubResource("Resource_kg5ed"), SubResource("Resource_qsnll"), SubResource("Resource_1f0io"), SubResource("Resource_ak60q"), SubResource("Resource_oahr7"), SubResource("Resource_3bsqq"), SubResource("Resource_5wuvv"), SubResource("Resource_fd63m"), SubResource("Resource_fd43u"), SubResource("Resource_iekyn"), SubResource("Resource_bo5d7"), SubResource("Resource_3erg5"), SubResource("Resource_kxo6g"), SubResource("Resource_qlaaa"), SubResource("Resource_s0aqq"), SubResource("Resource_8113i"), SubResource("Resource_oiy18"), SubResource("Resource_m1s1q"), SubResource("Resource_ji7o6"), SubResource("Resource_76kn4"), SubResource("Resource_1tyln"), SubResource("Resource_hbqrf"), SubResource("Resource_yyqb3"), SubResource("Resource_rq1gu"), SubResource("Resource_pysi7"), SubResource("Resource_6v82j"), SubResource("Resource_imree"), SubResource("Resource_he57y"), SubResource("Resource_0qntm"), SubResource("Resource_4ymbd"), SubResource("Resource_ufayh"), SubResource("Resource_g2fkg"), SubResource("Resource_r68t4"), SubResource("Resource_uat8t"), SubResource("Resource_sdy0c"), SubResource("Resource_0n1kg"), SubResource("Resource_gqkca"), SubResource("Resource_jcbgt"), SubResource("Resource_emamo"), SubResource("Resource_hvfw6"), SubResource("Resource_vugoq"), SubResource("Resource_fwwmb"), SubResource("Resource_fu2ul"), SubResource("Resource_qcgjy"), SubResource("Resource_v6inl"), SubResource("Resource_ffo55"), SubResource("Resource_yf0tc"), SubResource("Resource_gektt"), SubResource("Resource_fn6wb"), SubResource("Resource_d80j5"), SubResource("Resource_rcklg"), SubResource("Resource_jit6c"), SubResource("Resource_ui3ol"), SubResource("Resource_edgnk"), SubResource("Resource_j0j3b"), SubResource("Resource_csjsi"), SubResource("Resource_dti3i"), SubResource("Resource_3xy13"), SubResource("Resource_bka33"), SubResource("Resource_vqqlx"), SubResource("Resource_xocoa"), SubResource("Resource_kxffc"), SubResource("Resource_7v2er"), SubResource("Resource_rg06w"), SubResource("Resource_a3evx"), SubResource("Resource_je1t7"), SubResource("Resource_nrqqq"), SubResource("Resource_c4mha"), SubResource("Resource_0top6"), SubResource("Resource_vooya"), SubResource("Resource_h61en"), SubResource("Resource_wvqc5"), SubResource("Resource_5gyc4"), SubResource("Resource_4ow0b"), SubResource("Resource_3o7hn"), SubResource("Resource_734h1"), SubResource("Resource_q63g4"), SubResource("Resource_ppgrw"), SubResource("Resource_r0srf"), SubResource("Resource_wrolo"), SubResource("Resource_tb7xm"), SubResource("Resource_8gdf1"), SubResource("Resource_3magv"), SubResource("Resource_m0oki"), SubResource("Resource_vat8a"), SubResource("Resource_2hk0w"), SubResource("Resource_3j7nn"), SubResource("Resource_h3m8b"), SubResource("Resource_4er1c"), SubResource("Resource_k6nev"), SubResource("Resource_60i71"), SubResource("Resource_m2ou3"), SubResource("Resource_dpxu5"), SubResource("Resource_uqbe8"), SubResource("Resource_3xobs"), SubResource("Resource_3btb5"), SubResource("Resource_76ag0"), SubResource("Resource_s52fu"), SubResource("Resource_ask1e"), SubResource("Resource_w0ku8"), SubResource("Resource_hgl2h"), SubResource("Resource_ljrjb"), SubResource("Resource_33m8i"), SubResource("Resource_t6gbh"), SubResource("Resource_p022v"), SubResource("Resource_rw2mb"), SubResource("Resource_od8ks"), SubResource("Resource_c3eo7"), SubResource("Resource_sedmx"), SubResource("Resource_qqp76"), SubResource("Resource_n6w0y"), SubResource("Resource_cr7a4"), SubResource("Resource_qg7df"), SubResource("Resource_fbx3p"), SubResource("Resource_x0wwv"), SubResource("Resource_tbt7t"), SubResource("Resource_tj5i6"), SubResource("Resource_wbmkn"), SubResource("Resource_l7eb2"), SubResource("Resource_ivvpr"), SubResource("Resource_fjm1d"), SubResource("Resource_dutc5"), SubResource("Resource_i76wc"), SubResource("Resource_c2tnh"), SubResource("Resource_k6x4o"), SubResource("Resource_huhvv"), SubResource("Resource_7tylx"), SubResource("Resource_bk2ig"), SubResource("Resource_ag4m4"), SubResource("Resource_cu271"), SubResource("Resource_omy85"), SubResource("Resource_8p7ld"), SubResource("Resource_e0bwx"), SubResource("Resource_qr65d"), SubResource("Resource_rxe8q"), SubResource("Resource_rpf6m"), SubResource("Resource_1w34h"), SubResource("Resource_dhrug"), SubResource("Resource_4qtf8"), SubResource("Resource_qfyyx"), SubResource("Resource_qqs8t"), SubResource("Resource_tsix8"), SubResource("Resource_u5p0m"), SubResource("Resource_otxvl"), SubResource("Resource_qugpp"), SubResource("Resource_xm8id"), SubResource("Resource_o6tku"), SubResource("Resource_tcg57"), SubResource("Resource_5dlo2"), SubResource("Resource_7ejds"), SubResource("Resource_227gf"), SubResource("Resource_srmsr"), SubResource("Resource_eg14j"), SubResource("Resource_wwxrc"), SubResource("Resource_giqf2"), SubResource("Resource_d30u2"), SubResource("Resource_nkgqp"), SubResource("Resource_otxb1"), SubResource("Resource_tq1vx"), SubResource("Resource_4ko05"), SubResource("Resource_hdhsx"), SubResource("Resource_h7h6k"), SubResource("Resource_vwk6v"), SubResource("Resource_yfy4m"), SubResource("Resource_c0h6b"), SubResource("Resource_cg3kt"), SubResource("Resource_d4fqg"), SubResource("Resource_8kccj"), SubResource("Resource_n8ljb"), SubResource("Resource_ymcsk"), SubResource("Resource_p2ftj"), SubResource("Resource_eii1v"), SubResource("Resource_6m26e"), SubResource("Resource_4rfja"), SubResource("Resource_rqu1b"), SubResource("Resource_elc6s"), SubResource("Resource_rkg7g"), SubResource("Resource_psujd"), SubResource("Resource_wsa32"), SubResource("Resource_x34u1"), SubResource("Resource_qq2kh"), SubResource("Resource_mru3p"), SubResource("Resource_b0u47"), SubResource("Resource_l12n2"), SubResource("Resource_wt0hj"), SubResource("Resource_age6u"), SubResource("Resource_68lq2"), SubResource("Resource_m26nq"), SubResource("Resource_37t4v"), SubResource("Resource_5e2gh"), SubResource("Resource_hwilp"), SubResource("Resource_b0quj"), SubResource("Resource_a1a6n"), SubResource("Resource_4vqef"), SubResource("Resource_ejy3p"), SubResource("Resource_0nfkc"), SubResource("Resource_mysc7"), SubResource("Resource_pguq8"), SubResource("Resource_5q2nm"), SubResource("Resource_ohd6j"), SubResource("Resource_l64il"), SubResource("Resource_rannk"), SubResource("Resource_el8yb"), SubResource("Resource_covsa"), SubResource("Resource_kmwaa"), SubResource("Resource_1u876"), SubResource("Resource_glp08"), SubResource("Resource_qhu66"), SubResource("Resource_7q0ue"), SubResource("Resource_vx3t6"), SubResource("Resource_c4a0k"), SubResource("Resource_bm7t8"), SubResource("Resource_8q5yk"), SubResource("Resource_35bx4"), SubResource("Resource_il2tr"), SubResource("Resource_4rc7a"), SubResource("Resource_tqdjn"), SubResource("Resource_o540d"), SubResource("Resource_kljob"), SubResource("Resource_5thcc"), SubResource("Resource_a5fps"), SubResource("Resource_adbcl"), SubResource("Resource_hmtmq"), SubResource("Resource_givm1"), SubResource("Resource_bls3j"), SubResource("Resource_dfjiq"), SubResource("Resource_nos6g"), SubResource("Resource_fupxf"), SubResource("Resource_i01kw"), SubResource("Resource_l1eye"), SubResource("Resource_at7pb"), SubResource("Resource_ka2lv"), SubResource("Resource_px3x6"), SubResource("Resource_2ood6"), SubResource("Resource_qgcfo"), SubResource("Resource_0fh56"), SubResource("Resource_8tb87"), SubResource("Resource_xm2j6"), SubResource("Resource_37pqs"), SubResource("Resource_sknar"), SubResource("Resource_c8hfm"), SubResource("Resource_0txcn"), SubResource("Resource_4qn2a"), SubResource("Resource_uvcy6"), SubResource("Resource_i7ktk"), SubResource("Resource_dgudr"), SubResource("Resource_lj6fv"), SubResource("Resource_3xl0f"), SubResource("Resource_vs8w5"), SubResource("Resource_rhsxt"), SubResource("Resource_nes2y"), SubResource("Resource_6s8gg"), SubResource("Resource_xi2ux"), SubResource("Resource_ynjgr"), SubResource("Resource_6fvqv"), SubResource("Resource_e53bh"), SubResource("Resource_1enhx"), SubResource("Resource_yi2a7"), SubResource("Resource_ipye2"), SubResource("Resource_sabqr"), SubResource("Resource_yfq24"), SubResource("Resource_ywb7x"), SubResource("Resource_5m7ah"), SubResource("Resource_ky7sh"), SubResource("Resource_kfnac"), SubResource("Resource_i74mc"), SubResource("Resource_q7xvy"), SubResource("Resource_o7a8l"), SubResource("Resource_6lahc"), SubResource("Resource_fk0le"), SubResource("Resource_jatyp"), SubResource("Resource_4p014"), SubResource("Resource_ktbjj"), SubResource("Resource_iwgdp"), SubResource("Resource_q7mjb"), SubResource("Resource_qeh0x"), SubResource("Resource_cfdiv"), SubResource("Resource_dv7ed"), SubResource("Resource_1bmpb"), SubResource("Resource_85au4"), SubResource("Resource_vkfsy"), SubResource("Resource_ns60d"), SubResource("Resource_csuit"), SubResource("Resource_37osi"), SubResource("Resource_ywbgo"), SubResource("Resource_by7b8"), SubResource("Resource_auu4h"), SubResource("Resource_oybf8"), SubResource("Resource_ce4ku"), SubResource("Resource_nhd3p"), SubResource("Resource_7brjc"), SubResource("Resource_p88t4"), SubResource("Resource_h4ctw"), SubResource("Resource_acdhm"), SubResource("Resource_myijv"), SubResource("Resource_bynar"), SubResource("Resource_banub"), SubResource("Resource_y23uk"), SubResource("Resource_ucq18"), SubResource("Resource_qiudj"), SubResource("Resource_w6gy3"), SubResource("Resource_my8ee"), SubResource("Resource_yx3ia"), SubResource("Resource_2ck71"), SubResource("Resource_qyr6l"), SubResource("Resource_a62wd"), SubResource("Resource_mqy17"), SubResource("Resource_lesqv"), SubResource("Resource_842eq"), SubResource("Resource_5bxmj"), SubResource("Resource_ojmxl"), SubResource("Resource_y5t84"), SubResource("Resource_fgkys"), SubResource("Resource_j35d1"), SubResource("Resource_wkh38"), SubResource("Resource_1imhg"), SubResource("Resource_6xaim"), SubResource("Resource_sqssw"), SubResource("Resource_oovlr"), SubResource("Resource_siarc"), SubResource("Resource_86pmc"), SubResource("Resource_tgaam"), SubResource("Resource_0j7j5"), SubResource("Resource_mxr4h"), SubResource("Resource_rhk0f"), SubResource("Resource_nw5k3"), SubResource("Resource_gby5m"), SubResource("Resource_aia24"), SubResource("Resource_qufhy"), SubResource("Resource_2dvai"), SubResource("Resource_5iy6j"), SubResource("Resource_eul1e"), SubResource("Resource_tsu4k"), SubResource("Resource_xg4c7"), SubResource("Resource_2wxse"), SubResource("Resource_4tjuy"), SubResource("Resource_3l42a"), SubResource("Resource_1gk4b"), SubResource("Resource_2eu80"), SubResource("Resource_1oh2d"), SubResource("Resource_41w8o"), SubResource("Resource_bomap"), SubResource("Resource_a7k6c"), SubResource("Resource_63tgw"), SubResource("Resource_it4f3"), SubResource("Resource_2y1jj"), SubResource("Resource_k12ae"), SubResource("Resource_xluub"), SubResource("Resource_nysxk"), SubResource("Resource_y58m8"), SubResource("Resource_lhqrv"), SubResource("Resource_t7trt"), SubResource("Resource_bv1ve"), SubResource("Resource_y7o1b"), SubResource("Resource_xjcsq"), SubResource("Resource_ggc3f"), SubResource("Resource_ucnlk"), SubResource("Resource_hypni"), SubResource("Resource_hlemb"), SubResource("Resource_knyt6"), SubResource("Resource_oe2ro"), SubResource("Resource_5868h"), SubResource("Resource_w53t8"), SubResource("Resource_vhhco"), SubResource("Resource_7lrsy"), SubResource("Resource_7jie2"), SubResource("Resource_4ph55"), SubResource("Resource_bxjop"), SubResource("Resource_iral0"), SubResource("Resource_fljaf"), SubResource("Resource_bw36k"), SubResource("Resource_1qn0b"), SubResource("Resource_5ss58"), SubResource("Resource_j3ygc"), SubResource("Resource_kpmwn"), SubResource("Resource_elbpo"), SubResource("Resource_7ddsw"), SubResource("Resource_ytgeo"), SubResource("Resource_8js23"), SubResource("Resource_l0s4g"), SubResource("Resource_8pskn"), SubResource("Resource_12kxt"), SubResource("Resource_r5dft"), SubResource("Resource_o41bb"), SubResource("Resource_88fy7"), SubResource("Resource_bqipe"), SubResource("Resource_mrekc"), SubResource("Resource_0jt7k"), SubResource("Resource_rwn03"), SubResource("Resource_h1cc5"), SubResource("Resource_2tbmw"), SubResource("Resource_oulf0"), SubResource("Resource_gxeqf"), SubResource("Resource_wf8u3"), SubResource("Resource_rubcu"), SubResource("Resource_ucn3j"), SubResource("Resource_8r7rq"), SubResource("Resource_eom1y"), SubResource("Resource_qjnfl"), SubResource("Resource_g2uh3"), SubResource("Resource_wlihf"), SubResource("Resource_d7h77"), SubResource("Resource_s56jb"), SubResource("Resource_b3ble"), SubResource("Resource_pcn47"), SubResource("Resource_s417n"), SubResource("Resource_k1dr1"), SubResource("Resource_rsa56"), SubResource("Resource_ws5qr"), SubResource("Resource_t8jd1"), SubResource("Resource_kmk2e"), SubResource("Resource_4xmo0"), SubResource("Resource_1hkpv"), SubResource("Resource_boklb"), SubResource("Resource_l00ux"), SubResource("Resource_cpj27"), SubResource("Resource_bfcrs"), SubResource("Resource_mlwcs"), SubResource("Resource_n0fy1"), SubResource("Resource_ntsc6"), SubResource("Resource_cgqti"), SubResource("Resource_xvryd"), SubResource("Resource_gbapt"), SubResource("Resource_3jgfb"), SubResource("Resource_xicwl"), SubResource("Resource_4x76u"), SubResource("Resource_fx6vl"), SubResource("Resource_xtj7n"), SubResource("Resource_og76b"), SubResource("Resource_7lmcf"), SubResource("Resource_82nmm"), SubResource("Resource_faw24"), SubResource("Resource_uxmrq"), SubResource("Resource_7mxxw"), SubResource("Resource_sr2l3"), SubResource("Resource_752rl"), SubResource("Resource_3c6mm"), SubResource("Resource_jl4fg"), SubResource("Resource_e1uym"), SubResource("Resource_q7swv"), SubResource("Resource_4n8qc"), SubResource("Resource_j66sq"), SubResource("Resource_1gmpy"), SubResource("Resource_qdnrr"), SubResource("Resource_kckp5"), SubResource("Resource_p5qkm"), SubResource("Resource_npvux"), SubResource("Resource_h2a6f"), SubResource("Resource_8p1uy")])
 
 [resource]
 script = ExtResource("3_bc72r")
@@ -2836,4 +6453,4 @@ swaps = {
 }
 greeting = "Ciao"
 notes = "Milanese di ritorno. Veloce, 'cioè', 'tipo', 'praticamente', parole del lavoro in inglese, ironica sul paese, domande a raffica. Tu a tutti."
-book = SubResource("Resource_hjmp4")
+book = SubResource("Resource_cfexv")

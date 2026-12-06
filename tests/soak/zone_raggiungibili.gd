@@ -31,7 +31,7 @@ const STALL_FRAMES := 60
 const GIVE_UP_FRAMES := 330
 const REACH := 0.45
 ## Postazioni su un posto a sedere: l'NPC ci sta seduto, il punto è sopra la panca.
-const SEATED_KINDS := [&"carte", &"scrivere", &"leggere"]
+const SEATED_KINDS := [&"carte", &"scrivere", &"leggere", &"letto"]
 
 var only := ""
 var trace := false

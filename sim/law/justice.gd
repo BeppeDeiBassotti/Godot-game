@@ -30,7 +30,7 @@ const WEIGHT_FINED := -4.0
 const WEIGHT_ESCAPED := -15.0
 ## Ore di cella per ogni fatto contro una persona (o per l'evasione).
 const ARREST_HOURS := {
-	&"threatened": 3.0, &"hit": 6.0, &"knocked_out": 10.0,
+	&"threatened": 3.0, &"blackmailed": 12.0, &"hit": 6.0, &"knocked_out": 10.0,
 	&"nearly_killed": 24.0, &"killed": 72.0, &"escaped_cell": 6.0,
 	# i segreti che sono reati (scheda 18): fabbricare droga, sostituzione di persona,
 	# spaccio, e chi ha investito uno ed è scappato
@@ -51,7 +51,7 @@ const VERB_FINES := {
 	&"embezzled": 100, &"fakes_profession": 200,
 }
 ## Cose che il paese giudica ma la legge no: l'appuntato alza le spalle.
-const NOT_A_CRIME: Array[StringName] = [&"fathered", &"hides_kin", &"gambles", &"cheats_on", &"harmed"]
+const NOT_A_CRIME: Array[StringName] = [&"fathered", &"hides_kin", &"gambles", &"cheats_on", &"harmed", &"betrayed_secret"]
 ## Quanto vale un'ora di cella per chi non paga la multa.
 const FINE_PER_HOUR := 10
 ## Cauzione: euro per ogni ora che resta.

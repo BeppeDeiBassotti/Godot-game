@@ -188,6 +188,13 @@ static func voice() -> VoiceProfile:
 		"chiede_in_mano": ["E {oggetto}? Per cosa ce l'hai, eh?"],
 		"chiede_giornate": ["E tu, tutto il giorno, cosa fai? Le capre almeno mangiano."],
 		"curioso_ok": ["Mh. Va bene.", "Eh."],
+		"chiede_formaggio": ["Ma a te piace il formaggio? Quello delle mie capre, che si sente da lontano.", "Senti un po'. Il formaggio, ti piace? Ma quello vero, eh."],
+		"chiede_erba": ["E... quella roba lì che si fuma. A te piace? Così, per chiedere.", "Tu la fumi, quella roba lì? Quella verde. Dico così."],
+		"gusto_formaggio_uguale": ["Ecco! Bianchina sarebbe contenta. Io pure."],
+		"gusto_formaggio_diverso": ["Non ti piace il formaggio? E cosa sei venuto a fare in montagna, a guardare i sassi?"],
+		"gusto_erba_uguale": ["Eh. Allora ci capiamo. Ma acqua in bocca, eh."],
+		"gusto_erba_diverso": ["Ah. Va be'. Non ti ho chiesto niente. Davvero, niente."],
+		"chiede_bestie": ["Le bestie ti piacciono? Le capre, dico. Le capre sono meglio della gente."],
 		"chiedi_nome": ["E tu chi sei? Mh."],
 		"chiedi_nome_sentito": ["Sei quel {sentito}? Me l'hanno detto all'osteria."],
 		"nome_ricevuto": ["{tuo_nome}. Mh. Va bene."],
@@ -271,6 +278,11 @@ static func voice() -> VoiceProfile:
 		"attivita_canna": ["Mh. Erbe. Di montagna. Fanno bene alle ossa e male alla memoria.", "Tabacco. Più o meno."],
 		"attivita_piante": ["Piante mie. Mh. Crescono bene, quassù. Non chiedere altro.", "Erbe per la pipa. Le annaffio io, le fuma Tóni."],
 		"dorme": ["Zzz... Bianchina... torna qui... zzz."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_saldo": ["Tieni. {soldi}. Mh.", "{soldi}. Pari."],
+		"debito_scusa": ["Mh. Quando vendo le tome.", "Lo so."],
+		"prestito_si": ["Mh. Tieni. {soldi}."],
+		"prestito_no": ["No. Mh."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"toni", GUSTI)

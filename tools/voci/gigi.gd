@@ -96,6 +96,8 @@ static func voice() -> VoiceProfile:
 		"passa_saluto": ["Ohé!", "Salve salve!"],
 		"passa_notte": ["Notte, campione!"],
 		"presentazione": ["Gigi, per servirti. Il marito della Rosa. L'altra metà dell'osteria. La metà piccola."],
+		"chiede_carte": ["Giochi a carte? Briscola, scopa? Che il giovedì ci manca sempre il quarto."],
+		"gusto_carte_uguale": ["Allora giovedì sera sei dei nostri. Ma non barare, che Ernesto se ne accorge."],
 		"chiedi_nome": ["E tu come ti chiami, campione? Così ti segno sul quaderno. Scherzo. Forse."],
 		"chiedi_nome_sentito": ["Aspetta aspetta: tu sei quel {sentito}? Al banco ti nominano spesso."],
 		"nome_ricevuto": ["{tuo_nome}! Piacere. Uno con un nome così, ai miei tempi, faceva il cantante."],
@@ -190,6 +192,12 @@ static func voice() -> VoiceProfile:
 		"parolaccia_offeso": ["Ohé! In osteria si beve, non si bestemmia."],
 		"parolaccia_ride": ["Eh eh! Ai miei tempi si diceva peggio."],
 		"passa_amico_nome": ["Ohé, {tuo_nome}! Passa dall'osteria."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_saldo": ["Ohé, tieni: {soldi}. E alla prossima mano te li riprendo, eh eh.", "Ecco i {soldi}. Non dirlo alla Rosa."],
+		"debito_rata": ["Ohé, intanto {soldi}. Il resto quando la Rosa non guarda."],
+		"debito_scusa": ["Eh eh, lo so, lo so. Fammi vincere una mano e te li do.", "Ohé, con calma. Arrivano."],
+		"prestito_chiedi": ["Ohé, {chi}. Mi presti {soldi}? Che la Rosa non lo sappia."],
+		"debito_grazie": ["Ohé, bravo. Segno sul quaderno della Rosa."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"gigi", GUSTI)

@@ -157,6 +157,7 @@ func _ready() -> void:
 		if path.ends_with(".tres"):
 			locks.register(load(path) as LockDefinition)
 	ordinance_watch.post_all()
+	GameClock.hour_changed.connect(_on_hour_secrets)
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
 		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))
@@ -530,6 +531,7 @@ func make_context() -> WorldContext:
 	ctx.animals = animals
 	ctx.player_place = player_place
 	ctx.player = agents.get(AgentState.PLAYER_ID)
+	ctx.secrets = secrets
 	ctx.ages = ages()
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
@@ -953,6 +955,24 @@ func _check_covert_seen(mind: NpcMind) -> void:
 		if m != null:
 			m.place = place
 			RumorBus.report(m, [id] as Array[StringName])
+
+
+## A ogni ora: i segreti che sono usciti (SecretAftermath). Il padrone che scopre la
+## promessa rotta, e le conseguenze di quelli che ormai sanno tutti.
+func _on_hour_secrets(day: int, _hour: int) -> void:
+	var now: float = GameClock.time.total_hours
+	for s in SecretCatalog.shared().all():
+		if s.draft or not s.has_fact() or deaths.is_dead(s.owner_id):
+			continue
+		var exposure := secret_exposure(s)
+		var broken := SecretAftermath.betrayal(secrets, s, minds.get(s.owner_id), exposure, now)
+		if broken != null:
+			RumorBus.report(broken, [s.owner_id] as Array[StringName])
+		if SecretAftermath.check(secrets, s, minds, exposure, now, day).has(SecretAftermath.SCENE):
+			# il paese ha di che parlare: il regista sta fermo per un po'
+			Director.logic.notable(now, -maxf(s.stake, 30.0))
+		var fretting := SecretAftermath.fret(secrets, s, minds, exposure, player_knowledge.has_clue(Clue.confessed_id(s.id)), day)
+		SecretAftermath.hide_evidence(secrets, s, player_knowledge, fretting)
 
 
 ## Somma dell'esposizione di tutti i segreti.

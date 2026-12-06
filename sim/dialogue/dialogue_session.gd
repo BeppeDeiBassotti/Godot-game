@@ -13,7 +13,7 @@ extends RefCounted
 ## sospette) non vengono scritti nella memoria da qui: la UI li manda a
 ## RumorBus.report() (R6).
 
-enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY, SHOW, PRESS, INTERESTS, GIFT }
+enum View { ROOT, CHAT, FOLLOWUP, PEOPLE, TELL, INVENT_PEOPLE, INVENT_WHAT, ASK, PERSON_ASK, PLACES, VERIFY, SHOW, PRESS, INTERESTS, GIFT, SECRETS, SECRET_LEVERS }
 
 ## Quanti ricordi più interessanti l'NPC considera quando racconta le voci.
 const RUMOR_CANDIDATES := 5
@@ -114,6 +114,12 @@ var here: StringName = &""
 var last_claim: Claim
 ## Cosa ha già provato a parole in questa conversazione (PressTalk: calmare, accusare).
 var pressed: Array[StringName] = []
+## I patti sui segreti (WorldContext.secrets; uno vuoto nei test che non ne hanno) e il
+## segreto scelto in "Quello che so…" (SecretTalk).
+var secret_book := SecretBook.new()
+var secret_pick: Secret
+## L'offerta in sospeso di chi vuole comprarsi il silenzio (SecretTalk.opening).
+var secret_offer: Secret
 ## Commercio (TradeTalk): la trattativa aperta e dove sta la cosa che vende, cosa si
 ## sta guardando (Deal.Side, -1 = niente), se si sceglie cosa dare in cambio, se ha
 ## lasciato perdere, e i suoi mobili qui (li mette la finestra del dialogo).
@@ -167,6 +173,10 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	if ctx.player != null:
 		s.player_inventory = ctx.player.inventory
 		s.player_agent = ctx.player
+	if ctx.secrets != null:
+		s.secret_book = ctx.secrets
+	# quello che sa per certo di un segreto lo può raccontare ("Ho sentito una cosa…")
+	SecretTalk.make_tellable(s.knowledge, SecretRules.carried_ids(ctx.player), ctx.total_hours())
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
 	# i nomi del giocatore sentiti in giro tornano? (PlayerNames)
 	PlayerNames.notice(p_mind, ctx.total_hours())
@@ -218,6 +228,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 			# ha appena commentato com'è conciato: per questa volta basta, niente inviti né meteo
 			var free := s.name_question == &"" and high == ""
 			var in_mind := IntentTalk.opening(s, ctx, rng) if free else ""
+			if in_mind == "" and free:
+				# sa che il giocatore sa: prova a comprarsi il silenzio (SecretTalk)
+				in_mind = SecretTalk.opening(s, ctx, rng)
 			if in_mind == "" and free:
 				# una versione della sua vita che non torna: gliene chiede conto (CuriousTalk)
 				in_mind = CuriousTalk.opening(s, ctx, rng)
@@ -282,6 +295,7 @@ func options() -> Array[DialogueOption]:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
 			out.append_array(IntentTalk.root_options(self))
+			out.append_array(SecretTalk.offer_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))
@@ -298,6 +312,7 @@ func options() -> Array[DialogueOption]:
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_ASK, "Chiedi di…"))
 			if not ShowItem.showable(self).is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_SHOW, "Mostra…"))
+			out.append_array(SecretTalk.root_options(self))
 			out.append_array(GiftTalk.root_options(self))
 			# "Offri…" in basso, accanto al commercio: appena comprata una cosa non è
 			# la prima che viene in mente di dargli indietro
@@ -328,6 +343,12 @@ func options() -> Array[DialogueOption]:
 			out.append(_back())
 		View.PRESS:
 			out.append_array(PressTalk.options(self))
+			out.append(_back())
+		View.SECRETS:
+			out.append_array(SecretTalk.pick_options(self))
+			out.append(_back())
+		View.SECRET_LEVERS:
+			out.append_array(SecretTalk.lever_options(self))
 			out.append(_back())
 		View.INTERESTS:
 			out.append_array(InterestTalk.options(self))
@@ -602,6 +623,14 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 		DialogueOption.Kind.PRESS:
 			npc_line = PressTalk.use(self, o.act, ctx, rng)
 			view = View.ROOT
+		DialogueOption.Kind.OPEN_SECRET:
+			view = View.SECRETS
+		DialogueOption.Kind.PICK_SECRET:
+			secret_pick = o.secret
+			view = View.SECRET_LEVERS
+		DialogueOption.Kind.SECRET_LEVER:
+			npc_line = SecretTalk.use(self, o, ctx, rng)
+			view = View.ROOT
 		DialogueOption.Kind.OPEN_SHOW:
 			view = View.SHOW
 		DialogueOption.Kind.SHOW:
@@ -846,6 +875,8 @@ func invent(person: StringName, tpl: RumorTemplate) -> Memory:
 ## con quello che sa, decide se crederci e reagisce. Restituisce la risposta.
 func hear_rumor(m: Memory, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	_told.append(m.key())
+	# aveva promesso di tacere? (SecretTalk: i patti rotti)
+	SecretTalk.told_around(secret_book, knowledge.secrets_catalog(), m, ctx.total_hours())
 	var name := MemoryText.name_of(m.subject, names)
 	var rel := mind.relationship_with(AgentState.PLAYER_ID)
 	var heard := m.retold(AgentState.PLAYER_ID, 0.0, rng)

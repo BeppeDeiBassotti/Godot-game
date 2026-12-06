@@ -195,6 +195,10 @@ static func voice() -> VoiceProfile:
 		"parolaccia_offeso": ["Oh, capo. Piano con le parole. Dormo per terra ma ho le orecchie."],
 		"parolaccia_ride": ["Eh eh eh! Capo! Questa me la segno!"],
 		"presentazione": ["Io sono Bill, capo. Bill e basta. Abito là, sotto la lamiera. E tu? Ce l'hai un nome? E un euro?"],
+		"chiede_erba": ["Ehi capo. Quella roba lì che si fuma... ti piace? Ah ah. Chiedo per un amico."],
+		"chiede_grappa": ["Capo, tu la grappa la bevi? Ah ah. Che se la bevi, me ne offri un goccio."],
+		"gusto_erba_uguale": ["Ah ah! Lo sapevo, capo. Lo sapevo. Siamo fratelli."],
+		"gusto_grappa_uguale": ["Capo! Allora stasera offri tu. Ah ah."],
 		"chiedi_nome": ["E tu chi sei, capo? Un nome ce l'hai?"],
 		"chiedi_nome_sentito": ["Aspetta, capo. Tu sei quello che chiamano {sentito}? Alla fermata si sa tutto."],
 		"nome_ricevuto": ["{tuo_nome}. Bello. Io ti chiamo capo lo stesso, eh."],
@@ -252,6 +256,12 @@ static func voice() -> VoiceProfile:
 		"morto_saputo": ["Cosa? {morto}? Capo... no. No no no."],
 		"evento_lite": ["{chi}! Capo! Adesso te lo dico davanti a tutti!"],
 		"evento_giro": ["Stasera offro io! Cioè... qualcuno ha un euro da prestarmi?"],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_mai": ["Domani, capo. Domani sicuro. Eh eh.", "Capo, sono buono per pagare, lo sai. Aspetto quello della corriera.", "Li ho, capo, li ho. Solo non qui. Eh eh."],
+		"debito_scusa": ["Domani, capo. Domani sicuro. Eh eh."],
+		"prestito_chiedi": ["Capo, {chi}, capo. Mi allunghi {soldi}? Te li ridò. Giuro. Eh eh.", "{chi}! Capo! {soldi}, solo fino a domani. Domani sicuro."],
+		"debito_sollecito": ["Capo, {chi}. Quei {soldi}. Anche io ho le mie spese, eh eh."],
+		"prestito_no": ["Capo, se li avessi non starei sotto una tettoia. Eh eh."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"bill", GUSTI)

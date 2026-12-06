@@ -21,12 +21,17 @@ func _ready() -> void:
 
 ## Si vede passando? Quelle chiuse in un mobile no.
 func in_sight_of(point: Vector3) -> bool:
-	return inside == &"" and global_position.distance_to(point) <= radius
+	return inside == &"" and not gone() and global_position.distance_to(point) <= radius
+
+
+## Il padrone l'ha fatta sparire (SecretAftermath.hide_evidence): non c'è più niente da vedere.
+func gone() -> bool:
+	return SecretAftermath.is_gone(WorldState.secrets, thing)
 
 
 ## Il giocatore ha aperto un mobile: quello che c'era chiuso dentro adesso l'ha visto.
 static func found_in(tree: SceneTree, container_id: StringName) -> void:
 	for node in tree.get_nodes_in_group(&"indizi"):
 		var spot := node as ClueSpot
-		if spot != null and spot.inside == container_id:
+		if spot != null and spot.inside == container_id and not spot.gone():
 			WorldState.player_knowledge.see(spot.thing, GameClock.time.total_hours)

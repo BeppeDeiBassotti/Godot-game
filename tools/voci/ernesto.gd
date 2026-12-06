@@ -344,6 +344,10 @@ static func voice() -> VoiceProfile:
 		"curioso_rifiuto_riservato": ["Giusto. I fatti propri uno se li tiene, neh."],
 		"curioso_rifiuto": ["Va bene. Non insisto."],
 		"curioso_sentito_no": ["Strano. A me avevano detto {sentito}, neh."],
+		"chiede_bosco": ["<<Le|Ti>> piace il bosco, neh? Quello vero, non quello delle cartoline."],
+		"gusto_bosco_uguale": ["Bene. Il bosco è l'unica chiesa che non chiude mai, neh."],
+		"gusto_bosco_diverso": ["Mah. Il bosco non chiede di piacere. C'è e basta."],
+		"riflessione_paura": ["La notte, quassù, la montagna parla. Chi ascolta, poi non dorme, neh."],
 		"chiedi_nome": ["E <<lei|tu>>? Come <<la|ti>> chiamano, giù in pianura?", "E <<lei|tu>>, chi <<è|sei>>? Un nome ce l'<<avrà|avrai>>, neh."],
 		"chiedi_nome_sentito": ["E <<lei|tu>> <<sarebbe|saresti>> quel {sentito}, neh? In paese se ne parla."],
 		"chiedi_nome_dopo": ["Ah, ecco. Pensavo <<fosse|fossi>> muto. Allora, come <<si chiama|ti chiami>>?"],
@@ -367,6 +371,14 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["Cerea, {tuo_nome}.", "{tuo_nome}. Neh."],
 		"passa_amico_nome": ["Oh, {tuo_nome}! Una sera <<venga|vieni>> che <<le|ti>> offro un bicchiere."],
 		"tra_nome_diverso": ["{sentito}? Boja. A me ha detto {nome}, neh.", "Ma va' là. A me ha detto che si chiama {nome}."],
+		# debiti e prestiti (DebtRules.LINES)
+		"debito_saldo": ["Tieni. {soldi}. Non mi piace avere conti in giro, neh.", "Ecco i {soldi}. Siamo pari."],
+		"debito_rata": ["{soldi}, per adesso. Il resto a fine settimana."],
+		"debito_scusa": ["Boja, lo so. Appena vendo la legna.", "Lo so. Non me lo dire due volte."],
+		"debito_sollecito": ["{chi}. Quei {soldi}. Non sono mica una banca, neh."],
+		"debito_sollecito_tu": ["Quei {soldi}. Non me li sono dimenticati, neh."],
+		"prestito_no": ["No. I soldi prestati rovinano le amicizie.", "Boja, no. Ho una famiglia."],
+		"prestito_si": ["Tieni. {soldi}. E li rivoglio, neh."],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"ernesto", GUSTI)

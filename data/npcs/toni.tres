@@ -797,6 +797,6 @@ shirt_color = Color(0.38, 0.3, 0.22, 1)
 pants_color = Color(0.26, 0.23, 0.19, 1)
 hair_color = Color(0.88, 0.88, 0.85, 1)
 headwear = &"cappello"
-outfit = Array[StringName]([&"gilet", &"sciarpa"])
+outfit = Array[StringName]([&"gilet", &"sciarpa", &"nasone"])
 accent_color = Color(0.34, 0.38, 0.26, 1)
 height_scale = 0.93

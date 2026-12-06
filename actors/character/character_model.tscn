@@ -968,7 +968,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.7, 1.1, 1.7, 2.1, 2.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0.9599311, 0, 0.20943952), Vector3(0.9599311, 0, 0.20943952), Vector3(0.6981317, 0, 0.2617994), Vector3(0.6981317, 0, 0.2617994), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.9599311, 0, 0.20943952), Vector3(0.9599311, 0, 0.20943952), Vector3(0.6981317, 0, 0.2617994), Vector3(0.6981317, 0, 0.2617994), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -980,7 +980,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.7, 1.1, 1.7, 2.1, 2.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(2.0943952, 0, 0), Vector3(2.0943952, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(2.0943952, 0, 0), Vector3(2.0943952, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -992,7 +992,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.7, 1.1, 1.7, 2.1, 2.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0.06981317), Vector3(0.9599311, 0, -0.20943952), Vector3(0.9599311, 0, -0.20943952), Vector3(0.6981317, 0, -0.2617994), Vector3(0.6981317, 0, -0.2617994), Vector3(0, 0, 0.06981317)]
+"values": [Vector3(0.05235988, 0, 0.12217305), Vector3(0.9599311, 0, -0.20943952), Vector3(0.9599311, 0, -0.20943952), Vector3(0.6981317, 0, -0.2617994), Vector3(0.6981317, 0, -0.2617994), Vector3(0.05235988, 0, 0.12217305)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -1004,7 +1004,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.7, 1.1, 1.7, 2.1, 2.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(2.0943952, 0, 0), Vector3(2.0943952, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(2.0943952, 0, 0), Vector3(2.0943952, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -1999,7 +1999,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.35),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0.34906584, 0, -0.5235988), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.34906584, 0, -0.5235988), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -2011,7 +2011,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.35),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -2023,7 +2023,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.35),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0.06981317), Vector3(0.34906584, 0, 0.5235988), Vector3(0, 0, 0.06981317)]
+"values": [Vector3(0.05235988, 0, 0.12217305), Vector3(0.34906584, 0, 0.5235988), Vector3(0.05235988, 0, 0.12217305)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -2035,7 +2035,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.35),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -2859,7 +2859,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 1.5, 3),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0.034906585, 0, -0.10471976), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.034906585, 0, -0.10471976), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -2871,7 +2871,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 1.5, 3),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -2883,7 +2883,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 1.5, 3),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0.06981317), Vector3(0.034906585, 0, 0.10471976), Vector3(0, 0, 0.06981317)]
+"values": [Vector3(0.05235988, 0, 0.12217305), Vector3(0.034906585, 0, 0.10471976), Vector3(0.05235988, 0, 0.12217305)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -2895,7 +2895,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 1.5, 3),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -3375,7 +3375,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.9, 1.5, 2.2, 3.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -3387,7 +3387,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.9, 1.5, 2.2, 3.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -3719,7 +3719,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 1.5, 3, 4.5, 6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -3731,7 +3731,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 1.5, 3, 4.5, 6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -3743,7 +3743,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 1.5, 3, 4.5, 6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0.06981317), Vector3(0, 0, 0.06981317), Vector3(0, 0, 0.06981317), Vector3(0, 0, 0.06981317), Vector3(0, 0, 0.06981317)]
+"values": [Vector3(0.05235988, 0, 0.12217305), Vector3(0.05235988, 0, 0.12217305), Vector3(0.05235988, 0, 0.12217305), Vector3(0.05235988, 0, 0.12217305), Vector3(0.05235988, 0, 0.12217305)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -3755,7 +3755,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 1.5, 3, 4.5, 6),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -5266,7 +5266,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.7, 1.4, 2.2, 3),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0.5235988, 0, -0.2617994), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.5235988, 0, -0.2617994), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -5278,7 +5278,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.7, 1.4, 2.2, 3),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(1.0471976, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(1.0471976, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -5951,7 +5951,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.5, 0.75, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0.34906584, 0, -0.17453292), Vector3(0.34906584, 0, -0.17453292), Vector3(0.34906584, 0, -0.17453292), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.34906584, 0, -0.17453292), Vector3(0.34906584, 0, -0.17453292), Vector3(0.34906584, 0, -0.17453292), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -5963,7 +5963,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.5, 0.75, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.5235988, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -5975,7 +5975,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.5, 0.75, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0.06981317), Vector3(0.9599311, 0, 0.13962634), Vector3(0.87266463, 0, 0.13962634), Vector3(0.6981317, 0, 0.17453292), Vector3(0, 0, 0.06981317)]
+"values": [Vector3(0.05235988, 0, 0.12217305), Vector3(0.9599311, 0, 0.13962634), Vector3(0.87266463, 0, 0.13962634), Vector3(0.6981317, 0, 0.17453292), Vector3(0.05235988, 0, 0.12217305)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -5987,7 +5987,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.5, 0.75, 1),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.08726646, 0, 0), Vector3(0.43633232, 0, 0), Vector3(1.7453293, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.08726646, 0, 0), Vector3(0.43633232, 0, 0), Vector3(1.7453293, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -6122,7 +6122,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(2.6179938, 0, -0.34906584)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(2.6179938, 0, -0.34906584)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -6134,7 +6134,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.2617994, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.2617994, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -6146,7 +6146,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(0, 0, 0.06981317), Vector3(2.6179938, 0, 0.34906584)]
+"values": [Vector3(0.05235988, 0, 0.12217305), Vector3(2.6179938, 0, 0.34906584)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -6158,7 +6158,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.3),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.2617994, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.2617994, 0, 0)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -6294,7 +6294,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.8),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317), Vector3(0, 0, -0.06981317)]
+"values": [Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305), Vector3(0.05235988, 0, -0.12217305)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -6306,7 +6306,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.8),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0), Vector3(0.13962634, 0, 0)]
+"values": [Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0), Vector3(0.27925268, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -7656,129 +7656,129 @@ _data = {
 &"zappare": SubResource("Animation_nfiy8")
 }
 
-[node name="CharacterModel" type="Node3D" unique_id=1631713508]
+[node name="CharacterModel" type="Node3D" unique_id=2014431383]
 script = ExtResource("1_yo8v5")
 
-[node name="Hips" type="Node3D" parent="." unique_id=1146501449]
+[node name="Hips" type="Node3D" parent="." unique_id=589116198]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 
-[node name="Spine" type="Node3D" parent="Hips" unique_id=880394647]
+[node name="Spine" type="Node3D" parent="Hips" unique_id=486414317]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 
-[node name="Schiena" type="Node3D" parent="Hips/Spine" unique_id=2053541539]
+[node name="Schiena" type="Node3D" parent="Hips/Spine" unique_id=1980562750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.13)
 
-[node name="Head" type="Node3D" parent="Hips/Spine" unique_id=180664905]
+[node name="Head" type="Node3D" parent="Hips/Spine" unique_id=1450405810]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0.52, 0)
 
-[node name="Testa" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1101388549]
+[node name="Testa" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1585146952]
 mesh = SubResource("ArrayMesh_2eknq")
 metadata/part = "skin"
 
-[node name="Capelli" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=245549566]
+[node name="Capelli" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=2065017908]
 mesh = SubResource("ArrayMesh_30ulm")
 metadata/part = "hair"
 
-[node name="Nuca" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=946047388]
+[node name="Nuca" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1960366791]
 mesh = SubResource("ArrayMesh_8wo1q")
 metadata/part = "hair"
 
-[node name="ShoulderL" type="Node3D" parent="Hips/Spine" unique_id=1518590847]
+[node name="ShoulderL" type="Node3D" parent="Hips/Spine" unique_id=1743875979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, 0.46, 0)
 
-[node name="ElbowL" type="Node3D" parent="Hips/Spine/ShoulderL" unique_id=2090518267]
+[node name="ElbowL" type="Node3D" parent="Hips/Spine/ShoulderL" unique_id=1288499721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="PresaL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=524622502]
+[node name="PresaL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=2048753238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.03)
 
-[node name="AvambraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=1667811762]
+[node name="AvambraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=872321404]
 mesh = SubResource("ArrayMesh_es5gs")
 metadata/part = "shirt"
 
-[node name="ManoL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=1407595326]
+[node name="ManoL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=1640299065]
 mesh = SubResource("ArrayMesh_ggt8p")
 metadata/part = "skin"
 
-[node name="BraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL" unique_id=24986672]
+[node name="BraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL" unique_id=843014198]
 mesh = SubResource("ArrayMesh_2u8ur")
 metadata/part = "shirt"
 
-[node name="ShoulderR" type="Node3D" parent="Hips/Spine" unique_id=244101099]
+[node name="ShoulderR" type="Node3D" parent="Hips/Spine" unique_id=1767842551]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, 0.46, 0)
 
-[node name="ElbowR" type="Node3D" parent="Hips/Spine/ShoulderR" unique_id=917860738]
+[node name="ElbowR" type="Node3D" parent="Hips/Spine/ShoulderR" unique_id=1998535769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="Presa" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=295631045]
+[node name="Presa" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1904777709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -0.03)
 
-[node name="AvambraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1927015391]
+[node name="AvambraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=525183294]
 mesh = SubResource("ArrayMesh_e5x42")
 metadata/part = "shirt"
 
-[node name="ManoR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=2060835289]
+[node name="ManoR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1012862352]
 mesh = SubResource("ArrayMesh_qg37i")
 metadata/part = "skin"
 
-[node name="BraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR" unique_id=1550448690]
+[node name="BraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR" unique_id=593798119]
 mesh = SubResource("ArrayMesh_gqors")
 metadata/part = "shirt"
 
-[node name="Busto" type="MeshInstance3D" parent="Hips/Spine" unique_id=1856286807]
+[node name="Busto" type="MeshInstance3D" parent="Hips/Spine" unique_id=821546925]
 mesh = SubResource("ArrayMesh_sh4cc")
 metadata/part = "shirt"
 
-[node name="LegL" type="Node3D" parent="Hips" unique_id=742549921]
+[node name="LegL" type="Node3D" parent="Hips" unique_id=859333849]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, -0.04, 0)
 
-[node name="KneeL" type="Node3D" parent="Hips/LegL" unique_id=1016411226]
+[node name="KneeL" type="Node3D" parent="Hips/LegL" unique_id=722904485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
-[node name="AnkleL" type="Node3D" parent="Hips/LegL/KneeL" unique_id=1435274748]
+[node name="AnkleL" type="Node3D" parent="Hips/LegL/KneeL" unique_id=1539453744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
-[node name="PiedeL" type="MeshInstance3D" parent="Hips/LegL/KneeL/AnkleL" unique_id=1545131018]
+[node name="PiedeL" type="MeshInstance3D" parent="Hips/LegL/KneeL/AnkleL" unique_id=1989610213]
 mesh = SubResource("ArrayMesh_8l4cd")
 metadata/part = "shoes"
 
-[node name="StincoL" type="MeshInstance3D" parent="Hips/LegL/KneeL" unique_id=4456016]
+[node name="StincoL" type="MeshInstance3D" parent="Hips/LegL/KneeL" unique_id=2001803946]
 mesh = SubResource("ArrayMesh_6fkt0")
 metadata/part = "pants"
 
-[node name="CosciaL" type="MeshInstance3D" parent="Hips/LegL" unique_id=366399620]
+[node name="CosciaL" type="MeshInstance3D" parent="Hips/LegL" unique_id=1221482298]
 mesh = SubResource("ArrayMesh_32nkd")
 metadata/part = "pants"
 
-[node name="LegR" type="Node3D" parent="Hips" unique_id=1685423599]
+[node name="LegR" type="Node3D" parent="Hips" unique_id=127207149]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, -0.04, 0)
 
-[node name="KneeR" type="Node3D" parent="Hips/LegR" unique_id=1987935228]
+[node name="KneeR" type="Node3D" parent="Hips/LegR" unique_id=1450567311]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
-[node name="AnkleR" type="Node3D" parent="Hips/LegR/KneeR" unique_id=2031087902]
+[node name="AnkleR" type="Node3D" parent="Hips/LegR/KneeR" unique_id=367494594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
-[node name="PiedeR" type="MeshInstance3D" parent="Hips/LegR/KneeR/AnkleR" unique_id=1400171270]
+[node name="PiedeR" type="MeshInstance3D" parent="Hips/LegR/KneeR/AnkleR" unique_id=2119270623]
 mesh = SubResource("ArrayMesh_sot30")
 metadata/part = "shoes"
 
-[node name="StincoR" type="MeshInstance3D" parent="Hips/LegR/KneeR" unique_id=2044521963]
+[node name="StincoR" type="MeshInstance3D" parent="Hips/LegR/KneeR" unique_id=1515820140]
 mesh = SubResource("ArrayMesh_aym7m")
 metadata/part = "pants"
 
-[node name="CosciaR" type="MeshInstance3D" parent="Hips/LegR" unique_id=731955719]
+[node name="CosciaR" type="MeshInstance3D" parent="Hips/LegR" unique_id=1367200483]
 mesh = SubResource("ArrayMesh_dxw1e")
 metadata/part = "pants"
 
-[node name="Bacino" type="MeshInstance3D" parent="Hips" unique_id=1791764220]
+[node name="Bacino" type="MeshInstance3D" parent="Hips" unique_id=77314801]
 mesh = SubResource("ArrayMesh_023i0")
 metadata/part = "pants"
 
-[node name="Cintura" type="MeshInstance3D" parent="Hips" unique_id=648872197]
+[node name="Cintura" type="MeshInstance3D" parent="Hips" unique_id=1510545872]
 mesh = SubResource("ArrayMesh_w1vrj")
 metadata/part = "shoes"
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1344048406]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=55807987]
 libraries/ = SubResource("AnimationLibrary_4p6vt")
 autoplay = &"fermo"
