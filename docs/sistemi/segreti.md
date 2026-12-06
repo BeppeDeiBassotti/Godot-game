@@ -75,13 +75,23 @@ Chi ha un segreto, o ne custodisce uno, **non lo racconta** chiacchierando (`Sec
 - **Metterglielo davanti** (`CONFRONT`, sempre): la percentuale parte dal grado (sospetto 20, lo sa 55, prova 90), scende con quanto ha da perdere (`stake`) e sale con la confidenza (`rapport()`). Se ammette, il giocatore **lo sa** (indizio `Clue.confessed_id`); se nega resta sulle sue, e una seconda volta nella stessa conversazione taglia corto.
 - **Prometto di non dirlo** (`SILENCE`, da "lo sa" in su, una volta): patto `silenzio` in `SecretBook.pacts` (chiave `segreto@abitante`), affetto e fiducia salgono in proporzione alla posta.
 - **Ricattare** (`BLACKMAIL`, da "lo sa" in su): percentuale da grado, posta e fegato (`Persuasion.threat_courage`), meno 20 punti per ogni volta che ha già pagato. Se cede paga con `Money.pay()` (da 10 a 50 € secondo la posta, quello che ha) e il patto diventa `ricatto` con il conto delle volte. Se non cede: chi ha fegato ti sfida; **chi ha fegato e un segreto scuro passa alle mani** (deciso dall'utente il 05/12); i bambini mai. In ogni caso il ricatto è un fatto: verbo `blackmailed`, grado **violenza** in `Offense.GRADES`, 12 ore di cella in `Justice`; lo racconta, se ha con chi.
-- **Dirlo in giro**: nessuna riga nuova. Quello che il giocatore sa per certo entra tra le sue voci (`SecretTalk.make_tellable()`, all'inizio di ogni dialogo) e si racconta con "Ho sentito una cosa…" come ogni altra voce. Se c'era la promessa del silenzio il patto si segna `broken` (`SecretTalk.told_around()`); cosa fa il padrone quando lo viene a sapere è S6. Ricattare dopo aver promesso è il verbo `betrayed_secret` (seccatura, non un reato).
+- **Dirlo in giro**: nessuna riga nuova. Quello che il giocatore sa per certo entra tra le sue voci (`SecretTalk.make_tellable()`, all'inizio di ogni dialogo) e si racconta con "Ho sentito una cosa…" come ogni altra voce. Se c'era la promessa del silenzio il patto si segna `broken` (`SecretTalk.told_around()`); il padrone lo viene a sapere quando la cosa gira (vedi sotto). Ricattare dopo aver promesso è il verbo `betrayed_secret` (seccatura, non un reato).
 - **Denunciare all'appuntato**: è dirlo a lui; il caso lo apre `Justice` dal grado del fatto. Le reazioni dedicate arrivano con S6.
 
 La percentuale a destra la mette `Persuasion.annotate()` (convincere per il confronto, intimidire per il ricatto), con i motivi di `SecretTalk.factors()`. Le battute di ripiego sono in `SecretTalk.LINES` (`segreto_*`, `ricatto_*`); le voci per abitante sono da scrivere.
 
+## Quando esce (S6, prima parte)
+
+`SecretAftermath` (`sim/secrets/secret_aftermath.gd`), chiamato ogni ora da `WorldState._on_hour_secrets()` per ogni segreto con un fatto e il padrone vivo.
+
+- **La promessa rotta arriva al padrone**: se il giocatore aveva promesso il silenzio e l'ha raccontato (patto `broken`), quando la cosa comincia a girare (esposizione da `SecretRules.BURIED` in su) il padrone lo capisce: fatto `betrayed_secret` riferito a lui con `RumorBus.report()`, una volta sola (voce `tradito` in `SecretBook.fired`). Da lì la stima scende come per ogni torto, e lo racconta.
+- **Quando lo sanno tutti** (esposizione da `SecretRules.PUBLIC`, 60, in su) scattano una volta sola le voci di `Secret.aftermath`. Fatte: `sollievo` (umore su), `vergogna` (umore giù e tre giorni senza impegni fuori casa che non siano il lavoro: `SecretAftermath.after_plan()`, li chiude con `GIVEN_UP`), `smette` (l'attività nascosta finisce per sempre, per tutti quelli che c'entrano), `rompe_coppia` (`Bonds.left()` da tutte e due le parti), `giustizia` (niente di speciale: ci pensa `Justice`). **Non ancora fatte** (non si segnano, così scatteranno anche su una partita già cominciata): `gelosia`, `perde_posto`, `rimedia`, `nega_per_sempre`, `scena`.
+- Mancano ancora: la preoccupazione del padrone mentre il segreto è a rischio (`worry`: evitare chi sa, nascondere meglio la prova, sondare il giocatore), la contromossa di chi è ricattato, le reazioni dell'appuntato a una denuncia, il regista che legge l'esposizione.
+
+La vergogna sta in `NpcMind.covert["vergogna"]` (già salvato con le attività nascoste).
+
 ## Salvataggio e F3
 
-Sezione `segreti` (ordine 57): `SecretBook` con i patti (silenzio, ricatto: S5) e le conseguenze già scattate (S6). `SaveRegistry.FORMAT` è 2: il vecchio campo `secrets` delle menti si butta. In F3, nella scheda dell'abitante più vicino: ogni segreto con quanto ne sai, quanto è uscito e il patto che c'è sopra (silenzio, ricatto e quante volte, rotto).
+Sezione `segreti` (ordine 57): `SecretBook` con i patti (silenzio, ricatto: S5) e le conseguenze già scattate (S6). `SaveRegistry.FORMAT` è 2: il vecchio campo `secrets` delle menti si butta. In F3, nella scheda dell'abitante più vicino: ogni segreto con quanto ne sai, quanto è uscito e il patto che c'è sopra (silenzio, ricatto e quante volte, rotto) e le conseguenze già scattate.
 
-In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`, `test_clues.gd`, `test_covert.gd`, `test_secret_talk.gd`.
+In F3 le righe le scrive `ui/debug_overlay.gd`. Prove: `test_secrets.gd`, `test_secret_catalog.gd`, `test_clues.gd`, `test_covert.gd`, `test_secret_talk.gd`, `test_secret_aftermath.gd`.
