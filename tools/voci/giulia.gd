@@ -323,6 +323,14 @@ static func voice() -> VoiceProfile:
 		"presentazione_no": ["Il mio nome? Non mi sembra il caso, sinceramente."],
 		"scritto_non_conosci": ["Chi? Mai sentito. Non è che sbagli paese?"],
 		# il nome del giocatore (NameTalk, PassingTalk, Chatter): {tuo_nome}, {sentito}, {nome}
+		"chiede_origine": ["Tipo, tu da dove vieni? Milano? Cioè, dimmi che non sei di Milano.", "Ma tu di dove sei, scusa? Cioè, non hai la faccia da qui."],
+		"chiede_origine_sentito": ["Cioè, dicono che vieni {x}. Vero? Tipo, giuro, si vede."],
+		"chiede_lasciato": ["Cioè, raga, ma in città cosa hai mollato per venire QUI? Tipo, per davvero."],
+		"chiede_lavoro": ["E tu che lavoro fai? Smart working? Tipo, c'è campo da te?"],
+		"chiede_motivo": ["Cioè, ma perché proprio qui? Tipo, ci sono tipo tre case."],
+		"curioso_ok": ["Ok. Tipo, ci sta.", "Ah, figo. Cioè, più o meno."],
+		"curioso_rifiuto": ["Ok, mistero. Cioè, rispetto."],
+		"curioso_svicola": ["Una storia lunga? Tipo podcast? Me la racconti un'altra volta, dai."],
 		"chiedi_nome": ["E tu? Tipo, come ti chiami?", "E tu chi sei? Cioè, nome?"],
 		"chiedi_nome_sentito": ["Aspetta, tu sei quel {sentito}? Tipo, qui tutti ne parlano."],
 		"chiedi_nome_dopo": ["Ah, giusto! Ok, e come ti chiami?"],
@@ -347,4 +355,23 @@ static func voice() -> VoiceProfile:
 		"passa_amico_nome": ["{tuo_nome}! Tipo, aspetta, ti faccio una foto!"],
 		"tra_nome_diverso": ["{sentito}? Cioè, a me ha detto {nome}. Tipo, cosa?"],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"giulia", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_fotografia": ["La fotografia, ok, mi hai presa. Luce radente, mattino presto, nebbia sul torrente: praticamente la mia droga.", "Cioè, tipo: la gente pensa che sia il soggetto. No. È la luce. Sempre la luce."],
+	"interesse_ama_montagna": ["La montagna è l'unica cosa per cui sono tornata. Il resto del paese, boh. La montagna però, wow.", "Ho fatto il giro dei laghi sopra la miniera l'anno scorso. Panorama assurdo. Da rifare."],
+	"interesse_ama_carte": ["Carte? Poker, ok. A Milano ci giocavo con quelli della redazione e li spennavo tutti. Tutti.", "Giovedì all'osteria gioco a briscola con i vecchi. Mi fanno a pezzi, ma è il momento migliore della settimana."],
+	"interesse_tiepido": ["{tema}? Boh, ok. Non è proprio il mio target, diciamo.", "Cioè, rispetto. Però {tema}, no, non mi accende."],
+	"interesse_odia": ["La tombola? No, ti prego. È tipo il punto più basso dell'intrattenimento umano.", "Ok, no. Cambiamo argomento prima che mi addormenti."],
+	"regalo_adora": ["Aspetta. Per me? {oggetto}? Ok, sei ufficialmente la persona più gentile di questo paese. Grazie, davvero.", "No, cioè, wow. {oggetto}. Mi hai proprio letto nel pensiero."],
+	"regalo_grazie": ["Ah, carino, grazie! {oggetto} mi serve, tipo, davvero."],
+	"regalo_tiepido": ["Ok... grazie? {oggetto}. Lo apprezzo, eh. Più o meno."],
+	"regalo_no": ["No, guarda, {oggetto} tienilo tu. Non fa per me, sorry."],
+	"fretta_ancora": ["Di nuovo? Ok, te l'ho detto: {motivo}. Due secondi, eh."],
+	"fretta_basta": ["Ok, basta, scusa ma devo proprio andare! Ci sentiamo, giuro, ma adesso lasciami andare!"],
+}

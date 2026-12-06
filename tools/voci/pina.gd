@@ -185,6 +185,10 @@ static func voice() -> VoiceProfile:
 		"parolaccia_offeso": ["Ehi! Ci sono dei bambini, qui."],
 		"parolaccia_ride": ["Ah ah! Peggio di un carrettiere."],
 		"presentazione": ["Giuseppina Rinaldi. La Pina, per tutti. Il negozio è mio, il bambino che fa domande pure."],
+		"chiede_lavoro": ["E per vivere, cosa <<fa|fai>>? Così, per sapere se <<paga|paghi>> in contanti."],
+		"chiede_quanto_resta": ["E quanto <<si ferma|ti fermi>>? Che se <<resta|resti>> le apro un conto, tesoro."],
+		"chiede_opinione": ["E di {chi}, cosa ne <<dice|dici>>? Qui dentro si sente di tutto, eh."],
+		"curioso_ok": ["Ah. Bene, bene.", "Va bene. Me lo segno, come i conti."],
 		"chiedi_nome": ["E lei come si chiama? Così so a chi segnare il conto. Scherzo. Forse."],
 		"chiedi_nome_sentito": ["Aspetti: lei è quel {sentito}? Al banco ne parlano."],
 		"nome_ricevuto": ["{tuo_nome}. Bel nome. Me lo segno."],
@@ -197,4 +201,25 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["{saluto}, {tuo_nome}!"],
 		"passa_amico_nome": ["Ciao {tuo_nome}! Passa dal negozio."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"pina", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"banco_chiacchiere": ["Non vorrei essere scortese, ma ora sto lavorando. <<Vuole|Vuoi>> comprare qualcosa? Se <<vuole|vuoi>> fare due chiacchiere, possiamo trovare un momento più adatto.", "Non vorrei essere scortese, ma adesso sto lavorando, eh. <<Vuole|Vuoi>> comprare qualcosa? Per le chiacchiere troviamo un momento più adatto."],
+	"banco_prezzo_fisso": ["Dunque: {prezzo}. È scritto. Qui non si tratta, non siamo al mercato.", "{prezzo}, e il prezzo è quello. Lo pagano tutti uguale. Tutti."],
+	"banco_altro": ["<<Desidera|Desideri>> altro?", "Dunque. <<Desidera|Desideri>> altro? Ho ancora roba buona."],
+	"banco_altro_vendi": ["<<Ha|Hai>> altro da vendermi? Faccio i conti, eh.", "Dunque. Altro?"],
+	"interesse_ama_tombola": ["La tombola! Allora, novanta numeri, ventiquattro cartelle, e io le controllo tutte. Tutte. Nessuno mi frega.", "A Capodanno la facciamo nel retro del negozio. Due euro a cartella. Poi chi vince offre."],
+	"interesse_ama_cucina": ["La cucina, ah! Dunque: farina, uova, un pizzico di sale. E poi? Il resto lo compra da me, eh.", "La torta di nocciole la faccio io per tutta la frazione. Duecento grammi di nocciole, tostate. Non una di meno."],
+	"interesse_tiepido": ["{tema}? Ah. Mah. E poi? Cos'altro?", "Dunque, {tema}... non ne vendo, quindi non ne so."],
+	"interesse_odia": ["La montagna? Su e giù, su e giù, e per cosa? Per tornare giù. No, grazie.", "Ah, no, questo proprio no. Cambiamo."],
+	"regalo_adora": ["Oh! Per me? {oggetto}... allora, quanto costa? No, non dica niente. Grazie. Grazie davvero.", "Dunque... {oggetto}. Questo lo metto in vetrina. No, scherzo. Lo tengo io."],
+	"regalo_grazie": ["Grazie, molto gentile. {oggetto}, eh. Bello."],
+	"regalo_no": ["No, guardi, {oggetto} se lo tenga. Non mi serve."],
+	"fretta_ancora": ["Ancora? Gliel'ho detto: {motivo}. E poi? Faccia presto."],
+	"fretta_basta": ["Adesso basta, mi lasci andare! Ho la bottega, io, non sto qui a chiacchierare!"],
+}

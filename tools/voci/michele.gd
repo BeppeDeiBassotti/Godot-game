@@ -213,4 +213,21 @@ static func voice() -> VoiceProfile:
 		"scopo_vita_no": ["Non lo so."],
 		"passa_amico_nome": ["{tuo_nome}. Ciao."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"michele", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_scacchi": ["...Il cavallo salta. Gli altri no.", "Mh. Gli scacchi. Il re non scappa mai lontano."],
+	"interesse_ama_libri": ["...Leggo di notte. Con la pila.", "Mh. I libri non chiedono niente."],
+	"interesse_tiepido": ["Mh.", "...No."],
+	"interesse_odia": ["No.", "...Mh. No."],
+	"regalo_adora": ["...Per me? ...Grazie.", "Mh. {oggetto}. ...Lo tengo."],
+	"regalo_grazie": ["Mh. Grazie."],
+	"regalo_no": ["No."],
+	"fretta_ancora": ["...Devo andare."],
+	"fretta_basta": ["No. Vado."],
+}

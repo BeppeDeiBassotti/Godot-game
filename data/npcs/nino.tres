@@ -419,8 +419,8 @@ values = {
 &"famiglia": 80.0,
 &"verita": 60.0
 }
-likes = Array[StringName]([&"piazzetta", &"bestie"])
-dislikes = Array[StringName]([&"messa"])
+likes = Array[StringName]([&"piazzetta", &"bestie", &"bocce"])
+dislikes = Array[StringName]([&"messa", &"libri"])
 
 [sub_resource type="Resource" id="Resource_cifh4"]
 script = ExtResource("10_duo0e")

@@ -333,6 +333,17 @@ static func voice() -> VoiceProfile:
 		"presentazione_no": ["Il mio nome? <<Non serve che lo sappia|Non serve che tu lo sappia>>."],
 		"scritto_non_conosci": ["Chi? Mai sentito, neh. Non è di qui."],
 		# il nome del giocatore (NameTalk, PassingTalk, Chatter): {tuo_nome}, {sentito}, {nome}
+		"chiede_motivo": ["E cosa <<la|ti>> porta quassù, neh? Qui non sale nessuno senza un motivo."],
+		"chiede_origine": ["Da dove <<viene|vieni>>, <<lei|tu>>? Pianura, scommetto. Si vede dalle scarpe."],
+		"chiede_in_mano": ["E {oggetto}? A cosa <<le|ti>> serve, neh?", "Boja. {oggetto}. Cosa <<ci fa|ci fai>>, in giro, con {oggetto}?"],
+		"chiede_lavoro": ["E di mestiere? Che lavoro <<fa|fai>>, con quelle mani lì?"],
+		"chiede_giornate": ["Tutto il giorno in giro. Cosa <<fa|fai>>, di preciso?"],
+		"curioso_ok": ["Mh.", "Mh. Va bene.", "Ah. Ecco."],
+		"curioso_bene": ["Bene. Il lavoro fa l'uomo, neh."],
+		"curioso_male": ["Mah. Contento <<lei|tu>>."],
+		"curioso_rifiuto_riservato": ["Giusto. I fatti propri uno se li tiene, neh."],
+		"curioso_rifiuto": ["Va bene. Non insisto."],
+		"curioso_sentito_no": ["Strano. A me avevano detto {sentito}, neh."],
 		"chiedi_nome": ["E <<lei|tu>>? Come <<la|ti>> chiamano, giù in pianura?", "E <<lei|tu>>, chi <<è|sei>>? Un nome ce l'<<avrà|avrai>>, neh."],
 		"chiedi_nome_sentito": ["E <<lei|tu>> <<sarebbe|saresti>> quel {sentito}, neh? In paese se ne parla."],
 		"chiedi_nome_dopo": ["Ah, ecco. Pensavo <<fosse|fossi>> muto. Allora, come <<si chiama|ti chiami>>?"],
@@ -357,4 +368,22 @@ static func voice() -> VoiceProfile:
 		"passa_amico_nome": ["Oh, {tuo_nome}! Una sera <<venga|vieni>> che <<le|ti>> offro un bicchiere."],
 		"tra_nome_diverso": ["{sentito}? Boja. A me ha detto {nome}, neh.", "Ma va' là. A me ha detto che si chiama {nome}."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"ernesto", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_carte": ["Le carte, neh. Briscola. Il giovedì all'osteria, e guai a chi mi parla mentre conto i punti.", "Boja, il tresette. Mio padre lo giocava in galleria, sulla cassa della dinamite. Altri tempi."],
+	"interesse_ama_funghi": ["I funghi li trova chi sta zitto e guarda per terra. Il resto della gente cammina e basta.", "Porcini sotto i faggi, a settembre, dopo la pioggia. Dove, non <<glielo|te lo>> dico neanche sotto tortura, neh."],
+	"interesse_ama_vecchi_tempi": ["Una volta qui c'erano trecento anime, neh. Si ballava in piazza. Adesso si conta la gente sulle dita.", "Ai miei tempi si lavorava, si beveva e si stava zitti. Funzionava."],
+	"interesse_tiepido": ["Mah. {tema}. Roba da altri.", "Mh. Non ci capisco niente, di {tema}. E non mi interessa capirci."],
+	"interesse_odia": ["I libri? Boja. Carta. Il legno almeno serve a scaldarsi.", "<<Cambi|Cambia>> discorso, neh. Questa roba mi fa venire sonno."],
+	"regalo_adora": ["Boja. Questo sì. Non dovev<<a|i>>, neh. ...Grazie.", "Mh. {oggetto}. Lo tengo da conto. Non lo dico due volte."],
+	"regalo_grazie": ["Mh. Grazie, neh. Torna utile."],
+	"regalo_no": ["No. Non prendo roba così. <<Se la tenga|Tienitela>>, neh."],
+	"fretta_ancora": ["Ancora? Ho detto che ho da fare, neh. <<Faccia|Fai>> presto."],
+	"fretta_basta": ["Boja fauss! <<Mi lasci|Lasciami>> andare, che non ho tempo da perdere con le chiacchiere!"],
+}

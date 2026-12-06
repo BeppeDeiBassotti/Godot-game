@@ -20,6 +20,16 @@ Chiedere una mano è un favore (vedi `agenda_e_obiettivi.md`): `RenovationHelp.f
 
 Le porte per mobili e dialoghi sono `WorldState.house_works.deliver()`, `work()`, `ask_help()`; a lavoro finito `WorldState.house_job_done(job_id)`.
 
+## Il cantiere nel gioco
+
+Dove: `world/cantiere_casa.gd` (`HouseWorksite`), `ui/house_works_screen.gd` (`HouseWorksScreen`), `sim/house/renovation_view.gd` (`RenovationView`).
+
+Il cantiere è un cavalletto con due assi dentro la casa del giocatore: un nodo solo in `world/test_scene.tscn`, che si mette da sé dentro l'edificio (`house_path`, `spot` in coordinate della casa) e fa il suo modello con delle scatole, in attesa di uno vero. Con E apre la finestra dei lavori: per ogni lavoro lo stato, cosa manca, cosa hai addosso, gli attrezzi, le ore, chi ha dato una mano, e due bottoni. **Posa i materiali** chiama `WorldState.house_works.deliver()`; **Lavora un'ora** chiama `work_slice()`, che lavora `RenovationView.WORK_SLICE` e fa passare quel tempo davvero con `WorldSkip` (il paese vive l'ora fuori scena, fame e sete calano come quando si aspetta). La finestra non decide niente: le righe sono di `RenovationView.rows()` (pura, con i test), che nomina solo gli abitanti che il giocatore conosce.
+
+**Chiedere una mano nel dialogo** non ha righe scritte apposta: `WorldHouse.refresh_favours()` tiene in `NpcMind.favours` di ogni abitante i favori d'aiuto dei lavori per cui adesso un aiuto serve (`RenovationHelp.offered()`: materiali tutti posati, lavoro non finito, al massimo due insieme, prima quelli che da soli non si finiscono; mai ai bambini). Così "Mi darebbe una mano a…?" compare tra le chiacchiere come ogni altro favore (`GoalTalk`), con la sua percentuale (`Persuasion.favour_chance`, dall'intesa `help_rapport` del lavoro) e le battute `favore_si` / `favore_no` di ognuno. Il giro si rifà a ogni posa, ora lavorata, aiuto arrivato e dopo un caricamento.
+
+La pagina **Casa** del taccuino (`NotebookScreen._fill_house`, righe di `RenovationView.notebook()`) ha una voce per parte della casa; il numero sulla linguetta sono i lavori finiti. A lavoro finito il cantiere lo dice con un avviso.
+
 ## Cosa manca
 
-I 14 materiali come oggetti veri (`AWAITED_ITEMS` in `tools/build_renovation.gd`), il cantiere da usare con E, la riga di dialogo per chiedere una mano, la pagina del taccuino, gli effetti sui bisogni, il modello della casa che cambia. Ordine nella scheda 21, sezione 7.
+I materiali esistono come oggetti (`data/items/`, tag `materiale`, prezzi nel listino) ma non sono ancora in nessun posto del paese (`genera_paese.py`): fino ad allora si provano solo dando gli oggetti al giocatore. Mancano anche l'animazione del lavoro, l'aiuto a pagamento, gli effetti sui bisogni, il modello della casa che cambia, il paese che ne parla. Ordine nella scheda 21, sezione 7.

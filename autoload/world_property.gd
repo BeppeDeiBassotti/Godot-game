@@ -15,15 +15,45 @@ const DENOUNCE_EVERY_HOURS := 0.15
 var _w: Node  # WorldState
 ## id -> ora di gioco da cui può di nuovo mettere in guardia qualcuno (conto del momento).
 var _denounce_from := {}
+## id di chi abita di sopra -> ora di gioco in cui ha fermato il giocatore sulle scale
+## (ThresholdRules; conto del momento, non si salva).
+var _threshold_asked := {}
 
 
 ## Dopo un caricamento: le attese contate sull'orologio di prima non valgono più.
 func reset() -> void:
 	_denounce_from.clear()
+	_threshold_asked.clear()
 
 
 func _init(world: Node) -> void:
 	_w = world
+
+
+## Il locale aperto a tutti (bottega, ufficio) sotto la casa di `host`, se `pos` è tra i
+## muri di quell'edificio e oltre la soglia della parte privata (ThresholdRules); null
+## se no. Finché non ci sono le stanze vere il locale è il luogo con l'id dell'edificio.
+func threshold_public(host: NpcMind, pos: Vector3) -> PlaceInfo:
+	if host.home_place == &"" or _w.buildings.is_empty():
+		return null
+	var building: StringName = _w.buildings.building_at(pos + Vector3(0.0, 1.0, 0.0))
+	var public: PlaceInfo = _w.places.get(building)
+	var home: PlaceInfo = _w.places.get(host.home_place)
+	if building == &"" or public == null or home == null or _w.buildings.building_at(home.position + Vector3(0.0, 1.0, 0.0)) != building:
+		return null
+	if not ThresholdRules.guards(public, home, GameClock.time.hour(), _w.is_shop_open(building)):
+		return null
+	return public if ThresholdRules.is_private_side(public, pos.y) else null
+
+
+## Cosa fa `host` con `who` oltre la soglia di casa sua (ThresholdRules.step): se è ora
+## di chiedere segna la domanda come fatta, e chi chiama apre il dialogo.
+func threshold_step(host: NpcMind, who: StringName, noticed: bool) -> ThresholdRules.Step:
+	var now: float = GameClock.time.total_hours
+	var step := ThresholdRules.step(host, who, noticed, float(_threshold_asked.get(host.npc_id, -1.0)), now)
+	if step == ThresholdRules.Step.ASK:
+		_threshold_asked[host.npc_id] = now
+	return step
 
 
 ## Chi in questo momento vede `id` (Awareness), sveglio e in piedi.

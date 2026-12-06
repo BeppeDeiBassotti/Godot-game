@@ -177,6 +177,12 @@ static func voice() -> VoiceProfile:
 		"parolaccia_offeso": ["Linguaggio inaccettabile in un luogo pubblico."],
 		"parolaccia_ride": ["Eh. Anch'io, in privato."],
 		"presentazione": ["Cavalier Aldo Ferraris, sindaco di Pianvecchio. Dal 1983. Ininterrottamente."],
+		"chiede_motivo": ["E lei, mi dica, cosa la porta a Pianvecchio? Per l'anagrafe, s'intende."],
+		"chiede_quanto_resta": ["Pensa di stabilirsi? Ci servono giovani. E residenti. Soprattutto residenti.", "Quanto si ferma? Glielo chiedo per le liste, eh. Elettorali."],
+		"chiede_lavoro": ["E di professione? Così, per avere un quadro."],
+		"curioso_bene": ["Ottimo. Ottimo. Il Comune la ringrazia."],
+		"curioso_ok": ["Bene. Prendo nota.", "Registrato."],
+		"risposta_motivo_provincia": ["La Provincia? Ah. E... di quale ufficio, esattamente? Così, per sapere."],
 		"chiedi_nome": ["E lei come si chiama? Per l'anagrafe."],
 		"chiedi_nome_sentito": ["Lei è quel {sentito}? Ne ho sentito parlare. In via ufficiosa."],
 		"nome_ricevuto": ["{tuo_nome}. Registrato."],
@@ -189,4 +195,21 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["{saluto}, {tuo_nome}."],
 		"passa_amico_nome": ["{saluto}, {tuo_nome}! Passi in municipio."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"aldo", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_scacchi": ["Gli scacchi, dunque. Punto primo: pianificare. Punto secondo: sacrificare un pedone quando serve. Come in giunta.", "Ebbene, sono stato campione provinciale nel 1981. Terzo classificato. Ma la provincia era grande."],
+	"interesse_ama_vino": ["Il vino, ebbene. Il nebbiolo è un patrimonio del territorio, e il territorio, in qualità di sindaco, lo tutelo.", "Dunque, un buon bicchiere apre più porte di una delibera. Lo metta a verbale."],
+	"interesse_tiepido": ["{tema}. Dunque. Non rientra tra le mie competenze.", "Ebbene, {tema}... prendo atto."],
+	"interesse_odia": ["Le bestie? Dunque, punto primo: puzzano. Punto secondo: sporcano la piazza. Ho fatto un'ordinanza.", "Preferirei non affrontare l'argomento, se non le dispiace."],
+	"regalo_adora": ["Ebbene! {oggetto}! Questo, mi creda, è un gesto che il Comune non dimentica. Cioè, io non dimentico.", "Dunque... per me? Grazie. Lo dico a titolo personale, non istituzionale."],
+	"regalo_grazie": ["La ringrazio. {oggetto}, prendo atto con piacere."],
+	"regalo_no": ["Dunque, no. Un sindaco non può accettare {oggetto}. Questioni di immagine."],
+	"fretta_ancora": ["Di nuovo? Le ho detto che {motivo}. Sia breve, la prego."],
+	"fretta_basta": ["Ebbene, basta così! In qualità di sindaco, mi lasci andare: ho impegni istituzionali!"],
+}

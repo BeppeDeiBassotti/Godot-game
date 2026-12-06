@@ -902,6 +902,202 @@ def sacco() -> Mesh:
 	return m
 
 
+
+# --- Giochi (Interests): si trovano, si comprano e si regalano; non si giocano davvero ---
+
+def mazzo_carte() -> Mesh:
+	"""Un mazzo di carte piacentine nella sua scatolina, con due carte che sporgono."""
+	m = Mesh()
+	m.box((-0.032, 0.0, -0.05), (0.032, 0.02, 0.05), "rosso_scuri")
+	m.box((-0.028, 0.0201, -0.044), (0.028, 0.021, 0.0), "crema")  # l'etichetta
+	m.box((-0.03, 0.004, 0.05), (0.03, 0.017, 0.056), "bianco")  # le carte che spuntano
+	m.box((-0.012, 0.0211, -0.03), (0.012, 0.022, -0.012), "giallo")  # il denaro disegnato
+	return m
+
+
+def _scacchi(m: Mesh, half: float, dark: str, light: str, h: float) -> None:
+	"""Il piano a scacchi 8x8: una tavola chiara e le caselle scure sopra."""
+	m.box((-half - 0.012, 0.0, -half - 0.012), (half + 0.012, h, half + 0.012), "legno_scuro")
+	m.box((-half, h, -half), (half, h + 0.002, half), light)
+	cell = 2 * half / 8
+	for i in range(8):
+		for j in range(8):
+			if (i + j) % 2 == 0:
+				x0, z0 = -half + i * cell, -half + j * cell
+				m.box((x0, h + 0.002, z0), (x0 + cell, h + 0.004, z0 + cell), dark)
+
+
+def scacchiera() -> Mesh:
+	"""Scacchiera di legno con qualche pezzo ancora in piedi: re, regina, torri, pedoni."""
+	m = Mesh()
+	_scacchi(m, 0.14, "legno_scuro", "legno_chiaro", 0.018)
+	top = 0.022
+	cell = 0.28 / 8
+	for k, (i, j, kind) in enumerate([(4, 0, "re"), (3, 0, "regina"), (0, 0, "torre"), (2, 1, "pedone"), (5, 1, "pedone"),
+			(4, 7, "re"), (7, 7, "torre"), (3, 6, "pedone"), (4, 4, "pedone")]):
+		x, z = -0.14 + (i + 0.5) * cell, -0.14 + (j + 0.5) * cell
+		col = "bianco" if j < 4 else "nero"
+		hgt = {"re": 0.06, "regina": 0.055, "torre": 0.04, "pedone": 0.03}[kind]
+		m.frustum((x, 0, z), 0.012, 0.007, top, top + hgt * 0.8, 6, col)
+		sfera(m, (x, top + hgt * 0.85, z), 0.008, col, 6)
+	return m
+
+
+def dama() -> Mesh:
+	"""Damiera con le pedine rosse e nere, tonde e piatte."""
+	m = Mesh()
+	_scacchi(m, 0.14, "nero", "crema", 0.018)
+	top = 0.022
+	cell = 0.28 / 8
+	for i in range(8):
+		for j in list(range(2)) + list(range(6, 8)):
+			if (i + j) % 2 == 0:
+				x, z = -0.14 + (i + 0.5) * cell, -0.14 + (j + 0.5) * cell
+				m.frustum((x, 0, z), 0.014, 0.014, top, top + 0.008, 8, "rosso_scuri" if j < 4 else "nero")
+	return m
+
+
+def bocce() -> Mesh:
+	"""Una cassetta di legno con quattro bocce e il pallino."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.12), (0.2, 0.012, 0.12), "legno")
+	for x0, z0, x1, z1 in [(-0.2, -0.12, 0.2, -0.108), (-0.2, 0.108, 0.2, 0.12), (-0.2, -0.12, -0.188, 0.12), (0.188, -0.12, 0.2, 0.12)]:
+		m.box((x0, 0.0, z0), (x1, 0.06, z1), "legno")
+	for k, (x, z) in enumerate([(-0.12, -0.05), (-0.03, -0.05), (-0.12, 0.05), (-0.03, 0.05)]):
+		sfera(m, (x, 0.055, z), 0.045, "rosso_scuri" if k < 2 else "verde_scuri", 8)
+	sfera(m, (0.1, 0.03, 0.0), 0.018, "giallo", 6)
+	return m
+
+
+def tombola() -> Mesh:
+	"""La tombola: il cartellone, qualche cartella e il sacchetto dei numeri."""
+	m = Mesh()
+	m.box((-0.15, 0.0, -0.1), (0.15, 0.006, 0.1), "crema")  # il cartellone
+	for i in range(6):
+		for j in range(3):
+			x, z = -0.13 + i * 0.05, -0.07 + j * 0.06
+			m.box((x, 0.006, z), (x + 0.035, 0.008, z + 0.04), "rosso_scuri" if (i + j) % 3 == 0 else "bianco")
+	prof = [(0.0, 0.0), (0.045, 0.01), (0.055, 0.05), (0.04, 0.09), (0.015, 0.1), (0.025, 0.12), (0.0, 0.12)]
+	m.lathe(prof, 7, "paglia", center=(0.19, 0.0, 0.0))  # il sacchetto
+	return m
+
+# --- Materiali per i lavori della casa (scheda 21, tools/build_renovation.gd) ------------
+def asse() -> Mesh:
+	"""Un'asse di larice segata, lunga un metro."""
+	m = Mesh()
+	m.box((-0.06, 0.0, -0.5), (0.06, 0.025, 0.5), by_normal("legno_chiaro", "legno"))
+	return m
+
+
+def chiodi() -> Mesh:
+	"""Scatola di cartone piena di chiodi, con due chiodi appoggiati sopra."""
+	m = Mesh()
+	m.box((-0.045, 0.0, -0.03), (0.045, 0.045, 0.03), "cartone")
+	m.box((-0.03, 0.045, -0.012), (0.03, 0.05, -0.006), "acciaio")
+	m.box((-0.02, 0.045, 0.006), (0.035, 0.05, 0.012), "acciaio")
+	return m
+
+
+def pioda() -> Mesh:
+	"""Una pioda: lastra di pietra grigia spaccata a mano, per il tetto."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.22, 5, 0.0, 0.03, by_normal("piode", "piode_scura"), rot=0.4)
+	return m
+
+
+def vetro() -> Mesh:
+	"""Lastra di vetro da finestra, con un filo di carta sui bordi."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.004), (0.2, 0.5, 0.004), "azzurro")
+	m.box((-0.2, 0.0, -0.006), (0.2, 0.02, 0.006), "cartone")
+	m.box((-0.2, 0.48, -0.006), (0.2, 0.5, 0.006), "cartone")
+	return m
+
+
+def mastice() -> Mesh:
+	"""Barattolo di stucco da vetraio, col coperchio a pressione."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.04, 0.0, 0.07, "crema", 8)
+	cil_y(m, (0, 0, 0), 0.043, 0.07, 0.08, "acciaio", 8)
+	return m
+
+
+def cardine() -> Mesh:
+	"""Cardine di ferro battuto: la bandella e il perno."""
+	m = Mesh()
+	m.box((-0.015, 0.0, -0.003), (0.015, 0.11, 0.003), "ferro")
+	cil_y(m, (0.02, 0, 0), 0.007, 0.0, 0.05, "acciaio_scuro", 5)
+	return m
+
+
+def tubo_stufa() -> Mesh:
+	"""Un pezzo di canna fumaria di lamiera, con il collare a un capo."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.06, 0.0, 0.6, "brunito", 8)
+	cil_y(m, (0, 0, 0), 0.066, 0.54, 0.6, "acciaio_scuro", 8)
+	return m
+
+
+def mattone() -> Mesh:
+	"""Mattone refrattario, chiaro, per il focolare."""
+	m = Mesh()
+	m.box((-0.11, 0.0, -0.055), (0.11, 0.06, 0.055), by_normal("intonaco_ocra", "cotto"))
+	return m
+
+
+def calce() -> Mesh:
+	"""Sacchetto di calce, di carta, legato in cima."""
+	m = Mesh()
+	prof = [(0.0, 0.0), (0.085, 0.01), (0.1, 0.09), (0.09, 0.19), (0.04, 0.25), (0.025, 0.27), (0.04, 0.3), (0.0, 0.31)]
+	m.lathe(prof, 6, "intonaco_bianco")
+	m.frustum((0, 0, 0), 0.03, 0.03, 0.25, 0.27, 6, "legno_scuro")
+	return m
+
+
+def tubo() -> Mesh:
+	"""Tubo zincato dell'acqua, filettato ai capi."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.015, 0.0, 0.9, "acciaio", 6)
+	cil_y(m, (0, 0, 0), 0.019, 0.0, 0.04, "acciaio_scuro", 6)
+	cil_y(m, (0, 0, 0), 0.019, 0.86, 0.9, "acciaio_scuro", 6)
+	return m
+
+
+def guarnizione() -> Mesh:
+	"""Guarnizione di gomma: un anello nero."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.022, 0.0, 0.006, "nero", 8)
+	cil_y(m, (0, 0, 0), 0.01, 0.006, 0.007, "acciaio_scuro", 6)
+	return m
+
+
+def rubinetto() -> Mesh:
+	"""Rubinetto d'ottone a muro: corpo, becco in giù e manopola a croce."""
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.016, -0.02, 0.09, "ottone", 6)
+	cil_y(m, (0, 0, 0.075), 0.012, -0.06, 0.0, "ottone", 6)
+	cil_y(m, (0, 0, 0.03), 0.008, 0.0, 0.04, "ottone", 5)
+	m.box((-0.035, 0.04, 0.024), (0.035, 0.05, 0.036), "rame")
+	m.box((-0.006, 0.04, -0.005), (0.006, 0.05, 0.065), "rame")
+	return m
+
+
+def paglia() -> Mesh:
+	"""Un fascio di paglia legato con lo spago."""
+	m = Mesh()
+	cil_z(m, (0, 0.1, 0), 0.1, -0.22, 0.22, by_normal("paglia", "fieno"), 7)
+	cil_z(m, (0, 0.1, 0), 0.105, -0.02, 0.02, "legno_scuro", 7)
+	return m
+
+
+def tela() -> Mesh:
+	"""Telo di sacco piegato in quattro."""
+	m = Mesh()
+	m.box((-0.15, 0.0, -0.1), (0.15, 0.02, 0.1), "fieno")
+	m.box((-0.15, 0.02, -0.1), (0.15, 0.04, 0.095), "erba_secca")
+	return m
+
+
 ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
 	"zappa": zappa, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
@@ -1017,6 +1213,12 @@ CATALOGO = [
 		"kind": "lancio", "damage": 0, "fire_interval": 0.9, "impulse": 0, "projectile": "granata",
 		"projectile_speed": 15, "blast_radius": 7.0, "blast_damage": 140, "fuse": 2.8, "noise_radius": 220,
 	}),
+	# giochi (Interests): il tag del tema li lega a chi ha quel gioco tra i gusti
+	Item("mazzo_carte", "Mazzo di carte", "gioco", 0.1, mazzo_carte),
+	Item("scacchiera", "Scacchiera", "gioco", 1.2, scacchiera),
+	Item("dama", "Dama", "gioco", 1.0, dama),
+	Item("bocce", "Bocce", "gioco", 4.0, bocce),
+	Item("tombola", "Tombola", "gioco", 0.6, tombola),
 	# mobili e cose ingombranti: si spostano tenendo premuto E, non si mettono in tasca
 	Item("sedia", "Sedia", "mobile", 4.0, sedia, carry="ingombrante", seat=True),
 	Item("sgabello", "Sgabello", "mobile", 2.0, sgabello, carry="ingombrante", seat=True),
@@ -1029,6 +1231,21 @@ CATALOGO = [
 	Item("scatola_7_62", "Caricatori 7,62", "munizioni", 0.9, scatola_7_62),
 	Item("scatola_cecchino", "Cartucce da cecchino", "munizioni", 0.4, scatola_cecchino),
 	Item("razzo", "Razzo", "munizioni", 2.2, razzo),
+	# Materiali per i lavori della casa della zia (scheda 21): si consumano nei lavori
+	Item("asse", "Asse di legno", "materiale", 2.0, asse),
+	Item("chiodi", "Scatola di chiodi", "materiale", 0.3, chiodi),
+	Item("pioda", "Pioda", "materiale", 4.0, pioda),
+	Item("vetro", "Lastra di vetro", "materiale", 1.0, vetro),
+	Item("mastice", "Barattolo di mastice", "materiale", 0.4, mastice),
+	Item("cardine", "Cardine", "materiale", 0.2, cardine),
+	Item("tubo_stufa", "Tubo da stufa", "materiale", 1.5, tubo_stufa),
+	Item("mattone", "Mattone refrattario", "materiale", 2.0, mattone),
+	Item("calce", "Sacchetto di calce", "materiale", 2.0, calce),
+	Item("tubo", "Tubo dell'acqua", "materiale", 1.5, tubo),
+	Item("guarnizione", "Guarnizione", "materiale", 0.05, guarnizione),
+	Item("rubinetto", "Rubinetto d'ottone", "materiale", 0.5, rubinetto),
+	Item("paglia", "Fascio di paglia", "materiale", 1.0, paglia),
+	Item("tela", "Telo di sacco", "materiale", 0.5, tela),
 ]
 # Carte e ricordi chiusi nei contenitori delle case (vedi CONTENUTI in genera_paese.py).
 RICORDI = [
@@ -1059,6 +1276,20 @@ RICORDI = [
 
 # Descrizione e tag in più (oltre alla categoria) di ogni oggetto, per data/items/<id>.tres.
 DESCRIZIONI = {
+	"asse": ("Un'asse di larice segata dritta, lunga un metro. Profuma ancora di resina.", ("legno",)),
+	"chiodi": ("Una scatola di chiodi da carpentiere. Qualcuno è già storto.", ("ferramenta",)),
+	"pioda": ("Una lastra di pietra grigia per il tetto. Pesa, e taglia le dita.", ("pietra",)),
+	"vetro": ("Una lastra di vetro da finestra. Meglio non correre.", ("ferramenta",)),
+	"mastice": ("Stucco da vetraio in barattolo: tiene il vetro nel telaio e il vento fuori.", ("ferramenta",)),
+	"cardine": ("Un cardine di ferro battuto, per scuri e porte.", ("ferramenta",)),
+	"tubo_stufa": ("Un pezzo di canna fumaria di lamiera. Dentro è nero di fuliggine.", ("ferramenta",)),
+	"mattone": ("Un mattone refrattario, di quelli che reggono il fuoco.", ("pietra",)),
+	"calce": ("Un sacchetto di calce. Si impasta con l'acqua e tiene insieme mezza valle.", ("pietra",)),
+	"tubo": ("Un tubo zincato per l'acqua, filettato ai due capi.", ("ferramenta",)),
+	"guarnizione": ("Un anello di gomma. Costa niente e senza gocciola tutto.", ("ferramenta",)),
+	"rubinetto": ("Un rubinetto d'ottone nuovo, che si apre con due dita.", ("ferramenta",)),
+	"paglia": ("Un fascio di paglia asciutta, legato con lo spago.", ("fieno",)),
+	"tela": ("Un telo di sacco robusto, piegato in quattro.", ("stoffa",)),
 	"mela": ("Una mela rossa, un po' acerba.", ("frutta",)),
 	"pera": ("Una pera gialla, dolce e un po' farinosa.", ("frutta",)),
 	"uva": ("Un grappolo d'uva nera, dell'ultima vendemmia.", ("frutta",)),
@@ -1080,6 +1311,11 @@ DESCRIZIONI = {
 	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
 	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
 	"torcia": ("Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
+	"mazzo_carte": ("Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette.", ("carte",)),
+	"scacchiera": ("Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo.", ("scacchi",)),
+	"dama": ("Una damiera con le pedine rosse e nere.", ("dama",)),
+	"bocce": ("Quattro bocce e il pallino nella loro cassetta. Pesano.", ("bocce",)),
+	"tombola": ("Il cartellone, le cartelle e il sacchetto con i novanta numeri.", ("tombola",)),
 	"canna": ("Già rollata, a cono. Profuma di prato e di guai.", ("droga", "da_fumare")),
 	"cime_canapa": ("Cime seccate di canapa. Si fumano nella pipa.", ("droga", "da_fumare")),
 	"cocaina": ("Polvere bianca in una bustina. Fa correre, e il cuore ancora di più.", ("droga", "da_tirare")),

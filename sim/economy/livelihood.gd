@@ -8,7 +8,9 @@ extends RefCounted
 ## passano sempre da Money.pay() (R6).
 ##
 ## Chi non ha i soldi lascia stare quello che non gli serve per vivere; il mangiare
-## (un pasto, la spesa) lo prende lo stesso, dà quello che ha e ci sta male.
+## (un pasto, la spesa) lo prende lo stesso, dà quello che ha e ci sta male. Se chi
+## incassa tiene un quaderno dei debiti e gli fa credito (DebtRules), quello che manca
+## finisce sul conto invece.
 
 ## Umore perso quando deve dire "non ho abbastanza".
 const BROKE_MOOD := -6.0
@@ -79,18 +81,41 @@ static func is_essential(action: NpcAction) -> bool:
 	return false
 
 
-## Se la può fare con i soldi che ha (quello che serve per vivere sempre).
-static func affordable(action: NpcAction, mind: NpcMind, prices: PriceList = null) -> bool:
+## Se la può fare con i soldi che ha (quello che serve per vivere sempre). Con `ctx`
+## conta anche il quaderno: chi si fa segnare il superfluo (DebtRules.
+## buys_extras_on_credit) la fa se sul conto c'è ancora posto.
+static func affordable(action: NpcAction, mind: NpcMind, prices: PriceList = null, ctx: WorldContext = null) -> bool:
 	if mind.agent == null:
 		return true
 	var cost := cost_of(action, mind, prices)
-	return cost <= 0 or mind.agent.money >= cost or is_essential(action)
+	if cost <= 0 or mind.agent.money >= cost or is_essential(action):
+		return true
+	return DebtRules.buys_extras_on_credit(mind) and tab_room(action, mind, ctx, prices) >= cost - mind.agent.money
 
 
-## Paga e incassa all'inizio dell'azione. Restituisce {paid, earned, short}: short =
-## quanto mancava (ha dato quello che aveva e ci sta male).
+## Chi segnerebbe sul quaderno il costo di `action` a `mind`: chi incassa di solito
+## (il listino), se tiene un quaderno, è vivo e c'è qualcuno al banco a scrivere. Null
+## se nessuno, o se il mondo non ha un registro dei debiti (i test che non ne hanno bisogno).
+static func tab_keeper(action: NpcAction, mind: NpcMind, ctx: WorldContext, prices: PriceList = null) -> NpcMind:
+	if ctx == null or ctx.debts == null:
+		return null
+	var keeper: NpcMind = ctx.minds.get(payee_of(action, prices))
+	if keeper == null or keeper.is_dead() or keeper.npc_id == mind.npc_id:
+		return null
+	return keeper if receiver(action, mind, ctx, prices) != null else null
+
+
+## Quanti euro di `action` `mind` può ancora farsi segnare (0 = niente credito).
+static func tab_room(action: NpcAction, mind: NpcMind, ctx: WorldContext, prices: PriceList = null) -> int:
+	var keeper := tab_keeper(action, mind, ctx, prices)
+	return DebtRules.room(keeper, mind.npc_id, Debt.TAB, ctx.debts) if keeper != null else 0
+
+
+## Paga e incassa all'inizio dell'azione. Restituisce {paid, earned, short, tab}: tab =
+## quanto è finito sul quaderno di chi incassa; short = quanto mancava e nessuno ha
+## segnato (ha dato quello che aveva e ci sta male).
 static func settle(action: NpcAction, mind: NpcMind, ctx: WorldContext, prices: PriceList = null) -> Dictionary:
-	var out := {"paid": 0, "earned": 0, "short": 0}
+	var out := {"paid": 0, "earned": 0, "short": 0, "tab": 0}
 	if mind.agent == null:
 		return out
 	var cost := cost_of(action, mind, prices)
@@ -100,6 +125,10 @@ static func settle(action: NpcAction, mind: NpcMind, ctx: WorldContext, prices: 
 		if paid > 0 and Money.pay(mind.agent, payee, paid):
 			out["paid"] = paid
 		out["short"] = cost - int(out["paid"])
+		var keeper := tab_keeper(action, mind, ctx, prices) if int(out["short"]) > 0 else null
+		if keeper != null and DebtRules.put_on_tab(ctx.debts, keeper, mind.npc_id, int(out["short"]), action.display_name, ctx.total_hours()) != null:
+			out["tab"] = out["short"]
+			out["short"] = 0
 		if int(out["short"]) > 0:
 			mind.agent.add_mood(BROKE_MOOD)
 	var wage := wage_of(action, mind, prices)

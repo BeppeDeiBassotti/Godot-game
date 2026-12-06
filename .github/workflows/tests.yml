@@ -35,6 +35,8 @@ jobs:
         run: tools/ci/case_dalla_posizione.sh ./godot
       - name: Reazioni umane (orto, sedia d'altri, chi avvisa chi)
         run: tools/ci/reazioni_umane.sh ./godot
+      - name: Soglia privata (fermato sulle scale di casa d'altri)
+        run: tools/ci/soglia_privata.sh ./godot
       - name: Segreti scopribili (attività nascoste viste e rinunce)
         run: tools/ci/segreti_scopribili.sh ./godot
       - name: Arena degli zombie (leva, ondate, premio, uscita)

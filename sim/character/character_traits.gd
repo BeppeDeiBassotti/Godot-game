@@ -43,10 +43,11 @@ const VALUES := {
 
 ## Quale valore tocca un verbo dei ricordi (per il peso sulla stima, MindMemory._worth()).
 const VALUE_OF_VERB := {
-	&"stole": &"soldi", &"stole_from": &"soldi", &"missing_item": &"soldi", &"took": &"soldi", &"debts": &"soldi",
+	&"stole": &"soldi", &"stole_from": &"soldi", &"missing_item": &"soldi", &"took": &"soldi", &"debts": &"soldi", &"left_unpaid": &"soldi",
 	&"lied_about": &"verita", &"broke_promise": &"verita", &"badmouthed": &"verita", &"suspected": &"verita",
 	&"comforted": &"comunita", &"visited": &"comunita", &"kept_company": &"comunita", &"stood_up": &"comunita",
 	&"helped": &"comunita", &"thanked": &"comunita", &"made_peace": &"comunita",
+	&"chatted_nicely": &"comunita", &"shared_interest": &"comunita", &"pestered": &"lavoro",
 	&"entered_home": &"famiglia", &"forced_lock": &"famiglia", &"picked_lock": &"famiglia", &"climbed_window": &"famiglia",
 }
 ## Verbi che pesano di più a un idealista.

@@ -72,7 +72,7 @@ static func flirt(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenera
 		mind.reaction_watch[WATCH_DAY] = ctx.day
 		if spark:
 			Bonds.after_flirt(mind, me, age, rng)
-			PlayerTalk.gain_affection(mind, PLEASED, now)
+			PlayerTalk.gain_affection(mind, PLEASED, now, &"flirt")
 			s.remember(VERB, WEIGHT_WELCOME)
 	if not spark:
 		# niente intesa: non se la prende, ma non scatta niente

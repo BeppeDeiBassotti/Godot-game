@@ -51,7 +51,7 @@ need_id = &"sete"
 script = ExtResource("1_buogg")
 id = &"bere"
 display_name = "Bere"
-base_weight = 1.5
+base_weight = 3.0
 considerations = Array[ExtResource("2_v52gp")]([SubResource("Resource_oqj1r")])
 satisfies = {
 &"bagno": -60.0,
@@ -530,8 +530,8 @@ values = {
 &"soldi": 70.0,
 &"verita": 15.0
 }
-likes = Array[StringName]([&"metanfetamina", &"cocaina", &"canapa", &"alcol", &"nicotina", &"fermata"])
-dislikes = Array[StringName]([&"caserma", &"municipio"])
+likes = Array[StringName]([&"metanfetamina", &"cocaina", &"canapa", &"alcol", &"nicotina", &"fermata", &"carte", &"vecchi_tempi"])
+dislikes = Array[StringName]([&"caserma", &"municipio", &"bestie"])
 
 [sub_resource type="Resource" id="Resource_fqpxo"]
 script = ExtResource("11_xi406")

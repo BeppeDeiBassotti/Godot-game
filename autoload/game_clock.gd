@@ -8,7 +8,7 @@ signal day_changed(day: int)
 ## ricompaiono dove sono le loro menti.
 signal time_skipped(hours: float)
 
-var time := GameTime.starting_at(1, 7.0)
+var time := GameTime.starting_at(1, TimeSkip.CLOCK_START_HOUR)
 ## Quanto corre l'orologio rispetto al resto del gioco: 1.0 = normale. La alza il
 ## materasso mentre dormi (e poi la rimette com'era).
 var speed: float = 1.0

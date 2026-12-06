@@ -66,11 +66,11 @@ Lo **stato** di un lavoro si calcola, non si salva (`RenovationRules.status()`):
 | Acqua | Cambiare i tubi marci (`acqua_tubi`) | 3 tubi, 2 guarnizioni | chiave inglese | 4 (1) | — | acqua 60% | Gigi ×1,4 |
 | Acqua | Montare il rubinetto nuovo (`acqua_rubinetto`) | 1 rubinetto, 1 guarnizione | chiave inglese, cacciavite | 2 | tubi | acqua 40% | Gigi ×1,4 |
 
-In tutto 39 ore di lavoro, di cui almeno 7 da un aiuto, e 46 pezzi di 14 materiali. Chi non è del mestiere rende 0,6 (`RenovationHelp.UNSKILLED`); i bambini (sotto i 14 anni) non danno una mano.
+In tutto 39 ore di lavoro, di cui almeno 7 da un aiuto, e 55 pezzi di 14 materiali. Chi non è del mestiere rende 0,6 (`RenovationHelp.UNSKILLED`); i bambini (sotto i 14 anni) non danno una mano.
 
 ### I materiali
 
-Gli attrezzi ci sono già tutti (`martello`, `sega`, `cacciavite`, `chiave_inglese`, `secchio`). I **14 materiali sono oggetti nuovi**, col tag `materiale`: `asse`, `chiodi`, `pioda`, `vetro`, `mastice`, `cardine`, `tubo_stufa`, `mattone`, `calce`, `tubo`, `guarnizione`, `rubinetto`, `paglia`, `tela`. Li crea `tools/modelli/genera_oggetti.py` (una riga per oggetto, categoria "materiale"), che ha un padrone solo per versione: questa scheda non lo tocca. Finché non ci sono, i lavori esistono e si provano nei test con oggetti finti; `AWAITED_ITEMS` in `tools/build_renovation.gd` li elenca, e il test fallisce se un lavoro chiede un oggetto che non c'è e non è in quell'elenco.
+Gli attrezzi ci sono già tutti (`martello`, `sega`, `cacciavite`, `chiave_inglese`, `secchio`). I **14 materiali** sono oggetti col tag `materiale` (dal 06/12/2026): `asse`, `chiodi`, `pioda`, `vetro`, `mastice`, `cardine`, `tubo_stufa`, `mattone`, `calce`, `tubo`, `guarnizione`, `rubinetto`, `paglia`, `tela`. Li crea `tools/modelli/genera_oggetti.py` (una riga per oggetto in `CATALOGO`, categoria "materiale", con il suo modello); i prezzi sono in `data/economia/prezzi.tres` (da 1 € la guarnizione a 15 € il rubinetto, 237 € per tutta la casa a prezzo di listino). Vanno tutti in tasca; quelli piccoli si impilano (chiodi, cardini, guarnizioni), assi, piode e tubi da stufa occupano una casella l'uno. Foto con `tools/foto/materiali.tscn`. Un lavoro nuovo che chiede un oggetto non ancora fatto lo scrive in `AWAITED_ITEMS` di `tools/build_renovation.gd`: il test fallisce se un lavoro chiede un oggetto che non c'è e non è in quell'elenco.
 
 Dove si trovano (da mettere nel mondo con `tools/modelli/genera_paese.py`, quando tocca a lui):
 
@@ -116,8 +116,10 @@ Quando un lavoro finisce `WorldState` emette `house_job_done(job_id)`: è l'agga
 | Sigla | Cosa | Stato |
 | --- | --- | --- |
 | C1 | Regole, dati, stato salvato, aiuto come favore, F3, test (questa PR) | fatto (06/12/2026) |
-| C2 | I 14 materiali come oggetti (`genera_oggetti.py`), prezzi, dove si trovano nel mondo (`genera_paese.py`, negozio della Pina) | dopo la PR delle pile degli oggetti; chi tiene i due generatori |
-| C3 | Il cantiere nel gioco: un punto per ogni parte della casa (E: guarda, posa i materiali, lavora con l'animazione e il tempo che passa); "Mi darebbe una mano?" nel dialogo (`RenovationTalk`, con la percentuale), aiuto pagato, battute per abitante; pagina **Casa** nel taccuino | dopo S6 dei segreti (dialoghi e mobili sono contesi fino a lì) |
+| C2 | I 14 materiali come oggetti (`genera_oggetti.py`) con i prezzi | fatto (06/12/2026) |
+| C2b | Dove si trovano nel mondo: scaffali del negozio della Pina, cortile di Ernesto, cascina, banco del fabbro, piode attorno alla casa (`genera_paese.py`) | chi tiene `genera_paese.py` nella 0.10 |
+| C3 | **Fatto (06/12)**: il cantiere nel gioco (cavalletto in casa, E apre la finestra dei lavori: posa i materiali, lavora un'ora col tempo che passa); "Mi darebbe una mano?" tra le chiacchiere come favore, con la percentuale; pagina **Casa** nel taccuino. Senza toccare i file dei dialoghi | fatto |
+| C3b | Un punto per ogni parte della casa al posto del cavalletto unico, l'animazione del lavoro, aiuto pagato, battute per abitante sull'aiuto | dopo S6 dei segreti e con le piante nuove (0.10) |
 | C4 | Gli effetti sui bisogni (sonno, acqua, freddo, pioggia), stufa accendibile; il modello della casa che cambia a ogni lavoro (varianti di tetto, scuri, vetri in `genera_case.py`) | con la 0.10 (case e stanze): stesso generatore |
 | C5 | Il paese che ne parla: un lavoro finito è un fatto (`RumorBus.report()`), chi ha aiutato lo racconta, il regista conta la casa nel polso (coesione) | dopo C3 |
 | poi | Lavori in più (cantina, orto, porta, imbiancare), mobili da costruire, aiutare gli altri con le loro case | dopo la 1.0, se piace |
