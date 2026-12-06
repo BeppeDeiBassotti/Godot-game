@@ -97,7 +97,6 @@ func _build() -> void:
 	_off_cell = ItemCell.new(Vector2(46, 46))
 	_off_cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_off_cell.size_flags_vertical = Control.SIZE_SHRINK_END
-	_off_cell.set_key("F")
 	_off_cell.tooltip_text = "Mano sinistra"
 	row.add_child(_off_cell)
 	var off_gap := Control.new()
