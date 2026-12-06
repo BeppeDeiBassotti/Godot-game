@@ -66,8 +66,8 @@ static func topics() -> Array[DialogueTopic]:
 			"about": &"miniera", "secret_id": &"miniera",
 			"answer_surface": "Mio nonno ci lavorava, a Santa Barbara. Ho il suo quaderno. Scriveva malissimo, tipo un medico.",
 			"teaches_surface": [&"giulia_nonno_minatore"],
-			"answer_half": "C'è una frase che non capisco: 'una vena che il caposquadra non ha messo a rapporto'. Cioè: che vena? Il talco? Qualcuno qui lo sa e fa finta di niente. Me lo sento.",
-			"min_rapport_half": 25.0, "teaches_half": [&"vena_non_a_rapporto"],
+			"answer_half": "C'è una frase che non capisco: 'in fondo al ramo basso una sala grande, asciutta, che sulle carte non c'è'. E l'altra notte, in una foto dei larici a posa lunga, dalla montagna saliva un filo di fumo. Lassù non ci sono case. Me lo sento, qui qualcuno fa finta di niente.",
+			"min_rapport_half": 25.0, "teaches_half": [&"sala_non_sulle_carte"],
 		}),
 		T.topic(&"g_paese", "Com'è tornare qui, dopo Milano?", {
 			"answer_surface": "Tipo vivere in un presepe dove le statuine ti giudicano.",

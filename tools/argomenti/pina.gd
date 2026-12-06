@@ -71,8 +71,8 @@ static func topics() -> Array[DialogueTopic]:
 			"secret_id": &"miniera",
 			"answer_surface": "Ernesto il martedì, sempre il martedì. Don Livio pane, una mela e una candela. Ogni giorno una candela.",
 			"teaches_surface": [&"livio_candele"],
-			"answer_half": "Don Livio una volta mi ha pagato con venti franchi svizzeri. 'Per sbaglio', ha detto. Un prete coi franchi svizzeri, quassù. Io non dico niente. Io conto.",
-			"min_rapport_half": 30.0, "teaches_half": [&"livio_franchi_pina"],
+			"answer_half": "Don Livio mi ha fatto ordinare una bilancia di precisione, 'per le ostie'. E sacchettini per il gelo, a centinaia. Ernesto sturalavandini e alcol a casse, 'per la grappa'. Io non dico niente. Io conto.",
+			"min_rapport_half": 30.0, "teaches_half": [&"livio_bilancia_pina"],
 		}),
 		T.topic(&"p_pacchi", "<<Ritira|Ritiri>> anche i pacchi, per il paese?", {
 			"secret_id": &"cavaliere",

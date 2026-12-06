@@ -351,7 +351,7 @@ func test_answer_about_someone_elses_secret_is_testimony() -> void:
 	var s := _start()
 	assert_true(mind.secret(&"miniera") == null, "la miniera non è un segreto di Rosa")
 	s.ask_topic(_topic(s, &"r_sindaco"), ctx, ctx.rng)
-	assert_true(know.knows(&"aldo_cartoline_lugano"))
+	assert_true(know.knows(&"aldo_pacchi_vetreria"))
 	assert_true(know.has_clue(&"rosa@miniera"), "l'indizio scritto per Rosa")
 	assert_eq(mind.relationship_with(AgentState.PLAYER_ID).suspicion, 0.0, "senza sensibilità non si insospettisce")
 
