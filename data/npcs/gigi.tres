@@ -656,6 +656,6 @@ shirt_color = Color(0.85, 0.85, 0.8, 1)
 pants_color = Color(0.22, 0.2, 0.18, 1)
 hair_color = Color(0.7, 0.7, 0.7, 1)
 hair_style = &"calvo"
-outfit = Array[StringName]([&"pancia", &"grembiule"])
+outfit = Array[StringName]([&"pancia", &"grembiule", &"nasone"])
 accent_color = Color(0.85, 0.84, 0.78, 1)
 height_scale = 1.04
