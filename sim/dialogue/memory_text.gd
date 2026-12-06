@@ -130,6 +130,9 @@ const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina"}
 ## `names`: id -> nome da mostrare (gli NPC). Il giocatore è "il forestiero", a meno che
 ## `names` non dica come lo chiama chi racconta (PlayerNames.names_for).
 static func describe(m: Memory, names: Dictionary) -> String:
+	# quello che il giocatore ha raccontato di sé (PlayerStory)
+	if m.verb == PlayerStory.VERB:
+		return PlayerStory.describe(m, names)
 	var template: String = VERBS.get(m.verb, "{s} e {o}: qualcosa è successo{luogo}")
 	# un segreto si racconta con le sue parole (Secret.told_as, con {s} = il padrone)
 	var secret := SecretCatalog.shared().by_fact(m.key())
