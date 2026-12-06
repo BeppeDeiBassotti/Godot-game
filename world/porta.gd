@@ -308,16 +308,12 @@ func _close_forgotten(delta: float) -> void:
 
 
 func _anyone_moving() -> bool:
-	# conta chi si muove o vuole muoversi lì vicino: chi è seduto, sdraiato o fermo a fare
-	# altro non la tiene aperta (se poi riparte, la riapre). Non si guarda la mente: chi va
-	# a letto ha già l'azione "dormire" mentre cammina, e deve poter entrare.
+	# conta chi è lì vicino in piedi, anche fermo un attimo (aspetta, si scansa, spinge
+	# contro l'anta): solo chi è seduto o sdraiato a letto (Character.seated) non la tiene
+	# aperta. Non si guarda la mente: chi va a letto ha già l'azione "dormire" mentre
+	# cammina verso casa, e deve poter entrare.
 	for npc in _npcs_near:
-		if not is_instance_valid(npc) or npc.get(&"seated") == true:
-			continue
-		var wish: Variant = npc.get(&"move_input")
-		var vel := (npc as CharacterBody3D).velocity if npc is CharacterBody3D else Vector3.ZERO
-		vel.y = 0.0
-		if vel.length() > 0.1 or (wish is Vector3 and (wish as Vector3).length() > 0.1):
+		if is_instance_valid(npc) and npc.get(&"seated") != true:
 			return true
 	return false
 
