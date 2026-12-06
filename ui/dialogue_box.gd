@@ -23,6 +23,8 @@ var type_speed: float = 90.0
 const MAX_DISTANCE := 4.0
 
 var session: DialogueSession
+## Una scena scritta (scheda 19, anche in Ink) al posto della conversazione di sempre.
+var scene_view: DialogueSceneView
 var npc: Node3D
 var player: Node3D
 var _choices: Array[DialogueOption] = []
@@ -91,7 +93,7 @@ func _ready() -> void:
 
 
 func is_open() -> bool:
-	return session != null
+	return session != null or scene_view != null
 
 
 func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false) -> void:
@@ -103,6 +105,8 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	if feel is FeelParams:
 		type_speed = feel.dialogue_type_speed
 	var mind: NpcMind = npc.mind
+	if not at_door and not threshold and _start_scene(mind):
+		return
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)
 	session.at_door = at_door
 	session.reader = ModelReader.new(PHRASE_MODEL)
@@ -120,9 +124,31 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	_show_line()
 
 
+## Se c'è una scena scritta pronta per il saluto (WorldScenes.ready), parte quella al posto
+## della conversazione di sempre. Vero se è partita.
+func _start_scene(mind: NpcMind) -> bool:
+	var here: StringName = WorldState.npc_places.get(mind.npc_id, &"")
+	var waiting := WorldState.scene_works.ready(mind, TalkScene.ON_GREETING, here)
+	if waiting == null:
+		return false
+	scene_view = DialogueSceneView.new(self, WorldState.scene_works.begin(waiting, mind, here), mind, here)
+	if player.has_method("lock_controls"):
+		player.lock_controls(&"dialogo", true)
+	npc.begin_conversation(player)
+	name_label.text = Acquaintance.shown_name(WorldState.player_knowledge, mind.npc_id, mind.display_name)
+	root.visible = true
+	_prepare_babble(mind)
+	scene_view.show_next()
+	return true
+
+
 func close() -> void:
 	if not is_open():
 		return
+	if scene_view != null:
+		var view := scene_view
+		scene_view = null
+		view.finish()
 	session = null
 	_answer_edit.release_focus()
 	_answer_edit.visible = false
@@ -138,6 +164,9 @@ func close() -> void:
 
 
 func choose(index: int) -> void:
+	if scene_view != null:
+		scene_view.choose(index)
+		return
 	if not is_open() or _typing:
 		return
 	if session.over:
@@ -223,7 +252,9 @@ func _input(event: InputEvent) -> void:
 	elif key.keycode >= KEY_KP_1 and key.keycode <= KEY_KP_9:
 		n = key.keycode - KEY_KP_1
 	elif key.keycode == KEY_SPACE or key.keycode == KEY_ENTER or key.keycode == KEY_E:
-		if _typing:
+		if scene_view != null:
+			scene_view.advance()
+		elif _typing:
 			_finish_typing()
 		elif session.over:
 			close()
@@ -270,7 +301,8 @@ func _set_choices_shown(shown: bool) -> void:
 	if shown:
 		_choices_tween = create_tween()
 		_choices_tween.tween_property(choices_box, "modulate:a", 1.0, CHOICES_FADE_SECONDS)
-		_update_hint()
+		if scene_view == null:
+			_update_hint()
 	else:
 		choices_box.modulate.a = 0.0
 

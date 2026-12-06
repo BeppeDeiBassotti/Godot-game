@@ -44,6 +44,9 @@ const TABLES: Array[StringName] = [SECRET, BOND]
 @export var bonus: float = 0.0
 ## Per le prove: come si chiama questo fattore sotto la finestra ("Hai la prova").
 @export var label: String = ""
+## Non vuoto = vale se vale almeno una di queste ("ha visto la lattina O i disegni");
+## allora `kind` e `key` non contano. Lo scrivono le scene in Ink (SceneWords, " o ").
+@export var any_of: Array[SceneGate] = []
 
 
 static func make(gate_kind: StringName, gate_key: Variant = &"", least: float = -INF, most: float = INF) -> SceneGate:
@@ -76,7 +79,24 @@ func boost(amount: float, text: String) -> SceneGate:
 ## Vale con questi valori? `values`: tipo -> numero, elenco o tabella (SceneFacts).
 ## Un valore che manca conta come zero, elenco vuoto, tabella vuota.
 func holds(values: Dictionary) -> bool:
+	if not any_of.is_empty():
+		for g in any_of:
+			if g != null and g.holds(values):
+				return not negate
+		return negate
 	return _holds(values) != negate
+
+
+## Una condizione che vale se ne vale almeno una.
+static func either(gates: Array[SceneGate]) -> SceneGate:
+	var g := SceneGate.new()
+	g.any_of = gates
+	return g
+
+
+## Una condizione che vale sempre (per i fattori fissi di una prova: "È orgoglioso").
+static func always() -> SceneGate:
+	return SceneGate.make(REGARD, -INF, INF)
 
 
 func _holds(values: Dictionary) -> bool:
