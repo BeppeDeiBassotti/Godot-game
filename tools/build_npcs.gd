@@ -14,6 +14,9 @@ const DOMENICA: Array[int] = [6]
 const GIOVEDI: Array[int] = [3]
 ## Le notti della miniera: tra martedì e mercoledì, tra sabato e domenica (dopo mezzanotte).
 const NOTTI_MINIERA: Array[int] = [2, 6]
+## Il lunedì: Don Livio pesa il pacco di Ernesto, Aldo (il primo del mese) lo porta via.
+const LUNEDI: Array[int] = [0]
+const MAR_DOM: Array[int] = [1, 2, 3, 4, 5, 6]
 ## I giorni in cui Ernesto si alza all'ora solita (gli altri ha fatto la notte in miniera).
 const GIORNI_RIPOSATI: Array[int] = [0, 1, 3, 4, 5]
 const TUTTI: Array[int] = []
@@ -607,6 +610,7 @@ func don_livio() -> NpcDefinition:
 		at_station(act(A, &"canonica", "Leggere il breviario", &"leggere", &"casa_don_livio", 2.0, 1.0, {&"scopo": 10.0, &"divertimento": 12.0}, [need_c(&"scopo")], [[14.0, 16.5]]), &"leggere"),
 		at_station(act(A, &"orto_canonica", "Curare l'orto della canonica", &"zappare", &"casa_don_livio", 1.0, 0.5, {&"scopo": 12.0, &"divertimento": 8.0}, [need_c(&"scopo"), window(8.0, 18.5)], [[10.0, 11.5]]), &"zappare"),
 		at_station(act(A, &"campana", "Suonare la campana", &"suonare_campana", &"chiesa", 0.4, 1.0, {&"scopo": 10.0}, [window(18.0, 20.0)], [[18.5, 19.5]]), &"campana"),
+		weigh_packets(),
 		at_station(act(T, &"messa", "Celebrare la messa", &"celebrare", &"chiesa", 1.5, 3.0, {&"scopo": 30.0, &"socialita": 10.0}, [days(DOMENICA), window(9.0, 11.5)], [[9.5, 11.5]]), &"altare"),
 		cards(),
 		act(T, &"osteria", "Briscola all'osteria", &"parlare", &"osteria", 1.0, 0.6, {&"socialita": 15.0, &"divertimento": 25.0}, [need_c(&"socialita"), window(11.0, 24.0)], [[20.5, 22.0]]),
@@ -636,7 +640,12 @@ func don_livio() -> NpcDefinition:
 		commit(&"visite", "Visite alle case", &"visite", 16.25, 0.9, 0.5, LUN_SAB, 1.25, [&"visite_piazza"]),
 		commit(&"campana", "Campana della sera", &"campana", 19.0, 0.3, 0.8),
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.7, GIOVEDI),
-		bedtime(22.25),
+		# il lunedì notte, in sacrestia, pesa e insacchetta il pacco che Ernesto gli ha
+		# portato all'alba "con le uova" (docs/storia/segreti.md, sez. 1); a chi chiede
+		# stava leggendo il breviario. Poi a letto più tardi del solito.
+		covert(commit(&"sacrestia", "Il breviario in chiesa", &"pesare_bustine", 22.5, 1.0, 0.9, LUNEDI, 1.0), &"miniera", &"canonica"),
+		bedtime(22.25, MAR_DOM),
+		bedtime(23.5, LUNEDI),
 	]
 	d.workplaces = {&"chiesa": "parroco"}
 	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
@@ -759,6 +768,28 @@ static func night_dig() -> NpcAction:
 		{&"scopo": 10.0}, [days(NOTTI_MINIERA), window(0.5, 4.5)], [])
 	a.interruptible = false  # è salito apposta: la sete aspetta (rinuncia solo se lo vedono, CovertRules)
 	return a
+
+
+## Don Livio in sacrestia, di notte: bilancina e bustine. Solo come impegno nascosto.
+static func weigh_packets() -> NpcAction:
+	var a := act(A, &"pesare_bustine", "Pesare le bustine in sacrestia", &"armeggiare", &"chiesa", 1.0, 0.0,
+		{&"scopo": 10.0}, [days(LUNEDI), window(22.0, 24.0)], [])
+	a.interruptible = false
+	return a
+
+
+## Aldo in municipio: le bustine nelle scatole dell'archivio. Solo come impegno nascosto.
+static func load_boxes() -> NpcAction:
+	var a := act(A, &"caricare_scatole", "Caricare le scatole dell'archivio", &"armeggiare", &"municipio", 0.75, 0.0,
+		{&"scopo": 10.0}, [days(LUNEDI), window(7.5, 9.5)], [])
+	a.interruptible = false
+	return a
+
+
+## Un impegno che vale solo la prima settimana del mese ("il primo lunedì").
+static func monthly(c: Commitment) -> Commitment:
+	c.first_week_only = true
+	return c
 
 
 static func evening_grappa() -> NpcAction:
@@ -1081,10 +1112,14 @@ func aldo() -> NpcDefinition:
 		at_station(act(A, &"pratiche", "Le pratiche del pomeriggio", &"scrivere", &"municipio", 1.0, 0.6, {&"scopo": 12.0}, [days(FERIALI), window(15.0, 17.0)], [[15.0, 16.5]]), &"timbrare"),
 		act(T, &"osteria", "Un bicchiere all'osteria, in qualità di sindaco", &"bere_seduto", &"osteria", 1.0, 0.8, {&"socialita": 20.0, &"divertimento": 15.0, &"sete": 6.0}, [window(18.0, 22.0)], [[18.5, 20.0]]),
 		at_station(act(A, &"ordinanze", "Scrivere un'ordinanza", &"scrivere", &"municipio", 1.0, 1.2, {&"scopo": 20.0}, [need_c(&"scopo"), window(8.0, 19.0)], [[15.0, 17.0]]), &"timbrare"),
+		load_boxes(),
 		cards(),
 		sunday_mass(1.0),
 	])
 	d.schedule = [
+		# il primo lunedì del mese carica le bustine nelle scatole dell'archivio per la
+		# "trasferta in Provincia" (docs/storia/segreti.md, sez. 1); a chi chiede, timbra.
+		monthly(covert(commit(&"scatole", "Le carte per la Provincia", &"caricare_scatole", 8.0, 0.75, 0.9, LUNEDI, 0.75), &"miniera", &"timbrare")),
 		commit(&"ufficio", "L'ufficio in municipio", &"timbrare", 9.0, 3.0, 0.8, LUN_SAB, 0.5),
 		commit(&"messa", "Messa in prima fila", &"messa", 10.0, 1.0, 0.9, DOMENICA),
 		commit(&"giro", "Il giro della piazza", &"giro_piazza", 12.25, 0.5, 0.5, TUTTI, 1.0),

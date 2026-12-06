@@ -51,10 +51,9 @@ func plan_day(day: int, commitments: Array[Commitment], impulsivity: float = 0.0
 		return
 	planned_day = day
 	entries = entries.filter(func(e: Dictionary) -> bool: return e["outcome"] == "PENDING")
-	var weekday := GameTime.weekday_of(day)
 	var day_start := (day - 1) * 24.0
 	for c in commitments:
-		if c == null or not c.applies_on(weekday):
+		if c == null or not c.applies_on_day(day):
 			continue
 		if day_start + c.start_hour + c.tolerance_hours < now:
 			continue  # la partita comincia a giornata avviata: quello che è già passato non conta
