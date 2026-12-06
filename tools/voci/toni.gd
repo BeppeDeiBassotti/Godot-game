@@ -272,4 +272,22 @@ static func voice() -> VoiceProfile:
 		"attivita_piante": ["Piante mie. Mh. Crescono bene, quassù. Non chiedere altro.", "Erbe per la pipa. Le annaffio io, le fuma Tóni."],
 		"dorme": ["Zzz... Bianchina... torna qui... zzz."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"toni", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_bestie": ["Le bestie, mh. Bianchina capisce più di mezzo paese. L'altra metà non conta.", "Vacca che mangia bene, latte che fa bene. Lo diceva mio nonno."],
+	"interesse_ama_montagna": ["La montagna. Mh. Su all'alpeggio, d'estate, non senti niente. Solo i campanacci. È giusto così.", "Chi va piano va sano e va lontano. In montagna, soprattutto."],
+	"interesse_ama_carte": ["Carte. Mh. Scopa d'assi. Su all'alpeggio con il socio, la sera, al lume.", "Chi ha fortuna al gioco... boh. Io non ce l'ho né qua né là."],
+	"interesse_tiepido": ["{tema}. Boh.", "Mh. Non so niente di {tema}."],
+	"interesse_odia": ["Fotografie? Mh. Rubano l'anima. Lo diceva mia nonna. Non ci credo, ma non me ne faccio.", "No. Di quello no."],
+	"regalo_adora": ["Mh. {oggetto}. Per me? ...Bundì. Cioè, grazie.", "Eh. Questo sì. Lo dico a Bianchina."],
+	"regalo_grazie": ["Mh. Grazie."],
+	"regalo_no": ["No. Tienilo."],
+	"fretta_ancora": ["Ancora. Mh. {motivo}. Corto."],
+	"fretta_basta": ["Basta. Le bestie non aspettano. Vado."],
+}

@@ -189,4 +189,21 @@ static func voice() -> VoiceProfile:
 		"parolaccia_ride": ["Ah ah! Come Ernesto quando si dà il martello sul dito."],
 		"passa_amico_nome": ["Ciao {tuo_nome}! Passa a trovarci."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"ines", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_cucina": ["La cucina, oh, finalmente qualcuno che ne parla! La polenta concia la faccio con la toma di Tóni, e Ernesto ne mangia tre piatti. Tre!", "Senti, i tajarin si tirano col mattarello, non con la macchinetta. Madonna santa, la macchinetta."],
+	"interesse_ama_dama": ["La dama! Da ragazza battevo tutti, anche mio padre. Ernesto non vuole più giocare con me, e sai perché.", "Su, una partita a dama è l'unica cosa che mi fa stare seduta dieci minuti."],
+	"interesse_tiepido": ["{tema}? Mah, sai, non ne so tanto. Ma raccontami pure.", "Oh, {tema}. Ognuno ha le sue fissazioni, no?"],
+	"interesse_odia": ["Le bocce, per carità. Ernesto e i suoi amici ci passano le domeniche e tornano a casa che litigano.", "Senti, cambiamo argomento, che questo non lo sopporto."],
+	"regalo_adora": ["Ma no! {oggetto}! Ma come facevi a saperlo? Vieni qua, che ti abbraccio. Su!", "Madonna santa, che pensiero. Grazie, davvero."],
+	"regalo_grazie": ["Oh, grazie! {oggetto} in casa serve sempre."],
+	"regalo_no": ["No, guarda, {oggetto} tienilo. Non è roba che voglio in casa."],
+	"fretta_ancora": ["Ancora? Te l'ho detto: {motivo}. Su, sbrigati."],
+	"fretta_basta": ["Adesso basta, lasciami andare! Madonna santa, ho mille cose da fare!"],
+}

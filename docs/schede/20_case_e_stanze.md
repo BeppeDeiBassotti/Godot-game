@@ -107,6 +107,10 @@ Regole per il generatore (un solo thread tocca `genera_paese.py`, `genera_case.p
 
 Gli indizi dei segreti che oggi stanno "in casa" vanno nella stanza giusta (lo studio, l'archivio, la sacrestia, la cantina): frugare lì costa di più che in cucina, ed è giusto così.
 
+### Una porta verso la parte privata (richiesta dell'utente, 05/12)
+
+Ogni bottega e ogni ufficio con la casa sopra (negozio, caserma, comune, ambulatorio, osteria) nelle piante nuove ha **una porta** tra il locale e la parte privata (ai piedi della scala o sul pianerottolo), con la sua serratura e la chiave di chi ci abita. La stanza oltre la porta è `PRIVATE`. Fino ad allora vale la soglia a quota di `ThresholdRules` (fatta, PR #199: chi comincia a salire viene fermato da chi ci abita, col dialogo "Dove vai?"); con le stanze vere quella regola passa a `RoomRules.step()` e la domanda scatta alla porta.
+
 ### Latrine e bagni
 
 - **Latrina esterna** (Ottavio, osteria, baita): casotto con **quattro pareti, tetto e porta** (`Door` senza serratura, con il chiavistello). È una stanza `latrina`: `PRIVATE` quelle di casa, `PUBLIC` quella dell'osteria.

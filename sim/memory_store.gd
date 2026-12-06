@@ -21,6 +21,10 @@ func add(m: Memory) -> void:
 		memories.append(m)
 		return
 	existing.salience = 1.0
+	# rifatto più forte (lo stesso verso): pesa di più. Così un gesto gentile ripetuto
+	# giorno dopo giorno lascia un ricordo che cresce (Warmth), come un torto ripetuto.
+	if signf(m.emotional_weight) == signf(existing.emotional_weight) and absf(m.emotional_weight) > absf(existing.emotional_weight):
+		existing.emotional_weight = m.emotional_weight
 	existing.apologized = false  # l'ha rifatto: le scuse di prima non valgono più
 	# Conta l'ultima volta, e si ricorda la prima (scheda 15: multe pagate, chi ha cominciato).
 	var first := minf(existing.started(), m.started())
