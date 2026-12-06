@@ -28,7 +28,7 @@ func _init() -> void:
 	ctx.player_place = &"piazzetta"
 	secret = S.secret(&"contrabbando", &"ernesto", {
 		"title": "Ernesto porta fuori i cristalli", "vague_title": "Ernesto di notte va alla miniera",
-		"fact_verb": &"cooks_drugs", "fact_object": &"cristalli",
+		"fact_verb": &"smuggles", "fact_object": &"cristalli",
 		"vague_as": ["{chi} di notte traffica qualcosa su alla miniera"],
 	}, [
 		S.item(&"registro", &"lettera_ines", 40.0, "Una lettera che parla di quella notte.", true),

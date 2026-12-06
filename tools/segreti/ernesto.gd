@@ -1,5 +1,5 @@
 extends RefCounted
-## I segreti di ernesto, dalla storia approvata dall'utente il 05/12/2026 (la miniera cambiata il 06/12: laboratorio, non cristalli) (docs/storia/segreti.md).
+## I segreti di ernesto, dalla storia approvata dall'utente il 05/12/2026 (docs/storia/segreti.md).
 ## Cambiare un segreto = cambiare prima quel documento. Poi: tools/build_secrets.gd.
 
 const S := preload("res://tools/segreti/_base.gd")
@@ -8,29 +8,29 @@ const S := preload("res://tools/segreti/_base.gd")
 static func secrets() -> Array[Secret]:
 	return [
 		S.secret(&"miniera", &"ernesto", {
-			"title": "Il laboratorio di Santa Barbara", "vague_title": "Luci alla miniera", "kind": Secret.Kind.DARK,
-			"description": "In fondo al ramo basso della miniera chiusa c'è una sala che sulle carte non esiste. Dal 1998 lì dentro c'è un laboratorio di metanfetamina: Ernesto, che sa distillare, ci sale di notte il martedì e il sabato dal cunicolo del vento e porta giù il pacco. Don Livio pesa e imbusta in sacrestia, il sindaco Aldo porta tutto in città il primo lunedì del mese. I soldi tengono in piedi il Comune, la scuola e il tetto della chiesa.",
-			"fact_verb": &"cooks_drugs", "fact_object": &"miniera",
-			"told_as": "{s}, Don Livio e il sindaco fanno la droga di notte dentro la miniera e la vendono in città",
-			"vague_as": ["Di notte alla miniera ci va qualcuno, cercano l'oro", "Dalla miniera di notte esce un fumo che puzza"],
+			"title": "La vena di Santa Barbara", "vague_title": "Luci alla miniera", "kind": Secret.Kind.DARK,
+			"description": "Nel 1986, all'ultimo turno, Ernesto ha trovato una vena di cristallo di rocca e fluorite rosa e non l'ha messa a rapporto. Dal 1998 la scava di notte, il martedì e il sabato, dal cunicolo del vento. Don Livio pulisce i cristalli in sacrestia, il sindaco Aldo li porta a Lugano il primo lunedì del mese e li vende al signor Keller. I soldi tengono in piedi il Comune, la scuola e il tetto della chiesa.",
+			"fact_verb": &"smuggles", "fact_object": &"miniera",
+			"told_as": "{s}, Don Livio e il sindaco scavano cristalli di notte alla miniera e li vendono in Svizzera",
+			"vague_as": ["Di notte alla miniera ci va qualcuno, cercano l'oro", "Il sindaco va in Svizzera a portare i soldi del Comune"],
 			"involved": [&"don_livio", &"aldo"],
 			"stake": 90.0, "cover": "Vado giù in cantina a farmi una grappa.",
 			"aftermath": [&"giustizia", &"scena", &"perde_posto", &"nega_per_sempre"],
 		}, [
-			S.witnessed(&"visto_al_cunicolo", &"cuocere_miniera", &"miniera", 50.0, "Ernesto entra di notte nel cunicolo del vento con la lanterna e una tanica."),
-			S.witnessed(&"visto_in_sacrestia", &"pesare_bustine", &"chiesa", 45.0, "Don Livio di notte in sacrestia: sul tavolo, tra i teli dell'altare, una bilancina e delle bustine."),
-			S.evidence(&"quaderno_delle_consegne", &"quaderno_delle_consegne", &"municipio", 45.0, "Tra le carte del sindaco un quaderno: date, grammi, cifre. Una riga ogni primo lunedì del mese."),
+			S.witnessed(&"visto_al_cunicolo", &"scavare_miniera", &"miniera", 50.0, "Ernesto entra di notte nel cunicolo del vento con la lanterna e il martello."),
+			S.witnessed(&"visto_in_sacrestia", &"pulire_cristalli", &"chiesa", 45.0, "Don Livio di notte in sacrestia: sul tavolo, tra i teli dell'altare, dei cristalli."),
+			S.evidence(&"ricevuta_keller", &"ricevuta_keller", &"municipio", 45.0, "Una ricevuta di Keller Mineralien, Lugano, tra le carte del sindaco."),
 			S.place(&"registro_trasferte", &"registro_trasferte", &"municipio", 20.0, "Il registro del Comune: una trasferta \"in Provincia\" ogni primo lunedì del mese."),
 			S.place(&"chiave_cancello_miniera", &"chiave_cancello_miniera", &"municipio", 15.0, "La chiave del cancello della miniera, nuova, nel cassetto del sindaco."),
-			S.place(&"banconote_nella_busta", &"banconote_nella_busta", &"chiesa", 20.0, "Nella busta delle offerte ci sono banconote da cinquecento, arrotolate strette."),
-			S.place(&"cristallo_azzurro", &"cristallo_azzurro", &"casa_ernesto", 25.0, "Un cristallino azzurro sul pavimento della cantina di Ernesto. Non è zucchero."),
-			S.place(&"puzza_di_chimica", &"puzza_di_chimica", &"casa_ernesto", 15.0, "All'alba la giacca di Ernesto, appesa all'ingresso, puzza di ammoniaca."),
+			S.place(&"franchi_nella_busta", &"franchi_nella_busta", &"chiesa", 20.0, "Nella busta delle offerte ci sono dei franchi svizzeri."),
+			S.place(&"scheggia_fluorite", &"scheggia_fluorite", &"casa_ernesto", 25.0, "Una scheggia di fluorite rosa sul pavimento della cantina di Ernesto."),
+			S.place(&"polvere_sugli_scarponi", &"polvere_sugli_scarponi", &"casa_ernesto", 15.0, "All'alba gli scarponi di Ernesto sono bianchi di polvere di talco."),
 			S.place(&"disegno_di_michele", &"disegno_di_michele", &"scuola", 25.0, "Un disegno di Michele appeso in classe: \"papà nella montagna con la luce\"."),
-			S.place(&"quaderno_del_nonno", &"quaderno_del_nonno", &"casa_giulia", 25.0, "Il quaderno del nonno di Giulia: \"in fondo al ramo basso una sala grande, asciutta, che sulle carte non c'è\"."),
+			S.place(&"quaderno_del_nonno", &"quaderno_del_nonno", &"casa_giulia", 25.0, "Il quaderno del nonno di Giulia: \"una vena che il caposquadra non ha messo a rapporto\"."),
 			S.testimony(&"toni@miniera", &"toni", 15.0, "Tóni: di notte sul sentiero della miniera si vede una luce. Per lui è il Lungo."),
-			S.testimony(&"rosa@miniera", &"rosa", 15.0, "Rosa: al sindaco arrivano pacchi di vetreria da laboratorio, \"per la scuola\"."),
-			S.testimony(&"pina@miniera", &"pina", 15.0, "La Pina: Ernesto compra sturalavandini e alcol a casse. \"Per la grappa\", dice."),
-			S.overheard(&"complici_miniera", &"complici_miniera", 35.0, "Due di loro, da soli, parlavano sottovoce della \"cotta\" e della consegna di lunedì."),
+			S.testimony(&"rosa@miniera", &"rosa", 15.0, "Rosa: al sindaco arrivano cartoline da Lugano."),
+			S.testimony(&"pina@miniera", &"pina", 15.0, "La Pina: una volta Don Livio ha pagato con venti franchi svizzeri, \"per sbaglio\"."),
+			S.overheard(&"complici_miniera", &"complici_miniera", 35.0, "Due di loro, da soli, parlavano sottovoce della vena e di Lugano."),
 		]),
 		S.secret(&"grappa_ernesto", &"ernesto", {
 			"title": "La grappa di Ernesto", "vague_title": "La cantina di Ernesto", "kind": Secret.Kind.SMALL,

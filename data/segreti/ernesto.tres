@@ -9,31 +9,31 @@ script = ExtResource("3_qlor4")
 id = &"visto_al_cunicolo"
 secret_id = &"miniera"
 kind = 3
-ref = &"cuocere_miniera"
+ref = &"scavare_miniera"
 place = &"miniera"
 strength = 50.0
-note = "Ernesto entra di notte nel cunicolo del vento con la lanterna e una tanica."
+note = "Ernesto entra di notte nel cunicolo del vento con la lanterna e il martello."
 
 [sub_resource type="Resource" id="Resource_xwxwg"]
 script = ExtResource("3_qlor4")
 id = &"visto_in_sacrestia"
 secret_id = &"miniera"
 kind = 3
-ref = &"pesare_bustine"
+ref = &"pulire_cristalli"
 place = &"chiesa"
 strength = 45.0
-note = "Don Livio di notte in sacrestia: sul tavolo, tra i teli dell'altare, una bilancina e delle bustine."
+note = "Don Livio di notte in sacrestia: sul tavolo, tra i teli dell'altare, dei cristalli."
 
 [sub_resource type="Resource" id="Resource_v3big"]
 script = ExtResource("3_qlor4")
-id = &"quaderno_delle_consegne"
+id = &"ricevuta_keller"
 secret_id = &"miniera"
 kind = 1
-ref = &"quaderno_delle_consegne"
+ref = &"ricevuta_keller"
 place = &"municipio"
 strength = 45.0
 proof = true
-note = "Tra le carte del sindaco un quaderno: date, grammi, cifre. Una riga ogni primo lunedì del mese."
+note = "Una ricevuta di Keller Mineralien, Lugano, tra le carte del sindaco."
 
 [sub_resource type="Resource" id="Resource_4rywp"]
 script = ExtResource("3_qlor4")
@@ -57,33 +57,33 @@ note = "La chiave del cancello della miniera, nuova, nel cassetto del sindaco."
 
 [sub_resource type="Resource" id="Resource_6xhms"]
 script = ExtResource("3_qlor4")
-id = &"banconote_nella_busta"
+id = &"franchi_nella_busta"
 secret_id = &"miniera"
 kind = 1
-ref = &"banconote_nella_busta"
+ref = &"franchi_nella_busta"
 place = &"chiesa"
 strength = 20.0
-note = "Nella busta delle offerte ci sono banconote da cinquecento, arrotolate strette."
+note = "Nella busta delle offerte ci sono dei franchi svizzeri."
 
 [sub_resource type="Resource" id="Resource_uluww"]
 script = ExtResource("3_qlor4")
-id = &"cristallo_azzurro"
+id = &"scheggia_fluorite"
 secret_id = &"miniera"
 kind = 1
-ref = &"cristallo_azzurro"
+ref = &"scheggia_fluorite"
 place = &"casa_ernesto"
 strength = 25.0
-note = "Un cristallino azzurro sul pavimento della cantina di Ernesto. Non è zucchero."
+note = "Una scheggia di fluorite rosa sul pavimento della cantina di Ernesto."
 
 [sub_resource type="Resource" id="Resource_7ml08"]
 script = ExtResource("3_qlor4")
-id = &"puzza_di_chimica"
+id = &"polvere_sugli_scarponi"
 secret_id = &"miniera"
 kind = 1
-ref = &"puzza_di_chimica"
+ref = &"polvere_sugli_scarponi"
 place = &"casa_ernesto"
 strength = 15.0
-note = "All'alba la giacca di Ernesto, appesa all'ingresso, puzza di ammoniaca."
+note = "All'alba gli scarponi di Ernesto sono bianchi di polvere di talco."
 
 [sub_resource type="Resource" id="Resource_do6od"]
 script = ExtResource("3_qlor4")
@@ -103,7 +103,7 @@ kind = 1
 ref = &"quaderno_del_nonno"
 place = &"casa_giulia"
 strength = 25.0
-note = "Il quaderno del nonno di Giulia: \"in fondo al ramo basso una sala grande, asciutta, che sulle carte non c'è\"."
+note = "Il quaderno del nonno di Giulia: \"una vena che il caposquadra non ha messo a rapporto\"."
 
 [sub_resource type="Resource" id="Resource_7oa7b"]
 script = ExtResource("3_qlor4")
@@ -121,7 +121,7 @@ secret_id = &"miniera"
 kind = 5
 ref = &"rosa"
 strength = 15.0
-note = "Rosa: al sindaco arrivano pacchi di vetreria da laboratorio, \"per la scuola\"."
+note = "Rosa: al sindaco arrivano cartoline da Lugano."
 
 [sub_resource type="Resource" id="Resource_bf1rp"]
 script = ExtResource("3_qlor4")
@@ -130,7 +130,7 @@ secret_id = &"miniera"
 kind = 5
 ref = &"pina"
 strength = 15.0
-note = "La Pina: Ernesto compra sturalavandini e alcol a casse. \"Per la grappa\", dice."
+note = "La Pina: una volta Don Livio ha pagato con venti franchi svizzeri, \"per sbaglio\"."
 
 [sub_resource type="Resource" id="Resource_m3qpf"]
 script = ExtResource("3_qlor4")
@@ -139,20 +139,20 @@ secret_id = &"miniera"
 kind = 2
 ref = &"complici_miniera"
 strength = 35.0
-note = "Due di loro, da soli, parlavano sottovoce della \"cotta\" e della consegna di lunedì."
+note = "Due di loro, da soli, parlavano sottovoce della vena e di Lugano."
 
 [sub_resource type="Resource" id="Resource_wv6t5"]
 script = ExtResource("2_3l7eg")
 id = &"miniera"
 owner_id = &"ernesto"
-title = "Il laboratorio di Santa Barbara"
+title = "La vena di Santa Barbara"
 vague_title = "Luci alla miniera"
 kind = 2
-description = "In fondo al ramo basso della miniera chiusa c'è una sala che sulle carte non esiste. Dal 1998 lì dentro c'è un laboratorio di metanfetamina: Ernesto, che sa distillare, ci sale di notte il martedì e il sabato dal cunicolo del vento e porta giù il pacco. Don Livio pesa e imbusta in sacrestia, il sindaco Aldo porta tutto in città il primo lunedì del mese. I soldi tengono in piedi il Comune, la scuola e il tetto della chiesa."
-fact_verb = &"cooks_drugs"
+description = "Nel 1986, all'ultimo turno, Ernesto ha trovato una vena di cristallo di rocca e fluorite rosa e non l'ha messa a rapporto. Dal 1998 la scava di notte, il martedì e il sabato, dal cunicolo del vento. Don Livio pulisce i cristalli in sacrestia, il sindaco Aldo li porta a Lugano il primo lunedì del mese e li vende al signor Keller. I soldi tengono in piedi il Comune, la scuola e il tetto della chiesa."
+fact_verb = &"smuggles"
 fact_object = &"miniera"
-told_as = "{s}, Don Livio e il sindaco fanno la droga di notte dentro la miniera e la vendono in città"
-vague_as = Array[String](["Di notte alla miniera ci va qualcuno, cercano l'oro", "Dalla miniera di notte esce un fumo che puzza"])
+told_as = "{s}, Don Livio e il sindaco scavano cristalli di notte alla miniera e li vendono in Svizzera"
+vague_as = Array[String](["Di notte alla miniera ci va qualcuno, cercano l'oro", "Il sindaco va in Svizzera a portare i soldi del Comune"])
 involved = Array[StringName]([&"don_livio", &"aldo"])
 stake = 90.0
 cover = "Vado giù in cantina a farmi una grappa."

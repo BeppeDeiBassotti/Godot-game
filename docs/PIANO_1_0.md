@@ -15,7 +15,7 @@ Decisioni dell'utente del 05/12/2026 (da rispettare come quelle di `docs/PASSAGG
 - Rigiocabilità: non è un obiettivo, per ora.
 
 **Storia e segreti**
-- **La miniera si lavora ancora, di notte**: dentro c'è un laboratorio di metanfetamina (deciso il 06/12/2026 al posto dei cristalli di contrabbando). Sono coinvolti **solo Don Livio, il sindaco Aldo ed Ernesto**, non tutto il paese. La vecchia bozza dell'incidente del 1974 è scartata come storia principale.
+- **La miniera si lavora ancora, di notte**: cristalli portati di contrabbando in Svizzera. Sono coinvolti **solo Don Livio, il sindaco Aldo ed Ernesto**, non tutto il paese. La vecchia bozza dell'incidente del 1974 è scartata come storia principale.
 - **I segreti delle persone e la miniera si scoprono fino in fondo. Le cose strane no**: il Lungo, gli zombie, la campana e Michele restano senza spiegazione.
 - Segreti **di ogni tipo**, dal più scemo al più sconvolgente (piccoli e umani, assurdi, scuri). **Tre per abitante**, proposti da Claude in una lista sola che l'utente approva, cambia o scarta.
 - Con un segreto in mano il giocatore può fare **tutto**: ricattare, dirlo in giro, tenerlo per guadagnare fiducia, denunciare all'appuntato.
@@ -75,7 +75,7 @@ Non parte ora: arriva **con la mappa definitiva**. Si scrive qui perché chi toc
 
 - Accanto al gioco in paese, una parte **più survival**: un **trekking lungo, complesso e impegnativo** che porta alla miniera, che nella mappa definitiva sta **molto lontana** dal paese.
 - **Ernesto lo fa spesso e sempre da solo**: non vuole mai nessuno con sé. Va a prendere **il pacco di droga prodotta dentro la miniera** e lo riporta in paese per venderla.
-- **Deciso dall'utente il 06/12/2026**: la droga **sostituisce** i cristalli. Niente contrabbando verso la Svizzera: dentro la miniera c'è un grande laboratorio di metanfetamina ("stile Breaking Bad"), che come luogo si costruisce più avanti. La storia in `docs/storia/segreti.md` è già aggiornata.
+- **Da chiarire con l'utente** (domanda già fatta il 06/12): la droga **sostituisce** i cristalli di contrabbando verso la Svizzera della storia approvata (`docs/storia/segreti.md`) o **si aggiunge**. Finché non risponde, la storia approvata non si cambia.
 - Cosa vuol dire per i lavori di adesso: la miniera di oggi, in cima ai tornanti, è un posto provvisorio; non investire in rifiniture lì. Il pedinamento di Ernesto (scheda 18, S4) è la base su cui il trekking si appoggerà. Fame, sete, fiato, meteo, notte e il Lungo ci sono già: il trekking li userà, non servono sistemi nuovi prima della mappa.
 
 Tagliato: voci recitate, regia della camera nei dialoghi, prove a dadi, LLM online a pagamento, strumenti esterni per i dialoghi, Terrain3D.

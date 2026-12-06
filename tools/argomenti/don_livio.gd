@@ -71,7 +71,7 @@ static func topics() -> Array[DialogueTopic]:
 			"min_rapport_half": 35.0, "teaches_half": [&"livio_offerte_generose"],
 		}),
 		T.topic(&"l_franchi", "Nella busta delle offerte ci sono dei franchi svizzeri.", {
-			"clues": [&"banconote_nella_busta"], "secret_id": &"miniera", "sensitivity": 18.0,
+			"clues": [&"franchi_nella_busta"], "secret_id": &"miniera", "sensitivity": 18.0,
 			"answer_surface": "Turisti! Svizzeri, di passaggio. Vengono per la campana. La campana è famosa, in Svizzera.",
 			"min_rapport_surface": -100.0, "affection_delta": -3.0,
 			"answer_half": "Non tocchi quella busta, figliolo. La prego. Ci sono cose che tengono in piedi un paese, e nessuno deve chiedere da dove vengono. Nemmeno io me lo chiedo. Quasi mai.",

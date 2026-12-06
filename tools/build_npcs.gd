@@ -722,7 +722,7 @@ func ottavio() -> NpcDefinition:
 ## Scavare nel cunicolo del vento: si fa solo come impegno nascosto (utilità di base
 ## zero: da sola non la sceglie mai).
 static func night_dig() -> NpcAction:
-	var a := act(A, &"cuocere_miniera", "Lavorare nel laboratorio", &"cucinare", &"miniera", 1.5, 0.0,
+	var a := act(A, &"scavare_miniera", "Scavare nel cunicolo", &"zappare", &"miniera", 1.5, 0.0,
 		{&"scopo": 10.0}, [days(NOTTI_MINIERA), window(0.5, 4.5)], [])
 	a.interruptible = false  # è salito apposta: la sete aspetta (rinuncia solo se lo vedono, CovertRules)
 	return a
@@ -758,7 +758,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		d.needs.append(b)
 	var keep: Array[NpcAction] = []
 	for a in d.actions:
-		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", &"gabinetto", &"grappa", &"cuocere_miniera", SocialIntentions.DATE_ACTION]:
+		if a.id in [&"spesa", &"messa", &"pranzo_osteria", &"carte", &"legna", &"visita", &"gabinetto", &"grappa", &"scavare_miniera", SocialIntentions.DATE_ACTION]:
 			continue
 		if a.id == &"bere":
 			a.satisfies = {&"sete": 300.0, &"bagno": DRINK_FILLS}
@@ -825,7 +825,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		# la vena (docs/storia/segreti.md): il martedì e il sabato notte esce all'una e
 		# torna verso le quattro (la salita è lunga: un'ora e mezza di lavoro vero).
 		# A chi chiede: "un grappino". Regole in CovertRules.
-		covert(commit(&"miniera_notte", "Alla miniera", &"cuocere_miniera", 1.0, 1.5, 0.9, NOTTI_MINIERA, 2.0), &"miniera", &"grappa"),
+		covert(commit(&"miniera_notte", "Alla miniera", &"scavare_miniera", 1.0, 1.5, 0.9, NOTTI_MINIERA, 2.0), &"miniera", &"grappa"),
 	]
 	social(d)
 	return d

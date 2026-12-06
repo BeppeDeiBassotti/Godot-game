@@ -125,7 +125,7 @@ func test_the_law_follows_the_verb() -> void:
 	assert_eq(Justice.fine_for(&"served_time"), 0, "ha già pagato")
 	assert_true(Justice.fine_for(&"fakes_profession") > Justice.fine_for(&"distills"), "multa grossa per il finto dottore")
 	assert_eq(Justice.fine_for(&"stole_from"), Justice.FINES[Offense.Grade.THEFT], "i fatti di prima non cambiano")
-	for verb: StringName in [&"cooks_drugs", &"impersonates", &"deals", &"ran_over"]:
+	for verb: StringName in [&"smuggles", &"impersonates", &"deals", &"ran_over"]:
 		assert_true(Justice.ARREST_HOURS.has(verb), "%s: cella" % verb)
 	var cuccurullo := NpcMind.from_definition(load("res://data/npcs/cuccurullo.tres"))
 	var told := cat.find(&"viale_monza").fact_memory(10.0).retold(&"rosa", 0.0, seeded_rng())

@@ -4,7 +4,7 @@
 
 Regole decise dall'utente il 05/12/2026 (`docs/PIANO_1_0.md`):
 
-- La miniera **si lavora ancora, di notte**. **Decisione dell'utente del 06/12/2026: niente cristalli di contrabbando**, dentro la miniera c'è un **laboratorio di metanfetamina** (grande, "stile Breaking Bad"; il laboratorio come luogo si costruisce più avanti). Ci sono dentro **solo Don Livio, il sindaco Aldo ed Ernesto**.
+- La miniera **si lavora ancora, di notte**: cristalli portati di contrabbando in Svizzera. Ci sono dentro **solo Don Livio, il sindaco Aldo ed Ernesto**.
 - I segreti delle persone e la miniera **si scoprono fino in fondo**. Le cose strane (**il Lungo, gli zombie, la campana, le notti di Michele**) **restano senza spiegazione**: nessun segreto le chiude.
 - Tre segreti per abitante, **di ogni tipo**: piccoli e umani, assurdi e comici, scuri. Non tutti collegati tra loro.
 - Con un segreto il giocatore può **ricattare, dirlo in giro, tenerlo per sé** (fiducia) **o denunciarlo** all'appuntato.
@@ -23,39 +23,38 @@ Come leggere ogni segreto:
 
 ### Cosa è successo
 
-- **1986.** La miniera di talco di Santa Barbara chiude: non rende più. **Ernesto**, caposquadra, è l'ultimo a uscire. Conosce una cosa che sulle carte non c'è: in fondo al ramo basso, oltre una frana, una **sala grande e asciutta**, con l'aria che tira da sola. Ci si arriva da un cunicolo laterale, il **cunicolo del vento**. Non lo dice a nessuno.
-- **1998.** Arriva **Don Livio** (che è Lino, vedi L2, e prima di fare il prete ha fatto altro). Assaggia la grappa di Ernesto, vede l'alambicco e capisce che quelle mani sanno distillare qualsiasi cosa. Il tetto della chiesa piove dentro, la diocesi non manda una lira. La ricetta la porta lui, il posto ce l'ha Ernesto: nella sala del ramo basso montano un **laboratorio di metanfetamina**.
-- **2009.** **Aldo** diventa sindaco e scopre due cose: che Pianvecchio è stato cancellato dalle carte della provincia (vedi A2) e che di notte c'è una luce sul sentiero della miniera, che è terreno del Comune. Sale a vedere, li coglie sul fatto e invece di denunciarli **entra nel giro**: lui ha la chiave del cancello, la macchina del Comune e una scusa per andare in città. Con i soldi suoi il laboratorio diventa grande.
+- **1986.** La miniera di talco di Santa Barbara chiude: non rende più. All'ultimo turno **Ernesto**, caposquadra, in fondo alla galleria bassa apre una geode: **cristallo di rocca limpido e fluorite rosa**, roba da collezionisti. Non lo dice a nessuno. Col permesso di chiusura in tasca fa saltare l'imbocco di quel ramo con l'ultima carica, e aspetta.
+- **1998.** Arriva **Don Livio**. In confessione Ernesto gli racconta della vena. Il prete, che di un commerciante di minerali a Lugano aveva sentito parlare, vede un'occasione: il tetto della chiesa piove dentro, la diocesi non manda una lira. Cominciano in due. Ernesto riapre di notte un cunicolo laterale che scavalca la frana, il **cunicolo del vento**.
+- **2009.** **Aldo** diventa sindaco e scopre due cose: che Pianvecchio è stato cancellato dalle carte della provincia (vedi A2) e che di notte c'è una luce sul sentiero della miniera, che è terreno del Comune. Sale a vedere, li coglie sul fatto e invece di denunciarli **entra nel giro**: lui ha la chiave del cancello, la macchina del Comune e una scusa per andare in città.
 
 ### Come funziona oggi
 
-- **Il martedì e il sabato notte**, dall'una alle quattro, Ernesto sale alla miniera con la lanterna, "cuoce" nel laboratorio e porta giù il pacco. A casa la scusa è la **grappa**: "vado giù in cantina a farmene una". La roba appena fatta sta sotto la **botola sigillata** della sua cantina.
-- **Don Livio** la pesa e la mette nelle bustine in **sacrestia**, di notte, tra i teli dell'altare, e la tiene nel doppiofondo dell'armadio dei paramenti.
-- **Aldo**, il primo lunedì del mese, va "in Provincia" con la Panda del Comune: i pacchi viaggiano nelle scatole dell'archivio. Li consegna in città a uno che chiamano **il Biondo**, che paga in contanti, banconote grosse. Sempre Aldo fa arrivare la vetreria e i bidoni, "materiale per la scuola".
+- **Il martedì e il sabato notte**, dall'una alle quattro, Ernesto sale alla miniera con la lanterna e il martello. A casa la scusa è la **grappa**: "vado giù in cantina a farmene una". I cristalli grezzi stanno sotto la **botola sigillata** della sua cantina.
+- **Don Livio** li pulisce e li sceglie in **sacrestia**, di notte, avvolti nei teli dell'altare, e li tiene nel doppiofondo dell'armadio dei paramenti.
+- **Aldo**, il primo lunedì del mese, va "in Provincia" con la Panda del Comune: i cristalli viaggiano nelle scatole dell'archivio. Li vende al **signor Keller** di Lugano, che paga in **franchi svizzeri**.
 - **I soldi** si dividono in tre. La parte di Aldo **tiene in piedi il Comune** che non esiste più: lo stipendio della maestra, il riscaldamento della scuola, il suo. La parte di Don Livio va nel tetto, nella corda nuova della campana e nella busta delle offerte, che così è sempre piena. Quella di Ernesto è in una latta nel pollaio: "per l'Ines e il bambino, per quando non ci sono più".
-- **Il laboratorio** dentro la miniera (grande, con i fornelli, i bidoni e le maschere) si costruisce più avanti come luogo vero: per ora c'è il cunicolo e chi ci entra.
-- **Il pericolo**: Ernesto ha 74 anni, respira quei fumi da anni e le ginocchia non reggono; il cunicolo è instabile. Aggancio per il regista: una notte il cunicolo cede, o il laboratorio prende fuoco, con Ernesto dentro.
+- **Il pericolo**: la vena si sta esaurendo, Ernesto ha 74 anni e le ginocchia che non reggono, il cunicolo è instabile. Aggancio per il regista: una notte il cunicolo cede con Ernesto dentro.
 - **Le cose strane restano strane**: anche i tre hanno paura della campana che suona da sola. Non sono loro, e non sanno chi è.
 
 ### Chi ha visto qualcosa senza capire
 
 - **Tóni** vede la lanterna sul sentiero di notte e crede che sia il Lungo (vedi T2).
-- **Rosa** ha visto passare pacchi di vetreria da laboratorio indirizzati al sindaco, "per la scuola" (vedi R1).
-- **La Pina** vende a Ernesto sturalavandini e alcol a casse: "per la grappa", dice lui.
+- **Rosa** ha visto passare cartoline da Lugano indirizzate al sindaco (vedi R1).
+- **La Pina** una volta ha ricevuto da Don Livio una banconota da 20 franchi "per sbaglio".
 - **Michele** ha visto suo padre lassù e l'ha disegnato (vedi Mi3). Questo non spiega perché Michele giri di notte: lui c'era per conto suo.
-- **Giulia** ha il quaderno del nonno, minatore a Santa Barbara, che parla di "una sala grande, asciutta, in fondo al ramo basso, che sulle carte non c'è". Non sa cosa voglia dire.
+- **Giulia** ha il quaderno del nonno, minatore a Santa Barbara, che parla di "una vena che il caposquadra non ha messo a rapporto". Non sa cosa voglia dire.
 
 ### Come si scopre (strade per il giocatore)
 
 1. **Seguire Ernesto** il martedì o il sabato notte fino al cunicolo.
-2. **La sacrestia di notte**: Don Livio con i teli dell'altare, una bilancina e le bustine sul tavolo.
-3. **Le carte di Aldo**: il registro delle "trasferte in Provincia" ogni primo lunedì, un quaderno con date, grammi e cifre, la chiave nuova del cancello della miniera.
-4. **Indizi sparsi**: banconote grosse nella busta delle offerte, la puzza di chimica addosso a Ernesto all'alba, un cristallino azzurro nella cantina, il disegno di Michele, il quaderno del nonno di Giulia, il racconto delle "luci del Lungo" di Tóni.
+2. **La sacrestia di notte**: Don Livio con i teli dell'altare e i cristalli sul tavolo.
+3. **Le carte di Aldo**: il registro delle "trasferte in Provincia" ogni primo lunedì, una ricevuta di *Keller Mineralien, Lugano*, la chiave nuova del cancello della miniera.
+4. **Indizi sparsi**: franchi svizzeri nella busta delle offerte, polvere bianca sugli scarponi di Ernesto all'alba, una scheggia di fluorite rosa nella cantina, il disegno di Michele, il quaderno del nonno di Giulia, il racconto delle "luci del Lungo" di Tóni.
 
 ### Leve
 
 - ⚖️ **Denuncia**: l'appuntato è felicissimo (è il caso che lo riporta a Napoli, vedi C2) e arresta i tre. Il paese perde il prete, il sindaco e il suo vecchio: il Comune resta senza soldi, la scuola chiude, Chiara se ne va, Ines resta sola con Michele. Metà paese ti ringrazia, metà non ti parla più.
-- **Ricatto**: una parte dei soldi ogni mese, oppure **entrare nel giro come quarto** (aiutare Ernesto nel laboratorio, portare le scatole). Più chiedi, più Aldo cerca un modo per liberarsi di te.
+- **Ricatto**: una parte dei soldi ogni mese, oppure **entrare nel giro come quarto** (aiutare Ernesto nel cunicolo, portare le scatole). Più chiedi, più Aldo cerca un modo per liberarsi di te.
 - **Dirlo in giro**: scandalo. Il paese si divide tra chi è indignato e chi dice "hanno tenuto in piedi il paese". Il polso del regista va in tensione per giorni.
 - **Silenzio**: i tre si fidano di te. Ernesto, quando le ginocchia non reggono più, ti chiede di salire al posto suo.
 
@@ -65,7 +64,7 @@ Come leggere ogni segreto:
 
 ### Ernesto Bonfanti
 
-**E1 · Il laboratorio** 🔴 — È lui che conosce la sala in fondo alla miniera, e di notte ci sale a "cuocere" (sezione 1).
+**E1 · La vena** 🔴 — È lui che ha trovato la vena e la scava di notte (sezione 1).
 
 **E2 · La grappa** 🟢 — Distilla grappa con un alambicco in cantina e la vende sottobanco.
 - Chi lo sa: Tóni (la compra), Gigi (la versa all'osteria in bottiglie senza etichetta).
@@ -184,7 +183,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 
 ### Don Livio Ferrari
 
-**L1 · La sacrestia** 🔴 — Pesa, imbusta e nasconde la roba, e mette i soldi nella busta delle offerte (sezione 1).
+**L1 · La sacrestia** 🔴 — Pulisce e nasconde i cristalli, e mette i soldi nella busta delle offerte (sezione 1).
 
 **L2 · Il gemello** 🟡 — Non è Don Livio: è **Lino**, il gemello. Il vero Livio nel 1998 è scappato in Argentina con una donna, e Lino ha preso il suo posto per non dare il dispiacere alla madre. Per questo non crede in Dio: non ci ha mai creduto, e la messa l'ha imparata dai libri.
 - Chi lo sa: nessuno.
@@ -232,7 +231,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 
 ### Cav. Aldo Ferraris
 
-**A1 · Il giro** 🔴 — Porta i pacchi in città e li consegna al Biondo (sezione 1).
+**A1 · Il giro** 🔴 — Porta i cristalli in Svizzera e li vende (sezione 1).
 
 **A2 · Il comune cancellato** 🟡 — Pianvecchio è stato cancellato dalle carte della provincia anni fa per un errore. Lui non l'ha mai detto: **le ordinanze non valgono niente**, e i soldi del Comune vengono dalla miniera.
 - Chi lo sa: nessuno.
@@ -338,7 +337,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 - **La cucina**: Rosa compra gli agnolotti (R3), Ines copia le ricette di Rosa (I3).
 - **Le carte del giovedì**: Ettore bara (Et3), Gigi perde l'incasso (G2).
 - **La toma**: Tóni la lascia per il Lungo (T2), Bill la mangia (B3).
-- **Rosa e la posta**: legge tutto (R1), tiene la lettera di Chiara (Ch1), ha visto i pacchi di vetreria per il sindaco.
+- **Rosa e la posta**: legge tutto (R1), tiene la lettera di Chiara (Ch1), ha visto le cartoline da Lugano.
 - Tutto il resto è **slegato**.
 
 ## 4. Doppioni tra abitanti
@@ -355,7 +354,7 @@ Per ogni segreto: il **verbo** (famiglia della scheda 18; *nuovo* = una riga da 
 
 | Id | Titolo vago | Verbo | Posta | Copertura | Voce annacquata | Se lo sanno tutti |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Miniera** (E1, L1, A1) | Luci alla miniera | `cooks_drugs` | tutto | Ernesto: "vado in cantina a farmi la grappa"; Don Livio: "pregavo"; Aldo: "riunione in Provincia" | "Di notte alla miniera ci va qualcuno, cercano l'oro" · "Dalla miniera di notte esce un fumo che puzza" | giustizia, scena, perde_posto (Aldo, Don Livio), nega_per_sempre (Aldo) |
+| **Miniera** (E1, L1, A1) | Luci alla miniera | `smuggles` | tutto | Ernesto: "vado in cantina a farmi la grappa"; Don Livio: "pregavo"; Aldo: "riunione in Provincia" | "Di notte alla miniera ci va qualcuno, cercano l'oro" · "Il sindaco va in Svizzera a portare i soldi del Comune" | giustizia, scena, perde_posto (Aldo, Don Livio), nega_per_sempre (Aldo) |
 | E2 | La cantina di Ernesto | *nuovo* `distills` (NUISANCE, multa) | poco | "È grappa di un amico di Biella" | "Ernesto beve di nascosto in cantina" | sollievo |
 | E3 | Gli occhiali di Ernesto | `odd_habit` | abbastanza | "Ho lasciato gli occhiali a casa" | "Ernesto ci vede poco" · "Non è mai andato a scuola" | vergogna |
 | I1 | Ines e le notti di Ernesto | `odd_habit` | poco | "Non riuscivo a dormire, ho fatto due passi" | "L'Ines crede che il marito abbia l'amante" · "Ernesto ha l'amante" | gelosia, sollievo |

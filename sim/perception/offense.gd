@@ -45,7 +45,7 @@ const GRADES := {
 	&"odd_habit": Grade.ODD, &"lied_about_self": Grade.ODD, &"served_time": Grade.ODD,
 	&"cheats_on": Grade.NUISANCE, &"fathered": Grade.NUISANCE, &"hides_kin": Grade.NUISANCE,
 	&"gambles": Grade.NUISANCE, &"uses_drugs": Grade.NUISANCE, &"distills": Grade.NUISANCE, &"bigamy": Grade.NUISANCE,
-	&"snoops": Grade.THEFT, &"embezzled": Grade.THEFT, &"cooks_drugs": Grade.THEFT, &"swindles": Grade.THEFT,
+	&"snoops": Grade.THEFT, &"embezzled": Grade.THEFT, &"smuggles": Grade.THEFT, &"swindles": Grade.THEFT,
 	&"impersonates": Grade.THEFT, &"fakes_profession": Grade.THEFT, &"deals": Grade.THEFT,
 	&"harmed": Grade.VIOLENCE, &"ran_over": Grade.GRAVE,
 }
@@ -61,7 +61,7 @@ const VERB_LABELS := {&"left_unpaid": "uno che non paga i debiti", &"threatened"
 	&"cheats_on": "uno che ha l'amante", &"fathered": "uno con un figlio nascosto", &"hides_kin": "uno che rinnega i suoi",
 	&"gambles": "uno col vizio del gioco", &"uses_drugs": "uno che si droga", &"distills": "uno che fa la grappa di nascosto",
 	&"bigamy": "un bigamo", &"snoops": "un ficcanaso", &"embezzled": "uno con le mani nella cassa",
-	&"cooks_drugs": "uno che fabbrica la droga", &"swindles": "un imbroglione", &"impersonates": "un impostore",
+	&"smuggles": "un contrabbandiere", &"swindles": "un imbroglione", &"impersonates": "un impostore",
 	&"fakes_profession": "un impostore", &"deals": "uno spacciatore", &"ran_over": "un pirata della strada"}
 ## Nomi a schermo (F3).
 const NAMES := {
