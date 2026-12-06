@@ -968,7 +968,11 @@ func _on_hour_secrets(day: int, _hour: int) -> void:
 		var broken := SecretAftermath.betrayal(secrets, s, minds.get(s.owner_id), exposure, now)
 		if broken != null:
 			RumorBus.report(broken, [s.owner_id] as Array[StringName])
-		SecretAftermath.check(secrets, s, minds, exposure, now, day)
+		if SecretAftermath.check(secrets, s, minds, exposure, now, day).has(SecretAftermath.SCENE):
+			# il paese ha di che parlare: il regista sta fermo per un po'
+			Director.logic.notable(now, -maxf(s.stake, 30.0))
+		var fretting := SecretAftermath.fret(secrets, s, minds, exposure, player_knowledge.has_clue(Clue.confessed_id(s.id)), day)
+		SecretAftermath.hide_evidence(secrets, s, player_knowledge, fretting)
 
 
 ## Somma dell'esposizione di tutti i segreti.

@@ -120,6 +120,10 @@ func _full(lines: PackedStringArray) -> void:
 				if not pact.is_empty():
 					lines.append("    patto: %s%s%s" % [pact.get("kind", ""), " ×%d" % int(pact["count"]) if pact.has("count") else "",
 						" (rotto)" if pact.has("broken") else ""])
+				var fret := SecretAftermath.worry(WorldState.secrets, s, mind.npc_id, WorldState.secret_exposure(s),
+					s.owner_id == mind.npc_id and WorldState.player_knowledge.has_clue(Clue.confessed_id(s.id)))
+				if fret > 0.0:
+					lines.append("    in pensiero: %.0f%%" % (fret * 100.0))
 				var after := SecretAftermath.describe(WorldState.secrets, s)
 				if after != "":
 					lines.append("    " + after)

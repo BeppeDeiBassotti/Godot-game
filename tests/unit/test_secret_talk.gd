@@ -134,3 +134,67 @@ func test_pacts_are_saved() -> void:
 	var back := SecretBook.new()
 	back.load_dict(JSON.parse_string(JSON.stringify(book.to_dict())))
 	assert_eq(int((back.pacts[&"forno@berto"] as Dictionary)["count"]), 2)
+
+
+func _officer_setup(found: Array) -> Dictionary:
+	var d := _setup(found)
+	var catalog: SecretCatalog = (d["k"] as PlayerKnowledge).catalog
+	var officer := NpcMind.new()
+	officer.npc_id = &"appuntato"
+	officer.personality = Personality.new()
+	officer.workplaces = {Justice.OFFICER_PLACE: "appuntato"}
+	var k := PlayerKnowledge.new()
+	k.catalog = catalog
+	for id: StringName in found:
+		k.find_clue(id, 1.0)
+	var ctx: WorldContext = d["ctx"]
+	d["s"] = DialogueSession.start(officer, ctx, [], null, ctx.rng, {}, null, k)
+	d["officer"] = officer
+	return d
+
+
+func test_a_crime_can_be_denounced_to_the_officer_with_proof() -> void:
+	var d := _officer_setup([&"sacchi", &"registro"])
+	var s: DialogueSession = d["s"]
+	var secret: Secret = d["secret"]
+	var officer: NpcMind = d["officer"]
+	assert_true(SecretTalk.secrets(s).has(secret), "all'appuntato si può dire il segreto di un altro")
+	s.secret_pick = secret
+	assert_eq(_acts(SecretTalk.lever_options(s)), [SecretTalk.DENOUNCE], "e solo denunciarlo")
+	assert_eq(SecretTalk.denounce_chance(s, secret), 1.0, "con la prova ci crede")
+	SecretTalk.denounce(s, secret, d["ctx"], d["ctx"].rng)
+	var m := officer.memory.find_by_key(secret.fact_key())
+	assert_not_null(m, "adesso lo sa")
+	assert_true(Justice.credible(m), "abbastanza da muoversi")
+	assert_true(s.secret_book.has_fired(secret.id, SecretTalk.DENOUNCED))
+	assert_false(SecretTalk.secrets(s).has(secret), "non si denuncia due volte")
+
+
+func test_only_suspicions_or_other_people_cannot_be_denounced() -> void:
+	var d := _officer_setup([&"sacchi"])
+	assert_true(SecretTalk.secrets(d["s"]).is_empty(), "un sospetto non è una denuncia")
+	var berto := _setup([&"sacchi", &"registro"])
+	(berto["s"] as DialogueSession).secret_pick = berto["secret"]
+	assert_false(_acts(SecretTalk.lever_options(berto["s"])).has(SecretTalk.DENOUNCE), "e non si denuncia al diretto interessato")
+
+
+func test_the_fearful_owner_offers_money_for_silence_once() -> void:
+	var d := _setup([&"sacchi", &"registro"], 80.0, Secret.Kind.SMALL, 10.0)
+	var s: DialogueSession = d["s"]
+	var secret: Secret = d["secret"]
+	var ctx: WorldContext = d["ctx"]
+	assert_eq(SecretTalk.opening(s, ctx, ctx.rng), "", "finché non sa che lo sai non offre niente")
+	(d["k"] as PlayerKnowledge).find_clue(Clue.confessed_id(secret.id), 2.0)
+	assert_true(SecretTalk.opening(s, ctx, ctx.rng) != "", "adesso sì")
+	assert_eq(_acts(SecretTalk.offer_options(s)), [SecretTalk.TAKE, SecretTalk.DECLINE])
+	SecretTalk.answer_offer(s, true, ctx, ctx.rng)
+	assert_eq(ctx.player.money, SecretTalk.price(secret), "ha pagato lui")
+	assert_eq(String(SecretTalk.pact_of(s, secret)["kind"]), SecretTalk.PACT_SILENCE, "ed è una promessa")
+	assert_true(SecretTalk.offer_options(s).is_empty())
+	assert_eq(SecretTalk.opening(s, ctx, ctx.rng), "", "una volta sola")
+
+
+func test_who_has_guts_does_not_pay_for_silence() -> void:
+	var d := _setup([&"sacchi", &"registro"], 80.0, Secret.Kind.SMALL, 95.0)
+	(d["k"] as PlayerKnowledge).find_clue(Clue.confessed_id((d["secret"] as Secret).id), 2.0)
+	assert_eq(SecretTalk.opening(d["s"], d["ctx"], d["ctx"].rng), "")
