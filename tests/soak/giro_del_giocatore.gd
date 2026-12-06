@@ -42,6 +42,11 @@ var _menus := 0
 var _typed := 0
 var _kinds: Dictionary = {}
 var _situations: Dictionary = {}
+## Quante volte ognuno ha detto la stessa battuta nello stesso giorno di gioco:
+## "chi|giorno" -> {battuta -> volte} (scheda 19, P5). Solo conto, non fa fallire.
+var _said_today: Dictionary = {}
+## Con `ripetute=N` il giro fallisce se una battuta lunga torna più di N volte in un giorno.
+var max_repeats := 0
 var _fixtures := 0
 var _containers := 0
 var _wait := 0
@@ -59,6 +64,8 @@ func _initialize() -> void:
 			seed_value = int(arg.substr(5))
 		elif arg == "stampa=1":
 			echo = true
+		elif arg.begins_with("ripetute="):
+			max_repeats = int(arg.substr(9))
 		elif arg.begins_with("passi="):
 			steps = int(arg.substr(6))
 	_rng.seed = seed_value
@@ -239,6 +246,10 @@ func _check_line(line: String, who: String, situation: StringName) -> void:
 	if line.strip_edges() == "":
 		_problem("%s: battuta vuota (situazione \"%s\")" % [who, situation])
 		return
+	if line.split(" ", false).size() >= VoiceCoverage.SHORT:
+		var day := int(float(root.get_node(^"GameClock").time.total_hours) / 24.0) + 1
+		var today: Dictionary = _said_today.get_or_add("%s|%d" % [who.get_slice(" ", 0), day], {})
+		today[line] = int(today.get(line, 0)) + 1
 	if _lower_after_stop(line):
 		_problem("%s: minuscola dopo il punto [%s]: %s" % [who, situation, line])
 	for bit: String in BROKEN:
@@ -429,7 +440,40 @@ func _report() -> void:
 	var situations: Array = _situations.keys()
 	situations.sort()
 	print("  situazioni dette: %d" % situations.size())
+	_report_repeats()
 	if _problems.is_empty():
 		print("  Nessun problema.")
 	for p in _problems:
 		print("  PROBLEMA: ", p)
+
+
+## Le battute che uno ha ridetto uguali nello stesso giorno: quante, chi di più, le peggiori.
+func _report_repeats() -> void:
+	var long_lines := 0
+	var again := 0
+	var worst: Array = []
+	var by_who: Dictionary = {}
+	for key: String in _said_today:
+		var who := key.get_slice("|", 0)
+		var today: Dictionary = _said_today[key]
+		for line: String in today:
+			var times: int = today[line]
+			long_lines += times
+			if times < 2:
+				continue
+			again += times - 1
+			by_who[who] = int(by_who.get(who, 0)) + times - 1
+			worst.append([times, who, line])
+			if max_repeats > 0 and times > max_repeats:
+				_problem("%s: la stessa battuta %d volte in un giorno: %s" % [who, times, line])
+	worst.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] if a[0] != b[0] else str(a[2]) < str(b[2]))
+	print("  battute ridette uguali nello stesso giorno: %d su %d (%.1f%%)" % [again, long_lines, 100.0 * again / maxi(1, long_lines)])
+	var names: Array = by_who.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return by_who[a] > by_who[b] if by_who[a] != by_who[b] else a < b)
+	var parts: PackedStringArray = []
+	for n: String in names.slice(0, 6):
+		parts.append("%s %d" % [n, by_who[n]])
+	if not parts.is_empty():
+		print("  chi si ripete di più: ", ", ".join(parts))
+	for w: Array in worst.slice(0, 8):
+		print("    %d volte, %s: %s" % [w[0], w[1], w[2]])

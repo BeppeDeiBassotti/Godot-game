@@ -234,7 +234,5 @@ func test_own_voice_comes_before_common_lines_without_repeating() -> void:
 		assert_true(line.text != previous, "due volte di fila: %s" % line.text)
 		previous = line.text
 		said[line.text] = true
-		m.recent_lines.append(StringName(line.text))
-		if m.recent_lines.size() > PlayerTalk.MEMORY_OF_LINES:
-			m.recent_lines.pop_front()
+		PlayerTalk.note_said(m, StringName(line.text))
 	assert_true(said.size() >= 2)
