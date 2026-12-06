@@ -218,8 +218,8 @@ const J_ANK_R := "Hips/LegR/KneeR/AnkleR"
 
 ## Braccia rilassate lungo i fianchi.
 const ARMS_REST := {
-	J_SH_L: Vector3(0, 0, -4), J_SH_R: Vector3(0, 0, 4),
-	J_EL_L: Vector3(8, 0, 0), J_EL_R: Vector3(8, 0, 0),
+	J_SH_L: Vector3(3, 0, -7), J_SH_R: Vector3(3, 0, 7),
+	J_EL_L: Vector3(16, 0, 0), J_EL_R: Vector3(16, 0, 0),
 }
 
 ## Posa accovacciata: cosce avanti, ginocchia piegate, busto chino.
