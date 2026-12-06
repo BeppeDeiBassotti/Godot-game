@@ -125,7 +125,7 @@ func test_the_law_follows_the_verb() -> void:
 	assert_eq(Justice.fine_for(&"served_time"), 0, "ha già pagato")
 	assert_true(Justice.fine_for(&"fakes_profession") > Justice.fine_for(&"distills"), "multa grossa per il finto dottore")
 	assert_eq(Justice.fine_for(&"stole_from"), Justice.FINES[Offense.Grade.THEFT], "i fatti di prima non cambiano")
-	for verb: StringName in [&"smuggles", &"impersonates", &"deals", &"ran_over"]:
+	for verb: StringName in [&"cooks_drugs", &"impersonates", &"deals", &"ran_over"]:
 		assert_true(Justice.ARREST_HOURS.has(verb), "%s: cella" % verb)
 	var cuccurullo := NpcMind.from_definition(load("res://data/npcs/cuccurullo.tres"))
 	var told := cat.find(&"viale_monza").fact_memory(10.0).retold(&"rosa", 0.0, seeded_rng())
@@ -134,3 +134,22 @@ func test_the_law_follows_the_verb() -> void:
 	var open_case := Justice.case_for(cuccurullo, &"giulia", 0.0, {})
 	assert_eq(open_case["sanction"], Justice.Sanction.ARREST, "se l'appuntato ci crede, arresta")
 	assert_eq(int(open_case["bail"]), 0)
+
+
+## Ogni indizio da guardare da vicino ha il suo posto nel paese (tools/modelli/indizi_paese.py
+## → world/paese.tscn), e nel paese non ci sono posti per indizi che non esistono.
+func test_every_place_clue_has_its_spot_in_the_village() -> void:
+	var scene := FileAccess.get_file_as_string("res://world/paese.tscn")
+	var spots: Dictionary = {}
+	var rx := RegEx.create_from_string("thing = &\"([a-z_0-9]+)\"")
+	for m in rx.search_all(scene):
+		spots[StringName(m.get_string(1))] = true
+	var wanted: Dictionary = {}
+	for s in SecretCatalog.shared().all():
+		for c in s.clues:
+			if c.kind == Clue.Kind.PLACE:
+				wanted[c.ref] = true
+				assert_true(spots.has(c.ref), "l'indizio %s non ha un posto nel paese" % c.ref)
+	for thing: StringName in spots:
+		assert_true(wanted.has(thing), "nel paese c'è un posto per %s, che non è un indizio" % thing)
+	assert_true(wanted.size() >= 70, "gli indizi da guardare: %d" % wanted.size())

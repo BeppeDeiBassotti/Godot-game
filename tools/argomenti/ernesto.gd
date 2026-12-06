@@ -40,13 +40,13 @@ static func topics() -> Array[DialogueTopic]:
 			"min_rapport_surface": -100.0, "affection_delta": -3.0,
 		}),
 		T.topic(&"e_pietra_rosa", "In cantina <<sua|tua>> c'era una pietra rosa, per terra.", {
-			"clues": [&"scheggia_fluorite"], "secret_id": &"miniera", "sensitivity": 14.0,
+			"clues": [&"cristallo_azzurro"], "secret_id": &"miniera", "sensitivity": 14.0,
 			"answer_surface": "Un sasso. Ne ho le tasche piene da sessant'anni.",
 			"answer_half": "Fluorite. Me la sono portata via l'ultimo giorno di miniera, per ricordo. Una, neh. Una sola.",
 			"min_rapport_half": 30.0, "teaches_half": [&"ernesto_fluorite_ricordo"], "affection_delta": -1.0,
 		}),
 		T.topic(&"e_scarponi", "Stamattina <<aveva|avevi>> gli scarponi bianchi di polvere.", {
-			"clues": [&"polvere_sugli_scarponi"], "secret_id": &"miniera", "sensitivity": 12.0,
+			"clues": [&"puzza_di_chimica"], "secret_id": &"miniera", "sensitivity": 12.0,
 			"answer_surface": "Farina. L'Ines fa il pane.",
 			"answer_half": "Talco. Trent'anni di miniera, ce l'ho nelle ossa: esce da solo. ...Non mi guardi così, neh.",
 			"min_rapport_half": 35.0, "affection_delta": -1.0,
