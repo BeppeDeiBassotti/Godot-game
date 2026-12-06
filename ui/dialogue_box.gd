@@ -63,13 +63,14 @@ const CHANCE_MARGIN := 12.0
 ## Apre il dialogo con `p_npc` (un nodo con `mind`, actors/npc/npc.gd).
 ## Crea la finestra la prima volta che serve: non va messa a mano nelle scene.
 ## `at_door`: l'NPC è venuto ad aprire perché il giocatore ha bussato (VisitRules).
-static func open_for(p_npc: Node3D, p_player: Node, at_door := false) -> void:
+## `threshold`: l'ha fermato mentre saliva verso casa sua (ThresholdTalk).
+static func open_for(p_npc: Node3D, p_player: Node, at_door := false, threshold := false) -> void:
 	var tree := p_npc.get_tree()
 	var box := tree.get_first_node_in_group(&"dialogue_box") as DialogueBox
 	if box == null:
 		box = (load(SCENE_PATH) as PackedScene).instantiate() as DialogueBox
 		tree.current_scene.add_child(box)
-	box.start(p_npc, p_player as Node3D, at_door)
+	box.start(p_npc, p_player as Node3D, at_door, threshold)
 
 
 func _ready() -> void:
@@ -93,7 +94,7 @@ func is_open() -> bool:
 	return session != null
 
 
-func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
+func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false) -> void:
 	if is_open() or p_npc == null or p_player == null:
 		return
 	npc = p_npc
@@ -102,7 +103,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false) -> void:
 	if feel is FeelParams:
 		type_speed = feel.dialogue_type_speed
 	var mind: NpcMind = npc.mind
-	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge)
+	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)
 	session.at_door = at_door
 	session.reader = ModelReader.new(PHRASE_MODEL)
 	session.player_inventory = p_player.get(&"inventory") as Inventory

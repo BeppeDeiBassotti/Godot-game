@@ -39,6 +39,8 @@ Nessuna regola per oggetto. Un oggetto è "d'altri" se `owner_id` non è chi lo 
 
 Dove: `sim/dialogue/explain_talk.gd` (`ExplainTalk`), aperto da `DialogueSession.start()`.
 
+Allo stesso modo `ThresholdTalk` (`sim/dialogue/threshold_talk.gd`) apre il dialogo con "Dove vai? Di sopra è casa mia" quando un abitante ferma il giocatore sulle scale di casa sua (`DialogueBox.open_for(..., threshold = true)`); situazioni `soglia_*`, ripieghi in `ThresholdRules.LINES`. Vedi `percezione_e_proprieta.md`.
+
 Chi è in allarme con il giocatore per una cosa vista o saputa (ostilità da `SUSPICIOUS` in su e un fatto con un grado in `Offense`) **gli parla lo stesso**: appena gli rivolgi la parola te lo dice in faccia (`spiega_chiede`, o `spiega_chiede_sentito` se l'ha sentito dire) e finché non rispondi non si parla d'altro (`DialogueOption.Kind.EXPLAIN`): è stato uno sbaglio, chiedo scusa, non sono stato io, non sono affari tuoi. `mercy()` pesa grado, carattere, stima, scuse già sentite e se gli rendi la roba sua che hai addosso: accetta (`spiega_accetta`, l'ostilità passa), la prende a metà (`spiega_fredda`, scende di un gradino) o rifiuta (`spiega_rifiuta`). Negare una cosa vista con i suoi occhi è una bugia (`spiega_bugia`); negare una voce può funzionare (`spiega_crede`). Una volta per torto, e dopo `MAX_CHANCES` scuse non ascolta più. Non si apre se addosso hai roba d'altri (lì chiede conto la sfida), né per i fatti gravi (non c'è niente da spiegare: `Offense.shuns()`). A mente fredda restano le scuse di `GrudgeTalk` nel menu. Un `[[a|b]]` può contenere `<<Lei|tu>>` e `((m|f))` (`LineGrammar.split_options()`).
 
 ## Risposte scritte e particolari
