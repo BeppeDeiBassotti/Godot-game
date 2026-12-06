@@ -75,3 +75,31 @@ func test_owner_learns_of_the_broken_promise_once() -> void:
 	assert_eq(m.verb, SecretTalk.VERB_BETRAYED)
 	assert_eq(m.subject, AgentState.PLAYER_ID)
 	assert_true(SecretAftermath.betrayal(book, s, berto, 40.0, 7.0) == null, "una volta sola")
+
+
+func test_worry_follows_what_the_owner_knows_you_know() -> void:
+	var book := SecretBook.new()
+	var s := _secret([])  # posta 60
+	assert_eq(SecretAftermath.worry(book, s, &"berto", 0.0, false), 0.0, "nessuno sa niente")
+	var known := SecretAftermath.worry(book, s, &"berto", 0.0, true)
+	assert_true(known > 0.0, "sa che lo sai")
+	book.pacts[SecretTalk.pact_key(s, &"berto")] = {"kind": SecretTalk.PACT_SILENCE, "hour": 1.0}
+	assert_true(SecretAftermath.worry(book, s, &"berto", 0.0, true) < known, "la promessa lo tranquillizza")
+	book.pacts[SecretTalk.pact_key(s, &"berto")] = {"kind": SecretTalk.PACT_BLACKMAIL, "hour": 1.0, "count": 1}
+	assert_true(SecretAftermath.worry(book, s, &"berto", 0.0, true) > known, "il ricatto no")
+	assert_eq(SecretAftermath.worry(book, s, &"berto", SecretRules.PUBLIC, true), 0.0, "quando lo sanno tutti non c'è più niente da temere")
+
+
+func test_the_worried_owner_suspends_the_hidden_activity() -> void:
+	var book := SecretBook.new()
+	var s := _secret([])
+	var berto := _mind(&"berto")
+	var minds := {&"berto": berto}
+	SecretAftermath.fret(book, s, minds, 0.0, false, 5)
+	assert_false(CovertRules.is_wary(berto, &"forno", 5), "tranquillo: continua")
+	book.pacts[SecretTalk.pact_key(s, &"berto")] = {"kind": SecretTalk.PACT_BLACKMAIL, "hour": 1.0, "count": 1}
+	var mood := berto.agent.mood_bonus
+	SecretAftermath.fret(book, s, minds, 0.0, true, 5)
+	assert_true(CovertRules.is_wary(berto, &"forno", 6), "ricattato: per ora lascia perdere")
+	assert_false(CovertRules.is_wary(berto, &"forno", 7), "ma solo finché dura il pensiero")
+	assert_true(berto.agent.mood_bonus < mood, "e l'umore ne risente")

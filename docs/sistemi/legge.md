@@ -22,6 +22,8 @@ Solo quello che sa la sua mente, come ogni abitante: i ricordi visti o sentiti d
 | bestie ferite, esplosioni / bestie ammazzate | multa di 40 / 80 € |
 | minacce, botte, a terra, quasi ammazzato, ammazzato **una persona** | cella: 3, 6, 10, 24, 72 ore (`ARREST_HOURS`) |
 | ricatto su un segreto (`blackmailed`, da `SecretTalk`) | cella: 12 ore |
+
+Il giocatore può **denunciare** un segreto che è un reato con "Quello che so…" (`SecretTalk.denounce()`, vedi `docs/sistemi/segreti.md`): con la prova il fatto è credibile di sicuro.
 | evasione (`escaped_cell`) | 6 ore in più |
 | segreti che sono reati (scheda 18): grappa di nascosto, droga, bigamia, posta aperta, truffa, soldi presi dalla cassa, mestiere senza titolo | multa di 20–200 € (`VERB_FINES`) |
 | contrabbando, sostituzione di persona, spaccio, pirata della strada | cella: 24, 12, 12, 48 ore (l'ultimo senza cauzione) |

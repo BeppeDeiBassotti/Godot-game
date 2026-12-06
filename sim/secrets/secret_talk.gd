@@ -10,11 +10,13 @@ extends RefCounted
 ## I patti stanno nel SecretBook (chiave segreto@abitante). Dirlo in giro è la riga
 ## "Ho sentito una cosa…" che c'è già: qui il fatto diventa raccontabile (`make_tellable`)
 ## e chi aveva la tua promessa viene tradito (`told_around`).
-## TODO(milestone 4): denunciare all'appuntato e le contromosse del ricattato sono il passo S6.
+## Con l'appuntato la stessa riga serve a denunciare: i segreti degli altri che il
+## giocatore sa e che sono reati. Con la prova in mano ci crede di sicuro.
 
 const CONFRONT := &"confront"
 const SILENCE := &"silence"
 const BLACKMAIL := &"blackmail"
+const DENOUNCE := &"denounce"
 ## Verbi dei ricordi (soggetto = il giocatore, oggetto = l'abitante).
 const VERB_BLACKMAIL := &"blackmailed"
 const VERB_BETRAYED := &"betrayed_secret"
@@ -30,6 +32,13 @@ const CONFRONT_BASE := {SecretRules.Level.SUSPECT: 0.2, SecretRules.Level.KNOWS:
 ## Ricattare: senza una prova in mano è più difficile; ogni richiesta dopo la prima pesa.
 const BLACKMAIL_BASE := {SecretRules.Level.KNOWS: 0.45, SecretRules.Level.PROOF: 0.7}
 const BLACKMAIL_AGAIN := 0.2
+## Denunciare: con una prova l'appuntato si muove di sicuro; a parole dipende da quanto
+## si fida, e la sua convinzione resta appena sopra la soglia di Justice.
+const DENOUNCE_BASE := 0.35
+const PROOF_RELIABILITY := 0.95
+const WORD_RELIABILITY := 0.6
+## Voce di SecretBook.fired: questo segreto il giocatore l'ha denunciato.
+const DENOUNCED := &"denunciato"
 ## Quanto chiede il giocatore (euro): metà della posta, tra questi due.
 const MIN_PRICE := 10
 const MAX_PRICE := 50
@@ -52,11 +61,14 @@ const LINES := {
 	&"ricatto_niente": "Non ho un soldo addosso. Che cosa <<vuole|vuoi>> che <<le|ti>> dia?",
 	&"ricatto_rifiuta": "Da me non <<avrà|avrai>> niente. Vada a raccontarlo a chi <<vuole|vuoi>>. Fuori.",
 	&"ricatto_sfida": "<<Lo dica|Dillo>> pure. Vediamo a chi credono, a me o a un forestiero.",
+	&"denuncia_presa": "Questa è una cosa seria. Metto a verbale. Da qui in avanti ci penso io.",
+	&"denuncia_parole": "Parole. Senza una prova in mano io non mi muovo. Mi porti qualcosa.",
 	&"ricatto_mani": "A me queste cose non si fanno. Adesso <<gliela|te la>> faccio passare io, la voglia.",
 }
 const LABELS := {
 	CONFRONT: "(Mettiglielo davanti) «So come stanno le cose. <<Me lo dica lei|Dimmelo tu>>.»",
 	SILENCE: "(Prometti il silenzio) «Con me è al sicuro. Non lo saprà nessuno.»",
+	DENOUNCE: "(Denuncia) «Appuntato, devo dirle una cosa su {persona}.»",
 	BLACKMAIL: "(Ricatta) «Sarebbe un peccato se si sapesse in giro. Diciamo {soldi}.»",
 }
 
@@ -68,11 +80,25 @@ static func secrets(s: DialogueSession) -> Array[Secret]:
 		return out
 	var carried := SecretRules.carried_ids(s.player_agent)
 	for secret in s.knowledge.secrets_catalog().all():
-		if secret.draft or not secret.has_fact() or not secret.holders().has(s.mind.npc_id):
+		if secret.draft or not secret.has_fact():
 			continue
-		if SecretRules.level(s.knowledge, secret, carried) >= SecretRules.Level.SUSPECT:
+		var lvl := SecretRules.level(s.knowledge, secret, carried)
+		if secret.holders().has(s.mind.npc_id):
+			if lvl >= SecretRules.Level.SUSPECT:
+				out.append(secret)
+		elif lvl >= SecretRules.Level.KNOWS and can_denounce(s, secret):
 			out.append(secret)
 	return out
+
+
+## Davanti c'è chi fa rispettare la legge, il segreto è un reato e lui non lo sa ancora.
+static func can_denounce(s: DialogueSession, secret: Secret) -> bool:
+	if not (s.mind.workplaces.has(Justice.OFFICER_PLACE) or s.mind.workplaces.has(String(Justice.OFFICER_PLACE))):
+		return false
+	if not (Justice.ARREST_HOURS.has(secret.fact_verb) or Justice.fine_for(secret.fact_verb) > 0):
+		return false
+	var own := s.mind.memory.find_by_key(secret.fact_key())
+	return own == null or not Justice.credible(own)
 
 
 ## La riga nell'elenco principale.
@@ -103,6 +129,11 @@ static func lever_options(s: DialogueSession) -> Array[DialogueOption]:
 	if secret == null:
 		return out
 	var lvl := level(s, secret)
+	if not secret.holders().has(s.mind.npc_id):
+		# il segreto di un altro, davanti all'appuntato
+		if can_denounce(s, secret) and not s.pressed.has(_tried(secret)):
+			out.append(_lever(DENOUNCE, secret, String(LABELS[DENOUNCE]).format({"persona": MemoryText.name_of(secret.owner_id, s.names)})))
+		return out
 	var pact := pact_of(s, secret)
 	if not admitted(s, secret) and not s.pressed.has(_tried(secret)):
 		out.append(_lever(CONFRONT, secret, LABELS[CONFRONT]))
@@ -122,6 +153,8 @@ static func use(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng: R
 			return promise(s, o.secret, ctx, rng)
 		BLACKMAIL:
 			return blackmail(s, o.secret, ctx, rng)
+		DENOUNCE:
+			return denounce(s, o.secret, ctx, rng)
 	return confront(s, o.secret, ctx, rng)
 
 
@@ -167,6 +200,9 @@ static func blackmail_chance(s: DialogueSession, secret: Secret, ctx: WorldConte
 ## I motivi a parole, per la colonna a destra.
 static func factors(s: DialogueSession, secret: Secret, act: StringName) -> PackedStringArray:
 	var why := PackedStringArray()
+	if act == DENOUNCE:
+		why.append("Hai una prova" if level(s, secret) >= SecretRules.Level.PROOF else "Sono solo parole: conta quanto si fida")
+		return why
 	match level(s, secret):
 		SecretRules.Level.PROOF:
 			why.append("Hai una prova")
@@ -249,6 +285,36 @@ static func blackmail(s: DialogueSession, secret: Secret, ctx: WorldContext, rng
 		return _say(s, &"ricatto_sfida", ctx, rng)
 	Hostility.raise(rel, Hostility.Level.WARNING)
 	return _say(s, &"ricatto_rifiuta", ctx, rng)
+
+
+## Probabilità (0..1) che l'appuntato prenda la denuncia: sicura con la prova.
+static func denounce_chance(s: DialogueSession, secret: Secret) -> float:
+	if level(s, secret) >= SecretRules.Level.PROOF:
+		return 1.0
+	return clampf(DENOUNCE_BASE + s.mind.trust_for(AgentState.PLAYER_ID) / 100.0, 0.05, 0.9)
+
+
+## Denunciare all'appuntato il segreto di un altro. Se la prende, il fatto entra nella
+## sua mente abbastanza credibile perché Justice si muova; la promessa del silenzio, se
+## c'era, è rotta. Una volta per conversazione.
+static func denounce(s: DialogueSession, secret: Secret, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	s.pressed.append(_tried(secret))
+	var proof := level(s, secret) >= SecretRules.Level.PROOF
+	if not proof and not Persuasion.passes(denounce_chance(s, secret), s.mind.npc_id, Persuasion.Kind.CONVINCE, ctx):
+		return _say(s, &"denuncia_parole", ctx, rng)
+	var now := ctx.total_hours()
+	var m := secret.fact_memory(now)
+	m.source = Memory.Source.HEARD
+	m.heard_from = AgentState.PLAYER_ID
+	m.reliability = PROOF_RELIABILITY if proof else WORD_RELIABILITY
+	var old := s.mind.memory.find_by_key(m.key())
+	if old != null:
+		old.reliability = maxf(old.reliability, m.reliability)
+	else:
+		s.mind.memory.add(m)
+	told_around(s.secret_book, s.knowledge.secrets_catalog(), m, now)
+	s.secret_book.fire(secret.id, DENOUNCED)
+	return _say(s, &"denuncia_presa", ctx, rng)
 
 
 ## Quello che il giocatore sa per certo diventa una cosa che può raccontare
