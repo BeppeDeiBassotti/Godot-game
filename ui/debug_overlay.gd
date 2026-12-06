@@ -120,6 +120,9 @@ func _full(lines: PackedStringArray) -> void:
 				if not pact.is_empty():
 					lines.append("    patto: %s%s%s" % [pact.get("kind", ""), " ×%d" % int(pact["count"]) if pact.has("count") else "",
 						" (rotto)" if pact.has("broken") else ""])
+				var after := SecretAftermath.describe(WorldState.secrets, s)
+				if after != "":
+					lines.append("    " + after)
 			var covert := CovertRules.describe(mind, GameClock.time.total_hours, GameClock.time.day())
 			if covert != "":
 				lines.append("  " + covert)

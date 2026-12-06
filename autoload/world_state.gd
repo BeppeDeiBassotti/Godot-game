@@ -157,6 +157,7 @@ func _ready() -> void:
 		if path.ends_with(".tres"):
 			locks.register(load(path) as LockDefinition)
 	ordinance_watch.post_all()
+	GameClock.hour_changed.connect(_on_hour_secrets)
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
 		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))
@@ -954,6 +955,20 @@ func _check_covert_seen(mind: NpcMind) -> void:
 		if m != null:
 			m.place = place
 			RumorBus.report(m, [id] as Array[StringName])
+
+
+## A ogni ora: i segreti che sono usciti (SecretAftermath). Il padrone che scopre la
+## promessa rotta, e le conseguenze di quelli che ormai sanno tutti.
+func _on_hour_secrets(day: int, _hour: int) -> void:
+	var now: float = GameClock.time.total_hours
+	for s in SecretCatalog.shared().all():
+		if s.draft or not s.has_fact() or deaths.is_dead(s.owner_id):
+			continue
+		var exposure := secret_exposure(s)
+		var broken := SecretAftermath.betrayal(secrets, s, minds.get(s.owner_id), exposure, now)
+		if broken != null:
+			RumorBus.report(broken, [s.owner_id] as Array[StringName])
+		SecretAftermath.check(secrets, s, minds, exposure, now, day)
 
 
 ## Somma dell'esposizione di tutti i segreti.
