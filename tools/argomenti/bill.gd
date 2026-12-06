@@ -38,6 +38,14 @@ static func topics() -> Array[DialogueTopic]:
 			"answer_half": "La roba buona viene dall'alto, capo. Dalla montagna. Uno con la capra me la dà, io la vendo, lui ha il sale. Economia, capo. Economia circolare. Eh eh.",
 			"min_rapport_half": 40.0, "teaches_half": [&"canapa_da_toni"],
 		}),
+		T.topic(&"b_chi_ti_vende", "E quella che ti fa star male, chi te la dà?", {
+			"requires": [&"bill_vende"], "secret_id": &"roba_a_bill", "sensitivity": 14.0,
+			"answer_surface": "Quale, capo? Io sto benissimo. Benissimo. Guarda come tremo bene.",
+			"answer_half": "Uno di qui, capo. Uno di qui. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più.",
+			"min_rapport_half": 35.0, "teaches_half": [&"bill_compra_in_paese"],
+			"answer_truth": "Il vecchio con la barba, capo. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. Eh eh. Ma è roba buona, capo. Troppo buona per uno che fa l'orto.",
+			"min_rapport_truth": 65.0, "teaches_truth": [&"bill_compra_da_ernesto"],
+		}),
 		T.topic(&"b_multe", "È vero che l'appuntato ti fa le multe?", {
 			"about": &"caserma",
 			"answer_surface": "Venti euro perché piscio, capo. Venti! E dove devo andare, che un gabinetto non ce l'ho? Io non pago. Non ho di che. Allora mi porta in cella, due ore, al caldo. Chi ci guadagna, secondo te?",

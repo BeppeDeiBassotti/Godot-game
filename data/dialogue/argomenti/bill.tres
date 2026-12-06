@@ -52,6 +52,21 @@ secret_id = &"canapaia"
 
 [sub_resource type="Resource" id="Resource_vteq7"]
 script = ExtResource("2_dlvkb")
+id = &"b_chi_ti_vende"
+question = "E quella che ti fa star male, chi te la dà?"
+requires_knowledge = Array[StringName]([&"bill_vende"])
+answer_surface = "Quale, capo? Io sto benissimo. Benissimo. Guarda come tremo bene."
+answer_half = "Uno di qui, capo. Uno di qui. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più."
+min_rapport_half = 35.0
+answer_truth = "Il vecchio con la barba, capo. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. Eh eh. Ma è roba buona, capo. Troppo buona per uno che fa l'orto."
+min_rapport_truth = 65.0
+teaches_half = Array[StringName]([&"bill_compra_in_paese"])
+teaches_truth = Array[StringName]([&"bill_compra_da_ernesto"])
+secret_id = &"roba_a_bill"
+sensitivity = 14.0
+
+[sub_resource type="Resource" id="Resource_wgobg"]
+script = ExtResource("2_dlvkb")
 id = &"b_multe"
 question = "È vero che l'appuntato ti fa le multe?"
 answer_surface = "Venti euro perché piscio, capo. Venti! E dove devo andare, che un gabinetto non ce l'ho? Io non pago. Non ho di che. Allora mi porta in cella, due ore, al caldo. Chi ci guadagna, secondo te?"
@@ -59,7 +74,7 @@ teaches_surface = Array[StringName]([&"bill_multe"])
 affection_delta = 1.0
 about = &"caserma"
 
-[sub_resource type="Resource" id="Resource_wgobg"]
+[sub_resource type="Resource" id="Resource_tx3dx"]
 script = ExtResource("2_dlvkb")
 id = &"b_lattina"
 question = "Cosa ci fai con gli spiccioli?"
@@ -75,7 +90,7 @@ sensitivity = 6.0
 lie = "Spiccioli? Quali spiccioli? Non mi dà niente nessuno, capo. Guarda le tasche."
 lie_teaches = Array[StringName]([&"bill_dice_niente_spiccioli"])
 
-[sub_resource type="Resource" id="Resource_tx3dx"]
+[sub_resource type="Resource" id="Resource_gfnuc"]
 script = ExtResource("2_dlvkb")
 id = &"sai_di_formaggio"
 question = "Sai di formaggio, Bill."
@@ -91,4 +106,4 @@ lie_teaches = Array[StringName]([&"bill_dice_intollerante"])
 
 [resource]
 script = ExtResource("1_fuatu")
-topics = Array[ExtResource("2_dlvkb")]([SubResource("Resource_hmpev"), SubResource("Resource_h3kux"), SubResource("Resource_letux"), SubResource("Resource_i581v"), SubResource("Resource_vteq7"), SubResource("Resource_wgobg"), SubResource("Resource_tx3dx")])
+topics = Array[ExtResource("2_dlvkb")]([SubResource("Resource_hmpev"), SubResource("Resource_h3kux"), SubResource("Resource_letux"), SubResource("Resource_i581v"), SubResource("Resource_vteq7"), SubResource("Resource_wgobg"), SubResource("Resource_tx3dx"), SubResource("Resource_gfnuc")])

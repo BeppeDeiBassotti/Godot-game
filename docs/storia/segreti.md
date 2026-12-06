@@ -75,6 +75,11 @@ Come leggere ogni segreto:
 
 **E1 · Il laboratorio** 🔴 — È lui che cucina, di notte e da solo, nel laboratorio della miniera, e riporta giù il pacco. Di nascosto dagli altri due ne vende un po' a Bill (sezione 1).
 
+**E1b · La roba a Bill** 🔴 — Di nascosto dagli altri due, da ogni pacco toglie un pugno e lo vende a Bill alla fermata, la domenica all'alba (sezione 1). Nei dati è un segreto a sé, `roba_a_bill`, con il verbo `deals`.
+- Chi lo sa: Bill (compra), Don Livio (sospetta dal peso).
+- Indizi: il foglietto con le croci e la B nella latta dei risparmi; la bustina chiusa con lo spago dell'orto sotto la panca della fermata; Bill che lo dice se si fida; Don Livio che i conti "non tornano, al grammo".
+- Leve: dirlo ad Aldo fa litigare i tre (sezione 1) · ⚖️ denuncia, spaccio · ricatto · silenzio.
+
 **E2 · La grappa** 🟢 — Distilla grappa con un alambicco in cantina e la vende sottobanco.
 - Chi lo sa: Tóni (la compra), Gigi (la versa all'osteria in bottiglie senza etichetta).
 - Indizi: l'alambicco dietro la botte, l'odore in cantina, le bottiglie senza etichetta all'osteria.
@@ -420,7 +425,7 @@ Verbi nuovi richiesti alla scheda 18: `distills`, `bigamy`, `swindles`, `imperso
 1. **Scheda 18** (Fable): meccanica di segreti e leve, cioè indizi, esposizione, ricatto, denuncia, percentuale di riuscita, voci che si deformano.
 2. **Dati della 0.8** (Opus + Fable): i segreti in `tools/build_npcs.gd` al posto delle bozze, gli argomenti in `data/dialogue/argomenti/`, gli oggetti-indizio nel mondo, la miniera di notte con il cunicolo.
 3. La vecchia bozza dell'incidente del 1974 sparisce da argomenti e taccuino.
-4. **Miniera nuova nei dati.** La PR #208 ha già cambiato il segreto `miniera` (verbo `cooks_drugs`, indizi `quaderno_delle_consegne`, `banconote_nella_busta`, `cristallo_azzurro`, `puzza_di_chimica`, azioni `cuocere_miniera` e `pesare_bustine`). Restano da fare (thread "Riscrivere la storia della miniera"): le battute di `tools/argomenti/` (Ernesto, Don Livio, Aldo, Rosa, la Pina, Giulia), `sim/dialogue/notebook_titles.gd` e `ask_about.gd`, la storia del giocatore e `scelte_base`, gli oggetti-cristallo in `tools/modelli/genera_oggetti.py`, il testo del disegno di Michele e del quaderno del nonno, e le cose nuove di questa proposta: Ernesto che vende a Bill (verbo `deals`), Bill come strada verso Ernesto, l'appuntato che cerca il cuoco, Ottavio e gli scatoloni, la foto di Giulia, la leva "dirlo ad Aldo".
+4. **Miniera nuova nei dati.** La PR #208 ha già cambiato il segreto `miniera` (verbo `cooks_drugs`, indizi `quaderno_delle_consegne`, `banconote_nella_busta`, `cristallo_azzurro`, `puzza_di_chimica`, azioni `cuocere_miniera` e `pesare_bustine`). Fatti anche (06/12, sera): le battute e il taccuino (#221), Ernesto che vende a Bill (segreto `roba_a_bill`, riga di Bill "chi te la dà?"), l'appuntato che cerca il cuoco (riga "ha sequestrato qualcosa a Bill?"), Ottavio e gli scatoloni, la foto dei larici di Giulia, la maschera nel disegno di Michele. Resta: la leva "dirlo ad Aldo" come riga di dialogo (arriva con le leve dei segreti, scheda 18).
 
 ## 7. Decisioni dell'utente
 
