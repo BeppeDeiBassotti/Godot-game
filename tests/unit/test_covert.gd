@@ -228,3 +228,38 @@ func test_family_awake_at_home_does_not_stop_him() -> void:
 	c.npc_places[&"toni"] = &"alpeggio"
 	c.npc_places[&"don_livio"] = &"miniera"
 	assert_eq(CovertRules.watcher(mind, &"miniera", c), &"", "un complice no")
+
+
+func _commit_of(def: NpcDefinition, id: StringName) -> Commitment:
+	for c in def.schedule:
+		if c.id == id:
+			return c
+	return null
+
+
+func test_don_livio_weighs_the_packets_on_monday_night() -> void:
+	var def: NpcDefinition = load("res://data/npcs/don_livio.tres")
+	var c := _commit_of(def, &"sacrestia")
+	assert_not_null(c, "l'impegno in sacrestia c'è")
+	assert_eq(c.covert_secret, &"miniera")
+	assert_true(c.applies_on(0) and not c.applies_on(1), "solo il lunedì")
+	assert_false(c.first_week_only, "ogni lunedì")
+	var mind := NpcMind.from_definition(def)
+	assert_true(CovertRules.is_covert_action(mind, &"pesare_bustine"), "da solo non lo sceglie mai")
+	assert_not_null(SecretCatalog.shared().find(&"miniera").clue_for(Clue.Kind.WITNESSED, &"pesare_bustine"), "vederlo è un indizio")
+
+
+func test_aldo_loads_the_boxes_only_on_the_first_monday_of_the_month() -> void:
+	var def: NpcDefinition = load("res://data/npcs/aldo.tres")
+	var c := _commit_of(def, &"scatole")
+	assert_not_null(c)
+	assert_eq(c.covert_secret, &"miniera")
+	assert_true(CovertRules.is_covert_action(NpcMind.from_definition(def), &"caricare_scatole"))
+	var mondays: Array[int] = []
+	for day in range(1, 61):
+		if c.applies_on_day(day):
+			mondays.append(day)
+	assert_eq(mondays.size(), 2, "due mesi, due volte: %s" % [mondays])
+	for day in mondays:
+		assert_eq(GameTime.weekday_of(day), 0, "di lunedì")
+		assert_true(GameTime.day_of_month_of(day) <= 7, "nella prima settimana")

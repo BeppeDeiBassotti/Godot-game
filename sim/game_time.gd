@@ -66,6 +66,11 @@ static func weekday_of(game_day: int) -> int:
 	return (game_day - 1) % 7
 
 
+## Il giorno del mese (1..30) di un giorno di gioco (1 = il primo), senza un GameTime.
+static func day_of_month_of(game_day: int) -> int:
+	return (START_DAY_OF_YEAR + game_day - 1) % (12 * DAYS_PER_MONTH) % DAYS_PER_MONTH + 1
+
+
 ## La stagione di un giorno di gioco (1 = il primo), senza bisogno di un GameTime.
 static func season_of_day(game_day: int) -> StringName:
 	@warning_ignore("integer_division")
