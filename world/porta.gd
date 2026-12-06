@@ -286,8 +286,42 @@ func _apply() -> void:
 
 # --- NPC -------------------------------------------------------------------------
 
+## Secondi con il giocatore lontano dopo cui una porta che ha lasciato aperta si chiude
+## da sé (le porte di casa di base stanno chiuse: chi è in casa la richiude), e quanto
+## lontano. Le botteghe aperte e le porte nate aperte (chiesa, uffici) restano come sono.
+const FORGOTTEN_SECONDS := 15.0
+const FORGOTTEN_DISTANCE := 6.0
+var _forgotten := 0.0
+
+
+func _close_forgotten(delta: float) -> void:
+	if not _open or _opened_by_npc or start_open or (shop_id != &"" and _shop_open()):
+		_forgotten = 0.0
+		return
+	var player := get_tree().get_first_node_in_group(&"player") as Node3D
+	if player != null and player.global_position.distance_to(_center_position()) < FORGOTTEN_DISTANCE:
+		_forgotten = 0.0
+		return
+	_forgotten += delta
+	if _forgotten >= FORGOTTEN_SECONDS and (_npcs_near.is_empty() or not _anyone_moving()):
+		close()
+
+
+func _anyone_moving() -> bool:
+	# conta chi è lì vicino in piedi, anche fermo un attimo (aspetta, si scansa, spinge
+	# contro l'anta): solo chi è seduto o sdraiato a letto (Character.seated) non la tiene
+	# aperta. Non si guarda la mente: chi va a letto ha già l'azione "dormire" mentre
+	# cammina verso casa, e deve poter entrare.
+	for npc in _npcs_near:
+		if is_instance_valid(npc) and npc.get(&"seated") != true:
+			return true
+	return false
+
+
 func _update_npcs(delta: float) -> void:
-	if _npcs_near.is_empty():
+	_close_forgotten(delta)
+	if _npcs_near.is_empty() or not _anyone_moving():
+		# nessuno che passa (chi sta fermo lì vicino, seduto o a dormire, non la tiene aperta)
 		if _opened_by_npc:
 			_close_timer -= delta
 			if _close_timer <= 0.0:
@@ -323,6 +357,11 @@ func _npc_can_unlock(by: Node) -> bool:
 		return false  # il giocatore apre la serratura da sé (F)
 	if _is_inside(by as Node3D):
 		return true  # da dentro la serratura si gira a mano: nessuno resta chiuso in casa d'altri
+	var mind: Variant = by.get(&"mind")
+	if mind is NpcMind and (mind as NpcMind).household != null:
+		var house: Household = (mind as NpcMind).household
+		if house.house_id == lock_id and house.has_member((mind as NpcMind).npc_id):
+			return true  # chi ci abita ha la sua chiave, anche i bambini
 	var locks: Variant = WorldState.get(&"locks")
 	var agent: Variant = by.get(&"agent")
 	return locks != null and agent != null and locks.can_unlock(agent, lock_id)

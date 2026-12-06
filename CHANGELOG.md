@@ -33,6 +33,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Le scene di prova non toccano la partita**: nelle anteprime (oggetti, natura, arena) non compare più il menu iniziale e F5 non salva sopra la partita vera (PR #188).
 
 ### Mondo
+- **Porte di casa chiuse**: una porta di casa resta aperta solo mentre qualcuno lì vicino è in piedi; chi dorme a letto o sta seduto non la tiene più spalancata, e quelle che lasci aperte tu si richiudono da sole dopo un quarto di minuto che sei lontano. Chi abita in una casa ha sempre la chiave, anche i bambini (PR #210).
+- **Si dorme nel letto**: gli abitanti si sdraiano sul materasso con la testa sul cuscino (nel letto matrimoniale uno per parte), e Bill dentro il suo sacco a pelo, non più per terra accanto al letto (PR #210).
 - **Sul campanile con la corda**: l'ambulatorio è stato spostato più in là perché copriva la corda della campana. Ora ti aggrappi alla corda con E, sali con W e scendi con S (Spazio per lasciare la presa); in cima entri nella cella, che ha le aperture un po' più larghe, e con E suoni la campana a martello. La sente tutta la valle: tutti si allarmano, chi dorme si sveglia, gli adulti lasciano quello che fanno e corrono in piazza a vedere. Chi ti ha visto lassù se lo ricorda e lo racconta (è una bravata), gli altri sanno che "qualcuno" ha suonato. Per scendere, E sulla corda dalla cella (PR #186).
 
 ### Cose da fare (0.11)
