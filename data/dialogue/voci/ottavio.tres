@@ -664,7 +664,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1oiu8"]
 script = ExtResource("1_jhgod")
 situation = &"opinione_se_stesso"
-text = "Io? Un pastore. Basta."
+text = "Io? Porto la posta. E tengo le capre. Basta."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6103,7 +6103,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lcd1p"]
 script = ExtResource("1_jhgod")
 situation = &"tra_tempo_sereno"
-text = "Sole. Si vede fino alla Svizzera. Quasi."
+text = "Sole. Si vede fino al colle. Il colle vede noi."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6226,5 +6226,5 @@ swaps = {
 cut_chance = 0.5
 max_tics = 1
 greeting = "corto"
-notes = "Pastore di poche parole. Taglia le frasi, saluta a metà, parla di bestie e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti."
+notes = "Portalettere di poche parole, con le capre in stalla. Taglia le frasi, saluta a metà, parla di posta, di bestie e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti."
 book = SubResource("Resource_sm4kp")

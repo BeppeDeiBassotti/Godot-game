@@ -666,7 +666,7 @@ func giulia() -> NpcDefinition:
 
 
 func ottavio() -> NpcDefinition:
-	var d := definition(&"ottavio", "Ottavio Zanetti", 45, "Pastore. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra.",
+	var d := definition(&"ottavio", "Ottavio Zanetti", 45, "Portalettere, con le capre in stalla. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra.",
 		character(personality(20, 70, 30, 60, 55), [&"taciturno", &"stralunato", &"generoso"],
 			{&"lavoro": 70.0, &"comunita": 30.0, &"soldi": 30.0, &"verita": 60.0}, [&"prato_capre", &"stalla", &"mungere"], [&"piazzetta"]), &"casa_ottavio", H.KEY_UNDER_MAT, &"sotto_zerbino",
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30),
@@ -702,7 +702,7 @@ func ottavio() -> NpcDefinition:
 		bedtime(21.0, [0, 1, 2, 4, 5, 6]),
 		bedtime(22.5, GIOVEDI),
 	]
-	d.workplaces = {&"stalla": "margaro", &"prato_capre": "pastore"}
+	d.workplaces = {&"stalla": "capraio", &"prato_capre": "capraio"}
 	d.life_goal = "Tenere il gregge e la cascina com'erano di suo padre"
 	d.phrase_book = phrases(&"ottavio", [
 		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],

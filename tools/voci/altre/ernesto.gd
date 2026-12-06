@@ -60,7 +60,7 @@ static func lines() -> Dictionary:
 		],
 		"chiedi_posto_cosa@su=miniera": [
 			"Ci ho lasciato trent'anni e le ginocchia. Adesso è chiusa. E chiusa resta, neh.",
-			"{luogo}? Polvere bianca e gallerie che vengono giù. <<Non ci salga|Non salirci>>: non c'è niente da vedere.",
+			"{luogo}? Talco e gallerie che vengono giù. <<Non ci salga|Non salirci>>: non c'è niente da vedere.",
 		],
 		"chiedi_posto_cosa@su=municipio": [
 			"Il municipio? Il sindaco ci fa le sue carte. Io le carte le lascio a chi ha tempo di guardarle.",

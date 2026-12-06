@@ -3262,7 +3262,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ry8hs"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_cosa"
-text = "{luogo}? Polvere bianca e gallerie che vengono giù. <<Non ci salga|Non salirci>>: non c'è niente da vedere."
+text = "{luogo}? Talco e gallerie che vengono giù. <<Non ci salga|Non salirci>>: non c'è niente da vedere."
 npc_id = &"ernesto"
 about_id = &"miniera"
 weight = 4.0

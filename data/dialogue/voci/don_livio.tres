@@ -5521,7 +5521,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_10s31"]
 script = ExtResource("1_qc2uw")
 situation = &"opinione"
-text = "{persona} non viene a messa dal settantanove. Gli porto la comunione su all'alpeggio. Non la prende. Mi offre la toma."
+text = "{persona} a messa non viene. Prego io anche per lui: mi costa poco, cioè, no, mi costa tanto, ma lo faccio."
 npc_id = &"don_livio"
 about_id = &"toni"
 weight = 4.0
@@ -6233,7 +6233,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_fm7sp"]
 script = ExtResource("1_qc2uw")
 situation = &"tra_tempo_sereno"
-text = "Che sole, {chi}! Si vede fino alla Svizzera. Ehm. Cioè, fino al colle. Fino al colle."
+text = "Che sole, {chi}! Si vede fino al colle. Ehm. Il colle è lontano, eh. Ma si vede."
 npc_id = &"don_livio"
 weight = 4.0
 

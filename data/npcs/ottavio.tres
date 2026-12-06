@@ -783,7 +783,7 @@ script = ExtResource("16_1mtvu")
 id = &"ottavio"
 display_name = "Ottavio Zanetti"
 age = 45
-description = "Pastore. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra."
+description = "Portalettere, con le capre in stalla. Taciturno, stralunato, imprevedibile. Parla con la capra Ginevra."
 personality = SubResource("Resource_lr5qg")
 home_place = &"casa_ottavio"
 needs = Array[ExtResource("11_tsjb8")]([SubResource("Resource_3tiwq"), SubResource("Resource_0qsoc"), SubResource("Resource_8o14c"), SubResource("Resource_737ad"), SubResource("Resource_0bt44"), SubResource("Resource_gx1o7"), SubResource("Resource_binui"), SubResource("Resource_7eens")])
@@ -810,8 +810,8 @@ initial_relationships = {
 &"toni": Vector2(-10, 25)
 }
 workplaces = {
-&"prato_capre": "pastore",
-&"stalla": "margaro"
+&"prato_capre": "capraio",
+&"stalla": "capraio"
 }
 phrase_book = SubResource("Resource_gayv0")
 starting_items = Array[ExtResource("17_uw86u")]([ExtResource("18_qpqeg"), ExtResource("19_rhpms")])

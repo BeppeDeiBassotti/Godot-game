@@ -399,7 +399,7 @@ static func lines() -> Dictionary:
 		"tra_sera": ["Buio presto, stasera, {chi}.", "Viene sera. Il cane vuole il fuoco."],
 		"tra_sfuriata": ["{chi}! Te lo dico in faccia: {motivo}. Non mi è andata giù."],
 		"tra_tempo_nebbia": ["Nebbia, {chi}. Le lettere stanno umide. Le parole pure.", "Nebbia. Le lettere si bagnano.", "Con questa nebbia anche il cane si perde."],
-		"tra_tempo_sereno": ["Bella giornata, {chi}.", "Sole. Si vede fino alla Svizzera. Quasi.", "Sereno. Oggi il giro è leggero."],
+		"tra_tempo_sereno": ["Bella giornata, {chi}.", "Sole. Si vede fino al colle. Il colle vede noi.", "Sereno. Oggi il giro è leggero."],
 		"tra_tempo_velato": ["Cielo coperto, {chi}. Cambia.", "Grigio. Domani piove. Lo dice il ginocchio.", "Velato. Ginevra non vuole uscire.", "Nuvole basse. Il campanile ci si infila dentro."],
 		"tra_voce": ["Sai, {chi}? Dicono che {voce}.", "{chi}. L'ho sentito alla fermata: {voce}."],
 		# voci sentite

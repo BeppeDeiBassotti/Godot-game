@@ -6,12 +6,12 @@ const V := preload("res://tools/voci/_base.gd")
 const A := VoiceProfile.Address
 
 
-## Il pastore, 45 anni. Parla pochissimo, taglia le frasi, saluta a metà ('Giorno),
+## Il portalettere, 45 anni, con le capre in stalla. Parla pochissimo, taglia le frasi, saluta a metà ('Giorno),
 ## mette in mezzo le bestie e la capra Ginevra, dice cose storte che poi hanno senso.
 ## Dà del tu a tutti: per lui il Lei è roba da città.
 static func voice() -> VoiceProfile:
 	var v := V.voice(&"ottavio", A.TU, 0.0, "corto",
-		"Pastore di poche parole. Taglia le frasi, saluta a metà, parla di bestie e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti.")
+		"Portalettere di poche parole, con le capre in stalla. Taglia le frasi, saluta a metà, parla di posta, di bestie e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti.")
 	v.openers = ["Mh.", "Eh.", "Uhm."]
 	v.low_mood_openers = ["Mh.", "Uhm."]
 	v.opener_chance = 0.3
@@ -91,7 +91,7 @@ static func voice() -> VoiceProfile:
 		"voce_vera_su_di_me": ["...Mh. Chi te l'ha detto?"],
 		"opinione": ["{persona}? Va bene.", "{persona}. Ginevra lo guarda strano. Io pure."],
 		"opinione_rifiuto": ["Degli altri non parlo. Delle capre sì."],
-		"opinione_se_stesso": ["Io? Un pastore. Basta."],
+		"opinione_se_stesso": ["Io? Porto la posta. E tengo le capre. Basta."],
 		"opinione@su=ernesto+": ["Ernesto è un amico. Non dire niente di male su di lui."],
 		"opinione@su=ernesto-": ["Ernesto porta qualcosa alla miniera, di notte. Il cane lo segue. Io no."],
 		"opinione@su=rosa+": ["Rosa mi compra il formaggio. Anche quando non le serve."],

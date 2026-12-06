@@ -4060,7 +4060,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_jnunt"]
 script = ExtResource("1_lj18a")
 situation = &"opinione"
-text = "Il sindaco ha una chiave nuova. Suona diversa dalle altre."
+text = "Il sindaco cammina come se avesse fretta anche da fermo."
 npc_id = &"michele"
 about_id = &"aldo"
 weight = 4.0
@@ -4141,7 +4141,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8afkv"]
 script = ExtResource("1_lj18a")
 situation = &"opinione"
-text = "Di notte in sacrestia c'è la luce. Don Livio non dorme. Come me."
+text = "Don Livio ha le occhiaie. Come me."
 npc_id = &"michele"
 about_id = &"don_livio"
 min_about_affection = 15.0
