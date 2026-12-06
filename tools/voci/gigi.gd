@@ -199,6 +199,10 @@ static func voice() -> VoiceProfile:
 ## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
 ## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
 const GUSTI := {
+	"banco_chiacchiere": ["Campione, non vorrei essere scortese, ma sto lavorando. <<Vuole|Vuoi>> qualcosa? Le chiacchiere a fine turno.", "Adesso servo, campione. <<Ordini|Ordina>> o <<lasci|lascia>> passare. Due parole dopo, volentieri."],
+	"banco_prezzo_fisso": ["{prezzo}, campione. Il prezzo lo fa la Rosa, non io.", "{prezzo}. Se tratto, la Rosa mi tratta male a me."],
+	"banco_altro": ["Altro, campione?", "<<Desidera|Vuoi>> altro?"],
+	"banco_altro_vendi": ["Altro da piazzarmi, campione?"],
 	"interesse_ama_carte": ["Le carte, campione! Lo sai quella del prete che gioca a briscola col diavolo? No? Eh eh. Neanche io la ricordo.", "Il giovedì sera è sacro: tresette col morto, e il morto vince sempre. Eh eh."],
 	"interesse_ama_vino": ["Il vino! Ai miei tempi il dolcetto lo facevamo coi piedi. Adesso coi piedi lo serviamo. Eh eh.", "Un bicchiere di barbera e passa tutto, campione. Quasi tutto."],
 	"interesse_tiepido": ["{tema}, eh? Mah, campione, io di quello non ci capisco una trota. Eh eh.", "Ohé, {tema}. Non è roba mia, ma racconta."],

@@ -99,6 +99,8 @@ var turns: int = 0
 ## In questa conversazione è successo qualcosa di storto (un fatto brutto, un tono che
 ## non è piaciuto, un tema che detesta): niente "due belle chiacchiere" (Warmth).
 var soured := false
+## È al banco della sua bottega: niente trattativa né chiacchiere, "Desidera altro?" (CounterTalk).
+var at_counter := false
 ## Chi traduce in un Claim le risposte scritte a mano (di serie cerca parole chiave;
 ## un altro traduttore, anche un modello linguistico, si mette qui e nient'altro cambia).
 var reader: PhraseReader = KeywordReader.new()
@@ -150,6 +152,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.askable_places = AskAbout.places(ctx)
 	s.here = ctx.player_place
 	RoleRules.update(p_mind, ctx)  # dove è adesso: al lavoro, a casa, fuori (le battute ne tengono conto)
+	s.at_counter = CounterTalk.at_counter(p_mind, ctx)
 	s.lexicon.names = p_names
 	s.lexicon.listener = p_mind.npc_id
 	s.lexicon.hour = ctx.hour
@@ -274,7 +277,7 @@ func options() -> Array[DialogueOption]:
 					break
 				out.append(_topic_option(t))
 				listed += 1
-			out.append(DialogueOption.make(DialogueOption.Kind.OPEN_CHAT, "Due chiacchiere…"))
+			out.append(CounterTalk.chat_row() if at_counter else DialogueOption.make(DialogueOption.Kind.OPEN_CHAT, "Due chiacchiere…"))
 			if AskAbout.willing(self) and not AskAbout.kinds(self).is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_ASK, "Chiedi di…"))
 			if not ShowItem.showable(self).is_empty():
@@ -554,6 +557,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			view = View.ROOT
 		DialogueOption.Kind.OPEN_CHAT:
 			view = View.CHAT
+		DialogueOption.Kind.COUNTER_CHAT:
+			npc_line = CounterTalk.busy_line(self, ctx, rng)
 		DialogueOption.Kind.OPEN_ASK:
 			view = View.ASK
 		DialogueOption.Kind.OPEN_PEOPLE:

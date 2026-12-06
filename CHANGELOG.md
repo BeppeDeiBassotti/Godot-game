@@ -20,6 +20,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Il ceppo di Ernesto è vero**: la legna spaccata per terra e l'accetta si raccolgono (l'accetta è un'arma come le altre), il ceppo si sposta tenendo premuto E. Sono roba di Ernesto: portarli via è prenderli (PR #182).
 - **La mano sinistra, come in Minecraft**: una casellina a sinistra della barra rapida, sempre visibile. **F** scambia l'oggetto tra mano destra e sinistra (guardando una serratura F fa la serratura come prima). Nella sinistra tieni qualsiasi cosa, ma le armi lì non sparano e non feriscono (PR #182).
 - **La torcia**: una torcia elettrica che fa luce da tutte e due le mani; pensata per la sinistra, così hai luce e la destra libera. Una è nella credenza di casa tua, un'altra si compra dalla Pina (PR #182).
+- **Al banco non si tratta**: la Pina al negozio, Rosa e Gigi all'osteria, mentre lavorano, hanno i prezzi fissi e non si mettono a chiacchierare ("Non vorrei essere scortese, ma ora sto lavorando. Vuole comprare qualcosa?…", ognuno con la sua voce). Dopo ogni acquisto chiedono "Desidera altro?" e ripropongono subito la merce; dopo che gli hai venduto qualcosa, se hai altro da vendere (PR #193).
 - **Cinque giochi**: mazzo di carte, scacchiera, dama, bocce e tombola. Al negozio della Pina, il mazzo anche all'osteria; Gigi, Don Livio, la maestra e Ottavio ne hanno uno. Non si gioca davvero: si regalano e se ne parla (PR #193).
 
 ### Correzioni e comodità

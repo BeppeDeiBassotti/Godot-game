@@ -377,6 +377,10 @@ static func voice() -> VoiceProfile:
 ## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
 ## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
 const GUSTI := {
+	"banco_chiacchiere": ["Tesoro, non vorrei essere scortese, ma sto lavorando, eh. <<Vuole|Vuoi>> qualcosa? Per le chiacchiere <<passi|passa>> a un'ora più tranquilla.", "Adesso ho i tavoli, tesoro. Se <<vuole|vuoi>> mangiare o bere, <<dica|dimmi>>. Le chiacchiere dopo."],
+	"banco_prezzo_fisso": ["Tesoro, {prezzo}. All'osteria i prezzi sono quelli, non si tira.", "{prezzo}. Non siamo mica alla fiera, tesoro."],
+	"banco_altro": ["<<Desidera|Vuoi>> altro, tesoro?", "Altro? Ho ancora qualcosa di buono, eh."],
+	"banco_altro_vendi": ["<<Ha|Hai>> altro per la mia cucina?"],
 	"interesse_ama_tombola": ["La tombola, tesoro! A Natale qui la facciamo grande, con i premi. L'anno scorso ho vinto un salame. Un salame!", "Ambo, terno, quaterna... Madonna, mi fai venire voglia. Detto tra noi, imbroglio un pochino. Un pochino."],
 	"interesse_ama_cucina": ["La cucina! Allora, la bagna cauda va fatta con l'aglio di Caraglio, e non sentire chi dice altro. Non sentirli.", "Il segreto del brasato? Il vino buono, tesoro. Quello che metti in pentola lo devi poter bere."],
 	"interesse_tiepido": ["{tema}? Mah, tesoro, se lo dici tu. Io ho altro per la testa. Altro.", "Ah, {tema}. Ognuno ha i suoi vizi, eh."],
