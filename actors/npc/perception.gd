@@ -60,7 +60,8 @@ func _physics_process(delta: float) -> void:
 	if hearing > 0.0 and not _was_hearing:
 		heard.emit(target)
 	_was_hearing = hearing > 0.0
-	_remember_entry(target, mind, aw)
+	var on_stairs := _watch_threshold(target, npc, mind, aw, sight > 0.0 or hearing > 0.0)
+	_remember_entry(target, mind, aw, on_stairs)
 	_watch_yard(target, mind, aw, dt, now)
 
 
@@ -83,15 +84,41 @@ func _sight_of(target: Character, npc: Character, mind: NpcMind) -> float:
 
 
 ## La prima volta che vede il giocatore in casa sua se lo ricorda (R10: una volta per visita).
-func _remember_entry(target: Character, mind: NpcMind, aw: Awareness) -> void:
+func _remember_entry(target: Character, mind: NpcMind, aw: Awareness, on_stairs := false) -> void:
 	if not Household.same_home(target.current_house, mind.npc_id, WorldState.households):
-		_entry_reported = false
+		# sulle scale di casa sua, già ripreso (ThresholdRules): è la stessa visita
+		if not on_stairs:
+			_entry_reported = false
 		return
 	if _entry_reported or not aw.detected:
 		return
 	_entry_reported = true
 	# Ospite, amico o intruso: lo decide VisitRules (bussare, inviti, fiducia).
 	WorldState.report_intrusion(target.character_id, mind.npc_id)
+
+
+## Il giocatore comincia a salire verso casa sua da una bottega o da un ufficio aperti
+## (ThresholdRules): se lui è lì dentro e se ne accorge lo ferma e gli chiede dove va
+## (ThresholdTalk); se dopo sale lo stesso è un intruso. True se è oltre la soglia.
+func _watch_threshold(target: Character, npc: Character, mind: NpcMind, aw: Awareness, senses: bool) -> bool:
+	if WorldState.property.threshold_public(mind, target.global_position) == null:
+		return false
+	var talking: bool = target.has_method(&"controls_locked") and target.call(&"controls_locked")
+	var inside: bool = WorldState.buildings.building_at(npc.global_position + Vector3(0.0, 1.0, 0.0)) == WorldState.buildings.building_at(target.global_position + Vector3(0.0, 1.0, 0.0))
+	# un salto tra gli scaffali non è salire le scale
+	var grounded := target.is_on_floor() or not target.is_physics_processing()
+	if talking or not inside or _entry_reported or not grounded:
+		return true
+	match WorldState.property.threshold_step(mind, target.character_id, senses or aw.detected):
+		ThresholdRules.Step.ASK:
+			target.velocity = Vector3.ZERO
+			if npc.has_method(&"face"):
+				npc.call(&"face", target.global_position, 1.0)
+			DialogueBox.open_for(npc, target, false, true)
+		ThresholdRules.Step.INTRUSION:
+			_entry_reported = true
+			WorldState.report_intrusion(target.character_id, mind.npc_id)
+	return true
 
 
 ## Il giocatore fermo da un pezzo attorno a casa sua, sotto i suoi occhi (YardRules):

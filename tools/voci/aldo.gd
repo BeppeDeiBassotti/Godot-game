@@ -195,4 +195,21 @@ static func voice() -> VoiceProfile:
 		"passa_saluto_nome": ["{saluto}, {tuo_nome}."],
 		"passa_amico_nome": ["{saluto}, {tuo_nome}! Passi in municipio."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"aldo", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"interesse_ama_scacchi": ["Gli scacchi, dunque. Punto primo: pianificare. Punto secondo: sacrificare un pedone quando serve. Come in giunta.", "Ebbene, sono stato campione provinciale nel 1981. Terzo classificato. Ma la provincia era grande."],
+	"interesse_ama_vino": ["Il vino, ebbene. Il nebbiolo è un patrimonio del territorio, e il territorio, in qualità di sindaco, lo tutelo.", "Dunque, un buon bicchiere apre più porte di una delibera. Lo metta a verbale."],
+	"interesse_tiepido": ["{tema}. Dunque. Non rientra tra le mie competenze.", "Ebbene, {tema}... prendo atto."],
+	"interesse_odia": ["Le bestie? Dunque, punto primo: puzzano. Punto secondo: sporcano la piazza. Ho fatto un'ordinanza.", "Preferirei non affrontare l'argomento, se non le dispiace."],
+	"regalo_adora": ["Ebbene! {oggetto}! Questo, mi creda, è un gesto che il Comune non dimentica. Cioè, io non dimentico.", "Dunque... per me? Grazie. Lo dico a titolo personale, non istituzionale."],
+	"regalo_grazie": ["La ringrazio. {oggetto}, prendo atto con piacere."],
+	"regalo_no": ["Dunque, no. Un sindaco non può accettare {oggetto}. Questioni di immagine."],
+	"fretta_ancora": ["Di nuovo? Le ho detto che {motivo}. Sia breve, la prego."],
+	"fretta_basta": ["Ebbene, basta così! In qualità di sindaco, mi lasci andare: ho impegni istituzionali!"],
+}

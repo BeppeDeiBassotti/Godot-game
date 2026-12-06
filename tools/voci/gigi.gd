@@ -193,4 +193,25 @@ static func voice() -> VoiceProfile:
 		"parolaccia_ride": ["Eh eh! Ai miei tempi si diceva peggio."],
 		"passa_amico_nome": ["Ohé, {tuo_nome}! Passa dall'osteria."],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"gigi", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"banco_chiacchiere": ["Campione, non vorrei essere scortese, ma sto lavorando. <<Vuole|Vuoi>> qualcosa? Le chiacchiere a fine turno.", "Adesso servo, campione. <<Ordini|Ordina>> o <<lasci|lascia>> passare. Due parole dopo, volentieri."],
+	"banco_prezzo_fisso": ["{prezzo}, campione. Il prezzo lo fa la Rosa, non io.", "{prezzo}. Se tratto, la Rosa mi tratta male a me."],
+	"banco_altro": ["Altro, campione?", "<<Desidera|Vuoi>> altro?"],
+	"banco_altro_vendi": ["Altro da piazzarmi, campione?"],
+	"interesse_ama_carte": ["Le carte, campione! Lo sai quella del prete che gioca a briscola col diavolo? No? Eh eh. Neanche io la ricordo.", "Il giovedì sera è sacro: tresette col morto, e il morto vince sempre. Eh eh."],
+	"interesse_ama_vino": ["Il vino! Ai miei tempi il dolcetto lo facevamo coi piedi. Adesso coi piedi lo serviamo. Eh eh.", "Un bicchiere di barbera e passa tutto, campione. Quasi tutto."],
+	"interesse_tiepido": ["{tema}, eh? Mah, campione, io di quello non ci capisco una trota. Eh eh.", "Ohé, {tema}. Non è roba mia, ma racconta."],
+	"interesse_odia": ["I libri? Campione, l'ultimo che ho letto era il listino dei vini. E l'ho finito a metà.", "Eh eh, no no, cambiamo discorso."],
+	"regalo_adora": ["Ohé! {oggetto}! Campione, sei un signore. Questa me la segno, eh eh.", "Per me? Ma va'! Grazie, davvero."],
+	"regalo_grazie": ["Eh, grazie campione. {oggetto}, utile."],
+	"regalo_no": ["No no, campione, {oggetto} tienilo pure."],
+	"fretta_ancora": ["Ancora, campione? {motivo}, te l'ho detto. Svelto, eh eh."],
+	"fretta_basta": ["Campione, adesso basta davvero: devo scappare! Eh eh... no, sul serio!"],
+}

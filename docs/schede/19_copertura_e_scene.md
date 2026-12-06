@@ -211,8 +211,9 @@ La tabella dice se le battute **ci sono**; il criterio del piano chiede anche ch
 | **P1** ✅ | Questa scheda, `VoiceCoverage`, la prova di copertura in CI, il formato delle scene con svolgimento, registro e controllo, `tools/build_scenes.gd` | Fable | `sim/dialogue/voice_coverage.gd`, `sim/dialogue/scene/`, `tests/soak/copertura_voci.gd`, `tools/` | Fatto |
 | **P2** | Riempire la tabella: prima le 43 situazioni che nessuno ha, le opinioni sui familiari, i doppioni tra le voci della 0.7; poi abitante per abitante fino a "piena" | Opus, di notte | `tools/voci/<abitante>.gd` (divisi dalla #184) | Subito |
 | **P3** | Luoghi e fatti chiesti dal codice (`@su=` sui posti, `commento_<grado>`) | Fable | `ask_about.gd`, `dialogue_session.gd`, `chatter.gd` | Dopo S6 |
-| **P4** | Le scene nel gioco: `SceneFacts`, sessione, finestra, salvataggio, F3, taccuino, giro del giocatore | Fable | `dialogue_session.gd`, `ui/dialogue_box.gd`, `autoload/world_save.gd` | Dopo S6 |
-| **P5** | Non ripetersi dal vivo: conto nel giro del giocatore, memoria delle frasi del giorno | Fable | `giro_del_giocatore.gd`, `player_talk.gd`, `mind_save.gd` | Dopo P3 |
+| **P4a** ✅ | Le scene accanto al mondo: `SceneFacts`, `SceneApply`, `WorldScenes`, registro in `WorldState.scenes`, sezione `scene` del salvataggio, riga in F3 (PR #204) | Fable | `autoload/world_scenes.gd`, `autoload/world_save.gd` | Fatto |
+| **P4b** | Le scene nella finestra: sessione, finestra, taccuino, patti e intenzioni, giro del giocatore | Fable | `dialogue_session.gd`, `ui/dialogue_box.gd` | Dopo S6 |
+| **P5** ✅ | Non ripetersi dal vivo: conto nel giro del giocatore (`ripetute=N` per farlo fallire), memoria di 40 frasi (PR #204). Resta: accendere la soglia in CI quando la tabella è piena | Fable | `giro_del_giocatore.gd`, `player_talk.gd` | Fatto |
 | **P6** | Le scene: documento per l'utente (una per abitante, tre per Don Livio, Aldo ed Ernesto), poi i dati | Opus, poi Fable per la revisione | `tools/scene/` | Il documento subito; i dati dopo P4 |
 | **P7** | Chiusura: tabella piena, minimo della CI a 100, giro del giocatore senza ripetizioni | Fable | `tools/ci/copertura_voci.sh` | Fine 0.9 |
 

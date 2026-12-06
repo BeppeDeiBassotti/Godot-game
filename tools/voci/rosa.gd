@@ -389,4 +389,26 @@ static func voice() -> VoiceProfile:
 		"passa_amico_nome": ["{tuo_nome}! Passa dopo, che ti tengo da parte un bicchiere!"],
 		"tra_nome_diverso": ["{sentito}? Ma no, a me ha detto {nome}! {nome}, giuro!", "Madonna santa, {sentito}? A me ha detto che si chiama {nome}!"],
 	})
+	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
+	V.extend(v.book, &"rosa", GUSTI)
 	return v
+
+
+## Le sue battute sui temi che ama e che detesta, sui regali e su chi lo trattiene
+## quando ha fretta (situazioni in InterestTalk, GiftTalk e Hurry).
+const GUSTI := {
+	"banco_chiacchiere": ["Tesoro, non vorrei essere scortese, ma sto lavorando, eh. <<Vuole|Vuoi>> qualcosa? Per le chiacchiere <<passi|passa>> a un'ora più tranquilla.", "Adesso ho i tavoli, tesoro. Se <<vuole|vuoi>> mangiare o bere, <<dica|dimmi>>. Le chiacchiere dopo."],
+	"banco_prezzo_fisso": ["Tesoro, {prezzo}. All'osteria i prezzi sono quelli, non si tira.", "{prezzo}. Non siamo mica alla fiera, tesoro."],
+	"banco_altro": ["<<Desidera|Vuoi>> altro, tesoro?", "Altro? Ho ancora qualcosa di buono, eh."],
+	"banco_altro_vendi": ["<<Ha|Hai>> altro per la mia cucina?"],
+	"interesse_ama_tombola": ["La tombola, tesoro! A Natale qui la facciamo grande, con i premi. L'anno scorso ho vinto un salame. Un salame!", "Ambo, terno, quaterna... Madonna, mi fai venire voglia. Detto tra noi, imbroglio un pochino. Un pochino."],
+	"interesse_ama_cucina": ["La cucina! Allora, la bagna cauda va fatta con l'aglio di Caraglio, e non sentire chi dice altro. Non sentirli.", "Il segreto del brasato? Il vino buono, tesoro. Quello che metti in pentola lo devi poter bere."],
+	"interesse_tiepido": ["{tema}? Mah, tesoro, se lo dici tu. Io ho altro per la testa. Altro.", "Ah, {tema}. Ognuno ha i suoi vizi, eh."],
+	"interesse_odia": ["Gli scacchi? Madonna, che noia. Due ore a guardare un tavolino. Due ore!", "Per carità, cambiamo discorso. Che mi annoio solo a sentirlo."],
+	"regalo_adora": ["Per me? Madonna santa, ma sei un tesoro! {oggetto}! Adesso ti offro da bere io, eh. Una volta.", "Ma guarda... {oggetto}. Questo me lo ricordo, sai. Me lo ricordo."],
+	"regalo_grazie": ["Oh, grazie tesoro. {oggetto} va sempre bene. Sempre."],
+	"regalo_tiepido": ["Ah. Grazie, tesoro. Lo metto... da qualche parte. Da qualche parte."],
+	"regalo_no": ["No no, tesoro, {oggetto} tienitelo. Non è roba per me."],
+	"fretta_ancora": ["Ancora tu? Tesoro, te l'ho detto: {motivo}. Svelta, eh. Svelta."],
+	"fretta_basta": ["Madonna santa, mi lasci andare o no? Ho da fare! Ne parliamo dopo, dopo!"],
+}

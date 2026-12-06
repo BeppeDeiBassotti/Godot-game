@@ -29,6 +29,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"segreti", _save_secrets, _load_secrets, 57)
 	registry.register(&"casa", _save_house, _load_house, 58)
 	registry.register(&"debiti", _save_debts, _load_debts, 59)
+	registry.register(&"scene", _save_scenes, _load_scenes, 59)
 	registry.register(&"regista", _save_director, _load_director, 60)
 
 
@@ -205,6 +206,7 @@ func _save_house() -> Dictionary:
 
 func _load_house(d: Dictionary) -> void:
 	_w.house.load_dict(d)
+	_w.house_works.refresh_favours()
 
 
 ## I debiti (DebtBook): chi deve a chi, credito perso, precedenti. Un salvataggio di
@@ -215,6 +217,15 @@ func _save_debts() -> Dictionary:
 
 func _load_debts(d: Dictionary) -> void:
 	_w.debts.load_dict(d)
+
+
+## Le scene scritte a mano (scheda 19): quali sono successe, i finali, i segni.
+func _save_scenes() -> Dictionary:
+	return _w.scenes.to_dict()
+
+
+func _load_scenes(d: Dictionary) -> void:
+	_w.scenes.load_dict(d)
 
 
 func _save_director() -> Dictionary:

@@ -4,7 +4,9 @@ extends RefCounted
 ## un abitante non resta a parlare all'infinito. Chi ha un impegno importante in corso
 ## o imminente taglia corto dopo poche battute, chi ha un bisogno urgente pure, e
 ## dopo un po' chiunque ne ha abbastanza (un amico più tardi, un riservato prima).
-## Situazioni facoltative `fine_*` con ripiego in LINES.
+## Chi viene fermato di nuovo mentre ha ancora fretta concede ogni volta meno battute
+## (Hurry). Una conversazione di qualche battuta senza niente di storto diventa "due
+## belle chiacchiere" (Warmth). Situazioni facoltative `fine_*` con ripiego in LINES.
 ## Vedi docs/schede/11_dialoghi.md, sezione 3.
 
 ## Da questa importanza un impegno fa tagliare corto.
@@ -20,6 +22,8 @@ const RESERVED_TURNS := 9
 const FRIEND := 30.0
 const FRIEND_HURRIED := 1
 const FRIEND_LONG := 6
+## Dopo tante battute filate lisce, è stata una bella conversazione (Warmth).
+const GOOD_CHAT_TURNS := 4
 
 ## Come dice il bisogno che lo porta via.
 const NEEDS := {
@@ -42,7 +46,8 @@ const LINES := {
 static func reason(s: DialogueSession, ctx: WorldContext) -> Dictionary:
 	var mind := s.mind
 	var friend := mind.regard_for(AgentState.PLAYER_ID) >= FRIEND
-	var hurried := HURRIED_TURNS + (FRIEND_HURRIED if friend else 0)
+	# chi l'ha già fermato mentre aveva fretta ha meno battute ogni volta (Hurry)
+	var hurried := maxi(1, hurried_turns(s) - Hurry.times(mind, ctx.total_hours()))
 	if s.turns >= hurried:
 		var entry := pressing(mind, ctx.total_hours())
 		if not entry.is_empty():
@@ -54,6 +59,12 @@ static func reason(s: DialogueSession, ctx: WorldContext) -> Dictionary:
 	if s.turns >= limit + (FRIEND_LONG if friend else 0):
 		return {"situation": &"fine_stanco", "values": {}}
 	return {}
+
+
+## Le battute che concede quando ha fretta (un amico una in più).
+static func hurried_turns(s: DialogueSession) -> int:
+	var friend := s.mind.regard_for(AgentState.PLAYER_ID) >= FRIEND
+	return HURRIED_TURNS + (FRIEND_HURRIED if friend else 0)
 
 
 ## L'impegno importante in corso, o che comincia tra poco; {} se non ce n'è.
@@ -72,6 +83,8 @@ static func pressing(mind: NpcMind, now: float) -> Dictionary:
 ## congedo e chiude. Non interrompe una domanda aperta (sfida, promessa, invito).
 static func after_turn(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> void:
 	s.turns += 1
+	if s.turns == GOOD_CHAT_TURNS and not s.soured and not s.over:
+		Warmth.good_chat(s, ctx.total_hours())
 	if s.over or s.is_asked():
 		return  # ha appena fatto una domanda (il nome, un prezzo, un invito): aspetta la risposta
 	var why := reason(s, ctx)
@@ -80,6 +93,11 @@ static func after_turn(s: DialogueSession, ctx: WorldContext, rng: RandomNumberG
 	var situation: StringName = why["situation"]
 	var values: Dictionary = why["values"]
 	values[Challenge.LISTENER] = Challenge.LISTENER_PLAYER
+	if situation != &"fine_stanco":
+		# taglia corto per la fretta: se lo fermi di nuovo ne concederà di meno (Hurry)
+		var hurry := Hurry.reason(s.mind, ctx.total_hours())
+		if not hurry.is_empty():
+			Hurry.note(s.mind, float(hurry["fino"]))
 	var bye := s.say_or(situation, ctx, rng, LINES[situation], values)
 	s.npc_line = "%s %s" % [s.npc_line, bye]
 	s.over = true
