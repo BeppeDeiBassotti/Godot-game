@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"tubo_stufa"
+display_name = "Tubo da stufa"
+description = "Un pezzo di canna fumaria di lamiera. Dentro è nero di fuliggine."
+weight = 1.5
+volume = 10.45
+scene_path = "res://assets/oggetti/tubo_stufa.tscn"
+tags = Array[StringName]([&"materiale", &"ferramenta"])

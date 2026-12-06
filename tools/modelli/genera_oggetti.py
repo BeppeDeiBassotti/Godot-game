@@ -902,6 +902,123 @@ def sacco() -> Mesh:
 	return m
 
 
+# --- Materiali per i lavori della casa (scheda 21, tools/build_renovation.gd) ------------
+def asse() -> Mesh:
+	"""Un'asse di larice segata, lunga un metro."""
+	m = Mesh()
+	m.box((-0.06, 0.0, -0.5), (0.06, 0.025, 0.5), by_normal("legno_chiaro", "legno"))
+	return m
+
+
+def chiodi() -> Mesh:
+	"""Scatola di cartone piena di chiodi, con due chiodi appoggiati sopra."""
+	m = Mesh()
+	m.box((-0.045, 0.0, -0.03), (0.045, 0.045, 0.03), "cartone")
+	m.box((-0.03, 0.045, -0.012), (0.03, 0.05, -0.006), "acciaio")
+	m.box((-0.02, 0.045, 0.006), (0.035, 0.05, 0.012), "acciaio")
+	return m
+
+
+def pioda() -> Mesh:
+	"""Una pioda: lastra di pietra grigia spaccata a mano, per il tetto."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.22, 5, 0.0, 0.03, by_normal("piode", "piode_scura"), rot=0.4)
+	return m
+
+
+def vetro() -> Mesh:
+	"""Lastra di vetro da finestra, con un filo di carta sui bordi."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.004), (0.2, 0.5, 0.004), "azzurro")
+	m.box((-0.2, 0.0, -0.006), (0.2, 0.02, 0.006), "cartone")
+	m.box((-0.2, 0.48, -0.006), (0.2, 0.5, 0.006), "cartone")
+	return m
+
+
+def mastice() -> Mesh:
+	"""Barattolo di stucco da vetraio, col coperchio a pressione."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.04, 0.0, 0.07, "crema", 8)
+	cil_y(m, (0, 0, 0), 0.043, 0.07, 0.08, "acciaio", 8)
+	return m
+
+
+def cardine() -> Mesh:
+	"""Cardine di ferro battuto: la bandella e il perno."""
+	m = Mesh()
+	m.box((-0.015, 0.0, -0.003), (0.015, 0.11, 0.003), "ferro")
+	cil_y(m, (0.02, 0, 0), 0.007, 0.0, 0.05, "acciaio_scuro", 5)
+	return m
+
+
+def tubo_stufa() -> Mesh:
+	"""Un pezzo di canna fumaria di lamiera, con il collare a un capo."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.06, 0.0, 0.6, "brunito", 8)
+	cil_y(m, (0, 0, 0), 0.066, 0.54, 0.6, "acciaio_scuro", 8)
+	return m
+
+
+def mattone() -> Mesh:
+	"""Mattone refrattario, chiaro, per il focolare."""
+	m = Mesh()
+	m.box((-0.11, 0.0, -0.055), (0.11, 0.06, 0.055), by_normal("intonaco_ocra", "cotto"))
+	return m
+
+
+def calce() -> Mesh:
+	"""Sacchetto di calce, di carta, legato in cima."""
+	m = Mesh()
+	prof = [(0.0, 0.0), (0.085, 0.01), (0.1, 0.09), (0.09, 0.19), (0.04, 0.25), (0.025, 0.27), (0.04, 0.3), (0.0, 0.31)]
+	m.lathe(prof, 6, "intonaco_bianco")
+	m.frustum((0, 0, 0), 0.03, 0.03, 0.25, 0.27, 6, "legno_scuro")
+	return m
+
+
+def tubo() -> Mesh:
+	"""Tubo zincato dell'acqua, filettato ai capi."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.015, 0.0, 0.9, "acciaio", 6)
+	cil_y(m, (0, 0, 0), 0.019, 0.0, 0.04, "acciaio_scuro", 6)
+	cil_y(m, (0, 0, 0), 0.019, 0.86, 0.9, "acciaio_scuro", 6)
+	return m
+
+
+def guarnizione() -> Mesh:
+	"""Guarnizione di gomma: un anello nero."""
+	m = Mesh()
+	cil_y(m, (0, 0, 0), 0.022, 0.0, 0.006, "nero", 8)
+	cil_y(m, (0, 0, 0), 0.01, 0.006, 0.007, "acciaio_scuro", 6)
+	return m
+
+
+def rubinetto() -> Mesh:
+	"""Rubinetto d'ottone a muro: corpo, becco in giù e manopola a croce."""
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.016, -0.02, 0.09, "ottone", 6)
+	cil_y(m, (0, 0, 0.075), 0.012, -0.06, 0.0, "ottone", 6)
+	cil_y(m, (0, 0, 0.03), 0.008, 0.0, 0.04, "ottone", 5)
+	m.box((-0.035, 0.04, 0.024), (0.035, 0.05, 0.036), "rame")
+	m.box((-0.006, 0.04, -0.005), (0.006, 0.05, 0.065), "rame")
+	return m
+
+
+def paglia() -> Mesh:
+	"""Un fascio di paglia legato con lo spago."""
+	m = Mesh()
+	cil_z(m, (0, 0.1, 0), 0.1, -0.22, 0.22, by_normal("paglia", "fieno"), 7)
+	cil_z(m, (0, 0.1, 0), 0.105, -0.02, 0.02, "legno_scuro", 7)
+	return m
+
+
+def tela() -> Mesh:
+	"""Telo di sacco piegato in quattro."""
+	m = Mesh()
+	m.box((-0.15, 0.0, -0.1), (0.15, 0.02, 0.1), "fieno")
+	m.box((-0.15, 0.02, -0.1), (0.15, 0.04, 0.095), "erba_secca")
+	return m
+
+
 ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
 	"zappa": zappa, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
@@ -1029,6 +1146,21 @@ CATALOGO = [
 	Item("scatola_7_62", "Caricatori 7,62", "munizioni", 0.9, scatola_7_62),
 	Item("scatola_cecchino", "Cartucce da cecchino", "munizioni", 0.4, scatola_cecchino),
 	Item("razzo", "Razzo", "munizioni", 2.2, razzo),
+	# Materiali per i lavori della casa della zia (scheda 21): si consumano nei lavori
+	Item("asse", "Asse di legno", "materiale", 2.0, asse),
+	Item("chiodi", "Scatola di chiodi", "materiale", 0.3, chiodi),
+	Item("pioda", "Pioda", "materiale", 4.0, pioda),
+	Item("vetro", "Lastra di vetro", "materiale", 1.0, vetro),
+	Item("mastice", "Barattolo di mastice", "materiale", 0.4, mastice),
+	Item("cardine", "Cardine", "materiale", 0.2, cardine),
+	Item("tubo_stufa", "Tubo da stufa", "materiale", 1.5, tubo_stufa),
+	Item("mattone", "Mattone refrattario", "materiale", 2.0, mattone),
+	Item("calce", "Sacchetto di calce", "materiale", 2.0, calce),
+	Item("tubo", "Tubo dell'acqua", "materiale", 1.5, tubo),
+	Item("guarnizione", "Guarnizione", "materiale", 0.05, guarnizione),
+	Item("rubinetto", "Rubinetto d'ottone", "materiale", 0.5, rubinetto),
+	Item("paglia", "Fascio di paglia", "materiale", 1.0, paglia),
+	Item("tela", "Telo di sacco", "materiale", 0.5, tela),
 ]
 # Carte e ricordi chiusi nei contenitori delle case (vedi CONTENUTI in genera_paese.py).
 RICORDI = [
@@ -1059,6 +1191,20 @@ RICORDI = [
 
 # Descrizione e tag in più (oltre alla categoria) di ogni oggetto, per data/items/<id>.tres.
 DESCRIZIONI = {
+	"asse": ("Un'asse di larice segata dritta, lunga un metro. Profuma ancora di resina.", ("legno",)),
+	"chiodi": ("Una scatola di chiodi da carpentiere. Qualcuno è già storto.", ("ferramenta",)),
+	"pioda": ("Una lastra di pietra grigia per il tetto. Pesa, e taglia le dita.", ("pietra",)),
+	"vetro": ("Una lastra di vetro da finestra. Meglio non correre.", ("ferramenta",)),
+	"mastice": ("Stucco da vetraio in barattolo: tiene il vetro nel telaio e il vento fuori.", ("ferramenta",)),
+	"cardine": ("Un cardine di ferro battuto, per scuri e porte.", ("ferramenta",)),
+	"tubo_stufa": ("Un pezzo di canna fumaria di lamiera. Dentro è nero di fuliggine.", ("ferramenta",)),
+	"mattone": ("Un mattone refrattario, di quelli che reggono il fuoco.", ("pietra",)),
+	"calce": ("Un sacchetto di calce. Si impasta con l'acqua e tiene insieme mezza valle.", ("pietra",)),
+	"tubo": ("Un tubo zincato per l'acqua, filettato ai due capi.", ("ferramenta",)),
+	"guarnizione": ("Un anello di gomma. Costa niente e senza gocciola tutto.", ("ferramenta",)),
+	"rubinetto": ("Un rubinetto d'ottone nuovo, che si apre con due dita.", ("ferramenta",)),
+	"paglia": ("Un fascio di paglia asciutta, legato con lo spago.", ("fieno",)),
+	"tela": ("Un telo di sacco robusto, piegato in quattro.", ("stoffa",)),
 	"mela": ("Una mela rossa, un po' acerba.", ("frutta",)),
 	"pera": ("Una pera gialla, dolce e un po' farinosa.", ("frutta",)),
 	"uva": ("Un grappolo d'uva nera, dell'ultima vendemmia.", ("frutta",)),

@@ -49,6 +49,7 @@ enum Kind {
 	ACTIVITY,       ## chiede di quello che sta facendo adesso: azione `act` (ActivityTalk)
 	EXPLAIN,        ## l'NPC gli chiede conto di un torto: risponde `move` (ExplainTalk)
 	PERMIT,         ## dal sindaco, in municipio: "Il patentino per i funghi" (PermitTalk, scheda 17)
+	CURIOUS,        ## risponde `answer` a una domanda dell'abitante sulla sua vita (CuriousTalk)
 }
 
 var kind: Kind
@@ -75,6 +76,8 @@ var amount: int = -1
 var claim: Claim
 ## Il nome che il giocatore dice, per le righe NAME_SAY.
 var spoken_name: String = ""
+## La risposta (id di PlayerStory o una mossa di CuriousTalk), per le righe CURIOUS.
+var answer: StringName = &""
 ## La percentuale di riuscita, se la riga è una prova (ingannare, intimidire, convincere):
 ## 5..95 (0 o 100 per un no o un sì sicuro a scuse, favori e "posso entrare?"), oppure -1 = non è una prova. La scrive Persuasion.annotate(); la finestra la
 ## mostra a destra. `chance_kind` è un Persuasion.Kind, `chance_why` i motivi a parole.
@@ -99,7 +102,7 @@ func npc_answers() -> bool:
 		Kind.GIVE_ITEM, Kind.ASK_FAVOUR, Kind.COLLECT_FAVOUR, Kind.LIFE_GOAL, Kind.APOLOGIZE,
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
 		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.TRADE,
-		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT]
+		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT, Kind.CURIOUS]
 
 
 ## La chiave con cui la conversazione ricorda di averla già chiesta ("" = non si segna:

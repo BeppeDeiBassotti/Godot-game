@@ -25,6 +25,10 @@ var knows_everyone: bool = true
 ## (PlayerNames, NameTalk). Serve al taccuino e alle righe "Mi chiamo…" già usate.
 var aliases: Dictionary = {}
 
+## La verità sulla vita del giocatore (PlayerStory): domanda -> risposta. La riempie la
+## prima risposta che dà a qualcuno; la casa della zia è fissa (PlayerStory.FIXED_TRUTH).
+var story: Dictionary = {}
+
 ## Le cose che ha guardato da vicino (una postazione, un banco di lavoro): id -> ora.
 ## Non sono indizi del taccuino: servono a non fargli chiedere di cose mai viste.
 var looked_at: Dictionary = {}
@@ -196,7 +200,7 @@ func to_dict() -> Dictionary:
 	var found := {}
 	for id: StringName in clues:
 		found[String(id)] = (clues[id] as Dictionary).duplicate()
-	return {"clues": found, "facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone, "aliases": SaveCodec.plain(aliases), "seen": SaveCodec.plain(looked_at)}
+	return {"clues": found, "facts": out, "confirmed": confirmed.duplicate(true), "rumors": heard, "people": known, "knows_everyone": knows_everyone, "aliases": SaveCodec.plain(aliases), "seen": SaveCodec.plain(looked_at), "story": SaveCodec.plain(story)}
 
 
 static func from_dict(data: Dictionary) -> PlayerKnowledge:
@@ -217,6 +221,9 @@ static func from_dict(data: Dictionary) -> PlayerKnowledge:
 	var found: Dictionary = data.get("clues", {})
 	for k: Variant in found:
 		pk.clues[StringName(k)] = {"hour": float((found[k] as Dictionary).get("hour", 0.0)), "how": String((found[k] as Dictionary).get("how", ""))}
+	var told: Dictionary = data.get("story", {})
+	for k: Variant in told:
+		pk.story[StringName(k)] = String(told[k])
 	var looked: Dictionary = data.get("seen", {})
 	for k: Variant in looked:
 		pk.looked_at[StringName(k)] = float(looked[k])

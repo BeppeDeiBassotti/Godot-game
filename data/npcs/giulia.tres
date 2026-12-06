@@ -739,7 +739,7 @@ actions = Array[ExtResource("1_nvfxt")]([SubResource("Resource_xjapl"), SubResou
 schedule = Array[ExtResource("15_sqsjl")]([SubResource("Resource_7kgul"), SubResource("Resource_scyty"), SubResource("Resource_v8gls"), SubResource("Resource_hehob"), SubResource("Resource_mia41"), SubResource("Resource_shik6")])
 goals = Array[ExtResource("8_4qb5i")]([SubResource("Resource_fnpi8"), SubResource("Resource_wbk20"), SubResource("Resource_176x8"), SubResource("Resource_65jc0"), SubResource("Resource_fskyc"), SubResource("Resource_vjpgm")])
 favours = Array[ExtResource("8_4qb5i")]([SubResource("Resource_m3ewn")])
-life_goal = "Scoprire e pubblicare la verità sulla miniera del '74"
+life_goal = "Finire il libro che sta scrivendo, e ricominciare da qui"
 initial_relationships = {
 &"aldo": Vector2(-5, 5),
 &"bill": Vector2(5, -10),

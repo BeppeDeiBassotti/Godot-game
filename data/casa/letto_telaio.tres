@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RenovationJob" format=3]
+
+[ext_resource type="Script" path="res://sim/house/renovation_job.gd" id="1_rbv2l"]
+
+[resource]
+script = ExtResource("1_rbv2l")
+id = &"letto_telaio"
+label = "Costruire il telaio del letto"
+area = &"letto"
+before_text = "Si dorme su due bancali. Uno è spaccato."
+after_text = "Un telaio di assi, quattro gambe, niente che scricchiola."
+materials = {
+&"asse": 4,
+&"chiodi": 1
+}
+tools = Array[StringName]([&"sega", &"martello"])
+hours = 3.0
+skilled = {
+&"ernesto": 1.5
+}
+ask_help = "Mi darebbe una mano a fare un letto come si deve?"
+help_session = 1.5
+effects = {
+&"riposo": 0.4
+}

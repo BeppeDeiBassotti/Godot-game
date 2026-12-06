@@ -42,6 +42,14 @@ func _ready() -> void:
 	# la CI e le prove partono direttamente nel paese).
 	if DisplayServer.get_name() != "headless" and not OS.get_cmdline_user_args().has(NEW_GAME_ARG):
 		_show_start_menu.call_deferred()
+	elif DisplayServer.get_name() != "headless":
+		# nuova partita dal menu Esc: senza menu iniziale, all'ora di partenza di base
+		_start_new_game.call_deferred()
+
+
+func _start_new_game() -> void:
+	if _in_village():
+		MainMenu.start_at(TimeSkip.NEW_GAME_HOUR)
 
 
 func _show_start_menu() -> void:
@@ -179,9 +187,12 @@ func _read(slot: String) -> Dictionary:
 
 
 ## Si salva solo con il paese caricato (non dal menu, non da una scena di prova).
+## Solo nella scena del gioco: nelle scene di prova (anteprime, arena degli zombie) niente
+## menu iniziale e niente salvataggi, che finirebbero sopra la partita vera.
 func _in_village() -> bool:
 	var scene := get_tree().current_scene
-	return scene != null and not get_tree().get_nodes_in_group(&"character").is_empty()
+	return scene != null and scene.scene_file_path == String(ProjectSettings.get_setting("application/run/main_scene")) \
+		and not get_tree().get_nodes_in_group(&"character").is_empty()
 
 
 # --- Sezioni della scena: corpi e oggetti per terra ----------------------------

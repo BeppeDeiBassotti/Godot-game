@@ -175,6 +175,8 @@ var reporting: StringName = &""
 var attachments: Dictionary = {}
 ## Come chiama il giocatore: il nome che gli ha detto e se ci crede (PlayerNames). Da salvare.
 var player_alias := PlayerAlias.new()
+## Quello che sa della vita del giocatore: risposte avute, sentite, da chiarire (CuriousTalk).
+var story := StoryHeard.new()
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non
