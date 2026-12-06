@@ -91,6 +91,7 @@ func _full(lines: PackedStringArray) -> void:
 	else:
 		lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
 			(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
+	lines.append("Arena degli zombie: %s" % WorldState.waves.describe())
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
 	lines.append("Casa della zia: %s" % RenovationRules.describe(WorldState.house_jobs, WorldState.house))

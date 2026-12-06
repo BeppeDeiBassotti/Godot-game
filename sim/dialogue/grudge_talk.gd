@@ -45,6 +45,7 @@ const TO_YOUR_FACE := {
 	&"made_a_scene": "<<ha|hai>> fatto una scenata",
 	&"came_armed": "<<è venuto|sei venuto>> qui con un'arma",
 	&"shots_fired": "<<ha|hai>> sparato in paese",
+	&"rang_bell": "<<ha|hai>> suonato la campana a martello",
 	&"carries_item_of": "<<girava|giravi>> con la roba d'altri",
 	&"opened_window": "<<ha|hai>> messo le mani alle mie finestre",
 	&"suspected": "<<sospettava|sospettavi>> di me",
