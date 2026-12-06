@@ -530,6 +530,7 @@ func make_context() -> WorldContext:
 	ctx.animals = animals
 	ctx.player_place = player_place
 	ctx.player = agents.get(AgentState.PLAYER_ID)
+	ctx.secrets = secrets
 	ctx.ages = ages()
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla

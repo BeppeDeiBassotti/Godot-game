@@ -116,6 +116,10 @@ func _full(lines: PackedStringArray) -> void:
 				lines.append("  segreto%s: %s · tu: %s · uscito %.0f%s" % [" (bozza)" if s.draft else "", s.shown_title(true),
 					SecretRules.LEVEL_NAMES[WorldState.secret_level(s)], WorldState.secret_exposure(s),
 					"" if s.owner_id == mind.npc_id else " · di %s" % s.owner_id])
+				var pact: Dictionary = WorldState.secrets.pacts.get(SecretTalk.pact_key(s, mind.npc_id), {})
+				if not pact.is_empty():
+					lines.append("    patto: %s%s%s" % [pact.get("kind", ""), " ×%d" % int(pact["count"]) if pact.has("count") else "",
+						" (rotto)" if pact.has("broken") else ""])
 			var covert := CovertRules.describe(mind, GameClock.time.total_hours, GameClock.time.day())
 			if covert != "":
 				lines.append("  " + covert)
