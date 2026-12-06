@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Audio
-- Suoni stile cartoon, secondo giro (PR #NUMERO): animali con versi da cartone (cane, mucca, capra, maiale, gatto, cinghiale), lamenti e morsi degli zombie, pistola e fucile "giocattolo" con la loro ricarica, esplosione più tonda, mangiare a morsi croccanti, legna spaccata, zappa, e l'ambiente registrato: grilli di notte, uccelli di giorno, fiume e fontana. Tutto **CC0** da OpenGameArt, autori nei crediti (`docs/CREDITI_AUDIO.md`). Restano generati la campana, il vento, AK, cecchino e razzo, il lancio della granata e lo scasso, per cui non c'è niente di adatto.
+- Suoni stile cartoon, secondo giro (PR #220): animali con versi da cartone (cane, mucca, capra, maiale, gatto, cinghiale), lamenti e morsi degli zombie, pistola e fucile "giocattolo" con la loro ricarica, esplosione più tonda, mangiare a morsi croccanti, legna spaccata, zappa, e l'ambiente registrato: grilli di notte, uccelli di giorno, fiume e fontana. Tutto **CC0** da OpenGameArt, autori nei crediti (`docs/CREDITI_AUDIO.md`). Restano generati la campana, il vento, AK, cecchino e razzo, il lancio della granata e lo scasso, per cui non c'è niente di adatto.
 
 ### Abitanti (0.8)
 - **Ottavio fa il portalettere** (PR #211): alle otto ritira il sacco della posta alla corriera, poi fa il giro: osteria, municipio, negozio. A pranzo torna a casa, il pomeriggio porta Ginevra al prato e la sera la munge. Su alla baita di Tóni la posta non la porta (è uno dei suoi segreti). Rosa alla corriera adesso ritira solo i pacchi dell'osteria.
