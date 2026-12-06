@@ -22,4 +22,4 @@ Le porte per mobili e dialoghi sono `WorldState.house_works.deliver()`, `work()`
 
 ## Cosa manca
 
-I 14 materiali come oggetti veri (`AWAITED_ITEMS` in `tools/build_renovation.gd`), il cantiere da usare con E, la riga di dialogo per chiedere una mano, la pagina del taccuino, gli effetti sui bisogni, il modello della casa che cambia. Ordine nella scheda 21, sezione 7.
+I materiali esistono come oggetti (`data/items/`, tag `materiale`, prezzi nel listino) ma non sono ancora in nessun posto del paese (`genera_paese.py`). Mancano anche il cantiere da usare con E, la riga di dialogo per chiedere una mano, la pagina del taccuino, gli effetti sui bisogni, il modello della casa che cambia. Ordine nella scheda 21, sezione 7.

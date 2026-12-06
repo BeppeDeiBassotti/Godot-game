@@ -6,12 +6,10 @@ extends SceneTree
 
 const DIR := "res://data/casa/"
 ## I materiali che non hanno ancora il loro oggetto in data/items/ (li aggiunge
-## tools/modelli/genera_oggetti.py). Quando un oggetto arriva, toglilo da qui:
-## tests/unit/test_renovation.gd controlla che l'elenco sia giusto.
-const AWAITED_ITEMS: Array[StringName] = [
-	&"asse", &"chiodi", &"pioda", &"vetro", &"mastice", &"cardine", &"tubo_stufa",
-	&"mattone", &"calce", &"tubo", &"guarnizione", &"rubinetto", &"paglia", &"tela",
-]
+## tools/modelli/genera_oggetti.py). Oggi nessuno: se un lavoro nuovo chiede un oggetto
+## che non c'è ancora, va scritto qui finché non arriva
+## (tests/unit/test_renovation.gd controlla che l'elenco sia giusto).
+const AWAITED_ITEMS: Array[StringName] = []
 
 
 func _init() -> void:
