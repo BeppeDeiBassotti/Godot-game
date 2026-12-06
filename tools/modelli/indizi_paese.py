@@ -43,12 +43,12 @@ INDIZI: dict[str, tuple] = {
 	"lettera_da_buenos_aires": ("in", "casa_don_livio", "comodino", 1),
 	"lettere_nel_breviario": ("a", "chiesa", (0.0, 0.2, -5.15), 1.2),  # sull'altare
 	# --- Ernesto e la miniera ---
-	"ricevuta_keller": ("in", "municipio", "credenza", 2),
+	"quaderno_delle_consegne": ("in", "municipio", "credenza", 2),
 	"registro_trasferte": ("a", "municipio", (3.95, 0.0, 1.2), 1.3),
 	"chiave_cancello_miniera": ("in", "municipio", "credenza", 2),
-	"franchi_nella_busta": ("p", "chiesa", "dentro", 1.5),
-	"scheggia_fluorite": ("p", "casa_ernesto", "cantina", 1.5),
-	"polvere_sugli_scarponi": ("p", "casa_ernesto", "dentro", 1.5),
+	"banconote_nella_busta": ("p", "chiesa", "dentro", 1.5),
+	"cristallo_azzurro": ("p", "casa_ernesto", "cantina", 1.5),
+	"puzza_di_chimica": ("p", "casa_ernesto", "dentro", 1.5),
 	"disegno_di_michele": ("a", "municipio", (0.0, 0.0, -2.8), 2.5),
 	"quaderno_del_nonno": ("in", "casa_giulia", "baule", 1),
 	"alambicco": ("p", "casa_ernesto", "cantina", 1.5),
