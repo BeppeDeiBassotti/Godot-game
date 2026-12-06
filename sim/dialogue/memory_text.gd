@@ -74,7 +74,7 @@ const VERBS := {
 	&"bigamy": "{s} era già sposato",
 	&"snoops": "{s} ficca il naso nelle cose degli altri",
 	&"embezzled": "{s} ha preso soldi che non erano suoi",
-	&"smuggles": "{s} fa contrabbando",
+	&"cooks_drugs": "{s} fabbrica droga",
 	&"swindles": "{s} imbroglia la gente",
 	&"impersonates": "{s} si fa passare per un altro",
 	&"fakes_profession": "{s} fa un mestiere senza averne il titolo",

@@ -1,4 +1,4 @@
-[gd_scene load_steps=153 format=3]
+[gd_scene load_steps=154 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -109,7 +109,8 @@
 [ext_resource type="PackedScene" path="res://assets/oggetti/ceppo.tscn" id="107_ceppo"]
 [ext_resource type="PackedScene" path="res://assets/oggetti/accetta.tscn" id="108_accetta"]
 [ext_resource type="PackedScene" path="res://world/items/legna.tscn" id="109_legna"]
-[ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="110_pianta_canapa"]
+[ext_resource type="Script" path="res://world/indizio.gd" id="110_indizio"]
+[ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="111_pianta_canapa"]
 
 [sub_resource type="BoxShape3D" id="forma_fontana_bere"]
 size = Vector3(3.5, 1.0, 3.5)
@@ -301,6 +302,8 @@ layout_json = "res://data/terreno/valle.json"
 [node name="Postazioni" type="Node3D" parent="."]
 
 [node name="Mobili" type="Node3D" parent="."]
+
+[node name="Indizi" type="Node3D" parent="."]
 
 [node name="casa_giocatore" parent="Navigazione/Case" instance=ExtResource("1_casa_giocatore")]
 transform = Transform3D(-0.8290, 0, -0.5592, 0, 1.0000, 0, 0.5592, 0, -0.8290, 10.065, 0.000, 14.923)
@@ -3290,11 +3293,497 @@ owner_id = &"ernesto"
 transform = Transform3D(-0.9982, 0, 0.0599, 0, 1.0000, 0, -0.0599, 0, -0.9982, -12.192, 0.100, 13.359)
 owner_id = &"ernesto"
 
-[node name="Canapa1" parent="Mobili" instance=ExtResource("110_pianta_canapa")]
+[node name="carta_d_identita_bill" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.100, 0.000, 39.200)
+script = ExtResource("110_indizio")
+thing = &"carta_d_identita_bill"
+radius = 1.2
+
+[node name="foto_di_un_ragazzo" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.399, 3.000, 3.601)
+script = ExtResource("110_indizio")
+thing = &"foto_di_un_ragazzo"
+inside = &"comodino_aldo"
+
+[node name="lattina_alla_fermata" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.400, 0.000, 35.400)
+script = ExtResource("110_indizio")
+thing = &"lattina_alla_fermata"
+radius = 1.3
+
+[node name="disegni_di_bill" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.400, 0.000, 38.200)
+script = ExtResource("110_indizio")
+thing = &"disegni_di_bill"
+radius = 2.0
+
+[node name="briciole_di_toma" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.400, 0.000, 38.200)
+script = ExtResource("110_indizio")
+thing = &"briciole_di_toma"
+radius = 2.0
+
+[node name="lettera_del_provveditorato" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.591, 0.000, -1.837)
+script = ExtResource("110_indizio")
+thing = &"lettera_del_provveditorato"
+inside = &"credenza_osteria"
+
+[node name="bozze_del_margaro" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.234, 2.600, -27.068)
+script = ExtResource("110_indizio")
+thing = &"bozze_del_margaro"
+inside = &"baule_chiara"
+
+[node name="scaffale_fiamma" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.611, 0.000, 24.619)
+script = ExtResource("110_indizio")
+thing = &"scaffale_fiamma"
+radius = 2.5
+
+[node name="registro_del_fondo" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.036, 0.000, 6.704)
+script = ExtResource("110_indizio")
+thing = &"registro_del_fondo"
+radius = 1.2
+
+[node name="lettere_di_minaccia" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.603, 2.600, -29.009)
+script = ExtResource("110_indizio")
+thing = &"lettere_di_minaccia"
+inside = &"comodino_chiara"
+
+[node name="lettera_della_provincia" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.639, 0.000, 2.317)
+script = ExtResource("110_indizio")
+thing = &"lettera_della_provincia"
+inside = &"credenza_aldo_2"
+
+[node name="timbro_fatto_a_mano" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.027, 0.000, 1.955)
+script = ExtResource("110_indizio")
+thing = &"timbro_fatto_a_mano"
+radius = 1.3
+
+[node name="ricevuta_dell_ordine" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.411, 3.000, 2.300)
+script = ExtResource("110_indizio")
+thing = &"ricevuta_dell_ordine"
+inside = &"baule_aldo"
+
+[node name="diploma_col_sigillo_storto" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.921, 0.000, 5.523)
+script = ExtResource("110_indizio")
+thing = &"diploma_col_sigillo_storto"
+radius = 2.0
+
+[node name="registro_corretto" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.475, 0.000, 26.863)
+script = ExtResource("110_indizio")
+thing = &"registro_corretto"
+radius = 1.2
+
+[node name="sacchetto_leggero" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.051, 0.000, 31.663)
+script = ExtResource("110_indizio")
+thing = &"sacchetto_leggero"
+inside = &"credenza_cuccurullo_2"
+
+[node name="foglio_di_trasferimento" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.051, 0.000, 31.663)
+script = ExtResource("110_indizio")
+thing = &"foglio_di_trasferimento"
+inside = &"credenza_cuccurullo_2"
+
+[node name="lettere_a_mamma" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.592, 2.900, 30.529)
+script = ExtResource("110_indizio")
+thing = &"lettere_a_mamma"
+inside = &"comodino_cuccurullo"
+
+[node name="carta_d_identita_appuntato" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.807, 2.900, 28.162)
+script = ExtResource("110_indizio")
+thing = &"carta_d_identita_appuntato"
+inside = &"baule_cuccurullo"
+
+[node name="lettera_da_buenos_aires" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.312, 3.000, -5.338)
+script = ExtResource("110_indizio")
+thing = &"lettera_da_buenos_aires"
+inside = &"comodino_don_livio"
+
+[node name="lettere_nel_breviario" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.498, 0.200, -19.433)
+script = ExtResource("110_indizio")
+thing = &"lettere_nel_breviario"
+radius = 1.2
+
+[node name="quaderno_delle_consegne" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.639, 0.000, 2.317)
+script = ExtResource("110_indizio")
+thing = &"quaderno_delle_consegne"
+inside = &"credenza_aldo_2"
+
+[node name="registro_trasferte" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.027, 0.000, 1.955)
+script = ExtResource("110_indizio")
+thing = &"registro_trasferte"
+radius = 1.3
+
+[node name="chiave_cancello_miniera" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.639, 0.000, 2.317)
+script = ExtResource("110_indizio")
+thing = &"chiave_cancello_miniera"
+inside = &"credenza_aldo_2"
+
+[node name="banconote_nella_busta" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.717, 0.000, -15.234)
+script = ExtResource("110_indizio")
+thing = &"banconote_nella_busta"
+radius = 1.5
+
+[node name="cristallo_azzurro" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.409, -2.150, 11.709)
+script = ExtResource("110_indizio")
+thing = &"cristallo_azzurro"
+radius = 1.5
+
+[node name="puzza_di_chimica" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.825, 0.000, 8.587)
+script = ExtResource("110_indizio")
+thing = &"puzza_di_chimica"
+radius = 1.5
+
+[node name="disegno_di_michele" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.036, 0.000, 6.704)
+script = ExtResource("110_indizio")
+thing = &"disegno_di_michele"
+radius = 2.5
+
+[node name="quaderno_del_nonno" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.146, 2.700, -14.815)
+script = ExtResource("110_indizio")
+thing = &"quaderno_del_nonno"
+inside = &"baule_giulia"
+
+[node name="alambicco" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.409, -2.150, 11.709)
+script = ExtResource("110_indizio")
+thing = &"alambicco"
+radius = 1.5
+
+[node name="odore_in_cantina" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.409, -2.150, 11.709)
+script = ExtResource("110_indizio")
+thing = &"odore_in_cantina"
+radius = 2.0
+
+[node name="bottiglie_senza_etichetta" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.878, 0.000, -4.063)
+script = ExtResource("110_indizio")
+thing = &"bottiglie_senza_etichetta"
+radius = 1.2
+
+[node name="patentino_con_la_croce" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.538, 0.000, 7.482)
+script = ExtResource("110_indizio")
+thing = &"patentino_con_la_croce"
+inside = &"credenza_ernesto"
+
+[node name="foto_gigi_bambino" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.977, 2.900, 6.960)
+script = ExtResource("110_indizio")
+thing = &"foto_gigi_bambino"
+inside = &"comodino_rosa"
+
+[node name="riga_nel_quaderno" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.956, 0.000, 29.176)
+script = ExtResource("110_indizio")
+thing = &"riga_nel_quaderno"
+radius = 1.2
+
+[node name="paghero_di_gigi" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.269, 0.000, -29.491)
+script = ExtResource("110_indizio")
+thing = &"paghero_di_gigi"
+radius = 1.2
+
+[node name="cassa_che_non_torna" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.878, 0.000, -4.063)
+script = ExtResource("110_indizio")
+thing = &"cassa_che_non_torna"
+radius = 1.2
+
+[node name="volantino_luigini" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.310, 2.900, 5.133)
+script = ExtResource("110_indizio")
+thing = &"volantino_luigini"
+inside = &"baule_rosa"
+
+[node name="cilindro_in_soffitta" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.224, 2.900, 6.742)
+script = ExtResource("110_indizio")
+thing = &"cilindro_in_soffitta"
+radius = 2.0
+
+[node name="moka_senza_caffe" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.565, 0.000, -6.573)
+script = ExtResource("110_indizio")
+thing = &"moka_senza_caffe"
+radius = 1.2
+
+[node name="buste_incollate_due_volte" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.878, 0.000, -4.063)
+script = ExtResource("110_indizio")
+thing = &"buste_incollate_due_volte"
+radius = 1.2
+
+[node name="cartella_di_rosa" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.824, 0.000, -29.970)
+script = ExtResource("110_indizio")
+thing = &"cartella_di_rosa"
+inside = &"credenza_ettore_2"
+
+[node name="pastiglie_nel_cassetto" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.627, 0.000, 3.499)
+script = ExtResource("110_indizio")
+thing = &"pastiglie_nel_cassetto"
+inside = &"credenza_rosa"
+
+[node name="scatoloni_bertoldi" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.591, 0.000, -1.837)
+script = ExtResource("110_indizio")
+thing = &"scatoloni_bertoldi"
+inside = &"credenza_osteria"
+
+[node name="ordine_nel_quaderno" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.956, 0.000, 29.176)
+script = ExtResource("110_indizio")
+thing = &"ordine_nel_quaderno"
+radius = 1.2
+
+[node name="capitoli_stampati" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.633, 2.700, -17.140)
+script = ExtResource("110_indizio")
+thing = &"capitoli_stampati"
+inside = &"comodino_giulia"
+
+[node name="ritaglio_viale_monza" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.146, 2.700, -14.815)
+script = ExtResource("110_indizio")
+thing = &"ritaglio_viale_monza"
+inside = &"baule_giulia"
+
+[node name="lettere_dell_avvocato" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.618, 0.000, -11.878)
+script = ExtResource("110_indizio")
+thing = &"lettere_dell_avvocato"
+inside = &"credenza_giulia"
+
+[node name="lista_di_nomi" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.129, 2.800, 9.219)
+script = ExtResource("110_indizio")
+thing = &"lista_di_nomi"
+inside = &"baule_ernesto"
+
+[node name="foto_di_nozze" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.129, 2.800, 9.219)
+script = ExtResource("110_indizio")
+thing = &"foto_di_nozze"
+inside = &"baule_ernesto"
+
+[node name="lettera_avvocato_genova" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.591, 0.000, -1.837)
+script = ExtResource("110_indizio")
+thing = &"lettera_avvocato_genova"
+inside = &"credenza_osteria"
+
+[node name="assegno_cesira" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.342, 2.800, 11.374)
+script = ExtResource("110_indizio")
+thing = &"assegno_cesira"
+inside = &"comodino_ernesto"
+
+[node name="buste_cesira" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.956, 0.000, 29.176)
+script = ExtResource("110_indizio")
+thing = &"buste_cesira"
+radius = 1.5
+
+[node name="rivista_segnata" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.395, 0.000, 9.678)
+script = ExtResource("110_indizio")
+thing = &"rivista_segnata"
+radius = 1.3
+
+[node name="lettera_del_cugino" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.283, 2.800, -30.167)
+script = ExtResource("110_indizio")
+thing = &"lettera_del_cugino"
+inside = &"comodino_ettore"
+
+[node name="diploma_anno_sbagliato" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.926, 0.000, -27.912)
+script = ExtResource("110_indizio")
+thing = &"diploma_anno_sbagliato"
+radius = 1.8
+
+[node name="bara_nel_ripostiglio" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.668, 0.000, -29.237)
+script = ExtResource("110_indizio")
+thing = &"bara_nel_ripostiglio"
+radius = 1.2
+
+[node name="ricevuta_pompe_funebri" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.622, 2.800, -27.815)
+script = ExtResource("110_indizio")
+thing = &"ricevuta_pompe_funebri"
+inside = &"baule_ettore"
+
+[node name="mazzo_segnato" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.824, 0.000, -29.970)
+script = ExtResource("110_indizio")
+thing = &"mazzo_segnato"
+inside = &"credenza_ettore_2"
+
+[node name="quattro_collari" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.437, 0.000, -6.331)
+script = ExtResource("110_indizio")
+thing = &"quattro_collari"
+radius = 2.0
+
+[node name="sacco_di_lettere" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.796, 0.000, -7.965)
+script = ExtResource("110_indizio")
+thing = &"sacco_di_lettere"
+radius = 1.3
+
+[node name="foglio_di_scarcerazione" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.088, 2.800, 3.772)
+script = ExtResource("110_indizio")
+thing = &"foglio_di_scarcerazione"
+inside = &"baule_ottavio"
+
+[node name="ritaglio_incendio" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.129, 2.800, 9.219)
+script = ExtResource("110_indizio")
+thing = &"ritaglio_incendio"
+inside = &"baule_ernesto"
+
+[node name="due_quaderni" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.956, 0.000, 29.176)
+script = ExtResource("110_indizio")
+thing = &"due_quaderni"
+radius = 1.0
+
+[node name="somme_a_matita" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.956, 0.000, 29.176)
+script = ExtResource("110_indizio")
+thing = &"somme_a_matita"
+radius = 1.5
+
+[node name="giacca_di_bruno" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.208, 2.900, 29.870)
+script = ExtResource("110_indizio")
+thing = &"giacca_di_bruno"
+radius = 1.8
+
+[node name="orario_della_corriera" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.600, 0.000, 37.200)
+script = ExtResource("110_indizio")
+thing = &"orario_della_corriera"
+radius = 2.0
+
+[node name="schedina_incorniciata" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.275, 0.000, 30.567)
+script = ExtResource("110_indizio")
+thing = &"schedina_incorniciata"
+inside = &"credenza_pina_2"
+
+[node name="lettere_della_banca" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.851, 2.900, 29.692)
+script = ExtResource("110_indizio")
+thing = &"lettere_della_banca"
+inside = &"comodino_pina"
+
+[node name="disegno_papa_carabiniere" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.065, 2.900, 27.326)
+script = ExtResource("110_indizio")
+thing = &"disegno_papa_carabiniere"
+inside = &"baule_pina"
+
+[node name="carte_di_caramelle" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.188, 2.900, 24.638)
+script = ExtResource("110_indizio")
+thing = &"carte_di_caramelle"
+radius = 1.2
+
+[node name="dito_di_gesso" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.016, 2.900, 24.321)
+script = ExtResource("110_indizio")
+thing = &"dito_di_gesso"
+inside = &"credenza_pina"
+
+[node name="mano_incollata" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.498, 0.200, -19.433)
+script = ExtResource("110_indizio")
+thing = &"mano_incollata"
+radius = 2.5
+
+[node name="cime_in_soffitta" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.950, 0.000, -19.870)
+script = ExtResource("110_indizio")
+thing = &"cime_in_soffitta"
+inside = &"baule_toni"
+
+[node name="canapaia_grande" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.200, 0.000, -26.400)
+script = ExtResource("110_indizio")
+thing = &"canapaia_grande"
+radius = 3.0
+
+[node name="toma_sul_sasso" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.000, 0.000, -32.000)
+script = ExtResource("110_indizio")
+thing = &"toma_sul_sasso"
+radius = 1.8
+
+[node name="fede_sotto_il_larice" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.500, 0.026, -33.500)
+script = ExtResource("110_indizio")
+thing = &"fede_sotto_il_larice"
+radius = 1.2
+
+[node name="latta_sotto_il_ponte" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.863, 0.000, -11.888)
+script = ExtResource("110_indizio")
+thing = &"latta_sotto_il_ponte"
+radius = 1.2
+
+[node name="quaderno_nel_banco" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.036, 0.000, 6.704)
+script = ExtResource("110_indizio")
+thing = &"quaderno_nel_banco"
+radius = 1.2
+
+[node name="disegno_in_classe" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.036, 0.000, 6.704)
+script = ExtResource("110_indizio")
+thing = &"disegno_in_classe"
+radius = 2.5
+
+[node name="matite_consumate" type="Marker3D" parent="Indizi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.115, 2.800, 9.427)
+script = ExtResource("110_indizio")
+thing = &"matite_consumate"
+radius = 1.3
+
+[node name="Canapa1" parent="Mobili" instance=ExtResource("111_pianta_canapa")]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -55.500, 0.000, -26.500)
 
-[node name="Canapa2" parent="Mobili" instance=ExtResource("110_pianta_canapa")]
+[node name="Canapa2" parent="Mobili" instance=ExtResource("111_pianta_canapa")]
 transform = Transform3D(0.2675, 0, 0.9636, 0, 1.0000, 0, -0.9636, 0, 0.2675, -56.300, 0.000, -25.600)
 
-[node name="Canapa3" parent="Mobili" instance=ExtResource("110_pianta_canapa")]
+[node name="Canapa3" parent="Mobili" instance=ExtResource("111_pianta_canapa")]
 transform = Transform3D(-0.8569, 0, 0.5155, 0, 1.0000, 0, -0.5155, 0, -0.8569, -55.200, 0.000, -27.600)

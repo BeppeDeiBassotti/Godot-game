@@ -32,9 +32,9 @@ const WEIGHT_ESCAPED := -15.0
 const ARREST_HOURS := {
 	&"threatened": 3.0, &"hit": 6.0, &"knocked_out": 10.0,
 	&"nearly_killed": 24.0, &"killed": 72.0, &"escaped_cell": 6.0,
-	# i segreti che sono reati (scheda 18): contrabbando, sostituzione di persona,
+	# i segreti che sono reati (scheda 18): fabbricare droga, sostituzione di persona,
 	# spaccio, e chi ha investito uno ed è scappato
-	&"smuggles": 24.0, &"impersonates": 12.0, &"deals": 12.0, &"ran_over": 48.0,
+	&"cooks_drugs": 24.0, &"impersonates": 12.0, &"deals": 12.0, &"ran_over": 48.0,
 }
 ## Fatti per cui non c'è cauzione.
 const NO_BAIL: Array[StringName] = [&"nearly_killed", &"killed", &"ran_over"]
