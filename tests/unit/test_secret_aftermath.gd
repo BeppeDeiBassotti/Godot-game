@@ -124,3 +124,22 @@ func test_who_denies_forever_never_admits() -> void:
 	assert_false(SecretAftermath.denies_forever(book, s))
 	SecretAftermath.check(book, s, {&"berto": _mind(&"berto")}, 80.0, 10.0, 2)
 	assert_true(SecretAftermath.denies_forever(book, s))
+
+
+func test_the_worried_owner_makes_unfound_proofs_disappear() -> void:
+	var book := SecretBook.new()
+	var s := S.secret(&"forno", &"berto", {
+		"title": "Berto ruba la farina", "vague_title": "Il forno di Berto", "kind": Secret.Kind.SMALL,
+		"fact_verb": &"embezzled", "fact_object": &"farina", "told_as": "{s} ruba la farina", "stake": 60.0,
+	}, [
+		S.place(&"sacchi", &"sacchi", &"forno", 40.0, "Sacchi senza timbro."),
+		S.evidence(&"registro", &"registro", &"forno", 60.0, "Il registro non torna."),
+		S.evidence(&"ricevute", &"ricevute", &"forno", 60.0, "Le ricevute."),
+	])
+	var k := PlayerKnowledge.new()
+	k.find_clue(&"ricevute", 1.0)
+	assert_true(SecretAftermath.hide_evidence(book, s, k, 0.1).is_empty(), "tranquillo: lascia tutto dov'è")
+	assert_eq(SecretAftermath.hide_evidence(book, s, k, 0.5), [&"registro"] as Array[StringName], "solo le prove che non hai già trovato")
+	assert_true(SecretAftermath.is_gone(book, &"registro"))
+	assert_false(SecretAftermath.is_gone(book, &"sacchi"), "un indizio qualunque resta")
+	assert_true(SecretAftermath.hide_evidence(book, s, k, 0.9).is_empty(), "una volta sola")
