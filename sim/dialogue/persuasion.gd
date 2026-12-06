@@ -190,6 +190,8 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.CONVINCE, SecretTalk.confront_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act))
 				elif o.secret != null and o.act == SecretTalk.BLACKMAIL:
 					_mark(o, Kind.INTIMIDATE, SecretTalk.blackmail_chance(s, o.secret, ctx), SecretTalk.factors(s, o.secret, o.act))
+				elif o.secret != null and o.act == SecretTalk.DENOUNCE:
+					_mark(o, Kind.CONVINCE, SecretTalk.denounce_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act), SecretTalk.level(s, o.secret) >= SecretRules.Level.PROOF)
 			DialogueOption.Kind.CHALLENGE:
 				var item: ItemInstance = s.challenge.get("item")
 				if item != null and Challenge.CREDIBLE.has(o.move):

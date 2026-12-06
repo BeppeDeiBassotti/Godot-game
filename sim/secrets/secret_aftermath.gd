@@ -20,6 +20,15 @@ const BETRAYED := &"tradito"
 ## Da quanta esposizione il padrone capisce che la cosa gira.
 const NOTICED_AT := SecretRules.BURIED
 
+## Il pensiero: sa che il giocatore sa, gli ha promesso di tacere, lo ricatta.
+const WORRY_KNOWN := 0.5
+const WORRY_PROMISED := 0.2
+const WORRY_BLACKMAIL := 0.9
+## Punti di umore tolti a ogni ora a chi è in pensiero al massimo (l'umore svanisce di
+## AgentState.MOOD_FADE all'ora: così si assesta, non precipita).
+const WORRY_MOOD := 3.0
+## Da quanto pensiero sospende l'attività nascosta.
+const SUSPEND_AT := 0.3
 ## Umore: il peso che se ne va, e la vergogna.
 const RELIEF_MOOD := 10.0
 const SHAME_MOOD := -12.0
@@ -29,6 +38,45 @@ const SHAME_DAYS := 3
 const SHAME_KEY := "vergogna"
 ## "Per sempre", in giorni di gioco.
 const FOREVER := 1000000
+
+
+## Quanto il padrone è in pensiero per questo segreto, 0..1: quanto è uscito in paese,
+## e cosa sa che il giocatore sa (`admitted`: gliel'ha ammesso o c'è un patto). Una
+## promessa mantenuta tranquillizza, un ricatto no. Quando ormai lo sanno tutti e le
+## conseguenze sono scattate non c'è più niente da temere.
+static func worry(book: SecretBook, secret: Secret, owner_id: StringName, exposure: float, admitted: bool) -> float:
+	if exposure >= SecretRules.PUBLIC:
+		return 0.0
+	var risk := exposure / SecretRules.PUBLIC
+	var pact: Dictionary = book.pacts.get(SecretTalk.pact_key(secret, owner_id), {})
+	var kind := String(pact.get("kind", ""))
+	if kind == SecretTalk.PACT_BLACKMAIL or pact.has("broken"):
+		risk = maxf(risk, WORRY_BLACKMAIL)
+	elif kind == SecretTalk.PACT_SILENCE:
+		risk = maxf(risk, WORRY_PROMISED)
+	elif admitted:
+		risk = maxf(risk, WORRY_KNOWN)
+	return clampf(risk, 0.0, 1.0) * clampf(secret.stake / 100.0, 0.0, 1.0)
+
+
+## A ogni ora: il pensiero pesa sull'umore, e chi è molto in pensiero sospende la sua
+## attività nascosta finché dura (CovertRules.is_wary). Restituisce il pensiero.
+static func fret(book: SecretBook, secret: Secret, minds: Dictionary, exposure: float, admitted: bool, day: int) -> float:
+	var top := 0.0
+	for id: StringName in secret.holders():
+		var m: NpcMind = minds.get(id)
+		if m == null or m.is_dead():
+			continue
+		var w := worry(book, secret, id, exposure, admitted and id == secret.owner_id)
+		top = maxf(top, w)
+		if w <= 0.0:
+			continue
+		m.agent.add_mood(-WORRY_MOOD * w)
+		if w >= SUSPEND_AT:
+			var row: Dictionary = m.covert.get(String(secret.id), {"scares": 0, "wary_until": 0})
+			row["wary_until"] = maxi(int(row["wary_until"]), day + 1)
+			m.covert[String(secret.id)] = row
+	return top
 
 
 ## Il padrone scopre che il giocatore ha rotto la promessa del silenzio: restituisce il
