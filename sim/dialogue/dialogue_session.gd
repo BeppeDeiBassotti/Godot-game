@@ -118,6 +118,8 @@ var pressed: Array[StringName] = []
 ## segreto scelto in "Quello che so…" (SecretTalk).
 var secret_book := SecretBook.new()
 var secret_pick: Secret
+## L'offerta in sospeso di chi vuole comprarsi il silenzio (SecretTalk.opening).
+var secret_offer: Secret
 ## Commercio (TradeTalk): la trattativa aperta e dove sta la cosa che vende, cosa si
 ## sta guardando (Deal.Side, -1 = niente), se si sceglie cosa dare in cambio, se ha
 ## lasciato perdere, e i suoi mobili qui (li mette la finestra del dialogo).
@@ -227,6 +229,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 			var free := s.name_question == &"" and high == ""
 			var in_mind := IntentTalk.opening(s, ctx, rng) if free else ""
 			if in_mind == "" and free:
+				# sa che il giocatore sa: prova a comprarsi il silenzio (SecretTalk)
+				in_mind = SecretTalk.opening(s, ctx, rng)
+			if in_mind == "" and free:
 				# una versione della sua vita che non torna: gliene chiede conto (CuriousTalk)
 				in_mind = CuriousTalk.opening(s, ctx, rng)
 			if in_mind == "" and free:
@@ -290,6 +295,7 @@ func options() -> Array[DialogueOption]:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
 			out.append_array(IntentTalk.root_options(self))
+			out.append_array(SecretTalk.offer_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))

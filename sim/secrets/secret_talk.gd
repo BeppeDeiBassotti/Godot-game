@@ -17,6 +17,11 @@ const CONFRONT := &"confront"
 const SILENCE := &"silence"
 const BLACKMAIL := &"blackmail"
 const DENOUNCE := &"denounce"
+## Le due risposte all'offerta di chi vuole comprarsi il silenzio.
+const TAKE := &"take"
+const DECLINE := &"decline"
+## Voce di SecretBook.fired: l'offerta l'ha già fatta (una volta sola per segreto).
+const OFFERED := &"offerta"
 ## Verbi dei ricordi (soggetto = il giocatore, oggetto = l'abitante).
 const VERB_BLACKMAIL := &"blackmailed"
 const VERB_BETRAYED := &"betrayed_secret"
@@ -61,6 +66,9 @@ const LINES := {
 	&"ricatto_niente": "Non ho un soldo addosso. Che cosa <<vuole|vuoi>> che <<le|ti>> dia?",
 	&"ricatto_rifiuta": "Da me non <<avrà|avrai>> niente. Vada a raccontarlo a chi <<vuole|vuoi>>. Fuori.",
 	&"ricatto_sfida": "<<Lo dica|Dillo>> pure. Vediamo a chi credono, a me o a un forestiero.",
+	&"segreto_offre": "Senta… quella cosa che sa. Le do {soldi}, e non ne parliamo più. Con nessuno. Va bene?",
+	&"segreto_offerta_si": "Ecco. {soldi}. E io e <<lei|te>> non ci siamo mai detti niente.",
+	&"segreto_offerta_no": "Come <<vuole|vuoi>>. Ma allora… allora mi <<dica|dici>> cosa <<vuole|vuoi>> da me.",
 	&"denuncia_presa": "Questa è una cosa seria. Metto a verbale. Da qui in avanti ci penso io.",
 	&"denuncia_parole": "Parole. Senza una prova in mano io non mi muovo. Mi porti qualcosa.",
 	&"ricatto_mani": "A me queste cose non si fanno. Adesso <<gliela|te la>> faccio passare io, la voglia.",
@@ -68,6 +76,8 @@ const LINES := {
 const LABELS := {
 	CONFRONT: "(Mettiglielo davanti) «So come stanno le cose. <<Me lo dica lei|Dimmelo tu>>.»",
 	SILENCE: "(Prometti il silenzio) «Con me è al sicuro. Non lo saprà nessuno.»",
+	TAKE: "Va bene. Resta tra noi.",
+	DECLINE: "Tenga i suoi soldi. Non li voglio.",
 	DENOUNCE: "(Denuncia) «Appuntato, devo dirle una cosa su {persona}.»",
 	BLACKMAIL: "(Ricatta) «Sarebbe un peccato se si sapesse in giro. Diciamo {soldi}.»",
 }
@@ -104,9 +114,53 @@ static func can_denounce(s: DialogueSession, secret: Secret) -> bool:
 ## La riga nell'elenco principale.
 static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
-	if not secrets(s).is_empty():
+	if s.secret_offer == null and not secrets(s).is_empty():
 		out.append(DialogueOption.make(DialogueOption.Kind.OPEN_SECRET, "Quello che so…"))
 	return out
+
+
+## Le due risposte all'offerta in sospeso, in cima all'elenco.
+static func offer_options(s: DialogueSession) -> Array[DialogueOption]:
+	var out: Array[DialogueOption] = []
+	if s.secret_offer != null:
+		out.append(_lever(TAKE, s.secret_offer, LABELS[TAKE]))
+		out.append(_lever(DECLINE, s.secret_offer, LABELS[DECLINE]))
+	return out
+
+
+## Il ricatto alla rovescia: chi sa che il giocatore sa, non ha la sua promessa, ha poco
+## fegato e qualche soldo, la prima volta che gli parla gli offre dei soldi perché stia
+## zitto. Una volta sola per segreto. Restituisce la battuta, o "".
+static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	if s.knowledge == null or Childhood.is_child(s.mind) or Persuasion.threat_courage(s, ctx) >= Assault.FIGHT_AT:
+		return ""
+	for secret in s.knowledge.secrets_catalog().all():
+		if secret.draft or not secret.has_fact() or secret.owner_id != s.mind.npc_id or not admitted(s, secret):
+			continue
+		if not pact_of(s, secret).is_empty() or s.secret_book.has_fired(secret.id, OFFERED):
+			continue
+		if SecretAftermath.worry(s.secret_book, secret, s.mind.npc_id, 0.0, true) < SecretAftermath.SUSPEND_AT or s.mind.agent.money < price(secret):
+			continue
+		s.secret_book.fire(secret.id, OFFERED)
+		s.secret_offer = secret
+		return _say(s, &"segreto_offre", ctx, rng, {"soldi": Money.text(price(secret))})
+	return ""
+
+
+## Il giocatore risponde all'offerta. Se accetta è una promessa pagata: romperla è un
+## tradimento come l'altra. Se rifiuta non costa niente, e lui resta in pensiero.
+static func answer_offer(s: DialogueSession, yes: bool, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var secret := s.secret_offer
+	s.secret_offer = null
+	if secret == null:
+		return ""
+	if not yes:
+		return _say(s, &"segreto_offerta_no", ctx, rng)
+	var amount := price(secret)
+	if not Money.pay(s.mind.agent, ctx.player, amount):
+		return _say(s, &"ricatto_niente", ctx, rng)
+	s.secret_book.pacts[pact_key(secret, s.mind.npc_id)] = {"kind": PACT_SILENCE, "hour": ctx.total_hours(), "paid": amount}
+	return _say(s, &"segreto_offerta_si", ctx, rng, {"soldi": Money.text(amount)})
 
 
 ## Un segreto per riga: chi lo sa vede il titolo vero, chi sospetta quello vago.
@@ -155,6 +209,8 @@ static func use(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng: R
 			return blackmail(s, o.secret, ctx, rng)
 		DENOUNCE:
 			return denounce(s, o.secret, ctx, rng)
+		TAKE, DECLINE:
+			return answer_offer(s, o.act == TAKE, ctx, rng)
 	return confront(s, o.secret, ctx, rng)
 
 
