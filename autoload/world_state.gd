@@ -62,6 +62,9 @@ signal agent_died(npc_id: StringName, killer_id: StringName)
 signal rescued(victim_id: StringName, rescuer_id: StringName)
 @warning_ignore("unused_signal")
 signal rescue_started(rescuer_id: StringName, victim_id: StringName)
+## Un lavoro della casa della zia è finito (scheda 21): il cantiere cambia aspetto.
+@warning_ignore("unused_signal")
+signal house_job_done(job_id: StringName)
 
 var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
@@ -83,6 +86,8 @@ var items := ItemRegistry.new()
 var animals := AnimalRegistry.new()
 ## Spari ed esplosioni già raccontati, per non fare di una raffica trenta ricordi.
 var gunfire := Gunfire.new()
+## La campana suonata a martello dal giocatore (BellAlarm): quando, per non ripetere l'allarme.
+var bell := BellAlarm.new()
 ## Chi è morto in paese (per sempre: scheda 2, C4).
 var deaths := DeathRegistry.new()
 ## Le menti di chi è morto: non pensano più, ma i ricordi degli altri le nominano.
@@ -108,12 +113,20 @@ var policing := WorldLaw.new(self)
 var ordinances := OrdinanceBook.new()
 ## Chi viola le ordinanze e chi lo vede; il patentino dal sindaco (autoload/world_ordinances.gd).
 var ordinance_watch := WorldOrdinances.new(self)
+## La casa della zia (scheda 21): a che punto sono i lavori (si salva nella sezione `casa`)
+## e i modelli dei lavori (data/casa/, non hanno stato).
+var house := HouseState.new()
+var house_jobs := RenovationCatalog.load_all()
+## Le porte dei lavori: posare i materiali, lavorare, l'aiuto degli abitanti (autoload/world_house.gd).
+var house_works := WorldHouse.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
+## L'orda a ondate dell'arena degli zombie (WaveRules): ondata in corso e primati.
+var waves := WaveState.new()
 ## Il Lungo si accende dal menu di pausa: di base è spento (per chi non ama l'horror). È una
 ## preferenza di chi gioca, non della partita: sta in GAME_SETTINGS_PATH, non nel salvataggio.
 var stalker_enabled := false
@@ -208,6 +221,7 @@ func register_npc(mind: NpcMind) -> void:
 	_last_tick_hours[mind.npc_id] = GameClock.time.total_hours
 	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
 	mind.goal_changed.connect(_on_goal_changed.bind(mind))
+	house_works.teach(mind)
 	mind.commitment_resolved.connect(_on_commitment_resolved.bind(mind))
 	mind.broke_up.connect(_on_broke_up.bind(mind))
 
@@ -356,6 +370,7 @@ func shop_closed_text(place_id: StringName) -> String:
 ## un'intenzione realizzata (SocialIntentions.carry_out) o una visita che fa bene
 ## (GoalTriggers.comfort).
 func _on_goal_changed(event: GoalBook.Event, goal: Goal, mind: NpcMind) -> void:
+	house_works.on_goal(mind, event, goal)
 	var other: NpcMind = minds.get(goal.about)  # null se non è un abitante, o se è morto
 	if event != GoalBook.Event.ACHIEVED or other == null:
 		return
@@ -508,6 +523,8 @@ func make_context() -> WorldContext:
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
+	ctx.house = house
+	ctx.house_jobs = house_jobs
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 		if (minds[id] as NpcMind).is_asleep():
@@ -816,6 +833,29 @@ func set_stalker_enabled(on: bool) -> void:
 ## In paese chi lo incontra il giorno dopo glielo legge in faccia (WorldTalk).
 func report_stalker_seen() -> void:
 	StalkerRules.on_seen(stalker, GameClock.time.total_hours)
+
+
+## `ringer_id` suona la campana dalla cella del campanile (world/campana_chiesa.gd):
+## la sente tutta la valle (noise_made), tutti si allarmano e chi può va in piazza a
+## vedere (BellAlarm). Chi vedeva il campanaro ricorda lui, gli altri "qualcuno".
+func report_bell_rung(ringer_id: StringName, pos: Vector3) -> void:
+	noise_made.emit(pos, BellAlarm.RADIUS, &"campana")
+	var now: float = GameClock.time.total_hours
+	if not bell.should_alarm(now):
+		return
+	var who := Gunfire.split(minds, ringer_id, Gunfire.hearers(npc_positions, pos, BellAlarm.RADIUS))
+	var saw: Array[StringName] = []
+	saw.assign(who["saw"])
+	var heard: Array[StringName] = []
+	heard.assign(who["heard"])
+	for id: StringName in saw + heard:
+		if BellAlarm.alarm(minds[id], ringer_id, saw.has(id), now) and not minds[id].is_asleep() \
+				and pos.distance_to(npc_positions[id]) < 45.0:
+			Director.line_said.emit(id, BellAlarm.SHOUT_SITUATION, BellAlarm.SHOUT_LINE, ringer_id)
+	if not saw.is_empty():
+		RumorBus.report(RumorBus.make_fact(ringer_id, BellAlarm.VERB, &"", &"chiesa", BellAlarm.WEIGHT), saw)
+	if not heard.is_empty():
+		RumorBus.report(RumorBus.make_fact(LockRules.SOMEONE, BellAlarm.VERB, &"", &"chiesa", BellAlarm.WEIGHT * 0.5), heard)
 
 
 ## Un abitante ha visto uno zombie in `pos`: vedi WorldCombat.report_zombie_seen().

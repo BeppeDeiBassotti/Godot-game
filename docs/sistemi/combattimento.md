@@ -1,6 +1,6 @@
 # Combattimento
 
-Regole di design già decise e dove sta il codice: rissa, armi, parata e fiato, morte e soccorso, zombie, il Lungo.
+Regole di design già decise e dove sta il codice: rissa, armi, parata e fiato, morte e soccorso, zombie, arena a ondate, il Lungo.
 Spostato qui da `CLAUDE.md` (revisione dopo la 0.6). Chi cambia uno di questi sistemi aggiorna questo file nella stessa PR.
 
 ## Rissa
@@ -42,6 +42,28 @@ Chi vede un corpo (entro `FIND_DISTANCE`, sveglio, con la vista libera) si spave
 Dove: release 0.3.
 
 La zona lontana è `world/zona_zombie.gd` (`ZombieZone`, nodo in `world/test_scene.tscn` nel bosco a nord-ovest, (-110, -190)): mette `count` zombie a terra con un raggio dall'alto, il cartello verso il paese (scritta piccola dentro la tavola, leggibile solo da davanti), e ne rifà uno dopo `respawn_seconds` quando uno sparisce. Lo zombie è `actors/zombie/zombie.gd` (`Zombie extends Character`, scena `zombie.tscn`, gruppo `zombie`): **niente mente**, niente `WorldState.minds` né `agents` (ha un suo `AgentState`), vaga, insegue chi vede (`sight`) o sente sparare (`noise_made` entro `hearing`), morde con `Character.strike()` (arma `data/armi/morso_zombie.tres`, che uccide). I numeri stanno in `data/zombie/zombie.tres` (`ZombieData`, `sim/combat/zombie_data.gd`); quanto incassa per tipo d'arma lo dice `CombatRules.resist_factor()` (letto da `CharacterCombat.take_hit()` tramite `Character.resistance`). `Character.dies_at_once` (niente moribondi) e `Character.blood_fx` (`sangue_zombie` in `PixelFx`). Suoni `zombie_verso_1/2`, `zombie_morso`, `zombie_morte`. **Zombie in paese**: l'evento `zombie_in_paese` (effetto `StoryEffect.ZOMBIE`, notte, paese piatto o vivo) fa emettere a `Director` il segnale `zombie_sent`; `ZombieZone.send_raider()` manda uno scorridore (`Zombie.raider`: segue la navmesh fino alla piazzetta, insegue chi vede, morde solo il giocatore, all'alba torna su e sparisce). Gli abitanti lo vedono in `actors/npc/npc_zombie_flight.gd` (`NpcZombieFlight`, prima del soccorso nel `_think`) → `WorldState.report_zombie_seen()` → `ZombieScare` (`sim/combat/zombie_scare.gd`: vista secondo luce e muri, paura in `reaction_watch["zombie_until"]`, casa in guardia, ricordo pubblico `saw_zombie`, grido sentito entro `SHOUT_RADIUS`). Situazione facoltativa `zombie_visto`.
+
+## Arena degli zombie a ondate
+
+Dove: piano 0.10 (`docs/PIANO_1_0.md`: "una zona infossata, un'arena dove si può far partire un'orda di zombie a ondate"). Per ora è una **scena di prova** a sé, `world/arena_zombie.tscn` (in Godot: aprirla e premere F6), con l'armeria accanto. Il posto vero a nord e lo spostamento dell'armeria arrivano con la mappa intermedia, in `tools/modelli/genera_paese.py`: lì basta mettere il nodo `ZombieArena` con `with_ground = false` in una conca scavata dal generatore.
+
+**Regole** (`sim/combat/wave_rules.gd`, `WaveRules`; stato `WaveState` in `sim/combat/wave_state.gd`, tenuto in `WorldState.waves`). Tutti i tempi sono secondi reali, niente caso.
+
+- La leva fa partire l'orda (`start()`), dalla prima ondata. Durante un'ondata la leva è bloccata; durante la pausa chiama subito la prossima (`skip_pause()`).
+- Ondata `n`: `wave_size(n)` zombie (4, poi +2 a ondata, tetto 40), al massimo `max_alive(n)` fuori insieme (3, poi +1, tetto 12), uno ogni `spawn_interval(n)` secondi (2,5 che scendono fino a 0,6).
+- Più duri e più svelti: `health_factor(n)` (+10% a ondata, tetto ×3) e `speed_factor(n)` (+3%, tetto ×1,45), ma nessuno corre più di `MAX_RUN_SPEED` (5,2 m/s: il giocatore di corsa ne fa 6, si scappa sempre).
+- Tre tipi (`KINDS`, `composition(n)` dice chi esce e in che ordine): lo **zombie** di sempre; il **corridore** dalla terza ondata (svelto e fragile, camicia rossa, fino a 4 su 10); il **bruto**, uno in più ogni cinque ondate, grosso, lento, tre volte la salute, esce per ultimo. I numeri di ognuno li fa `zombie_for(base, n, tipo)`: una copia di `data/zombie/zombie.tres`, che non viene toccata.
+- Finita un'ondata (`tick()` restituisce `cleared`): premio `reward(n)` (3 € per numero d'ondata con `Money.pay()`, una scatola di munizioni a giro, una granata ogni tre ondate, 10 € in più e un razzo ogni cinque) e `PAUSE_SECONDS` (20) di pausa.
+- L'orda finisce (`stop()`) se il giocatore resta fuori dalla fossa per `LEAVE_GRACE` (8) secondi o va a terra: gli zombie rimasti si disfano. Niente è vietato: si può uscire quando si vuole, si perde solo l'ondata in corso.
+- **Si salva** (sezione `ondate`, ordine 23, in `WorldSave`): solo i primati (ondate superate nell'orda migliore, zombie abbattuti in tutto, orde cominciate, ultima orda). Un'orda in corso non si salva: dopo un caricamento l'arena è ferma. In F3: "Arena degli zombie".
+
+**Corpo** (`world/arena_zombie.gd`, `ZombieArena`): costruisce da codice la fossa (30 × 30 m, profonda 3,2, angoli smussati), la rampa a sud (fuori dalla fossa: chi è sulla rampa è "uscito"), sei tane nei muri, il tabellone sul bordo nord, la pietra dei premi e la leva (`world/leva_arena.gd`, `ArenaLever`: solo il segnale `pulled`). A ogni fotogramma chiama `WaveRules.tick()` e fa quello che dicono gli eventi (`spawn`, `cleared`, `started`); conta uno zombie appena cade (`on_kill()`). Gli zombie sono quelli di `actors/zombie/zombie.gd` senza modifiche: ricevono i numeri dell'ondata, vista lunga quanto la fossa e un corpo che sparisce in fretta; i loro id cominciano per `zombie_arena_`. Escono dalla tana più lontana dal giocatore.
+
+Nelle scene di prova (tutto quello che non è la scena principale del gioco) `SaveSystem` non mostra il menu iniziale e non salva: F5 in un'anteprima non finisce sopra la partita vera.
+
+Test: `tests/unit/test_wave_rules.gd`; sulla scena vera `tests/soak/arena_ondate.gd` (in CI con `tools/ci/arena_ondate.sh`): il terreno regge, la rampa non ha gradini, leva, ondate, premio, uscita. Se tocchi `WaveRules`, l'arena o gli zombie, lanciala.
+
+Mancano: il posto vero sulla mappa, fiaccole per la notte, zombie che aggirano gli ostacoli (oggi la fossa è vuota apposta: vanno dritti), abitanti che ne parlano.
 
 ## Il Lungo
 
