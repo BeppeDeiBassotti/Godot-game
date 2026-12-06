@@ -1335,8 +1335,4654 @@ npc_id = &"aldo"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_hj2ry"]
+script = ExtResource("1_atqgb")
+situation = &"accusa_basta"
+text = "Basta così. Non si accusa il primo cittadino senza un esposto scritto, in carta da bollo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8fc2n"]
+script = ExtResource("1_atqgb")
+situation = &"accusa_basta"
+text = "La seduta è sospesa. E lei è pregato di non tornare sull'argomento. Mai più."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iin5i"]
+script = ExtResource("1_atqgb")
+situation = &"accusa_basta"
+text = "Primo: si vergogni. Secondo: fuori. Non c'è un terzo, ma se insiste lo trovo."
+npc_id = &"aldo"
+max_affection = -15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pmywm"]
+script = ExtResource("1_atqgb")
+situation = &"accusa_nega"
+text = "Io? Le ricordo che le mie giornate sono registrate. Al minuto. Da me."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1fcom"]
+script = ExtResource("1_atqgb")
+situation = &"accusa_offeso"
+text = "Ma come si permette! Ho tagliato più nastri io di quanti lei ne abbia mai visti!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wp2dt"]
+script = ExtResource("1_atqgb")
+situation = &"calma_bene"
+text = "D'accordo. Ritiro il tono. Il contenuto resta agli atti, ma il tono lo ritiro."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_26okg"]
+script = ExtResource("1_atqgb")
+situation = &"calma_male"
+text = "Non si calma un sindaco con una pacca sulla spalla. Servono le forme."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bh24n"]
+script = ExtResource("1_atqgb")
+situation = &"calma_niente"
+text = "Agitato io? Ho presieduto consigli comunali con un solo consigliere. Nulla mi agita."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_87wba"]
+script = ExtResource("1_atqgb")
+situation = &"minaccia_fredda"
+text = "Lei ha appena perso ogni titolo per parlare con l'amministrazione. Arrivederci."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_34be2"]
+script = ExtResource("1_atqgb")
+situation = &"minaccia_paura"
+text = "Calma, calma! Si può trattare! Il comune è sempre aperto al dialogo! Non mi tocchi!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yek0x"]
+script = ExtResource("1_atqgb")
+situation = &"minaccia_sfida"
+text = "Io sono qui da prima che lei nascesse, e ci sarò dopo. Avanti, se ha coraggio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d7ct6"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_basta"
+text = "Per oggi lo sportello informazioni chiude. Ripassi nell'orario di ricevimento."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qr05o"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_basta"
+text = "Primo, secondo, terzo... ho perso il conto delle sue domande. Basta così."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_74r68"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_boh"
+text = "{chi}? Non ho un registro degli spostamenti. Dovrei istituirlo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2ec5m"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_boh"
+text = "{chi}? Risulta irreperibile. Al sindaco, almeno."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3xyhm"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_casa"
+text = "{chi}? A quest'ora è presso il proprio domicilio, come ogni cittadino assennato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p3ekv"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_casa"
+text = "{chi} sarà a casa. Lo dice il buonsenso, prima ancora del regolamento."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5b0se"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_posto"
+text = "{chi}? Dovrebbe trovarsi {luogo}. Salvo diversa disposizione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gq63v"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_posto"
+text = "Mi risulta {luogo}, {chi}. Non è un dato ufficiale, ma ci giurerei."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hxg2r"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_qui"
+text = "{chi}? È presente. Si può mettere a verbale: presente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_706ej"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_qui"
+text = "{chi} è qui, a pochi passi. Lei cerca le persone con gli occhi chiusi?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s374e"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_rancore"
+text = "Di quella persona il comune non tiene traccia. Volutamente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yri5x"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_rancore"
+text = "Dove sia non mi riguarda. Primo, non mi interessa. Secondo, idem."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_40f4g"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_tace"
+text = "Con quell'arnese in mano non le fornisco indirizzi. È una questione di ordine pubblico."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3d6jm"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_dove_tace"
+text = "Prima posi quella roba, poi forse le do informazioni. Forse."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qldy2"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_amico"
+text = "{chi}? Una delle poche persone che vengono in municipio senza chiedere niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qmf70"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_amico"
+text = "Con {chi} ci si stima. Lo nominerei assessore, se avessi assessori."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0kbds"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_coppia"
+text = "Io e {chi}, sì. È una cosa privata, ma in un paese di quindici anime niente resta privato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vjiag"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_coppia"
+text = "{chi} e io... diciamo che è un'unione non ancora registrata. Ma registrabile."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1ujhc"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_cotta"
+text = "{chi}? Ecco... una persona di grande decoro. Non aggiungo altro. Riservato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5y3wb"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_cotta"
+text = "Se le dicessi che penso a {chi}, lei lo negherebbe. Io pure. Ufficialmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qhvli"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_ex"
+text = "{chi}? Pratica chiusa e archiviata. Non si riapre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1cl1k"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_ex"
+text = "Con {chi} c'è stato qualcosa. Ora non c'è più niente. Neanche il fascicolo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ov6yd"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_famiglia"
+text = "{chi} è {ruolo}. Sulla famiglia il sindaco non fa dichiarazioni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1wsm8"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_famiglia"
+text = "{chi}? {ruolo}, sì. Le famiglie sono come i comuni: si tengono insieme con la pazienza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5x0ql"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_niente"
+text = "{chi}? Un cittadino come un altro. Buongiorno, buonasera, e il registro è completo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fr6kb"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_niente"
+text = "Con {chi} rapporti formali. Corretti. Freddini, ma corretti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hcshk"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_rancore"
+text = "Con {chi} siamo ai ferri corti. {motivo}: e io certe cose le metto agli atti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nmcri"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_rancore"
+text = "{chi}? Non ci rivolgiamo la parola. {motivo}, e la pratica è ancora aperta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c0x0n"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_rivale"
+text = "{chi} vorrebbe il mio posto, si capisce da come guarda la fascia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o4fnb"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_rivale"
+text = "{chi} mi ostacola, e lo sa. Prima o poi faccio un'ordinanza apposta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0f7ov"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_tace"
+text = "Tra me e {chi} ci sono questioni non di dominio pubblico."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lfs8e"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_legame_tace"
+text = "Su {chi} mi avvalgo della facoltà di non rispondere. Ce l'ho, credo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_434m3"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_chi"
+text = "{luogo}? In questo momento ci troverà {chi}. Non garantisco per quanto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u4vta"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_chi"
+text = "Se va {luogo} adesso, trova {chi}. Lo saluti da parte del comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_loky0"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_chiuso"
+text = "{luogo} adesso è chiuso. Riapre alle {apre}. L'orario l'ho firmato io. O quasi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mymgq"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_chiuso"
+text = "{luogo}? Chiuso. Si riapre alle {apre}, e non un minuto prima, a norma di regolamento."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aa7pp"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Si può aggiungere una targa, quando ci saranno i fondi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sdne4"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}. {cosa} Questo è quanto risulta al comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5lcjm"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Per i funghi ci vuole il patentino. Lo rilascio io, trenta euro."
+npc_id = &"aldo"
+about_id = &"bosco"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ig8p2"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "Il bosco è grande e io ci vado poco. Primo: c'è umido. Secondo: c'è altro. Non chieda cosa."
+npc_id = &"aldo"
+about_id = &"bosco"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nqu1t"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Odore di bestie e di toma. È agricoltura, la si rispetta."
+npc_id = &"aldo"
+about_id = &"cascina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ygj5g"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "La cascina: ci sono più capre che elettori. Le capre, però, non protestano."
+npc_id = &"aldo"
+about_id = &"cascina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7mo60"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Il tetto è stato rifatto. Con fondi... di provenienza devozionale."
+npc_id = &"aldo"
+about_id = &"chiesa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6au41"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "La chiesa è di Don Livio, la piazza davanti è mia. Ci dividiamo il paese a metà."
+npc_id = &"aldo"
+about_id = &"chiesa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aon2k"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} La corriera passa quando passa. Ho scritto alla ditta. Non hanno risposto."
+npc_id = &"aldo"
+about_id = &"fermata"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_alc5h"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "La fermata. Da lì si va in città, da lì si torna. C'è anche uno che non va da nessuna parte."
+npc_id = &"aldo"
+about_id = &"fermata"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j3gg3"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Chiusa dal 1986. Terreno comunale. Il cancello è chiuso per la sua sicurezza."
+npc_id = &"aldo"
+about_id = &"miniera"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lbf8e"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "La miniera è pericolante. C'è un'ordinanza di divieto d'accesso. Valida. Validissima."
+npc_id = &"aldo"
+about_id = &"miniera"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oitwg"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? Il cuore amministrativo del paese. Due stanze, un timbro e io."
+npc_id = &"aldo"
+about_id = &"municipio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lo5dh"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "Il municipio: archivio, sportello, ufficio del sindaco. Tutto nella stessa stanza, per efficienza."
+npc_id = &"aldo"
+about_id = &"municipio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u8ptd"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} La signora Pina segna tutto. Più del comune, glielo assicuro."
+npc_id = &"aldo"
+about_id = &"negozio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i2lry"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "Il negozio vende di tutto un po'. Anche la carta bollata, quando c'è."
+npc_id = &"aldo"
+about_id = &"negozio"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7ce8i"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} È lì che si prendono le vere decisioni del paese, dopo il secondo bicchiere."
+npc_id = &"aldo"
+about_id = &"osteria"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xm4d7"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "L'osteria è il secondo municipio. Più frequentato del primo, purtroppo."
+npc_id = &"aldo"
+about_id = &"osteria"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y3at1"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Erba, bestie e nessuna pratica da sbrigare. Una noia."
+npc_id = &"aldo"
+about_id = &"pascolo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_805nt"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "Il pascolo è uso civico. Che vuol dire che ci va chiunque e nessuno paga."
+npc_id = &"aldo"
+about_id = &"pascolo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w5olu"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "{luogo}? {cosa} Ci faccio il giro a mezzogiorno. Il cittadino deve vedere il suo sindaco."
+npc_id = &"aldo"
+about_id = &"piazzetta"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0ahvk"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_cosa"
+text = "La piazza: la fontana, la bacheca delle ordinanze e il sottoscritto. Le tre colonne del paese."
+npc_id = &"aldo"
+about_id = &"piazzetta"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gqr6q"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_lavoro"
+text = "{luogo}? È la mia sede: lì svolgo le funzioni di {mestiere}. Con dedizione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fng1w"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_lavoro"
+text = "{luogo} è il mio ufficio. Ci faccio {mestiere}, sei giorni su sette. Il settimo timbro a casa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4va2i"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_mio"
+text = "È il domicilio del sindaco. Non è aperto al pubblico. Neanche in occasione delle feste."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j8o0x"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_mio"
+text = "Casa mia. Un'abitazione privata. Molto privata. Cosa le interessa?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7r8ol"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_niente"
+text = "{luogo}? Non rientra tra le priorità dell'amministrazione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ywchm"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_niente"
+text = "{luogo}. Esiste, risulta, non ha mai dato problemi. Questo è tutto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cddxh"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_nonpiace"
+text = "{luogo}? Ci vado solo se c'è da inaugurare qualcosa. E non c'è mai niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_smrn0"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_nonpiace"
+text = "{luogo} non mi è congeniale. Umido, scomodo, e nessuno che mi riconosca."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dtk0b"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_paura"
+text = "{luogo}? Preferisco di no. Dopo quella storia, ci mando gli altri. In qualità di sindaco, delego."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sie1n"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_paura"
+text = "{luogo}... no. Non è prudente. Non mi chieda il perché, non è nelle mie competenze."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6lai5"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_piace"
+text = "{luogo}? Ci sto benissimo. Se potessi ci sposterei la sede del comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vmpyx"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_piace"
+text = "{luogo} è un luogo di grande dignità. Ci andrei anche senza fascia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kdhsk"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_vado"
+text = "{luogo}? Ci vado alle {ora}: {impegno}. Da calendario istituzionale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xurxc"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_posto_vado"
+text = "Alle {ora} sono {luogo}. Impegno: {impegno}. Non si sposta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fope3"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_rifiuto"
+text = "Dei cittadini non si parla con i forestieri. È il primo articolo della riservatezza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_22407"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_rifiuto"
+text = "Sugli altri residenti non rilascio informazioni. Faccia richiesta scritta. Verrà respinta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lqkye"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_segreto_scappa"
+text = "Io non ho detto niente, sia chiaro. Ma mi è giunta voce che {voce}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j6ews"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_segreto_scappa"
+text = "Questo non lo ha sentito da me, e non è a verbale: {voce}. Ecco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6txjp"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_altro"
+text = "No, non {chi}. È stato {altro}. L'ho visto io, e un sindaco non ha bisogno di testimoni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j2gon"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_altro"
+text = "Si sbaglia persona: non {chi}, ma {altro}. Ero presente. In veste ufficiale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tgq4j"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_ammette"
+text = "...Sì. È vero. Ma lo dico a titolo personale, non istituzionale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m3sfu"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_ammette"
+text = "Non nego. Ma la prego: non ne faccia un manifesto da attaccare in bacheca."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qhwl6"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_boh"
+text = "Mai pervenuto. Chi è la fonte?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bfcmb"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_boh"
+text = "Non mi risulta. E di solito mi risulta tutto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_00cor"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_bugia"
+text = "Falso. E chi lo diffonde commette un illecito. Lo cerco e lo multo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jkqlr"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_bugia"
+text = "Una menzogna bella e buona. Mi dia il nome di chi la racconta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xs80w"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_da_te"
+text = "Questa me l'ha riferita lei, l'altra volta. Non ho altri elementi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vffgq"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_da_te"
+text = "La fonte è lei. Non posso confermare quello che mi ha portato lei stesso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1utks"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_difende"
+text = "{chi}? Escluso. Garantisco io, e una garanzia del sindaco vale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_115r4"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_difende"
+text = "Non tocchi {chi}. È un cittadino irreprensibile. Lo metterei per iscritto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5u663"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_nega"
+text = "Io? Nego categoricamente. Primo, non è vero. Secondo, non è mai stato vero."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0vf04"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_nega"
+text = "Su di me? Calunnie. Il sindaco è al di sopra delle chiacchiere. Quasi sempre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v2eja"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_pulce"
+text = "Non lo sapevo... però ora che lei lo dice, certe cose tornano."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_omt3m"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_pulce"
+text = "Mai sentito. Però mi ha messo un dubbio. Apro un fascicolo. Mentale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u2ihn"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_sentito"
+text = "Mi è arrivata anche a me, da {fonte}. Se lo dice {fonte}, qualcosa c'è."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4wqma"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_sentito"
+text = "Sì, me l'ha detto {fonte}. Non è un atto ufficiale, ma ci si avvicina."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_egn8d"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_tace"
+text = "Non sono informato dei fatti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mfpiy"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_tace"
+text = "Su questo il comune non ha dati. Né intende averne."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jf2ri"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_visto"
+text = "Confermo. Ero presente. Testimone oculare e istituzionale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gnmoc"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_visto"
+text = "È vero, l'ho visto coi miei occhi. Due occhi, entrambi pubblici ufficiali."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4ql4w"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_visto_altrove"
+text = "È vero, ma la località è sbagliata: è successo {luogo}. Le voci non sanno la geografia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5p3xk"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_vero_visto_altrove"
+text = "Confermo il fatto, contesto il luogo. Era {luogo}. Si corregga il verbale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_frpyc"]
+script = ExtResource("1_atqgb")
+situation = &"come_va"
+text = "Abbastanza bene. Ho firmato la circolare sulle grondaie. Nessuno l'ha letta, ma è firmata."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b86cd"]
+script = ExtResource("1_atqgb")
+situation = &"come_va"
+text = "Ordinaria amministrazione. Che è il modo elegante di dire: niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b27w5"]
+script = ExtResource("1_atqgb")
+situation = &"come_va"
+text = "Con lei? Peggio di prima che arrivasse."
+npc_id = &"aldo"
+max_affection = -15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k3xq3"]
+script = ExtResource("1_atqgb")
+situation = &"come_va"
+text = "A quest'ora il sindaco non è in servizio. Diciamo che va. Lentamente."
+npc_id = &"aldo"
+from_hour = 21.0
+to_hour = 5.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ds84d"]
+script = ExtResource("1_atqgb")
+situation = &"come_va"
+text = "Qui sono un privato cittadino. Il privato cittadino va benino, grazie."
+npc_id = &"aldo"
+role = &"casa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v40q8"]
+script = ExtResource("1_atqgb")
+situation = &"cosa_fai"
+text = "{azione}. Lo metta pure a verbale, non ho niente da nascondere."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8f6l2"]
+script = ExtResource("1_atqgb")
+situation = &"cosa_fai"
+text = "Sto facendo il mio dovere. In questo caso: {azione}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2p6pa"]
+script = ExtResource("1_atqgb")
+situation = &"cosa_fai_privato"
+text = "Faccende mie. Anche un sindaco, ogni tanto, si toglie la fascia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7k34h"]
+script = ExtResource("1_atqgb")
+situation = &"congedo"
+text = "Arrivederla. Si ricordi di chiudere il cancello, ovunque lei vada."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lp4j4"]
+script = ExtResource("1_atqgb")
+situation = &"congedo"
+text = "Se ne vada. E non si consideri congedato: si consideri allontanato."
+npc_id = &"aldo"
+max_affection = -15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yjy8b"]
+script = ExtResource("1_atqgb")
+situation = &"congedo"
+text = "Arrivederci. Oggi non ho voglia di cerimonie."
+npc_id = &"aldo"
+max_satisfaction = 35.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bfs41"]
+script = ExtResource("1_atqgb")
+situation = &"congedo"
+text = "Buonanotte. Rincasi, che il comune non paga l'illuminazione oltre mezzanotte."
+npc_id = &"aldo"
+from_hour = 21.0
+to_hour = 5.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_epmpb"]
+script = ExtResource("1_atqgb")
+situation = &"fine_bisogno"
+text = "Chiedo una sospensione: {bisogno}. Riprendiamo in seduta successiva."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3ivs0"]
+script = ExtResource("1_atqgb")
+situation = &"fine_impegno"
+text = "Mi scusi, ma il dovere chiama: {impegno}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_22ksg"]
+script = ExtResource("1_atqgb")
+situation = &"fine_stanco"
+text = "Abbiamo esaurito l'ordine del giorno. Arrivederla."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iwqe8"]
+script = ExtResource("1_atqgb")
+situation = &"insistenza"
+text = "Lei è più testardo delle pratiche che mi manda la... che mi mandano. Basta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v70n7"]
+script = ExtResource("1_atqgb")
+situation = &"ripetuto"
+text = "Lo ripeto per la terza volta, poi lo faccio affiggere in bacheca."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h77y3"]
+script = ExtResource("1_atqgb")
+situation = &"ripetuto"
+text = "Come già detto e messo a verbale. Non ho altro da aggiungere."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8de85"]
+script = ExtResource("1_atqgb")
+situation = &"ripetuto"
+text = "Me l'ha già chiesto. Ho risposto. La risposta non è cambiata."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i7wq0"]
+script = ExtResource("1_atqgb")
+situation = &"occupato"
+text = "Un attimo, prego. Sono in udienza con me stesso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uheww"]
+script = ExtResource("1_atqgb")
+situation = &"occupato"
+text = "Non adesso. Il sindaco è impegnato. Ripassi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j4c5y"]
+script = ExtResource("1_atqgb")
+situation = &"commento_bravata"
+text = "Ragazzate. Si chiude un occhio. Tutti e due no."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1l8xs"]
+script = ExtResource("1_atqgb")
+situation = &"commento_bravata"
+text = "Una sciocchezza. Ma la scrivo da qualche parte, non si sa mai."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0p0be"]
+script = ExtResource("1_atqgb")
+situation = &"commento_buona_azione"
+text = "Bene. Verrà menzionato alla prossima cerimonia. Quando ci sarà una cerimonia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fomsh"]
+script = ExtResource("1_atqgb")
+situation = &"commento_buona_azione"
+text = "Ecco un esempio di senso civico. Lo farei affiggere in bacheca."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ihbvh"]
+script = ExtResource("1_atqgb")
+situation = &"commento_furto"
+text = "Un furto in paese. Bisognerà fare un'ordinanza. Un'altra."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_syw5l"]
+script = ExtResource("1_atqgb")
+situation = &"commento_furto"
+text = "Rubare! Qui da noi! Si apra un fascicolo, appena trovo un fascicolo vuoto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ske45"]
+script = ExtResource("1_atqgb")
+situation = &"commento_grave"
+text = "Questo è gravissimo. Il comune è sconvolto. Io soprattutto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rv0u4"]
+script = ExtResource("1_atqgb")
+situation = &"commento_grave"
+text = "Una cosa così, a Pianvecchio... Ci vorrà il lutto cittadino. Lo proclamo io."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xor5g"]
+script = ExtResource("1_atqgb")
+situation = &"commento_stramberia"
+text = "Bizzarro. Non c'è nessun regolamento che lo vieti. Per ora."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7fjdp"]
+script = ExtResource("1_atqgb")
+situation = &"commento_stramberia"
+text = "Strano, ma lecito. Lo annoto alla voce 'varie ed eventuali'."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_26f4k"]
+script = ExtResource("1_atqgb")
+situation = &"commento_violenza"
+text = "Botte in paese? Inammissibile. Siamo una comunità civile, sulla carta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_00wao"]
+script = ExtResource("1_atqgb")
+situation = &"commento_violenza"
+text = "Le mani addosso! Ai miei tempi bastava un'occhiata del sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xr84n"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_baratto"
+text = "{baratto} in cambio di {oggetto}? Si può fare, con un conguaglio di {resto}. Il bilancio deve quadrare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bw4qg"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_baratto"
+text = "Scambio: {baratto} contro {oggetto}. Manca {resto} per il pareggio di bilancio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_22846"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_basta"
+text = "La trattativa è chiusa. Senza esito. Si mette agli atti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mw2qi"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_basta"
+text = "Fine della trattativa. Non sono un mercante, sono un'istituzione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_acxe8"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_controfferta"
+text = "Controproposta dell'amministrazione: {prezzo}. Prendere o lasciare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4n34k"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_controfferta"
+text = "Facciamo {prezzo}. È la cifra stanziata, non posso sforare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5ouvu"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_cosa"
+text = "Non ho capito l'oggetto della richiesta. Specifichi, prego."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3jt4w"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_cosa"
+text = "Di che si tratta? Mi formuli la domanda in modo chiaro."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5ratg"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_fatto"
+text = "Affare concluso. Lo considero un accordo tra parti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_77ick"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_fatto"
+text = "Approvato. Si proceda alla consegna."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bejg5"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_fatto_resto"
+text = "Concluso. Ecco il resto: {resto}. Conti in ordine, come in comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p8pib"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_fatto_resto"
+text = "Fatto. Le spetta un resto di {resto}. Lo controlli, io l'ho contato due volte."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_02u7y"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_lascia"
+text = "Come preferisce. Non insisto, non è nel mio stile."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ib3mv"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_lascia"
+text = "Si archivia. Senza rancore."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rj2hs"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_mio"
+text = "{oggetto}? Ma è ((mio|mia))! Vuole vendere al sindaco una cosa del sindaco?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6hrtp"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_mio"
+text = "Mi scusi: {oggetto} è proprietà ((mio|mia)). Me ((lo|la)) restituisca, altro che vendere."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_no13s"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_mostra"
+text = "Prego, esponga la merce. Valuto con imparzialità."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_stv11"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_mostra"
+text = "Vediamo cosa propone. Un sindaco è sempre aperto alle proposte."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x8nd8"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_niente"
+text = "Non ho nulla da cedere. Il patrimonio comunale non è in vendita."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hq5sr"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_niente"
+text = "Oggi niente. Il magazzino è vuoto. Anche l'archivio, quasi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nf8ax"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_no_soldi"
+text = "Mi pare che le manchino i fondi. Succede anche ai migliori comuni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0qwto"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_no_soldi"
+text = "Copertura finanziaria insufficiente. Torni con il bilancio in pari."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vps1u"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_non_compra"
+text = "Non è tra le spese ammissibili. Declino."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fiu5h"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_non_compra"
+text = "E dove lo metto? In municipio non c'è posto, è pieno di carte."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vhnqq"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_non_vende"
+text = "Questo non si vende. È un bene inalienabile."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yhc4e"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_non_vende"
+text = "Non è in vendita. Né ora, né mai, né su richiesta scritta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v4xox"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_offesa"
+text = "{offerta}? È un'offerta irricevibile. Il prezzo è {prezzo}, come da listino."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_miqcw"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_offesa"
+text = "{offerta}?! Ma mi prende per uno sprovveduto? Il prezzo è {prezzo}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_72gbr"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_offre"
+text = "Per {oggetto} posso offrire {prezzo}. È tutto quello che il bilancio consente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7t0nh"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_offre"
+text = "{oggetto}: valuto {prezzo}. Non oltre, per ragioni di contabilità."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s25ng"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_posto"
+text = "Non ha più spazio. Faccia prima ordine, poi torniamo a parlare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_txm6u"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_posto"
+text = "Le tasche sono piene. Un sindaco non consegna merce a chi non può riceverla."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vd5u4"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_prezzo"
+text = "{oggetto} costa {prezzo}. Tariffa per i non residenti. Lei non risulta residente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eh7rh"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_prezzo"
+text = "{oggetto} costa {prezzo}. Prezzo fissato, non trattabile in linea di principio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h1hk5"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_rifiuta"
+text = "Con lei non concludo accordi. È una decisione presa in giunta. Da solo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oe0kl"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_rifiuta"
+text = "Niente affari. Non ha i requisiti morali."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8wgoj"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_rubato"
+text = "Questo appartiene a {padrone}. Ricettazione no, grazie. Lo restituisca."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v5ini"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_rubato"
+text = "Roba di {padrone}! Le pare che il sindaco compri refurtiva? Lo riporti al legittimo proprietario."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r76nc"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_senza_soldi"
+text = "Le casse sono vuote. Le mie e quelle del comune. Soprattutto quelle del comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7l17o"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_senza_soldi"
+text = "Mi piacerebbe, ma non ho fondi disponibili fino al primo lunedì del mese."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i86uh"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_vetrina"
+text = "Ecco quanto è disponibile. Esamini pure, senza fretta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v2qdj"]
+script = ExtResource("1_atqgb")
+situation = &"commercio_vetrina"
+text = "Prego, guardi. È tutto regolarmente in mio possesso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_otc6x"]
+script = ExtResource("1_atqgb")
+situation = &"cortile_basta"
+text = "Ultimo avviso! Poi chiamo l'appuntato e firmo l'esposto!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ylhdu"]
+script = ExtResource("1_atqgb")
+situation = &"cortile_chiede"
+text = "Scusi. Lei è nel cortile del sindaco. Ha un motivo, o passeggia?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mv6x0"]
+script = ExtResource("1_atqgb")
+situation = &"cortile_saluto"
+text = "Oh, buongiorno. Passava di qui per caso? Bene, bene."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ef82g"]
+script = ExtResource("1_atqgb")
+situation = &"cortile_via"
+text = "Prego, si allontani. Il cortile non è suolo pubblico, nonostante le apparenze."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bobaw"]
+script = ExtResource("1_atqgb")
+situation = &"porta_chiede"
+text = "Sì? Si identifichi, prego."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vhlkd"]
+script = ExtResource("1_atqgb")
+situation = &"porta_entra"
+text = "Avanti, avanti. Si pulisca i piedi: il pavimento è stato appena verbalizzato. Cioè lavato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tjqpu"]
+script = ExtResource("1_atqgb")
+situation = &"porta_ostile"
+text = "Non apro. Si consideri respinto all'ingresso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_padq5"]
+script = ExtResource("1_atqgb")
+situation = &"porta_rancore"
+text = "La porta resta chiusa. Mi ricordo che {motivo}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jbk8w"]
+script = ExtResource("1_atqgb")
+situation = &"porta_rifiuta"
+text = "Ripassi domani. Dalle nove alle dodici, in municipio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ail5v"]
+script = ExtResource("1_atqgb")
+situation = &"intruso"
+text = "Violazione di domicilio! Del domicilio del sindaco, per giunta! Esca!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cmb8y"]
+script = ExtResource("1_atqgb")
+situation = &"intruso_amico"
+text = "Oh, è lei. Entri pure, si sieda. Non tocchi le carte sul tavolo, per favore."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kuwbq"]
+script = ExtResource("1_atqgb")
+situation = &"intruso_amico"
+text = "Ah, lei. Benvenuto in casa del sindaco. In via eccezionale, si intende."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h71ox"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia"
+text = "{chi}, la metto in guardia: il forestiero è {etichetta}. {fatto}. Lo dico in via ufficiale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cbvbi"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia"
+text = "{chi}, un avviso del sindaco: quello là è {etichetta}. {fatto}. Lo appenderei in bacheca, se avessi la foto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n2815"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia_crede"
+text = "Non mi stupisce. L'avevo segnato come soggetto da tenere d'occhio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8o2kj"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia_crede"
+text = "Allora si procede. Lo terrò d'occhio personalmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7cwmq"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia_dubbio"
+text = "Mah. Mi servono più elementi. Ma ne prendo nota."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yxd3k"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia_dubbio"
+text = "Sarà. Non escludo, non confermo. Osservo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mu3bt"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia_non_crede"
+text = "{chi}, non corriamo. Mi pare una persona per bene, a giudicare dalle scarpe."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pldyu"]
+script = ExtResource("1_atqgb")
+situation = &"denuncia_non_crede"
+text = "Non ci credo, {chi}. Senza prove non si condanna nessuno, neanche un forestiero."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_84qda"]
+script = ExtResource("1_atqgb")
+situation = &"furto_altrui_avvertimento"
+text = "Fermo! Quella roba è di {padrone}. La riporti, e chiudiamo la cosa senza verbale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ash4p"]
+script = ExtResource("1_atqgb")
+situation = &"furto_altrui_ostile"
+text = "Al ladro! Ha derubato {padrone}! Fermatelo, in nome del comune!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0q5np"]
+script = ExtResource("1_atqgb")
+situation = &"furto_altrui_ostile"
+text = "Furto ai danni di {padrone}! L'ho vista! Ladro!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wqu4p"]
+script = ExtResource("1_atqgb")
+situation = &"furto_altrui_sospetto"
+text = "Ho visto. E un sindaco non dimentica."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qpbta"]
+script = ExtResource("1_atqgb")
+situation = &"furto_altrui_sospetto"
+text = "Mh. Quella roba non mi pare sua. Prendo nota."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_otf7r"]
+script = ExtResource("1_atqgb")
+situation = &"roba_posa"
+text = "Fermo! {oggetto} appartiene a {padrone}. Giù, subito."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5d6xm"]
+script = ExtResource("1_atqgb")
+situation = &"roba_posa_mia"
+text = "{oggetto} è del sindaco! Lo rimetta dov'era, o la multo seduta stante."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jjld1"]
+script = ExtResource("1_atqgb")
+situation = &"roba_riporta"
+text = "Lei porta via {oggetto} di {padrone}! Lo riporti indietro, o procedo d'ufficio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ihnjo"]
+script = ExtResource("1_atqgb")
+situation = &"roba_riporta_mia"
+text = "Alt! {oggetto} è mio! Torni subito indietro!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kvb6e"]
+script = ExtResource("1_atqgb")
+situation = &"roba_riporta_mia"
+text = "Dove crede di andare con {oggetto}? È proprietà del sindaco! Lo riporti!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_04a68"]
+script = ExtResource("1_atqgb")
+situation = &"roba_tornata"
+text = "Bene. Restituzione registrata. Non si ripeta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3da23"]
+script = ExtResource("1_atqgb")
+situation = &"evento_castagnata"
+text = "Cittadini! Stasera castagnata all'osteria! Il comune non offre, ma patrocina!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lptcf"]
+script = ExtResource("1_atqgb")
+situation = &"evento_castagnata"
+text = "Si comunica che stasera ci sono castagne e vino nuovo. Presenza raccomandata dall'amministrazione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ntexi"]
+script = ExtResource("1_atqgb")
+situation = &"evento_giro"
+text = "Stasera offre il comune! Cioè io. Un giro per tutti, a titolo personale!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_14n6g"]
+script = ExtResource("1_atqgb")
+situation = &"evento_giro"
+text = "In qualità di sindaco, offro da bere a tutti! Non si metta agli atti, è una spesa privata!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_futgw"]
+script = ExtResource("1_atqgb")
+situation = &"evento_lite"
+text = "{chi}! Adesso basta! Lo dico qui, in piazza, davanti a tutti: basta!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v5c7t"]
+script = ExtResource("1_atqgb")
+situation = &"evento_lite"
+text = "{chi}, la diffido pubblicamente! Primo: ha torto. Secondo: ha torto di nuovo!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c4giv"]
+script = ExtResource("1_atqgb")
+situation = &"evento_pace"
+text = "Suvvia, {chi} è una brava persona. Si archivi la questione, per il bene del paese."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hw0fs"]
+script = ExtResource("1_atqgb")
+situation = &"evento_pace"
+text = "Andiamo, {chi} non l'ha fatto apposta. Il comune propone la riconciliazione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ydnjr"]
+script = ExtResource("1_atqgb")
+situation = &"favore_fallito"
+text = "Quella cosa che mi aveva chiesto... non sono riuscito. Il comune si scusa. Io pure."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mmn0e"]
+script = ExtResource("1_atqgb")
+situation = &"favore_fallito"
+text = "Ho provato, ma la pratica si è arenata. Mi rincresce."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eig4t"]
+script = ExtResource("1_atqgb")
+situation = &"favore_no"
+text = "Non c'è ancora un rapporto tale da giustificare un favore. Più avanti, forse."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d5cvo"]
+script = ExtResource("1_atqgb")
+situation = &"favore_no"
+text = "Favori? Prima ci si conosce. Poi si chiede. Poi, eventualmente, si concede."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_550rf"]
+script = ExtResource("1_atqgb")
+situation = &"favore_perso"
+text = "L'avevo da parte, glielo giuro. Ora non lo trovo più. Smarrito in archivio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u8gyu"]
+script = ExtResource("1_atqgb")
+situation = &"favore_perso"
+text = "Non ce l'ho più. È andato perso, come certe carte. Mi dispiace."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b7v2f"]
+script = ExtResource("1_atqgb")
+situation = &"favore_pieno"
+text = "È pronto, ma lei non ha posto per portarlo. Torni con le tasche vuote."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8lruq"]
+script = ExtResource("1_atqgb")
+situation = &"favore_pieno"
+text = "Glielo consegnerei, ma non ha spazio. Faccia ordine e ripassi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hnml4"]
+script = ExtResource("1_atqgb")
+situation = &"favore_pronto"
+text = "Ecco quanto promesso. Il comune mantiene la parola."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ne7iq"]
+script = ExtResource("1_atqgb")
+situation = &"favore_pronto"
+text = "Come concordato. Consegnato. Si firma qui. No, scherzo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e2lt6"]
+script = ExtResource("1_atqgb")
+situation = &"favore_rancore"
+text = "Un favore a lei? Ho ancora a verbale che {motivo}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0iaox"]
+script = ExtResource("1_atqgb")
+situation = &"favore_rancore"
+text = "Non mi pare il caso. Non dimentico che {motivo}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qijje"]
+script = ExtResource("1_atqgb")
+situation = &"favore_si"
+text = "Concesso. Mi servono un paio di giorni, i tempi della burocrazia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hms21"]
+script = ExtResource("1_atqgb")
+situation = &"favore_si"
+text = "Va bene, se ne occupa il sindaco. Personalmente. Ci vorrà qualche giorno."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6pbpe"]
+script = ExtResource("1_atqgb")
+situation = &"favore_troppo"
+text = "Ho la scrivania piena. Torni quando avrò smaltito l'arretrato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k1p7k"]
+script = ExtResource("1_atqgb")
+situation = &"favore_troppo"
+text = "In questo momento non posso. Le pratiche si accumulano. Più avanti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i27ru"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo"
+text = "Ho in corso una pratica: {obiettivo}. Passaggio attuale: {passo}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3l0ds"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo"
+text = "Sto seguendo una cosa: {obiettivo}. Adesso tocca a: {passo}. Punto per punto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_f88p5"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_aiuto"
+text = "Proprio quello che serviva. Il comune le è grato. Io in particolare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aa4yc"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_aiuto"
+text = "Perfetto. Verrà menzionato pubblicamente. Forse."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5p7rp"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_aiuto_pagato"
+text = "Esattamente ciò che mancava. Ecco {soldi}: il servizio reso si paga."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mew5m"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_aiuto_pagato"
+text = "Grazie. Ecco {soldi}, a titolo di rimborso. Non chieda la ricevuta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wbcwd"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_aiuto_pieno"
+text = "Molto gentile, ma non ho dove sistemarlo. Il municipio è pieno."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mswpi"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_aiuto_pieno"
+text = "Grazie, ma non ho spazio. Me lo tenga lei, per ora."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rf3tr"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_bloccato"
+text = "Vorrei {obiettivo}, ma la pratica è ferma. Manca {oggetto}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_013tq"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_bloccato"
+text = "{obiettivo}: sospeso. Manca {oggetto}, e senza quello non si procede."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ttjio"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_fallito"
+text = "Avevo in mente {obiettivo}. Non è andata. Pratica archiviata."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8sb35"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_fallito"
+text = "{obiettivo}... non ci sono riuscito. Succede anche alle amministrazioni migliori."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o7jv7"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_manca"
+text = "Sto lavorando a {obiettivo}. Primo, però, devo procurarmi {oggetto}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_53p7h"]
+script = ExtResource("1_atqgb")
+situation = &"obiettivo_manca"
+text = "{obiettivo}, sì. Ma prima mi serve {oggetto}. Senza, non si firma niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_eh346"]
+script = ExtResource("1_atqgb")
+situation = &"scopo_vita"
+text = "Se lo vuole sapere: {scopo}. E non ne parli in giro."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_43alr"]
+script = ExtResource("1_atqgb")
+situation = &"scopo_vita"
+text = "Il mio scopo? {scopo}. Lo dico una volta sola, e non lo metto a verbale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n1hby"]
+script = ExtResource("1_atqgb")
+situation = &"scopo_vita_no"
+text = "Che domanda. Servire il comune finché il comune esiste."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sy80n"]
+script = ExtResource("1_atqgb")
+situation = &"scopo_vita_no"
+text = "Lo scopo della vita non è materia amministrativa. Passiamo oltre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xwada"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_arrossisce"
+text = "Ma... ma cosa dice. Sono il sindaco. Non si... non si fanno certi complimenti al sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_adqfv"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_arrossisce"
+text = "Ehm. Questo non era all'ordine del giorno. Mi lasci... mi lasci riordinare le idee."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cmkt3"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_basta"
+text = "Fine della seduta. Lei è pregato di moderarsi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_serdk"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_basta"
+text = "Basta. Ne riparliamo quando le sarà passata. Se le passa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dr7bh"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_gelo"
+text = "Con me queste cose non funzionano. Sono sposato con le istituzioni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rbhe1"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_gelo"
+text = "Lasci perdere. Il sindaco non è oggetto di trattativa sentimentale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uqm5b"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_gradito"
+text = "Lusinghiero. Erano anni che nessuno me lo diceva. Prosegua pure."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bdw2c"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_gradito"
+text = "Lusinghiero. Molto. Lo metterei agli atti, ma è troppo personale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_287gn"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_imbarazzo"
+text = "Ah. Grazie. Credo. Passiamo al punto successivo, va bene?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8ktt7"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_imbarazzo"
+text = "Ecco... sì. Torniamo alla fontana, per favore."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b4rr5"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_impegnato"
+text = "Le ricordo che io sto con {chi}. Certe proposte le rivolga altrove."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hbnw6"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_impegnato"
+text = "Mi lusinga, ma c'è {chi}. Il sindaco è fedele, come alla fascia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nn5ay"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_ricambia"
+text = "Sa che ci pensavo anch'io? Venga all'osteria, una di queste sere. In forma privata."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e8ssh"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_ricambia"
+text = "Guardi... anch'io. Ecco, l'ho detto. Mi venga a trovare dopo l'orario d'ufficio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sgnvm"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_ride"
+text = "Ah ah! Questa è bella. Lei è una persona spiritosa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_68nss"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_ride"
+text = "Ah! Mi fa ridere, e al sindaco capita di rado. Lo segno sul calendario."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0lgwn"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_troppo"
+text = "Adesso esagera. Una volta è un complimento, tre volte è una molestia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8jh0a"]
+script = ExtResource("1_atqgb")
+situation = &"flirt_troppo"
+text = "Si fermi. C'è un limite, e lei l'ha superato con tutte e due le scarpe."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t886l"]
+script = ExtResource("1_atqgb")
+situation = &"grave_aggressivo"
+text = "Assassino! Stia lontano dal sindaco, o la faccio arrestare!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ct6d8"]
+script = ExtResource("1_atqgb")
+situation = &"grave_aggressivo"
+text = "Ha il coraggio di farsi vedere in piazza? Fuori dal comune, criminale!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_glpmb"]
+script = ExtResource("1_atqgb")
+situation = &"grave_fuga"
+text = "Aiuto! È lui! Il sindaco è in pericolo!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bs5mm"]
+script = ExtResource("1_atqgb")
+situation = &"grave_fuga"
+text = "Scappate! Chiamate l'appuntato! Chiudete le porte!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m55xv"]
+script = ExtResource("1_atqgb")
+situation = &"grave_terrore"
+text = "N-no... la prego. Non ho visto niente. Il sindaco non ha visto niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k24up"]
+script = ExtResource("1_atqgb")
+situation = &"grave_terrore"
+text = "Prenda quello che vuole. La fascia, il timbro. Ma mi lasci stare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dqnn4"]
+script = ExtResource("1_atqgb")
+situation = &"ingombrante"
+text = "È troppo grande per le tasche. Lo tenga premuto con E per spostarlo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t5srx"]
+script = ExtResource("1_atqgb")
+situation = &"ingombrante"
+text = "Ingombrante. Va spostato tenendo premuto E. Come un archivio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bgy8k"]
+script = ExtResource("1_atqgb")
+situation = &"troppo_pesante"
+text = "Troppo pesante. Neanche un intero consiglio comunale lo solleverebbe."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ifty4"]
+script = ExtResource("1_atqgb")
+situation = &"troppo_pesante"
+text = "Non si alza. È più pesante delle mie responsabilità."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ksbvc"]
+script = ExtResource("1_atqgb")
+situation = &"insulto_pesante_caccia"
+text = "Come ha detto? Fuori dai piedi, prima che io dimentichi di essere un sindaco!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3f2rm"]
+script = ExtResource("1_atqgb")
+situation = &"insulto_pesante_caccia"
+text = "Si tolga di mezzo, prima che io le faccia una multa per ogni parola!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4g7rq"]
+script = ExtResource("1_atqgb")
+situation = &"insulto_pesante_ferito"
+text = "...Non era necessario. Non era proprio necessario."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mlduc"]
+script = ExtResource("1_atqgb")
+situation = &"insulto_pesante_ferito"
+text = "Questo... questo mi offende. Come uomo, non come sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1q6pr"]
+script = ExtResource("1_atqgb")
+situation = &"insulto_pesante_gelo"
+text = "Bene. Ora so chi ho davanti. La seduta è chiusa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xj6aw"]
+script = ExtResource("1_atqgb")
+situation = &"insulto_pesante_gelo"
+text = "Prendo atto della sua posizione. Non ci saranno altre comunicazioni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yqhnv"]
+script = ExtResource("1_atqgb")
+situation = &"parolaccia_basta"
+text = "Le ho detto di no. Il linguaggio scurrile non è ammesso in mia presenza. Arrivederci."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iv15i"]
+script = ExtResource("1_atqgb")
+situation = &"parolaccia_basta"
+text = "Basta così. Le parolacce le dica alle capre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kp2i0"]
+script = ExtResource("1_atqgb")
+situation = &"parolaccia_niente"
+text = "Eh. A volte ci vuole. Lo capisco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vjmis"]
+script = ExtResource("1_atqgb")
+situation = &"parolaccia_niente"
+text = "Comprendo lo sfogo. Non lo verbalizzo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h1sg7"]
+script = ExtResource("1_atqgb")
+situation = &"parolaccia_offeso"
+text = "Ma che modi sono? Si parla con un'istituzione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ocbeq"]
+script = ExtResource("1_atqgb")
+situation = &"parolaccia_ride"
+text = "Ah! Lo dica più forte, che lo pensa anche il comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4wpi8"]
+script = ExtResource("1_atqgb")
+situation = &"intento_chiama"
+text = "Lei, un attimo! Il sindaco desidera parlarle!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wib40"]
+script = ExtResource("1_atqgb")
+situation = &"intento_chiede"
+text = "Una richiesta ufficiosa: se trova {oggetto}, lo porti in municipio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ljgql"]
+script = ExtResource("1_atqgb")
+situation = &"intento_chiede"
+text = "Il comune avrebbe necessità di {oggetto}. Se le capita, si ricordi del suo sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jqj71"]
+script = ExtResource("1_atqgb")
+situation = &"intento_corte"
+text = "Senta... stasera verso le {ora} sono all'osteria. Mi farebbe piacere, ecco. A titolo personale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rebi1"]
+script = ExtResource("1_atqgb")
+situation = &"intento_corte"
+text = "Stasera alle {ora}, all'osteria. Non è un impegno istituzionale. Ci terrei che venisse."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l0uov"]
+script = ExtResource("1_atqgb")
+situation = &"intento_gioca"
+text = "Giocare? Il sindaco non gioca. Ma se proprio insiste, in piazza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wajvb"]
+script = ExtResource("1_atqgb")
+situation = &"intento_gioca"
+text = "Vuole giocare? Ci vediamo in piazza. Le regole le scrivo io."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bmcwq"]
+script = ExtResource("1_atqgb")
+situation = &"intento_grazie"
+text = "Aspetti. Volevo dirle grazie: non dimentico che {motivo}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1yax1"]
+script = ExtResource("1_atqgb")
+situation = &"intento_invito"
+text = "Stasera verso le {ora}, osteria. Un bicchiere, se le va. Offre il sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rguek"]
+script = ExtResource("1_atqgb")
+situation = &"intento_maldicenza"
+text = "E un consiglio: stia attento a {chi}. Si dice che {voce}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qpvm6"]
+script = ExtResource("1_atqgb")
+situation = &"intento_maldicenza"
+text = "Un'informazione riservata: {chi}. Pare che {voce}. Ne tenga conto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5kg5x"]
+script = ExtResource("1_atqgb")
+situation = &"intento_pace"
+text = "Senta, tra noi c'è stato un disguido. Propongo di archiviarlo. Pietra sopra."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jdxgq"]
+script = ExtResource("1_atqgb")
+situation = &"intento_ritrovo"
+text = "Sa che stasera c'è la {cosa}, verso le {ora}? Venga anche lei, c'è tutto il paese."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qqni4"]
+script = ExtResource("1_atqgb")
+situation = &"intento_ritrovo"
+text = "Stasera alle {ora} la {cosa}. La presenza è raccomandata dal comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k2lad"]
+script = ExtResource("1_atqgb")
+situation = &"intento_sfuriata"
+text = "Lei. Ho ancora sul tavolo il fatto che {motivo}. E la pratica non si archivia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lbym1"]
+script = ExtResource("1_atqgb")
+situation = &"intento_sospetto"
+text = "Da quando è sparita {cosa}, ho dei sospetti. Su di lei. Se c'entra, lo scoprirò."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h68x8"]
+script = ExtResource("1_atqgb")
+situation = &"intento_sospetto"
+text = "Glielo dico chiaro: {cosa} è sparita, e lei è il primo della lista."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_snnvw"]
+script = ExtResource("1_atqgb")
+situation = &"invito_no"
+text = "Peccato. Sarà per un'altra occasione, magari istituzionale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h5eik"]
+script = ExtResource("1_atqgb")
+situation = &"invito_si"
+text = "Ottimo. La aspetto. Mi siedo al tavolo d'angolo, quello del sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i4uhv"]
+script = ExtResource("1_atqgb")
+situation = &"promessa_no"
+text = "Peccato. Il comune farà da sé. Come sempre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ntnhg"]
+script = ExtResource("1_atqgb")
+situation = &"promessa_no"
+text = "Prendo atto del rifiuto. Mi arrangio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o0bqp"]
+script = ExtResource("1_atqgb")
+situation = &"promessa_si"
+text = "La ringrazio. Considero la promessa un impegno formale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_64chn"]
+script = ExtResource("1_atqgb")
+situation = &"promessa_si"
+text = "Bene. Ci conto. Una promessa al sindaco vale come una firma."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5ynao"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Mi scusi, devo assentarmi. Esigenze... fisiologiche. Non istituzionali."
+npc_id = &"aldo"
+need_id = &"bagno"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m46pj"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "C'è un'urgenza. Il sindaco deve recarsi... altrove."
+npc_id = &"aldo"
+need_id = &"bagno"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iwcti"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Mi annoio. Anche le cerimonie sono finite."
+npc_id = &"aldo"
+need_id = &"divertimento"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_56gy8"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Ho gli occhi pesanti. Anche i timbri, oggi, pesano di più."
+npc_id = &"aldo"
+need_id = &"energia"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bujg3"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Ho fame. Un sindaco a stomaco vuoto prende decisioni affrettate."
+npc_id = &"aldo"
+need_id = &"fame"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ouy1o"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Avrei bisogno di un bagno. Il decoro prima di tutto."
+npc_id = &"aldo"
+need_id = &"igiene"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_john0"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Sono senza uno scopo. Senza pratiche, senza cerimonie, senza niente."
+npc_id = &"aldo"
+need_id = &"scopo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5883g"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Ho la bocca asciutta. Due righe d'ordinanza e sono a secco."
+npc_id = &"aldo"
+need_id = &"sete"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6p3a7"]
+script = ExtResource("1_atqgb")
+situation = &"lamentela"
+text = "Mi sento solo. Nessuno mi chiede più niente."
+npc_id = &"aldo"
+need_id = &"socialita"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kje2m"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_agitato"
+text = "Stia fermo un attimo. Mi agita anche la fascia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_do2xc"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_agitato"
+text = "Lei trema come una pratica al vento. Respiri. Il comune è calmo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fos47"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_arma_addosso"
+text = "Vedo {arma}. Ha un regolare permesso? Non lo credo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6dwrr"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_arma_casa"
+text = "Con {arma} in mano, in casa del sindaco? Fuori, immediatamente!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1p741"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_arma_casa"
+text = "{arma}? Qui dentro? Esca subito, o chiamo l'appuntato!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m1ysk"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_arma_freddo"
+text = "Primo: abbassi {arma}. Secondo: tenga ((lo|la)) bass((o|a)). Terzo: niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k3xoq"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_arma_freddo"
+text = "{arma} deve essere tenut((o|a)) bass((o|a)). Siamo in un comune, non in trincea."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rej6i"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_arma_paura"
+text = "Per favore... posi {arma}. Non riesco a pensare con quell'affare in mano."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b1ik6"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_arma_paura"
+text = "Finché tiene {arma}, il dialogo con l'amministrazione è sospeso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xf5nc"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_attrezzo"
+text = "{arma}? Va a lavorare? Lodevole, come cittadino."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qcpwu"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_brillo"
+text = "Mi pare un tantino allegro. Non si vergogni: anche il sindaco, a volte."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oyn61"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_brillo"
+text = "Sento odore di osteria. Nessuna ordinanza lo vieta. Ancora."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b0df1"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_complice"
+text = "Vedo che anche lei cura la stessa malattia. Riservatezza reciproca."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_typ0v"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_complice"
+text = "Siamo in due ad avere le nostre debolezze. Io non verbalizzo le sue, lei non verbalizza le mie."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sgofn"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_evento"
+text = "Ha sentito? Risulta che {voce}. Il sindaco è informato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vx7vk"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_fatto"
+text = "Quegli occhi rossi. Non dica niente, non voglio sapere."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cf1v5"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_fatto"
+text = "C'è un odore che non è tabacco. Il comune finge di non sentire. Per oggi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n6jhc"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_ferito"
+text = "Lei è ferito! Si sieda subito. Mi dica dove, si faccia visitare dal dottore."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_llsg2"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_impegno"
+text = "Ho poco tempo: alle {ora} {impegno}. L'agenda del sindaco è fitta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dt3kp"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_impegno_ora"
+text = "Mi trova occupato: {impegno}. Sbrighiamoci."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4ufng"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_impegno_ritardo"
+text = "A quest'ora dovrei essere già lì: {impegno}. Il sindaco è in ritardo, che vergogna."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wxplf"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_legame_coppia"
+text = "Sa che io e {chi} ci frequentiamo? Lo sa tutto il paese, quindi non è più riservato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sooh8"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_legame_coppia"
+text = "{chi} e io siamo... una coppia. Non ancora ufficiale. Ma quasi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sg3b7"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_legame_cotta"
+text = "Glielo confido in via riservata: {chi}... mi fa un certo effetto. Non lo divulghi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_70nps"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_legame_cotta"
+text = "{chi}... come dire. Mi è simpatico. Molto. Non lo verbalizzi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_req0v"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_lungo_avviso"
+text = "Di notte nel bosco non ci vada. C'è un'ordinanza. E c'è... qualcos'altro. Quello lungo. Non lo metto per iscritto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kegoj"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_lungo_avviso"
+text = "Le sconsiglio vivamente i boschi dopo il tramonto. Quello lungo chiama con la voce dei suoi. Non è materia del comune, ma lo dico lo stesso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rj4pw"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_lungo_visto"
+text = "Ha la faccia di chi non ha dormito. Era nel bosco, stanotte. L'ha visto anche lei, quello lungo. Non ci torni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mr12i"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_lungo_visto"
+text = "Quegli occhi... Lei l'ha visto, quello lungo. Non mi dica niente. Non ci torni, è un consiglio del sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iecnk"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_malato"
+text = "Ha una brutta cera. Ha mangiato qualcosa di strano? Funghi senza patentino?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_302qf"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_nebbia"
+text = "Nebbia fitta. Non si vede il campanile. Neanche la bacheca, per fortuna."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qoevd"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_niente"
+text = "Niente di nuovo. Il paese è tranquillo. Troppo tranquillo, per un sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_km16d"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_notte"
+text = "A quest'ora? La gente perbene dorme. Anche quella che non è perbene, di solito."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_f1xva"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_pipi"
+text = "In pubblica via! Violazione dell'ordinanza sul decoro, articolo primo! La multo!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kqi2h"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_pipi"
+text = "Dietro la fontana?! C'è un gabinetto all'osteria! Il comune è disgustato!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u1cm5"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_ricordo_bene"
+text = "E non dimentico che {motivo}. Il comune è riconoscente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7qdd1"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_ricordo_male"
+text = "E sul fatto che {motivo}, il fascicolo è ancora aperto. Non lo dimentichi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3vtoq"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_sereno"
+text = "Bel tempo. Si vede fino alla valle. Si vedono anche le carte... no, niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tw5bh"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_strafatto"
+text = "Lei non è in condizioni di dialogare con l'amministrazione. Vada a dormire."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_00emn"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_strafatto"
+text = "Ha le pupille grandi come timbri. Si faccia vedere dal dottore, poi ne parliamo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u185h"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_ubriaco"
+text = "Mi pare che abbia bevuto oltre il consentito. A casa, su."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tat71"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_ubriaco"
+text = "Lei barcolla come la corriera sui tornanti. Vada a letto, è un consiglio del sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ot2un"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_velato"
+text = "Cielo coperto. Previsioni dell'amministrazione: grigio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fqd5c"]
+script = ExtResource("1_atqgb")
+situation = &"mondo_velato"
+text = "Si copre. Domani forse piove. Il comune non ne è responsabile."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xgjwr"]
+script = ExtResource("1_atqgb")
+situation = &"morto_corre"
+text = "C'è un morto! {morto}! Bisogna chiamare l'appuntato, subito!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n7qti"]
+script = ExtResource("1_atqgb")
+situation = &"morto_denuncia"
+text = "{chi}! Corra, è gravissimo: {morto} è a terra e non dà segni di vita! Emergenza comunale!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6vof1"]
+script = ExtResource("1_atqgb")
+situation = &"morto_denuncia"
+text = "{chi}, corra! {morto} è morto! Si chiami qualcuno, il dottore, chiunque!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fnelr"]
+script = ExtResource("1_atqgb")
+situation = &"morto_denuncia_colpevole"
+text = "{chi}! Hanno ucciso {morto}! È stato {colpevole}, l'ho visto io! Lo arresti!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hq2nh"]
+script = ExtResource("1_atqgb")
+situation = &"morto_denuncia_colpevole"
+text = "{chi}, presto! {morto} è morto, e il colpevole è {colpevole}! Testimone oculare: il sindaco!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xso8o"]
+script = ExtResource("1_atqgb")
+situation = &"morto_saputo"
+text = "Cosa? {morto}? Arrivo subito. Che nessuno tocchi niente, è un ordine."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6b4u8"]
+script = ExtResource("1_atqgb")
+situation = &"morto_saputo"
+text = "Dio mio. {morto}... Vengo. Nessuno si allontani, lo dispone il sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k7qly"]
+script = ExtResource("1_atqgb")
+situation = &"morto_trovato"
+text = "Oh, no. No. Questo non doveva succedere. Non nel mio comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ex37j"]
+script = ExtResource("1_atqgb")
+situation = &"morto_trovato"
+text = "Oh, Dio. È... è morto. Bisogna proclamare il lutto. Bisogna... non so cosa bisogna."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wrq6h"]
+script = ExtResource("1_atqgb")
+situation = &"soccorso_corre"
+text = "Resista! Il sindaco arriva! Non si muova!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_niw21"]
+script = ExtResource("1_atqgb")
+situation = &"soccorso_corre"
+text = "Arrivo! Tenga duro, è un'ordinanza!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r0y8j"]
+script = ExtResource("1_atqgb")
+situation = &"soccorso_fatto"
+text = "Respira... ecco. Piano. Il comune è con lei, e io pure."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1tdg0"]
+script = ExtResource("1_atqgb")
+situation = &"soccorso_fatto"
+text = "Ecco, così. Non si alzi. Ho visto fare in un corso della Croce Rossa. Nel 1979."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qwtnc"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_curioso"
+text = "Mi faccia esaminare... {oggetto}. Dove l'ha rinvenuta? Serve per l'inventario."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yq6fj"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_curioso"
+text = "{oggetto}? Interessante. Non risulta tra i beni comunali. Da dove viene?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_so1ui"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_di_altri"
+text = "Quello è di {padrone}. Il sindaco non ha visto niente e non verbalizza niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_11ir8"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_di_altri"
+text = "Roba di {padrone}. Ne parli con lui, io me ne lavo le mani. Istituzionalmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8ul04"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_niente"
+text = "Non lo riconosco. Non è mai passato dal mio ufficio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_er8fl"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_niente"
+text = "Cosa vuole che le dica? Per me è un oggetto. Senza protocollo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hogmu"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_prova_cede"
+text = "...Va bene. È quello che pensa. Ma non qui, e non adesso. Venga in municipio, dopo l'orario."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_17oqs"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_prova_cede"
+text = "Abbassi la voce. Sì. Ne parliamo a porte chiuse, e senza testimoni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xxd3y"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_prova_nega"
+text = "Mai visto. Mai protocollato. Mai esistito, per quanto mi riguarda."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_f0yku"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_prova_nega"
+text = "Lo metta via, che non è materia del comune. Non so cosa sia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_31x8y"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_prova_turbato"
+text = "Dove l'ha trovato? Lo metta via. Subito. E non lo mostri a nessuno, è un consiglio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2rui5"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_prova_turbato"
+text = "Questo... questo non doveva stare in giro. Lo metta in tasca. In fretta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p180h"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_regalo"
+text = "Gliel'ho dato io. Ne abbia cura: è un omaggio dell'amministrazione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_18r2o"]
+script = ExtResource("1_atqgb")
+situation = &"mostra_regalo"
+text = "Un mio dono. Lo custodisca. Non capita spesso che il comune regali qualcosa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xxcav"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_nome"
+text = "E lei, come si chiama? Nome e cognome, che il registro ha le caselle."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kk8hv"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_nome_dopo"
+text = "Ah, giusto. Le generalità, prego. Non ho ancora compilato la sua scheda."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jajrj"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_nome_dopo"
+text = "Dicevamo. Il nome. Senza nome, per il comune, lei non esiste. Come certi paesi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uh3vw"]
+script = ExtResource("1_atqgb")
+situation = &"chiedi_nome_sentito"
+text = "Mi corregga se sbaglio: lei sarebbe quel {sentito}? Ne è arrivata notizia anche in municipio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rs8q8"]
+script = ExtResource("1_atqgb")
+situation = &"nome_affari"
+text = "Ah, è così? Annoto: 'reticente'. E mi tengo i miei dubbi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_okg1b"]
+script = ExtResource("1_atqgb")
+situation = &"nome_affari"
+text = "Benissimo. Lei tiene i suoi segreti, io tengo i miei registri."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tpujb"]
+script = ExtResource("1_atqgb")
+situation = &"nome_ancora_altro"
+text = "{tuo_nome}?! Un terzo nome? Lei è un'anagrafe ambulante!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1e26j"]
+script = ExtResource("1_atqgb")
+situation = &"nome_ancora_altro"
+text = "{tuo_nome}, adesso. Ogni volta un nome diverso. Ho finito le righe del modulo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wellm"]
+script = ExtResource("1_atqgb")
+situation = &"nome_cambiato"
+text = "Quindi mi ha dato generalità di fantasia. Al sindaco. Si cancella tutto e si ricomincia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k7x13"]
+script = ExtResource("1_atqgb")
+situation = &"nome_confermato"
+text = "Mh. Allora è un errore di trascrizione altrui. Succede, negli uffici meno ordinati del mio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qgsm3"]
+script = ExtResource("1_atqgb")
+situation = &"nome_confermato"
+text = "Va bene. Qualcuno in paese ha capito male. Non mi stupisce."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_55bw7"]
+script = ExtResource("1_atqgb")
+situation = &"nome_confermato_no"
+text = "Sì, sì. E io ho la laurea in giurisprudenza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dqs84"]
+script = ExtResource("1_atqgb")
+situation = &"nome_confermato_no"
+text = "Certo. E la corriera arriva in orario."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sol46"]
+script = ExtResource("1_atqgb")
+situation = &"nome_diverso_subito"
+text = "{tuo_nome}? In paese circola {sentito}. Due nomi per una persona sola: anomalia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_q0rb0"]
+script = ExtResource("1_atqgb")
+situation = &"nome_dubbio"
+text = "Un momento. A me {tuo_nome}, in giro {sentito}. Uno dei due è falso. Quale?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_edgmc"]
+script = ExtResource("1_atqgb")
+situation = &"nome_dubbio"
+text = "{tuo_nome} o {sentito}? Le generalità devono essere univoche, è la base dell'anagrafe."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_k1t7x"]
+script = ExtResource("1_atqgb")
+situation = &"nome_gia_preso"
+text = "{tuo_nome}? Qui {tuo_nome} è già registrato a un altro. Duplicati non se ne ammettono."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ru1ok"]
+script = ExtResource("1_atqgb")
+situation = &"nome_gia_preso"
+text = "{tuo_nome} c'è già. Il registro non accetta omonimi forestieri. Il nome vero."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_76ktk"]
+script = ExtResource("1_atqgb")
+situation = &"nome_non_capito"
+text = "Come, prego? Il nome. Lettera per lettera, se occorre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fl0x5"]
+script = ExtResource("1_atqgb")
+situation = &"nome_non_capito"
+text = "Non ho afferrato. Lo ripeta più lentamente: sto scrivendo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xk40g"]
+script = ExtResource("1_atqgb")
+situation = &"nome_ricevuto"
+text = "{tuo_nome}. Trascritto. Benvenuto tra gli amministrati."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3f501"]
+script = ExtResource("1_atqgb")
+situation = &"nome_ricevuto_sentito"
+text = "{tuo_nome}, come mi era stato segnalato. Le informazioni del sindaco sono esatte."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l5s2w"]
+script = ExtResource("1_atqgb")
+situation = &"nome_rifiuto"
+text = "Come preferisce. Negli atti resterà 'il forestiero'. Non è un bel titolo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ktbil"]
+script = ExtResource("1_atqgb")
+situation = &"nome_soprannome_no"
+text = "Soprannome. Già. Come certi titoli comprati per corrispondenza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_017oq"]
+script = ExtResource("1_atqgb")
+situation = &"nome_soprannome_no"
+text = "Soprannome? A me pare un alias. Annoto: alias."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8exor"]
+script = ExtResource("1_atqgb")
+situation = &"nome_soprannome_si"
+text = "Un soprannome. Va bene, lo registro tra virgolette."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3rykd"]
+script = ExtResource("1_atqgb")
+situation = &"nome_soprannome_si"
+text = "D'accordo. Anche Garibaldi aveva un soprannome. Credo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iimo0"]
+script = ExtResource("1_atqgb")
+situation = &"nome_volgare"
+text = "Questo non lo trascrivo. Mi vergognerei davanti al prefetto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5sggx"]
+script = ExtResource("1_atqgb")
+situation = &"nome_volgare"
+text = "Divertente. Me ne dia uno presentabile, che il registro è un documento serio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_let08"]
+script = ExtResource("1_atqgb")
+situation = &"saluto_nome_dubbio"
+text = "{saluto}, {tuo_nome}. Con riserva sulla veridicità del nome."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_h0cut"]
+script = ExtResource("1_atqgb")
+situation = &"presentazione"
+text = "Prego, si presenti: io sono {nome}. Primo cittadino. Ma anche il secondo, il terzo, quando serve."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fuosg"]
+script = ExtResource("1_atqgb")
+situation = &"presentazione_no"
+text = "Chi sono io non è un'informazione che concedo al primo che passa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7h725"]
+script = ExtResource("1_atqgb")
+situation = &"presentazione_no"
+text = "Le mie generalità si ottengono su istanza motivata. La sua non lo è."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_10ylu"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "{persona}? Un forestiero. Non lo conosco. Non l'ho mai conosciuto. Passiamo oltre."
+npc_id = &"aldo"
+about_id = &"bill"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jl0hk"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Il vagabondo della fermata. Ho fatto un'ordinanza sul bivacco. Lui non legge le ordinanze."
+npc_id = &"aldo"
+about_id = &"bill"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ht5v5"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "L'appuntato fa il suo lavoro. Con molto zelo. Forse troppo."
+npc_id = &"aldo"
+about_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_km8c2"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "{persona}? Lui fa i verbali, io le ordinanze. Ci leggiamo a vicenda, senza capirci."
+npc_id = &"aldo"
+about_id = &"cuccurullo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wybxr"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "{persona}? Un lavoratore. Anche troppo, alla sua età."
+npc_id = &"aldo"
+about_id = &"ernesto"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vh7ei"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Ernesto. Le ginocchia, purtroppo, non sono di competenza del comune."
+npc_id = &"aldo"
+about_id = &"ernesto"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_48ank"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Il dottore e io ci intendiamo: lui parla latino, io burocratese. Gli altri non capiscono nessuno dei due."
+npc_id = &"aldo"
+about_id = &"ettore"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b1lai"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Un professionista. Ha la laurea appesa al muro, e per l'amministrazione questo conta."
+npc_id = &"aldo"
+about_id = &"ettore"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ge4uc"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Gigi versa da bere e racconta barzellette. Delle due, la prima gli riesce."
+npc_id = &"aldo"
+about_id = &"gigi"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s8a3y"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "{persona}? Un esercente. Paga la licenza. Credo."
+npc_id = &"aldo"
+about_id = &"gigi"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7uul5"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Una donna seria. Fa la spesa con l'elenco scritto. Apprezzo chi mette le cose per iscritto."
+npc_id = &"aldo"
+about_id = &"ines"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_py8uc"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "La signora Ines mi chiede sempre del marito. Io sui mariti non ho competenza."
+npc_id = &"aldo"
+about_id = &"ines"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_denou"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Il ragazzo dei Bonfanti dice 'Mh' e basta. Ha un futuro nella pubblica amministrazione."
+npc_id = &"aldo"
+about_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bapwo"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "{persona}? Gira di notte, mi dicono. Ci vorrebbe un coprifuoco per i minori."
+npc_id = &"aldo"
+about_id = &"michele"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ga4qi"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Nino fa il saluto militare all'appuntato. Al sindaco no. Si prende nota."
+npc_id = &"aldo"
+about_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g0xof"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Un bambino vivace. Ha tirato una pigna alla bacheca delle ordinanze. Centrata."
+npc_id = &"aldo"
+about_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i75yu"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "La signora Pina tiene i conti meglio del comune. Non ci vuole molto, ma glielo riconosco."
+npc_id = &"aldo"
+about_id = &"pina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0itbr"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "La Pina mi guarda in un certo modo quando dico 'Cavaliere'. Non so perché. Non indago."
+npc_id = &"aldo"
+about_id = &"pina"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_f6wrl"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Il margaro. Vive lassù, non paga niente, non chiede niente. Quasi il cittadino ideale."
+npc_id = &"aldo"
+about_id = &"toni"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tpa2g"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Tóni racconta di luci sul sentiero. Il sentiero è comunale, le luci no. Non ne so niente."
+npc_id = &"aldo"
+about_id = &"toni"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pgpfm"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Quello lì? Non mi chieda di lui. Non esiste, per il comune."
+npc_id = &"aldo"
+about_id = &"bill"
+max_about_affection = 0.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vnnls"]
+script = ExtResource("1_atqgb")
+situation = &"opinione"
+text = "Il dottore è un amico. Uno dei pochi a cui direi... quasi tutto."
+npc_id = &"aldo"
+about_id = &"ettore"
+min_about_affection = 15.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i6xud"]
+script = ExtResource("1_atqgb")
+situation = &"opinione_rifiuto"
+text = "Sui cittadini non mi esprimo. Riservatezza istituzionale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1cslw"]
+script = ExtResource("1_atqgb")
+situation = &"opinione_se_stesso"
+text = "Io? Un uomo che ha dato tutto al paese. Il paese, in cambio, mi ha dato una fascia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ukr8f"]
+script = ExtResource("1_atqgb")
+situation = &"passa_accovacciato"
+text = "Cosa fa lì piegato? Ha perso il senso del decoro?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ocewa"]
+script = ExtResource("1_atqgb")
+situation = &"passa_accovacciato"
+text = "Si rialzi, su. Le piazze si percorrono in piedi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_evme2"]
+script = ExtResource("1_atqgb")
+situation = &"passa_accovacciato"
+text = "Cerca qualcosa per terra? Funghi in piazza non ne crescono, e comunque ci vuole il patentino."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_py2s3"]
+script = ExtResource("1_atqgb")
+situation = &"passa_amico"
+text = "Oh, ecco il mio amministrato preferito!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tuugu"]
+script = ExtResource("1_atqgb")
+situation = &"passa_amico"
+text = "Lei! Le tengo la sedia buona, in municipio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cdmva"]
+script = ExtResource("1_atqgb")
+situation = &"passa_amico"
+text = "Buongiorno! Lei è una delle poche gioie del mio mandato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_633us"]
+script = ExtResource("1_atqgb")
+situation = &"passa_amico_nome"
+text = "Ah, {tuo_nome}! Sempre un piacere istituzionale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_quqom"]
+script = ExtResource("1_atqgb")
+situation = &"passa_amico_nome"
+text = "{tuo_nome}! Primo: buongiorno. Secondo: passi a trovarmi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4m4sh"]
+script = ExtResource("1_atqgb")
+situation = &"passa_amico_nome"
+text = "Ecco {tuo_nome}, cittadino modello!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jjqv3"]
+script = ExtResource("1_atqgb")
+situation = &"passa_corsa"
+text = "Piano! Questa è una piazza, non la pista della corriera."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bpbb7"]
+script = ExtResource("1_atqgb")
+situation = &"passa_corsa"
+text = "Dove corre così? Gli uffici non scappano."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4n76n"]
+script = ExtResource("1_atqgb")
+situation = &"passa_corsa"
+text = "Calma! C'è un limite di velocità. Per i pedoni lo stabilisco adesso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0bwnb"]
+script = ExtResource("1_atqgb")
+situation = &"passa_notte"
+text = "Ancora in giro? Il comune a quest'ora è chiuso. Anche le strade, idealmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4shwo"]
+script = ExtResource("1_atqgb")
+situation = &"passa_notte"
+text = "A quest'ora si rincasa. È buonsenso, prima che regolamento."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p036q"]
+script = ExtResource("1_atqgb")
+situation = &"passa_notte"
+text = "Notte fonda. Cosa cerca, in giro? Non si risponda, non voglio saperlo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yln56"]
+script = ExtResource("1_atqgb")
+situation = &"passa_rancore"
+text = "Ancora lei. Il registro dei molesti si allunga."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gyw2f"]
+script = ExtResource("1_atqgb")
+situation = &"passa_rancore"
+text = "Non la saluto. È una scelta dell'amministrazione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o31po"]
+script = ExtResource("1_atqgb")
+situation = &"passa_saluto"
+text = "La riverisco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_adis0"]
+script = ExtResource("1_atqgb")
+situation = &"passa_saluto"
+text = "Buongiorno, buongiorno. Il comune saluta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lyxiy"]
+script = ExtResource("1_atqgb")
+situation = &"passa_saluto_nome"
+text = "Buongiorno, {tuo_nome}. Tutto in regola?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cdg42"]
+script = ExtResource("1_atqgb")
+situation = &"passa_saluto_nome"
+text = "Ossequi, {tuo_nome}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1n1gq"]
+script = ExtResource("1_atqgb")
+situation = &"passa_saluto_nome"
+text = "{saluto}, {tuo_nome}. Come procede?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uxinw"]
+script = ExtResource("1_atqgb")
+situation = &"patentino_fatto"
+text = "Ecco il patentino. Valido un anno. Primo: a mano. Secondo: niente rastrelli. Terzo: non lo perda, che non ho altri moduli."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6h74v"]
+script = ExtResource("1_atqgb")
+situation = &"patentino_fatto"
+text = "Pagato, timbrato, firmato. Il timbro l'ho fatto io, è artigianale ma vale. Buona raccolta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l8krb"]
+script = ExtResource("1_atqgb")
+situation = &"patentino_gia"
+text = "Lei ha già il patentino. È registrato. Un doppione sarebbe uno spreco di carta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_erotv"]
+script = ExtResource("1_atqgb")
+situation = &"patentino_gia"
+text = "Risulta già in regola. Il comune non incassa due volte. Purtroppo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rflbm"]
+script = ExtResource("1_atqgb")
+situation = &"patentino_niente_soldi"
+text = "Mancano dei soldi. Trenta euro tondi, il comune non fa sconti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0kklu"]
+script = ExtResource("1_atqgb")
+situation = &"patentino_niente_soldi"
+text = "Non basta. Trenta euro, e non accetto pagherò. Neanche dai Cavalieri."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j0opl"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_a_terra"
+text = "Ugh... oltraggio... a pubblico ufficiale..."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r0fwj"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_attacca"
+text = "Ah sì? Allora le insegno io come si tratta un sindaco!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_acr3f"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_attacca"
+text = "Basta diplomazia! Adesso si procede per vie di fatto!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_47ocy"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_avverte"
+text = "Si fermi! Le mani a posto, o la faccio arrestare dall'appuntato!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_10r1v"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_difende"
+text = "Lo lasci stare, vigliacco! È un cittadino di questo comune!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d8tar"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_difende"
+text = "Giù le mani! Il sindaco tutela i suoi amministrati! Anche con le maniere forti!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8fpfp"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_fuga"
+text = "Aggressione al sindaco! Qualcuno chiami qualcuno!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aqmyw"]
+script = ExtResource("1_atqgb")
+situation = &"rissa_ostile"
+text = "Via dal mio comune, delinquente! Via!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5vae3"]
+script = ExtResource("1_atqgb")
+text = "{saluto}. Si accomodi. Ma non troppo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wk2oc"]
+script = ExtResource("1_atqgb")
+text = "{saluto}. Mah. Oggi le istituzioni sono stanche."
+npc_id = &"aldo"
+max_satisfaction = 35.0
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xe054"]
+script = ExtResource("1_atqgb")
+text = "{saluto}. In casa sono un privato cittadino. Diciamo."
+npc_id = &"aldo"
+role = &"casa"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6j24g"]
+script = ExtResource("1_atqgb")
+situation = &"offerta_indignato"
+text = "Mi offre questa roba? Al sindaco? Se la tenga, o la denuncio seduta stante!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l5vbf"]
+script = ExtResource("1_atqgb")
+situation = &"offerta_indignato"
+text = "Sostanze illecite al primo cittadino! Si allontani, prima che chiami l'appuntato!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0i8px"]
+script = ExtResource("1_atqgb")
+situation = &"offerta_no"
+text = "Declino. Ho una reputazione da tutelare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gfwkk"]
+script = ExtResource("1_atqgb")
+situation = &"offerta_no"
+text = "Gentile, ma no. In servizio non si accetta niente. E io sono sempre in servizio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_o6byc"]
+script = ExtResource("1_atqgb")
+situation = &"offerta_si"
+text = "E va bene. Un goccio. In via del tutto informale, e senza testimoni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lxp1o"]
+script = ExtResource("1_atqgb")
+situation = &"offerta_si"
+text = "Accetto. Un sindaco non rifiuta mai un brindisi offerto da un cittadino."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fhjhn"]
+script = ExtResource("1_atqgb")
+situation = &"sbronza_canto"
+text = "♪ Fratelli d'Italia... l'Italia s'è desta... e Pianvecchio pure! ♪"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3dqsp"]
+script = ExtResource("1_atqgb")
+situation = &"sbronza_canto"
+text = "Un brindisi! Al comune! Che c'è! Che esiste! Che nessuno dica il contrario!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_638qe"]
+script = ExtResource("1_atqgb")
+situation = &"strafatto_sproloquio"
+text = "Le carte... le carte della provincia hanno un buco. Un buco a forma di paese. Ah ah."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mabeb"]
+script = ExtResource("1_atqgb")
+situation = &"strafatto_sproloquio"
+text = "Ho visto il prefetto sulla fontana! Mi ha fatto Cavaliere! Di nuovo!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jiwyn"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_chi"
+text = "Di chi si parla? Nome e cognome, prego."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pqch6"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_chi"
+text = "Chi, esattamente? Mi indichi il soggetto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cr5hn"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_dove"
+text = "Quale località? Il territorio comunale è vasto. Relativamente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xk4ds"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_dove"
+text = "Dove, di preciso? Piazza, osteria, bosco? Mi dia le coordinate."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u1mah"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_non_capisce"
+text = "Non colgo il senso della sua istanza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pvv84"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_non_capisce"
+text = "Prego? Riformuli, con soggetto e predicato."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3p2mm"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_non_conosci"
+text = "Lei quel nome non lo conosce. Io ho l'anagrafe, e so chi conosce chi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_udkh5"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_non_conosci"
+text = "Quel nominativo non risulta tra le sue conoscenze. Né tra i residenti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0a07e"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_non_ora"
+text = "Su questo punto, al momento, non ho dichiarazioni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xruhy"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_non_ora"
+text = "Argomento rinviato a data da destinarsi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8agtj"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_si_o_no"
+text = "Mi serve una risposta chiara: sì o no. Il modulo ha solo due caselle."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ygbnu"]
+script = ExtResource("1_atqgb")
+situation = &"scritto_si_o_no"
+text = "Barri una casella, la prego: sì, oppure no."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uh82r"]
+script = ExtResource("1_atqgb")
+situation = &"scuse_accettate"
+text = "Accolte. Si stende un velo, non pietoso ma istituzionale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ktje1"]
+script = ExtResource("1_atqgb")
+situation = &"scuse_fredde"
+text = "Prendo atto delle scuse. La riabilitazione richiede tempo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4yd50"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_al_padrone"
+text = "Come vuole. Informerò {padrone}, e vedremo cosa ne pensa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ycp6m"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_al_padrone"
+text = "Allora sarà {padrone} a chiederle conto. Io passo la pratica."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2aoi1"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_chiede"
+text = "Alt: {oggetto} è di {padrone}. Come mai si trova in suo possesso?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_usp40"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_chiede"
+text = "Mi risulta che {oggetto} sia di {padrone}. Ha una spiegazione da mettere a verbale?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7xphv"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_chiede_mio"
+text = "Un momento: {oggetto} è del sindaco. Cioè mio. Come mai ce l'ha lei?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_62wyo"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_chiede_mio"
+text = "Quello è {oggetto} mio! Mi illustri come è finito nelle sue mani."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n84yc"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_casa"
+text = "Da {padrone}, in casa? E con quale titolo lei era in casa di {padrone}?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_n2ebw"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_casa"
+text = "Ah, a casa di {padrone}. Allora sono due infrazioni, non una."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_056v5"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_cero"
+text = "{luogo}? Ero {luogo} anch'io, in sopralluogo. Per terra non c'era niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_iq4l6"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_cero"
+text = "Strano. {luogo} l'ho ispezionato io stesso. Niente di niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w6ma5"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_contraddice"
+text = "Lei ha fornito due versioni. Le due versioni non coincidono. Io le ho annotate entrambe."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1stvi"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_contraddice"
+text = "Lei si contraddice. Ho buona memoria: è il mio mestiere."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_afll6"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_io"
+text = "Io? Non le ho consegnato proprio niente. Non risulta da nessuna parte."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3jo7d"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_io"
+text = "Glielo avrei dato io? Mi mostri la ricevuta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3gi77"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_versione"
+text = "Curioso. Con {chi} la sua versione era un'altra."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nioo6"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_colto_versione"
+text = "{chi} mi ha riferito una versione diversa. Le due deposizioni non tornano."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_871vl"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_crede"
+text = "Bene. Allora la pratica si chiude qui."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hu11h"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_crede"
+text = "Spiegazione accolta. Niente da verbalizzare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b8ed5"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_crede_mio"
+text = "Trovat((o|a)), dice. Ammettiamo. Resta ((mio|mia)): me ((lo|la)) restituisce?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3yaix"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_crede_mio"
+text = "Può darsi che sia stat((o|a)) smarrit((o|a)). Ma è di proprietà del sindaco. Me ((lo|la)) ridà, prego."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ncc6j"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_dato"
+text = "Me l'ha consegnat((o|a)) {padrone}. Di sua spontanea volontà."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bn3bm"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_dato"
+text = "Mi è stat((o|a)) affidat((o|a)) da {padrone}. Regolarmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_s55cd"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_mio"
+text = "Proprietà mia. Lo può confermare chiunque in paese."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fqfkw"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_mio"
+text = "Proprietà personale del sindaco. Da anni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rhb4m"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_rendo"
+text = "Ha ragione. Restituisco. Senza strascichi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_usbk4"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_rendo"
+text = "Prego, lo riprenda. Non ne facciamo una questione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2s7bm"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_rifiuto"
+text = "Non sono affari suoi. Il sindaco non risponde a interrogatori."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ex5pl"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_rifiuto"
+text = "Questa domanda non la ammetto. Passiamo oltre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7xfix"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_trovato"
+text = "Rinvenut((o|a)) a terra. Oggetto smarrito, in custodia del comune."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t51v2"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_dico_trovato"
+text = "Era abbandonat((o|a)). L'ho preso in carico."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ka0wr"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_indaga"
+text = "Trovato, dice. Località? Orario? Testimoni?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2jkcu"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_indaga"
+text = "Mi servono i dettagli: il posto preciso e l'ora. Per il verbale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1s275"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_insiste"
+text = "La risposta non è pervenuta. Glielo chiedo con le buone: dove l'ha pres((o|a))?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3pel2"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_insiste"
+text = "Riformulo la domanda: dove l'ha pres((o|a))? Risposta breve, prego."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mxaln"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_lascia"
+text = "Lasciamo stare. Non vale la carta del verbale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_74xbp"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_lascia"
+text = "Archiviamo. Per insufficienza di elementi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ny6dj"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_minaccia"
+text = "Mi sta prendendo in giro. Quella roba è mia: si allontani, e sappia che avrà un seguito."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8ivtk"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_minaccia"
+text = "Non si scherza col sindaco. È mio, e questa storia avrà un seguito."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8jn5f"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_non_capisce"
+text = "Mi esprima il concetto in modo comprensibile: dove l'ha pres((o|a))?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_77ew0"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_non_capisce"
+text = "Risposta incomprensibile. Riformulo: in quale luogo l'ha pres((o|a))?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4l6p8"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_non_ci_credo_su"
+text = "{chi}? Escluso. {chi} una cosa così non la fa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_x2vot"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_non_ci_credo_su"
+text = "{chi}? No. Lo conosco da anni. Non è nel suo stile."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5ti4j"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_non_crede"
+text = "Mah. Non ci metto la firma."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xq0e4"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_non_crede"
+text = "Non mi convince. Annoto: dubbio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bnam2"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_restituito"
+text = "Restituzione registrata. Così va meglio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_dhidi"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_restituito"
+text = "Bene. Pratica chiusa. Torni a essere un cittadino modello."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_it7b3"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_riporti"
+text = "Lo riconsegni a {padrone}. Senza indugio, e la cosa finisce qui."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wbk2a"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_riporti"
+text = "Ottimo. Restituisca tutto a {padrone}: ((lo|la)) cercherà da giorni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hrmks"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_vago"
+text = "Né il posto, né l'ora. Molto comodo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g4kvq"]
+script = ExtResource("1_atqgb")
+situation = &"sfida_vago"
+text = "Memoria a corto raggio. Annoto: dichiarazione vaga."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5flxn"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_accetta"
+text = "Va bene. Per stavolta archivio. Ma la pratica resta nel cassetto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ilcac"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_bugia"
+text = "Io c'ero, l'ho visto con questi occhi! E adesso mi prende in giro? Al sindaco!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gsrnf"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_bugia"
+text = "Non è stato lei? Ero presente! Testimone oculare e istituzionale!"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sx504"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_chiede"
+text = "Un momento: {motivo}. Si spieghi, sono tutto orecchi."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rprot"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_chiede_sentito"
+text = "Un momento: in paese si dice che {fatto}. Conferma o smentisce?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_flsph"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_chiede_sentito"
+text = "Mi è stato riferito che {fatto}. Ha dichiarazioni da rilasciare?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7t33o"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_crede"
+text = "Mah. In effetti {chi} parla molto. Va bene, si archivia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vvoed"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_crede"
+text = "Ammetto il dubbio. Le voci non sono atti ufficiali."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7iykj"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_fredda"
+text = "Sarà. Intanto la tengo d'occhio. Ufficialmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rd1r0"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_fredda"
+text = "Prendo atto. Ma il suo fascicolo resta aperto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4wrut"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_rifiuta"
+text = "Troppo comodo. Dichiarazione irricevibile. Si allontani."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ld7yo"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_ripreso"
+text = "Questo lo ritiro io. Restituzione d'ufficio."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5dqqp"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_ripreso"
+text = "Ecco, questo torna al legittimo proprietario. Cioè a me."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_isng0"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_sfida"
+text = "Bene. Allora si allontani. È un'ordinanza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j8cun"]
+script = ExtResource("1_atqgb")
+situation = &"spiega_sfida"
+text = "Bella risposta. La metto agli atti, e la ricorderò."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_puv3u"]
+script = ExtResource("1_atqgb")
+situation = &"tono_diretto_bene"
+text = "Chiaro e conciso. Con lei ci si capisce, finalmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fxght"]
+script = ExtResource("1_atqgb")
+situation = &"tono_diretto_male"
+text = "Non c'è bisogno di quel tono. Siamo in un municipio. Più o meno."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8jgcr"]
+script = ExtResource("1_atqgb")
+situation = &"tono_gentile_bene"
+text = "Grazie. Al sindaco nessuno lo dice mai. Lo apprezzo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vi65w"]
+script = ExtResource("1_atqgb")
+situation = &"tono_gentile_male"
+text = "Sì, sì. Venga al dunque. Il tempo pubblico è prezioso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4b3ix"]
+script = ExtResource("1_atqgb")
+situation = &"tono_scherzo_bene"
+text = "Ah! Questa è buona. La userò al prossimo discorso."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ib73u"]
+script = ExtResource("1_atqgb")
+situation = &"tono_scherzo_male"
+text = "Era una battuta? Non la trovo nel regolamento."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_58dox"]
+script = ExtResource("1_atqgb")
+situation = &"tra_congedo"
+text = "Con permesso, {chi}. Ho una seduta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_pp07x"]
+script = ExtResource("1_atqgb")
+situation = &"tra_congedo"
+text = "Arrivederci, {chi}. Il dovere chiama."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_a7yfw"]
+script = ExtResource("1_atqgb")
+situation = &"tra_corte"
+text = "{chi}, stasera... un bicchiere all'osteria? Con me, intendo. In forma privata."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mhfwh"]
+script = ExtResource("1_atqgb")
+situation = &"tra_corte"
+text = "{chi}, se le facesse piacere, stasera all'osteria. Non è un invito ufficiale. È personale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_u5ure"]
+script = ExtResource("1_atqgb")
+situation = &"tra_giu"
+text = "Non me ne parli, {chi}. Oggi non è giornata. Neanche per il sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_t7wak"]
+script = ExtResource("1_atqgb")
+situation = &"tra_grazie"
+text = "{chi}, volevo ringraziarla a nome del comune: {motivo}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yby2c"]
+script = ExtResource("1_atqgb")
+situation = &"tra_grazie_risposta"
+text = "Ma si figuri. È il minimo, per un cittadino."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6ffua"]
+script = ExtResource("1_atqgb")
+situation = &"tra_impegno"
+text = "La lascio, {chi}: tra poco ho {impegno}. L'agenda del sindaco non aspetta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tjytq"]
+script = ExtResource("1_atqgb")
+situation = &"tra_invito"
+text = "{chi}, stasera all'osteria? Il primo bicchiere lo offre il sindaco. A titolo personale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2nnmd"]
+script = ExtResource("1_atqgb")
+situation = &"tra_invito_no"
+text = "Stasera no. Ho una pratica da sbrigare. Un'altra volta."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fdkyk"]
+script = ExtResource("1_atqgb")
+situation = &"tra_invito_si"
+text = "Accetto con piacere. Porto la fascia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_l2137"]
+script = ExtResource("1_atqgb")
+situation = &"tra_nome_diverso"
+text = "{sentito}? Ma con me si è presentato come {nome}! L'anagrafe è nel caos."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cjwnj"]
+script = ExtResource("1_atqgb")
+situation = &"tra_nome_diverso"
+text = "{sentito}? A me risulta {nome}. Qualcuno mente, e non sono io."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hyts2"]
+script = ExtResource("1_atqgb")
+situation = &"tra_notte"
+text = "Ancora sveglio, {chi}? A quest'ora?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vr6f6"]
+script = ExtResource("1_atqgb")
+situation = &"tra_notte"
+text = "{chi}, a quest'ora dovrebbe dormire. Lo dico da sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tcsg8"]
+script = ExtResource("1_atqgb")
+situation = &"tra_pace"
+text = "{chi}, tra noi c'è stato un disguido. Propongo di archiviare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xe8ui"]
+script = ExtResource("1_atqgb")
+situation = &"tra_pace_risposta"
+text = "D'accordo. Si chiude senza verbale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_syqok"]
+script = ExtResource("1_atqgb")
+situation = &"tra_saluto"
+text = "Ah, {chi}. Bene, bene."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4gc6k"]
+script = ExtResource("1_atqgb")
+situation = &"tra_saluto"
+text = "Buongiorno, {chi}. Tutto in regola?"
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_y56qf"]
+script = ExtResource("1_atqgb")
+situation = &"tra_saluto_amico"
+text = "Ah, {chi}! Venga, si sieda. Il sindaco è lieto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_traxd"]
+script = ExtResource("1_atqgb")
+situation = &"tra_saluto_coppia"
+text = "Eccola, {chi}. La aspettavo. Puntuale come un'ordinanza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4e7x7"]
+script = ExtResource("1_atqgb")
+situation = &"tra_saluto_coppia"
+text = "{chi}! Finalmente. Il resto della giornata era una formalità."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sd50s"]
+script = ExtResource("1_atqgb")
+situation = &"tra_saluto_cotta"
+text = "Ah... buongiorno, {chi}. Bella giornata, vero? Cioè..."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_382j7"]
+script = ExtResource("1_atqgb")
+situation = &"tra_saluto_cotta"
+text = "{chi}... ehm. Che piacere vederla. Istituzionalmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jx8o5"]
+script = ExtResource("1_atqgb")
+situation = &"tra_segreto"
+text = "{chi}, quella faccenda... {voce}. Occorre più prudenza."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_phrtm"]
+script = ExtResource("1_atqgb")
+situation = &"tra_segreto"
+text = "{chi}, si dice che {voce}. Teniamo gli occhi aperti. E la bocca chiusa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oct84"]
+script = ExtResource("1_atqgb")
+situation = &"tra_segreto_zitto"
+text = "Silenzio. Non è il luogo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_064cl"]
+script = ExtResource("1_atqgb")
+situation = &"tra_segreto_zitto"
+text = "Non ora, {chi}. Ci sono orecchie dappertutto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bof6l"]
+script = ExtResource("1_atqgb")
+situation = &"tra_sera"
+text = "Già buio. Il comune non ha soldi per i lampioni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v0ix8"]
+script = ExtResource("1_atqgb")
+situation = &"tra_sera"
+text = "Già sera, {chi}. Ancora un giorno senza lettere ufficiali. Bene."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v65vv"]
+script = ExtResource("1_atqgb")
+situation = &"tra_sfuriata"
+text = "{chi}, glielo dico in faccia: {motivo}. Non mi è andata giù. Lo metto per iscritto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g7v60"]
+script = ExtResource("1_atqgb")
+situation = &"tra_sfuriata_risposta"
+text = "Ma senta questo... Si moderi, sta parlando con il sindaco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kto37"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_nebbia"
+text = "Nebbia, eh, {chi}? Il campanile è sparito. Speriamo che torni."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kqdot"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_nebbia"
+text = "Nebbia fitta, {chi}. Si cammina a tentoni. Ordinanza sospesa."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_utd00"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_nebbia"
+text = "Con questa nebbia, {chi}, potrebbe sparire il paese intero. Nessuno se ne accorgerebbe."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3o1t6"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_sereno"
+text = "Che cielo, {chi}. Si vede fino in valle."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b4oqw"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_sereno"
+text = "Che sole, {chi}! Giornata perfetta per un'inaugurazione."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bpfif"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_sereno"
+text = "Sereno, {chi}. Il cielo è in regola. Almeno lui."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ie8bn"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_velato"
+text = "Si chiude, {chi}. Tempo che cambia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_voucf"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_velato"
+text = "Si copre, {chi}. Domani piove. Il comune non ne risponde."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lnmd6"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_velato"
+text = "Grigio, oggi. Brutto segno, per le cerimonie all'aperto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_r3yam"]
+script = ExtResource("1_atqgb")
+situation = &"tra_tempo_velato"
+text = "Il cielo non promette niente di buono, {chi}. Come la provincia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_77yng"]
+script = ExtResource("1_atqgb")
+situation = &"tra_voce"
+text = "Lo sa, {chi}? Dicono che {voce}. Non è ufficiale."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lt88h"]
+script = ExtResource("1_atqgb")
+situation = &"tra_voce"
+text = "{chi}, in via riservata: {voce}."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_61w0a"]
+script = ExtResource("1_atqgb")
+situation = &"tra_voce"
+text = "Mi è giunto all'orecchio che {voce}, {chi}. Non l'ha sentito da me."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xgxt5"]
+script = ExtResource("1_atqgb")
+situation = &"tra_voce_crede"
+text = "Ah, sì? Non lo sapevo. Lo annoto."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kmur1"]
+script = ExtResource("1_atqgb")
+situation = &"tra_voce_dubbio"
+text = "Mah. Manca la documentazione. Non ci credo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xe38n"]
+script = ExtResource("1_atqgb")
+situation = &"voce"
+text = "Si mormora che {voce}. Io non confermo e non smentisco."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bl2v2"]
+script = ExtResource("1_atqgb")
+situation = &"voce"
+text = "Pare che {voce}. Non è ufficiale. Ancora."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1cpbm"]
+script = ExtResource("1_atqgb")
+situation = &"voce_a_me"
+text = "A me? {persona}? Non mi risulta. Però da oggi tengo gli occhi aperti."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_uwjim"]
+script = ExtResource("1_atqgb")
+situation = &"voce_a_me"
+text = "{persona} ce l'avrebbe con me? Mi informerò. Discretamente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aibvk"]
+script = ExtResource("1_atqgb")
+situation = &"voce_da_te"
+text = "Questa me l'ha riferita lei. Ne so quanto prima, cioè quanto lei."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w6g7r"]
+script = ExtResource("1_atqgb")
+situation = &"voce_da_te"
+text = "Questa fonte è lei stesso. Non posso confermarla con lei."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_digyo"]
+script = ExtResource("1_atqgb")
+situation = &"voce_falsa_su_di_me"
+text = "Menzogna. E lei lo sa bene. La smentisco ufficialmente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_thrws"]
+script = ExtResource("1_atqgb")
+situation = &"voce_gia_nota"
+text = "Nota. Arcinota. La sanno anche le capre."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0tajk"]
+script = ExtResource("1_atqgb")
+situation = &"voce_nuova"
+text = "Davvero? Questa mi mancava. Mi ha informato meglio di un fascicolo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qbd2h"]
+script = ExtResource("1_atqgb")
+situation = &"voce_piaccio"
+text = "A me? {persona}? Ma cosa dice... Non era all'ordine del giorno."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hed1r"]
+script = ExtResource("1_atqgb")
+situation = &"voce_piaccio"
+text = "{persona}? Davvero? Ah. Ehm. Mi riservo di valutare."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_m8eas"]
+script = ExtResource("1_atqgb")
+situation = &"voce_vera_su_di_me"
+text = "Chi... chi le ha detto questo? Lo tenga per sé, la prego."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5o2l4"]
+script = ExtResource("1_atqgb")
+situation = &"non_ci_credo"
+text = "{persona}? Mi faccia il piacere. Non c'è un timbro, non c'è una firma, non c'è niente."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2b3pa"]
+script = ExtResource("1_atqgb")
+situation = &"niente_voci"
+text = "Niente da riferire. Il paese tace, e il sindaco lo ringrazia."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_guifw"]
+script = ExtResource("1_atqgb")
+situation = &"niente_voci"
+text = "Nessuna voce. Silenzio amministrativo."
+npc_id = &"aldo"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lk16e"]
 script = ExtResource("2_6fn8k")
-lines = Array[ExtResource("1_atqgb")]([SubResource("Resource_v15ur"), SubResource("Resource_i624q"), SubResource("Resource_pfuvy"), SubResource("Resource_v14bc"), SubResource("Resource_tosmm"), SubResource("Resource_xu43m"), SubResource("Resource_yhirf"), SubResource("Resource_l3b7l"), SubResource("Resource_s3ybx"), SubResource("Resource_y3awd"), SubResource("Resource_xlw66"), SubResource("Resource_nui08"), SubResource("Resource_cyd8o"), SubResource("Resource_j1ipm"), SubResource("Resource_farqx"), SubResource("Resource_stjvy"), SubResource("Resource_igp04"), SubResource("Resource_upl6n"), SubResource("Resource_x47v5"), SubResource("Resource_14q03"), SubResource("Resource_uum00"), SubResource("Resource_chiil"), SubResource("Resource_ome47"), SubResource("Resource_2odb5"), SubResource("Resource_e05ck"), SubResource("Resource_46uut"), SubResource("Resource_kiq8u"), SubResource("Resource_bg1wf"), SubResource("Resource_t0tny"), SubResource("Resource_wsawo"), SubResource("Resource_14m37"), SubResource("Resource_xcj2x"), SubResource("Resource_xxibs"), SubResource("Resource_5vk3h"), SubResource("Resource_58e4h"), SubResource("Resource_uy8mi"), SubResource("Resource_jkghg"), SubResource("Resource_3uel5"), SubResource("Resource_wxdoa"), SubResource("Resource_bg7b5"), SubResource("Resource_r8353"), SubResource("Resource_xgb5k"), SubResource("Resource_l3qr5"), SubResource("Resource_jlrme"), SubResource("Resource_3nht3"), SubResource("Resource_xscax"), SubResource("Resource_emvbu"), SubResource("Resource_xu6vc"), SubResource("Resource_t1da5"), SubResource("Resource_adgi8"), SubResource("Resource_hokoc"), SubResource("Resource_2x138"), SubResource("Resource_j4gbd"), SubResource("Resource_78q06"), SubResource("Resource_yu4om"), SubResource("Resource_iyssb"), SubResource("Resource_8mvy2"), SubResource("Resource_p8g3p"), SubResource("Resource_of2ax"), SubResource("Resource_32r5q"), SubResource("Resource_4604r"), SubResource("Resource_8nc7y"), SubResource("Resource_v4ux3"), SubResource("Resource_b7rk2"), SubResource("Resource_iem8i"), SubResource("Resource_66gx1"), SubResource("Resource_3lkq4"), SubResource("Resource_s653x"), SubResource("Resource_hgwhp"), SubResource("Resource_lo80b"), SubResource("Resource_6wgli"), SubResource("Resource_515h1"), SubResource("Resource_5h1vc"), SubResource("Resource_7x5s6"), SubResource("Resource_w1fxo"), SubResource("Resource_pujg5"), SubResource("Resource_2wlgh"), SubResource("Resource_ca06f"), SubResource("Resource_8pln4"), SubResource("Resource_68yhq"), SubResource("Resource_tayp2"), SubResource("Resource_u1y4c"), SubResource("Resource_o337a"), SubResource("Resource_3857s"), SubResource("Resource_5155c"), SubResource("Resource_mkcxf"), SubResource("Resource_b6rj0"), SubResource("Resource_ytfin"), SubResource("Resource_xi48i"), SubResource("Resource_whg5s"), SubResource("Resource_teo72"), SubResource("Resource_qopxk"), SubResource("Resource_l4t6s"), SubResource("Resource_luemr"), SubResource("Resource_8ttxj"), SubResource("Resource_u57a2"), SubResource("Resource_8b7sv"), SubResource("Resource_i4o1j"), SubResource("Resource_iw0y7"), SubResource("Resource_j6eak"), SubResource("Resource_imdih"), SubResource("Resource_6kwhk"), SubResource("Resource_jh67n"), SubResource("Resource_107pp"), SubResource("Resource_v24ar"), SubResource("Resource_gvq5l"), SubResource("Resource_gi8da"), SubResource("Resource_dspe5"), SubResource("Resource_pqmm2"), SubResource("Resource_8d0x8"), SubResource("Resource_cweg8"), SubResource("Resource_dukxd"), SubResource("Resource_2l48m"), SubResource("Resource_qbe6l"), SubResource("Resource_ya645"), SubResource("Resource_gjwyp"), SubResource("Resource_e3gwy"), SubResource("Resource_n5yry"), SubResource("Resource_yag86"), SubResource("Resource_6j5ug"), SubResource("Resource_hqo3b"), SubResource("Resource_h1faw"), SubResource("Resource_0dvwq"), SubResource("Resource_r2afg"), SubResource("Resource_g0k14"), SubResource("Resource_n6t8v"), SubResource("Resource_dibny"), SubResource("Resource_0bmlj"), SubResource("Resource_khooc"), SubResource("Resource_oevbb"), SubResource("Resource_1pbvb"), SubResource("Resource_13x3x"), SubResource("Resource_g5da6"), SubResource("Resource_v7cfn"), SubResource("Resource_lmw2b"), SubResource("Resource_jckxm"), SubResource("Resource_24vyy"), SubResource("Resource_3pvax"), SubResource("Resource_mpv8w"), SubResource("Resource_vqylt"), SubResource("Resource_2bu4e"), SubResource("Resource_23lv7"), SubResource("Resource_otrmv"), SubResource("Resource_0wvxb"), SubResource("Resource_x31kq"), SubResource("Resource_06xlw"), SubResource("Resource_46ujr"), SubResource("Resource_ovw0h"), SubResource("Resource_wc3vw"), SubResource("Resource_v24et"), SubResource("Resource_g7mps"), SubResource("Resource_i8m85"), SubResource("Resource_mp5s8"), SubResource("Resource_gfirc"), SubResource("Resource_puhb3"), SubResource("Resource_7v8ea"), SubResource("Resource_ep01g"), SubResource("Resource_q4m8i"), SubResource("Resource_c6j4j"), SubResource("Resource_npomu"), SubResource("Resource_45rca"), SubResource("Resource_ds6pj"), SubResource("Resource_2yra1"), SubResource("Resource_b5f6g"), SubResource("Resource_alecm"), SubResource("Resource_jetvs"), SubResource("Resource_6e3uu"), SubResource("Resource_i0a0a"), SubResource("Resource_ldbx7"), SubResource("Resource_5bs2l"), SubResource("Resource_so2u3"), SubResource("Resource_f66qa"), SubResource("Resource_5w1pc"), SubResource("Resource_ahwu1"), SubResource("Resource_jvee2"), SubResource("Resource_7ucuc"), SubResource("Resource_iai0f"), SubResource("Resource_3nl0k"), SubResource("Resource_te8sw"), SubResource("Resource_duvg5"), SubResource("Resource_e453n"), SubResource("Resource_c1hkj"), SubResource("Resource_ma45j"), SubResource("Resource_l4c8j"), SubResource("Resource_punga"), SubResource("Resource_ga6yu"), SubResource("Resource_ljrbv")])
+lines = Array[ExtResource("1_atqgb")]([SubResource("Resource_v15ur"), SubResource("Resource_i624q"), SubResource("Resource_pfuvy"), SubResource("Resource_v14bc"), SubResource("Resource_tosmm"), SubResource("Resource_xu43m"), SubResource("Resource_yhirf"), SubResource("Resource_l3b7l"), SubResource("Resource_s3ybx"), SubResource("Resource_y3awd"), SubResource("Resource_xlw66"), SubResource("Resource_nui08"), SubResource("Resource_cyd8o"), SubResource("Resource_j1ipm"), SubResource("Resource_farqx"), SubResource("Resource_stjvy"), SubResource("Resource_igp04"), SubResource("Resource_upl6n"), SubResource("Resource_x47v5"), SubResource("Resource_14q03"), SubResource("Resource_uum00"), SubResource("Resource_chiil"), SubResource("Resource_ome47"), SubResource("Resource_2odb5"), SubResource("Resource_e05ck"), SubResource("Resource_46uut"), SubResource("Resource_kiq8u"), SubResource("Resource_bg1wf"), SubResource("Resource_t0tny"), SubResource("Resource_wsawo"), SubResource("Resource_14m37"), SubResource("Resource_xcj2x"), SubResource("Resource_xxibs"), SubResource("Resource_5vk3h"), SubResource("Resource_58e4h"), SubResource("Resource_uy8mi"), SubResource("Resource_jkghg"), SubResource("Resource_3uel5"), SubResource("Resource_wxdoa"), SubResource("Resource_bg7b5"), SubResource("Resource_r8353"), SubResource("Resource_xgb5k"), SubResource("Resource_l3qr5"), SubResource("Resource_jlrme"), SubResource("Resource_3nht3"), SubResource("Resource_xscax"), SubResource("Resource_emvbu"), SubResource("Resource_xu6vc"), SubResource("Resource_t1da5"), SubResource("Resource_adgi8"), SubResource("Resource_hokoc"), SubResource("Resource_2x138"), SubResource("Resource_j4gbd"), SubResource("Resource_78q06"), SubResource("Resource_yu4om"), SubResource("Resource_iyssb"), SubResource("Resource_8mvy2"), SubResource("Resource_p8g3p"), SubResource("Resource_of2ax"), SubResource("Resource_32r5q"), SubResource("Resource_4604r"), SubResource("Resource_8nc7y"), SubResource("Resource_v4ux3"), SubResource("Resource_b7rk2"), SubResource("Resource_iem8i"), SubResource("Resource_66gx1"), SubResource("Resource_3lkq4"), SubResource("Resource_s653x"), SubResource("Resource_hgwhp"), SubResource("Resource_lo80b"), SubResource("Resource_6wgli"), SubResource("Resource_515h1"), SubResource("Resource_5h1vc"), SubResource("Resource_7x5s6"), SubResource("Resource_w1fxo"), SubResource("Resource_pujg5"), SubResource("Resource_2wlgh"), SubResource("Resource_ca06f"), SubResource("Resource_8pln4"), SubResource("Resource_68yhq"), SubResource("Resource_tayp2"), SubResource("Resource_u1y4c"), SubResource("Resource_o337a"), SubResource("Resource_3857s"), SubResource("Resource_5155c"), SubResource("Resource_mkcxf"), SubResource("Resource_b6rj0"), SubResource("Resource_ytfin"), SubResource("Resource_xi48i"), SubResource("Resource_whg5s"), SubResource("Resource_teo72"), SubResource("Resource_qopxk"), SubResource("Resource_l4t6s"), SubResource("Resource_luemr"), SubResource("Resource_8ttxj"), SubResource("Resource_u57a2"), SubResource("Resource_8b7sv"), SubResource("Resource_i4o1j"), SubResource("Resource_iw0y7"), SubResource("Resource_j6eak"), SubResource("Resource_imdih"), SubResource("Resource_6kwhk"), SubResource("Resource_jh67n"), SubResource("Resource_107pp"), SubResource("Resource_v24ar"), SubResource("Resource_gvq5l"), SubResource("Resource_gi8da"), SubResource("Resource_dspe5"), SubResource("Resource_pqmm2"), SubResource("Resource_8d0x8"), SubResource("Resource_cweg8"), SubResource("Resource_dukxd"), SubResource("Resource_2l48m"), SubResource("Resource_qbe6l"), SubResource("Resource_ya645"), SubResource("Resource_gjwyp"), SubResource("Resource_e3gwy"), SubResource("Resource_n5yry"), SubResource("Resource_yag86"), SubResource("Resource_6j5ug"), SubResource("Resource_hqo3b"), SubResource("Resource_h1faw"), SubResource("Resource_0dvwq"), SubResource("Resource_r2afg"), SubResource("Resource_g0k14"), SubResource("Resource_n6t8v"), SubResource("Resource_dibny"), SubResource("Resource_0bmlj"), SubResource("Resource_khooc"), SubResource("Resource_oevbb"), SubResource("Resource_1pbvb"), SubResource("Resource_13x3x"), SubResource("Resource_g5da6"), SubResource("Resource_v7cfn"), SubResource("Resource_lmw2b"), SubResource("Resource_jckxm"), SubResource("Resource_24vyy"), SubResource("Resource_3pvax"), SubResource("Resource_mpv8w"), SubResource("Resource_vqylt"), SubResource("Resource_2bu4e"), SubResource("Resource_23lv7"), SubResource("Resource_otrmv"), SubResource("Resource_0wvxb"), SubResource("Resource_x31kq"), SubResource("Resource_06xlw"), SubResource("Resource_46ujr"), SubResource("Resource_ovw0h"), SubResource("Resource_wc3vw"), SubResource("Resource_v24et"), SubResource("Resource_g7mps"), SubResource("Resource_i8m85"), SubResource("Resource_mp5s8"), SubResource("Resource_gfirc"), SubResource("Resource_puhb3"), SubResource("Resource_7v8ea"), SubResource("Resource_ep01g"), SubResource("Resource_q4m8i"), SubResource("Resource_c6j4j"), SubResource("Resource_npomu"), SubResource("Resource_45rca"), SubResource("Resource_ds6pj"), SubResource("Resource_2yra1"), SubResource("Resource_b5f6g"), SubResource("Resource_alecm"), SubResource("Resource_jetvs"), SubResource("Resource_6e3uu"), SubResource("Resource_i0a0a"), SubResource("Resource_ldbx7"), SubResource("Resource_5bs2l"), SubResource("Resource_so2u3"), SubResource("Resource_f66qa"), SubResource("Resource_5w1pc"), SubResource("Resource_ahwu1"), SubResource("Resource_jvee2"), SubResource("Resource_7ucuc"), SubResource("Resource_iai0f"), SubResource("Resource_3nl0k"), SubResource("Resource_te8sw"), SubResource("Resource_duvg5"), SubResource("Resource_e453n"), SubResource("Resource_c1hkj"), SubResource("Resource_ma45j"), SubResource("Resource_l4c8j"), SubResource("Resource_punga"), SubResource("Resource_ga6yu"), SubResource("Resource_ljrbv"), SubResource("Resource_hj2ry"), SubResource("Resource_8fc2n"), SubResource("Resource_iin5i"), SubResource("Resource_pmywm"), SubResource("Resource_1fcom"), SubResource("Resource_wp2dt"), SubResource("Resource_26okg"), SubResource("Resource_bh24n"), SubResource("Resource_87wba"), SubResource("Resource_34be2"), SubResource("Resource_yek0x"), SubResource("Resource_d7ct6"), SubResource("Resource_qr05o"), SubResource("Resource_74r68"), SubResource("Resource_2ec5m"), SubResource("Resource_3xyhm"), SubResource("Resource_p3ekv"), SubResource("Resource_5b0se"), SubResource("Resource_gq63v"), SubResource("Resource_hxg2r"), SubResource("Resource_706ej"), SubResource("Resource_s374e"), SubResource("Resource_yri5x"), SubResource("Resource_40f4g"), SubResource("Resource_3d6jm"), SubResource("Resource_qldy2"), SubResource("Resource_qmf70"), SubResource("Resource_0kbds"), SubResource("Resource_vjiag"), SubResource("Resource_1ujhc"), SubResource("Resource_5y3wb"), SubResource("Resource_qhvli"), SubResource("Resource_1cl1k"), SubResource("Resource_ov6yd"), SubResource("Resource_1wsm8"), SubResource("Resource_5x0ql"), SubResource("Resource_fr6kb"), SubResource("Resource_hcshk"), SubResource("Resource_nmcri"), SubResource("Resource_c0x0n"), SubResource("Resource_o4fnb"), SubResource("Resource_0f7ov"), SubResource("Resource_lfs8e"), SubResource("Resource_434m3"), SubResource("Resource_u4vta"), SubResource("Resource_loky0"), SubResource("Resource_mymgq"), SubResource("Resource_aa7pp"), SubResource("Resource_sdne4"), SubResource("Resource_5lcjm"), SubResource("Resource_ig8p2"), SubResource("Resource_nqu1t"), SubResource("Resource_ygj5g"), SubResource("Resource_7mo60"), SubResource("Resource_6au41"), SubResource("Resource_aon2k"), SubResource("Resource_alc5h"), SubResource("Resource_j3gg3"), SubResource("Resource_lbf8e"), SubResource("Resource_oitwg"), SubResource("Resource_lo5dh"), SubResource("Resource_u8ptd"), SubResource("Resource_i2lry"), SubResource("Resource_7ce8i"), SubResource("Resource_xm4d7"), SubResource("Resource_y3at1"), SubResource("Resource_805nt"), SubResource("Resource_w5olu"), SubResource("Resource_0ahvk"), SubResource("Resource_gqr6q"), SubResource("Resource_fng1w"), SubResource("Resource_4va2i"), SubResource("Resource_j8o0x"), SubResource("Resource_7r8ol"), SubResource("Resource_ywchm"), SubResource("Resource_cddxh"), SubResource("Resource_smrn0"), SubResource("Resource_dtk0b"), SubResource("Resource_sie1n"), SubResource("Resource_6lai5"), SubResource("Resource_vmpyx"), SubResource("Resource_kdhsk"), SubResource("Resource_xurxc"), SubResource("Resource_fope3"), SubResource("Resource_22407"), SubResource("Resource_lqkye"), SubResource("Resource_j6ews"), SubResource("Resource_6txjp"), SubResource("Resource_j2gon"), SubResource("Resource_tgq4j"), SubResource("Resource_m3sfu"), SubResource("Resource_qhwl6"), SubResource("Resource_bfcmb"), SubResource("Resource_00cor"), SubResource("Resource_jkqlr"), SubResource("Resource_xs80w"), SubResource("Resource_vffgq"), SubResource("Resource_1utks"), SubResource("Resource_115r4"), SubResource("Resource_5u663"), SubResource("Resource_0vf04"), SubResource("Resource_v2eja"), SubResource("Resource_omt3m"), SubResource("Resource_u2ihn"), SubResource("Resource_4wqma"), SubResource("Resource_egn8d"), SubResource("Resource_mfpiy"), SubResource("Resource_jf2ri"), SubResource("Resource_gnmoc"), SubResource("Resource_4ql4w"), SubResource("Resource_5p3xk"), SubResource("Resource_frpyc"), SubResource("Resource_b86cd"), SubResource("Resource_b27w5"), SubResource("Resource_k3xq3"), SubResource("Resource_ds84d"), SubResource("Resource_v40q8"), SubResource("Resource_8f6l2"), SubResource("Resource_2p6pa"), SubResource("Resource_7k34h"), SubResource("Resource_lp4j4"), SubResource("Resource_yjy8b"), SubResource("Resource_bfs41"), SubResource("Resource_epmpb"), SubResource("Resource_3ivs0"), SubResource("Resource_22ksg"), SubResource("Resource_iwqe8"), SubResource("Resource_v70n7"), SubResource("Resource_h77y3"), SubResource("Resource_8de85"), SubResource("Resource_i7wq0"), SubResource("Resource_uheww"), SubResource("Resource_j4c5y"), SubResource("Resource_1l8xs"), SubResource("Resource_0p0be"), SubResource("Resource_fomsh"), SubResource("Resource_ihbvh"), SubResource("Resource_syw5l"), SubResource("Resource_ske45"), SubResource("Resource_rv0u4"), SubResource("Resource_xor5g"), SubResource("Resource_7fjdp"), SubResource("Resource_26f4k"), SubResource("Resource_00wao"), SubResource("Resource_xr84n"), SubResource("Resource_bw4qg"), SubResource("Resource_22846"), SubResource("Resource_mw2qi"), SubResource("Resource_acxe8"), SubResource("Resource_4n34k"), SubResource("Resource_5ouvu"), SubResource("Resource_3jt4w"), SubResource("Resource_5ratg"), SubResource("Resource_77ick"), SubResource("Resource_bejg5"), SubResource("Resource_p8pib"), SubResource("Resource_02u7y"), SubResource("Resource_ib3mv"), SubResource("Resource_rj2hs"), SubResource("Resource_6hrtp"), SubResource("Resource_no13s"), SubResource("Resource_stv11"), SubResource("Resource_x8nd8"), SubResource("Resource_hq5sr"), SubResource("Resource_nf8ax"), SubResource("Resource_0qwto"), SubResource("Resource_vps1u"), SubResource("Resource_fiu5h"), SubResource("Resource_vhnqq"), SubResource("Resource_yhc4e"), SubResource("Resource_v4xox"), SubResource("Resource_miqcw"), SubResource("Resource_72gbr"), SubResource("Resource_7t0nh"), SubResource("Resource_s25ng"), SubResource("Resource_txm6u"), SubResource("Resource_vd5u4"), SubResource("Resource_eh7rh"), SubResource("Resource_h1hk5"), SubResource("Resource_oe0kl"), SubResource("Resource_8wgoj"), SubResource("Resource_v5ini"), SubResource("Resource_r76nc"), SubResource("Resource_7l17o"), SubResource("Resource_i86uh"), SubResource("Resource_v2qdj"), SubResource("Resource_otc6x"), SubResource("Resource_ylhdu"), SubResource("Resource_mv6x0"), SubResource("Resource_ef82g"), SubResource("Resource_bobaw"), SubResource("Resource_vhlkd"), SubResource("Resource_tjqpu"), SubResource("Resource_padq5"), SubResource("Resource_jbk8w"), SubResource("Resource_ail5v"), SubResource("Resource_cmb8y"), SubResource("Resource_kuwbq"), SubResource("Resource_h71ox"), SubResource("Resource_cbvbi"), SubResource("Resource_n2815"), SubResource("Resource_8o2kj"), SubResource("Resource_7cwmq"), SubResource("Resource_yxd3k"), SubResource("Resource_mu3bt"), SubResource("Resource_pldyu"), SubResource("Resource_84qda"), SubResource("Resource_ash4p"), SubResource("Resource_0q5np"), SubResource("Resource_wqu4p"), SubResource("Resource_qpbta"), SubResource("Resource_otf7r"), SubResource("Resource_5d6xm"), SubResource("Resource_jjld1"), SubResource("Resource_ihnjo"), SubResource("Resource_kvb6e"), SubResource("Resource_04a68"), SubResource("Resource_3da23"), SubResource("Resource_lptcf"), SubResource("Resource_ntexi"), SubResource("Resource_14n6g"), SubResource("Resource_futgw"), SubResource("Resource_v5c7t"), SubResource("Resource_c4giv"), SubResource("Resource_hw0fs"), SubResource("Resource_ydnjr"), SubResource("Resource_mmn0e"), SubResource("Resource_eig4t"), SubResource("Resource_d5cvo"), SubResource("Resource_550rf"), SubResource("Resource_u8gyu"), SubResource("Resource_b7v2f"), SubResource("Resource_8lruq"), SubResource("Resource_hnml4"), SubResource("Resource_ne7iq"), SubResource("Resource_e2lt6"), SubResource("Resource_0iaox"), SubResource("Resource_qijje"), SubResource("Resource_hms21"), SubResource("Resource_6pbpe"), SubResource("Resource_k1p7k"), SubResource("Resource_i27ru"), SubResource("Resource_3l0ds"), SubResource("Resource_f88p5"), SubResource("Resource_aa4yc"), SubResource("Resource_5p7rp"), SubResource("Resource_mew5m"), SubResource("Resource_wbcwd"), SubResource("Resource_mswpi"), SubResource("Resource_rf3tr"), SubResource("Resource_013tq"), SubResource("Resource_ttjio"), SubResource("Resource_8sb35"), SubResource("Resource_o7jv7"), SubResource("Resource_53p7h"), SubResource("Resource_eh346"), SubResource("Resource_43alr"), SubResource("Resource_n1hby"), SubResource("Resource_sy80n"), SubResource("Resource_xwada"), SubResource("Resource_adqfv"), SubResource("Resource_cmkt3"), SubResource("Resource_serdk"), SubResource("Resource_dr7bh"), SubResource("Resource_rbhe1"), SubResource("Resource_uqm5b"), SubResource("Resource_bdw2c"), SubResource("Resource_287gn"), SubResource("Resource_8ktt7"), SubResource("Resource_b4rr5"), SubResource("Resource_hbnw6"), SubResource("Resource_nn5ay"), SubResource("Resource_e8ssh"), SubResource("Resource_sgnvm"), SubResource("Resource_68nss"), SubResource("Resource_0lgwn"), SubResource("Resource_8jh0a"), SubResource("Resource_t886l"), SubResource("Resource_ct6d8"), SubResource("Resource_glpmb"), SubResource("Resource_bs5mm"), SubResource("Resource_m55xv"), SubResource("Resource_k24up"), SubResource("Resource_dqnn4"), SubResource("Resource_t5srx"), SubResource("Resource_bgy8k"), SubResource("Resource_ifty4"), SubResource("Resource_ksbvc"), SubResource("Resource_3f2rm"), SubResource("Resource_4g7rq"), SubResource("Resource_mlduc"), SubResource("Resource_1q6pr"), SubResource("Resource_xj6aw"), SubResource("Resource_yqhnv"), SubResource("Resource_iv15i"), SubResource("Resource_kp2i0"), SubResource("Resource_vjmis"), SubResource("Resource_h1sg7"), SubResource("Resource_ocbeq"), SubResource("Resource_4wpi8"), SubResource("Resource_wib40"), SubResource("Resource_ljgql"), SubResource("Resource_jqj71"), SubResource("Resource_rebi1"), SubResource("Resource_l0uov"), SubResource("Resource_wajvb"), SubResource("Resource_bmcwq"), SubResource("Resource_1yax1"), SubResource("Resource_rguek"), SubResource("Resource_qpvm6"), SubResource("Resource_5kg5x"), SubResource("Resource_jdxgq"), SubResource("Resource_qqni4"), SubResource("Resource_k2lad"), SubResource("Resource_lbym1"), SubResource("Resource_h68x8"), SubResource("Resource_snnvw"), SubResource("Resource_h5eik"), SubResource("Resource_i4uhv"), SubResource("Resource_ntnhg"), SubResource("Resource_o0bqp"), SubResource("Resource_64chn"), SubResource("Resource_5ynao"), SubResource("Resource_m46pj"), SubResource("Resource_iwcti"), SubResource("Resource_56gy8"), SubResource("Resource_bujg3"), SubResource("Resource_ouy1o"), SubResource("Resource_john0"), SubResource("Resource_5883g"), SubResource("Resource_6p3a7"), SubResource("Resource_kje2m"), SubResource("Resource_do2xc"), SubResource("Resource_fos47"), SubResource("Resource_6dwrr"), SubResource("Resource_1p741"), SubResource("Resource_m1ysk"), SubResource("Resource_k3xoq"), SubResource("Resource_rej6i"), SubResource("Resource_b1ik6"), SubResource("Resource_xf5nc"), SubResource("Resource_qcpwu"), SubResource("Resource_oyn61"), SubResource("Resource_b0df1"), SubResource("Resource_typ0v"), SubResource("Resource_sgofn"), SubResource("Resource_vx7vk"), SubResource("Resource_cf1v5"), SubResource("Resource_n6jhc"), SubResource("Resource_llsg2"), SubResource("Resource_dt3kp"), SubResource("Resource_4ufng"), SubResource("Resource_wxplf"), SubResource("Resource_sooh8"), SubResource("Resource_sg3b7"), SubResource("Resource_70nps"), SubResource("Resource_req0v"), SubResource("Resource_kegoj"), SubResource("Resource_rj4pw"), SubResource("Resource_mr12i"), SubResource("Resource_iecnk"), SubResource("Resource_302qf"), SubResource("Resource_qoevd"), SubResource("Resource_km16d"), SubResource("Resource_f1xva"), SubResource("Resource_kqi2h"), SubResource("Resource_u1cm5"), SubResource("Resource_7qdd1"), SubResource("Resource_3vtoq"), SubResource("Resource_tw5bh"), SubResource("Resource_00emn"), SubResource("Resource_u185h"), SubResource("Resource_tat71"), SubResource("Resource_ot2un"), SubResource("Resource_fqd5c"), SubResource("Resource_xgjwr"), SubResource("Resource_n7qti"), SubResource("Resource_6vof1"), SubResource("Resource_fnelr"), SubResource("Resource_hq2nh"), SubResource("Resource_xso8o"), SubResource("Resource_6b4u8"), SubResource("Resource_k7qly"), SubResource("Resource_ex37j"), SubResource("Resource_wrq6h"), SubResource("Resource_niw21"), SubResource("Resource_r0y8j"), SubResource("Resource_1tdg0"), SubResource("Resource_qwtnc"), SubResource("Resource_yq6fj"), SubResource("Resource_so1ui"), SubResource("Resource_11ir8"), SubResource("Resource_8ul04"), SubResource("Resource_er8fl"), SubResource("Resource_hogmu"), SubResource("Resource_17oqs"), SubResource("Resource_xxd3y"), SubResource("Resource_f0yku"), SubResource("Resource_31x8y"), SubResource("Resource_2rui5"), SubResource("Resource_p180h"), SubResource("Resource_18r2o"), SubResource("Resource_xxcav"), SubResource("Resource_kk8hv"), SubResource("Resource_jajrj"), SubResource("Resource_uh3vw"), SubResource("Resource_rs8q8"), SubResource("Resource_okg1b"), SubResource("Resource_tpujb"), SubResource("Resource_1e26j"), SubResource("Resource_wellm"), SubResource("Resource_k7x13"), SubResource("Resource_qgsm3"), SubResource("Resource_55bw7"), SubResource("Resource_dqs84"), SubResource("Resource_sol46"), SubResource("Resource_q0rb0"), SubResource("Resource_edgmc"), SubResource("Resource_k1t7x"), SubResource("Resource_ru1ok"), SubResource("Resource_76ktk"), SubResource("Resource_fl0x5"), SubResource("Resource_xk40g"), SubResource("Resource_3f501"), SubResource("Resource_l5s2w"), SubResource("Resource_ktbil"), SubResource("Resource_017oq"), SubResource("Resource_8exor"), SubResource("Resource_3rykd"), SubResource("Resource_iimo0"), SubResource("Resource_5sggx"), SubResource("Resource_let08"), SubResource("Resource_h0cut"), SubResource("Resource_fuosg"), SubResource("Resource_7h725"), SubResource("Resource_10ylu"), SubResource("Resource_jl0hk"), SubResource("Resource_ht5v5"), SubResource("Resource_km8c2"), SubResource("Resource_wybxr"), SubResource("Resource_vh7ei"), SubResource("Resource_48ank"), SubResource("Resource_b1lai"), SubResource("Resource_ge4uc"), SubResource("Resource_s8a3y"), SubResource("Resource_7uul5"), SubResource("Resource_py8uc"), SubResource("Resource_denou"), SubResource("Resource_bapwo"), SubResource("Resource_ga4qi"), SubResource("Resource_g0xof"), SubResource("Resource_i75yu"), SubResource("Resource_0itbr"), SubResource("Resource_f6wrl"), SubResource("Resource_tpa2g"), SubResource("Resource_pgpfm"), SubResource("Resource_vnnls"), SubResource("Resource_i6xud"), SubResource("Resource_1cslw"), SubResource("Resource_ukr8f"), SubResource("Resource_ocewa"), SubResource("Resource_evme2"), SubResource("Resource_py2s3"), SubResource("Resource_tuugu"), SubResource("Resource_cdmva"), SubResource("Resource_633us"), SubResource("Resource_quqom"), SubResource("Resource_4m4sh"), SubResource("Resource_jjqv3"), SubResource("Resource_bpbb7"), SubResource("Resource_4n76n"), SubResource("Resource_0bwnb"), SubResource("Resource_4shwo"), SubResource("Resource_p036q"), SubResource("Resource_yln56"), SubResource("Resource_gyw2f"), SubResource("Resource_o31po"), SubResource("Resource_adis0"), SubResource("Resource_lyxiy"), SubResource("Resource_cdg42"), SubResource("Resource_1n1gq"), SubResource("Resource_uxinw"), SubResource("Resource_6h74v"), SubResource("Resource_l8krb"), SubResource("Resource_erotv"), SubResource("Resource_rflbm"), SubResource("Resource_0kklu"), SubResource("Resource_j0opl"), SubResource("Resource_r0fwj"), SubResource("Resource_acr3f"), SubResource("Resource_47ocy"), SubResource("Resource_10r1v"), SubResource("Resource_d8tar"), SubResource("Resource_8fpfp"), SubResource("Resource_aqmyw"), SubResource("Resource_5vae3"), SubResource("Resource_wk2oc"), SubResource("Resource_xe054"), SubResource("Resource_6j24g"), SubResource("Resource_l5vbf"), SubResource("Resource_0i8px"), SubResource("Resource_gfwkk"), SubResource("Resource_o6byc"), SubResource("Resource_lxp1o"), SubResource("Resource_fhjhn"), SubResource("Resource_3dqsp"), SubResource("Resource_638qe"), SubResource("Resource_mabeb"), SubResource("Resource_jiwyn"), SubResource("Resource_pqch6"), SubResource("Resource_cr5hn"), SubResource("Resource_xk4ds"), SubResource("Resource_u1mah"), SubResource("Resource_pvv84"), SubResource("Resource_3p2mm"), SubResource("Resource_udkh5"), SubResource("Resource_0a07e"), SubResource("Resource_xruhy"), SubResource("Resource_8agtj"), SubResource("Resource_ygbnu"), SubResource("Resource_uh82r"), SubResource("Resource_ktje1"), SubResource("Resource_4yd50"), SubResource("Resource_ycp6m"), SubResource("Resource_2aoi1"), SubResource("Resource_usp40"), SubResource("Resource_7xphv"), SubResource("Resource_62wyo"), SubResource("Resource_n84yc"), SubResource("Resource_n2ebw"), SubResource("Resource_056v5"), SubResource("Resource_iq4l6"), SubResource("Resource_w6ma5"), SubResource("Resource_1stvi"), SubResource("Resource_afll6"), SubResource("Resource_3jo7d"), SubResource("Resource_3gi77"), SubResource("Resource_nioo6"), SubResource("Resource_871vl"), SubResource("Resource_hu11h"), SubResource("Resource_b8ed5"), SubResource("Resource_3yaix"), SubResource("Resource_ncc6j"), SubResource("Resource_bn3bm"), SubResource("Resource_s55cd"), SubResource("Resource_fqfkw"), SubResource("Resource_rhb4m"), SubResource("Resource_usbk4"), SubResource("Resource_2s7bm"), SubResource("Resource_ex5pl"), SubResource("Resource_7xfix"), SubResource("Resource_t51v2"), SubResource("Resource_ka0wr"), SubResource("Resource_2jkcu"), SubResource("Resource_1s275"), SubResource("Resource_3pel2"), SubResource("Resource_mxaln"), SubResource("Resource_74xbp"), SubResource("Resource_ny6dj"), SubResource("Resource_8ivtk"), SubResource("Resource_8jn5f"), SubResource("Resource_77ew0"), SubResource("Resource_4l6p8"), SubResource("Resource_x2vot"), SubResource("Resource_5ti4j"), SubResource("Resource_xq0e4"), SubResource("Resource_bnam2"), SubResource("Resource_dhidi"), SubResource("Resource_it7b3"), SubResource("Resource_wbk2a"), SubResource("Resource_hrmks"), SubResource("Resource_g4kvq"), SubResource("Resource_5flxn"), SubResource("Resource_ilcac"), SubResource("Resource_gsrnf"), SubResource("Resource_sx504"), SubResource("Resource_rprot"), SubResource("Resource_flsph"), SubResource("Resource_7t33o"), SubResource("Resource_vvoed"), SubResource("Resource_7iykj"), SubResource("Resource_rd1r0"), SubResource("Resource_4wrut"), SubResource("Resource_ld7yo"), SubResource("Resource_5dqqp"), SubResource("Resource_isng0"), SubResource("Resource_j8cun"), SubResource("Resource_puv3u"), SubResource("Resource_fxght"), SubResource("Resource_8jgcr"), SubResource("Resource_vi65w"), SubResource("Resource_4b3ix"), SubResource("Resource_ib73u"), SubResource("Resource_58dox"), SubResource("Resource_pp07x"), SubResource("Resource_a7yfw"), SubResource("Resource_mhfwh"), SubResource("Resource_u5ure"), SubResource("Resource_t7wak"), SubResource("Resource_yby2c"), SubResource("Resource_6ffua"), SubResource("Resource_tjytq"), SubResource("Resource_2nnmd"), SubResource("Resource_fdkyk"), SubResource("Resource_l2137"), SubResource("Resource_cjwnj"), SubResource("Resource_hyts2"), SubResource("Resource_vr6f6"), SubResource("Resource_tcsg8"), SubResource("Resource_xe8ui"), SubResource("Resource_syqok"), SubResource("Resource_4gc6k"), SubResource("Resource_y56qf"), SubResource("Resource_traxd"), SubResource("Resource_4e7x7"), SubResource("Resource_sd50s"), SubResource("Resource_382j7"), SubResource("Resource_jx8o5"), SubResource("Resource_phrtm"), SubResource("Resource_oct84"), SubResource("Resource_064cl"), SubResource("Resource_bof6l"), SubResource("Resource_v0ix8"), SubResource("Resource_v65vv"), SubResource("Resource_g7v60"), SubResource("Resource_kto37"), SubResource("Resource_kqdot"), SubResource("Resource_utd00"), SubResource("Resource_3o1t6"), SubResource("Resource_b4oqw"), SubResource("Resource_bpfif"), SubResource("Resource_ie8bn"), SubResource("Resource_voucf"), SubResource("Resource_lnmd6"), SubResource("Resource_r3yam"), SubResource("Resource_77yng"), SubResource("Resource_lt88h"), SubResource("Resource_61w0a"), SubResource("Resource_xgxt5"), SubResource("Resource_kmur1"), SubResource("Resource_xe38n"), SubResource("Resource_bl2v2"), SubResource("Resource_1cpbm"), SubResource("Resource_uwjim"), SubResource("Resource_aibvk"), SubResource("Resource_w6g7r"), SubResource("Resource_digyo"), SubResource("Resource_thrws"), SubResource("Resource_0tajk"), SubResource("Resource_qbd2h"), SubResource("Resource_hed1r"), SubResource("Resource_m8eas"), SubResource("Resource_5o2l4"), SubResource("Resource_2b3pa"), SubResource("Resource_guifw")])
 
 [resource]
 script = ExtResource("3_oe602")
@@ -1350,4 +5996,4 @@ closer_chance = 0.3
 fillers = Array[String](["a norma di regolamento", "salvo diversa disposizione"])
 filler_chance = 0.15
 notes = "Sindaco. Burocratese, numera le cose, la fascia tricolore sempre in tasca. Dà del Lei a tutti. Sulle carte della provincia cambia discorso."
-book = SubResource("Resource_hj2ry")
+book = SubResource("Resource_lk16e")
