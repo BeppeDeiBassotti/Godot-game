@@ -137,3 +137,10 @@ func test_after_a_night_skip_everybody_is_in_bed() -> void:
 		if mind.is_asleep() and mind.current_target == StringName("letto_%s" % SHARED_BED.get(id, id)):
 			in_bed += 1
 	assert_true(in_bed >= IDS.size() - 1, "alle 3 di notte dormono nel loro letto: %d su %d" % [in_bed, IDS.size()])
+
+
+func test_new_game_start_hour_wraps_between_clock_start_and_evening() -> void:
+	assert_almost(TimeSkip.NEW_GAME_HOUR, 9.0)
+	assert_almost(TimeSkip.shift_start_hour(9.0, 1.0), 10.0)
+	assert_almost(TimeSkip.shift_start_hour(TimeSkip.NEW_GAME_LATEST, 1.0), TimeSkip.CLOCK_START_HOUR)
+	assert_almost(TimeSkip.shift_start_hour(TimeSkip.CLOCK_START_HOUR, -1.0), TimeSkip.NEW_GAME_LATEST)

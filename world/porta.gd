@@ -308,46 +308,16 @@ func _close_forgotten(delta: float) -> void:
 
 
 func _anyone_moving() -> bool:
+	# conta chi è in giro lì vicino, anche fermo un attimo (aspetta qualcuno, si scansa):
+	# non conta solo chi è seduto o dorme, che la porta non la attraversa
 	for npc in _npcs_near:
-		if is_instance_valid(npc) and npc is CharacterBody3D:
-			var v := (npc as CharacterBody3D).velocity
-			var wish: Variant = npc.get(&"move_input")
-			if Vector2(v.x, v.z).length() > 0.3 or (wish is Vector3 and (wish as Vector3).length() > 0.1):
-				return true
+		if not is_instance_valid(npc) or npc.get(&"seated") == true:
+			continue
+		var mind: Variant = npc.get(&"mind")
+		if mind is NpcMind and (mind as NpcMind).is_asleep():
+			continue
+		return true
 	return false
-
-func _update_npcs(delta: float) -> void:
-	_close_forgotten(delta)
-	if _npcs_near.is_empty() or not _anyone_moving():
-		# nessuno che passa (chi sta fermo lì vicino, seduto o a dormire, non la tiene aperta)
-		if _opened_by_npc:
-			_close_timer -= delta
-			if _close_timer <= 0.0:
-				close()
-		return
-	_close_timer = auto_close_delay
-	if _open:
-		return
-	var center := _center_position()
-	for npc in _npcs_near:
-		if npc in _npcs_refused or not is_instance_valid(npc):
-			continue
-		# solo chi cammina verso la porta: chi passa davanti alla casa la lascia chiusa
-		var to_door := center - npc.global_position
-		to_door.y = 0.0
-		var vel := (npc as CharacterBody3D).velocity if npc is CharacterBody3D else Vector3.ZERO
-		vel.y = 0.0
-		var wish: Variant = npc.get(&"move_input")
-		if vel.length() < 0.3 and wish is Vector3:
-			vel = (wish as Vector3) * 1.0  # schiacciato contro l'anta chiusa: conta dove vuole andare
-			vel.y = 0.0
-		if vel.length() < 0.3 or vel.normalized().dot(to_door.normalized()) < 0.5:
-			continue
-		if try_open(npc):
-			_opened_by_npc = true
-			_note_state()
-			return
-		_npcs_refused.append(npc)
 
 
 func _npc_can_unlock(by: Node) -> bool:
