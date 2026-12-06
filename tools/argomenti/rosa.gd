@@ -1,7 +1,7 @@
 extends RefCounted
 ## Gli argomenti di Rosa. Un fiume di parole: "tesoro", "Madonna santa", "detto tra noi",
 ## ripete le cose due volte, sogna il mare. Dà del tu. Rosa racconta: è da lei che passano
-## le voci (le cartoline da Lugano al sindaco, l'Ines che crede all'amante, la Provincia
+## le voci (i pacchi di vetreria per il sindaco, l'Ines che crede all'amante, la Provincia
 ## che non scrive, l'appuntato punito, le lettere della banca alla Pina). Segreti suoi: la
 ## posta aperta col vapore, la malattia, gli agnolotti in scatola. Tiene nel cassetto la
 ## lettera della maestra.
@@ -92,8 +92,8 @@ static func topics() -> Array[DialogueTopic]:
 		T.topic(&"r_sindaco", "Al sindaco arriva tanta posta?", {
 			"about": &"aldo", "secret_id": &"miniera",
 			"answer_surface": "Carte, carte. Il Comune è fatto di carta.",
-			"answer_half": "Lettere ufficiali dalla Provincia, niente. Cartoline da Lugano, invece, una al mese. Da Lugano! Uno che va 'in Provincia' e riceve cartoline dalla Svizzera. Io dico solo questo. Solo questo.",
-			"min_rapport_half": 20.0, "teaches_half": [&"aldo_cartoline_lugano"],
+			"answer_half": "Lettere ufficiali dalla Provincia, niente. Pacchi, invece. Vetreria da laboratorio, 'per la scuola'. Per due bambini! Uno che va 'in Provincia' e si fa mandare le provette. Io dico solo questo. Solo questo.",
+			"min_rapport_half": 20.0, "teaches_half": [&"aldo_pacchi_vetreria"],
 		}),
 		T.topic(&"r_provincia", "E dalla Provincia, proprio niente?", {
 			"parent": &"r_sindaco", "about": &"aldo", "secret_id": &"comune_cancellato",

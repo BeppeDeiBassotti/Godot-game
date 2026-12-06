@@ -1,7 +1,7 @@
 extends RefCounted
 ## Gli argomenti del sindaco, Cav. Aldo Ferraris. Burocratese ("in qualità di", "si
 ## procederà"), numera le cose, tira fuori la fascia; dà sempre del Lei. Segreti: porta i
-## cristalli a Lugano (la miniera), il Comune cancellato dalle carte della Provincia, il
+## pacchi della miniera in città, al Biondo, e fa arrivare la vetreria "per la scuola", il Comune cancellato dalle carte della Provincia, il
 ## titolo di Cavaliere comprato per posta. Bill è suo figlio, e fa finta di non conoscerlo.
 
 const T := preload("res://tools/argomenti/_base.gd")
@@ -52,20 +52,20 @@ static func topics() -> Array[DialogueTopic]:
 			"secret_id": &"miniera", "sensitivity": 8.0,
 			"answer_surface": "In Provincia. Riunione. Primo: pratiche. Secondo: firme. Terzo: rientro.",
 			"teaches_surface": [&"aldo_dice_provincia"],
-			"answer_half": "In Provincia, e qualche volta più su. Un sindaco deve curare i rapporti con il territorio. Tutto il territorio. Anche quello oltre confine. Ma questo non è a verbale.",
-			"min_rapport_half": 45.0, "teaches_half": [&"aldo_oltre_confine"],
+			"answer_half": "In Provincia, e poi in città. Un sindaco deve curare i rapporti con il territorio. Anche con certi... fornitori. Ma questo non è a verbale.",
+			"min_rapport_half": 45.0, "teaches_half": [&"aldo_in_citta"],
 		}),
-		T.topic(&"a_lugano", "Dice che va in Provincia. Ma le arrivano cartoline da Lugano.", {
-			"requires": [&"aldo_dice_provincia", &"aldo_cartoline_lugano"], "secret_id": &"miniera", "sensitivity": 20.0,
-			"answer_surface": "Cartoline? Gemellaggio! Pianvecchio è gemellato con un comune svizzero. C'è una delibera. La cerco. La cerco e gliela faccio vedere.",
+		T.topic(&"a_vetreria", "Dice che va in Provincia. Ma le arrivano pacchi di vetreria da laboratorio.", {
+			"requires": [&"aldo_dice_provincia", &"aldo_pacchi_vetreria"], "secret_id": &"miniera", "sensitivity": 20.0,
+			"answer_surface": "Vetreria? Materiale didattico! Per il laboratorio di scienze della scuola. C'è una delibera. La cerco. La cerco e gliela faccio vedere.",
 			"min_rapport_surface": -100.0, "affection_delta": -3.0,
 		}),
-		T.topic(&"a_ricevuta", "Tra le <<sue|tue>> carte c'è una ricevuta di una ditta di Lugano.", {
+		T.topic(&"a_quaderno", "Tra le <<sue|tue>> carte c'è un quaderno: date, grammi, cifre.", {
 			"clues": [&"quaderno_delle_consegne", &"registro_trasferte", &"chiave_cancello_miniera"],
 			"secret_id": &"miniera", "sensitivity": 25.0,
-			"answer_surface": "Lei ha frugato negli atti del Comune? Primo: è un reato. Secondo: è un acquisto di materiale didattico. Minerali. Da collezione. Per la scuola.",
+			"answer_surface": "Lei ha frugato negli atti del Comune? Primo: è un reato. Secondo: è la contabilità del gasolio della scuola. In grammi. È un sistema mio.",
 			"min_rapport_surface": -100.0, "affection_delta": -5.0,
-			"answer_half": "Senta. Le cose che tengono in piedi questo paese non stanno scritte da nessuna parte. La scuola, il riscaldamento, lo stipendio della maestra. Vuole che chiuda tutto? No? Allora quella ricevuta non l'ha vista.",
+			"answer_half": "Senta. Le cose che tengono in piedi questo paese non stanno scritte da nessuna parte. La scuola, il riscaldamento, lo stipendio della maestra. Vuole che chiuda tutto? No? Allora quel quaderno non l'ha visto.",
 			"min_rapport_half": 70.0, "teaches_half": [&"aldo_paga_il_comune"],
 		}),
 		T.topic(&"a_bill", "Conosce quello che dorme alla fermata?", {

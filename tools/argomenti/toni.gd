@@ -46,8 +46,8 @@ static func topics() -> Array[DialogueTopic]:
 		T.topic(&"t_luci", "Che luce era?", {
 			"parent": &"le_luci_del_lungo", "about": &"miniera", "secret_id": &"miniera",
 			"answer_surface": "Una luce. Gialla. Che dondola.",
-			"answer_half": "Una lanterna, quasi. E un rumore dentro il monte: tic, tic. Come uno che batte. Il Lungo batte, eh Bianchina? Chi l'avrebbe detto.",
-			"min_rapport_half": 40.0, "teaches_half": [&"luce_lanterna_martello"],
+			"answer_half": "Una lanterna, quasi. E una puzza che scende dal bosco, di piscio di gatto e di vernice. Le capre lassù non ci vanno. Il Lungo puzza, eh Bianchina? Chi l'avrebbe detto.",
+			"min_rapport_half": 40.0, "teaches_half": [&"luce_lanterna_puzza"],
 		}),
 		T.topic(&"t_toma_sasso", "Hai lasciato una fetta di toma su un sasso.", {
 			"clues": [&"toma_sul_sasso", &"lascia_la_toma"], "secret_id": &"toma_per_il_lungo", "sensitivity": 6.0,

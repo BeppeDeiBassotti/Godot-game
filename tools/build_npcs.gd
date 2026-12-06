@@ -871,7 +871,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		# le sere prima della miniera (martedì e sabato) va a letto prestissimo, per alzarsi
 		# all'una: la sveglia suona solo dopo NpcMind.MIN_SLEEP_HOURS di sonno
 		commit(&"letto", "A letto", &"dormire", 19.75, 5.0, 0.6, [1, 5], 0.75),
-		# la vena (docs/storia/segreti.md): il martedì e il sabato notte esce all'una e
+		# il laboratorio (docs/storia/segreti.md): il martedì e il sabato notte esce all'una e
 		# torna verso le quattro (la salita è lunga: un'ora e mezza di lavoro vero).
 		# A chi chiede: "un grappino". Regole in CovertRules.
 		covert(commit(&"miniera_notte", "Alla miniera", &"cuocere_miniera", 1.0, 1.5, 0.9, NOTTI_MINIERA, 2.0), &"miniera", &"grappa"),
