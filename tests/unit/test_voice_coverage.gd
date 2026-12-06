@@ -139,3 +139,42 @@ func test_real_voices_load_and_measure() -> void:
 	var r := VoiceCoverage.report(&"rosa", voice.book.lines, ["saluto", "situazione_che_non_esiste"] as Array[String], [&"casa", &"fuori", &"lavoro", &"ospite"] as Array[StringName])
 	assert_eq(r["missing"], ["situazione_che_non_esiste"] as Array[String])
 	assert_true(r["lines"] > 100, "Rosa ha centinaia di frasi sue")
+
+
+## P5: con una memoria lunga chi ha tre frasi per una situazione le dice tutte prima di
+## ripeterne una, e poi riparte da quella detta da più tempo.
+func test_lines_are_all_said_before_one_comes_back() -> void:
+	var book := PhraseBook.new()
+	for text: String in ["Prima frase di prova.", "Seconda frase di prova.", "Terza frase di prova."]:
+		var line := DialogueLine.new()
+		line.situation = &"chiacchiera"
+		line.npc_id = &"abitante_a"
+		line.text = text
+		book.lines.append(line)
+	var mind := NpcMind.new()
+	mind.npc_id = &"abitante_a"
+	var rng := seeded_rng()
+	var order: Array[StringName] = []
+	for i in 9:
+		# in mezzo dice altro, come in una chiacchierata vera
+		for j in 5:
+			PlayerTalk.note_said(mind, StringName("altro %d %d" % [i, j]))
+		var said := PhraseBook.pick([book], &"chiacchiera", mind, 10.0, rng)
+		PlayerTalk.note_said(mind, StringName(said.text))
+		order.append(StringName(said.text))
+	for i in range(0, 9, 3):
+		var trio := {order[i]: true, order[i + 1]: true, order[i + 2]: true}
+		assert_eq(trio.size(), 3, "tre frasi diverse prima di ripetersi: %s" % [order.slice(i, i + 3)])
+	for i in range(3, 9):
+		assert_eq(order[i], order[i - 3], "riparte da quella detta da più tempo")
+
+
+func test_a_line_said_again_is_remembered_once() -> void:
+	var mind := NpcMind.new()
+	PlayerTalk.note_said(mind, &"a")
+	PlayerTalk.note_said(mind, &"b")
+	PlayerTalk.note_said(mind, &"a")
+	assert_eq(mind.recent_lines, [&"b", &"a"] as Array[StringName])
+	for i in PlayerTalk.MEMORY_OF_LINES + 5:
+		PlayerTalk.note_said(mind, StringName("n%d" % i))
+	assert_eq(mind.recent_lines.size(), PlayerTalk.MEMORY_OF_LINES)

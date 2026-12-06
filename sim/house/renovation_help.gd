@@ -60,6 +60,19 @@ static func askable(catalog: RenovationCatalog, state: HouseState) -> Array[Reno
 	return owed + out.filter(func(j: RenovationJob) -> bool: return not owed.has(j))
 
 
+## I lavori per cui il giocatore può chiedere una mano a `npc_id` adesso: i primi
+## `limit` di askable() per cui lui può darla. Sono le righe "Mi darebbe una mano…?"
+## che compaiono tra le chiacchiere (WorldHouse.refresh_favours).
+static func offered(catalog: RenovationCatalog, state: HouseState, npc_id: StringName, age: int = 0, limit: int = 2) -> Array[RenovationJob]:
+	var out: Array[RenovationJob] = []
+	for job in askable(catalog, state):
+		if out.size() >= limit:
+			break
+		if can_help(job, state, npc_id, age):
+			out.append(job)
+	return out
+
+
 ## Il favore da chiedere: un obiettivo con un passo solo, a casa del giocatore. Si dà
 ## con NpcMind.give_goal() e poi `goal.about = AgentState.PLAYER_ID`, come gli altri
 ## favori (GoalTalk); a obiettivo riuscito le ore si contano con credit().

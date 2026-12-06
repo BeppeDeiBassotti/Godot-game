@@ -1,14 +1,14 @@
 class_name NotebookScreen
 extends CanvasLayer
-## Il taccuino del giocatore (tasto J): cinque pagine, Voci, Persone, Indizi,
-## In sospeso e Bugie. Non decide niente: mostra le righe già pronte delle regole
+## Il taccuino del giocatore (tasto J): le pagine Voci, Persone, Indizi, Segreti,
+## In sospeso, Bugie e Casa. Non decide niente: mostra le righe già pronte delle regole
 ## pure in sim/dialogue/notebook.gd (Notebook), con i titoli dei fatti di
 ## NotebookTitles. Si crea da codice come figlio del giocatore (Player._ready) e
 ## blocca i comandi finché è aperto. Una pagina nuova è una funzione in Notebook
 ## e una riga in _fill().
 
 const LOCK_SOURCE := &"taccuino"
-const PAGES := ["Voci", "Persone", "Indizi", "Segreti", "In sospeso", "Bugie"]
+const PAGES := ["Voci", "Persone", "Indizi", "Segreti", "In sospeso", "Bugie", "Casa"]
 ## Quando una pagina è vuota.
 const EMPTY := [
 	"Nessuna voce, per ora. Parla con la gente, o tendi l'orecchio quando chiacchierano tra loro.",
@@ -17,6 +17,7 @@ const EMPTY := [
 	"Nessun segreto, per ora. Guarda in giro, leggi quello che trovi, ascolta.",
 	"Nessuna promessa, nessun invito, nessun favore in sospeso.",
 	"Nessuno ti ha ancora preso in castagna. O non te ne sei accorto.",
+	"Ancora nessun lavoro finito. Il cantiere è il cavalletto dentro casa: guardalo e premi E.",
 ]
 
 var character: Character
@@ -94,11 +95,29 @@ func _refresh() -> void:
 		_fill_secrets(_pages[3], Notebook.secrets(knowledge, SecretCatalog.shared(), names, SecretRules.carried_ids(WorldState.agents.get(AgentState.PLAYER_ID))), now),
 		_fill_pending(_pages[4], Notebook.pending(WorldState.minds.values(), GameClock.time.day(), now, names), GameClock.time.day()),
 		_fill_lies(_pages[5], Notebook.contradictions(knowledge, books, names, titles)),
+		_fill_house(_pages[6]),
 	]
 	for i in PAGES.size():
 		if int(counts[i]) == 0:
 			_pages[i].add_child(_dim(EMPTY[i]))
 		_tabs.set_tab_title(i, PAGES[i] if int(counts[i]) == 0 else "%s (%d)" % [PAGES[i], counts[i]])
+
+
+## La casa della zia (scheda 21): una voce per parte della casa, dalle righe di
+## RenovationView. Il numero sulla linguetta sono i lavori finiti.
+func _fill_house(page: VBoxContainer) -> int:
+	_clear(page)
+	var works: WorldHouse = WorldState.house_works
+	page.add_child(_dim(RenovationView.summary(WorldState.house_jobs, WorldState.house)))
+	page.add_child(_gap())
+	var done := 0
+	for r in RenovationView.notebook(WorldState.house_jobs, WorldState.house, works.item_names(), works.people_names()):
+		done += int(r["done"])
+		page.add_child(UiStyle.label("%s (%d di %d)" % [r["title"], r["done"], r["total"]], 16, UiStyle.HIGHLIGHT))
+		for text: String in r["lines"]:
+			page.add_child(_line(text))
+		page.add_child(_gap())
+	return done
 
 
 func _fill_rumors(page: VBoxContainer, rows: Array[Dictionary], now: float) -> int:
