@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Dialoghi
-- **Le 22 scene scritte a mano, prima bozza da approvare** (`docs/storia/scene.md`): tre per Ernesto, Don Livio e Aldo, una per ognuno degli altri. Ognuna parte da un segreto, ha almeno due momenti di scelta e quattro o più finali che lasciano il segno nel paese (fiducia, patti di silenzio, ricatti, obiettivi nuovi, voci). Le righe che non puoi ancora scegliere si vedono spente con il motivo. Le scene della miniera seguono la storia nuova del laboratorio. Ancora niente nel gioco: prima l'utente approva il testo (PR #206).
+- **Le 22 scene scritte a mano, approvate dall'utente** (`docs/storia/scene.md`): tre per Ernesto, Don Livio e Aldo, una per ognuno degli altri. Ognuna parte da un segreto, ha almeno due momenti di scelta e quattro o più finali che lasciano il segno nel paese (fiducia, patti di silenzio, ricatti, obiettivi nuovi, voci). Le righe che non puoi ancora scegliere si vedono spente con il motivo. Le scene della miniera seguono la storia nuova del laboratorio. Ancora niente nel gioco: entrano nei dati quando le scene sono collegate (passo P4) (PR #206).
 
 ### Abitanti (0.8)
 - **Ottavio fa il portalettere** (PR #211): alle otto ritira il sacco della posta alla corriera, poi fa il giro: osteria, municipio, negozio. A pranzo torna a casa, il pomeriggio porta Ginevra al prato e la sera la munge. Su alla baita di Tóni la posta non la porta (è uno dei suoi segreti). Rosa alla corriera adesso ritira solo i pacchi dell'osteria.

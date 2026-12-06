@@ -1,6 +1,6 @@
-# Le scene scritte a mano (0.9 "Parole") — bozza da approvare
+# Le scene scritte a mano (0.9 "Parole")
 
-> **Stato: BOZZA, da approvare dall'utente.** Scritta il 06/12/2026 (scheda 19, passo P6). Regola del piano: *scrittura prima, dati dopo*. Nei dati (`tools/scene/<abitante>.gd`) entra solo quello che l'utente approva. Si può cambiare tutto: una battuta, una scelta, un finale, una scena intera.
+> **Stato: APPROVATA dall'utente il 06/12/2026** ("ok tutto"), scritta lo stesso giorno (scheda 19, passo P6). Regola del piano: *scrittura prima, dati dopo*: da qui le scene si possono portare nei dati (`tools/scene/<abitante>.gd`) appena le scene sono collegate al gioco (passo P4). Cambiare una scena = cambiare prima questo file.
 
 Cosa c'è: **22 scene**, tre per **Don Livio**, **Aldo** ed **Ernesto** (i tre della miniera) e una per ognuno degli altri tredici abitanti. Ognuna parte da un segreto della storia (`docs/storia/segreti.md`) o da un momento della vita del paese, ha almeno due momenti di scelta e almeno due finali, e ogni finale lascia qualcosa che resta nel paese.
 
@@ -1410,8 +1410,5 @@ Regola: **si può fare qualunque cosa, ma ogni cosa ha le sue conseguenze.** Da 
 
 1. **Chi se ne va dal paese se ne va davvero.** Chiara parte per Torino se la scena finisce così (scena 18). Giulia, se decide di costituirsi (scena 16), dopo la lettera all'avvocato prende la corriera per Milano e non torna. Serve un modo per far partire un abitante per sempre (come la morte, ma senza lutto: il paese ne parla, la sua casa resta vuota).
 2. **I ricatti restano tutti**, anche con Rosa malata e con Bill e sua figlia: il ricatto c'è, e il paese giudica chi lo fa (per Rosa pesa come un fatto grave nelle voci). Con i bambini (Michele, Nino) non c'è ricatto nelle scene, ma quello che dici a un bambino ha il suo peso doppio, come nel resto del gioco.
-3. **Le scene della miniera** aspettano ancora il sì alla storia nuova (PR #202).
+3. **Il testo delle scene va bene così**, tutte e 22. Le scene della miniera seguono la storia del laboratorio della PR #202, approvata insieme.
 
-# Domanda ancora aperta
-
-- Cosa vuoi cambiare nelle scene? Una battuta, una scelta, un finale, una scena intera.
