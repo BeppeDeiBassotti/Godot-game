@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Oggetti e inventario
+- **Casella della mano sinistra più visibile**: nella barra in basso è grande come le altre e senza numero, a sinistra di tutte (PR #197).
 - **Le cose piccole si impilano**: due mele occupano una casella sola con scritto 2, e nella barra rapida c'è un posto solo per tutte. Quante ne stanno in una casella dipende da quanto è grande l'oggetto: 8 mele, funghi o chiavi, 4 porcini, 2 bottiglie, una pagnotta. Armi, attrezzi e zaini stanno sempre da soli. La roba di un altro (la mela rubata a Ernesto) fa pila a parte. Nell'inventario e nei contenitori "Prendi", "Metti dentro" e il trascinamento spostano tutta la pila; dal clic destro puoi prenderne o posarne uno solo (PR #182).
 - **Ogni oggetto ha le sue misure**: peso e volume decidono se va in tasca, se si può solo spostare afferrandolo (sedie, casse, il ceppo) o se è fisso (armadi, letti, panche, che restano parte delle case). Un test controlla che ogni oggetto sia nella classe giusta (PR #182).
 - **Il ceppo di Ernesto è vero**: la legna spaccata per terra e l'accetta si raccolgono (l'accetta è un'arma come le altre), il ceppo si sposta tenendo premuto E. Sono roba di Ernesto: portarli via è prenderli (PR #182).
