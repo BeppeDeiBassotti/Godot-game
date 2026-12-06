@@ -77,6 +77,8 @@ var armed_stance: int = -1
 var challenge: Dictionary = {}
 ## L'NPC gli sta chiedendo conto di un torto (ExplainTalk): {"memory"}; vuoto = no.
 var explain: Dictionary = {}
+## La domanda aperta di chi l'ha fermato sulle scale di casa sua (ThresholdTalk), o {}.
+var threshold: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
 ## Quante domande "Chiedi di…" ha già fatto in questa conversazione (AskAbout).
 var asked: int = 0
@@ -116,6 +118,10 @@ var trade_closed := false
 var stock: Array[Inventory] = []
 ## La domanda sul nome del giocatore che aspetta risposta (NameTalk.ASK o CLEAR), o &"".
 var name_question: StringName = &""
+## La domanda dell'abitante sulla vita del giocatore che aspetta risposta (CuriousTalk),
+## e quante ne ha fatte in questa conversazione.
+var curious: Dictionary = {}
+var curious_count: int = 0
 ## Il giocatore (soldi e tasche), da ctx.player.
 var player_agent: AgentState
 ## Aperture che prendono il posto del saluto invece di aggiungersi.
@@ -133,7 +139,7 @@ var _followup: DialogueTopic
 var _invent_person: StringName = &""
 
 
-static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null) -> DialogueSession:
+static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null, p_threshold := false) -> DialogueSession:
 	var s := DialogueSession.new()
 	s.mind = p_mind
 	s.books = p_books
@@ -159,6 +165,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	# un torto di cui chiedergli conto viene prima di tutto, saluto compreso (ExplainTalk)
 	var accuse := ExplainTalk.opening(s, ctx, rng)
 	var opening: Array = [accuse, &"spiega"] if accuse != "" else PlayerTalk.open(p_mind, ctx, p_books, rng)
+	# fermato sulle scale di casa sua: niente saluti, chiede dove va (ThresholdTalk)
+	if p_threshold and accuse == "" and not PlayerTalk.UNAVAILABLE.has(opening[1]):
+		opening = [ThresholdTalk.opening(s, ctx, rng), &"soglia"]
 	s.npc_line = opening[0]
 	s.busy = PlayerTalk.UNAVAILABLE.has(opening[1])
 	# chi sa come si chiama il giocatore lo saluta per nome (NameTalk)
@@ -167,7 +176,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		if by_name != "":
 			s.npc_line = by_name
 	s.remember(&"talked_to", 0.0)
-	if not s.busy and s.explain.is_empty():
+	if not s.busy and s.explain.is_empty() and s.threshold.is_empty():
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
 		var high := ""
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
@@ -201,6 +210,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 			# ha appena commentato com'è conciato: per questa volta basta, niente inviti né meteo
 			var free := s.name_question == &"" and high == ""
 			var in_mind := IntentTalk.opening(s, ctx, rng) if free else ""
+			if in_mind == "" and free:
+				# una versione della sua vita che non torna: gliene chiede conto (CuriousTalk)
+				in_mind = CuriousTalk.opening(s, ctx, rng)
 			if in_mind == "" and free:
 				in_mind = WorldTalk.opening(s, ctx, rng)
 			if in_mind != "" and COLD_OPENINGS.has(s.last_situation):
@@ -242,10 +254,14 @@ func options() -> Array[DialogueOption]:
 		return out
 	if not explain.is_empty():
 		return ExplainTalk.options(self)
+	if not threshold.is_empty():
+		return ThresholdTalk.options(self)
 	if not challenge.is_empty():
 		return ChallengeTalk.options(self)
 	if name_question != &"":
 		return NameTalk.options(self)
+	if not curious.is_empty():
+		return CuriousTalk.options(self)
 	if TradeTalk.active(self):
 		return TradeTalk.options(self).slice(0, MAX_ROWS)
 	match view:
@@ -449,12 +465,18 @@ func _max_level(t: DialogueTopic) -> int:
 func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -> bool:
 	var before := ReactionRules.snapshot(mind, AgentState.PLAYER_ID)
 	_just_lied = false
+	# nelle chiacchiere l'abitante ricambia con una domanda sua (CuriousTalk)
+	# (non dopo un insulto: chi è appena stato offeso non si mette a fare domande)
+	var friendly := o.kind != DialogueOption.Kind.CHOICE or o.choice.affection_delta >= 0.0
+	var chatting := (view == View.CHAT and friendly and o.kind in [DialogueOption.Kind.CHOICE, DialogueOption.Kind.TONE]) or o.kind == DialogueOption.Kind.CURIOUS
 	_choose(o, ctx, rng)
 	var key := o.ask_key()
 	if key != "":
 		_asked_keys[key] = true
 	if o.npc_answers():
 		TalkEnd.after_turn(self, ctx, rng)
+		if chatting:
+			CuriousTalk.after_turn(self, ctx, rng)
 		Acquaintance.listen(self, npc_line, ctx.total_hours())
 		ReactionRules.after(mind, AgentState.PLAYER_ID, before, ctx.total_hours(), _just_lied)
 	return o.npc_answers()
@@ -465,12 +487,12 @@ func choose_option(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenera
 ## una mano (IntentTalk), oppure gli ha appena fatto un prezzo ("per lei, 5 €") e si
 ## può rispondere con una cifra (TradeTalk).
 func is_asked() -> bool:
-	return not challenge.is_empty() or awaits_yes_or_no() or deal != null or name_question != &""
+	return not challenge.is_empty() or awaits_yes_or_no() or deal != null or name_question != &"" or not curious.is_empty()
 
 
 ## La domanda aperta vuole un sì o un no (invito, richiesta di una mano).
 func awaits_yes_or_no() -> bool:
-	return challenge.is_empty() and deal == null and name_question == &"" and (pending_invite >= 0.0 or pending_ask != &"")
+	return challenge.is_empty() and deal == null and name_question == &"" and curious.is_empty() and (pending_invite >= 0.0 or pending_ask != &"")
 
 
 ## Si può rispondere scrivendo? Solo quando l'abitante ha fatto una domanda precisa
@@ -493,9 +515,14 @@ func say_text(text: String, ctx: WorldContext, rng: RandomNumberGenerator) -> bo
 		npc_line = ChallengeTalk.answer_text(self, text, ctx, rng)
 	elif name_question != &"" and NameTalk.is_answer(self, text):
 		npc_line = NameTalk.answer_text(self, text, ctx, rng)
+		CuriousTalk.after_turn(self, ctx, rng)
+	elif not curious.is_empty() and CuriousTalk.is_answer(self, text):
+		npc_line = CuriousTalk.answer_text(self, text, ctx, rng)
+		CuriousTalk.after_turn(self, ctx, rng)
 	else:
 		# una domanda invece del nome: la domanda sul nome cade (si potrà dire dopo)
 		name_question = &""
+		curious = {}
 		last_claim = ChallengeTalk.read(self, text)
 		npc_line = FreeTalk.say(self, last_claim, ctx, rng)
 		view = View.ROOT
@@ -598,6 +625,11 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = PermitTalk.choose(self, ctx, rng)
 		DialogueOption.Kind.EXPLAIN:
 			npc_line = ExplainTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
+		DialogueOption.Kind.CURIOUS:
+			npc_line = CuriousTalk.answer(self, o, ctx, rng)
+		DialogueOption.Kind.THRESHOLD:
+			npc_line = ThresholdTalk.answer(self, o, ctx, rng)
 			view = View.ROOT
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()

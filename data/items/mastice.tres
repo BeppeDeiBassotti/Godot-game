@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"mastice"
+display_name = "Barattolo di mastice"
+description = "Stucco da vetraio in barattolo: tiene il vetro nel telaio e il vento fuori."
+weight = 0.4
+volume = 0.59
+scene_path = "res://assets/oggetti/mastice.tscn"
+tags = Array[StringName]([&"materiale", &"ferramenta"])

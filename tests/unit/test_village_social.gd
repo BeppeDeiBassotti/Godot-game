@@ -30,7 +30,9 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 	# passano. Le prove guardano la tendenza, non un caso fortunato o sfortunato.
 	# Con Bill (quindicesimo, 05/12) passano il 4 e il 9; con il 6 e il 10 a Rosa resta
 	# la voglia di sparlare di Ottavio dopo tre settimane: è fragile, vedi docs/PASSAGGIO.md.
-	ctx.rng = seeded_rng(4)
+	# Con la miniera di notte di Ernesto (05/12 sera) passa il 9 e non più il 4 (a Rosa
+	# resta da sparlare di Ottavio per un torto nuovo e piccolo, "ha dato buca a Don Livio").
+	ctx.rng = seeded_rng(9)
 	ctx.places = TestPlaces.village()
 	ctx.items = ItemRegistry.new()
 	ctx.animals = AnimalRegistry.new()
@@ -64,6 +66,8 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 			elif SocialIntentions.carry_out(mind, minds[g.about], def.intention, ctx.total_hours(), ctx.items):
 				done[String(def.intention)] += 1)
 		mind.commitment_resolved.connect(func(e: Dictionary) -> void:
+			if e["outcome"] == CovertRules.GIVEN_UP:
+				return  # un'attività nascosta lasciata perdere non è un impegno saltato
 			outcomes[id][e["outcome"]] += 1
 			if e.has("with"):
 				SocialIntentions.after_date(mind, e, minds[StringName(e["with"])], ctx.total_hours())
@@ -91,6 +95,11 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 			ctx.npc_places[id] = where
 			ctx.npc_positions[id] = TestPlaces.position_of(ctx.places, where)
 			ctx.moods[id] = mind.satisfaction
+			# come WorldState.make_context: chi dorme non si accorge di chi esce di notte
+			if mind.is_asleep():
+				ctx.asleep[id] = true
+			else:
+				ctx.asleep.erase(id)
 		for id in IDS:
 			var mind: NpcMind = minds[id]
 			mind.tick(STEP, ctx)

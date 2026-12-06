@@ -195,3 +195,36 @@ func test_private_talk_between_accomplices_can_be_overheard() -> void:
 	for i in 20:
 		for line in Chatter.script(giulia, rosa, [], [] as Array[Memory], ctx):
 			assert_true(line["situation"] != &"tra_segreto", "non davanti agli altri")
+
+
+func test_ernesto_goes_to_the_mine_on_tuesday_and_saturday_nights() -> void:
+	var def: NpcDefinition = load("res://data/npcs/ernesto.tres")
+	var night: Commitment = null
+	for c in def.schedule:
+		if c.id == &"miniera_notte":
+			night = c
+	assert_not_null(night, "l'impegno della miniera c'è")
+	assert_eq(night.covert_secret, &"miniera")
+	assert_eq(night.cover_action, &"grappa", "a chi chiede: un grappino")
+	# dopo mezzanotte: mercoledì e domenica sono le notti di martedì e sabato
+	assert_true(night.applies_on(2) and night.applies_on(6))
+	assert_false(night.applies_on(0) or night.applies_on(3))
+	assert_not_null(SecretCatalog.shared().find(night.covert_secret), "il segreto esiste")
+	var mine := SecretCatalog.shared().find(&"miniera")
+	assert_not_null(mine.clue_for(Clue.Kind.WITNESSED, &"scavare_miniera"), "vederlo scavare è un indizio scritto")
+	var mind := NpcMind.from_definition(def)
+	assert_true(CovertRules.is_covert_action(mind, &"scavare_miniera"), "da sola non la sceglie mai")
+
+
+func test_family_awake_at_home_does_not_stop_him() -> void:
+	var mind := NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))
+	var c := WorldContext.new()
+	c.npc_places[&"ernesto"] = mind.home_place
+	c.npc_places[&"ines"] = mind.home_place
+	assert_eq(CovertRules.watcher(mind, &"miniera", c), &"", "in casa ha la sua scusa")
+	c.npc_places[&"ernesto"] = &"miniera"
+	c.npc_places[&"toni"] = &"miniera"
+	assert_eq(CovertRules.watcher(mind, &"miniera", c), &"toni", "sul posto uno sveglio lo ferma")
+	c.npc_places[&"toni"] = &"alpeggio"
+	c.npc_places[&"don_livio"] = &"miniera"
+	assert_eq(CovertRules.watcher(mind, &"miniera", c), &"", "un complice no")

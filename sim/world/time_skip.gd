@@ -25,6 +25,12 @@ const MAX_HOURS := 24.0
 const PLAYER_FLOOR := 10.0
 ## Passo del selettore dell'ora nel menu (ore).
 const PICK_STEP := 0.5
+## La partita nuova: l'orologio nasce alle 7 (GameClock) e il menu iniziale fa passare
+## il tempo fino all'ora scelta, così il paese ci arriva vivendo. Di base alle 9
+## (scelta del giocatore, 05/12/2026); si può scegliere tra le 7 e le 20.
+const CLOCK_START_HOUR := 7.0
+const NEW_GAME_HOUR := 9.0
+const NEW_GAME_LATEST := 20.0
 ## Velocità del gioco che si possono scegliere nel menu (1 = normale). Corre tutto,
 ## non solo l'orologio (GameClock.set_game_speed): gli abitanti camminano più in fretta
 ## e arrivano in tempo ai loro impegni. Oltre x8 la fisica costa troppo.
@@ -137,3 +143,10 @@ static func next_speed(current: float) -> float:
 		if s > current + 0.01:
 			return s
 	return SPEEDS[0]
+
+
+## L'ora di partenza scelta dopo `hour` spostata di `by` ore, tra l'alba dell'orologio
+## e NEW_GAME_LATEST, girando in tondo.
+static func shift_start_hour(hour: float, by: float) -> float:
+	var span := NEW_GAME_LATEST - CLOCK_START_HOUR + 1.0
+	return CLOCK_START_HOUR + fposmod(hour - CLOCK_START_HOUR + by, span)

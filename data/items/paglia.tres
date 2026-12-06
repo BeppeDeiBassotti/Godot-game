@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"paglia"
+display_name = "Fascio di paglia"
+description = "Un fascio di paglia asciutta, legato con lo spago."
+weight = 1.0
+volume = 17.98
+scene_path = "res://assets/oggetti/paglia.tscn"
+tags = Array[StringName]([&"materiale", &"fieno"])

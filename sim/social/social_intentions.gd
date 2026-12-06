@@ -23,7 +23,7 @@ const REST_AFTER_DONE := 5
 ## Un bene ricevuto che fa venire voglia di ricambiare (true = conta solo se l'oggetto
 ## del ricordo è lui). Per &"gave" l'oggetto è la cosa regalata, non la persona: il
 ## ricordo nasce solo in chi riceve il dono (GoalTalk), quindi visto = fatto a lui.
-const THANK_VERBS := {&"comforted": true, &"helped": true, &"gave": false}
+const THANK_VERBS := {&"comforted": true, &"helped": true, &"gave": false, &"lent_money": true}
 ## Quanto deve pesare ancora quel ricordo sulla stima, e punti di forza per punto.
 const THANK_MIN := 4.0
 const THANK_PER_POINT := 2.0
