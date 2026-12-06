@@ -1,0 +1,45 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://world/arena_zombie.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://world/armeria.tscn" id="3_armeria"]
+[ext_resource type="PackedScene" path="res://ui/debug_overlay.tscn" id="4_debug"]
+[ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="5_prompt"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.42, 0.54, 0.66, 1)
+sky_horizon_color = Color(0.74, 0.77, 0.78, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.7
+tonemap_mode = 2
+
+[node name="ArenaZombieProva" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sole" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 20, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("1_arena")
+
+[node name="Armeria" parent="." instance=ExtResource("3_armeria")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 37)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 42)
+
+[node name="DebugOverlay" parent="." instance=ExtResource("4_debug")]
+
+[node name="Mirino" type="CanvasLayer" parent="."]
+script = ExtResource("5_prompt")
