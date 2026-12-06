@@ -36,8 +36,15 @@ def fetch(cache: str, key: str) -> str:
 	if not os.path.isdir(os.path.join(dest, ".git")):
 		_run(["git", "clone", "-q", "--filter=blob:none", "--no-checkout", p["git"], dest])
 	_run(["git", "-C", dest, "fetch", "-q", "--depth", "1", "origin", p["commit"]])
-	_run(["git", "-C", dest, "checkout", "-q", "--force", p["commit"]])
-	return os.path.join(dest, p["cartella"])
+	return dest
+
+
+def checkout(dest: str, key: str, src: str) -> str:
+	"""Scarica solo il file che serve (i pacchetti di OpenGameArt pesano centinaia di mega)."""
+	p = PACCHETTI[key]
+	rel = "/".join(x for x in (p["cartella"], src) if x)
+	_run(["git", "-C", dest, "checkout", "-q", p["commit"], "--", rel])
+	return os.path.join(dest, rel)
 
 
 def peak_db(path: str) -> float:
@@ -51,8 +58,9 @@ def peak_db(path: str) -> float:
 	return 0.0
 
 
-def convert(src: str, dst: str, peak: float, max_len: float | None) -> None:
-	trim = ("silenceremove=start_periods=1:start_threshold=-50dB,"
+def convert(src: str, dst: str, peak: float, max_len: float | None, loop: bool = False) -> None:
+	# un suono in loop resta intero: tagliare il silenzio o sfumare la fine farebbe un salto
+	trim = "anull" if loop else ("silenceremove=start_periods=1:start_threshold=-50dB,"
 		"areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse")
 	tmp = dst + ".tmp.wav"
 	chain = trim + (f",atrim=0:{max_len},afade=t=out:st={max(0.0, max_len - 0.15)}:d=0.15" if max_len else "")
@@ -61,6 +69,17 @@ def convert(src: str, dst: str, peak: float, max_len: float | None) -> None:
 	_run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-af", f"volume={gain:.2f}dB",
 		"-c:a", "libvorbis", "-q:a", QUALITY, dst])
 	os.remove(tmp)
+
+
+def mark_loop(dst: str) -> None:
+	"""Il loop dei suoni d'ambiente sta nel .import (Godot lo rilegge al prossimo import)."""
+	imp = dst + ".import"
+	if os.path.exists(imp):
+		text = open(imp, encoding="utf-8").read().replace("loop=false", "loop=true")
+	else:
+		text = '[remap]\n\nimporter="oggvorbisstr"\ntype="AudioStreamOggVorbis"\n\n[params]\n\nloop=true\nloop_offset=0\n'
+	with open(imp, "w", encoding="utf-8") as f:
+		f.write(text)
 
 
 def remove_generated() -> None:
@@ -108,9 +127,11 @@ def write_credits() -> None:
 	for p in PACCHETTI.values():
 		git = p["git"].removesuffix(".git")
 		lines.append(f"| {p['nome']} | {p['autore']} | {p['licenza']} | {p['originale']} | {git} (commit `{p['commit'][:7]}`) |")
-	lines += ["", "## Suoni", "", "| File nel gioco | Pacchetto | File originale |", "| --- | --- | --- |"]
-	for nome, key, src, _opz in SUONI:
-		lines.append(f"| `{nome}.ogg` | {PACCHETTI[key]['nome']} | `{src}` |")
+	lines += ["", "## Suoni", "", "| File nel gioco | Pacchetto | Autore | File originale |", "| --- | --- | --- | --- |"]
+	for nome, key, src, opz in SUONI:
+		autore = opz.get("autore", PACCHETTI[key]["autore"])
+		fonte = f" ([fonte]({opz['fonte']}))" if "fonte" in opz else ""
+		lines.append(f"| `{nome}.ogg` | {PACCHETTI[key]['nome']} | {autore}{fonte} | `{src}` |")
 	with open(CREDITS, "w", encoding="utf-8") as f:
 		f.write("\n".join(lines) + "\n")
 
@@ -123,8 +144,11 @@ def main() -> None:
 		if key not in folders:
 			print("Pacchetto", PACCHETTI[key]["nome"])
 			folders[key] = fetch(cache, key)
-		convert(os.path.join(folders[key], src), os.path.join(OUT, nome + ".ogg"),
-			opz.get("picco", 0.8), opz.get("taglia"))
+		dst = os.path.join(OUT, nome + ".ogg")
+		convert(checkout(folders[key], key, src), dst,
+			opz.get("picco", 0.8), opz.get("taglia"), opz.get("loop", False))
+		if opz.get("loop", False):
+			mark_loop(dst)
 		print("  ", nome, "<-", src)
 	remove_generated()
 	remove_stale_ogg()

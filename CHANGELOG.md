@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Audio
+- Suoni stile cartoon, secondo giro (PR #220): animali con versi da cartone (cane, mucca, capra, maiale, gatto, cinghiale), lamenti e morsi degli zombie, pistola e fucile "giocattolo" con la loro ricarica, esplosione più tonda, mangiare a morsi croccanti, legna spaccata, zappa, e l'ambiente registrato: grilli di notte, uccelli di giorno, fiume e fontana. Tutto **CC0** da OpenGameArt, autori nei crediti (`docs/CREDITI_AUDIO.md`). Restano generati la campana, il vento, AK, cecchino e razzo, il lancio della granata e lo scasso, per cui non c'è niente di adatto.
+
 ### Dialoghi
 - **Le 22 scene scritte a mano, approvate dall'utente** (`docs/storia/scene.md`): tre per Ernesto, Don Livio e Aldo, una per ognuno degli altri. Ognuna parte da un segreto, ha almeno due momenti di scelta e quattro o più finali che lasciano il segno nel paese (fiducia, patti di silenzio, ricatti, obiettivi nuovi, voci). Le righe che non puoi ancora scegliere si vedono spente con il motivo. Le scene della miniera seguono la storia nuova del laboratorio. Ancora niente nel gioco: entrano nei dati quando le scene sono collegate (passo P4) (PR #206).
 

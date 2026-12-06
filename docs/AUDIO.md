@@ -2,7 +2,7 @@
 
 Audio semplice e **in stile cartoon**, come la grafica low poly (scelta dell'utente, 01/12/2026: suoni credibili ma puliti, non realistici). I suoni vengono da due fonti e li fa suonare un piccolo autoload guidato dagli eventi:
 
-- **registrazioni CC0** (`.ogg`): passi, porte, oggetti, botte, fendenti e parate, da pacchetti di Kenney e dal SFX Kit di Wyzowl. Pubblico dominio: si possono tenere nel repository senza obblighi; i crediti sono comunque in `docs/CREDITI_AUDIO.md`;
+- **registrazioni CC0** (`.ogg`): passi, porte, oggetti, botte, fendenti e parate (Kenney, SFX Kit di Wyzowl); animali, zombie, pistola e fucile giocattolo, esplosione, mangiare, legna, zappa, grilli, uccelli e fiume (OpenGameArt, autori nei crediti). Pubblico dominio: si possono tenere nel repository senza obblighi; i crediti sono comunque in `docs/CREDITI_AUDIO.md`;
 - **suoni generati da codice** (`.wav`): ambiente, campana, animali, armi da fuoco, esplosioni, zombie, il Lungo (`lungo_ramo`, `lungo_respiro`, `lungo_stridio`, `lungo_sussurro`), mangiare, la pipì (`pipi`).
 
 ## Dove sta cosa
@@ -53,7 +53,7 @@ Si guarda il collisore sotto i piedi: prima il metadato `superficie` (`erba`, `p
 
 ## Aggiungere un suono
 
-- **Da un pacchetto CC0**: una riga in `SUONI` di `tools/audio/sorgenti_cc0.py` (per le varianti `_serie(...)`), poi `python3 tools/audio/importa_cc0.py`. Il pacchetto nuovo va in `PACCHETTI` con la copia su GitHub, il commit e la fonte originale. Solo licenza **CC0** e stile cartoon/pulito. L'importatore toglie da solo il `.wav` generato con lo stesso id e riscrive i crediti.
+- **Da un pacchetto CC0**: una riga in `SUONI` di `tools/audio/sorgenti_cc0.py` (per le varianti `_serie(...)`), poi `python3 tools/audio/importa_cc0.py`. Il pacchetto nuovo va in `PACCHETTI` con la copia su GitHub, il commit e la fonte originale; da una raccolta di autori diversi (le copie di OpenGameArt) metti `autore` e `fonte` nella riga del suono. Un suono d'ambiente continuo ha `loop=True`: non si taglia e il loop finisce nel suo `.ogg.import`, da committare. L'importatore scarica solo i file elencati, non i pacchetti interi. Solo licenza **CC0** e stile cartoon/pulito. L'importatore toglie da solo il `.wav` generato con lo stesso id e riscrive i crediti.
 - **Sintetico**: una funzione nel generatore e `save("nome", ...)` in `main()`. Per le varianti: `nome_1`, `nome_2`, ...
 
 Poi apri Godot (importa i file nuovi) e usa `Audio.play_at(&"nome", ...)`. Per lo stesso id non mescolare `.ogg` e `.wav`. `test_sound_rules.gd` controlla che i suoni chiamati per nome esistano.
