@@ -969,7 +969,8 @@ func _on_hour_secrets(day: int, _hour: int) -> void:
 		if broken != null:
 			RumorBus.report(broken, [s.owner_id] as Array[StringName])
 		SecretAftermath.check(secrets, s, minds, exposure, now, day)
-		SecretAftermath.fret(secrets, s, minds, exposure, player_knowledge.has_clue(Clue.confessed_id(s.id)), day)
+		var fretting := SecretAftermath.fret(secrets, s, minds, exposure, player_knowledge.has_clue(Clue.confessed_id(s.id)), day)
+		SecretAftermath.hide_evidence(secrets, s, player_knowledge, fretting)
 
 
 ## Somma dell'esposizione di tutti i segreti.

@@ -31,6 +31,10 @@ const WORRY_BLACKMAIL := 0.9
 const WORRY_MOOD := 3.0
 ## Da quanto pensiero sospende l'attività nascosta.
 const SUSPEND_AT := 0.3
+## Da quanto pensiero fa sparire le prove non ancora trovate; le voci in SecretBook.fired.
+const HIDE_AT := 0.3
+const HIDDEN := &"prove_nascoste"
+const GONE_PREFIX := "sparito:"
 ## Umore: il peso che se ne va, e la vergogna.
 const RELIEF_MOOD := 10.0
 const SHAME_MOOD := -12.0
@@ -83,6 +87,30 @@ static func fret(book: SecretBook, secret: Secret, minds: Dictionary, exposure: 
 			row["wary_until"] = maxi(int(row["wary_until"]), day + 1)
 			m.covert[String(secret.id)] = row
 	return top
+
+
+## Chi è in pensiero fa sparire le prove che il giocatore non ha ancora trovato (le cose
+## da guardare, Clue PLACE con `proof`): una volta sola per segreto. Chi gliel'ha messo
+## davanti troppo presto, la prova non la trova più. Restituisce le cose sparite.
+static func hide_evidence(book: SecretBook, secret: Secret, knowledge: PlayerKnowledge, fretting: float) -> Array[StringName]:
+	var gone: Array[StringName] = []
+	if fretting < HIDE_AT or book.has_fired(secret.id, HIDDEN):
+		return gone
+	book.fire(secret.id, HIDDEN)
+	for c in secret.clues:
+		if c.kind == Clue.Kind.PLACE and c.proof and not knowledge.has_clue(c.id):
+			book.fire(secret.id, StringName(GONE_PREFIX + String(c.ref)))
+			gone.append(c.ref)
+	return gone
+
+
+## Questa cosa da guardare non c'è più: il padrone l'ha fatta sparire.
+static func is_gone(book: SecretBook, thing: StringName) -> bool:
+	var entry := StringName(GONE_PREFIX + String(thing))
+	for id: StringName in book.fired:
+		if (book.fired[id] as Array).has(entry):
+			return true
+	return false
 
 
 ## Il padrone scopre che il giocatore ha rotto la promessa del silenzio: restituisce il
