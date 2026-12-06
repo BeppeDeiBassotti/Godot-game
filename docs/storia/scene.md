@@ -1041,7 +1041,7 @@ GIULIA: "Grazie. Sei la prima persona a cui lo dico. Cioè, la seconda: la prima
 
 🏁 **La lettera all'avvocato**
 GIULIA: "Okay. Okay. Scrivo all'avvocato. Domani. Cioè, stanotte, che se aspetto domani non lo faccio."
-*Cosa resta:* Giulia si dà l'obiettivo di costituirsi: scrive all'avvocato, aspetta la risposta, è più tranquilla (umore su, meno paura delle biciclette); sai il segreto; fiducia +35. Se e quando Giulia parte per Milano lo decide l'utente (vedi domande in fondo).
+*Cosa resta:* Giulia si dà l'obiettivo di costituirsi: scrive all'avvocato, aspetta la risposta, è più tranquilla (umore su, meno paura delle biciclette); sai il segreto; fiducia +35. Dopo qualche giorno prende la corriera per Milano e non torna (decisione dell'utente: ogni cosa ha le sue conseguenze).
 
 🏁 **Il portatile**
 GIULIA: "Costa? Con cosa ti pago, genio? Mi hanno licenziata. Il lavoro da remoto è una pagina che non si aggiorna da quattro mesi." *Ti mette il portatile in mano.* "Tieni. È l'unica cosa che ho che vale qualcosa. Dentro c'è un romanzo dove muore Ernesto. Non leggerlo."
@@ -1139,7 +1139,7 @@ CHIARA: "E adesso? Devo partire. Cioè: posso partire. Il verbo giusto è 'posso
 
 🏁 **Torino**
 CHIARA: "Torino. 'E quindi uscimmo a riveder le stelle.' Lì non si vedono, ma va be'."
-*Cosa resta:* Chiara si dà l'obiettivo di partire (fra qualche giorno, con la corriera); senza maestra la scuola chiude (Aldo e il paese ne parlano, il polso va giù); se c'è il segno `chiara_contro_rosa`, prima di partire litiga con Rosa in piazza. Ti è grata (+20). (Se la partenza di un abitante non c'è ancora, vedi le domande in fondo.)
+*Cosa resta:* Chiara si dà l'obiettivo di partire (fra qualche giorno, con la corriera); senza maestra la scuola chiude (Aldo e il paese ne parlano, il polso va giù); se c'è il segno `chiara_contro_rosa`, prima di partire litiga con Rosa in piazza. Ti è grata (+20). (La partenza vale per sempre: decisione dell'utente.)
 
 🏁 **Resto, per ora**
 CHIARA: "Per ora. 'Per ora' è un avverbio bellissimo. Non promette niente."
@@ -1404,10 +1404,14 @@ Non è lavoro di questo documento, ma chi scrive i dati lo trova qui in un posto
 - **Battute lunghe**: nove battute superano le 60 parole che il controllo delle scene accetta (Don Livio in "Lino", Rosa nella cartella, Giulia su viale Monza, Gigi, Ettore, Bill, Cuccurullo, Ernesto). Nei dati si spezzano in due momenti con il seguito (`next`), senza cambiare le parole.
 - **Condizioni nuove** che oggi `SceneGate` non ha: "è il primo del mese", "ha parlato oggi con Rosa", "ti ha visto parlare con l'appuntato", "le devi dei soldi" (dopo la 0.11). Dove non si possono fare, si tolgono i fattori: le percentuali restano sensate anche senza.
 
-# Domande per l'utente
+# Decisioni dell'utente (06/12/2026)
 
-Non bloccano: dove non rispondi, vale la proposta.
+Regola: **si può fare qualunque cosa, ma ogni cosa ha le sue conseguenze.** Da qui:
 
-1. **Chi se ne va dal paese.** Due finali fanno partire un abitante (Chiara per Torino, scena 18; più avanti forse Giulia per Milano, scena 16). Oggi un abitante che parte per sempre non esiste nel gioco. Proposta: **Chiara parte davvero** (la storia approvata lo dice già), **Giulia per ora no**: scrive all'avvocato e resta.
-2. **Le scene della miniera** aspettano il tuo sì alla storia nuova (PR #202). Quando c'è, si sistemano i dettagli: notti, chi porta cosa, a chi vende.
-3. **Quanto sono cattivi i ricatti.** Ogni scena ha una strada di ricatto, tranne quelle dei bambini (Michele, Nino). Va bene così, o per alcuni (Rosa malata, Bill e la figlia) la togliamo del tutto?
+1. **Chi se ne va dal paese se ne va davvero.** Chiara parte per Torino se la scena finisce così (scena 18). Giulia, se decide di costituirsi (scena 16), dopo la lettera all'avvocato prende la corriera per Milano e non torna. Serve un modo per far partire un abitante per sempre (come la morte, ma senza lutto: il paese ne parla, la sua casa resta vuota).
+2. **I ricatti restano tutti**, anche con Rosa malata e con Bill e sua figlia: il ricatto c'è, e il paese giudica chi lo fa (per Rosa pesa come un fatto grave nelle voci). Con i bambini (Michele, Nino) non c'è ricatto nelle scene, ma quello che dici a un bambino ha il suo peso doppio, come nel resto del gioco.
+3. **Le scene della miniera** aspettano ancora il sì alla storia nuova (PR #202).
+
+# Domanda ancora aperta
+
+- Cosa vuoi cambiare nelle scene? Una battuta, una scelta, un finale, una scena intera.
