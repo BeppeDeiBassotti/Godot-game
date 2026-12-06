@@ -51,8 +51,39 @@ const FAVOURITES := {
 const FAVOURITE := 3.0
 ## Peso di "cosa ci fa qui?" al primo dialogo dopo la presentazione.
 const FIRST_MOTIVE := 8.0
-## Peso della cosa strana in mano.
+## Peso della cosa in mano, moltiplicato per quanto gli interessa (item_interest).
 const IN_HAND_WEIGHT := 4.0
+## Interesse da cui chiede di una cosa che hai in mano (0..1).
+const INTEREST_FROM := 0.5
+## Quanto interessa una cosa strana o vistosa a chiunque (is_odd).
+const ODD_INTEREST := 0.6
+## Quanto in più interessa una cosa che gli piace, o che non sopporta (Personality.taste).
+const LIKED_INTEREST := 0.5
+const DISLIKED_INTEREST := 0.3
+## L'interesse di ognuno per certe cose (Giacomo, 06/12/2026: "un livello di interesse di
+## ogni oggetto per ogni abitante"): abitante -> {tag o id dell'oggetto: 0..1}. Vale il
+## più alto tra quelli che toccano l'oggetto; il resto lo dicono is_odd e i gusti.
+const ITEM_INTEREST := {
+	&"rosa": {&"fiore": 0.8, &"fungo": 0.6, &"salume": 0.6, &"alcolico": 0.5},
+	&"ernesto": {&"attrezzo": 0.9, &"legna": 0.8, &"arma_bianca": 0.7, &"fungo": 0.5},
+	&"don_livio": {&"ricordo": 0.7, &"fiore": 0.6, &"sostanza": 0.8},
+	&"giulia": {&"ricordo": 0.6, &"fiore": 0.7, &"carta": 0.6},
+	&"ottavio": {&"attrezzo": 0.6, &"pelle_di_lepre": 0.8, &"carne_cruda": 0.7},
+	&"aldo": {&"soldi": 0.9, &"carta": 0.7, &"arma_da_fuoco": 0.8},
+	&"cuccurullo": {&"arma": 0.9, &"sostanza": 0.9, &"grimaldello": 1.0, &"munizioni": 0.8},
+	&"pina": {&"soldi": 0.9, &"cibo": 0.5, &"sostanza": 0.6},
+	&"chiara": {&"carta": 0.8, &"fiore": 0.6, &"arma": 0.7},
+	&"ettore": {&"fungo": 0.8, &"sostanza": 0.7, &"arnica": 0.9},
+	&"toni": {&"formaggio": 0.9, &"cime_canapa": 1.0, &"latte": 0.7, &"carne_cruda": 0.6},
+	&"gigi": {&"alcolico": 0.7, &"salume": 0.6},
+	&"ines": {&"fiore": 0.6, &"cibo": 0.5},
+	&"nino": {&"arma": 0.9, &"trofeo": 1.0, &"esplosivo": 1.0, &"pelle_di_lepre": 0.8},
+	&"bill": {&"sostanza": 1.0, &"soldi": 0.9, &"alcolico": 0.9},
+}
+## Peso delle domande di gusto: domande sciocche, per rompere il ghiaccio.
+const TASTE_WEIGHT := 1.5
+## Quanto pesa sull'affetto una risposta di gusto che va d'accordo o no con lui.
+const TASTE_AFFECTION := 3.0
 ## Quanto pesa un valore del carattere (0..100, 50 = indifferente) su una domanda che lo
 ## tocca: fede -> "a messa ci va?".
 const VALUE_QUESTIONS := {&"fede": &"fede", &"famiglia": &"famiglia", &"lavoro": &"lavoro", &"comunita": &"quanto_resta"}
@@ -193,11 +224,16 @@ static func candidates(s: DialogueSession, now: float) -> Array[Dictionary]:
 	var story := mind.story
 	var top := step(s)
 	var favourites: Array = FAVOURITES.get(mind.npc_id, [])
-	for q: StringName in PlayerStory.QUESTIONS:
+	for q: StringName in PlayerStory.all_questions():
 		var def := PlayerStory.question(q)
 		if int(def["step"]) > top or PlayerStory.SITUATIONAL.has(q):
 			continue
 		if not _askable(story, q, now):
+			continue
+		if def["kind"] == PlayerStory.TASTE:
+			# di gusti chiede solo chi ha un gusto forte su quella cosa
+			if mind.personality != null and mind.personality.taste(_tags(def)) != 0:
+				out.append({"q": q, "key": q, "about": &"", "weight": TASTE_WEIGHT})
 			continue
 		var w := 1.0
 		if q == &"motivo" and not story.told.has(q):
@@ -210,12 +246,12 @@ static func candidates(s: DialogueSession, now: float) -> Array[Dictionary]:
 			if VALUE_QUESTIONS[value] == q and mind.personality != null:
 				w *= 0.5 + float(mind.personality.values.get(value, 50.0)) / 50.0
 		out.append({"q": q, "key": q, "about": &"", "weight": w})
-	# la cosa strana che ha in mano
+	# la cosa che ha in mano, se è strana o gli interessa
 	var item := odd_item(s)
 	if item != null and s.armed_stance < 0:
 		var k := PlayerStory.key(&"in_mano", item.definition.id)
 		if _askable(story, k, now):
-			var w := IN_HAND_WEIGHT * (FAVOURITE if favourites.has(&"in_mano") else 1.0)
+			var w := IN_HAND_WEIGHT * item_interest(mind, item.definition) * (FAVOURITE if favourites.has(&"in_mano") else 1.0)
 			out.append({"q": &"in_mano", "key": k, "about": item.definition.id, "weight": w})
 	# cosa pensa di un altro
 	if top >= int(PlayerStory.question(&"opinione")["step"]):
@@ -248,9 +284,8 @@ static func choose_question(s: DialogueSession, now: float, rng: RandomNumberGen
 	return list.back()
 
 
-## La cosa strana o vistosa che il giocatore ha in mano: attrezzi, armi, roba
-## ingombrante, materiali. Mai il cibo, le chiavi, le carte (la mela non incuriosisce).
-## Una cosa d'altri no: di quella chiede conto ChallengeTalk.
+## La cosa che il giocatore ha in mano, se a chi parla interessa abbastanza da
+## chiederne (item_interest). Una cosa d'altri no: di quella chiede conto ChallengeTalk.
 static func odd_item(s: DialogueSession) -> ItemInstance:
 	if s.player_agent == null:
 		return null
@@ -259,7 +294,40 @@ static func odd_item(s: DialogueSession) -> ItemInstance:
 		return null
 	if item.owner_id != &"" and item.owner_id != AgentState.PLAYER_ID:
 		return null
-	return item if is_odd(item.definition) else null
+	return item if item_interest(s.mind, item.definition) >= INTEREST_FROM else null
+
+
+## Quanto interessa a `mind` una cosa (0..1): strana o vistosa per tutti (is_odd), di
+## più se gli piace o non la sopporta, e quello che interessa a lui (ITEM_INTEREST).
+## La mela non interessa a nessuno; i fiori a Rosa sì.
+static func item_interest(mind: NpcMind, def: ItemDefinition) -> float:
+	var out := ODD_INTEREST if is_odd(def) else 0.0
+	var mine: Dictionary = ITEM_INTEREST.get(mind.npc_id, {})
+	var marks: Array[StringName] = [def.id]
+	marks.append_array(def.tags)
+	for m in marks:
+		out = maxf(out, float(mine.get(m, 0.0)))
+	if mind.personality != null and out > 0.0:
+		var taste := mind.personality.taste(marks)
+		out += LIKED_INTEREST if taste > 0 else (DISLIKED_INTEREST if taste < 0 else 0.0)
+	return clampf(out, 0.0, 1.0)
+
+
+## Attrezzo o arma (&"attrezzo"), oppure un'altra cosa (&"cosa"): decide le risposte.
+static func item_kind(def: ItemDefinition) -> StringName:
+	if def == null:
+		return &"attrezzo"
+	for tag: StringName in [&"attrezzo", &"arma", &"esplosivo", &"materiale", &"mobile"]:
+		if def.tags.has(tag):
+			return &"attrezzo"
+	return &"attrezzo" if def.carry == &"ingombrante" else &"cosa"
+
+
+static func _tags(def: Dictionary) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for t: Variant in def.get("tags", []):
+		out.append(StringName(t))
+	return out
 
 
 static func is_odd(def: ItemDefinition) -> bool:
@@ -307,10 +375,16 @@ static func ask(s: DialogueSession, pick: Dictionary, ctx: WorldContext, rng: Ra
 		values["oggetto"] = MemoryText.that(item.display_name) if item != null else "quella cosa"
 	# ha già sentito una risposta in giro: chiede se è vero
 	var heard := String(s.mind.story.heard.get(k, ""))
+	var line := ""
 	if heard != "" and def.has("heard"):
 		values["x"] = PlayerStory.x_of(q, heard)
-		return _say(s, StringName("chiede_%s_sentito" % q), ctx, rng, String(def["heard"]), values)
-	return _say(s, StringName("chiede_%s" % q), ctx, rng, String(def["ask"]), values)
+		line = _say(s, StringName("chiede_%s" % (String(q) + "_sentito")), ctx, rng, String(def["heard"]), values)
+	else:
+		line = _say(s, StringName("chiede_%s" % q), ctx, rng, String(def["ask"]), values)
+	# prima di una domanda profonda, un pensiero suo (Giacomo, 06/12/2026)
+	if def.has("reflect"):
+		line = "%s %s" % [_say(s, StringName("riflessione_%s" % q), ctx, rng, String(def["reflect"]), values), line]
+	return line
 
 
 static func _ask_doubt(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
@@ -335,7 +409,10 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 		out.append(_row(MOVE_REFUSE, "Non sono affari <<suoi|tuoi>>."))
 		return out
 	var truth := PlayerStory.truth(s.knowledge, q)
+	var kind := item_kind(ItemDefinition.find(s.curious.get("about", &""))) if q == &"in_mano" else &""
 	for ans: Dictionary in PlayerStory.question(q).get("answers", []):
+		if ans.has("for") and ans["for"] != kind:
+			continue
 		var label := String(ans["row"])
 		if truth != "" and String(ans["id"]) == truth:
 			label = "%s (la verità)" % label
@@ -421,6 +498,9 @@ static func reply(s: DialogueSession, a: String, ctx: WorldContext, rng: RandomN
 		r.add_suspicion(HEARD_OTHER_SUSPICION)
 		return _say_line(s, &"curioso_sentito_no", ctx, rng, {"sentito": PlayerStory.x_of(q, heard)})
 	PlayerTalk.gain_affection(mind, OPEN_AFFECTION, now)
+	var def := PlayerStory.question(q)
+	if def.get("kind", &"") == PlayerStory.TASTE:
+		return _taste_reply(s, q, def, ans, ctx, rng)
 	var taste := pleases(mind, ans)
 	if taste > 0.2:
 		r.adjust(PLEASE * taste, 0.0)
@@ -432,6 +512,21 @@ static func reply(s: DialogueSession, a: String, ctx: WorldContext, rng: RandomN
 		return _say_line(s, &"curioso_sentito_si", ctx, rng)
 	if ans.has("reply"):
 		return _say(s, StringName("risposta_%s" % ("%s_%s" % [q, a])), ctx, rng, String(ans["reply"]), {})
+	return _say_line(s, &"curioso_ok", ctx, rng)
+
+
+## La risposta a una domanda di gusto: la pensate uguale (l'affetto sale) o no (scende).
+static func _taste_reply(s: DialogueSession, q: StringName, def: Dictionary, ans: Dictionary, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var mind := s.mind
+	var his := mind.personality.taste(_tags(def)) if mind.personality != null else 0
+	var match_sign := int(ans.get("likes", 0)) * his
+	var t: Dictionary = PlayerStory.TASTES[q]
+	if match_sign > 0:
+		mind.relationship_with(AgentState.PLAYER_ID).adjust(TASTE_AFFECTION, 0.0)
+		return _say(s, StringName("gusto_%s" % (String(q) + "_uguale")), ctx, rng, String(t["same"]), {})
+	if match_sign < 0:
+		mind.relationship_with(AgentState.PLAYER_ID).adjust(-TASTE_AFFECTION, 0.0)
+		return _say(s, StringName("gusto_%s" % (String(q) + "_diverso")), ctx, rng, String(t["other"]), {})
 	return _say_line(s, &"curioso_ok", ctx, rng)
 
 
