@@ -20,6 +20,9 @@ const HATED := -1.5
 const LIKES_FACT := "gusto_"
 const HATES_FACT := "detesta_"
 
+## Le battute per tema, se l'abitante ne ha (scritte così, la copertura delle voci le riconosce).
+const OWN := {&"interesse_ama": "interesse_ama_%s", &"interesse_odia": "interesse_odia_%s"}
+
 const LINES := {
 	&"interesse_ama": "[[Ah, {tema}! Adesso sì che si ragiona.|{tema}? Me ne <<parli|parla>> pure, che ci passerei le giornate.|Oh, {tema}. Di questo potrei parlare fino a domani.]]",
 	&"interesse_tiepido": "[[Mah, {tema}. Non è proprio il mio genere.|{tema}… sì, va be'. Ognuno ha le sue passioni.|Non ci capisco molto, di {tema}.]]",
@@ -110,7 +113,7 @@ static func notebook_title(fact_id: String, names: Dictionary) -> String:
 
 ## La sua battuta per il tema: prima quella sua per quel tema, poi quella generica.
 static func _say(s: DialogueSession, situation: StringName, id: StringName, ctx: WorldContext, rng: RandomNumberGenerator, values: Dictionary) -> String:
-	var own := StringName("%s_%s" % [situation, id])
+	var own := StringName(OWN[situation] % id) if OWN.has(situation) else situation
 	var text := PlayerTalk.say(s.books, own, s.mind, ctx, rng, &"", values.merged({"tuo_nome": s.mind.player_alias.name if s.mind.player_alias.name != "" else "forestiero"}))
 	if text != "":
 		s.last_situation = own
