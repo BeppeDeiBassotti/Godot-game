@@ -39,6 +39,8 @@ const GRADES := {
 	&"left_unpaid": Grade.NUISANCE,  # debiti non pagati (DebtRules)
 	&"stole_from": Grade.THEFT, &"stole": Grade.THEFT, &"missing_item": Grade.THEFT, &"forced_lock": Grade.THEFT,
 	&"hit": Grade.VIOLENCE, &"knocked_out": Grade.VIOLENCE, &"threatened": Grade.VIOLENCE,
+	# le leve sui segreti (SecretTalk): ricattare, e non tenere la bocca chiusa dopo averlo promesso
+	&"blackmailed": Grade.VIOLENCE, &"betrayed_secret": Grade.NUISANCE,
 	&"hurt_animal": Grade.VIOLENCE, &"blew_up": Grade.VIOLENCE,
 	&"nearly_killed": Grade.GRAVE, &"killed": Grade.GRAVE, &"killed_animal": Grade.GRAVE,
 	# le famiglie di verbi dei segreti (scheda 18, sezione 2): il grado sta qui, non nel segreto
@@ -55,7 +57,7 @@ const LABELS := {
 	Grade.VIOLENCE: "un violento", Grade.GRAVE: "un assassino",
 }
 ## Etichette che dipendono dal fatto più che dal grado.
-const VERB_LABELS := {&"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
+const VERB_LABELS := {&"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
 	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino",
 	&"odd_habit": "un tipo strambo", &"lied_about_self": "un contaballe", &"served_time": "uno che è stato dentro",
 	&"cheats_on": "uno che ha l'amante", &"fathered": "uno con un figlio nascosto", &"hides_kin": "uno che rinnega i suoi",

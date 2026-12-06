@@ -42,6 +42,8 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"blocked_paths": mind.blocked_paths,
 		"last_player_talk": mind.last_player_talk,
 		"last_player_affection_gain": mind.last_player_affection_gain,
+		"warmth": SaveCodec.plain(mind.warmth),
+		"hurry": mind.hurry.duplicate(),
 		"recent_lines": mind.recent_lines.duplicate(),
 		"recent_tics": mind.recent_tics.duplicate(),
 		"topic_progress": mind.topic_progress.duplicate(true),
@@ -116,6 +118,11 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	mind.blocked_paths = int(d.get("blocked_paths", 0))
 	mind.last_player_talk = float(d.get("last_player_talk", -1.0))
 	mind.last_player_affection_gain = float(d.get("last_player_affection_gain", -1.0))
+	mind.warmth = SaveCodec.floats_by_id(d.get("warmth", {}))
+	mind.hurry.clear()
+	var hurry: Dictionary = d.get("hurry", {})
+	for k: Variant in hurry:
+		mind.hurry[String(k)] = float(hurry[k])
 	mind.recent_lines = SaveCodec.names(d.get("recent_lines", []))
 	mind.recent_tics.clear()
 	for t: Variant in d.get("recent_tics", []):

@@ -170,6 +170,9 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 		match o.kind:
 			DialogueOption.Kind.ASK_ENTER:
 				_mark(o, Kind.CONVINCE, enter_chance(s.mind, ctx.hour), _enter_factors(s.mind, ctx.hour), true)
+			DialogueOption.Kind.THRESHOLD:
+				if o.move == ThresholdTalk.Move.ASK:
+					_mark(o, Kind.CONVINCE, enter_chance(s.mind, ctx.hour), _enter_factors(s.mind, ctx.hour), true)
 			DialogueOption.Kind.ASK_FAVOUR:
 				if o.favour != null:
 					_mark(o, Kind.CONVINCE, favour_chance(s, o.favour), _favour_factors(s), true)
@@ -182,6 +185,11 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
 				elif o.act == PhraseActs.CALM:
 					_mark(o, Kind.CONVINCE, PressTalk.calm_chance(s, ctx), _calm_factors(s, ctx))
+			DialogueOption.Kind.SECRET_LEVER:
+				if o.secret != null and o.act == SecretTalk.CONFRONT:
+					_mark(o, Kind.CONVINCE, SecretTalk.confront_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act))
+				elif o.secret != null and o.act == SecretTalk.BLACKMAIL:
+					_mark(o, Kind.INTIMIDATE, SecretTalk.blackmail_chance(s, o.secret, ctx), SecretTalk.factors(s, o.secret, o.act))
 			DialogueOption.Kind.CHALLENGE:
 				var item: ItemInstance = s.challenge.get("item")
 				if item != null and Challenge.CREDIBLE.has(o.move):

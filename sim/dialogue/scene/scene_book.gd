@@ -53,6 +53,18 @@ func add_to(values: Dictionary) -> void:
 	values[SceneGate.ENDING] = ends
 
 
+## Una riga per F3: quante scene sono successe e come sono finite le ultime.
+func describe() -> String:
+	if played.is_empty():
+		return "nessuna vissuta"
+	var ids: Array = played.keys()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return int(played[a]["day"]) > int(played[b]["day"]) if int(played[a]["day"]) != int(played[b]["day"]) else String(a) < String(b))
+	var parts: PackedStringArray = []
+	for id: StringName in ids.slice(0, 3):
+		parts.append("%s → %s (giorno %d)" % [id, played[id]["ending"], int(played[id]["day"])])
+	return "%d vissute, %d segni · %s" % [played.size(), flags.size(), ", ".join(parts)]
+
+
 func to_dict() -> Dictionary:
 	var p := {}
 	for id: StringName in played:

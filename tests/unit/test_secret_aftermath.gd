@@ -1,0 +1,77 @@
+extends TestCase
+## Quando un segreto esce (scheda 18, S6): la promessa rotta arriva al padrone, e le
+## conseguenze scattano una volta sola quando lo sanno tutti.
+
+const S := preload("res://tools/segreti/_base.gd")
+
+
+func _secret(aftermath: Array[StringName]) -> Secret:
+	var s := S.secret(&"forno", &"berto", {
+		"title": "Berto ruba la farina", "vague_title": "Il forno di Berto", "kind": Secret.Kind.SMALL,
+		"fact_verb": &"embezzled", "fact_object": &"farina", "told_as": "{s} ruba la farina", "stake": 60.0,
+	}, [])
+	s.aftermath = aftermath
+	return s
+
+
+func _mind(id: StringName) -> NpcMind:
+	var m := NpcMind.new()
+	m.npc_id = id
+	m.home_place = StringName("casa_%s" % id)
+	return m
+
+
+func test_nothing_happens_while_it_is_buried() -> void:
+	var book := SecretBook.new()
+	var s := _secret([SecretAftermath.SHAME])
+	var minds := {&"berto": _mind(&"berto")}
+	assert_true(SecretAftermath.check(book, s, minds, SecretRules.PUBLIC - 1.0, 10.0, 1).is_empty())
+	assert_false(SecretAftermath.is_ashamed(minds[&"berto"], 1))
+
+
+func test_public_secret_fires_each_entry_once() -> void:
+	var book := SecretBook.new()
+	var s := _secret([SecretAftermath.SHAME, SecretAftermath.STOPS, &"scena"])
+	var berto := _mind(&"berto")
+	var minds := {&"berto": berto}
+	var fired := SecretAftermath.check(book, s, minds, 80.0, 10.0, 4)
+	assert_eq(fired, [SecretAftermath.SHAME, SecretAftermath.STOPS] as Array[StringName], "le voci non ancora fatte restano da scattare")
+	assert_true(SecretAftermath.is_ashamed(berto, 4 + SecretAftermath.SHAME_DAYS))
+	assert_false(SecretAftermath.is_ashamed(berto, 5 + SecretAftermath.SHAME_DAYS), "la vergogna passa")
+	assert_true(CovertRules.is_wary(berto, &"forno", 500), "l'attività nascosta è finita per sempre")
+	assert_true(SecretAftermath.check(book, s, minds, 90.0, 11.0, 4).is_empty(), "una volta sola")
+	assert_false(book.has_fired(&"forno", &"scena"))
+
+
+func test_the_ashamed_skips_what_is_out_of_home_but_not_work() -> void:
+	var berto := _mind(&"berto")
+	berto.workplaces = {&"forno": "fornaio"}
+	for row: Array in [[&"carte", &"osteria"], [&"infornare", &"forno"], [&"cena", &"casa_berto"]]:
+		var a := NpcAction.new()
+		a.id = row[0]
+		a.target_place = row[1]
+		berto.actions.append(a)
+		berto.agenda.add(row[0], String(row[0]), [row[0]] as Array[StringName], 30.0, 1.0, 0.5, 0.5, 2)
+	berto.covert[SecretAftermath.SHAME_KEY] = {"scares": 0, "wary_until": 3}
+	SecretAftermath.after_plan(berto, 2)
+	var outcomes := {}
+	for e in berto.agenda.entries:
+		outcomes[e["id"]] = e["outcome"]
+	assert_eq(outcomes["carte"], CovertRules.GIVEN_UP, "all'osteria non ci va")
+	assert_eq(outcomes["infornare"], "PENDING", "il lavoro sì")
+	assert_eq(outcomes["cena"], "PENDING", "e a casa sua pure")
+
+
+func test_owner_learns_of_the_broken_promise_once() -> void:
+	var book := SecretBook.new()
+	var s := _secret([])
+	var berto := _mind(&"berto")
+	book.pacts[SecretTalk.pact_key(s, &"berto")] = {"kind": SecretTalk.PACT_SILENCE, "hour": 1.0}
+	assert_true(SecretAftermath.betrayal(book, s, berto, 50.0, 5.0) == null, "promessa mantenuta")
+	(book.pacts[SecretTalk.pact_key(s, &"berto")] as Dictionary)["broken"] = 4.0
+	assert_true(SecretAftermath.betrayal(book, s, berto, 5.0, 5.0) == null, "finché non gira non lo sa")
+	var m := SecretAftermath.betrayal(book, s, berto, 30.0, 6.0)
+	assert_not_null(m)
+	assert_eq(m.verb, SecretTalk.VERB_BETRAYED)
+	assert_eq(m.subject, AgentState.PLAYER_ID)
+	assert_true(SecretAftermath.betrayal(book, s, berto, 40.0, 7.0) == null, "una volta sola")

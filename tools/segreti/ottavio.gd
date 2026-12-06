@@ -43,7 +43,7 @@ static func secrets() -> Array[Secret]:
 			"stake": 55.0, "cover": "Sono stato via per lavoro, in Svizzera.",
 			"aftermath": [&"vergogna", &"sollievo"],
 		}, [
-			S.evidence(&"foglio_di_scarcerazione", &"foglio_di_scarcerazione", &"stalla", 55.0, "In stalla, in una scatola di latta, un foglio di scarcerazione a nome Zanetti Ottavio."),
+			S.evidence(&"foglio_di_scarcerazione", &"foglio_di_scarcerazione", &"casa_ottavio", 55.0, "Nel baule di Ottavio, in una scatola di latta, un foglio di scarcerazione a nome Zanetti Ottavio."),
 			S.place(&"ritaglio_incendio", &"ritaglio_incendio", &"casa_ernesto", 30.0, "Nel baule di Ernesto un ritaglio: \"Brucia una cascina, muore il padrone. Fermato il figlio.\""),
 			S.witnessed(&"evita_l_appuntato", &"cambiare_strada", &"piazzetta", 15.0, "Quando vede l'appuntato, Ottavio cambia strada."),
 			S.testimony(&"ernesto@fuoco", &"ernesto", 30.0, "Ernesto: \"Ottavio ha già pagato. Più di quello che doveva.\""),

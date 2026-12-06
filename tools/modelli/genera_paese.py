@@ -21,7 +21,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-import edifici_paese  # noqa: E402
+import edifici_paese
+import indizi_paese  # noqa: E402
 import genera_case  # noqa: E402
 import valle  # noqa: E402
 from terreno import MINE, height  # noqa: E402
@@ -166,6 +167,7 @@ class Scene:
 		self.ids: dict[str, str] = {}
 		self.nodes: list[str] = []
 		self.subs: list[str] = []  # sub_resource (forme delle porte), prima dei nodi
+		self.contenitori: dict = {}  # (edificio, tipo, quale) → id del mobile messo in scena
 
 	def res(self, path: str, typ: str = "PackedScene") -> str:
 		if path not in self.ids:
@@ -360,7 +362,8 @@ CONTENUTI = {
 		"credenza": ["pane", "cipolla"],
 		"comodino": ["barattolo_monete"],
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
-			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia"],
+			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia",
+			"mazzo_carte", "mazzo_carte", "dama", "tombola", "scacchiera"],
 	},
 	"municipio": {
 		"frigo": ["formaggio", "pane"],
@@ -391,7 +394,8 @@ CONTENUTI = {
 		"baule": ["chiave_baita_margaro", "trinciato"],
 	},
 	"osteria": {
-		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino"],
+		# in fondo il mazzo delle carte del giovedì (Interests)
+		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino", "mazzo_carte"],
 	},
 }
 NOMI_CONTENITORI = {"frigo": "Frigorifero", "credenza": "Credenza", "comodino": "Comodino", "baule": "Baule"}
@@ -585,6 +589,8 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			first = nth == 1  # il contenuto di CONTENUTI va solo al primo
 			if not first:
 				cid = f"{cid}_{nth}"
+			sc.contenitori[(name, kind, nth)] = cid  # per gli indizi chiusi nei mobili (indizi_paese.py)
+			sc.contenitori[("@pos", cid)] = (x + dx, cy, z + dz)
 			path = f"res://world/contenitori/{kind}.tscn"
 			lines = [
 				f'[node name="{cid}" parent="Navigazione/Contenitori" instance=ExtResource("{sc.res(path)}")]',
@@ -981,6 +987,9 @@ def main() -> None:
 		# sedie, casse, damigiane: oggetti veri (world/items/pickup.gd), fuori da Navigazione
 		'[node name="Mobili" type="Node3D" parent="."]',
 		"",
+		# le cose da guardare da vicino che sono indizi (world/indizio.gd, indizi_paese.py)
+		'[node name="Indizi" type="Node3D" parent="."]',
+		"",
 	]
 	# armeria (aggiunta per ultima, così le altre risorse tengono il loro numero):
 	# la scena con lo script che mette armi e munizioni sui banchi
@@ -989,6 +998,26 @@ def main() -> None:
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
 	oggetti_sparsi(sc, where)
+	# --- gli indizi da guardare da vicino (scheda 18): la tabella è in indizi_paese.py ---
+	def a_terra(x: float, z: float) -> tuple[float, float, float]:
+		return (x, max(ground(x, z), 0.0), z)
+
+	rx, rz, r_th = RIPARO
+	ow = genera_case.casa_ottavio()[0].st.width
+	carretto = polar(12.5, 180 + 18)
+	mondo = {
+		"riparo_bill": a_terra(rx + rot_y(r_th, 0.3, 1.6)[0], rz + rot_y(r_th, 0.3, 1.6)[1]),
+		"letto_bill": a_terra(rx + rot_y(r_th, -0.7, -0.1)[0], rz + rot_y(r_th, -0.7, -0.1)[1]),
+		"fermata": a_terra(FERMATA[0] - 1.0, FERMATA[1] + 1.2),
+		"panca_fermata": a_terra(FERMATA[0] + 0.8, FERMATA[1] - 0.6),
+		"stalla": world("casa_ottavio", (-ow / 2 - 3.75, 0.0, 4.8)),
+		"fienile": world("casa_ottavio", (-ow / 2 - 5.5, 0.0, 1.5)),
+		"canapaia": a_terra(*CANAPAIA),
+		"sasso_alpeggio": a_terra(ALPEGGIO[0] - 4.0, ALPEGGIO[1] - 3.0),
+		"larice_alpeggio": a_terra(ALPEGGIO[0] + 3.5, ALPEGGIO[1] - 4.5),
+		"carretto": a_terra(*carretto),
+	}
+	indizi_paese.scrivi(sc, where, world, mondo, sc.contenitori, sc.res("res://world/indizio.gd", "Script"))
 	# le piante di canapa di Tóni (fuori da Navigazione: le cime si raccolgono e ricrescono)
 	for i, (cx, cz) in enumerate(CANAPA):
 		sc.instance(f"Canapa{i + 1}", "Mobili", "res://world/nature/pianta_canapa.tscn", tr(cx, ground(cx, cz), cz, i * 1.3))

@@ -123,6 +123,8 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 				var label := "Affare fatto: %s." % Money.text(cash) if d.barter == null else ("Affare fatto." if cash == 0 else "Affare fatto: ci aggiungo %s." % Money.text(cash))
 				out.append(_row(ACCEPT, label, d.price))
 			for f in BUY_OFFERS:
+				if s.at_counter:
+					break  # al banco i prezzi sono quelli (CounterTalk)
 				var total := roundi(d.price * f)
 				if total >= 1 and total < d.price and total - d.barter_value >= 0 and total - d.barter_value <= money:
 					out.append(_row(OFFER, "Facciamo %s?" % Money.text(total - d.barter_value) if d.barter == null else "Ci aggiungo %s." % Money.text(total - d.barter_value), total))
@@ -131,6 +133,8 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 		else:
 			out.append(_row(ACCEPT, "Affare fatto: %s." % Money.text(d.price), d.price))
 			for f in SELL_ASKS:
+				if s.at_counter:
+					break
 				var asked := roundi(d.price * f)
 				if asked > d.price:
 					out.append(_row(OFFER, "Facciamo %s?" % Money.text(asked), asked))
@@ -250,6 +254,8 @@ static func barter(s: DialogueSession, item: ItemInstance, ctx: WorldContext, rn
 ## Una frase scritta che parla di comprare, vendere o di una cifra (FreeTalk la manda qui).
 static func say_text(s: DialogueSession, c: Claim, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	if c.act == PhraseActs.OFFER and s.deal != null:
+		if s.at_counter and s.deal.barter == null and c.amount != s.deal.price:
+			return CounterTalk.fixed_price(s, ctx, rng)  # al banco non si tratta
 		var words := " %s " % KeywordReader.normalise(c.text)
 		if c.amount < 0 and (words.contains("sconto") or words.contains("troppo car") or words.contains("costa troppo")):
 			return offer(s, roundi(s.deal.price * BUY_OFFERS[0]) if s.deal.side == Deal.Side.BUY else roundi(s.deal.price * SELL_ASKS[0]), ctx, rng)
@@ -312,9 +318,13 @@ static func _close(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGener
 		return _say(s, &"commercio_no_soldi" if res["why"] == &"soldi" else &"commercio_posto", ctx, rng)
 	if d.insults == 0:
 		s.remember(&"traded_with", DEAL_MEMORY, d.item.item_id)
-	if int(res["change"]) > 0:
-		return _say(s, &"commercio_fatto_resto", ctx, rng, {"resto": Money.text(int(res["change"]))})
-	return _say(s, &"commercio_fatto", ctx, rng)
+	var line := _say(s, &"commercio_fatto_resto", ctx, rng, {"resto": Money.text(int(res["change"]))}) if int(res["change"]) > 0 else _say(s, &"commercio_fatto", ctx, rng)
+	if s.at_counter:
+		# al banco: "Desidera altro?" e di nuovo la merce (CounterTalk)
+		var more := CounterTalk.anything_else(s, d.side, ctx, rng)
+		if more != "":
+			line += " " + more
+	return line
 
 
 static func _reset(s: DialogueSession) -> void:
