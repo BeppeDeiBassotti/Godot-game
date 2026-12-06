@@ -176,3 +176,25 @@ func test_only_suspicions_or_other_people_cannot_be_denounced() -> void:
 	var berto := _setup([&"sacchi", &"registro"])
 	(berto["s"] as DialogueSession).secret_pick = berto["secret"]
 	assert_false(_acts(SecretTalk.lever_options(berto["s"])).has(SecretTalk.DENOUNCE), "e non si denuncia al diretto interessato")
+
+
+func test_the_fearful_owner_offers_money_for_silence_once() -> void:
+	var d := _setup([&"sacchi", &"registro"], 80.0, Secret.Kind.SMALL, 10.0)
+	var s: DialogueSession = d["s"]
+	var secret: Secret = d["secret"]
+	var ctx: WorldContext = d["ctx"]
+	assert_eq(SecretTalk.opening(s, ctx, ctx.rng), "", "finché non sa che lo sai non offre niente")
+	(d["k"] as PlayerKnowledge).find_clue(Clue.confessed_id(secret.id), 2.0)
+	assert_true(SecretTalk.opening(s, ctx, ctx.rng) != "", "adesso sì")
+	assert_eq(_acts(SecretTalk.offer_options(s)), [SecretTalk.TAKE, SecretTalk.DECLINE])
+	SecretTalk.answer_offer(s, true, ctx, ctx.rng)
+	assert_eq(ctx.player.money, SecretTalk.price(secret), "ha pagato lui")
+	assert_eq(String(SecretTalk.pact_of(s, secret)["kind"]), SecretTalk.PACT_SILENCE, "ed è una promessa")
+	assert_true(SecretTalk.offer_options(s).is_empty())
+	assert_eq(SecretTalk.opening(s, ctx, ctx.rng), "", "una volta sola")
+
+
+func test_who_has_guts_does_not_pay_for_silence() -> void:
+	var d := _setup([&"sacchi", &"registro"], 80.0, Secret.Kind.SMALL, 95.0)
+	(d["k"] as PlayerKnowledge).find_clue(Clue.confessed_id((d["secret"] as Secret).id), 2.0)
+	assert_eq(SecretTalk.opening(d["s"], d["ctx"], d["ctx"].rng), "")
