@@ -1438,7 +1438,7 @@ container_id = &"credenza_osteria"
 owner_id = &"rosa"
 place_id = &"osteria"
 display_name = "Dispensa dell'osteria"
-content_ids = Array[StringName]([&"minestra", &"minestra", &"minestra", &"pane", &"pane", &"pane", &"formaggio", &"salame", &"salame", &"vino", &"vino", &"vino"])
+content_ids = Array[StringName]([&"minestra", &"minestra", &"minestra", &"pane", &"pane", &"pane", &"formaggio", &"salame", &"salame", &"vino", &"vino", &"vino", &"mazzo_carte"])
 
 [node name="stufa_osteria" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(0.2756, 0, -0.9613, 0, 1.0000, 0, 0.9613, 0, 0.2756, 20.354, 0.000, -9.738)
@@ -1997,7 +1997,7 @@ container_id = &"credenza_pina_2"
 owner_id = &"pina"
 place_id = &"negozio"
 display_name = "Dispensa del negozio"
-content_ids = Array[StringName]([&"pane", &"pane", &"pane", &"formaggio", &"formaggio", &"salame", &"salame", &"latte", &"latte", &"patata", &"patata", &"patata", &"carota", &"carota", &"cipolla", &"mela", &"mela", &"pera", &"pomodoro", &"uva", &"vino", &"torcia"])
+content_ids = Array[StringName]([&"pane", &"pane", &"pane", &"formaggio", &"formaggio", &"salame", &"salame", &"latte", &"latte", &"patata", &"patata", &"patata", &"carota", &"carota", &"cipolla", &"mela", &"mela", &"pera", &"pomodoro", &"uva", &"vino", &"torcia", &"mazzo_carte", &"mazzo_carte", &"dama", &"tombola", &"scacchiera"])
 
 [node name="gabinetto_negozio" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, -0.9659, 9.411, 2.900, 24.344)
