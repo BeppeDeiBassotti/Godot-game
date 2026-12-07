@@ -9,6 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### La voce (prova)
+- **Download dell'LLM controllati** (PR #NN): il motore (llama.cpp) e il modello (Gemma 4 E2B) si scaricano a una versione fissa dalle fonti ufficiali, e dopo lo scaricamento il gioco controlla l'impronta SHA-256 di ogni file. Se non torna, il file si cancella e non si usa. Un modello scaricato prima si ricontrolla una volta.
+- **Bill si ricorda la chiacchierata** (PR #NN): anche chiudendo e riaprendo la scena di prova (Ricomincia gli fa dimenticare tutto). Sotto la chat compaiono i tempi del modello, per capire dove sta la lentezza.
+
+### La voce (prova)
 - **Bill parla con un LLM sul tuo PC** (PR #224): una scena di prova a parte, `world/prova_llm/prova_llm.tscn`, dove scrivi a Bill e risponde un piccolo modello gratuito che gira in locale. Il gioco scarica da solo, una volta sola, il motore (llama.cpp) e il modello (Gemma 4 E2B, circa 3 GB) e li accende: niente da installare. Il gioco decide cosa può dire secondo l'intesa (una barra da spostare a mano): le verità che non ti ha ancora concesso il modello non le riceve proprio. Un campo "Cosa sta succedendo" prova i rami di scena lasciati al modello. Guida passo passo in `docs/PROVA_LLM.md`.
 
 ### Audio

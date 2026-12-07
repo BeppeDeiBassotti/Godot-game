@@ -24,6 +24,8 @@ var server_name := ""
 var base_url := ""
 var model := ""
 var busy := false
+## I tempi dell'ultima risposta, a parole (se il server li manda: llama.cpp sì).
+var last_timings := ""
 
 
 ## Cerca un server acceso e il suo modello. Emette status_changed.
@@ -73,7 +75,25 @@ func ask(body: Dictionary) -> void:
 		else:
 			failed.emit("Il modello ha risposto vuoto.")
 		return
+	last_timings = timings_text(data)
 	replied.emit(text, seconds)
+
+
+## "letto 1500 parole in 12,0 s · scritto 40 in 4,1 s" dai tempi di llama.cpp: dice se
+## la lentezza sta nel leggere le istruzioni o nello scrivere la risposta.
+static func timings_text(data: Variant) -> String:
+	if not (data is Dictionary):
+		return ""
+	var t: Variant = (data as Dictionary).get("timings", null)
+	if not (t is Dictionary):
+		return ""
+	var d := t as Dictionary
+	var pn := int(d.get("prompt_n", 0))
+	var pms := float(d.get("prompt_ms", 0.0))
+	var gn := int(d.get("predicted_n", 0))
+	var gms := float(d.get("predicted_ms", 0.0))
+	var speed := gn / (gms / 1000.0) if gms > 0.0 else 0.0
+	return "letti %d pezzi di parola in %.1f s · scritti %d in %.1f s (%.1f al secondo)" % [pn, pms / 1000.0, gn, gms / 1000.0, speed]
 
 
 ## Il primo modello di chat nell'elenco di /v1/models (salta quelli per gli embedding).
