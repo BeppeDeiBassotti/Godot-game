@@ -148,6 +148,40 @@ const TOWARD := {
 const ON_THE_WAY := "sto andando a sbrigare una cosa"
 
 
+## Quando non ha più impegni oggi, {dopo_dove} dice questo.
+const LATER_NOWHERE := "dalle mie parti"
+
+
+## I segnaposto del rimando: dove e quando lo si trova dopo, dal prossimo impegno di oggi
+## che non è ancora cominciato. {dopo_dove} = "all'osteria", "a casa", "in chiesa";
+## {dopo_ora} = "18:00" (vuoto se non ha più impegni). Un impegno di nascosto non lo dice:
+## si salta (CovertRules).
+static func later_values(mind: NpcMind, names: Dictionary = {}) -> Dictionary:
+	var out := {"dopo_dove": LATER_NOWHERE, "dopo_ora": ""}
+	if mind == null or mind.agenda == null:
+		return out
+	for e: Dictionary in mind.agenda.entries:
+		if not Agenda.is_open(e) or float(e["start"]) <= mind._now or e.has("covert"):
+			continue
+		var place := later_place(mind, e)
+		if place == &"":
+			continue
+		out["dopo_dove"] = "a casa" if place == mind.home_place else Claim.place_phrase(place, names)
+		out["dopo_ora"] = Agenda.clock(float(e["start"]))
+		return out
+	return out
+
+
+## Il posto di una voce d'agenda: quello scritto nella voce, o la meta della sua azione.
+static func later_place(mind: NpcMind, entry: Dictionary) -> StringName:
+	if entry.has("place") and String(entry["place"]) != "":
+		return StringName(entry["place"])
+	for a in mind.actions:
+		if (entry["actions"] as Array).has(String(a.id)) and a.target_place != &"":
+			return a.target_place
+	return &""
+
+
 ## La frase per {sto}: cosa sta facendo `mind` adesso, detto da lui.
 static func clause(mind: NpcMind) -> String:
 	if mind == null or mind.current == null:

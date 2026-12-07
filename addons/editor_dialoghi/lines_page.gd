@@ -7,6 +7,9 @@ extends HSplitContainer
 
 signal status(text: String)
 
+## I segnaposto che funzionano in ogni frase, qualunque sia la situazione.
+const EVERYWHERE := "In ogni frase: {npc} il suo nome, {tuo_nome} come chiama il giocatore, {sto} cosa sta facendo («sto spaccando la legna»), {dopo_dove} dove sarà dopo («all'osteria», «a casa»; «dalle mie parti» se oggi non ha più impegni), {dopo_ora} a che ora («18:00»)."
+
 var npc: StringName
 var lines: Dictionary = {}
 var dirty := false
@@ -25,6 +28,10 @@ var _new_about: LineEdit
 var _new_about_how: OptionButton
 var _new_preview: Label
 var _known: Array[String] = []
+## Cosa fa la finestrella: "new" situazione nuova, "rename" cambia le condizioni di
+## quella scelta, "move" sposta una frase sola (_moving) in un'altra situazione.
+var _mode := "new"
+var _moving: Dictionary = {}
 
 
 func _ready() -> void:
@@ -48,6 +55,11 @@ func _ready() -> void:
 	add_key.text = "+ Situazione"
 	add_key.pressed.connect(_ask_new_key)
 	buttons.add_child(add_key)
+	var edit_key := Button.new()
+	edit_key.text = "Cambia condizioni"
+	edit_key.tooltip_text = "Cambia la situazione o le condizioni (di notte, se ti vuole bene…) di tutte le frasi della situazione scelta."
+	edit_key.pressed.connect(_ask_rename_key)
+	buttons.add_child(edit_key)
 	var del_key := Button.new()
 	del_key.text = "Togli situazione"
 	del_key.pressed.connect(_remove_key)
@@ -153,7 +165,7 @@ func _show_key(key: String) -> void:
 		_hint.text = "Le frasi di %s, raggruppate per situazione. Dopo @ ci sono le condizioni (di notte, se ti vuole bene…). Nelle frasi: {saluto}, {npc} e gli altri segnaposto tra graffe, [[una|altra]] per le varianti, <<Lei|tu>> per il registro." % String(npc).capitalize()
 		return
 	_title.text = DialogueSources.describe_key(key)
-	_hint.text = "Chiave: %s · %d frasi. Il gioco ne sceglie una a caso tra quelle che vanno bene." % [key, (lines[key] as Array).size()]
+	_hint.text = "Chiave: %s · %d frasi. Il gioco ne sceglie una a caso tra quelle che vanno bene.\n%s" % [key, (lines[key] as Array).size(), EVERYWHERE]
 	var list: Array = lines[key]
 	for i in list.size():
 		_rows.add_child(_row(list, i))
@@ -182,6 +194,13 @@ func _row(list: Array, i: int) -> Control:
 		e["nota"] = t
 		_touch())
 	side.add_child(note)
+	var actions := HBoxContainer.new()
+	side.add_child(actions)
+	var move := Button.new()
+	move.text = "Sposta"
+	move.tooltip_text = "Sposta solo questa frase in un'altra situazione o con altre condizioni."
+	move.pressed.connect(func() -> void: _ask_move_line(e))
+	actions.add_child(move)
 	var del := Button.new()
 	del.text = "Togli"
 	del.pressed.connect(func() -> void:
@@ -189,7 +208,7 @@ func _row(list: Array, i: int) -> Control:
 		_touch()
 		_show_key(_key)
 		_fill_tree())
-	side.add_child(del)
+	actions.add_child(del)
 	return box
 
 
@@ -274,13 +293,45 @@ func _build_dialog() -> void:
 
 
 func _ask_new_key() -> void:
+	_open_dialog("new", "Nuova situazione", "Aggiungi", _key.get_slice("@", 0))
+
+
+## Cambia situazione o condizioni a tutte le frasi della situazione scelta.
+func _ask_rename_key() -> void:
+	if _key == "" or not lines.has(_key):
+		status.emit("Scegli prima una situazione a sinistra.")
+		return
+	_open_dialog("rename", "Cambia condizioni", "Cambia", _key)
+
+
+## Sposta una frase sola in un'altra situazione (o la stessa con altre condizioni).
+func _ask_move_line(e: Dictionary) -> void:
+	_moving = e
+	_open_dialog("move", "Sposta la frase", "Sposta", _key)
+
+
+func _open_dialog(mode: String, title: String, ok: String, key: String) -> void:
 	if _known.is_empty():
 		_known = DialogueSources.known_situations()
-	_new_name.text = _key.get_slice("@", 0)
-	for c: CheckBox in _new_checks.values():
-		c.button_pressed = false
+	_mode = mode
+	_dialog.title = title
+	_dialog.ok_button_text = ok
+	var parts := key.split("@")
+	_new_name.text = parts[0] if not parts.is_empty() else ""
+	for tag: String in _new_checks:
+		(_new_checks[tag] as CheckBox).button_pressed = parts.has(tag)
 	_new_about.text = ""
 	_new_about_how.select(0)
+	for tag in parts:
+		if tag.begins_with("su="):
+			var who := tag.trim_prefix("su=")
+			var how := 0
+			if who.ends_with("+"):
+				how = 1
+			elif who.ends_with("-"):
+				how = 2
+			_new_about.text = who.trim_suffix("+").trim_suffix("-")
+			_new_about_how.select(how)
 	_refresh_new()
 	_dialog.popup_centered()
 	_new_name.grab_focus()
@@ -305,22 +356,69 @@ func _refresh_new() -> void:
 			_new_list.add_item(s)
 	var key := _new_key()
 	var problem := DialogueSources.check_key(key)
+	var same := key == _key and _mode != "new"
 	if problem != "":
 		_new_preview.text = problem
+	elif same:
+		_new_preview.text = "È la situazione di adesso: cambia qualcosa."
+	elif lines.has(key) and _mode != "new":
+		_new_preview.text = "C'è già «%s»: le frasi si aggiungono a quelle." % DialogueSources.describe_key(key)
 	elif lines.has(key):
 		_new_preview.text = "C'è già: %s" % DialogueSources.describe_key(key)
 	else:
 		var known := _known.has(key.get_slice("@", 0).get_slice(":", 0))
 		_new_preview.text = "%s%s" % [DialogueSources.describe_key(key), "" if known else "\nAttenzione: nessun abitante ha questa situazione. Se il gioco non la chiede, la frase non uscirà mai."]
-	_dialog.get_ok_button().disabled = problem != "" or lines.has(key)
+	_dialog.get_ok_button().disabled = problem != "" or same or (lines.has(key) and _mode == "new")
 
 
 func _on_new_key() -> void:
 	var key := _new_key()
-	if DialogueSources.check_key(key) != "" or lines.has(key):
+	if DialogueSources.check_key(key) != "":
+		return
+	if _mode == "rename":
+		_rename_key(key)
+		return
+	if _mode == "move":
+		_move_line(key)
+		return
+	if lines.has(key):
 		return
 	lines[key] = [{"testo": "", "nota": ""}]
 	_touch()
+	_key = key
+	_fill_tree()
+	_show_key(key)
+
+
+func _rename_key(key: String) -> void:
+	if key == _key or not lines.has(_key):
+		return
+	var moved: Array = lines[_key]
+	lines.erase(_key)
+	if lines.has(key):
+		(lines[key] as Array).append_array(moved)
+	else:
+		lines[key] = moved
+	_touch()
+	status.emit("Ora è «%s» (Ricarica per tornare indietro, finché non salvi)." % DialogueSources.describe_key(key))
+	_key = key
+	_fill_tree()
+	_show_key(key)
+
+
+func _move_line(key: String) -> void:
+	if key == _key or not lines.has(_key) or _moving.is_empty():
+		return
+	var list: Array = lines[_key]
+	list.erase(_moving)
+	if not lines.has(key):
+		lines[key] = []
+	(lines[key] as Array).append(_moving)
+	if list.is_empty():
+		lines.erase(_key)
+	_moving = {}
+	_touch()
+	status.emit("Frase spostata in «%s»." % DialogueSources.describe_key(key))
 	_key = key
 	_fill_tree()
 	_show_key(key)

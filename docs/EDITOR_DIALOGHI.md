@@ -34,6 +34,7 @@ Sono le battute di tutti i giorni: il saluto, la chiacchiera, cosa dice quando h
 Dentro le frasi puoi usare:
 
 - `{saluto}`, `{npc}`, `{posto}` e gli altri tra graffe: li riempie il gioco (il saluto giusto per l'ora, un nome, un posto). Lasciali come sono.
+- In **ogni** frase, qualunque sia la situazione, funzionano: `{npc}` (il suo nome), `{tuo_nome}` (come chiama il giocatore), `{sto}` (cosa sta facendo: «sto spaccando la legna»), `{dopo_dove}` (dove sarà dopo, dal suo prossimo impegno di oggi: «all'osteria», «in chiesa», «a casa»; se oggi non ha più impegni, «dalle mie parti») e `{dopo_ora}` (a che ora: «18:00»). Esempio per «basta»: «Capo, la mia testa è piena. Dopo mi trovi {dopo_dove}, se vuoi fare due chiacchiere.» Un impegno segreto non lo dice mai.
 - `[[una|altra]]`: il gioco sceglie una delle parole a caso. Così una frase sola ne vale due.
 - `<<Lei|tu>>`: la prima se ti dà del Lei, la seconda se ti dà del tu.
 
@@ -80,6 +81,16 @@ Il gioco non legge la scena così come la scrivi: legge una sua copia "esportata
 - **Esporta per il gioco** rifà l'esportazione a mano, se mai servisse.
 
 Inky (`docs/INKY.md`) resta comodo per **giocare** una scena mentre la scrivi, ma non è obbligatorio.
+
+## 5b. Pagina «Parole»
+
+Sono le parole che, se il giocatore le **scrive** parlando con un abitante, fanno scattare una reazione. Valgono per **tutti** gli abitanti, non solo per quello scelto in alto. Tre elenchi, una parola per riga:
+
+- **Parolacce**: dette così, non contro chi ascolta («cazzo, che freddo»). Chi è di chiesa o delicato si offende e alla seconda chiude il discorso; chi è sboccato ride; agli altri non fa niente.
+- **Insulti**: contro chi ascolta («sei un cretino»). Calano affetto e fiducia.
+- **Volgari**: se in un insulto c'è anche una di queste, è un **insulto pesante**: lo ricorda per giorni, la fiducia cala molto, chi è fiero ti caccia. Valgono anche per il nome: se ti presenti con un nome volgare non lo prende.
+
+Una parola vale anche **dentro** una più lunga: «stronz» prende stronzo, stronza, stronzate. Se vuoi la parola intera, metti `_` all'inizio o alla fine: `porco_` non prende «porcospino». Niente accenti né punteggiatura (li toglie lui). In basso, **Prova una frase**: scrivi quello che direbbe il giocatore e vedi subito cosa scatterebbe. Il gioco ha anche un piccolo modello che capisce alcuni insulti scritti in altri modi, ma le parole di questi elenchi valgono sempre. Un elenco vuoto non si salva.
 
 ## 6. Cosa succede se sbaglio
 
