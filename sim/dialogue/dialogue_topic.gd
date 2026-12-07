@@ -65,6 +65,10 @@ extends Resource
 @export_multiline var lie: String
 ## Cosa "impara" il giocatore dalla bugia (un fatto falso, utile per smascherarla).
 @export var lie_teaches: Array[StringName] = []
+## Quanto spesso mente su questa domanda, in partenza (percento, 0..90): alla probabilità si
+## aggiungono il sospetto verso il giocatore e la poca onestà del carattere
+## (DialogueSession.lie_chance()). 20 = normale; 0 = mente solo se sospetta o è disonesto.
+@export var lie_base: float = 20.0
 @export_group("")
 
 @export_group("Effetti")

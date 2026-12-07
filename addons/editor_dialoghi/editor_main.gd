@@ -59,6 +59,9 @@ func _ready() -> void:
 	_tabs.add_child(_scenes)
 	for page: Control in [_lines, _topics, _scenes]:
 		page.connect(&"status", say)
+	_topics.connect(&"open_scene", func(path: String, knot: String) -> void:
+		_tabs.current_tab = _scenes.get_index()
+		_scenes.call(&"show_scene", path, knot))
 	_fill_npcs()
 
 

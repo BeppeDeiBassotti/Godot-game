@@ -62,7 +62,7 @@ func test_argomenti_andata_e_ritorno() -> void:
 
 
 func test_argomenti_sbagliati() -> void:
-	var bad: Array[Dictionary] = [{"id": "a"}, {"id": "a"}, {"id": "b", "parent_id": "zzz"}, {"id": "con spazio"}]
+	var bad: Array[Dictionary] = [{"id": "a", "question": "?", "answer_surface": "x"}, {"id": "a", "question": "?", "answer_surface": "x"}, {"id": "b", "parent_id": "zzz", "question": "?", "answer_surface": "x"}, {"id": "con spazio", "question": "?", "answer_surface": "x"}]
 	var problems := DialogueSources.check_topics(bad)
 	assert_eq(problems.size(), 3, str(problems))
 
@@ -106,3 +106,46 @@ func test_la_scena_vera_di_bill_si_legge() -> void:
 	assert_eq(m.knots.size(), 8)
 	assert_eq(m.choices("apre").size(), 3)
 	assert_eq(m.to_text(), FileAccess.get_file_as_string("res://data/dialogue/ink/sei_anni.ink"))
+
+
+func test_i_testi_di_bill_passano_i_controlli_dell_editor() -> void:
+	var lines := DialogueSources.load_lines(&"bill")
+	for key: String in lines:
+		assert_eq(DialogueSources.check_key(key), "", key)
+		for e: Dictionary in lines[key]:
+			assert_eq(DialogueSources.check_line(String(e["testo"])), "", String(e["testo"]))
+	assert_eq(DialogueSources.check_topics(DialogueSources.load_topic_dicts(&"bill")).size(), 0)
+
+
+func test_i_controlli_trovano_gli_errori() -> void:
+	assert_true(DialogueSources.check_line("Ciao [[capo|amico") != "")
+	assert_true(DialogueSources.check_line("<<Venga|vieni>> qui") == "")
+	assert_true(DialogueSources.check_line(">>Venga|vieni<< qui") != "")
+	var loop: Array[Dictionary] = [
+		{"id": "a", "question": "A?", "answer_surface": "a", "parent_id": "b"},
+		{"id": "b", "question": "B?", "answer_surface": "b", "parent_id": "a"},
+		{"id": "c", "question": "", "answer_surface": ""},
+	]
+	var problems := DialogueSources.check_topics(loop)
+	assert_true(problems.size() >= 4, str(problems))
+
+
+func test_i_segni_dell_editor_non_finiscono_nel_gioco() -> void:
+	var t := DialogueSources.topic_from_dict({"id": "x", "question": "X?", "answer_surface": "x", "_nuovo": true, "lie_base": 5.0})
+	assert_eq(String(t.id), "x")
+	assert_almost(t.lie_base, 5.0)
+
+
+func test_le_etichette_hanno_titolo_e_rimandi() -> void:
+	assert_true(DialogueSources.knowledge_title("bill_compra_da_ernesto") != "")
+	var uses := DialogueSources.knowledge_usages("bill_compra_da_ernesto", &"bill", DialogueSources.load_topic_dicts(&"bill"))
+	assert_true(uses.size() >= 1)
+	assert_true(DialogueSources.name_choices("segreto").size() > 10)
+	assert_true(DialogueSources.name_choices("indizio").size() > 10)
+	assert_true(DialogueSources.name_choices("posto").size() > 10)
+
+
+func test_una_scena_rotta_non_passa_il_controllo() -> void:
+	var page := load("res://addons/editor_dialoghi/scenes_page.gd")
+	assert_eq((page.call(&"check_scene", "res://data/dialogue/ink/sei_anni.json") as Array).size(), 0)
+	assert_true((page.call(&"check_scene", "res://tests/unit/dati/scena_rotta.json") as Array).size() > 0)

@@ -120,6 +120,26 @@ func open(npc_id: StringName) -> void:
 	_open_scene(_files[0])
 
 
+## Apre una scena su un riquadro (dai rimandi delle etichette).
+func show_scene(path: String, knot: String) -> void:
+	var i := _files.find(path)
+	if i < 0:
+		status.emit("La scena %s non è di questo abitante." % path.get_file())
+		return
+	if path != _path:
+		if dirty:
+			status.emit("Prima salva o ricarica la scena aperta.")
+			return
+		_scene_menu.select(i)
+		_open_scene(path)
+	if knot != "" and _graph.has_node(NodePath(knot)):
+		_graph.set_selected(_graph.get_node(NodePath(knot)))
+		_show_knot(knot)
+		var node := _graph.get_node(NodePath(knot)) as GraphNode
+		_graph.scroll_offset = node.position_offset * _graph.zoom - Vector2(60, 60)
+		_need_frame = false
+
+
 ## Le scene di un abitante: i .ink con "# abitante: <id>" nell'intestazione.
 static func scenes_of(npc_id: StringName) -> PackedStringArray:
 	var out := PackedStringArray()
@@ -438,14 +458,43 @@ func _compile() -> String:
 		return "scarico il compilatore delle scene (una volta sola, circa 20 MB): esporto appena ha finito"
 	var ink := ProjectSettings.globalize_path(_path)
 	var json := ink.get_basename() + ".json"
+	# Prima in una copia di prova: il .json del gioco si sostituisce solo se la scena
+	# si compila e passa tutti i controlli (InkSceneCheck), così una scena rotta non
+	# arriva mai nel gioco.
+	var trial := ProjectSettings.globalize_path(TOOL_DIR).path_join("prova_%s.json" % _path.get_file().get_basename())
 	var out: Array = []
-	var code := OS.execute(exe, ["-o", json, ink], out, true)
+	var code := OS.execute(exe, ["-o", trial, ink], out, true)
 	if code != 0:
 		push_warning("Scena in Ink: " + "\n".join(PackedStringArray(out)))
-		return "La scena ha un errore, il gioco non è aggiornato: %s" % "".join(PackedStringArray(out)).strip_edges().left(200)
+		return "ERRORE nella scena, il gioco usa ancora la versione di prima: %s" % _first_error(PackedStringArray(out))
+	var problems := check_scene(trial)
+	if not problems.is_empty():
+		return "La scena ha un problema, il gioco usa ancora la versione di prima: %s%s" % [problems[0], (" (e altri %d)" % (problems.size() - 1)) if problems.size() > 1 else ""]
+	DirAccess.copy_absolute(trial, json)
+	DirAccess.remove_absolute(trial)
 	if Engine.is_editor_hint():
 		EditorInterface.get_resource_filesystem().scan()
 	return "esportata per il gioco"
+
+
+## I problemi di una scena compilata: si carica e si provano tutte le strade, come in CI.
+static func check_scene(json_path: String) -> Array[String]:
+	var errors: Array[String] = []
+	var scene := InkSceneRun.load_scene(json_path, errors)
+	if scene == null:
+		return errors if not errors.is_empty() else ["la scena non si carica"] as Array[String]
+	errors.append_array(InkSceneCheck.problems(scene))
+	return errors
+
+
+## La prima riga utile dell'errore del compilatore, senza il percorso del file.
+static func _first_error(lines: PackedStringArray) -> String:
+	for l in "\n".join(lines).split("\n"):
+		var t := l.strip_edges()
+		if t.begins_with("ERROR") or t.contains("error"):
+			var at := t.find("line ")
+			return (t.substr(at) if at >= 0 else t).left(200)
+	return "\n".join(lines).strip_edges().left(200)
 
 
 func _find_inklecate() -> String:
