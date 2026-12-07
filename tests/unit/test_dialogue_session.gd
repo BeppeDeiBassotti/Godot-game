@@ -158,3 +158,15 @@ func test_every_choice_has_a_reply_in_the_phrase_book() -> void:
 		for line in BASE.lines:
 			found = found or line.situation == c.reply_situation
 		assert_true(found, "manca una frase per la situazione %s (scelta %s)" % [c.reply_situation, c.id])
+
+
+func test_lie_base_sets_how_often_a_topic_lies() -> void:
+	var s := _start()
+	var t := DialogueTopic.new()
+	t.lie = "Niente."
+	var normal := s.lie_chance(t)
+	t.lie_base = 0.0
+	assert_almost(s.lie_chance(t), maxf(normal - 0.2, 0.0))
+	t.lie_base = 90.0
+	assert_true(s.lie_chance(t) >= normal)
+	assert_true(s.lie_chance(t) <= 0.9)

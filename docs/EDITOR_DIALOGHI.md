@@ -42,17 +42,23 @@ Dentro le frasi puoi usare:
 Sono le **domande che puoi fare a Bill** dal menu del dialogo, ognuna con le sue risposte.
 
 - **A sinistra** le domande, ad albero: una domanda spostata a destra sotto un'altra è un **seguito**, e nel gioco compare solo dopo aver fatto quella sopra.
-- **A destra** la scheda della domanda scelta. Passa con il mouse sul nome giallo di un campo per leggere a cosa serve. I più importanti:
-  - **Domanda del giocatore**: la riga del menu.
-  - **Risposta in superficie**, **Mezza verità**, **Verità**: cosa risponde, secondo quanto ti stima. Sotto ognuna, la **stima** che serve (da -100 a 100).
-  - **Bugia (copertura)**: cosa racconta per coprire un segreto.
-  - **Cosa impara…**: le cose che il giocatore viene a sapere (finiscono nel taccuino e aprono altre domande), separate da virgola.
-  - **Compare se sai**: la domanda si vede solo se sai già certe cose.
-  - **Segreto** e **Delicatezza**: se la domanda tocca un segreto, e quanto è delicata.
-  - **Nota per chi scrive**, in fondo: per te, il gioco non la usa.
+- **A destra** la scheda della domanda scelta, divisa in riquadri. **Sotto ogni campo c'è scritto a cosa serve**, in grigio. In breve:
+  - **La domanda**: cosa dice il giocatore, a quale domanda segue (si sceglie da un elenco), di quale posto o persona parla (pulsante **Scegli…**).
+  - **Le risposte di Bill**: superficie, mezza verità e verità. Accanto a ognuna, a destra, la **stima minima** che serve; sotto, **Il giocatore scopre** con le etichette. Bill dà la risposta più sincera che la stima gli permette. Poi il **Rifiuto**: cosa dice quando la stima non basta neanche per la superficie.
+  - **La bugia**: cosa racconta al posto della verità, **Quanto spesso mente** (20 = normale, 0 = solo se sospetta di te o è disonesto, 90 = quasi sempre; sospetto e carattere si aggiungono) e cosa si mette in testa il giocatore.
+  - **Quando compare la domanda**: solo se il giocatore sa certe cose, o sparisce se ne sa altre, o dopo un indizio (pulsante **Scegli…**), o mentre Bill fa una certa cosa.
+  - **Segreto ed effetti**: il segreto che la domanda tocca (pulsante **Scegli…**), quanto sale il sospetto, quanto cambiano affetto e fiducia.
+  - **Per chi scrive**: il nome interno (non si cambia: le partite salvate lo ricordano) e la nota.
 - **+ Argomento** fa una domanda nuova; **+ Seguito** una domanda che segue quella scelta; **Elimina** la toglie (prima vanno tolti i suoi seguiti).
 
-Un campo lasciato vuoto (o al suo valore di partenza) vuol dire "niente di speciale".
+### Le etichette
+
+Le parole come `bill_compra_in_paese` sono **etichette**: il nome breve di una cosa che il giocatore può sapere. Nel taccuino del giocatore diventano una frase (`bill_compra_in_paese` → «Bill compra la sua roba da uno del paese, la domenica mattina»).
+
+- Passa con il mouse su un'etichetta per leggere la sua frase del taccuino. Se è **rossa**, non ha ancora una frase: dimmelo e la aggiungo.
+- **Clicca** un'etichetta: si apre l'elenco di **dove si usa** (in quali domande si scopre, quali domande fa comparire, in quali scene). Cliccando una riga ci vai: la domanda si apre, oppure la scena si apre sul riquadro giusto.
+- **+** aggiunge un'etichetta: si apre l'elenco di quelle che esistono, con la frase accanto; scrivi per cercare, doppio clic per prenderla. Puoi anche scriverne una nuova.
+- **✕** la toglie.
 
 ## 5. Pagina «Scene»
 
@@ -74,7 +80,17 @@ Il gioco non legge la scena così come la scrivi: legge una sua copia "esportata
 
 Inky (`docs/INKY.md`) resta comodo per **giocare** una scena mentre la scrivi, ma non è obbligatorio.
 
-## 6. Cosa non fa (ancora)
+## 6. Cosa succede se sbaglio
+
+L'editor controlla prima di salvare, così un errore non arriva nel gioco:
+
+- **Frasi**: una parentesi lasciata aperta (`[[…`, `<<…`, `{…`) o una condizione scritta male bloccano il Salva, e l'editor ti porta sulla frase sbagliata.
+- **Argomenti**: due domande con lo stesso nome, una domanda senza testo o senza nessuna risposta, un seguito di una domanda che non c'è, seguiti in cerchio (A segue B che segue A) bloccano il Salva e te lo dice in alto a destra.
+- **Scene**: la scena si salva, ma il gioco la prende solo se si compila e passa tutti i controlli (ogni strada deve arrivare a un finale, ogni riga deve portare a un riquadro che esiste…). Se no, in alto a destra c'è scritto cosa non va, e il gioco continua a usare la versione di prima.
+- Togliere frasi non rompe niente: per ogni situazione il gioco ha sempre una frase di riserva.
+- Se fai un pasticcio, **Ricarica** butta via tutto quello che non hai salvato. Dopo il Salva, in GitHub Desktop puoi sempre tornare indietro: clic destro sul file → **Discard changes**.
+
+## 7. Cosa non fa (ancora)
 
 - Solo **Bill**. Gli altri abitanti si aggiungono uno alla volta quando mi dici che l'editor va bene.
 - Non c'è ancora un pulsante **Prova** che fa partire il gioco già davanti a Bill: per provare premi Play e vai da lui (sotto la tettoia alla fermata).

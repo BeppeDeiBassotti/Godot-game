@@ -837,8 +837,8 @@ func deflect_chance(_topic: DialogueTopic) -> float:
 
 
 ## Probabilità (0..1) che al posto della verità dica la bugia.
-func lie_chance(_t: DialogueTopic) -> float:
-	return clampf(0.2 + suspicion() / 100.0 + (50.0 - mind.personality.morality) / 100.0, 0.0, 0.9)
+func lie_chance(t: DialogueTopic) -> float:
+	return clampf(t.lie_base / 100.0 + suspicion() / 100.0 + (50.0 - mind.personality.morality) / 100.0, 0.0, 0.9)
 
 
 ## Cosa pensa l'NPC di `person`: dipende da affetto e fiducia veri tra i due.
