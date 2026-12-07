@@ -14,7 +14,7 @@ const TOPIC_DIR := "res://tools/argomenti/testi"
 const T := preload("res://tools/argomenti/_base.gd")
 ## I campi di un argomento nell'ordine in cui li mostra l'editor (gli altri dopo).
 const TOPIC_ORDER: Array[String] = ["id", "question", "parent_id", "about", "answer_surface", "min_rapport_surface",
-	"answer_half", "min_rapport_half", "answer_truth", "min_rapport_truth", "refusal", "lie", "lie_base",
+	"answer_half", "min_rapport_half", "answer_truth", "min_rapport_truth", "refusal", "again_surface", "again_half", "again_truth", "question_again", "lie", "lie_base", "lie_again",
 	"teaches_surface", "teaches_half", "teaches_truth", "lie_teaches", "requires_knowledge",
 	"hidden_by_knowledge", "requires_any_clue", "during_actions", "seen_things", "secret_id",
 	"sensitivity", "affection_delta", "trust_delta"]
@@ -285,7 +285,7 @@ static func check_topics(topics: Array[Dictionary]) -> Array[String]:
 			out.append("«%s» non ha la domanda del giocatore" % d.get("id", ""))
 		if String(d.get("answer_surface", "")).strip_edges() == "" and String(d.get("answer_half", "")).strip_edges() == "" and String(d.get("answer_truth", "")).strip_edges() == "":
 			out.append("«%s» non ha nessuna risposta" % d.get("question", d.get("id", "")))
-		for f: String in ["question", "answer_surface", "answer_half", "answer_truth", "refusal", "lie"]:
+		for f: String in ["question", "answer_surface", "answer_half", "answer_truth", "refusal", "lie", "again_surface", "again_half", "again_truth", "lie_again"]:
 			var problem := check_line(String(d.get(f, "")))
 			if problem != "":
 				out.append("«%s»: %s" % [d.get("question", d.get("id", "")), problem])

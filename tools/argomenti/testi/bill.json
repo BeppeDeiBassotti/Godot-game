@@ -10,7 +10,13 @@
 				"bill_casa_persa"
 			],
 			"affection_delta": 2.0,
-			"about": "riparo_bill"
+			"about": "riparo_bill",
+			"question_again": [
+				"Ancora non mi hai detto bene come sei finito sotto questa tettoia.",
+				"Me lo rispieghi come sei finito a dormire qui?"
+			],
+			"again_surface": "La lamiera, capo. La radio quando piove.",
+			"again_half": "La porta si è chiusa, capo. E io fuori. Fine."
 		},
 		{
 			"id": "papa_da_ubriaco",
@@ -31,7 +37,15 @@
 			"lie": "Sono di passaggio, capo. Di passaggio. Da vent'anni, eh eh.",
 			"lie_teaches": [
 				"bill_dice_passaggio"
-			]
+			],
+			"question_again": [
+				"Torniamo alla tua famiglia, Bill.",
+				"Della famiglia non mi hai detto tutto, vero?"
+			],
+			"again_surface": "La corriera, capo. Quella è la famiglia.",
+			"again_half": "Quello con la fascia, capo. Fa finta.",
+			"again_truth": "Il sindaco, capo. Mio padre. Shh.",
+			"lie_again": "Di passaggio, capo. Sempre di passaggio."
 		},
 		{
 			"id": "b_corriera",
@@ -42,7 +56,12 @@
 			"teaches_half": [
 				"bill_corriera"
 			],
-			"about": "fermata"
+			"about": "fermata",
+			"question_again": [
+				"Allora, chi è che aspetti davvero alla fermata?"
+			],
+			"again_surface": "La corriera, capo. Azzurra.",
+			"again_half": "Il finestrino, capo. Le caramelle. Tu non hai visto niente."
 		},
 		{
 			"id": "b_roba",
@@ -56,7 +75,12 @@
 			"teaches_half": [
 				"canapa_da_toni"
 			],
-			"secret_id": "canapaia"
+			"secret_id": "canapaia",
+			"question_again": [
+				"Rifammi il listino, Bill: cos'è che vendi?"
+			],
+			"again_surface": "Caramelle per grandi, capo. Prezzo a umore.",
+			"again_half": "Dall'alto, capo. Quello con la capra."
 		},
 		{
 			"id": "b_chi_ti_vende",
@@ -76,7 +100,13 @@
 				"bill_compra_da_ernesto"
 			],
 			"secret_id": "roba_a_bill",
-			"sensitivity": 14.0
+			"sensitivity": 14.0,
+			"question_again": [
+				"Insomma, chi è che ti dà quella robaccia?"
+			],
+			"again_surface": "Sto benissimo, capo. Tremo bene.",
+			"again_half": "Uno di qui, capo. Mani che puzzano. Basta.",
+			"again_truth": "Il vecchio con la barba. E tu non mi hai sentito."
 		},
 		{
 			"id": "b_multe",
@@ -86,7 +116,11 @@
 				"bill_multe"
 			],
 			"affection_delta": 1.0,
-			"about": "caserma"
+			"about": "caserma",
+			"question_again": [
+				"E le multe dell'appuntato, come va a finire?"
+			],
+			"again_surface": "Venti euro, capo. Non pago. Cella al caldo."
 		},
 		{
 			"id": "b_lattina",
@@ -108,7 +142,14 @@
 			"lie": "Spiccioli? Quali spiccioli? Non mi dà niente nessuno, capo. Guarda le tasche.",
 			"lie_teaches": [
 				"bill_dice_niente_spiccioli"
-			]
+			],
+			"question_again": [
+				"Gli spiccioli, Bill. Dove finiscono?"
+			],
+			"again_surface": "Li spendo, capo.",
+			"again_half": "In un posto, capo. Mio.",
+			"again_truth": "La lattina. Per mia figlia. Basta, capo.",
+			"lie_again": "Quali spiccioli? Guarda le tasche, capo."
 		},
 		{
 			"id": "sai_di_formaggio",
@@ -127,7 +168,15 @@
 			"lie": "Io? Formaggio? Mai, capo. Sono intollerante. Intollerante.",
 			"lie_teaches": [
 				"bill_dice_intollerante"
-			]
+			],
+			"question_again": [
+				"Ti ho già detto che sai di formaggio, Bill?",
+				"Bill… lo sai che sai ancora di formaggio?"
+			],
+			"again_surface": "Sapone al formaggio, capo!",
+			"again_half": "Il sasso, capo. Di notte. Lo spreco è peccato.",
+			"again_truth": "La toma del Lungo. Arrivo prima io.",
+			"lie_again": "Intollerante, capo! Intollerante!"
 		}
 	]
 }
