@@ -437,6 +437,10 @@ class Animale:
 	extra: dict = field(default_factory=dict)
 	behaviour: dict = field(default_factory=dict)
 	loot: dict = field(default_factory=dict)
+	# Modello CC0 al posto di quello generato (tools/modelli/importa_cc0.py lo scarica in
+	# assets/modelli/animali/cc0/): {"file": "mucca.fbx", "scala": 0.27}. Il modello guarda
+	# verso +Z: la scena che lo avvolge lo gira verso −Z e lo porta alla misura giusta.
+	cc0: dict = field(default_factory=dict)
 
 
 def _sagoma(m: Mesh, x0: float, x1: float, pts_yz: list, color) -> None:
@@ -535,11 +539,20 @@ ANIMALI = [
 	Animale("maiale_ernesto", "Il maiale da tartufi di Ernesto", (0.4, 0.6, 1.0), "rosa_maiale", "rosa_maiale", extra={"zampe": 0.3, "testa": 0.5, "muso_lungo": 0.35, "orecchie": 0.35, "coda": 0.1},
 		behaviour={"walk_speed": 1.0, "run_speed": 3.0, "health": 80.0, "wander_radius": 6.0, "owner_id": "ernesto", "sleep_from": 21, "sleep_to": 6, "truffle_finder": True, "sound": "maiale",
 			"pet_name": "il maiale di Ernesto", "pet_reaction": "grugnisce contento"},
-		loot={"carne_cruda": 5}),
+		loot={"carne_cruda": 5}, cc0={"file": "maiale.fbx", "scala": 0.17}),
 	Animale("mucca", "Mucca", (0.6, 1.35, 1.9), "pezzato_mucca", "rosa_maiale", extra={"zampe": 0.45, "testa": 0.38, "muso_lungo": 0.5, "orecchie": 0.3, "corna": 0.12, "macchie": "nero", "coda": 0.4, "testa_bassa": True},
 		behaviour={"walk_speed": 0.5, "run_speed": 2.5, "health": 200.0, "wander_radius": 7.0, "sound": "mucca", "sleep_from": 21, "sleep_to": 5,
 			"pet_name": "la mucca", "pet_reaction": "ti annusa la mano"},
-		loot={"carne_cruda": 8}),
+		loot={"carne_cruda": 8}, cc0={"file": "mucca.fbx", "scala": 0.27}),
+	# pecore e cavallo della cascina (modelli di Quaternius, dicembre 2026)
+	Animale("pecora", "Pecora", (0.4, 0.8, 1.0), "bianco",
+		behaviour={"walk_speed": 0.6, "run_speed": 3.5, "health": 45.0, "flee_distance": 3.0, "wander_radius": 7.0, "sound": "pecora", "sleep_from": 21, "sleep_to": 5,
+			"pet_name": "la pecora", "pet_reaction": "bela e si lascia grattare la lana"},
+		loot={"carne_cruda": 3}, cc0={"file": "pecora.fbx", "scala": 0.2}),
+	Animale("cavallo", "Cavallo", (0.6, 1.6, 2.2), "pelo_cane",
+		behaviour={"walk_speed": 0.8, "run_speed": 6.0, "health": 220.0, "flee_distance": 4.0, "wander_radius": 9.0, "sound": "cavallo", "sleep_from": 22, "sleep_to": 5,
+			"pet_name": "il cavallo", "pet_reaction": "sbuffa e abbassa il muso"},
+		loot={"carne_cruda": 9}, cc0={"file": "cavallo.fbx", "scala": 0.28}),
 	Animale("capra", "Capra", (0.3, 0.75, 0.9), "pelo_capra", extra={"zampe": 0.5, "testa": 0.42, "muso_lungo": 0.5, "orecchie": 0.35, "corna": 0.18, "coda": 0.12},
 		behaviour={"walk_speed": 0.7, "run_speed": 4.0, "health": 50.0, "flee_distance": 3.0, "wander_radius": 7.0, "sound": "capra", "sleep_from": 21, "sleep_to": 5,
 			"pet_name": "la capra", "pet_reaction": "ti dà una testata affettuosa"},
@@ -635,7 +648,7 @@ def _animal_tres(a: Animale) -> str:
 		'script = ExtResource("1_anim")',
 		f'id = &"{a.id}"',
 		f'display_name = "{a.nome}"',
-		f'model_path = "res://assets/modelli/animali/{a.id}.glb"',
+		f'model_path = "res://assets/modelli/animali/{a.id}.{"tscn" if a.cc0 else "glb"}"',
 		f"body_size = Vector3({w}, {h}, {L})",
 	]
 	for k, v in a.behaviour.items():
@@ -650,6 +663,20 @@ def _animal_tres(a: Animale) -> str:
 	loot = ", ".join(f'"{k}": {v}' for k, v in a.loot.items())
 	lines.append(f"loot = {{{loot}}}")
 	return "\n".join(lines) + "\n"
+
+
+def _cc0_scene(a: Animale) -> str:
+	"""La scena che avvolge un modello CC0: girato verso −Z, alla scala decisa qui."""
+	k = a.cc0["scala"]
+	return f'''[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/modelli/animali/cc0/{a.cc0["file"]}" id="1_cc0"]
+
+[node name="Modello" type="Node3D"]
+
+[node name="CC0" parent="." instance=ExtResource("1_cc0")]
+transform = Transform3D({-k}, 0, 0, 0, {k}, 0, 0, 0, {-k}, 0, 0, 0)
+'''
 
 
 def _centered(mesh: Mesh) -> Mesh:
@@ -679,6 +706,13 @@ def main() -> None:
 		(OUT_ITEMS / f"{id_}.tres").write_text(_item_tres(id_, name, desc, weight, (cat, *extra), volume_litri(mesh)))
 		print(f"{id_}: {mesh.triangle_count()} triangoli")
 	for a in ANIMALI:
+		if a.cc0:
+			for old in (f"{a.id}.glb", f"{a.id}.glb.import"):
+				(OUT_ANIMALI_GLB / old).unlink(missing_ok=True)
+			(OUT_ANIMALI_GLB / f"{a.id}.tscn").write_text(_cc0_scene(a))
+			(OUT_ANIMALI / f"{a.id}.tres").write_text(_animal_tres(a))
+			print(f"animale {a.id}: modello CC0 {a.cc0['file']}")
+			continue
 		mesh = quadrupede(a)
 		save_glb(OUT_ANIMALI_GLB / f"{a.id}.glb", [("Modello", mesh, True)], "../palette.png")
 		(OUT_ANIMALI / f"{a.id}.tres").write_text(_animal_tres(a))

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bmxg6k8j1j3yw"
-path="res://.godot/imported/maiale_ernesto.glb-8bc2619119cdd00a02d0f5038958fa2b.scn"
+uid="uid://dkplv8r14qqxb"
+path="res://.godot/imported/pecora.fbx-218d9907805d74d571deaa99d1097057.scn"
 
 [deps]
 
-source_file="res://assets/modelli/animali/maiale_ernesto.glb"
-dest_files=["res://.godot/imported/maiale_ernesto.glb-8bc2619119cdd00a02d0f5038958fa2b.scn"]
+source_file="res://assets/modelli/animali/cc0/pecora.fbx"
+dest_files=["res://.godot/imported/pecora.fbx-218d9907805d74d571deaa99d1097057.scn"]
 
 [params]
 
@@ -32,7 +32,7 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=false
+animation/trimming=true
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
@@ -40,6 +40,7 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
-gltf/naming_version=1
-gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+fbx/importer=0
+fbx/allow_geometry_helper_nodes=false
+fbx/embedded_image_handling=1
+fbx/naming_version=2

@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
+
 ### La voce (prova)
 - **Download dell'LLM controllati** (PR #228): il motore (llama.cpp) e il modello (Gemma 4 E2B) si scaricano a una versione fissa dalle fonti ufficiali, e dopo lo scaricamento il gioco controlla l'impronta SHA-256 di ogni file. Se non torna, il file si cancella e non si usa. Un modello scaricato prima si ricontrolla una volta.
 - **Bill si ricorda la chiacchierata** (PR #228): anche chiudendo e riaprendo la scena di prova (Ricomincia gli fa dimenticare tutto). Sotto la chat compaiono i tempi del modello, per capire dove sta la lentezza.

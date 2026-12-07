@@ -23,6 +23,8 @@ var brain: AnimalBrain
 var _rng := RandomNumberGenerator.new()
 var _think_left := 0.0
 var _model: Node3D
+## Le animazioni vere, se il modello ne ha (vedi AnimalAnim); null per quelli generati.
+var _anim: AnimalAnim
 var _step := 0.0
 var _owner_node: Node3D
 ## Dove il padrone era l'ultima volta fuori da una casa privata (lì lo aspetta).
@@ -64,6 +66,7 @@ func _ready() -> void:
 	if scene != null:
 		_model = scene.instantiate()
 		add_child(_model)
+		_anim = AnimalAnim.from_model(_model)
 	_label = Label3D.new()
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.font_size = 28
@@ -255,6 +258,10 @@ func _animate(delta: float) -> void:
 	if _model == null:
 		return
 	var v := Vector2(velocity.x, velocity.z).length()
+	if _anim != null:
+		_anim.update(v, definition.walk_speed, brain.mode == AnimalBrain.Mode.SLEEP)
+		if _anim.walks():
+			return  # cammina con le sue zampe: niente dondolio finto
 	_step += delta * v * 6.0
 	var bob := absf(sin(_step)) * minf(v, 3.0) * 0.02
 	if brain.mode == AnimalBrain.Mode.SLEEP:
@@ -315,7 +322,9 @@ func _hit_attacker() -> void:
 func _die() -> void:
 	died.emit(self)
 	collision_layer = 0
-	if _model != null:
+	if _anim != null and _anim.can_die():
+		_anim.die()
+	elif _model != null:
 		var t := create_tween()
 		t.tween_property(_model, "rotation:z", deg_to_rad(90.0), 0.5)
 	for item_id: Variant in definition.loot:

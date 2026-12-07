@@ -18,7 +18,7 @@ extends Node
 ##   Audio.play_ui(&"raccogli")                          # suono "in testa", senza posizione
 ##   Audio.attach_loop(self, &"amb_fiume", -6.0, 25.0)   # suono continuo attaccato a un nodo
 ## Suoni pronti: porta_apri, porta_chiudi, porta_bloccata, chiave, scasso, campana,
-## cane, mucca, capra, maiale, gatto, cinghiale (vedi docs/AUDIO.md).
+## cane, mucca, capra, maiale, pecora, cavallo, gatto, cinghiale (vedi docs/AUDIO.md).
 
 const SOUND_DIR := "res://assets/audio/"
 const POOL_SIZE := 24
