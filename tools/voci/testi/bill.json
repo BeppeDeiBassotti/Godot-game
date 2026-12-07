@@ -49,6 +49,38 @@
 				"testo": "Male, capo. Tre monete e un bottone. Il bottone non me lo cambiano."
 			}
 		],
+		"banco_altro": [
+			{
+				"testo": "Altro, capo? Altro altro? Ho roba. Cioè, poca."
+			},
+			{
+				"testo": "Vuoi altro? Dimmi. Dimmi, che oggi faccio il negozio, eh eh."
+			}
+		],
+		"banco_altro_vendi": [
+			{
+				"testo": "Hai altro da vendermi, capo? Non ho soldi. Ma chiedo."
+			},
+			{
+				"testo": "Altro? Fammi vedere. Vedere vedere. Poi ti pago. Forse."
+			}
+		],
+		"banco_chiacchiere": [
+			{
+				"testo": "Capo, sto lavorando. Lavorando! Io! Compri o parli? Parli dopo."
+			},
+			{
+				"testo": "Shh, capo. Adesso sono affari. Dopo chiacchieriamo, giuro."
+			}
+		],
+		"banco_prezzo_fisso": [
+			{
+				"testo": "{prezzo}, capo. Fisso fisso. Come me alla fermata."
+			},
+			{
+				"testo": "Il prezzo è {prezzo}. Non tratto, capo. Una volta tanto non tratto io, eh eh."
+			}
+		],
 		"basta": [
 			{
 				"testo": "Basta, capo. Basta. Ho finito le parole."
@@ -1015,6 +1047,174 @@
 				"testo": "Niente. Niente di niente. Non guardare."
 			}
 		],
+		"curioso_bene": [
+			{
+				"testo": "Bella, capo! Bella risposta. Bellissima."
+			},
+			{
+				"testo": "Eh eh. Lo sapevo. Lo sapevo, capo, sei dei miei."
+			}
+		],
+		"curioso_dubbio": [
+			{
+				"testo": "Capo, aspetta. A me hai detto {mio}. Ma in giro dicono {sentito}. Chi è che mente? Io no."
+			},
+			{
+				"testo": "{mio}. Così hai detto. Però, capo, dicono {sentito}. Mi si confonde la testa."
+			}
+		],
+		"curioso_dubbio_affari": [
+			{
+				"testo": "Ok ok, capo. Fatti tuoi. Io non chiedo più. Cioè, chiedo un euro."
+			},
+			{
+				"testo": "Va bene, capo. Mistero. Mi piacciono i misteri, eh eh."
+			}
+		],
+		"curioso_dubbio_ammesso": [
+			{
+				"testo": "Ah! Una balla! A me, capo! A me che le racconto io!"
+			},
+			{
+				"testo": "Eh eh. Mi hai fregato, capo. Bravo. No, non bravo."
+			}
+		],
+		"curioso_dubbio_creduto": [
+			{
+				"testo": "Allora hanno capito male gli altri. Capita, capo. Capita sempre."
+			},
+			{
+				"testo": "Ti credo, capo. Io credo a tutti. Per quello sono qui."
+			}
+		],
+		"curioso_dubbio_no": [
+			{
+				"testo": "Sì sì, capo. E io sono il sindaco."
+			},
+			{
+				"testo": "Eh eh. No. No no. Non ci casco, capo."
+			}
+		],
+		"curioso_male": [
+			{
+				"testo": "Uh. No, capo. Non mi piace. Mi fa male la testa."
+			},
+			{
+				"testo": "Ah. Brutta, capo. Brutta brutta."
+			}
+		],
+		"curioso_non_capito": [
+			{
+				"testo": "Eh? Capo, ripeti. Avevo un'ape nell'orecchio."
+			},
+			{
+				"testo": "Non ho capito niente, capo. Niente niente. Di nuovo."
+			}
+		],
+		"curioso_ok": [
+			{
+				"testo": "Ah. Ok. Ok, capo. Me lo segno. In testa. Non ho la penna."
+			},
+			{
+				"testo": "Capito, capo. Capito capito."
+			}
+		],
+		"curioso_opinione_diversa": [
+			{
+				"testo": "{chi}? No, capo. Io lo vedo storto. Cioè, diverso."
+			},
+			{
+				"testo": "Su {chi} la penso diversa, capo. Una volta mi ha guardato. Così."
+			}
+		],
+		"curioso_opinione_tace": [
+			{
+				"testo": "Bravo, capo. Zitto zitto. La gente ascolta, eh."
+			},
+			{
+				"testo": "Giusto. Le parole poi tornano indietro, capo. Come i boomerang."
+			}
+		],
+		"curioso_opinione_uguale": [
+			{
+				"testo": "Uguale, capo! Uguale uguale! Batti il cinque."
+			},
+			{
+				"testo": "Eh eh. Stessa testa, capo. Siamo gemelli."
+			}
+		],
+		"curioso_rifiuto": [
+			{
+				"testo": "Non dici? Va bene, capo. Neanche io dico mai niente. Cioè, sempre."
+			},
+			{
+				"testo": "Ok, capo. Segreto. Mi piace."
+			}
+		],
+		"curioso_rifiuto_riservato": [
+			{
+				"testo": "Giusto, capo. I fatti propri sono propri. Propri propri."
+			},
+			{
+				"testo": "Fai bene. Io i miei li tengo sotto il sacco a pelo."
+			}
+		],
+		"curioso_rifiuto_sospetto": [
+			{
+				"testo": "Non rispondi, capo? Uh. Uh uh. Me lo ricordo."
+			},
+			{
+				"testo": "Capo, così mi fai venire i pensieri. I pensieri brutti."
+			}
+		],
+		"curioso_sentito_no": [
+			{
+				"testo": "Strano, capo. Mi avevano detto {sentito}. O l'ho sognato."
+			},
+			{
+				"testo": "Ah no? Io avevo sentito {sentito}. Sentito sentito."
+			}
+		],
+		"curioso_sentito_si": [
+			{
+				"testo": "Allora è vero! Vero vero, capo!"
+			},
+			{
+				"testo": "Lo dicevano, capo. Io sento tutto, dalla fermata."
+			}
+		],
+		"curioso_svicola": [
+			{
+				"testo": "Scappi, capo? Eh eh. Me lo dici dopo. Dopo dopo."
+			},
+			{
+				"testo": "Va bene, capo. Un'altra volta. Io sto sempre qui."
+			}
+		],
+		"debito_basta": [
+			{
+				"testo": "Basta, {chi}! Basta. Niente più, finché non vedo i {soldi}. Giuro."
+			},
+			{
+				"testo": "{chi}, capo, no. I miei {soldi}. Prima quelli. Poi amici."
+			}
+		],
+		"debito_basta_tu": [
+			{
+				"testo": "Basta, capo. Basta basta. Prima i {soldi}."
+			},
+			{
+				"testo": "Niente più, capo. Senza i {soldi} niente. Mi dispiace. Un po'."
+			}
+		],
+		"debito_grazie": [
+			{
+				"testo": "Oh! Soldi! Grazie, capo. Grazie grazie."
+			},
+			{
+				"testo": "Eh eh, pagato. Sei onesto, capo. Raro, eh."
+			}
+		],
 		"debito_mai": [
 			{
 				"testo": "Domani, capo. Domani sicuro. Eh eh."
@@ -1026,14 +1226,52 @@
 				"testo": "Li ho, capo, li ho. Solo non qui. Eh eh."
 			}
 		],
+		"debito_rata": [
+			{
+				"testo": "Tieni {soldi}, capo. Il resto... arriva. Arriva arriva."
+			},
+			{
+				"testo": "{soldi}. Per ora. È tutto quello che c'è nella tasca buona."
+			}
+		],
+		"debito_saldo": [
+			{
+				"testo": "Capo! I tuoi {soldi}. Tutti. Contali. No, fidati."
+			},
+			{
+				"testo": "{soldi}, capo. Pari. Pari pari! Non ci credi, eh? Neanch'io."
+			}
+		],
 		"debito_scusa": [
 			{
 				"testo": "Domani, capo. Domani sicuro. Eh eh."
+			},
+			{
+				"testo": "Lo so, capo, lo so. Domani. O dopodomani. Un giorno con la d."
 			}
 		],
 		"debito_sollecito": [
 			{
 				"testo": "Capo, {chi}. Quei {soldi}. Anche io ho le mie spese, eh eh."
+			},
+			{
+				"testo": "{chi}, capo... quei {soldi}. Non è per me. Cioè, sì, è per me."
+			}
+		],
+		"debito_sollecito_perso": [
+			{
+				"testo": "{chi}! I miei {soldi}! Me li ricordo, capo. Mi ricordo poco, ma quelli sì."
+			},
+			{
+				"testo": "Ancora {soldi}, {chi}. Ancora ancora."
+			}
+		],
+		"debito_sollecito_tu": [
+			{
+				"testo": "Capo, quei {soldi}. Ce li hai? Ce li hai, eh?"
+			},
+			{
+				"testo": "I {soldi}, capo. Me li devi. Non lo dico a nessuno. Lo dico a te."
 			}
 		],
 		"denuncia": [
@@ -1301,11 +1539,17 @@
 		"fretta_ancora": [
 			{
 				"testo": "Ancora, capo? Ho da fare. Da fare, sì."
+			},
+			{
+				"testo": "Ancora, capo? {motivo}! Te l'ho detto. Te l'ho detto due volte."
 			}
 		],
 		"fretta_basta": [
 			{
 				"testo": "Capo, basta, devo andare! Andare!"
+			},
+			{
+				"testo": "Basta, capo! Basta basta! {motivo}! Lasciami!"
 			}
 		],
 		"furto_altrui_avvertimento": [
@@ -1556,6 +1800,14 @@
 			},
 			{
 				"testo": "Da quando non c'è più {cosa}, capo, ti guardo. Ti guardo come guardano me."
+			}
+		],
+		"interesse_ama": [
+			{
+				"testo": "{tema}! Capo! {tema}! Parliamone, parliamone!"
+			},
+			{
+				"testo": "Oh, {tema}. Eh eh. Di questo so tutto. Tutto tutto."
 			}
 		],
 		"interesse_ama_carte": [
@@ -2840,6 +3092,17 @@
 		"prestito_no": [
 			{
 				"testo": "Capo, se li avessi non starei sotto una tettoia. Eh eh."
+			},
+			{
+				"testo": "No, capo. Io i soldi li chiedo, mica li do."
+			}
+		],
+		"prestito_si": [
+			{
+				"testo": "Tieni, capo. {soldi}. Ma tornano, eh? Tornano?"
+			},
+			{
+				"testo": "Va bene. {soldi}. Ti presto io! Io! Eh eh. Che giornata."
 			}
 		],
 		"promessa_no": [
@@ -2869,11 +3132,33 @@
 		"regalo_grazie": [
 			{
 				"testo": "Grazie, capo. {oggetto}. Grazie."
+			},
+			{
+				"testo": "Per me? {oggetto}? Capo! Grazie, grazie!"
 			}
 		],
 		"regalo_no": [
 			{
 				"testo": "No, capo, {oggetto} no. Tienilo."
+			},
+			{
+				"testo": "{oggetto}? No, capo. Non lo voglio. Dammi un euro, piuttosto."
+			}
+		],
+		"regalo_suo": [
+			{
+				"testo": "Il mio {oggetto}! Capo! Lo cercavo! Lo cercavo tanto!"
+			},
+			{
+				"testo": "Ehi, {oggetto} è mio! Mio mio. Me l'avevano preso. O l'avevo perso. Grazie, capo."
+			}
+		],
+		"regalo_tiepido": [
+			{
+				"testo": "{oggetto}? Eh. Ok, capo. Grazie. Non so che farci. Lo conto."
+			},
+			{
+				"testo": "Ah, {oggetto}. Bello. Cioè. Grazie, capo. Si mangia?"
 			}
 		],
 		"ricatto_mani": [
@@ -3542,6 +3827,62 @@
 				"testo": "Ecco... piano. Non muoverti. Capo, guarda me. Guarda me e respira."
 			}
 		],
+		"soglia_chiede": [
+			{
+				"testo": "Capo! Dove vai? Lì sopra è mio. Cioè, è dove dormo."
+			},
+			{
+				"testo": "Ehi, ehi, capo. Di là è roba mia. Dove vai?"
+			}
+		],
+		"soglia_chiede_dura": [
+			{
+				"testo": "Giù, capo! Giù giù! Che cerchi lì?"
+			},
+			{
+				"testo": "Fermo! Fermo, capo! Lì è roba mia!"
+			}
+		],
+		"soglia_occhiata": [
+			{
+				"testo": "Guarda qui, capo. Lì su non c'è niente. Niente niente. Giuro."
+			},
+			{
+				"testo": "Da guardare c'è poco, capo. Resta giù."
+			}
+		],
+		"soglia_permesso": [
+			{
+				"testo": "Ok, capo. Un attimo. Non toccare niente. Niente niente."
+			},
+			{
+				"testo": "Va bene, sali. Ma svelto, capo. E non guardare sotto il sacco."
+			}
+		],
+		"soglia_rifiuta": [
+			{
+				"testo": "No, capo. No no no. Lì no."
+			},
+			{
+				"testo": "Lì non sale nessuno, capo. Neanche io, certi giorni."
+			}
+		],
+		"soglia_scusa": [
+			{
+				"testo": "Bravo, capo. Giù. Si sta meglio giù."
+			},
+			{
+				"testo": "Ok ok. Capita, capo. A me capita sempre."
+			}
+		],
+		"soglia_sfida": [
+			{
+				"testo": "Affari miei? Sì, capo, miei! Prova a salire e urlo. Urlo forte!"
+			},
+			{
+				"testo": "Eh no, capo. Un altro passo e chiamo l'appuntato. Mi odia, ma viene."
+			}
+		],
 		"spiega_accetta": [
 			{
 				"testo": "Va bene, capo. Capito. Capita a tutti. A me capita ogni giorno."
@@ -3621,6 +3962,46 @@
 			},
 			{
 				"testo": "Bella risposta, capo. Me la ricordo. Me la scrivo sul muro."
+			}
+		],
+		"stanza_basta": [
+			{
+				"testo": "Te l'avevo detto, capo! Detto detto! Me la ricordo, questa."
+			},
+			{
+				"testo": "Fuori! Fuori, capo! E non tornare!"
+			}
+		],
+		"stanza_chiede": [
+			{
+				"testo": "Capo, che fai in {stanza}? Che cerchi?"
+			},
+			{
+				"testo": "Ehi. {stanza} è mia. Che ci fai, capo?"
+			}
+		],
+		"stanza_di_la_no": [
+			{
+				"testo": "Di là no, capo. No no. Stai qua."
+			},
+			{
+				"testo": "Capo, torna di qua. Di là c'è... niente. Niente."
+			}
+		],
+		"stanza_fuori": [
+			{
+				"testo": "Basta, capo. Fuori. Fuori fuori."
+			},
+			{
+				"testo": "Vai via, capo. Subito. Giuro che mi arrabbio."
+			}
+		],
+		"stanza_proibita": [
+			{
+				"testo": "Lì no! Capo! Lì no! Fuori!"
+			},
+			{
+				"testo": "Chi ti ha detto di entrare? Nessuno! Via, capo, via!"
 			}
 		],
 		"strafatto_sproloquio": [

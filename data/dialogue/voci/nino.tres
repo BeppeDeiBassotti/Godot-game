@@ -5713,8 +5713,736 @@ npc_id = &"nino"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_vbka1"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_altro"
+text = "Vuoi altro? Io so dove sono le caramelle. Ma quelle sono della mamma."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2fhvy"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_altro"
+text = "E poi? Cos'altro? Lo dice sempre la mamma, adesso lo dico io!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_bcetm"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_altro_vendi"
+text = "Hai altro da vendere? Tipo una rana? No, eh."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_b2d2g"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_altro_vendi"
+text = "Ancora roba? Fammi vedere! Ma i soldi li conta la mamma."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5m6ot"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_chiacchiere"
+text = "Adesso sto lavorando! La mamma dice che al banco non si chiacchiera. Compri qualcosa?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tpohi"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_chiacchiere"
+text = "Shh! Sono il commesso. I commessi non giocano. Dopo, però, sì!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2wp6w"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_prezzo_fisso"
+text = "Costa {prezzo}. Lo ha scritto la mamma. Io non posso cambiarlo, giuro."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ebrnw"]
+script = ExtResource("1_6bxsp")
+situation = &"banco_prezzo_fisso"
+text = "{prezzo}! Non si tratta. Non so cosa vuol dire, ma lo dice sempre la mamma."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vkyy6"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_bene"
+text = "Bello! Anche io voglio fare così da grande!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_w1rak"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_bene"
+text = "Che forte! Lo racconto a Michele. Lui non risponde, ma ascolta."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vyt1s"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio"
+text = "Ma a me hai detto {mio}! Gli altri dicono {sentito}. Chi dice le bugie?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0qwn6"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio"
+text = "Aspetta! Tu {mio}, i grandi {sentito}. Perché non è uguale?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_gjnx4"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_affari"
+text = "Affari tuoi? Anche la mamma dice così quando non vuole dire le cose."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6dd1j"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_affari"
+text = "Uffa. Nessuno mi dice mai niente."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1liwf"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_ammesso"
+text = "Hai detto una bugia! La mamma dice che le bugie hanno il naso lungo."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cd4ft"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_ammesso"
+text = "Ah! Allora era finto. Però non lo dico a nessuno. Forse."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ftmg0"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_creduto"
+text = "Va bene, ti credo. Allora i grandi hanno sbagliato. Succede spesso."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_yltwy"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_creduto"
+text = "Ok! Allora sono gli altri che si sbagliano. Lo dico a tutti!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jtdom"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_no"
+text = "Non è vero! Si vede che non è vero! Hai la faccia da bugia."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wu007"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_dubbio_no"
+text = "Sì, e io sono il re. Lo dice anche la mamma, questa."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ayl6n"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_male"
+text = "Bleah. Non mi piace."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7lkob"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_male"
+text = "Mh. Che strano. Io avrei detto un'altra cosa."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_aa8q7"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_non_capito"
+text = "Eh? Non ho capito. Dillo con le parole facili."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_j2mlc"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_non_capito"
+text = "Cosa? Parli come i grandi. Ripeti!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mi0rl"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_ok"
+text = "Ah, ok! Adesso lo so. Lo sapevo quasi."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mx8bi"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_ok"
+text = "Va bene! Me lo ricordo. Forse."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fh0yf"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_opinione_diversa"
+text = "A me {chi} mi piace in un altro modo. La maestra dice che non si dice a me mi."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7kmh6"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_opinione_diversa"
+text = "No! {chi} non è così. Io lo so, l'ho guardato bene."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6ru58"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_opinione_tace"
+text = "Non lo vuoi dire? Anche la mamma, quando le chiedo di qualcuno, sta zitta."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hrxgg"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_opinione_tace"
+text = "Ok, è un segreto. Io i segreti li tengo. Quasi sempre."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ict5h"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_opinione_uguale"
+text = "Anch'io! Uguale uguale!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wipsh"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_opinione_uguale"
+text = "Sì! La penso come te. Batti cinque!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_p4qd4"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_rifiuto"
+text = "Perché non me lo dici? Perché? Perché?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_fmb5p"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_rifiuto"
+text = "Uffa. Va bene. Ma poi me lo dici, eh?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_c0f27"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_rifiuto_riservato"
+text = "Ok. Anche io ho delle cose che non dico. Tipo dove nascondo le caramelle."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tum6g"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_rifiuto_riservato"
+text = "Va bene. Ognuno ha i suoi segreti, dice la mamma."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_37tjg"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_rifiuto_sospetto"
+text = "Non rispondi? Allora sei una spia! Lo dico all'appuntato!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lb6c4"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_rifiuto_sospetto"
+text = "Mh. Chi non risponde ha fatto qualcosa. Lo so io."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_d24mk"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_sentito_no"
+text = "Ma io ho sentito {sentito}! L'ho sentito davvero, con le orecchie!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jrtn1"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_sentito_no"
+text = "Strano. I grandi dicevano {sentito}. Allora i grandi dicono le bugie?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7ha3u"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_sentito_si"
+text = "Lo sapevo! L'avevo sentito dalla mamma!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_cnvfm"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_sentito_si"
+text = "Allora è vero! Avevo ragione io!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1qim4"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_svicola"
+text = "Non cambiare discorso! La mamma fa sempre così."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_besdl"]
+script = ExtResource("1_6bxsp")
+situation = &"curioso_svicola"
+text = "Va bene, me lo dici un'altra volta. Promesso? Giura!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_nmm6b"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_basta"
+text = "Basta, {chi}! Non ti do più niente se non mi ridai i miei {soldi}!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4tbce"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_basta"
+text = "No, {chi}! Prima i miei {soldi}. Lo dice la mamma."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_43m1h"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_basta_tu"
+text = "Basta! Niente più roba finché non mi ridai i {soldi}!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wwlqk"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_basta_tu"
+text = "No no no! Prima mi ridai i {soldi}. Poi vediamo."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4utrw"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_grazie"
+text = "Evviva! I miei soldi! Li metto nel salvadanaio."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_oqnp5"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_grazie"
+text = "Grazie! Li conto. Uno, due... sono giusti!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_jnc48"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_mai"
+text = "Te li do domani! O dopodomani. Quando divento grande."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i84uw"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_mai"
+text = "Adesso non ce li ho. Sono nel salvadanaio, e il salvadanaio non si apre."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_db4ij"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_rata"
+text = "Ecco {soldi}! Gli altri te li do quando la mamma mi dà la paghetta."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qb2w2"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_rata"
+text = "Tieni, {soldi}. Gli altri sono ancora nel salvadanaio."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_e3gaf"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_saldo"
+text = "Ecco i tuoi {soldi}! Tutti! Li ho contati tre volte."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_68whj"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_saldo"
+text = "Tieni, {soldi}. Adesso siamo pari. Giuro!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_tkmgt"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_scusa"
+text = "Lo so! Ma la paghetta arriva sabato. Forse."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_82n5m"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_scusa"
+text = "Scusa! Li ho spesi in caramelle. Però erano buone."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_03bms"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_sollecito"
+text = "{chi}, mi devi {soldi}! Me lo ricordo, sai!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vxv4n"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_sollecito"
+text = "{chi}! I miei {soldi}! Quando me li dai?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v638f"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_sollecito_perso"
+text = "{chi}, sempre {soldi}. Io non me li dimentico. Ho la testa buona."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3cpe3"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_sollecito_perso"
+text = "{chi}, i miei {soldi}! Li aspetto da una vita!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_5h5sn"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_sollecito_tu"
+text = "Mi devi ancora {soldi}! Me li ridai?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_daymr"]
+script = ExtResource("1_6bxsp")
+situation = &"debito_sollecito_tu"
+text = "Ehi! I miei {soldi}! Non fare finta di niente!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_akmoj"]
+script = ExtResource("1_6bxsp")
+situation = &"fretta_ancora"
+text = "Ancora? Te l'ho detto: {motivo}! Dai, lasciami!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_hi6gv"]
+script = ExtResource("1_6bxsp")
+situation = &"fretta_basta"
+text = "Basta! Devo andare: {motivo}! Ciao ciao!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_xibn6"]
+script = ExtResource("1_6bxsp")
+situation = &"interesse_ama"
+text = "{tema}! Mi piace un sacco! Sai tante cose di {tema}? Dimmele tutte!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_i016g"]
+script = ExtResource("1_6bxsp")
+situation = &"interesse_ama"
+text = "Davvero ti piace {tema}? Anche a me! Perché ti piace?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ydm4u"]
+script = ExtResource("1_6bxsp")
+situation = &"prestito_chiedi"
+text = "{chi}, mi presti {soldi}? Per le caramelle. Te li ridò, giuro!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_mt2te"]
+script = ExtResource("1_6bxsp")
+situation = &"prestito_chiedi"
+text = "{chi}, hai {soldi}? Non lo dico alla mamma. Te li ridò sabato."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lg4uy"]
+script = ExtResource("1_6bxsp")
+situation = &"prestito_no"
+text = "No! Sono i soldi del salvadanaio. Non si toccano."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ltjyx"]
+script = ExtResource("1_6bxsp")
+situation = &"prestito_no"
+text = "No, la mamma dice che i soldi non si prestano ai grandi."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3qn67"]
+script = ExtResource("1_6bxsp")
+situation = &"prestito_si"
+text = "Va bene! Ecco {soldi}. Ma me li ridai, eh? Giura!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_g5nja"]
+script = ExtResource("1_6bxsp")
+situation = &"prestito_si"
+text = "Tieni! Sono i miei risparmi. Trattali bene."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4bhqy"]
+script = ExtResource("1_6bxsp")
+situation = &"regalo_grazie"
+text = "Per me? {oggetto}! Grazie grazie grazie!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_v5j0i"]
+script = ExtResource("1_6bxsp")
+situation = &"regalo_no"
+text = "{oggetto}? No, bleah. Tienilo tu."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_utq1x"]
+script = ExtResource("1_6bxsp")
+situation = &"regalo_suo"
+text = "Ehi! {oggetto} è mio! Lo cercavo dappertutto! Dove l'hai trovato?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_7nbug"]
+script = ExtResource("1_6bxsp")
+situation = &"regalo_suo"
+text = "Il mio {oggetto}! Pensavo me l'avesse preso il cane di Ottavio."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_caoda"]
+script = ExtResource("1_6bxsp")
+situation = &"regalo_tiepido"
+text = "{oggetto}? Ah. Grazie. Ma cosa ci faccio?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1y5xe"]
+script = ExtResource("1_6bxsp")
+situation = &"regalo_tiepido"
+text = "Mh, {oggetto}. Non è una caramella. Però grazie."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_lbyem"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_chiede"
+text = "Ehi! Di sopra c'è casa nostra! Dove vai?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_unr2i"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_chiede"
+text = "Alt! Lassù è casa mia e della mamma. Perché sali?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8es1e"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_chiede_dura"
+text = "No! Scendi! Lo dico alla mamma!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_wu3dq"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_chiede_dura"
+text = "Fermo! Di sopra non si va! MAMMA!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_rkpbr"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_occhiata"
+text = "Di sopra non c'è niente da vedere. Solo la mia camera. È in disordine."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ydsfe"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_occhiata"
+text = "Guarda qui sotto, che ci sono le cose belle. Di sopra no."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ognap"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_permesso"
+text = "Va bene, ma solo un pochino. E non toccare i miei giochi!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_3n5sf"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_permesso"
+text = "Ok, sali. Ma se la mamma si arrabbia è colpa tua."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_10h0c"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_rifiuta"
+text = "No! La mamma dice che di sopra non sale nessuno."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_qrp0j"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_rifiuta"
+text = "No no no. Di sopra è segreto."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2nhif"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_scusa"
+text = "Ok! Allora restiamo qui sotto. Vuoi vedere una cosa?"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_4jp1j"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_scusa"
+text = "Va bene. Anche io a volte sbaglio porta."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kgdtr"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_sfida"
+text = "Sì che sono affari miei! È casa mia! Chiamo la mamma!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_6a2ek"]
+script = ExtResource("1_6bxsp")
+situation = &"soglia_sfida"
+text = "Se sali io urlo! Fortissimo! Lo faccio davvero!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_25qn0"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_basta"
+text = "Te l'avevo detto! Adesso lo dico alla mamma!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_1dve1"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_basta"
+text = "Vai via! Non sei più mio amico!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_0tsps"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_chiede"
+text = "Cosa fai in {stanza}? Lì non si gioca!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_kwnsi"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_chiede"
+text = "Perché sei in {stanza}? Cerchi qualcosa? Le caramelle non sono lì."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_2bqtn"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_di_la_no"
+text = "Di là no! Vieni di qua!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_8lyqf"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_di_la_no"
+text = "No, di là è della mamma. Torna qui."
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_ogw3t"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_fuori"
+text = "Fuori! Fuori da casa mia!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_btcn2"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_fuori"
+text = "Vai fuori! Adesso! La mamma arriva!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_it7e4"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_proibita"
+text = "Lì non si entra! Neanche io posso! Esci!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_sb7y5"]
+script = ExtResource("1_6bxsp")
+situation = &"stanza_proibita"
+text = "No! Lì è vietato! Lo dice la mamma! Via!"
+npc_id = &"nino"
+weight = 4.0
+
+[sub_resource type="Resource" id="Resource_vp2wx"]
 script = ExtResource("2_a6ldf")
-lines = Array[ExtResource("1_6bxsp")]([SubResource("Resource_yputp"), SubResource("Resource_x7irg"), SubResource("Resource_hy643"), SubResource("Resource_yjjpr"), SubResource("Resource_466so"), SubResource("Resource_22vb0"), SubResource("Resource_4pbks"), SubResource("Resource_n2m44"), SubResource("Resource_bxo4d"), SubResource("Resource_qfhei"), SubResource("Resource_ecj13"), SubResource("Resource_ne8fr"), SubResource("Resource_yru8m"), SubResource("Resource_dt8va"), SubResource("Resource_4jg45"), SubResource("Resource_7j5c5"), SubResource("Resource_jt8to"), SubResource("Resource_sjo6c"), SubResource("Resource_sh24p"), SubResource("Resource_057fj"), SubResource("Resource_5tdxq"), SubResource("Resource_1wh1e"), SubResource("Resource_1a533"), SubResource("Resource_nhrko"), SubResource("Resource_br1ao"), SubResource("Resource_iblct"), SubResource("Resource_iryyq"), SubResource("Resource_7v6q0"), SubResource("Resource_shiev"), SubResource("Resource_wmhmy"), SubResource("Resource_iumx3"), SubResource("Resource_dn4l5"), SubResource("Resource_82d5x"), SubResource("Resource_gdkh6"), SubResource("Resource_hxdjt"), SubResource("Resource_v47oy"), SubResource("Resource_elpgm"), SubResource("Resource_jb1tx"), SubResource("Resource_55cug"), SubResource("Resource_kxjh5"), SubResource("Resource_uca37"), SubResource("Resource_o3q2w"), SubResource("Resource_e5ogf"), SubResource("Resource_fruo7"), SubResource("Resource_o7v42"), SubResource("Resource_kkl3p"), SubResource("Resource_bo2pq"), SubResource("Resource_as6eg"), SubResource("Resource_4f722"), SubResource("Resource_q1y5e"), SubResource("Resource_exiwg"), SubResource("Resource_r70bv"), SubResource("Resource_772y7"), SubResource("Resource_8gn6b"), SubResource("Resource_pk0an"), SubResource("Resource_hptoc"), SubResource("Resource_4rp4h"), SubResource("Resource_dmt85"), SubResource("Resource_61k7q"), SubResource("Resource_ej8u4"), SubResource("Resource_n3mrb"), SubResource("Resource_o2csr"), SubResource("Resource_lefs8"), SubResource("Resource_6ao3h"), SubResource("Resource_bcxgt"), SubResource("Resource_2w502"), SubResource("Resource_f8hgs"), SubResource("Resource_iquv6"), SubResource("Resource_otviu"), SubResource("Resource_8lw31"), SubResource("Resource_v7eq0"), SubResource("Resource_1o0uw"), SubResource("Resource_npic5"), SubResource("Resource_do2m7"), SubResource("Resource_hbrnd"), SubResource("Resource_mclpl"), SubResource("Resource_5bs4f"), SubResource("Resource_prkg4"), SubResource("Resource_up2n4"), SubResource("Resource_pqywy"), SubResource("Resource_he5wb"), SubResource("Resource_i3bel"), SubResource("Resource_sepqb"), SubResource("Resource_ohsvs"), SubResource("Resource_xi7l2"), SubResource("Resource_nrn02"), SubResource("Resource_prai6"), SubResource("Resource_du5h3"), SubResource("Resource_aeqph"), SubResource("Resource_titiu"), SubResource("Resource_pn4sb"), SubResource("Resource_wlmwu"), SubResource("Resource_5j2m5"), SubResource("Resource_1kt1f"), SubResource("Resource_f2vcr"), SubResource("Resource_l0mmw"), SubResource("Resource_sayk0"), SubResource("Resource_7bva8"), SubResource("Resource_jexq1"), SubResource("Resource_h4dnk"), SubResource("Resource_765qx"), SubResource("Resource_d51um"), SubResource("Resource_wm1x7"), SubResource("Resource_8mjvr"), SubResource("Resource_oqiss"), SubResource("Resource_qq0bq"), SubResource("Resource_ucyq1"), SubResource("Resource_qi5lm"), SubResource("Resource_eucgh"), SubResource("Resource_rehq8"), SubResource("Resource_r6j3x"), SubResource("Resource_00s77"), SubResource("Resource_f8dfi"), SubResource("Resource_qxvt6"), SubResource("Resource_ewruo"), SubResource("Resource_8wama"), SubResource("Resource_adxwk"), SubResource("Resource_ito7r"), SubResource("Resource_4m48w"), SubResource("Resource_7e4qy"), SubResource("Resource_def3l"), SubResource("Resource_ql2eo"), SubResource("Resource_5pan3"), SubResource("Resource_vqrbr"), SubResource("Resource_al180"), SubResource("Resource_0yvth"), SubResource("Resource_a7fma"), SubResource("Resource_xu2vv"), SubResource("Resource_wexrv"), SubResource("Resource_s4rev"), SubResource("Resource_v8tan"), SubResource("Resource_23hcp"), SubResource("Resource_t3i4l"), SubResource("Resource_vkki1"), SubResource("Resource_8l6d2"), SubResource("Resource_158hs"), SubResource("Resource_nwvxn"), SubResource("Resource_m47et"), SubResource("Resource_uslol"), SubResource("Resource_7fbu7"), SubResource("Resource_xtqgs"), SubResource("Resource_eg2x1"), SubResource("Resource_yvurv"), SubResource("Resource_1jyaa"), SubResource("Resource_5jkmk"), SubResource("Resource_50ben"), SubResource("Resource_rb3kg"), SubResource("Resource_twdiq"), SubResource("Resource_u1x4i"), SubResource("Resource_i8epa"), SubResource("Resource_0byom"), SubResource("Resource_0vmi5"), SubResource("Resource_wq1oc"), SubResource("Resource_57spa"), SubResource("Resource_qieht"), SubResource("Resource_kt2gy"), SubResource("Resource_bjnf8"), SubResource("Resource_le1m4"), SubResource("Resource_v2doi"), SubResource("Resource_xg8jr"), SubResource("Resource_p1mfw"), SubResource("Resource_0kb7x"), SubResource("Resource_8b5su"), SubResource("Resource_1h44l"), SubResource("Resource_po1jc"), SubResource("Resource_ein4q"), SubResource("Resource_vctvj"), SubResource("Resource_r5b3v"), SubResource("Resource_gjl5g"), SubResource("Resource_040gb"), SubResource("Resource_6qsye"), SubResource("Resource_4oqat"), SubResource("Resource_abxed"), SubResource("Resource_32dtw"), SubResource("Resource_0ao3t"), SubResource("Resource_cprgd"), SubResource("Resource_3frtx"), SubResource("Resource_sw8th"), SubResource("Resource_4fdig"), SubResource("Resource_t4a6b"), SubResource("Resource_xwcxt"), SubResource("Resource_hk2fa"), SubResource("Resource_0er56"), SubResource("Resource_fhtve"), SubResource("Resource_ko8fd"), SubResource("Resource_ru4d3"), SubResource("Resource_u3w4q"), SubResource("Resource_2s8px"), SubResource("Resource_j6k0a"), SubResource("Resource_ihorl"), SubResource("Resource_n8qv7"), SubResource("Resource_5bojd"), SubResource("Resource_viha7"), SubResource("Resource_xw03p"), SubResource("Resource_ss1ta"), SubResource("Resource_vu3p4"), SubResource("Resource_p6lhf"), SubResource("Resource_57rnf"), SubResource("Resource_d72pc"), SubResource("Resource_itk36"), SubResource("Resource_pfpql"), SubResource("Resource_0htme"), SubResource("Resource_d3tnj"), SubResource("Resource_nhpjo"), SubResource("Resource_q0mj8"), SubResource("Resource_reqx0"), SubResource("Resource_52gx0"), SubResource("Resource_43n81"), SubResource("Resource_kh3xb"), SubResource("Resource_xbwxa"), SubResource("Resource_jd48q"), SubResource("Resource_htq0e"), SubResource("Resource_y8wh2"), SubResource("Resource_8tuvd"), SubResource("Resource_wuuih"), SubResource("Resource_ty1by"), SubResource("Resource_8a210"), SubResource("Resource_2s3c5"), SubResource("Resource_afwv5"), SubResource("Resource_4pdqs"), SubResource("Resource_x6xdr"), SubResource("Resource_yxbw6"), SubResource("Resource_d2x6l"), SubResource("Resource_51ml7"), SubResource("Resource_ci1v2"), SubResource("Resource_oa0il"), SubResource("Resource_4dobc"), SubResource("Resource_f8poy"), SubResource("Resource_ktqer"), SubResource("Resource_38g1s"), SubResource("Resource_03n1t"), SubResource("Resource_vmrvj"), SubResource("Resource_vl8jm"), SubResource("Resource_pu2mq"), SubResource("Resource_ae6pt"), SubResource("Resource_1cwm7"), SubResource("Resource_s2ma6"), SubResource("Resource_tqken"), SubResource("Resource_23e4c"), SubResource("Resource_2po4k"), SubResource("Resource_lmk7l"), SubResource("Resource_yvnf5"), SubResource("Resource_fliaw"), SubResource("Resource_gxyny"), SubResource("Resource_ima8n"), SubResource("Resource_ng50t"), SubResource("Resource_rwm0x"), SubResource("Resource_lvgfa"), SubResource("Resource_3o0b5"), SubResource("Resource_mexwy"), SubResource("Resource_64ebd"), SubResource("Resource_wdhf3"), SubResource("Resource_uxc2j"), SubResource("Resource_kn1ig"), SubResource("Resource_wstkw"), SubResource("Resource_igtg7"), SubResource("Resource_mgvf8"), SubResource("Resource_ir1xw"), SubResource("Resource_a7mpj"), SubResource("Resource_s4l44"), SubResource("Resource_s5qk0"), SubResource("Resource_woov3"), SubResource("Resource_7jivf"), SubResource("Resource_m2fs1"), SubResource("Resource_ukb1j"), SubResource("Resource_bhqqk"), SubResource("Resource_x08bh"), SubResource("Resource_go07m"), SubResource("Resource_d4ng8"), SubResource("Resource_3o2rf"), SubResource("Resource_3bkcb"), SubResource("Resource_8ww3v"), SubResource("Resource_8ewyu"), SubResource("Resource_67lyt"), SubResource("Resource_qe8mx"), SubResource("Resource_fv2rr"), SubResource("Resource_jenns"), SubResource("Resource_cipji"), SubResource("Resource_q0fma"), SubResource("Resource_k3eow"), SubResource("Resource_oipqe"), SubResource("Resource_0clfi"), SubResource("Resource_y7iur"), SubResource("Resource_710eo"), SubResource("Resource_kro2l"), SubResource("Resource_e7non"), SubResource("Resource_g4e3v"), SubResource("Resource_xkac7"), SubResource("Resource_chcd8"), SubResource("Resource_51481"), SubResource("Resource_8h4uw"), SubResource("Resource_chbbl"), SubResource("Resource_0ubqj"), SubResource("Resource_e1eqh"), SubResource("Resource_05e5p"), SubResource("Resource_x05i2"), SubResource("Resource_fgpas"), SubResource("Resource_4urke"), SubResource("Resource_oqn0g"), SubResource("Resource_3a0vw"), SubResource("Resource_5edsx"), SubResource("Resource_dms2h"), SubResource("Resource_cjr8t"), SubResource("Resource_he60h"), SubResource("Resource_w1oet"), SubResource("Resource_3rent"), SubResource("Resource_p5oqs"), SubResource("Resource_7b824"), SubResource("Resource_s28yg"), SubResource("Resource_2cxk8"), SubResource("Resource_q2a4x"), SubResource("Resource_jhhbc"), SubResource("Resource_lq11c"), SubResource("Resource_gofhh"), SubResource("Resource_6mihc"), SubResource("Resource_07u14"), SubResource("Resource_oxe72"), SubResource("Resource_p132l"), SubResource("Resource_v5c4k"), SubResource("Resource_3elfn"), SubResource("Resource_gxug8"), SubResource("Resource_l6ak4"), SubResource("Resource_ovwe0"), SubResource("Resource_cyt0g"), SubResource("Resource_s6016"), SubResource("Resource_6uqse"), SubResource("Resource_hmj0v"), SubResource("Resource_jflnw"), SubResource("Resource_umnin"), SubResource("Resource_jvyd8"), SubResource("Resource_nrpg2"), SubResource("Resource_qm71c"), SubResource("Resource_pow5p"), SubResource("Resource_opyw1"), SubResource("Resource_r5wi4"), SubResource("Resource_vqqw3"), SubResource("Resource_fgnb3"), SubResource("Resource_fq3x1"), SubResource("Resource_748ew"), SubResource("Resource_fkv4j"), SubResource("Resource_kf3ih"), SubResource("Resource_46a68"), SubResource("Resource_u7qhk"), SubResource("Resource_kraxl"), SubResource("Resource_7tipf"), SubResource("Resource_yydyt"), SubResource("Resource_x6dlf"), SubResource("Resource_cwjqj"), SubResource("Resource_4v4p1"), SubResource("Resource_b0qpq"), SubResource("Resource_d4j8f"), SubResource("Resource_sgqjs"), SubResource("Resource_mpo44"), SubResource("Resource_mx2cq"), SubResource("Resource_1bbbf"), SubResource("Resource_v1icd"), SubResource("Resource_xxpuh"), SubResource("Resource_rkb66"), SubResource("Resource_n8d6d"), SubResource("Resource_ugln7"), SubResource("Resource_t8lw3"), SubResource("Resource_muvv5"), SubResource("Resource_ob1ri"), SubResource("Resource_ge7f3"), SubResource("Resource_r3s1k"), SubResource("Resource_q76wp"), SubResource("Resource_4itgh"), SubResource("Resource_ww7af"), SubResource("Resource_u3587"), SubResource("Resource_2thpl"), SubResource("Resource_kbtrn"), SubResource("Resource_6fcld"), SubResource("Resource_d22bl"), SubResource("Resource_muylj"), SubResource("Resource_2ghc8"), SubResource("Resource_xh5gk"), SubResource("Resource_ctawq"), SubResource("Resource_qgaa4"), SubResource("Resource_4olgj"), SubResource("Resource_8rfvx"), SubResource("Resource_6eg17"), SubResource("Resource_7coe4"), SubResource("Resource_jno1c"), SubResource("Resource_t4xbr"), SubResource("Resource_wcajt"), SubResource("Resource_xpv4o"), SubResource("Resource_vh2gw"), SubResource("Resource_e4kud"), SubResource("Resource_ngef6"), SubResource("Resource_av4d7"), SubResource("Resource_ohcva"), SubResource("Resource_qv1pe"), SubResource("Resource_id5dk"), SubResource("Resource_8c88t"), SubResource("Resource_er7w7"), SubResource("Resource_r741s"), SubResource("Resource_4320h"), SubResource("Resource_578y3"), SubResource("Resource_bxq6h"), SubResource("Resource_f40kn"), SubResource("Resource_bxarj"), SubResource("Resource_4t4f8"), SubResource("Resource_cn5ko"), SubResource("Resource_sirbi"), SubResource("Resource_100sc"), SubResource("Resource_po1wb"), SubResource("Resource_r43cq"), SubResource("Resource_1gh6j"), SubResource("Resource_3wvto"), SubResource("Resource_7jp10"), SubResource("Resource_l4m57"), SubResource("Resource_flirc"), SubResource("Resource_4v5br"), SubResource("Resource_s66b0"), SubResource("Resource_ny702"), SubResource("Resource_ewa1s"), SubResource("Resource_3fh2c"), SubResource("Resource_svx72"), SubResource("Resource_ls42m"), SubResource("Resource_j8ymh"), SubResource("Resource_133p5"), SubResource("Resource_l6w3i"), SubResource("Resource_blsw8"), SubResource("Resource_8nkl3"), SubResource("Resource_bnlor"), SubResource("Resource_v5vyk"), SubResource("Resource_l8wkr"), SubResource("Resource_u3phq"), SubResource("Resource_uijcf"), SubResource("Resource_dyiis"), SubResource("Resource_ijdx4"), SubResource("Resource_4rudd"), SubResource("Resource_uiev8"), SubResource("Resource_qv7y3"), SubResource("Resource_8oknt"), SubResource("Resource_lch3v"), SubResource("Resource_o0h8x"), SubResource("Resource_w2yhw"), SubResource("Resource_efdt0"), SubResource("Resource_p7pua"), SubResource("Resource_vqij5"), SubResource("Resource_10o0n"), SubResource("Resource_fh6wl"), SubResource("Resource_kqasp"), SubResource("Resource_m7vnf"), SubResource("Resource_se4qx"), SubResource("Resource_norxa"), SubResource("Resource_p6ryh"), SubResource("Resource_yddiw"), SubResource("Resource_wxkt3"), SubResource("Resource_iyvlb"), SubResource("Resource_43kkr"), SubResource("Resource_q2wwe"), SubResource("Resource_w2eqq"), SubResource("Resource_04psn"), SubResource("Resource_e15ns"), SubResource("Resource_xe0tn"), SubResource("Resource_fflfu"), SubResource("Resource_msw6n"), SubResource("Resource_5qkvl"), SubResource("Resource_g23ll"), SubResource("Resource_4f6qj"), SubResource("Resource_8yaxf"), SubResource("Resource_xlysr"), SubResource("Resource_wvisv"), SubResource("Resource_40loq"), SubResource("Resource_gwh2r"), SubResource("Resource_5psr4"), SubResource("Resource_tfekd"), SubResource("Resource_fmngu"), SubResource("Resource_7pfoq"), SubResource("Resource_yolji"), SubResource("Resource_rpyor"), SubResource("Resource_obvbw"), SubResource("Resource_4enj2"), SubResource("Resource_xmbgf"), SubResource("Resource_82831"), SubResource("Resource_ldea6"), SubResource("Resource_y01hi"), SubResource("Resource_ipkpp"), SubResource("Resource_wkdd2"), SubResource("Resource_ywhv0"), SubResource("Resource_ckbds"), SubResource("Resource_g0dkk"), SubResource("Resource_topn5"), SubResource("Resource_cxrke"), SubResource("Resource_tab7l"), SubResource("Resource_35dfp"), SubResource("Resource_f2s6y"), SubResource("Resource_8afqf"), SubResource("Resource_pb8fc"), SubResource("Resource_m6dt2"), SubResource("Resource_r61b4"), SubResource("Resource_q8gs8"), SubResource("Resource_qq8df"), SubResource("Resource_6v7vt"), SubResource("Resource_8vs6v"), SubResource("Resource_d7f06"), SubResource("Resource_laivu"), SubResource("Resource_6emo8"), SubResource("Resource_btel7"), SubResource("Resource_cpx14"), SubResource("Resource_6xcyp"), SubResource("Resource_c3ldo"), SubResource("Resource_whj5y"), SubResource("Resource_2ague"), SubResource("Resource_h4qi2"), SubResource("Resource_f16hq"), SubResource("Resource_xdy70"), SubResource("Resource_j2cwj"), SubResource("Resource_sh0mf"), SubResource("Resource_i0edc"), SubResource("Resource_47oni"), SubResource("Resource_2o4n4"), SubResource("Resource_7ep7y"), SubResource("Resource_5mock"), SubResource("Resource_ea1bs"), SubResource("Resource_68obs"), SubResource("Resource_la86a"), SubResource("Resource_ol6rs"), SubResource("Resource_ub22t"), SubResource("Resource_asdjf"), SubResource("Resource_40y8w"), SubResource("Resource_kf5i4"), SubResource("Resource_vlbwk"), SubResource("Resource_528fk"), SubResource("Resource_0s8ou"), SubResource("Resource_6e81c"), SubResource("Resource_ggfq6"), SubResource("Resource_lvv8e"), SubResource("Resource_d7v0m"), SubResource("Resource_ilikg"), SubResource("Resource_ewao0"), SubResource("Resource_atrud"), SubResource("Resource_bhfhb"), SubResource("Resource_yo1pd"), SubResource("Resource_hewad"), SubResource("Resource_usjmn"), SubResource("Resource_1o8ri"), SubResource("Resource_flv8y"), SubResource("Resource_2g6vj"), SubResource("Resource_ymviu"), SubResource("Resource_5ajm7"), SubResource("Resource_hm0ix"), SubResource("Resource_ek27f"), SubResource("Resource_jswq4"), SubResource("Resource_euitc"), SubResource("Resource_p8rub"), SubResource("Resource_0abh2"), SubResource("Resource_o6qva"), SubResource("Resource_i0emq"), SubResource("Resource_80ehg"), SubResource("Resource_1x0pp"), SubResource("Resource_yjn4i"), SubResource("Resource_myalh"), SubResource("Resource_v45hn"), SubResource("Resource_rugwx"), SubResource("Resource_y8lf6"), SubResource("Resource_0cvgk"), SubResource("Resource_oa8kj"), SubResource("Resource_4se30"), SubResource("Resource_5maqq"), SubResource("Resource_0pn5t"), SubResource("Resource_37ubx"), SubResource("Resource_oinx7"), SubResource("Resource_u5fhn"), SubResource("Resource_s1qyi"), SubResource("Resource_m5y5b"), SubResource("Resource_d23jq"), SubResource("Resource_hi14s"), SubResource("Resource_uyckj"), SubResource("Resource_s8onw"), SubResource("Resource_sgh2g"), SubResource("Resource_x7grj"), SubResource("Resource_0a028"), SubResource("Resource_af4xm"), SubResource("Resource_fmuq3"), SubResource("Resource_xbu24"), SubResource("Resource_cxywp"), SubResource("Resource_ln43k"), SubResource("Resource_yv14l"), SubResource("Resource_y7v0p"), SubResource("Resource_k3vrn"), SubResource("Resource_cew1t"), SubResource("Resource_v3vjn"), SubResource("Resource_iwogc"), SubResource("Resource_rujii"), SubResource("Resource_62jon"), SubResource("Resource_0v3j3"), SubResource("Resource_g3ufh"), SubResource("Resource_dagda"), SubResource("Resource_ocv1u"), SubResource("Resource_x3pjd"), SubResource("Resource_anlci"), SubResource("Resource_nyyjl"), SubResource("Resource_xcy77"), SubResource("Resource_2xmud"), SubResource("Resource_di3td"), SubResource("Resource_tbdw6"), SubResource("Resource_jrxw7"), SubResource("Resource_yfr1h"), SubResource("Resource_px0fg"), SubResource("Resource_35rwn"), SubResource("Resource_sxm6t"), SubResource("Resource_x6bxv"), SubResource("Resource_fck37"), SubResource("Resource_2e36d"), SubResource("Resource_r77ux"), SubResource("Resource_mlprk"), SubResource("Resource_lqmel"), SubResource("Resource_awf6r"), SubResource("Resource_ger2v"), SubResource("Resource_x25fe"), SubResource("Resource_38xue"), SubResource("Resource_1d8mg"), SubResource("Resource_v688r"), SubResource("Resource_6llgw"), SubResource("Resource_h1yhl"), SubResource("Resource_r0jul"), SubResource("Resource_lja47"), SubResource("Resource_fq22r"), SubResource("Resource_wfx2a"), SubResource("Resource_epw61"), SubResource("Resource_qavoc"), SubResource("Resource_and7n"), SubResource("Resource_5etj4"), SubResource("Resource_gyiih"), SubResource("Resource_62ypn"), SubResource("Resource_cxqf1"), SubResource("Resource_nclqr"), SubResource("Resource_4ipsa"), SubResource("Resource_hogul"), SubResource("Resource_ddrcn"), SubResource("Resource_lgot3"), SubResource("Resource_itlg7"), SubResource("Resource_w5kv5"), SubResource("Resource_hktv0"), SubResource("Resource_wqoak"), SubResource("Resource_4bam0"), SubResource("Resource_3hpg2"), SubResource("Resource_t1sqj"), SubResource("Resource_44g2m"), SubResource("Resource_hdh1c"), SubResource("Resource_cn1p3"), SubResource("Resource_smm7a"), SubResource("Resource_bx0sw"), SubResource("Resource_f7os0"), SubResource("Resource_d5wmj"), SubResource("Resource_logvl"), SubResource("Resource_sxjk2"), SubResource("Resource_rw0se"), SubResource("Resource_nse2a"), SubResource("Resource_4md1g"), SubResource("Resource_fijs2"), SubResource("Resource_g8xff"), SubResource("Resource_jy55u"), SubResource("Resource_6iyov"), SubResource("Resource_1dlj3"), SubResource("Resource_l8xmk"), SubResource("Resource_4ymqc"), SubResource("Resource_j7wbd"), SubResource("Resource_v4oqv"), SubResource("Resource_a5ppy"), SubResource("Resource_76lxo"), SubResource("Resource_vsh3a"), SubResource("Resource_va856"), SubResource("Resource_a00ah"), SubResource("Resource_gpucg"), SubResource("Resource_44qpl"), SubResource("Resource_tiji8"), SubResource("Resource_lhbv4"), SubResource("Resource_kb4l5"), SubResource("Resource_021y2"), SubResource("Resource_jc1nn"), SubResource("Resource_x6m71"), SubResource("Resource_1di8p"), SubResource("Resource_wbrsv"), SubResource("Resource_budrh"), SubResource("Resource_10tuq"), SubResource("Resource_mk0qb"), SubResource("Resource_2ngv6"), SubResource("Resource_wlpq6"), SubResource("Resource_b10tc"), SubResource("Resource_mmj71"), SubResource("Resource_gusdm"), SubResource("Resource_p5lf2"), SubResource("Resource_fptjn"), SubResource("Resource_lyqjw"), SubResource("Resource_k37wh"), SubResource("Resource_muk4h"), SubResource("Resource_gbjuf"), SubResource("Resource_1asp7"), SubResource("Resource_1n7qv"), SubResource("Resource_rj1m0"), SubResource("Resource_qlenx"), SubResource("Resource_24b83"), SubResource("Resource_3jvv0"), SubResource("Resource_jv5oi"), SubResource("Resource_811y1"), SubResource("Resource_mml3x"), SubResource("Resource_b0126"), SubResource("Resource_ckdet"), SubResource("Resource_4jbhw"), SubResource("Resource_f1uod"), SubResource("Resource_6635f"), SubResource("Resource_533fn"), SubResource("Resource_2q2q7"), SubResource("Resource_46c7o"), SubResource("Resource_bxcdj"), SubResource("Resource_cy5mk"), SubResource("Resource_v2nwy"), SubResource("Resource_v4yvu"), SubResource("Resource_thhnb"), SubResource("Resource_sdvhg"), SubResource("Resource_pplj0"), SubResource("Resource_nwru3"), SubResource("Resource_hengp"), SubResource("Resource_h2w80"), SubResource("Resource_l41yy"), SubResource("Resource_hbg3c"), SubResource("Resource_46240"), SubResource("Resource_wrbts"), SubResource("Resource_dm3qo"), SubResource("Resource_55wp5"), SubResource("Resource_0kqfh"), SubResource("Resource_ltv5i"), SubResource("Resource_37r6m"), SubResource("Resource_5q5aa"), SubResource("Resource_nassu"), SubResource("Resource_ktr83"), SubResource("Resource_g7ga8"), SubResource("Resource_epgkb"), SubResource("Resource_cejfb"), SubResource("Resource_7adan"), SubResource("Resource_wn04n"), SubResource("Resource_167vc"), SubResource("Resource_3x73p"), SubResource("Resource_clvni"), SubResource("Resource_padg7"), SubResource("Resource_fdwx1"), SubResource("Resource_qj1ld"), SubResource("Resource_s18cv"), SubResource("Resource_kwttf"), SubResource("Resource_s2867"), SubResource("Resource_7ag21"), SubResource("Resource_xqden"), SubResource("Resource_m86y4"), SubResource("Resource_g3rjr"), SubResource("Resource_if5vj"), SubResource("Resource_p1i1i"), SubResource("Resource_lp4p6"), SubResource("Resource_gj18k"), SubResource("Resource_ys5oq"), SubResource("Resource_jydmn"), SubResource("Resource_74x5v"), SubResource("Resource_qqud4"), SubResource("Resource_dys6h"), SubResource("Resource_an0ue"), SubResource("Resource_15b6g"), SubResource("Resource_bqfmf"), SubResource("Resource_bphwk"), SubResource("Resource_8vyox"), SubResource("Resource_4pmtj"), SubResource("Resource_nrgj7"), SubResource("Resource_y3j56"), SubResource("Resource_csmgq"), SubResource("Resource_dlbv8"), SubResource("Resource_uuhyq"), SubResource("Resource_f1fjr"), SubResource("Resource_njb2h"), SubResource("Resource_8sg1b"), SubResource("Resource_klhhc"), SubResource("Resource_spwp6"), SubResource("Resource_prh3k"), SubResource("Resource_y4npu"), SubResource("Resource_draug"), SubResource("Resource_8jfin"), SubResource("Resource_70qla"), SubResource("Resource_cd2v4"), SubResource("Resource_wyyut"), SubResource("Resource_2mnix"), SubResource("Resource_a18au"), SubResource("Resource_550xp"), SubResource("Resource_ysum5"), SubResource("Resource_s3fo2"), SubResource("Resource_p2whc"), SubResource("Resource_470ay"), SubResource("Resource_7cfgp"), SubResource("Resource_eymud"), SubResource("Resource_qe3r6"), SubResource("Resource_voflw"), SubResource("Resource_td56x"), SubResource("Resource_wbib6"), SubResource("Resource_e3wq2"), SubResource("Resource_baiwk"), SubResource("Resource_qydor"), SubResource("Resource_4wop2"), SubResource("Resource_am03q"), SubResource("Resource_bkedq"), SubResource("Resource_3s5ra"), SubResource("Resource_cn1sg"), SubResource("Resource_q2s1f"), SubResource("Resource_kbajt")])
+lines = Array[ExtResource("1_6bxsp")]([SubResource("Resource_yputp"), SubResource("Resource_x7irg"), SubResource("Resource_hy643"), SubResource("Resource_yjjpr"), SubResource("Resource_466so"), SubResource("Resource_22vb0"), SubResource("Resource_4pbks"), SubResource("Resource_n2m44"), SubResource("Resource_bxo4d"), SubResource("Resource_qfhei"), SubResource("Resource_ecj13"), SubResource("Resource_ne8fr"), SubResource("Resource_yru8m"), SubResource("Resource_dt8va"), SubResource("Resource_4jg45"), SubResource("Resource_7j5c5"), SubResource("Resource_jt8to"), SubResource("Resource_sjo6c"), SubResource("Resource_sh24p"), SubResource("Resource_057fj"), SubResource("Resource_5tdxq"), SubResource("Resource_1wh1e"), SubResource("Resource_1a533"), SubResource("Resource_nhrko"), SubResource("Resource_br1ao"), SubResource("Resource_iblct"), SubResource("Resource_iryyq"), SubResource("Resource_7v6q0"), SubResource("Resource_shiev"), SubResource("Resource_wmhmy"), SubResource("Resource_iumx3"), SubResource("Resource_dn4l5"), SubResource("Resource_82d5x"), SubResource("Resource_gdkh6"), SubResource("Resource_hxdjt"), SubResource("Resource_v47oy"), SubResource("Resource_elpgm"), SubResource("Resource_jb1tx"), SubResource("Resource_55cug"), SubResource("Resource_kxjh5"), SubResource("Resource_uca37"), SubResource("Resource_o3q2w"), SubResource("Resource_e5ogf"), SubResource("Resource_fruo7"), SubResource("Resource_o7v42"), SubResource("Resource_kkl3p"), SubResource("Resource_bo2pq"), SubResource("Resource_as6eg"), SubResource("Resource_4f722"), SubResource("Resource_q1y5e"), SubResource("Resource_exiwg"), SubResource("Resource_r70bv"), SubResource("Resource_772y7"), SubResource("Resource_8gn6b"), SubResource("Resource_pk0an"), SubResource("Resource_hptoc"), SubResource("Resource_4rp4h"), SubResource("Resource_dmt85"), SubResource("Resource_61k7q"), SubResource("Resource_ej8u4"), SubResource("Resource_n3mrb"), SubResource("Resource_o2csr"), SubResource("Resource_lefs8"), SubResource("Resource_6ao3h"), SubResource("Resource_bcxgt"), SubResource("Resource_2w502"), SubResource("Resource_f8hgs"), SubResource("Resource_iquv6"), SubResource("Resource_otviu"), SubResource("Resource_8lw31"), SubResource("Resource_v7eq0"), SubResource("Resource_1o0uw"), SubResource("Resource_npic5"), SubResource("Resource_do2m7"), SubResource("Resource_hbrnd"), SubResource("Resource_mclpl"), SubResource("Resource_5bs4f"), SubResource("Resource_prkg4"), SubResource("Resource_up2n4"), SubResource("Resource_pqywy"), SubResource("Resource_he5wb"), SubResource("Resource_i3bel"), SubResource("Resource_sepqb"), SubResource("Resource_ohsvs"), SubResource("Resource_xi7l2"), SubResource("Resource_nrn02"), SubResource("Resource_prai6"), SubResource("Resource_du5h3"), SubResource("Resource_aeqph"), SubResource("Resource_titiu"), SubResource("Resource_pn4sb"), SubResource("Resource_wlmwu"), SubResource("Resource_5j2m5"), SubResource("Resource_1kt1f"), SubResource("Resource_f2vcr"), SubResource("Resource_l0mmw"), SubResource("Resource_sayk0"), SubResource("Resource_7bva8"), SubResource("Resource_jexq1"), SubResource("Resource_h4dnk"), SubResource("Resource_765qx"), SubResource("Resource_d51um"), SubResource("Resource_wm1x7"), SubResource("Resource_8mjvr"), SubResource("Resource_oqiss"), SubResource("Resource_qq0bq"), SubResource("Resource_ucyq1"), SubResource("Resource_qi5lm"), SubResource("Resource_eucgh"), SubResource("Resource_rehq8"), SubResource("Resource_r6j3x"), SubResource("Resource_00s77"), SubResource("Resource_f8dfi"), SubResource("Resource_qxvt6"), SubResource("Resource_ewruo"), SubResource("Resource_8wama"), SubResource("Resource_adxwk"), SubResource("Resource_ito7r"), SubResource("Resource_4m48w"), SubResource("Resource_7e4qy"), SubResource("Resource_def3l"), SubResource("Resource_ql2eo"), SubResource("Resource_5pan3"), SubResource("Resource_vqrbr"), SubResource("Resource_al180"), SubResource("Resource_0yvth"), SubResource("Resource_a7fma"), SubResource("Resource_xu2vv"), SubResource("Resource_wexrv"), SubResource("Resource_s4rev"), SubResource("Resource_v8tan"), SubResource("Resource_23hcp"), SubResource("Resource_t3i4l"), SubResource("Resource_vkki1"), SubResource("Resource_8l6d2"), SubResource("Resource_158hs"), SubResource("Resource_nwvxn"), SubResource("Resource_m47et"), SubResource("Resource_uslol"), SubResource("Resource_7fbu7"), SubResource("Resource_xtqgs"), SubResource("Resource_eg2x1"), SubResource("Resource_yvurv"), SubResource("Resource_1jyaa"), SubResource("Resource_5jkmk"), SubResource("Resource_50ben"), SubResource("Resource_rb3kg"), SubResource("Resource_twdiq"), SubResource("Resource_u1x4i"), SubResource("Resource_i8epa"), SubResource("Resource_0byom"), SubResource("Resource_0vmi5"), SubResource("Resource_wq1oc"), SubResource("Resource_57spa"), SubResource("Resource_qieht"), SubResource("Resource_kt2gy"), SubResource("Resource_bjnf8"), SubResource("Resource_le1m4"), SubResource("Resource_v2doi"), SubResource("Resource_xg8jr"), SubResource("Resource_p1mfw"), SubResource("Resource_0kb7x"), SubResource("Resource_8b5su"), SubResource("Resource_1h44l"), SubResource("Resource_po1jc"), SubResource("Resource_ein4q"), SubResource("Resource_vctvj"), SubResource("Resource_r5b3v"), SubResource("Resource_gjl5g"), SubResource("Resource_040gb"), SubResource("Resource_6qsye"), SubResource("Resource_4oqat"), SubResource("Resource_abxed"), SubResource("Resource_32dtw"), SubResource("Resource_0ao3t"), SubResource("Resource_cprgd"), SubResource("Resource_3frtx"), SubResource("Resource_sw8th"), SubResource("Resource_4fdig"), SubResource("Resource_t4a6b"), SubResource("Resource_xwcxt"), SubResource("Resource_hk2fa"), SubResource("Resource_0er56"), SubResource("Resource_fhtve"), SubResource("Resource_ko8fd"), SubResource("Resource_ru4d3"), SubResource("Resource_u3w4q"), SubResource("Resource_2s8px"), SubResource("Resource_j6k0a"), SubResource("Resource_ihorl"), SubResource("Resource_n8qv7"), SubResource("Resource_5bojd"), SubResource("Resource_viha7"), SubResource("Resource_xw03p"), SubResource("Resource_ss1ta"), SubResource("Resource_vu3p4"), SubResource("Resource_p6lhf"), SubResource("Resource_57rnf"), SubResource("Resource_d72pc"), SubResource("Resource_itk36"), SubResource("Resource_pfpql"), SubResource("Resource_0htme"), SubResource("Resource_d3tnj"), SubResource("Resource_nhpjo"), SubResource("Resource_q0mj8"), SubResource("Resource_reqx0"), SubResource("Resource_52gx0"), SubResource("Resource_43n81"), SubResource("Resource_kh3xb"), SubResource("Resource_xbwxa"), SubResource("Resource_jd48q"), SubResource("Resource_htq0e"), SubResource("Resource_y8wh2"), SubResource("Resource_8tuvd"), SubResource("Resource_wuuih"), SubResource("Resource_ty1by"), SubResource("Resource_8a210"), SubResource("Resource_2s3c5"), SubResource("Resource_afwv5"), SubResource("Resource_4pdqs"), SubResource("Resource_x6xdr"), SubResource("Resource_yxbw6"), SubResource("Resource_d2x6l"), SubResource("Resource_51ml7"), SubResource("Resource_ci1v2"), SubResource("Resource_oa0il"), SubResource("Resource_4dobc"), SubResource("Resource_f8poy"), SubResource("Resource_ktqer"), SubResource("Resource_38g1s"), SubResource("Resource_03n1t"), SubResource("Resource_vmrvj"), SubResource("Resource_vl8jm"), SubResource("Resource_pu2mq"), SubResource("Resource_ae6pt"), SubResource("Resource_1cwm7"), SubResource("Resource_s2ma6"), SubResource("Resource_tqken"), SubResource("Resource_23e4c"), SubResource("Resource_2po4k"), SubResource("Resource_lmk7l"), SubResource("Resource_yvnf5"), SubResource("Resource_fliaw"), SubResource("Resource_gxyny"), SubResource("Resource_ima8n"), SubResource("Resource_ng50t"), SubResource("Resource_rwm0x"), SubResource("Resource_lvgfa"), SubResource("Resource_3o0b5"), SubResource("Resource_mexwy"), SubResource("Resource_64ebd"), SubResource("Resource_wdhf3"), SubResource("Resource_uxc2j"), SubResource("Resource_kn1ig"), SubResource("Resource_wstkw"), SubResource("Resource_igtg7"), SubResource("Resource_mgvf8"), SubResource("Resource_ir1xw"), SubResource("Resource_a7mpj"), SubResource("Resource_s4l44"), SubResource("Resource_s5qk0"), SubResource("Resource_woov3"), SubResource("Resource_7jivf"), SubResource("Resource_m2fs1"), SubResource("Resource_ukb1j"), SubResource("Resource_bhqqk"), SubResource("Resource_x08bh"), SubResource("Resource_go07m"), SubResource("Resource_d4ng8"), SubResource("Resource_3o2rf"), SubResource("Resource_3bkcb"), SubResource("Resource_8ww3v"), SubResource("Resource_8ewyu"), SubResource("Resource_67lyt"), SubResource("Resource_qe8mx"), SubResource("Resource_fv2rr"), SubResource("Resource_jenns"), SubResource("Resource_cipji"), SubResource("Resource_q0fma"), SubResource("Resource_k3eow"), SubResource("Resource_oipqe"), SubResource("Resource_0clfi"), SubResource("Resource_y7iur"), SubResource("Resource_710eo"), SubResource("Resource_kro2l"), SubResource("Resource_e7non"), SubResource("Resource_g4e3v"), SubResource("Resource_xkac7"), SubResource("Resource_chcd8"), SubResource("Resource_51481"), SubResource("Resource_8h4uw"), SubResource("Resource_chbbl"), SubResource("Resource_0ubqj"), SubResource("Resource_e1eqh"), SubResource("Resource_05e5p"), SubResource("Resource_x05i2"), SubResource("Resource_fgpas"), SubResource("Resource_4urke"), SubResource("Resource_oqn0g"), SubResource("Resource_3a0vw"), SubResource("Resource_5edsx"), SubResource("Resource_dms2h"), SubResource("Resource_cjr8t"), SubResource("Resource_he60h"), SubResource("Resource_w1oet"), SubResource("Resource_3rent"), SubResource("Resource_p5oqs"), SubResource("Resource_7b824"), SubResource("Resource_s28yg"), SubResource("Resource_2cxk8"), SubResource("Resource_q2a4x"), SubResource("Resource_jhhbc"), SubResource("Resource_lq11c"), SubResource("Resource_gofhh"), SubResource("Resource_6mihc"), SubResource("Resource_07u14"), SubResource("Resource_oxe72"), SubResource("Resource_p132l"), SubResource("Resource_v5c4k"), SubResource("Resource_3elfn"), SubResource("Resource_gxug8"), SubResource("Resource_l6ak4"), SubResource("Resource_ovwe0"), SubResource("Resource_cyt0g"), SubResource("Resource_s6016"), SubResource("Resource_6uqse"), SubResource("Resource_hmj0v"), SubResource("Resource_jflnw"), SubResource("Resource_umnin"), SubResource("Resource_jvyd8"), SubResource("Resource_nrpg2"), SubResource("Resource_qm71c"), SubResource("Resource_pow5p"), SubResource("Resource_opyw1"), SubResource("Resource_r5wi4"), SubResource("Resource_vqqw3"), SubResource("Resource_fgnb3"), SubResource("Resource_fq3x1"), SubResource("Resource_748ew"), SubResource("Resource_fkv4j"), SubResource("Resource_kf3ih"), SubResource("Resource_46a68"), SubResource("Resource_u7qhk"), SubResource("Resource_kraxl"), SubResource("Resource_7tipf"), SubResource("Resource_yydyt"), SubResource("Resource_x6dlf"), SubResource("Resource_cwjqj"), SubResource("Resource_4v4p1"), SubResource("Resource_b0qpq"), SubResource("Resource_d4j8f"), SubResource("Resource_sgqjs"), SubResource("Resource_mpo44"), SubResource("Resource_mx2cq"), SubResource("Resource_1bbbf"), SubResource("Resource_v1icd"), SubResource("Resource_xxpuh"), SubResource("Resource_rkb66"), SubResource("Resource_n8d6d"), SubResource("Resource_ugln7"), SubResource("Resource_t8lw3"), SubResource("Resource_muvv5"), SubResource("Resource_ob1ri"), SubResource("Resource_ge7f3"), SubResource("Resource_r3s1k"), SubResource("Resource_q76wp"), SubResource("Resource_4itgh"), SubResource("Resource_ww7af"), SubResource("Resource_u3587"), SubResource("Resource_2thpl"), SubResource("Resource_kbtrn"), SubResource("Resource_6fcld"), SubResource("Resource_d22bl"), SubResource("Resource_muylj"), SubResource("Resource_2ghc8"), SubResource("Resource_xh5gk"), SubResource("Resource_ctawq"), SubResource("Resource_qgaa4"), SubResource("Resource_4olgj"), SubResource("Resource_8rfvx"), SubResource("Resource_6eg17"), SubResource("Resource_7coe4"), SubResource("Resource_jno1c"), SubResource("Resource_t4xbr"), SubResource("Resource_wcajt"), SubResource("Resource_xpv4o"), SubResource("Resource_vh2gw"), SubResource("Resource_e4kud"), SubResource("Resource_ngef6"), SubResource("Resource_av4d7"), SubResource("Resource_ohcva"), SubResource("Resource_qv1pe"), SubResource("Resource_id5dk"), SubResource("Resource_8c88t"), SubResource("Resource_er7w7"), SubResource("Resource_r741s"), SubResource("Resource_4320h"), SubResource("Resource_578y3"), SubResource("Resource_bxq6h"), SubResource("Resource_f40kn"), SubResource("Resource_bxarj"), SubResource("Resource_4t4f8"), SubResource("Resource_cn5ko"), SubResource("Resource_sirbi"), SubResource("Resource_100sc"), SubResource("Resource_po1wb"), SubResource("Resource_r43cq"), SubResource("Resource_1gh6j"), SubResource("Resource_3wvto"), SubResource("Resource_7jp10"), SubResource("Resource_l4m57"), SubResource("Resource_flirc"), SubResource("Resource_4v5br"), SubResource("Resource_s66b0"), SubResource("Resource_ny702"), SubResource("Resource_ewa1s"), SubResource("Resource_3fh2c"), SubResource("Resource_svx72"), SubResource("Resource_ls42m"), SubResource("Resource_j8ymh"), SubResource("Resource_133p5"), SubResource("Resource_l6w3i"), SubResource("Resource_blsw8"), SubResource("Resource_8nkl3"), SubResource("Resource_bnlor"), SubResource("Resource_v5vyk"), SubResource("Resource_l8wkr"), SubResource("Resource_u3phq"), SubResource("Resource_uijcf"), SubResource("Resource_dyiis"), SubResource("Resource_ijdx4"), SubResource("Resource_4rudd"), SubResource("Resource_uiev8"), SubResource("Resource_qv7y3"), SubResource("Resource_8oknt"), SubResource("Resource_lch3v"), SubResource("Resource_o0h8x"), SubResource("Resource_w2yhw"), SubResource("Resource_efdt0"), SubResource("Resource_p7pua"), SubResource("Resource_vqij5"), SubResource("Resource_10o0n"), SubResource("Resource_fh6wl"), SubResource("Resource_kqasp"), SubResource("Resource_m7vnf"), SubResource("Resource_se4qx"), SubResource("Resource_norxa"), SubResource("Resource_p6ryh"), SubResource("Resource_yddiw"), SubResource("Resource_wxkt3"), SubResource("Resource_iyvlb"), SubResource("Resource_43kkr"), SubResource("Resource_q2wwe"), SubResource("Resource_w2eqq"), SubResource("Resource_04psn"), SubResource("Resource_e15ns"), SubResource("Resource_xe0tn"), SubResource("Resource_fflfu"), SubResource("Resource_msw6n"), SubResource("Resource_5qkvl"), SubResource("Resource_g23ll"), SubResource("Resource_4f6qj"), SubResource("Resource_8yaxf"), SubResource("Resource_xlysr"), SubResource("Resource_wvisv"), SubResource("Resource_40loq"), SubResource("Resource_gwh2r"), SubResource("Resource_5psr4"), SubResource("Resource_tfekd"), SubResource("Resource_fmngu"), SubResource("Resource_7pfoq"), SubResource("Resource_yolji"), SubResource("Resource_rpyor"), SubResource("Resource_obvbw"), SubResource("Resource_4enj2"), SubResource("Resource_xmbgf"), SubResource("Resource_82831"), SubResource("Resource_ldea6"), SubResource("Resource_y01hi"), SubResource("Resource_ipkpp"), SubResource("Resource_wkdd2"), SubResource("Resource_ywhv0"), SubResource("Resource_ckbds"), SubResource("Resource_g0dkk"), SubResource("Resource_topn5"), SubResource("Resource_cxrke"), SubResource("Resource_tab7l"), SubResource("Resource_35dfp"), SubResource("Resource_f2s6y"), SubResource("Resource_8afqf"), SubResource("Resource_pb8fc"), SubResource("Resource_m6dt2"), SubResource("Resource_r61b4"), SubResource("Resource_q8gs8"), SubResource("Resource_qq8df"), SubResource("Resource_6v7vt"), SubResource("Resource_8vs6v"), SubResource("Resource_d7f06"), SubResource("Resource_laivu"), SubResource("Resource_6emo8"), SubResource("Resource_btel7"), SubResource("Resource_cpx14"), SubResource("Resource_6xcyp"), SubResource("Resource_c3ldo"), SubResource("Resource_whj5y"), SubResource("Resource_2ague"), SubResource("Resource_h4qi2"), SubResource("Resource_f16hq"), SubResource("Resource_xdy70"), SubResource("Resource_j2cwj"), SubResource("Resource_sh0mf"), SubResource("Resource_i0edc"), SubResource("Resource_47oni"), SubResource("Resource_2o4n4"), SubResource("Resource_7ep7y"), SubResource("Resource_5mock"), SubResource("Resource_ea1bs"), SubResource("Resource_68obs"), SubResource("Resource_la86a"), SubResource("Resource_ol6rs"), SubResource("Resource_ub22t"), SubResource("Resource_asdjf"), SubResource("Resource_40y8w"), SubResource("Resource_kf5i4"), SubResource("Resource_vlbwk"), SubResource("Resource_528fk"), SubResource("Resource_0s8ou"), SubResource("Resource_6e81c"), SubResource("Resource_ggfq6"), SubResource("Resource_lvv8e"), SubResource("Resource_d7v0m"), SubResource("Resource_ilikg"), SubResource("Resource_ewao0"), SubResource("Resource_atrud"), SubResource("Resource_bhfhb"), SubResource("Resource_yo1pd"), SubResource("Resource_hewad"), SubResource("Resource_usjmn"), SubResource("Resource_1o8ri"), SubResource("Resource_flv8y"), SubResource("Resource_2g6vj"), SubResource("Resource_ymviu"), SubResource("Resource_5ajm7"), SubResource("Resource_hm0ix"), SubResource("Resource_ek27f"), SubResource("Resource_jswq4"), SubResource("Resource_euitc"), SubResource("Resource_p8rub"), SubResource("Resource_0abh2"), SubResource("Resource_o6qva"), SubResource("Resource_i0emq"), SubResource("Resource_80ehg"), SubResource("Resource_1x0pp"), SubResource("Resource_yjn4i"), SubResource("Resource_myalh"), SubResource("Resource_v45hn"), SubResource("Resource_rugwx"), SubResource("Resource_y8lf6"), SubResource("Resource_0cvgk"), SubResource("Resource_oa8kj"), SubResource("Resource_4se30"), SubResource("Resource_5maqq"), SubResource("Resource_0pn5t"), SubResource("Resource_37ubx"), SubResource("Resource_oinx7"), SubResource("Resource_u5fhn"), SubResource("Resource_s1qyi"), SubResource("Resource_m5y5b"), SubResource("Resource_d23jq"), SubResource("Resource_hi14s"), SubResource("Resource_uyckj"), SubResource("Resource_s8onw"), SubResource("Resource_sgh2g"), SubResource("Resource_x7grj"), SubResource("Resource_0a028"), SubResource("Resource_af4xm"), SubResource("Resource_fmuq3"), SubResource("Resource_xbu24"), SubResource("Resource_cxywp"), SubResource("Resource_ln43k"), SubResource("Resource_yv14l"), SubResource("Resource_y7v0p"), SubResource("Resource_k3vrn"), SubResource("Resource_cew1t"), SubResource("Resource_v3vjn"), SubResource("Resource_iwogc"), SubResource("Resource_rujii"), SubResource("Resource_62jon"), SubResource("Resource_0v3j3"), SubResource("Resource_g3ufh"), SubResource("Resource_dagda"), SubResource("Resource_ocv1u"), SubResource("Resource_x3pjd"), SubResource("Resource_anlci"), SubResource("Resource_nyyjl"), SubResource("Resource_xcy77"), SubResource("Resource_2xmud"), SubResource("Resource_di3td"), SubResource("Resource_tbdw6"), SubResource("Resource_jrxw7"), SubResource("Resource_yfr1h"), SubResource("Resource_px0fg"), SubResource("Resource_35rwn"), SubResource("Resource_sxm6t"), SubResource("Resource_x6bxv"), SubResource("Resource_fck37"), SubResource("Resource_2e36d"), SubResource("Resource_r77ux"), SubResource("Resource_mlprk"), SubResource("Resource_lqmel"), SubResource("Resource_awf6r"), SubResource("Resource_ger2v"), SubResource("Resource_x25fe"), SubResource("Resource_38xue"), SubResource("Resource_1d8mg"), SubResource("Resource_v688r"), SubResource("Resource_6llgw"), SubResource("Resource_h1yhl"), SubResource("Resource_r0jul"), SubResource("Resource_lja47"), SubResource("Resource_fq22r"), SubResource("Resource_wfx2a"), SubResource("Resource_epw61"), SubResource("Resource_qavoc"), SubResource("Resource_and7n"), SubResource("Resource_5etj4"), SubResource("Resource_gyiih"), SubResource("Resource_62ypn"), SubResource("Resource_cxqf1"), SubResource("Resource_nclqr"), SubResource("Resource_4ipsa"), SubResource("Resource_hogul"), SubResource("Resource_ddrcn"), SubResource("Resource_lgot3"), SubResource("Resource_itlg7"), SubResource("Resource_w5kv5"), SubResource("Resource_hktv0"), SubResource("Resource_wqoak"), SubResource("Resource_4bam0"), SubResource("Resource_3hpg2"), SubResource("Resource_t1sqj"), SubResource("Resource_44g2m"), SubResource("Resource_hdh1c"), SubResource("Resource_cn1p3"), SubResource("Resource_smm7a"), SubResource("Resource_bx0sw"), SubResource("Resource_f7os0"), SubResource("Resource_d5wmj"), SubResource("Resource_logvl"), SubResource("Resource_sxjk2"), SubResource("Resource_rw0se"), SubResource("Resource_nse2a"), SubResource("Resource_4md1g"), SubResource("Resource_fijs2"), SubResource("Resource_g8xff"), SubResource("Resource_jy55u"), SubResource("Resource_6iyov"), SubResource("Resource_1dlj3"), SubResource("Resource_l8xmk"), SubResource("Resource_4ymqc"), SubResource("Resource_j7wbd"), SubResource("Resource_v4oqv"), SubResource("Resource_a5ppy"), SubResource("Resource_76lxo"), SubResource("Resource_vsh3a"), SubResource("Resource_va856"), SubResource("Resource_a00ah"), SubResource("Resource_gpucg"), SubResource("Resource_44qpl"), SubResource("Resource_tiji8"), SubResource("Resource_lhbv4"), SubResource("Resource_kb4l5"), SubResource("Resource_021y2"), SubResource("Resource_jc1nn"), SubResource("Resource_x6m71"), SubResource("Resource_1di8p"), SubResource("Resource_wbrsv"), SubResource("Resource_budrh"), SubResource("Resource_10tuq"), SubResource("Resource_mk0qb"), SubResource("Resource_2ngv6"), SubResource("Resource_wlpq6"), SubResource("Resource_b10tc"), SubResource("Resource_mmj71"), SubResource("Resource_gusdm"), SubResource("Resource_p5lf2"), SubResource("Resource_fptjn"), SubResource("Resource_lyqjw"), SubResource("Resource_k37wh"), SubResource("Resource_muk4h"), SubResource("Resource_gbjuf"), SubResource("Resource_1asp7"), SubResource("Resource_1n7qv"), SubResource("Resource_rj1m0"), SubResource("Resource_qlenx"), SubResource("Resource_24b83"), SubResource("Resource_3jvv0"), SubResource("Resource_jv5oi"), SubResource("Resource_811y1"), SubResource("Resource_mml3x"), SubResource("Resource_b0126"), SubResource("Resource_ckdet"), SubResource("Resource_4jbhw"), SubResource("Resource_f1uod"), SubResource("Resource_6635f"), SubResource("Resource_533fn"), SubResource("Resource_2q2q7"), SubResource("Resource_46c7o"), SubResource("Resource_bxcdj"), SubResource("Resource_cy5mk"), SubResource("Resource_v2nwy"), SubResource("Resource_v4yvu"), SubResource("Resource_thhnb"), SubResource("Resource_sdvhg"), SubResource("Resource_pplj0"), SubResource("Resource_nwru3"), SubResource("Resource_hengp"), SubResource("Resource_h2w80"), SubResource("Resource_l41yy"), SubResource("Resource_hbg3c"), SubResource("Resource_46240"), SubResource("Resource_wrbts"), SubResource("Resource_dm3qo"), SubResource("Resource_55wp5"), SubResource("Resource_0kqfh"), SubResource("Resource_ltv5i"), SubResource("Resource_37r6m"), SubResource("Resource_5q5aa"), SubResource("Resource_nassu"), SubResource("Resource_ktr83"), SubResource("Resource_g7ga8"), SubResource("Resource_epgkb"), SubResource("Resource_cejfb"), SubResource("Resource_7adan"), SubResource("Resource_wn04n"), SubResource("Resource_167vc"), SubResource("Resource_3x73p"), SubResource("Resource_clvni"), SubResource("Resource_padg7"), SubResource("Resource_fdwx1"), SubResource("Resource_qj1ld"), SubResource("Resource_s18cv"), SubResource("Resource_kwttf"), SubResource("Resource_s2867"), SubResource("Resource_7ag21"), SubResource("Resource_xqden"), SubResource("Resource_m86y4"), SubResource("Resource_g3rjr"), SubResource("Resource_if5vj"), SubResource("Resource_p1i1i"), SubResource("Resource_lp4p6"), SubResource("Resource_gj18k"), SubResource("Resource_ys5oq"), SubResource("Resource_jydmn"), SubResource("Resource_74x5v"), SubResource("Resource_qqud4"), SubResource("Resource_dys6h"), SubResource("Resource_an0ue"), SubResource("Resource_15b6g"), SubResource("Resource_bqfmf"), SubResource("Resource_bphwk"), SubResource("Resource_8vyox"), SubResource("Resource_4pmtj"), SubResource("Resource_nrgj7"), SubResource("Resource_y3j56"), SubResource("Resource_csmgq"), SubResource("Resource_dlbv8"), SubResource("Resource_uuhyq"), SubResource("Resource_f1fjr"), SubResource("Resource_njb2h"), SubResource("Resource_8sg1b"), SubResource("Resource_klhhc"), SubResource("Resource_spwp6"), SubResource("Resource_prh3k"), SubResource("Resource_y4npu"), SubResource("Resource_draug"), SubResource("Resource_8jfin"), SubResource("Resource_70qla"), SubResource("Resource_cd2v4"), SubResource("Resource_wyyut"), SubResource("Resource_2mnix"), SubResource("Resource_a18au"), SubResource("Resource_550xp"), SubResource("Resource_ysum5"), SubResource("Resource_s3fo2"), SubResource("Resource_p2whc"), SubResource("Resource_470ay"), SubResource("Resource_7cfgp"), SubResource("Resource_eymud"), SubResource("Resource_qe3r6"), SubResource("Resource_voflw"), SubResource("Resource_td56x"), SubResource("Resource_wbib6"), SubResource("Resource_e3wq2"), SubResource("Resource_baiwk"), SubResource("Resource_qydor"), SubResource("Resource_4wop2"), SubResource("Resource_am03q"), SubResource("Resource_bkedq"), SubResource("Resource_3s5ra"), SubResource("Resource_cn1sg"), SubResource("Resource_q2s1f"), SubResource("Resource_kbajt"), SubResource("Resource_vbka1"), SubResource("Resource_2fhvy"), SubResource("Resource_bcetm"), SubResource("Resource_b2d2g"), SubResource("Resource_5m6ot"), SubResource("Resource_tpohi"), SubResource("Resource_2wp6w"), SubResource("Resource_ebrnw"), SubResource("Resource_vkyy6"), SubResource("Resource_w1rak"), SubResource("Resource_vyt1s"), SubResource("Resource_0qwn6"), SubResource("Resource_gjnx4"), SubResource("Resource_6dd1j"), SubResource("Resource_1liwf"), SubResource("Resource_cd4ft"), SubResource("Resource_ftmg0"), SubResource("Resource_yltwy"), SubResource("Resource_jtdom"), SubResource("Resource_wu007"), SubResource("Resource_ayl6n"), SubResource("Resource_7lkob"), SubResource("Resource_aa8q7"), SubResource("Resource_j2mlc"), SubResource("Resource_mi0rl"), SubResource("Resource_mx8bi"), SubResource("Resource_fh0yf"), SubResource("Resource_7kmh6"), SubResource("Resource_6ru58"), SubResource("Resource_hrxgg"), SubResource("Resource_ict5h"), SubResource("Resource_wipsh"), SubResource("Resource_p4qd4"), SubResource("Resource_fmb5p"), SubResource("Resource_c0f27"), SubResource("Resource_tum6g"), SubResource("Resource_37tjg"), SubResource("Resource_lb6c4"), SubResource("Resource_d24mk"), SubResource("Resource_jrtn1"), SubResource("Resource_7ha3u"), SubResource("Resource_cnvfm"), SubResource("Resource_1qim4"), SubResource("Resource_besdl"), SubResource("Resource_nmm6b"), SubResource("Resource_4tbce"), SubResource("Resource_43m1h"), SubResource("Resource_wwlqk"), SubResource("Resource_4utrw"), SubResource("Resource_oqnp5"), SubResource("Resource_jnc48"), SubResource("Resource_i84uw"), SubResource("Resource_db4ij"), SubResource("Resource_qb2w2"), SubResource("Resource_e3gaf"), SubResource("Resource_68whj"), SubResource("Resource_tkmgt"), SubResource("Resource_82n5m"), SubResource("Resource_03bms"), SubResource("Resource_vxv4n"), SubResource("Resource_v638f"), SubResource("Resource_3cpe3"), SubResource("Resource_5h5sn"), SubResource("Resource_daymr"), SubResource("Resource_akmoj"), SubResource("Resource_hi6gv"), SubResource("Resource_xibn6"), SubResource("Resource_i016g"), SubResource("Resource_ydm4u"), SubResource("Resource_mt2te"), SubResource("Resource_lg4uy"), SubResource("Resource_ltjyx"), SubResource("Resource_3qn67"), SubResource("Resource_g5nja"), SubResource("Resource_4bhqy"), SubResource("Resource_v5j0i"), SubResource("Resource_utq1x"), SubResource("Resource_7nbug"), SubResource("Resource_caoda"), SubResource("Resource_1y5xe"), SubResource("Resource_lbyem"), SubResource("Resource_unr2i"), SubResource("Resource_8es1e"), SubResource("Resource_wu3dq"), SubResource("Resource_rkpbr"), SubResource("Resource_ydsfe"), SubResource("Resource_ognap"), SubResource("Resource_3n5sf"), SubResource("Resource_10h0c"), SubResource("Resource_qrp0j"), SubResource("Resource_2nhif"), SubResource("Resource_4jp1j"), SubResource("Resource_kgdtr"), SubResource("Resource_6a2ek"), SubResource("Resource_25qn0"), SubResource("Resource_1dve1"), SubResource("Resource_0tsps"), SubResource("Resource_kwnsi"), SubResource("Resource_2bqtn"), SubResource("Resource_8lyqf"), SubResource("Resource_ogw3t"), SubResource("Resource_btcn2"), SubResource("Resource_it7e4"), SubResource("Resource_sb7y5")])
 
 [resource]
 script = ExtResource("3_eihnw")
@@ -5728,4 +6456,4 @@ closers = Array[String]([" Davvero!", " Giuro."])
 closer_chance = 0.3
 greeting = "Ciao"
 notes = "Bambino allegro e curioso. 'Perché?', ripete le cose dei grandi parola per parola. Chiede chi è suo papà."
-book = SubResource("Resource_vbka1")
+book = SubResource("Resource_vp2wx")
