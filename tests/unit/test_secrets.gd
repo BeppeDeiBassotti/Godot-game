@@ -17,7 +17,7 @@ func _mind(id: StringName) -> NpcMind:
 func _secret() -> Secret:
 	return S.secret(&"doppio_lavoro", &"anna", {
 		"title": "Il doppio lavoro di Anna", "vague_title": "Anna di notte esce",
-		"fact_verb": &"smuggles", "fact_object": &"cristalli", "known_by": [&"carla"], "involved": [&"berto"],
+		"fact_verb": &"cooks_drugs", "fact_object": &"cristalli", "known_by": [&"carla"], "involved": [&"berto"],
 	}, [
 		S.item(&"registro", &"quaderno", 40.0, "Un registro con delle cifre.", true),
 		S.place(&"impronte", &"impronte@miniera", &"miniera", 30.0, "Impronte fresche.", {"hours": Vector2(22.0, 5.0)}),

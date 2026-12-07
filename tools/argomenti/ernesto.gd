@@ -1,6 +1,6 @@
 extends RefCounted
 ## Gli argomenti di Ernesto. Piemontese di montagna, frasi corte, "neh", "boja": dà del
-## Lei. Segreti: la vena di Santa Barbara (non la confessa mai), la grappa in cantina,
+## Lei. Segreti: il laboratorio nella miniera (non lo confessa mai, ci va sempre da solo), la grappa in cantina,
 ## non sa leggere. Sa del passato di Ottavio, e lo difende.
 
 const T := preload("res://tools/argomenti/_base.gd")
@@ -18,7 +18,7 @@ static func topics() -> Array[DialogueTopic]:
 			"about": &"miniera", "secret_id": &"miniera", "sensitivity": 4.0,
 			"answer_surface": "Trentadue anni. Talco. Nell'ottantasei l'hanno chiusa, e amen.",
 			"teaches_surface": [&"ernesto_minatore", &"miniera_chiusa_86"],
-			"answer_half": "Caposquadra, ero. L'ultimo turno l'ho fatto io, e l'ultima carica l'ho messa io. Quello che c'è là sotto è roba del monte, neh. Il monte se la tiene.",
+			"answer_half": "Caposquadra, ero. L'ultimo turno l'ho fatto io, e la chiave del cancello... be', la chiave l'ho riconsegnata. Quasi tutte. Là sotto ci sono gallerie che sulle carte non ci sono, neh. Meglio lasciarle stare.",
 			"min_rapport_half": 25.0, "teaches_half": [&"ernesto_ultimo_turno"],
 		}),
 		T.topic(&"e_miniera_oggi", "Ci <<torna|torni>> mai, lassù?", {
@@ -39,16 +39,16 @@ static func topics() -> Array[DialogueTopic]:
 			"answer_surface": "Una luce. Sarà il Lungo, come dice il margaro. Io sto in cantina. ...E <<lei|tu>> di notte non <<vada|andare>> su per quel sentiero, neh. È brutto. Si cade.",
 			"min_rapport_surface": -100.0, "affection_delta": -3.0,
 		}),
-		T.topic(&"e_pietra_rosa", "In cantina <<sua|tua>> c'era una pietra rosa, per terra.", {
-			"clues": [&"scheggia_fluorite"], "secret_id": &"miniera", "sensitivity": 14.0,
-			"answer_surface": "Un sasso. Ne ho le tasche piene da sessant'anni.",
-			"answer_half": "Fluorite. Me la sono portata via l'ultimo giorno di miniera, per ricordo. Una, neh. Una sola.",
-			"min_rapport_half": 30.0, "teaches_half": [&"ernesto_fluorite_ricordo"], "affection_delta": -1.0,
+		T.topic(&"e_cristallo_azzurro", "In cantina <<sua|tua>> c'era un cristallino azzurro, per terra.", {
+			"clues": [&"cristallo_azzurro"], "secret_id": &"miniera", "sensitivity": 14.0,
+			"answer_surface": "Zucchero. L'Ines fa le meringhe.",
+			"answer_half": "Sale grosso. Per la grappa, ci vuole. ...No, non lo assaggi, boja! Non si assaggia niente, in cantina mia. Neh.",
+			"min_rapport_half": 30.0, "teaches_half": [&"ernesto_cristallo_sale"], "affection_delta": -1.0,
 		}),
-		T.topic(&"e_scarponi", "Stamattina <<aveva|avevi>> gli scarponi bianchi di polvere.", {
-			"clues": [&"polvere_sugli_scarponi"], "secret_id": &"miniera", "sensitivity": 12.0,
-			"answer_surface": "Farina. L'Ines fa il pane.",
-			"answer_half": "Talco. Trent'anni di miniera, ce l'ho nelle ossa: esce da solo. ...Non mi guardi così, neh.",
+		T.topic(&"e_giacca_puzza", "Stamattina la <<sua|tua>> giacca puzzava di ammoniaca.", {
+			"clues": [&"puzza_di_chimica"], "secret_id": &"miniera", "sensitivity": 12.0,
+			"answer_surface": "Il pollaio. Le galline non profumano di violetta.",
+			"answer_half": "La calce dell'orto, e l'alambicco. A una certa età si puzza di quello che si fa, neh. ...E le mani? Le mani me le sono bruciate con la stufa. Non mi guardi così.",
 			"min_rapport_half": 35.0, "affection_delta": -1.0,
 		}),
 		T.topic(&"e_grappa", "La grappa che gira in paese la <<fa lei|fai tu>>?", {

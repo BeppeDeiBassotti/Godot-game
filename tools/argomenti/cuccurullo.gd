@@ -55,6 +55,12 @@ static func topics() -> Array[DialogueTopic]:
 			"lie": "Niente. Carte. Verbali vecchi. Polvere.",
 			"lie_teaches": [&"cuccurullo_dice_carte"],
 		}),
+		T.topic(&"c_bustina_di_bill", "<<Ha|Hai>> sequestrato qualcosa a Bill?", {
+			"about": &"bill", "secret_id": &"miniera", "sensitivity": 6.0,
+			"answer_surface": "Una bustina. Sta nell'armadio, a verbale. Il soggetto dice che l'ha trovata per terra. Per terra! Come le castagne.",
+			"answer_half": "Senta, glielo dico perché Lei mi pare uno a posto. Quella roba è troppo pulita. Io a Napoli ne ho viste, di bustine: questa non arriva da fuori. Qualcuno la fa qui vicino. Lo trovo io, e poi a Napoli ci torno da maresciallo.",
+			"min_rapport_half": 30.0, "teaches_half": [&"appuntato_cerca_il_cuoco"],
+		}),
 		T.topic(&"c_naso", "Ha il naso che cola, appuntato.", {
 			"clues": [&"tira_su", &"sacchetto_leggero", &"registro_corretto"], "secret_id": &"reperti", "sensitivity": 12.0,
 			"answer_surface": "Il freddo. Qua si gela. Si dà atto che il sottoscritto è nato in un clima mediterraneo.",

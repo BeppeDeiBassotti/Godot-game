@@ -19,7 +19,7 @@ script = ExtResource("2_s7d21")
 id = &"e_miniera"
 question = "<<Lei lavorava|Lavoravi>> in miniera?"
 answer_surface = "Trentadue anni. Talco. Nell'ottantasei l'hanno chiusa, e amen."
-answer_half = "Caposquadra, ero. L'ultimo turno l'ho fatto io, e l'ultima carica l'ho messa io. Quello che c'è là sotto è roba del monte, neh. Il monte se la tiene."
+answer_half = "Caposquadra, ero. L'ultimo turno l'ho fatto io, e la chiave del cancello... be', la chiave l'ho riconsegnata. Quasi tutte. Là sotto ci sono gallerie che sulle carte non ci sono, neh. Meglio lasciarle stare."
 min_rapport_half = 25.0
 teaches_surface = Array[StringName]([&"ernesto_minatore", &"miniera_chiusa_86"])
 teaches_half = Array[StringName]([&"ernesto_ultimo_turno"])
@@ -66,24 +66,24 @@ about = &"miniera"
 
 [sub_resource type="Resource" id="Resource_nsvcc"]
 script = ExtResource("2_s7d21")
-id = &"e_pietra_rosa"
-question = "In cantina <<sua|tua>> c'era una pietra rosa, per terra."
-requires_any_clue = Array[StringName]([&"scheggia_fluorite"])
-answer_surface = "Un sasso. Ne ho le tasche piene da sessant'anni."
-answer_half = "Fluorite. Me la sono portata via l'ultimo giorno di miniera, per ricordo. Una, neh. Una sola."
+id = &"e_cristallo_azzurro"
+question = "In cantina <<sua|tua>> c'era un cristallino azzurro, per terra."
+requires_any_clue = Array[StringName]([&"cristallo_azzurro"])
+answer_surface = "Zucchero. L'Ines fa le meringhe."
+answer_half = "Sale grosso. Per la grappa, ci vuole. ...No, non lo assaggi, boja! Non si assaggia niente, in cantina mia. Neh."
 min_rapport_half = 30.0
-teaches_half = Array[StringName]([&"ernesto_fluorite_ricordo"])
+teaches_half = Array[StringName]([&"ernesto_cristallo_sale"])
 secret_id = &"miniera"
 sensitivity = 14.0
 affection_delta = -1.0
 
 [sub_resource type="Resource" id="Resource_36xm7"]
 script = ExtResource("2_s7d21")
-id = &"e_scarponi"
-question = "Stamattina <<aveva|avevi>> gli scarponi bianchi di polvere."
-requires_any_clue = Array[StringName]([&"polvere_sugli_scarponi"])
-answer_surface = "Farina. L'Ines fa il pane."
-answer_half = "Talco. Trent'anni di miniera, ce l'ho nelle ossa: esce da solo. ...Non mi guardi così, neh."
+id = &"e_giacca_puzza"
+question = "Stamattina la <<sua|tua>> giacca puzzava di ammoniaca."
+requires_any_clue = Array[StringName]([&"puzza_di_chimica"])
+answer_surface = "Il pollaio. Le galline non profumano di violetta."
+answer_half = "La calce dell'orto, e l'alambicco. A una certa età si puzza di quello che si fa, neh. ...E le mani? Le mani me le sono bruciate con la stufa. Non mi guardi così."
 min_rapport_half = 35.0
 secret_id = &"miniera"
 sensitivity = 12.0

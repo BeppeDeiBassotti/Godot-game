@@ -293,9 +293,7 @@ func _facts(d: NpcDefinition, lines: Array[DialogueLine]) -> Dictionary:
 ## Le scene scritte a mano per abitante: id -> ["id_scena (5 finali, 2 prove)", ...].
 func _read_scenes(npcs: Array[StringName]) -> Dictionary:
 	var out := {}
-	if not DirAccess.dir_exists_absolute(SCENES_DIR):
-		return out
-	for file in DirAccess.get_files_at(SCENES_DIR):
+	for file in (DirAccess.get_files_at(SCENES_DIR) if DirAccess.dir_exists_absolute(SCENES_DIR) else PackedStringArray()):
 		if not file.ends_with(".tres"):
 			continue
 		var scene: TalkScene = load("%s/%s" % [SCENES_DIR, file]) as TalkScene
@@ -307,6 +305,14 @@ func _read_scenes(npcs: Array[StringName]) -> Dictionary:
 		if not out.has(scene.npc_id):
 			out[scene.npc_id] = [] as Array[String]
 		out[scene.npc_id].append("%s (%d finali, %d prove)" % [scene.id, m["endings"], m["checks"]])
+	# le scene scritte in Ink (data/dialogue/ink/*.json, esportate da Inky)
+	for scene in InkSceneRun.load_dir(InkSceneRun.DIR):
+		for p in InkSceneCheck.problems(scene, npcs):
+			_errors.append("scena %s (Ink): %s" % [scene.id, p])
+		var mi := InkSceneCheck.measure(scene)
+		if not out.has(scene.npc_id):
+			out[scene.npc_id] = [] as Array[String]
+		out[scene.npc_id].append("%s (Ink, %d finali, %d prove)" % [scene.id, mi["endings"], mi["checks"]])
 	return out
 
 

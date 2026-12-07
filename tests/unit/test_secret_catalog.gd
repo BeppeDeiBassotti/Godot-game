@@ -125,7 +125,7 @@ func test_the_law_follows_the_verb() -> void:
 	assert_eq(Justice.fine_for(&"served_time"), 0, "ha già pagato")
 	assert_true(Justice.fine_for(&"fakes_profession") > Justice.fine_for(&"distills"), "multa grossa per il finto dottore")
 	assert_eq(Justice.fine_for(&"stole_from"), Justice.FINES[Offense.Grade.THEFT], "i fatti di prima non cambiano")
-	for verb: StringName in [&"smuggles", &"impersonates", &"deals", &"ran_over"]:
+	for verb: StringName in [&"cooks_drugs", &"impersonates", &"deals", &"ran_over"]:
 		assert_true(Justice.ARREST_HOURS.has(verb), "%s: cella" % verb)
 	var cuccurullo := NpcMind.from_definition(load("res://data/npcs/cuccurullo.tres"))
 	var told := cat.find(&"viale_monza").fact_memory(10.0).retold(&"rosa", 0.0, seeded_rng())
@@ -153,3 +153,16 @@ func test_every_place_clue_has_its_spot_in_the_village() -> void:
 	for thing: StringName in spots:
 		assert_true(wanted.has(thing), "nel paese c'è un posto per %s, che non è un indizio" % thing)
 	assert_true(wanted.size() >= 70, "gli indizi da guardare: %d" % wanted.size())
+
+
+func test_ernesto_sells_to_bill_behind_the_mayor() -> void:
+	var s := cat.find(&"roba_a_bill")
+	assert_not_null(s, "il segreto di Ernesto e Bill c'è")
+	assert_eq(s.owner_id, &"ernesto")
+	assert_true(s.involved.has(&"bill"), "Bill compra")
+	assert_false(s.involved.has(&"aldo"), "il sindaco non lo sa")
+	assert_eq(s.fact_verb, &"deals")
+	var mine := cat.find(&"miniera")
+	assert_not_null(mine.clue(&"cuccurullo@miniera"), "l'appuntato cerca chi la fa")
+	assert_not_null(mine.clue(&"ottavio@miniera"), "Ottavio porta gli scatoloni")
+	assert_not_null(mine.clue(&"foto_dei_larici"), "la foto di Giulia")

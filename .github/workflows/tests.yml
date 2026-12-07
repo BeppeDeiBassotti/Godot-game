@@ -19,6 +19,8 @@ jobs:
           mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
       - name: Importa il progetto
         run: ./godot --headless --path . --import || true
+      - name: Scene in Ink (il JSON corrisponde al .ink scritto in Inky)
+        run: tools/ink/compila.sh --controlla
       - name: Esegui i test
         run: ./godot --headless --path . --script res://tests/run_tests.gd
       - name: Controlla l'avvio della scena del paese
@@ -43,5 +45,7 @@ jobs:
         run: tools/ci/arena_ondate.sh ./godot
       - name: La legge (arresto, multa, cauzione, evasione)
         run: tools/ci/legge_in_paese.sh ./godot
+      - name: Scena in Ink nella finestra di dialogo (Bill, "Sei anni")
+        run: tools/ci/scena_ink.sh ./godot
       - name: Copertura delle voci (situazioni mai chieste, scene scritte a mano, frasi perse)
         run: tools/ci/copertura_voci.sh ./godot

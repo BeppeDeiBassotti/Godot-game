@@ -322,7 +322,7 @@ func test_false_rumor_reaching_subject_hurts_origin() -> void:
 
 func test_options_fit_number_keys() -> void:
 	know.find_clue(&"alambicco", 1.0)
-	know.find_clue(&"scheggia_fluorite", 1.0)
+	know.find_clue(&"cristallo_azzurro", 1.0)
 	know.learn(&"ernesto_dice_cantina", &"ernesto", 1.0)
 	know.learn(&"ernesto_visto_notte", &"rosa", 1.0)
 	var s := _start()
@@ -351,7 +351,7 @@ func test_answer_about_someone_elses_secret_is_testimony() -> void:
 	var s := _start()
 	assert_true(mind.secret(&"miniera") == null, "la miniera non è un segreto di Rosa")
 	s.ask_topic(_topic(s, &"r_sindaco"), ctx, ctx.rng)
-	assert_true(know.knows(&"aldo_cartoline_lugano"))
+	assert_true(know.knows(&"aldo_pacchi_vetreria"))
 	assert_true(know.has_clue(&"rosa@miniera"), "l'indizio scritto per Rosa")
 	assert_eq(mind.relationship_with(AgentState.PLAYER_ID).suspicion, 0.0, "senza sensibilità non si insospettisce")
 

@@ -108,10 +108,10 @@ script = ExtResource("2_qt4c0")
 id = &"p_paese"
 question = "Che cosa compra la gente, qui?"
 answer_surface = "Ernesto il martedì, sempre il martedì. Don Livio pane, una mela e una candela. Ogni giorno una candela."
-answer_half = "Don Livio una volta mi ha pagato con venti franchi svizzeri. 'Per sbaglio', ha detto. Un prete coi franchi svizzeri, quassù. Io non dico niente. Io conto."
+answer_half = "Don Livio mi ha fatto ordinare una bilancia di precisione, 'per le ostie'. E sacchettini per il gelo, a centinaia. Ernesto sturalavandini e alcol a casse, 'per la grappa'. Io non dico niente. Io conto."
 min_rapport_half = 30.0
 teaches_surface = Array[StringName]([&"livio_candele"])
-teaches_half = Array[StringName]([&"livio_franchi_pina"])
+teaches_half = Array[StringName]([&"livio_bilancia_pina"])
 secret_id = &"miniera"
 
 [sub_resource type="Resource" id="Resource_2im3e"]

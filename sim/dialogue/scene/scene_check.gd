@@ -203,6 +203,8 @@ static func _check_gates(gates: Array[SceneGate], where: String, out: Array[Stri
 	for g in gates:
 		if g == null:
 			out.append("%s: una condizione vuota" % where)
+		elif not g.any_of.is_empty():
+			_check_gates(g.any_of, where, out)
 		elif not (SceneGate.NUMBERS.has(g.kind) or SceneGate.LISTS.has(g.kind) or SceneGate.TABLES.has(g.kind)):
 			out.append("%s: condizione di tipo sconosciuto '%s'" % [where, g.kind])
 		elif not SceneGate.NUMBERS.has(g.kind) and g.key == &"":

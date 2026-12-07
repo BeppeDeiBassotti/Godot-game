@@ -82,6 +82,18 @@ about = &"caserma"
 
 [sub_resource type="Resource" id="Resource_pfqnf"]
 script = ExtResource("2_vivfo")
+id = &"c_bustina_di_bill"
+question = "<<Ha|Hai>> sequestrato qualcosa a Bill?"
+answer_surface = "Una bustina. Sta nell'armadio, a verbale. Il soggetto dice che l'ha trovata per terra. Per terra! Come le castagne."
+answer_half = "Senta, glielo dico perché Lei mi pare uno a posto. Quella roba è troppo pulita. Io a Napoli ne ho viste, di bustine: questa non arriva da fuori. Qualcuno la fa qui vicino. Lo trovo io, e poi a Napoli ci torno da maresciallo."
+min_rapport_half = 30.0
+teaches_half = Array[StringName]([&"appuntato_cerca_il_cuoco"])
+secret_id = &"miniera"
+sensitivity = 6.0
+about = &"bill"
+
+[sub_resource type="Resource" id="Resource_ix1lc"]
+script = ExtResource("2_vivfo")
 id = &"c_naso"
 question = "Ha il naso che cola, appuntato."
 requires_any_clue = Array[StringName]([&"tira_su", &"sacchetto_leggero", &"registro_corretto"])
@@ -93,7 +105,7 @@ secret_id = &"reperti"
 sensitivity = 12.0
 affection_delta = -1.0
 
-[sub_resource type="Resource" id="Resource_ix1lc"]
+[sub_resource type="Resource" id="Resource_5pbwv"]
 script = ExtResource("2_vivfo")
 id = &"c_nino"
 question = "Nino <<la|ti>> segue dappertutto, lo sa?"
@@ -105,4 +117,4 @@ about = &"nino"
 
 [resource]
 script = ExtResource("1_o586j")
-topics = Array[ExtResource("2_vivfo")]([SubResource("Resource_a1plc"), SubResource("Resource_jl2bc"), SubResource("Resource_edfvt"), SubResource("Resource_1mav7"), SubResource("Resource_bptok"), SubResource("Resource_wma44"), SubResource("Resource_pfqnf"), SubResource("Resource_ix1lc")])
+topics = Array[ExtResource("2_vivfo")]([SubResource("Resource_a1plc"), SubResource("Resource_jl2bc"), SubResource("Resource_edfvt"), SubResource("Resource_1mav7"), SubResource("Resource_bptok"), SubResource("Resource_wma44"), SubResource("Resource_pfqnf"), SubResource("Resource_ix1lc"), SubResource("Resource_5pbwv")])

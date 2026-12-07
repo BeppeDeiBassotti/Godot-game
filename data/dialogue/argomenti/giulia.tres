@@ -97,10 +97,10 @@ script = ExtResource("2_y10gg")
 id = &"g_nonno"
 question = "<<Le|Ti>> interessa la miniera?"
 answer_surface = "Mio nonno ci lavorava, a Santa Barbara. Ho il suo quaderno. Scriveva malissimo, tipo un medico."
-answer_half = "C'è una frase che non capisco: 'una vena che il caposquadra non ha messo a rapporto'. Cioè: che vena? Il talco? Qualcuno qui lo sa e fa finta di niente. Me lo sento."
+answer_half = "C'è una frase che non capisco: 'in fondo al ramo basso una sala grande, asciutta, che sulle carte non c'è'. E l'altra notte, in una foto dei larici a posa lunga, dalla montagna saliva un filo di fumo. Lassù non ci sono case. Me lo sento, qui qualcuno fa finta di niente."
 min_rapport_half = 25.0
 teaches_surface = Array[StringName]([&"giulia_nonno_minatore"])
-teaches_half = Array[StringName]([&"vena_non_a_rapporto"])
+teaches_half = Array[StringName]([&"sala_non_sulle_carte"])
 secret_id = &"miniera"
 about = &"miniera"
 

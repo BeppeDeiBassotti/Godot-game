@@ -31,10 +31,21 @@ extends Resource
 ## che finisce nelle battute.
 @export var covert_secret: StringName = &""
 @export var cover_action: StringName = &""
+## Solo nella prima settimana del mese (giorni 1–7): "il primo lunedì del mese" è
+## `days = [0]` con questo acceso.
+@export var first_week_only: bool = false
 
 
 func applies_on(weekday: int) -> bool:
 	return days.is_empty() or days.has(weekday)
+
+
+## Vale nel giorno di gioco `day` (1 = il primo): il giorno della settimana e, se serve,
+## la prima settimana del mese.
+func applies_on_day(day: int) -> bool:
+	if first_week_only and GameTime.day_of_month_of(day) > 7:
+		return false
+	return applies_on(GameTime.weekday_of(day))
 
 
 static func create(p_id: StringName, p_label: String, p_action: StringName, p_start: float, p_duration: float, p_importance: float = 0.5, p_days: Array[int] = [], p_tolerance: float = 0.5, p_alternatives: Array[StringName] = []) -> Commitment:

@@ -10,7 +10,7 @@ extends RefCounted
 
 const HAIR_STYLES: Array[StringName] = [&"", &"lunghi", &"crocchia", &"codino", &"calvo"]
 const HEADWEAR: Array[StringName] = [&"", &"coppola", &"kepi", &"lana", &"cappello"]
-const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia"]
+const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie"]
 ## Quanto sporge la pancia davanti (metri): grembiule e fascia si spostano avanti.
 const BELLY := 0.065
 
@@ -138,6 +138,15 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 	var c := def.accent_color
 	var belly := BELLY if def.outfit.has(&"pancia") else 0.0
 	match kind:
+		&"nasone":
+			# naso a patata sopra quello di base (stile caricaturale)
+			_loft(HEAD, "Nasone", [[0.108, 0.06, 0.06, -0.136], [0.13, 0.078, 0.078, -0.146], [0.152, 0.062, 0.06, -0.14], [0.18, 0.032, 0.026, -0.118]], def.skin_color, 0.3)
+		&"orecchie":
+			# orecchie a sventola
+			for sx: float in [-1.0, 1.0]:
+				var ear: Array = []
+				BodyMesh.loft_between(ear, Vector3(sx * 0.1, 0.162, 0.012), Vector3(sx * 0.152, 0.175, 0.03), [[0.0, 0.095, 0.05], [0.6, 0.1, 0.05], [1.0, 0.085, 0.04]], 0.3)
+				_add(HEAD, "Orecchio", ear, def.skin_color)
 		&"pancia":
 			# corporatura: la maglia gonfia davanti, sopra la cintura
 			_loft(SPINE, "Pancia", [[-0.02, 0.32, 0.205, 0.0], [0.08, 0.345, 0.2 + belly * 2.0, -belly], [0.2, 0.355, 0.2 + belly * 2.0, -belly * 0.9], [0.33, 0.37, 0.235, -0.01]], def.shirt_color, 0.3)

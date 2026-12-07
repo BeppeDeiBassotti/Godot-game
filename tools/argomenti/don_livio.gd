@@ -1,7 +1,7 @@
 extends RefCounted
 ## Gli argomenti di Don Livio. Gentile e in ansia, si corregge da solo ("cioè... no, sì"),
 ## latino quando ha paura, "figliolo"; dà sempre del Lei al giocatore. Segreti: i
-## cristalli puliti in sacrestia (la miniera), il gemello (è Lino, non Livio), le
+## bustine pesate in sacrestia (la miniera: la ricetta è sua), il gemello (è Lino, non Livio), le
 ## lettere alla Pina nel breviario. Sa di Bill (il figlio del sindaco, la lattina),
 ## sospetta dell'Ines e delle carte del dottore. La campana non sa chi la suona.
 
@@ -70,19 +70,19 @@ static func topics() -> Array[DialogueTopic]:
 			"answer_half": "Il paese è generoso. Molto. Più di quanto... ehm. Abbiamo rifatto il tetto e la corda della campana. Deo gratias. E a chi di dovere.",
 			"min_rapport_half": 35.0, "teaches_half": [&"livio_offerte_generose"],
 		}),
-		T.topic(&"l_franchi", "Nella busta delle offerte ci sono dei franchi svizzeri.", {
-			"clues": [&"franchi_nella_busta"], "secret_id": &"miniera", "sensitivity": 18.0,
-			"answer_surface": "Turisti! Svizzeri, di passaggio. Vengono per la campana. La campana è famosa, in Svizzera.",
+		T.topic(&"l_banconote", "Nella busta delle offerte ci sono banconote da cinquecento.", {
+			"clues": [&"banconote_nella_busta"], "secret_id": &"miniera", "sensitivity": 18.0,
+			"answer_surface": "Un benefattore! Anonimo. Molto anonimo. Viene per la campana: la campana è famosa, sa? Più di quanto si creda.",
 			"min_rapport_surface": -100.0, "affection_delta": -3.0,
 			"answer_half": "Non tocchi quella busta, figliolo. La prego. Ci sono cose che tengono in piedi un paese, e nessuno deve chiedere da dove vengono. Nemmeno io me lo chiedo. Quasi mai.",
-			"min_rapport_half": 50.0, "teaches_half": [&"livio_franchi"],
+			"min_rapport_half": 50.0, "teaches_half": [&"livio_busta_offerte"],
 		}),
 		T.topic(&"l_sacrestia", "L'altra notte in sacrestia c'era la luce accesa.", {
 			"clues": [&"visto_in_sacrestia"], "secret_id": &"miniera", "sensitivity": 20.0,
 			"answer_surface": "Pregavo. Si prega anche di notte. Anzi, di notte si prega meglio: Dio ha meno da fare.",
 			"min_rapport_surface": -100.0, "affection_delta": -2.0,
-			"answer_half": "Pulivo delle... reliquie. Sassi del monte. Il Signore li ha messi lì, qualcuno dovrà pure tirarli fuori. Non mi chieda chi. Per carità di Dio, non me lo chieda.",
-			"min_rapport_half": 60.0, "teaches_half": [&"livio_pulisce_sassi"],
+			"answer_half": "Pesavo... l'incenso. Le ostie. Ci vuole precisione, con le cose sacre: al grammo. Al decimo di grammo. Una volta insegnavo... no, niente. Per carità di Dio, non me lo chieda.",
+			"min_rapport_half": 60.0, "teaches_half": [&"livio_pesa_bustine"],
 		}),
 		T.topic(&"l_bill", "Perché aiuta quello della fermata?", {
 			"about": &"bill", "secret_id": &"lattina",

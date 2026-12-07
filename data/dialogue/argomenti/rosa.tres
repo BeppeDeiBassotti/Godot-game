@@ -151,8 +151,8 @@ script = ExtResource("2_bktaf")
 id = &"r_sindaco"
 question = "Al sindaco arriva tanta posta?"
 answer_surface = "Carte, carte. Il Comune è fatto di carta."
-answer_half = "Lettere ufficiali dalla Provincia, niente. Cartoline da Lugano, invece, una al mese. Da Lugano! Uno che va 'in Provincia' e riceve cartoline dalla Svizzera. Io dico solo questo. Solo questo."
-teaches_half = Array[StringName]([&"aldo_cartoline_lugano"])
+answer_half = "Lettere ufficiali dalla Provincia, niente. Pacchi, invece. Vetreria da laboratorio, 'per la scuola'. Per due bambini! Uno che va 'in Provincia' e si fa mandare le provette. Io dico solo questo. Solo questo."
+teaches_half = Array[StringName]([&"aldo_pacchi_vetreria"])
 secret_id = &"miniera"
 about = &"aldo"
 

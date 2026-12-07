@@ -26,7 +26,7 @@ Solo quello che sa la sua mente, come ogni abitante: i ricordi visti o sentiti d
 Il giocatore può **denunciare** un segreto che è un reato con "Quello che so…" (`SecretTalk.denounce()`, vedi `docs/sistemi/segreti.md`): con la prova il fatto è credibile di sicuro.
 | evasione (`escaped_cell`) | 6 ore in più |
 | segreti che sono reati (scheda 18): grappa di nascosto, droga, bigamia, posta aperta, truffa, soldi presi dalla cassa, mestiere senza titolo | multa di 20–200 € (`VERB_FINES`) |
-| contrabbando, sostituzione di persona, spaccio, pirata della strada | cella: 24, 12, 12, 48 ore (l'ultimo senza cauzione) |
+| fabbricare droga, sostituzione di persona, spaccio, pirata della strada | cella: 24, 12, 12, 48 ore (l'ultimo senza cauzione) |
 | figli e parenti nascosti, gioco, tradimenti | niente: il paese giudica, la legge no (`NOT_A_CRIME`) |
 
 La multa di un fatto la dice `Justice.fine_for(verbo, ordinanze)`.

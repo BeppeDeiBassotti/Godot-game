@@ -32,6 +32,13 @@ const STARTS: Array[StringName] = [ON_GREETING, ON_ROW, ON_APPROACH]
 @export var beats: Array[SceneBeat] = []
 ## Il segreto attorno a cui gira (&"" = nessuno): serve alla tabella di copertura.
 @export var secret_id: StringName = &""
+## Non vuoto = la scena è scritta in Ink: battute e righe vengono da questo JSON
+## (esportato da Inky), non da `beats` (InkSceneRun, SceneWords).
+@export var ink_path: String = ""
+
+
+func is_ink() -> bool:
+	return ink_path != ""
 
 
 func beat(beat_id: StringName) -> SceneBeat:
