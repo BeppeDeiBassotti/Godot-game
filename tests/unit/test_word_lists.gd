@@ -69,5 +69,6 @@ func test_il_rimando_dice_dove_sara_dopo() -> void:
 	e.erase("covert")
 	e["place"] = String(mind.home_place)
 	assert_eq(ActionTalk.later_values(mind)["dopo_dove"], "a casa")
-	var line := PlayerTalk.fill("Dopo mi trovi {dopo_dove}, verso le {dopo_ora}.", mind, 10.0)
-	assert_eq(line, "Dopo mi trovi a casa, verso le 18:00.")
+	mind.voice = null  # la voce di Bill cambierebbe le parole: qui conta il segnaposto
+	var line := LineGrammar.render("Dopo mi trovi {dopo_dove}, verso le {dopo_ora}. Ciao {chi}.", mind, seeded_rng(), &"rosa")
+	assert_eq(line, "Dopo mi trovi a casa, verso le 18:00. Ciao {chi}.", "vale anche tra abitanti, e gli altri segnaposto restano")

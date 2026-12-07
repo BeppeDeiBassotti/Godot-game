@@ -30,6 +30,10 @@ static func render(text: String, mind: NpcMind, rng: RandomNumberGenerator, list
 	if text == "" or mind == null:
 		return text
 	var out := variants(text, mind, rng)
+	# il rimando "dopo mi trovi {dopo_dove}": qui, così vale in ogni battuta (anche tra
+	# abitanti e al passaggio), chiunque la dica (ActionTalk.later_values)
+	if out.contains("{dopo_"):
+		out = out.format(ActionTalk.later_values(mind))
 	out = register(out, uses_tu(mind, listener))
 	if mind.voice != null:
 		out = voice(out, mind.voice, mind, rng, crafted)
