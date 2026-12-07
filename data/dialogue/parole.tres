@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="WordLists" format=3]
+
+[ext_resource type="Script" path="res://sim/dialogue/word_lists.gd" id="1_6lg4u"]
+
+[resource]
+script = ExtResource("1_6lg4u")
+swears = Array[String](["cazzo", "merda", "minchia", "porca ", "porco ", "mannaggia", "che palle"])
+insults = Array[String](["idiota", "stupido", "cretino", "imbecille", "antipatic", "a quel paese", "scemo", "rimbambit", "stronz", "coglione", "vaffanculo", "bastardo", "testa di cazzo", "pezzo di merda", "a cagare", "fottiti"])
+vulgar = Array[String](["stronz", "coglion", "cazzo", "merda", "vaffa", "fanculo", "in culo", "bastard", "puttan", "troia", "zoccola", "cagare", "fottiti", "si fotta", "carogna", "porco", "deficiente", "rincoglionit"])

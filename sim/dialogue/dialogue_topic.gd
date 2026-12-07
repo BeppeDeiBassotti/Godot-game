@@ -91,7 +91,6 @@ extends Resource
 @export_group("")
 
 
-## Il testo del livello `level` (1..3), "" se manca.
 ## La risposta da ripetere a chi la richiede: la versione breve se c'è.
 func answer_again(level: int, lied: bool = false) -> String:
 	if lied and level == 3:
@@ -100,6 +99,7 @@ func answer_again(level: int, lied: bool = false) -> String:
 	return short if short != "" else answer(level)
 
 
+## Il testo del livello `level` (1..3), "" se manca.
 func answer(level: int) -> String:
 	match level:
 		1: return answer_surface

@@ -30,8 +30,8 @@ const ACTS := [
 	[PhraseActs.ENTER, ["posso entrare", "fai entrare", "fa entrare", "permesso"]],
 	[PhraseActs.FAVOUR, ["un favore", "una mano", "mi serve", "mi servirebbe", "ho bisogno"]],
 	[PhraseActs.LIFE_GOAL, ["dalla vita", "il tuo sogno", "il suo sogno", "sei felice", "e felice"]],
-	[PhraseActs.INSULT, ["idiota", "stupido", "cretino", "imbecille", "antipatic", "a quel paese", "scemo", "rimbambit", "stronz", "coglione", "vaffanculo", "bastardo", "testa di cazzo", "pezzo di merda", "a cagare", "fottiti"]],
-	[PhraseActs.SWEAR, ["cazzo", "merda", "minchia", "porca ", "porco ", "mannaggia", "che palle"]],
+	[PhraseActs.INSULT, []],  # le parole stanno in WordLists (data/dialogue/parole.tres)
+	[PhraseActs.SWEAR, []],  # idem
 	[PhraseActs.FLIRT, ["bellissim", "mi piaci", "ti amo", "la amo", "innamorat", "un bacio", "baciar", "usciamo insieme", "uscire con me", "sei fidanzat", "e fidanzat", "ciao bell", "sposarmi", "la corte"]],
 	[PhraseActs.JOKE, ["barzelletta", "battuta", "la sai quella", "la sa quella", "ahah"]],
 	[PhraseActs.PRAISE, ["complimenti", "che bella", "che bel ", "brava persona", "molto gentile", "bravissim"]],
@@ -116,7 +116,7 @@ func read(text: String, lexicon: PhraseReader.Lexicon) -> Claim:
 			c.move = -1
 	if c.act == &"":
 		for row: Array in ACTS:
-			if _has_any(t, row[1]):
+			if _has_any(t, _words_for(row)):
 				c.act = row[0]
 				break
 	# "di Rosa", "da Rosa" senza verbo: ha fatto un nome, quindi dice che viene da lì
@@ -159,6 +159,15 @@ static func normalise(text: String) -> String:
 	while out.contains("  "):
 		out = out.replace("  ", " ")
 	return out.strip_edges()
+
+
+## Le parole di una riga di ACTS: parolacce e insulti vengono da WordLists.
+func _words_for(row: Array) -> Array:
+	if row[0] == PhraseActs.INSULT:
+		return WordLists.current().insults
+	if row[0] == PhraseActs.SWEAR:
+		return WordLists.current().swears
+	return row[1]
 
 
 func _has_any(t: String, words: Array) -> bool:

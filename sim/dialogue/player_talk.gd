@@ -107,6 +107,9 @@ static func fill(text: String, mind: NpcMind, hour: float, extra: Dictionary = {
 		"azione": ActionTalk.name(mind),
 		"sto": ActionTalk.clause(mind),
 	}
+	# il rimando: "dopo mi trovi {dopo_dove}", "verso le {dopo_ora}" (prossimo impegno)
+	if text.contains("{dopo_"):
+		values.merge(ActionTalk.later_values(mind))
 	values.merge(extra, true)
 	return LineGrammar.finish(text, values)
 

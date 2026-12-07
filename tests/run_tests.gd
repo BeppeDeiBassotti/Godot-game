@@ -26,7 +26,8 @@ func _init() -> void:
 		if only != "" and not file.contains(only):
 			continue
 		var script: GDScript = load(TEST_DIR + file)
-		if script == null:
+		# un file con un errore di sintassi si carica lo stesso, ma non si può istanziare
+		if script == null or not script.can_instantiate():
 			print("ERRORE  impossibile caricare ", file)
 			failed += 1
 			continue
