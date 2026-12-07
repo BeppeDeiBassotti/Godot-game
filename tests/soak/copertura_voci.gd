@@ -46,7 +46,7 @@ const NOT_FOR_CHILDREN: Array[String] = ["flirt_", "tra_corte", "tra_saluto_copp
 ## Situazioni che dice solo un bambino.
 const ONLY_CHILDREN: Array[String] = ["offerta_bambino", "flirt_bambino"]
 ## Segnaposto che ogni battuta può usare, qualunque situazione sia.
-const COMMON_SLOTS: Array[String] = ["saluto", "npc", "azione", "sto", "tuo_nome"]
+const COMMON_SLOTS: Array[String] = ["saluto", "npc", "azione", "sto", "tuo_nome", "dopo_dove", "dopo_ora"]
 ## Segnaposto che vale per tutte le situazioni di una famiglia (inizio dell'id): tra
 ## abitanti {chi} è sempre chi ascolta (Chatter).
 const FAMILY_SLOTS := {"tra_": ["chi"]}

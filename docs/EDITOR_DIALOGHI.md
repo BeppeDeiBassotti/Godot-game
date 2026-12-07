@@ -28,12 +28,16 @@ Sono le battute di tutti i giorni: il saluto, la chiacchiera, cosa dice quando h
 - **A sinistra** l'elenco delle situazioni. Tra parentesi quante frasi ci sono. Dopo il punto ci sono le condizioni dette a parole: «saluto · di notte», «chiacchiera · se ti vuole bene». In alto puoi **cercare** una situazione o una parola dentro le frasi.
 - **A destra** le frasi della situazione scelta. **Per cambiarne una**, clicca nel testo e scrivi. Accanto c'è la **Nota**: è per te, il gioco non la usa (per esempio «da rivedere», «questa la dice solo a Rosa»). **Togli** cancella la frase.
 - **+ Frase** in basso ne aggiunge una vuota da scrivere.
+- La **⭐** segna le situazioni che il giocatore sente **molte volte al giorno** (saluto, chiacchiera, congedo, come va, cosa fai, occupato, al passaggio, «gliel'ho già detto»…): meglio averne almeno 4 diverse, se no si sente la ripetizione. Se ne ha meno sono **arancioni**. La spunta **Solo le ⭐** mostra solo quelle.
 - **+ Situazione** apre una finestrella: scegli la situazione dall'elenco (sono quelle che il gioco chiede davvero), metti la spunta sulle condizioni che vuoi (di notte, se è di cattivo umore, a casa sua…) e, se vuoi, «Parlando di» un altro abitante. Sotto vedi come si leggerà. Se scrivi una situazione che nessuno ha, ti avvisa: il gioco non la chiederebbe mai.
+- **Cambia condizioni** riapre la stessa finestrella sulla situazione scelta: togli o metti le spunte e tutte le sue frasi passano lì (se quella situazione c'è già, si aggiungono alle sue).
+- **Sposta**, accanto a ogni frase, fa lo stesso per una frase sola.
 - **Togli situazione** cancella la situazione con tutte le sue frasi.
 
 Dentro le frasi puoi usare:
 
 - `{saluto}`, `{npc}`, `{posto}` e gli altri tra graffe: li riempie il gioco (il saluto giusto per l'ora, un nome, un posto). Lasciali come sono.
+- In **ogni** frase, qualunque sia la situazione, funzionano: `{npc}` (il suo nome), `{tuo_nome}` (come chiama il giocatore), `{sto}` (cosa sta facendo: «sto spaccando la legna»), `{dopo_dove}` (dove sarà dopo, dal suo prossimo impegno di oggi: «all'osteria», «in chiesa», «a casa»; se oggi non ha più impegni, «dalle mie parti») e `{dopo_ora}` (a che ora: «18:00»). Esempio per «basta»: «Capo, la mia testa è piena. Dopo mi trovi {dopo_dove}, se vuoi fare due chiacchiere.» Un impegno segreto non lo dice mai.
 - `[[una|altra]]`: il gioco sceglie una delle parole a caso. Così una frase sola ne vale due.
 - `<<Lei|tu>>`: la prima se ti dà del Lei, la seconda se ti dà del tu.
 
@@ -45,7 +49,8 @@ Sono le **domande che puoi fare a Bill** dal menu del dialogo, ognuna con le sue
 - **A destra** la scheda della domanda scelta, divisa in riquadri. **Sotto ogni campo c'è scritto a cosa serve**, in grigio. In breve:
   - **La domanda**: cosa dice il giocatore, a quale domanda segue (si sceglie da un elenco), di quale posto o persona parla (pulsante **Scegli…**).
   - **Le risposte di Bill**: superficie, mezza verità e verità. Accanto a ognuna, a destra, la **stima minima** che serve; sotto, **Il giocatore scopre** con le etichette. Bill dà la risposta più sincera che la stima gli permette. Poi il **Rifiuto**: cosa dice quando la stima non basta neanche per la superficie.
-  - **La bugia**: cosa racconta al posto della verità, **Quanto spesso mente** (20 = normale, 0 = solo se sospetta di te o è disonesto, 90 = quasi sempre; sospetto e carattere si aggiungono) e cosa si mette in testa il giocatore.
+  - **Se la richiedi**: sotto ogni risposta c'è un campo piccolo con la **versione corta**, quella che Bill dice quando gli rifai una domanda a cui ha già risposto. Prima dice la sua frase «te l'ho già detto» (pagina **Frasi**, situazione `gia_detto`), poi la versione corta: «Te l'ho già detto! Sapone al formaggio, capo!». Se il campo è vuoto ripete la risposta intera. Nel riquadro della domanda, **Come la richiede il giocatore** (una per riga) sono i modi di rifare la domanda che compaiono in grigio nel menu («Ti ho già detto che sai di formaggio, Bill?»); il gioco li alterna con la domanda di prima preceduta da «Stavo pensando…», «Torno su una cosa…» e simili.
+  - **La bugia**: cosa racconta al posto della verità, **Quanto spesso mente** (20 = normale, 0 = solo se sospetta di te o è disonesto, 90 = quasi sempre; sospetto e carattere si aggiungono) e cosa si mette in testa il giocatore. Sotto, la versione corta della bugia, se gliela richiedi.
   - **Quando compare la domanda**: solo se il giocatore sa certe cose, o sparisce se ne sa altre, o dopo un indizio (pulsante **Scegli…**), o mentre Bill fa una certa cosa.
   - **Segreto ed effetti**: il segreto che la domanda tocca (pulsante **Scegli…**), quanto sale il sospetto, quanto cambiano affetto e fiducia.
   - **Per chi scrive**: il nome interno (non si cambia: le partite salvate lo ricordano) e la nota.
@@ -79,6 +84,16 @@ Il gioco non legge la scena così come la scrivi: legge una sua copia "esportata
 - **Esporta per il gioco** rifà l'esportazione a mano, se mai servisse.
 
 Inky (`docs/INKY.md`) resta comodo per **giocare** una scena mentre la scrivi, ma non è obbligatorio.
+
+## 5b. Pagina «Parole»
+
+Sono le parole che, se il giocatore le **scrive** parlando con un abitante, fanno scattare una reazione. Valgono per **tutti** gli abitanti, non solo per quello scelto in alto. Tre elenchi, una parola per riga:
+
+- **Parolacce**: dette così, non contro chi ascolta («cazzo, che freddo»). Chi è di chiesa o delicato si offende e alla seconda chiude il discorso; chi è sboccato ride; agli altri non fa niente.
+- **Insulti**: contro chi ascolta («sei un cretino»). Calano affetto e fiducia.
+- **Volgari**: se in un insulto c'è anche una di queste, è un **insulto pesante**: lo ricorda per giorni, la fiducia cala molto, chi è fiero ti caccia. Valgono anche per il nome: se ti presenti con un nome volgare non lo prende.
+
+Una parola vale anche **dentro** una più lunga: «stronz» prende stronzo, stronza, stronzate. Se vuoi la parola intera, metti `_` all'inizio o alla fine: `porco_` non prende «porcospino». Niente accenti né punteggiatura (li toglie lui). In basso, **Prova una frase**: scrivi quello che direbbe il giocatore e vedi subito cosa scatterebbe. Il gioco ha anche un piccolo modello che capisce alcuni insulti scritti in altri modi, ma le parole di questi elenchi valgono sempre. Un elenco vuoto non si salva.
 
 ## 6. Cosa succede se sbaglio
 

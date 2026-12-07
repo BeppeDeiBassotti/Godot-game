@@ -19,11 +19,6 @@ const HEAVY_AFFECTION := -14.0
 const HEAVY_TRUST := -6.0
 const VERB_CURSED := &"cursed_at"
 const WEIGHT_CURSED := -55.0
-## Parole che fanno di un insulto un insulto pesante (sul testo normalizzato).
-const VULGAR: Array[String] = [
-	"stronz", "coglion", "cazzo", "merda", "vaffa", "fanculo", "in culo", "bastard", "puttan", "troia", "zoccola",
-	"cagare", "fottiti", "si fotta", "carogna", "porco", "deficiente", "rincoglionit",
-]
 ## Situazioni di frasario (facoltative) con la battuta di ripiego.
 const LINES := {
 	&"parolaccia_offeso": "Ma come <<parla|parli>>! Certe parole davanti a me no, per piacere.",
@@ -38,11 +33,8 @@ const LINES := {
 
 ## C'è una parola pesante nella frase?
 static func is_vulgar(text: String) -> bool:
-	var t := KeywordReader.normalise(text)
-	for word in VULGAR:
-		if t.contains(word):
-			return true
-	return false
+	# Le parole pesanti stanno in WordLists.vulgar (data/dialogue/parole.tres).
+	return WordLists.find_in(KeywordReader.normalise(text), WordLists.current().vulgar) != ""
 
 
 ## Il giocatore dice una parolaccia (non contro di lui). Chi è di chiesa o delicato si
