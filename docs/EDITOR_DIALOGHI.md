@@ -29,6 +29,8 @@ Sono le battute di tutti i giorni: il saluto, la chiacchiera, cosa dice quando h
 - **A destra** le frasi della situazione scelta. **Per cambiarne una**, clicca nel testo e scrivi. Accanto c'è la **Nota**: è per te, il gioco non la usa (per esempio «da rivedere», «questa la dice solo a Rosa»). **Togli** cancella la frase.
 - **+ Frase** in basso ne aggiunge una vuota da scrivere.
 - **+ Situazione** apre una finestrella: scegli la situazione dall'elenco (sono quelle che il gioco chiede davvero), metti la spunta sulle condizioni che vuoi (di notte, se è di cattivo umore, a casa sua…) e, se vuoi, «Parlando di» un altro abitante. Sotto vedi come si leggerà. Se scrivi una situazione che nessuno ha, ti avvisa: il gioco non la chiederebbe mai.
+- **Cambia condizioni** riapre la stessa finestrella sulla situazione scelta: togli o metti le spunte e tutte le sue frasi passano lì (se quella situazione c'è già, si aggiungono alle sue).
+- **Sposta**, accanto a ogni frase, fa lo stesso per una frase sola.
 - **Togli situazione** cancella la situazione con tutte le sue frasi.
 
 Dentro le frasi puoi usare:
