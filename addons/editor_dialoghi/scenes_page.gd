@@ -5,12 +5,16 @@ extends VBoxContainer
 ## (un "knot" di Ink): sopra le battute, sotto una riga per ogni scelta del giocatore con il
 ## suo pallino a destra. Si tira una freccia dal pallino di una scelta a un altro riquadro
 ## per dire dove porta. Cliccando un riquadro, a destra si cambia il suo testo.
-## Salva riscrive il .ink; «Esporta per il gioco» rifà il .json con il compilatore di Inky.
+## Salva riscrive il .ink e rifà il .json che legge il gioco (il compilatore lo scarica da solo).
 
 signal status(text: String)
 
 const INK_DIR := "res://data/dialogue/ink"
 const SETTING_INKY := "editor_dialoghi/cartella_inky"
+## Il compilatore delle scene (inklecate, di inkle, gratuito): l'editor lo scarica da solo
+## la prima volta, nella cartella dei dati di Godot. Stessa versione di tools/ink/compila.sh.
+const TOOL_DIR := "user://inklecate_1.1.1"
+const TOOL_URL := "https://github.com/inkle/ink/releases/download/v1.1.1/inklecate_%s.zip"
 const PORT_COLOR := Color(0.95, 0.75, 0.3)
 const FLOW_COLOR := Color(0.6, 0.8, 1.0)
 
@@ -28,7 +32,7 @@ var _graph: GraphEdit
 var _knot_title: Label
 var _body: TextEdit
 var _apply: Button
-var _inky_dialog: FileDialog
+var _downloading := false
 var _need_frame := false
 
 
@@ -48,7 +52,7 @@ func _ready() -> void:
 		["Elimina riquadro", _remove_knot, "Toglie il riquadro scelto. Le scelte che ci portavano finiscono la scena."],
 		["+ Riga del giocatore", _add_choice, "Aggiunge una scelta al riquadro scelto (poi tira la freccia dal suo pallino)."],
 		["Riordina", _auto_layout, "Rimette i riquadri in colonne, dall'inizio della scena verso destra."],
-		["Esporta per il gioco", _export, "Rifà il .json che legge il gioco, con il compilatore che sta dentro Inky."],
+		["Esporta per il gioco", _export, "Rifà la copia della scena che legge il gioco (lo fa già Salva)."],
 	]:
 		var btn := Button.new()
 		btn.text = b[0]
@@ -90,15 +94,6 @@ func _ready() -> void:
 	_apply.disabled = true
 	_apply.pressed.connect(_apply_body)
 	right.add_child(_apply)
-
-	_inky_dialog = FileDialog.new()
-	_inky_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
-	_inky_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	_inky_dialog.title = "Dov'è la cartella di Inky?"
-	_inky_dialog.dir_selected.connect(func(dir: String) -> void:
-		EditorInterface.get_editor_settings().set_setting(SETTING_INKY, dir)
-		_export())
-	add_child(_inky_dialog)
 
 
 func open(npc_id: StringName) -> void:
@@ -147,7 +142,7 @@ func save() -> String:
 	f.close()
 	_save_layout()
 	dirty = false
-	var exported := _compile(false)
+	var exported := _compile()
 	return "Scena salvata%s" % ("" if exported == "" else " · " + exported)
 
 
@@ -419,39 +414,41 @@ func _touch() -> void:
 
 func _export() -> void:
 	if dirty:
-		var r := save()
-		status.emit(r)
+		status.emit(save())
 		return
-	var r := _compile(true)
+	var r := _compile()
 	status.emit(r if r != "" else "Niente da esportare.")
 
 
-## Rifà il .json con inklecate (dentro Inky). "" se non c'è niente da fare; se non trova
-## Inky e `ask` è vero chiede dov'è.
-func _compile(ask: bool) -> String:
+## Rifà il .json che legge il gioco. Se il compilatore non c'è ancora lo scarica (una volta
+## sola) e poi esporta da solo.
+func _compile() -> String:
 	if _path == "":
 		return ""
 	var exe := _find_inklecate()
 	if exe == "":
-		if ask:
-			_inky_dialog.popup_centered_ratio(0.6)
-			return "Non trovo Inky: scegli la cartella dove l'hai estratto."
-		return "per il gioco premi «Esporta per il gioco» (o in Inky File > Export to JSON)"
+		_download()
+		return "scarico il compilatore delle scene (una volta sola, circa 20 MB): esporto appena ha finito"
 	var ink := ProjectSettings.globalize_path(_path)
 	var json := ink.get_basename() + ".json"
 	var out: Array = []
 	var code := OS.execute(exe, ["-o", json, ink], out, true)
 	if code != 0:
-		push_warning("Inky: " + "\n".join(PackedStringArray(out)))
+		push_warning("Scena in Ink: " + "\n".join(PackedStringArray(out)))
 		return "La scena ha un errore, il gioco non è aggiornato: %s" % "".join(PackedStringArray(out)).strip_edges().left(200)
-	EditorInterface.get_resource_filesystem().scan()
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().scan()
 	return "esportata per il gioco"
 
 
 func _find_inklecate() -> String:
-	var settings := EditorInterface.get_editor_settings()
+	var own := ProjectSettings.globalize_path(TOOL_DIR).path_join(_exe_name())
+	if FileAccess.file_exists(own):
+		return own
+	# Se c'è Inky sul PC, va bene anche il suo.
 	var places := PackedStringArray()
-	if settings.has_setting(SETTING_INKY):
+	var settings: EditorSettings = EditorInterface.get_editor_settings() if Engine.is_editor_hint() else null
+	if settings != null and settings.has_setting(SETTING_INKY):
 		places.append(String(settings.get_setting(SETTING_INKY)))
 	for env: String in ["LOCALAPPDATA", "PROGRAMFILES", "USERPROFILE"]:
 		var base := OS.get_environment(env)
@@ -465,6 +462,10 @@ func _find_inklecate() -> String:
 		if found != "":
 			return found
 	return ""
+
+
+func _exe_name() -> String:
+	return "inklecate.exe" if OS.get_name() == "Windows" else "inklecate"
 
 
 func _search(dir: String, depth: int) -> String:
@@ -481,3 +482,45 @@ func _search(dir: String, depth: int) -> String:
 		if found != "":
 			return found
 	return ""
+
+
+func _download() -> void:
+	if _downloading:
+		return
+	_downloading = true
+	var platform := "windows" if OS.get_name() == "Windows" else ("mac" if OS.get_name() == "macOS" else "linux")
+	DirAccess.make_dir_recursive_absolute(TOOL_DIR)
+	var http := HTTPRequest.new()
+	http.download_file = TOOL_DIR.path_join("inklecate.zip")
+	add_child(http)
+	http.request_completed.connect(_on_downloaded.bind(http))
+	if http.request(TOOL_URL % platform) != OK:
+		_downloading = false
+		http.queue_free()
+		status.emit("Non riesco a scaricare il compilatore delle scene: sei collegato a internet?")
+
+
+func _on_downloaded(result: int, code: int, _headers: PackedStringArray, _body: PackedByteArray, http: HTTPRequest) -> void:
+	_downloading = false
+	http.queue_free()
+	var zip_path := TOOL_DIR.path_join("inklecate.zip")
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		status.emit("Download del compilatore delle scene non riuscito (%d/%d): riprova con «Esporta per il gioco»." % [result, code])
+		return
+	var zip := ZIPReader.new()
+	if zip.open(zip_path) != OK:
+		status.emit("Il compilatore scaricato è rovinato: riprova con «Esporta per il gioco».")
+		return
+	for f in zip.get_files():
+		if f.ends_with("/"):
+			continue
+		var out := FileAccess.open(TOOL_DIR.path_join(f.get_file()), FileAccess.WRITE)
+		if out != null:
+			out.store_buffer(zip.read_file(f))
+			out.close()
+	zip.close()
+	DirAccess.remove_absolute(zip_path)
+	if OS.get_name() != "Windows":
+		OS.execute("chmod", ["+x", ProjectSettings.globalize_path(TOOL_DIR).path_join(_exe_name())])
+	var r := _compile()
+	status.emit("Compilatore delle scene pronto · " + r)

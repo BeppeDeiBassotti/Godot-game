@@ -66,13 +66,13 @@ Le scene scritte a mano (per ora **"Sei anni"**) disegnate come **riquadri e fre
 
 ### Esportare per il gioco
 
-Il gioco non legge la scena così come la scrivi: legge una sua copia "esportata". L'editor la rifà da solo quando premi **Salva**, se trova **Inky** sul PC (il compilatore sta dentro Inky). Come installare Inky: `docs/INKY.md`, punto 1.
+Il gioco non legge la scena così come la scrivi: legge una sua copia "esportata". **Ci pensa l'editor quando premi Salva**, e non devi installare niente.
 
-- La prima volta, se non lo trova, premi **Esporta per il gioco**: si apre una finestra, scegli la cartella dove hai estratto Inky (quella con dentro `Inky.exe`). Se lo ricorda per le volte dopo.
-- In alto a destra c'è scritto «esportata per il gioco» quando è andata bene. Se invece la scena ha un errore te lo dice, e il gioco resta con la versione di prima.
-- In alternativa: apri la scena in Inky e fai **File → Export to JSON**, salvando sopra `sei_anni.json`.
+- La prima volta l'editor scarica da solo il programmino che fa l'esportazione (circa 20 MB, gratuito, degli stessi autori di Ink): in alto a destra compare «scarico il compilatore delle scene…» e dopo qualche secondo «esportata per il gioco». Le volte dopo è immediato.
+- Se la scena ha un errore te lo dice in alto a destra, e il gioco resta con la versione di prima.
+- **Esporta per il gioco** rifà l'esportazione a mano, se mai servisse.
 
-Se ti dimentichi di esportare, nessun problema grave: il controllo automatico su GitHub se ne accorge e me lo dice.
+Inky (`docs/INKY.md`) resta comodo per **giocare** una scena mentre la scrivi, ma non è obbligatorio.
 
 ## 6. Cosa non fa (ancora)
 
