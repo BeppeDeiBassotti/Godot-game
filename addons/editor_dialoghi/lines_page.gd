@@ -15,6 +15,7 @@ var lines: Dictionary = {}
 var dirty := false
 var _key := ""
 var _search: LineEdit
+var _only_star: CheckBox
 var _tree: Tree
 var _title: Label
 var _hint: Label
@@ -44,6 +45,11 @@ func _ready() -> void:
 	_search.clear_button_enabled = true
 	_search.text_changed.connect(func(_t: String) -> void: _fill_tree())
 	left.add_child(_search)
+	_only_star = CheckBox.new()
+	_only_star.text = "Solo le ⭐ (quelle che si sentono di più)"
+	_only_star.tooltip_text = "⭐ = situazioni che il giocatore sente molte volte al giorno (saluto, chiacchiera, congedo…): meritano almeno %d frasi diverse, se no si sente la ripetizione." % VoiceCoverage.MIN_FREQUENT
+	_only_star.toggled.connect(func(_on: bool) -> void: _fill_tree())
+	left.add_child(_only_star)
 	_tree = Tree.new()
 	_tree.hide_root = true
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -134,12 +140,26 @@ func _fill_tree() -> void:
 		var list: Array = lines[key]
 		if query != "" and not key.to_lower().contains(query) and not _any_text_has(list, query):
 			continue
+		var star := is_star(key)
+		if _only_star.button_pressed and not star:
+			continue
 		var item := _tree.create_item(root)
-		item.set_text(0, "%s  (%d)" % [DialogueSources.describe_key(key), list.size()])
-		item.set_tooltip_text(0, key)
+		item.set_text(0, "%s%s  (%d)" % ["⭐ " if star else "", DialogueSources.describe_key(key), list.size()])
+		var tip := key
+		if star:
+			tip += "\n⭐ Si sente molte volte al giorno: meglio averne almeno %d diverse." % VoiceCoverage.MIN_FREQUENT
+			if list.size() < VoiceCoverage.MIN_FREQUENT:
+				item.set_custom_color(0, Color(1.0, 0.75, 0.3))
+				tip += " Qui ne mancano %d." % (VoiceCoverage.MIN_FREQUENT - list.size())
+		item.set_tooltip_text(0, tip)
 		item.set_metadata(0, key)
 		if key == _key:
 			item.select(0)
+
+
+## ⭐: una situazione che il giocatore sente molte volte al giorno (VoiceCoverage.FREQUENT).
+static func is_star(key: String) -> bool:
+	return VoiceCoverage.wanted(key) >= VoiceCoverage.MIN_FREQUENT
 
 
 func _any_text_has(list: Array, query: String) -> bool:
