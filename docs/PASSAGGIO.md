@@ -226,7 +226,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Natura e animali (`animali.md`)
 - 26 funghi piemontesi + castagne, mirtilli, fragoline, fiori d'alta quota, che nascono per mese, quota, albero ospite, torrente, pascolo; nome "Nome scientifico - nome comune"; porcino nero rarissimo; tartufo solo col maiale di Ernesto. Effetti se mangiati (avvelenamenti).
-- Animali con cervello semplice (gatto, cane, maiale, mucche, capre, cinghiali, lepri), **carezze**, **uccelli** che cantano dagli alberi veri e si alzano quando ti avvicini.
+- Animali con cervello semplice (gatto, cane, maiale, mucche, capre, pecore, cavallo, cinghiali, lepri), **carezze**, **uccelli** che cantano dagli alberi veri e si alzano quando ti avvicini.
+- Decisione dell'utente (07/12/2026): dei modelli gratuiti di Kenney e Quaternius si prendono **solo i 4 animali di Quaternius** (mucca, maiale, pecora, cavallo, con animazioni); il resto (alberi, attrezzi, mobili, personaggi, Kenney) è bocciato. Foto del confronto in `asset-cc0/` dei file del progetto.
 
 ### Mondo, interfaccia, strumenti
 - Giorno/notte, meteo deterministico (sereno, nebbia, notti blu), lampioni, vetri accesi di notte, porte e stufe con stato salvato.
