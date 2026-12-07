@@ -25,6 +25,11 @@ const HELP := {
 	"min_rapport_surface": ["stima minima", "Quanto {n} deve stimare il giocatore per dare questa risposta (da -100 a 100; la stima è la fiducia, più metà dell'affetto, meno metà del sospetto). -100 = sempre."],
 	"min_rapport_half": ["stima minima", "Quanto {n} deve stimare il giocatore per dare la mezza verità (da -100 a 100)."],
 	"min_rapport_truth": ["stima minima", "Quanto {n} deve stimare il giocatore per dire la verità, o la bugia al suo posto (da -100 a 100)."],
+	"again_surface": ["Se glielo richiedi", "La versione breve che {n} dice, dopo il suo «te l'ho già detto», quando il giocatore gli richiede la risposta in superficie. Vuota = ripete la risposta intera."],
+	"again_half": ["Se glielo richiedi", "La versione breve della mezza verità, quando il giocatore gliela richiede. Vuota = la ripete intera."],
+	"again_truth": ["Se glielo richiedi", "La versione breve della verità, quando il giocatore gliela richiede. Vuota = la ripete intera."],
+	"lie_again": ["Se glielo richiedi", "La bugia breve quando il giocatore gliela richiede. Vuota = la ripete intera."],
+	"question_again": ["Come il giocatore la richiede", "Dopo che {n} ha risposto una volta, nel menu la domanda cambia: il gioco sceglie tra queste frasi (una per riga) e la domanda di sempre con davanti «Stavo pensando…», «Scusa, di nuovo…» e simili. {n} risponde con il suo «te l'ho già detto» e la versione breve; se il giocatore insiste ancora, si spazientisce secondo il suo carattere."],
 	"teaches_surface": ["Il giocatore scopre", "Cosa viene a sapere il giocatore quando {n} dà la risposta in superficie."],
 	"teaches_half": ["Il giocatore scopre", "Cosa viene a sapere il giocatore quando {n} dà la mezza verità."],
 	"teaches_truth": ["Il giocatore scopre", "Cosa viene a sapere il giocatore quando {n} dice la verità."],
@@ -203,6 +208,7 @@ func _show(d: Dictionary) -> void:
 	box.add_child(_text_field(d, "question"))
 	box.add_child(_parent_field(d))
 	box.add_child(_line_field(d, "about"))
+	box.add_child(_lines_field(d, "question_again"))
 
 	box = _section("Le risposte di %s" % who)
 	box.add_child(_help_label("%s dà la risposta più sincera che la stima del giocatore gli permette. Ogni livello ha la stima che serve e cosa scopre il giocatore." % who))
@@ -213,6 +219,7 @@ func _show(d: Dictionary) -> void:
 	box = _section("La bugia")
 	box.add_child(_text_field(d, "lie"))
 	box.add_child(_numbers_row(d, ["lie_base"]))
+	box.add_child(_again_row(d, "lie_again"))
 	box.add_child(_labels_field(d, "lie_teaches"))
 
 	box = _section("Quando compare la domanda")
@@ -429,12 +436,48 @@ func _answer_block(d: Dictionary, text_field: String, rapport_field: String, tea
 	box.add_child(head)
 	box.add_child(_help_label(_help_text(text_field)))
 	box.add_child(_text_edit(d, text_field))
+	box.add_child(_again_row(d, text_field.replace("answer_", "again_")))
 	var teach := HBoxContainer.new()
 	var tl := _title_label(teaches_field)
 	tl.add_theme_font_size_override(&"font_size", 13)
 	teach.add_child(tl)
 	teach.add_child(_chips(d, teaches_field))
 	box.add_child(teach)
+	return box
+
+
+## «Se glielo richiedi»: una riga piccola sotto la risposta, con la spiegazione nel suggerimento.
+func _again_row(d: Dictionary, field: String) -> Control:
+	var row := HBoxContainer.new()
+	var l := _title_label(field)
+	l.add_theme_font_size_override(&"font_size", 13)
+	row.add_child(l)
+	var line := LineEdit.new()
+	line.text = String(d.get(field, ""))
+	line.placeholder_text = "vuoto = ripete tutta la risposta"
+	line.tooltip_text = _help_text(field)
+	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.text_changed.connect(func(t: String) -> void: _put(d, field, t, ""))
+	row.add_child(line)
+	return row
+
+
+## Le frasi una per riga (per «Come il giocatore la richiede»).
+func _lines_field(d: Dictionary, field: String) -> Control:
+	var box := _field_box(field)
+	var text := TextEdit.new()
+	text.text = "\n".join(PackedStringArray((d.get(field, []) as Array).map(func(x: Variant) -> String: return String(x))))
+	text.placeholder_text = "una frase per riga"
+	text.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	text.scroll_fit_content_height = true
+	text.custom_minimum_size.y = 34
+	text.text_changed.connect(func() -> void:
+		var list: Array = []
+		for part in text.text.split("\n", false):
+			if part.strip_edges() != "":
+				list.append(part.strip_edges())
+		_put(d, field, list, []))
+	box.add_child(text)
 	return box
 
 

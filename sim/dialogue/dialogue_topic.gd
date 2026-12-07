@@ -45,6 +45,14 @@ extends Resource
 @export var min_rapport_truth: float = 50.0
 ## Cosa dice quando non vuole rispondere affatto (vuoto = frase "rifiuto" del frasario).
 @export_multiline var refusal: String
+## Quando il giocatore richiede una cosa già detta: la versione breve di ogni risposta
+## (vuota = ripete la risposta intera), detta dopo "te l'ho già detto" del frasario (RepeatTalk).
+@export_multiline var again_surface: String
+@export_multiline var again_half: String
+@export_multiline var again_truth: String
+## Come il giocatore richiede la domanda (varianti; si aggiungono a quelle con un
+## prefisso di RepeatTalk.PREFIXES). Segnaposto come in `question`.
+@export var question_again: Array[String] = []
 @export_group("")
 
 @export_group("Cosa impara il giocatore")
@@ -65,6 +73,8 @@ extends Resource
 @export_multiline var lie: String
 ## Cosa "impara" il giocatore dalla bugia (un fatto falso, utile per smascherarla).
 @export var lie_teaches: Array[StringName] = []
+## La bugia breve quando la richiedi (vuota = ripete la bugia intera).
+@export_multiline var lie_again: String
 ## Quanto spesso mente su questa domanda, in partenza (percento, 0..90): alla probabilità si
 ## aggiungono il sospetto verso il giocatore e la poca onestà del carattere
 ## (DialogueSession.lie_chance()). 20 = normale; 0 = mente solo se sospetta o è disonesto.
@@ -82,6 +92,14 @@ extends Resource
 
 
 ## Il testo del livello `level` (1..3), "" se manca.
+## La risposta da ripetere a chi la richiede: la versione breve se c'è.
+func answer_again(level: int, lied: bool = false) -> String:
+	if lied and level == 3:
+		return lie_again if lie_again != "" else lie
+	var short: String = ["", again_surface, again_half, again_truth][clampi(level, 0, 3)]
+	return short if short != "" else answer(level)
+
+
 func answer(level: int) -> String:
 	match level:
 		1: return answer_surface
