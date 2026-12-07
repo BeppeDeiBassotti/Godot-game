@@ -51,13 +51,16 @@
 		],
 		"basta": [
 			{
-				"testo": "Basta, capo. Basta basta. Ho finito le parole."
+				"testo": "Basta, capo. Basta. Ho finito le parole."
 			},
 			{
-				"testo": "Capo, la mia testa è piena. Torna domani, che si svuota."
+				"testo": "Capo, la mia testa è piena."
 			},
 			{
-				"testo": "Stop, capo. Stop stop. Mi gira il paese."
+				"testo": "Bhe ora devo andare capo, ho certi impegni urgenti."
+			},
+			{
+				"testo": "Ehi capo, hai parlato troppo... mi fa male la testa... ho bisogno di rilassarmi."
 			}
 		],
 		"calma_bene": [
@@ -109,40 +112,52 @@
 				"testo": "Capo, capo. Ce l'hai un euro? Due? Facciamo due, capo."
 			},
 			{
-				"testo": "La corriera passa due volte. Io la guardo passare due volte. È un lavoro anche quello, capo."
+				"testo": "La corriera passa due volte. Io la guardo passare due volte. È un lavoro anche quello, capo. Tipo lo sai che su un albero cado nel bosco e nessuno lo sente, non fa rumore? Se nessuno guarda le cose, quelle accadono davvero? Meglio non scorprirlo, me ne occupo io."
 			},
 			{
-				"testo": "Sai cosa c'è sotto la fermata? Niente. Ho guardato. Ho guardato tre volte."
+				"testo": "Sai cosa c'è sotto la fermata? Niente. Ho guardato. Controllo tutti i giorni. Davvero... non c'è bisogno che guardi anche tu."
 			},
 			{
-				"testo": "Il prete viene il mercoledì. Parla, parla. Io ascolto. Mi porta il pane, capo, per quello ascolto."
+				"testo": "Il prete viene tutti i mercoledì da me. Parla, parla, parla, e io gli bestemmiavo contro. Poi mi ero stancato e ho inziato ad ascoltare e baseta. E quello mi ha dato del pane! Poi ho capito che se lo ascolto mi porta il pane, capo! Eh eh, per quello ascolto. Mi manca bestemmiare però."
 			},
 			{
-				"testo": "Quello in divisa mi fa le multe. A me! Le multe! Le tengo tutte, capo. Ci accendo il fuoco."
+				"testo": "Oh, lo sbirro c'è la con me. Mi fa sempre le multe. A me! Le multe! Le tengo tutte io, capo. Ma io ne batto, ci accendo il fuoco con sti minchia di scontrini. Tanto non ho un soldo da dargli. Hai un euro, a proposito?"
 			},
 			{
-				"testo": "Ho contato i lampioni. Sono sei. Ieri erano sei. Domani ricontrollo."
+				"testo": "Ho contato le mattonelle del piazzale, frate. Sono seimilasettecentonovantadue. Ieri erano seimilasettecentonovantatre, giuro! C'è qualcuno che si fotte il porfido... domani ricontrollo."
 			},
 			{
-				"testo": "Dormo con un occhio aperto. Poi cambio occhio. Così riposano tutti e due, eh eh."
+				"testo": "Ho imparato una nuova tecnica. Dormo con un occhio aperto. Poi cambio occhio. Così riposano tutti e due, AH AH."
 			},
 			{
-				"testo": "Qui la gente mi guarda storto. Io guardo storto di natura, capo, non lo faccio apposta."
+				"testo": "Qui la gente mi guarda storto, penso sia per la mia faccia. Cercano di empatizzare con me perchè ho guardo storto anche io! Lo so perchè una volta mi sono guardato in uno specchio."
 			}
 		],
 		"chiacchiera@alta": [
 			{
 				"testo": "Oggi va, capo. Oggi va tutto. Senti come va? Va. Corro fino alla piazza e torno. Guarda. No, dopo."
+			},
+			{
+				"testo": "Alla grande capo! Oggi ho trovato doppia dose! Di cibo intendo."
+			},
+			{
+				"testo": "Mi è salita bene oggi! Ahahahahah, che mina!"
 			}
 		],
 		"chiacchiera@amico": [
 			{
 				"testo": "Te lo dico perché sei tu, capo. Sotto il sacco a pelo ho una lattina. Non ti dico cosa c'è dentro. Ma c'è."
+			},
+			{
+				"testo": "Ehi ehi, capo! se ti va dopo ce ne fumiamo una insieme!"
 			}
 		],
 		"chiacchiera@bassa": [
 			{
-				"testo": "Oggi tutto fa rumore, capo. Anche l'erba. La senti l'erba?"
+				"testo": "Presa male oggi, capo. Meglio starmi lontano."
+			},
+			{
+				"testo": "Che botta, che botta... che booooootta. Che bootttaaaaaa."
 			}
 		],
 		"chiacchiera@notte": [
@@ -2608,7 +2623,7 @@
 		],
 		"parolaccia_offeso": [
 			{
-				"testo": "Oh, capo. Piano con le parole. Dormo per terra ma ho le orecchie."
+				"testo": "Oh, capo. Piano con le parole. Anche io ho un limite."
 			},
 			{
 				"testo": "Capo, ma che bocca. E io che pensavo di essere io quello sporco."
