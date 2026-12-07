@@ -60,15 +60,15 @@
 		},
 		{
 			"id": "b_chi_ti_vende",
-			"question": "E quella che ti fa star male, chi te la dà?",
+			"question": "E quella robaccia che ti fa star male, chi te la dà?",
 			"requires_knowledge": [
 				"bill_vende"
 			],
-			"answer_surface": "Quale, capo? Io sto benissimo. Benissimo. Guarda come tremo bene.",
-			"answer_half": "Uno di qui, capo. Uno di qui. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più.",
+			"answer_surface": "Quale robaccia, capo? Ma di che blateri? Sto alla grande, uno sballo! Guarda come tremo bene!",
+			"answer_half": "Uno di qui, capo. Uno di qui, ma non ti posso dire chi... quello mi accoppa, cazzo. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più.",
 			"min_rapport_half": 35.0,
-			"answer_truth": "Il vecchio con la barba, capo. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. Eh eh. Ma è roba buona, capo. Troppo buona per uno che fa l'orto.",
-			"min_rapport_truth": 65.0,
+			"answer_truth": "Il vecchio con la barba, capo. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. E tu non mi hai mai sentito! Eh eh. Ma è roba buona, capo. Troppo buona per uno che fa l'orto, veramente!",
+			"min_rapport_truth": 70.0,
 			"teaches_half": [
 				"bill_compra_in_paese"
 			],
