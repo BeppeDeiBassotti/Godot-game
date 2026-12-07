@@ -5,6 +5,8 @@ extends SceneTree
 ## Le battute in più di un abitante stanno in tools/voci/altre/<abitante>.gd
 ## (`static func lines() -> Dictionary`, stesse chiavi): si aggiungono al suo frasario.
 ## Stanno in un file a parte perché il file principale lo toccano anche altri lavori.
+## Se un abitante ha i testi come dati (tools/voci/testi/<abitante>.json, li scrive l'editor
+## dei dialoghi, scheda "Dialoghi" di Godot) le frasi vengono da lì (DialogueSources).
 ## Uso:  godot --headless --path . --script res://tools/build_voices.gd
 ## Si possono ritoccare nell'editor; rilanciare questo script li riscrive.
 
@@ -27,7 +29,10 @@ func _init() -> void:
 			push_error("%s: l'id della voce è %s" % [file, v.npc_id])
 			failed = true
 		var extra := EXTRA % v.npc_id
-		if ResourceLoader.exists(extra):
+		if FileAccess.file_exists(DialogueSources.voice_path(v.npc_id)):
+			# testi come dati (editor dei dialoghi): valgono loro, non le frasi nei .gd
+			v.book = V.book(v.npc_id, DialogueSources.plain_lines(DialogueSources.load_lines(v.npc_id)))
+		elif ResourceLoader.exists(extra):
 			var more: Dictionary = (load(extra) as GDScript).call("lines")
 			v.book.lines.append_array(V.book(v.npc_id, more).lines)
 		var err := ResourceSaver.save(v, VoiceProfile.DIR % v.npc_id)

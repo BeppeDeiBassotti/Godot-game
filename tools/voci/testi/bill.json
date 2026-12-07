@@ -1,0 +1,4089 @@
+{
+	"abitante": "bill",
+	"frasi": {
+		"accusa_basta": [
+			{
+				"testo": "Basta, capo. Basta. Sono storto, non sono un ladro. Cioè, non sempre."
+			},
+			{
+				"testo": "Ho capito, capo. Ho capito. Bill colpevole. Bill sempre. Adesso giro, eh."
+			},
+			{
+				"testo": "Capo, se mi accusi ancora mi siedo qui e non mi muovo più. Neanche per l'euro."
+			}
+		],
+		"accusa_basta@nemico": [
+			{
+				"testo": "Vai a dirlo a quello in divisa, capo. Lui mi crede sempre colpevole. Siete in due, adesso."
+			}
+		],
+		"accusa_nega": [
+			{
+				"testo": "Non sono stato io, capo. Stavolta no. Giuro. Stavolta."
+			},
+			{
+				"testo": "Io? Capo, a quell'ora dormivo. Dormivo dormivo. Chiedi al lampione."
+			},
+			{
+				"testo": "No no. Io quella cosa non l'ho neanche vista. E io vedo tutto, quindi non c'era."
+			}
+		],
+		"accusa_offeso": [
+			{
+				"testo": "Io? Capo! Io! Sempre io! Qualunque cosa sparisca, è stato Bill!"
+			},
+			{
+				"testo": "Capo! Ma ti sembro uno capace di organizzare una cosa così? Io non organizzo neanche la colazione."
+			},
+			{
+				"testo": "Ecco. Il forestiero arriva e la prima cosa che impara è dare la colpa a Bill. Bravo, capo. Bravo."
+			}
+		],
+		"attivita_corriera": [
+			{
+				"testo": "Aspetto uno. Un amico. Cioè, un conoscente. Cioè, non l'hai visto, capo, e neanche me."
+			}
+		],
+		"attivita_elemosina": [
+			{
+				"testo": "Male, capo. Tre monete e un bottone. Il bottone non me lo cambiano."
+			}
+		],
+		"basta": [
+			{
+				"testo": "Basta, capo. Basta basta. Ho finito le parole."
+			},
+			{
+				"testo": "Capo, la mia testa è piena. Torna domani, che si svuota."
+			},
+			{
+				"testo": "Stop, capo. Stop stop. Mi gira il paese."
+			}
+		],
+		"calma_bene": [
+			{
+				"testo": "Sì. Sì capo. Calmo. Sono calmo. Guarda che calmo."
+			},
+			{
+				"testo": "Va bene, capo. Respiro. Uno... due... Il tre non me lo ricordo, ma va bene."
+			},
+			{
+				"testo": "Ok, ok. Seduto. Guarda, sono seduto. Parliamo come due signori. Eh eh."
+			}
+		],
+		"calma_male": [
+			{
+				"testo": "Calma lo dici a tua sorella, capo!"
+			},
+			{
+				"testo": "Calmo? Io? Capo, sono calmo da vent'anni e guarda dove sono finito!"
+			},
+			{
+				"testo": "Non dirmi calma, capo. Quando me lo dicono, poi arriva quello in divisa."
+			}
+		],
+		"calma_niente": [
+			{
+				"testo": "Ma io sono calmo, capo. Sono sempre così."
+			},
+			{
+				"testo": "Calmo, capo. Più calmo di così mi raccolgono col badile."
+			},
+			{
+				"testo": "Agitato io? Capo, questo è il mio passo normale. Tremo di serie."
+			}
+		],
+		"cambia_discorso": [
+			{
+				"testo": "Capo, ma tu lo sai quanti lampioni ci sono? Sei. Parliamo di quello."
+			},
+			{
+				"testo": "Capo, guarda quella nuvola. Sembra un cane. No, un prete. Parliamo della nuvola."
+			},
+			{
+				"testo": "Senti, senti. Lo sai che le panchine della piazza sono tre? Una ha la gamba corta. Ecco, quello."
+			}
+		],
+		"chiacchiera": [
+			{
+				"testo": "Capo, capo. Ce l'hai un euro? Due? Facciamo due, capo."
+			},
+			{
+				"testo": "La corriera passa due volte. Io la guardo passare due volte. È un lavoro anche quello, capo."
+			},
+			{
+				"testo": "Sai cosa c'è sotto la fermata? Niente. Ho guardato. Ho guardato tre volte."
+			},
+			{
+				"testo": "Il prete viene il mercoledì. Parla, parla. Io ascolto. Mi porta il pane, capo, per quello ascolto."
+			},
+			{
+				"testo": "Quello in divisa mi fa le multe. A me! Le multe! Le tengo tutte, capo. Ci accendo il fuoco."
+			},
+			{
+				"testo": "Ho contato i lampioni. Sono sei. Ieri erano sei. Domani ricontrollo."
+			},
+			{
+				"testo": "Dormo con un occhio aperto. Poi cambio occhio. Così riposano tutti e due, eh eh."
+			},
+			{
+				"testo": "Qui la gente mi guarda storto. Io guardo storto di natura, capo, non lo faccio apposta."
+			}
+		],
+		"chiacchiera@alta": [
+			{
+				"testo": "Oggi va, capo. Oggi va tutto. Senti come va? Va. Corro fino alla piazza e torno. Guarda. No, dopo."
+			}
+		],
+		"chiacchiera@amico": [
+			{
+				"testo": "Te lo dico perché sei tu, capo. Sotto il sacco a pelo ho una lattina. Non ti dico cosa c'è dentro. Ma c'è."
+			}
+		],
+		"chiacchiera@bassa": [
+			{
+				"testo": "Oggi tutto fa rumore, capo. Anche l'erba. La senti l'erba?"
+			}
+		],
+		"chiacchiera@notte": [
+			{
+				"testo": "Di notte nel bosco c'è uno lungo, capo. Lungo lungo. Io non ci vado. Io sto alla fermata, che c'è la luce. Cioè, non c'è. Ma me la immagino."
+			}
+		],
+		"chiede_erba": [
+			{
+				"testo": "Ehi capo. Quella roba lì che si fuma... ti piace? Ah ah. Chiedo per un amico."
+			}
+		],
+		"chiede_grappa": [
+			{
+				"testo": "Capo, tu la grappa la bevi? Ah ah. Che se la bevi, me ne offri un goccio."
+			}
+		],
+		"chiedi_basta": [
+			{
+				"testo": "Capo, quante domande. Neanche quello in divisa me ne fa tante. Lui almeno mi dà il caffè."
+			},
+			{
+				"testo": "Basta domande, capo. Ogni domanda un euro. Mi devi già un sacco di soldi, eh eh."
+			}
+		],
+		"chiedi_dove_boh": [
+			{
+				"testo": "{chi}? Boh, capo. Di qui non è passato. E di qui passano tutti."
+			},
+			{
+				"testo": "{chi}? Sparito, capo. Come le monete dalle tasche. Puf."
+			},
+			{
+				"testo": "{chi}? Capo, non lo so. Oggi ho guardato soprattutto per terra."
+			}
+		],
+		"chiedi_dove_casa": [
+			{
+				"testo": "{chi}? A casa, capo. Loro ce l'hanno, una casa."
+			},
+			{
+				"testo": "{chi}? Dentro, capo. Al caldo. Con la stufa. Beato."
+			},
+			{
+				"testo": "{chi}? È rientrato, capo. Ho visto la luce accesa. Io le luci le guardo tutte."
+			}
+		],
+		"chiedi_dove_posto": [
+			{
+				"testo": "{chi}? {luogo}, capo. Io vedo passare tutti."
+			},
+			{
+				"testo": "{chi}? È passato di qui e girava verso {luogo}, capo. Giuro."
+			},
+			{
+				"testo": "{chi}? Prova {luogo}, capo. Se non c'è, l'euro me lo dai lo stesso."
+			}
+		],
+		"chiedi_dove_qui": [
+			{
+				"testo": "{chi}? È lì, capo. Lì. Apri gli occhi."
+			},
+			{
+				"testo": "{chi}? Capo, ce l'hai davanti. Eh eh. E io sarei quello fatto."
+			},
+			{
+				"testo": "{chi}? Girati, capo. Girati piano. Ecco."
+			}
+		],
+		"chiedi_dove_rancore": [
+			{
+				"testo": "Non lo so e non lo voglio sapere, capo."
+			},
+			{
+				"testo": "Quello? Spero lontano, capo. Molto lontano. Oltre la corriera."
+			},
+			{
+				"testo": "Non lo so, capo. E se lo vedo cambio marciapiede. Cioè, cambio lato della strada, il marciapiede non c'è."
+			}
+		],
+		"chiedi_dove_tace": [
+			{
+				"testo": "Non lo so, capo. E se lo sapessi costerebbe un euro."
+			},
+			{
+				"testo": "Con quella roba in mano, capo? No. Io non so niente di nessuno. È la mia specialità."
+			},
+			{
+				"testo": "Capo, prima metti via quella cosa. Poi forse mi torna la memoria."
+			}
+		],
+		"chiedi_legame_amico": [
+			{
+				"testo": "{chi}? È a posto, capo. Mi saluta. Mi saluta sempre. Lo sai quanto vale?"
+			},
+			{
+				"testo": "{chi} è un amico, capo. Uno dei due. L'altro è il lampione."
+			}
+		],
+		"chiedi_legame_coppia": [
+			{
+				"testo": "Io e {chi}, capo. Eh eh. Sì. Non chiedermi come. Non lo so neanche io."
+			},
+			{
+				"testo": "{chi} sta con me, capo. Con me! Sotto la lamiera! Il paese ancora non ci crede."
+			}
+		],
+		"chiedi_legame_cotta": [
+			{
+				"testo": "{chi}... capo. Shh. Quando passa mi pettino. Con le dita, ma mi pettino."
+			},
+			{
+				"testo": "Capo, se vedi {chi} non dirle niente. Io la guardo da lontano. Da lontano costa meno."
+			}
+		],
+		"chiedi_legame_ex": [
+			{
+				"testo": "{chi}? Finita, capo. Finita finita. Mi ha lasciato il cartone e si è presa il sacco a pelo."
+			},
+			{
+				"testo": "Con {chi} basta, capo. Non ne parlo. Cioè, ne parlo al lampione, la notte."
+			}
+		],
+		"chiedi_legame_famiglia": [
+			{
+				"testo": "{chi}? È {ruolo}, capo. La famiglia è una parola grossa. Io uso le parole piccole."
+			},
+			{
+				"testo": "{chi}, sì. {ruolo}. Capo, il sangue non si cambia. Si diluisce, però."
+			}
+		],
+		"chiedi_legame_niente": [
+			{
+				"testo": "{chi}? Ci passa davanti, capo. Io dico capo. Lui dice niente. Fine."
+			},
+			{
+				"testo": "Con {chi}? Niente, capo. Neanche un euro. Neanche uno sguardo, quasi."
+			}
+		],
+		"chiedi_legame_rancore": [
+			{
+				"testo": "{chi}? No, capo. {motivo}. Uno così, alla fermata, non ci si siede."
+			},
+			{
+				"testo": "Con {chi} chiuso, capo. {motivo}. Io me le ricordo, certe cose. Le scrivo sul muro."
+			}
+		],
+		"chiedi_legame_rivale": [
+			{
+				"testo": "{chi}? Mi ruba il posto, capo. Il posto buono, quello col sole. Lo sa, lui."
+			},
+			{
+				"testo": "{chi} e io ci guardiamo storto, capo. Io storto di natura, lui apposta."
+			}
+		],
+		"chiedi_legame_tace": [
+			{
+				"testo": "Io e {chi}? Capo, roba nostra. Mia mia e sua sua."
+			},
+			{
+				"testo": "Di {chi} non ti dico, capo. Gratis no. E neanche a pagamento, mi sa."
+			}
+		],
+		"chiedi_nome": [
+			{
+				"testo": "E tu chi sei, capo? Un nome ce l'hai?"
+			},
+			{
+				"testo": "Capo, come ti chiamano? Che io poi ti chiamo capo, ma voglio saperlo."
+			},
+			{
+				"testo": "E tu? Capo. Nome. Ce l'hai o l'hai venduto?"
+			}
+		],
+		"chiedi_nome_dopo": [
+			{
+				"testo": "Ah, sì, capo. Il nome. Dimmelo, che me lo scrivo sulla mano."
+			},
+			{
+				"testo": "Eh eh, me l'ero scordato. Allora, capo, come ti chiami?"
+			}
+		],
+		"chiedi_nome_sentito": [
+			{
+				"testo": "Aspetta, capo. Tu sei quello che chiamano {sentito}? Alla fermata si sa tutto."
+			},
+			{
+				"testo": "Capo... sei tu {sentito}? Me l'hanno detto alla fontana. Alla fontana dicono tutto."
+			},
+			{
+				"testo": "Eh eh. {sentito}, giusto? Capo, sei famoso. Più di me, quasi."
+			}
+		],
+		"chiedi_posto_chi": [
+			{
+				"testo": "{luogo}? Adesso c'è {chi}, capo."
+			},
+			{
+				"testo": "{luogo}? C'è {chi}, capo. L'ho visto entrare. Io vedo entrare tutti."
+			},
+			{
+				"testo": "{luogo}, adesso? {chi}. Capo, se vai, digli che Bill saluta."
+			}
+		],
+		"chiedi_posto_chiuso": [
+			{
+				"testo": "{luogo}? Chiuso, capo. Apre alle {apre}. Io gli orari li so tutti, da fuori."
+			},
+			{
+				"testo": "{luogo}? A quest'ora no, capo. Alle {apre}. Io ci sto davanti e aspetto. Aspettare è gratis."
+			},
+			{
+				"testo": "Chiuso, capo. Chiuso chiuso. Riaprono alle {apre}. Ho provato la maniglia. Per sapere."
+			}
+		],
+		"chiedi_posto_cosa": [
+			{
+				"testo": "{luogo}? {cosa} Io ci passo, capo. Ci passo e basta."
+			},
+			{
+				"testo": "{luogo}? Capo... {cosa} Questo dicono. Io aggiungo: lì c'è un angolo riparato."
+			}
+		],
+		"chiedi_posto_cosa@su=bosco": [
+			{
+				"testo": "Il bosco? Di giorno castagne, capo. Di notte no. Di notte c'è quello alto. Io sto in fondo, sul limite. Sul limite e basta."
+			},
+			{
+				"testo": "{luogo}? Capo, ci sono i sassi buoni per sedersi, ai margini. E certe sere si trova da mangiare. Non chiedere."
+			}
+		],
+		"chiedi_posto_cosa@su=cascina": [
+			{
+				"testo": "La cascina? Bestie, capo. Mucche che ti guardano come mi guarda il sindaco."
+			},
+			{
+				"testo": "La cascina? Mucche e capre, capo. Le mucche mi guardano storto. Le capre peggio."
+			},
+			{
+				"testo": "{luogo}? Puzza di stalla, capo. Io non mi lamento. Io puzzo di fermata."
+			}
+		],
+		"chiedi_posto_cosa@su=chiesa": [
+			{
+				"testo": "La chiesa? Il prete, la campana, le candele. Capo, d'inverno dentro è più caldo che fuori. Ci vado per quello."
+			},
+			{
+				"testo": "{luogo}? La campana suona da sola, capo, certe notti. Non è il prete. Il prete dorme. Io no."
+			}
+		],
+		"chiedi_posto_cosa@su=fermata": [
+			{
+				"testo": "La fermata? Casa mia, capo. La corriera passa due volte. Io resto sempre."
+			},
+			{
+				"testo": "{luogo}? Capo, è l'ufficio. Da qui vedo chi arriva, chi parte e chi non torna più."
+			}
+		],
+		"chiedi_posto_cosa@su=miniera": [
+			{
+				"testo": "La miniera? Chiusa, capo. Chiusa chiusa. Su in cima, col cancello. Io lassù non ci salgo. Troppa salita."
+			},
+			{
+				"testo": "{luogo}? Capo, chiusa da una vita. Certe notti c'è una luce sul sentiero. Ma io quella notte ero fatto. Tutte le notti, quasi."
+			}
+		],
+		"chiedi_posto_cosa@su=municipio": [
+			{
+				"testo": "Il municipio? C'è il sindaco, capo. Io davanti non mi siedo. Lui vede la mia ombra e chiude la finestra."
+			},
+			{
+				"testo": "{luogo}? Uffici e la scuola, capo. Timbri, carte. Io ho una carta sola e la tengo nella scarpa."
+			}
+		],
+		"chiedi_posto_cosa@su=negozio": [
+			{
+				"testo": "Il negozio? C'è la Pina, capo. Ti conta i soldi prima che li tiri fuori. Ti conta anche le dita."
+			},
+			{
+				"testo": "{luogo}? Pane, latte, e la Pina che ti guarda. Capo, il pane di ieri lo mette fuori la sera. Io lo so."
+			}
+		],
+		"chiedi_posto_cosa@su=osteria": [
+			{
+				"testo": "L'osteria? Vino, carte e Gigi con le barzellette, capo. Io sto fuori, vicino alla finestra. Si sente l'odore gratis."
+			},
+			{
+				"testo": "{luogo}? Capo, il giovedì si gioca. La sera c'è il paese intero. Io guardo dal vetro. Il vetro non mi caccia."
+			}
+		],
+		"chiedi_posto_cosa@su=pascolo": [
+			{
+				"testo": "Il pascolo? Erba, capo. Erba e campanacci. Si dorme bene, d'estate. D'inverno no."
+			},
+			{
+				"testo": "{luogo}? Capo, lassù ci sono le bestie del vecchio della baita. E il vento. Il vento è di tutti."
+			}
+		],
+		"chiedi_posto_cosa@su=piazzetta": [
+			{
+				"testo": "La piazza? La fontana, capo. L'acqua è buona e gratis. Le panchine pure, se nessuno ti caccia."
+			},
+			{
+				"testo": "{luogo}? Capo, ci passano tutti. Io conto chi passa. Oggi undici. Tu dodici."
+			}
+		],
+		"chiedi_posto_lavoro": [
+			{
+				"testo": "{luogo}? Capo, è il mio ufficio. Faccio {mestiere}. Orario continuato."
+			},
+			{
+				"testo": "{luogo}, sì. Lì faccio {mestiere}, capo. Non ridere, è un lavoro. Nessuno lo vuole fare."
+			}
+		],
+		"chiedi_posto_mio": [
+			{
+				"testo": "È casa mia, capo. Una lamiera, quattro pali e un cartone. Niente affitto. Niente tetto, quasi."
+			},
+			{
+				"testo": "Casa mia, capo. Il tetto è di lamiera, il pavimento è di cartone e la vista è sulla corriera."
+			},
+			{
+				"testo": "È mia, capo. Non c'è il campanello. Se vuoi bussare, bussa sul palo."
+			}
+		],
+		"chiedi_posto_niente": [
+			{
+				"testo": "{luogo}? Boh, capo. Un posto."
+			},
+			{
+				"testo": "{luogo}? Ci si passa, capo. Io ci passo e conto i sassi."
+			},
+			{
+				"testo": "{luogo}? Normale, capo. Né caldo né riparato. Voto sei."
+			}
+		],
+		"chiedi_posto_nonpiace": [
+			{
+				"testo": "{luogo}? Lì mi guardano male, capo. Più del solito."
+			},
+			{
+				"testo": "{luogo}? No, capo. Lì mi guardano come se avessi rubato qualcosa. Anche quando non ho rubato niente."
+			},
+			{
+				"testo": "{luogo}? Capo, lì c'è corrente. Io la corrente la sento nelle ossa."
+			}
+		],
+		"chiedi_posto_paura": [
+			{
+				"testo": "{luogo}? No, capo. Lì no. Lì neanche da fatto."
+			},
+			{
+				"testo": "{luogo}? Capo, no. Dopo quella volta no. Le gambe non ci vanno. Io le seguo."
+			},
+			{
+				"testo": "{luogo}? Brr. Capo, lì l'aria è strana. Strana strana. Anche da lucido."
+			}
+		],
+		"chiedi_posto_piace": [
+			{
+				"testo": "{luogo}? Bello, capo. Ci si sta. Nessuno ti caccia subito."
+			},
+			{
+				"testo": "{luogo}? Ci sto bene, capo. Lì c'è un angolo che è mio. Nessuno lo sa."
+			},
+			{
+				"testo": "{luogo}? Eh eh. Capo, lì si sta. Lì il sole arriva per primo."
+			}
+		],
+		"chiedi_posto_vado": [
+			{
+				"testo": "{luogo}? Ci vado alle {ora}, capo: {impegno}."
+			},
+			{
+				"testo": "{luogo}? Alle {ora}, capo. {impegno}. Non ridere, ho un'agenda anch'io. In testa."
+			},
+			{
+				"testo": "Ci passo alle {ora}, capo: {impegno}. Puntuale. Più o meno."
+			}
+		],
+		"chiedi_rifiuto": [
+			{
+				"testo": "Degli altri non parlo, capo. Poi gli altri parlano di me con quello in divisa."
+			},
+			{
+				"testo": "No, capo. Io sto zitto. Chi sta zitto alla fermata ci resta. Chi parla, lo spostano."
+			}
+		],
+		"chiedi_segreto_scappa": [
+			{
+				"testo": "Capo, io non ti ho detto niente. Ero fatto. Però... {voce}. Ecco. Non ero fatto."
+			},
+			{
+				"testo": "Shh, capo. Non da me, eh. Ma {voce}. Io lo so perché la gente parla davanti a me come se fossi un sasso."
+			}
+		],
+		"chiedi_vero_altro": [
+			{
+				"testo": "No, capo. Non {chi}. È stato {altro}. Io c'ero. Ero dietro il cassonetto."
+			},
+			{
+				"testo": "{chi}? No no. {altro}, capo. L'ho visto io. Ero lucido. Quella volta sì."
+			}
+		],
+		"chiedi_vero_ammette": [
+			{
+				"testo": "...Eh. Sì, capo. È vero. Che ci vuoi fare."
+			},
+			{
+				"testo": "Va bene, capo. Hai vinto. È vero. Me lo offri un caffè, adesso?"
+			}
+		],
+		"chiedi_vero_boh": [
+			{
+				"testo": "Mai sentita, capo. E io alla fermata sento tutto. Chi te l'ha detta?"
+			},
+			{
+				"testo": "Boh, capo. Questa è nuova. Nuova nuova. Me la scrivo."
+			}
+		],
+		"chiedi_vero_bugia": [
+			{
+				"testo": "Bugia, capo. Grossa. Chi la racconta, ha la lingua più lunga del Lungo."
+			},
+			{
+				"testo": "Falso, capo. Falso falso. Io di bugie me ne intendo, questa è fatta male."
+			}
+		],
+		"chiedi_vero_da_te": [
+			{
+				"testo": "Capo, me l'hai detta tu. Io te la ridico, ma è roba tua. Eh eh."
+			},
+			{
+				"testo": "Questa? L'ho sentita da te, capo. Non vale. Un euro e te ne racconto una nuova."
+			}
+		],
+		"chiedi_vero_difende": [
+			{
+				"testo": "{chi}? No, capo. {chi} a me ha dato il pane. Uno così non fa queste cose."
+			},
+			{
+				"testo": "Di {chi}? Capo, non ci credo e non la ripetere. Nemmeno alla fermata."
+			}
+		],
+		"chiedi_vero_nega": [
+			{
+				"testo": "Io? Capo, io non riesco neanche ad allacciarmi le scarpe. Figurati quella cosa."
+			},
+			{
+				"testo": "Io? Eh eh. Capo, di me dicono di tutto. Questa la metto con le altre."
+			}
+		],
+		"chiedi_vero_pulce": [
+			{
+				"testo": "Mai sentito... capo. Però adesso ci penso. Eh. Ci penso stanotte."
+			},
+			{
+				"testo": "No. Cioè. Capo, adesso che me lo dici, una cosa strana l'ho vista. Forse."
+			}
+		],
+		"chiedi_vero_sentito": [
+			{
+				"testo": "Sì, capo. Me l'ha detto {fonte}. E {fonte} di solito non sbaglia. Di solito."
+			},
+			{
+				"testo": "Questa la so, capo. {fonte}, l'altro giorno, alla fontana. Sarà vero."
+			}
+		],
+		"chiedi_vero_tace": [
+			{
+				"testo": "Io? Capo, io non so niente. Io sono un muro. Un muro storto."
+			},
+			{
+				"testo": "Niente, capo. Non so. Non ho visto. Non c'ero. Ero da un'altra parte."
+			}
+		],
+		"chiedi_vero_visto": [
+			{
+				"testo": "È vero, capo. L'ho visto io. Con questi occhi. Rossi, ma miei."
+			},
+			{
+				"testo": "Sì, capo. Ero lì. Io sono sempre lì. Nessuno mi vede, ma io vedo."
+			}
+		],
+		"chiedi_vero_visto_altrove": [
+			{
+				"testo": "Vero, capo. Ma non dove dicono. È stato {luogo}. Io c'ero."
+			},
+			{
+				"testo": "Sì, l'ho visto. Però {luogo}, capo. La gente sbaglia i posti. Io no, i posti li conosco per dormirci."
+			}
+		],
+		"come_va": [
+			{
+				"testo": "Va, capo. Va e viene. Adesso va."
+			},
+			{
+				"testo": "Come va? Eh eh. Bella domanda. Passo."
+			},
+			{
+				"testo": "Come va? Capo, va come la corriera. Ogni tanto passa."
+			},
+			{
+				"testo": "Bene, capo. Cioè. Benino. Diciamo che respiro."
+			}
+		],
+		"come_va@alta": [
+			{
+				"testo": "Alla grande, capo! Alla grandissima! Sento i denti che suonano!"
+			}
+		],
+		"come_va@bassa": [
+			{
+				"testo": "Male, capo. Mi fa male tutto. Anche i capelli."
+			}
+		],
+		"come_va@casa": [
+			{
+				"testo": "Qui sotto va, capo. Asciutto, quasi. Il vento oggi gira dall'altra parte."
+			}
+		],
+		"come_va@nemico": [
+			{
+				"testo": "Che te ne frega, capo? Ti interessa solo se muoio davanti al tuo portone."
+			}
+		],
+		"come_va@notte": [
+			{
+				"testo": "Di notte va meglio, capo. Non mi vede nessuno. Va bene quasi tutto, di notte."
+			}
+		],
+		"commento_bravata": [
+			{
+				"testo": "Eh eh. Una ragazzata, capo. Io ne ho fatte di peggio a colazione."
+			},
+			{
+				"testo": "Capo, questa è roba da poco. Io una volta ho dormito nel presepe."
+			}
+		],
+		"commento_buona_azione": [
+			{
+				"testo": "Capo, questa è bella. Bella bella. Non succede mai. Me la ricordo."
+			},
+			{
+				"testo": "Bravo, chi l'ha fatta. Qui la gente buona si conta sulle dita. E io le dita le ho tutte."
+			}
+		],
+		"commento_furto": [
+			{
+				"testo": "Rubare. Eh. Capo, adesso vengono a chiedere a me. Vengono sempre da me."
+			},
+			{
+				"testo": "Una cosa sparita? Capo, preparati. Fra un'ora quello in divisa è alla mia tettoia."
+			}
+		],
+		"commento_grave": [
+			{
+				"testo": "Capo... no. Questa no. Questa è troppo. Anche per uno come me."
+			},
+			{
+				"testo": "Brutta, capo. Brutta brutta. Stanotte non dormo. Cioè, dormo meno."
+			}
+		],
+		"commento_stramberia": [
+			{
+				"testo": "Eh eh. Strano, capo. E lo dico io, che parlo col lampione."
+			},
+			{
+				"testo": "Capo, in questo paese uno strano in più non si nota. Io lo noto. Ma io sono il campione."
+			}
+		],
+		"commento_violenza": [
+			{
+				"testo": "Le mani addosso? Capo, no. Le botte le conosco. Non piacciono a nessuno."
+			},
+			{
+				"testo": "Brutto, capo. Uno pesta e un altro si rialza storto. Lo so io come ci si rialza."
+			}
+		],
+		"commercio_baratto": [
+			{
+				"testo": "{baratto} per {oggetto}? Capo, metti anche {resto} e ci stringiamo la mano. Lavata, prima."
+			},
+			{
+				"testo": "Eh eh. {baratto}, dici. Per {oggetto} manca {resto}, capo. Non io: il mercato."
+			}
+		],
+		"commercio_basta": [
+			{
+				"testo": "Lascia stare, capo. Mi fai girare la testa coi numeri. Più del solito."
+			},
+			{
+				"testo": "Basta affari, capo. Io sono un artista, non un negoziante."
+			}
+		],
+		"commercio_controfferta": [
+			{
+				"testo": "Facciamo {prezzo}, capo. È il prezzo da amico. Da amico povero."
+			},
+			{
+				"testo": "{prezzo}, capo. Né uno di più né uno di meno. Cioè, uno di più va bene."
+			}
+		],
+		"commercio_cosa": [
+			{
+				"testo": "Cosa vuoi, capo? Dimmelo chiaro. Io capisco solo le cose chiare. E gli euro."
+			},
+			{
+				"testo": "Di che parli, capo? Io ho poco. Ma quel poco lo vendo volentieri."
+			}
+		],
+		"commercio_fatto": [
+			{
+				"testo": "Affare fatto, capo! Stringi qua. No, l'altra mano. Questa è sporca."
+			},
+			{
+				"testo": "Fatto! Eh eh. Capo, è il primo affare della settimana. Festeggio. Con niente, ma festeggio."
+			}
+		],
+		"commercio_fatto_resto": [
+			{
+				"testo": "Fatto, capo. Ecco il resto: {resto}. Contalo. Io conto male apposta, ma stavolta no."
+			},
+			{
+				"testo": "Affare fatto. Tieni, {resto} di resto, capo. Vedi? Onesto. Mi viene da piangere."
+			}
+		],
+		"commercio_lascia": [
+			{
+				"testo": "Va bene, capo. Come vuoi. Io resto qui con la mia merce."
+			},
+			{
+				"testo": "Niente? Eh. Capo, ripassa. I prezzi della fermata cambiano col tempo."
+			}
+		],
+		"commercio_mio": [
+			{
+				"testo": "Capo! {oggetto} è ((mio|mia))! Me ((lo|la)) vuoi vendere a me? Questa è nuova anche per me."
+			},
+			{
+				"testo": "Eh eh. {oggetto}? L'avevo io, capo. Me ((lo|la)) rivendi? Furbo. Più furbo di me."
+			}
+		],
+		"commercio_mostra": [
+			{
+				"testo": "Fammi vedere, capo. Cosa c'è nel sacco? Io compro tutto quello che luccica."
+			},
+			{
+				"testo": "Tira fuori, capo. Vediamo. Io sono un intenditore di cose trovate."
+			}
+		],
+		"commercio_niente": [
+			{
+				"testo": "Niente, capo. Oggi la bottega è vuota. Ho solo un bottone e non lo vendo."
+			},
+			{
+				"testo": "Capo, ho finito tutto. La merce arriva con la corriera. Quando arriva."
+			}
+		],
+		"commercio_no_soldi": [
+			{
+				"testo": "Capo, ti mancano i soldi. E me ne intendo, di soldi che mancano."
+			},
+			{
+				"testo": "Non basta, capo. Neanche a me basta mai. Siamo in due."
+			}
+		],
+		"commercio_non_compra": [
+			{
+				"testo": "E che me ne faccio, capo? Lo metto sotto la lamiera? Non c'è posto."
+			},
+			{
+				"testo": "No, capo. Questa roba non la mangio e non la vendo. Allora non la compro."
+			}
+		],
+		"commercio_non_vende": [
+			{
+				"testo": "Questa no, capo. Questa è mia mia. Non la vendo neanche per dieci euro. Forse per undici. No, neanche."
+			},
+			{
+				"testo": "No, capo. Certe cose non si vendono. Poche, ma ci sono."
+			}
+		],
+		"commercio_offesa": [
+			{
+				"testo": "{offerta}? Capo! Neanche alla fermata si tratta così! {prezzo}, e ti faccio un favore."
+			},
+			{
+				"testo": "{offerta}? Eh eh. Capo, mi prendi per uno che ha fame. Ho fame, ma {prezzo}."
+			}
+		],
+		"commercio_offre": [
+			{
+				"testo": "Per {oggetto} ti do {prezzo}, capo. Li ho contati tre volte. Sono tutti lì."
+			},
+			{
+				"testo": "{oggetto}? Capo, {prezzo}. È tutto quello che ho nelle tasche. Le tasche di oggi."
+			}
+		],
+		"commercio_posto": [
+			{
+				"testo": "Capo, dove la metti? Sei pieno. Pieno come la fermata il lunedì. Cioè, vuoto. Va be', sei pieno."
+			},
+			{
+				"testo": "Non ti sta più niente addosso, capo. Fai spazio, poi torna."
+			}
+		],
+		"commercio_prezzo": [
+			{
+				"testo": "{oggetto}? Per te, capo, {prezzo}. Prezzo speciale, solo oggi. Anche domani."
+			},
+			{
+				"testo": "{prezzo}, capo. Per {oggetto}. Trattabile. Non troppo."
+			}
+		],
+		"commercio_rifiuta": [
+			{
+				"testo": "Con te no, capo. Tu mi porti sfortuna. Già ne ho."
+			},
+			{
+				"testo": "Niente affari, capo. Ti ho visto, prima. Non mi fido."
+			}
+		],
+		"commercio_rubato": [
+			{
+				"testo": "Capo, questa è roba di {padrone}. No. Se me la trovano, danno la colpa a me. Riportala."
+			},
+			{
+				"testo": "Eh, no, capo. È di {padrone}. La riconosco. Io non compro guai, li ho già gratis."
+			}
+		],
+		"commercio_senza_soldi": [
+			{
+				"testo": "Mi piacerebbe, capo. Ma ho due monete e sono per una cosa importante. Non chiedere."
+			},
+			{
+				"testo": "Soldi? Capo, io i soldi li chiedo, non li ho. È diverso."
+			}
+		],
+		"commercio_vetrina": [
+			{
+				"testo": "Guarda, capo. Quello che vedi. Il resto non si vede, eh eh. E non si chiede."
+			},
+			{
+				"testo": "Ecco la mia bottega, capo. Roba trovata, roba scelta. Tocca pure. Con gli occhi."
+			}
+		],
+		"confidenza": [
+			{
+				"testo": "Capo, vieni qua. Più vicino. Ecco: io un nome vero ce l'ho. Ma non te lo dico. Bill va bene. Bill è corto."
+			}
+		],
+		"congedo": [
+			{
+				"testo": "Ciao capo. Se trovi un euro per terra è mio."
+			},
+			{
+				"testo": "Vai, vai. Io resto. Io resto sempre."
+			},
+			{
+				"testo": "Ciao capo. Ciao ciao. Io sono qui. Sono sempre qui."
+			},
+			{
+				"testo": "Vai, capo. E se passi dal negozio, una cosa per me. Una qualunque."
+			}
+		],
+		"congedo@amico": [
+			{
+				"testo": "Ciao capo. Torna, eh. Torna che ti tengo il posto."
+			}
+		],
+		"congedo@bassa": [
+			{
+				"testo": "Ciao, capo. Oggi non ho neanche la forza di chiederti l'euro."
+			}
+		],
+		"congedo@casa": [
+			{
+				"testo": "Ciao capo. Chiudi la porta. Eh eh. Scherzo, non c'è."
+			}
+		],
+		"congedo@nemico": [
+			{
+				"testo": "Vai, vai. E non tornare, capo."
+			}
+		],
+		"congedo@notte": [
+			{
+				"testo": "Ciao capo. Torna a casa prima del bosco, eh. Di notte lassù c'è gente lunga."
+			}
+		],
+		"cortile_basta": [
+			{
+				"testo": "Capo! Via! Ho detto via!"
+			},
+			{
+				"testo": "Capo, basta! Fuori dalla lamiera! Chiamo... chiamo... chiamo qualcuno!"
+			},
+			{
+				"testo": "Ancora lì? Capo! Ti tiro il cartone!"
+			}
+		],
+		"cortile_chiede": [
+			{
+				"testo": "Capo, giri qui intorno da un po'. Cerchi me o il mio sacchetto?"
+			},
+			{
+				"testo": "Capo? Cerchi qualcosa sotto la mia tettoia? Non c'è niente. Proprio niente. Vai."
+			},
+			{
+				"testo": "Oh! Capo! Che fai lì attorno? Quella è la mia dispensa."
+			}
+		],
+		"cortile_saluto": [
+			{
+				"testo": "Oh, capo! Passi dalla mia tettoia? Benvenuto."
+			},
+			{
+				"testo": "Ehi, capo! Passi da casa mia? Siediti, il sasso è comodo."
+			},
+			{
+				"testo": "Capo! Visite! Non me l'aspettavo. Non ho niente da offrirti. Ma ti offro il niente."
+			}
+		],
+		"cortile_via": [
+			{
+				"testo": "Capo, aria. Questa è casa mia, anche se non sembra."
+			},
+			{
+				"testo": "Su, capo. Fuori dalla tettoia. Anche i poveri hanno un dentro e un fuori."
+			},
+			{
+				"testo": "Spostati, capo. Lì sotto c'è la mia roba. Roba mia, eh."
+			}
+		],
+		"cosa_fai": [
+			{
+				"testo": "{sto}, capo. Giuro."
+			},
+			{
+				"testo": "{azione}. È legale, eh. Quasi."
+			},
+			{
+				"testo": "{sto}, capo. Non sembra, ma è faticoso."
+			},
+			{
+				"testo": "Io? {azione}. Lo faccio piano, così dura di più."
+			}
+		],
+		"cosa_fai_privato": [
+			{
+				"testo": "Una cosa mia, capo. Mia mia. Girati."
+			},
+			{
+				"testo": "Niente. Niente di niente. Non guardare."
+			}
+		],
+		"debito_mai": [
+			{
+				"testo": "Domani, capo. Domani sicuro. Eh eh."
+			},
+			{
+				"testo": "Capo, sono buono per pagare, lo sai. Aspetto quello della corriera."
+			},
+			{
+				"testo": "Li ho, capo, li ho. Solo non qui. Eh eh."
+			}
+		],
+		"debito_scusa": [
+			{
+				"testo": "Domani, capo. Domani sicuro. Eh eh."
+			}
+		],
+		"debito_sollecito": [
+			{
+				"testo": "Capo, {chi}. Quei {soldi}. Anche io ho le mie spese, eh eh."
+			}
+		],
+		"denuncia": [
+			{
+				"testo": "{chi}! Capo! Stai attento a quello lì: è {etichetta}. {fatto}. Lo dico io che di gente strana me ne intendo."
+			},
+			{
+				"testo": "{chi}, senti, senti. Il forestiero è {etichetta}. {fatto}. Io l'ho visto, eh. Io vedo tutto."
+			}
+		],
+		"denuncia_crede": [
+			{
+				"testo": "Davvero? Lo sapevo, capo. Aveva lo sguardo. Lo sguardo che ho io."
+			},
+			{
+				"testo": "Ma pensa. E mi ha anche dato l'euro, una volta. Allora era per comprarmi."
+			}
+		],
+		"denuncia_dubbio": [
+			{
+				"testo": "Boh, capo. A me non sembra. Ma io sbaglio spesso. Ci guardo."
+			},
+			{
+				"testo": "Mah. Sarà. Tengo gli occhi aperti. Tutti e due, stavolta."
+			}
+		],
+		"denuncia_non_crede": [
+			{
+				"testo": "Ma no, {chi}. Quello? Capo, quello mi ha dato da mangiare. Non è il tipo."
+			},
+			{
+				"testo": "{chi}, capo, sbagli persona. Io lo so com'è quando dicono cose su uno. Lo so bene."
+			}
+		],
+		"dorme": [
+			{
+				"testo": "Zzz... no, capo, l'euro te lo ridò... zzz..."
+			}
+		],
+		"evento_castagnata": [
+			{
+				"testo": "Capo, stasera castagne all'osteria! Castagne e vino nuovo! Ci vado. Le bucce le mangio io."
+			},
+			{
+				"testo": "Stasera la castagnata, capo! Tutto il paese! Dove c'è tanta gente cadono le castagne per terra. E le monete."
+			}
+		],
+		"evento_giro": [
+			{
+				"testo": "Stasera offro io! Cioè... qualcuno ha un euro da prestarmi?"
+			},
+			{
+				"testo": "Capo, stasera offro io! Offro la compagnia! Il vino lo paga qualcun altro, eh eh."
+			},
+			{
+				"testo": "Un giro per tutti, capo! Cioè, per tutti quelli che pagano da soli. Io offro il brindisi."
+			}
+		],
+		"evento_lite": [
+			{
+				"testo": "{chi}! Capo! Adesso te lo dico davanti a tutti!"
+			},
+			{
+				"testo": "{chi}! Capo! Te lo dico qui, davanti alla fontana! Che sentano tutti!"
+			},
+			{
+				"testo": "{chi}! Basta! Capo, stavolta non sto zitto! Neanche per un euro!"
+			}
+		],
+		"evento_pace": [
+			{
+				"testo": "Dai, capo. {chi} non è cattivo. È storto come me. Lasciala andare."
+			},
+			{
+				"testo": "Su, capo. {chi} ha la testa dura ma il cuore no. Pace, dai. Pace pace."
+			}
+		],
+		"favore_fallito": [
+			{
+				"testo": "Capo... quella cosa. Non ce l'ho fatta. Mi sono perso per strada. Mi perdo spesso."
+			},
+			{
+				"testo": "Scusa, capo. Ci ho provato. Poi è passata la corriera e mi sono distratto."
+			}
+		],
+		"favore_no": [
+			{
+				"testo": "Un favore? A te? Capo, ci conosciamo da poco. Prima mi dai l'euro, poi vediamo."
+			},
+			{
+				"testo": "No, capo. Non ti conosco abbastanza. Io i favori li faccio agli amici. Ne ho due."
+			}
+		],
+		"favore_perso": [
+			{
+				"testo": "Capo, ce l'avevo. Davvero. Poi è sparito. Qui spariscono le cose. Anche le mie."
+			},
+			{
+				"testo": "L'avevo messo da parte, capo. Sotto il cartone. Il cartone c'è. Il resto no."
+			}
+		],
+		"favore_pieno": [
+			{
+				"testo": "Capo, è pronto. Ma sei pieno come un uovo. Fai spazio e torna."
+			},
+			{
+				"testo": "Ecco, capo. Cioè, non ecco. Non ci sta. Liberati le tasche e ripassa."
+			}
+		],
+		"favore_pronto": [
+			{
+				"testo": "Tieni, capo. Come promesso. Bill mantiene. Quasi sempre."
+			},
+			{
+				"testo": "Ecco qua, capo. Fatto. Non chiedere come. Eh eh."
+			}
+		],
+		"favore_rancore": [
+			{
+				"testo": "Un favore? Capo, mi ricordo che {motivo}. E adesso vieni a chiedere?"
+			},
+			{
+				"testo": "Eh eh. No, capo. {motivo}. I favori si fanno a chi non fa così."
+			}
+		],
+		"favore_si": [
+			{
+				"testo": "Va bene, capo. Lo faccio. Dammi qualche giorno. I miei giorni sono lunghi."
+			},
+			{
+				"testo": "Sì, capo. Ci penso io. Tu dimentica. Io me lo ricordo. Forse."
+			}
+		],
+		"favore_troppo": [
+			{
+				"testo": "Capo, adesso ho troppe cose. Due. Per me sono troppe. Più avanti."
+			},
+			{
+				"testo": "Non adesso, capo. Ho la testa piena. Torna quando si svuota."
+			}
+		],
+		"fine_bisogno": [
+			{
+				"testo": "Capo, scusa: {bisogno}. Urgente."
+			},
+			{
+				"testo": "Capo, aspetta. {bisogno}. Torno. Forse."
+			},
+			{
+				"testo": "Devo andare, capo: {bisogno}. Il corpo comanda. Io obbedisco."
+			}
+		],
+		"fine_impegno": [
+			{
+				"testo": "Devo andare, capo: {impegno}. Non ridere."
+			},
+			{
+				"testo": "Capo, scappo: {impegno}. Sì, anch'io ho le cose da fare. Eh eh."
+			},
+			{
+				"testo": "Vado, capo. {impegno}. Se non vado io non va nessuno."
+			}
+		],
+		"fine_stanco": [
+			{
+				"testo": "Capo, mi si spengono le parole. Basta per oggi."
+			},
+			{
+				"testo": "Capo, basta. La lingua mi si è seccata. Ci vuole un euro per bagnarla."
+			},
+			{
+				"testo": "Ho parlato più oggi che in un mese, capo. Vado a sdraiarmi."
+			}
+		],
+		"flirt_arrossisce": [
+			{
+				"testo": "Capo... no. Cioè. Ma cosa dici. Così, davanti alla fontana. Eh eh."
+			},
+			{
+				"testo": "Io? Capo, ma... non si dicono, certe cose. A me poi. Mi gratto. Vedi che mi gratto?"
+			}
+		],
+		"flirt_basta": [
+			{
+				"testo": "Basta, capo. Vado a contare i lampioni."
+			},
+			{
+				"testo": "Capo, adesso basta. Mi viene caldo. E io il caldo non lo so gestire."
+			},
+			{
+				"testo": "Ok, capo. Stop. Ne riparliamo quando ti passa. A me passa sempre."
+			}
+		],
+		"flirt_gelo": [
+			{
+				"testo": "No, capo. No. Io sono sposato con la strada."
+			},
+			{
+				"testo": "No, capo. Io ho già troppi problemi. Tu saresti il più grosso."
+			},
+			{
+				"testo": "Lascia perdere, capo. Con me queste cose non attaccano. Ho la pelle di cartone."
+			}
+		],
+		"flirt_gradito": [
+			{
+				"testo": "Capo... eh eh. A me? Guarda che arrossisco. Sotto lo sporco, ma arrossisco."
+			},
+			{
+				"testo": "Capo... era da tanto. Da tantissimo. Dillo ancora. Piano."
+			},
+			{
+				"testo": "Eh eh. Capo, mi fai sentire un signore. Un signore senza casa, ma un signore."
+			}
+		],
+		"flirt_imbarazzo": [
+			{
+				"testo": "Capo, non so cosa si dice. Di solito mi dicono di spostarmi."
+			},
+			{
+				"testo": "Eh... grazie, capo. Credo. Parliamo della corriera, va'."
+			},
+			{
+				"testo": "Capo, io... ehm. Non so dove mettere le mani. Le metto in tasca. Vuote."
+			}
+		],
+		"flirt_impegnato": [
+			{
+				"testo": "Capo, io sto con {chi}. Sì, io. Con qualcuno. Quindi niente. Dillo a un altro."
+			},
+			{
+				"testo": "Eh eh. No, capo. C'è {chi}. Se lo sa, mi toglie anche il cartone."
+			}
+		],
+		"flirt_ricambia": [
+			{
+				"testo": "Lo sai, capo? Ci pensavo anch'io. Davvero. Una sera passa dalla fermata. Ti tengo il posto."
+			},
+			{
+				"testo": "Capo... anch'io. Eh eh. Vieni una di queste sere. Ti faccio vedere le stelle. Da sotto la lamiera ne vedi due."
+			}
+		],
+		"flirt_ride": [
+			{
+				"testo": "Eh eh eh! Capo! Ma mi hai visto?"
+			},
+			{
+				"testo": "Ahah! Capo! Ma ti sei visto? Ma mi sono visto? Ahah!"
+			},
+			{
+				"testo": "Eh eh eh! Capo, me lo dici a me? Mi fai ridere. Non ridevo da martedì."
+			}
+		],
+		"flirt_troppo": [
+			{
+				"testo": "Capo, basta, dai. Mi viene il tic."
+			},
+			{
+				"testo": "Capo, piano. Una volta va bene. Due mi spavento. Tre scappo."
+			},
+			{
+				"testo": "Basta, capo. Esageri. Neanche io esagero così. Cioè, sì. Ma con altre cose."
+			}
+		],
+		"fretta_ancora": [
+			{
+				"testo": "Ancora, capo? Ho da fare. Da fare, sì."
+			}
+		],
+		"fretta_basta": [
+			{
+				"testo": "Capo, basta, devo andare! Andare!"
+			}
+		],
+		"furto_altrui_avvertimento": [
+			{
+				"testo": "Capo, ti ho visto. Riporta la roba a {padrone}. Qui se sparisce qualcosa vengono da me."
+			},
+			{
+				"testo": "Capo, metti giù. È roba di {padrone}. Se no lo dicono a me, e io ho già il mio."
+			},
+			{
+				"testo": "Ehi, capo! Ho visto! Riporta tutto a {padrone}, prima che arrivi quello in divisa."
+			}
+		],
+		"furto_altrui_ostile": [
+			{
+				"testo": "Al ladro! Al ladro! Ha rubato a {padrone}! E non sono stato io, eh! Lui!"
+			},
+			{
+				"testo": "Capo, ti ho visto! Hai rubato a {padrone}! Gente! Gente! Stavolta non è Bill!"
+			}
+		],
+		"furto_altrui_sospetto": [
+			{
+				"testo": "Capo... quella non è tua. Io certe mani le riconosco. Sono le mie, da giovane."
+			},
+			{
+				"testo": "Eh eh. Capo, ho visto cosa hai messo in tasca. Io le tasche degli altri le guardo per mestiere."
+			}
+		],
+		"furto_avvertimento": [
+			{
+				"testo": "Capo. Le mani. Le vedo, le mani. Questo mestiere lo conosco meglio di te."
+			}
+		],
+		"furto_fuga": [
+			{
+				"testo": "Tieni, tieni tutto, capo! Io non ho visto niente!"
+			}
+		],
+		"furto_ostile": [
+			{
+				"testo": "Ladro! A me! A me che non ho niente! Ci vuole coraggio, capo!"
+			}
+		],
+		"furto_sospetto": [
+			{
+				"testo": "Capo, cosa cerchi nelle mie tasche? C'è solo roba mia. E un bottone."
+			}
+		],
+		"gia_detto": [
+			{
+				"testo": "Te l'ho già detto, capo. Mi sa. O l'ho detto al lampione."
+			},
+			{
+				"testo": "Capo, questa la sai. La sai la sai. Io mi ricordo le cose che dico. Più o meno."
+			},
+			{
+				"testo": "Ancora, capo? L'ho già detta. È come la corriera: passa una volta, poi basta."
+			}
+		],
+		"grave_aggressivo": [
+			{
+				"testo": "Tu! Capo, stai lontano! Ho un coccio di bottiglia e non ho paura di niente!"
+			},
+			{
+				"testo": "Via di qui! Assassino! Capo, alla fermata non ti voglio! Neanche vicino!"
+			}
+		],
+		"grave_fuga": [
+			{
+				"testo": "Aiuto! È lui! Scappo! Scappo, capo! Guarda come scappo!"
+			},
+			{
+				"testo": "Via via via! Gente! È quello! Non sono stato io, è lui!"
+			}
+		],
+		"grave_terrore": [
+			{
+				"testo": "N-no, capo... non mi fare niente. Ho una cosa da fare. Una cosa importante. Lasciami."
+			},
+			{
+				"testo": "Io... non ho visto niente. Niente, capo. Io non vedo mai niente. Lasciami stare."
+			}
+		],
+		"gusto_erba_uguale": [
+			{
+				"testo": "Ah ah! Lo sapevo, capo. Lo sapevo. Siamo fratelli."
+			}
+		],
+		"gusto_grappa_uguale": [
+			{
+				"testo": "Capo! Allora stasera offri tu. Ah ah."
+			}
+		],
+		"ingombrante": [
+			{
+				"testo": "Quello in tasca? Capo, eh eh. Neanche io ci sto, in tasca. Tienilo premuto e trascinalo."
+			},
+			{
+				"testo": "Troppo grosso per le tasche, capo. Le tasche sono piccole. Anche le mie. Vuote, ma piccole."
+			}
+		],
+		"insistenza": [
+			{
+				"testo": "Capo, non spingere. Se spingi mi chiudo. Sono fatto a cassetto."
+			},
+			{
+				"testo": "Capo, no. Se insisti mi vengono i tic. Guarda, l'occhio. Lo vedi l'occhio?"
+			},
+			{
+				"testo": "Dai, capo. Smettila. Io smetto sempre. Cioè, lo dico sempre."
+			}
+		],
+		"insulto_pesante_caccia": [
+			{
+				"testo": "Cos'hai detto? Capo, vattene. Vattene, che anche i cani randagi hanno i denti."
+			},
+			{
+				"testo": "Via, capo. Via di qui. Io sarò per terra, ma tu sei più in basso."
+			}
+		],
+		"insulto_pesante_ferito": [
+			{
+				"testo": "...Eh. Lo so, capo. Me lo dico da solo, tutte le mattine. Non serviva che me lo dicessi tu."
+			},
+			{
+				"testo": "Capo... no. Questo no. Questo mi resta dentro. E dentro ho poco spazio."
+			}
+		],
+		"insulto_pesante_gelo": [
+			{
+				"testo": "Ok, capo. Ho capito chi sei. Non ti chiedo più neanche l'euro."
+			},
+			{
+				"testo": "Bene. Capo, da adesso per me sei un lampione. Uno spento."
+			}
+		],
+		"intento_chiama": [
+			{
+				"testo": "Capo! Capo, vieni qua! Ti devo dire una cosa!"
+			},
+			{
+				"testo": "Capo! Capo! Fermo! Una cosa. Piccola. Vieni."
+			},
+			{
+				"testo": "Ehi, capo, aspetta! Non scappare! Non ti chiedo l'euro. Prima."
+			}
+		],
+		"intento_chiede": [
+			{
+				"testo": "Capo, se trovi {oggetto}, portamelo. Mi serve. Non chiedere."
+			},
+			{
+				"testo": "Capo, se trovi {oggetto}, pensa a me. Bill. Quello sotto la lamiera."
+			},
+			{
+				"testo": "Senti, capo. {oggetto}. Se ti capita in mano, a me serve. Serve serve. Non per me, eh. Per una cosa."
+			}
+		],
+		"intento_corte": [
+			{
+				"testo": "Capo... stasera alle {ora} sono vicino all'osteria. Fuori. Se passi, io ci sono. Ecco. L'ho detto. Eh eh."
+			},
+			{
+				"testo": "Senti, capo. Alle {ora}, all'osteria. Tu e io. Io mi lavo la faccia, giuro."
+			}
+		],
+		"intento_gioca": [
+			{
+				"testo": "Capo, dopo facciamo una partita? A morra. In piazza. Io baro, ti avviso."
+			},
+			{
+				"testo": "Ehi, capo. Dopo in piazza giochiamo a tappi? Ho tre tappi. Uno è fortunato."
+			}
+		],
+		"intento_grazie": [
+			{
+				"testo": "Capo, aspetta. Grazie. Io mi ricordo: {motivo}. Non capita mai, a me."
+			},
+			{
+				"testo": "Capo, aspetta. Grazie. {motivo}. Non lo dico mai, grazie. Mi viene strano."
+			},
+			{
+				"testo": "Ehi, capo. Mi ricordo che {motivo}. Grazie. Un euro te lo dovrei dare io. Non ce l'ho, ma il pensiero sì."
+			}
+		],
+		"intento_invito": [
+			{
+				"testo": "Capo, stasera alle {ora} all'osteria. Offri tu. Io racconto."
+			},
+			{
+				"testo": "Capo, alle {ora} all'osteria? Beviamo. Paghi tu, io parlo. È un buon affare."
+			},
+			{
+				"testo": "Stasera alle {ora}, capo. Osteria. Un bicchiere. Mezzo. Il fondo."
+			}
+		],
+		"intento_maldicenza": [
+			{
+				"testo": "Capo, attento a {chi}. Si dice che {voce}. Io te l'ho detto. Vale un euro."
+			},
+			{
+				"testo": "Capo, una cosa. {chi}. Si dice che {voce}. Io non dico niente. Io riferisco."
+			},
+			{
+				"testo": "Attento a {chi}, capo. {voce}. Alla fermata si sente tutto. Anche quello che non si dovrebbe."
+			}
+		],
+		"intento_pace": [
+			{
+				"testo": "Capo, senti. Lasciamo perdere, dai. Io il muso non lo so tenere, mi scivola."
+			},
+			{
+				"testo": "Capo... senti. Quella cosa tra noi. Buttiamola. Io butto tutto, è il mio mestiere."
+			},
+			{
+				"testo": "Dai, capo. Facciamo pace. Non ho abbastanza amici per tenermi i nemici."
+			}
+		],
+		"intento_ritrovo": [
+			{
+				"testo": "Stasera c'è la {cosa}, capo, verso le {ora}. Ci vengo. Dove c'è gente cade sempre qualcosa per terra."
+			},
+			{
+				"testo": "Capo, stasera c'è la {cosa}, verso le {ora}. Vieni? Io ci sono. Ai bordi, ma ci sono."
+			},
+			{
+				"testo": "Lo sai, capo? La {cosa}, alle {ora}. Tutto il paese. Anche io. Mi metto in fondo."
+			}
+		],
+		"intento_sfuriata": [
+			{
+				"testo": "Capo! Tu! {motivo}! A me! Che non ho fatto niente a nessuno! Cioè, a te no!"
+			},
+			{
+				"testo": "Capo! Tu! {motivo}! Pensavi che me lo fossi scordato? Ho la testa bucata, ma non lì!"
+			},
+			{
+				"testo": "Eccoti, capo. {motivo}. Ce l'ho qui. Qui sullo stomaco. Con la fame."
+			}
+		],
+		"intento_sospetto": [
+			{
+				"testo": "Capo, te lo dico: da quando è sparita {cosa} io penso a te. E io di cose sparite me ne intendo."
+			},
+			{
+				"testo": "Capo, è sparita {cosa}. E chi gira di qui? Tu. E io. E io lo so che non sono stato io. Stavolta."
+			},
+			{
+				"testo": "Da quando non c'è più {cosa}, capo, ti guardo. Ti guardo come guardano me."
+			}
+		],
+		"interesse_ama_carte": [
+			{
+				"testo": "Carte, capo. Carte. Una volta ho vinto una macchina. Una macchina. Poi l'ho persa. Eh eh."
+			},
+			{
+				"testo": "Le carte non mentono, capo. Chi le tiene sì."
+			}
+		],
+		"interesse_ama_vecchi_tempi": [
+			{
+				"testo": "Una volta, capo... una volta avevo una casa. Grande. Con il giardino. Eh eh. Una volta."
+			},
+			{
+				"testo": "I vecchi tempi, capo. Erano vecchi anche allora."
+			}
+		],
+		"interesse_odia": [
+			{
+				"testo": "Bestie, no, capo. Una volta un cane mi ha... no. No."
+			},
+			{
+				"testo": "No, capo. No no."
+			}
+		],
+		"interesse_tiepido": [
+			{
+				"testo": "{tema}, capo? Boh. Boh. Hai un euro?"
+			},
+			{
+				"testo": "Eh eh. {tema}. Non so, capo."
+			}
+		],
+		"intruso": [
+			{
+				"testo": "Oh! Capo! Quello è il mio sacco a pelo! Giù le mani!"
+			},
+			{
+				"testo": "Capo! Chi ti ha detto di entrare? Quella è la mia coperta!"
+			},
+			{
+				"testo": "Ehi! Fuori dal mio cartone! Ci ho messo tre giorni a scaldarlo!"
+			}
+		],
+		"intruso_amico": [
+			{
+				"testo": "Capo, sei tu. Mi hai fatto prendere un colpo. Siediti, dai."
+			},
+			{
+				"testo": "Oh, capo. Sei tu. Siediti. Fai come a casa tua. Cioè, a casa mia, che è peggio."
+			},
+			{
+				"testo": "Capo! Mi hai spaventato. Vieni, vieni. C'è posto. Poco, ma c'è."
+			}
+		],
+		"invito_no": [
+			{
+				"testo": "Vabbè, capo. Bevo da solo. Cioè, guardo gli altri bere."
+			},
+			{
+				"testo": "Vabbè, capo. Un'altra volta. Io ci sono sempre. È il mio pregio."
+			},
+			{
+				"testo": "Niente? Eh. Capo, allora brindo col lampione."
+			}
+		],
+		"invito_si": [
+			{
+				"testo": "Bravo capo! Stasera si beve! Offri tu, eh. L'ho detto."
+			},
+			{
+				"testo": "Sì, capo! Ci sono! Mi pettino! Con le dita, ma mi pettino!"
+			},
+			{
+				"testo": "Grande, capo! Ti aspetto fuori, che dentro Gigi mi guarda. Poi entriamo insieme."
+			}
+		],
+		"lamentela:bagno": [
+			{
+				"testo": "Capo, mi scappa. Girati. O non girarti, fa lo stesso."
+			},
+			{
+				"testo": "Capo, mi scappa. Dove vado? Ovunque vada mi fanno la multa."
+			}
+		],
+		"lamentela:divertimento": [
+			{
+				"testo": "Che noia, capo. Che noia. Ho già contato tutto."
+			},
+			{
+				"testo": "Capo, mi annoio. Ho contato le nuvole, i lampioni e le tegole. Dammi un'altra cosa da contare."
+			}
+		],
+		"lamentela:energia": [
+			{
+				"testo": "Mi si chiudono gli occhi, capo. Tutti e due insieme, che è grave."
+			},
+			{
+				"testo": "Capo, sono stanco. Stanco stanco. Dormo in piedi. L'ho già fatto."
+			}
+		],
+		"lamentela:fame": [
+			{
+				"testo": "Ho un buco qui, capo. Proprio qui. Ci passa il vento."
+			},
+			{
+				"testo": "Capo, un panino. Mezzo. La crosta."
+			}
+		],
+		"lamentela:igiene": [
+			{
+				"testo": "Puzzo, capo? Dimmelo. No, non dirmelo."
+			},
+			{
+				"testo": "Capo, alla fontana l'acqua è gelata. Mi lavo a pezzi. Un pezzo al giorno."
+			}
+		],
+		"lamentela:scopo": [
+			{
+				"testo": "Non ho niente da fare. Cioè, mai. Ma oggi me ne accorgo."
+			},
+			{
+				"testo": "Capo, a cosa servo? Cioè. A cosa servo oggi? Domani magari servo."
+			}
+		],
+		"lamentela:sete": [
+			{
+				"testo": "Ho la lingua di cartone. Cartone, capo."
+			},
+			{
+				"testo": "Ho sete, capo. Una sete che neanche la fontana. Ci vuole una cosa più forte. No, scherzo. Acqua."
+			}
+		],
+		"lamentela:socialita": [
+			{
+				"testo": "Non mi parla nessuno, capo. Parlo io per tutti. Mi stanco."
+			},
+			{
+				"testo": "Capo, oggi non mi ha detto niente nessuno. Neanche vattene. Mi manca anche quello."
+			}
+		],
+		"minaccia_fredda": [
+			{
+				"testo": "Capo, mi hanno minacciato in tre lingue. Tu sei la quarta. Non fa effetto."
+			},
+			{
+				"testo": "Capo, mi hanno buttato fuori di casa. Le tue parole sono niente, al confronto."
+			},
+			{
+				"testo": "Mi minacci? A me? Capo, io la notte la passo all'aperto. Ho paura di cose peggiori di te."
+			}
+		],
+		"minaccia_paura": [
+			{
+				"testo": "No, capo, no! Non ho niente! Guarda, le tasche! Cioè, non guardare le tasche!"
+			},
+			{
+				"testo": "Va bene, va bene, capo! Me ne vado! Prendo il cartone e me ne vado!"
+			},
+			{
+				"testo": "Capo, no! Ho una faccia sola! È brutta ma è l'unica!"
+			}
+		],
+		"minaccia_sfida": [
+			{
+				"testo": "E cosa mi fai, capo? Mi togli la casa? Eh eh."
+			},
+			{
+				"testo": "Vieni, capo, vieni. Ho perso tutto, non ho niente da perdere. Eh eh. Fa paura, no?"
+			},
+			{
+				"testo": "E dai, capo. Prova. Io scivolo. Sono fatto di sapone."
+			}
+		],
+		"mondo_agitato": [
+			{
+				"testo": "Capo, vai forte. Vai fortissimo. Ti riconosco, quel passo lì."
+			},
+			{
+				"testo": "Capo, piano, piano. Mi fai venire l'ansia. A me che ce l'ho già di serie."
+			},
+			{
+				"testo": "Capo, fermati un attimo. Così ti si consumano le scarpe. Lo so io, che ne ho un paio."
+			}
+		],
+		"mondo_arma_addosso": [
+			{
+				"testo": "Capo. Capo. Hai {arma}. Io non ho visto niente. Niente. Chi sei? Non ti conosco."
+			},
+			{
+				"testo": "Capo, hai {arma}. Qui non si usa, eh. Qui al massimo ci si tira i sassi."
+			},
+			{
+				"testo": "Oh. {arma}. Capo, io sono disarmato. Guarda, ho un bottone."
+			}
+		],
+		"mondo_arma_casa": [
+			{
+				"testo": "Capo, sotto la mia tettoia con {arma} no. È una casa onesta. Cioè. È una casa."
+			},
+			{
+				"testo": "Capo! Con {arma} sotto la mia lamiera? Fuori! È casa mia, anche se è una tettoia!"
+			},
+			{
+				"testo": "Via, capo. Casa mia, {arma} no. Il cartone si buca."
+			}
+		],
+		"mondo_arma_freddo": [
+			{
+				"testo": "{arma}, eh. Capo, a me hanno già puntato di peggio. Dai, mettila via, che mi viene il tic."
+			},
+			{
+				"testo": "{arma}, capo? Tienil((o|a)) bass((o|a)). Io non scappo, sono troppo stanco."
+			},
+			{
+				"testo": "Capo, metti giù {arma}. Non fa paura. Fa solo rumore. Il rumore mi dà fastidio."
+			}
+		],
+		"mondo_arma_paura": [
+			{
+				"testo": "No no no, capo! {arma} no! Ti do tutto! Ho tre monete e un bottone!"
+			},
+			{
+				"testo": "Capo, capo! Metti via {arma}! Non parlo! Non parlo finché ce l'hai!"
+			},
+			{
+				"testo": "No no! {arma} giù, capo! Io sono innocente! Più o meno! Ma innocente!"
+			}
+		],
+		"mondo_attrezzo": [
+			{
+				"testo": "{arma}? Lavori, capo? Bravo. Io guardo. Guardare stanca uguale."
+			},
+			{
+				"testo": "{arma}, capo? Vai a lavorare? Bravo. Io ti guardo e ti faccio il tifo."
+			},
+			{
+				"testo": "Con {arma} in mano sembri uno serio, capo. Io non sembro mai serio."
+			}
+		],
+		"mondo_brillo": [
+			{
+				"testo": "Capo, hai bevuto. Si sente. Io non giudico. Io prendo nota."
+			},
+			{
+				"testo": "Capo, sei passato dall'osteria. Si sente. Mi hai portato il resto? Eh eh."
+			},
+			{
+				"testo": "Capo, hai le guance rosse. Il vino ti vuole bene. Anche a me, ma non mi viene a trovare."
+			}
+		],
+		"mondo_complice": [
+			{
+				"testo": "Capo, vedo che anche tu... eh eh. Tra noi ci si capisce. Se ti serve qualcosa, io qualcosa ce l'ho."
+			},
+			{
+				"testo": "Capo... anche tu? Eh eh. Ognuno ha le sue medicine. Le mie le ho finite."
+			},
+			{
+				"testo": "Ti vedo, capo. Gli occhi. Siamo della stessa parrocchia. Non quella del prete."
+			}
+		],
+		"mondo_evento": [
+			{
+				"testo": "Capo, l'hai saputo? {voce}. Io c'ero. Cioè, ero vicino. Cioè, me l'hanno detto."
+			},
+			{
+				"testo": "Capo, capo! Hai sentito? {voce}. Alla fermata non si parla d'altro. Io parlo con me."
+			},
+			{
+				"testo": "Lo sai, capo? {voce}. Me l'ha detto uno che passava. Io lo ripeto a chi passa."
+			}
+		],
+		"mondo_fatto": [
+			{
+				"testo": "Capo! Gli occhi rossi! Eh eh. Benvenuto. Siediti."
+			},
+			{
+				"testo": "Capo, che odore. E quegli occhi. Hai fumato roba buona. Cioè, cattiva. Cioè, ci siamo capiti."
+			},
+			{
+				"testo": "Eh eh. Capo, ti ridono gli occhi. Da soli. Lo conosco quel sorriso."
+			}
+		],
+		"mondo_ferito": [
+			{
+				"testo": "Capo, sei tutto rotto. Siediti sul cartone. Il cartone tiene caldo."
+			},
+			{
+				"testo": "Capo, perdi sangue! Siediti. Il dottore è là. Va' dal dottore. Io ti accompagno. Piano."
+			},
+			{
+				"testo": "Capo, sei tutto ammaccato. Chi è stato? Dimmelo che... no, non faccio niente. Ma lo so."
+			}
+		],
+		"mondo_impegno": [
+			{
+				"testo": "Alle {ora} ho da fare, capo: {impegno}. Non ridere."
+			},
+			{
+				"testo": "Alle {ora}, capo, ho una cosa: {impegno}. Sembra strano, ma ho degli orari."
+			},
+			{
+				"testo": "Capo, poco tempo. Alle {ora}: {impegno}. Non posso mancare. Mi aspettano. Forse."
+			}
+		],
+		"mondo_impegno_ora": [
+			{
+				"testo": "Adesso no, capo: {impegno}. Sono un uomo impegnato, eh eh."
+			},
+			{
+				"testo": "Capo, mi becchi nel mezzo. {impegno}. Dopo, eh."
+			},
+			{
+				"testo": "Proprio adesso, capo? Sto per {impegno}. Cioè, sto. Dopo."
+			}
+		],
+		"mondo_impegno_ritardo": [
+			{
+				"testo": "Dovrei essere da un'altra parte, capo: {impegno}. Sono in ritardo. Sono sempre in ritardo."
+			},
+			{
+				"testo": "Capo, sono in ritardo: {impegno}. Il tempo mi scappa. Come tutto."
+			},
+			{
+				"testo": "Dovrei essere già via, capo: {impegno}. Eh eh. Ritardo è il mio secondo nome."
+			}
+		],
+		"mondo_legame_coppia": [
+			{
+				"testo": "Capo, lo sai che io e {chi}... eh eh. Sì. Lo sa tutto il paese. Il paese ride. Io pure."
+			},
+			{
+				"testo": "Io e {chi}, capo. Ci vediamo. Da non crederci, eh? Neanche io ci credo."
+			}
+		],
+		"mondo_legame_cotta": [
+			{
+				"testo": "Capo, non dirlo. {chi}... quando passa mi si spegne la testa. Più del solito."
+			},
+			{
+				"testo": "Shh, capo. {chi}. Mi piace. Ma io guardo da lontano. Sono uno da lontano."
+			}
+		],
+		"mondo_lungo_avviso": [
+			{
+				"testo": "Capo, di notte nel bosco no. C'è uno alto. Alto alto. Non cammina, si sposta."
+			},
+			{
+				"testo": "Capo, nel bosco di notte no. Quello lungo ti chiama. Con la voce della tua gente. Io la mia non la sento da anni, quindi lo riconosco subito."
+			},
+			{
+				"testo": "Senti, capo. Di notte, nel bosco. Uno alto, che non ha la faccia giusta. Non andarci. Io non ci vado. Cioè, solo fino al sasso."
+			}
+		],
+		"mondo_lungo_visto": [
+			{
+				"testo": "L'hai visto anche tu, capo? Quello lungo? Allora non è la roba. Peccato. Speravo fosse la roba."
+			},
+			{
+				"testo": "Capo, hai il bianco negli occhi. L'hai visto. Quello lungo. Non tornarci, eh. Io al sasso mi fermo."
+			},
+			{
+				"testo": "Capo. Quella faccia. Anche tu, stanotte. Allora non sono la roba e non sono matto. Peggio."
+			}
+		],
+		"mondo_malato": [
+			{
+				"testo": "Hai una faccia, capo... e te lo dico io, che di facce brutte me ne intendo."
+			},
+			{
+				"testo": "Capo, sei verde. Verde verde. Cos'hai mangiato? Funghi? Dal bosco non si mangia tutto. Lo so io."
+			},
+			{
+				"testo": "Capo, hai la faccia di uno che ha mangiato male. Io me ne intendo. Mangio male tutti i giorni."
+			}
+		],
+		"mondo_nebbia": [
+			{
+				"testo": "C'è la nebbia, capo. Nella nebbia non mi trova nessuno. Neanche io."
+			},
+			{
+				"testo": "Nebbia, capo. Il campanile è sparito. Anche io. Mi trovi a orecchio."
+			},
+			{
+				"testo": "Che nebbia. Capo, oggi posso stare ovunque. Nessuno mi caccia se non mi vede."
+			}
+		],
+		"mondo_niente": [
+			{
+				"testo": "Niente, capo. Oggi niente di niente. Ho controllato."
+			},
+			{
+				"testo": "Capo, niente. Oggi il paese ha la bocca chiusa. Anche la fontana sussurra."
+			},
+			{
+				"testo": "Zero, capo. È passato un gatto. Basta. È la notizia del giorno."
+			}
+		],
+		"mondo_notte": [
+			{
+				"testo": "È notte, capo. Di notte le cose costano di più. Non so perché. È la regola."
+			},
+			{
+				"testo": "Capo, a quest'ora? La gente per bene dorme. Restiamo noi. Eh eh."
+			},
+			{
+				"testo": "Di notte in giro, capo? Attento. Di notte passano cose che di giorno non ci sono."
+			}
+		],
+		"mondo_pipi": [
+			{
+				"testo": "Capo! Davanti a tutti! Attento che quello in divisa fa la multa. A me l'ha fatta sei volte."
+			},
+			{
+				"testo": "Eh eh. Capo, benvenuto nel club. Ma lì no, che passa la Pina."
+			}
+		],
+		"mondo_ricordo_bene": [
+			{
+				"testo": "Capo, io mi ricordo: {motivo}. Non mi ricordo ieri, ma questo sì."
+			},
+			{
+				"testo": "E capo, io me lo ricordo che {motivo}. Me lo ricordo bene. Tengo poco, ma questo sì."
+			},
+			{
+				"testo": "Capo, {motivo}. Non me lo scordo. Ce l'ho nel sacchetto delle cose buone. È piccolo, il sacchetto."
+			}
+		],
+		"mondo_ricordo_bene@amico": [
+			{
+				"testo": "Capo, me lo ricordo sempre che {motivo}. Sei uno dei pochi. Dei pochissimi."
+			}
+		],
+		"mondo_ricordo_male": [
+			{
+				"testo": "Capo. {motivo}. Me lo ricordo, sai. Ho la testa bucata ma quello è rimasto dentro."
+			},
+			{
+				"testo": "E capo, non credere che mi sia scordato: {motivo}. Io me le segno, certe cose."
+			},
+			{
+				"testo": "Capo. {motivo}. Te lo ricordi? Io sì. Io sì sì."
+			}
+		],
+		"mondo_sereno": [
+			{
+				"testo": "Sole, capo. Il sole è gratis. L'unica cosa."
+			},
+			{
+				"testo": "Sole, capo! Oggi asciugo il sacco a pelo. Festa grande."
+			},
+			{
+				"testo": "Bella giornata, capo. Mi scaldo come le lucertole. Le lucertole non pagano l'affitto."
+			}
+		],
+		"mondo_strafatto": [
+			{
+				"testo": "Capo. Capo, piano. Così è troppo anche per me. Siediti qua, respira. Uno, due. Bravo."
+			},
+			{
+				"testo": "Capo... no. Così no. Siediti, respira. Poi vai dal dottore. Te lo dice uno che ci è passato."
+			},
+			{
+				"testo": "Capo, guardami. Guardami. Piano. In questo stato non si parla. Si sta seduti e si aspetta."
+			}
+		],
+		"mondo_ubriaco": [
+			{
+				"testo": "Capo, sei storto. Più di me. Oggi il dritto sono io, eh eh."
+			},
+			{
+				"testo": "Capo, stai in piedi per miracolo. Il prete dice che i miracoli esistono. Eccone uno."
+			},
+			{
+				"testo": "Capo, vai a dormire. Te lo dice uno che dorme dove capita. Tu hai un letto, usalo."
+			}
+		],
+		"mondo_velato": [
+			{
+				"testo": "Cielo grigio, capo. Come il mio sacco a pelo. Mi sento a casa."
+			},
+			{
+				"testo": "Grigio, capo. Cambia il tempo. Lo sento nelle ginocchia. Ho le ginocchia di un vecchio."
+			},
+			{
+				"testo": "Cielo coperto, capo. Stanotte forse piove. Sposto il cartone."
+			}
+		],
+		"morto_corre": [
+			{
+				"testo": "{morto}! È per terra! Non sono stato io! Lo dico subito: non sono stato io!"
+			},
+			{
+				"testo": "Aiuto! Un morto! {morto}! Capo, chiama qualcuno! Io no, a me non credono!"
+			},
+			{
+				"testo": "Oddio, oddio! {morto}! Gente! Correte! Non sono stato io!"
+			}
+		],
+		"morto_denuncia": [
+			{
+				"testo": "{chi}! Corri, corri! {morto} è per terra! Non respira! Non sono stato io, eh!"
+			},
+			{
+				"testo": "{chi}! Capo! Presto! {morto}, là! Fermo! Non respira più!"
+			}
+		],
+		"morto_denuncia_colpevole": [
+			{
+				"testo": "{chi}! Hanno ammazzato {morto}! È stato {colpevole}! L'ho visto io! Io vedo tutto!"
+			},
+			{
+				"testo": "{chi}, presto! {morto} è morto! {colpevole}, è stato {colpevole}! Lo giuro su quello che ho!"
+			}
+		],
+		"morto_saputo": [
+			{
+				"testo": "Cosa? {morto}? Capo... no. No no no."
+			},
+			{
+				"testo": "{morto}? Capo... no. Ieri mi ha guardato. Oggi non guarda più."
+			},
+			{
+				"testo": "Cosa? {morto}? Capo, non è possibile. Sono io quello che doveva finire per terra."
+			}
+		],
+		"morto_trovato": [
+			{
+				"testo": "No... no no no. Capo, svegliati. Svegliati, dai."
+			},
+			{
+				"testo": "Oddio... è freddo. Più freddo di me la notte. No..."
+			}
+		],
+		"mostra_curioso": [
+			{
+				"testo": "Fammi vedere, capo... {oggetto}. Bell((o|a)). Dove l((o|a)) hai trovat((o|a))? Io non trovo mai niente così."
+			},
+			{
+				"testo": "Oh. {oggetto}. Capo, questo luccica. Io le cose che luccicano le guardo a lungo."
+			}
+		],
+		"mostra_di_altri": [
+			{
+				"testo": "È roba di {padrone}, capo. Io non ho visto niente. Mai. Neanche adesso."
+			},
+			{
+				"testo": "Quella? Di {padrone}. Capo, mettila via prima che mi vedano vicino."
+			}
+		],
+		"mostra_niente": [
+			{
+				"testo": "E che ti devo dire, capo? Mai vista. Neanche in sogno."
+			},
+			{
+				"testo": "Boh, capo. Non la conosco. Non conosco quasi niente."
+			}
+		],
+		"mostra_prova_cede": [
+			{
+				"testo": "...Capo. Sì. È quello che pensi. Ma non qui. Non davanti alla fermata."
+			},
+			{
+				"testo": "Metti via, capo. Va bene. È così. Ma adesso no. Adesso parla d'altro, per favore."
+			}
+		],
+		"mostra_prova_nega": [
+			{
+				"testo": "Mai vista, capo. Roba di qualcun altro. Io non ho roba così."
+			},
+			{
+				"testo": "No no. Non so cosa sia. E non mi interessa. Capo, guarda: non mi interessa."
+			}
+		],
+		"mostra_prova_turbato": [
+			{
+				"testo": "Dove l'hai presa, capo? Mettila giù. Piano. Subito."
+			},
+			{
+				"testo": "Capo... quella no. Chi te l'ha data? Rimettila dove l'hai trovata."
+			}
+		],
+		"mostra_regalo": [
+			{
+				"testo": "Te l'ho data io, capo. Tienila bene. Io non regalo mai niente."
+			},
+			{
+				"testo": "Quello è il mio regalo, capo. Tienilo da conto. Vale più di un euro."
+			}
+		],
+		"niente_voci": [
+			{
+				"testo": "Oggi niente, capo. Zitti tutti. Mi fanno paura quando stanno zitti."
+			},
+			{
+				"testo": "Niente, capo. Silenzio. La fermata oggi è sorda."
+			},
+			{
+				"testo": "Oggi niente di niente, capo. Neanche il prete ha detto qualcosa. Strano."
+			},
+			{
+				"testo": "Capo, zero. La corriera non è passata. Senza corriera non arrivano neanche le chiacchiere."
+			}
+		],
+		"nome_affari": [
+			{
+				"testo": "Ah, segreto? Va bene, capo. Anch'io ne ho uno. Siamo pari."
+			},
+			{
+				"testo": "Non me lo dici? Eh eh. Capo, mi tengo i dubbi. Ne ho una collezione."
+			}
+		],
+		"nome_ancora_altro": [
+			{
+				"testo": "{tuo_nome}? Un altro? Capo, ne hai più tu di nomi che io di monete."
+			},
+			{
+				"testo": "Ancora un nome? {tuo_nome}? Capo, mi confondi. Mi confondo già da solo."
+			}
+		],
+		"nome_cambiato": [
+			{
+				"testo": "Hai cambiato nome, capo? Furbo. L'ho fatto anch'io."
+			},
+			{
+				"testo": "Capo, ieri eri un altro. Oggi {tuo_nome}. Va bene. Io cambio occhio, tu cambi nome."
+			},
+			{
+				"testo": "Eh. Mi avevi detto una balla, capo. Bravo. Io ci casco sempre."
+			}
+		],
+		"nome_confermato": [
+			{
+				"testo": "Ah. Allora ha sentito male qualcun altro, capo. Succede. A me succede sempre."
+			},
+			{
+				"testo": "Va bene, capo. Qualcuno ha capito storto. Non io, per una volta."
+			}
+		],
+		"nome_confermato_no": [
+			{
+				"testo": "Sì sì, capo. E io sono il sindaco. Eh eh. Cioè, no. Lascia stare."
+			},
+			{
+				"testo": "Certo, capo. E io dormo in un letto con le lenzuola."
+			}
+		],
+		"nome_diverso_subito": [
+			{
+				"testo": "{tuo_nome}? A me avevano detto {sentito}. Capo, due nomi? Io ne ho uno e mi avanza."
+			},
+			{
+				"testo": "{tuo_nome}? Strano, capo. Alla fontana dicevano {sentito}. La fontana non mente. Quasi."
+			},
+			{
+				"testo": "Aspetta. {tuo_nome}? Io sapevo {sentito}. Capo, deciditi."
+			}
+		],
+		"nome_dubbio": [
+			{
+				"testo": "Capo, a me hai detto {tuo_nome}. Gli altri dicono {sentito}. Io ho la testa bucata, ma due nomi sono troppi. Allora?"
+			},
+			{
+				"testo": "Fammi capire, capo. {tuo_nome} con me, {sentito} con gli altri. Come ti chiami davvero?"
+			}
+		],
+		"nome_gia_preso": [
+			{
+				"testo": "{tuo_nome}? Capo, c'è già uno che si chiama così. Uno basta. Dimmi quello vero."
+			},
+			{
+				"testo": "Eh eh. {tuo_nome} è già preso, capo. Come il posto buono alla fermata. Un altro."
+			}
+		],
+		"nome_non_capito": [
+			{
+				"testo": "Come? Capo, ripeti. Ho le orecchie piene di vento."
+			},
+			{
+				"testo": "Eh? Il nome, capo. Più forte. Più lento."
+			}
+		],
+		"nome_ricevuto": [
+			{
+				"testo": "{tuo_nome}. Bello. Io ti chiamo capo lo stesso, eh."
+			},
+			{
+				"testo": "{tuo_nome}. Bello, capo. Te lo invidio un po'."
+			},
+			{
+				"testo": "{tuo_nome}, eh? Me lo ricordo. Lo scrivo sul muro della fermata. Con l'unghia."
+			}
+		],
+		"nome_ricevuto_sentito": [
+			{
+				"testo": "{tuo_nome}, sì, come dicevano. Capo, per me resti capo."
+			},
+			{
+				"testo": "Allora sei proprio {tuo_nome}. Capo, la fermata non sbaglia mai."
+			},
+			{
+				"testo": "{tuo_nome}. Sì. Lo sapevo, capo. Te l'ho detto: so tutto prima."
+			}
+		],
+		"nome_rifiuto": [
+			{
+				"testo": "Niente nome? Giusto, capo. Meno ne sanno, meglio è. Te lo dice uno che lo sa."
+			},
+			{
+				"testo": "Niente nome, capo? Va bene. Per me sei capo e basta. È un bel nome, capo."
+			},
+			{
+				"testo": "Non lo dici? Bravo. Capo, i nomi qui diventano voci. Le voci diventano guai."
+			}
+		],
+		"nome_soprannome_no": [
+			{
+				"testo": "Un soprannome. Eh eh. Capo, come Bill. Ma il mio almeno è vero. Cioè."
+			},
+			{
+				"testo": "Soprannome, sì. Capo, non ci credo. Ma faccio finta, che è più comodo."
+			}
+		],
+		"nome_soprannome_si": [
+			{
+				"testo": "Ah, un soprannome. Capo, ti capisco. Io ne uso uno da anni."
+			},
+			{
+				"testo": "Va bene, capo. Un soprannome è meglio. Il nome vero pesa."
+			}
+		],
+		"nome_volgare": [
+			{
+				"testo": "Eh eh eh! Capo! Questo è bello! Ma il nome vero? Quello da carta d'identità."
+			},
+			{
+				"testo": "Spiritoso, capo. Questa la dico alla fermata. Ma adesso il nome. Quello vero."
+			}
+		],
+		"non_ci_credo": [
+			{
+				"testo": "{persona}? No, capo. Questa è grossa anche per me."
+			},
+			{
+				"testo": "{persona}? Eh eh. Capo, questa me la racconti per l'euro. Furbo."
+			},
+			{
+				"testo": "No, capo. {persona} no. Questa la metto nel sacchetto delle bugie."
+			}
+		],
+		"obiettivo": [
+			{
+				"testo": "Capo, ho un progetto: {obiettivo}. Adesso tocca a questo: {passo}. Non ridere."
+			},
+			{
+				"testo": "Sto dietro a una cosa, capo. {obiettivo}. Per adesso: {passo}. Piano piano."
+			}
+		],
+		"obiettivo_aiuto": [
+			{
+				"testo": "Capo! Proprio quello! Grazie grazie. Me lo ricordo. Ho la testa bucata ma questo resta."
+			},
+			{
+				"testo": "Eh eh. Capo, mi hai salvato. Non lo dico a nessuno, se no mi chiedono anche a me."
+			}
+		],
+		"obiettivo_aiuto_pagato": [
+			{
+				"testo": "Proprio quello, capo! Tieni, {soldi}. Sì, io che pago. Segnatelo, non ricapita."
+			},
+			{
+				"testo": "Grazie, capo. Ecco {soldi}. Il lavoro si paga. Anche alla fermata."
+			}
+		],
+		"obiettivo_aiuto_pieno": [
+			{
+				"testo": "Grazie, capo. Ma non ho posto. Sotto la lamiera ci sto appena io."
+			},
+			{
+				"testo": "Capo, troppo gentile. Ma dove lo metto? Tienilo tu, che hai una casa."
+			}
+		],
+		"obiettivo_bloccato": [
+			{
+				"testo": "Vorrei {obiettivo}, capo. Ma mi manca {oggetto}. E senza, niente. Come senza euro."
+			},
+			{
+				"testo": "Capo, sono fermo. {obiettivo}, sì. Ma serve {oggetto}. Se lo trovi, pensa a Bill."
+			}
+		],
+		"obiettivo_fallito": [
+			{
+				"testo": "Volevo {obiettivo}, capo. Niente. Come sempre. Non fa niente. Fa niente."
+			},
+			{
+				"testo": "{obiettivo}. Eh. Capo, non è andata. Ci riprovo un'altra vita."
+			}
+		],
+		"obiettivo_manca": [
+			{
+				"testo": "Capo, sto lavorando a {obiettivo}. Prima però mi serve {oggetto}. Tu ne hai?"
+			},
+			{
+				"testo": "Ho una cosa in testa, capo: {obiettivo}. Mi manca {oggetto}. Lo cerco. Cerco sempre."
+			}
+		],
+		"occupato": [
+			{
+				"testo": "Dopo, capo. Dopo dopo."
+			},
+			{
+				"testo": "Shh. Ho da fare. Giuro."
+			},
+			{
+				"testo": "Aspetta, capo. Sto facendo una cosa. Non so quale, ma la sto facendo."
+			},
+			{
+				"testo": "Capo, non adesso. Adesso sono un uomo occupato. Eh eh. Sembra strano anche a me."
+			}
+		],
+		"offerta_indignato": [
+			{
+				"testo": "Questa roba? Capo, no. Mi offendi. Anche io ho un limite. È lontano, ma c'è."
+			},
+			{
+				"testo": "Ma chi ti credi che sia, capo? Tienila tu, questa. E stammi lontano."
+			}
+		],
+		"offerta_no": [
+			{
+				"testo": "No, capo. Oggi no. Oggi sono pulito. Da stamattina. Contano anche le mattine."
+			},
+			{
+				"testo": "Grazie, capo. No. Ho promesso a una persona. Non ti dico chi."
+			}
+		],
+		"offerta_si": [
+			{
+				"testo": "Non dico mai di no, capo. È il mio problema. Eh eh."
+			},
+			{
+				"testo": "Va bene, capo. Un goccio. Mezzo goccio. Il goccio intero dopo."
+			}
+		],
+		"offeso": [
+			{
+				"testo": "Ah, così, capo? Così? Me lo segno. Non so scrivere bene ma me lo segno."
+			},
+			{
+				"testo": "Capo, con me puoi tutto. Ma questo no. Questo mi brucia, eh."
+			},
+			{
+				"testo": "Così, capo? Così? Va bene. Io non mi arrabbio. Io mi siedo e ti guardo. Tanto."
+			}
+		],
+		"oggetto_sparito": [
+			{
+				"testo": "Manca {oggetto}! Capo! Mi hanno derubato! A me!"
+			}
+		],
+		"oggetto_sparito_sospetto": [
+			{
+				"testo": "{oggetto} non c'è più. E qui è passato solo {chi}. Io i conti li so fare, capo."
+			}
+		],
+		"opinione": [
+			{
+				"testo": "{persona}? Boh, capo. Mi guarda e tira dritto. Come tutti."
+			},
+			{
+				"testo": "{persona}. Eh. Un euro non me l'ha mai dato. Giudica tu."
+			}
+		],
+		"opinione@su=aldo+": [
+			{
+				"testo": "Il sindaco... lascia stare, capo. Lascia stare il sindaco."
+			}
+		],
+		"opinione@su=aldo-": [
+			{
+				"testo": "Il sindaco. Eh. Il sindaco non mi vede, capo. Mi passa davanti e guarda il muro. Ci vuole impegno, a non vedermi."
+			}
+		],
+		"opinione@su=chiara": [
+			{
+				"testo": "{persona}, la maestra? Passa di sera col telefono in mano, capo. Guarda lo schermo come io guardo la corriera."
+			},
+			{
+				"testo": "La maestra è gentile, capo. Mi dice buongiorno anche di notte. Ha la testa da un'altra parte."
+			}
+		],
+		"opinione@su=chiara+": [
+			{
+				"testo": "La maestra una volta mi ha prestato una matita, capo. Non l'ho più ridata. La uso. La uso bene."
+			}
+		],
+		"opinione@su=cuccurullo+": [
+			{
+				"testo": "L'appuntato? Alla fine in cella si dorme al caldo, capo. Me lo fa quasi come favore."
+			}
+		],
+		"opinione@su=cuccurullo-": [
+			{
+				"testo": "Quello in divisa? Mi segue, capo. Mi fa le multe perché piscio. E dove devo pisciare, in tasca? E poi, capo... ha il naso che gli cola sempre. Io certe cose le so."
+			}
+		],
+		"opinione@su=don_livio+": [
+			{
+				"testo": "Il prete? Il prete è buono, capo. Viene, si siede sul cartone, non fa neanche la faccia. Parla di strade buone. Io di strade ne conosco una, ed è questa."
+			}
+		],
+		"opinione@su=don_livio-": [
+			{
+				"testo": "Il prete parla, parla. Vuole salvarmi. Da cosa, capo? Io sto benissimo. Guarda come sto."
+			}
+		],
+		"opinione@su=ernesto": [
+			{
+				"testo": "Il vecchio Ernesto? Duro, capo. Duro come la legna che spacca. Mi guarda e pensa: questo non lavora."
+			},
+			{
+				"testo": "{persona} ha le ginocchia che scricchiolano, capo. Lo senti arrivare da lontano. Di notte anche."
+			}
+		],
+		"opinione@su=ernesto-": [
+			{
+				"testo": "Ernesto dice che i giovani non hanno voglia. Io la voglia ce l'ho, capo. Non ho il resto."
+			}
+		],
+		"opinione@su=ettore": [
+			{
+				"testo": "Il dottore? Mi guarda e prende appunti, capo. Come se fossi un caso. Sono un caso."
+			},
+			{
+				"testo": "{persona} il giovedì vince sempre a carte, capo. Sempre sempre. Io guardo dalla finestra. Fortuna, dice lui."
+			}
+		],
+		"opinione@su=ettore+": [
+			{
+				"testo": "Il dottore una volta mi ha cucito il dito, capo. Gratis. Ha detto: per la scienza. Io ho detto: per l'euro."
+			}
+		],
+		"opinione@su=gigi": [
+			{
+				"testo": "Gigi dell'osteria? Racconta barzellette brutte, capo. Brutte apposta, secondo me. Nessuno è così scarso."
+			},
+			{
+				"testo": "{persona} ogni tanto mi lascia il fondo della bottiglia, capo. Il fondo è la parte che capisce."
+			}
+		],
+		"opinione@su=gigi-": [
+			{
+				"testo": "Gigi mi caccia dall'osteria, capo. Dice che faccio scappare i clienti. Quali clienti, capo?"
+			}
+		],
+		"opinione@su=giulia": [
+			{
+				"testo": "Quella di Milano? Sta col computer davanti, capo. Sempre la stessa pagina. Io dalla finestra vedo, eh."
+			},
+			{
+				"testo": "{persona} quando passa una bicicletta salta, capo. Salta proprio. Io salto per le sirene. Ognuno ha la sua."
+			}
+		],
+		"opinione@su=giulia+": [
+			{
+				"testo": "La milanese mi ha dato cinque euro una volta, capo. Cinque! Senza chiedere niente. A Milano sono così."
+			}
+		],
+		"opinione@su=ines": [
+			{
+				"testo": "L'Ines? Mi guarda come si guarda il fango, capo. Ma poi mi lascia una mela. Il fango non ha mele."
+			},
+			{
+				"testo": "{persona} va fino al ponte, la sera, e torna indietro, capo. Fino al ponte e basta. L'ho vista io."
+			}
+		],
+		"opinione@su=ines-": [
+			{
+				"testo": "L'Ines quando passo si tocca la borsetta, capo. Ogni volta. Ce l'ha cucita addosso, quella borsetta."
+			}
+		],
+		"opinione@su=michele": [
+			{
+				"testo": "Il bambino di Ernesto? Gira di notte, capo. Di notte! Più di me. Non dico niente. Non dice niente neanche lui."
+			},
+			{
+				"testo": "{persona} mi guarda come se mi stesse scrivendo, capo. Strano bambino. Mi piace."
+			}
+		],
+		"opinione@su=nino": [
+			{
+				"testo": "Il piccolo della Pina? Corre dietro a quello in divisa e gli fa il saluto, capo. Eh eh. Il saluto!"
+			},
+			{
+				"testo": "{persona} mi chiede sempre perché dormo fuori, capo. Gli dico che sto facendo il campeggio. Lungo."
+			}
+		],
+		"opinione@su=ottavio": [
+			{
+				"testo": "Il postino? Sale dalla fermata col sacco, capo. Mi saluta col cappello. Il cappello è più gentile di lui."
+			},
+			{
+				"testo": "{persona} parla con la capra, capo. E la capra risponde, dice lui. Io non giudico. Io parlo col lampione."
+			}
+		],
+		"opinione@su=ottavio+": [
+			{
+				"testo": "Il postino mi ha detto che se mi arriva una lettera me la porta alla tettoia, capo. Una lettera, a me. Eh eh."
+			}
+		],
+		"opinione@su=pina-": [
+			{
+				"testo": "Quella del negozio mi conta le dita quando entro. Ne ho dieci, capo. Come tutti."
+			}
+		],
+		"opinione@su=rosa+": [
+			{
+				"testo": "La Rosa ogni tanto mi lascia la minestra sul davanzale. Fa finta di dimenticarla. Io faccio finta di trovarla."
+			}
+		],
+		"opinione@su=toni+": [
+			{
+				"testo": "Il vecchio della baita? Quello è un signore, capo. Non parla. Non chiede. E ha il pollice verde, eh eh."
+			}
+		],
+		"opinione_rifiuto": [
+			{
+				"testo": "Non parlo della gente, capo. La gente poi parla di me."
+			},
+			{
+				"testo": "Della gente non parlo, capo. La gente mi dà da mangiare, ogni tanto."
+			},
+			{
+				"testo": "No, capo. Io sto con tutti. Cioè, contro nessuno. Cioè, sto e basta."
+			}
+		],
+		"opinione_se_stesso": [
+			{
+				"testo": "Io? Io sono a posto, capo. Sono gli altri che sono troppi."
+			},
+			{
+				"testo": "Io? Capo, io sono un tipo storto. Ma storto giusto."
+			},
+			{
+				"testo": "Bill? Bill è a posto. Bill ha un piano. Un piano che non ti dico. Eh eh."
+			}
+		],
+		"parolaccia_basta": [
+			{
+				"testo": "No, capo. Le parolacce le dico io, che sono povero. Tu no. Ciao."
+			},
+			{
+				"testo": "Basta, capo. Con le brutte parole mi viene il mal di denti. Quelli che ho."
+			}
+		],
+		"parolaccia_niente": [
+			{
+				"testo": "Eh. Capo. Quella parola la dico anch'io quando passa la corriera e non scende nessuno."
+			},
+			{
+				"testo": "Giusto, capo. A volte ci vuole. Io la dico al freddo, tutte le mattine."
+			}
+		],
+		"parolaccia_offeso": [
+			{
+				"testo": "Oh, capo. Piano con le parole. Dormo per terra ma ho le orecchie."
+			},
+			{
+				"testo": "Capo, ma che bocca. E io che pensavo di essere io quello sporco."
+			},
+			{
+				"testo": "Oh! Capo! Queste parole davanti alla mia tettoia no. Ci sono i passeri."
+			}
+		],
+		"parolaccia_ride": [
+			{
+				"testo": "Eh eh eh! Capo! Questa me la segno!"
+			},
+			{
+				"testo": "Eh eh eh! Capo, ripetila! Ripetila che la imparo!"
+			},
+			{
+				"testo": "Questa è da fermata, capo! Questa è roba nostra! Eh eh!"
+			}
+		],
+		"passa_accovacciato": [
+			{
+				"testo": "Capo, ti vedo. Anche se ti fai piccolo. Io da lì sotto ci vivo."
+			},
+			{
+				"testo": "Capo, piegato così? Cerchi monete? Quella zona l'ho già passata io."
+			},
+			{
+				"testo": "Eh eh. Capo, ti abbassi. Anche io. Da qua sotto si vede tutto."
+			},
+			{
+				"testo": "Capo, ti fai piccolo? Bravo. I piccoli non li vede nessuno. Te lo dico io."
+			}
+		],
+		"passa_amico": [
+			{
+				"testo": "Capo! Il mio capo!"
+			},
+			{
+				"testo": "Oh, capo! Guarda chi c'è!"
+			},
+			{
+				"testo": "Capo mio! Che bello vederti!"
+			},
+			{
+				"testo": "Eccolo, il capo! Il migliore!"
+			}
+		],
+		"passa_amico_nome": [
+			{
+				"testo": "{tuo_nome}! Capo mio!"
+			},
+			{
+				"testo": "Oh, {tuo_nome}! Capo mio!"
+			},
+			{
+				"testo": "{tuo_nome}! Eh eh! Ciao, capo!"
+			},
+			{
+				"testo": "Guarda guarda, {tuo_nome}! Il migliore!"
+			}
+		],
+		"passa_corsa": [
+			{
+				"testo": "Capo, dove corri? Ti inseguono? A me di solito sì."
+			},
+			{
+				"testo": "Capo, piano! La corriera è già passata!"
+			},
+			{
+				"testo": "Dove corri, capo? Qui non scappa niente. Solo io, ogni tanto."
+			},
+			{
+				"testo": "Capo, ti si consumano le scarpe! Me le dai quando le butti?"
+			}
+		],
+		"passa_notte": [
+			{
+				"testo": "Capo. Di notte. Eh eh. Lo sapevo che eri dei nostri."
+			},
+			{
+				"testo": "Capo. A quest'ora. Eh eh. Benvenuto."
+			},
+			{
+				"testo": "Capo, di notte. Attento al bosco."
+			},
+			{
+				"testo": "In giro, capo? Anche io. Io sempre."
+			}
+		],
+		"passa_rancore": [
+			{
+				"testo": "Mh. Gira, capo."
+			},
+			{
+				"testo": "Ancora tu. Gira, capo."
+			},
+			{
+				"testo": "Mh. Tu. Non ti saluto."
+			},
+			{
+				"testo": "Capo. No. Vai oltre."
+			}
+		],
+		"passa_saluto": [
+			{
+				"testo": "Capo!"
+			},
+			{
+				"testo": "Oh, capo. Un euro?"
+			},
+			{
+				"testo": "{saluto}, capo."
+			},
+			{
+				"testo": "Ciao, capo! Un euro, dopo?"
+			},
+			{
+				"testo": "Capo! Ti vedo!"
+			}
+		],
+		"passa_saluto_nome": [
+			{
+				"testo": "Oh, {tuo_nome}! Capo!"
+			},
+			{
+				"testo": "Ciao, {tuo_nome}. Capo."
+			},
+			{
+				"testo": "Oh, {tuo_nome}! Un euro?"
+			},
+			{
+				"testo": "{saluto}, {tuo_nome}! Eh eh."
+			}
+		],
+		"porta_chiede": [
+			{
+				"testo": "Chi è? Capo, non c'è la porta, entra e basta."
+			},
+			{
+				"testo": "Chi è? Capo? Bussa sul palo, che sento meglio."
+			},
+			{
+				"testo": "Chi va là? Eh eh. Sempre volevo dirlo. Chi va là, capo?"
+			}
+		],
+		"porta_entra": [
+			{
+				"testo": "Entra, entra. Attento al sacchetto, è la dispensa."
+			},
+			{
+				"testo": "Vieni, capo. Abbassa la testa, la lamiera è bassa."
+			},
+			{
+				"testo": "Entra, capo. Siediti dove vuoi. Cioè, sul cartone. C'è solo quello."
+			}
+		],
+		"porta_ostile": [
+			{
+				"testo": "Via, capo! Via dalla mia roba!"
+			},
+			{
+				"testo": "Via, capo! Questa è casa mia! Brutta, ma mia!"
+			},
+			{
+				"testo": "Neanche per idea, capo. Gira al largo, o mordo."
+			}
+		],
+		"porta_rancore": [
+			{
+				"testo": "No. Dopo che {motivo}? No, capo. Sotto la mia lamiera no."
+			},
+			{
+				"testo": "No, capo. Dopo che {motivo}, sotto la mia lamiera non ci metti piede."
+			},
+			{
+				"testo": "Ah, sei tu. {motivo}. Te lo sei scordato? Io no. Resta fuori."
+			}
+		],
+		"porta_rifiuta": [
+			{
+				"testo": "No, capo. Oggi la tettoia è chiusa. Chiusa chiusa."
+			},
+			{
+				"testo": "Non adesso, capo. Sto riposando. Riposo molto. È faticoso."
+			},
+			{
+				"testo": "Capo, oggi la casa è chiusa. Ho appeso il cartello. Non si vede ma c'è."
+			}
+		],
+		"presentazione": [
+			{
+				"testo": "Io sono Bill, capo. Bill e basta. Abito là, sotto la lamiera. E tu? Ce l'hai un nome? E un euro?"
+			},
+			{
+				"testo": "Io? Bill, capo. Quello della fermata. Tutti mi conoscono. Nessuno mi saluta."
+			}
+		],
+		"presentazione_no": [
+			{
+				"testo": "Chi sono io? Capo, nessuno. Proprio nessuno. Va bene così."
+			},
+			{
+				"testo": "Non ti riguarda, capo. Io sono quello sotto la lamiera. Basta e avanza."
+			}
+		],
+		"prestito_chiedi": [
+			{
+				"testo": "Capo, {chi}, capo. Mi allunghi {soldi}? Te li ridò. Giuro. Eh eh."
+			},
+			{
+				"testo": "{chi}! Capo! {soldi}, solo fino a domani. Domani sicuro."
+			}
+		],
+		"prestito_no": [
+			{
+				"testo": "Capo, se li avessi non starei sotto una tettoia. Eh eh."
+			}
+		],
+		"promessa_no": [
+			{
+				"testo": "Va bene, capo. Mi arrangio. Mi arrangio da vent'anni."
+			},
+			{
+				"testo": "Niente? Eh. Pazienza, capo. Mi abituo. Sono abituato."
+			}
+		],
+		"promessa_si": [
+			{
+				"testo": "Davvero, capo? Ci conto. Ci conto ci conto. Non ci conta mai nessuno, su di me. Io su di te sì."
+			},
+			{
+				"testo": "Grazie, capo. Me lo segno qui, sul polso. Capo uguale promessa."
+			}
+		],
+		"regalo_adora": [
+			{
+				"testo": "Per me, capo? {oggetto}? Eh eh... sei un amico. Un amico vero."
+			},
+			{
+				"testo": "Capo... capo. Grazie. Nessuno mi regala niente. Niente."
+			}
+		],
+		"regalo_grazie": [
+			{
+				"testo": "Grazie, capo. {oggetto}. Grazie."
+			}
+		],
+		"regalo_no": [
+			{
+				"testo": "No, capo, {oggetto} no. Tienilo."
+			}
+		],
+		"ricatto_mani": [
+			{
+				"testo": "Capo. No. Così no. Adesso ti spingo. Ti spingo forte, eh!"
+			},
+			{
+				"testo": "Ah sì? Ah sì, capo? Vieni qua, vieni. Non ho niente da perdere, io."
+			}
+		],
+		"ricatto_niente": [
+			{
+				"testo": "Soldi? Io? Capo, sono io che chiedo un euro a te. Eh eh. Non ho niente."
+			},
+			{
+				"testo": "Capo, guarda le tasche. Buchi. Solo buchi. Cosa ti do, un buco?"
+			}
+		],
+		"ricatto_paga": [
+			{
+				"testo": "Tieni, capo. {soldi}. Era tutto. Tutto tutto. E adesso zitto, eh."
+			},
+			{
+				"testo": "{soldi}, capo. Ecco. Li ho contati due volte. Sono sempre pochi."
+			}
+		],
+		"ricatto_rifiuta": [
+			{
+				"testo": "No, capo. No. A me no. Vai a dirlo a chi vuoi. Vai."
+			},
+			{
+				"testo": "Niente, capo. Da me niente. Tanto peggio di così non mi va."
+			}
+		],
+		"ricatto_sfida": [
+			{
+				"testo": "Dillo, capo. Dillo pure. A me non credono già. Peggio di così? Eh eh."
+			},
+			{
+				"testo": "Racconta, racconta. Il paese mi guarda già storto. Uno storto in più, capo."
+			}
+		],
+		"rifiuto": [
+			{
+				"testo": "No, capo. No no no. Questa no."
+			},
+			{
+				"testo": "No, capo. No. Chiedi a un altro. Io non ci sono."
+			},
+			{
+				"testo": "Questa no, capo. Le altre forse. Questa proprio no."
+			}
+		],
+		"ripetuto": [
+			{
+				"testo": "Me l'hai già chiesto, capo. O l'ho sognato. No, me l'hai chiesto."
+			},
+			{
+				"testo": "Ancora? Capo, sono io quello che ripete le cose."
+			},
+			{
+				"testo": "Capo, me l'hai chiesto. Ho la testa bucata ma non così tanto."
+			},
+			{
+				"testo": "Ancora quella? Capo, ho già risposto. Ho risposto anche al lampione, per sicurezza."
+			}
+		],
+		"rissa_a_terra": [
+			{
+				"testo": "Ahi... capo... l'euro... me lo dovevi comunque..."
+			},
+			{
+				"testo": "Uff... capo... per terra ci sto già... non serviva..."
+			},
+			{
+				"testo": "Ahi... la faccia... capo... era l'unica..."
+			}
+		],
+		"rissa_attacca": [
+			{
+				"testo": "Aaah! Prendi questo, capo!"
+			},
+			{
+				"testo": "Allora te le do io, capo! Te le do tutte!"
+			},
+			{
+				"testo": "Basta! Capo, adesso prendi! Ho le mani magre ma dure!"
+			}
+		],
+		"rissa_avverte": [
+			{
+				"testo": "Capo, non mi toccare. Mordo. Giuro che mordo."
+			},
+			{
+				"testo": "Ehi! Giù le mani, capo! Urlo! Urlo forte!"
+			},
+			{
+				"testo": "Capo, stai indietro. Indietro! Io sono pieno di pulci. Ti salto addosso."
+			}
+		],
+		"rissa_difende": [
+			{
+				"testo": "Lascialo stare, capo! Lascialo!"
+			},
+			{
+				"testo": "Lascialo, vigliacco! Capo, prenditela con me! Io sono abituato!"
+			},
+			{
+				"testo": "Ehi! Basta! Lascialo stare, capo! Che a me nessuno mi ha mai difeso, ma io sì!"
+			}
+		],
+		"rissa_fuga": [
+			{
+				"testo": "No no no, capo, la faccia no! Scappo! Guarda come scappo!"
+			},
+			{
+				"testo": "Aiuto! Aiuto! Capo, mi ammazza! Gente!"
+			},
+			{
+				"testo": "No no no! Scappo, capo! Scappo dalla parte della fermata! Lì mi conoscono!"
+			}
+		],
+		"rissa_ostile": [
+			{
+				"testo": "Adesso basta, capo! Adesso ti faccio vedere la strada!"
+			},
+			{
+				"testo": "Fuori, capo! Fuori dalla mia strada! La strada è mia!"
+			},
+			{
+				"testo": "Vattene, delinquente! E lo dico io, capo! Lo dico io!"
+			}
+		],
+		"roba_posa": [
+			{
+				"testo": "Capo, {oggetto} è di {padrone}. Posalo. Te lo dico da esperto."
+			},
+			{
+				"testo": "Capo, {oggetto} è di {padrone}. Mettilo giù piano. Lo dico per te."
+			},
+			{
+				"testo": "Ehi, capo! {oggetto} lì, dov'era. Non è roba tua. Non è neanche roba mia."
+			}
+		],
+		"roba_posa_mia": [
+			{
+				"testo": "Capo! {oggetto} è mio! Rimettilo sul cartone!"
+			},
+			{
+				"testo": "Capo! {oggetto}! Giù! È una delle mie cinque cose!"
+			},
+			{
+				"testo": "Ehi! Quell((o|a)) è ((mio|mia))! {oggetto} mettil((o|a)) giù, capo!"
+			}
+		],
+		"roba_riporta": [
+			{
+				"testo": "Dove vai con {oggetto}, capo? È di {padrone}. Riportalo, che poi danno la colpa a me."
+			},
+			{
+				"testo": "Capo, dove porti {oggetto}? È di {padrone}. Torna indietro. Te lo dico da collega."
+			},
+			{
+				"testo": "Ehi! {oggetto} è di {padrone}, capo! Riportalo! Se no vengono da me a chiedere."
+			}
+		],
+		"roba_riporta_mia": [
+			{
+				"testo": "Capo! Dove vai con {oggetto}? È ((mio|mia))! Torna qui!"
+			},
+			{
+				"testo": "Ehi ehi ehi! {oggetto}! Capo, riportal((o|a)) sotto la tettoia! Subito!"
+			}
+		],
+		"roba_tornata": [
+			{
+				"testo": "Ecco. Bravo capo. Così non danno la colpa a me."
+			},
+			{
+				"testo": "Ecco, capo. A posto. Respiro meglio."
+			},
+			{
+				"testo": "Bravo, capo. Così dormiamo tutti. Io soprattutto."
+			}
+		],
+		"saluto": [
+			{
+				"testo": "{saluto}, capo! Capo. Ce l'hai un euro?"
+			},
+			{
+				"testo": "Oh! Capo! {saluto}. Bella giornata, eh? Bella. Bellissima. Un euro?"
+			},
+			{
+				"testo": "{saluto}, {saluto}. Ti ho visto arrivare, capo. Io vedo tutti arrivare."
+			},
+			{
+				"testo": "{saluto}, capo. Ti aspettavo. Cioè, aspettavo qualcuno con un euro. Sei tu?"
+			}
+		],
+		"saluto@amico": [
+			{
+				"testo": "Capo! Il mio capo preferito! Vieni qua. Non ti chiedo neanche l'euro. Cioè, dopo."
+			}
+		],
+		"saluto@bassa": [
+			{
+				"testo": "Capo. Oggi no. Oggi ho la testa piena di vespe."
+			}
+		],
+		"saluto@casa": [
+			{
+				"testo": "{saluto}, capo. Benvenuto a casa mia. Non pulirti i piedi, non c'è lo zerbino. Non c'è la porta."
+			},
+			{
+				"testo": "Oh, capo! Entra, entra. Cioè, sei già dentro. Non ci sono i muri. Comodo, eh?"
+			}
+		],
+		"saluto@fuori": [
+			{
+				"testo": "{saluto}, capo. Giro. Io giro sempre. Se sto fermo mi raggiungono i pensieri."
+			}
+		],
+		"saluto@mattina": [
+			{
+				"testo": "Capo. Che ore sono? No, non dirmelo. È presto. È sempre presto."
+			}
+		],
+		"saluto@nemico": [
+			{
+				"testo": "Ah. Tu. No, no, no. Gira, capo. Gira."
+			}
+		],
+		"saluto@notte": [
+			{
+				"testo": "Capo! Di notte, eh? Anche tu. Eh eh. La notte è dei migliori. E dei peggiori. Siamo noi."
+			}
+		],
+		"saluto@ospite": [
+			{
+				"testo": "{saluto}, capo. Mi hanno fatto entrare. Io. In una casa vera. Non toccare niente, che poi danno la colpa a me."
+			}
+		],
+		"saluto_nome": [
+			{
+				"testo": "{saluto}, {tuo_nome}! Capo! Un euro?"
+			},
+			{
+				"testo": "Oh, {tuo_nome}. Capo. Ti aspettavo. Cioè, aspetto sempre qualcuno."
+			}
+		],
+		"saluto_nome_dubbio": [
+			{
+				"testo": "{saluto}... {tuo_nome}. Se ti chiami così, capo. A me va bene tutto."
+			},
+			{
+				"testo": "{saluto}, {tuo_nome}. Capo. Se è il tuo nome. Io non chiedo documenti, eh eh."
+			},
+			{
+				"testo": "Oh, {tuo_nome}... così hai detto, no? Capo, i nomi qui vanno e vengono."
+			}
+		],
+		"sbronza_canto": [
+			{
+				"testo": "♪ Quel mazzolin di fiori... che vien dalla fermata... ♪ Eh eh. Capo, l'ho cambiata."
+			},
+			{
+				"testo": "Un brindisi! Al sindaco! Al mio... al sindaco! Al sindaco di tutti! Eh eh!"
+			},
+			{
+				"testo": "♪ La corriera la va, la va... e io rimango qua... ♪"
+			}
+		],
+		"scopo_vita": [
+			{
+				"testo": "Vuoi saperlo, capo? {scopo}. Ecco. Adesso lo sai. Non dirlo al sindaco."
+			},
+			{
+				"testo": "Capo... {scopo}. Lo penso tutte le notti. Ridi pure. No, non ridere."
+			}
+		],
+		"scopo_vita_no": [
+			{
+				"testo": "Lo scopo? Capo, arrivare a domani. Domani poi ci penso."
+			},
+			{
+				"testo": "Che domanda, capo. Un euro, poi un altro. Poi vediamo."
+			}
+		],
+		"scritto_chi": [
+			{
+				"testo": "Chi, capo? Un nome. Io i nomi li so tutti. Le facce, quasi."
+			},
+			{
+				"testo": "Di chi parli? Capo, qui siamo pochi ma non così pochi."
+			}
+		],
+		"scritto_dove": [
+			{
+				"testo": "Dove, capo? Qui ci sono la piazza, l'osteria, la chiesa, la fermata. La fermata è la migliore."
+			},
+			{
+				"testo": "Quale posto? Capo, spiegati. Io conosco ogni angolo dove si può dormire."
+			}
+		],
+		"scritto_non_capisce": [
+			{
+				"testo": "Eh? Capo, ripeti. Più lento. Io sono lento."
+			},
+			{
+				"testo": "Capo, non ho capito niente. Ma niente niente. Sarà la roba. O sarai tu."
+			}
+		],
+		"scritto_non_conosci": [
+			{
+				"testo": "Chi? Capo, tu sei appena arrivato. Quello non lo conosci, e forse non esiste."
+			},
+			{
+				"testo": "Eh eh. Capo, parli di gente che non hai mai visto. Come me quando sono fatto."
+			}
+		],
+		"scritto_non_ora": [
+			{
+				"testo": "Di questo no, capo. Adesso no. Dopo, forse. Dopo è sempre meglio."
+			},
+			{
+				"testo": "Capo, su questo ho la bocca cucita. Il filo l'ho rubato. Scherzo."
+			}
+		],
+		"scritto_si_o_no": [
+			{
+				"testo": "Sì o no, capo? Uno dei due. Io di solito dico sì, poi vediamo."
+			},
+			{
+				"testo": "Capo, è un sì? Un no? Un boh? Il boh lo capisco meglio."
+			}
+		],
+		"scuse_accettate": [
+			{
+				"testo": "Va bene, capo. Scusato. Io perdono subito, costa meno."
+			},
+			{
+				"testo": "Eh eh. Va bene, capo. Scuse accettate. Un euro e siamo pari, eh. Scherzo. Quasi."
+			},
+			{
+				"testo": "Ok, ok, capo. Pace. Io non porto rancore, non ho le tasche per portarlo."
+			}
+		],
+		"scuse_fredde": [
+			{
+				"testo": "Eh. Scusa, scusa. Le scuse non si mangiano, capo."
+			},
+			{
+				"testo": "Sì, sì, capo. Scuse. Le scuse non si mangiano, eh."
+			},
+			{
+				"testo": "Mh. Le ho sentite, capo. Le ho sentite. Adesso vai."
+			}
+		],
+		"segreto_ammette": [
+			{
+				"testo": "…Eh eh. Capo. Sì. Sì. È vero. Lo sai. Adesso lo sai. E adesso?"
+			},
+			{
+				"testo": "Ok. Ok, capo. Mi hai preso. Preso preso. Che ci fai, con questa cosa?"
+			}
+		],
+		"segreto_gia_promesso": [
+			{
+				"testo": "Lo so, capo. Me l'hai già detto. Mi fido. Mi fido, eh."
+			},
+			{
+				"testo": "Già promesso, capo. Promesso promesso. Basta una volta, no?"
+			}
+		],
+		"segreto_grato": [
+			{
+				"testo": "…Capo. Grazie. Davvero. Nessuno mi dice mai una cosa così. Mai."
+			},
+			{
+				"testo": "Tu sei a posto, capo. A posto a posto. Me lo ricordo, giuro."
+			}
+		],
+		"segreto_nega": [
+			{
+				"testo": "Io? Capo, no. No no. Chi te l'ha detto? Quello lì? Quello lì mente. Sempre."
+			},
+			{
+				"testo": "Eh eh. Ma che dici, capo. Io dormo sotto la tettoia, io. Non faccio niente."
+			}
+		],
+		"segreto_nega_basta": [
+			{
+				"testo": "Basta, capo. Basta basta. Non mi va. Vado a fare un giro."
+			},
+			{
+				"testo": "Non ho niente da dire, capo. Niente. Zero. Ciao."
+			}
+		],
+		"segreto_offerta_no": [
+			{
+				"testo": "Non li vuoi? Capo… allora cosa vuoi? Dimmelo. Dimmelo, che mi agito."
+			},
+			{
+				"testo": "Niente soldi? Strano, capo. Strano strano. E allora?"
+			}
+		],
+		"segreto_offerta_si": [
+			{
+				"testo": "Ecco, capo. {soldi}. E noi due non ci siamo mai visti. Mai mai."
+			},
+			{
+				"testo": "{soldi}. Tieni. Adesso siamo amici, capo. Amici zitti."
+			}
+		],
+		"segreto_offre": [
+			{
+				"testo": "Capo… quella cosa che sai. Ti do {soldi}. Tutto quello che ho. E non ne parli. Ok? Ok?"
+			},
+			{
+				"testo": "Senti, capo. {soldi}. Non è tanto. Ma tu stai zitto. Affare, capo?"
+			}
+		],
+		"sfida_al_padrone": [
+			{
+				"testo": "Va bene, capo. Lo chiedo a {padrone}. Tanto passa di qui."
+			},
+			{
+				"testo": "Va bene, capo. Chiedo a {padrone}. Passa sempre di qui. Tutti passano di qui."
+			},
+			{
+				"testo": "Non me lo dici? Allora lo chiedo a {padrone}, capo. Io ho tempo. Tantissimo."
+			}
+		],
+		"sfida_chiede": [
+			{
+				"testo": "Capo, capo. {oggetto} è di {padrone}. Come mai ce l'hai tu? Eh eh. Non giudico. Chiedo."
+			},
+			{
+				"testo": "Capo, aspetta. {oggetto}. È di {padrone}. Come mai ce l'hai tu? Chiedo per curiosità. Molta."
+			},
+			{
+				"testo": "Eh eh. {oggetto}, capo. Di {padrone}. E adesso è tuo? Racconta."
+			}
+		],
+		"sfida_chiede_mio": [
+			{
+				"testo": "Capo! {oggetto}! È mio! Ho tre cose in tutto e una ce l'hai tu!"
+			},
+			{
+				"testo": "Capo, {oggetto}. È ((mio|mia)). Lo riconosco. Ha il mio odore."
+			},
+			{
+				"testo": "Fermo, capo! {oggetto} è roba mia! Come mai ce l'hai tu?"
+			}
+		],
+		"sfida_colto_casa": [
+			{
+				"testo": "In casa di {padrone}, dici? Eh eh. Capo, e tu cosa facevi in casa di {padrone}?"
+			},
+			{
+				"testo": "Casa di {padrone}? Capo, quindi c'eri. Dentro. Io non ci entro neanche quando piove."
+			}
+		],
+		"sfida_colto_cero": [
+			{
+				"testo": "{luogo}? Capo, c'ero anch'io, {luogo}. Io ci sono sempre. Per terra non c'era niente. Guardo sempre per terra."
+			},
+			{
+				"testo": "Capo, {luogo} l'ho rastrellato io stamattina. Se c'era qualcosa per terra ce l'avrei io."
+			}
+		],
+		"sfida_colto_contraddice": [
+			{
+				"testo": "Aspetta, capo. Prima hai detto un'altra cosa. Anche io dico cose diverse, ma io sono fatto."
+			},
+			{
+				"testo": "Eh eh. Capo, prima era un'altra storia. Mettiti d'accordo con te stesso. Io ci provo da anni."
+			}
+		],
+		"sfida_colto_io": [
+			{
+				"testo": "Io? Io non ti ho dato niente, capo. Io non do niente a nessuno. Non ho niente."
+			},
+			{
+				"testo": "Da me? Capo, io non regalo. Io chiedo. È diverso. Non ci sei cascato?"
+			}
+		],
+		"sfida_colto_versione": [
+			{
+				"testo": "Strano, capo. A {chi} hai raccontato un'altra cosa. Alla fermata le storie si incontrano."
+			},
+			{
+				"testo": "Eh eh. Capo, {chi} mi ha detto un'altra versione. La tua. Diversa."
+			}
+		],
+		"sfida_crede": [
+			{
+				"testo": "Ti credo, capo. Io credo a tutti. È più riposante."
+			},
+			{
+				"testo": "Ah, ok, capo. Allora niente. Io credo. È più facile."
+			},
+			{
+				"testo": "Va bene, capo. Ci credo. Oggi ci credo. Domani vediamo."
+			}
+		],
+		"sfida_crede_mio": [
+			{
+				"testo": "Trovat((o|a)), dici. Può essere, capo. Ma è ((mio|mia)). Me ((lo|la)) ridai?"
+			},
+			{
+				"testo": "Va bene, capo, l'hai trovat((o|a)). Ma era ((mio|mia)). Ridammel((o|a)), che ho poca roba."
+			}
+		],
+		"sfida_dico_dato": [
+			{
+				"testo": "Me l'ha dat((o|a)) {padrone}. Capo, sì. A me. Pure io ricevo regali, ogni tanto."
+			},
+			{
+				"testo": "Regalo di {padrone}. Giuro. Chiediglielo. Ma piano, che si vergogna."
+			}
+		],
+		"sfida_dico_mio": [
+			{
+				"testo": "È ((mio|mia)), capo. Da sempre. Da prima della lamiera."
+			},
+			{
+				"testo": "Mi((o|a)). Mi((o|a)) mi((o|a)). Ce l'ho da anni. L'unica cosa che ho da anni."
+			}
+		],
+		"sfida_dico_rendo": [
+			{
+				"testo": "Hai ragione, capo. Tieni. Non lo volevo neanche. Cioè, un po' sì."
+			},
+			{
+				"testo": "Va bene, va bene. Tieni. Capo, vedi? Onesto. Segnalo."
+			}
+		],
+		"sfida_dico_rifiuto": [
+			{
+				"testo": "Affari miei, capo. Io non chiedo dei tuoi."
+			},
+			{
+				"testo": "Non te lo dico. Capo, la fermata ha i suoi segreti."
+			}
+		],
+		"sfida_dico_trovato": [
+			{
+				"testo": "L'ho trovat((o|a)) per terra, capo. Io guardo sempre per terra. È il mio lavoro."
+			},
+			{
+				"testo": "Era lì. Per terra. Capo, quello che sta per terra è di chi lo trova. È la regola della fermata."
+			}
+		],
+		"sfida_indaga": [
+			{
+				"testo": "Ah sì? Capo, dove? Quando? Io i posti li so tutti. Dimmi il posto."
+			},
+			{
+				"testo": "Per terra dove, capo? A che ora? Io a quell'ora c'ero ovunque."
+			}
+		],
+		"sfida_insiste": [
+			{
+				"testo": "Dai, capo. A me puoi dirlo. Tra colleghi."
+			},
+			{
+				"testo": "Capo, non ho capito. Te l'ho chiesto con le buone. Dove l'hai pres((o|a))?"
+			},
+			{
+				"testo": "Dai, capo. Dimmi dove. Io non lo dico a nessuno. Lo dico solo al lampione."
+			}
+		],
+		"sfida_lascia": [
+			{
+				"testo": "Vabbè, capo. Non ho visto niente. Io non vedo mai niente."
+			},
+			{
+				"testo": "Va bene, capo. Niente. Non ho chiesto niente. Non ero neanche qui."
+			},
+			{
+				"testo": "Lascia stare, capo. Io dimentico. Dimentico tanto, è il mio dono."
+			}
+		],
+		"sfida_minaccia": [
+			{
+				"testo": "Capo, o la riporti o lo dico in giro. E io in giro ci sto tutto il giorno."
+			},
+			{
+				"testo": "Mi prendi in giro, capo? È roba mia! Vai via, e non è finita. Io ho tempo. Tanto tempo."
+			},
+			{
+				"testo": "Capo, non ci provare. È mia. Via di qui, che lo racconto a tutta la fermata."
+			}
+		],
+		"sfida_non_capisce": [
+			{
+				"testo": "Eh? Capo, chiaro. Dimmelo chiaro. Dove l'hai pres((o|a))?"
+			},
+			{
+				"testo": "Non ho capito, capo. Sono lento. Rispiega. Dove, l'hai pres((o|a))?"
+			}
+		],
+		"sfida_non_ci_credo_su": [
+			{
+				"testo": "{chi}? No, capo. {chi} una cosa così non la fa. Lo conosco. Mi conosce."
+			},
+			{
+				"testo": "Eh eh. {chi}? Capo, inventane un'altra. {chi} non c'entra."
+			}
+		],
+		"sfida_non_crede": [
+			{
+				"testo": "Eh eh. No, capo. Questa non la bevo. E io bevo tutto."
+			},
+			{
+				"testo": "Sarà, capo. Sarà sarà. Io intanto ti guardo."
+			},
+			{
+				"testo": "Mah. Capo, questa non me la bevo. E io mi bevo quasi tutto."
+			}
+		],
+		"sfida_restituito": [
+			{
+				"testo": "Bravo capo. Onesto. Uno di noi due doveva esserlo."
+			},
+			{
+				"testo": "Ecco, capo. A posto. Visto? Non era difficile."
+			},
+			{
+				"testo": "Bravo capo. Così mi piaci. Così dormo."
+			}
+		],
+		"sfida_riporti": [
+			{
+				"testo": "Riportalo a {padrone}, capo. Dai retta a uno che le ha prese."
+			},
+			{
+				"testo": "Bravo, capo. Riportal((o|a)) a {padrone}. Ti starà cercando. Io so cosa vuol dire cercare."
+			},
+			{
+				"testo": "Riporta tutto a {padrone}, capo. Poi passa che ti stringo la mano. Lavata."
+			}
+		],
+		"sfida_vago": [
+			{
+				"testo": "Non sai dove, non sai quando. Eh eh. Capo, è la mia risposta. Me la stai copiando."
+			},
+			{
+				"testo": "Comodo, capo. Non ricordi niente. Io almeno ho la scusa della roba."
+			}
+		],
+		"soccorso_corre": [
+			{
+				"testo": "Tieni duro! Capo, arrivo! Arrivo arrivo!"
+			},
+			{
+				"testo": "Aspetta! Non morire! Capo, arrivo! Non sono veloce ma arrivo!"
+			}
+		],
+		"soccorso_fatto": [
+			{
+				"testo": "Respira, capo. Così. Bravo. Io ci sono. Il cartone è qui sotto."
+			},
+			{
+				"testo": "Ecco... piano. Non muoverti. Capo, guarda me. Guarda me e respira."
+			}
+		],
+		"spiega_accetta": [
+			{
+				"testo": "Va bene, capo. Capito. Capita a tutti. A me capita ogni giorno."
+			},
+			{
+				"testo": "Va bene, capo. Passi. Ma la prossima volta mi chiedi prima. E mi dai l'euro."
+			},
+			{
+				"testo": "Ok, capo. Acqua passata. Alla fontana ne passa tanta."
+			}
+		],
+		"spiega_bugia": [
+			{
+				"testo": "C'ero io, capo! Ero lì! Ti ho visto! E adesso mi dici di no?"
+			},
+			{
+				"testo": "Non sei stato tu? Capo, ero dietro il muretto. Ho visto tutto. Tutto tutto."
+			}
+		],
+		"spiega_chiede": [
+			{
+				"testo": "Capo, aspetta. {motivo}. Perché, capo? Dimmelo. Io ascolto."
+			},
+			{
+				"testo": "Capo, una cosa: {motivo}. Spiegami. Io ascolto. Ascolto sempre."
+			},
+			{
+				"testo": "Ehi, capo. {motivo}. Allora? Dimmi il perché. Mi piacciono i perché."
+			}
+		],
+		"spiega_chiede_sentito": [
+			{
+				"testo": "Senti, capo. In paese dicono che {fatto}. Alla fermata è arrivata. È vera?"
+			},
+			{
+				"testo": "Capo, si dice che {fatto}. Io non giudico. Ma chiedo."
+			}
+		],
+		"spiega_crede": [
+			{
+				"testo": "Eh, in effetti {chi} parla tanto, capo. Più di me. Va bene, niente."
+			},
+			{
+				"testo": "Sarà come dici, capo. Le voci sono voci. Io lo so meglio di tutti."
+			}
+		],
+		"spiega_fredda": [
+			{
+				"testo": "Sarà, capo. Io intanto ti guardo. Ho tempo. Tanto."
+			},
+			{
+				"testo": "Mh. Va bene. Capo, le parole costano poco. Le mie niente."
+			}
+		],
+		"spiega_rifiuta": [
+			{
+				"testo": "No, capo. Non mi torna. E a me torna quasi tutto."
+			},
+			{
+				"testo": "Troppo comodo, capo. Via. Via via."
+			},
+			{
+				"testo": "Non me la racconti giusta, capo. Io le storie le so riconoscere. Le racconto io."
+			}
+		],
+		"spiega_ripreso": [
+			{
+				"testo": "E questo lo riprendo io, capo. Grazie. Torna a casa. Cioè, alla tettoia."
+			},
+			{
+				"testo": "Ecco. Torna dal suo padrone. Che sono io. Capo, ciao."
+			}
+		],
+		"spiega_sfida": [
+			{
+				"testo": "Ah sì, capo? Allora fuori dai piedi. Dai miei piedi. Che sono due."
+			},
+			{
+				"testo": "Bella risposta, capo. Me la ricordo. Me la scrivo sul muro."
+			}
+		],
+		"strafatto_sproloquio": [
+			{
+				"testo": "Capo, i lampioni oggi sono sette. Sette! Uno è nuovo. O è una persona. Ferma. Lunga."
+			},
+			{
+				"testo": "Shh. Senti? Il talco. La montagna respira talco. Io lo sento nel naso. Cioè, no."
+			},
+			{
+				"testo": "Ho un piano, capo. Un piano grandissimo. Con una lattina. Poi ti dico. Domani. Forse domani."
+			}
+		],
+		"tono_diretto_bene": [
+			{
+				"testo": "Dritto al punto. Bravo capo. Il tempo è denaro, e io non ho nessuno dei due."
+			},
+			{
+				"testo": "Così mi piace, capo. Senza giri. I giri li faccio io, a piedi."
+			},
+			{
+				"testo": "Bravo. Chiaro. Capo, uno che parla dritto qui ancora non l'avevo visto."
+			}
+		],
+		"tono_diretto_male": [
+			{
+				"testo": "Piano, capo. Piano. Non sono mica in caserma."
+			},
+			{
+				"testo": "Capo, piano coi modi. Mi spavento. E quando mi spavento scappo."
+			},
+			{
+				"testo": "Oh, capo. Sembri il sindaco. Cioè, no. Lui non mi parla proprio."
+			}
+		],
+		"tono_gentile_bene": [
+			{
+				"testo": "Capo... sei gentile. Non ci sono abituato. Mi viene da grattarmi."
+			},
+			{
+				"testo": "Grazie, capo. Grazie grazie. Questa me la tengo. Non si vende ma me la tengo."
+			},
+			{
+				"testo": "Capo, sei buono. Lo sento. Ho il naso per i buoni. Pochi, ma li sento."
+			}
+		],
+		"tono_gentile_male": [
+			{
+				"testo": "Cosa vuoi, capo? Quando sono gentili vogliono sempre qualcosa."
+			},
+			{
+				"testo": "Eh eh. Capo, troppo zucchero. Dove sta il trucco?"
+			},
+			{
+				"testo": "Gentile gentile. E poi? Capo, la gentilezza alla fermata costa cara."
+			}
+		],
+		"tono_scherzo_bene": [
+			{
+				"testo": "Eh eh eh! Capo! Questa è bella! Questa la rivendo!"
+			},
+			{
+				"testo": "Eh eh eh! Capo, mi hai fatto ridere! Mi fa male la pancia. Mi fa sempre male, ma adesso ridendo."
+			},
+			{
+				"testo": "Ahah! Capo! Questa la racconto al prete mercoledì!"
+			}
+		],
+		"tono_scherzo_male": [
+			{
+				"testo": "Ridi, capo, ridi. Ridono tutti."
+			},
+			{
+				"testo": "Sì, capo. Ridi tu, che hai la casa."
+			},
+			{
+				"testo": "Capo, questa non l'ho capita. Forse non c'era niente da capire."
+			}
+		],
+		"tra_congedo": [
+			{
+				"testo": "Ciao {chi}. Ciao capo."
+			},
+			{
+				"testo": "Vai, {chi}. Io resto. Io resto sempre."
+			},
+			{
+				"testo": "Ci si vede, {chi}. Alla fermata, dove sennò."
+			},
+			{
+				"testo": "Ciao {chi}. Se trovi un euro, sai dove abito."
+			}
+		],
+		"tra_corte": [
+			{
+				"testo": "{chi}... stasera, un bicchiere? Io e te. Cioè, tu paghi, io ti guardo. Eh eh."
+			},
+			{
+				"testo": "Senti, {chi}. Stasera all'osteria? Mi lavo la faccia. Tutta."
+			}
+		],
+		"tra_giu": [
+			{
+				"testo": "{chi}, capo, che faccia. Siediti qua. Il cartone è largo."
+			},
+			{
+				"testo": "Lascia stare, {chi}. Oggi è una di quelle. Lo sai com'è."
+			},
+			{
+				"testo": "No, {chi}. Oggi no. Oggi ho le vespe in testa."
+			}
+		],
+		"tra_grazie": [
+			{
+				"testo": "{chi}, capo, grazie. Io mi ricordo: {motivo}."
+			},
+			{
+				"testo": "{chi}, grazie. {motivo}. Non me lo scordo. Ho poco spazio, ma per questo sì."
+			},
+			{
+				"testo": "Ehi, {chi}. {motivo}. Grazie, capo. Te lo devo."
+			}
+		],
+		"tra_grazie_risposta": [
+			{
+				"testo": "Ma figurati, {chi}. Un euro e siamo pari, eh eh."
+			},
+			{
+				"testo": "Figurati, {chi}. Era niente. Come quello che ho."
+			},
+			{
+				"testo": "Ma va', {chi}. Tra noi. Eh eh."
+			}
+		],
+		"tra_impegno": [
+			{
+				"testo": "Dopo, {chi}: {impegno}. Giuro."
+			},
+			{
+				"testo": "Scappo, {chi}. Tra poco {impegno}."
+			},
+			{
+				"testo": "Devo andare, {chi}: {impegno}. Sì, anch'io."
+			}
+		],
+		"tra_invito": [
+			{
+				"testo": "{chi}, stasera all'osteria? Offri tu, capo. Io porto la compagnia."
+			},
+			{
+				"testo": "{chi}, un bicchiere stasera? Offro io. Cioè, offro la compagnia. Il vino vediamo."
+			},
+			{
+				"testo": "Stasera all'osteria, {chi}? Ci vediamo fuori. Dentro Gigi non mi vuole."
+			}
+		],
+		"tra_invito_no": [
+			{
+				"testo": "Stasera no, {chi}. Ho un giro. Cioè, ho da fare."
+			},
+			{
+				"testo": "Stasera no, {chi}. Sono stanco. Stanco stanco."
+			},
+			{
+				"testo": "No, {chi}. Un'altra sera. Stasera ho da guardare la corriera."
+			}
+		],
+		"tra_invito_si": [
+			{
+				"testo": "Sì, {chi}! Sì capo! Vengo subito. Vengo adesso."
+			},
+			{
+				"testo": "Volentieri, {chi}! A stasera! Mi pettino!"
+			},
+			{
+				"testo": "Sì, {chi}. Ci sono. Sono sempre libero."
+			}
+		],
+		"tra_nome_diverso": [
+			{
+				"testo": "{sentito}? Ma a me il forestiero ha detto {nome}, {chi}! Due nomi. Furbo."
+			},
+			{
+				"testo": "Aspetta, {chi}. Tu dici {sentito}. A me ha detto {nome}. Qualcuno racconta balle. Non io."
+			}
+		],
+		"tra_notte": [
+			{
+				"testo": "{chi}! Ancora in giro? A quest'ora ci sono solo io. E il Lungo."
+			},
+			{
+				"testo": "Oh, {chi}. Di notte. Eh eh. Non ti ho visto, e tu non hai visto me."
+			}
+		],
+		"tra_pace": [
+			{
+				"testo": "{chi}, capo, basta. Pace. Non ho la forza di tenere il muso."
+			},
+			{
+				"testo": "{chi}, senti. Mettiamoci una pietra sopra. Una grossa, che non si alza più."
+			},
+			{
+				"testo": "Dai, {chi}. Basta musi. Ne ho già uno storto di mio."
+			}
+		],
+		"tra_pace_risposta": [
+			{
+				"testo": "Pace, {chi}. Pace pace."
+			},
+			{
+				"testo": "Va bene, {chi}. Pietra sopra. Io ci dormo sopra, anche."
+			},
+			{
+				"testo": "Ok, {chi}. Pace. Mi sta bene. Mi sta proprio bene."
+			}
+		],
+		"tra_saluto": [
+			{
+				"testo": "Oh, {chi}! Capo! Un euro?"
+			},
+			{
+				"testo": "{saluto}, {chi}. Tutto a posto, capo?"
+			},
+			{
+				"testo": "Oh, {chi}. Capo. Che si dice?"
+			},
+			{
+				"testo": "Eccolo, {chi}. Passi di qui? Passano tutti."
+			}
+		],
+		"tra_saluto_amico": [
+			{
+				"testo": "{chi}! Capo mio! Vieni qua!"
+			},
+			{
+				"testo": "{chi}! Che bello! Siediti, che il cartone è largo."
+			},
+			{
+				"testo": "Oh, {chi}! Ti stavo pensando. Cioè, pensavo a niente, ma poi sei arrivato."
+			}
+		],
+		"tra_saluto_coppia": [
+			{
+				"testo": "Eccoti, {chi}. Ti aspettavo. Ti ho tenuto il posto al sole."
+			},
+			{
+				"testo": "{chi}! Finalmente. Eh eh. Mi sono lavato le mani. Una."
+			}
+		],
+		"tra_saluto_cotta": [
+			{
+				"testo": "Ah... ciao, {chi}. Ciao. Io... ciao."
+			},
+			{
+				"testo": "{chi}. Eh eh. Ehm. Bella giornata. Cioè, sei... la giornata è bella."
+			}
+		],
+		"tra_saluto_rancore": [
+			{
+				"testo": "{chi}. Eh. Ti vedo, capo."
+			},
+			{
+				"testo": "Mh. {chi}."
+			}
+		],
+		"tra_segreto": [
+			{
+				"testo": "{chi}, senti. Quella faccenda. {voce}. Dobbiamo stare attenti. Quello in divisa annusa."
+			},
+			{
+				"testo": "Ehi, {chi}. Piano. {voce}. Se gira, giriamo anche noi. Lontano."
+			}
+		],
+		"tra_segreto_zitto": [
+			{
+				"testo": "Shh, {chi}. Non qui. Ci sono le orecchie."
+			},
+			{
+				"testo": "Zitto, {chi}. Dopo. Al solito posto. Cioè, al sasso."
+			}
+		],
+		"tra_sera": [
+			{
+				"testo": "Già buio, {chi}. Si accendono i lampioni. Li conto io."
+			},
+			{
+				"testo": "Si è fatto scuro, {chi}. Adesso comincia il mio turno."
+			}
+		],
+		"tra_sfuriata": [
+			{
+				"testo": "{chi}! Capo! {motivo}! E io dovrei stare zitto?"
+			},
+			{
+				"testo": "{chi}! Te lo dico in faccia: {motivo}. E non mi è andata giù. Neanche con l'acqua."
+			},
+			{
+				"testo": "No, {chi}. Basta. {motivo}. Anche un povero si arrabbia, sai?"
+			}
+		],
+		"tra_sfuriata_risposta": [
+			{
+				"testo": "Oh, {chi}, calma, capo, calma. Mi fai venire il tic."
+			},
+			{
+				"testo": "Ma senti questo. {chi}, ti ascolti quando parli?"
+			},
+			{
+				"testo": "Eh eh. {chi}, urli tanto. Io sono sordo da un orecchio. Prova l'altro."
+			}
+		],
+		"tra_tempo_nebbia": [
+			{
+				"testo": "Nebbia, {chi}. Bella, eh? Non si vede chi ti guarda."
+			},
+			{
+				"testo": "Che nebbia, {chi}. Il campanile è sparito. Speriamo torni."
+			},
+			{
+				"testo": "Nebbia, {chi}. Si cammina a naso. Io il naso ce l'ho buono."
+			},
+			{
+				"testo": "{chi}, con questa nebbia ti ho sentito prima di vederti. Hai i passi pesanti."
+			}
+		],
+		"tra_tempo_sereno": [
+			{
+				"testo": "Sole, {chi}. Gratis. Prendine, capo."
+			},
+			{
+				"testo": "Bella giornata, {chi}. Si asciuga il cartone."
+			},
+			{
+				"testo": "Sole, {chi}! Oggi non ho freddo. Quasi."
+			},
+			{
+				"testo": "{chi}, che cielo. Si vede fino al fondovalle. Si vede anche la corriera che non arriva."
+			}
+		],
+		"tra_tempo_velato": [
+			{
+				"testo": "Grigio, {chi}. Grigio grigio. Io lo sento nelle ossa, capo. Nelle ossa e nelle tasche."
+			},
+			{
+				"testo": "Grigio, {chi}. Grigio grigio. Stasera forse piove."
+			},
+			{
+				"testo": "{chi}, il cielo ha la mia faccia oggi. Eh eh."
+			},
+			{
+				"testo": "Nuvole, {chi}. Sposto la roba sotto la lamiera. Per sicurezza."
+			}
+		],
+		"tra_voce": [
+			{
+				"testo": "{chi}, capo, senti questa: {voce}."
+			},
+			{
+				"testo": "{chi}, capo, senti questa... eh eh... {voce}. Me l'ha detto il vento. Il vento e la Pina."
+			},
+			{
+				"testo": "{chi}, capo. Ascolta. {voce}. Io non l'ho detto."
+			},
+			{
+				"testo": "Alla fermata dicono che {voce}, {chi}. Io riferisco."
+			}
+		],
+		"tra_voce_crede": [
+			{
+				"testo": "Ma dai, {chi}! Lo sapevo. Cioè, non lo sapevo. Ma ci stava."
+			},
+			{
+				"testo": "Ma va', {chi}? Questa non la sapevo. Io!"
+			},
+			{
+				"testo": "Davvero, {chi}? Eh eh. Me la segno."
+			}
+		],
+		"tra_voce_dubbio": [
+			{
+				"testo": "Boh, {chi}. Me ne raccontano tante, capo."
+			},
+			{
+				"testo": "Mah, {chi}. Io non ci credo. E io credo a tutto."
+			},
+			{
+				"testo": "Sarà, {chi}. Me ne raccontano tante. Le metto in fila."
+			}
+		],
+		"troppo_pesante": [
+			{
+				"testo": "Capo, quello non si alza. Neanche con due euro di forza."
+			},
+			{
+				"testo": "Troppo pesante, capo. Lascialo lì. Io lascio sempre tutto lì."
+			}
+		],
+		"voce": [
+			{
+				"testo": "Capo, senti questa, senti: {voce}. Io sto alla fermata, sento tutto."
+			},
+			{
+				"testo": "Si dice, si dice... {voce}. Vale un euro, questa?"
+			},
+			{
+				"testo": "Capo, una calda calda: {voce}. Me l'ha portata il vento della corriera."
+			},
+			{
+				"testo": "Ascolta, capo. {voce}. Non dire che te l'ho detto io. Tanto non ti crede nessuno, se lo dici."
+			}
+		],
+		"voce_a_me": [
+			{
+				"testo": "A me? {persona}? Capo, a me non fanno niente. Non ho niente da fare."
+			},
+			{
+				"testo": "Di me, {persona}? Eh. Non lo sapevo. Adesso dormo con tutti e due gli occhi aperti."
+			}
+		],
+		"voce_da_te": [
+			{
+				"testo": "Capo, questa me l'hai già detta tu. Te la rivendo? Mezzo euro."
+			},
+			{
+				"testo": "Eh eh. Me l'hai raccontata tu, capo. Ne so quanto prima. Cioè poco."
+			}
+		],
+		"voce_falsa_su_di_me": [
+			{
+				"testo": "Io? Capo, di me ne dicono tante. Questa però è falsa. Le altre scegli tu."
+			},
+			{
+				"testo": "Questa su di me? Falsa, capo. Falsa falsa. Le vere sono peggio, eh eh."
+			},
+			{
+				"testo": "Capo, chi la dice mente. Io sarò storto, ma questa non l'ho fatta."
+			}
+		],
+		"voce_gia_nota": [
+			{
+				"testo": "La so, capo. La so da ieri. Alla fermata arriva tutto prima."
+			},
+			{
+				"testo": "Vecchia, capo. Vecchia come il mio sacco a pelo."
+			},
+			{
+				"testo": "Questa? Capo, la sapevano anche i passeri. Prima di me, quasi."
+			}
+		],
+		"voce_nuova": [
+			{
+				"testo": "{persona}? Ma va! Capo, questa non la sapevo. E io le so tutte."
+			},
+			{
+				"testo": "{persona}? Capo! Questa vale. Vale almeno un euro. Te lo do io, l'euro. Cioè, no."
+			},
+			{
+				"testo": "Ma dai, {persona}. Capo, me la segno. Sulla mano, che il quaderno non ce l'ho."
+			}
+		],
+		"voce_piaccio": [
+			{
+				"testo": "A me? {persona}? Capo... a me? Eh eh. Mi sistemo i capelli. Quelli che ho."
+			},
+			{
+				"testo": "{persona} pensa a me? Capo, non scherzare. Che mi viene il batticuore e non ho le medicine. Quelle giuste."
+			}
+		],
+		"voce_vera_su_di_me": [
+			{
+				"testo": "Eh. Sì, capo. Quella è vera. Non la dire in giro. Cioè, la sanno già."
+			},
+			{
+				"testo": "Capo... chi te l'ha detta? Eh. Non importa. Non ripeterla."
+			},
+			{
+				"testo": "Ah. Capo. Quella. Va bene, è vera. Adesso cambia discorso, per favore."
+			}
+		]
+	}
+}

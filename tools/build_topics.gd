@@ -2,7 +2,8 @@ extends SceneTree
 ## Genera gli argomenti dei dialoghi: un file per abitante in tools/argomenti/<abitante>.gd
 ## diventa data/dialogue/argomenti/<abitante>.tres (un TopicBook). I file che cominciano
 ## con "_" sono aiutanti. Controlla che gli id siano unici, che i seguiti abbiano un padre
-## e che i segreti nominati esistano. Uso:
+## e che i segreti nominati esistano. Chi ha gli argomenti come dati
+## (tools/argomenti/testi/<abitante>.json, editor dei dialoghi) li prende da lì. Uso:
 ##   godot --headless --path . --script res://tools/build_topics.gd
 
 const SOURCES := "res://tools/argomenti"
@@ -13,13 +14,20 @@ func _init() -> void:
 	var failed := false
 	var count := 0
 	var catalog := SecretCatalog.load_dir(SecretCatalog.DIR)
+	var npcs: Array[String] = []
 	for file in DirAccess.get_files_at(SOURCES):
-		if not file.ends_with(".gd") or file.begins_with("_"):
-			continue
-		var npc := file.trim_suffix(".gd")
-		var script: GDScript = load("%s/%s" % [SOURCES, file])
+		if file.ends_with(".gd") and not file.begins_with("_"):
+			npcs.append(file.trim_suffix(".gd"))
+	for id in DialogueSources.editable_npcs():
+		if FileAccess.file_exists(DialogueSources.topic_path(id)) and not npcs.has(String(id)):
+			npcs.append(String(id))
+	for npc in npcs:
 		var book := TopicBook.new()
-		book.topics.assign(script.call("topics"))
+		if FileAccess.file_exists(DialogueSources.topic_path(StringName(npc))):
+			# testi come dati (editor dei dialoghi)
+			book.topics.assign(DialogueSources.load_topics(StringName(npc)))
+		else:
+			book.topics.assign((load("%s/%s.gd" % [SOURCES, npc]) as GDScript).call("topics"))
 		var ids := {}
 		for t in book.topics:
 			if ids.has(t.id):

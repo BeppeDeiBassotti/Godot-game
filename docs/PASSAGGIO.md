@@ -182,6 +182,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Taccuino** (J): voci, persone, indizi, promesse, bugie.
 - **Coerenza** con quello che succede: chi dorme dorme, a messa si sussurra, attività dette in prima persona, domande sull'attività in corso, domande già fatte in grigio, voci che non tornano indietro al giocatore come conferma.
 - Babbling vocale (sillabe, bus "Voci").
+- **Editor dei dialoghi** (scheda «Dialoghi» di Godot, `docs/EDITOR_DIALOGHI.md`, prova del 07/12/2026 solo con Bill): frasi, argomenti e scene in Ink si cambiano senza codice. **Le frasi e gli argomenti di Bill ora sono in `tools/voci/testi/bill.json` e `tools/argomenti/testi/bill.json`**: chi aggiunge frasi a Bill le scrive lì, non nei `.gd`. Gli altri abitanti si portano con `tools/editor_dialoghi/converti.gd` quando l'utente dice che l'editor va bene.
 
 ### Percezione e proprietà (`percezione_e_proprieta.md`)
 - **Vista** (cono, luce, muri) e **udito** (passi), indicatore visto/nascosto, "sa che sei in casa". "In casa" vuol dire tra i muri (`BuildingZones`), non sotto la gronda.
