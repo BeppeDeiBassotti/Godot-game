@@ -15,6 +15,13 @@ const SETTING_INKY := "editor_dialoghi/cartella_inky"
 ## la prima volta, nella cartella dei dati di Godot. Stessa versione di tools/ink/compila.sh.
 const TOOL_DIR := "user://inklecate_1.1.1"
 const TOOL_URL := "https://github.com/inkle/ink/releases/download/v1.1.1/inklecate_%s.zip"
+## L'impronta (SHA-256) di ogni ZIP ufficiale della v1.1.1, presa il 07/12/2026: se il file
+## scaricato non è identico non si usa.
+const TOOL_SHA256 := {
+	"windows": "6f317cb4c59bf1b31c6dd61e80c6a2287a1d8c241a703f0586f736ae00871aab",
+	"linux": "26f4e188e02536d6e99e73e71d9b13e2c2144187f1368a87e82fd5066176cff8",
+	"mac": "c516402bca5fa249a7712e62591b048b137eba3098c53f9fb85a4253f9b9e2c0",
+}
 const PORT_COLOR := Color(0.95, 0.75, 0.3)
 const FLOW_COLOR := Color(0.6, 0.8, 1.0)
 
@@ -484,11 +491,15 @@ func _search(dir: String, depth: int) -> String:
 	return ""
 
 
+func _platform() -> String:
+	return "windows" if OS.get_name() == "Windows" else ("mac" if OS.get_name() == "macOS" else "linux")
+
+
 func _download() -> void:
 	if _downloading:
 		return
 	_downloading = true
-	var platform := "windows" if OS.get_name() == "Windows" else ("mac" if OS.get_name() == "macOS" else "linux")
+	var platform := _platform()
 	DirAccess.make_dir_recursive_absolute(TOOL_DIR)
 	var http := HTTPRequest.new()
 	http.download_file = TOOL_DIR.path_join("inklecate.zip")
@@ -506,6 +517,10 @@ func _on_downloaded(result: int, code: int, _headers: PackedStringArray, _body: 
 	var zip_path := TOOL_DIR.path_join("inklecate.zip")
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		status.emit("Download del compilatore delle scene non riuscito (%d/%d): riprova con «Esporta per il gioco»." % [result, code])
+		return
+	if FileAccess.get_sha256(zip_path) != TOOL_SHA256[_platform()]:
+		DirAccess.remove_absolute(zip_path)
+		status.emit("Il compilatore scaricato non è quello ufficiale (impronta diversa): non lo uso.")
 		return
 	var zip := ZIPReader.new()
 	if zip.open(zip_path) != OK:
