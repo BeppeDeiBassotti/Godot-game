@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo", &"bill"]
 ## Segnaposto che PlayerTalk.fill riempie sempre nel dialogo.
 const ALWAYS := ["saluto", "npc", "azione", "sto"]
-## Segnaposto che arrivano in ogni battuta, di qualunque situazione (PlayerTalk.fill).
+## Segnaposto che arrivano in ogni battuta, di qualunque situazione (LineGrammar.render).
 const EVERYWHERE := ["dopo_dove", "dopo_ora"]
 ## Situazioni del frasario comune e quelle senza tabella LINES, con i loro segnaposto.
 const OTHERS := {
