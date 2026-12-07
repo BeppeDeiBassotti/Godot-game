@@ -6,7 +6,7 @@
 script = ExtResource("1_anim")
 id = &"maiale_ernesto"
 display_name = "Il maiale da tartufi di Ernesto"
-model_path = "res://assets/modelli/animali/maiale_ernesto.glb"
+model_path = "res://assets/modelli/animali/maiale_ernesto.tscn"
 body_size = Vector3(0.4, 0.6, 1.0)
 walk_speed = 1.0
 run_speed = 3.0

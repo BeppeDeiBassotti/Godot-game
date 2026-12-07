@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AnimalDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/nature/animal_definition.gd" id="1_anim"]
+
+[resource]
+script = ExtResource("1_anim")
+id = &"cavallo"
+display_name = "Cavallo"
+model_path = "res://assets/modelli/animali/cavallo.tscn"
+body_size = Vector3(0.6, 1.6, 2.2)
+walk_speed = 0.8
+run_speed = 6.0
+health = 220.0
+flee_distance = 4.0
+wander_radius = 9.0
+sound = &"cavallo"
+sleep_from = 22
+sleep_to = 5
+pet_name = "il cavallo"
+pet_reaction = "sbuffa e abbassa il muso"
+loot = {"carne_cruda": 9}

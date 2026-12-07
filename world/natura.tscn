@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://world/nature/bosco_natura.gd" id="1_bosco"]
 [ext_resource type="PackedScene" path="res://actors/animal/animal.tscn" id="2_animale"]
@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/animali/maiale_ernesto.tres" id="8_maiale_ernesto"]
 [ext_resource type="Resource" path="res://data/animali/mucca.tres" id="9_mucca"]
 [ext_resource type="Resource" path="res://data/animali/bianchina.tres" id="10_bianchina"]
+[ext_resource type="Resource" path="res://data/animali/pecora.tres" id="11_pecora"]
+[ext_resource type="Resource" path="res://data/animali/cavallo.tres" id="12_cavallo"]
 
 [node name="Natura" type="Node3D"]
 
@@ -80,6 +82,22 @@ definition = ExtResource("9_mucca")
 [node name="Mucca4" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 0, 57)
 definition = ExtResource("9_mucca")
+
+[node name="Pecora1" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, 67)
+definition = ExtResource("11_pecora")
+
+[node name="Pecora2" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 0, 64)
+definition = ExtResource("11_pecora")
+
+[node name="Pecora3" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 70)
+definition = ExtResource("11_pecora")
+
+[node name="Cavallo" parent="Fauna" instance=ExtResource("2_animale")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, 55)
+definition = ExtResource("12_cavallo")
 
 [node name="Ginevra" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -14)

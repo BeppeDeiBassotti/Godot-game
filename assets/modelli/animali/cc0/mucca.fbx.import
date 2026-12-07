@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://chuv1t4l5jro3"
-path="res://.godot/imported/mucca.glb-a8bd80c11a5a66727e60c9e620cb648c.scn"
+uid="uid://by8wn3iibql5l"
+path="res://.godot/imported/mucca.fbx-2b6fcdfb10bfad3b64556e62e991634b.scn"
 
 [deps]
 
-source_file="res://assets/modelli/animali/mucca.glb"
-dest_files=["res://.godot/imported/mucca.glb-a8bd80c11a5a66727e60c9e620cb648c.scn"]
+source_file="res://assets/modelli/animali/cc0/mucca.fbx"
+dest_files=["res://.godot/imported/mucca.fbx-2b6fcdfb10bfad3b64556e62e991634b.scn"]
 
 [params]
 
@@ -32,7 +32,7 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=false
+animation/trimming=true
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
@@ -40,6 +40,7 @@ materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
 _subresources={}
-gltf/naming_version=1
-gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+fbx/importer=0
+fbx/allow_geometry_helper_nodes=false
+fbx/embedded_image_handling=1
+fbx/naming_version=2

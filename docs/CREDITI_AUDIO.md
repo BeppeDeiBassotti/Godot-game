@@ -92,6 +92,8 @@ Gli altri suoni in `assets/audio/` (`.wav`) sono generati da codice (`tools/audi
 | `mucca.ogg` | OpenGameArt CC0 (copia 8) | Technopeasant ([fonte](https://opengameart.org/content/baby-animals-sounds-pack)) | `baby-animals-sounds-pack/baby-animals_0/Moo.ogg` |
 | `capra.ogg` | OpenGameArt CC0 (copia 8) | Technopeasant ([fonte](https://opengameart.org/content/baby-animals-sounds-pack)) | `baby-animals-sounds-pack/baby-animals_0/Bleat.ogg` |
 | `maiale.ogg` | OpenGameArt CC0 (copia 8) | Technopeasant ([fonte](https://opengameart.org/content/baby-animals-sounds-pack)) | `baby-animals-sounds-pack/baby-animals_0/Squeal.ogg` |
+| `pecora.ogg` | OpenGameArt CC0 (copia 8) | Technopeasant ([fonte](https://opengameart.org/content/baby-animals-sounds-pack)) | `baby-animals-sounds-pack/baby-animals_0/Baa.ogg` |
+| `cavallo.ogg` | OpenGameArt CC0 (copia 8) | Technopeasant ([fonte](https://opengameart.org/content/baby-animals-sounds-pack)) | `baby-animals-sounds-pack/baby-animals_0/Whinny.ogg` |
 | `gatto.ogg` | OpenGameArt CC0 (copia 8) | Technopeasant ([fonte](https://opengameart.org/content/baby-animals-sounds-pack)) | `baby-animals-sounds-pack/baby-animals_0/Meow.ogg` |
 | `cinghiale.ogg` | OpenGameArt CC0 (copia 1) | fvcalderan ([fonte](https://opengameart.org/content/boar-0)) | `boar-0/boar_0.ogg` |
 | `zombie_verso_1.ogg` | OpenGameArt CC0 (copia 10) | AntumDeluge ([fonte](https://opengameart.org/content/undead-moans)) | `undead-moans/undead-moans/undead-1.ogg` |

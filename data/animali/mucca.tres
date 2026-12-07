@@ -6,7 +6,7 @@
 script = ExtResource("1_anim")
 id = &"mucca"
 display_name = "Mucca"
-model_path = "res://assets/modelli/animali/mucca.glb"
+model_path = "res://assets/modelli/animali/mucca.tscn"
 body_size = Vector3(0.6, 1.35, 1.9)
 walk_speed = 0.5
 run_speed = 2.5

@@ -12,12 +12,24 @@ fermo, dorme, scappa, segue il padrone, carica, morto. Il corpo è `Animal` (`ac
 gli fa paura (il personaggio più vicino, se si avvicina **accovacciato** lo spaventa da metà distanza:
 `AnimalBrain.threat_crouching`, `CROUCH_FLEE`) e segue `brain.target`.
 
+### Modelli
+
+Scelta dell'utente (07/12/2026): mucca, maiale (quello di Ernesto), pecora e cavallo usano i modelli **CC0 di
+Quaternius** (Farm Animals Pack); gli altri restano generati da codice. Gli FBX li scarica
+`tools/modelli/importa_cc0.py` (a commit fisso da un mirror su GitHub) in `assets/modelli/animali/cc0/`, crediti in
+`docs/CREDITI_MODELLI.md`. Nella lista `ANIMALI` una riga con `cc0={"file": ..., "scala": ...}` fa scrivere a
+`genera_natura.py` la scena `assets/modelli/animali/<id>.tscn` che gira il modello verso −Z e lo porta alla misura.
+Le animazioni vere le guida `AnimalAnim` (`actors/animal/animal_anim.gd`): fermo, passo lento, passo, corsa dalla
+velocità, fermo rallentato quando dorme, caduta alla morte (mucca e cavallo); pecora e maiale hanno solo "fermo" e
+camminano con il dondolio di `Animal._animate()` come gli animali generati. Tre pecore e un cavallo pascolano con
+mucche e capre (`world/natura.tscn`).
+
 ## Carezze
 
 Regola (utente, 02/12/2026): gli animali si possono accarezzare.
 
 - Si guardano e si preme **E**: il suggerimento è "E: accarezza il gatto" (`AnimalDefinition.pet_name`). Solo le bestie
-  con una `pet_reaction` si lasciano toccare: gatto, cane di Ottavio, maiale di Ernesto, mucche, capre. Cinghiali e
+  con una `pet_reaction` si lasciano toccare: gatto, cane di Ottavio, maiale di Ernesto, mucche, capre, pecore, cavallo. Cinghiali e
   lepri sono selvatici: niente suggerimento, e scappano prima che tu arrivi.
 - `AnimalBrain.pet(now, rng)` → `PetResult`: `ACCEPTS` (si ferma qualche secondo, anche se dormiva, e per
   `CALM_HOURS` non scappa più da chi gli passa vicino), `SHIES` (stava scappando, caricava, o è stata ferita da meno di

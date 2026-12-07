@@ -43,7 +43,7 @@ Audio.attach_loop(self, &"amb_fiume", -6.0, 25.0)    # continuo, attaccato a un 
 Audio.has_sound(&"cane")                             # esiste?
 ```
 
-Suoni già pronti da usare: `porta_apri`, `porta_chiudi`, `porta_bloccata` (maniglia di una porta chiusa a chiave), `chiave`, `scasso` (grimaldello), `campana`, `cane`, `mucca`, `capra`, `maiale`, `gatto`, `cinghiale`, `amb_fiume`.
+Suoni già pronti da usare: `porta_apri`, `porta_chiudi`, `porta_bloccata` (maniglia di una porta chiusa a chiave), `chiave`, `scasso` (grimaldello), `campana`, `cane`, `mucca`, `capra`, `maiale`, `pecora`, `cavallo`, `gatto`, `cinghiale`, `amb_fiume`.
 
 Un id che non esiste non rompe niente: scrive un avviso una volta sola e resta in silenzio.
 

@@ -4,7 +4,7 @@ extends Node3D
 ##   godot --path . res://tools/foto/animali.tscn -- file=/percorso/foto
 ## Esce da solo; senza `file=` non scrive niente.
 
-const TREES: Array[String] = ["cinghiale", "lepre", "gatto", "cane_ottavio", "maiale_ernesto", "mucca", "capra", "bianchina"]
+const TREES: Array[String] = ["cinghiale", "lepre", "gatto", "cane_ottavio", "maiale_ernesto", "mucca", "pecora", "cavallo", "capra", "bianchina"]
 
 var _frames := 0
 var _out := ""
@@ -39,7 +39,8 @@ func _ready() -> void:
 	ground.material_override = gm
 	add_child(ground)
 	for i in TREES.size():
-		var scene := load("res://assets/modelli/animali/%s.glb" % TREES[i]) as PackedScene
+		var def := load("res://data/animali/%s.tres" % TREES[i]) as AnimalDefinition
+		var scene := load(def.model_path) as PackedScene
 		var t := scene.instantiate() as Node3D
 		t.rotation_degrees.y = -50.0
 		t.position = Vector3((i - (TREES.size() - 1) / 2.0) * 2.2, 0, 0)

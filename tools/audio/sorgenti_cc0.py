@@ -141,6 +141,8 @@ SUONI: list[tuple] = [
 	("mucca", "oga-8", "baby-animals-sounds-pack/baby-animals_0/Moo.ogg", {"picco": 0.8, **_BABY}),
 	("capra", "oga-8", "baby-animals-sounds-pack/baby-animals_0/Bleat.ogg", {"picco": 0.7, **_BABY}),
 	("maiale", "oga-8", "baby-animals-sounds-pack/baby-animals_0/Squeal.ogg", {"picco": 0.7, **_BABY}),
+	("pecora", "oga-8", "baby-animals-sounds-pack/baby-animals_0/Baa.ogg", {"picco": 0.7, **_BABY}),
+	("cavallo", "oga-8", "baby-animals-sounds-pack/baby-animals_0/Whinny.ogg", {"picco": 0.75, **_BABY}),
 	("gatto", "oga-8", "baby-animals-sounds-pack/baby-animals_0/Meow.ogg", {"picco": 0.7, **_BABY}),
 	("cinghiale", "oga", "boar-0/boar_0.ogg", {"picco": 0.8, **_oga("fvcalderan", "boar-0")}),
 	# Zombie
