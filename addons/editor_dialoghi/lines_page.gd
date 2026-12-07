@@ -93,6 +93,13 @@ func save() -> String:
 		var problem := DialogueSources.check_key(key)
 		if problem != "":
 			return "Frasi NON salvate: %s (%s)" % [problem, key]
+		for e: Dictionary in lines[key]:
+			var bad := DialogueSources.check_line(String(e.get("testo", "")))
+			if bad != "":
+				_key = key
+				_fill_tree()
+				_show_key(key)
+				return "Frasi NON salvate: in «%s» %s" % [DialogueSources.describe_key(key), bad]
 	var err := DialogueSources.save_lines(npc, lines)
 	if err == OK:
 		err = DialogueSources.rebuild_voice(npc)
