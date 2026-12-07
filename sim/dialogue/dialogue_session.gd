@@ -824,7 +824,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 		elif known_level == 0:
 			text = LineGrammar.render(t.refusal, mind, rng, LineGrammar.PLAYER, true) if t.refusal != "" else say_or(&"rifiuto", ctx, rng, "Non sono cose che <<la|ti>> riguardano.")
 		else:
-			var said: String = t.lie if bool(st["lied"]) and known_level == 3 else t.answer(known_level)
+			var said: String = t.answer_again(known_level, bool(st["lied"]))
 			text = "%s %s" % [say_or(&"gia_detto", ctx, rng, "<<Gliel'ho|Te l'ho>> già detto."), LineGrammar.register(said, LineGrammar.uses_tu(mind))]
 	npc_line = PlayerTalk.fill(text, mind, ctx.hour)
 	return npc_line
@@ -837,8 +837,8 @@ func deflect_chance(_topic: DialogueTopic) -> float:
 
 
 ## Probabilità (0..1) che al posto della verità dica la bugia.
-func lie_chance(_t: DialogueTopic) -> float:
-	return clampf(0.2 + suspicion() / 100.0 + (50.0 - mind.personality.morality) / 100.0, 0.0, 0.9)
+func lie_chance(t: DialogueTopic) -> float:
+	return clampf(t.lie_base / 100.0 + suspicion() / 100.0 + (50.0 - mind.personality.morality) / 100.0, 0.0, 0.9)
 
 
 ## Cosa pensa l'NPC di `person`: dipende da affetto e fiducia veri tra i due.
@@ -1017,7 +1017,10 @@ func _choice_option(c: DialogueChoice) -> DialogueOption:
 
 
 func _topic_option(t: DialogueTopic) -> DialogueOption:
-	var o := DialogueOption.make(DialogueOption.Kind.TOPIC, t.question)
+	var text := t.question
+	if RepeatTalk.answered(mind, t):
+		text = RepeatTalk.question(t, int((mind.topic_progress[t.id] as Dictionary).get("asks", 0)))
+	var o := DialogueOption.make(DialogueOption.Kind.TOPIC, text)
 	o.topic = t
 	return o
 

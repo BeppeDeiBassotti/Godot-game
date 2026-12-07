@@ -14,7 +14,7 @@ const TOPIC_DIR := "res://tools/argomenti/testi"
 const T := preload("res://tools/argomenti/_base.gd")
 ## I campi di un argomento nell'ordine in cui li mostra l'editor (gli altri dopo).
 const TOPIC_ORDER: Array[String] = ["id", "question", "parent_id", "about", "answer_surface", "min_rapport_surface",
-	"answer_half", "min_rapport_half", "answer_truth", "min_rapport_truth", "refusal", "lie",
+	"answer_half", "min_rapport_half", "answer_truth", "min_rapport_truth", "refusal", "again_surface", "again_half", "again_truth", "question_again", "lie", "lie_base", "lie_again",
 	"teaches_surface", "teaches_half", "teaches_truth", "lie_teaches", "requires_knowledge",
 	"hidden_by_knowledge", "requires_any_clue", "during_actions", "seen_things", "secret_id",
 	"sensitivity", "affection_delta", "trust_delta"]
@@ -98,7 +98,14 @@ static func load_topic_dicts(npc_id: StringName) -> Array[Dictionary]:
 
 
 static func save_topic_dicts(npc_id: StringName, topics: Array[Dictionary]) -> Error:
-	return _write(topic_path(npc_id), {"abitante": String(npc_id), "argomenti": topics})
+	var clean: Array[Dictionary] = []
+	for d in topics:
+		var c := {}
+		for k: String in d:
+			if not k.begins_with("_"):  # i segni dell'editor (es. "_nuovo") non vanno nel file
+				c[k] = d[k]
+		clean.append(c)
+	return _write(topic_path(npc_id), {"abitante": String(npc_id), "argomenti": clean})
 
 
 ## Un argomento come dato (solo i campi diversi dal valore di partenza, più id e domanda).
@@ -126,8 +133,9 @@ static func topic_from_dict(d: Dictionary) -> DialogueTopic:
 	var fields := d.duplicate()
 	var id := StringName(String(fields.get("id", "")))
 	var question := String(fields.get("question", ""))
-	for k: String in ["id", "question", "nota"]:
-		fields.erase(k)
+	for k: String in fields.keys():
+		if k in ["id", "question", "nota"] or k.begins_with("_"):
+			fields.erase(k)
 	for k: String in fields.keys():
 		if fields[k] is Array:
 			var names: Array[StringName] = []
@@ -267,8 +275,181 @@ static func check_topics(topics: Array[Dictionary]) -> Array[String]:
 		elif ids.has(id):
 			out.append("Due argomenti con lo stesso id «%s»" % id)
 		ids[id] = true
+	var parent_of := {}
 	for d in topics:
 		var parent := String(d.get("parent_id", ""))
+		parent_of[String(d.get("id", ""))] = parent
 		if parent != "" and not ids.has(parent):
 			out.append("«%s» segue «%s», che non c'è" % [d.get("id", ""), parent])
+		if String(d.get("question", "")).strip_edges() == "":
+			out.append("«%s» non ha la domanda del giocatore" % d.get("id", ""))
+		if String(d.get("answer_surface", "")).strip_edges() == "" and String(d.get("answer_half", "")).strip_edges() == "" and String(d.get("answer_truth", "")).strip_edges() == "":
+			out.append("«%s» non ha nessuna risposta" % d.get("question", d.get("id", "")))
+		for f: String in ["question", "answer_surface", "answer_half", "answer_truth", "refusal", "lie", "again_surface", "again_half", "again_truth", "lie_again"]:
+			var problem := check_line(String(d.get(f, "")))
+			if problem != "":
+				out.append("«%s»: %s" % [d.get("question", d.get("id", "")), problem])
+	# Seguiti in cerchio (A segue B che segue A): la domanda non comparirebbe mai.
+	for id: String in parent_of:
+		var seen := {id: true}
+		var at: String = parent_of[id]
+		while at != "" and parent_of.has(at):
+			if seen.has(at):
+				out.append("«%s» segue una domanda che a sua volta segue lei: è un cerchio" % id)
+				break
+			seen[at] = true
+			at = parent_of[at]
+	return out
+
+
+## "" se una frase si può usare, altrimenti cosa non va (parentesi lasciate aperte).
+static func check_line(text: String) -> String:
+	for pair: Array in [["[[", "]]", "[[una|altra]]"], ["<<", ">>", "<<Lei|tu>>"], ["{", "}", "{segnaposto}"]]:
+		if text.count(pair[0]) != text.count(pair[1]):
+			return "parentesi %s … %s lasciata aperta (si scrive così: %s)" % [pair[0], pair[1], pair[2]]
+	var depth := 0
+	for i in text.length():
+		if text.substr(i, 2) == "<<":
+			depth += 1
+		elif text.substr(i, 2) == ">>":
+			depth -= 1
+			if depth < 0:
+				return ">> prima di << (si scrive così: <<Lei|tu>>)"
+	return ""
+
+
+# --- etichette delle cose che il giocatore sa --------------------------------------------
+
+## I campi di un argomento che contengono etichette, e cosa vuol dire esserci.
+const KNOWLEDGE_FIELDS := {
+	"teaches_surface": "si scopre con la risposta di superficie",
+	"teaches_half": "si scopre con la mezza verità",
+	"teaches_truth": "si scopre con la verità",
+	"lie_teaches": "resta in testa dopo la bugia",
+	"requires_knowledge": "serve per far comparire la domanda",
+	"hidden_by_knowledge": "fa sparire la domanda",
+}
+
+
+## Il titolo del taccuino di un'etichetta ("" se non ne ha: sim/dialogue/notebook_titles.gd).
+static func knowledge_title(label: String) -> String:
+	return String(NotebookTitles.TITLES.get(StringName(label), ""))
+
+
+## Tutte le etichette conosciute: quelle con un titolo nel taccuino e quelle usate negli argomenti.
+static func knowledge_labels(own_topics: Array[Dictionary] = []) -> Array[String]:
+	var seen := {}
+	for k: StringName in NotebookTitles.TITLES:
+		seen[String(k)] = true
+	for d in own_topics:
+		for f: String in KNOWLEDGE_FIELDS:
+			for x: Variant in d.get(f, []):
+				seen[String(x)] = true
+	var dir := "res://data/dialogue/argomenti"
+	if DirAccess.dir_exists_absolute(dir):
+		for file in DirAccess.get_files_at(dir):
+			var book: TopicBook = (load("%s/%s" % [dir, file]) as TopicBook) if file.ends_with(".tres") else null
+			if book == null:
+				continue
+			for t in book.topics:
+				for f: String in KNOWLEDGE_FIELDS:
+					for x: Variant in t.get(f):
+						seen[String(x)] = true
+	var out: Array[String] = []
+	out.assign(seen.keys())
+	out.sort()
+	return out
+
+
+## Dove compare un'etichetta: [{kind: "argomento"|"scena"|"segreto", npc, id, knot, what, path, line}].
+## Per l'abitante aperto valgono gli argomenti in memoria (anche non salvati).
+static func knowledge_usages(label: String, own_npc: StringName, own_topics: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for d in own_topics:
+		for f: String in KNOWLEDGE_FIELDS:
+			if (d.get(f, []) as Array).has(label):
+				out.append({"kind": "argomento", "npc": String(own_npc), "id": String(d.get("id", "")),
+					"what": "«%s»: %s" % [d.get("question", ""), KNOWLEDGE_FIELDS[f]]})
+	var dir := "res://data/dialogue/argomenti"
+	if DirAccess.dir_exists_absolute(dir):
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".tres") or file.get_basename() == String(own_npc):
+				continue
+			var book := load("%s/%s" % [dir, file]) as TopicBook
+			if book == null:
+				continue
+			for t in book.topics:
+				for f: String in KNOWLEDGE_FIELDS:
+					if (t.get(f) as Array).has(StringName(label)):
+						out.append({"kind": "argomento", "npc": file.get_basename(), "id": String(t.id),
+							"what": "%s, «%s»: %s" % [file.get_basename().capitalize(), t.question, KNOWLEDGE_FIELDS[f]]})
+	var word := RegEx.create_from_string("(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % label)
+	var ink_dir := "res://data/dialogue/ink"
+	if DirAccess.dir_exists_absolute(ink_dir):
+		for file in DirAccess.get_files_at(ink_dir):
+			if not file.ends_with(".ink"):
+				continue
+			var knot := ""
+			var lines := FileAccess.get_file_as_string("%s/%s" % [ink_dir, file]).split("\n")
+			for i in lines.size():
+				var s := lines[i].strip_edges()
+				if s.begins_with("==="):
+					knot = s.trim_prefix("===").trim_suffix("===").strip_edges().trim_suffix("=").strip_edges()
+				elif word.search(s) != null:
+					out.append({"kind": "scena", "path": "%s/%s" % [ink_dir, file], "knot": knot, "line": i + 1,
+						"what": "Scena «%s»%s" % [file.get_basename(), (", riquadro «%s»" % knot) if knot != "" else ", intestazione"]})
+	var sec_dir := "res://tools/segreti"
+	if DirAccess.dir_exists_absolute(sec_dir):
+		for file in DirAccess.get_files_at(sec_dir):
+			if not file.ends_with(".gd") or file.begins_with("_"):
+				continue
+			var path := "%s/%s" % [sec_dir, file]
+			var lines := FileAccess.get_file_as_string(path).split("\n")
+			for i in lines.size():
+				if word.search(lines[i]) != null:
+					out.append({"kind": "segreto", "path": path, "line": i + 1,
+						"what": "Segreti di %s (riga %d)" % [file.get_basename().capitalize(), i + 1]})
+					break
+	return out
+
+
+# --- nomi da scegliere negli altri campi ----------------------------------------------------
+
+## Le scelte per un campo che vuole un nome: [[id, descrizione], …] in ordine.
+## `kind`: "segreto", "indizio", "posto" (posti e persone).
+static func name_choices(kind: String) -> Array:
+	var found := {}
+	match kind:
+		"segreto", "indizio":
+			var dir := "res://data/segreti"
+			if DirAccess.dir_exists_absolute(dir):
+				for file in DirAccess.get_files_at(dir):
+					var sheet: SecretSheet = (load("%s/%s" % [dir, file]) as SecretSheet) if file.ends_with(".tres") else null
+					if sheet == null:
+						continue
+					for sec in sheet.secrets:
+						var who := String(sec.owner_id).capitalize()
+						if kind == "segreto":
+							found[String(sec.id)] = "%s: %s" % [who, sec.title]
+						else:
+							for c in sec.clues:
+								found[String(c.id)] = "%s, «%s»%s" % [who, sec.title, (": " + c.note) if c.note != "" else ""]
+		"posto":
+			var npcs := "res://data/npcs"
+			if DirAccess.dir_exists_absolute(npcs):
+				for file in DirAccess.get_files_at(npcs):
+					var def: NpcDefinition = (load("%s/%s" % [npcs, file]) as NpcDefinition) if file.ends_with(".tres") else null
+					if def != null:
+						found[String(def.id)] = "persona: %s" % def.display_name
+			var scene := "res://world/paese.tscn"
+			if FileAccess.file_exists(scene):
+				var re := RegEx.create_from_string("place_id = &?\"([a-z_0-9]+)\"")
+				for m in re.search_all(FileAccess.get_file_as_string(scene)):
+					if not found.has(m.get_string(1)):
+						found[m.get_string(1)] = "posto"
+	var keys := found.keys()
+	keys.sort()
+	var out: Array = []
+	for k: String in keys:
+		out.append([k, found[k]])
 	return out

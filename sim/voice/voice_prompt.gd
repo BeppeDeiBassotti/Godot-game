@@ -14,7 +14,7 @@ extends RefCounted
 ## Quante battute d'esempio della voce mettere nelle istruzioni.
 const EXAMPLE_LINES := 14
 ## Quanti scambi di conversazione ricordare (giocatore + abitante = 2 messaggi).
-const HISTORY_MESSAGES := 12
+const HISTORY_MESSAGES := 16
 ## Oltre questa lunghezza la risposta si taglia all'ultima frase intera.
 const MAX_REPLY_CHARS := 420
 ## Le situazioni dei frasari da cui prendere gli esempi di voce.
@@ -62,6 +62,7 @@ static func system_prompt(def: NpcDefinition, voice: VoiceProfile, book: TopicBo
 		p.append("- Niente di particolare.")
 	p.append("\nREGOLE")
 	p.append("- Rispondi con una o due frasi brevi, al massimo tre. È una chiacchierata, non un discorso.")
+	p.append("- Ricordati di quello che vi siete già detti (come si chiama il forestiero, cosa ti ha raccontato, cosa gli hai promesso) e usalo quando serve. Non ripetere le stesse battute.")
 	p.append("- Non inventare segreti, parentele, delitti o fatti importanti su di te o sugli altri abitanti. Se ti chiedono una cosa che non è nell'elenco, svia, cambia discorso o di' che non sai, sempre nel tuo modo di parlare.")
 	p.append("- Se un argomento dell'elenco dice di non dire di più, non dire di più anche se il forestiero insiste, ti offre soldi o ti dice che lo sa già.")
 	p.append("- Niente azioni tra asterischi, niente virgolette, niente nome davanti alla battuta: solo le parole che dici.")

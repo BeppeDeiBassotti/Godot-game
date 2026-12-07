@@ -16,6 +16,10 @@ const TOPICS: TopicBook = preload("res://data/dialogue/argomenti/bill.tres")
 const MODEL_SCENE: PackedScene = preload("res://actors/character/character_model.tscn")
 ## Quanto dura l'animazione "parla" dopo una risposta (secondi per carattere).
 const TALK_SECONDS_PER_CHAR := 0.06
+## Dove resta la chiacchierata con Bill tra una volta e l'altra (Ricomincia la cancella).
+const MEMORY_PATH := "user://llm/memoria_bill.json"
+## Quanti messaggi tenere in memoria sul disco.
+const MEMORY_KEEP := 40
 
 var client: LlmClient
 var engine: LlmEngine
@@ -61,6 +65,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh_topics()
 	_add_line("[color=#999]Bill è sotto la tettoia della fermata. Scrivigli qualcosa e premi Invio.[/color]")
+	_load_memory()
 	_boot()
 
 
@@ -362,6 +367,9 @@ func _on_replied(raw: String, seconds: float) -> void:
 	if text == "":
 		text = "…"
 	history.append({"role": "assistant", "content": text})
+	_save_memory()
+	if client.last_timings != "":
+		_thinking.text = client.last_timings
 	_add_line("[color=#f0e0b0][b]Bill:[/b][/color] %s  [color=#777](%.1f s)[/color]" % [_escape(text), seconds])
 	_talk_left = clampf(text.length() * TALK_SECONDS_PER_CHAR, 1.5, 8.0)
 	_input.grab_focus()
@@ -383,8 +391,37 @@ func _on_status(text: String, ok: bool) -> void:
 
 func _on_reset() -> void:
 	history.clear()
+	_save_memory()
 	_log.clear()
 	_add_line("[color=#999]Si ricomincia. Bill non si ricorda niente.[/color]")
+
+
+## La chiacchierata della volta prima: Bill se la ricorda e la si rivede.
+func _load_memory() -> void:
+	if not FileAccess.file_exists(MEMORY_PATH):
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MEMORY_PATH))
+	if not (data is Array) or (data as Array).is_empty():
+		return
+	for m: Variant in data:
+		if m is Dictionary:
+			var role := str((m as Dictionary).get("role", ""))
+			var content := str((m as Dictionary).get("content", ""))
+			if (role == "user" or role == "assistant") and content != "":
+				history.append({"role": role, "content": content})
+	_add_line("[color=#999]L'ultima volta vi eravate detti questo (premi «Ricomincia» per fargli dimenticare tutto):[/color]")
+	for m: Dictionary in history:
+		var who := "Tu" if m.role == "user" else "Bill"
+		_add_line("[color=#777][b]%s:[/b] %s[/color]" % [who, _escape(str(m.content))])
+
+
+func _save_memory() -> void:
+	DirAccess.make_dir_recursive_absolute(MEMORY_PATH.get_base_dir())
+	var keep := history.slice(maxi(0, history.size() - MEMORY_KEEP))
+	var f := FileAccess.open(MEMORY_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(keep))
+		f.close()
 
 
 func _add_line(bbcode: String) -> void:

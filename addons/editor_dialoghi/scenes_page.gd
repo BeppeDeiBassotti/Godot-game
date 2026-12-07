@@ -15,6 +15,13 @@ const SETTING_INKY := "editor_dialoghi/cartella_inky"
 ## la prima volta, nella cartella dei dati di Godot. Stessa versione di tools/ink/compila.sh.
 const TOOL_DIR := "user://inklecate_1.1.1"
 const TOOL_URL := "https://github.com/inkle/ink/releases/download/v1.1.1/inklecate_%s.zip"
+## L'impronta (SHA-256) di ogni ZIP ufficiale della v1.1.1, presa il 07/12/2026: se il file
+## scaricato non è identico non si usa.
+const TOOL_SHA256 := {
+	"windows": "6f317cb4c59bf1b31c6dd61e80c6a2287a1d8c241a703f0586f736ae00871aab",
+	"linux": "26f4e188e02536d6e99e73e71d9b13e2c2144187f1368a87e82fd5066176cff8",
+	"mac": "c516402bca5fa249a7712e62591b048b137eba3098c53f9fb85a4253f9b9e2c0",
+}
 const PORT_COLOR := Color(0.95, 0.75, 0.3)
 const FLOW_COLOR := Color(0.6, 0.8, 1.0)
 
@@ -111,6 +118,26 @@ func open(npc_id: StringName) -> void:
 		return
 	_scene_menu.select(0)
 	_open_scene(_files[0])
+
+
+## Apre una scena su un riquadro (dai rimandi delle etichette).
+func show_scene(path: String, knot: String) -> void:
+	var i := _files.find(path)
+	if i < 0:
+		status.emit("La scena %s non è di questo abitante." % path.get_file())
+		return
+	if path != _path:
+		if dirty:
+			status.emit("Prima salva o ricarica la scena aperta.")
+			return
+		_scene_menu.select(i)
+		_open_scene(path)
+	if knot != "" and _graph.has_node(NodePath(knot)):
+		_graph.set_selected(_graph.get_node(NodePath(knot)))
+		_show_knot(knot)
+		var node := _graph.get_node(NodePath(knot)) as GraphNode
+		_graph.scroll_offset = node.position_offset * _graph.zoom - Vector2(60, 60)
+		_need_frame = false
 
 
 ## Le scene di un abitante: i .ink con "# abitante: <id>" nell'intestazione.
@@ -431,14 +458,43 @@ func _compile() -> String:
 		return "scarico il compilatore delle scene (una volta sola, circa 20 MB): esporto appena ha finito"
 	var ink := ProjectSettings.globalize_path(_path)
 	var json := ink.get_basename() + ".json"
+	# Prima in una copia di prova: il .json del gioco si sostituisce solo se la scena
+	# si compila e passa tutti i controlli (InkSceneCheck), così una scena rotta non
+	# arriva mai nel gioco.
+	var trial := ProjectSettings.globalize_path(TOOL_DIR).path_join("prova_%s.json" % _path.get_file().get_basename())
 	var out: Array = []
-	var code := OS.execute(exe, ["-o", json, ink], out, true)
+	var code := OS.execute(exe, ["-o", trial, ink], out, true)
 	if code != 0:
 		push_warning("Scena in Ink: " + "\n".join(PackedStringArray(out)))
-		return "La scena ha un errore, il gioco non è aggiornato: %s" % "".join(PackedStringArray(out)).strip_edges().left(200)
+		return "ERRORE nella scena, il gioco usa ancora la versione di prima: %s" % _first_error(PackedStringArray(out))
+	var problems := check_scene(trial)
+	if not problems.is_empty():
+		return "La scena ha un problema, il gioco usa ancora la versione di prima: %s%s" % [problems[0], (" (e altri %d)" % (problems.size() - 1)) if problems.size() > 1 else ""]
+	DirAccess.copy_absolute(trial, json)
+	DirAccess.remove_absolute(trial)
 	if Engine.is_editor_hint():
 		EditorInterface.get_resource_filesystem().scan()
 	return "esportata per il gioco"
+
+
+## I problemi di una scena compilata: si carica e si provano tutte le strade, come in CI.
+static func check_scene(json_path: String) -> Array[String]:
+	var errors: Array[String] = []
+	var scene := InkSceneRun.load_scene(json_path, errors)
+	if scene == null:
+		return errors if not errors.is_empty() else ["la scena non si carica"] as Array[String]
+	errors.append_array(InkSceneCheck.problems(scene))
+	return errors
+
+
+## La prima riga utile dell'errore del compilatore, senza il percorso del file.
+static func _first_error(lines: PackedStringArray) -> String:
+	for l in "\n".join(lines).split("\n"):
+		var t := l.strip_edges()
+		if t.begins_with("ERROR") or t.contains("error"):
+			var at := t.find("line ")
+			return (t.substr(at) if at >= 0 else t).left(200)
+	return "\n".join(lines).strip_edges().left(200)
 
 
 func _find_inklecate() -> String:
@@ -484,11 +540,15 @@ func _search(dir: String, depth: int) -> String:
 	return ""
 
 
+func _platform() -> String:
+	return "windows" if OS.get_name() == "Windows" else ("mac" if OS.get_name() == "macOS" else "linux")
+
+
 func _download() -> void:
 	if _downloading:
 		return
 	_downloading = true
-	var platform := "windows" if OS.get_name() == "Windows" else ("mac" if OS.get_name() == "macOS" else "linux")
+	var platform := _platform()
 	DirAccess.make_dir_recursive_absolute(TOOL_DIR)
 	var http := HTTPRequest.new()
 	http.download_file = TOOL_DIR.path_join("inklecate.zip")
@@ -506,6 +566,10 @@ func _on_downloaded(result: int, code: int, _headers: PackedStringArray, _body: 
 	var zip_path := TOOL_DIR.path_join("inklecate.zip")
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		status.emit("Download del compilatore delle scene non riuscito (%d/%d): riprova con «Esporta per il gioco»." % [result, code])
+		return
+	if FileAccess.get_sha256(zip_path) != TOOL_SHA256[_platform()]:
+		DirAccess.remove_absolute(zip_path)
+		status.emit("Il compilatore scaricato non è quello ufficiale (impronta diversa): non lo uso.")
 		return
 	var zip := ZIPReader.new()
 	if zip.open(zip_path) != OK:

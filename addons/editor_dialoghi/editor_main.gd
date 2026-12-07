@@ -4,12 +4,14 @@ extends VBoxContainer
 ##   Frasi      le frasi per situazione (tools/voci/testi/<abitante>.json)
 ##   Argomenti  le domande del menu, ad albero (tools/argomenti/testi/<abitante>.json)
 ##   Scene      le scene in Ink a riquadri e frecce (data/dialogue/ink/*.ink)
+##   Parole     le parolacce, gli insulti e le parole volgari, per tutti (data/dialogue/parole.tres)
 ## Salva riscrive i file di dati e i .tres che usa il gioco (DialogueSources): niente
 ## codice da toccare. Poi si porta tutto su GitHub con GitHub Desktop, come sempre.
 
 const LinesPage := preload("res://addons/editor_dialoghi/lines_page.gd")
 const TopicsPage := preload("res://addons/editor_dialoghi/topics_page.gd")
 const ScenesPage := preload("res://addons/editor_dialoghi/scenes_page.gd")
+const WordsPage := preload("res://addons/editor_dialoghi/words_page.gd")
 
 var _npc_menu: OptionButton
 var _status: Label
@@ -17,6 +19,7 @@ var _tabs: TabContainer
 var _lines: Control
 var _topics: Control
 var _scenes: Control
+var _words: Control
 var _npcs: Array[StringName] = []
 
 
@@ -57,8 +60,14 @@ func _ready() -> void:
 	_scenes = ScenesPage.new()
 	_scenes.name = "Scene"
 	_tabs.add_child(_scenes)
-	for page: Control in [_lines, _topics, _scenes]:
+	_words = WordsPage.new()
+	_words.name = "Parole"
+	_tabs.add_child(_words)
+	for page: Control in [_lines, _topics, _scenes, _words]:
 		page.connect(&"status", say)
+	_topics.connect(&"open_scene", func(path: String, knot: String) -> void:
+		_tabs.current_tab = _scenes.get_index()
+		_scenes.call(&"show_scene", path, knot))
 	_fill_npcs()
 
 
@@ -79,6 +88,7 @@ func _on_npc_selected(index: int) -> void:
 	_lines.call(&"open", npc)
 	_topics.call(&"open", npc)
 	_scenes.call(&"open", npc)
+	_words.call(&"open", npc)
 	say("Aperto %s." % String(npc).capitalize())
 
 
@@ -89,7 +99,7 @@ func _reload() -> void:
 
 func save_all() -> void:
 	var notes := PackedStringArray()
-	for page: Control in [_lines, _topics, _scenes]:
+	for page: Control in [_lines, _topics, _scenes, _words]:
 		var r := String(page.call(&"save"))
 		if r != "":
 			notes.append(r)

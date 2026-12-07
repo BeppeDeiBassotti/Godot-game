@@ -4,6 +4,8 @@ extends "res://tests/test_case.gd"
 const NPCS: Array[StringName] = [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo", &"bill"]
 ## Segnaposto che PlayerTalk.fill riempie sempre nel dialogo.
 const ALWAYS := ["saluto", "npc", "azione", "sto"]
+## Segnaposto che arrivano in ogni battuta, di qualunque situazione (PlayerTalk.fill).
+const EVERYWHERE := ["dopo_dove", "dopo_ora"]
 ## Situazioni del frasario comune e quelle senza tabella LINES, con i loro segnaposto.
 const OTHERS := {
 	"saluto": [], "chiacchiera": [], "lamentela": [], "occupato": [], "come_va": [], "cosa_fai": [],
@@ -151,7 +153,7 @@ func test_voice_lines_use_known_situations_and_placeholders() -> void:
 				continue
 			for m in re.search_all(l.text):
 				var p := m.get_string(1)
-				var ok: bool = allowed[s].has(p) or (OTHERS.has(s) and not s.begins_with("sfida") and ALWAYS.has(p))
+				var ok: bool = allowed[s].has(p) or (OTHERS.has(s) and not s.begins_with("sfida") and ALWAYS.has(p)) or EVERYWHERE.has(p)
 				assert_true(ok, "%s/%s: segnaposto {%s} non arriva: %s" % [id, s, p, l.text])
 
 
@@ -176,7 +178,7 @@ func test_rendered_lines_are_clean() -> void:
 	var values := {}
 	for s: String in ["morto", "colpevole", "etichetta", "fatto", "saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
 			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome",
-			"tuo_nome", "sentito", "multa", "ore", "tema", "x", "mio", "altro", "baratto", "mestiere", "offerta", "prezzo", "resto", "ruolo", "soldi", "stanza"]:
+			"tuo_nome", "dopo_dove", "dopo_ora", "sentito", "multa", "ore", "tema", "x", "mio", "altro", "baratto", "mestiere", "offerta", "prezzo", "resto", "ruolo", "soldi", "stanza"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)

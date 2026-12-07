@@ -1,0 +1,10 @@
+[riquadri]
+
+apre=Vector2(0, 0)
+bambola=Vector2(440, 0)
+sofia=Vector2(440, 400)
+nonno=Vector2(880, 0)
+la_bambola_che_parla=Vector2(880, 400)
+trentotto_e_venti=Vector2(880, 800)
+finale_sofia=Vector2(880, 1200)
+finale_nonno=Vector2(1320, 0)

@@ -158,3 +158,43 @@ func test_every_choice_has_a_reply_in_the_phrase_book() -> void:
 		for line in BASE.lines:
 			found = found or line.situation == c.reply_situation
 		assert_true(found, "manca una frase per la situazione %s (scelta %s)" % [c.reply_situation, c.id])
+
+
+func test_lie_base_sets_how_often_a_topic_lies() -> void:
+	var s := _start()
+	var t := DialogueTopic.new()
+	t.lie = "Niente."
+	var normal := s.lie_chance(t)
+	t.lie_base = 0.0
+	assert_almost(s.lie_chance(t), maxf(normal - 0.2, 0.0))
+	t.lie_base = 90.0
+	assert_true(s.lie_chance(t) >= normal)
+	assert_true(s.lie_chance(t) <= 0.9)
+
+
+func test_asking_again_gets_the_short_answer_and_a_new_question_line() -> void:
+	var t := DialogueTopic.new()
+	t.id = &"prova_formaggio"
+	t.question = "Sai di formaggio."
+	t.answer_surface = "È il sapone. Sapone al formaggio. Nuovo, nuovo."
+	t.again_surface = "Sapone al formaggio!"
+	t.question_again = ["Ti ho già detto che sai di formaggio?"]
+	var s := _start()
+	var first := s.ask_topic(t, ctx, ctx.rng)
+	assert_true(first.contains("Nuovo"), first)
+	var again := s.ask_topic(t, ctx, ctx.rng)
+	assert_true(again.contains("Sapone al formaggio!"), again)
+	assert_false(again.contains("Nuovo"), again)
+	var line := RepeatTalk.question(t, 1)
+	assert_true(line != t.question and (line.ends_with(t.question) or t.question_again.has(line)), line)
+	assert_eq(RepeatTalk.question(t, 1), line)
+
+
+func test_answer_again_falls_back_to_the_full_answer() -> void:
+	var t := DialogueTopic.new()
+	t.answer_half = "Mezza."
+	t.lie = "Bugia lunga."
+	assert_eq(t.answer_again(2), "Mezza.")
+	assert_eq(t.answer_again(3, true), "Bugia lunga.")
+	t.lie_again = "Bugia."
+	assert_eq(t.answer_again(3, true), "Bugia.")
