@@ -99,5 +99,5 @@ static func after_turn(s: DialogueSession, ctx: WorldContext, rng: RandomNumberG
 		if not hurry.is_empty():
 			Hurry.note(s.mind, float(hurry["fino"]))
 	var bye := s.say_or(situation, ctx, rng, LINES[situation], values)
-	s.npc_line = "%s %s" % [s.npc_line, bye]
+	s.then(bye)
 	s.over = true

@@ -153,7 +153,7 @@ static func after_turn(s: DialogueSession, ctx: WorldContext, rng: RandomNumberG
 		return
 	var line := _maybe_ask(s, ctx, rng)
 	if line != "":
-		s.npc_line = "%s %s" % [s.npc_line, line]
+		s.then(line)
 
 
 static func _can_ask(s: DialogueSession) -> bool:

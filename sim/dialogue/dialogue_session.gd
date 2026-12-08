@@ -41,7 +41,13 @@ var topics: TopicBook
 ## Quello che sa il giocatore (sblocchi, voci da raccontare).
 var knowledge: PlayerKnowledge
 ## L'ultima battuta dell'NPC.
-var npc_line: String = ""
+var npc_line: String = "":
+	set(value):
+		npc_line = value
+		npc_beats = PackedStringArray([value])
+## Le frasi una dietro l'altra che formano npc_line (la finestra le mostra una alla volta).
+## Chi assegna npc_line di nuovo ricomincia da una frase sola; then() ne aggiunge una.
+var npc_beats := PackedStringArray()
 ## L'NPC era occupato (dorme) quando si è cominciato a parlare.
 var busy: bool = false
 var over: bool = false
@@ -207,26 +213,31 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 			high = SubstanceSight.opening(s, ctx, rng)
 			if high != "":
 				# chi chiude il discorso per questo non fa prima il saluto di tutti i giorni
-				s.npc_line = high if s.over else "%s %s" % [s.npc_line, high]
+				if s.over:
+					s.npc_line = high
+				else:
+					s.then(high)
 		# poi una cosa d'altri che ha addosso: finché non risponde non si parla d'altro
 		var asks := ChallengeTalk.opening(s, ctx, rng) if not s.over else ""
 		if asks != "":
-			s.npc_line = asks if armed == "" else "%s %s" % [armed, asks]
+			s.npc_line = asks if armed == "" else armed
+			if armed != "":
+				s.then(asks)
 		elif not s.over:
 			# quello che aveva in mente per il giocatore lo dice subito, dopo il saluto;
 			# se non aveva niente, commenta quello che sta succedendo (WorldTalk)
 			# la prima volta si presenta (Acquaintance), prima di tutto il resto
 			var intro := Acquaintance.introduce(s, ctx, rng) if armed == "" else ""
 			if intro != "":
-				s.npc_line = "%s %s" % [s.npc_line, intro]
+				s.then(intro)
 				# si è presentato: adesso tocca al giocatore dire come si chiama (NameTalk)
 				if s.knowledge.has_met(p_mind.npc_id):
-					s.npc_line = "%s %s" % [s.npc_line, NameTalk.ask(s, ctx, rng)]
+					s.then(NameTalk.ask(s, ctx, rng))
 			elif armed == "":
 				# ha scoperto che in giro il giocatore usa un altro nome: prima di tutto, quello
 				var doubt := NameTalk.opening(s, ctx, rng)
 				if doubt != "":
-					s.npc_line = "%s %s" % [s.npc_line, doubt]
+					s.then(doubt)
 			# ha appena commentato com'è conciato: per questa volta basta, niente inviti né meteo
 			var free := s.name_question == &"" and high == ""
 			var in_mind := IntentTalk.opening(s, ctx, rng) if free else ""
@@ -242,7 +253,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 				# una sfuriata non comincia con "Che bello vederti!": va dritto al punto
 				s.npc_line = in_mind
 			elif in_mind != "":
-				s.npc_line = "%s %s" % [s.npc_line, in_mind]
+				s.then(in_mind)
 	if not s.busy and s.explain.is_empty() and not s.over:
 		# lo stai fermando di nuovo mentre ha fretta: te lo fa notare, o ti manda via (Hurry)
 		var hurried := Hurry.opening(s, ctx, rng)
@@ -500,6 +511,39 @@ func _max_level(t: DialogueTopic) -> int:
 	if t.answer_half != "":
 		return 2
 	return 1
+
+
+## Aggiunge una frase dopo quella che l'NPC sta già dicendo.
+func then(more: String) -> void:
+	var beats := npc_beats.duplicate()
+	beats.append(more)
+	npc_line = more if npc_line == "" else "%s %s" % [npc_line, more]
+	npc_beats = beats if beats[0] != "" else PackedStringArray([more])
+
+
+## Una frase di poche parole resta attaccata alla successiva.
+const SHORT_BEAT_WORDS := 2
+
+## Quando l'NPC dice più frasi di fila, una alla volta: Spazio o clic per la prossima,
+## le risposte solo sull'ultima. Le frasi di una o due parole restano con la successiva.
+static func beat_pages(beats: PackedStringArray, whole: String) -> PackedStringArray:
+	if beats.size() < 2 or " ".join(beats) != whole:
+		return PackedStringArray([whole])
+	var pages: PackedStringArray = []
+	var held := ""
+	for b in beats:
+		var text := b if held == "" else "%s %s" % [held, b]
+		if b.split(" ", false).size() <= SHORT_BEAT_WORDS:
+			held = text
+		else:
+			pages.append(text)
+			held = ""
+	if held != "":
+		if pages.is_empty():
+			pages.append(held)
+		else:
+			pages[pages.size() - 1] = "%s %s" % [pages[pages.size() - 1], held]
+	return pages
 
 
 # --- Scelte ------------------------------------------------------------------

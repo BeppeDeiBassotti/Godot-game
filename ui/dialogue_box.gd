@@ -31,6 +31,9 @@ var _choices: Array[DialogueOption] = []
 var _learned_shown := 0
 var _heard_shown := 0
 var _typing := false
+## Le frasi della battuta da mostrare una alla volta (DialogueSession.npc_beats) e quella a schermo.
+var _pages: PackedStringArray = []
+var _page := 0
 ## Borbottio (sim/audio/babble_voice.gd): sillabe già pronte per la voce di chi parla.
 var _babble_bank: Array[AudioStreamWAV] = []
 var _babble_gap := 0.0
@@ -167,7 +170,7 @@ func choose(index: int) -> void:
 	if scene_view != null:
 		scene_view.choose(index)
 		return
-	if not is_open() or _typing:
+	if not is_open() or _typing or _more_pages():
 		return
 	if session.over:
 		close()
@@ -191,7 +194,7 @@ func choose(index: int) -> void:
 ## Il giocatore ha scritto la risposta e ha premuto Invio.
 func _on_answer_written(text: String) -> void:
 	_answer_edit.release_focus()
-	if not is_open() or _typing or not session.can_type():
+	if not is_open() or _typing or _more_pages() or not session.can_type():
 		return
 	var asked_entry := session.entry_answer
 	if _garbled():
@@ -239,6 +242,16 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		close()
 		return
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and scene_view == null \
+			and (_typing or _more_pages()):
+		# un clic finisce la frase che si sta scrivendo, il successivo passa alla prossima
+		get_viewport().set_input_as_handled()
+		if _typing:
+			_finish_typing()
+		else:
+			_next_page()
+		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
@@ -256,6 +269,8 @@ func _input(event: InputEvent) -> void:
 			scene_view.advance()
 		elif _typing:
 			_finish_typing()
+		elif _more_pages():
+			_next_page()
 		elif session.over:
 			close()
 		get_viewport().set_input_as_handled()
@@ -265,6 +280,8 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if _typing:
 		_finish_typing()
+	elif _more_pages():
+		_next_page()
 	else:
 		choose(n)
 
@@ -273,13 +290,29 @@ func _input(event: InputEvent) -> void:
 ## posto ma trasparenti, e compaiono alla fine: così la finestra non cambia
 ## altezza mentre si legge e la battuta non salta verso l'alto.
 func _show_line() -> void:
-	line_label.text = "«%s»" % session.npc_line
-	line_label.visible_characters = 0
-	_typing = true
+	_pages = DialogueSession.beat_pages(session.npc_beats, session.npc_line)
+	_page = 0
+	_typing = true  # le risposte restano nascoste finché non tocca a loro
 	_answer_edit.release_focus()
 	_show_choices()
+	_type_page()
+
+
+func _more_pages() -> bool:
+	return _page < _pages.size() - 1
+
+
+func _next_page() -> void:
+	_page += 1
+	_type_page()
+
+
+func _type_page() -> void:
+	line_label.text = "«%s»" % _pages[_page]
+	line_label.visible_characters = 0
+	_typing = true
 	_set_choices_shown(false)
-	hint_label.text = "Spazio: salta"
+	hint_label.text = "Spazio o clic: salta"
 
 
 func _finish_typing() -> void:
@@ -287,7 +320,10 @@ func _finish_typing() -> void:
 		return
 	_typing = false
 	line_label.visible_characters = -1
-	_set_choices_shown(true)
+	if _more_pages():
+		hint_label.text = "Spazio o clic: continua  (%d/%d)" % [_page + 1, _pages.size()]
+	else:
+		_set_choices_shown(true)
 
 
 ## Le risposte restano nel layout anche quando sono nascoste (trasparenti e non cliccabili).

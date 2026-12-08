@@ -17,6 +17,7 @@ Quello che un abitante dice dipende da dove è e dal ruolo che ha in quel moment
 
 E su un NPC apre `ui/dialogue_box` (creata da codice, non va messa nelle scene). La conversazione è `DialogueSession` (`sim/dialogue/`), che offre `DialogueOption`: argomenti, due chiacchiere (`DialogueChoice` in `data/dialogue/scelte_base.tres`), "Cosa pensa di…", voci da raccontare o inventare (`RumorTemplate` in `scelte_base.tres`). I fatti passano da `RumorBus.report()`. Gli aumenti di affetto da chiacchiere passano da `PlayerTalk.gain_affection()` (al massimo uno ogni `AFFECTION_COOLDOWN_HOURS`); le diminuzioni valgono sempre. Il giocatore si blocca con `player.lock_controls(&"dialogo", true)` e gira la visuale con `face_point()`.
 
+- **Frasi una alla volta**: chi mette una frase dopo l'altra usa `DialogueSession.then(frase)`, non `"%s %s"` (le frasi restano in `npc_beats`); la finestra (`ui/dialogue_box.gd`) le mostra una per volta con Spazio o clic, le risposte solo sull'ultima; le frasi di una o due parole restano con la successiva (`DialogueSession.beat_pages`). Assegnare `npc_line` ricomincia da una frase sola.
 ## Voci
 
 Dove: `sim/dialogue/line_grammar.gd` + `voice_profile.gd`, piano D1.
