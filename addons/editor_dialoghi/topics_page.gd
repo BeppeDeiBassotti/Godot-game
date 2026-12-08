@@ -596,7 +596,7 @@ func _put(d: Dictionary, field: String, value: Variant, base: Variant) -> void:
 	elif base is Array:
 		same = (value as Array).is_empty()
 	else:
-		same = String(value) == String(base)
+		same = str(value) == str(base)
 	if same and field != "id" and field != "question":
 		d.erase(field)
 	else:
