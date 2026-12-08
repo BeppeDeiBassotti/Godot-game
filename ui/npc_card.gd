@@ -23,7 +23,7 @@ const NEED_THOUGHTS := {
 ## Scheda lunga dell'NPC che guardi (o il più vicino).
 ## `place`: dove si trova adesso; `names`: id -> nome breve degli NPC (per i ricordi).
 static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName, names: Dictionary, ctx: WorldContext = null) -> void:
-	lines.append("== %s ==  umore %s %.0f (tende a %.0f) · %s in tasca" % [mind.display_name, mood_word(mind.satisfaction), mind.satisfaction, mind.satisfaction_target(), Money.text(mind.agent.money if mind.agent != null else 0)])
+	lines.append("== %s ==  umore %s %.0f (tende a %.0f) · %s in tasca" % [mind.display_name, mood_word(mind), mind.satisfaction, mind.satisfaction_target(), Money.text(mind.agent.money if mind.agent != null else 0)])
 	lines.append("  sta facendo: %s%s · ruolo: %s" % [doing(mind), "" if place == &"" else "  (ora a %s)" % MemoryText.pretty(place), RoleRules.describe(mind)])
 	var why := reasons(mind, 3)
 	if why != "":
@@ -69,6 +69,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  voce: ti dà del %s (intesa %.0f) · %s" % ["tu" if LineGrammar.uses_tu(mind) else "Lei", LineGrammar.rapport(mind), mind.voice.notes.get_slice(".", 0)])
 	if mind.reaction != null:
 		lines.append("  ultima reazione: %s" % mind.reaction.describe())
+	var status := MoodRules.describe(mind, GameClock.time.total_hours if ctx == null else ctx.total_hours(), Terror.CAUSE_NAMES)
+	if status != "":
+		lines.append("  umore forte: " + status)
 	lines.append("  bisogni:")
 	for n: Need in mind.needs.values():
 		lines.append("    %s %s %3.0f" % [bar(n.value), String(n.id), n.value])
@@ -151,18 +154,12 @@ static func thought(mind: NpcMind) -> String:
 			worst = n
 	if worst != null and worst.value < LOW_NEED:
 		return NEED_THOUGHTS.get(worst.id, "pensa a %s" % worst.id)
-	return "è %s" % mood_word(mind.satisfaction)
+	return "è %s" % mood_word(mind)
 
 
-## Soglie di soddisfazione (0..100) delle parole dell'umore.
-const MOOD_WORDS := [[65.0, "contento"], [40.0, "così così"], [20.0, "scontento"]]
-
-
-static func mood_word(satisfaction: float) -> String:
-	for row: Array in MOOD_WORDS:
-		if satisfaction >= float(row[0]):
-			return row[1]
-	return "arrabbiato"
+## La parola dell'umore (MoodRules: la scala o un umore forte come "terrorizzato").
+static func mood_word(mind: NpcMind) -> String:
+	return MoodRules.word(mind, GameClock.time.total_hours)
 
 
 ## Il ricordo più interessante, come frase.

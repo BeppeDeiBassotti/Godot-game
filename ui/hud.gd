@@ -10,12 +10,14 @@ extends CanvasLayer
 ## Sparisce quando un'interfaccia blocca i comandi (inventario, dialogo...).
 ## Lo crea actors/player/player.gd; legge tutto da Character/AgentState e dalle mani.
 
-const TOAST_SECONDS := 3.0
+const TOAST_SECONDS := 6.0
 const MAX_TOASTS := 4
 const NAME_SECONDS := 2.2
 const WEATHER_NAMES := ["sereno", "velato", "nebbioso"]
 
 var _player: Character
+## Avvisi dei fatti sentiti ancora a schermo: "chi|a chi" -> pannello.
+var _overheard_toasts := {}
 var _hands: Node
 var _bar_cells: Array[ItemCell] = []
 var _off_cell: ItemCell
@@ -44,7 +46,7 @@ func _ready() -> void:
 		_player.dropped.connect(func(item: ItemInstance) -> void: toast("− %s" % item.display_name, true))
 		_player.equipped_changed.connect(_on_equipped_changed)
 		_player.equipment_changed.connect(func(_s: StringName, _i: ItemInstance) -> void: _dirty = true)
-	WorldState.overheard.connect(func(m: Memory, _who: StringName) -> void: toast("Hai sentito: %s" % MemoryText.describe(m, {})))
+	WorldState.overheard.connect(_on_overheard)
 	SaveSystem.saved.connect(func(slot: String) -> void:
 		toast("Partita salvata" if slot == SaveSystem.SLOT_MANUAL else "Salvataggio automatico", slot != SaveSystem.SLOT_MANUAL))
 	SaveSystem.loaded.connect(func(_slot: String) -> void: toast("Partita caricata"))
@@ -234,8 +236,18 @@ static func _use_hint(item: ItemInstance) -> String:
 	return "G: posa"
 
 
+## Un fatto sentito. Lo stesso fatto tra le stesse persone che si aggrava subito dopo
+## ("ha tentato di uccidere" e poi "ha ammazzato") prende il posto dell'avviso di prima.
+func _on_overheard(m: Memory, _who: StringName) -> void:
+	var key := "%s|%s" % [m.subject, m.object]
+	var old: Variant = _overheard_toasts.get(key)
+	if old is PanelContainer and is_instance_valid(old):
+		(old as PanelContainer).queue_free()
+	_overheard_toasts[key] = toast("Hai sentito: %s" % MemoryText.describe(m, {}))
+
+
 ## Un avviso breve a sinistra, che svanisce da solo.
-func toast(text: String, faded := false) -> void:
+func toast(text: String, faded := false) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := UiStyle.panel_box(0, UiStyle.PANEL)
 	style.content_margin_left = 10
@@ -256,3 +268,4 @@ func toast(text: String, faded := false) -> void:
 	tw.tween_interval(TOAST_SECONDS)
 	tw.tween_property(panel, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(panel.queue_free)
+	return panel

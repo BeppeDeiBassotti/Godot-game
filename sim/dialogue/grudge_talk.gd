@@ -39,7 +39,7 @@ const TO_YOUR_FACE := {
 	&"hurt_animal": "<<ha|hai>> fatto del male a una bestia",
 	&"killed_animal": "<<ha|hai>> ammazzato una bestia",
 	&"blew_up": "<<ha|hai>> fatto saltare in aria mezza strada",
-	&"nearly_killed": "<<ha|hai>> quasi ammazzato qualcuno",
+	&"nearly_killed": "<<ha|hai>> tentato di uccidere qualcuno",
 	&"killed": "<<ha|hai>> ammazzato qualcuno",
 	&"badmouthed": "<<ha|hai>> sparlato di me",
 	&"made_a_scene": "<<ha|hai>> fatto una scenata",

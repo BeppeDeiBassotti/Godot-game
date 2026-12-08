@@ -39,8 +39,8 @@ func test_hearing_the_shout_scares_less_and_does_not_shout() -> void:
 	ZombieScare.on_alarm(a, true, &"piazzetta", 10.0)
 	assert_false(ZombieScare.on_alarm(b, false, &"piazzetta", 10.0), "chi ha solo sentito non grida")
 	assert_true(ZombieScare.is_panicking(b, 10.5))
-	var wa: float = a.reaction_watch["zombie_until"]
-	var wb: float = b.reaction_watch["zombie_until"]
+	var wa: float = MoodRules.until_of(a, MoodRules.TERRIFIED)
+	var wb: float = MoodRules.until_of(b, MoodRules.TERRIFIED)
 	assert_true(wb < wa, "ha meno paura di chi l'ha visto")
 
 

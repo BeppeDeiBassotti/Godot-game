@@ -47,16 +47,22 @@ const LINES := {
 }
 
 
-## Il fatto di un colpo secondo com'è finito (CombatRules.Outcome).
-static func fact_verb(outcome: CombatRules.Outcome) -> StringName:
+## Il fatto di un colpo secondo com'è finito (CombatRules.Outcome). Sparare a qualcuno
+## (`gun`) è tentato omicidio anche se non è finito a terra.
+static func fact_verb(outcome: CombatRules.Outcome, gun := false) -> StringName:
 	match outcome:
 		CombatRules.Outcome.DEAD: return VERB_KILLED
 		CombatRules.Outcome.DYING: return VERB_NEARLY_KILLED
-		CombatRules.Outcome.KNOCKED_OUT: return Assault.VERB_KNOCKED_OUT
+	if gun:
+		return VERB_NEARLY_KILLED
+	if outcome == CombatRules.Outcome.KNOCKED_OUT:
+		return Assault.VERB_KNOCKED_OUT
 	return Assault.VERB_HIT
 
 
-static func fact_weight(outcome: CombatRules.Outcome) -> float:
+static func fact_weight(outcome: CombatRules.Outcome, gun := false) -> float:
+	if gun and outcome != CombatRules.Outcome.DEAD:
+		return WEIGHT[VERB_NEARLY_KILLED]
 	match outcome:
 		CombatRules.Outcome.DEAD: return WEIGHT[VERB_KILLED]
 		CombatRules.Outcome.DYING: return WEIGHT[VERB_NEARLY_KILLED]

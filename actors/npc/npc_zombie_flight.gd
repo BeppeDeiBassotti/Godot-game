@@ -5,6 +5,8 @@ extends RefCounted
 ## lo dice a WorldState.report_zombie_seen() e, se è uno spavento nuovo, lo grida.
 ## Finché ha paura (ZombieScare.is_panicking): scappa dallo zombie se è vicino,
 ## altrimenti corre a casa e ci resta; la porta la tiene chiusa la casa in guardia.
+## Vale per ogni causa di terrore (Terror: spari, morti, zombie): in casa trema; se ha
+## un morto da denunciare (mind.reporting) prima lascia fare NpcReport.
 
 ## Ogni quanti secondi reali si guarda intorno.
 const LOOK_EVERY := 0.4
@@ -16,6 +18,9 @@ const SAFE_FROM := 18.0
 ## Quanto lontano guarda per scegliere dove scappare, e in quante direzioni.
 const FLEE_STEP := 7.0
 const FLEE_DIRECTIONS := 12
+## Quanto trema in casa (m) e quanto in fretta (rad/s), come NpcDread.
+const SHAKE := 0.012
+const SHAKE_SPEED := 46.0
 
 var _npc: Npc
 var _look_in := 0.0
@@ -24,6 +29,8 @@ var _fleeing := false
 ## Dove sta scappando: un punto della navmesh scelto ogni LOOK_EVERY, non a ogni passo
 ## (un punto che cambia sempre fa ricalcolare il percorso e non lo fa partire mai).
 var _flee_to := Vector3.INF
+var _shake_time := 0.0
+var _shaking := false
 
 
 func _init(npc: Npc) -> void:
@@ -38,7 +45,8 @@ func update(delta: float) -> bool:
 		_look_in = LOOK_EVERY
 		_look_around()
 	var now: float = GameClock.time.total_hours
-	if not ZombieScare.is_panicking(mind, now):
+	if not ZombieScare.is_panicking(mind, now) or (mind.reporting != &"" and not _fleeing):
+		_still()
 		return false
 	var at_home := Household.same_home(_npc.current_house, mind.npc_id, WorldState.households)
 	if at_home:
@@ -58,9 +66,12 @@ func update(delta: float) -> bool:
 	# lontano dallo zombie: a casa. Se quello che sta facendo è già in casa sua (il letto), lo lasci fare.
 	var target: PlaceInfo = WorldState.places.get(mind.current_target)
 	if mind.home_place == &"" or (target != null and Household.same_home(target.owner_id, mind.npc_id, WorldState.households)):
+		_still()
 		return false
 	if at_home:
-		return true  # dentro: aspetta che passi
+		_shake(delta)  # dentro: trema e aspetta che passi
+		return true
+	_still()
 	_npc.move_input = _npc.steer_to(WorldState.place_position(mind.home_place, _npc.global_position))
 	_npc.wants_sprint = true
 	return true
@@ -84,6 +95,23 @@ func _pick_flee_point(mind: NpcMind) -> Vector3:
 			best_score = score
 			best = point
 	return best
+
+
+func _shake(delta: float) -> void:
+	if _npc.model == null:
+		return
+	_shake_time += delta
+	_shaking = true
+	_npc.activity = &""
+	_npc.model.position.x = sin(_shake_time * SHAKE_SPEED) * SHAKE
+	_npc.model.position.z = cos(_shake_time * SHAKE_SPEED * 0.77) * SHAKE * 0.6
+
+
+func _still() -> void:
+	if _shaking and _npc.model != null:
+		_npc.model.position.x = 0.0
+		_npc.model.position.z = 0.0
+	_shaking = false
 
 
 static func _flat(v: Vector3) -> Vector3:

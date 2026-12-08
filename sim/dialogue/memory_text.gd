@@ -109,7 +109,7 @@ const VERBS := {
 	&"cursed_at": "{s} ha coperto di insulti {o}",
 	&"hit": "{s} ha messo le mani addosso a {o}{luogo}",
 	&"knocked_out": "{s} ha pestato {o} fino a lasciarlo a terra{luogo}",
-	&"nearly_killed": "{s} ha quasi ammazzato {o}{luogo}",
+	&"nearly_killed": "{s} ha tentato di uccidere {o}{luogo}",
 	&"killed": "{s} ha ammazzato {o}{luogo}",
 	&"saved": "{s} ha salvato la vita a {o}{luogo}",
 	&"died": "{s} è morto{luogo}",

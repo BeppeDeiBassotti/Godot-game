@@ -552,7 +552,7 @@ func shown_name() -> String:
 
 func say_line(text: String) -> void:
 	label.text = "%s: %s" % [shown_name(), text]
-	_say_timer = 4.0
+	_say_timer = 6.0
 
 
 func _update_label(delta: float) -> void:
