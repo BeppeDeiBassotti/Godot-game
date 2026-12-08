@@ -9,7 +9,7 @@ static func secrets() -> Array[Secret]:
 	return [
 		S.secret(&"figlio_del_sindaco", &"bill", {
 			"title": "Bill è il figlio del sindaco", "vague_title": "Chi è Bill", "kind": Secret.Kind.DARK,
-			"description": "Si chiama Guglielmo Ferraris: è il figlio di Aldo. Il padre l'ha cacciato di casa vent'anni fa, e ora fa finta di non conoscerlo. Bill è tornato in paese per fargli vergogna.",
+			"description": "Si chiama Guglielmo Ferraris: è il figlio di Aldo. Il padre l'ha cacciato di casa dieci anni fa, e ora fa finta di non conoscerlo. Bill è tornato in paese per fargli vergogna.",
 			"fact_verb": &"hides_kin", "fact_object": &"figlio_del_sindaco",
 			"told_as": "{s} si chiama Guglielmo Ferraris: è il figlio del sindaco, che fa finta di non conoscerlo",
 			"vague_as": ["Bill è di qui", "Il sindaco conosce Bill"],

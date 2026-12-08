@@ -621,13 +621,13 @@ BILL: "Capo. Capo, capo. Ti manda lui, eh? Venti euro? Eh eh. A me non ne dà ne
 - ▸ "Chi è lui, per te?" → **scenata**
 
 **scenata**
-BILL: *(si alza, barcolla, grida verso il municipio)* "Chi è? Chi è, capo? È quello che mi ha messo la valigia sul pianerottolo! Vent'anni fa! E adesso manda uno a darmi venti euro! Venti euro, papà!"
+BILL: *(si alza, barcolla, grida verso il municipio)* "Chi è? Chi è, capo? È quello che mi ha messo la valigia sul pianerottolo! Dieci anni fa! E adesso manda uno a darmi venti euro! Venti euro, papà!"
 *Alla finestra del municipio una tenda si chiude. Aldo è rimasto in piazza, fermo, con la fascia in mano.*
 - ▸ "Andiamo a parlarci. Insieme." → **nome**
 - ▸ "Lascia stare. Ti offro un panino da Rosa." → 🏁 **Un panino**
 
 **nome**
-ALDO: *(impallidisce sotto l'abbronzatura da cerimonia)* "Non c'è nessun Guglielmo agli atti." *Pausa.* "Agli atti, no." *Si toglie la fascia, la piega in quattro.* "Vent'anni fa. Primo: ha preso i soldi del Comune dal cassetto. Secondo: li ha spesi in quella roba. Terzo: io l'ho messo fuori. Un padre fa quello che deve. Un sindaco, anche di più."
+ALDO: *(impallidisce sotto l'abbronzatura da cerimonia)* "Non c'è nessun Guglielmo agli atti." *Pausa.* "Agli atti, no." *Si toglie la fascia, la piega in quattro.* "Dieci anni fa. Primo: ha preso i soldi del Comune dal cassetto. Secondo: li ha spesi in quella roba. Terzo: io l'ho messo fuori. Un padre fa quello che deve. Un sindaco, anche di più."
 - 🎲 **Convinci 35%** "Vada lì. Due minuti. Senza fascia." · +20 *Ti stima molto* · +15 *Sa di avere una nipote (scena 22)* · −25 *C'è gente in piazza che guarda* → **incontro** / se non riesce → 🏁 **Agli atti, no**
 - ▸ "Non dirò niente a nessuno." → 🏁 **Agli atti, no**
 
@@ -658,7 +658,7 @@ ALDO: "Le chiedo di dimenticare questa conversazione. Come si dimentica una prat
 *Cosa resta:* sai il segreto ("lo so", confessione); se hai promesso, patto di silenzio e fiducia +20; altrimenti Aldo resta sospettoso (+15).
 
 🏁 **Il conto del Comune**
-*Cosa resta:* sai il segreto; Aldo e Bill si rivolgono la parola per la prima volta da vent'anni (la stima tra loro sale; Bill pranza ogni tanto all'osteria a spese di Aldo: un'intenzione nuova di Aldo); chi era in piazza l'ha visto (la voce gira, l'autorità del sindaco scricchiola ma il paese lo guarda con altri occhi); Aldo ti stima (+15) e non lo dirà mai; Bill da qui ti chiama per nome (segno `bill_ti_chiama_per_nome`).
+*Cosa resta:* sai il segreto; Aldo e Bill si rivolgono la parola per la prima volta da dieci anni (la stima tra loro sale; Bill pranza ogni tanto all'osteria a spese di Aldo: un'intenzione nuova di Aldo); chi era in piazza l'ha visto (la voce gira, l'autorità del sindaco scricchiola ma il paese lo guarda con altri occhi); Aldo ti stima (+15) e non lo dirà mai; Bill da qui ti chiama per nome (segno `bill_ti_chiama_per_nome`).
 ---
 
 # Gli altri abitanti (una scena ciascuno)

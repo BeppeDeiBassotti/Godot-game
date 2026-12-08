@@ -328,7 +328,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 
 ### Bill
 
-**B1 · Il figlio del sindaco** 🔴 — Si chiama Guglielmo Ferraris: è il figlio di Aldo. Il padre l'ha cacciato di casa vent'anni fa, e ora fa finta di non conoscerlo. Bill è tornato in paese per fargli vergogna.
+**B1 · Il figlio del sindaco** 🔴 — Si chiama Guglielmo Ferraris: è il figlio di Aldo. Il padre l'ha cacciato di casa dieci anni fa, e ora fa finta di non conoscerlo. Bill è tornato in paese per fargli vergogna.
 - Chi lo sa: Aldo, Don Livio (è per questo che prova a salvarlo).
 - Il filo con la miniera: la roba che lo distrugge la compra da Ernesto, ed esce dal laboratorio di suo padre. Bill non lo sa (sezione 1).
 - Indizi: la foto di un ragazzo nel cassetto di Aldo; la carta d'identità di Bill; da ubriaco chiama Aldo "papà".
