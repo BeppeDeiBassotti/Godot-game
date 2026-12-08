@@ -22,7 +22,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - Suoni stile cartoon, secondo giro (PR #220): animali con versi da cartone (cane, mucca, capra, maiale, gatto, cinghiale), lamenti e morsi degli zombie, pistola e fucile "giocattolo" con la loro ricarica, esplosione più tonda, mangiare a morsi croccanti, legna spaccata, zappa, e l'ambiente registrato: grilli di notte, uccelli di giorno, fiume e fontana. Tutto **CC0** da OpenGameArt, autori nei crediti (`docs/CREDITI_AUDIO.md`). Restano generati la campana, il vento, AK, cecchino e razzo, il lancio della granata e lo scasso, per cui non c'è niente di adatto.
 
 ### Dialoghi
-- Storia di Bill: Aldo l'ha cacciato di casa **dieci** anni fa, non venti (segreto e scena) (PR #235).
+- Storia di Bill: Aldo l'ha cacciato di casa **dieci** anni fa, non venti (segreto e scena) (PR #234).
 - **Pagina «Parole» nell'editor dei dialoghi** (PR #231): le parolacce, gli insulti e le parole che fanno un insulto pesante si cambiano da lì, una per riga, con una casella per provare una frase (dati in `data/dialogue/parole.tres`, valgono per tutti gli abitanti).
 - Editor dei dialoghi, pagina Frasi: **Cambia condizioni** su una situazione e **Sposta** su ogni frase, ⭐ sulle situazioni che si sentono più spesso (arancioni se hanno meno di 4 frasi) e spunta «Solo le ⭐» (PR #231).
 - **Rimando a dopo in ogni battuta** (PR #231): `{dopo_dove}` e `{dopo_ora}` dicono dove e quando trovi l'abitante più tardi, dal suo prossimo impegno («Dopo mi trovi all'osteria»); gli impegni segreti non li dice.
