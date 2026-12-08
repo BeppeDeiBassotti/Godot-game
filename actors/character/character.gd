@@ -124,6 +124,13 @@ var _theft_actions := CharacterTheft.new(self)
 var _combat := CharacterCombat.new(self)
 var _grab := CharacterGrab.new(self)
 var _climb := CharacterClimb.new(self)
+## Da morto il corpo cade come un fantoccio (actors/character/ragdoll.gd). Il giocatore
+## no: muore e si risveglia. Lo accendono Npc e Zombie.
+var ragdoll_on_death := false
+## Il fantoccio, quando è morto (null = vivo o senza fantoccio).
+var ragdoll: Ragdoll
+## Chi trascina un cadavere va più piano (Player.drag_corpse).
+var drag_slow := 1.0
 
 @onready var model: CharacterModel = get_node_or_null("Model")
 @onready var collision: CollisionShape3D = $CollisionShape3D
@@ -149,6 +156,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if ragdoll_on_death and model != null and is_dead():
+		_ragdoll_tick()
+		return
 	if seated:
 		velocity = Vector3.ZERO
 		if model != null:
@@ -198,6 +208,40 @@ func _physics_process(delta: float) -> void:
 	_update_house(delta)
 	if model != null:
 		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, &"a_terra" if down else activity, &"" if down else activity_prop)
+
+
+# --- Fantoccio da morto --------------------------------------------------------
+
+## Da morto: crea il fantoccio la prima volta, poi il corpo segue il bacino (sta a
+## terra sotto di lui), così chi lo cerca, lo mira o lo salva lo trova dov'è finito.
+func _ragdoll_tick() -> void:
+	if ragdoll == null:
+		start_ragdoll()
+	var hips := ragdoll.hips_position()
+	global_position = Vector3(hips.x, hips.y - 0.15, hips.z)
+
+
+func start_ragdoll() -> void:
+	if ragdoll != null or model == null:
+		return
+	collision.disabled = true  # la capsula non serve più: urtano i pezzi del fantoccio
+	ragdoll = Ragdoll.new()
+	ragdoll.name = &"Fantoccio"
+	add_child(ragdoll)
+	ragdoll.build(model, velocity)
+	velocity = Vector3.ZERO
+
+
+## Toglie il fantoccio (il caricamento sposta il corpo): rinasce dov'è il corpo adesso.
+func reset_ragdoll() -> void:
+	if ragdoll == null:
+		return
+	ragdoll.queue_free()
+	ragdoll = null
+	var anim := model.get_node_or_null(^"AnimationPlayer") as AnimationPlayer
+	if anim != null:
+		anim.active = true
+	model.update_locomotion(0.0, false, true, 0.0, false, &"a_terra", &"")
 
 
 # --- Azioni -----------------------------------------------------------------
@@ -397,7 +441,7 @@ func horizontal_speed() -> float:
 
 
 func current_speed() -> float:
-	return _base_speed() * substance_speed() * GrabRules.speed_factor(_grab.carried_weight())
+	return _base_speed() * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow
 
 
 func _base_speed() -> float:

@@ -65,6 +65,7 @@ func _ready() -> void:
 	if character_id == &"":
 		character_id = data.id
 	agent = AgentState.create(character_id)  # suo e basta: non è registrato in WorldState
+	ragdoll_on_death = true  # da morto cade come un fantoccio (Ragdoll)
 	agent.condition.health = data.health
 	resistance = data
 	dies_at_once = true
