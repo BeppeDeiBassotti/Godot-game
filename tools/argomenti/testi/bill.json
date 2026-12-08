@@ -17,7 +17,13 @@
 			"again_half": "Ho perso lavoro perchè bevevo troppo. E poi ho perso anche la casa.",
 			"answer_surface": "Eh capo, succede nella vita sai. Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora.",
 			"again_surface": "Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora.",
-			"style": 1
+			"style": 1,
+			"answer_truth": "Vuoi la verità, capo? A diciannove anni ho preso dei soldi da un cassetto che non era il mio. Da lì è stata tutta discesa. Tutta discesa, e io senza freni. Eh eh. Non ridere, che non fa ridere.",
+			"min_rapport_truth": 60.0,
+			"teaches_truth": [
+				"bill_soldi_cassetto"
+			],
+			"again_truth": "Il cassetto, capo. I soldi del cassetto. Poi discesa."
 		},
 		{
 			"id": "papa_da_ubriaco",
@@ -86,7 +92,15 @@
 			],
 			"again_surface": "Caramelle per grandi, capo. Prezzo a umore.",
 			"again_half": "Dall'alto, capo. Quello con la capra.",
-			"style": 2
+			"style": 2,
+			"lie": "Io? Niente, capo. Vendo aria. Aria buona di montagna, la prima boccata è gratis.",
+			"lie_again": "Aria, capo. Aria di montagna.",
+			"answer_truth": "Le canne sono di quello con la capra, capo. Il resto viene giù dalla città, con la corriera. Io sono l'ultimo pezzo del giro. E l'ultimo pezzo, capo, è quello che prende le botte.",
+			"min_rapport_truth": 65.0,
+			"teaches_truth": [
+				"bill_roba_dalla_citta"
+			],
+			"again_truth": "Canne dalla capra, il resto dalla città. Io l'ultimo pezzo."
 		},
 		{
 			"id": "b_chi_ti_vende",
@@ -113,7 +127,9 @@
 			"again_surface": "Sto benissimo, capo. Tremo bene.",
 			"again_half": "Quello della corriera. E quando non viene, uno di qui. Mani che puzzano. Basta.",
 			"again_truth": "Quello della corriera, e quando salta il vecchio con la barba. E tu non mi hai sentito.",
-			"style": 2
+			"style": 2,
+			"lie": "Nessuno, capo. Me la porta la cicogna. Una cicogna grossa così. Eh eh.",
+			"lie_again": "La cicogna, capo."
 		},
 		{
 			"id": "b_multe",
@@ -128,7 +144,13 @@
 				"E le multe dell'appuntato, come va a finire?"
 			],
 			"again_surface": "Venti euro, capo. Non pago. Cella al caldo.",
-			"style": 1
+			"style": 1,
+			"answer_half": "E poi mi fa le domande, capo. Sempre la stessa: chi te la dà, chi te la dà. Gli ho detto la cicogna. Non ha riso. Quello lì non ride mai, ha la faccia di uno che vuole tornare a casa sua.",
+			"min_rapport_half": 25.0,
+			"teaches_half": [
+				"bill_appuntato_chiede"
+			],
+			"again_half": "Chi te la dà, chi te la dà. La cicogna, capo."
 		},
 		{
 			"id": "b_lattina",
@@ -204,7 +226,71 @@
 			"secret_id": "miniera",
 			"sensitivity": 5.0,
 			"affection_delta": 5.0,
-			"style": 2
+			"style": 2,
+			"lie": "Lavoro? Faccio il pendolare, capo. Panchina, piazza, panchina. Orario continuato.",
+			"lie_again": "Pendolare, capo. Panchina, piazza, panchina.",
+			"again_half": "Missioni segrete, capo. Eh eh.",
+			"answer_truth": "Ogni tanto quello della corriera mi lascia un sacchetto, e io lo porto da qui a là. Non guardo dentro, capo. Chi guarda dentro non mangia. Ecco le mie missioni.",
+			"teaches_truth": [
+				"bill_porta_sacchetti"
+			],
+			"again_truth": "Sacchetti, capo. Da qui a là. Non guardo dentro."
+		},
+		{
+			"id": "b_prete",
+			"question": "Don Livio ti dà una mano?",
+			"style": 1,
+			"about": "chiesa",
+			"answer_surface": "Il prete? Mi porta il minestrone. E la predica, gratis. Il minestrone è più buono, capo.",
+			"answer_half": "Imbusta i miei disegni e li spedisce. Non chiede niente. Mai. Uno che non chiede niente, capo, ha qualcosa da farsi perdonare. Eh eh.",
+			"min_rapport_half": 30.0,
+			"answer_truth": "Lui lo sa chi sono, capo. Lo sa da quando sono tornato. Mi guarda come si guarda uno che si è perso in casa sua.",
+			"min_rapport_truth": 65.0,
+			"teaches_half": [
+				"bill_prete_imbusta"
+			],
+			"question_again": [
+				"Torniamo al prete, Bill.",
+				"Me lo ridici di Don Livio?"
+			],
+			"again_surface": "Minestrone e predica, capo.",
+			"again_half": "Imbusta i disegni. Non chiede niente.",
+			"again_truth": "Lui lo sa chi sono. Basta così."
+		},
+		{
+			"id": "b_lungo",
+			"question": "Ma il Lungo esiste, Bill?",
+			"style": 1,
+			"parent_id": "sai_di_formaggio",
+			"requires_knowledge": [
+				"bill_mangia_toma_lungo"
+			],
+			"answer_surface": "E che ne so, capo. Io la toma la mangio prima. Se esiste, è a dieta.",
+			"answer_half": "Una notte, al sasso, ho sentito uno che respirava. Lungo, capo. Un respiro lungo. Ho lasciato mezza fetta. Non si sa mai.",
+			"min_rapport_half": 35.0,
+			"question_again": [
+				"Il Lungo, Bill. Esiste o no?"
+			],
+			"again_surface": "Se esiste è a dieta, capo.",
+			"again_half": "Un respiro lungo. Mezza fetta, per sicurezza."
+		},
+		{
+			"id": "b_figlia",
+			"question": "Come si chiama tua figlia?",
+			"style": 1,
+			"parent_id": "b_lattina",
+			"requires_knowledge": [
+				"bill_figlia"
+			],
+			"affection_delta": 3.0,
+			"answer_surface": "Sofia. Sei anni il dodici. Brava, capo. Brava.",
+			"answer_half": "Le disegno la corriera. Sempre la corriera, che è l'unica cosa bella che vedo. Lei mi rimanda un sole. Ogni volta un sole. Ce li ho tutti, piegati, nel sacco a pelo.",
+			"min_rapport_half": 40.0,
+			"question_again": [
+				"Raccontami ancora di Sofia."
+			],
+			"again_surface": "Sofia. Sei anni il dodici.",
+			"again_half": "Io le mando la corriera, lei mi manda il sole."
 		}
 	]
 }
