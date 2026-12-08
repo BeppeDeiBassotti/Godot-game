@@ -204,7 +204,10 @@
 		],
 		"chiede_grappa": [
 			{
-				"testo": "Capo, tu la grappa la bevi? Ah ah. Che se la bevi, me ne offri un goccio."
+				"testo": "Capo, tu la grappa la bevi? Ah ah. Che ti capita chiamami, me ne offri un goccio."
+			},
+			{
+				"testo": "Cosa darei per un goccetto. Beh... nulla. Non ho nulla. Hai un qualcosa da bere comunque?"
 			}
 		],
 		"chiedi_basta": [

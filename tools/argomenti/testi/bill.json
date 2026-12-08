@@ -3,9 +3,8 @@
 	"argomenti": [
 		{
 			"id": "b_strada",
-			"question": "Come sei finito a dormire qui?",
-			"answer_surface": "Qui si sta bene, capo. La lamiera tiene. Quasi. Quando piove suona, è come avere la radio.",
-			"answer_half": "Una casa ce l'avevo, capo. Qui. Cioè, non qui. Qui vicino. Vicino vicino. Poi la porta si è chiusa, e io ero dalla parte sbagliata. Succede, succede.",
+			"question": "Come sei finito a dormire in strada?",
+			"answer_half": "Una casa ce l'avevo, capo. Più giù a valle. Poi ho perso lavoro perchè bevevo troppo. E poi ho perso anche la casa.",
 			"teaches_half": [
 				"bill_casa_persa"
 			],
@@ -15,8 +14,9 @@
 				"Ancora non mi hai detto bene come sei finito sotto questa tettoia.",
 				"Me lo rispieghi come sei finito a dormire qui?"
 			],
-			"again_surface": "La lamiera, capo. La radio quando piove.",
-			"again_half": "La porta si è chiusa, capo. E io fuori. Fine."
+			"again_half": "Ho perso lavoro perchè bevevo troppo. E poi ho perso anche la casa.",
+			"answer_surface": "Eh capo, succede nella vita sai. Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora.",
+			"again_surface": "Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora."
 		},
 		{
 			"id": "papa_da_ubriaco",
@@ -50,18 +50,20 @@
 		{
 			"id": "b_corriera",
 			"question": "Chi aspetti alla fermata?",
-			"answer_surface": "Nessuno, capo. Guardo la corriera. È bella, la corriera. Azzurra.",
-			"answer_half": "Tutti i giorni, tranne la domenica, scende uno. Non scende proprio: apre il finestrino. Mi porta le caramelle. Tu non l'hai visto, capo, e io neanche.",
-			"min_rapport_half": 15.0,
+			"answer_surface": "Nessuno, capo. Guardo la corriera. È bella, la corriera. Non che abbia molto di meglio da fare.",
+			"answer_half": "Tutti i giorni, tranne la domenica, scende uno. Ma poi risale subito. Mi porta le caramelle. Tu non l'hai visto, capo, e io neanche.",
 			"teaches_half": [
 				"bill_corriera"
 			],
 			"about": "fermata",
 			"question_again": [
-				"Allora, chi è che aspetti davvero alla fermata?"
+				"Mi ricordi chi è che aspetti davvero alla fermata?"
 			],
-			"again_surface": "La corriera, capo. Azzurra.",
-			"again_half": "Il finestrino, capo. Le caramelle. Tu non hai visto niente."
+			"again_half": "Le caramelle, capo. Solo caramelle.",
+			"answer_truth": "Eh eh, aspetto un mio amico capo. Mi porta le caremelle, quelle per i grandi sai. Tipo quelle del tizio di Serasbanda che gli cascano dal taschino della giacca in diretta, ahaha.",
+			"again_truth": "Mi portano le caramelle. Le caramelle quelle magiche... capisci?",
+			"min_rapport_surface": 0.0,
+			"refusal": "Nulla che ti riguardi."
 		},
 		{
 			"id": "b_roba",
@@ -177,6 +179,23 @@
 			"again_half": "Il sasso, capo. Di notte. Lo spreco è peccato.",
 			"again_truth": "La toma del Lungo. Arrivo prima io.",
 			"lie_again": "Intollerante, capo! Intollerante!"
+		},
+		{
+			"id": "bill_lavoro",
+			"question": "Non stai provando a cercarti un lavoro?",
+			"answer_surface": "Ho già un lavoro, capo. Chiedo gli spicci in piazza. Le persone qui sono stra gentili. Per ora mi basta e avanza.",
+			"parent_id": "b_strada",
+			"question_again": [
+				"Allora, con il lavoro?",
+				"Ma quindi hai un lavoro o no?",
+				"Non ho capito esattamente come ti guadagni da \"vivere\"."
+			],
+			"again_surface": "Ho già un lavoro, chiedo gli spicci in piazza.",
+			"answer_half": "Eh eh, sai a volte arrotondo con delle missioni segrete, eh eh.",
+			"min_rapport_truth": 70.0,
+			"secret_id": "miniera",
+			"sensitivity": 5.0,
+			"affection_delta": 5.0
 		}
 	]
 }
