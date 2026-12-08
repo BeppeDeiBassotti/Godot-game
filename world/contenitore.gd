@@ -71,6 +71,7 @@ func interact(by: Node) -> void:
 func _process(delta: float) -> void:
 	if _label == null or not _label.visible:
 		return
+	FloatingLabel.fit(_label)
 	_label_time -= delta
 	_label.modulate.a = clampf(_label_time, 0.0, 1.0)
 	if _label_time <= 0.0:
@@ -79,11 +80,7 @@ func _process(delta: float) -> void:
 
 func _say(text: String) -> void:
 	if _label == null:
-		_label = Label3D.new()
-		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_label.pixel_size = 0.0022
-		_label.font_size = 36
-		_label.outline_size = 8
+		_label = FloatingLabel.make()
 		_label.no_depth_test = true
 		_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 		_label.width = 700.0
