@@ -67,10 +67,7 @@ func _ready() -> void:
 		_model = scene.instantiate()
 		add_child(_model)
 		_anim = AnimalAnim.from_model(_model)
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.font_size = 28
-	_label.outline_size = 6
+	_label = FloatingLabel.make()
 	_label.position.y = definition.body_size.y + 0.4
 	_label.visible = false
 	add_child(_label)
@@ -106,6 +103,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, 10.0 * delta)
 		move_and_slide()
 		return
+	FloatingLabel.fit(_label)
 	if _text_left > 0.0:
 		_text_left -= delta
 		if _text_left <= 0.0 and _dig_left <= 0.0:

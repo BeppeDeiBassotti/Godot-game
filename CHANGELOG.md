@@ -15,6 +15,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Sparare a qualcuno è tentato omicidio** (PR #239): il fatto è «ha tentato di uccidere X» invece di «ha messo le mani addosso», e diventa «ha ammazzato X» se muore (l'avviso nuovo sostituisce quello di prima). Gli avvisi in basso e le battute sopra le teste restano 6 secondi invece di 3–4.
 
 ### Interazione
+- **Scritte sopra le teste tutte uguali** (PR #NN): la scritta sopra abitanti, animali, porte, stufe e contenitori ha la stessa grandezza per tutti, un po' più piccola da vicino e uguale a prima da lontano. Sopra gli abitanti sta alla giusta distanza dalla testa anche per i più alti e con il cappello. Quelle degli abitanti si leggono da lontano, le altre solo da vicino.
+
+### Interazione
 - **Raccogliere senza piegarsi** (PR #237): il giocatore prende le cose al volo, senza chinarsi né fermarsi; chi è accovacciato (giocatore o abitante) resta giù mentre raccoglie.
 
 ### Modelli e asset

@@ -613,34 +613,21 @@ func _turn_head(look: Variant, delta: float) -> void:
 
 
 ## La scritta sopra la testa segue la testa (seduto, chino, a terra), sempre alla
-## stessa distanza sopra di lei: quella che c'è in piedi, presa la prima volta.
-var _label_gap := -1.0
+## stessa distanza sopra di lei, in proporzione alla statura (cappelli compresi).
+const LABEL_ABOVE_HEAD := 0.72
 
 
 func _follow_head_with_label() -> void:
 	var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D if model != null else null
 	if head == null:
 		return
-	if _label_gap < 0.0:
-		_label_gap = maxf(label.global_position.y - head.global_position.y, 0.2)
-	label.global_position = head.global_position + Vector3.UP * _label_gap
+	label.global_position = head.global_position + Vector3.UP * (LABEL_ABOVE_HEAD * body_scale())
 
 
-## Grandezza della scritta sopra la testa (pixel_size di npc.tscn) e quanto cresce
-## con la distanza: da vicino un pelo più piccola, da lontano un po' più grande.
-const LABEL_PIXEL := 0.003
-const LABEL_NEAR := 0.8
-const LABEL_PER_METER := 0.035
-const LABEL_MAX := 2.2
-
-
+## Grandezza della scritta: le regole comuni di FloatingLabel (si legge anche da lontano).
 func _scale_label() -> void:
 	_follow_head_with_label()
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var d := cam.global_position.distance_to(label.global_position)
-	label.pixel_size = LABEL_PIXEL * clampf(LABEL_NEAR + LABEL_PER_METER * d, LABEL_NEAR, LABEL_MAX)
+	FloatingLabel.fit(label)
 
 
 ## Come il giocatore: ciò che raccoglie lo tiene in mano, se la mano è libera

@@ -268,6 +268,7 @@ func _physics_process(delta: float) -> void:
 		if _knock_wait <= 0.0 and not _answering:
 			_say("Nessuno risponde.")
 	if _label != null and _label.visible:
+		FloatingLabel.fit(_label)
 		_label_time -= delta
 		_label.modulate.a = clampf(_label_time, 0.0, 1.0)
 		if _label_time <= 0.0:
@@ -422,11 +423,7 @@ func _refuse(by: Node, text: String) -> void:
 ## Scritta che compare per un paio di secondi accanto alla maniglia.
 func _say(text: String) -> void:
 	if _label == null:
-		_label = Label3D.new()
-		_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_label.pixel_size = 0.0025
-		_label.font_size = 40
-		_label.outline_size = 8
+		_label = FloatingLabel.make()
 		_label.no_depth_test = true
 		_label.top_level = true
 		add_child(_label)
