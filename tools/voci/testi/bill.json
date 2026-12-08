@@ -93,6 +93,9 @@
 			},
 			{
 				"testo": "Ehi capo, hai parlato troppo... mi fa male la testa... ho bisogno di rilassarmi."
+			},
+			{
+				"testo": "Capo, la mia testa è piena. Dopo mi trovi {dopo_dove}, se vuoi fare due chiacchiere."
 			}
 		],
 		"calma_bene": [
@@ -182,6 +185,9 @@
 			},
 			{
 				"testo": "Ehi ehi, capo! se ti va dopo ce ne fumiamo una insieme!"
+			},
+			{
+				"testo": "Capo, sei l'unico che mi chiama per sapere come sto e non per sapere cosa vendo. Quasi l'unico."
 			}
 		],
 		"chiacchiera@bassa": [
@@ -190,11 +196,20 @@
 			},
 			{
 				"testo": "Che botta, che botta... che booooootta. Che bootttaaaaaa."
+			},
+			{
+				"testo": "Lasciami stare, capo. Oggi sono una lattina vuota. Fai rumore e basta."
 			}
 		],
 		"chiacchiera@notte": [
 			{
 				"testo": "Di notte nel bosco c'è uno lungo, capo. Lungo lungo. Io non ci vado. Io sto alla fermata, che c'è la luce. Cioè, non c'è. Ma me la immagino."
+			},
+			{
+				"testo": "Di notte il paese è mio, capo. Tutte le finestre spente. Io faccio il giro e conto chi russa."
+			},
+			{
+				"testo": "Non dormi, capo? Neanche io. Siamo in due. Facciamo un club. Il club della fermata."
 			}
 		],
 		"chiede_erba": [
@@ -1611,6 +1626,12 @@
 			},
 			{
 				"testo": "Ancora, capo? L'ho già detta. È come la corriera: passa una volta, poi basta."
+			},
+			{
+				"testo": "Te l'ho già detto, capo! Ma sei sordo? Sordo come la campana di notte."
+			},
+			{
+				"testo": "Ancora? Capo, hai la memoria corta. Più corta della mia, e io mi faccio."
 			}
 		],
 		"grave_aggressivo": [
@@ -1664,6 +1685,9 @@
 			},
 			{
 				"testo": "Dai, capo. Smettila. Io smetto sempre. Cioè, lo dico sempre."
+			},
+			{
+				"testo": "Capo, ancora? Sei peggio dell'appuntato. Almeno lui mi porta in cella al caldo."
 			}
 		],
 		"insulto_pesante_caccia": [

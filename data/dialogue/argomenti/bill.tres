@@ -10,10 +10,14 @@ style = 1
 question = "Come sei finito a dormire in strada?"
 answer_surface = "Eh capo, succede nella vita sai. Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora."
 answer_half = "Una casa ce l'avevo, capo. Più giù a valle. Poi ho perso lavoro perchè bevevo troppo. E poi ho perso anche la casa."
+answer_truth = "Vuoi la verità, capo? A diciannove anni ho preso dei soldi da un cassetto che non era il mio. Da lì è stata tutta discesa. Tutta discesa, e io senza freni. Eh eh. Non ridere, che non fa ridere."
+min_rapport_truth = 60.0
 again_surface = "Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora."
 again_half = "Ho perso lavoro perchè bevevo troppo. E poi ho perso anche la casa."
+again_truth = "Il cassetto, capo. I soldi del cassetto. Poi discesa."
 question_again = Array[String](["Ancora non mi hai detto bene come sei finito sotto questa tettoia.", "Me lo rispieghi come sei finito a dormire qui?"])
 teaches_half = Array[StringName]([&"bill_casa_persa"])
+teaches_truth = Array[StringName]([&"bill_soldi_cassetto"])
 affection_delta = 2.0
 about = &"riparo_bill"
 
@@ -63,12 +67,18 @@ question = "Cos'è che vendi?"
 answer_surface = "Caramelle, capo. Caramelle per grandi. Ce n'è che fanno correre, ce n'è che fanno ridere. Il prezzo dipende da come mi sveglio. Chiedimi cosa ho, se ti interessa."
 answer_half = "La roba buona viene dall'alto, capo. Dalla montagna. Uno con la capra me la dà, io la vendo, lui ha il sale. Economia, capo. Economia circolare. Eh eh."
 min_rapport_half = 40.0
+answer_truth = "Le canne sono di quello con la capra, capo. Il resto viene giù dalla città, con la corriera. Io sono l'ultimo pezzo del giro. E l'ultimo pezzo, capo, è quello che prende le botte."
+min_rapport_truth = 65.0
 again_surface = "Caramelle per grandi, capo. Prezzo a umore."
 again_half = "Dall'alto, capo. Quello con la capra."
+again_truth = "Canne dalla capra, il resto dalla città. Io l'ultimo pezzo."
 question_again = Array[String](["Rifammi il listino, Bill: cos'è che vendi?"])
 teaches_surface = Array[StringName]([&"bill_vende"])
 teaches_half = Array[StringName]([&"canapa_da_toni"])
+teaches_truth = Array[StringName]([&"bill_roba_dalla_citta"])
 secret_id = &"canapaia"
+lie = "Io? Niente, capo. Vendo aria. Aria buona di montagna, la prima boccata è gratis."
+lie_again = "Aria, capo. Aria di montagna."
 
 [sub_resource type="Resource" id="Resource_vteq7"]
 script = ExtResource("2_dlvkb")
@@ -89,6 +99,8 @@ teaches_half = Array[StringName]([&"bill_compra_in_paese"])
 teaches_truth = Array[StringName]([&"bill_compra_da_ernesto"])
 secret_id = &"roba_a_bill"
 sensitivity = 14.0
+lie = "Nessuno, capo. Me la porta la cicogna. Una cicogna grossa così. Eh eh."
+lie_again = "La cicogna, capo."
 
 [sub_resource type="Resource" id="Resource_wgobg"]
 script = ExtResource("2_dlvkb")
@@ -96,9 +108,13 @@ id = &"b_multe"
 style = 1
 question = "È vero che l'appuntato ti fa le multe?"
 answer_surface = "Venti euro perché piscio, capo. Venti! E dove devo andare, che un gabinetto non ce l'ho? Io non pago. Non ho di che. Allora mi porta in cella, due ore, al caldo. Chi ci guadagna, secondo te?"
+answer_half = "E poi mi fa le domande, capo. Sempre la stessa: chi te la dà, chi te la dà. Gli ho detto la cicogna. Non ha riso. Quello lì non ride mai, ha la faccia di uno che vuole tornare a casa sua."
+min_rapport_half = 25.0
 again_surface = "Venti euro, capo. Non pago. Cella al caldo."
+again_half = "Chi te la dà, chi te la dà. La cicogna, capo."
 question_again = Array[String](["E le multe dell'appuntato, come va a finire?"])
 teaches_surface = Array[StringName]([&"bill_multe"])
+teaches_half = Array[StringName]([&"bill_appuntato_chiede"])
 affection_delta = 1.0
 about = &"caserma"
 
@@ -152,13 +168,65 @@ question = "Non stai provando a cercarti un lavoro?"
 parent_id = &"b_strada"
 answer_surface = "Ho già un lavoro, capo. Chiedo gli spicci in piazza. Le persone qui sono stra gentili. Per ora mi basta e avanza."
 answer_half = "Eh eh, sai a volte arrotondo con delle missioni segrete, eh eh."
+answer_truth = "Ogni tanto quello della corriera mi lascia un sacchetto, e io lo porto da qui a là. Non guardo dentro, capo. Chi guarda dentro non mangia. Ecco le mie missioni."
 min_rapport_truth = 70.0
 again_surface = "Ho già un lavoro, chiedo gli spicci in piazza."
+again_half = "Missioni segrete, capo. Eh eh."
+again_truth = "Sacchetti, capo. Da qui a là. Non guardo dentro."
 question_again = Array[String](["Allora, con il lavoro?", "Ma quindi hai un lavoro o no?", "Non ho capito esattamente come ti guadagni da \"vivere\"."])
+teaches_truth = Array[StringName]([&"bill_porta_sacchetti"])
 secret_id = &"miniera"
 sensitivity = 5.0
+lie = "Lavoro? Faccio il pendolare, capo. Panchina, piazza, panchina. Orario continuato."
+lie_again = "Pendolare, capo. Panchina, piazza, panchina."
 affection_delta = 5.0
+
+[sub_resource type="Resource" id="Resource_idy1k"]
+script = ExtResource("2_dlvkb")
+id = &"b_prete"
+style = 1
+question = "Don Livio ti dà una mano?"
+answer_surface = "Il prete? Mi porta il minestrone. E la predica, gratis. Il minestrone è più buono, capo."
+answer_half = "Imbusta i miei disegni e li spedisce. Non chiede niente. Mai. Uno che non chiede niente, capo, ha qualcosa da farsi perdonare. Eh eh."
+min_rapport_half = 30.0
+answer_truth = "Lui lo sa chi sono, capo. Lo sa da quando sono tornato. Mi guarda come si guarda uno che si è perso in casa sua."
+min_rapport_truth = 65.0
+again_surface = "Minestrone e predica, capo."
+again_half = "Imbusta i disegni. Non chiede niente."
+again_truth = "Lui lo sa chi sono. Basta così."
+question_again = Array[String](["Torniamo al prete, Bill.", "Me lo ridici di Don Livio?"])
+teaches_half = Array[StringName]([&"bill_prete_imbusta"])
+about = &"chiesa"
+
+[sub_resource type="Resource" id="Resource_clxys"]
+script = ExtResource("2_dlvkb")
+id = &"b_lungo"
+style = 1
+question = "Ma il Lungo esiste, Bill?"
+parent_id = &"sai_di_formaggio"
+requires_knowledge = Array[StringName]([&"bill_mangia_toma_lungo"])
+answer_surface = "E che ne so, capo. Io la toma la mangio prima. Se esiste, è a dieta."
+answer_half = "Una notte, al sasso, ho sentito uno che respirava. Lungo, capo. Un respiro lungo. Ho lasciato mezza fetta. Non si sa mai."
+min_rapport_half = 35.0
+again_surface = "Se esiste è a dieta, capo."
+again_half = "Un respiro lungo. Mezza fetta, per sicurezza."
+question_again = Array[String](["Il Lungo, Bill. Esiste o no?"])
+
+[sub_resource type="Resource" id="Resource_otx7w"]
+script = ExtResource("2_dlvkb")
+id = &"b_figlia"
+style = 1
+question = "Come si chiama tua figlia?"
+parent_id = &"b_lattina"
+requires_knowledge = Array[StringName]([&"bill_figlia"])
+answer_surface = "Sofia. Sei anni il dodici. Brava, capo. Brava."
+answer_half = "Le disegno la corriera. Sempre la corriera, che è l'unica cosa bella che vedo. Lei mi rimanda un sole. Ogni volta un sole. Ce li ho tutti, piegati, nel sacco a pelo."
+min_rapport_half = 40.0
+again_surface = "Sofia. Sei anni il dodici."
+again_half = "Io le mando la corriera, lei mi manda il sole."
+question_again = Array[String](["Raccontami ancora di Sofia."])
+affection_delta = 3.0
 
 [resource]
 script = ExtResource("1_fuatu")
-topics = Array[ExtResource("2_dlvkb")]([SubResource("Resource_hmpev"), SubResource("Resource_h3kux"), SubResource("Resource_letux"), SubResource("Resource_i581v"), SubResource("Resource_vteq7"), SubResource("Resource_wgobg"), SubResource("Resource_tx3dx"), SubResource("Resource_gfnuc"), SubResource("Resource_djyhn")])
+topics = Array[ExtResource("2_dlvkb")]([SubResource("Resource_hmpev"), SubResource("Resource_h3kux"), SubResource("Resource_letux"), SubResource("Resource_i581v"), SubResource("Resource_vteq7"), SubResource("Resource_wgobg"), SubResource("Resource_tx3dx"), SubResource("Resource_gfnuc"), SubResource("Resource_djyhn"), SubResource("Resource_idy1k"), SubResource("Resource_clxys"), SubResource("Resource_otx7w")])
