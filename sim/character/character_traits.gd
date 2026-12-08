@@ -23,10 +23,14 @@ const TRAITS := {
 	&"idealista": "bugie e promesse mancate gli pesano di più",
 	&"brillante": "crede meno alle voci che gli raccontano",
 	&"stralunato": "lo sguardo gli vaga e si stupisce di tutto",
+	&"caotico": "mente per divertirsi, anche quando non ha niente da nascondere",
 	&"inquieto": "non tiene fermi gli occhi",
 	&"lunatico": "vende secondo l'umore: su di giri fa lo sconto, giù di corda alza il prezzo",
 	&"geloso": "se un altro fa il filo alla moglie (o al marito) se ne accorge subito, tiene il muso e va a dirglielo in faccia",
 }
+
+## Chi mente per gioco, anche sulle domande non scomode (DialogueSession.is_chaotic()).
+const CHAOTIC := &"caotico"
 
 ## Tratti che cambiano la grinta di chi chiede conto di qualcosa (vedi grit()).
 const GRIT := {&"burbero": 10.0, &"orgoglioso": 5.0, &"gentile": -10.0, &"ansioso": -5.0}

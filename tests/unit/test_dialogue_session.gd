@@ -198,3 +198,69 @@ func test_answer_again_falls_back_to_the_full_answer() -> void:
 	assert_eq(t.answer_again(3, true), "Bugia lunga.")
 	t.lie_again = "Bugia."
 	assert_eq(t.answer_again(3, true), "Bugia.")
+
+
+func _awkward() -> DialogueTopic:
+	var t := DialogueTopic.new()
+	t.id = &"prova_scomoda"
+	t.question = "Hai una famiglia?"
+	t.style = DialogueTopic.Style.AWKWARD
+	t.answer_surface = "Ma che ne so, capo."
+	t.answer_half = "Un papà ce l'ho."
+	t.answer_truth = "Il sindaco è mio padre."
+	t.min_rapport_half = 30.0
+	t.min_rapport_truth = 70.0
+	t.lie = "Sono di passaggio."
+	return t
+
+
+func _rapport_to(value: float) -> void:
+	var rel := mind.relationship_with(AgentState.PLAYER_ID)
+	rel.trust = value
+	rel.affection = 0.0
+	rel.suspicion = 0.0
+
+
+## Scomoda: chi è disonesto prima mente, poi con più stima ammette a metà, poi confessa.
+func test_awkward_question_goes_lie_then_half_then_truth() -> void:
+	mind.personality.morality = 10.0
+	var t := _awkward()
+	_rapport_to(0.0)
+	var s := _start()
+	assert_true(s.ask_topic(t, ctx, ctx.rng).contains("di passaggio"))
+	assert_true(bool(mind.topic_state(t.id)["lied"]))
+	assert_true(s.ask_topic(t, ctx, ctx.rng).contains("passaggio"), "richiesta: resta sulla bugia")
+	_rapport_to(40.0)
+	assert_true(s.ask_topic(t, ctx, ctx.rng).contains("papà"))
+	_rapport_to(90.0)
+	assert_true(s.ask_topic(t, ctx, ctx.rng).contains("sindaco"))
+
+
+## Scomoda: chi è onesto non mente, svia.
+func test_awkward_question_the_honest_dodges() -> void:
+	mind.personality.morality = 80.0
+	var t := _awkward()
+	_rapport_to(0.0)
+	assert_true(_start().ask_topic(t, ctx, ctx.rng).contains("che ne so"))
+	assert_false(bool(mind.topic_state(t.id)["lied"]))
+
+
+## Non scomoda: niente bugie, salvo chi è caotico, che mente per gioco anche a stima piena.
+func test_plain_question_lies_only_for_the_chaotic() -> void:
+	mind.personality.morality = 0.0
+	_rapport_to(90.0)
+	var t := _awkward()
+	t.style = DialogueTopic.Style.PLAIN
+	t.lie_base = 90.0
+	for i in 20:
+		mind.topic_progress.erase(t.id)
+		_start().ask_topic(t, ctx, ctx.rng)
+		assert_false(bool(mind.topic_state(t.id)["lied"]), "non caotico: mai")
+	mind.personality.traits.append(CharacterTraits.CHAOTIC)
+	var lied := 0
+	for i in 20:
+		mind.topic_progress.erase(t.id)
+		_start().ask_topic(t, ctx, ctx.rng)
+		lied += 1 if bool(mind.topic_state(t.id)["lied"]) else 0
+	assert_true(lied > 5, "caotico: mente spesso (%d su 20)" % lied)
+	mind.personality.traits.erase(CharacterTraits.CHAOTIC)

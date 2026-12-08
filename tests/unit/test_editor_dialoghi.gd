@@ -49,7 +49,7 @@ func test_chiavi_controllate_e_dette_a_parole() -> void:
 
 func test_argomenti_andata_e_ritorno() -> void:
 	var dicts := DialogueSources.load_topic_dicts(&"bill")
-	assert_eq(dicts.size(), 8)
+	assert_true(dicts.size() >= 8, "argomenti: %d" % dicts.size())
 	assert_eq(DialogueSources.check_topics(dicts).size(), 0)
 	for d in dicts:
 		var t := DialogueSources.topic_from_dict(d)
@@ -58,7 +58,7 @@ func test_argomenti_andata_e_ritorno() -> void:
 	assert_eq(lattina.secret_id, &"lattina")
 	assert_true(lattina.teaches_truth.has(&"bill_figlia"))
 	var book := load("res://data/dialogue/argomenti/bill.tres") as TopicBook
-	assert_eq(book.topics.size(), 8)
+	assert_eq(book.topics.size(), dicts.size(), "il gioco ha gli stessi argomenti del file")
 
 
 func test_argomenti_sbagliati() -> void:

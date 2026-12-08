@@ -47,6 +47,25 @@ const HELP := {
 	"affection_delta": ["Affetto", "Quanto cambia l'affetto di {n} per il giocatore quando risponde (anche negativo)."],
 	"trust_delta": ["Fiducia", "Quanto cambia la fiducia di {n} nel giocatore quando risponde (anche negativa)."],
 }
+## Nomi e spiegazioni che cambiano col tipo di domanda (DialogueTopic.Style): 1 = normale, 2 = scomoda.
+const STYLE_HELP := {
+	1: {
+		"answer_surface": ["Superficiale", "Cosa risponde {n} a chiunque: taglia corto, ma non mente."],
+		"answer_half": ["Dettagliata", "Con un po' di stima {n} racconta di più. Vuota = non c'è questo livello."],
+		"answer_truth": ["Profonda", "Con tanta stima {n} si apre del tutto. Vuota = non c'è questo livello."],
+		"min_rapport_truth": ["stima minima", "Quanto {n} deve stimare il giocatore per la risposta profonda (da -100 a 100)."],
+		"lie": ["Bugia per gioco", "Su una domanda normale {n} non mente mai, a meno che sia «caotico» di carattere: allora ogni tanto racconta questa per divertirsi, al posto di qualsiasi risposta. Vuota = mai."],
+		"lie_base": ["Quanto spesso, se è caotico", "In percento: quante volte su cento un caotico dice la bugia per gioco (massimo 90)."],
+	},
+	2: {
+		"answer_surface": ["Svia (se è onesto)", "Con poca stima, se {n} è onesto di carattere non mente: svia, fa il vago («Ma che ne so»). Vuota = cambia discorso con le sue parole."],
+		"answer_half": ["Mezza verità", "Con un po' di stima {n} ammette a metà. Vuota = non c'è questo livello."],
+		"answer_truth": ["Verità", "Con tanta stima {n} confessa. Vuota = non c'è questo livello."],
+		"min_rapport_surface": ["stima minima", "Sotto questa stima {n} non risponde proprio (rifiuto). -100 = risponde sempre, almeno con la bugia o sviando."],
+		"lie": ["Bugia (se non è onesto)", "Con poca stima, se {n} è disonesto di carattere dice questa per coprirsi, sempre, al posto di sviare. Detta una volta, ci resta finché la stima non sale. Vuota = svia anche lui."],
+	},
+}
+const STYLE_NAMES := ["Vecchio stile (bugia a caso al posto della verità)", "Normale: superficiale, dettagliata, profonda", "Scomoda: bugia o svia, mezza verità, verità"]
 const LEVELS := [
 	["answer_surface", "min_rapport_surface", "teaches_surface"],
 	["answer_half", "min_rapport_half", "teaches_half"],
@@ -171,6 +190,8 @@ func _fill_tree() -> void:
 					continue
 				under = items[parent]
 			var item := _tree.create_item(under)
+			if item == null:
+				return  # l'albero è occupato (un clic in corso): si rifà alla prossima scelta
 			var q := String(d.get("question", ""))
 			item.set_text(0, q if q != "" else "(senza domanda)")
 			item.set_tooltip_text(0, String(d.get("id", "")))
@@ -184,7 +205,8 @@ func _fill_tree() -> void:
 func _on_selected() -> void:
 	var item := _tree.get_selected()
 	if item != null and not is_same(_current, _find(String(item.get_metadata(0)))):
-		select_topic(String(item.get_metadata(0)))
+		# l'albero non si può rifare mentre il clic lo sta selezionando: dopo
+		select_topic.call_deferred(String(item.get_metadata(0)))
 
 
 func _find(id: String) -> Dictionary:
@@ -211,16 +233,17 @@ func _show(d: Dictionary) -> void:
 	box.add_child(_lines_field(d, "question_again"))
 
 	box = _section("Le risposte di %s" % who)
-	box.add_child(_help_label("%s dà la risposta più sincera che la stima del giocatore gli permette. Ogni livello ha la stima che serve e cosa scopre il giocatore." % who))
+	box.add_child(_style_field(d))
+	var style := int(d.get("style", 0))
+	if style == DialogueTopic.Style.AWKWARD:
+		box.add_child(_lie_block(d, false))
 	for lvl: Array in LEVELS:
 		box.add_child(_answer_block(d, lvl[0], lvl[1], lvl[2]))
 	box.add_child(_text_field(d, "refusal"))
 
-	box = _section("La bugia")
-	box.add_child(_text_field(d, "lie"))
-	box.add_child(_numbers_row(d, ["lie_base"]))
-	box.add_child(_again_row(d, "lie_again"))
-	box.add_child(_labels_field(d, "lie_teaches"))
+	if style != DialogueTopic.Style.AWKWARD:
+		box = _section("Bugia per gioco (solo se %s è caotico)" % who if style == DialogueTopic.Style.PLAIN else "La bugia")
+		box.add_child(_lie_block(d, true))
 
 	box = _section("Quando compare la domanda")
 	box.add_child(_labels_field(d, "requires_knowledge"))
@@ -239,7 +262,7 @@ func _show(d: Dictionary) -> void:
 		# Le partite salvate ricordano le domande per nome: cambiarlo le confonderebbe.
 		for c in id_box.find_children("*", "LineEdit", true, false):
 			(c as LineEdit).editable = false
-		id_box.add_child(_help_label("Non si cambia: le partite salvate ricordano la domanda con questo nome."))
+		id_box.tooltip_text = "Non si cambia: le partite salvate ricordano la domanda con questo nome."
 	box.add_child(id_box)
 	box.add_child(_note_field(d))
 
@@ -247,7 +270,7 @@ func _show(d: Dictionary) -> void:
 	var extra: Array[String] = []
 	for p in _blank.get_property_list():
 		var n: String = p["name"]
-		if (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE) and not HELP.has(n):
+		if (p["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE) and not HELP.has(n) and n != "style":
 			extra.append(n)
 	if not extra.is_empty():
 		box = _section("Altro")
@@ -260,11 +283,17 @@ func _who() -> String:
 
 
 func _help_text(field: String) -> String:
-	return String((HELP.get(field, [field, ""]) as Array)[1]).replace("{n}", _who())
+	return String((_help_row(field))[1]).replace("{n}", _who())
 
 
 func _name(field: String) -> String:
-	return String((HELP.get(field, [field, ""]) as Array)[0]).replace("{n}", _who())
+	return String((_help_row(field))[0]).replace("{n}", _who())
+
+
+func _help_row(field: String) -> Array:
+	var style := int(_current.get("style", 0))
+	var own: Dictionary = STYLE_HELP.get(style, {})
+	return own.get(field, HELP.get(field, [field, ""]))
 
 
 ## Un riquadro con il titolo: restituisce dove mettere i campi.
@@ -310,7 +339,6 @@ func _field_box(field: String) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 2)
 	box.add_child(_title_label(field))
-	box.add_child(_help_label(_help_text(field)))
 	return box
 
 
@@ -416,7 +444,6 @@ func _numbers_row(d: Dictionary, fields: Array) -> Control:
 		cell.add_child(_spin(d, f))
 		row.add_child(cell)
 		helps.append("%s: %s" % [_name(f), _help_text(f)])
-	box.add_child(_help_label("\n".join(helps)))
 	return box
 
 
@@ -434,7 +461,6 @@ func _answer_block(d: Dictionary, text_field: String, rapport_field: String, tea
 	head.add_child(sl)
 	head.add_child(_spin(d, rapport_field))
 	box.add_child(head)
-	box.add_child(_help_label(_help_text(text_field)))
 	box.add_child(_text_edit(d, text_field))
 	box.add_child(_again_row(d, text_field.replace("answer_", "again_")))
 	var teach := HBoxContainer.new()
@@ -746,3 +772,43 @@ func _touch() -> void:
 	if not dirty:
 		dirty = true
 		status.emit("Argomenti cambiati: ricordati di premere Salva.")
+
+
+## «Tipo di domanda»: normale o scomoda (le domande vecchie restano come prima finché non le cambi).
+func _style_field(d: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	var l := Label.new()
+	l.text = "Tipo di domanda"
+	l.tooltip_text = "Normale: %s non mente mai, con più stima racconta di più.\nScomoda: c'è qualcosa da nascondere; con poca stima mente (se è disonesto) o svia (se è onesto), poi ammette a metà, poi confessa.\nVecchio stile: come prima, la bugia a volte al posto della verità." % _who()
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	l.add_theme_color_override(&"font_color", TITLE_COLOR)
+	row.add_child(l)
+	var menu := OptionButton.new()
+	var now := int(d.get("style", 0))
+	for i in STYLE_NAMES.size():
+		if i == 0 and now != 0:
+			continue  # al vecchio stile non si torna
+		menu.add_item(String(STYLE_NAMES[i]), i)
+	menu.select(menu.get_item_index(now))
+	menu.item_selected.connect(func(index: int) -> void:
+		_put(d, "style", menu.get_item_id(index), 0)
+		_show.call_deferred(d))
+	row.add_child(menu)
+	return row
+
+
+## La bugia: il testo, la versione corta, cosa crede il giocatore (e quanto spesso, se serve).
+func _lie_block(d: Dictionary, with_chance: bool) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 2)
+	box.add_child(_text_field(d, "lie"))
+	if with_chance:
+		box.add_child(_numbers_row(d, ["lie_base"]))
+	box.add_child(_again_row(d, "lie_again"))
+	var teach := HBoxContainer.new()
+	var tl := _title_label("lie_teaches")
+	tl.add_theme_font_size_override(&"font_size", 13)
+	teach.add_child(tl)
+	teach.add_child(_chips(d, "lie_teaches"))
+	box.add_child(teach)
+	return box

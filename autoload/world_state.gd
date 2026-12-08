@@ -538,6 +538,10 @@ func make_context() -> WorldContext:
 	ctx.ordinances = ordinances
 	ctx.debts = debts
 	ctx.minds = minds
+	ctx.jailed.clear()
+	for id: StringName in minds:
+		if law.is_jailed(id):
+			ctx.jailed[id] = true
 	ctx.house = house
 	ctx.house_jobs = house_jobs
 	for id: StringName in minds:
