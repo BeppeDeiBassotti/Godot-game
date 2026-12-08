@@ -217,6 +217,7 @@ func _load_bodies(d: Dictionary) -> void:
 		c.global_position = SaveCodec.vec3(row.get("pos"), c.global_position)
 		c.rotation.y = float(row.get("yaw", c.rotation.y))
 		c.velocity = Vector3.ZERO
+		c.reset_ragdoll()  # un morto rinasce come fantoccio dove l'avevi lasciato
 		if c is Npc:
 			WorldState.set_npc_position(c.character_id, c.global_position)
 

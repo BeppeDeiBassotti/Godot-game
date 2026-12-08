@@ -18,6 +18,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Scritte sopra le teste tutte uguali** (PR #NN): la scritta sopra abitanti, animali, porte, stufe e contenitori ha la stessa grandezza per tutti, un po' più piccola da vicino e uguale a prima da lontano. Sopra gli abitanti sta alla giusta distanza dalla testa anche per i più alti e con il cappello. Quelle degli abitanti si leggono da lontano, le altre solo da vicino.
 
 ### Interazione
+- **Corpi che cadono e cadaveri da trascinare** (PR #241): chi muore (abitanti e zombie) cade come un fantoccio, con le braccia e le gambe molli e la spinta del colpo. Tenendo premuto E su un morto lo trascini per le spalle, piano; E o G lo lascia. Il paese lo trova dove l'hai lasciato, e anche il salvataggio.
 - **Raccogliere senza piegarsi** (PR #237): il giocatore prende le cose al volo, senza chinarsi né fermarsi; chi è accovacciato (giocatore o abitante) resta giù mentre raccoglie.
 
 ### Modelli e asset

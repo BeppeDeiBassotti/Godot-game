@@ -43,7 +43,10 @@ const KNOCKED_OUT_EXTRA := 0.5
 
 ## E premuto su un oggetto: se lo si tiene premuto GrabRules.HOLD_SECONDS lo si afferra,
 ## se lo si lascia prima è un tocco (raccogli). null = E non è premuto su un oggetto.
-var _press_target: Pickup
+## Vale anche per un cadavere: tenuto = trascinalo, tocco = fruga nelle tasche.
+var _press_target: Node3D
+## Il cadavere trascinato (actors/player/corpse_drag.gd).
+var _drag := CorpseDrag.new(self)
 var _press_time := 0.0
 var _look_wait := 0.0
 
@@ -200,7 +203,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_released("interact"):
 		_on_interact_released()
 	elif event.is_action_pressed("drop"):
-		if is_grabbing():
+		if _drag.is_dragging():
+			_drag.stop()
+		elif is_grabbing():
 			release_grab()
 		else:
 			drop()
@@ -251,6 +256,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				_since_jump_press = 0.0
 	_update_press(delta)
+	_drag.tick()
 	_update_jump(delta)
 	_look_around(delta)
 	_turn_to_face(delta)
@@ -441,8 +447,11 @@ func _on_interact_pressed() -> void:
 	if is_grabbing():
 		release_grab()
 		return
+	if _drag.is_dragging():
+		_drag.stop()
+		return
 	var target := looked_at()
-	if target is Pickup:
+	if target is Pickup or (target is Character and (target as Character).ragdoll != null):
 		_press_target = target
 		_press_time = 0.0
 		return
@@ -454,7 +463,7 @@ func _on_interact_released() -> void:
 	var target := _press_target
 	_press_target = null
 	if target != null and is_instance_valid(target) and looked_at() == target:
-		target.interact(self)
+		target.call(&"interact", self)
 		interacted.emit(target)
 
 
@@ -472,7 +481,10 @@ func _update_press(delta: float) -> void:
 	_press_target = null
 	if looked_at() != target:
 		return
-	var why := grab(target)
+	if target is Character:
+		_drag.start(target as Character)
+		return
+	var why := grab(target as Pickup)
 	if why != "":
 		lock_message.emit(why)
 

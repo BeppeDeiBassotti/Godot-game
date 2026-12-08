@@ -50,6 +50,7 @@ func _ready() -> void:
 	agent = mind.agent  # inventario condiviso tra mente e corpo
 	starting_items = definition.starting_items  # es. le chiavi di casa
 	unharmable = Childhood.is_child(mind)  # i bambini non si possono ferire
+	ragdoll_on_death = true  # da morto cade come un fantoccio (Ragdoll)
 	super._ready()
 	navigation = NpcNavigation.new(self, arrive_distance)
 	spot = NpcSpot.new(self, navigation)
@@ -347,7 +348,7 @@ func interact(player: Node) -> void:
 ## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
 func interaction_hint() -> String:
 	if mind.is_dead():
-		return "E: fruga nelle tasche di %s" % shown_name()
+		return "E: fruga nelle tasche di %s · tieni E: trascinalo" % shown_name()
 	if is_dying():
 		return "E: soccorri %s, che sta morendo" % shown_name()
 	if is_knocked_out():
