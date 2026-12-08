@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **Paese terrorizzato** (PR #239): dal secondo sparo sentito, o trovando un morto (più morti, più paura), un abitante diventa **terrorizzato**: un umore nuovo, suo, che scavalca contento/scontento e si vede in F3 con la causa. Chiude la porta a chiave, corre a casa e lì trema; se ha trovato un morto prima va ad avvertire l'appuntato, se non lo sa già. La paura degli zombie è diventata una delle cause dello stesso umore.
+
+### Interazione
+- **Sparare a qualcuno è tentato omicidio** (PR #239): il fatto è «ha tentato di uccidere X» invece di «ha messo le mani addosso», e diventa «ha ammazzato X» se muore (l'avviso nuovo sostituisce quello di prima). Gli avvisi in basso e le battute sopra le teste restano 6 secondi invece di 3–4.
+
 ### Interazione
 - **Raccogliere senza piegarsi** (PR #237): il giocatore prende le cose al volo, senza chinarsi né fermarsi; chi è accovacciato (giocatore o abitante) resta giù mentre raccoglie.
 

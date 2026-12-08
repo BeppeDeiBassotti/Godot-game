@@ -20,7 +20,7 @@ func _init(world: Node) -> void:
 ## `attacker_id` in quel momento reagiscono secondo il carattere (Assault) e il fatto
 ## diventa un ricordo che gira in paese: `hit`, `knocked_out`, `nearly_killed` o
 ## `killed` (Mortality.fact_verb). Chi finisce a terra fa smettere chi lo menava.
-## `gun`: il colpo era d'arma da fuoco (fa più paura).
+## `gun`: il colpo era d'arma da fuoco (fa più paura, ed è tentato omicidio).
 func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules.Outcome, gun: bool, place_id: StringName) -> void:
 	if _w.policing.is_lawful(attacker_id, victim_id):
 		_lawful_hit(attacker_id, victim_id, outcome, place_id)
@@ -46,8 +46,8 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 				reactions[mind.npc_id] = Childhood.on_witness(mind, attacker_id, victim_id, gun) if child or Childhood.is_child(mind) else Assault.on_witness(mind, attacker_id, victim_id, gun)
 		var witnesses: Array[StringName] = []
 		witnesses.assign(reactions.keys())
-		var weight := minf(Mortality.fact_weight(outcome), Childhood.HIT_WEIGHT) if child else Mortality.fact_weight(outcome)
-		var fact := RumorBus.make_fact(attacker_id, Mortality.fact_verb(outcome), victim_id, place_id, weight)
+		var weight := minf(Mortality.fact_weight(outcome, gun), Childhood.HIT_WEIGHT) if child else Mortality.fact_weight(outcome, gun)
+		var fact := RumorBus.make_fact(attacker_id, Mortality.fact_verb(outcome, gun), victim_id, place_id, weight)
 		RumorBus.report(fact, witnesses)
 	_w.hit_reported.emit(attacker_id, victim_id, down, reactions)
 	if outcome == CombatRules.Outcome.DEAD and victim != null:
@@ -92,9 +92,13 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 	if not lawful and Ordinances.in_village(pos):
 		_w.policing.note_violence(shooter_id)
 	var now := GameClock.time.total_hours
+	var who := Gunfire.split(_w.minds, shooter_id, Gunfire.hearers(_w.npc_positions, pos, radius))
+	# ogni colpo conta per il terrore (Terror.on_shot), anche dentro una raffica
+	if not lawful:
+		for mind_id: StringName in who["saw"] + who["heard"]:
+			Terror.on_shot(_w.minds[mind_id], who["saw"].has(mind_id), now)
 	if not _w.gunfire.should_report(shooter_id, now):
 		return
-	var who := Gunfire.split(_w.minds, shooter_id, Gunfire.hearers(_w.npc_positions, pos, radius))
 	var place: StringName = _w.place_at(pos, 8.0)
 	for mind_id: StringName in who["saw"] + who["heard"]:
 		ReactionRules.react(_w.minds[mind_id], Reaction.Kind.ALARM, shooter_id if who["saw"].has(mind_id) else &"", now)
@@ -274,6 +278,11 @@ func _find_corpse(mind: NpcMind, dead_id: StringName) -> void:
 	var place: StringName = _w.place_at(_w.corpses[dead_id], 8.0)
 	RumorBus.report(RumorBus.make_fact(dead_id, Mortality.VERB_DIED, &"", place, Mortality.WEIGHT[Mortality.VERB_DIED]), [mind.npc_id] as Array[StringName])
 	ReactionRules.react(mind, Reaction.Kind.ALARM, &"", now)
+	var known := 0
+	for id: StringName in _w.deaths.dead:
+		if LawRules.saw_death(mind, id):
+			known += 1
+	Terror.on_corpse(mind, maxi(known, 1), now)
 	_w.corpse_found.emit(mind.npc_id, dead_id)
 
 

@@ -52,8 +52,8 @@ static func on_alarm(mind: NpcMind, saw: bool, place: StringName, now: float) ->
 	if mind == null or mind.is_knocked_out():
 		return false
 	var fresh := not is_panicking(mind, now)
-	var hours := PANIC_HOURS * (1.0 if saw else HEARD_FACTOR) * _nerve(mind)
-	mind.reaction_watch["zombie_until"] = maxf(float(mind.reaction_watch.get("zombie_until", -INF)), now + hours)
+	# il terrore è uno stato generale dell'abitante (Terror): lo zombie è una delle cause
+	Terror.terrify(mind, PANIC_HOURS * (1.0 if saw else HEARD_FACTOR), Terror.CAUSE_ZOMBIE, now)
 	if mind.household != null:
 		mind.household.become_cautious(CAUTIOUS_HOURS)
 	if now - float(mind.reaction_watch.get("zombie_noted_at", -INF)) >= REMEMBER_EVERY_HOURS:
@@ -69,14 +69,13 @@ static func on_alarm(mind: NpcMind, saw: bool, place: StringName, now: float) ->
 		m.is_true = true
 		mind.memory.add(m)
 		mind.agent.add_mood(MOOD * factor)
-	if fresh:
-		ReactionRules.react(mind, Reaction.Kind.ALARM, ZOMBIE, now)
 	return fresh and saw
 
 
-## Ha ancora paura (corre a casa, non esce).
+## Ha ancora paura (corre a casa, non esce): è il terrore generale (Terror), per
+## qualunque causa.
 static func is_panicking(mind: NpcMind, now: float) -> bool:
-	return now < float(mind.reaction_watch.get("zombie_until", -INF))
+	return Terror.is_terrified(mind, now)
 
 
 ## Chi è impulsivo (testa calda) se la fa passare prima, chi è posato e diffidente dopo:
