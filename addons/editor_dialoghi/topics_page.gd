@@ -171,6 +171,8 @@ func _fill_tree() -> void:
 					continue
 				under = items[parent]
 			var item := _tree.create_item(under)
+			if item == null:
+				return  # l'albero è occupato (un clic in corso): si rifà alla prossima scelta
 			var q := String(d.get("question", ""))
 			item.set_text(0, q if q != "" else "(senza domanda)")
 			item.set_tooltip_text(0, String(d.get("id", "")))
@@ -184,7 +186,8 @@ func _fill_tree() -> void:
 func _on_selected() -> void:
 	var item := _tree.get_selected()
 	if item != null and not is_same(_current, _find(String(item.get_metadata(0)))):
-		select_topic(String(item.get_metadata(0)))
+		# l'albero non si può rifare mentre il clic lo sta selezionando: dopo
+		select_topic.call_deferred(String(item.get_metadata(0)))
 
 
 func _find(id: String) -> Dictionary:
