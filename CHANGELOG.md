@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- **Raccogliere senza piegarsi** (PR #237): il giocatore prende le cose al volo, senza chinarsi né fermarsi; chi è accovacciato (giocatore o abitante) resta giù mentre raccoglie.
+
 ### Modelli e asset
 - **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
 

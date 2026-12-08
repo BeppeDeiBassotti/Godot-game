@@ -80,6 +80,7 @@ func _ready() -> void:
 	if feel == null:
 		feel = FeelParams.load_default()
 	apply_feel()
+	bends_to_pick_up = false  # il giocatore raccoglie al volo, senza chinarsi
 	super._ready()
 	landed.connect(_on_landed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -256,8 +257,6 @@ func _physics_process(delta: float) -> void:
 	_fall_speed = maxf(-velocity.y, 0.0)
 	super._physics_process(delta)
 	var eye := feel.crouch_eye_height if is_crouching else feel.stand_eye_height
-	if is_busy() and not in_long_action():
-		eye -= 0.35  # mentre raccoglie si china un po' anche la visuale (non aprendo a chiave: la vista saltava)
 	head.position.y = move_toward(head.position.y, eye, delta * feel.crouch_transition)
 	_update_camera(delta)
 

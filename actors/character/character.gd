@@ -57,6 +57,8 @@ const GRAB_AT := 0.45
 @export var crouch_height := 1.1
 ## Moltiplica la velocità delle azioni "una tantum" (raccogliere): il giocatore è più svelto.
 @export var action_speed := 1.0
+## Se si china per raccogliere (gli abitanti sì, il giocatore no: raccoglie al volo).
+@export var bends_to_pick_up := true
 ## Distanza massima per raccogliere un oggetto (m).
 @export var reach := 2.2
 
@@ -228,7 +230,7 @@ func is_climbing() -> bool:
 	return _climb.is_active()
 
 
-## Si china e raccoglie un oggetto del mondo. Restituisce false se è troppo
+## Raccoglie un oggetto del mondo (chinandosi, se `bends_to_pick_up` e non è già accovacciato). Restituisce false se è troppo
 ## lontano, già preso da qualcun altro o troppo pesante.
 func pick_up(target: Pickup) -> bool:
 	if is_busy() or target == null or not is_instance_valid(target) or not target.is_available():
@@ -243,8 +245,12 @@ func pick_up(target: Pickup) -> bool:
 		var to := target.global_position - global_position
 		if Vector2(to.x, to.z).length() > 0.05:
 			rotation.y = atan2(-to.x, -to.z)
-	_start_action(&"raccogliere", PICK_UP_TIME)
-	_grab_left = GRAB_AT / action_speed
+	if bends_to_pick_up and not is_crouching:
+		_start_action(&"raccogliere", PICK_UP_TIME)
+		_grab_left = GRAB_AT / action_speed
+	else:
+		# niente piegata: chi è accovacciato resta giù, il giocatore prende al volo
+		_finish_pick_up()
 	return true
 
 
