@@ -50,6 +50,8 @@ var debts: DebtBook
 ## Null nei test che non ne hanno bisogno: allora i patti durano una conversazione.
 var secrets: SecretBook
 var minds: Dictionary = {}
+## Chi è in cella adesso (id -> true, da LawBook): non va da nessuna parte.
+var jailed: Dictionary = {}
 ## Le ordinanze del sindaco e il registro dei patentini (scheda 17): il sindaco ci scrive
 ## chi ha fatto il patentino (PermitTalk). Null nei test che non ne hanno bisogno.
 var ordinances: OrdinanceBook

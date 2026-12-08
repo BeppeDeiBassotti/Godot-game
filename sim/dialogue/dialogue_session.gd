@@ -145,6 +145,8 @@ const TO_ME_LINE := "A me? {persona}? Non mi risulta. Ma adesso ci sto attento."
 const PRIVATE_LINE := "<<Abbia|Abbi>> pazienza: {sto}. Un momento e ci sono."
 const REPEATED_LINE := "<<Gliel'ho|Te l'ho>> già detto, e più di una volta. Non ho altro da aggiungere."
 var _just_lied := false
+## Da questa onestà (Personality.morality) in su, a una domanda scomoda svia invece di mentire.
+const HONEST_FROM := 50.0
 var _ask_person: StringName = &""
 var _used: Array[StringName] = []
 var _told: Array[String] = []
@@ -774,7 +776,7 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	var text := ""
 	view = View.ROOT
 
-	if level > known_level and level >= 2 and t.secret_id != &"" and t.answer_surface != "" and rng.randf() < deflect_chance(t):
+	if t.style == DialogueTopic.Style.OLD and level > known_level and level >= 2 and t.secret_id != &"" and t.answer_surface != "" and rng.randf() < deflect_chance(t):
 		# Troppo vicino al segreto: la prima volta dice solo il minimo,
 		# poi cambia discorso.
 		if known_level == 0:
@@ -787,13 +789,16 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 		pass
 	elif level > known_level:
 		st["stuck"] = 0
-		if level == 3 and t.lie != "" and rng.randf() < lie_chance(t):
+		if _lies_now(t, level, rng):
 			text = LineGrammar.render(t.lie, mind, rng, LineGrammar.PLAYER, true)
 			st["lied"] = true
 			_just_lied = true
 			learn(t.lie_teaches, ctx)
 		else:
-			text = LineGrammar.render(t.answer(level), mind, rng, LineGrammar.PLAYER, true)
+			st["lied"] = false
+			var said_now := t.answer(level)
+			# scomoda, onesto, senza una frase per sviare: cambia discorso con le parole sue
+			text = LineGrammar.render(said_now, mind, rng, LineGrammar.PLAYER, true) if said_now != "" else say_or(&"cambia_discorso", ctx, rng, "Parliamo d'altro, che è meglio.")
 			for l in range(known_level + 1, level + 1):
 				learn(t.teaches(l), ctx)
 			_expose(t, level, ctx.total_hours())
@@ -834,6 +839,35 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 func deflect_chance(_topic: DialogueTopic) -> float:
 	var closed := 1.0 - mind.personality.sociability / 100.0
 	return clampf(0.15 + closed * 0.35 + suspicion() / 200.0 - rapport() / 200.0, 0.0, 0.8)
+
+
+## Dice la bugia invece della risposta di questo gradino?
+##   OLD: al posto della verità, con probabilità lie_chance();
+##   AWKWARD (scomoda): al primo gradino, sempre, se è disonesto (gli onesti sviano con answer_surface);
+##   PLAIN (non scomoda): mai, salvo chi è caotico (CharacterTraits.CHAOTIC), per gioco, a ogni gradino.
+func _lies_now(t: DialogueTopic, level: int, rng: RandomNumberGenerator) -> bool:
+	if t.lie == "":
+		return false
+	match t.style:
+		DialogueTopic.Style.AWKWARD:
+			if level == 1 and not is_honest():
+				return true
+		DialogueTopic.Style.PLAIN:
+			pass
+		_:
+			return level == 3 and rng.randf() < lie_chance(t)
+	# per gioco: solo chi è caotico, anche su una risposta sincera
+	return is_chaotic() and rng.randf() < clampf(t.lie_base / 100.0, 0.0, 0.9)
+
+
+## Onesto: davanti a una domanda scomoda svia invece di mentire.
+func is_honest() -> bool:
+	return mind.personality.morality >= HONEST_FROM
+
+
+## Caotico: mente per divertirsi, anche quando non ha niente da nascondere.
+func is_chaotic() -> bool:
+	return mind.personality.has_trait(CharacterTraits.CHAOTIC)
 
 
 ## Probabilità (0..1) che al posto della verità dica la bugia.

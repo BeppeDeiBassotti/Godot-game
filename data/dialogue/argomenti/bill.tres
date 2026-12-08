@@ -1,11 +1,12 @@
-[gd_resource type="Resource" script_class="TopicBook" format=3 uid="uid://c7508n5rn4qd6"]
+[gd_resource type="Resource" script_class="TopicBook" format=3]
 
-[ext_resource type="Script" uid="uid://7obht4v7eqb8" path="res://sim/dialogue/topic_book.gd" id="1_fuatu"]
-[ext_resource type="Script" uid="uid://dl33rm5to4x5c" path="res://sim/dialogue/dialogue_topic.gd" id="2_dlvkb"]
+[ext_resource type="Script" path="res://sim/dialogue/topic_book.gd" id="1_fuatu"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_topic.gd" id="2_dlvkb"]
 
-[sub_resource type="Resource" id="Resource_fuatu"]
+[sub_resource type="Resource" id="Resource_hmpev"]
 script = ExtResource("2_dlvkb")
 id = &"b_strada"
+style = 1
 question = "Come sei finito a dormire in strada?"
 answer_surface = "Eh capo, succede nella vita sai. Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora."
 answer_half = "Una casa ce l'avevo, capo. Più giù a valle. Poi ho perso lavoro perchè bevevo troppo. E poi ho perso anche la casa."
@@ -16,9 +17,10 @@ teaches_half = Array[StringName]([&"bill_casa_persa"])
 affection_delta = 2.0
 about = &"riparo_bill"
 
-[sub_resource type="Resource" id="Resource_dlvkb"]
+[sub_resource type="Resource" id="Resource_h3kux"]
 script = ExtResource("2_dlvkb")
 id = &"papa_da_ubriaco"
+style = 2
 question = "Hai una famiglia, Bill?"
 answer_surface = "Famiglia? Io? Eh eh. La corriera, capo. La corriera è la mia famiglia."
 answer_half = "Un papà ce l'ho. Ce l'ho, capo. Porta una fascia. Una fascia! Eh eh. Non dirlo a nessuno, che lui fa finta. Fa finta, fa finta."
@@ -33,13 +35,14 @@ teaches_half = Array[StringName]([&"bill_chiama_papa"])
 teaches_truth = Array[StringName]([&"bill_figlio_sindaco"])
 secret_id = &"figlio_del_sindaco"
 sensitivity = 5.0
-lie = "Sono di passaggio, capo. Di passaggio. Da vent'anni, eh eh."
+lie = "Sono di passaggio, capo. Di passaggio. Da dieci anni, eh eh."
 lie_teaches = Array[StringName]([&"bill_dice_passaggio"])
 lie_again = "Di passaggio, capo. Sempre di passaggio."
 
-[sub_resource type="Resource" id="Resource_hmpev"]
+[sub_resource type="Resource" id="Resource_letux"]
 script = ExtResource("2_dlvkb")
 id = &"b_corriera"
+style = 1
 question = "Chi aspetti alla fermata?"
 answer_surface = "Nessuno, capo. Guardo la corriera. È bella, la corriera. Non che abbia molto di meglio da fare."
 min_rapport_surface = 0.0
@@ -52,9 +55,10 @@ question_again = Array[String](["Mi ricordi chi è che aspetti davvero alla ferm
 teaches_half = Array[StringName]([&"bill_corriera"])
 about = &"fermata"
 
-[sub_resource type="Resource" id="Resource_h3kux"]
+[sub_resource type="Resource" id="Resource_i581v"]
 script = ExtResource("2_dlvkb")
 id = &"b_roba"
+style = 2
 question = "Cos'è che vendi?"
 answer_surface = "Caramelle, capo. Caramelle per grandi. Ce n'è che fanno correre, ce n'è che fanno ridere. Il prezzo dipende da come mi sveglio. Chiedimi cosa ho, se ti interessa."
 answer_half = "La roba buona viene dall'alto, capo. Dalla montagna. Uno con la capra me la dà, io la vendo, lui ha il sale. Economia, capo. Economia circolare. Eh eh."
@@ -66,28 +70,30 @@ teaches_surface = Array[StringName]([&"bill_vende"])
 teaches_half = Array[StringName]([&"canapa_da_toni"])
 secret_id = &"canapaia"
 
-[sub_resource type="Resource" id="Resource_letux"]
+[sub_resource type="Resource" id="Resource_vteq7"]
 script = ExtResource("2_dlvkb")
 id = &"b_chi_ti_vende"
+style = 2
 question = "E quella robaccia che ti fa star male, chi te la dà?"
 requires_knowledge = Array[StringName]([&"bill_vende"])
 answer_surface = "Quale robaccia, capo? Ma di che blateri? Sto alla grande, uno sballo! Guarda come tremo bene!"
-answer_half = "Uno di qui, capo. Uno di qui, ma non ti posso dire chi... quello mi accoppa, cazzo. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più."
+answer_half = "Quello della corriera, capo. Scende, mi dà le caramelle, risale. E quando non viene... c'è uno di qui, ma non ti posso dire chi, quello mi accoppa, cazzo. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più."
 min_rapport_half = 35.0
-answer_truth = "Il vecchio con la barba, capo. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. E tu non mi hai mai sentito! Eh eh. Ma è roba buona, capo. Troppo buona per uno che fa l'orto, veramente!"
+answer_truth = "Di solito quello della corriera, capo. Ma quando salta, c'è il vecchio con la barba. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. E tu non mi hai mai sentito! Eh eh. Ed è la stessa roba, capo. Uguale uguale. Troppo buona per uno che fa l'orto, veramente!"
 min_rapport_truth = 70.0
 again_surface = "Sto benissimo, capo. Tremo bene."
-again_half = "Uno di qui, capo. Mani che puzzano. Basta."
-again_truth = "Il vecchio con la barba. E tu non mi hai sentito."
+again_half = "Quello della corriera. E quando non viene, uno di qui. Mani che puzzano. Basta."
+again_truth = "Quello della corriera, e quando salta il vecchio con la barba. E tu non mi hai sentito."
 question_again = Array[String](["Insomma, chi è che ti dà quella robaccia?"])
 teaches_half = Array[StringName]([&"bill_compra_in_paese"])
 teaches_truth = Array[StringName]([&"bill_compra_da_ernesto"])
 secret_id = &"roba_a_bill"
 sensitivity = 14.0
 
-[sub_resource type="Resource" id="Resource_i581v"]
+[sub_resource type="Resource" id="Resource_wgobg"]
 script = ExtResource("2_dlvkb")
 id = &"b_multe"
+style = 1
 question = "È vero che l'appuntato ti fa le multe?"
 answer_surface = "Venti euro perché piscio, capo. Venti! E dove devo andare, che un gabinetto non ce l'ho? Io non pago. Non ho di che. Allora mi porta in cella, due ore, al caldo. Chi ci guadagna, secondo te?"
 again_surface = "Venti euro, capo. Non pago. Cella al caldo."
@@ -96,9 +102,10 @@ teaches_surface = Array[StringName]([&"bill_multe"])
 affection_delta = 1.0
 about = &"caserma"
 
-[sub_resource type="Resource" id="Resource_vteq7"]
+[sub_resource type="Resource" id="Resource_tx3dx"]
 script = ExtResource("2_dlvkb")
 id = &"b_lattina"
+style = 2
 question = "Cosa ci fai con gli spiccioli?"
 answer_surface = "Li spendo, capo. Cosa vuoi che ci faccia? Li spendo."
 answer_half = "Non tutti. Qualcuno lo metto via. In un posto. Non ti dico dove, capo, che poi lo sai."
@@ -117,9 +124,10 @@ lie = "Spiccioli? Quali spiccioli? Non mi dà niente nessuno, capo. Guarda le ta
 lie_teaches = Array[StringName]([&"bill_dice_niente_spiccioli"])
 lie_again = "Quali spiccioli? Guarda le tasche, capo."
 
-[sub_resource type="Resource" id="Resource_wgobg"]
+[sub_resource type="Resource" id="Resource_gfnuc"]
 script = ExtResource("2_dlvkb")
 id = &"sai_di_formaggio"
+style = 2
 question = "Sai di formaggio, Bill."
 answer_surface = "È il sapone, capo. Sapone al formaggio. Nuovo. Nuovo."
 answer_half = "Il formaggio arriva da solo, capo. Di notte. Su un sasso. Uno lo trova e se lo mangia, mica lo butta. Lo spreco è peccato, lo dice il prete."
@@ -136,9 +144,10 @@ lie = "Io? Formaggio? Mai, capo. Sono intollerante. Intollerante."
 lie_teaches = Array[StringName]([&"bill_dice_intollerante"])
 lie_again = "Intollerante, capo! Intollerante!"
 
-[sub_resource type="Resource" id="Resource_tx3dx"]
+[sub_resource type="Resource" id="Resource_djyhn"]
 script = ExtResource("2_dlvkb")
 id = &"bill_lavoro"
+style = 2
 question = "Non stai provando a cercarti un lavoro?"
 parent_id = &"b_strada"
 answer_surface = "Ho già un lavoro, capo. Chiedo gli spicci in piazza. Le persone qui sono stra gentili. Per ora mi basta e avanza."
@@ -152,4 +161,4 @@ affection_delta = 5.0
 
 [resource]
 script = ExtResource("1_fuatu")
-topics = Array[ExtResource("2_dlvkb")]([SubResource("Resource_fuatu"), SubResource("Resource_dlvkb"), SubResource("Resource_hmpev"), SubResource("Resource_h3kux"), SubResource("Resource_letux"), SubResource("Resource_i581v"), SubResource("Resource_vteq7"), SubResource("Resource_wgobg"), SubResource("Resource_tx3dx")])
+topics = Array[ExtResource("2_dlvkb")]([SubResource("Resource_hmpev"), SubResource("Resource_h3kux"), SubResource("Resource_letux"), SubResource("Resource_i581v"), SubResource("Resource_vteq7"), SubResource("Resource_wgobg"), SubResource("Resource_tx3dx"), SubResource("Resource_gfnuc"), SubResource("Resource_djyhn")])

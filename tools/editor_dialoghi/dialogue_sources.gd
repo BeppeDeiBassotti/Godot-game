@@ -13,7 +13,7 @@ const VOICE_DIR := "res://tools/voci/testi"
 const TOPIC_DIR := "res://tools/argomenti/testi"
 const T := preload("res://tools/argomenti/_base.gd")
 ## I campi di un argomento nell'ordine in cui li mostra l'editor (gli altri dopo).
-const TOPIC_ORDER: Array[String] = ["id", "question", "parent_id", "about", "answer_surface", "min_rapport_surface",
+const TOPIC_ORDER: Array[String] = ["id", "question", "parent_id", "about", "style", "answer_surface", "min_rapport_surface",
 	"answer_half", "min_rapport_half", "answer_truth", "min_rapport_truth", "refusal", "again_surface", "again_half", "again_truth", "question_again", "lie", "lie_base", "lie_again",
 	"teaches_surface", "teaches_half", "teaches_truth", "lie_teaches", "requires_knowledge",
 	"hidden_by_knowledge", "requires_any_clue", "during_actions", "seen_things", "secret_id",
@@ -93,7 +93,10 @@ static func load_topic_dicts(npc_id: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for e: Variant in _read(topic_path(npc_id)).get("argomenti", []):
 		if e is Dictionary:
-			out.append(e)
+			var d: Dictionary = e
+			if d.has("style"):
+				d["style"] = int(d["style"])  # il JSON dà i numeri come decimali: è una scelta, 0/1/2
+			out.append(d)
 	return out
 
 

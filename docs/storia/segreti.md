@@ -37,7 +37,7 @@ Come leggere ogni segreto:
 - **Don Livio** non sale mai: un prete sul sentiero di notte si vede. Il lunedì all'alba Ernesto gli porta il pacco in sacrestia "con le uova per il parroco". Lui lo **pesa e lo insacchetta** di notte, con una bilancia di precisione "per le ostie", e tiene le bustine nel **doppiofondo dell'armadio dei paramenti**. È lui che ha scritto la ricetta, ed è lui che si accorge quando il peso non torna.
 - **Aldo**, il primo lunedì del mese, va "in Provincia" con la Panda del Comune: le bustine viaggiano nelle scatole dell'archivio. Le consegna in città a uno che chiamano **il Biondo**, che non sale mai in paese e paga in contanti, banconote grosse. Aldo fa arrivare anche la vetreria e i bidoni, con la corriera, in scatoloni intestati al Comune ("materiale per la scuola").
 - **I soldi** si dividono in tre. La parte di Aldo **tiene in piedi il Comune** che non esiste più: lo stipendio della maestra, il riscaldamento della scuola, il suo. La parte di Don Livio va nel tetto della chiesa, nella corda nuova della campana e nella busta delle offerte, che così è sempre piena. Quella di Ernesto è in una latta nel pollaio: "per l'Ines e il bambino, per quando non ci sono più".
-- **Lo spaccio in paese.** La regola dei tre è una sola, l'ha messa Aldo: **"Qui in paese, mai."** Ernesto la rompe. Da ogni pacco toglie un pugno e lo **vende a Bill**, alla fermata, per la sua latta. Bill è l'unico cliente in paese. Aldo non sa che il veleno di suo figlio (B1) esce dal suo laboratorio, oppure fa di tutto per non saperlo. Don Livio sa che il peso non torna e sospetta Ernesto, ma tace: è il prete che prova a salvare Bill, e il chimico che gli fa la roba.
+- **Lo spaccio in paese** (deciso dall'utente l'08/12/2026). La roba fa il giro: Aldo la porta in città al Biondo, e torna su al dettaglio con **"quello della corriera"**, un uomo del Biondo che dal lunedì al sabato scende alla fermata, la dà a Bill e risale subito. Bill è l'unico cliente in paese, e compra da lui. La regola dei tre è una sola, l'ha messa Aldo: **"Qui in paese, mai."** Ma **quando il giro si rompe** (l'inverno scorso Aldo è stato due mesi a letto con la schiena e la consegna è saltata) Bill resta senza, e **Ernesto la rompe**: da ogni pacco toglie un pugno e glielo vende alla fermata, la domenica mattina, per la sua latta. Nel gioco succede di nuovo se Aldo muore o finisce in cella (`DrugSupply`). Aldo non sa che il veleno di suo figlio (B1) esce dal suo laboratorio, oppure fa di tutto per non saperlo. Don Livio sa che il peso non torna e sospetta Ernesto, ma tace: è il prete che prova a salvare Bill, e il chimico che gli fa la roba.
 - **Il pericolo.** Ernesto ha 74 anni, la tosse, le mani bruciate dagli acidi ("è la calce dell'orto"), e un laboratorio così può prendere fuoco. Aggancio per il regista: una notte nella sala delle pompe c'è uno scoppio con Ernesto dentro, e dal cunicolo del vento esce fumo nero.
 - **Le cose strane restano strane**: anche i tre hanno paura della campana che suona da sola. Non sono loro, e non sanno chi è.
 
@@ -56,7 +56,7 @@ Come leggere ogni segreto:
 1. **Seguire Ernesto** il martedì o il sabato notte fino alla miniera. Lui non deve accorgersene: se ti vede, torna indietro e quella notte non sale.
 2. **La sacrestia di notte**: Don Livio con la bilancia e le bustine sul tavolo.
 3. **Le carte di Aldo**: il registro delle "trasferte in Provincia" ogni primo lunedì, un quaderno con date, grammi e cifre (il quaderno delle consegne), la chiave nuova del cancello della miniera.
-4. **Bill**: con abbastanza fiducia, o approfittando di quando è fatto, dice da chi compra. È la strada che porta dritta a Ernesto.
+4. **Bill**: con abbastanza fiducia, o approfittando di quando è fatto, dice da chi compra: quello della corriera, e quando non viene il vecchio con la barba. È la strada che porta dritta a Ernesto.
 5. **Indizi sparsi**: banconote da cinquecento arrotolate nella busta delle offerte, la giacca di Ernesto che all'alba puzza di ammoniaca, un cristallino azzurro sul pavimento della cantina, le mani bruciate, una maschera antigas nella cantina, il disegno di Michele, la foto di Giulia, la puzza dal cunicolo del vento, gli scatoloni di Ottavio, il racconto delle "luci del Lungo" di Tóni.
 
 ### Leve
@@ -73,9 +73,9 @@ Come leggere ogni segreto:
 
 ### Ernesto Bonfanti
 
-**E1 · Il laboratorio** 🔴 — È lui che cucina, di notte e da solo, nel laboratorio della miniera, e riporta giù il pacco. Di nascosto dagli altri due ne vende un po' a Bill (sezione 1).
+**E1 · Il laboratorio** 🔴 — È lui che cucina, di notte e da solo, nel laboratorio della miniera, e riporta giù il pacco. Quando il giro della città si rompe, di nascosto dagli altri due ne vende un po' a Bill (sezione 1).
 
-**E1b · La roba a Bill** 🔴 — Di nascosto dagli altri due, da ogni pacco toglie un pugno e lo vende a Bill alla fermata, la domenica all'alba (sezione 1). Nei dati è un segreto a sé, `roba_a_bill`, con il verbo `deals`.
+**E1b · La roba a Bill** 🔴 — Quando quello della corriera non viene (il giro della città si è rotto), di nascosto dagli altri due toglie un pugno da ogni pacco e lo vende a Bill alla fermata, la domenica mattina (sezione 1). È già successo l'inverno scorso. Nei dati è un segreto a sé, `roba_a_bill`, con il verbo `deals`.
 - Chi lo sa: Bill (compra), Don Livio (sospetta dal peso).
 - Indizi: il foglietto con le croci e la B nella latta dei risparmi; la bustina chiusa con lo spago dell'orto sotto la panca della fermata; Bill che lo dice se si fida; Don Livio che i conti "non tornano, al grammo".
 - Leve: dirlo ad Aldo fa litigare i tre (sezione 1) · ⚖️ denuncia, spaccio · ricatto · silenzio.
@@ -330,7 +330,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 
 **B1 · Il figlio del sindaco** 🔴 — Si chiama Guglielmo Ferraris: è il figlio di Aldo. Il padre l'ha cacciato di casa dieci anni fa, e ora fa finta di non conoscerlo. Bill è tornato in paese per fargli vergogna.
 - Chi lo sa: Aldo, Don Livio (è per questo che prova a salvarlo).
-- Il filo con la miniera: la roba che lo distrugge la compra da Ernesto, ed esce dal laboratorio di suo padre. Bill non lo sa (sezione 1).
+- Il filo con la miniera: la roba che lo distrugge esce dal laboratorio di suo padre, fa il giro in città e gliela riporta quello della corriera (quando il giro salta, gliela vende Ernesto). Bill non lo sa (sezione 1).
 - Indizi: la foto di un ragazzo nel cassetto di Aldo; la carta d'identità di Bill; da ubriaco chiama Aldo "papà".
 - Leve: in giro, l'autorità del sindaco crolla · ricatto, Aldo paga · silenzio, Bill ti chiama per nome invece di "capo".
 
@@ -348,7 +348,7 @@ I segreti dei bambini non si denunciano e non fanno male a nessuno. **Nessuno sp
 
 ## 3. Fili che legano (pochi, apposta)
 
-- **La miniera**: Ernesto, Don Livio, Aldo; la vedono senza capire Tóni, Ottavio, Rosa, la Pina, Michele, Giulia; la cerca l'appuntato (C1, C2); Bill compra la roba da Ernesto senza sapere che viene da suo padre (B1); i soldi passano per Chiara (Ch3) e tengono in piedi il comune cancellato (A2); la ricetta viene dal passato del prete (L2).
+- **La miniera**: Ernesto, Don Livio, Aldo; la vedono senza capire Tóni, Ottavio, Rosa, la Pina, Michele, Giulia; la cerca l'appuntato (C1, C2); Bill compra la roba da quello della corriera (e, se il giro si rompe, da Ernesto) senza sapere che viene dal laboratorio di suo padre (B1); i soldi passano per Chiara (Ch3) e tengono in piedi il comune cancellato (A2); la ricetta viene dal passato del prete (L2).
 - **Nino**: Gigi padre (G1), la Pina lo sa, Bruno se n'è andato (P2), Nino crede che il padre sia l'appuntato (N1).
 - **La cucina**: Rosa compra gli agnolotti (R3), Ines copia le ricette di Rosa (I3).
 - **Le carte del giovedì**: Ettore bara (Et3), Gigi perde l'incasso (G2).

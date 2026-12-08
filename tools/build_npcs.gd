@@ -236,6 +236,13 @@ static func window(o: float, c: float) -> TimeWindowConsideration:
 	return w
 
 
+## Vale solo se il giro della roba è (true) o non è (false) rotto: vedi DrugSupply.
+static func supply(broken: bool) -> SupplyConsideration:
+	var c := SupplyConsideration.new()
+	c.broken = broken
+	return c
+
+
 static func days(d: Array[int]) -> WeekdayConsideration:
 	var w := WeekdayConsideration.new()
 	w.days = d
@@ -1369,6 +1376,11 @@ func bill() -> NpcDefinition:
 	var corriera := act(A, &"corriera", "Aspettare quello della corriera", &"guardarsi_intorno", &"fermata", 0.75, 1.3, {&"scopo": 25.0}, [days(LUN_SAB), window(14.0, 16.5)], [[14.5, 15.5]])
 	corriera.gains = {&"metanfetamina": BILL_DELIVERY}
 	corriera.gains_limit = BILL_STASH
+	corriera.considerations.append(supply(false))  # finché il giro della città va (DrugSupply)
+	# se il giro si rompe (Aldo morto o in cella): la domenica mattina da Ernesto, di nascosto
+	var da_ernesto := act(A, &"roba_ernesto", "Prendere la roba dal vecchio con la barba", &"guardarsi_intorno", &"fermata", 0.5, 1.5, {&"scopo": 25.0}, [days(DOMENICA), window(10.5, 12.0), supply(true)], [[11.0, 11.5]])
+	da_ernesto.gains = {&"metanfetamina": BILL_DELIVERY}
+	da_ernesto.gains_limit = BILL_STASH
 	d.actions = [
 		dormire, thirsty_drink(), pipi,
 		act(A, &"avanzi", "Mangiare quello che c'è nel sacchetto", &"mangiare", &"riparo_bill", 0.5, 1.0, {&"fame": 80.0, &"bagno": MEAL_FILLS}, [need_c(&"fame")], [[11.0, 11.5], [20.0, 20.75]]),
@@ -1380,7 +1392,7 @@ func bill() -> NpcDefinition:
 		act(A, &"bighellonare", "Bighellonare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 0.8, {&"divertimento": 15.0, &"socialita": 12.0, &"scopo": 6.0}, [window(16.0, 21.0)], [[17.5, 20.0]]),
 		act(A, &"osteria", "Scroccare un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.6, {&"socialita": 18.0, &"divertimento": 18.0}, [need_c(&"socialita"), window(20.5, 23.5)], [[21.0, 22.75]]),
 		act(A, &"giro_notte", "Girare per il paese di notte", &"guardarsi_intorno", &"piazzetta", 1.0, 0.7, {&"divertimento": 14.0, &"scopo": 10.0}, [window(23.5, 3.0)], [[0.0, 2.0]]),
-		roba, corriera,
+		roba, corriera, da_ernesto,
 	]
 	d.schedule = [
 		commit(&"elemosina", "Gli spiccioli in piazza", &"elemosina", 12.0, 1.5, 0.5, TUTTI, 1.5),

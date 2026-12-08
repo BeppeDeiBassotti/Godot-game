@@ -16,7 +16,8 @@
 			],
 			"again_half": "Ho perso lavoro perchè bevevo troppo. E poi ho perso anche la casa.",
 			"answer_surface": "Eh capo, succede nella vita sai. Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora.",
-			"again_surface": "Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora."
+			"again_surface": "Una giorno hai una casa, il giorno dopo no. Non mi va di ricordare ora.",
+			"style": 1
 		},
 		{
 			"id": "papa_da_ubriaco",
@@ -34,7 +35,7 @@
 			],
 			"secret_id": "figlio_del_sindaco",
 			"sensitivity": 5.0,
-			"lie": "Sono di passaggio, capo. Di passaggio. Da vent'anni, eh eh.",
+			"lie": "Sono di passaggio, capo. Di passaggio. Da dieci anni, eh eh.",
 			"lie_teaches": [
 				"bill_dice_passaggio"
 			],
@@ -45,7 +46,8 @@
 			"again_surface": "La corriera, capo. Quella è la famiglia.",
 			"again_half": "Quello con la fascia, capo. Fa finta.",
 			"again_truth": "Il sindaco, capo. Mio padre. Shh.",
-			"lie_again": "Di passaggio, capo. Sempre di passaggio."
+			"lie_again": "Di passaggio, capo. Sempre di passaggio.",
+			"style": 2
 		},
 		{
 			"id": "b_corriera",
@@ -63,7 +65,8 @@
 			"answer_truth": "Eh eh, aspetto un mio amico capo. Mi porta le caremelle, quelle per i grandi sai. Tipo quelle del tizio di Serasbanda che gli cascano dal taschino della giacca in diretta, ahaha.",
 			"again_truth": "Mi portano le caramelle. Le caramelle quelle magiche... capisci?",
 			"min_rapport_surface": 0.0,
-			"refusal": "Nulla che ti riguardi."
+			"refusal": "Nulla che ti riguardi.",
+			"style": 1
 		},
 		{
 			"id": "b_roba",
@@ -82,7 +85,8 @@
 				"Rifammi il listino, Bill: cos'è che vendi?"
 			],
 			"again_surface": "Caramelle per grandi, capo. Prezzo a umore.",
-			"again_half": "Dall'alto, capo. Quello con la capra."
+			"again_half": "Dall'alto, capo. Quello con la capra.",
+			"style": 2
 		},
 		{
 			"id": "b_chi_ti_vende",
@@ -91,9 +95,9 @@
 				"bill_vende"
 			],
 			"answer_surface": "Quale robaccia, capo? Ma di che blateri? Sto alla grande, uno sballo! Guarda come tremo bene!",
-			"answer_half": "Uno di qui, capo. Uno di qui, ma non ti posso dire chi... quello mi accoppa, cazzo. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più.",
+			"answer_half": "Quello della corriera, capo. Scende, mi dà le caramelle, risale. E quando non viene... c'è uno di qui, ma non ti posso dire chi, quello mi accoppa, cazzo. La domenica mattina, quando suonano. Ha le mani che puzzano. Di più non dico, che poi non me la dà più.",
 			"min_rapport_half": 35.0,
-			"answer_truth": "Il vecchio con la barba, capo. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. E tu non mi hai mai sentito! Eh eh. Ma è roba buona, capo. Troppo buona per uno che fa l'orto, veramente!",
+			"answer_truth": "Di solito quello della corriera, capo. Ma quando salta, c'è il vecchio con la barba. Ernesto. Mi fa: 'Tu non mi hai mai visto, neh.' E io non l'ho mai visto. E tu non mi hai mai sentito! Eh eh. Ed è la stessa roba, capo. Uguale uguale. Troppo buona per uno che fa l'orto, veramente!",
 			"min_rapport_truth": 70.0,
 			"teaches_half": [
 				"bill_compra_in_paese"
@@ -107,8 +111,9 @@
 				"Insomma, chi è che ti dà quella robaccia?"
 			],
 			"again_surface": "Sto benissimo, capo. Tremo bene.",
-			"again_half": "Uno di qui, capo. Mani che puzzano. Basta.",
-			"again_truth": "Il vecchio con la barba. E tu non mi hai sentito."
+			"again_half": "Quello della corriera. E quando non viene, uno di qui. Mani che puzzano. Basta.",
+			"again_truth": "Quello della corriera, e quando salta il vecchio con la barba. E tu non mi hai sentito.",
+			"style": 2
 		},
 		{
 			"id": "b_multe",
@@ -122,7 +127,8 @@
 			"question_again": [
 				"E le multe dell'appuntato, come va a finire?"
 			],
-			"again_surface": "Venti euro, capo. Non pago. Cella al caldo."
+			"again_surface": "Venti euro, capo. Non pago. Cella al caldo.",
+			"style": 1
 		},
 		{
 			"id": "b_lattina",
@@ -151,7 +157,8 @@
 			"again_surface": "Li spendo, capo.",
 			"again_half": "In un posto, capo. Mio.",
 			"again_truth": "La lattina. Per mia figlia. Basta, capo.",
-			"lie_again": "Quali spiccioli? Guarda le tasche, capo."
+			"lie_again": "Quali spiccioli? Guarda le tasche, capo.",
+			"style": 2
 		},
 		{
 			"id": "sai_di_formaggio",
@@ -178,7 +185,8 @@
 			"again_surface": "Sapone al formaggio, capo!",
 			"again_half": "Il sasso, capo. Di notte. Lo spreco è peccato.",
 			"again_truth": "La toma del Lungo. Arrivo prima io.",
-			"lie_again": "Intollerante, capo! Intollerante!"
+			"lie_again": "Intollerante, capo! Intollerante!",
+			"style": 2
 		},
 		{
 			"id": "bill_lavoro",
@@ -195,7 +203,8 @@
 			"min_rapport_truth": 70.0,
 			"secret_id": "miniera",
 			"sensitivity": 5.0,
-			"affection_delta": 5.0
+			"affection_delta": 5.0,
+			"style": 2
 		}
 	]
 }

@@ -215,7 +215,7 @@ secret_id = &"roba_a_bill"
 kind = 5
 ref = &"bill"
 strength = 40.0
-note = "Bill: \"La roba buona? Me la dà il vecchio con la barba, capo. La domenica, che il prete suona.\""
+note = "Bill: \"Quando quello della corriera non viene, capo, c'è il vecchio con la barba. La domenica, che il prete suona.\""
 
 [sub_resource type="Resource" id="Resource_ip78m"]
 script = ExtResource("3_qlor4")
@@ -233,7 +233,7 @@ owner_id = &"ernesto"
 title = "Ernesto vende a Bill"
 vague_title = "Chi vende a Bill"
 kind = 2
-description = "La regola dei tre è una sola, l'ha messa il sindaco: in paese, mai. Ernesto la rompe: da ogni pacco toglie un pugno e lo vende a Bill, alla fermata, all'alba della domenica, per la latta \"per l'Ines e il bambino\". Bill è il figlio del sindaco, e non sa da dove viene la roba. Don Livio si accorge che il peso non torna, e tace."
+description = "Di solito Bill la roba la prende da quello della corriera, che la riporta su dalla città. La regola dei tre è una sola, l'ha messa il sindaco: in paese, mai. Ma quando il giro della città salta (l'inverno scorso, con Aldo a letto per due mesi) Ernesto la rompe: da ogni pacco toglie un pugno e lo vende a Bill, alla fermata, la domenica mattina, per la latta \"per l'Ines e il bambino\". Bill è il figlio del sindaco, e non sa da dove viene la roba. Don Livio si accorge che il peso non torna, e tace."
 fact_verb = &"deals"
 fact_object = &"roba_a_bill"
 told_as = "{s} vende la droga a Bill, di nascosto dal sindaco"

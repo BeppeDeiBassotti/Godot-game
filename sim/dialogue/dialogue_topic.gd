@@ -13,7 +13,17 @@ extends Resource
 ## Quanto l'NPC si apre dipende dall'intesa col giocatore
 ## (fiducia + metà dell'affetto, vedi DialogueSession.rapport()).
 
+## Come risponde (scheda dell'utente, 08/12/2026; per ora solo Bill, gli altri restano OLD):
+##   OLD     come prima: superficie, mezza verità, verità; la bugia, a volte, al posto della verità
+##   PLAIN   domanda non scomoda: superficiale, dettagliata, profonda (answer_*), mai una bugia,
+##           salvo chi è caotico che ogni tanto dice `lie` per gioco
+##   AWKWARD domanda scomoda: al primo gradino chi è disonesto dice `lie`, chi è onesto svia
+##           (answer_surface); poi mezza verità, verità
+enum Style { OLD, PLAIN, AWKWARD }
+
 @export var id: StringName
+## Come risponde: vedi Style.
+@export var style: Style = Style.OLD
 ## Cosa chiede il giocatore. Segnaposto: {npc}.
 @export var question: String
 ## Argomento a cui questo segue (&"" = domanda principale).
@@ -93,7 +103,7 @@ extends Resource
 
 ## La risposta da ripetere a chi la richiede: la versione breve se c'è.
 func answer_again(level: int, lied: bool = false) -> String:
-	if lied and level == 3:
+	if lied and (level == 3 or style != Style.OLD):
 		return lie_again if lie_again != "" else lie
 	var short: String = ["", again_surface, again_half, again_truth][clampi(level, 0, 3)]
 	return short if short != "" else answer(level)

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="VoiceProfile" format=3 uid="uid://byxr6l4qttgn5"]
+[gd_resource type="Resource" script_class="VoiceProfile" format=3]
 
-[ext_resource type="Script" uid="uid://c5mdqo5v7x47m" path="res://sim/dialogue/dialogue_line.gd" id="1_fyjtw"]
-[ext_resource type="Script" uid="uid://bqkmavr8uap6y" path="res://sim/dialogue/phrase_book.gd" id="2_1hcsr"]
-[ext_resource type="Script" uid="uid://de1qebkpbnq1g" path="res://sim/dialogue/voice_profile.gd" id="3_mkx5h"]
+[ext_resource type="Script" path="res://sim/dialogue/dialogue_line.gd" id="1_fyjtw"]
+[ext_resource type="Script" path="res://sim/dialogue/phrase_book.gd" id="2_1hcsr"]
+[ext_resource type="Script" path="res://sim/dialogue/voice_profile.gd" id="3_mkx5h"]
 
 [sub_resource type="Resource" id="Resource_fdb4i"]
 script = ExtResource("1_fyjtw")
@@ -204,7 +204,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hrlrt"]
 script = ExtResource("1_fyjtw")
 situation = &"calma_male"
-text = "Calmo? Io? Capo, sono calmo da vent'anni e guarda dove sono finito!"
+text = "Calmo? Io? Capo, sono calmo da dieci anni e guarda dove sono finito!"
 npc_id = &"bill"
 weight = 4.0
 
@@ -5724,7 +5724,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cjuc0"]
 script = ExtResource("1_fyjtw")
 situation = &"promessa_no"
-text = "Va bene, capo. Mi arrangio. Mi arrangio da vent'anni."
+text = "Va bene, capo. Mi arrangio. Mi arrangio da dieci anni."
 npc_id = &"bill"
 weight = 4.0
 

@@ -37,7 +37,7 @@ static func secrets() -> Array[Secret]:
 		]),
 		S.secret(&"roba_a_bill", &"ernesto", {
 			"title": "Ernesto vende a Bill", "vague_title": "Chi vende a Bill", "kind": Secret.Kind.DARK,
-			"description": "La regola dei tre è una sola, l'ha messa il sindaco: in paese, mai. Ernesto la rompe: da ogni pacco toglie un pugno e lo vende a Bill, alla fermata, all'alba della domenica, per la latta \"per l'Ines e il bambino\". Bill è il figlio del sindaco, e non sa da dove viene la roba. Don Livio si accorge che il peso non torna, e tace.",
+			"description": "Di solito Bill la roba la prende da quello della corriera, che la riporta su dalla città. La regola dei tre è una sola, l'ha messa il sindaco: in paese, mai. Ma quando il giro della città salta (l'inverno scorso, con Aldo a letto per due mesi) Ernesto la rompe: da ogni pacco toglie un pugno e lo vende a Bill, alla fermata, la domenica mattina, per la latta \"per l'Ines e il bambino\". Bill è il figlio del sindaco, e non sa da dove viene la roba. Don Livio si accorge che il peso non torna, e tace.",
 			"fact_verb": &"deals", "fact_object": &"roba_a_bill",
 			"told_as": "{s} vende la droga a Bill, di nascosto dal sindaco",
 			"vague_as": ["Bill la roba la prende in paese", "Qualcuno del paese vende a Bill"],
@@ -48,7 +48,7 @@ static func secrets() -> Array[Secret]:
 		}, [
 			S.evidence(&"latta_nel_pollaio", &"latta_nel_pollaio", &"casa_ernesto", 45.0, "Nella latta dei risparmi di Ernesto, sotto le banconote, un foglietto con delle croci e una B: venti, venti, venti. Una croce ogni domenica."),
 			S.place(&"spago_alla_fermata", &"spago_alla_fermata", &"fermata", 25.0, "Sotto la panca della fermata una bustina vuota, chiusa con lo spago dell'orto: lo stesso nodo dei mazzi di Ernesto."),
-			S.testimony(&"bill@roba_a_bill", &"bill", 40.0, "Bill: \"La roba buona? Me la dà il vecchio con la barba, capo. La domenica, che il prete suona.\""),
+			S.testimony(&"bill@roba_a_bill", &"bill", 40.0, "Bill: \"Quando quello della corriera non viene, capo, c'è il vecchio con la barba. La domenica, che il prete suona.\""),
 			S.testimony(&"don_livio@roba_a_bill", &"don_livio", 20.0, "Don Livio: da quando quel ragazzo è tornato, certi conti non tornano. Al grammo."),
 		]),
 		S.secret(&"grappa_ernesto", &"ernesto", {
