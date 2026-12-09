@@ -109,7 +109,7 @@ Lo ZIP o il promemoria di aggiornare la cartella si danno **quando l'utente chie
 
 ### Numeri delle schede
 
-1–17 in `main`; **18** scritta (segreti, indizi e leve); **19** scritta (copertura dei dialoghi e scene scritte a mano, con il primo passo P1 di codice); **20** scritta (case, stanze e allerta); **21** scritta (la casa della zia; primo passo C1 fatto: regole, dati, salvataggio). Riservati dal piano: **22** la voce (LLM), **23** arrivo e partenza. Prossimo libero: **24**.
+1–17 in `main`; **18** scritta (segreti, indizi e leve); **19** scritta (copertura dei dialoghi e scene scritte a mano, con il primo passo P1 di codice); **20** scritta (case, stanze e allerta); **21** scritta (la casa della zia; primo passo C1 fatto: regole, dati, salvataggio). Riservati dal piano: **22** la voce (LLM), **23** arrivo e partenza. **24** scritta (un'intelligenza seria: stato del momento, priorità, movimento, memoria lunga, scene recitate; primo passo A1 fatto). Prossimo libero: **25**.
 
 ## 5. Cosa resta delle prime schede
 
