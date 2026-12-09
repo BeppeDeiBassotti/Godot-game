@@ -197,6 +197,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Un morto in paese**: chi trova un corpo si spaventa e corre ad avvertire l'autorità (per ora il sindaco Aldo, poi l'appuntato), facendo il nome se ha visto chi è stato. Chi sa che è già stato detto non ci va (PR #155).
 
 ### Strumenti
+- I test tornano verdi: la scheda NPC di F3 non nomina più l'autoload `GameClock` direttamente, perché nei test, che girano senza autoload, non compilava (PR #NNN).
 - **Editor dei dialoghi, Tipo di domanda** (PR #236): passare da Scomoda a Normale non dà più l'errore "Nonexistent 'String' constructor".
 - **Voci divise per abitante**: `tools/build_voices.gd` (300 KB) diventa un lanciatore; la voce di ognuno sta in `tools/voci/<abitante>.gd` con gli aiutanti in `tools/voci/_base.gd`. Le voci generate sono identiche a prima (diff vuoto).
 - **Due prove nuove sulla scena vera**: `tests/soak/case_dalla_posizione.gd` (attorno a ogni edificio non si è in casa di nessuno) e `tests/soak/reazioni_umane.gd` (orto di Ernesto, sedia di Don Livio, Ernesto che avvisa Giulia). `run_tests.gd -- solo=nome` lancia un solo file di test. In F3 si legge cosa sei per ogni abitante (PR #155).

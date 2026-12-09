@@ -69,7 +69,7 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  voce: ti dà del %s (intesa %.0f) · %s" % ["tu" if LineGrammar.uses_tu(mind) else "Lei", LineGrammar.rapport(mind), mind.voice.notes.get_slice(".", 0)])
 	if mind.reaction != null:
 		lines.append("  ultima reazione: %s" % mind.reaction.describe())
-	var status := MoodRules.describe(mind, GameClock.time.total_hours if ctx == null else ctx.total_hours(), Terror.CAUSE_NAMES)
+	var status := MoodRules.describe(mind, _now() if ctx == null else ctx.total_hours(), Terror.CAUSE_NAMES)
 	if status != "":
 		lines.append("  umore forte: " + status)
 	lines.append("  bisogni:")
@@ -159,7 +159,7 @@ static func thought(mind: NpcMind) -> String:
 
 ## La parola dell'umore (MoodRules: la scala o un umore forte come "terrorizzato").
 static func mood_word(mind: NpcMind) -> String:
-	return MoodRules.word(mind, GameClock.time.total_hours)
+	return MoodRules.word(mind, _now())
 
 
 ## Il ricordo più interessante, come frase.
@@ -201,3 +201,11 @@ static func _fresh(mind: NpcMind, other: StringName, names: Dictionary) -> Strin
 static func _suspicion(mind: NpcMind) -> float:
 	var rel: Relationship = mind.relationships.get(AgentState.PLAYER_ID)
 	return rel.suspicion if rel != null else 0.0
+
+
+## L'ora di gioco adesso. L'autoload si cerca per nome: i test girano senza autoload,
+## e un riferimento diretto a GameClock non compilerebbe lì.
+static func _now() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	var clock: Node = tree.root.get_node_or_null(^"GameClock") if tree != null else null
+	return float(clock.get("time").total_hours) if clock != null else 0.0
