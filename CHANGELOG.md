@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
-- **La bibbia dei personaggi, bozza** (PR #NN): in `docs/personaggi/` una scheda per ognuno dei sedici abitanti con passato, carattere, gusti, regali, hobby, abitudini, desideri, paure, come vive il terrore e la fretta, cosa ricorda per sempre e i ricordi di partenza; più i rapporti tra tutti, i ricordi del paese raccontati da più persone, tratti nuovi e stili di panico. Solo documenti, da approvare: niente cambia ancora nel gioco.
+- **La bibbia dei personaggi, bozza** (PR #242): in `docs/personaggi/` una scheda per ognuno dei sedici abitanti con passato, carattere, gusti, regali, hobby, abitudini, desideri, paure, come vive il terrore e la fretta, cosa ricorda per sempre e i ricordi di partenza; più i rapporti tra tutti, i ricordi del paese raccontati da più persone, tratti nuovi e stili di panico. Solo documenti, da approvare: niente cambia ancora nel gioco.
 - **Paese terrorizzato** (PR #239): dal secondo sparo sentito, o trovando un morto (più morti, più paura), un abitante diventa **terrorizzato**: un umore nuovo, suo, che scavalca contento/scontento e si vede in F3 con la causa. Chiude la porta a chiave, corre a casa e lì trema; se ha trovato un morto prima va ad avvertire l'appuntato, se non lo sa già. La paura degli zombie è diventata una delle cause dello stesso umore.
 
 ### Interazione
