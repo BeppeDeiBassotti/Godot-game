@@ -60,6 +60,10 @@ var poses := {
 const BLADE_ANGLES := {
 	&"arma_bianca": Vector3(0.0, 14.0, 250.0),
 	&"attrezzo": Vector3(0.0, 14.0, 250.0),
+	# la testa larga di traverso, che si veda tutta
+	&"pala": Vector3(0.0, 14.0, 340.0),
+	&"forcone": Vector3(0.0, 14.0, 340.0),
+	&"rastrello": Vector3(0.0, 14.0, 340.0),
 }
 ## Spostamento della posa per oggetto (rispetto a quella della categoria), per chi ha il
 ## manico lungo sotto lo schermo (si vedrebbe solo la lama) o la testa fuori dallo schermo.
