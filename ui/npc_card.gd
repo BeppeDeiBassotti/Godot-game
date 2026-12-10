@@ -78,6 +78,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var memory := recent_memory(mind, names)
 	if memory != "":
 		lines.append("  ricorda: " + memory)
+	var marks := mind.memory.memories.filter(func(m: Memory) -> bool: return MemoryStore.is_mark(m))
+	lines.append("  memoria: %d ricordi, %d segni che non si dimenticano" % [mind.memory.memories.size(), marks.size()])
 	lines.append("  di te: %s (stima %.0f = affetto %.0f %s · fiducia %.0f · sospetto %.0f)" % [opinion(mind), mind.regard_for(AgentState.PLAYER_ID), mind.affection_for(AgentState.PLAYER_ID), _fresh(mind, AgentState.PLAYER_ID, names), mind.trust_for(AgentState.PLAYER_ID), _suspicion(mind)])
 	for other in MindMemory.judged_people(mind):
 		if other != AgentState.PLAYER_ID:

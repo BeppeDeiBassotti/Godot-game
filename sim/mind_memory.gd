@@ -102,7 +102,11 @@ static func fresh(mind: NpcMind, other: StringName) -> float:
 
 
 ## Quanto sposta la stima un singolo ricordo, adesso.
+## Un ricordo sbiadito (salienza al minimo, tenuto solo dalla memoria lunga) si sa ma
+## non brucia più: non sposta la stima. Un segno sì, poco, per sempre.
 static func contribution(mind: NpcMind, m: Memory) -> float:
+	if m.salience <= MemoryStore.FORGET_THRESHOLD:
+		return 0.0
 	return _worth(mind, m) * m.salience
 
 
@@ -132,8 +136,10 @@ static func forgiveness(p: Personality) -> float:
 
 ## Da chiamare a ogni tick al posto di memory.decay(): i ricordi sbiadiscono secondo il
 ## carattere, e quelli forti che se ne vanno lasciano il residuo nel rapporto di fondo.
-static func fade(mind: NpcMind, delta_hours: float) -> void:
-	for m in mind.memory.decay(delta_hours, forgiveness(mind.personality)):
+## `now` = ore di gioco adesso, per la memoria lunga (MemoryStore.retain_hours); negativo
+## = senza memoria lunga (i test vecchi che fanno passare le ore senza orologio).
+static func fade(mind: NpcMind, delta_hours: float, now: float = -1.0) -> void:
+	for m in mind.memory.decay(delta_hours, forgiveness(mind.personality), now):
 		var worth := _worth(mind, m)
 		if worth == 0.0 or absf(m.emotional_weight) < RESIDUE_MIN_WEIGHT or m.subject == LockRules.SOMEONE:
 			continue

@@ -352,6 +352,11 @@ func dying_hours_left() -> float:
 	return agent.condition.dying_hours_left(_now)
 
 
+## Le ore di gioco dell'ultimo tick (per chi lavora sulla mente senza un contesto).
+func now() -> float:
+	return _now
+
+
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
@@ -361,7 +366,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	ReactionRules.watch(self, _now)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
-	MindMemory.fade(self, delta_hours)
+	MindMemory.fade(self, delta_hours, _now)
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)
 		Hostility.tick(r, delta_hours)
