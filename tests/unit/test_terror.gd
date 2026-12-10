@@ -129,5 +129,26 @@ func test_marked_places_are_avoided() -> void:
 	assert_true(MoodRules.action_factor(giulia, drink, ctx, 100.0) < 0.3, "alla fontana dove ha visto il morto non ci va")
 	assert_eq(MoodRules.action_factor(giulia, walk, ctx, 100.0), 1.0, "in piazza sì")
 	m.salience = MemoryStore.MARK_FLOOR
+	giulia.memory.version += 1  # come fa decay() a ogni tick
 	var later := MoodRules.action_factor(giulia, drink, ctx, 2000.0)
 	assert_true(later > 0.5 and later < 1.0, "mesi dopo ci torna, ma un po' di disagio resta: %.2f" % later)
+
+
+func test_shaken_after_terror_walks_slow_and_avoids_company() -> void:
+	var rosa := _mind(&"rosa")
+	rosa.satisfaction = 60.0
+	Terror.terrify(rosa, 3.0, Terror.CAUSE_SHOTS, 10.0)
+	var until := MoodRules.until_of(rosa, MoodRules.TERRIFIED)
+	assert_eq(MoodRules.state(rosa, 11.0), MoodRules.TERRIFIED)
+	assert_true(bool(MoodRules.gait(MoodRules.state(rosa, 11.0))["sprint"]), "terrorizzata corre")
+	assert_eq(MoodRules.state(rosa, until + 1.0), MoodRules.SHAKEN, "passato il terrore resta scossa")
+	assert_eq(MoodRules.word(rosa, until + 1.0), "scosso")
+	assert_true(float(MoodRules.gait(MoodRules.SHAKEN)["pace"]) < 1.0, "scossa cammina piano")
+	var chat := NpcAction.new()
+	chat.satisfies = {&"socialita": 10.0}
+	var ctx := WorldContext.new()
+	assert_true(MoodRules.action_factor(rosa, chat, ctx, until + 1.0) < 0.5, "scossa non cerca compagnia")
+	assert_eq(MoodRules.state(rosa, until + MoodRules.SHAKEN_HOURS + 1.0), &"", "dopo qualche ora torna tranquilla")
+	assert_eq(MoodRules.action_factor(rosa, chat, ctx, until + MoodRules.SHAKEN_HOURS + 1.0), 1.0)
+	rosa.satisfaction = 10.0
+	assert_eq(MoodRules.state(rosa, until + MoodRules.SHAKEN_HOURS + 1.0), MoodRules.ANGRY, "scontenta in fondo: arrabbiata")

@@ -40,6 +40,8 @@ const WALKING_SPEED := 0.6
 const LATE_CHECK_SECONDS := 1.0
 var _late := false
 var _late_check := 0.0
+## L'andatura dello stato del momento (MoodRules.gait), rifatta con il controllo del ritardo.
+var _gait: Dictionary = {}
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -195,7 +197,7 @@ func _think(delta: float) -> void:
 		WorldState.set_npc_place(mind.npc_id, mind.current_target)
 	elif mind.current_target != &"" and here != mind.current_target and not _is_fetching():
 		move_input = steer_to(_target_position())
-		wants_sprint = _is_late(delta)  # in ritardo per un impegno importante: corre (scheda 24, A3)
+		wants_sprint = _is_late(delta) or bool(_gait.get("sprint", false))  # in ritardo o terrorizzato: corre (scheda 24, A3)
 		return
 	if _fetch_item(delta):
 		return
@@ -386,6 +388,8 @@ func _is_late(delta: float) -> bool:
 		var now: float = GameClock.time.total_hours
 		var due := mind.agenda.due(now)
 		_late = not due.is_empty() and float(due["importance"]) >= TalkEnd.IMPORTANT and now > float(due["start"])
+		_gait = MoodRules.gait(MoodRules.state(mind, now))
+		mood_pace = float(_gait["pace"])
 	return _late
 
 

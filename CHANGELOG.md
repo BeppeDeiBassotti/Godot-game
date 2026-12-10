@@ -10,6 +10,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### IA NPC
 - **La bibbia dei personaggi, bozza** (PR #242): in `docs/personaggi/` una scheda per ognuno dei sedici abitanti con passato, carattere, gusti, regali, hobby, abitudini, desideri, paure, come vive il terrore e la fretta, cosa ricorda per sempre e i ricordi di partenza; più i rapporti tra tutti, i ricordi del paese raccontati da più persone, tratti nuovi e stili di panico. Solo documenti, da approvare: niente cambia ancora nel gioco.
+- **Lo stato d'animo si vede dal passo** (PR #247): chi è terrorizzato corre, chi è scosso (le ore dopo lo spavento) cammina piano e sta alla larga dalla compagnia, chi è arrabbiato va svelto. In F3 l'umore dice anche "scosso".
 - **Memoria lunga** (PR #246): gli abitanti si ricordano molto di più. Un fatto qualunque resta saputo per una settimana, uno pesante per settimane (un furto quasi un mese), anche quando non brucia più. I fatti fortissimi (un morto ammazzato, uno sparo in paese, un pestaggio) non si dimenticano mai: il dolore cala, il segno resta. In F3 si vede quanti ricordi e quanti segni ha ognuno.
 - **Le urgenze interrompono il dialogo** (PR #246): chi corre a soccorrere qualcuno o ad avvertire l'appuntato, o finisce a terra, chiude la conversazione e dice perché.
 - **Luoghi segnati** (PR #246): dove un abitante ha visto un morto, uno sparo o uno zombie ci torna malvolentieri, per giorni; da un fatto fortissimo resta sempre un po' di disagio.

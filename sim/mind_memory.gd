@@ -145,13 +145,18 @@ const PLACE_FEAR_HEARD := 0.5
 static func place_fear(mind: NpcMind, place: StringName) -> float:
 	if place == &"":
 		return 0.0
-	var total := 0.0
-	for m: Memory in mind.memory.memories:
-		if m.place != place or m.emotional_weight >= 0.0 or not PLACE_FEAR_VERBS.has(m.verb):
-			continue
-		var heard := PLACE_FEAR_HEARD if m.source == Memory.Source.HEARD else 1.0
-		total += absf(m.emotional_weight) / 100.0 * m.salience * heard
-	return total
+	# Un giro solo su tutti i ricordi quando cambiano, poi si legge per luogo: la scelta
+	# chiede la paura di ogni azione e i ricordi possono essere centinaia.
+	if mind.place_fear_cache_version != mind.memory.version:
+		mind.place_fear_cache.clear()
+		mind.place_fear_cache_version = mind.memory.version
+		for m: Memory in mind.memory.memories:
+			if m.place == &"" or m.emotional_weight >= 0.0 or not PLACE_FEAR_VERBS.has(m.verb):
+				continue
+			var heard := PLACE_FEAR_HEARD if m.source == Memory.Source.HEARD else 1.0
+			mind.place_fear_cache[m.place] = float(mind.place_fear_cache.get(m.place, 0.0)) \
+					+ absf(m.emotional_weight) / 100.0 * m.salience * heard
+	return float(mind.place_fear_cache.get(place, 0.0))
 
 
 ## Quanto voglia ha di fare una cosa nel posto `place` (1 = come sempre).
