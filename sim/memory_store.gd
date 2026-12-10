@@ -22,6 +22,15 @@ const MARK_WEIGHT := 65.0
 const MARK_FLOOR := 0.2
 ## Ricordi tenuti al massimo da ognuno: oltre, se ne va il meno interessante (mai un segno).
 const MAX_MEMORIES := 600
+## Compressione (scheda 24, A7): lo stesso fatto (stessa chiave) rifatto almeno
+## REPEAT_GAP_HOURS dopo l'ultima volta conta come un'altra volta (Memory.times) invece
+## di restare un doppione; un racconto dello stesso episodio (stessa ora) no. Da
+## HABIT_TIMES volte è un'abitudine; ogni volta in più allunga la memoria lunga di
+## RETAIN_PER_TIME, fino a RETAIN_TIMES_MAX volte tanto.
+const REPEAT_GAP_HOURS := 1.0
+const HABIT_TIMES := 5
+const RETAIN_PER_TIME := 0.5
+const RETAIN_TIMES_MAX := 4.0
 
 var memories: Array[Memory] = []
 ## Cambia a ogni modifica dei ricordi: chi tiene conti derivati (MindMemory) sa quando rifarli.
@@ -37,6 +46,8 @@ func add(m: Memory) -> void:
 		memories.append(m)
 		return
 	existing.salience = 1.0
+	if m.game_time - existing.game_time >= REPEAT_GAP_HOURS:
+		existing.times += m.times
 	# rifatto più forte (lo stesso verso): pesa di più. Così un gesto gentile ripetuto
 	# giorno dopo giorno lascia un ricordo che cresce (Warmth), come un torto ripetuto.
 	if signf(m.emotional_weight) == signf(existing.emotional_weight) and absf(m.emotional_weight) > absf(existing.emotional_weight):
@@ -51,6 +62,7 @@ func add(m: Memory) -> void:
 		m.game_time = latest
 		m.first_time = existing.first_time
 		m.salience = 1.0
+		m.times = existing.times
 		memories.erase(existing)
 		memories.append(m)
 
@@ -102,7 +114,13 @@ static func is_mark(m: Memory) -> bool:
 
 ## Per quante ore di gioco un ricordo resta saputo anche quando è sbiadito.
 static func retain_hours(m: Memory) -> float:
-	return RETAIN_HOURS + absf(m.emotional_weight) * RETAIN_HOURS_PER_WEIGHT
+	var base := RETAIN_HOURS + absf(m.emotional_weight) * RETAIN_HOURS_PER_WEIGHT
+	return base * minf(1.0 + RETAIN_PER_TIME * float(m.times - 1), RETAIN_TIMES_MAX)
+
+
+## Un'abitudine: un fatto successo tante volte (lo stesso saluto, lo stesso dispetto).
+static func is_habit(m: Memory) -> bool:
+	return m.times >= HABIT_TIMES
 
 
 ## I meno interessanti oltre MAX_MEMORIES (mai un segno), da lasciar andare.
