@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
-- **Gli abitanti si richiudono la porta alle spalle** (PR #NUM): chi si fermava in piedi appena dentro casa (o dietro il banco, come Nino) teneva la porta aperta per sempre. Ora la tiene aperta solo chi sta passando. Nuova prova in CI: tre ore di sera senza porte rimaste aperte.
+- **Gli abitanti si richiudono la porta alle spalle** (PR #251): chi si fermava in piedi appena dentro casa (o dietro il banco, come Nino) teneva la porta aperta per sempre. Ora la tiene aperta solo chi sta passando. Nuova prova in CI: tre ore di sera senza porte rimaste aperte.
 - **Ricordi che diventano abitudini** (PR #248): la stessa cosa fatta tante volte non riempie più la memoria di doppioni: l'abitante conta le volte, e da cinque in su per lui è un'abitudine ("ci salutiamo sempre", "mi frega sempre"), che si ricorda molto più a lungo. In F3 si vede quante abitudini ha.
 - **Lo stato d'animo si vede dal passo** (PR #247): chi è terrorizzato corre, chi è scosso (le ore dopo lo spavento) cammina piano e sta alla larga dalla compagnia, chi è arrabbiato va svelto. In F3 l'umore dice anche "scosso".
 - **Memoria lunga** (PR #246): gli abitanti si ricordano molto di più. Un fatto qualunque resta saputo per una settimana, uno pesante per settimane (un furto quasi un mese), anche quando non brucia più. I fatti fortissimi (un morto ammazzato, uno sparo in paese, un pestaggio) non si dimenticano mai: il dolore cala, il segno resta. In F3 si vede quanti ricordi e quanti segni ha ognuno.
