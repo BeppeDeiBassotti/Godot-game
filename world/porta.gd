@@ -287,6 +287,42 @@ func _apply() -> void:
 
 # --- NPC -------------------------------------------------------------------------
 
+## Il turno per passare dal vano (DoorwayRules): chi lo tiene e da quando.
+var _turn_holder: Node3D
+var _turn_since := 0.0
+
+
+## `by` sta per passare: true se tocca a lui, false se deve farsi da parte e aspettare.
+func claim(by: Node3D) -> bool:
+	var now := Time.get_ticks_msec() / 1000.0
+	var holder_id := &""
+	var holder_distance := INF
+	if _turn_holder != null and is_instance_valid(_turn_holder):
+		holder_id = StringName(str(_turn_holder.get_instance_id()))
+		holder_distance = _flat_to_center(_turn_holder)
+	var asker_id := StringName(str(by.get_instance_id()))
+	var winner := DoorwayRules.holder_after(holder_id, holder_distance, now - _turn_since, asker_id)
+	if winner == asker_id and holder_id != asker_id:
+		_turn_holder = by
+		_turn_since = now
+	return winner == asker_id
+
+
+## Distanza in pianta di `body` dal centro del vano.
+func distance_to_doorway(body: Node3D) -> float:
+	return _flat_to_center(body)
+
+
+## Il centro del vano, in pianta (dove si mette in fila chi aspetta).
+func doorway_center() -> Vector3:
+	return _center_position()
+
+
+func _flat_to_center(body: Node3D) -> float:
+	var to := body.global_position - _center_position()
+	to.y = 0.0
+	return to.length()
+
 ## Secondi con il giocatore lontano dopo cui una porta che ha lasciato aperta si chiude
 ## da sé (le porte di casa di base stanno chiuse: chi è in casa la richiude), e quanto
 ## lontano. Le botteghe aperte e le porte nate aperte (chiesa, uffici) restano come sono.

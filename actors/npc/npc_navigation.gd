@@ -43,6 +43,8 @@ var tracker := StuckTracker.new()
 ## L'ultimo rimedio provato e quanti in tutto (debug).
 var last_step := StuckTracker.Step.NONE
 var recoveries := 0
+## L'ultimo blocco scritto nel diario (BlockDiary), per F3.
+var last_block := ""
 
 var _npc: Character
 var _safe_velocity := Vector3.ZERO
@@ -64,6 +66,10 @@ var _path_target := Vector3.INF
 var _path_age := 0.0
 var _region: Node
 var _spots: Dictionary = {}  # centro del luogo -> punto personale
+## Il turno alle porte (DoorwayRules): la porta più vicina sul cammino e da quanto aspetta.
+var _door: Node3D
+var _door_look := 0.0
+var _door_waited := 0.0
 
 
 func _init(npc: Character, _arrive_distance: float) -> void:
@@ -91,11 +97,16 @@ func steer(target: Vector3, delta: float) -> Vector3:
 		return Vector3.ZERO  # il paese sta ancora cuocendo la navmesh: aspetta
 	if not _path_target.is_equal_approx(target):
 		_settled_target = Vector3.INF
+		tracker.new_goal()
 		_plan(target)
 	if is_settled_at(target):
 		return Vector3.ZERO
 	_update_pass(delta)
-	var step := tracker.update(delta, true, pos)
+	var wait := _wait_for_door(delta, pos)
+	if wait != Vector3.INF:
+		tracker.update(delta, false, pos)  # si fa da parte apposta: non è un blocco
+		return wait
+	var step := tracker.update(delta, true, pos, remaining_distance())
 	if _back_off_left > 0.0:
 		_back_off_left -= delta
 		if _back_off_left <= 0.0:
@@ -110,11 +121,55 @@ func steer(target: Vector3, delta: float) -> Vector3:
 		last_step = step
 		recoveries += 1
 		recovery_tried.emit(step)
+		if step >= StuckTracker.Step.BACK_OFF:
+			_note_block(step, next)
 		if _recover(step, target, next, dir):
 			return Vector3.ZERO
 	if _pass_left > 0.0:
 		return dir  # sta passando in mezzo agli altri: tira dritto
 	return _avoid(dir)
+
+
+# --- Porte: chi passa per primo ----------------------------------------------------
+
+## Ogni quanti secondi cerca la porta più vicina, e quanto lontano.
+const DOOR_LOOK_SECONDS := 0.3
+const DOOR_LOOK_RADIUS := 2.6
+
+
+## Se deve aspettare il suo turno a una porta: la direzione per farsi da parte (fuori
+## dal vano, dalla sua parte) o ZERO se è già in attesa al posto giusto; INF se passa.
+func _wait_for_door(delta: float, pos: Vector3) -> Vector3:
+	_door_look -= delta
+	if _door_look <= 0.0:
+		_door_look = DOOR_LOOK_SECONDS
+		_door = _nearest_door(pos)
+	if _door == null or not is_instance_valid(_door) or _pass_left > 0.0 or _on_link():
+		_door_waited = 0.0
+		return Vector3.INF
+	var dist: float = _door.call(&"distance_to_doorway", _npc)
+	var has_turn: bool = dist > DoorwayRules.WAIT_DISTANCE + 0.4 or _door.call(&"claim", _npc)
+	if not DoorwayRules.must_wait(dist, has_turn, _door_waited):
+		_door_waited = 0.0
+		return Vector3.INF
+	_door_waited += delta
+	var away := _flat(pos - (_door.call(&"doorway_center") as Vector3))
+	if away.length() >= DoorwayRules.WAIT_DISTANCE or away.length() < 0.05:
+		return Vector3.ZERO  # fuori dal vano: aspetta lì
+	return away.normalized()
+
+
+func _nearest_door(pos: Vector3) -> Node3D:
+	var best: Node3D = null
+	var best_d := DOOR_LOOK_RADIUS
+	for door: Node in _npc.get_tree().get_nodes_in_group(&"porte"):
+		if not door.has_method(&"claim"):
+			continue
+		var d: float = door.call(&"distance_to_doorway", _npc)
+		if d < best_d:
+			best_d = d
+			best = door as Node3D
+	return best
 
 
 # --- Percorso ---------------------------------------------------------------------
@@ -134,6 +189,18 @@ func _plan(target: Vector3, keep_better := false) -> void:
 	_types = _result.path_types
 	_index = 1 if _path.size() > 1 else 0
 	_path_target = target
+	tracker.replanned(remaining_distance())
+
+
+## Metri di strada che restano lungo il percorso (in pianta, più i dislivelli): da qui
+## StuckTracker capisce se si avvicina davvero o gira in tondo. -1 se non c'è percorso.
+func remaining_distance() -> float:
+	if _path.is_empty() or _index >= _path.size():
+		return -1.0
+	var total := _npc.global_position.distance_to(_path[_index])
+	for i in range(_index, _path.size() - 1):
+		total += _path[i].distance_to(_path[i + 1])
+	return total
 
 
 ## Sta percorrendo un collegamento (una scala): il tratto è una linea tesa tra due
@@ -227,6 +294,20 @@ func spot_near(center: Vector3) -> Vector3:
 	return spot
 
 
+## Un blocco vero: una riga nel diario dei blocchi (user://blocchi.txt) e in F3.
+func _note_block(step: StuckTracker.Step, next: Vector3) -> void:
+	var mind: Variant = _npc.get(&"mind")
+	var target := String(mind.current_target) if mind != null else "?"
+	var clock: Node = _npc.get_node_or_null(^"/root/GameClock")
+	var when := ""
+	if clock != null:
+		var time: GameTime = clock.get(&"time")
+		when = "g%d %02d:%02d" % [time.day(), time.hour_int(), int(fposmod(time.hour(), 1.0) * 60.0)]
+	var line := BlockDiary.note(_npc, step, next, target, when)
+	if line != "":
+		last_block = line
+
+
 ## Seduto o in piedi: chi è seduto non conta per chi gli gira attorno.
 func set_avoidance(enabled: bool) -> void:
 	agent.avoidance_enabled = enabled
@@ -240,7 +321,12 @@ func debug_text() -> String:
 		state = "FERMO da %.0f s" % tracker.stalled
 	elif _settled_target != Vector3.INF:
 		state = "arrivato lì vicino"
-	return "%s · rimedi provati %d (ultimo: %s) · rinunce %d" % [state, recoveries, NAMES[last_step], tracker.give_ups]
+	var text := "%s · rimedi provati %d (ultimo: %s) · rinunce %d" % [state, recoveries, NAMES[last_step], tracker.give_ups]
+	if tracker.no_progress >= StuckTracker.NO_PROGRESS_GRACE:
+		text += " · NON SI AVVICINA da %.0f s" % tracker.no_progress
+	if last_block != "":
+		text += "\n    ultimo blocco: " + last_block
+	return text
 
 
 ## Il punto verso cui sta camminando e il resto del percorso (per le prove lunghe).
