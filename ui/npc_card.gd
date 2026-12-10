@@ -69,7 +69,7 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  voce: ti dà del %s (intesa %.0f) · %s" % ["tu" if LineGrammar.uses_tu(mind) else "Lei", LineGrammar.rapport(mind), mind.voice.notes.get_slice(".", 0)])
 	if mind.reaction != null:
 		lines.append("  ultima reazione: %s" % mind.reaction.describe())
-	var status := MoodRules.describe(mind, GameClock.time.total_hours if ctx == null else ctx.total_hours(), Terror.CAUSE_NAMES)
+	var status := MoodRules.describe(mind, _now() if ctx == null else ctx.total_hours(), Terror.CAUSE_NAMES)
 	if status != "":
 		lines.append("  umore forte: " + status)
 	lines.append("  bisogni:")
@@ -159,7 +159,15 @@ static func thought(mind: NpcMind) -> String:
 
 ## La parola dell'umore (MoodRules: la scala o un umore forte come "terrorizzato").
 static func mood_word(mind: NpcMind) -> String:
-	return MoodRules.word(mind, GameClock.time.total_hours)
+	return MoodRules.word(mind, _now())
+
+
+## L'ora del gioco. L'autoload si cerca a mano: questo script si carica anche nei test,
+## dove gli autoload non sono noti al compilatore (prima la CI di main falliva qui).
+static func _now() -> float:
+	var tree := Engine.get_main_loop() as SceneTree
+	var clock: Node = tree.root.get_node_or_null(^"GameClock") if tree != null else null
+	return float(clock.get(&"time").total_hours) if clock != null else 0.0
 
 
 ## Il ricordo più interessante, come frase.

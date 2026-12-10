@@ -9,7 +9,9 @@ extends SceneTree
 
 const SETTLE_FRAMES := 90
 ## Pezzi che in una battuta finita non devono esserci: segnaposto, varianti, registri.
-const BROKEN := ["{", "}", "[[", "]]", "<<", ">>", "((", "))", "|", "  ", " ,", " . ", "<null>", "Null"]
+const BROKEN := ["{", "}", "[[", "]]", "<<", ">>", "((", "))", "|", "  ", " ,", " . ", "<null>"]
+## "Null" scritto da un segnaposto vuoto: solo come parola intera ("Nulla" va bene).
+const NULL_WORD := "\\bNull\\b"
 ## Cosa scrive il giocatore quando il campo c'è.
 const TYPED := [
 	"sì volentieri", "no, non posso", "l'ho trovato in piazza ieri sera", "me l'ha dato Rosa",
@@ -168,6 +170,10 @@ func _talk_round(r: int, at_door: bool) -> void:
 			current_scene.add_child(box)
 		if box.is_open():
 			box.close()
+		# il giro spara e trova morti: chi è terrorizzato o cammina di fretta non si ferma
+		# (TalkGate, provato in scene_recitate). Qui si provano i dialoghi: lo si calma.
+		mind.reaction_watch.erase("status")
+		(npc as CharacterBody3D).velocity = Vector3.ZERO
 		box.start(npc, player, at_door)
 		if not box.is_open():
 			_problem("%s: il dialogo non si apre (giro %d)" % [mind.npc_id, r])
@@ -259,6 +265,8 @@ func _check_line(line: String, who: String, situation: StringName) -> void:
 		if line.contains(bit):
 			_problem("%s: battuta rotta (\"%s\") [%s]: %s" % [who, bit, situation, line])
 			return
+	if RegEx.create_from_string(NULL_WORD).search(line) != null:
+		_problem("%s: battuta rotta (\"Null\") [%s]: %s" % [who, situation, line])
 
 
 func _lower_after_stop(line: String) -> bool:

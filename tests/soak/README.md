@@ -126,3 +126,17 @@ chi aggiunge frasi lo alza. Se tocchi le voci, lancialo.
 `scena_ink_in_gioco.gd` parla a Bill sulla scena vera con le condizioni della scena "Sei anni"
 (in Ink, `data/dialogue/ink/sei_anni.ink`), sceglie due righe, chiude e controlla registro,
 indizio e che la scena non riparta. La CI la lancia con `tools/ci/scena_ink.sh`.
+
+## Scene recitate
+
+`scene_recitate.gd` (scheda 24, pilastro 5) rifà sulla scena vera le scene in cui il
+giocatore ha visto un abitante comportarsi in modo poco credibile, e pretende la reazione
+giusta: oggi Rosa terrorizzata che non apre il dialogo e dice la sua battuta sopra la
+testa, e il terrore che arriva a dialogo aperto e lo chiude. Ogni comportamento nuovo
+della scheda 24 aggiunge qui la sua scena. Dura pochi secondi.
+
+```
+godot --headless --fixed-fps 30 --path . --script res://tests/soak/scene_recitate.gd
+```
+
+La CI lo lancia con `tools/ci/scene_recitate.sh`.

@@ -1,0 +1,59 @@
+class_name TalkGate
+extends RefCounted
+## Se un abitante si ferma a parlare adesso, o tira dritto (scheda 24, pilastro 1: lo
+## stato del momento comanda anche il dialogo). Regola dell'utente (09/12/2026): chi è
+## terrorizzato, o chi cammina di fretta verso un impegno o un bisogno che non aspetta,
+## la finestra del dialogo non la apre nemmeno: tira dritto e dice una battuta fuori
+## dalla finestra (la scritta sopra la testa). Se il terrore arriva mentre parla, taglia
+## e se ne va (breaks_off).
+## Qui si decide solo se e quale battuta; la dice il corpo (Npc.say_line). Le varianti
+## per abitante andranno nei frasari con le stesse situazioni; qui c'è il ripiego.
+## Chi tace per un fatto grave (Offense.shuns) o per ostilità lo decide prima il corpo:
+## questo controllo viene dopo.
+
+## Le situazioni del frasario: una per causa del terrore, poi la fretta e la porta.
+const LINES := {
+	&"tira_dritto_spari": "Non adesso! Hanno sparato... <<si chiuda|chiuditi>> in casa anche <<Lei|tu>>!",
+	&"tira_dritto_morti": "C'è un morto... no, no, <<mi lasci|lasciami>> stare, vado a casa!",
+	&"tira_dritto_zombie": "Via, via! Ce n'è uno in paese, <<scappi|scappa>>!",
+	&"tira_dritto_terrore": "Non ora... non ora!",
+	&"tira_dritto_fretta": "Non posso fermarmi, {motivo}!",
+	&"porta_terrore": "Non apro a nessuno! <<Se ne vada|Vattene>>!",
+	&"scappa_dal_dialogo": "Basta, basta... devo andare!",
+}
+
+## Situazione per causa del terrore (Terror.CAUSE_*); le altre cause: tira_dritto_terrore.
+const TERROR_SITUATIONS := {
+	&"spari": &"tira_dritto_spari",
+	&"morti": &"tira_dritto_morti",
+	&"zombie": &"tira_dritto_zombie",
+}
+
+
+## Se adesso si ferma a parlare con il giocatore: {} se sì, altrimenti
+## {"situation": situazione del frasario, "values": segnaposto, "why": &"terrore"|&"fretta"}.
+## `moving` = il corpo sta camminando (chi è fermo al suo posto un paio di battute le
+## concede: lì vale Hurry, che taglia corto dopo poche righe).
+static func check(mind: NpcMind, now: float, moving: bool) -> Dictionary:
+	if mind == null:
+		return {}
+	if Terror.is_terrified(mind, now):
+		var situation: StringName = TERROR_SITUATIONS.get(Terror.cause_of(mind), &"tira_dritto_terrore")
+		return {"situation": situation, "values": {}, "why": &"terrore"}
+	if moving:
+		var hurry := Hurry.reason(mind, now)
+		if not hurry.is_empty():
+			return {"situation": &"tira_dritto_fretta", "values": {"motivo": hurry["motivo"]}, "why": &"fretta"}
+	return {}
+
+
+## Hanno bussato alla porta di casa sua: chi è terrorizzato non viene ad aprire, grida
+## da dentro. Restituisce la situazione da dire, o &"" se si comporta come al solito.
+static func door(mind: NpcMind, now: float) -> StringName:
+	return &"porta_terrore" if Terror.is_terrified(mind, now) else &""
+
+
+## Sta già parlando: true se deve tagliare e andarsene adesso (il terrore è arrivato a
+## dialogo aperto). La fretta no: a quella pensa TalkEnd dopo ogni battuta.
+static func breaks_off(mind: NpcMind, now: float) -> bool:
+	return mind != null and Terror.is_terrified(mind, now)
