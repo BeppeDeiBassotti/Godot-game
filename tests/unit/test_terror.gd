@@ -129,5 +129,6 @@ func test_marked_places_are_avoided() -> void:
 	assert_true(MoodRules.action_factor(giulia, drink, ctx, 100.0) < 0.3, "alla fontana dove ha visto il morto non ci va")
 	assert_eq(MoodRules.action_factor(giulia, walk, ctx, 100.0), 1.0, "in piazza sì")
 	m.salience = MemoryStore.MARK_FLOOR
+	giulia.memory.version += 1  # come fa decay() a ogni tick
 	var later := MoodRules.action_factor(giulia, drink, ctx, 2000.0)
 	assert_true(later > 0.5 and later < 1.0, "mesi dopo ci torna, ma un po' di disagio resta: %.2f" % later)
