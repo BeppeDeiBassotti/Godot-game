@@ -52,5 +52,20 @@ func test_hurry_only_while_walking() -> void:
 func test_every_situation_has_a_fallback() -> void:
 	for situation: StringName in TalkGate.TERROR_SITUATIONS.values():
 		assert_true(TalkGate.LINES.has(situation))
-	for situation: StringName in [&"tira_dritto_terrore", &"tira_dritto_fretta", &"porta_terrore", &"scappa_dal_dialogo"]:
+	for situation: StringName in [&"tira_dritto_terrore", &"tira_dritto_fretta", &"porta_terrore", &"scappa_dal_dialogo", &"tira_dritto_soccorso", &"tira_dritto_denuncia"]:
 		assert_true(TalkGate.LINES.has(situation))
+
+
+## Scheda 24, A4: una cosa più urgente interrompe anche il dialogo.
+func test_urgent_things_come_first() -> void:
+	var rosa := _mind(&"rosa")
+	rosa.rescuing = &"ottavio"
+	assert_eq(TalkGate.check(rosa, 10.0, false).get("situation"), &"tira_dritto_soccorso", "corre a soccorrere: non si ferma")
+	assert_eq(TalkGate.interruption(rosa, 10.0), &"tira_dritto_soccorso", "e se stava parlando, taglia")
+	Terror.on_corpse(rosa, 1, 10.0)
+	assert_eq(TalkGate.interruption(rosa, 10.5), &"tira_dritto_soccorso", "una vita da salvare viene prima della paura")
+	rosa.rescuing = &""
+	rosa.reporting = &"ottavio"
+	assert_eq(TalkGate.interruption(rosa, 10.5), &"tira_dritto_denuncia")
+	rosa.reporting = &""
+	assert_eq(TalkGate.interruption(rosa, 10.5), &"scappa_dal_dialogo")

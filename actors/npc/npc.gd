@@ -364,11 +364,16 @@ func brushes_off() -> bool:
 	return true
 
 
-## Il terrore è arrivato mentre parlava: taglia e se ne va (DialogueBox lo chiede).
+## Una cosa più urgente è arrivata mentre parlava (TalkGate.interruption: terrore, un
+## moribondo da soccorrere, un morto da denunciare), o è finito a terra: taglia e se ne va.
+## Lo chiede DialogueBox ogni mezzo secondo.
 func breaks_off() -> bool:
-	if not TalkGate.breaks_off(mind, GameClock.time.total_hours):
+	if is_knocked_out() or mind.is_dead():
+		return true  # a terra o morto: la finestra si chiude e basta
+	var situation := TalkGate.interruption(mind, GameClock.time.total_hours)
+	if situation == &"":
 		return false
-	say_line(line_for(&"scappa_dal_dialogo", TalkGate.LINES[&"scappa_dal_dialogo"]))
+	say_line(line_for(situation, TalkGate.LINES[situation]))
 	return true
 
 
