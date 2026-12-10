@@ -10,6 +10,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### IA NPC
 - **Memoria lunga** (PR #246): gli abitanti si ricordano molto di più. Un fatto qualunque resta saputo per una settimana, uno pesante per settimane (un furto quasi un mese), anche quando non brucia più. I fatti fortissimi (un morto ammazzato, uno sparo in paese, un pestaggio) non si dimenticano mai: il dolore cala, il segno resta. In F3 si vede quanti ricordi e quanti segni ha ognuno.
+- **Le urgenze interrompono il dialogo** (PR #246): chi corre a soccorrere qualcuno o ad avvertire l'appuntato, o finisce a terra, chiude la conversazione e dice perché.
+- **Luoghi segnati** (PR #246): dove un abitante ha visto un morto, uno sparo o uno zombie ci torna malvolentieri, per giorni; da un fatto fortissimo resta sempre un po' di disagio.
 - **Chi è terrorizzato resta a casa da sé** (PR #246): la paura non è più solo il corpo che corre a casa: è la testa dell'abitante che non vuole uscire (salta anche la messa). Chi è in ritardo per un impegno importante ci va di corsa.
 - **Il paese si ricorda chi ha sparato** (PR #245): sparare in paese davanti a qualcuno è un fatto grave. Chi ti ha visto non ti parla più, l'appuntato ti arresta (24 ore, senza cauzione) e davanti a te quasi tutti scappano o tremano: ti affronta solo chi ha fegato. Passate le ore di paura la gente esce di nuovo, ma chi ti rivede torna terrorizzato e grida "È lui! È tornato!", e chi è lì intorno e sa chi sei si rinchiude anche lui.
 - **Uno alla volta sulle porte** (PR #245): due abitanti che arrivano alla stessa porta da parti opposte non si piantano più faccia a faccia nel vano: passa chi arriva per primo, l'altro si fa da parte e aspetta.
