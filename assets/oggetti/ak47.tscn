@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/oggetti/ak47.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
-size = Vector3(0.0520, 0.2500, 0.9900)
+size = Vector3(0.0530, 0.2500, 0.9955)
 
 [node name="Ak47" type="RigidBody3D"]
 mass = 3.9
@@ -14,7 +14,7 @@ script = ExtResource("1_ogg")
 definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0040, -0.0550, -0.1650)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0035, -0.0550, -0.1677)
 shape = SubResource("BoxShape3D_ogg")
 
 [node name="Modello" parent="." instance=ExtResource("3_mod")]

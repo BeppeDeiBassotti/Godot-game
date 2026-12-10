@@ -18,8 +18,9 @@ const KICK_KEEP := 0.3
 const SWAY_PER_PIXEL := 0.0009
 const SWAY_MAX := 0.06
 const SWAY_RETURN := 9.0
-## Spostamento dell'arma mirando: la canna va al centro della vista, ma il castello resta
-## appena sotto il punto di mira (più in alto il modello copriva il bersaglio).
+## Spostamento dell'arma mirando, per le armi senza tacca di mira (WeaponData.iron_sight):
+## la canna va al centro della vista. Quelle con la tacca la portano davanti all'occhio
+## (sight_offset()), allineata con il mirino: si mira con l'arma, non con un disegno.
 const AIM_OFFSET := Vector3(-0.16, 0.085, 0.07)
 const AIM_SPEED := 9.0
 ## Secondi di "grilletto prenotato": un clic appena prima che l'arma sia pronta spara lo stesso.
@@ -354,19 +355,28 @@ func _release() -> void:
 # --- come si sente ----------------------------------------------------------------------------------
 func _update_rig(delta: float) -> void:
 	_sway = _sway.lerp(Vector2.ZERO, clampf(delta * SWAY_RETURN, 0.0, 1.0))
-	var aim_offset := AIM_OFFSET * _aim if _h.firearm != null else GUARD_OFFSET * _guard
-	rig.position = aim_offset + Vector3(_sway.x, _sway.y, 0.0) * (1.0 - _aim * 0.7)
-	rig.rotation = Vector3(_sway.y * 1.5, _sway.x * 1.5, -_sway.x * 2.0 + GUARD_ROLL * _guard)
+	var aim_offset := sight_offset() * _aim if _h.firearm != null else GUARD_OFFSET * _guard
+	var steady := 1.0 - _aim * 0.8
+	rig.position = aim_offset + Vector3(_sway.x, _sway.y, 0.0) * steady
+	rig.rotation = Vector3(_sway.y * 1.5, _sway.x * 1.5, -_sway.x * 2.0) * steady + Vector3(0.0, 0.0, GUARD_ROLL * _guard)
 	var view := _h.view()
 	if view != null:
-		# nel cannocchiale l'arma non si vede: c'è il mirino ottico; il tubo del lanciamissili
-		# coprirebbe mezza vista: si mira dal suo mirino meccanico
-		view.visible = not (_h.weapon != null and (_h.weapon.scope or _tube(_h.weapon)) and _aim > 0.85)
+		# nel cannocchiale l'arma non si vede: c'è il mirino ottico
+		view.visible = not (_h.weapon != null and _h.weapon.scope and _aim > 0.85)
 
 
-## Il lanciamissili: si mira dal telaio meccanico, il tubo si toglie dalla vista.
-static func _tube(w: WeaponData) -> bool:
-	return w.projectile == WeaponData.PROJECTILE_ROCKET
+## Di quanto spostare le mani mirando: la tacca di mira dell'arma (WeaponData.iron_sight)
+## finisce al centro della vista, a sight_relief metri dall'occhio, e la linea di mira (che
+## va verso −Z come la canna) passa per il mirino davanti. Senza tacca, AIM_OFFSET.
+func sight_offset() -> Vector3:
+	var w := _h.weapon
+	var view := _h.view()
+	if w == null or view == null or w.iron_sight == Vector3.ZERO:
+		return AIM_OFFSET
+	var rest: Transform3D = view.get_meta(&"posa", view.transform)
+	var at := rest * w.iron_sight
+	return Vector3(-at.x, -at.y, -w.sight_relief - at.z)
+
 
 
 func _update_camera(delta: float) -> void:
@@ -383,9 +393,6 @@ func _update_camera(delta: float) -> void:
 func _update_overlay() -> void:
 	var w := _h.weapon
 	overlay.scoped = w != null and w.scope and _aim > 0.85
-	overlay.sight = CombatOverlay.SIGHT_NONE
-	if _h.firearm != null and not w.scope and _aim > 0.8:
-		overlay.sight = CombatOverlay.SIGHT_TUBE if _tube(w) else CombatOverlay.SIGHT_IRON
 	if _h.firearm == null or (_aim > 0.8 and not w.scope):
 		overlay.gap = -1.0
 	else:

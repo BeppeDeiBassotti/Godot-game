@@ -8,6 +8,6 @@ id = &"martello"
 display_name = "Martello"
 description = "Un martello da carpentiere."
 weight = 0.6
-volume = 3.16
+volume = 2.71
 scene_path = "res://assets/oggetti/martello.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])
