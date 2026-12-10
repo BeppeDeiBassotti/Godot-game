@@ -9,6 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- **Il paese si ricorda chi ha sparato** (PR #NN): sparare in paese davanti a qualcuno è un fatto grave. Chi ti ha visto non ti parla più, l'appuntato ti arresta (24 ore, senza cauzione) e davanti a te quasi tutti scappano o tremano: ti affronta solo chi ha fegato. Passate le ore di paura la gente esce di nuovo, ma chi ti rivede torna terrorizzato e grida "È lui! È tornato!", e chi è lì intorno e sa chi sei si rinchiude anche lui.
+- **Uno alla volta sulle porte** (PR #NN): due abitanti che arrivano alla stessa porta da parti opposte non si piantano più faccia a faccia nel vano: passa chi arriva per primo, l'altro si fa da parte e aspetta.
+- **Niente seduti sul nulla** (PR #NN): chi voleva sedersi e non trova una sedia libera resta in piedi (mangia e beve in piedi), invece di sedersi per terra in mezzo alla stanza.
+- **Chi gira in tondo è bloccato** (PR #NN): un abitante che fa avanti e indietro o gira attorno a un mobile senza avvicinarsi alla meta adesso conta come bloccato e prova i rimedi. Ogni blocco vero finisce nel file `blocchi.txt` e nella scheda F3, per trovarli giocando.
 - **Chi è terrorizzato non si ferma a parlare** (PR #243): un abitante terrorizzato (spari, morti, zombie) non apre più la finestra del dialogo: tira dritto e ti dice una battuta sopra la testa, diversa per la causa; alla porta non viene ad aprire e grida da dentro; se il terrore arriva mentre parlate, taglia e se ne va. Anche chi cammina di fretta verso un impegno importante (la scuola, la messa) o un bisogno che non aspetta non si ferma: "Non posso fermarmi, ho un impegno, la scuola!". Prima scheda di un piano per rendere gli abitanti più credibili (scheda 24: stato del momento, priorità, movimento, memoria lunga, scene recitate).
 
 ### Strumenti
