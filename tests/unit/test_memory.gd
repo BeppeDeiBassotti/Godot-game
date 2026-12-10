@@ -45,3 +45,29 @@ func test_emotional_memories_last_longer() -> void:
 	store.decay(60.0)
 	assert_false(store.knows(dull.key()), "il fatto banale è dimenticato")
 	assert_true(store.knows(strong.key()), "il fatto emotivo resta")
+
+
+func test_repeated_fact_counts_times_and_becomes_a_habit() -> void:
+	var store := MemoryStore.new()
+	for day in 6:
+		var m := _fact()
+		m.game_time = 24.0 * day
+		store.add(m)
+	assert_eq(store.memories.size(), 1, "un ricordo solo, non sei doppioni")
+	assert_eq(store.memories[0].times, 6)
+	assert_true(MemoryStore.is_habit(store.memories[0]), "sei volte: un'abitudine")
+	var once := _fact()
+	assert_true(MemoryStore.retain_hours(store.memories[0]) > MemoryStore.retain_hours(once), "un'abitudine si ricorda più a lungo")
+	var back := Memory.from_dict(JSON.parse_string(JSON.stringify(store.memories[0].to_dict())))
+	assert_eq(back.times, 6, "il conto si salva")
+
+
+func test_retelling_the_same_episode_is_not_another_time() -> void:
+	var store := MemoryStore.new()
+	var seen := _fact()
+	seen.game_time = 10.0
+	store.add(seen)
+	var told := _fact().retold(&"rosa", 0.0, seeded_rng())
+	told.game_time = 10.0
+	store.add(told)
+	assert_eq(store.memories[0].times, 1, "sentirlo raccontare non lo fa succedere di nuovo")

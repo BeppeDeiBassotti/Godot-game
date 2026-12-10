@@ -23,6 +23,10 @@ var emotional_weight: float = 0.0  # -100..100
 var salience: float = 1.0        # decade nel tempo
 var is_true: bool = true         # nascosto agli NPC: serve a debug e storylet
 var times_retold: int = 0
+## Quante volte è successo (scheda 24, A7): lo stesso fatto rifatto in un altro momento
+## non fa un ricordo nuovo, fa salire questo conto (MemoryStore.add). Da HABIT_TIMES in su
+## è un'abitudine ("ci salutiamo sempre") e dura di più.
+var times: int = 1
 ## Chi l'ha fatto ha già chiesto scusa per questo fatto (le scuse valgono una volta).
 var apologized: bool = false
 ## Cosa è cambiato rispetto a come è andata, passando di bocca in bocca
@@ -84,7 +88,7 @@ func to_dict() -> Dictionary:
 		"place": String(place), "game_time": game_time, "first_time": first_time, "source": Source.keys()[source],
 		"heard_from": String(heard_from), "origin": String(origin), "reliability": reliability,
 		"emotional_weight": emotional_weight, "salience": salience, "is_true": is_true,
-		"times_retold": times_retold, "apologized": apologized, "distorted": SaveCodec.plain(distorted),
+		"times_retold": times_retold, "times": times, "apologized": apologized, "distorted": SaveCodec.plain(distorted),
 	}
 
 
@@ -105,6 +109,7 @@ static func from_dict(d: Dictionary) -> Memory:
 	m.salience = float(d.get("salience", 1.0))
 	m.is_true = bool(d.get("is_true", true))
 	m.times_retold = int(d.get("times_retold", 0))
+	m.times = maxi(int(d.get("times", 1)), 1)
 	m.apologized = bool(d.get("apologized", false))
 	for tag: Variant in d.get("distorted", []):
 		m.distorted.append(StringName(tag))
