@@ -143,7 +143,7 @@ func _wait_for_door(delta: float, pos: Vector3) -> Vector3:
 	_door_look -= delta
 	if _door_look <= 0.0:
 		_door_look = DOOR_LOOK_SECONDS
-		_door = _nearest_door(pos)
+		_door = _nearest_door()
 	if _door == null or not is_instance_valid(_door) or _pass_left > 0.0 or _on_link():
 		_door_waited = 0.0
 		return Vector3.INF
@@ -159,7 +159,7 @@ func _wait_for_door(delta: float, pos: Vector3) -> Vector3:
 	return away.normalized()
 
 
-func _nearest_door(pos: Vector3) -> Node3D:
+func _nearest_door() -> Node3D:
 	var best: Node3D = null
 	var best_d := DOOR_LOOK_RADIUS
 	for door: Node in _npc.get_tree().get_nodes_in_group(&"porte"):

@@ -55,7 +55,7 @@ static func _append(line: String) -> void:
 	if FileAccess.file_exists(PATH):
 		old = FileAccess.get_file_as_string(PATH)
 		if old.length() > MAX_BYTES:
-			old = old.substr(old.length() / 2)
+			old = old.substr(old.length() >> 1)
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f == null:
 		return
