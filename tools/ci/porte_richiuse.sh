@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Porte richiuse (scheda 24): sulla scena vera, tre ore di sera, ogni porta aperta da un abitante
-# si richiude quando nessuno ci passa più (chi sta fermo lì vicino non la tiene aperta)
+# Porte richiuse (scheda 24): sulla scena vera, tre ore di sera; ogni porta aperta da un abitante
+# si richiude quando nessuno ci passa più, e alle 20 chi è in casa si è chiuso dentro a chiave
 # Uso: tools/ci/porte_richiuse.sh [percorso/di/godot]
 set -u
 GODOT="${1:-godot}"

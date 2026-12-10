@@ -1,5 +1,6 @@
 extends SceneTree
-## Prova: le porte aperte da un abitante si richiudono quando nessuno passa più.
+## Prova: le porte aperte da un abitante si richiudono quando nessuno passa più, e la
+## sera chi è in casa si è chiuso dentro a chiave.
 ## Fallisce se una porta aperta da un abitante resta aperta più di MAX_OPEN_SECONDS
 ## secondi reali senza che nessuno ci passi in mezzo.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/porte_richiuse.gd -- ore=3 ora=17
@@ -52,6 +53,7 @@ func _physics_process(delta: float) -> bool:
 			_problems.append("%s aperta da %.0f s, vicino: %s" % [door.name, _seconds - since, _near(door)])
 	if _now() - _start_hours < hours:
 		return false
+	_check_locked()
 	for p in _problems:
 		print("  NO  " + p)
 	print("=== %s ===" % ("tutto a posto" if _problems.is_empty() else "%d porte rimaste aperte" % _problems.size()))
@@ -64,7 +66,9 @@ func _near(door: Node) -> String:
 	for npc: Variant in door.get(&"_npcs_near"):
 		if is_instance_valid(npc):
 			var body := npc as CharacterBody3D
-			names.append("%s (seduto=%s, v=%.2f, spinta=%s)" % [body.get(&"character_id"), body.get(&"seated"), body.velocity.length(), body.get(&"move_input")])
+			var mind: NpcMind = body.get(&"mind")
+			var doing: String = String(mind.current.id) if mind.current != null else "niente"
+			names.append("%s (%s, seduto=%s, v=%.2f, spinta=%s, a %.1f m dal vano, %s)" % [body.get(&"character_id"), doing, body.get(&"seated"), body.velocity.length(), body.get(&"move_input"), door.call(&"distance_to_doorway", body), body.global_position])
 	return ", ".join(names) if not names.is_empty() else "nessuno"
 
 
@@ -79,3 +83,21 @@ func _someone_passing(door: Node) -> bool:
 		if Vector2(body.velocity.x, body.velocity.z).length() > 0.3 or Vector2(wish.x, wish.z).length() > 0.1:
 			return true
 	return false
+
+
+## Alla fine (sera, dopo Household.LOCK_IN_FROM): ogni casa con dentro qualcuno dei suoi
+## è chiusa a chiave (richiesta dell'utente: la sera si chiudono dentro).
+func _check_locked() -> void:
+	var ws := root.get_node(^"WorldState")
+	var checked := 0
+	for house_id: StringName in ws.households:
+		var house: Household = ws.households[house_id]
+		var anyone_home := false
+		for member: StringName in house.members:
+			anyone_home = anyone_home or ws.is_at_home(member)
+		if not anyone_home or not ws.locks.has_lock(house_id):
+			continue
+		checked += 1
+		if not ws.locks.is_locked(house_id):
+			_problems.append("%s: qualcuno è in casa alle %.1f ma la porta non è chiusa a chiave" % [house_id, fposmod(_now(), 24.0)])
+	print("  case con qualcuno dentro controllate: %d" % checked)

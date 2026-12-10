@@ -331,6 +331,9 @@ const FORGOTTEN_DISTANCE := 6.0
 var _forgotten := 0.0
 ## Sopra questa velocità (m/s) chi sta vicino alla porta la sta attraversando.
 const PASSING_SPEED := 0.3
+## Chi sta più vicino di così al centro del vano è nella porta: la tiene aperta anche fermo,
+## e se la trova chiusa e spinge la apre da qualunque parte spinga.
+const IN_DOORWAY := 0.9
 
 
 func _close_forgotten(delta: float) -> void:
@@ -363,6 +366,8 @@ func _anyone_moving() -> bool:
 func _is_passing(npc: Node3D) -> bool:
 	if npc.get(&"seated") == true:
 		return false
+	if _flat_to_center(npc) < IN_DOORWAY:
+		return true  # in mezzo al vano: la porta non gli si chiude addosso
 	var body := npc as CharacterBody3D
 	if body != null and Vector2(body.velocity.x, body.velocity.z).length() > PASSING_SPEED:
 		return true
@@ -395,7 +400,8 @@ func _update_npcs(delta: float) -> void:
 		if vel.length() < 0.3 and wish is Vector3:
 			vel = (wish as Vector3) * 1.0  # schiacciato contro l'anta chiusa: conta dove vuole andare
 			vel.y = 0.0
-		if vel.length() < 0.3 or vel.normalized().dot(to_door.normalized()) < 0.5:
+		var in_doorway := _flat_to_center(npc) < IN_DOORWAY and vel.length() >= 0.1
+		if not in_doorway and (vel.length() < 0.3 or vel.normalized().dot(to_door.normalized()) < 0.5):
 			continue
 		if try_open(npc):
 			_opened_by_npc = true
