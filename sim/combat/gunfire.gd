@@ -8,6 +8,11 @@ extends RefCounted
 
 const VERB_SHOTS := &"shots_fired"
 const VERB_BLAST := &"blew_up"
+## Sparare in paese visto con i propri occhi (scheda 24, gioco punitivo): un fatto grave
+## (Offense.GRADES), che toglie la parola e fa tornare il terrore quando ti rivedono.
+## Nel bosco (caccia, zombie) resta VERB_SHOTS, che non giudica nessuno.
+const VERB_VILLAGE := &"shot_in_village"
+const WEIGHT_VILLAGE := -70.0
 const WEIGHT_SHOTS := -20.0
 const WEIGHT_BLAST := -35.0
 ## Ore di gioco tra due fatti dello stesso tiratore (6 minuti reali circa = 0,04 h).

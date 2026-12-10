@@ -17,6 +17,7 @@ const LINES := {
 	&"tira_dritto_morti": "C'è un morto... no, no, <<mi lasci|lasciami>> stare, vado a casa!",
 	&"tira_dritto_zombie": "Via, via! Ce n'è uno in paese, <<scappi|scappa>>!",
 	&"tira_dritto_terrore": "Non ora... non ora!",
+	&"tira_dritto_rivede": "Stammi lontano! Aiuto!",
 	&"tira_dritto_fretta": "Non posso fermarmi, {motivo}!",
 	&"porta_terrore": "Non apro a nessuno! <<Se ne vada|Vattene>>!",
 	&"scappa_dal_dialogo": "Basta, basta... devo andare!",
@@ -27,6 +28,7 @@ const TERROR_SITUATIONS := {
 	&"spari": &"tira_dritto_spari",
 	&"morti": &"tira_dritto_morti",
 	&"zombie": &"tira_dritto_zombie",
+	&"rivede": &"tira_dritto_rivede",
 }
 
 

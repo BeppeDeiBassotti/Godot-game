@@ -42,6 +42,7 @@ const GRADES := {
 	# le leve sui segreti (SecretTalk): ricattare, e non tenere la bocca chiusa dopo averlo promesso
 	&"blackmailed": Grade.VIOLENCE, &"betrayed_secret": Grade.NUISANCE,
 	&"hurt_animal": Grade.VIOLENCE, &"blew_up": Grade.VIOLENCE,
+	&"shot_in_village": Grade.GRAVE,  # scheda 24: sparare in paese, visto
 	&"nearly_killed": Grade.GRAVE, &"killed": Grade.GRAVE, &"killed_animal": Grade.GRAVE,
 	# le famiglie di verbi dei segreti (scheda 18, sezione 2): il grado sta qui, non nel segreto
 	&"odd_habit": Grade.ODD, &"lied_about_self": Grade.ODD, &"served_time": Grade.ODD,
@@ -57,7 +58,7 @@ const LABELS := {
 	Grade.VIOLENCE: "un violento", Grade.GRAVE: "un assassino",
 }
 ## Etichette che dipendono dal fatto più che dal grado.
-const VERB_LABELS := {&"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
+const VERB_LABELS := {&"shot_in_village": "quello che ha sparato in piazza", &"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
 	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino",
 	&"odd_habit": "un tipo strambo", &"lied_about_self": "un contaballe", &"served_time": "uno che è stato dentro",
 	&"cheats_on": "uno che ha l'amante", &"fathered": "uno con un figlio nascosto", &"hides_kin": "uno che rinnega i suoi",
@@ -225,9 +226,12 @@ static func stance(mind: NpcMind, other: StringName) -> Stance:
 	if Childhood.is_child(mind):
 		return Stance.FLEES
 	var p := mind.personality if mind.personality != null else Personality.new()
-	var c := Assault.courage(p, mind.regard_for(other), mind.agent.condition.health, false, Assault.is_armed(mind))
-	# gli ha toccato i suoi: la rabbia vince sulla paura
 	var m := worst(mind, other)
+	# chi ha sparato in paese ha una pistola: fa paura come chi ti punta un'arma (scheda 24:
+	# tutti a casa terrorizzati, lo affronta solo chi ha fegato e magari un'arma sua)
+	var gun := m != null and m.verb == &"shot_in_village"
+	var c := Assault.courage(p, mind.regard_for(other), mind.agent.condition.health, gun, Assault.is_armed(mind))
+	# gli ha toccato i suoi: la rabbia vince sulla paura
 	if m != null and is_personal(mind, m):
 		c += 12.0
 	if c >= Assault.FIGHT_AT:
