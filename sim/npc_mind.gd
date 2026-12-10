@@ -88,6 +88,9 @@ var memory := MemoryStore.new()
 ## Conti di MindMemory già fatti per questa versione dei ricordi (id -> giudizio fresco).
 var fresh_cache: Dictionary = {}
 var fresh_cache_version := -1
+## La paura dei luoghi (MindMemory.place_fear), rifatta in un giro solo quando i ricordi cambiano.
+var place_fear_cache: Dictionary = {}
+var place_fear_cache_version := -1
 var relationships: Dictionary = {}   # StringName -> Relationship
 var actions: Array[NpcAction] = []
 ## I segreti in cui è dentro, da padrone o da complice: modelli del catalogo, condivisi
