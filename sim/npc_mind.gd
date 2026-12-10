@@ -361,7 +361,7 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 	ReactionRules.watch(self, _now)
 	var decay_hours := delta_hours * (SLEEP_DECAY if is_asleep() else 1.0)
 	agent.decay_needs(decay_hours, personality)
-	MindMemory.fade(self, delta_hours)
+	MindMemory.fade(self, delta_hours, _now)
 	for r: Relationship in relationships.values():
 		r.drift_to_baseline(delta_hours)
 		Hostility.tick(r, delta_hours)
@@ -524,8 +524,9 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	var top_committed := 0.0
 	last_scores.clear()
 	for a in actions:
-		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a)
-		var pull := agenda.pull(a.id, now)
+		var mood := MoodRules.action_factor(self, a, ctx, now)
+		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood
+		var pull := agenda.pull(a.id, now) * mood
 		if CovertRules.is_covert_action(self, a.id):
 			s = 0.0  # una cosa nascosta si fa solo quando l'impegno la chiama
 		var forced := agenda.place_for(a.id, now)

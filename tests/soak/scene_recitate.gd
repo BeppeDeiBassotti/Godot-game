@@ -11,6 +11,7 @@ extends SceneTree
 ##  6. Gioco punitivo: Rosa e Gigi hanno visto il giocatore sparare in paese. Ore dopo, il
 ##     terrore è passato; Rosa lo rivede: torna terrorizzata, lo grida, e anche Gigi lì
 ##     vicino si rinchiude. Non gli parla.
+##  8. Pina parla con il giocatore e vede qualcuno a terra: taglia, "c'è qualcuno a terra!".
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/scene_recitate.gd
 
 var _f := 0
@@ -158,6 +159,26 @@ func _run_step() -> bool:
 			_check(Terror.is_terrified(gigi, _now()), "Gigi lì vicino la sente e si rinchiude anche lui")
 			_rosa.call(&"interact", _player)
 			_check(not _open(), "con chi ha sparato in paese non si parla")
+		8:
+			var pina_body: CharacterBody3D = null
+			for n in get_nodes_in_group(&"npc"):
+				if n.get(&"character_id") == &"pina":
+					pina_body = n
+			var pina: NpcMind = _ws.minds[&"pina"]
+			pina.agenda.entries.clear()
+			pina.reaction_watch.erase("status")
+			pina_body.velocity = Vector3.ZERO
+			_player.global_position = pina_body.global_position + Vector3(1.5, 0.0, 0.0)
+			pina_body.call(&"interact", _player)
+			_check(_open(), "Pina calma: si parla")
+			pina.rescuing = &"ottavio"  # la mente ha deciso di correre da un moribondo
+			(pina_body.get(&"label") as Label3D).text = ""
+			_rosa = pina_body  # _said() legge lei
+			_wait = 30
+		9:
+			_check(not _open(), "qualcuno a terra: Pina taglia e il dialogo si chiude")
+			_check(_said().contains("a terra"), "e dice perché (\"%s\")" % _said())
+			(_ws.minds[&"pina"] as NpcMind).rescuing = &""
 		_:
 			print("=== %s ===" % ("tutto a posto" if _problems.is_empty() else "%d problemi" % _problems.size()))
 			quit(0 if _problems.is_empty() else 1)

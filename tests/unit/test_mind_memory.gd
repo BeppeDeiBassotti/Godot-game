@@ -292,3 +292,52 @@ func test_a_witness_defends_a_friend_by_regard() -> void:
 	witness.relationship_with(&"ernesto").affection = HomeTheft.FRIEND_AFFECTION + 5.0
 	witness.memory.add(_fact(&"ernesto", &"insulted", &"giulia", -60.0))
 	assert_eq(HomeTheft.seen_by_bystander(witness, AgentState.PLAYER_ID, &"ernesto"), Hostility.Level.SUSPICIOUS, "ce l'ha con Ernesto: non lo difende")
+
+
+## Scheda 24, A5: memoria lunga. Sbiadito non vuol dire dimenticato.
+func _days_at(n: float, start: float) -> float:
+	var now := start
+	for i in int(n * 24.0):
+		now += 1.0
+		MindMemory.fade(mind, 1.0, now)
+	return now
+
+
+func test_faded_memories_are_still_known_for_weeks() -> void:
+	var small := _fact(&"giulia", &"asked_about", &"miniera", -5.0)
+	var insult := _fact(&"rosa", &"insulted", &"ernesto", -40.0)
+	mind.memory.add(small)
+	mind.memory.add(insult)
+	var now := _days_at(5.0, 0.0)
+	assert_true(mind.memory.memories.has(small), "dopo cinque giorni sa ancora della domanda")
+	now = _days_at(10.0, now)
+	assert_false(mind.memory.memories.has(small), "una curiosità se ne va dopo una settimana o poco più")
+	assert_true(mind.memory.memories.has(insult), "un insulto si sa ancora dopo due settimane")
+	assert_eq(MindMemory.fresh(mind, &"rosa"), 0.0, "ma non brucia più")
+	_days_at(30.0, now)
+	assert_false(mind.memory.memories.has(insult), "dopo un mese e mezzo se ne va anche l'insulto")
+
+
+func test_marks_are_never_forgotten() -> void:
+	var murder := _fact(&"player", &"killed", &"ottavio", -100.0)
+	var rescue := _fact(&"giulia", &"saved", &"ernesto", 60.0)
+	mind.memory.add(murder)
+	mind.memory.add(rescue)
+	_days_at(200.0, 0.0)
+	assert_true(mind.memory.memories.has(murder), "un morto ammazzato non si dimentica mai")
+	assert_almost(murder.salience, MemoryStore.MARK_FLOOR, 0.001, "il dolore cala fino al segno e lì resta")
+	assert_true(Offense.shuns(mind, &"player"), "e con l'assassino non si parla, nemmeno dopo mesi")
+	assert_false(mind.memory.memories.has(rescue), "una vita salvata (peso 60) è forte ma non è un segno")
+
+
+func test_too_many_memories_drop_the_least_interesting() -> void:
+	for i in MemoryStore.MAX_MEMORIES + 20:
+		var m := _fact(StringName("p%d" % i), &"asked_about", StringName("x%d" % i), -1.0)
+		m.salience = 0.5
+		mind.memory.add(m)
+	var mark := _fact(&"player", &"killed", &"ottavio", -100.0)
+	mark.salience = 0.21
+	mind.memory.add(mark)
+	MindMemory.fade(mind, 0.01, 1.0)
+	assert_eq(mind.memory.memories.size(), MemoryStore.MAX_MEMORIES)
+	assert_true(mind.memory.memories.has(mark), "un segno non si butta mai")

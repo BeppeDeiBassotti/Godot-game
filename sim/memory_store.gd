@@ -7,6 +7,22 @@ const SALIENCE_DECAY_PER_HOUR := 0.02
 ## Sotto questa salienza un ricordo viene dimenticato.
 const FORGET_THRESHOLD := 0.05
 
+## Memoria lunga (scheda 24, A5; l'utente: "tanta memoria"). La salienza resta quanto è
+## vivo un ricordo, e quindi quanto pesa sulla stima e sull'umore: cala come prima. Ma
+## sbiadito non vuol dire dimenticato: un ricordo resta saputo (si racconta, si chiede,
+## si riconosce) per RETAIN_HOURS ore di gioco, di più se pesa (RETAIN_HOURS_PER_WEIGHT
+## ore per ogni punto di peso). Solo dopo, e sotto FORGET_THRESHOLD, se ne va.
+const RETAIN_HOURS := 168.0           # un fatto qualunque: una settimana
+const RETAIN_HOURS_PER_WEIGHT := 7.2  # un fatto da peso 100: un mese in più
+## I segni: i fatti fortissimi (un morto, uno sparo in paese, un pestaggio, una vita
+## salvata) non si dimenticano mai. La salienza scende fino a MARK_FLOOR e lì resta:
+## il dolore cala, il segno no. MARK_FLOOR sta sopra Offense.MIN_SALIENCE, quindi un fatto
+## grave non si perdona da solo (gioco punitivo, regola dell'utente del 10/12/2026).
+const MARK_WEIGHT := 65.0
+const MARK_FLOOR := 0.2
+## Ricordi tenuti al massimo da ognuno: oltre, se ne va il meno interessante (mai un segno).
+const MAX_MEMORIES := 600
+
 var memories: Array[Memory] = []
 ## Cambia a ogni modifica dei ricordi: chi tiene conti derivati (MindMemory) sa quando rifarli.
 var version := 0
@@ -55,20 +71,48 @@ func about(subject: StringName) -> Array[Memory]:
 
 
 ## I ricordi forti emotivamente decadono più lentamente. `forgive` moltiplica lo
-## sbiadire dei ricordi brutti (carattere: vedi MindMemory.forgiveness). Restituisce
-## quelli appena dimenticati, per chi vuole tenerne il segno.
-func decay(delta_hours: float, forgive: float = 1.0) -> Array[Memory]:
+## sbiadire dei ricordi brutti (carattere: vedi MindMemory.forgiveness). `now` = ore di
+## gioco adesso (negativo: senza memoria lunga, come una volta). Restituisce quelli
+## appena dimenticati, per chi vuole tenerne il segno.
+func decay(delta_hours: float, forgive: float = 1.0, now: float = -1.0) -> Array[Memory]:
 	var forgotten: Array[Memory] = []
 	version += 1
 	for m in memories:
 		var resistance := 1.0 + absf(m.emotional_weight) / 25.0
 		var speed := forgive if m.emotional_weight < 0.0 else 1.0
 		m.salience -= SALIENCE_DECAY_PER_HOUR * delta_hours * speed / resistance
-		if m.salience < FORGET_THRESHOLD:
-			forgotten.append(m)
+		if is_mark(m):
+			m.salience = maxf(m.salience, MARK_FLOOR)
+		elif m.salience < FORGET_THRESHOLD:
+			if now >= 0.0 and now - m.game_time < retain_hours(m):
+				m.salience = FORGET_THRESHOLD  # sbiadito ma ancora saputo
+			else:
+				forgotten.append(m)
+	if memories.size() - forgotten.size() > MAX_MEMORIES:
+		forgotten.append_array(_overflow(forgotten))
 	if not forgotten.is_empty():
-		memories = memories.filter(func(m: Memory) -> bool: return m.salience >= FORGET_THRESHOLD)
+		memories = memories.filter(func(m: Memory) -> bool: return not forgotten.has(m))
 	return forgotten
+
+
+## Un segno: un fatto così forte che non si dimentica mai.
+static func is_mark(m: Memory) -> bool:
+	return absf(m.emotional_weight) >= MARK_WEIGHT
+
+
+## Per quante ore di gioco un ricordo resta saputo anche quando è sbiadito.
+static func retain_hours(m: Memory) -> float:
+	return RETAIN_HOURS + absf(m.emotional_weight) * RETAIN_HOURS_PER_WEIGHT
+
+
+## I meno interessanti oltre MAX_MEMORIES (mai un segno), da lasciar andare.
+func _overflow(already: Array[Memory]) -> Array[Memory]:
+	var pool: Array[Memory] = []
+	for m in memories:
+		if not is_mark(m) and not already.has(m):
+			pool.append(m)
+	pool.sort_custom(func(a: Memory, b: Memory) -> bool: return interest(a) < interest(b))
+	return pool.slice(0, memories.size() - already.size() - MAX_MEMORIES)
 
 
 ## Quanto è "interessante da raccontare" un ricordo (0..~2).
