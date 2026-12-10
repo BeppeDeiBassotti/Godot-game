@@ -352,11 +352,6 @@ func dying_hours_left() -> float:
 	return agent.condition.dying_hours_left(_now)
 
 
-## Le ore di gioco dell'ultimo tick (per chi lavora sulla mente senza un contesto).
-func now() -> float:
-	return _now
-
-
 ## Un "tick cognitivo": percepire/ricordare/valutare/scegliere/agire.
 func tick(delta_hours: float, ctx: WorldContext) -> void:
 	_now = ctx.total_hours()
@@ -529,8 +524,9 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	var top_committed := 0.0
 	last_scores.clear()
 	for a in actions:
-		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a)
-		var pull := agenda.pull(a.id, now)
+		var mood := MoodRules.action_factor(self, a, ctx, now)
+		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood
+		var pull := agenda.pull(a.id, now) * mood
 		if CovertRules.is_covert_action(self, a.id):
 			s = 0.0  # una cosa nascosta si fa solo quando l'impegno la chiama
 		var forced := agenda.place_for(a.id, now)

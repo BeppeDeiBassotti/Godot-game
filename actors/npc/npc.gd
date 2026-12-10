@@ -37,6 +37,9 @@ const WARN_DISTANCE := 6.0
 const FACE_LOOK_DISTANCE := 8.0
 ## Sopra questa velocità (m/s) sta camminando: chi ha fretta non si ferma a parlare (TalkGate).
 const WALKING_SPEED := 0.6
+const LATE_CHECK_SECONDS := 1.0
+var _late := false
+var _late_check := 0.0
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -192,6 +195,7 @@ func _think(delta: float) -> void:
 		WorldState.set_npc_place(mind.npc_id, mind.current_target)
 	elif mind.current_target != &"" and here != mind.current_target and not _is_fetching():
 		move_input = steer_to(_target_position())
+		wants_sprint = _is_late(delta)  # in ritardo per un impegno importante: corre (scheda 24, A3)
 		return
 	if _fetch_item(delta):
 		return
@@ -366,6 +370,18 @@ func breaks_off() -> bool:
 		return false
 	say_line(line_for(&"scappa_dal_dialogo", TalkGate.LINES[&"scappa_dal_dialogo"]))
 	return true
+
+
+## In ritardo per un impegno importante già cominciato (TalkEnd.pressing): ci va di corsa.
+## Riletto ogni LATE_CHECK_SECONDS (l'agenda non cambia a ogni passo).
+func _is_late(delta: float) -> bool:
+	_late_check -= delta
+	if _late_check <= 0.0:
+		_late_check = LATE_CHECK_SECONDS
+		var now: float = GameClock.time.total_hours
+		var due := mind.agenda.due(now)
+		_late = not due.is_empty() and float(due["importance"]) >= TalkEnd.IMPORTANT and now > float(due["start"])
+	return _late
 
 
 ## Sta camminando (va da qualche parte), non fermo al suo posto.

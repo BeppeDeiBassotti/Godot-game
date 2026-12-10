@@ -54,6 +54,21 @@ static func cause_of(mind: NpcMind, status: StringName) -> StringName:
 	return StringName(str(row.get("cause", "")))
 
 
+## Quanto lo stato del momento pesa su un'azione (scheda 24, A3: è la mente che sceglie,
+## non il corpo che la scavalca). Terrorizzato: fuori casa non ci vuole andare (quasi
+## zero, anche se l'agenda lo chiama: la messa la salta); a casa sua tutto come al solito.
+const TERRIFIED_AWAY := 0.02
+
+
+static func action_factor(mind: NpcMind, action: NpcAction, ctx: WorldContext, now: float) -> float:
+	if not has(mind, TERRIFIED, now) or action.target_place == &"":
+		return 1.0
+	var place: PlaceInfo = ctx.places.get(action.target_place)
+	if place != null and Household.same_home(place.owner_id, mind.npc_id, ctx.households):
+		return 1.0
+	return TERRIFIED_AWAY
+
+
 ## Gli umori forti attivi, per F3 ("" se nessuno). `causes`: causa -> parole.
 static func describe(mind: NpcMind, now: float, causes: Dictionary = {}) -> String:
 	var parts: PackedStringArray = []
