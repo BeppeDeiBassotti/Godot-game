@@ -105,3 +105,52 @@ func test_path_blocked_makes_the_mind_choose_elsewhere() -> void:
 	assert_eq(mind.blocked_paths, 1)
 	assert_true(mind.is_shut_out_of(&"bosco", ctx.total_hours() + 0.5), "per un po' non ci riprova")
 	assert_false(mind.is_shut_out_of(&"bosco", ctx.total_hours() + NpcMind.BLOCKED_PATH_HOURS + 0.1), "poi sì")
+
+
+## Scheda 24, A2: avanti e indietro di due metri senza avvicinarsi alla meta.
+func _wander(t: StuckTracker, seconds: float, remaining: float) -> Array[StuckTracker.Step]:
+	var steps: Array[StuckTracker.Step] = []
+	var x := 0.0
+	var dir := 1.0
+	var elapsed := 0.0
+	while elapsed < seconds:
+		x += dir * 0.05  # 1,5 m/s a 30 fotogrammi
+		if absf(x) > 1.0:
+			dir = -dir
+		var s := t.update(1.0 / 30.0, true, Vector3(x * 1.5, 0, 0), remaining + absf(x))
+		if s != StuckTracker.Step.NONE:
+			steps.append(s)
+		elapsed += 1.0 / 30.0
+	return steps
+
+
+func test_oscillating_without_getting_closer_is_stuck() -> void:
+	var t := StuckTracker.new()
+	var steps := _wander(t, 9.0, 20.0)
+	assert_true(steps.has(StuckTracker.Step.REPATH), "chi oscilla senza avvicinarsi ricalcola")
+	assert_true(steps.has(StuckTracker.Step.BACK_OFF), "e poi prova altro")
+	assert_true(t.no_progress >= StuckTracker.NO_PROGRESS_GRACE)
+
+
+func test_oscillating_without_a_path_is_not_judged() -> void:
+	var t := StuckTracker.new()
+	var steps: Array[StuckTracker.Step] = _wander(t, 9.0, -100.0)
+	assert_true(steps.is_empty(), "senza percorso conta solo il fermo, come prima")
+
+
+func test_walking_closer_is_never_stuck() -> void:
+	var t := StuckTracker.new()
+	for i in 600:  # 20 secondi verso la meta
+		var pos := Vector3(float(i) * 0.05, 0, 0)
+		assert_eq(t.update(1.0 / 30.0, true, pos, 40.0 - float(i) * 0.05), StuckTracker.Step.NONE)
+
+
+func test_longer_replanned_route_starts_over() -> void:
+	var t := StuckTracker.new()
+	t.update(0.1, true, Vector3.ZERO, 10.0)
+	t.replanned(30.0)  # porta chiusa: giro lungo
+	for i in 150:  # 5 secondi sul giro nuovo, che scende piano
+		var pos := Vector3(float(i) * 0.05, 0, 0)
+		assert_eq(t.update(1.0 / 30.0, true, pos, 30.0 - float(i) * 0.05), StuckTracker.Step.NONE, "il giro lungo non è un blocco")
+	t.replanned(31.0)
+	assert_true(t.no_progress < StuckTracker.NO_PROGRESS_GRACE)

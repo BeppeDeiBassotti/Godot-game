@@ -9,6 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- **Il paese si ricorda chi ha sparato** (PR #245): sparare in paese davanti a qualcuno è un fatto grave. Chi ti ha visto non ti parla più, l'appuntato ti arresta (24 ore, senza cauzione) e davanti a te quasi tutti scappano o tremano: ti affronta solo chi ha fegato. Passate le ore di paura la gente esce di nuovo, ma chi ti rivede torna terrorizzato e grida "È lui! È tornato!", e chi è lì intorno e sa chi sei si rinchiude anche lui.
+- **Uno alla volta sulle porte** (PR #245): due abitanti che arrivano alla stessa porta da parti opposte non si piantano più faccia a faccia nel vano: passa chi arriva per primo, l'altro si fa da parte e aspetta.
+- **Niente seduti sul nulla** (PR #245): chi voleva sedersi e non trova una sedia libera resta in piedi (mangia e beve in piedi), invece di sedersi per terra in mezzo alla stanza.
+- **Chi gira in tondo è bloccato** (PR #245): un abitante che fa avanti e indietro o gira attorno a un mobile senza avvicinarsi alla meta adesso conta come bloccato e prova i rimedi. Ogni blocco vero finisce nel file `blocchi.txt` e nella scheda F3, per trovarli giocando.
 - **Chi è terrorizzato non si ferma a parlare** (PR #243): un abitante terrorizzato (spari, morti, zombie) non apre più la finestra del dialogo: tira dritto e ti dice una battuta sopra la testa, diversa per la causa; alla porta non viene ad aprire e grida da dentro; se il terrore arriva mentre parlate, taglia e se ne va. Anche chi cammina di fretta verso un impegno importante (la scuola, la messa) o un bisogno che non aspetta non si ferma: "Non posso fermarmi, ho un impegno, la scuola!". Prima scheda di un piano per rendere gli abitanti più credibili (scheda 24: stato del momento, priorità, movimento, memoria lunga, scene recitate).
 
 ### Strumenti
@@ -21,7 +25,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Sparare a qualcuno è tentato omicidio** (PR #239): il fatto è «ha tentato di uccidere X» invece di «ha messo le mani addosso», e diventa «ha ammazzato X» se muore (l'avviso nuovo sostituisce quello di prima). Gli avvisi in basso e le battute sopra le teste restano 6 secondi invece di 3–4.
 
 ### Interazione
-- **Scritte sopra le teste tutte uguali** (PR #NN): la scritta sopra abitanti, animali, porte, stufe e contenitori ha la stessa grandezza per tutti, un po' più piccola da vicino e uguale a prima da lontano. Sopra gli abitanti sta alla giusta distanza dalla testa anche per i più alti e con il cappello. Quelle degli abitanti si leggono da lontano, le altre solo da vicino.
+- **Scritte sopra le teste tutte uguali** (PR #245): la scritta sopra abitanti, animali, porte, stufe e contenitori ha la stessa grandezza per tutti, un po' più piccola da vicino e uguale a prima da lontano. Sopra gli abitanti sta alla giusta distanza dalla testa anche per i più alti e con il cappello. Quelle degli abitanti si leggono da lontano, le altre solo da vicino.
 
 ### Interazione
 - **Corpi che cadono e cadaveri da trascinare** (PR #241): chi muore (abitanti e zombie) cade come un fantoccio, con le braccia e le gambe molli e la spinta del colpo. Tenendo premuto E su un morto lo trascini per le spalle, piano; E o G lo lascia. Il paese lo trova dove l'hai lasciato, e anche il salvataggio.

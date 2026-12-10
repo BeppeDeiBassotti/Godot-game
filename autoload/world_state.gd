@@ -579,6 +579,7 @@ func _process(delta: float) -> void:
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
 		_check_high(minds[npc_id])
+		_check_culprit(minds[npc_id])
 		_check_act_up(minds[npc_id])
 		_check_stolen_items(minds[npc_id])
 		property.check_denounce(minds[npc_id])
@@ -623,6 +624,23 @@ func _check_armed(mind: NpcMind) -> void:
 		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, ArmedRules.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 	armed_seen.emit(mind.npc_id, seen["situation"], {"arma": MemoryText.that(seen["item"].display_name)})
+
+
+## Scheda 24, gioco punitivo: un abitante che vede il giocatore dopo una cosa grave (ha
+## sparato in paese, ha ammazzato) torna terrorizzato (Terror.on_culprit_seen) e lo
+## grida: chi è lì intorno e sa chi è si rinchiude anche lui. Chi ha fegato lo affronta.
+func _check_culprit(mind: NpcMind) -> void:
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected:
+		return
+	var now := GameClock.time.total_hours
+	if not Terror.on_culprit_seen(mind, AgentState.PLAYER_ID, now):
+		return
+	armed_seen.emit(mind.npc_id, &"rivede_colpevole", {})
+	var here: Vector3 = npc_positions.get(mind.npc_id, Vector3.INF)
+	for other: NpcMind in minds.values():
+		if other != mind and here.distance_to(npc_positions.get(other.npc_id, Vector3.INF)) <= Terror.SHOUT_RADIUS:
+			Terror.on_culprit_shouted(other, AgentState.PLAYER_ID, now)
 
 
 ## Un abitante che vede il giocatore ubriaco o fatto (SubstanceSight.notice): la prima
