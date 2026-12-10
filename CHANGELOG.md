@@ -9,6 +9,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- **Chi è terrorizzato non si ferma a parlare** (PR #243): un abitante terrorizzato (spari, morti, zombie) non apre più la finestra del dialogo: tira dritto e ti dice una battuta sopra la testa, diversa per la causa; alla porta non viene ad aprire e grida da dentro; se il terrore arriva mentre parlate, taglia e se ne va. Anche chi cammina di fretta verso un impegno importante (la scuola, la messa) o un bisogno che non aspetta non si ferma: "Non posso fermarmi, ho un impegno, la scuola!". Prima scheda di un piano per rendere gli abitanti più credibili (scheda 24: stato del momento, priorità, movimento, memoria lunga, scene recitate).
+
+### Strumenti
+- **Scene recitate** (PR #243): una prova nuova in CI rifà sulla scena vera le scene in cui un abitante si comportava in modo poco credibile (oggi: Rosa terrorizzata che non deve fermarsi a parlare) e pretende la reazione giusta. Sistemato anche l'errore che dall'8/12 faceva fallire i test di `main` (la scheda dell'abitante in F3).
+
+### IA NPC
 - **Paese terrorizzato** (PR #239): dal secondo sparo sentito, o trovando un morto (più morti, più paura), un abitante diventa **terrorizzato**: un umore nuovo, suo, che scavalca contento/scontento e si vede in F3 con la causa. Chiude la porta a chiave, corre a casa e lì trema; se ha trovato un morto prima va ad avvertire l'appuntato, se non lo sa già. La paura degli zombie è diventata una delle cause dello stesso umore.
 
 ### Interazione

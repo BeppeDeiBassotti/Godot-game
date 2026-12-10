@@ -35,6 +35,8 @@ const CHASE_STOP := 1.8
 const WARN_DISTANCE := 6.0
 ## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
 const FACE_LOOK_DISTANCE := 8.0
+## Sopra questa velocità (m/s) sta camminando: chi ha fretta non si ferma a parlare (TalkGate).
+const WALKING_SPEED := 0.6
 
 @onready var label: Label3D = $Label3D
 @onready var perception: Node3D = $Perception
@@ -345,6 +347,32 @@ func interact(player: Node) -> void:
 	DialogueBox.open_for(self, player)
 
 
+## Lo stato del momento prima di aprire il dialogo (TalkGate): chi è terrorizzato o
+## cammina di fretta non si ferma, dice la sua battuta sopra la testa e tira dritto.
+## True se ha tirato dritto (il dialogo non si apre). Lo chiama DialogueBox.start().
+func brushes_off() -> bool:
+	var gate := TalkGate.check(mind, GameClock.time.total_hours, is_walking())
+	if gate.is_empty():
+		return false
+	var situation: StringName = gate["situation"]
+	var values: Dictionary = gate["values"]
+	say_line(LineGrammar.finish(line_for(situation, TalkGate.LINES[situation]), values))
+	return true
+
+
+## Il terrore è arrivato mentre parlava: taglia e se ne va (DialogueBox lo chiede).
+func breaks_off() -> bool:
+	if not TalkGate.breaks_off(mind, GameClock.time.total_hours):
+		return false
+	say_line(line_for(&"scappa_dal_dialogo", TalkGate.LINES[&"scappa_dal_dialogo"]))
+	return true
+
+
+## Sta camminando (va da qualche parte), non fermo al suo posto.
+func is_walking() -> bool:
+	return Vector2(velocity.x, velocity.z).length() > WALKING_SPEED
+
+
 ## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
 func interaction_hint() -> String:
 	if mind.is_dead():
@@ -394,6 +422,10 @@ func _on_door_knocked(owner_id: StringName, visitor_id: StringName, door: Door, 
 	if owner_id != mind.npc_id or door_visit.is_active():
 		return
 	var at_home: bool = WorldState.is_at_home(mind.npc_id)
+	var shout := TalkGate.door(mind, GameClock.time.total_hours) if at_home else &""
+	if shout != &"":
+		say_line(line_for(shout, TalkGate.LINES[shout]))  # grida da dentro, non viene ad aprire
+		return
 	if VisitRules.comes_to_door(mind, visitor_id, at_home):
 		say_line(line_for(&"porta_chiede", VisitRules.LINES[&"porta_chiede"]))
 		door_visit.start(door, visitor)

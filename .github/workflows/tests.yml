@@ -37,6 +37,8 @@ jobs:
         run: tools/ci/case_dalla_posizione.sh ./godot
       - name: Reazioni umane (orto, sedia d'altri, chi avvisa chi)
         run: tools/ci/reazioni_umane.sh ./godot
+      - name: Scene recitate (terrorizzato che non si ferma a parlare)
+        run: tools/ci/scene_recitate.sh ./godot
       - name: Soglia privata (fermato sulle scale di casa d'altri)
         run: tools/ci/soglia_privata.sh ./godot
       - name: Segreti scopribili (attività nascoste viste e rinunce)

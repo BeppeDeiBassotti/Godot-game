@@ -21,6 +21,9 @@ var _rng := RandomNumberGenerator.new()
 var type_speed: float = 90.0
 ## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
 const MAX_DISTANCE := 4.0
+## Ogni quanti secondi guarda se l'abitante deve tagliare e andarsene (Npc.breaks_off).
+const BREAK_CHECK_SECONDS := 0.5
+var _check_left := 0.0
 
 var session: DialogueSession
 ## Una scena scritta (scheda 19, anche in Ink) al posto della conversazione di sempre.
@@ -108,6 +111,11 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	if feel is FeelParams:
 		type_speed = feel.dialogue_type_speed
 	var mind: NpcMind = npc.mind
+	# chi è terrorizzato o cammina di fretta non si ferma: battuta sopra la testa (TalkGate)
+	if not at_door and npc.has_method(&"brushes_off") and npc.call(&"brushes_off"):
+		npc = null
+		player = null
+		return
 	if not at_door and not threshold and _start_scene(mind):
 		return
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)
@@ -219,6 +227,13 @@ func _process(delta: float) -> void:
 			or npc.global_position.distance_to(player.global_position) > MAX_DISTANCE:
 		close()
 		return
+	_check_left -= delta
+	if _check_left <= 0.0:
+		_check_left = BREAK_CHECK_SECONDS
+		# il terrore arriva a dialogo aperto (uno sparo, un morto): taglia e se ne va
+		if npc.has_method(&"breaks_off") and npc.call(&"breaks_off"):
+			close()
+			return
 	if player.has_method("face_point"):
 		player.face_point(npc.head_position())
 	if _typing:
