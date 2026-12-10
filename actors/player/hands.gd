@@ -60,7 +60,7 @@ var poses := {
 const BLADE_ANGLES := {
 	&"arma_bianca": Vector3(12.0, 18.0, 35.0),
 	&"attrezzo": Vector3(12.0, 18.0, 0.0),
-	&"katana": Vector3(14.0, 18.0, 70.0),
+	&"katana": Vector3(14.0, 18.0, 250.0),
 	&"spada": Vector3(12.0, 16.0, 50.0),
 	&"machete": Vector3(12.0, 18.0, 45.0),
 	&"coltello": Vector3(14.0, 25.0, 40.0),
