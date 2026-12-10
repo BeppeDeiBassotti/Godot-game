@@ -140,3 +140,17 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/scene_recitat
 ```
 
 La CI lo lancia con `tools/ci/scene_recitate.sh`.
+
+## Porte richiuse
+
+`porte_richiuse.gd` (scheda 24) fa girare la scena vera per tre ore di sera (dalle 17,
+quando tutti rientrano) e fallisce se una porta aperta da un abitante resta aperta più di
+20 secondi senza che nessuno ci passi (chi cammina o spinge per passare). Nata dal difetto
+visto dall'utente il 10/12/2026: chi si fermava in piedi appena dentro casa teneva la porta
+aperta per sempre.
+
+```
+godot --headless --fixed-fps 30 --path . --script res://tests/soak/porte_richiuse.gd -- ore=3 ora=17
+```
+
+La CI lo lancia con `tools/ci/porte_richiuse.sh`.

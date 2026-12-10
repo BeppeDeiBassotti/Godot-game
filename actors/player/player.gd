@@ -344,6 +344,11 @@ func _npc_in_aim() -> Node:
 		var down: bool = npc.has_method("is_knocked_out") and npc.is_knocked_out()
 		var a := npc.global_position + Vector3.UP * (0.2 if down else 0.4)
 		var b := npc.global_position + Vector3.UP * (0.2 if down else 1.7)
+		var doll: Ragdoll = npc.get(&"ragdoll")
+		if doll != null:  # un morto caduto: il segmento è il corpo disteso, ovunque sia finito
+			var ends := doll.span()
+			a = ends[0]
+			b = ends[1]
 		var seg := Geometry3D.get_closest_points_between_segments(from, from + dir * AIM_REACH, a, b)
 		var off: float = (seg[0] as Vector3).distance_to(seg[1]) - (KNOCKED_OUT_EXTRA if down else 0.0)
 		if off < best_off and (seg[0] as Vector3).distance_to(from) > 0.05:
@@ -354,6 +359,7 @@ func _npc_in_aim() -> Node:
 		return null
 	var query := PhysicsRayQueryParameters3D.create(from, best_point)
 	query.exclude = [get_rid(), (best as CollisionObject3D).get_rid()] if best is CollisionObject3D else [get_rid()]
+	query.collision_mask = 0xFFFFFFFF & ~Ragdoll.LAYER  # i pezzi del fantoccio non coprono il morto stesso
 	return best if get_world_3d().direct_space_state.intersect_ray(query).is_empty() else null
 
 

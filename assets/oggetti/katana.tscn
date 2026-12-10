@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/oggetti/katana.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
-size = Vector3(0.0900, 1.0550, 0.0900)
+size = Vector3(0.0920, 1.0550, 0.0920)
 
 [node name="Katana" type="RigidBody3D"]
 mass = 1.1

@@ -24,3 +24,5 @@ aim_fov = 62.0
 aim_spread_factor = 0.75
 move_spread_deg = 1.0
 scope = false
+iron_sight = Vector3(0.0, 0.042, -0.03)
+sight_relief = 0.2

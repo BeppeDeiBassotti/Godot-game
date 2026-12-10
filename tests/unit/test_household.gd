@@ -156,3 +156,23 @@ func test_blocked_door_makes_npc_give_up_for_a_while() -> void:
 	assert_true(mind.current_target != &"casa_ottavio", "rinuncia e sceglie altro")
 	assert_true(mind.is_shut_out_of(&"casa_ottavio", ctx.total_hours() + 1.0))
 	assert_false(mind.is_shut_out_of(&"casa_ottavio", ctx.total_hours() + NpcMind.SHUT_OUT_HOURS + 0.1), "dopo un po' riprova")
+
+
+func test_in_the_evening_whoever_is_home_locks_in() -> void:
+	var open := Household.create(&"a", &"a", Household.KeyHabit.OPEN_BY_DAY, &"x")
+	open.update(19.5, false, false)
+	assert_false(open.door_locked, "la sera fuori casa: aperta come di giorno")
+	open.update(19.5, true, false)
+	assert_true(open.door_locked, "la sera in casa: si chiude dentro a chiave")
+	var mat := Household.create(&"c", &"c", Household.KeyHabit.KEY_UNDER_MAT, &"sotto_zerbino")
+	mat.update(20.0, true, false)
+	assert_true(mat.door_locked, "anche chi tiene la chiave sotto lo zerbino")
+	mat.update(10.0, true, false)
+	assert_false(mat.door_locked, "di mattina in casa riapre")
+
+
+func test_a_scare_keeps_the_door_locked_by_day() -> void:
+	var open := Household.create(&"a", &"a", Household.KeyHabit.OPEN_BY_DAY, &"x")
+	open.become_cautious(Terror.CAUTIOUS_HOURS)
+	open.update(11.0, true, false)
+	assert_true(open.door_locked, "spaventato: chiuso a chiave anche di giorno")

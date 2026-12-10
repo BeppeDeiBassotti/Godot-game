@@ -13,6 +13,8 @@ enum KeyHabit {
 
 ## Le due copie della chiave: una sempre addosso al padrone, l'altra in un posto della casa.
 const KEY_ON_OWNER := &"addosso"
+## Da quest'ora chi è in casa si chiude dentro a chiave (fino al mattino vale la notte).
+const LOCK_IN_FROM := 19.0
 
 var house_id: StringName       # place_id della casa, es. &"casa_rosa"
 ## Il primo abitante registrato (quello della porta e delle chiavi di partenza).
@@ -126,7 +128,10 @@ func update(hour: float, owner_home: bool, asleep: bool) -> void:
 			door_locked = true
 		KeyHabit.KEY_UNDER_MAT:
 			door_locked = not owner_home or asleep
-	if is_cautious():
+	# La sera chi è in casa si chiude dentro a chiave, qualunque sia l'abitudine di
+	# giorno (richiesta dell'utente del 10/12/2026); dopo un furto o uno spavento
+	# (Terror.terrify -> become_cautious) la porta resta chiusa sempre.
+	if (owner_home and hour >= LOCK_IN_FROM) or is_cautious():
 		door_locked = true
 
 

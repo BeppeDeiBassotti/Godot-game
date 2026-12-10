@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/oggetti/rastrello.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
-size = Vector3(0.4400, 1.4100, 0.0400)
+size = Vector3(0.4400, 1.4000, 0.0400)
 
 [node name="Rastrello" type="RigidBody3D"]
 mass = 1.2
@@ -14,7 +14,7 @@ script = ExtResource("1_ogg")
 definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.3550, 0.0000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.3500, 0.0000)
 shape = SubResource("BoxShape3D_ogg")
 
 [node name="Modello" parent="." instance=ExtResource("3_mod")]

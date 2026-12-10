@@ -8,6 +8,6 @@ id = &"ak47"
 display_name = "AK-47"
 description = "Un fucile d'assalto. Tieni premuto per sparare a raffica."
 weight = 3.9
-volume = 12.87
+volume = 13.19
 scene_path = "res://assets/oggetti/ak47.tscn"
 tags = Array[StringName]([&"arma_da_fuoco", &"arma"])

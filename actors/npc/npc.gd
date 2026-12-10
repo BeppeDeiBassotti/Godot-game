@@ -195,7 +195,8 @@ func _think(delta: float) -> void:
 	if spot.is_taken():
 		# va al suo posto (sedile, postazione) o c'è già: per la mente è sul posto dell'azione
 		WorldState.set_npc_place(mind.npc_id, mind.current_target)
-	elif mind.current_target != &"" and here != mind.current_target and not _is_fetching():
+	elif mind.current_target != &"" and (here != mind.current_target or (navigation.in_doorway(global_position) and not navigation.in_doorway(_target_position()))) and not _is_fetching():
+		# anche arrivato, se è sulla soglia fa ancora due passi dentro: lì chiude il passo e la porta
 		move_input = steer_to(_target_position())
 		wants_sprint = _is_late(delta) or bool(_gait.get("sprint", false))  # in ritardo o terrorizzato: corre (scheda 24, A3)
 		return
