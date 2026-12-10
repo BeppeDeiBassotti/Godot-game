@@ -58,18 +58,19 @@ var poses := {
 ## girata su sé stessa in senso orario (guardandola dalla punta verso il manico). Le righe con il
 ## nome di un oggetto valgono solo per lui; le altre per la categoria. Si ritoccano qui a occhio.
 const BLADE_ANGLES := {
-	&"arma_bianca": Vector3(12.0, 18.0, 35.0),
-	&"attrezzo": Vector3(12.0, 18.0, 0.0),
-	&"katana": Vector3(0.0, 14.0, 250.0),
-	&"spada": Vector3(12.0, 16.0, 50.0),
-	&"machete": Vector3(12.0, 18.0, 45.0),
-	&"coltello": Vector3(14.0, 25.0, 40.0),
+	&"arma_bianca": Vector3(0.0, 14.0, 250.0),
+	&"attrezzo": Vector3(0.0, 14.0, 250.0),
 }
 ## Spostamento della posa per oggetto (rispetto a quella della categoria), per chi ha il
-## manico lungo sotto lo schermo e senza si vedrebbe solo la lama.
+## manico lungo sotto lo schermo (si vedrebbe solo la lama) o la testa fuori dallo schermo.
 const ITEM_OFFSETS := {
 	&"katana": Vector3(-0.04, 0.02, 0.0),
-	&"spada": Vector3(-0.03, 0.04, 0.0),
+	&"spada": Vector3(-0.04, 0.02, 0.0),
+	# manici lunghi: più in basso e più avanti, se no la testa esce dallo schermo
+	&"pala": Vector3(-0.02, -0.16, -0.12),
+	&"forcone": Vector3(-0.02, -0.2, -0.15),
+	&"rastrello": Vector3(-0.02, -0.2, -0.15),
+	&"piccone": Vector3(-0.02, -0.08, -0.06),
 }
 ## La rotazione di una lama dagli angoli di BLADE_ANGLES (vedi sopra).
 static func _blade(deg: Vector3) -> Basis:

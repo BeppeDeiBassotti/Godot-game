@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **Armi tenute meglio in mano** (PR #249): la katana è quasi verticale, appena inclinata, con la curva della lama girata dalla parte giusta; spada, machete, coltello e le altre lame più dritte e girate quanto basta, attrezzi (accetta, piccone, pala...) meno storti, e la mano si vede di più. Gli angoli di ogni arma si ritoccano in un punto solo.
+- **Armi tenute meglio in mano** (PR #249): la katana, le altre lame e gli attrezzi (accetta, piccone, pala, martello...) si tengono quasi verticali, appena inclinati, con la lama girata in modo da vederne il fianco; i manici lunghi stanno più in basso così la testa resta nello schermo, e la mano si vede di più. Gli angoli si ritoccano in un punto solo.
 
 ### IA NPC
 - **Ricordi che diventano abitudini** (PR #248): la stessa cosa fatta tante volte non riempie più la memoria di doppioni: l'abitante conta le volte, e da cinque in su per lui è un'abitudine ("ci salutiamo sempre", "mi frega sempre"), che si ricorda molto più a lungo. In F3 si vede quante abitudini ha.
