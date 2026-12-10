@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- **Armi tenute meglio in mano** (PR #NNN): la katana è più dritta e con la lama girata di 70° in senso orario, così se ne vede il piatto; spada, machete, coltello e le altre lame più dritte e girate quanto basta, attrezzi (accetta, piccone, pala...) meno storti, e la mano si vede di più. Gli angoli di ogni arma si ritoccano in un punto solo.
+
 ### IA NPC
 - **Ricordi che diventano abitudini** (PR #248): la stessa cosa fatta tante volte non riempie più la memoria di doppioni: l'abitante conta le volte, e da cinque in su per lui è un'abitudine ("ci salutiamo sempre", "mi frega sempre"), che si ricorda molto più a lungo. In F3 si vede quante abitudini ha.
 - **Lo stato d'animo si vede dal passo** (PR #247): chi è terrorizzato corre, chi è scosso (le ore dopo lo spavento) cammina piano e sta alla larga dalla compagnia, chi è arrabbiato va svelto. In F3 l'umore dice anche "scosso".
