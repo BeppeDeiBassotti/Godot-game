@@ -81,6 +81,22 @@ func hips_position() -> Vector3:
 	return _bodies[0].global_position if not _bodies.is_empty() else global_position
 
 
+## Il corpo disteso come segmento, dalla testa alle ginocchia: serve al mirino del
+## giocatore per trovare il morto ovunque lo guardi (Player._npc_in_aim).
+func span() -> Array[Vector3]:
+	var head := hips_position()
+	var knees := Vector3.ZERO
+	var n := 0
+	for i in _joints.size():
+		match _joints[i].name:
+			&"Head":
+				head = _bodies[i].global_position
+			&"KneeL", &"KneeR":
+				knees += _bodies[i].global_position
+				n += 1
+	return [head, knees / n if n > 0 else hips_position()]
+
+
 ## Tira il busto verso `point` (chi trascina). Chiamata a ogni fotogramma di fisica.
 func pull(point: Vector3) -> void:
 	var torso := _bodies[1] if _bodies.size() > 1 else (_bodies[0] if not _bodies.is_empty() else null)
