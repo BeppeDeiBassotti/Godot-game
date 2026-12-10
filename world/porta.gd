@@ -329,6 +329,8 @@ func _flat_to_center(body: Node3D) -> float:
 const FORGOTTEN_SECONDS := 15.0
 const FORGOTTEN_DISTANCE := 6.0
 var _forgotten := 0.0
+## Sopra questa velocità (m/s) chi sta vicino alla porta la sta attraversando.
+const PASSING_SPEED := 0.3
 
 
 func _close_forgotten(delta: float) -> void:
@@ -345,14 +347,27 @@ func _close_forgotten(delta: float) -> void:
 
 
 func _anyone_moving() -> bool:
-	# conta chi è lì vicino in piedi, anche fermo un attimo (aspetta, si scansa, spinge
-	# contro l'anta): solo chi è seduto o sdraiato a letto (Character.seated) non la tiene
-	# aperta. Non si guarda la mente: chi va a letto ha già l'azione "dormire" mentre
-	# cammina verso casa, e deve poter entrare.
+	# conta solo chi sta passando: chi cammina o spinge per andare da qualche parte
+	# (anche contro l'anta chiusa). Chi è arrivato e sta fermo lì vicino, in piedi al suo
+	# posto dentro casa, seduto o a letto, non la tiene aperta: prima bastava stare in
+	# piedi e chi si fermava appena dentro casa non la richiudeva mai (visto dall'utente
+	# il 10/12/2026). Non si guarda la mente: chi va a letto ha già l'azione "dormire"
+	# mentre cammina verso casa, e deve poter entrare.
 	for npc in _npcs_near:
-		if is_instance_valid(npc) and npc.get(&"seated") != true:
+		if is_instance_valid(npc) and _is_passing(npc):
 			return true
 	return false
+
+
+## Sta passando: si muove, o vuole muoversi (spinge contro l'anta o aspetta il turno).
+func _is_passing(npc: Node3D) -> bool:
+	if npc.get(&"seated") == true:
+		return false
+	var body := npc as CharacterBody3D
+	if body != null and Vector2(body.velocity.x, body.velocity.z).length() > PASSING_SPEED:
+		return true
+	var wish: Variant = npc.get(&"move_input")
+	return wish is Vector3 and Vector2((wish as Vector3).x, (wish as Vector3).z).length() > 0.1
 
 
 func _update_npcs(delta: float) -> void:

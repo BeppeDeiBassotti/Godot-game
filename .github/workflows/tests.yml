@@ -39,6 +39,8 @@ jobs:
         run: tools/ci/reazioni_umane.sh ./godot
       - name: Scene recitate (terrorizzato che non si ferma a parlare)
         run: tools/ci/scene_recitate.sh ./godot
+      - name: Porte richiuse (chi entra in casa si chiude la porta alle spalle)
+        run: tools/ci/porte_richiuse.sh ./godot
       - name: Soglia privata (fermato sulle scale di casa d'altri)
         run: tools/ci/soglia_privata.sh ./godot
       - name: Segreti scopribili (attività nascoste viste e rinunce)
