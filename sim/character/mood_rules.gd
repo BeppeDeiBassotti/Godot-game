@@ -60,13 +60,17 @@ static func cause_of(mind: NpcMind, status: StringName) -> StringName:
 const TERRIFIED_AWAY := 0.02
 
 
+## Anche i luoghi segnati (MindMemory.place_factor, A6): dove ha visto un morto ci va
+## malvolentieri, per sempre un po'.
 static func action_factor(mind: NpcMind, action: NpcAction, ctx: WorldContext, now: float) -> float:
-	if not has(mind, TERRIFIED, now) or action.target_place == &"":
+	if action.target_place == &"":
 		return 1.0
 	var place: PlaceInfo = ctx.places.get(action.target_place)
-	if place != null and Household.same_home(place.owner_id, mind.npc_id, ctx.households):
-		return 1.0
-	return TERRIFIED_AWAY
+	var home := place != null and Household.same_home(place.owner_id, mind.npc_id, ctx.households)
+	var factor := MindMemory.place_factor(mind, action.target_place, home)
+	if has(mind, TERRIFIED, now) and not home:
+		factor *= TERRIFIED_AWAY
+	return factor
 
 
 ## Gli umori forti attivi, per F3 ("" se nessuno). `causes`: causa -> parole.

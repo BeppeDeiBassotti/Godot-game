@@ -154,7 +154,7 @@ Due strati, come le persone:
 | **A3** (primo passo fatto: la mente terrorizzata sceglie da sé di restare a casa, chi è in ritardo corre) | Lo stato del momento in `MoodRules` per tutti: stati `scosso`, `arrabbiato`, fretta e ubriaco calcolati; andatura; la mente che sceglie da terrorizzata (`Consideration`) | A1 |
 | **A4** (primo passo fatto: terrore, soccorso, denuncia e finire a terra chiudono il dialogo con una battuta) | Priorità esplicite nel corpo e interruzioni: colpito, zombie, moribondo visto, bisogno urgente chiudono il dialogo con una battuta | A3 |
 | **A5** | Memoria lunga: durate nuove, i **segni** (persona, luogo, cosa), salvataggio, F3. **Primo passo fatto**: ricordi saputi per settimane anche sbiaditi, segni che non si dimenticano mai (peso ≥ 65), tetto di ricordi, F3; restano i segni di luogo | niente (in parallelo) |
-| **A6** | Luoghi e persone segnati che cambiano le scelte; i segni nei fatti di conversazione (ripieghi brevi) | A5 |
+| **A6** | Luoghi e persone segnati che cambiano le scelte; i segni nei fatti di conversazione (ripieghi brevi). Primo passo fatto: i luoghi di paura (`MindMemory.place_factor`) | A5 |
 | **A7** | Compressione dei ricordi vecchi | A5 |
 
 Ogni PR aggiorna `CHANGELOG.md`, la pagina in `docs/sistemi/` e aggiunge le sue scene recitate. Le battute vere per ogni abitante nelle situazioni nuove (`tira_dritto_*`, `porta_terrore`, `scappa_dal_dialogo` e quelle delle PR dopo) le scrive il lavoro sui dialoghi, dopo la revisione dei personaggi.
