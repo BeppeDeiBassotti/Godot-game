@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **Comandi sui cadaveri** (PR #NUM): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
+- **Comandi sui cadaveri** (PR #250): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
 
 ### IA NPC
 - **Ricordi che diventano abitudini** (PR #248): la stessa cosa fatta tante volte non riempie più la memoria di doppioni: l'abitante conta le volte, e da cinque in su per lui è un'abitudine ("ci salutiamo sempre", "mi frega sempre"), che si ricorda molto più a lungo. In F3 si vede quante abitudini ha.
