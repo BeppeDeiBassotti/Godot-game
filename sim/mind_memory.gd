@@ -102,7 +102,11 @@ static func fresh(mind: NpcMind, other: StringName) -> float:
 
 
 ## Quanto sposta la stima un singolo ricordo, adesso.
+## Un ricordo sbiadito (salienza al minimo, tenuto solo dalla memoria lunga) si sa ma
+## non brucia più: non sposta la stima. Un segno sì, poco, per sempre.
 static func contribution(mind: NpcMind, m: Memory) -> float:
+	if m.salience <= MemoryStore.FORGET_THRESHOLD:
+		return 0.0
 	return _worth(mind, m) * m.salience
 
 
@@ -122,6 +126,42 @@ static func judged_people(mind: NpcMind) -> Array[StringName]:
 	return people
 
 
+## Luoghi segnati (scheda 24, A6): dove ha visto (o sentito di) un morto, uno sparo, un
+## pestaggio, uno zombie, ci torna malvolentieri. Il peso cala con il ricordo; un segno
+## (MemoryStore.is_mark) lascia per sempre un po' di disagio. Il luogo del fatto è m.place.
+## Diverso da dread() (M3): quello sono i torti giudicati e allunga la strada tra posti
+## simili; questo è la paura e abbassa la voglia di qualunque azione lì, anche a casa.
+const PLACE_FEAR_VERBS: Array[StringName] = [&"killed", &"nearly_killed", &"shot_in_village", &"shots_fired", &"blew_up", &"died", &"saw_zombie", &"knocked_out", &"hit"]
+## Quanto pesa la paura di un posto sulle azioni lì, e fin dove al massimo le abbassa.
+const PLACE_FEAR := 1.5
+const PLACE_FEAR_MIN := 0.15
+## Casa sua la evita meno: da qualche parte deve pur dormire.
+const PLACE_FEAR_MIN_HOME := 0.5
+## Un fatto sentito dire spaventa la metà.
+const PLACE_FEAR_HEARD := 0.5
+
+
+## La paura del posto `place` (0 = nessuna, ~1 = un morto appena visto lì).
+static func place_fear(mind: NpcMind, place: StringName) -> float:
+	if place == &"":
+		return 0.0
+	var total := 0.0
+	for m: Memory in mind.memory.memories:
+		if m.place != place or m.emotional_weight >= 0.0 or not PLACE_FEAR_VERBS.has(m.verb):
+			continue
+		var heard := PLACE_FEAR_HEARD if m.source == Memory.Source.HEARD else 1.0
+		total += absf(m.emotional_weight) / 100.0 * m.salience * heard
+	return total
+
+
+## Quanto voglia ha di fare una cosa nel posto `place` (1 = come sempre).
+static func place_factor(mind: NpcMind, place: StringName, is_home: bool) -> float:
+	var fear := place_fear(mind, place)
+	if fear <= 0.0:
+		return 1.0
+	return clampf(1.0 - fear * PLACE_FEAR, PLACE_FEAR_MIN_HOME if is_home else PLACE_FEAR_MIN, 1.0)
+
+
 ## Quanto in fretta gli passano i torti (0.7 rimugina .. 1.4 perdona presto): moltiplica
 ## lo sbiadire dei ricordi brutti. Perdona prima chi è retto, fiducioso e socievole.
 static func forgiveness(p: Personality) -> float:
@@ -132,8 +172,10 @@ static func forgiveness(p: Personality) -> float:
 
 ## Da chiamare a ogni tick al posto di memory.decay(): i ricordi sbiadiscono secondo il
 ## carattere, e quelli forti che se ne vanno lasciano il residuo nel rapporto di fondo.
-static func fade(mind: NpcMind, delta_hours: float) -> void:
-	for m in mind.memory.decay(delta_hours, forgiveness(mind.personality)):
+## `now` = ore di gioco adesso, per la memoria lunga (MemoryStore.retain_hours); negativo
+## = senza memoria lunga (i test vecchi che fanno passare le ore senza orologio).
+static func fade(mind: NpcMind, delta_hours: float, now: float = -1.0) -> void:
+	for m in mind.memory.decay(delta_hours, forgiveness(mind.personality), now):
 		var worth := _worth(mind, m)
 		if worth == 0.0 or absf(m.emotional_weight) < RESIDUE_MIN_WEIGHT or m.subject == LockRules.SOMEONE:
 			continue

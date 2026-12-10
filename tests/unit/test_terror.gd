@@ -91,3 +91,43 @@ func test_the_brave_confront_instead_of_hiding() -> void:
 		var brave := Offense.stance(m, AgentState.PLAYER_ID) == Offense.Stance.AGGRESSIVE
 		Terror.on_culprit_seen(m, AgentState.PLAYER_ID, 15.0)
 		assert_eq(Terror.is_terrified(m, 15.2), not brave, "%s: chi ha fegato ti affronta, gli altri si chiudono in casa" % id)
+
+
+## Scheda 24, A3: è la mente che sceglie di restare a casa, non il corpo che la scavalca.
+func test_terrified_mind_does_not_want_to_go_out() -> void:
+	var rosa := _mind(&"rosa")
+	var ctx := WorldContext.new()
+	var home := PlaceInfo.create(&"casa_rosa", Vector3.ZERO)
+	home.owner_id = &"rosa"
+	ctx.places = {&"casa_rosa": home, &"osteria": PlaceInfo.create(&"osteria", Vector3(10, 0, 0))}
+	var out := NpcAction.new()
+	out.target_place = &"osteria"
+	var bed := NpcAction.new()
+	bed.target_place = &"casa_rosa"
+	assert_eq(MoodRules.action_factor(rosa, out, ctx, 10.0), 1.0, "calma: va all'osteria come sempre")
+	Terror.on_corpse(rosa, 1, 10.0)
+	assert_true(MoodRules.action_factor(rosa, out, ctx, 10.5) < 0.1, "terrorizzata: fuori casa non ci vuole andare")
+	assert_eq(MoodRules.action_factor(rosa, bed, ctx, 10.5), 1.0, "a casa sua sì")
+
+
+## Scheda 24, A6: dove ha visto un morto ci torna malvolentieri.
+func test_marked_places_are_avoided() -> void:
+	var giulia := _mind(&"giulia")
+	var ctx := WorldContext.new()
+	ctx.places = {&"fontana": PlaceInfo.create(&"fontana", Vector3.ZERO), &"piazzetta": PlaceInfo.create(&"piazzetta", Vector3(5, 0, 0))}
+	var drink := NpcAction.new()
+	drink.target_place = &"fontana"
+	var walk := NpcAction.new()
+	walk.target_place = &"piazzetta"
+	var m := Memory.new()
+	m.subject = &"player"
+	m.verb = &"killed"
+	m.object = &"ottavio"
+	m.place = &"fontana"
+	m.emotional_weight = -100.0
+	giulia.memory.add(m)
+	assert_true(MoodRules.action_factor(giulia, drink, ctx, 100.0) < 0.3, "alla fontana dove ha visto il morto non ci va")
+	assert_eq(MoodRules.action_factor(giulia, walk, ctx, 100.0), 1.0, "in piazza sì")
+	m.salience = MemoryStore.MARK_FLOOR
+	var later := MoodRules.action_factor(giulia, drink, ctx, 2000.0)
+	assert_true(later > 0.5 and later < 1.0, "mesi dopo ci torna, ma un po' di disagio resta: %.2f" % later)

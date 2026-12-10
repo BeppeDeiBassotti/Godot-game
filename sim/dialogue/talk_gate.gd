@@ -21,6 +21,8 @@ const LINES := {
 	&"tira_dritto_fretta": "Non posso fermarmi, {motivo}!",
 	&"porta_terrore": "Non apro a nessuno! <<Se ne vada|Vattene>>!",
 	&"scappa_dal_dialogo": "Basta, basta... devo andare!",
+	&"tira_dritto_soccorso": "C'è qualcuno a terra! <<Mi lasci|Lasciami>> passare!",
+	&"tira_dritto_denuncia": "Devo avvertire l'appuntato, subito!",
 }
 
 ## Situazione per causa del terrore (Terror.CAUSE_*); le altre cause: tira_dritto_terrore.
@@ -39,6 +41,9 @@ const TERROR_SITUATIONS := {
 static func check(mind: NpcMind, now: float, moving: bool) -> Dictionary:
 	if mind == null:
 		return {}
+	var urgent := _urgent(mind)
+	if urgent != &"":
+		return {"situation": urgent, "values": {}, "why": &"urgenza"}
 	if Terror.is_terrified(mind, now):
 		var situation: StringName = TERROR_SITUATIONS.get(Terror.cause_of(mind), &"tira_dritto_terrore")
 		return {"situation": situation, "values": {}, "why": &"terrore"}
@@ -55,7 +60,28 @@ static func door(mind: NpcMind, now: float) -> StringName:
 	return &"porta_terrore" if Terror.is_terrified(mind, now) else &""
 
 
-## Sta già parlando: true se deve tagliare e andarsene adesso (il terrore è arrivato a
-## dialogo aperto). La fretta no: a quella pensa TalkEnd dopo ogni battuta.
+## Sta già parlando: la situazione da dire se deve tagliare e andarsene adesso (scheda 24,
+## A4: una cosa più urgente interrompe anche il dialogo), &"" se resta. Il terrore (spari,
+## un morto, uno zombie visto), qualcuno a terra da soccorrere, un morto da denunciare.
+## La fretta no: a quella pensa TalkEnd dopo ogni battuta.
+static func interruption(mind: NpcMind, now: float) -> StringName:
+	if mind == null:
+		return &""
+	var urgent := _urgent(mind)
+	if urgent != &"":
+		return urgent
+	return &"scappa_dal_dialogo" if Terror.is_terrified(mind, now) else &""
+
+
 static func breaks_off(mind: NpcMind, now: float) -> bool:
-	return mind != null and Terror.is_terrified(mind, now)
+	return interruption(mind, now) != &""
+
+
+## Le cose che vengono prima di tutto, anche della paura: una vita da salvare, un morto
+## da denunciare (la mente le ha già scelte: mind.rescuing, mind.reporting).
+static func _urgent(mind: NpcMind) -> StringName:
+	if mind.rescuing != &"":
+		return &"tira_dritto_soccorso"
+	if mind.reporting != &"":
+		return &"tira_dritto_denuncia"
+	return &""
