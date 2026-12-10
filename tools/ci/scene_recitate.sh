@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scene recitate (scheda 24): sulla scena vera rifà le scene del giocatore e pretende la reazione giusta
-# (abitante terrorizzato che non apre il dialogo, terrore che arriva a dialogo aperto)
+# (abitante terrorizzato che non apre il dialogo, terrore che arriva a dialogo aperto, maestra di fretta)
 # Uso: tools/ci/scene_recitate.sh [percorso/di/godot]
 set -u
 GODOT="${1:-godot}"
