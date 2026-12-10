@@ -2,8 +2,8 @@ class_name CombatOverlay
 extends Control
 ## Quello che si disegna sopra la vista quando si ha un'arma in mano (lo crea
 ## actors/player/hands.gd): il mirino a quattro tacche che si apre con la dispersione,
-## il segno del colpo andato a segno, il cannocchiale del fucile da cecchino e i mirini
-## meccanici (tacca e mirino delle armi da fuoco, il telaio del lanciamissili) quando si mira.
+## il segno del colpo andato a segno e il cannocchiale del fucile da cecchino. Le altre armi
+## si mirano con le loro tacche vere, nel modello (HandsWeapons.sight_offset()).
 ## Solo disegno: i numeri li passa chi lo usa.
 
 ## Secondi in cui resta il segno del colpo a segno.
@@ -18,15 +18,9 @@ const DOWN_COLOR := Color(0.9, 0.25, 0.2)
 var gap := -1.0
 ## Guardando nel cannocchiale.
 var scoped := false
-## Mirino mentre si mira senza cannocchiale: SIGHT_NONE, SIGHT_IRON (tacca e
-## mirino piccoli, sotto il centro) o SIGHT_TUBE (il telaio del lanciamissili).
-var sight := SIGHT_NONE
 ## Carica di un colpo con un'arma bianca (0..1), < 0 = non sta caricando: un arco attorno
 ## al centro che si chiude man mano.
 var charge := -1.0
-const SIGHT_NONE := 0
-const SIGHT_IRON := 1
-const SIGHT_TUBE := 2
 var _hit_left := 0.0
 var _hit_down := false
 
@@ -55,10 +49,6 @@ func _draw() -> void:
 	var c := size / 2.0
 	if scoped:
 		_draw_scope(c)
-	elif sight == SIGHT_IRON:
-		_draw_iron(c)
-	elif sight == SIGHT_TUBE:
-		_draw_tube(c)
 	elif gap >= 0.0:
 		var g := gap + 3.0
 		for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
@@ -101,44 +91,3 @@ func _draw_scope(c: Vector2) -> void:
 	for i in range(1, 5):
 		draw_line(c + Vector2(-4, i * r / 10.0), c + Vector2(4, i * r / 10.0), line, 1.0)
 	draw_circle(c, 1.5, Color(0.8, 0.1, 0.1))
-
-
-## Il mirino meccanico delle armi da fuoco senza cannocchiale, piccolo e aperto: il mirino
-## davanti (un'asticella sottile con la punta al centro) dentro la tacca di mira dietro
-## (due dentini ai lati, con l'intaglio a U in mezzo). Sta tutto sotto il centro e non ha
-## piastre piene: il bersaglio sopra e ai lati resta in vista (fix: prima una piastra
-## nera larga copriva mezzo schermo).
-func _draw_iron(c: Vector2) -> void:
-	var dark := Color(0.07, 0.07, 0.07, 0.8)
-	var s := minf(size.x, size.y) / 720.0
-	# mirino davanti: asticella sottile, la punta è il punto di mira
-	var post := 2.0 * s
-	draw_rect(Rect2(c.x - post, c.y + 2.0 * s, post * 2.0, 18.0 * s), dark)
-	# tacca di mira dietro: due dentini ai lati e il fondo della U, solo contorni spessi
-	var notch := 11.0 * s
-	var tooth := 12.0 * s
-	var top := c.y + 6.0 * s
-	var bottom := c.y + 22.0 * s
-	draw_rect(Rect2(c.x - notch - tooth, top, tooth, bottom - top), dark)
-	draw_rect(Rect2(c.x + notch, top, tooth, bottom - top), dark)
-	draw_line(Vector2(c.x - notch, bottom), Vector2(c.x + notch, bottom), dark, 3.0 * maxf(s, 0.75))
-	# un puntino chiaro sulla punta, per vederla anche contro il buio
-	draw_circle(c, 1.8 * maxf(s, 1.0), SHADOW)
-	draw_circle(c, 1.4 * maxf(s, 1.0), COLOR)
-
-
-## Il mirino meccanico del lanciamissili: un telaio quadrato con la croce e le tacche
-## della distanza sotto (il tubo si sposta di lato e non copre la vista).
-func _draw_tube(c: Vector2) -> void:
-	var dark := Color(0.08, 0.08, 0.08, 0.85)
-	var s := minf(size.x, size.y) / 720.0
-	var r := 70.0 * s
-	draw_rect(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), dark, false, 3.0)
-	draw_line(c + Vector2(-r, 0), c + Vector2(-10, 0), dark, 2.0)
-	draw_line(c + Vector2(10, 0), c + Vector2(r, 0), dark, 2.0)
-	draw_line(c + Vector2(0, -r), c + Vector2(0, -10), dark, 2.0)
-	for i in range(1, 4):
-		var y := c.y + i * r / 4.0
-		var half := (14.0 - i * 3.0) * s
-		draw_line(Vector2(c.x - half, y), Vector2(c.x + half, y), dark, 2.0)
-	draw_arc(c, 4.0, 0.0, TAU, 16, COLOR, 1.5)

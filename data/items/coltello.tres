@@ -8,6 +8,6 @@ id = &"coltello"
 display_name = "Coltello"
 description = "Un coltello da cucina, ben affilato."
 weight = 0.2
-volume = 0.17
+volume = 0.2
 scene_path = "res://assets/oggetti/coltello.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])

@@ -46,18 +46,42 @@ signal hud_changed
 var poses := {
 	&"cibo": Transform3D(Basis.from_euler(Vector3(0.2, 0.4, 0.0)), Vector3(0.22, -0.2, -0.45)),
 	&"munizioni": Transform3D(Basis.from_euler(Vector3(0.2, 0.4, 0.0)), Vector3(0.22, -0.22, -0.45)),
-	# lame e attrezzi (manico lungo +Y, filo verso +X): il manico va avanti e in su verso il
-	# centro, il filo guarda a sinistra (dove va il fendente), così si vede il fianco della lama
-	&"attrezzo": Transform3D(_axes(Vector3(-0.3, 0.85, -0.45), Vector3(-1.0, 0.0, 0.0)), Vector3(0.3, -0.34, -0.46)),
-	&"arma_bianca": Transform3D(_axes(Vector3(-0.3, 0.85, -0.45), Vector3(-1.0, 0.0, 0.0)), Vector3(0.3, -0.34, -0.46)),
+	# lame e attrezzi (manico lungo +Y, filo verso +X): quasi dritti, il manico in basso a destra
+	# con la mano che si vede; gli angoli sono in BLADE_ANGLES
+	&"attrezzo": Transform3D(_blade(BLADE_ANGLES[&"attrezzo"]), Vector3(0.3, -0.3, -0.46)),
+	&"arma_bianca": Transform3D(_blade(BLADE_ANGLES[&"arma_bianca"]), Vector3(0.3, -0.3, -0.46)),
 	&"arma_da_fuoco": Transform3D(Basis(), Vector3(0.16, -0.17, -0.38)),
 	&"esplosivo": Transform3D(Basis.from_euler(Vector3(0.1, 0.3, 0.0)), Vector3(0.2, -0.2, -0.42)),
 }
-## Una rotazione dai due assi del modello: dove va il manico (+Y) e dove va il filo (+X).
-static func _axes(up: Vector3, edge: Vector3) -> Basis:
-	var y := up.normalized()
-	var x := (edge - y * edge.dot(y)).normalized()
-	return Basis(x, y, x.cross(y))
+## Come si tiene una lama o un attrezzo, in gradi: x = inclinazione verso sinistra sullo
+## schermo (0 = dritta in su), y = quanto la punta va avanti, lontano dagli occhi, z = la lama
+## girata su sé stessa in senso orario (guardandola dalla punta verso il manico). Le righe con il
+## nome di un oggetto valgono solo per lui; le altre per la categoria. Si ritoccano qui a occhio.
+const BLADE_ANGLES := {
+	&"arma_bianca": Vector3(0.0, 14.0, 250.0),
+	&"attrezzo": Vector3(0.0, 14.0, 250.0),
+	# la testa larga di traverso, che si veda tutta
+	&"pala": Vector3(0.0, 14.0, 340.0),
+	&"forcone": Vector3(0.0, 14.0, 340.0),
+	&"rastrello": Vector3(0.0, 14.0, 340.0),
+}
+## Spostamento della posa per oggetto (rispetto a quella della categoria), per chi ha il
+## manico lungo sotto lo schermo (si vedrebbe solo la lama) o la testa fuori dallo schermo.
+const ITEM_OFFSETS := {
+	&"katana": Vector3(-0.04, 0.02, 0.0),
+	&"spada": Vector3(-0.04, 0.02, 0.0),
+	# manici lunghi: più in basso e più avanti, se no la testa esce dallo schermo
+	&"pala": Vector3(-0.02, -0.16, -0.12),
+	&"forcone": Vector3(-0.02, -0.2, -0.15),
+	&"rastrello": Vector3(-0.02, -0.2, -0.15),
+	&"piccone": Vector3(-0.02, -0.08, -0.06),
+}
+## La rotazione di una lama dagli angoli di BLADE_ANGLES (vedi sopra).
+static func _blade(deg: Vector3) -> Basis:
+	var lean := Basis(Vector3.BACK, deg_to_rad(deg.x))
+	var pitch := Basis(Vector3.RIGHT, deg_to_rad(-deg.y))
+	var twist := Basis(Vector3.UP, deg_to_rad(-deg.z))
+	return lean * pitch * twist
 
 
 ## Fin dove (+Z, verso chi guarda) può arrivare il calcio di un'arma lunga in mano.
@@ -170,6 +194,9 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 	if model == null:
 		return
 	var pose: Transform3D = poses.get(category, poses[&"cibo"])
+	if BLADE_ANGLES.has(item_id):
+		pose.basis = _blade(BLADE_ANGLES[item_id])
+	pose.origin += ITEM_OFFSETS.get(item_id, Vector3.ZERO)
 	if category == &"arma_da_fuoco":
 		# le armi lunghe (fucili, lanciamissili) un po' più avanti: il calcio resta appena
 		# fuori dalla vista invece di riempire mezzo schermo

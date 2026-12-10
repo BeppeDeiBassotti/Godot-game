@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/oggetti/pala.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
-size = Vector3(0.2400, 1.4600, 0.0312)
+size = Vector3(0.2400, 1.5100, 0.0610)
 
 [node name="Pala" type="RigidBody3D"]
 mass = 2.0
@@ -14,7 +14,7 @@ script = ExtResource("1_ogg")
 definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.3300, 0.0000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, 0.3250, 0.0045)
 shape = SubResource("BoxShape3D_ogg")
 
 [node name="Modello" parent="." instance=ExtResource("3_mod")]

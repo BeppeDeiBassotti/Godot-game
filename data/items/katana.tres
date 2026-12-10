@@ -8,6 +8,6 @@ id = &"katana"
 display_name = "Katana"
 description = "Una katana. Chissà come è arrivata fin quassù."
 weight = 1.1
-volume = 8.55
+volume = 8.93
 scene_path = "res://assets/oggetti/katana.tscn"
 tags = Array[StringName]([&"arma_bianca", &"arma"])

@@ -65,6 +65,12 @@ const PROJECTILE_GRENADE := &"granata"
 @export var move_spread_deg := 2.0
 ## Mirino ottico: mirando si vede attraverso il cannocchiale.
 @export var scope := false
+## Tacca di mira dietro, nelle coordinate del modello (la linea di mira va dritta verso −Z,
+## parallela alla canna): mirando, l'arma si sposta perché questo punto stia al centro della
+## vista. ZERO = nessuna tacca (si usa solo il cannocchiale o niente).
+@export var iron_sight := Vector3.ZERO
+## A che distanza dall'occhio sta la tacca mirando (m): la pistola a braccio teso, i fucili vicini.
+@export var sight_relief := 0.15
 ## Colpi a raggio istantaneo (vuoto) o un proiettile che vola (&"razzo", &"granata").
 @export var projectile: StringName
 ## Velocità del proiettile o del lancio (m/s).
