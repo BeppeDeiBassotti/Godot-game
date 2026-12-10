@@ -114,6 +114,7 @@ const VERBS := {
 	&"saved": "{s} ha salvato la vita a {o}{luogo}",
 	&"died": "{s} è morto{luogo}",
 	&"shots_fired": "{s} ha sparato in paese{luogo}",
+	&"shot_in_village": "{s} si è messo a sparare in mezzo al paese{luogo}",
 	&"blew_up": "{s} ha fatto saltare qualcosa: un botto da far tremare i vetri{luogo}",
 	&"hurt_animal": "{s} ha ferito una bestia di {o}{luogo}",
 	&"killed_animal": "{s} ha ammazzato una bestia di {o}{luogo}",

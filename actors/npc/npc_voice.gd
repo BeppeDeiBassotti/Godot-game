@@ -169,7 +169,7 @@ func _on_corpse_found(npc_id: StringName, _dead_id: StringName) -> void:
 func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionary) -> void:
 	if npc_id != _npc.mind.npc_id or not can_speak():
 		return
-	var fallback: String = WorldTalk.LINES.get(situation, SubstanceSight.LINES.get(situation, SubstanceHabits.LINES.get(situation, Ordinances.LINES.get(situation, ""))))
+	var fallback: String = WorldTalk.LINES.get(situation, SubstanceSight.LINES.get(situation, SubstanceHabits.LINES.get(situation, Ordinances.LINES.get(situation, Terror.LINES.get(situation, "")))))
 	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, fallback), values))
 	hush(2.0)
 

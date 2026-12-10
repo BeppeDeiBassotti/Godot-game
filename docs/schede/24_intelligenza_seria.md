@@ -20,6 +20,9 @@ Questa scheda mette cinque regole ferree sopra a tutto (i pilastri), dice onesta
 
 - Un abitante **terrorizzato, o di fretta, non apre nemmeno la finestra del dialogo**: tira dritto e dice una battuta fuori dalla finestra (la scritta sopra la testa).
 - **Tanta memoria**: i ricordi devono contare e durare.
+- **Il gioco è punitivo** (10/12/2026): alcune regole possono "rompere" la partita, e va bene così. Se spari in piazza ti ritrovi tutto il paese contro e non c'è via d'uscita: nessuno ti parla più, tutti tornano a casa terrorizzati; se sparisci per 2–3 ore tornano a fare un giro in piazza, ma **se ricompari si ricordano di te e sono di nuovo tutti terrorizzati**. E qualcuno vorrà sicuramente affrontarti.
+- Va **rivisto tutto il sistema di intelligenza degli abitanti**, perché sia realistico (10/12/2026): questa scheda è la revisione completa, non una toppa.
+- Visti giocando (10/12/2026): due abitanti che si incontrano a metà di una porta e restano incastrati; abitanti che si siedono a caso, senza sedia né panchina.
 - I dialoghi vanno molto arricchiti e devono dipendere da tante cose, soprattutto dalla memoria; ma prima si rivedono i personaggi (carattere, gusti, hobby, desideri) e si scrive con Fable. Qui: solo la struttura.
 
 ---
@@ -95,6 +98,14 @@ Chi legge lo stato:
 | **Faccia e voce** | `FaceRules` e i frasari ricevono lo stato come condizione (situazioni `@terrore`, `@fretta`) |
 | **Scelte** | Una `Consideration` nuova "stato del momento": da terrorizzato le azioni fuori casa valgono quasi zero (la mente *sceglie* di stare a casa, il corpo non deve scavalcarla); da scosso evita le attività in compagnia per qualche ora |
 
+### 3.1b Chi ha sparato non si dimentica (regola del gioco punitivo)
+
+- Il terrore ha una **causa** e, quando c'è, un **colpevole**: chi ha visto o saputo chi sparava ricorda lui, non solo "gli spari" (ricordo pesante + segno di paura verso quella persona, sezione 3.4).
+- Il terrore dura qualche ora (oggi 3 ore per gli spari, 5 per un morto, di più con il carattere). Passato quello, la gente esce di nuovo. **Ma rivedere il colpevole lo fa tornare subito**: chi lo vede (vista vera, `PerceptionRules`) torna terrorizzato con la causa "rivede chi ha sparato", e la voce gira ("è tornato!"): anche chi non lo vede ma lo sente dire si rinchiude.
+- Con il colpevole **nessuno parla** finché il segno è forte (è già un fatto grave, `Offense.shuns`): niente finestra, una battuta e via.
+- **Qualcuno lo affronta**: chi ha più fegato (`Assault.courage`, carattere) e un motivo (gli hai sparato vicino alla famiglia, è l'autorità) non scappa ma viene verso di te: l'appuntato per arrestarti (c'è già `Justice`), un testa calda con quello che ha in mano, chi ha un'arma la tira fuori (c'è già `NpcGun`). Gli altri chiamano aiuto o avvertono l'appuntato.
+- Tutto passa dal segno nella memoria: niente tempi scritti a mano per "quando ti perdonano". Il segno cala piano (settimane) e non sparisce mai del tutto.
+
 ### 3.2 Il cervello a priorità (pilastro 2)
 
 La catena di `Npc._think()` diventa esplicita: una tabella di priorità, dall'alto:
@@ -113,6 +124,8 @@ Una voce più in alto **interrompe** quelle sotto, dialogo compreso: la finestra
 - **Blocco = niente progresso verso la meta**, non solo "fermo": `StuckTracker` guarda anche la distanza (in pianta o lungo il percorso) dalla meta; se in N secondi non è scesa, scattano i rimedi anche per chi oscilla.
 - **Diario dei blocchi in gioco**: quando scatta un rimedio grave (rinuncia, richiesta d'aiuto) il gioco scrive una riga in `user://blocchi.txt` (chi, dove, meta, cosa lo bloccava) e F3 la mostra. L'utente la può mandare; ogni blocco vero diventa una scena di `zone_raggiungibili` o di `paese_in_movimento`.
 - I blocchi trovati dalla prova lunga (sezione 2.1) si sistemano uno per uno, con la prova che li rifà.
+- **Porte, uno alla volta** (`DoorwayRules`, `Door.claim`): passa chi arriva per primo al vano; l'altro si fa da parte fuori dal vano e aspetta (al massimo qualche secondo), invece di piantarsi faccia a faccia a metà porta.
+- **Niente seduti sul nulla**: chi voleva sedersi e non trova una sedia libera, o non ci arriva, resta in piedi (mangia e beve in piedi), invece di sedersi per terra dove si trova.
 
 ### 3.4 Memoria (pilastro 4)
 
@@ -136,7 +149,8 @@ Due strati, come le persone:
 | PR | Cosa | Dipende da |
 | --- | --- | --- |
 | **A1** (questa) | Scheda; `TalkGate`: terrorizzato e frettoloso non aprono il dialogo, battuta sopra la testa, porta, interruzione a dialogo aperto; prova `scene_recitate` in CI | niente |
-| **A2** | Movimento: blocco come "niente progresso verso la meta", diario dei blocchi in gioco e in F3, i blocchi della prova lunga sistemati | niente (in parallelo ad A3) |
+| **A2** | Movimento: blocco come "niente progresso verso la meta", diario dei blocchi in gioco e in F3, porte uno alla volta, niente seduti sul nulla | niente (in parallelo ad A3) |
+| **A3a** | Chi ha sparato non si dimentica: colpevole del terrore, segno di paura verso di lui, rivederlo riporta il terrore, la voce "è tornato", chi ha fegato lo affronta | A1 (in parallelo ad A5: il segno nasce qui in forma semplice e A5 lo generalizza) |
 | **A3** | Lo stato del momento in `MoodRules` per tutti: stati `scosso`, `arrabbiato`, fretta e ubriaco calcolati; andatura; la mente che sceglie da terrorizzata (`Consideration`) | A1 |
 | **A4** | Priorità esplicite nel corpo e interruzioni: colpito, zombie, moribondo visto, bisogno urgente chiudono il dialogo con una battuta | A3 |
 | **A5** | Memoria lunga: durate nuove, i **segni** (persona, luogo, cosa), salvataggio, F3 | niente (in parallelo) |

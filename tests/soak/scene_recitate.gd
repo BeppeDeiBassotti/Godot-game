@@ -8,6 +8,9 @@ extends SceneTree
 ##  3. Passato il terrore: si parla di nuovo.
 ##  4. Il terrore arriva a dialogo aperto: Rosa taglia e il dialogo si chiude da solo.
 ##  5. Chiara cammina verso la scuola che comincia adesso: non si ferma, "non posso fermarmi".
+##  6. Gioco punitivo: Rosa e Gigi hanno visto il giocatore sparare in paese. Ore dopo, il
+##     terrore è passato; Rosa lo rivede: torna terrorizzata, lo grida, e anche Gigi lì
+##     vicino si rinchiude. Non gli parla.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/scene_recitate.gd
 
 var _f := 0
@@ -19,6 +22,7 @@ var _rosa: CharacterBody3D
 var _chiara: CharacterBody3D
 var _mind: NpcMind
 var _problems: Array[String] = []
+var _shouted: Array[StringName] = []
 
 
 func _initialize() -> void:
@@ -55,6 +59,9 @@ func _setup() -> void:
 			_chiara = body
 	_mind = _ws.minds[&"rosa"]
 	_mind.agenda.entries.clear()  # niente fretta: qui si prova il terrore
+	_ws.connect(&"armed_seen", func(npc_id: StringName, situation: StringName, _values: Dictionary) -> void:
+		if situation == &"rivede_colpevole":
+			_shouted.append(npc_id))
 	_player.global_position = _rosa.global_position + Vector3(1.5, 0.0, 0.0)
 	print("=== Scene recitate ===")
 
@@ -123,6 +130,34 @@ func _run_step() -> bool:
 			_chiara.velocity = Vector3.ZERO
 			_chiara.call(&"interact", _player)
 			_check(_open(), "ferma al suo posto, con la stessa fretta, due battute le concede")
+		6:
+			if _open():
+				_box().call(&"close")
+			var gigi: NpcMind = _ws.minds[&"gigi"]
+			for m: NpcMind in [_mind, gigi]:
+				m.reaction_watch.erase("status")
+				var fact := Memory.new()
+				fact.subject = &"player"
+				fact.verb = Gunfire.VERB_VILLAGE
+				fact.place = &"piazzetta"
+				fact.game_time = _now() - 3.0
+				fact.emotional_weight = Gunfire.WEIGHT_VILLAGE
+				m.memory.add(fact)
+			_ws.npc_positions[&"gigi"] = _rosa.global_position + Vector3(5.0, 0.0, 0.0)
+			var aw := Awareness.new()
+			aw.target_id = &"player"
+			aw.detected = true
+			aw.level = 1.0
+			_mind.awareness[&"player"] = aw
+			(_rosa.get(&"label") as Label3D).text = ""
+			_wait = 90  # tre secondi: il giro delle menti passa da tutti
+		7:
+			var gigi: NpcMind = _ws.minds[&"gigi"]
+			_check(Terror.is_terrified(_mind, _now()), "Rosa rivede chi ha sparato: di nuovo terrorizzata")
+			_check(_shouted.has(&"rosa"), "e lo grida agli altri (\"%s\")" % Terror.LINES[&"rivede_colpevole"])
+			_check(Terror.is_terrified(gigi, _now()), "Gigi lì vicino la sente e si rinchiude anche lui")
+			_rosa.call(&"interact", _player)
+			_check(not _open(), "con chi ha sparato in paese non si parla")
 		_:
 			print("=== %s ===" % ("tutto a posto" if _problems.is_empty() else "%d problemi" % _problems.size()))
 			quit(0 if _problems.is_empty() else 1)

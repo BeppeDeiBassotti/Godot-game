@@ -11,7 +11,18 @@ extends RefCounted
 const CAUSE_SHOTS := &"spari"
 const CAUSE_CORPSE := &"morti"
 const CAUSE_ZOMBIE := &"zombie"
-const CAUSE_NAMES := {&"spari": "ha sentito sparare", &"morti": "ha visto dei morti", &"zombie": "ha visto uno zombie"}
+## Ha rivisto chi ha fatto la cosa grave (ha sparato in paese, ha ammazzato), o l'ha
+## sentito gridare da un vicino (scheda 24: il paese si ricorda di te).
+const CAUSE_RETURN := &"rivede"
+const CAUSE_NAMES := {&"spari": "ha sentito sparare", &"morti": "ha visto dei morti", &"zombie": "ha visto uno zombie", &"rivede": "ha rivisto chi ha sparato o ammazzato"}
+## Ore di terrore quando ricompare il colpevole (secondo il carattere, come le altre).
+const RETURN_HOURS := 2.5
+## Metri entro cui chi lo vede grida e mette in allarme gli altri che sanno.
+const SHOUT_RADIUS := 25.0
+## Ogni quanto (ore di gioco) chi lo vede di nuovo grida ancora.
+const SHOUT_EVERY_HOURS := 0.5
+## La battuta gridata quando lo rivede (situazione del frasario, ripiego qui).
+const LINES := {&"rivede_colpevole": "È lui! È tornato! Tutti dentro!"}
 
 ## Spari: quanti colpi sentiti in poco tempo bastano, e in quante ore si dimenticano.
 const SHOTS_TO_PANIC := 2
@@ -70,6 +81,30 @@ static func on_shot(mind: NpcMind, saw: bool, now: float) -> bool:
 static func on_corpse(mind: NpcMind, known_dead: int, now: float) -> bool:
 	var hours := minf(CORPSE_HOURS + EXTRA_CORPSE_HOURS * float(maxi(known_dead - 1, 0)), MAX_HOURS)
 	return terrify(mind, hours, CAUSE_CORPSE, now)
+
+
+## `mind` vede `culprit` (lo sa colpevole di un fatto grave, Offense.shuns). Chi ha
+## fegato non si spaventa: lo affronta (NpcDread, Offense.stance AGGRESSIVE). Gli altri
+## tornano terrorizzati. True se adesso deve gridarlo agli altri (una volta ogni tanto).
+static func on_culprit_seen(mind: NpcMind, culprit: StringName, now: float) -> bool:
+	if mind == null or mind.is_knocked_out() or mind.is_asleep() or not Offense.shuns(mind, culprit):
+		return false
+	if Offense.stance(mind, culprit) == Offense.Stance.AGGRESSIVE:
+		return false
+	terrify(mind, RETURN_HOURS, CAUSE_RETURN, now)
+	if now - float(mind.reaction_watch.get("shouted_culprit_at", -INF)) < SHOUT_EVERY_HOURS:
+		return false
+	mind.reaction_watch["shouted_culprit_at"] = now
+	return true
+
+
+## Ha sentito gridare che `culprit` è tornato: chi sa chi è si spaventa anche senza vederlo.
+static func on_culprit_shouted(mind: NpcMind, culprit: StringName, now: float) -> bool:
+	if mind == null or mind.is_knocked_out() or not Offense.shuns(mind, culprit):
+		return false
+	if Offense.stance(mind, culprit) == Offense.Stance.AGGRESSIVE:
+		return false
+	return terrify(mind, RETURN_HOURS, CAUSE_RETURN, now)
 
 
 ## Chi è impulsivo (testa calda) se la fa passare prima, chi è posato dopo: da 0.7 a 1.3.

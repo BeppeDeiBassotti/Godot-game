@@ -20,7 +20,7 @@ const NEAR_SECONDS := 4.0
 ## Secondi di cammino verso il posto oltre cui lascia perdere e fa l'attività dov'è.
 const WALK_SECONDS := 45.0
 ## Animazioni che si fanno da seduti: senza postazione cercano un posto a sedere.
-const SEATED: Array[StringName] = [&"seduto", &"intagliare", &"giocare_carte", &"leggere", &"scrivere", &"portatile", &"mangiare_seduto", &"bere_seduto", &"mungere"]
+const SEATED := SeatRules.SEATED
 ## Chi dorme si sdraia sul letto (postazione "letto" accanto al suo segnaposto, creata
 ## da tools/modelli/arredo_interni.giacigli): come da seduti, posato lì senza collisione.
 const LYING := &"dormire"
@@ -172,6 +172,6 @@ func _find(place: StringName, action: NpcAction, wants_seat: bool) -> Marker3D:
 	return Seat.nearest_free(tree, _body.global_position, SEAT_SEARCH, place)
 
 
-## Senza posto: in piedi si fa lo stesso sul posto; da seduti ci si siede per terra.
+## Senza posto: vedi SeatRules.without_seat (niente seduti sul nulla).
 static func _fallback(action: NpcAction) -> StringName:
-	return &"seduto" if SEATED.has(action.animation) else action.animation
+	return SeatRules.without_seat(action.animation)

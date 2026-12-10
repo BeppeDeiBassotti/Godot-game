@@ -109,7 +109,10 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 	if not saw.is_empty() and lawful:
 		RumorBus.report(RumorBus.make_fact(shooter_id, LawForce.VERB_FIRED, _w.policing.force_target, place, 0.0), saw)
 	elif not saw.is_empty():
-		RumorBus.report(RumorBus.make_fact(shooter_id, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), saw)
+		var in_village: bool = not explosion and Ordinances.in_village(pos)
+		var verb: StringName = Gunfire.VERB_VILLAGE if in_village else Gunfire.verb(explosion)
+		var weight: float = Gunfire.WEIGHT_VILLAGE if in_village else Gunfire.weight(explosion)
+		RumorBus.report(RumorBus.make_fact(shooter_id, verb, &"", place, weight), saw)
 	if not heard.is_empty():
 		RumorBus.report(RumorBus.make_fact(Gunfire.SOMEONE, Gunfire.verb(explosion), &"", place, Gunfire.weight(explosion)), heard)
 

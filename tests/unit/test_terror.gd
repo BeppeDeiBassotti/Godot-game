@@ -53,3 +53,41 @@ func test_terror_is_a_mood_above_the_scale() -> void:
 	Terror.on_corpse(a, 1, 5.0)
 	assert_eq(MoodRules.word(a, 6.0), "terrorizzato", "finché dura scavalca contento/scontento")
 	assert_eq(MoodRules.word(a, 50.0), MoodRules.scale_word(a.satisfaction), "poi torna la scala")
+
+
+## Scheda 24, gioco punitivo: chi ha visto sparare in paese ricorda il colpevole.
+func _saw_shooting(mind: NpcMind, now: float) -> void:
+	var fact := Memory.new()
+	fact.subject = AgentState.PLAYER_ID
+	fact.verb = Gunfire.VERB_VILLAGE
+	fact.place = &"piazzetta"
+	fact.game_time = now
+	fact.emotional_weight = Gunfire.WEIGHT_VILLAGE
+	mind.memory.add(fact)
+
+
+func test_seeing_the_shooter_again_brings_terror_back() -> void:
+	var rosa := _mind(&"rosa")
+	_saw_shooting(rosa, 10.0)
+	assert_true(Offense.shuns(rosa, AgentState.PLAYER_ID), "sparare in paese è un fatto grave: non ti parla")
+	assert_false(Terror.is_terrified(rosa, 15.0))
+	assert_true(Terror.on_culprit_seen(rosa, AgentState.PLAYER_ID, 15.0), "ti rivede: lo grida")
+	assert_true(Terror.is_terrified(rosa, 15.5), "e torna terrorizzata")
+	assert_eq(Terror.cause_of(rosa), Terror.CAUSE_RETURN)
+	assert_false(Terror.on_culprit_seen(rosa, AgentState.PLAYER_ID, 15.1), "non grida a ogni sguardo")
+
+
+func test_neighbours_who_know_hear_the_shout() -> void:
+	var ines := _mind(&"ines")
+	assert_false(Terror.on_culprit_shouted(ines, AgentState.PLAYER_ID, 15.0), "chi non sa niente non si spaventa per un grido")
+	_saw_shooting(ines, 10.0)
+	assert_true(Terror.on_culprit_shouted(ines, AgentState.PLAYER_ID, 15.0))
+
+
+func test_the_brave_confront_instead_of_hiding() -> void:
+	for id: StringName in [&"ernesto", &"toni", &"cuccurullo", &"rosa", &"ines", &"giulia", &"bill", &"gigi"]:
+		var m := _mind(id)
+		_saw_shooting(m, 10.0)
+		var brave := Offense.stance(m, AgentState.PLAYER_ID) == Offense.Stance.AGGRESSIVE
+		Terror.on_culprit_seen(m, AgentState.PLAYER_ID, 15.0)
+		assert_eq(Terror.is_terrified(m, 15.2), not brave, "%s: chi ha fegato ti affronta, gli altri si chiudono in casa" % id)
