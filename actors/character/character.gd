@@ -131,6 +131,8 @@ var ragdoll_on_death := false
 var ragdoll: Ragdoll
 ## Chi trascina un cadavere va più piano (Player.drag_corpse).
 var drag_slow := 1.0
+## L'andatura dello stato d'animo (MoodRules.gait): scosso più lento, arrabbiato più svelto.
+var mood_pace := 1.0
 
 @onready var model: CharacterModel = get_node_or_null("Model")
 @onready var collision: CollisionShape3D = $CollisionShape3D
@@ -441,7 +443,7 @@ func horizontal_speed() -> float:
 
 
 func current_speed() -> float:
-	return _base_speed() * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow
+	return _base_speed() * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow * mood_pace
 
 
 func _base_speed() -> float:

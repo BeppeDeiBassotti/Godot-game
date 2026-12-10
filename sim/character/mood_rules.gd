@@ -12,16 +12,55 @@ extends RefCounted
 const WORDS := [[65.0, "contento"], [40.0, "così così"], [20.0, "scontento"]]
 
 const TERRIFIED := &"terrorizzato"
-## TODO(milestone 4): ANGRY := &"arrabbiato" (più scontroso: meno favori, risposte secche).
-const NAMES := {&"terrorizzato": "terrorizzato"}
+## Stati calcolati, non salvati (scheda 24, A3). Scosso: le ore dopo che il terrore è
+## passato (cammina piano, sta alla larga dalla compagnia). Arrabbiato: la soddisfazione
+## in fondo alla scala (passo nervoso).
+const SHAKEN := &"scosso"
+const ANGRY := &"arrabbiato"
+const NAMES := {&"terrorizzato": "terrorizzato", &"scosso": "scosso"}
+## Quante ore resta scosso dopo la fine del terrore.
+const SHAKEN_HOURS := 6.0
+## Soddisfazione sotto cui è arrabbiato (l'ultima soglia di WORDS).
+const ANGRY_BELOW := 20.0
+## Andatura per stato: velocità rispetto al passo normale; terrorizzato corre.
+const PACE := {&"scosso": 0.75, &"arrabbiato": 1.1}
+## Da scosso le azioni in compagnia valgono così.
+const SHAKEN_SOCIAL := 0.4
 
 
-## La parola dell'umore adesso: un umore forte se c'è, altrimenti la scala.
+## La parola dell'umore adesso: un umore forte se c'è, poi scosso, altrimenti la scala.
 static func word(mind: NpcMind, now: float) -> String:
 	for key: String in (mind.reaction_watch.get("status", {}) as Dictionary):
 		if has(mind, StringName(key), now):
 			return NAMES.get(StringName(key), key)
+	if is_shaken(mind, now):
+		return NAMES[SHAKEN]
 	return scale_word(mind.satisfaction)
+
+
+## Lo stato del momento, uno solo, quello che conta di più: terrorizzato, scosso,
+## arrabbiato o &"" (tranquillo). È la porta che leggono corpo e scelte (pilastro 1).
+static func state(mind: NpcMind, now: float) -> StringName:
+	if mind == null:
+		return &""
+	if has(mind, TERRIFIED, now):
+		return TERRIFIED
+	if is_shaken(mind, now):
+		return SHAKEN
+	if mind.satisfaction < ANGRY_BELOW:
+		return ANGRY
+	return &""
+
+
+## Il terrore è passato da meno di SHAKEN_HOURS ore.
+static func is_shaken(mind: NpcMind, now: float) -> bool:
+	var until := until_of(mind, TERRIFIED)
+	return now >= until and now < until + SHAKEN_HOURS
+
+
+## L'andatura dello stato: {"sprint": corre, "pace": moltiplica la velocità}.
+static func gait(status: StringName) -> Dictionary:
+	return {"sprint": status == TERRIFIED, "pace": float(PACE.get(status, 1.0))}
 
 
 static func scale_word(satisfaction: float) -> String:
@@ -63,11 +102,14 @@ const TERRIFIED_AWAY := 0.02
 ## Anche i luoghi segnati (MindMemory.place_factor, A6): dove ha visto un morto ci va
 ## malvolentieri, per sempre un po'.
 static func action_factor(mind: NpcMind, action: NpcAction, ctx: WorldContext, now: float) -> float:
+	var factor := 1.0
+	if is_shaken(mind, now) and action.satisfies.has(&"socialita"):
+		factor = SHAKEN_SOCIAL  # le ore dopo lo spavento: niente compagnia
 	if action.target_place == &"":
-		return 1.0
+		return factor
 	var place: PlaceInfo = ctx.places.get(action.target_place)
 	var home := place != null and Household.same_home(place.owner_id, mind.npc_id, ctx.households)
-	var factor := MindMemory.place_factor(mind, action.target_place, home)
+	factor *= MindMemory.place_factor(mind, action.target_place, home)
 	if has(mind, TERRIFIED, now) and not home:
 		factor *= TERRIFIED_AWAY
 	return factor
