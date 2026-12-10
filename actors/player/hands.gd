@@ -60,7 +60,7 @@ var poses := {
 const BLADE_ANGLES := {
 	&"arma_bianca": Vector3(12.0, 18.0, 35.0),
 	&"attrezzo": Vector3(12.0, 18.0, 0.0),
-	&"katana": Vector3(14.0, 18.0, 250.0),
+	&"katana": Vector3(0.0, 14.0, 250.0),
 	&"spada": Vector3(12.0, 16.0, 50.0),
 	&"machete": Vector3(12.0, 18.0, 45.0),
 	&"coltello": Vector3(14.0, 25.0, 40.0),
@@ -68,7 +68,7 @@ const BLADE_ANGLES := {
 ## Spostamento della posa per oggetto (rispetto a quella della categoria), per chi ha il
 ## manico lungo sotto lo schermo e senza si vedrebbe solo la lama.
 const ITEM_OFFSETS := {
-	&"katana": Vector3(-0.04, 0.05, 0.0),
+	&"katana": Vector3(-0.04, 0.02, 0.0),
 	&"spada": Vector3(-0.03, 0.04, 0.0),
 }
 ## La rotazione di una lama dagli angoli di BLADE_ANGLES (vedi sopra).
