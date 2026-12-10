@@ -346,6 +346,11 @@ func _update_household(mind: NpcMind) -> void:
 	if mind.household.door_locked != was_locked or not _doors_synced.has(mind.npc_id):
 		_doors_synced[mind.npc_id] = true
 		locks.set_locked(mind.household.house_id, mind.household.door_locked)
+	elif mind.household.door_locked and home.get(mind.npc_id, false) and not mind.is_asleep() \
+			and not locks.is_locked(mind.household.house_id) and not locks.is_broken(mind.household.house_id):
+		# qualcuno l'ha aperta (una chiave, uno scasso): chi è in casa sveglio se ne accorge
+		# e rigira la chiave. Una serratura forzata resta rotta finché non si ripara.
+		locks.set_locked(mind.household.house_id, true)
 
 
 ## Apre e chiude le botteghe secondo chi c'è al banco (ShopRules). Come per le case, la

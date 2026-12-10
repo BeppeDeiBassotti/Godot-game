@@ -33,6 +33,8 @@ const MAX_CRUMBS := 8
 const MOVING_GROUPS: Array[StringName] = [&"character", &"animal"]
 ## Distanza dal segnaposto del luogo a cui ogni NPC si ferma (vedi spot_near()).
 const SPOT_RADIUS := 0.6
+## Quanto stare lontani dal centro di un vano per fermarsi (punto personale o arrivato).
+const DOORWAY_KEEP_CLEAR := 1.1
 ## Quanto può avanzare lungo il percorso quando si rimette in strada (m).
 const SKIP_AHEAD := 1.5
 ## Se il prossimo punto del percorso è più in alto di così, c'è un gradino da scavalcare.
@@ -172,6 +174,18 @@ func _nearest_door() -> Node3D:
 	return best
 
 
+## Vero se `point` è sulla soglia di una porta (entro DOORWAY_KEEP_CLEAR dal centro del
+## vano): lì non ci si ferma, né come punto personale né come "arrivato abbastanza vicino".
+func in_doorway(point: Vector3) -> bool:
+	for door: Node in _npc.get_tree().get_nodes_in_group(&"porte"):
+		if not door.has_method(&"doorway_center"):
+			continue
+		var c: Vector3 = door.call(&"doorway_center")
+		if Vector2(point.x - c.x, point.z - c.z).length() < DOORWAY_KEEP_CLEAR and absf(point.y - c.y) < 1.5:
+			return true
+	return false
+
+
 # --- Percorso ---------------------------------------------------------------------
 
 ## Calcola il percorso da dove si trova a `target` (porte e scale comprese).
@@ -288,7 +302,7 @@ func spot_near(center: Vector3) -> Vector3:
 		var length := 0.0
 		for i in range(1, path.size()):
 			length += path[i - 1].distance_to(path[i])
-		if not path.is_empty() and length < SPOT_RADIUS * 2.5:
+		if not path.is_empty() and length < SPOT_RADIUS * 2.5 and not in_doorway(wanted):
 			spot = Vector3(wanted.x, center.y, wanted.z)
 	_spots[center] = spot
 	return spot
@@ -476,6 +490,8 @@ func _try_settle(target: Vector3) -> bool:
 		return false
 	if not _is_clear(pos, Vector3(target.x, pos.y, target.z)):
 		return false
+	if in_doorway(pos):
+		return false  # non si pianta sulla soglia: la porta resterebbe aperta e chiude il passo
 	_settled_target = target
 	_settled_at = pos
 	tracker.reset()
