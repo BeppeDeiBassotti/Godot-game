@@ -23,6 +23,13 @@ Dove: `world/corda_campana.gd` (`BellRope`, la corda: piede, cima, dove si posa 
 
 Giocatore e NPC sono lo stesso `Character` (stesse azioni, stesso `Inventory`). Ogni `NpcAction` ha `animation` (es. `&"intagliare"`) e facoltativo `pick_up_item` (es. `&"legna"`). **Oggetti di scena**: mentre fa un'attività l'NPC tiene in mano (o in grembo) l'oggetto che l'animazione mima: `ActivityProps.for_action()` (`sim/activity_props.gd`) lo sceglie dall'animazione (`BY_ANIMATION`: `portatile` → portatile, `zappare` → zappa...) o da `NpcAction.prop` (`ActivityProps.NONE` = niente), e non lo aggiunge se la postazione ce l'ha già sul mobile (`STATION_PROVIDES`); `Character.activity_prop` lo passa al modello, che lo mostra solo mentre fa proprio quell'animazione e intanto nasconde l'oggetto vero nella stessa mano. Come si vede e dove si aggancia sta in `actors/character/prop_models.gd`; i modelli in `assets/modelli/attivita/` (da `genera_oggetti.py`). Un'animazione nuova usata da un'attività va messa in `BY_ANIMATION` (con il suo oggetto) o in `BARE` (a mani vuote): lo controlla `test_activity_props.gd`. `test_character_animations.gd` verifica che ogni azione di ogni NPC in `data/npcs/` abbia un'animazione esistente: aggiungendo un'azione, scegline una o creane una nuova nel generatore.
 
+## Abiti che cambiano (Ernesto per ora)
+
+- Un abitante può avere più abiti: `NpcDefinition.looks` (nome → colori e capi che cambiano, dati in `tools/build_npcs.gd` `ABITI`). `OutfitRules` (`sim/character/outfit_rules.gd`) dice quale mettere: **pigiama** per dormire e a casa tra le 22 e le 6, **lavoro** per spaccare legna e zappare, **lavoro con grembiule** solo per intagliare, altrimenti l'abito di tutti i giorni. Chi non ha l'abito richiesto non cambia.
+- `NpcLook` (`actors/npc/npc_look.gd`) guarda due volte al secondo e rifà i capi (`CharacterOutfit.clear()` + `apply()`).
+- Regola di stile dell'utente: i dettagli dei vestiti sono **solo volumi veri**, mai piani o linee sottili. Pezzi lunghi e curvi (bretelle) = un solo solido con `BodyMesh.sweep()`.
+- Capi nuovi: `gilet_v` (chiuso, tre bottoni per parte, taschini), `contadino` (fibbia), `bretelle`, `maniche_su`, `stivali`, `pigiama`, `colletto`. Foto di prova: `tools/foto/foto_abitanti.gd vestito=lavoro|pigiama`, `tools/foto/ernesto_lavori.tscn`.
+
 ## Prestazioni del corpo
 
 Regole per tenere leggero il fotogramma anche su un PC lento (dal 12/12/2026, dopo il calo visto con tutto il paese in panico):

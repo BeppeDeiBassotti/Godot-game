@@ -41,4 +41,10 @@ static func lines() -> Dictionary:
 		"chiacchiera@alta": ["Oggi ho scritto dieci pagine. Dieci! Cioè, della tesi. Sì. Della tesi.", "Stamattina i larici erano tutti d'oro. Praticamente uno screensaver, ma vero."],
 		"come_va@alta": ["Benissimo! Tipo, sospettosamente bene.", "Alla grande. Oggi niente call, niente ansia, solo larici."],
 		"congedo@alta": ["Ciao ciao! E se vedi una bella luce, chiamami! Urla, cioè.", "A dopo! Oggi offro io. Tipo un caffè. Simbolico."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Ma cos'era?! Cioè, uno sparo?!", "Oddio. No, sul serio?"],
+		"riflesso_rumore": ["Tipo, l'hai sentito anche tu?", "Chi c'è? Ok, non fa ridere."],
+		"riflesso_caduta": ["Oh! Cos'è caduto?", "Se era il portatile, muoio."],
+		"riflesso_a_terra": ["Ehi! Tutto ok?!", "Oddio, è cadut((o|a))! Tipo, malissimo!"],
 	}

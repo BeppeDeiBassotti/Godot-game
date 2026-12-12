@@ -73,7 +73,7 @@ static func topics() -> Array[DialogueTopic]:
 			"min_rapport_half": 45.0, "teaches_half": [&"chiara_fondo_non_basta"],
 			"answer_truth": "Gioco. Di notte, col telefono, in piazza dove c'è campo. Ho perso dei soldi con gente di Torino che mi scrive lettere brutte. E ho preso dal fondo della scuola. Lo rimetto. Lo rimetto, giuro. 'Lo rimetterò': futuro semplice.",
 			"min_rapport_truth": 85.0, "teaches_truth": [&"chiara_gioca"],
-			"lie": "Il gasolio è aumentato, te l'ho detto. Le caldaie bevono più di Gigi.",
+			"lie": "Il gasolio è aumentato, te l'ho detto. Le caldaie bevono più di Bill.",
 			"lie_teaches": [&"chiara_dice_gasolio"],
 		}),
 		T.topic(&"c_telefono", "Ti ho vista in piazza a notte fonda, col telefono.", {

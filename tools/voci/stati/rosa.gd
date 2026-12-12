@@ -48,4 +48,10 @@ static func lines() -> Dictionary:
 		"offeso@nemico": ["Ancora? Tesoro no, a te tesoro non lo dico. Fuori da qui, e la lingua lavatela."],
 		"parolaccia_offeso@nemico": ["Bravo, bravo. Anche sboccato. Stasera lo sa tutto il paese, questo pure."],
 		"tono_diretto_male@nemico": ["Abbassa la cresta. Qui dentro comando io, e tu sei appena tollerato."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Gesù! Uno sparo, uno sparo!", "Oddio, tesoro, cos'è stato?!"],
+		"riflesso_rumore": ["Chi c'è? Chi c'è?", "Cos'era, tesoro? L'hai sentito?"],
+		"riflesso_caduta": ["Se è un bicchiere, lo paghi. Lo paghi.", "Cos'è caduto? Cos'è caduto?"],
+		"riflesso_a_terra": ["Tesoro! Tesoro, tutto bene?!", "Oddio, è per terra! Aiutatelo!"],
 	}

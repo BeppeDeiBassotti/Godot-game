@@ -11,7 +11,7 @@ const A := VoiceProfile.Address
 ## Dà del tu a tutti: per lui il Lei è roba da città.
 static func voice() -> VoiceProfile:
 	var v := V.voice(&"ottavio", A.TU, 0.0, "corto",
-		"Portalettere di poche parole, con la capra Ginevra in stalla. Taglia le frasi, saluta a metà, parla di posta, del cane e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti.")
+		"Portalettere di poche parole, con la capra Ginevra in stalla. Taglia le frasi, saluta a metà, parla di posta, di Otto e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti.")
 	v.openers = ["Mh.", "Eh.", "Uhm."]
 	v.low_mood_openers = ["Mh.", "Uhm."]
 	v.opener_chance = 0.3
@@ -36,7 +36,7 @@ static func voice() -> VoiceProfile:
 			"...",
 			"Ginevra oggi è nervosa. Lei sente le bugie. Tu ne hai dette?",
 			"Quella nuvola sembra Ginevra. O Ginevra sembra una nuvola. Dipende da dove guardi.",
-			"Il cane abbaia alla miniera. Tutte le sere. Io lo lascio fare.",
+			"Otto abbaia alla miniera. Tutte le sere. Io lo lascio fare.",
 			"Una volta una mucca mi ha guardato per un'ora. Poi è andata via. Ci penso ancora.",
 			"Il latte di oggi è buono. Lo sento dal rumore nel secchio.",
 		],
@@ -69,7 +69,7 @@ static func voice() -> VoiceProfile:
 		"mondo_impegno_ritardo": ["Sono in ritardo: {impegno}. Le bestie non aspettano."],
 		"attivita_stalla": ["Bene. Mangia e fa latte. Altro non chiede.", "Sta bene. Meglio di me."],
 		"attivita_stalla_sera": ["Tranquilla. La sera è buona. Mi racconta la giornata."],
-		"attivita_pascolo": ["Erba ce n'è. Ginevra sale, io dietro. Il cane davanti."],
+		"attivita_pascolo": ["Erba ce n'è. Ginevra sale, io dietro. Otto davanti."],
 		"attivita_carte": ["Perdo. Come sempre."],
 		"come_va": ["Va.", "Come la posta. Su e giù.", "Bene. Ginevra ha mangiato. Allora bene."],
 		"come_va@bassa": ["Male. Ginevra zoppica. E io con lei."],
@@ -93,21 +93,21 @@ static func voice() -> VoiceProfile:
 		"opinione_rifiuto": ["Degli altri non parlo. Di Ginevra sì."],
 		"opinione_se_stesso": ["Io? Porto la posta. E tengo Ginevra. O lei tiene me. Basta."],
 		"opinione@su=ernesto+": ["Ernesto è un amico. Non dire niente di male su di lui."],
-		"opinione@su=ernesto-": ["Ernesto porta qualcosa alla miniera, di notte. Il cane lo segue. Io no."],
+		"opinione@su=ernesto-": ["Ernesto porta qualcosa alla miniera, di notte. Otto lo segue. Io no."],
 		"opinione@su=rosa+": ["Rosa mi tiene da parte il caffè, quando porto il sacco. Anche quando non lo chiedo."],
 		"opinione@su=rosa-": ["Rosa? Ginevra non si fida. E nemmeno io."],
 		"opinione@su=don_livio+": ["Il prete è buono. Ha paura di tutto, ma è buono."],
-		"opinione@su=don_livio-": ["Il prete sale sul campanile di notte. O forse no. Chiedi al cane."],
+		"opinione@su=don_livio-": ["Il prete sale sul campanile di notte. O forse no. Chiedi a Otto."],
 		"opinione@su=giulia+": ["La ragazza ha gli occhi di suo nonno. Ginevra l'ha notato subito."],
 		"opinione@su=giulia-": ["La ragazza fa troppe domande. Ginevra se ne va, quando fai troppe domande. Io pure."],
 		"mondo_arma_paura": ["Metti via {arma}. Le bestie si spaventano. Io pure.", "{arma}. No. Giù."],
 		"mondo_arma_casa": ["{arma} in casa mia? Fuori."],
 		"mondo_arma_freddo": ["{arma}. Bass((o|a)). Qui si spara solo ai lupi."],
-		"mondo_arma_addosso": ["{arma}. Mh. Il cane ti guarda. Anche io."],
+		"mondo_arma_addosso": ["{arma}. Mh. Otto ti guarda. Anche io."],
 		"mondo_attrezzo": ["{arma}. Bene. Lavori."],
 		"mondo_impegno_ora": ["Ho da fare. {impegno}. Dopo."],
 		"mondo_impegno": ["Alle {ora}: {impegno}. Poi le bestie."],
-		"mondo_nebbia": ["Nebbia. Ginevra mi sta attaccata alla gamba. Fai anche tu così. Non con la mia gamba.", "Con la nebbia il cane sente cose che noi non sentiamo."],
+		"mondo_nebbia": ["Nebbia. Ginevra mi sta attaccata alla gamba. Fai anche tu così. Non con la mia gamba.", "Con la nebbia Otto sente cose che noi non sentiamo."],
 		"mondo_sereno": ["Sereno. Ginevra è contenta. Allora anche io."],
 		"mondo_velato": ["Cambia il tempo. Ginevra lo sa da ieri."],
 		"mondo_notte": ["Di notte in giro. Come le volpi. Mh."],

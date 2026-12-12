@@ -36,7 +36,7 @@ static func voice() -> VoiceProfile:
 			"La montagna è paziente. Prima o poi si riprende tutto, neh.",
 			"Ai miei tempi si lavorava dieci ore sotto terra, e la sera si cantava. Adesso si lavora niente e ci si lamenta.",
 			"[[Una capra|Un camoscio|Un gufo]]. È quello che sto intagliando. Il legno decide lui cosa vuole diventare.",
-			"Il maiale trova i tartufi meglio di un cane. E non chiede niente in cambio, a differenza dei cani. E della gente.",
+			"La Contessa trova i tartufi meglio di un cane. È un maiale, sì. E non chiede niente in cambio, a differenza dei cani. E della gente.",
 			"Non mi piace quando la nebbia sta ferma. Vuol dire che aspetta qualcosa.",
 		],
 		"chiacchiera@amico": ["<<Lei|Tu>> sì che ascolta. Qui nessuno ascolta più, parlano e basta.", "Quando ero bocia scendevo in galleria con mio padre. Mi teneva la mano al buio. Ecco. Non so perché <<glielo|te lo>> racconto."],

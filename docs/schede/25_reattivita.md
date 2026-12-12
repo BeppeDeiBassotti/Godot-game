@@ -30,6 +30,16 @@ Dopo il primo pezzo (R1):
 | Pistola in pugno a 3 m | 3 su 4 | 0,7 s |
 | Uno sparo a 10 m | tutti | sobbalzo sfalsato tra 0,15 e 0,4 s, poi chi deve scappare scappa |
 
+Dopo R2–R6 (12/12/2026, sera):
+
+| Stimolo | Reagiscono | Cosa si vede |
+| --- | --- | --- |
+| Un altro abitante gli arriva a 2 m | 5 su 5 | 0,3 s: alzano gli occhi (prima 0 su 4) |
+| Un altro abitante cade a terra a 3 m | tutti | sobbalzo a 0,3 s, poi dopo 4–5 s due vanno a vedere: «Vado a vedere», «Oh! Sveglia!» |
+| Un rumore forte a 4 m | tutti | si voltano a 0,4 s, uno si incammina a vedere |
+| Il giocatore a 70 cm dalla faccia | tutti | a 1,7 s battuta («Un passo indietro, per piacere») e passo indietro |
+| Arma puntata a 4 m | chi lo vede | si gela, battuta; mani alzate per chi ha paura |
+
 ## 2. Le quattro cause
 
 1. **Vedono solo il giocatore.** `actors/npc/perception.gd` osserva solo lui. Gli abitanti non si vedono tra loro, non vedono gli oggetti, e `WorldState.noise_made` lo ascoltavano solo zombie e Lungo. Il resto arriva come ricordo (elenco di testimoni per distanza) senza che il corpo faccia niente.
@@ -61,11 +71,11 @@ Costo: zero a riposo. Il riflesso scatta solo quando arriva un evento; niente ra
 | PR | Cosa | Stato |
 | --- | --- | --- |
 | **R1** | Il primo riflesso: `Reflex` (regole) + `NpcReflex` (corpo). Rumori, spari, esplosioni, cose che cadono (`Pickup`), uno che finisce a terra. Ritardo casuale secondo l'attenzione, carattere (fegato, curiosità), assuefazione, niente coro. Sobbalzo prima della fuga. Vista ai tempi giusti. Niente «Chi c'è?» a chi è in piena vista. Misura `reattivita` in CI | fatta |
-| **R2** | Si vedono tra loro e vedono le cose: percezione degli altri abitanti a bassa frequenza e solo vicino al giocatore (distanza e cono prima, raggio solo da vicino); cenno a chi passa, accorgersi con gli occhi di uno a terra, di un'arma, di un morto (oggi è un raggio) | da fare |
-| **R3** | Curiosità: collegare `Alertness.respond()` (tende l'orecchio, va a vedere, si chiude, chiama) con un punto da controllare; reazioni di gruppo con le parti e un tetto (uno va, uno chiama l'appuntato, gli altri guardano da lontano) | da fare, insieme alla scheda 20 (H2–H6) |
-| **R4** | Il modo di fare del giocatore: arma estratta o puntata (passo indietro, mani alzate), stargli addosso, sbarrargli la strada («permesso!»), seguirlo, correre o saltare in casa. Battute scelte da regole, la più specifica vince | da fare |
-| **R5** | Gesti nuovi nel modello: mani alzate, indicare, passo indietro, coprirsi la testa, guardarsi intorno dopo un rumore | da fare |
-| **R6** | Il mondo: pioggia (ripararsi, affrettarsi), buio, porte trovate aperte, cose fuori posto (`WorldItems`) | da fare |
+| **R2** | Si vedono tra loro: `Glance` + `NpcGlance`. Ogni mezzo secondo, e solo vicino al giocatore, alzano gli occhi su chi passa o gli arriva vicino, fanno un cenno a chi stimano, e se vedono uno a terra parte il riflesso forte | fatta (#267) |
+| **R3** | Curiosità: `Investigate` + `NpcInvestigate`. Dopo un rumore che non torna **uno solo** va a vedere, si guarda intorno, dice la sua e torna; gli altri restano girati. Da uno a terra ci vanno in due. Verso gli spari non va nessuno | fatta (#267); l'allerta che dura ore (`Alertness`) resta alla scheda 20 |
+| **R4** | Il modo di fare del giocatore: `Manners` + `NpcManners`. Addosso (passo indietro e battuta), in mezzo («Permesso!»), dietro a lungo (si volta e chiede), sotto la mira (si gela; chi ha paura alza le mani e arretra, chi ha fegato sfida) | fatta (#267); correre o saltare in casa: da fare |
+| **R5** | Gesti nuovi nel modello: `mani_alzate`, `indicare`, `coprirsi` (uno sparo: chinati con le mani sulla testa) | fatta (#267) |
+| **R6** | Il mondo: una porta che si apre o si chiude fa alzare gli occhi (`porta`); di notte si è più nervosi (un'occhiata diventa girarsi) | in parte (#267). **Pioggia**: nel gioco non esiste ancora (`Weather` ha solo sereno e nebbia), si fa quando arriva. **Cose fuori posto e porte trovate aperte**: con le stanze della scheda 20 (`WorldItems`, `Alertness`) |
 
 Ogni PR rilancia `reattivita` e scrive i numeri nuovi nella tabella della sezione 1. Le battute di ripiego sono corte; le voci di ognuno le scrive il lavoro sui dialoghi (situazioni `riflesso_sparo`, `riflesso_rumore`, `riflesso_caduta`, `riflesso_a_terra`).
 

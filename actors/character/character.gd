@@ -20,6 +20,8 @@ signal equipment_changed(slot: StringName, item: ItemInstance)
 ## Ha incassato un colpo (`down` = è finito a terra, svenuto). Vedi CharacterCombat.
 @warning_ignore("unused_signal")
 signal got_hit(attacker_id: StringName, damage: float, down: bool)
+## Verso dove andava l'ultimo colpo incassato (serve a mostrare da dove è arrivato).
+var last_hit_dir := Vector3.ZERO
 ## Ha parato un colpo di `attacker_id` (perfect = a tempo: l'altro resta scoperto).
 @warning_ignore("unused_signal")
 signal blocked(perfect: bool, attacker_id: StringName)

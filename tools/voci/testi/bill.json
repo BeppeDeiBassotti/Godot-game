@@ -4712,6 +4712,38 @@
 			{
 				"testo": "Vai, capo, vai! E se trovi un euro, tienilo tu! Oggi sono ricco dentro!"
 			}
+		],
+		"riflesso_sparo": [
+			{
+				"testo": "Giù, capo! Giù!"
+			},
+			{
+				"testo": "Oh no. No no no. Sparano!"
+			}
+		],
+		"riflesso_rumore": [
+			{
+				"testo": "Chi è? Non ho niente, capo!"
+			},
+			{
+				"testo": "L'hai sentito, capo? Non ero io."
+			}
+		],
+		"riflesso_caduta": [
+			{
+				"testo": "Non l'ho toccato io, capo!"
+			},
+			{
+				"testo": "Eh? È cascato qualcosa."
+			}
+		],
+		"riflesso_a_terra": [
+			{
+				"testo": "Capo! Ehi! Tutto bene?!"
+			},
+			{
+				"testo": "È andato giù! Io lo so com'è, per terra."
+			}
 		]
 	}
 }

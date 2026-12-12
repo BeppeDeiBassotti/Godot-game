@@ -43,4 +43,10 @@ static func lines() -> Dictionary:
 
 		# compagne delle battute che avevano una sola variante per lo stato
 		"accusa_offeso@nemico": ["Mh. Senti chi parla. La volpe che conta le galline degli altri."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Fucilata. Bianchina, qui!", "Mh! Chi spara alle bestie?"],
+		"riflesso_rumore": ["Chi gira? Mh.", "Cos'era? Non era vento."],
+		"riflesso_caduta": ["Cascato qualcosa.", "Mh? Sasso?"],
+		"riflesso_a_terra": ["Oh! Su, in piedi! Ti sei rotto?", "È andato giù come un vitello sul ghiaccio."],
 	}
