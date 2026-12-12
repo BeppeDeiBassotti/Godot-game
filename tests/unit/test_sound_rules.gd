@@ -23,7 +23,8 @@ func test_birds_by_day_crickets_by_night() -> void:
 	assert_almost(night[&"amb_grilli"], 1.0)
 	var dawn := SoundRules.ambience_mix(6.0)
 	assert_almost(dawn[&"amb_uccelli"], 0.5)
-	assert_true(night[&"amb_vento"] > noon[&"amb_vento"], "di notte il vento si sente di più")
+	assert_false(noon.has(&"amb_vento"), "niente vento di fondo: sembrava il mare")
+	assert_false(night.has(&"amb_vento"))
 
 
 func test_surface_from_metadata_wins() -> void:

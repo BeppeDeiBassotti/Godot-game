@@ -11,6 +11,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Strumenti
 - **Sfera onnisciente di debug** (tasto **F2**, PR #279): una pallina luminosa ti fluttua accanto e ti segue; F2 apre una finestra dove chiedi in italiano cosa succede nel paese e perché ("perché Rosa è scappata?", "cosa ricorda Ernesto di me?"). Risponde Claude Haiku guardando i dati vivi (schede e ricordi degli abitanti, registro di gioco, giocatore), senza cambiare niente. Serve una chiave API di Anthropic, salvata solo sul PC (guida `docs/SFERA_ONNISCIENTE.md`).
 
+### Audio
+- **Niente più suono del mare** (PR #277): tolti il vento di fondo, un fruscio continuo che sembrava la risacca del mare, e lo scroscio della fontana in piazza. Restano uccelli di giorno e grilli di notte.
+
 ### Modelli e asset
 - **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
 
