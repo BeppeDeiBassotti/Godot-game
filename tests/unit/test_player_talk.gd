@@ -135,3 +135,10 @@ func test_shaken_villager_greets_shaken() -> void:
 	for i in 10:
 		var line := PhraseBook.pick(books, &"saluto", mind, 10.0, rng, &"", &"", MoodRules.SHAKEN)
 		assert_eq(line.mood_state, MoodRules.SHAKEN, "scossa, non saluta come sempre: %s" % line.text)
+
+
+func test_greeting_placeholder_outside_the_dialogue() -> void:
+	var e := _ernesto()
+	assert_eq(PlayerTalk.with_greeting("{saluto}, {tuo_nome}.", e[0], 20.0), "Cerea, {tuo_nome}.", "al passaggio {saluto} non resta scritto com'è")
+	assert_eq(PlayerTalk.with_greeting("Mh.", e[0], 20.0), "Mh.")
+	assert_eq(PlayerTalk.with_greeting("{saluto}.", null, 9.0), "Buongiorno.")

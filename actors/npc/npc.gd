@@ -546,7 +546,8 @@ func _react_to_player(delta: float) -> bool:
 ## `listener` = a chi la dice (il giocatore, se non si sa).
 func line_for(situation: StringName, fallback: String, listener: StringName = LineGrammar.PLAYER) -> String:
 	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng, &"", &"", MoodRules.state(mind, GameClock.time.total_hours))
-	return LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
+	var text := LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
+	return PlayerTalk.with_greeting(text, mind, GameClock.time.hour())
 
 
 func _player() -> Character:
