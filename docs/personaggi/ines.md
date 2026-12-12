@@ -60,7 +60,7 @@ Vuole **una casa che non si rompa**: ne ha già rotta una (a Genova, I2). È sca
 ## Emozioni
 
 - **Contenta**: canta, cucina troppo, porta da mangiare ai vicini.
-- **Arrabbiata**: parla genovese stretto, sbatte le pentole, poi le passa in mezz'ora.
+- **Arrabbiata**: parla il dialetto del paese con dentro le parolacce genovesi imparate al porto, sbatte le pentole, poi le passa in mezz'ora.
 - **Triste**: pulisce. Pulisce casa da cima a fondo anche alle undici di sera.
 - **Terrorizzata** (💡 stile: **urla e si chiude**, ma prima recupera Michele): corre a chiamare il figlio per nome, lo trascina in casa e chiude a doppia mandata. Al volo: "Michele! Michele, a casa, subito!" · "Non mi tocchi! Non si avvicini!" · "Madonna santa, Madonna santa…"
 - **Di fretta**: "Scusi, ho il sugo sul fuoco!" · "Dopo, dopo, che il bambino…"
@@ -69,7 +69,7 @@ Vuole **una casa che non si rompa**: ne ha già rotta una (a Genova, I2). È sca
 ## Memoria
 
 - **Profilo**: 💡 rancore 35, gratitudine 95. Dimentica i torti in fretta, i favori mai.
-- **Non dimentica mai**: chi alza le mani (`hit`, `threatened`), chi è gentile con Michele, chi le ha dato una mano quando è arrivata.
+- **Non dimentica mai**: chi alza le mani (`hit`, `threatened`), chi è gentile con Michele, chi le ha dato una mano quando è tornata.
 - **Dimentica subito**: le offese a parole, i debiti piccoli.
 - **Ricordi di partenza** (💡):
   1. La notte della fuga da Genova, la corriera dell'ultima ora, il paese buio come l'aveva lasciato, Rosa che le apre la porta senza chiedere niente.
@@ -79,7 +79,7 @@ Vuole **una casa che non si rompa**: ne ha già rotta una (a Genova, I2). È sca
 
 ## Come parla
 
-Svelta, affettuosa e decisa; "Madonna santa"; dà del Lei per due battute, poi del tu a tutti. Su Michele è dolce e chiusa: lo copre. 💡 Aggiunte: parole genovesi quando si arrabbia o si commuove ("belin", "mugugno", "Ma va' a ciapâ i ratti"); chiama tutti "caro" o "cara" dopo un'ora che li conosce.
+Svelta, affettuosa e decisa; "Madonna santa"; dà del Lei per due battute, poi del tu a tutti. Su Michele è dolce e chiusa: lo copre. 💡 Aggiunte: le parole genovesi prese in tre anni al porto, quando si arrabbia o si commuove ("belin", "mugugno", "Ma va' a ciapâ i ratti"); chiama tutti "caro" o "cara" dopo un'ora che li conosce.
 
 ## Segreti
 
