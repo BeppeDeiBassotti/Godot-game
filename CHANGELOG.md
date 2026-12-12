@@ -40,6 +40,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Meno frasi uguali tra abitanti** (PR #258): circa 140 battute che più abitanti dicevano identiche sono riscritte nella voce di ognuno (restano uguali solo i monosillabi). Corretti anche gli anni di miniera di Ernesto (22), il "pari da vent'anni" di Gigi con Bill, il Lei della Pina e il tu di Rosa.
 
 ### IA NPC
+- **Le cose che cadono si sentono sempre** (PR #275): un oggetto che cade su un pendio e rimbalza o rotola via ora fa comunque girare chi è vicino (prima a volte non contava come caduta).
 - **Niente più cuore sopra chi viene colpito** (PR #272): Don Livio, Rosa e gli altri che di solito nascondono quello che provano, presi a colpi d'ascia o spaventati da uno sparo, mostravano il cuore (il loro "sorriso di comodo"). Ora uno spavento vero (colpi, spari, un morto, un'arma puntata, la fuga) mostra sempre il punto esclamativo; il sorriso finto resta solo nelle chiacchiere, quando mentono o gli fai una domanda scomoda.
 - **Si guardano tra loro** (PR #267, scheda 25): gli abitanti alzano gli occhi su chi gli passa davanti, fanno un cenno con la mano a chi stimano, e se vedono qualcuno a terra sobbalzano anche se non l'hanno visto cadere.
 - **Uno va a vedere** (PR #267): dopo un rumore strano uno solo dei presenti dice «Vado a vedere», cammina fin lì, si guarda intorno e torna; gli altri restano girati a guardare e qualcuno indica. Da uno finito a terra ci vanno in due.
