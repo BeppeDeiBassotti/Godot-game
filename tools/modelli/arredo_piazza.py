@@ -36,15 +36,14 @@ def panchina() -> tuple[Mesh, Mesh]:
 	m.box((-0.78, 0.41, -0.18), (0.78, 0.47, -0.12), "legno_scuro")
 	for x in (-0.7, 0.7):
 		m.prism_y((x, 0, -0.245), 0.02, 5, 0.53, 0.545, "ferro")
-	# schienale: quattro assi larghe inclinate + due montanti che sporgono col cappello
+	# schienale: quattro assi larghe inclinate + tre montanti dietro
 	for i in range(4):
 		y = 0.6 + i * 0.15
 		dz = 0.26 + (y - 0.5) * 0.28
 		m.box((-0.99, y, dz), (0.99, y + 0.13, dz + 0.05), "legno" if i % 2 == 0 else "legno_chiaro")
+	# montanti: stanno dietro alle assi (non davanti) e finiscono al bordo dell'asse più alta
 	for x in (-0.68, 0.0, 0.68):
-		m.obox((x, 0.9, 0.34), (1, 0, 0), (0, 1, 0.28), 0.08, 0.95, 0.07, "legno_scuro")
-	for x in (-0.68, 0.68):
-		m.box((x - 0.06, 1.4, 0.4), (x + 0.06, 1.46, 0.5), "legno_scuro")  # testa del montante
+		m.obox((x, 0.86, 0.45), (1, 0, 0), (0, 1, 0.28), 0.08, 0.66, 0.07, "legno_scuro")
 	c.box((-0.99, 0, -0.3), (0.99, 0.5, 0.36), "pietra")
 	return m, c
 
