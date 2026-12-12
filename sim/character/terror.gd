@@ -53,7 +53,7 @@ static func terrify(mind: NpcMind, hours: float, cause: StringName, now: float) 
 		mind.household.become_cautious(CAUTIOUS_HOURS)
 	if fresh:
 		mind.agent.add_mood(MOOD * nerve(mind))
-		ReactionRules.react(mind, Reaction.Kind.ALARM, &"", now)
+		ReactionRules.fright(mind, &"", now)
 	return fresh
 
 

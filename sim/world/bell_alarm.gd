@@ -46,7 +46,7 @@ func should_alarm(now: float) -> bool:
 static func alarm(mind: NpcMind, ringer: StringName, saw: bool, now: float) -> bool:
 	if mind == null or mind.is_knocked_out():
 		return false
-	ReactionRules.react(mind, Reaction.Kind.ALARM, ringer if saw else &"", now)
+	ReactionRules.fright(mind, ringer if saw else &"", now)
 	if mind.agent != null:
 		mind.agent.add_mood(MOOD * (1.0 if saw else 0.5))
 	if Childhood.is_child(mind) or not _knows(mind, GO_SEE_ACTION):

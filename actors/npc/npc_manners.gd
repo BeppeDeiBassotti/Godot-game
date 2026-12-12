@@ -104,7 +104,7 @@ func _react(event: Manners.Event, player: Character, regard: float) -> void:
 	if situation != &"" and _npc.voice.can_speak():
 		_npc.say_line(_npc.line_for(situation, Manners.fallback(situation, _rng)))
 		_npc.voice.hush(0.6)
-	ReactionRules.react(mind, Manners.feeling(event), player.character_id, GameClock.time.total_hours)
+	ReactionRules.react(mind, Manners.feeling(event), player.character_id, GameClock.time.total_hours, event == Manners.Event.AIMED_AT)
 	if Manners.steps_back(event, courage) and not _npc.seated:
 		_back_left = BACK_SECONDS
 	match event:
