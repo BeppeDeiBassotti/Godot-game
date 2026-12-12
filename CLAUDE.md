@@ -89,6 +89,7 @@ Le descrizioni dei sistemi stanno in `docs/sistemi/`, una pagina per gruppo. **P
 | `docs/sistemi/segreti.md` | Segreti e indizi: i dati per abitante, quanto ne sa il giocatore, quanto un segreto è uscito |
 | `docs/sistemi/legge.md` | L'appuntato, multe, arresti, cella, cauzione, evasione |
 | `docs/sistemi/casa_della_zia.md` | I lavori sulla casa del giocatore: materiali, attrezzi, ore, aiuto degli abitanti |
+| `docs/sistemi/missioni.md` | Le missioni (tasto M): chi le propone e quando, passi, consegna e ricompensa; la prima, i porcini di Tóni; i funghi senza nome finché non hai la guida |
 
 Regole che attraversano tutti i sistemi (i dettagli sono nelle pagine):
 

@@ -132,6 +132,7 @@ const VERBS := {
 	&"foraged_unlicensed": "{s} raccoglie funghi senza il patentino{luogo}",
 	&"armed_in_village": "{s} girava armato in paese{luogo}, contro l'ordinanza",
 	&"got_permit": "{s} ha fatto il patentino per i funghi in municipio",
+	&"did_quest": "{s} ha fatto un lavoro per {o}",
 	&"officer_fired": "{s} ha sparato a {o}{luogo}",
 }
 
