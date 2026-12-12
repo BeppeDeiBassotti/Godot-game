@@ -43,7 +43,7 @@ def panchina() -> tuple[Mesh, Mesh]:
 		m.box((-0.99, y, dz), (0.99, y + 0.13, dz + 0.05), "legno" if i % 2 == 0 else "legno_chiaro")
 	# montanti: stanno dietro alle assi (non davanti) e finiscono al bordo dell'asse più alta
 	for x in (-0.68, 0.0, 0.68):
-		m.obox((x, 0.86, 0.45), (1, 0, 0), (0, 1, 0.28), 0.08, 0.66, 0.07, "legno_scuro")
+		m.obox((x, 0.8, 0.43), (1, 0, 0), (0, 1, 0.28), 0.08, 0.78, 0.07, "legno_scuro")
 	c.box((-0.99, 0, -0.3), (0.99, 0.5, 0.36), "pietra")
 	return m, c
 
