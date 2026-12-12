@@ -50,7 +50,7 @@ def panchina() -> tuple[Mesh, Mesh]:
 
 def lampione() -> tuple[Mesh, Mesh]:
 	"""Lampione di ferro battuto: base a gradini con fasce d'ottone, fusto che si assottiglia,
-	braccio con riccio e un cestello di gerani appeso, lanterna a sei vetri con cappello a cuspide.
+	braccio con riccio, lanterna a sei vetri con cappello a cuspide.
 	La lanterna resta a 0,5 m davanti al palo, a 2,9–3,08 m (la luce è messa lì da genera_paese.py)."""
 	m, c = Mesh(), Mesh()
 	m.frustum((0, 0, 0), 0.24, 0.2, 0.0, 0.1, 8, "pietra_scura")
@@ -74,15 +74,6 @@ def lampione() -> tuple[Mesh, Mesh]:
 	m.frustum((0, 0, 0.5), 0.17, 0.12, 3.06, 3.12, 6, "ferro")
 	m.frustum((0, 0, 0.5), 0.12, 0.0, 3.12, 3.3, 6, "ferro")
 	m.prism_y((0, 0, 0.5), 0.025, 6, 3.3, 3.34, "ottone")
-	# cestello di gerani appeso al fusto (dalla parte del braccio, alto 2,1 m)
-	m.frustum((0, 0, -0.2), 0.14, 0.1, 1.95, 2.12, 7, "rame")
-	m.frustum((0, 0, -0.2), 0.15, 0.15, 2.12, 2.15, 7, "ruggine")
-	m.obox((0, 2.1, -0.11), (0, 0, 1), (0, 1, 0), 0.14, 0.05, 0.03, "ferro")
-	rng = random.Random(3)
-	for _ in range(6):
-		a, r = rng.random() * math.tau, rng.random() * 0.1
-		m.frustum((math.cos(a) * r, 0, -0.2 + math.sin(a) * r), 0.07, 0.0, 2.14, 2.27, 5, "edera")
-		m.frustum((math.cos(a) * r * 0.8, 0, -0.2 + math.sin(a) * r * 0.8), 0.05, 0.0, 2.24, 2.33, 5, "geranio" if rng.random() < 0.7 else "giallo")
 	c.box((-0.14, 0, -0.14), (0.14, 3.2, 0.14), "ferro")
 	return m, c
 
@@ -237,27 +228,6 @@ def fioriera_tinozza() -> tuple[Mesh, Mesh]:
 		a, r = rng.random() * math.tau, 0.05 + rng.random() * 0.28
 		m.lathe([(0.0, -0.06), (0.07, -0.01), (0.05, 0.05), (0.0, 0.07)], 5, "giallo" if i % 3 else "bianco", center=(math.cos(a) * r, 0.86 + (0.3 - r) * 0.2, math.sin(a) * r))
 	c.prism_y((0, 0, 0), 0.44, 8, 0.0, 0.55, "legno")
-	return m, c
-
-
-def fioriera_aiuola() -> tuple[Mesh, Mesh]:
-	"""Aiuola rialzata con un bordo di sassi, un cipresso-abetino al centro e fiori viola e arancio."""
-	m, c = Mesh(), Mesh()
-	rng = random.Random(17)
-	n = 10
-	for i in range(n):
-		a = math.tau * i / n
-		m.prism_y((math.cos(a) * 0.95, 0, math.sin(a) * 0.95), 0.22 + rng.random() * 0.06, 5, 0.0, 0.2 + rng.random() * 0.08, "pietra" if i % 2 else "pietra_chiara", rot=a)
-	m.frustum((0, 0, 0), 0.88, 0.8, 0.0, 0.22, 10, "terra")
-	m.frustum((0, 0, 0), 0.8, 0.8, 0.22, 0.27, 10, "erba")
-	m.frustum((0, 0, 0), 0.1, 0.08, 0.24, 0.4, 6, "corteccia")
-	m.frustum((0, 0, 0), 0.4, 0.0, 0.34, 1.0, 6, "abete")
-	m.frustum((0, 0, 0), 0.3, 0.0, 0.8, 1.35, 6, "abete_chiaro")
-	for i in range(14):
-		a, r = rng.random() * math.tau, 0.4 + rng.random() * 0.35
-		col = ("uva", "zucca", "giallo", "geranio")[i % 4]
-		m.lathe([(0.0, -0.05), (0.07, 0.0), (0.0, 0.1)], 5, col, center=(math.cos(a) * r, 0.34, math.sin(a) * r))
-	c.prism_y((0, 0, 0), 1.1, 8, 0.0, 0.3, "pietra")
 	return m, c
 
 
