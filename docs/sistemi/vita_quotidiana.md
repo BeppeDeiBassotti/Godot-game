@@ -45,7 +45,7 @@ Dispensa (`uses_pantry` consuma, `restocks_pantry` riempie, `PantryConsideration
 
 ## Postazioni
 
-Un'azione con `station` (tipo di `Workstation`, `world/postazione.gd`: `cucina`, `dietro_banco`, `carte`, `mungere`, `altare`, `campana`, `zappare`, `spaccare_legna`, `intagliare`, `leggere`, `scrivere`, `lavarsi`, `posta`, `fotografare`) si fa alla postazione libera di quel tipo nel luogo, girati dalla parte giusta; le animazioni da seduti (`NpcSpot.SEATED`) senza postazione cercano un posto a sedere. Lo gestisce `actors/npc/npc_spot.gd` (`NpcSpot`, aiutante di `npc.gd`).
+Un'azione con `station` (tipo di `Workstation`, `world/postazione.gd`: `cucina`, `dietro_banco`, `carte`, `mungere`, `altare`, `campana`, `zappare`, `spaccare_legna`, `intagliare`, `leggere`, `scrivere`, `lavarsi`, `posta`, `fotografare`) si fa alla postazione libera di quel tipo nel luogo, girati dalla parte giusta; le animazioni da seduti (`NpcSpot.SEATED`) senza postazione cercano un posto a sedere. Lo gestisce `actors/npc/npc_spot.gd` (`NpcSpot`, aiutante di `npc.gd`). **Bere alla fonte**: un'azione con l'animazione `bere` senza postazione cerca la fonte più vicina (un `UsableFixture` che fa `bere`, oggi la fontana della piazza, entro `WATER_SEARCH`), va al bordo della vasca dalla parte da cui arriva (`WATER_GAP` fuori dalla forma, fin dove la vasca lo lascia arrivare) e resta girato verso l'acqua; intanto `NpcGlance` non lo fa guardare in giro (`NpcSpot.is_drinking()`).
 
 ## Interruzioni
 
