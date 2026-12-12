@@ -136,7 +136,7 @@ E le **paure personali** cambiano **quanto** ha paura: chi teme il fuoco va nel 
 
 | Bestia | Nome | Di chi |
 | --- | --- | --- |
-| Il cane di Ottavio | **Postino** | Ottavio |
+| Il cane di Ottavio | **Otto** ✅ | Ottavio |
 | Il maiale da tartufi | **la Contessa** | Ernesto |
 | La capra di Ottavio | Ginevra (la quarta, O1) | Ottavio (c'è già) |
 | La capra di Tóni | Bianchina (c'è già) | Tóni |

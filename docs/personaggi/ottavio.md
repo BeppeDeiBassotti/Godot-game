@@ -3,7 +3,7 @@
 ## In breve
 
 - **45 anni** (nato nel 1981), di una cascina della valle bassa. **Portalettere** del paese dal 05/12: alle 8 ritira il sacco alla corriera, poi il giro osteria, municipio, negozio; il pomeriggio porta la capra **Ginevra** al prato.
-- Casa di Ottavio, con la stalla. Chiave sotto lo zerbino. Il coltello da pastore sempre in tasca. Un cane (💡 si chiama **Postino**).
+- Casa di Ottavio, con la stalla. Chiave sotto lo zerbino. Il coltello da pastore sempre in tasca. Un cane, **Otto**.
 - Spalle larghe, barba di tre giorni, cappello di lana, borsa di cuoio della posta a tracolla. Guarda sempre un po' a lato delle persone.
 - Tratti nel gioco: taciturno, stralunato, generoso.
 
@@ -89,7 +89,7 @@ O1 la quarta Ginevra, O2 le lettere di Tóni, O3 il fuoco. Ha visto gli scatolon
 ## Proposte da approvare
 
 1. In carcere ha imparato a leggere e scrivere lettere per gli altri: da lì la posta.
-2. Il cane si chiama Postino.
+2. ✅ ~~Il cane si chiama Postino.~~ Si chiama **Otto** (deciso il 12/12/2026).
 3. Ginevra "dice" cose vere sugli altri: è il suo modo di riferire.
 4. Paura del fuoco (anche dei fiammiferi); i cesti di vimini.
 5. Tratti `leale` e rancore solo verso Tóni; valore `libertà` 85.
