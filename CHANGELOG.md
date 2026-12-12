@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **Stesse parole per chi è a terra** (PR #NUM): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
+- **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 
 ### Modelli e asset
 - **Vestiti di Ernesto rifatti, con tre abiti** (PR #265): gilet chiuso con tre bottoni gialli per parte, taschini e fibbia sulla cintura; abito da lavoro con bretelle continue, maniche rimboccate e stivali; pigiama con berretto da notte. Cambia da solo: pigiama per dormire e la sera in casa, lavoro per legna e orto, grembiule solo quando intaglia. Nuovi pezzi di corpo: `BodyMesh.sweep` (strisce continue), `OutfitRules`, `NpcLook`.
