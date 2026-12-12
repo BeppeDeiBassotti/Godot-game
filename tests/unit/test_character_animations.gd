@@ -31,7 +31,7 @@ func test_model_has_locomotion_animations() -> void:
 func test_model_has_hand_socket() -> void:
 	var scene: PackedScene = load(MODEL_PATH)
 	var model := scene.instantiate()
-	assert_not_null(model.get_node_or_null("Hips/Spine/ShoulderR/ElbowR/Presa"), "manca il punto d'aggancio dell'oggetto in mano")
+	assert_not_null(model.get_node_or_null("Hips/Spine/ShoulderR/ElbowR/WristR/Presa"), "manca il punto d'aggancio dell'oggetto in mano")
 	model.free()
 
 

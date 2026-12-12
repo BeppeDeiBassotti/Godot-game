@@ -41,6 +41,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### IA NPC
 - **Le cose che cadono si sentono sempre** (PR #275): un oggetto che cade su un pendio e rimbalza o rotola via ora fa comunque girare chi è vicino (prima a volte non contava come caduta).
+- **Nessuno resta più sulla porta** (PR #274): chi entra in una casa, nel negozio, in caserma o nella baita va davvero dentro e non si ferma più a meno di 1,7 metri dal vano della porta. Il motivo principale: all'avvio ognuno si segnava il suo posto nei luoghi prima che la mappa dei percorsi fosse pronta, e restava con il punto esatto del segnaposto, a volte proprio sulla soglia (Nino al negozio, Tóni alla baita, l'appuntato in caserma). Chi è **terrorizzato** torna a casa, **sale fino al letto**, non usa le panche fuori dalla porta e resta chiuso a chiave dentro.
 - **Niente più cuore sopra chi viene colpito** (PR #272): Don Livio, Rosa e gli altri che di solito nascondono quello che provano, presi a colpi d'ascia o spaventati da uno sparo, mostravano il cuore (il loro "sorriso di comodo"). Ora uno spavento vero (colpi, spari, un morto, un'arma puntata, la fuga) mostra sempre il punto esclamativo; il sorriso finto resta solo nelle chiacchiere, quando mentono o gli fai una domanda scomoda.
 - **Si guardano tra loro** (PR #267, scheda 25): gli abitanti alzano gli occhi su chi gli passa davanti, fanno un cenno con la mano a chi stimano, e se vedono qualcuno a terra sobbalzano anche se non l'hanno visto cadere.
 - **Uno va a vedere** (PR #267): dopo un rumore strano uno solo dei presenti dice «Vado a vedere», cammina fin lì, si guarda intorno e torna; gli altri restano girati a guardare e qualcuno indica. Da uno finito a terra ci vanno in due.
@@ -68,7 +69,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Chi è terrorizzato non si ferma a parlare** (PR #243): un abitante terrorizzato (spari, morti, zombie) non apre più la finestra del dialogo: tira dritto e ti dice una battuta sopra la testa, diversa per la causa; alla porta non viene ad aprire e grida da dentro; se il terrore arriva mentre parlate, taglia e se ne va. Anche chi cammina di fretta verso un impegno importante (la scuola, la messa) o un bisogno che non aspetta non si ferma: "Non posso fermarmi, ho un impegno, la scuola!". Prima scheda di un piano per rendere gli abitanti più credibili (scheda 24: stato del momento, priorità, movimento, memoria lunga, scene recitate).
 
 ### Modelli e asset
-- **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri e cestello di gerani, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; cinque tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, aiuola, vaso alto). Tutto in volumi veri, niente superfici piatte.
+- **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; quattro tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, vaso alto). Tutto in volumi veri, niente superfici piatte.
 
 ### Strumenti
 - **Scene recitate** (PR #243): una prova nuova in CI rifà sulla scena vera le scene in cui un abitante si comportava in modo poco credibile (oggi: Rosa terrorizzata che non deve fermarsi a parlare) e pretende la reazione giusta. Sistemato anche l'errore che dall'8/12 faceva fallire i test di `main` (la scheda dell'abitante in F3).
@@ -87,6 +88,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Raccogliere senza piegarsi** (PR #237): il giocatore prende le cose al volo, senza chinarsi né fermarsi; chi è accovacciato (giocatore o abitante) resta giù mentre raccoglie.
 
 ### Modelli e asset
+- **Lavori di Ernesto più veri** (PR #263): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (con la lama larga e spessa) fa lo stesso colpo dritto, con meno carica e più in basso, e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso. Corretto: cambiando abito mentre lavora, l'attrezzo in mano non prende più il colore della pelle.
 - **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
 
 ### La voce (prova)
