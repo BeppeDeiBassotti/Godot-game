@@ -35,6 +35,8 @@ const CHASE_STOP := 1.8
 const WARN_DISTANCE := 6.0
 ## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
 const FACE_LOOK_DISTANCE := 8.0
+## Oltre questa distanza dal giocatore viso e testa non si aggiornano: non si vedono.
+const FACE_DETAIL_DISTANCE := 25.0
 ## Sopra questa velocità (m/s) sta camminando: chi ha fretta non si ferma a parlare (TalkGate).
 const WALKING_SPEED := 0.6
 const LATE_CHECK_SECONDS := 1.0
@@ -135,6 +137,12 @@ func _physics_process(delta: float) -> void:
 	_think(delta)
 	_keep_seat()
 	super._physics_process(delta)
+
+
+## Viso, nuvoletta e scritta sopra la testa: solo l'aspetto, una volta per fotogramma
+## disegnato e non a ogni passo della fisica (su un PC lento la fisica fa anche due o
+## tre passi per fotogramma, e ognuno rifaceva tutto).
+func _process(delta: float) -> void:
 	_update_label(delta)
 
 
@@ -227,7 +235,17 @@ func _current_place() -> StringName:
 		return target  # meta che non esiste nella scena: come arrivato, per non girare a vuoto
 	if target != &"" and navigation.is_settled_at(_target_position()):
 		return target  # si è fermato a due passi dalla meta (c'è gente): è arrivato
-	return WorldState.place_at(global_position, arrive_distance, target)
+	# i luoghi stanno fermi: se lui non si è mosso e la meta è la stessa, il luogo è quello di prima
+	if global_position != _place_cache_at or target != _place_cache_target:
+		_place_cache_at = global_position
+		_place_cache_target = target
+		_place_cache = WorldState.place_at(global_position, arrive_distance, target)
+	return _place_cache
+
+
+var _place_cache: StringName = &""
+var _place_cache_at := Vector3.INF
+var _place_cache_target: StringName = &""
 
 
 ## Sta andando a prendere un oggetto per l'azione corrente.
@@ -618,7 +636,7 @@ func say_line(text: String) -> void:
 func _update_label(delta: float) -> void:
 	_bubble.follow(mind.reaction, delta)
 	_scale_label()
-	if visage != null:
+	if visage != null and _near_player(FACE_DETAIL_DISTANCE):
 		var look: Variant = null
 		if conversation_partner != null:
 			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
@@ -633,6 +651,11 @@ func _update_label(delta: float) -> void:
 		return
 	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
 	label.text = "%s\n%s" % [shown_name(), doing]
+
+
+func _near_player(distance: float) -> bool:
+	var p := _player()
+	return p == null or conversation_partner != null or p.global_position.distance_squared_to(global_position) < distance * distance
 
 
 ## Quanto gira la testa verso chi guarda (oltre agli occhi) e quanto in fretta.

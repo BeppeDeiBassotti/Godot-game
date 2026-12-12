@@ -17,6 +17,8 @@ by_item = {
 &"lanciamissili": 2500,
 &"borraccia": 3,
 &"formaggio": 5,
+&"toma_margaro": 25,
+&"guida_funghi": 10,
 &"latte": 2,
 &"legna": 2,
 &"minestra": 6,

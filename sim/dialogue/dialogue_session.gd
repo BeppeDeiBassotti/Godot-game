@@ -140,6 +140,12 @@ var name_question: StringName = &""
 ## La domanda dell'abitante sulla vita del giocatore che aspetta risposta (CuriousTalk),
 ## e quante ne ha fatte in questa conversazione.
 var curious: Dictionary = {}
+## Le missioni (QuestTalk): il registro del giocatore e i modelli (id -> QuestDefinition),
+## da WorldContext; null / vuoto nei test che non ne hanno bisogno. `quest_offer` è la
+## missione appena proposta, in attesa del sì o del no.
+var quests: QuestLog
+var quest_defs: Dictionary = {}
+var quest_offer: QuestDefinition
 var curious_count: int = 0
 ## Il giocatore (soldi e tasche), da ctx.player.
 var player_agent: AgentState
@@ -183,6 +189,8 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		s.player_agent = ctx.player
 	if ctx.secrets != null:
 		s.secret_book = ctx.secrets
+	s.quests = ctx.quests
+	s.quest_defs = ctx.quest_defs
 	# quello che sa per certo di un segreto lo può raccontare ("Ho sentito una cosa…")
 	SecretTalk.make_tellable(s.knowledge, SecretRules.carried_ids(ctx.player), ctx.total_hours())
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
@@ -301,6 +309,8 @@ func options() -> Array[DialogueOption]:
 		return NameTalk.options(self)
 	if not curious.is_empty():
 		return CuriousTalk.options(self)
+	if quest_offer != null:
+		return QuestTalk.offer_options(self)
 	if TradeTalk.active(self):
 		return TradeTalk.options(self).slice(0, MAX_ROWS)
 	match view:
@@ -309,6 +319,7 @@ func options() -> Array[DialogueOption]:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(SecretTalk.offer_options(self))
+			out.append_array(QuestTalk.root_options(self))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))
@@ -721,6 +732,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = OfferTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.PERMIT:
 			npc_line = PermitTalk.choose(self, ctx, rng)
+		DialogueOption.Kind.QUEST_ASK, DialogueOption.Kind.QUEST_YES, DialogueOption.Kind.QUEST_NO, DialogueOption.Kind.QUEST_TURN_IN:
+			npc_line = QuestTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.EXPLAIN:
 			npc_line = ExplainTalk.answer(self, o, ctx, rng)
 			view = View.ROOT

@@ -116,6 +116,10 @@ func _allowed() -> Dictionary:
 		out["gusto_%s_diverso" % q] = []
 		for ans: Dictionary in def["answers"]:
 			out["risposta_%s_%s" % [q, ans["id"]]] = []
+	# le missioni (QuestTalk): missione_<id>_<momento>, con {cosa}, {mancano} e {oggetto}
+	for quest_id: StringName in QuestRules.load_all():
+		for moment: StringName in QuestTalk.MOMENTS:
+			out["missione_%s_%s" % [quest_id, moment]] = ["cosa", "mancano", "oggetto"]
 	# le domande su quello che sta facendo (ActivityTalk): una situazione per azione
 	for action: String in ActivityTalk.QUESTIONS:
 		out["attivita_%s" % action] = []
@@ -178,7 +182,7 @@ func test_rendered_lines_are_clean() -> void:
 	var values := {}
 	for s: String in ["morto", "colpevole", "etichetta", "fatto", "saluto", "npc", "azione", "sto", "voce", "persona", "arma", "ora", "impegno", "motivo", "obiettivo",
 			"passo", "oggetto", "scopo", "chi", "cosa", "padrone", "luogo", "apre", "fonte", "bisogno", "nome",
-			"tuo_nome", "dopo_dove", "dopo_ora", "sentito", "multa", "ore", "tema", "x", "mio", "altro", "baratto", "mestiere", "offerta", "prezzo", "resto", "ruolo", "soldi", "stanza"]:
+			"tuo_nome", "dopo_dove", "dopo_ora", "sentito", "multa", "ore", "tema", "x", "mio", "altro", "baratto", "mestiere", "offerta", "prezzo", "resto", "ruolo", "soldi", "stanza", "mancano"]:
 		values[s] = "X"
 	for id in NPCS:
 		var mind := _mind(id)

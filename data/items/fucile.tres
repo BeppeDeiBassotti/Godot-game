@@ -8,6 +8,6 @@ id = &"fucile"
 display_name = "Fucile da caccia"
 description = "Una doppietta da caccia. Due colpi, poi bisogna ricaricare."
 weight = 3.2
-volume = 8.75
+volume = 8.36
 scene_path = "res://assets/oggetti/fucile.tscn"
 tags = Array[StringName]([&"arma_da_fuoco", &"arma"])

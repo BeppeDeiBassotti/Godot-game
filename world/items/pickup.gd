@@ -54,7 +54,8 @@ var item_id: StringName:
 
 var display_name: String:
 	get:
-		return definition.display_name if definition != null else String(name)
+		# il nome come lo vede il giocatore: un fungo senza la guida è "Fungo sconosciuto"
+		return MushroomLore.shown_name(definition, WorldState.player_knowledge) if definition != null else String(name)
 
 
 func _ready() -> void:
