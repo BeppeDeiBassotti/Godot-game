@@ -417,6 +417,27 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, ARMS_REST), _pose(1.5, ARMS_REST, {J_HEAD: Vector3(0, 45, 0), J_SPINE: Vector3(0, 10, 0)}),
 		_pose(3.0, ARMS_REST), _pose(4.5, ARMS_REST, {J_HEAD: Vector3(-8, -45, 0), J_SPINE: Vector3(0, -10, 0)}),
 		_pose(6.0, ARMS_REST)]},
+	# gesti di reazione (scheda 25, R5). Mani alzate davanti a un'arma puntata: braccia su,
+	# gomiti appena piegati, un tremito
+	&"mani_alzate": {"length": 0.6, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_SPINE: Vector3(4, 0, 0), J_HEAD: Vector3(-4, 0, 0), J_SH_L: Vector3(165, 0, -22), J_EL_L: Vector3(28, 0, 0), J_SH_R: Vector3(165, 0, 22), J_EL_R: Vector3(28, 0, 0)}),
+		_pose(0.3, ARMS_REST, {J_SPINE: Vector3(5, 0, 0), J_HEAD: Vector3(-6, 0, 0), J_SH_L: Vector3(168, 0, -26), J_EL_L: Vector3(22, 0, 0), J_SH_R: Vector3(162, 0, 26), J_EL_R: Vector3(32, 0, 0)}),
+		_pose(0.6, ARMS_REST, {J_SPINE: Vector3(4, 0, 0), J_HEAD: Vector3(-4, 0, 0), J_SH_L: Vector3(165, 0, -22), J_EL_L: Vector3(28, 0, 0), J_SH_R: Vector3(165, 0, 22), J_EL_R: Vector3(28, 0, 0)})]},
+	# indicare: il braccio destro teso in avanti, due colpetti ("là!")
+	&"indicare": {"length": 1.2, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {J_SPINE: Vector3(-4, 0, 0), J_HEAD: Vector3(-2, 0, 0), J_SH_R: Vector3(86, 0, 4), J_EL_R: Vector3(6, 0, 0)}),
+		_pose(0.3, ARMS_REST, {J_SPINE: Vector3(-6, 0, 0), J_HEAD: Vector3(-2, 0, 0), J_SH_R: Vector3(94, 0, 4), J_EL_R: Vector3(2, 0, 0)}),
+		_pose(0.6, ARMS_REST, {J_SPINE: Vector3(-4, 0, 0), J_HEAD: Vector3(-2, 0, 0), J_SH_R: Vector3(86, 0, 4), J_EL_R: Vector3(6, 0, 0)}),
+		_pose(0.9, ARMS_REST, {J_SPINE: Vector3(-6, 0, 0), J_HEAD: Vector3(-2, 0, 0), J_SH_R: Vector3(94, 0, 4), J_EL_R: Vector3(2, 0, 0)}),
+		_pose(1.2, ARMS_REST, {J_SPINE: Vector3(-4, 0, 0), J_HEAD: Vector3(-2, 0, 0), J_SH_R: Vector3(86, 0, 4), J_EL_R: Vector3(6, 0, 0)})]},
+	# coprirsi: uno sparo, uno scoppio. Si china, ginocchia piegate, mani sopra la testa
+	&"coprirsi": {"length": 0.8, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, {"y": HIPS_Y - 0.1, J_SPINE: Vector3(-32, 0, 0), J_HEAD: Vector3(-22, 0, 0), J_SH_L: Vector3(150, 0, -12), J_EL_L: Vector3(115, 0, 0), J_SH_R: Vector3(150, 0, 12), J_EL_R: Vector3(115, 0, 0),
+			J_LEG_L: Vector3(32, 0, 0), J_KNEE_L: Vector3(-60, 0, 0), J_ANK_L: Vector3(28, 0, 0), J_LEG_R: Vector3(32, 0, 0), J_KNEE_R: Vector3(-60, 0, 0), J_ANK_R: Vector3(28, 0, 0)}),
+		_pose(0.4, ARMS_REST, {"y": HIPS_Y - 0.11, J_SPINE: Vector3(-35, 0, 0), J_HEAD: Vector3(-24, 0, 0), J_SH_L: Vector3(152, 0, -10), J_EL_L: Vector3(118, 0, 0), J_SH_R: Vector3(152, 0, 10), J_EL_R: Vector3(118, 0, 0),
+			J_LEG_L: Vector3(33, 0, 0), J_KNEE_L: Vector3(-62, 0, 0), J_ANK_L: Vector3(29, 0, 0), J_LEG_R: Vector3(33, 0, 0), J_KNEE_R: Vector3(-62, 0, 0), J_ANK_R: Vector3(29, 0, 0)}),
+		_pose(0.8, ARMS_REST, {"y": HIPS_Y - 0.1, J_SPINE: Vector3(-32, 0, 0), J_HEAD: Vector3(-22, 0, 0), J_SH_L: Vector3(150, 0, -12), J_EL_L: Vector3(115, 0, 0), J_SH_R: Vector3(150, 0, 12), J_EL_R: Vector3(115, 0, 0),
+			J_LEG_L: Vector3(32, 0, 0), J_KNEE_L: Vector3(-60, 0, 0), J_ANK_L: Vector3(28, 0, 0), J_LEG_R: Vector3(32, 0, 0), J_KNEE_R: Vector3(-60, 0, 0), J_ANK_R: Vector3(28, 0, 0)})]},
 }
 
 ## Seduto su una panca o una sedia (seduta a ~0,46 m): cosce in avanti, stinchi giù.

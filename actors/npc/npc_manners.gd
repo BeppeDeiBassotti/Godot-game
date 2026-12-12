@@ -10,6 +10,8 @@ const CHECK_SECONDS := 0.25
 ## Secondi del passo indietro e del restare girato a guardarlo.
 const BACK_SECONDS := 0.7
 const STARE_SECONDS := 2.0
+## Per quanto resta con le mani alzate (o a fissarti) dopo essersi visto puntare l'arma.
+const HANDS_UP_SECONDS := 3.5
 
 var _npc: Npc
 var _rng := RandomNumberGenerator.new()
@@ -19,6 +21,7 @@ var _for := 0.0
 var _last := {}  # evento -> secondi (NpcReflex._seconds) dell'ultima reazione
 var _back_left := 0.0
 var _frozen_left := 0.0
+var _hands_up := false
 
 
 func _init(npc: Npc) -> void:
@@ -37,6 +40,8 @@ func update(delta: float, player: Character) -> bool:
 		_frozen_left -= delta
 		if is_instance_valid(player):
 			_npc.face(player.global_position, delta)
+		if _hands_up and not _npc.seated:
+			_npc.activity = &"mani_alzate"
 		if _back_left <= 0.0:
 			return true
 	if _back_left > 0.0 and is_instance_valid(player):
@@ -55,9 +60,10 @@ func _watch(player: Character) -> void:
 		_event = Manners.Event.NONE
 		return
 	var to := player.global_position - _npc.global_position
+	var other_floor := absf(to.y) > PerceptionRules.FLOOR_GAP  # al piano di sopra non gli sta addosso
 	to.y = 0.0
 	var d := to.length()
-	if d > Manners.AIM_METERS or (player.has_method(&"controls_locked") and player.call(&"controls_locked")):
+	if other_floor or d > Manners.AIM_METERS or (player.has_method(&"controls_locked") and player.call(&"controls_locked")):
 		_event = Manners.Event.NONE
 		_for = 0.0
 		return
@@ -103,8 +109,7 @@ func _react(event: Manners.Event, player: Character, regard: float) -> void:
 		_back_left = BACK_SECONDS
 	match event:
 		Manners.Event.AIMED_AT:
-			_frozen_left = STARE_SECONDS
-			if _npc.model != null and not _npc.seated:
-				_npc.model.play_action(&"colpito")
+			_frozen_left = HANDS_UP_SECONDS
+			_hands_up = courage < Manners.DEFIANT  # chi ha paura alza le mani; chi ha fegato ti guarda e basta
 		Manners.Event.FOLLOWED, Manners.Event.TOO_CLOSE:
 			_npc.look_at_for(player.character_id, STARE_SECONDS)

@@ -35,9 +35,9 @@ func is_active() -> bool:
 
 
 ## Il riflesso è partito (NpcReflex): è il caso di andare a vedere?
-func consider(kind: StringName, point: Vector3, grade: Reflex.Grade) -> void:
+func consider(kind: StringName, point: Vector3, grade: Reflex.Grade) -> Investigate.Role:
 	if is_active() or _npc.conversation_partner != null:
-		return
+		return Investigate.Role.NONE
 	var mind := _npc.mind
 	var p := mind.personality
 	var entry := _entry(point)
@@ -45,7 +45,7 @@ func consider(kind: StringName, point: Vector3, grade: Reflex.Grade) -> void:
 	var role := Investigate.role(kind, grade, point.distance_to(_npc.global_position), Assault.courage(p, 0.0, 100.0, false),
 		p.curiosity if p != null else 50.0, Childhood.is_child(mind), going)
 	if role != Investigate.Role.GO:
-		return
+		return role
 	if entry.is_empty():
 		_going.append({"point": point, "at": NpcReflex._seconds(), "count": 1})
 	else:
@@ -57,6 +57,7 @@ func consider(kind: StringName, point: Vector3, grade: Reflex.Grade) -> void:
 	if _npc.voice.can_speak():
 		_npc.say_line(_npc.line_for(&"controllo_vado", Investigate.fallback(&"controllo_vado", _rng)))
 		_npc.voice.hush(0.6)
+	return role
 
 
 ## Lo stimolo già noto vicino a `point` (o {}); toglie quelli vecchi.

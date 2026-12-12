@@ -52,11 +52,11 @@ func tick(delta: float) -> void:
 		var d := to.length()
 		if d > Glance.DOWN_RANGE or absf(to.y) > PerceptionRules.FLOOR_GAP:
 			continue
-		var id := other.character_id
-		bodies[id] = other
-		if _seen.has(id):
-			since[id] = now - float(_seen[id])
-		others.append({"id": id, "distance": d, "speed": other.horizontal_speed(), "down": other.is_knocked_out() or other.is_dead(),
+		var oid := other.character_id
+		bodies[oid] = other
+		if _seen.has(oid):
+			since[oid] = now - float(_seen[oid])
+		others.append({"id": oid, "distance": d, "speed": other.horizontal_speed(), "down": other.is_knocked_out() or other.is_dead(),
 			"angle": rad_to_deg(Vector2(forward.x, forward.z).angle_to(Vector2(to.x, to.z)))})
 	if others.is_empty():
 		return

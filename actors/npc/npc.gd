@@ -192,6 +192,7 @@ func _think(delta: float) -> void:
 		_stand_if_moving()
 		return
 	if reflex.freezes():
+		activity = reflex.freeze_activity()
 		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
 	if zombie_flight.update(delta):
 		_stand_if_moving()
