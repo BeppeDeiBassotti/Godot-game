@@ -9,7 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Strumenti
-- **Registro della partita** (PR in arrivo): mentre giochi il gioco scrive in `registri/` (nella cartella del progetto, fuori da GitHub) tutto quello che succede e che va storto: errori di Godot, abitanti incastrati, abitanti che cambiano idea di continuo, scatti, e i sensi degli abitanti (chi vede chi e con cosa in mano, chi sente uno sparo e da quanti metri, chi racconta cosa a chi), umori forti, reazioni e fatti del paese. **F4** apre la finestra "Cosa succede" a sinistra (eventi, tutto; **Maiusc+F4** un abitante alla volta), **F8** segna un problema con foto e una frase tua.
+- **Registro della partita** (PR #278): mentre giochi il gioco scrive in `registri/` (nella cartella del progetto, fuori da GitHub) tutto quello che succede e che va storto: errori di Godot, abitanti incastrati, abitanti che cambiano idea di continuo, scatti, e i sensi degli abitanti (chi vede chi e con cosa in mano, chi sente uno sparo e da quanti metri, chi racconta cosa a chi), umori forti, reazioni e fatti del paese. **F4** apre la finestra "Cosa succede" a sinistra (eventi, tutto; **Maiusc+F4** un abitante alla volta), **F8** segna un problema con foto e una frase tua.
+
+### Modelli e asset
+- **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
 
 ### Interazione
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
