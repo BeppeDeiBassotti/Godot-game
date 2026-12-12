@@ -96,6 +96,8 @@ func _ready() -> void:
 	add_child(preload("res://ui/stealth_indicator.gd").new())
 	# Barra rapida, salute, avvisi, ora (ui/hud.gd).
 	add_child(GameHud.new())
+	# Quando ti sparano o ti colpiscono: da che parte, fischi, scossone (ui/shot_hud.gd).
+	add_child(ShotHud.new())
 	# Fame, sete, sonno, igiene e bagno, accanto a salute e fiato (ui/needs_hud.gd).
 	add_child(NeedsHud.new())
 	# Taccuino (J): voci, persone, indizi, promesse e bugie (ui/notebook_screen.gd).

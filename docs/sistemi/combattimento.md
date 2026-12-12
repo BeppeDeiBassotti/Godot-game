@@ -97,3 +97,11 @@ Dove: richiesta dell'utente del 02/12/2026 ("una creatura horror che ti segue da
 
 Foto per controllarlo: `tools/foto/foto_lungo.gd` (autoload per una volta con `override.cfg`, sotto `xvfb-run`). Test: `tests/unit/test_stalker.gd`.
 
+
+
+## Quando ti sparano: si deve capire
+Un colpo preso o passato vicino al giocatore si fa sentire e vedere (`ui/shot_hud.gd`, figlio del giocatore):
+- **colpo preso** (`Character.got_hit`, direzione in `Character.last_hit_dir`): archi rossi attorno al mirino dalla parte da cui arriva, che girano con la camera; bordi rossi che si spengono; scossone alla camera (`kick()`); `colpo_subito` se il danno è serio.
+- **proiettile che ti passa vicino** (`ShotHud.shot_passed()`, chiamato da `ShotFx.npc_fire`): arco giallo, bordi gialli leggeri, piccolo sobbalzo, `fischio_proiettile` dal punto della traiettoria più vicino a te.
+- I conti (angolo, vicinanza, forza) sono in `sim/combat/shot_feedback.gd` (`ShotFeedback`).
+- **Chi spara** (`actors/npc/npc_gun.gd`, per ora l'appuntato): fermo a distanza di tiro tiene la posa `mirare_arma` e a ogni colpo fa `sparare` (rinculo); `world/effects/shot_fx.gd` dà lampo con luce, fumo, bossolo, suono dalla canna e scia grossa (`PixelFx.tracer` con larghezza e durata). Chi in futuro avrà un'arma da fuoco chiama `ShotFx.npc_fire()` e basta.
