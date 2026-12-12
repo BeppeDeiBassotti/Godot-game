@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Audio
+- **Niente più suono del mare** (PR #NUM): tolti il vento di fondo, un fruscio continuo che sembrava la risacca del mare, e lo scroscio della fontana in piazza. Restano uccelli di giorno e grilli di notte.
+
 ### Interazione
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 
