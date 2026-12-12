@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **Ernesto parla con Claude** (PR in arrivo): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
+
 ### Interazione
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 

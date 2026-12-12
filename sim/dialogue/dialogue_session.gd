@@ -118,6 +118,10 @@ var lexicon := PhraseReader.Lexicon.new()
 var here: StringName = &""
 ## L'ultima risposta scritta a mano, com'è stata capita (per la finestra e per F3).
 var last_claim: Claim
+## L'ultima frase scritta non aveva una riga dei menu né una regola: ha risposto il
+## ripiego di FreeTalk (non capisce, chi?, dove?, non ora). La voce con Claude
+## (LiveVoice) in quel caso risponde da sé.
+var free_fallback := false
 ## Cosa ha già provato a parole in questa conversazione (PressTalk: calmare, accusare).
 var pressed: Array[StringName] = []
 ## I patti sui segreti (WorldContext.secrets; uno vuoto nei test che non ne hanno) e il
@@ -610,6 +614,7 @@ func say_text(text: String, ctx: WorldContext, rng: RandomNumberGenerator) -> bo
 		return false
 	var before := ReactionRules.snapshot(mind, AgentState.PLAYER_ID)
 	_just_lied = false
+	free_fallback = false
 	if not challenge.is_empty():
 		npc_line = ChallengeTalk.answer_text(self, text, ctx, rng)
 	elif name_question != &"" and NameTalk.is_answer(self, text):
