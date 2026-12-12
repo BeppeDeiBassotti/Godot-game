@@ -34,3 +34,6 @@ __pycache__/
 
 # Impostazioni temporanee del controllo avvisi (tools/ci/controlla_avvio.sh)
 override.cfg
+
+# Registri delle partite (GameLog, F4/F8): restano sul PC, Claude li legge da lì
+registri/
