@@ -42,4 +42,10 @@ static func lines() -> Dictionary:
 		"chiacchiera@alta": ["Oggi Otto ha rincorso la corriera e l'ha quasi presa. Era contento. Anche l'autista.", "Ho portato una cartolina. Dal mare. Non era per me, ma l'ho guardata tutta la strada.", "Ginevra ha fatto un salto sul muretto. Alla sua età. Che è un'età che non si dice."],
 		"come_va@alta": ["Bene. Oggi lo dico senza che me lo chiedi due volte.", "Giornata buona. Gambe buone. Ginevra d'accordo.", "Bene, va. Segnalo sul calendario, che capita di rado."],
 		"congedo@alta": ["Ciao. Domani ti porto qualcosa. Anche se non hai posta.", "Vai. E salutami chi incontri. Oggi saluto tutti."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Sparo. Ginevra!", "Mh! Vicino."],
+		"riflesso_rumore": ["Chi è?", "Otto. Hai sentito?"],
+		"riflesso_caduta": ["Caduto qualcosa.", "Mh?"],
+		"riflesso_a_terra": ["Ehi. Su. Ti alzi?", "Giù. Male?"],
 	}

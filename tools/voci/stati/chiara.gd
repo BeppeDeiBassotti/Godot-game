@@ -45,4 +45,10 @@ static func lines() -> Dictionary:
 		# compagne delle battute che avevano una sola variante per lo stato
 		"cosa_fai@nemico": ["{sto}. E non è un invito a restare.", "{sto}. Voce del verbo 'non disturbare'.", "{sto}. E la ricreazione, per te, è finita."],
 		"cosa_fai@bassa": ["{sto}. Piano, e senza voglia. Non farci caso.", "{sto}. O ci provo. Oggi le parole mi cadono dalle mani.", "{sto}. Non chiedermi di spiegarti perché: oggi non spiego."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Oddio! Bambini, dentro!", "Uno sparo! Non è un petardo, vero?"],
+		"riflesso_rumore": ["Chi c'è? Rispondi, per favore.", "Cos'è stato? Punto interrogativo grosso."],
+		"riflesso_caduta": ["Oh! Cos'è caduto?", "Se era la lavagna, piango."],
+		"riflesso_a_terra": ["Ehi! Ti sei fatto male?!", "Oddio, è caduto! Piano, non muoverlo!"],
 	}
