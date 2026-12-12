@@ -25,8 +25,8 @@ const CROUCH_ANIM_SPEED := 1.0
 
 ## Punti d'aggancio per slot di AgentState: mano principale, mano secondaria, schiena.
 const SOCKETS := {
-	&"mano_principale": ^"Hips/Spine/ShoulderR/ElbowR/Presa",
-	&"mano_secondaria": ^"Hips/Spine/ShoulderL/ElbowL/PresaL",
+	&"mano_principale": ^"Hips/Spine/ShoulderR/ElbowR/WristR/Presa",
+	&"mano_secondaria": ^"Hips/Spine/ShoulderL/ElbowL/WristL/PresaL",
 	&"schiena": ^"Hips/Spine/Schiena",
 	# solo per gli oggetti di scena delle attività (il portatile sulle ginocchia)
 	&"grembo": ^"Hips",
@@ -56,7 +56,11 @@ func apply_appearance(skin: Color, shirt: Color, pants: Color, hair: Color, shoe
 	var colors := {&"skin": skin, &"shirt": shirt, &"pants": pants, &"hair": hair, &"shoes": shoes}
 	var materials: Dictionary = {}
 	for mi in _meshes(self):
-		var part := StringName(mi.get_meta(&"part", &"skin"))
+		# senza "part" non è un pezzo del corpo: un oggetto in mano o di scena (la zappa
+		# di chi cambia abito mentre lavora) tiene i suoi colori
+		if not mi.has_meta(&"part"):
+			continue
+		var part := StringName(mi.get_meta(&"part"))
 		if part == &"face":
 			continue  # il viso (CharacterFace) ha i suoi colori
 		if not materials.has(part):

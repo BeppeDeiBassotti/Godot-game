@@ -90,6 +90,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
+- **Lavori di Ernesto più veri** (PR #263): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (con la lama larga e spessa) fa lo stesso colpo dritto, con meno carica e più in basso, e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso. Corretto: cambiando abito mentre lavora, l'attrezzo in mano non prende più il colore della pelle.
 - **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
 
 ### La voce (prova)
