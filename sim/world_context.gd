@@ -55,6 +55,11 @@ var jailed: Dictionary = {}
 ## Le ordinanze del sindaco e il registro dei patentini (scheda 17): il sindaco ci scrive
 ## chi ha fatto il patentino (PermitTalk). Null nei test che non ne hanno bisogno.
 var ordinances: OrdinanceBook
+## Le missioni del giocatore (QuestLog) e i loro modelli (id -> QuestDefinition): chi le
+## dà le propone e le chiude nel dialogo (QuestTalk). Null / vuoto nei test che non ne
+## hanno bisogno.
+var quests: QuestLog
+var quest_defs: Dictionary = {}
 ## La casa della zia (scheda 21): a che punto sono i lavori e i loro modelli, per i
 ## dialoghi (chiedere una mano). Null nei test che non ne hanno bisogno.
 var house: HouseState

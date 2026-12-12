@@ -154,3 +154,18 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/porte_richius
 ```
 
 La CI lo lancia con `tools/ci/porte_richiuse.sh`.
+
+## Panico in piazza
+
+`panico_in_piazza.gd` (scheda 24, prestazioni) porta il giocatore in piazza alle 10.30,
+misura il fotogramma con il paese calmo, poi spara quattro colpi e misura il paese in
+panico (tutti corrono a casa e tremano). Fallisce se il panico costa più di 1,5 volte la
+calma o se i terrorizzati sono troppo pochi per misurare qualcosa. Il confronto è tra due
+misure sulla stessa macchina, quindi vale anche su un computer lento.
+
+```
+godot --headless --fixed-fps 30 --path . --script res://tests/soak/panico_in_piazza.gd
+```
+
+Non è in CI (i tempi sui server condivisi ballano): lanciarla quando si toccano il corpo,
+il movimento o le reazioni di paura.

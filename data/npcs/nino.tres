@@ -201,6 +201,7 @@ satisfies = {
 target_place = &"municipio"
 duration_hours = 1.5
 animation = &"scrivere"
+station = &"banco_scuola"
 
 [sub_resource type="Resource" id="Resource_sl03e"]
 script = ExtResource("6_k2rgs")

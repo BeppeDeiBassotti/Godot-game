@@ -142,14 +142,14 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 		return out
 	if s.bartering:
 		for item in offerable(s, null):
-			out.append(_row(BARTER, "…%s" % item.display_name.to_lower(), -1, item))
+			out.append(_row(BARTER, "…%s" % MushroomLore.shown_name(item.definition, s.knowledge).to_lower(), -1, item))
 	elif s.trade_view == Deal.Side.BUY:
 		for row in for_sale(s):
 			var item: ItemInstance = row["item"]
-			out.append(_row(PICK, "…%s (%s)" % [item.display_name.to_lower(), Money.text(Appraisal.ask(s.mind, item, AgentState.PLAYER_ID))], -1, item))
+			out.append(_row(PICK, "…%s (%s)" % [MushroomLore.shown_name(item.definition, s.knowledge).to_lower(), Money.text(Appraisal.ask(s.mind, item, AgentState.PLAYER_ID))], -1, item))
 	elif s.trade_view == Deal.Side.SELL:
 		for item in offerable(s):
-			out.append(_row(PICK, "…%s" % item.display_name.to_lower(), -1, item))
+			out.append(_row(PICK, "…%s" % MushroomLore.shown_name(item.definition, s.knowledge).to_lower(), -1, item))
 	out.append(_row(DROP, "Lascia stare. (hai %s)" % Money.text(money)))
 	return out
 

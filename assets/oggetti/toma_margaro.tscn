@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://world/items/pickup.gd" id="1_ogg"]
+[ext_resource type="Resource" path="res://data/items/toma_margaro.tres" id="2_def"]
+[ext_resource type="PackedScene" path="res://assets/modelli/oggetti/toma_margaro.glb" id="3_mod"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
+size = Vector3(0.3700, 0.0950, 0.2473)
+
+[node name="TomaMargaro" type="RigidBody3D"]
+mass = 1.8
+continuous_cd = true
+script = ExtResource("1_ogg")
+definition = ExtResource("2_def")
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0550, 0.0475, 0.0000)
+shape = SubResource("BoxShape3D_ogg")
+
+[node name="Modello" parent="." instance=ExtResource("3_mod")]

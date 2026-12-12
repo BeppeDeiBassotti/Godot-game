@@ -84,6 +84,9 @@ func _process(delta: float) -> void:
 	visible = not locked
 	if locked:
 		return
+	# mirando con un'arma si guarda solo nelle sue tacche (o nel cannocchiale): niente puntino
+	var aim_fov: Variant = _player.get("aim_fov") if _player != null else null
+	_dot.visible = not (aim_fov is float and aim_fov > 0.0)
 	if _message_left > 0.0:
 		_message_left -= delta
 		_set_text(_message, "")

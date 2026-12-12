@@ -2,7 +2,7 @@ extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
 ## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare; tenuto premuto
-## su un oggetto: afferrarlo e portarlo, E di nuovo o G per lasciarlo, clic per lanciarlo), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, J taccuino, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc menu di pausa (ui/pause_menu.gd).
+## su un oggetto: afferrarlo e portarlo, E di nuovo o G per lasciarlo, clic per lanciarlo), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, J taccuino, M missioni, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc menu di pausa (ui/pause_menu.gd).
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -100,6 +100,8 @@ func _ready() -> void:
 	add_child(NeedsHud.new())
 	# Taccuino (J): voci, persone, indizi, promesse e bugie (ui/notebook_screen.gd).
 	add_child(NotebookScreen.new())
+	# Missioni (M): cosa ti hanno chiesto e a che punto sei (ui/quest_screen.gd).
+	add_child(QuestScreen.new())
 	# Esc: menu di pausa (impostazioni, comandi, ricomincia, esci).
 	_pause_menu = PauseMenu.new()
 	add_child(_pause_menu)
@@ -178,7 +180,10 @@ func _announce_clues() -> void:
 
 func _learn_items() -> void:
 	for item in inventory.items:
-		WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
+		var fresh := WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
+		# la guida della biblioteca: sfogliata una volta, i funghi hanno un nome (MushroomLore)
+		if fresh and item.item_id == MushroomLore.GUIDE_ITEM:
+			UsableFixture._toast(self, "Sfogli la guida ai funghi: adesso sai riconoscerli.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -345,16 +350,15 @@ func _npc_in_aim() -> Node:
 		var a := npc.global_position + Vector3.UP * (0.2 if down else 0.4)
 		var b := npc.global_position + Vector3.UP * (0.2 if down else 1.7)
 		var doll: Ragdoll = npc.get(&"ragdoll")
-		if doll != null:  # un morto caduto: il segmento è il corpo disteso, ovunque sia finito
-			var ends := doll.span()
-			a = ends[0]
-			b = ends[1]
 		var seg := Geometry3D.get_closest_points_between_segments(from, from + dir * AIM_REACH, a, b)
 		var off: float = (seg[0] as Vector3).distance_to(seg[1]) - (KNOCKED_OUT_EXTRA if down else 0.0)
+		if doll != null:  # di un morto caduto sappiamo dov'è ogni pezzo: niente margine in più
+			seg = doll.closest_to_aim(from, from + dir * AIM_REACH)
+			off = (seg[0] as Vector3).distance_to(seg[1]) + AIM_TOLERANCE - Ragdoll.AIM_RADIUS
 		if off < best_off and (seg[0] as Vector3).distance_to(from) > 0.05:
 			best_off = off
 			best = npc
-			best_point = seg[1]
+			best_point = seg[1] + (Vector3.UP * 0.12 if doll != null else Vector3.ZERO)  # un morto tocca terra: il controllo dei muri non deve finire nel terreno
 	if best == null:
 		return null
 	var query := PhysicsRayQueryParameters3D.create(from, best_point)

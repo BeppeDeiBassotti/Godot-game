@@ -116,7 +116,7 @@ Marito e moglie partono in coppia (Ernesto e Ines, Rosa e Gigi); genitori e figl
 
 ## 5. Comandi del giocatore
 
-WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E sulla corda del campanile**: ti aggrappi (W sale, S scende, Spazio lascia); in cima **E sulla campana** la suona a martello e allarma tutto il paese. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** guardando una serratura: chiavi, scasso, forzare; altrove scambia mano destra e sinistra (come in Minecraft). **B** bussare. **U** fare pipì all'aperto. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (all'avvio nascosto; poi compatta, completa), **Esc** pausa (le regole di gioco, creatura horror e voci che si deformano, nel sottomenu **Gameplay**).
+WASD, mouse, Maiusc corsa (col fiato), Ctrl accovacciato, Spazio salto. **E sulla corda del campanile**: ti aggrappi (W sale, S scende, Spazio lascia); in cima **E sulla campana** la suona a martello e allarma tutto il paese. **E**: raccogliere, parlare, aprire, usare mobili, soccorrere, accarezzare gli animali; **E tenuto**: afferrare e portare (clic sinistro lancia, E o G posa). Clic sinistro usa l'oggetto in mano (anche carica il colpo con le lame); clic destro mira o para. 1–6 / rotellina / Q: barra rapida. R ricarica, G posa. **F** guardando una serratura: chiavi, scasso, forzare; altrove scambia mano destra e sinistra (come in Minecraft). **B** bussare. **U** fare pipì all'aperto. **E da accovacciati**: frugare nelle tasche. Nel dialogo 1–9 e **T** per scrivere (solo quando l'abitante fa una domanda precisa). **Tab** inventario, **J** taccuino, **M** missioni, **F10** impostazioni ed elenco dei tasti (`KEYS` in `ui/audio_settings_panel.gd`: un tasto nuovo va aggiunto lì), **F5/F9** salva e carica, **F3** debug (all'avvio nascosto; poi compatta, completa), **Esc** pausa (le regole di gioco, creatura horror e voci che si deformano, nel sottomenu **Gameplay**).
 
 ---
 
@@ -220,6 +220,10 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Materiali (C2, 06/12)**: i 14 materiali sono oggetti veri con prezzo, ma non sono ancora in nessun posto del paese.
 - **Si gioca a metà**: il cantiere (cavalletto in casa, E), la domanda d'aiuto nel dialogo e la pagina Casa del taccuino ci sono (C3); mancano i materiali in giro per il paese (C2b) e gli effetti sui bisogni (C4).
 
+### Missioni (`missioni.md`, 12/12/2026)
+- Menu con **M**; missioni come dati (`data/missioni/`, da `tools/build_quests.gd`), proposte nel dialogo da chi le dà quando l'affetto per il giocatore arriva alla soglia, passi fatti/da fare, consegna e ricompensa, stato salvato (sezione `missioni`).
+- **Una sola missione** (richiesta dell'utente): i **porcini di Tóni** (affetto +5): guida ai funghi nella biblioteca del municipio (senza, i funghi sono "Fungo sconosciuto"), patentino facoltativo, tre porcini veri di qualunque tipo, ricompensa una toma intera. Altre missioni: solo quando l'utente le chiede.
+
 ### Sostanze (scheda 16)
 - **Grappa** (oltre una soglia la visuale si rovescia), vino, **sigarette**, **pipa e trinciato**, **canapa** (velocità ×0,5 e schermo verde), **cocaina** (×2), **metanfetamina** (×3, perde salute, parole storpiate). Chi ti vede ubriaco o fatto se ne accorge.
 - **Dipendenza**, voglia e astinenza; **"Offri…"** nel dialogo (offrire droga costa stima ai morali); abitanti che esagerano. Abitudini di Ernesto, Ottavio, Giulia, Tóni, appuntato.
@@ -244,6 +248,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **1021 test unitari** su `main` (#160; controllo di avvio, giro del giocatore e reazioni umane verdi in locale il 04/12). In CI con Godot 4.7.2: test, controllo di avvio (tratta gli avvisi GDScript come errori), prova lunga di movimento, giro del giocatore, prova di salvataggio, reazioni umane, case dalla posizione, zone raggiungibili (47 posti), legge in paese.
 - Ultimo "mega controllo" notturno su `main` `7ede8c7` (notte del 3/12, dopo #146–#157): tutto pulito, prova di 72 ore compresa (solo Tóni ha saltato una "toma alla Pina" ed Ettore una passeggiata).
 - Prestazioni: 0,24 ms per tick con 14 menti, tick più lungo 6,7 ms (soglia dello scatto 8 ms).
+- Prestazioni del corpo (12/12/2026): con tutto il paese in panico il fotogramma in headless era 26 ms contro 19 da calmo; dopo la correzione 16 contro 14 (`tests/soak/panico_in_piazza.gd`, regole in `docs/sistemi/movimento_e_corpo.md` "Prestazioni del corpo"). Prossimo passo possibile, non fatto: fisica a 30 passi al secondo con l'interpolazione di Godot, se sul PC dell'utente resta lento.
 - Salvataggi vecchi: la 0.6 si carica nella 0.7 (matrimoni, rapporti con i nuovi, id degli oggetti rinumerati).
 
 ### Non funziona o manca (dai documenti, dalle revisioni e dal codice)
