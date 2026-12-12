@@ -37,9 +37,8 @@ const BELL_INTERVAL := 2.2
 const BELL_MAX_DISTANCE := 400.0
 const AMBIENCE_DB := -14.0
 ## Nodi del mondo che ricevono da soli un suono continuo (nome del nodo -> [id, dB, distanza]).
-const AUTO_LOOPS := {
-	"Fontana": [&"amb_fiume", -16.0, 14.0],
-}
+## La fontana non ha più il suo scroscio: sembrava il mare (tolto su richiesta dell'utente).
+const AUTO_LOOPS := {}
 
 ## Falso = silenzio totale (utile per i test o per chi gioca senza audio).
 var enabled := true:
