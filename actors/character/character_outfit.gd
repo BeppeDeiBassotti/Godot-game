@@ -257,7 +257,7 @@ func _bretelle() -> void:
 	var c := Color(0.3, 0.2, 0.14)
 	for sx: float in [-1.0, 1.0]:
 		var pts: Array[Vector3] = [Vector3(sx * 0.075, 0.0, -0.1), Vector3(sx * 0.1, 0.3, -0.133), Vector3(sx * 0.11, 0.47, -0.121),
-			Vector3(sx * 0.105, 0.5, 0.0), Vector3(sx * 0.1, 0.45, 0.1), Vector3(sx * 0.095, 0.3, 0.117), Vector3(sx * 0.08, 0.1, 0.103), Vector3(sx * 0.075, 0.02, 0.103)]
+			Vector3(sx * 0.1, 0.525, -0.085), Vector3(sx * 0.095, 0.54, -0.03), Vector3(sx * 0.095, 0.54, 0.04), Vector3(sx * 0.1, 0.51, 0.098), Vector3(sx * 0.1, 0.45, 0.108), Vector3(sx * 0.095, 0.3, 0.117), Vector3(sx * 0.08, 0.1, 0.103), Vector3(sx * 0.075, 0.02, 0.103)]
 		for i in pts.size() - 1:
 			var seg: Array = []
 			BodyMesh.loft_between(seg, pts[i], pts[i + 1], [[0.0, 0.04, 0.026], [1.0, 0.04, 0.026]], 0.3)
