@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **Mirare i morti più giusto** (PR #NUM): i comandi su un cadavere compaiono solo guardando davvero il corpo (testa, braccia, gambe, piedi) e non più l'erba fino a un metro di distanza.
+- **Mirare i morti più giusto** (PR #253): i comandi su un cadavere compaiono solo guardando davvero il corpo (testa, braccia, gambe, piedi) e non più l'erba fino a un metro di distanza.
 - **Si mira con le tacche dell'arma** (PR #249): col tasto destro pistola, AK-47, doppietta e lanciamissili si portano davanti all'occhio e si mira allineando la tacca dietro con il mirino davanti, come nella realtà; niente più mirino disegnato sopra lo schermo. Il fucile da cecchino resta con il cannocchiale.
 - **Armi e attrezzi rifatti un po' meglio** (PR #249): pistola con carrello rigato, tacca e mirino con i puntini; AK-47 con l'alzo, il mirino con le orecchie e il paramano a coste; doppietta con la bindella e il pallino; lanciamissili con le tacche sul fianco; accetta con la barba, coltello con i rivetti, katana con la tempra chiara sul filo, martello con il granchio curvo, pala con l'impugnatura a D, forcone con i rebbi piegati, rastrello con i sostegni, sega con i denti, chiave inglese regolabile, cacciavite con le scanalature.
 - **Armi tenute meglio in mano** (PR #249): la katana, le altre lame e gli attrezzi (accetta, piccone, pala, martello...) si tengono quasi verticali, appena inclinati, con la lama girata in modo da vederne il fianco; i manici lunghi stanno più in basso così la testa resta nello schermo, e la mano si vede di più. Gli angoli si ritoccano in un punto solo.
