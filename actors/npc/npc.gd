@@ -79,6 +79,7 @@ func _ready() -> void:
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
+	reflex = NpcReflex.new(self)
 	# la nuvoletta sta sulla testa come un'altra testa poco più piccola, e la segue
 	# (seduto, chino, a terra)
 	_bubble = ReactionBubble.new()
@@ -100,6 +101,7 @@ func _ready() -> void:
 			head.add_child(visage)
 			visage.build(definition.hair_color, definition.beard)
 		CharacterOutfit.apply(model, definition)
+		wardrobe = NpcLook.new(self)
 		_make_gaze_pivot()
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
@@ -108,6 +110,8 @@ func _ready() -> void:
 var door_visit: NpcDoorVisit
 ## Le battute dette ad alta voce per quello che succede (actors/npc/npc_voice.gd).
 var voice: NpcVoice
+## Il primo riflesso a quello che succede intorno: testa, corpo, sobbalzo (NpcReflex, scheda 25).
+var reflex: NpcReflex
 ## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
@@ -129,6 +133,8 @@ var zombie_flight: NpcZombieFlight
 var spot: NpcSpot
 ## Nuvoletta della reazione sopra la testa (ui/reaction_bubble.gd): resta anche nel dialogo.
 var _bubble: ReactionBubble
+## Cambia abito secondo l'attività (actors/npc/npc_look.gd, OutfitRules).
+var wardrobe: NpcLook
 ## Il viso (actors/character/character_face.gd): segue umore, carattere e reazioni.
 var visage: CharacterFace
 
@@ -136,6 +142,8 @@ var visage: CharacterFace
 func _physics_process(delta: float) -> void:
 	_think(delta)
 	_keep_seat()
+	if wardrobe != null:
+		wardrobe.update(delta)
 	super._physics_process(delta)
 
 
@@ -167,6 +175,7 @@ func _think(delta: float) -> void:
 		return  # a terra: Character mostra l'animazione, la mente aspetta che si rialzi
 	if law.jailed():
 		return  # in cella: il corpo resta dentro finché non esce
+	reflex.tick(delta)
 	if conversation_partner != null:
 		if seated:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
@@ -177,6 +186,8 @@ func _think(delta: float) -> void:
 	if gun.update(delta):
 		_stand_if_moving()
 		return
+	if reflex.freezes():
+		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
 	if zombie_flight.update(delta):
 		_stand_if_moving()
 		return
@@ -188,6 +199,8 @@ func _think(delta: float) -> void:
 	if _react_to_player(delta):
 		_stand_if_moving()
 		return
+	if reflex.holds(delta):
+		return  # si è girato a guardare cos'è stato: un momento, poi riprende
 	if reporter.update(delta):
 		_stand_if_moving()
 		return
@@ -552,6 +565,8 @@ func _react_to_player(delta: float) -> bool:
 				return true
 	# Ha sentito o intravisto qualcosa: si ferma e si gira a guardare.
 	if aw != null and not aw.detected and aw.state() == Awareness.State.SUSPICIOUS:
+		if aw.seeing:
+			return false  # lo vede arrivare in piena vista: lo segue con lo sguardo, non chiede "chi c'è?"
 		face(player.global_position, delta)
 		if voice.can_speak():
 			say_line(line_for(&"insospettito", "Chi c'è?"))
@@ -563,8 +578,9 @@ func _react_to_player(delta: float) -> bool:
 ## Una battuta detta ad alta voce, con la voce dell'abitante (LineGrammar);
 ## `listener` = a chi la dice (il giocatore, se non si sa).
 func line_for(situation: StringName, fallback: String, listener: StringName = LineGrammar.PLAYER) -> String:
-	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng)
-	return LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
+	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng, &"", &"", MoodRules.state(mind, GameClock.time.total_hours))
+	var text := LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
+	return PlayerTalk.with_greeting(text, mind, GameClock.time.hour())
 
 
 func _player() -> Character:
@@ -636,8 +652,10 @@ func _update_label(delta: float) -> void:
 	_bubble.follow(mind.reaction, delta)
 	_scale_label()
 	if visage != null and _near_player(FACE_DETAIL_DISTANCE):
-		var look: Variant = null
-		if conversation_partner != null:
+		var look: Variant = reflex.look_point()
+		if look != null:
+			pass  # un rumore, uno sparo: guarda là, anche mentre parla
+		elif conversation_partner != null:
 			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
 		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
 			look = _player().global_position + Vector3(0, 1.6, 0)

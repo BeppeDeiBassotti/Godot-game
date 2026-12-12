@@ -127,7 +127,7 @@ func describe(p: Personality) -> String:
 
 const AXIS_NAMES := {
 	&"sociability": "socievolezza", &"trust": "fiducia", &"curiosity": "curiosità",
-	&"impulsivity": "impulsività", &"morality": "moralità",
+	&"impulsivity": "impulsività", &"morality": "moralità", &"courage": "coraggio",
 }
 
 

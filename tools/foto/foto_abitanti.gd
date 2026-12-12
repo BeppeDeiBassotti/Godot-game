@@ -18,6 +18,8 @@ var _only: PackedStringArray = []
 ## Distanza e altezza guardata della camera (con `dist=` e `alt=`, per i primi piani).
 var _dist := 7.0
 var _alt := 0.9
+## Con `vestito=lavoro|pigiama` Ernesto si fotografa con un altro abito (prova, non è nel gioco).
+var _look := ""
 
 
 func _ready() -> void:
@@ -28,6 +30,8 @@ func _ready() -> void:
 			_plain = true  # la foto "prima": solo i colori
 		elif a.begins_with("solo="):
 			_only = a.substr(5).split(",")
+		elif a.begins_with("vestito="):
+			_look = a.substr(8)
 		elif a.begins_with("dist="):
 			_dist = float(a.substr(5))
 		elif a.begins_with("alt="):
@@ -65,6 +69,10 @@ func _ready() -> void:
 		var face := CharacterFace.new()
 		head.add_child(face)
 		face.build(def.hair_color, def.beard)
+		if _look != "" and ids[i] == "ernesto":
+			def = def.duplicate() as NpcDefinition
+			_wear(def, _look)
+			m.apply_appearance(def.skin_color, def.shirt_color, def.pants_color, def.hair_color, def.shoes_color)
 		if not _plain:
 			CharacterOutfit.apply(m, def)
 		m.rotation_degrees.y = 0.0
@@ -113,3 +121,21 @@ func _apply(v: Dictionary) -> void:
 	for c in get_children():
 		if c is CharacterModel:
 			c.rotation_degrees.y = float(v["yaw"])
+
+
+## Abiti di prova di Ernesto (non nel gioco): cambiano colori e capi della scheda.
+func _wear(def: NpcDefinition, look: String) -> void:
+	match look:
+		"lavoro":
+			def.shirt_color = Color(0.46, 0.5, 0.4)
+			def.pants_color = Color(0.4, 0.32, 0.24)
+			def.shoes_color = Color(0.25, 0.18, 0.12)
+			def.accent_color = Color(0.36, 0.25, 0.17)
+			def.outfit = [&"bretelle", &"maniche_su", &"grembiule", &"stivali", &"nasone"]
+		"pigiama":
+			def.shirt_color = Color(0.7, 0.74, 0.84)
+			def.pants_color = Color(0.64, 0.68, 0.8)
+			def.shoes_color = Color(0.55, 0.22, 0.2)
+			def.accent_color = Color(0.92, 0.92, 0.9)
+			def.headwear = &"lana"
+			def.outfit = [&"pigiama", &"nasone"]

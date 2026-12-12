@@ -180,6 +180,9 @@ func _init() -> void:
 	for id: StringName in ASPETTI:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
+	for id: StringName in TEMPRA:
+		var path := "res://data/npcs/%s.tres" % id
+		_check(ResourceSaver.save(patch_tempra(load(path)), path), id)
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
 	DirAccess.make_dir_recursive_absolute("res://data/attivita")
 	for a: NpcAction in player_activities():
@@ -714,7 +717,7 @@ func ottavio() -> NpcDefinition:
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30),
 			&"ines": Vector2(20, 25), &"michele": Vector2(40, 45), &"gigi": Vector2(5, 0)})
 	d.needs = needs({&"socialita": &"sociability"})
-	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello da pastore, sempre in tasca
+	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello di quando teneva le capre, sempre in tasca
 	d.actions = common(&"casa_ottavio", [[21.0, 24.0], [0.0, 4.5]], [[4.5, 5.0], [18.0, 19.0]], [[7.0, 8.0], [12.5, 13.5], [19.0, 20.0]])
 	d.actions.append_array([
 		at_station(act(A, &"stalla", "Mungere e governare le bestie", &"mungere", &"stalla", 1.5, 1.3, {&"scopo": 25.0}, [window(4.5, 9.0)], [[5.0, 7.0]]), &"mungere"),
@@ -754,7 +757,7 @@ func ottavio() -> NpcDefinition:
 	d.workplaces = {&"fermata": "portalettere"}
 	d.life_goal = "Portare la posta finché le gambe reggono, e non restare mai senza la voce di Ginevra"
 	d.phrase_book = phrases(&"ottavio", [
-		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
+		["chiacchiera", "Ginevra sa quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],
 	])
 	_look(d, Color(0.8, 0.62, 0.5), Color(0.45, 0.36, 0.22), Color(0.3, 0.3, 0.26), Color(0.15, 0.12, 0.1), 1.08)
@@ -1420,12 +1423,34 @@ static func _look(d: NpcDefinition, skin: Color, shirt: Color, pants: Color, hai
 
 ## Pettinatura, copricapo e capi in più di ognuno (vedi CharacterOutfit): [pettinatura, copricapo,
 ## capi, colore dei capi]. I colori sono smorzati: i caldi vivi stanno solo su superfici piccole.
+## Tempra di ognuno (richiesta dell'utente del 12/12/2026): [coraggio, rancore,
+## gratitudine] 0..100, 50 = come tutti. Coraggio: Ernesto, Ottavio e Tóni affrontano,
+## Gigi, Ettore, Aldo e Don Livio (ansioso) cedono; Michele gira da solo nel bosco di notte. Rancore: Ernesto
+## e Pina se la legano al dito per mesi, Nino dimentica in un giorno, Don Livio perdona.
+const TEMPRA := {
+	&"ernesto": [85, 90, 40], &"ottavio": [80, 50, 60], &"toni": [70, 60, 50],
+	&"cuccurullo": [65, 45, 55], &"michele": [60, 30, 40], &"don_livio": [30, 15, 80],
+	&"giulia": [50, 40, 55], &"pina": [50, 90, 50], &"rosa": [45, 45, 75],
+	&"chiara": [45, 40, 65], &"ines": [40, 55, 60], &"nino": [40, 5, 45],
+	&"bill": [35, 35, 70], &"aldo": [30, 65, 35], &"gigi": [25, 50, 55],
+	&"ettore": [25, 40, 60],
+}
+
+
+static func patch_tempra(d: NpcDefinition) -> NpcDefinition:
+	var row: Array = TEMPRA[d.id]
+	d.personality.courage = float(row[0])
+	d.personality.grudge = float(row[1])
+	d.personality.gratitude = float(row[2])
+	return d
+
+
 const ASPETTI := {
 	&"rosa": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.82, 0.8, 0.74)],
 	&"don_livio": [&"calvo", &"", [&"tonaca"], Color(0.1, 0.1, 0.12)],
 	&"giulia": [&"codino", &"", [&"sciarpa"], Color(0.78, 0.45, 0.25)],
 	&"ottavio": [&"", &"coppola", [&"gilet", &"orecchie"], Color(0.3, 0.33, 0.24)],
-	&"ernesto": [&"", &"coppola", [&"gilet", &"nasone"], Color(0.5, 0.4, 0.28)],
+	&"ernesto": [&"", &"coppola", [&"gilet_v", &"contadino", &"nasone"], Color(0.5, 0.4, 0.28)],
 	&"ines": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.3, 0.4, 0.5)],
 	&"michele": [&"lunghi", &"", [], Color(0.3, 0.3, 0.3)],
 	&"gigi": [&"calvo", &"", [&"pancia", &"grembiule", &"nasone"], Color(0.85, 0.84, 0.78)],
@@ -1440,6 +1465,16 @@ const ASPETTI := {
 }
 
 
+## Abiti alternativi (NpcDefinition.looks, scelti da OutfitRules): per ora solo Ernesto.
+const ABITI := {
+	&"ernesto": {
+	"lavoro": {"shirt": Color(0.46, 0.5, 0.4, 1), "pants": Color(0.4, 0.32, 0.24, 1), "shoes": Color(0.25, 0.18, 0.12, 1), "accent": Color(0.36, 0.25, 0.17, 1), "outfit": [&"bretelle", &"maniche_su", &"stivali", &"nasone"]},
+	"lavoro_grembiule": {"shirt": Color(0.46, 0.5, 0.4, 1), "pants": Color(0.4, 0.32, 0.24, 1), "shoes": Color(0.25, 0.18, 0.12, 1), "accent": Color(0.36, 0.25, 0.17, 1), "outfit": [&"bretelle", &"maniche_su", &"grembiule", &"stivali", &"nasone"]},
+	"pigiama": {"shirt": Color(0.7, 0.74, 0.84, 1), "pants": Color(0.64, 0.68, 0.8, 1), "shoes": Color(0.55, 0.22, 0.2, 1), "accent": Color(0.92, 0.92, 0.9, 1), "headwear": &"lana", "outfit": [&"pigiama", &"nasone"]}
+},
+}
+
+
 static func patch_aspetto(d: NpcDefinition) -> NpcDefinition:
 	var row: Array = ASPETTI[d.id]
 	d.hair_style = row[0]
@@ -1449,4 +1484,6 @@ static func patch_aspetto(d: NpcDefinition) -> NpcDefinition:
 		garments.append(g)
 	d.outfit = garments
 	d.accent_color = row[3]
+	if ABITI.has(d.id):
+		d.looks = ABITI[d.id].duplicate(true)
 	return d
