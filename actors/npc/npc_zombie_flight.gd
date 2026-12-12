@@ -45,7 +45,7 @@ func update(delta: float) -> bool:
 		_look_in = LOOK_EVERY
 		_look_around()
 	var now: float = GameClock.time.total_hours
-	if not ZombieScare.is_panicking(mind, now) or (mind.reporting != &"" and not _fleeing):
+	if not ZombieScare.is_panicking(mind, now) or ((mind.reporting != &"" or WorldState.alarms.errand_of(mind.npc_id) != null) and not _fleeing):
 		_still()
 		return false
 	var at_home := Household.same_home(_npc.current_house, mind.npc_id, WorldState.households)

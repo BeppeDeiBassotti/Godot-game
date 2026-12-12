@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **L'allarme di paese, primo pezzo** (scheda 26): per uno sparo in paese o per uno colpito dal giocatore ogni abitante sa solo quello che ha visto, sentito o saputo da un grido, e da lì sceglie la sua parte secondo il carattere: scappa e si chiude in casa, resta a guardare, va a vedere, ti affronta, corre dall'appuntato. Chi prende una parte la grida, e chi lo sente viene a sapere chi è stato e cosa sta andando a fare l'altro, poi decide a sua volta. Chi ha solo sentito lo sparo viene a vedere: se ti trova con l'arma in mano accanto a uno a terra ti considera colpevole, altrimenti ti chiede conto. L'appuntato viene avvertito sempre: se nessuno è partito, dopo venti secondi uno ci ripensa e ci va. Tutto finisce nel registro di gioco (cosa vede, cosa sente e cosa viene a sapere ognuno).
+
 ### Interazione
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 

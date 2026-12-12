@@ -49,6 +49,7 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 		var weight := minf(Mortality.fact_weight(outcome, gun), Childhood.HIT_WEIGHT) if child else Mortality.fact_weight(outcome, gun)
 		var fact := RumorBus.make_fact(attacker_id, Mortality.fact_verb(outcome, gun), victim_id, place_id, weight)
 		RumorBus.report(fact, witnesses)
+		_w.alarm_watch.on_hit(attacker_id, victim_id, outcome, gun, place_id, witnesses)
 	_w.hit_reported.emit(attacker_id, victim_id, down, reactions)
 	if outcome == CombatRules.Outcome.DEAD and victim != null:
 		kill(victim_id, CombatRules.CAUSE_KILLED, attacker_id)
@@ -94,7 +95,12 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 	var now := GameClock.time.total_hours
 	var who := Gunfire.split(_w.minds, shooter_id, Gunfire.hearers(_w.npc_positions, pos, radius))
 	# ogni colpo conta per il terrore (Terror.on_shot), anche dentro una raffica
-	if not lawful:
+	# in paese decide l'allarme (scheda 26): ognuno sceglie la sua parte da quello che sa,
+	# e il terrore è di chi sceglie di scappare. Fuori paese resta la conta dei colpi.
+	var village_alarm: bool = not lawful and not explosion and Ordinances.in_village(pos)
+	if village_alarm:
+		_w.alarm_watch.on_shot(shooter_id, pos, _w.place_at(pos, 8.0), who)
+	elif not lawful:
 		for mind_id: StringName in who["saw"] + who["heard"]:
 			Terror.on_shot(_w.minds[mind_id], who["saw"].has(mind_id), now)
 	if not _w.gunfire.should_report(shooter_id, now):

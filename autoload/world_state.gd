@@ -55,6 +55,12 @@ signal loaded
 ## Un debito è nato, cambiato o stato saldato (per chi li mostra: taccuino, F3).
 @warning_ignore("unused_signal")
 signal debts_changed
+## Una cosa che un abitante ha percepito, saputo o deciso (scheda 26: sparo_visto,
+## sparo_sentito, aggressione_vista, grido_sentito, riferisce, decide, fugge, va_a_vedere,
+## arriva_e_vede, chiede_spiegazioni, grida, ci_ripensa, avverte_autorita, autorita_sa).
+## Lo ascolta il registro di gioco. `detail`: StringName per persone e luoghi, float per le distanze.
+@warning_ignore("unused_signal")
+signal npc_event(npc_id: StringName, kind: StringName, detail: Dictionary)
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
@@ -112,6 +118,9 @@ var secrets := SecretBook.new()
 var law := LawBook.new()
 ## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
 var policing := WorldLaw.new(self)
+## Le emergenze in corso e cosa ne sa ognuno (scheda 26, sim/alarm/); la colla è `alarm_watch`.
+var alarms := AlarmBook.new()
+var alarm_watch := WorldAlarm.new(self)
 ## Il registro dei debiti: chi deve quanto a chi (sim/economy/debt_book.gd), e le sue
 ## porte in paese: saldi, solleciti, credito perso, prestiti (autoload/world_debts.gd).
 var debts := DebtBook.new()
@@ -602,6 +611,7 @@ func _process(delta: float) -> void:
 		_check_spite_visit(minds[npc_id])
 		ordinance_watch.check(minds[npc_id])
 	combat.watch_the_fallen(delta)
+	alarm_watch.update()
 	policing.update()
 	_tick_player(GameClock.time.total_hours)
 

@@ -31,6 +31,18 @@ Dove: scheda 2, C4; la morte degli NPC è permanente, con soccorso.
 
 **Il corpo che cade e il cadavere trascinato.** Un abitante o uno zombie che muore cade come un fantoccio (`actors/character/ragdoll.gd`, `Ragdoll`): `Character.start_ragdoll()` (acceso da `ragdoll_on_death`, vero per `Npc` e `Zombie`, non per il giocatore) ferma l'`AnimationPlayer`, spegne la capsula e fa un `RigidBody3D` a scatola per ogni giuntura dell'omino (bacino, busto, testa, braccia, avambracci, cosce, stinchi), legati da `ConeTwistJoint3D`; i pezzi stanno sul livello fisico 9 (`Ragdoll.LAYER`, urtano solo il mondo) e partono con la spinta del colpo. Il `CharacterBody3D` segue il bacino (`Character._ragdoll_tick()`), così `WorldState.corpses`, il mirino e il salvataggio (`corpi` 90) trovano il morto dov'è finito; al caricamento `reset_ragdoll()` lo fa ricadere dove era stato lasciato. **Trascinare**: E tenuto premuto su un morto (`actors/player/corpse_drag.gd`, `CorpseDrag`) lo prende per le spalle (`Ragdoll.pull()`), il giocatore va al 55%; E o G lo lascia, oltre 3 m si perde la presa. E toccato e lasciato fruga ancora nelle tasche. Il mirino trova il morto con `Ragdoll.closest_to_aim()` (linea testa-piedi e centro di ogni pezzo) entro `Ragdoll.AIM_RADIUS`, senza il margine largo di chi è a terra.
 
+## L'allarme di paese (scheda 26)
+
+Uno sparo in paese (`WorldCombat.report_shot`) o un abitante colpito dal giocatore (`report_hit`) aprono un'emergenza: `Alarm` in `WorldState.alarms` (`AlarmBook`, salvato nella sezione `allarmi`). Dentro c'è una `AlarmNote` per abitante, cioè quello che sa lui: l'ha visto (sa chi, con cosa, a chi), ha solo sentito il colpo, o gliel'hanno gridato.
+
+- **La parte** la sceglie `AlarmRules.choose` dai punteggi (`scores`): scappa (e allora è `Terror`), resta a guardare, va a vedere (solo chi non sa chi è stato), lo affronta (solo chi lo sa), corre dall'autorità (se non ha sentito nessuno dire che ci va). Le decisioni arrivano sfalsate di 0,5–1,6 secondi.
+- **Il grido** (30 m) porta quello che sa chi grida e la parte che si è preso; chi sente aggiorna la sua nota, riceve i ricordi di seconda mano e decide di nuovo. Se nessuno imparerebbe niente, non si grida.
+- **L'autorità** lo viene a sapere perché ha visto, perché le arriva un grido con il nome, o perché uno corre da lei (`NpcAlarm`, `WorldAlarm.tell`). Se nessuno è partito dopo `SECOND_THOUGHT_HOURS` (20 secondi veri) uno ci ripensa e va. Quando sa chi è stato ha il ricordo, e `Justice` fa il resto (inseguimento e arresto).
+- **Chi va a vedere** (`NpcAlarm`, `WorldAlarm.arrive`, `AlarmRules.verdict`): arma in mano e uno a terra = colto sul fatto (ricordo dedotto, grido); arma in mano = domanda tesa; niente = domanda calma.
+- **Fuori paese** (caccia, zombie) resta la conta dei colpi di `Terror.on_shot`.
+- **Registro**: ogni passo esce da `WorldState.npc_event(npc_id, kind, detail)` e come riga `[allarme]` in console. Le battute di ripiego sono in `AlarmRules.LINES` (situazioni `allarme_*`).
+- Prova: `tests/unit/test_alarm.gd`, e sulla scena vera `tests/soak/sparo_a_giulia.gd`.
+
 ## Un morto in paese
 
 Chi va dall'appuntato gli dice anche chi è stato: lui lo va a cercare e lo porta in cella (vedi `docs/sistemi/legge.md`).
