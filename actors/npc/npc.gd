@@ -82,6 +82,7 @@ func _ready() -> void:
 	reflex = NpcReflex.new(self)
 	glance = NpcGlance.new(self)
 	investigate = NpcInvestigate.new(self)
+	manners = NpcManners.new(self)
 	# la nuvoletta sta sulla testa come un'altra testa poco più piccola, e la segue
 	# (seduto, chino, a terra)
 	_bubble = ReactionBubble.new()
@@ -117,6 +118,8 @@ var reflex: NpcReflex
 var glance: NpcGlance
 ## Va a vedere cos'è stato un rumore, o chi è finito a terra (NpcInvestigate, scheda 25).
 var investigate: NpcInvestigate
+## Come prende il modo di fare del giocatore: addosso, in mezzo, dietro, sotto mira (NpcManners).
+var manners: NpcManners
 ## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
@@ -201,6 +204,9 @@ func _think(delta: float) -> void:
 	if _react_to_player(delta):
 		_stand_if_moving()
 		return
+	if manners.update(delta, _player()):
+		_stand_if_moving()
+		return  # un passo indietro, o gelato davanti alla mira
 	if reflex.holds(delta):
 		return  # si è girato a guardare cos'è stato: un momento, poi riprende
 	if reporter.update(delta):

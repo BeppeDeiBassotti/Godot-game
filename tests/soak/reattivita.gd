@@ -15,7 +15,7 @@ const REST_SECONDS := 9.0
 const CHANNELS: Array[StringName] = [&"testa", &"corpo", &"voce", &"passo", &"azione", &"nuvoletta"]
 const SCENES: Array[StringName] = [
 	&"davanti_3m", &"davanti_8m", &"di_lato_3m", &"dietro_2m", &"naso_a_naso", &"arma_in_pugno",
-	&"oggetto_ai_piedi", &"rumore_forte", &"abitante_davanti", &"abitante_a_terra", &"sparo_10m",
+	&"sotto_mira", &"oggetto_ai_piedi", &"rumore_forte", &"abitante_davanti", &"abitante_a_terra", &"sparo_10m",
 ]
 const WHAT := {
 	&"davanti_3m": "il giocatore compare a 3 m, davanti",
@@ -24,6 +24,7 @@ const WHAT := {
 	&"dietro_2m": "il giocatore compare a 2 m, alle spalle, fermo",
 	&"naso_a_naso": "il giocatore gli sta a 70 cm dalla faccia",
 	&"arma_in_pugno": "il giocatore a 3 m davanti con la pistola in mano",
+	&"sotto_mira": "il giocatore a 4 m davanti gli punta la pistola",
 	&"oggetto_ai_piedi": "una mela cade a 1,5 m davanti a lui (il giocatore è lontano)",
 	&"rumore_forte": "un rumore forte a 4 m (il giocatore è lontano)",
 	&"abitante_davanti": "un altro abitante gli compare a 2 m davanti",
@@ -194,6 +195,9 @@ func _begin() -> void:
 		&"arma_in_pugno":
 			_hold_offset = fwd * 3.0
 			_arm(true)
+		&"sotto_mira":
+			_hold_offset = fwd * 4.0
+			_arm(true)
 		&"oggetto_ai_piedi":
 			_hold_offset = HOVER
 			_drop_apple(at + (fwd + side).normalized() * 1.5 + Vector3(0.0, 1.2, 0.0))
@@ -233,6 +237,10 @@ func _hold() -> void:
 	else:
 		_player.global_position = (_hold_origin if _phase == &"guarda" else _subject.global_position) + _hold_offset
 	_player.velocity = Vector3.ZERO
+	if _phase == &"guarda" and _scene_id == &"sotto_mira":
+		var to := _subject.global_position - _player.global_position
+		_player.rotation.y = atan2(-to.x, -to.z)
+		_player.set(&"aim_fov", 40.0)
 
 
 func _arm(on: bool) -> void:
@@ -296,8 +304,9 @@ func _end() -> void:
 			_first["nota"] = "mela a %.1f m, %s" % [_apple.global_position.distance_to(_subject.global_position), "in casa" if bool(_subject.get(&"is_indoor")) else "fuori"]
 			_apple.queue_free()
 		(_results[_scene_id] as Array).append(_first)
-		if _scene_id == &"arma_in_pugno":
+		if _scene_id == &"arma_in_pugno" or _scene_id == &"sotto_mira":
 			_arm(false)
+			_player.set(&"aim_fov", 0.0)
 		_calm_everyone()
 	_phase = &"riposo"
 	_left = int(REST_SECONDS * FPS)
