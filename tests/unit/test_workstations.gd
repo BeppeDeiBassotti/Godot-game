@@ -45,6 +45,7 @@ func test_routine_stations_p2_exist() -> void:
 	assert_eq(_count(st, "scrivere", "casa_giulia"), 1, "portatile di Giulia")
 	assert_eq(_count(st, "fotografare", "casa_giulia"), 1, "treppiede dietro casa")
 	assert_eq(_count(st, "posta", "fermata"), 1, "cassetta della posta alla fermata")
+	assert_eq(_count(st, "banco_scuola", "municipio"), 2, "banco davanti alla maestra per Michele e Nino")
 	for house: String in ["casa_ernesto", "casa_rosa", "casa_don_livio", "casa_giulia", "casa_ottavio"]:
 		assert_eq(_count(st, "lavarsi", house), 1, "catino per lavarsi in %s" % house)
 
