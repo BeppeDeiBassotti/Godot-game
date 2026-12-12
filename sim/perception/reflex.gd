@@ -16,11 +16,12 @@ enum Grade { NONE, GLANCE, TURN, STARTLE }
 ## Gli stimoli (il `kind` di WorldState.noise_made): quanto è forte il riflesso da vicino
 ## e che cosa scappa detto. Uno stimolo nuovo è una riga qui; uno sconosciuto vale `DEFAULT`.
 const KINDS := {
-	&"sparo": {"grade": Grade.STARTLE, "line": &"riflesso_sparo", "danger": true},
-	&"esplosione": {"grade": Grade.STARTLE, "line": &"riflesso_sparo", "danger": true},
+	&"sparo": {"grade": Grade.STARTLE, "line": &"riflesso_sparo", "danger": true, "cover": true},  # ci si china, mani sulla testa
+	&"esplosione": {"grade": Grade.STARTLE, "line": &"riflesso_sparo", "danger": true, "cover": true},
 	&"a_terra": {"grade": Grade.STARTLE, "line": &"riflesso_a_terra", "danger": true},  # uno cade a terra lì vicino
 	&"caduta": {"grade": Grade.GLANCE, "line": &"riflesso_caduta", "danger": false},  # una cosa cade o viene posata
 	&"campana": {"grade": Grade.GLANCE, "line": &"", "danger": false},
+	&"porta": {"grade": Grade.GLANCE, "line": &"", "danger": false, "own": 1.8},  # una porta che si apre o si chiude
 }
 const DEFAULT := {"grade": Grade.TURN, "line": &"riflesso_rumore", "danger": false}
 
@@ -33,6 +34,9 @@ const LINES := {
 	&"riflesso_a_terra": ["Ehi! Tutto bene?!", "Oh mamma!", "È caduto!"],
 }
 
+## Sotto questa distanza lo stimolo l'ha fatto lui (è lui che è caduto, che ha posato,
+## che ha aperto la porta: lì la riga dello stimolo dice `own`).
+const OWN_METERS := 0.8
 ## Sotto questa parte del raggio (1 = sul posto, 0 = al limite) il riflesso cala di un grado.
 const FAR := 0.35
 ## Entro questi metri una cosa che cade si guarda girandosi, non solo con la testa.
@@ -56,14 +60,17 @@ static func info(kind: StringName) -> Dictionary:
 
 ## Quanto forte è il riflesso a uno stimolo `kind` a `distance` metri, che si sente fino
 ## a `radius`. Chi dorme non ha riflessi (svegliarsi è un'altra regola).
-static func grade(kind: StringName, distance: float, radius: float, asleep: bool) -> Grade:
-	if asleep or radius <= 0.0 or distance > radius:
+## Di notte si è più nervosi (`night`): quello che di giorno vale un'occhiata fa girare.
+static func grade(kind: StringName, distance: float, radius: float, asleep: bool, night := false) -> Grade:
+	if asleep or radius <= 0.0 or distance > radius or distance < float(info(kind).get("own", OWN_METERS)):
 		return Grade.NONE
 	var g: int = info(kind)["grade"]
 	if kind == &"caduta" and distance <= CLOSE_METERS:
 		g = Grade.TURN
 	elif 1.0 - distance / radius < FAR:
 		g -= 1
+	if night and g == Grade.GLANCE:
+		g = Grade.TURN
 	return maxi(g, Grade.NONE) as Grade
 
 

@@ -84,3 +84,15 @@ func test_sight_is_quick_at_the_new_time_scale() -> void:
 	assert_true(a.seeing)
 	a.update(0.0, 0.5, 0.001, 0.0)
 	assert_false(a.seeing, "adesso lo sente soltanto")
+
+
+func test_a_door_is_a_glance_but_not_for_who_opened_it() -> void:
+	assert_eq(Reflex.grade(&"porta", 3.0, 6.0, false), Reflex.Grade.GLANCE)
+	assert_eq(Reflex.grade(&"porta", 1.2, 6.0, false), Reflex.Grade.NONE, "l'ha aperta lui")
+	assert_eq(Reflex.grade(&"sparo", 0.5, 60.0, false), Reflex.Grade.NONE, "lo stimolo è suo")
+
+
+func test_at_night_people_are_jumpier() -> void:
+	assert_eq(Reflex.grade(&"porta", 3.0, 6.0, false, true), Reflex.Grade.TURN, "di notte una porta fa girare")
+	assert_eq(Reflex.grade(&"caduta", 3.5, 6.0, false, true), Reflex.Grade.TURN)
+	assert_eq(Reflex.grade(&"sparo", 10.0, 60.0, false, true), Reflex.Grade.STARTLE, "il sobbalzo resta sobbalzo")

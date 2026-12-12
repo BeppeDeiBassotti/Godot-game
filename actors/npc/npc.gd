@@ -80,6 +80,9 @@ func _ready() -> void:
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
 	reflex = NpcReflex.new(self)
+	glance = NpcGlance.new(self)
+	investigate = NpcInvestigate.new(self)
+	manners = NpcManners.new(self)
 	# la nuvoletta sta sulla testa come un'altra testa poco più piccola, e la segue
 	# (seduto, chino, a terra)
 	_bubble = ReactionBubble.new()
@@ -112,6 +115,12 @@ var door_visit: NpcDoorVisit
 var voice: NpcVoice
 ## Il primo riflesso a quello che succede intorno: testa, corpo, sobbalzo (NpcReflex, scheda 25).
 var reflex: NpcReflex
+## Gli occhi sugli altri abitanti: chi passa, chi è a terra, un cenno (NpcGlance, scheda 25).
+var glance: NpcGlance
+## Va a vedere cos'è stato un rumore, o chi è finito a terra (NpcInvestigate, scheda 25).
+var investigate: NpcInvestigate
+## Come prende il modo di fare del giocatore: addosso, in mezzo, dietro, sotto mira (NpcManners).
+var manners: NpcManners
 ## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
@@ -176,6 +185,7 @@ func _think(delta: float) -> void:
 	if law.jailed():
 		return  # in cella: il corpo resta dentro finché non esce
 	reflex.tick(delta)
+	glance.tick(delta)
 	if conversation_partner != null:
 		if seated:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
@@ -187,6 +197,7 @@ func _think(delta: float) -> void:
 		_stand_if_moving()
 		return
 	if reflex.freezes():
+		activity = reflex.freeze_activity()
 		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
 	if zombie_flight.update(delta):
 		_stand_if_moving()
@@ -199,6 +210,9 @@ func _think(delta: float) -> void:
 	if _react_to_player(delta):
 		_stand_if_moving()
 		return
+	if manners.update(delta, _player()):
+		_stand_if_moving()
+		return  # un passo indietro, o gelato davanti alla mira
 	if reflex.holds(delta):
 		return  # si è girato a guardare cos'è stato: un momento, poi riprende
 	if reporter.update(delta):
@@ -206,6 +220,8 @@ func _think(delta: float) -> void:
 		return
 	if law.update(delta):
 		_stand_if_moving()
+		return
+	if investigate.update(delta):
 		return
 	if approach.update(delta, _player(), here):
 		return
@@ -657,6 +673,8 @@ func _update_label(delta: float) -> void:
 			pass  # un rumore, uno sparo: guarda là, anche mentre parla
 		elif conversation_partner != null:
 			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
+		elif glance.look_point() != null:
+			look = glance.look_point()  # uno che passa
 		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
 			look = _player().global_position + Vector3(0, 1.6, 0)
 		visage.follow(mind, look, delta)
