@@ -47,10 +47,12 @@ var home_house: StringName = &""
 var home_house_known := false
 var _still_for := 0.0
 ## Una cosa che cade e batte per terra fa un piccolo rumore: chi è lì vicino si volta
-## (Reflex, stimolo `caduta`). Sopra IMPACT_SPEED m/s, al massimo una volta al secondo.
+## (Reflex, stimolo `caduta`). Conta lo scossone: la velocità che cambia di colpo di più
+## di IMPACT_SPEED m/s da un passo all'altro (anche se rimbalza o rotola via su un pendio,
+## dove la velocità non cala quasi); al massimo una volta al secondo.
 const IMPACT_SPEED := 2.5
 const IMPACT_RADIUS := 6.0
-var _fall_speed := 0.0
+var _last_velocity := Vector3.ZERO
 var _impact_quiet := 0.0
 
 
@@ -84,11 +86,11 @@ func _physics_process(delta: float) -> void:
 		_prev = center()  # lo guida chi lo tiene (CharacterGrab)
 		return
 	_impact_quiet -= delta
-	var speed := linear_velocity.length()
-	if _fall_speed > IMPACT_SPEED and speed < _fall_speed * 0.6 and _impact_quiet <= 0.0:
+	# (andava già forte: un lancio che parte da fermo non è un urto)
+	if _last_velocity.length() > IMPACT_SPEED and (linear_velocity - _last_velocity).length() > IMPACT_SPEED and _impact_quiet <= 0.0:
 		_impact_quiet = 1.0
 		WorldState.noise_made.emit(global_position, IMPACT_RADIUS, &"caduta")
-	_fall_speed = speed
+	_last_velocity = linear_velocity
 	# un mobile (sedia, cassa) fermo resta fermo: chi ci passa attraverso non lo spinge
 	# via e chi ci si siede lo trova dove l'ha lasciato. Si sblocca quando lo si afferra.
 	if definition != null and definition.is_bulky():
