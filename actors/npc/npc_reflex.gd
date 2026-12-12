@@ -92,6 +92,7 @@ func tick(delta: float) -> void:
 	if _grade == Reflex.Grade.STARTLE and _npc.model != null and not _npc.seated:
 		_npc.model.play_action(&"colpito")  # il sobbalzo
 	_bark(kind, p)
+	_npc.investigate.consider(kind, _point, _grade)
 
 
 func _bark(kind: StringName, p: Personality) -> void:

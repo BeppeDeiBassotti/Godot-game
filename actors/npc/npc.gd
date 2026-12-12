@@ -81,6 +81,7 @@ func _ready() -> void:
 	voice = NpcVoice.new(self)
 	reflex = NpcReflex.new(self)
 	glance = NpcGlance.new(self)
+	investigate = NpcInvestigate.new(self)
 	# la nuvoletta sta sulla testa come un'altra testa poco più piccola, e la segue
 	# (seduto, chino, a terra)
 	_bubble = ReactionBubble.new()
@@ -114,6 +115,8 @@ var voice: NpcVoice
 var reflex: NpcReflex
 ## Gli occhi sugli altri abitanti: chi passa, chi è a terra, un cenno (NpcGlance, scheda 25).
 var glance: NpcGlance
+## Va a vedere cos'è stato un rumore, o chi è finito a terra (NpcInvestigate, scheda 25).
+var investigate: NpcInvestigate
 ## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
@@ -205,6 +208,8 @@ func _think(delta: float) -> void:
 		return
 	if law.update(delta):
 		_stand_if_moving()
+		return
+	if investigate.update(delta):
 		return
 	if approach.update(delta, _player(), here):
 		return
