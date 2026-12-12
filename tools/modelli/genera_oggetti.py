@@ -327,11 +327,16 @@ def sega() -> Mesh:
 	prof_x(m, [(0.04, -0.01), (0.06, -0.01), (0.06, 0.04), (0.04, 0.04)], -0.011, 0.011, "legno")  # dietro
 	# lama: larga al manico, finisce a punta sul lato dei denti; il tallone è arretrato nella parte alta
 	dz = 0.045
-	m.extrude([(-0.003, 0.05, -0.065 + dz), (-0.003, 0.05, 0.02 + dz), (-0.003, 0.5, -0.025 + dz), (-0.003, 0.535, -0.0543 + dz)], (0.006, 0, 0), "acciaio")
+	# colori: lama scura, una fascia un po' più chiara lungo i denti, i denti chiari
+	F, A = (0.05, -0.065 + dz), (0.05, -0.051 + dz)
+	B, C = (0.05, 0.02 + dz), (0.5, -0.025 + dz)
+	E, G = (0.5, -0.0411 + dz), (0.535, -0.0543 + dz)
+	for pts, col in (([A, B, C, E], "acciaio_scuro"), ([E, C, G], "acciaio_scuro"), ([F, A, E, G], "acciaio")):
+		m.extrude([(-0.003, y_, z_) for y_, z_ in pts], (0.006, 0, 0), col)
 	y = 0.07
 	while y < 0.51:
 		k = (y - 0.05) * 0.022 + dz
-		m.extrude([(-0.003, y, -0.065 + k), (-0.003, y + 0.028, -0.065 + k), (-0.003, y + 0.006, -0.08 + k)], (0.006, 0, 0), "acciaio_scuro")
+		m.extrude([(-0.003, y, -0.065 + k), (-0.003, y + 0.028, -0.065 + k), (-0.003, y + 0.006, -0.08 + k)], (0.006, 0, 0), "bianco")
 		y += 0.03
 	return m
 
@@ -483,15 +488,19 @@ def falcetto() -> Mesh:
 	cil_y(m, (0, 0, 0), 0.016, -0.07, 0.07, "legno")
 	cil_y(m, (0, 0, 0), 0.0185, -0.075, -0.07, "legno_scuro")
 	cx, cy, R = 0.095, 0.17, 0.11
-	# codolo: dal manico al punto dove comincia la lama
-	m.extrude([(cx - R, cy, -0.0025), (cx - R + 0.028, cy, -0.0025), (0.009, 0.07, -0.0025), (-0.009, 0.07, -0.0025)], (0, 0, 0.005), "acciaio")
+	# codolo: dal manico al punto dove comincia la lama, con la stessa bandiera a due colori
+	k = 0.68  # dove finisce il dorso scuro e comincia il filo chiaro
+	tx = (cx - R, cx - R + 0.026 * k, cx - R + 0.026)
+	bx = (-0.009, -0.009 + 0.018 * k, 0.009)
+	m.extrude([(tx[0], cy, -0.0025), (tx[1], cy, -0.0025), (bx[1], 0.07, -0.0025), (bx[0], 0.07, -0.0025)], (0, 0, 0.005), "acciaio_scuro")
+	m.extrude([(tx[1], cy, -0.0025), (tx[2], cy, -0.0025), (bx[2], 0.07, -0.0025), (bx[1], 0.07, -0.0025)], (0, 0, 0.005), "acciaio")
 	n = 12
 	for i in range(n):
 		pts = []
 		for t in (i / n, (i + 1) / n):
 			a = math.radians(180 - 175 * t)
-			w = 0.028 * (1 - t) ** 0.7
-			pts.append(tuple((cx + math.cos(a) * (R - w * f), cy + math.sin(a) * (R - w * f)) for f in (0.0, 0.5, 1.0)))
+			w = 0.026 * (1 - t) ** 0.7
+			pts.append(tuple((cx + math.cos(a) * (R - w * f), cy + math.sin(a) * (R - w * f)) for f in (0.0, 0.68, 1.0)))
 		(o0, c0, i0), (o1, c1, i1) = pts
 		# bandiera a due colori: dorso (fuori) più scuro, filo (dentro) più chiaro
 		m.extrude([(o0[0], o0[1], -0.0025), (o1[0], o1[1], -0.0025), (c1[0], c1[1], -0.0025), (c0[0], c0[1], -0.0025)], (0, 0, 0.005), "acciaio_scuro")
@@ -514,10 +523,9 @@ def machete() -> Mesh:
 def katana() -> Mesh:
 	"""Lama lunga e appena curva con la tempra chiara sul filo, tsuba tonda, impugnatura fasciata."""
 	m = Mesh()
-	cil_y(m, (0, 0, 0), 0.016, -0.26, 0.0, "nero", 6)
-	for y in (-0.22, -0.16, -0.1, -0.04):
-		m.obox((0, y, 0), (1, 0.6, 0), (0, 0, 1), 0.036, 0.034, 0.012, "bianco")
-		m.obox((0, y + 0.03, 0), (1, -0.6, 0), (0, 0, 1), 0.036, 0.034, 0.012, "bianco")
+	# impugnatura: segmenti pieni sovrapposti, neri e bianchi alternati, tutti dello stesso diametro
+	for i in range(10):
+		cil_y(m, (0, 0, 0), 0.016, -0.26 + i * 0.026, -0.26 + (i + 1) * 0.026, "bianco" if i % 2 else "nero", 6)
 	m.frustum((0, 0, 0), 0.017, 0.017, -0.275, -0.26, 6, "ottone")
 	m.frustum((0, 0, 0), 0.046, 0.046, 0.0, 0.008, 8, "nero")
 	m.frustum((0, 0, 0), 0.04, 0.04, -0.0005, 0.0085, 8, "ottone")
@@ -526,15 +534,18 @@ def katana() -> Mesh:
 	n, y0 = 14, 0.03
 	step = 0.052
 	def cx(k: int) -> float:
-		return 0.1 * (k * step) ** 2
+		return -0.1 * (k * step) ** 2  # la lama si curva verso il dorso: il filo sta dentro la curva
 	for k in range(n):
 		ya, yb = y0 + k * step, y0 + (k + 1) * step
 		ca, cb = cx(k), cx(k + 1)
 		if k < n - 1:
-			m.extrude([(ca - 0.013, ya, -0.003), (ca + 0.004, ya, -0.003), (cb + 0.004, yb, -0.003), (cb - 0.013, yb, -0.003)], (0, 0, 0.006), "acciaio")
-			m.extrude([(ca + 0.004, ya, -0.003), (ca + 0.012, ya, -0.003), (cb + 0.012, yb, -0.003), (cb + 0.004, yb, -0.003)], (0, 0, 0.006), "bianco")
+			for x0, x1, col in ((-0.013, -0.002, "acciaio_scuro"), (-0.002, 0.006, "acciaio"), (0.006, 0.012, "bianco")):  # dorso, fascia, filo
+				m.extrude([(ca + x0, ya, -0.003), (ca + x1, ya, -0.003), (cb + x1, yb, -0.003), (cb + x0, yb, -0.003)], (0, 0, 0.006), col)
 		else:
-			m.extrude([(ca - 0.013, ya, -0.003), (ca + 0.012, ya, -0.003), (cb - 0.004, yb + 0.03, -0.003), (cb - 0.013, yb, -0.003)], (0, 0, 0.006), "acciaio")
+			t = (cb - 0.004, yb + 0.03)  # la punta: le tre fasce arrivano fino a lì
+			s0, s1, s2, s3 = ca - 0.013, ca - 0.002, ca + 0.006, ca + 0.012
+			for poly, col in (([(s0, ya), (s1, ya), t, (cb - 0.013, yb)], "acciaio_scuro"), ([(s1, ya), (s2, ya), t], "acciaio"), ([(s2, ya), (s3, ya), t], "bianco")):
+				m.extrude([(x_, y_, -0.003) for x_, y_ in poly], (0, 0, 0.006), col)
 	return m
 
 
