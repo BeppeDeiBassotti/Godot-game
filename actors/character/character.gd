@@ -109,6 +109,12 @@ var _long_action := false  # il gesto in corso è lungo (start_long_action), non
 var _pending_pickup: Pickup
 var _after_busy: Callable  # cosa fare quando finisce un gesto lungo (es. scasso)
 var _was_on_floor := true
+## Fermo a terra (scheda 24, prestazioni): dove si è fermato e da quanto non ricontrolla
+## il pavimento. Finché nessuno lo sposta, move_and_slide() non serve.
+var _rest_at := Vector3.INF
+var _rest_check := 0.0
+## Ogni quanto (secondi) chi è fermo ricontrolla comunque il pavimento sotto i piedi.
+const REST_RECHECK := 0.5
 ## La velocità che aveva a terra: in aria non si accelera (Maiusc premuto in volo
 ## fa correre solo quando si ritocca terra), si può solo rallentare.
 var _ground_speed := 0.0
@@ -201,7 +207,7 @@ func _physics_process(delta: float) -> void:
 	if face_movement and dir.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), clampf(turn_speed * delta, 0.0, 1.0))
 
-	move_and_slide()
+	_move(on_floor, dir, delta)
 	_grab.tick(delta)
 	if is_on_floor() and not _was_on_floor:
 		landed.emit()
@@ -210,6 +216,21 @@ func _physics_process(delta: float) -> void:
 	_update_house(delta)
 	if model != null:
 		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, &"a_terra" if down else activity, &"" if down else activity_prop)
+
+
+## Muove il corpo. Chi sta fermo a terra (senza spinta, velocità nulla, nessuno l'ha
+## spostato) salta move_and_slide(): con tutto il paese chiuso in casa a tremare, gli
+## scontri con i muri di sedici corpi fermi costavano metà del fotogramma. Ogni
+## REST_RECHECK secondi ricontrolla lo stesso, se il pavimento sparisse.
+func _move(on_floor: bool, dir: Vector3, delta: float) -> void:
+	var still := on_floor and dir.length_squared() < 0.0001 and velocity.length_squared() < 0.0001
+	if still and global_position == _rest_at:
+		_rest_check -= delta
+		if _rest_check > 0.0:
+			return
+	move_and_slide()
+	_rest_check = REST_RECHECK
+	_rest_at = global_position if still else Vector3.INF
 
 
 # --- Fantoccio da morto --------------------------------------------------------
