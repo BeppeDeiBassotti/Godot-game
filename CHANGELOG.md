@@ -15,9 +15,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Comandi sui cadaveri** (PR #250): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
 
 ### Dialoghi
-- **L'umore comanda le parole** (PR #253): chi è giù di morale o ce l'ha con te non ti saluta più allegro tre volte su quattro: dice solo le battute di quello stato. Nelle ore dopo uno spavento è "scosso" e parla da scosso. Nelle giornate buone saluta, chiacchiera e ti congeda da contento.
-- **La paura ha la voce di ognuno** (PR #253): chi tira dritto terrorizzato (spari, morti, zombie, ti rivede dopo una cosa grave), chi ha fretta, chi grida da dietro la porta non dice più la stessa frase di tutti. Ernesto fa muro, Rosa raduna tutti nell'osteria, Gigi va in cantina, Aldo dà ordini e scappa, Don Livio balbetta in latino, Michele quasi tace.
-- **830 battute nuove** (PR #253) per i 16 abitanti: paura, fretta, scosso, giù di morale, rancore, giornate felici.
+- **L'umore comanda le parole** (PR #258): chi è giù di morale o ce l'ha con te non ti saluta più allegro tre volte su quattro: dice solo le battute di quello stato. Nelle ore dopo uno spavento è "scosso" e parla da scosso. Nelle giornate buone saluta, chiacchiera e ti congeda da contento.
+- **La paura ha la voce di ognuno** (PR #258): chi tira dritto terrorizzato (spari, morti, zombie, ti rivede dopo una cosa grave), chi ha fretta, chi grida da dietro la porta non dice più la stessa frase di tutti. Ernesto fa muro, Rosa raduna tutti nell'osteria, Gigi va in cantina, Aldo dà ordini e scappa, Don Livio balbetta in latino, Michele quasi tace.
+- **830 battute nuove** (PR #258) per i 16 abitanti: paura, fretta, scosso, giù di morale, rancore, giornate felici.
 
 ### IA NPC
 - **Michele e Nino seduti al banco giusto** (PR #252): a scuola i due ragazzi siedono al banco di mezzo, davanti alla maestra e rivolti alla lavagna; prima Michele finiva sulla panca d'attesa vicino alla porta, girato verso la finestra.
