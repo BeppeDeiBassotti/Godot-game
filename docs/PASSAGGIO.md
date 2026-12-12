@@ -248,6 +248,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **1021 test unitari** su `main` (#160; controllo di avvio, giro del giocatore e reazioni umane verdi in locale il 04/12). In CI con Godot 4.7.2: test, controllo di avvio (tratta gli avvisi GDScript come errori), prova lunga di movimento, giro del giocatore, prova di salvataggio, reazioni umane, case dalla posizione, zone raggiungibili (47 posti), legge in paese.
 - Ultimo "mega controllo" notturno su `main` `7ede8c7` (notte del 3/12, dopo #146–#157): tutto pulito, prova di 72 ore compresa (solo Tóni ha saltato una "toma alla Pina" ed Ettore una passeggiata).
 - Prestazioni: 0,24 ms per tick con 14 menti, tick più lungo 6,7 ms (soglia dello scatto 8 ms).
+- Prestazioni del corpo (12/12/2026): con tutto il paese in panico il fotogramma in headless era 26 ms contro 19 da calmo; dopo la correzione 16 contro 14 (`tests/soak/panico_in_piazza.gd`, regole in `docs/sistemi/movimento_e_corpo.md` "Prestazioni del corpo"). Prossimo passo possibile, non fatto: fisica a 30 passi al secondo con l'interpolazione di Godot, se sul PC dell'utente resta lento.
 - Salvataggi vecchi: la 0.6 si carica nella 0.7 (matrimoni, rapporti con i nuovi, id degli oggetti rinumerati).
 
 ### Non funziona o manca (dai documenti, dalle revisioni e dal codice)

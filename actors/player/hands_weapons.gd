@@ -23,6 +23,9 @@ const SWAY_RETURN := 9.0
 ## (sight_offset()), allineata con il mirino: si mira con l'arma, non con un disegno.
 const AIM_OFFSET := Vector3(-0.16, 0.085, 0.07)
 const AIM_SPEED := 9.0
+## Piano vicino della camera di solito e mirando (vedi _update_camera).
+const NEAR := 0.05
+const AIM_NEAR := 0.005
 ## Secondi di "grilletto prenotato": un clic appena prima che l'arma sia pronta spara lo stesso.
 const BUFFER := 0.12
 ## Tremolio della vista: ampiezza massima (m) e quanto in fretta si calma.
@@ -381,6 +384,9 @@ func sight_offset() -> Vector3:
 
 func _update_camera(delta: float) -> void:
 	var cam := _h.camera()
+	# mirando l'occhio sta sul calcio: con il piano vicino normale la camera taglierebbe il
+	# calcio e si vedrebbe dentro l'arma; più vicino, il pezzo tagliato resta fuori dalla vista
+	cam.near = AIM_NEAR if _aim > 0.01 and _h.firearm != null else NEAR
 	_kick = _kick.move_toward(Vector2.ZERO, deg_to_rad(KICK_RECOVER) * delta)
 	cam.rotation.x = _kick.x
 	cam.rotation.y = _kick.y

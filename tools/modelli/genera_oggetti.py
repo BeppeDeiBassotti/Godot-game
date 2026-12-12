@@ -605,17 +605,17 @@ def fucile() -> Mesh:
 	m.box((-0.004, 0.033, -0.02), (0.004, 0.037, 0.015), "acciaio_scuro")
 	m.box((-0.008, 0.035, 0.008), (0.008, 0.039, 0.016), "acciaio_scuro")
 	# calcio: collo dietro la mano, poi più alto e largo verso la spalla (+Z)
-	m.extrude([(-0.017, 0.03, 0.0), (0.017, 0.03, 0.0), (0.017, -0.06, 0.0), (-0.017, -0.06, 0.0)], (0, 0, 0.06), "noce")
-	m.extrude([(-0.02, 0.03, 0.06), (0.02, 0.03, 0.06), (0.02, -0.06, 0.06), (-0.02, -0.06, 0.06)], (0, 0, 0.001), "noce")
-	m.extrude([(-0.02, y, z) for z, y in [(0.06, 0.03), (0.32, 0.025), (0.32, -0.13), (0.15, -0.08), (0.06, -0.06)]], (0.04, 0, 0), "noce")
-	m.box((-0.021, -0.13, 0.32), (0.021, 0.026, 0.335), "nero")
+	# (il dorso scende verso la spalla: mirando l'occhio sta sopra, e il calcio non copre la vista)
+	m.extrude([(-0.017, 0.024, 0.0), (0.017, 0.024, 0.0), (0.017, -0.06, 0.0), (-0.017, -0.06, 0.0)], (0, 0, 0.06), "noce")
+	m.extrude([(-0.02, y, z) for z, y in [(0.06, 0.02), (0.32, 0.0), (0.32, -0.13), (0.15, -0.08), (0.06, -0.06)]], (0.04, 0, 0), "noce")
+	m.box((-0.021, -0.13, 0.32), (0.021, 0.001, 0.335), "nero")
 	# grilletti e ponticello
 	m.box((-0.003, -0.05, -0.07), (0.003, -0.01, -0.064), "acciaio")
 	m.box((-0.003, -0.05, -0.045), (0.003, -0.01, -0.039), "acciaio")
 	m.box((-0.004, -0.058, -0.1), (0.004, -0.052, 0.0), "brunito")
-	# cani esterni, ai lati della linea di mira
-	for x in (-0.016, 0.016):
-		m.box((x - 0.004, 0.03, -0.01), (x + 0.004, 0.05, 0.005), "acciaio_scuro")
+	# cani esterni, ai lati e sotto la linea di mira (non devono coprire il pallino)
+	for x in (-0.017, 0.017):
+		m.box((x - 0.0035, 0.024, -0.01), (x + 0.0035, 0.036, 0.004), "acciaio_scuro")
 	return m
 
 
@@ -690,7 +690,7 @@ def ak47() -> Mesh:
 	m.box((-0.003, -0.035, -0.04), (0.003, 0.0, -0.035), "acciaio")
 	m.box((-0.004, -0.045, -0.07), (0.004, -0.04, 0.0), "brunito")
 	# calcio con il calciolo e la maglietta della cinghia
-	m.extrude([(-0.018, y, z) for z, y in [(0.05, 0.04), (0.32, 0.0), (0.32, -0.1), (0.12, -0.04), (0.05, -0.005)]], (0.036, 0, 0), "legno_chiaro")
+	m.extrude([(-0.018, y, z) for z, y in [(0.05, 0.034), (0.32, -0.005), (0.32, -0.1), (0.12, -0.04), (0.05, -0.005)]], (0.036, 0, 0), "legno_chiaro")
 	m.box((-0.019, -0.1, 0.32), (0.019, 0.002, 0.33), "brunito")
 	m.box((-0.003, -0.07, 0.2), (0.003, -0.055, 0.23), "acciaio_scuro")
 	return m
@@ -1268,7 +1268,7 @@ LAME = {"sega", "forcone", "cacciavite", "coltello", "accetta", "roncola", "picc
 # dall'occhio sta mirando (PlayerHands la porta al centro della vista).
 TACCHE = {
 	"pistola": ((0.0, 0.05, 0.017), 0.26),
-	"ak47": ((0.0, 0.066, -0.189), 0.2),
+	"ak47": ((0.0, 0.066, -0.189), 0.3),
 	"fucile": ((0.0, 0.042, -0.03), 0.2),
 	"lanciamissili": ((-0.07, 0.11, 0.02), 0.16),
 }

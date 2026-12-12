@@ -350,16 +350,15 @@ func _npc_in_aim() -> Node:
 		var a := npc.global_position + Vector3.UP * (0.2 if down else 0.4)
 		var b := npc.global_position + Vector3.UP * (0.2 if down else 1.7)
 		var doll: Ragdoll = npc.get(&"ragdoll")
-		if doll != null:  # un morto caduto: il segmento è il corpo disteso, ovunque sia finito
-			var ends := doll.span()
-			a = ends[0]
-			b = ends[1]
 		var seg := Geometry3D.get_closest_points_between_segments(from, from + dir * AIM_REACH, a, b)
 		var off: float = (seg[0] as Vector3).distance_to(seg[1]) - (KNOCKED_OUT_EXTRA if down else 0.0)
+		if doll != null:  # di un morto caduto sappiamo dov'è ogni pezzo: niente margine in più
+			seg = doll.closest_to_aim(from, from + dir * AIM_REACH)
+			off = (seg[0] as Vector3).distance_to(seg[1]) + AIM_TOLERANCE - Ragdoll.AIM_RADIUS
 		if off < best_off and (seg[0] as Vector3).distance_to(from) > 0.05:
 			best_off = off
 			best = npc
-			best_point = seg[1]
+			best_point = seg[1] + (Vector3.UP * 0.12 if doll != null else Vector3.ZERO)  # un morto tocca terra: il controllo dei muri non deve finire nel terreno
 	if best == null:
 		return null
 	var query := PhysicsRayQueryParameters3D.create(from, best_point)
