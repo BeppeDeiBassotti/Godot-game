@@ -126,7 +126,7 @@ func show_item(def: ItemDefinition, item: ItemInstance = null, viewer_id: String
 		return false
 	_pivot.add_child(node)
 	_frame(node)
-	_title.text = def.display_name
+	_title.text = MushroomLore.shown_name(def, WorldState.player_knowledge)
 	# guardare un oggetto da vicino (leggere una lettera) è trovarlo: può essere un indizio
 	if viewer_id == AgentState.PLAYER_ID:
 		WorldState.player_knowledge.found_item(def.id, GameClock.time.total_hours)

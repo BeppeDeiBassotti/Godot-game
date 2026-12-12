@@ -300,6 +300,10 @@ def municipio() -> tuple[House, Mesh, Mesh]:
 		panca(extra, col, bx, bz + 0.5, half_z=0.55, along_z=False)
 		for dx in (-0.27, 0.27):
 			sedili.append((bx + dx, 0.0, bz + 0.5, 0.0))
+			if bx == 0.0:
+				# il banco di mezzo, davanti alla maestra: i posti degli scolari (Michele e Nino),
+				# rivolti alla lavagna (−Z). Coincidono con i posti a sedere.
+				post.append(("banco_scuola", bx + dx, 0.0, bz + 0.5, 0.0))
 	# carta geografica d'Italia appesa (un rettangolo verde e azzurro)
 	extra.box((-xi, 1.1, -2.6), (-xi + 0.03, 2.0, -1.9), "crema")
 	extra.box((-xi + 0.03, 1.2, -2.5), (-xi + 0.045, 1.9, -2.0), "azzurro")
@@ -325,6 +329,11 @@ def municipio() -> tuple[House, Mesh, Mesh]:
 		extra.box((xi - 0.51, 0.2 + k * 0.38, -1.25), (xi - 0.5, 0.25 + k * 0.38, -0.95), "acciaio")
 	# l'archivio comunale, contro il muro di destra verso il fondo
 	h.contenitori.append({"kind": "credenza", "pos": (xi - 0.24, 0.0, -2.4), "rot": -math.pi / 2, "name": "Archivio comunale"})
+	# la biblioteca comunale: uno scaffale di libri basso contro il muro di destra, tra lo
+	# schedario e la scrivania; sopra, la guida ai funghi (senza padrone: è di tutti, si
+	# prende in prestito) che serve per la missione dei porcini di Tóni (MushroomLore)
+	scaffale_lato(extra, col, xi, -0.7, 0.4, -1, h=1.35, merce=False, libri=True)
+	h.punti.setdefault("oggetti", []).append(("guida_funghi", xi - 0.2, 1.4, -0.15, math.pi / 2, ""))
 	# panca d'attesa sotto la finestra davanti
 	panca(extra, col, 2.6, zi - 0.35, half_z=0.7, along_z=False)
 	for dx in (-0.35, 0.35):

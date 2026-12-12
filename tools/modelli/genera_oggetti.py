@@ -149,6 +149,17 @@ def formaggio() -> Mesh:
 	return m
 
 
+def toma_intera() -> Mesh:
+	"""Una forma intera di toma: il cilindro basso con la crosta grigio-paglia e lo
+	scalzo leggermente bombato, uno spicchio già tagliato che mostra la pasta chiara."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.13, 10, 0.0, 0.085, by_normal("paglia", "legno_chiaro"))
+	m.prism_y((0, 0, 0), 0.11, 10, 0.085, 0.095, "paglia")
+	# lo spicchio tagliato: un cuneo di pasta chiara appoggiato accanto
+	m.extrude([(0.15, 0.0, -0.03), (0.24, 0.0, 0.0), (0.15, 0.0, 0.03)], (0, 0.07, 0), by_normal("crema", "paglia"))
+	return m
+
+
 def salame() -> Mesh:
 	m = Mesh()
 	cil_z(m, (0, 0, 0), 0.028, -0.1, 0.1, "rosso_scuri", 7)
@@ -594,17 +605,17 @@ def fucile() -> Mesh:
 	m.box((-0.004, 0.033, -0.02), (0.004, 0.037, 0.015), "acciaio_scuro")
 	m.box((-0.008, 0.035, 0.008), (0.008, 0.039, 0.016), "acciaio_scuro")
 	# calcio: collo dietro la mano, poi più alto e largo verso la spalla (+Z)
-	m.extrude([(-0.017, 0.03, 0.0), (0.017, 0.03, 0.0), (0.017, -0.06, 0.0), (-0.017, -0.06, 0.0)], (0, 0, 0.06), "noce")
-	m.extrude([(-0.02, 0.03, 0.06), (0.02, 0.03, 0.06), (0.02, -0.06, 0.06), (-0.02, -0.06, 0.06)], (0, 0, 0.001), "noce")
-	m.extrude([(-0.02, y, z) for z, y in [(0.06, 0.03), (0.32, 0.025), (0.32, -0.13), (0.15, -0.08), (0.06, -0.06)]], (0.04, 0, 0), "noce")
-	m.box((-0.021, -0.13, 0.32), (0.021, 0.026, 0.335), "nero")
+	# (il dorso scende verso la spalla: mirando l'occhio sta sopra, e il calcio non copre la vista)
+	m.extrude([(-0.017, 0.024, 0.0), (0.017, 0.024, 0.0), (0.017, -0.06, 0.0), (-0.017, -0.06, 0.0)], (0, 0, 0.06), "noce")
+	m.extrude([(-0.02, y, z) for z, y in [(0.06, 0.02), (0.32, 0.0), (0.32, -0.13), (0.15, -0.08), (0.06, -0.06)]], (0.04, 0, 0), "noce")
+	m.box((-0.021, -0.13, 0.32), (0.021, 0.001, 0.335), "nero")
 	# grilletti e ponticello
 	m.box((-0.003, -0.05, -0.07), (0.003, -0.01, -0.064), "acciaio")
 	m.box((-0.003, -0.05, -0.045), (0.003, -0.01, -0.039), "acciaio")
 	m.box((-0.004, -0.058, -0.1), (0.004, -0.052, 0.0), "brunito")
-	# cani esterni, ai lati della linea di mira
-	for x in (-0.016, 0.016):
-		m.box((x - 0.004, 0.03, -0.01), (x + 0.004, 0.05, 0.005), "acciaio_scuro")
+	# cani esterni, ai lati e sotto la linea di mira (non devono coprire il pallino)
+	for x in (-0.017, 0.017):
+		m.box((x - 0.0035, 0.024, -0.01), (x + 0.0035, 0.036, 0.004), "acciaio_scuro")
 	return m
 
 
@@ -679,7 +690,7 @@ def ak47() -> Mesh:
 	m.box((-0.003, -0.035, -0.04), (0.003, 0.0, -0.035), "acciaio")
 	m.box((-0.004, -0.045, -0.07), (0.004, -0.04, 0.0), "brunito")
 	# calcio con il calciolo e la maglietta della cinghia
-	m.extrude([(-0.018, y, z) for z, y in [(0.05, 0.04), (0.32, 0.0), (0.32, -0.1), (0.12, -0.04), (0.05, -0.005)]], (0.036, 0, 0), "legno_chiaro")
+	m.extrude([(-0.018, y, z) for z, y in [(0.05, 0.034), (0.32, -0.005), (0.32, -0.1), (0.12, -0.04), (0.05, -0.005)]], (0.036, 0, 0), "legno_chiaro")
 	m.box((-0.019, -0.1, 0.32), (0.019, 0.002, 0.33), "brunito")
 	m.box((-0.003, -0.07, 0.2), (0.003, -0.055, 0.23), "acciaio_scuro")
 	return m
@@ -1257,7 +1268,7 @@ LAME = {"sega", "forcone", "cacciavite", "coltello", "accetta", "roncola", "picc
 # dall'occhio sta mirando (PlayerHands la porta al centro della vista).
 TACCHE = {
 	"pistola": ((0.0, 0.05, 0.017), 0.26),
-	"ak47": ((0.0, 0.066, -0.189), 0.2),
+	"ak47": ((0.0, 0.066, -0.189), 0.3),
 	"fucile": ((0.0, 0.042, -0.03), 0.2),
 	"lanciamissili": ((-0.07, 0.11, 0.02), 0.16),
 }
@@ -1280,6 +1291,8 @@ CATALOGO = [
 	Item("pomodoro", "Pomodoro", "cibo", 0.12, pomodoro),
 	Item("pane", "Pagnotta", "cibo", 0.4, pane),
 	Item("formaggio", "Toma", "cibo", 0.3, formaggio),
+	# la ricompensa della missione dei porcini (data/missioni/porcini_toni.tres)
+	Item("toma_margaro", "Toma del margaro", "cibo", 1.8, toma_intera),
 	Item("salame", "Salame", "cibo", 0.3, salame),
 	Item("minestra", "Scodella di minestra", "cibo", 0.5, minestra),
 	Item("vino", "Bottiglia di vino", "cibo", 1.0, vino),
@@ -1401,6 +1414,8 @@ RICORDI = [
 	("lettera_licenziamento", "Lettera da Milano", "lettera", "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\" Spiegazzata e poi stirata con la mano."),
 	# il Comune (scheda 17): lo fa il sindaco in municipio, non sta in nessun contenitore
 	("patentino_funghi", "Patentino per i funghi", "lettera", "Comune di Pianvecchio. Autorizzazione alla raccolta dei funghi epigei, valida un anno. Timbro, firma e una macchia di caffè."),
+	# la biblioteca del municipio: senza, il giocatore non riconosce i funghi (MushroomLore)
+	("guida_funghi", "Guida ai funghi", "diario", "\"Funghi delle Alpi occidentali\", edizione 1983, col timbro della Biblioteca comunale. Disegni a colori, e un teschietto a matita accanto a quelli velenosi. A sfogliarla, i funghi hanno un nome."),
 	# Ottavio
 	("foto_ginevra", "Fotografia di Ginevra", "fotografia", "Una capra in posa, con un fiocco rosso. Dietro: \"Ginevra, che sa le cose\"."),
 	("barattolo_monete", "Barattolo di monete", "barattolo", "Pieno di monete. Sul coperchio: \"per il veterinario di Ginevra\"."),
@@ -1435,6 +1450,7 @@ DESCRIZIONI = {
 	"pomodoro": ("Un pomodoro maturo, l'ultimo della stagione.", ("verdura",)),
 	"pane": ("Una pagnotta di segale, con la crosta dura. Dura una settimana.", ("pane",)),
 	"formaggio": ("Uno spicchio di toma d'alpeggio. Sa di stalla, nel senso buono.", ("formaggio",)),
+	"toma_margaro": ("Una forma intera di toma, quaranta giorni nella cantina della baita di Tóni. Crosta grigia, pasta che sa di erba alta e di capra.", ("formaggio",)),
 	"salame": ("Un salame stagionato in cantina.", ("salume",)),
 	"minestra": ("Minestra di verdure e orzo, ancora tiepida.", ("piatto",)),
 	"vino": ("Rosso della casa. L'etichetta è scritta a mano.", ("bevanda", "vino")),

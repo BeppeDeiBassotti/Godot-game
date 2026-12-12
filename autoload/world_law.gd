@@ -24,7 +24,16 @@ func _init(world: Node) -> void:
 
 ## L'appuntato adesso (&"" se non c'è o è morto).
 func officer() -> StringName:
-	return Justice.officer(_w.minds)
+	# lo chiede ogni abitante a ogni passo (NpcGun): si cerca una volta per passo di fisica
+	var frame := Engine.get_physics_frames()
+	if frame != _officer_frame:
+		_officer_frame = frame
+		_officer = Justice.officer(_w.minds)
+	return _officer
+
+
+var _officer: StringName = &""
+var _officer_frame := -1
 
 
 ## `who` ha appena fatto violenza (ha colpito qualcuno o ha sparato). I colpi in servizio

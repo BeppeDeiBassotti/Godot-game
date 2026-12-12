@@ -35,6 +35,8 @@ const CHASE_STOP := 1.8
 const WARN_DISTANCE := 6.0
 ## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
 const FACE_LOOK_DISTANCE := 8.0
+## Oltre questa distanza dal giocatore viso e testa non si aggiornano: non si vedono.
+const FACE_DETAIL_DISTANCE := 25.0
 ## Sopra questa velocità (m/s) sta camminando: chi ha fretta non si ferma a parlare (TalkGate).
 const WALKING_SPEED := 0.6
 const LATE_CHECK_SECONDS := 1.0
@@ -77,6 +79,7 @@ func _ready() -> void:
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
+	reflex = NpcReflex.new(self)
 	# la nuvoletta sta sulla testa come un'altra testa poco più piccola, e la segue
 	# (seduto, chino, a terra)
 	_bubble = ReactionBubble.new()
@@ -107,6 +110,8 @@ func _ready() -> void:
 var door_visit: NpcDoorVisit
 ## Le battute dette ad alta voce per quello che succede (actors/npc/npc_voice.gd).
 var voice: NpcVoice
+## Il primo riflesso a quello che succede intorno: testa, corpo, sobbalzo (NpcReflex, scheda 25).
+var reflex: NpcReflex
 ## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
@@ -140,6 +145,12 @@ func _physics_process(delta: float) -> void:
 	if wardrobe != null:
 		wardrobe.update(delta)
 	super._physics_process(delta)
+
+
+## Viso, nuvoletta e scritta sopra la testa: solo l'aspetto, una volta per fotogramma
+## disegnato e non a ogni passo della fisica (su un PC lento la fisica fa anche due o
+## tre passi per fotogramma, e ognuno rifaceva tutto).
+func _process(delta: float) -> void:
 	_update_label(delta)
 
 
@@ -164,6 +175,7 @@ func _think(delta: float) -> void:
 		return  # a terra: Character mostra l'animazione, la mente aspetta che si rialzi
 	if law.jailed():
 		return  # in cella: il corpo resta dentro finché non esce
+	reflex.tick(delta)
 	if conversation_partner != null:
 		if seated:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
@@ -174,6 +186,8 @@ func _think(delta: float) -> void:
 	if gun.update(delta):
 		_stand_if_moving()
 		return
+	if reflex.freezes():
+		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
 	if zombie_flight.update(delta):
 		_stand_if_moving()
 		return
@@ -185,6 +199,8 @@ func _think(delta: float) -> void:
 	if _react_to_player(delta):
 		_stand_if_moving()
 		return
+	if reflex.holds(delta):
+		return  # si è girato a guardare cos'è stato: un momento, poi riprende
 	if reporter.update(delta):
 		_stand_if_moving()
 		return
@@ -232,7 +248,17 @@ func _current_place() -> StringName:
 		return target  # meta che non esiste nella scena: come arrivato, per non girare a vuoto
 	if target != &"" and navigation.is_settled_at(_target_position()):
 		return target  # si è fermato a due passi dalla meta (c'è gente): è arrivato
-	return WorldState.place_at(global_position, arrive_distance, target)
+	# i luoghi stanno fermi: se lui non si è mosso e la meta è la stessa, il luogo è quello di prima
+	if global_position != _place_cache_at or target != _place_cache_target:
+		_place_cache_at = global_position
+		_place_cache_target = target
+		_place_cache = WorldState.place_at(global_position, arrive_distance, target)
+	return _place_cache
+
+
+var _place_cache: StringName = &""
+var _place_cache_at := Vector3.INF
+var _place_cache_target: StringName = &""
 
 
 ## Sta andando a prendere un oggetto per l'azione corrente.
@@ -539,6 +565,8 @@ func _react_to_player(delta: float) -> bool:
 				return true
 	# Ha sentito o intravisto qualcosa: si ferma e si gira a guardare.
 	if aw != null and not aw.detected and aw.state() == Awareness.State.SUSPICIOUS:
+		if aw.seeing:
+			return false  # lo vede arrivare in piena vista: lo segue con lo sguardo, non chiede "chi c'è?"
 		face(player.global_position, delta)
 		if voice.can_speak():
 			say_line(line_for(&"insospettito", "Chi c'è?"))
@@ -550,8 +578,9 @@ func _react_to_player(delta: float) -> bool:
 ## Una battuta detta ad alta voce, con la voce dell'abitante (LineGrammar);
 ## `listener` = a chi la dice (il giocatore, se non si sa).
 func line_for(situation: StringName, fallback: String, listener: StringName = LineGrammar.PLAYER) -> String:
-	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng)
-	return LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
+	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng, &"", &"", MoodRules.state(mind, GameClock.time.total_hours))
+	var text := LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
+	return PlayerTalk.with_greeting(text, mind, GameClock.time.hour())
 
 
 func _player() -> Character:
@@ -622,9 +651,11 @@ func say_line(text: String) -> void:
 func _update_label(delta: float) -> void:
 	_bubble.follow(mind.reaction, delta)
 	_scale_label()
-	if visage != null:
-		var look: Variant = null
-		if conversation_partner != null:
+	if visage != null and _near_player(FACE_DETAIL_DISTANCE):
+		var look: Variant = reflex.look_point()
+		if look != null:
+			pass  # un rumore, uno sparo: guarda là, anche mentre parla
+		elif conversation_partner != null:
 			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
 		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
 			look = _player().global_position + Vector3(0, 1.6, 0)
@@ -637,6 +668,11 @@ func _update_label(delta: float) -> void:
 		return
 	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
 	label.text = "%s\n%s" % [shown_name(), doing]
+
+
+func _near_player(distance: float) -> bool:
+	var p := _player()
+	return p == null or conversation_partner != null or p.global_position.distance_squared_to(global_position) < distance * distance
 
 
 ## Quanto gira la testa verso chi guarda (oltre agli occhi) e quanto in fretta.

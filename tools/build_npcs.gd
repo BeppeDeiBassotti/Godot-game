@@ -180,6 +180,9 @@ func _init() -> void:
 	for id: StringName in ASPETTI:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
+	for id: StringName in TEMPRA:
+		var path := "res://data/npcs/%s.tres" % id
+		_check(ResourceSaver.save(patch_tempra(load(path)), path), id)
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
 	DirAccess.make_dir_recursive_absolute("res://data/attivita")
 	for a: NpcAction in player_activities():
@@ -714,7 +717,7 @@ func ottavio() -> NpcDefinition:
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30),
 			&"ines": Vector2(20, 25), &"michele": Vector2(40, 45), &"gigi": Vector2(5, 0)})
 	d.needs = needs({&"socialita": &"sociability"})
-	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello da pastore, sempre in tasca
+	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello di quando teneva le capre, sempre in tasca
 	d.actions = common(&"casa_ottavio", [[21.0, 24.0], [0.0, 4.5]], [[4.5, 5.0], [18.0, 19.0]], [[7.0, 8.0], [12.5, 13.5], [19.0, 20.0]])
 	d.actions.append_array([
 		at_station(act(A, &"stalla", "Mungere e governare le bestie", &"mungere", &"stalla", 1.5, 1.3, {&"scopo": 25.0}, [window(4.5, 9.0)], [[5.0, 7.0]]), &"mungere"),
@@ -754,7 +757,7 @@ func ottavio() -> NpcDefinition:
 	d.workplaces = {&"fermata": "portalettere"}
 	d.life_goal = "Portare la posta finché le gambe reggono, e non restare mai senza la voce di Ginevra"
 	d.phrase_book = phrases(&"ottavio", [
-		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
+		["chiacchiera", "Ginevra sa quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],
 	])
 	_look(d, Color(0.8, 0.62, 0.5), Color(0.45, 0.36, 0.22), Color(0.3, 0.3, 0.26), Color(0.15, 0.12, 0.1), 1.08)
@@ -965,8 +968,8 @@ func michele() -> NpcDefinition:
 	d.actions = common(&"casa_ernesto", [[0.5, 8.0]], [[8.0, 8.5]], [[8.0, 8.5], [12.5, 13.5], [19.5, 20.5]])
 	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fanno i grandi
 	d.actions.append_array([
-		# a scuola dalla maestra, in un banco in fondo; a casa i compiti, prima del bosco
-		act(A, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 18.0, &"socialita": 8.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]),
+		# a scuola dalla maestra, al banco davanti a lei (postazione banco_scuola); a casa i compiti, prima del bosco
+		at_station(act(A, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 18.0, &"socialita": 8.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]), &"banco_scuola"),
 		act(A, &"compiti", "Fare i compiti", &"leggere", &"casa_ernesto", 0.75, 0.6, {&"scopo": 10.0}, [days(LUN_SAB), window(13.75, 15.25)], [[14.0, 15.0]]),
 		act(A, &"bosco", "Sparire nel bosco", &"guardarsi_intorno", &"bosco", 1.5, 1.0, {&"divertimento": 25.0, &"scopo": 8.0}, [window(14.0, 18.5)], [[15.0, 18.0]]),
 		act(A, &"bosco_notte", "Girare per il bosco di notte", &"guardarsi_intorno", &"bosco", 1.0, 0.8, {&"divertimento": 30.0, &"scopo": 10.0}, [window(22.5, 1.0)], [[23.0, 24.0], [0.0, 0.5]]),
@@ -1078,7 +1081,7 @@ func nino() -> NpcDefinition:
 	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fa la mamma
 	d.actions.append_array([
 		# a scuola dalla maestra, al municipio (scheda 14, N5): chiacchiera anche lì
-		act(T, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 25.0, &"socialita": 10.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]),
+		at_station(act(T, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 25.0, &"socialita": 10.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]), &"banco_scuola"),
 		act(A, &"compiti", "Fare i compiti", &"scrivere", &"casa_pina", 0.5, 0.5, {&"scopo": 10.0}, [days(LUN_SAB), window(13.75, 14.5)], [[13.75, 14.25]]),
 		# in piazza parla con chi c'è: è così che le voci dei grandi girano, ripetute tali e quali
 		act(T, &"giocare", "Giocare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 1.0, {&"divertimento": 25.0, &"socialita": 20.0}, [window(14.0, 18.5)], [[14.5, 17.0]]),
@@ -1420,6 +1423,28 @@ static func _look(d: NpcDefinition, skin: Color, shirt: Color, pants: Color, hai
 
 ## Pettinatura, copricapo e capi in più di ognuno (vedi CharacterOutfit): [pettinatura, copricapo,
 ## capi, colore dei capi]. I colori sono smorzati: i caldi vivi stanno solo su superfici piccole.
+## Tempra di ognuno (richiesta dell'utente del 12/12/2026): [coraggio, rancore,
+## gratitudine] 0..100, 50 = come tutti. Coraggio: Ernesto, Ottavio e Tóni affrontano,
+## Gigi, Ettore, Aldo e Don Livio (ansioso) cedono; Michele gira da solo nel bosco di notte. Rancore: Ernesto
+## e Pina se la legano al dito per mesi, Nino dimentica in un giorno, Don Livio perdona.
+const TEMPRA := {
+	&"ernesto": [85, 90, 40], &"ottavio": [80, 50, 60], &"toni": [70, 60, 50],
+	&"cuccurullo": [65, 45, 55], &"michele": [60, 30, 40], &"don_livio": [30, 15, 80],
+	&"giulia": [50, 40, 55], &"pina": [50, 90, 50], &"rosa": [45, 45, 75],
+	&"chiara": [45, 40, 65], &"ines": [40, 55, 60], &"nino": [40, 5, 45],
+	&"bill": [35, 35, 70], &"aldo": [30, 65, 35], &"gigi": [25, 50, 55],
+	&"ettore": [25, 40, 60],
+}
+
+
+static func patch_tempra(d: NpcDefinition) -> NpcDefinition:
+	var row: Array = TEMPRA[d.id]
+	d.personality.courage = float(row[0])
+	d.personality.grudge = float(row[1])
+	d.personality.gratitude = float(row[2])
+	return d
+
+
 const ASPETTI := {
 	&"rosa": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.82, 0.8, 0.74)],
 	&"don_livio": [&"calvo", &"", [&"tonaca"], Color(0.1, 0.1, 0.12)],

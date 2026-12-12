@@ -514,11 +514,13 @@ def mobili(sc: "Scene", houses: dict, where: dict) -> None:
 
 def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 	"""Gli oggetti veri che un edificio lascia in giro (punti["oggetti"]: tipo, x, y, z, yaw in
-	coordinate del modello), come il ceppo di Ernesto con l'accetta e la legna: Pickup sotto
-	Mobili, del padrone dell'edificio. Quelli piccoli si raccolgono, il ceppo si sposta."""
+	coordinate del modello, e se c'è un sesto valore il padrone, "" = di nessuno), come il
+	ceppo di Ernesto con l'accetta e la legna: Pickup sotto Mobili, del padrone
+	dell'edificio. Quelli piccoli si raccolgono, il ceppo si sposta."""
 	for name, (x, z, th, punti) in where.items():
-		owner = ABITANTI.get(name, PADRONI.get(name, ""))
-		for k, (kind, lx, ly, lz, yaw) in enumerate((punti or {}).get("oggetti", [])):
+		for k, entry in enumerate((punti or {}).get("oggetti", [])):
+			kind, lx, ly, lz, yaw = entry[:5]
+			owner = entry[5] if len(entry) > 5 else ABITANTI.get(name, PADRONI.get(name, ""))
 			dx, dz = rot_y(th, lx, lz)
 			wx, wz = x + dx, z + dz
 			lines = [

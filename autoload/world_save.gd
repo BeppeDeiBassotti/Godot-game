@@ -31,6 +31,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"debiti", _save_debts, _load_debts, 59)
 	registry.register(&"scene", _save_scenes, _load_scenes, 59)
 	registry.register(&"regista", _save_director, _load_director, 60)
+	registry.register(&"missioni", _save_quests, _load_quests, 61)
 
 
 func _save_clock() -> Dictionary:
@@ -211,6 +212,15 @@ func _load_house(d: Dictionary) -> void:
 
 ## I debiti (DebtBook): chi deve a chi, credito perso, precedenti. Un salvataggio di
 ## prima dei debiti arriva vuoto: allora ripartono quelli di inizio partita.
+## Le missioni del giocatore (QuestLog): i modelli vengono dai dati.
+func _save_quests() -> Dictionary:
+	return _w.quests.to_dict()
+
+
+func _load_quests(d: Dictionary) -> void:
+	_w.quests.load_dict(d)
+
+
 func _save_debts() -> Dictionary:
 	return _w.debts.to_dict()
 

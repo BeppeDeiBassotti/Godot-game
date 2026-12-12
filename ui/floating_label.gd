@@ -39,4 +39,7 @@ static func fit(label: Label3D) -> void:
 	if cam == null:
 		return
 	var d := cam.global_position.distance_to(label.global_position)
-	label.pixel_size = PIXEL * clampf(NEAR + PER_METER * d, NEAR, MAX)
+	var size := PIXEL * clampf(NEAR + PER_METER * d, NEAR, MAX)
+	# cambiare la grandezza rifà la scritta: solo se cambia di più del 3% (non si vede)
+	if absf(size - label.pixel_size) > label.pixel_size * 0.03:
+		label.pixel_size = size
