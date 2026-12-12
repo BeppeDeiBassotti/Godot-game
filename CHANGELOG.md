@@ -53,6 +53,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### IA NPC
 - **Spingere piano gli abitanti** (PR #280): camminando contro un abitante lo sposti un poco (circa mezzo metro al secondo), così se uno resta incastrato puoi liberarlo tu. Chi è seduto, a terra o morto non si sposta.
+- **Scheda F3 più chiara** (PR #280): chi dopo un torto ti scansa adesso è segnato "scappa se ti vede" (prima "in fuga", anche mentre mangiava tranquillo a casa senza vederti); mentre uno corre a soccorrere qualcuno i punteggi delle scelte compaiono come "dopo, riprenderà", perché non sono il motivo di quello che fa in quel momento.
 - **Chi esce di cella esce davvero** (PR #280): un abitante che finisce la pena lo porta fuori l'appuntato. Prima, se era da solo, la porta si apriva ma poi si richiudeva da sola mentre lui dormiva, e restava chiuso dentro tutta la notte (è successo a Bill).
 - **Niente più abitanti piantati sulle soglie all'alba** (PR #280): chi sentiva una porta aprirsi di notte andava a "vedere cos'era", si fermava sulla soglia, la porta si richiudeva facendo di nuovo rumore e si ricominciava. Per una porta adesso ci si gira a guardare e basta.
 - **Le cose che cadono si sentono sempre** (PR #275): un oggetto che cade su un pendio e rimbalza o rotola via ora fa comunque girare chi è vicino (prima a volte non contava come caduta).

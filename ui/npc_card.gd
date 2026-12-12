@@ -27,7 +27,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	lines.append("  sta facendo: %s%s · ruolo: %s" % [doing(mind), "" if place == &"" else "  (ora a %s)" % MemoryText.pretty(place), RoleRules.describe(mind)])
 	var why := reasons(mind, 3)
 	if why != "":
-		lines.append("  perché: " + why)
+		# mentre soccorre qualcuno il corpo non segue la scelta di tutti i giorni (Npc._think):
+		# i punteggi sono quelli che riprenderà dopo, non il motivo di quello che fa ora
+		lines.append(("  dopo, riprenderà: " if mind.rescuing != &"" else "  perché: ") + why)
 	var agenda := mind.agenda_lines()
 	if not agenda.is_empty():
 		lines.append("  agenda (prossimo: %s):" % (mind.next_commitment() if mind.next_commitment() != "" else "niente"))
