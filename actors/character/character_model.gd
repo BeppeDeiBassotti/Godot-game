@@ -166,6 +166,11 @@ func stop_action() -> void:
 	anim.speed_scale = 1.0
 
 
+## Il nome dell'azione una tantum in corso (&"" = nessuna).
+func current_action() -> StringName:
+	return _action
+
+
 func is_playing_action() -> bool:
 	return _action != &""
 

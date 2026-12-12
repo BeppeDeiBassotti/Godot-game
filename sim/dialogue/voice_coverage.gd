@@ -96,7 +96,7 @@ static func lines_for(key: String, by_box: Dictionary) -> Array[DialogueLine]:
 ## Una frase vale solo in casi che gli stati di prova non contano: mentre fa un'azione
 ## precisa o dopo un torto preciso. Sono un di più, non reggono la casella.
 static func is_bonus(line: DialogueLine) -> bool:
-	return line.action_id != &"" or line.remembers_verb != &""
+	return line.action_id != &"" or line.remembers_verb != &"" or line.mood_state != &""
 
 
 ## Ha una condizione tra quelle che gli stati di prova fanno variare.
@@ -138,9 +138,15 @@ static func floor_of(lines: Array[DialogueLine], roles: Array[StringName]) -> Di
 				for role in roles:
 					for bi in about_count:
 						var n := 0
+						var dark := 0
 						for l in solid:
 							if _fits(l, MOODS[mi], AFFECTIONS[ai], HOURS[hi], role, ABOUT_AFFECTIONS[bi], about):
 								n += forms(l.text)
+								if l.is_dark():
+									dark += forms(l.text)
+						# giù di morale o da nemico si dicono solo le frasi scure (PhraseBook.narrow())
+						if dark > 0:
+							n = dark
 						if worst < 0 or n < worst:
 							worst = n
 							worst_state = _state_name(mi, ai, hi, role, bi if about else -1)
