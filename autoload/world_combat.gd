@@ -70,7 +70,7 @@ func _lawful_hit(attacker_id: StringName, victim_id: StringName, outcome: Combat
 		var aw: Awareness = mind.awareness.get(attacker_id)
 		if mind.npc_id == victim_id or (aw != null and aw.detected):
 			witnesses.append(mind.npc_id)
-			ReactionRules.react(mind, Reaction.Kind.ALARM, attacker_id, now)
+			ReactionRules.fright(mind, attacker_id, now)
 	if not witnesses.is_empty():
 		RumorBus.report(RumorBus.make_fact(attacker_id, LawForce.VERB_FIRED, victim_id, place_id, 0.0), witnesses)
 	_w.hit_reported.emit(attacker_id, victim_id, down, {})
@@ -101,7 +101,7 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 		return
 	var place: StringName = _w.place_at(pos, 8.0)
 	for mind_id: StringName in who["saw"] + who["heard"]:
-		ReactionRules.react(_w.minds[mind_id], Reaction.Kind.ALARM, shooter_id if who["saw"].has(mind_id) else &"", now)
+		ReactionRules.fright(_w.minds[mind_id], shooter_id if who["saw"].has(mind_id) else &"", now)
 	var saw: Array[StringName] = []
 	saw.assign(who["saw"])
 	var heard: Array[StringName] = []
@@ -280,7 +280,7 @@ func _find_corpse(mind: NpcMind, dead_id: StringName) -> void:
 	var now: float = GameClock.time.total_hours
 	var place: StringName = _w.place_at(_w.corpses[dead_id], 8.0)
 	RumorBus.report(RumorBus.make_fact(dead_id, Mortality.VERB_DIED, &"", place, Mortality.WEIGHT[Mortality.VERB_DIED]), [mind.npc_id] as Array[StringName])
-	ReactionRules.react(mind, Reaction.Kind.ALARM, &"", now)
+	ReactionRules.fright(mind, &"", now)
 	var known := 0
 	for id: StringName in _w.deaths.dead:
 		if LawRules.saw_death(mind, id):
