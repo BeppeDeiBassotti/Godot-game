@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
+- **Nomi degli oggetti subito** (PR #259): passando il mouse su un oggetto nell'inventario, nella barra rapida o nei contenitori il nome compare quasi subito (0,05 secondi invece di mezzo secondo).
 - **Mira più pulita** (PR #254): mirando sparisce anche il puntino bianco al centro, si vede solo la tacca dell'arma; il calcio non entra più nella visuale (non si vede più dentro l'arma) e i cani della doppietta non coprono più il mirino.
 - **Mirare i morti più giusto** (PR #253): i comandi su un cadavere compaiono solo guardando davvero il corpo (testa, braccia, gambe, piedi) e non più l'erba fino a un metro di distanza.
 - **Si mira con le tacche dell'arma** (PR #249): col tasto destro pistola, AK-47, doppietta e lanciamissili si portano davanti all'occhio e si mira allineando la tacca dietro con il mirino davanti, come nella realtà; niente più mirino disegnato sopra lo schermo. Il fucile da cecchino resta con il cannocchiale.
