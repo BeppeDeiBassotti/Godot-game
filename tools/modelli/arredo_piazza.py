@@ -94,8 +94,8 @@ def fioriera() -> tuple[Mesh, Mesh]:
 	m.frustum((0, 0, 0), 0.5, 0.58, 0.0, 0.12, 8, "pietra_scura")
 	m.frustum((0, 0, 0), 0.43, 0.54, 0.12, 0.46, 8, "pietra_chiara")
 	m.frustum((0, 0, 0), 0.56, 0.56, 0.46, 0.56, 8, "pietra")
-	m.frustum((0, 0, 0), 0.5, 0.5, 0.56, 0.58, 8, "terra")
-	m.frustum((0, 0, 0), 0.5, 0.52, 0.24, 0.28, 8, "muschio")
+	m.frustum((0, 0, 0), 0.5, 0.5, 0.56, 0.6, 8, "terra")
+	m.frustum((0, 0, 0), 0.5, 0.52, 0.24, 0.3, 8, "muschio")
 	rng = random.Random(5)
 	# fogliame: una cupola bassa di edera, poi grappoli di fiori a pallone
 	m.lathe([(0.0, 0.0), (0.38, 0.0), (0.46, 0.18), (0.34, 0.34), (0.0, 0.42)], 7, "edera", center=(0, 0.56, 0))
@@ -129,9 +129,9 @@ def bacheca() -> tuple[Mesh, Mesh]:
 	m.box((-0.64, 0.78, -0.05), (0.64, 0.82, 0.12), "legno_scuro")
 	# avvisi
 	for (x, y, w, h, col) in [(-0.34, 1.56, 0.34, 0.44, "bianco"), (0.04, 1.66, 0.26, 0.24, "intonaco_ocra"), (0.32, 1.4, 0.3, 0.42, "bianco"), (-0.16, 1.12, 0.38, 0.26, "azzurro"), (0.18, 1.1, 0.2, 0.2, "crema")]:
-		m.box((x - w / 2, y - h / 2, 0.05), (x + w / 2, y + h / 2, 0.056), col)
-		m.box((x - 0.012, y + h / 2 - 0.05, 0.056), (x + 0.012, y + h / 2 - 0.026, 0.066), "geranio")  # puntina
-	m.box((-0.5, 1.2, 0.056), (-0.5 + 0.1, 1.5, 0.062), "geranio")  # nastro rosso
+		m.box((x - w / 2, y - h / 2, 0.05), (x + w / 2, y + h / 2, 0.08), col)
+		m.box((x - 0.02, y + h / 2 - 0.06, 0.08), (x + 0.02, y + h / 2 - 0.02, 0.1), "geranio")  # puntina
+	m.box((-0.5, 1.2, 0.05), (-0.4, 1.5, 0.075), "geranio")  # nastro rosso
 	c.box((-0.78, 0, -0.1), (0.78, 2.2, 0.1), "legno")
 	return m, c
 
@@ -176,7 +176,7 @@ def botte() -> tuple[Mesh, Mesh]:
 	m.lathe([(0.26, 0.0), (0.34, 0.14), (0.39, 0.38), (0.34, 0.62), (0.26, 0.76)], 10, by_normal("legno_chiaro", "legno"))
 	for y, r in ((0.07, 0.3), (0.26, 0.375), (0.5, 0.375), (0.68, 0.3)):
 		m.frustum((0, 0, 0), r, r, y, y + 0.045, 10, "ferro")
-	m.frustum((0, 0, 0), 0.26, 0.26, 0.76, 0.79, 10, "legno_scuro")
+	m.frustum((0, 0, 0), 0.26, 0.26, 0.76, 0.8, 10, "legno_scuro")
 	m.prism_y((0, 0, 0), 0.07, 6, 0.79, 0.81, "legno_chiaro")  # tappo
 	m.obox((0, 0.3, 0.4), (1, 0, 0), (0, 1, 0), 0.07, 0.07, 0.16, "ottone")  # cannello
 	m.obox((0, 0.27, 0.49), (1, 0, 0), (0, 1, 0), 0.05, 0.1, 0.04, "ottone")
@@ -198,7 +198,7 @@ def cartello() -> tuple[Mesh, Mesh]:
 		m.box((x - 0.09, 0.16, -0.17), (x + 0.09, 0.2, 0.01), "muschio")
 	m.box((-0.8, 1.46, -0.03), (0.8, 2.14, 0.0), "legno")
 	m.box((-0.74, 1.52, 0.0), (0.74, 2.08, 0.02), "legno_scuro")
-	m.box((-0.7, 1.56, 0.02), (0.7, 2.04, 0.03), "bianco")
+	m.box((-0.7, 1.56, 0.02), (0.7, 2.04, 0.035), "bianco")
 	m.box((-0.86, 2.14, -0.06), (0.86, 2.2, 0.08), "legno_scuro")  # cappello di legno
 	c.box((-0.7, 0, -0.2), (0.7, 2.2, 0.03), "legno")
 	return m, c
@@ -215,7 +215,7 @@ def fioriera_cassetta() -> tuple[Mesh, Mesh]:
 		m.box((-0.8, y, 0.22), (0.8, y + 0.11, 0.27), "legno" if k % 2 == 0 else "legno_chiaro")
 	for x in (-0.8, 0.8):
 		m.box((x - 0.03, 0.14, -0.27), (x + 0.03, 0.5, 0.27), "legno_scuro")
-	m.box((-0.78, 0.4, -0.22), (0.78, 0.46, 0.22), "terra")
+	m.box((-0.78, 0.4, -0.22), (0.78, 0.47, 0.22), "terra")
 	rng = random.Random(11)
 	for i in range(7):
 		x = -0.66 + i * 0.22
@@ -231,7 +231,7 @@ def fioriera_tinozza() -> tuple[Mesh, Mesh]:
 	m.lathe([(0.34, 0.0), (0.42, 0.14), (0.45, 0.34), (0.4, 0.5)], 10, by_normal("legno_chiaro", "legno"))
 	for y, r in ((0.06, 0.37), (0.4, 0.44)):
 		m.frustum((0, 0, 0), r, r, y, y + 0.04, 10, "ferro")
-	m.frustum((0, 0, 0), 0.4, 0.4, 0.5, 0.52, 10, "terra")
+	m.frustum((0, 0, 0), 0.4, 0.4, 0.5, 0.55, 10, "terra")
 	m.lathe([(0.0, 0.0), (0.36, 0.0), (0.4, 0.16), (0.28, 0.3), (0.0, 0.34)], 7, "verde_foglia", center=(0, 0.52, 0))
 	rng = random.Random(13)
 	for i in range(9):
@@ -250,7 +250,7 @@ def fioriera_aiuola() -> tuple[Mesh, Mesh]:
 		a = math.tau * i / n
 		m.prism_y((math.cos(a) * 0.95, 0, math.sin(a) * 0.95), 0.22 + rng.random() * 0.06, 5, 0.0, 0.2 + rng.random() * 0.08, "pietra" if i % 2 else "pietra_chiara", rot=a)
 	m.frustum((0, 0, 0), 0.88, 0.8, 0.0, 0.22, 10, "terra")
-	m.frustum((0, 0, 0), 0.8, 0.8, 0.22, 0.24, 10, "erba")
+	m.frustum((0, 0, 0), 0.8, 0.8, 0.22, 0.27, 10, "erba")
 	m.frustum((0, 0, 0), 0.1, 0.08, 0.24, 0.4, 6, "corteccia")
 	m.frustum((0, 0, 0), 0.4, 0.0, 0.34, 1.0, 6, "abete")
 	m.frustum((0, 0, 0), 0.3, 0.0, 0.8, 1.35, 6, "abete_chiaro")
@@ -270,7 +270,7 @@ def fioriera_alta() -> tuple[Mesh, Mesh]:
 	m.box((-0.28, 0.62, -0.28), (0.28, 0.7, 0.28), "pietra")
 	m.lathe([(0.2, 0.7), (0.3, 0.84), (0.34, 1.02), (0.4, 1.12)], 8, "cotto")
 	m.frustum((0, 0, 0), 0.4, 0.4, 1.12, 1.16, 8, "ruggine")
-	m.frustum((0, 0, 0), 0.36, 0.36, 1.16, 1.18, 8, "terra")
+	m.frustum((0, 0, 0), 0.36, 0.36, 1.16, 1.21, 8, "terra")
 	m.lathe([(0.0, 0.0), (0.34, 0.0), (0.4, 0.18), (0.22, 0.34), (0.0, 0.38)], 7, "edera", center=(0, 1.18, 0))
 	for sx, sz in ((0.34, 0.0), (-0.3, 0.2), (0.0, -0.34)):
 		m.frustum((sx, 0, sz), 0.07, 0.03, 0.78, 1.14, 4, "edera")  # festoni che pendono
