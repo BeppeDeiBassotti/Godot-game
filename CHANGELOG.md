@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Audio
+- **Niente più suono del mare** (PR #277): tolti il vento di fondo, un fruscio continuo che sembrava la risacca del mare, e lo scroscio della fontana in piazza. Restano uccelli di giorno e grilli di notte.
+
 ### Modelli e asset
 - **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
 
