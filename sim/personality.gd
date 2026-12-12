@@ -1,18 +1,29 @@
 class_name Personality
 extends Resource
-## Il carattere di un NPC: i cinque assi (0..100) letti direttamente dall'IA, più
+## Il carattere di un NPC: i sei assi (0..100) letti direttamente dall'IA, più
 ## tratti, valori e gusti (vedi docs/schede/10_facce_e_carattere.md).
 ## Le regole che leggono tratti, valori e gusti stanno in CharacterTraits; la lenta
 ## deriva degli assi nel tempo in CharacterDrift. Nella mente viva c'è una copia
 ## (NpcMind.from_definition() la duplica): la risorsa in data/ non cambia mai.
 
-const AXES: Array[StringName] = [&"sociability", &"trust", &"curiosity", &"impulsivity", &"morality"]
+const AXES: Array[StringName] = [&"sociability", &"trust", &"curiosity", &"impulsivity", &"morality", &"courage"]
+## Il profilo della memoria (non assi: non derivano col tempo): quanto a lungo tiene i
+## torti (grudge, "rancore") e i favori (gratitude, "gratitudine"). 50 = come tutti;
+## letti da MindMemory.grudge_factor / gratitude_factor.
+const MEMORY_PROFILE: Array[StringName] = [&"grudge", &"gratitude"]
 
 @export_range(0, 100) var sociability: float = 50.0
 @export_range(0, 100) var trust: float = 50.0
 @export_range(0, 100) var curiosity: float = 50.0
 @export_range(0, 100) var impulsivity: float = 50.0
 @export_range(0, 100) var morality: float = 50.0
+## Coraggio (scheda 24, richiesta dell'utente del 12/12/2026): se affronta o scappa,
+## quanto ci mette a spaventarsi e quanto dura il terrore (Assault.courage, Terror).
+@export_range(0, 100) var courage: float = 50.0
+## Rancore: quanto a lungo si tiene un torto (Ernesto mesi, Nino un giorno).
+@export_range(0, 100) var grudge: float = 50.0
+## Gratitudine: quanto a lungo si ricorda un favore o una gentilezza.
+@export_range(0, 100) var gratitude: float = 50.0
 
 ## Tratti (id in CharacterTraits.TRAITS): &"riservato", &"orgoglioso", &"generoso"...
 ## Ognuno ha un effetto preciso sulle scelte, sulle reazioni o sulla faccia.
@@ -74,7 +85,7 @@ func living_copy() -> Personality:
 
 func to_dict() -> Dictionary:
 	var d := {}
-	for a in AXES:
+	for a in AXES + MEMORY_PROFILE:
 		d[String(a)] = get(a)
 	d["traits"] = traits.map(func(t: StringName) -> String: return String(t))
 	var v := {}
@@ -93,8 +104,10 @@ static func from_dict(d: Dictionary) -> Personality:
 
 
 func load_dict(d: Dictionary) -> void:
-	for a in AXES:
-		set(a, float(d.get(String(a), 50.0)))
+	# un salvataggio di prima del coraggio e del profilo della memoria tiene i valori
+	# della scheda (o 50 per chi non ne ha)
+	for a in AXES + MEMORY_PROFILE:
+		set(a, float(d.get(String(a), get(a))))
 	traits.clear()
 	for t: Variant in d.get("traits", []):
 		traits.append(StringName(t))

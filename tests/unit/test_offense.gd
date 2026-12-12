@@ -196,6 +196,7 @@ func test_building_footprint_and_yard() -> void:
 
 func test_an_alarmed_villager_asks_before_shutting_up() -> void:
 	var ernesto := _mind("ernesto")
+	ernesto.personality.grudge = 50.0  # rancore come tutti: qui si prova la regola
 	_saw(ernesto, Offense.VERB_TOOK_AWAY, &"don_livio", Offense.WEIGHT_TOOK_AWAY)
 	Offense.on_carried_off(ernesto, P, &"don_livio")
 	assert_not_null(ExplainTalk.pending(ernesto, P))

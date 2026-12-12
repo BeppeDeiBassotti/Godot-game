@@ -341,3 +341,42 @@ func test_too_many_memories_drop_the_least_interesting() -> void:
 	MindMemory.fade(mind, 0.01, 1.0)
 	assert_eq(mind.memory.memories.size(), MemoryStore.MAX_MEMORIES)
 	assert_true(mind.memory.memories.has(mark), "un segno non si butta mai")
+
+
+func test_grudge_and_gratitude_change_how_long_things_last() -> void:
+	# Nino (rancore 5) dimentica presto un torto, Ernesto (rancore 90) se lo tiene per mesi
+	var keeps := {}
+	for id: StringName in [&"nino", &"ernesto"]:
+		var who := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
+		var m := Memory.new()
+		m.subject = &"player"
+		m.verb = &"insulted"
+		m.object = id
+		m.emotional_weight = -40.0
+		who.memory.add(m)
+		var hours := 0.0
+		while hours < 24.0 * 120.0 and who.memory.knows(m.key()):
+			MindMemory.fade(who, 6.0, hours)
+			hours += 6.0
+		keeps[id] = hours / 24.0
+	assert_true(float(keeps[&"nino"]) < 10.0, "Nino se lo scorda presto: %s" % keeps)
+	assert_true(float(keeps[&"ernesto"]) > 45.0, "Ernesto se lo lega al dito per quasi due mesi: %s" % keeps)
+	assert_true(MindMemory.forgiveness(load("res://data/npcs/ernesto.tres").personality) < MindMemory.forgiveness(load("res://data/npcs/nino.tres").personality), "e perdona meno")
+
+
+func test_gratitude_keeps_favours_alive_longer() -> void:
+	var grateful := Personality.new()
+	grateful.gratitude = 90.0
+	var forgetful := Personality.new()
+	forgetful.gratitude = 10.0
+	var alive := {}
+	for p: Personality in [grateful, forgetful]:
+		var store := MemoryStore.new()
+		var m := Memory.new()
+		m.subject = &"player"
+		m.verb = &"helped"
+		m.emotional_weight = 40.0
+		store.add(m)
+		store.decay(48.0, 1.0, 48.0, MindMemory.grudge_factor(p), MindMemory.gratitude_factor(p))
+		alive[p.gratitude] = m.salience
+	assert_true(float(alive[90.0]) > float(alive[10.0]), "chi è riconoscente lo sente vivo più a lungo: %s" % alive)

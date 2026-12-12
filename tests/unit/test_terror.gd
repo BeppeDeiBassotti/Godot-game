@@ -152,3 +152,20 @@ func test_shaken_after_terror_walks_slow_and_avoids_company() -> void:
 	assert_eq(MoodRules.action_factor(rosa, chat, ctx, until + MoodRules.SHAKEN_HOURS + 1.0), 1.0)
 	rosa.satisfaction = 10.0
 	assert_eq(MoodRules.state(rosa, until + MoodRules.SHAKEN_HOURS + 1.0), MoodRules.ANGRY, "scontenta in fondo: arrabbiata")
+
+
+func test_courage_sets_the_panic_threshold_and_how_long_it_lasts() -> void:
+	var brave := _mind(&"ernesto")
+	var timid := _mind(&"gigi")
+	assert_eq(Terror.shots_to_panic(brave), Terror.SHOTS_TO_PANIC + 1, "Ernesto regge un colpo in più")
+	assert_eq(Terror.shots_to_panic(timid), 1, "Gigi va nel panico al primo colpo")
+	assert_true(Terror.on_shot(timid, false, 1.0), "un colpo solo e Gigi è terrorizzato")
+	assert_false(Terror.on_shot(brave, false, 1.0), "Ernesto al primo colpo no")
+	assert_true(Terror.nerve(brave) < 1.0 and Terror.nerve(timid) > 1.0, "a chi ha coraggio passa prima")
+	var p := Personality.new()
+	p.courage = 90.0
+	var q := Personality.new()
+	q.courage = 10.0
+	assert_true(Assault.courage(p, 0.0, 100.0, false) >= Assault.FIGHT_AT, "chi ha coraggio affronta")
+	assert_true(Assault.courage(q, 0.0, 100.0, false) < Assault.FIGHT_AT, "chi non ne ha cede")
+	assert_true(Assault.courage(Personality.new(), 0.0, 100.0, false) == 40.0, "a carattere tutto 50 come prima")
