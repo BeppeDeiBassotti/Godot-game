@@ -80,6 +80,7 @@ func _ready() -> void:
 	zombie_flight = NpcZombieFlight.new(self)
 	voice = NpcVoice.new(self)
 	reflex = NpcReflex.new(self)
+	glance = NpcGlance.new(self)
 	# la nuvoletta sta sulla testa come un'altra testa poco più piccola, e la segue
 	# (seduto, chino, a terra)
 	_bubble = ReactionBubble.new()
@@ -111,6 +112,8 @@ var door_visit: NpcDoorVisit
 var voice: NpcVoice
 ## Il primo riflesso a quello che succede intorno: testa, corpo, sobbalzo (NpcReflex, scheda 25).
 var reflex: NpcReflex
+## Gli occhi sugli altri abitanti: chi passa, chi è a terra, un cenno (NpcGlance, scheda 25).
+var glance: NpcGlance
 ## Va incontro al giocatore quando ha qualcosa da dirgli (actors/npc/npc_approach.gd).
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
@@ -171,6 +174,7 @@ func _think(delta: float) -> void:
 	if law.jailed():
 		return  # in cella: il corpo resta dentro finché non esce
 	reflex.tick(delta)
+	glance.tick(delta)
 	if conversation_partner != null:
 		if seated:
 			activity = spot.animation  # resta al suo posto anche se gli si parla
@@ -652,6 +656,8 @@ func _update_label(delta: float) -> void:
 			pass  # un rumore, uno sparo: guarda là, anche mentre parla
 		elif conversation_partner != null:
 			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
+		elif glance.look_point() != null:
+			look = glance.look_point()  # uno che passa
 		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
 			look = _player().global_position + Vector3(0, 1.6, 0)
 		visage.follow(mind, look, delta)
