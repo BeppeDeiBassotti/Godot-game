@@ -285,6 +285,25 @@ def scasso() -> np.ndarray:
 	return fade(x)
 
 
+def sparo_doppietta() -> np.ndarray:
+	"""La doppietta: un BOOM profondo, un tonfo basso che scende, poco schiocco e l'eco lunga nella valle."""
+	d = 2.2
+	t = t_axis(d)
+	# il tonfo: un seno che scende da 95 a 32 Hz
+	freq = 32 + 63 * np.exp(-t * 9)
+	fase = 2 * np.pi * np.cumsum(freq) / SR
+	x = np.sin(fase) * env_ad(d, 0.002, 4.2) * 1.6
+	# il corpo: rumore scuro che gonfia l'inizio
+	x += lowpass(noise(d), 700) * env_ad(d, 0.002, 7) * 1.3
+	# un filo di schiocco, cortissimo
+	x += lowpass(noise(d), 2600) * env_ad(d, 0.0004, 55) * 0.35
+	echo = np.zeros_like(x)
+	place(echo, lowpass(x, 420) * 0.35, 0.38)
+	place(echo, lowpass(x, 300) * 0.2, 0.85)
+	place(echo, lowpass(x, 240) * 0.1, 1.4)
+	return fade(x + echo, 0.0006, 0.25)
+
+
 def sparo(fucile: bool) -> np.ndarray:
 	d = 1.4 if fucile else 0.9
 	x = lowpass(noise(d), 3000 if fucile else 4500) * env_ad(d, 0.0005, 9 if fucile else 14)
@@ -815,7 +834,7 @@ def main() -> None:
 	save("fischio_proiettile_2", fischio_proiettile(True), 0.7)
 	save("colpo_subito", colpo_subito(), 0.95)
 	save("sparo_pistola", sparo(False), 0.95)
-	save("sparo_fucile", sparo(True), 0.95)
+	save("sparo_fucile", sparo_doppietta(), 0.97)
 	print("Porte:")
 	save("porta_apri", porta_apri(), 0.6)
 	save("porta_chiudi", porta_chiudi(), 0.8)

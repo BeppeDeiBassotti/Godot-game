@@ -370,6 +370,9 @@ func _note_block(step: StuckTracker.Step, next: Vector3) -> void:
 	var line := BlockDiary.note(_npc, step, next, target, when)
 	if line != "":
 		last_block = line
+		var game_log: Node = _npc.get_node_or_null(^"/root/GameLog")
+		if game_log != null:
+			game_log.call(&"add", EventLog.Kind.BLOCCO, line.substr(line.find(" ", line.find(" ") + 1) + 1))
 
 
 ## Seduto o in piedi: chi è seduto non conta per chi gli gira attorno.

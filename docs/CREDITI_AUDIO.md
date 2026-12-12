@@ -101,7 +101,6 @@ Gli altri suoni in `assets/audio/` (`.wav`) sono generati da codice (`tools/audi
 | `zombie_verso_3.ogg` | OpenGameArt CC0 (copia 10) | AntumDeluge ([fonte](https://opengameart.org/content/undead-moans)) | `undead-moans/undead-moans/undead-4.ogg` |
 | `zombie_morso.ogg` | OpenGameArt CC0 (copia 9) | ianzazz ([fonte](https://opengameart.org/content/zombie-noises-and-moans)) | `zombie-noises-and-moans/zombienoises/zombienoise3.ogg` |
 | `zombie_morte.ogg` | OpenGameArt CC0 (copia 9) | ianzazz ([fonte](https://opengameart.org/content/zombie-noises-and-moans)) | `zombie-noises-and-moans/zombienoises/zombienoise1.ogg` |
-| `sparo_fucile.ogg` | OpenGameArt CC0 (copia 3) | JumboSizedFish ([fonte](https://opengameart.org/content/toy-double-barrel-shotgun-sounds)) | `toy-double-barrel-shotgun-sounds/toy-double-barrel-shotgun-right-trigger.wav` |
 | `sparo_pistola.ogg` | OpenGameArt CC0 (copia 3) | JumboSizedFish ([fonte](https://opengameart.org/content/toy-double-barrel-shotgun-sounds)) | `toy-double-barrel-shotgun-sounds/toy-double-barrel-shotgun-left-trigger.wav` |
 | `ricarica.ogg` | OpenGameArt CC0 (copia 3) | JumboSizedFish ([fonte](https://opengameart.org/content/toy-double-barrel-shotgun-sounds)) | `toy-double-barrel-shotgun-sounds/toy-double-barrel-shotgun-cocked.wav` |
 | `esplosione_1.ogg` | OpenGameArt CC0 (copia 9) | EZduzziteh ([fonte](https://opengameart.org/content/explosions-4)) | `explosions-4/explosion3.ogg` |

@@ -21,14 +21,14 @@ Rigenerare i suoni: `python3 tools/audio/genera_suoni.py` (sintetici) e `python3
 
 ## Cosa suona da solo
 
-- **Ambiente**: vento sempre, uccelli di giorno, grilli di notte, con passaggi morbidi all'alba (5–7) e al tramonto (19–21).
+- **Ambiente**: uccelli di giorno, grilli di notte, con passaggi morbidi all'alba (5–7) e al tramonto (19–21).
 - **Uccelli sugli alberi**: cantano (`cinguettio_1`–`4`) da alcuni alberi veri intorno al giocatore e volano via con un `frullo` se ti avvicini; il coro di fondo `amb_uccelli` è forte solo nel bosco fitto. Regole in `sim/audio/bird_song.gd`, vedi `docs/sistemi/animali.md`.
 - **Carezze**: il gatto fa le `fusa`, le altre bestie il loro verso.
 - **Campana** della chiesa: batte le ore dalle 7 alle 21 (alle 15 tre colpi), si sente in tutta la valle.
 - **Passi** di giocatore e NPC, con la superficie sotto i piedi (erba, pietra, legno, ghiaia); più forti di corsa, quasi muti accovacciati.
 - **Salto, atterraggio, raccogliere, posare** (segnali di `Character`).
 - **Armi**: sparo (`sparo_<id arma>`, se manca quello della pistola), fendente a vuoto, colpo su un bersaglio, mangiare.
-- **Fontana** della piazza: gorgoglio continuo vicino alla vasca.
+- **Niente vento di fondo e niente scroscio della fontana**: tolti il 12/12/2026 su richiesta dell'utente perché sembravano il mare. Non rimetterli.
 - **Attività degli abitanti** che fanno rumore (`SoundRules.ACTIVITY_SOUNDS`, animazione → suono, ogni quanto, volume, distanza): spaccare la legna, zappare, intagliare, bere, lavarsi, mangiare, cucinare, mungere, le carte, e chi dorme russa. Li suona `Audio._update_activities()` guardando `Character.activity`.
 - **Mobili del giocatore** (`world/mobile_uso.gd` con `SoundRules.fixture_sound()` / `fixture_end_sound()`): bere, sciacquarsi, lo sciacquone alla fine (non nelle latrine). **Stufa** accesa: `fuoco` in continuo.
 - **Soldi** del giocatore che cambiano (`AgentState.money_changed`): `monete`. **Bussare**: `bussa`.

@@ -628,11 +628,10 @@ def fucile() -> Mesh:
 	for x in (-0.011, 0.011):
 		cil_z(m, (x, 0.02, 0), 0.0112, -0.36, -0.02, "brunito", 8)
 		cil_z(m, (x, 0.02, 0), 0.0102, -0.72, -0.36, "brunito", 8)
-		cil_z(m, (x, 0.02, 0), 0.0122, -0.7285, -0.71, "acciaio_scuro", 8)  # guardamano della volata
-		cil_z(m, (x, 0.02, 0), 0.0066, -0.7292, -0.7285, "nero", 8)
+		cil_z(m, (x, 0.02, 0), 0.0066, -0.7215, -0.72, "nero", 8)  # la bocca
 	# bindella in mezzo sopra le canne, con le righe, il mirino a pallino in punta
-	m.box((-0.0045, 0.029, -0.715), (0.0045, 0.035, -0.03), "acciaio_scuro")
-	sfera(m, (0, 0.0385, -0.708), 0.0035, "ottone", 6)
+	m.box((-0.0055, 0.026, -0.715), (0.0055, 0.0345, -0.03), "acciaio_scuro")
+	sfera(m, (0, 0.0375, -0.708), 0.0045, "ottone", 8)  # il mirino a pallino: la cima resta a y = 0.042
 	# fascette che tengono insieme le canne e anello per l'astina
 	for z in (-0.6, -0.4):
 		m.box((-0.0235, 0.007, z - 0.006), (0.0235, 0.031, z + 0.006), "brunito")
@@ -642,8 +641,8 @@ def fucile() -> Mesh:
 	prof_x(m, [(-0.4, 0.008), (-0.394, 0.012), (-0.39, 0.012), (-0.388, -0.012)], -0.0195, 0.0195, "nero")  # fondello
 	# bascula arrotondata con le placche incise e la chiave d'apertura sopra
 	m.box((-0.022, -0.012, -0.12), (0.022, 0.033, 0.0), "acciaio")
-	m.box((-0.005, 0.033, -0.02), (0.005, 0.039, 0.015), "acciaio_scuro")
-	m.box((-0.008, 0.035, 0.008), (0.008, 0.041, 0.016), "acciaio_scuro")
+	m.box((-0.005, 0.033, -0.02), (0.005, 0.0365, 0.015), "acciaio_scuro")  # chiave d'apertura, bassa: non copre la mira
+	m.box((-0.008, 0.033, 0.008), (0.008, 0.0365, 0.016), "acciaio_scuro")
 	# calcio: collo dietro la mano, poi più alto e largo verso la spalla (+Z)
 	# (il dorso scende verso la spalla: mirando l'occhio sta sopra, e il calcio non copre la vista)
 	m.extrude([(-0.017, 0.024, 0.0), (0.017, 0.024, 0.0), (0.017, -0.06, 0.0), (-0.017, -0.06, 0.0)], (0, 0, 0.06), "noce")
