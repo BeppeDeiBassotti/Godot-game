@@ -131,7 +131,7 @@ func _wear(def: NpcDefinition, look: String) -> void:
 			def.pants_color = Color(0.4, 0.32, 0.24)
 			def.shoes_color = Color(0.25, 0.18, 0.12)
 			def.accent_color = Color(0.36, 0.25, 0.17)
-			def.outfit = [&"bretelle", &"maniche_su", &"grembiule", &"nasone"]
+			def.outfit = [&"bretelle", &"maniche_su", &"grembiule", &"stivali", &"nasone"]
 		"pigiama":
 			def.shirt_color = Color(0.7, 0.74, 0.84)
 			def.pants_color = Color(0.64, 0.68, 0.8)

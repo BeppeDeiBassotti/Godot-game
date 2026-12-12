@@ -10,7 +10,7 @@ extends RefCounted
 
 const HAIR_STYLES: Array[StringName] = [&"", &"lunghi", &"crocchia", &"codino", &"calvo"]
 const HEADWEAR: Array[StringName] = [&"", &"coppola", &"kepi", &"lana", &"cappello"]
-const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie", &"gilet_v", &"colletto", &"contadino", &"bretelle", &"maniche_su", &"pigiama"]
+const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie", &"gilet_v", &"colletto", &"contadino", &"bretelle", &"maniche_su", &"stivali", &"pigiama"]
 ## Quanto sporge la pancia davanti (metri): grembiule e fascia si spostano avanti.
 const BELLY := 0.065
 
@@ -192,6 +192,8 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 			_maniche_su(def)
 		&"pigiama":
 			_pigiama()
+		&"stivali":
+			_stivali(def)
 		&"occhiali":
 			for s: float in [-1.0, 1.0]:
 				var x := s * CharacterFace.EYE_X
@@ -255,12 +257,13 @@ func _bretelle() -> void:
 	var c := Color(0.3, 0.2, 0.14)
 	for sx: float in [-1.0, 1.0]:
 		var pts: Array[Vector3] = [Vector3(sx * 0.075, 0.0, -0.1), Vector3(sx * 0.1, 0.3, -0.133), Vector3(sx * 0.11, 0.47, -0.121),
-			Vector3(sx * 0.1, 0.5, 0.0), Vector3(sx * 0.09, 0.3, 0.12)]
+			Vector3(sx * 0.105, 0.5, 0.0), Vector3(sx * 0.1, 0.45, 0.1), Vector3(sx * 0.095, 0.3, 0.117), Vector3(sx * 0.08, 0.1, 0.103), Vector3(sx * 0.075, 0.02, 0.103)]
 		for i in pts.size() - 1:
 			var seg: Array = []
 			BodyMesh.loft_between(seg, pts[i], pts[i + 1], [[0.0, 0.036, 0.014], [1.0, 0.036, 0.014]], 0.3)
 			_add(SPINE, "Bretella", seg, c)
 		_box(SPINE, "Fermaglio", Vector3(0.03, 0.026, 0.016), Vector3(sx * 0.076, 0.015, -0.103), BRASS)
+		_box(SPINE, "Fermaglio dietro", Vector3(0.03, 0.026, 0.016), Vector3(sx * 0.075, 0.03, 0.105), BRASS)
 
 
 ## Maniche rimboccate sopra i gomiti, con l'avambraccio nudo.
@@ -277,3 +280,15 @@ func _pigiama() -> void:
 	for bt: Array in [[0.38, -0.121], [0.28, -0.124], [0.18, -0.107], [0.08, -0.098]]:
 		_box(SPINE, "Bottone", Vector3(0.02, 0.02, 0.013), Vector3(0.0, bt[0], bt[1]), white)
 	_box(SPINE, "Taschino pigiama", Vector3(0.07, 0.075, 0.01), Vector3(-0.1, 0.3, -0.123), Color(0.58, 0.63, 0.74))
+
+
+## Stivali di cuoio da lavoro: il gambale copre lo stinco fin sotto il ginocchio, col bordo
+## rivoltato in cima; la suola resta quella della scarpa.
+func _stivali(def: NpcDefinition) -> void:
+	var c := def.shoes_color
+	for side: String in ["L", "R"]:
+		var knee := NodePath("Hips/Leg%s/Knee%s" % [side, side])
+		_loft(knee, "Gambale", [[-0.405, 0.128, 0.134], [-0.3, 0.13, 0.14], [-0.17, 0.136, 0.146, 0.004]], c, 0.3)
+		_loft(knee, "Bordo stivale", [[-0.165, 0.143, 0.153, 0.004], [-0.2, 0.14, 0.15, 0.004]], c.lightened(0.12), 0.3)
+		var ankle := NodePath("Hips/Leg%s/Knee%s/Ankle%s" % [side, side, side])
+		_loft(ankle, "Punta stivale", [[-0.015, 0.12, 0.09, -0.006], [-0.06, 0.128, 0.09, -0.012]], c, 0.3)
