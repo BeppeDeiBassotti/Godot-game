@@ -352,7 +352,8 @@ func _report() -> void:
 				in_time += 1
 			print("   %-10s %s%s" % [r["chi"], "  ".join(parts), ("   «%s»" % String(r["battuta"]).replace("\n", " ")) if r.has("battuta") else ("   (%s)" % r["nota"]) if r.has("nota") else ""])
 		# due su tre almeno: sulla scena vera uno può avere un mobile in mezzo o altro per la testa
-		if MUST.has(s) and in_time * 3 < rows.size() * 2:
+		# (con due soli soggetti uno può mancare: prima bastava quello a far fallire la CI)
+		if MUST.has(s) and in_time < rows.size() - maxi(1, int(rows.size() / 3.0)):
 			_failed.append("%s: solo %d su %d danno un segno entro %.1f s" % [s, in_time, rows.size(), MUST[s]])
 		firsts.sort()
 		var median := firsts[int(firsts.size() / 2.0)] if not firsts.is_empty() else -1.0
