@@ -52,7 +52,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Raccogliere senza piegarsi** (PR #237): il giocatore prende le cose al volo, senza chinarsi né fermarsi; chi è accovacciato (giocatore o abitante) resta giù mentre raccoglie.
 
 ### Modelli e asset
-- **Lavori di Ernesto più veri** (PR #NNN): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (più lunga, con la lama larga e spessa) entra nella terra e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso.
+- **Lavori di Ernesto più veri** (PR #263): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (più lunga, con la lama larga e spessa) entra nella terra e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso.
 - **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
 
 ### La voce (prova)
