@@ -53,6 +53,7 @@ static func clear(model: Node3D) -> void:
 				ch.queue_free()
 			else:
 				stack.append(ch)
+	CharacterOverride.restore(model)
 	for nm: String in ["Capelli", "Nuca"]:
 		var mi := model.get_node_or_null(NodePath(str(HEAD) + "/" + nm)) as Node3D
 		if mi != null:

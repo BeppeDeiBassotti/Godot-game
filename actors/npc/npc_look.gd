@@ -32,4 +32,5 @@ func update(delta: float) -> void:
 func _wear(d: NpcDefinition) -> void:
 	CharacterOutfit.clear(_npc.model)
 	_npc.model.apply_appearance(d.skin_color, d.shirt_color, d.pants_color, d.hair_color, d.shoes_color)
-	CharacterOutfit.apply(_npc.model, d)
+	if not CharacterOverride.apply(_npc.model, d.id, _look):
+		CharacterOutfit.apply(_npc.model, d)
