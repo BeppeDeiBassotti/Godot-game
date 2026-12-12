@@ -101,7 +101,7 @@ Le domande vere sono poche; il resto delle proposte si approva o si scarta in bl
 
 1. **Rosa e Gigi senza figli** (💡 in [rosa.md](rosa.md)): li hanno cercati per anni e non sono arrivati. Rende molto più forte il segreto di Gigi (G1). Va bene?
 2. ✅ **Il cassetto di Bill** (approvato il 12/12/2026): i soldi che Bill a diciannove anni ha preso "da un cassetto che non era il suo" erano la cassa del Comune. È per questo che Aldo l'ha cacciato.
-3. **La moglie di Aldo** (💡): Marisa, morta quattordici anni fa; da lì il figlio si è perso. Oppure andata via?
+3. ✅ **La moglie di Aldo** (approvato il 12/12/2026): Marisa, la maestra, madre di Bill, morta nel 2012 quando Bill aveva quindici anni; da lì padre e figlio smettono di parlarsi e il ragazzo si perde.
 4. ✅ **Il passato di Ines** (deciso il 12/12/2026): Ines è **nata in paese**, figlia di gente di lì. A diciotto anni scende a Genova a lavorare, a vent'anni si sposa (I2 passa da "a ventidue anni" a "a vent'anni") e nel 2014 torna a casa scappando. Rosa la prende in cucina, Ernesto la sposa in pochi mesi e Michele nasce l'estate dopo. 💡 Da approvare solo i dettagli nuovi della sua scheda: i genitori e la casa dei Bertola.
 5. ✅ **I nomi delle bestie senza nome** (decisi il 12/12/2026): il cane di Ottavio si chiama **Otto**; il maiale da tartufi di Ernesto è **la Contessa**.
 6. ✅ **Il tono** (approvato il 12/12/2026): caricatura nelle abitudini e nelle voci, serietà nelle paure e nei ricordi.
