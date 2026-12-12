@@ -211,7 +211,7 @@ static func lines() -> Dictionary:
 		"mondo_ricordo_male": ["Io non mi scordo che {motivo}. Ho la memoria dell'elefante."],
 		"mondo_sereno": ["Che sole! Oggi si può andare scalzi. No, fa freddo."],
 		"mondo_strafatto": ["Perché parli così? Mi fai paura. Vai dal dottore!"],
-		"mondo_ubriaco": ["Hai bevuto troppo! Vai a dormire, come dice la Rosa a Gigi."],
+		"mondo_ubriaco": ["Hai bevuto troppo! Vai a dormire, come dice la Rosa a quelli del tavolo in fondo."],
 		"mondo_velato": ["Il cielo è tutto grigio. Sembra il maglione del sindaco.", "Le nuvole sono basse. Forse nevica! Speriamo!"],
 		# morti, soccorso
 		"morto_corre": ["Aiuto! Aiuto! {morto} è per terra e non parla!"],

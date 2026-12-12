@@ -3699,7 +3699,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ol6rs"]
 script = ExtResource("1_6bxsp")
 situation = &"mondo_ubriaco"
-text = "Hai bevuto troppo! Vai a dormire, come dice la Rosa a Gigi."
+text = "Hai bevuto troppo! Vai a dormire, come dice la Rosa a quelli del tavolo in fondo."
 npc_id = &"nino"
 weight = 4.0
 

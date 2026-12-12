@@ -34,7 +34,7 @@ Regola (utente, 02/12/2026): gli animali si possono accarezzare.
 - `AnimalBrain.pet(now, rng)` → `PetResult`: `ACCEPTS` (si ferma qualche secondo, anche se dormiva, e per
   `CALM_HOURS` non scappa più da chi gli passa vicino), `SHIES` (stava scappando, caricava, o è stata ferita da meno di
   `WARY_HOURS`: si scansa di un paio di metri), `NO` (selvatica o morta). Un colpo cancella la calma.
-- Il corpo mostra la reazione sopra la testa per tre secondi ("Il gatto fa le fusa", "Il cane di Ottavio scodinzola
+- Il corpo mostra la reazione sopra la testa per tre secondi ("Il gatto fa le fusa", "Otto scodinzola
   tutto contento"), si gira verso chi lo accarezza, fa il verso `pet_sound` (o il suo `sound`; il gatto `fusa`) e un
   piccolo sussulto del modello.
 - Il gatto scappa a 2,5 m: per accarezzarlo bisogna avvicinarsi accovacciati.

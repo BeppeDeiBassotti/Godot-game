@@ -84,7 +84,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1jrqs"]
 script = ExtResource("1_ykq84")
 situation = &"chiacchiera"
-text = "Quassù l'inverno è lungo. Si legge tanto. Ho letto tutta la biblioteca del comune: sei libri."
+text = "Quassù l'inverno è lungo. Si legge tanto. Ho letto tutta la biblioteca del comune: sei libri. Uno è la guida ai funghi."
 npc_id = &"chiara"
 weight = 4.0
 

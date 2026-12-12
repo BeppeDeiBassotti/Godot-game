@@ -73,7 +73,7 @@ const SAYS := {
 	"bottega": ["sono al banco del negozio", "stare al banco"],
 	"conti": ["sto facendo i conti del negozio", "fare i conti"],
 	"aiutare": ["do una mano alla mamma in negozio", "dare una mano in negozio"],
-	"cane": ["corro dietro al cane di Ottavio", "correre dietro al cane"],
+	"cane": ["corro dietro a Otto, il cane di Ottavio", "correre dietro a Otto"],
 	"giocare": ["sto giocando", "giocare"],
 	"giocare@michele": ["sto qui per conto mio", "stare per conto mio"],
 	"compiti": ["sto facendo i compiti", "fare i compiti"],

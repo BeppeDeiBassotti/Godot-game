@@ -878,7 +878,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ivhnu"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_ricordo_male"
-text = "Non me lo scordo, che {motivo}. Neanche con la grappa."
+text = "Non me lo scordo, che {motivo}. E io di cose ne ho scordate, ai miei tempi."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -1803,7 +1803,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_m0b22"]
 script = ExtResource("1_8mg1r")
 situation = &"chiedi_legame_ex"
-text = "Con {chi} è finita, campione. Non farmi parlare, che poi mi tocca bere per dimenticare. E costa."
+text = "Con {chi} è finita, campione. Non farmi parlare, che poi mi torna la sete di una volta. E quella costa."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -2229,7 +2229,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8vbrl"]
 script = ExtResource("1_8mg1r")
 situation = &"chiedi_vero_ammette"
-text = "Va bene, è vero. Ma versami da bere, prima di guardarmi così."
+text = "Va bene, è vero. Ma versami una tonica, prima di guardarmi così."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -2485,14 +2485,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_wlss4"]
 script = ExtResource("1_8mg1r")
 situation = &"commento_grave"
-text = "No, no... questa è roba brutta. Versami un goccio, che mi si è gelato il sangue."
+text = "No, no... questa è roba brutta. Una volta ci avrei bevuto sopra. Adesso mi si gela il sangue e basta."
 npc_id = &"gigi"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_j3y0e"]
 script = ExtResource("1_8mg1r")
 situation = &"commento_stramberia"
-text = "Ma che strano. Pianvecchio è sempre più strano. Sarà l'aria. O l'acqua. Io bevo vino, per sicurezza."
+text = "Ma che strano. Pianvecchio è sempre più strano. Sarà l'aria. O l'acqua. Io bevo tonica, per sicurezza."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -4342,7 +4342,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_gdnw0"]
 script = ExtResource("1_8mg1r")
 situation = &"obiettivo_fallito"
-text = "Ci ho provato, a {obiettivo}. Non è andata. Ci bevo sopra e ci penso domani."
+text = "Ci ho provato, a {obiettivo}. Non è andata. Ci dormo sopra e ci penso domani."
 npc_id = &"gigi"
 weight = 4.0
 
