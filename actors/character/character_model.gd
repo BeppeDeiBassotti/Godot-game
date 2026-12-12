@@ -25,8 +25,8 @@ const CROUCH_ANIM_SPEED := 1.0
 
 ## Punti d'aggancio per slot di AgentState: mano principale, mano secondaria, schiena.
 const SOCKETS := {
-	&"mano_principale": ^"Hips/Spine/ShoulderR/ElbowR/Presa",
-	&"mano_secondaria": ^"Hips/Spine/ShoulderL/ElbowL/PresaL",
+	&"mano_principale": ^"Hips/Spine/ShoulderR/ElbowR/WristR/Presa",
+	&"mano_secondaria": ^"Hips/Spine/ShoulderL/ElbowL/WristL/PresaL",
 	&"schiena": ^"Hips/Spine/Schiena",
 	# solo per gli oggetti di scena delle attività (il portatile sulle ginocchia)
 	&"grembo": ^"Hips",

@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from lowpoly import Mesh, by_normal, save_glb, write_palette  # noqa: E402
+from lowpoly import Mesh, add, by_normal, dot, mul, newell, save_glb, sub, write_palette  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_GLB = ROOT / "assets" / "modelli" / "oggetti"
@@ -878,12 +878,59 @@ def breviario() -> Mesh:
 	return m
 
 
+def esaedro(m: Mesh, base, cima, color) -> None:
+	"""Un solido a sei facce da due quadrilateri (base e cima, stessi versi): serve per
+	lame e teste che si assottigliano, tutte d'un pezzo."""
+	q0, q1 = list(base), list(cima)
+	c = mul(add(add(q0[0], q0[2]), add(q1[0], q1[2])), 0.25)
+	quads = [q0, list(reversed(q1))]
+	for i in range(4):
+		j = (i + 1) % 4
+		quads.append([q0[j], q0[i], q1[i], q1[j]])
+	for q in quads:
+		mid = mul(add(q[0], q[2]), 0.5)
+		if dot(newell(q), sub(mid, c)) < 0:
+			q = list(reversed(q))
+		m.face(q, color)
+
+
+def _lama(m: Mesh, top_y: float, dz: float, dy: float, w0: float, t0: float, w1: float, t1: float, color) -> None:
+	"""Lama che parte dall'occhio (in cima al manico, a quota top_y) e va verso −Z
+	piegata di dy: larga w0 e spessa t0 all'occhio, larga w1 e sottile t1 al filo."""
+	base = [(-w0 / 2, top_y - t0 / 2, 0.0), (w0 / 2, top_y - t0 / 2, 0.0), (w0 / 2, top_y + t0 / 2, 0.0), (-w0 / 2, top_y + t0 / 2, 0.0)]
+	y1 = top_y + dy
+	cima = [(-w1 / 2, y1 - t1 / 2, -dz), (w1 / 2, y1 - t1 / 2, -dz), (w1 / 2, y1 + t1 / 2, -dz), (-w1 / 2, y1 + t1 / 2, -dz)]
+	esaedro(m, base, cima, color)
+
+
 def zappa() -> Mesh:
-	"""Zappa: manico lungo verso +Y, lama di ferro in cima girata verso −Z."""
+	"""Zappa: manico lungo verso +Y, occhio di ferro in cima, lama larga e spessa che
+	va verso +X piegata indietro verso il manico (si legge da ogni lato). La lama sta
+	su +X perché in mano (PropModels) +X è il lato verso cui si cala il colpo."""
 	m = Mesh()
-	cil_y(m, (0, 0, 0), 0.017, -0.15, 0.95, "legno_chiaro")
-	m.box((-0.025, 0.9, -0.03), (0.025, 0.97, 0.03), "ferro")  # occhio
-	m.extrude([(-0.09, 0.93, -0.03), (0.09, 0.93, -0.03), (0.08, 0.93, -0.22), (-0.08, 0.93, -0.22)], (0, 0.025, 0), "acciaio_scuro")
+	m.frustum((0, 0, 0), 0.021, 0.018, -0.17, 0.9, 7, "legno_chiaro")
+	m.frustum((0, 0, 0), 0.024, 0.021, -0.2, -0.17, 7, "legno")  # pomo in fondo
+	m.frustum((0, 0, 0), 0.032, 0.03, 0.86, 0.97, 7, "ferro")  # occhio
+	lama = Mesh()
+	_lama(lama, 0.93, 0.24, -0.09, 0.075, 0.045, 0.2, 0.012, "acciaio_scuro")
+	m.add_mesh(lama, angle=-math.pi / 2)  # da −Z a +X
+	return m
+
+
+def scure() -> Mesh:
+	"""La scure da spacco a manico lungo (spaccalegna): manico verso +Y, testa pesante
+	in cima con il filo verso +X (il lato del colpo, come la zappa) e il tallone piatto
+	dietro, tutta d'un pezzo."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.02, 0.017, -0.18, 0.62, 7, "legno_chiaro")
+	m.frustum((0, 0, 0), 0.024, 0.02, -0.22, -0.18, 7, "legno")  # pomo in fondo
+	# testa: dal tallone (+Z, quadrato e grosso) al filo (−Z, alto e sottile)
+	h0, h1 = 0.045, 0.075
+	base = [(-0.03, 0.6 - h0, 0.05), (0.03, 0.6 - h0, 0.05), (0.03, 0.6 + h0, 0.05), (-0.03, 0.6 + h0, 0.05)]
+	cima = [(-0.004, 0.6 - h1, -0.15), (0.004, 0.6 - h1, -0.15), (0.004, 0.6 + h1, -0.15), (-0.004, 0.6 + h1, -0.15)]
+	testa = Mesh()
+	esaedro(testa, base, cima, "acciaio_scuro")
+	m.add_mesh(testa, angle=-math.pi / 2)  # da −Z a +X
 	return m
 
 
@@ -1234,7 +1281,7 @@ def tela() -> Mesh:
 
 ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
-	"zappa": zappa, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
+	"zappa": zappa, "scure": scure, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
 	"bicchiere": bicchiere, "carte": carte, "forchetta": forchetta, "panino": panino,
 	"sigaretta": sigaretta, "pipa": pipa, "canna": canna, "pianta_canapa": pianta_canapa,
 }

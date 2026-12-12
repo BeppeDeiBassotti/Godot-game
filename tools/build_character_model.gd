@@ -17,12 +17,14 @@ extends SceneTree
 const OUT_PATH := "res://actors/character/character_model.tscn"
 const SCRIPT_PATH := "res://actors/character/character_model.gd"
 const HIPS_Y := 0.92
+## Dal gomito al polso.
+const WRIST_Y := 0.23
 
 ## Articolazioni animate (percorso relativo alla radice del modello).
 const JOINTS: Array[String] = [
 	"Hips", "Hips/Spine", "Hips/Spine/Head",
-	"Hips/Spine/ShoulderL", "Hips/Spine/ShoulderL/ElbowL",
-	"Hips/Spine/ShoulderR", "Hips/Spine/ShoulderR/ElbowR",
+	"Hips/Spine/ShoulderL", "Hips/Spine/ShoulderL/ElbowL", "Hips/Spine/ShoulderL/ElbowL/WristL",
+	"Hips/Spine/ShoulderR", "Hips/Spine/ShoulderR/ElbowR", "Hips/Spine/ShoulderR/ElbowR/WristR",
 	"Hips/LegL", "Hips/LegL/KneeL", "Hips/LegL/KneeL/AnkleL",
 	"Hips/LegR", "Hips/LegR/KneeR", "Hips/LegR/KneeR/AnkleR",
 ]
@@ -169,18 +171,19 @@ func _build_body(model_root: Node3D) -> void:
 		BodyMesh.loft_y(sleeve, [[0.03, 0.088, 0.093, 0.0], [-0.07, 0.092, 0.1, -0.004], [-0.2, 0.074, 0.08, 0.0]])
 		BodyMesh.loft_y(sleeve, [[-0.19, 0.084, 0.09, 0.0], [-0.232, 0.08, 0.086, 0.0]], 0.3)  # polsino
 		# mano: piatta verso la coscia (spessa in x, larga in z), dita unite un po' piegate,
-		# pollice in avanti
-		var hand := _piece(elbow, "Mano" + side, "skin")
-		var hand_from := hand.size()
+		# pollice in avanti. Sta sul polso (WristL/R), che si piega solo negli attrezzi
+		# tenuti a due mani (zappa, scure, coltello): le altre animazioni lo lasciano dritto.
+		var wrist := _joint(elbow, model_root, "Wrist" + side, Vector3(0, -WRIST_Y, 0))
+		var hand := _piece(wrist, "Mano" + side, "skin")
 		BodyMesh.loft_y(hand, [
-			[-0.228, 0.046, 0.066, 0.0], [-0.255, 0.052, 0.09, -0.006], [-0.3, 0.048, 0.094, -0.008],
-			[-0.335, 0.042, 0.088, -0.006], [-0.36, 0.034, 0.072, 0.004]], 0.32)
-		BodyMesh.loft_between(hand, Vector3(-sx * 0.008, -0.255, -0.04), Vector3(-sx * 0.016, -0.305, -0.07),
+			[-0.228 + WRIST_Y, 0.046, 0.066, 0.0], [-0.255 + WRIST_Y, 0.052, 0.09, -0.006], [-0.3 + WRIST_Y, 0.048, 0.094, -0.008],
+			[-0.335 + WRIST_Y, 0.042, 0.088, -0.006], [-0.36 + WRIST_Y, 0.034, 0.072, 0.004]], 0.32)
+		BodyMesh.loft_between(hand, Vector3(-sx * 0.008, -0.255 + WRIST_Y, -0.04), Vector3(-sx * 0.016, -0.305 + WRIST_Y, -0.07),
 			[[0.0, 0.032, 0.03], [1.0, 0.025, 0.024]], 0.3)
-		_grow(hand, hand_from, Vector3(0, -0.23, 0), HAND_SCALE)
+		_grow(hand, 0, Vector3(0, -0.23 + WRIST_Y, 0), HAND_SCALE)
 		# Punti d'aggancio degli oggetti in mano: Presa = mano principale (destra),
 		# PresaL = mano secondaria (sinistra). Vedi AgentState.SLOT_MAIN / SLOT_OFF.
-		_joint(elbow, model_root, "Presa" if side == "R" else "PresaL", Vector3(0, -0.3, -0.03))
+		_joint(wrist, model_root, "Presa" if side == "R" else "PresaL", BONE_HAND)
 
 		var leg := _joint(hips, model_root, "Leg" + side, Vector3(0.095 * sx, -0.04, 0))
 		BodyMesh.loft_y(_piece(leg, "Coscia" + side, "pants"), [
@@ -209,6 +212,8 @@ const J_SH_L := "Hips/Spine/ShoulderL"
 const J_EL_L := "Hips/Spine/ShoulderL/ElbowL"
 const J_SH_R := "Hips/Spine/ShoulderR"
 const J_EL_R := "Hips/Spine/ShoulderR/ElbowR"
+const J_WR_L := "Hips/Spine/ShoulderL/ElbowL/WristL"
+const J_WR_R := "Hips/Spine/ShoulderR/ElbowR/WristR"
 const J_LEG_L := "Hips/LegL"
 const J_KNEE_L := "Hips/LegL/KneeL"
 const J_ANK_L := "Hips/LegL/KneeL/AnkleL"
@@ -282,9 +287,7 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.5, CROUCH, {J_SPINE: Vector3(-42, 0, 0), J_SH_R: Vector3(80, 0, 6), J_EL_R: Vector3(10, 0, 0)}),
 		_pose(1.0, CROUCH, {J_SPINE: Vector3(-30, 0, 0), J_SH_R: Vector3(35, 0, 15), J_EL_R: Vector3(70, 0, 0)}),
 		_pose(1.6, CROUCH, {J_SPINE: Vector3(-40, 0, 0), J_SH_R: Vector3(75, 0, 6), J_EL_R: Vector3(5, 0, 0)})]},
-	&"intagliare": {"length": 1.0, "loop": true, "keys": [
-		_pose(0.0, CARVE), _pose(0.35, CARVE, {J_SH_R: Vector3(45, 0, -20), J_EL_R: Vector3(85, 0, 0)}),
-		_pose(0.6, CARVE), _pose(1.0, CARVE)]},
+	&"intagliare": {"length": CARVE_LENGTH, "loop": true, "keys": _carve_keys()},
 	&"mangiare": {"length": 2.4, "loop": true, "keys": [
 		_pose(0.0, EAT), _pose(0.8, EAT, {J_SH_R: Vector3(40, 0, -15), J_EL_R: Vector3(135, 0, 0), J_HEAD: Vector3(-5, 0, 0)}),
 		_pose(1.2, EAT, {J_SH_R: Vector3(40, 0, -15), J_EL_R: Vector3(135, 0, 0), J_HEAD: Vector3(5, 0, 0)}),
@@ -322,17 +325,8 @@ var ANIMATIONS: Dictionary = {
 		_pose(1.5, ARMS_REST, {J_HEAD: Vector3(-12, 0, 0), J_SH_L: Vector3(75, 0, -40), J_EL_L: Vector3(15, 0, 0), J_SH_R: Vector3(75, 0, 40), J_EL_R: Vector3(15, 0, 0)}),
 		_pose(3.0, PRAY), _pose(4.5, PRAY),
 		_pose(6.0, ARMS_REST, {J_HEAD: Vector3(-5, 0, 0), J_SH_L: Vector3(40, 0, -45), J_EL_L: Vector3(20, 0, 0), J_SH_R: Vector3(40, 0, 45), J_EL_R: Vector3(20, 0, 0)})]},
-	&"zappare": {"length": 1.2, "loop": true, "keys": [
-		_pose(0.0, HOE, {J_SPINE: Vector3(5, 0, 0), J_SH_L: Vector3(120, 0, 10), J_EL_L: Vector3(40, 0, 0), J_SH_R: Vector3(110, 0, -10), J_EL_R: Vector3(50, 0, 0)}),
-		_pose(0.35, HOE, {J_SPINE: Vector3(-30, 0, 0), J_SH_L: Vector3(55, 0, 10), J_EL_L: Vector3(10, 0, 0), J_SH_R: Vector3(50, 0, -10), J_EL_R: Vector3(15, 0, 0)}),
-		_pose(0.7, HOE, {J_SPINE: Vector3(-24, 0, 0), J_SH_L: Vector3(45, 0, 10), J_EL_L: Vector3(30, 0, 0), J_SH_R: Vector3(40, 0, -10), J_EL_R: Vector3(35, 0, 0)}),
-		_pose(1.2, HOE, {J_SPINE: Vector3(5, 0, 0), J_SH_L: Vector3(120, 0, 10), J_EL_L: Vector3(40, 0, 0), J_SH_R: Vector3(110, 0, -10), J_EL_R: Vector3(50, 0, 0)})]},
-	&"spaccare_legna": {"length": 1.8, "loop": true, "keys": [
-		_pose(0.0, HOE, {J_SH_L: Vector3(40, 0, 10), J_EL_L: Vector3(30, 0, 0), J_SH_R: Vector3(40, 0, -10), J_EL_R: Vector3(30, 0, 0)}),
-		_pose(0.6, HOE, {J_SPINE: Vector3(8, 0, 0), J_HEAD: Vector3(-10, 0, 0), J_SH_L: Vector3(165, 0, 6), J_EL_L: Vector3(20, 0, 0), J_SH_R: Vector3(165, 0, -6), J_EL_R: Vector3(20, 0, 0)}),
-		_pose(0.8, HOE, {"y": HIPS_Y - 0.06, J_SPINE: Vector3(-35, 0, 0), J_LEG_L: Vector3(25, 0, 0), J_KNEE_L: Vector3(-35, 0, 0), J_SH_L: Vector3(50, 0, 8), J_EL_L: Vector3(0, 0, 0), J_SH_R: Vector3(50, 0, -8), J_EL_R: Vector3(0, 0, 0)}),
-		_pose(1.2, HOE, {"y": HIPS_Y - 0.06, J_SPINE: Vector3(-35, 0, 0), J_LEG_L: Vector3(25, 0, 0), J_KNEE_L: Vector3(-35, 0, 0), J_SH_L: Vector3(50, 0, 8), J_EL_L: Vector3(0, 0, 0), J_SH_R: Vector3(50, 0, -8), J_EL_R: Vector3(0, 0, 0)}),
-		_pose(1.8, HOE, {J_SH_L: Vector3(40, 0, 10), J_EL_L: Vector3(30, 0, 0), J_SH_R: Vector3(40, 0, -10), J_EL_R: Vector3(30, 0, 0)})]},
+	&"zappare": {"length": HOE_LENGTH, "loop": true, "keys": _hoe_keys()},
+	&"spaccare_legna": {"length": SPLIT_LENGTH, "loop": true, "keys": _split_keys()},
 	&"leggere": {"length": 5.0, "loop": true, "keys": [
 		_pose(0.0, READ), _pose(2.5, READ, {J_HEAD: Vector3(22, 4, 0)}), _pose(3.0, READ),
 		_pose(3.4, READ, {J_SH_R: Vector3(52, 0, -2), J_EL_R: Vector3(70, 0, 0)}), _pose(3.9, READ), _pose(5.0, READ)]},
@@ -459,11 +453,6 @@ const PRAY := {
 }
 
 ## Gambe divaricate per un attrezzo a due mani (zappa, accetta).
-const HOE := {
-	J_LEG_L: Vector3(15, 0, -4), J_KNEE_L: Vector3(-15, 0, 0),
-	J_LEG_R: Vector3(-10, 0, 4), J_KNEE_R: Vector3(-5, 0, 0),
-}
-
 ## Seduto col libro tenuto a due mani.
 const READ := {
 	"y": 0.55,
@@ -716,3 +705,341 @@ func _build_animation(def: Dictionary) -> Animation:
 			var deg: Vector3 = k.get(joint, Vector3.ZERO)
 			anim.track_insert_key(t, k["t"], Vector3(deg_to_rad(deg.x), deg_to_rad(deg.y), deg_to_rad(deg.z)))
 	return anim
+
+
+# --- Lavori con l'attrezzo in mano: cinematica inversa al momento di generare ----------
+# Per zappare, spaccare la legna e intagliare non si scrivono gli angoli delle braccia a
+# occhio: si dice dove deve stare la mano destra e dove punta il manico, e lo script trova
+# spalla e gomito che ci arrivano (il modello non ha polso). L'attrezzo sta nella mano
+# destra come dice PropModels; la mano sinistra va poi a stringere il manico nel punto
+# giusto. Le pose si campionano fitte (KEY_STEP), così tra una chiave e l'altra le mani
+# non si staccano dal manico.
+
+const KEY_STEP := 0.1
+const BONE_SPINE := Vector3(0, 0.07, 0)
+const BONE_UPPER := Vector3(0, -0.27, 0)
+## Dal polso alla presa (il palmo).
+const BONE_HAND := Vector3(0, -0.3 + WRIST_Y, -0.03)
+const BONE_WRIST := Vector3(0, -WRIST_Y, 0)
+
+
+static func _basis_deg(d: Vector3) -> Basis:
+	return Basis.from_euler(Vector3(deg_to_rad(d.x), deg_to_rad(d.y), deg_to_rad(d.z)))
+
+
+## Dove sta la spalla (lato "L" o "R") nello spazio del modello, con la posa del busto.
+static func _shoulder_xf(pose: Dictionary, side: String) -> Transform3D:
+	var sx := -1.0 if side == "L" else 1.0
+	var t := Transform3D(_basis_deg(pose.get("hips_rot", Vector3.ZERO)), Vector3(0, pose.get("y", HIPS_Y), 0))
+	t = t * Transform3D(_basis_deg(pose.get(J_SPINE, Vector3.ZERO)), BONE_SPINE)
+	return t * Transform3D(Basis.IDENTITY, Vector3(0.245 * sx, 0.46, 0))
+
+
+## La presa della mano (Presa / PresaL) con spalla, gomito e polso dati.
+static func _hand_xf(shoulder: Transform3D, sh: Vector3, el: float, wr: Vector3 = Vector3.ZERO) -> Transform3D:
+	var t := shoulder * Transform3D(_basis_deg(sh), Vector3.ZERO)
+	t = t * Transform3D(_basis_deg(Vector3(el, 0, 0)), BONE_UPPER)
+	t = t * Transform3D(_basis_deg(wr), BONE_WRIST)
+	return t * Transform3D(Basis.IDENTITY, BONE_HAND)
+
+
+## Le sette rotazioni di un braccio (spalla xyz, gomito, polso xyz) come Array di float.
+static func _arm_q(pose: Dictionary, side: String) -> Array:
+	var sh: Vector3 = pose.get(J_SH_L if side == "L" else J_SH_R, Vector3(40, 0, 0))
+	var el: Vector3 = pose.get(J_EL_L if side == "L" else J_EL_R, Vector3(40, 0, 0))
+	var wr: Vector3 = pose.get(J_WR_L if side == "L" else J_WR_R, Vector3.ZERO)
+	return [sh.x, sh.y, sh.z, el.x, wr.x, wr.y, wr.z]
+
+
+static func _set_arm(pose: Dictionary, side: String, q: Array) -> void:
+	pose[J_SH_L if side == "L" else J_SH_R] = Vector3(q[0], q[1], q[2])
+	pose[J_EL_L if side == "L" else J_EL_R] = Vector3(q[3], 0, 0)
+	pose[J_WR_L if side == "L" else J_WR_R] = Vector3(q[4], q[5], q[6])
+
+
+static func _arm_hand(pose: Dictionary, side: String) -> Transform3D:
+	var q := _arm_q(pose, side)
+	return _hand_xf(_shoulder_xf(pose, side), Vector3(q[0], q[1], q[2]), q[3], Vector3(q[4], q[5], q[6]))
+
+
+## Quanto è lontana dalla meta una posa del braccio: posizione della mano, verso del manico
+## (−Z della presa, dove punta il pollice), gomito nei limiti e lontano dal busto.
+static func _arm_cost(shoulder: Transform3D, sx: float, q: Array, goal: Dictionary) -> float:
+	var sh := Vector3(q[0], q[1], q[2])
+	var el: float = q[3]
+	var hand := _hand_xf(shoulder, sh, el, Vector3(q[4], q[5], q[6]))
+	var c := (hand.origin - (goal["pos"] as Vector3)).length_squared() * 4000.0
+	var dir: Vector3 = goal.get("dir", Vector3.ZERO)
+	if dir != Vector3.ZERO:
+		c += float(goal.get("w", 1.0)) * (1.0 - (-hand.basis.z).normalized().dot(dir.normalized()))
+	# la lama dell'attrezzo (+X della presa) verso dove cala il colpo
+	var blade: Vector3 = goal.get("blade", Vector3.ZERO)
+	if blade != Vector3.ZERO:
+		c += 1.5 * (1.0 - hand.basis.x.normalized().dot(blade.normalized()))
+	var fingers: Vector3 = goal.get("fingers", Vector3.ZERO)
+	if fingers != Vector3.ZERO:
+		c += 0.5 * (1.0 - (-hand.basis.y).normalized().dot(fingers.normalized()))
+	c += _over(el, 0.0, 145.0) * 0.01
+	# polso: piega avanti e indietro, di lato poco, e l'avambraccio che ruota
+	c += _over(float(q[4]), -70.0, 70.0) * 0.01 + _over(float(q[5]), -80.0, 80.0) * 0.01 + _over(float(q[6]), -35.0, 35.0) * 0.01
+	c += (pow(float(q[4]), 2) + pow(float(q[5]), 2) * 0.5 + pow(float(q[6]), 2)) * 0.000004
+	# il gomito resta fuori dal busto
+	var elbow := shoulder * Transform3D(_basis_deg(sh), Vector3.ZERO) * BONE_UPPER
+	var inward := 0.1 - elbow.x * sx
+	if inward > 0.0:
+		c += inward * inward * 300.0
+	# e non va dietro la schiena (nel verso del busto)
+	var back := (shoulder.affine_inverse() * elbow).z - 0.02
+	if back > 0.0:
+		c += back * back * 400.0
+	# e sta in basso: un gomito alzato sopra la linea spalla-mano sembra un'ala
+	var lift := elbow.y - (shoulder.origin.y + hand.origin.y) * 0.5 + 0.02
+	if lift > 0.0:
+		c += lift * lift * 60.0
+	var start: Array = goal["seed"]
+	for i in 4:
+		c += pow(float(q[i]) - float(start[i]), 2) * 0.000004
+	return c
+
+
+## Quanto un valore esce dai limiti, al quadrato.
+static func _over(v: float, lo: float, hi: float) -> float:
+	if v < lo:
+		return (lo - v) * (lo - v)
+	if v > hi:
+		return (v - hi) * (v - hi)
+	return 0.0
+
+
+## Spalla e gomito che portano la mano alla meta: ricerca a passi che si dimezzano,
+## partendo dalla soluzione precedente (così il movimento è continuo).
+static func _solve_arm(pose: Dictionary, side: String, goal: Dictionary) -> Array:
+	var shoulder := _shoulder_xf(pose, side)
+	var sx := -1.0 if side == "L" else 1.0
+	var result: Array = []
+	var result_c := INF
+	# due partenze: la soluzione di prima (movimento continuo) e la posa scritta a mano
+	for start: Array in [goal["seed"], _arm_q(pose, side)]:
+		var best: Array = start.duplicate()
+		var best_c := _arm_cost(shoulder, sx, best, goal)
+		var step := 24.0
+		while step > 0.05:
+			var improved := false
+			for i in best.size():
+				for s: float in [-1.0, 1.0]:
+					var q := best.duplicate()
+					q[i] = float(q[i]) + s * step
+					var c := _arm_cost(shoulder, sx, q, goal)
+					if c < best_c:
+						best_c = c
+						best = q
+						improved = true
+			if not improved:
+				step *= 0.5
+		if best_c < result_c:
+			result_c = best_c
+			result = best
+	return result
+
+
+## La meta della mano destra di una chiave, nello spazio del modello (vuota se non c'è).
+static func _right_goal(key: Dictionary, pose: Dictionary) -> Dictionary:
+	if key.has("right"):
+		var r: Dictionary = key["right"]
+		return {"pos": r["pos"], "dir": r["dir"], "w": r.get("w", 1.0)}
+	if key.has("right_on_left"):
+		var la := _arm_hand(pose, "L")
+		var o: Dictionary = key["right_on_left"]
+		# la posizione segue la mano sinistra, il verso della lama è nello spazio del modello
+		return {"pos": la * (o["pos"] as Vector3), "dir": o["dir"], "w": o.get("w", 1.0)}
+	return {}
+
+
+static func _lerp_pose(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	var out := {}
+	for key: Variant in a:
+		if key == "t" or not b.has(key):
+			continue
+		var va: Variant = a[key]
+		var vb: Variant = b[key]
+		if va is Vector3 or va is float:
+			out[key] = lerp(va, vb, k)
+	return out
+
+
+## Le chiavi fitte di un lavoro: `keys` sono pose a mano con "t", il busto e le gambe in
+## "pose", la meta della mano destra in "right" ({"pos", "dir", "w"} nello spazio del
+## modello) o in "right_on_left" (nello spazio della presa sinistra: lavorare su quello
+## che tiene la sinistra), e "left_grip": il punto del manico (in metri lungo l'attrezzo,
+## dalla sua origine) dove stringe la mano sinistra. `prop` è l'oggetto in mano destra.
+static func _tool_keys(length: float, keys: Array, prop: StringName) -> Array:
+	var tool_xf := Transform3D.IDENTITY
+	var pieces := PropModels.pieces(prop)
+	if not pieces.is_empty():
+		tool_xf = PropModels.transform_of(pieces[0])
+	var out: Array = []
+	var seed_r: Array = []
+	var seed_l: Array = []
+	var n := int(round(length / KEY_STEP))
+	# due giri: il secondo parte da dove è finito il primo, così il ciclo si chiude liscio
+	for round_i in 2:
+		out.clear()
+		for i in n + 1:
+			var t := length * i / n
+			var a: Dictionary = keys[0]
+			var b: Dictionary = keys[keys.size() - 1]
+			for j in keys.size() - 1:
+				if t >= float(keys[j]["t"]) - 0.0001 and t <= float(keys[j + 1]["t"]) + 0.0001:
+					a = keys[j]
+					b = keys[j + 1]
+					break
+			var span: float = maxf(float(b["t"]) - float(a["t"]), 0.0001)
+			var k := smoothstep(0.0, 1.0, clampf((t - float(a["t"])) / span, 0.0, 1.0))
+			var pose := _lerp_pose(a["pose"], b["pose"], k)
+			pose["t"] = t
+			if seed_r.is_empty():
+				seed_r = _arm_q(pose, "R")
+				seed_l = _arm_q(pose, "L")
+			# mano destra: la meta di ognuna delle due chiavi, poi a metà strada
+			var goal := {}
+			var ga := _right_goal(a, pose)
+			var gb := _right_goal(b, pose)
+			if not ga.is_empty() and not gb.is_empty():
+				goal = {"pos": (ga["pos"] as Vector3).lerp(gb["pos"], k),
+					"dir": (ga["dir"] as Vector3).normalized().slerp((gb["dir"] as Vector3).normalized(), k),
+					"w": lerpf(ga["w"], gb["w"], k)}
+			if a.has("left_grip"):
+				# attrezzo a due mani: la lama nel piano del colpo, dalla parte in cui cala
+				goal["blade"] = (goal["dir"] as Vector3).cross(Vector3.RIGHT)
+			if not goal.is_empty():
+				goal["seed"] = seed_r
+				seed_r = _solve_arm(pose, "R", goal)
+				_set_arm(pose, "R", seed_r)
+				if round_i == 1 and OS.has_environment("DEBUG_IK"):
+					var hx := _arm_hand(pose, "R")
+					print("%s t=%.2f R err=%.3f dir=%.2f" % [prop, t, hx.origin.distance_to(goal["pos"]), (-hx.basis.z).normalized().dot((goal["dir"] as Vector3).normalized())])
+			# mano sinistra sul manico
+			if a.has("left_grip"):
+				var grip := lerpf(a["left_grip"], b["left_grip"], k)
+				var held := _arm_hand(pose, "R") * tool_xf
+				var head := held.basis.y.normalized()
+				if round_i == 1 and OS.has_environment("DEBUG_IK"):
+					print("   tool x=%s -z=%s" % [str(held.basis.x.normalized()), str(-held.basis.z.normalized())])
+				var goal_l := {"pos": held * Vector3(0, grip, 0), "dir": head, "w": 1.0, "seed": seed_l}
+				seed_l = _solve_arm(pose, "L", goal_l)
+				_set_arm(pose, "L", seed_l)
+				if round_i == 1 and OS.has_environment("DEBUG_IK"):
+					var lx := _arm_hand(pose, "L")
+					print("   L err=%.3f dir=%.2f" % [lx.origin.distance_to(goal_l["pos"]), (-lx.basis.z).normalized().dot(head)])
+			out.append(pose)
+	# il giro si chiude: l'ultima chiave uguale alla prima
+	var last: Dictionary = out[0].duplicate()
+	last["t"] = length
+	out[out.size() - 1] = last
+	return out
+
+
+static func _body(base: Dictionary, extra: Dictionary = {}) -> Dictionary:
+	var p := {"y": HIPS_Y, J_SPINE: Vector3.ZERO, J_HEAD: Vector3.ZERO,
+		J_LEG_L: Vector3.ZERO, J_KNEE_L: Vector3.ZERO, J_ANK_L: Vector3.ZERO,
+		J_LEG_R: Vector3.ZERO, J_KNEE_R: Vector3.ZERO, J_ANK_R: Vector3.ZERO,
+		J_SH_L: Vector3(40, 0, 0), J_EL_L: Vector3(40, 0, 0), J_SH_R: Vector3(40, 0, 0), J_EL_R: Vector3(40, 0, 0)}
+	p.merge(base, true)
+	p.merge(extra, true)
+	return p
+
+
+# Zappare: piedi sfalsati (il sinistro avanti), tutte e due le mani davanti al corpo: la
+# sinistra verso il fondo del manico, la destra a metà. Alza la zappa all'altezza del petto, la cala con il
+# busto che si china e la lama entra nella terra un metro avanti, poi tira indietro la
+# zolla e si raddrizza un poco.
+const HOE_LENGTH := 1.7
+const HOE_STANCE := {
+	J_LEG_L: Vector3(16, 0, -4), J_KNEE_L: Vector3(-14, 0, 0), J_ANK_L: Vector3(-2, 0, 0),
+	J_LEG_R: Vector3(-12, 0, 5), J_KNEE_R: Vector3(-10, 0, 0), J_ANK_R: Vector3(12, 0, 0),
+}
+
+
+static func _hoe_keys() -> Array:
+	var up := _body(HOE_STANCE, {"y": HIPS_Y - 0.02, J_SPINE: Vector3(-6, -8, 0), J_HEAD: Vector3(14, 6, 0)})
+	var down := _body(HOE_STANCE, {"y": HIPS_Y - 0.06, J_SPINE: Vector3(-34, -10, 0), J_HEAD: Vector3(18, 6, 0),
+		J_KNEE_L: Vector3(-22, 0, 0), J_KNEE_R: Vector3(-16, 0, 0)})
+	var pull := _body(HOE_STANCE, {"y": HIPS_Y - 0.05, J_SPINE: Vector3(-28, -8, 0), J_HEAD: Vector3(16, 6, 0),
+		J_KNEE_L: Vector3(-18, 0, 0), J_KNEE_R: Vector3(-14, 0, 0)})
+	var r_up := {"pos": Vector3(0.1, 1.3, -0.46), "dir": Vector3(0, 0.5, -0.87), "w": 3.0}
+	var r_hit := {"pos": Vector3(0.06, 0.74, -0.48), "dir": Vector3(0, -0.75, -0.66), "w": 3.0}
+	var r_pull := {"pos": Vector3(0.06, 0.86, -0.36), "dir": Vector3(0, -0.85, -0.53), "w": 3.0}
+	return _tool_keys(HOE_LENGTH, [
+		{"t": 0.0, "pose": up, "right": r_up, "left_grip": -0.08},
+		{"t": 0.55, "pose": down, "right": r_hit, "left_grip": -0.08},
+		{"t": 0.7, "pose": down, "right": r_hit, "left_grip": -0.08},
+		{"t": 1.15, "pose": pull, "right": r_pull, "left_grip": -0.08},
+		{"t": HOE_LENGTH, "pose": up, "right": r_up, "left_grip": -0.08},
+	], &"zappa")
+
+
+# Spaccare la legna con la scure lunga: gambe larghe davanti al ceppo, le mani vicine in
+# fondo al manico. Pronto con la lama appoggiata sul ciocco, la scure sale sopra la spalla
+# destra con il busto che si gira (le mani all'altezza della spalla, la lama alta dietro:
+# il viso resta libero), cala con le ginocchia che si piegano, resta un attimo piantata e
+# la tira su.
+const SPLIT_LENGTH := 2.2
+const SPLIT_STANCE := {
+	J_LEG_L: Vector3(6, 0, -9), J_KNEE_L: Vector3(-8, 0, 0), J_ANK_L: Vector3(2, 0, 0),
+	J_LEG_R: Vector3(-4, 0, 9), J_KNEE_R: Vector3(-6, 0, 0), J_ANK_R: Vector3(6, 0, 0),
+}
+
+
+static func _split_keys() -> Array:
+	var ready := _body(SPLIT_STANCE, {"y": HIPS_Y - 0.02, J_SPINE: Vector3(-14, 0, 0), J_HEAD: Vector3(16, 0, 0)})
+	var rise := _body(SPLIT_STANCE, {"y": HIPS_Y, J_SPINE: Vector3(-4, -8, 0), J_HEAD: Vector3(8, 6, 0)})
+	var top := _body(SPLIT_STANCE, {"y": HIPS_Y + 0.01, J_SPINE: Vector3(4, -16, 0), J_HEAD: Vector3(4, 14, 0)})
+	var hit := _body(SPLIT_STANCE, {"y": HIPS_Y - 0.1, J_SPINE: Vector3(-30, 0, 0), J_HEAD: Vector3(22, 0, 0),
+		J_LEG_L: Vector3(22, 0, -9), J_KNEE_L: Vector3(-34, 0, 0), J_ANK_L: Vector3(12, 0, 0),
+		J_LEG_R: Vector3(14, 0, 9), J_KNEE_R: Vector3(-28, 0, 0), J_ANK_R: Vector3(14, 0, 0)})
+	var r_ready := {"pos": Vector3(0.04, 0.98, -0.34), "dir": Vector3(0, -0.45, -0.89), "w": 3.0}
+	var r_side := {"pos": Vector3(0.3, 1.15, -0.25), "dir": Vector3(0.85, 0.35, -0.4), "w": 2.0}
+	var r_top := {"pos": Vector3(0.27, 1.55, 0.04), "dir": Vector3(0.12, 0.85, 0.5), "w": 2.0}
+	var r_hit := {"pos": Vector3(0.03, 0.9, -0.5), "dir": Vector3(0, -0.5, -0.87), "w": 3.0}
+	return _tool_keys(SPLIT_LENGTH, [
+		{"t": 0.0, "pose": ready, "right": r_ready, "left_grip": -0.12},
+		{"t": 0.5, "pose": rise, "right": r_side, "left_grip": -0.12},
+		{"t": 0.9, "pose": top, "right": r_top, "left_grip": -0.12},
+		{"t": 1.05, "pose": top, "right": r_top, "left_grip": -0.12},
+		{"t": 1.3, "pose": hit, "right": r_hit, "left_grip": -0.12},
+		{"t": 1.65, "pose": hit, "right": r_hit, "left_grip": -0.12},
+		{"t": SPLIT_LENGTH, "pose": ready, "right": r_ready, "left_grip": -0.12},
+	], &"accetta")
+
+
+# Intagliare, seduto: la sinistra tiene il ciocco davanti alla pancia, la destra fa tre
+# passate col coltello lungo il legno (via dal corpo, poi torna), la sinistra gira un
+# poco il pezzo a ogni passata; poi alza il ciocco a guardarlo, ci soffia sopra i
+# trucioli e riprende.
+const CARVE_LENGTH := 4.2
+
+
+static func _carve_keys() -> Array:
+	var hold := _body(CARVE, {J_SPINE: Vector3(-22, 0, 0), J_HEAD: Vector3(28, 4, 0), J_SH_L: Vector3(34, -6, 16), J_EL_L: Vector3(72, 0, 0), J_WR_L: Vector3(-25, 0, 0)})
+	var hold_turn := _body(CARVE, {J_SPINE: Vector3(-22, 0, 0), J_HEAD: Vector3(28, -2, 0), J_SH_L: Vector3(34, 10, 14), J_EL_L: Vector3(74, 0, 0), J_WR_L: Vector3(-25, 20, 0)})
+	var look := _body(CARVE, {J_SPINE: Vector3(-10, 0, 0), J_HEAD: Vector3(22, 6, 0), J_SH_L: Vector3(40, -10, 14), J_EL_L: Vector3(95, 0, 0), J_WR_L: Vector3(-20, 0, 0)})
+	var look_turn := _body(CARVE, {J_SPINE: Vector3(-10, 0, 0), J_HEAD: Vector3(20, -4, 0), J_SH_L: Vector3(42, 14, 12), J_EL_L: Vector3(98, 0, 0), J_WR_L: Vector3(-20, 60, 0)})
+	# la mano destra rispetto alla presa sinistra (dove tiene il ciocco); la lama punta
+	# avanti e in giù, via dal corpo
+	var near := {"pos": Vector3(0.06, 0.06, 0.08), "dir": Vector3(0, -0.45, -0.9), "w": 1.5}
+	var far := {"pos": Vector3(0.05, -0.02, -0.07), "dir": Vector3(0, -0.6, -0.8), "w": 1.5}
+	# a riposo sulla coscia destra, la lama in avanti
+	var rest := {"pos": Vector3(0.17, 0.62, -0.32), "dir": Vector3(0, -0.2, -1.0), "w": 0.5}
+	var keys: Array = []
+	for i in 3:
+		var t0 := i * 0.9
+		var h := hold if i % 2 == 0 else hold_turn
+		keys.append({"t": t0, "pose": h, "right_on_left": near})
+		keys.append({"t": t0 + 0.35, "pose": h, "right_on_left": far})
+		keys.append({"t": t0 + 0.5, "pose": h, "right_on_left": far})
+	keys.append({"t": 2.75, "pose": hold, "right": rest})
+	keys.append({"t": 3.15, "pose": look, "right": rest})
+	keys.append({"t": 3.6, "pose": look_turn, "right": rest})
+	keys.append({"t": 3.85, "pose": hold, "right": rest})
+	keys.append({"t": CARVE_LENGTH, "pose": hold, "right_on_left": near})
+	return _tool_keys(CARVE_LENGTH, keys, &"coltello_e_ciocco")

@@ -16,10 +16,15 @@ const PIECES := {
 	&"portatile": [{"socket": &"grembo", "model": DIR + "portatile.glb", "pos": Vector3(0, 0.05, -0.31), "rot": Vector3(-4, 0, 0)}],
 	&"macchina_fotografica": [{"socket": &"mano_principale", "model": DIR + "macchina_fotografica.glb", "pos": Vector3(-0.18, 0.05, -0.02), "rot": Vector3(180, 0, 0)}],
 	&"breviario": [{"socket": &"mano_secondaria", "model": DIR + "breviario.glb", "pos": Vector3(0.13, 0.02, -0.04), "rot": Vector3(-90, 0, 0)}],
-	&"zappa": [{"socket": &"mano_principale", "model": DIR + "zappa.glb", "pos": Vector3(0, 0.12, 0), "rot": Vector3(180, 0, 0)}],
-	&"accetta": [{"socket": &"mano_principale", "model": OGGETTI + "accetta.glb", "pos": Vector3(0, 0.1, 0), "rot": Vector3(180, 0, 0)}],
+	# Attrezzi a due mani: il manico passa nel pugno e punta dove punta il pollice (−Z),
+	# la lama verso +X (il colpo cala da quella parte); la mano sinistra la mette sul manico l'animazione
+	# (tools/build_character_model.gd, _tool_keys). Se cambi questi numeri, rigenera le animazioni.
+	&"zappa": [{"socket": &"mano_principale", "model": DIR + "zappa.glb", "pos": Vector3(0, 0, 0.3), "rot": Vector3(-90, 0, 0)}],
+	# spaccare la legna: per il paese è l'accetta di Ernesto (ActivityProps), a vedersi è
+	# la scure da spacco a manico lungo, a due mani
+	&"accetta": [{"socket": &"mano_principale", "model": DIR + "scure.glb", "pos": Vector3(0, 0, 0), "rot": Vector3(-90, 0, 0)}],
 	&"coltello_e_ciocco": [
-		{"socket": &"mano_principale", "model": OGGETTI + "coltello.glb", "pos": Vector3(0, 0.03, 0), "rot": Vector3(180, 0, 0)},
+		{"socket": &"mano_principale", "model": OGGETTI + "coltello.glb", "pos": Vector3(0, 0, 0.02), "rot": Vector3(-90, 0, 0)},
 		{"socket": &"mano_secondaria", "model": DIR + "ciocco.glb", "pos": Vector3(0, 0, -0.02), "rot": Vector3(0, 0, 0)},
 	],
 	&"mestolo": [{"socket": &"mano_principale", "model": DIR + "mestolo.glb", "pos": Vector3(0, 0.02, 0), "rot": Vector3(90, 0, 0)}],
