@@ -104,7 +104,8 @@ func _ready() -> void:
 			visage.name = "Faccia"
 			head.add_child(visage)
 			visage.build(definition.hair_color, definition.beard)
-		CharacterOutfit.apply(model, definition)
+		if not CharacterOverride.apply(model, definition.id):
+			CharacterOutfit.apply(model, definition)
 		wardrobe = NpcLook.new(self)
 		_make_gaze_pivot()
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().

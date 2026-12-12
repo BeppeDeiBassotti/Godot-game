@@ -43,6 +43,8 @@ jobs:
         run: tools/ci/sparo_a_giulia.sh ./godot
       - name: Reattività (un rumore, una cosa che cade, uno a terra fanno voltare chi è lì)
         run: tools/ci/reattivita.sh ./godot
+      - name: Registro della partita (sparo e nota F8 finiscono nel file)
+        run: tools/ci/registro_partita.sh ./godot
       - name: Porte richiuse (chi entra in casa si chiude la porta alle spalle)
         run: tools/ci/porte_richiuse.sh ./godot
       - name: Soglia privata (fermato sulle scale di casa d'altri)

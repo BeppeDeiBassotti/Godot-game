@@ -47,6 +47,12 @@ var _choices_tween: Tween
 ## Il campo per scrivere la risposta, e come è stata capita l'ultima frase scritta.
 var _answer_edit: LineEdit
 var _understood := ""
+## La voce con Claude per gli abitanti che ce l'hanno (ui/voce_ai/, per ora Ernesto).
+var _ai: DialogueAiVoice
+## Si sta aspettando la risposta di Claude: niente scelte, niente tasti.
+var _waiting_ai := false
+const HINT_AI := "T: scrivi quello che vuoi dire (risponde Claude con la voce di %s)"
+const HINT_AI_KEY := "T: incolla qui la chiave API di Claude e premi Invio, per far parlare %s con Claude"
 ## Grandezza del testo delle risposte e quanto ci mettono a comparire.
 const CHOICE_FONT_SIZE := 14
 ## Cosa suggerisce il campo di scrittura, secondo la domanda che l'abitante ha fatto.
@@ -90,12 +96,14 @@ func _ready() -> void:
 	add_child(_babble_player)
 	_answer_edit = LineEdit.new()
 	_answer_edit.placeholder_text = HINT_CHALLENGE
-	_answer_edit.max_length = 120
+	_answer_edit.max_length = 240  # ci sta anche una chiave API incollata
 	_answer_edit.context_menu_enabled = false
 	_answer_edit.add_theme_font_size_override(&"font_size", CHOICE_FONT_SIZE)
 	_answer_edit.text_submitted.connect(_on_answer_written)
 	_answer_edit.visible = false
 	choices_box.add_sibling(_answer_edit)
+	_ai = DialogueAiVoice.new()
+	add_child(_ai)
 
 
 func is_open() -> bool:
@@ -161,6 +169,7 @@ func close() -> void:
 		scene_view = null
 		view.finish()
 	session = null
+	_waiting_ai = false
 	_answer_edit.release_focus()
 	_answer_edit.visible = false
 	root.visible = false
@@ -178,7 +187,7 @@ func choose(index: int) -> void:
 	if scene_view != null:
 		scene_view.choose(index)
 		return
-	if not is_open() or _typing or _more_pages():
+	if not is_open() or _typing or _more_pages() or _waiting_ai:
 		return
 	if session.over:
 		close()
@@ -202,7 +211,16 @@ func choose(index: int) -> void:
 ## Il giocatore ha scritto la risposta e ha premuto Invio.
 func _on_answer_written(text: String) -> void:
 	_answer_edit.release_focus()
-	if not is_open() or _typing or _more_pages() or not session.can_type():
+	if not is_open() or scene_view != null or _typing or _more_pages() or _waiting_ai:
+		return
+	var ai := _ai.speaks_for(session.mind)
+	if ai and DialogueAiVoice.looks_like_key(text):
+		_ai.set_key(text)
+		_answer_edit.clear()
+		_show_choices()
+		hint_label.text = "Chiave salvata sul tuo PC: adesso %s risponde con Claude." % session.mind.first_name()
+		return
+	if not session.can_type() and not (ai and _ai.has_key() and not session.over and not session.busy):
 		return
 	var asked_entry := session.entry_answer
 	if _garbled():
@@ -217,7 +235,36 @@ func _on_answer_written(text: String) -> void:
 	if claim != null:
 		_understood = "Ha capito: %s" % claim.summary(session.names) if not claim.is_empty() else "Non ha capito la frase"
 	_report_facts()
+	if ai and _ai.has_key():
+		await _voice_with_ai(text)
+		return
 	_show_line()
+
+
+## La simulazione ha già deciso la risposta (session.npc_line): Claude la ridice con la
+## voce del personaggio. Se non arriva, resta la battuta scritta.
+func _voice_with_ai(text: String) -> void:
+	var s := session
+	var scripted := s.npc_line
+	_waiting_ai = true
+	_answer_edit.visible = false
+	_set_choices_shown(false)
+	line_label.text = "«…»"
+	line_label.visible_characters = -1
+	hint_label.text = "%s ci pensa…" % s.mind.first_name()
+	var said := await _ai.reply(s, WorldState.make_context(), text, scripted)
+	_waiting_ai = false
+	if session != s:
+		return  # il dialogo si è chiuso nel frattempo
+	if said != "":
+		_pages = PackedStringArray([said])
+	else:
+		_pages = DialogueSession.beat_pages(s.npc_beats, s.npc_line)
+		if _ai.last_error != "":
+			_understood = "Claude: %s, risponde il gioco" % _ai.last_error
+	_page = 0
+	_show_choices()
+	_type_page()
 
 
 func _process(delta: float) -> void:
@@ -257,6 +304,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		close()
 		return
+	if _waiting_ai:
+		return  # aspetta la risposta di Claude: Esc chiude, il resto no
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and scene_view == null \
 			and (_typing or _more_pages()):
@@ -348,7 +397,7 @@ func _set_choices_shown(shown: bool) -> void:
 		_choices_tween = null
 	for c: Control in choices_box.get_children():
 		c.mouse_filter = Control.MOUSE_FILTER_STOP if shown else Control.MOUSE_FILTER_IGNORE
-	_answer_edit.visible = shown and session != null and session.can_type()
+	_answer_edit.visible = shown and session != null and _can_write()
 	if shown:
 		_choices_tween = create_tween()
 		_choices_tween.tween_property(choices_box, "modulate:a", 1.0, CHOICES_FADE_SECONDS)
@@ -391,8 +440,8 @@ func _show_choices() -> void:
 		choices_box.add_child(b)
 	if not _typing:
 		choices_box.modulate.a = 1.0
-		_answer_edit.visible = session.can_type()
-		_answer_edit.placeholder_text = HINT_YES_NO if session.awaits_yes_or_no() else (HINT_DEAL if session.deal != null and session.challenge.is_empty() else HINT_CHALLENGE)
+		_answer_edit.visible = _can_write()
+		_answer_edit.placeholder_text = _field_hint()
 		_update_hint()
 
 
@@ -415,6 +464,25 @@ func _add_chance(b: Button, o: DialogueOption) -> void:
 	b.mouse_exited.connect(func() -> void:
 		if is_open():
 			_update_hint())
+
+
+## Il campo per scrivere c'è quando l'abitante fa una domanda precisa, e sempre con chi
+## parla con Claude (o per incollare la chiave, la prima volta).
+func _can_write() -> bool:
+	if session == null:
+		return false
+	if session.can_type():
+		return true
+	return _ai.speaks_for(session.mind) and not session.over and not session.busy
+
+
+func _field_hint() -> String:
+	if _ai.speaks_for(session.mind):
+		var who := session.mind.first_name()
+		return HINT_AI % who if _ai.has_key() else HINT_AI_KEY % who
+	if session.awaits_yes_or_no():
+		return HINT_YES_NO
+	return HINT_DEAL if session.deal != null and session.challenge.is_empty() else HINT_CHALLENGE
 
 
 func _update_hint() -> void:
