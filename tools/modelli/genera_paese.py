@@ -741,8 +741,7 @@ def main() -> None:
 		put("fioriera", f"Fioriera{k + 1}", x, z)
 	# fioriere di vari tipi sparse per la piazza e l'abitato (stile arredo piazza)
 	for k, (kind, r, deg, th) in enumerate([
-		("fioriera_cassetta", 7.4, 5, 0.0), ("fioriera_tinozza", 7.2, 75, 0.0), ("fioriera_aiuola", 8.2, 185, 0.0),
-		("fioriera_alta", 7.4, 255, 0.0), ("fioriera_tinozza", 8.8, 330, 0.0), ("fioriera_cassetta", 8.6, 105, 1.57),
+		("fioriera_cassetta", 7.4, 5, 0.0), ("fioriera_tinozza", 7.2, 75, 0.0), ("fioriera_alta", 7.4, 255, 0.0), ("fioriera_tinozza", 8.8, 330, 0.0), ("fioriera_cassetta", 8.6, 105, 1.57),
 	]):
 		x, z = polar(r, deg)
 		put(kind, f"FiorieraSparsa{k + 1}", x, z, th)

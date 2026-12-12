@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
 from terreno import PATHS, build_river, build_terrain  # noqa: E402
 from valle import RECINTO  # noqa: E402
-from arredo_piazza import bacheca, botte, carretto, cartello, fioriera, fioriera_aiuola, fioriera_alta, fioriera_cassetta, fioriera_tinozza, lampione, panchina  # noqa: E402
+from arredo_piazza import bacheca, botte, carretto, cartello, fioriera, fioriera_alta, fioriera_cassetta, fioriera_tinozza, lampione, panchina  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
 PALETTE_URI = "../palette.png"
@@ -669,7 +669,7 @@ def main() -> None:
 	save_glb(OUT / "montagne.glb", [("Montagne", mesh, True)], PALETTE_URI)
 	print(f"montagne.glb: {mesh.triangle_count()} triangoli")
 	arredo = {
-		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "fioriera_cassetta": fioriera_cassetta, "fioriera_tinozza": fioriera_tinozza, "fioriera_aiuola": fioriera_aiuola, "fioriera_alta": fioriera_alta, "tiglio": tiglio,
+		"panchina": panchina, "lampione": lampione, "fioriera": fioriera, "fioriera_cassetta": fioriera_cassetta, "fioriera_tinozza": fioriera_tinozza, "fioriera_alta": fioriera_alta, "tiglio": tiglio,
 		"bacheca": bacheca, "carretto": carretto, "botte": botte, "cartello": cartello,
 		"miniera": miniera, "fermata": fermata, "riparo": riparo, "cascina": cascina, "mucca": mucca, "capra": capra,
 		"recinto_pascolo": lambda: recinto_pascolo(26.0, 20.0, center=RECINTO),
