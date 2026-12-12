@@ -11,6 +11,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### IA NPC
 - **Ernesto parla con Claude** (PR #281): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
 
+### Audio
+- **Niente più suono del mare** (PR #277): tolti il vento di fondo, un fruscio continuo che sembrava la risacca del mare, e lo scroscio della fontana in piazza. Restano uccelli di giorno e grilli di notte.
+
 ### Modelli e asset
 - **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
 
