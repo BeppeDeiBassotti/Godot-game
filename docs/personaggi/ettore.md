@@ -16,8 +16,7 @@ Vuole **essere chiamato "professore"** (scopo di vita, nel gioco). Gli serve **s
 - 💡 **1970** nasce a Vigevano, figlio di un farmacista. Il padre voleva un figlio medico; il cugino **Ettore Benvenuti** (stesso nome, stesso anno, 💡 nato tre mesi dopo) lo diventa davvero.
 - 💡 **1996** gli manca l'ultimo esame, anatomia patologica. Lo rimanda, poi non torna più. Al padre dice che è laureato. Il padre muore felice.
 - 💡 **1999** si prende il diploma del cugino da una cornice, a una festa di famiglia. Lo appende al muro di un ambulatorio di valle, dove nessuno controlla.
-- 💡 **1999–2005** nell'ambulatorio di valle **beve**. Prima la sera, poi la mattina per non tremare. Nel 2005 visita ubriaco un bambino con la febbre alta e sbaglia: il bambino si salva per un pelo all'ospedale. Nessuno fa denuncia, ma il direttore della ASL comincia a chiedere i documenti.
-- 💡 **2006** smette di bere da un giorno all'altro e scappa più in alto che può: arriva a Pianvecchio, "dove un medico serve più che altrove". È bravo con le cose semplici: i funghi, le febbri, le storte. Con le cose gravi manda all'ospedale, "per prudenza".
+- 💡 **2006** arriva a Pianvecchio, "dove un medico serve più che altrove". È bravo con le cose semplici: i funghi, le febbri, le storte. Con le cose gravi manda all'ospedale, "per prudenza".
 - **Da sempre** ipocondriaco: si misura la febbre due volte al giorno.
 - 💡 **2021** compra la bara alle pompe funebri di Domodossola (Et2), dopo un dolore al petto che era un'indigestione.
 - **Il giovedì** vince a carte perché bara: il mazzo è segnato (Et3). I pagherò di Gigi sono nel suo cassetto (G2).
@@ -32,7 +31,7 @@ Vuole **essere chiamato "professore"** (scopo di vita, nel gioco). Gli serve **s
 ## Gusti
 
 - **Mangia**: in bianco ("per lo stomaco"), riso in brodo, mele cotte; la cioccolata di nascosto, 💡 e la conta come "medicina".
-- **Beve**: camomilla, acqua tiepida. 💡 **Mai alcol**, da vent'anni: "per il fegato", dice. Al giovedì delle carte gira il bicchiere al contrario.
+- **Beve**: camomilla, acqua tiepida, un dito di vino "che fa bene al cuore" (sempre un dito, misurato).
 - **Non sopporta**: il bosco (nel gioco: zecche, vipere, funghi velenosi), la miniera (nel gioco: polvere), le bocce (nel gioco), le correnti d'aria, chi tossisce vicino, il sangue (💡 sì, il medico: è la sua cosa più comica e più triste).
 - **Posti**: l'ambulatorio, il tavolo delle carte, la panchina al sole vicino alla chiesa, la sua poltrona con il termometro.
 - **Argomenti preferiti** (nel gioco): dama, funghi. Detesta: bocce.
@@ -54,7 +53,7 @@ Vuole **essere chiamato "professore"** (scopo di vita, nel gioco). Gli serve **s
 ## Paure
 
 - **Concrete**: il sangue (gli gira la testa: soccorre lo stesso, pallido, ed è il suo momento eroico), le malattie degli altri, i morti, le zecche, le armi, l'appuntato con i documenti in mano.
-- **Profonde**: morire; essere scoperto; che un paziente muoia per colpa dell'esame che non ha dato (💡 è già successo quasi, nel 2005, e lui era ubriaco); 💡 **ricominciare a bere**.
+- **Profonde**: morire; essere scoperto; che un paziente muoia per colpa dell'esame che non ha dato (💡 è già successo una volta? da decidere: lasciato aperto).
 
 ## Emozioni
 
@@ -63,23 +62,6 @@ Vuole **essere chiamato "professore"** (scopo di vita, nel gioco). Gli serve **s
 - **Triste**: si misura la febbre tre volte di seguito.
 - **Terrorizzato** (💡 stile: **va nel panico, poi soccorre**): prima scappa e si chiude in ambulatorio, poi, se c'è un ferito, torna fuori tremando con la borsa (lo fa già `Mortality`, che lo manda per primo). Al volo: "Oddio oddio, la pressione…" · "Nessuno si muova! Cioè, sì, tutti via!" · "C'è sangue? Ditemi che non c'è sangue."
 - **Di fretta**: "Ho una visita urgente!" (spesso è la sua) · "Vedremo, vedremo. Dopo."
-
-## 💡 Il vizio di prima (deciso il 12/12/2026: Ettore e Gigi tutti e due)
-
-L'utente vuole due abitanti **ex alcolizzati**, puliti da anni, che il giocatore può **far ricadere** fino a rovinargli la vita: Ettore e Gigi. Ettore scivola nei **farmaci** (morfina e calmanti), Gigi nel vino e nella cocaina (vedi [gigi.md](gigi.md)). I dettagli qui sotto restano proposte.
-
-- **Pulito da vent'anni.** Lo sanno solo Don Livio (confessione) e, 💡 per sentito dire, Rosa: ha visto il bicchiere girato al contrario.
-- **La tentazione** viene dall'umore: quando è triste, scosso o terrorizzato (un morto, il sangue), quando gli parlano del diploma o quando Chiara lo respinge, la resistenza cala. Le sere all'osteria pesano più del resto.
-- **Offrirgli da bere** è una riga di "Offri…" con la percentuale a destra, come ingannare e convincere. Il primo sì è il più difficile. Ogni rifiuto lo lascia più debole per qualche giorno.
-- **La ricaduta** va in fretta, perché il corpo si ricorda. Bastano pochi bicchieri e torna dipendente in giorni, non settimane.
-- **La discesa**, a gradini:
-  1. *Di nascosto*: beve in ambulatorio, mangia mentine e salta la camomilla.
-  2. *Si vede*: trema la mattina, salta gli orari dell'ambulatorio e sbaglia le cure (il lettino cura meno o fa male). Il paese mormora.
-  3. *Da solo*: compra la grappa da Ernesto e apre l'armadio dei farmaci (morfina, calmanti).
-  4. *Pesante*: se il giocatore gli offre droga, o se va a cercarla da Bill o da "quello della corriera". Sotto l'effetto si lascia scappare il diploma (Et1).
-  5. *Il fondo*: l'ambulatorio resta chiuso, Chiara gli gira alla larga, Cuccurullo comincia a fare domande e può arrivare l'overdose (con `Mortality`). Il paese resta senza medico.
-- **Si può tirare fuori**: Don Livio, o il giocatore, con favori e pazienza. Ogni ricaduta però è più facile della precedente, e se lo spingi tu chi lo sa ti giudica (fatto con un grado in `Offense`, "l'ha fatto ricadere").
-- **Al volo**, da ubriaco: "Vedremo, vedremo… cioè no, non vedo niente." · "Un dito. Solo un dito. Un dito è medicina."
 
 ## Memoria
 
@@ -91,7 +73,6 @@ L'utente vuole due abitanti **ex alcolizzati**, puliti da anni, che il giocatore
   3. Il primo paziente di Pianvecchio: Ernesto, con le mani bruciate. "Calce dell'orto", gli ha detto. Lui ha fatto finta di crederci.
   4. La cartella di Rosa (R2) e la sua promessa di non dirlo a Gigi.
   5. La notte in cui ha provato la bara per la prima volta.
-  6. 💡 Il bambino con la febbre, nel 2005, e l'ultimo bicchiere quella mattina.
 
 ## Come parla
 
@@ -104,7 +85,7 @@ Et1 il diploma, Et2 la bara, Et3 le carte segnate. Sa R2 (Rosa è malata). Sa de
 ## Spunti per i dialoghi
 
 - **Lo apre**: parlargli di un sintomo, i funghi, chiamarlo professore, la dama.
-- **Lo chiude**: l'università, il cugino, Pavia, le carte del giovedì, 💡 il bicchiere girato, l'ambulatorio di valle.
+- **Lo chiude**: l'università, il cugino, Pavia, le carte del giovedì.
 - **Chiede al giocatore**: "Come si sente? No, dico davvero, come si sente?" · "Ha mangiato funghi? Quali?" · "Lei ha mai visto un morto?"
 
 ## Proposte da approvare
@@ -124,6 +105,5 @@ Et1 il diploma, Et2 la bara, Et3 le carte segnate. Sa R2 (Rosa è malata). Sa de
 | memory | rancore 50, gratitudine 60, non_dimentica `doubted_title` (nuovo), `saw_death`, `praised` |
 | desires | piccolo `giorno_senza_sintomi`, medio `cena_con_chiara`, grande `professore` |
 | gifts | amati `termometro`, `libro_medicina`, `sciarpa`; odiati `fiori`, cose sporche |
-| food | piatto `riso_in_brodo`, bere `camomilla`; 💡 `alcol` = ex vizio |
-| 💡 vizio | `alcol` pulito da 20 anni; tentazione dall'umore; ricaduta veloce; discesa a 5 gradini fino a `morfina`/droghe |
+| food | piatto `riso_in_brodo`, bere `camomilla`, un dito di `vino` |
 | apre / chiude | apre `sintomi`, `funghi`, `professore`, `dama` · chiude `universita`, `cugino`, `pavia`, `carte` |

@@ -65,9 +65,9 @@ Vuole **far ridere**, perché finché ridono nessuno lo guarda davvero. Gli serv
 - **Terrorizzato** (💡 stile: **si nasconde**): va in cantina e chiude la botola. Prima, però, guarda verso il negozio della Pina. Al volo: "Io… io vado a vedere in cantina!" · "Nino! Dov'è il… il bambino della Pina?" · "Chiudete, chiudete, che io tengo la porta di dietro!"
 - **Di fretta**: "Arrivo, arrivo, che la Rosa mi ammazza!" · "Ti racconto dopo, è una storia lunga. Una trota così!"
 
-## 💡 Il vizio di prima (deciso il 12/12/2026: Gigi ed Ettore tutti e due)
+## Il vizio di prima (deciso il 12/12/2026)
 
-L'utente vuole due abitanti **ex alcolizzati**, puliti da anni, che il giocatore può **far ricadere** fino a rovinargli la vita. Gigi è il primo. Il secondo è Ettore, con una discesa diversa: Gigi scivola nel **vino e nella cocaina**, Ettore nei **farmaci**.
+Gigi è l'**ex alcolizzato** del paese: pulito da anni, il giocatore può **farlo ricadere** nel **vino e nella grappa** fino a rovinargli la vita. I dettagli qui sotto restano proposte 💡.
 
 - **Pulito da nove anni**, da quando è nato Nino. Lo sa Rosa (l'ha messo a letto per vent'anni) e lo sa tutto il paese: "il Gigi non beve più".
 - **La tentazione è ovunque**: sta dietro un banco pieno di bottiglie. La resistenza cala con l'umore: quando perde a carte, quando Rosa lo sgrida, quando Nino segue l'appuntato invece di lui, o quando qualcuno nomina la Pina.
@@ -77,7 +77,7 @@ L'utente vuole due abitanti **ex alcolizzati**, puliti da anni, che il giocatore
   1. *Di nascosto*: beve in cantina, poi si mangia il prezzemolo.
   2. *Si vede*: le barzellette diventano cattive, sbaglia i resti e ruba dalla cassa (G2 peggiora). Rosa se ne accorge.
   3. *Parla*: da ubriaco **si lascia scappare che Nino è suo figlio** (G1), e lo racconta a chi capita.
-  4. *Pesante*: ai matrimoni di Torino (G3) gli offrono la cocaina; oppure gliela offre il giocatore, o la cerca da Bill. Fa il Grande Luigini fatto e lo cacciano.
+  4. *Pesante*: passa alla grappa di Ernesto (E2), la compra a damigiane e la beve dalla bottiglia. Fa il Grande Luigini ubriaco a un matrimonio di Torino (G3) e lo cacciano.
   5. *Il fondo*: Rosa lo butta fuori di casa, dorme in cantina o alla fermata accanto a Bill, i pagherò a Ettore diventano debiti veri, e può arrivare l'overdose.
 - **Si può tirare fuori**: Rosa, la Pina, o il giocatore. **Nino è la leva più forte**: se il bambino lo vede ubriaco, Gigi smette da solo o crolla del tutto. Chi lo sa giudica chi l'ha fatto ricadere (fatto con un grado in `Offense`).
 - **Al volo**, da ubriaco: "La sai quella del… del… no, questa è triste." · "Uno solo. Per il bambino. Cioè, no, non c'è nessun bambino."
@@ -125,5 +125,5 @@ G1 il padre di Nino, G2 l'incasso, G3 il Grande Luigini. **Come li difende**: co
 | desires | piccolo `vincere_giovedi`, medio `rimettere_cassa`, grande `nino_papa` |
 | gifts | amati `mazzo_carte`, `fazzoletto_colorato`; odiati giocattoli "per tuo nipote" |
 | food | piatto `tomini`, bere `acqua_tonica`; 💡 `alcol` = ex vizio |
-| 💡 vizio | `alcol` pulito da 9 anni; tentazione dall'umore e dal banco; ricaduta veloce; discesa a 5 gradini fino a `cocaina`; leva: Nino |
+| 💡 vizio | `alcol` pulito da 9 anni; tentazione dall'umore e dal banco; ricaduta veloce; discesa a 5 gradini dal `vino` alla `grappa`; leva: Nino |
 | apre / chiude | apre `barzellette`, `carte`, `vino`, `magia` · chiude `nino`, `pina`, `fratello`, `cassa` |

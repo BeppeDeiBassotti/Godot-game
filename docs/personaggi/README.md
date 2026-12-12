@@ -95,9 +95,9 @@ Regola dell'utente (05/12): fermi a quindici abitanti più Bill, e niente doppio
 | Ottavio e Tóni | uomini delle bestie | dal 05/12 Ottavio è il **portalettere** con una capra sola che "gli parla"; Tóni è il **pastore vero** con il gregge |
 | Gigi e Bill | ridono da soli | Gigi ride **per coprire**; Bill ride **perché è fatto e ha paura** |
 
-## Gli ex alcolizzati (deciso il 12/12/2026)
+## L'ex alcolizzato (deciso il 12/12/2026)
 
-**Ettore** e **Gigi** hanno smesso di bere da anni; il giocatore può farli ricadere offrendo da bere e poi roba più pesante, fino a rovinargli la vita (o tirarli fuori). Ettore scende nei farmaci, Gigi nel vino e nella cocaina. Dettagli nelle sezioni "Il vizio di prima" delle due schede. 💡 Per la simulazione serve un campo nuovo `vizio` (sostanza, anni puliti, resistenza che cala con l'umore, ricaduta veloce perché il corpo ricorda, gradini della discesa); si appoggia alla dipendenza che c'è già (`Dependence`, `OfferTalk`).
+**Gigi** ha smesso di bere nel 2017, quando è nato Nino; il giocatore può farlo ricadere nel vino e nella grappa offrendogli da bere, fino a rovinargli la vita (o tirarlo fuori). Dettagli nella sezione "Il vizio di prima" di [gigi.md](gigi.md). 💡 Per la simulazione serve un campo nuovo `vizio` (sostanza, anni puliti, resistenza che cala con l'umore, ricaduta veloce perché il corpo ricorda, gradini della discesa); si appoggia alla dipendenza che c'è già (`Dependence`, `OfferTalk`).
 
 ## Domande per l'utente
 
