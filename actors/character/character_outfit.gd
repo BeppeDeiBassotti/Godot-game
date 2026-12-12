@@ -10,7 +10,7 @@ extends RefCounted
 
 const HAIR_STYLES: Array[StringName] = [&"", &"lunghi", &"crocchia", &"codino", &"calvo"]
 const HEADWEAR: Array[StringName] = [&"", &"coppola", &"kepi", &"lana", &"cappello"]
-const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie", &"gilet_v", &"colletto", &"contadino"]
+const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie", &"gilet_v", &"colletto", &"contadino", &"bretelle", &"maniche_su", &"pigiama"]
 ## Quanto sporge la pancia davanti (metri): grembiule e fascia si spostano avanti.
 const BELLY := 0.065
 
@@ -186,6 +186,12 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 			_colletto(def.shirt_color)
 		&"contadino":
 			_contadino(def)
+		&"bretelle":
+			_bretelle()
+		&"maniche_su":
+			_maniche_su(def)
+		&"pigiama":
+			_pigiama()
 		&"occhiali":
 			for s: float in [-1.0, 1.0]:
 				var x := s * CharacterFace.EYE_X
@@ -242,3 +248,32 @@ func _colletto(shirt: Color) -> void:
 func _contadino(def: NpcDefinition) -> void:
 	_box(HIPS, "Fibbia", Vector3(0.05, 0.044, 0.014), Vector3(0.0, 0.055, -0.111), BRASS)
 	_box(HIPS, "Fibbia vuoto", Vector3(0.026, 0.02, 0.016), Vector3(0.0, 0.055, -0.113), GLASSES)
+
+
+## Bretelle di cuoio: due strisce dalla cintura sopra le spalle fino alla schiena.
+func _bretelle() -> void:
+	var c := Color(0.3, 0.2, 0.14)
+	for sx: float in [-1.0, 1.0]:
+		var pts: Array[Vector3] = [Vector3(sx * 0.075, 0.0, -0.1), Vector3(sx * 0.1, 0.3, -0.133), Vector3(sx * 0.11, 0.47, -0.121),
+			Vector3(sx * 0.1, 0.5, 0.0), Vector3(sx * 0.09, 0.3, 0.12)]
+		for i in pts.size() - 1:
+			var seg: Array = []
+			BodyMesh.loft_between(seg, pts[i], pts[i + 1], [[0.0, 0.036, 0.014], [1.0, 0.036, 0.014]], 0.3)
+			_add(SPINE, "Bretella", seg, c)
+		_box(SPINE, "Fermaglio", Vector3(0.03, 0.026, 0.016), Vector3(sx * 0.076, 0.015, -0.103), BRASS)
+
+
+## Maniche rimboccate sopra i gomiti, con l'avambraccio nudo.
+func _maniche_su(def: NpcDefinition) -> void:
+	for side: String in ["L", "R"]:
+		var elbow := NodePath("Hips/Spine/Shoulder%s/Elbow%s" % [side, side])
+		_loft(elbow, "Risvolto manica", [[-0.052, 0.1, 0.11, -0.004], [-0.115, 0.106, 0.116, -0.004]], def.shirt_color.lightened(0.14), 0.3)
+		_loft(elbow, "Avambraccio nudo", [[-0.112, 0.09, 0.096, -0.003], [-0.18, 0.084, 0.09, 0.0], [-0.24, 0.095, 0.1, 0.0]], def.skin_color, 0.3)
+
+
+## Giacca del pigiama: quattro bottoni bianchi al centro e un taschino sul petto.
+func _pigiama() -> void:
+	var white := Color(0.92, 0.92, 0.88)
+	for bt: Array in [[0.38, -0.121], [0.28, -0.124], [0.18, -0.107], [0.08, -0.098]]:
+		_box(SPINE, "Bottone", Vector3(0.02, 0.02, 0.013), Vector3(0.0, bt[0], bt[1]), white)
+	_box(SPINE, "Taschino pigiama", Vector3(0.07, 0.075, 0.01), Vector3(-0.1, 0.3, -0.123), Color(0.58, 0.63, 0.74))
