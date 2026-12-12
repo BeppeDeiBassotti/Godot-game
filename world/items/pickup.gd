@@ -46,6 +46,12 @@ var home_position := Vector3.INF
 var home_house: StringName = &""
 var home_house_known := false
 var _still_for := 0.0
+## Una cosa che cade e batte per terra fa un piccolo rumore: chi è lì vicino si volta
+## (Reflex, stimolo `caduta`). Sopra IMPACT_SPEED m/s, al massimo una volta al secondo.
+const IMPACT_SPEED := 2.5
+const IMPACT_RADIUS := 6.0
+var _fall_speed := 0.0
+var _impact_quiet := 0.0
 
 
 var item_id: StringName:
@@ -76,6 +82,12 @@ func _physics_process(delta: float) -> void:
 	if holder != null:
 		_prev = center()  # lo guida chi lo tiene (CharacterGrab)
 		return
+	_impact_quiet -= delta
+	var speed := linear_velocity.length()
+	if _fall_speed > IMPACT_SPEED and speed < _fall_speed * 0.6 and _impact_quiet <= 0.0:
+		_impact_quiet = 1.0
+		WorldState.noise_made.emit(global_position, IMPACT_RADIUS, &"caduta")
+	_fall_speed = speed
 	# un mobile (sedia, cassa) fermo resta fermo: chi ci passa attraverso non lo spinge
 	# via e chi ci si siede lo trova dove l'ha lasciato. Si sblocca quando lo si afferra.
 	if definition != null and definition.is_bulky():

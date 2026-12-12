@@ -8,11 +8,13 @@ extends RefCounted
 enum State { UNAWARE, SUSPICIOUS, DETECTED }
 
 ## Velocità di salita per stimolo pieno, in "misuratori" per ora di gioco
-## (60 = da zero a pieno in un secondo reale guardando da vicino).
-const SIGHT_RATE := 90.0
-const HEARING_RATE := 30.0
+## (un'ora di gioco = 150 secondi veri: 225 = da zero a pieno in due terzi di secondo
+## guardando da vicino). Erano 90, 30 e 18, tarati quando l'ora durava un minuto: con
+## l'ora a due minuti e mezzo ci volevano quasi due secondi per vedere uno a tre metri.
+const SIGHT_RATE := 225.0
+const HEARING_RATE := 75.0
 ## Velocità di discesa quando non percepisce niente.
-const DECAY_RATE := 18.0
+const DECAY_RATE := 45.0
 ## Col solo udito non si arriva a "visto": al massimo si insospettisce.
 const HEARING_CAP := 0.6
 ## Soglie: sopra SUSPICIOUS_AT si gira a guardare; a 1 ti ha visto, e resta
@@ -25,6 +27,8 @@ const FORGET_IN_HOUSE_HOURS := 2.0
 var target_id: StringName
 var level: float = 0.0
 var detected: bool = false
+## Lo sta vedendo proprio adesso (non salvato: vale per l'ultimo sguardo).
+var seeing: bool = false
 ## Ora di gioco (totale) dell'ultima volta che ha visto il bersaglio; -1 = mai.
 var last_seen_hour: float = -1.0
 ## Casa (proprietario) in cui sa che il bersaglio si trova (&"" = nessuna):
@@ -59,6 +63,7 @@ func state() -> State:
 ## se il bersaglio è appena diventato "visto".
 func update(sight: float, hearing: float, delta_hours: float, now: float, target_house: StringName = &"", my_id: StringName = &"") -> bool:
 	var was_detected := detected
+	seeing = sight > 0.0
 	if sight > 0.0:
 		level = minf(1.0, level + sight * SIGHT_RATE * delta_hours)
 	if hearing > 0.0 and level < HEARING_CAP:
