@@ -16,7 +16,7 @@ Vuole **sapere tutto di tutti**: è il suo potere e la sua compagnia. Le serve *
 - **1968** nasce sopra l'osteria, figlia dei vecchi osti. Cresce dietro il banco.
 - 💡 **1986** a diciott'anni vuole andare a Rimini a fare la stagione negli alberghi. Il padre si ammala e lei resta. Da allora "il mare" è la sua parola per dire "la vita che non ho fatto".
 - 💡 **1991** sposa Gigi, che allora faceva il cameriere a Domodossola ed era "l'uomo più divertente della valle".
-- 💡 **1992–2005** **lei e Gigi cercano un figlio per tredici anni, e non arriva.** Ne parla solo con Don Livio. Per questo vizia tutti i bambini del paese, e paga Nino in caramelle (N2) anche perché le piace averlo intorno.
+- **1992–2005** **lei e Gigi cercano un figlio per tredici anni, e non arriva.** Ne parla solo con Don Livio. Per questo vizia tutti i bambini del paese, e paga Nino in caramelle (N2) anche perché le piace averlo intorno.
 - **2014** prende in cucina Ines, che conosce da quando era in fasce e che è tornata da Genova con una borsa sola, senza farle domande (I1): le è affezionata come a una figlia.
 - **Da sempre**: apre la posta col vapore della moka (R1). Ha cominciato da ragazza con le cartoline, per noia.
 - 💡 **Primavera 2026** le diagnosticano la malattia (R2). Il mercoledì va "a Torino dalla sarta": sono le cure.
@@ -91,7 +91,7 @@ R1 la posta, R2 la malattia, R3 gli agnolotti. In più tiene la lettera di Chiar
 
 ## Proposte da approvare
 
-1. **Rosa e Gigi hanno cercato un figlio per anni, senza averlo.** (Domanda 1 del README.)
+1. ✅ ~~Rosa e Gigi hanno cercato un figlio per anni, senza averlo.~~ Approvato il 12/12/2026.
 2. Il sogno di Rimini del 1986; la cartolina di Varazze.
 3. La diagnosi è di questa primavera.
 4. Le cartoline del mare degli altri dietro il banco; il quadernetto del lunedì.

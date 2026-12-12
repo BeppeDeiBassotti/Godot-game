@@ -99,7 +99,7 @@ Regola dell'utente (05/12): fermi a quindici abitanti più Bill, e niente doppio
 
 Le domande vere sono poche; il resto delle proposte si approva o si scarta in blocco, scheda per scheda.
 
-1. **Rosa e Gigi senza figli** (💡 in [rosa.md](rosa.md)): li hanno cercati per anni e non sono arrivati. Rende molto più forte il segreto di Gigi (G1). Va bene?
+1. ✅ **Rosa e Gigi senza figli** (approvato il 12/12/2026): li hanno cercati per anni e non sono arrivati. Rende molto più forte il segreto di Gigi (G1).
 2. ✅ **Il cassetto di Bill** (approvato il 12/12/2026): i soldi che Bill a diciannove anni ha preso "da un cassetto che non era il suo" erano la cassa del Comune. È per questo che Aldo l'ha cacciato.
 3. ✅ **La moglie di Aldo** (approvato il 12/12/2026): Marisa, la maestra, madre di Bill, morta nel 2012 quando Bill aveva quindici anni; da lì padre e figlio smettono di parlarsi e il ragazzo si perde.
 4. ✅ **Il passato di Ines** (deciso il 12/12/2026): Ines è **nata in paese**, figlia di gente di lì. A diciotto anni scende a Genova a lavorare, a vent'anni si sposa (I2 passa da "a ventidue anni" a "a vent'anni") e nel 2014 torna a casa scappando. Rosa la prende in cucina, Ernesto la sposa in pochi mesi e Michele nasce l'estate dopo. 💡 Da approvare solo i dettagli nuovi della sua scheda: i genitori e la casa dei Bertola.

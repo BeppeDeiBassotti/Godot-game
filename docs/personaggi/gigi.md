@@ -16,7 +16,7 @@ Vuole **far ridere**, perché finché ridono nessuno lo guarda davvero. Gli serv
 - **1963** nasce a Domodossola. 💡 Il padre faceva il prestigiatore nelle feste di piazza: è da lui che ha imparato i trucchi (G3).
 - 💡 **1985** fa il cameriere negli alberghi di Domodossola e Stresa. È il più simpatico della valle.
 - **1991** sposa Rosa e sale a Pianvecchio, all'osteria.
-- 💡 **1992–2005** gli anni in cui cercano un figlio. Lui fa finta che non gli importi, e ci soffre più di lei.
+- **1992–2005** gli anni in cui cercano un figlio. Lui fa finta che non gli importi, e ci soffre più di lei.
 - 💡 **2016** la Pina e lui, una sera d'inverno, nel retro del negozio. Una volta sola, dice lui. "Due", dice la Pina.
 - **2017** nasce Nino. Da allora Gigi porta alla Pina una busta di soldi ogni mese (G1) e regala a Nino caramelle e monetine.
 - 💡 **2023** Bruno, il marito della Pina, se ne va (P2). Gigi lo sospetta e si sente il colpevole.
