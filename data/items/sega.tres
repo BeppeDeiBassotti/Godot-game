@@ -8,6 +8,6 @@ id = &"sega"
 display_name = "Sega"
 description = "Una sega a mano per la legna."
 weight = 0.7
-volume = 2.39
+volume = 1.24
 scene_path = "res://assets/oggetti/sega.tscn"
 tags = Array[StringName]([&"attrezzo", &"arma"])

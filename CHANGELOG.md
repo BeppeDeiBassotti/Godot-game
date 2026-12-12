@@ -9,6 +9,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Modelli e asset
+- **Armi da fuoco e da taglio rifatte** (solo aspetto): pistola con carrello smussato, doppietta con canne rastremate e bascula, AK-47 con caricatore a banana, cecchino con torrette sul cannocchiale; sega con manico a buco e denti chiari, falcetto a mezzaluna con dorso scuro e filo chiaro, katana curva con tre grigi fino alla punta e impugnatura a blocchi neri e bianchi. Tutto in solidi chiusi, niente superfici sottili; mirino e tacche di mira invariati (PR in arrivo).
+
+### Modelli e asset
 - **Vestiti di Ernesto rifatti, con tre abiti** (PR #265): gilet chiuso con tre bottoni gialli per parte, taschini e fibbia sulla cintura; abito da lavoro con bretelle continue, maniche rimboccate e stivali; pigiama con berretto da notte. Cambia da solo: pigiama per dormire e la sera in casa, lavoro per legna e orto, grembiule solo quando intaglia. Nuovi pezzi di corpo: `BodyMesh.sweep` (strisce continue), `OutfitRules`, `NpcLook`.
 
 ### Interazione
