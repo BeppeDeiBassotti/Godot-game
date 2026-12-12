@@ -11,6 +11,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Audio
 - **Niente più suono del mare** (PR #277): tolti il vento di fondo, un fruscio continuo che sembrava la risacca del mare, e lo scroscio della fontana in piazza. Restano uccelli di giorno e grilli di notte.
 
+### Modelli e asset
+- **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
+
 ### Interazione
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 
