@@ -321,6 +321,8 @@ func options() -> Array[DialogueOption]:
 		View.ROOT:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
+			if at_counter:
+				out.append_array(TradeTalk.root_options(self))  # al banco: comprare e vendere sempre in cima
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(SecretTalk.offer_options(self))
 			out.append_array(QuestTalk.root_options(self))
@@ -345,7 +347,8 @@ func options() -> Array[DialogueOption]:
 			# "Offri…" in basso, accanto al commercio: appena comprata una cosa non è
 			# la prima che viene in mente di dargli indietro
 			out.append_array(OfferTalk.root_options(self))
-			out.append_array(TradeTalk.root_options(self))
+			if not at_counter:
+				out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
 				out.append(DialogueOption.make(DialogueOption.Kind.OPEN_TELL, "Ho sentito una cosa…"))
 			if menu != null and not menu.invented_rumors.is_empty() and not people().is_empty():
