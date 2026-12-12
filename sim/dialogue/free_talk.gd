@@ -60,6 +60,7 @@ static func say(s: DialogueSession, claim: Claim, ctx: WorldContext, rng: Random
 	if o != null:
 		s.run_option(o, ctx, rng)
 		return s.npc_line
+	s.free_fallback = true
 	return _say(s, why_not(s, claim), ctx, rng)
 
 
