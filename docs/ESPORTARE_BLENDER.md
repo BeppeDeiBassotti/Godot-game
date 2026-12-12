@@ -10,7 +10,7 @@ Senza `out=` scrive in `esportati/personaggi` (ignorata da git). I nomi dei nodi
 
 ## Il ritorno nel gioco (personaggi)
 
-I file esportati sono già in `assets/modelli/personaggi/`. Se esiste `<abitante>.glb` (o `<abitante>__<abito>.glb`) il gioco usa i pezzi di quel file (corpo, capelli, capi) al posto di quelli costruiti da codice; la faccia (occhi, bocca, barba) resta quella del gioco perché si muove. Se cancelli il file, torna il modello da codice. Lo fa `CharacterOverride` (`actors/character/character_override.gd`).
+I file di partenza sono in `modelli_blender/personaggi/` (il gioco non li legge). Quando ne ritocchi uno, esportalo da Blender in `assets/modelli/personaggi/` con lo stesso nome. Se lì esiste `<abitante>.glb` (o `<abitante>__<abito>.glb`) il gioco usa i pezzi di quel file (corpo, capelli, capi) al posto di quelli costruiti da codice; la faccia (occhi, bocca, barba) resta quella del gioco perché si muove. Se cancelli il file, torna il modello da codice. Lo fa `CharacterOverride` (`actors/character/character_override.gd`).
 
 Regole in Blender: non rinominare né togliere i nodi `Hips`, `Spine`, `Head`, braccia e gambe (le animazioni li muovono); si modificano le forme dei pezzi e se ne possono aggiungere. Non toccare `Faccia`. Esporta con File → Esporta → glTF 2.0 (.glb) sullo stesso file.
 
