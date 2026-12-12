@@ -27,7 +27,7 @@ Come lavori:
 - Se vedi qualcosa che sembra un difetto del gioco (un abitante bloccato, una reazione sbagliata, un errore nel registro), segnalalo in una riga che comincia con "Possibile difetto:".
 - Non hai modo di cambiare il gioco: puoi solo guardare."""
 
-var chat := ClaudeChat.new(SYSTEM_PROMPT, SphereTools.DEFINITIONS)
+var chat := ClaudeChat.new(SYSTEM_PROMPT, SphereToolList.DEFINITIONS)
 var tools: SphereTools
 var busy := false
 var api_key := ""

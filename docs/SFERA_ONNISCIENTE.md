@@ -31,8 +31,8 @@ cinque "strumenti" per leggere il gioco:
 
 Il codice è in `ui/debug_sphere/`: `debug_sphere.gd` (la pallina), `sphere_window.gd` (la
 finestra), `claude_link.gd` (la rete), `claude_chat.gd` (la conversazione) e
-`sphere_tools.gd` (gli strumenti di sola lettura; uno nuovo è una voce in `DEFINITIONS`
-più un ramo in `run()`).
+`sphere_tools.gd` (gli strumenti di sola lettura; uno nuovo è una voce in `SphereToolList.DEFINITIONS`
+più un ramo in `run()`; le descrizioni stanno in `sphere_tool_list.gd`).
 
 ## La chiave API: come averla (una volta sola)
 

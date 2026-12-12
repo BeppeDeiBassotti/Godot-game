@@ -21,7 +21,7 @@ func _answer_reply(text: String) -> Dictionary:
 
 
 func test_body_is_a_valid_messages_request() -> void:
-	var chat := ClaudeChat.new("sistema", SphereTools.DEFINITIONS)
+	var chat := ClaudeChat.new("sistema", SphereToolList.DEFINITIONS)
 	chat.ask("Dov'è Rosa?", "giorno 1")
 	var b := chat.body()
 	assert_eq(b["model"], "claude-haiku-5-5")
@@ -36,7 +36,7 @@ func test_body_is_a_valid_messages_request() -> void:
 
 
 func test_tool_round_keeps_thinking_and_answers() -> void:
-	var chat := ClaudeChat.new("sistema", SphereTools.DEFINITIONS)
+	var chat := ClaudeChat.new("sistema", SphereToolList.DEFINITIONS)
 	chat.ask("Perché Rosa è scappata?")
 	var step := chat.read_response(_tool_reply())
 	assert_eq(step["kind"], "tools")
@@ -90,7 +90,7 @@ func test_long_tool_results_are_cut_and_rounds_capped() -> void:
 
 func test_tool_definitions_are_well_formed() -> void:
 	var names: Array = []
-	for d: Dictionary in SphereTools.DEFINITIONS:
+	for d: Dictionary in SphereToolList.DEFINITIONS:
 		assert_true(d.has("name") and d.has("description") and d.has("input_schema"))
 		assert_eq(d["input_schema"]["type"], "object")
 		names.append(d["name"])
