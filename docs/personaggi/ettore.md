@@ -64,9 +64,9 @@ Vuole **essere chiamato "professore"** (scopo di vita, nel gioco). Gli serve **s
 - **Terrorizzato** (💡 stile: **va nel panico, poi soccorre**): prima scappa e si chiude in ambulatorio, poi, se c'è un ferito, torna fuori tremando con la borsa (lo fa già `Mortality`, che lo manda per primo). Al volo: "Oddio oddio, la pressione…" · "Nessuno si muova! Cioè, sì, tutti via!" · "C'è sangue? Ditemi che non c'è sangue."
 - **Di fretta**: "Ho una visita urgente!" (spesso è la sua) · "Vedremo, vedremo. Dopo."
 
-## 💡 Il vizio di prima (proposta del 12/12/2026, in attesa della scelta)
+## 💡 Il vizio di prima (deciso il 12/12/2026: Ettore e Gigi tutti e due)
 
-L'utente vuole un abitante **ex alcolizzato**, pulito da anni, che il giocatore può **far ricadere** offrendogli da bere e poi roba più pesante, fino a rovinargli la vita. La proposta è Ettore.
+L'utente vuole due abitanti **ex alcolizzati**, puliti da anni, che il giocatore può **far ricadere** fino a rovinargli la vita: Ettore e Gigi. Ettore scivola nei **farmaci** (morfina e calmanti), Gigi nel vino e nella cocaina (vedi [gigi.md](gigi.md)). I dettagli qui sotto restano proposte.
 
 - **Pulito da vent'anni.** Lo sanno solo Don Livio (confessione) e, 💡 per sentito dire, Rosa: ha visto il bicchiere girato al contrario.
 - **La tentazione** viene dall'umore: quando è triste, scosso o terrorizzato (un morto, il sangue), quando gli parlano del diploma o quando Chiara lo respinge, la resistenza cala. Le sere all'osteria pesano più del resto.

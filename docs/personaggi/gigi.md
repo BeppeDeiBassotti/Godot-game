@@ -18,7 +18,8 @@ Vuole **far ridere**, perché finché ridono nessuno lo guarda davvero. Gli serv
 - **1991** sposa Rosa e sale a Pianvecchio, all'osteria.
 - **1992–2005** gli anni in cui cercano un figlio. Lui fa finta che non gli importi, e ci soffre più di lei.
 - 💡 **2016** la Pina e lui, una sera d'inverno, nel retro del negozio. Una volta sola, dice lui. "Due", dice la Pina.
-- **2017** nasce Nino. Da allora Gigi porta alla Pina una busta di soldi ogni mese (G1) e regala a Nino caramelle e monetine.
+- 💡 **1995–2017** beve. Allegro all'inizio, poi tutte le sere: il vino dell'osteria, la grappa di Ernesto. Rosa lo mette a letto e la mattina apre lei.
+- **2017** nasce Nino. 💡 Quel giorno Gigi è in piazza e non può entrare; torna in cantina, guarda la bottiglia e **smette**. "Per il bambino", lo dice solo a sé stesso. Da allora Gigi porta alla Pina una busta di soldi ogni mese (G1) e regala a Nino caramelle e monetine.
 - 💡 **2023** Bruno, il marito della Pina, se ne va (P2). Gigi lo sospetta e si sente il colpevole.
 - **Oggi**: un sabato al mese fa il **Grande Luigini** ai matrimoni di Torino (G3), dice che va dal fratello malato (non ha fratelli). Il giovedì perde l'incasso a carte contro il dottore (G2, Et3).
 
@@ -32,7 +33,7 @@ Vuole **far ridere**, perché finché ridono nessuno lo guarda davvero. Gli serv
 ## Gusti
 
 - **Mangia**: i tomini al verde, la trota (la storia della trota è la sua barzelletta), le patatine dell'osteria di nascosto da Rosa.
-- **Beve**: vino rosso della casa, il grappino senza etichetta che compra da Ernesto (E2).
+- **Beve**: 💡 **niente**, dal 2017: acqua tonica col limone "che sembra un gin". Versa agli altri tutte le sere il vino della casa e la grappa senza etichetta di Ernesto (E2), e annusa il tappo quando nessuno guarda.
 - **Non sopporta**: il bosco (nel gioco), il silenzio a tavola, chi non ride, i libri.
 - **Posti**: il banco, la cantina (dove si nasconde), il tavolo delle carte, la piazza davanti al negozio quando esce Nino da scuola.
 - **Argomenti preferiti** (nel gioco): carte, vino. Detesta: libri.
@@ -64,6 +65,23 @@ Vuole **far ridere**, perché finché ridono nessuno lo guarda davvero. Gli serv
 - **Terrorizzato** (💡 stile: **si nasconde**): va in cantina e chiude la botola. Prima, però, guarda verso il negozio della Pina. Al volo: "Io… io vado a vedere in cantina!" · "Nino! Dov'è il… il bambino della Pina?" · "Chiudete, chiudete, che io tengo la porta di dietro!"
 - **Di fretta**: "Arrivo, arrivo, che la Rosa mi ammazza!" · "Ti racconto dopo, è una storia lunga. Una trota così!"
 
+## 💡 Il vizio di prima (deciso il 12/12/2026: Gigi ed Ettore tutti e due)
+
+L'utente vuole due abitanti **ex alcolizzati**, puliti da anni, che il giocatore può **far ricadere** fino a rovinargli la vita. Gigi è il primo. Il secondo è Ettore, con una discesa diversa: Gigi scivola nel **vino e nella cocaina**, Ettore nei **farmaci**.
+
+- **Pulito da nove anni**, da quando è nato Nino. Lo sa Rosa (l'ha messo a letto per vent'anni) e lo sa tutto il paese: "il Gigi non beve più".
+- **La tentazione è ovunque**: sta dietro un banco pieno di bottiglie. La resistenza cala con l'umore: quando perde a carte, quando Rosa lo sgrida, quando Nino segue l'appuntato invece di lui, o quando qualcuno nomina la Pina.
+- **Offrirgli da bere** è una riga di "Offri…" con la percentuale a destra. Il trucco giusto è "uno solo, per festeggiare": a lui non sa dire di no, perché non sa dire di no a nessuno.
+- **La ricaduta** va in fretta: il corpo si ricorda.
+- **La discesa**, a gradini:
+  1. *Di nascosto*: beve in cantina, poi si mangia il prezzemolo.
+  2. *Si vede*: le barzellette diventano cattive, sbaglia i resti e ruba dalla cassa (G2 peggiora). Rosa se ne accorge.
+  3. *Parla*: da ubriaco **si lascia scappare che Nino è suo figlio** (G1), e lo racconta a chi capita.
+  4. *Pesante*: ai matrimoni di Torino (G3) gli offrono la cocaina; oppure gliela offre il giocatore, o la cerca da Bill. Fa il Grande Luigini fatto e lo cacciano.
+  5. *Il fondo*: Rosa lo butta fuori di casa, dorme in cantina o alla fermata accanto a Bill, i pagherò a Ettore diventano debiti veri, e può arrivare l'overdose.
+- **Si può tirare fuori**: Rosa, la Pina, o il giocatore. **Nino è la leva più forte**: se il bambino lo vede ubriaco, Gigi smette da solo o crolla del tutto. Chi lo sa giudica chi l'ha fatto ricadere (fatto con un grado in `Offense`).
+- **Al volo**, da ubriaco: "La sai quella del… del… no, questa è triste." · "Uno solo. Per il bambino. Cioè, no, non c'è nessun bambino."
+
 ## Memoria
 
 - **Profilo**: 💡 rancore 20, gratitudine 60. Perdona tutto a tutti, perché ha bisogno di essere perdonato.
@@ -73,6 +91,7 @@ Vuole **far ridere**, perché finché ridono nessuno lo guarda davvero. Gli serv
   2. Il giorno che Nino è nato: era in piazza e non poteva entrare.
   3. Il primo matrimonio come Grande Luigini, a Torino: la sposa ha riso fino a piangere.
   4. Il giovedì in cui ha perso trecento euro e ha firmato il primo pagherò a Ettore.
+  5. 💡 L'ultima bottiglia, la sera in cui è nato Nino.
 
 ## Come parla
 
@@ -105,5 +124,6 @@ G1 il padre di Nino, G2 l'incasso, G3 il Grande Luigini. **Come li difende**: co
 | memory | rancore 20, gratitudine 60, non_dimentica `kind_to_nino` (nuovo), `laughed_at_joke` |
 | desires | piccolo `vincere_giovedi`, medio `rimettere_cassa`, grande `nino_papa` |
 | gifts | amati `mazzo_carte`, `fazzoletto_colorato`; odiati giocattoli "per tuo nipote" |
-| food | piatto `tomini`, bere `vino_rosso`, `grappa` |
+| food | piatto `tomini`, bere `acqua_tonica`; 💡 `alcol` = ex vizio |
+| 💡 vizio | `alcol` pulito da 9 anni; tentazione dall'umore e dal banco; ricaduta veloce; discesa a 5 gradini fino a `cocaina`; leva: Nino |
 | apre / chiude | apre `barzellette`, `carte`, `vino`, `magia` · chiude `nino`, `pina`, `fratello`, `cassa` |
