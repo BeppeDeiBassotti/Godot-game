@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- **Sfera onnisciente di debug** (tasto **F4**, PR in arrivo): una pallina luminosa ti fluttua accanto e ti segue; F4 apre una finestra dove chiedi in italiano cosa succede nel paese e perché ("perché Rosa è scappata?", "cosa ricorda Ernesto di me?"). Risponde Claude Haiku guardando i dati vivi (schede e ricordi degli abitanti, registro di gioco, giocatore), senza cambiare niente. Serve una chiave API di Anthropic, salvata solo sul PC (guida `docs/SFERA_ONNISCIENTE.md`).
+
 ### Interazione
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 
