@@ -466,7 +466,16 @@ func horizontal_speed() -> float:
 
 
 func current_speed() -> float:
-	return _base_speed() * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow * mood_pace
+	var w := wounds()
+	if w != null and not w.can_stand():
+		return Wounds.CRAWL_SPEED * drag_slow  # le gambe non tengono: si trascina a terra
+	var hurt := w.speed_factor() if w != null else 1.0
+	return _base_speed() * hurt * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow * mood_pace
+
+
+## Le ferite per parte del corpo (Wounds), o null se non è un agente.
+func wounds() -> Wounds:
+	return agent.condition.wounds if agent != null else null
 
 
 func _base_speed() -> float:
@@ -474,7 +483,7 @@ func _base_speed() -> float:
 		return crouch_speed
 	if _combat.blocking:
 		return walk_speed * BlockRules.GUARD_MOVE
-	if wants_sprint and _combat.may_sprint() and GrabRules.may_run(_grab.carried_definition()):
+	if wants_sprint and _combat.may_sprint() and GrabRules.may_run(_grab.carried_definition()) and (agent == null or agent.condition.wounds.may_run()):
 		return sprint_speed
 	return walk_speed
 
@@ -712,9 +721,11 @@ func _finish_pick_up() -> void:
 
 ## Accovacciarsi accorcia la capsula; per rialzarsi serve spazio sopra la testa.
 func _update_crouch() -> void:
-	if wants_crouch == is_crouching:
+	# chi non sta più in piedi per le ferite alle gambe resta giù (Wounds.can_stand)
+	var want := wants_crouch or (agent != null and not agent.condition.wounds.can_stand())
+	if want == is_crouching:
 		return
-	if wants_crouch:
+	if want:
 		is_crouching = true
 		_set_capsule_height(crouch_height)
 	elif not test_move(global_transform, Vector3.UP * (stand_height - crouch_height)):

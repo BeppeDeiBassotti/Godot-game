@@ -114,6 +114,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 			cond.stamina,
 			Assault.courage(mind.personality, mind.regard_for(AgentState.PLAYER_ID), cond.health, false),
 			Assault.FIGHT_AT, Assault.FLEE_BELOW])
+	if not cond.wounds.is_empty():
+		lines.append("  ferite: %s%s" % [cond.wounds.describe(),
+			" · striscia a terra" if not cond.wounds.can_stand() else (" · zoppica" if cond.wounds.limps() else "")])
 	if ctx != null:
 		lines.append("  " + Persuasion.debug_line(mind, ctx).to_lower())
 	var drugs := SubstanceRules.describe(cond, cond.last_update())
