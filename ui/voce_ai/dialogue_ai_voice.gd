@@ -59,6 +59,13 @@ func set_key(key: String) -> void:
 	cfg.save(SETTINGS_PATH)
 
 
+## Rilegge la chiave se ancora non c'è: il giocatore può averla messa nella sfera (F2)
+## dopo che la finestra di dialogo era già nata.
+func refresh() -> void:
+	if not has_key():
+		load_settings()
+
+
 ## Vero se con questo abitante si parla con Claude (scheda presente e voce accesa).
 func speaks_for(mind: NpcMind) -> bool:
 	return enabled and mind != null and LiveVoice.has_card(mind.npc_id)
