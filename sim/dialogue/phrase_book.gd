@@ -5,16 +5,20 @@ extends Resource
 
 @export var lines: Array[DialogueLine] = []
 
+## Con meno frasi da contento di così, quelle di tutti i giorni restano in gioco (se no
+## nelle giornate buone ripeterebbe sempre le stesse due).
+const BRIGHT_MIN := 3
+
 
 ## Sceglie una frase adatta da più frasari, evitando quelle dette di recente.
 ## Restituisce null se nessuna frase va bene.
-static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind, hour: float, rng: RandomNumberGenerator, about_need: StringName = &"", about_person: StringName = &"") -> DialogueLine:
+static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind, hour: float, rng: RandomNumberGenerator, about_need: StringName = &"", about_person: StringName = &"", state: StringName = &"") -> DialogueLine:
 	var candidates: Array[DialogueLine] = []
 	for book in books:
 		if book == null:
 			continue
 		for line in book.lines:
-			if line.matches(situation, mind, hour, about_need, about_person):
+			if line.matches(situation, mind, hour, about_need, about_person, state):
 				candidates.append(line)
 	if candidates.is_empty():
 		return null
@@ -26,6 +30,7 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 	# con una frase sua sola la ripeterebbe all'infinito: allora valgono anche le comuni
 	if own.size() >= 2 or (own.size() == 1 and not mind.recent_lines.has(_key(own[0]))):
 		candidates.assign(own)
+	candidates.assign(narrow(candidates))
 	var fresh := candidates.filter(func(l: DialogueLine) -> bool: return not mind.recent_lines.has(_key(l)))
 	if not fresh.is_empty():
 		candidates.assign(fresh)
@@ -45,6 +50,23 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 		if roll <= 0.0:
 			return l
 	return candidates[-1]
+
+
+## Lo stato d'animo comanda le parole, in tutte e due le direzioni. Se tra le frasi
+## adatte ce n'è una scritta per chi è scosso, restano solo quelle; se no, se ce n'è una
+## per chi è giù di morale o ce l'ha con il giocatore (@bassa, @nemico), restano solo
+## quelle: chi è furioso non saluta allegro tre volte su quattro perché ha quattro saluti
+## allegri e uno solo scuro. Nelle giornate buone, se ha almeno BRIGHT_MIN frasi da
+## contento (@alta), dice quelle.
+static func narrow(candidates: Array[DialogueLine]) -> Array[DialogueLine]:
+	var shaken := candidates.filter(func(l: DialogueLine) -> bool: return l.mood_state != &"")
+	if not shaken.is_empty():
+		return shaken
+	var dark := candidates.filter(func(l: DialogueLine) -> bool: return l.is_dark())
+	if not dark.is_empty():
+		return dark
+	var bright := candidates.filter(func(l: DialogueLine) -> bool: return l.is_bright())
+	return bright if bright.size() >= BRIGHT_MIN else candidates
 
 
 static func _key(line: DialogueLine) -> StringName:

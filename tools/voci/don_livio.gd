@@ -46,7 +46,7 @@ static func voice() -> VoiceProfile:
 		"lamentela:sete": ["Ho la gola secca. Troppe prediche, poche orecchie."],
 		"lamentela:energia": ["Sono stanco. Le scale del campanile sono tante. Ogni giorno di più."],
 		"lamentela:socialita": ["Nessuno passa in canonica. Parlo con le statue. Loro almeno non giudicano."],
-		"lamentela:scopo": ["Mi sento inutile, figliolo. Un pastore senza pecore. Ottavio almeno ha le capre."],
+		"lamentela:scopo": ["Mi sento inutile, figliolo. Un pastore senza pecore. Ottavio almeno ha la posta da portare."],
 		"lamentela:igiene": ["Devo lavarmi. La tonaca odora di incenso e di altro."],
 		"lamentela:divertimento": ["Che noia, Signore perdonami. Neanche una partita a scopa."],
 		# a messa non si chiacchiera (ActionTalk.HUSHED)
@@ -103,7 +103,7 @@ static func voice() -> VoiceProfile:
 		"opinione@su=rosa-": ["Rosa ha una lingua... il Signore le ha dato tanti doni. Anche troppi, in quel punto."],
 		"opinione@su=giulia+": ["Giulia cerca la verità. È una cosa santa. Pericolosa, ma santa."],
 		"opinione@su=giulia-": ["Giulia fa domande sulla miniera. Troppe. Le dica di lasciar stare. Per il suo bene."],
-		"opinione@su=ottavio+": ["Ottavio prega a modo suo, con le capre. Forse il Signore lo sente meglio di me."],
+		"opinione@su=ottavio+": ["Ottavio prega a modo suo, con la sua capra. Forse il Signore lo sente meglio di me."],
 		"opinione@su=ottavio-": ["Ottavio non viene a messa. Dice che la messa la fa la montagna. Eresia. Ma bella."],
 		"mondo_arma_paura": ["Santo cielo! {arma}! ((Lo|La)) metta via, la prego, la prego!", "In nomine Patris... metta giù {arma}, figliolo. Con ((quello|quella)) io non parlo."],
 		"mondo_arma_casa": ["{arma} in casa del Signore? Cioè, in casa mia? Fuori, la prego. Fuori."],

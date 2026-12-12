@@ -134,6 +134,10 @@ var scene_works := WorldScenes.new(self)
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
+## Le missioni (docs/sistemi/missioni.md): a che punto è il giocatore (si salva nella
+## sezione `missioni`) e i modelli di data/missioni/ (senza stato).
+var quests := QuestLog.new()
+var quest_defs := QuestRules.load_all()
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
 ## L'orda a ondate dell'arena degli zombie (WaveRules): ondata in corso e primati.
@@ -541,6 +545,8 @@ func make_context() -> WorldContext:
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
+	ctx.quests = quests
+	ctx.quest_defs = quest_defs
 	ctx.debts = debts
 	ctx.minds = minds
 	ctx.jailed.clear()

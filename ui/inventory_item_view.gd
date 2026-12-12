@@ -72,9 +72,10 @@ static func tooltip(item: ItemInstance) -> String:
 		meta.append("di %s" % String(item.owner_id).capitalize().replace("_", " "))
 	if item.condition < 99.5:
 		meta.append("stato %d%%" % roundi(item.condition))
-	var text := "%s\n%s" % [item.display_name, " · ".join(meta)]
-	if item.definition != null and item.definition.description != "":
-		text += "\n" + item.definition.description
+	var text := "%s\n%s" % [MushroomLore.shown_name(item.definition, WorldState.player_knowledge), " · ".join(meta)]
+	var about := MushroomLore.shown_text(item.definition, WorldState.player_knowledge)
+	if about != "":
+		text += "\n" + about
 	return text
 
 
@@ -82,8 +83,9 @@ static func tooltip(item: ItemInstance) -> String:
 ## se l'oggetto è di un altro lo si dice.
 static func describe(item: ItemInstance, viewer_id: StringName) -> String:
 	var lines: PackedStringArray = []
-	if item.definition != null and item.definition.description != "":
-		lines.append(item.definition.description)
+	var about := MushroomLore.shown_text(item.definition, WorldState.player_knowledge)
+	if about != "":
+		lines.append(about)
 	lines.append("Peso %.1f kg" % item.weight)
 	if item.definition != null and item.definition.is_backpack():
 		lines.append("Indossato dà +%d caselle e +%.0f kg." % [item.definition.extra_slots, item.definition.extra_weight])

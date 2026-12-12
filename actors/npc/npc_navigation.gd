@@ -35,6 +35,8 @@ const MOVING_GROUPS: Array[StringName] = [&"character", &"animal"]
 const SPOT_RADIUS := 0.6
 ## Quanto stare lontani dal centro di un vano per fermarsi (punto personale o arrivato).
 const DOORWAY_KEEP_CLEAR := 1.1
+## E dai capi delle scale.
+const STAIRS_KEEP_CLEAR := 1.3
 ## Quanto può avanzare lungo il percorso quando si rimette in strada (m).
 const SKIP_AHEAD := 1.5
 ## Se il prossimo punto del percorso è più in alto di così, c'è un gradino da scavalcare.
@@ -175,8 +177,13 @@ func _nearest_door() -> Node3D:
 
 
 ## Vero se `point` è sulla soglia di una porta (entro DOORWAY_KEEP_CLEAR dal centro del
-## vano): lì non ci si ferma, né come punto personale né come "arrivato abbastanza vicino".
+## vano) o a un capo di una scala (entro STAIRS_KEEP_CLEAR): lì non ci si ferma, né come
+## punto personale né come "arrivato abbastanza vicino". L'utente vedeva l'appuntato
+## sempre "incastrato" in cima alla scala di casa sua: era arrivato e stava lì.
 func in_doorway(point: Vector3) -> bool:
+	for end: Vector3 in _stair_ends():
+		if Vector2(point.x - end.x, point.z - end.z).length() < STAIRS_KEEP_CLEAR and absf(point.y - end.y) < 1.0:
+			return true
 	for door: Node in _npc.get_tree().get_nodes_in_group(&"porte"):
 		if not door.has_method(&"doorway_center"):
 			continue
@@ -184,6 +191,25 @@ func in_doorway(point: Vector3) -> bool:
 		if Vector2(point.x - c.x, point.z - c.z).length() < DOORWAY_KEEP_CLEAR and absf(point.y - c.y) < 1.5:
 			return true
 	return false
+
+
+## I capi delle scale (NavigationLink3D) in coordinate del mondo, cercati una volta.
+static var _stairs: Array[Vector3] = []
+static var _stairs_tree_id := -1
+
+
+func _stair_ends() -> Array[Vector3]:
+	var scene := _npc.get_tree().current_scene
+	if scene == null:
+		return _stairs
+	if _stairs_tree_id != scene.get_instance_id():
+		_stairs.clear()
+		_stairs_tree_id = scene.get_instance_id()
+		for node: Node in scene.find_children("*", "NavigationLink3D", true, false):
+			var link := node as NavigationLink3D
+			_stairs.append(link.global_transform * link.start_position)
+			_stairs.append(link.global_transform * link.end_position)
+	return _stairs
 
 
 # --- Percorso ---------------------------------------------------------------------
@@ -304,8 +330,28 @@ func spot_near(center: Vector3) -> Vector3:
 			length += path[i - 1].distance_to(path[i])
 		if not path.is_empty() and length < SPOT_RADIUS * 2.5 and not in_doorway(wanted):
 			spot = Vector3(wanted.x, center.y, wanted.z)
+	if in_doorway(spot):
+		spot = _clear_spot(map, center, base, angle, spot)
 	_spots[center] = spot
 	return spot
+
+
+## Il segnaposto sta su una soglia o in cima a una scala: cerca attorno, sempre più
+## lontano, un punto della navmesh allo stesso piano che non lo sia.
+func _clear_spot(map: RID, center: Vector3, base: Vector3, angle: float, fallback: Vector3) -> Vector3:
+	for radius: float in [1.2, 1.8, 2.4]:
+		for i in 8:
+			var probe := center + Vector3(radius, 0.0, 0.0).rotated(Vector3.UP, angle + TAU * float(i) / 8.0)
+			var p := NavigationServer3D.map_get_closest_point(map, probe)
+			if _flat(p - probe).length() > 0.3 or absf(p.y - base.y) > 0.3 or in_doorway(p):
+				continue
+			var path := NavigationServer3D.map_get_path(map, base, p, true)
+			var length := 0.0
+			for k in range(1, path.size()):
+				length += path[k - 1].distance_to(path[k])
+			if not path.is_empty() and length < radius * 2.5:
+				return Vector3(p.x, center.y, p.z)
+	return fallback
 
 
 ## Un blocco vero: una riga nel diario dei blocchi (user://blocchi.txt) e in F3.
