@@ -733,6 +733,9 @@ func _build_animation(def: Dictionary) -> Animation:
 # non si staccano dal manico.
 
 const KEY_STEP := 0.1
+## Mezza larghezza e mezza profondità del busto, e lo spessore del braccio (metri).
+const TORSO_HALF := Vector2(0.19, 0.12)
+const ARM_RADIUS := 0.055
 const BONE_SPINE := Vector3(0, 0.07, 0)
 const BONE_UPPER := Vector3(0, -0.27, 0)
 ## Dal polso alla presa (il palmo).
@@ -805,6 +808,20 @@ static func _arm_cost(shoulder: Transform3D, sx: float, q: Array, goal: Dictiona
 	var inward := 0.1 - elbow.x * sx
 	if inward > 0.0:
 		c += inward * inward * 300.0
+	# il braccio non entra nel busto: punti lungo braccio e avambraccio, nello spazio della
+	# schiena, fuori da un'ellisse grande come il busto (più lo spessore del braccio)
+	var to_spine := shoulder.affine_inverse()
+	var spine_off := Vector3(0.245 * sx, 0.46, 0)
+	var upper := shoulder * Transform3D(_basis_deg(sh), Vector3.ZERO)
+	var fore := upper * Transform3D(_basis_deg(Vector3(el, 0, 0)), BONE_UPPER)
+	var samples: Array[Vector3] = [upper * (BONE_UPPER * 0.6), elbow, fore * (BONE_WRIST * 0.5), fore * BONE_WRIST, hand.origin]
+	for point: Vector3 in samples:
+		var lp := to_spine * point + spine_off
+		if lp.y < -0.05 or lp.y > 0.52:
+			continue
+		var inside := pow(lp.x / (TORSO_HALF.x + ARM_RADIUS), 2) + pow(lp.z / (TORSO_HALF.y + ARM_RADIUS), 2)
+		if inside < 1.0:
+			c += pow(1.0 - sqrt(inside), 2) * 40.0
 	# e non va dietro la schiena (nel verso del busto)
 	var back := (shoulder.affine_inverse() * elbow).z - 0.02
 	if back > 0.0:
@@ -983,15 +1000,15 @@ static func _hoe_keys() -> Array:
 		J_KNEE_L: Vector3(-22, 0, 0), J_KNEE_R: Vector3(-16, 0, 0)})
 	var pull := _body(HOE_STANCE, {"y": HIPS_Y - 0.05, J_SPINE: Vector3(-28, -8, 0), J_HEAD: Vector3(16, 6, 0),
 		J_KNEE_L: Vector3(-18, 0, 0), J_KNEE_R: Vector3(-14, 0, 0)})
-	var r_up := {"pos": Vector3(0.1, 1.3, -0.46), "dir": Vector3(0, 0.5, -0.87), "w": 3.0}
+	var r_up := {"pos": Vector3(0.2, 1.26, -0.54), "dir": Vector3(0.25, 0.5, -0.83), "w": 3.0}
 	var r_hit := {"pos": Vector3(0.06, 0.74, -0.48), "dir": Vector3(0, -0.75, -0.66), "w": 3.0}
-	var r_pull := {"pos": Vector3(0.06, 0.86, -0.36), "dir": Vector3(0, -0.85, -0.53), "w": 3.0}
+	var r_pull := {"pos": Vector3(0.07, 0.86, -0.42), "dir": Vector3(0, -0.85, -0.53), "w": 3.0}
 	return _tool_keys(HOE_LENGTH, [
-		{"t": 0.0, "pose": up, "right": r_up, "left_grip": -0.08},
-		{"t": 0.55, "pose": down, "right": r_hit, "left_grip": -0.08},
-		{"t": 0.7, "pose": down, "right": r_hit, "left_grip": -0.08},
-		{"t": 1.15, "pose": pull, "right": r_pull, "left_grip": -0.08},
-		{"t": HOE_LENGTH, "pose": up, "right": r_up, "left_grip": -0.08},
+		{"t": 0.0, "pose": up, "right": r_up, "left_grip": 0.0},
+		{"t": 0.55, "pose": down, "right": r_hit, "left_grip": 0.0},
+		{"t": 0.7, "pose": down, "right": r_hit, "left_grip": 0.0},
+		{"t": 1.15, "pose": pull, "right": r_pull, "left_grip": 0.0},
+		{"t": HOE_LENGTH, "pose": up, "right": r_up, "left_grip": 0.0},
 	], &"zappa")
 
 
