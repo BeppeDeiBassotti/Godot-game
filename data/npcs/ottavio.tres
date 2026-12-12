@@ -766,7 +766,7 @@ dislikes = Array[StringName]([&"piazzetta", &"libri"])
 [sub_resource type="Resource" id="Resource_5jtjd"]
 script = ExtResource("13_48mq1")
 situation = &"chiacchiera"
-text = "Le capre sanno quando cambia il tempo. E anche altre cose."
+text = "Ginevra sa quando cambia il tempo. E anche altre cose."
 npc_id = &"ottavio"
 
 [sub_resource type="Resource" id="Resource_nf1of"]

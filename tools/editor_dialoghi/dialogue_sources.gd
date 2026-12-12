@@ -180,6 +180,7 @@ static func _write(path: String, data: Dictionary) -> Error:
 ## Le condizioni dopo @ in una chiave, con come si dicono a parole (tools/voci/_base.gd).
 const CONDITIONS := {
 	"bassa": "se è di cattivo umore", "alta": "se è di buon umore",
+	"scosso": "se è ancora scosso da uno spavento",
 	"amico": "se ti vuole bene", "nemico": "se ce l'ha con te",
 	"notte": "di notte", "mattina": "di mattina", "sera": "di sera",
 	"lavoro": "al lavoro", "casa": "a casa sua", "ospite": "in casa d'altri", "fuori": "in giro",
