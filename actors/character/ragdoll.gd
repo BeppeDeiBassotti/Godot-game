@@ -20,6 +20,11 @@ const TWIST_DEG := 25.0
 ## Trascinare: quanto forte il busto insegue la presa (1/s) e la velocità massima (m/s).
 const PULL := 7.0
 const PULL_MAX := 3.5
+## Quanto è lungo uno stinco (m), per trovare i piedi dalle ginocchia (span()).
+const SHIN := 0.45
+## Il mirino prende il morto entro questa distanza dalla linea testa-piedi (m):
+## circa mezzo busto, così vale solo guardando il corpo e non l'erba lì accanto.
+const AIM_RADIUS := 0.22
 
 var _model: Node3D
 var _joints: Array[Node3D] = []
@@ -81,7 +86,7 @@ func hips_position() -> Vector3:
 	return _bodies[0].global_position if not _bodies.is_empty() else global_position
 
 
-## Il corpo disteso come segmento, dalla testa alle ginocchia: serve al mirino del
+## Il corpo disteso come segmento, dalla testa ai piedi: serve al mirino del
 ## giocatore per trovare il morto ovunque lo guardi (Player._npc_in_aim).
 func span() -> Array[Vector3]:
 	var head := hips_position()
@@ -94,7 +99,29 @@ func span() -> Array[Vector3]:
 			&"KneeL", &"KneeR":
 				knees += _bodies[i].global_position
 				n += 1
-	return [head, knees / n if n > 0 else hips_position()]
+	if n == 0:
+		return [head, hips_position()]
+	knees /= n
+	# i piedi: uno stinco oltre le ginocchia, nella direzione delle cosce
+	var feet := knees + (knees - hips_position()).normalized() * SHIN
+	return [head, feet]
+
+
+## Il punto del corpo più vicino alla linea di mira `from`→`to`: la linea testa-piedi
+## e il centro di ogni pezzo (braccia comprese). Restituisce [punto sulla mira, punto sul corpo].
+func closest_to_aim(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var ends := span()
+	var seg := Geometry3D.get_closest_points_between_segments(from, to, ends[0], ends[1])
+	var best: Array[Vector3] = [seg[0], seg[1]]
+	var best_d := (seg[0] as Vector3).distance_to(seg[1])
+	for b in _bodies:
+		var c := (b.get_child(0) as Node3D).global_position
+		var on_aim := Geometry3D.get_closest_point_to_segment(c, from, to)
+		var d := on_aim.distance_to(c)
+		if d < best_d:
+			best_d = d
+			best = [on_aim, c]
+	return best
 
 
 ## Tira il busto verso `point` (chi trascina). Chiamata a ogni fotogramma di fisica.
