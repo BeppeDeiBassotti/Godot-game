@@ -87,7 +87,8 @@ static func bell_strokes(hour: int) -> int:
 
 
 ## Volume (0..1) di ogni suono d'ambiente all'ora `hour` (0..24, con i minuti).
-## Uccelli dall'alba al tramonto, grilli di notte, vento sempre (più forte di notte).
+## Uccelli dall'alba al tramonto, grilli di notte. Niente vento: il fruscio continuo
+## sembrava il mare ed è stato tolto su richiesta dell'utente.
 ## `bird_trees` = alberi intorno a chi ascolta: il coro di fondo degli uccelli è forte
 ## solo nel bosco (BirdSong.bed_amount); -1 = non contare gli alberi.
 static func ambience_mix(hour: float, bird_trees: int = -1) -> Dictionary:
@@ -96,7 +97,6 @@ static func ambience_mix(hour: float, bird_trees: int = -1) -> Dictionary:
 	return {
 		&"amb_uccelli": birds,
 		&"amb_grilli": 1.0 - day,
-		&"amb_vento": lerpf(0.7, 0.4, day),
 	}
 
 

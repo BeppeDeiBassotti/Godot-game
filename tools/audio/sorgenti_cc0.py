@@ -152,8 +152,7 @@ SUONI: list[tuple] = [
 		{"picco": 0.8, **_oga("ianzazz", "zombie-noises-and-moans")}),
 	("zombie_morte", "oga-9", "zombie-noises-and-moans/zombienoises/zombienoise1.ogg",
 		{"picco": 0.8, **_oga("ianzazz", "zombie-noises-and-moans")}),
-	# Botti: fucile e pistola "giocattolo", esplosione corta e tonda
-	("sparo_fucile", "oga-3", "toy-double-barrel-shotgun-sounds/toy-double-barrel-shotgun-right-trigger.wav", {"picco": 0.95, **_TOY}),
+	# Botti: pistola "giocattolo" (il fucile ha un tonfo profondo generato da genera_suoni.py), esplosione corta e tonda
 	("sparo_pistola", "oga-3", "toy-double-barrel-shotgun-sounds/toy-double-barrel-shotgun-left-trigger.wav", {"picco": 0.9, **_TOY}),
 	("ricarica", "oga-3", "toy-double-barrel-shotgun-sounds/toy-double-barrel-shotgun-cocked.wav", {"picco": 0.55, **_TOY}),
 	*_serie("esplosione", "oga-9", ["explosions-4/explosion3.ogg", "explosions-4/explosion1_0.ogg"],
