@@ -177,6 +177,7 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	if _body.is_inside_tree():
 		var gun := weapon != null and (weapon.is_firearm() or weapon.explodes())
 		WorldState.report_hit(attacker_id, _body.character_id, outcome, gun, WorldState.place_at(_body.global_position, 6.0))
+	_body.last_hit_dir = dir
 	if down and _body.is_inside_tree():
 		WorldState.noise_made.emit(_body.global_position, FALL_SEEN_METERS, &"a_terra")  # chi è lì si volta (Reflex)
 	_body.got_hit.emit(attacker_id, amount, down)
