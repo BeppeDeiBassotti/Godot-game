@@ -50,6 +50,10 @@ func _process(_d: float) -> void:
 	if _aim and _hands.firearm != null:
 		if _relief > 0.0:
 			_hands.weapon.sight_relief = _relief
+		_hands._weapons._aim = 1.0  # come mirando: niente mirino a tacche sopra la vista
+		_hands.camera().near = HandsWeapons.AIM_NEAR
+		if _hands.weapon.aim_fov > 0.0:
+			_hands.camera().fov = _hands.weapon.aim_fov
 		_hands._weapons.rig.position = _hands._weapons.sight_offset()
 		_hands._weapons.rig.rotation = Vector3.ZERO
 	_frames += 1
