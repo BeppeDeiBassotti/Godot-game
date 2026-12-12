@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- **Vestiti di Ernesto rifatti, con tre abiti** (PR #265): gilet chiuso con tre bottoni gialli per parte, taschini e fibbia sulla cintura; abito da lavoro con bretelle continue, maniche rimboccate e stivali; pigiama con berretto da notte. Cambia da solo: pigiama per dormire e la sera in casa, lavoro per legna e orto, grembiule solo quando intaglia. Nuovi pezzi di corpo: `BodyMesh.sweep` (strisce continue), `OutfitRules`, `NpcLook`.
+
 ### Interazione
 - **Si capisce quando ti sparano** (PR #261): chi ti spara ora ha la pistola puntata a braccia tese e rincula a ogni colpo; alla canna si vede un lampo con un attimo di luce, fumo e bossolo, il colpo si sente da dove parte e la scia del proiettile è più grossa e visibile. Quando ti colpiscono compaiono archi rossi attorno al mirino dalla parte da cui è arrivato il colpo (girano con te), i bordi dello schermo diventano rossi, la camera dà uno scossone e senti un botto sordo. Se il proiettile ti passa vicino senza prenderti: fischio, arco giallo dalla parte dello sparo e un piccolo sobbalzo.
 - **Missioni, e la prima: i porcini di Tóni** (PR #257): col tasto **M** si apre il menu delle missioni, con i passi fatti e da fare, i consigli e la ricompensa. Quando a Tóni piaci almeno +5 ti chiede una mano: tre porcini veri, di qualunque tipo. Ma tu i funghi non li conosci: finché non prendi la **Guida ai funghi** nella nuova biblioteca del municipio ogni fungo è "Fungo sconosciuto". Il patentino dal sindaco è consigliato (senza si rischia la multa). Se gli porti un falso porcino lo riconosce; con tre porcini veri ti dà una toma intera. Il sistema è pronto per altre missioni.
