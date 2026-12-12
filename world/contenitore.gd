@@ -64,7 +64,7 @@ func interact(by: Node) -> void:
 		return
 	var names: PackedStringArray = []
 	for item in inventory.items:
-		names.append(item.display_name)
+		names.append(MushroomLore.shown_name(item.definition, WorldState.player_knowledge))
 	_say("%s: %s" % [display_name, ", ".join(names) if not names.is_empty() else "vuoto"])
 
 

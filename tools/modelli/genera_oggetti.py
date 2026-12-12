@@ -149,6 +149,17 @@ def formaggio() -> Mesh:
 	return m
 
 
+def toma_intera() -> Mesh:
+	"""Una forma intera di toma: il cilindro basso con la crosta grigio-paglia e lo
+	scalzo leggermente bombato, uno spicchio già tagliato che mostra la pasta chiara."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.13, 10, 0.0, 0.085, by_normal("paglia", "legno_chiaro"))
+	m.prism_y((0, 0, 0), 0.11, 10, 0.085, 0.095, "paglia")
+	# lo spicchio tagliato: un cuneo di pasta chiara appoggiato accanto
+	m.extrude([(0.15, 0.0, -0.03), (0.24, 0.0, 0.0), (0.15, 0.0, 0.03)], (0, 0.07, 0), by_normal("crema", "paglia"))
+	return m
+
+
 def salame() -> Mesh:
 	m = Mesh()
 	cil_z(m, (0, 0, 0), 0.028, -0.1, 0.1, "rosso_scuri", 7)
@@ -1280,6 +1291,8 @@ CATALOGO = [
 	Item("pomodoro", "Pomodoro", "cibo", 0.12, pomodoro),
 	Item("pane", "Pagnotta", "cibo", 0.4, pane),
 	Item("formaggio", "Toma", "cibo", 0.3, formaggio),
+	# la ricompensa della missione dei porcini (data/missioni/porcini_toni.tres)
+	Item("toma_margaro", "Toma del margaro", "cibo", 1.8, toma_intera),
 	Item("salame", "Salame", "cibo", 0.3, salame),
 	Item("minestra", "Scodella di minestra", "cibo", 0.5, minestra),
 	Item("vino", "Bottiglia di vino", "cibo", 1.0, vino),
@@ -1401,6 +1414,8 @@ RICORDI = [
 	("lettera_licenziamento", "Lettera da Milano", "lettera", "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\" Spiegazzata e poi stirata con la mano."),
 	# il Comune (scheda 17): lo fa il sindaco in municipio, non sta in nessun contenitore
 	("patentino_funghi", "Patentino per i funghi", "lettera", "Comune di Pianvecchio. Autorizzazione alla raccolta dei funghi epigei, valida un anno. Timbro, firma e una macchia di caffè."),
+	# la biblioteca del municipio: senza, il giocatore non riconosce i funghi (MushroomLore)
+	("guida_funghi", "Guida ai funghi", "diario", "\"Funghi delle Alpi occidentali\", edizione 1983, col timbro della Biblioteca comunale. Disegni a colori, e un teschietto a matita accanto a quelli velenosi. A sfogliarla, i funghi hanno un nome."),
 	# Ottavio
 	("foto_ginevra", "Fotografia di Ginevra", "fotografia", "Una capra in posa, con un fiocco rosso. Dietro: \"Ginevra, che sa le cose\"."),
 	("barattolo_monete", "Barattolo di monete", "barattolo", "Pieno di monete. Sul coperchio: \"per il veterinario di Ginevra\"."),
@@ -1435,6 +1450,7 @@ DESCRIZIONI = {
 	"pomodoro": ("Un pomodoro maturo, l'ultimo della stagione.", ("verdura",)),
 	"pane": ("Una pagnotta di segale, con la crosta dura. Dura una settimana.", ("pane",)),
 	"formaggio": ("Uno spicchio di toma d'alpeggio. Sa di stalla, nel senso buono.", ("formaggio",)),
+	"toma_margaro": ("Una forma intera di toma, quaranta giorni nella cantina della baita di Tóni. Crosta grigia, pasta che sa di erba alta e di capra.", ("formaggio",)),
 	"salame": ("Un salame stagionato in cantina.", ("salume",)),
 	"minestra": ("Minestra di verdure e orzo, ancora tiepida.", ("piatto",)),
 	"vino": ("Rosso della casa. L'etichetta è scritta a mano.", ("bevanda", "vino")),

@@ -59,6 +59,10 @@ enum Kind {
 	OPEN_SECRET,    ## apre "Quello che so…": i segreti di lui che il giocatore sospetta o sa (SecretTalk)
 	PICK_SECRET,    ## sceglie il segreto `secret`: apre le leve
 	SECRET_LEVER,   ## usa la leva `act` (SecretTalk.CONFRONT / SILENCE / BLACKMAIL) su `secret`
+	QUEST_ASK,      ## "Ti serve una mano?": chi dà la missione `quest` la propone (QuestTalk)
+	QUEST_YES,      ## accetta la missione proposta
+	QUEST_NO,       ## la lascia stare, per ora
+	QUEST_TURN_IN,  ## torna sulla missione in corso: la consegna o si fa dire cosa manca
 }
 
 var kind: Kind
@@ -74,6 +78,8 @@ var memory: Memory
 var template: RumorTemplate
 var goal: Goal
 var favour: GoalDefinition
+## La missione, per le righe QUEST_* (QuestTalk).
+var quest: QuestDefinition
 ## PhraseActs.FLIRT / THREAT / ACCUSE / CALM, per le righe PRESS.
 var act: StringName = &""
 ## Il segreto, per le righe PICK_SECRET e SECRET_LEVER.
@@ -114,7 +120,8 @@ func npc_answers() -> bool:
 		Kind.PROMISE_YES, Kind.PROMISE_NO, Kind.INVITE_YES, Kind.INVITE_NO, Kind.CHALLENGE,
 		Kind.WHERE_IS, Kind.BOND_WITH, Kind.PLACE, Kind.VERIFY, Kind.SHOW, Kind.TONE, Kind.PRESS, Kind.SECRET_LEVER, Kind.TRADE,
 		Kind.NAME_SAY, Kind.NAME_NICKNAME, Kind.NAME_REFUSE, Kind.NAME_OFFER, Kind.OFFER, Kind.ACTIVITY, Kind.EXPLAIN, Kind.PERMIT,
-		Kind.INTEREST, Kind.GIFT, Kind.COUNTER_CHAT, Kind.CURIOUS, Kind.THRESHOLD]
+		Kind.INTEREST, Kind.GIFT, Kind.COUNTER_CHAT, Kind.CURIOUS, Kind.THRESHOLD,
+		Kind.QUEST_ASK, Kind.QUEST_YES, Kind.QUEST_NO, Kind.QUEST_TURN_IN]
 
 
 ## La chiave con cui la conversazione ricorda di averla già chiesta ("" = non si segna:

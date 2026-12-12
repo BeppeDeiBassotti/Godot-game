@@ -283,6 +283,35 @@ static func voice() -> VoiceProfile:
 		"debito_scusa": ["Mh. Quando vendo le tome.", "Lo so."],
 		"prestito_si": ["Mh. Tieni. {soldi}."],
 		"prestito_no": ["No. Mh."],
+		# la sua missione: tre porcini per una toma (data/missioni/porcini_toni.tres, QuestTalk)
+		"missione_porcini_toni_offerta": [
+			"Mh. Una mano, sì. Mi servono tre porcini. Porcini veri, di quelli buoni: che tipo non importa. Tu i funghi li conosci? No. Si vede. In municipio c'è la biblioteca, c'è un libro coi disegni: prendilo. E fai il patentino dal sindaco, che l'appuntato le multe le fa volentieri. Eh, Bianchina?",
+			"Eh. Adesso che ti conosco un po', sì. Tre porcini, mi servono. Edulis, pinicola, quello nero, quello d'estate: basta che sia porcino. Ma tu un porcino non lo distingui da una ciabatta, neh. Vai in municipio, nella biblioteca c'è il libro dei funghi. E il patentino, che il sindaco ci tiene. Mh.",
+		],
+		"missione_porcini_toni_accettata": [
+			"Bene. Tre porcini. Chi va per funghi senza libro torna col mal di pancia, ricordatelo. Se me li porti, c'è una toma per te. Intera.",
+			"Mh. Allora siamo d'accordo. Tu porti i porcini, io ti do la toma. Bianchina fa da testimone.",
+		],
+		"missione_porcini_toni_rifiutata": [
+			"Mh. Come vuoi. I porcini non scappano.",
+			"Boh. Chi non ha voglia, non ha voglia. Bianchina, andiamo.",
+		],
+		"missione_porcini_toni_promemoria": [
+			"Allora, i porcini? Me ne mancano ancora {mancano}. Prima il libro, poi il bosco, neh.",
+			"Mh. Ancora {mancano}. Sotto i castagni, sotto gli abeti, dove c'è muschio. Chi cerca trova. Chi chiacchiera no.",
+		],
+		"missione_porcini_toni_sbagliati": [
+			"Questo? {oggetto}? Ma non è un porcino, è roba da buttare. Bianchina, guarda cosa mi porta. Leggilo, quel libro.",
+			"Eh no. {oggetto}. Questo lo dai al maiale di Ernesto, se lo vuole. Porcini, ti ho detto. Porcini veri.",
+		],
+		"missione_porcini_toni_finita": [
+			"Mh. Tre porcini. Belli sodi. Bianchina, hai visto? Il forestiero impara. Tieni: la toma. Quaranta giorni di cantina, non mangiarla tutta in una volta.",
+			"Eh. Porcini. Veri. Allora non sei uno che chiacchiera e basta. Tieni la toma, è la migliore della cantina. Non dirlo alla Pina, che a lei do quelle piccole.",
+		],
+		"missione_porcini_toni_niente_posto": [
+			"Ti darei la toma, ma sei carico come un mulo. Fai posto e torna.",
+			"Mh. Dove te la metto, la toma? In testa? Svuota lo zaino e torna.",
+		],
 	})
 	# argomenti preferiti, regali, fretta (InterestTalk, GiftTalk, Hurry)
 	V.extend(v.book, &"toni", GUSTI)
