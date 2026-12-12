@@ -37,3 +37,6 @@ override.cfg
 esportati/
 *.blend1
 untitled.blend
+
+# Registri delle partite (GameLog, F4/F8): restano sul PC, Claude li legge da lì
+registri/

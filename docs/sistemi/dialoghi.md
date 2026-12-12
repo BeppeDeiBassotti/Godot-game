@@ -83,6 +83,20 @@ Dove: scheda 11 sezione 2l, decisione dell'utente.
 
 Il campo (T) compare solo se l'abitante ha fatto una domanda precisa, `DialogueSession.can_type()` = `is_asked()`: una cosa d'altri da spiegare (sfida) oppure un invito o una richiesta (`awaits_yes_or_no()`: solo sì o no, il resto ha `scritto_si_o_no`). Una domanda nuova che vuole una risposta scritta si aggiunge in `is_asked()` con il suo caso in `FreeTalk.say()`; non riaprire il campo "sempre". Minaccia, accusa, calma e fare il filo sono le righe di "Cambia registro…" in "Due chiacchiere" (`PressTalk.options()` / `use()`, `DialogueOption.Kind.PRESS` con `act`).
 
+Eccezione decisa dall'utente il 12/12/2026: con chi parla con Claude (sotto, "Voce con Claude") il campo c'è sempre.
+
+## Voce con Claude
+
+Dove: `sim/voice/live_voice.gd` (`LiveVoice`, logica pura), `sim/voice/live_voice_card.gd` (`LiveVoiceCard`), le schede in `data/voce_ai/<abitante>.tres` (per ora solo `ernesto.tres`), la rete in `ui/voce_ai/dialogue_ai_voice.gd` (`DialogueAiVoice`, figlio della finestra di dialogo). Guida per l'utente: `docs/VOCE_CLAUDE.md`. Richiesta dell'utente del 12/12/2026: "colleghiamo Ernesto, con il suo carattere e tutto quanto".
+
+- **La simulazione decide cosa, Claude come.** Una frase scritta passa prima da `DialogueSession.say_text()` come sempre: il mini-modello la capisce, le regole fanno le conseguenze (affetto, sospetto, ricordi, minacce, affari, voci) e scrivono la battuta (`npc_line`). Solo dopo Claude Haiku (`claude-haiku-5-5`, ragionamento basso) riceve la battuta decisa, la situazione e la frase del giocatore, e la ridice con la voce del personaggio. Le conseguenze quindi passano solo dalle porte di sempre.
+- **Cosa parte verso il modello**: la scheda del carattere (senza segreti), le note e gli esempi del frasario, gli argomenti **che il giocatore può tirare fuori adesso** (`available_topics()`: niente argomenti legati a indizi che non ha) **al livello che l'intesa concede** (`VoicePrompt.topic_line`), ora e giorno, posto, cosa direbbe di stare facendo (`ActionTalk.clause`, quindi la copertura se fa una cosa di nascosto), umore (`MoodRules.word`), bisogni sotto 30, cosa pensa del giocatore e il nome che sa, i suoi ricordi del giocatore. **Non partono mai** `NpcMind.secrets` né le risposte sopra il livello concesso (`tests/unit/test_live_voice.gd` lo controlla per Ernesto a ogni intesa).
+- **Risposta libera**: se il gioco non aveva una riga per la frase (`FreeTalk.why_not`, segnato in `DialogueSession.free_fallback`) il modello risponde da sé, dentro la scheda e gli argomenti concessi; le accuse non le conferma mai.
+- **Ripiego**: senza chiave, offline, errore o oltre 20 secondi si mostra la battuta scritta del gioco, con il motivo in piccolo. Chi è terrorizzato o di fretta non apre il dialogo (TalkGate) anche con Claude.
+- **Chiave**: la stessa della sfera onnisciente, in `user://sfera_onnisciente.cfg` (sezione `[claude]`) o nella variabile `ANTHROPIC_API_KEY`; mai nel repository (è pubblico). La prima volta si incolla nel campo del dialogo con Ernesto (testo che comincia con `sk-ant-`). `[voce_ai] attiva = false` nello stesso file la spegne.
+- **Memoria della chiacchierata**: gli ultimi scambi con ogni abitante restano finché il gioco è aperto (non si salvano: quello che conta per la simulazione è già nei ricordi). Le battute del menu restano quelle scritte; solo le frasi scritte passano da Claude.
+- **Un abitante nuovo**: basta una scheda `data/voce_ai/<id>.tres` (solo fatti che direbbe a chiunque).
+
 ## Parole grosse e parole dolci
 
 Dove: scheda 11 sezione 2h.
