@@ -44,4 +44,10 @@ static func lines() -> Dictionary:
 
 		# compagne delle battute che avevano una sola variante per lo stato
 		"accusa_basta@nemico": ["Si verbalizza che Lei ha esaurito la pazienza del Comune. E il Comune ne aveva poca."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Chi ha autorizzato?! Cioè... aiuto!", "Uno sparo nel mio comune! Al riparo, primo il sindaco!"],
+		"riflesso_rumore": ["Chi va là? Si qualifichi!", "Cos'è stato? Lo metto all'ordine del giorno."],
+		"riflesso_caduta": ["Cos'è caduto? Se è patrimonio comunale, qualcuno risponde.", "Oh! Che fracasso irregolare."],
+		"riflesso_a_terra": ["Cittadino! Si è fatto male?!", "È caduto! Qualcuno provveda! Io coordino!"],
 	}

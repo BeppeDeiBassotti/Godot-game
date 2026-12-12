@@ -44,4 +44,10 @@ static func lines() -> Dictionary:
 
 		# compagne delle battute che avevano una sola variante per lo stato
 		"accusa_basta@nemico": ["Basta. Lei accusa e io assolvo: è il mio mestiere. Ma oggi con Lei faccio sciopero."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Gesù, Giuseppe e Maria!", "Uno sparo! Cioè... Signore, pietà!"],
+		"riflesso_rumore": ["Chi va là? Cioè, chi è?", "Santo cielo, cos'è stato?"],
+		"riflesso_caduta": ["Oh! Non era il candelabro, vero?", "Cos'è caduto? Ehm."],
+		"riflesso_a_terra": ["Figliolo! Tutto bene?!", "Madonna santa, è caduto! Aiutiamolo!"],
 	}

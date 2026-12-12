@@ -23,6 +23,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Comandi sui cadaveri** (PR #250): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
 
 ### Dialoghi
+- **I dialoghi seguono le ultime decisioni sui personaggi** (PR #264): l'Ines è nata in paese, è stata a Genova da ragazza e si è sposata là a vent'anni (non "salita da Genova" a ventidue); Gigi non beve più dal 2017 e nelle battute non si versa più da bere (tonica); il cane di Ottavio si chiama **Otto** e il maiale di Ernesto **la Contessa**, anche quando li accarezzi.
+- **Il primo riflesso ha la voce di ognuno** (PR #264): a uno sparo, un rumore, una cosa che cade o uno che va a terra, ogni abitante reagisce con parole sue (Ernesto "Boja! Chi spara?", l'Ines "Madonna santa! Michele!", il dottore "Lasciatemi passare, sono... sono il dottore!"). 128 battute nuove.
 - **L'umore comanda le parole** (PR #258): chi è giù di morale o ce l'ha con te non ti saluta più allegro tre volte su quattro: dice solo le battute di quello stato. Nelle ore dopo uno spavento è "scosso" e parla da scosso. Nelle giornate buone saluta, chiacchiera e ti congeda da contento.
 - **La paura ha la voce di ognuno** (PR #258): chi tira dritto terrorizzato (spari, morti, zombie, ti rivede dopo una cosa grave), chi ha fretta, chi grida da dietro la porta non dice più la stessa frase di tutti. Ernesto fa muro, Rosa raduna tutti nell'osteria, Gigi va in cantina, Aldo dà ordini e scappa, Don Livio balbetta in latino, Michele quasi tace.
 - **830 battute nuove** (PR #258) per i 16 abitanti: paura, fretta, scosso, giù di morale, rancore, giornate felici.

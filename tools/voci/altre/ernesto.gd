@@ -498,7 +498,7 @@ static func lines() -> Dictionary:
 		"lamentela:divertimento": ["Le giornate sono lunghe come un inverno. Almeno una briscola, boja."],
 		"lamentela:igiene": ["Ho addosso la polvere di una settimana. Ci vuole acqua calda e sapone di quello forte."],
 		"lamentela:scopo": ["Un uomo senza lavoro è un piccone appeso al muro. Arrugginisce."],
-		"lamentela:socialita": ["Sono giorni che parlo solo col maiale. E il maiale non risponde."],
+		"lamentela:socialita": ["Sono giorni che parlo solo con la Contessa. E il maiale non risponde."],
 		# sostanze (SubstanceSight, OfferTalk, abitudini)
 		"mondo_agitato": [
 			"<<Stia|Sta'>> fermo un momento. Mi <<sembra|sembri>> un mulo con le vespe.",
@@ -553,7 +553,7 @@ static func lines() -> Dictionary:
 		"mondo_niente": ["Novità? La nebbia sale, la nebbia scende. Questa è la novità."],
 		"mondo_pipi": [
 			"Boja! C'è il gabinetto, e c'è anche il bosco! Non la piazza!",
-			"Ma <<si vergogni|vergognati>>! Neanche il mio maiale fa così.",
+			"Ma <<si vergogni|vergognati>>! Neanche la Contessa fa così. Ed è un maiale.",
 		],
 		"mondo_velato": ["Grigio. Né sole né pioggia. Il tempo dei pensieri."],
 		# morti, soccorso (LawRules, Mortality)
