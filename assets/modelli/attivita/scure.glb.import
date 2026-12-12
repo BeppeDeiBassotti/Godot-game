@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b7mvoa5cqhjbl"
-path="res://.godot/imported/fioriera_aiuola.glb-4a6b9f0780b9aa344c0673718e946e8b.scn"
+uid="uid://beeni141ikohx"
+path="res://.godot/imported/scure.glb-cdfa62f7afc349182bc23128111a28f0.scn"
 
 [deps]
 
-source_file="res://assets/modelli/paesaggio/fioriera_aiuola.glb"
-dest_files=["res://.godot/imported/fioriera_aiuola.glb-4a6b9f0780b9aa344c0673718e946e8b.scn"]
+source_file="res://assets/modelli/attivita/scure.glb"
+dest_files=["res://.godot/imported/scure.glb-cdfa62f7afc349182bc23128111a28f0.scn"]
 
 [params]
 

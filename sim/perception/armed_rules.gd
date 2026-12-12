@@ -168,7 +168,7 @@ static func notice(mind: NpcMind, ctx: WorldContext) -> Dictionary:
 		return {}
 	mind.reaction_watch["armed_at"] = now
 	var afraid: bool = seen["stance"] == Stance.AFRAID
-	ReactionRules.react(mind, Reaction.Kind.ALARM if afraid else Reaction.Kind.TRUST_DOWN, AgentState.PLAYER_ID, now)
+	ReactionRules.react(mind, Reaction.Kind.ALARM if afraid else Reaction.Kind.TRUST_DOWN, AgentState.PLAYER_ID, now, afraid)
 	if afraid and seen["drawn"] and seen["threat"] == Threat.GUN:
 		Hostility.raise(mind.relationship_with(AgentState.PLAYER_ID), Hostility.Level.FLEEING)
 	return seen
