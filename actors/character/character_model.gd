@@ -56,7 +56,11 @@ func apply_appearance(skin: Color, shirt: Color, pants: Color, hair: Color, shoe
 	var colors := {&"skin": skin, &"shirt": shirt, &"pants": pants, &"hair": hair, &"shoes": shoes}
 	var materials: Dictionary = {}
 	for mi in _meshes(self):
-		var part := StringName(mi.get_meta(&"part", &"skin"))
+		# senza "part" non è un pezzo del corpo: un oggetto in mano o di scena (la zappa
+		# di chi cambia abito mentre lavora) tiene i suoi colori
+		if not mi.has_meta(&"part"):
+			continue
+		var part := StringName(mi.get_meta(&"part"))
 		if part == &"face":
 			continue  # il viso (CharacterFace) ha i suoi colori
 		if not materials.has(part):

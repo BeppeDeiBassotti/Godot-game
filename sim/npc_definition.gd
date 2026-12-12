@@ -70,5 +70,34 @@ extends Resource
 @export var outfit: Array[StringName] = []
 ## Colore dei capi e del copricapo (grembiule, cappello, sciarpa...).
 @export var accent_color := Color(0.4, 0.33, 0.25)
+## Abiti alternativi: nome (&"lavoro", &"lavoro_grembiule", &"pigiama") -> Dictionary con i campi
+## che cambiano: "shirt", "pants", "shoes", "accent" (Color), "headwear" (StringName), "outfit"
+## (Array di capi). Quando indossarli lo dice OutfitRules; vuoto = veste sempre lo stesso abito.
+@export var looks: Dictionary = {}
 ## Statura rispetto a quella di base (circa 1,8 m).
 @export_range(0.8, 1.2) var height_scale: float = 1.0
+
+
+## La scheda con l'abito `look` indosso (una copia: la risorsa condivisa non si tocca).
+## Se l'abito non esiste, o è &"", torna la scheda così com'è.
+func with_look(look: StringName) -> NpcDefinition:
+	if look == &"" or not looks.has(look):
+		return self
+	var d := looks[look] as Dictionary
+	var c := duplicate() as NpcDefinition
+	if d.has("shirt"):
+		c.shirt_color = d["shirt"]
+	if d.has("pants"):
+		c.pants_color = d["pants"]
+	if d.has("shoes"):
+		c.shoes_color = d["shoes"]
+	if d.has("accent"):
+		c.accent_color = d["accent"]
+	if d.has("headwear"):
+		c.headwear = StringName(d["headwear"])
+	if d.has("outfit"):
+		var garments: Array[StringName] = []
+		for g: Variant in d["outfit"]:
+			garments.append(StringName(g))
+		c.outfit = garments
+	return c

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Gli argomenti dell'Ines. Svelta, affettuosa, decisa, "Madonna santa"; Lei per due
 ## battute, poi tu. Su Michele è dolce e chiusa (perché vada nel bosco non lo spiega
-## nessuno). Segreti: crede che Ernesto abbia l'amante, è già sposata a Genova, è lei la
+## nessuno). Segreti: crede che Ernesto abbia l'amante, è nata in paese, è stata a Genova dai 18 ai 21 anni e lì è già sposata, è lei la
 ## "Nonna Cesira" della rivista. Sa che Ernesto non sa leggere.
 
 const T := preload("res://tools/argomenti/_base.gd")
@@ -11,17 +11,17 @@ static func topics() -> Array[DialogueTopic]:
 	return [
 		T.topic(&"i_rammendo", "Che cosa <<sta|stai>> cucendo?", {
 			"answer_surface": "Calze. In questa casa le calze si consumano come il pane.",
-			"answer_half": "Facevo la sarta. Sono salita da Genova, poi Biella, poi alla fiera di Oropa ho conosciuto Ernesto. Dicono che è troppo vecchio per me. La gente ha sempre qualcosa da dire, Madonna santa.",
+			"answer_half": "Facevo la sarta, a Genova. Ci sono stata tre anni, da ragazza: quassù non c'era niente. Poi sono tornata a casa, e ho sposato Ernesto, che mi conosce da quando ero in fasce. Dicono che è troppo vecchio per me. La gente ha sempre qualcosa da dire, Madonna santa.",
 			"min_rapport_half": 15.0, "teaches_half": [&"ines_genova"], "affection_delta": 1.0,
 		}),
-		T.topic(&"prima_di_pianvecchio", "E prima, a Genova?", {
+		T.topic(&"prima_di_pianvecchio", "E a Genova, com'era?", {
 			"requires": [&"ines_genova"], "secret_id": &"gia_sposata", "sensitivity": 8.0,
 			"answer_surface": "Il mare, il porto. La nebbia di mare, che è diversa da questa: sa di sale.",
-			"answer_half": "Sono venuta su per lavorare. Non avevo nessuno. Nessuno! ...Perché mi guardi così? Parliamo d'altro.",
+			"answer_half": "Ero scesa per lavorare. Laggiù non avevo nessuno. Nessuno! ...Perché mi guardi così? Parliamo d'altro.",
 			"min_rapport_half": 30.0, "teaches_half": [&"ines_dice_nessuno"],
-			"answer_truth": "A ventidue anni mi sono sposata, a Genova. Lui beveva. Sono scappata con una valigia e non ho mai firmato niente. Il matrimonio con Ernesto non vale, capisci? Se lo sa lui, con quella gelosia... Madonna santa.",
+			"answer_truth": "A vent'anni mi sono sposata, a Genova. Lui beveva. Sono scappata una notte con una valigia, sono tornata a casa e non ho mai firmato niente. Il matrimonio con Ernesto non vale, capisci? Se lo sa lui, con quella gelosia... Madonna santa.",
 			"min_rapport_truth": 90.0, "teaches_truth": [&"ines_gia_sposata"],
-			"lie": "Niente, prima. Lavoravo e basta. Una vita noiosa, ti addormenteresti.",
+			"lie": "Niente, laggiù. Lavoravo e basta. Una vita noiosa, ti addormenteresti.",
 			"lie_teaches": [&"ines_dice_niente_prima"],
 		}),
 		T.topic(&"i_foto", "Ho visto una foto di nozze. Tu, con un altro uomo.", {

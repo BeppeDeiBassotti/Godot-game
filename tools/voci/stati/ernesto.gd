@@ -43,4 +43,10 @@ static func lines() -> Dictionary:
 
 		# compagne delle battute che avevano una sola variante per lo stato
 		"accusa_offeso@nemico": ["Proprio <<Lei|tu>>. Con quello che <<ha|hai>> fatto. <<Si guardi|Guardati>> le mani, prima delle mie."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Boja! Chi spara?", "Fucilata. Vicina."],
+		"riflesso_rumore": ["Chi c'è, neh?", "Mh. Cos'era?"],
+		"riflesso_caduta": ["Cos'è cascato?", "Boja, che botto."],
+		"riflesso_a_terra": ["Oh! Su, su! Ti sei fatto male?", "Boja! È andato giù!"],
 	}

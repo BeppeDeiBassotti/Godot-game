@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- **Vestiti di Ernesto rifatti, con tre abiti** (PR #265): gilet chiuso con tre bottoni gialli per parte, taschini e fibbia sulla cintura; abito da lavoro con bretelle continue, maniche rimboccate e stivali; pigiama con berretto da notte. Cambia da solo: pigiama per dormire e la sera in casa, lavoro per legna e orto, grembiule solo quando intaglia. Nuovi pezzi di corpo: `BodyMesh.sweep` (strisce continue), `OutfitRules`, `NpcLook`.
+
 ### Interazione
 - **Si capisce quando ti sparano** (PR #261): chi ti spara ora ha la pistola puntata a braccia tese e rincula a ogni colpo; alla canna si vede un lampo con un attimo di luce, fumo e bossolo, il colpo si sente da dove parte e la scia del proiettile è più grossa e visibile. Quando ti colpiscono compaiono archi rossi attorno al mirino dalla parte da cui è arrivato il colpo (girano con te), i bordi dello schermo diventano rossi, la camera dà uno scossone e senti un botto sordo. Se il proiettile ti passa vicino senza prenderti: fischio, arco giallo dalla parte dello sparo e un piccolo sobbalzo.
 - **Missioni, e la prima: i porcini di Tóni** (PR #257): col tasto **M** si apre il menu delle missioni, con i passi fatti e da fare, i consigli e la ricompensa. Quando a Tóni piaci almeno +5 ti chiede una mano: tre porcini veri, di qualunque tipo. Ma tu i funghi non li conosci: finché non prendi la **Guida ai funghi** nella nuova biblioteca del municipio ogni fungo è "Fungo sconosciuto". Il patentino dal sindaco è consigliato (senza si rischia la multa). Se gli porti un falso porcino lo riconosce; con tre porcini veri ti dà una toma intera. Il sistema è pronto per altre missioni.
@@ -20,6 +23,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Comandi sui cadaveri** (PR #250): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
 
 ### Dialoghi
+- **I dialoghi seguono le ultime decisioni sui personaggi** (PR #264): l'Ines è nata in paese, è stata a Genova da ragazza e si è sposata là a vent'anni (non "salita da Genova" a ventidue); Gigi non beve più dal 2017 e nelle battute non si versa più da bere (tonica); il cane di Ottavio si chiama **Otto** e il maiale di Ernesto **la Contessa**, anche quando li accarezzi.
+- **Il primo riflesso ha la voce di ognuno** (PR #264): a uno sparo, un rumore, una cosa che cade o uno che va a terra, ogni abitante reagisce con parole sue (Ernesto "Boja! Chi spara?", l'Ines "Madonna santa! Michele!", il dottore "Lasciatemi passare, sono... sono il dottore!"). 128 battute nuove.
 - **L'umore comanda le parole** (PR #258): chi è giù di morale o ce l'ha con te non ti saluta più allegro tre volte su quattro: dice solo le battute di quello stato. Nelle ore dopo uno spavento è "scosso" e parla da scosso. Nelle giornate buone saluta, chiacchiera e ti congeda da contento.
 - **La paura ha la voce di ognuno** (PR #258): chi tira dritto terrorizzato (spari, morti, zombie, ti rivede dopo una cosa grave), chi ha fretta, chi grida da dietro la porta non dice più la stessa frase di tutti. Ernesto fa muro, Rosa raduna tutti nell'osteria, Gigi va in cantina, Aldo dà ordini e scappa, Don Livio balbetta in latino, Michele quasi tace.
 - **830 battute nuove** (PR #258) per i 16 abitanti: paura, fretta, scosso, giù di morale, rancore, giornate felici.
@@ -28,6 +33,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Meno frasi uguali tra abitanti** (PR #258): circa 140 battute che più abitanti dicevano identiche sono riscritte nella voce di ognuno (restano uguali solo i monosillabi). Corretti anche gli anni di miniera di Ernesto (22), il "pari da vent'anni" di Gigi con Bill, il Lei della Pina e il tu di Rosa.
 
 ### IA NPC
+- **Si guardano tra loro** (PR #267, scheda 25): gli abitanti alzano gli occhi su chi gli passa davanti, fanno un cenno con la mano a chi stimano, e se vedono qualcuno a terra sobbalzano anche se non l'hanno visto cadere.
+- **Uno va a vedere** (PR #267): dopo un rumore strano uno solo dei presenti dice «Vado a vedere», cammina fin lì, si guarda intorno e torna; gli altri restano girati a guardare e qualcuno indica. Da uno finito a terra ci vanno in due.
+- **Reagiscono a come ti comporti** (PR #267): se gli stai addosso fanno un passo indietro e te lo dicono, se gli sbarri la strada chiedono permesso, se li segui a lungo si voltano e ti chiedono cosa vuoi, se gli punti un'arma si gelano: chi ha paura alza le mani e arretra, chi ha fegato ti sfida.
+- **Gesti nuovi** (PR #267): mani alzate, indicare, chinarsi con le mani sulla testa quando sentono uno sparo.
+- **Porte e notte** (PR #267): una porta che si apre o sbatte fa alzare gli occhi a chi è vicino; di notte sono tutti più nervosi.
 - **Il primo riflesso** (PR #260, scheda 25): gli abitanti si accorgono di quello che succede intorno. Un rumore forte li fa voltare, una cosa che cade lì vicino la guardano, se uno finisce a terra sobbalzano e dicono qualcosa, a uno sparo sobbalzano un attimo prima di scappare. Ognuno con il suo tempo (mai tutti nello stesso istante) e secondo il carattere: chi ha fegato si gira e basta, il curioso guarda più a lungo. Sulla scena vera: a un rumore a quattro metri prima non reagiva nessuno, ora tutti in meno di mezzo secondo.
 - **Ti vedono più in fretta** (PR #260): per accorgersi di te a tre metri ci mettevano quasi due secondi, ora meno di uno. E non chiedono più «Chi c'è?» a chi hanno davanti agli occhi: la domanda resta per chi sentono senza vedere.
 - **L'appuntato non resta più in cima alla scala** (PR #256): per intagliare saliva a casa sua e si fermava appena arrivato in cima alla scala, fermo per un'ora. Ora nessuno si ferma in cima o in fondo a una scala: entra, si siede e intaglia.
@@ -48,6 +58,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Chi gira in tondo è bloccato** (PR #245): un abitante che fa avanti e indietro o gira attorno a un mobile senza avvicinarsi alla meta adesso conta come bloccato e prova i rimedi. Ogni blocco vero finisce nel file `blocchi.txt` e nella scheda F3, per trovarli giocando.
 - **Chi è terrorizzato non si ferma a parlare** (PR #243): un abitante terrorizzato (spari, morti, zombie) non apre più la finestra del dialogo: tira dritto e ti dice una battuta sopra la testa, diversa per la causa; alla porta non viene ad aprire e grida da dentro; se il terrore arriva mentre parlate, taglia e se ne va. Anche chi cammina di fretta verso un impegno importante (la scuola, la messa) o un bisogno che non aspetta non si ferma: "Non posso fermarmi, ho un impegno, la scuola!". Prima scheda di un piano per rendere gli abitanti più credibili (scheda 24: stato del momento, priorità, movimento, memoria lunga, scene recitate).
 
+### Modelli e asset
+- **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri e cestello di gerani, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; cinque tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, aiuola, vaso alto). Tutto in volumi veri, niente superfici piatte.
+
 ### Strumenti
 - **Scene recitate** (PR #243): una prova nuova in CI rifà sulla scena vera le scene in cui un abitante si comportava in modo poco credibile (oggi: Rosa terrorizzata che non deve fermarsi a parlare) e pretende la reazione giusta. Sistemato anche l'errore che dall'8/12 faceva fallire i test di `main` (la scheda dell'abitante in F3).
 
@@ -65,7 +78,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Raccogliere senza piegarsi** (PR #237): il giocatore prende le cose al volo, senza chinarsi né fermarsi; chi è accovacciato (giocatore o abitante) resta giù mentre raccoglie.
 
 ### Modelli e asset
-- **Lavori di Ernesto più veri** (PR #263): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (più lunga, con la lama larga e spessa) entra nella terra e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso.
+- **Lavori di Ernesto più veri** (PR #263): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (con la lama larga e spessa) fa lo stesso colpo dritto, con meno carica e più in basso, e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso. Corretto: cambiando abito mentre lavora, l'attrezzo in mano non prende più il colore della pelle.
 - **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
 
 ### La voce (prova)

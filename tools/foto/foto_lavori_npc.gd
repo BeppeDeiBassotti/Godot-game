@@ -1,6 +1,7 @@
 extends Node3D
 ## Fotogrammi dei lavori degli abitanti (intagliare, spaccare legna, zappare) visti da due
-## lati, per controllare le animazioni e farne una GIF. Non fa parte del gioco.
+## lati, con l'abito che il gioco gli mette per quel lavoro, per controllare le animazioni
+## e farne una GIF. Non fa parte del gioco.
 ## Uso: godot --path . res://tools/foto/lavori_npc.tscn -- cartella=/percorso [lavoro=zappare] [fotogrammi=12]
 ## Scrive <cartella>/<lavoro>_<NN>.png: a sinistra di tre quarti davanti, a destra di lato.
 
@@ -15,6 +16,7 @@ var _count := 12
 var _wait := 0
 var _models: Array[CharacterModel] = []
 var _jobs: Array[StringName] = []
+var _def := load("res://data/npcs/ernesto.tres") as NpcDefinition
 
 
 func _ready() -> void:
@@ -45,16 +47,13 @@ func _ready() -> void:
 	ground.mesh = plane
 	ground.position.y = -0.01
 	add_child(ground)
-	var def := load("res://data/npcs/ernesto.tres") as NpcDefinition
 	for c in VIEWS.size():
 		var m := MODEL.instantiate() as CharacterModel
 		m.position = Vector3((c - 0.5) * 1.5, 0, 0)
 		add_child(m)
-		m.apply_appearance(def.skin_color, def.shirt_color, def.pants_color, def.hair_color, def.shoes_color)
-		m.scale = Vector3.ONE * def.height_scale
 		var face := CharacterFace.new()
 		(m.get_node(^"Hips/Spine/Head") as Node3D).add_child(face)
-		face.build(def.hair_color, def.beard)
+		face.build(_def.hair_color, _def.beard)
 		m.rotation_degrees.y = VIEWS[c]
 		_models.append(m)
 	var cam := Camera3D.new()
@@ -68,7 +67,13 @@ func _ready() -> void:
 
 func _pose() -> void:
 	var job := _jobs[_job]
+	# l'abito che il gioco gli mette per questo lavoro (OutfitRules), di giorno fuori casa
+	var d := _def.with_look(OutfitRules.look_for_def(_def, job, 10.0, false))
 	for m in _models:
+		CharacterOutfit.clear(m)
+		m.apply_appearance(d.skin_color, d.shirt_color, d.pants_color, d.hair_color, d.shoes_color)
+		m.scale = Vector3.ONE * d.height_scale
+		CharacterOutfit.apply(m, d)
 		m.set_prop(ActivityProps.BY_ANIMATION.get(job, &""))
 		m.anim.play(job)
 		m.anim.seek(m.anim.current_animation_length * _frame / _count, true)

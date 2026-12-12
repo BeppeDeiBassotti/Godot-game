@@ -45,4 +45,10 @@ static func lines() -> Dictionary:
 		# compagne delle battute che avevano una sola variante per lo stato
 		"chiacchiera@casa": ["A casa i conti li faccio sul tavolo di cucina. Il tavolo è lo stesso, i conti pure.", "Nino è di là che fa i compiti. Cioè, che fa domande ai compiti.", "La sera rileggo il quaderno. C'è chi legge i romanzi: io leggo chi mi deve cosa.", "Di sopra c'è silenzio. Troppo. Una volta la sera c'era la radio della corriera. Lasci stare."],
 		"chiacchiera": ["Io le cose non le racconto. Le segno. È diverso, sa?", "Due etti di chiacchiere non fanno mezzo etto di fatti. Lo dico sempre a Nino."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Oddio! Nino! Dentro, subito!", "Uno sparo! E poi? Cos'altro deve succedere?"],
+		"riflesso_rumore": ["Chi è? Il negozio è chiuso!", "Cos'è stato? Me lo segno."],
+		"riflesso_caduta": ["Cos'è caduto? Chi rompe paga!", "Oh! Cos'era?"],
+		"riflesso_a_terra": ["Oddio! Si è fatto male?!", "È caduto! Qualcuno gli dia una mano!"],
 	}

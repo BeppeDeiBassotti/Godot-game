@@ -24,11 +24,11 @@ static func secrets() -> Array[Secret]:
 		]),
 		S.secret(&"gia_sposata", &"ines", {
 			"title": "Ines era già sposata", "vague_title": "La vita di Ines prima", "kind": Secret.Kind.DARK,
-			"description": "A ventidue anni ha sposato un uomo a Genova ed è scappata. Non ha mai divorziato: il matrimonio con Ernesto non vale.",
+			"description": "Nata in paese, a diciotto anni è scesa a Genova; a vent'anni ha sposato un uomo, e nel 2014 è scappata tornando a casa. Non ha mai divorziato: il matrimonio con Ernesto non vale.",
 			"fact_verb": &"bigamy", "fact_object": &"gia_sposata",
 			"told_as": "{s} era già sposata a Genova e non ha mai divorziato",
 			"vague_as": ["L'Ines è scappata da qualcuno, a Genova", "L'Ines ha un figlio a Genova"],
-			"stake": 90.0, "cover": "Sono venuta su da Genova per lavorare, non avevo nessuno.",
+			"stake": 90.0, "cover": "A Genova ci sono stata per lavorare, non avevo nessuno. Poi sono tornata a casa.",
 			"aftermath": [&"gelosia", &"rompe_coppia", &"giustizia"],
 		}, [
 			S.evidence(&"foto_di_nozze", &"foto_di_nozze", &"casa_ernesto", 60.0, "Nel doppiofondo della scatola del cucito, una foto di nozze: Ines giovane con un altro uomo."),

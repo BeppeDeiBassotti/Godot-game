@@ -75,7 +75,7 @@ static func lines() -> Dictionary:
 		],
 		"chiedi_legame_ex": [
 			"{chi}? Acqua passata. E di acqua io ne servo poca.",
-			"Con {chi} è finita, campione. Non farmi parlare, che poi mi tocca bere per dimenticare. E costa.",
+			"Con {chi} è finita, campione. Non farmi parlare, che poi mi torna la sete di una volta. E quella costa.",
 		],
 		"chiedi_legame_famiglia": [
 			"{chi}? È {ruolo}. In famiglia ci si vuole bene a turni, come al banco.",
@@ -191,7 +191,7 @@ static func lines() -> Dictionary:
 		],
 		"chiedi_vero_ammette": [
 			"...Eh. È vero. Tanto in questo paese prima o poi si sa tutto. Tranne le barzellette, quelle non le sa nessuno.",
-			"Va bene, è vero. Ma versami da bere, prima di guardarmi così.",
+			"Va bene, è vero. Ma versami una tonica, prima di guardarmi così.",
 		],
 		"chiedi_vero_boh": [
 			"Mai sentita. E al banco le sento tutte. Chi te l'ha detta?",
@@ -263,10 +263,10 @@ static func lines() -> Dictionary:
 		],
 		"commento_grave": [
 			"Madonna. Questa non fa ridere. Neanche a me, che rido di tutto.",
-			"No, no... questa è roba brutta. Versami un goccio, che mi si è gelato il sangue.",
+			"No, no... questa è roba brutta. Una volta ci avrei bevuto sopra. Adesso mi si gela il sangue e basta.",
 		],
 		"commento_stramberia": [
-			"Ma che strano. Pianvecchio è sempre più strano. Sarà l'aria. O l'acqua. Io bevo vino, per sicurezza.",
+			"Ma che strano. Pianvecchio è sempre più strano. Sarà l'aria. O l'acqua. Io bevo tonica, per sicurezza.",
 			"Eh eh. Questa la racconto giovedì alle carte. Non ci crederà nessuno, come al solito.",
 		],
 		"commento_violenza": [
@@ -864,7 +864,7 @@ static func lines() -> Dictionary:
 		],
 		"obiettivo_fallito": [
 			"Volevo {obiettivo}. Niente da fare, è andata storta. Come il giovedì a carte.",
-			"Ci ho provato, a {obiettivo}. Non è andata. Ci bevo sopra e ci penso domani.",
+			"Ci ho provato, a {obiettivo}. Non è andata. Ci dormo sopra e ci penso domani.",
 		],
 		"obiettivo_manca": [
 			"Sto dietro a {obiettivo}. Ma prima mi serve {oggetto}. Se lo vedi in giro, fischia.",

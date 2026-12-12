@@ -45,4 +45,10 @@ static func lines() -> Dictionary:
 		# compagne delle battute che avevano una sola variante per lo stato
 		"accusa_basta@nemico": ["Si chiude qua. Un'altra parola e La accompagno in caserma. A piedi, che fa pure freddo."],
 		"minaccia_sfida@nemico": ["Uè, ci provi. Il sottoscritto ha paura di tante cose, ma di Lei no."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Uè! Chi ha sparato?! Fermi tutti!", "Colpo d'arma da fuoco! Mannaggia!"],
+		"riflesso_rumore": ["Chi va là? Carabinieri!", "Uè, cos'è stato? Annoto."],
+		"riflesso_caduta": ["Uè! Che è caduto?", "Rumore sospetto. Cioè, è cascata una cosa."],
+		"riflesso_a_terra": ["Uè! Tutto a posto?! Non si muova!", "Persona a terra! Largo, largo!"],
 	}

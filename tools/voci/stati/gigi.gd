@@ -43,4 +43,10 @@ static func lines() -> Dictionary:
 
 		# compagne delle battute che avevano una sola variante per lo stato
 		"accusa_basta@nemico": ["Basta. Per te la barzelletta è finita, e non faceva ridere neanche prima."],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Ohé! Questa non era una barzelletta!", "Madonna! Giù, giù!"],
+		"riflesso_rumore": ["Chi è? Rosa, sei tu?", "Ohé, cos'era?"],
+		"riflesso_caduta": ["Non sono stato io! Stavolta no!", "Ohé, è cascato qualcosa."],
+		"riflesso_a_terra": ["Campione! Tutto intero?!", "Ohé! È andato giù come una trota!"],
 	}

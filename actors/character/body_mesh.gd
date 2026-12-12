@@ -110,6 +110,24 @@ static func loft_between(tris: Array, from: Vector3, to: Vector3, sections: Arra
 	skin(tris, rings, centers)
 
 
+## Striscia continua lungo un percorso di punti (bretelle, cinghie): un solo solido con
+## sezione w × d che segue la curva senza giunture. La larghezza resta lungo X.
+static func sweep(tris: Array, points: Array[Vector3], w: float, d: float, bevel := BEVEL) -> void:
+	var rings: Array = []
+	var centers: Array[Vector3] = []
+	for i in points.size():
+		var t := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized()
+		var side := Vector3.RIGHT - t * Vector3.RIGHT.dot(t)
+		side = side.normalized()
+		var nrm := t.cross(side).normalized()
+		var r: Array[Vector3] = []
+		for p: Vector2 in ring(w, d, bevel):
+			r.append(points[i] + side * p.x + nrm * p.y)
+		rings.append(r)
+		centers.append(points[i])
+	skin(tris, rings, centers)
+
+
 ## Un parallelepipedo smussato centrato in `pos` (per i pezzi piccoli).
 static func block(tris: Array, size: Vector3, pos: Vector3, bevel := BEVEL) -> void:
 	loft_y(tris, [[pos.y - size.y * 0.5, size.x, size.z, pos.z, pos.x], [pos.y + size.y * 0.5, size.x, size.z, pos.z, pos.x]], bevel)

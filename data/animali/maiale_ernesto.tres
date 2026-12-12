@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_anim")
 id = &"maiale_ernesto"
-display_name = "Il maiale da tartufi di Ernesto"
+display_name = "La Contessa, il maiale da tartufi di Ernesto"
 model_path = "res://assets/modelli/animali/maiale_ernesto.tscn"
 body_size = Vector3(0.4, 0.6, 1.0)
 walk_speed = 1.0
@@ -17,6 +17,6 @@ sleep_from = 21
 sleep_to = 6
 truffle_finder = true
 sound = &"maiale"
-pet_name = "il maiale di Ernesto"
-pet_reaction = "grugnisce contento"
+pet_name = "la Contessa"
+pet_reaction = "grugnisce contenta"
 loot = {"carne_cruda": 5}

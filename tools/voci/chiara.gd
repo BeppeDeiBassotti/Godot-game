@@ -28,7 +28,7 @@ static func voice() -> VoiceProfile:
 			"Nino mi chiede perché il cielo è blu. Io gli spiego la luce, lui mi chiede perché la luce. È un bambino meraviglioso e sfinente.",
 			"Michele non parla, ma i suoi temi... dovresti leggere i suoi temi. Scrive del bosco come Pascoli. Meglio, forse.",
 			"Il sindaco mi ha chiesto di correggergli un'ordinanza. Aveva tre errori nella prima riga. E la prima riga era il titolo.",
-			"Quassù l'inverno è lungo. Si legge tanto. Ho letto tutta la biblioteca del comune: sei libri.",
+			"Quassù l'inverno è lungo. Si legge tanto. Ho letto tutta la biblioteca del comune: sei libri. Uno è la guida ai funghi.",
 			"Rosa mi chiede sempre se aspetto posta. Perché me lo chiede?",
 		],
 		"chiacchiera@amico": ["Ti dico una cosa: ho chiesto il trasferimento in città. Poi però vedo Michele che scrive, e non so più cosa voglio.", "Sai qual è il verso più bello? 'M'illumino d'immenso'. Due parole. Io ne uso duemila al giorno e non mi illumino mai."],
