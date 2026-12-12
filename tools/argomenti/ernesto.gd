@@ -16,7 +16,7 @@ static func topics() -> Array[DialogueTopic]:
 		}),
 		T.topic(&"e_miniera", "<<Lei lavorava|Lavoravi>> in miniera?", {
 			"about": &"miniera", "secret_id": &"miniera", "sensitivity": 4.0,
-			"answer_surface": "Trentadue anni. Talco. Nell'ottantasei l'hanno chiusa, e amen.",
+			"answer_surface": "Ventidue anni. Talco. Nell'ottantasei l'hanno chiusa, e amen.",
 			"teaches_surface": [&"ernesto_minatore", &"miniera_chiusa_86"],
 			"answer_half": "Caposquadra, ero. L'ultimo turno l'ho fatto io, e la chiave del cancello... be', la chiave l'ho riconsegnata. Quasi tutte. Là sotto ci sono gallerie che sulle carte non ci sono, neh. Meglio lasciarle stare.",
 			"min_rapport_half": 25.0, "teaches_half": [&"ernesto_ultimo_turno"],
@@ -24,7 +24,7 @@ static func topics() -> Array[DialogueTopic]:
 		T.topic(&"e_miniera_oggi", "Ci <<torna|torni>> mai, lassù?", {
 			"parent": &"e_miniera", "about": &"miniera", "secret_id": &"miniera", "sensitivity": 10.0,
 			"answer_surface": "A fare cosa? È chiusa. C'è il cancello del Comune, col lucchetto.",
-			"answer_half": "Uno che ci ha lasciato trent'anni ci torna a guardare, boja. Ma i tornanti, con queste ginocchia... Si sta meglio in cantina.",
+			"answer_half": "Uno che ci ha lasciato vent'anni ci torna a guardare, boja. Ma i tornanti, con queste ginocchia... Si sta meglio in cantina.",
 			"min_rapport_half": 40.0, "teaches_half": [&"ernesto_sale_miniera"],
 		}),
 		T.topic(&"e_notte", "Dove <<va|vai>>, il martedì e il sabato notte?", {

@@ -893,7 +893,7 @@ static func lines() -> Dictionary:
 			"{persona}? Paga col timbro, se potesse. Brav'uomo, però. Ride alle barzellette solo in campagna elettorale.",
 		],
 		"opinione@su=bill": [
-			"{persona}? Mi chiede un euro tutte le mattine. Io gli do mezzo bicchiere. Siamo pari da vent'anni.",
+			"{persona}? Mi chiede un euro tutte le mattine. Io gli do mezzo bicchiere. Siamo pari da quando è tornato.",
 			"{persona}? Uno strano. Gira attorno alla fermata come un gatto. Ma quando racconto la trota, lui ascolta.",
 		],
 		"opinione@su=chiara": [
@@ -971,8 +971,8 @@ static func lines() -> Dictionary:
 			"Buonanotte, campione. A casa, eh.",
 		],
 		"passa_rancore": [
-			"Ancora tu.",
-			"Mh. Passa, passa.",
+			"Toh. Ancora tu. Che fortuna.",
+			"Passa, passa. Che è meglio.",
 		],
 		"passa_saluto": [
 			"Ciao, campione!",
@@ -981,7 +981,7 @@ static func lines() -> Dictionary:
 		"passa_saluto_nome": [
 			"Ciao, {tuo_nome}!",
 			"Salve salve, {tuo_nome}!",
-			"Buongiorno, {tuo_nome}! Eh eh.",
+			"{saluto}, {tuo_nome}! Eh eh. Sempre in giro, eh?",
 		],
 		# porta di casa
 		"porta_chiede": [

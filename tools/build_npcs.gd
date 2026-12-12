@@ -714,7 +714,7 @@ func ottavio() -> NpcDefinition:
 		{&"ernesto": Vector2(60, 70), &"rosa": Vector2(0, -30), &"don_livio": Vector2(20, 20), &"giulia": Vector2(40, 30),
 			&"ines": Vector2(20, 25), &"michele": Vector2(40, 45), &"gigi": Vector2(5, 0)})
 	d.needs = needs({&"socialita": &"sociability"})
-	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello da pastore, sempre in tasca
+	d.starting_items.append(load("res://data/items/coltello.tres"))  # il coltello di quando teneva le capre, sempre in tasca
 	d.actions = common(&"casa_ottavio", [[21.0, 24.0], [0.0, 4.5]], [[4.5, 5.0], [18.0, 19.0]], [[7.0, 8.0], [12.5, 13.5], [19.0, 20.0]])
 	d.actions.append_array([
 		at_station(act(A, &"stalla", "Mungere e governare le bestie", &"mungere", &"stalla", 1.5, 1.3, {&"scopo": 25.0}, [window(4.5, 9.0)], [[5.0, 7.0]]), &"mungere"),
@@ -754,7 +754,7 @@ func ottavio() -> NpcDefinition:
 	d.workplaces = {&"fermata": "portalettere"}
 	d.life_goal = "Portare la posta finché le gambe reggono, e non restare mai senza la voce di Ginevra"
 	d.phrase_book = phrases(&"ottavio", [
-		["chiacchiera", "Le capre sanno quando cambia il tempo. E anche altre cose."],
+		["chiacchiera", "Ginevra sa quando cambia il tempo. E anche altre cose."],
 		["chiacchiera", "..."],
 	])
 	_look(d, Color(0.8, 0.62, 0.5), Color(0.45, 0.36, 0.22), Color(0.3, 0.3, 0.26), Color(0.15, 0.12, 0.1), 1.08)

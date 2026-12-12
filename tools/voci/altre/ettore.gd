@@ -326,9 +326,9 @@ static func lines() -> Dictionary:
 		"passa_amico_nome": ["{tuo_nome}! Come sta? Non me lo dica: bene.", "Ah, {tuo_nome}. Ha dormito? Si vede.", "{tuo_nome}! Si copra, che tira vento."],
 		"passa_corsa": ["Piano, piano! Il cuore non è un motore!", "Dove va così di corsa? Le verrà una fitta.", "Non corra! Poi mi chiama col fiatone."],
 		"passa_notte": ["Ancora in giro? Il sonno arretrato non si recupera.", "Di notte fuori? Mi preoccupa.", "Vada a dormire. Prescrizione medica."],
-		"passa_rancore": ["Buongiorno. Per modo di dire.", "Ah. Lei."],
-		"passa_saluto": ["Buongiorno. Beva acqua.", "Salve. Tutto in ordine?"],
-		"passa_saluto_nome": ["Buongiorno, {tuo_nome}. Ha mangiato frutta?", "Salve, {tuo_nome}. Cera buona.", "Buongiorno, {tuo_nome}. Niente febbre?"],
+		"passa_rancore": ["{saluto}. Per modo di dire.", "Ah. Lei."],
+		"passa_saluto": ["{saluto}. Beva acqua.", "Salve. Tutto in ordine?"],
+		"passa_saluto_nome": ["{saluto}, {tuo_nome}. Ha mangiato frutta?", "Salve, {tuo_nome}. Cera buona.", "{saluto}, {tuo_nome}. Niente febbre?"],
 
 		# presentazioni
 		"presentazione": ["Ettore Benvenuti, medico. Venga pure in ambulatorio, se si sente poco bene. O anche se si sente bene: si trova sempre qualcosa."],

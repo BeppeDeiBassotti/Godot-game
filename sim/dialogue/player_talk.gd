@@ -84,7 +84,7 @@ static func note_said(mind: NpcMind, key: StringName) -> void:
 ## segnaposto. Restituisce "" se il frasario non ha niente di adatto.
 ## Il testo passa dalla voce dell'abitante (LineGrammar) prima dei segnaposto.
 static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, ctx: WorldContext, rng: RandomNumberGenerator, about_need: StringName = &"", extra: Dictionary = {}, about_person: StringName = &"") -> String:
-	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person)
+	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person, MoodRules.state(mind, ctx.total_hours()))
 	if line == null:
 		return ""
 	note_said(mind, PhraseBook._key(line))
@@ -102,7 +102,7 @@ static func gain_affection(mind: NpcMind, amount: float, now: float, kind: Strin
 static func fill(text: String, mind: NpcMind, hour: float, extra: Dictionary = {}) -> String:
 	# cosa sta facendo, detto da lui in prima persona (ActionTalk)
 	var values := {
-		"saluto": mind.voice.greet(greeting_for_hour(hour)) if mind.voice != null else greeting_for_hour(hour),
+		"saluto": greeting(mind, hour),
 		"npc": mind.first_name(),
 		"azione": ActionTalk.name(mind),
 		"sto": ActionTalk.clause(mind),
@@ -165,6 +165,17 @@ static func gerund(verb: String) -> String:
 	if v.ends_with("ere") or v.ends_with("ire"):
 		return v.left(v.length() - 3) + "endo"
 	return ""
+
+
+## Il saluto dell'ora come lo dice lui ("Cerea", "'Giorno"): il valore di {saluto}.
+static func greeting(mind: NpcMind, hour: float) -> String:
+	return mind.voice.greet(greeting_for_hour(hour)) if mind != null and mind.voice != null else greeting_for_hour(hour)
+
+
+## {saluto} nelle battute dette ad alta voce fuori dal dialogo (al passaggio, tra
+## abitanti): lì non passa nessuna fill(), e senza questo usciva scritto "{saluto}".
+static func with_greeting(text: String, mind: NpcMind, hour: float) -> String:
+	return text.replace("{saluto}", greeting(mind, hour)) if text.contains("{saluto}") else text
 
 
 static func greeting_for_hour(hour: float) -> String:
