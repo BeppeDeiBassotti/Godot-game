@@ -450,11 +450,11 @@ func is_walking() -> bool:
 ## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
 func interaction_hint() -> String:
 	if mind.is_dead():
-		return "E: fruga nelle tasche di %s · tieni E: trascinalo" % shown_name()
+		return "E: fruga nelle tasche di %s (morto) · tieni E: trascinalo" % shown_name()
 	if is_dying():
 		return "E: soccorri %s, che sta morendo" % shown_name()
 	if is_knocked_out():
-		return "E: deruba %s" % shown_name()
+		return "E: fruga nelle tasche di %s (svenuto, si riprenderà)" % shown_name()
 	var player := _player()
 	if player != null and player.is_crouching:
 		var r := TheftRules.can_attempt(mind, player.character_id, true)

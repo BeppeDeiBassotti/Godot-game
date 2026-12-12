@@ -63,18 +63,27 @@ static func shown_for(p: Personality, felt: Reaction.Kind) -> Reaction.Kind:
 
 
 ## Registra una reazione nella mente (cosa prova; cosa mostra lo decide il carattere).
-## Una reazione NONE non cancella quella di prima.
-static func react(mind: NpcMind, felt: Reaction.Kind, toward: StringName, now: float) -> Reaction:
+## Una reazione NONE non cancella quella di prima. Con `plain` il carattere non la copre:
+## serve per gli spaventi del corpo (vedi `fright()`).
+static func react(mind: NpcMind, felt: Reaction.Kind, toward: StringName, now: float, plain: bool = false) -> Reaction:
 	if felt == Reaction.Kind.NONE:
 		return null
 	var r := Reaction.new()
 	r.felt = felt
-	r.shown = shown_for(mind.personality, felt)
+	r.shown = felt if plain else shown_for(mind.personality, felt)
 	r.toward = toward
 	r.at = now
 	r.serial = (mind.reaction.serial if mind.reaction != null else 0) + 1
 	mind.reaction = r
 	return r
+
+
+## Uno spavento del corpo: un colpo, uno sparo, un morto, un'arma puntata, la fuga.
+## Qui nessuno riesce a fare il sorriso di comodo: anche chi di solito copre quello che
+## prova (`CharacterTraits.masks_feelings`) mostra l'allarme. Il sorriso finto resta
+## per le situazioni di parola (una bugia, una domanda scomoda).
+static func fright(mind: NpcMind, toward: StringName, now: float) -> Reaction:
+	return react(mind, Reaction.Kind.ALARM, toward, now, true)
 
 
 ## Dopo una battuta del dialogo: confronta il rapporto con la foto di prima.
@@ -95,7 +104,10 @@ static func watch(mind: NpcMind, now: float) -> void:
 	var starts_fleeing := level == Hostility.Level.FLEEING and int(w.get("level", 0)) != Hostility.Level.FLEEING
 	if hostility > int(w.get("hostility", 0)) or starts_fleeing:
 		var anger := level in [Hostility.Level.WARNING, Hostility.Level.HOSTILE, Hostility.Level.ATTACKING]
-		react(mind, Reaction.Kind.ANGER if anger else Reaction.Kind.ALARM, player, now)
+		if anger:
+			react(mind, Reaction.Kind.ANGER, player, now)
+		else:
+			fright(mind, player, now)
 	w["hostility"] = hostility
 	w["level"] = int(level)
 	var aw: Awareness = mind.awareness.get(player)

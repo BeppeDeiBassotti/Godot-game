@@ -146,6 +146,22 @@ func test_bubble_draws_every_kind() -> void:
 		assert_eq(img.get_width(), ReactionBubble.W)
 
 
+func test_fright_is_never_a_heart() -> void:
+	# Don Livio (ambiguo) colpito con l'ascia mostrava il cuore: lo spavento del corpo
+	# non si copre con il sorriso di comodo.
+	var m := _mind("rosa")
+	assert_eq(ReactionRules.shown_for(m.personality, Reaction.Kind.ALARM), Reaction.Kind.LIKE, "a parole sorride ancora")
+	var r := ReactionRules.fright(m, AgentState.PLAYER_ID, 1.0)
+	assert_eq(r.shown, Reaction.Kind.ALARM)
+	assert_false(r.is_masked())
+	# Chi da tranquillo si mette a scappare dal giocatore: allarme vero anche in nuvoletta.
+	var livio := _mind("don_livio")
+	assert_true(CharacterTraits.masks_feelings(livio.personality))
+	livio.relationship_with(AgentState.PLAYER_ID).hostility = Hostility.Level.FLEEING
+	ReactionRules.watch(livio, 2.0)
+	assert_eq(livio.reaction.shown, Reaction.Kind.ALARM)
+
+
 func test_save_round_trip() -> void:
 	var m := _mind("rosa")
 	var r := ReactionRules.react(m, Reaction.Kind.ALARM, AgentState.PLAYER_ID, 12.5)
