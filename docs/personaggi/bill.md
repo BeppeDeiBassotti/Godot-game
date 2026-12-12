@@ -19,7 +19,7 @@ Le frasi tra virgolette sono dell'utente, dall'editor dei dialoghi.
 
 - **1997** nasce a Pianvecchio, figlio di Aldo e (💡) di **Marisa**, la maestra.
 - 💡 **2012** muore la madre. Ha quindici anni. Comincia a bere con i ragazzi della valle.
-- **2016** "A diciannove anni ho preso dei soldi da un cassetto che non era il mio. Da lì è stata tutta discesa." 💡 Il cassetto era la cassa del Comune, in municipio. Aldo lo caccia.
+- **2016** "A diciannove anni ho preso dei soldi da un cassetto che non era il mio. Da lì è stata tutta discesa." Il cassetto era la cassa del Comune, in municipio. Aldo lo caccia.
 - **2016–2022** "Una casa ce l'avevo, capo. Più giù a valle. Poi ho perso lavoro perché bevevo troppo. E poi ho perso anche la casa." 💡 Lavorava in una segheria a Domodossola.
 - 💡 **2020** nasce la figlia, **Sofia**, da una ragazza della valle che si faceva come lui. Dal 2022 Sofia è in affido a Torino.
 - 💡 **2024** torna a Pianvecchio e si mette alla fermata. "Sono di passaggio, capo. Di passaggio. Da dieci anni, eh eh."
@@ -99,7 +99,7 @@ B1 il figlio del sindaco, B2 la lattina, B3 la toma. Sa chi gli vende (E1b) e ch
 ## Proposte da approvare
 
 1. La madre Marisa morta nel 2012 (la stessa della scheda di Aldo).
-2. Il cassetto del 2016 era la cassa del Comune.
+2. ✅ ~~Il cassetto del 2016 era la cassa del Comune.~~ Approvato il 12/12/2026.
 3. La figlia si chiama Sofia, nata nel 2020; in affido dal 2022.
 4. Tornato in paese nel 2024; la segheria di Domodossola.
 5. Tratti `caotico` e `leale`; moralità 35; valori `famiglia` 95, `libertà` 80.

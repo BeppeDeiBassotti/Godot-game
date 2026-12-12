@@ -18,7 +18,7 @@ Vuole **che Pianvecchio esista**: lo tiene in piedi con i timbri, le ordinanze e
 - 💡 **1997** nasce **Guglielmo** (oggi Bill).
 - **2009** diventa sindaco. Scopre che Pianvecchio è stato cancellato dalle carte per un errore e non lo dice a nessuno (A2). Scopre la luce sul sentiero della miniera, sale, e invece di denunciare **entra nel giro** (A1).
 - 💡 **2012** muore Marisa, di un male veloce. Guglielmo ha quindici anni. Padre e figlio non si parlano più: il ragazzo comincia a bere.
-- 💡 **2016** Guglielmo, a diciannove anni, prende i soldi dalla **cassa del Comune** nel cassetto del municipio. Aldo lo caccia di casa, perché "un Ferraris che ruba al Comune" è peggio di un figlio perso. È la volta in cui Bill dice di aver "preso dei soldi da un cassetto che non era il suo".
+- **2016** Guglielmo, a diciannove anni, prende i soldi dalla **cassa del Comune** nel cassetto del municipio. Aldo lo caccia di casa, perché "un Ferraris che ruba al Comune" è peggio di un figlio perso. È la volta in cui Bill dice di aver "preso dei soldi da un cassetto che non era il suo".
 - **A3**: il titolo di Cavaliere l'ha comprato per posta, quarantanove euro, dall'"Ordine di San Bernardo del Monferrato", che non esiste. La Pina ha ritirato il pacco.
 - 💡 **2024** Guglielmo torna in paese, ridotto così, e dorme alla fermata. Aldo fa finta di non conoscerlo.
 - **Inverno scorso**: due mesi a letto con la schiena; il giro salta e Bill resta senza (è lì che Ernesto vende a Bill, cosa che Aldo non sa o non vuole sapere).
@@ -94,7 +94,7 @@ A1 il giro, A2 il comune cancellato, A3 il Cavaliere, più B1 (Bill è suo figli
 ## Proposte da approvare
 
 1. **La moglie Marisa**, maestra, morta nel 2012. (Domanda 3 del README.)
-2. **Il cassetto del 2016 era la cassa del Comune.** (Domanda 2 del README.)
+2. ✅ ~~Il cassetto del 2016 era la cassa del Comune.~~ Approvato il 12/12/2026.
 3. Bill è tornato in paese nel 2024.
 4. Gli scacchi per posta con un notaio di Novara; la paura del Biondo.
 5. Tratti `vanitoso`, `testardo`; valori `onore` 95, `famiglia` 30.
