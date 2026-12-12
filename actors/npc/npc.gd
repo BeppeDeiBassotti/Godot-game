@@ -98,6 +98,7 @@ func _ready() -> void:
 			head.add_child(visage)
 			visage.build(definition.hair_color, definition.beard)
 		CharacterOutfit.apply(model, definition)
+		wardrobe = NpcLook.new(self)
 		_make_gaze_pivot()
 	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
 
@@ -127,6 +128,8 @@ var zombie_flight: NpcZombieFlight
 var spot: NpcSpot
 ## Nuvoletta della reazione sopra la testa (ui/reaction_bubble.gd): resta anche nel dialogo.
 var _bubble: ReactionBubble
+## Cambia abito secondo l'attività (actors/npc/npc_look.gd, OutfitRules).
+var wardrobe: NpcLook
 ## Il viso (actors/character/character_face.gd): segue umore, carattere e reazioni.
 var visage: CharacterFace
 
@@ -134,6 +137,8 @@ var visage: CharacterFace
 func _physics_process(delta: float) -> void:
 	_think(delta)
 	_keep_seat()
+	if wardrobe != null:
+		wardrobe.update(delta)
 	super._physics_process(delta)
 	_update_label(delta)
 

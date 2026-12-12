@@ -1440,6 +1440,16 @@ const ASPETTI := {
 }
 
 
+## Abiti alternativi (NpcDefinition.looks, scelti da OutfitRules): per ora solo Ernesto.
+const ABITI := {
+	&"ernesto": {
+	"lavoro": {"shirt": Color(0.46, 0.5, 0.4, 1), "pants": Color(0.4, 0.32, 0.24, 1), "shoes": Color(0.25, 0.18, 0.12, 1), "accent": Color(0.36, 0.25, 0.17, 1), "outfit": [&"bretelle", &"maniche_su", &"stivali", &"nasone"]},
+	"lavoro_grembiule": {"shirt": Color(0.46, 0.5, 0.4, 1), "pants": Color(0.4, 0.32, 0.24, 1), "shoes": Color(0.25, 0.18, 0.12, 1), "accent": Color(0.36, 0.25, 0.17, 1), "outfit": [&"bretelle", &"maniche_su", &"grembiule", &"stivali", &"nasone"]},
+	"pigiama": {"shirt": Color(0.7, 0.74, 0.84, 1), "pants": Color(0.64, 0.68, 0.8, 1), "shoes": Color(0.55, 0.22, 0.2, 1), "accent": Color(0.92, 0.92, 0.9, 1), "headwear": &"lana", "outfit": [&"pigiama", &"nasone"]}
+},
+}
+
+
 static func patch_aspetto(d: NpcDefinition) -> NpcDefinition:
 	var row: Array = ASPETTI[d.id]
 	d.hair_style = row[0]
@@ -1449,4 +1459,6 @@ static func patch_aspetto(d: NpcDefinition) -> NpcDefinition:
 		garments.append(g)
 	d.outfit = garments
 	d.accent_color = row[3]
+	if ABITI.has(d.id):
+		d.looks = ABITI[d.id].duplicate(true)
 	return d

@@ -40,6 +40,25 @@ static func apply(model: Node3D, def: NpcDefinition) -> void:
 		o._garment(g, def)
 
 
+## Toglie tutti i capi messi da `apply` e rimette i capelli di base (per cambiare abito).
+static func clear(model: Node3D) -> void:
+	if model == null:
+		return
+	var stack: Array[Node] = [model]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for ch in n.get_children():
+			if ch.has_meta(&"outfit"):
+				ch.get_parent().remove_child(ch)
+				ch.queue_free()
+			else:
+				stack.append(ch)
+	for nm: String in ["Capelli", "Nuca"]:
+		var mi := model.get_node_or_null(NodePath(str(HEAD) + "/" + nm)) as Node3D
+		if mi != null:
+			mi.visible = true
+
+
 func _mat(color: Color) -> StandardMaterial3D:
 	if not _mats.has(color):
 		var m := StandardMaterial3D.new()
@@ -66,6 +85,7 @@ func _add(at: NodePath, label: String, tris: Array, color: Color, pos := Vector3
 	mi.mesh = BodyMesh.to_mesh(tris)
 	mi.material_override = _mat(color)
 	mi.set_meta(&"part", &"face")  # CharacterModel.apply_appearance() non lo ricolora
+	mi.set_meta(&"outfit", true)  # CharacterOutfit.clear() lo toglie
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)
@@ -183,9 +203,9 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 		&"gilet_v":
 			_gilet_v(c)
 		&"colletto":
-			_colletto(def.shirt_color)
+			_colletto()
 		&"contadino":
-			_contadino(def)
+			_contadino()
 		&"bretelle":
 			_bretelle()
 		&"maniche_su":
@@ -236,7 +256,7 @@ func _gilet_v(c: Color) -> void:
 
 ## Colletto della camicia: un bavero rialzato attorno al collo e due punte che ricadono
 ## sul petto, sopra il gilet. Più chiaro della camicia.
-func _colletto(shirt: Color) -> void:
+func _colletto() -> void:
 	var c := Color(0.88, 0.84, 0.74)
 	_loft(SPINE, "Colletto", [[0.5, 0.215, 0.195, 0.0], [0.548, 0.2, 0.18, 0.0], [0.588, 0.168, 0.152, 0.0]], c, 0.3)
 	for sx: float in [-1.0, 1.0]:
@@ -247,7 +267,7 @@ func _colletto(shirt: Color) -> void:
 
 
 ## Roba da contadino all'antica: per ora solo la fibbia sulla cintura.
-func _contadino(def: NpcDefinition) -> void:
+func _contadino() -> void:
 	_box(HIPS, "Fibbia", Vector3(0.05, 0.044, 0.014), Vector3(0.0, 0.055, -0.111), BRASS)
 	_box(HIPS, "Fibbia vuoto", Vector3(0.026, 0.02, 0.016), Vector3(0.0, 0.055, -0.113), GLASSES)
 

@@ -922,4 +922,8 @@ shoes_color = Color(0.2, 0.15, 0.1, 1)
 headwear = &"coppola"
 outfit = Array[StringName]([&"gilet_v", &"contadino", &"nasone"])
 accent_color = Color(0.5, 0.4, 0.28, 1)
+looks = {
+"lavoro": {"shirt": Color(0.46, 0.5, 0.4, 1), "pants": Color(0.4, 0.32, 0.24, 1), "shoes": Color(0.25, 0.18, 0.12, 1), "accent": Color(0.36, 0.25, 0.17, 1), "outfit": [&"bretelle", &"maniche_su", &"stivali", &"nasone"]},
+"lavoro_grembiule": {"shirt": Color(0.46, 0.5, 0.4, 1), "pants": Color(0.4, 0.32, 0.24, 1), "shoes": Color(0.25, 0.18, 0.12, 1), "accent": Color(0.36, 0.25, 0.17, 1), "outfit": [&"bretelle", &"maniche_su", &"grembiule", &"stivali", &"nasone"]},
+"pigiama": {"shirt": Color(0.7, 0.74, 0.84, 1), "pants": Color(0.64, 0.68, 0.8, 1), "shoes": Color(0.55, 0.22, 0.2, 1), "accent": Color(0.92, 0.92, 0.9, 1), "headwear": &"lana", "outfit": [&"pigiama", &"nasone"]}}
 height_scale = 0.97
