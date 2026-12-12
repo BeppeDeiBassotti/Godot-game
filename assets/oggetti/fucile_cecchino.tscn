@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/oggetti/fucile_cecchino.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
-size = Vector3(0.0830, 0.2660, 1.3900)
+size = Vector3(0.0870, 0.2740, 1.3905)
 
 [node name="FucileCecchino" type="RigidBody3D"]
 mass = 6.0
@@ -14,7 +14,7 @@ script = ExtResource("1_ogg")
 definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0155, -0.0070, -0.2950)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0175, -0.0030, -0.2953)
 shape = SubResource("BoxShape3D_ogg")
 
 [node name="Modello" parent="." instance=ExtResource("3_mod")]

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/oggetti/cacciavite.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
-size = Vector3(0.0340, 0.2600, 0.0360)
+size = Vector3(0.0340, 0.2600, 0.0294)
 
 [node name="Cacciavite" type="RigidBody3D"]
 mass = 0.15
