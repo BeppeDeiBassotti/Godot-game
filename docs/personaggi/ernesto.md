@@ -3,7 +3,7 @@
 ## In breve
 
 - **74 anni** (nato nel 1952). Ex caposquadra della miniera di talco di Santa Barbara, chiusa nel 1986.
-- Casa di Ernesto, con la moglie **Ines** (33) e il figlio **Michele** (11). Un maiale da tartufi (💡 si chiama **la Contessa**).
+- Casa di Ernesto, con la moglie **Ines** (33) e il figlio **Michele** (11). Un maiale da tartufi (**la Contessa**).
 - Barbone bianco grande, mani grosse e bruciate ("è la calce dell'orto"), tosse secca la mattina. Cammina piano ma dritto.
 - Tratti nel gioco: burbero, leale, orgoglioso, riservato, geloso.
 
@@ -21,7 +21,7 @@ Vuole **rispetto**: essere quello che ha sempre fatto il suo dovere. Gli serve *
 - 💡 **1986–1998** dodici anni di orto, legna, lavoretti e grappa. Anni di vergogna: un caposquadra senza squadra.
 - **1998** arriva Don Livio, assaggia la sua grappa, e nasce il laboratorio (sezione 1 dei segreti).
 - **2007** Ottavio esce di prigione (O3): Ernesto è l'unico a dargli la mano e un lavoro alle bestie. Ottavio non l'ha mai dimenticato.
-- 💡 **2014** sposa **Ines**, che ha 41 anni meno di lui, pochi mesi dopo che lei è arrivata in paese. Il paese ne parla ancora. L'estate dopo nasce **Michele**.
+- 💡 **2014** sposa **Ines**, che ha 41 anni meno di lui, pochi mesi dopo che lei è tornata in paese da Genova (la conosceva da bambina, figlia dei Bertola). Il paese ne parla ancora. L'estate dopo nasce **Michele**.
 - **Inverno scorso** Aldo resta due mesi a letto con la schiena, il giro si rompe e Ernesto vende a Bill per la prima volta (E1b). Da allora dorme peggio.
 
 ## Carattere
@@ -100,7 +100,7 @@ E1 il laboratorio, E1b la roba a Bill, E2 la grappa, E3 non sa leggere (`docs/st
 
 1. Carlo Gallo, fratello di Tóni, morto nella frana del 1971 accanto a Ernesto.
 2. Tratti `testardo` e `superstizioso`; valori `onore` 90, `liberta` 70.
-3. Il maiale si chiama la Contessa.
+3. ✅ ~~Il maiale si chiama la Contessa.~~ Approvato il 12/12/2026.
 4. Gli animali intagliati per Michele, tenuti sotto il letto.
 5. Desiderio nascosto: che Michele non sappia mai.
 

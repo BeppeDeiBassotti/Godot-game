@@ -97,7 +97,7 @@ Come leggere ogni segreto:
 - Indizi: ti chiede "Hai visto mio marito con qualcuno?"; nella scatola del cucito una lista di nomi di donne, con le croci.
 - Leve: dirle una bugia (un'amante) scatena la gelosia in casa · dirle la verità la porta dentro la storia della miniera · in giro, il paese ride di lei · silenzio, si confida con te.
 
-**I2 · Già sposata** 🔴 — A ventidue anni ha sposato un uomo a Genova ed è scappata. Non ha mai divorziato: il matrimonio con Ernesto non vale.
+**I2 · Già sposata** 🔴 — Nata in paese, è scesa a Genova a diciotto anni; a vent'anni ha sposato un uomo là ed è scappata, tornando a casa nel 2014. Non ha mai divorziato: il matrimonio con Ernesto non vale.
 - Chi lo sa: nessuno. Don Livio lo sospetta dalla confessione.
 - Indizi: la lettera di un avvocato di Genova (passata per le mani di Rosa); una foto di nozze con un altro uomo nel doppiofondo della scatola del cucito.
 - Leve: ricatto forte · in giro, scandalo e la gelosia di Ernesto · ⚖️ denuncia, bigamia: caso aperto, multa salata · silenzio, ti è grata per sempre.
@@ -375,7 +375,7 @@ Per ogni segreto: il **verbo** (famiglia della scheda 18; *nuovo* = una riga da 
 | E2 | La cantina di Ernesto | *nuovo* `distills` (NUISANCE, multa) | poco | "È grappa di un amico di Biella" | "Ernesto beve di nascosto in cantina" | sollievo |
 | E3 | Gli occhiali di Ernesto | `odd_habit` | abbastanza | "Ho lasciato gli occhiali a casa" | "Ernesto ci vede poco" · "Non è mai andato a scuola" | vergogna |
 | I1 | Ines e le notti di Ernesto | `odd_habit` | poco | "Non riuscivo a dormire, ho fatto due passi" | "L'Ines crede che il marito abbia l'amante" · "Ernesto ha l'amante" | gelosia, sollievo |
-| I2 | La vita di Ines prima | *nuovo* `bigamy` (NUISANCE, multa) | tutto | "Sono venuta su da Genova per lavorare, non avevo nessuno" | "L'Ines è scappata da qualcuno, a Genova" · "Ha un figlio a Genova" | gelosia, rompe_coppia, giustizia |
+| I2 | La vita di Ines prima | *nuovo* `bigamy` (NUISANCE, multa) | tutto | "In città non faceva per me, sono tornata a casa" | "L'Ines è scappata da qualcuno, a Genova" · "Ha un figlio a Genova" | gelosia, rompe_coppia, giustizia |
 | I3 | Chi è Nonna Cesira | `lied_about_self` | poco | "Io quella rivista la leggo e basta" | "Qualcuno in paese scrive sulla rivista" | scena (lite con Rosa), sollievo |
 | Mi1 | Le cose sparite | `odd_habit` | poco | — (non parla) | "In paese c'è un ladro di cose piccole" | rimedia (restituisce tutto) |
 | Mi2 | Il quaderno di Michele | `odd_habit` | poco | "Mh." | "Michele sa scrivere più della maestra" | sollievo |

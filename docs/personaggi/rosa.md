@@ -17,7 +17,7 @@ Vuole **sapere tutto di tutti**: è il suo potere e la sua compagnia. Le serve *
 - 💡 **1986** a diciott'anni vuole andare a Rimini a fare la stagione negli alberghi. Il padre si ammala e lei resta. Da allora "il mare" è la sua parola per dire "la vita che non ho fatto".
 - 💡 **1991** sposa Gigi, che allora faceva il cameriere a Domodossola ed era "l'uomo più divertente della valle".
 - 💡 **1992–2005** **lei e Gigi cercano un figlio per tredici anni, e non arriva.** Ne parla solo con Don Livio. Per questo vizia tutti i bambini del paese, e paga Nino in caramelle (N2) anche perché le piace averlo intorno.
-- 💡 **2014** prende Ines in cucina senza farle domande (I1): le è affezionata come a una figlia.
+- **2014** prende in cucina Ines, che conosce da quando era in fasce e che è tornata da Genova con una borsa sola, senza farle domande (I1): le è affezionata come a una figlia.
 - **Da sempre**: apre la posta col vapore della moka (R1). Ha cominciato da ragazza con le cartoline, per noia.
 - 💡 **Primavera 2026** le diagnosticano la malattia (R2). Il mercoledì va "a Torino dalla sarta": sono le cure.
 
@@ -70,7 +70,7 @@ Vuole **sapere tutto di tutti**: è il suo potere e la sua compagnia. Le serve *
 - **Dimentica subito**: i favori fatti a lei (li considera dovuti), le promesse sue.
 - **Ricordi di partenza** (💡):
   1. L'estate del 1986 in cui doveva andare a Rimini.
-  2. Il giorno che Ines è arrivata con la borsa sola e le mani rosse.
+  2. Il giorno che Ines è tornata da Genova con la borsa sola e un livido che diceva di essersi fatta sulla corriera.
   3. La cartolina di Varazze, a dodici anni.
   4. La lettera dell'ospedale di Torino, aperta col vapore come le altre, anche se era sua.
   5. La lettera del trasferimento di Chiara, nel cassetto (Ch1).

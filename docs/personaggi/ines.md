@@ -2,21 +2,23 @@
 
 ## In breve
 
-- **33 anni** (nata nel 1993), di Genova. Moglie di **Ernesto** (74), madre di **Michele** (11).
+- **33 anni** (nata nel 1993), **nata a Pianvecchio**, figlia dei Bertola; per sei anni ha vissuto a Genova. Moglie di **Ernesto** (74), madre di **Michele** (11).
 - Casa di Ernesto. Cucina, orto con il marito, la spesa, la messa, il rammendo in piazzetta.
 - Svelta, sempre in movimento, maniche tirate su, mani rosse. Ride forte e si ferma di colpo quando ride da sola.
 - Tratti nel gioco: calorosa, leale.
 
 ## Il nodo
 
-Vuole **una casa che non si rompa**: ne ha già rotta una (a Genova, I2). Le serve **smettere di avere paura di essere trovata**. È la più aperta del paese e ha la vita più nascosta: chiacchiera con tutti per non dover raccontare niente di sé.
+Vuole **una casa che non si rompa**: ne ha già rotta una (a Genova, I2). È scappata dal paese per farsi una vita in città ed è tornata di notte, sconfitta, a chiedere asilo proprio al paese da cui era scappata. Le serve **smettere di avere paura di essere trovata**. È la più aperta del paese e ha la vita più nascosta: chiacchiera con tutti per non dover raccontare niente di sé.
 
 ## Il passato
 
-- **1993** nasce a Genova, nel Ponente, figlia di un portuale. 💡 La madre se ne va quando lei ha otto anni; la cresce una zia.
-- **2013** sposa in comune **Davide**, 💡 un uomo più grande che la picchia dopo pochi mesi. Scappa una notte con una borsa sola (I2). Non ha mai divorziato. ⚠️ I2 dice "a ventidue anni", ma con Ines a 33 e Michele (figlio di Ernesto) a 11 i conti non tornano: 💡 proposta di cambiare I2 in **"a vent'anni"** (2013), con la fuga e l'arrivo in paese nel 2014.
-- 💡 **2014, primavera** sale a Pianvecchio con un annuncio: "aiuto in cucina, vitto e alloggio", all'osteria di Rosa. Rosa la prende senza farle domande; è per questo che Rosa è la sua confidente (I1).
-- 💡 **2014, estate** conosce Ernesto, che la guarda "come si guarda una cosa da non toccare". Si sposano a settembre in chiesa, da Don Livio, che dalla confessione sospetta qualcosa (I2) e la sposa lo stesso. Il paese mormora per la differenza d'età; lei ride e dice "Almeno lui non scappa".
+- **1993** nasce a **Pianvecchio**, figlia di gente del posto: 💡 il padre **Piero Bertola**, boscaiolo, e la madre **Franca**, che faceva le pulizie in canonica. Cresce in piazzetta con le altre bambine del paese; Rosa la conosce da quando era in fasce.
+- 💡 **2011** a diciotto anni scende a Genova a lavorare in un bar del porto: "Quassù non c'è niente". Il paese la saluta alla corriera; il padre non viene.
+- **2013** a vent'anni sposa in comune **Davide**, 💡 un uomo più grande che la picchia dopo pochi mesi. Non lo dice a casa: al telefono "va tutto bene". (I2 passa da "a ventidue anni" a **"a vent'anni"**, deciso il 12/12/2026.)
+- **2014, primavera** scappa una notte con una borsa sola e prende l'ultima corriera per tornare **a casa**. Non ha mai divorziato. In paese racconta che "in città non faceva per lei". 💡 Il padre è morto l'inverno prima; la madre è malata. Rosa la prende in cucina all'osteria senza farle domande, ed è per questo che Rosa è la sua confidente (I1).
+- **2014, estate** Ernesto, che la conosceva da bambina, comincia a guardarla "come si guarda una cosa da non toccare". Si sposano a settembre in chiesa, da Don Livio, che dalla confessione sospetta qualcosa (I2) e la sposa lo stesso. Il paese mormora per la differenza d'età; lei ride e dice "Almeno lui non scappa".
+- 💡 **2016** muore la madre Franca. La casa dei Bertola, in fondo alla via, resta chiusa: Ines ha la chiave e non ci entra mai.
 - **2015, estate** nasce Michele.
 - **Oggi** crede che Ernesto il martedì e il sabato notte vada da un'altra donna (I1). Lo segue fino al ponte, poi ha paura del buio e torna indietro.
 - **Nonna Cesira** (I3): da tre anni scrive la rubrica di cucina della rivista con le ricette copiate da Rosa, e vince premi.
@@ -33,7 +35,7 @@ Vuole **una casa che non si rompa**: ne ha già rotta una (a Genova, I2). Le ser
 - **Mangia**: la focaccia (che lassù nessuno sa fare e lei rifà ogni domenica), il pesto col basilico del vaso sul davanzale, le acciughe. Le manca il mare ma non lo dice (💡 lo dice solo a Cuccurullo, che lo capisce).
 - **Beve**: caffè forte, tre al giorno. Un bicchiere di bianco alla festa.
 - **Non sopporta**: le bocce (nel gioco), la polenta tutti i giorni, chi alza la voce in casa (si irrigidisce), i telefoni che squillano.
-- **Posti**: la cucina, la piazzetta col cesto del rammendo, la chiesa (le piace il silenzio, non la predica). Evita la fermata della corriera: da lì si arriva da Genova.
+- **Posti**: la cucina, la piazzetta col cesto del rammendo, la chiesa (le piace il silenzio, non la predica). Evita la fermata della corriera: da lì si arriva da Genova, e da lì è partita e tornata.
 - **Argomenti preferiti** (nel gioco): cucina, dama. Detesta: bocce.
 - **Persone**: Rosa (le deve tutto e le copia le ricette: senso di colpa), Don Livio (ha paura di quello che sa), la Pina (si fanno compagnia), Chiara (la invidia un po': studiata e libera).
 - **Regalo giusto**: spezie, basilico, una rivista di cucina, un ditale (💡 quello che le ha rubato la gazza di Michele, Mi1), qualcosa per Michele. **Regalo sbagliato**: qualcosa da Genova (la spaventa), un profumo da uomo che non è di Ernesto.
@@ -70,7 +72,7 @@ Vuole **una casa che non si rompa**: ne ha già rotta una (a Genova, I2). Le ser
 - **Non dimentica mai**: chi alza le mani (`hit`, `threatened`), chi è gentile con Michele, chi le ha dato una mano quando è arrivata.
 - **Dimentica subito**: le offese a parole, i debiti piccoli.
 - **Ricordi di partenza** (💡):
-  1. La notte della fuga da Genova, la corriera dell'ultima ora, Rosa che le apre la porta senza chiedere niente.
+  1. La notte della fuga da Genova, la corriera dell'ultima ora, il paese buio come l'aveva lasciato, Rosa che le apre la porta senza chiedere niente.
   2. Il matrimonio in chiesa: Don Livio che le chiede "Sei sicura, figliola?" due volte.
   3. La prima notte in cui Michele non era nel letto, quando aveva sette anni.
   4. La prima ricetta pubblicata col nome di Nonna Cesira (gli agnolotti "di Rosa").
@@ -86,15 +88,17 @@ I1 l'amante che non c'è, I2 già sposata, I3 Nonna Cesira. **Come li difende**:
 ## Spunti per i dialoghi
 
 - **La apre**: la cucina, Michele (ma solo cose belle), il mare, un complimento sul cibo.
-- **La chiude**: Genova, il suo cognome da ragazza, dove va Michele di notte, perché ha sposato un uomo così vecchio.
+- **La chiude**: Genova, gli anni in città, dove va Michele di notte, perché ha sposato un uomo così vecchio.
 - **Chiede al giocatore**: "Lei è sposato?" · "Ha visto mio marito con qualcuno?" · "Mangia? Ha mangiato? No che non ha mangiato."
 
 ## Proposte da approvare
 
-1. Arrivata nel 2014 come aiuto all'osteria di Rosa; sposata con Ernesto in pochi mesi. Per far tornare le date, I2 diventa "a vent'anni" invece di "a ventidue".
+1. ✅ Nata in paese, a Genova dai 18 ai 21 anni, tornata nel 2014; I2 diventa "a vent'anni" (deciso il 12/12/2026). 💡 Restano da approvare i genitori Piero e Franca Bertola e la casa chiusa in fondo alla via.
 2. Il primo marito si chiama Davide e la picchiava.
 3. Tratti `ansioso` e `geloso`; valore `sicurezza` 85.
 4. Parole genovesi nella voce.
+
+⚠️ **Dati del gioco da correggere** (con le altre correzioni, dopo l'approvazione): `tools/segreti/ines.gd` (I2 "A ventidue anni…", copertura "Sono venuta su da Genova per lavorare, non avevo nessuno") e `tools/argomenti/ines.gd` ("A ventidue anni mi sono sposata") vanno portati a "nata qui, a vent'anni, tornata a casa".
 
 ## Per la simulazione
 

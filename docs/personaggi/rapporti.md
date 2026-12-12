@@ -29,7 +29,7 @@ Una riga per i rapporti che contano. I numeri di partenza (affetto e fiducia) so
 | la Pina | Rosa | Alleata e concorrente. Le vende gli agnolotti di notte (R3). |
 | Nino | Gigi | Il suo grande preferito, senza sapere perché. |
 | Nino | Cuccurullo | "Papà carabiniere" (N1). |
-| Rosa | Ines | 💡 Una figlia: l'ha presa in cucina senza domande nel 2014. |
+| Rosa | Ines | Una figlia: la conosce da bambina e l'ha presa in cucina senza domande quando è tornata da Genova, nel 2014. |
 | Ines | Rosa | Le deve tutto e le copia le ricette (I3): senso di colpa. |
 
 ### I tre della miniera
@@ -137,6 +137,6 @@ E le **paure personali** cambiano **quanto** ha paura: chi teme il fuoco va nel 
 | Bestia | Nome | Di chi |
 | --- | --- | --- |
 | Il cane di Ottavio | **Otto** ✅ | Ottavio |
-| Il maiale da tartufi | **la Contessa** | Ernesto |
+| Il maiale da tartufi | **la Contessa** ✅ | Ernesto |
 | La capra di Ottavio | Ginevra (la quarta, O1) | Ottavio (c'è già) |
 | La capra di Tóni | Bianchina (c'è già) | Tóni |
