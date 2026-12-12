@@ -168,7 +168,7 @@ func _refresh() -> void:
 	for slot: StringName in _ui.body_cells:
 		var it := agent.equipped_in(slot)
 		(_ui.body_cells[slot] as ItemCell).show_item(it, inv.stack_of(it).size(), _ammo(it))
-		(_ui.body_names[slot] as Label).text = it.display_name if it != null else "—"
+		(_ui.body_names[slot] as Label).text = MushroomLore.shown_name(it.definition, WorldState.player_knowledge) if it != null else "—"
 	_ui.health_bar.value = agent.condition.health
 	_ui.weight_label.text = "PESO %.1f / %.0f KG  ·  IN TASCA %s" % [inv.total_weight(), inv.max_weight, Money.text(agent.money)]
 	_ui.weight_bar.max_value = inv.max_weight

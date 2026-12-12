@@ -402,6 +402,15 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, GUARD, {J_SPINE: Vector3(-8, 0, 0), J_SH_R: Vector3(105, 0, -30), J_EL_R: Vector3(95, 0, 0), J_SH_L: Vector3(95, 0, 20), J_EL_L: Vector3(120, 0, 0), J_HEAD: Vector3(8, 0, 0)}),
 		_pose(0.6, GUARD, {J_SPINE: Vector3(-10, 0, 0), J_SH_R: Vector3(108, 0, -30), J_EL_R: Vector3(95, 0, 0), J_SH_L: Vector3(98, 0, 20), J_EL_L: Vector3(120, 0, 0), J_HEAD: Vector3(10, 0, 0)}),
 		_pose(1.2, GUARD, {J_SPINE: Vector3(-8, 0, 0), J_SH_R: Vector3(105, 0, -30), J_EL_R: Vector3(95, 0, 0), J_SH_L: Vector3(95, 0, 20), J_EL_L: Vector3(120, 0, 0), J_HEAD: Vector3(8, 0, 0)})]},
+	# --- Armi da fuoco: pistola puntata a braccia tese, e lo sparo con il rinculo ---
+	&"mirare_arma": {"length": 2.0, "loop": true, "keys": [
+		_pose(0.0, ARMS_REST, AIM_POSE),
+		_pose(1.0, ARMS_REST, AIM_POSE.merged({J_SH_R: Vector3(88, 0, -5), J_SH_L: Vector3(82, 0, 21), J_HEAD: Vector3(-4, -4, 0)}, true)),
+		_pose(2.0, ARMS_REST, AIM_POSE)]},
+	&"sparare": {"length": 0.35, "loop": false, "keys": [
+		_pose(0.0, ARMS_REST, AIM_POSE),
+		_pose(0.05, ARMS_REST, AIM_POSE.merged({J_SPINE: Vector3(-10, -14, 0), J_SH_R: Vector3(108, 0, -6), J_SH_L: Vector3(100, 0, 20), J_EL_R: Vector3(30, 0, 0), J_EL_L: Vector3(48, 0, 0), J_HEAD: Vector3(6, -4, 0)}, true)),
+		_pose(0.35, ARMS_REST, AIM_POSE)]},
 	&"a_terra": {"length": 4.0, "loop": true, "keys": [
 		_pose(0.0, KNOCKED_DOWN), _pose(2.0, KNOCKED_DOWN, {J_HEAD: Vector3(-8, 34, 0)}), _pose(4.0, KNOCKED_DOWN)]},
 	&"guardarsi_intorno": {"length": 6.0, "loop": true, "keys": [
@@ -543,6 +552,14 @@ const EAT := {
 }
 
 ## In guardia: pugni alzati davanti al mento.
+## Braccia tese verso il bersaglio, busto un po' girato: la mano destra regge, la sinistra sostiene.
+const AIM_POSE := {
+	J_SPINE: Vector3(-2, -12, 0), J_HEAD: Vector3(-3, 6, 0),
+	J_SH_R: Vector3(90, 0, -5), J_EL_R: Vector3(6, 0, 0),
+	J_SH_L: Vector3(80, 0, 20), J_EL_L: Vector3(28, 0, 0),
+	J_LEG_L: Vector3(6, 0, 0), J_KNEE_L: Vector3(-6, 0, 0),
+}
+
 const GUARD := {
 	J_SPINE: Vector3(-4, 0, 0),
 	J_SH_L: Vector3(60, 0, 12), J_EL_L: Vector3(115, 0, 0),

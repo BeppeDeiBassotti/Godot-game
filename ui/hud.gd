@@ -42,16 +42,24 @@ func _ready() -> void:
 	_player = get_parent() as Character
 	_build()
 	if _player != null:
-		_player.picked_up.connect(func(item: ItemInstance) -> void: toast("+ %s" % item.display_name))
-		_player.dropped.connect(func(item: ItemInstance) -> void: toast("− %s" % item.display_name, true))
+		_player.picked_up.connect(func(item: ItemInstance) -> void: toast("+ %s" % MushroomLore.shown_name(item.definition, WorldState.player_knowledge)))
+		_player.dropped.connect(func(item: ItemInstance) -> void: toast("− %s" % MushroomLore.shown_name(item.definition, WorldState.player_knowledge), true))
 		_player.equipped_changed.connect(_on_equipped_changed)
 		_player.equipment_changed.connect(func(_s: StringName, _i: ItemInstance) -> void: _dirty = true)
 	WorldState.overheard.connect(_on_overheard)
+	WorldState.quests.changed.connect(_on_quest_changed)
 	SaveSystem.saved.connect(func(slot: String) -> void:
 		toast("Partita salvata" if slot == SaveSystem.SLOT_MANUAL else "Salvataggio automatico", slot != SaveSystem.SLOT_MANUAL))
 	SaveSystem.loaded.connect(func(_slot: String) -> void: toast("Partita caricata"))
 	SaveSystem.failed.connect(func(message: String) -> void: toast(message, true))
 	ItemIcons.shared(get_tree()).icon_ready.connect(func(_id: StringName) -> void: _dirty = true)
+
+
+## Una missione presa o finita: un avviso, con il tasto del menu (ui/quest_screen.gd).
+func _on_quest_changed(quest_id: StringName, state: int) -> void:
+	var def: QuestDefinition = WorldState.quest_defs.get(quest_id)
+	var title := def.title if def != null else String(quest_id)
+	toast(("Missione nuova: %s (M)" if state == QuestLog.State.ACTIVE else "Missione finita: %s") % title)
 
 
 func _build() -> void:
@@ -211,7 +219,7 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 	_dirty = true
 	_name_left = NAME_SECONDS if item != null else 0.0
 	if item != null:
-		_name_label.text = "%s   ·   %s" % [item.display_name, _use_hint(item)]
+		_name_label.text = "%s   ·   %s" % [MushroomLore.shown_name(item.definition, WorldState.player_knowledge), _use_hint(item)]
 
 
 ## I tasti per usare l'oggetto appena preso in mano.

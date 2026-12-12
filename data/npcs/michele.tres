@@ -201,6 +201,7 @@ satisfies = {
 target_place = &"municipio"
 duration_hours = 1.5
 animation = &"scrivere"
+station = &"banco_scuola"
 
 [sub_resource type="Resource" id="Resource_42nhy"]
 script = ExtResource("6_wrpv0")
@@ -412,6 +413,9 @@ trust = 25.0
 curiosity = 90.0
 impulsivity = 40.0
 morality = 60.0
+courage = 60.0
+grudge = 30.0
+gratitude = 40.0
 traits = Array[StringName]([&"taciturno", &"riservato", &"stralunato"])
 values = {
 &"comunita": 15.0,

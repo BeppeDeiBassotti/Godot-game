@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"toma_margaro"
+display_name = "Toma del margaro"
+description = "Una forma intera di toma, quaranta giorni nella cantina della baita di Tóni. Crosta grigia, pasta che sa di erba alta e di capra."
+weight = 1.8
+volume = 8.69
+scene_path = "res://assets/oggetti/toma_margaro.tscn"
+tags = Array[StringName]([&"cibo", &"formaggio"])
