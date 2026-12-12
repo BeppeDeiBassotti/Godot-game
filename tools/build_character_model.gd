@@ -927,7 +927,23 @@ static func _lerp_pose(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
 ## modello) o in "right_on_left" (nello spazio della presa sinistra: lavorare su quello
 ## che tiene la sinistra), e "left_grip": il punto del manico (in metri lungo l'attrezzo,
 ## dalla sua origine) dove stringe la mano sinistra. `prop` è l'oggetto in mano destra.
-static func _tool_keys(length: float, keys: Array, prop: StringName) -> Array:
+## Altezza del bacino che tiene a terra il piede più basso, con le gambe come sono nella
+## posa: chi piega le ginocchia si abbassa, ma i piedi non affondano né si staccano.
+static func _grounded_y(pose: Dictionary) -> float:
+	var hips := Transform3D(_basis_deg(pose.get("hips_rot", Vector3.ZERO)), Vector3.ZERO)
+	var lowest := INF
+	for side: String in ["L", "R"]:
+		var sx := -1.0 if side == "L" else 1.0
+		var leg: Vector3 = pose.get(J_LEG_L if side == "L" else J_LEG_R, Vector3.ZERO)
+		var knee: Vector3 = pose.get(J_KNEE_L if side == "L" else J_KNEE_R, Vector3.ZERO)
+		var t := hips * Transform3D(_basis_deg(leg), Vector3(0.095 * sx, -0.04, 0))
+		t = t * Transform3D(_basis_deg(knee), Vector3(0, -0.42, 0))
+		lowest = minf(lowest, (t * Vector3(0, -0.41, 0)).y)
+	# a gambe dritte la caviglia sta a HIPS_Y - 0,87
+	return HIPS_Y - 0.87 - lowest
+
+
+static func _tool_keys(length: float, keys: Array, prop: StringName, grounded: bool = false) -> Array:
 	var tool_xf := Transform3D.IDENTITY
 	var pieces := PropModels.pieces(prop)
 	if not pieces.is_empty():
@@ -952,6 +968,8 @@ static func _tool_keys(length: float, keys: Array, prop: StringName) -> Array:
 			var k := smoothstep(0.0, 1.0, clampf((t - float(a["t"])) / span, 0.0, 1.0))
 			var pose := _lerp_pose(a["pose"], b["pose"], k)
 			pose["t"] = t
+			if grounded:
+				pose["y"] = _grounded_y(pose)
 			if seed_r.is_empty():
 				seed_r = _arm_q(pose, "R")
 				seed_l = _arm_q(pose, "L")
@@ -1035,7 +1053,7 @@ static func _hoe_keys() -> Array:
 		{"t": 1.3, "pose": hit, "right": r_hit, "left_grip": -0.14},
 		{"t": 1.65, "pose": pull, "right": r_pull, "left_grip": -0.14},
 		{"t": HOE_LENGTH, "pose": ready, "right": r_ready, "left_grip": -0.14},
-	], &"zappa")
+	], &"zappa", true)
 
 
 # Spaccare la legna con la scure lunga: gambe larghe davanti al ceppo, le mani vicine in
@@ -1069,7 +1087,7 @@ static func _split_keys() -> Array:
 		{"t": 1.3, "pose": hit, "right": r_hit, "left_grip": -0.12},
 		{"t": 1.65, "pose": hit, "right": r_hit, "left_grip": -0.12},
 		{"t": SPLIT_LENGTH, "pose": ready, "right": r_ready, "left_grip": -0.12},
-	], &"accetta")
+	], &"accetta", true)
 
 
 # Intagliare, seduto: la sinistra tiene il ciocco davanti alla pancia, la destra fa tre

@@ -8851,7 +8851,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0.9, 0), Vector3(0, 0.90208, 0), Vector3(0, 0.90704, 0), Vector3(0, 0.91296, 0), Vector3(0, 0.91792, 0), Vector3(0, 0.92, 0), Vector3(0, 0.9215625, 0), Vector3(0, 0.925, 0), Vector3(0, 0.9284375, 0), Vector3(0, 0.93, 0), Vector3(0, 0.93, 0), Vector3(0, 0.91856, 0), Vector3(0, 0.85872, 0), Vector3(0, 0.82, 0), Vector3(0, 0.82, 0), Vector3(0, 0.82, 0), Vector3(0, 0.82, 0), Vector3(0, 0.82186323, 0), Vector3(0, 0.8346056, 0), Vector3(0, 0.8545605, 0), Vector3(0, 0.8759579, 0), Vector3(0, 0.8930278, 0), Vector3(0, 0.9, 0)]
+"values": [Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.9056309, 0), Vector3(0, 0.8965686, 0), Vector3(0, 0.8860037, 0), Vector3(0, 0.8860037, 0), Vector3(0, 0.8860037, 0), Vector3(0, 0.8860037, 0), Vector3(0, 0.8868597, 0), Vector3(0, 0.89211947, 0), Vector3(0, 0.8982565, 0), Vector3(0, 0.9019678, 0), Vector3(0, 0.9059388, 0), Vector3(0, 0.90733564, 0)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -8899,7 +8899,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.28252518, -1.1355548, -0.2585269), Vector3(0.24652776, -1.2108222, -0.2912518), Vector3(0.26289022, -1.3679018, -0.37306413), Vector3(0.30379638, -1.6067938, -0.5137813), Vector3(0.3119776, -1.920953, -0.73794705), Vector3(0.35124752, -1.9700404, -0.76412696), Vector3(0.27434394, -1.9962204, -0.8050331), Vector3(0.19580412, -2.0633063, -0.95065904), Vector3(0.29561514, -2.0993037, -1.1650072), Vector3(0.12871803, -2.2645648, -1.5200727), Vector3(0.12871803, -2.2645648, -1.5200727), Vector3(0.3577925, -1.9782217, -1.0553788), Vector3(0.15817046, -1.4169892, -0.4532402), Vector3(0.37088245, -1.0210177, -0.45814893), Vector3(0.37088245, -1.0210177, -0.45814893), Vector3(0.37088245, -1.0210177, -0.45814893), Vector3(0.37088245, -1.0210177, -0.45814893), Vector3(0.37088245, -1.030835, -0.4565127), Vector3(0.41669735, -0.9032079, -0.24543692), Vector3(0.40851614, -0.93429655, -0.24707317), Vector3(0.35124752, -1.0226538, -0.2585269), Vector3(0.29725137, -1.1126474, -0.26670814), Vector3(0.28252518, -1.1355548, -0.2585269)]
+"values": [Vector3(0.22852905, -1.3008157, -0.3796091), Vector3(0.25307274, -1.1388273, -0.24870943), Vector3(0.25961772, -1.3548118, -0.36651915), Vector3(0.35124752, -1.502074, -0.45487642), Vector3(0.34470254, -1.8587756, -0.71340334), Vector3(0.3757912, -1.927498, -0.7543095), Vector3(0.26125398, -2.0289452, -0.82466805), Vector3(0.22362031, -2.0174916, -0.9555678), Vector3(0.3021601, -2.1107576, -1.2190034), Vector3(0.06490443, -2.3005621, -1.6117024), Vector3(0.063268185, -2.2907445, -1.6117024), Vector3(0.33815753, -2.0240364, -1.1208286), Vector3(0.12708178, -1.469349, -0.44505897), Vector3(0.3692462, -1.0422888, -0.5056001), Vector3(0.37088245, -1.0422888, -0.50887257), Vector3(0.37088245, -1.0422888, -0.50887257), Vector3(0.37088245, -1.0422888, -0.50887257), Vector3(0.37415496, -1.0455613, -0.50887257), Vector3(0.37415496, -1.0946487, -0.50887257), Vector3(0.37251872, -1.1797335, -0.50887257), Vector3(0.25307274, -1.2484559, -0.50887257), Vector3(0.23016529, -1.3646293, -0.4859651), Vector3(0.22852905, -1.3008157, -0.3796091)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -8911,7 +8911,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.9828385, 0, 0), Vector3(0.97956604, 0, 0), Vector3(0.93047863, 0, 0), Vector3(0.8044877, 0, 0), Vector3(0.6048657, 0, 0), Vector3(0.52305335, 0, 0), Vector3(0.6883142, 0, 0), Vector3(1.005746, 0, 0), Vector3(1.1710068, 0, 0), Vector3(1.0106547, 0, 0), Vector3(1.0106547, 0, 0), Vector3(1.3280865, 0, 0), Vector3(1.3346314, 0, 0), Vector3(1.2266393, 0, 0), Vector3(1.2266393, 0, 0), Vector3(1.2266393, 0, 0), Vector3(1.2266393, 0, 0), Vector3(1.2233667, 0, 0), Vector3(1.1137382, 0, 0), Vector3(1.0924671, 0, 0), Vector3(1.0335622, 0, 0), Vector3(1.0384709, 0, 0), Vector3(0.9828385, 0, 0)]
+"values": [Vector3(0.9959285, 0, 0), Vector3(0.9664761, 0, 0), Vector3(0.93375117, 0, 0), Vector3(0.8306676, 0, 0), Vector3(0.64740807, 0, 0), Vector3(0.560687, 0, 0), Vector3(0.7112217, 0, 0), Vector3(1.0744684, 0, 0), Vector3(1.1775519, 0, 0), Vector3(0.9402961, 0, 0), Vector3(0.9599311, 0, 0), Vector3(1.3084515, 0, 0), Vector3(1.1857331, 0, 0), Vector3(0.9501136, 0, 0), Vector3(0.9484774, 0, 0), Vector3(0.9484774, 0, 0), Vector3(0.9484774, 0, 0), Vector3(0.94520485, 0, 0), Vector3(0.905935, 0, 0), Vector3(0.92066115, 0, 0), Vector3(0.96156734, 0, 0), Vector3(1.0302896, 0, 0), Vector3(0.9959285, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -8923,7 +8923,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.94084156, 1.4006268, 0.2585269), Vector3(-0.9277516, 1.3989905, 0.32070425), Vector3(-0.94738656, 1.395718, 0.29616055), Vector3(-0.74612826, 1.2877257, 0.27816185), Vector3(-0.6626797, 1.1535536, 0.1456259), Vector3(-0.5481425, 1.0095639, 0.10471976), Vector3(-0.5481425, 0.9784752, 0.15380713), Vector3(-0.50069135, 0.92284286, 0.07035858), Vector3(-0.49578258, 0.6921321, 0.08999354), Vector3(-0.40578905, 0.6135923, 0.062177356), Vector3(-0.40578905, 0.6135923, 0.062177356), Vector3(-0.525235, 0.5988661, 0.20125827), Vector3(-0.7084946, 0.96538526, 0.6103198), Vector3(-0.85902923, 1.4006268, 0.35342917), Vector3(-0.85902923, 1.4006268, 0.35342917), Vector3(-0.85902923, 1.4006268, 0.35342917), Vector3(-0.85902923, 1.4006268, 0.35342917), Vector3(-0.86557424, 1.4006268, 0.3043418), Vector3(-0.8868454, 1.3989905, 0.40578905), Vector3(-1.1273736, 1.3973542, 0.08181231), Vector3(-1.0750138, 1.3989905, 0.15871587), Vector3(-0.957204, 1.4006268, 0.10144726), Vector3(-0.94084156, 1.4006268, 0.2585269)]
+"values": [Vector3(-0.7755807, 1.4022629, 0.20616701), Vector3(-0.99974644, 1.3973542, 0.29288808), Vector3(-0.94738656, 1.395718, 0.3043418), Vector3(-0.8688467, 1.1502811, 0.3288855), Vector3(-0.7084946, 1.1110111, 0.18816832), Vector3(-0.57923114, 0.9784752, 0.13744467), Vector3(-0.53668875, 1.0864675, 0.12435471), Vector3(-0.54486996, 0.9113891, 0.08181231), Vector3(-0.49741885, 0.7183121, 0.08835729), Vector3(-0.3861541, 0.67249715, 0.044178646), Vector3(-0.3828816, 0.7084946, 0.07199483), Vector3(-0.51050884, 0.625046, 0.11944597), Vector3(-0.43687773, 1.0112002, 0.61522853), Vector3(-0.7772169, 1.3989905, 0.4859651), Vector3(-0.79848814, 1.3989905, 0.48432887), Vector3(-0.79848814, 1.3989905, 0.48432887), Vector3(-0.79848814, 1.3989905, 0.48432887), Vector3(-0.8541205, 1.3989905, 0.4646939), Vector3(-1.0242901, 1.3973542, 0.4139703), Vector3(-1.2222759, 1.3989905, 0.08672105), Vector3(-1.2190034, 1.3973542, 0.17835084), Vector3(-1.0095639, 1.4022629, -0.07363108), Vector3(-0.7755807, 1.4022629, 0.20616701)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -8935,7 +8935,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.5443246, 0.39924407, -0.006544985), Vector3(0.37415496, 0.48269263, 0.062177356), Vector3(0.13853551, 0.4434227, 0.09162979), Vector3(-0.029997846, 0.39597157, 0.1734421), Vector3(-0.0954477, 0.27488935, 0.22580197), Vector3(-0.10526517, 0.22907446, 0.2617994), Vector3(-0.29506972, 0.4008803, 0.42869648), Vector3(-0.6337727, 0.4892376, 1.0455613), Vector3(-0.20016745, 0.07035858, 1.5806139), Vector3(0.4003349, -0.058904864, 1.6247925), Vector3(0.4003349, -0.058904864, 1.6247925), Vector3(-0.0496328, 0.2797981, 1.6002488), Vector3(0.051814463, 0.6021386, 0.20453078), Vector3(0.773399, 0.39106283, 0.02617994), Vector3(0.773399, 0.39106283, 0.02617994), Vector3(0.773399, 0.39106283, 0.02617994), Vector3(0.773399, 0.39106283, 0.02617994), Vector3(0.773399, 0.38779035, 0.02617994), Vector3(0.75703657, 0.38124534, 0.02617994), Vector3(0.6981317, 0.3616104, 0), Vector3(0.62613684, 0.3714279, -0.006544985), Vector3(0.5754132, 0.38779035, -0.006544985), Vector3(0.5443246, 0.39924407, -0.006544985)]
+"values": [Vector3(0.5852307, 0.431969, 0.017998708), Vector3(0.37088245, 0.4434227, 0.027816186), Vector3(0.13853551, 0.41560653, 0.06872234), Vector3(-0.031634092, 0.37306413, 0.15871587), Vector3(-0.10035643, 0.26507187, 0.22743821), Vector3(-0.10853767, 0.21762075, 0.26507187), Vector3(-0.32124966, 0.4139703, 0.5039638), Vector3(-0.596139, 0.45814893, 1.096285), Vector3(-0.047996555, 0.058904864, 1.60843), Vector3(0.9959285, -0.36324665, 0.57595867), Vector3(1.0368347, -0.6332273, 0.08835729), Vector3(0.08290314, 0.24707317, 1.6067938), Vector3(0.050178215, 0.56286865, 0.15053464), Vector3(0.96156734, 0.38124534, 0), Vector3(0.96156734, 0.38124534, 0), Vector3(0.96156734, 0.38124534, 0), Vector3(0.96156734, 0.38124534, 0), Vector3(0.96156734, 0.3796091, 0), Vector3(0.96156734, 0.37470037, 0), Vector3(0.93702364, 0.37306413, 0), Vector3(0.62613684, 0.44178647, 0.017998708), Vector3(0.62286437, 0.42706025, 0.017998708), Vector3(0.5852307, 0.431969, 0.017998708)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -8947,7 +8947,7 @@ tracks/8/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.48705596, 0, 0), Vector3(0.7210392, 0, 0), Vector3(1.0695596, 0, 0), Vector3(1.298634, 0, 0), Vector3(1.41808, 0, 0), Vector3(1.4475324, 0, 0), Vector3(1.7093319, 0, 0), Vector3(2.1789346, 0, 0), Vector3(2.5585437, 0, 0), Vector3(2.5585437, 0, 0), Vector3(2.5585437, 0, 0), Vector3(2.6190846, 0, 0), Vector3(1.7911441, 0, 0), Vector3(0.7308566, 0, 0), Vector3(0.7308566, 0, 0), Vector3(0.7308566, 0, 0), Vector3(0.7308566, 0, 0), Vector3(0.7308566, 0, 0), Vector3(0.6555893, 0, 0), Vector3(0.5705045, 0, 0), Vector3(0.5246896, 0, 0), Vector3(0.48378345, 0, 0), Vector3(0.48705596, 0, 0)]
+"values": [Vector3(0.39378992, 0, 0), Vector3(0.71776664, 0, 0), Vector3(1.0711958, 0, 0), Vector3(1.3231777, 0, 0), Vector3(1.4606224, 0, 0), Vector3(1.4949836, 0, 0), Vector3(1.763328, 0, 0), Vector3(2.2247493, 0, 0), Vector3(2.5650885, 0, 0), Vector3(2.5356362, 0, 0), Vector3(2.5421813, 0, 0), Vector3(2.6239934, 0, 0), Vector3(1.6618807, 0, 0), Vector3(0.25634524, 0, 0), Vector3(0.25470898, 0, 0), Vector3(0.25470898, 0, 0), Vector3(0.25470898, 0, 0), Vector3(0.23834653, 0, 0), Vector3(0.120536804, 0, 0), Vector3(-0.0005454154, 0, 0), Vector3(0.46087602, 0, 0), Vector3(0.35615626, 0, 0), Vector3(0.39378992, 0, 0)]
 }
 tracks/9/type = "value"
 tracks/9/imported = false
@@ -8959,7 +8959,7 @@ tracks/9/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-1.196096, -0.92611533, -0.61195606), Vector3(-0.9866564, -1.2010047, -0.61195606), Vector3(-0.70685834, -1.3351768, -0.5710499), Vector3(-0.41560653, -1.3973542, -0.61195606), Vector3(-0.24380068, -1.3973542, -0.6168648), Vector3(-0.17998707, -1.3989905, -0.6201373), Vector3(0.16853335, -1.3973542, -0.6234098), Vector3(0.73140204, -1.1830059, -0.6168648), Vector3(0.71503955, -1.2337296, -0.61850107), Vector3(0.53668875, -1.4120804, -0.6201373), Vector3(0.53668875, -1.4120804, -0.6201373), Vector3(0.53668875, -1.2075497, -0.6234098), Vector3(-0.7412195, -1.0586513, -0.55796), Vector3(-1.0897399, -1.3973542, -0.28634307), Vector3(-1.0897399, -1.3973542, -0.28634307), Vector3(-1.0897399, -1.3973542, -0.28634307), Vector3(-1.0897399, -1.3973542, -0.28634307), Vector3(-1.1208286, -1.3842642, -0.23561946), Vector3(-1.2173672, -1.209186, -0.3583379), Vector3(-1.209186, -0.97683895, -0.5988661), Vector3(-1.2026409, -0.94084156, -0.61195606), Vector3(-1.2190034, -0.93266034, -0.6135923), Vector3(-1.196096, -0.92611533, -0.61195606)]
+"values": [Vector3(-1.1813698, -0.9310241, -0.61522853), Vector3(-0.9277516, -1.176461, -0.5710499), Vector3(-0.7003134, -1.3139057, -0.56941366), Vector3(-0.431969, -1.3940817, -0.61195606), Vector3(-0.25525442, -1.3989905, -0.6168648), Vector3(-0.18816832, -1.3989905, -0.6201373), Vector3(0.12435471, -1.3989905, -0.6201373), Vector3(0.73140204, -1.2271847, -0.6168648), Vector3(0.6594072, -1.3744467, -0.6201373), Vector3(-0.5235988, -1.4235342, -0.6201373), Vector3(-0.81485057, -1.4218979, -0.6266823), Vector3(0.43687773, -1.3106332, -0.6266823), Vector3(-0.6872234, -0.93266034, -0.6103198), Vector3(-0.75594574, -1.1617348, -0.18489581), Vector3(-0.75267327, -1.1600986, -0.1914408), Vector3(-0.75267327, -1.1600986, -0.1914408), Vector3(-0.75267327, -1.1600986, -0.1914408), Vector3(-0.7690357, -1.1420999, -0.212712), Vector3(-0.8295768, -1.0161089, -0.3828816), Vector3(-0.9064804, -0.8393943, -0.6135923), Vector3(-0.8884817, -1.2042772, -0.31743175), Vector3(-1.1257373, -0.944114, -0.6135923), Vector3(-1.1813698, -0.9310241, -0.61522853)]
 }
 tracks/10/type = "value"
 tracks/10/imported = false
@@ -9438,7 +9438,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0.89, 0), Vector3(0, 0.893786, 0), Vector3(0, 0.9025103, 0), Vector3(0, 0.9122222, 0), Vector3(0, 0.9189712, 0), Vector3(0, 0.91944605, 0), Vector3(0, 0.91606414, 0), Vector3(0, 0.91198254, 0), Vector3(0, 0.91, 0), Vector3(0, 0.91, 0), Vector3(0, 0.845, 0), Vector3(0, 0.78, 0), Vector3(0, 0.78, 0), Vector3(0, 0.78, 0), Vector3(0, 0.79387754, 0), Vector3(0, 0.82244897, 0), Vector3(0, 0.84612244, 0), Vector3(0, 0.85221577, 0), Vector3(0, 0.86574346, 0), Vector3(0, 0.88206995, 0), Vector3(0, 0.89, 0)]
+"values": [Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.90733564, 0), Vector3(0, 0.89397854, 0), Vector3(0, 0.8660072, 0), Vector3(0, 0.8660072, 0), Vector3(0, 0.8660072, 0), Vector3(0, 0.8746689, 0), Vector3(0, 0.8894642, 0), Vector3(0, 0.89858776, 0), Vector3(0, 0.90042627, 0), Vector3(0, 0.90301716, 0), Vector3(0, 0.90527034, 0), Vector3(0, 0.90733564, 0)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -9486,7 +9486,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.2056216, -1.1928234, -0.28634307), Vector3(0.23180154, -1.2615458, -0.3157955), Vector3(0.25307274, -1.3188144, -0.3501567), Vector3(0.39378992, -1.4791665, -0.43851396), Vector3(0.44778603, -1.7965983, -0.631591), Vector3(0.44778603, -1.801507, -0.63649976), Vector3(0.3234313, -1.8751382, -0.6806784), Vector3(0.12217305, -2.1140301, -0.8753917), Vector3(0.11399182, -2.1614811, -0.9457503), Vector3(0.11399182, -2.1631174, -0.9457503), Vector3(0.14835298, -1.601885, -0.50887257), Vector3(0.38397244, -0.72485703, -0.14398967), Vector3(0.38397244, -0.7264933, -0.1456259), Vector3(0.38397244, -0.7264933, -0.1456259), Vector3(0.33161256, -0.79194313, -0.14398967), Vector3(0.21871157, -0.91629785, -0.16035213), Vector3(0.21543908, -1.1306461, -0.26016313), Vector3(0.21053034, -1.176461, -0.27816185), Vector3(0.21053034, -1.1862785, -0.2830706), Vector3(0.20725785, -1.189551, -0.28634307), Vector3(0.2056216, -1.1928234, -0.28634307)]
+"values": [Vector3(0.19580412, -1.2042772, -0.28634307), Vector3(0.17780542, -1.2664546, -0.31743175), Vector3(0.21216659, -1.3728105, -0.3714279), Vector3(0.37415496, -1.482439, -0.43851396), Vector3(0.46905723, -1.7426022, -0.6168648), Vector3(0.4461498, -1.7916895, -0.644681), Vector3(0.3021601, -1.8669568, -0.6872234), Vector3(0.09762935, -2.1287563, -0.8950267), Vector3(0.10581058, -2.1565723, -0.94738656), Vector3(0.10581058, -2.1565723, -0.94738656), Vector3(-0.20016745, -2.12712, -0.7772169), Vector3(0.4756022, -0.5595962, -0.12435471), Vector3(0.47723848, -0.55141497, -0.11780973), Vector3(0.47723848, -0.55141497, -0.11780973), Vector3(0.4330598, -0.5923211, -0.11780973), Vector3(0.27761644, -0.7690357, -0.14071716), Vector3(0.23834653, -0.94738656, -0.17507835), Vector3(0.2268928, -1.0324713, -0.212712), Vector3(0.16798794, -1.1355548, -0.26343563), Vector3(0.18925914, -1.1944597, -0.2830706), Vector3(0.19580412, -1.2042772, -0.28634307)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -9498,7 +9498,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(1.0810133, 0, 0), Vector3(1.0450159, 0, 0), Vector3(0.9501136, 0, 0), Vector3(0.62122816, 0, 0), Vector3(0.27598017, 0, 0), Vector3(0.28907016, 0, 0), Vector3(0.6130469, 0, 0), Vector3(0.8404851, 0, 0), Vector3(0.90920746, 0, 0), Vector3(0.9075712, 0, 0), Vector3(1.0711958, 0, 0), Vector3(1.1431906, 0, 0), Vector3(1.1431906, 0, 0), Vector3(1.1431906, 0, 0), Vector3(1.1824605, 0, 0), Vector3(1.2544554, 0, 0), Vector3(1.1579169, 0, 0), Vector3(1.1431906, 0, 0), Vector3(1.1251919, 0, 0), Vector3(1.0973758, 0, 0), Vector3(1.0810133, 0, 0)]
+"values": [Vector3(1.0351985, 0, 0), Vector3(1.0351985, 0, 0), Vector3(0.9566586, 0, 0), Vector3(0.66704303, 0, 0), Vector3(0.30706885, 0, 0), Vector3(0.32834005, 0, 0), Vector3(0.6784967, 0, 0), Vector3(0.8715738, 0, 0), Vector3(0.9255699, 0, 0), Vector3(0.9255699, 0, 0), Vector3(0.86830133, 0, 0), Vector3(0.92066115, 0, 0), Vector3(0.9239337, 0, 0), Vector3(0.9239337, 0, 0), Vector3(0.97629356, 0, 0), Vector3(1.1088295, 0, 0), Vector3(1.112102, 0, 0), Vector3(1.066287, 0, 0), Vector3(1.066287, 0, 0), Vector3(1.0433797, 0, 0), Vector3(1.0351985, 0, 0)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -9510,7 +9510,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-1.1944597, 1.3989905, 0.2699806), Vector3(-1.0733775, 1.4006268, 0.29288808), Vector3(-1.0030189, 1.3973542, 0.20125827), Vector3(-0.74612826, 1.0881037, 0.17671458), Vector3(-0.53014374, 0.963749, 0.10799225), Vector3(-0.5072363, 0.9048441, 0.103083506), Vector3(-0.5775949, 1.0651963, 0.15380713), Vector3(-0.41724277, 1.1650072, 0.23889194), Vector3(-0.38124534, 1.0684688, 0.29943305), Vector3(-0.3796091, 1.0750138, 0.29288808), Vector3(-0.54323375, 1.137191, 0.6135923), Vector3(-1.0651963, 1.395718, 0.39106283), Vector3(-1.06356, 1.3973542, 0.39106283), Vector3(-1.06356, 1.3973542, 0.39106283), Vector3(-0.97683895, 1.3989905, 0.37633663), Vector3(-1.043925, 1.3989905, 0.10144726), Vector3(-1.2108222, 1.3989905, 0.28634307), Vector3(-1.2222759, 1.3989905, 0.28797933), Vector3(-1.2075497, 1.3989905, 0.2699806), Vector3(-1.209186, 1.3989905, 0.26343563), Vector3(-1.1944597, 1.3989905, 0.2699806)]
+"values": [Vector3(-0.9048441, 1.4022629, 0.46633017), Vector3(-0.9882927, 1.3989905, 0.28143433), Vector3(-0.8181231, 1.3989905, 0.22416572), Vector3(-0.7166758, 1.1388273, 0.13253593), Vector3(-0.55141497, 0.8884817, 0.14235342), Vector3(-0.538325, 0.91629785, 0.12926345), Vector3(-0.57595867, 1.1142837, 0.12435471), Vector3(-0.4221515, 1.2304571, 0.1914408), Vector3(-0.3616104, 1.0815587, 0.28961557), Vector3(-0.3616104, 1.0815587, 0.28961557), Vector3(-0.10144726, 1.4022629, 0.46960264), Vector3(-1.1142837, 0.7608545, 0.538325), Vector3(-1.1273736, 0.7428558, 0.53668875), Vector3(-1.1273736, 0.7428558, 0.53668875), Vector3(-1.2271847, 0.3648829, 0.61195606), Vector3(-1.1977322, 1.3973542, -0.3403392), Vector3(-1.1420999, 1.4006268, 0.10799225), Vector3(-1.06356, 1.4006268, 0.325613), Vector3(-1.0210177, 1.4006268, 0.36651915), Vector3(-0.9195703, 1.4022629, 0.45487642), Vector3(-0.9048441, 1.4022629, 0.46633017)]
 }
 tracks/7/type = "value"
 tracks/7/imported = false
@@ -9522,7 +9522,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.3823362, 0.631591, 0.09162979), Vector3(0.34306628, 0.57923114, 0.09162979), Vector3(0.20234911, 0.4925101, 0.09162979), Vector3(0.17944166, 0.42706025, 0.1456259), Vector3(0.2056216, 0.39760783, 0.19962204), Vector3(0.1630792, 0.4008803, 0.21434824), Vector3(-0.0954477, 0.41560653, 0.312523), Vector3(-0.36379206, 0.50232756, 0.625046), Vector3(-0.5274167, 0.5645049, 0.94902277), Vector3(-0.5274167, 0.5645049, 0.95065904), Vector3(-0.018544123, 0.62831855, 0.25525442), Vector3(0.7472191, 0.6234098, 0.20453078), Vector3(0.74885535, 0.6234098, 0.20453078), Vector3(0.74885535, 0.6234098, 0.20453078), Vector3(0.6981317, 0.4041528, 0), Vector3(0.5083271, 0.5334163, 0.058904864), Vector3(0.4036074, 0.6021386, 0.06872234), Vector3(0.3790637, 0.62995476, 0.08181231), Vector3(0.3790637, 0.625046, 0.08344855), Vector3(0.38069993, 0.6348635, 0.09162979), Vector3(0.3823362, 0.631591, 0.09162979)]
+"values": [Vector3(0.5034184, 0.55468744, 0.05072363), Vector3(0.33815753, 0.5775949, 0.07853982), Vector3(0.21707533, 0.48105636, 0.08181231), Vector3(0.17126043, 0.41724277, 0.14235342), Vector3(0.19416788, 0.37306413, 0.18489581), Vector3(0.15162548, 0.37470037, 0.20780326), Vector3(-0.07581274, 0.3157955, 0.24052818), Vector3(-0.33924836, 0.45487642, 0.59395736), Vector3(-0.55032414, 0.5923211, 0.99320143), Vector3(-0.55032414, 0.5923211, 0.99320143), Vector3(0.037088245, 0.5825036, 0.19634955), Vector3(0.99429226, 0.6626797, 0.19634955), Vector3(0.99429226, 0.6626797, 0.19634955), Vector3(0.99429226, 0.6626797, 0.19634955), Vector3(0.9533861, 0.6921321, 0.19634955), Vector3(0.8306676, 0.744492, 0.19634955), Vector3(0.7226754, 0.7723082, 0.19634955), Vector3(0.6981317, 0.7853982, 0.19634955), Vector3(0.5034184, 0.5808674, 0.05072363), Vector3(0.5034184, 0.5595962, 0.05072363), Vector3(0.5034184, 0.55468744, 0.05072363)]
 }
 tracks/8/type = "value"
 tracks/8/imported = false
@@ -9534,7 +9534,7 @@ tracks/8/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.6523168, 0, 0), Vector3(0.69158673, 0, 0), Vector3(0.9239337, 0, 0), Vector3(0.9533861, 0, 0), Vector3(0.91247994, 0, 0), Vector3(0.99756473, 0, 0), Vector3(1.5293448, 0, 0), Vector3(2.008765, 0, 0), Vector3(2.1985695, 0, 0), Vector3(2.1985695, 0, 0), Vector3(1.598067, 0, 0), Vector3(0.5950482, 0, 0), Vector3(0.5917757, 0, 0), Vector3(0.5917757, 0, 0), Vector3(0.6114107, 0, 0), Vector3(0.7014042, 0, 0), Vector3(0.6981317, 0, 0), Vector3(0.71449417, 0, 0), Vector3(0.6948592, 0, 0), Vector3(0.6621343, 0, 0), Vector3(0.6523168, 0, 0)]
+"values": [Vector3(0.39869866, 0, 0), Vector3(0.69158673, 0, 0), Vector3(0.8813913, 0, 0), Vector3(0.9844748, 0, 0), Vector3(0.9713848, 0, 0), Vector3(1.0630146, 0, 0), Vector3(1.5784321, 0, 0), Vector3(2.0349448, 0, 0), Vector3(2.1969333, 0, 0), Vector3(2.1969333, 0, 0), Vector3(1.3968089, 0, 0), Vector3(0.037088245, 0, 0), Vector3(0.037088245, 0, 0), Vector3(0.037088245, 0, 0), Vector3(-0.0005454154, 0, 0), Vector3(-0.0054541538, 0, 0), Vector3(-0.0038179078, 0, 0), Vector3(-0.0038179078, 0, 0), Vector3(0.40687987, 0, 0), Vector3(0.40524364, 0, 0), Vector3(0.39869866, 0, 0)]
 }
 tracks/9/type = "value"
 tracks/9/imported = false
@@ -9546,7 +9546,7 @@ tracks/9/keys = {
 "times": PackedFloat32Array(0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-1.1142837, -1.4038992, -0.48105636), Vector3(-1.1339186, -1.3973542, -0.5923211), Vector3(-0.74940073, -1.3973542, -0.5334163), Vector3(-0.45160395, -1.2353659, -0.6168648), Vector3(-0.26670814, -1.1502811, -0.6201373), Vector3(-0.19634955, -1.137191, -0.62177354), Vector3(-0.22580197, -1.0488338, -0.62177354), Vector3(-0.0850848, -1.0324713, -0.61850107), Vector3(0.12108222, -1.0799224, -0.6135923), Vector3(0.12108222, -1.0782862, -0.6135923), Vector3(-0.6103198, -1.1208286, -0.6103198), Vector3(-0.98992896, -1.4022629, -0.325613), Vector3(-0.99156517, -1.4022629, -0.32724923), Vector3(-0.99156517, -1.4022629, -0.32724923), Vector3(-1.1535536, -1.3989905, -0.20780326), Vector3(-1.1175561, -1.4038992, -0.36651915), Vector3(-1.2304571, -1.4006268, -0.525235), Vector3(-1.2271847, -1.4022629, -0.5235988), Vector3(-1.2010047, -1.4022629, -0.5072363), Vector3(-1.1355548, -1.4038992, -0.50887257), Vector3(-1.1142837, -1.4038992, -0.48105636)]
+"values": [Vector3(-1.2288209, -1.3728105, -0.48105636), Vector3(-0.963749, -1.4022629, -0.4466952), Vector3(-0.7412195, -1.3662655, -0.57595867), Vector3(-0.46960264, -1.2320933, -0.6135923), Vector3(-0.26670814, -1.1551898, -0.6201373), Vector3(-0.24543692, -1.1306461, -0.62177354), Vector3(-0.33870295, -0.9850202, -0.62177354), Vector3(-0.16526087, -1.0112002, -0.61850107), Vector3(0.18816832, -1.1061025, -0.6135923), Vector3(0.18816832, -1.1061025, -0.6135923), Vector3(-0.56941366, -0.9948377, -0.61522853), Vector3(-0.4892376, -1.395718, -0.031088678), Vector3(-0.4892376, -1.395718, -0.031088678), Vector3(-0.4892376, -1.395718, -0.031088678), Vector3(-0.5219625, -1.3989905, -0.04745114), Vector3(-0.7412195, -1.4022629, -0.17998707), Vector3(-1.1797335, -1.3973542, -0.46142143), Vector3(-1.2255484, -1.3253593, -0.61195606), Vector3(-1.0881037, -1.4006268, -0.4041528), Vector3(-1.2124584, -1.3973542, -0.43360522), Vector3(-1.2288209, -1.3728105, -0.48105636)]
 }
 tracks/10/type = "value"
 tracks/10/imported = false
@@ -9673,135 +9673,135 @@ _data = {
 &"zappare": SubResource("Animation_r3d5m")
 }
 
-[node name="CharacterModel" type="Node3D" unique_id=1475116737]
+[node name="CharacterModel" type="Node3D" unique_id=1836545803]
 script = ExtResource("1_yo8v5")
 
-[node name="Hips" type="Node3D" parent="." unique_id=653626094]
+[node name="Hips" type="Node3D" parent="." unique_id=1076578719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
 
-[node name="Spine" type="Node3D" parent="Hips" unique_id=1674950402]
+[node name="Spine" type="Node3D" parent="Hips" unique_id=1314498903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
 
-[node name="Schiena" type="Node3D" parent="Hips/Spine" unique_id=378454920]
+[node name="Schiena" type="Node3D" parent="Hips/Spine" unique_id=838817135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.13)
 
-[node name="Head" type="Node3D" parent="Hips/Spine" unique_id=138491785]
+[node name="Head" type="Node3D" parent="Hips/Spine" unique_id=881485582]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0.52, 0)
 
-[node name="Testa" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1839078549]
+[node name="Testa" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=249519993]
 mesh = SubResource("ArrayMesh_2eknq")
 metadata/part = "skin"
 
-[node name="Capelli" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=1551874915]
+[node name="Capelli" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=51069473]
 mesh = SubResource("ArrayMesh_30ulm")
 metadata/part = "hair"
 
-[node name="Nuca" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=2026089650]
+[node name="Nuca" type="MeshInstance3D" parent="Hips/Spine/Head" unique_id=633611184]
 mesh = SubResource("ArrayMesh_8wo1q")
 metadata/part = "hair"
 
-[node name="ShoulderL" type="Node3D" parent="Hips/Spine" unique_id=1994970668]
+[node name="ShoulderL" type="Node3D" parent="Hips/Spine" unique_id=712219869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.245, 0.46, 0)
 
-[node name="ElbowL" type="Node3D" parent="Hips/Spine/ShoulderL" unique_id=62506383]
+[node name="ElbowL" type="Node3D" parent="Hips/Spine/ShoulderL" unique_id=1825972435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="WristL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=367492944]
+[node name="WristL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=1606592217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
 
-[node name="PresaL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL/WristL" unique_id=1119955644]
+[node name="PresaL" type="Node3D" parent="Hips/Spine/ShoulderL/ElbowL/WristL" unique_id=1222644514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, -0.03)
 
-[node name="ManoL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL/WristL" unique_id=517353531]
+[node name="ManoL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL/WristL" unique_id=820249716]
 mesh = SubResource("ArrayMesh_0x75v")
 metadata/part = "skin"
 
-[node name="AvambraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=380362587]
+[node name="AvambraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL/ElbowL" unique_id=2079600008]
 mesh = SubResource("ArrayMesh_ggt8p")
 metadata/part = "shirt"
 
-[node name="BraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL" unique_id=226638493]
+[node name="BraccioL" type="MeshInstance3D" parent="Hips/Spine/ShoulderL" unique_id=317744015]
 mesh = SubResource("ArrayMesh_2u8ur")
 metadata/part = "shirt"
 
-[node name="ShoulderR" type="Node3D" parent="Hips/Spine" unique_id=899560106]
+[node name="ShoulderR" type="Node3D" parent="Hips/Spine" unique_id=476628342]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.245, 0.46, 0)
 
-[node name="ElbowR" type="Node3D" parent="Hips/Spine/ShoulderR" unique_id=2007683762]
+[node name="ElbowR" type="Node3D" parent="Hips/Spine/ShoulderR" unique_id=947831675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="WristR" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1006873496]
+[node name="WristR" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=307568609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23, 0)
 
-[node name="Presa" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR/WristR" unique_id=1610151207]
+[node name="Presa" type="Node3D" parent="Hips/Spine/ShoulderR/ElbowR/WristR" unique_id=646797490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, -0.03)
 
-[node name="ManoR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR/WristR" unique_id=112356706]
+[node name="ManoR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR/WristR" unique_id=1630265230]
 mesh = SubResource("ArrayMesh_e5x42")
 metadata/part = "skin"
 
-[node name="AvambraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=287273350]
+[node name="AvambraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR/ElbowR" unique_id=1884752340]
 mesh = SubResource("ArrayMesh_qg37i")
 metadata/part = "shirt"
 
-[node name="BraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR" unique_id=443359579]
+[node name="BraccioR" type="MeshInstance3D" parent="Hips/Spine/ShoulderR" unique_id=1554222689]
 mesh = SubResource("ArrayMesh_gqors")
 metadata/part = "shirt"
 
-[node name="Busto" type="MeshInstance3D" parent="Hips/Spine" unique_id=791025172]
+[node name="Busto" type="MeshInstance3D" parent="Hips/Spine" unique_id=1037336586]
 mesh = SubResource("ArrayMesh_sh4cc")
 metadata/part = "shirt"
 
-[node name="LegL" type="Node3D" parent="Hips" unique_id=529104284]
+[node name="LegL" type="Node3D" parent="Hips" unique_id=1413506123]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, -0.04, 0)
 
-[node name="KneeL" type="Node3D" parent="Hips/LegL" unique_id=1166483953]
+[node name="KneeL" type="Node3D" parent="Hips/LegL" unique_id=991395649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
-[node name="AnkleL" type="Node3D" parent="Hips/LegL/KneeL" unique_id=221980590]
+[node name="AnkleL" type="Node3D" parent="Hips/LegL/KneeL" unique_id=162916855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
-[node name="PiedeL" type="MeshInstance3D" parent="Hips/LegL/KneeL/AnkleL" unique_id=218221336]
+[node name="PiedeL" type="MeshInstance3D" parent="Hips/LegL/KneeL/AnkleL" unique_id=785170075]
 mesh = SubResource("ArrayMesh_8l4cd")
 metadata/part = "shoes"
 
-[node name="StincoL" type="MeshInstance3D" parent="Hips/LegL/KneeL" unique_id=1569358526]
+[node name="StincoL" type="MeshInstance3D" parent="Hips/LegL/KneeL" unique_id=75697543]
 mesh = SubResource("ArrayMesh_6fkt0")
 metadata/part = "pants"
 
-[node name="CosciaL" type="MeshInstance3D" parent="Hips/LegL" unique_id=2105771354]
+[node name="CosciaL" type="MeshInstance3D" parent="Hips/LegL" unique_id=1406396684]
 mesh = SubResource("ArrayMesh_32nkd")
 metadata/part = "pants"
 
-[node name="LegR" type="Node3D" parent="Hips" unique_id=100955731]
+[node name="LegR" type="Node3D" parent="Hips" unique_id=1857352144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, -0.04, 0)
 
-[node name="KneeR" type="Node3D" parent="Hips/LegR" unique_id=108222056]
+[node name="KneeR" type="Node3D" parent="Hips/LegR" unique_id=1090206961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 
-[node name="AnkleR" type="Node3D" parent="Hips/LegR/KneeR" unique_id=971221114]
+[node name="AnkleR" type="Node3D" parent="Hips/LegR/KneeR" unique_id=979687515]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.41, 0)
 
-[node name="PiedeR" type="MeshInstance3D" parent="Hips/LegR/KneeR/AnkleR" unique_id=358508040]
+[node name="PiedeR" type="MeshInstance3D" parent="Hips/LegR/KneeR/AnkleR" unique_id=997931172]
 mesh = SubResource("ArrayMesh_sot30")
 metadata/part = "shoes"
 
-[node name="StincoR" type="MeshInstance3D" parent="Hips/LegR/KneeR" unique_id=703882477]
+[node name="StincoR" type="MeshInstance3D" parent="Hips/LegR/KneeR" unique_id=1915409930]
 mesh = SubResource("ArrayMesh_aym7m")
 metadata/part = "pants"
 
-[node name="CosciaR" type="MeshInstance3D" parent="Hips/LegR" unique_id=2022039426]
+[node name="CosciaR" type="MeshInstance3D" parent="Hips/LegR" unique_id=294610102]
 mesh = SubResource("ArrayMesh_dxw1e")
 metadata/part = "pants"
 
-[node name="Bacino" type="MeshInstance3D" parent="Hips" unique_id=1722780003]
+[node name="Bacino" type="MeshInstance3D" parent="Hips" unique_id=994226174]
 mesh = SubResource("ArrayMesh_023i0")
 metadata/part = "pants"
 
-[node name="Cintura" type="MeshInstance3D" parent="Hips" unique_id=930938711]
+[node name="Cintura" type="MeshInstance3D" parent="Hips" unique_id=278731420]
 mesh = SubResource("ArrayMesh_w1vrj")
 metadata/part = "shoes"
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=9654050]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1951573362]
 libraries/ = SubResource("AnimationLibrary_y08he")
 autoplay = &"fermo"
