@@ -69,6 +69,8 @@ const GRAB_AT := 0.45
 var move_input := Vector3.ZERO
 var wants_sprint := false
 var wants_crouch := false
+## La bestia che sta cavalcando (un Animal), o null. Vedi RideRules.
+var steed: Node3D
 ## Su o giù per una corda (-1..1), quando ci è appeso (start_climb).
 var climb_input := 0.0
 ## Animazione dell'attività in corso quando sta fermo (es. &"intagliare"). &"" = nessuna.
@@ -457,6 +459,42 @@ func _give_starting_items() -> void:
 # --- Domande sullo stato ----------------------------------------------------
 
 ## Vero durante un'azione "una tantum" (raccogliere): non può camminare né saltare.
+## Chi può cavalcare dice qui dove vuole andare (mondo) e se va indietro: il corpo del
+## cavallo lo chiede a ogni passo. Il giocatore lo legge dai tasti (player.gd).
+func ride_input() -> Vector3:
+	return Vector3.ZERO
+
+
+func ride_backwards() -> bool:
+	return false
+
+
+## Comandi bloccati da finestre e dialoghi: solo il giocatore li blocca (player.gd).
+func controls_locked() -> bool:
+	return false
+
+
+## Sale in sella a `animal` (che ha già deciso di farsi montare: Animal._mount).
+func mount(animal: Node3D) -> void:
+	steed = animal
+	velocity = Vector3.ZERO
+	if collision != null:
+		collision.set_deferred(&"disabled", true)
+
+
+## Scende e si ritrova a `where`.
+func dismount(where: Vector3) -> void:
+	steed = null
+	global_position = where
+	velocity = Vector3.ZERO
+	if collision != null:
+		collision.set_deferred(&"disabled", false)
+
+
+func is_riding() -> bool:
+	return steed != null
+
+
 func is_busy() -> bool:
 	return _busy_left > 0.0
 

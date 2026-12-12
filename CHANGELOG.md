@@ -9,6 +9,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
+- **Il cavallo si cavalca, ma solo con la sella**: la sella (oggetto nuovo, 7 kg, in tasca) sta sulla mangiatoia in fondo alla stalla della cascina. Con la sella in tasca, E sul cavallo gliela mette e sali; il suggerimento sotto il mirino lo dice (senza sella: «serve una sella per montarlo»). In sella: WASD per andare, il mouse guarda in giro, Maiusc galoppa, E scende. Il cavallo resta sellato anche dopo il salvataggio. Regole in `sim/nature/ride_rules.gd`, pagina `docs/sistemi/animali.md`, prova `tools/ci/cavalcata.sh`.
+
+### Interazione
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 
 ### Modelli e asset

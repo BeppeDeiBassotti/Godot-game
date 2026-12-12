@@ -6,13 +6,13 @@ extends RefCounted
 ## lo legge e si nasconde o ricompare, non decide niente. Sta in WorldState.animals.
 
 ## id -> {"owner": String, "home": String, "missing_since": float, "missing_until": float,
-##        "dead": bool, "killed_by": String, "owner_knows": bool}
+##        "dead": bool, "killed_by": String, "owner_knows": bool, "saddled": bool}
 var animals: Dictionary = {}
 
 
 func register(id: StringName, owner_id: StringName, home_place: StringName) -> void:
 	if not animals.has(id):
-		animals[id] = {"owner": String(owner_id), "home": String(home_place), "missing_since": -1.0, "missing_until": -1.0, "dead": false, "killed_by": "", "owner_knows": false}
+		animals[id] = {"owner": String(owner_id), "home": String(home_place), "missing_since": -1.0, "missing_until": -1.0, "dead": false, "killed_by": "", "owner_knows": false, "saddled": false}
 
 
 func has(id: StringName) -> bool:
@@ -71,6 +71,16 @@ func owner_learned(id: StringName) -> void:
 		animals[id]["owner_knows"] = true
 
 
+## La sella è sul cavallo (RideRules): si mette una volta e resta.
+func set_saddled(id: StringName, value: bool) -> void:
+	if animals.has(id):
+		animals[id]["saddled"] = value
+
+
+func is_saddled(id: StringName) -> bool:
+	return animals.has(id) and bool(animals[id].get("saddled", false))
+
+
 func home_of(id: StringName) -> StringName:
 	return StringName(animals[id]["home"]) if animals.has(id) else &""
 
@@ -89,4 +99,5 @@ func load_dict(d: Dictionary) -> void:
 		animals[StringName(id)] = {"owner": String(a.get("owner", "")), "home": String(a.get("home", "")),
 			"missing_since": float(a.get("missing_since", -1.0)), "missing_until": float(a.get("missing_until", -1.0)),
 			"dead": bool(a.get("dead", false)), "killed_by": String(a.get("killed_by", "")),
-			"owner_knows": bool(a.get("owner_knows", false))}
+			"owner_knows": bool(a.get("owner_knows", false)),
+			"saddled": bool(a.get("saddled", false))}
