@@ -86,17 +86,20 @@ func about(subject: StringName) -> Array[Memory]:
 ## sbiadire dei ricordi brutti (carattere: vedi MindMemory.forgiveness). `now` = ore di
 ## gioco adesso (negativo: senza memoria lunga, come una volta). Restituisce quelli
 ## appena dimenticati, per chi vuole tenerne il segno.
-func decay(delta_hours: float, forgive: float = 1.0, now: float = -1.0) -> Array[Memory]:
+## `grudge` e `gratitude` (MindMemory.grudge_factor / gratitude_factor) allungano o
+## accorciano la memoria lunga dei torti e dei favori; la gratitudine fa anche sbiadire
+## più piano i ricordi belli.
+func decay(delta_hours: float, forgive: float = 1.0, now: float = -1.0, grudge: float = 1.0, gratitude: float = 1.0) -> Array[Memory]:
 	var forgotten: Array[Memory] = []
 	version += 1
 	for m in memories:
 		var resistance := 1.0 + absf(m.emotional_weight) / 25.0
-		var speed := forgive if m.emotional_weight < 0.0 else 1.0
+		var speed := forgive if m.emotional_weight < 0.0 else 1.0 / maxf(gratitude, 0.01)
 		m.salience -= SALIENCE_DECAY_PER_HOUR * delta_hours * speed / resistance
 		if is_mark(m):
 			m.salience = maxf(m.salience, MARK_FLOOR)
 		elif m.salience < FORGET_THRESHOLD:
-			if now >= 0.0 and now - m.game_time < retain_hours(m):
+			if now >= 0.0 and now - m.game_time < retain_hours(m) * (grudge if m.emotional_weight < 0.0 else gratitude):
 				m.salience = FORGET_THRESHOLD  # sbiadito ma ancora saputo
 			else:
 				forgotten.append(m)

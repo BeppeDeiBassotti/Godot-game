@@ -7,7 +7,9 @@ extends RefCounted
 
 const SEATED: Array[StringName] = [&"seduto", &"intagliare", &"giocare_carte", &"leggere", &"scrivere", &"portatile", &"mangiare_seduto", &"bere_seduto", &"mungere"]
 ## Cosa fa in piedi chi non ha trovato da sedersi (il resto: sta in piedi e basta).
-const STANDING_INSTEAD := {&"mangiare_seduto": &"mangiare", &"bere_seduto": &"bere"}
+## Chi non ha la sedia per intagliare armeggia in piedi (l'appuntato, che in casa non
+## ha sedie, restava fermo e vuoto in cima alla sua scala per un'ora).
+const STANDING_INSTEAD := {&"mangiare_seduto": &"mangiare", &"bere_seduto": &"bere", &"intagliare": &"armeggiare"}
 
 
 ## L'animazione di chi non ha un posto per `animation`: le attività in piedi si fanno lo

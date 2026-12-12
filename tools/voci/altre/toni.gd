@@ -342,7 +342,7 @@ static func lines() -> Dictionary:
 		"passa_amico_nome": ["{tuo_nome}! Mh. Ciao.", "Oh, {tuo_nome}. Sali a trovarmi, neh.", "Ehi, {tuo_nome}! La toma è pronta."],
 		"passa_corsa": ["Dove corri? La montagna sta lì, non scappa.", "Piano! Spaventi le bestie.", "Mh. Corri, corri. Io ci arrivo lo stesso."],
 		"passa_notte": ["A quest'ora? Mh. Guarda dove metti i piedi.", "Notte. Non andare verso il bosco.", "Anche tu sveglio. Mh. Allora guardiamo in due."],
-		"passa_rancore": ["Ancora tu.", "Mh. Passa, passa."],
+		"passa_rancore": ["Ancora tu. Il paese è piccolo, purtroppo.", "Mh. Passa, passa."],
 		"passa_saluto": ["Eh. {saluto}.", "Mh. Ciao."],
 		"passa_saluto_nome": ["{saluto}, {tuo_nome}.", "Mh. {tuo_nome}. Tutto a posto?", "Ehi, {tuo_nome}."],
 
@@ -406,7 +406,7 @@ static func lines() -> Dictionary:
 		"tono_scherzo_male": ["...Sarebbe una battuta? Mh."],
 
 		# tra abitanti (Chatter)
-		"tra_congedo": ["Ci vediamo, {chi}.", "Mh. Salgo. Tu non fare tardi."],
+		"tra_congedo": ["Ci vediamo, {chi}. Io torno su.", "Mh. Salgo. Tu non fare tardi."],
 		"tra_corte": ["{chi}... stasera un bicchiere all'osteria? Con me, dico. Mh."],
 		"tra_giu": ["Lascia stare, {chi}. Oggi non è giornata."],
 		"tra_grazie": ["Grazie, {chi}: {motivo}. Non lo scordo."],
@@ -423,7 +423,7 @@ static func lines() -> Dictionary:
 		"tra_saluto_coppia": ["Eccoti, {chi}. Ti aspettavo.", "Mh. {chi}. Siediti vicino."],
 		"tra_saluto_cotta": ["Ah... ciao, {chi}.", "Mh. {chi}. Bella giornata. Cioè... ciao."],
 		"tra_segreto": ["{chi}, mh. Quella faccenda... {voce}. Occhio, che l'appuntato annusa.", "Senti. {voce}. Non qui. Ne parliamo lassù, dove c'è solo la capra."],
-		"tra_segreto_zitto": ["Zitto. Non qui.", "Mh. Ci sono orecchie, {chi}."],
+		"tra_segreto_zitto": ["Zitto. Non qui. I muri hanno le orecchie, i prati no.", "Mh. Ci sono orecchie, {chi}."],
 		"tra_sera": ["Si è fatto buio presto, stasera.", "Mh. Viene sera, {chi}. Le capre lo sanno prima di noi."],
 		"tra_sfuriata": ["Te lo dico in faccia, {chi}: {motivo}. E non mi è andata giù."],
 		"tra_sfuriata_risposta": ["Ma senti questo... Mh."],

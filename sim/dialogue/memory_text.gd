@@ -19,7 +19,7 @@ const VERBS := {
 	&"sells": "{s} sta vendendo {o} di nascosto",
 	&"reads_mail": "{s} apre la posta degli altri",
 	&"hides": "{s} nasconde {o} in casa",
-	&"talks_to_goat": "{s} parla con le capre, e le capre rispondono",
+	&"talks_to_goat": "{s} parla con la sua capra, e la capra risponde",
 	&"debts": "{s} è pieno di debiti",
 	&"left_unpaid": "{s} non ha pagato quello che deve a {o}",
 	&"paid_back": "{s} ha saldato il suo debito con {o}",
@@ -132,6 +132,7 @@ const VERBS := {
 	&"foraged_unlicensed": "{s} raccoglie funghi senza il patentino{luogo}",
 	&"armed_in_village": "{s} girava armato in paese{luogo}, contro l'ordinanza",
 	&"got_permit": "{s} ha fatto il patentino per i funghi in municipio",
+	&"did_quest": "{s} ha fatto un lavoro per {o}",
 	&"officer_fired": "{s} ha sparato a {o}{luogo}",
 }
 

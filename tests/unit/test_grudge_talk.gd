@@ -48,6 +48,7 @@ func test_no_apology_to_offer_without_a_wrong() -> void:
 
 
 func test_apology_for_a_small_wrong_works_once() -> void:
+	mind.personality.grudge = 50.0  # rancore come tutti: qui si prova la regola delle scuse
 	_wrong(&"insulted", -40.0)
 	var before := mind.regard_for(AgentState.PLAYER_ID)
 	var s := _start()
