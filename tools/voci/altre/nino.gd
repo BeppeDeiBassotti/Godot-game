@@ -273,7 +273,7 @@ static func lines() -> Dictionary:
 		"passa_amico_nome": ["{tuo_nome}! Ciao ciao!", "Ehi, {tuo_nome}! Dove vai?", "{tuo_nome}! Ti ho visto da lontano!"],
 		"passa_corsa": ["Dove corri? C'è un incendio?", "Aspettami! Vengo anche io!", "Corri piano! Sennò cadi, come me."],
 		"passa_notte": ["Che fai in giro di notte? C'è il mostro!", "Anche tu sveglio? Zitto, eh."],
-		"passa_rancore": ["Ancora tu.", "Non ti guardo.", "Uffa. Tu."],
+		"passa_rancore": ["Ancora tu! Non ti parlo.", "Non ti guardo.", "Uffa. Tu."],
 		"passa_saluto": ["Ciao ciao!", "Ehi!"],
 		"passa_saluto_nome": ["Ehi {tuo_nome}!", "Ciao, {tuo_nome}! Lo sai che ho un dente nuovo?", "{tuo_nome}! Ciao!"],
 		# risposte scritte

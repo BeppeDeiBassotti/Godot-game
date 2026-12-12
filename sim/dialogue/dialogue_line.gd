@@ -45,11 +45,16 @@ extends Resource
 ## Solo quando l'NPC ha questo ruolo adesso (RoleRules: &"lavoro", &"casa",
 ## &"ospite", &"fuori"; &"" = sempre). "Un bicchiere?" di Rosa vale solo al lavoro.
 @export var role: StringName = &""
+## Vale solo in questo stato d'animo forte (MoodRules.state(): per ora &"scosso", le ore
+## dopo uno spavento). &"" = in ogni stato.
+@export var mood_state: StringName = &""
 @export var weight: float = 1.0
 
 
-func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: StringName, about_person: StringName = &"") -> bool:
+func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: StringName, about_person: StringName = &"", state: StringName = &"") -> bool:
 	if situation != situation_id:
+		return false
+	if mood_state != &"" and mood_state != state:
 		return false
 	if npc_id != &"" and npc_id != mind.npc_id:
 		return false
@@ -83,6 +88,17 @@ func matches(situation_id: StringName, mind: NpcMind, hour: float, about_need: S
 	return true
 
 
+## Una frase "scura": scritta per chi è scosso, giù di morale o ce l'ha con il giocatore.
+## Quando una frase scura va bene, quelle di tutti i giorni tacciono (PhraseBook.narrow()).
+func is_dark() -> bool:
+	return mood_state != &"" or max_satisfaction < 100.0 or max_affection < 100.0
+
+
+## Una frase da giornata buona (@alta).
+func is_bright() -> bool:
+	return min_satisfaction > 0.0
+
+
 ## Le frasi più specifiche (per un NPC, un umore, un'ora) vincono su quelle generiche.
 func effective_weight() -> float:
 	var specificity := 0
@@ -94,6 +110,7 @@ func effective_weight() -> float:
 	if personality_axis != &"": specificity += 1
 	if remembers_verb != &"": specificity += 3
 	if role != &"": specificity += 2
+	if mood_state != &"": specificity += 2
 	if about_id != &"": specificity += 3
 	if min_about_affection > -100.0 or max_about_affection < 100.0: specificity += 1
 	if min_about_trust > -100.0 or max_about_trust < 100.0: specificity += 1

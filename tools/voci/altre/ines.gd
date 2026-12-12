@@ -327,7 +327,7 @@ static func lines() -> Dictionary:
 			"Una cosa così, qui... Mi si è gelato il sangue. Non ho parole, e io le parole le ho sempre.",
 		],
 		"commento_stramberia": [
-			"Mah. Qui ognuno ha la sua stranezza. C'è chi parla con le capre, figurati.",
+			"Mah. Qui ognuno ha la sua stranezza. C'è chi parla con la capra, figurati.",
 			"Strano, sì. Ma in questo paese lo strano è di casa, come la nebbia.",
 		],
 		"commento_violenza": [
@@ -1022,7 +1022,7 @@ static func lines() -> Dictionary:
 			"Di notte si dorme, non si gira!",
 		],
 		"passa_rancore": [
-			"Ancora tu.",
+			"Ancora tu. Gira al largo.",
 			"Cammina, cammina.",
 		],
 		"passa_saluto": [

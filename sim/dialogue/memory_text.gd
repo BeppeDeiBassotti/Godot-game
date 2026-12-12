@@ -19,7 +19,7 @@ const VERBS := {
 	&"sells": "{s} sta vendendo {o} di nascosto",
 	&"reads_mail": "{s} apre la posta degli altri",
 	&"hides": "{s} nasconde {o} in casa",
-	&"talks_to_goat": "{s} parla con le capre, e le capre rispondono",
+	&"talks_to_goat": "{s} parla con la sua capra, e la capra risponde",
 	&"debts": "{s} è pieno di debiti",
 	&"left_unpaid": "{s} non ha pagato quello che deve a {o}",
 	&"paid_back": "{s} ha saldato il suo debito con {o}",

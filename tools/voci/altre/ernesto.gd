@@ -59,7 +59,7 @@ static func lines() -> Dictionary:
 			"{luogo}? Un palo, una panca e il vento. Chi aspetta lì ha fretta di andarsene.",
 		],
 		"chiedi_posto_cosa@su=miniera": [
-			"Ci ho lasciato trent'anni e le ginocchia. Adesso è chiusa. E chiusa resta, neh.",
+			"Ci ho lasciato vent'anni e le ginocchia. Adesso è chiusa. E chiusa resta, neh.",
 			"{luogo}? Talco e gallerie che vengono giù. <<Non ci salga|Non salirci>>: non c'è niente da vedere.",
 		],
 		"chiedi_posto_cosa@su=municipio": [

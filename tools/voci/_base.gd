@@ -14,10 +14,15 @@ extends RefCounted
 ##   @bassa (umore sotto 35), @alta (umore sopra 70), @amico (affetto per il giocatore
 ##   da 30), @nemico (affetto sotto -15), @notte (21-5), @mattina (5-12), @sera (17-23),
 ##   @su=rosa (opinione su Rosa), @su=rosa+ (se le vuole bene), @su=rosa- (se no),
+##   @scosso (le ore dopo uno spavento: MoodRules.SHAKEN),
 ##   @lavoro (solo al suo posto di lavoro: Rosa all'osteria), @casa (a casa sua),
 ##   @ospite (in casa d'altri), @fuori (in giro). Vedi RoleRules: una frase che nomina il
 ##   posto ("qui all'osteria", "un bicchiere?") va legata al ruolo, e il ruolo opposto
 ##   deve avere la sua, perché fuori dal lavoro l'abitante parli da paesano.
+
+## Lo stato d'animo comanda (PhraseBook.narrow()): quando una frase @scosso va bene si
+## dicono solo quelle; se no, quando ne va bene una @bassa o @nemico, solo quelle. Per
+## questo saluto, come_va, congedo e chiacchiera ne hanno almeno tre o quattro per stato.
 
 ## Le frasi di una voce pesano più di quelle comuni (DialogueLine.effective_weight).
 const WEIGHT := 4.0
@@ -77,6 +82,8 @@ static func _line(npc_id: StringName, key: String, text: String) -> DialogueLine
 			"sera":
 				l.from_hour = 17.0
 				l.to_hour = 23.0
+			"scosso":
+				l.mood_state = MoodRules.SHAKEN
 			"lavoro", "casa", "ospite", "fuori":
 				l.role = StringName(tag)
 			_:

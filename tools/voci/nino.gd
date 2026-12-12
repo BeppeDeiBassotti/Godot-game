@@ -124,7 +124,7 @@ static func voice() -> VoiceProfile:
 		"opinione_rifiuto": ["La mamma dice che non si parla male della gente. Allora non parlo."],
 		"opinione@su=pina+": ["La mamma è la più brava del mondo. Sa contare velocissimo."],
 		"opinione@su=gigi+": ["Gigi è il mio preferito. Mi porta le caramelle e mi guarda strano. Ma strano bello."],
-		"opinione@su=ottavio+": ["Ottavio ha un cane e le capre e Ginevra. È l'uomo più ricco del paese."],
+		"opinione@su=ottavio+": ["Ottavio ha un cane e Ginevra e tutte le lettere del paese. È l'uomo più ricco che c'è."],
 		"opinione@su=michele+": ["Michele è il mio amico. Lui non lo sa, ma è il mio amico."],
 		"opinione@su=rosa+": ["La Rosa dice 'tesoro' a tutti. Anche a me. Io non sono un tesoro, sono Nino."],
 		"opinione@su=ernesto+": ["Il signor Ernesto fa le capre di legno. Me ne ha data una. Ha le corna storte."],
