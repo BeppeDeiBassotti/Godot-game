@@ -19,7 +19,7 @@ const PIECES := {
 	# Attrezzi a due mani: il manico passa nel pugno e punta dove punta il pollice (−Z),
 	# la lama verso +X (il colpo cala da quella parte); la mano sinistra la mette sul manico l'animazione
 	# (tools/build_character_model.gd, _tool_keys). Se cambi questi numeri, rigenera le animazioni.
-	&"zappa": [{"socket": &"mano_principale", "model": DIR + "zappa.glb", "pos": Vector3(0, 0, 0.3), "rot": Vector3(-90, 0, 0)}],
+	&"zappa": [{"socket": &"mano_principale", "model": DIR + "zappa.glb", "pos": Vector3(0, 0, -0.02), "rot": Vector3(-90, 0, 0)}],
 	# spaccare la legna: per il paese è l'accetta di Ernesto (ActivityProps), a vedersi è
 	# la scure da spacco a manico lungo, a due mani
 	&"accetta": [{"socket": &"mano_principale", "model": DIR + "scure.glb", "pos": Vector3(0, 0, 0), "rot": Vector3(-90, 0, 0)}],

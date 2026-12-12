@@ -983,32 +983,37 @@ static func _body(base: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	return p
 
 
-# Zappare: piedi sfalsati (il sinistro avanti), tutte e due le mani davanti al corpo: la
-# sinistra verso il fondo del manico, la destra a metà. Alza la zappa all'altezza del petto, la cala con il
-# busto che si china e la lama entra nella terra un metro avanti, poi tira indietro la
-# zolla e si raddrizza un poco.
-const HOE_LENGTH := 1.7
-const HOE_STANCE := {
-	J_LEG_L: Vector3(16, 0, -4), J_KNEE_L: Vector3(-14, 0, 0), J_ANK_L: Vector3(-2, 0, 0),
-	J_LEG_R: Vector3(-12, 0, 5), J_KNEE_R: Vector3(-10, 0, 0), J_ANK_R: Vector3(12, 0, 0),
-}
+# Zappare: come spaccare la legna (stessa posa e stesso colpo dritto davanti al busto),
+# con le mani vicine in fondo al manico. Pronto con la lama appoggiata a terra, la zappa
+# sale dal lato destro sopra la spalla, cala dritta davanti e la lama entra nella terra
+# un metro avanti, poi tira indietro la zolla e torna pronto.
+const HOE_LENGTH := 2.0
 
 
 static func _hoe_keys() -> Array:
-	var up := _body(HOE_STANCE, {"y": HIPS_Y - 0.02, J_SPINE: Vector3(-6, -8, 0), J_HEAD: Vector3(14, 6, 0)})
-	var down := _body(HOE_STANCE, {"y": HIPS_Y - 0.06, J_SPINE: Vector3(-34, -10, 0), J_HEAD: Vector3(18, 6, 0),
-		J_KNEE_L: Vector3(-22, 0, 0), J_KNEE_R: Vector3(-16, 0, 0)})
-	var pull := _body(HOE_STANCE, {"y": HIPS_Y - 0.05, J_SPINE: Vector3(-28, -8, 0), J_HEAD: Vector3(16, 6, 0),
-		J_KNEE_L: Vector3(-18, 0, 0), J_KNEE_R: Vector3(-14, 0, 0)})
-	var r_up := {"pos": Vector3(0.2, 1.26, -0.54), "dir": Vector3(0.25, 0.5, -0.83), "w": 3.0}
-	var r_hit := {"pos": Vector3(0.06, 0.74, -0.48), "dir": Vector3(0, -0.75, -0.66), "w": 3.0}
-	var r_pull := {"pos": Vector3(0.07, 0.86, -0.42), "dir": Vector3(0, -0.85, -0.53), "w": 3.0}
+	var ready := _body(SPLIT_STANCE, {"y": HIPS_Y - 0.03, J_SPINE: Vector3(-18, 0, 0), J_HEAD: Vector3(18, 0, 0)})
+	var rise := _body(SPLIT_STANCE, {"y": HIPS_Y, J_SPINE: Vector3(-4, -8, 0), J_HEAD: Vector3(8, 6, 0)})
+	var top := _body(SPLIT_STANCE, {"y": HIPS_Y - 0.01, J_SPINE: Vector3(-6, -10, 0), J_HEAD: Vector3(10, 8, 0)})
+	var hit := _body(SPLIT_STANCE, {"y": HIPS_Y - 0.14, J_SPINE: Vector3(-38, 0, 0), J_HEAD: Vector3(26, 0, 0),
+		J_LEG_L: Vector3(30, 0, -9), J_KNEE_L: Vector3(-46, 0, 0), J_ANK_L: Vector3(16, 0, 0),
+		J_LEG_R: Vector3(20, 0, 9), J_KNEE_R: Vector3(-38, 0, 0), J_ANK_R: Vector3(18, 0, 0)})
+	var pull := _body(SPLIT_STANCE, {"y": HIPS_Y - 0.07, J_SPINE: Vector3(-24, 0, 0), J_HEAD: Vector3(20, 0, 0),
+		J_LEG_L: Vector3(16, 0, -9), J_KNEE_L: Vector3(-24, 0, 0), J_ANK_L: Vector3(8, 0, 0),
+		J_LEG_R: Vector3(8, 0, 9), J_KNEE_R: Vector3(-18, 0, 0), J_ANK_R: Vector3(10, 0, 0)})
+	var r_ready := {"pos": Vector3(0.03, 0.95, -0.3), "dir": Vector3(0, -0.78, -0.62), "w": 3.0}
+	var r_side := {"pos": Vector3(0.24, 1.08, -0.32), "dir": Vector3(0.6, 0.45, -0.66), "w": 2.0}
+	var r_top := {"pos": Vector3(0.24, 1.3, -0.16), "dir": Vector3(0.2, 0.92, -0.33), "w": 2.0}
+	var r_hit := {"pos": Vector3(0.02, 0.76, -0.46), "dir": Vector3(0, -0.74, -0.67), "w": 3.0}
+	var r_pull := {"pos": Vector3(0.02, 0.9, -0.3), "dir": Vector3(0, -0.86, -0.5), "w": 3.0}
 	return _tool_keys(HOE_LENGTH, [
-		{"t": 0.0, "pose": up, "right": r_up, "left_grip": 0.0},
-		{"t": 0.55, "pose": down, "right": r_hit, "left_grip": 0.0},
-		{"t": 0.7, "pose": down, "right": r_hit, "left_grip": 0.0},
-		{"t": 1.15, "pose": pull, "right": r_pull, "left_grip": 0.0},
-		{"t": HOE_LENGTH, "pose": up, "right": r_up, "left_grip": 0.0},
+		{"t": 0.0, "pose": ready, "right": r_ready, "left_grip": -0.14},
+		{"t": 0.45, "pose": rise, "right": r_side, "left_grip": -0.14},
+		{"t": 0.8, "pose": top, "right": r_top, "left_grip": -0.14},
+		{"t": 0.9, "pose": top, "right": r_top, "left_grip": -0.14},
+		{"t": 1.1, "pose": hit, "right": r_hit, "left_grip": -0.14},
+		{"t": 1.3, "pose": hit, "right": r_hit, "left_grip": -0.14},
+		{"t": 1.65, "pose": pull, "right": r_pull, "left_grip": -0.14},
+		{"t": HOE_LENGTH, "pose": ready, "right": r_ready, "left_grip": -0.14},
 	], &"zappa")
 
 
