@@ -104,4 +104,4 @@ Le domande vere sono poche; il resto delle proposte si approva o si scarta in bl
 3. **La moglie di Aldo** (💡): Marisa, morta quattordici anni fa; da lì il figlio si è perso. Oppure andata via?
 4. **Come Ines è arrivata in paese** (💡 in [ines.md](ines.md)): nel 2014, come aiuto stagionale all'osteria di Rosa, scappando da Genova; Ernesto l'ha sposata in pochi mesi e Michele è nato l'estate dopo. Per far tornare le date con le età già decise, il primo matrimonio (I2) passa da "a ventidue anni" a "a vent'anni". Va bene?
 5. **I nomi delle bestie senza nome**: ✅ il cane di Ottavio si chiama **Otto** (deciso il 12/12/2026); 💡 il maiale da tartufi di Ernesto = **la Contessa**. Va bene il maiale?
-6. **Il tono**: le schede spingono la caricatura nelle abitudini e nelle voci, e la serietà nelle paure e nei ricordi. Va bene questo equilibrio, o le vuoi ancora più assurde?
+6. ✅ **Il tono** (approvato il 12/12/2026): caricatura nelle abitudini e nelle voci, serietà nelle paure e nei ricordi.
