@@ -169,3 +169,10 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/panico_in_pia
 
 Non è in CI (i tempi sui server condivisi ballano): lanciarla quando si toccano il corpo,
 il movimento o le reazioni di paura.
+
+## Fermi sulla porta e rifugio in casa
+
+`fermi_sulla_porta.gd` (scheda 24) misura chi resta fermo a meno di 1,6 m dal vano di una
+porta, e per quanto (`ore=3 ora=18`). `rifugio_in_casa.gd -- chi=ernesto` spaventa un
+abitante per un'ora e pretende che sia dentro casa, vicino al letto, con la porta chiusa a
+chiave. Sono prove brevi, non in CI.

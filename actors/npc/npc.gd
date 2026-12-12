@@ -211,7 +211,7 @@ func _think(delta: float) -> void:
 	if spot.is_taken():
 		# va al suo posto (sedile, postazione) o c'è già: per la mente è sul posto dell'azione
 		WorldState.set_npc_place(mind.npc_id, mind.current_target)
-	elif mind.current_target != &"" and (here != mind.current_target or (navigation.in_doorway(global_position) and not navigation.in_doorway(_target_position()))) and not _is_fetching():
+	elif mind.current_target != &"" and (here != mind.current_target or (navigation.in_doorway(global_position) and not navigation.in_doorway(_target_position())) or (_body_target() != mind.current_target and not _reached(_target_position()))) and not _is_fetching():
 		# anche arrivato, se è sulla soglia fa ancora due passi dentro: lì chiude il passo e la porta
 		move_input = steer_to(_target_position())
 		wants_sprint = _is_late(delta) or bool(_gait.get("sprint", false))  # in ritardo o terrorizzato: corre (scheda 24, A3)
@@ -243,12 +243,20 @@ func _current_place() -> StringName:
 		return target  # meta che non esiste nella scena: come arrivato, per non girare a vuoto
 	if target != &"" and navigation.is_settled_at(_target_position()):
 		return target  # si è fermato a due passi dalla meta (c'è gente): è arrivato
+	if target != &"" and _body_target() != target and _reached(_target_position()):
+		return target  # terrorizzato accanto al letto: per la mente è in casa
 	# i luoghi stanno fermi: se lui non si è mosso e la meta è la stessa, il luogo è quello di prima
 	if global_position != _place_cache_at or target != _place_cache_target:
 		_place_cache_at = global_position
 		_place_cache_target = target
 		_place_cache = WorldState.place_at(global_position, arrive_distance, target)
 	return _place_cache
+
+
+## Arrivato a `point`: a due passi, allo stesso piano, o fermato lì vicino (c'è un mobile).
+func _reached(point: Vector3) -> bool:
+	return navigation.is_settled_at(point) or (Vector2(point.x - global_position.x, point.z - global_position.z).length() <= arrive_distance \
+		and absf(point.y - global_position.y) < 1.0)
 
 
 var _place_cache: StringName = &""
@@ -345,7 +353,20 @@ func _target_position() -> Vector3:
 		return global_position
 	if not WorldState.places.has(mind.current_target):
 		return global_position
-	return navigation.spot_near(WorldState.place_position(mind.current_target, global_position))
+	return navigation.spot_near(WorldState.place_position(_body_target(), global_position))
+
+
+## Il luogo dove il corpo va davvero. Di solito la meta della mente; chi è
+## terrorizzato e torna a casa sua va invece fino al suo letto, al piano di sopra,
+## lontano dalla porta (richiesta dell'utente del 12/12/2026: "mandali dentro").
+## Per la mente resta "a casa": il letto è nella stessa casa.
+func _body_target() -> StringName:
+	var target := mind.current_target
+	if target == mind.home_place and target != &"" and Terror.is_terrified(mind, GameClock.time.total_hours):
+		var bed := StringName("letto_%s" % mind.npc_id)
+		if WorldState.places.has(bed):
+			return bed
+	return target
 
 
 ## Una porta chiusa a chiave gli ha sbarrato la strada (vedi Door._refuse()).

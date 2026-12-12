@@ -162,6 +162,19 @@ func _flat_distance(point: Vector3) -> float:
 
 
 func _find(place: StringName, action: NpcAction, wants_seat: bool) -> Marker3D:
+	var found := _find_any(place, action, wants_seat)
+	if found != null and _hiding() and WorldState.buildings.building_at(found.global_position + Vector3.UP) == &"":
+		return null  # terrorizzato: niente panca sull'uscio, resta dentro tra i muri
+	return found
+
+
+## Chi è terrorizzato (si è chiuso in casa) non usa i posti fuori dai muri.
+func _hiding() -> bool:
+	var mind: NpcMind = _body.get(&"mind")
+	return mind != null and Terror.is_terrified(mind, GameClock.time.total_hours) and not WorldState.buildings.is_empty()
+
+
+func _find_any(place: StringName, action: NpcAction, wants_seat: bool) -> Marker3D:
 	var tree := _body.get_tree()
 	if action.animation == LYING:
 		return Workstation.nearest_free(tree, _body.global_position, BED, &"", BED_SEARCH)
