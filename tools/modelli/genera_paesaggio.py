@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
 from terreno import PATHS, build_river, build_terrain  # noqa: E402
 from valle import RECINTO  # noqa: E402
+from arredo_piazza import bacheca, botte, carretto, cartello, fioriera, lampione, panchina  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli" / "paesaggio"
 PALETTE_URI = "../palette.png"
@@ -127,59 +128,6 @@ def _facing_center(tri):
 
 
 # --- Arredo della piazza ----------------------------------------------------------
-def panchina() -> tuple[Mesh, Mesh]:
-	"""Panchina di pietra e legno: sedile a tre assi, schienale inclinato, braccioli."""
-	m, c = Mesh(), Mesh()
-	for x in (-0.75, 0.75):
-		m.box((x - 0.07, 0, -0.24), (x + 0.07, 0.42, 0.24), "pietra")
-		m.box((x - 0.09, 0.42, -0.26), (x + 0.09, 0.46, 0.26), "pietra")  # cappello del piedritto
-		m.box((x - 0.05, 0.46, -0.2), (x + 0.05, 0.66, -0.14), "legno_scuro")  # bracciolo: montante
-		m.box((x - 0.05, 0.66, -0.24), (x + 0.05, 0.7, 0.2), "legno_scuro")  # bracciolo: piano
-	for i in range(3):
-		z = -0.2 + i * 0.14
-		m.box((-0.95, 0.46, z), (0.95, 0.5, z + 0.12), "legno")
-	# schienale inclinato all'indietro, due assi sopra due montanti
-	for i in range(2):
-		y = 0.62 + i * 0.17
-		dz = 0.24 + (y - 0.5) * 0.25
-		m.box((-0.95, y, dz), (0.95, y + 0.13, dz + 0.04), "legno")
-	for x in (-0.7, 0.7):
-		m.obox((x, 0.74, 0.3), (1, 0, 0), (0, 1, 0.25), 0.07, 0.6, 0.05, "legno_scuro")
-	c.box((-0.95, 0, -0.26), (0.95, 0.5, 0.34), "pietra")
-	return m, c
-
-
-def lampione() -> tuple[Mesh, Mesh]:
-	"""Lampione di ferro: base a zoccolo, fusto con anello, braccio e lanterna a vetri con cappello."""
-	m, c = Mesh(), Mesh()
-	m.frustum((0, 0, 0), 0.16, 0.13, 0.0, 0.18, 8, "ferro")
-	m.frustum((0, 0, 0), 0.13, 0.07, 0.18, 0.4, 8, "ferro")
-	m.frustum((0, 0, 0), 0.05, 0.04, 0.4, 3.2, 6, "ferro")
-	m.frustum((0, 0, 0), 0.09, 0.09, 1.4, 1.46, 6, "ferro")  # anello
-	m.box((-0.03, 3.1, -0.03), (0.03, 3.16, 0.5), "ferro")  # braccio
-	m.obox((0, 3.0, 0.1), (0, 0, 1), (0, 1, 0), 0.3, 0.22, 0.03, "ferro")  # mensola sotto il braccio
-	m.frustum((0, 0, 0.5), 0.1, 0.11, 2.86, 2.9, 6, "ferro")  # piatto della lanterna
-	m.frustum((0, 0, 0.5), 0.1, 0.13, 2.9, 3.08, 6, "giallo")  # vetri
-	m.frustum((0, 0, 0.5), 0.15, 0.03, 3.08, 3.22, 6, "ferro")  # cappello
-	c.box((-0.14, 0, -0.14), (0.14, 3.2, 0.14), "ferro")
-	return m, c
-
-
-def fioriera() -> tuple[Mesh, Mesh]:
-	m, c = Mesh(), Mesh()
-	m.frustum((0, 0, 0), 0.45, 0.55, 0.0, 0.5, 8, "pietra_chiara")
-	m.frustum((0, 0, 0), 0.48, 0.48, 0.5, 0.52, 8, "terra")
-	import random
-	rng = random.Random(5)
-	for _ in range(9):
-		a, r = rng.random() * math.tau, rng.random() * 0.35
-		x, z = math.cos(a) * r, math.sin(a) * r
-		m.frustum((x, 0, z), 0.1, 0.05, 0.5, 0.7, 5, "edera")
-		m.frustum((x, 0, z), 0.06, 0.0, 0.7, 0.8, 5, "geranio" if rng.random() < 0.6 else "giallo")
-	c.box((-0.55, 0, -0.55), (0.55, 0.55, 0.55), "pietra")
-	return m, c
-
-
 def tiglio() -> tuple[Mesh, Mesh]:
 	"""Il grande albero della piazza, con le foglie d'autunno."""
 	m, c = Mesh(), Mesh()
@@ -195,71 +143,6 @@ def tiglio() -> tuple[Mesh, Mesh]:
 		rr = 1.2 + (i % 4) * 0.7
 		m.prism_y((math.cos(a) * rr, 0, math.sin(a) * rr), 0.35, 5, 0.0, 0.02, "larice_scuro" if i % 2 else "larice", rot=a)
 	c.prism_y((0, 0, 0), 0.35, 7, 0.0, 3.4, "corteccia")
-	return m, c
-
-
-def bacheca() -> tuple[Mesh, Mesh]:
-	"""Bacheca degli avvisi: qui finiranno i biglietti e gli annunci del paese."""
-	m, c = Mesh(), Mesh()
-	for x in (-0.65, 0.65):
-		m.box((x - 0.05, 0, -0.05), (x + 0.05, 2.2, 0.05), "legno_scuro")
-	m.box((-0.6, 0.9, -0.03), (0.6, 1.9, 0.03), "legno_chiaro")
-	m.extrude([(-0.8, 2.05, -0.3), (0.8, 2.05, -0.3), (0.8, 2.25, 0.0), (-0.8, 2.25, 0.0)], (0, 0.04, 0), "piode_scura")
-	m.extrude([(-0.8, 2.25, 0.0), (0.8, 2.25, 0.0), (0.8, 2.05, 0.3), (-0.8, 2.05, 0.3)], (0, 0.04, 0), "piode_scura")
-	for (x, y, w, h, col) in [(-0.35, 1.5, 0.3, 0.35, "bianco"), (0.05, 1.6, 0.25, 0.2, "intonaco_ocra"), (0.3, 1.25, 0.3, 0.4, "bianco"), (-0.2, 1.1, 0.35, 0.25, "azzurro")]:
-		m.box((x - w / 2, y - h / 2, 0.03), (x + w / 2, y + h / 2, 0.036), col)
-	c.box((-0.7, 0, -0.06), (0.7, 2.2, 0.06), "legno")
-	return m, c
-
-
-def carretto() -> tuple[Mesh, Mesh]:
-	m, c = Mesh(), Mesh()
-	m.box((-0.6, 0.45, -0.9), (0.6, 0.52, 0.9), "legno")
-	for sx in (-1, 1):
-		m.box((sx * 0.6 - 0.04, 0.52, -0.9), (sx * 0.6 + 0.04, 0.85, 0.9), "legno_vecchio")
-	for sz in (-1, 1):
-		m.box((-0.6, 0.52, sz * 0.9 - 0.04), (0.6, 0.85, sz * 0.9 + 0.04), "legno_vecchio")
-	for sx in (-1, 1):
-		# ruota: cerchione di ferro, mozzo e otto raggi (invece di un disco pieno)
-		tmp = Mesh()
-		tmp.frustum((0, 0, 0), 0.45, 0.45, -0.05, 0.05, 10, "ferro")
-		tmp.frustum((0, 0, 0), 0.43, 0.43, -0.03, 0.03, 10, "legno_scuro")
-		for pts, name in tmp.faces:
-			m.faces.append(([(sx * 0.7 + p[1], 0.45 + p[0], p[2]) for p in pts], name))
-		for i in range(4):
-			ang = i * math.pi / 4
-			m.obox((sx * 0.7, 0.45, 0.0), (0, 0, 1), (0, math.cos(ang), math.sin(ang)), 0.05, 0.84, 0.04, "legno_scuro")
-		m.box((sx * 0.7 - 0.07, 0.38, -0.07), (sx * 0.7 + 0.07, 0.52, 0.07), "ferro")
-	for sx in (-0.3, 0.3):
-		m.box((sx - 0.03, 0.4, 0.9), (sx + 0.03, 0.46, 2.0), "legno_vecchio")
-	m.box((-0.55, 0.52, -0.85), (0.55, 0.75, 0.2), "fieno")
-	c.box((-0.75, 0, -0.9), (0.75, 0.9, 0.9), "legno")
-	return m, c
-
-
-def botte() -> tuple[Mesh, Mesh]:
-	m, c = Mesh(), Mesh()
-	m.lathe([(0.24, 0.0), (0.31, 0.16), (0.35, 0.38), (0.31, 0.6), (0.24, 0.76)], 10, by_normal("legno_chiaro", "legno"))
-	for y, r in ((0.1, 0.285), (0.3, 0.345), (0.46, 0.345), (0.66, 0.285)):
-		m.frustum((0, 0, 0), r, r, y, y + 0.035, 10, "ferro")
-	m.frustum((0, 0, 0), 0.24, 0.24, 0.76, 0.78, 10, "legno_scuro")
-	c.prism_y((0, 0, 0), 0.34, 8, 0.0, 0.78, "legno")
-	return m, c
-
-
-def cartello() -> tuple[Mesh, Mesh]:
-	"""Cartello d'ingresso del paese (il nome si scrive con un Label3D nella scena).
-
-	I due pali stanno dietro la tavola (la tavola davanti, da z = -0.03 a 0.03), così
-	non coprono la scritta; finiscono all'altezza del bordo di sopra.
-	"""
-	m, c = Mesh(), Mesh()
-	for x in (-0.55, 0.55):
-		m.box((x - 0.04, 0, -0.11), (x + 0.04, 2.1, -0.03), "ferro")
-	m.box((-0.75, 1.5, -0.03), (0.75, 2.1, 0.0), "bianco")
-	m.box((-0.72, 1.53, 0.0), (0.72, 2.07, 0.015), "nero")
-	m.box((-0.7, 1.55, 0.015), (0.7, 2.05, 0.03), "bianco")
-	c.box((-0.6, 0, -0.11), (0.6, 2.1, 0.03), "ferro")
 	return m, c
 
 
