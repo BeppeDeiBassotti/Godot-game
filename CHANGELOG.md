@@ -16,6 +16,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Comandi sui cadaveri** (PR #250): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
 
 ### IA NPC
+- **Michele e Nino seduti al banco giusto** (PR #252): a scuola i due ragazzi siedono al banco di mezzo, davanti alla maestra e rivolti alla lavagna; prima Michele finiva sulla panca d'attesa vicino alla porta, girato verso la finestra.
 - **Gli abitanti si richiudono la porta alle spalle** (PR #251): chi si fermava in piedi appena dentro casa teneva la porta aperta per sempre. Ora la tiene aperta solo chi sta passando o è proprio nel vano, e nessuno si ferma più a lavorare sulla soglia (Nino al negozio). Nuova prova in CI: tre ore di sera senza porte rimaste aperte.
 - **La sera si chiudono dentro a chiave** (PR #251): dalle 19 chi è in casa gira la chiave, chi ha avuto uno spavento o un furto tiene chiuso anche di giorno, e se qualcuno apre la serratura chi è in casa sveglio la richiude.
 - **Ricordi che diventano abitudini** (PR #248): la stessa cosa fatta tante volte non riempie più la memoria di doppioni: l'abitante conta le volte, e da cinque in su per lui è un'abitudine ("ci salutiamo sempre", "mi frega sempre"), che si ricorda molto più a lungo. In F3 si vede quante abitudini ha.
