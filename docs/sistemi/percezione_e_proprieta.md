@@ -9,6 +9,22 @@ Dove: `sim/perception/`, vedi la sezione 6 di `docs/ARCHITETTURA.md`.
 
 Il corpo (`actors/npc/perception.gd`) misura angolo, distanza, muri e luce e passa i numeri a `PerceptionRules`; il risultato è un `Awareness` nella mente (`mind.awareness_of(id)`: misuratore 0..1, `detected`, `known_in_house`). Il luogo/casa di un personaggio viene dalla posizione (`Character.current_house`, `is_indoor`). `PerceptionRules.house_owner_at()` guarda prima i luoghi del proprio piano (entro `FLOOR_GAP` di quota) e una bottega pubblica aperta vale come luogo di nessuno: al banco del negozio non si è in casa della Pina e di Nino, che abitano di sopra; a negozio chiuso sì. Gli uffici pubblici (tag `pubblico`: municipio 8–19, caserma 7–21, ambulatorio 8–19; la cella sempre) in orario valgono come luoghi di nessuno: chi va dal sindaco, dall'appuntato o dal medico non entra in casa loro, che è di sopra. A ufficio chiuso, di notte, si è in casa loro. Rubare passa da `Character.steal_from()` → `TheftRules.attempt()` → `Inventory.transfer()`; le reazioni sono `Hostility.Level` in `Relationship.hostility` e calano da sole nel `tick`. Nuove situazioni di frasario (facoltative, c'è una battuta di ripiego): `insospettito`, `furto_sospetto`, `furto_avvertimento`, `furto_ostile`, `furto_fuga`. Prendere roba di un NPC da terra o da un contenitore passa da `Character.took_item()` → `WorldState.report_item_taken()` (regole in `HomeTheft`: testimoni, furto notato al ritorno a casa, sospetto su chi era in casa, `Household.become_cautious()`). Altre situazioni facoltative: `oggetto_sparito`, `oggetto_sparito_sospetto`.
 
+## Il primo riflesso
+
+Dove: `sim/perception/reflex.gd` (`Reflex`, regole pure), `actors/npc/npc_reflex.gd` (`NpcReflex`, il corpo), scheda 25.
+
+Prima di pensare, un corpo vivo si accorge. Ogni stimolo passa da `WorldState.noise_made(posizione, raggio, tipo)`: spari ed esplosioni (`report_shot`), scassi e vetri (`make_noise`), una cosa che cade e batte per terra (`Pickup`, tipo `caduta`, sopra `IMPACT_SPEED`), uno che finisce a terra (`CharacterCombat`, tipo `a_terra`). Ogni abitante entro il raggio ha un riflesso a gradi (`Reflex.Grade`): **occhiata** (gira la testa), **si gira** (si ferma e si volta per due-tre secondi), **sobbalzo** (animazione `colpito`, resta inchiodato mezzo secondo, anche se poi deve scappare). Uno stimolo nuovo è una riga in `Reflex.KINDS`; un tipo sconosciuto fa voltare.
+
+- **Mai tutti insieme**: il riflesso parte dopo 0,15–0,9 secondi veri, a caso, prima per chi è attento (`PerceptionRules.attention`). Per la stessa cosa parla uno alla volta (`BARK_GAP_SECONDS`), con battute di ripiego diverse.
+- **Il carattere**: chi ha fegato non sobbalza, si gira; il curioso si gira anche per poco e guarda più a lungo; chi non lo è dà un'occhiata.
+- **Assuefazione**: lo stesso stimolo entro `HABIT_SECONDS` vale un grado di meno (al terzo sparo nessuno sobbalza più).
+- **Priorità**: il sobbalzo viene prima della fuga; il voltarsi viene dopo le reazioni al giocatore (ostilità, fuga) e prima della routine; in un dialogo si gira solo la testa. Chi dorme, chi è a terra e chi è in cella non ha riflessi. Da seduto resta seduto e guarda con la testa.
+- Stato solo del corpo, di pochi secondi: non si salva.
+
+La vista è tarata sull'ora di gioco di 150 secondi veri (`Awareness.SIGHT_RATE` 225): uno guardato in pieno da vicino è visto in meno di un secondo. Chi **vede** arrivare qualcuno in piena vista non chiede più «Chi c'è?» (`Awareness.seeing`): lo segue con lo sguardo; la domanda resta per chi sente e non vede.
+
+Prove: `test_reflex.gd`, e sulla scena vera `tests/soak/reattivita.gd` (in CI con `tools/ci/reattivita.sh`; con `tutte` misura anche le scene non ancora costruite).
+
 ## In casa vuol dire tra i muri
 
 Dove: `sim/world/building_zones.gd` (`BuildingZones`, in `WorldState.buildings`), `world/navigazione.gd` (li registra all'avvio dalle scatole dei modelli), `Character._update_house()`.
