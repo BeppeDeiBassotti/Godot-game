@@ -69,7 +69,7 @@ Ernesto **ha un fucile**. Lo va a prendere quando serve e **lo usa** se serve. I
 - 💡 **Come**: torna a casa, scende in cantina e esce con la doppietta. Si piazza davanti alla porta, la punta e avverte una volta sola: "Vattene." Se l'altro non se ne va o fa un passo verso la famiglia, **spara**. Agli zombie spara subito.
 - 💡 **Poi**: la rimette a posto solo quando il pericolo è passato da un po'. Per qualche giorno la tiene vicino al letto.
 - 💡 **Il paese**: lo sanno tutti che ce l'ha e nessuno ne parla. Cuccurullo no: il fucile non è denunciato (fatto con un grado in `Offense` se lo scopre). Don Livio non lo approva.
-- **In gioco serve codice**: oggi solo l'appuntato sa tirare fuori un'arma da fuoco (`NpcGun`, scheda 17). Per Ernesto va allargato a "chi ha un fucile a casa", con l'andata in cantina.
+- **In gioco serve codice**: oggi solo l'appuntato sa tirare fuori un'arma da fuoco (`NpcGun`, scheda 17). Va allargato a chi ha un'arma a casa (Ernesto, Tóni, Don Livio), con l'andata a prenderla e i motivi di ognuno.
 
 ## Emozioni
 

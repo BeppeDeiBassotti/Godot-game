@@ -99,6 +99,10 @@ Regola dell'utente (05/12): fermi a quindici abitanti più Bill, e niente doppio
 
 **Gigi** ha smesso di bere nel 2017, quando è nato Nino; il giocatore può farlo ricadere nel vino e nella grappa offrendogli da bere, fino a rovinargli la vita (o tirarlo fuori). Dettagli nella sezione "Il vizio di prima" di [gigi.md](gigi.md). 💡 Per la simulazione serve un campo nuovo `vizio` (sostanza, anni puliti, resistenza che cala con l'umore, ricaduta veloce perché il corpo ricorda, gradini della discesa); si appoggia alla dipendenza che c'è già (`Dependence`, `OfferTalk`).
 
+## Le armi in casa (deciso il 12/12/2026)
+
+Oltre all'appuntato, tre abitanti hanno un'arma da fuoco e la vanno a prendere se serve. **Ernesto** ha la doppietta in cantina per difendere la famiglia. **Tóni** ha il fucile in baita per difendere le bestie e il larice. **Don Livio** ha una pistola in sacrestia, avuta dal Biondo, per difendere la miniera. Ognuno ha motivi e modi diversi; i dettagli sono nelle schede. 💡 Per la simulazione: campo `arma` e `NpcGun` allargato oltre l'appuntato.
+
 ## Domande per l'utente
 
 Le domande vere sono poche; il resto delle proposte si approva o si scarta in blocco, scheda per scheda.

@@ -57,12 +57,21 @@ Vuole **essere lasciato in pace lassù**, con le bestie e i proverbi. Gli serve 
 - **Concrete**: le luci del Lungo, la puzza dal bosco, l'appuntato che fa domande, la vanga di un altro vicino al larice, i lupi (💡 non ce ne sono, ma lui ci crede).
 - **Profonde**: che scavino sotto il larice; morire prima di aver detto a qualcuno come si chiamava.
 
+## Il fucile (deciso il 12/12/2026)
+
+Anche Tóni **ha un fucile**. I dettagli sono proposte 💡.
+
+- 💡 **Cos'è**: un vecchio fucile da caccia a una canna, "per le volpi e per i lupi", appeso sopra la porta della baita.
+- 💡 **Quando lo prende**: qualcosa attacca le bestie (zombie, cani, una volpe, qualcuno che fa del male a Bianchina); qualcuno sale all'alpeggio e si avvicina al **larice** (T3) o alla canapaia (T1); il Lungo, di notte.
+- 💡 **Come**: non avverte. Spara un colpo in aria e poi, se quello non scappa, spara davvero. Vicino al larice non spara in aria.
+- 💡 **Il paese**: è il fucile del pastore e nessuno ci fa caso. Il colpo che si sente dall'alpeggio di notte "sarà una volpe".
+
 ## Emozioni
 
 - **Contento**: canta una canzone in patois, stonato, con Bianchina che bela.
 - **Arrabbiato**: alza il bastone e grugnisce; con il vino diventa pericoloso e poi piange (💡 è l'unico momento in cui nomina la Ghita).
 - **Triste**: guarda il larice da lontano, con la pipa spenta.
-- **Terrorizzato** (💡 stile: **prende il bastone e si chiude in baita con le bestie**). Al volo: "Bianchina! Qui!" · "Il Lungo… è sceso il Lungo." · "Fuori dai piedi, che questa è roba vostra, non mia."
+- **Terrorizzato** (💡 stile: **prende il fucile e si chiude in baita con le bestie**). Al volo: "Bianchina! Qui!" · "Il Lungo… è sceso il Lungo." · "Fuori dai piedi, che questa è roba vostra, non mia."
 - **Di fretta**: "Le bestie." (e va) · "Ho la toma sul fuoco."
 - **Fumato**: lento, sorridente, dice proverbi che non esistono. 💡 Qui è più facile fargli dire delle luci della miniera.
 
@@ -104,7 +113,8 @@ T1 la canapaia, T2 la toma per il Lungo, T3 il larice. Vede le luci della minier
 | Campo | Valore |
 | --- | --- |
 | fears | `luci_del_lungo`, `puzza_bosco`, `divise`, `scavi_al_larice` (nuovo), `lupi` |
-| panic_style | `si_chiude` (in baita con le bestie, bastone in mano) |
+| panic_style | `si_chiude` (in baita con le bestie, fucile in mano) |
+| arma | `fucile` (sopra la porta della baita): difende le bestie e il larice, colpo in aria poi spara |
 | memory | rancore 75, gratitudine 70, non_dimentica `hurt_animal`, `asked_about_wife` (nuovo), `brought_letter` |
 | desires | piccolo `toma_mangiata`, medio `una_lettera`, grande `sotto_il_larice` |
 | gifts | amati `tabacco`, `campanaccio`, `sale`, `pipa`; odiati `macchina_foto`, `fiori_montagna` |
