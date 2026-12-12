@@ -134,6 +134,7 @@ func test_threat_outcome_follows_the_threshold() -> void:
 			var m := _mind(id)
 			m.personality.impulsivity = 10.0 if id == "giulia" else 90.0
 			m.personality.trust = 80.0 if id == "giulia" else 10.0
+			m.personality.courage = 10.0 if id == "giulia" else 90.0
 			var s := _start(m)
 			var expected := Persuasion.passes(Persuasion.threat_chance(s, ctx), m.npc_id, Persuasion.Kind.INTIMIDATE, ctx)
 			PressTalk.threaten(s, ctx, rng)

@@ -180,6 +180,9 @@ func _init() -> void:
 	for id: StringName in ASPETTI:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
+	for id: StringName in TEMPRA:
+		var path := "res://data/npcs/%s.tres" % id
+		_check(ResourceSaver.save(patch_tempra(load(path)), path), id)
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
 	DirAccess.make_dir_recursive_absolute("res://data/attivita")
 	for a: NpcAction in player_activities():
@@ -1420,6 +1423,28 @@ static func _look(d: NpcDefinition, skin: Color, shirt: Color, pants: Color, hai
 
 ## Pettinatura, copricapo e capi in più di ognuno (vedi CharacterOutfit): [pettinatura, copricapo,
 ## capi, colore dei capi]. I colori sono smorzati: i caldi vivi stanno solo su superfici piccole.
+## Tempra di ognuno (richiesta dell'utente del 12/12/2026): [coraggio, rancore,
+## gratitudine] 0..100, 50 = come tutti. Coraggio: Ernesto, Ottavio e Tóni affrontano,
+## Gigi, Ettore, Aldo e Don Livio (ansioso) cedono; Michele gira da solo nel bosco di notte. Rancore: Ernesto
+## e Pina se la legano al dito per mesi, Nino dimentica in un giorno, Don Livio perdona.
+const TEMPRA := {
+	&"ernesto": [85, 90, 40], &"ottavio": [80, 50, 60], &"toni": [70, 60, 50],
+	&"cuccurullo": [65, 45, 55], &"michele": [60, 30, 40], &"don_livio": [30, 15, 80],
+	&"giulia": [50, 40, 55], &"pina": [50, 90, 50], &"rosa": [45, 45, 75],
+	&"chiara": [45, 40, 65], &"ines": [40, 55, 60], &"nino": [40, 5, 45],
+	&"bill": [35, 35, 70], &"aldo": [30, 65, 35], &"gigi": [25, 50, 55],
+	&"ettore": [25, 40, 60],
+}
+
+
+static func patch_tempra(d: NpcDefinition) -> NpcDefinition:
+	var row: Array = TEMPRA[d.id]
+	d.personality.courage = float(row[0])
+	d.personality.grudge = float(row[1])
+	d.personality.gratitude = float(row[2])
+	return d
+
+
 const ASPETTI := {
 	&"rosa": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.82, 0.8, 0.74)],
 	&"don_livio": [&"calvo", &"", [&"tonaca"], Color(0.1, 0.1, 0.12)],

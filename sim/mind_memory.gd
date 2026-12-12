@@ -167,12 +167,25 @@ static func place_factor(mind: NpcMind, place: StringName, is_home: bool) -> flo
 	return clampf(1.0 - fear * PLACE_FEAR, PLACE_FEAR_MIN_HOME if is_home else PLACE_FEAR_MIN, 1.0)
 
 
-## Quanto in fretta gli passano i torti (0.7 rimugina .. 1.4 perdona presto): moltiplica
-## lo sbiadire dei ricordi brutti. Perdona prima chi è retto, fiducioso e socievole.
+## Quanto in fretta gli passano i torti: moltiplica lo sbiadire dei ricordi brutti.
+## Perdona prima chi è retto, fiducioso e socievole (0.7..1.4), e soprattutto chi ha
+## poco rancore (Personality.grudge: diviso per la radice di grudge_factor, da 0,5 a 2;
+## il fattore intero allunga invece quanto il torto resta saputo, MemoryStore.decay).
 static func forgiveness(p: Personality) -> float:
 	if p == null:
 		return 1.0
-	return lerpf(0.7, 1.4, (p.morality + p.trust + p.sociability) / 300.0) * CharacterTraits.forgiveness_factor(p)
+	return lerpf(0.7, 1.4, (p.morality + p.trust + p.sociability) / 300.0) * CharacterTraits.forgiveness_factor(p) / sqrt(grudge_factor(p))
+
+
+## Il profilo della memoria (richiesta dell'utente del 12/12/2026): quanto più a lungo
+## del solito tiene un torto (rancore) o un favore (gratitudine). 50 = 1; 0 = un quarto
+## (Nino dimentica in un giorno), 100 = quattro volte (Ernesto per mesi).
+static func grudge_factor(p: Personality) -> float:
+	return pow(4.0, (p.grudge - 50.0) / 50.0) if p != null else 1.0
+
+
+static func gratitude_factor(p: Personality) -> float:
+	return pow(4.0, (p.gratitude - 50.0) / 50.0) if p != null else 1.0
 
 
 ## Da chiamare a ogni tick al posto di memory.decay(): i ricordi sbiadiscono secondo il
@@ -180,7 +193,8 @@ static func forgiveness(p: Personality) -> float:
 ## `now` = ore di gioco adesso, per la memoria lunga (MemoryStore.retain_hours); negativo
 ## = senza memoria lunga (i test vecchi che fanno passare le ore senza orologio).
 static func fade(mind: NpcMind, delta_hours: float, now: float = -1.0) -> void:
-	for m in mind.memory.decay(delta_hours, forgiveness(mind.personality), now):
+	var p := mind.personality
+	for m in mind.memory.decay(delta_hours, forgiveness(p), now, grudge_factor(p), gratitude_factor(p)):
 		var worth := _worth(mind, m)
 		if worth == 0.0 or absf(m.emotional_weight) < RESIDUE_MIN_WEIGHT or m.subject == LockRules.SOMEONE:
 			continue

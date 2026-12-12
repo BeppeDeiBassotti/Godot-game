@@ -672,6 +672,8 @@ trust = 35.0
 curiosity = 30.0
 impulsivity = 35.0
 morality = 60.0
+courage = 70.0
+grudge = 60.0
 traits = Array[StringName]([&"taciturno", &"burbero", &"leale"])
 values = {
 &"comunita": 15.0,
