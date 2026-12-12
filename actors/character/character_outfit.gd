@@ -10,7 +10,7 @@ extends RefCounted
 
 const HAIR_STYLES: Array[StringName] = [&"", &"lunghi", &"crocchia", &"codino", &"calvo"]
 const HEADWEAR: Array[StringName] = [&"", &"coppola", &"kepi", &"lana", &"cappello"]
-const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie"]
+const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie", &"gilet_v", &"colletto", &"contadino"]
 ## Quanto sporge la pancia davanti (metri): grembiule e fascia si spostano avanti.
 const BELLY := 0.065
 
@@ -20,6 +20,7 @@ const HIPS := ^"Hips"
 const GLASSES := Color(0.1, 0.09, 0.08)
 const SASH_GREEN := Color(0.2, 0.45, 0.28)
 const SASH_RED := Color(0.62, 0.2, 0.2)
+const BRASS := Color(0.78, 0.64, 0.3)
 
 var _model: Node3D
 var _mats: Dictionary = {}
@@ -179,6 +180,12 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 					[0.55, band[1], 0.245 + grow + belly * 1.8, -0.008 - belly * 0.9], [0.8, band[1], 0.215 + grow + belly * 2.0, -belly],
 					[1.0, band[1], 0.215 + grow + belly * 1.2, -belly * 0.6]], 0.25)
 				_add(SPINE, band[4], sash, band[2])
+		&"gilet_v":
+			_gilet_v(c)
+		&"colletto":
+			_colletto(def.shirt_color)
+		&"contadino":
+			_contadino(def)
 		&"occhiali":
 			for s: float in [-1.0, 1.0]:
 				var x := s * CharacterFace.EYE_X
@@ -188,3 +195,68 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 				_box(HEAD, "Lente lato", Vector3(0.008, 0.044, 0.008), Vector3(x - 0.034, 0.19, z), GLASSES)
 				_box(HEAD, "Lente lato", Vector3(0.008, 0.044, 0.008), Vector3(x + 0.034, 0.19, z), GLASSES)
 			_box(HEAD, "Ponte", Vector3(0.02, 0.008, 0.008), Vector3(0, 0.2, CharacterFace.FRONT - 0.009), GLASSES)
+
+
+## Gilet fatto a pezzi come un vero gilet: due davanti con lo scollo a V (si vede la camicia),
+## la schiena, l'orlo più scuro, il bordo dello scollo, tre bottoni, due taschini con la
+## catena dell'orologio. Misure nel sistema del busto, appena più larghe di `Busto`.
+func _gilet_v(c: Color) -> void:
+	var dark := c.darkened(0.38)
+	# y, larghezza, profondità, spostamento z: poco più grandi del busto
+	var rows: Array = [[0.0, 0.332, 0.215, 0.0], [0.12, 0.322, 0.21, 0.0], [0.24, 0.365, 0.24, -0.006],
+		[0.3, 0.392, 0.255, -0.008], [0.43, 0.417, 0.245, -0.002], [0.47, 0.36, 0.21, 0.005]]
+	for sx: float in [-1.0, 1.0]:
+		var front: Array = []
+		for r: Array in rows:
+			var gap := clampf((float(r[0]) - 0.24) * 0.55, 0.0, 0.125)  # lo scollo: nullo alla punta, largo in alto
+			var x_out := float(r[1]) * 0.5
+			var x_in := gap * 0.5
+			front.append([r[0], x_out - x_in, r[2], r[3], sx * (x_out + x_in) * 0.5])
+		_loft(SPINE, "Gilet davanti", front, c, 0.22)
+		# bordo dello scollo, scuro, lungo il taglio
+		var edge: Array = []
+		BodyMesh.loft_between(edge, Vector3(sx * 0.068, 0.465, -0.121), Vector3(sx * 0.004, 0.24, -0.12),
+			[[0.0, 0.017, 0.016], [1.0, 0.017, 0.016]], 0.3)
+		_add(SPINE, "Bordo gilet", edge, dark)
+	var back: Array = []
+	for r: Array in rows:
+		back.append([r[0], float(r[1]) - 0.01, 0.07, float(r[3]) + float(r[2]) * 0.5 - 0.035])
+	_loft(SPINE, "Gilet schiena", back, c, 0.22)
+	# orlo: una fascia scura appena più larga, in fondo
+	_loft(SPINE, "Orlo gilet", [[-0.002, 0.343, 0.226], [0.055, 0.337, 0.222]], dark, 0.25)
+	for y: float in [0.15, 0.095, 0.04]:
+		_box(SPINE, "Bottone", Vector3(0.02, 0.02, 0.014), Vector3(0.0, y, -0.109), BRASS)
+	for sx: float in [-1.0, 1.0]:
+		_box(SPINE, "Taschino", Vector3(0.075, 0.013, 0.012), Vector3(sx * 0.1, 0.085, -0.108), dark, Vector3(0, 0, sx * -9.0))
+	var chain: Array = []
+	BodyMesh.loft_between(chain, Vector3(0.0, 0.15, -0.116), Vector3(0.104, 0.088, -0.114), [[0.0, 0.009, 0.008], [0.5, 0.009, 0.008], [1.0, 0.009, 0.008]], 0.3)
+	_add(SPINE, "Catena", chain, BRASS)
+	_box(SPINE, "Orologio", Vector3(0.026, 0.03, 0.012), Vector3(0.104, 0.082, -0.114), BRASS)
+
+
+## Colletto della camicia: un bavero rialzato attorno al collo e due punte che ricadono
+## sul petto, sopra il gilet. Più chiaro della camicia.
+func _colletto(shirt: Color) -> void:
+	var c := Color(0.88, 0.84, 0.74)
+	_loft(SPINE, "Colletto", [[0.5, 0.215, 0.195, 0.0], [0.548, 0.2, 0.18, 0.0], [0.588, 0.168, 0.152, 0.0]], c, 0.3)
+	for sx: float in [-1.0, 1.0]:
+		var wing: Array = []
+		BodyMesh.loft_between(wing, Vector3(sx * 0.035, 0.575, -0.085), Vector3(sx * 0.105, 0.42, -0.122),
+			[[0.0, 0.085, 0.02], [1.0, 0.04, 0.016]], 0.3)
+		_add(SPINE, "Punta colletto", wing, c)
+
+
+## Roba da contadino: fibbia sulla cintura, risvolti ai pantaloni, toppe alle ginocchia,
+## maniche rimboccate sopra i gomiti con l'avambraccio nudo.
+func _contadino(def: NpcDefinition) -> void:
+	_box(HIPS, "Fibbia", Vector3(0.05, 0.044, 0.014), Vector3(0.0, 0.055, -0.111), BRASS)
+	_box(HIPS, "Fibbia vuoto", Vector3(0.026, 0.02, 0.016), Vector3(0.0, 0.055, -0.113), GLASSES)
+	var patch := Color(0.5, 0.42, 0.3)
+	for side: String in ["L", "R"]:
+		var sx := -1.0 if side == "L" else 1.0
+		var knee := NodePath("Hips/Leg%s/Knee%s" % [side, side])
+		_loft(knee, "Risvolto", [[-0.34, 0.12, 0.126], [-0.408, 0.12, 0.126]], def.pants_color.lightened(0.14), 0.3)
+		_box(knee, "Toppa", Vector3(0.07, 0.075, 0.012), Vector3(0.0, -0.03, -0.064), patch, Vector3(0, 0, sx * 7.0))
+		var elbow := NodePath("Hips/Spine/Shoulder%s/Elbow%s" % [side, side])
+		_loft(elbow, "Risvolto manica", [[-0.052, 0.1, 0.11, -0.004], [-0.115, 0.106, 0.116, -0.004]], def.shirt_color.lightened(0.14), 0.3)
+		_loft(elbow, "Avambraccio nudo", [[-0.112, 0.09, 0.096, -0.003], [-0.18, 0.084, 0.09, 0.0], [-0.24, 0.095, 0.1, 0.0]], def.skin_color, 0.3)
