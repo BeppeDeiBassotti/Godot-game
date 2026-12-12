@@ -24,21 +24,21 @@ weight = 4.0
 
 [sub_resource type="Resource" id="Resource_8aoly"]
 script = ExtResource("1_jhgod")
-text = "{saluto}. Le capre ti hanno sentito arrivare."
+text = "{saluto}. La corriera è in ritardo. O io in anticipo."
 npc_id = &"ottavio"
 role = &"lavoro"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_oq86s"]
 script = ExtResource("1_jhgod")
-text = "{saluto}. Piano. Le bestie non conoscono la gente nuova."
+text = "{saluto}. Aspetto il sacco. Per te non so se c'è niente. Non leggo, io."
 npc_id = &"ottavio"
 role = &"lavoro"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_ox6ch"]
 script = ExtResource("1_jhgod")
-text = "Mh. Sei nella stalla. Attento dove metti i piedi. Te lo dico una volta."
+text = "Mh. Sei alla fermata. Se parti, la corriera è una. Se resti, pure."
 npc_id = &"ottavio"
 role = &"lavoro"
 weight = 4.0
@@ -61,7 +61,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4vjhc"]
 script = ExtResource("1_jhgod")
 situation = &"chiacchiera"
-text = "Il latte stamattina è venuto bene. Le capre erano contente. Io pure, ma si vede meno."
+text = "Il sacco stamattina pesa. Bollette. Le lettere vere pesano meno."
 npc_id = &"ottavio"
 role = &"lavoro"
 weight = 4.0
@@ -84,7 +84,7 @@ weight = 4.0
 
 [sub_resource type="Resource" id="Resource_anmjk"]
 script = ExtResource("1_jhgod")
-text = "{saluto}. Le bestie sono già munte. Tu sei in ritardo. Per cosa, non lo so."
+text = "{saluto}. Ginevra è già munta. Tu sei in ritardo. Per cosa, non lo so."
 npc_id = &"ottavio"
 from_hour = 5.0
 to_hour = 12.0
@@ -92,7 +92,7 @@ weight = 4.0
 
 [sub_resource type="Resource" id="Resource_1rfl8"]
 script = ExtResource("1_jhgod")
-text = "Shh. Le bestie dormono. Anche tu dovresti."
+text = "Shh. Ginevra dorme. Anche tu dovresti."
 npc_id = &"ottavio"
 from_hour = 21.0
 to_hour = 5.0
@@ -129,7 +129,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_gsabm"]
 script = ExtResource("1_jhgod")
 situation = &"chiacchiera"
-text = "Le capre sanno quando cambia il tempo. E anche altre cose."
+text = "Ginevra sa quando cambia il tempo. E anche altre cose."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -143,14 +143,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lsui5"]
 script = ExtResource("1_jhgod")
 situation = &"chiacchiera"
-text = "Ginevra oggi è nervosa. Le capre sentono le bugie. Tu ne hai dette?"
+text = "Ginevra oggi è nervosa. Lei sente le bugie. Tu ne hai dette?"
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_77551"]
 script = ExtResource("1_jhgod")
 situation = &"chiacchiera"
-text = "Le nuvole sembrano capre. O le capre sembrano nuvole. Dipende da dove guardi."
+text = "Quella nuvola sembra Ginevra. O Ginevra sembra una nuvola. Dipende da dove guardi."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -210,7 +210,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cjxsd"]
 script = ExtResource("1_jhgod")
 situation = &"lamentela"
-text = "Stanco. Le capre corrono, io no."
+text = "Stanco. Il sacco pesa. La salita pure."
 npc_id = &"ottavio"
 need_id = &"energia"
 weight = 4.0
@@ -234,7 +234,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_5c0il"]
 script = ExtResource("1_jhgod")
 situation = &"lamentela"
-text = "Odore di stalla. Lo so. Le capre non si lamentano."
+text = "Odore di stalla. Lo so. Ginevra non si lamenta."
 npc_id = &"ottavio"
 need_id = &"igiene"
 weight = 4.0
@@ -242,7 +242,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ngsbb"]
 script = ExtResource("1_jhgod")
 situation = &"lamentela"
-text = "Noia. Anche le capre si annoiano. Poi mangiano qualcosa."
+text = "Noia. Anche Ginevra si annoia. Poi mangia qualcosa."
 npc_id = &"ottavio"
 need_id = &"divertimento"
 weight = 4.0
@@ -376,28 +376,28 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_brpdo"]
 script = ExtResource("1_jhgod")
 situation = &"attivita_stalla"
-text = "Bene. Mangiano e fanno latte. Altro non chiedono."
+text = "Bene. Mangia e fa latte. Altro non chiede."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_litji"]
 script = ExtResource("1_jhgod")
 situation = &"attivita_stalla"
-text = "Stanno bene. Meglio di me."
+text = "Sta bene. Meglio di me."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_g3jpw"]
 script = ExtResource("1_jhgod")
 situation = &"attivita_stalla_sera"
-text = "Tranquille. La sera sono buone."
+text = "Tranquilla. La sera è buona. Mi racconta la giornata."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_ac5qp"]
 script = ExtResource("1_jhgod")
 situation = &"attivita_pascolo"
-text = "Erba ce n'è. Le capre salgono, io dietro."
+text = "Erba ce n'è. Ginevra sale, io dietro. Il cane davanti."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -418,7 +418,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_mv41y"]
 script = ExtResource("1_jhgod")
 situation = &"come_va"
-text = "Come le capre. Su e giù."
+text = "Come la posta. Su e giù."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -432,7 +432,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cs4pc"]
 script = ExtResource("1_jhgod")
 situation = &"come_va"
-text = "Male. Una capra zoppica. E io con lei."
+text = "Male. Ginevra zoppica. E io con lei."
 npc_id = &"ottavio"
 max_satisfaction = 35.0
 weight = 4.0
@@ -468,14 +468,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xat84"]
 script = ExtResource("1_jhgod")
 situation = &"niente_voci"
-text = "Niente. Le capre non chiacchierano."
+text = "Niente. Le lettere non le leggo. Le porto."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_kuo4b"]
 script = ExtResource("1_jhgod")
 situation = &"niente_voci"
-text = "Non so niente. Io sto in alto."
+text = "Non so niente. Ginevra forse. Ma oggi non parla."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -566,7 +566,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_js1fp"]
 script = ExtResource("1_jhgod")
 situation = &"cambia_discorso"
-text = "Parliamo d'altro. Delle capre."
+text = "Parliamo d'altro. Di Ginevra."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -601,7 +601,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_x7urn"]
 script = ExtResource("1_jhgod")
 situation = &"voce_nuova"
-text = "Strano. Le capre non me l'hanno detto."
+text = "Strano. Ginevra non me l'ha detto."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -657,14 +657,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_vlnqp"]
 script = ExtResource("1_jhgod")
 situation = &"opinione_rifiuto"
-text = "Degli altri non parlo. Delle capre sì."
+text = "Degli altri non parlo. Di Ginevra sì."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_1oiu8"]
 script = ExtResource("1_jhgod")
 situation = &"opinione_se_stesso"
-text = "Io? Porto la posta. E tengo le capre. Basta."
+text = "Io? Porto la posta. E tengo Ginevra. O lei tiene me. Basta."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -689,7 +689,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_j156b"]
 script = ExtResource("1_jhgod")
 situation = &"opinione"
-text = "Rosa mi compra il formaggio. Anche quando non le serve."
+text = "Rosa mi tiene da parte il caffè, quando porto il sacco. Anche quando non lo chiedo."
 npc_id = &"ottavio"
 about_id = &"rosa"
 min_about_affection = 15.0
@@ -734,7 +734,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_kinii"]
 script = ExtResource("1_jhgod")
 situation = &"opinione"
-text = "La ragazza fa troppe domande. Le capre scappano, quando fai troppe domande."
+text = "La ragazza fa troppe domande. Ginevra se ne va, quando fai troppe domande. Io pure."
 npc_id = &"ottavio"
 about_id = &"giulia"
 max_about_affection = 0.0
@@ -771,7 +771,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_kn7cf"]
 script = ExtResource("1_jhgod")
 situation = &"mondo_arma_addosso"
-text = "{arma}. Mh. Le capre ti guardano."
+text = "{arma}. Mh. Il cane ti guarda. Anche io."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -799,7 +799,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_amdks"]
 script = ExtResource("1_jhgod")
 situation = &"mondo_nebbia"
-text = "Nebbia. Le capre stanno vicine. Fai anche tu così."
+text = "Nebbia. Ginevra mi sta attaccata alla gamba. Fai anche tu così. Non con la mia gamba."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -813,7 +813,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_orafl"]
 script = ExtResource("1_jhgod")
 situation = &"mondo_sereno"
-text = "Sereno. Le bestie sono contente. Allora anche io."
+text = "Sereno. Ginevra è contenta. Allora anche io."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -834,14 +834,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ufgb2"]
 script = ExtResource("1_jhgod")
 situation = &"mondo_lungo_visto"
-text = "Hai la faccia. L'hai visto. Le capre lo sentono prima. Stanotte stai in casa."
+text = "Hai la faccia. L'hai visto. Ginevra lo sente prima. Stanotte stai in casa."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_enblq"]
 script = ExtResource("1_jhgod")
 situation = &"mondo_lungo_avviso"
-text = "Nel bosco di notte no. Quello lungo. Le capre lassù non ci vanno. Fai come le capre."
+text = "Nel bosco di notte no. Quello lungo. Ginevra lassù non ci va. Fai come Ginevra."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -946,7 +946,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ruyy4"]
 script = ExtResource("1_jhgod")
 situation = &"scopo_vita_no"
-text = "Campare. Con le bestie."
+text = "Campare. Portare le lettere. Con Ginevra."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1114,7 +1114,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1qamw"]
 script = ExtResource("1_jhgod")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "Chiuso. Dopo che {motivo}, chiuso."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1135,7 +1135,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rs3gl"]
 script = ExtResource("1_jhgod")
 situation = &"porta_rifiuta"
-text = "Non adesso."
+text = "Adesso no."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1352,7 +1352,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0vw4i"]
 script = ExtResource("1_jhgod")
 situation = &"sfida_crede"
-text = "Ah. Allora niente."
+text = "Ah. Allora a posto."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1457,7 +1457,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_wxyvp"]
 script = ExtResource("1_jhgod")
 situation = &"voce_piaccio"
-text = "{persona}. Mh. Le capre l'avevano capito prima di me."
+text = "{persona}. Mh. Ginevra l'aveva capito prima di me."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1667,21 +1667,21 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8d20l"]
 script = ExtResource("1_jhgod")
 situation = &"tra_tempo_nebbia"
-text = "Nebbia, {chi}. Le capre stanno vicine."
+text = "Nebbia, {chi}. La corriera non la vedo. La sento."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_6jaig"]
 script = ExtResource("1_jhgod")
 situation = &"tra_tempo_sereno"
-text = "Sereno. Le bestie sono contente."
+text = "Sereno, {chi}. Oggi la posta arriva asciutta."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_xxxl8"]
 script = ExtResource("1_jhgod")
 situation = &"tra_giu"
-text = "{chi}. Faccia brutta. Vieni dalle capre. Aiutano."
+text = "{chi}. Faccia brutta. Vieni da Ginevra. Aiuta."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1702,14 +1702,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_nvyn3"]
 script = ExtResource("1_jhgod")
 situation = &"chiedi_rifiuto"
-text = "Degli altri non parlo. Delle capre sì."
+text = "Di quello non parlo. Porto le lettere, non le voci."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_55pem"]
 script = ExtResource("1_jhgod")
 situation = &"chiedi_basta"
-text = "Basta domande. Le capre non ne fanno così tante."
+text = "Basta domande. Ginevra non ne fa così tante."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1765,7 +1765,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_k2n7w"]
 script = ExtResource("1_jhgod")
 situation = &"chiedi_legame_cotta"
-text = "{chi}. Mi piace. Non dirlo. Neanche alle capre."
+text = "{chi}. Mi piace. Non dirlo. Neanche a Ginevra. Lo sa già."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -1891,7 +1891,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_l3qre"]
 script = ExtResource("1_jhgod")
 situation = &"chiedi_vero_boh"
-text = "Mai sentito. Chi lo dice?"
+text = "Mai sentita. Chi la porta in giro?"
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -2122,7 +2122,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_3414e"]
 script = ExtResource("1_jhgod")
 situation = &"passa_notte"
-text = "A letto. Domani si munge."
+text = "A letto. Domani c'è la corriera."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -2360,7 +2360,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_mad4e"]
 script = ExtResource("1_jhgod")
 situation = &"flirt_imbarazzo"
-text = "Mh. Grazie. Le bestie, invece?"
+text = "Mh. Grazie. Ho della posta. Da portare. Adesso."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -2402,7 +2402,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_17x0x"]
 script = ExtResource("1_jhgod")
 situation = &"presentazione"
-text = "{nome}. Le bestie sono mie."
+text = "{nome}. Porto la posta. La capra è Ginevra."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -2605,7 +2605,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_w70sa"]
 script = ExtResource("1_jhgod")
 situation = &"nome_cambiato"
-text = "Allora mi hai mentito. Le capre non mentono."
+text = "Allora mi hai mentito. Ginevra non mente."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -2682,7 +2682,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ga55o"]
 script = ExtResource("1_jhgod")
 situation = &"debito_sollecito"
-text = "{chi}. Quei {soldi}. Le bestie mangiano tutti i giorni."
+text = "{chi}. Quei {soldi}. Ginevra mangia tutti i giorni."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -5613,7 +5613,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1ygtw"]
 script = ExtResource("1_jhgod")
 situation = &"rissa_difende"
-text = "Lascialo stare, vigliacco!"
+text = "Lascialo. Vigliacco. Giù le mani."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6159,7 +6159,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_e1in6"]
 script = ExtResource("1_jhgod")
 situation = &"tra_saluto_coppia"
-text = "Eccoti, {chi}. Ti aspettavo."
+text = "{chi}. Eccoti. Ginevra lo diceva, che arrivavi."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6411,7 +6411,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1kd87"]
 script = ExtResource("1_jhgod")
 situation = &"segreto_gia_promesso"
-text = "Già detto. Lo so. Le capre ricordano, io pure."
+text = "Già detto. Lo so. Ginevra ricorda, io pure."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6439,7 +6439,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_kkp54"]
 script = ExtResource("1_jhgod")
 situation = &"ricatto_niente"
-text = "Niente soldi. Ho formaggio. Vuoi formaggio?"
+text = "Niente soldi. Ho francobolli. Vuoi francobolli?"
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6460,7 +6460,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_g52df"]
 script = ExtResource("1_jhgod")
 situation = &"ricatto_rifiuta"
-text = "Da me no. Vai a raccontarlo alle capre."
+text = "Da me no. Vai a raccontarlo a Ginevra. Lo sa già."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6635,7 +6635,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_q4sdk"]
 script = ExtResource("1_jhgod")
 situation = &"curioso_dubbio_ammesso"
-text = "Balla. Va bene. Le capre ne dicono meno."
+text = "Balla. Va bene. Ginevra ne dice meno."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6684,7 +6684,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_d2fkk"]
 script = ExtResource("1_jhgod")
 situation = &"curioso_male"
-text = "Ah. Va bene. Le capre non sarebbero d'accordo."
+text = "Ah. Va bene. Ginevra non sarebbe d'accordo."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6845,14 +6845,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_75el6"]
 script = ExtResource("1_jhgod")
 situation = &"debito_mai"
-text = "Domani. Forse. Le capre decidono."
+text = "Domani. Forse. Decide Ginevra."
 npc_id = &"ottavio"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_rdgbo"]
 script = ExtResource("1_jhgod")
 situation = &"debito_mai"
-text = "Pagare? Mh. Ho formaggio. Vale?"
+text = "Pagare? Mh. Ho latte di capra. Vale?"
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6894,7 +6894,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_e5s8h"]
 script = ExtResource("1_jhgod")
 situation = &"debito_scusa"
-text = "Non ancora. Le capre mangiano più di me."
+text = "Non ancora. Ginevra mangia più di me."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -6957,7 +6957,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lx7lo"]
 script = ExtResource("1_jhgod")
 situation = &"prestito_chiedi"
-text = "Senti, {chi}. Mi allunghi {soldi}? Le capre ringraziano."
+text = "Senti, {chi}. Mi allunghi {soldi}? Ginevra ringrazia."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -7013,7 +7013,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_37p7b"]
 script = ExtResource("1_jhgod")
 situation = &"regalo_tiepido"
-text = "{oggetto}. Lo do alle capre. Forse. Grazie."
+text = "{oggetto}. Lo do a Ginevra. Forse. Grazie."
 npc_id = &"ottavio"
 weight = 4.0
 
@@ -7644,5 +7644,5 @@ swaps = {
 cut_chance = 0.5
 max_tics = 1
 greeting = "corto"
-notes = "Portalettere di poche parole, con le capre in stalla. Taglia le frasi, saluta a metà, parla di posta, di bestie e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti."
+notes = "Portalettere di poche parole, con la capra Ginevra in stalla. Taglia le frasi, saluta a metà, parla di posta, del cane e di Ginevra, dice cose storte che poi hanno senso. Tu a tutti."
 book = SubResource("Resource_8cinm")

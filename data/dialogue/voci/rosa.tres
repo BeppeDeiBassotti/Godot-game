@@ -177,7 +177,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_768ss"]
 script = ExtResource("1_1j44s")
 situation = &"chiacchiera"
-text = "Ottavio paga in formaggio. Io accetto, ma il formaggio non lo porto in banca."
+text = "Tóni paga in formaggio. Io accetto, ma il formaggio non lo porto in banca."
 npc_id = &"rosa"
 weight = 4.0
 
@@ -872,7 +872,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_2n22i"]
 script = ExtResource("1_1j44s")
 situation = &"opinione"
-text = "Ottavio puzza di capra e parla con le capre. Due cose che in osteria non aiutano."
+text = "Ottavio puzza di capra e parla con la capra. Due cose che in osteria non aiutano."
 npc_id = &"rosa"
 about_id = &"ottavio"
 max_about_affection = 0.0
@@ -1037,7 +1037,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_jpe64"]
 script = ExtResource("1_1j44s")
 situation = &"mondo_malato"
-text = "Ma che faccia hai? Sembri il formaggio di Ottavio. Cos'hai mangiato?"
+text = "Ma che faccia hai? Sembri il formaggio di Tóni. Cos'hai mangiato?"
 npc_id = &"rosa"
 weight = 4.0
 
@@ -1317,7 +1317,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pivdl"]
 script = ExtResource("1_1j44s")
 situation = &"insospettito"
-text = "Chi c'è? Guardi che urlo, eh!"
+text = "Chi c'è? Guarda che urlo, eh!"
 npc_id = &"rosa"
 weight = 4.0
 
@@ -6290,7 +6290,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_3kdaq"]
 script = ExtResource("1_1j44s")
 situation = &"passa_saluto"
-text = "Buongiorno, tesoro! Che freddo, eh?"
+text = "{saluto}, tesoro! Che freddo, eh?"
 npc_id = &"rosa"
 weight = 4.0
 
@@ -6304,7 +6304,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_l5ov0"]
 script = ExtResource("1_1j44s")
 situation = &"passa_saluto_nome"
-text = "Buongiorno, {tuo_nome}! Novità?"
+text = "{saluto}, {tuo_nome}! Novità?"
 npc_id = &"rosa"
 weight = 4.0
 

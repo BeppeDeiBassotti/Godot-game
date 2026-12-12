@@ -28,7 +28,7 @@ static func lines() -> Dictionary:
 		# giù di morale
 		"saluto@bassa": ["Mh. Bundì. E basta.", "Sei tu. Oggi la pipa è spenta. Capisci da te.", "Mh. [[Parla poco, che oggi ascolto meno|Di' e vai]]."],
 		"come_va@bassa": ["Male. Come il fieno bagnato: non brucia e non nutre.", "Guardo il larice da lontano. Quando lo guardo, lasciami stare.", "Mh. Giornata storta. Anche Bianchina mi gira al largo."],
-		"congedo@bassa": ["Mh. Vai.", "Sì. Ciao. Chiudi il cancello, che le bestie escono.", "Alla prossima. Se scendo."],
+		"congedo@bassa": ["Mh. Vai. Occhio al sentiero.", "Sì. Ciao. Chiudi il cancello, che le bestie escono.", "Alla prossima. Se scendo."],
 
 		# con chi gli ha fatto un torto
 		"saluto@nemico": ["Tu. Mh. Il bastone ti saluta.", "Niente bundì per te. Chi sporca il pozzo, poi non ci beve.", "Ancora qui. Le bestie cattive almeno le vendi."],

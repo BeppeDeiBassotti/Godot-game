@@ -847,7 +847,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hldiw"]
 script = ExtResource("1_4aljg")
 situation = &"opinione"
-text = "Ottavio è a posto. Parla con le capre, ma le capre rispondono meglio di molti cristiani."
+text = "Ottavio è a posto. Parla con la capra, ma la capra risponde meglio di molti cristiani."
 npc_id = &"ernesto"
 about_id = &"ottavio"
 min_about_affection = 15.0
@@ -1418,7 +1418,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_il4eu"]
 script = ExtResource("1_4aljg")
 situation = &"furto_fuga"
-text = "Aiuto! Al ladro!"
+text = "Boja! Al ladro!"
 npc_id = &"ernesto"
 weight = 4.0
 
@@ -1761,7 +1761,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_gniut"]
 script = ExtResource("1_4aljg")
 situation = &"tra_voce_crede"
-text = "Mh. Può essere."
+text = "Può essere, neh."
 npc_id = &"ernesto"
 weight = 4.0
 
@@ -2398,7 +2398,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lsng5"]
 script = ExtResource("1_4aljg")
 situation = &"sfida_colto_cero"
-text = "{luogo}? C'ero anch'io. Per terra non c'era niente."
+text = "{luogo}? C'ero anch'io, neh. Per terra non c'era un bel niente."
 npc_id = &"ernesto"
 weight = 4.0
 
@@ -3464,7 +3464,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_llrw5"]
 script = ExtResource("1_4aljg")
 situation = &"chiedi_posto_cosa"
-text = "Ci ho lasciato trent'anni e le ginocchia. Adesso è chiusa. E chiusa resta, neh."
+text = "Ci ho lasciato vent'anni e le ginocchia. Adesso è chiusa. E chiusa resta, neh."
 npc_id = &"ernesto"
 about_id = &"miniera"
 weight = 4.0

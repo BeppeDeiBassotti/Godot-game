@@ -1037,7 +1037,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_w23gv"]
 script = ExtResource("1_2om0w")
 situation = &"passa_amico"
-text = "Uè! Buongiorno!"
+text = "Uè! {saluto}!"
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1233,14 +1233,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_2hfqx"]
 script = ExtResource("1_2om0w")
 situation = &"invito_si"
-text = "Bene. A stasera."
+text = "Bene. A stasera. Fuori servizio."
 npc_id = &"cuccurullo"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_iysly"]
 script = ExtResource("1_2om0w")
 situation = &"invito_no"
-text = "Peccato. Sarà per un'altra volta."
+text = "Peccato. Sarà per un'altra volta, servizio permettendo."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1282,7 +1282,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ve8s8"]
 script = ExtResource("1_2om0w")
 situation = &"tono_gentile_male"
-text = "Sì, sì. Venga al punto."
+text = "Sì, sì. Venga al punto, che il verbale è corto."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1310,7 +1310,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_h1tmy"]
 script = ExtResource("1_2om0w")
 situation = &"fine_bisogno"
-text = "Mi scusi: {bisogno}."
+text = "Mi scusi, causa di forza maggiore: {bisogno}."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1345,7 +1345,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_3pleu"]
 script = ExtResource("1_2om0w")
 situation = &"calma_bene"
-text = "Ha ragione. Mi ricompongo."
+text = "Ha ragione. Mi ricompongo. La divisa lo impone."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1555,7 +1555,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8hnxc"]
 script = ExtResource("1_2om0w")
 situation = &"passa_amico_nome"
-text = "Uè, {tuo_nome}! Buongiorno!"
+text = "Uè, {tuo_nome}! {saluto}!"
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1625,21 +1625,21 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ba0yj"]
 script = ExtResource("1_2om0w")
 situation = &"chiedi_posto_chiuso"
-text = "{luogo}? Chiuso. Apre alle {apre}."
+text = "{luogo}? Chiuso. Orario di apertura: le {apre}."
 npc_id = &"cuccurullo"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_67h2r"]
 script = ExtResource("1_2om0w")
 situation = &"chiedi_posto_vado"
-text = "{luogo}? Ci vado alle {ora}: {impegno}."
+text = "{luogo}? Mi ci reco alle {ora}. Motivo: {impegno}."
 npc_id = &"cuccurullo"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_txaje"]
 script = ExtResource("1_2om0w")
 situation = &"chiedi_posto_chi"
-text = "{luogo}? Adesso c'è {chi}."
+text = "{luogo}? Al momento risulta presente {chi}."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1674,7 +1674,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_i7oyw"]
 script = ExtResource("1_2om0w")
 situation = &"sfida_insiste"
-text = "Non mi ha risposto. Dove l'ha preso?"
+text = "Non ha risposto alla domanda. Ripeto: dove l'ha preso?"
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1758,7 +1758,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lytc2"]
 script = ExtResource("1_2om0w")
 situation = &"sfida_dico_dato"
-text = "Me l'ha dato {padrone}. Chieda a lui."
+text = "Me l'ha dato {padrone}. Verifichi pure, è tutto regolare."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -1828,7 +1828,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_geh4g"]
 script = ExtResource("1_2om0w")
 situation = &"sfida_non_capisce"
-text = "Come? Parli chiaro. Dove l'ha preso?"
+text = "Come? Non ho capito, e devo metterlo a verbale. Dove l'ha preso?"
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -5445,7 +5445,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8e71p"]
 script = ExtResource("1_2om0w")
 situation = &"passa_saluto"
-text = "Buongiorno. Proceda pure."
+text = "{saluto}. Proceda pure."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -5459,7 +5459,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_47l7a"]
 script = ExtResource("1_2om0w")
 situation = &"passa_saluto_nome"
-text = "Buongiorno, {tuo_nome}."
+text = "{saluto}, {tuo_nome}."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -6228,7 +6228,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_c0glg"]
 script = ExtResource("1_2om0w")
 situation = &"tra_saluto"
-text = "Oh, {chi}. Buongiorno."
+text = "Oh, {chi}. {saluto}."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -6263,14 +6263,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_sv1ew"]
 script = ExtResource("1_2om0w")
 situation = &"tra_saluto_cotta"
-text = "Ah... buongiorno, {chi}. Bella giornata. Cioè, fa freddo. Ma bella."
+text = "Ah... salve, {chi}. Bella giornata. Cioè, fa freddo. Ma bella."
 npc_id = &"cuccurullo"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_op656"]
 script = ExtResource("1_2om0w")
 situation = &"tra_saluto_cotta"
-text = "{chi}... ehm. Si dà atto che... niente. Buongiorno."
+text = "{chi}... ehm. Si dà atto che... niente. {saluto}."
 npc_id = &"cuccurullo"
 weight = 4.0
 

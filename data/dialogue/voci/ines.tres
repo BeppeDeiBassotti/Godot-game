@@ -184,7 +184,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lw562"]
 script = ExtResource("1_o34ne")
 situation = &"occupato"
-text = "Shh. Dopo la messa."
+text = "Zitto, adesso. Dopo la messa."
 npc_id = &"ines"
 weight = 4.0
 
@@ -544,7 +544,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_j33um"]
 script = ExtResource("1_o34ne")
 situation = &"opinione"
-text = "Ottavio parla con le capre. Ma con Michele è gentile, e questo per me vale."
+text = "Ottavio parla con la capra. Ma con Michele è gentile, e questo per me vale."
 npc_id = &"ines"
 about_id = &"ottavio"
 min_about_affection = 15.0
@@ -730,7 +730,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_x74kt"]
 script = ExtResource("1_o34ne")
 situation = &"saluto_nome"
-text = "{saluto}, {tuo_nome}. Tutto bene?"
+text = "{saluto}, {tuo_nome}. Tutto bene a casa?"
 npc_id = &"ines"
 weight = 4.0
 
@@ -1003,7 +1003,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0dc7u"]
 script = ExtResource("1_o34ne")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "No. Dopo che {motivo}, in casa mia non entri."
 npc_id = &"ines"
 weight = 4.0
 
@@ -2556,7 +2556,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_sj4q1"]
 script = ExtResource("1_o34ne")
 situation = &"commento_stramberia"
-text = "Mah. Qui ognuno ha la sua stranezza. C'è chi parla con le capre, figurati."
+text = "Mah. Qui ognuno ha la sua stranezza. C'è chi parla con la capra, figurati."
 npc_id = &"ines"
 weight = 4.0
 
@@ -4764,7 +4764,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_a8sbc"]
 script = ExtResource("1_o34ne")
 situation = &"passa_rancore"
-text = "Ancora tu."
+text = "Ancora tu. Gira al largo."
 npc_id = &"ines"
 weight = 4.0
 
@@ -6983,7 +6983,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_nkeg2"]
 script = ExtResource("1_o34ne")
 situation = &"tira_dritto_fretta"
-text = "Scusa, non posso: {motivo}! Dopo, dopo!"
+text = "Non posso, scusa: {motivo}! Dopo!"
 npc_id = &"ines"
 weight = 4.0
 

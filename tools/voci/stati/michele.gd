@@ -15,7 +15,7 @@ static func lines() -> Dictionary:
 		"tira_dritto_fretta": ["Dopo. Mh.", "Devo andare. {motivo}."],
 		"tira_dritto_soccorso": ["Uno è caduto. Sposta.", "C'è uno per terra. Corro."],
 		"tira_dritto_denuncia": ["Lo dico a quello col cappello.", "Devo dirlo. Dopo."],
-		"porta_terrore": ["...Non c'è nessuno.", "No. Via."],
+		"porta_terrore": ["...Non c'è nessuno.", "Vai via."],
 		"scappa_dal_dialogo": ["...Devo andare.", "Senti? Io vado."],
 
 		# scosso
@@ -31,7 +31,7 @@ static func lines() -> Dictionary:
 
 		# con chi gli ha fatto un torto
 		"saluto@nemico": ["Tu. No.", "...Ti ho visto, quella volta.", "Mh. Lontano."],
-		"come_va@nemico": ["Non a te.", "...No.", "Lo sai tu, come va."],
+		"come_va@nemico": ["A te non lo dico.", "...No.", "Lo sai tu, come va."],
 		"congedo@nemico": ["Vai.", "Mh. Non tornare.", "...", "Il bosco ti guarda. [[Io pure|Anche io]]."],
 
 		# giornate buone

@@ -708,7 +708,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_yd08q"]
 script = ExtResource("1_2gqbd")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "No. Dopo che {motivo}, resti fuori. Con i sassi."
 npc_id = &"toni"
 weight = 4.0
 
@@ -799,7 +799,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_enmyc"]
 script = ExtResource("1_2gqbd")
 situation = &"rissa_difende"
-text = "Giù le mani!"
+text = "Giù le mani, o ti faccio rotolare a valle!"
 npc_id = &"toni"
 weight = 4.0
 
@@ -883,7 +883,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pcpqs"]
 script = ExtResource("1_2gqbd")
 situation = &"tra_grazie"
-text = "{chi}. Grazie. Mi ricordo che {motivo}."
+text = "{chi}. Grazie. Che {motivo} non me lo scordo. Lassù si ha tempo di ricordare."
 npc_id = &"toni"
 weight = 4.0
 
@@ -897,7 +897,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pjceo"]
 script = ExtResource("1_2gqbd")
 situation = &"tra_sfuriata"
-text = "{chi}! Non mi è andata giù che {motivo}!"
+text = "{chi}! Che {motivo} non mi va giù. Neanche con la grappa!"
 npc_id = &"toni"
 weight = 4.0
 
@@ -1037,7 +1037,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_i7f32"]
 script = ExtResource("1_2gqbd")
 situation = &"gia_detto"
-text = "Te l'ho già detto:"
+text = "Già detto. Ridico:"
 npc_id = &"toni"
 weight = 4.0
 
@@ -1086,7 +1086,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cukku"]
 script = ExtResource("1_2gqbd")
 situation = &"voce_nuova"
-text = "{persona}? Mh. Non lo sapevo."
+text = "{persona}? Mh. Lassù le voci arrivano tardi."
 npc_id = &"toni"
 weight = 4.0
 
@@ -1205,14 +1205,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1y7ue"]
 script = ExtResource("1_2gqbd")
 situation = &"scuse_accettate"
-text = "Mh. Va bene. Passata."
+text = "Mh. Va bene. Acqua passata, va a valle."
 npc_id = &"toni"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_rqiy0"]
 script = ExtResource("1_2gqbd")
 situation = &"scuse_fredde"
-text = "Mh. Vedremo."
+text = "Vedremo. La montagna non ha fretta."
 npc_id = &"toni"
 weight = 4.0
 
@@ -1261,7 +1261,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_2ebon"]
 script = ExtResource("1_2gqbd")
 situation = &"fine_impegno"
-text = "Devo andare: {impegno}."
+text = "Vado. {impegno}. Da solo non si fa."
 npc_id = &"toni"
 weight = 4.0
 
@@ -1310,7 +1310,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cgt8d"]
 script = ExtResource("1_2gqbd")
 situation = &"calma_male"
-text = "Non dirmi di calmarmi!"
+text = "Calmo? Sono calmo quando lo dico io!"
 npc_id = &"toni"
 weight = 4.0
 
@@ -1520,7 +1520,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_v6w7a"]
 script = ExtResource("1_2gqbd")
 situation = &"passa_saluto_nome"
-text = "{tuo_nome}. Mh."
+text = "{tuo_nome}. Mh. Nome corto. Va bene."
 npc_id = &"toni"
 weight = 4.0
 
@@ -1597,7 +1597,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_gcmuk"]
 script = ExtResource("1_2gqbd")
 situation = &"chiedi_posto_chiuso"
-text = "{luogo}? Chiuso. Apre alle {apre}."
+text = "{luogo}? Chiuso. Fino alle {apre} niente."
 npc_id = &"toni"
 weight = 4.0
 
@@ -1660,7 +1660,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ynklw"]
 script = ExtResource("1_2gqbd")
 situation = &"sfida_lascia"
-text = "Mh. Va bene. Per stavolta."
+text = "Mh. Per stavolta passi."
 npc_id = &"toni"
 weight = 4.0
 
@@ -1702,7 +1702,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8sy3g"]
 script = ExtResource("1_2gqbd")
 situation = &"sfida_restituito"
-text = "Ecco. Così va bene."
+text = "Ecco. Roba tornata, pace fatta."
 npc_id = &"toni"
 weight = 4.0
 
@@ -1786,7 +1786,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xo2cn"]
 script = ExtResource("1_2gqbd")
 situation = &"sfida_non_ci_credo_su"
-text = "{chi}? No. {chi} la roba degli altri non la tocca."
+text = "{chi}? No. {chi} non tocca niente che non sia roba sua. Garantisco io."
 npc_id = &"toni"
 weight = 4.0
 
@@ -2220,7 +2220,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_flohn"]
 script = ExtResource("1_2gqbd")
 situation = &"regalo_no"
-text = "No. Tienilo."
+text = "No. Tienilo tu. Lassù non mi serve."
 npc_id = &"toni"
 weight = 4.0
 
@@ -5575,7 +5575,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_x1gwf"]
 script = ExtResource("1_2gqbd")
 situation = &"passa_rancore"
-text = "Ancora tu."
+text = "Ancora tu. Il paese è piccolo, purtroppo."
 npc_id = &"toni"
 weight = 4.0
 
@@ -6009,7 +6009,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_h8apm"]
 script = ExtResource("1_2gqbd")
 situation = &"tra_congedo"
-text = "Ci vediamo, {chi}."
+text = "Ci vediamo, {chi}. Io torno su."
 npc_id = &"toni"
 weight = 4.0
 
@@ -6170,7 +6170,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_s4pkm"]
 script = ExtResource("1_2gqbd")
 situation = &"tra_segreto_zitto"
-text = "Zitto. Non qui."
+text = "Zitto. Non qui. I muri hanno le orecchie, i prati no."
 npc_id = &"toni"
 weight = 4.0
 
@@ -7522,7 +7522,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_oj4rw"]
 script = ExtResource("1_2gqbd")
 situation = &"congedo"
-text = "Mh. Vai."
+text = "Mh. Vai. Occhio al sentiero."
 npc_id = &"toni"
 max_satisfaction = 35.0
 weight = 4.0

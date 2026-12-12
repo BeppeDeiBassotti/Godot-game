@@ -282,7 +282,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4p4rw"]
 script = ExtResource("1_8mg1r")
 situation = &"morto_corre"
-text = "Oddio... {morto}! Aiuto! Chiamate qualcuno!"
+text = "Madonna... {morto}! Aiuto! Rosa! Qualcuno!"
 npc_id = &"gigi"
 weight = 4.0
 
@@ -1088,7 +1088,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0wv18"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_grazie"
-text = "{chi}, grazie ancora: mi ricordo che {motivo}."
+text = "{chi}! Che {motivo} non me lo scordo. Il prossimo giro lo offro io. Forse."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -1102,7 +1102,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_dr342"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_sfuriata"
-text = "{chi}! Non mi è andata giù che {motivo}!"
+text = "Oh, {chi}! Che {motivo} mi è rimasta qui, come un osso!"
 npc_id = &"gigi"
 weight = 4.0
 
@@ -1151,7 +1151,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_m5x53"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_impegno"
-text = "Dopo, {chi}: ho da fare: {impegno}."
+text = "Dopo, {chi}, dopo! Mi tocca: {impegno}. Sennò la Rosa mi fa nero."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -1228,7 +1228,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_7tevh"]
 script = ExtResource("1_8mg1r")
 situation = &"fine_bisogno"
-text = "Scusa, devo andare: {bisogno}."
+text = "Scusa, eh: {bisogno}. Torno subito, non scappare."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -1326,7 +1326,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_quqse"]
 script = ExtResource("1_8mg1r")
 situation = &"accusa_offeso"
-text = "Io? Ma come ti permetti?"
+text = "Io? Ma va' là! Ma come ti permetti?"
 npc_id = &"gigi"
 weight = 4.0
 
@@ -4435,7 +4435,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ur1gp"]
 script = ExtResource("1_8mg1r")
 situation = &"opinione"
-text = "{persona}? Mi chiede un euro tutte le mattine. Io gli do mezzo bicchiere. Siamo pari da vent'anni."
+text = "{persona}? Mi chiede un euro tutte le mattine. Io gli do mezzo bicchiere. Siamo pari da quando è tornato."
 npc_id = &"gigi"
 about_id = &"bill"
 weight = 4.0
@@ -4717,14 +4717,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_diuan"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_rancore"
-text = "Ancora tu."
+text = "Toh. Ancora tu. Che fortuna."
 npc_id = &"gigi"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_eet3w"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_rancore"
-text = "Mh. Passa, passa."
+text = "Passa, passa. Che è meglio."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -4759,7 +4759,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_7h5we"]
 script = ExtResource("1_8mg1r")
 situation = &"passa_saluto_nome"
-text = "Buongiorno, {tuo_nome}! Eh eh."
+text = "{saluto}, {tuo_nome}! Eh eh. Sempre in giro, eh?"
 npc_id = &"gigi"
 weight = 4.0
 

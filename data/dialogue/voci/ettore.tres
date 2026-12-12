@@ -349,7 +349,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_nr5tv"]
 script = ExtResource("1_3ymmx")
 situation = &"spiega_rifiuta"
-text = "Non me la racconta giusta. Fuori."
+text = "Non mi convince. La diagnosi è: bugia. Fuori."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -662,7 +662,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_emir0"]
 script = ExtResource("1_3ymmx")
 situation = &"opinione"
-text = "Ottavio è sano come le sue capre. Forse grazie alle capre."
+text = "Ottavio è sano come la sua capra. Dieci chilometri al giorno col sacco in spalla: glieli prescriverei a tutti."
 npc_id = &"ettore"
 about_id = &"ottavio"
 min_about_affection = 15.0
@@ -759,7 +759,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_y2txh"]
 script = ExtResource("1_3ymmx")
 situation = &"mondo_impegno_ora"
-text = "Adesso no: {impegno}."
+text = "Adesso no, mi aspetta: {impegno}."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -871,7 +871,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_n8unh"]
 script = ExtResource("1_3ymmx")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "Non apro. Dopo che {motivo}, si curi da solo."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -913,7 +913,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_k60pl"]
 script = ExtResource("1_3ymmx")
 situation = &"furto_fuga"
-text = "Aiuto! Al ladro!"
+text = "Al ladro! Aiuto! Chiamate l'appuntato!"
 npc_id = &"ettore"
 weight = 4.0
 
@@ -927,7 +927,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_i1xr4"]
 script = ExtResource("1_3ymmx")
 situation = &"oggetto_sparito_sospetto"
-text = "{oggetto} è sparito. È passato solo {chi}. Annoto."
+text = "{oggetto} è sparito. È passato solo {chi}. Faccio due più due."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -1102,7 +1102,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_q18od"]
 script = ExtResource("1_3ymmx")
 situation = &"tra_impegno"
-text = "Dopo, {chi}: ho da fare: {impegno}."
+text = "Dopo, {chi}. Prima il dovere: {impegno}."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -1417,7 +1417,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_f5utr"]
 script = ExtResource("1_3ymmx")
 situation = &"fine_impegno"
-text = "Devo andare: {impegno}."
+text = "Devo andare: {impegno}. Lei intanto si copra."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -1669,14 +1669,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_2uark"]
 script = ExtResource("1_3ymmx")
 situation = &"chiedi_posto_vado"
-text = "{luogo}? Ci vado alle {ora}. Ho da fare: {impegno}."
+text = "{luogo}? Ci passo alle {ora}. Ho in programma: {impegno}."
 npc_id = &"ettore"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_5ub5e"]
 script = ExtResource("1_3ymmx")
 situation = &"chiedi_posto_chi"
-text = "{luogo}? Adesso c'è {chi}."
+text = "{luogo}? Ora ci trova {chi}."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -1725,14 +1725,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6db48"]
 script = ExtResource("1_3ymmx")
 situation = &"sfida_lascia"
-text = "Mh. Va bene. Per stavolta."
+text = "Va bene. Per stavolta chiudo un occhio. Uno solo."
 npc_id = &"ettore"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_qboky"]
 script = ExtResource("1_3ymmx")
 situation = &"sfida_crede"
-text = "Ah. Allora va bene."
+text = "Ah. Allora è tutto in ordine."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -1844,7 +1844,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_umnxp"]
 script = ExtResource("1_3ymmx")
 situation = &"sfida_colto_cero"
-text = "{luogo}? C'ero anch'io. Per terra non c'era niente."
+text = "{luogo}? C'ero anch'io, e ci vedo bene. Per terra non c'era nulla."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -5166,7 +5166,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6t2yn"]
 script = ExtResource("1_3ymmx")
 situation = &"passa_rancore"
-text = "Buongiorno. Per modo di dire."
+text = "{saluto}. Per modo di dire."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -5180,7 +5180,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_y38us"]
 script = ExtResource("1_3ymmx")
 situation = &"passa_saluto"
-text = "Buongiorno. Beva acqua."
+text = "{saluto}. Beva acqua."
 npc_id = &"ettore"
 weight = 4.0
 
@@ -5194,7 +5194,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_khybt"]
 script = ExtResource("1_3ymmx")
 situation = &"passa_saluto_nome"
-text = "Buongiorno, {tuo_nome}. Ha mangiato frutta?"
+text = "{saluto}, {tuo_nome}. Ha mangiato frutta?"
 npc_id = &"ettore"
 weight = 4.0
 
@@ -5208,7 +5208,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4vvh0"]
 script = ExtResource("1_3ymmx")
 situation = &"passa_saluto_nome"
-text = "Buongiorno, {tuo_nome}. Niente febbre?"
+text = "{saluto}, {tuo_nome}. Niente febbre?"
 npc_id = &"ettore"
 weight = 4.0
 

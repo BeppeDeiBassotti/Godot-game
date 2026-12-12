@@ -119,7 +119,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_51amg"]
 script = ExtResource("1_im0ct")
 situation = &"chiacchiera"
-text = "A Milano facevo l'aperitivo. Qui faccio l'aperitivo con le capre di Ottavio. Uguale, praticamente."
+text = "A Milano facevo l'aperitivo. Qui faccio l'aperitivo con la capra di Ottavio. Uguale, praticamente."
 npc_id = &"giulia"
 weight = 4.0
 
@@ -1079,7 +1079,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hjaqr"]
 script = ExtResource("1_im0ct")
 situation = &"intento_chiama"
-text = "Ehi! Aspetta un attimo!"
+text = "Ehi! Aspetta, tipo un secondo!"
 npc_id = &"giulia"
 weight = 4.0
 
@@ -1121,7 +1121,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_x75tn"]
 script = ExtResource("1_im0ct")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "No, cioè, no. Dopo che {motivo}? Anche no."
 npc_id = &"giulia"
 weight = 4.0
 
@@ -1198,7 +1198,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_jghxc"]
 script = ExtResource("1_im0ct")
 situation = &"furto_fuga"
-text = "Aiuto! Al ladro!"
+text = "Oh! Al ladro! Cioè, aiuto, sul serio!"
 npc_id = &"giulia"
 weight = 4.0
 
@@ -1373,7 +1373,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ct1sl"]
 script = ExtResource("1_im0ct")
 situation = &"sfida_riporti"
-text = "Bravo. Riportal((o|a)) a {padrone}, che ((lo|la)) starà cercando."
+text = "Ok, bravo. Riportal((o|a)) a {padrone}, che tipo ((lo|la)) starà cercando ovunque."
 npc_id = &"giulia"
 weight = 4.0
 
@@ -1394,7 +1394,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ud7yg"]
 script = ExtResource("1_im0ct")
 situation = &"sfida_dico_dato"
-text = "Me l'ha dat((o|a)) {padrone}. Chiedi pure."
+text = "Me l'ha dat((o|a)) {padrone}, giuro. Chiedi pure, tipo adesso."
 npc_id = &"giulia"
 weight = 4.0
 
@@ -6138,7 +6138,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rsa56"]
 script = ExtResource("1_im0ct")
 situation = &"tra_segreto_zitto"
-text = "Shh. Non qui."
+text = "Shh. Non qui, dai."
 npc_id = &"giulia"
 weight = 4.0
 

@@ -200,7 +200,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_a4iul"]
 script = ExtResource("1_lj18a")
 situation = &"occupato"
-text = "Dopo."
+text = "Aspetta."
 npc_id = &"michele"
 weight = 4.0
 
@@ -249,7 +249,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_bkcsd"]
 script = ExtResource("1_lj18a")
 situation = &"mondo_arma_paura"
-text = "No. Via."
+text = "Vai via."
 npc_id = &"michele"
 weight = 4.0
 
@@ -501,7 +501,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_qynte"]
 script = ExtResource("1_lj18a")
 situation = &"scritto_si_o_no"
-text = "Sì o no?"
+text = "Sì? O no?"
 npc_id = &"michele"
 weight = 4.0
 
@@ -522,7 +522,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_510k3"]
 script = ExtResource("1_lj18a")
 situation = &"ripetuto"
-text = "Già detto."
+text = "L'ho già detto."
 npc_id = &"michele"
 weight = 4.0
 
@@ -713,7 +713,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_anpn4"]
 script = ExtResource("1_lj18a")
 situation = &"niente_voci"
-text = "Non so niente."
+text = "Io non so niente."
 npc_id = &"michele"
 weight = 4.0
 
@@ -808,7 +808,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_kyveo"]
 script = ExtResource("1_lj18a")
 situation = &"opinione"
-text = "Ottavio ascolta le capre. Io ascolto il bosco."
+text = "Ottavio ascolta Ginevra. Io ascolto il bosco."
 npc_id = &"michele"
 about_id = &"ottavio"
 min_about_affection = 15.0
@@ -943,7 +943,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_jikdg"]
 script = ExtResource("1_lj18a")
 situation = &"chiedi_nome"
-text = "Tu?"
+text = "E tu chi sei?"
 npc_id = &"michele"
 weight = 4.0
 
@@ -1041,7 +1041,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pk2bw"]
 script = ExtResource("1_lj18a")
 situation = &"gia_detto"
-text = "Già detto."
+text = "L'ho già detto."
 npc_id = &"michele"
 weight = 4.0
 
@@ -1969,7 +1969,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6t3tp"]
 script = ExtResource("1_lj18a")
 situation = &"chiedi_posto_chi"
-text = "{luogo}? C'è {chi}."
+text = "{luogo}. Lì c'è {chi}."
 npc_id = &"michele"
 weight = 4.0
 
@@ -2192,7 +2192,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4a26p"]
 script = ExtResource("1_lj18a")
 situation = &"chiedi_posto_niente"
-text = "{luogo}? Un posto."
+text = "{luogo}. È un posto. Non parla."
 npc_id = &"michele"
 weight = 4.0
 
@@ -2459,7 +2459,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_efth4"]
 script = ExtResource("1_lj18a")
 situation = &"cosa_fai_privato"
-text = "Cose mie."
+text = "È un segreto."
 npc_id = &"michele"
 weight = 4.0
 
@@ -2774,7 +2774,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_5hbyj"]
 script = ExtResource("1_lj18a")
 situation = &"denuncia_dubbio"
-text = "Mh. Vedremo."
+text = "Non lo so ancora."
 npc_id = &"michele"
 weight = 4.0
 
@@ -3075,14 +3075,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_7ikob"]
 script = ExtResource("1_lj18a")
 situation = &"fine_bisogno"
-text = "Scusa. {bisogno}. Dopo."
+text = "Scusa. {bisogno}."
 npc_id = &"michele"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_6jijf"]
 script = ExtResource("1_lj18a")
 situation = &"fine_impegno"
-text = "Devo andare. {impegno}."
+text = "Vado. {impegno}."
 npc_id = &"michele"
 weight = 4.0
 
@@ -3418,7 +3418,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ptraa"]
 script = ExtResource("1_lj18a")
 situation = &"invito_no"
-text = "Un'altra volta."
+text = "Un altro giorno."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4017,7 +4017,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4mo7j"]
 script = ExtResource("1_lj18a")
 situation = &"nome_ricevuto"
-text = "{tuo_nome}. Va bene."
+text = "{tuo_nome}. Me lo ricordo."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4686,7 +4686,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pcxjf"]
 script = ExtResource("1_lj18a")
 situation = &"spiega_fredda"
-text = "Mh. Vedremo."
+text = "Non lo so ancora."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4833,7 +4833,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_tnaii"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_crede"
-text = "Ah. Allora niente."
+text = "Ah. Va bene. Ti credo."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4882,7 +4882,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pl4mo"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_dico_rendo"
-text = "Hai ragione. Tieni."
+text = "Sì. Tieni. Non era mio."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4903,7 +4903,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_yc7dh"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_dico_rifiuto"
-text = "Cose mie."
+text = "È un segreto."
 npc_id = &"michele"
 weight = 4.0
 
@@ -4924,7 +4924,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hi35v"]
 script = ExtResource("1_lj18a")
 situation = &"sfida_indaga"
-text = "Dove? Quando?"
+text = "Dove l'hai trovato? Quando?"
 npc_id = &"michele"
 weight = 4.0
 
@@ -5071,7 +5071,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_flaol"]
 script = ExtResource("1_lj18a")
 situation = &"rissa_difende"
-text = "Lascialo stare!"
+text = "Lascialo! Lascialo!"
 npc_id = &"michele"
 weight = 4.0
 
@@ -5281,7 +5281,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_5cfjb"]
 script = ExtResource("1_lj18a")
 situation = &"tra_pace_risposta"
-text = "Pace."
+text = "Pace. Va bene."
 npc_id = &"michele"
 weight = 4.0
 
@@ -6429,7 +6429,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8ctp1"]
 script = ExtResource("1_lj18a")
 situation = &"stanza_chiede"
-text = "Cosa fai in {stanza}?"
+text = "Perché sei in {stanza}?"
 npc_id = &"michele"
 weight = 4.0
 
@@ -6464,7 +6464,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_u5hhw"]
 script = ExtResource("1_lj18a")
 situation = &"stanza_fuori"
-text = "Esci. Adesso."
+text = "Esci. Per favore. Adesso."
 npc_id = &"michele"
 weight = 4.0
 
@@ -6618,7 +6618,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_g5j1k"]
 script = ExtResource("1_lj18a")
 situation = &"porta_terrore"
-text = "No. Via."
+text = "Vai via."
 npc_id = &"michele"
 weight = 4.0
 
@@ -6798,7 +6798,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_qoilq"]
 script = ExtResource("1_lj18a")
 situation = &"come_va"
-text = "Non a te."
+text = "A te non lo dico."
 npc_id = &"michele"
 max_affection = -15.0
 weight = 4.0

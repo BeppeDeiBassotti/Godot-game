@@ -528,7 +528,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_5h1vc"]
 script = ExtResource("1_atqgb")
 situation = &"opinione"
-text = "Ottavio non ha mai pagato la tassa sulle capre. Non esiste una tassa sulle capre, ma lui non l'ha pagata."
+text = "Ottavio non ha mai pagato la tassa sulla capra. Non esiste una tassa sulla capra, ma lui non l'ha pagata."
 npc_id = &"aldo"
 about_id = &"ottavio"
 max_about_affection = 0.0
@@ -658,14 +658,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_teo72"]
 script = ExtResource("1_atqgb")
 situation = &"porta_ostile"
-text = "Non apro. Vada via."
+text = "Non apro. Si rivolga altrove. Possibilmente lontano."
 npc_id = &"aldo"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_qopxk"]
 script = ExtResource("1_atqgb")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "L'ufficio è chiuso, per Lei. Dopo che {motivo}, si figuri."
 npc_id = &"aldo"
 weight = 4.0
 
@@ -700,7 +700,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_8b7sv"]
 script = ExtResource("1_atqgb")
 situation = &"furto_fuga"
-text = "Aiuto! Al ladro!"
+text = "Al ladro! Furto ai danni del sindaco! Mettete a verbale!"
 npc_id = &"aldo"
 weight = 4.0
 
@@ -756,7 +756,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_v24ar"]
 script = ExtResource("1_atqgb")
 situation = &"tra_saluto"
-text = "{chi}. Buongiorno, in qualità di sindaco."
+text = "{chi}. {saluto}, in qualità di sindaco."
 npc_id = &"aldo"
 weight = 4.0
 
@@ -882,7 +882,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0dvwq"]
 script = ExtResource("1_atqgb")
 situation = &"tra_impegno"
-text = "Dopo, {chi}: ho da fare: {impegno}."
+text = "Dopo, {chi}. L'agenda del sindaco dice: {impegno}."
 npc_id = &"aldo"
 weight = 4.0
 
@@ -917,7 +917,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0bmlj"]
 script = ExtResource("1_atqgb")
 situation = &"passa_saluto"
-text = "Buongiorno, buongiorno."
+text = "{saluto}."
 npc_id = &"aldo"
 weight = 4.0
 
@@ -1155,7 +1155,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ds6pj"]
 script = ExtResource("1_atqgb")
 situation = &"fine_impegno"
-text = "Devo andare: {impegno}."
+text = "Mi congedo: {impegno}. Il dovere chiama il sindaco."
 npc_id = &"aldo"
 weight = 4.0
 
@@ -4801,7 +4801,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_0kklu"]
 script = ExtResource("1_atqgb")
 situation = &"passa_amico"
-text = "Buongiorno! Lei è una delle poche gioie del mio mandato."
+text = "{saluto}! Lei è una delle poche gioie del mio mandato."
 npc_id = &"aldo"
 weight = 4.0
 
@@ -4892,14 +4892,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_l5vbf"]
 script = ExtResource("1_atqgb")
 situation = &"passa_saluto"
-text = "Buongiorno, buongiorno. Il comune saluta."
+text = "{saluto}. Il comune saluta."
 npc_id = &"aldo"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_0i8px"]
 script = ExtResource("1_atqgb")
 situation = &"passa_saluto_nome"
-text = "Buongiorno, {tuo_nome}. Tutto in regola?"
+text = "{saluto}, {tuo_nome}. Tutto in regola?"
 npc_id = &"aldo"
 weight = 4.0
 
@@ -5829,7 +5829,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_lnmd6"]
 script = ExtResource("1_atqgb")
 situation = &"tra_saluto"
-text = "Buongiorno, {chi}. Tutto in regola?"
+text = "{saluto}, {chi}. Tutto in regola?"
 npc_id = &"aldo"
 weight = 4.0
 

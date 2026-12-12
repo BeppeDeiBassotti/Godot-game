@@ -212,7 +212,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_840em"]
 script = ExtResource("1_ykq84")
 situation = &"roba_tornata"
-text = "Ecco. Così va bene."
+text = "Ecco. Così va bene. Dieci in condotta."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -676,7 +676,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_3o4dk"]
 script = ExtResource("1_ykq84")
 situation = &"porta_rancore"
-text = "No. Non dopo che {motivo}."
+text = "No. Dopo che {motivo}, la porta resta chiusa. Punto e a capo."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -711,7 +711,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_cvlw8"]
 script = ExtResource("1_ykq84")
 situation = &"furto_fuga"
-text = "Aiuto! Al ladro!"
+text = "Al ladro! Aiuto! Venga qualcuno!"
 npc_id = &"chiara"
 weight = 4.0
 
@@ -802,7 +802,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_t51cs"]
 script = ExtResource("1_ykq84")
 situation = &"tra_voce"
-text = "{chi}, lo sai? Dicono che {voce}."
+text = "{chi}, senti questa: pare che {voce}."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -823,7 +823,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ijq2j"]
 script = ExtResource("1_ykq84")
 situation = &"tra_grazie"
-text = "{chi}, grazie ancora: mi ricordo che {motivo}."
+text = "{chi}, grazie ancora. Che {motivo} me lo sono scritta nel diario."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -837,7 +837,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_f7qlt"]
 script = ExtResource("1_ykq84")
 situation = &"tra_sfuriata"
-text = "{chi}! Non mi è andata giù che {motivo}!"
+text = "{chi}! Che {motivo} non l'ho digerita. Per niente!"
 npc_id = &"chiara"
 weight = 4.0
 
@@ -886,7 +886,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_l8gwd"]
 script = ExtResource("1_ykq84")
 situation = &"tra_impegno"
-text = "Dopo, {chi}: ho da fare: {impegno}."
+text = "Dopo, {chi}, ti prego: {impegno}. Sono già in ritardo di un capitolo."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -970,7 +970,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_fm17c"]
 script = ExtResource("1_ykq84")
 situation = &"gia_detto"
-text = "Te l'ho già detto:"
+text = "Ripetiamo, come a scuola:"
 npc_id = &"chiara"
 weight = 4.0
 
@@ -1089,7 +1089,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6suj0"]
 script = ExtResource("1_ykq84")
 situation = &"invito_no"
-text = "Peccato. Un'altra volta."
+text = "Peccato. Lo rimandiamo al prossimo capitolo."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -1110,7 +1110,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_t8u1m"]
 script = ExtResource("1_ykq84")
 situation = &"scuse_fredde"
-text = "Mh. Vedremo."
+text = "Vedremo. Per ora ci metto un punto interrogativo."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -1124,7 +1124,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ut0m1"]
 script = ExtResource("1_ykq84")
 situation = &"tono_scherzo_male"
-text = "Non fa ridere. Proprio no."
+text = "Non fa ridere. Riscrivila e riprova."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -1159,14 +1159,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_s7p1l"]
 script = ExtResource("1_ykq84")
 situation = &"fine_impegno"
-text = "Devo andare: {impegno}."
+text = "Devo scappare: {impegno}. Il resto alla prossima puntata."
 npc_id = &"chiara"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_s14ak"]
 script = ExtResource("1_ykq84")
 situation = &"fine_bisogno"
-text = "Scusa, devo andare: {bisogno}."
+text = "Scusa, devo proprio andare: {bisogno}. A dopo!"
 npc_id = &"chiara"
 weight = 4.0
 
@@ -1180,14 +1180,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6tpey"]
 script = ExtResource("1_ykq84")
 situation = &"minaccia_paura"
-text = "Va bene, va bene! Vado!"
+text = "Va bene, va bene! Me ne vado, guarda!"
 npc_id = &"chiara"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_rqmkm"]
 script = ExtResource("1_ykq84")
 situation = &"minaccia_fredda"
-text = "Vattene. Subito."
+text = "Vattene. Subito. Non lo ripeto."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -1208,7 +1208,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_qxd3g"]
 script = ExtResource("1_ykq84")
 situation = &"calma_male"
-text = "Non dirmi di calmarmi!"
+text = "Non dirmi di calmarmi! Quello lo dico io, ai bambini!"
 npc_id = &"chiara"
 weight = 4.0
 
@@ -1229,7 +1229,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_2f48y"]
 script = ExtResource("1_ykq84")
 situation = &"accusa_nega"
-text = "Non è vero. Non so di cosa parli."
+text = "Non è vero. Non so di cosa parli, e non voglio saperlo."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -6008,7 +6008,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rngox"]
 script = ExtResource("1_ykq84")
 situation = &"tra_saluto"
-text = "Oh, {chi}! Buongiorno!"
+text = "Oh, {chi}! {saluto}!"
 npc_id = &"chiara"
 weight = 4.0
 
@@ -7121,7 +7121,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_l7hvf"]
 script = ExtResource("1_ykq84")
 situation = &"soglia_rifiuta"
-text = "Neanche per idea. Quello che ti serve è qui sotto."
+text = "Neanche per sogno. Quello che ti serve è qui sotto, non di sopra."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -7219,7 +7219,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xf8ap"]
 script = ExtResource("1_ykq84")
 situation = &"stanza_proibita"
-text = "Chi ti ha detto di entrare lì? Via, subito!"
+text = "Chi ti ha dato il permesso di entrare lì? Fuori, subito!"
 npc_id = &"chiara"
 weight = 4.0
 

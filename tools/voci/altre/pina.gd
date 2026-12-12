@@ -141,7 +141,7 @@ static func lines() -> Dictionary:
 		"porta_rancore": ["Aprire a lei? Dopo che {motivo}? No, no."],
 		"porta_rifiuta": ["Non è il momento, scusi. Sto facendo i conti. Arrivederci."],
 		"intruso": ["Ehi! Chi le ha aperto? In casa mia non si entra senza bussare. Fuori!"],
-		"intruso_amico": ["Oh, sei tu. Entra, entra. Non guardare il disordine, e non toccare il quaderno.", "Ah, sei tu. Mi hai fatto prendere un colpo. Siediti, che ti scaldo il latte."],
+		"intruso_amico": ["Oh, è Lei. Entri, entri. Non guardi il disordine, e non tocchi il quaderno.", "Ah, è Lei. Mi ha fatto prendere un colpo. Si sieda, che Le scaldo il latte."],
 
 		# denunce tra abitanti (Offense)
 		"denuncia": ["{chi}, senti: quel forestiero è {etichetta}. {fatto}. Io l'ho segnato, tu tienilo d'occhio.", "{chi}! Non fargli credito, a quello: è {etichetta}. {fatto}."],

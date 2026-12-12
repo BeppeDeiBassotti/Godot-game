@@ -316,13 +316,13 @@ static func lines() -> Dictionary:
 
 		# al passaggio (PassingTalk)
 		"passa_accovacciato": ["Cosa fa lì piegato? Ha perso il senso del decoro?", "Si rialzi, su. Le piazze si percorrono in piedi.", "Cerca qualcosa per terra? Funghi in piazza non ne crescono, e comunque ci vuole il patentino."],
-		"passa_amico": ["Oh, ecco il mio amministrato preferito!", "Lei! Le tengo la sedia buona, in municipio.", "Buongiorno! Lei è una delle poche gioie del mio mandato."],
+		"passa_amico": ["Oh, ecco il mio amministrato preferito!", "Lei! Le tengo la sedia buona, in municipio.", "{saluto}! Lei è una delle poche gioie del mio mandato."],
 		"passa_amico_nome": ["Ah, {tuo_nome}! Sempre un piacere istituzionale.", "{tuo_nome}! Primo: buongiorno. Secondo: passi a trovarmi.", "Ecco {tuo_nome}, cittadino modello!"],
 		"passa_corsa": ["Piano! Questa è una piazza, non la pista della corriera.", "Dove corre così? Gli uffici non scappano.", "Calma! C'è un limite di velocità. Per i pedoni lo stabilisco adesso."],
 		"passa_notte": ["Ancora in giro? Il comune a quest'ora è chiuso. Anche le strade, idealmente.", "A quest'ora si rincasa. È buonsenso, prima che regolamento.", "Notte fonda. Cosa cerca, in giro? Non si risponda, non voglio saperlo."],
 		"passa_rancore": ["Ancora lei. Il registro dei molesti si allunga.", "Non la saluto. È una scelta dell'amministrazione."],
-		"passa_saluto": ["La riverisco.", "Buongiorno, buongiorno. Il comune saluta."],
-		"passa_saluto_nome": ["Buongiorno, {tuo_nome}. Tutto in regola?", "Ossequi, {tuo_nome}.", "{saluto}, {tuo_nome}. Come procede?"],
+		"passa_saluto": ["La riverisco.", "{saluto}. Il comune saluta."],
+		"passa_saluto_nome": ["{saluto}, {tuo_nome}. Tutto in regola?", "Ossequi, {tuo_nome}.", "{saluto}, {tuo_nome}. Come procede?"],
 
 		# patentino dei funghi (PermitTalk)
 		"patentino_fatto": ["Ecco il patentino. Valido un anno. Primo: a mano. Secondo: niente rastrelli. Terzo: non lo perda, che non ho altri moduli.", "Pagato, timbrato, firmato. Il timbro l'ho fatto io, è artigianale ma vale. Buona raccolta."],
@@ -421,7 +421,7 @@ static func lines() -> Dictionary:
 		"tra_notte": ["Ancora sveglio, {chi}? A quest'ora?", "{chi}, a quest'ora dovrebbe dormire. Lo dico da sindaco."],
 		"tra_pace": ["{chi}, tra noi c'è stato un disguido. Propongo di archiviare."],
 		"tra_pace_risposta": ["D'accordo. Si chiude senza verbale."],
-		"tra_saluto": ["Ah, {chi}. Bene, bene.", "Buongiorno, {chi}. Tutto in regola?"],
+		"tra_saluto": ["Ah, {chi}. Bene, bene.", "{saluto}, {chi}. Tutto in regola?"],
 		"tra_saluto_amico": ["Ah, {chi}! Venga, si sieda. Il sindaco è lieto."],
 		"tra_saluto_coppia": ["Eccola, {chi}. La aspettavo. Puntuale come un'ordinanza.", "{chi}! Finalmente. Il resto della giornata era una formalità."],
 		"tra_saluto_cotta": ["Ah... buongiorno, {chi}. Bella giornata, vero? Cioè...", "{chi}... ehm. Che piacere vederla. Istituzionalmente."],

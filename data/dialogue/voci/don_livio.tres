@@ -227,7 +227,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_1jshw"]
 script = ExtResource("1_qc2uw")
 situation = &"lamentela"
-text = "Mi sento inutile, figliolo. Un pastore senza pecore. Ottavio almeno ha le capre."
+text = "Mi sento inutile, figliolo. Un pastore senza pecore. Ottavio almeno ha la posta da portare."
 npc_id = &"don_livio"
 need_id = &"scopo"
 weight = 4.0
@@ -748,7 +748,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_b10ew"]
 script = ExtResource("1_qc2uw")
 situation = &"opinione"
-text = "Ottavio prega a modo suo, con le capre. Forse il Signore lo sente meglio di me."
+text = "Ottavio prega a modo suo, con la sua capra. Forse il Signore lo sente meglio di me."
 npc_id = &"don_livio"
 about_id = &"ottavio"
 min_about_affection = 15.0
@@ -5306,7 +5306,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_x3ehi"]
 script = ExtResource("1_qc2uw")
 situation = &"passa_saluto_nome"
-text = "Buongiorno, {tuo_nome}. Dio la benedica."
+text = "{saluto}, {tuo_nome}. Dio la benedica."
 npc_id = &"don_livio"
 weight = 4.0
 

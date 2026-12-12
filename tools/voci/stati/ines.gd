@@ -13,7 +13,7 @@ static func lines() -> Dictionary:
 		"tira_dritto_terrore": ["Non adesso, non adesso! Devo andare a casa!", "Madonna santa, Madonna santa... lasciami passare!"],
 		"tira_dritto_rivede": ["Non mi toccare! Non ti avvicinare, che urlo!", "Stai lontano da me e da mio figlio! Lontano!"],
 		"rivede_colpevole": ["È tornato! Michele, in casa! Ernesto! Ernesto!", "Eccolo! È lui! Chiudete tutto, Madonna santa!"],
-		"tira_dritto_fretta": ["Scusa, non posso: {motivo}! Dopo, dopo!", "Di corsa, sono: {motivo}. Passa più tardi, eh!"],
+		"tira_dritto_fretta": ["Non posso, scusa: {motivo}! Dopo!", "Di corsa, sono: {motivo}. Passa più tardi, eh!"],
 		"tira_dritto_soccorso": ["C'è uno per terra! Spostati, che ogni minuto conta!", "Lasciami passare! C'è da tirare su un cristiano!"],
 		"tira_dritto_denuncia": ["Devo correre dall'appuntato! Fammi passare!", "L'appuntato, dov'è l'appuntato? Non adesso, non adesso!"],
 		"porta_terrore": ["Non apro! Ho messo le due mandate e il catenaccio! Vattene!", "Chi è? No, non lo voglio sapere! Via da questa porta!"],

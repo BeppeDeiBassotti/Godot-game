@@ -18,6 +18,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **L'umore comanda le parole** (PR #258): chi è giù di morale o ce l'ha con te non ti saluta più allegro tre volte su quattro: dice solo le battute di quello stato. Nelle ore dopo uno spavento è "scosso" e parla da scosso. Nelle giornate buone saluta, chiacchiera e ti congeda da contento.
 - **La paura ha la voce di ognuno** (PR #258): chi tira dritto terrorizzato (spari, morti, zombie, ti rivede dopo una cosa grave), chi ha fretta, chi grida da dietro la porta non dice più la stessa frase di tutti. Ernesto fa muro, Rosa raduna tutti nell'osteria, Gigi va in cantina, Aldo dà ordini e scappa, Don Livio balbetta in latino, Michele quasi tace.
 - **830 battute nuove** (PR #258) per i 16 abitanti: paura, fretta, scosso, giù di morale, rancore, giornate felici.
+- **Saluto giusto per l'ora, anche per strada** (PR #258): chi ti incrociava poteva dire letteralmente "{saluto}" o "Buongiorno" a mezzanotte. Adesso il saluto segue l'ora, nella voce di ognuno, anche nelle battute al passaggio e tra abitanti.
+- **Ottavio è il postino, non il pastore** (PR #258): parla di posta, di corriera, di Ginevra e del cane, non più di "capre" e formaggio; alla fermata ti saluta da portalettere. Anche gli altri hanno smesso di parlare delle sue capre.
+- **Meno frasi uguali tra abitanti** (PR #258): circa 140 battute che più abitanti dicevano identiche sono riscritte nella voce di ognuno (restano uguali solo i monosillabi). Corretti anche gli anni di miniera di Ernesto (22), il "pari da vent'anni" di Gigi con Bill, il Lei della Pina e il tu di Rosa.
 
 ### IA NPC
 - **Michele e Nino seduti al banco giusto** (PR #252): a scuola i due ragazzi siedono al banco di mezzo, davanti alla maestra e rivolti alla lavagna; prima Michele finiva sulla panca d'attesa vicino alla porta, girato verso la finestra.

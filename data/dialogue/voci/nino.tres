@@ -842,7 +842,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ito7r"]
 script = ExtResource("1_6bxsp")
 situation = &"opinione"
-text = "Ottavio ha un cane e le capre e Ginevra. È l'uomo più ricco del paese."
+text = "Ottavio ha un cane e Ginevra e tutte le lettere del paese. È l'uomo più ricco che c'è."
 npc_id = &"nino"
 about_id = &"ottavio"
 min_about_affection = 15.0
@@ -4399,7 +4399,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_v688r"]
 script = ExtResource("1_6bxsp")
 situation = &"passa_rancore"
-text = "Ancora tu."
+text = "Ancora tu! Non ti parlo."
 npc_id = &"nino"
 weight = 4.0
 

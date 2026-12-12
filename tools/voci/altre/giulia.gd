@@ -519,7 +519,7 @@ static func lines() -> Dictionary:
 		"tra_saluto": ["Ehi, {chi}!", "Oh, {chi}, ciao!"],
 		"tra_saluto_cotta": ["Ciao {chi}... ehm, ciao."],
 		"tra_segreto": ["{chi}, sai quella cosa? {voce}. Occhio.", "Tra noi, {chi}: {voce}. Stiamo attenti."],
-		"tra_segreto_zitto": ["Shh. Non qui.", "Non adesso, {chi}. Ci sentono."],
+		"tra_segreto_zitto": ["Shh. Non qui, dai.", "Non adesso, {chi}. Ci sentono."],
 		"tra_sera": ["Già buio, {chi}. Qui la sera arriva tipo alle quattro.", "Si fa sera. Vado a casa prima della nebbia."],
 		"tra_sfuriata": ["{chi}, te lo dico: {motivo}. E non va bene."],
 		"tra_tempo_nebbia": ["Non si vede niente, {chi}. Neanche il campanile.", "Nebbia fitta. Se sparisco, cercatemi in piazza."],

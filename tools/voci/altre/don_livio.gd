@@ -282,7 +282,7 @@ static func lines() -> Dictionary:
 		"passa_notte": ["Figliolo, è tardi. Vada a casa, la prego.", "Di notte non si gira, figliolo. Lo dico per lei."],
 		"passa_rancore": ["Ah. Lei. Pace a lei. Di lontano.", "Mh. Il Signore la vede. Io faccio finta di no."],
 		"passa_saluto": ["Ehm, buongiorno, figliolo.", "Sia lodato Gesù Cristo."],
-		"passa_saluto_nome": ["Buongiorno, {tuo_nome}. Dio la benedica.", "Oh, {tuo_nome}. Pace e bene, figliolo."],
+		"passa_saluto_nome": ["{saluto}, {tuo_nome}. Dio la benedica.", "Oh, {tuo_nome}. Pace e bene, figliolo."],
 		# presentazioni (Acquaintance)
 		"presentazione": ["Non ci conosciamo, credo. Sono {nome}, il parroco. Se ha bisogno, la chiesa è sempre aperta. Quasi sempre."],
 		"presentazione_no": ["Il mio nome? Ehm. Lo chieda in giro, figliolo. Io adesso non ho voglia di dirlo."],
