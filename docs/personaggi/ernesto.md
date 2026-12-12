@@ -37,7 +37,7 @@ Vuole **rispetto**: essere quello che ha sempre fatto il suo dovere. Gli serve *
 - **Beve**: la sua grappa, solo la sua. Il vino dell'osteria lo beve "per compagnia" e lo critica.
 - **Non sopporta**: il caffè della moka di Rosa ("acqua sporca"), le cose di città, i telefoni, le fotografie (non si fa fotografare: ⚠️ c'è già `fotografare` tra i suoi `dislikes`, ed è giusto).
 - **Posti**: il ceppo davanti a casa, l'orto, il bosco basso (larici e faggi), la panca dell'osteria vicino alla stufa. Evita la piazza quando c'è gente.
-- **Oggetti**: il suo coltello da intaglio, la lanterna, l'accetta del padre.
+- **Oggetti**: il suo coltello da intaglio, la lanterna, l'accetta del padre, **il fucile** (deciso dall'utente il 12/12/2026): 💡 una vecchia doppietta da caccia del padre, mai denunciata, appesa in cantina sopra la botte con le cartucce in una scatola di latta.
 - **Argomenti preferiti** (nel gioco): carte, funghi, vecchi tempi. Detesta: libri (non sa leggere).
 - **Persone**: stima Ottavio, si fida (poco) di Tóni, tollera Don Livio, sopporta Aldo, disprezza Bill (e gli vende la roba: è la sua contraddizione più nera).
 - **Regalo giusto**: tabacco da pipa, una lama buona, legna secca, una bottiglia di grappa d'altri (per criticarla). **Regalo sbagliato**: un libro (lo umilia), qualcosa di nuovo e di plastica, soldi (lo offendono).
@@ -61,12 +61,22 @@ Vuole **rispetto**: essere quello che ha sempre fatto il suo dovere. Gli serve *
 - **Profonde**: essere scoperto **analfabeta** più che essere scoperto spacciatore; diventare inutile; che l'Ines lo lasci per uno giovane (da qui la gelosia).
 - **Il buio no**: sotto terra ci ha passato metà della vita.
 
+## Il fucile (deciso il 12/12/2026)
+
+Ernesto **ha un fucile**. Lo va a prendere quando serve e **lo usa** se serve. I dettagli sono proposte 💡.
+
+- 💡 **Quando lo va a prendere**: uno zombie in paese; qualcuno che spara, o che ha appena ferito o ucciso qualcuno vicino a casa sua; un intruso in casa di notte; qualcuno che minaccia l'Ines o Michele; qualcuno che sale verso la miniera il martedì o il sabato notte (L'ultima cosa la pensa, non la dice).
+- 💡 **Come**: torna a casa, scende in cantina e esce con la doppietta. Si piazza davanti alla porta, la punta e avverte una volta sola: "Vattene." Se l'altro non se ne va o fa un passo verso la famiglia, **spara**. Agli zombie spara subito.
+- 💡 **Poi**: la rimette a posto solo quando il pericolo è passato da un po'. Per qualche giorno la tiene vicino al letto.
+- 💡 **Il paese**: lo sanno tutti che ce l'ha e nessuno ne parla. Cuccurullo no: il fucile non è denunciato (fatto con un grado in `Offense` se lo scopre). Don Livio non lo approva.
+- **In gioco serve codice**: oggi solo l'appuntato sa tirare fuori un'arma da fuoco (`NpcGun`, scheda 17). Per Ernesto va allargato a "chi ha un fucile a casa", con l'andata in cantina.
+
 ## Emozioni
 
 - **Contento**: non sorride, ma fischietta un motivo di montagna e dà una pacca sulla spalla che fa male. Offre il grappino.
 - **Arrabbiato**: diventa più lento e più basso di voce. Non urla mai. Dice "Basta, neh." e se ne va. Se è geloso affronta il rivale in faccia, davanti a tutti.
 - **Triste**: va al ceppo e intaglia fino a notte. Non parla con nessuno, nemmeno con l'Ines.
-- **Terrorizzato** (💡 stile: **si paralizza poi fa da muro**): per un attimo resta fermo, poi va a mettersi davanti a casa sua con l'accetta in mano, tra il pericolo e la famiglia. Non scappa mai. Al volo: "Dentro, Ines! Dentro, ho detto!" · "Vai via. Vai via, che qui non c'è niente per te." · "Michele! Dov'è il bambino?"
+- **Terrorizzato** (💡 stile: **si paralizza poi fa da muro**): per un attimo resta fermo, poi va a mettersi davanti a casa sua, tra il pericolo e la famiglia. Non scappa mai. Se il pericolo è vero **va a prendere il fucile** (vedi sotto). Al volo: "Dentro, Ines! Dentro, ho detto!" · "Vai via. Vai via, che qui non c'è niente per te." · "Michele! Dov'è il bambino?"
 - **Di fretta**: "Dopo. Adesso no." · "Ho da fare, neh." (non si ferma, alza la mano).
 - **Ubriaco** (succede il martedì e il sabato, quando esagera col grappino vero): diventa sentimentale, racconta della miniera "quando eravamo in cento", chiama Carlo, il fratello di Tóni. È l'unico momento in cui un giocatore attento può sentirgli dire qualcosa di troppo.
 
@@ -110,6 +120,7 @@ E1 il laboratorio, E1b la roba a Bill, E2 la grappa, E3 non sa leggere (`docs/st
 | --- | --- |
 | fears | `fuoco`, `divise`, `campana`, `malattia` |
 | panic_style | `fa_muro` (nuovo: si piazza davanti a casa) |
+| arma | `fucile` (doppietta in cantina): la prende se il pericolo è vero, avverte una volta, poi spara |
 | memory | rancore 90, gratitudine 85, non_dimentica `lied_about`, `mocked`, `entered_home` |
 | desires | piccolo `vincere_carte_dottore`, medio `legna_inverno` (c'è già), grande `latta_piena` |
 | gifts | amati `tabacco`, `coltello`; graditi `legna`, `grappa`; odiati `libro`, `soldi` |
