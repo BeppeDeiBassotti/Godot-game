@@ -229,9 +229,9 @@ func _gilet_v(c: Color) -> void:
 	# gilet chiuso: tre bottoni gialli per parte (y, z del davanti in quel punto)
 	for sx: float in [-1.0, 1.0]:
 		for bt: Array in [[0.36, -0.134], [0.25, -0.13], [0.14, -0.112]]:
-			_box(SPINE, "Bottone", Vector3(0.022, 0.022, 0.014), Vector3(sx * 0.055, bt[0], bt[1]), BRASS)
+			_box(SPINE, "Bottone", Vector3(0.024, 0.024, 0.02), Vector3(sx * 0.055, bt[0], bt[1]), BRASS)
 	for sx: float in [-1.0, 1.0]:
-		_box(SPINE, "Taschino", Vector3(0.075, 0.013, 0.012), Vector3(sx * 0.1, 0.085, -0.108), dark, Vector3(0, 0, sx * -9.0))
+		_box(SPINE, "Taschino", Vector3(0.075, 0.034, 0.022), Vector3(sx * 0.1, 0.085, -0.108), dark, Vector3(0, 0, sx * -9.0))
 
 
 ## Colletto della camicia: un bavero rialzato attorno al collo e due punte che ricadono
@@ -260,7 +260,7 @@ func _bretelle() -> void:
 			Vector3(sx * 0.105, 0.5, 0.0), Vector3(sx * 0.1, 0.45, 0.1), Vector3(sx * 0.095, 0.3, 0.117), Vector3(sx * 0.08, 0.1, 0.103), Vector3(sx * 0.075, 0.02, 0.103)]
 		for i in pts.size() - 1:
 			var seg: Array = []
-			BodyMesh.loft_between(seg, pts[i], pts[i + 1], [[0.0, 0.036, 0.014], [1.0, 0.036, 0.014]], 0.3)
+			BodyMesh.loft_between(seg, pts[i], pts[i + 1], [[0.0, 0.04, 0.026], [1.0, 0.04, 0.026]], 0.3)
 			_add(SPINE, "Bretella", seg, c)
 		_box(SPINE, "Fermaglio", Vector3(0.03, 0.026, 0.016), Vector3(sx * 0.076, 0.015, -0.103), BRASS)
 		_box(SPINE, "Fermaglio dietro", Vector3(0.03, 0.026, 0.016), Vector3(sx * 0.075, 0.03, 0.105), BRASS)
@@ -278,8 +278,8 @@ func _maniche_su(def: NpcDefinition) -> void:
 func _pigiama() -> void:
 	var white := Color(0.92, 0.92, 0.88)
 	for bt: Array in [[0.38, -0.121], [0.28, -0.124], [0.18, -0.107], [0.08, -0.098]]:
-		_box(SPINE, "Bottone", Vector3(0.02, 0.02, 0.013), Vector3(0.0, bt[0], bt[1]), white)
-	_box(SPINE, "Taschino pigiama", Vector3(0.07, 0.075, 0.01), Vector3(-0.1, 0.3, -0.123), Color(0.58, 0.63, 0.74))
+		_box(SPINE, "Bottone", Vector3(0.022, 0.022, 0.02), Vector3(0.0, bt[0], bt[1]), white)
+	_box(SPINE, "Taschino pigiama", Vector3(0.07, 0.075, 0.022), Vector3(-0.1, 0.3, -0.123), Color(0.58, 0.63, 0.74))
 
 
 ## Stivali di cuoio da lavoro: il gambale copre lo stinco fin sotto il ginocchio, col bordo
