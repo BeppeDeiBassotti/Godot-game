@@ -40,6 +40,10 @@ const POCKET_EXTRA_REACH := 1.0
 const AIM_TOLERANCE := 0.45
 const AIM_REACH := 2.8
 const KNOCKED_OUT_EXTRA := 0.5
+## Un mobile da usare (rubinetto, secchio, gabinetto) spesso ha la forma che coincide con
+## quella del modello (il lavandino di pietra): se il raggio prende il modello, il mobile
+## vale lo stesso purché sia entro questi metri dietro il punto colpito.
+const FIXTURE_GRACE := 0.25
 
 ## E premuto su un oggetto: se lo si tiene premuto GrabRules.HOLD_SECONDS lo si afferra,
 ## se lo si lascia prima è un tocco (raccogli). null = E non è premuto su un oggetto.
@@ -333,8 +337,26 @@ func looked_at() -> Node:
 	var hit: Node = interact_ray.get_collider() if interact_ray.is_colliding() else null
 	if hit != null and hit.has_method("interact"):
 		return hit
+	if hit != null:
+		var fixture := _fixture_behind_hit()
+		if fixture != null:
+			return fixture
 	var npc := _npc_in_aim()
 	return npc if npc != null else hit
+
+
+## Il mobile da usare appena dietro quello che il raggio ha preso (il lavandino del
+## rubinetto, il secchio): un secondo raggio che vede solo lo strato degli oggetti.
+func _fixture_behind_hit() -> Node:
+	var from := interact_ray.global_position
+	var first := from.distance_to(interact_ray.get_collision_point())
+	var to := interact_ray.to_global(interact_ray.target_position)
+	var query := PhysicsRayQueryParameters3D.create(from, to, Pickup.ITEM_LAYER, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var node: Node = hit.get("collider")
+	if node == null or not node.is_in_group(&"mobili_uso"):
+		return null
+	return node if from.distance_to(hit["position"]) <= first + FIXTURE_GRACE else null
 
 
 ## L'NPC più vicino alla linea di mira (vedi AIM_TOLERANCE), se non è dietro un muro.
