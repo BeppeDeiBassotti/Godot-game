@@ -8,6 +8,7 @@ extends SceneTree
 ##  5. Rosa ha picchiato Nino: l'appuntato porta in cella anche lei, il corpo resta dentro
 ##     (la serratura forzata prima è stata aggiustata).
 ##  6. Rosa esce mentre il giocatore resta dentro: la portano fuori dalla cella.
+##  7. Rosa da sola in cella finisce la pena: la portano fuori (la porta poi si richiude).
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/legge_in_paese.gd
 
 const P := &"player"  # AgentState.PLAYER_ID
@@ -179,6 +180,16 @@ func _run_step() -> bool:
 		10:
 			_check(not _in_cell(_rosa.global_position), "Rosa liberata è fuori dalla cella (%s)" % _rosa.global_position)
 			_check(book.is_jailed(P) and _ws.locks.is_locked(Justice.CELL_LOCK), "il giocatore resta dentro, chiuso")
+			# 7. un abitante da solo in cella finisce la pena: lo fanno uscire, non resta
+			# chiuso dentro quando la porta si richiude (Bill, di notte, in CI)
+			_ws.policing.release(P, false)
+			_ws.policing.jail(&"rosa", 5.0, 0)
+			_wait = 30
+		11:
+			_ws.policing.release(&"rosa")
+			_wait = 30
+		12:
+			_check(not _in_cell(_rosa.global_position), "Rosa sola in cella, liberata, è fuori (%s)" % _rosa.global_position)
 			print("=== Fine: %d problemi ===" % _problems.size())
 			quit(1 if not _problems.is_empty() else 0)
 			return true
