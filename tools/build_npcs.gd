@@ -1425,7 +1425,7 @@ const ASPETTI := {
 	&"don_livio": [&"calvo", &"", [&"tonaca"], Color(0.1, 0.1, 0.12)],
 	&"giulia": [&"codino", &"", [&"sciarpa"], Color(0.78, 0.45, 0.25)],
 	&"ottavio": [&"", &"coppola", [&"gilet", &"orecchie"], Color(0.3, 0.33, 0.24)],
-	&"ernesto": [&"", &"coppola", [&"gilet_v", &"colletto", &"contadino", &"nasone"], Color(0.5, 0.4, 0.28)],
+	&"ernesto": [&"", &"coppola", [&"gilet_v", &"contadino", &"nasone"], Color(0.5, 0.4, 0.28)],
 	&"ines": [&"crocchia", &"", [&"gonna", &"grembiule"], Color(0.3, 0.4, 0.5)],
 	&"michele": [&"lunghi", &"", [], Color(0.3, 0.3, 0.3)],
 	&"gigi": [&"calvo", &"", [&"pancia", &"grembiule", &"nasone"], Color(0.85, 0.84, 0.78)],

@@ -246,17 +246,7 @@ func _colletto(shirt: Color) -> void:
 		_add(SPINE, "Punta colletto", wing, c)
 
 
-## Roba da contadino: fibbia sulla cintura, risvolti ai pantaloni, toppe alle ginocchia,
-## maniche rimboccate sopra i gomiti con l'avambraccio nudo.
+## Roba da contadino all'antica: per ora solo la fibbia sulla cintura.
 func _contadino(def: NpcDefinition) -> void:
 	_box(HIPS, "Fibbia", Vector3(0.05, 0.044, 0.014), Vector3(0.0, 0.055, -0.111), BRASS)
 	_box(HIPS, "Fibbia vuoto", Vector3(0.026, 0.02, 0.016), Vector3(0.0, 0.055, -0.113), GLASSES)
-	var patch := Color(0.5, 0.42, 0.3)
-	for side: String in ["L", "R"]:
-		var sx := -1.0 if side == "L" else 1.0
-		var knee := NodePath("Hips/Leg%s/Knee%s" % [side, side])
-		_loft(knee, "Risvolto", [[-0.34, 0.12, 0.126], [-0.408, 0.12, 0.126]], def.pants_color.lightened(0.14), 0.3)
-		_box(knee, "Toppa", Vector3(0.07, 0.075, 0.012), Vector3(0.0, -0.03, -0.064), patch, Vector3(0, 0, sx * 7.0))
-		var elbow := NodePath("Hips/Spine/Shoulder%s/Elbow%s" % [side, side])
-		_loft(elbow, "Risvolto manica", [[-0.052, 0.1, 0.11, -0.004], [-0.115, 0.106, 0.116, -0.004]], def.shirt_color.lightened(0.14), 0.3)
-		_loft(elbow, "Avambraccio nudo", [[-0.112, 0.09, 0.096, -0.003], [-0.18, 0.084, 0.09, 0.0], [-0.24, 0.095, 0.1, 0.0]], def.skin_color, 0.3)
