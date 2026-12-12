@@ -1,8 +1,8 @@
 class_name SphereWindow
 extends CanvasLayer
-## La finestra delle domande della sfera onnisciente (F4): la conversazione, il campo
+## La finestra delle domande della sfera onnisciente (F2): la conversazione, il campo
 ## per scrivere, e la chiave API la prima volta. Il gioco non si ferma: la sfera
-## guarda il paese mentre vive. Esc o F4 chiudono. Vedi ui/debug_sphere/debug_sphere.gd.
+## guarda il paese mentre vive. Esc o F2 chiudono. Vedi ui/debug_sphere/debug_sphere.gd.
 
 signal closed
 signal sphere_toggled(on: bool)
@@ -201,4 +201,4 @@ func _build() -> void:
 	box.add_child(bottom)
 	_cost = UiStyle.label("", 11, UiStyle.TEXT_DIM)
 	box.add_child(_cost)
-	box.add_child(UiStyle.key_hint("F4", "apri e chiudi · Invio chiedi · Esc chiudi", 11))
+	box.add_child(UiStyle.key_hint("F2", "apri e chiudi · Invio chiedi · Esc chiudi", 11))

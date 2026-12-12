@@ -1,7 +1,7 @@
 class_name DebugSphere
 extends Node
 ## La sfera onnisciente (strumento di debug): una pallina luminosa che fluttua accanto
-## al giocatore e lo segue. F4 apre la finestra delle domande (SphereWindow): si scrive
+## al giocatore e lo segue. F2 apre la finestra delle domande (SphereWindow): si scrive
 ## in italiano e Claude risponde guardando i dati vivi del gioco (ClaudeLink +
 ## SphereTools, sola lettura). Si crea da codice come figlio del giocatore
 ## (Player._ready). Guida per lo sviluppatore: docs/SFERA_ONNISCIENTE.md.
@@ -46,7 +46,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F4:
+	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_F2:
 		if window.is_open:
 			window.close()
 		else:

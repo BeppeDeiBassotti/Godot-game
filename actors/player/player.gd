@@ -104,7 +104,7 @@ func _ready() -> void:
 	add_child(NotebookScreen.new())
 	# Missioni (M): cosa ti hanno chiesto e a che punto sei (ui/quest_screen.gd).
 	add_child(QuestScreen.new())
-	# F4: la sfera onnisciente di debug, che ti segue e risponde sul gioco (ui/debug_sphere/).
+	# F2: la sfera onnisciente di debug, che ti segue e risponde sul gioco (ui/debug_sphere/).
 	add_child(DebugSphere.new())
 	# Esc: menu di pausa (impostazioni, comandi, ricomincia, esci).
 	_pause_menu = PauseMenu.new()

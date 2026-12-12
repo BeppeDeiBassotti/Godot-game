@@ -1,6 +1,6 @@
 # La sfera onnisciente (strumento di debug)
 
-Una piccola sfera luminosa che ti fluttua accanto e ti segue mentre giochi. Premi **F4**
+Una piccola sfera luminosa che ti fluttua accanto e ti segue mentre giochi. Premi **F2**
 e si apre una finestra a destra: scrivi una domanda in italiano su quello che succede nel
 paese e la sfera ti risponde guardando i dati del gioco in quel momento.
 
@@ -43,7 +43,7 @@ più un ramo in `run()`).
 3. Apri **API Keys** → **Create Key**, dagli un nome (per esempio "Pianvecchio sfera") e
    premi **Create**.
 4. Premi **Copy** per copiare la chiave (comincia con `sk-ant-`). Si vede una volta sola.
-5. Nel gioco premi **F4**: in basso c'è il campo per la chiave. Incollala con **Ctrl+V** e
+5. Nel gioco premi **F2**: in basso c'è il campo per la chiave. Incollala con **Ctrl+V** e
    premi **Salva chiave**.
 
 Fatto: da ora la sfera risponde.
@@ -53,7 +53,7 @@ Fatto: da ora la sfera risponde.
 La chiave resta **solo sul tuo PC**, nel file `sfera_onnisciente.cfg` dentro la cartella
 dei dati di Godot (su Windows: `%APPDATA%\Godot\app_userdata\` e poi la cartella del
 gioco). È fuori dalla cartella del progetto, quindi **non finisce mai su GitHub**. Per
-cambiarla: F4 → **Cambia chiave**. Per toglierla: cancella quel file.
+cambiarla: F2 → **Cambia chiave**. Per toglierla: cancella quel file.
 
 Non incollare mai la chiave in una chat, in un file del progetto o su GitHub: chi la ha
 può spendere il tuo credito. Se succede, cancellala su console.anthropic.com → API Keys e
@@ -74,5 +74,5 @@ fila costano un po' di più perché la sfera rilegge quello che vi siete detti).
 - "Il credito dell'account Anthropic è finito" → ricarica su console.anthropic.com → Billing.
 - "Niente connessione con Anthropic" → il PC è offline: il gioco va avanti normalmente,
   la sfera risponde quando torna la rete.
-- Non vuoi vedere la pallina: F4 → togli la spunta a **Mostra la sfera** (F4 continua a
+- Non vuoi vedere la pallina: F2 → togli la spunta a **Mostra la sfera** (F2 continua a
   funzionare).
