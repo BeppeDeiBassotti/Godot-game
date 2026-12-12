@@ -84,7 +84,7 @@ static func note_said(mind: NpcMind, key: StringName) -> void:
 ## segnaposto. Restituisce "" se il frasario non ha niente di adatto.
 ## Il testo passa dalla voce dell'abitante (LineGrammar) prima dei segnaposto.
 static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, ctx: WorldContext, rng: RandomNumberGenerator, about_need: StringName = &"", extra: Dictionary = {}, about_person: StringName = &"") -> String:
-	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person)
+	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person, MoodRules.state(mind, ctx.total_hours()))
 	if line == null:
 		return ""
 	note_said(mind, PhraseBook._key(line))

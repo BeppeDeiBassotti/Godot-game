@@ -15,6 +15,9 @@
 		"accusa_basta@nemico": [
 			{
 				"testo": "Vai a dirlo a quello in divisa, capo. Lui mi crede sempre colpevole. Siete in due, adesso."
+			},
+			{
+				"testo": "Basta, tu. Con te non parlo più. Neanche per un euro. Per due, forse."
 			}
 		],
 		"accusa_nega": [
@@ -199,6 +202,9 @@
 			},
 			{
 				"testo": "Lasciami stare, capo. Oggi sono una lattina vuota. Fai rumore e basta."
+			},
+			{
+				"testo": "Oggi il mondo è grigio, capo. Anche l'euro è grigio. Tutto grigio grigio."
 			}
 		],
 		"chiacchiera@notte": [
@@ -717,11 +723,26 @@
 		"come_va@alta": [
 			{
 				"testo": "Alla grande, capo! Alla grandissima! Sento i denti che suonano!"
+			},
+			{
+				"testo": "Benissimo, capo! Oggi volo! Basso, ma volo!"
+			},
+			{
+				"testo": "Bene bene bene. Tre volte, capo. Una non bastava."
 			}
 		],
 		"come_va@bassa": [
 			{
 				"testo": "Male, capo. Mi fa male tutto. Anche i capelli."
+			},
+			{
+				"testo": "Male, capo. Male male. Ma tu fai finta che ho detto bene."
+			},
+			{
+				"testo": "Guardo i disegni piegati nel sacco, capo. Quando li guardo, non parlarmi."
+			},
+			{
+				"testo": "Come vuoi che vada. Va giù. Solo giù."
 			}
 		],
 		"come_va@casa": [
@@ -732,6 +753,15 @@
 		"come_va@nemico": [
 			{
 				"testo": "Che te ne frega, capo? Ti interessa solo se muoio davanti al tuo portone."
+			},
+			{
+				"testo": "A te non lo dico. E io lo dico a tutti."
+			},
+			{
+				"testo": "Andava. Poi sei passato tu."
+			},
+			{
+				"testo": "Bene, capo. Benissimo. Controlla se hai ancora tutto in tasca, eh eh."
 			}
 		],
 		"come_va@notte": [
@@ -982,6 +1012,15 @@
 		"congedo@bassa": [
 			{
 				"testo": "Ciao, capo. Oggi non ho neanche la forza di chiederti l'euro."
+			},
+			{
+				"testo": "Ciao capo. Scusa. Oggi valgo meno di un euro."
+			},
+			{
+				"testo": "Vai, capo. Io resto qua. Dove vuoi che vada."
+			},
+			{
+				"testo": "Sì. Ciao. Chiudi la porta. Eh. Non c'è la porta."
 			}
 		],
 		"congedo@casa": [
@@ -992,6 +1031,15 @@
 		"congedo@nemico": [
 			{
 				"testo": "Vai, vai. E non tornare, capo."
+			},
+			{
+				"testo": "Vai, vai. La strada è larga. Usala tutta."
+			},
+			{
+				"testo": "Ciao. E dormi con un occhio aperto, eh eh. Scherzo. Forse."
+			},
+			{
+				"testo": "Sparisci, capo. Io lo so fare, ti insegno: così."
 			}
 		],
 		"congedo@notte": [
@@ -3393,6 +3441,15 @@
 		"saluto@bassa": [
 			{
 				"testo": "Capo. Oggi no. Oggi ho la testa piena di vespe."
+			},
+			{
+				"testo": "Capo. Oggi no. Oggi sono rotto."
+			},
+			{
+				"testo": "Uff. {saluto}, capo. Non chiedermi niente, ti chiedo io: un euro?"
+			},
+			{
+				"testo": "Capo. [[Oggi piove dentro|Oggi la testa fa rumore]]."
 			}
 		],
 		"saluto@casa": [
@@ -3416,6 +3473,15 @@
 		"saluto@nemico": [
 			{
 				"testo": "Ah. Tu. No, no, no. Gira, capo. Gira."
+			},
+			{
+				"testo": "Ah. Tu. Capo no: tu."
+			},
+			{
+				"testo": "Eh eh. Guarda chi c'è. Tieniti le tasche, che io mi tengo la memoria."
+			},
+			{
+				"testo": "Non ti chiedo neanche l'euro. Pensa quanto mi stai sulle scatole."
 			}
 		],
 		"saluto@notte": [
@@ -4506,6 +4572,145 @@
 			},
 			{
 				"testo": "Ah. Capo. Quella. Va bene, è vera. Adesso cambia discorso, per favore."
+			}
+		],
+		"tira_dritto_spari": [
+			{
+				"testo": "Capo no no no! Hanno sparato! Io non ci sono, capo, non ci sono!"
+			},
+			{
+				"testo": "Bum bum. Capo. Quelli erano veri. Io vado sotto la lamiera. Sotto sotto."
+			}
+		],
+		"tira_dritto_morti": [
+			{
+				"testo": "C'è uno per terra, capo. Non sono stato io! Stavolta proprio no! Chiedi al prete!"
+			},
+			{
+				"testo": "Morto. Morto morto. Capo, io i morti non li guardo, che poi mi guardano loro."
+			}
+		],
+		"tira_dritto_zombie": [
+			{
+				"testo": "Capo! Quello lo vedi anche tu? Dimmi che lo vedi anche tu! Scappa!"
+			},
+			{
+				"testo": "Eh eh... no. Non è la roba. Quello è vero. Via, capo, via!"
+			}
+		],
+		"tira_dritto_terrore": [
+			{
+				"testo": "Non adesso, capo, non adesso..."
+			},
+			{
+				"testo": "Eh eh. Eh. No. Capo, lasciami andare. Lasciami."
+			}
+		],
+		"tira_dritto_rivede": [
+			{
+				"testo": "No no no, capo! Io non ho visto niente! Niente! Sono cieco, guarda!"
+			},
+			{
+				"testo": "Papà... cioè, capo! Non farmi niente! Non ho neanche un euro!"
+			}
+		],
+		"rivede_colpevole": [
+			{
+				"testo": "È tornato! Capo cattivo! Tutti sotto, tutti sotto!"
+			},
+			{
+				"testo": "Eccolo! È lui! Io l'ho detto per primo, me lo segnate, eh?"
+			}
+		],
+		"tira_dritto_fretta": [
+			{
+				"testo": "Missione, capo, missione: {motivo}! Dopo ti racconto. O no."
+			},
+			{
+				"testo": "Non posso, capo: {motivo}. Arriva la corriera, arriva!"
+			}
+		],
+		"tira_dritto_soccorso": [
+			{
+				"testo": "Capo, c'è uno a terra! Spostati! Io lo so com'è, stare a terra!"
+			},
+			{
+				"testo": "Fammi passare, capo! Per una volta sono io quello in piedi!"
+			}
+		],
+		"tira_dritto_denuncia": [
+			{
+				"testo": "Vado da quello in divisa, capo. Io. Da solo. Vedi tu quanto è grave."
+			},
+			{
+				"testo": "Devo dirlo all'appuntato. Stavolta ci vado io da lui, eh eh. Strano, no?"
+			}
+		],
+		"porta_terrore": [
+			{
+				"testo": "Non c'è nessuno, capo! È un sacco a pelo vuoto che parla!"
+			},
+			{
+				"testo": "Eh eh... no. Non apro. Non ho una porta, ma non apro!"
+			}
+		],
+		"scappa_dal_dialogo": [
+			{
+				"testo": "Capo, basta. Sentito? Io sparisco. Sparisco sparisco."
+			},
+			{
+				"testo": "No no. Fine. Vado nel sacco. Ciao capo!"
+			}
+		],
+		"saluto@scosso": [
+			{
+				"testo": "Capo... piano. Piano piano. Ho ancora il cuore nelle orecchie."
+			},
+			{
+				"testo": "Ah, sei tu, capo. Sei tu. Ogni ombra oggi mi pare quella cosa."
+			},
+			{
+				"testo": "{saluto}, capo. Non rido, oggi. Hai visto? Non rido. Brutto segno."
+			}
+		],
+		"come_va@scosso": [
+			{
+				"testo": "Tremo, capo. E stavolta non è la roba. È peggio: è vero."
+			},
+			{
+				"testo": "Non ho dormito. Cioè, non dormo mai, ma stanotte di più."
+			}
+		],
+		"chiacchiera@scosso": [
+			{
+				"testo": "Stanotte ho dormito attaccato al muro della canonica, capo. Il prete ha lasciato la luce accesa. Per me."
+			},
+			{
+				"testo": "Io la paura la conosco, capo. Ci abito insieme. Ma questa è una paura nuova, non ha pagato l'affitto."
+			}
+		],
+		"congedo@scosso": [
+			{
+				"testo": "Ciao capo. Stai al chiuso, tu che puoi."
+			}
+		],
+		"saluto@alta": [
+			{
+				"testo": "Capoooo! Oggi il mondo è bello! Bello bello! Te lo regalo!"
+			},
+			{
+				"testo": "Eh eh eh! {saluto}, capo! Oggi niente euro. Oggi offro io. Non ho niente, ma offro!"
+			},
+			{
+				"testo": "Oh, capo! Vieni, vieni! Ti racconto di quando ho guidato la corriera. Non è vero, ma è bella!"
+			}
+		],
+		"congedo@alta": [
+			{
+				"testo": "Ciao capo! Ti voglio bene! A tutti, oggi, voglio bene! Anche al sindaco! No, a lui no."
+			},
+			{
+				"testo": "Vai, capo, vai! E se trovi un euro, tienilo tu! Oggi sono ricco dentro!"
 			}
 		]
 	}

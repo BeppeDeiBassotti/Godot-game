@@ -13,6 +13,9 @@ extends SceneTree
 const V := preload("res://tools/voci/_base.gd")
 const SOURCES := "res://tools/voci"
 const EXTRA := "res://tools/voci/altre/%s.gd"
+## Le battute degli stati d'animo (paura, fretta, scosso, giù di morale, rancore): un
+## file per abitante, a parte per lo stesso motivo.
+const MOODS := "res://tools/voci/stati/%s.gd"
 
 
 func _init() -> void:
@@ -35,6 +38,10 @@ func _init() -> void:
 		elif ResourceLoader.exists(extra):
 			var more: Dictionary = (load(extra) as GDScript).call("lines")
 			v.book.lines.append_array(V.book(v.npc_id, more).lines)
+		var moods := MOODS % v.npc_id
+		if ResourceLoader.exists(moods) and not FileAccess.file_exists(DialogueSources.voice_path(v.npc_id)):
+			var dark: Dictionary = (load(moods) as GDScript).call("lines")
+			v.book.lines.append_array(V.book(v.npc_id, dark).lines)
 		var err := ResourceSaver.save(v, VoiceProfile.DIR % v.npc_id)
 		print("%s: %d frasi, %s" % [v.npc_id, v.book.lines.size(), "ok" if err == OK else "ERRORE %d" % err])
 		failed = failed or err != OK

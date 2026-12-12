@@ -69,3 +69,69 @@ func test_does_not_repeat_itself() -> void:
 		var text := PlayerTalk.respond(mind, e[1], e[2], rng)
 		assert_true(text != previous, "ripete due volte di fila: %s" % text)
 		previous = text
+
+
+# --- lo stato d'animo comanda le parole (PhraseBook.narrow) ---
+
+func _line(text: String, max_affection: float = 100.0, max_satisfaction: float = 100.0, min_satisfaction: float = 0.0, state: StringName = &"") -> DialogueLine:
+	var l := DialogueLine.new()
+	l.situation = &"saluto"
+	l.text = text
+	l.max_affection = max_affection
+	l.max_satisfaction = max_satisfaction
+	l.min_satisfaction = min_satisfaction
+	l.mood_state = state
+	return l
+
+
+func test_dark_lines_silence_the_everyday_ones() -> void:
+	var plain: Array[DialogueLine] = [_line("a"), _line("b"), _line("c"), _line("d")]
+	assert_eq(PhraseBook.narrow(plain).size(), 4, "senza frasi di stato restano tutte")
+	var with_enemy: Array[DialogueLine] = plain.duplicate()
+	with_enemy.append(_line("nemico", -15.0))
+	assert_eq(PhraseBook.narrow(with_enemy).size(), 1, "con chi ce l'ha, solo la frase del rancore")
+	var with_low: Array[DialogueLine] = plain.duplicate()
+	with_low.append(_line("giù", 100.0, 35.0))
+	assert_eq(PhraseBook.narrow(with_low)[0].text, "giù", "giù di morale, solo la frase da giù")
+	var with_shaken: Array[DialogueLine] = with_enemy.duplicate()
+	with_shaken.append(_line("scosso", 100.0, 100.0, 0.0, MoodRules.SHAKEN))
+	assert_eq(PhraseBook.narrow(with_shaken)[0].text, "scosso", "lo spavento viene prima del rancore")
+
+
+func test_bright_lines_win_only_when_there_are_enough() -> void:
+	var few: Array[DialogueLine] = [_line("a"), _line("b"), _line("su1", 100.0, 100.0, 70.0), _line("su2", 100.0, 100.0, 70.0)]
+	assert_eq(PhraseBook.narrow(few).size(), 4, "due frasi da contento non bastano: le ripeterebbe")
+	few.append(_line("su3", 100.0, 100.0, 70.0))
+	assert_eq(PhraseBook.narrow(few).size(), PhraseBook.BRIGHT_MIN, "da tre in su, nelle giornate buone dice quelle")
+
+
+func test_shaken_line_needs_the_shaken_state() -> void:
+	var e := _ernesto()
+	var mind: NpcMind = e[0]
+	var l := _line("scosso", 100.0, 100.0, 0.0, MoodRules.SHAKEN)
+	assert_false(l.matches(&"saluto", mind, 10.0, &""), "tranquillo: la frase da scosso non vale")
+	assert_true(l.matches(&"saluto", mind, 10.0, &"", &"", MoodRules.SHAKEN))
+
+
+func test_enemy_of_every_villager_never_greets_warmly() -> void:
+	for id: String in ["ernesto", "rosa", "aldo", "pina", "bill", "michele"]:
+		var mind := NpcMind.from_definition(load("res://data/npcs/%s.tres" % id))
+		mind.relationship_with(&"player").affection = -60.0
+		var books: Array[PhraseBook] = [mind.voice.book, mind.phrase_book, BASE]
+		var rng := seeded_rng()
+		var seen := {}
+		for i in 40:
+			var line := PhraseBook.pick(books, &"saluto", mind, 10.0, rng)
+			assert_true(line.max_affection < 100.0, "%s saluta da amico chi odia: %s" % [id, line.text])
+			seen[line.text] = true
+			PlayerTalk.note_said(mind, StringName(line.text))
+		assert_true(seen.size() >= 3, "%s ha almeno tre saluti da rancore (ne ha %d)" % [id, seen.size()])
+
+
+func test_shaken_villager_greets_shaken() -> void:
+	var mind := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	var books: Array[PhraseBook] = [mind.voice.book, mind.phrase_book, BASE]
+	var rng := seeded_rng()
+	for i in 10:
+		var line := PhraseBook.pick(books, &"saluto", mind, 10.0, rng, &"", &"", MoodRules.SHAKEN)
+		assert_eq(line.mood_state, MoodRules.SHAKEN, "scossa, non saluta come sempre: %s" % line.text)

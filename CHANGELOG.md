@@ -14,6 +14,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Armi tenute meglio in mano** (PR #249): la katana, le altre lame e gli attrezzi (accetta, piccone, pala, martello...) si tengono quasi verticali, appena inclinati, con la lama girata in modo da vederne il fianco; i manici lunghi stanno più in basso così la testa resta nello schermo, e la mano si vede di più. Gli angoli si ritoccano in un punto solo.
 - **Comandi sui cadaveri** (PR #250): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
 
+### Dialoghi
+- **L'umore comanda le parole** (PR #253): chi è giù di morale o ce l'ha con te non ti saluta più allegro tre volte su quattro: dice solo le battute di quello stato. Nelle ore dopo uno spavento è "scosso" e parla da scosso. Nelle giornate buone saluta, chiacchiera e ti congeda da contento.
+- **La paura ha la voce di ognuno** (PR #253): chi tira dritto terrorizzato (spari, morti, zombie, ti rivede dopo una cosa grave), chi ha fretta, chi grida da dietro la porta non dice più la stessa frase di tutti. Ernesto fa muro, Rosa raduna tutti nell'osteria, Gigi va in cantina, Aldo dà ordini e scappa, Don Livio balbetta in latino, Michele quasi tace.
+- **830 battute nuove** (PR #253) per i 16 abitanti: paura, fretta, scosso, giù di morale, rancore, giornate felici.
+
 ### IA NPC
 - **Gli abitanti si richiudono la porta alle spalle** (PR #251): chi si fermava in piedi appena dentro casa teneva la porta aperta per sempre. Ora la tiene aperta solo chi sta passando o è proprio nel vano, e nessuno si ferma più a lavorare sulla soglia (Nino al negozio). Nuova prova in CI: tre ore di sera senza porte rimaste aperte.
 - **La sera si chiudono dentro a chiave** (PR #251): dalle 19 chi è in casa gira la chiave, chi ha avuto uno spavento o un furto tiene chiuso anche di giorno, e se qualcuno apre la serratura chi è in casa sveglio la richiude.
