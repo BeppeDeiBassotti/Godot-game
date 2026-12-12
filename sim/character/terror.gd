@@ -26,6 +26,9 @@ const LINES := {&"rivede_colpevole": "È lui! È tornato! Tutti dentro!"}
 
 ## Spari: quanti colpi sentiti in poco tempo bastano, e in quante ore si dimenticano.
 const SHOTS_TO_PANIC := 2
+## Coraggio (Personality.courage) da cui si regge un colpo in più, e fino a cui basta il primo.
+const BRAVE := 75.0
+const TIMID := 25.0
 const SHOTS_WINDOW_HOURS := 0.5
 ## Chi ha visto chi sparava conta ogni colpo doppio.
 const SAW_FACTOR := 2
@@ -72,9 +75,20 @@ static func on_shot(mind: NpcMind, saw: bool, now: float) -> bool:
 	count += SAW_FACTOR if saw else 1
 	mind.reaction_watch["shots_heard"] = count
 	mind.reaction_watch["shots_heard_at"] = now
-	if count < SHOTS_TO_PANIC:
+	if count < shots_to_panic(mind):
 		return false
 	return terrify(mind, SHOTS_HOURS, CAUSE_SHOTS, now)
+
+
+## Quanti colpi ravvicinati servono per il panico (la soglia del terrore): chi ha
+## coraggio da BRAVE in su ne regge uno in più, chi ne ha fino a TIMID va nel panico al primo.
+static func shots_to_panic(mind: NpcMind) -> int:
+	var c := mind.personality.courage if mind.personality != null else 50.0
+	if c >= BRAVE:
+		return SHOTS_TO_PANIC + 1
+	if c <= TIMID:
+		return 1
+	return SHOTS_TO_PANIC
 
 
 ## Ha appena trovato un morto; `known_dead` = quanti morti ha visto in tutto.
@@ -107,8 +121,11 @@ static func on_culprit_shouted(mind: NpcMind, culprit: StringName, now: float) -
 	return terrify(mind, RETURN_HOURS, CAUSE_RETURN, now)
 
 
-## Chi è impulsivo (testa calda) se la fa passare prima, chi è posato dopo: da 0.7 a 1.3.
+## Quanto dura il suo terrore rispetto agli altri (0.6..1.5): soprattutto il coraggio
+## (chi ne ha se la fa passare prima), poi l'impulsività (la testa calda si riprende).
+## A 50 e 50 vale 1.
 static func nerve(mind: NpcMind) -> float:
 	if mind.personality == null:
 		return 1.0
-	return clampf(1.3 - float(mind.personality.impulsivity) / 100.0 * 0.6, 0.7, 1.3)
+	var p := mind.personality
+	return clampf(1.45 - p.courage * 0.006 - p.impulsivity * 0.003, 0.6, 1.5)

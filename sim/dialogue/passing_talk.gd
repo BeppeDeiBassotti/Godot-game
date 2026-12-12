@@ -22,13 +22,13 @@ const SNEAK_SUSPICION := 2.0
 
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id).
 const LINES := {
-	&"passa_saluto": "<<Buongiorno|Ciao>>.",
+	&"passa_saluto": "<<{saluto}|Ciao>>.",
 	&"passa_amico": "Oh, <<guardi|guarda>> chi si vede!",
 	&"passa_rancore": "Ancora <<Lei|tu>>.",
 	&"passa_corsa": "Dove <<corre|corri>>, che non c'è fretta?",
 	&"passa_accovacciato": "E <<Lei|tu>> cosa <<fa|fai>> lì piegato?",
 	&"passa_notte": "A quest'ora in giro?",
-	&"passa_saluto_nome": "<<Buongiorno|Ciao>>, {tuo_nome}.",
+	&"passa_saluto_nome": "<<{saluto}|Ciao>>, {tuo_nome}.",
 	&"passa_amico_nome": "Oh, {tuo_nome}!",
 }
 ## Il saluto per nome di chi sa come si chiama il giocatore (PlayerNames).

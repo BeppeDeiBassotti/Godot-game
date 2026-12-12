@@ -52,12 +52,13 @@ const LINES := {
 }
 
 
-## Quanto fegato ha `p` contro chi l'ha colpito adesso (circa 0..80): impulsivo e
-## diffidente ne ha di più, chi è molto socievole cerca aiuto invece di menare, un
-## rancore (stima negativa) dà la carica, poca salute e una pistola la tolgono.
+## Quanto fegato ha `p` contro chi l'ha colpito adesso (circa 0..80): prima di tutto
+## il coraggio (Personality.courage), poi l'impulsività e la diffidenza; chi è molto
+## socievole cerca aiuto invece di menare, un rancore (stima negativa) dà la carica,
+## poca salute e una pistola la tolgono. A carattere tutto 50 vale 40.
 static func courage(p: Personality, regard: float, health: float, gun: bool, armed := false) -> float:
 	var pp := p if p != null else Personality.new()
-	var c := pp.impulsivity * 0.6 + (100.0 - pp.trust) * 0.3 - pp.sociability * 0.1
+	var c := pp.courage * 0.45 + pp.impulsivity * 0.3 + (100.0 - pp.trust) * 0.15 - pp.sociability * 0.1
 	c -= minf(regard, 0.0) * 0.2
 	c += (health - 100.0) * 0.4
 	if gun:

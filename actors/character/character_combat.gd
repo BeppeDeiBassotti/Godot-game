@@ -6,6 +6,9 @@ extends RefCounted
 ## stanno in CombatRules, la salute in AgentCondition e le conseguenze sociali
 ## passano da WorldState.report_hit() (R6).
 
+## Entro questi metri chi è lì si volta quando uno finisce a terra (Reflex, stimolo `a_terra`).
+const FALL_SEEN_METERS := 12.0
+
 var _body: Character
 var _left := 0.0  # secondi prima del prossimo pugno
 ## Guardia alzata (BlockRules): il giocatore col tasto destro, un NPC che vede arrivare il colpo.
@@ -175,6 +178,8 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 		var gun := weapon != null and (weapon.is_firearm() or weapon.explodes())
 		WorldState.report_hit(attacker_id, _body.character_id, outcome, gun, WorldState.place_at(_body.global_position, 6.0))
 	_body.last_hit_dir = dir
+	if down and _body.is_inside_tree():
+		WorldState.noise_made.emit(_body.global_position, FALL_SEEN_METERS, &"a_terra")  # chi è lì si volta (Reflex)
 	_body.got_hit.emit(attacker_id, amount, down)
 
 
