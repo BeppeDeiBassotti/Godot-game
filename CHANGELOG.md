@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Strumenti
+- **Sfera onnisciente di debug** (tasto **F2**, PR #279): una pallina luminosa ti fluttua accanto e ti segue; F2 apre una finestra dove chiedi in italiano cosa succede nel paese e perché ("perché Rosa è scappata?", "cosa ricorda Ernesto di me?"). Risponde Claude Haiku guardando i dati vivi (schede e ricordi degli abitanti, registro di gioco, giocatore), senza cambiare niente. Serve una chiave API di Anthropic, salvata solo sul PC (guida `docs/SFERA_ONNISCIENTE.md`).
 - **Registro della partita** (PR #278): mentre giochi il gioco scrive in `registri/` (nella cartella del progetto, fuori da GitHub) tutto quello che succede e che va storto: errori di Godot, abitanti incastrati, abitanti che cambiano idea di continuo, scatti, e i sensi degli abitanti (chi vede chi e con cosa in mano, chi sente uno sparo e da quanti metri, chi racconta cosa a chi), umori forti, reazioni e fatti del paese. **F4** apre la finestra "Cosa succede" a sinistra (eventi, tutto; **Maiusc+F4** un abitante alla volta), **F8** segna un problema con foto e una frase tua.
 
 ### Audio
