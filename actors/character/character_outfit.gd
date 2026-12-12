@@ -10,7 +10,7 @@ extends RefCounted
 
 const HAIR_STYLES: Array[StringName] = [&"", &"lunghi", &"crocchia", &"codino", &"calvo"]
 const HEADWEAR: Array[StringName] = [&"", &"coppola", &"kepi", &"lana", &"cappello"]
-const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie"]
+const GARMENTS: Array[StringName] = [&"gonna", &"grembiule", &"gilet", &"sciarpa", &"tonaca", &"camice", &"fascia", &"occhiali", &"pancia", &"nasone", &"orecchie", &"gilet_v", &"colletto", &"contadino", &"bretelle", &"maniche_su", &"stivali", &"pigiama"]
 ## Quanto sporge la pancia davanti (metri): grembiule e fascia si spostano avanti.
 const BELLY := 0.065
 
@@ -20,6 +20,7 @@ const HIPS := ^"Hips"
 const GLASSES := Color(0.1, 0.09, 0.08)
 const SASH_GREEN := Color(0.2, 0.45, 0.28)
 const SASH_RED := Color(0.62, 0.2, 0.2)
+const BRASS := Color(0.78, 0.64, 0.3)
 
 var _model: Node3D
 var _mats: Dictionary = {}
@@ -37,6 +38,25 @@ static func apply(model: Node3D, def: NpcDefinition) -> void:
 		o._hide_cap()
 	for g: StringName in def.outfit:
 		o._garment(g, def)
+
+
+## Toglie tutti i capi messi da `apply` e rimette i capelli di base (per cambiare abito).
+static func clear(model: Node3D) -> void:
+	if model == null:
+		return
+	var stack: Array[Node] = [model]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		for ch in n.get_children():
+			if ch.has_meta(&"outfit"):
+				ch.get_parent().remove_child(ch)
+				ch.queue_free()
+			else:
+				stack.append(ch)
+	for nm: String in ["Capelli", "Nuca"]:
+		var mi := model.get_node_or_null(NodePath(str(HEAD) + "/" + nm)) as Node3D
+		if mi != null:
+			mi.visible = true
 
 
 func _mat(color: Color) -> StandardMaterial3D:
@@ -65,6 +85,7 @@ func _add(at: NodePath, label: String, tris: Array, color: Color, pos := Vector3
 	mi.mesh = BodyMesh.to_mesh(tris)
 	mi.material_override = _mat(color)
 	mi.set_meta(&"part", &"face")  # CharacterModel.apply_appearance() non lo ricolora
+	mi.set_meta(&"outfit", true)  # CharacterOutfit.clear() lo toglie
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)
@@ -179,6 +200,20 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 					[0.55, band[1], 0.245 + grow + belly * 1.8, -0.008 - belly * 0.9], [0.8, band[1], 0.215 + grow + belly * 2.0, -belly],
 					[1.0, band[1], 0.215 + grow + belly * 1.2, -belly * 0.6]], 0.25)
 				_add(SPINE, band[4], sash, band[2])
+		&"gilet_v":
+			_gilet_v(c)
+		&"colletto":
+			_colletto()
+		&"contadino":
+			_contadino()
+		&"bretelle":
+			_bretelle()
+		&"maniche_su":
+			_maniche_su(def)
+		&"pigiama":
+			_pigiama()
+		&"stivali":
+			_stivali(def)
 		&"occhiali":
 			for s: float in [-1.0, 1.0]:
 				var x := s * CharacterFace.EYE_X
@@ -188,3 +223,91 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 				_box(HEAD, "Lente lato", Vector3(0.008, 0.044, 0.008), Vector3(x - 0.034, 0.19, z), GLASSES)
 				_box(HEAD, "Lente lato", Vector3(0.008, 0.044, 0.008), Vector3(x + 0.034, 0.19, z), GLASSES)
 			_box(HEAD, "Ponte", Vector3(0.02, 0.008, 0.008), Vector3(0, 0.2, CharacterFace.FRONT - 0.009), GLASSES)
+
+
+## Gilet fatto a pezzi come un vero gilet: due davanti con lo scollo a V (si vede la camicia),
+## la schiena, l'orlo più scuro, il bordo dello scollo, tre bottoni per parte, due taschini. Misure nel sistema del busto, appena più larghe di `Busto`.
+func _gilet_v(c: Color) -> void:
+	var dark := c.darkened(0.38)
+	# y, larghezza, profondità, spostamento z: poco più grandi del busto
+	var rows: Array = [[0.0, 0.332, 0.215, 0.0], [0.12, 0.322, 0.21, 0.0], [0.24, 0.365, 0.24, -0.006],
+		[0.3, 0.392, 0.255, -0.008], [0.43, 0.417, 0.245, -0.002], [0.47, 0.36, 0.21, 0.005]]
+	for sx: float in [-1.0, 1.0]:
+		var front: Array = []
+		for r: Array in rows:
+			var gap := clampf((float(r[0]) - 0.38) * 0.9, 0.0, 0.05)  # lo scollo: nullo alla punta, largo in alto
+			var x_out := float(r[1]) * 0.5
+			var x_in := gap * 0.5 - 0.03  # le due metà si sovrappongono: gilet chiuso
+			front.append([r[0], x_out - x_in, r[2], r[3], sx * (x_out + x_in) * 0.5])
+		_loft(SPINE, "Gilet davanti", front, c, 0.22)
+	var back: Array = []
+	for r: Array in rows:
+		back.append([r[0], float(r[1]) - 0.01, 0.07, float(r[3]) + float(r[2]) * 0.5 - 0.035])
+	_loft(SPINE, "Gilet schiena", back, c, 0.22)
+	# orlo: una fascia scura appena più larga, in fondo
+	_loft(SPINE, "Orlo gilet", [[-0.002, 0.343, 0.226], [0.055, 0.337, 0.222]], dark, 0.25)
+	# gilet chiuso: tre bottoni gialli per parte (y, z del davanti in quel punto)
+	for sx: float in [-1.0, 1.0]:
+		for bt: Array in [[0.36, -0.134], [0.25, -0.13], [0.14, -0.112]]:
+			_box(SPINE, "Bottone", Vector3(0.024, 0.024, 0.02), Vector3(sx * 0.055, bt[0], bt[1]), BRASS)
+	for sx: float in [-1.0, 1.0]:
+		_box(SPINE, "Taschino", Vector3(0.075, 0.034, 0.022), Vector3(sx * 0.1, 0.085, -0.108), dark, Vector3(0, 0, sx * -9.0))
+
+
+## Colletto della camicia: un bavero rialzato attorno al collo e due punte che ricadono
+## sul petto, sopra il gilet. Più chiaro della camicia.
+func _colletto() -> void:
+	var c := Color(0.88, 0.84, 0.74)
+	_loft(SPINE, "Colletto", [[0.5, 0.215, 0.195, 0.0], [0.548, 0.2, 0.18, 0.0], [0.588, 0.168, 0.152, 0.0]], c, 0.3)
+	for sx: float in [-1.0, 1.0]:
+		var wing: Array = []
+		BodyMesh.loft_between(wing, Vector3(sx * 0.035, 0.575, -0.085), Vector3(sx * 0.105, 0.42, -0.122),
+			[[0.0, 0.085, 0.02], [1.0, 0.04, 0.016]], 0.3)
+		_add(SPINE, "Punta colletto", wing, c)
+
+
+## Roba da contadino all'antica: per ora solo la fibbia sulla cintura.
+func _contadino() -> void:
+	_box(HIPS, "Fibbia", Vector3(0.05, 0.044, 0.014), Vector3(0.0, 0.055, -0.111), BRASS)
+	_box(HIPS, "Fibbia vuoto", Vector3(0.026, 0.02, 0.016), Vector3(0.0, 0.055, -0.113), GLASSES)
+
+
+## Bretelle di cuoio: due strisce dalla cintura sopra le spalle fino alla schiena.
+func _bretelle() -> void:
+	var c := Color(0.3, 0.2, 0.14)
+	for sx: float in [-1.0, 1.0]:
+		var pts: Array[Vector3] = [Vector3(sx * 0.075, 0.0, -0.1), Vector3(sx * 0.1, 0.3, -0.133), Vector3(sx * 0.11, 0.47, -0.121),
+			Vector3(sx * 0.1, 0.525, -0.085), Vector3(sx * 0.095, 0.54, -0.03), Vector3(sx * 0.095, 0.54, 0.04), Vector3(sx * 0.1, 0.51, 0.098), Vector3(sx * 0.1, 0.45, 0.108), Vector3(sx * 0.095, 0.3, 0.117), Vector3(sx * 0.08, 0.1, 0.103), Vector3(sx * 0.075, 0.02, 0.103)]
+		var strap: Array = []
+		BodyMesh.sweep(strap, pts, 0.04, 0.026, 0.3)  # un solo pezzo continuo
+		_add(SPINE, "Bretella", strap, c)
+		_box(SPINE, "Fermaglio", Vector3(0.03, 0.026, 0.016), Vector3(sx * 0.076, 0.015, -0.103), BRASS)
+		_box(SPINE, "Fermaglio dietro", Vector3(0.03, 0.026, 0.016), Vector3(sx * 0.075, 0.03, 0.105), BRASS)
+
+
+## Maniche rimboccate sopra i gomiti, con l'avambraccio nudo.
+func _maniche_su(def: NpcDefinition) -> void:
+	for side: String in ["L", "R"]:
+		var elbow := NodePath("Hips/Spine/Shoulder%s/Elbow%s" % [side, side])
+		_loft(elbow, "Risvolto manica", [[-0.052, 0.1, 0.11, -0.004], [-0.115, 0.106, 0.116, -0.004]], def.shirt_color.lightened(0.14), 0.3)
+		_loft(elbow, "Avambraccio nudo", [[-0.112, 0.09, 0.096, -0.003], [-0.18, 0.084, 0.09, 0.0], [-0.24, 0.095, 0.1, 0.0]], def.skin_color, 0.3)
+
+
+## Giacca del pigiama: quattro bottoni bianchi al centro e un taschino sul petto.
+func _pigiama() -> void:
+	var white := Color(0.92, 0.92, 0.88)
+	for bt: Array in [[0.38, -0.121], [0.28, -0.124], [0.18, -0.107], [0.08, -0.098]]:
+		_box(SPINE, "Bottone", Vector3(0.022, 0.022, 0.02), Vector3(0.0, bt[0], bt[1]), white)
+	_box(SPINE, "Taschino pigiama", Vector3(0.07, 0.075, 0.022), Vector3(-0.1, 0.3, -0.123), Color(0.58, 0.63, 0.74))
+
+
+## Stivali di cuoio da lavoro: il gambale copre lo stinco fin sotto il ginocchio, col bordo
+## rivoltato in cima; la suola resta quella della scarpa.
+func _stivali(def: NpcDefinition) -> void:
+	var c := def.shoes_color
+	for side: String in ["L", "R"]:
+		var knee := NodePath("Hips/Leg%s/Knee%s" % [side, side])
+		_loft(knee, "Gambale", [[-0.405, 0.128, 0.134], [-0.3, 0.13, 0.14], [-0.17, 0.136, 0.146, 0.004]], c, 0.3)
+		_loft(knee, "Bordo stivale", [[-0.165, 0.143, 0.153, 0.004], [-0.2, 0.14, 0.15, 0.004]], c.lightened(0.12), 0.3)
+		var ankle := NodePath("Hips/Leg%s/Knee%s/Ankle%s" % [side, side, side])
+		_loft(ankle, "Punta stivale", [[-0.015, 0.12, 0.09, -0.006], [-0.06, 0.128, 0.09, -0.012]], c, 0.3)

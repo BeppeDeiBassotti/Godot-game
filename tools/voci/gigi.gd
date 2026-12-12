@@ -126,7 +126,7 @@ static func voice() -> VoiceProfile:
 		"mondo_impegno": ["Alle {ora} ho da fare: {impegno}. Poi una briscola, se la Rosa non guarda."],
 		"mondo_evento": ["Hai sentito? {voce}. Al banco non si parla d'altro."],
 		"mondo_ricordo_bene": ["Mi ricordo che {motivo}. Ti offro un bicchiere. Mezzo."],
-		"mondo_ricordo_male": ["Non me lo scordo, che {motivo}. Neanche con la grappa."],
+		"mondo_ricordo_male": ["Non me lo scordo, che {motivo}. E io di cose ne ho scordate, ai miei tempi."],
 		"mondo_ferito": ["Ohé, sei tutto rotto! Siediti, ti porto la grappa. Fuori e dentro."],
 		"mondo_malato": ["Che faccia! Funghi? Ai miei tempi un amico ha mangiato un'amanita e ha visto la Madonna. Due volte."],
 		"mondo_niente": ["Niente di nuovo, campione. Il bicchiere è sempre lo stesso."],

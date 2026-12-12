@@ -67,6 +67,9 @@ var _answering := false
 var _shop_state := -1
 
 
+## Entro questi metri chi c'è sente la porta che si apre o si chiude e alza gli occhi.
+const HEARD_METERS := 6.0
+
 func _ready() -> void:
 	add_to_group(&"porte")
 	_closed_basis = transform.basis
@@ -221,6 +224,7 @@ func open(by: Node = null) -> void:
 	_open = true
 	_note_state()
 	Audio.play_at(&"porta_apri", _handle_position(), -4.0, 18.0)
+	WorldState.noise_made.emit(_handle_position(), HEARD_METERS, &"porta")  # chi è lì alza gli occhi (Reflex)
 	opened.emit(by)
 
 
@@ -231,6 +235,7 @@ func close(by: Node = null) -> void:
 	_opened_by_npc = false
 	_note_state()
 	Audio.play_at(&"porta_chiudi", _handle_position(), -4.0, 20.0)
+	WorldState.noise_made.emit(_handle_position(), HEARD_METERS, &"porta")
 	closed.emit(by)
 
 

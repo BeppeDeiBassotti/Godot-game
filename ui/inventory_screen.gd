@@ -135,6 +135,11 @@ func open_container(inventory: Inventory, title: String, take_hook: Callable = C
 		_forget_container()
 
 
+## Vero se la finestra è aperta e mostra proprio questo contenitore accanto all'inventario.
+func shows_container(inventory: Inventory) -> bool:
+	return is_open and inventory != null and _container == inventory
+
+
 func close() -> void:
 	if is_open:
 		Audio.play_ui(&"ui_chiudi", -8.0)

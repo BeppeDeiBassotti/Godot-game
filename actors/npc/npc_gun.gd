@@ -69,11 +69,25 @@ func update(delta: float) -> bool:
 		_npc.move_input = _npc.steer_to(_target.global_position)
 		_npc.wants_sprint = _level == LawForce.Level.SHOOT and dist > LawForce.MAX_RANGE
 	_npc.face(aim, delta)
+	_aim(dist <= STAND_OFF)
 	_shot_left -= delta
 	if _shot_left <= 0.0 and LawForce.may_fire(_level, _warned_for, dist) and _clear_line(aim):
 		_shot_left = LawForce.SHOT_EVERY
 		_shoot(gun, weapon, fs, aim, dist)
 	return true
+
+
+## Pistola puntata a braccia tese quando è fermo a distanza di tiro; in cammino la tiene giù.
+func _aim(standing: bool) -> void:
+	var model := _npc.model
+	if model == null:
+		return
+	if not standing:
+		if model.current_action() == &"mirare_arma":
+			model.stop_action()
+		return
+	if not model.is_playing_action():
+		model.play_action(&"mirare_arma")
 
 
 ## Il pericolo più grave che vede adesso (a pari livello il più vicino).
@@ -159,22 +173,26 @@ func _shoot(gun: ItemInstance, weapon: WeaponData, fs: FirearmState, aim: Vector
 	if dirs.is_empty():
 		return
 	var scene := _npc.get_tree().current_scene
+	if _npc.model != null:
+		_npc.model.play_action(&"sparare")  # il rinculo: poi torna a mirare da solo
 	for d in dirs:
 		var dir := (basis * d).normalized()
 		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * weapon.range_m)
 		query.exclude = [_npc.get_rid()] as Array[RID]
 		var hit := _npc.get_world_3d().direct_space_state.intersect_ray(query)
 		var end := origin + dir * minf(weapon.range_m, 80.0)
+		var on_player := false
 		if not hit.is_empty():
 			end = hit.position
 			var target: Node = hit.collider
+			on_player = target.is_in_group(&"player")
 			if target.has_method(&"take_hit"):
 				target.take_hit(weapon.damage, hit.position, dir, gun.definition.id, _npc.mind.npc_id)
 				var blood: Variant = target.get(&"blood_fx")
 				PixelFx.burst(scene, hit.position, -dir, blood if blood is StringName else &"sangue")
 			else:
 				PixelFx.burst(scene, hit.position, hit.normal, &"polvere")
-		PixelFx.tracer(scene, origin + forward * 0.5, end)
+		ShotFx.npc_fire(scene, origin, dir, end, gun.definition.id, on_player)
 	WorldState.report_shot(_npc.mind.npc_id, origin, weapon.noise_radius, false)
 
 
@@ -206,6 +224,8 @@ func _stand_down(say: bool) -> void:
 	_target_id = &""
 	_level = LawForce.Level.NONE
 	_warned_for = -1.0
+	if _npc.model != null and _npc.model.current_action() in [&"mirare_arma", &"sparare"]:
+		_npc.model.stop_action()
 	if _drawn != null:
 		var agent := _npc.agent
 		if agent != null and agent.equipped_in(AgentState.SLOT_MAIN) == _drawn:

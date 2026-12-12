@@ -112,7 +112,7 @@ teaches_half = Array[StringName]([&"chiara_fondo_non_basta"])
 teaches_truth = Array[StringName]([&"chiara_gioca"])
 secret_id = &"soldi_scuola"
 sensitivity = 6.0
-lie = "Il gasolio è aumentato, te l'ho detto. Le caldaie bevono più di Gigi."
+lie = "Il gasolio è aumentato, te l'ho detto. Le caldaie bevono più di Bill."
 lie_teaches = Array[StringName]([&"chiara_dice_gasolio"])
 about = &"scuola"
 

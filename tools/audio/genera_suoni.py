@@ -424,6 +424,26 @@ def parata(ring: float, d: float) -> np.ndarray:
 	return fade(x, 0.001, 0.08)
 
 
+def fischio_proiettile(grave: bool) -> np.ndarray:
+	"""Il proiettile che ti passa vicino: un fruscio acuto che scende (effetto Doppler)."""
+	d = 0.28
+	t = t_axis(d)
+	f = np.linspace(2600.0 if not grave else 1800.0, 900.0 if not grave else 600.0, len(t))
+	tono = np.sin(2 * np.pi * np.cumsum(f) / SR)
+	x = (tono * 0.35 + bandpass(noise(d), 1500, 6000)) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5
+	return fade(x)
+
+
+def colpo_subito() -> np.ndarray:
+	"""Il colpo che ti prende: un botto sordo e un fischio nelle orecchie."""
+	d = 0.35
+	t = t_axis(d)
+	x = lowpass(noise(d), 700) * env_ad(d, 0.0005, 22)
+	x += np.sin(2 * np.pi * 70 * t) * env_ad(d, 0.0005, 14)
+	x += np.sin(2 * np.pi * 3200 * t) * 0.08 * env_ad(d, 0.01, 6)
+	return fade(x)
+
+
 def colpo() -> np.ndarray:
 	d = 0.2
 	x = lowpass(noise(d), 1200) * env_ad(d, 0.0005, 40)
@@ -791,6 +811,9 @@ def main() -> None:
 	save("mangia", mangia(), 0.6)
 	save("fendente", fendente(), 0.6)
 	save("colpo", colpo(), 0.8)
+	save("fischio_proiettile_1", fischio_proiettile(False), 0.7)
+	save("fischio_proiettile_2", fischio_proiettile(True), 0.7)
+	save("colpo_subito", colpo_subito(), 0.95)
 	save("sparo_pistola", sparo(False), 0.95)
 	save("sparo_fucile", sparo(True), 0.95)
 	print("Porte:")

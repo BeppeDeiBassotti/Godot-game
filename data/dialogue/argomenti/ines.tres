@@ -8,7 +8,7 @@ script = ExtResource("2_4oe4o")
 id = &"i_rammendo"
 question = "Che cosa <<sta|stai>> cucendo?"
 answer_surface = "Calze. In questa casa le calze si consumano come il pane."
-answer_half = "Facevo la sarta. Sono salita da Genova, poi Biella, poi alla fiera di Oropa ho conosciuto Ernesto. Dicono che è troppo vecchio per me. La gente ha sempre qualcosa da dire, Madonna santa."
+answer_half = "Facevo la sarta, a Genova. Ci sono stata tre anni, da ragazza: quassù non c'era niente. Poi sono tornata a casa, e ho sposato Ernesto, che mi conosce da quando ero in fasce. Dicono che è troppo vecchio per me. La gente ha sempre qualcosa da dire, Madonna santa."
 min_rapport_half = 15.0
 teaches_half = Array[StringName]([&"ines_genova"])
 affection_delta = 1.0
@@ -16,18 +16,18 @@ affection_delta = 1.0
 [sub_resource type="Resource" id="Resource_3gioc"]
 script = ExtResource("2_4oe4o")
 id = &"prima_di_pianvecchio"
-question = "E prima, a Genova?"
+question = "E a Genova, com'era?"
 requires_knowledge = Array[StringName]([&"ines_genova"])
 answer_surface = "Il mare, il porto. La nebbia di mare, che è diversa da questa: sa di sale."
-answer_half = "Sono venuta su per lavorare. Non avevo nessuno. Nessuno! ...Perché mi guardi così? Parliamo d'altro."
+answer_half = "Ero scesa per lavorare. Laggiù non avevo nessuno. Nessuno! ...Perché mi guardi così? Parliamo d'altro."
 min_rapport_half = 30.0
-answer_truth = "A ventidue anni mi sono sposata, a Genova. Lui beveva. Sono scappata con una valigia e non ho mai firmato niente. Il matrimonio con Ernesto non vale, capisci? Se lo sa lui, con quella gelosia... Madonna santa."
+answer_truth = "A vent'anni mi sono sposata, a Genova. Lui beveva. Sono scappata una notte con una valigia, sono tornata a casa e non ho mai firmato niente. Il matrimonio con Ernesto non vale, capisci? Se lo sa lui, con quella gelosia... Madonna santa."
 min_rapport_truth = 90.0
 teaches_half = Array[StringName]([&"ines_dice_nessuno"])
 teaches_truth = Array[StringName]([&"ines_gia_sposata"])
 secret_id = &"gia_sposata"
 sensitivity = 8.0
-lie = "Niente, prima. Lavoravo e basta. Una vita noiosa, ti addormenteresti."
+lie = "Niente, laggiù. Lavoravo e basta. Una vita noiosa, ti addormenteresti."
 lie_teaches = Array[StringName]([&"ines_dice_niente_prima"])
 
 [sub_resource type="Resource" id="Resource_4deo6"]

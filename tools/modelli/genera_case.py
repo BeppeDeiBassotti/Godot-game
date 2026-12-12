@@ -831,11 +831,14 @@ def fontana() -> list[tuple[str, Mesh, bool]]:
 	# pigna in cima
 	m.prism_y((0, 0, 0), 0.12, 6, 1.44, 1.75, "pietra_chiara")
 	m.prism_y((0, 0, 0), 0.07, 6, 1.75, 1.9, "pietra_chiara")
+	# muschio alla base (arredo piazza)
+	m.frustum((0, 0, 0), 1.58, 1.58, 0.0, 0.07, 8, "muschio", rot)
 	# cannelle di rame e getti d'acqua
 	for i in range(4):
 		a = i * math.pi / 2
 		dx, dz = math.cos(a), math.sin(a)
 		m.obox((dx * 0.45, 0.98, dz * 0.45), (dx, 0, dz), (0, 1, 0), 0.36, 0.06, 0.06, "rame_verde")
+		m.prism_y((dx * 0.36, 0, dz * 0.36), 0.12, 6, 0.9, 1.08, "pietra_chiara")  # testa di pietra
 		# l'acqua che cade sono i cubetti di world/getti_fontana.gd
 	col.prism_y((0, 0, 0), 1.62, 8, 0.0, 0.65, "pietra", rot)
 	col.prism_y((0, 0, 0), 0.36, 8, 0.65, 1.9, "pietra", rot)
