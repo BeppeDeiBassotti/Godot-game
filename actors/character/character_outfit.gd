@@ -198,8 +198,7 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 
 
 ## Gilet fatto a pezzi come un vero gilet: due davanti con lo scollo a V (si vede la camicia),
-## la schiena, l'orlo più scuro, il bordo dello scollo, tre bottoni, due taschini con la
-## catena dell'orologio. Misure nel sistema del busto, appena più larghe di `Busto`.
+## la schiena, l'orlo più scuro, il bordo dello scollo, tre bottoni per parte, due taschini. Misure nel sistema del busto, appena più larghe di `Busto`.
 func _gilet_v(c: Color) -> void:
 	var dark := c.darkened(0.38)
 	# y, larghezza, profondità, spostamento z: poco più grandi del busto
@@ -208,30 +207,23 @@ func _gilet_v(c: Color) -> void:
 	for sx: float in [-1.0, 1.0]:
 		var front: Array = []
 		for r: Array in rows:
-			var gap := clampf((float(r[0]) - 0.24) * 0.55, 0.0, 0.125)  # lo scollo: nullo alla punta, largo in alto
+			var gap := clampf((float(r[0]) - 0.38) * 0.9, 0.0, 0.05)  # lo scollo: nullo alla punta, largo in alto
 			var x_out := float(r[1]) * 0.5
-			var x_in := gap * 0.5
+			var x_in := gap * 0.5 - 0.03  # le due metà si sovrappongono: gilet chiuso
 			front.append([r[0], x_out - x_in, r[2], r[3], sx * (x_out + x_in) * 0.5])
 		_loft(SPINE, "Gilet davanti", front, c, 0.22)
-		# bordo dello scollo, scuro, lungo il taglio
-		var edge: Array = []
-		BodyMesh.loft_between(edge, Vector3(sx * 0.068, 0.465, -0.121), Vector3(sx * 0.004, 0.24, -0.12),
-			[[0.0, 0.017, 0.016], [1.0, 0.017, 0.016]], 0.3)
-		_add(SPINE, "Bordo gilet", edge, dark)
 	var back: Array = []
 	for r: Array in rows:
 		back.append([r[0], float(r[1]) - 0.01, 0.07, float(r[3]) + float(r[2]) * 0.5 - 0.035])
 	_loft(SPINE, "Gilet schiena", back, c, 0.22)
 	# orlo: una fascia scura appena più larga, in fondo
 	_loft(SPINE, "Orlo gilet", [[-0.002, 0.343, 0.226], [0.055, 0.337, 0.222]], dark, 0.25)
-	for y: float in [0.15, 0.095, 0.04]:
-		_box(SPINE, "Bottone", Vector3(0.02, 0.02, 0.014), Vector3(0.0, y, -0.109), BRASS)
+	# gilet chiuso: tre bottoni gialli per parte (y, z del davanti in quel punto)
+	for sx: float in [-1.0, 1.0]:
+		for bt: Array in [[0.36, -0.134], [0.25, -0.13], [0.14, -0.112]]:
+			_box(SPINE, "Bottone", Vector3(0.022, 0.022, 0.014), Vector3(sx * 0.055, bt[0], bt[1]), BRASS)
 	for sx: float in [-1.0, 1.0]:
 		_box(SPINE, "Taschino", Vector3(0.075, 0.013, 0.012), Vector3(sx * 0.1, 0.085, -0.108), dark, Vector3(0, 0, sx * -9.0))
-	var chain: Array = []
-	BodyMesh.loft_between(chain, Vector3(0.0, 0.15, -0.116), Vector3(0.104, 0.088, -0.114), [[0.0, 0.009, 0.008], [0.5, 0.009, 0.008], [1.0, 0.009, 0.008]], 0.3)
-	_add(SPINE, "Catena", chain, BRASS)
-	_box(SPINE, "Orologio", Vector3(0.026, 0.03, 0.012), Vector3(0.104, 0.082, -0.114), BRASS)
 
 
 ## Colletto della camicia: un bavero rialzato attorno al collo e due punte che ricadono
