@@ -968,8 +968,8 @@ func michele() -> NpcDefinition:
 	d.actions = common(&"casa_ernesto", [[0.5, 8.0]], [[8.0, 8.5]], [[8.0, 8.5], [12.5, 13.5], [19.5, 20.5]])
 	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fanno i grandi
 	d.actions.append_array([
-		# a scuola dalla maestra, in un banco in fondo; a casa i compiti, prima del bosco
-		act(A, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 18.0, &"socialita": 8.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]),
+		# a scuola dalla maestra, al banco davanti a lei (postazione banco_scuola); a casa i compiti, prima del bosco
+		at_station(act(A, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 18.0, &"socialita": 8.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]), &"banco_scuola"),
 		act(A, &"compiti", "Fare i compiti", &"leggere", &"casa_ernesto", 0.75, 0.6, {&"scopo": 10.0}, [days(LUN_SAB), window(13.75, 15.25)], [[14.0, 15.0]]),
 		act(A, &"bosco", "Sparire nel bosco", &"guardarsi_intorno", &"bosco", 1.5, 1.0, {&"divertimento": 25.0, &"scopo": 8.0}, [window(14.0, 18.5)], [[15.0, 18.0]]),
 		act(A, &"bosco_notte", "Girare per il bosco di notte", &"guardarsi_intorno", &"bosco", 1.0, 0.8, {&"divertimento": 30.0, &"scopo": 10.0}, [window(22.5, 1.0)], [[23.0, 24.0], [0.0, 0.5]]),
@@ -1081,7 +1081,7 @@ func nino() -> NpcDefinition:
 	d.actions = d.actions.filter(func(a: NpcAction) -> bool: return a.id != &"spesa")  # la spesa la fa la mamma
 	d.actions.append_array([
 		# a scuola dalla maestra, al municipio (scheda 14, N5): chiacchiera anche lì
-		act(T, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 25.0, &"socialita": 10.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]),
+		at_station(act(T, &"scuola", "Andare a scuola", &"scrivere", &"municipio", 1.5, 1.0, {&"scopo": 25.0, &"socialita": 10.0}, [days(LUN_SAB), window(8.25, 12.75)], [[8.5, 12.5]]), &"banco_scuola"),
 		act(A, &"compiti", "Fare i compiti", &"scrivere", &"casa_pina", 0.5, 0.5, {&"scopo": 10.0}, [days(LUN_SAB), window(13.75, 14.5)], [[13.75, 14.25]]),
 		# in piazza parla con chi c'è: è così che le voci dei grandi girano, ripetute tali e quali
 		act(T, &"giocare", "Giocare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 1.0, {&"divertimento": 25.0, &"socialita": 20.0}, [window(14.0, 18.5)], [[14.5, 17.0]]),

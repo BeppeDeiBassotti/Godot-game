@@ -67,7 +67,7 @@ func _show(id: String, side: int) -> void:
 	var box := _aabb(model)
 	var c := box.get_center()
 	var r := maxf(box.size.length() * 0.5, 0.05)
-	var dir := (Vector3(1, 0.15, 0) if box.size.z > box.size.y else Vector3(0.12, 0.1, 1)).normalized() if side == 0 else Vector3(0.7, 0.45, 0.8).normalized()
+	var dir := (Vector3(1, 0.15, 0) if box.size.z > box.size.y else Vector3(0.12, 0.1, 1)).normalized() if side == 0 else (Vector3(0.7, 0.45, 0.8) if not OS.get_cmdline_user_args().has("dietro=1") else Vector3(0.15, 0.35, 1)).normalized()
 	_cam.position = c + dir * r / tan(deg_to_rad(_cam.fov * 0.5)) * 1.1
 	_cam.look_at(c)
 
