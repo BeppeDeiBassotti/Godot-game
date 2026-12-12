@@ -2,7 +2,7 @@ extends Character
 ## Il giocatore: un Character il cui "cervello" sono tastiera e mouse.
 ## WASD muoversi, mouse guardarsi intorno, Shift correre, Ctrl accovacciarsi,
 ## Spazio saltare, E interagire/raccogliere (accovacciato su un NPC: rubare; tenuto premuto
-## su un oggetto: afferrarlo e portarlo, E di nuovo o G per lasciarlo, clic per lanciarlo), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, J taccuino, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc menu di pausa (ui/pause_menu.gd).
+## su un oggetto: afferrarlo e portarlo, E di nuovo o G per lasciarlo, clic per lanciarlo), G posare, B bussare alle porte, F serratura (chiave, grimaldello, forzare), Tab inventario, J taccuino, M missioni, 1–6 barra rapida, F10 impostazioni ed elenco dei tasti, Esc menu di pausa (ui/pause_menu.gd).
 ## Corpo, inventario e azioni sono gli stessi degli NPC (vedi actors/character/).
 
 signal interacted(target: Node)
@@ -100,6 +100,8 @@ func _ready() -> void:
 	add_child(NeedsHud.new())
 	# Taccuino (J): voci, persone, indizi, promesse e bugie (ui/notebook_screen.gd).
 	add_child(NotebookScreen.new())
+	# Missioni (M): cosa ti hanno chiesto e a che punto sei (ui/quest_screen.gd).
+	add_child(QuestScreen.new())
 	# Esc: menu di pausa (impostazioni, comandi, ricomincia, esci).
 	_pause_menu = PauseMenu.new()
 	add_child(_pause_menu)
@@ -178,7 +180,10 @@ func _announce_clues() -> void:
 
 func _learn_items() -> void:
 	for item in inventory.items:
-		WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
+		var fresh := WorldState.player_knowledge.found_item(item.item_id, GameClock.time.total_hours)
+		# la guida della biblioteca: sfogliata una volta, i funghi hanno un nome (MushroomLore)
+		if fresh and item.item_id == MushroomLore.GUIDE_ITEM:
+			UsableFixture._toast(self, "Sfogli la guida ai funghi: adesso sai riconoscerli.")
 
 
 func _unhandled_input(event: InputEvent) -> void:

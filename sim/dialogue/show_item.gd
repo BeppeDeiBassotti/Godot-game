@@ -52,7 +52,7 @@ static func showable(s: DialogueSession) -> Array[ItemInstance]:
 static func options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
 	for item in showable(s):
-		var o := DialogueOption.make(DialogueOption.Kind.SHOW, "…%s" % item.display_name.to_lower())
+		var o := DialogueOption.make(DialogueOption.Kind.SHOW, "…%s" % MushroomLore.shown_name(item.definition, s.knowledge).to_lower())
 		o.item = item
 		out.append(o)
 	return out

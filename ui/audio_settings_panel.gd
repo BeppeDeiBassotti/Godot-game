@@ -99,7 +99,7 @@ const KEYS := [
 		["Clic destro", "menu: in mano, mangia, barra, esamina, posa"], ["1 – 6 sopra un oggetto", "metterlo in quel posto della barra"],
 		["Esamina", "vista 3D: trascina per girare, tasto destro per spostare, rotellina per lo zoom"]]],
 	["Altro", [
-		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["F10", "impostazioni e questo elenco"], ["F5", "salva la partita"], ["F9", "carica la partita salvata"],
+		["Tab", "inventario"], ["J", "taccuino: voci, persone, indizi, promesse, bugie"], ["M", "missioni: cosa ti hanno chiesto e a che punto sei"], ["F10", "impostazioni e questo elenco"], ["F5", "salva la partita"], ["F9", "carica la partita salvata"],
 		["F3", "modalità debug (compatta, completa, nascosta)"], ["Esc", "menu di pausa (riprendi, audio, mouse, comandi, schermo intero, voci che si deformano sì/no, far passare il tempo, velocità del gioco, salva, carica, ricomincia, esci; a letto: dormire fino a un'ora) o chiudere una finestra"],
 		["E su un contenitore aperto", "richiuderlo (anche le tasche di qualcuno)"]]],
 ]

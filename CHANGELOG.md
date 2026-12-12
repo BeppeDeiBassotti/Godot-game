@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
+- **Missioni, e la prima: i porcini di Tóni** (PR #257): col tasto **M** si apre il menu delle missioni, con i passi fatti e da fare, i consigli e la ricompensa. Quando a Tóni piaci almeno +5 ti chiede una mano: tre porcini veri, di qualunque tipo. Ma tu i funghi non li conosci: finché non prendi la **Guida ai funghi** nella nuova biblioteca del municipio ogni fungo è "Fungo sconosciuto". Il patentino dal sindaco è consigliato (senza si rischia la multa). Se gli porti un falso porcino lo riconosce; con tre porcini veri ti dà una toma intera. Il sistema è pronto per altre missioni.
 - **Nomi degli oggetti subito** (PR #259): passando il mouse su un oggetto nell'inventario, nella barra rapida o nei contenitori il nome compare quasi subito (0,05 secondi invece di mezzo secondo).
 - **Mira più pulita** (PR #254): mirando sparisce anche il puntino bianco al centro, si vede solo la tacca dell'arma; il calcio non entra più nella visuale (non si vede più dentro l'arma) e i cani della doppietta non coprono più il mirino.
 - **Mirare i morti più giusto** (PR #253): i comandi su un cadavere compaiono solo guardando davvero il corpo (testa, braccia, gambe, piedi) e non più l'erba fino a un metro di distanza.
