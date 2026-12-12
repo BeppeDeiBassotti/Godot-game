@@ -34,7 +34,9 @@ const MOVING_GROUPS: Array[StringName] = [&"character", &"animal"]
 ## Distanza dal segnaposto del luogo a cui ogni NPC si ferma (vedi spot_near()).
 const SPOT_RADIUS := 0.6
 ## Quanto stare lontani dal centro di un vano per fermarsi (punto personale o arrivato).
-const DOORWAY_KEEP_CLEAR := 1.1
+## Era 1,1 m: l'utente (12/12/2026) vedeva chi entrava restare "sulla porta" (Nino al
+## negozio, Tóni alla baita, l'appuntato in caserma si fermavano a 1,15 m dal vano).
+const DOORWAY_KEEP_CLEAR := 1.7
 ## E dai capi delle scale.
 const STAIRS_KEEP_CLEAR := 1.3
 ## Quanto può avanzare lungo il percorso quando si rimette in strada (m).
@@ -185,8 +187,8 @@ func in_doorway(point: Vector3) -> bool:
 		if Vector2(point.x - end.x, point.z - end.z).length() < STAIRS_KEEP_CLEAR and absf(point.y - end.y) < 1.0:
 			return true
 	for door: Node in _npc.get_tree().get_nodes_in_group(&"porte"):
-		if not door.has_method(&"doorway_center"):
-			continue
+		if not door.has_method(&"doorway_center") or not bool(door.get(&"npc_auto_open")):
+			continue  # le finestre non sono un passaggio: davanti ci si può stare
 		var c: Vector3 = door.call(&"doorway_center")
 		if Vector2(point.x - c.x, point.z - c.z).length() < DOORWAY_KEEP_CLEAR and absf(point.y - c.y) < 1.5:
 			return true
@@ -320,6 +322,8 @@ func spot_near(center: Vector3) -> Vector3:
 		return _spots[center]
 	var map := agent.get_navigation_map()
 	var base := NavigationServer3D.map_get_closest_point(map, center)
+	if base.is_zero_approx() and not center.is_zero_approx():
+		return center  # la navmesh non è ancora sulla mappa: non si tiene in memoria un punto sbagliato
 	var angle := deg_to_rad(float(String(_npc.character_id).hash() % 360))
 	var wanted := NavigationServer3D.map_get_closest_point(map, center + Vector3(SPOT_RADIUS, 0.0, 0.0).rotated(Vector3.UP, angle))
 	var spot := center
@@ -339,7 +343,7 @@ func spot_near(center: Vector3) -> Vector3:
 ## Il segnaposto sta su una soglia o in cima a una scala: cerca attorno, sempre più
 ## lontano, un punto della navmesh allo stesso piano che non lo sia.
 func _clear_spot(map: RID, center: Vector3, base: Vector3, angle: float, fallback: Vector3) -> Vector3:
-	for radius: float in [1.2, 1.8, 2.4]:
+	for radius: float in [1.2, 1.8, 2.4, 3.0, 3.6]:
 		for i in 8:
 			var probe := center + Vector3(radius, 0.0, 0.0).rotated(Vector3.UP, angle + TAU * float(i) / 8.0)
 			var p := NavigationServer3D.map_get_closest_point(map, probe)
