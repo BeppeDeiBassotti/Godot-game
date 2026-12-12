@@ -104,13 +104,13 @@ owner_id = &"ines"
 title = "Ines era già sposata"
 vague_title = "La vita di Ines prima"
 kind = 2
-description = "A ventidue anni ha sposato un uomo a Genova ed è scappata. Non ha mai divorziato: il matrimonio con Ernesto non vale."
+description = "Nata in paese, a diciotto anni è scesa a Genova; a vent'anni ha sposato un uomo, e nel 2014 è scappata tornando a casa. Non ha mai divorziato: il matrimonio con Ernesto non vale."
 fact_verb = &"bigamy"
 fact_object = &"gia_sposata"
 told_as = "{s} era già sposata a Genova e non ha mai divorziato"
 vague_as = Array[String](["L'Ines è scappata da qualcuno, a Genova", "L'Ines ha un figlio a Genova"])
 stake = 90.0
-cover = "Sono venuta su da Genova per lavorare, non avevo nessuno."
+cover = "A Genova ci sono stata per lavorare, non avevo nessuno. Poi sono tornata a casa."
 aftermath = Array[StringName]([&"gelosia", &"rompe_coppia", &"giustizia"])
 clues = Array[ExtResource("3_55r7r")]([SubResource("Resource_yutd3"), SubResource("Resource_uo45y"), SubResource("Resource_dyrvr"), SubResource("Resource_iddms")])
 

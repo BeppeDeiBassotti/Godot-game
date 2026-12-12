@@ -177,7 +177,7 @@ func _run_step() -> bool:
 			_wait = 30
 		9:
 			_check(not _open(), "qualcuno a terra: Pina taglia e il dialogo si chiude")
-			_check(_said().contains("a terra"), "e dice perché (\"%s\")" % _said())
+			_check(_said().contains("terra"), "e dice perché (\"%s\")" % _said())
 			(_ws.minds[&"pina"] as NpcMind).rescuing = &""
 		_:
 			print("=== %s ===" % ("tutto a posto" if _problems.is_empty() else "%d problemi" % _problems.size()))

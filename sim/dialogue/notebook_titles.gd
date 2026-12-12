@@ -95,7 +95,7 @@ const TITLES := {
 	&"ottavio_dice_svizzera": "Ottavio dice di essere stato in Svizzera a mungere",
 	&"ottavio_fuoco": "Da ragazzo Ottavio ha dato fuoco alla cascina del padre",
 	# L'Ines
-	&"ines_genova": "L'Ines viene da Genova",
+	&"ines_genova": "L'Ines è stata a Genova, da ragazza",
 	&"ines_dice_nessuno": "L'Ines dice che a Genova non aveva nessuno",
 	&"ines_dice_niente_prima": "L'Ines dice che prima di qui non ha fatto niente",
 	&"ines_genova_voce": "Don Livio fa capire che a Genova l'Ines si è sposata",

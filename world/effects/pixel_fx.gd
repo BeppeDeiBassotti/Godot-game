@@ -125,16 +125,16 @@ static func _local_dir(p: Node3D, normal: Vector3) -> Vector3:
 
 
 ## La scia di un proiettile: una lineetta chiara dalla canna al punto colpito, per un attimo.
-static func tracer(parent: Node, from: Vector3, to: Vector3) -> void:
+static func tracer(parent: Node, from: Vector3, to: Vector3, width := 0.012, life := 0.035, color := Color(1.0, 0.9, 0.55)) -> void:
 	if parent == null or not parent.is_inside_tree() or from.distance_to(to) < 0.5:
 		return
 	var mi := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	var length := from.distance_to(to)
-	box.size = Vector3(0.012, 0.012, length)
+	box.size = Vector3(width, width, length)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.9, 0.55)
+	mat.albedo_color = color
 	box.material = mat
 	mi.mesh = box
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -142,4 +142,4 @@ static func tracer(parent: Node, from: Vector3, to: Vector3) -> void:
 	var mid := (from + to) / 2.0
 	var dir := (to - from).normalized()
 	mi.global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.FORWARD), mid)
-	mi.get_tree().create_timer(0.035).timeout.connect(mi.queue_free)
+	mi.get_tree().create_timer(life).timeout.connect(mi.queue_free)

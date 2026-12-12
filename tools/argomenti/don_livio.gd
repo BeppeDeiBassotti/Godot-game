@@ -99,7 +99,7 @@ static func topics() -> Array[DialogueTopic]:
 		T.topic(&"l_ines", "L'Ines viene a confessarsi?", {
 			"about": &"ines", "secret_id": &"gia_sposata", "sensitivity": 3.0,
 			"answer_surface": "Il segreto della confessione, figliolo. Sigillum. È sacro.",
-			"answer_half": "Le dico solo che a Genova non ha fatto solo la sarta. E che certi sacramenti, cioè... certi sacramenti non si cancellano col trasloco. Non ho detto niente. Niente. Requiem.",
+			"answer_half": "Le dico solo che a Genova non ha fatto solo la sarta. E che certi sacramenti, cioè... certi sacramenti non si cancellano tornando a casa. Non ho detto niente. Niente. Requiem.",
 			"min_rapport_half": 50.0, "teaches_half": [&"ines_genova_voce"],
 		}),
 		T.topic(&"l_carte", "Gioca a carte anche lei, il giovedì?", {

@@ -96,6 +96,8 @@ func _ready() -> void:
 	add_child(preload("res://ui/stealth_indicator.gd").new())
 	# Barra rapida, salute, avvisi, ora (ui/hud.gd).
 	add_child(GameHud.new())
+	# Quando ti sparano o ti colpiscono: da che parte, fischi, scossone (ui/shot_hud.gd).
+	add_child(ShotHud.new())
 	# Fame, sete, sonno, igiene e bagno, accanto a salute e fiato (ui/needs_hud.gd).
 	add_child(NeedsHud.new())
 	# Taccuino (J): voci, persone, indizi, promesse e bugie (ui/notebook_screen.gd).
@@ -241,12 +243,12 @@ func _relieve() -> void:
 
 func _physics_process(delta: float) -> void:
 	# Il cervello del giocatore: trasforma i tasti in intenzioni per Character.
+	_watch_pockets()
 	if controls_locked():
 		move_input = Vector3.ZERO
 		wants_sprint = false
 		climb_input = 0.0
 		wants_crouch = pocket_victim != null  # chi fruga nelle tasche resta basso
-		_watch_pockets()
 	else:
 		var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		move_input = transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)
@@ -420,11 +422,14 @@ func _take_money() -> String:
 
 
 ## Mentre fruga: se la vittima si allontana chiude, se lo vede è scoperto.
+## Gira a ogni passo: appena la finestra non mostra più quelle tasche (chiusa con Tab
+## o Esc, o riaperta sul solo inventario) la vittima si dimentica, così una volta
+## riaperto il proprio inventario non compare "Si è allontanato.".
 func _watch_pockets() -> void:
 	if pocket_victim == null:
 		return
 	var screen := get_node_or_null(^"Inventario")
-	if screen == null or not screen.is_open or not is_instance_valid(pocket_victim):
+	if screen == null or not is_instance_valid(pocket_victim) or not screen.shows_container(pocket_victim.inventory):
 		pocket_victim = null
 		return
 	var mind: NpcMind = pocket_victim.get(&"mind")

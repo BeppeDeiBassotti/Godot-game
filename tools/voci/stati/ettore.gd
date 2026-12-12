@@ -41,4 +41,10 @@ static func lines() -> Dictionary:
 		"chiacchiera@alta": ["Stamattina niente dolori. Nessuno! Ho controllato due volte, per scrupolo."],
 		"come_va@alta": ["Bene! Benissimo! Cioè: per ora. Non allarghiamoci.", "Parametri nella norma, umore sopra la norma. Lo annoto in cartella."],
 		"congedo@alta": ["Arrivederci! E stia bene. Oggi lo dico convinto, non per formula.", "Vada, vada! Prognosi: lunga vita. A tutti e due, toh!"],
+
+		# il primo riflesso (scheda 25): spari, rumori, cose che cadono, uno che va a terra
+		"riflesso_sparo": ["Santo cielo! Arma da fuoco!", "Uno sparo! Il mio cuore, il mio cuore!"],
+		"riflesso_rumore": ["Chi è? Ho i nervi fragili, io.", "Cos'è stato? Pressione alle stelle."],
+		"riflesso_caduta": ["Oh! Cos'è caduto? Niente di fragile, spero.", "Che colpo. Un altro così e mi ricovero."],
+		"riflesso_a_terra": ["Fermo! Non si muova! Dove Le fa male?", "È caduto! Lasciatemi passare, sono... sono il dottore!"],
 	}

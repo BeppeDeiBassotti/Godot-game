@@ -7,11 +7,13 @@ extends RefCounted
 ## era seria ci pensano la mente e gli altri aiutanti (terrore, soccorso, denuncia).
 ## Costa niente: si muove solo quando arriva uno stimolo, non guarda niente a ogni passo.
 
-## Sotto questa distanza lo stimolo l'ha fatto lui (è lui che è caduto, che ha posato).
-const OWN_METERS := 0.8
-
 ## Secondi del sobbalzo: per tanto resta inchiodato, poi fa quello che deve (anche scappare).
 const FLINCH_SECONDS := 0.5
+## Per uno sparo o uno scoppio resta chinato con le mani sulla testa per questi secondi.
+const COVER_SECONDS := 0.9
+## Tra chi resta a guardare, uno su tre indica, per questi secondi.
+const POINT_CHANCE := 0.35
+const POINT_SECONDS := 1.6
 ## Oltre questo angolo dallo sguardo la testa non ci arriva: per guardare si gira.
 const BEHIND := deg_to_rad(60.0)
 
@@ -27,6 +29,9 @@ var _point := Vector3.ZERO
 var _left := 0.0
 ## Quanto doveva durare il riflesso in corso (per sapere da quanto è cominciato).
 var _held := 0.0
+## Si copre la testa (sparo, scoppio) invece di sobbalzare; indica quello che guarda.
+var _cover := false
+var _pointing := false
 ## Quando ha sentito l'ultima volta ogni tipo di stimolo (secondi, vedi _seconds()).
 var _heard := {}
 
@@ -47,9 +52,7 @@ func notice(kind: StringName, pos: Vector3, radius: float) -> void:
 	if mind == null or mind.is_dead() or mind.is_knocked_out() or not _npc.is_inside_tree():
 		return
 	var distance := pos.distance_to(_npc.global_position)
-	if distance < OWN_METERS:
-		return
-	var g := Reflex.grade(kind, distance, radius, mind.is_asleep())
+	var g := Reflex.grade(kind, distance, radius, mind.is_asleep(), ArmedRules.is_night(GameClock.time.hour()))
 	if g == Reflex.Grade.NONE:
 		return
 	var p := mind.personality
@@ -89,9 +92,13 @@ func tick(delta: float) -> void:
 	var forward := -_npc.global_transform.basis.z
 	if _grade == Reflex.Grade.GLANCE and not _npc.seated and absf(Vector2(forward.x, forward.z).angle_to(Vector2(to.x, to.z))) > BEHIND:
 		_grade = Reflex.Grade.TURN
-	if _grade == Reflex.Grade.STARTLE and _npc.model != null and not _npc.seated:
+	_cover = _grade == Reflex.Grade.STARTLE and bool(Reflex.info(kind).get("cover", false))
+	if _grade == Reflex.Grade.STARTLE and not _cover and _npc.model != null and not _npc.seated:
 		_npc.model.play_action(&"colpito")  # il sobbalzo
 	_bark(kind, p)
+	# uno va a vedere; di quelli che restano a guardare, qualcuno indica
+	var role := _npc.investigate.consider(kind, _point, _grade)
+	_pointing = role == Investigate.Role.WATCH and not _npc.seated and _rng.randf() < POINT_CHANCE
 
 
 func _bark(kind: StringName, p: Personality) -> void:
@@ -118,7 +125,12 @@ static func _seconds() -> float:
 func freezes() -> bool:
 	if not _pending.is_empty() and int(_pending["grade"]) == Reflex.Grade.STARTLE:
 		return true
-	return _grade == Reflex.Grade.STARTLE and _left > 0.0 and _held - _left < FLINCH_SECONDS
+	return _grade == Reflex.Grade.STARTLE and _left > 0.0 and _held - _left < (COVER_SECONDS if _cover else FLINCH_SECONDS)
+
+
+## Il gesto mentre è inchiodato: per uno sparo o uno scoppio si china con le mani sulla testa.
+func freeze_activity() -> StringName:
+	return &"coprirsi" if _cover and _pending.is_empty() and not _npc.seated else &""
 
 
 ## Lo tiene fermo a guardare (si è girato o ha sobbalzato)? Un'occhiata no: gira solo la testa.
@@ -126,6 +138,8 @@ func holds(delta: float) -> bool:
 	if _left <= 0.0 or _grade < Reflex.Grade.TURN:
 		return false
 	_npc.face(_point, delta)
+	if _pointing and _held - _left < POINT_SECONDS:
+		_npc.activity = &"indicare"
 	return true
 
 
