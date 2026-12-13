@@ -169,7 +169,7 @@ func _shoot(gun: ItemInstance, weapon: WeaponData, fs: FirearmState, aim: Vector
 	var origin := _npc.head_position() - Vector3.UP * 0.15
 	var forward := (aim - origin).normalized()
 	var basis := Basis.looking_at(forward, Vector3.UP)
-	var dirs := fs.fire(WorldState.rng, LawForce.spread(dist))
+	var dirs := fs.fire(WorldState.rng, LawForce.spread(dist) * _npc.agent.condition.wounds.aim_factor())
 	if dirs.is_empty():
 		return
 	var scene := _npc.get_tree().current_scene

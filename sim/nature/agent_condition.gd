@@ -43,6 +43,9 @@ var _stamina_rest := 0.0  # secondi prima che riprenda a tornare
 ## di gioco): le regole stanno in SubstanceRules (scheda 16).
 var dependence: Dictionary = {}
 var last_dose: Dictionary = {}
+## Le ferite per parte del corpo (sim/combat/wounds.gd): zoppicare, strisciare, braccio
+## che molla la presa, busto che fa morire prima.
+var wounds := Wounds.new()
 var _last_update: float = -1.0
 
 
@@ -65,7 +68,7 @@ func update(now: float) -> void:
 	if knocked_out_until >= 0.0 and now >= knocked_out_until:
 		knocked_out_until = -1.0
 		health = maxf(health, CombatRules.WAKE_HEALTH)
-	if is_dying() and now >= dying_since + CombatRules.DYING_HOURS and not is_dead():
+	if is_dying() and now >= dying_since + dying_hours() and not is_dead():
 		_die(CombatRules.CAUSE_WOUNDS, dying_by)
 	if now <= _last_update or is_dead():
 		_last_update = maxf(now, _last_update)
@@ -82,6 +85,8 @@ func update(now: float) -> void:
 		if now < e.end:
 			sick = true
 	effects = effects.filter(func(e: Dictionary) -> bool: return now < e.end)
+	if not is_dying():
+		wounds.mend(now - from)
 	if not sick and not is_dead() and not is_dying():
 		health = minf(100.0, health + REGEN_PER_HOUR * (now - from))
 	health = maxf(health, 0.0)
@@ -133,7 +138,32 @@ func breathe(seconds: float, sprinting: bool) -> void:
 
 ## Ore che restano a un moribondo senza soccorso (0 se non lo è).
 func dying_hours_left(now: float) -> float:
-	return maxf(0.0, dying_since + CombatRules.DYING_HOURS - now) if is_dying() else 0.0
+	return maxf(0.0, dying_since + dying_hours() - now) if is_dying() else 0.0
+
+
+## Ha bisogno di qualcuno: moribondo, o vivo ma con le gambe che non lo reggono.
+func needs_rescue() -> bool:
+	return is_dying() or (not is_dead() and not wounds.can_stand())
+
+
+## Chi l'ha ridotto così (per chi soccorre e ha paura di lui).
+func hurt_by() -> StringName:
+	return dying_by if is_dying() else wounds.by
+
+
+## Quante ore regge un moribondo: meno se è ferito al busto (Wounds.dying_factor).
+func dying_hours() -> float:
+	return CombatRules.DYING_HOURS * wounds.dying_factor()
+
+
+## Manda a terra svenuto per `hours` (un colpo caricato alla testa, Wounds): non
+## accorcia uno svenimento già più lungo e non tocca moribondi e morti.
+func knock_out(now: float, hours: float, by: StringName) -> bool:
+	if is_dead() or is_dying():
+		return false
+	knocked_out_until = maxf(knocked_out_until, now + hours)
+	knocked_out_by = by
+	return true
 
 
 ## Incassa un colpo (CombatRules) e dice com'è finita (CombatRules.Outcome):
@@ -183,10 +213,13 @@ func suffer(amount: float, cause: StringName) -> void:
 
 
 ## Soccorso in tempo: smette di morire, resta a terra ancora `rest_hours` e si
-## rialza con poca salute. False se non c'era niente da soccorrere.
+## rialza con poca salute. Chi non era moribondo ma non stava in piedi per le gambe
+## (Wounds.can_stand) riceve solo il primo soccorso e riparte zoppicando.
+## False se non c'era niente da soccorrere.
 func rescue(now: float, rest_hours: float) -> bool:
 	if not is_dying():
-		return false
+		return not is_dead() and not wounds.can_stand() and wounds.first_aid()  # rimesso in piedi, zoppo
+	wounds.first_aid()
 	dying_since = -1.0
 	health = CombatRules.WAKE_HEALTH
 	knocked_out_until = now + rest_hours
@@ -237,13 +270,15 @@ func revive(p_health: float = 50.0) -> void:
 	killed_by = &""
 	dying_since = -1.0
 	knocked_out_until = -1.0
+	wounds = Wounds.new()
 
 
 func to_dict() -> Dictionary:
 	return {"health": health, "effects": effects.duplicate(true), "cause_of_death": cause_of_death,
 		"knocked_out_until": knocked_out_until, "knocked_out_by": knocked_out_by,
 		"dying_since": dying_since, "dying_by": dying_by, "killed_by": killed_by, "stamina": stamina,
-		"dependence": dependence.duplicate(), "last_dose": last_dose.duplicate()}
+		"dependence": dependence.duplicate(), "last_dose": last_dose.duplicate(),
+		"wounds": wounds.to_dict()}
 
 
 static func from_dict(d: Dictionary) -> AgentCondition:
@@ -258,6 +293,7 @@ static func from_dict(d: Dictionary) -> AgentCondition:
 	c.dying_by = StringName(d.get("dying_by", ""))
 	c.killed_by = StringName(d.get("killed_by", ""))
 	c.stamina = float(d.get("stamina", BlockRules.STAMINA_MAX))
+	c.wounds = Wounds.from_dict(d.get("wounds", {}))
 	var dep: Dictionary = d.get("dependence", {})
 	for k: Variant in dep:
 		c.dependence[StringName(k)] = float(dep[k])
