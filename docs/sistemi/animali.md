@@ -35,6 +35,12 @@ Regole in `sim/combat/animal_harm.gd`, stato in `AnimalRegistry` (salvato).
 - **Le parole**: quando il padrone sa che la bestia è morta, le frasi che la nominano restano fuori (`AnimalHarm.PET_WORDS` → `NpcMind.mourned_words` → `PhraseBook.pick` e le chiuse della voce). Una bestia nuova con un nome aggiunge la sua riga a `PET_WORDS`.
 - **Le azioni**: un'azione che si fa con una bestia (`NpcAction.needs_animal`, in `tools/build_npcs.gd` con `with_animal(...)`) non si fa più se è morta.
 
+- **Un ricordo per bestia**: `Memory.key()` comprende `about`, così due bestie dello stesso padrone non si fondono in un ricordo solo.
+- **Il guaito della propria bestia**: `WorldCombat.yelp_owner()` dice a `NpcInvestigate` che chi sente è il padrone; `Investigate.role(..., own)` lo manda sempre a vedere (`Role.GO`).
+- **Parlarne da morta**: un argomento la cui domanda o risposta nomina la bestia che il padrone sa morta (`PhraseBook._mourned`) risponde con la situazione `bestia_morta` (ripiego in `AnimalHarm.LINES`).
+- **Bestie di nessuno con un nome** (il gatto della piazza, `MemoryText.STRAYS`): registrate con `animal_id` senza padrone; ammazzarle davanti a qualcuno è un fatto `killed_animal` senza oggetto, peso `AnimalHarm.WEIGHT_STRAY`.
+- **Nel registro della partita**: segnale `WorldState.animal_hit_reported` (chi, quale bestia, uccisa o ferita, chi ha visto).
+
 ## Carezze
 
 Regola (utente, 02/12/2026): gli animali si possono accarezzare.

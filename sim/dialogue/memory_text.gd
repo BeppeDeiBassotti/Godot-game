@@ -145,6 +145,8 @@ const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina", &"cane_ottavio"
 ## Come si dice una bestia con un nome in un fatto sul suo padrone (Memory.about):
 ## "ha ammazzato Otto, il cane di Ottavio". Una bestia senza nome resta "una bestia".
 const PET_KINDS := {&"ginevra": "Ginevra, la capra", &"bianchina": "Bianchina, la capra", &"cane_ottavio": "Otto, il cane", &"maiale_ernesto": "la Contessa, il maiale"}
+## Le bestie con un nome che non sono di nessuno (il gatto della piazza): il fatto non ha padrone.
+const STRAYS := {&"gatto": "il gatto della piazza"}
 const NO_PET := "una bestia"
 
 
@@ -167,6 +169,8 @@ static func describe(m: Memory, names: Dictionary) -> String:
 		place = " a %s" % pretty(m.place)
 	elif m.place != &"":
 		place = " (%s)" % pretty(m.place)
+	if STRAYS.has(m.about) and m.object == &"":
+		template = template.replace("{bestia} di {o}", String(STRAYS[m.about]))
 	return template.format({
 		"s": name_of(m.subject, names),
 		"o": name_of(m.object, names),

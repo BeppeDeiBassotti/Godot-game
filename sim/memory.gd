@@ -42,6 +42,10 @@ var distorted: Array[StringName] = []
 
 ## Chiave che identifica "lo stesso fatto" a prescindere da chi lo racconta.
 func key() -> String:
+	# due bestie dello stesso padrone sono due fatti diversi (Otto ammazzato non si fonde
+	# con Ginevra ferita o ammazzata): la bestia entra nella chiave quando c'è
+	if about != &"":
+		return "%s|%s|%s|%s" % [subject, verb, object, about]
 	return "%s|%s|%s" % [subject, verb, object]
 
 
