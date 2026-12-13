@@ -22,8 +22,8 @@ const LEG_SECONDS := 75.0
 const ARM_SLACK := 0.6
 ## Con il colloquio già aperto, quanto può scostarsi senza che si perda.
 const HEARING_SLACK := 1.5
-## Da così vicino alla cella parla con chi è dentro.
-const CELL_TALK_METERS := 5.0
+## Da così vicino alla cella parla con chi è dentro (sotto DialogueBox.MAX_DISTANCE).
+const CELL_TALK_METERS := 3.4
 
 var _npc: Npc
 var _target := Vector3.ZERO
@@ -39,6 +39,9 @@ var _head_start := 0.0
 var _leg_time := 0.0
 ## L'alibi o il testimone dell'ultimo colloquio, da verificare (LawTalk hearing["check"]).
 var _last_check: Dictionary = {}
+## Quante volte ha provato ad aprire il colloquio in cella senza riuscirci.
+var _cell_tries := 0
+const CELL_TRIES := 5
 
 
 func _init(npc: Npc) -> void:
@@ -220,11 +223,8 @@ func _cell_hearing(delta: float) -> bool:
 	var to := cell - _npc.global_position
 	to.y = 0.0
 	if to.length() > CELL_TALK_METERS or absf(cell.y - _npc.global_position.y) > PerceptionRules.FLOOR_GAP:
-		_npc.move_input = _npc.steer_to(WorldState.place_position(Justice.OFFICER_PLACE, cell))
-		var at_desk := WorldState.place_position(Justice.OFFICER_PLACE, cell) - _npc.global_position
-		at_desk.y = 0.0
-		if at_desk.length() > 1.5:
-			return true
+		_npc.move_input = _npc.steer_to(cell)
+		return true
 	_npc.face(cell, delta)
 	var busy: bool = player.call(&"controls_locked")
 	if book.hearing.is_empty():
@@ -237,6 +237,11 @@ func _cell_hearing(delta: float) -> bool:
 		return true
 	if busy:
 		return true
+	if not bool(book.hearing.get("asked", false)) and _cell_tries < CELL_TRIES:
+		_cell_tries += 1
+		book.hearing = {}  # la finestra non si è aperta (troppo lontano, un'altra aperta): riprova
+		return true
+	_cell_tries = 0
 	var outcome := String(book.hearing.get("outcome", ""))
 	var found: Dictionary = book.hearing.get("check", {})
 	WorldState.npc_event.emit(_npc.mind.npc_id, &"colloquio", {"con": who, "risposta": String(book.hearing.get("said", "")), "esito": outcome if outcome != "" else "non risponde", "dove": "in cella"})

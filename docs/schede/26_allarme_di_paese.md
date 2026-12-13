@@ -63,7 +63,7 @@ Tre classi pure in `sim/alarm/`, un libro salvato, una colla e un aiutante del c
 - Chi cade prima di aver gridato grida cadendo (`AlarmBook.step`), e a terra non ha più una parte (`Role.NONE`: non risulta "in fuga").
 - Chi ha saputo del ferito conta per il soccorso anche se non lo vede (`AlarmBook.informed_of` → `Mortality.rescuer_for(..., told)`).
 - Davanti alla casa chiusa a chiave: bussare, chiamare, sfondare con l'attrezzo adatto (`BreakIn`, vedi `docs/sistemi/legge.md`); il soccorritore che non entra corre dall'appuntato (`AlarmBook.run_for_help`).
-- Da fare: un modo più ricco di discolparsi con l'appuntato (alibi, prove, testimoni, contraddizioni): proposta in chat, aspetta l'utente.
+- **Interrogatorio** (13/12/2026, approvato dall'utente): difese verificate sui fatti con l'appuntato (alibi, testimone, perquisizione, legittima difesa, colpa a un altro, bustarella, minaccia), verifica e bugie punite, interrogatorio in cella dopo la resistenza; gli abitanti che ti colgono sul fatto senza l'appuntato ti chiedono "perché l'hai fatto?" e poi decidono (`AlarmRules.judge`). Dettagli in `docs/sistemi/legge.md`. Da fare: conseguenze per il testimone che copre, bustarella rifiutata come reato, colloquio per colpevoli che non sono il giocatore, una prova in scena dell'interrogatorio degli abitanti (oggi solo test di unità).
 
 ## 5. Scelte fatte, da confermare con l'utente
 
