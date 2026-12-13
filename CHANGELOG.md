@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **Bill AI: Bill guidato per intero da Claude Haiku** (esperimento): con l'interruttore *Esc → Gameplay → Bill AI* acceso e la chiave API (la stessa della sfera, F2), è Haiku a decidere cosa fa Bill, dove va, con chi parla e cosa racconta in giro, e a scrivere le sue risposte quando gli parli (anche per le righe numerate). Sceglie solo tra le azioni che il gioco permette in quel momento e vede tutto quello che sa il Bill di sempre. Ogni decisione è in F4 con il perché, e per intero in `registri/bill_ai_<data>.md`. Spento, senza chiave o senza internet Bill torna quello di sempre. Guida: `docs/BILL_AI.md`.
+
 ### Oggetti
 - **Corretto: in prima persona si vedevano faccia e capelli** (errore della PR #311): ora il corpo del giocatore è nascosto del tutto.
 - **Torcia elettrica, fiaccola e lanterna a olio**: la torcia di prima ora è la *torcia elettrica* (il faro parte più avanti della testa). Nuova *fiaccola*: si accende avvicinandola a una stufa accesa, ha una fiamma vera e una luce calda che balla, dura circa un'ora di gioco. Nuova *lanterna a olio*: luce calda e ferma finché la tieni in mano. Le trovi nella credenza di casa tua e al negozio di Rosa.

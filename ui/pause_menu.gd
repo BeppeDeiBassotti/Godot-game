@@ -23,6 +23,7 @@ var _confirm_action := Callable()
 var _gameplay: VBoxContainer
 var _fullscreen: Button
 var _lungo_button: Button
+var _bill_button: Button
 var _rumors_button: Button
 var _load_button: Button
 var _hour_label: Label
@@ -92,6 +93,7 @@ func _ready() -> void:
 	_gameplay.add_child(sub)
 	_lungo_button = _button(_gameplay, "", _toggle_lungo)
 	_rumors_button = _button(_gameplay, "", _toggle_rumors)
+	_bill_button = _button(_gameplay, "", _toggle_bill)
 	_gameplay.add_child(_gap(4))
 	_button(_gameplay, "Indietro", _back)
 
@@ -126,6 +128,7 @@ func open() -> void:
 	_refresh_fullscreen()
 	_refresh_lungo()
 	_refresh_rumors()
+	_refresh_bill()
 	_load_button.disabled = SaveSystem.latest_slot() == ""
 	_pick_hour = fposmod(floorf(GameClock.time.hour()) + 1.0, 24.0)  # di solito: l'ora dopo
 	_refresh_time()
@@ -305,6 +308,20 @@ func _toggle_rumors() -> void:
 func _refresh_rumors() -> void:
 	_rumors_button.text = "Voci che si deformano: sì" if RumorBus.distortion_enabled else "Voci che si deformano: no"
 	_rumors_button.tooltip_text = "Sì: chi racconta può esagerare, sbagliare il posto o dare la colpa a un altro. No: le voci passano come sono. Le voci già in giro restano come sono."
+
+
+## Bill guidato da Claude Haiku (AiPilot): spento, Bill torna quello di sempre.
+func _toggle_bill() -> void:
+	AiPilot.set_enabled(not AiPilot.enabled)
+	_refresh_bill()
+
+
+func _refresh_bill() -> void:
+	var state := "spento"
+	if AiPilot.enabled:
+		state = "acceso" if AiPilot.has_key() else "acceso (manca la chiave API)"
+	_bill_button.text = "Bill AI: " + state
+	_bill_button.tooltip_text = "Acceso: le scelte e le parole di Bill le decide Claude Haiku (serve internet e la chiave API, la stessa della sfera: F2). Spento, o senza chiave: Bill fa come sempre. Le decisioni si leggono in F4."
 
 
 func _ask(question: String, action: Callable) -> void:
