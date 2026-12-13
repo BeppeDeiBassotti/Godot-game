@@ -862,7 +862,10 @@ func ask_topic(t: DialogueTopic, ctx: WorldContext, rng: RandomNumberGenerator) 
 	var text := ""
 	view = View.ROOT
 
-	if t.style == DialogueTopic.Style.OLD and level > known_level and level >= 2 and t.secret_id != &"" and t.answer_surface != "" and rng.randf() < deflect_chance(t):
+	# la domanda è su una bestia che lui sa morta ("E il cane?"): non risponde al presente
+	if PhraseBook._mourned(t.answer(maxi(level, 1)), mind) or PhraseBook._mourned(t.question, mind):
+		text = say_or(&"bestia_morta", ctx, rng, AnimalHarm.LINES[&"bestia_morta"])
+	elif t.style == DialogueTopic.Style.OLD and level > known_level and level >= 2 and t.secret_id != &"" and t.answer_surface != "" and rng.randf() < deflect_chance(t):
 		# Troppo vicino al segreto: la prima volta dice solo il minimo,
 		# poi cambia discorso.
 		if known_level == 0:

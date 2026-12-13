@@ -23,6 +23,8 @@ script = ExtResource("1_bosco")
 [node name="Gatto" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 7)
 definition = ExtResource("6_gatto")
+animal_id = &"gatto"
+home_place = &"piazzetta"
 
 [node name="CaneOttavio" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 4)
