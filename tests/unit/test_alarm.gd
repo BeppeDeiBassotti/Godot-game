@@ -396,6 +396,62 @@ func test_confronting_is_proportionate() -> void:
 	assert_true(book.drain().any(func(e: Dictionary) -> bool: return e["kind"] == &"affronta"), "finisce nel registro")
 
 
+## Il giocatore ferma chi corre dall'appuntato: una volta sola, può minacciarlo o
+## lasciarlo andare; lasciato andare riprende la corsa.
+func test_the_messenger_can_be_stopped_once() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var rosa := _mind(&"rosa")
+	var alarm := book.open(Alarm.KIND_WOUND, PLAYER, &"giulia", ArmedRules.Threat.BLADE, Vector3.ZERO, &"piazzetta", 10.0)
+	book.sense(alarm, rosa, true, 5.0, 10.0, rng)
+	var note := alarm.note_of(&"rosa")
+	note.role = AlarmRules.Role.WARN
+	var ctx := _talk_ctx(book, rng, false)
+	assert_eq(AlarmTalk.stoppable(rosa, ctx), alarm)
+	var s := _session(rosa, ctx, rng)
+	assert_true(bool(s.alarm_ask.get("stop", false)) and s.npc_line != "", "fermata, gli dice la sua")
+	assert_eq(s.options().size(), 2, "minacciarla o lasciarla andare")
+	s.choose_option(_move(s, AlarmTalk.Move.REFUSE), ctx, rng)
+	assert_true(s.over and not note.silenced)
+	assert_true(AlarmTalk.stoppable(rosa, ctx) == null, "non la si ferma due volte")
+	assert_true(book.drain().any(func(e: Dictionary) -> bool: return e["kind"] == &"messaggero_fermato"))
+
+
+## L'appuntato sul posto raccoglie le versioni di chi ha vicino; chi è stato zittito tace.
+func test_the_officer_collects_versions() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"rosa", &"gigi", &"cuccurullo"])
+	var alarm := book.open(Alarm.KIND_SHOT, PLAYER, &"giulia", ArmedRules.Threat.GUN, Vector3.ZERO, &"piazzetta", 10.0)
+	book.sense(alarm, minds[&"cuccurullo"], false, 30.0, 10.0, rng)
+	book.sense(alarm, minds[&"gigi"], true, 5.0, 10.0, rng)
+	_saw(minds[&"gigi"], Gunfire.VERB_VILLAGE, &"giulia", 10.0)
+	alarm.note_of(&"gigi").silenced = true
+	var far := {&"rosa": Vector3(80, 0, 0), &"gigi": Vector3(3, 0, 0), &"cuccurullo": Vector3.ZERO}
+	_run(book, minds, far, rng, 10.0, 3.0)
+	assert_false(alarm.note_of(&"cuccurullo").knows_who(), "chi è stato zittito non gli dice niente")
+	alarm.note_of(&"gigi").silenced = false
+	_run(book, minds, far, rng, 10.01, 3.0)
+	assert_true(alarm.note_of(&"cuccurullo").knows_who(), "sentito Gigi, adesso sa chi è stato")
+	assert_true(alarm.is_warned())
+	assert_true((minds[&"cuccurullo"] as NpcMind).memory.about(PLAYER).any(func(m: Memory) -> bool: return m.verb == Gunfire.VERB_VILLAGE), "con il ricordo")
+	assert_true(book.drain().any(func(e: Dictionary) -> bool: return e["kind"] == &"versione"))
+
+
+## Chi dorme e viene svegliato di soprassalto lascia il letto e per un po' non ci torna.
+func test_a_sleeper_can_be_woken() -> void:
+	var rng := seeded_rng()
+	var gigi := _mind(&"gigi")
+	var ctx := WorldContext.new()
+	ctx.rng = rng
+	ctx.hour = 3.0
+	assert_false(gigi.wake(ctx, 1.0), "chi è sveglio non si sveglia")
+	gigi.awake_until = ctx.total_hours() + 1.0
+	var chosen := gigi.choose_action(ctx)
+	assert_true(chosen == null or chosen.animation != &"dormire", "alle tre di notte, appena svegliato, non si rimette a dormire")
+	assert_eq(MindSave.to_dict(gigi).get("awake_until"), gigi.awake_until)
+
+
 func test_fear_of_a_weapon_is_not_a_theft() -> void:
 	var giulia := _mind(&"giulia")
 	assert_eq(ArmedRules.situation_for(giulia, PLAYER, Hostility.Level.FLEEING), &"", "senza un motivo d'armi resta com'era")

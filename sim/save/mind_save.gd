@@ -39,6 +39,7 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"last_talk_with": mind.last_talk_with.duplicate(),
 		"shut_out_at": mind.shut_out_at.duplicate(),
 		"blocked_until": mind.blocked_until.duplicate(),
+		"awake_until": mind.awake_until,
 		"blocked_paths": mind.blocked_paths,
 		"last_player_talk": mind.last_player_talk,
 		"last_player_affection_gain": mind.last_player_affection_gain,
@@ -115,6 +116,7 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	mind.last_talk_with = SaveCodec.floats_by_id(d.get("last_talk_with", {}))
 	mind.shut_out_at = SaveCodec.floats_by_id(d.get("shut_out_at", {}))
 	mind.blocked_until = SaveCodec.floats_by_id(d.get("blocked_until", {}))
+	mind.awake_until = float(d.get("awake_until", -1.0))
 	mind.blocked_paths = int(d.get("blocked_paths", 0))
 	mind.last_player_talk = float(d.get("last_player_talk", -1.0))
 	mind.last_player_affection_gain = float(d.get("last_player_affection_gain", -1.0))

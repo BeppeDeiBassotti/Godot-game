@@ -35,6 +35,12 @@ const BEATEN_HEALTH := 50.0
 const STANDOFF_METERS := 9.0
 const CLOSE_IN_METERS := 7.0
 const STANDOFF_SECONDS := 20.0
+## Chi dorme entro questi metri da uno sparo si sveglia di soprassalto, e per queste ore
+## di gioco non si rimette a letto.
+const WAKE_METERS := 45.0
+const WAKE_HOURS := 1.0
+## L'autorità sul posto raccoglie le versioni di chi le sta entro questi metri.
+const COLLECT_METERS := 12.0
 ## I modi di affrontare (confront_mode).
 const MODE_STANDOFF := &"a_distanza"
 const MODE_CHASE := &"lo_caccia"

@@ -150,6 +150,8 @@ var shut_out_at: Dictionary = {}
 var blocked_paths := 0
 ## place_id -> ore di gioco fino a cui non riprova ad andarci (strada bloccata).
 var blocked_until: Dictionary = {}
+## Fino a quest'ora di gioco non si rimette a dormire (wake()).
+var awake_until: float = -1.0
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
 ## L'ultimo bisogno urgente per cui ha cercato un'alternativa senza trovarla, e quando:
 ## non ci ripensa a ogni tick (era metà del costo del pensiero), ma ogni URGENT_RETRY_HOURS.
@@ -342,6 +344,16 @@ func is_shut_out_of(place: StringName, now: float) -> bool:
 	if blocked_until.has(place) and now < float(blocked_until[place]):
 		return true
 	return shut_out_at.has(place) and now - float(shut_out_at[place]) < SHUT_OUT_HOURS
+
+
+## Svegliato di soprassalto (uno sparo vicino, scheda 26): lascia il letto, sceglie altro
+## e per `hours` ore di gioco non si rimette a dormire. False se non dormiva.
+func wake(ctx: WorldContext, hours: float) -> bool:
+	if not is_asleep():
+		return false
+	awake_until = ctx.total_hours() + hours
+	_set_current(choose_action(ctx), ctx)
+	return true
 
 
 ## Dorme adesso (azione in corso con l'animazione del sonno, già iniziata sul posto).
@@ -556,6 +568,9 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 		var pull := agenda.pull(a.id, now) * mood
 		if CovertRules.is_covert_action(self, a.id):
 			s = 0.0  # una cosa nascosta si fa solo quando l'impegno la chiama
+		if now < awake_until and a.animation == &"dormire":
+			s = 0.0  # l'hanno appena svegliato di soprassalto: per un po' non dorme
+			pull = 0.0
 		var forced := agenda.place_for(a.id, now)
 		if forced != &"" and (ctx.is_shut_out(npc_id, forced) or is_shut_out_of(forced, now)):
 			pull = 0.0  # la porta di quella casa è chiusa: oggi niente

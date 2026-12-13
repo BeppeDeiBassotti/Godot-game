@@ -27,7 +27,11 @@ func on_shot(shooter_id: StringName, pos: Vector3, place: StringName, who: Dicti
 	for id: StringName in who["saw"]:
 		_w.alarms.sense(alarm, _w.minds.get(id), true, _distance(id, pos), now, _w.rng)
 	for id: StringName in who["heard"]:
-		_w.alarms.sense(alarm, _w.minds.get(id), false, _distance(id, pos), now, _w.rng)
+		# chi dorme vicino si sveglia di soprassalto (non ha visto niente, ma adesso decide)
+		var sleeper: NpcMind = _w.minds.get(id)
+		if sleeper != null and _distance(id, pos) <= AlarmRules.WAKE_METERS and sleeper.wake(_w.make_context(), AlarmRules.WAKE_HOURS):
+			_w.npc_event.emit(id, &"si_sveglia", {"distanza": _distance(id, pos), "luogo": place})
+		_w.alarms.sense(alarm, sleeper, false, _distance(id, pos), now, _w.rng)
 	_flush()
 
 
@@ -239,7 +243,7 @@ func _flush() -> void:
 		var npc_id: StringName = e["npc"]
 		var kind: StringName = e["kind"]
 		var detail: Dictionary = e["detail"]
-		if kind == &"grida":
+		if kind == &"grida" or kind == &"versione":
 			var alarm: Alarm = _w.alarms.alarm_for(npc_id)
 			_say(npc_id, detail["battuta"], alarm.note_of(npc_id) if alarm != null else null)
 		_w.npc_event.emit(npc_id, kind, detail)

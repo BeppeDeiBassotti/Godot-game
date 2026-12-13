@@ -98,6 +98,7 @@ func step(now: float, minds: Dictionary, positions: Dictionary, rng: RandomNumbe
 				note.shout_at = -1.0
 				if AlarmRules.is_able(mind):
 					_shout(alarm, mind, note, minds, positions, authority, now, rng)
+		_collect(alarm, minds, positions, authority, now, rng)
 		_second_thought(alarm, minds, authority, now, rng)
 
 
@@ -229,6 +230,44 @@ func confronted(alarm: Alarm, npc_id: StringName, mode: StringName, now: float) 
 	else:
 		_event(npc_id, &"affronta", {"modo": String(mode).replace("_", " "), "colpevole": note.culprit, "luogo": alarm.place})
 	_set_role(alarm, npc_id, note, AlarmRules.Role.WATCH, now, false)
+
+
+## Il giocatore ha fermato `npc_id` che correva dall'autorità (AlarmTalk): una volta sola.
+func stopped(alarm: Alarm, npc_id: StringName) -> void:
+	var note := alarm.note_of(npc_id)
+	if note == null:
+		return
+	note.stopped = true
+	_event(npc_id, &"messaggero_fermato", {"colpevole": note.culprit, "luogo": alarm.place})
+
+
+## L'autorità, quando sa dell'emergenza ed è in piedi, raccoglie le versioni di chi ha
+## vicino: ognuno le dice quello che sa e lei non sa ancora (chi è stato, a chi, con
+## cosa), con i suoi ricordi. Chi è stato zittito non dice niente; i bambini nemmeno.
+func _collect(alarm: Alarm, minds: Dictionary, positions: Dictionary, authority: StringName, now: float, rng: RandomNumberGenerator) -> void:
+	var chief: NpcMind = minds.get(authority)
+	var mine := alarm.note_of(authority) if authority != &"" else null
+	if mine == null or not AlarmRules.is_able(chief) or not positions.has(authority):
+		return
+	var here: Vector3 = positions[authority]
+	for npc_id: StringName in alarm.notes:
+		var note: AlarmNote = alarm.notes[npc_id]
+		var mind: NpcMind = minds.get(npc_id)
+		if npc_id == authority or note.silenced or not AlarmRules.is_able(mind) or Childhood.is_child(mind) or not positions.has(npc_id):
+			continue
+		if here.distance_to(positions[npc_id]) > AlarmRules.COLLECT_METERS:
+			continue
+		var news := _merge(mine, note)
+		if news.is_empty() and note.knows_warned:
+			continue  # la sua l'ha già detta (o sa che l'autorità sa già tutto)
+		var facts := _pass_memories(alarm, mind, chief, rng) if note.knows_who() else ([] as Array[Memory])
+		if news.is_empty() and facts.is_empty():
+			continue
+		note.knows_warned = true
+		_event(npc_id, &"versione", {"a": authority, "dice": ", ".join(news) if not news.is_empty() else "quello che ha visto", "colpevole": note.culprit, "battuta": &"allarme_denuncia" if note.knows_who() else &"allarme_denuncia_boh"})
+		if mine.knows_who():
+			_authority_knows(alarm, authority, now)
+		_schedule(mine, now, rng)
 
 
 ## Nessuno sta più chiedendo: chi chiedeva ha avuto risposta, o ha saputo chi è stato.
