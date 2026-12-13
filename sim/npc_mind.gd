@@ -31,6 +31,11 @@ const SATISFACTION_RATE := AgentState.SATISFACTION_RATE
 const CRITICAL_NEED := AgentState.CRITICAL_NEED
 ## Sotto questa soglia un bisogno può interrompere un'azione lunga che non lo soddisfa.
 const URGENT_NEED := 15.0
+## Ogni quanto riprova a mollare tutto per un bisogno urgente, se l'ultima volta non c'era
+## niente di meglio da fare (6 minuti di gioco, circa 15 secondi veri).
+const URGENT_RETRY_HOURS := 0.1
+## Lo stesso per un impegno arrivato mentre fa altro (3 minuti di gioco, 7 secondi veri).
+const COMMIT_RETRY_HOURS := 0.05
 ## Nella scelta pesata entrano solo le azioni con almeno questa frazione del punteggio migliore.
 const PICK_WITHIN := 0.5
 ## Mentre dorme i bisogni calano più piano (di notte non si ha fame né sete come di giorno).
@@ -146,6 +151,12 @@ var blocked_paths := 0
 ## place_id -> ore di gioco fino a cui non riprova ad andarci (strada bloccata).
 var blocked_until: Dictionary = {}
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
+## L'ultimo bisogno urgente per cui ha cercato un'alternativa senza trovarla, e quando:
+## non ci ripensa a ogni tick (era metà del costo del pensiero), ma ogni URGENT_RETRY_HOURS.
+var _urgent_tried := &""
+var _urgent_tried_at := -INF
+## Lo stesso per l'impegno che scade: l'ultima volta che ci ha pensato senza cambiare niente.
+var _commit_tried_at := -INF
 ## Ultimi punteggi calcolati (per la modalità debug).
 var last_scores: Dictionary = {}     # StringName -> float
 ## Ora di gioco (totale) dell'ultima volta che ha parlato col giocatore; -1 = mai.
@@ -441,6 +452,9 @@ func _interrupt_for_commitment(ctx: WorldContext) -> void:
 	var urgent := lowest_need()
 	if urgent != null and urgent.value < URGENT_NEED and really_satisfies(current, urgent.id):
 		return
+	if _now - _commit_tried_at < COMMIT_RETRY_HOURS:
+		return  # ci ha appena pensato e non è cambiato niente: riprova tra poco
+	_commit_tried_at = _now
 	var alternative := choose_action(ctx)
 	if alternative == null or alternative == current:
 		return
@@ -472,9 +486,14 @@ func _interrupt_for_urgent_need(ctx: WorldContext) -> void:
 	var urgent := lowest_need()
 	if urgent == null or urgent.value >= URGENT_NEED or _satisfies(current, urgent.id):
 		return
+	if urgent.id == _urgent_tried and _now - _urgent_tried_at < URGENT_RETRY_HOURS:
+		return  # ci ha appena provato: niente di meglio, riprova tra poco
 	var alternative := choose_action(ctx)
 	if alternative != null and _satisfies(alternative, urgent.id):
 		_set_current(alternative, ctx)
+	else:
+		_urgent_tried = urgent.id
+		_urgent_tried_at = _now
 
 
 ## Vero se `action` è dormire e non ha sonno: l'ora di andare a letto non mette a
@@ -515,6 +534,8 @@ func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 	current_elapsed = 0.0
 	current_total = 0.0
 	_started = false
+	_urgent_tried = &""
+	_commit_tried_at = -INF
 	action_changed.emit(action)
 
 
