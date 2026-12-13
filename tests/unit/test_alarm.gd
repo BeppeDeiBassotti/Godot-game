@@ -452,6 +452,27 @@ func test_a_sleeper_can_be_woken() -> void:
 	assert_eq(MindSave.to_dict(gigi).get("awake_until"), gigi.awake_until)
 
 
+## Il dopo: chi ha saputo di uno sparo resta in guardia per ore (porta a chiave), anche
+## dopo che l'emergenza si è chiusa; per una scazzottata no. Si salva.
+func test_the_village_stays_on_guard_afterwards() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"rosa", &"cuccurullo"])
+	var rosa: NpcMind = minds[&"rosa"]
+	rosa.household = Household.new()
+	var positions := {&"rosa": Vector3.ZERO, &"cuccurullo": Vector3(200, 0, 0)}
+	var alarm := book.open(Alarm.KIND_SHOT, PLAYER, &"", ArmedRules.Threat.GUN, Vector3.ZERO, &"piazzetta", 10.0)
+	book.sense(alarm, rosa, false, 20.0, 10.0, rng)
+	_run(book, minds, positions, rng, 10.0, 5.0)
+	assert_true(book.on_guard(&"rosa", 10.1) and rosa.household.is_cautious(), "in guardia, porta a chiave")
+	book.step(10.0 + AlarmBook.EXPIRE_HOURS + 1.0, minds, positions, rng)
+	assert_true(book.alarms.is_empty() and book.on_guard(&"rosa", 20.0), "l'emergenza è chiusa, la guardia no")
+	assert_true(AlarmBook.from_dict(book.to_dict()).on_guard(&"rosa", 20.0), "si salva")
+	book.step(40.0, minds, positions, rng)
+	assert_false(book.on_guard(&"rosa", 40.0), "dopo un giorno passa")
+	assert_eq(AlarmRules.guard_hours(Alarm.KIND_WOUND, true), 0.0, "una scazzottata non mette in guardia nessuno")
+
+
 func test_fear_of_a_weapon_is_not_a_theft() -> void:
 	var giulia := _mind(&"giulia")
 	assert_eq(ArmedRules.situation_for(giulia, PLAYER, Hostility.Level.FLEEING), &"", "senza un motivo d'armi resta com'era")
