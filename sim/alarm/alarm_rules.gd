@@ -211,6 +211,14 @@ static func confront_mode(minor: bool, gun_in_hand: bool) -> StringName:
 	return MODE_CHASE if minor else MODE_ATTACK
 
 
+## In proporzione anche le mani (G3): chi è andato ad affrontare il colpevole per una cosa
+## fatta a un altro mena a mani nude, anche se ha un'accetta in mano o una lama in tasca:
+## pugni contro pugni e contro le lame, le armi da fuoco restano all'autorità (NpcGun). Chi
+## le ha prese lui (`npc_id` è la vittima) si difende come decide Assault.
+static func bare_handed(note: AlarmNote, npc_id: StringName) -> bool:
+	return note != null and note.confronted and note.victim != npc_id
+
+
 ## Per quante ore di gioco resta in guardia chi ha saputo di un'emergenza di questo tipo.
 static func guard_hours(kind: StringName, minor: bool) -> float:
 	return 0.0 if minor else float(GUARD_HOURS.get(kind, 0.0))

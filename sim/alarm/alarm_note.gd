@@ -48,6 +48,9 @@ var fought := false
 var stopped := false
 ## Ha già interrogato chi ha colto sul fatto (AlarmTalk, "perché l'hai fatto?"): una volta sola.
 var questioned := false
+## È andato ad affrontare il colpevole e gli è arrivato addosso (AlarmBook.confronted): in
+## quella rissa mena a mani nude (AlarmRules.bare_handed), non è roba sua.
+var confronted := false
 
 
 func knows_who() -> bool:
@@ -59,7 +62,7 @@ func to_dict() -> Dictionary:
 		"source": Source.keys()[source], "culprit": String(culprit), "victim": String(victim), "threat": threat,
 		"told_by": String(told_by), "shots": shots, "role": AlarmRules.Role.keys()[role], "role_hour": role_hour,
 		"decide_at": decide_at, "shout_at": shout_at, "shouts": shouts, "warner": String(warner),
-		"warner_hour": warner_hour, "knows_warned": knows_warned, "checked": checked, "asked": String(asked), "answered": answered, "cleared": String(cleared), "silenced": silenced, "fought": fought, "stopped": stopped, "questioned": questioned,
+		"warner_hour": warner_hour, "knows_warned": knows_warned, "checked": checked, "asked": String(asked), "answered": answered, "cleared": String(cleared), "silenced": silenced, "fought": fought, "stopped": stopped, "questioned": questioned, "confronted": confronted,
 	}
 
 
@@ -87,4 +90,5 @@ static func from_dict(d: Dictionary) -> AlarmNote:
 	n.silenced = bool(d.get("silenced", false))
 	n.fought = bool(d.get("fought", false))
 	n.stopped = bool(d.get("stopped", false))
+	n.confronted = bool(d.get("confronted", false))
 	return n

@@ -20,6 +20,7 @@ var _npc: Npc
 var _target_id: StringName = &""
 var _target: Node3D
 var _level := LawForce.Level.NONE
+var _threat := ArmedRules.Threat.NONE
 var _check_left := 0.0
 var _warned_for := -1.0
 var _shot_left := 0.0
@@ -71,7 +72,7 @@ func update(delta: float) -> bool:
 	_npc.face(aim, delta)
 	_aim(dist <= STAND_OFF)
 	_shot_left -= delta
-	if _shot_left <= 0.0 and LawForce.may_fire(_level, _warned_for, dist) and _clear_line(aim):
+	if _shot_left <= 0.0 and LawForce.may_fire(_level, _warned_for, dist, _threat) and _clear_line(aim):
 		_shot_left = LawForce.SHOT_EVERY
 		_shoot(gun, weapon, fs, aim, dist)
 	return true
@@ -95,6 +96,7 @@ func _scan() -> void:
 	var best: Node3D = null
 	var best_id := &""
 	var best_level := LawForce.Level.NONE
+	var best_threat := ArmedRules.Threat.NONE
 	var best_d := INF
 	for id: StringName in _candidates():
 		var body := _body_of(id)
@@ -109,13 +111,15 @@ func _scan() -> void:
 		else:
 			agent = (WorldState.minds[id] as NpcMind).agent
 		var held := ArmedRules.carried(agent)
-		var lvl := LawForce.level(ArmedRules.threat_of(held.definition) if held != null else ArmedRules.Threat.NONE, LawForce.hours_since_violence(_npc.mind, id, GameClock.time.total_hours, WorldState.alarms))
+		var threat := ArmedRules.threat_of(held.definition) if held != null else ArmedRules.Threat.NONE
+		var lvl := LawForce.level(threat, LawForce.hours_since_violence(_npc.mind, id, GameClock.time.total_hours, WorldState.alarms))
 		if lvl == LawForce.Level.NONE:
 			continue
 		if lvl > best_level or (lvl == best_level and d < best_d):
 			best = body
 			best_id = id
 			best_level = lvl
+			best_threat = threat
 			best_d = d
 	if best == null:
 		if _target_id != &"":
@@ -126,6 +130,7 @@ func _scan() -> void:
 	_target = best
 	_target_id = best_id
 	_level = best_level
+	_threat = best_threat
 
 
 ## Chi può essere un pericolo: il giocatore e gli abitanti svegli in piedi, non lui.

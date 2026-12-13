@@ -11,6 +11,8 @@ extends RefCounted
 ## il carattere e il fiato (BlockRules.npc_block_chance); senza fiato carica più piano.
 ## Le armi da fuoco in mano agli abitanti sono solo dell'appuntato (NpcGun); per gli altri
 ## TODO(dopo la 1.0): armi da fuoco in mano agli abitanti.
+## Chi è venuto ad affrontarti per una cosa fatta a un altro (allarme di paese, scheda 26)
+## mena a mani nude: mette via quello che ha in mano (AlarmRules.bare_handed).
 
 ## Oltre questa distanza lascia perdere e torna alle sue cose (il grado scende col tempo).
 const ENGAGE_DISTANCE := 20.0
@@ -45,7 +47,10 @@ func update(delta: float, target: Character, dist: float) -> bool:
 		_lower_guard()
 		_put_away()
 		return false
-	_draw(target)
+	if target.agent != null and WorldState.alarm_watch.bare_handed(_npc.mind.npc_id, target.agent.id):
+		_stow()
+	else:
+		_draw(target)
 	var weapon := held_weapon()
 	_npc.face(target.global_position, delta)
 	if _windup >= 0.0:
@@ -135,8 +140,19 @@ func _draw(target: Character) -> void:
 		_drawn = item
 
 
-func _put_away() -> void:
+## Mani libere per una scazzottata: quello che ha in mano lo rimette via (e lo riprende
+## finita la rissa, come un'arma tirata fuori).
+func _stow() -> void:
+	if held_weapon() == null:
+		return
 	if _drawn == null:
+		_was_holding = _npc.equipped
+	_drawn = null
+	_npc.equip(null, AgentState.SLOT_MAIN)
+
+
+func _put_away() -> void:
+	if _drawn == null and _was_holding == null:
 		return
 	if _npc.equipped == _drawn:
 		_npc.equip(_was_holding if _was_holding != null and _npc.agent.inventory.items.has(_was_holding) else null, AgentState.SLOT_MAIN)

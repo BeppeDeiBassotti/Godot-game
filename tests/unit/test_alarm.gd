@@ -402,6 +402,20 @@ func test_confronting_is_proportionate() -> void:
 	book.confronted(alarm, &"ernesto", AlarmRules.MODE_ATTACK, 10.01)
 	assert_eq(book.errand_of(&"ernesto"), null)
 	assert_true(book.drain().any(func(e: Dictionary) -> bool: return e["kind"] == &"affronta"), "finisce nel registro")
+	# chi è venuto ad affrontarlo per una cosa fatta a Giulia mena a mani nude
+	assert_true(book.bare_handed(&"ernesto", PLAYER), "pugni contro la lama, non l'accetta")
+	assert_false(book.bare_handed(&"ernesto", &"gigi"), "solo contro il colpevole")
+	assert_true(AlarmNote.from_dict(alarm.note_of(&"ernesto").to_dict()).confronted, "si salva")
+	# chi le ha prese lui si difende come decide Assault; chi non l'ha trovato non mena
+	var giulia := _mind(&"giulia")
+	book.sense(alarm, giulia, true, 0.0, 10.0, rng)
+	alarm.note_of(&"giulia").confronted = true
+	assert_false(book.bare_handed(&"giulia", PLAYER), "la vittima si difende con quello che ha")
+	var ottavio := _mind(&"ottavio")
+	book.sense(alarm, ottavio, true, 20.0, 10.0, rng)
+	alarm.note_of(&"ottavio").role = AlarmRules.Role.CONFRONT
+	book.confronted(alarm, &"ottavio", &"", 10.02)
+	assert_false(book.bare_handed(&"ottavio", PLAYER), "non l'ha trovato: niente rissa")
 
 
 ## Il giocatore ferma chi corre dall'appuntato: una volta sola, può minacciarlo o
