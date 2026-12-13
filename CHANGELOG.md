@@ -8,9 +8,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
+
 ### IA NPC
-- **Le risposte di Claude si riconoscono**: nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
-- **Ernesto e la chiave della sfera**: se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
+- **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
+- **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
+- **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.
 - **Ernesto parla con Claude** (PR #281): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
 
 ### Strumenti
@@ -24,6 +28,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
 
 ### Interazione
+- **Il rubinetto si usa anche guardando il lavandino** (PR #285): prima "E: bere" compariva solo mirando il tubo sopra la pietra, perché il lavandino copriva il mobile; ora basta guardare il lavandino (vale anche per lavelli, gabinetti e latrine di tutte le case).
 - **Stesse parole per chi è a terra** (PR #269): su uno svenuto il suggerimento è «fruga nelle tasche di… (svenuto, si riprenderà)», su un morto «fruga nelle tasche di… (morto) · tieni E: trascinalo», al posto di «deruba» per uno e «fruga» per l'altro.
 
 ### Modelli e asset
@@ -58,6 +63,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Meno frasi uguali tra abitanti** (PR #258): circa 140 battute che più abitanti dicevano identiche sono riscritte nella voce di ognuno (restano uguali solo i monosillabi). Corretti anche gli anni di miniera di Ernesto (22), il "pari da vent'anni" di Gigi con Bill, il Lei della Pina e il tu di Rosa.
 
 ### IA NPC
+- **Spingere piano gli abitanti** (PR #280): camminando contro un abitante lo sposti un poco (circa mezzo metro al secondo), così se uno resta incastrato puoi liberarlo tu. Chi è seduto, a terra o morto non si sposta.
+- **Scheda F3 più chiara** (PR #280): chi dopo un torto ti scansa adesso è segnato "scappa se ti vede" (prima "in fuga", anche mentre mangiava tranquillo a casa senza vederti); mentre uno corre a soccorrere qualcuno i punteggi delle scelte compaiono come "dopo, riprenderà", perché non sono il motivo di quello che fa in quel momento.
+- **Chi esce di cella esce davvero** (PR #280): un abitante che finisce la pena lo porta fuori l'appuntato. Prima, se era da solo, la porta si apriva ma poi si richiudeva da sola mentre lui dormiva, e restava chiuso dentro tutta la notte (è successo a Bill).
+- **Niente più abitanti piantati sulle soglie all'alba** (PR #280): chi sentiva una porta aprirsi di notte andava a "vedere cos'era", si fermava sulla soglia, la porta si richiudeva facendo di nuovo rumore e si ricominciava. Per una porta adesso ci si gira a guardare e basta.
 - **Le cose che cadono si sentono sempre** (PR #275): un oggetto che cade su un pendio e rimbalza o rotola via ora fa comunque girare chi è vicino (prima a volte non contava come caduta).
 - **Nessuno resta più sulla porta** (PR #274): chi entra in una casa, nel negozio, in caserma o nella baita va davvero dentro e non si ferma più a meno di 1,7 metri dal vano della porta. Il motivo principale: all'avvio ognuno si segnava il suo posto nei luoghi prima che la mappa dei percorsi fosse pronta, e restava con il punto esatto del segnaposto, a volte proprio sulla soglia (Nino al negozio, Tóni alla baita, l'appuntato in caserma). Chi è **terrorizzato** torna a casa, **sale fino al letto**, non usa le panche fuori dalla porta e resta chiuso a chiave dentro.
 - **Niente più cuore sopra chi viene colpito** (PR #272): Don Livio, Rosa e gli altri che di solito nascondono quello che provano, presi a colpi d'ascia o spaventati da uno sparo, mostravano il cuore (il loro "sorriso di comodo"). Ora uno spavento vero (colpi, spari, un morto, un'arma puntata, la fuga) mostra sempre il punto esclamativo; il sorriso finto resta solo nelle chiacchiere, quando mentono o gli fai una domanda scomoda.
