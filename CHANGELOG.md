@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- **Le voci origliate dicono chi parla e a chi**: l'avviso non è più "Hai sentito: …" ma "Hai sentito Rosa dire a Gigi: …"; chi non si è ancora presentato è "uno sconosciuto" ("Hai sentito uno sconosciuto dire a uno sconosciuto: …").
+
 ### Strumenti
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 

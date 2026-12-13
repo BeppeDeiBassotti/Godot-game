@@ -246,12 +246,18 @@ static func _use_hint(item: ItemInstance) -> String:
 
 ## Un fatto sentito. Lo stesso fatto tra le stesse persone che si aggrava subito dopo
 ## ("ha tentato di uccidere" e poi "ha ammazzato") prende il posto dell'avviso di prima.
-func _on_overheard(m: Memory, _who: StringName) -> void:
+func _on_overheard(m: Memory, speaker: StringName, listener: StringName) -> void:
 	var key := "%s|%s" % [m.subject, m.object]
 	var old: Variant = _overheard_toasts.get(key)
 	if old is PanelContainer and is_instance_valid(old):
 		(old as PanelContainer).queue_free()
-	_overheard_toasts[key] = toast("Hai sentito: %s" % MemoryText.describe(m, {}))
+	_overheard_toasts[key] = toast(Acquaintance.overheard_text(WorldState.player_knowledge, speaker, _person_name(speaker), listener, _person_name(listener), MemoryText.describe(m, {})))
+
+
+## Il nome vero di un abitante (Acquaintance decide se mostrarlo).
+static func _person_name(id: StringName) -> String:
+	var mind: NpcMind = WorldState.minds.get(id)
+	return mind.display_name if mind != null else String(id)
 
 
 ## Un avviso breve a sinistra, che svanisce da solo.
