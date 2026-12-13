@@ -411,7 +411,7 @@ static func lines() -> Dictionary:
 		"tra_giu": ["Lascia stare, {chi}. Oggi non è giornata."],
 		"tra_grazie": ["Grazie, {chi}: {motivo}. Non lo scordo."],
 		"tra_grazie_risposta": ["Figurati. Mh."],
-		"tra_impegno": ["Vado, {chi}. Ho {impegno}, e le bestie non aspettano."],
+		"tra_impegno": ["Vado, {chi}. Ho da fare, {impegno}, e le bestie non aspettano."],
 		"tra_invito": ["{chi}, stasera un bicchiere? Pago io. Non ci fare l'abitudine."],
 		"tra_invito_no": ["Stasera no. Un'altra volta, {chi}."],
 		"tra_invito_si": ["Volentieri. A stasera."],

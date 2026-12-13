@@ -37,6 +37,15 @@ const WARY_DISTANCE := 1.6
 const WARY_SPEAK := 6.0
 ## Oltre FLEE_DISTANCE, per tanto ancora non si riavvicina a chi lo spaventa.
 const FLEE_WAIT_MARGIN := 6.0
+## Quello che fa il corpo quando reagisce al giocatore, per la scritta (revisione I7).
+const REACT_DOING := {
+	Hostility.Level.FLEEING: "scappa da te", Hostility.Level.HOSTILE: "ce l'ha con te",
+	Hostility.Level.ATTACKING: "ti mena", Hostility.Level.WARNING: "ti tiene d'occhio",
+}
+
+## Cosa fa il corpo adesso quando non segue la mente (scappa, trema, soccorre...), per la
+## scritta sopra la testa; "" = fa quello che dice mind.current (revisione 13/12/2026, I7).
+var body_doing := ""
 const CHASE_STOP := 1.8
 const WARN_DISTANCE := 6.0
 ## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
@@ -187,6 +196,7 @@ func _think(delta: float) -> void:
 	activity = &""
 	activity_prop = &""
 	navigation.idle()
+	body_doing = ""
 	if is_knocked_out():
 		return  # a terra: Character mostra l'animazione, la mente aspetta che si rialzi
 	if law.jailed():
@@ -202,37 +212,50 @@ func _think(delta: float) -> void:
 		return
 	if gun.update(delta):
 		_stand_if_moving()
+		body_doing = "pistola in pugno"
 		return
 	if reflex.freezes():
 		activity = reflex.freeze_activity()
+		body_doing = "sobbalza"
 		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
 	if zombie_flight.update(delta):
 		_stand_if_moving()
+		body_doing = zombie_flight.doing()
 		return
 	if rescuer.update(delta):
 		_stand_if_moving()
+		body_doing = "corre a soccorrere"
 		return
 	if rescuer.crippled(delta):
+		body_doing = "chiama aiuto"
 		return  # a terra con le gambe ferite: chiama aiuto e aspetta chi arriva
 	if door_visit.update(delta):
+		body_doing = "alla porta"
 		return
 	if _react_to_player(delta):
 		_stand_if_moving()
+		if body_doing == "":
+			body_doing = REACT_DOING.get(mind.hostility_toward(AgentState.PLAYER_ID), "ti guarda")
 		return
 	if manners.update(delta, _player()):
 		_stand_if_moving()
+		body_doing = "si scansa"
 		return  # un passo indietro, o gelato davanti alla mira
 	if reflex.holds(delta):
+		body_doing = "guarda cos'è stato"
 		return  # si è girato a guardare cos'è stato: un momento, poi riprende
 	if reporter.update(delta):
 		_stand_if_moving()
+		body_doing = "corre ad avvertire"
 		return
 	if law.update(delta):
 		_stand_if_moving()
 		return
 	if investigate.update(delta):
+		body_doing = "va a vedere"
 		return
 	if approach.update(delta, _player(), here):
+		body_doing = "ti viene incontro"
 		return
 	if mind.current == null:
 		return
@@ -280,6 +303,12 @@ func _current_place() -> StringName:
 		_place_cache_at = global_position
 		_place_cache_target = target
 		_place_cache = WorldState.place_at(global_position, arrive_distance, target)
+		# tra i muri di casa sua, lontano da ogni segnaposto: è "a casa" (revisione I1:
+		# chi tremava in camera risultava per strada e non rispondeva alla porta). Non
+		# quando la meta è la casa stessa: lì cammina fino al posto, non si ferma all'ingresso.
+		if _place_cache == &"" and mind.home_place != &"" and target != mind.home_place \
+				and current_house != &"" and Household.same_home(current_house, mind.npc_id, WorldState.households):
+			_place_cache = mind.home_place
 	return _place_cache
 
 
@@ -582,6 +611,7 @@ func _react_to_player(delta: float) -> bool:
 		level = Hostility.Level.FLEEING  # un bambino non mena e non insegue: scappa
 	var aw: Awareness = mind.awareness.get(player.character_id)
 	if level != Hostility.Level.ATTACKING and dread.update(delta, player, dist, aw != null and aw.detected):
+		body_doing = "ha paura di te"
 		return true
 	if _stare_left > 0.0:
 		# si ferma a guardarlo mentre gli dice qualcosa (un rimprovero, "cosa ci fai lì?")
@@ -736,7 +766,7 @@ func _update_label(delta: float) -> void:
 	if _say_timer > 0.0:
 		_say_timer -= delta
 		return
-	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (mind.current.display_name if mind.current != null else "...")))
+	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (body_doing if body_doing != "" else (mind.current.display_name if mind.current != null else "..."))))
 	label.text = "%s\n%s" % [shown_name(), doing]
 
 

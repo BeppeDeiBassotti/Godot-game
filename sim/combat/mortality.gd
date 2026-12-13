@@ -34,6 +34,8 @@ const AFRAID_DISTANCE := 18.0
 const GRIEF_PER_REGARD := 0.45
 const GRIEF_MIN := 6.0
 const GRIEF_MAX := 45.0
+## Dolore da cui è in lutto (MoodRules.MOURNING): circa stima 40 in su.
+const MOURN_GRIEF := 24.0
 ## Gratitudine di chi è stato soccorso.
 const SAVED_AFFECTION := 30.0
 const SAVED_TRUST := 25.0
@@ -139,12 +141,15 @@ static func grief(mind: NpcMind, dead_id: StringName) -> float:
 
 ## `dead_id` è morto: chi resta ci sta male e lascia perdere quello che aveva in
 ## programma con lui (obiettivi, intenzioni, serate, soccorsi).
-static func on_death(minds: Dictionary, dead_id: StringName) -> void:
+static func on_death(minds: Dictionary, dead_id: StringName, now := -1.0) -> void:
 	for id: StringName in minds:
 		var mind: NpcMind = minds[id]
 		if id == dead_id:
 			continue
-		mind.agent.add_mood(-grief(mind, dead_id))
+		var g := grief(mind, dead_id)
+		mind.agent.add_mood(-g)
+		if g >= MOURN_GRIEF and now >= 0.0:
+			MoodRules.mourn(mind, now, &"morti")  # chi gli voleva bene è in lutto
 		forget_plans(mind, dead_id)
 
 

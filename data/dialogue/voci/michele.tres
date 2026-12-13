@@ -3597,7 +3597,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_qiet4"]
 script = ExtResource("1_lj18a")
 situation = &"mondo_impegno_ora"
-text = "Adesso c'è {impegno}. Vado."
+text = "Adesso ho da fare: {impegno}. Vado."
 npc_id = &"michele"
 weight = 4.0
 

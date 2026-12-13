@@ -160,7 +160,7 @@ static func voice() -> VoiceProfile:
 		"tra_voce_crede": ["Wow! Davvero?"],
 		"tra_voce_dubbio": ["Non è vero! Cioè, forse."],
 		"tra_grazie_risposta": ["Prego!"],
-		"tra_impegno": ["Dopo, {chi}! Devo {impegno}."],
+		"tra_impegno": ["Dopo, {chi}! Ho da fare: {impegno}."],
 		"tra_tempo_nebbia": ["Che nebbia, {chi}! Giochiamo a nascondino?"],
 		"tra_tempo_sereno": ["C'è il sole, {chi}!"],
 		"tra_pace_risposta": ["Va bene! Pace!"],

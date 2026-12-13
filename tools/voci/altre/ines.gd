@@ -178,7 +178,7 @@ static func lines() -> Dictionary:
 		],
 		"chiedi_posto_vado": [
 			"{luogo}? Ci vado alle {ora}: {impegno}. Se vuoi, ci vediamo là.",
-			"{luogo}? Alle {ora}, per {impegno}. Sempre se Ernesto non mi trattiene con qualche storia.",
+			"{luogo}? Alle {ora}: {impegno}. Sempre se Ernesto non mi trattiene con qualche storia.",
 		],
 		"chiedi_rifiuto": [
 			"Degli altri, con te, non parlo. Non ti conosco abbastanza, e qui le parole viaggiano.",
@@ -1070,7 +1070,7 @@ static func lines() -> Dictionary:
 			"Aiuto! Mi ammazza! Ernesto!",
 		],
 		"rissa_ostile": [
-			"Fuori di qui, delinquente! Fuori da casa mia!",
+			"Fuori dai piedi, delinquente! Sparisci!",
 			"Via! Vattene! E non tornare più!",
 		],
 		# roba spostata (Offense)
@@ -1323,7 +1323,7 @@ static func lines() -> Dictionary:
 			"Ma va', {chi}. Tra di noi non si dice neanche.",
 		],
 		"tra_impegno": [
-			"Scappo, {chi}: tra poco ho {impegno}, e sono già in ritardo.",
+			"Scappo, {chi}: tra poco ho da fare, {impegno}, e sono già in ritardo.",
 		],
 		"tra_invito": [
 			"{chi}, stasera offro io. Ho messo da parte qualche spicciolo della spesa.",

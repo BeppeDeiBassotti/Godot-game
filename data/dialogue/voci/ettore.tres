@@ -2550,7 +2550,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_luxwh"]
 script = ExtResource("1_3ymmx")
 situation = &"chiedi_posto_vado"
-text = "{luogo}? Alle {ora}, per {impegno}. Se la schiena me lo permette."
+text = "{luogo}? Alle {ora}: {impegno}. Se la schiena me lo permette."
 npc_id = &"ettore"
 weight = 4.0
 

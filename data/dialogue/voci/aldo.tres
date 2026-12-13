@@ -5752,7 +5752,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_v0ix8"]
 script = ExtResource("1_atqgb")
 situation = &"tra_impegno"
-text = "La lascio, {chi}: tra poco ho {impegno}. L'agenda del sindaco non aspetta."
+text = "La lascio, {chi}: tra poco ho un impegno: {impegno}. L'agenda del sindaco non aspetta."
 npc_id = &"aldo"
 weight = 4.0
 

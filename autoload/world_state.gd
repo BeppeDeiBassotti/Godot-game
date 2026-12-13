@@ -555,6 +555,7 @@ func make_context() -> WorldContext:
 			ctx.jailed[id] = true
 	ctx.house = house
 	ctx.house_jobs = house_jobs
+	ctx.buildings = buildings
 	for id: StringName in minds:
 		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
 		if (minds[id] as NpcMind).is_asleep():

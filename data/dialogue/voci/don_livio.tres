@@ -4921,7 +4921,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_ht767"]
 script = ExtResource("1_qc2uw")
 situation = &"mondo_impegno_ora"
-text = "Mi trova nel bel mezzo di {impegno}. Due minuti, figliolo. Uno e mezzo."
+text = "Mi trova nel bel mezzo di una cosa: {impegno}. Due minuti, figliolo. Uno e mezzo."
 npc_id = &"don_livio"
 weight = 4.0
 

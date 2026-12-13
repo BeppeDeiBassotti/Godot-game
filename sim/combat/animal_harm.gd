@@ -58,11 +58,13 @@ static func fact_weight(killed: bool) -> float:
 
 ## Il padrone ha visto (o è lì): stima giù tramite il ricordo, ostilità su, umore giù.
 ## Restituisce il grado di ostilità che ne esce.
-static func on_owner(owner: NpcMind, attacker_id: StringName, killed: bool) -> int:
+static func on_owner(owner: NpcMind, attacker_id: StringName, killed: bool, now := -1.0) -> int:
 	var rel := owner.relationship_with(attacker_id)
 	Assault.set_level(rel, OWNER_LEVEL_KILLED if killed else OWNER_LEVEL_HURT)
 	rel.trust = clampf(rel.trust - (40.0 if killed else 15.0), -100.0, 100.0)
 	owner.agent.add_mood(OWNER_MOOD_KILLED if killed else OWNER_MOOD_HURT)
+	if killed and now >= 0.0:
+		MoodRules.mourn(owner, now, &"bestia")
 	return rel.hostility
 
 
@@ -71,7 +73,7 @@ static func on_owner(owner: NpcMind, attacker_id: StringName, killed: bool) -> i
 ## mia bestia" (chi è stato non lo sa, se non l'ha visto). Restituisce i fatti da
 ## raccontare, uno per bestia (Memory con soggetto LockRules.SOMEONE).
 ## `place` = dove si trova adesso il padrone.
-static func notice_dead(owner: NpcMind, registry: AnimalRegistry, place: StringName) -> Array[Memory]:
+static func notice_dead(owner: NpcMind, registry: AnimalRegistry, place: StringName, now := -1.0) -> Array[Memory]:
 	var out: Array[Memory] = []
 	if owner == null or owner.is_asleep() or owner.is_knocked_out() or place == &"":
 		return out
@@ -80,6 +82,8 @@ static func notice_dead(owner: NpcMind, registry: AnimalRegistry, place: StringN
 			continue
 		registry.owner_learned(id)
 		owner.agent.add_mood(OWNER_MOOD_KILLED)
+		if now >= 0.0:
+			MoodRules.mourn(owner, now, &"bestia")
 		var m := Memory.new()
 		m.subject = LockRules.SOMEONE
 		m.verb = VERB_KILLED

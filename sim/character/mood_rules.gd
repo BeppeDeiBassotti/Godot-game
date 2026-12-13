@@ -19,13 +19,21 @@ const SHAKEN := &"scosso"
 const ANGRY := &"arrabbiato"
 ## Scosso e arrabbiato possono anche essere messi per qualche ora con set_for() (un
 ## pugno preso: Assault.mood_after_hit), oltre che calcolati.
-const NAMES := {&"terrorizzato": "terrorizzato", &"scosso": "scosso", &"arrabbiato": "arrabbiato"}
+const NAMES := {&"terrorizzato": "terrorizzato", &"scosso": "scosso", &"in_lutto": "in lutto", &"arrabbiato": "arrabbiato"}
+## In lutto (prova di gioco del 13/12/2026: Ottavio restava "contento" dopo che gli avevi
+## ammazzato il cane): per un morto a cui voleva bene o una sua bestia ammazzata. Cammina
+## piano, la compagnia gli dice poco. Lo mette mourn().
+const MOURNING := &"in_lutto"
+const MOURNING_HOURS := 48.0
+const MOURNING_SOCIAL := 0.5
 ## Quante ore resta scosso dopo la fine del terrore.
 const SHAKEN_HOURS := 6.0
 ## Soddisfazione sotto cui è arrabbiato (l'ultima soglia di WORDS).
 const ANGRY_BELOW := 20.0
+## Le spinte all'umore (AgentState.mood_bonus) da cui la soddisfazione bassa è rabbia.
+const ANGRY_MOOD := -10.0
 ## Andatura per stato: velocità rispetto al passo normale; terrorizzato corre.
-const PACE := {&"scosso": 0.75, &"arrabbiato": 1.1}
+const PACE := {&"scosso": 0.75, &"in_lutto": 0.8, &"arrabbiato": 1.1}
 ## Da scosso le azioni in compagnia valgono così.
 const SHAKEN_SOCIAL := 0.4
 
@@ -45,7 +53,11 @@ static func state(mind: NpcMind, now: float) -> StringName:
 		return TERRIFIED
 	if is_shaken(mind, now):
 		return SHAKEN
-	if has(mind, ANGRY, now) or mind.satisfaction < ANGRY_BELOW:
+	if has(mind, MOURNING, now):
+		return MOURNING
+	# arrabbiato per quello che è successo (un colpo all'umore), non per la sola fame
+	# o il sonno (revisione 13/12/2026, M6)
+	if has(mind, ANGRY, now) or (mind.satisfaction < ANGRY_BELOW and mind.agent.mood_bonus <= ANGRY_MOOD):
 		return ANGRY
 	return &""
 
@@ -104,14 +116,62 @@ static func action_factor(mind: NpcMind, action: NpcAction, ctx: WorldContext, n
 	var factor := 1.0
 	if is_shaken(mind, now) and action.satisfies.has(&"socialita"):
 		factor = SHAKEN_SOCIAL  # le ore dopo lo spavento: niente compagnia
+	elif has(mind, MOURNING, now) and action.satisfies.has(&"socialita"):
+		factor = MOURNING_SOCIAL
 	if action.target_place == &"":
+		# un posto scelto per etichetta (l'acqua, la panca): chi ha paura ci va solo se
+		# ce n'è uno in casa sua
+		if action.target_tag != &"" and has(mind, TERRIFIED, now) and not _home_has_tag(mind, action.target_tag, ctx):
+			factor *= TERRIFIED_AWAY
 		return factor
 	var place: PlaceInfo = ctx.places.get(action.target_place)
 	var home := place != null and Household.same_home(place.owner_id, mind.npc_id, ctx.households)
 	factor *= MindMemory.place_factor(mind, action.target_place, home)
-	if has(mind, TERRIFIED, now) and not home:
+	# l'orto o il cortile di casa sono fuori: chi ha paura sta tra i muri (revisione, I4)
+	if has(mind, TERRIFIED, now) and not shelters(mind, place, ctx.households, ctx.buildings):
 		factor *= TERRIFIED_AWAY
 	return factor
+
+
+static func _home_has_tag(mind: NpcMind, tag: StringName, ctx: WorldContext) -> bool:
+	for p: PlaceInfo in ctx.places.values():
+		if p.tags.has(tag) and shelters(mind, p, ctx.households, ctx.buildings):
+			return true
+	return false
+
+
+## `place` è casa sua E tra i muri (non l'orto, non il cortile). Senza pianta
+## (`buildings` null, nei test) basta che sia casa sua.
+static func shelters(mind: NpcMind, place: PlaceInfo, households: Dictionary, buildings: BuildingZones) -> bool:
+	if place == null or not Household.same_home(place.owner_id, mind.npc_id, households):
+		return false
+	if place.id == mind.home_place:
+		return true  # la sua casa, anche se è un riparo all'aperto (Bill)
+	return buildings == null or buildings.is_empty() or buildings.building_at(place.position + Vector3.UP * 0.5) != &""
+
+
+## `mind` è in lutto per `cause` (un morto, una bestia) per MOURNING_HOURS ore.
+static func mourn(mind: NpcMind, now: float, cause: StringName) -> void:
+	if mind != null and not mind.is_dead():
+		set_for(mind, MOURNING, now + MOURNING_HOURS, cause)
+
+
+## Da terrorizzato c'è sempre una scelta: stare chiuso in casa (revisione 13/12/2026, C1).
+## Un'azione fatta qui e non nei dati perché vale per tutti e solo da terrorizzati: la
+## sceglie choose_action con HIDE_SCORE, che vince sulle azioni fuori casa (moltiplicate
+## per TERRIFIED_AWAY) e perde contro quelle in casa che servono davvero (dormire, mangiare).
+const HIDE_ID := &"rintanarsi"
+const HIDE_SCORE := 0.5
+
+
+static func hide_action(home_place: StringName) -> NpcAction:
+	var a := NpcAction.new()
+	a.id = HIDE_ID
+	a.display_name = "Stare chiuso in casa"
+	a.target_place = home_place
+	a.duration_hours = 1.0
+	a.interruptible = true
+	return a
 
 
 ## Gli umori forti attivi, per F3 ("" se nessuno). `causes`: causa -> parole.

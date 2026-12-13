@@ -241,7 +241,7 @@ static func lines() -> Dictionary:
 		"mondo_fatto": ["Che odore, figliolo. Non è incenso. E quegli occhi... ha fumato qualcosa di strano, vero?", "Ehm. Ha gli occhi rossi come le candele votive. Non è il freddo, vero?"],
 		"mondo_ferito": ["Figliolo, ma lei sanguina! Si fermi, si sieda. Chiamo il dottore. Chiamo qualcuno. Chiamo tutti."],
 		"mondo_impegno": ["Devo andare tra poco: alle {ora}, {impegno}. Se ritardo, il Signore aspetta. Gli altri no."],
-		"mondo_impegno_ora": ["Mi trova nel bel mezzo di {impegno}. Due minuti, figliolo. Uno e mezzo."],
+		"mondo_impegno_ora": ["Mi trova nel bel mezzo di una cosa: {impegno}. Due minuti, figliolo. Uno e mezzo."],
 		"mondo_impegno_ritardo": ["Oddio, è tardi! Dovevo già essere lì: {impegno}. Mi aspettano tutti. Che figura."],
 		"mondo_legame_coppia": ["Lo sa già, vero? Io e {chi}... ehm, sì. Ci vediamo. Il paese parla. Il paese parla sempre."],
 		"mondo_legame_cotta": ["Non lo dica a nessuno: {chi}... ehm. Quando passa, mi dimentico il Pater Noster. Tutto."],

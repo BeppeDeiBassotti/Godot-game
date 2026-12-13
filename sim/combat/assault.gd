@@ -129,15 +129,30 @@ static func on_hit(victim: NpcMind, attacker_id: StringName, gun: bool) -> Hosti
 
 ## L'umore di chi è stato appena colpito e ora reagisce con `level`: scosso se scappa,
 ## arrabbiato se risponde o ti caccia; la soddisfazione cala subito (non solo pian piano).
-static func mood_after_hit(victim: NpcMind, level: Hostility.Level, now: float) -> void:
+static func mood_after_hit(victim: NpcMind, level: Hostility.Level, now: float, attacker_id: StringName = &"") -> void:
 	if victim == null or victim.is_dead():
 		return
+	# e si vede subito in faccia e nella nuvoletta: paura o rabbia (prima: nessuna reazione)
 	if level == Hostility.Level.FLEEING:
 		MoodRules.set_for(victim, MoodRules.SHAKEN, now + SHAKEN_HOURS, &"colpito")
+		ReactionRules.react(victim, Reaction.Kind.ALARM, attacker_id, now, true)
 	else:
 		MoodRules.set_for(victim, MoodRules.ANGRY, now + ANGRY_HOURS, &"colpito")
+		ReactionRules.react(victim, Reaction.Kind.ANGER, attacker_id, now, true)
 	victim.agent.add_mood(HIT_MOOD)
 	victim.satisfaction = clampf(victim.satisfaction + HIT_MOOD, 0.0, 100.0)
+
+
+## Chi ha visto picchiare qualcuno non torna subito a scherzare: scosso se è scappato o
+## ti ha solo avvertito, arrabbiato se è intervenuto. Dura poco (WITNESS_HOURS).
+const WITNESS_HOURS := 1.0
+
+
+static func witness_mood(witness: NpcMind, level: Hostility.Level, now: float) -> void:
+	if witness == null or witness.is_dead():
+		return
+	var status := MoodRules.ANGRY if level in [Hostility.Level.HOSTILE, Hostility.Level.ATTACKING] else MoodRules.SHAKEN
+	MoodRules.set_for(witness, status, now + WITNESS_HOURS, &"visto_picchiare")
 
 
 ## Scappa ancora da chi gli viene incontro? Appena colpito sì; passato FLEE_FRESH_HOURS,

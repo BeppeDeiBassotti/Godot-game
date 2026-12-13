@@ -55,7 +55,7 @@ static func lines() -> Dictionary:
 		"chiedi_posto_nonpiace": ["{luogo}? Ci vado solo se c'è un ferito. E anche allora, malvolentieri."],
 		"chiedi_posto_paura": ["{luogo}? Preferisco di no. Ci ho lasciato un pezzo di sonno, e non l'ho più ritrovato."],
 		"chiedi_posto_piace": ["{luogo}? Ottimo. Ci vado a camminare. Mezz'ora al giorno, prescrizione mia."],
-		"chiedi_posto_vado": ["{luogo}? Alle {ora}, per {impegno}. Se la schiena me lo permette."],
+		"chiedi_posto_vado": ["{luogo}? Alle {ora}: {impegno}. Se la schiena me lo permette."],
 		"chiedi_rifiuto": ["Degli altri non parlo. Se lo facessi, domani parlerei di Lei.", "Il segreto professionale non va in vacanza. Neanche per Lei."],
 		"chiedi_segreto_scappa": ["Io non ho detto niente, intesi. Ma {voce}. E adesso mi misuro la pressione.", "Non l'ha sentito da me, eh. Però {voce}. Ecco, mi è scappato. Pessimo sintomo."],
 		"chiedi_vero_altro": ["No. Non è stato {chi}. È stato {altro}: l'ho visto io, con questi occhi. Che ci vedono ancora, grazie a Dio.", "Sbagliano persona. {chi} non c'entra niente: era {altro}. Diagnosi certa."],

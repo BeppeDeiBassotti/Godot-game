@@ -1123,7 +1123,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_bjnf8"]
 script = ExtResource("1_6bxsp")
 situation = &"tra_impegno"
-text = "Dopo, {chi}! Devo {impegno}."
+text = "Dopo, {chi}! Ho da fare: {impegno}."
 npc_id = &"nino"
 weight = 4.0
 
@@ -2193,14 +2193,14 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_p5oqs"]
 script = ExtResource("1_6bxsp")
 situation = &"chiedi_posto_vado"
-text = "{luogo}? Ci vado alle {ora}! Devo {impegno}."
+text = "{luogo}? Ci vado alle {ora}! Ho da fare: {impegno}."
 npc_id = &"nino"
 weight = 4.0
 
 [sub_resource type="Resource" id="Resource_7b824"]
 script = ExtResource("1_6bxsp")
 situation = &"chiedi_posto_vado"
-text = "{luogo}? Alle {ora}! C'è da {impegno}. La mamma ha detto."
+text = "{luogo}? Alle {ora}! C'è da fare: {impegno}. La mamma ha detto."
 npc_id = &"nino"
 weight = 4.0
 
@@ -3566,7 +3566,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_btel7"]
 script = ExtResource("1_6bxsp")
 situation = &"mondo_impegno"
-text = "Ho poco tempo! Alle {ora} devo {impegno}."
+text = "Ho poco tempo! Alle {ora} ho da fare: {impegno}."
 npc_id = &"nino"
 weight = 4.0
 
@@ -3580,7 +3580,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_6xcyp"]
 script = ExtResource("1_6bxsp")
 situation = &"mondo_impegno_ritardo"
-text = "Oh no, è tardi! Dovevo già {impegno}. Corro!"
+text = "Oh no, è tardi! Dovevo già essere là: {impegno}. Corro!"
 npc_id = &"nino"
 weight = 4.0
 
@@ -5148,7 +5148,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_dm3qo"]
 script = ExtResource("1_6bxsp")
 situation = &"tra_impegno"
-text = "Scappo, {chi}! Devo {impegno}."
+text = "Scappo, {chi}! Ho da fare: {impegno}."
 npc_id = &"nino"
 weight = 4.0
 

@@ -169,3 +169,77 @@ func test_courage_sets_the_panic_threshold_and_how_long_it_lasts() -> void:
 	assert_true(Assault.courage(p, 0.0, 100.0, false) >= Assault.FIGHT_AT, "chi ha coraggio affronta")
 	assert_true(Assault.courage(q, 0.0, 100.0, false) < Assault.FIGHT_AT, "chi non ne ha cede")
 	assert_true(Assault.courage(Personality.new(), 0.0, 100.0, false) == 40.0, "a carattere tutto 50 come prima")
+
+
+## Revisione 13/12/2026, C1: quando nasce il terrore la mente ci ripensa subito e sceglie
+## di stare chiusa in casa; quando passa ci ripensa di nuovo.
+func test_terror_makes_the_mind_choose_again_and_hide() -> void:
+	var rosa := _mind(&"rosa")
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.hour = 10.0
+	var home := PlaceInfo.create(rosa.home_place, Vector3.ZERO)
+	home.owner_id = &"rosa"
+	ctx.places = {rosa.home_place: home}
+	rosa.tick(0.1, ctx)
+	Terror.on_corpse(rosa, 1, ctx.total_hours())
+	rosa.tick(0.05, ctx)
+	# chiusa in casa, o qualcosa che fa in casa sua (lavarsi, mangiare): mai fuori
+	assert_eq(rosa.current_target, rosa.home_place, "sceglie subito qualcosa in casa, non resta su %s" % (rosa.current.display_name if rosa.current != null else "niente"))
+	assert_true(rosa.last_scores.has(MoodRules.HIDE_ID), "stare chiusa in casa è tra le scelte")
+	MoodRules.set_for(rosa, MoodRules.TERRIFIED, ctx.total_hours() - 0.01, &"morti")
+	rosa.tick(0.05, ctx)
+	assert_true(rosa.current == null or rosa.current.id != MoodRules.HIDE_ID, "passato il terrore torna alla sua vita")
+
+
+## I4: l'orto di casa è all'aperto: per chi ha paura non è un riparo.
+func test_the_garden_is_not_a_shelter() -> void:
+	var rosa := _mind(&"rosa")
+	var zones := BuildingZones.new()
+	zones.add(&"casa_rosa", Transform3D.IDENTITY, AABB(Vector3(-3, 0, -3), Vector3(6, 4, 6)), true)
+	var households := {}
+	var inside := PlaceInfo.create(&"cucina_rosa", Vector3(0, 0, 0))
+	inside.owner_id = &"rosa"
+	var garden := PlaceInfo.create(&"orto_rosa", Vector3(8, 0, 0))
+	garden.owner_id = &"rosa"
+	assert_true(MoodRules.shelters(rosa, inside, households, zones))
+	assert_false(MoodRules.shelters(rosa, garden, households, zones), "l'orto è fuori dai muri")
+
+
+## M6: chi ha solo fame è scontento, non arrabbiato.
+func test_hunger_alone_is_not_anger() -> void:
+	var rosa := _mind(&"rosa")
+	rosa.satisfaction = 10.0
+	assert_eq(MoodRules.state(rosa, 10.0), &"", "affamata non vuol dire arrabbiata")
+	rosa.agent.add_mood(-20.0)
+	assert_eq(MoodRules.state(rosa, 10.0), MoodRules.ANGRY, "dopo un torto sì")
+
+
+## Prova di gioco 13/12/2026: Ottavio "contento" dopo la morte del cane.
+func test_a_killed_animal_leaves_the_owner_in_mourning() -> void:
+	var ottavio := _mind(&"ottavio")
+	AnimalHarm.on_owner(ottavio, AgentState.PLAYER_ID, true, 10.0)
+	assert_eq(MoodRules.state(ottavio, 11.0), MoodRules.MOURNING)
+	assert_eq(MoodRules.word(ottavio, 11.0), "in lutto")
+	assert_false(MoodRules.has(ottavio, MoodRules.MOURNING, 10.0 + MoodRules.MOURNING_HOURS + 1.0), "poi passa")
+
+
+func test_who_loved_the_dead_is_in_mourning() -> void:
+	var rosa := _mind(&"rosa")
+	var gigi := _mind(&"gigi")
+	var minds := {&"rosa": rosa, &"gigi": gigi}
+	rosa.relationship_with(&"gigi").adjust_lasting(80.0, 80.0)
+	Mortality.on_death(minds, &"gigi", 10.0)
+	assert_eq(MoodRules.state(rosa, 10.5), MoodRules.MOURNING, "stima %.0f" % rosa.regard_for(&"gigi"))
+
+
+func test_after_a_fright_no_cheerful_small_talk() -> void:
+	var rosa := _mind(&"rosa")
+	var gigi := _mind(&"gigi")
+	var ctx := WorldContext.new()
+	ctx.hour = 10.0
+	Assault.witness_mood(rosa, Hostility.Level.WARNING, ctx.total_hours())
+	var lines := Chatter.script(rosa, gigi, [], [] as Array[Memory], ctx)
+	assert_eq(lines[0]["situation"], &"tra_saluto_teso")
+	var small: Array = lines.filter(func(l: Dictionary) -> bool: return String(l["situation"]).begins_with("tra_tempo"))
+	assert_true(small.is_empty(), "niente chiacchiere sul tempo")

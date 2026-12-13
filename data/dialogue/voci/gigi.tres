@@ -2173,7 +2173,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_3q48a"]
 script = ExtResource("1_8mg1r")
 situation = &"chiedi_posto_vado"
-text = "{luogo}? Alle {ora} ci sono anch'io. Ho {impegno}. Se arrivi prima, scaldami la sedia."
+text = "{luogo}? Alle {ora} ci sono anch'io. Ho da fare: {impegno}. Se arrivi prima, scaldami la sedia."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -3733,7 +3733,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_xtdoj"]
 script = ExtResource("1_8mg1r")
 situation = &"mondo_impegno"
-text = "Ho poco tempo, campione: alle {ora} c'è {impegno}. Il dovere chiama. Anche se io non rispondo mai al primo squillo."
+text = "Ho poco tempo, campione: alle {ora} ho da fare: {impegno}. Il dovere chiama. Anche se io non rispondo mai al primo squillo."
 npc_id = &"gigi"
 weight = 4.0
 
@@ -4899,7 +4899,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_whbgq"]
 script = ExtResource("1_8mg1r")
 situation = &"rissa_avverte"
-text = "Ohé! Giù le mani, o chiamo mezzo paese! E mezzo paese è al banco, a due passi!"
+text = "Ohé! Giù le mani, o chiamo mezzo paese!"
 npc_id = &"gigi"
 weight = 4.0
 
@@ -4927,7 +4927,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4am7q"]
 script = ExtResource("1_8mg1r")
 situation = &"rissa_ostile"
-text = "Vattene, attaccabrighe! Qui si beve, non si mena!"
+text = "Vattene, attaccabrighe! Da me si beve, non si mena!"
 npc_id = &"gigi"
 weight = 4.0
 
@@ -5758,7 +5758,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_rqlc1"]
 script = ExtResource("1_8mg1r")
 situation = &"tra_impegno"
-text = "Scappo, {chi}, che tra poco ho {impegno}. Il resto della trota te lo racconto dopo."
+text = "Scappo, {chi}, che tra poco ho da fare: {impegno}. Il resto della trota te lo racconto dopo."
 npc_id = &"gigi"
 weight = 4.0
 

@@ -351,7 +351,7 @@ static func lines() -> Dictionary:
 		"rissa_avverte": ["Ehi! Giù le mani, o chiamo l'appuntato! Lo chiamo davvero!"],
 		"rissa_difende": ["Lasci stare, vigliacco! Se la prenda con uno della sua taglia!"],
 		"rissa_fuga": ["Aiuto! Nino, chiudi la porta! Aiuto!"],
-		"rissa_ostile": ["Fuori dal mio negozio, delinquente! Fuori!", "Via di qui! E non torni neanche per pagare!"],
+		"rissa_ostile": ["Via, delinquente! Fuori dai piedi!", "Via di qui! E non torni neanche per pagare!"],
 
 		# risposte scritte (FreeTalk)
 		"scritto_chi": ["Di chi parla? Mi faccia un nome, che lo cerco sul quaderno.", "Chi? Qui siamo pochi, ma non così pochi. Un nome."],
@@ -415,7 +415,7 @@ static func lines() -> Dictionary:
 		"tra_giu": ["Lascia stare, {chi}. Oggi non tornano neanche i conti, figurati il resto."],
 		"tra_grazie": ["{chi}, volevo dirti grazie: {motivo}. Te lo segno in verde."],
 		"tra_grazie_risposta": ["Figurati. Tra noi non si tiene il conto. Quasi."],
-		"tra_impegno": ["Scappo, {chi}, che tra poco ho {impegno}."],
+		"tra_impegno": ["Scappo, {chi}, che tra poco ho da fare: {impegno}."],
 		"tra_invito": ["Stasera un bicchiere all'osteria, {chi}? Pago io. Il primo."],
 		"tra_invito_no": ["Stasera no. Devo fare i conti del mese."],
 		"tra_invito_si": ["Volentieri! Lascio Nino coi compiti e arrivo."],

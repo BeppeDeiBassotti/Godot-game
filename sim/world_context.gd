@@ -84,6 +84,9 @@ func lives_at(npc_id: StringName, place: PlaceInfo) -> bool:
 ## Luoghi chiusi a chiave adesso (place_id -> padrone): la porta di casa ha lo
 ## stesso id del luogo. Solo chi ci abita, che ha la chiave, ci entra.
 var locked_places: Dictionary = {}
+## La pianta degli edifici (WorldState.buildings): chi è tra i muri e chi all'aperto.
+## Null nei test che non la danno: lì ogni posto di casa conta come dentro.
+var buildings: BuildingZones
 
 
 ## Vero se `npc_id` non può entrare in `place`: porta chiusa a chiave e non è casa sua.
