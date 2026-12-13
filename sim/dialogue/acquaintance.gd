@@ -10,6 +10,8 @@ extends RefCounted
 
 ## Come si legge chi non si è ancora presentato.
 const STRANGER := "???"
+## Come si chiama nelle frasi chi non si è ancora presentato.
+const STRANGER_WORDS := "uno sconosciuto"
 ## Situazioni di frasario (facoltative) con la battuta di ripiego.
 const LINES := {
 	&"presentazione": "Non ci conosciamo, mi pare. Io sono {nome}.",
@@ -73,6 +75,17 @@ static func names_a_stranger(s: DialogueSession, text: String) -> bool:
 ## presentato (averne sentito parlare non dice che faccia ha).
 static func shown_name(knowledge: PlayerKnowledge, id: StringName, real: String) -> String:
 	return real if knows_name(knowledge, id) else STRANGER
+
+
+## L'avviso di una voce origliata: "Hai sentito Rosa dire a Gigi: …". Chi non si è
+## ancora presentato è "uno sconosciuto"; senza `listener_id` (o se parlava al
+## giocatore) resta "Hai sentito Rosa dire: …".
+static func overheard_text(knowledge: PlayerKnowledge, speaker_id: StringName, speaker_name: String, listener_id: StringName, listener_name: String, what: String) -> String:
+	var who := speaker_name if knows_name(knowledge, speaker_id) else STRANGER_WORDS
+	if listener_id == &"" or listener_id == LineGrammar.PLAYER or listener_id == AgentState.PLAYER_ID:
+		return "Hai sentito %s dire: %s" % [who, what]
+	var to := listener_name if knows_name(knowledge, listener_id) else STRANGER_WORDS
+	return "Hai sentito %s dire a %s: %s" % [who, to, what]
 
 
 ## Il giocatore sa come si chiama chi ha davanti (si sono presentati)?
