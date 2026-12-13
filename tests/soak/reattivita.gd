@@ -267,7 +267,7 @@ func _drop_apple(at: Vector3) -> void:
 
 func _snapshot() -> Dictionary:
 	var mind: NpcMind = _subject.get(&"mind")
-	var pivot: Node3D = _subject.get(&"_gaze_pivot")
+	var pivot: Node3D = (_subject.get(&"head_look") as Object).get(&"gaze_pivot")
 	return {
 		"yaw": _subject.rotation.y,
 		"head": pivot.rotation.y if pivot != null else 0.0,

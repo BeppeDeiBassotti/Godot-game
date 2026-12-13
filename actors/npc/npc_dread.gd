@@ -57,7 +57,7 @@ func update(delta: float, player: Character, dist: float, seen: bool) -> bool:
 				_say()
 				handled = true
 		Offense.Stance.FLEES:
-			if dist < Npc.FLEE_DISTANCE and (seen or dist < 5.0):
+			if dist < NpcPlayerReaction.FLEE_DISTANCE and (seen or dist < 5.0):
 				_npc.move_input = _npc.steer_to(_npc.flee_point(player.global_position - _npc.global_position))
 				_npc.wants_sprint = true
 				_say()

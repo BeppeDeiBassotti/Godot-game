@@ -40,7 +40,7 @@ func tick(delta: float) -> void:
 		return
 	_check_left = CHECK_SECONDS
 	var mind := _npc.mind
-	if _left > 0.0 or mind.is_asleep() or _npc.conversation_partner != null or not _npc._near_player(DETAIL_DISTANCE):
+	if _left > 0.0 or mind.is_asleep() or _npc.conversation_partner != null or not _npc.near_player(DETAIL_DISTANCE):
 		return
 	var now := NpcReflex._seconds()
 	var forward := -_npc.global_transform.basis.z
