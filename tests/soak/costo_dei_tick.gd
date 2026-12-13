@@ -76,7 +76,7 @@ func _physics_process(_delta: float) -> bool:
 ## momento in cui la macchina è occupata non sposta il limite.
 func _reference() -> float:
 	var best := INF
-	for attempt in 3:
+	for _attempt in 3:
 		var t0 := Time.get_ticks_usec()
 		var d := {}
 		var total := 0.0
@@ -84,7 +84,8 @@ func _reference() -> float:
 			var key := StringName("k%d" % (i % 16))
 			d[key] = float(d.get(key, 0.0)) + sqrt(float(i))
 			total += float(d[key]) * 0.5
-		best = minf(best, (Time.get_ticks_usec() - t0) / 1000.0)
+		if total >= 0.0:  # usa il risultato, così il conto non si salta
+			best = minf(best, (Time.get_ticks_usec() - t0) / 1000.0)
 	return best
 
 
@@ -117,7 +118,7 @@ func _measure(world: Node, label: String) -> void:
 	var ctx_usec := 0
 	for i in BLOCKS * BLOCK_TICKS:
 		if i % BLOCK_TICKS == 0:
-			clock.time.total_hours = saved + hours * (i / BLOCK_TICKS) / BLOCKS
+			clock.time.total_hours = saved + hours * floorf(float(i) / BLOCK_TICKS) / BLOCKS
 		clock.time.total_hours += step
 		var elapsed: float = clock.time.total_hours - last
 		last = clock.time.total_hours

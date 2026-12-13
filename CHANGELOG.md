@@ -18,6 +18,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
+- **Il pensiero del paese costa il 40% in meno** (PR #NUM): chi ha un bisogno urgente o un impegno in arrivo, e non trova niente di meglio di quello che sta facendo, non si rimette a scegliere a ogni pensiero ma ogni pochi minuti di gioco; i controlli dello stesso fotogramma usano una sola fotografia del mondo e le botteghe si aggiornano una volta per giro. Con 16 abitanti da 3,4 a 2 millisecondi al secondo.
+- **Il costo del pensiero è in CI** (PR #NUM): `costo_dei_tick` gira a ogni PR con un limite relativo alla macchina (un lavoro di riferimento fisso), al ritmo vero del gioco.
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
