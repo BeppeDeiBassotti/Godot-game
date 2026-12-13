@@ -10,6 +10,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Interazione
 - **Al banco si compra e si vende sempre** (PR #286): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
+- **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
