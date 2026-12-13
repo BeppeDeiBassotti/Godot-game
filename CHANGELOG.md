@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- **I dialoghi nel registro della partita** (PR #296): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi". Sistemata anche la grammatica delle righe: niente più "Gigi trova tu in casa" o "Rosa ora è terrorizzato" (il giocatore è "il giocatore", gli umori sono nomi: terrore, spavento, rabbia).
+
 ### Mondo
 - **Prova «Pugno a Gigi» di nuovo verde**: la prova saltava alle 11 prima che la navmesh del paese fosse cotta, così Gigi e Rosa ricomparivano nello stesso punto del bancone, la fisica li spingeva fin sopra il soffitto dell'osteria e da lì Gigi non poteva scendere per correre dall'appuntato. Le prove `sparo_a_giulia` e `panico_in_piazza` ora aspettano la navmesh; e dopo un salto dell'ora due abitanti non ricompaiono più uno dentro l'altro (`NpcNavigation.free_spot`).
 - **Gigi non resta più incastrato in casa di Rosa**: ogni mattina si infilava nella fessura di 19 cm tra il lavello e il frigo, restava appeso a pochi centimetri dal pavimento e non arrivava all'osteria, che restava chiusa. Il frigo adesso è accostato al lavello in tutte le cucine uguali; la caduta ha un tetto (30 m/s) e il corpo un margine più largo, così uno spigolo non aggancia più nessuno.

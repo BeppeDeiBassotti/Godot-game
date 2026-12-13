@@ -19,6 +19,7 @@ const COLORS := {
 	EventLog.Kind.VEDE: Color(0.55, 0.85, 0.95),
 	EventLog.Kind.SENTE: Color(0.75, 0.9, 0.6),
 	EventLog.Kind.VOCI: Color(0.95, 0.75, 0.85),
+	EventLog.Kind.DIALOGO: Color(0.95, 0.9, 0.6),
 	EventLog.Kind.SFERA: Color(0.55, 0.85, 1.0),
 }
 

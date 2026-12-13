@@ -92,6 +92,9 @@ static func open_for(p_npc: Node3D, p_player: Node, at_door := false, threshold 
 	box.start(p_npc, p_player as Node3D, at_door, threshold)
 
 
+var _shown_labels: PackedStringArray = []
+
+
 func _ready() -> void:
 	add_to_group(&"dialogue_box")
 	root.visible = false
@@ -111,6 +114,25 @@ func _ready() -> void:
 	add_child(_ai)
 
 
+## Una riga di dialogo nel registro della partita (GameLog, categoria DIALOGO).
+func _log(npc_id: StringName, text: String) -> void:
+	GameLog.add(EventLog.Kind.DIALOGO, text, [npc_id, AgentState.PLAYER_ID] as Array[StringName])
+
+
+## La riga scelta dal giocatore, com'era scritta, con argomento e percentuale se ci sono.
+func _log_choice(index: int) -> void:
+	var o: DialogueOption = _choices[index]
+	var label := _shown_labels[index] if index < _shown_labels.size() else o.label
+	var extra: PackedStringArray = [DialogueOption.Kind.find_key(o.kind)]
+	if o.topic != null:
+		extra.append("argomento " + String(o.topic.id))
+	if o.person != &"":
+		extra.append("su " + String(o.person))
+	if o.chance >= 0:
+		extra.append("riuscita %d%%" % o.chance)
+	_log(session.mind.npc_id, "tu: «%s» (%s)" % [label, ", ".join(extra)])
+
+
 func is_open() -> bool:
 	return session != null or scene_view != null
 
@@ -126,6 +148,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	var mind: NpcMind = npc.mind
 	# chi è terrorizzato o cammina di fretta non si ferma: battuta sopra la testa (TalkGate)
 	if not at_door and npc.has_method(&"brushes_off") and npc.call(&"brushes_off"):
+		_log(mind.npc_id, "%s non si ferma a parlare e tira dritto (umore: %s)" % [mind.display_name, MoodRules.word(mind, GameClock.time.total_hours)])
 		npc = null
 		player = null
 		return
@@ -139,6 +162,9 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	session.stock = WorldState.stock_of(mind.npc_id)  # quello che può vendere dai suoi mobili qui
 	_learned_shown = 0
 	_heard_shown = 0
+	_log(mind.npc_id, "parli con %s%s · umore %s · stima per te %.0f" % [mind.display_name,
+		" (alla porta)" if at_door else (" (sulla soglia)" if threshold else ""),
+		MoodRules.word(mind, GameClock.time.total_hours), mind.regard_for(AgentState.PLAYER_ID)])
 	_report_facts()
 	if player.has_method("lock_controls"):
 		player.lock_controls(&"dialogo", true)
@@ -157,6 +183,7 @@ func _start_scene(mind: NpcMind) -> bool:
 	if waiting == null:
 		return false
 	scene_view = DialogueSceneView.new(self, WorldState.scene_works.begin(waiting, mind, here), mind, here)
+	_log(mind.npc_id, "parli con %s: parte la scena scritta «%s» (%s)" % [mind.display_name, waiting.title, waiting.id])
 	if player.has_method("lock_controls"):
 		player.lock_controls(&"dialogo", true)
 	npc.begin_conversation(player)
@@ -174,6 +201,8 @@ func close() -> void:
 		var view := scene_view
 		scene_view = null
 		view.finish()
+	if is_instance_valid(npc) and npc.get(&"mind") != null:
+		_log((npc.mind as NpcMind).npc_id, "fine del dialogo con %s" % (npc.mind as NpcMind).display_name)
 	session = null
 	_waiting_ai = false
 	_answer_edit.release_focus()
@@ -204,6 +233,8 @@ func choose(index: int) -> void:
 	if _garbled():
 		index = SubstanceTalk.misfire(index, _choices.size(), _rng)  # strafatto: parte un'altra riga
 	var asked_entry := session.entry_answer
+	_log_choice(index)
+	session.last_situation = &""  # così nel registro si vede la situazione di questa risposta, se c'è
 	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
 	_report_facts()
 	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
@@ -231,6 +262,7 @@ func _on_answer_written(text: String) -> void:
 	var asked_entry := session.entry_answer
 	if _garbled():
 		text = SubstanceTalk.garble(text, _rng, SubstanceTalk.TYPED_WORD_CHANCE)
+	session.last_situation = &""
 	if not session.say_text(text, WorldState.make_context(), WorldState.rng):
 		return
 	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
@@ -240,6 +272,7 @@ func _on_answer_written(text: String) -> void:
 	_understood = ""
 	if claim != null:
 		_understood = "Ha capito: %s" % claim.summary(session.names) if not claim.is_empty() else "Non ha capito la frase"
+	_log(session.mind.npc_id, "tu scrivi: «%s»%s" % [text, " · " + _understood.to_lower() if _understood != "" else ""])
 	_report_facts()
 	if ai and _ai.has_key():
 		await _voice_with_ai(text)
@@ -265,8 +298,11 @@ func _voice_with_ai(text: String) -> void:
 	_ai_line = said != ""
 	if said != "":
 		_pages = PackedStringArray([said])
+		_log(s.mind.npc_id, "%s (voce di Claude): «%s» · il gioco aveva deciso: «%s» [%s]" % [s.mind.display_name, said, scripted, s.last_situation])
 	else:
 		_pages = DialogueSession.beat_pages(s.npc_beats, s.npc_line)
+		_log(s.mind.npc_id, "%s: «%s» [%s] (Claude non ha risposto%s)" % [s.mind.display_name, scripted, s.last_situation,
+			": " + _ai.last_error if _ai.last_error != "" else ""])
 		if _ai.last_error != "":
 			_understood = "Claude: %s, risponde il gioco" % _ai.last_error
 	_page = 0
@@ -361,6 +397,8 @@ func _input(event: InputEvent) -> void:
 ## posto ma trasparenti, e compaiono alla fine: così la finestra non cambia
 ## altezza mentre si legge e la battuta non salta verso l'alto.
 func _show_line() -> void:
+	_log(session.mind.npc_id, "%s: «%s»%s" % [session.mind.display_name, " / ".join(DialogueSession.beat_pages(session.npc_beats, session.npc_line)),
+		" [%s]" % session.last_situation if session.last_situation != &"" else ""])
 	_ai_line = false
 	_pages = DialogueSession.beat_pages(session.npc_beats, session.npc_line)
 	_page = 0
@@ -432,6 +470,11 @@ func _show_choices() -> void:
 	if session.over or labels.is_empty():
 		labels = ["(Fine)"]
 		session.over = true
+	_shown_labels = labels
+	var offered: PackedStringArray = []
+	for i in labels.size():
+		offered.append("%d. %s" % [i + 1, labels[i]])
+	_log(session.mind.npc_id, "righe offerte: " + " | ".join(offered))
 	for i in labels.size():
 		var b := Button.new()
 		b.text = "%d.  %s" % [i + 1, labels[i]]
