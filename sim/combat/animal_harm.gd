@@ -16,6 +16,36 @@ const OWNER_LEVEL_KILLED := Hostility.Level.HOSTILE
 ## Umore tolto al padrone che lo viene a sapere.
 const OWNER_MOOD_HURT := -10.0
 const OWNER_MOOD_KILLED := -35.0
+## Quello che il padrone grida a chi gli ha toccato la bestia, per grado di ostilità
+## (situazioni del frasario, ripiego in LINES). Senza queste usciva la battuta dei furti
+## ("Ridammelo subito"), perché l'ostilità da sola non dice da cosa nasce.
+const SITUATIONS := {
+	Hostility.Level.WARNING: &"bestia_avvertimento",
+	Hostility.Level.HOSTILE: &"bestia_ostile",
+	Hostility.Level.FLEEING: &"bestia_fuga",
+}
+const LINES := {
+	&"bestia_avvertimento": "Ehi! Giù le mani dalla mia bestia!",
+	&"bestia_ostile": "Le mie bestie non si toccano! Sparisci!",
+	&"bestia_fuga": "Aiuto! Mi ammazza le bestie!",
+}
+## I fatti di roba: se l'ultimo torto è uno di questi, le parole sono quelle dei furti.
+const THEFT_VERBS: Array[StringName] = [&"stole_from", &"stole", &"took_away", &"moved_thing", &"missing_item", &"carries_item_of"]
+
+
+## La situazione da dire a `other` per questo grado, se l'ultimo torto che `owner` gli
+## ha visto fare è aver toccato una sua bestia; &"" se ce l'ha con lui per altro.
+static func situation_for(owner: NpcMind, other: StringName, level: Hostility.Level) -> StringName:
+	if owner == null or not SITUATIONS.has(level):
+		return &""
+	var beast := -INF
+	var theft := -INF
+	for m: Memory in owner.memory.about(other):
+		if (m.verb == VERB_HURT or m.verb == VERB_KILLED) and m.object == owner.npc_id:
+			beast = maxf(beast, m.game_time)
+		elif THEFT_VERBS.has(m.verb):
+			theft = maxf(theft, m.game_time)
+	return SITUATIONS[level] if beast > -INF and beast >= theft else &""
 
 
 static func fact_verb(killed: bool) -> StringName:

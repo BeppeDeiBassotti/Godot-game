@@ -16,14 +16,9 @@ Regole in Blender: non rinominare né togliere i nodi `Hips`, `Spine`, `Head`, b
 
 Gli altri modelli (case, oggetti, armi…) sono già file in `assets/modelli/`: salvi sopra lo stesso file e il gioco lo usa.
 
-## Impostazioni di esportazione da Blender (evitano texture doppie)
+## Esportare da Blender (texture)
 
-I modelli usano **una sola** texture condivisa, `assets/modelli/palette.png`. Se Blender ne incorpora o ne scrive una copia (`panchina_palette.png`, `textures/palette.png`) il gioco avvisa e il colore si rompe. Quindi:
-
-1. File → Esporta → glTF 2.0, formato **glTF Binary (.glb)**.
-2. Nel pannello a destra, sezione **Materiali**: Immagini = **Nessuna** (non esportare le immagini). Così il file continua a puntare alla palette già nel gioco, senza copiarla.
-3. Salva sopra lo stesso file in `assets/modelli/...`. Non aggiungere nessun'altra immagine accanto.
-4. Se Blender ha comunque scritto `palette.png`, `textures/` o un'immagine con il nome del modello, non committarli.
+Esporta come **glTF Binary (.glb)** con le impostazioni di base (Materiali: Immagini = Automatico). Il `.glb` contiene la palette dentro, e **Godot, importandolo, scrive da solo accanto al file una copia** `nome_palette.png` (+ `nome_palette.png.import`). Quel file **serve**: il modello importato lo usa. Va committato insieme al `.glb` e **non va cancellato**, altrimenti il modello sparisce nel gioco (è successo con la panchina). Se invece in Blender metti Immagini = Nessuna il modello perde i colori.
 
 ## File di lavoro di Blender
 
