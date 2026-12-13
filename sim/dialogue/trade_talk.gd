@@ -30,6 +30,7 @@ const LINES := {
 	&"commercio_vetrina": "<<Guardi|Guarda>> pure. Ecco quello che ho.",
 	&"commercio_niente": "Oggi non ho niente da vendere.",
 	&"commercio_mostra": "Sentiamo. Cosa <<ha|hai>>?",
+	&"commercio_niente_tuo": "Ma non <<ha|hai>> niente da vendere, mi pare.",
 	&"commercio_prezzo": "{oggetto}? Per <<lei|te>>, {prezzo}.",
 	&"commercio_offre": "Per {oggetto} <<le|ti>> do {prezzo}. Non di più.",
 	&"commercio_non_vende": "Quello non si vende.",
@@ -99,9 +100,15 @@ static func offerable(s: DialogueSession, except: ItemInstance = null) -> Array[
 	return out
 
 
-## Le righe nell'elenco principale.
+## Le righe nell'elenco principale. Al banco (CounterTalk) ci sono sempre tutte e due,
+## in cima, anche con la vetrina vuota o le tasche vuote: è un negozio, si va lì per
+## quello (regola dell'utente, 13/12/2026).
 static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
+	if s.at_counter:
+		out.append(_row(OPEN_BUY, "Vorrei comprare qualcosa…"))
+		out.append(_row(OPEN_SELL, "Vorrei vendere delle mie cose…"))
+		return out
 	if not willing(s):
 		return out
 	if not for_sale(s).is_empty():
@@ -128,7 +135,7 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 				var total := roundi(d.price * f)
 				if total >= 1 and total < d.price and total - d.barter_value >= 0 and total - d.barter_value <= money:
 					out.append(_row(OFFER, "Facciamo %s?" % Money.text(total - d.barter_value) if d.barter == null else "Ci aggiungo %s." % Money.text(total - d.barter_value), total))
-			if d.barter == null and not offerable(s, d.item).is_empty():
+			if d.barter == null and not s.at_counter and not offerable(s, d.item).is_empty():
 				out.append(_row(OPEN_BARTER, "<<Le|Ti>> do qualcosa in cambio…"))
 		else:
 			out.append(_row(ACCEPT, "Affare fatto: %s." % Money.text(d.price), d.price))
@@ -160,15 +167,25 @@ static func choose(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 		s.turns = maxi(s.turns - 1, 0)  # guardare la merce non stanca (TalkEnd)
 	match o.trade_op:
 		OPEN_BUY:
+			if not willing(s):
+				return _say(s, &"commercio_rifiuta", ctx, rng)
+			if for_sale(s).is_empty():
+				return _say(s, &"commercio_niente", ctx, rng)
 			s.trade_view = Deal.Side.BUY
-			return _say(s, &"commercio_vetrina" if not for_sale(s).is_empty() else &"commercio_niente", ctx, rng)
+			return _say(s, &"commercio_vetrina", ctx, rng)
 		OPEN_SELL:
+			if not willing(s):
+				return _say(s, &"commercio_rifiuta", ctx, rng)
+			if offerable(s).is_empty():
+				return _say(s, &"commercio_niente_tuo", ctx, rng)
 			s.trade_view = Deal.Side.SELL
 			return _say(s, &"commercio_mostra", ctx, rng)
 		PICK:
 			return pick(s, o.item, s.trade_view, ctx, rng)
 		ACCEPT, OFFER:
 			return offer(s, o.amount, ctx, rng)
+		OPEN_BARTER, BARTER when s.at_counter:
+			return CounterTalk.no_barter(s, ctx, rng)  # al banco si paga in soldi
 		OPEN_BARTER:
 			s.bartering = true
 			return _say(s, &"commercio_mostra", ctx, rng)
@@ -254,7 +271,7 @@ static func barter(s: DialogueSession, item: ItemInstance, ctx: WorldContext, rn
 ## Una frase scritta che parla di comprare, vendere o di una cifra (FreeTalk la manda qui).
 static func say_text(s: DialogueSession, c: Claim, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	if c.act == PhraseActs.OFFER and s.deal != null:
-		if s.at_counter and s.deal.barter == null and c.amount != s.deal.price:
+		if s.at_counter and c.amount != s.deal.price:
 			return CounterTalk.fixed_price(s, ctx, rng)  # al banco non si tratta
 		var words := " %s " % KeywordReader.normalise(c.text)
 		if c.amount < 0 and (words.contains("sconto") or words.contains("troppo car") or words.contains("costa troppo")):

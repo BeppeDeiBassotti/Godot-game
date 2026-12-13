@@ -3,20 +3,24 @@ extends RefCounted
 ## Chi sta al banco (logica pura, aiutante di DialogueSession e TradeTalk): la Pina al
 ## negozio, Rosa e Gigi all'osteria, quando sono al lavoro nella loro bottega
 ## (ShopRules.is_shop + RoleRules.on_duty). Regole decise dall'utente (05/12/2026):
-## - al banco i prezzi sono quelli: niente trattativa, né comprando né vendendo;
+## - al banco i prezzi sono quelli: niente trattativa, né comprando né vendendo, e
+##   niente baratto: è un'attività, si paga in soldi (13/12/2026);
+## - "Vorrei comprare qualcosa…" e "Vorrei vendere delle mie cose…" stanno sempre in
+##   cima al menu (TradeTalk.root_options);
 ## - mentre lavora non si mette a chiacchierare: "Non vorrei essere scortese, ma ora sto
 ##   lavorando. Vuoi comprare qualcosa? Se vuoi fare due chiacchiere troviamo un momento
 ##   più adatto", ognuno con la sua voce;
 ## - dopo ogni affare chiede "Desidera altro?" e ripropone subito la merce, così si
 ##   continua a comprare (o a vendergli roba) senza riaprire il dialogo.
 ## Situazioni facoltative `banco_chiacchiere`, `banco_prezzo_fisso`, `banco_altro`,
-## `banco_altro_vendi`, con ripiego in LINES.
+## `banco_altro_vendi`, `banco_niente_baratto`, con ripiego in LINES.
 
 const LINES := {
 	&"banco_chiacchiere": "Non <<vorrei|voglio>> essere scortese, ma ora sto lavorando. <<Vuole|Vuoi>> comprare qualcosa? Se <<vuole|vuoi>> fare due chiacchiere, troviamo un momento più adatto.",
 	&"banco_prezzo_fisso": "Al banco i prezzi sono questi: {prezzo}. Non si tratta.",
 	&"banco_altro": "<<Desidera|Vuoi>> altro?",
 	&"banco_altro_vendi": "<<Ha|Hai>> altro da vendermi?",
+	&"banco_niente_baratto": "Qui si paga in soldi. Niente baratti, mi spiace.",
 }
 
 
@@ -51,3 +55,9 @@ static func anything_else(s: DialogueSession, side: int, ctx: WorldContext, rng:
 		s.trade_view = Deal.Side.SELL
 		return s.say_or(&"banco_altro_vendi", ctx, rng, LINES[&"banco_altro_vendi"], {Challenge.LISTENER: Challenge.LISTENER_PLAYER})
 	return ""
+
+
+## Il giocatore prova a dare qualcosa in cambio: al banco si paga in soldi.
+static func no_barter(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	s.bartering = false
+	return s.say_or(&"banco_niente_baratto", ctx, rng, LINES[&"banco_niente_baratto"], {Challenge.LISTENER: Challenge.LISTENER_PLAYER})
