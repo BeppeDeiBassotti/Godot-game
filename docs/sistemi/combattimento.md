@@ -43,6 +43,10 @@ Uno sparo in paese (`WorldCombat.report_shot`) o un abitante colpito dal giocato
 - **Registro**: ogni passo esce da `WorldState.npc_event(npc_id, kind, detail)` e come riga `[allarme]` in console. Le battute di ripiego sono in `AlarmRules.LINES` (situazioni `allarme_*`).
 - Prova: `tests/unit/test_alarm.gd`, e sulla scena vera `tests/soak/sparo_a_giulia.gd`.
 
+**"Sei stato tu?"** (`sim/dialogue/alarm_talk.gd`, `AlarmTalk`, aiutante di `DialogueSession` come `ExplainTalk`): chi arriva a vedere e trova il giocatore senza prove (verdetto `teso` o `calmo`) lo chiama (`allarme_chiama`), gli va incontro (`NpcAlarm._ask`) e apre il dialogo: la domanda viene prima di tutto e si può solo rispondere (`DialogueOption.Kind.ALARM`, `move` = `AlarmTalk.Move`). Negare passa da `Persuasion.passes(AlarmTalk.deny_chance)` (ingannare se è stato lui, convincere se no); confessare e minacciare lo rendono colpevole per lui (fatto dedotto in `pending_facts`); la minaccia riuscita mette `note.silenced` (va a casa, non grida, non va dall'appuntato). Poi `AlarmBook.answered` gli fa decidere di nuovo la parte; chi gli ha creduto (`note.cleared`) lo grida (`allarme_scagiona`) e chi lo sente non lo richiede (verdetto `scagionato`). Chiede uno alla volta (`Alarm.asker`; gli altri `guarda`), l'autorità sempre per conto suo. Se il giocatore si allontana senza rispondere: `WorldAlarm.ran_off` (con un'arma in mano = è stato lui).
+
+**Aggressioni a mani nude** (`Alarm.is_minor()`: ferito, senza armi): la vittima e chi ha visto scelgono come sempre (quasi sempre uno corre a denunciare; `Justice` poi dà multa o cella), ma grida solo chi c'era, nessuno prende la parte "scappa" (la paura di chi le ha prese resta quella di `Assault`), e chi l'ha solo saputo affronta solo se ha almeno `AlarmRules.MINOR_FRIEND` di affetto per la vittima.
+
 ## Un morto in paese
 
 Chi va dall'appuntato gli dice anche chi è stato: lui lo va a cercare e lo porta in cella (vedi `docs/sistemi/legge.md`).

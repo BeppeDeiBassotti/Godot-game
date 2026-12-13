@@ -26,6 +26,8 @@ var warned_by: StringName = &""
 var warned_hour: float = -1.0
 ## L'ultima volta che qualcuno ha preso o cambiato parte (per il ripensamento).
 var last_change: float = 0.0
+## Chi sta chiedendo conto a chi ha trovato sul posto: uno alla volta (gli altri guardano).
+var asker: StringName = &""
 ## npc_id -> AlarmNote
 var notes: Dictionary = {}
 
@@ -39,6 +41,11 @@ func note_of(npc_id: StringName) -> AlarmNote:
 
 
 ## Peggiora (mai il contrario): uno sparo che diventa un ferito, un ferito che muore.
+## Una cosa da poco per il paese: uno picchiato a mani nude, ancora vivo (niente armi).
+func is_minor() -> bool:
+	return kind == KIND_WOUND and threat == ArmedRules.Threat.NONE
+
+
 func worsen(new_kind: StringName, new_victim: StringName, new_threat: int) -> void:
 	if int(RANK.get(new_kind, 0)) > int(RANK.get(kind, 0)):
 		kind = new_kind
@@ -54,7 +61,7 @@ func to_dict() -> Dictionary:
 	return {
 		"id": id, "kind": String(kind), "culprit": String(culprit), "victim": String(victim), "threat": threat,
 		"pos": [pos.x, pos.y, pos.z], "place": String(place), "hour": hour, "warned_by": String(warned_by),
-		"warned_hour": warned_hour, "last_change": last_change, "notes": ns,
+		"warned_hour": warned_hour, "last_change": last_change, "asker": String(asker), "notes": ns,
 	}
 
 
@@ -72,6 +79,7 @@ static func from_dict(d: Dictionary) -> Alarm:
 	a.warned_by = StringName(d.get("warned_by", ""))
 	a.warned_hour = float(d.get("warned_hour", -1.0))
 	a.last_change = float(d.get("last_change", 0.0))
+	a.asker = StringName(d.get("asker", ""))
 	var ns: Dictionary = d.get("notes", {})
 	for npc_id: String in ns:
 		a.notes[StringName(npc_id)] = AlarmNote.from_dict(ns[npc_id])

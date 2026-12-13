@@ -4,6 +4,8 @@ extends TestCase
 ## va sempre dall'appuntato.
 
 const PLAYER := AgentState.PLAYER_ID
+const BASE: PhraseBook = preload("res://data/dialogue/base_phrases.tres")
+const MENU: DialogueMenu = preload("res://data/dialogue/scelte_base.tres")
 
 
 func _mind(id: StringName) -> NpcMind:
@@ -145,6 +147,168 @@ func test_arriving_verdicts() -> void:
 	assert_eq(book.arrived(alarm, ernesto, {"who": PLAYER, "gun": true, "victim_down": true}, 10.1, rng), &"colto")
 	assert_eq(alarm.note_of(&"ernesto").culprit, PLAYER)
 	assert_eq(alarm.note_of(&"ernesto").victim, &"giulia")
+
+
+## Un contesto di dialogo con il libro degli allarmi (come WorldState.make_context).
+func _talk_ctx(book: AlarmBook, rng: RandomNumberGenerator, armed: bool) -> WorldContext:
+	var ctx := WorldContext.new()
+	ctx.rng = rng
+	ctx.day = 3
+	ctx.hour = 10.0
+	ctx.items = ItemRegistry.new()
+	ctx.player = AgentState.create(PLAYER)
+	ctx.places[&"piazza"] = PlaceInfo.new()
+	ctx.player_place = &"piazza"
+	ctx.alarms = book
+	if armed:
+		var gun := ctx.items.create(ItemDefinition.find(&"fucile"), PLAYER)
+		Inventory.transfer(gun, null, ctx.player.inventory, PLAYER, 0.0)
+		ctx.player.equip(gun, AgentState.SLOT_MAIN)
+	return ctx
+
+
+func _asked(book: AlarmBook, mind: NpcMind, rng: RandomNumberGenerator, armed: bool) -> Alarm:
+	var alarm := book.open(Alarm.KIND_SHOT, PLAYER, &"", ArmedRules.Threat.GUN, Vector3.ZERO, &"piazza", 10.0)
+	book.sense(alarm, mind, false, 40.0, 10.0, rng)
+	book.arrived(alarm, mind, {"who": PLAYER, "gun": armed}, 10.01, rng)
+	return alarm
+
+
+func _session(mind: NpcMind, ctx: WorldContext, rng: RandomNumberGenerator) -> DialogueSession:
+	ctx.npc_places[mind.npc_id] = &"piazza"
+	return DialogueSession.start(mind, ctx, [mind.phrase_book, BASE], MENU, rng, {})
+
+
+func _move(s: DialogueSession, move: int) -> DialogueOption:
+	for o in s.options():
+		if o.kind == DialogueOption.Kind.ALARM and o.move == move:
+			return o
+	return null
+
+
+func test_one_asks_the_others_watch() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var ernesto := _mind(&"ernesto")
+	var rosa := _mind(&"rosa")
+	var cop := _mind(&"cuccurullo")
+	var alarm := _asked(book, ernesto, rng, false)
+	assert_eq(alarm.asker, &"ernesto", "il primo che arriva chiede")
+	book.sense(alarm, rosa, false, 40.0, 10.0, rng)
+	assert_eq(book.arrived(alarm, rosa, {"who": PLAYER}, 10.02, rng), &"guarda", "il secondo sta a guardare")
+	assert_eq(alarm.note_of(&"rosa").asked, &"")
+	book.sense(alarm, cop, false, 40.0, 10.0, rng)
+	assert_eq(book.arrived(alarm, cop, {"who": PLAYER}, 10.03, rng), &"calmo", "l'appuntato chiede sempre, per conto suo")
+	assert_eq(alarm.note_of(&"cuccurullo").asked, PLAYER)
+
+
+func test_the_question_opens_the_dialogue() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var ernesto := _mind(&"ernesto")
+	var alarm := _asked(book, ernesto, rng, false)
+	var ctx := _talk_ctx(book, rng, false)
+	var s := _session(ernesto, ctx, rng)
+	assert_false(s.alarm_ask.is_empty(), "prima di tutto chiede conto dello sparo")
+	assert_true(s.npc_line != "", "e lo dice")
+	assert_eq(s.options().size(), 4, "si può solo rispondere")
+	assert_true(_move(s, AlarmTalk.Move.DENY) != null)
+	# confessare: adesso sa chi è stato, se lo ricorda e il discorso finisce
+	s.choose_option(_move(s, AlarmTalk.Move.CONFESS), ctx, rng)
+	var note := alarm.note_of(&"ernesto")
+	assert_eq(note.culprit, PLAYER)
+	assert_true(note.answered)
+	assert_true(s.over)
+	assert_eq(alarm.asker, &"", "un altro può chiedere")
+	assert_true(s.pending_facts.any(func(m: Memory) -> bool: return m.subject == PLAYER and m.verb == Gunfire.VERB_VILLAGE), "e nasce il fatto (lo porta fuori la finestra)")
+	assert_true(AlarmTalk.pending(ernesto, ctx) == null, "non lo chiede due volte")
+
+
+func test_denying_is_harder_with_a_gun_in_hand() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var ernesto := _mind(&"ernesto")
+	_asked(book, ernesto, rng, false)
+	var calm_ctx := _talk_ctx(book, rng, false)
+	var calm := AlarmTalk.deny_chance(_session(ernesto, calm_ctx, rng))
+	var book2 := AlarmBook.new()
+	var ernesto2 := _mind(&"ernesto")
+	var alarm := _asked(book2, ernesto2, rng, true)
+	var ctx := _talk_ctx(book2, rng, true)
+	var s := _session(ernesto2, ctx, rng)
+	assert_true(bool(s.alarm_ask["tense"]))
+	assert_true(AlarmTalk.deny_chance(s) < calm - 0.2, "con il fucile in mano negare convince molto meno")
+	# negare: o gli crede (scagionato) o no (con l'arma in mano: è stato lui)
+	s.choose_option(_move(s, AlarmTalk.Move.DENY), ctx, rng)
+	var note := alarm.note_of(&"ernesto")
+	assert_true(note.answered)
+	assert_true((note.cleared == PLAYER) != (note.culprit == PLAYER), "creduto oppure accusato, non tutte e due")
+
+
+func test_a_threat_can_silence() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var gigi := _mind(&"gigi")
+	var alarm := _asked(book, gigi, rng, true)
+	var note := alarm.note_of(&"gigi")
+	note.culprit = PLAYER
+	note.silenced = true
+	var sit := {"authority": &"cuccurullo", "distance": 5.0, "now": 10.0}
+	assert_eq(AlarmRules.choose(gigi, note, Alarm.KIND_SHOT, sit, rng), AlarmRules.Role.FLEE, "chi è stato zittito se ne va e basta")
+	assert_eq(AlarmRules.errand_fitness(gigi, note), -INF, "e non corre dall'appuntato")
+	var rosa := _mind(&"rosa")
+	book.sense(alarm, rosa, false, 40.0, 10.0, rng)
+	note.shout_at = 10.0
+	_run(book, {&"gigi": gigi, &"rosa": rosa}, {&"gigi": Vector3.ZERO, &"rosa": Vector3(5, 0, 0)}, rng, 10.0, 5.0)
+	assert_false(alarm.note_of(&"rosa").knows_who(), "e non lo dice a nessuno")
+
+
+func test_a_cleared_name_is_passed_on() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var ernesto := _mind(&"ernesto")
+	var rosa := _mind(&"rosa")
+	var alarm := _asked(book, ernesto, rng, false)
+	book.sense(alarm, rosa, false, 40.0, 10.0, rng)
+	alarm.note_of(&"ernesto").cleared = PLAYER
+	book.answered(alarm, &"ernesto", "non sono stato io", "gli crede", 10.02, rng)
+	_run(book, {&"ernesto": ernesto, &"rosa": rosa}, {&"ernesto": Vector3.ZERO, &"rosa": Vector3(5, 0, 0)}, rng, 10.02, 5.0)
+	assert_eq(alarm.note_of(&"rosa").cleared, PLAYER, "chi gli ha creduto lo dice agli altri")
+	assert_eq(book.arrived(alarm, rosa, {"who": PLAYER}, 10.1, rng), &"scagionato", "e loro non glielo richiedono")
+
+
+func test_running_off_armed_is_a_confession() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var ernesto := _mind(&"ernesto")
+	var alarm := _asked(book, ernesto, rng, true)
+	assert_true(book.ran_off(alarm, &"ernesto", PLAYER, true, 10.02, rng))
+	assert_eq(alarm.note_of(&"ernesto").culprit, PLAYER)
+	var book2 := AlarmBook.new()
+	var rosa := _mind(&"rosa")
+	var alarm2 := _asked(book2, rosa, rng, false)
+	assert_false(book2.ran_off(alarm2, &"rosa", PLAYER, false, 10.02, rng))
+	assert_false(alarm2.note_of(&"rosa").knows_who(), "senza arma resta solo il dubbio")
+
+
+## Preso a pugni all'osteria senza altri testimoni: la vittima stessa va a denunciare,
+## anche se lì per lì è finita a terra (ci va appena si rialza).
+func test_a_beaten_villager_reports_it_himself() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"gigi", &"cuccurullo"])
+	var positions := {&"gigi": Vector3.ZERO, &"cuccurullo": Vector3(200, 0, 0)}
+	var gigi: NpcMind = minds[&"gigi"]
+	_saw(gigi, &"hit", &"gigi", 10.0)
+	var alarm := book.open(Alarm.KIND_WOUND, PLAYER, &"gigi", ArmedRules.Threat.NONE, Vector3.ZERO, &"osteria", 10.0)
+	book.sense(alarm, gigi, true, 0.0, 10.0, rng)
+	var now := _run(book, minds, positions, rng, 10.0, 30.0)
+	assert_eq(book.role_of(&"gigi"), AlarmRules.Role.WARN, "nessun altro lo sa: ci va lui")
+	book.tell(alarm, gigi, minds[&"cuccurullo"], now, rng)
+	assert_true(alarm.warned_by == &"gigi")
+	assert_true((minds[&"cuccurullo"] as NpcMind).memory.about(PLAYER).any(func(m: Memory) -> bool: return m.verb == &"hit"), "l'appuntato adesso lo sa")
+	var case := Justice.case_for(minds[&"cuccurullo"], PLAYER, 0.0, {})
+	assert_true(int(case["sanction"]) != Justice.Sanction.NONE, "e ha un caso contro di lui: multa o cella")
 
 
 func test_survives_save() -> void:

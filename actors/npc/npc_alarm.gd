@@ -15,7 +15,14 @@ const PATIENCE := 90.0
 ## Secondi che resta lì a guardare (e a chiedere conto) dopo essere arrivato.
 const STARE_SECONDS := 4.0
 
+## Chi deve chiedere conto al giocatore gli va fin qui, e gli apre il discorso; lo lascia
+## perdere se si allontana oltre ASK_LOSE metri o dopo ASK_PATIENCE secondi senza risposta.
+const ASK_REACH := 2.6
+const ASK_LOSE := 24.0
+const ASK_PATIENCE := 25.0
+
 var _npc: Npc
+var _ask_left := 0.0
 var _check_left := 0.0
 var _target: StringName = &""
 var _walking := 0.0
@@ -34,6 +41,8 @@ func update(delta: float) -> bool:
 		_npc.face(_stare_at, delta)
 		return true
 	var mind := _npc.mind
+	if _ask_left > 0.0:
+		return _ask(delta)
 	var alarm: Alarm = WorldState.alarms.errand_of(mind.npc_id)
 	if alarm == null or mind.is_asleep():
 		_walking = 0.0
@@ -79,6 +88,37 @@ func _check(delta: float, alarm: Alarm) -> bool:
 	_walking = 0.0
 	var verdict: StringName = WorldState.alarm_watch.arrive(_npc.mind.npc_id)
 	_look(alarm.pos if verdict == &"niente" else WorldState.player_position)
+	if verdict == &"teso" or verdict == &"calmo":
+		_stare = 0.6  # un attimo, poi gli va incontro a chiedere
+		_ask_left = ASK_PATIENCE
+	return true
+
+
+## Va dal giocatore a chiedergli conto: il discorso lo apre lui (AlarmTalk fa la domanda).
+func _ask(delta: float) -> bool:
+	var id := _npc.mind.npc_id
+	if not WorldState.alarm_watch.asking(id):
+		_ask_left = 0.0
+		return false  # ha già risposto, o nel frattempo ha saputo chi è stato
+	var player := _npc.get_tree().get_first_node_in_group(&"player") as Character
+	if player == null:
+		_ask_left = 0.0
+		return false
+	var to := player.global_position - _npc.global_position
+	to.y = 0.0
+	_ask_left -= delta
+	if to.length() > ASK_LOSE or _ask_left <= 0.0:
+		_ask_left = 0.0
+		WorldState.alarm_watch.ran_off(id, to.length() > ASK_REACH * 2.0)
+		_look(player.global_position)
+		return true
+	if to.length() > ASK_REACH:
+		_npc.move_input = _npc.steer_to(player.global_position)
+		_npc.wants_sprint = to.length() > 8.0
+		return true
+	_npc.face(player.global_position, delta)
+	if player.has_method(&"controls_locked") and not player.call(&"controls_locked"):
+		DialogueBox.open_for(_npc, player)
 	return true
 
 

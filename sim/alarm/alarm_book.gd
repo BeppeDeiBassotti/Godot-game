@@ -139,9 +139,19 @@ func arrived(alarm: Alarm, mind: NpcMind, found: Dictionary, now: float, rng: Ra
 			note.culprit = who
 			note.threat = ArmedRules.Threat.GUN if bool(found.get("gun", false)) else ArmedRules.Threat.BLADE
 		&"teso", &"calmo":
-			note.asked = who
+			# uno alla volta: chiede il primo che arriva (e l'autorità, sempre, per conto suo);
+			# chi crede che non c'entri non glielo richiede
+			var is_chief := mind.npc_id == LawRules.authority({mind.npc_id: mind})
+			if note.cleared == who and not is_chief:
+				verdict = &"scagionato"
+			elif _asker_done(alarm) or alarm.asker == mind.npc_id or is_chief:
+				note.asked = who
+				if not is_chief:
+					alarm.asker = mind.npc_id
+			else:
+				verdict = &"guarda"
 	_event(mind.npc_id, &"arriva_e_vede", {"chi": who, "esito": verdict, "vittima": note.victim, "luogo": alarm.place})
-	if verdict != &"niente" and verdict != &"colto":
+	if verdict == &"teso" or verdict == &"calmo":
 		_event(mind.npc_id, &"chiede_spiegazioni", {"chi": who, "tono": verdict})
 	_set_role(alarm, mind.npc_id, note, AlarmRules.Role.WATCH, now, false)
 	if verdict == &"colto":
@@ -175,6 +185,42 @@ func tell(alarm: Alarm, informer: NpcMind, chief: NpcMind, now: float, rng: Rand
 	return facts
 
 
+## Il giocatore ha risposto a `npc_id` (AlarmTalk ha già cambiato la nota), oppure se n'è
+## andato senza rispondere (`fled`): lui decide di nuovo la sua parte, e lo dirà agli altri.
+func answered(alarm: Alarm, npc_id: StringName, said: String, outcome: String, now: float, rng: RandomNumberGenerator) -> void:
+	var note := alarm.note_of(npc_id)
+	if note == null:
+		return
+	note.answered = true
+	if alarm.asker == npc_id:
+		alarm.asker = &""
+	_event(npc_id, &"spiegazione", {"risposta": said, "esito": outcome, "colpevole": note.culprit})
+	note.decide_at = -1.0
+	_schedule(note, now, rng)
+	if note.cleared != &"" and not note.silenced:
+		note.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
+
+
+## Chi doveva rispondere a `npc_id` è scappato via: con un'arma in mano è una confessione,
+## senza resta il sospetto.
+func ran_off(alarm: Alarm, npc_id: StringName, who: StringName, armed: bool, now: float, rng: RandomNumberGenerator) -> bool:
+	var note := alarm.note_of(npc_id)
+	if note == null or note.answered:
+		return false
+	if armed:
+		note.culprit = who
+		if note.threat == AlarmNote.UNKNOWN_THREAT:
+			note.threat = alarm.threat
+	answered(alarm, npc_id, "(se ne va senza rispondere)", "scappa: è stato lui" if armed else "se ne va: sospetto", now, rng)
+	return armed
+
+
+## Nessuno sta più chiedendo: chi chiedeva ha avuto risposta, o ha saputo chi è stato.
+func _asker_done(alarm: Alarm) -> bool:
+	var note := alarm.note_of(alarm.asker) if alarm.asker != &"" else null
+	return note == null or note.answered or note.knows_who()
+
+
 func drain() -> Array[Dictionary]:
 	var out := events
 	events = []
@@ -206,7 +252,7 @@ func _schedule(note: AlarmNote, now: float, rng: RandomNumberGenerator) -> void:
 func _decide(alarm: Alarm, mind: NpcMind, note: AlarmNote, authority: StringName, positions: Dictionary, now: float, rng: RandomNumberGenerator) -> void:
 	var here: Vector3 = positions.get(mind.npc_id, alarm.pos)
 	var sit := {
-		"authority": authority, "distance": here.distance_to(alarm.pos), "armed": Assault.is_armed(mind),
+		"authority": authority, "distance": here.distance_to(alarm.pos), "armed": Assault.is_armed(mind), "minor": alarm.is_minor(),
 		"regard_victim": mind.affection_for(note.victim) if note.victim != &"" else 0.0, "now": now,
 	}
 	var role := AlarmRules.choose(mind, note, alarm.kind, sit, rng)
@@ -237,7 +283,10 @@ func _set_role(alarm: Alarm, npc_id: StringName, note: AlarmNote, role: AlarmRul
 ## Il grido: chi è a portata d'orecchio e può sentire viene a sapere quello che sa chi
 ## grida, e cosa sta andando a fare.
 func _shout(alarm: Alarm, mind: NpcMind, note: AlarmNote, minds: Dictionary, positions: Dictionary, authority: StringName, now: float, rng: RandomNumberGenerator) -> void:
-	if note.shouts >= AlarmRules.MAX_SHOUTS or not positions.has(mind.npc_id):
+	if note.shouts >= AlarmRules.MAX_SHOUTS or not positions.has(mind.npc_id) or note.silenced:
+		return
+	# una scazzottata non mette in piedi il paese: la grida chi c'era, non chi l'ha saputo
+	if alarm.is_minor() and note.source == AlarmNote.Source.TOLD:
 		return
 	note.shouts += 1
 	var here: Vector3 = positions[mind.npc_id]
@@ -246,6 +295,8 @@ func _shout(alarm: Alarm, mind: NpcMind, note: AlarmNote, minds: Dictionary, pos
 		situation = &"allarme_fuga_boh"
 	if note.role == AlarmRules.Role.WARN and not note.knows_who():
 		situation = &"allarme_denuncia_boh"
+	if note.cleared != &"" and not note.knows_who():
+		situation = &"allarme_scagiona"
 	# prima chi sente, poi il grido: se nessuno ne impara niente (lo sanno già tutti) non
 	# si grida in coro; chi scappa dopo aver visto con i suoi occhi grida comunque
 	var heard_by: Array[Dictionary] = []
@@ -305,6 +356,9 @@ func _merge(mine: AlarmNote, theirs: AlarmNote) -> Array[String]:
 	if theirs.victim != &"" and mine.victim == &"":
 		mine.victim = theirs.victim
 		news.append("a %s" % theirs.victim)
+	if theirs.cleared != &"" and mine.cleared == &"" and not mine.knows_who() and not theirs.knows_who():
+		mine.cleared = theirs.cleared
+		news.append("%s non c'entra" % theirs.cleared)
 	if theirs.knows_warned and not mine.knows_warned:
 		mine.knows_warned = true
 		news.append("l'autorità lo sa già")

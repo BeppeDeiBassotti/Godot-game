@@ -579,6 +579,7 @@ func make_context() -> WorldContext:
 			var keepers := ShopRules.keepers(id, minds)
 			ctx.locked_places[id] = keepers[0] if not keepers.is_empty() else &""
 	ctx.rng = rng
+	ctx.alarms = alarms
 	return ctx
 
 

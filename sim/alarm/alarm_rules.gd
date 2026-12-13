@@ -25,6 +25,8 @@ const SECOND_THOUGHT_HOURS := 20.0 / GameTime.REAL_SECONDS_PER_GAME_HOUR
 ## "Ci va lui" vale per tanto: poi, senza notizie, non ci si fida più (4 minuti veri).
 const WARNER_TRUST_HOURS := 240.0 / GameTime.REAL_SECONDS_PER_GAME_HOUR
 ## Oltre questi metri dal fatto, andare a vedere tira la metà.
+## Per una scazzottata saputa da altri si mette in mezzo solo chi ha almeno questo affetto per la vittima.
+const MINOR_FRIEND := 30.0
 const FAR_METERS := 60.0
 ## Quanto fa paura, per quello che si sa dell'arma; e un colpo senza sapere altro.
 const DANGER := {ArmedRules.Threat.NONE: 0.3, ArmedRules.Threat.TOOL: 0.45, ArmedRules.Threat.BLADE: 0.6, ArmedRules.Threat.GUN: 1.0}
@@ -48,7 +50,9 @@ const LINES := {
 	&"allarme_colto": "[[Sei stato tu! Hai ancora l'arma in mano!|{colpevole}! Con l'arma in mano! Sei stato tu!|Assassino! È stato {colpevole}!]]",
 	&"allarme_chiede_teso": "[[Fermo lì. Cos'era quello sparo? E quell'arma?|Ehi! Hai sparato tu? Metti giù quell'arma.|Cosa ci fai con quella in mano? Chi ha sparato?]]",
 	&"allarme_chiede_calmo": "[[Hai sentito anche tu? Hanno sparato! Hai visto chi è stato?|Ehi! Quello sparo... hai visto qualcosa?|Tu eri qui? Cos'è successo?]]",
+	&"allarme_chiama": "[[Ehi! Fermo lì!|Ehi, tu! Aspetta!|Fermo! Devo chiederti una cosa.]]",
 	&"allarme_niente": "[[Non c'è nessuno... eppure hanno sparato.|Mah. Qui non vedo niente.|Niente. Ma io uno sparo l'ho sentito.]]",
+	&"allarme_scagiona": "[[Dice che non è stato lui! Cercate in giro!|Lui non c'entra! Chi ha sparato è ancora in giro!]]",
 	&"allarme_denuncia": "{autorita}! [[Presto|Corra|Venga]]: è stato {colpevole}! [[L'ho visto io|In piazza|Ha un'arma]]!",
 	&"allarme_denuncia_boh": "{autorita}! [[Presto|Corra]]: hanno sparato in paese!",
 	&"allarme_saputo": "[[Ci penso io. Voi state in casa.|Dov'è adesso? Vado. Nessuno si muova.|{colpevole}, eh? Adesso lo sistemo io.]]",
@@ -73,6 +77,8 @@ static func danger(note: AlarmNote, kind: StringName) -> float:
 static func scores(mind: NpcMind, note: AlarmNote, kind: StringName, sit: Dictionary) -> Dictionary:
 	if Childhood.is_child(mind):
 		return {Role.FLEE: 9.0}  # un bambino scappa, sempre
+	if note.silenced:
+		return {Role.FLEE: 9.0}  # minacciato: a casa, e zitto
 	var p := mind.personality
 	var c := (p.courage if p != null else 50.0) / 100.0
 	var q := (p.curiosity if p != null else 50.0) / 100.0
@@ -96,6 +102,12 @@ static func scores(mind: NpcMind, note: AlarmNote, kind: StringName, sit: Dictio
 	if note.knows_who():
 		var own := 0.5 if bool(sit.get("armed", false)) and d >= 1.0 else 0.0
 		out[Role.CONFRONT] = c * 1.3 - d * 0.9 + imp * 0.2 + clampf(float(sit.get("regard_victim", 0.0)) / 100.0, 0.0, 1.0) * 0.4 + own + (2.0 if is_authority else 0.0)
+	# una scazzottata non terrorizza nessuno (la paura di chi le ha prese la fa Assault), e
+	# chi l'ha solo saputa si mette in mezzo solo se alla vittima vuole bene
+	if bool(sit.get("minor", false)):
+		out[Role.FLEE] = 0.0
+		if note.source == AlarmNote.Source.TOLD and not is_authority and float(sit.get("regard_victim", 0.0)) < MINOR_FRIEND:
+			out.erase(Role.CONFRONT)
 	# avvertire l'autorità: se c'è, non lo sa già, e nessuno ha gridato che ci va lui
 	if authority != &"" and not is_authority and not note.knows_warned:
 		var someone_going := note.warner != &"" and note.warner != mind.npc_id and now - note.warner_hour <= WARNER_TRUST_HOURS
@@ -125,6 +137,8 @@ static func errand_fitness(mind: NpcMind, note: AlarmNote) -> float:
 	var p := mind.personality
 	var c := (p.courage if p != null else 50.0) / 100.0
 	var moral := (p.morality if p != null else 50.0) / 100.0
+	if note.silenced:
+		return -INF
 	return (1.0 if note.role != Role.FLEE else 0.0) + (0.5 if note.role != Role.CONFRONT else 0.0) + c * 0.3 + moral * 0.3
 
 

@@ -81,15 +81,52 @@ func arrive(npc_id: StringName) -> StringName:
 	var now: float = GameClock.time.total_hours
 	var verdict: StringName = _w.alarms.arrived(alarm, mind, found, now, _w.rng)
 	if verdict == &"colto":
-		var in_village := alarm.kind == Alarm.KIND_SHOT
-		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, Gunfire.VERB_VILLAGE if in_village or alarm.threat == ArmedRules.Threat.GUN else &"hit", alarm.victim, alarm.place, Gunfire.WEIGHT_VILLAGE)
-		fact.source = Memory.Source.DEDUCED
-		fact.reliability = 0.85
-		RumorBus.report(fact, [npc_id] as Array[StringName])
-		ReactionRules.fright(mind, AgentState.PLAYER_ID, now)
-	_say(npc_id, StringName("allarme_" + (String(verdict) if verdict in [&"colto", &"niente"] else "chiede_" + String(verdict))), alarm.note_of(npc_id))
+		_deduce(npc_id, alarm)
+	# chi chiede conto lo chiama e gli va incontro (NpcAlarm apre il dialogo: la domanda
+	# la fa lì, AlarmTalk); chi gli crede già o lascia chiedere a un altro sta a guardare
+	var line := &""
+	match verdict:
+		&"colto", &"niente":
+			line = StringName("allarme_" + String(verdict))
+		&"teso", &"calmo":
+			line = &"allarme_chiama"
+	if line != &"":
+		_say(npc_id, line, alarm.note_of(npc_id))
 	_flush()
 	return verdict
+
+
+## Deve ancora chiedere conto al giocatore? (lo ha trovato sul posto e non ha risposto)
+func asking(npc_id: StringName) -> bool:
+	var alarm: Alarm = _w.alarms.alarm_for(npc_id)
+	if alarm == null:
+		return false
+	var note := alarm.note_of(npc_id)
+	return note.asked == AgentState.PLAYER_ID and not note.answered and not note.knows_who()
+
+
+## Il giocatore se n'è andato (o non si lascia avvicinare) senza rispondere a `npc_id`:
+## con un'arma in mano e la fuga, per lui è stato lui.
+func ran_off(npc_id: StringName, fled: bool) -> void:
+	var alarm: Alarm = _w.alarms.alarm_for(npc_id)
+	if alarm == null:
+		return
+	var held := ArmedRules.carried(_w.agent_for(AgentState.PLAYER_ID))
+	var armed := fled and held != null and ArmedRules.threat_of(held.definition) >= ArmedRules.Threat.BLADE
+	if _w.alarms.ran_off(alarm, npc_id, AgentState.PLAYER_ID, armed, GameClock.time.total_hours, _w.rng):
+		_deduce(npc_id, alarm)
+		_say(npc_id, &"allarme_colto", alarm.note_of(npc_id))
+	_flush()
+
+
+## `npc_id` ha capito (senza vederlo sparare) che è stato il giocatore: nasce il ricordo.
+func _deduce(npc_id: StringName, alarm: Alarm) -> void:
+	var gun := alarm.kind == Alarm.KIND_SHOT or alarm.threat == ArmedRules.Threat.GUN
+	var fact := RumorBus.make_fact(AgentState.PLAYER_ID, Gunfire.VERB_VILLAGE if gun else &"hit", alarm.victim, alarm.place, Gunfire.WEIGHT_VILLAGE)
+	fact.source = Memory.Source.DEDUCED
+	fact.reliability = 0.85
+	RumorBus.report(fact, [npc_id] as Array[StringName])
+	ReactionRules.fright(_w.minds[npc_id], AgentState.PLAYER_ID, GameClock.time.total_hours)
 
 
 ## A chi `npc_id` deve andare a dirlo: l'autorità, se è sveglia e in piedi (&"" = adesso no).
