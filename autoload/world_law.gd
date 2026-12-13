@@ -206,7 +206,8 @@ func update() -> void:
 
 
 ## `id` esce dalla cella (pena finita o cauzione pagata). Se dentro non resta nessuno la
-## porta si apre; altrimenti l'appuntato lo fa uscire e richiude (lo si ritrova in caserma).
+## porta si apre; un abitante, o il giocatore se dentro resta qualcuno, lo fa uscire
+## l'appuntato e lo si ritrova in caserma.
 ## `toast`: l'avviso "pena scontata" (chi ha pagato la cauzione ha già il suo).
 func release(id: StringName, toast := true) -> void:
 	var book: LawBook = _w.law
@@ -216,7 +217,10 @@ func release(id: StringName, toast := true) -> void:
 		var door := _cell_door()
 		if door != null:
 			door.call(&"open")
-	else:
+	# Un abitante lo fa uscire l'appuntato, sempre: la porta della cella gli abitanti non la
+	# aprono da soli (npc_auto_open falso) e, aperta senza nessuno che passa, si richiude da
+	# sola dopo poco (Door._close_forgotten). Bill restava chiuso dentro tutta la notte.
+	if not (book.jailed.is_empty() and id == AgentState.PLAYER_ID):
 		var body := _body(id)
 		if body != null:
 			body.global_position = _w.place_position(Justice.OFFICER_PLACE, body.global_position)
