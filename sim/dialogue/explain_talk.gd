@@ -24,6 +24,10 @@ const GRADE_COST := {
 	Offense.Grade.THEFT: 30.0, Offense.Grade.VIOLENCE: 50.0, Offense.Grade.GRAVE: 200.0,
 }
 const USED_COST := 20.0
+## Senza essere in allarme chiede conto lo stesso di un fatto visto da questo grado in
+## su, finché il ricordo è fresco (salienza: circa due giorni per un ricordo da -30).
+const WITNESS_GRADE := Offense.Grade.THEFT
+const WITNESS_FRESH := 0.6
 const REPEAT_COST := 15.0
 ## "È stato uno sbaglio" regge per le cose da poco; ridare la roba vale di più.
 const MISTAKE_BONUS := 15.0
@@ -79,15 +83,20 @@ const LINES := {
 static func pending(mind: NpcMind, other: StringName) -> Memory:
 	if mind.is_asleep() or Offense.shuns(mind, other) or used(mind, other) >= MAX_CHANCES:
 		return null
-	# solo finché è in allarme per quello che ha visto o saputo: a mente fredda restano
-	# le scuse di GrudgeTalk, nel menu
-	if Hostility.rank(mind.hostility_toward(other)) < Hostility.rank(Hostility.Level.SUSPICIOUS):
-		return null
+	# finché è in allarme per quello che ha visto o saputo; a mente fredda restano le
+	# scuse di GrudgeTalk, nel menu. Ma un furto o una violenza visti con i suoi occhi,
+	# anche fatti ad altri o a una bestia, te li dice in faccia lo stesso finché sono
+	# freschi (segnalazione dell'utente del 13/12/2026: Gigi ti aveva visto ferire una
+	# bestia di Ottavio e ti parlava come se niente fosse)
+	var alarmed := Hostility.rank(mind.hostility_toward(other)) >= Hostility.rank(Hostility.Level.SUSPICIOUS)
 	for m: Memory in Offense.known(mind, other):
 		if m.apologized:
 			continue
 		var g := Offense.grade_for(mind, m)
-		if g > Offense.Grade.NONE:
+		if g == Offense.Grade.NONE:
+			continue
+		# (un torto a lui, a mente fredda, passa invece dalle scuse di GrudgeTalk)
+		if alarmed or (m.source == Memory.Source.SEEN and m.object != mind.npc_id and g >= WITNESS_GRADE and m.salience >= WITNESS_FRESH):
 			return m
 	return null
 

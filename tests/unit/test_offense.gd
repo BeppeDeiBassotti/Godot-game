@@ -213,6 +213,23 @@ func test_an_alarmed_villager_asks_before_shutting_up() -> void:
 	assert_true(ExplainTalk.pending(ernesto, P) == null, "una volta per torto")
 
 
+func test_a_fresh_wrong_seen_is_brought_up_even_without_alarm() -> void:
+	var gigi := _mind("ernesto")
+	var seen := _saw(gigi, &"hurt_animal", &"don_livio", -30.0)
+	assert_eq(gigi.hostility_toward(P), Hostility.Level.NONE, "non è in allarme")
+	assert_true(ExplainTalk.pending(gigi, P) == seen, "ma una bestia ferita davanti ai suoi occhi te la dice")
+	var s := _start(gigi)
+	assert_false(s.explain.is_empty(), "gli chiede conto: %s" % s.npc_line)
+	seen.salience = 0.3
+	assert_true(ExplainTalk.pending(gigi, P) == null, "passati i giorni non la tira più fuori da sé")
+
+
+func test_a_small_oddity_seen_is_not_brought_up_without_alarm() -> void:
+	var m := _mind("ernesto")
+	_saw(m, Offense.VERB_MOVED, &"don_livio", Offense.WEIGHT_MOVED)
+	assert_true(ExplainTalk.pending(m, P) == null)
+
+
 func test_denying_what_he_saw_is_a_lie() -> void:
 	var ernesto := _mind("ernesto")
 	_saw(ernesto, &"stole_from", &"ernesto", -50.0)

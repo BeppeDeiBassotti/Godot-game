@@ -35,6 +35,15 @@ const GUN_FEAR := 40.0
 ## Stima verso la vittima da cui un testimone la difende.
 const DEFEND_REGARD := 20.0
 
+## Un colpo preso non lascia contenti (regola dell'utente 13/12/2026: l'umore comanda
+## tutto): chi è scappato resta scosso, chi ha risposto o ti ha cacciato arrabbiato,
+## per tante ore; e l'umore prende una botta subito (mood_after_hit).
+const SHAKEN_HOURS := 3.0
+const ANGRY_HOURS := 2.0
+const HIT_MOOD := -20.0
+## Chi è scappato, dopo tanto ti lascia avvicinare se vieni piano e a mani vuote
+## (keeps_fleeing): così puoi spiegarti (ExplainTalk). Ore dal colpo.
+const FLEE_FRESH_HOURS := 0.25
 ## Battute di ripiego per le situazioni di frasario rissa_<grado>.
 const SITUATIONS := {
 	Hostility.Level.WARNING: &"rissa_avverte",
@@ -49,6 +58,8 @@ const LINES := {
 	&"rissa_attacca": "Ah sì? Adesso te le do io!",
 	&"rissa_difende": "Lascialo stare, vigliacco!",
 	&"rissa_a_terra": "Ugh...",
+	&"rissa_diffida": "[[Stammi lontano.|Non ti avvicinare...|Cosa vuoi ancora?]]",
+	&"rissa_non_parlo": "[[Con te non parlo più.|Non ti voglio più parlare. Lasciami stare.|Ho già sentito abbastanza. Vattene.]]",
 }
 
 
@@ -114,6 +125,31 @@ static func on_hit(victim: NpcMind, attacker_id: StringName, gun: bool) -> Hosti
 	var level := reaction(victim.personality, victim.regard_for(attacker_id), victim.agent.condition.health, gun, is_armed(victim))
 	set_level(rel, level)
 	return rel.hostility as Hostility.Level
+
+
+## L'umore di chi è stato appena colpito e ora reagisce con `level`: scosso se scappa,
+## arrabbiato se risponde o ti caccia; la soddisfazione cala subito (non solo pian piano).
+static func mood_after_hit(victim: NpcMind, level: Hostility.Level, now: float) -> void:
+	if victim == null or victim.is_dead():
+		return
+	if level == Hostility.Level.FLEEING:
+		MoodRules.set_for(victim, MoodRules.SHAKEN, now + SHAKEN_HOURS, &"colpito")
+	else:
+		MoodRules.set_for(victim, MoodRules.ANGRY, now + ANGRY_HOURS, &"colpito")
+	victim.agent.add_mood(HIT_MOOD)
+	victim.satisfaction = clampf(victim.satisfaction + HIT_MOOD, 0.0, 100.0)
+
+
+## Scappa ancora da chi gli viene incontro? Appena colpito sì; passato FLEE_FRESH_HOURS,
+## chi viene piano e a mani vuote lo lascia arrivare a distanza di parola (lo tiene
+## d'occhio e indietreggia se gli sta addosso), così lo può fermare e spiegarsi. Chi
+## corre o ha un'arma in mano lo fa scappare sempre.
+static func keeps_fleeing(rel: Relationship, armed: bool, running: bool) -> bool:
+	if rel == null or rel.hostility != Hostility.Level.FLEEING:
+		return true
+	if armed or running:
+		return true
+	return rel.hostility_hours_left > float(Hostility.DURATION_HOURS[Hostility.Level.FLEEING]) - FLEE_FRESH_HOURS
 
 
 ## `witness` ha visto `attacker_id` colpire `victim_id`.
