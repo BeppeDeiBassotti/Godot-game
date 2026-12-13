@@ -192,6 +192,13 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.INTIMIDATE, SecretTalk.blackmail_chance(s, o.secret, ctx), SecretTalk.factors(s, o.secret, o.act))
 				elif o.secret != null and o.act == SecretTalk.DENOUNCE:
 					_mark(o, Kind.CONVINCE, SecretTalk.denounce_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act), SecretTalk.level(s, o.secret) >= SecretRules.Level.PROOF)
+			DialogueOption.Kind.ALARM:
+				if o.move == AlarmTalk.Move.DENY:
+					var alarm: Alarm = s.alarm_ask.get("alarm")
+					var lie := alarm != null and alarm.culprit == AgentState.PLAYER_ID
+					_mark(o, Kind.DECEIVE if lie else Kind.CONVINCE, AlarmTalk.deny_chance(s), AlarmTalk.deny_factors(s))
+				elif o.move == AlarmTalk.Move.THREATEN:
+					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
 			DialogueOption.Kind.CHALLENGE:
 				var item: ItemInstance = s.challenge.get("item")
 				if item != null and Challenge.CREDIBLE.has(o.move):

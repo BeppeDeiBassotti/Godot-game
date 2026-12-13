@@ -49,6 +49,8 @@ var debts: DebtBook
 ## I patti sui segreti con il giocatore (SecretTalk: silenzio promesso, ricatto in corso).
 ## Null nei test che non ne hanno bisogno: allora i patti durano una conversazione.
 var secrets: SecretBook
+## Le emergenze in corso (scheda 26): chi sa cosa. Null nei test che non le usano.
+var alarms: AlarmBook
 var minds: Dictionary = {}
 ## Chi è in cella adesso (id -> true, da LawBook): non va da nessuna parte.
 var jailed: Dictionary = {}

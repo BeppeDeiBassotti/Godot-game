@@ -9,7 +9,8 @@ extends RefCounted
 ## WeaponData); qui non si decide niente. Se vede arrivare il colpo dell'altro
 ## (Character.swing_coming) può alzare la guardia, con un attimo di ritardo e secondo
 ## il carattere e il fiato (BlockRules.npc_block_chance); senza fiato carica più piano.
-## TODO(milestone 4): armi da fuoco in mano agli NPC (oggi nessuno ne ha).
+## Le armi da fuoco in mano agli abitanti sono solo dell'appuntato (NpcGun); per gli altri
+## TODO(dopo la 1.0): armi da fuoco in mano agli abitanti.
 
 ## Oltre questa distanza lascia perdere e torna alle sue cose (il grado scende col tempo).
 const ENGAGE_DISTANCE := 20.0

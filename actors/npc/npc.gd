@@ -89,6 +89,7 @@ func _ready() -> void:
 	fight = NpcFight.new(self)
 	dread = NpcDread.new(self)
 	reporter = NpcReport.new(self)
+	alarm = NpcAlarm.new(self)
 	law = NpcLaw.new(self)
 	gun = NpcGun.new(self)
 	rescuer = NpcRescue.new(self)
@@ -146,6 +147,8 @@ var _stare_left := 0.0
 var dread: NpcDread
 ## Corre a dire di un morto a chi di dovere (NpcReport).
 var reporter: NpcReport
+## La sua parte in un'emergenza (scheda 26): correre dall'autorità, andare a vedere.
+var alarm: NpcAlarm
 ## La legge (scheda 15): in cella ci resta; l'appuntato insegue i colpevoli (NpcLaw).
 var law: NpcLaw
 ## L'appuntato e la sua pistola: la tira fuori e la usa se serve (NpcGun, scheda 17).
@@ -218,6 +221,9 @@ func _think(delta: float) -> void:
 		activity = reflex.freeze_activity()
 		body_doing = "sobbalza"
 		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
+	if alarm.update(delta):
+		_stand_if_moving()
+		return  # corre dall'autorità o va a vedere cos'è stato (scheda 26)
 	if zombie_flight.update(delta):
 		_stand_if_moving()
 		body_doing = zombie_flight.doing()

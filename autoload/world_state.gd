@@ -55,6 +55,12 @@ signal loaded
 ## Un debito è nato, cambiato o stato saldato (per chi li mostra: taccuino, F3).
 @warning_ignore("unused_signal")
 signal debts_changed
+## Una cosa che un abitante ha percepito, saputo o deciso (scheda 26: sparo_visto,
+## sparo_sentito, aggressione_vista, grido_sentito, riferisce, decide, fugge, va_a_vedere,
+## arriva_e_vede, chiede_spiegazioni, grida, ci_ripensa, avverte_autorita, autorita_sa).
+## Lo ascolta il registro di gioco. `detail`: StringName per persone e luoghi, float per le distanze.
+@warning_ignore("unused_signal")
+signal npc_event(npc_id: StringName, kind: StringName, detail: Dictionary)
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
@@ -112,6 +118,9 @@ var secrets := SecretBook.new()
 var law := LawBook.new()
 ## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
 var policing := WorldLaw.new(self)
+## Le emergenze in corso e cosa ne sa ognuno (scheda 26, sim/alarm/); la colla è `alarm_watch`.
+var alarms := AlarmBook.new()
+var alarm_watch := WorldAlarm.new(self)
 ## Il registro dei debiti: chi deve quanto a chi (sim/economy/debt_book.gd), e le sue
 ## porte in paese: saldi, solleciti, credito perso, prestiti (autoload/world_debts.gd).
 var debts := DebtBook.new()
@@ -576,6 +585,7 @@ func make_context() -> WorldContext:
 			var keepers := ShopRules.keepers(id, minds)
 			ctx.locked_places[id] = keepers[0] if not keepers.is_empty() else &""
 	ctx.rng = rng
+	ctx.alarms = alarms
 	return ctx
 
 
@@ -620,6 +630,7 @@ func _process(delta: float) -> void:
 		_frame_ctx = null
 		_update_shops()  # una volta per giro: chi è al banco cambia con i tick appena fatti
 	combat.watch_the_fallen(delta)
+	alarm_watch.update()
 	policing.update()
 	_tick_player(GameClock.time.total_hours)
 
@@ -820,7 +831,7 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	var witnesses: Array[StringName] = []
 	for mind: NpcMind in minds.values():
 		var aw: Awareness = mind.awareness.get(taker_id)
-		if mind.npc_id != taker_id and aw != null and aw.detected:
+		if mind.npc_id != taker_id and aw != null and aw.watching(GameClock.time.total_hours):
 			witnesses.append(mind.npc_id)
 	# tra abitanti non c'è ancora la vista: chi chiama dice chi era lì (NpcTheft)
 	for id in seen_by:

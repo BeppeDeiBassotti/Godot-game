@@ -89,6 +89,7 @@ static func notice_dead(owner: NpcMind, registry: AnimalRegistry, place: StringN
 		m.verb = VERB_KILLED
 		m.object = owner.npc_id
 		m.place = place
+		m.about = id
 		m.emotional_weight = WEIGHT_KILLED
 		out.append(m)
 	return out

@@ -3,7 +3,7 @@ extends RefCounted
 ## Quanto un NPC si è accorto di un altro personaggio (di solito il giocatore).
 ## È un "misuratore" 0..1 che sale con ciò che vede e sente e scende quando non
 ## percepisce niente: è la base di furti, allerta e, in futuro, fiducia e proprietà.
-## Il tempo è in ore di gioco (R11): 1 secondo reale = 1/60 di ora.
+## Il tempo è in ore di gioco (R11): 1 secondo reale = 1/150 di ora (GameTime.REAL_SECONDS_PER_GAME_HOUR).
 
 enum State { UNAWARE, SUSPICIOUS, DETECTED }
 
@@ -23,12 +23,17 @@ const SUSPICIOUS_AT := 0.3
 const LOSE_AT := 0.4
 ## Ore di gioco dopo cui, se non ti vede più, smette di pensare che tu sia ancora in casa.
 const FORGET_IN_HOUSE_HOURS := 2.0
+## Per essere TESTIMONE di una cosa che il bersaglio fa bisogna averlo sotto gli occhi:
+## vale lo sguardo di adesso o di questo attimo fa (un secondo e mezzo vero).
+const GLANCE_HOURS := 0.01
 
 var target_id: StringName
 var level: float = 0.0
 var detected: bool = false
 ## Lo sta vedendo proprio adesso (non salvato: vale per l'ultimo sguardo).
 var seeing: bool = false
+## Ora di gioco dell'ultimo sguardo vero (vista > 0); -1 = mai misurato. Non salvato.
+var last_sight_hour: float = -1.0
 ## Ora di gioco (totale) dell'ultima volta che ha visto il bersaglio; -1 = mai.
 var last_seen_hour: float = -1.0
 ## Casa (proprietario) in cui sa che il bersaglio si trova (&"" = nessuna):
@@ -64,6 +69,8 @@ func state() -> State:
 func update(sight: float, hearing: float, delta_hours: float, now: float, target_house: StringName = &"", my_id: StringName = &"") -> bool:
 	var was_detected := detected
 	seeing = sight > 0.0
+	if seeing:
+		last_sight_hour = now
 	if sight > 0.0:
 		level = minf(1.0, level + sight * SIGHT_RATE * delta_hours)
 	if hearing > 0.0 and level < HEARING_CAP:
@@ -83,6 +90,18 @@ func update(sight: float, hearing: float, delta_hours: float, now: float, target
 	if known_in_house != &"" and (target_house != known_in_house or now - last_seen_hour > FORGET_IN_HOUSE_HOURS):
 		known_in_house = &""
 	return detected and not was_detected
+
+
+## Lo sta guardando mentre fa una cosa (testimone): l'ha scoperto E lo vede adesso, o
+## l'ha visto un attimo fa. "Scoperto" da solo non basta: resta per qualche secondo
+## dopo che uno è sparito dietro un muro, e finché lo si sente muoversi. Senza `now`,
+## o se la vista non è mai stata misurata (prove, partita appena caricata), vale `detected`.
+func watching(now: float = -1.0) -> bool:
+	if not detected:
+		return false
+	if now < 0.0 or last_sight_hour < 0.0:
+		return true
+	return seeing or now - last_sight_hour <= GLANCE_HOURS
 
 
 ## Un colpo di attenzione improvviso (rumore vicino, una mano in tasca).

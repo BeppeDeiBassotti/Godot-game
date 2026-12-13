@@ -444,4 +444,7 @@ static func lines() -> Dictionary:
 		"stanza_di_la_no": ["Di là no.", "Torna di qua."],
 		"stanza_fuori": ["Vai fuori.", "Esci. Per favore. Adesso."],
 		"stanza_proibita": ["Lì no! È mio!", "Non entrare lì! Via!"],
+		# l'allarme di paese (scheda 26): grida, domande e risposte
+		"allarme_fuga": ["...{colpevole}. Ha un'arma. Via!", "Mamma!"],
+		"allarme_fuga_boh": ["...Sparano.", "Mamma! Papà!"],
 	}

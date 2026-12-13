@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## Ogni malessere ha un'incubazione (onset), una durata e un danno totale che
 ## viene tolto un po' alla volta mentre dura. I funghi mortali tolgono più di 100.
-## TODO(milestone 3): cure (lavanda gastrica dal medico, carbone), che oggi non ci sono.
+## TODO(0.11): cure (lavanda gastrica dal medico, carbone), che oggi non ci sono.
 
 ## Salute ripresa per ogni ora di gioco senza malesseri.
 const REGEN_PER_HOUR := 2.0
@@ -262,7 +262,7 @@ func incubating(now: float) -> bool:
 
 
 ## Dopo la morte (o per il debug): torna in salute, malesseri spariti.
-## TODO(milestone 5): decidere se la morte è permanente (domanda aperta del GDD).
+## Per gli abitanti la morte è permanente (non si chiama mai); il giocatore si risveglia.
 func revive(p_health: float = 50.0) -> void:
 	health = p_health
 	effects.clear()

@@ -85,6 +85,8 @@ var armed_stance: int = -1
 var challenge: Dictionary = {}
 ## L'NPC gli sta chiedendo conto di un torto (ExplainTalk): {"memory"}; vuoto = no.
 var explain: Dictionary = {}
+## La domanda "sei stato tu?" dopo uno sparo (AlarmTalk, scheda 26): {alarm, tense}. Vuoto = nessuna.
+var alarm_ask: Dictionary = {}
 ## La domanda aperta di chi l'ha fermato sulle scale di casa sua (ThresholdTalk), o {}.
 var threshold: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
@@ -201,7 +203,11 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	# i nomi del giocatore sentiti in giro tornano? (PlayerNames)
 	PlayerNames.notice(p_mind, ctx.total_hours())
 	# un torto di cui chiedergli conto viene prima di tutto, saluto compreso (ExplainTalk)
-	var accuse := ExplainTalk.opening(s, ctx, rng)
+	# dopo uno sparo, chi è venuto a vedere chiede conto a chi trova sul posto (AlarmTalk):
+	# viene prima di tutto, e finché non risponde non si parla d'altro
+	var accuse := AlarmTalk.opening(s, ctx, rng)
+	if accuse == "":
+		accuse = ExplainTalk.opening(s, ctx, rng)
 	var opening: Array = [accuse, &"spiega"] if accuse != "" else PlayerTalk.open(p_mind, ctx, p_books, rng)
 	# fermato sulle scale di casa sua: niente saluti, chiede dove va (ThresholdTalk)
 	if p_threshold and accuse == "" and not PlayerTalk.UNAVAILABLE.has(opening[1]):
@@ -214,7 +220,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		if by_name != "":
 			s.npc_line = by_name
 	s.remember(&"talked_to", 0.0)
-	if not s.busy and s.explain.is_empty() and s.threshold.is_empty():
+	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and s.threshold.is_empty():
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
 		var high := ""
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
@@ -266,7 +272,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 				s.npc_line = in_mind
 			elif in_mind != "":
 				s.then(in_mind)
-	if not s.busy and s.explain.is_empty() and not s.over:
+	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and not s.over:
 		# lo stai fermando di nuovo mentre ha fretta: te lo fa notare, o ti manda via (Hurry)
 		var hurried := Hurry.opening(s, ctx, rng)
 		if hurried != "":
@@ -303,6 +309,8 @@ func options() -> Array[DialogueOption]:
 		for c in available_choices():
 			out.append(_choice_option(c))
 		return out
+	if not alarm_ask.is_empty():
+		return AlarmTalk.options(self)
 	if not explain.is_empty():
 		return ExplainTalk.options(self)
 	if not threshold.is_empty():
@@ -742,6 +750,9 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = PermitTalk.choose(self, ctx, rng)
 		DialogueOption.Kind.QUEST_ASK, DialogueOption.Kind.QUEST_YES, DialogueOption.Kind.QUEST_NO, DialogueOption.Kind.QUEST_TURN_IN:
 			npc_line = QuestTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.ALARM:
+			npc_line = AlarmTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
 		DialogueOption.Kind.EXPLAIN:
 			npc_line = ExplainTalk.answer(self, o, ctx, rng)
 			view = View.ROOT

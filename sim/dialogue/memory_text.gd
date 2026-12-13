@@ -116,8 +116,8 @@ const VERBS := {
 	&"shots_fired": "{s} ha sparato in paese{luogo}",
 	&"shot_in_village": "{s} si è messo a sparare in mezzo al paese{luogo}",
 	&"blew_up": "{s} ha fatto saltare qualcosa: un botto da far tremare i vetri{luogo}",
-	&"hurt_animal": "{s} ha ferito una bestia di {o}{luogo}",
-	&"killed_animal": "{s} ha ammazzato una bestia di {o}{luogo}",
+	&"hurt_animal": "{s} ha ferito {bestia} di {o}{luogo}",
+	&"killed_animal": "{s} ha ammazzato {bestia} di {o}{luogo}",
 	&"introduced_as": "{s} dice di chiamarsi {o}",
 	&"two_names": "{s} gira con più di un nome: {o}",
 	&"gave_false_name": "{s} ha dato un nome falso a {o}",
@@ -138,7 +138,11 @@ const VERBS := {
 
 
 ## Le bestie con un nome (AnimalRegistry): nei racconti si chiamano così.
-const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina"}
+const PETS := {&"ginevra": "Ginevra", &"bianchina": "Bianchina", &"cane_ottavio": "Otto", &"maiale_ernesto": "la Contessa"}
+## Come si dice una bestia con un nome in un fatto sul suo padrone (Memory.about):
+## "ha ammazzato Otto, il cane di Ottavio". Una bestia senza nome resta "una bestia".
+const PET_KINDS := {&"ginevra": "Ginevra, la capra", &"bianchina": "Bianchina, la capra", &"cane_ottavio": "Otto, il cane", &"maiale_ernesto": "la Contessa, il maiale"}
+const NO_PET := "una bestia"
 
 
 ## `names`: id -> nome da mostrare (gli NPC). Il giocatore è "il forestiero", a meno che
@@ -163,6 +167,7 @@ static func describe(m: Memory, names: Dictionary) -> String:
 	return template.format({
 		"s": name_of(m.subject, names),
 		"o": name_of(m.object, names),
+		"bestia": String(PET_KINDS.get(m.about, NO_PET)),
 		"luogo": place,
 	})
 

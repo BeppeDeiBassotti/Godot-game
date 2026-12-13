@@ -10,6 +10,9 @@ var subject: StringName          # chi
 var verb: StringName             # cosa: &"took", &"lied_about", &"went_to"
 var object: StringName           # cosa/chi è coinvolto
 var place: StringName
+## La cosa o la bestia di cui si tratta, quando l'oggetto del fatto è il suo padrone
+## ("ha ammazzato Otto, il cane di Ottavio": object = ottavio, about = cane_ottavio).
+var about: StringName = &""
 var game_time: float = 0.0       # ore di gioco totali (vedi GameTime)
 ## Quando è successo la prima volta, se il fatto si è ripetuto (game_time tiene l'ultima);
 ## -1 = non si è ripetuto (vedi started()).
@@ -60,6 +63,7 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 	copy.verb = verb
 	copy.object = object
 	copy.place = place
+	copy.about = about
 	copy.game_time = game_time
 	copy.first_time = first_time
 	copy.emotional_weight = emotional_weight
@@ -85,7 +89,7 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 func to_dict() -> Dictionary:
 	return {
 		"id": String(id), "subject": String(subject), "verb": String(verb), "object": String(object),
-		"place": String(place), "game_time": game_time, "first_time": first_time, "source": Source.keys()[source],
+		"place": String(place), "about": String(about), "game_time": game_time, "first_time": first_time, "source": Source.keys()[source],
 		"heard_from": String(heard_from), "origin": String(origin), "reliability": reliability,
 		"emotional_weight": emotional_weight, "salience": salience, "is_true": is_true,
 		"times_retold": times_retold, "times": times, "apologized": apologized, "distorted": SaveCodec.plain(distorted),
@@ -99,6 +103,7 @@ static func from_dict(d: Dictionary) -> Memory:
 	m.verb = StringName(d.get("verb", ""))
 	m.object = StringName(d.get("object", ""))
 	m.place = StringName(d.get("place", ""))
+	m.about = StringName(d.get("about", ""))
 	m.game_time = float(d.get("game_time", 0.0))
 	m.first_time = float(d.get("first_time", -1.0))
 	m.source = Source.get(String(d.get("source", "SEEN")), Source.SEEN) as Source

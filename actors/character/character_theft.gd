@@ -74,10 +74,10 @@ func caught_stealing(victim: Node) -> void:
 
 func _report_theft(victim: Node, mind: NpcMind, _item_id: StringName) -> void:
 	var witnesses: Array[StringName] = [mind.npc_id]
-	witnesses.append_array(TheftRules.bystanders(WorldState.minds.values(), mind, _body.character_id))
+	witnesses.append_array(TheftRules.bystanders(WorldState.minds.values(), mind, _body.character_id, GameClock.time.total_hours))
 	var place: StringName = WorldState.npc_places.get(mind.npc_id, &"")
 	var fact := RumorBus.make_fact(_body.character_id, &"stole_from", mind.npc_id, place, -60.0)
-	# TODO(milestone 4): ricordare anche quale oggetto (Memory ha un solo "object").
+	# TODO(0.10): ricordare anche quale oggetto (Memory ha un solo "object").
 	RumorBus.report(fact, witnesses)
 	if victim.has_method("on_caught_stealing"):
 		victim.on_caught_stealing(_body)
@@ -86,7 +86,7 @@ func _report_theft(victim: Node, mind: NpcMind, _item_id: StringName) -> void:
 ## Ha frugato nelle tasche di uno a terra: la vittima non se ne accorge, ma chi lo
 ## vede sì (come chi ti vede prendere roba d'altri, HomeTheft.seen_by_bystander()).
 func _report_robbed_while_down(mind: NpcMind) -> void:
-	var witnesses := TheftRules.bystanders(WorldState.minds.values(), mind, _body.character_id)
+	var witnesses := TheftRules.bystanders(WorldState.minds.values(), mind, _body.character_id, GameClock.time.total_hours)
 	if witnesses.is_empty():
 		return
 	for id in witnesses:

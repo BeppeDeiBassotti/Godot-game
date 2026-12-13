@@ -500,7 +500,7 @@ func _put(item: ItemInstance) -> void:
 	if item == null or _container == null:
 		return
 	if _take_hook.is_valid():
-		# TODO(milestone 3): infilare oggetti nelle tasche altrui (incastrare qualcuno).
+		# TODO(0.8, S8): infilare oggetti nelle tasche altrui (incastrare qualcuno).
 		_show_status("Non puoi mettere niente nelle sue tasche.")
 		return
 	if not Inventory.transfer(item, character.inventory, _container, character.character_id, character.game_hour()):

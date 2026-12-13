@@ -37,7 +37,7 @@ F8 fa una foto dello schermo, segna dove sei e l'abitante più vicino (con cosa 
 
 Un file per partita, `partita_<data>_<ora>.txt`, con le foto in `foto/`. Accanto, con lo stesso orario nel nome, la chat con la sfera onnisciente di quella partita: `sfera_<data>_<ora>.md` (domande, cosa ha guardato, risposte ed errori interi, il costo; mai la chiave API), creata alla prima domanda. Un sistema che vuole un suo file compagno lo chiede a `GameLog.companion_path(prefisso, estensione)`. Si tengono le ultime 20 partite: con un registro vecchio se ne vanno anche le sue foto e i suoi file compagni.
 
-- Giocando dall'editor di Godot (come fa l'utente): nella cartella del progetto, in `registri/` (su Windows `Documenti\GitHub\Godot-game\registri`). La cartella è nel `.gitignore` (GitHub Desktop non la mostra) e ha un `.gdignore` (Godot non importa le foto). Claude la legge direttamente dal PC dell'utente quando il PC è collegato; altrimenti l'utente trascina il file nella chat.
+- Giocando dall'editor di Godot (come fa l'utente): nella cartella del progetto, in `registri/` (su Windows `Documenti\GitHub\Godot-game-bk\registri`). La cartella è nel `.gitignore` (GitHub Desktop non la mostra) e ha un `.gdignore` (Godot non importa le foto). Claude la legge direttamente dal PC dell'utente quando il PC è collegato; altrimenti l'utente trascina il file nella chat.
 - Da un gioco esportato: `user://registri/`.
 
 In testa al file: data, ramo e commit del codice (letti da `.git`), versione di Godot, sistema e scheda video. In fondo, alla chiusura: quanti problemi e quante righe per categoria. Oltre 3 MB il file tiene solo i problemi.
