@@ -51,6 +51,11 @@ var _understood := ""
 var _ai: DialogueAiVoice
 ## Si sta aspettando la risposta di Claude: niente scelte, niente tasti.
 var _waiting_ai := false
+## La battuta a schermo l'ha scritta Claude: si vede in azzurro (richiesta dell'utente,
+## 12/12/2026), quelle scritte dal gioco restano del colore di sempre.
+var _ai_line := false
+const LINE_COLOR := Color(0.96, 0.95, 0.9)
+const AI_LINE_COLOR := Color(0.55, 0.76, 1.0)
 const HINT_AI := "T: scrivi quello che vuoi dire (risponde Claude con la voce di %s)"
 const HINT_AI_KEY := "T: incolla qui la chiave API di Claude e premi Invio, per far parlare %s con Claude"
 ## Grandezza del testo delle risposte e quanto ci mettono a comparire.
@@ -149,6 +154,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 		return
 	if not at_door and not threshold and _start_scene(mind):
 		return
+	_ai.refresh()  # la chiave può essere arrivata dalla sfera dopo il primo dialogo
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)
 	session.at_door = at_door
 	session.reader = ModelReader.new(PHRASE_MODEL)
@@ -289,6 +295,7 @@ func _voice_with_ai(text: String) -> void:
 	_waiting_ai = false
 	if session != s:
 		return  # il dialogo si è chiuso nel frattempo
+	_ai_line = said != ""
 	if said != "":
 		_pages = PackedStringArray([said])
 		_log(s.mind.npc_id, "%s (voce di Claude): «%s» · il gioco aveva deciso: «%s» [%s]" % [s.mind.display_name, said, scripted, s.last_situation])
@@ -392,6 +399,7 @@ func _input(event: InputEvent) -> void:
 func _show_line() -> void:
 	_log(session.mind.npc_id, "%s: «%s»%s" % [session.mind.display_name, " / ".join(DialogueSession.beat_pages(session.npc_beats, session.npc_line)),
 		" [%s]" % session.last_situation if session.last_situation != &"" else ""])
+	_ai_line = false
 	_pages = DialogueSession.beat_pages(session.npc_beats, session.npc_line)
 	_page = 0
 	_typing = true  # le risposte restano nascoste finché non tocca a loro
@@ -410,6 +418,7 @@ func _next_page() -> void:
 
 
 func _type_page() -> void:
+	line_label.add_theme_color_override(&"font_color", AI_LINE_COLOR if _ai_line else LINE_COLOR)
 	line_label.text = "«%s»" % _pages[_page]
 	line_label.visible_characters = 0
 	_typing = true
