@@ -17,6 +17,9 @@ const EXPIRE_HOURS := 6.0
 
 var alarms: Array[Alarm] = []
 var next_id := 1
+## Il dopo: npc_id -> ora di gioco fino a cui resta in guardia (AlarmRules.GUARD_HOURS).
+## Dura più dell'emergenza, che dopo EXPIRE_HOURS si chiude.
+var guard: Dictionary = {}
 ## [{npc, kind, detail}] da svuotare con drain().
 var events: Array[Dictionary] = []
 
@@ -83,6 +86,9 @@ func step(now: float, minds: Dictionary, positions: Dictionary, rng: RandomNumbe
 	for i in range(alarms.size() - 1, -1, -1):
 		if now - alarms[i].hour > EXPIRE_HOURS:
 			alarms.remove_at(i)
+	for npc_id: StringName in guard.keys():
+		if now >= float(guard[npc_id]):
+			guard.erase(npc_id)
 	if alarms.is_empty():
 		return
 	var authority := LawRules.authority(minds)
@@ -100,6 +106,16 @@ func step(now: float, minds: Dictionary, positions: Dictionary, rng: RandomNumbe
 					_shout(alarm, mind, note, minds, positions, authority, now, rng)
 		_collect(alarm, minds, positions, authority, now, rng)
 		_second_thought(alarm, minds, authority, now, rng)
+
+
+## È ancora in guardia per un'emergenza di cui ha saputo (anche chiusa da un pezzo)?
+func on_guard(npc_id: StringName, now: float) -> bool:
+	return now < float(guard.get(npc_id, -1.0))
+
+
+## Ore di gioco di guardia che gli restano (0 = tranquillo).
+func guard_left(npc_id: StringName, now: float) -> float:
+	return maxf(float(guard.get(npc_id, now)) - now, 0.0)
 
 
 ## La parte che `npc_id` ha adesso in una delle emergenze aperte (la più recente).
@@ -286,7 +302,10 @@ func to_dict() -> Dictionary:
 	var list: Array = []
 	for a: Alarm in alarms:
 		list.append(a.to_dict())
-	return {"next_id": next_id, "alarms": list}
+	var g := {}
+	for npc_id: StringName in guard:
+		g[String(npc_id)] = guard[npc_id]
+	return {"next_id": next_id, "alarms": list, "guard": g}
 
 
 static func from_dict(d: Dictionary) -> AlarmBook:
@@ -294,6 +313,9 @@ static func from_dict(d: Dictionary) -> AlarmBook:
 	book.next_id = int(d.get("next_id", 1))
 	for a: Dictionary in d.get("alarms", []):
 		book.alarms.append(Alarm.from_dict(a))
+	var g: Dictionary = d.get("guard", {})
+	for npc_id: String in g:
+		book.guard[StringName(npc_id)] = float(g[npc_id])
 	return book
 
 
@@ -314,6 +336,7 @@ func _decide(alarm: Alarm, mind: NpcMind, note: AlarmNote, authority: StringName
 	if mind.npc_id == alarm.victim and alarm.is_minor() and mind.hostility_toward(alarm.culprit) == Hostility.Level.ATTACKING:
 		note.fought = true
 	sit["hold_warn"] = AlarmRules.holds_warn(mind, note, alarm.culprit, alarm.is_minor())
+	_put_on_guard(alarm, mind, now)
 	var role := AlarmRules.choose(mind, note, alarm.kind, sit, rng)
 	if role == note.role:
 		return
@@ -321,6 +344,18 @@ func _decide(alarm: Alarm, mind: NpcMind, note: AlarmNote, authority: StringName
 	note.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
 	if role == AlarmRules.Role.FLEE:
 		Terror.terrify(mind, Terror.SHOTS_HOURS if alarm.kind == Alarm.KIND_SHOT else Terror.CORPSE_HOURS, Terror.CAUSE_SHOTS, now)
+
+
+## Il dopo: chi ha saputo resta in guardia, e la porta di casa sua resta chiusa a chiave.
+func _put_on_guard(alarm: Alarm, mind: NpcMind, now: float) -> void:
+	var hours := AlarmRules.guard_hours(alarm.kind, alarm.is_minor())
+	if hours <= 0.0 or now + hours <= float(guard.get(mind.npc_id, -1.0)):
+		return
+	if not guard.has(mind.npc_id):
+		_event(mind.npc_id, &"resta_in_guardia", {"ore": hours, "luogo": alarm.place})
+	guard[mind.npc_id] = now + hours
+	if mind.household != null:
+		mind.household.become_cautious(hours)
 
 
 func _set_role(alarm: Alarm, npc_id: StringName, note: AlarmNote, role: AlarmRules.Role, now: float, announce: bool) -> void:

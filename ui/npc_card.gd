@@ -77,6 +77,8 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var status := MoodRules.describe(mind, _now() if ctx == null else ctx.total_hours(), Terror.CAUSE_NAMES)
 	if status != "":
 		lines.append("  umore forte: " + status)
+	if ctx != null and ctx.alarms != null and ctx.alarms.on_guard(mind.npc_id, ctx.total_hours()):
+		lines.append("  in guardia dopo l'emergenza (ancora %.0f h): porta a chiave, nervi tesi" % ctx.alarms.guard_left(mind.npc_id, ctx.total_hours()))
 	lines.append("  bisogni:")
 	for n: Need in mind.needs.values():
 		lines.append("    %s %s %3.0f" % [bar(n.value), String(n.id), n.value])
