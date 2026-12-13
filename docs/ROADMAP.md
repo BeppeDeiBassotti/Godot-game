@@ -70,7 +70,7 @@ Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la
 ### Rischi da tenere d'occhio
 
 - **Salvataggi vecchi.** Ogni versione che aggiunge stato sa leggere il file precedente. Con la mappa intermedia (0.10) le posizioni salvate cambiano: decidere lì se i salvataggi vecchi si caricano o si dichiarano scaduti.
-- **Prestazioni.** 0,24 ms a tick con 14 menti, tick più lungo 6,7 ms contro una soglia di 8. Da rimisurare con 15 menti, e di nuovo quando gli abitanti percepiscono altri abitanti e oggetti (0.10).
+- **Prestazioni.** 0,15 ms a tick con 16 menti, circa 2 ms al secondo, tick più lungo 2,5–4 ms (misura del 13/12/2026). `costo_dei_tick` è in CI con un limite relativo alla macchina: da rimisurare quando gli abitanti percepiscono altri abitanti e oggetti (0.10).
 - **Prove fragili.** `test_village_social.gd` dipende dal seme casuale: se un'azione nuova lo fa fallire, prima si guarda se il difetto è vero.
 - **Tanto testo.** Con la 0.9 le voci crescono molto: la tabella di copertura e il giro del giocatore devono trovare da soli battute mancanti e ripetizioni, non lo sguardo di chi rilegge.
 - **LLM locale.** Dipende dal PC dell'utente: per questo la prova di fattibilità viene prima del lavoro vero.

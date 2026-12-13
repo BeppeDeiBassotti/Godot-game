@@ -150,6 +150,8 @@ const GAME_SETTINGS_PATH := "user://impostazioni_gioco.cfg"
 var containers: Dictionary = {}
 
 var _next_tick_in: Dictionary = {}     # npc_id -> secondi reali
+## La fotografia del mondo condivisa dai tick dello stesso fotogramma (_context()).
+var _frame_ctx: WorldContext = null
 var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
 
 
@@ -528,6 +530,10 @@ func ages() -> Dictionary:
 	return out
 
 
+## Una fotografia nuova del mondo per chi la chiede da fuori (dialoghi, regista, salti di
+## tempo: chi la modifica, come WorldSkip, ne ha una sua). Dentro _process i tick e i
+## controlli dello stesso fotogramma ne usano una sola (_context()): costa circa un
+## quinto di un tick, rifarla per ogni controllo era la voce più cara dopo la mente.
 func make_context() -> WorldContext:
 	var ctx := WorldContext.new()
 	ctx.day = GameClock.time.day()
@@ -541,7 +547,6 @@ func make_context() -> WorldContext:
 	ctx.player_place = player_place
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.secrets = secrets
-	ctx.ages = ages()
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
@@ -549,28 +554,36 @@ func make_context() -> WorldContext:
 	ctx.quest_defs = quest_defs
 	ctx.debts = debts
 	ctx.minds = minds
-	ctx.jailed.clear()
-	for id: StringName in minds:
-		if law.is_jailed(id):
-			ctx.jailed[id] = true
 	ctx.house = house
 	ctx.house_jobs = house_jobs
+	# un giro solo sulle menti: età (Bonds), umore in faccia, chi dorme, chi è in cella
 	for id: StringName in minds:
-		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
-		if (minds[id] as NpcMind).is_asleep():
+		var mind: NpcMind = minds[id]
+		ctx.ages[id] = mind.age
+		ctx.moods[id] = mind.satisfaction
+		if mind.is_asleep():
 			ctx.asleep[id] = true
+		if law.is_jailed(id):
+			ctx.jailed[id] = true
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
 	for id: StringName in shops:
 		ctx.on_duty[id] = ShopRules.keepers_on_duty(id, minds)
-	# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
-	for id: StringName in shops:
+		# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
 		if not shops[id] and not ctx.locked_places.has(id):
 			var keepers := ShopRules.keepers(id, minds)
 			ctx.locked_places[id] = keepers[0] if not keepers.is_empty() else &""
 	ctx.rng = rng
 	return ctx
+
+
+## La fotografia del fotogramma in corso: dentro _process è una sola per tutti i tick e
+## i controlli (nessuno di loro la modifica); fuori è nuova come make_context().
+func _context() -> WorldContext:
+	if _frame_ctx == null:
+		return make_context()
+	return _frame_ctx
 
 
 func _process(delta: float) -> void:
@@ -584,9 +597,10 @@ func _process(delta: float) -> void:
 		var now := GameClock.time.total_hours
 		var delta_hours: float = now - _last_tick_hours[npc_id]
 		_last_tick_hours[npc_id] = now
-		minds[npc_id].tick(delta_hours, make_context())
+		if _frame_ctx == null:
+			_frame_ctx = make_context()
+		minds[npc_id].tick(delta_hours, _frame_ctx)
 		_update_household(minds[npc_id])
-		_update_shops()
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
 		_check_high(minds[npc_id])
@@ -601,6 +615,9 @@ func _process(delta: float) -> void:
 		_check_covert_seen(minds[npc_id])
 		_check_spite_visit(minds[npc_id])
 		ordinance_watch.check(minds[npc_id])
+	if _frame_ctx != null:
+		_frame_ctx = null
+		_update_shops()  # una volta per giro: chi è al banco cambia con i tick appena fatti
 	combat.watch_the_fallen(delta)
 	policing.update()
 	_tick_player(GameClock.time.total_hours)
@@ -628,7 +645,7 @@ func _check_armed(mind: NpcMind) -> void:
 	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
 	if aw == null or not aw.detected or not ArmedRules.is_due(mind, GameClock.time.total_hours):
 		return
-	var seen := ArmedRules.notice(mind, make_context())
+	var seen := ArmedRules.notice(mind, _context())
 	if seen.is_empty():
 		return
 	if seen["first"]:
@@ -664,7 +681,7 @@ func _check_high(mind: NpcMind) -> void:
 		return
 	if not SubstanceSight.is_due(mind, GameClock.time.total_hours):
 		return
-	var seen := SubstanceSight.notice(mind, make_context())
+	var seen := SubstanceSight.notice(mind, _context())
 	if seen.is_empty():
 		return
 	if seen["first"] and float(seen["weight"]) != 0.0:
@@ -678,7 +695,7 @@ func _check_high(mind: NpcMind) -> void:
 func _check_act_up(mind: NpcMind) -> void:
 	if mind.agent.condition.effects.is_empty():
 		return
-	var ctx := make_context()
+	var ctx := _context()
 	var done := SubstanceHabits.act_up(mind, ctx)
 	if done.is_empty():
 		return
