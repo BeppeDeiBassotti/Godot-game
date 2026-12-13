@@ -137,6 +137,10 @@ var _climb := CharacterClimb.new(self)
 var ragdoll_on_death := false
 ## Il fantoccio, quando è morto (null = vivo o senza fantoccio).
 var ragdoll: Ragdoll
+## L'attimo della morte prima del fantoccio (CharacterCombat._react → begin_death).
+var _death_left := 0.0
+var _death_bone := &""
+var _death_kick := Vector3.ZERO
 ## Chi trascina un cadavere va più piano (Player.drag_corpse).
 var drag_slow := 1.0
 ## L'andatura dello stato d'animo (MoodRules.gait): scosso più lento, arrabbiato più svelto.
@@ -167,6 +171,13 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if ragdoll_on_death and model != null and is_dead():
+		if _death_left > 0.0:
+			_death_left -= delta  # l'attimo della morte: la posa, poi il fantoccio
+			velocity.x = move_toward(velocity.x, 0.0, braking * delta)
+			velocity.z = move_toward(velocity.z, 0.0, braking * delta)
+			velocity.y -= gravity * delta
+			move_and_slide()
+			return
 		_ragdoll_tick()
 		return
 	if seated:
@@ -218,13 +229,13 @@ func _physics_process(delta: float) -> void:
 	_update_house(delta)
 	if model != null:
 		model.gait = _wound_gait()
-		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, &"a_terra" if down else activity, &"" if down else activity_prop)
+		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, (&"agonia" if is_dying() else &"a_terra") if down else activity, &"" if down else activity_prop)
 
 
 ## Il passo che le ferite impongono (CharacterModel.gait): zoppicare o strisciare.
 func _wound_gait() -> StringName:
 	var w := wounds()
-	if w == null or w.is_empty():
+	if w == null or w.is_empty() or _combat.is_knocked_out():
 		return &""
 	if not w.can_stand():
 		return CharacterModel.GAIT_CRAWL
@@ -266,8 +277,19 @@ func start_ragdoll() -> void:
 	ragdoll = Ragdoll.new()
 	ragdoll.name = &"Fantoccio"
 	add_child(ragdoll)
-	ragdoll.build(model, velocity)
+	ragdoll.build(model, velocity, _death_bone, _death_kick)
 	velocity = Vector3.ZERO
+	_death_kick = Vector3.ZERO
+
+
+## Comincia a morire: `anim` (morte_testa, morte_busto…; &"" = subito fantoccio) per
+## la sua durata, poi il fantoccio, con la spinta `kick` (m/s) sul pezzo `bone`.
+func begin_death(anim: StringName, bone: StringName, kick: Vector3) -> void:
+	_death_bone = bone
+	_death_kick = kick
+	_death_left = 0.0
+	if anim != &"" and model != null and model.anim.has_animation(anim):
+		_death_left = model.play_action(anim)
 
 
 ## Toglie il fantoccio (il caricamento sposta il corpo): rinasce dov'è il corpo adesso.

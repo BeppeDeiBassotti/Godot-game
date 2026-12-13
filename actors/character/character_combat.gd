@@ -15,6 +15,10 @@ const CHARGED_FROM := 1.4
 const HEAD_KNOCKOUT_HOURS := 0.4
 ## Secondi da stordito (scoperto, barcolla) dopo un colpo normale alla testa.
 const HEAD_DAZE_SECONDS := 0.9
+## Spinta (m/s) data al pezzo colpito quando il morto diventa fantoccio.
+const DEATH_KICK_HEAD := 3.5
+const DEATH_KICK_BODY := 1.2
+const DEATH_KICK_BLAST := 6.0
 ## Un'esplosione ferisce il busto e le gambe: quota del danno su ognuna.
 const BLAST_TORSO := 0.5
 const BLAST_LEGS := 0.3
@@ -171,6 +175,7 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	if guard <= 0.0:
 		return  # parato a tempo: niente danno, e chi colpiva resta scoperto
 	amount *= guard
+	var was_down := cond.is_knocked_out(now)  # già a terra: niente reazione, niente caduta
 	var is_player := _body.character_id == AgentState.PLAYER_ID
 	# lame, armi da fuoco ed esplosioni possono uccidere; il giocatore non resta
 	# moribondo: muore subito e si risveglia malconcio (ui/condition_overlay.gd)
@@ -186,8 +191,8 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	var down := outcome != CombatRules.Outcome.HURT
 	var push := Vector3(dir.x, 0.0, dir.z).normalized() * CombatRules.knockback(zone)
 	_body.velocity += push
-	if _body.model != null and not down:
-		_body.model.play_action(&"colpito")
+	if not was_down:
+		_react(outcome, &"busto" if blast else part, dir, blast)
 	if item_id == CombatRules.FIST:
 		_body.play_sound(&"colpo")  # i colpi con le armi li suona già l'audio delle mani
 	if _body.is_inside_tree():
@@ -197,6 +202,30 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	if down and _body.is_inside_tree():
 		WorldState.noise_made.emit(_body.global_position, FALL_SEEN_METERS, &"a_terra")  # chi è lì si volta (Reflex)
 	_body.got_hit.emit(attacker_id, amount, down)
+
+
+## Il corpo reagisce dove è stato colpito: la parte scatta (colpito_<parte>), chi va a
+## terra crolla (crollare), chi muore fa un attimo di morte (morte_testa, morte_busto,
+## morte_gamba_<lato>) e poi diventa un fantoccio con la spinta nel punto colpito.
+func _react(outcome: CombatRules.Outcome, part: StringName, dir: Vector3, blast: bool) -> void:
+	if _body.model == null:
+		return
+	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
+	match outcome:
+		CombatRules.Outcome.HURT:
+			var anim := StringName("colpito_" + String(part))
+			_body.model.play_action(anim if _body.model.anim.has_animation(anim) else &"colpito")
+		CombatRules.Outcome.DEAD:
+			if blast:
+				_body.begin_death(&"", &"Spine", flat * DEATH_KICK_BLAST + Vector3.UP * 2.0)
+			elif part == Wounds.HEAD:
+				_body.begin_death(&"morte_testa", &"Head", flat * DEATH_KICK_HEAD + Vector3.UP * 0.5)
+			elif part == Wounds.LEG_L or part == Wounds.LEG_R:
+				_body.begin_death(StringName("morte_" + String(part)), &"Hips", flat * DEATH_KICK_BODY)
+			else:
+				_body.begin_death(&"morte_busto", &"Spine", flat * DEATH_KICK_BODY)
+		_:
+			_body.model.play_action(&"crollare")  # moribondo o svenuto: le ginocchia cedono
 
 
 ## Le ferite del colpo (Wounds) e cosa fanno subito: la testa stordisce o fa svenire

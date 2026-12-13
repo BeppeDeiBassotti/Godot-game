@@ -64,7 +64,7 @@ const LEVEL_NAMES := ["niente", "graffio", "ferita", "grave"]
 
 ## Primo soccorso (chi non sta in piedi, AgentCondition.rescue): la gamba peggiore
 ## resta una ferita (zoppica), l'altra torna un graffio; il resto non oltre una ferita.
-const FIRST_AID_WORST := WOUND_FROM
+const FIRST_AID_WORST := WOUND_FROM + 4.0  # zoppica ancora qualche ora
 const FIRST_AID_OTHER := WOUND_FROM - 0.01
 
 ## Danno accumulato per parte (solo le parti colpite).

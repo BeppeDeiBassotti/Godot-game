@@ -405,6 +405,47 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, ARMS_REST, AIM_POSE),
 		_pose(0.05, ARMS_REST, AIM_POSE.merged({J_SPINE: Vector3(-10, -14, 0), J_SH_R: Vector3(108, 0, -6), J_SH_L: Vector3(100, 0, 20), J_EL_R: Vector3(30, 0, 0), J_EL_L: Vector3(48, 0, 0), J_HEAD: Vector3(6, -4, 0)}, true)),
 		_pose(0.35, ARMS_REST, AIM_POSE)]},
+	# --- Colpi per zona (CharacterCombat): la parte colpita scatta, poi torna ---
+	&"colpito_testa": {"length": 0.45, "loop": false, "keys": [
+		_pose(0.0, ARMS_REST),
+		_pose(0.07, ARMS_REST, {J_HEAD: Vector3(32, 8, 0), J_SPINE: Vector3(14, 0, 0), J_SH_L: Vector3(25, 0, -35), J_SH_R: Vector3(25, 0, 35), J_EL_L: Vector3(40, 0, 0), J_EL_R: Vector3(40, 0, 0), J_KNEE_L: Vector3(-12, 0, 0), J_KNEE_R: Vector3(-12, 0, 0), "y": HIPS_Y - 0.03}),
+		_pose(0.2, ARMS_REST, {J_HEAD: Vector3(18, -6, 0), J_SPINE: Vector3(8, 0, 0), J_SH_L: Vector3(15, 0, -15), J_SH_R: Vector3(15, 0, 15)}),
+		_pose(0.45, ARMS_REST)]},
+	&"colpito_busto": {"length": 0.5, "loop": false, "keys": [
+		_pose(0.0, ARMS_REST),
+		_pose(0.09, ARMS_REST, {J_SPINE: Vector3(-30, 0, 0), J_HEAD: Vector3(12, 0, 0), J_SH_L: Vector3(45, 0, 10), J_SH_R: Vector3(45, 0, -10), J_EL_L: Vector3(95, 0, 0), J_EL_R: Vector3(95, 0, 0),
+			J_LEG_L: Vector3(18, 0, 0), J_KNEE_L: Vector3(-28, 0, 0), J_LEG_R: Vector3(14, 0, 0), J_KNEE_R: Vector3(-24, 0, 0), "y": HIPS_Y - 0.07}),
+		_pose(0.28, ARMS_REST, {J_SPINE: Vector3(-16, 0, 0), J_SH_L: Vector3(30, 0, 8), J_SH_R: Vector3(30, 0, -8), J_EL_L: Vector3(70, 0, 0), J_EL_R: Vector3(70, 0, 0), "y": HIPS_Y - 0.03}),
+		_pose(0.5, ARMS_REST)]},
+	&"colpito_braccio_dx": {"length": 0.45, "loop": false, "keys": _arm_hit_keys(true)},
+	&"colpito_braccio_sx": {"length": 0.45, "loop": false, "keys": _arm_hit_keys(false)},
+	&"colpito_gamba_dx": {"length": 0.7, "loop": false, "keys": _leg_hit_keys(true)},
+	&"colpito_gamba_sx": {"length": 0.7, "loop": false, "keys": _leg_hit_keys(false)},
+	# crollare a terra (moribondo, svenuto): le ginocchia cedono, si siede, va giù di schiena
+	&"crollare": {"length": 1.0, "loop": false, "keys": [
+		_pose(0.0, ARMS_REST),
+		_pose(0.22, ARMS_REST, {"y": 0.68, J_SPINE: Vector3(-22, 0, 0), J_HEAD: Vector3(18, 0, 0), J_LEG_L: Vector3(45, 0, -6), J_KNEE_L: Vector3(-85, 0, 0), J_LEG_R: Vector3(40, 0, 6), J_KNEE_R: Vector3(-80, 0, 0), J_SH_L: Vector3(25, 0, -20), J_SH_R: Vector3(25, 0, 20), J_EL_L: Vector3(40, 0, 0), J_EL_R: Vector3(40, 0, 0)}),
+		_pose(0.5, ARMS_REST, {"y": 0.36, "hips_rot": Vector3(20, 0, 0), J_SPINE: Vector3(-10, 0, 0), J_HEAD: Vector3(10, 0, 0), J_LEG_L: Vector3(75, 0, -8), J_KNEE_L: Vector3(-120, 0, 0), J_LEG_R: Vector3(70, 0, 8), J_KNEE_R: Vector3(-110, 0, 0), J_SH_L: Vector3(20, 0, -40), J_SH_R: Vector3(20, 0, 40)}),
+		_pose(0.78, ARMS_REST, {"y": 0.2, "hips_rot": Vector3(65, 0, 0), J_HEAD: Vector3(-12, 14, 0), J_LEG_L: Vector3(40, 0, -10), J_KNEE_L: Vector3(-60, 0, 0), J_LEG_R: Vector3(35, 0, 8), J_KNEE_R: Vector3(-50, 0, 0), J_SH_L: Vector3(5, 0, -60), J_SH_R: Vector3(10, 0, 55)}),
+		_pose(1.0, KNOCKED_DOWN)]},
+	# moribondo a terra: una mano sulla ferita, la testa che si gira, un ginocchio che si alza
+	&"agonia": {"length": 3.2, "loop": true, "keys": [
+		_pose(0.0, KNOCKED_DOWN, {J_SH_R: Vector3(55, 0, 12), J_EL_R: Vector3(105, 0, 0), J_HEAD: Vector3(-8, 20, 0)}),
+		_pose(1.0, KNOCKED_DOWN, {J_SH_R: Vector3(60, 0, 10), J_EL_R: Vector3(110, 0, 0), J_HEAD: Vector3(-14, -12, 0), J_LEG_L: Vector3(32, 0, -10), J_KNEE_L: Vector3(-55, 0, 0), J_SPINE: Vector3(6, 0, 4)}),
+		_pose(2.1, KNOCKED_DOWN, {J_SH_R: Vector3(52, 0, 14), J_EL_R: Vector3(100, 0, 0), J_SH_L: Vector3(20, 0, -50), J_HEAD: Vector3(-4, 30, 0), J_LEG_L: Vector3(12, 0, -10), J_KNEE_L: Vector3(-20, 0, 0)}),
+		_pose(3.2, KNOCKED_DOWN, {J_SH_R: Vector3(55, 0, 12), J_EL_R: Vector3(105, 0, 0), J_HEAD: Vector3(-8, 20, 0)})]},
+	# morti: un attimo di reazione, poi il fantoccio (Ragdoll) prende il corpo da quella posa
+	&"morte_testa": {"length": 0.3, "loop": false, "keys": [
+		_pose(0.0, ARMS_REST),
+		_pose(0.1, ARMS_REST, {J_HEAD: Vector3(48, 0, 0), J_SPINE: Vector3(22, 0, 0), J_SH_L: Vector3(35, 0, -50), J_SH_R: Vector3(35, 0, 50), J_EL_L: Vector3(30, 0, 0), J_EL_R: Vector3(30, 0, 0), J_KNEE_L: Vector3(-20, 0, 0), J_KNEE_R: Vector3(-20, 0, 0), "y": HIPS_Y - 0.06}),
+		_pose(0.3, ARMS_REST, {J_HEAD: Vector3(40, 0, 0), J_SPINE: Vector3(28, 0, 0), J_SH_L: Vector3(20, 0, -30), J_SH_R: Vector3(20, 0, 30), J_LEG_L: Vector3(10, 0, 0), J_KNEE_L: Vector3(-45, 0, 0), J_LEG_R: Vector3(14, 0, 0), J_KNEE_R: Vector3(-50, 0, 0), "y": HIPS_Y - 0.18})]},
+	&"morte_busto": {"length": 0.75, "loop": false, "keys": [
+		_pose(0.0, ARMS_REST),
+		_pose(0.18, ARMS_REST, {J_SPINE: Vector3(-30, 0, 0), J_HEAD: Vector3(14, 0, 0), J_SH_L: Vector3(50, 0, 10), J_SH_R: Vector3(50, 0, -10), J_EL_L: Vector3(110, 0, 0), J_EL_R: Vector3(110, 0, 0), J_LEG_L: Vector3(20, 0, 0), J_KNEE_L: Vector3(-35, 0, 0), J_LEG_R: Vector3(16, 0, 0), J_KNEE_R: Vector3(-30, 0, 0), "y": HIPS_Y - 0.1}),
+		_pose(0.5, ARMS_REST, {J_SPINE: Vector3(-24, 0, 0), J_HEAD: Vector3(-10, 0, 0), J_SH_L: Vector3(40, 0, 6), J_SH_R: Vector3(40, 0, -6), J_EL_L: Vector3(90, 0, 0), J_EL_R: Vector3(90, 0, 0), J_LEG_L: Vector3(0, 0, -4), J_KNEE_L: Vector3(-90, 0, 0), J_ANK_L: Vector3(40, 0, 0), J_LEG_R: Vector3(0, 0, 4), J_KNEE_R: Vector3(-90, 0, 0), J_ANK_R: Vector3(40, 0, 0), "y": 0.5}),
+		_pose(0.75, ARMS_REST, {J_SPINE: Vector3(-38, 0, 0), J_HEAD: Vector3(-20, 0, 0), J_SH_L: Vector3(20, 0, 10), J_SH_R: Vector3(20, 0, -10), J_EL_L: Vector3(40, 0, 0), J_EL_R: Vector3(40, 0, 0), J_LEG_L: Vector3(0, 0, -4), J_KNEE_L: Vector3(-90, 0, 0), J_ANK_L: Vector3(40, 0, 0), J_LEG_R: Vector3(0, 0, 4), J_KNEE_R: Vector3(-90, 0, 0), J_ANK_R: Vector3(40, 0, 0), "y": 0.47})]},
+	&"morte_gamba_dx": {"length": 0.4, "loop": false, "keys": _leg_hit_keys(true, true)},
+	&"morte_gamba_sx": {"length": 0.4, "loop": false, "keys": _leg_hit_keys(false, true)},
 	# --- Ferite (Wounds): zoppicare sulla gamba ferita, strisciare con le gambe che non reggono ---
 	&"zoppica_dx": {"length": 1.4, "loop": true, "keys": _limp_keys(1.4, true)},
 	&"zoppica_sx": {"length": 1.4, "loop": true, "keys": _limp_keys(1.4, false)},
@@ -681,6 +722,42 @@ static func _walk_keys(length: float, swing: float, knee: float, arm: float, bob
 			J_EL_L: Vector3(elbow, 0, 0), J_EL_R: Vector3(elbow, 0, 0),
 		})
 	return keys
+
+
+## Colpo a un braccio: il braccio scatta indietro e fuori, il busto si torce da quella parte.
+static func _arm_hit_keys(right: bool) -> Array:
+	var s := 1.0 if right else -1.0
+	var sh := J_SH_R if right else J_SH_L
+	var el := J_EL_R if right else J_EL_L
+	return [
+		_pose(0.0, ARMS_REST),
+		_pose(0.07, ARMS_REST, {sh: Vector3(-40, 0, 45.0 * s), el: Vector3(10, 0, 0), J_SPINE: Vector3(4, -22.0 * s, 0), J_HEAD: Vector3(6, 18.0 * s, 0)}),
+		_pose(0.22, ARMS_REST, {sh: Vector3(-10, 0, 20.0 * s), el: Vector3(60, 0, 0), J_SPINE: Vector3(0, -10.0 * s, 0), J_HEAD: Vector3(4, 22.0 * s, 0)}),
+		_pose(0.45, ARMS_REST),
+	]
+
+
+## Colpo a una gamba: il ginocchio cede e va quasi a terra, le braccia si aprono per
+## tenersi su; poi si rialza. `fatal` = resta giù (morte: poi il fantoccio).
+static func _leg_hit_keys(right: bool, fatal := false) -> Array:
+	var s := 1.0 if right else -1.0
+	var leg := J_LEG_R if right else J_LEG_L
+	var knee := J_KNEE_R if right else J_KNEE_L
+	var other_leg := J_LEG_L if right else J_LEG_R
+	var other_knee := J_KNEE_L if right else J_KNEE_R
+	var down := {"y": HIPS_Y - 0.32, leg: Vector3(-5, 0, 6.0 * s), knee: Vector3(-95, 0, 0), other_leg: Vector3(48, 0, -4.0 * s), other_knee: Vector3(-62, 0, 0),
+		J_SPINE: Vector3(-14, 0, -10.0 * s), J_HEAD: Vector3(10, 0, 6.0 * s), J_SH_L: Vector3(35, 0, -40), J_SH_R: Vector3(35, 0, 40), J_EL_L: Vector3(25, 0, 0), J_EL_R: Vector3(25, 0, 0)}
+	if fatal:
+		var deeper := down.duplicate()
+		deeper["y"] = HIPS_Y - 0.42
+		deeper[J_SPINE] = Vector3(-24, 0, -18.0 * s)
+		return [_pose(0.0, ARMS_REST), _pose(0.15, ARMS_REST, down), _pose(0.4, ARMS_REST, deeper)]
+	return [
+		_pose(0.0, ARMS_REST),
+		_pose(0.12, ARMS_REST, down),
+		_pose(0.32, ARMS_REST, down),
+		_pose(0.7, ARMS_REST),
+	]
 
 
 ## Zoppicare: la gamba ferita (`right_bad` = la destra) resta rigida e fa un passo
