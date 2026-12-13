@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Oggetti
+- **Corretto: in prima persona si vedevano faccia e capelli** (errore della PR #311): ora il corpo del giocatore è nascosto del tutto.
 - **Torcia elettrica, fiaccola e lanterna a olio**: la torcia di prima ora è la *torcia elettrica* (il faro parte più avanti della testa). Nuova *fiaccola*: si accende avvicinandola a una stufa accesa, ha una fiamma vera e una luce calda che balla, dura circa un'ora di gioco. Nuova *lanterna a olio*: luce calda e ferma finché la tieni in mano. Le trovi nella credenza di casa tua e al negozio di Rosa.
 - **Il tuo corpo non getta più ombra** in prima persona (era scura e fastidiosa, e con la torcia in mano si illuminava da sola); le ombre degli altri restano.
 
