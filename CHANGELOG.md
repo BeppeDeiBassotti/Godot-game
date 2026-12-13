@@ -13,6 +13,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Strumenti
 - **Prova corta della mattina in CI** (`tools/ci/prova_mattina.sh`, circa 2 minuti): fallisce se qualcuno ha bisogno del teletrasporto di soccorso o resta appeso fermo più di 2 secondi. La prova del paese ha anche `spari=` per vedere chi si incastra scappando.
+- **La sfera conosce gli animali** (PR #297): nuovo strumento "animali" con Otto (il cane di Ottavio), la Contessa, Bianchina, Ginevra, il cavallo e le bestie senza nome: vivo o morto, chi l'ha ucciso, se il padrone lo sa, cosa fa, dove è. "Otto" non viene più scambiato per Ottavio.
 
 ### IA NPC
 - **Chi hai picchiato ti lascia spiegare** (PR #295, scheda 24): dopo un pugno l'abitante non è più "contento": resta scosso se è scappato, arrabbiato se ha reagito, e l'umore cala subito. Chi è scappato, passato un quarto d'ora, ti lascia avvicinare se vai piano e a mani vuote ("Stammi lontano"), così puoi fermarlo e spiegarti; di corsa o armato scappa ancora. Chi ti deve chiedere conto si ferma anche se ha fretta. Quando non vuole più sentirti lo dice a parole ("Con te non parlo più"). Chi ti ha visto fare un furto o una violenza ad altri (anche ferire una bestia) te lo dice in faccia la prima volta che gli parli nei due giorni dopo, anche se con te non ce l'ha. Chi è scappato non va più avanti e indietro al confine dei 15 metri per tornare dove sei tu (Gigi restava bloccato vicino all'osteria): aspetta a distanza.
