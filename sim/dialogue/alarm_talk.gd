@@ -16,6 +16,11 @@ const LABELS := {
 	Move.THREATEN: "Sono stato io. E tu non hai visto niente, chiaro?",
 	Move.REFUSE: "Non sono affari tuoi.",
 }
+## Le righe per chi ferma il messaggero (stoppable): minacciarlo o lasciarlo andare.
+const STOP_LABELS := {
+	Move.THREATEN: "Tu non vai da nessuna parte. E non hai visto niente, chiaro?",
+	Move.REFUSE: "Vai, vai pure.",
+}
 ## Quanto è credibile chi nega: da qui si parte, e questo pesa ogni cosa.
 const DENY_BASE := 0.55
 const TENSE_PENALTY := 0.3       ## ha un'arma in mano
@@ -50,11 +55,32 @@ static func pending(mind: NpcMind, ctx: WorldContext) -> Alarm:
 	return alarm
 
 
+## Il messaggero: `mind` sta correndo dall'autorità sapendo che è stato il giocatore, e
+## il giocatore non l'ha ancora fermato. L'emergenza, o null. Fermarlo apre il dialogo
+## anche se di solito non gli parlerebbe più (Npc.interact): può minacciarlo perché stia
+## zitto (Persuasion, intimidire) o lasciarlo andare.
+static func stoppable(mind: NpcMind, ctx: WorldContext) -> Alarm:
+	if ctx.alarms == null:
+		return null
+	var alarm := ctx.alarms.alarm_for(mind.npc_id)
+	if alarm == null:
+		return null
+	var note := alarm.note_of(mind.npc_id)
+	if note.role != AlarmRules.Role.WARN or note.culprit != AgentState.PLAYER_ID or note.stopped or note.silenced:
+		return null
+	return alarm
+
+
 ## Gli chiede conto, o "" se non ha niente da chiedere. Da qui `s.alarm_ask` è aperta.
 static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	var alarm := pending(s.mind, ctx)
 	if alarm == null:
-		return ""
+		var errand := stoppable(s.mind, ctx)
+		if errand == null:
+			return ""
+		ctx.alarms.stopped(errand, s.mind.npc_id)
+		s.alarm_ask = {"alarm": errand, "tense": is_tense(ctx), "stop": true}
+		return s.say_or(&"allarme_affronto", ctx, rng, AlarmRules.LINES[&"allarme_affronto"], _values(s))
 	var tense := is_tense(ctx)
 	s.alarm_ask = {"alarm": alarm, "tense": tense}
 	var situation := &"allarme_chiede_teso" if tense else &"allarme_chiede_calmo"
@@ -67,10 +93,11 @@ static func is_tense(ctx: WorldContext) -> bool:
 	return held != null and ArmedRules.threat_of(held.definition) >= ArmedRules.Threat.BLADE
 
 
-static func options(_s: DialogueSession) -> Array[DialogueOption]:
+static func options(s: DialogueSession) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
-	for move: int in [Move.DENY, Move.CONFESS, Move.THREATEN, Move.REFUSE]:
-		var o := DialogueOption.make(DialogueOption.Kind.ALARM, String(LABELS[move]))
+	var stop := bool(s.alarm_ask.get("stop", false))
+	for move: int in ([Move.THREATEN, Move.REFUSE] if stop else [Move.DENY, Move.CONFESS, Move.THREATEN, Move.REFUSE]):
+		var o := DialogueOption.make(DialogueOption.Kind.ALARM, String((STOP_LABELS if stop else LABELS)[move]))
 		o.move = move
 		out.append(o)
 	return out
@@ -124,6 +151,8 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 	var now := ctx.total_hours()
 	var situation := &""
 	var outcome := ""
+	if bool(s.alarm_ask.get("stop", false)):
+		return _stop_answer(s, o, alarm, note, ctx, rng)
 	match o.move:
 		Move.DENY:
 			var believed := Persuasion.passes(deny_chance(s), s.mind.npc_id, Persuasion.Kind.DECEIVE if guilty else Persuasion.Kind.CONVINCE, ctx)
@@ -163,6 +192,30 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 				outcome = "non risponde"
 	var line := s.say_or(situation, ctx, rng, LINES[situation], _values(s))
 	ctx.alarms.answered(alarm, s.mind.npc_id, LABELS[o.move], outcome, now, rng)
+	s.alarm_ask = {}
+	s.over = true
+	return line
+
+
+## Il messaggero fermato: la minaccia riuscita lo manda a casa zitto (e qualcun altro, se
+## c'è chi sa, ci ripenserà); fallita, o lasciato andare, riprende la corsa.
+static func _stop_answer(s: DialogueSession, o: DialogueOption, alarm: Alarm, note: AlarmNote, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var line := ""
+	var outcome := "lo lascia andare"
+	if o.move == Move.THREATEN:
+		if Persuasion.passes(Persuasion.threat_chance(s, ctx), s.mind.npc_id, Persuasion.Kind.INTIMIDATE, ctx):
+			note.silenced = true
+			outcome = "minacciato: torna a casa e sta zitto"
+			line = s.say_or(&"allarme_zittito", ctx, rng, LINES[&"allarme_zittito"], _values(s))
+		else:
+			outcome = "minacciato: non ha paura, riprende la corsa"
+			line = s.say_or(&"allarme_minaccia_fallita", ctx, rng, LINES[&"allarme_minaccia_fallita"], _values(s))
+	else:
+		var chief: NpcMind = ctx.minds.get(LawRules.authority(ctx.minds))
+		var values := _values(s)
+		values["autorita"] = chief.first_name() if chief != null else "l'appuntato"
+		line = s.say_or(&"allarme_avverto", ctx, rng, AlarmRules.LINES[&"allarme_avverto"], values)
+	ctx.alarms.answered(alarm, s.mind.npc_id, STOP_LABELS[o.move], outcome, ctx.total_hours(), rng)
 	s.alarm_ask = {}
 	s.over = true
 	return line
