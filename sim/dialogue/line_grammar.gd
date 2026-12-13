@@ -211,8 +211,9 @@ static func voice(text: String, v: VoiceProfile, mind: NpcMind, rng: RandomNumbe
 		if with_opener != out:
 			out = with_opener
 			tics += 1
-	if tics < v.max_tics and not v.closers.is_empty() and rng.randf() < v.closer_chance:
-		var c := _pick_fresh(Array(v.closers), mind, rng, true)
+	var closers := _fitting_closers(Array(v.closers), out, mind)
+	if tics < v.max_tics and not closers.is_empty() and rng.randf() < v.closer_chance:
+		var c := _pick_fresh(closers, mind, rng, true)
 		var with_closer := _close(out, c)
 		if with_closer != out:
 			out = with_closer
@@ -225,6 +226,28 @@ static func voice(text: String, v: VoiceProfile, mind: NpcMind, rng: RandomNumbe
 # --- i pezzi ---------------------------------------------------------------------
 
 ## Sceglie tra le opzioni evitando quelle in mind.recent_tics (se `remember`, la ricorda).
+## Le chiuse che stanno bene in coda a `text`: non quella che nomina una bestia che sa
+## morta, e non una che dà una fonte ("Lo dice Ginevra") a una frase che ne ha già una
+## ("L'ho sentito alla fermata: …"), se no la voce di paese sembra detta dalla capra.
+const SOURCE_CLOSER := "dice"
+const SOURCED: Array[String] = ["sentito", "dicono", "detto", "racconta", "dice"]
+
+
+static func _fitting_closers(closers: Array, text: String, mind: NpcMind) -> Array:
+	var sourced := false
+	for w in SOURCED:
+		if _has_word(text.to_lower(), w):
+			sourced = true
+	var out := []
+	for c: String in closers:
+		if sourced and _has_word(c.to_lower(), SOURCE_CLOSER):
+			continue
+		if PhraseBook._mourned(c, mind):
+			continue
+		out.append(c)
+	return out
+
+
 static func _pick_fresh(options: Array, mind: NpcMind, rng: RandomNumberGenerator, remember: bool = false) -> String:
 	if options.is_empty():
 		return ""

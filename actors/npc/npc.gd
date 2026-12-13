@@ -765,6 +765,18 @@ func _make_gaze_pivot() -> void:
 		part.reparent(_gaze_pivot, false)
 
 
+## Dove guarda la testa, in pianta (la vista parte da qui: actors/npc/perception.gd).
+## Sdraiato o senza testa da girare vale la direzione del corpo.
+func gaze_forward() -> Vector3:
+	var body := -global_transform.basis.z
+	if _gaze_pivot == null or not _gaze_pivot.is_inside_tree():
+		return body
+	var head := -_gaze_pivot.global_transform.basis.z
+	head.y = 0.0
+	# un capo chino (dorme, zappa) non guarda per terra: conta dove punta il corpo più il giro della testa
+	return body.rotated(Vector3.UP, _gaze_pivot.rotation.y) if head.length() < 0.5 or head.dot(body) < 0.0 else head.normalized()
+
+
 ## Gira un po' la testa verso `look` (dove guarda, o null = dritto davanti).
 func _turn_head(look: Variant, delta: float) -> void:
 	if _gaze_pivot == null:

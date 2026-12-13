@@ -169,3 +169,19 @@ func test_courage_sets_the_panic_threshold_and_how_long_it_lasts() -> void:
 	assert_true(Assault.courage(p, 0.0, 100.0, false) >= Assault.FIGHT_AT, "chi ha coraggio affronta")
 	assert_true(Assault.courage(q, 0.0, 100.0, false) < Assault.FIGHT_AT, "chi non ne ha cede")
 	assert_true(Assault.courage(Personality.new(), 0.0, 100.0, false) == 40.0, "a carattere tutto 50 come prima")
+
+
+func test_a_far_shot_counts_half_and_the_woods_do_not_terrify() -> void:
+	# revisione I2: a 5 m e a 100 m era lo stesso, e anche a caccia nel bosco
+	assert_eq(Terror.shot_share(10.0, 100.0, true, false), 1.0, "vicino conta intero")
+	assert_eq(Terror.shot_share(80.0, 100.0, true, false), Terror.FAR_SHARE, "lontano conta metà")
+	assert_eq(Terror.shot_share(80.0, 100.0, true, true), 1.0, "chi vede sparare in paese conta intero")
+	assert_eq(Terror.shot_share(10.0, 100.0, false, false), 0.0, "nel bosco chi sente non si spaventa")
+	var rosa := _mind(&"rosa")
+	assert_false(Terror.on_shot(rosa, false, 10.0, Terror.FAR_SHARE))
+	assert_false(Terror.on_shot(rosa, false, 10.01, Terror.FAR_SHARE), "due colpi lontani non bastano")
+	assert_false(Terror.on_shot(rosa, false, 10.02, 0.0), "uno nel bosco non conta")
+	assert_false(Terror.is_terrified(rosa, 10.03))
+	assert_true(Terror.on_shot(rosa, false, 10.03, 1.0), "poi uno vicino: terrore")
+	var gigi := _mind(&"gigi")
+	assert_false(Terror.on_shot(gigi, false, 1.0, Terror.FAR_SHARE), "anche il pauroso regge un colpo lontano")

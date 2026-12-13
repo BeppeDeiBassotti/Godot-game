@@ -279,6 +279,12 @@ static func act(script: Script, id: StringName, name: String, anim: StringName, 
 
 
 ## Come act(), ma l'azione si fa a una postazione (world/postazione.gd) di quel tipo.
+## Come act(), ma l'azione si fa con una bestia con un nome: morta lei, non si fa più.
+static func with_animal(a: NpcAction, animal: StringName) -> NpcAction:
+	a.needs_animal = animal
+	return a
+
+
 static func at_station(a: NpcAction, station: StringName) -> NpcAction:
 	a.station = station
 	return a
@@ -730,7 +736,7 @@ func ottavio() -> NpcDefinition:
 		act(T, &"consegna_negozio", "Portare la posta al negozio", &"parlare", &"negozio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 5.0}, [days(LUN_SAB), window(10.75, 12.25)], [[11.0, 11.75]]),
 		cards(),
 		# il gregge adesso è di Tóni: a lui restano Ginevra e il cane, e il pomeriggio la porta al prato
-		act(A, &"pascolo", "Al prato con Ginevra", &"guardarsi_intorno", &"prato_capre", 2.0, 1.1, {&"scopo": 10.0, &"divertimento": 15.0}, [days(LUN_SAB), window(8.5, 17.25)], [[14.5, 17.0]]),
+		with_animal(act(A, &"pascolo", "Al prato con Ginevra", &"guardarsi_intorno", &"prato_capre", 2.0, 1.1, {&"scopo": 10.0, &"divertimento": 15.0}, [days(LUN_SAB), window(8.5, 17.25)], [[14.5, 17.0]]), &"ginevra"),
 		act(A, &"ginevra", "Parlare con Ginevra", &"parlare", &"stalla", 1.0, 1.0, {&"socialita": 25.0, &"divertimento": 20.0}, [need_c(&"socialita")], [[19.5, 20.5]]),
 		# vale zero da sola: ci va solo quando un evento gli dà l'obiettivo di cercarla
 		act(A, &"cercare", "Cercare Ginevra", &"chiamare_aiuto", &"bosco", 1.5, 0.0, {&"scopo": 10.0}, [], []),
@@ -1085,7 +1091,7 @@ func nino() -> NpcDefinition:
 		act(A, &"compiti", "Fare i compiti", &"scrivere", &"casa_pina", 0.5, 0.5, {&"scopo": 10.0}, [days(LUN_SAB), window(13.75, 14.5)], [[13.75, 14.25]]),
 		# in piazza parla con chi c'è: è così che le voci dei grandi girano, ripetute tali e quali
 		act(T, &"giocare", "Giocare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 1.0, {&"divertimento": 25.0, &"socialita": 20.0}, [window(14.0, 18.5)], [[14.5, 17.0]]),
-		act(A, &"cane", "Correre dietro al cane di Ottavio", &"guardarsi_intorno", &"prato_capre", 0.75, 0.6, {&"divertimento": 30.0, &"scopo": 6.0}, [window(15.0, 18.0)], [[15.5, 17.0]]),
+		with_animal(act(A, &"cane", "Correre dietro al cane di Ottavio", &"guardarsi_intorno", &"prato_capre", 0.75, 0.6, {&"divertimento": 30.0, &"scopo": 6.0}, [window(15.0, 18.0)], [[15.5, 17.0]]), &"cane_ottavio"),
 		act(T, &"aiutare", "Dare una mano al negozio", &"armeggiare", &"negozio", 0.75, 0.7, {&"scopo": 20.0, &"socialita": 10.0}, [window(17.0, 19.0)], [[17.25, 18.5]]),
 		act(T, &"con_la_mamma", "Stare con la mamma", &"seduto", &"casa_pina", 0.75, 0.6, {&"socialita": 25.0}, [need_c(&"socialita"), window(19.0, 21.25)], [[20.0, 21.0]]),
 		sunday_mass(0.8),
@@ -1260,7 +1266,7 @@ func toni() -> NpcDefinition:
 		at_station(act(A, &"toma", "Fare la toma alla caldaia", &"cucinare", &"baita_margaro", 1.5, 1.3, {&"scopo": 25.0}, [window(6.5, 10.0)], [[7.25, 8.75]]), &"caseificare"),
 		act(A, &"pascolo", "All'alpeggio con Bianchina", &"guardarsi_intorno", &"alpeggio", 3.0, 1.3, {&"scopo": 10.0, &"divertimento": 10.0, &"socialita": 6.0}, [window(9.0, 17.0)], [[10.0, 14.5]]),
 		act(A, &"pranzo_sacco", "Pane e toma al pascolo", &"mangiare", &"alpeggio", 0.5, 1.2, {&"fame": 90.0}, [need_c(&"fame"), window(11.5, 14.5)], [[12.0, 13.0]]),
-		act(A, &"bianchina", "Parlare con Bianchina", &"parlare", &"baita_margaro", 0.75, 0.7, {&"socialita": 25.0, &"divertimento": 15.0}, [need_c(&"socialita"), window(18.5, 20.75)], [[20.25, 20.75]]),
+		with_animal(act(A, &"bianchina", "Parlare con Bianchina", &"parlare", &"baita_margaro", 0.75, 0.7, {&"socialita": 25.0, &"divertimento": 15.0}, [need_c(&"socialita"), window(18.5, 20.75)], [[20.25, 20.75]]), &"bianchina"),
 		act(T, &"toma_pina", "Portare la toma alla Pina", &"parlare", &"negozio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 8.0}, [days([1, 5]), window(14.5, 17.0)], [[15.0, 16.0]]),
 		act(T, &"osteria", "Un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [days([1, 5]), window(16.0, 19.5)], [[16.5, 18.5]]),
 		canna, pipa, piante,

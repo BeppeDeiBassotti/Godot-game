@@ -11,6 +11,7 @@ enum Role { NONE, WATCH, GO }
 ## Gli stimoli per cui qualcuno va a vedere, quanti al massimo, e cosa dice arrivando.
 const CHECKS := {
 	&"a_terra": {"max": 2, "arrive": &"controllo_a_terra"},
+	&"guaito": {"max": 1, "arrive": &"controllo_guaito"},  # una bestia che si lamenta
 }
 ## Un rumore qualunque (scasso, vetro rotto, uno stimolo senza riga in Reflex.KINDS).
 const NOISE := {"max": 1, "arrive": &"controllo_niente"}
@@ -30,6 +31,7 @@ const CHECK_CURIOSITY := Alertness.CHECK_CURIOSITY
 const LINES := {
 	&"controllo_vado": ["Vado a vedere.", "Fammi vedere cos'è.", "Aspetta, guardo io."],
 	&"controllo_niente": ["Mah. Non c'è nessuno.", "Niente. Sarà stato il gatto.", "Boh. Tutto a posto."],
+	&"controllo_guaito": ["Cos'hai, eh? Chi è stato?", "Buona, buona. Fammi vedere.", "Chi ti ha fatto male?"],
 	&"controllo_a_terra": ["Ehi! Mi senti?", "Su, su, che è successo?", "Oh! Sveglia!"],
 }
 
