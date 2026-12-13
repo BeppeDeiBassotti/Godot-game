@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- **Le reazioni parlano con la voce di ognuno**: chi va a vedere un rumore, chi ti dice di spostarti o di abbassare l'arma, chi sente una bestia che si lamenta, chi difende le sue bestie, chi non ti parla più dopo una rissa, chi racconta l'allarme del giorno dopo, chi sfonda una porta: circa 600 battute nuove per i 16 abitanti, al posto delle frasi uguali per tutti.
 - **Bill AI: Bill guidato per intero da Claude Haiku** (PR #322, esperimento): con l'interruttore *Esc → Gameplay → Bill AI* acceso e la chiave API (la stessa della sfera, F2), è Haiku a decidere cosa fa Bill, dove va, con chi parla e cosa racconta in giro, e a scrivere le sue risposte quando gli parli (anche per le righe numerate). Sceglie solo tra le azioni che il gioco permette in quel momento e vede tutto quello che sa il Bill di sempre. Ogni decisione è in F4 con il perché, e per intero in `registri/bill_ai_<data>.md`. Spento, senza chiave o senza internet Bill torna quello di sempre. Guida: `docs/BILL_AI.md`.
 
 ### Oggetti
