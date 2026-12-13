@@ -30,6 +30,9 @@ func _init(npc: Npc) -> void:
 
 
 func tick(delta: float) -> void:
+	if _npc.spot != null and _npc.spot.is_drinking():
+		_left = 0.0  # beve alla fontana: guarda l'acqua, non chi passa
+		return
 	if _left > 0.0:
 		_left -= delta
 	_check_left -= delta

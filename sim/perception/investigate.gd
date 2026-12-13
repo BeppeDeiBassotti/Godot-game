@@ -14,8 +14,11 @@ const CHECKS := {
 }
 ## Un rumore qualunque (scasso, vetro rotto, uno stimolo senza riga in Reflex.KINDS).
 const NOISE := {"max": 1, "arrive": &"controllo_niente"}
-## Per questi non si muove nessuno: si guarda e basta, o si scappa.
-const NEVER: Array[StringName] = [&"sparo", &"esplosione", &"caduta", &"campana"]
+## Per questi non si muove nessuno: si guarda e basta, o si scappa. Una porta che si
+## apre o si chiude non è un mistero: chi andava a vederla restava piantato sulla soglia,
+## la porta si richiudeva, rifaceva rumore e si ricominciava (12/12/2026, "si buggano
+## sulle porte").
+const NEVER: Array[StringName] = [&"sparo", &"esplosione", &"caduta", &"campana", &"porta"]
 
 ## Oltre questi metri nessuno si scomoda.
 const MAX_DISTANCE := 25.0

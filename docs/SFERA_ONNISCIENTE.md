@@ -16,6 +16,19 @@ Esempi di domande:
 La sfera **guarda soltanto**: non cambia niente nel gioco. Il gioco non si ferma mentre
 scrivi. Mentre pensa diventa dorata; se qualcosa va storto lampeggia di rosso.
 
+## Dove resta scritta la chat
+
+Ogni partita salva tutto, così dopo si può sistemare quello che non va:
+
+- nel **registro della partita** (F4, file `registri/partita_<data>_<ora>.txt`) una riga
+  `SFERA` per ogni domanda e risposta;
+- nello stesso posto, con lo stesso orario nel nome, il file **`registri/sfera_<data>_<ora>.md`**
+  con la chat intera: domande, cosa ha guardato la sfera, risposte, errori e quanto è costata.
+
+La cartella `registri/` sta nella cartella del progetto (`Documenti\GitHub\Godot-game\registri`)
+ed è fuori da GitHub. Claude la può leggere dal PC quando è collegato; altrimenti basta
+trascinare i due file nella chat. La chiave API non viene mai scritta lì.
+
 ## Cosa guarda
 
 La sfera fa ragionare **Claude Haiku** (un modello di Anthropic, via internet) e gli dà
