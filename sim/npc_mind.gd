@@ -138,6 +138,9 @@ var first_goals: Array[StringName] = []
 ## I favori che il giocatore gli può chiedere (modelli condivisi, vedi GoalTalk).
 var favours: Array[GoalDefinition] = []
 
+## Se non è null, le scelte di questo abitante le fa un modello da fuori (MindPilot:
+## esperimento con Bill e Claude Haiku). Non si salva.
+var pilot: MindPilot
 var current: NpcAction
 var current_target: StringName = &""  # luogo scelto per l'azione corrente
 var current_elapsed: float = 0.0     # ore passate sul posto
@@ -328,6 +331,8 @@ func door_blocked(ctx: WorldContext) -> void:
 	if current_target == &"":
 		return
 	shut_out_at[current_target] = ctx.total_hours()
+	if pilot != null:
+		pilot.note("Hai trovato chiusa la porta di: %s." % String(current_target).replace("_", " "))
 	_set_current(choose_action(ctx), ctx)
 
 
@@ -339,6 +344,8 @@ func path_blocked(ctx: WorldContext) -> void:
 		return
 	blocked_paths += 1
 	blocked_until[current_target] = ctx.total_hours() + BLOCKED_PATH_HOURS
+	if pilot != null:
+		pilot.note("Non sei riuscito ad arrivare a: %s (strada bloccata)." % String(current_target).replace("_", " "))
 	_set_current(choose_action(ctx), ctx)
 
 
@@ -354,6 +361,8 @@ func wake(ctx: WorldContext, hours: float) -> bool:
 	if not is_asleep():
 		return false
 	awake_until = ctx.total_hours() + hours
+	if pilot != null:
+		pilot.note("Ti hanno svegliato di soprassalto.")
 	_set_current(choose_action(ctx), ctx)
 	return true
 
@@ -431,6 +440,10 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 
 	if _current_is_finished():
 		_set_current(choose_action(ctx), ctx)
+	elif pilot != null and pilot.active:
+		# guidato da fuori: bisogni urgenti e impegni non lo interrompono da soli, glieli
+		# si racconta e decide lui (MindPilot.watch)
+		pilot.watch(self, ctx)
 	elif current.interruptible:
 		_interrupt_for_urgent_need(ctx)
 		_interrupt_for_commitment(ctx)
@@ -551,9 +564,16 @@ func _current_is_finished() -> bool:
 		or current_total >= current.duration_hours + GIVE_UP_EXTRA_HOURS
 
 
+## Cambia azione adesso, da fuori (MindPilot.apply_now: la decisione del modello).
+func switch_to(action: NpcAction, ctx: WorldContext) -> void:
+	_set_current(action, ctx)
+
+
 func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 	current = action
 	current_target = action.choose_target(self, ctx) if action != null else &""
+	if pilot != null and action != null:
+		current_target = pilot.target_for(action, current_target)
 	if action != null and agenda.place_for(action.id, ctx.total_hours()) != &"":
 		current_target = agenda.place_for(action.id, ctx.total_hours())  # la voce dice dove
 	current_elapsed = 0.0
@@ -600,6 +620,12 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 			_hide = MoodRules.hide_action(home_place)
 		last_scores[_hide.id] = MoodRules.HIDE_SCORE
 		scored.append([MoodRules.HIDE_SCORE, _hide])
+	# guidato da fuori (MindPilot): la decisione arrivata vince su punteggi e agenda; chi
+	# è terrorizzato non la ascolta. Senza decisione sceglie la mente, e intanto la chiede.
+	if pilot != null and pilot.active and not MoodRules.has(self, MoodRules.TERRIFIED, now):
+		var piloted := pilot.take(self, ctx)
+		if piloted != null:
+			return piloted
 	if scored.is_empty():
 		return null
 	scored.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])

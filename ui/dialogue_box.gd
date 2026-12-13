@@ -237,11 +237,16 @@ func choose(index: int) -> void:
 	var asked_entry := session.entry_answer
 	_log_choice(index)
 	session.last_situation = &""  # così nel registro si vede la situazione di questa risposta, se c'è
+	var row_label := _shown_labels[index] if index < _shown_labels.size() else _choices[index].label
 	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
 	_report_facts()
 	if session.entry_answer != asked_entry and npc.has_method(&"door_answered"):
 		npc.door_answered(session.entry_answer == VisitRules.Answer.LET_IN)
-	if spoke:
+	if spoke and DialogueAiVoice.pilots(session.mind) and _ai.speaks_for(session.mind) and _ai.has_key() and session.npc_line.strip_edges() != "":
+		# guidato per intero dal modello (Bill AI): anche la risposta a una riga dei menu
+		# la dice lui con parole sue; cosa è successo l'ha già deciso il gioco
+		await _voice_with_ai(row_label, true)
+	elif spoke:
 		_show_line()
 	else:
 		_show_choices()  # si è solo passati a un altro elenco
@@ -284,7 +289,7 @@ func _on_answer_written(text: String) -> void:
 
 ## La simulazione ha già deciso la risposta (session.npc_line): Claude la ridice con la
 ## voce del personaggio. Se non arriva, resta la battuta scritta.
-func _voice_with_ai(text: String) -> void:
+func _voice_with_ai(text: String, menu_row := false) -> void:
 	var s := session
 	var scripted := s.npc_line
 	_waiting_ai = true
@@ -293,7 +298,7 @@ func _voice_with_ai(text: String) -> void:
 	line_label.text = "«…»"
 	line_label.visible_characters = -1
 	hint_label.text = "%s ci pensa…" % s.mind.first_name()
-	var said := await _ai.reply(s, WorldState.make_context(), text, scripted)
+	var said := await _ai.reply(s, WorldState.make_context(), text, scripted, menu_row)
 	_waiting_ai = false
 	if session != s:
 		return  # il dialogo si è chiuso nel frattempo

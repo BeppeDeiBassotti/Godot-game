@@ -68,21 +68,38 @@ func refresh() -> void:
 
 ## Vero se con questo abitante si parla con Claude (scheda presente e voce accesa).
 func speaks_for(mind: NpcMind) -> bool:
-	return enabled and mind != null and LiveVoice.has_card(mind.npc_id)
+	if not enabled or mind == null or not LiveVoice.has_card(mind.npc_id):
+		return false
+	return pilots(mind) or not LiveVoice.card_for(mind.npc_id).pilot_only
+
+
+## Vero se l'abitante è guidato per intero dal modello (interruttore "Bill AI" acceso):
+## allora decide lui cosa dire, e anche le righe dei menu le dice con parole sue.
+static func pilots(mind: NpcMind) -> bool:
+	return mind != null and mind.pilot != null and mind.pilot.enabled
 
 
 ## La battuta detta da Claude per il turno appena giocato. `scripted` è quella che ha
 ## scritto il gioco (DialogueSession.npc_line dopo say_text). "" se non è arrivata:
 ## allora si mostra `scripted` (e last_error dice perché).
-func reply(s: DialogueSession, ctx: WorldContext, player_text: String, scripted: String) -> String:
+## `menu_row` vero se il giocatore ha scelto una riga dei menu (solo con chi è guidato
+## per intero): la battuta del gioco racconta cose già successe.
+func reply(s: DialogueSession, ctx: WorldContext, player_text: String, scripted: String, menu_row := false) -> String:
 	last_error = ""
 	if not has_key():
 		last_error = "Manca la chiave API"
 		return ""
 	var mind := s.mind
 	_rng.seed = hash(String(mind.npc_id)) + int(ctx.total_hours())
-	var system := LiveVoice.system_prompt(mind, LiveVoice.card_for(mind.npc_id), s.available_topics(), s.rapport(), _rng)
-	var turn := LiveVoice.turn_message(mind, s, ctx, player_text, scripted, LiveVoice.is_free(s))
+	var card := LiveVoice.card_for(mind.npc_id)
+	var system := ""
+	var turn := ""
+	if pilots(mind):
+		system = PilotPrompt.talk_system(mind, card, s.available_topics(), s.rapport(), _rng)
+		turn = PilotPrompt.talk_turn(mind, s, ctx, player_text, scripted, menu_row or not LiveVoice.is_free(s))
+	else:
+		system = LiveVoice.system_prompt(mind, card, s.available_topics(), s.rapport(), _rng)
+		turn = LiveVoice.turn_message(mind, s, ctx, player_text, scripted, LiveVoice.is_free(s))
 	var history: Array = histories.get(mind.npc_id, [])
 	var body := LiveVoice.request_body(system, LiveVoice.messages(history, turn))
 	busy = true

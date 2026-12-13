@@ -53,6 +53,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		lines.append("  direbbe: " + would_say)
 	if mind.life_goal != "":
 		lines.append("  scopo di vita: " + mind.life_goal)
+	if mind.pilot != null:
+		lines.append("  guida: %s%s" % ["Claude Haiku" if mind.pilot.active else "la mente di sempre (Bill AI non attivo)",
+			" · " + mind.pilot.last_why if mind.pilot.active and mind.pilot.last_why != "" else ""])
 	var character := CharacterTraits.describe(mind.personality)
 	if character != "":
 		lines.append("  carattere: " + character)
