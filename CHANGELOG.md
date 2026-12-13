@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
+- **Bere, dormire e il secchio funzionano davvero** (PR in arrivo): premendo E sul rubinetto, sulla fontana, sul secchio o sul materasso lo stesso tasto faceva cominciare e subito smettere, così la sete non saliva mai. Ora si comincia con E e si smette con un secondo E (o Esc, o salto).
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
