@@ -74,6 +74,23 @@ func test_place_clue_only_in_its_hours() -> void:
 	assert_eq(SecretRules.level(knowledge, secret), SecretRules.Level.SUSPECT)
 
 
+## Esaminare l'oggetto (world/indizio.gd, tasto E): di giorno la pagina non dice niente,
+## di notte dice l'indizio e lo segna nel taccuino, la seconda volta "già nel taccuino".
+## L'indizio appena trovato non fa anche l'avviso: lo dice già la pagina.
+func test_examining_the_object_shows_the_clue_page() -> void:
+	var day := ClueBook.examine(knowledge, &"lanterna@miniera", 2 * 24.0 + 12.0)
+	assert_false(knowledge.has_clue(&"lanterna"))
+	assert_eq(String(day["footer"]), "", "niente da segnare")
+	var night := ClueBook.examine(knowledge, &"lanterna@miniera", 2 * 24.0 + 23.0)
+	assert_true(knowledge.has_clue(&"lanterna"))
+	assert_eq((night["rows"] as Array).size(), 1)
+	assert_eq(String(night["rows"][0]), catalog.clue(&"lanterna").note, "la riga del taccuino")
+	assert_true(String(night["footer"]).begins_with("Segnato"))
+	assert_eq(knowledge.fresh_clues.size(), 0, "niente avviso doppio")
+	var again := ClueBook.examine(knowledge, &"lanterna@miniera", 2 * 24.0 + 23.5)
+	assert_true(String(again["footer"]).begins_with("È già"))
+
+
 func test_hearing_the_fact_is_a_suspicion() -> void:
 	knowledge.hear(secret.fact_memory(3.0).retold(&"rosa", 0.0, rng))
 	assert_true(knowledge.has_clue(Clue.heard_id(secret.id)))
