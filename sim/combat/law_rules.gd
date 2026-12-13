@@ -115,7 +115,7 @@ static func on_reported(informer: NpcMind, listener: NpcMind, dead_id: StringNam
 		var about_death := (m.verb == Mortality.VERB_DIED and m.subject == dead_id) or (m.verb == Mortality.VERB_KILLED and m.object == dead_id)
 		if not about_death or listener.memory.knows(m.key()):
 			continue
-		var heard := m.retold(informer.npc_id, 0.0, rng)
+		var heard := m.retold(informer.npc_id, 0.0, rng, listener._now)
 		heard.reliability = maxf(heard.reliability, 0.8)  # una denuncia fatta di corsa, col fiato corto: ci si crede
 		listener.memory.add(heard)
 		facts.append(heard)

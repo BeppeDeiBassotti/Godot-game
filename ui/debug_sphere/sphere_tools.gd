@@ -123,6 +123,15 @@ func npc_sheet(mind: NpcMind) -> String:
 	return "\n".join(lines)
 
 
+## "10:15", e per una cosa sentita dopo: "successo alle 10:15, saputo alle 16:40".
+func _when(m: Memory) -> String:
+	if m.game_time <= 0.0:
+		return "?"
+	if m.learned_time >= 0.0 and absf(m.learned_time - m.game_time) > 0.05:
+		return "successo alle %s, saputo alle %s" % [Agenda.clock(m.game_time), Agenda.clock(m.learned_time)]
+	return Agenda.clock(m.game_time)
+
+
 func memories(mind: NpcMind, search: String) -> String:
 	var names := _names()
 	var key := search.strip_edges().to_lower()
@@ -132,7 +141,7 @@ func memories(mind: NpcMind, search: String) -> String:
 	for m: Memory in all:
 		var text := MemoryText.describe(m, names)
 		var row := "- %s · %s%s · %s · peso %.0f · vivo %.2f%s%s" % [text, Memory.Source.keys()[m.source].to_lower(),
-			(" da " + String(m.heard_from)) if m.heard_from != &"" else "", Agenda.clock(m.game_time) if m.game_time > 0.0 else "?",
+			(" da " + String(m.heard_from)) if m.heard_from != &"" else "", _when(m),
 			m.emotional_weight, m.salience, "" if m.is_true else " · FALSO", (" · " + _place_name(m.place)) if m.place != &"" else ""]
 		if key != "" and not (row.to_lower().contains(key) or String(m.subject).contains(key) or String(m.object).contains(key) or String(m.verb).contains(key)):
 			continue

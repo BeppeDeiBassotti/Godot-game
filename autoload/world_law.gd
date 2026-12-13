@@ -81,6 +81,34 @@ func fines() -> Dictionary:
 	return book.fines(GameClock.time.day()) if book != null else {}
 
 
+## L'appuntato ha raggiunto il giocatore: prima di multarlo o portarlo via gli contesta il
+## fatto e lo lascia rispondere (LawTalk). Apre il colloquio in LawBook.hearing; false se
+## non c'è niente da contestare.
+func open_hearing(culprit: StringName) -> bool:
+	var book: LawBook = _w.law
+	var cop_id := officer()
+	var cop: NpcMind = _w.minds.get(cop_id)
+	if cop == null or culprit == &"":
+		return false
+	var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages(), fines())
+	if c["sanction"] == Justice.Sanction.NONE:
+		return false
+	var worst: Memory = c["worst"]
+	book.hearing = {
+		"officer": cop_id, "culprit": culprit,
+		"fatto": MemoryText.describe(worst, RumorBus.names()) if worst != null else "ha combinato un guaio",
+		"seen": worst != null and worst.source == Memory.Source.SEEN,
+		"arrest": c["sanction"] == Justice.Sanction.ARREST,
+		"asked": false, "outcome": "", "said": "",
+	}
+	return true
+
+
+## L'appuntato ha creduto alla spiegazione: per i fatti fino a adesso il conto è chiuso.
+func excuse(culprit: StringName) -> void:
+	(_w.law as LawBook).settle(culprit, GameClock.time.total_hours)
+
+
 ## L'appuntato ha raggiunto chi inseguiva: multa (se può pagarla) o cella. Restituisce la
 ## battuta da dire {situation, values}, o {} se non c'è più niente da fare.
 func confront(culprit: StringName) -> Dictionary:

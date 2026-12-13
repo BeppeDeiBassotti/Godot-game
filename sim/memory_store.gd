@@ -61,6 +61,8 @@ func add(m: Memory) -> void:
 	if m.reliability > existing.reliability:
 		m.game_time = latest
 		m.first_time = existing.first_time
+		if existing.source != Memory.Source.SEEN and existing.learned_time >= 0.0:
+			m.learned_time = existing.learned_time  # l'aveva già sentito prima: conta la prima volta
 		m.salience = 1.0
 		m.times = existing.times
 		memories.erase(existing)

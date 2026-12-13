@@ -198,6 +198,12 @@ static func lines() -> Dictionary:
 		"invito_si": ["Perfetto. La aspetto. Puntuale, mi raccomando."],
 		# la legge
 		"legge_arma_giu": ["Ecco. Così va meglio. Adesso le mani dove le vedo.", "Bravo. Respiri. Nessuno si fa male, oggi."],
+		"legge_contesta": ["Un momento, prego. Mi risulta che {fatto}. Prima di procedere sento la Sua versione: è la prassi.", "Favorisca. Mi hanno riferito che {fatto}. Io non c'ero, quindi glielo chiedo: è vero?", "Si fermi, che devo farle una domanda ufficiale. Mi dicono che {fatto}. Sentiamo."],
+		"legge_contesta_visto": ["Fermo lì. L'ho visto io, con questi occhi: {fatto}. Ha qualcosa da dire a Sua discolpa?", "C'ero anch'io, purtroppo: {fatto}. La legge vuole che La senta. Dica."],
+		"legge_creduto": ["Mh. Può darsi che mi abbiano riferito male. Per stavolta vada. Ma La tengo d'occhio, sappia.", "Va bene. Metto a verbale la Sua versione e chiudo la pratica. E che non succeda più."],
+		"legge_non_creduto": ["Non mi convince. E io di solito mi faccio convincere subito. La legge è legge.", "Belle parole. Ma i fatti sono fatti, e il verbale lo scrivo io."],
+		"legge_procede": ["Bene. Almeno non me la fa lunga, che qui fuori tira un'aria.", "Ecco. Così si ragiona. Procediamo, con calma."],
+		"legge_resiste": ["Ah, è così? Guardi che Le corro dietro! Piano, ma Le corro dietro!", "Resistenza a pubblico ufficiale! Si dà atto! Peggio per Lei!"],
 		"legge_fermo_o_sparo": ["Fermo! Getti l'arma o sparo! E non ho mai sparato, quindi non so dove va!", "Carabinieri! L'arma per terra, subito! Non me lo faccia ripetere!"],
 		# il mondo nelle battute
 		"mondo_agitato": ["Si calmi, per carità. Mi fa venire l'ansia solo a guardarla.", "Che ha? Trema, suda, si guarda intorno. Respiri, prima di fare qualcosa di cui mi tocca scrivere."],

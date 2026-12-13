@@ -192,6 +192,9 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.INTIMIDATE, SecretTalk.blackmail_chance(s, o.secret, ctx), SecretTalk.factors(s, o.secret, o.act))
 				elif o.secret != null and o.act == SecretTalk.DENOUNCE:
 					_mark(o, Kind.CONVINCE, SecretTalk.denounce_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act), SecretTalk.level(s, o.secret) >= SecretRules.Level.PROOF)
+			DialogueOption.Kind.LAW:
+				if o.move == LawTalk.Move.EXPLAIN:
+					_mark(o, Kind.CONVINCE, LawTalk.explain_chance(s), LawTalk.explain_factors(s))
 			DialogueOption.Kind.ALARM:
 				if o.move == AlarmTalk.Move.DENY:
 					var alarm: Alarm = s.alarm_ask.get("alarm")

@@ -5,7 +5,8 @@ extends RefCounted
 ## - jailed(): un abitante in cella resta in cella (ci torna se il tempo salta).
 ## - update(): l'appuntato cerca il colpevole che insegue (WorldState.law.pursuit) dove
 ##   pensa che sia; quando lo vede ci va, camminando e poi correndo; da vicino gli grida "Alt!", arrivato lo multa o lo
-##   porta in cella (WorldLaw.confront) e lo dice ad alta voce.
+##   porta in cella (WorldLaw.confront) e lo dice ad alta voce. Al giocatore prima contesta
+##   il fatto e lo lascia rispondere (LawTalk): accettare, spiegarsi, rifiutarsi.
 
 ## Ogni quanti secondi reali ricontrolla dov'è il colpevole.
 const CHECK_SECONDS := 1.0
@@ -13,6 +14,8 @@ const CHECK_SECONDS := 1.0
 const CELL_RADIUS := 1.2
 ## Da così vicino (metri) se ne accorge anche senza guardare.
 const NOTICE_DISTANCE := 3.0
+## Dopo un "io con lei non vengo" resta un attimo di sasso (secondi) prima di corrergli dietro.
+const HEAD_START := 2.5
 
 var _npc: Npc
 var _target := Vector3.ZERO
@@ -23,6 +26,7 @@ var _chasing: StringName = &""
 var _seen := false
 ## Dove andare a cercarlo, il primo per primo (quando non lo vede).
 var _search: Array[Vector3] = []
+var _head_start := 0.0
 
 
 func _init(npc: Npc) -> void:
@@ -54,6 +58,8 @@ func update(delta: float) -> bool:
 	var book: LawBook = WorldState.law
 	var mind := _npc.mind
 	if book.pursuit == &"" or WorldState.policing.officer() != mind.npc_id or mind.is_asleep():
+		if book.hearing.get("officer", &"") == mind.npc_id and not _talking():
+			book.close_hearing(GameClock.time.total_hours)  # il caso è caduto intanto
 		_chasing = &""
 		_called = false
 		_has_target = false
@@ -64,6 +70,9 @@ func update(delta: float) -> bool:
 		_check_left = 0.0
 		_has_target = false
 		_search = WorldState.policing.search_points(_chasing)
+	if _head_start > 0.0:
+		_head_start -= delta
+		return true
 	_check_left -= delta
 	if _check_left <= 0.0:
 		_check_left = CHECK_SECONDS
@@ -100,6 +109,11 @@ func update(delta: float) -> bool:
 		return true
 	_npc.face(_target, delta)
 	var who := _chasing
+	if who == AgentState.PLAYER_ID and _hear(who):
+		return true
+	if book.pursuit != who:
+		_chasing = &""
+		return true  # gli ha creduto: il conto è chiuso
 	var said := WorldState.policing.confront(who)
 	if not said.is_empty():
 		var situation: StringName = said["situation"]
@@ -107,6 +121,47 @@ func update(delta: float) -> bool:
 		_npc.voice.hush(3.0)
 	_chasing = &""
 	return true
+
+
+## Il colloquio con il giocatore prima della multa o della cella (LawTalk): true finché
+## non si può procedere (sta parlando, aspetta che finisca un altro discorso, gli ha
+## creduto, o quello si è rifiutato e ha qualche secondo per scappare). Uno per inseguimento.
+func _hear(who: StringName) -> bool:
+	var book: LawBook = WorldState.law
+	var player := _body_of(who)
+	if player == null or not player.has_method(&"controls_locked"):
+		return false
+	var busy: bool = player.call(&"controls_locked")
+	if book.hearing.is_empty():
+		if not book.needs_hearing(who):
+			return false
+		if busy:
+			return true  # sta facendo altro (un'altra finestra): aspetta
+		if not WorldState.policing.open_hearing(who):
+			return false
+		DialogueBox.open_for(_npc, player)
+		return true
+	if busy:
+		return true  # stanno parlando
+	var outcome := String(book.hearing.get("outcome", ""))
+	var said := String(book.hearing.get("said", ""))
+	book.close_hearing(GameClock.time.total_hours)
+	WorldState.npc_event.emit(_npc.mind.npc_id, &"colloquio", {"con": who, "risposta": said, "esito": outcome if outcome != "" else "non risponde"})
+	match outcome:
+		LawTalk.EXCUSED:
+			WorldState.policing.excuse(who)
+			return false
+		LawTalk.REFUSED:
+			_head_start = HEAD_START
+			_called = false
+			return true
+	return false  # ha accettato, non gli ha creduto o non ha risposto: si procede
+
+
+## Sta parlando con il giocatore in questo momento?
+func _talking() -> bool:
+	var player := _body_of(AgentState.PLAYER_ID)
+	return player != null and player.has_method(&"controls_locked") and bool(player.call(&"controls_locked"))
 
 
 ## Vero se in questo momento vede `id` (e allora _target = dove sta): il giocatore con la

@@ -201,8 +201,8 @@ static func scapegoat(speaker: NpcMind, listener: NpcMind, m: Memory, rules: Set
 
 ## La voce `m` come la racconta `speaker` dando la colpa a `goat`: un fatto falso,
 ## messo in giro da lui.
-static func blame(m: Memory, speaker_id: StringName, goat: StringName, rng: RandomNumberGenerator) -> Memory:
-	var heard := m.retold(speaker_id, 0.0, rng)
+static func blame(m: Memory, speaker_id: StringName, goat: StringName, rng: RandomNumberGenerator, now: float = -1.0) -> Memory:
+	var heard := m.retold(speaker_id, 0.0, rng, now)
 	heard.subject = goat
 	heard.is_true = false
 	heard.origin = speaker_id
