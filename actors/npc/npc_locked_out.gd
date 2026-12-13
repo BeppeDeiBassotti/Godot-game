@@ -1,0 +1,66 @@
+class_name NpcLockedOut
+extends RefCounted
+## Chi vuole raggiungere qualcuno chiuso in una casa d'altri con tutte le porte chiuse a
+## chiave non sbatte contro l'anta: si ferma davanti alla porta, fuori, e aspetta lì
+## Le finestre non contano: gli abitanti non le scavalcano
+## (prova di gioco del 13/12/2026: Ernesto e l'appuntato bloccati più volte alla porta di
+## Don Livio mentre il giocatore era dentro). Aiutante di `Npc.steer_to`.
+
+## Quanto davanti alla soglia aspetta (fuori dal vano: NpcNavigation.DOORWAY_KEEP_CLEAR).
+const WAIT_METERS := 1.9
+## Ogni quanto rivede le porte (secondi reali).
+const CHECK_SECONDS := 0.5
+## Così vicino al punto d'attesa è arrivato.
+const ARRIVED := 0.6
+
+var _npc: Npc
+var _check_left := 0.0
+var _wait_at: Variant = null   # Vector3 davanti alla porta, o null = cammina come sempre
+var _door: Door
+
+
+func _init(npc: Npc) -> void:
+	_npc = npc
+
+
+## Dove andare al posto di `target`: null se si passa (o non serve passare da una porta),
+## altrimenti il punto davanti alla porta chiusa più vicina.
+func goal_for(target: Vector3, delta: float) -> Variant:
+	_check_left -= delta
+	if _check_left > 0.0:
+		return _wait_at
+	_check_left = CHECK_SECONDS
+	_wait_at = null
+	_door = null
+	var zones: BuildingZones = WorldState.buildings
+	var there := zones.building_at(target + Vector3.UP * 0.5)
+	if there == &"" or there == zones.building_at(_npc.global_position + Vector3.UP * 0.5):
+		return null
+	var best_dist := INF
+	for node in _npc.get_tree().get_nodes_in_group(&"porte"):
+		var d0 := node as Door
+		if d0 == null or d0 is HouseWindow or d0.building() != there:
+			continue
+		if d0.lets_through(_npc):
+			return null  # c'è una porta da cui passa: la navmesh fa il resto
+		var d := _npc.global_position.distance_to(d0.doorway_center())
+		if d < best_dist:
+			best_dist = d
+			_door = d0
+	if _door != null:
+		_wait_at = _door.outside_point(WAIT_METERS)
+	return _wait_at
+
+
+## Vero se è già davanti alla porta chiusa ad aspettare.
+func waiting() -> bool:
+	if not (_wait_at is Vector3):
+		return false
+	var to: Vector3 = (_wait_at as Vector3) - _npc.global_position
+	to.y = 0.0
+	return to.length() <= ARRIVED
+
+
+## La porta davanti a cui aspetta (per guardarla), o null.
+func door() -> Door:
+	return _door

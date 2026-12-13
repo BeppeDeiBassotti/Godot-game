@@ -23,6 +23,7 @@ signal blocked(by: Node)
 @export var door_id: StringName
 ## Serratura (WorldState.locks). Vuoto = nessuna serratura.
 @export var lock_id: StringName
+var _building: StringName = &"_"  # cache di building(): &"_" = non ancora calcolato
 @export var display_name := "Porta"
 @export var open_angle_deg := 95.0
 ## Secondi per aprirsi o chiudersi del tutto.
@@ -189,6 +190,31 @@ func try_open(by: Node = null) -> bool:
 		return false
 	open(by)
 	return true
+
+
+## Vero se `by` (un abitante) da fuori riuscirebbe a passare: porta aperta, o chiusa
+## ma senza chiave o con la chiave sua. Non apre niente (vedi try_open).
+func lets_through(by: Node) -> bool:
+	if _open:
+		return true
+	if sealed:
+		return false
+	var inside := by is Node3D and _is_inside(by as Node3D)
+	if shop_id != &"" and lock_id == &"" and not inside and not _shop_open() and not _works_here(by):
+		return false
+	return not is_locked() or inside or _npc_can_unlock(by)
+
+
+## L'edificio a cui dà questa porta (BuildingZones), &"" se non si sa.
+func building() -> StringName:
+	if _building == &"_":
+		_building = WorldState.buildings.building_at(inside_point(1.2) + Vector3.UP * 0.5)
+	return _building
+
+
+## Un punto davanti alla porta, dalla parte di fuori, `distance` metri dalla soglia.
+func outside_point(distance: float) -> Vector3:
+	return inside_point(-distance)
 
 
 ## Vero se la bottega di questa porta è aperta adesso.

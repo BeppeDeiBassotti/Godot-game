@@ -26,6 +26,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **La sfera conosce gli animali** (PR #297): nuovo strumento "animali" con Otto (il cane di Ottavio), la Contessa, Bianchina, Ginevra, il cavallo e le bestie senza nome: vivo o morto, chi l'ha ucciso, se il padrone lo sa, cosa fa, dove è. "Otto" non viene più scambiato per Ottavio.
 
 ### IA NPC
+- **Niente più abitanti incastrati contro una porta chiusa a chiave** (PR #320, prova di gioco): l'appuntato che ti insegue, o chi viene ad affrontarti, quando sei chiuso in casa d'altri non sbatte più contro la porta (prima Ernesto e l'appuntato restavano bloccati alla porta di Don Livio): si ferma davanti, fuori, e aspetta. Nella sfera di debug chi sta per strada fermo non risulta più "in cammino".
 - **Otto, Ginevra e il gatto: ogni bestia ha il suo ricordo** (PR #318, dalla prova di gioco del 13/12/2026): due bestie dello stesso padrone ferite o ammazzate finivano nello stesso ricordo, e Ottavio ricordava "hanno ammazzato Ginevra" (viva) invece di Otto. Ora ogni bestia ha il suo ricordo, con il suo nome.
 - **Il padrone che sente guaire la sua bestia va a vedere** (PR #318): prima Ottavio sentiva il guaito di Otto a cinque metri e restava dov'era. Adesso chi sente la propria bestia va sempre sul posto, e lì la trova.
 - **Il cane morto non "mangia, dorme e abbaia"** (PR #318): chiedere a un abitante della sua bestia quando sa che è morta dà una risposta da lutto ("Non c'è più. Me l'hanno ammazzata."), non la battuta di sempre al presente.
