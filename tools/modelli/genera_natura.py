@@ -422,7 +422,7 @@ BOTTINO = [
 	("carne_cruda", "Carne cruda", "cibo", 1.0, carne_cruda, "Un taglio di carne fresca. Andrebbe cotta.", ("carne",)),
 	("zanna_di_cinghiale", "Zanna di cinghiale", "trofeo", 0.1, zanna, "Una zanna ricurva, giallastra. Un trofeo da appendere all'osteria.", ()),
 	("pelle_di_lepre", "Pelle di lepre", "materiale", 0.2, pelle_lepre, "Una pelle morbida, buona per foderare un paio di guanti.", ()),
-	("collare", "Collare", "materiale", 0.1, collare, "Un collare di cuoio rosso con la fibbia d'ottone.", ()),
+	("collare", "Collare", "ricordo", 0.1, collare, "Un collare di cuoio rosso con la fibbia d'ottone. Chi conosce la bestia lo riconosce.", ()),
 ]
 
 

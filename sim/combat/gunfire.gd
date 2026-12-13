@@ -44,7 +44,7 @@ static func hearers(positions: Dictionary, pos: Vector3, radius: float) -> Array
 
 ## Divide chi ha sentito tra chi ha visto il tiratore (`saw`) e chi no (`heard`).
 ## Chi dorme lo sente lo stesso (si sveglia di soprassalto), ma non vede niente.
-static func split(minds: Dictionary, shooter_id: StringName, hearer_ids: Array[StringName]) -> Dictionary:
+static func split(minds: Dictionary, shooter_id: StringName, hearer_ids: Array[StringName], now: float = -1.0) -> Dictionary:
 	var saw: Array[StringName] = []
 	var heard: Array[StringName] = []
 	for id in hearer_ids:
@@ -52,7 +52,7 @@ static func split(minds: Dictionary, shooter_id: StringName, hearer_ids: Array[S
 		if mind == null or id == shooter_id or mind.is_knocked_out():
 			continue
 		var aw: Awareness = mind.awareness.get(shooter_id)
-		if aw != null and aw.detected and not mind.is_asleep():
+		if aw != null and aw.watching(now) and not mind.is_asleep():
 			saw.append(id)
 		else:
 			heard.append(id)

@@ -206,14 +206,17 @@ func test_weapon_at_home_means_out() -> void:
 	assert_true(s.npc_line.contains("casa mia"), s.npc_line)
 
 
-func test_gun_on_the_belt_is_noticed_but_nobody_runs() -> void:
+func test_gun_in_the_inventory_is_not_seen() -> void:
+	# Giulia sgridava per il fucile che stava solo nell'inventario (barra rapida): conta
+	# solo quello che uno ha in mano.
 	_hold(&"pistola", false)
-	assert_true(ArmedRules.worn(player) != null)
+	assert_true(ArmedRules.worn(player) == null)
 	var seen := ArmedRules.sight(player, false, 10.0)
-	assert_false(seen["drawn"])
+	assert_eq(seen["threat"], ArmedRules.Threat.NONE)
 	var s := _start()
 	assert_false(s.over)
-	assert_true(s.npc_line.contains("gira con quella pistola"), s.npc_line)
+	assert_false(s.npc_line.contains("pistola"), s.npc_line)
+	assert_false(Ordinances.is_armed_in_sight(player))
 
 
 func test_tool_by_day_is_just_a_remark_and_empty_hands_nothing() -> void:

@@ -212,3 +212,26 @@ func test_owner_of_a_hurt_animal_does_not_say_give_it_back() -> void:
 	assert_eq(AnimalHarm.situation_for(ernesto, P, W), &"", "dopo un furto: ridammelo")
 	for s: StringName in AnimalHarm.SITUATIONS.values():
 		assert_true(AnimalHarm.LINES.has(s))
+
+
+func test_a_named_animal_is_named_in_the_fact() -> void:
+	# "ha ammazzato una bestia di Ottavio" non diceva quale: ora il fatto porta la bestia.
+	var names := {&"ottavio": "Ottavio"}
+	var m := _fact(AnimalHarm.VERB_KILLED, &"ottavio", 5.0)
+	assert_true(MemoryText.describe(m, names).contains("una bestia di Ottavio"), "senza nome resta una bestia")
+	m.about = &"cane_ottavio"
+	assert_true(MemoryText.describe(m, names).contains("ha ammazzato Otto, il cane di Ottavio"), MemoryText.describe(m, names))
+	# il nome passa di bocca in bocca e nel salvataggio
+	assert_eq(m.retold(&"gigi", 0.0, seeded_rng()).about, &"cane_ottavio")
+	assert_eq(Memory.from_dict(JSON.parse_string(JSON.stringify(m.to_dict()))).about, &"cane_ottavio")
+	# il padrone che la trova morta sa quale bestia era
+	var reg := AnimalRegistry.new()
+	reg.register(&"cane_ottavio", &"ottavio", &"")
+	reg.kill(&"cane_ottavio", P)
+	var ottavio := _mind(&"ottavio")
+	var facts := AnimalHarm.notice_dead(ottavio, reg, ottavio.home_place)
+	assert_eq(facts.size(), 1)
+	assert_eq(facts[0].about, &"cane_ottavio")
+	# il collare è una cosa che si riconosce (Ownership), non un materiale qualunque
+	var collar := ItemInstance.create(ItemDefinition.find(&"collare"), 1, &"ottavio")
+	assert_eq(Ownership.kind(collar.definition), Ownership.Kind.UNIQUE)

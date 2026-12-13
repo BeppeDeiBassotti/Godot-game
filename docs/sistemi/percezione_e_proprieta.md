@@ -101,3 +101,9 @@ Una bottega è un luogo con il tag `bottega` (l'osteria di Rosa e Gigi; il negoz
 ## La campana a martello
 
 Dove: `sim/world/bell_alarm.gd` (`BellAlarm`, regole pure, stato in `WorldState.bell`, salvato nella sezione `mondo`), il giro in `WorldState.report_bell_rung()`, chiamato da `world/campana_chiesa.gd` quando il giocatore suona dalla cella del campanile. La sente tutta la valle (`BellAlarm.RADIUS`, segnale `noise_made` di tipo `campana`): ognuno ha la reazione `ALARM` e un colpo all'umore, chi dorme si sveglia. Gli adulti che hanno l'azione `visita` si mettono in agenda "Vedere chi suona la campana" in piazza per un'ora (voce con `place`, come le visite: niente comanda il corpo); i bambini no. Chi è vicino e sveglio lo grida (situazione di frasario facoltativa `campana_martello`). Chi vedeva il campanaro ricorda `rang_bell` con il suo nome, gli altri con "qualcuno"; `rang_bell` è una bravata in `Offense.GRADES` ed è una notizia di paese (`WorldTalk.PUBLIC`). Suonare di nuovo entro `REPEAT_HOURS` fa solo rumore, non un altro allarme.
+
+## Testimoni: bisogna guardare
+
+`Awareness.detected` ("scoperto", quello che mostra l'indicatore VISTO) resta vero per un paio di secondi dopo che uno è sparito dietro un muro, e finché lo si sente muoversi. Per fare da **testimone** di una cosa (colpi, spari, bestie ferite, borseggi, roba portata via) non basta: serve `Awareness.watching(now)`, cioè scoperto e sotto gli occhi adesso o un attimo fa (`GLANCE_HOURS`). Il registro della partita scrive per ogni fatto del giocatore chi erano i testimoni, a che distanza, se lo guardavano, se lui era in piedi o accovacciato e cosa diceva l'indicatore (`RumorBus.fact_witnessed` → `GameLogEvents`); se l'indicatore diceva NASCOSTO o un testimone non guardava, una riga di AVVISO.
+
+**Armi**: conta solo quello che uno ha in mano (`ArmedRules.BELT_SHOWS` falso): un'arma nella barra rapida non si vede addosso, quindi nessuno la nota.

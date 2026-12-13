@@ -123,13 +123,13 @@ static func attempt_money(victim: NpcMind, thief_id: StringName, thief_crouching
 
 ## Chi, oltre alla vittima, si è accorto del ladro (Awareness.detected), sveglio e in
 ## piedi: sono i testimoni di un borseggio o di chi fruga nelle tasche di uno a terra.
-static func bystanders(minds: Array, victim: NpcMind, thief_id: StringName) -> Array[StringName]:
+static func bystanders(minds: Array, victim: NpcMind, thief_id: StringName, now: float = -1.0) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for other: NpcMind in minds:
 		if other == victim or other.npc_id == thief_id or other.is_asleep() or other.is_knocked_out():
 			continue
 		var aw: Awareness = other.awareness.get(thief_id)
-		if aw != null and aw.detected:
+		if aw != null and aw.watching(now):
 			out.append(other.npc_id)
 	return out
 
