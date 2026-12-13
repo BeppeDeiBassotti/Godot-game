@@ -250,6 +250,9 @@ func _relieve() -> void:
 
 func _physics_process(delta: float) -> void:
 	# Il cervello del giocatore: trasforma i tasti in intenzioni per Character.
+	if steed != null:
+		_ride_tick(delta)
+		return
 	_watch_pockets()
 	if controls_locked():
 		move_input = Vector3.ZERO
@@ -279,6 +282,54 @@ func _physics_process(delta: float) -> void:
 	var eye := feel.crouch_eye_height if is_crouching else feel.stand_eye_height
 	head.position.y = move_toward(head.position.y, eye, delta * feel.crouch_transition)
 	_update_camera(delta)
+
+
+## In sella: il giocatore sta sopra il cavallo, che porta lui dove dicono i tasti
+## (Animal._ride); qui restano visuale, camera e luogo in cui si trova. Il mouse guarda
+## in giro; E smonta (_on_interact_pressed).
+func _ride_tick(delta: float) -> void:
+	if not is_instance_valid(steed):
+		dismount(global_position)
+		return
+	move_input = Vector3.ZERO
+	wants_crouch = false
+	wants_sprint = Input.is_action_pressed("sprint") and not controls_locked()
+	global_position = (steed as Animal).seat_position()
+	velocity = Vector3.ZERO
+	_combat.tick(delta)
+	if _combat.is_knocked_out():
+		(steed as Animal).dismount()  # a terra: giù dal cavallo
+		return
+	_look_around(delta)
+	_turn_to_face(delta)
+	_update_house(delta)
+	head.position.y = move_toward(head.position.y, feel.stand_eye_height, delta * feel.crouch_transition)
+	_update_camera(delta)
+
+
+func mount(animal: Node3D) -> void:
+	super.mount(animal)
+	interact_ray.add_exception(animal)
+	_press_target = null
+	UsableFixture._toast(self, "In sella. Maiusc galoppa, E smonta.")
+
+
+func dismount(where: Vector3) -> void:
+	if steed != null:
+		interact_ray.remove_exception(steed)
+	super.dismount(where)
+
+
+## Dove vogliono andare i tasti, nello spazio del mondo (ruotati secondo la visuale).
+func ride_input() -> Vector3:
+	var v := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	return transform.basis * Vector3(v.x, 0.0, v.y)
+
+
+## Solo "indietro" premuto, senza lati: il cavallo arretra senza girarsi.
+func ride_backwards() -> bool:
+	var v := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	return v.y > 0.3 and absf(v.x) < 0.3
 
 
 ## Salto con un po' di tolleranza: si può ancora saltare un attimo dopo il bordo
@@ -484,6 +535,9 @@ func _close_pockets() -> void:
 ## E premuto: con qualcosa in mano lo lascia; su un oggetto aspetta di capire se è un
 ## tocco (raccogli) o una presa (afferra); su tutto il resto interagisce subito.
 func _on_interact_pressed() -> void:
+	if steed != null:
+		(steed as Animal).dismount()
+		return
 	if is_grabbing():
 		release_grab()
 		return

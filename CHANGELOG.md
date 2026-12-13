@@ -18,6 +18,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Le bestie con un nome contano** (PR #298): Otto (il cane di Ottavio) e la Contessa (il maiale di Ernesto) ora sono bestie con un nome come Ginevra e Bianchina. Se muoiono restano morte anche dopo un caricamento (prima Otto tornava vivo), il corpo non sparisce, e in paese si dice «ha ammazzato Otto, il cane di Ottavio» invece di «una bestia». Il collare è roba del padrone e si riconosce. Gli animali senza nome restano come prima.
 - **Testimone è solo chi ti sta guardando** (PR #298): per contare come testimone di un colpo, di uno sparo, di una bestia ferita o di un furto bisogna averti sotto gli occhi in quel momento. Prima bastava averti scoperto qualche secondo prima, o sentirti muovere dietro un muro.
 - **Un'arma nell'inventario non si vede** (PR #298): nessuno ti sgrida più per il fucile che tieni nella barra rapida; conta solo quello che hai in mano.
+- **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
+- **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
 - **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.
 - **Ernesto parla con Claude** (PR #281): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
 
@@ -31,6 +33,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
 - **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
+
+### Interazione
+- **Il cavallo si cavalca, ma solo con la sella**: la sella (oggetto nuovo, 7 kg, in tasca) sta sulla mangiatoia in fondo alla stalla della cascina. Con la sella in tasca, E sul cavallo gliela mette e sali; il suggerimento sotto il mirino lo dice (senza sella: «serve una sella per montarlo»). In sella: WASD per andare, il mouse guarda in giro, Maiusc galoppa, E scende. Il cavallo resta sellato anche dopo il salvataggio. Regole in `sim/nature/ride_rules.gd`, pagina `docs/sistemi/animali.md`, prova `tools/ci/cavalcata.sh`.
 
 ### Interazione
 - **Il rubinetto si usa anche guardando il lavandino** (PR #285): prima "E: bere" compariva solo mirando il tubo sopra la pietra, perché il lavandino copriva il mobile; ora basta guardare il lavandino (vale anche per lavelli, gabinetti e latrine di tutte le case).

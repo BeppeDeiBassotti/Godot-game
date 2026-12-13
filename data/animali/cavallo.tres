@@ -16,6 +16,7 @@ wander_radius = 9.0
 sound = &"cavallo"
 sleep_from = 22
 sleep_to = 5
+rideable = true
 pet_name = "il cavallo"
 pet_reaction = "sbuffa e abbassa il muso"
 loot = {"carne_cruda": 9}
