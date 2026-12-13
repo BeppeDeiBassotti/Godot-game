@@ -29,6 +29,7 @@ const LINES := {
 	&"mondo_malato": "<<Ha|Hai>> una faccia che non mi piace. <<Cos'ha|Cos'hai>> mangiato?",
 	&"mondo_legame_coppia": "<<Lo sa|Lo sai>> che io e {chi} ci vediamo? Ormai lo sa tutto il paese.",
 	&"mondo_legame_cotta": "Non <<lo dica|dirlo>> in giro, ma {chi}... be'. Mi fa un certo effetto.",
+	&"dopo_non_si_sa": "[[<<Ha|Hai>> saputo? {quando} {cosa}. E non si sa chi è stato. Io la porta la tengo chiusa.|{quando} {cosa}, <<lo sa|lo sai>>? Nessuno ha visto chi. Qui non era mai successo.|Brutta storia: {quando} {cosa}. Finché non si sa chi è stato, io col buio non esco.]]",
 	&"mondo_niente": "Niente di nuovo. Qui non succede mai niente.",
 	&"mondo_lungo_visto": "<<Ha|Hai>> [[una faccia...|gli occhi di chi non ha dormito.|il bianco negli occhi.]] Stanotte <<era|eri>> nel bosco. L'<<ha|hai>> visto anche <<lei|tu>>, quello lungo. Non <<ci torni|tornarci>>.",
 	&"mondo_lungo_avviso": "Per i boschi, di notte, non <<ci vada|andarci>>. Lassù c'è quello lungo: chiama con la voce dei <<suoi|tuoi>>. Quelli su al bosco vecchio, prima di diventare così, li ha chiamati lui.",
@@ -74,6 +75,10 @@ static func collect(mind: NpcMind, ctx: WorldContext, names: Dictionary = {}) ->
 	_bonds(out, mind, ctx, names)
 	_woods(out, mind, ctx)
 	_sky(out, mind, ctx)
+	# nelle ore dopo un'emergenza, chi non sa chi è stato ne parla (AlarmAftermath)
+	var after := AlarmAftermath.talk_fact(mind, ctx)
+	if after != null:
+		out.append(after)
 	var unsaid: Array[TalkFact] = []
 	for f in out:
 		if int(mind.told_player.get(f.key, 0)) != ctx.day:
