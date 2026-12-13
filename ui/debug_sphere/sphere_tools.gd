@@ -330,7 +330,7 @@ static func _mood_extra(mind: NpcMind) -> String:
 
 
 static func _place_name(id: StringName) -> String:
-	return "in cammino" if id == &"" else "a %s [%s]" % [MemoryText.pretty(id), id]
+	return "per strada (fuori da ogni luogo, fermo o in cammino)" if id == &"" else "a %s [%s]" % [MemoryText.pretty(id), id]
 
 
 static func _pos(n: Node3D) -> String:

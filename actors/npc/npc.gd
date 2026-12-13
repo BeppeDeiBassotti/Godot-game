@@ -108,6 +108,8 @@ func _ready() -> void:
 var head_look := NpcHead.new(self)
 ## Le reazioni al giocatore che vengono prima della routine (actors/npc/npc_player_reaction.gd).
 var player_reaction := NpcPlayerReaction.new(self)
+## Davanti a una casa d'altri chiusa a chiave aspetta fuori (actors/npc/npc_locked_out.gd).
+var locked_out := NpcLockedOut.new(self)
 ## Va ad aprire la porta quando bussano (actors/npc/npc_door_visit.gd).
 var door_visit: NpcDoorVisit
 ## Le battute dette ad alta voce per quello che succede (actors/npc/npc_voice.gd).
@@ -364,8 +366,19 @@ func _find_pickup(item_id: StringName) -> Pickup:
 
 ## Direzione in cui camminare per arrivare a `target`: segue la navmesh del paese
 ## (gira attorno alle case e agli altri, entra dalle porte) e si sblocca da solo.
+## Se `target` è in una casa d'altri chiusa a chiave da tutte le parti si ferma davanti
+## alla porta e aspetta lì (NpcLockedOut), invece di sbattere contro l'anta.
 func steer_to(target: Vector3) -> Vector3:
-	return navigation.steer(target, get_physics_process_delta_time())
+	var delta := get_physics_process_delta_time()
+	var outside: Variant = locked_out.goal_for(target, delta)
+	if outside is Vector3:
+		if locked_out.waiting():
+			navigation.idle()
+			face(locked_out.door().doorway_center(), delta)
+			body_doing = "aspetta alla porta"
+			return Vector3.ZERO
+		return navigation.steer(outside as Vector3, delta)
+	return navigation.steer(target, delta)
 
 
 ## Bloccato senza rimedio: chiede aiuto ad alta voce e lo dice alla mente, che

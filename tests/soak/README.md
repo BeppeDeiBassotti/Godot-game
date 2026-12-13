@@ -198,3 +198,7 @@ parole. Prova breve, non in CI.
 `spari_in_piazza.gd` (revisione del 13/12/2026, C1, I1, I4, I7): terrorizza tutto il paese e
 dopo mezz'ora di gioco pretende che nessun terrorizzato abbia la mente su un'azione fuori
 dai muri di casa sua e che chi è in casa sua risulti "a casa". Prova breve, non in CI.
+
+`fuori_dalla_porta.gd` (prova di gioco del 13/12/2026): il giocatore è chiuso in casa di Don Livio,
+porta chiusa a chiave, e l'appuntato lo insegue. Pretende che aspetti davanti alla porta, fuori,
+senza rimedi da bloccato contro l'anta. Quaranta secondi, in CI (`tools/ci/fuori_dalla_porta.sh`).

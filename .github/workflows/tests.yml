@@ -55,6 +55,8 @@ jobs:
         run: tools/ci/registro_partita.sh ./godot
       - name: Porte richiuse (chi entra in casa si chiude la porta alle spalle)
         run: tools/ci/porte_richiuse.sh ./godot
+      - name: Fuori dalla porta (chi insegue uno chiuso in casa d'altri aspetta fuori, non sbatte)
+        run: tools/ci/fuori_dalla_porta.sh ./godot
       - name: Soglia privata (fermato sulle scale di casa d'altri)
         run: tools/ci/soglia_privata.sh ./godot
       - name: Segreti scopribili (attività nascoste viste e rinunce)
