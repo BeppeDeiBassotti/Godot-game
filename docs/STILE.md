@@ -57,7 +57,7 @@ Valori oggi (dicembre 2026) in `world/test_scene.tscn` / `world/day_night.gd`: t
 
 - **Poche cose, sobrie:** testo chiaro caldo su fondo scuro semitrasparente (come `dialogue_box`: testo `(0.85, 0.82, 0.74)`, evidenziazione `(1.0, 0.85, 0.45)`). Nessun bianco puro e nessun colore saturo fuori dall'evidenziazione.
 - **Colori di categoria** dell'inventario (cibo verde, armi rossastre, attrezzi grigi, munizioni ocra...) restano in `ui/inventory_item_view.gd`: nuove categorie prendono un tono **spento** della stessa famiglia.
-- **Niente indicatori da videogioco** dove il GDD li esclude (nessun "indicatore di sospetto": il giocatore capisce dalle reazioni). Fa eccezione, per ora, l'indicatore visto/nascosto di `ui/stealth_indicator.gd` (PR #23): va tenuto discreto, ed è una decisione aperta se lasciarlo. I testi sopra gli edifici e i personaggi (etichette) devono essere piccoli e svanire con la distanza (rimpiccioliti nella PR #20).
+- **Niente indicatori da videogioco** dove il GDD li esclude (nessun "indicatore di sospetto": il giocatore capisce dalle reazioni). Fa eccezione, per ora, l'indicatore visto/nascosto di `ui/stealth_indicator.gd` (PR #23): va tenuto discreto e compare solo da accovacciati (scelta dell'utente, 13/12/2026). I testi sopra gli edifici e i personaggi (etichette) devono essere piccoli e svanire con la distanza (rimpiccioliti nella PR #20).
 - **Testi in italiano**, brevi, tono asciutto. Il debug (F3) è uno strumento: può essere brutto.
 
 ## 7. Prima di aprire una PR visiva
