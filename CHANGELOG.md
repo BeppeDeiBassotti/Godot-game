@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Strumenti
-- **I dialoghi nel registro della partita** (PR in arrivo): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi".
+- **I dialoghi nel registro della partita** (PR #296): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi".
 
 ### Interazione
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
