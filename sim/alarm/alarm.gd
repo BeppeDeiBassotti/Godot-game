@@ -9,14 +9,19 @@ extends RefCounted
 const KIND_SHOT := &"sparo"
 const KIND_WOUND := &"ferito"
 const KIND_DEATH := &"morto"
+## Una bestia con un nome e un padrone ammazzata (WorldState.animals): `victim` è il
+## padrone, `animal` la bestia.
+const KIND_ANIMAL := &"bestia"
 ## Dal meno al più grave: un'emergenza che peggiora sale, non scende.
-const RANK := {&"sparo": 0, &"ferito": 1, &"morto": 2}
+const RANK := {&"sparo": 0, &"bestia": 1, &"ferito": 2, &"morto": 3}
 
 var id: int = 0
 var kind: StringName = KIND_SHOT
 ## La verità (la sa solo chi ha visto): chi è stato, a chi, con cosa (ArmedRules.Threat).
 var culprit: StringName = &""
 var victim: StringName = &""
+## La bestia ammazzata (KIND_ANIMAL), o &"".
+var animal: StringName = &""
 var threat: int = ArmedRules.Threat.NONE
 var pos := Vector3.ZERO
 var place: StringName = &""
@@ -40,16 +45,20 @@ func note_of(npc_id: StringName) -> AlarmNote:
 	return notes.get(npc_id)
 
 
-## Peggiora (mai il contrario): uno sparo che diventa un ferito, un ferito che muore.
 ## Una cosa da poco per il paese: uno picchiato a mani nude, ancora vivo (niente armi).
 func is_minor() -> bool:
+	if kind == KIND_ANIMAL:
+		return threat != ArmedRules.Threat.GUN  # una bestia ammazzata non a fucilate: si denuncia, non si scappa
 	return kind == KIND_WOUND and threat == ArmedRules.Threat.NONE
 
 
+## Peggiora (mai il contrario): uno sparo che diventa un ferito, un ferito che muore. La
+## vittima resta quella del fatto più grave (un cane ammazzato dopo un morto non la cambia).
 func worsen(new_kind: StringName, new_victim: StringName, new_threat: int) -> void:
-	if int(RANK.get(new_kind, 0)) > int(RANK.get(kind, 0)):
+	var graver := int(RANK.get(new_kind, 0)) >= int(RANK.get(kind, 0))
+	if graver:
 		kind = new_kind
-	if new_victim != &"":
+	if new_victim != &"" and (graver or victim == &""):
 		victim = new_victim
 	threat = maxi(threat, new_threat)
 
@@ -59,7 +68,7 @@ func to_dict() -> Dictionary:
 	for npc_id: StringName in notes:
 		ns[String(npc_id)] = (notes[npc_id] as AlarmNote).to_dict()
 	return {
-		"id": id, "kind": String(kind), "culprit": String(culprit), "victim": String(victim), "threat": threat,
+		"id": id, "kind": String(kind), "culprit": String(culprit), "victim": String(victim), "animal": String(animal), "threat": threat,
 		"pos": [pos.x, pos.y, pos.z], "place": String(place), "hour": hour, "warned_by": String(warned_by),
 		"warned_hour": warned_hour, "last_change": last_change, "asker": String(asker), "notes": ns,
 	}
@@ -71,6 +80,7 @@ static func from_dict(d: Dictionary) -> Alarm:
 	a.kind = StringName(d.get("kind", "sparo"))
 	a.culprit = StringName(d.get("culprit", ""))
 	a.victim = StringName(d.get("victim", ""))
+	a.animal = StringName(d.get("animal", ""))
 	a.threat = int(d.get("threat", 0))
 	var p: Array = d.get("pos", [0.0, 0.0, 0.0])
 	a.pos = Vector3(float(p[0]), float(p[1]), float(p[2]))

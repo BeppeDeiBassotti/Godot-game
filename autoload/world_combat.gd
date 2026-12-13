@@ -142,6 +142,8 @@ func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc
 		var fact := RumorBus.make_fact(attacker_id, AnimalHarm.fact_verb(killed), owner_npc, _w.place_at(pos, 8.0), AnimalHarm.fact_weight(killed))
 		fact.about = animal_id  # quale bestia: nei racconti ha il suo nome
 		RumorBus.report(fact, witnesses)
+		if killed and animal_id != &"":
+			_w.alarm_watch.on_animal_killed(attacker_id, animal_id, owner_npc, pos, witnesses)
 
 
 ## Il padrone che torna a casa e trova morta una sua bestia che nessuno gli ha visto

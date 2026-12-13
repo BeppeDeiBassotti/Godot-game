@@ -50,6 +50,49 @@ func on_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules
 	_flush()
 
 
+## Una bestia con un nome e un padrone ammazzata (WorldCombat.report_animal_hit):
+## `witnesses` chi l'ha visto fare. Chi ha visto lo grida e qualcuno corre dall'autorità
+## (il ricordo `killed_animal` passa con la denuncia: Justice fa il resto).
+func on_animal_killed(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, pos: Vector3, witnesses: Array[StringName]) -> void:
+	if attacker_id != AgentState.PLAYER_ID or witnesses.is_empty():
+		return
+	var now: float = GameClock.time.total_hours
+	var held := ArmedRules.carried(_w.agent_for(attacker_id))
+	var threat: int = ArmedRules.threat_of(held.definition) if held != null else ArmedRules.Threat.NONE
+	var alarm: Alarm = _w.alarms.open(Alarm.KIND_ANIMAL, attacker_id, owner_npc, threat, pos, _w.place_at(pos, 8.0), now)
+	alarm.animal = animal_id
+	for id: StringName in witnesses:
+		_w.alarms.sense(alarm, _w.minds.get(id), true, _distance(id, pos), now, _w.rng)
+	_flush()
+
+
+## Come `npc_id` affronta adesso il giocatore che ha davanti (AlarmRules.confront_mode):
+## dipende da cosa ha in mano in questo momento.
+func confront_mode(npc_id: StringName) -> StringName:
+	var alarm: Alarm = _w.alarms.errand_of(npc_id)
+	if alarm == null:
+		return &""
+	var held := ArmedRules.carried(_w.agent_for(AgentState.PLAYER_ID))
+	var gun := held != null and ArmedRules.threat_of(held.definition) == ArmedRules.Threat.GUN
+	return AlarmRules.confront_mode(alarm.is_minor(), gun)
+
+
+## `npc_id` è arrivato davanti al giocatore e lo affronta così (o non l'ha trovato, &""):
+## il grado di ostilità lo porta al corpo (NpcFight mena, chi è ostile lo caccia); a
+## distanza da un'arma da fuoco non cambia niente, lo tiene d'occhio e basta.
+func confront(npc_id: StringName, mode: StringName) -> void:
+	var mind: NpcMind = _w.minds.get(npc_id)
+	var alarm: Alarm = _w.alarms.errand_of(npc_id)
+	if mind == null or alarm == null:
+		return
+	if mode == AlarmRules.MODE_ATTACK or mode == AlarmRules.MODE_CHASE:
+		var rel := mind.relationship_with(AgentState.PLAYER_ID)
+		Assault.set_level(rel, Hostility.Level.ATTACKING if mode == AlarmRules.MODE_ATTACK else Hostility.Level.HOSTILE)
+		rel.hostility_hours_left = maxf(rel.hostility_hours_left, float(Hostility.DURATION_HOURS.get(rel.hostility, 0.0)))
+	_w.alarms.confronted(alarm, npc_id, mode, GameClock.time.total_hours)
+	_flush()
+
+
 ## A ogni fotogramma (da WorldState._process).
 func update() -> void:
 	if _w.alarms.alarms.is_empty():
@@ -145,7 +188,7 @@ func tell(npc_id: StringName, chief_id: StringName) -> void:
 	if informer == null or chief == null or alarm == null:
 		return
 	var note := alarm.note_of(npc_id)
-	var values := _values(note)
+	var values := _values(note, alarm)
 	var says := &"allarme_denuncia" if note.knows_who() else &"allarme_denuncia_boh"
 	var lines: Array[Dictionary] = [
 		{"who": npc_id, "situation": says, "fallback": String(AlarmRules.LINES[says]), "values": values.merged({Challenge.LISTENER: chief_id})},
@@ -175,19 +218,19 @@ func _distance(id: StringName, pos: Vector3) -> float:
 	return (at as Vector3).distance_to(pos) if at is Vector3 else 0.0
 
 
-func _values(note: AlarmNote) -> Dictionary:
+func _values(note: AlarmNote, alarm: Alarm = null) -> Dictionary:
 	var names: Dictionary = RumorBus.names()
 	var chief: NpcMind = _w.minds.get(LawRules.authority(_w.minds))
 	return {
 		"colpevole": MemoryText.name_of(note.culprit, names) if note != null and note.culprit != &"" else "qualcuno",
-		"vittima": MemoryText.name_of(note.victim, names) if note != null and note.victim != &"" else "qualcuno",
+		"vittima": MemoryText.name_of(alarm.animal, names) if alarm != null and alarm.animal != &"" and alarm.kind == Alarm.KIND_ANIMAL else (MemoryText.name_of(note.victim, names) if note != null and note.victim != &"" else "qualcuno"),
 		"autorita": chief.first_name() if chief != null else "qualcuno",
 	}
 
 
 ## Fa dire a `npc_id` la battuta di `situation` (NpcVoice ascolta armed_seen).
 func _say(npc_id: StringName, situation: StringName, note: AlarmNote) -> void:
-	_w.armed_seen.emit(npc_id, situation, _values(note))
+	_w.armed_seen.emit(npc_id, situation, _values(note, _w.alarms.alarm_for(npc_id)))
 
 
 ## Porta fuori gli eventi del libro: registro di gioco, console, grida.
