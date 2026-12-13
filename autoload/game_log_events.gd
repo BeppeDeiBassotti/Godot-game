@@ -54,8 +54,8 @@ func connect_all() -> void:
 		_ev(EventLog.Kind.EVENTO, "%s mette in guardia %s su %s" % [_n(accuser), _n(listener), _n(about)], [accuser, listener, about]))
 	WorldState.bond_changed.connect(func(a: StringName, b: StringName, what: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "legame tra %s e %s: %s" % [_n(a), _n(b), what], [a, b]))
-	WorldState.overheard.connect(func(m: Memory, speaker: StringName) -> void:
-		_ev(EventLog.Kind.VOCI, "il giocatore origlia %s: %s" % [_n(speaker), MemoryText.describe(m, RumorBus.names())], [speaker]))
+	WorldState.overheard.connect(func(m: Memory, speaker: StringName, listener: StringName) -> void:
+		_ev(EventLog.Kind.VOCI, "il giocatore origlia %s che dice a %s: %s" % [_n(speaker), _n(listener), MemoryText.describe(m, RumorBus.names())], [speaker, listener]))
 	WorldState.shop_changed.connect(func(place: StringName, open: bool) -> void:
 		_ev(EventLog.Kind.AZIONE, "%s %s" % [MemoryText.pretty(place), "apre" if open else "chiude"]))
 	WorldState.armed_seen.connect(func(npc: StringName, situation: StringName, values: Dictionary) -> void:

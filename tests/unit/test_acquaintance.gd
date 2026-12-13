@@ -155,3 +155,17 @@ func test_people_survive_saving() -> void:
 func test_lines_have_fallbacks() -> void:
 	for id: StringName in Acquaintance.LINES:
 		assert_true(String(Acquaintance.LINES[id]) != "")
+
+
+func test_overheard_text_names_only_who_the_player_has_met() -> void:
+	var what := "Ernesto ha rubato"
+	assert_eq(Acquaintance.overheard_text(knowledge, &"rosa", "Rosa", &"gigi", "Gigi", what),
+		"Hai sentito uno sconosciuto dire a uno sconosciuto: Ernesto ha rubato")
+	knowledge.meet(&"rosa", 10.0)
+	assert_eq(Acquaintance.overheard_text(knowledge, &"rosa", "Rosa", &"gigi", "Gigi", what),
+		"Hai sentito Rosa dire a uno sconosciuto: Ernesto ha rubato")
+	knowledge.meet(&"gigi", 11.0)
+	assert_eq(Acquaintance.overheard_text(knowledge, &"rosa", "Rosa", &"gigi", "Gigi", what),
+		"Hai sentito Rosa dire a Gigi: Ernesto ha rubato")
+	assert_eq(Acquaintance.overheard_text(knowledge, &"rosa", "Rosa", &"", "", what),
+		"Hai sentito Rosa dire: Ernesto ha rubato")
