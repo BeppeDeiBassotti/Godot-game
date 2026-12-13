@@ -151,6 +151,33 @@ static func confront(mind: NpcMind, ctx: WorldContext) -> Dictionary:
 	}
 
 
+## Battute di ripiego di chi ha paura (o ne ha abbastanza) di uno per le armi, non per un
+## furto: non grida "al ladro".
+const FEAR_LINES := {
+	&"arma_fuga": "[[Aiuto! È armato!|Aiuto! Ha un'arma!|Via, via! È armato!]]",
+	&"arma_ostile": "[[Via di qui con quell'arma!|Metti via quell'arma e sparisci!|Qui armato non ci stai. Fuori!]]",
+}
+## I ricordi per cui uno fa paura per le armi: girava armato, ha sparato in paese.
+const FEAR_VERBS: Array[StringName] = [VERB, Gunfire.VERB_VILLAGE, Gunfire.VERB_SHOTS]
+
+
+## La battuta di `mind` verso `other` al grado di ostilità `level` quando il motivo sono
+## le armi (lo ricorda armato o a sparare, e non gli ha mai visto rubare niente); &"" se
+## il motivo è un altro. Scappa = arma_fuga; lo caccia o lo avverte = arma_ostile.
+static func situation_for(mind: NpcMind, other: StringName, level: Hostility.Level) -> StringName:
+	if level < Hostility.Level.WARNING or level == Hostility.Level.ATTACKING:
+		return &""
+	var armed := false
+	for m: Memory in mind.memory.about(other):
+		if m.subject != other:
+			continue
+		if m.verb in FEAR_VERBS:
+			armed = true
+	if not armed or Offense.victim_of_theft(mind, other) != &"":
+		return &""
+	return &"arma_fuga" if level == Hostility.Level.FLEEING else &"arma_ostile"
+
+
 ## A ogni tick, fuori dal dialogo: `mind` vede il giocatore (Awareness) e si accorge che
 ## è armato. Reagisce (nuvoletta), e davanti a un'arma da fuoco in mano chi ha paura
 ## scappa. Restituisce quello che confront() ha visto, perché WorldState faccia nascere

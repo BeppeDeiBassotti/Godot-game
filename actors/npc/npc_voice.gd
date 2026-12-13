@@ -105,6 +105,10 @@ func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLA
 	var beast := AnimalHarm.situation_for(_npc.mind, other_id, level)
 	if beast != &"":
 		return _npc.line_for(beast, AnimalHarm.LINES[beast], other_id)
+	# ha paura per un'arma, non per un furto: non grida "al ladro" (ArmedRules)
+	var armed := ArmedRules.situation_for(_npc.mind, other_id, level)
+	if armed != &"":
+		return _npc.line_for(armed, ArmedRules.FEAR_LINES[armed], other_id)
 	if not SITUATIONS.has(level):
 		return "..."
 	# la roba non era sua: non dice "ridammelo", dice "non è tuo, mettilo a posto"

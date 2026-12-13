@@ -311,6 +311,17 @@ func test_a_beaten_villager_reports_it_himself() -> void:
 	assert_true(int(case["sanction"]) != Justice.Sanction.NONE, "e ha un caso contro di lui: multa o cella")
 
 
+## Dal rapporto delle prove del 13/12/2026: chi scappa per un fucile gridava "Al ladro!".
+func test_fear_of_a_weapon_is_not_a_theft() -> void:
+	var giulia := _mind(&"giulia")
+	assert_eq(ArmedRules.situation_for(giulia, PLAYER, Hostility.Level.FLEEING), &"", "senza un motivo d'armi resta com'era")
+	_saw(giulia, ArmedRules.VERB, &"", 10.0)
+	assert_eq(ArmedRules.situation_for(giulia, PLAYER, Hostility.Level.FLEEING), &"arma_fuga")
+	assert_eq(ArmedRules.situation_for(giulia, PLAYER, Hostility.Level.HOSTILE), &"arma_ostile")
+	_saw(giulia, &"stole_from", &"giulia", 10.1)
+	assert_eq(ArmedRules.situation_for(giulia, PLAYER, Hostility.Level.FLEEING), &"", "se gli ha anche rubato, il ladro resta ladro")
+
+
 func test_survives_save() -> void:
 	var rng := seeded_rng()
 	var rosa := _mind(&"rosa")
