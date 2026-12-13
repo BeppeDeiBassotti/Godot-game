@@ -18,3 +18,9 @@ func test_only_who_is_at_the_door_waits_and_not_forever() -> void:
 	assert_false(DoorwayRules.must_wait(1.5, true, 0.0), "tocca a lui")
 	assert_false(DoorwayRules.must_wait(5.0, false, 0.0), "lontano dalla porta non aspetta")
 	assert_false(DoorwayRules.must_wait(1.5, false, DoorwayRules.MAX_WAIT_SECONDS + 0.1), "dopo un po' passa comunque")
+
+
+func test_same_way_follows_opposite_way_waits() -> void:
+	assert_true(DoorwayRules.may_follow(1, 1), "escono tutti dall'osteria: si va in fila")
+	assert_false(DoorwayRules.may_follow(1, -1), "uno entra e uno esce: si aspetta il turno")
+	assert_false(DoorwayRules.may_follow(0, 0), "nel vano non si sa da che parte: niente scorciatoia")
