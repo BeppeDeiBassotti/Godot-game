@@ -4,6 +4,8 @@ extends Node
 ## da conversation(), che usa la logica pura di sim/rumor_exchange.gd.
 
 signal fact_created(memory: Memory)
+## Lo stesso fatto con chi l'ha visto (per il registro della partita: chi è testimone di cosa).
+signal fact_witnessed(memory: Memory, witnesses: Array[StringName])
 signal rumor_spread(from_id: StringName, to_id: StringName, memory: Memory)
 ## Due abitanti si sono detti qualcosa che si sente: righe {"who", "situation", "fallback",
 ## "values", e "memory" se raccontano una voce}, in ordine (Challenge.between,
@@ -46,6 +48,7 @@ func report(fact: Memory, witnesses: Array[StringName]) -> void:
 	if fact.id == &"":
 		fact.id = StringName("%s_%s_%s_%d" % [fact.subject, fact.verb, fact.object, Time.get_ticks_msec()])
 	fact_created.emit(fact)
+	fact_witnessed.emit(fact, witnesses)
 	WorldState.notable(fact, witnesses)
 	for w in witnesses:
 		var mind: NpcMind = WorldState.minds.get(w)

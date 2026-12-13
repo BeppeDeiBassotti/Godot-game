@@ -295,6 +295,7 @@ func _apply() -> void:
 ## Il turno per passare dal vano (DoorwayRules): chi lo tiene e da quando.
 var _turn_holder: Node3D
 var _turn_since := 0.0
+var _turn_side := 0  # da che parte del vano era chi ha il turno quando l'ha preso
 
 
 ## `by` sta per passare: true se tocca a lui, false se deve farsi da parte e aspettare.
@@ -310,7 +311,18 @@ func claim(by: Node3D) -> bool:
 	if winner == asker_id and holder_id != asker_id:
 		_turn_holder = by
 		_turn_since = now
-	return winner == asker_id
+		_turn_side = _side_of(by)
+	# chi va nello stesso verso gli va dietro senza aspettare (DoorwayRules.may_follow)
+	return winner == asker_id or DoorwayRules.may_follow(_turn_side, _side_of(by))
+
+
+## Da che parte del vano sta `body`: +1 / -1, 0 se è proprio sulla soglia.
+func _side_of(body: Node3D) -> int:
+	var normal: Vector3 = ((get_parent() as Node3D).global_transform.basis * _closed_basis).z
+	var along := (body.global_position - _center_position()).dot(normal)
+	if absf(along) < 0.15:
+		return 0
+	return 1 if along > 0.0 else -1
 
 
 ## Distanza in pianta di `body` dal centro del vano.

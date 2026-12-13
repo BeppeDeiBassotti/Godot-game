@@ -56,3 +56,31 @@ func test_colpi_in_servizio_non_sono_colpa() -> void:
 	m.verb = LawForce.VERB_FIRED
 	m.object = AgentState.PLAYER_ID
 	assert_true(MemoryText.describe(m, {&"cuccurullo": "Cuccurullo"}).contains("sparato"), "il ricordo si racconta")
+
+
+## Revisione del 13/12/2026 (I3): la violenza recente è quella che l'appuntato sa, non
+## un registro che sa tutto.
+func test_violenza_solo_se_l_appuntato_la_sa() -> void:
+	var cop := NpcMind.from_definition(load("res://data/npcs/cuccurullo.tres"))
+	var me := AgentState.PLAYER_ID
+	assert_eq(LawForce.hours_since_violence(cop, me, 10.0), INF, "non ha visto niente: per lui non è successo")
+	var m := Memory.new()
+	m.subject = me
+	m.verb = Assault.VERB_HIT
+	m.object = &"gigi"
+	m.game_time = 10.0
+	m.emotional_weight = -40.0
+	cop.memory.add(m)
+	assert_true(LawForce.hours_since_violence(cop, me, 10.05) <= LawForce.RECENT_VIOLENCE_HOURS, "l'ha visto colpire adesso")
+	assert_true(LawForce.hours_since_violence(cop, me, 11.0) > LawForce.RECENT_VIOLENCE_HOURS, "un'ora dopo non è più 'adesso'")
+	assert_eq(LawForce.hours_since_violence(cop, &"ernesto", 10.05), INF, "e vale solo per chi l'ha fatto")
+
+
+func test_violenza_gridata_in_un_allarme() -> void:
+	var rng := seeded_rng()
+	var cop := NpcMind.from_definition(load("res://data/npcs/cuccurullo.tres"))
+	var book := AlarmBook.new()
+	var alarm := book.open(Alarm.KIND_WOUND, AgentState.PLAYER_ID, &"giulia", ArmedRules.Threat.BLADE, Vector3.ZERO, &"piazza", 10.0)
+	assert_eq(LawForce.hours_since_violence(cop, AgentState.PLAYER_ID, 10.02, book), INF, "nessuno gliel'ha detto")
+	book.sense(alarm, cop, true, 5.0, 10.0, rng)
+	assert_true(LawForce.hours_since_violence(cop, AgentState.PLAYER_ID, 10.02, book) <= LawForce.RECENT_VIOLENCE_HOURS, "adesso lo sa")

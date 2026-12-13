@@ -200,7 +200,7 @@ func _begin() -> void:
 			_arm(true)
 		&"oggetto_ai_piedi":
 			_hold_offset = HOVER
-			_drop_apple(at + (fwd + side).normalized() * 1.5 + Vector3(0.0, 1.2, 0.0))
+			_drop_apple(at + (fwd + side).normalized() * 1.5 + Vector3(0.0, 1.9, 0.0))  # dall'alto: anche se sotto c'è un tavolo fa il suo botto
 		&"rumore_forte":
 			_hold_offset = HOVER
 			_ws.make_noise(at + side * 4.0, 20.0, &"scasso")

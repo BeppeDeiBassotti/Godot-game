@@ -593,7 +593,7 @@ func _report_facts() -> void:
 	var place: StringName = WorldState.npc_places.get(session.mind.npc_id, &"")
 	for fact in session.take_facts():
 		fact.place = place
-		# TODO(milestone 3): testimoni = chi è vicino e sente (percezione), non solo l'NPC.
+		# TODO(0.10): testimoni = chi è vicino e sente (percezione, scheda 20), non solo l'NPC.
 		var witnesses: Array[StringName] = [session.mind.npc_id]
 		RumorBus.report(fact, witnesses)
 

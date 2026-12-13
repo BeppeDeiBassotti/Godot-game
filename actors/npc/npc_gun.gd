@@ -109,7 +109,7 @@ func _scan() -> void:
 		else:
 			agent = (WorldState.minds[id] as NpcMind).agent
 		var held := ArmedRules.carried(agent)
-		var lvl := LawForce.level(ArmedRules.threat_of(held.definition) if held != null else ArmedRules.Threat.NONE, WorldState.policing.hours_since_violence(id))
+		var lvl := LawForce.level(ArmedRules.threat_of(held.definition) if held != null else ArmedRules.Threat.NONE, LawForce.hours_since_violence(_npc.mind, id, GameClock.time.total_hours, WorldState.alarms))
 		if lvl == LawForce.Level.NONE:
 			continue
 		if lvl > best_level or (lvl == best_level and d < best_d):

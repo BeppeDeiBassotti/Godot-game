@@ -106,6 +106,12 @@ var equipped: ItemInstance:
 	get:
 		return agent.equipped_in(AgentState.SLOT_MAIN) if agent != null else null
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+## Velocità massima di caduta (m/s), come l'aria che frena un corpo vero. Senza tetto, chi
+## resta appeso a uno spigolo accumula velocità all'infinito e, quando lo spigolo lo lascia,
+## può attraversare il pavimento (revisione C3: Gigi arrivava a −800 m/s).
+const MAX_FALL_SPEED := 30.0
+## Margine del corpo nelle collisioni: con quello di serie (1 mm) gli spigoli agganciano la capsula.
+const BODY_SAFE_MARGIN := 0.02
 
 var _busy_left := 0.0      # secondi di azione "una tantum" rimasti
 var _grab_left := -1.0     # secondi al momento in cui la mano afferra
@@ -162,6 +168,7 @@ var mood_pace := 1.0
 
 func _ready() -> void:
 	add_to_group(&"character")
+	safe_margin = BODY_SAFE_MARGIN
 	if agent == null:
 		var world := get_node_or_null(^"/root/WorldState")
 		agent = world.agent_for(character_id) if world != null else AgentState.create(character_id)
@@ -179,13 +186,18 @@ func _ready() -> void:
 		_set_capsule_height(stand_height)
 
 
+## La gravità di un fotogramma, con il tetto MAX_FALL_SPEED.
+func _fall(delta: float) -> void:
+	velocity.y = maxf(velocity.y - gravity * delta, -MAX_FALL_SPEED)
+
+
 func _physics_process(delta: float) -> void:
 	if ragdoll_on_death and model != null and is_dead():
 		if _death_left > 0.0:
 			_death_left -= delta  # l'attimo della morte: la posa, poi il fantoccio
 			velocity.x = move_toward(velocity.x, 0.0, braking * delta)
 			velocity.z = move_toward(velocity.z, 0.0, braking * delta)
-			velocity.y -= gravity * delta
+			_fall(delta)
 			move_and_slide()
 			return
 		_ragdoll_tick()
@@ -203,7 +215,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var on_floor := is_on_floor()
 	if not on_floor:
-		velocity.y -= gravity * delta
+		_fall(delta)
 	_update_crouch()
 
 	var dir := move_input

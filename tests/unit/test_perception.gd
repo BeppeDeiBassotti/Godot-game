@@ -120,3 +120,22 @@ func test_awareness_round_trip() -> void:
 	var b := Awareness.from_dict(a.to_dict())
 	assert_almost(b.level, 0.7)
 	assert_eq(b.known_in_house, &"rosa")
+
+
+func test_witness_must_be_looking_now() -> void:
+	# Chi ti ha scoperto resta "scoperto" per qualche secondo dopo che sei sparito, e
+	# finché ti sente: ma per fare da testimone deve averti sotto gli occhi.
+	var a := Awareness.create(AgentState.PLAYER_ID)
+	a.detected = true
+	assert_true(a.watching(10.0), "vista mai misurata (prove, partita caricata): vale scoperto")
+	a.update(1.0, 0.0, 0.01, 10.0)
+	assert_true(a.detected)
+	assert_true(a.watching(10.0), "ti guarda adesso")
+	# sparisci dietro un muro ma ti sente ancora: resta scoperto, non è più testimone
+	a.update(0.0, 0.5, 0.001, 10.001)
+	assert_true(a.detected)
+	assert_true(a.watching(10.001), "un attimo fa ti vedeva ancora")
+	a.update(0.0, 0.5, 0.02, 10.021)
+	assert_true(a.detected, "finché ti sente sa che ci sei")
+	assert_false(a.watching(10.021), "ma quello che fai adesso non lo vede")
+	assert_true(a.watching(), "senza l'ora vale scoperto, come prima")

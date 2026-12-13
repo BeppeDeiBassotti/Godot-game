@@ -25,14 +25,14 @@ Ogni partita salva tutto, così dopo si può sistemare quello che non va:
 - nello stesso posto, con lo stesso orario nel nome, il file **`registri/sfera_<data>_<ora>.md`**
   con la chat intera: domande, cosa ha guardato la sfera, risposte, errori e quanto è costata.
 
-La cartella `registri/` sta nella cartella del progetto (`Documenti\GitHub\Godot-game\registri`)
+La cartella `registri/` sta nella cartella del progetto (`Documenti\GitHub\Godot-game-bk\registri`)
 ed è fuori da GitHub. Claude la può leggere dal PC quando è collegato; altrimenti basta
 trascinare i due file nella chat. La chiave API non viene mai scritta lì.
 
 ## Cosa guarda
 
 La sfera fa ragionare **Claude Haiku** (un modello di Anthropic, via internet) e gli dà
-cinque "strumenti" per leggere il gioco:
+sei "strumenti" per leggere il gioco:
 
 | Strumento | Cosa legge |
 | --- | --- |
@@ -41,6 +41,7 @@ cinque "strumenti" per leggere il gioco:
 | ricordi abitante | i suoi ricordi, da chi li ha saputi, quando e quanto pesano |
 | registro | il registro di gioco (cosa vede e sente ognuno, voci, errori, blocchi), se c'è |
 | giocatore | dove sei, salute, bisogni, inventario, chi ti sta percependo |
+| animali | gli animali con nome e padrone (Otto, la Contessa, Bianchina, Ginevra, il cavallo) e quelli senza nome: vivo o morto, chi l'ha ucciso, se il padrone lo sa, cosa fa, dove è |
 
 Il codice è in `ui/debug_sphere/`: `debug_sphere.gd` (la pallina), `sphere_window.gd` (la
 finestra), `claude_link.gd` (la rete), `claude_chat.gd` (la conversazione) e
