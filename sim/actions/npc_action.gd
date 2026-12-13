@@ -67,6 +67,9 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 ## produce niente con le sue mani; chi raccoglie da terra usa pick_up_item.
 @export var gains: Dictionary = {}
 @export var gains_limit: int = 4
+## Se non vuoto, l'azione si fa con questa bestia con un nome (AnimalRegistry): morta
+## la bestia non si fa più (nessuno corre dietro a un cane che non c'è).
+@export var needs_animal: StringName = &""
 
 
 ## Vero se l'azione si può fare adesso: c'è un luogo adatto e ci si può entrare,
@@ -80,6 +83,8 @@ func is_available(mind: NpcMind, ctx: WorldContext) -> bool:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null and home.pantry <= 0:
 			return false  # dispensa vuota: prima bisogna fare la spesa
+	if needs_animal != &"" and ctx.animals != null and ctx.animals.is_dead(needs_animal):
+		return false  # la bestia è morta
 	if not Livelihood.affordable(self, mind, null, ctx):
 		return false  # costa e non ha i soldi (il cibo invece si prende lo stesso)
 	return true

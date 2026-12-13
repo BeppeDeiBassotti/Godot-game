@@ -106,7 +106,8 @@ func _bark(kind: StringName, p: Personality) -> void:
 		return
 	var now := _seconds()
 	var since := now - float(_last_bark[kind]) if _last_bark.has(kind) else -1.0
-	if not Reflex.speaks(_grade, kind, p.sociability if p != null else 50.0, since, _rng):
+	var close := Reflex.shouts(kind, _point.distance_to(_npc.global_position))
+	if not Reflex.speaks(_grade, kind, p.sociability if p != null else 50.0, since, _rng, close):
 		return
 	var situation: StringName = Reflex.info(kind)["line"]
 	_npc.say_line(_npc.line_for(situation, Reflex.fallback(situation, _rng)))

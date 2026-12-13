@@ -426,6 +426,7 @@ satisfies = {
 target_place = &"prato_capre"
 duration_hours = 2.0
 animation = &"guardarsi_intorno"
+needs_animal = &"ginevra"
 
 [sub_resource type="Resource" id="Resource_653l5"]
 script = ExtResource("3_dk2qr")

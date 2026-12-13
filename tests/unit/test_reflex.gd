@@ -58,6 +58,13 @@ func test_no_chorus() -> void:
 	assert_false(Reflex.speaks(Reflex.Grade.GLANCE, &"caduta", 100.0, -1.0, rng), "per un'occhiata non si parla")
 	assert_false(Reflex.speaks(Reflex.Grade.STARTLE, &"sparo", 100.0, 0.5, rng), "un altro l'ha appena detto")
 	assert_false(Reflex.speaks(Reflex.Grade.STARTLE, &"campana", 100.0, -1.0, rng), "senza battuta non si parla")
+	# revisione M5: uno sparo a dieci metri strappa sempre un grido, anche al più taciturno
+	assert_true(Reflex.shouts(&"sparo", 10.0))
+	assert_false(Reflex.shouts(&"sparo", 40.0))
+	assert_false(Reflex.shouts(&"caduta", 2.0))
+	for i in 20:
+		assert_true(Reflex.speaks(Reflex.Grade.TURN, &"sparo", 0.0, -1.0, rng, true))
+	assert_eq(Reflex.grade(&"guaito", 8.0, AnimalHarm.YELP_RADIUS, false), Reflex.Grade.TURN, "una bestia che guaisce fa girare")
 	var said := 0
 	for i in 100:
 		if Reflex.speaks(Reflex.Grade.STARTLE, &"sparo", 80.0, -1.0, rng):
