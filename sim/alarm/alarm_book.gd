@@ -65,7 +65,9 @@ func sense(alarm: Alarm, mind: NpcMind, saw: bool, distance: float, now: float, 
 	var kind := &"sparo_sentito"
 	if saw:
 		kind = &"sparo_visto" if alarm.kind == Alarm.KIND_SHOT else &"aggressione_vista"
-	_event(mind.npc_id, kind, {"chi": alarm.culprit if saw else &"", "vittima": note.victim, "distanza": distance, "luogo": alarm.place, "colpi": note.shots, "dorme": mind.is_asleep()})
+		if alarm.animal != &"" and alarm.kind in [Alarm.KIND_ANIMAL, Alarm.KIND_SHOT]:
+			kind = &"bestia_uccisa_vista"
+	_event(mind.npc_id, kind, {"chi": alarm.culprit if saw else &"", "vittima": note.victim, "bestia": alarm.animal if saw else &"", "distanza": distance, "luogo": alarm.place, "colpi": note.shots, "dorme": mind.is_asleep()})
 	if mind.npc_id == LawRules.authority({mind.npc_id: mind}) and note.knows_who():
 		_authority_knows(alarm, mind.npc_id, now)
 	# decide chi ha saputo qualcosa di nuovo; un colpo in più fa ripensare chi non è già
@@ -106,12 +108,12 @@ func role_of(npc_id: StringName) -> AlarmRules.Role:
 
 
 ## L'emergenza più recente in cui `npc_id` ha una parte da fare con le gambe (andare a
-## vedere, correre dall'autorità), o null.
+## vedere, correre dall'autorità, andare ad affrontarlo), o null.
 func errand_of(npc_id: StringName) -> Alarm:
 	var alarm := alarm_for(npc_id)
 	if alarm == null:
 		return null
-	return alarm if alarm.note_of(npc_id).role in [AlarmRules.Role.CHECK, AlarmRules.Role.WARN] else null
+	return alarm if alarm.note_of(npc_id).role in [AlarmRules.Role.CHECK, AlarmRules.Role.WARN, AlarmRules.Role.CONFRONT] else null
 
 
 ## L'emergenza più recente di cui `npc_id` sa qualcosa, o null.
@@ -215,6 +217,20 @@ func ran_off(alarm: Alarm, npc_id: StringName, who: StringName, armed: bool, now
 	return armed
 
 
+## `npc_id` è arrivato davanti a chi è stato e lo affronta in questo modo
+## (AlarmRules.confront_mode), oppure non l'ha trovato (`mode` = &""): la sua parte con le
+## gambe è finita, il resto lo fa il corpo (rissa, cacciarlo) o niente.
+func confronted(alarm: Alarm, npc_id: StringName, mode: StringName, now: float) -> void:
+	var note := alarm.note_of(npc_id)
+	if note == null:
+		return
+	if mode == &"":
+		_event(npc_id, &"non_lo_trova", {"colpevole": note.culprit, "luogo": alarm.place})
+	else:
+		_event(npc_id, &"affronta", {"modo": String(mode).replace("_", " "), "colpevole": note.culprit, "luogo": alarm.place})
+	_set_role(alarm, npc_id, note, AlarmRules.Role.WATCH, now, false)
+
+
 ## Nessuno sta più chiedendo: chi chiedeva ha avuto risposta, o ha saputo chi è stato.
 func _asker_done(alarm: Alarm) -> bool:
 	var note := alarm.note_of(alarm.asker) if alarm.asker != &"" else null
@@ -255,6 +271,10 @@ func _decide(alarm: Alarm, mind: NpcMind, note: AlarmNote, authority: StringName
 		"authority": authority, "distance": here.distance_to(alarm.pos), "armed": Assault.is_armed(mind), "minor": alarm.is_minor(),
 		"regard_victim": mind.affection_for(note.victim) if note.victim != &"" else 0.0, "now": now,
 	}
+	# chi le ha prese e ha risposto con le mani: i conti li sta regolando lui
+	if mind.npc_id == alarm.victim and alarm.is_minor() and mind.hostility_toward(alarm.culprit) == Hostility.Level.ATTACKING:
+		note.fought = true
+	sit["hold_warn"] = AlarmRules.holds_warn(mind, note, alarm.culprit, alarm.is_minor())
 	var role := AlarmRules.choose(mind, note, alarm.kind, sit, rng)
 	if role == note.role:
 		return
@@ -408,6 +428,8 @@ func _second_thought(alarm: Alarm, minds: Dictionary, authority: StringName, now
 			return  # c'è già chi corre, o qualcuno sta ancora decidendo
 		if npc_id == authority or Childhood.is_child(mind) or not (note.knows_who() or note.victim != &""):
 			continue
+		if AlarmRules.holds_warn(mind, note, alarm.culprit, alarm.is_minor()):
+			continue  # sta menando, o sta ancora scappando: ci penserà dopo
 		var fit := AlarmRules.errand_fitness(mind, note) + rng.randf_range(0.0, 0.05)
 		if fit > best_fit:
 			best_fit = fit

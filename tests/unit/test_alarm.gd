@@ -312,6 +312,90 @@ func test_a_beaten_villager_reports_it_himself() -> void:
 
 
 ## Dal rapporto delle prove del 13/12/2026: chi scappa per un fucile gridava "Al ladro!".
+## Regola dell'utente (13/12/2026): l'aggressivo ricambia, il timido scappa, oppure va a
+## denunciare. Chi sta menando non corre in caserma; chi scappa ci va quando ha smesso di
+## scappare; chi ha risposto con le mani ci va solo se le ha prese di brutto.
+func test_a_punched_villager_reports_only_when_free() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"gigi", &"cuccurullo"])
+	var positions := {&"gigi": Vector3.ZERO, &"cuccurullo": Vector3(200, 0, 0)}
+	var gigi: NpcMind = minds[&"gigi"]
+	var rel := gigi.relationship_with(PLAYER)
+	# scappa: finché la fuga è fresca niente caserma
+	Hostility.raise(rel, Hostility.Level.FLEEING)
+	var alarm := book.open(Alarm.KIND_WOUND, PLAYER, &"gigi", ArmedRules.Threat.NONE, Vector3.ZERO, &"osteria", 10.0)
+	book.sense(alarm, gigi, true, 0.0, 10.0, rng)
+	var now := _run(book, minds, positions, rng, 10.0, 30.0)
+	assert_true(book.role_of(&"gigi") != AlarmRules.Role.WARN, "sta ancora scappando")
+	rel.hostility_hours_left -= Assault.FLEE_FRESH_HOURS + 0.01
+	now = _run(book, minds, positions, rng, now, 30.0)
+	assert_eq(book.role_of(&"gigi"), AlarmRules.Role.WARN, "passata la fuga va a denunciare")
+	# ricambia: i conti li regola lui, e non denuncia nemmeno dopo
+	var book2 := AlarmBook.new()
+	var minds2 := _minds([&"ernesto", &"cuccurullo"])
+	var ernesto: NpcMind = minds2[&"ernesto"]
+	var rel2 := ernesto.relationship_with(PLAYER)
+	Hostility.raise(rel2, Hostility.Level.ATTACKING)
+	var alarm2 := book2.open(Alarm.KIND_WOUND, PLAYER, &"ernesto", ArmedRules.Threat.NONE, Vector3.ZERO, &"piazzetta", 10.0)
+	book2.sense(alarm2, ernesto, true, 0.0, 10.0, rng)
+	var pos2 := {&"ernesto": Vector3.ZERO, &"cuccurullo": Vector3(200, 0, 0)}
+	now = _run(book2, minds2, pos2, rng, 10.0, 30.0)
+	assert_true(alarm2.note_of(&"ernesto").fought and book2.role_of(&"ernesto") != AlarmRules.Role.WARN, "sta menando")
+	Hostility.clear(rel2)
+	now = _run(book2, minds2, pos2, rng, now, 30.0)
+	assert_true(book2.role_of(&"ernesto") != AlarmRules.Role.WARN, "ha ricambiato: non va dall'appuntato")
+	ernesto.agent.condition.health = 30.0
+	now = _run(book2, minds2, pos2, rng, now, 30.0)
+	assert_eq(book2.role_of(&"ernesto"), AlarmRules.Role.WARN, "le ha prese di brutto: ci va")
+
+
+## Una bestia con un nome ammazzata davanti a qualcuno: chi ha visto corre dall'autorità,
+## nessuno scappa terrorizzato (a meno che non sia stata una fucilata).
+func test_a_named_animal_killed_is_reported() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"rosa", &"gigi", &"cuccurullo"])
+	var positions := {&"rosa": Vector3.ZERO, &"gigi": Vector3(3, 0, 0), &"cuccurullo": Vector3(200, 0, 0)}
+	var alarm := book.open(Alarm.KIND_ANIMAL, PLAYER, &"ottavio", ArmedRules.Threat.BLADE, Vector3.ZERO, &"piazzetta", 10.0)
+	alarm.animal = &"cane_ottavio"
+	assert_true(alarm.is_minor(), "con una lama: grave, ma non è il terrore in paese")
+	for id: StringName in [&"rosa", &"gigi"]:
+		_saw(minds[id], &"killed_animal", &"ottavio", 10.0)
+		book.sense(alarm, minds[id], true, 3.0, 10.0, rng)
+	var now := _run(book, minds, positions, rng, 10.0, 30.0)
+	var roles := [book.role_of(&"rosa"), book.role_of(&"gigi")]
+	assert_true(roles.has(AlarmRules.Role.WARN), "uno dei due va dall'appuntato: %s" % [roles])
+	assert_false(roles.has(AlarmRules.Role.FLEE), "nessuno scappa terrorizzato per un cane")
+	var runner: StringName = &"rosa" if book.role_of(&"rosa") == AlarmRules.Role.WARN else &"gigi"
+	book.tell(alarm, minds[runner], minds[&"cuccurullo"], now, rng)
+	assert_true((minds[&"cuccurullo"] as NpcMind).memory.about(PLAYER).any(func(m: Memory) -> bool: return m.verb == &"killed_animal"), "l'appuntato sa della bestia")
+	# un morto dopo non perde la vittima per un cane
+	alarm.worsen(Alarm.KIND_DEATH, &"giulia", ArmedRules.Threat.BLADE)
+	alarm.worsen(Alarm.KIND_ANIMAL, &"ottavio", ArmedRules.Threat.BLADE)
+	assert_eq(alarm.victim, &"giulia")
+	assert_eq(Alarm.from_dict(alarm.to_dict()).animal, &"cane_ottavio", "la bestia si salva")
+
+
+## Affrontare in proporzione: contro un'arma da fuoco a distanza, per una scazzottata lo
+## caccia, contro una lama gli va addosso; arrivato, la parte con le gambe è finita.
+func test_confronting_is_proportionate() -> void:
+	assert_eq(AlarmRules.confront_mode(false, true), AlarmRules.MODE_STANDOFF)
+	assert_eq(AlarmRules.confront_mode(true, true), AlarmRules.MODE_STANDOFF)
+	assert_eq(AlarmRules.confront_mode(true, false), AlarmRules.MODE_CHASE)
+	assert_eq(AlarmRules.confront_mode(false, false), AlarmRules.MODE_ATTACK)
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var ernesto := _mind(&"ernesto")
+	var alarm := book.open(Alarm.KIND_WOUND, PLAYER, &"giulia", ArmedRules.Threat.BLADE, Vector3.ZERO, &"piazzetta", 10.0)
+	book.sense(alarm, ernesto, true, 5.0, 10.0, rng)
+	alarm.note_of(&"ernesto").role = AlarmRules.Role.CONFRONT
+	assert_eq(book.errand_of(&"ernesto"), alarm, "affrontare è una parte da fare con le gambe")
+	book.confronted(alarm, &"ernesto", AlarmRules.MODE_ATTACK, 10.01)
+	assert_eq(book.errand_of(&"ernesto"), null)
+	assert_true(book.drain().any(func(e: Dictionary) -> bool: return e["kind"] == &"affronta"), "finisce nel registro")
+
+
 func test_fear_of_a_weapon_is_not_a_theft() -> void:
 	var giulia := _mind(&"giulia")
 	assert_eq(ArmedRules.situation_for(giulia, PLAYER, Hostility.Level.FLEEING), &"", "senza un motivo d'armi resta com'era")

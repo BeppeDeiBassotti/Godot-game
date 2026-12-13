@@ -26,6 +26,7 @@ var _ask_left := 0.0
 var _check_left := 0.0
 var _target: StringName = &""
 var _walking := 0.0
+var _standoff := 0.0
 var _stare := 0.0
 var _stare_at := Vector3.ZERO
 
@@ -52,7 +53,57 @@ func update(delta: float) -> bool:
 			return _warn(delta)
 		AlarmRules.Role.CHECK:
 			return _check(delta, alarm)
+		AlarmRules.Role.CONFRONT:
+			return _confront(delta, alarm)
 	return false
+
+
+## Va ad affrontare chi è stato (per ora il giocatore), in proporzione: contro un'arma
+## da fuoco si ferma a distanza e lo tiene d'occhio; altrimenti gli arriva vicino e poi
+## ci pensano la rissa o il cacciarlo (il grado lo mette WorldAlarm.confront). L'autorità
+## ha il suo corpo (NpcLaw, NpcGun); chi sta già menando o scappando non passa di qui.
+func _confront(delta: float, alarm: Alarm) -> bool:
+	var mind := _npc.mind
+	if mind.npc_id == LawRules.authority(WorldState.minds) or alarm.culprit != AgentState.PLAYER_ID:
+		return false
+	var gap := _npc.global_position.distance_to(WorldState.player_position)
+	var level := mind.hostility_toward(AgentState.PLAYER_ID)
+	if level == Hostility.Level.FLEEING or (level == Hostility.Level.ATTACKING and gap <= NpcFight.ENGAGE_DISTANCE):
+		return false
+	if Terror.is_terrified(mind, GameClock.time.total_hours):
+		return false  # gli è venuta meno la voglia
+	_walking += delta
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	# da vicino non si può non vederlo, anche se non si è ancora girato (come WorldAlarm.arrive)
+	var close: bool = gap <= WorldAlarm.CLOSE_METERS and WorldState.buildings.building_at(_npc.global_position + Vector3.UP) == WorldState.buildings.building_at(WorldState.player_position + Vector3.UP)
+	var sees := close or (aw != null and aw.detected and gap <= WorldAlarm.SEE_METERS * 2.0)
+	var goal := WorldState.player_position if sees else alarm.pos
+	var mode: StringName = WorldState.alarm_watch.confront_mode(mind.npc_id)
+	var stop := AlarmRules.STANDOFF_METERS if mode == AlarmRules.MODE_STANDOFF else AlarmRules.CLOSE_IN_METERS
+	if sees and gap <= stop:
+		_npc.face(WorldState.player_position, delta)
+		if mode == AlarmRules.MODE_STANDOFF:
+			_standoff += delta
+			if _standoff < AlarmRules.STANDOFF_SECONDS:
+				return true  # fermo a distanza: se mette via l'arma gli va addosso
+		_finish_confront(mode, WorldState.player_position)
+		return true
+	var to := goal - _npc.global_position
+	to.y = 0.0
+	if (not sees and to.length() <= REACH) or _walking >= PATIENCE:
+		_finish_confront(&"", alarm.pos)
+		return true
+	_npc.move_input = _npc.steer_to(goal)
+	_npc.wants_sprint = to.length() > 12.0
+	return true
+
+
+func _finish_confront(mode: StringName, at: Vector3) -> void:
+	_walking = 0.0
+	_standoff = 0.0
+	WorldState.alarm_watch.confront(_npc.mind.npc_id, mode)
+	if mode != AlarmRules.MODE_ATTACK:
+		_look(at)
 
 
 func _warn(delta: float) -> bool:
