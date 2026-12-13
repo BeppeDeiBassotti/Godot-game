@@ -90,6 +90,12 @@ func confront_mode(npc_id: StringName) -> StringName:
 	return AlarmRules.confront_mode(alarm.is_minor(), gun)
 
 
+## `npc_id` mena `target_id` a mani nude perché è andato ad affrontarlo per una cosa fatta
+## a un altro (AlarmRules.bare_handed): NpcFight non tira fuori armi e mette via quella in mano.
+func bare_handed(npc_id: StringName, target_id: StringName) -> bool:
+	return _w.alarms.bare_handed(npc_id, target_id)
+
+
 ## `npc_id` è arrivato davanti al giocatore e lo affronta così (o non l'ha trovato, &""):
 ## il grado di ostilità lo porta al corpo (NpcFight mena, chi è ostile lo caccia); a
 ## distanza da un'arma da fuoco non cambia niente, lo tiene d'occhio e basta.

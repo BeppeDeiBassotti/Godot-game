@@ -64,6 +64,10 @@ func _process(_delta: float) -> bool:
 			_ws.armed_seen.connect(func(npc_id: StringName, situation: StringName, _values: Dictionary) -> void:
 				if not String(situation).begins_with("allarme_"):
 					_events.append({"npc": npc_id, "kind": &"arma_vista", "detail": {"reazione": situation}}))
+			_ws.hit_reported.connect(_on_hit)
+			_ws.noise_made.connect(func(pos: Vector3, _radius: float, kind: StringName) -> void:
+				if _phase == 2 and String(kind).contains("sparo"):
+					_shots.append("%s vicino a %s" % [kind, _nearest(pos)]))
 			_player = get_first_node_in_group(&"player") as CharacterBody3D
 			for n in get_nodes_in_group(&"npc"):
 				if n.get(&"character_id") == VICTIM:
@@ -149,6 +153,42 @@ func _shoot() -> void:
 	print(">>> SPARO a Giulia, da %.0f metri" % _player.global_position.distance_to(_victim.global_position))
 
 
+## La rissa (G3, proporzionata): chi ha colpito chi e con cosa in mano, e gli spari dopo
+## il fatto (con chi era più vicino a chi ha sparato).
+var _hits: Array[String] = []
+var _hits_on_player := 0
+var _shots: Array[String] = []
+var _bad_weapons: Array[String] = []
+
+func _on_hit(attacker_id: StringName, victim_id: StringName, knocked_out: bool, _reactions: Dictionary) -> void:
+	if _phase != 2 or attacker_id == AgentState.PLAYER_ID:
+		return
+	var held := ArmedRules.carried(_ws.agent_for(attacker_id))
+	var with := String(held.item_id) if held != null else "mani nude"
+	_hits.append("%s colpisce %s con %s%s" % [attacker_id, victim_id, with, " (a terra)" if knocked_out else ""])
+	if victim_id == AgentState.PLAYER_ID:
+		_hits_on_player += 1
+	var gun := held != null and ArmedRules.threat_of(held.definition) == ArmedRules.Threat.GUN
+	if gun and attacker_id != LawRules.authority(_ws.minds):
+		_bad_weapons.append("%s ha usato un'arma da fuoco (%s)" % [attacker_id, with])
+	elif held != null and not gun and attacker_id != VICTIM and victim_id == AgentState.PLAYER_ID:
+		# chi è venuto ad affrontarlo per una cosa fatta a un altro: a mani nude (G3)
+		_bad_weapons.append("%s è venuto ad affrontarlo e l'ha colpito con %s invece che a mani nude" % [attacker_id, with])
+
+
+func _nearest(pos: Vector3) -> String:
+	if _player != null and _player.global_position.distance_to(pos) < 2.5:
+		return "player"
+	var best := "?"
+	var best_d := 2.5
+	for id: StringName in _ws.npc_positions:
+		var d: float = (_ws.npc_positions[id] as Vector3).distance_to(pos)
+		if d < best_d:
+			best_d = d
+			best = String(id)
+	return best
+
+
 var _printed := 0
 
 func _print_events() -> void:
@@ -188,6 +228,15 @@ func _check() -> void:
 			checkers += 1
 		elif note.source == AlarmNote.Source.HEARD and not note.knows_who():
 			in_the_dark += 1
+	print("--- la rissa ---")
+	for h in _hits:
+		print("  " + h)
+	for sh in _shots:
+		print("  sparo: " + sh)
+	if _hits.is_empty() and _shots.is_empty():
+		print("  nessun colpo dopo il fatto")
+	for b in _bad_weapons:
+		_fail(b)
 	print("Hanno visto: %d. Hanno solo sentito: %d. Sono andati a vedere: %d. Autorità avvertita: %s (da %s)." % [saw, heard, checkers, "sì" if alarm.is_warned() else "NO", alarm.warned_by])
 	var law: LawBook = _ws.law
 	print("L'appuntato: %s" % law.describe(now))

@@ -32,6 +32,15 @@ func test_prima_avverte_poi_spara() -> void:
 	assert_false(LawForce.may_fire(LawForce.Level.WARN, 99.0, 5.0), "a chi ha solo l'arma in mano non spara mai")
 
 
+## In proporzione (scheda 26, G3): a una lama spara solo se gli viene addosso.
+func test_contro_una_lama_spara_solo_da_vicino() -> void:
+	var lvl := LawForce.Level.SHOOT
+	var w := LawForce.WARN_SECONDS
+	assert_false(LawForce.may_fire(lvl, w, 5.0, ArmedRules.Threat.BLADE), "a cinque metri tiene la pistola puntata")
+	assert_true(LawForce.may_fire(lvl, w, LawForce.BLADE_FIRE_DISTANCE, ArmedRules.Threat.BLADE), "gli arriva addosso: spara")
+	assert_true(LawForce.may_fire(lvl, w, 20.0, ArmedRules.Threat.GUN), "a un'arma da fuoco anche da lontano")
+
+
 func test_da_lontano_sbaglia_di_piu() -> void:
 	assert_almost(LawForce.spread(0.0), LawForce.SPREAD_NEAR)
 	assert_almost(LawForce.spread(LawForce.MAX_RANGE * 2.0), LawForce.SPREAD_FAR)
