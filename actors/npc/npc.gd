@@ -377,11 +377,22 @@ func _on_time_skipped(_hours: float) -> void:
 	spot.release()
 	conversation_partner = null
 	if mind.current_target != &"" and WorldState.places.has(mind.current_target):
-		global_position = _target_position()
+		global_position = navigation.free_spot(_target_position(), _bodies_near(_target_position()))
 	velocity = Vector3.ZERO
 	navigation.reset()
 	WorldState.set_npc_position(mind.npc_id, global_position)
 	WorldState.set_npc_place(mind.npc_id, mind.current_target)
+
+
+## Dove stanno gli altri abitanti entro due metri da `point` (per non ricomparire uno
+## dentro l'altro dopo un salto dell'ora).
+func _bodies_near(point: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for node: Node in get_tree().get_nodes_in_group(&"npc"):
+		var other := node as Node3D
+		if other != null and other != self and other.global_position.distance_to(point) < 2.0:
+			out.append(other.global_position)
+	return out
 
 
 func _target_position() -> Vector3:
