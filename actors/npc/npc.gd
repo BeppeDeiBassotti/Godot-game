@@ -70,6 +70,7 @@ func _ready() -> void:
 	reporter = NpcReport.new(self)
 	alarm = NpcAlarm.new(self)
 	law = NpcLaw.new(self)
+	break_in = NpcBreakIn.new(self)
 	gun = NpcGun.new(self)
 	rescuer = NpcRescue.new(self)
 	zombie_flight = NpcZombieFlight.new(self)
@@ -134,6 +135,9 @@ var reporter: NpcReport
 var alarm: NpcAlarm
 ## La legge (scheda 15): in cella ci resta; l'appuntato insegue i colpevoli (NpcLaw).
 var law: NpcLaw
+## Davanti a una porta chiusa a chiave con una cosa urgente da fare di là: bussa, chiama,
+## sfonda (actors/npc/npc_break_in.gd).
+var break_in: NpcBreakIn
 ## L'appuntato e la sua pistola: la tira fuori e la usa se serve (NpcGun, scheda 17).
 var gun: NpcGun
 ## Corre a soccorrere un moribondo (actors/npc/npc_rescue.gd).
@@ -204,6 +208,14 @@ func _think(delta: float) -> void:
 		activity = reflex.freeze_activity()
 		body_doing = "sobbalza"
 		return  # il sobbalzo: un attimo inchiodato prima di scappare o di fare altro
+	if break_in.update(delta):
+		_stand_if_moving()
+		body_doing = "bussa a una porta chiusa"
+		return  # una porta chiusa a chiave e una cosa urgente di là (BreakIn)
+	if law.update(delta):
+		_stand_if_moving()
+		body_doing = "cerca chi deve fermare"
+		return  # l'appuntato con un colpevole da cercare non fa altro (regola del 13/12/2026)
 	if alarm.update(delta):
 		_stand_if_moving()
 		return  # corre dall'autorità o va a vedere cos'è stato (scheda 26)
@@ -234,9 +246,6 @@ func _think(delta: float) -> void:
 	if reporter.update(delta):
 		_stand_if_moving()
 		body_doing = "corre ad avvertire"
-		return
-	if law.update(delta):
-		_stand_if_moving()
 		return
 	if investigate.update(delta):
 		body_doing = "va a vedere"
@@ -373,6 +382,8 @@ func steer_to(target: Vector3) -> Vector3:
 	var outside: Variant = locked_out.goal_for(target, delta)
 	if outside is Vector3:
 		if locked_out.waiting():
+			# chi ha una cosa urgente di là non aspetta e basta: bussa, chiama, sfonda (BreakIn)
+			break_in.start(locked_out.door())
 			navigation.idle()
 			face(locked_out.door().doorway_center(), delta)
 			body_doing = "aspetta alla porta"
@@ -448,7 +459,11 @@ func _body_target() -> StringName:
 
 
 ## Una porta chiusa a chiave gli ha sbarrato la strada (vedi Door._refuse()).
-func door_blocked(_door: Node) -> void:
+func door_blocked(door: Node) -> void:
+	# con una cosa urgente da fare là dentro non rinuncia: bussa, chiama, sfonda (BreakIn)
+	# (solo la porta della casa dove deve arrivare, non una qualsiasi sulla strada)
+	if door is Door and locked_out.door() == door and break_in.start(door as Door):
+		return
 	mind.door_blocked(WorldState.make_context())
 
 

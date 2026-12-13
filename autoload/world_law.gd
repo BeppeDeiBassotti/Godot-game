@@ -57,8 +57,15 @@ func check(mind: NpcMind) -> void:
 		return
 	var book: LawBook = _w.law
 	var now: float = GameClock.time.total_hours
-	if mind.is_asleep() or mind.is_knocked_out() or book.is_jailed(mind.npc_id):
+	if mind.is_knocked_out() or book.is_jailed(mind.npc_id):
 		return
+	if mind.is_asleep():
+		# un sospettato da cercare lo butta giù dal letto: la ricerca è la priorità, anche
+		# di notte (regola dell'utente del 13/12/2026)
+		var wanted := book.pursuit != &"" or Justice.next_culprit(mind, book, _alive(), _w.ages(), now, fines()) != &""
+		if not wanted or not mind.wake(_w.make_context(), Justice.GIVE_UP_HOURS):
+			return
+		_w.npc_event.emit(mind.npc_id, &"si_alza_per_cercare", {})
 	if book.pursuit != &"":
 		var alive := _alive()
 		if not alive.has(book.pursuit) or book.is_jailed(book.pursuit) or not _has_case(mind, book.pursuit):
@@ -192,6 +199,23 @@ func search_points(culprit: StringName) -> Array[Vector3]:
 		var pos: Vector3 = _w.place_position(p, Vector3.INF)
 		if p != &"" and pos != Vector3.INF and not out.has(pos):
 			out.append(pos)
+	return out
+
+
+## Il giro di ricerca quando i posti di search_points sono finiti: di nuovo quelli, poi i
+## luoghi di tutti (senza padrone) più vicini a dove si trova, dal più vicino. Lo ripete
+## finché il caso è aperto.
+const PATROL_PLACES := 6
+
+func patrol_points(culprit: StringName, from: Vector3) -> Array[Vector3]:
+	var out := search_points(culprit)
+	var public: Array[Vector3] = []
+	for id: StringName in _w.places:
+		var p: PlaceInfo = _w.places[id]
+		if p.owner_id == &"" and id != Justice.CELL_PLACE and not out.has(p.position):
+			public.append(p.position)
+	public.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(from) < b.distance_squared_to(from))
+	out.append_array(public.slice(0, PATROL_PLACES))
 	return out
 
 

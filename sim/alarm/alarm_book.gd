@@ -100,6 +100,14 @@ func step(now: float, minds: Dictionary, positions: Dictionary, rng: RandomNumbe
 		for npc_id: StringName in alarm.notes.keys():
 			var note: AlarmNote = alarm.notes[npc_id]
 			var mind: NpcMind = minds.get(npc_id)
+			# chi è finito a terra non sta più scappando né correndo da nessuno
+			if mind != null and note.role != AlarmRules.Role.NONE and (mind.is_knocked_out() or mind.is_dying()):
+				# se non aveva ancora fatto in tempo a gridare, grida cadendo: chi è a portata
+				# d'orecchio lo viene a sapere (prima un ferito steso subito restava un segreto)
+				if note.shout_at >= 0.0 and note.shouts == 0 and not mind.is_dead():
+					_shout(alarm, mind, note, minds, positions, authority, now, rng)
+				note.shout_at = -1.0
+				note.role = AlarmRules.Role.NONE
 			if note.decide_at >= 0.0 and now >= note.decide_at:
 				note.decide_at = -1.0
 				if AlarmRules.is_able(mind):
@@ -135,6 +143,43 @@ func errand_of(npc_id: StringName) -> Alarm:
 	if alarm == null:
 		return null
 	return alarm if alarm.note_of(npc_id).role in [AlarmRules.Role.CHECK, AlarmRules.Role.WARN, AlarmRules.Role.CONFRONT] else null
+
+
+## Chi sa che `victim_id` è stato colpito (l'ha visto, o gliel'hanno gridato): tra loro si
+## cerca chi lo soccorre anche se da dove sono non lo vedono (Mortality.rescuer_for).
+func informed_of(victim_id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for alarm: Alarm in alarms:
+		for npc_id: StringName in alarm.notes:
+			if (alarm.notes[npc_id] as AlarmNote).victim == victim_id and npc_id != victim_id and not out.has(npc_id):
+				out.append(npc_id)
+	return out
+
+
+## `mind` voleva arrivare a `victim_id` (soccorrerlo) e non ci riesce, c'è una porta chiusa
+## a chiave di mezzo: se l'autorità non sa ancora niente ci corre lui. True se parte.
+func run_for_help(victim_id: StringName, mind: NpcMind, now: float, rng: RandomNumberGenerator) -> bool:
+	if not AlarmRules.is_able(mind) or Childhood.is_child(mind):
+		return false
+	for i in range(alarms.size() - 1, -1, -1):
+		var alarm := alarms[i]
+		if alarm.victim != victim_id or alarm.is_warned():
+			continue
+		var note := alarm.note_of(mind.npc_id)
+		if note == null:
+			note = AlarmNote.new()
+			note.source = AlarmNote.Source.HEARD
+			alarm.notes[mind.npc_id] = note
+		note.victim = victim_id
+		note.decide_at = -1.0
+		if note.role == AlarmRules.Role.WARN:
+			return true
+		_put_on_guard(alarm, mind, now)
+		_event(mind.npc_id, &"ci_ripensa", {"perche": "la porta è chiusa, serve l'autorità"})
+		_set_role(alarm, mind.npc_id, note, AlarmRules.Role.WARN, now, true)
+		note.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
+		return true
+	return false
 
 
 ## L'emergenza più recente di cui `npc_id` sa qualcosa, o null.

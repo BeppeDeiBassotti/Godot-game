@@ -59,7 +59,7 @@ signal debts_changed
 ## Una cosa che un abitante ha percepito, saputo o deciso (scheda 26: sparo_visto,
 ## sparo_sentito, aggressione_vista, grido_sentito, riferisce, decide, fugge, va_a_vedere,
 ## arriva_e_vede, chiede_spiegazioni, grida, ci_ripensa, avverte_autorita, autorita_sa,
-## bestia_uccisa_vista, bestia_ferita_vista, affronta, non_lo_trova, si_sveglia, messaggero_fermato, versione, resta_in_guardia; legge: colloquio).
+## bestia_uccisa_vista, bestia_ferita_vista, affronta, non_lo_trova, si_sveglia, messaggero_fermato, versione, resta_in_guardia; legge: colloquio, si_alza_per_cercare; porte: bussa_e_chiama, sfonda_porta).
 ## Lo ascolta il registro di gioco. `detail`: StringName per persone e luoghi, float per le distanze.
 @warning_ignore("unused_signal")
 signal npc_event(npc_id: StringName, kind: StringName, detail: Dictionary)

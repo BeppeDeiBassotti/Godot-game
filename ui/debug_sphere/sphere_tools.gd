@@ -90,6 +90,8 @@ func overview() -> String:
 
 func npc_sheet(mind: NpcMind) -> String:
 	var lines: PackedStringArray = []
+	if mind.is_dead():
+		lines.append("ATTENZIONE: %s È MORTO. Quello che segue è lo stato che aveva morendo (ferite, umore, ore che gli restavano): non è più vero adesso." % mind.display_name)
 	NpcCard.detailed(lines, mind, WorldState.npc_places.get(mind.npc_id, &""), _names(), WorldState.make_context())
 	var body: Node3D = _bodies().get(mind.npc_id)
 	lines.append("  posizione: %s%s" % [_pos(body), _distance(_player(), body)])
