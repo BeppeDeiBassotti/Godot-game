@@ -25,6 +25,7 @@ Solo quello che sa la sua mente, come ogni abitante: i ricordi visti o sentiti d
 
 Il giocatore può **denunciare** un segreto che è un reato con "Quello che so…" (`SecretTalk.denounce()`, vedi `docs/sistemi/segreti.md`): con la prova il fatto è credibile di sicuro.
 | evasione (`escaped_cell`) | 6 ore in più |
+| visto forzare le sbarre della finestrella (`tampered_bars`) / sbarre divelte (`broke_bars`) | 2 / 4 ore |
 | segreti che sono reati (scheda 18): grappa di nascosto, droga, bigamia, posta aperta, truffa, soldi presi dalla cassa, mestiere senza titolo | multa di 20–200 € (`VERB_FINES`) |
 | fabbricare droga, sostituzione di persona, spaccio, pirata della strada | cella: 24, 12, 12, 48 ore (l'ultimo senza cauzione) |
 | figli e parenti nascosti, gioco, tradimenti | niente: il paese giudica, la legge no (`NOT_A_CRIME`) |
@@ -58,10 +59,17 @@ Si salva nella sezione `legge` (ordine 55, `autoload/world_save.gd`). In F3: "Le
 - la **cauzione**: E sulla porta della cella da dentro, `BAIL_PER_HOUR` (15 €) per ogni ora che resta (`WorldLaw.pay_bail()`, testo `bail_hint()`);
 - scassinare la porta (F): si esce, ma si è evasi;
 - da fuori, dalla parte dell'ufficio, la serratura si gira a mano: si può far uscire un altro (anche questo è un'evasione per chi era dentro).
+- **la finestrella** sul muro di fondo, accanto alla branda: le sbarre (`world/sbarre_cella.gd`, `CellBarsNode`; regole pure in `sim/law/cell_bars.gd`, `CellBars`) si forzano con E a strattoni, uno ogni 0,6 s: a mani nude ognuno vale 1/14, con un attrezzo in mano di più (`CellBars.TOOLS`: piccone e mazza 0,25, martello e sega 0,2…). Da 0,35 in su ballano e si vede; a 1 cadono e E scavalca la finestrella (si atterra dietro la caserma). Ogni strattone fa rumore entro 9 m (`WorldLaw.bars_forced()`: chi sente ricorda `forcing_bars`, "qualcuno armeggiava con le sbarre"); se l'appuntato è sveglio in caserma o nella cella sgrida (`legge_sbarre`) e ricorda `tampered_bars` del giocatore (2 ore di cella, che si pagano quando esce: chi è in cella non si insegue). Scavalcare con le sbarre divelte (`WorldLaw.broke_out()`) è un'evasione come aprire la porta, più `broke_bars` (grado THEFT, 4 ore), saputo dall'appuntato e da chi vede. Quanto sono forzate sta in `WorldState.fixtures.levels["sbarre_cella"]` (0..1, si salva con i mobili); al prossimo arresto `_shut_cell()` le rimette a posto.
+
+## Passare il tempo in cella
+
+- **dormire** sulla branda (E, come il materasso di casa: `world/mobile_uso.gd` con l'attività `dormire`; Esc o T a letto aprono il riquadro del tempo);
+- **incidere le tacche** sul muro di fondo (`world/tacche_cella.gd`, `CellNotchWall`): E incide una tacca e fa passare un'ora (`WorldState.skipping.skip_to`, come dal menu), con un pensiero a ogni tacca (`CellBars.thought`; la prima fa notare le sbarre arrugginite). Le tacche restano disegnate a gruppi di cinque (fino a 40) e si contano in `WorldState.fixtures.levels["tacche_cella"]`.
+- **T** apre il riquadro "Far passare il tempo" da solo (`PauseMenu.open_time()`), ovunque fuori dai dialoghi.
 
 ## Battute
 
-Situazioni di frasario facoltative con ripiego in `Justice.LINES`: `legge_alt`, `legge_multa` ({fatto}, {multa}), `legge_multa_niente`, `legge_arresto` ({fatto}, {ore}), `legge_rilascio`, `legge_evaso`. L'appuntato le ha tutte nella sua voce (`tools/build_voices.gd`).
+Situazioni di frasario facoltative con ripiego in `Justice.LINES`: `legge_alt`, `legge_multa` ({fatto}, {multa}), `legge_multa_niente`, `legge_arresto` ({fatto}, {ore}), `legge_rilascio`, `legge_evaso`, `legge_sbarre` (chi forza la finestrella, per ora solo il ripiego). L'appuntato le ha tutte nella sua voce (`tools/build_voices.gd`).
 
 ## Le ordinanze del sindaco (scheda 17)
 

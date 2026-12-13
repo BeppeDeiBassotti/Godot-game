@@ -25,6 +25,11 @@ const CELL_DOOR := &"cella_caserma"
 const VERB_ARRESTED := &"arrested"     ## l'appuntato (soggetto) ha arrestato (oggetto)
 const VERB_FINED := &"fined"           ## l'appuntato ha multato
 const VERB_ESCAPED := &"escaped_cell"  ## (soggetto) è scappato dalla cella
+const VERB_TAMPERED := &"tampered_bars"  ## (soggetto) visto forzare le sbarre della finestrella
+const VERB_BROKE_BARS := &"broke_bars"   ## (soggetto) le ha divelte ed è scappato di lì
+const VERB_FORCING_NOISE := &"forcing_bars"  ## il rumore, chi lo sente non sa chi è
+const WEIGHT_TAMPERED := -6.0
+const WEIGHT_BROKE_BARS := -12.0
 const WEIGHT_ARRESTED := -10.0
 const WEIGHT_FINED := -4.0
 const WEIGHT_ESCAPED := -15.0
@@ -32,6 +37,8 @@ const WEIGHT_ESCAPED := -15.0
 const ARREST_HOURS := {
 	&"threatened": 3.0, &"blackmailed": 12.0, &"hit": 6.0, &"knocked_out": 10.0,
 	&"nearly_killed": 24.0, &"killed": 72.0, &"escaped_cell": 6.0, &"shot_in_village": 24.0,
+	# la finestrella della cella: visto forzarla, e divelta per scappare (sopra l'evasione)
+	&"tampered_bars": 2.0, &"broke_bars": 4.0,
 	# i segreti che sono reati (scheda 18): fabbricare droga, sostituzione di persona,
 	# spaccio, e chi ha investito uno ed è scappato
 	&"cooks_drugs": 24.0, &"impersonates": 12.0, &"deals": 12.0, &"ran_over": 48.0,
@@ -82,6 +89,7 @@ const LINES := {
 	&"legge_arresto": "[[Lei è in arresto. {fatto}: in cella, {ore} ore.|In nome della legge, la dichiaro in arresto: {fatto}.|Si dà atto che {fatto}. Mi segua in caserma, senza storie.]]",
 	&"legge_rilascio": "[[Può andare. E che non la riveda qui dentro.|Pena scontata. Fuori, e righi dritto.]]",
 	&"legge_evaso": "[[È scappato dalla cella! Lo riprendo, parola mia!|Evaso! Qui! Sotto il mio naso!]]",
+	&"legge_sbarre": "[[Ehi! Giù le mani da quelle sbarre!|Che fa là dentro? Le sbarre lasci stare, che le metto a verbale!|Lo sento, sa? Smetta subito con la finestra!]]",
 }
 
 

@@ -64,6 +64,10 @@ class Style:
 	open_window: bool = True  # una finestra del piano terra apribile (ingresso alternativo)
 	windows: dict = field(default_factory=lambda: {"front": 2, "back": 1, "left": 1, "right": 1})
 	upper_windows: dict = field(default_factory=lambda: {"back": 1, "left": 1, "right": 1})
+	# aperture in più al piano terra, in coordinate del muro: (lato, s0, s1, y0, y1, tipo).
+	# "sbarre_cella": il buco con la cornice, senza vetro né scuri; le sbarre sono un nodo
+	# a parte che si rompe (world/sbarre_cella.gd, la finestra della cella della caserma)
+	extra_openings: list = field(default_factory=list)
 
 
 @dataclass
@@ -178,6 +182,8 @@ class House:
 				u = add(mul(wall.u, math.cos(0.5)), (0, -math.sin(0.5), 0))
 				self.vis.obox(wall.point(o.s1 + w / 2 + 0.1, cy - 0.15, 0.06), u, _perp(u, wall.n), w / 2, h, 0.04, st.shutter_mat)
 			return
+		if o.kind == "sbarre_cella":
+			return  # niente vetro né scuri: le sbarre le mette world/sbarre_cella.gd
 		if o.kind == "finestra_apribile":
 			# l'anta (vetro e telaio) è un nodo a parte che si apre verso l'interno:
 			# qui si annota solo il cardine, come per la porta
@@ -250,6 +256,8 @@ class House:
 			slots = _slots(wall.length, count, avoid=(ds - 0.9, ds + 0.9) if side == "front" else None)
 			for s in slots:
 				ground_ops[side].append(Opening(s - 0.4, s + 0.4, 1.0, 2.0))
+		for side, s0, s1, y0, y1, kind in st.extra_openings:
+			ground_ops[side].append(Opening(s0, s1, y0, y1, kind))
 		# aperture del piano alto
 		upper_ops: dict[str, list[Opening]] = {k: [] for k in self.walls}
 		if st.balcony:

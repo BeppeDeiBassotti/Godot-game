@@ -83,6 +83,11 @@ func open_pause_menu() -> void:
 	_pause_menu.open()
 
 
+## Solo il riquadro del tempo (T), anche sdraiati sul materasso.
+func open_time_menu() -> void:
+	_pause_menu.open_time()
+
+
 func _ready() -> void:
 	if feel == null:
 		feel = FeelParams.load_default()
@@ -209,6 +214,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 	elif event.is_action_pressed("ui_cancel"):
 		_pause_menu.open()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("time_skip"):
+		# T: solo il riquadro "far passare il tempo". Nel dialogo i comandi sono bloccati
+		# (e lì T apre la risposta scritta), quindi non arriva mai qui.
+		_pause_menu.open_time()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -99,6 +99,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_user.call("open_pause_menu")
 		return
+	if event.is_action_pressed("time_skip") and _doing != null and _doing.id == &"dormire" and _user.has_method("open_time_menu"):
+		get_viewport().set_input_as_handled()
+		_user.call("open_time_menu")
+		return
 	if Engine.get_process_frames() == _started_frame:
 		return  # è lo stesso tasto che l'ha fatto cominciare
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("jump"):

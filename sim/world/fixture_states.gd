@@ -14,6 +14,10 @@ enum DoorState { CLOSED, OPEN, OPEN_BY_NPC }
 var doors: Dictionary = {}
 ## id della stufa -> ora di gioco totale in cui si spegne.
 var fires: Dictionary = {}
+## Un numero per le cose che si consumano o si contano: quanto sono forzate le sbarre
+## della finestrella della cella (0..1, 1 = rotte), quante tacche ci sono sul suo muro.
+## id -> float; 0 non sta nell'elenco.
+var levels: Dictionary = {}
 
 
 func set_door(id: StringName, state: DoorState) -> void:
@@ -47,6 +51,19 @@ func is_lit(id: StringName, now: float) -> bool:
 	return now < fire_until(id)
 
 
+func set_level(id: StringName, value: float) -> void:
+	if id == &"":
+		return
+	if is_zero_approx(value):
+		levels.erase(id)
+	else:
+		levels[id] = value
+
+
+func level(id: StringName) -> float:
+	return float(levels.get(id, 0.0))
+
+
 ## Toglie i fuochi spenti (da chiamare ogni tanto: l'elenco non cresce).
 func forget_cold(now: float) -> void:
 	for id: StringName in fires.keys():
@@ -61,12 +78,16 @@ func to_dict() -> Dictionary:
 	var burning := {}
 	for id: StringName in fires:
 		burning[String(id)] = float(fires[id])
-	return {"doors": open, "fires": burning}
+	var counted := {}
+	for id: StringName in levels:
+		counted[String(id)] = float(levels[id])
+	return {"doors": open, "fires": burning, "levels": counted}
 
 
 func load_dict(d: Dictionary) -> void:
 	doors.clear()
 	fires.clear()
+	levels.clear()
 	var open: Dictionary = d.get("doors", {})
 	for key: Variant in open:
 		var at := DoorState.keys().find(String(open[key]))
@@ -75,3 +96,6 @@ func load_dict(d: Dictionary) -> void:
 	var burning: Dictionary = d.get("fires", {})
 	for key: Variant in burning:
 		fires[StringName(key)] = float(burning[key])
+	var counted: Dictionary = d.get("levels", {})
+	for key: Variant in counted:
+		levels[StringName(key)] = float(counted[key])
