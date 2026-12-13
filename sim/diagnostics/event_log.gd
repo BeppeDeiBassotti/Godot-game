@@ -6,15 +6,16 @@ extends RefCounted
 ## Il file e la finestra a sinistra (F4) li fa l'autoload GameLog; qui niente nodi.
 
 ## VEDE, SENTE e VOCI sono i sensi degli abitanti: chi si accorge di chi (e con cosa in mano),
-## chi sente un rumore e da che distanza, chi racconta cosa a chi.
-enum Kind { ERRORE, AVVISO, BLOCCO, IA, PRESTAZIONI, NOTA, EVENTO, AZIONE, ORA, VEDE, SENTE, VOCI, SFERA }
+## chi sente un rumore e da che distanza, chi racconta cosa a chi. DIALOGO: i dialoghi col
+## giocatore battuta per battuta (righe offerte, scelte, frasi scritte, risposte e la situazione).
+enum Kind { ERRORE, AVVISO, BLOCCO, IA, PRESTAZIONI, NOTA, EVENTO, AZIONE, ORA, VEDE, SENTE, VOCI, SFERA, DIALOGO }
 
 ## Come si scrive la categoria nel file (larghezza fissa, così le righe si leggono in colonna).
 const TAGS := {
 	Kind.ERRORE: "ERRORE", Kind.AVVISO: "AVVISO", Kind.BLOCCO: "BLOCCO", Kind.IA: "IA",
 	Kind.PRESTAZIONI: "LENTO", Kind.NOTA: "NOTA", Kind.EVENTO: "EVENTO", Kind.AZIONE: "AZIONE",
 	Kind.ORA: "ORA", Kind.VEDE: "VEDE", Kind.SENTE: "SENTE", Kind.VOCI: "VOCI",
-	Kind.SFERA: "SFERA",
+	Kind.SFERA: "SFERA", Kind.DIALOGO: "DIALOGO",
 }
 ## I problemi: quelli che contano a fine partita nel riassunto.
 const PROBLEMS: Array[Kind] = [Kind.ERRORE, Kind.AVVISO, Kind.BLOCCO, Kind.IA, Kind.PRESTAZIONI, Kind.NOTA]
