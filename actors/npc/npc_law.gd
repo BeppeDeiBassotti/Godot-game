@@ -22,6 +22,8 @@ const LEG_SECONDS := 75.0
 const ARM_SLACK := 0.6
 ## Con il colloquio già aperto, quanto può scostarsi senza che si perda.
 const HEARING_SLACK := 1.5
+## Da così vicino alla cella parla con chi è dentro.
+const CELL_TALK_METERS := 5.0
 
 var _npc: Npc
 var _target := Vector3.ZERO
@@ -35,6 +37,8 @@ var _search: Array[Vector3] = []
 var _head_start := 0.0
 ## Da quanti secondi cammina verso lo stesso posto dove cercare.
 var _leg_time := 0.0
+## L'alibi o il testimone dell'ultimo colloquio, da verificare (LawTalk hearing["check"]).
+var _last_check: Dictionary = {}
 
 
 func _init(npc: Npc) -> void:
@@ -66,6 +70,8 @@ func update(delta: float) -> bool:
 	var book: LawBook = WorldState.law
 	var mind := _npc.mind
 	if book.pursuit == &"" or WorldState.policing.officer() != mind.npc_id or mind.is_asleep():
+		if WorldState.policing.officer() == mind.npc_id and not mind.is_asleep() and _cell_hearing(delta):
+			return true  # l'interrogatorio in cella di chi ha fatto resistenza
 		if book.hearing.get("officer", &"") == mind.npc_id and not _talking():
 			book.close_hearing(GameClock.time.total_hours)  # il caso è caduto intanto
 		_chasing = &""
@@ -178,17 +184,72 @@ func _hear(who: StringName) -> bool:
 		return true  # stanno parlando
 	var outcome := String(book.hearing.get("outcome", ""))
 	var said := String(book.hearing.get("said", ""))
+	_last_check = book.hearing.get("check", {})
 	book.close_hearing(GameClock.time.total_hours)
 	WorldState.npc_event.emit(_npc.mind.npc_id, &"colloquio", {"con": who, "risposta": said, "esito": outcome if outcome != "" else "non risponde"})
 	match outcome:
 		LawTalk.EXCUSED:
 			WorldState.policing.excuse(who)
 			return false
+		LawTalk.RELEASED:
+			WorldState.policing.start_check(who, _last_check)
+			return true  # lo lascia andare e va a verificare
+		LawTalk.LIED:
+			WorldState.policing.caught_lying(who)
+			return false  # colto a mentire: si procede, con la pena cresciuta
 		LawTalk.REFUSED:
 			_head_start = HEAD_START
 			_called = false
+			book.cell_pending[who] = true  # l'interrogatorio lo farà in cella
 			return true
 	return false  # ha accettato, non gli ha creduto o non ha risposto: si procede
+
+
+## Chi ha fatto resistenza viene interrogato in cella (regola dell'utente del
+## 13/12/2026): l'appuntato torna in caserma, si mette davanti alla cella e apre il
+## colloquio. True finché ci sta andando o stanno parlando.
+func _cell_hearing(delta: float) -> bool:
+	var book: LawBook = WorldState.law
+	var who := AgentState.PLAYER_ID
+	if not book.cell_pending.has(who) or not book.is_jailed(who) or not book.check.is_empty():
+		return false
+	var player := _body_of(who)
+	if player == null or not player.has_method(&"controls_locked"):
+		return false
+	var cell := WorldState.policing.cell_position()
+	var to := cell - _npc.global_position
+	to.y = 0.0
+	if to.length() > CELL_TALK_METERS or absf(cell.y - _npc.global_position.y) > PerceptionRules.FLOOR_GAP:
+		_npc.move_input = _npc.steer_to(WorldState.place_position(Justice.OFFICER_PLACE, cell))
+		var at_desk := WorldState.place_position(Justice.OFFICER_PLACE, cell) - _npc.global_position
+		at_desk.y = 0.0
+		if at_desk.length() > 1.5:
+			return true
+	_npc.face(cell, delta)
+	var busy: bool = player.call(&"controls_locked")
+	if book.hearing.is_empty():
+		if busy:
+			return true
+		if not WorldState.policing.open_hearing(who, true):
+			book.cell_pending.erase(who)
+			return false
+		DialogueBox.open_for(_npc, player)
+		return true
+	if busy:
+		return true
+	var outcome := String(book.hearing.get("outcome", ""))
+	var found: Dictionary = book.hearing.get("check", {})
+	WorldState.npc_event.emit(_npc.mind.npc_id, &"colloquio", {"con": who, "risposta": String(book.hearing.get("said", "")), "esito": outcome if outcome != "" else "non risponde", "dove": "in cella"})
+	book.close_hearing(GameClock.time.total_hours)
+	book.cell_pending.erase(who)
+	match outcome:
+		LawTalk.EXCUSED:
+			WorldState.policing.release(who, false)
+		LawTalk.RELEASED:
+			WorldState.policing.start_check(who, found, true)
+		LawTalk.LIED:
+			WorldState.policing.caught_lying(who, true)
+	return true
 
 
 ## Sta parlando con il giocatore in questo momento?

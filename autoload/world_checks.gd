@@ -25,11 +25,21 @@ func after_tick(mind: NpcMind) -> void:
 	_w.property.check_denounce(mind)
 	_w.combat.check_dead_animals(mind)
 	_w.combat.check_corpses(mind)
+	_sighting(mind)
 	_w.policing.check(mind)
 	_w.lending.check(mind)
 	_covert_seen(mind)
 	_spite_visit(mind)
 	_w.ordinance_watch.check(mind)
+
+
+## Chi vede il giocatore in questo momento se lo segna: dove e quando (Sightings, per
+## gli alibi e i testimoni dell'interrogatorio).
+func _sighting(mind: NpcMind) -> void:
+	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+	if aw == null or not aw.detected or not aw.seeing or mind.is_asleep():
+		return
+	(_w.law as LawBook).trail.note(mind.npc_id, _w.player_place, GameClock.time.total_hours)
 
 
 ## Chi ha in agenda il dispetto e trova il padrone in casa (anche di sotto, al lavoro)

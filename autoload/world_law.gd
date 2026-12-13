@@ -92,24 +92,78 @@ func fines() -> Dictionary:
 ## L'appuntato ha raggiunto il giocatore: prima di multarlo o portarlo via gli contesta il
 ## fatto e lo lascia rispondere (LawTalk). Apre il colloquio in LawBook.hearing; false se
 ## non c'è niente da contestare.
-func open_hearing(culprit: StringName) -> bool:
+func open_hearing(culprit: StringName, in_cell := false) -> bool:
 	var book: LawBook = _w.law
 	var cop_id := officer()
 	var cop: NpcMind = _w.minds.get(cop_id)
 	if cop == null or culprit == &"":
 		return false
-	var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages(), fines())
-	if c["sanction"] == Justice.Sanction.NONE:
-		return false
-	var worst: Memory = c["worst"]
-	book.hearing = {
-		"officer": cop_id, "culprit": culprit,
-		"fatto": MemoryText.describe(worst, RumorBus.names()) if worst != null else "ha combinato un guaio",
-		"seen": worst != null and worst.source == Memory.Source.SEEN,
-		"arrest": c["sanction"] == Justice.Sanction.ARREST,
-		"asked": false, "outcome": "", "said": "",
-	}
+	var charge: Dictionary = {}
+	if in_cell:
+		# in cella i conti sono già chiusi: si riparte dall'accusa dell'arresto
+		charge = (book.charges.get(culprit, {}) as Dictionary).duplicate()
+		if charge.is_empty():
+			return false
+	else:
+		var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages(), fines())
+		if c["sanction"] == Justice.Sanction.NONE:
+			return false
+		var worst: Memory = c["worst"]
+		charge = Defense.charge_from(worst, c["sanction"] == Justice.Sanction.ARREST,
+			MemoryText.describe(worst, RumorBus.names()) if worst != null else "ha combinato un guaio",
+			float(c["hours"]), int(c["fine"]), int(c["bail"]) > 0)
+		book.charges[culprit] = charge.duplicate()
+	var known := {}
+	for place: StringName in _w.places:
+		known[place] = true
+	book.hearing = charge
+	book.hearing.merge({
+		"officer": cop_id, "culprit": culprit, "asked": false, "outcome": "", "said": "",
+		"in_cell": in_cell, "liar": book.is_liar(culprit) and not in_cell,
+		"places": Defense.alibi_places(book.trail, charge, known),
+		"people": Defense.people(_w.minds, charge, cop_id, _w.ages()),
+	})
 	return true
+
+
+## Il colloquio è finito con una versione da verificare (alibi o testimone): l'appuntato
+## ci mette Defense.CHECK_HOURS, e intanto non lo insegue (in cella: resta dentro).
+func start_check(culprit: StringName, found: Dictionary, in_cell := false) -> void:
+	var now: float = GameClock.time.total_hours
+	(_w.law as LawBook).start_check(culprit, bool(found.get("holds", false)), found.get("by", &""), now, Defense.CHECK_HOURS, in_cell)
+	_w.npc_event.emit(officer(), &"verifica_versione", {"di": culprit, "sente": found.get("by", &""), "coperto": bool(found.get("covered", false))})
+	_toast_player(culprit, "L'appuntato va a verificare la tua versione.")
+
+
+## Colto a mentire durante il colloquio: la pena cresce (in cella: quella che resta).
+func caught_lying(culprit: StringName, in_cell := false) -> void:
+	var book: LawBook = _w.law
+	var now: float = GameClock.time.total_hours
+	book.lied[culprit] = now
+	_w.npc_event.emit(officer(), &"colto_a_mentire", {"chi": culprit})
+	if in_cell:
+		book.extend_jail(culprit, now, Defense.LIE_FACTOR)
+		_toast_player(culprit, "Colto a mentire: la pena si allunga. Ancora %d ore." % int(ceilf(book.hours_left(culprit, now))))
+
+
+## La verifica è finita: se la versione regge il conto è chiuso (in cella: esce), se no
+## è colto a mentire e l'appuntato torna a cercarlo (in cella: la pena si allunga).
+func _finish_check() -> void:
+	var book: LawBook = _w.law
+	var done := book.resolve_check(GameClock.time.total_hours)
+	if done.is_empty():
+		return
+	var who: StringName = done["culprit"]
+	var in_cell := bool(done["in_cell"]) and book.is_jailed(who)
+	_w.npc_event.emit(officer(), &"versione_verificata", {"di": who, "regge": bool(done["holds"]), "da": done["by"]})
+	if bool(done["holds"]):
+		_toast_player(who, "L'appuntato ha verificato: la tua versione regge.")
+		if in_cell:
+			release(who, false)
+	elif in_cell:
+		caught_lying(who, true)
+	else:
+		_toast_player(who, "L'appuntato ha scoperto che hai mentito: ti sta cercando.")
 
 
 ## L'appuntato ha creduto alla spiegazione: per i fatti fino a adesso il conto è chiuso.
@@ -130,6 +184,12 @@ func confront(culprit: StringName) -> Dictionary:
 	var c := Justice.case_for(cop, culprit, book.settled_until(culprit), _w.ages(), fines())
 	if c["sanction"] == Justice.Sanction.NONE:
 		return {}
+	if book.is_liar(culprit):
+		# colto a mentire: la pena cresce (Defense.LIE_FACTOR)
+		c["hours"] = minf(float(c["hours"]) * Defense.LIE_FACTOR, Justice.MAX_HOURS)
+		c["fine"] = int(ceilf(float(c["fine"]) * Defense.LIE_FACTOR))
+	if not book.charges.has(culprit) and c["worst"] != null:
+		book.charges[culprit] = Defense.charge_from(c["worst"], c["sanction"] == Justice.Sanction.ARREST, MemoryText.describe(c["worst"], RumorBus.names()), float(c["hours"]), int(c["fine"]), int(c["bail"]) > 0)
 	var names: Dictionary = RumorBus.names()
 	var fact_text := MemoryText.describe(c["worst"], names) if c["worst"] != null else "ha combinato un guaio"
 	var values := {"fatto": fact_text, Challenge.LISTENER: culprit}
@@ -228,6 +288,8 @@ func cell_position() -> Vector3:
 ## serratura cede) con qualcuno dentro, è un'evasione.
 func update() -> void:
 	var book: LawBook = _w.law
+	if not book.check.is_empty():
+		_finish_check()
 	if book.jailed.is_empty():
 		return
 	var now: float = GameClock.time.total_hours

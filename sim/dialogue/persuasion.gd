@@ -193,8 +193,15 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 				elif o.secret != null and o.act == SecretTalk.DENOUNCE:
 					_mark(o, Kind.CONVINCE, SecretTalk.denounce_chance(s, o.secret), SecretTalk.factors(s, o.secret, o.act), SecretTalk.level(s, o.secret) >= SecretRules.Level.PROOF)
 			DialogueOption.Kind.LAW:
-				if o.move == LawTalk.Move.EXPLAIN:
-					_mark(o, Kind.CONVINCE, LawTalk.explain_chance(s), LawTalk.explain_factors(s))
+				# alibi e testimone non hanno percentuale: decidono i fatti (Defense)
+				if o.move == LawTalk.Move.SEARCH:
+					_mark(o, Kind.CONVINCE, LawTalk.search_chance(s), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.BLAME and o.person != &"":
+					_mark(o, Kind.DECEIVE, LawTalk.blame_chance(s, o, ctx), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.BRIBE:
+					_mark(o, Kind.CONVINCE, Defense.bribe_chance(s.mind, s.law_ask), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.THREATEN:
+					_mark(o, Kind.INTIMIDATE, LawTalk.threat_chance(s, ctx), _threat_factors(s, ctx))
 			DialogueOption.Kind.ALARM:
 				if o.move == AlarmTalk.Move.DENY:
 					var alarm: Alarm = s.alarm_ask.get("alarm")

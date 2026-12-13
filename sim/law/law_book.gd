@@ -19,6 +19,18 @@ var jailed: Dictionary = {}
 var hearing: Dictionary = {}
 ## id -> ora dell'ultimo colloquio: per lo stesso inseguimento se ne fa uno solo.
 var heard: Dictionary = {}
+## Chi ha visto il giocatore, dove e quando: per controllare alibi e testimoni (Defense).
+var trail := Sightings.new()
+## id -> l'accusa dell'ultimo colloquio (Defense.charge_from): serve all'interrogatorio in cella.
+var charges: Dictionary = {}
+## La verifica in corso di un alibi o di un testimone: {culprit, holds, by, due, since,
+## in_cell}. Vuoto = nessuna. Finché dura l'appuntato non lo insegue.
+var check: Dictionary = {}
+## id -> ora in cui è stato colto a mentire: la pena dei fatti ancora aperti cresce
+## (Defense.LIE_FACTOR) e l'appuntato non ascolta più difese.
+var lied: Dictionary = {}
+## id -> true: ha fatto resistenza, l'interrogatorio si fa in cella.
+var cell_pending: Dictionary = {}
 
 
 func settled_until(id: StringName) -> float:
@@ -44,6 +56,45 @@ func close_hearing(now: float) -> void:
 	if hearing.has("culprit"):
 		heard[hearing["culprit"]] = now
 	hearing = {}
+
+
+## È stato colto a mentire per i fatti ancora aperti?
+func is_liar(id: StringName) -> bool:
+	return float(lied.get(id, -INF)) > settled_until(id)
+
+
+## L'appuntato va a verificare la versione di `id` (alibi o testimone): per `hours` ore
+## non lo insegue. `holds`: se alla fine regge (lo sanno i fatti, lui ancora no).
+func start_check(id: StringName, holds: bool, by: StringName, now: float, hours: float, in_cell := false) -> void:
+	check = {"culprit": id, "holds": holds, "by": by, "due": now + hours, "since": now, "in_cell": in_cell}
+	if not in_cell:
+		if pursuit == id:
+			pursuit = &""
+		retry_at[id] = now + hours
+
+
+## La verifica è finita? Restituisce {culprit, holds, by, in_cell} e chiude i conti (se
+## regge i fatti fino al colloquio non contano più; se no è colto a mentire e l'inseguimento
+## riparte), o {} se non è ancora ora.
+func resolve_check(now: float) -> Dictionary:
+	if check.is_empty() or now < float(check["due"]):
+		return {}
+	var done := check
+	check = {}
+	var id: StringName = done["culprit"]
+	if bool(done["holds"]):
+		if not bool(done["in_cell"]):
+			settle(id, float(done["since"]))
+	else:
+		lied[id] = now
+	retry_at.erase(id)
+	return done
+
+
+## Colto a mentire in cella: la pena che resta cresce di `factor`.
+func extend_jail(id: StringName, now: float, factor: float) -> void:
+	if jailed.has(id):
+		jailed[id]["until"] = now + hours_left(id, now) * factor
 
 
 func start_pursuit(id: StringName, now: float) -> void:
@@ -90,6 +141,7 @@ func due(now: float) -> Array[StringName]:
 
 func release(id: StringName) -> void:
 	jailed.erase(id)
+	cell_pending.erase(id)
 
 
 ## È scappato: fuori dalla cella, e i conti di prima tornano aperti.
@@ -98,6 +150,7 @@ func escape(id: StringName) -> void:
 		return
 	var prev: float = jailed[id]["prev"]
 	jailed.erase(id)
+	cell_pending.erase(id)
 	if prev == -INF:
 		settled.erase(id)
 	else:
@@ -122,6 +175,8 @@ func to_dict() -> Dictionary:
 	return {
 		"pursuit": String(pursuit), "pursuit_since": pursuit_since,
 		"settled": SaveCodec.plain(settled), "retry_at": SaveCodec.plain(retry_at), "jailed": cells,
+		"trail": trail.to_dict(), "check": SaveCodec.plain(check), "lied": SaveCodec.plain(lied),
+		"cell_pending": SaveCodec.plain(cell_pending), "charges": SaveCodec.plain(charges),
 	}
 
 
@@ -145,3 +200,32 @@ func load_dict(d: Dictionary) -> void:
 			"until": float(j.get("until", 0.0)), "bail": int(j.get("bail", 0)),
 			"prev": float(prev) if prev != null else -INF,
 		}
+	trail.load_dict(d.get("trail", {}))
+	lied.clear()
+	for k: Variant in d.get("lied", {}):
+		lied[StringName(String(k))] = float(d["lied"][k])
+	cell_pending.clear()
+	for k: Variant in d.get("cell_pending", {}):
+		cell_pending[StringName(String(k))] = true
+	check = {}
+	var c: Dictionary = d.get("check", {})
+	if c.has("culprit"):
+		check = {
+			"culprit": StringName(String(c["culprit"])), "holds": bool(c.get("holds", false)),
+			"by": StringName(String(c.get("by", ""))), "due": float(c.get("due", 0.0)),
+			"since": float(c.get("since", 0.0)), "in_cell": bool(c.get("in_cell", false)),
+		}
+	charges.clear()
+	for k: Variant in d.get("charges", {}):
+		charges[StringName(String(k))] = _charge(d["charges"][k])
+
+
+## Un'accusa riletta dal salvataggio (Defense.charge_from).
+static func _charge(raw: Dictionary) -> Dictionary:
+	return {
+		"verb": StringName(String(raw.get("verb", ""))), "victim": StringName(String(raw.get("victim", ""))),
+		"place": StringName(String(raw.get("place", ""))), "hour": float(raw.get("hour", 0.0)),
+		"seen": bool(raw.get("seen", false)), "source": StringName(String(raw.get("source", ""))),
+		"arrest": bool(raw.get("arrest", false)), "fatto": String(raw.get("fatto", "")),
+		"hours": float(raw.get("hours", 0.0)), "fine": int(raw.get("fine", 0)), "bail": bool(raw.get("bail", true)),
+	}
