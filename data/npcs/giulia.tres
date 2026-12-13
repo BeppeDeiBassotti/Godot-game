@@ -814,4 +814,10 @@ hair_color = Color(0.32, 0.2, 0.12, 1)
 hair_style = &"codino"
 outfit = Array[StringName]([&"sciarpa"])
 accent_color = Color(0.78, 0.45, 0.25, 1)
+clothes = {
+"": Array[StringName]([&"capo_maglia_con_sciarpa_viola", &"capo_pantaloni_blu", &"capo_scarpe_nere"]),
+"casa": Array[StringName]([&"capo_maglione_viola", &"capo_pantaloni_blu", &"capo_pantofole_bordeaux"]),
+"festa": Array[StringName]([&"capo_camicetta_della_festa_bianca", &"capo_gonna_della_festa_blu_2", &"capo_scarpe_buone_nere"]),
+"pigiama": Array[StringName]([&"capo_pigiama_beige_2", &"capo_pantaloni_del_pigiama_beige_2", &"capo_pantofole_bordeaux"])
+}
 height_scale = 0.97

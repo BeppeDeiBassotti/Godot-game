@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_i0icv"]
+
+[resource]
+script = ExtResource("1_i0icv")
+id = &"capo_maglione_marrone_2"
+display_name = "Maglione marrone"
+description = "Si porta addosso, sopra. Clic destro nell'inventario: Indossa."
+weight = 0.6
+volume = 3.0
+scene_path = "res://world/items/capo.tscn"
+tags = Array[StringName]([&"vestito"])
+wear_slot = &"busto"
+wear_color = Color(0.46, 0.3, 0.32, 1)
+wear_accent = Color(0.46, 0.3, 0.32, 1)

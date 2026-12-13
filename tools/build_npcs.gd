@@ -184,6 +184,16 @@ func _init() -> void:
 	for id: StringName in TEMPRA:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_tempra(load(path)), path), id)
+	# il guardaroba: i capi veri di ognuno (tools/abiti/guardaroba.gd, ClothingRules)
+	var wardrobe: RefCounted = load("res://tools/abiti/guardaroba.gd").new()
+	var index := 0
+	for id: StringName in ASPETTI:
+		var path := "res://data/npcs/%s.tres" % id
+		var def: NpcDefinition = load(path)
+		wardrobe.call(&"build", def, index)
+		index += 1
+		_check(ResourceSaver.save(def, path), id)
+	wardrobe.call(&"save_all")
 	# le stesse attività, per i mobili di casa del giocatore (docs/ARCHITETTURA.md, R3)
 	DirAccess.make_dir_recursive_absolute("res://data/attivita")
 	for a: NpcAction in player_activities():

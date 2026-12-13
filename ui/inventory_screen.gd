@@ -21,7 +21,7 @@ const CONTAINER_ZONE := &"contenitore"
 const GRID_ZONE := &"griglia"
 const BAR_ZONE := &"barra"
 
-enum Menu { MAIN, OFF, BACK, EAT, BAR, INSPECT, COPY, DROP, PUT, TAKE, DROP_ALL, TAKE_ONE, PUT_ONE }
+enum Menu { MAIN, OFF, BACK, EAT, BAR, INSPECT, COPY, DROP, PUT, TAKE, DROP_ALL, TAKE_ONE, PUT_ONE, WEAR, UNDRESS }
 
 var character: Character
 var is_open := false
@@ -55,6 +55,8 @@ func _ready() -> void:
 	for cell: ItemCell in _ui.body_cells.values():
 		_hook(cell)
 	for cell in _ui.bar_cells:
+		_hook(cell)
+	for cell in _ui.worn_cells:
 		_hook(cell)
 	_ui.menu.id_pressed.connect(_on_menu)
 	_ui.inspector.closed.connect(func() -> void: _ui.window.visible = true)
@@ -174,6 +176,8 @@ func _refresh() -> void:
 		var it := agent.equipped_in(slot)
 		(_ui.body_cells[slot] as ItemCell).show_item(it, inv.stack_of(it).size(), _ammo(it))
 		(_ui.body_names[slot] as Label).text = MushroomLore.shown_name(it.definition, WorldState.player_knowledge) if it != null else "—"
+	for i in _ui.worn_cells.size():
+		_ui.worn_cells[i].show_item(ClothingRules.worn_in(agent.worn, ClothingRules.SLOTS[i]))
 	_ui.health_bar.value = agent.condition.health
 	_ui.weight_label.text = "PESO %.1f / %.0f KG  ·  IN TASCA %s" % [inv.total_weight(), inv.max_weight, Money.text(agent.money)]
 	_ui.weight_bar.max_value = inv.max_weight
@@ -295,6 +299,13 @@ func cell_clicked(cell: ItemCell, event: InputEventMouseButton) -> void:
 	if cell.item == null:
 		return
 	var in_container := cell.zone == CONTAINER_ZONE
+	if cell.zone == InventoryLayout.WORN_ZONE:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			_open_worn_menu(cell.item, event.global_position)
+		elif event.button_index == MOUSE_BUTTON_LEFT and (event.double_click or event.shift_pressed):
+			_undress(cell.item)
+			_refresh()
+		return
 	if event.button_index == MOUSE_BUTTON_RIGHT:
 		_open_menu(cell.item, in_container, event.global_position)
 	elif event.button_index == MOUSE_BUTTON_LEFT and event.shift_pressed:
@@ -309,6 +320,8 @@ func cell_clicked(cell: ItemCell, event: InputEventMouseButton) -> void:
 func cell_can_drop(cell: ItemCell, data: Dictionary) -> bool:
 	var item: ItemInstance = data["item"]
 	var from_container: bool = data["zone"] == CONTAINER_ZONE
+	if data["zone"] == InventoryLayout.WORN_ZONE:
+		return cell.zone == GRID_ZONE or (cell.zone == CONTAINER_ZONE and _container != null and not _take_hook.is_valid())
 	match cell.zone:
 		CONTAINER_ZONE:
 			return not from_container and _container != null and not _take_hook.is_valid()
@@ -316,11 +329,25 @@ func cell_can_drop(cell: ItemCell, data: Dictionary) -> bool:
 			return item.definition != null and item.definition.is_backpack()
 		BAR_ZONE:
 			return item.definition == null or not item.definition.is_backpack()
+		InventoryLayout.WORN_ZONE:
+			return item.definition != null and item.definition.wear_slot == ClothingRules.SLOTS[cell.index]
 	return true
 
 
 func cell_drop(cell: ItemCell, data: Dictionary) -> void:
 	var item: ItemInstance = data["item"]
+	if data["zone"] == InventoryLayout.WORN_ZONE:
+		if cell.zone == InventoryLayout.WORN_ZONE or not _undress(item):
+			return  # si toglie e finisce in tasca; poi va dove l'hai portato
+		if cell.zone == GRID_ZONE:
+			_refresh()
+			return
+	if cell.zone == InventoryLayout.WORN_ZONE:
+		if data["zone"] == CONTAINER_ZONE and not _take_pile(item):
+			return
+		_wear(item)
+		_refresh()
+		return
 	if data["zone"] == CONTAINER_ZONE:
 		if cell.zone == CONTAINER_ZONE or not _take_pile(item):
 			return
@@ -348,6 +375,12 @@ func ground_can_drop(data: Variant) -> bool:
 
 
 func ground_drop(data: Variant) -> void:
+	if data["zone"] == InventoryLayout.WORN_ZONE:
+		var worn_item: ItemInstance = data["item"]
+		if _undress(worn_item):
+			character.drop(worn_item)
+		_refresh()
+		return
 	for it: ItemInstance in _pile_of(data["item"], false):
 		if not character.inventory.has(it) or character.drop(it) == null:
 			break
@@ -397,6 +430,8 @@ func _open_menu(item: ItemInstance, in_container: bool, at: Vector2) -> void:
 		m.add_item("Togli dalla mano sinistra" if slot == AgentState.SLOT_OFF else "Nella mano sinistra", Menu.OFF)
 		if def != null and def.has_tag(&"cibo"):
 			m.add_item("Mangia", Menu.EAT)
+		if def != null and def.is_garment():
+			m.add_item("Indossa", Menu.WEAR)
 		if def == null or not def.is_backpack():
 			m.add_item("Togli dalla barra" if character.agent.hotbar.has(item) else "Metti nella barra", Menu.BAR)
 		if _container != null and not _take_hook.is_valid():
@@ -422,6 +457,10 @@ func _on_menu(id: int) -> void:
 	if item == null:
 		return
 	match id:
+		Menu.WEAR:
+			_wear(item)
+		Menu.UNDRESS:
+			_undress(item)
 		Menu.MAIN:
 			_toggle_slot(item, AgentState.SLOT_MAIN)
 		Menu.OFF:
@@ -453,6 +492,46 @@ func _on_menu(id: int) -> void:
 
 
 # --- Azioni -------------------------------------------------------------------
+
+## Il menu di un vestito che hai addosso.
+func _open_worn_menu(item: ItemInstance, at: Vector2) -> void:
+	_menu_item = item
+	_menu_in_container = false
+	var m := _ui.menu
+	m.clear()
+	m.add_item("Togliti di dosso", Menu.UNDRESS)
+	if ItemIcons.model_of(item.definition) != null:
+		m.add_item("Esamina", Menu.INSPECT)
+	m.reset_size()
+	m.position = Vector2i(at)
+	m.popup()
+
+
+## Indossa un capo che hai in tasca (quello che avevi in quel posto torna in tasca).
+func _wear(item: ItemInstance) -> bool:
+	var agent := character.agent
+	if not agent.inventory.has(item):
+		return false
+	agent.hotbar.remove(item)
+	if character.slot_of(item) != &"":
+		character.equip(null, character.slot_of(item))
+	if not ClothingRules.put_on(item, agent.inventory, agent.worn, character.character_id, character.game_hour()):
+		_show_status("Non c'è posto in tasca per quello che hai addosso.")
+		return false
+	Audio.play_ui(&"ui_apri")
+	if Challenge.is_foreign(item, character.character_id):
+		_show_status("Addosso hai roba d'altri: chi la riconosce te ne chiederà conto.")
+	return true
+
+
+## Si toglie un capo e lo mette in tasca.
+func _undress(item: ItemInstance) -> bool:
+	var agent := character.agent
+	if not ClothingRules.take_off(item, agent.worn, agent.inventory, character.character_id, character.game_hour()):
+		_show_status("Non c'è posto in tasca.")
+		return false
+	return true
+
 
 ## Dal contenitore all'inventario. Restituisce true se l'oggetto ora è nell'inventario.
 func _take(item: ItemInstance) -> bool:

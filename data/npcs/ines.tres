@@ -695,4 +695,10 @@ hair_color = Color(0.12, 0.08, 0.06, 1)
 hair_style = &"crocchia"
 outfit = Array[StringName]([&"gonna", &"grembiule"])
 accent_color = Color(0.3, 0.4, 0.5, 1)
+clothes = {
+"": Array[StringName]([&"capo_camicia_con_grembiule_arancione", &"capo_gonna_blu_2", &"capo_scarpe_nere"]),
+"casa": Array[StringName]([&"capo_maglione_viola_2", &"capo_gonna_blu_2", &"capo_pantofole_bordeaux"]),
+"festa": Array[StringName]([&"capo_camicetta_della_festa_bianca", &"capo_gonna_della_festa_blu_3", &"capo_scarpe_buone_nere"]),
+"pigiama": Array[StringName]([&"capo_pigiama_azzurro_2", &"capo_pantaloni_del_pigiama_azzurri_2", &"capo_pantofole_bordeaux"])
+}
 height_scale = 0.94

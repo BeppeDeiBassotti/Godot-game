@@ -789,4 +789,10 @@ hair_color = Color(0.85, 0.85, 0.85, 1)
 hair_style = &"calvo"
 outfit = Array[StringName]([&"pancia", &"fascia", &"nasone"])
 accent_color = Color(0.3, 0.3, 0.3, 1)
+clothes = {
+"": Array[StringName]([&"capo_camicia_con_fascia_da_sindaco_blu", &"capo_pantaloni_neri_5", &"capo_scarpe_nere"]),
+"casa": Array[StringName]([&"capo_maglione_marrone_2", &"capo_pantaloni_neri_5", &"capo_pantofole_bordeaux"]),
+"festa": Array[StringName]([&"capo_camicia_della_festa_con_gilet_bianca", &"capo_pantaloni_della_festa_neri", &"capo_scarpe_buone_nere"]),
+"pigiama": Array[StringName]([&"capo_pigiama_beige_4", &"capo_pantaloni_del_pigiama_beige_4", &"capo_pantofole_bordeaux"])
+}
 height_scale = 0.98

@@ -260,6 +260,50 @@ duration_hours = 1.5
 interruptible = false
 animation = &"zappare"
 
+[sub_resource type="Resource" id="Resource_4ek0v"]
+script = ExtResource("3_xpe4c")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_xmvkk"]
+script = ExtResource("4_jrx67")
+open_hour = 9.0
+close_hour = 19.5
+
+[sub_resource type="Resource" id="Resource_l5gwn"]
+script = ExtResource("5_6waec")
+id = &"due_passi"
+display_name = "Due passi in paese"
+base_weight = 0.3
+considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_4ek0v"), SubResource("Resource_xmvkk")])
+satisfies = {
+&"divertimento": 8.0,
+&"socialita": 5.0
+}
+target_place = &"piazzetta"
+duration_hours = 0.75
+animation = &"guardarsi_intorno"
+
+[sub_resource type="Resource" id="Resource_qc25s"]
+script = ExtResource("3_xpe4c")
+need_id = &"divertimento"
+
+[sub_resource type="Resource" id="Resource_c17ji"]
+script = ExtResource("4_jrx67")
+open_hour = 9.5
+close_hour = 17.5
+
+[sub_resource type="Resource" id="Resource_nvj6v"]
+script = ExtResource("1_x545o")
+id = &"passeggiata_bosco"
+display_name = "Passeggiata nel bosco"
+base_weight = 0.22
+considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_qc25s"), SubResource("Resource_c17ji")])
+satisfies = {
+&"divertimento": 14.0
+}
+target_place = &"bosco"
+animation = &"guardarsi_intorno"
+
 [sub_resource type="Curve" id="Curve_dj0ou"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5, 0.1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 3
@@ -499,50 +543,6 @@ satisfies = {
 }
 target_place = &"osteria"
 animation = &"bere_seduto"
-
-[sub_resource type="Resource" id="Resource_4ek0v"]
-script = ExtResource("3_xpe4c")
-need_id = &"divertimento"
-
-[sub_resource type="Resource" id="Resource_xmvkk"]
-script = ExtResource("4_jrx67")
-open_hour = 9.0
-close_hour = 19.5
-
-[sub_resource type="Resource" id="Resource_l5gwn"]
-script = ExtResource("5_6waec")
-id = &"due_passi"
-display_name = "Due passi in paese"
-base_weight = 0.3
-considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_4ek0v"), SubResource("Resource_xmvkk")])
-satisfies = {
-&"divertimento": 8.0,
-&"socialita": 5.0
-}
-target_place = &"piazzetta"
-duration_hours = 0.75
-animation = &"guardarsi_intorno"
-
-[sub_resource type="Resource" id="Resource_qc25s"]
-script = ExtResource("3_xpe4c")
-need_id = &"divertimento"
-
-[sub_resource type="Resource" id="Resource_c17ji"]
-script = ExtResource("4_jrx67")
-open_hour = 9.5
-close_hour = 17.5
-
-[sub_resource type="Resource" id="Resource_nvj6v"]
-script = ExtResource("1_x545o")
-id = &"passeggiata_bosco"
-display_name = "Passeggiata nel bosco"
-base_weight = 0.22
-considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_qc25s"), SubResource("Resource_c17ji")])
-satisfies = {
-&"divertimento": 14.0
-}
-target_place = &"bosco"
-animation = &"guardarsi_intorno"
 
 [sub_resource type="Resource" id="Resource_il7m5"]
 script = ExtResource("9_30f1e")
@@ -930,7 +930,7 @@ description = "Ex minatore. Burbero, leale, orgoglioso. Vuole che nessuno riapra
 personality = SubResource("Resource_etoqq")
 home_place = &"casa_ernesto"
 needs = Array[ExtResource("6_n2m2x")]([SubResource("Resource_fmuqd"), SubResource("Resource_r5kv6"), SubResource("Resource_25ltq"), SubResource("Resource_3porc"), SubResource("Resource_o6646"), SubResource("Resource_y0agh"), SubResource("Resource_re4ww"), SubResource("Resource_efiba")])
-actions = Array[ExtResource("1_x545o")]([SubResource("Resource_3miac"), SubResource("Resource_2crlu"), SubResource("Resource_k74u2"), SubResource("Resource_clptg"), SubResource("Resource_lybw3"), SubResource("Resource_gxkfl"), SubResource("Resource_uh0yx"), SubResource("Resource_2l724"), SubResource("Resource_e2df3"), SubResource("Resource_km5y2"), SubResource("Resource_adutr"), SubResource("Resource_hmxee"), SubResource("Resource_vgsfl"), SubResource("Resource_i8sp2"), SubResource("Resource_th1ve"), SubResource("Resource_81r1h"), SubResource("Resource_8b43m"), SubResource("Resource_k0akv"), SubResource("Resource_fl344"), SubResource("Resource_puriq"), SubResource("Resource_bm8uy"), SubResource("Resource_l5gwn"), SubResource("Resource_nvj6v")])
+actions = Array[ExtResource("1_x545o")]([SubResource("Resource_3miac"), SubResource("Resource_2crlu"), SubResource("Resource_k74u2"), SubResource("Resource_clptg"), SubResource("Resource_lybw3"), SubResource("Resource_gxkfl"), SubResource("Resource_uh0yx"), SubResource("Resource_2l724"), SubResource("Resource_e2df3"), SubResource("Resource_km5y2"), SubResource("Resource_adutr"), SubResource("Resource_l5gwn"), SubResource("Resource_nvj6v"), SubResource("Resource_hmxee"), SubResource("Resource_vgsfl"), SubResource("Resource_i8sp2"), SubResource("Resource_th1ve"), SubResource("Resource_81r1h"), SubResource("Resource_8b43m"), SubResource("Resource_k0akv"), SubResource("Resource_fl344"), SubResource("Resource_puriq"), SubResource("Resource_bm8uy")])
 schedule = Array[ExtResource("11_mf3sp")]([SubResource("Resource_ygdpd"), SubResource("Resource_70b1u"), SubResource("Resource_nge3x"), SubResource("Resource_hfsnf"), SubResource("Resource_vqm7u"), SubResource("Resource_cf66v"), SubResource("Resource_42c1j"), SubResource("Resource_88m7w"), SubResource("Resource_k1ved"), SubResource("Resource_32jre"), SubResource("Resource_dfc73"), SubResource("Resource_rylok")])
 goals = Array[ExtResource("8_rvh4o")]([SubResource("Resource_1mewo"), SubResource("Resource_yeu76"), SubResource("Resource_d181i"), SubResource("Resource_ocrxm"), SubResource("Resource_p1xxp"), SubResource("Resource_1h5hc")])
 favours = Array[ExtResource("8_rvh4o")]([SubResource("Resource_hm82a")])
@@ -992,5 +992,13 @@ looks = {
 "shirt": Color(0.7, 0.74, 0.84, 1),
 "shoes": Color(0.55, 0.22, 0.2, 1)
 }
+}
+clothes = {
+"": Array[StringName]([&"capo_coppola_marrone", &"capo_camicia_con_gilet_bordeaux", &"capo_pantaloni_blu_2", &"capo_scarpe_nere_2"]),
+"casa": Array[StringName]([&"capo_maglione_marrone_2", &"capo_pantaloni_blu_2", &"capo_pantofole_bordeaux"]),
+"festa": Array[StringName]([&"capo_camicia_della_festa_con_gilet_bianca", &"capo_pantaloni_della_festa_neri", &"capo_cappello_nero", &"capo_scarpe_buone_nere"]),
+"lavoro": Array[StringName]([&"capo_coppola_marrone_2", &"capo_camicia_da_lavoro_con_bretelle_grigia", &"capo_pantaloni_marroni_2", &"capo_stivali_neri_2"]),
+"lavoro_grembiule": Array[StringName]([&"capo_coppola_marrone_2", &"capo_camicia_con_grembiule_grigia", &"capo_pantaloni_marroni_2", &"capo_stivali_neri_2"]),
+"pigiama": Array[StringName]([&"capo_pigiama_beige_4", &"capo_pantaloni_del_pigiama_beige_4", &"capo_pantofole_bordeaux", &"capo_berretto_di_lana_bianco"])
 }
 height_scale = 0.97

@@ -709,4 +709,7 @@ hair_color = Color(0.5, 0.42, 0.25, 1)
 headwear = &"lana"
 outfit = Array[StringName]([&"sciarpa", &"orecchie"])
 accent_color = Color(0.4, 0.36, 0.24, 1)
+clothes = {
+"": Array[StringName]([&"capo_berretto_di_lana_marrone", &"capo_maglia_con_sciarpa_verde", &"capo_pantaloni_blu_5", &"capo_scarpe_nere"])
+}
 height_scale = 0.99

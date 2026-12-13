@@ -24,6 +24,8 @@ const BRASS := Color(0.78, 0.64, 0.3)
 
 var _model: Node3D
 var _mats: Dictionary = {}
+## Colore di ogni pezzo quando i capi sono oggetti diversi (NpcDefinition.garment_colors).
+var _colors: Dictionary = {}
 
 
 ## Aggiunge al modello quello che dice la scheda. Si può chiamare una volta per modello.
@@ -33,7 +35,8 @@ static func apply(model: Node3D, def: NpcDefinition) -> void:
 	var o := CharacterOutfit.new()
 	o._model = model
 	o._hair(def.hair_style, def.hair_color)
-	o._headwear(def.headwear, def.accent_color)
+	o._colors = def.garment_colors
+	o._headwear(def.headwear, def.garment_colors.get(def.headwear, def.accent_color))
 	if def.headwear != &"":
 		o._hide_cap()
 	for g: StringName in def.outfit:
@@ -157,7 +160,7 @@ func _headwear(kind: StringName, c: Color) -> void:
 
 
 func _garment(kind: StringName, def: NpcDefinition) -> void:
-	var c := def.accent_color
+	var c: Color = _colors.get(kind, def.accent_color)
 	var belly := BELLY if def.outfit.has(&"pancia") else 0.0
 	match kind:
 		&"nasone":

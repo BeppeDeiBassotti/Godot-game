@@ -562,3 +562,9 @@ hair_color = Color(0.45, 0.28, 0.12, 1)
 headwear = &"lana"
 outfit = Array[StringName]([&"orecchie"])
 accent_color = Color(0.28, 0.4, 0.62, 1)
+clothes = {
+"": Array[StringName]([&"capo_berretto_di_lana_viola", &"capo_camicia_rossa", &"capo_pantaloni_blu_3", &"capo_scarpe_nere"]),
+"casa": Array[StringName]([&"capo_maglione_grigio", &"capo_pantaloni_blu_3", &"capo_pantofole_bordeaux"]),
+"festa": Array[StringName]([&"capo_camicia_della_festa_bianca", &"capo_pantaloni_blu_3", &"capo_scarpe_buone_nere"]),
+"pigiama": Array[StringName]([&"capo_pigiama_beige_3", &"capo_pantaloni_del_pigiama_beige_3", &"capo_pantofole_bordeaux"])
+}

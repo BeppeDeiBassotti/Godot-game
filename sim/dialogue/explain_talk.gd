@@ -233,11 +233,15 @@ static func _give_back(s: DialogueSession, ctx: WorldContext) -> bool:
 	if from == null or s.mind.agent == null or s.mind.agent.inventory == null:
 		return false
 	var gave := false
-	for item: ItemInstance in from.items.duplicate():
-		if item != null and item.owner_id == s.mind.npc_id and Challenge.is_foreign(item, AgentState.PLAYER_ID):
-			if Inventory.transfer(item, from, s.mind.agent.inventory, AgentState.PLAYER_ID, ctx.total_hours()):
-				s.mind.stolen_items.erase(item.uid)
-				gave = true
+	var sources: Array[Inventory] = [from]
+	if ctx.player != null and ctx.player.worn != null:
+		sources.append(ctx.player.worn)  # anche i vestiti suoi che hai addosso
+	for inv in sources:
+		for item: ItemInstance in inv.items.duplicate():
+			if item != null and item.owner_id == s.mind.npc_id and Challenge.is_foreign(item, AgentState.PLAYER_ID):
+				if Inventory.transfer(item, inv, s.mind.agent.inventory, AgentState.PLAYER_ID, ctx.total_hours()):
+					s.mind.stolen_items.erase(item.uid)
+					gave = true
 	return gave
 
 

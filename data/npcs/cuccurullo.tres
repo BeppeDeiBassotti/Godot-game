@@ -770,4 +770,9 @@ hair_color = Color(0.1, 0.08, 0.07, 1)
 headwear = &"kepi"
 outfit = Array[StringName]([&"pancia", &"orecchie"])
 accent_color = Color(0.14, 0.16, 0.26, 1)
+clothes = {
+"": Array[StringName]([&"capo_berretto_da_appuntato_nero", &"capo_camicia_nera", &"capo_pantaloni_neri_6", &"capo_scarpe_nere"]),
+"casa": Array[StringName]([&"capo_maglione_viola", &"capo_pantaloni_neri_6", &"capo_pantofole_bordeaux"]),
+"pigiama": Array[StringName]([&"capo_pigiama_beige_2", &"capo_pantaloni_del_pigiama_beige_2", &"capo_pantofole_bordeaux"])
+}
 height_scale = 0.96

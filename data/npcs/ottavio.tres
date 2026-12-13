@@ -963,4 +963,10 @@ hair_color = Color(0.15, 0.12, 0.1, 1)
 headwear = &"coppola"
 outfit = Array[StringName]([&"gilet", &"orecchie"])
 accent_color = Color(0.3, 0.33, 0.24, 1)
+clothes = {
+"": Array[StringName]([&"capo_coppola_verde", &"capo_camicia_con_gilet_marrone", &"capo_pantaloni_marroni", &"capo_scarpe_nere"]),
+"casa": Array[StringName]([&"capo_maglione_grigio", &"capo_pantaloni_marroni", &"capo_pantofole_bordeaux"]),
+"festa": Array[StringName]([&"capo_camicia_della_festa_con_gilet_bianca", &"capo_pantaloni_della_festa_neri", &"capo_cappello_nero", &"capo_scarpe_buone_nere"]),
+"pigiama": Array[StringName]([&"capo_pigiama_beige_3", &"capo_pantaloni_del_pigiama_beige_3", &"capo_pantofole_bordeaux"])
+}
 height_scale = 1.08

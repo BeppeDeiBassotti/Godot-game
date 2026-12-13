@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/items/capo.gd" id="1_capo"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(0.3, 0.1, 0.3)
+
+[node name="Capo" type="RigidBody3D"]
+mass = 0.6
+script = ExtResource("1_capo")
+
+[node name="Collisione" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("Shape")

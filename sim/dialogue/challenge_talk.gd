@@ -133,6 +133,8 @@ static func _resolve(s: DialogueSession, move: int, claim: Claim, ctx: WorldCont
 		s.remember(f["verb"], f["weight"], item.owner_id)
 	if res["give_back"]:
 		var from: Inventory = s.player_inventory if s.player_inventory != null else (ctx.player.inventory if ctx.player != null else null)
+		if ctx.player != null and ctx.player.worn != null and ctx.player.worn.has(item):
+			from = ctx.player.worn  # se lo toglie di dosso e glielo rende
 		if from != null and s.mind.agent.inventory != null:
 			Inventory.transfer(item, from, s.mind.agent.inventory, AgentState.PLAYER_ID, ctx.total_hours())
 	if not res["again"]:

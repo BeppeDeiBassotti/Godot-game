@@ -108,6 +108,11 @@ static func spotted(agent: AgentState, close: bool = false) -> ItemInstance:
 	# una cosa d'altri portata in braccio lontano dal suo posto si vede eccome
 	if agent.carrying_away and is_foreign(agent.carrying, agent.id):
 		return agent.carrying
+	# un vestito d'altri addosso si vede da lontano (ClothingRules)
+	if agent.worn != null:
+		for item: ItemInstance in agent.worn.items:
+			if is_foreign(item, agent.id):
+				return item
 	if close and agent.hotbar != null:
 		for item: ItemInstance in agent.hotbar.slots:
 			if is_foreign(item, agent.id):
@@ -336,7 +341,7 @@ static func between(asker: NpcMind, carrier: NpcMind, now: float, day: int, rng:
 		facts.append_array(res["facts"])
 		lines.append(_line(asker.npc_id, res["situation"], to_carrier))
 		if res["give_back"] and asker.agent != null and asker.agent.inventory != null:
-			Inventory.transfer(item, carrier.agent.inventory, asker.agent.inventory, carrier.npc_id, now)
+			Inventory.transfer(item, ClothingRules.holder_of(carrier.agent, item), asker.agent.inventory, carrier.npc_id, now)
 		if outcome == Outcome.THREATENS:
 			carrier.relationship_with(asker.npc_id).adjust(-4.0, 0.0)
 		if not res["again"]:
