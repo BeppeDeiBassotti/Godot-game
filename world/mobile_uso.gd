@@ -31,6 +31,10 @@ var _old_speed := 1.0
 var _screen: CanvasLayer
 var _shade: ColorRect
 var _caption: Label
+## Il fotogramma in cui ha cominciato: lo stesso tasto E che l'ha fatto partire arriva
+## anche a _unhandled_input di questo mobile (il giocatore non lo segna come gestito) e
+## lo fermava subito. Si smette solo con un tasto premuto dopo.
+var _started_frame := -1
 
 
 func _ready() -> void:
@@ -65,6 +69,7 @@ func interact(by: Node) -> void:
 		return
 	_user = by
 	_doing = a
+	_started_frame = Engine.get_process_frames()
 	_until = GameClock.time.total_hours + NeedRules.hours_needed(agent, a)
 	_old_speed = GameClock.speed
 	GameClock.speed = SLEEP_SPEED if a.id == &"dormire" else USE_SPEED
@@ -94,6 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_user.call("open_pause_menu")
 		return
+	if Engine.get_process_frames() == _started_frame:
+		return  # è lo stesso tasto che l'ha fatto cominciare
 	if event.is_action_pressed("interact") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("jump"):
 		get_viewport().set_input_as_handled()
 		_stop()
