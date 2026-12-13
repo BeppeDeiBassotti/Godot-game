@@ -1115,6 +1115,27 @@ def torcia() -> Mesh:
 	return m
 
 
+def fiaccola() -> Mesh:
+	"""Fiaccola: un bastone di legno dritto (verso +Y) con la testa di stracci incatramati,
+	più larga, in cima. Solo due volumi chiusi, ognuno un pezzo unico. La fiamma si aggiunge
+	in gioco quando è accesa (actors/player/hands_light.gd)."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.02, 0.016, -0.18, 0.22, 7, "legno")
+	m.frustum((0, 0, 0), 0.026, 0.04, 0.2, 0.3, 7, "nero")
+	return m
+
+
+def lanterna() -> Mesh:
+	"""Lanterna a olio: base e cappello di ferro, vetro al centro (un solo tronco di cono
+	pieno), maniglia a cuneo sopra. Solo volumi chiusi. Origine sul fondo."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.05, 0.05, 0.0, 0.03, 8, "acciaio_scuro")
+	m.frustum((0, 0, 0), 0.04, 0.034, 0.03, 0.19, 8, "vetro_lume")
+	m.frustum((0, 0, 0), 0.05, 0.02, 0.19, 0.23, 8, "acciaio_scuro")
+	m.box((-0.012, 0.23, -0.012), (0.012, 0.27, 0.012), "acciaio_scuro")
+	return m
+
+
 def cassa() -> Mesh:
 	"""Cassa di legno a doghe, per le mele o la legna minuta."""
 	m = Mesh()
@@ -1438,7 +1459,9 @@ CATALOGO = [
 	Item("sigaretta", "Sigaretta", "sostanza", 0.01, sigaretta),
 	Item("trinciato", "Busta di trinciato", "sostanza", 0.05, trinciato),
 	Item("pipa", "Pipa", "attrezzo", 0.08, pipa),
-	Item("torcia", "Torcia", "attrezzo", 0.35, torcia),
+	Item("torcia", "Torcia elettrica", "attrezzo", 0.35, torcia),
+	Item("fiaccola", "Fiaccola", "attrezzo", 0.5, fiaccola),
+	Item("lanterna", "Lanterna a olio", "attrezzo", 0.8, lanterna),
 	Item("sella", "Sella", "attrezzo", 7.0, sella),
 	Item("canna", "Canna", "sostanza", 0.01, canna),
 	Item("cime_canapa", "Cime di canapa", "sostanza", 0.03, cime_canapa),
@@ -1597,7 +1620,9 @@ DESCRIZIONI = {
 	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
 	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
 	"sella": ("Una sella di cuoio vecchio, con la coperta rossa. Serve un cavallo.", ("sella",)),
-	"torcia": ("Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
+	"torcia": ("Una torcia elettrica a pile. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
+	"lanterna": ("Una lanterna a olio col vetro affumicato. Tienila in mano e fa una luce calda e ferma.", ("lanterna",)),
+	"fiaccola": ("Un bastone con la testa di stracci e pece. Si accende avvicinandola a una stufa accesa e brucia circa un'ora.", ("fiaccola",)),
 	"mazzo_carte": ("Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette.", ("carte",)),
 	"scacchiera": ("Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo.", ("scacchi",)),
 	"dama": ("Una damiera con le pedine rosse e nere.", ("dama",)),

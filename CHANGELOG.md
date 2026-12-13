@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Oggetti
+- **Torcia elettrica, fiaccola e lanterna a olio**: la torcia di prima ora è la *torcia elettrica* (il faro parte più avanti della testa). Nuova *fiaccola*: si accende avvicinandola a una stufa accesa, ha una fiamma vera e una luce calda che balla, dura circa un'ora di gioco. Nuova *lanterna a olio*: luce calda e ferma finché la tieni in mano. Le trovi nella credenza di casa tua e al negozio di Rosa.
+- **Il tuo corpo non getta più ombra** in prima persona (era scura e fastidiosa, e con la torcia in mano si illuminava da sola); le ombre degli altri restano.
+
 ### Strumenti
 - **Copia la chat della sfera** (PR #310): nella finestra della sfera (F2) il pulsante "Copia chat" mette tutta la conversazione negli appunti, da incollare con Ctrl+V.
 - **I dialoghi nel registro della partita** (PR #296): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi". Sistemata anche la grammatica delle righe: niente più "Gigi trova tu in casa" o "Rosa ora è terrorizzato" (il giocatore è "il giocatore", gli umori sono nomi: terrore, spavento, rabbia).
