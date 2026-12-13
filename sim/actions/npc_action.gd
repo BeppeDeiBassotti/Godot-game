@@ -115,17 +115,7 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 	var best: StringName = &""
 	var best_cost := INF
 	for p in ctx.open_places_with_tag(target_tag):
-		var mine := ctx.lives_at(mind.npc_id, p)  # suo o di chi abita con lui
-		if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and not mine:
-			continue
-		# OWN (il letto): il suo, o quello di chi sta con lui; non quello del figlio
-		if owner_filter == OwnerFilter.OWN and p.owner_id != mind.npc_id and not (mind.family.get(p.owner_id, &"") in Childhood.SPOUSES):
-			continue
-		if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or mine):
-			continue
-		if owner_filter == OwnerFilter.OTHERS and not ctx.owner_at_home(p.owner_id):
-			continue  # una visita a casa vuota non ha senso
-		if not _can_enter(mind, ctx, p.id):
+		if not _suits(p, mind, ctx):
 			continue
 		var cost := here.distance_to(p.position)
 		if p.id == mind.home_place:
@@ -138,6 +128,35 @@ func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
 			best_cost = cost
 			best = p.id
 	return best
+
+
+## Tutti i luoghi dove questa azione si può fare adesso (per chi sceglie da fuori:
+## MindPilot). Con un luogo fisso è quello; senza luogo, vuoto.
+func target_options(mind: NpcMind, ctx: WorldContext) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if target_tag == &"":
+		if target_place != &"":
+			out.append(target_place)
+		return out
+	for p in ctx.open_places_with_tag(target_tag):
+		if _suits(p, mind, ctx):
+			out.append(p.id)
+	return out
+
+
+## Vero se il luogo `p` (aperto, con il tag giusto) va bene a `mind` per questa azione.
+func _suits(p: PlaceInfo, mind: NpcMind, ctx: WorldContext) -> bool:
+	var mine := ctx.lives_at(mind.npc_id, p)  # suo o di chi abita con lui
+	if owner_filter == OwnerFilter.ANY and p.owner_id != &"" and not mine:
+		return false
+	# OWN (il letto): il suo, o quello di chi sta con lui; non quello del figlio
+	if owner_filter == OwnerFilter.OWN and p.owner_id != mind.npc_id and not (mind.family.get(p.owner_id, &"") in Childhood.SPOUSES):
+		return false
+	if owner_filter == OwnerFilter.OTHERS and (p.owner_id == &"" or mine):
+		return false
+	if owner_filter == OwnerFilter.OTHERS and not ctx.owner_at_home(p.owner_id):
+		return false  # una visita a casa vuota non ha senso
+	return _can_enter(mind, ctx, p.id)
 
 
 static func _can_enter(mind: NpcMind, ctx: WorldContext, place: StringName) -> bool:

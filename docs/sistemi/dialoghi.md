@@ -97,6 +97,7 @@ Dove: `sim/voice/live_voice.gd` (`LiveVoice`, logica pura), `sim/voice/live_voic
 - **Memoria della chiacchierata**: gli ultimi scambi con ogni abitante restano finché il gioco è aperto (non si salvano: quello che conta per la simulazione è già nei ricordi). Le battute del menu restano quelle scritte; solo le frasi scritte passano da Claude.
 - **Si vede chi ha scritto**: una battuta detta da Claude è azzurra nella finestra di dialogo (`DialogueBox.AI_LINE_COLOR`), quelle del gioco restano bianche (richiesta dell'utente del 12/12/2026).
 - **Un abitante nuovo**: basta una scheda `data/voce_ai/<id>.tres` (solo fatti che direbbe a chiunque).
+- **Bill guidato per intero (Bill AI, 13/12/2026)**: con l'interruttore acceso (`AiPilot`, `NpcMind.pilot`) Bill non segue "la simulazione decide cosa": le istruzioni sono `PilotPrompt.talk_system` / `talk_turn`, sa anche quello che tiene per sé (`LiveVoiceCard.inner`, `NpcMind.secrets`) e decide lui cosa dire. La battuta del gioco gli arriva come SUGGERIMENTO (frase scritta non capita) o come FATTO (riga dei menu, affare, prezzo: non la può cambiare); anche le righe dei menu passano da lui. La scheda di Bill ha `pilot_only`: a interruttore spento parla con le battute scritte. Tutto in `docs/BILL_AI.md`.
 
 ## Parole grosse e parole dolci
 

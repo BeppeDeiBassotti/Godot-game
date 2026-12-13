@@ -13,6 +13,8 @@ extends RefCounted
 ## `rules`: RumorDistortion.setup(); con `rules.enabled` falso le voci passano come sono
 ## (nessuno esagera, sbaglia posto o dà la colpa a un altro).
 static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float = 0.0, homes: Array[StringName] = [], rules: RumorDistortion.Setup = null) -> Memory:
+	if speaker.pilot != null and speaker.pilot.active:
+		return _tell_chosen(speaker, listener, rng, now)
 	var distort := rules == null or rules.enabled
 	var candidates: Array[Memory] = []
 	var purpose := SocialTalk.pick(speaker, listener)
@@ -47,19 +49,37 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 			if distort:
 				RumorDistortion.cap_weight(heard, m)
 				RumorDistortion.detail(heard, m, speaker, listener, homes)
-		# La fiducia nella fonte pesa sull'affidabilità percepita.
-		var trust := listener.trust_for(speaker.npc_id)
-		heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
-		SocialTalk.hear(speaker, listener, heard, SocialTalk.is_badmouthing(speaker, m), now)
-		listener.memory.add(heard)
-		LawRules.share_report(speaker, listener, heard)
-		react_to_rumor_about_self(listener, heard)
-		# un altro nome del giocatore? se ne accorge (PlayerNames)
-		PlayerNames.on_heard(listener, heard, now)
-		# una risposta del giocatore sulla sua vita: se la segna, e la confronta (PlayerStory)
-		PlayerStory.on_heard(listener, heard, now)
+		_deliver(speaker, listener, heard, m, now)
 		return heard
 	return null
+
+
+## Un abitante guidato da fuori (MindPilot) racconta solo quello che ha deciso lui
+## (`pilot.tell`), così com'è: niente tiro della voglia, niente deformazione.
+static func _tell_chosen(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator, now: float) -> Memory:
+	for key: String in speaker.pilot.tell:
+		var m := speaker.memory.find_by_key(key)
+		if m == null or listener.memory.knows(key) or m.subject == listener.npc_id:
+			continue
+		var heard := m.retold(speaker.npc_id, 0.0, rng, now)
+		_deliver(speaker, listener, heard, m, now)
+		return heard
+	return null
+
+
+## `listener` sente `heard` (la versione di `speaker` del suo ricordo `m`) e ne tira le somme.
+static func _deliver(speaker: NpcMind, listener: NpcMind, heard: Memory, m: Memory, now: float) -> void:
+	# La fiducia nella fonte pesa sull'affidabilità percepita.
+	var trust := listener.trust_for(speaker.npc_id)
+	heard.reliability *= remap(trust, -100.0, 100.0, 0.5, 1.0)
+	SocialTalk.hear(speaker, listener, heard, SocialTalk.is_badmouthing(speaker, m), now)
+	listener.memory.add(heard)
+	LawRules.share_report(speaker, listener, heard)
+	react_to_rumor_about_self(listener, heard)
+	# un altro nome del giocatore? se ne accorge (PlayerNames)
+	PlayerNames.on_heard(listener, heard, now)
+	# una risposta del giocatore sulla sua vita: se la segna, e la confronta (PlayerStory)
+	PlayerStory.on_heard(listener, heard, now)
 
 
 ## Chi sente una voce falsa su di sé sa che è falsa: se la prende con chi

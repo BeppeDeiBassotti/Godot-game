@@ -85,3 +85,13 @@ Posto e colpevole non si tirano a sorte a ogni chiacchiera: dipendono da chi par
 Per il giocatore: con "È vero che…?" chi c'era **rimette a posto il luogo** (`chiedi_vero_visto_altrove`) o **dice chi è stato davvero** (`chiedi_vero_altro`: la versione giusta entra nel taccuino confermata, quella sbagliata regge molto meno). Nel taccuino una voce che ha altre versioni lo dice: "altri dicono che è stato…" (`Notebook.rumors()`, campo `others`). Due voci sono versioni dello stesso fatto solo se parlano dello stesso momento (entro `SAME_MOMENT_HOURS`): due furti allo stesso derubato in giorni diversi restano due fatti.
 
 Prove: `tests/unit/test_rumor_distortion.gd`, `test_ask_about.gd`. Se tocchi queste regole rilancia `test_village_social.gd`: un posto sbagliato non deve mai far nascere rancori da solo.
+
+## Un abitante guidato da un modello (Bill AI, esperimento del 13/12/2026)
+
+Dove: `sim/pilot/mind_pilot.gd` (`MindPilot`), `sim/pilot/pilot_prompt.gd` (`PilotPrompt`), `autoload/ai_pilot.gd` (`AiPilot`). Guida: `docs/BILL_AI.md`.
+
+- `NpcMind.pilot` è null per tutti tranne chi è in `AiPilot.PILOTED` (solo Bill). Con `pilot.active` (interruttore acceso, chiave, rete) le scelte le fa Claude Haiku: `choose_action` prende la decisione arrivata (`MindPilot.take`) invece dei punteggi; bisogni urgenti e impegni non interrompono da soli ma diventano un motivo per chiedere una decisione (`MindPilot.watch`).
+- **Il modello sceglie solo tra quello che la mente può fare adesso** (`PilotPrompt.can_do`: `is_available`, porte, orari, attività nascoste solo se l'agenda le chiama), più due azioni sue: andare in un posto di tutti e andare da una persona a parlarci. La risposta è un JSON che `PilotPrompt.read` controlla contro l'elenco offerto; quello che non c'è non si fa. Chi è terrorizzato o a terra non ascolta il modello.
+- **Con chi parla e cosa racconta**: `TalkAction` chiede a `pilot.partner()`; `RumorExchange.tell` per lui passa solo i ricordi in `pilot.tell`, senza tiro della voglia e senza deformazione.
+- **Quando si chiede**: poco prima che l'azione finisca (la prossima), quando la mente ha dovuto scegliere da sola, per un bisogno urgente, un impegno, una porta chiusa, e comunque ogni ora di gioco; mai più di una richiesta ogni 20 secondi reali. Dopo tre errori di fila due minuti di pausa con la mente di sempre.
+- **Non si salva**: dopo un caricamento ridecide. Ogni decisione va nel registro (categoria IA) e in `registri/bill_ai_<partita>.md`.

@@ -25,6 +25,7 @@ Director="*res://autoload/director.gd"
 SaveSystem="*res://autoload/save_system.gd"
 Audio="*res://autoload/audio.gd"
 GameLog="*res://autoload/game_log.gd"
+AiPilot="*res://autoload/ai_pilot.gd"
 __InkRuntime="*res://addons/inkgd/ink_runtime.gd"
 
 [debug]

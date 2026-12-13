@@ -309,6 +309,9 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Rinviato al rifacimento delle case**: la latrina deve avere muri e porta.
 - Armeria: capanno abbandonato con armi gratis, per sempre.
 
+### Bill AI (13/12/2026)
+- Esperimento voluto dall'utente: **Bill guidato da Claude Haiku** (scelte, posti, con chi parla, cosa racconta, domande e risposte). Va bene anche non al 100%: conta che le decisioni le prenda l'IA, che le battute le scriva lei o le scelga tra quelle tipiche di Bill, e che veda tutto quello che sa il Bill normale. Interruttore nel menu Esc → Gameplay. Guida `docs/BILL_AI.md`. Non ancora provato con una chiave vera: aspetta la prima prova dell'utente. Gli altri abitanti non si toccano.
+
 ### Dialoghi
 - Personaggi **diversi e caricaturali**, ognuno col suo modo di parlare; reagiscono alle armi.
 - Strumenti esterni per i dialoghi (Dialogic e simili) **rifiutati**.
