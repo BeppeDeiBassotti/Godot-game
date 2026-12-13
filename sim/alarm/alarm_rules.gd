@@ -28,6 +28,23 @@ const WARNER_TRUST_HOURS := 240.0 / GameTime.REAL_SECONDS_PER_GAME_HOUR
 ## Per una scazzottata saputa da altri si mette in mezzo solo chi ha almeno questo affetto per la vittima.
 const MINOR_FRIEND := 30.0
 const FAR_METERS := 60.0
+## Chi ha risposto con le mani va lo stesso a denunciare se è sceso sotto questa salute.
+const BEATEN_HEALTH := 50.0
+## Chi affronta uno con un'arma da fuoco in mano si ferma a questi metri e non va oltre;
+## senza, gli va addosso da questi metri. Dopo STANDOFF_SECONDS a distanza lascia perdere.
+const STANDOFF_METERS := 9.0
+const CLOSE_IN_METERS := 7.0
+const STANDOFF_SECONDS := 20.0
+## Chi dorme entro questi metri da uno sparo si sveglia di soprassalto, e per queste ore
+## di gioco non si rimette a letto.
+const WAKE_METERS := 45.0
+const WAKE_HOURS := 1.0
+## L'autorità sul posto raccoglie le versioni di chi le sta entro questi metri.
+const COLLECT_METERS := 12.0
+## I modi di affrontare (confront_mode).
+const MODE_STANDOFF := &"a_distanza"
+const MODE_CHASE := &"lo_caccia"
+const MODE_ATTACK := &"gli_va_addosso"
 ## Quanto fa paura, per quello che si sa dell'arma; e un colpo senza sapere altro.
 const DANGER := {ArmedRules.Threat.NONE: 0.3, ArmedRules.Threat.TOOL: 0.45, ArmedRules.Threat.BLADE: 0.6, ArmedRules.Threat.GUN: 1.0}
 const DANGER_UNSEEN_SHOT := 0.6
@@ -108,8 +125,9 @@ static func scores(mind: NpcMind, note: AlarmNote, kind: StringName, sit: Dictio
 		out[Role.FLEE] = 0.0
 		if note.source == AlarmNote.Source.TOLD and not is_authority and float(sit.get("regard_victim", 0.0)) < MINOR_FRIEND:
 			out.erase(Role.CONFRONT)
-	# avvertire l'autorità: se c'è, non lo sa già, e nessuno ha gridato che ci va lui
-	if authority != &"" and not is_authority and not note.knows_warned:
+	# avvertire l'autorità: se c'è, non lo sa già, e nessuno ha gridato che ci va lui; chi
+	# sta menando o scappando ha altro da fare (sit "hold_warn", vedi holds_warn)
+	if authority != &"" and not is_authority and not note.knows_warned and not bool(sit.get("hold_warn", false)):
 		var someone_going := note.warner != &"" and note.warner != mind.npc_id and now - note.warner_hour <= WARNER_TRUST_HOURS
 		if not someone_going:
 			# un colpo e basta, senza sapere chi: l'appuntato l'avrà sentito anche lui
@@ -140,6 +158,34 @@ static func errand_fitness(mind: NpcMind, note: AlarmNote) -> float:
 	if note.silenced:
 		return -INF
 	return (1.0 if note.role != Role.FLEE else 0.0) + (0.5 if note.role != Role.CONFRONT else 0.0) + c * 0.3 + moral * 0.3
+
+
+## Ha altro da fare che correre in caserma? Chi sta menando chi è stato (qualunque
+## emergenza); per una cosa da poco (`minor`) anche chi gli sta ancora scappando (la
+## fuga fresca di Assault.keeps_fleeing) e chi ha risposto con le mani senza prenderle di
+## brutto: i conti li ha regolati lui. Regola dell'utente (13/12/2026): l'aggressivo
+## ricambia, il timido scappa, oppure va a denunciare.
+static func holds_warn(mind: NpcMind, note: AlarmNote, culprit: StringName, minor: bool) -> bool:
+	var rel: Relationship = mind.relationships.get(culprit)
+	var level := (rel.hostility as Hostility.Level) if rel != null else Hostility.Level.NONE
+	if level == Hostility.Level.ATTACKING:
+		return true
+	if not minor:
+		return false
+	if level == Hostility.Level.FLEEING and Assault.keeps_fleeing(rel, false, false):
+		return true
+	return note.fought and mind.agent.condition.health >= BEATEN_HEALTH
+
+
+## Come lo affronta chi si è preso quella parte, in proporzione (`gun_in_hand`: adesso ha
+## un'arma da fuoco in mano): contro un'arma da fuoco nessuno gli va addosso a mani nude,
+## lo tiene d'occhio da lontano e gli grida; per una scazzottata lo caccia; contro una
+## lama o dopo un morto gli va addosso (con le mani, o con quello che ha: lo decide
+## Assault.draws_weapon). Le armi da fuoco restano all'autorità.
+static func confront_mode(minor: bool, gun_in_hand: bool) -> StringName:
+	if gun_in_hand:
+		return MODE_STANDOFF
+	return MODE_CHASE if minor else MODE_ATTACK
 
 
 ## Può fare qualcosa adesso (sveglio, in piedi, vivo, adulto per le parti da adulto).

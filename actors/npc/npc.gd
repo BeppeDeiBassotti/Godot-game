@@ -474,6 +474,10 @@ func interact(player: Node) -> void:
 	if is_knocked_out():
 		return
 	var who := (player as Character).character_id if player is Character else AgentState.PLAYER_ID
+	# chi corre dall'autorità per colpa sua si lascia fermare, una volta (AlarmTalk.stoppable)
+	if who == AgentState.PLAYER_ID and AlarmTalk.stoppable(mind, WorldState.make_context()) != null:
+		DialogueBox.open_for(self, player)
+		return
 	# chi sa di un fatto grave (un morto ammazzato, una sua bestia) non parla più
 	if Offense.shuns(mind, who):
 		say_line(dread.line())
@@ -493,6 +497,8 @@ func interact(player: Node) -> void:
 ## cammina di fretta non si ferma, dice la sua battuta sopra la testa e tira dritto.
 ## True se ha tirato dritto (il dialogo non si apre). Lo chiama DialogueBox.start().
 func brushes_off() -> bool:
+	if AlarmTalk.stoppable(mind, WorldState.make_context()) != null:
+		return false  # il messaggero fermato: la corsa aspetta
 	var gate := TalkGate.check(mind, GameClock.time.total_hours, is_walking())
 	if gate.is_empty():
 		return false
