@@ -8,9 +8,15 @@ extends RefCounted
 ## Da qui si china e comincia a soccorrere.
 const REACH := 1.3
 
+## Secondi tra una richiesta d'aiuto e l'altra di chi è a terra con le gambe ferite.
+const HELP_EVERY := 14.0
+## Battuta di ripiego (situazione di frasario facoltativa).
+const HELP_LINE := "Aiuto! Le gambe... non mi reggono!"
+
 var _npc: Npc
 var _target: Character
 var _called := false
+var _help_in := 0.0
 
 
 func _init(npc: Npc) -> void:
@@ -27,7 +33,7 @@ func update(delta: float) -> bool:
 	if _target == null or not is_instance_valid(_target) or _target.character_id != id:
 		_target = _body_of(id)
 		_called = false
-	if _target == null or not _target.is_dying():
+	if _target == null or not _target.needs_rescue():
 		_npc.mind.rescuing = &""  # già soccorso da altri, o morto
 		return false
 	if _npc.is_busy():
@@ -45,6 +51,23 @@ func update(delta: float) -> bool:
 	if _npc.rescue(_target):
 		_npc.say_line(_npc.line_for(&"soccorso_fatto", Mortality.LINES[&"soccorso_fatto"]))
 	return true
+
+
+## Chi ha le gambe che non lo reggono (Wounds.can_stand) e non sta scappando:
+## chiama aiuto ogni tanto, e se qualcuno sta venendo lo aspetta fermo. False se
+## sta bene (il resto del cervello va avanti: chi scappa si trascina via strisciando).
+func crippled(delta: float) -> bool:
+	if not _npc.needs_rescue() or _npc.is_dying():
+		_help_in = 0.0
+		return false
+	_help_in -= delta
+	if _help_in <= 0.0:
+		_help_in = HELP_EVERY
+		_npc.say_line(_npc.line_for(&"ferito_aiuto", HELP_LINE))
+	for mind: NpcMind in WorldState.minds.values():
+		if mind.rescuing == _npc.mind.npc_id:
+			return true  # arriva qualcuno: resta lì
+	return false
 
 
 func _body_of(id: StringName) -> Character:
