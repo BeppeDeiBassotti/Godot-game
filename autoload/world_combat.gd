@@ -25,8 +25,6 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 	if _w.policing.is_lawful(attacker_id, victim_id):
 		_lawful_hit(attacker_id, victim_id, outcome, place_id)
 		return
-	if attacker_id != victim_id:
-		_w.policing.note_violence(attacker_id)
 	var reactions := {}
 	var down := outcome >= CombatRules.Outcome.KNOCKED_OUT
 	if down:
@@ -89,9 +87,6 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 		return
 	_w.noise_made.emit(pos, radius, &"esplosione" if explosion else &"sparo")
 	var lawful: bool = not explosion and _w.policing.is_lawful(shooter_id)
-	# sparare nel bosco (a caccia, agli zombie) non fa di nessuno un pericolo: in paese sì
-	if not lawful and Ordinances.in_village(pos):
-		_w.policing.note_violence(shooter_id)
 	var now := GameClock.time.total_hours
 	var who := Gunfire.split(_w.minds, shooter_id, Gunfire.hearers(_w.npc_positions, pos, radius))
 	# ogni colpo conta per il terrore (Terror.on_shot), anche dentro una raffica
