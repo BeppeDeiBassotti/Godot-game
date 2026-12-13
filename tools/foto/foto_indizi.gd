@@ -40,7 +40,7 @@ func _initialize() -> void:
 		var box := ClueShapes.bounds(model)
 		var big := maxf(box.size.x, maxf(box.size.y, box.size.z))
 		model.scale = Vector3.ONE * clampf(0.7 / big, 0.4, 3.0)
-		model.position = Vector3((i % COLUMNS) * STEP, 0, (i / COLUMNS) * STEP)
+		model.position = Vector3((i % COLUMNS) * STEP, 0, floorf(i / float(COLUMNS)) * STEP)
 		model.rotation.y = 0.5
 		world.add_child(model)
 		var label := Label3D.new()
@@ -62,7 +62,7 @@ func _initialize() -> void:
 	# da vicino: la lattina piena di monete (l'esempio dell'utente)
 	var near := Camera3D.new()
 	var k := ClueShapes.SHAPES.find(&"lattina_monete")
-	near.position = Vector3((k % COLUMNS) * STEP, 1.0, (k / COLUMNS) * STEP + 1.0)
+	near.position = Vector3((k % COLUMNS) * STEP, 1.0, floorf(k / float(COLUMNS)) * STEP + 1.0)
 	near.rotation = Vector3(-0.72, 0, 0)
 	near.fov = 40
 	world.add_child(near)
