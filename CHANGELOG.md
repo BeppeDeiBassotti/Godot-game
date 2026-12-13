@@ -42,7 +42,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
-- **File grandi divisi** (PR #NUM): da `character.gd` escono il passo e le spinte (`CharacterMotion`) e la morte con il fantoccio (`CharacterDeath`); da `npc.gd` la testa e la scritta (`NpcHead`) e le reazioni al giocatore (`NpcPlayerReaction`); da `world_state.gd` i controlli dopo il tick (`WorldChecks`). Tolti i segnali `saw` e `heard` della percezione, che nessuno ascoltava. Il gioco fa le stesse cose di prima.
+- **File grandi divisi** (PR #309): da `character.gd` escono il passo e le spinte (`CharacterMotion`) e la morte con il fantoccio (`CharacterDeath`); da `npc.gd` la testa e la scritta (`NpcHead`) e le reazioni al giocatore (`NpcPlayerReaction`); da `world_state.gd` i controlli dopo il tick (`WorldChecks`). Tolti i segnali `saw` e `heard` della percezione, che nessuno ascoltava. Il gioco fa le stesse cose di prima.
 - **Pulizia del codice e dei documenti** (PR #303): i `TODO` hanno la versione della roadmap invece delle vecchie milestone (tolti quelli già fatti), commenti fermi a regole vecchie corretti, tolta una funzione usata solo dai test; `CLAUDE.md` non ripete più lo stato (sta in `docs/PASSAGGIO.md`) e indica la cartella giusta sul PC, `Godot-game-bk`.
 
 ### Natura
