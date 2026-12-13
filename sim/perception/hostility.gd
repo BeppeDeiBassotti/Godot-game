@@ -42,7 +42,7 @@ const NAMES := {
 	Level.SUSPICIOUS: "sospettoso",
 	Level.WARNING: "ti avverte",
 	Level.HOSTILE: "ostile",
-	Level.FLEEING: "in fuga",
+	Level.FLEEING: "scappa se ti vede",  # un atteggiamento verso di te, non quello che fa adesso
 	Level.ATTACKING: "ti aggredisce",
 }
 ## Battute di ripiego quando il frasario non ha la situazione (hostility_<grado>).

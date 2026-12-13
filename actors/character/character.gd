@@ -117,6 +117,14 @@ var _rest_at := Vector3.INF
 var _rest_check := 0.0
 ## Ogni quanto (secondi) chi è fermo ricontrolla comunque il pavimento sotto i piedi.
 const REST_RECHECK := 0.5
+## Spinta leggera ricevuta da chi ci cammina contro (il giocatore che sposta un
+## abitante incastrato, richiesta dell'utente del 12/12/2026): m/s, si spegne da sola.
+var _shove := Vector3.ZERO
+## Quanto forte si spinge camminando contro un abitante (m/s) e in quanto si spegne.
+const SHOVE_SPEED := 1.3
+const SHOVE_FADE := 6.0
+## Il giocatore sposta un po' gli abitanti camminandoci contro; gli NPC tra loro no.
+var pushes_npcs := false
 ## La velocità che aveva a terra: in aria non si accelera (Maiusc premuto in volo
 ## fa correre solo quando si ritocca terra), si può solo rallentare.
 var _ground_speed := 0.0
@@ -250,13 +258,44 @@ func _wound_gait() -> StringName:
 ## REST_RECHECK secondi ricontrolla lo stesso, se il pavimento sparisse.
 func _move(on_floor: bool, dir: Vector3, delta: float) -> void:
 	var still := on_floor and dir.length_squared() < 0.0001 and velocity.length_squared() < 0.0001
-	if still and global_position == _rest_at:
+	if still and global_position == _rest_at and _shove.length_squared() <= 0.0001:
 		_rest_check -= delta
 		if _rest_check > 0.0:
 			return
 	move_and_slide()
 	_rest_check = REST_RECHECK
 	_rest_at = global_position if still else Vector3.INF
+	if pushes_npcs and dir.length_squared() > 0.01:
+		_push_npcs(dir)
+	if _shove.length_squared() > 0.0001:
+		_apply_shove(delta)
+
+
+## Spinge piano gli abitanti contro cui sta camminando, nella direzione del passo.
+func _push_npcs(dir: Vector3) -> void:
+	for i in get_slide_collision_count():
+		var other := get_slide_collision(i).get_collider() as Character
+		if other == null or other == self or not other.is_in_group(&"npc"):
+			continue
+		var away := Vector3(dir.x, 0.0, dir.z).normalized()
+		other.shove(away * SHOVE_SPEED)
+
+
+## Una spinta leggera da fuori: un passo di lato, non un volo. Seduti, a terra o
+## morti non si spostano.
+func shove(v: Vector3) -> void:
+	if seated or is_dead():
+		return
+	_shove = Vector3(v.x, 0.0, v.z).limit_length(SHOVE_SPEED)
+
+
+func _apply_shove(delta: float) -> void:
+	var keep := velocity
+	velocity = _shove
+	move_and_slide()
+	velocity = keep
+	_rest_at = Vector3.INF
+	_shove = _shove.move_toward(Vector3.ZERO, SHOVE_FADE * delta)
 
 
 # --- Fantoccio da morto --------------------------------------------------------

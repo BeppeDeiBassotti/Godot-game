@@ -84,6 +84,7 @@ func _ready() -> void:
 		feel = FeelParams.load_default()
 	apply_feel()
 	bends_to_pick_up = false  # il giocatore raccoglie al volo, senza chinarsi
+	pushes_npcs = true  # camminando contro un abitante lo sposta un po'
 	super._ready()
 	landed.connect(_on_landed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
