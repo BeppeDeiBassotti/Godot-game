@@ -16,6 +16,9 @@ const EXTRA := "res://tools/voci/altre/%s.gd"
 ## Le battute degli stati d'animo (paura, fretta, scosso, giù di morale, rancore): un
 ## file per abitante, a parte per lo stesso motivo.
 const MOODS := "res://tools/voci/stati/%s.gd"
+## Le battute delle reazioni (controlli, modi, bestie, risse, allarme, porte, banco): un
+## file per abitante, a parte per lo stesso motivo.
+const REACTIONS := "res://tools/voci/reazioni/%s.gd"
 
 
 func _init() -> void:
@@ -42,6 +45,10 @@ func _init() -> void:
 		if ResourceLoader.exists(moods) and not FileAccess.file_exists(DialogueSources.voice_path(v.npc_id)):
 			var dark: Dictionary = (load(moods) as GDScript).call("lines")
 			v.book.lines.append_array(V.book(v.npc_id, dark).lines)
+		var reactions := REACTIONS % v.npc_id
+		if ResourceLoader.exists(reactions) and not FileAccess.file_exists(DialogueSources.voice_path(v.npc_id)):
+			var more_lines: Dictionary = (load(reactions) as GDScript).call("lines")
+			v.book.lines.append_array(V.book(v.npc_id, more_lines).lines)
 		var err := ResourceSaver.save(v, VoiceProfile.DIR % v.npc_id)
 		print("%s: %d frasi, %s" % [v.npc_id, v.book.lines.size(), "ok" if err == OK else "ERRORE %d" % err])
 		failed = failed or err != OK
