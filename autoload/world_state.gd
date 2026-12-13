@@ -65,6 +65,9 @@ signal debts_changed
 signal npc_event(npc_id: StringName, kind: StringName, detail: Dictionary)
 @warning_ignore("unused_signal")
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
+## Una bestia colpita o ammazzata (anche senza nome e senza testimoni): per il registro della partita.
+@warning_ignore("unused_signal")
+signal animal_hit_reported(attacker_id: StringName, animal_id: StringName, label: String, killed: bool, witnesses: Array)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
 ## Un abitante è morto (per sempre) o è stato soccorso, o qualcuno va a soccorrerlo.
@@ -757,8 +760,8 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 
 
 ## Un animale colpito (actors/animal/animal.gd): vedi WorldCombat.report_animal_hit().
-func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
-	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos)
+func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3, label := "") -> void:
+	combat.report_animal_hit(attacker_id, animal_id, owner_npc, killed, pos, label)
 
 
 ## Il giocatore è stato `hours` ore di gioco nel bosco di notte (`haunting`) o fuori:

@@ -127,14 +127,28 @@ func report_shot(shooter_id: StringName, pos: Vector3, radius: float, explosion:
 ## Un animale colpito. Se ha un padrone (AnimalRegistry) è un fatto contro il padrone;
 ## se muore, resta morto per sempre. `animal_id` è il nome (vuoto per le bestie senza
 ## nome), `owner_npc` il padrone (vuoto = selvatica).
-func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3) -> void:
+func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3, label := "") -> void:
 	# una bestia colpita si fa sentire: chi è lì intorno si gira, qualcuno va a vedere
+	# (il padrone che sente la sua ci va sempre: yelp_owner)
+	_yelp = {"owner": owner_npc, "pos": pos}
 	_w.noise_made.emit(pos, AnimalHarm.YELP_RADIUS, AnimalHarm.YELP_KIND)
 	if killed and animal_id != &"":
 		_w.animals.kill(animal_id, attacker_id, pos)
-	if attacker_id == &"" or owner_npc == &"" or owner_npc == attacker_id:
-		return
 	var witnesses: Array[StringName] = []
+	if attacker_id == &"" or owner_npc == attacker_id:
+		_w.animal_hit_reported.emit(attacker_id, animal_id, label, killed, witnesses)
+		return
+	if owner_npc == &"":
+		# una bestia con un nome ma di nessuno (il gatto della piazza): chi vede se lo ricorda
+		if animal_id != &"" and killed:
+			for mind: NpcMind in _w.seeing(attacker_id):
+				witnesses.append(mind.npc_id)
+			if not witnesses.is_empty():
+				var stray := RumorBus.make_fact(attacker_id, AnimalHarm.VERB_KILLED, &"", _w.place_at(pos, 8.0), AnimalHarm.WEIGHT_STRAY)
+				stray.about = animal_id
+				RumorBus.report(stray, witnesses)
+		_w.animal_hit_reported.emit(attacker_id, animal_id, label, killed, witnesses)
+		return
 	for mind: NpcMind in _w.seeing(attacker_id):
 		witnesses.append(mind.npc_id)
 		if mind.npc_id == owner_npc:
@@ -151,6 +165,16 @@ func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc
 		# chi l'ha visto non se lo tiene per ore: lo grida e qualcuno va dall'appuntato
 		if animal_id != &"":
 			_w.alarm_watch.on_animal_hit(attacker_id, animal_id, owner_npc, killed, pos, witnesses)
+	_w.animal_hit_reported.emit(attacker_id, animal_id, label, killed, witnesses)
+
+
+## L'ultimo guaito: di chi era la bestia e dove (per chi lo sente subito dopo, NpcInvestigate).
+var _yelp := {}
+
+
+## `npc_id` è il padrone della bestia che ha appena guaito vicino a `point`?
+func yelp_owner(npc_id: StringName, point: Vector3) -> bool:
+	return not _yelp.is_empty() and _yelp["owner"] == npc_id and npc_id != &"" and (_yelp["pos"] as Vector3).distance_to(point) < 1.0
 
 
 ## Il padrone che torna a casa e trova morta una sua bestia che nessuno gli ha visto

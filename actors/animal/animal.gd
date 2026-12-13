@@ -301,7 +301,7 @@ func take_hit(damage: float, _point: Vector3, dir: Vector3, _item_id: StringName
 		_last_attacker = attacker
 	velocity += dir * 2.0
 	var killed := brain.hurt(damage, NatureWorld.now())
-	WorldState.report_animal_hit(attacker_id, animal_id, owner_id(), killed, global_position)
+	WorldState.report_animal_hit(attacker_id, animal_id, owner_id(), killed, global_position, definition.pet_name if definition.pet_name != "" else definition.display_name)
 	if killed:
 		_die()
 

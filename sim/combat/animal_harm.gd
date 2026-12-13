@@ -10,6 +10,8 @@ const VERB_HURT := &"hurt_animal"
 const VERB_KILLED := &"killed_animal"
 const WEIGHT_HURT := -30.0
 const WEIGHT_KILLED := -70.0
+## Ammazzare una bestia del paese che non è di nessuno (il gatto della piazza).
+const WEIGHT_STRAY := -40.0
 ## Il padrone che vede ferire la sua bestia: grado di ostilità (ucciderla è peggio).
 const OWNER_LEVEL_HURT := Hostility.Level.WARNING
 const OWNER_LEVEL_KILLED := Hostility.Level.HOSTILE
@@ -42,6 +44,7 @@ const LINES := {
 	&"bestia_avvertimento": "Ehi! Giù le mani dalla mia bestia!",
 	&"bestia_ostile": "Le mie bestie non si toccano! Sparisci!",
 	&"bestia_fuga": "Aiuto! Mi ammazza le bestie!",
+	&"bestia_morta": "Non c'è più. Me l'hanno ammazzata.",
 }
 ## I fatti di roba: se l'ultimo torto è uno di questi, le parole sono quelle dei furti.
 const THEFT_VERBS: Array[StringName] = [&"stole_from", &"stole", &"took_away", &"moved_thing", &"missing_item", &"carries_item_of"]

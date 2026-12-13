@@ -308,3 +308,27 @@ func test_the_collar_in_hand_tells_the_owner() -> void:
 	assert_eq(facts[0].about, &"cane_ottavio")
 	assert_true(ottavio.hostility_toward(P) >= Hostility.Level.HOSTILE)
 	assert_eq(AnimalHarm.notice_collar(ottavio, reg, P, collar, &"piazzetta").size(), 0, "una volta sola")
+
+
+func test_two_animals_of_one_owner_are_two_memories() -> void:
+	# prova di gioco 13/12: Ginevra ferita e poi Otto ammazzato diventavano un ricordo solo
+	var ottavio := _mind(&"ottavio")
+	var a := _fact(AnimalHarm.VERB_KILLED, &"ottavio", 5.0)
+	a.about = &"ginevra"
+	var b := _fact(AnimalHarm.VERB_KILLED, &"ottavio", 6.0)
+	b.about = &"cane_ottavio"
+	ottavio.memory.add(a)
+	ottavio.memory.add(b)
+	var told: PackedStringArray = []
+	for m: Memory in ottavio.memory.memories:
+		if m.verb == AnimalHarm.VERB_KILLED:
+			told.append(MemoryText.describe(m, {&"ottavio": "Ottavio"}))
+	assert_eq(told.size(), 2, "una per bestia")
+	assert_true(" ".join(told).contains("Otto, il cane"), " ".join(told))
+	# il gatto della piazza non è di nessuno: il fatto si dice senza padrone
+	var cat := _fact(AnimalHarm.VERB_KILLED, &"", 7.0)
+	cat.about = &"gatto"
+	assert_true(MemoryText.describe(cat, {}).contains("ha ammazzato il gatto della piazza"), MemoryText.describe(cat, {}))
+	# il padrone che sente guaire la sua bestia va a vedere, anche se non è curioso né coraggioso
+	assert_eq(Investigate.role(AnimalHarm.YELP_KIND, Reflex.Grade.GLANCE, 5.0, 0.0, 0.0, false, 3, true), Investigate.Role.GO)
+	assert_eq(Investigate.role(AnimalHarm.YELP_KIND, Reflex.Grade.GLANCE, 5.0, 0.0, 0.0, false, 3, false), Investigate.Role.NONE)

@@ -62,6 +62,15 @@ func connect_all() -> void:
 	WorldState.armed_seen.connect(func(npc: StringName, situation: StringName, values: Dictionary) -> void:
 		var item := String(values.get("arma", values.get("oggetto", "")))
 		_ev(EventLog.Kind.EVENTO, "%s vede il giocatore%s e lo dice (%s)" % [_n(npc), " con " + item if item != "" else "", situation], [npc]))
+	WorldState.animal_hit_reported.connect(func(attacker: StringName, animal_id: StringName, label: String, killed: bool, witnesses: Array) -> void:
+		var seen: PackedStringArray = []
+		var who: Array[StringName] = [attacker]
+		for id: Variant in witnesses:
+			seen.append(_n(StringName(id)))
+			who.append(StringName(id))
+		_ev(EventLog.Kind.EVENTO, "%s %s %s%s · %s" % [_n(attacker) if attacker != &"" else "qualcosa", "ammazza" if killed else "ferisce",
+			label if label != "" else "una bestia", " (%s)" % animal_id if animal_id != &"" else " (senza nome: nessuno la ricorderà)",
+			"visto da: " + ", ".join(seen) if not seen.is_empty() else "nessuno ha visto"], who))
 	WorldState.hit_reported.connect(func(attacker: StringName, victim: StringName, knocked_out: bool, reactions: Dictionary) -> void:
 		var how: PackedStringArray = []
 		for id: Variant in reactions:
