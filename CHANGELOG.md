@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
-- **Bill AI: Bill guidato per intero da Claude Haiku** (esperimento): con l'interruttore *Esc → Gameplay → Bill AI* acceso e la chiave API (la stessa della sfera, F2), è Haiku a decidere cosa fa Bill, dove va, con chi parla e cosa racconta in giro, e a scrivere le sue risposte quando gli parli (anche per le righe numerate). Sceglie solo tra le azioni che il gioco permette in quel momento e vede tutto quello che sa il Bill di sempre. Ogni decisione è in F4 con il perché, e per intero in `registri/bill_ai_<data>.md`. Spento, senza chiave o senza internet Bill torna quello di sempre. Guida: `docs/BILL_AI.md`.
+- **Bill AI: Bill guidato per intero da Claude Haiku** (PR #322, esperimento): con l'interruttore *Esc → Gameplay → Bill AI* acceso e la chiave API (la stessa della sfera, F2), è Haiku a decidere cosa fa Bill, dove va, con chi parla e cosa racconta in giro, e a scrivere le sue risposte quando gli parli (anche per le righe numerate). Sceglie solo tra le azioni che il gioco permette in quel momento e vede tutto quello che sa il Bill di sempre. Ogni decisione è in F4 con il perché, e per intero in `registri/bill_ai_<data>.md`. Spento, senza chiave o senza internet Bill torna quello di sempre. Guida: `docs/BILL_AI.md`.
 
 ### Oggetti
 - **Corretto: in prima persona si vedevano faccia e capelli** (errore della PR #311): ora il corpo del giocatore è nascosto del tutto.
