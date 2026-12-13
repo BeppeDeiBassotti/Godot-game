@@ -152,6 +152,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Agenda e obiettivi (`agenda_e_obiettivi.md`)
 - **Agenda**: impegni fissi morbidi con orario, tolleranza ed esito; saltarne uno pesa sull'umore. Carte all'osteria il giovedì alle 21, messa la domenica, scuola la mattina, giornate tipo per ognuno. Un sistema che vuole far fare qualcosa a un NPC **aggiunge una voce d'agenda**, non forza `mind.current`.
+- **Giornate diverse** (13/12/2026): tipo di giornata per abitante (`DayFlavor`), voglie del giorno, meteo, domenica, impegni da poco spostati o saltati, un'uscita in più, passeggiate per tutti. **Prossimo (approvato dall'utente il 13/12)**: vestiti come oggetti intercambiabili (capi con padrone, armadio in casa, abitanti che si cambiano dall'armadio, il giocatore che li indossa e chi li riconosce), thread "Rendere più varia la routine degli abitanti".
 - **Obiettivi a più passi** (O1–O4): la legna per l'inverno di Ernesto, la cena del sabato di Rosa, obiettivi che nascono da soli (Don Livio visita chi sta male, Giulia fotografa i larici, Ottavio si rimette in pari), scopo di vita di ognuno, favori chiesti dal giocatore che diventano obiettivi dell'NPC, riservatezza sui fallimenti.
 
 ### Rapporti (`rapporti.md`)

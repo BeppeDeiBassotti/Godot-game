@@ -175,8 +175,9 @@ func _init() -> void:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
 		add_interests(def)
+		add_leisure(def)
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
-	_check(ResourceSaver.save(add_interests(patch_ernesto(load("res://data/npcs/ernesto.tres"))), "res://data/npcs/ernesto.tres"), &"ernesto")
+	_check(ResourceSaver.save(add_leisure(add_interests(patch_ernesto(load("res://data/npcs/ernesto.tres")))), "res://data/npcs/ernesto.tres"), &"ernesto")
 	for id: StringName in ASPETTI:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
@@ -816,6 +817,20 @@ static func evening_grappa() -> NpcAction:
 
 
 ## Aggiunge ai gusti gli argomenti preferiti e detestati, e il gioco che ha (INTERESTS).
+## Il tempo libero di tutti (DayFlavor li pesa a seconda della giornata): due passi in
+## piazza, dove si incontra gente, e una passeggiata nel bosco (solo i grandi). Peso
+## basso: vincono solo quando non c'è altro da fare, e non tutti i giorni.
+func add_leisure(d: NpcDefinition) -> NpcDefinition:
+	var ids: Array[StringName] = []
+	for a: NpcAction in d.actions:
+		ids.append(a.id)
+	if not ids.has(&"due_passi"):
+		d.actions.append(act(T, &"due_passi", "Due passi in paese", &"guardarsi_intorno", &"piazzetta", 0.75, 0.3, {&"divertimento": 8.0, &"socialita": 5.0}, [need_c(&"divertimento"), window(9.0, 19.5)], []))
+	if d.age >= 16 and not ids.has(&"passeggiata_bosco"):
+		d.actions.append(act(A, &"passeggiata_bosco", "Passeggiata nel bosco", &"guardarsi_intorno", &"bosco", 1.0, 0.22, {&"divertimento": 14.0}, [need_c(&"divertimento"), window(9.5, 17.5)], []))
+	return d
+
+
 func add_interests(d: NpcDefinition) -> NpcDefinition:
 	var pair: Array = INTERESTS.get(d.id, [[], []])
 	for id: StringName in pair[0]:
