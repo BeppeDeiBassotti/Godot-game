@@ -59,7 +59,9 @@ func interact(by: Node) -> void:
 		return
 	Audio.play_at(&"porta_apri", global_position + Vector3.UP * 0.5, -10.0, 10.0)
 	if by != null and by.has_method(&"show_container"):
-		ClueSpot.found_in(get_tree(), container_id)  # gli indizi chiusi qui dentro
+		# gli indizi chiusi qui dentro: li tira fuori e li posa davanti, da esaminare con E
+		if by is Node3D and ClueSpot.reveal_in(get_tree(), self, container_id, by as Node3D) > 0:
+			UsableFixture._toast(by, "Dentro c'è qualcosa di strano: l'hai tirato fuori e posato davanti.")
 		by.call(&"show_container", inventory, display_name)
 		return
 	var names: PackedStringArray = []

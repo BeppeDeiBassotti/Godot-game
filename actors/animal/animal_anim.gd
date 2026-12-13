@@ -58,6 +58,18 @@ func update(speed: float, walk_speed: float, asleep: bool) -> void:
 		_play("Walk", clampf(speed / maxf(walk_speed, 0.1), 0.6, 1.6))
 
 
+## Come update() ma per chi è in sella: passo fino a una certa velocità, poi galoppo.
+func update_ridden(speed: float) -> void:
+	if _current == "Death":
+		return
+	if speed < STILL or not walks():
+		_play("Idle", 1.0)
+	elif speed > 4.5 and _player.has_animation(PREFIX + "Run"):
+		_play("Run", clampf(speed / 7.0, 0.9, 1.4))
+	else:
+		_play("Walk", clampf(speed / 2.4, 0.7, 1.6))
+
+
 func die() -> void:
 	_play("Death", 1.0)
 

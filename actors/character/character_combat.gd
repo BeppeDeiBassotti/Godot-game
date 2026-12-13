@@ -8,6 +8,20 @@ extends RefCounted
 
 ## Entro questi metri chi è lì si volta quando uno finisce a terra (Reflex, stimolo `a_terra`).
 const FALL_SEEN_METERS := 12.0
+## Un fendente è "caricato" (tenuto premuto, BlockRules.charged_damage) da questo
+## multiplo del danno base: alla testa fa svenire, un colpo normale stordisce soltanto.
+const CHARGED_FROM := 1.4
+## Ore di gioco a terra svenuti dopo un colpo caricato alla testa (1 ora = 150 s reali).
+const HEAD_KNOCKOUT_HOURS := 0.4
+## Secondi da stordito (scoperto, barcolla) dopo un colpo normale alla testa.
+const HEAD_DAZE_SECONDS := 0.9
+## Spinta (m/s) data al pezzo colpito quando il morto diventa fantoccio.
+const DEATH_KICK_HEAD := 3.5
+const DEATH_KICK_BODY := 1.2
+const DEATH_KICK_BLAST := 6.0
+## Un'esplosione ferisce il busto e le gambe: quota del danno su ognuna.
+const BLAST_TORSO := 0.5
+const BLAST_LEGS := 0.3
 
 var _body: Character
 var _left := 0.0  # secondi prima del prossimo pugno
@@ -147,16 +161,21 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	if cond.is_dead():
 		return
 	var feet := _body.global_position.y
-	var zone := CombatRules.zone_at(point.y - feet, _body.stand_height)
 	var weapon := WeaponData.for_item(item_id) if item_id != CombatRules.FIST else null
+	# la parte colpita (Wounds): altezza dai piedi e quanto è di lato rispetto all'asse
+	var local := _body.global_basis.inverse() * (point - _body.global_position)
+	var part := Wounds.part_at((point.y - feet) / maxf(_body.stand_height, 0.1), local.x)
+	var zone := Wounds.zone_of(part)
 	# un'esplosione (razzo, granata) prende tutto il corpo: niente zone
 	var blast := weapon != null and weapon.explodes()
+	var charged := weapon != null and not weapon.is_firearm() and not blast and damage >= weapon.damage * CHARGED_FROM
 	var amount := CombatRules.blast_damage(damage) if blast else CombatRules.damage_for(item_id, zone, damage, weapon.head_factor if weapon != null else -1.0)
 	amount *= CombatRules.resist_factor(weapon, _body.resistance)
 	var guard := _guard(weapon, dir, amount, attacker_id)
 	if guard <= 0.0:
 		return  # parato a tempo: niente danno, e chi colpiva resta scoperto
 	amount *= guard
+	var was_down := cond.is_knocked_out(now)  # già a terra: niente reazione, niente caduta
 	var is_player := _body.character_id == AgentState.PLAYER_ID
 	# lame, armi da fuoco ed esplosioni possono uccidere; il giocatore non resta
 	# moribondo: muore subito e si risveglia malconcio (ui/condition_overlay.gd)
@@ -167,11 +186,13 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 		outcome = cond.take_damage(amount, now, attacker_id, CombatRules.knockout_hours(is_player), lethal, outright)
 	if outcome == CombatRules.Outcome.NONE:
 		return
+	if not _body.unharmable:
+		outcome = _wound(part, amount, weapon, blast, charged, outcome, now, attacker_id)
 	var down := outcome != CombatRules.Outcome.HURT
 	var push := Vector3(dir.x, 0.0, dir.z).normalized() * CombatRules.knockback(zone)
 	_body.velocity += push
-	if _body.model != null and not down:
-		_body.model.play_action(&"colpito")
+	if not was_down:
+		_react(outcome, &"busto" if blast else part, dir, blast)
 	if item_id == CombatRules.FIST:
 		_body.play_sound(&"colpo")  # i colpi con le armi li suona già l'audio delle mani
 	if _body.is_inside_tree():
@@ -181,6 +202,57 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	if down and _body.is_inside_tree():
 		WorldState.noise_made.emit(_body.global_position, FALL_SEEN_METERS, &"a_terra")  # chi è lì si volta (Reflex)
 	_body.got_hit.emit(attacker_id, amount, down)
+
+
+## Il corpo reagisce dove è stato colpito: la parte scatta (colpito_<parte>), chi va a
+## terra crolla (crollare), chi muore fa un attimo di morte (morte_testa, morte_busto,
+## morte_gamba_<lato>) e poi diventa un fantoccio con la spinta nel punto colpito.
+func _react(outcome: CombatRules.Outcome, part: StringName, dir: Vector3, blast: bool) -> void:
+	if _body.model == null:
+		return
+	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
+	match outcome:
+		CombatRules.Outcome.HURT:
+			var anim := StringName("colpito_" + String(part))
+			_body.model.play_action(anim if _body.model.anim.has_animation(anim) else &"colpito")
+		CombatRules.Outcome.DEAD:
+			if blast:
+				_body.begin_death(&"", &"Spine", flat * DEATH_KICK_BLAST + Vector3.UP * 2.0)
+			elif part == Wounds.HEAD:
+				_body.begin_death(&"morte_testa", &"Head", flat * DEATH_KICK_HEAD + Vector3.UP * 0.5)
+			elif part == Wounds.LEG_L or part == Wounds.LEG_R:
+				_body.begin_death(StringName("morte_" + String(part)), &"Hips", flat * DEATH_KICK_BODY)
+			else:
+				_body.begin_death(&"morte_busto", &"Spine", flat * DEATH_KICK_BODY)
+		_:
+			_body.model.play_action(&"crollare")  # moribondo o svenuto: le ginocchia cedono
+
+
+## Le ferite del colpo (Wounds) e cosa fanno subito: la testa stordisce o fa svenire
+## (solo un colpo caricato), un braccio ferito molla la presa. Restituisce l'esito,
+## che diventa KNOCKED_OUT se il colpo alla testa l'ha mandato a terra.
+func _wound(part: StringName, amount: float, weapon: WeaponData, blast: bool, charged: bool,
+		outcome: CombatRules.Outcome, now: float, attacker_id: StringName) -> CombatRules.Outcome:
+	var cond := _body.agent.condition
+	var kind := Wounds.kind_of(weapon)
+	if blast:
+		cond.wounds.hit(Wounds.TORSO, amount * BLAST_TORSO, kind, attacker_id)
+		cond.wounds.hit(Wounds.LEG_L, amount * BLAST_LEGS, kind, attacker_id)
+		cond.wounds.hit(Wounds.LEG_R, amount * BLAST_LEGS, kind, attacker_id)
+		return outcome
+	cond.wounds.hit(part, amount, kind, attacker_id)
+	if outcome != CombatRules.Outcome.HURT:
+		return outcome
+	if part == Wounds.HEAD and weapon != null and not weapon.is_firearm():
+		if charged and cond.knock_out(now, HEAD_KNOCKOUT_HOURS if _body.character_id != AgentState.PLAYER_ID else CombatRules.PLAYER_KNOCKOUT_HOURS, attacker_id):
+			return CombatRules.Outcome.KNOCKED_OUT
+		stagger(HEAD_DAZE_SECONDS)
+	var hand := cond.wounds.drops_from(part)
+	if hand != &"" and _body.is_inside_tree():
+		var held: ItemInstance = _body.agent.equipped_in(hand)
+		if held != null:
+			_body.call_deferred(&"drop", held)  # il braccio non tiene più: cade a terra
+	return outcome
 
 
 ## La guardia davanti a un colpo: quanto danno passa (0..1). Misura l'angolo tra dove

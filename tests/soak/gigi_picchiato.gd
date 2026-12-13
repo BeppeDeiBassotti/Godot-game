@@ -48,7 +48,19 @@ func _physics_process(_delta: float) -> bool:
 		var rel := mind.relationship_with(&"player")
 		rel.hostility = Hostility.Level.FLEEING
 		rel.hostility_hours_left = Hostility.DURATION_HOURS[Hostility.Level.FLEEING] - 0.35
-		_player.global_position = _npc.global_position + Vector3(0.0, 0.1, 9.0)
+		# in piazza, all'aperto (a casa sua i muri non lasciano arrivare il giocatore)
+		_npc.global_position = Vector3(-3.0, 0.1, 0.5)
+		# un punto a 9 m in vista di Gigi, senza muri in mezzo
+		var space := _npc.get_world_3d().direct_space_state
+		var start := _npc.global_position + Vector3(0.0, 0.1, 9.0)
+		for i in 16:
+			var dir := Vector3(sin(i * TAU / 16.0), 0.0, cos(i * TAU / 16.0))
+			var q := PhysicsRayQueryParameters3D.create(_npc.global_position + Vector3.UP, _npc.global_position + Vector3.UP + dir * 10.0 + Vector3.DOWN * 0.5)
+			q.exclude = [_npc.get_rid(), _player.get_rid()]
+			if space.intersect_ray(q).is_empty():
+				start = _npc.global_position + dir * 9.0 + Vector3(0.0, 0.1, 0.0)
+				break
+		_player.global_position = start
 		return false
 	if _f < 300:
 		# il giocatore gli va incontro camminando, a mani vuote

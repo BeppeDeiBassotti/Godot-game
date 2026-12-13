@@ -31,6 +31,8 @@ var _owner_node: Node3D
 var _last_outside := Vector3.INF
 var _last_attacker: Node3D
 var _dig_left := 0.0
+## Chi lo sta cavalcando adesso (null = nessuno): vedi la sezione "cavalcare".
+var rider: Character
 var _hours_since_dig := 0.0
 var _label: Label3D
 var _sound_left := 0.0
@@ -95,6 +97,9 @@ func _snap_to_ground() -> void:
 
 func _physics_process(delta: float) -> void:
 	if animal_id != &"" and _away():
+		return
+	if rider != null:
+		_ride(delta)
 		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -197,15 +202,24 @@ func _play_sound(id: StringName = &"") -> void:
 # --- carezze ------------------------------------------------------------------------------
 ## Suggerimento sotto il mirino: solo le bestie che si lasciano toccare.
 func interaction_hint() -> String:
-	if brain == null or not brain.can_be_petted():
+	if brain == null or rider != null:
 		return ""
-	return "E: accarezza %s" % definition.pet_name
+	var act := _ride_action(_character_with_id(AgentState.PLAYER_ID))
+	if act == RideRules.NEEDS_SADDLE:
+		# senza la sella si può solo accarezzarlo: lo dice il suggerimento
+		return "E: accarezza %s · serve una sella per montarlo" % definition.pet_name
+	var pet := "E: accarezza %s" % definition.pet_name if brain.can_be_petted() else ""
+	return RideRules.hint(act, pet, definition.pet_name)
 
 
 ## Il giocatore (o chiunque) preme E guardandolo: lo accarezza. Se si lascia fare si
 ## gira verso di lui, fa il verso e la sua reazione ("fa le fusa"); se no si scansa.
 func interact(by: Node) -> void:
-	if brain == null:
+	if brain == null or rider != null:
+		return
+	var act := _ride_action(by)
+	if act == RideRules.MOUNT or act == RideRules.SADDLE_AND_MOUNT:
+		_mount(by as Character, act == RideRules.SADDLE_AND_MOUNT)
 		return
 	var result := brain.pet(NatureWorld.now(), _rng)
 	if result == AnimalBrain.PetResult.NO:
@@ -318,6 +332,7 @@ func _hit_attacker() -> void:
 
 
 func _die() -> void:
+	dismount()
 	died.emit(self)
 	collision_layer = 0
 	if _anim != null and _anim.can_die():
@@ -335,6 +350,88 @@ func _die() -> void:
 			get_parent().add_child(p)
 			p.global_position = global_position + Vector3(_rng.randf_range(-0.4, 0.4), 0.4 + i * 0.1, _rng.randf_range(-0.4, 0.4))
 	get_tree().create_timer(90.0).timeout.connect(queue_free)
+
+
+# --- cavalcare ------------------------------------------------------------------------------
+## La sella è già sul cavallo (sta nel registro, quindi si salva con la partita).
+func is_saddled() -> bool:
+	return animal_id != &"" and WorldState.animals.is_saddled(animal_id)
+
+
+func _ride_action(by: Node) -> StringName:
+	var who := by as Character
+	var has := who != null and who.inventory != null and who.inventory.count(RideRules.SADDLE_ID) > 0
+	return RideRules.action(definition.rideable and animal_id != &"" and brain.mode != AnimalBrain.Mode.DEAD, is_saddled(), has)
+
+
+## Il giocatore sale (mettendo prima la sella, se ce l'ha con sé). Una bestia che sta
+## scappando o che è arrabbiata non si lascia montare.
+func _mount(who: Character, with_saddle: bool) -> void:
+	if who == null or not who.has_method(&"mount"):
+		return
+	if brain.mode == AnimalBrain.Mode.FLEE or brain.mode == AnimalBrain.Mode.CHARGE:
+		_show_text("%s non si lascia avvicinare" % _capitalized(definition.pet_name))
+		return
+	if with_saddle:
+		var saddle := who.inventory.find(RideRules.SADDLE_ID)
+		if saddle == null or not Inventory.consume(saddle, who.inventory, who.character_id, GameClock.time.total_hours):
+			return
+		WorldState.animals.set_saddled(animal_id, true)
+		_show_text("Metti la sella a %s" % definition.pet_name)
+		_play_sound(definition.pet_sound)
+	rider = who
+	brain.target = global_position
+	brain.mode = AnimalBrain.Mode.IDLE
+	add_collision_exception_with(who)
+	who.mount(self)
+
+
+## Smonta chi è in sella (a mano o perché il cavallo muore). Il cavallo resta dov'è.
+func dismount() -> void:
+	if rider == null:
+		return
+	var who := rider
+	rider = null
+	remove_collision_exception_with(who)
+	brain.home = global_position
+	brain.target = global_position
+	# scesa la sella, il cavallo si fida: per un po' non scappa da chi l'ha montato
+	brain.calm_until = NatureWorld.now() + 1.0
+	brain.mode = AnimalBrain.Mode.IDLE
+	if is_instance_valid(who) and who.has_method(&"dismount"):
+		who.dismount(global_position + global_basis.x * -RideRules.DISMOUNT_SIDE + Vector3.UP * 0.3)
+
+
+## Ogni passo con qualcuno in sella: i tasti dicono dove andare, il cavallo cammina o galoppa.
+func _ride(delta: float) -> void:
+	if not is_instance_valid(rider) or rider.is_dead():
+		dismount()
+		return
+	var dir := Vector3.ZERO
+	var backwards := false
+	var gallop := false
+	if not rider.controls_locked():
+		dir = rider.ride_input()
+		backwards = rider.ride_backwards()
+		gallop = rider.wants_sprint
+	var want := RideRules.target_velocity(dir, backwards, gallop)
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	velocity.x = move_toward(velocity.x, want.x, RideRules.ACCEL * delta)
+	velocity.z = move_toward(velocity.z, want.z, RideRules.ACCEL * delta)
+	move_and_slide()
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() > 0.3:
+		# il muso va dove si cammina; indietro invece guarda ancora avanti
+		var heading := -flat if backwards else flat
+		rotation.y = lerp_angle(rotation.y, atan2(-heading.x, -heading.z), 1.0 - exp(-6.0 * delta))
+	if _anim != null and _anim.walks():
+		_anim.update_ridden(flat.length())
+
+
+## Dove sta in sella il giocatore: sopra il cavallo, un po' indietro.
+func seat_position() -> Vector3:
+	return global_position + Vector3.UP * RideRules.SEAT_HEIGHT + global_basis.z * RideRules.SEAT_BACK
 
 
 # --- tartufi -------------------------------------------------------------------------------
