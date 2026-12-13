@@ -243,6 +243,7 @@ func rescue(victim_id: StringName, rescuer_id: StringName) -> bool:
 		witnesses.append(rescuer_id)
 	var place: StringName = _w.npc_places.get(victim_id, &"")
 	RumorBus.report(RumorBus.make_fact(rescuer_id, Mortality.VERB_SAVED, victim_id, place, Mortality.WEIGHT[Mortality.VERB_SAVED]), witnesses)
+	_w.alarm_watch.on_rescued(victim_id, rescuer_id)
 	_w.rescued.emit(victim_id, rescuer_id)
 	return true
 

@@ -145,6 +145,24 @@ func errand_of(npc_id: StringName) -> Alarm:
 	return alarm if alarm.note_of(npc_id).role in [AlarmRules.Role.CHECK, AlarmRules.Role.WARN, AlarmRules.Role.CONFRONT] else null
 
 
+## `mind` ha appena soccorso `victim_id`: la vittima gli dice chi è stato. Se c'è
+## un'emergenza aperta per lei e la vittima sa il colpevole, il soccorritore lo sa come chi
+## l'ha visto e decide la sua parte (spesso corre dall'autorità). Senza, chi arrivava per
+## primo, prima di ogni grido, lo rimetteva in piedi e non lo diceva a nessuno. True se
+## gliel'ha detto.
+func told_by_victim(victim_id: StringName, mind: NpcMind, now: float, rng: RandomNumberGenerator) -> bool:
+	if mind == null:
+		return false
+	for i in range(alarms.size() - 1, -1, -1):
+		var alarm := alarms[i]
+		var said := alarm.note_of(victim_id)
+		if alarm.victim != victim_id or said == null or not said.knows_who():
+			continue
+		sense(alarm, mind, true, 0.0, now, rng)
+		return true
+	return false
+
+
 ## Chi sa che `victim_id` è stato colpito (l'ha visto, o gliel'hanno gridato): tra loro si
 ## cerca chi lo soccorre anche se da dove sono non lo vedono (Mortality.rescuer_for).
 func informed_of(victim_id: StringName) -> Array[StringName]:

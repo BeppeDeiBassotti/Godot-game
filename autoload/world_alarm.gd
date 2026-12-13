@@ -54,6 +54,13 @@ func on_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules
 	_flush()
 
 
+## Un abitante ha soccorso `victim_id` (WorldCombat.rescue): la vittima gli dice chi è
+## stato, e lui decide cosa fare (AlarmBook.told_by_victim).
+func on_rescued(victim_id: StringName, rescuer_id: StringName) -> void:
+	if _w.alarms.told_by_victim(victim_id, _w.minds.get(rescuer_id), GameClock.time.total_hours, _w.rng):
+		_flush()
+
+
 ## Una bestia con un nome e un padrone ferita o ammazzata (WorldCombat.report_animal_hit):
 ## `witnesses` chi l'ha visto fare. Chi ha visto lo grida e qualcuno corre subito
 ## dall'autorità (il ricordo `hurt_animal` / `killed_animal` passa con la denuncia: Justice
