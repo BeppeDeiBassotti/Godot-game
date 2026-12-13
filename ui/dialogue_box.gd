@@ -148,7 +148,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	var mind: NpcMind = npc.mind
 	# chi è terrorizzato o cammina di fretta non si ferma: battuta sopra la testa (TalkGate)
 	if not at_door and npc.has_method(&"brushes_off") and npc.call(&"brushes_off"):
-		_log(mind.npc_id, "%s non si ferma a parlare e tira dritto (%s)" % [mind.display_name, MoodRules.word(mind, GameClock.time.total_hours)])
+		_log(mind.npc_id, "%s non si ferma a parlare e tira dritto (umore: %s)" % [mind.display_name, MoodRules.word(mind, GameClock.time.total_hours)])
 		npc = null
 		player = null
 		return

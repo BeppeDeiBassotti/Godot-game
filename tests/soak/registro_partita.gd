@@ -97,7 +97,7 @@ func _finish() -> void:
 		print(lines[i])
 	if not text.begins_with("Registro della partita"):
 		_failed.append("manca l'intestazione")
-	if not text.contains("EVENTO  sparo (tuo)"):
+	if not text.contains("EVENTO  sparo del giocatore"):
 		_failed.append("manca la riga dello sparo")
 	if not text.contains("SENTE"):
 		_failed.append("nessuno ha sentito lo sparo")

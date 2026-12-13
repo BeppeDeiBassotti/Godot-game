@@ -33,7 +33,7 @@ func connect_all() -> void:
 	Director.zombie_sent.connect(func(place: StringName, hours: float) -> void:
 		_ev(EventLog.Kind.EVENTO, "uno zombie scende verso %s per %.0f ore" % [MemoryText.pretty(place), hours]))
 	WorldState.theft_witnessed.connect(func(thief: StringName, victim: StringName, witnesses: Array[StringName]) -> void:
-		_ev(EventLog.Kind.EVENTO, "%s visto rubare a %s (testimoni: %s)" % [_n(thief), _n(victim), _names(witnesses)], _join([thief, victim], witnesses)))
+		_ev(EventLog.Kind.EVENTO, "furto di %s ai danni di %s (testimoni: %s)" % [_n(thief), _n(victim), _names(witnesses)], _join([thief, victim], witnesses)))
 	WorldState.door_knocked.connect(func(owner: StringName, visitor: StringName, _door: Node3D, _body: Node3D) -> void:
 		_ev(EventLog.Kind.EVENTO, "%s bussa da %s" % [_n(visitor), _n(owner)], [visitor, owner]))
 	WorldState.intruder_found.connect(func(owner: StringName, intruder: StringName, reaction: int) -> void:
@@ -49,18 +49,18 @@ func connect_all() -> void:
 	WorldState.report_started.connect(func(npc: StringName, dead: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "%s corre ad avvertire della morte di %s" % [_n(npc), _n(dead)], [npc, dead]))
 	WorldState.death_reported.connect(func(informer: StringName, listener: StringName, dead: StringName, culprit: StringName) -> void:
-		_ev(EventLog.Kind.EVENTO, "%s dice a %s che %s è morto%s" % [_n(informer), _n(listener), _n(dead), " (colpevole: %s)" % _n(culprit) if culprit != &"" else ""], [informer, listener, dead, culprit]))
+		_ev(EventLog.Kind.EVENTO, "%s annuncia a %s la morte di %s%s" % [_n(informer), _n(listener), _n(dead), " (colpevole: %s)" % _n(culprit) if culprit != &"" else ""], [informer, listener, dead, culprit]))
 	WorldState.denounced.connect(func(accuser: StringName, listener: StringName, about: StringName, _verdict: int) -> void:
 		_ev(EventLog.Kind.EVENTO, "%s mette in guardia %s su %s" % [_n(accuser), _n(listener), _n(about)], [accuser, listener, about]))
 	WorldState.bond_changed.connect(func(a: StringName, b: StringName, what: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "legame tra %s e %s: %s" % [_n(a), _n(b), what], [a, b]))
 	WorldState.overheard.connect(func(m: Memory, speaker: StringName) -> void:
-		_ev(EventLog.Kind.VOCI, "origli %s: %s" % [_n(speaker), MemoryText.describe(m, RumorBus.names())], [speaker]))
+		_ev(EventLog.Kind.VOCI, "il giocatore origlia %s: %s" % [_n(speaker), MemoryText.describe(m, RumorBus.names())], [speaker]))
 	WorldState.shop_changed.connect(func(place: StringName, open: bool) -> void:
 		_ev(EventLog.Kind.AZIONE, "%s %s" % [MemoryText.pretty(place), "apre" if open else "chiude"]))
 	WorldState.armed_seen.connect(func(npc: StringName, situation: StringName, values: Dictionary) -> void:
 		var item := String(values.get("arma", values.get("oggetto", "")))
-		_ev(EventLog.Kind.EVENTO, "%s ti vede%s e lo dice (%s)" % [_n(npc), " con " + item if item != "" else "", situation], [npc]))
+		_ev(EventLog.Kind.EVENTO, "%s vede il giocatore%s e lo dice (%s)" % [_n(npc), " con " + item if item != "" else "", situation], [npc]))
 	WorldState.hit_reported.connect(func(attacker: StringName, victim: StringName, knocked_out: bool, reactions: Dictionary) -> void:
 		var how: PackedStringArray = []
 		for id: Variant in reactions:
@@ -68,11 +68,11 @@ func connect_all() -> void:
 		_ev(EventLog.Kind.EVENTO, "%s colpisce %s%s%s" % [_n(attacker), _n(victim), ", che va a terra" if knocked_out else "",
 			" · reazioni: " + ", ".join(how) if not how.is_empty() else ""], _join([attacker, victim], _keys(reactions))))
 	WorldState.agent_died.connect(func(npc: StringName, killer: StringName) -> void:
-		_ev(EventLog.Kind.EVENTO, "muore %s%s" % [_n(npc), " (ucciso da %s)" % _n(killer) if killer != &"" else ""], [npc, killer]))
+		_ev(EventLog.Kind.EVENTO, "muore %s%s" % [_n(npc), " (colpo mortale di %s)" % _n(killer) if killer != &"" else ""], [npc, killer]))
 	WorldState.rescue_started.connect(func(rescuer: StringName, victim: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "%s va a soccorrere %s" % [_n(rescuer), _n(victim)], [rescuer, victim]))
 	WorldState.rescued.connect(func(victim: StringName, rescuer: StringName) -> void:
-		_ev(EventLog.Kind.EVENTO, "%s soccorso da %s" % [_n(victim), _n(rescuer)], [victim, rescuer]))
+		_ev(EventLog.Kind.EVENTO, "%s soccorre %s" % [_n(rescuer), _n(victim)], [victim, rescuer]))
 	WorldState.house_job_done.connect(func(job: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "lavoro di casa finito: " + MemoryText.pretty(job)))
 	WorldState.loaded.connect(func() -> void:
@@ -89,7 +89,7 @@ func _n(id: StringName) -> String:
 	if id == &"":
 		return "qualcuno"
 	if id == AgentState.PLAYER_ID:
-		return "tu"
+		return "il giocatore"
 	return GameLog.name_of(id)
 
 

@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Strumenti
-- **I dialoghi nel registro della partita** (PR #296): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi".
+- **I dialoghi nel registro della partita** (PR #296): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi". Sistemata anche la grammatica delle righe: niente più "Gigi trova tu in casa" o "Rosa ora è terrorizzato" (il giocatore è "il giocatore", gli umori sono nomi: terrore, spavento, rabbia).
 
 ### Combattimento
 - **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.

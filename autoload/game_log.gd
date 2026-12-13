@@ -24,6 +24,8 @@ const WATCH_SECONDS := 0.5
 ## Chi resta senza un'azione per tanti secondi reali "non sa cosa fare".
 const IDLE_SECONDS := 10.0
 const NOTE_LOCK := &"nota_problema"
+## Gli umori forti come nomi, che vanno bene per un uomo e per una donna (MoodRules.state).
+const MOOD_NOUNS := {&"": "di nuovo normale", &"terrorizzato": "terrore", &"scosso": "spavento", &"arrabbiato": "rabbia"}
 
 ## Una riga nuova nel registro (la finestra F4 la mostra).
 signal entry_added(entry: EventLog.Entry)
@@ -188,12 +190,13 @@ func _watch_feelings(id: StringName, mind: NpcMind) -> void:
 	var mood := MoodRules.state(mind, now)
 	if _moods.has(id) and _moods[id] != mood:
 		var cause := MoodRules.cause_of(mind, mood) if mood != &"" else &""
-		add(EventLog.Kind.EVENTO, "%s ora è %s%s" % [mind.display_name, String(mood) if mood != &"" else "tranquillo",
+		# il registro non sa il genere degli abitanti: l'umore come nome ("terrore"), non come aggettivo
+		add(EventLog.Kind.EVENTO, "%s: umore %s%s" % [mind.display_name, MOOD_NOUNS.get(mood, String(mood)),
 			" (per: %s)" % MemoryText.pretty(cause) if cause != &"" else ""], [id] as Array[StringName])
 	_moods[id] = mood
 	var r := mind.reaction
 	if r != null and r.felt != Reaction.Kind.NONE and int(_reactions.get(id, r.serial)) != r.serial:
-		add(EventLog.Kind.EVENTO, "%s reagisce verso %s: %s" % [mind.display_name, _who(r.toward), r.describe()], [id, r.toward] as Array[StringName])
+		add(EventLog.Kind.EVENTO, "%s reagisce%s: %s" % [mind.display_name, " verso " + _who(r.toward) if r.toward != &"" else "", r.describe()], [id, r.toward] as Array[StringName])
 	if r != null:
 		_reactions[id] = r.serial
 
@@ -267,8 +270,8 @@ func _on_noise(pos: Vector3, radius: float, kind: StringName) -> void:
 		add(EventLog.Kind.SENTE, "%s sente %s e vede chi è stato (a %.0f m)" % [_who(id), kind,
 			(WorldState.npc_positions[id] as Vector3).distance_to(pos)], [id, shooter] as Array[StringName])
 		all.append(id)
-	add(EventLog.Kind.EVENTO, "%s%s a %s · ti hanno visto: %s · l'hanno sentito: %s" % [kind,
-		" (tuo)" if shooter != &"" else "", _place_text(pos),
+	add(EventLog.Kind.EVENTO, "%s%s a %s · hanno visto chi è stato: %s · l'hanno sentito: %s" % [kind,
+		" del giocatore" if shooter != &"" else "", _place_text(pos),
 		", ".join(saw) if not saw.is_empty() else "nessuno", ", ".join(heard) if not heard.is_empty() else "nessuno"], all)
 
 
@@ -279,7 +282,7 @@ func _place_text(pos: Vector3) -> String:
 
 func _who(id: StringName) -> String:
 	if id == AgentState.PLAYER_ID:
-		return "te"
+		return "il giocatore"
 	if id == &"":
 		return "nessuno"
 	return name_of(id)
