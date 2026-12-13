@@ -33,7 +33,8 @@ var _scales: Array[Vector3] = []
 
 
 ## Costruisce i pezzi dalla posa attuale del modello; `velocity` = la spinta del colpo.
-func build(model: Node3D, velocity: Vector3) -> void:
+## `kick` (m/s) va in più al pezzo `kick_bone` (la testa per uno sparo alla testa...).
+func build(model: Node3D, velocity: Vector3, kick_bone: StringName = &"", kick := Vector3.ZERO) -> void:
 	_model = model
 	var anim := model.get_node_or_null(^"AnimationPlayer") as AnimationPlayer
 	if anim != null:
@@ -79,6 +80,9 @@ func build(model: Node3D, velocity: Vector3) -> void:
 		total += v
 	for i in _bodies.size():
 		_bodies[i].mass = maxf(MASS * volumes[i] / maxf(total, 0.001), 1.0)
+	if by_name.has(kick_bone) and kick != Vector3.ZERO:
+		var hit: RigidBody3D = by_name[kick_bone]
+		hit.linear_velocity += kick
 
 
 ## Dove sta il bacino (per il corpo che lo segue).

@@ -8,8 +8,14 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Combattimento
+- **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.
+- **Zoppicare e strisciare** (PR #288): animazioni nuove per chi zoppica (gamba rigida, mano sulla coscia) e per chi non si regge (a pancia in giù, si trascina con le braccia). L'abitante a terra con le gambe ferite chiama aiuto; un altro abitante (il medico per primo) o tu con E gli date il primo soccorso e si rialza zoppicando.
+- **Colpi e morti più realistici** (PR #288): chi viene colpito reagisce dove l'hai preso (testa all'indietro, si piega in due, braccio che scatta, ginocchio che cede); chi va a terra crolla sulle ginocchia e poi di schiena, e da moribondo si tiene la ferita e si muove. Chi muore prima ha un attimo di morte (testa all'indietro per uno sparo alla testa, in ginocchio per uno al busto, la gamba che cede) e poi cade come un fantoccio spinto proprio nel punto colpito.
+
 ### Interazione
 - **Al banco si compra e si vende sempre** (PR #286): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
+- **Le voci origliate dicono chi parla e a chi** (PR #293): l'avviso non è più "Hai sentito: …" ma "Hai sentito Rosa dire a Gigi: …"; chi non si è ancora presentato è "uno sconosciuto" ("Hai sentito uno sconosciuto dire a uno sconosciuto: …").
 - **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
@@ -48,7 +54,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Vestiti di Ernesto rifatti, con tre abiti** (PR #265): gilet chiuso con tre bottoni gialli per parte, taschini e fibbia sulla cintura; abito da lavoro con bretelle continue, maniche rimboccate e stivali; pigiama con berretto da notte. Cambia da solo: pigiama per dormire e la sera in casa, lavoro per legna e orto, grembiule solo quando intaglia. Nuovi pezzi di corpo: `BodyMesh.sweep` (strisce continue), `OutfitRules`, `NpcLook`.
 
 ### Interazione
@@ -109,9 +114,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
 - **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri e cestello di gerani, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; cinque tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, aiuola, vaso alto). Tutto in volumi veri, niente superfici piatte.
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; quattro tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, vaso alto). Tutto in volumi veri, niente superfici piatte.
 
 ### Strumenti
@@ -132,8 +135,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Lavori di Ernesto più veri** (PR #263): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (con la lama larga e spessa) fa lo stesso colpo dritto, con meno carica e più in basso, e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso. Corretto: cambiando abito mentre lavora, l'attrezzo in mano non prende più il colore della pelle.
 - **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
 
@@ -268,8 +269,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Visi più diversi e braccia meno rigide**: nasone per Ernesto, Gigi, Aldo e Tóni, orecchie a sventola per Ottavio, Nino, Cuccurullo e Bill; a riposo le braccia sono un po' piegate al gomito invece che dritte come bastoni; il gilet di Ernesto è più chiaro, così nell'ombra non sembra un buco (PR #200).
 - **Luce del giorno più calda e meno blu**: il sole d'autunno è più forte e caldo, le ombre restano fredde ma non tingono più tutto di azzurro. Pelle, intonaci, legno e foglie hanno di nuovo il loro colore e il lastricato della piazza non è più bianco abbagliante. Colori più pieni (tonemap AgX). La notte resta blu con le finestre gialle, e i lampioni illuminano un po' più di prima (PR #180).
 - **Abitanti rifatti da zero**: niente più omini di scatole. Corpo a facce piene con spalle, petto e vita, braccia e gambe che si assottigliano, mani con il pollice, scarpe con tacco e punta, maniche lunghe col polsino e cintura; testa con mascella, naso, orecchie e capelli a calotta, un po' più grande del vero (stile caricaturale). Cappelli, gonne, tonaca, camice, grembiuli, sciarpe, fascia del sindaco e barbe rifatti con la stessa forma; Gigi, il sindaco e l'appuntato hanno la pancia. Tutte le animazioni restano. Costo: circa +2% di triangoli sulla piazza, stesse chiamate di disegno (PR #176).
@@ -388,8 +387,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
 
 ### Mondo
@@ -544,8 +541,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Valle più ricca: 7000 arbusti di sette tipi riempiono il bosco in basso (noccioli, rovi con le more, felci arrugginite, sambuchi lungo il torrente; ginepri e rododendri in alto; ciuffi d'erba secca dappertutto), più fitti sotto gli alberi e a macchie, mai su strade e sentieri; ci si passa attraverso. La strada sterrata ora è ghiaia scura con i solchi delle ruote e l'erba in mezzo, i bordi di strade e sentieri hanno l'erba calpestata e i prati chiazze d'erba secca e muschio. Le montagne lontane sono su tre file di massicci larghi con spalle e canaloni di neve, non più punte tutte uguali (PR #80).
 - Gli abitanti hanno in mano quello che usano: Giulia lavora in piazza seduta sulla panchina con il portatile sulle ginocchia (prima batteva sui tasti nell'aria), fotografa con la macchina fotografica, don Livio legge il breviario, Ernesto zappa con la zappa, spacca la legna con l'accetta e intaglia con coltello e pezzo di legno, Rosa cucina col mestolo e serve con bottiglia e bicchiere, a carte si tengono le carte, a tavola la forchetta e il bicchiere, Ottavio munge col secchio e al pascolo mangia un panino. L'oggetto si vede solo mentre fanno l'attività; dove il mobile ce l'ha già (il portatile sul tavolo di Giulia, la macchina sul treppiede) non se ne aggiunge un secondo (PR #77).
 
@@ -701,8 +696,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Postazioni della routine, seconda parte: orto con aiuole rialzate, vialetti, cancelletto, zappa e annaffiatoio (Ernesto e, nuovo, dietro la canonica), ceppo con l'accetta davanti alla catasta, statuine e trucioli sul banco da intaglio, portatile e macchina fotografica sul tavolo di Giulia e il suo treppiede dietro casa, breviario sulla panchina di don Livio e libri sul suo tavolo, un catino con specchio al piano di sopra di ogni casa, cassetta della posta alla fermata. Ognuno ha il suo punto per l'NPC (`zappare`, `spaccare_legna`, `intagliare`, `scrivere`, `fotografare`, `leggere`, `lavarsi`, `posta`). Ora si arriva anche dietro il banco dell'osteria e dietro l'altare (PR #44).
 - Meno sfarfallii: le facce sovrapposte dei modelli (panchine, cartelli, case, fioriere) vengono separate da sole quando si generano (`lowpoly.fix_coplanar`); capelli e fronte degli NPC non si compenetrano più (PR #30).
 - Ante delle porte, botola, comodino, baule, credenza, frigorifero d'epoca; 15 ricordi raccoglibili (lettere, fotografie, diari, banconote, barattolo di monete) con una storia per ogni casa (PR #19).
@@ -759,8 +752,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Modelli low-poly generati da codice (`tools/modelli/`, guida in `docs/MODELLI.md`): sei case visitabili dentro (5 NPC + giocatore) e la fontana, con anteprima in `world/anteprima_modelli.tscn` (PR #3).
 
 ### Mondo
