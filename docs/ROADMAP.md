@@ -109,7 +109,7 @@ Lo ZIP o il promemoria di aggiornare la cartella si danno **quando l'utente chie
 
 ### Numeri delle schede
 
-1–17 in `main`; **18** scritta (segreti, indizi e leve); **19** scritta (copertura dei dialoghi e scene scritte a mano, con il primo passo P1 di codice); **20** scritta (case, stanze e allerta); **21** scritta (la casa della zia; primo passo C1 fatto: regole, dati, salvataggio). Riservati dal piano: **22** la voce (LLM), **23** arrivo e partenza. **24** scritta (un'intelligenza seria: stato del momento, priorità, movimento, memoria lunga, scene recitate; primo passo A1 fatto). **25** scritta (reattività: il primo riflesso, vedersi tra abitanti, curiosità, il modo di fare del giocatore, gesti, il mondo; primo passo R1 fatto). Prossimo libero: **26**.
+1–17 in `main`; **18** scritta (segreti, indizi e leve); **19** scritta (copertura dei dialoghi e scene scritte a mano, con il primo passo P1 di codice); **20** scritta (case, stanze e allerta); **21** scritta (la casa della zia; primo passo C1 fatto: regole, dati, salvataggio). Riservati dal piano: **22** la voce (LLM), **23** arrivo e partenza. **24** scritta (un'intelligenza seria: stato del momento, priorità, movimento, memoria lunga, scene recitate; primo passo A1 fatto). **25** scritta (reattività: il primo riflesso, vedersi tra abitanti, curiosità, il modo di fare del giocatore, gesti, il mondo; primo passo R1 fatto). **26** scritta (l'allarme di paese: ognuno sa quello che sa, decide la sua parte, grida, qualcuno avverte sempre l'appuntato; primo passo G1 fatto). Prossimo libero: **27**.
 
 ## 5. Cosa resta delle prime schede
 

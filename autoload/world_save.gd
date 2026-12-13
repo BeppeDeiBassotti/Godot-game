@@ -25,6 +25,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
 	registry.register(&"menti", _save_minds, _load_minds, 50)
 	registry.register(&"legge", _save_law, _load_law, 55)
+	registry.register(&"allarmi", _save_alarms, _load_alarms, 55)
 	registry.register(&"ordinanze", _save_ordinances, _load_ordinances, 56)
 	registry.register(&"segreti", _save_secrets, _load_secrets, 57)
 	registry.register(&"casa", _save_house, _load_house, 58)
@@ -179,6 +180,15 @@ func _save_law() -> Dictionary:
 
 func _load_law(d: Dictionary) -> void:
 	_w.law.load_dict(d)
+
+
+## Le emergenze in corso (scheda 26): cosa ne sa ognuno e che parte si è preso.
+func _save_alarms() -> Dictionary:
+	return _w.alarms.to_dict()
+
+
+func _load_alarms(d: Dictionary) -> void:
+	_w.alarms = AlarmBook.from_dict(d)
 
 
 ## I segreti (scheda 18): patti e conseguenze scattate. Chi sa cosa è nelle menti.

@@ -10,9 +10,6 @@ extends RefCounted
 ## - pay_bail(): il giocatore paga la cauzione dalla porta della cella.
 
 var _w: Node  # WorldState
-## La forza della legge (scheda 17, O3): id -> ora di gioco dell'ultima violenza (colpo
-## dato o sparo). Dura pochi secondi (LawForce.RECENT_VIOLENCE_HOURS): non si salva.
-var _last_violence := {}
 ## Contro chi l'appuntato ha la pistola puntata adesso (&"" = nessuno): i suoi colpi
 ## contro di lui sono in servizio (is_lawful).
 var force_target: StringName = &""
@@ -34,21 +31,6 @@ func officer() -> StringName:
 
 var _officer: StringName = &""
 var _officer_frame := -1
-
-
-## `who` ha appena fatto violenza (ha colpito qualcuno o ha sparato). I colpi in servizio
-## dell'appuntato non contano.
-func note_violence(who: StringName) -> void:
-	if who == &"" or (who == officer() and force_target != &""):
-		return
-	_last_violence[who] = GameClock.time.total_hours
-
-
-## Da quante ore `who` non fa violenza (INF = mai, da quando è partito il gioco).
-func hours_since_violence(who: StringName) -> float:
-	if not _last_violence.has(who):
-		return INF
-	return GameClock.time.total_hours - float(_last_violence[who])
 
 
 ## Il colpo (o lo sparo, `victim_id` vuoto) di `attacker_id` è dell'appuntato in servizio.

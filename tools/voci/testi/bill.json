@@ -4744,6 +4744,166 @@
 			{
 				"testo": "È andato giù! Io lo so com'è, per terra."
 			}
+		],
+		"allarme_fuga": [
+			{
+				"testo": "Capo! {colpevole} ha un'arma! Via, via! Non sono stato io!"
+			},
+			{
+				"testo": "È {colpevole}! Scappate! Io scappo per primo!"
+			}
+		],
+		"allarme_fuga_boh": [
+			{
+				"testo": "Sparano! Sparano, capo! Non sono stato io!"
+			},
+			{
+				"testo": "Hanno sparato! Tutti giù! Bill giù per primo!"
+			}
+		],
+		"allarme_avverto": [
+			{
+				"testo": "È stato {colpevole}! Vado io da {autorita}! Per una volta ci vado da solo!"
+			},
+			{
+				"testo": "Corro da {autorita}! È stato {colpevole}, non Bill! Non Bill!"
+			}
+		],
+		"allarme_affronto": [
+			{
+				"testo": "{colpevole}! Fermo, capo! Fermo!"
+			},
+			{
+				"testo": "Basta, {colpevole}! Guarda che Bill... Bill grida forte!"
+			}
+		],
+		"allarme_vado": [
+			{
+				"testo": "Uno sparo. Vado a vedere. Da lontano, capo. Da lontano."
+			},
+			{
+				"testo": "Hanno sparato! Vado a vedere. Magari cade qualche moneta."
+			}
+		],
+		"allarme_guardo": [
+			{
+				"testo": "Cos'era, capo? Cos'era?"
+			},
+			{
+				"testo": "Sentito? Non sono stato io. Lo dico subito."
+			}
+		],
+		"allarme_colto": [
+			{
+				"testo": "Sei stato tu, capo! Hai l'arma in mano! Non Bill, tu!"
+			},
+			{
+				"testo": "{colpevole}! Con l'arma in mano! È stato {colpevole}, non io!"
+			}
+		],
+		"allarme_chiede_teso": [
+			{
+				"testo": "Fermo, capo. Lo sparo. E quell'arma? Non a me, eh."
+			},
+			{
+				"testo": "Hai sparato tu, capo? Metti giù. Giù, giù."
+			}
+		],
+		"allarme_chiede_calmo": [
+			{
+				"testo": "Sentito, capo? Hanno sparato! Hai visto chi? Io no. Io mai."
+			},
+			{
+				"testo": "Eri qui, capo? Cos'è successo? A me non lo dicono mai."
+			}
+		],
+		"allarme_chiama": [
+			{
+				"testo": "Capo! Capo! Aspetta!"
+			},
+			{
+				"testo": "Ehi, capo! Fermo un attimo! Una domanda sola!"
+			}
+		],
+		"allarme_niente": [
+			{
+				"testo": "Nessuno, capo. Eppure hanno sparato. Non io."
+			},
+			{
+				"testo": "Niente. Neanche una moneta per terra."
+			}
+		],
+		"allarme_scagiona": [
+			{
+				"testo": "Dice che non è stato lui! E neanche Bill! Cercate in giro!"
+			},
+			{
+				"testo": "Lui non c'entra, capo! Quello che spara è ancora in giro!"
+			}
+		],
+		"allarme_denuncia": [
+			{
+				"testo": "{autorita}! Presto: è stato {colpevole}! Non Bill! L'ho visto io!"
+			},
+			{
+				"testo": "{autorita}, capo! {colpevole}! Ha un'arma! Stavolta non c'entro!"
+			}
+		],
+		"allarme_denuncia_boh": [
+			{
+				"testo": "{autorita}! Hanno sparato in paese! Non so chi! Non io!"
+			},
+			{
+				"testo": "{autorita}, capo! Uno sparo! Bill è innocente, lo dico prima!"
+			}
+		],
+		"allarme_creduto": [
+			{
+				"testo": "Va bene, capo. Ti credo. A me non crede mai nessuno, so com'è."
+			},
+			{
+				"testo": "Ti credo, capo. Occhi aperti. Io ne apro uno."
+			}
+		],
+		"allarme_non_creduto_teso": [
+			{
+				"testo": "Con quella in mano, capo? Neanche Bill ci crede. Sei stato tu!"
+			},
+			{
+				"testo": "No no, capo. Sei stato tu! Per una volta non Bill!"
+			}
+		],
+		"allarme_non_creduto": [
+			{
+				"testo": "Sarà, capo. Sarà. Ma non mi convinci."
+			},
+			{
+				"testo": "Mh. Lo dico a quello in divisa. Tanto a me non crede."
+			}
+		],
+		"allarme_confessa": [
+			{
+				"testo": "Tu, capo...! Aiuto! Aiuto! Non sono stato io!"
+			},
+			{
+				"testo": "Sei stato tu! Gente! Aiuto! Bill è testimone!"
+			}
+		],
+		"allarme_zittito": [
+			{
+				"testo": "Non ho visto niente, capo! Bill non vede mai niente!"
+			},
+			{
+				"testo": "Zitto, zitto! Bill muto! Per un euro, mutissimo!"
+			}
+		],
+		"allarme_minaccia_fallita": [
+			{
+				"testo": "Non mi fai paura, capo. Bill non ha niente da perdere! Lo dico a tutti!"
+			},
+			{
+				"testo": "Minacci Bill? Capo, Bill parla con tutti i muri del paese!"
+			}
 		]
 	}
 }
