@@ -180,3 +180,10 @@ il movimento o le reazioni di paura.
 porta, e per quanto (`ore=3 ora=18`). `rifugio_in_casa.gd -- chi=ernesto` spaventa un
 abitante per un'ora e pretende che sia dentro casa, vicino al letto, con la porta chiusa a
 chiave. Sono prove brevi, non in CI.
+
+## Dopo un pugno
+
+`gigi_picchiato.gd` (scheda 24, segnalazione del 13/12/2026): dà un pugno a Gigi e pretende
+che l'umore cambi, che passato un quarto d'ora ti lasci avvicinare a piedi e a mani vuote e
+apra il dialogo per farti spiegare, e che quando non c'è più niente da spiegare lo dica a
+parole. Prova breve, non in CI.

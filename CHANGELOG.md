@@ -11,11 +11,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Mondo
 - **Gigi non resta più incastrato in casa di Rosa**: ogni mattina si infilava nella fessura di 19 cm tra il lavello e il frigo, restava appeso a pochi centimetri dal pavimento e non arrivava all'osteria, che restava chiusa. Il frigo adesso è accostato al lavello in tutte le cucine uguali; la caduta ha un tetto (30 m/s) e il corpo un margine più largo, così uno spigolo non aggancia più nessuno.
 
-### IA NPC
-- **Dalle porte si esce in fila**: alla chiusura dell'osteria chi va nello stesso verso passa dietro a chi ha il turno invece di aspettare; il turno ferma solo chi entra contro chi esce.
-
 ### Strumenti
 - **Prova corta della mattina in CI** (`tools/ci/prova_mattina.sh`, circa 2 minuti): fallisce se qualcuno ha bisogno del teletrasporto di soccorso o resta appeso fermo più di 2 secondi. La prova del paese ha anche `spari=` per vedere chi si incastra scappando.
+
+### IA NPC
+- **Chi hai picchiato ti lascia spiegare** (PR #295, scheda 24): dopo un pugno l'abitante non è più "contento": resta scosso se è scappato, arrabbiato se ha reagito, e l'umore cala subito. Chi è scappato, passato un quarto d'ora, ti lascia avvicinare se vai piano e a mani vuote ("Stammi lontano"), così puoi fermarlo e spiegarti; di corsa o armato scappa ancora. Chi ti deve chiedere conto si ferma anche se ha fretta. Quando non vuole più sentirti lo dice a parole ("Con te non parlo più"). Chi ti ha visto fare un furto o una violenza ad altri (anche ferire una bestia) te lo dice in faccia la prima volta che gli parli nei due giorni dopo, anche se con te non ce l'ha. Chi è scappato non va più avanti e indietro al confine dei 15 metri per tornare dove sei tu (Gigi restava bloccato vicino all'osteria): aspetta a distanza.
+- **Dalle porte si esce in fila**: alla chiusura dell'osteria chi va nello stesso verso passa dietro a chi ha il turno invece di aspettare; il turno ferma solo chi entra contro chi esce.
 
 ### Combattimento
 - **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.
@@ -23,6 +24,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Colpi e morti più realistici** (PR #288): chi viene colpito reagisce dove l'hai preso (testa all'indietro, si piega in due, braccio che scatta, ginocchio che cede); chi va a terra crolla sulle ginocchia e poi di schiena, e da moribondo si tiene la ferita e si muove. Chi muore prima ha un attimo di morte (testa all'indietro per uno sparo alla testa, in ginocchio per uno al busto, la gamba che cede) e poi cade come un fantoccio spinto proprio nel punto colpito.
 
 ### Interazione
+- **Le voci origliate dicono chi parla e a chi** (PR #293): l'avviso non è più "Hai sentito: …" ma "Hai sentito Rosa dire a Gigi: …"; chi non si è ancora presentato è "uno sconosciuto" ("Hai sentito uno sconosciuto dire a uno sconosciuto: …").
 - **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
