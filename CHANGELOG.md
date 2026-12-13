@@ -10,6 +10,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Interazione
 - **Bere, dormire e il secchio funzionano davvero** (PR #299): premendo E sul rubinetto, sulla fontana, sul secchio o sul materasso lo stesso tasto faceva cominciare e subito smettere, così la sete non saliva mai. Ora si comincia con E e si smette con un secondo E (o Esc, o salto).
+- **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
