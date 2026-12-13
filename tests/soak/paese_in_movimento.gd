@@ -4,7 +4,9 @@ extends SceneTree
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/paese_in_movimento.gd -- ore=24
 ## Altri argomenti: giorno=4 ora=17 (da quando cominciare), diario=1 (ogni cambio di azione),
 ## severa=1 (fallisce anche per un solo RESCUE, cioè un teletrasporto di soccorso, o per chi resta
-## sospeso, non a terra e fermo, più di MAX_AIRBORNE_SECONDS: è la prova corta della CI).
+## sospeso, non a terra e fermo, più di MAX_AIRBORNE_SECONDS: è la prova corta della CI),
+## spari=0.1 (dopo tante ore dall'inizio quattro colpi in piazza: tutti scappano a casa, e si
+## guarda chi si incastra scappando).
 
 ## Secondi reali che un NPC può passare a voler camminare senza spostarsi di un metro.
 ## I rimedi di StuckTracker lo sbloccano prima; oltre è un blocco vero.
@@ -18,6 +20,8 @@ const MAX_AIRBORNE_SECONDS := 2.0
 var hours := 24.0
 var diary := false
 var strict := false
+var shots_after := -1.0  # ore dall'inizio dopo cui si spara in piazza (-1 = mai)
+var _shots_left := 0
 var _airborne: Dictionary = {}   # npc_id -> {pos, since}: non a terra e fermo da quando
 var _worst_airborne: Dictionary = {}  # npc_id -> {seconds, pos, hour}
 var _fastest_fall: Dictionary = {}    # npc_id -> la velocità di caduta più alta vista (m/s)
@@ -51,6 +55,9 @@ func _initialize() -> void:
 			diary = true
 		elif arg == "severa=1":
 			strict = true
+		elif arg.begins_with("spari="):
+			shots_after = float(arg.substr(6))
+			_shots_left = 4
 	if start_day > 0 or start_hour >= 0.0:
 		root.get_node(^"GameClock").time = GameTime.starting_at(maxi(start_day, 1), start_hour if start_hour >= 0.0 else 7.0)
 	change_scene_to_file("res://world/test_scene.tscn")
@@ -62,6 +69,8 @@ func _physics_process(delta: float) -> bool:
 			return false
 	_seconds += delta
 	var now := _now()
+	if _shots_left > 0 and now - _start_hours >= shots_after:
+		_fire_in_piazza(now)
 	for npc in _npcs:
 		_watch(npc, now)
 	if now - _start_hours < hours:
@@ -91,6 +100,16 @@ func _start() -> bool:
 		npc.get(&"navigation").recovery_tried.connect(_on_recovery.bind(npc))
 		(npc.get(&"mind") as NpcMind).commitment_resolved.connect(_on_commitment.bind(npc))
 	return true
+
+
+## Un colpo per fotogramma in piazza, come una raffica: il paese è terrorizzato e scappa.
+func _fire_in_piazza(now: float) -> void:
+	var world := root.get_node(^"WorldState")
+	var at: Vector3 = world.place_position(&"piazza", Vector3.ZERO) + Vector3(0.0, 1.5, 0.0)
+	world.report_shot(&"player", at, 110.0, false)
+	_shots_left -= 1
+	if _shots_left == 0:
+		print("  %s  quattro spari in piazza" % _clock(now))
 
 
 func _now() -> float:

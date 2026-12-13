@@ -10,12 +10,16 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/paese_in_movi
 - `ore=N`: ore di gioco da simulare (una giornata = circa 6 minuti di calcolo).
 - `giorno=N` e `ora=H`: da quando cominciare (`giorno=4 ora=17` = giovedì alle 17, per vedere la partita a carte).
 - `diario=1`: stampa anche ogni cambio di azione di ogni NPC.
+- `severa=1`: fallisce anche per un solo `RESCUE` (il teletrasporto di soccorso) e per chi resta
+  sospeso, non a terra e fermo, più di 2 secondi (appeso a uno spigolo). Stampa anche la caduta più veloce.
+- `spari=0.1`: dopo tante ore dall'inizio quattro colpi in piazza; tutti scappano a casa e si guarda chi si incastra.
 
 Esce con 1 se qualcuno ha rinunciato a una meta, è rimasto fermo più di
 `MAX_STALL_SECONDS` secondi mentre voleva camminare, non è mai arrivato dove andava, o
 ha saltato più di metà dei suoi impegni. In fondo stampa l'agenda di ognuno
 (rispettati / in ritardo / saltati) e l'elenco degli impegni saltati.
-La CI lo lancia con `tools/ci/prova_movimento.sh`.
+La CI lo lancia con `tools/ci/prova_movimento.sh` (una giornata) e con `tools/ci/prova_mattina.sh`
+(tre ore di mattina, `severa=1`, circa 2 minuti: la soglia "zero RESCUE").
 
 ## Giro di prova del giocatore
 

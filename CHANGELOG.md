@@ -8,6 +8,15 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Mondo
+- **Gigi non resta più incastrato in casa di Rosa**: ogni mattina si infilava nella fessura di 19 cm tra il lavello e il frigo, restava appeso a pochi centimetri dal pavimento e non arrivava all'osteria, che restava chiusa. Il frigo adesso è accostato al lavello in tutte le cucine uguali; la caduta ha un tetto (30 m/s) e il corpo un margine più largo, così uno spigolo non aggancia più nessuno.
+
+### IA NPC
+- **Dalle porte si esce in fila**: alla chiusura dell'osteria chi va nello stesso verso passa dietro a chi ha il turno invece di aspettare; il turno ferma solo chi entra contro chi esce.
+
+### Strumenti
+- **Prova corta della mattina in CI** (`tools/ci/prova_mattina.sh`, circa 2 minuti): fallisce se qualcuno ha bisogno del teletrasporto di soccorso o resta appeso fermo più di 2 secondi. La prova del paese ha anche `spari=` per vedere chi si incastra scappando.
+
 ### Combattimento
 - **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.
 - **Zoppicare e strisciare** (PR #288): animazioni nuove per chi zoppica (gamba rigida, mano sulla coscia) e per chi non si regge (a pancia in giù, si trascina con le braccia). L'abitante a terra con le gambe ferite chiama aiuto; un altro abitante (il medico per primo) o tu con E gli date il primo soccorso e si rialza zoppicando.
