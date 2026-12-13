@@ -150,7 +150,7 @@ func _process(delta: float) -> void:
 		_dead_left -= delta
 		_mat.set_shader_parameter("dark", 1.0)
 		if _dead_left < 0.0:
-			# TODO(milestone 5): la morte è permanente? Per ora ci si risveglia, malconci.
+			# La morte del giocatore non è permanente (quella degli abitanti sì): ci si risveglia, malconci.
 			var killed := cond.killed_by != &""
 			var starved := cond.cause_of_death == NeedRules.CAUSE_STARVED
 			var overdose := SubstanceRules.is_substance(cond.cause_of_death)

@@ -15,7 +15,7 @@ func test_calm_and_still_talks() -> void:
 	var rosa := _mind(&"rosa")
 	assert_true(TalkGate.check(rosa, 10.0, false).is_empty())
 	assert_true(TalkGate.check(rosa, 10.0, true).is_empty(), "cammina ma senza fretta: si ferma")
-	assert_false(TalkGate.breaks_off(rosa, 10.0))
+	assert_false(TalkGate.interruption(rosa, 10.0) != &"")
 
 
 func test_terrified_never_opens_and_says_why() -> void:
@@ -24,7 +24,7 @@ func test_terrified_never_opens_and_says_why() -> void:
 	var gate := TalkGate.check(rosa, 10.5, false)
 	assert_eq(gate.get("situation"), &"tira_dritto_morti", "anche ferma in casa a tremare: niente chiacchiere")
 	assert_eq(gate.get("why"), &"terrore")
-	assert_true(TalkGate.breaks_off(rosa, 10.5), "se stava parlando, taglia")
+	assert_true(TalkGate.interruption(rosa, 10.5) != &"", "se stava parlando, taglia")
 	assert_eq(TalkGate.door(rosa, 10.5), &"porta_terrore", "alla porta grida da dentro")
 	var giulia := _mind(&"giulia")
 	Terror.on_shot(giulia, true, 10.0)
@@ -46,7 +46,7 @@ func test_hurry_only_while_walking() -> void:
 	assert_eq(walking.get("situation"), &"tira_dritto_fretta", "va a scuola di corsa: non si ferma")
 	assert_true(String((walking["values"] as Dictionary)["motivo"]).contains("la scuola"))
 	assert_true(TalkGate.check(chiara, 8.0, false).is_empty(), "ferma: due battute le concede (Hurry)")
-	assert_false(TalkGate.breaks_off(chiara, 8.0), "la fretta non spezza un dialogo già aperto")
+	assert_false(TalkGate.interruption(chiara, 8.0) != &"", "la fretta non spezza un dialogo già aperto")
 
 
 func test_every_situation_has_a_fallback() -> void:

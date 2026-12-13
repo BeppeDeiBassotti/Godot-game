@@ -70,7 +70,7 @@ Tre ordinanze: patentino per i funghi (40 €, ovunque), divieto di fare pipì p
 
 ## La pistola dell'appuntato (scheda 17, O3)
 
-Dove: `sim/law/law_force.gd` (`LawForce`, regole pure), `actors/npc/npc_gun.gd` (`NpcGun`, il corpo), `WorldLaw.note_violence` / `hours_since_violence` / `force_target` / `is_lawful`.
+Dove: `sim/law/law_force.gd` (`LawForce`, regole pure), `actors/npc/npc_gun.gd` (`NpcGun`, il corpo), `LawForce.hours_since_violence(officer, who, now, alarms)` (la violenza recente la legge dalla **memoria dell'appuntato**: l'ha visto colpire o sparare in paese, gliel'hanno detto, o gliel'hanno gridato in un'emergenza della scheda 26; niente registro globale, si salva con la mente), `WorldLaw.force_target` / `is_lawful`.
 
 L'appuntato ha la `pistola` in tasca (dalla scheda). A chi vede con un'arma da fuoco in mano la punta e grida "Fermo! Getti l'arma!" senza sparare; a chi ha appena colpito qualcuno o sparato in paese (meno di 15 s reali) e ha ancora un'arma in mano spara dopo 2,5 s di avvertimento, un colpo ogni 0,9 s, fino a 30 m. Smette e rinfodera quando l'arma non è più in mano o il bersaglio è a terra. I suoi colpi in servizio non sono un'aggressione: chi vede si spaventa e ricorda `officer_fired` (peso 0, non toglie stima). Battute `legge_fermo_o_sparo`, `legge_arma_giu` con ripiego in `LawForce.LINES`.
 

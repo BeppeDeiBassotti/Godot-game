@@ -48,7 +48,7 @@ const MOOD := -15.0
 
 ## Mette `mind` nel terrore per `hours` (secondo il carattere) per `cause`. True se è nuovo.
 static func terrify(mind: NpcMind, hours: float, cause: StringName, now: float) -> bool:
-	if mind == null or mind.is_knocked_out():
+	if mind == null or mind.is_knocked_out() or on_duty(mind):
 		return false
 	var fresh := not is_terrified(mind, now)
 	MoodRules.set_for(mind, MoodRules.TERRIFIED, now + hours * nerve(mind), cause)
@@ -58,6 +58,13 @@ static func terrify(mind: NpcMind, hours: float, cause: StringName, now: float) 
 		mind.agent.add_mood(MOOD * nerve(mind))
 		ReactionRules.fright(mind, &"", now)
 	return fresh
+
+
+## Chi fa rispettare la legge (lavora in caserma) non si rintana: spari e morti sono il
+## suo mestiere. Si spaventa come tutti (ReactionRules.fright), ma non va nel terrore:
+## resta in piedi a fare la sua parte (scheda 26).
+static func on_duty(mind: NpcMind) -> bool:
+	return mind.workplaces.has(Justice.OFFICER_PLACE) or mind.workplaces.has(String(Justice.OFFICER_PLACE))
 
 
 static func is_terrified(mind: NpcMind, now: float) -> bool:

@@ -1,0 +1,425 @@
+class_name AlarmBook
+extends RefCounted
+## Le emergenze in corso (scheda 26) e il giro che le fa andare avanti: chi percepisce
+## cosa (sense), chi decide quando (step), chi grida a chi (il grido porta l'informazione
+## e la parte presa), chi ci ripensa se nessuno è partito per la caserma, chi arriva a
+## vedere (arrived) e chi lo dice all'autorità (tell). Sta in WorldState.alarms, si salva
+## (sezione `allarmi`). Regole pure: il tempo è in ore di gioco, il caso arriva da fuori.
+##
+## Tutto quello che succede finisce in `events` (chi, cosa, dettagli): la colla
+## (autoload/world_alarm.gd) li svuota, li manda al registro di gioco e fa parlare i corpi.
+
+## Due fatti dello stesso colpevole entro queste ore e questi metri sono la stessa emergenza.
+const MERGE_HOURS := 0.5
+const MERGE_METERS := 60.0
+## Un'emergenza si chiude dopo queste ore di gioco.
+const EXPIRE_HOURS := 6.0
+
+var alarms: Array[Alarm] = []
+var next_id := 1
+## [{npc, kind, detail}] da svuotare con drain().
+var events: Array[Dictionary] = []
+
+
+## L'emergenza per questo fatto: quella già aperta dello stesso colpevole lì vicino (che
+## peggiora, se serve), o una nuova.
+func open(kind: StringName, culprit: StringName, victim: StringName, threat: int, pos: Vector3, place: StringName, now: float) -> Alarm:
+	for a: Alarm in alarms:
+		if a.culprit == culprit and now - a.hour <= MERGE_HOURS and a.pos.distance_to(pos) <= MERGE_METERS:
+			a.worsen(kind, victim, threat)
+			return a
+	var alarm := Alarm.new()
+	alarm.id = next_id
+	next_id += 1
+	alarm.kind = kind
+	alarm.culprit = culprit
+	alarm.victim = victim
+	alarm.threat = threat
+	alarm.pos = pos
+	alarm.place = place
+	alarm.hour = now
+	alarm.last_change = now
+	alarms.append(alarm)
+	return alarm
+
+
+## `mind` ha percepito l'emergenza: l'ha vista (sa chi, a chi, con cosa) o ha solo sentito
+## il colpo. Nasce o si aggiorna la sua nota, e tra un attimo deciderà cosa fare.
+func sense(alarm: Alarm, mind: NpcMind, saw: bool, distance: float, now: float, rng: RandomNumberGenerator) -> void:
+	if mind == null or mind.is_dead() or mind.is_knocked_out() or mind.npc_id == alarm.culprit:
+		return
+	var note := alarm.note_of(mind.npc_id)
+	var fresh := note == null
+	if fresh:
+		note = AlarmNote.new()
+		note.source = AlarmNote.Source.HEARD
+		alarm.notes[mind.npc_id] = note
+	var learned := fresh
+	note.shots += 1
+	if saw:
+		learned = learned or note.source != AlarmNote.Source.SAW or note.victim != alarm.victim
+		note.source = AlarmNote.Source.SAW
+		note.culprit = alarm.culprit
+		note.victim = alarm.victim
+		note.threat = alarm.threat
+	var kind := &"sparo_sentito"
+	if saw:
+		kind = &"sparo_visto" if alarm.kind == Alarm.KIND_SHOT else &"aggressione_vista"
+	_event(mind.npc_id, kind, {"chi": alarm.culprit if saw else &"", "vittima": note.victim, "distanza": distance, "luogo": alarm.place, "colpi": note.shots, "dorme": mind.is_asleep()})
+	if mind.npc_id == LawRules.authority({mind.npc_id: mind}) and note.knows_who():
+		_authority_knows(alarm, mind.npc_id, now)
+	# decide chi ha saputo qualcosa di nuovo; un colpo in più fa ripensare chi non è già
+	# in fuga o in corsa verso la caserma
+	if learned or not note.role in [AlarmRules.Role.FLEE, AlarmRules.Role.WARN]:
+		_schedule(note, now, rng)
+
+
+## Il giro: fa decidere chi doveva decidere, gridare chi doveva gridare, e fa ripensare
+## qualcuno se nessuno è partito per la caserma. `minds`: npc_id -> NpcMind (i vivi),
+## `positions`: npc_id -> Vector3.
+func step(now: float, minds: Dictionary, positions: Dictionary, rng: RandomNumberGenerator) -> void:
+	for i in range(alarms.size() - 1, -1, -1):
+		if now - alarms[i].hour > EXPIRE_HOURS:
+			alarms.remove_at(i)
+	if alarms.is_empty():
+		return
+	var authority := LawRules.authority(minds)
+	for alarm: Alarm in alarms:
+		for npc_id: StringName in alarm.notes.keys():
+			var note: AlarmNote = alarm.notes[npc_id]
+			var mind: NpcMind = minds.get(npc_id)
+			if note.decide_at >= 0.0 and now >= note.decide_at:
+				note.decide_at = -1.0
+				if AlarmRules.is_able(mind):
+					_decide(alarm, mind, note, authority, positions, now, rng)
+			if note.shout_at >= 0.0 and now >= note.shout_at:
+				note.shout_at = -1.0
+				if AlarmRules.is_able(mind):
+					_shout(alarm, mind, note, minds, positions, authority, now, rng)
+		_second_thought(alarm, minds, authority, now, rng)
+
+
+## La parte che `npc_id` ha adesso in una delle emergenze aperte (la più recente).
+func role_of(npc_id: StringName) -> AlarmRules.Role:
+	var alarm := alarm_for(npc_id)
+	return (alarm.note_of(npc_id).role as AlarmRules.Role) if alarm != null else AlarmRules.Role.NONE
+
+
+## L'emergenza più recente in cui `npc_id` ha una parte da fare con le gambe (andare a
+## vedere, correre dall'autorità), o null.
+func errand_of(npc_id: StringName) -> Alarm:
+	var alarm := alarm_for(npc_id)
+	if alarm == null:
+		return null
+	return alarm if alarm.note_of(npc_id).role in [AlarmRules.Role.CHECK, AlarmRules.Role.WARN] else null
+
+
+## L'emergenza più recente di cui `npc_id` sa qualcosa, o null.
+func alarm_for(npc_id: StringName) -> Alarm:
+	for i in range(alarms.size() - 1, -1, -1):
+		if alarms[i].notes.has(npc_id):
+			return alarms[i]
+	return null
+
+
+## `mind` è arrivato a vedere e trova questo (AlarmRules.verdict). Restituisce il verdetto;
+## se l'ha colto sul fatto adesso sa chi è stato (il ricordo lo fa nascere la colla) e
+## decide di nuovo.
+func arrived(alarm: Alarm, mind: NpcMind, found: Dictionary, now: float, rng: RandomNumberGenerator) -> StringName:
+	var note := alarm.note_of(mind.npc_id)
+	if note == null:
+		return &"niente"
+	var verdict := AlarmRules.verdict(alarm.kind, found)
+	var who: StringName = found.get("who", &"")
+	note.checked = true
+	if bool(found.get("victim_down", false)):
+		note.victim = alarm.victim
+	match verdict:
+		&"colto":
+			note.culprit = who
+			note.threat = ArmedRules.Threat.GUN if bool(found.get("gun", false)) else ArmedRules.Threat.BLADE
+		&"teso", &"calmo":
+			# uno alla volta: chiede il primo che arriva (e l'autorità, sempre, per conto suo);
+			# chi crede che non c'entri non glielo richiede
+			var is_chief := mind.npc_id == LawRules.authority({mind.npc_id: mind})
+			if note.cleared == who and not is_chief:
+				verdict = &"scagionato"
+			elif _asker_done(alarm) or alarm.asker == mind.npc_id or is_chief:
+				note.asked = who
+				if not is_chief:
+					alarm.asker = mind.npc_id
+			else:
+				verdict = &"guarda"
+	_event(mind.npc_id, &"arriva_e_vede", {"chi": who, "esito": verdict, "vittima": note.victim, "luogo": alarm.place})
+	if verdict == &"teso" or verdict == &"calmo":
+		_event(mind.npc_id, &"chiede_spiegazioni", {"chi": who, "tono": verdict})
+	_set_role(alarm, mind.npc_id, note, AlarmRules.Role.WATCH, now, false)
+	if verdict == &"colto":
+		_schedule(note, now, rng)
+	return verdict
+
+
+## `informer` l'ha detto all'autorità `chief` faccia a faccia: lei sa tutto quello che sa
+## lui (i ricordi passano come in una denuncia), e chi l'ha detto lo sa che è stato detto.
+## Restituisce i ricordi nati nell'autorità.
+func tell(alarm: Alarm, informer: NpcMind, chief: NpcMind, now: float, rng: RandomNumberGenerator) -> Array[Memory]:
+	var mine := alarm.note_of(informer.npc_id)
+	if mine == null:
+		return []
+	var theirs := alarm.note_of(chief.npc_id)
+	if theirs == null:
+		theirs = AlarmNote.new()
+		theirs.source = AlarmNote.Source.TOLD
+		theirs.told_by = informer.npc_id
+		alarm.notes[chief.npc_id] = theirs
+	_merge(theirs, mine)
+	var facts := _pass_memories(alarm, informer, chief, rng)
+	mine.knows_warned = true
+	theirs.knows_warned = true
+	alarm.warned_by = informer.npc_id
+	alarm.warned_hour = now
+	_event(informer.npc_id, &"avverte_autorita", {"chi": chief.npc_id, "colpevole": mine.culprit, "vittima": mine.victim, "luogo": alarm.place})
+	_set_role(alarm, informer.npc_id, mine, AlarmRules.Role.WATCH, now, false)
+	_schedule(mine, now, rng)
+	_schedule(theirs, now, rng)
+	return facts
+
+
+## Il giocatore ha risposto a `npc_id` (AlarmTalk ha già cambiato la nota), oppure se n'è
+## andato senza rispondere (`fled`): lui decide di nuovo la sua parte, e lo dirà agli altri.
+func answered(alarm: Alarm, npc_id: StringName, said: String, outcome: String, now: float, rng: RandomNumberGenerator) -> void:
+	var note := alarm.note_of(npc_id)
+	if note == null:
+		return
+	note.answered = true
+	if alarm.asker == npc_id:
+		alarm.asker = &""
+	_event(npc_id, &"spiegazione", {"risposta": said, "esito": outcome, "colpevole": note.culprit})
+	note.decide_at = -1.0
+	_schedule(note, now, rng)
+	if note.cleared != &"" and not note.silenced:
+		note.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
+
+
+## Chi doveva rispondere a `npc_id` è scappato via: con un'arma in mano è una confessione,
+## senza resta il sospetto.
+func ran_off(alarm: Alarm, npc_id: StringName, who: StringName, armed: bool, now: float, rng: RandomNumberGenerator) -> bool:
+	var note := alarm.note_of(npc_id)
+	if note == null or note.answered:
+		return false
+	if armed:
+		note.culprit = who
+		if note.threat == AlarmNote.UNKNOWN_THREAT:
+			note.threat = alarm.threat
+	answered(alarm, npc_id, "(se ne va senza rispondere)", "scappa: è stato lui" if armed else "se ne va: sospetto", now, rng)
+	return armed
+
+
+## Nessuno sta più chiedendo: chi chiedeva ha avuto risposta, o ha saputo chi è stato.
+func _asker_done(alarm: Alarm) -> bool:
+	var note := alarm.note_of(alarm.asker) if alarm.asker != &"" else null
+	return note == null or note.answered or note.knows_who()
+
+
+func drain() -> Array[Dictionary]:
+	var out := events
+	events = []
+	return out
+
+
+func to_dict() -> Dictionary:
+	var list: Array = []
+	for a: Alarm in alarms:
+		list.append(a.to_dict())
+	return {"next_id": next_id, "alarms": list}
+
+
+static func from_dict(d: Dictionary) -> AlarmBook:
+	var book := AlarmBook.new()
+	book.next_id = int(d.get("next_id", 1))
+	for a: Dictionary in d.get("alarms", []):
+		book.alarms.append(Alarm.from_dict(a))
+	return book
+
+
+# --- dentro -------------------------------------------------------------------
+
+func _schedule(note: AlarmNote, now: float, rng: RandomNumberGenerator) -> void:
+	if note.decide_at < 0.0:
+		note.decide_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.DECIDE_SECONDS.x, AlarmRules.DECIDE_SECONDS.y))
+
+
+func _decide(alarm: Alarm, mind: NpcMind, note: AlarmNote, authority: StringName, positions: Dictionary, now: float, rng: RandomNumberGenerator) -> void:
+	var here: Vector3 = positions.get(mind.npc_id, alarm.pos)
+	var sit := {
+		"authority": authority, "distance": here.distance_to(alarm.pos), "armed": Assault.is_armed(mind), "minor": alarm.is_minor(),
+		"regard_victim": mind.affection_for(note.victim) if note.victim != &"" else 0.0, "now": now,
+	}
+	var role := AlarmRules.choose(mind, note, alarm.kind, sit, rng)
+	if role == note.role:
+		return
+	_set_role(alarm, mind.npc_id, note, role, now, true)
+	note.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
+	if role == AlarmRules.Role.FLEE:
+		Terror.terrify(mind, Terror.SHOTS_HOURS if alarm.kind == Alarm.KIND_SHOT else Terror.CORPSE_HOURS, Terror.CAUSE_SHOTS, now)
+
+
+func _set_role(alarm: Alarm, npc_id: StringName, note: AlarmNote, role: AlarmRules.Role, now: float, announce: bool) -> void:
+	note.role = role
+	note.role_hour = now
+	alarm.last_change = now
+	if role == AlarmRules.Role.WARN:
+		note.warner = npc_id
+		note.warner_hour = now
+	if announce:
+		var kind := &"decide"
+		if role == AlarmRules.Role.FLEE:
+			kind = &"fugge"
+		elif role == AlarmRules.Role.CHECK:
+			kind = &"va_a_vedere"
+		_event(npc_id, kind, {"parte": String(AlarmRules.ROLE_NAMES[role]), "sa": String(AlarmNote.SOURCE_NAMES[note.source]), "colpevole": note.culprit, "luogo": alarm.place})
+
+
+## Il grido: chi è a portata d'orecchio e può sentire viene a sapere quello che sa chi
+## grida, e cosa sta andando a fare.
+func _shout(alarm: Alarm, mind: NpcMind, note: AlarmNote, minds: Dictionary, positions: Dictionary, authority: StringName, now: float, rng: RandomNumberGenerator) -> void:
+	if note.shouts >= AlarmRules.MAX_SHOUTS or not positions.has(mind.npc_id) or note.silenced:
+		return
+	# una scazzottata non mette in piedi il paese: la grida chi c'era, non chi l'ha saputo
+	if alarm.is_minor() and note.source == AlarmNote.Source.TOLD:
+		return
+	note.shouts += 1
+	var here: Vector3 = positions[mind.npc_id]
+	var situation: StringName = AlarmRules.ROLE_LINES.get(note.role, &"allarme_guardo")
+	if note.role == AlarmRules.Role.FLEE and not note.knows_who():
+		situation = &"allarme_fuga_boh"
+	if note.role == AlarmRules.Role.WARN and not note.knows_who():
+		situation = &"allarme_denuncia_boh"
+	if note.cleared != &"" and not note.knows_who():
+		situation = &"allarme_scagiona"
+	# prima chi sente, poi il grido: se nessuno ne impara niente (lo sanno già tutti) non
+	# si grida in coro; chi scappa dopo aver visto con i suoi occhi grida comunque
+	var heard_by: Array[Dictionary] = []
+	for other_id: StringName in positions:
+		var other: NpcMind = minds.get(other_id)
+		if other_id == mind.npc_id or other_id == alarm.culprit or not AlarmRules.is_able(other):
+			continue
+		var dist := here.distance_to(positions[other_id])
+		if dist <= AlarmRules.SHOUT_RADIUS:
+			var e := _hear(alarm, mind, note, other, dist, authority, now, rng)
+			if not e.is_empty():
+				heard_by.append(e)
+	if heard_by.is_empty() and not (note.role == AlarmRules.Role.FLEE and note.source == AlarmNote.Source.SAW):
+		note.shouts -= 1
+		return
+	_event(mind.npc_id, &"grida", {"battuta": situation, "colpevole": note.culprit, "vittima": note.victim, "autorita": authority, "parte": String(AlarmRules.ROLE_NAMES[note.role]), "lo_sentono": heard_by.size()})
+	events.append_array(heard_by)
+
+
+## `listener` sente il grido di `speaker`. Restituisce l'evento da registrare, o {} se
+## non ha imparato niente di nuovo.
+func _hear(alarm: Alarm, speaker: NpcMind, said: AlarmNote, listener: NpcMind, dist: float, authority: StringName, now: float, rng: RandomNumberGenerator) -> Dictionary:
+	var note := alarm.note_of(listener.npc_id)
+	var news: Array[String] = []
+	if note == null:
+		note = AlarmNote.new()
+		note.source = AlarmNote.Source.TOLD
+		note.told_by = speaker.npc_id
+		alarm.notes[listener.npc_id] = note
+		news.append("c'è un'emergenza")
+	news.append_array(_merge(note, said))
+	if said.role == AlarmRules.Role.WARN and note.warner != speaker.npc_id:
+		# due che partono insieme: resta chi l'ha deciso prima, l'altro fa altro
+		if note.role != AlarmRules.Role.WARN or said.role_hour < note.role_hour:
+			note.warner = speaker.npc_id
+			note.warner_hour = now
+			news.append("%s corre dall'autorità" % speaker.npc_id)
+	if said.knows_who():
+		_pass_memories(alarm, speaker, listener, rng)
+	if news.is_empty():
+		return {}
+	if listener.npc_id == authority and note.knows_who():
+		_authority_knows(alarm, listener.npc_id, now)
+	_schedule(note, now, rng)
+	return {"npc": listener.npc_id, "kind": &"grido_sentito", "detail": {"da": speaker.npc_id, "distanza": dist, "viene_a_sapere": ", ".join(news), "colpevole": note.culprit}}
+
+
+## `mine` impara da `theirs` quello che non sapeva. Restituisce le novità, a parole.
+func _merge(mine: AlarmNote, theirs: AlarmNote) -> Array[String]:
+	var news: Array[String] = []
+	if theirs.knows_who() and not mine.knows_who():
+		mine.culprit = theirs.culprit
+		news.append("è stato %s" % theirs.culprit)
+	if theirs.threat != AlarmNote.UNKNOWN_THREAT and mine.threat == AlarmNote.UNKNOWN_THREAT:
+		mine.threat = theirs.threat
+		news.append("con %s" % ["le mani", "un attrezzo", "una lama", "un'arma da fuoco"][clampi(theirs.threat, 0, 3)])
+	if theirs.victim != &"" and mine.victim == &"":
+		mine.victim = theirs.victim
+		news.append("a %s" % theirs.victim)
+	if theirs.cleared != &"" and mine.cleared == &"" and not mine.knows_who() and not theirs.knows_who():
+		mine.cleared = theirs.cleared
+		news.append("%s non c'entra" % theirs.cleared)
+	if theirs.knows_warned and not mine.knows_warned:
+		mine.knows_warned = true
+		news.append("l'autorità lo sa già")
+	return news
+
+
+## Con il grido (o la denuncia) passano i ricordi pesanti che chi parla ha del colpevole
+## da quando è cominciata l'emergenza: così chi ascolta lo sa come lo sa per una voce
+## (Offense, Justice, il terrore quando lo rivede funzionano da soli).
+func _pass_memories(alarm: Alarm, speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator) -> Array[Memory]:
+	var out: Array[Memory] = []
+	var who := alarm.note_of(speaker.npc_id).culprit if alarm.note_of(speaker.npc_id) != null else &""
+	if who == &"" or who == listener.npc_id:
+		return out
+	for m: Memory in speaker.memory.memories:
+		if m.subject != who or m.emotional_weight > AlarmRules.FACT_WEIGHT or m.game_time < alarm.hour - 0.05 or listener.memory.knows(m.key()):
+			continue
+		var heard := m.retold(speaker.npc_id, 0.0, rng)
+		heard.reliability = maxf(heard.reliability, 0.8)  # gridato sul momento, col fiato corto: ci si crede
+		listener.memory.add(heard)
+		out.append(heard)
+	return out
+
+
+func _authority_knows(alarm: Alarm, authority: StringName, now: float) -> void:
+	if alarm.is_warned():
+		return
+	alarm.warned_by = authority
+	alarm.warned_hour = now
+	(alarm.notes[authority] as AlarmNote).knows_warned = true
+	_event(authority, &"autorita_sa", {"colpevole": alarm.note_of(authority).culprit, "luogo": alarm.place})
+
+
+## Nessuno è partito per la caserma (o chi era partito è a terra): chi sa chi è stato, o
+## che c'è una vittima, ci ripensa, e il più adatto ci va lui.
+func _second_thought(alarm: Alarm, minds: Dictionary, authority: StringName, now: float, rng: RandomNumberGenerator) -> void:
+	if alarm.is_warned() or authority == &"" or now - alarm.last_change < AlarmRules.SECOND_THOUGHT_HOURS:
+		return
+	var best: StringName = &""
+	var best_fit := -INF
+	for npc_id: StringName in alarm.notes:
+		var note: AlarmNote = alarm.notes[npc_id]
+		var mind: NpcMind = minds.get(npc_id)
+		if not AlarmRules.is_able(mind):
+			continue
+		if note.role == AlarmRules.Role.WARN or note.decide_at >= 0.0:
+			return  # c'è già chi corre, o qualcuno sta ancora decidendo
+		if npc_id == authority or Childhood.is_child(mind) or not (note.knows_who() or note.victim != &""):
+			continue
+		var fit := AlarmRules.errand_fitness(mind, note) + rng.randf_range(0.0, 0.05)
+		if fit > best_fit:
+			best_fit = fit
+			best = npc_id
+	if best == &"":
+		return
+	var chosen: AlarmNote = alarm.notes[best]
+	chosen.warner = &""
+	_event(best, &"ci_ripensa", {"perche": "nessuno è andato dall'autorità"})
+	_set_role(alarm, best, chosen, AlarmRules.Role.WARN, now, true)
+	chosen.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
+
+
+func _event(npc_id: StringName, kind: StringName, detail: Dictionary) -> void:
+	events.append({"npc": npc_id, "kind": kind, "detail": detail})

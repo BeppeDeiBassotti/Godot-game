@@ -35,12 +35,35 @@ const LINES := {
 }
 
 
+## I fatti che per l'appuntato sono violenza appena fatta.
+const VIOLENT: Array[StringName] = [Assault.VERB_HIT, Assault.VERB_KNOCKED_OUT, Mortality.VERB_NEARLY_KILLED, Mortality.VERB_KILLED, Gunfire.VERB_VILLAGE, Gunfire.VERB_BLAST]
+
+
+## Da quante ore `who` ha fatto violenza **per quello che sa `officer`** (INF = non ne sa
+## niente): l'ha visto colpire o sparare in paese, gliel'hanno detto in modo credibile, o
+## gliel'hanno gridato in un'emergenza (`alarms`, scheda 26). Niente registro che sa tutto:
+## vive nella sua memoria, e si salva con lei.
+static func hours_since_violence(officer: NpcMind, who: StringName, now: float, alarms: AlarmBook = null) -> float:
+	var best := INF
+	if officer == null or who == &"":
+		return best
+	for m: Memory in officer.memory.about(who):
+		if m.subject == who and m.verb in VIOLENT and Justice.credible(m):
+			best = minf(best, now - m.game_time)
+	if alarms != null:
+		for alarm: Alarm in alarms.alarms:
+			var note := alarm.note_of(officer.npc_id)
+			if note != null and note.culprit == who:
+				best = minf(best, now - alarm.hour)
+	return maxf(best, 0.0)
+
+
 ## Cosa fa l'appuntato davanti a chi ha in mano `threat` (ArmedRules.Threat) e ha fatto
-## violenza `hours_since_violence` ore fa (INF = mai).
-static func level(threat: ArmedRules.Threat, hours_since_violence: float) -> Level:
+## violenza `violence_hours` ore fa (INF = mai, vedi hours_since_violence).
+static func level(threat: ArmedRules.Threat, violence_hours: float) -> Level:
 	if threat < ArmedRules.Threat.BLADE:
 		return Level.NONE
-	if hours_since_violence <= RECENT_VIOLENCE_HOURS:
+	if violence_hours <= RECENT_VIOLENCE_HOURS:
 		return Level.SHOOT
 	return Level.WARN if threat == ArmedRules.Threat.GUN else Level.NONE
 

@@ -25,7 +25,7 @@ Ogni partita salva tutto, così dopo si può sistemare quello che non va:
 - nello stesso posto, con lo stesso orario nel nome, il file **`registri/sfera_<data>_<ora>.md`**
   con la chat intera: domande, cosa ha guardato la sfera, risposte, errori e quanto è costata.
 
-La cartella `registri/` sta nella cartella del progetto (`Documenti\GitHub\Godot-game\registri`)
+La cartella `registri/` sta nella cartella del progetto (`Documenti\GitHub\Godot-game-bk\registri`)
 ed è fuori da GitHub. Claude la può leggere dal PC quando è collegato; altrimenti basta
 trascinare i due file nella chat. La chiave API non viene mai scritta lì.
 
