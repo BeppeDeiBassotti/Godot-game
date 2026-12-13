@@ -26,10 +26,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
-- **Pulizia del codice e dei documenti** (PR #NUM): i `TODO` hanno la versione della roadmap invece delle vecchie milestone (tolti quelli già fatti), commenti fermi a regole vecchie corretti, tolta una funzione usata solo dai test; `CLAUDE.md` non ripete più lo stato (sta in `docs/PASSAGGIO.md`) e indica la cartella giusta sul PC, `Godot-game-bk`.
+- **Pulizia del codice e dei documenti** (PR #303): i `TODO` hanno la versione della roadmap invece delle vecchie milestone (tolti quelli già fatti), commenti fermi a regole vecchie corretti, tolta una funzione usata solo dai test; `CLAUDE.md` non ripete più lo stato (sta in `docs/PASSAGGIO.md`) e indica la cartella giusta sul PC, `Godot-game-bk`.
 
 ### Natura
-- **Funghi e fiori seguono il mese giusto** (PR #NUM): il gioco comincia il 1 ottobre, ma la natura contava un mese indietro e faceva nascere le specie di settembre.
+- **Funghi e fiori seguono il mese giusto** (PR #303): il gioco comincia il 1 ottobre, ma la natura contava un mese indietro e faceva nascere le specie di settembre.
 
 ### Strumenti
 - **Il pensiero del paese costa il 40% in meno** (PR #300): chi ha un bisogno urgente o un impegno in arrivo, e non trova niente di meglio di quello che sta facendo, non si rimette a scegliere a ogni pensiero ma ogni pochi minuti di gioco; i controlli dello stesso fotogramma usano una sola fotografia del mondo e le botteghe si aggiornano una volta per giro. Con 16 abitanti da 3,4 a 2 millisecondi al secondo.
