@@ -80,7 +80,7 @@ func choose(index: int) -> void:
 		var kind: Persuasion.Kind = Persuasion.Kind[String(choice.check)]
 		passed = Persuasion.passes(float(_options[index]["chance"]), mind.npc_id, kind, WorldState.make_context())
 	run.choose(choice, passed)
-	# TODO(milestone 6): con InkSceneRun.free_topic acceso e WorldState.scene_works.free_voice
+	# TODO(0.12): con InkSceneRun.free_topic acceso e WorldState.scene_works.free_voice
 	# pronto, qui il giocatore scriverà e l'abitante risponderà con la voce libera (LLM).
 	_queue = run.spoken.duplicate()
 	show_next()
