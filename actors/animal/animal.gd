@@ -52,6 +52,10 @@ func _ready() -> void:
 		return
 	_rng.seed = hash(name) ^ hash(definition.id)
 	brain = AnimalBrain.create(definition, global_position)
+	# una bestia con un padrone (Otto, la Contessa) è una bestia con un nome anche se la
+	# scena non lo dice: senza registro la sua morte non si salvava e tornava viva
+	if animal_id == &"" and definition.owner_id != &"":
+		animal_id = definition.id
 	if animal_id != &"":
 		WorldState.animals.register(animal_id, keeper_id if keeper_id != &"" else definition.owner_id, home_place)
 		if WorldState.animals.is_dead(animal_id):
@@ -347,9 +351,15 @@ func _die() -> void:
 		var scene := load(def.scene_path) as PackedScene
 		for i in int(definition.loot[item_id]):
 			var p := scene.instantiate() as Node3D
+			# la roba di una bestia con un padrone è del padrone (il collare di Otto)
+			if p is Pickup and animal_id != &"" and owner_id() != &"":
+				(p as Pickup).owner_id = owner_id()
 			get_parent().add_child(p)
 			p.global_position = global_position + Vector3(_rng.randf_range(-0.4, 0.4), 0.4 + i * 0.1, _rng.randf_range(-0.4, 0.4))
-	get_tree().create_timer(90.0).timeout.connect(queue_free)
+	# una bestia qualunque sparisce dopo un po'; una con un nome e un padrone resta lì
+	# dov'è caduta, perché il padrone la trovi (fino al prossimo caricamento)
+	if animal_id == &"":
+		get_tree().create_timer(90.0).timeout.connect(queue_free)
 
 
 # --- cavalcare ------------------------------------------------------------------------------

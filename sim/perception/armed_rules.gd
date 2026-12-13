@@ -29,6 +29,11 @@ const VERB := &"came_armed"
 const NOTICE_EVERY_HOURS := 3.0
 ## Chiave in NpcMind.told_player: il giorno in cui ha già preso nota dell'arma.
 const TOLD_KEY := "arma"
+## Un'arma nella barra rapida si vede? No (13/12/2026): sul corpo del giocatore non c'è
+## niente da vedere, e Giulia sgridava per un fucile che stava solo nell'inventario.
+## Conta solo quello che uno ha in mano. Tornerà vero quando le armi alla cintura o a
+## tracolla si vedranno addosso.
+const BELT_SHOWS := false
 
 
 ## Quanto è un'arma questo tipo di oggetto, da solo.
@@ -57,7 +62,7 @@ static func carried(agent: AgentState) -> ItemInstance:
 ## L'arma vera (da fuoco o bianca) più minacciosa che `agent` porta alla cintura senza
 ## averla in mano, o null. Un attrezzo alla cintura è solo un attrezzo.
 static func worn(agent: AgentState) -> ItemInstance:
-	if agent == null or agent.hotbar == null:
+	if not BELT_SHOWS or agent == null or agent.hotbar == null:
 		return null
 	var worst: ItemInstance = null
 	for item in agent.hotbar.slots:

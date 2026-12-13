@@ -246,6 +246,9 @@ static func _values(s: DialogueSession, m: Memory) -> Dictionary:
 	var forms: Array = TO_YOUR_FACE.get(m.verb, [])
 	var motive: String = forms[1 if mine else 0] if forms.size() == 2 else String(GrudgeTalk.TO_YOUR_FACE.get(m.verb, GrudgeTalk.SOMETHING))
 	var owner := MemoryText.name_of(m.object, s.names) if m.object != &"" else "qualcuno"
+	# una bestia con un nome si dice per nome: "hai ammazzato Otto", "Otto, il cane di Ottavio"
+	if MemoryText.PET_KINDS.has(m.about):
+		motive = motive.replace("una mia bestia", String(MemoryText.PETS[m.about])).replace("una bestia di", "%s di" % MemoryText.PET_KINDS[m.about])
 	return {
 		"motivo": motive.format({"padrone": owner}), "padrone": owner,
 		"fatto": MemoryText.describe(m, s.names), "chi": MemoryText.name_of(m.heard_from, s.names) if m.heard_from != &"" else "la gente",

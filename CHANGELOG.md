@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- **La sfera conosce gli animali** (PR #297): nuovo strumento "animali" con Otto (il cane di Ottavio), la Contessa, Bianchina, Ginevra, il cavallo e le bestie senza nome: vivo o morto, chi l'ha ucciso, se il padrone lo sa, cosa fa, dove è. "Otto" non viene più scambiato per Ottavio.
+
 ### IA NPC
 - **Chi hai picchiato ti lascia spiegare** (PR #295, scheda 24): dopo un pugno l'abitante non è più "contento": resta scosso se è scappato, arrabbiato se ha reagito, e l'umore cala subito. Chi è scappato, passato un quarto d'ora, ti lascia avvicinare se vai piano e a mani vuote ("Stammi lontano"), così puoi fermarlo e spiegarti; di corsa o armato scappa ancora. Chi ti deve chiedere conto si ferma anche se ha fretta. Quando non vuole più sentirti lo dice a parole ("Con te non parlo più"). Chi ti ha visto fare un furto o una violenza ad altri (anche ferire una bestia) te lo dice in faccia la prima volta che gli parli nei due giorni dopo, anche se con te non ce l'ha. Chi è scappato non va più avanti e indietro al confine dei 15 metri per tornare dove sei tu (Gigi restava bloccato vicino all'osteria): aspetta a distanza.
 
@@ -17,14 +20,20 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Colpi e morti più realistici** (PR #288): chi viene colpito reagisce dove l'hai preso (testa all'indietro, si piega in due, braccio che scatta, ginocchio che cede); chi va a terra crolla sulle ginocchia e poi di schiena, e da moribondo si tiene la ferita e si muove. Chi muore prima ha un attimo di morte (testa all'indietro per uno sparo alla testa, in ginocchio per uno al busto, la gamba che cede) e poi cade come un fantoccio spinto proprio nel punto colpito.
 
 ### Interazione
+- **Al banco si compra e si vende sempre** (PR #286): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
 - **Le voci origliate dicono chi parla e a chi** (PR #293): l'avviso non è più "Hai sentito: …" ma "Hai sentito Rosa dire a Gigi: …"; chi non si è ancora presentato è "uno sconosciuto" ("Hai sentito uno sconosciuto dire a uno sconosciuto: …").
 - **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
+- **Il pensiero del paese costa il 40% in meno** (PR #300): chi ha un bisogno urgente o un impegno in arrivo, e non trova niente di meglio di quello che sta facendo, non si rimette a scegliere a ogni pensiero ma ogni pochi minuti di gioco; i controlli dello stesso fotogramma usano una sola fotografia del mondo e le botteghe si aggiornano una volta per giro. Con 16 abitanti da 3,4 a 2 millisecondi al secondo.
+- **Il costo del pensiero è in CI** (PR #300): `costo_dei_tick` gira a ogni PR con un limite relativo alla macchina (un lavoro di riferimento fisso), al ritmo vero del gioco.
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
+- **Le bestie con un nome contano** (PR #298): Otto (il cane di Ottavio) e la Contessa (il maiale di Ernesto) ora sono bestie con un nome come Ginevra e Bianchina. Se muoiono restano morte anche dopo un caricamento (prima Otto tornava vivo), il corpo non sparisce, e in paese si dice «ha ammazzato Otto, il cane di Ottavio» invece di «una bestia». Il collare è roba del padrone e si riconosce. Gli animali senza nome restano come prima.
+- **Testimone è solo chi ti sta guardando** (PR #298): per contare come testimone di un colpo, di uno sparo, di una bestia ferita o di un furto bisogna averti sotto gli occhi in quel momento. Prima bastava averti scoperto qualche secondo prima, o sentirti muovere dietro un muro.
+- **Un'arma nell'inventario non si vede** (PR #298): nessuno ti sgrida più per il fucile che tieni nella barra rapida; conta solo quello che hai in mano.
 - **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
 - **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
 - **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.
