@@ -176,3 +176,37 @@ func test_a_scare_keeps_the_door_locked_by_day() -> void:
 	open.become_cautious(Terror.CAUTIOUS_HOURS)
 	open.update(11.0, true, false)
 	assert_true(open.door_locked, "spaventato: chiuso a chiave anche di giorno")
+
+
+## Richiesta dell'utente del 13/12/2026: chi va a dormire chiude sempre a chiave.
+func test_going_to_bed_always_locks() -> void:
+	var rosa := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	assert_eq(HomeLock.reason(rosa, 12.0, 12.0, false), &"", "di giorno, in compagnia, tranquilla: porta com'è")
+	var bed := NpcAction.new()
+	bed.id = &"dormire"
+	bed.animation = &"dormire"
+	rosa.current = bed
+	assert_eq(HomeLock.reason(rosa, 14.0, 14.0, false), &"letto", "anche un pisolino di giorno")
+	var h := Household.create(&"casa_rosa", &"rosa", Household.KeyHabit.OPEN_BY_DAY, &"x")
+	h.members.append(&"gigi")
+	h.update_family(14.0, {&"rosa": true, &"gigi": true}, {&"rosa": true, &"gigi": false}, {})
+	assert_true(h.door_locked, "Rosa dorme, Gigi è sveglio in casa: la porta è chiusa a chiave")
+
+
+## Chi è in casa ci pensa: paura, o il buio da solo, o un carattere pauroso col buio.
+func test_who_is_home_decides_to_lock() -> void:
+	var rosa := NpcMind.from_definition(load("res://data/npcs/rosa.tres"))
+	rosa.personality.courage = 60.0
+	assert_eq(HomeLock.reason(rosa, 18.0, 18.0, true), &"", "ancora chiaro")
+	assert_eq(HomeLock.reason(rosa, 18.6, 18.6, false), &"", "buio ma non è sola e non ha paura")
+	assert_eq(HomeLock.reason(rosa, 18.6, 18.6, true), &"buio_solo")
+	rosa.personality.courage = 20.0
+	assert_eq(HomeLock.reason(rosa, 18.6, 18.6, false), &"buio", "una paurosa chiude anche in compagnia")
+	rosa.personality.courage = 60.0
+	MoodRules.set_for(rosa, MoodRules.TERRIFIED, 13.0, &"spari")
+	assert_eq(HomeLock.reason(rosa, 12.0, 12.0, false), &"paura", "di giorno, se ha paura")
+	var h := Household.create(&"casa_rosa", &"rosa", Household.KeyHabit.OPEN_BY_DAY, &"x")
+	h.update(12.0, true, false, true)
+	assert_true(h.door_locked)
+	h.update(12.0, true, false, false)
+	assert_false(h.door_locked, "passata la paura riapre, di giorno")
