@@ -318,7 +318,17 @@ func confronted(alarm: Alarm, npc_id: StringName, mode: StringName, now: float) 
 		_event(npc_id, &"non_lo_trova", {"colpevole": note.culprit, "luogo": alarm.place})
 	else:
 		_event(npc_id, &"affronta", {"modo": String(mode).replace("_", " "), "colpevole": note.culprit, "luogo": alarm.place})
+		note.confronted = mode == AlarmRules.MODE_ATTACK or mode == AlarmRules.MODE_CHASE
 	_set_role(alarm, npc_id, note, AlarmRules.Role.WATCH, now, false)
+
+
+## `npc_id` sta menando `culprit` perché è andato ad affrontarlo per un'emergenza (non
+## perché le ha prese lui): allora a mani nude (AlarmRules.bare_handed).
+func bare_handed(npc_id: StringName, culprit: StringName) -> bool:
+	for alarm: Alarm in alarms:
+		if alarm.culprit == culprit and AlarmRules.bare_handed(alarm.note_of(npc_id), npc_id):
+			return true
+	return false
 
 
 ## Il giocatore ha fermato `npc_id` che correva dall'autorità (AlarmTalk): una volta sola.

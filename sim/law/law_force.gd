@@ -23,6 +23,8 @@ const MAX_RANGE := 30.0
 ## Da lontano sbaglia di più: dispersione (gradi) a 0 metri e a MAX_RANGE.
 const SPREAD_NEAR := 1.5
 const SPREAD_FAR := 6.0
+## Contro una lama spara solo da così vicino (metri): se gli viene addosso.
+const BLADE_FIRE_DISTANCE := 2.5
 ## Quanto resta "violento" chi ha colpito o sparato (ore di gioco: 0,1 h = 15 s reali).
 const RECENT_VIOLENCE_HOURS := 0.1
 ## Verbo del ricordo di chi vede l'appuntato sparare in servizio.
@@ -73,6 +75,10 @@ static func spread(distance: float) -> float:
 	return lerpf(SPREAD_NEAR, SPREAD_FAR, clampf(distance / MAX_RANGE, 0.0, 1.0))
 
 
-## Può sparare adesso: livello SHOOT, avvertimento già dato e aspettato, a tiro.
-static func may_fire(lvl: Level, warned_for: float, distance: float) -> bool:
-	return lvl == Level.SHOOT and warned_for >= WARN_SECONDS and distance <= MAX_RANGE
+## Può sparare adesso: livello SHOOT, avvertimento già dato e aspettato, a tiro. In
+## proporzione (scheda 26, G3): a chi ha un'arma da fuoco fino a MAX_RANGE; a chi ha una
+## lama solo se gli arriva addosso (BLADE_FIRE_DISTANCE), se no la pistola resta puntata
+## e lo prende con le manette (NpcLaw).
+static func may_fire(lvl: Level, warned_for: float, distance: float, threat: ArmedRules.Threat = ArmedRules.Threat.GUN) -> bool:
+	var reach := MAX_RANGE if threat >= ArmedRules.Threat.GUN else BLADE_FIRE_DISTANCE
+	return lvl == Level.SHOOT and warned_for >= WARN_SECONDS and distance <= reach
