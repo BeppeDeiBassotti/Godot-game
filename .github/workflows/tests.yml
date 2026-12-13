@@ -45,6 +45,10 @@ jobs:
         run: tools/ci/sparo_a_giulia.sh ./godot
       - name: Pugno a Gigi (la vittima va a denunciare, l'appuntato si muove, il paese non impazzisce)
         run: tools/ci/sparo_a_giulia.sh ./godot pugno
+      - name: Porta sfondata (porta chiusa e cosa urgente - bussano, chiamano, l'appuntato o chi ha l'attrezzo la sfonda)
+        run: tools/ci/porta_sfondata.sh ./godot
+      - name: Interrogatorio (porta chiusa e cosa urgente - bussano, chiamano, l'appuntato o chi ha l'attrezzo la sfonda)
+        run: tools/ci/interrogatorio.sh ./godot
       - name: Ferite in scena (zoppica, striscia, soccorso, morte e fantoccio)
         run: tools/ci/ferite_in_scena.sh ./godot
       - name: Reattività (un rumore, una cosa che cade, uno a terra fanno voltare chi è lì)

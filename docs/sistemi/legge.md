@@ -53,6 +53,36 @@ Si salva nella sezione `legge` (ordine 55, `autoload/world_save.gd`). In F3: "Le
 3b. A `REACH` (1,8 m), finito il colloquio, `confront()`: multa pagata con `Money.pay()` (i soldi vanno allo Stato, ricordo `fined`), oppure `jail()`: il giocatore viene portato al luogo `cella`, un abitante ci va da solo (`NpcLaw.jailed()` ce lo tiene), la porta `cella_caserma` si chiude e la serratura `cella` (`data/locks/cella.tres`) scatta. Ricordo `arrested` (soggetto l'appuntato) per lui, l'arrestato e chi vede.
 4. `update()` ogni fotogramma: chi ha finito esce (`release()`: se in cella non resta nessuno la porta si apre; un abitante l'appuntato lo porta sempre fuori, e così il giocatore se dentro resta qualcuno: lo si ritrova in caserma. Gli abitanti la porta della cella non la aprono da soli e, aperta, si richiude da sola: prima un abitante liberato di notte restava chiuso dentro); se la porta si apre o la serratura cede con qualcuno dentro è un'**evasione**: i conti di prima tornano aperti e nasce il fatto `escaped_cell` (grado NUISANCE, "un evaso"), che l'appuntato sa subito. Una serratura forzata resta rotta (`LockRegistry.break_lock()`): al prossimo arresto l'appuntato la fa aggiustare (`LockRegistry.repair()`) prima di chiudere, così la cella torna a tenere. Le battute `legge_rilascio` e `legge_evaso` le dice solo se è sveglio e in caserma.
 
+## La ricerca viene prima di tutto (13/12/2026, regola dell'utente)
+
+- Con un sospettato (`LawBook.pursuit`, o un caso pronto in `Justice.next_culprit`) l'appuntato lascia la sua giornata: `NpcLaw.update` viene subito dopo la pistola e il sobbalzo in `Npc._think`, prima di allarme, soccorso e routine. Se dorme, `WorldLaw.check` lo sveglia (`mind.wake`, evento `si_alza_per_cercare`).
+- Finiti i posti dove guardare (`WorldLaw.search_points`) ricomincia il giro con `WorldLaw.patrol_points` (gli stessi più i luoghi pubblici vicini): finché il caso è aperto non torna alla routine. Se in `LEG_SECONDS` non arriva a un posto passa al successivo.
+- **Faccia a faccia**: per accorgersi di uno da vicino, per il colloquio e per la multa o la cella ci vuole la linea libera (`NpcLaw._clear_to`, un raggio all'altezza degli occhi: muri e porte chiuse fermano). A un braccio di distanza con niente di mezzo basta (`ARM_SLACK`), e un colloquio aperto non si perde per mezzo passo (`HEARING_SLACK`).
+- **La porta chiusa a chiave** (`sim/property/break_in.gd` `BreakIn`, corpo in `actors/npc/npc_break_in.gd`): parte dallo stato "aspetta alla porta" di `NpcLockedOut`. Chi ha una cosa urgente di là (l'appuntato che insegue, chi ha una parte nell'allarme, chi soccorre) bussa e chiama (`porta_aprite`, evento `bussa_e_chiama`); dopo `KNOCK_SECONDS` chi può la sfonda (`porta_sfondo`, `LockRegistry.break_lock`, evento `sfonda_porta`): l'appuntato sempre, gli altri solo con un attrezzo di `LockRules.FORCE_TOOLS` addosso, i bambini mai. Chi non può rinuncia dopo `GIVE_UP_SECONDS`; se andava a soccorrere, corre dall'appuntato (`AlarmBook.run_for_help`).
+- Prova breve: `tests/soak/porta_sfondata.gd` (`tools/ci/porta_sfondata.sh`, in CI).
+
+## L'interrogatorio (13/12/2026, richiesta dell'utente: "il modo per discolparsi è troppo elementare")
+
+Il colloquio non è più "spiegati e tira una percentuale": ogni difesa è una cosa che si può **controllare sui fatti**.
+
+- **Cosa ti contesta**: `Defense.charge_from()` prende dal caso il fatto, l'ora, il posto, la vittima e **da chi l'ha saputo** (visto di persona, sentito, raccontato da un abitante). L'appuntato lo dice (`legge_contesta_fonte`).
+- **Dove eri davvero**: `Sightings` (`sim/perception/sightings.gd`, in `LawBook.trail`, salvato) tiene per ogni abitante dove e quando ha visto il giocatore. Lo scrive `WorldChecks` a ogni tick di chi ti sta vedendo.
+- **Le difese** (`LawTalk.Move`, giudicate da `Defense`, `sim/law/defense.gd`):
+  - *Alibi* ("ero a…"): scegli un posto. Regge se qualcuno ti ha visto lì a quell'ora; cade se qualcuno ti ha visto altrove, o sul posto del fatto.
+  - *Testimone* ("chiedi a…"): scegli una persona. Regge se ti ha visto altrove a quell'ora; chi ti vuole bene e non ha troppa moralità può coprirti; chi ti ha visto fare il fatto ti inchioda.
+  - *Perquisizione* ("guardami in tasca"): cade se hai addosso l'arma o la roba della vittima.
+  - *Legittima difesa*: regge solo se la vittima ti aveva colpito per prima.
+  - *Dare la colpa a un altro*: più facile se quello ha già una brutta fama e l'appuntato lo sa solo per sentito dire; se regge, il paese se lo ricorda contro di lui.
+  - *Bustarella* (costo dal grado del fatto) e *minaccia*: percentuali a destra della riga, come le altre leve.
+- **La verifica**: alibi e testimone non si decidono sul momento. L'appuntato ti lascia andare e controlla (`LawBook.start_check`, un'ora di gioco, `Defense.CHECK_HOURS`): se regge sei libero (`versione_verificata` nel registro), se era una bugia riparte a cercarti, la pena cresce (`Defense.LIE_FACTOR`) e nel colloquio successivo non hai più difese (`LawBook.is_liar`): solo seguirlo o rifiutarti. Chi viene preso in castagna sul momento (`Verdict.CAUGHT`) non ha nemmeno la verifica.
+- **In cella**: chi fa resistenza (si rifiuta, scappa) viene portato dentro senza colloquio e l'interrogatorio si fa **lì** (`LawBook.cell_pending`, `NpcLaw._cell_hearing`): l'appuntato viene davanti alle sbarre e le difese sono le stesse; se reggono esci, se menti la cella si allunga (`LawBook.extend_jail`).
+- **Prova**: `tests/soak/interrogatorio.gd` (in CI con `tools/ci/interrogatorio.sh`): alibi vero, alibi falso, resistenza e interrogatorio in cella. Regole pure in `tests/unit/test_defense.gd`.
+- **Non fatto**: il testimone che ti ha coperto non ne paga le conseguenze; la bustarella rifiutata non è un reato a sé; il colloquio per un colpevole che non è il giocatore.
+
+### Gli abitanti che ti colgono sul fatto
+
+Se l'appuntato non c'è (morto, a terra, in cella, o a più di 60 m: `WorldAlarm.wants_question`), chi ha la parte di affrontarti e sa che sei stato tu **ti interroga lui** prima di decidere: "perché l'hai fatto?" (`AlarmTalk`, `allarme_perche`), con le risposte legittima difesa, è stato un incidente, pago il danno, minaccia, confesso, taccio. È più alla buona di quello dell'appuntato: niente verifiche, pesa il carattere. Poi `AlarmRules.judge()` sceglie dal carattere e da quanto ti ha creduto: lasciar perdere, menarti, scappare o correre a chiamare l'autorità. Nel registro: `interroga`.
+
 ## Uscire dalla cella
 
 - aspettare (anche facendo passare il tempo dal menu di pausa);

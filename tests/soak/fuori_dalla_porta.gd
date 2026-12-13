@@ -15,6 +15,7 @@ var _cop: CharacterBody3D
 var _cop_id: StringName
 var _door: Node3D
 var _stuck_before := 0
+var _waited := false
 var _recoveries := 0
 var _t := 0
 
@@ -72,13 +73,17 @@ func _physics_process(_delta: float) -> bool:
 	_t += 1
 	if _t % 150 == 0:
 		print("  %ds: pos=%s doing=%s az=%s pursuit=%s" % [int(_t / 30.0), _cop.global_position.snappedf(0.1), _cop.get(&"body_doing"), mind.current.id if mind.current != null else &"-", _ws.law.pursuit])
-	if _t < RUN_FRAMES:
-		return false
 	var wait_at: Vector3 = _door.call(&"outside_point", 1.9)
 	var flat := Vector2(wait_at.x - _cop.global_position.x, wait_at.z - _cop.global_position.z).length()
+	# l'appuntato con un colpevole da cercare bussa e poi la sfonda (BreakIn): conta che
+	# prima si sia fermato davanti alla porta, senza sbatterci contro
+	if flat < 1.5 and bool(_ws.locks.is_locked(HOUSE)):
+		_waited = true
+	if _t < RUN_FRAMES:
+		return false
 	var stuck: int = _ws.stuck_log.size() - _stuck_before
 	print("%s dopo 40 s: a %.1f m dal punto davanti alla porta, rimedi da bloccato davanti alla porta %d, richieste d'aiuto %d, fa: %s" % [_cop_id, flat, _recoveries, stuck, _cop.get(&"body_doing")])
-	var ok: bool = flat < 1.5 and _recoveries == 0 and stuck == 0 and _ws.locks.is_locked(HOUSE)
+	var ok: bool = _waited and _recoveries == 0 and stuck == 0
 	print("=== Fuori dalla porta: %s ===" % ("tutto a posto" if ok else "FALLITO"))
 	quit(0 if ok else 1)
 	return true

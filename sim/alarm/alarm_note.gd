@@ -46,6 +46,8 @@ var silenced := false
 var fought := false
 ## Il giocatore l'ha già fermato mentre correva dall'autorità (AlarmTalk): una volta sola.
 var stopped := false
+## Ha già interrogato chi ha colto sul fatto (AlarmTalk, "perché l'hai fatto?"): una volta sola.
+var questioned := false
 
 
 func knows_who() -> bool:
@@ -57,7 +59,7 @@ func to_dict() -> Dictionary:
 		"source": Source.keys()[source], "culprit": String(culprit), "victim": String(victim), "threat": threat,
 		"told_by": String(told_by), "shots": shots, "role": AlarmRules.Role.keys()[role], "role_hour": role_hour,
 		"decide_at": decide_at, "shout_at": shout_at, "shouts": shouts, "warner": String(warner),
-		"warner_hour": warner_hour, "knows_warned": knows_warned, "checked": checked, "asked": String(asked), "answered": answered, "cleared": String(cleared), "silenced": silenced, "fought": fought, "stopped": stopped,
+		"warner_hour": warner_hour, "knows_warned": knows_warned, "checked": checked, "asked": String(asked), "answered": answered, "cleared": String(cleared), "silenced": silenced, "fought": fought, "stopped": stopped, "questioned": questioned,
 	}
 
 
@@ -78,6 +80,7 @@ static func from_dict(d: Dictionary) -> AlarmNote:
 	n.warner_hour = float(d.get("warner_hour", -1.0))
 	n.knows_warned = bool(d.get("knows_warned", false))
 	n.checked = bool(d.get("checked", false))
+	n.questioned = bool(d.get("questioned", false))
 	n.asked = StringName(d.get("asked", ""))
 	n.answered = bool(d.get("answered", false))
 	n.cleared = StringName(d.get("cleared", ""))

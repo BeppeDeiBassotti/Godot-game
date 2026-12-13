@@ -264,7 +264,7 @@ func watch_the_fallen(delta: float) -> void:
 			var attacker_pos: Variant = _w.npc_positions.get(attacker)
 			if attacker == AgentState.PLAYER_ID:
 				attacker_pos = _w.player_position
-			var who := Mortality.rescuer_for(_w.minds, id, attacker, _w.npc_positions, _w.npc_positions[id], attacker_pos)
+			var who := Mortality.rescuer_for(_w.minds, id, attacker, _w.npc_positions, _w.npc_positions[id], attacker_pos, _w.alarms.informed_of(id))
 			if who != &"":
 				(_w.minds[who] as NpcMind).rescuing = id
 				_w.rescue_started.emit(who, id)

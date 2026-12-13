@@ -80,10 +80,11 @@ const DOCTOR_FIRST := 30.0
 ## Quanto `mind` ha voglia di soccorrere `victim_id` (−INF = non lo fa).
 ## `dist` = metri dal moribondo, `attacker_dist` = metri tra chi ha colpito e il
 ## moribondo (INF se non c'è o non si sa).
-static func will_to_rescue(mind: NpcMind, victim_id: StringName, attacker_id: StringName, dist: float, attacker_dist: float) -> float:
+## `told`: gliel'hanno gridato (allarme di paese): lo sa anche se da lì non lo vede.
+static func will_to_rescue(mind: NpcMind, victim_id: StringName, attacker_id: StringName, dist: float, attacker_dist: float, told := false) -> float:
 	if mind == null or mind.npc_id == victim_id or mind.npc_id == attacker_id:
 		return -INF
-	if mind.is_asleep() or mind.is_knocked_out() or dist > SEE_DISTANCE:
+	if mind.is_asleep() or mind.is_knocked_out() or (dist > SEE_DISTANCE and not told):
 		return -INF
 	if Hostility.rank(mind.hostility_toward(victim_id)) >= Hostility.rank(Hostility.Level.HOSTILE):
 		return -INF
@@ -103,7 +104,8 @@ static func will_to_rescue(mind: NpcMind, victim_id: StringName, attacker_id: St
 
 ## Chi va a soccorrere `victim_id`: il più volenteroso tra quelli che lo vedono, o &"".
 ## `positions` = id -> posizione degli abitanti (WorldState.npc_positions).
-static func rescuer_for(minds: Dictionary, victim_id: StringName, attacker_id: StringName, positions: Dictionary, victim_pos: Vector3, attacker_pos: Variant = null) -> StringName:
+## `told`: chi sa del ferito perché gliel'hanno gridato o riferito (AlarmBook.informed_of).
+static func rescuer_for(minds: Dictionary, victim_id: StringName, attacker_id: StringName, positions: Dictionary, victim_pos: Vector3, attacker_pos: Variant = null, told: Array[StringName] = []) -> StringName:
 	var attacker_dist := INF
 	if attacker_pos is Vector3:
 		attacker_dist = (attacker_pos as Vector3).distance_to(victim_pos)
@@ -113,7 +115,7 @@ static func rescuer_for(minds: Dictionary, victim_id: StringName, attacker_id: S
 		var mind: NpcMind = minds[id]
 		if not positions.has(id) or mind.rescuing != &"":
 			continue
-		var will := will_to_rescue(mind, victim_id, attacker_id, (positions[id] as Vector3).distance_to(victim_pos), attacker_dist)
+		var will := will_to_rescue(mind, victim_id, attacker_id, (positions[id] as Vector3).distance_to(victim_pos), attacker_dist, told.has(id))
 		if will > best_will:
 			best_will = will
 			best = id

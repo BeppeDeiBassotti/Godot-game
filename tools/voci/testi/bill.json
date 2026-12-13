@@ -4825,6 +4825,22 @@
 				"testo": "Ehi, capo! Fermo un attimo! Una domanda sola!"
 			}
 		],
+		"allarme_perche": [
+			{
+				"testo": "Capo, ti ho visto. Bill ha visto. Perché l'hai fatto, eh?"
+			},
+			{
+				"testo": "Fermo, capo. Io non dico niente a nessuno, forse. Ma dimmi perché."
+			}
+		],
+		"porta_aprite": [
+			{
+				"testo": "Aprite, capi! Chi c'è là dentro? È Bill!"
+			},
+			{
+				"testo": "Oh! Aprite! Bill bussa piano, ma bussa!"
+			}
+		],
 		"allarme_niente": [
 			{
 				"testo": "Nessuno, capo. Eppure hanno sparato. Non io."

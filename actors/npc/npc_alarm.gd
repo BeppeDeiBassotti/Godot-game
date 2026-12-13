@@ -86,6 +86,9 @@ func _confront(delta: float, alarm: Alarm) -> bool:
 			_standoff += delta
 			if _standoff < AlarmRules.STANDOFF_SECONDS:
 				return true  # fermo a distanza: se mette via l'arma gli va addosso
+		elif WorldState.alarm_watch.wants_question(mind.npc_id):
+			_ask_left = ASK_PATIENCE
+			return true  # l'autorità non c'è: prima lo interroga lui (AlarmTalk), poi decide
 		_finish_confront(mode, WorldState.player_position)
 		return true
 	var to := goal - _npc.global_position

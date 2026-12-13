@@ -235,8 +235,8 @@ func _law_move(s: DialogueSession, move: int) -> DialogueOption:
 	return null
 
 
-## Prima della multa o della cella l'appuntato contesta il fatto e lascia rispondere: tre
-## righe e basta, finché non si risponde; l'esito resta scritto per il suo corpo (NpcLaw).
+## Prima della multa o della cella l'appuntato contesta il fatto e lascia rispondere: solo
+## le righe del colloquio, finché non si risponde; l'esito resta scritto per il suo corpo (NpcLaw).
 func test_the_officer_hears_the_player_first() -> void:
 	var cop := _cop()
 	var book := LawBook.new()
@@ -249,7 +249,7 @@ func test_the_officer_hears_the_player_first() -> void:
 	assert_true(s.npc_line.contains("Ginevra"), "contesta il fatto: %s" % s.npc_line)
 	assert_true(bool(book.hearing["asked"]))
 	var opts := s.options()
-	assert_eq(opts.size(), 3, "accettare, spiegarsi, rifiutarsi")
+	assert_eq(opts.size(), 4, "accettare, farsi perquisire, minacciare, rifiutarsi (senza posti né persone da nominare)")
 	assert_true(opts.all(func(o: DialogueOption) -> bool: return o.kind == DialogueOption.Kind.LAW))
 	s.choose_option(_law_move(s, LawTalk.Move.REFUSE), ctx, ctx.rng)
 	assert_eq(book.hearing["outcome"], LawTalk.REFUSED)
