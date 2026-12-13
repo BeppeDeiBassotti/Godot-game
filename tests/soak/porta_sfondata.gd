@@ -74,8 +74,10 @@ func _process(_delta: float) -> bool:
 				_caught_behind_door = true
 			_answer_officer()
 			# gridato l'allarme, altri colpi finché non è a terra (come nella prova dell'utente:
-			# il ferito non apre lui la porta a chi arriva)
-			if _count in [45, 60, 75] and is_instance_valid(_victim) and not bool(_victim.call(&"needs_rescue")):
+			# il ferito non apre lui la porta a chi arriva). Subito, un colpo ogni pochi
+			# fotogrammi: su una macchina lenta in un secondo e mezzo arrivava alla porta e
+			# la apriva lui, e la prova falliva senza che nessuno avesse sbagliato
+			if _count in [4, 8, 12, 16, 20, 24] and is_instance_valid(_victim) and not bool(_victim.call(&"needs_rescue")):
 				_hit()
 			if _count >= AFTER_FRAMES or law.is_jailed(AgentState.PLAYER_ID):
 				_check()
