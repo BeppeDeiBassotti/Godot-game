@@ -41,6 +41,9 @@ var answered := false
 var cleared: StringName = &""
 ## L'hanno minacciato perché stia zitto: non grida, non va dall'autorità.
 var silenced := false
+## Le ha prese e ha risposto con le mani: i conti li ha regolati da sé (non denuncia, a
+## meno che non le abbia prese di brutto).
+var fought := false
 
 
 func knows_who() -> bool:
@@ -52,7 +55,7 @@ func to_dict() -> Dictionary:
 		"source": Source.keys()[source], "culprit": String(culprit), "victim": String(victim), "threat": threat,
 		"told_by": String(told_by), "shots": shots, "role": AlarmRules.Role.keys()[role], "role_hour": role_hour,
 		"decide_at": decide_at, "shout_at": shout_at, "shouts": shouts, "warner": String(warner),
-		"warner_hour": warner_hour, "knows_warned": knows_warned, "checked": checked, "asked": String(asked), "answered": answered, "cleared": String(cleared), "silenced": silenced,
+		"warner_hour": warner_hour, "knows_warned": knows_warned, "checked": checked, "asked": String(asked), "answered": answered, "cleared": String(cleared), "silenced": silenced, "fought": fought,
 	}
 
 
@@ -77,4 +80,5 @@ static func from_dict(d: Dictionary) -> AlarmNote:
 	n.answered = bool(d.get("answered", false))
 	n.cleared = StringName(d.get("cleared", ""))
 	n.silenced = bool(d.get("silenced", false))
+	n.fought = bool(d.get("fought", false))
 	return n
