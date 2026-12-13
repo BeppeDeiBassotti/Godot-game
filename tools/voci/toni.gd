@@ -105,6 +105,8 @@ static func voice() -> VoiceProfile:
 		"intruso_amico": ["Ah, sei tu. Mh. Potevi bussare."],
 		"furto_ostile": ["Ladro! La roba di un vecchio margaro, ti prendi?"],
 		"furto_avvertimento": ["Mettilo giù. Adesso."],
+		"bestia_avvertimento": ["Giù le mani dalla Bianchina."],
+		"bestia_ostile": ["La Bianchina no! Via di qui, disgraziato!"],
 		"furto_sospetto": ["Mh. Ti tengo d'occhio. Io e la capra."],
 		"furto_fuga": ["Al ladro! Bianchina, scappa!"],
 		"oggetto_sparito": ["Manca {oggetto}! Qui non sale nessuno, e manca {oggetto}."],

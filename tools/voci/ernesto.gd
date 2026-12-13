@@ -170,6 +170,8 @@ static func voice() -> VoiceProfile:
 		"furto_avvertimento": ["Ehi! <<Me lo ridia|Ridammelo>> subito, o lo sa tutto il paese!"],
 		"furto_ostile": ["Ladro! Sparisci, prima che prenda il bastone!"],
 		"furto_fuga": ["Boja! Al ladro!"],
+		"bestia_avvertimento": ["Boja! Giù le mani dalla Contessa!", "Ehi! La Contessa non si tocca!"],
+		"bestia_ostile": ["<<Tocchi|Tocca>> ancora la Contessa e <<le|ti>> spacco la schiena!"],
 		"rissa_avverte": ["Giù le mani. Ho spaccato roccia, posso spaccare anche <<lei|te>>."],
 		"rissa_ostile": ["Fuori di qui, delinquente!"],
 		"rissa_fuga": ["Boja... aiuto! Aiuto!"],
