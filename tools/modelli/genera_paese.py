@@ -352,7 +352,7 @@ CONTENUTI = {
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
-		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia"],
+		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia", "fiaccola", "lanterna"],
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
@@ -362,7 +362,7 @@ CONTENUTI = {
 		"credenza": ["pane", "cipolla"],
 		"comodino": ["barattolo_monete"],
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
-			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia",
+			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia", "fiaccola", "lanterna",
 			"mazzo_carte", "mazzo_carte", "dama", "tombola", "scacchiera"],
 	},
 	"municipio": {
