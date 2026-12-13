@@ -405,6 +405,13 @@ var ANIMATIONS: Dictionary = {
 		_pose(0.0, ARMS_REST, AIM_POSE),
 		_pose(0.05, ARMS_REST, AIM_POSE.merged({J_SPINE: Vector3(-10, -14, 0), J_SH_R: Vector3(108, 0, -6), J_SH_L: Vector3(100, 0, 20), J_EL_R: Vector3(30, 0, 0), J_EL_L: Vector3(48, 0, 0), J_HEAD: Vector3(6, -4, 0)}, true)),
 		_pose(0.35, ARMS_REST, AIM_POSE)]},
+	# --- Ferite (Wounds): zoppicare sulla gamba ferita, strisciare con le gambe che non reggono ---
+	&"zoppica_dx": {"length": 1.4, "loop": true, "keys": _limp_keys(1.4, true)},
+	&"zoppica_sx": {"length": 1.4, "loop": true, "keys": _limp_keys(1.4, false)},
+	&"strisciare": {"length": 1.6, "loop": true, "keys": _crawl_keys(1.6)},
+	# a terra a pancia in giù ma sveglio: la testa su, un braccio avanti, respira a fatica
+	&"a_terra_sveglio": {"length": 3.0, "loop": true, "keys": [
+		_pose(0.0, PRONE), _pose(1.5, PRONE, {"y": PRONE["y"] + 0.015, J_HEAD: Vector3(52, 8, 0), J_SPINE: Vector3(14, 0, 0)}), _pose(3.0, PRONE)]},
 	&"a_terra": {"length": 4.0, "loop": true, "keys": [
 		_pose(0.0, KNOCKED_DOWN), _pose(2.0, KNOCKED_DOWN, {J_HEAD: Vector3(-8, 34, 0)}), _pose(4.0, KNOCKED_DOWN)]},
 	&"guardarsi_intorno": {"length": 6.0, "loop": true, "keys": [
@@ -587,6 +594,16 @@ const KNOCKED_DOWN := {
 	J_ANK_L: Vector3(-60, 0, 0), J_ANK_R: Vector3(-50, 0, 0),
 }
 
+## A pancia in giù (il bacino ruota di −90°), sveglio: testa alzata, gomiti a terra.
+const PRONE := {
+	"y": 0.16, "hips_rot": Vector3(-90, 0, 0),
+	J_SPINE: Vector3(10, 0, 0), J_HEAD: Vector3(45, 0, 0),
+	J_SH_L: Vector3(150, 0, -18), J_EL_L: Vector3(60, 0, 0),
+	J_SH_R: Vector3(140, 0, 18), J_EL_R: Vector3(70, 0, 0),
+	J_LEG_L: Vector3(0, 0, -6), J_KNEE_L: Vector3(-8, 0, 0), J_ANK_L: Vector3(20, 0, 0),
+	J_LEG_R: Vector3(0, 0, 6), J_KNEE_R: Vector3(-4, 0, 0), J_ANK_R: Vector3(20, 0, 0),
+}
+
 ## Sdraiato sulla schiena (il bacino ruota di 90°), braccia lungo i fianchi.
 const LYING := {
 	"y": 0.12, "hips_rot": Vector3(90, 0, 0),
@@ -663,6 +680,60 @@ static func _walk_keys(length: float, swing: float, knee: float, arm: float, bob
 			J_SH_L: Vector3(-leg[l] / swing * arm, 0, -5), J_SH_R: Vector3(-leg[r] / swing * arm, 0, 5),
 			J_EL_L: Vector3(elbow, 0, 0), J_EL_R: Vector3(elbow, 0, 0),
 		})
+	return keys
+
+
+## Zoppicare: la gamba ferita (`right_bad` = la destra) resta rigida e fa un passo
+## corto, il corpo ci cade sopra e si inclina da quella parte, l'altra gamba fa il passo
+## lungo per scaricarla in fretta; la mano dalla parte ferita tiene la coscia.
+static func _limp_keys(length: float, right_bad: bool) -> Array:
+	var s := 1.0 if right_bad else -1.0  # verso dell'inclinazione e del braccio
+	var bad_leg := J_LEG_R if right_bad else J_LEG_L
+	var bad_knee := J_KNEE_R if right_bad else J_KNEE_L
+	var good_leg := J_LEG_L if right_bad else J_LEG_R
+	var good_knee := J_KNEE_L if right_bad else J_KNEE_R
+	var bad_sh := J_SH_R if right_bad else J_SH_L
+	var bad_el := J_EL_R if right_bad else J_EL_L
+	var good_sh := J_SH_L if right_bad else J_SH_R
+	var phases := [
+		# t, y, gamba ferita, ginocchio ferito, gamba sana, ginocchio sano, inclinazione
+		[0.0, HIPS_Y - 0.02, 14.0, -8.0, -22.0, -10.0, 0.0],
+		[0.3, HIPS_Y - 0.08, 0.0, -3.0, 8.0, -45.0, -9.0],   # tutto il peso sulla gamba ferita: cede
+		[0.55, HIPS_Y, -10.0, -5.0, 28.0, -8.0, 2.0],       # passo lungo della sana
+		[0.8, HIPS_Y - 0.01, 4.0, -14.0, 0.0, -6.0, 3.0],   # la ferita trascinata avanti, larga
+		[1.0, HIPS_Y - 0.02, 14.0, -8.0, -22.0, -10.0, 0.0],
+	]
+	var keys: Array = []
+	for ph: Array in phases:
+		var lean: float = ph[6] * s
+		keys.append(_pose(length * float(ph[0]), ARMS_REST, {
+			"y": ph[1],
+			J_SPINE: Vector3(-8, 0, lean), J_HEAD: Vector3(4, 0, -lean * 0.6),
+			bad_leg: Vector3(ph[2], 0, 7.0 * s), bad_knee: Vector3(ph[3], 0, 0),
+			good_leg: Vector3(ph[4], 0, -2.0 * s), good_knee: Vector3(ph[5], 0, 0),
+			bad_sh: Vector3(-12, 0, 6.0 * s), bad_el: Vector3(35, 0, 0),
+			good_sh: Vector3(-float(ph[4]) * 0.7, 0, -14.0 * s),
+		}))
+	return keys
+
+
+## Strisciare a pancia in giù: un braccio avanti a terra e l'altro che tira, a turno;
+## le gambe trascinate, la sana che spinge un poco.
+static func _crawl_keys(length: float) -> Array:
+	var keys: Array = []
+	for i in 5:
+		var left_reach := i % 2 == 0
+		var reach := Vector3(172, 0, 0)
+		var pull := Vector3(112, 0, 0)
+		keys.append(_pose(length * i / 4.0, PRONE, {
+			"y": PRONE["y"] + (0.02 if i % 2 == 1 else 0.0),
+			"hips_rot": Vector3(-90, 0, 5.0 if left_reach else -5.0),
+			J_SPINE: Vector3(12, 6.0 if left_reach else -6.0, 0),
+			J_HEAD: Vector3(48, -6.0 if left_reach else 6.0, 0),
+			J_SH_L: (reach if left_reach else pull) + Vector3(0, 0, -16), J_EL_L: Vector3(15 if left_reach else 85, 0, 0),
+			J_SH_R: (pull if left_reach else reach) + Vector3(0, 0, 16), J_EL_R: Vector3(85 if left_reach else 15, 0, 0),
+			J_LEG_L: Vector3(-6.0 if left_reach else 14.0, 0, -6), J_KNEE_L: Vector3(-6.0 if left_reach else -40.0, 0, 0),
+		}))
 	return keys
 
 

@@ -62,8 +62,15 @@ const NAMES := {
 }
 const LEVEL_NAMES := ["niente", "graffio", "ferita", "grave"]
 
+## Primo soccorso (chi non sta in piedi, AgentCondition.rescue): la gamba peggiore
+## resta una ferita (zoppica), l'altra torna un graffio; il resto non oltre una ferita.
+const FIRST_AID_WORST := WOUND_FROM
+const FIRST_AID_OTHER := WOUND_FROM - 0.01
+
 ## Danno accumulato per parte (solo le parti colpite).
 var damage: Dictionary = {}
+## Chi ha fatto l'ultima ferita (&"" = nessuno, o non si sa): chi soccorre ne ha paura.
+var by: StringName = &""
 
 
 ## La parte colpita da un punto: `k` = altezza dai piedi in frazione dell'altezza del
@@ -98,9 +105,10 @@ static func level_for(amount: float) -> Level:
 
 ## Un colpo di `amount` su `part`. `kind`: &"pugno", &"botta" (bastoni, attrezzi),
 ## &"lama", &"sparo", &"scoppio". Restituisce il grado della parte dopo il colpo.
-func hit(part: StringName, amount: float, kind: StringName) -> Level:
+func hit(part: StringName, amount: float, kind: StringName, attacker_id: StringName = &"") -> Level:
 	if not PARTS.has(part) or amount <= 0.0:
 		return level(part)
+	by = attacker_id
 	var before: float = damage.get(part, 0.0)
 	var after := before + amount
 	match kind:
@@ -206,6 +214,21 @@ func mend(hours: float) -> void:
 			damage[part] = left
 
 
+## Il primo soccorso di chi aiuta uno che non sta in piedi: lo rimette in piedi
+## zoppicante (FIRST_AID_WORST sulla gamba peggiore). Vero se ha cambiato qualcosa.
+func first_aid() -> bool:
+	var had := false
+	var worse := LEG_L if float(damage.get(LEG_L, 0.0)) >= float(damage.get(LEG_R, 0.0)) else LEG_R
+	for part: StringName in damage.keys():
+		var top := FIRST_AID_WORST
+		if part == LEG_L or part == LEG_R:
+			top = FIRST_AID_WORST if part == worse else FIRST_AID_OTHER
+		if float(damage[part]) > top:
+			damage[part] = top
+			had = true
+	return had
+
+
 ## Le cure del medico: ogni parte torna al massimo un graffio. Vero se c'era da curare.
 func treat() -> bool:
 	var had := false
@@ -227,14 +250,16 @@ func describe() -> String:
 
 
 func to_dict() -> Dictionary:
-	var d := {}
+	var parts := {}
 	for part: StringName in damage:
-		d[String(part)] = float(damage[part])
-	return d
+		parts[String(part)] = float(damage[part])
+	return {"parti": parts, "by": String(by)}
 
 
 static func from_dict(d: Dictionary) -> Wounds:
 	var w := Wounds.new()
-	for k: Variant in d:
-		w.damage[StringName(k)] = float(d[k])
+	var parts: Dictionary = d.get("parti", {})
+	for k: Variant in parts:
+		w.damage[StringName(k)] = float(parts[k])
+	w.by = StringName(d.get("by", ""))
 	return w

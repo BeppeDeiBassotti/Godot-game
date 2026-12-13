@@ -213,8 +213,8 @@ func watch_the_fallen(delta: float) -> void:
 		var cond := mind.agent.condition
 		if cond.is_dead():
 			kill(id, cond.cause_of_death, cond.killed_by)
-		elif cond.is_dying() and not _someone_rescuing(id) and _w.npc_positions.has(id):
-			var attacker := cond.dying_by
+		elif cond.needs_rescue() and not _someone_rescuing(id) and _w.npc_positions.has(id):
+			var attacker := cond.hurt_by()
 			var attacker_pos: Variant = _w.npc_positions.get(attacker)
 			if attacker == AgentState.PLAYER_ID:
 				attacker_pos = _w.player_position

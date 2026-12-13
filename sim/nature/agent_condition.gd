@@ -141,6 +141,16 @@ func dying_hours_left(now: float) -> float:
 	return maxf(0.0, dying_since + dying_hours() - now) if is_dying() else 0.0
 
 
+## Ha bisogno di qualcuno: moribondo, o vivo ma con le gambe che non lo reggono.
+func needs_rescue() -> bool:
+	return is_dying() or (not is_dead() and not wounds.can_stand())
+
+
+## Chi l'ha ridotto così (per chi soccorre e ha paura di lui).
+func hurt_by() -> StringName:
+	return dying_by if is_dying() else wounds.by
+
+
 ## Quante ore regge un moribondo: meno se è ferito al busto (Wounds.dying_factor).
 func dying_hours() -> float:
 	return CombatRules.DYING_HOURS * wounds.dying_factor()
@@ -203,10 +213,13 @@ func suffer(amount: float, cause: StringName) -> void:
 
 
 ## Soccorso in tempo: smette di morire, resta a terra ancora `rest_hours` e si
-## rialza con poca salute. False se non c'era niente da soccorrere.
+## rialza con poca salute. Chi non era moribondo ma non stava in piedi per le gambe
+## (Wounds.can_stand) riceve solo il primo soccorso e riparte zoppicando.
+## False se non c'era niente da soccorrere.
 func rescue(now: float, rest_hours: float) -> bool:
 	if not is_dying():
-		return false
+		return not is_dead() and not wounds.can_stand() and wounds.first_aid()  # rimesso in piedi, zoppo
+	wounds.first_aid()
 	dying_since = -1.0
 	health = CombatRules.WAKE_HEALTH
 	knocked_out_until = now + rest_hours

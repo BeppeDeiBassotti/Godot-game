@@ -81,11 +81,24 @@ func test_wounds_mend_and_doctor_treats_them() -> void:
 	assert_true(c.wounds.is_empty(), "col tempo guarisce del tutto")
 
 
+func test_someone_who_cannot_stand_needs_help_and_first_aid_lets_him_limp() -> void:
+	var c := AgentCondition.new()
+	c.wounds.hit(Wounds.LEG_R, 50.0, &"sparo", P)
+	c.wounds.hit(Wounds.LEG_L, 20.0, &"sparo", P)
+	assert_true(c.needs_rescue(), "a terra con le gambe ferite: serve aiuto")
+	assert_eq(c.hurt_by(), P, "si sa chi è stato")
+	assert_true(c.rescue(3.0, 2.0), "il primo soccorso fa qualcosa")
+	assert_true(c.wounds.can_stand() and c.wounds.limps(), "si rialza zoppicando")
+	assert_false(c.needs_rescue())
+	assert_false(c.rescue(3.1, 2.0), "una seconda volta non serve")
+
+
 func test_wounds_are_saved() -> void:
 	var c := AgentCondition.new()
-	c.wounds.hit(Wounds.LEG_L, 45.0, &"sparo")
-	c.wounds.hit(Wounds.ARM_R, 20.0, &"lama")
+	c.wounds.hit(Wounds.LEG_L, 45.0, &"sparo", P)
+	c.wounds.hit(Wounds.ARM_R, 20.0, &"lama", P)
 	var back := AgentCondition.from_dict(JSON.parse_string(JSON.stringify(SaveCodec.plain(c.to_dict()))))
 	assert_false(back.wounds.can_stand(), "la gamba grave resta dopo il caricamento")
 	assert_eq(back.wounds.level(Wounds.ARM_R), Wounds.Level.WOUND)
+	assert_eq(back.wounds.by, P, "e chi è stato")
 	assert_true(AgentCondition.from_dict({}).wounds.is_empty(), "un salvataggio vecchio carica senza ferite")

@@ -217,7 +217,20 @@ func _physics_process(delta: float) -> void:
 	_update_busy(delta)
 	_update_house(delta)
 	if model != null:
+		model.gait = _wound_gait()
 		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, &"a_terra" if down else activity, &"" if down else activity_prop)
+
+
+## Il passo che le ferite impongono (CharacterModel.gait): zoppicare o strisciare.
+func _wound_gait() -> StringName:
+	var w := wounds()
+	if w == null or w.is_empty():
+		return &""
+	if not w.can_stand():
+		return CharacterModel.GAIT_CRAWL
+	if w.limps():
+		return &"zoppica_dx" if w.bad_leg() == Wounds.LEG_R else &"zoppica_sx"
+	return &""
 
 
 ## Muove il corpo. Chi sta fermo a terra (senza spinta, velocità nulla, nessuno l'ha
@@ -576,6 +589,11 @@ func is_dying() -> bool:
 	return agent != null and agent.condition.is_dying()
 
 
+## Ha bisogno di soccorso: moribondo, o le gambe non lo reggono (Wounds).
+func needs_rescue() -> bool:
+	return agent != null and agent.condition.needs_rescue()
+
+
 func is_dead() -> bool:
 	return agent != null and agent.condition.is_dead()
 
@@ -583,10 +601,10 @@ func is_dead() -> bool:
 ## Soccorre un moribondo (giocatore e NPC, stessa azione): qualche secondo chinato su
 ## di lui, poi WorldState.rescue(). False se non c'è niente da soccorrere o è occupato.
 func rescue(target: Character) -> bool:
-	if target == null or not target.is_dying() or is_busy() or is_knocked_out():
+	if target == null or not target.needs_rescue() or is_busy() or is_knocked_out():
 		return false
 	start_long_action(&"armeggiare", CombatRules.RESCUE_SECONDS, func() -> void:
-		if is_instance_valid(target) and target.is_dying():
+		if is_instance_valid(target) and target.needs_rescue():
 			WorldState.rescue(target.character_id, character_id))
 	return true
 

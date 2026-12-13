@@ -207,11 +207,11 @@ func _wound(part: StringName, amount: float, weapon: WeaponData, blast: bool, ch
 	var cond := _body.agent.condition
 	var kind := Wounds.kind_of(weapon)
 	if blast:
-		cond.wounds.hit(Wounds.TORSO, amount * BLAST_TORSO, kind)
-		cond.wounds.hit(Wounds.LEG_L, amount * BLAST_LEGS, kind)
-		cond.wounds.hit(Wounds.LEG_R, amount * BLAST_LEGS, kind)
+		cond.wounds.hit(Wounds.TORSO, amount * BLAST_TORSO, kind, attacker_id)
+		cond.wounds.hit(Wounds.LEG_L, amount * BLAST_LEGS, kind, attacker_id)
+		cond.wounds.hit(Wounds.LEG_R, amount * BLAST_LEGS, kind, attacker_id)
 		return outcome
-	cond.wounds.hit(part, amount, kind)
+	cond.wounds.hit(part, amount, kind, attacker_id)
 	if outcome != CombatRules.Outcome.HURT:
 		return outcome
 	if part == Wounds.HEAD and weapon != null and not weapon.is_firearm():
