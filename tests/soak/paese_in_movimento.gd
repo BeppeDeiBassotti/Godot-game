@@ -2,7 +2,9 @@ extends SceneTree
 ## Prova lunga: fa girare la scena vera del paese (fisica, navmesh, porte, NPC) per
 ## molte ore di gioco e controlla che nessun NPC resti bloccato e che l'agenda regga. Vedi tests/soak/README.md.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/paese_in_movimento.gd -- ore=24
-## Altri argomenti: giorno=4 ora=17 (da quando cominciare), diario=1 (ogni cambio di azione).
+## Altri argomenti: giorno=4 ora=17 (da quando cominciare), diario=1 (ogni cambio di azione),
+## severa=1 (fallisce anche per un solo RESCUE, cioè un teletrasporto di soccorso, o per chi resta
+## sospeso, non a terra e fermo, più di MAX_AIRBORNE_SECONDS: è la prova corta della CI).
 
 ## Secondi reali che un NPC può passare a voler camminare senza spostarsi di un metro.
 ## I rimedi di StuckTracker lo sbloccano prima; oltre è un blocco vero.
@@ -10,9 +12,16 @@ const MAX_STALL_SECONDS := 20.0
 ## Ore di gioco oltre cui un viaggio mai concluso è un fallimento (di solito bastano minuti).
 const MAX_TRIP_HOURS := 1.5
 const STALL_RADIUS := 1.0
+## Con severa=1: secondi che un NPC può restare non a terra e fermo (appeso a uno spigolo).
+const MAX_AIRBORNE_SECONDS := 2.0
 
 var hours := 24.0
 var diary := false
+var strict := false
+var _airborne: Dictionary = {}   # npc_id -> {pos, since}: non a terra e fermo da quando
+var _worst_airborne: Dictionary = {}  # npc_id -> {seconds, pos, hour}
+var _fastest_fall: Dictionary = {}    # npc_id -> la velocità di caduta più alta vista (m/s)
+var _rescues: Array[String] = []
 var start_day := 0       # giorno=4 comincia di giovedì (1 = lunedì)
 var start_hour := -1.0   # ora=5 comincia alle 5 invece che alle 7
 var _npcs: Array[Node3D] = []  # gli Npc della scena (senza tipo: gli autoload qui non sono ancora noti al compilatore)
@@ -40,6 +49,8 @@ func _initialize() -> void:
 			start_day = int(arg.substr(7))
 		elif arg == "diario=1":
 			diary = true
+		elif arg == "severa=1":
+			strict = true
 	if start_day > 0 or start_hour >= 0.0:
 		root.get_node(^"GameClock").time = GameTime.starting_at(maxi(start_day, 1), start_hour if start_hour >= 0.0 else 7.0)
 	change_scene_to_file("res://world/test_scene.tscn")
@@ -97,6 +108,7 @@ func _watch(npc: Node3D, now: float) -> void:
 	elif _trips.has(id) and now - float(_trips[id]["start"]) > MAX_TRIP_HOURS:
 		_lost_trips.append("%s non è mai arrivato a %s per \"%s\" (partito alle %s)" % [id, _trips[id]["target"], _trips[id]["action"], _clock(_trips[id]["start"])])
 		_trips.erase(id)
+	_watch_airborne(npc, id, now)
 	var wants_to_move := (npc.get(&"move_input") as Vector3).length() > 0.1
 	if not wants_to_move or not _anchor.has(id) or npc.global_position.distance_to(_anchor[id]["pos"]) > STALL_RADIUS:
 		_anchor[id] = {"pos": npc.global_position, "since": _seconds}
@@ -107,6 +119,21 @@ func _watch(npc: Node3D, now: float) -> void:
 			"seconds": stalled, "pos": npc.global_position, "hour": now,
 			"action": mind.current.id if mind.current != null else &"", "target": mind.current_target,
 		}
+
+
+## Chi non è a terra e non si muove è appeso da qualche parte (uno spigolo, un mobile).
+func _watch_airborne(npc: Node3D, id: StringName, now: float) -> void:
+	var body := npc as CharacterBody3D
+	_fastest_fall[id] = maxf(float(_fastest_fall.get(id, 0.0)), -body.velocity.y)
+	if body.is_on_floor() or not body.is_physics_processing() or bool(npc.get(&"seated")):
+		_airborne.erase(id)
+		return
+	if not _airborne.has(id) or body.global_position.distance_to(_airborne[id]["pos"]) > 0.05:
+		_airborne[id] = {"pos": body.global_position, "since": _seconds}
+		return
+	var hanging: float = _seconds - float(_airborne[id]["since"])
+	if hanging > float(_worst_airborne.get(id, {}).get("seconds", 0.0)):
+		_worst_airborne[id] = {"seconds": hanging, "pos": body.global_position, "hour": now}
 
 
 func _on_action_changed(action: NpcAction, npc: Node3D) -> void:
@@ -137,6 +164,8 @@ func _on_commitment(entry: Dictionary, npc: Node3D) -> void:
 func _on_recovery(step: StuckTracker.Step, npc: Node3D) -> void:
 	var mind: NpcMind = npc.get(&"mind")
 	_steps[step] = int(_steps.get(step, 0)) + 1
+	if step == StuckTracker.Step.RESCUE:
+		_rescues.append("%s ha avuto bisogno del RESCUE (teletrasporto) in %s alle %s, andando a %s" % [mind.npc_id, npc.global_position.snappedf(0.1), _clock(_now()), mind.current_target])
 	if step < StuckTracker.Step.BACK_OFF or (step == StuckTracker.Step.BACK_OFF and not diary):
 		return
 	print("  %s  %s: %s in %s, andando a %s" % [_clock(_now()), mind.npc_id, StuckTracker.Step.keys()[step], npc.global_position.snappedf(0.01), mind.current_target])
@@ -183,6 +212,20 @@ func _report(now: float) -> void:
 	for entry: Dictionary in world.stuck_log:
 		_problems.append("%s ha chiesto aiuto e rinunciato a %s in %s (%s)" % [entry["npc"], entry["target"], (entry["position"] as Vector3).snappedf(0.1), _clock(entry["hours"])])
 	_problems.append_array(_lost_trips)
+	for id: StringName in _worst_airborne:
+		var a: Dictionary = _worst_airborne[id]
+		print("  sospeso e fermo più a lungo, %s: %.1f s in %s (%s)" % [id, a["seconds"], (a["pos"] as Vector3).snappedf(0.1), _clock(a["hour"])])
+		if strict and float(a["seconds"]) > MAX_AIRBORNE_SECONDS:
+			_problems.append("%s è rimasto sospeso (non a terra e fermo) %.1f secondi in %s" % [id, a["seconds"], (a["pos"] as Vector3).snappedf(0.1)])
+	var worst_fall := 0.0
+	var faller: StringName = &""
+	for id: StringName in _fastest_fall:
+		if float(_fastest_fall[id]) > worst_fall:
+			worst_fall = float(_fastest_fall[id])
+			faller = id
+	print("Caduta più veloce: %.1f m/s (%s)" % [worst_fall, faller])
+	if strict:
+		_problems.append_array(_rescues)
 	print("Agenda (rispettati / in ritardo / saltati):")
 	for id: StringName in _outcomes:
 		var o: Dictionary = _outcomes[id]
