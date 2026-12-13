@@ -8,7 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Oggetti
+- **Torcia elettrica, fiaccola e lanterna a olio**: la torcia di prima ora è la *torcia elettrica* (il faro parte più avanti della testa). Nuova *fiaccola*: si accende avvicinandola a una stufa accesa, ha una fiamma vera e una luce calda che balla, dura circa un'ora di gioco. Nuova *lanterna a olio*: luce calda e ferma finché la tieni in mano. Le trovi nella credenza di casa tua e al negozio di Rosa.
+- **Il tuo corpo non getta più ombra** in prima persona (era scura e fastidiosa, e con la torcia in mano si illuminava da sola); le ombre degli altri restano.
+
 ### Strumenti
+- **Copia la chat della sfera** (PR #310): nella finestra della sfera (F2) il pulsante "Copia chat" mette tutta la conversazione negli appunti, da incollare con Ctrl+V.
 - **I dialoghi nel registro della partita** (PR #296): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi". Sistemata anche la grammatica delle righe: niente più "Gigi trova tu in casa" o "Rosa ora è terrorizzato" (il giocatore è "il giocatore", gli umori sono nomi: terrore, spavento, rabbia).
 
 ### Mondo
@@ -20,6 +25,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **La sfera conosce gli animali** (PR #297): nuovo strumento "animali" con Otto (il cane di Ottavio), la Contessa, Bianchina, Ginevra, il cavallo e le bestie senza nome: vivo o morto, chi l'ha ucciso, se il padrone lo sa, cosa fa, dove è. "Otto" non viene più scambiato per Ottavio.
 
 ### IA NPC
+- **La porta di casa la chiude chi ci pensa** (PR #312, richiesta dell'utente): chi va a dormire chiude sempre a chiave, anche per un pisolino, e basta uno di casa che dorme perché la porta resti chiusa. Chi è sveglio in casa ci pensa di continuo: chiude se ha paura, se è solo col buio, o col buio se è un tipo pauroso; di giorno e tranquillo torna alla sua abitudine.
 - **Spaventati che restano davvero in casa** (PR #302, revisione del 13/12/2026): chi si terrorizza ci ripensa subito (prima restava per ore sull'azione di prima, "Cucinare per l'osteria" mentre tremava in camera) e sceglie qualcosa in casa o "Stare chiuso in casa"; quando passa ci ripensa di nuovo. L'ora di un impegno non lo trascina fuori, l'orto non è un riparo, chi è in casa sua risulta "a casa" e risponde alla porta. La scritta sopra la testa dice cosa fa il corpo (scappa, trema, soccorre, va a vedere). "Arrabbiato" non più per la sola fame.
 - **In lutto** (PR #302): chi perde una persona cara o una sua bestia (Ottavio con il cane) è "in lutto" per due giorni, cammina piano e ha poca voglia di compagnia. La vittima di un pugno mostra subito paura o rabbia; chi l'ha visto resta scosso o arrabbiato per un'ora, e nessuno torna a scherzare o a parlare del tempo un secondo dopo.
 - **Battute sistemate** (PR #302): niente più "Fuori da casa mia!" o "dal mio negozio" gridato in piazza durante una rissa; gli impegni detti in chiacchiera non escono più sgrammaticati ("ho servire il pranzo" → "ho da fare: servire il pranzo").

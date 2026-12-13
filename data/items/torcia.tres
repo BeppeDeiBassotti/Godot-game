@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_def")
 id = &"torcia"
-display_name = "Torcia"
-description = "Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere."
+display_name = "Torcia elettrica"
+description = "Una torcia elettrica a pile. Tienila nella mano sinistra (F) e hai luce e mani libere."
 weight = 0.35
 volume = 0.58
 scene_path = "res://assets/oggetti/torcia.tscn"
