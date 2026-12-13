@@ -24,6 +24,7 @@ const LINES := {
 	&"tra_saluto": "Oh, {chi}.",
 	&"tra_saluto_amico": "{chi}! Che piacere.",
 	&"tra_saluto_rancore": "{chi}.",
+	&"tra_saluto_teso": "[[{chi}...|Ah, {chi}.|{chi}. Che brutta giornata.]]",
 	&"tra_saluto_coppia": "Eccoti, {chi}. Ti aspettavo.",
 	&"tra_saluto_cotta": "Ah... ciao, {chi}.",
 	&"tra_voce": "Lo sai? Dicono che {voce}.",
@@ -39,7 +40,7 @@ const LINES := {
 	&"tra_corte": "Stasera... ti andrebbe un bicchiere all'osteria? Con me, dico.",
 	&"tra_invito_si": "Volentieri. A stasera.",
 	&"tra_invito_no": "Stasera no. Un'altra volta.",
-	&"tra_impegno": "Scappo, che tra poco ho {impegno}.",
+	&"tra_impegno": "Scappo, che tra poco ho da fare: {impegno}.",
 	&"tra_tempo_nebbia": "Che nebbia oggi. Non si vede il campanile.",
 	&"tra_tempo_sereno": "Bella giornata, almeno quella.",
 	&"tra_tempo_velato": "Cielo coperto. Cambia il tempo.",
@@ -63,8 +64,13 @@ const SAID := {
 ## sentite chi ascolta (Memory con heard_from). `names`: id -> nome.
 static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx: WorldContext, names: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	_add(out, a, b, _greeting(a, b.npc_id), names)
-	_add(out, b, a, _greeting(b, a.npc_id), names)
+	# chi è sotto un umore forte (spaventato, scosso, in lutto, arrabbiato per un fatto)
+	# non fa il saluto allegro né parla del tempo (prova di gioco del 13/12/2026: dopo un
+	# pugno si tornava a scherzare un secondo dopo)
+	var now := ctx.total_hours()
+	var tense := MoodRules.state(a, now) != &"" or MoodRules.state(b, now) != &""
+	_add(out, a, b, &"tra_saluto_teso" if tense else _greeting(a, b.npc_id), names)
+	_add(out, b, a, &"tra_saluto_teso" if tense else _greeting(b, a.npc_id), names)
 	for row: Dictionary in said:
 		var doer: NpcMind = a if row["who"] == a.npc_id else b
 		var other: NpcMind = b if doer == a else a
@@ -98,7 +104,10 @@ static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx
 		_add(out, a, b, &"tra_segreto", names, {"voce": MemoryText.describe(m, names)}, m)
 		_add(out, b, a, &"tra_segreto_zitto", names)
 	if out.size() <= 2:
-		_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
+		if tense:
+			_add(out, a, b, &"tra_giu", names)
+		else:
+			_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
 	if out.size() < MAX_LINES:
 		_add(out, b, a, &"tra_congedo", names)
 	return out.slice(0, MAX_LINES)

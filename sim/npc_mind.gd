@@ -150,6 +150,8 @@ var shut_out_at: Dictionary = {}
 var blocked_paths := 0
 ## place_id -> ore di gioco fino a cui non riprova ad andarci (strada bloccata).
 var blocked_until: Dictionary = {}
+var _was_terrified := false          # al tick prima era terrorizzato (non salvato: al caricamento ci ripensa)
+var _hide: NpcAction                  # "Stare chiuso in casa" (MoodRules.hide_action), fatta al primo bisogno
 ## Fino a quest'ora di gioco non si rimette a dormire (wake()).
 var awake_until: float = -1.0
 var _started := false                # NpcAction.start() già chiamata per l'azione corrente
@@ -402,6 +404,13 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 		agent.update_satisfaction(delta_hours)
 		return  # a terra, svenuto: niente azioni né scelte finché non si rialza
 
+	# nasce o passa il terrore: ci ripensa subito (revisione 13/12/2026, C1: prima restava
+	# sull'azione di prima per ore, e a terrore finito ripartiva di colpo verso quella)
+	var terrified := MoodRules.has(self, MoodRules.TERRIFIED, _now)
+	if terrified != _was_terrified:
+		_was_terrified = terrified
+		_set_current(choose_action(ctx), ctx)
+
 	if current != null:
 		current_total += delta_hours
 		if ctx.is_at(npc_id, current_target):
@@ -475,7 +484,8 @@ func _interrupt_for_commitment(ctx: WorldContext) -> void:
 		return
 	if agenda.is_committed(alternative.id, _now):
 		_set_current(alternative, ctx)
-	elif not agenda.is_committed(current.id, _now) and (urgent == null or urgent.value >= URGENT_NEED):
+	elif not agenda.is_committed(current.id, _now) and (urgent == null or urgent.value >= URGENT_NEED) \
+			and not MoodRules.has(self, MoodRules.TERRIFIED, _now):  # chi è terrorizzato l'ora non la guarda
 		# Un bisogno trascurato gli farebbe scegliere altro, ma non è urgente: l'ora è
 		# l'ora, lascia lì e va all'impegno. Il bisogno lo sistema appena ha finito.
 		for id: String in due["actions"]:
@@ -585,6 +595,11 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 			scored.append([s, a])
 	if top_committed > 0.0:
 		MindPlanning.let_urgent_need_win(self, scored, top_committed, now)
+	if home_place != &"" and MoodRules.has(self, MoodRules.TERRIFIED, now):
+		if _hide == null or _hide.target_place != home_place:
+			_hide = MoodRules.hide_action(home_place)
+		last_scores[_hide.id] = MoodRules.HIDE_SCORE
+		scored.append([MoodRules.HIDE_SCORE, _hide])
 	if scored.is_empty():
 		return null
 	scored.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])

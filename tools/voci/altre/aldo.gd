@@ -413,7 +413,7 @@ static func lines() -> Dictionary:
 		"tra_giu": ["Non me ne parli, {chi}. Oggi non è giornata. Neanche per il sindaco."],
 		"tra_grazie": ["{chi}, volevo ringraziarla a nome del comune: {motivo}."],
 		"tra_grazie_risposta": ["Ma si figuri. È il minimo, per un cittadino."],
-		"tra_impegno": ["La lascio, {chi}: tra poco ho {impegno}. L'agenda del sindaco non aspetta."],
+		"tra_impegno": ["La lascio, {chi}: tra poco ho un impegno: {impegno}. L'agenda del sindaco non aspetta."],
 		"tra_invito": ["{chi}, stasera all'osteria? Il primo bicchiere lo offre il sindaco. A titolo personale."],
 		"tra_invito_no": ["Stasera no. Ho una pratica da sbrigare. Un'altra volta."],
 		"tra_invito_si": ["Accetto con piacere. Porto la fascia."],

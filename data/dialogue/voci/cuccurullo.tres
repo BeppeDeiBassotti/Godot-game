@@ -4464,7 +4464,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_o7p31"]
 script = ExtResource("1_2om0w")
 situation = &"mondo_impegno"
-text = "Ho poco tempo: alle {ora} mi aspetta {impegno}. Il dovere è puntuale."
+text = "Ho poco tempo: alle {ora} mi aspetta il dovere: {impegno}. Il dovere è puntuale."
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -5564,7 +5564,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_hri20"]
 script = ExtResource("1_2om0w")
 situation = &"rissa_ostile"
-text = "Fuori, delinquente! Violenza in caserma! Si aggiungono capi d'imputazione!"
+text = "Fermo lì, delinquente! Violenza a pubblico ufficiale! Si aggiungono capi d'imputazione!"
 npc_id = &"cuccurullo"
 weight = 4.0
 
@@ -6158,7 +6158,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_yvxha"]
 script = ExtResource("1_2om0w")
 situation = &"tra_impegno"
-text = "Scappo, {chi}: tra poco {impegno}. Il servizio è servizio."
+text = "Scappo, {chi}: tra poco ho da fare: {impegno}. Il servizio è servizio."
 npc_id = &"cuccurullo"
 weight = 4.0
 

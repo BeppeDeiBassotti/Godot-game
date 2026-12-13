@@ -127,7 +127,7 @@ static func lines() -> Dictionary:
 		"chiedi_posto_nonpiace": ["{luogo}? Non mi piace. Se posso faccio il giro lungo. Anche se è più lungo, appunto.", "Lì no, grazie. {luogo} mi mette addosso un freddo che non è del tempo."],
 		"chiedi_posto_paura": ["{luogo}? Non ci vado, dopo quello che è successo. Sono una maestra, non un'eroina.", "{luogo}... Brr. Dopo quella storia, preferisco non sapere nemmeno che esiste."],
 		"chiedi_posto_piace": ["{luogo}? Lo adoro! Ci porterei la classe tutti i giorni. Tutta la classe: due persone.", "{luogo}! Ci vado a leggere. Il posto giusto fa sembrare migliori anche i libri brutti."],
-		"chiedi_posto_vado": ["{luogo}? Ci vado alle {ora}: {impegno}. Puntuale, come la campanella.", "Alle {ora} sono {luogo}. Ho {impegno}, e se arrivo tardi mi do una nota da sola."],
+		"chiedi_posto_vado": ["{luogo}? Ci vado alle {ora}: {impegno}. Puntuale, come la campanella.", "Alle {ora} sono {luogo}. Ho da fare: {impegno}, e se arrivo tardi mi do una nota da sola."],
 
 		# è vero che...?
 		"chiedi_vero_altro": ["No, no. Non è stato {chi}. È stato {altro}: c'ero, l'ho visto. Una maestra vede tutto.", "{chi}? Ti sbagli soggetto. È stato {altro}. Analisi logica dei fatti: l'ho visto io."],
@@ -443,7 +443,7 @@ static func lines() -> Dictionary:
 		"tra_giu": ["Lascia stare, {chi}, oggi è una di quelle giornate. Sono di cattivo umore e anche di cattiva grammatica."],
 		"tra_grazie": ["{chi}! Volevo ringraziarti: {motivo}. Ci ho pensato tutto il giorno."],
 		"tra_grazie_risposta": ["Ma di niente, {chi}! Per così poco."],
-		"tra_impegno": ["Scappo, {chi}, che ho {impegno}. Ne parliamo dopo!"],
+		"tra_impegno": ["Scappo, {chi}, che ho da fare: {impegno}. Ne parliamo dopo!"],
 		"tra_invito": ["{chi}, stasera ci prendiamo un bicchiere all'osteria? Io l'acqua, tu quello che vuoi."],
 		"tra_invito_no": ["Stasera proprio no, {chi}. Ho una cosa da finire. Una cosa mia."],
 		"tra_invito_si": ["Volentieri, {chi}! A stasera."],

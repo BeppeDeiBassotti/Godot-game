@@ -5369,7 +5369,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_u4y71"]
 script = ExtResource("1_fgq4y")
 situation = &"rissa_ostile"
-text = "Fuori dal mio negozio, delinquente! Fuori!"
+text = "Via, delinquente! Fuori dai piedi!"
 npc_id = &"pina"
 weight = 4.0
 
@@ -6034,7 +6034,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_pb5yu"]
 script = ExtResource("1_fgq4y")
 situation = &"tra_impegno"
-text = "Scappo, {chi}, che tra poco ho {impegno}."
+text = "Scappo, {chi}, che tra poco ho da fare: {impegno}."
 npc_id = &"pina"
 weight = 4.0
 

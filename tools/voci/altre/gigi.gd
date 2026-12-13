@@ -175,7 +175,7 @@ static func lines() -> Dictionary:
 		],
 		"chiedi_posto_vado": [
 			"{luogo}? Ci vado alle {ora}: {impegno}. Puntuale come la corriera. Cioè, quasi.",
-			"{luogo}? Alle {ora} ci sono anch'io. Ho {impegno}. Se arrivi prima, scaldami la sedia.",
+			"{luogo}? Alle {ora} ci sono anch'io. Ho da fare: {impegno}. Se arrivi prima, scaldami la sedia.",
 		],
 		"chiedi_rifiuto": [
 			"Degli altri non parlo, campione. Un oste è come un prete, ma con il vino migliore.",
@@ -669,7 +669,7 @@ static func lines() -> Dictionary:
 			"Ma sei ferito! Siediti qui, che chiamo qualcuno. Il dottore, mica la Rosa. Anzi, anche la Rosa.",
 		],
 		"mondo_impegno": [
-			"Ho poco tempo, campione: alle {ora} c'è {impegno}. Il dovere chiama. Anche se io non rispondo mai al primo squillo.",
+			"Ho poco tempo, campione: alle {ora} ho da fare: {impegno}. Il dovere chiama. Anche se io non rispondo mai al primo squillo.",
 		],
 		"mondo_impegno_ora": [
 			"Mi prendi in mezzo, campione: {impegno}. Due minuti e sono tuo. Due minuti da oste, cioè venti.",
@@ -1029,7 +1029,7 @@ static func lines() -> Dictionary:
 			"Basta! Adesso le prendi! Ho portato su botti più pesanti di te!",
 		],
 		"rissa_avverte": [
-			"Ohé! Giù le mani, o chiamo mezzo paese! E mezzo paese è al banco, a due passi!",
+			"Ohé! Giù le mani, o chiamo mezzo paese!",
 		],
 		"rissa_difende": [
 			"Lascialo stare, vigliacco! Prenditela con uno della tua taglia! Cioè, non con me.",
@@ -1039,7 +1039,7 @@ static func lines() -> Dictionary:
 		],
 		"rissa_ostile": [
 			"Fuori di qui, delinquente! Fuori, e non farti più vedere al Cervo!",
-			"Vattene, attaccabrighe! Qui si beve, non si mena!",
+			"Vattene, attaccabrighe! Da me si beve, non si mena!",
 		],
 		# roba d'altri
 		"roba_posa": [
@@ -1299,7 +1299,7 @@ static func lines() -> Dictionary:
 			"Ma figurati, {chi}. Un bicchiere e siamo pari.",
 		],
 		"tra_impegno": [
-			"Scappo, {chi}, che tra poco ho {impegno}. Il resto della trota te lo racconto dopo.",
+			"Scappo, {chi}, che tra poco ho da fare: {impegno}. Il resto della trota te lo racconto dopo.",
 		],
 		"tra_invito": [
 			"Stasera all'osteria, {chi}? Un bicchiere e quattro chiacchiere. Le chiacchiere le offro io.",

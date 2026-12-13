@@ -192,3 +192,9 @@ chiave. Sono prove brevi, non in CI.
 che l'umore cambi, che passato un quarto d'ora ti lasci avvicinare a piedi e a mani vuote e
 apra il dialogo per farti spiegare, e che quando non c'è più niente da spiegare lo dica a
 parole. Prova breve, non in CI.
+
+## Spari in piazza
+
+`spari_in_piazza.gd` (revisione del 13/12/2026, C1, I1, I4, I7): terrorizza tutto il paese e
+dopo mezz'ora di gioco pretende che nessun terrorizzato abbia la mente su un'azione fuori
+dai muri di casa sua e che chi è in casa sua risulti "a casa". Prova breve, non in CI.

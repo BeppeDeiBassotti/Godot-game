@@ -566,6 +566,7 @@ func make_context() -> WorldContext:
 	ctx.minds = minds
 	ctx.house = house
 	ctx.house_jobs = house_jobs
+	ctx.buildings = buildings
 	# un giro solo sulle menti: età (Bonds), umore in faccia, chi dorme, chi è in cella
 	for id: StringName in minds:
 		var mind: NpcMind = minds[id]

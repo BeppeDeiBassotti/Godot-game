@@ -6626,7 +6626,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_vbvrh"]
 script = ExtResource("1_1j44s")
 situation = &"tra_impegno"
-text = "Scappo, {chi}! Tra poco ho {impegno}. Ma stasera ti racconto."
+text = "Scappo, {chi}! Tra poco ho da fare: {impegno}. Ma stasera ti racconto."
 npc_id = &"rosa"
 weight = 4.0
 

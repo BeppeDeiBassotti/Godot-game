@@ -2651,7 +2651,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_4mycc"]
 script = ExtResource("1_ykq84")
 situation = &"chiedi_posto_vado"
-text = "Alle {ora} sono {luogo}. Ho {impegno}, e se arrivo tardi mi do una nota da sola."
+text = "Alle {ora} sono {luogo}. Ho da fare: {impegno}, e se arrivo tardi mi do una nota da sola."
 npc_id = &"chiara"
 weight = 4.0
 
@@ -5938,7 +5938,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_153g6"]
 script = ExtResource("1_ykq84")
 situation = &"tra_impegno"
-text = "Scappo, {chi}, che ho {impegno}. Ne parliamo dopo!"
+text = "Scappo, {chi}, che ho da fare: {impegno}. Ne parliamo dopo!"
 npc_id = &"chiara"
 weight = 4.0
 

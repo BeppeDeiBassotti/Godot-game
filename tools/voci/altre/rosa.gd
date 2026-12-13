@@ -383,7 +383,7 @@ static func lines() -> Dictionary:
 		"tra_congedo": ["Vado, {chi}! Se senti qualcosa, sai dove trovarmi.", "Ciao, {chi}, ciao! Salutami a casa!"],
 		"tra_corte": ["{chi}... senti, stasera un bicchiere da me? Ma al tavolo bello, eh. Io e te."],
 		"tra_grazie": ["{chi}, grazie davvero: {motivo}. Io queste cose non le scordo."],
-		"tra_impegno": ["Scappo, {chi}! Tra poco ho {impegno}. Ma stasera ti racconto."],
+		"tra_impegno": ["Scappo, {chi}! Tra poco ho da fare: {impegno}. Ma stasera ti racconto."],
 		"tra_invito": ["{chi}, stasera passi? Ti offro un bicchiere. Davvero, eh, offro io!"],
 		"tra_invito_no": ["Stasera no, {chi}. Sono stanca morta. Domani, domani."],
 		"tra_notte": ["{chi}! Ancora in piedi a quest'ora? Cosa combini?", "A quest'ora, {chi}? Domani lo racconto a tutti. Scherzo. Forse."],

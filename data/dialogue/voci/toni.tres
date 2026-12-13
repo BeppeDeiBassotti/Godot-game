@@ -603,7 +603,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_qxcqm"]
 script = ExtResource("1_2gqbd")
 situation = &"mondo_impegno"
-text = "Alle {ora} ho {impegno}. Le bestie hanno l'orologio, io le seguo."
+text = "Alle {ora} ho da fare: {impegno}. Le bestie hanno l'orologio, io le seguo."
 npc_id = &"toni"
 weight = 4.0
 
@@ -960,7 +960,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_vt1ja"]
 script = ExtResource("1_2gqbd")
 situation = &"tra_impegno"
-text = "Dopo, {chi}: ho {impegno}."
+text = "Dopo, {chi}: ho da fare, {impegno}."
 npc_id = &"toni"
 weight = 4.0
 
@@ -6163,7 +6163,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_k7tqx"]
 script = ExtResource("1_2gqbd")
 situation = &"tra_impegno"
-text = "Vado, {chi}. Ho {impegno}, e le bestie non aspettano."
+text = "Vado, {chi}. Ho da fare, {impegno}, e le bestie non aspettano."
 npc_id = &"toni"
 weight = 4.0
 

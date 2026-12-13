@@ -36,10 +36,11 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 		var child := Childhood.is_child(victim)
 		if outcome != CombatRules.Outcome.DEAD:
 			reactions[victim_id] = Childhood.on_hit(victim, attacker_id) if child else Assault.on_hit(victim, attacker_id, gun)
-			Assault.mood_after_hit(victim, reactions[victim_id], GameClock.time.total_hours)
+			Assault.mood_after_hit(victim, reactions[victim_id], GameClock.time.total_hours, attacker_id)
 		for mind: NpcMind in _w.seeing(attacker_id):
 			if mind != victim:
 				reactions[mind.npc_id] = Childhood.on_witness(mind, attacker_id, victim_id, gun) if child or Childhood.is_child(mind) else Assault.on_witness(mind, attacker_id, victim_id, gun)
+				Assault.witness_mood(mind, reactions[mind.npc_id], GameClock.time.total_hours)
 		var witnesses: Array[StringName] = []
 		witnesses.assign(reactions.keys())
 		var weight := minf(Mortality.fact_weight(outcome, gun), Childhood.HIT_WEIGHT) if child else Mortality.fact_weight(outcome, gun)
@@ -137,7 +138,7 @@ func report_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc
 	for mind: NpcMind in _w.seeing(attacker_id):
 		witnesses.append(mind.npc_id)
 		if mind.npc_id == owner_npc:
-			AnimalHarm.on_owner(mind, attacker_id, killed)
+			AnimalHarm.on_owner(mind, attacker_id, killed, GameClock.time.total_hours)
 			if killed and animal_id != &"":
 				_w.animals.owner_learned(animal_id)
 	# ferita senza che il padrone vedesse: la scoprirà lui quando torna dalla bestia
@@ -162,7 +163,7 @@ func check_dead_animals(mind: NpcMind) -> void:
 		for slot: StringName in [AgentState.SLOT_MAIN, AgentState.SLOT_OFF]:
 			for fact: Memory in AnimalHarm.notice_collar(mind, _w.animals, AgentState.PLAYER_ID, player.equipped_in(slot), place):
 				RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-	for fact: Memory in AnimalHarm.notice_dead(mind, _w.animals, place, _w.npc_positions.get(mind.npc_id)):
+	for fact: Memory in AnimalHarm.notice_dead(mind, _w.animals, place, _w.npc_positions.get(mind.npc_id), GameClock.time.total_hours):
 		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
 	mind.mourned_words = AnimalHarm.mourned_words(mind.npc_id, _w.animals)
 	for fact: Memory in AnimalHarm.notice_hurt(mind, _w.animals, place):
@@ -190,7 +191,7 @@ func kill(npc_id: StringName, cause: StringName, killer_id: StringName = &"") ->
 	_w.dead_minds[npc_id] = mind
 	_w.npc_positions.erase(npc_id)
 	_w.npc_places.erase(npc_id)
-	Mortality.on_death(_w.minds, npc_id)
+	Mortality.on_death(_w.minds, npc_id, now)
 	# la notizia: chi è lì vicino lo vede subito, gli altri lo sapranno dalle voci
 	var near: Array[StringName] = []
 	if pos is Vector3:

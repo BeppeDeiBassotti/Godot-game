@@ -2038,7 +2038,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_p0w0k"]
 script = ExtResource("1_o34ne")
 situation = &"chiedi_posto_vado"
-text = "{luogo}? Alle {ora}, per {impegno}. Sempre se Ernesto non mi trattiene con qualche storia."
+text = "{luogo}? Alle {ora}: {impegno}. Sempre se Ernesto non mi trattiene con qualche storia."
 npc_id = &"ines"
 weight = 4.0
 
@@ -4918,7 +4918,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_c6ham"]
 script = ExtResource("1_o34ne")
 situation = &"rissa_ostile"
-text = "Fuori di qui, delinquente! Fuori da casa mia!"
+text = "Fuori dai piedi, delinquente! Sparisci!"
 npc_id = &"ines"
 weight = 4.0
 
@@ -5709,7 +5709,7 @@ weight = 4.0
 [sub_resource type="Resource" id="Resource_18imk"]
 script = ExtResource("1_o34ne")
 situation = &"tra_impegno"
-text = "Scappo, {chi}: tra poco ho {impegno}, e sono già in ritardo."
+text = "Scappo, {chi}: tra poco ho da fare, {impegno}, e sono già in ritardo."
 npc_id = &"ines"
 weight = 4.0
 

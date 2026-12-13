@@ -197,7 +197,7 @@ static func lines() -> Dictionary:
 		"mondo_evento": ["Hai sentito? {voce}."],
 		"mondo_fatto": ["Puzzi di fumo dolce."],
 		"mondo_impegno": ["Alle {ora} devo andare. {impegno}."],
-		"mondo_impegno_ora": ["Adesso c'è {impegno}. Vado."],
+		"mondo_impegno_ora": ["Adesso ho da fare: {impegno}. Vado."],
 		"mondo_impegno_ritardo": ["Sono in ritardo. {impegno}."],
 		"mondo_legame_coppia": ["Io e {chi} andiamo a vedere le rane. Lo sanno tutti.", "{chi} è mio amico. Il più amico."],
 		"mondo_legame_cotta": ["{chi}... Niente. (diventa rosso)", "Non dirlo. {chi} ha i capelli che sanno di fieno."],
