@@ -298,7 +298,7 @@ func _ride_tick(delta: float) -> void:
 		return
 	_look_around(delta)
 	_turn_to_face(delta)
-	_update_house(delta)
+	update_house(delta)
 	head.position.y = move_toward(head.position.y, feel.stand_eye_height, delta * feel.crouch_transition)
 	_update_camera(delta)
 

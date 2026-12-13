@@ -119,18 +119,6 @@ var _long_action := false  # il gesto in corso è lungo (start_long_action), non
 var _pending_pickup: Pickup
 var _after_busy: Callable  # cosa fare quando finisce un gesto lungo (es. scasso)
 var _was_on_floor := true
-## Fermo a terra (scheda 24, prestazioni): dove si è fermato e da quanto non ricontrolla
-## il pavimento. Finché nessuno lo sposta, move_and_slide() non serve.
-var _rest_at := Vector3.INF
-var _rest_check := 0.0
-## Ogni quanto (secondi) chi è fermo ricontrolla comunque il pavimento sotto i piedi.
-const REST_RECHECK := 0.5
-## Spinta leggera ricevuta da chi ci cammina contro (il giocatore che sposta un
-## abitante incastrato, richiesta dell'utente del 12/12/2026): m/s, si spegne da sola.
-var _shove := Vector3.ZERO
-## Quanto forte si spinge camminando contro un abitante (m/s) e in quanto si spegne.
-const SHOVE_SPEED := 1.3
-const SHOVE_FADE := 6.0
 ## Il giocatore sposta un po' gli abitanti camminandoci contro; gli NPC tra loro no.
 var pushes_npcs := false
 ## La velocità che aveva a terra: in aria non si accelera (Maiusc premuto in volo
@@ -140,7 +128,6 @@ var _ground_speed := 0.0
 ## si ricavano dalla posizione (R9) e servono alla percezione degli NPC.
 var current_house: StringName = &""
 var is_indoor := false
-var _house_check_left := 0.0
 var _capsule: CapsuleShape3D
 ## Aiutanti che tengono i gesti più lunghi fuori da questo file.
 var _lock_actions := CharacterLocks.new(self)
@@ -148,15 +135,13 @@ var _theft_actions := CharacterTheft.new(self)
 var _combat := CharacterCombat.new(self)
 var _grab := CharacterGrab.new(self)
 var _climb := CharacterClimb.new(self)
+var _motion := CharacterMotion.new(self)
+var _death := CharacterDeath.new(self)
 ## Da morto il corpo cade come un fantoccio (actors/character/ragdoll.gd). Il giocatore
 ## no: muore e si risveglia. Lo accendono Npc e Zombie.
 var ragdoll_on_death := false
-## Il fantoccio, quando è morto (null = vivo o senza fantoccio).
+## Il fantoccio, quando è morto (null = vivo o senza fantoccio). Lo tiene CharacterDeath.
 var ragdoll: Ragdoll
-## L'attimo della morte prima del fantoccio (CharacterCombat._react → begin_death).
-var _death_left := 0.0
-var _death_bone := &""
-var _death_kick := Vector3.ZERO
 ## Chi trascina un cadavere va più piano (Player.drag_corpse).
 var drag_slow := 1.0
 ## L'andatura dello stato d'animo (MoodRules.gait): scosso più lento, arrabbiato più svelto.
@@ -193,14 +178,7 @@ func _fall(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if ragdoll_on_death and model != null and is_dead():
-		if _death_left > 0.0:
-			_death_left -= delta  # l'attimo della morte: la posa, poi il fantoccio
-			velocity.x = move_toward(velocity.x, 0.0, braking * delta)
-			velocity.z = move_toward(velocity.z, 0.0, braking * delta)
-			_fall(delta)
-			move_and_slide()
-			return
-		_ragdoll_tick()
+		_death.tick(delta)  # l'attimo della morte, poi il fantoccio
 		return
 	if seated:
 		velocity = Vector3.ZERO
@@ -242,13 +220,13 @@ func _physics_process(delta: float) -> void:
 	if face_movement and dir.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), clampf(turn_speed * delta, 0.0, 1.0))
 
-	_move(on_floor, dir, delta)
+	_motion.move(on_floor, dir, delta)
 	_grab.tick(delta)
 	if is_on_floor() and not _was_on_floor:
 		landed.emit()
 	_was_on_floor = is_on_floor()
 	_update_busy(delta)
-	_update_house(delta)
+	update_house(delta)
 	if model != null:
 		model.gait = _wound_gait()
 		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, (&"agonia" if is_dying() else &"a_terra") if down else activity, &"" if down else activity_prop)
@@ -266,95 +244,33 @@ func _wound_gait() -> StringName:
 	return &""
 
 
-## Muove il corpo. Chi sta fermo a terra (senza spinta, velocità nulla, nessuno l'ha
-## spostato) salta move_and_slide(): con tutto il paese chiuso in casa a tremare, gli
-## scontri con i muri di sedici corpi fermi costavano metà del fotogramma. Ogni
-## REST_RECHECK secondi ricontrolla lo stesso, se il pavimento sparisse.
-func _move(on_floor: bool, dir: Vector3, delta: float) -> void:
-	var still := on_floor and dir.length_squared() < 0.0001 and velocity.length_squared() < 0.0001
-	if still and global_position == _rest_at and _shove.length_squared() <= 0.0001:
-		_rest_check -= delta
-		if _rest_check > 0.0:
-			return
-	move_and_slide()
-	_rest_check = REST_RECHECK
-	_rest_at = global_position if still else Vector3.INF
-	if pushes_npcs and dir.length_squared() > 0.01:
-		_push_npcs(dir)
-	if _shove.length_squared() > 0.0001:
-		_apply_shove(delta)
-
-
-## Spinge piano gli abitanti contro cui sta camminando, nella direzione del passo.
-func _push_npcs(dir: Vector3) -> void:
-	for i in get_slide_collision_count():
-		var other := get_slide_collision(i).get_collider() as Character
-		if other == null or other == self or not other.is_in_group(&"npc"):
-			continue
-		var away := Vector3(dir.x, 0.0, dir.z).normalized()
-		other.shove(away * SHOVE_SPEED)
+## Ogni tanto (subito con `now`) guarda se è al chiuso e in casa di chi (CharacterMotion).
+func update_house(delta: float, now := false) -> void:
+	_motion.update_house(delta, now)
 
 
 ## Una spinta leggera da fuori: un passo di lato, non un volo. Seduti, a terra o
-## morti non si spostano.
+## morti non si spostano. Vedi CharacterMotion.
 func shove(v: Vector3) -> void:
-	if seated or is_dead():
-		return
-	_shove = Vector3(v.x, 0.0, v.z).limit_length(SHOVE_SPEED)
-
-
-func _apply_shove(delta: float) -> void:
-	var keep := velocity
-	velocity = _shove
-	move_and_slide()
-	velocity = keep
-	_rest_at = Vector3.INF
-	_shove = _shove.move_toward(Vector3.ZERO, SHOVE_FADE * delta)
+	_motion.shove(v)
 
 
 # --- Fantoccio da morto --------------------------------------------------------
 
-## Da morto: crea il fantoccio la prima volta, poi il corpo segue il bacino (sta a
-## terra sotto di lui), così chi lo cerca, lo mira o lo salva lo trova dov'è finito.
-func _ragdoll_tick() -> void:
-	if ragdoll == null:
-		start_ragdoll()
-	var hips := ragdoll.hips_position()
-	global_position = Vector3(hips.x, hips.y - 0.15, hips.z)
-
-
+## Crea il fantoccio (CharacterDeath): da morto il corpo cade come un fantoccio.
 func start_ragdoll() -> void:
-	if ragdoll != null or model == null:
-		return
-	collision.disabled = true  # la capsula non serve più: urtano i pezzi del fantoccio
-	ragdoll = Ragdoll.new()
-	ragdoll.name = &"Fantoccio"
-	add_child(ragdoll)
-	ragdoll.build(model, velocity, _death_bone, _death_kick)
-	velocity = Vector3.ZERO
-	_death_kick = Vector3.ZERO
+	_death.start_ragdoll()
 
 
 ## Comincia a morire: `anim` (morte_testa, morte_busto…; &"" = subito fantoccio) per
 ## la sua durata, poi il fantoccio, con la spinta `kick` (m/s) sul pezzo `bone`.
 func begin_death(anim: StringName, bone: StringName, kick: Vector3) -> void:
-	_death_bone = bone
-	_death_kick = kick
-	_death_left = 0.0
-	if anim != &"" and model != null and model.anim.has_animation(anim):
-		_death_left = model.play_action(anim)
+	_death.begin(anim, bone, kick)
 
 
 ## Toglie il fantoccio (il caricamento sposta il corpo): rinasce dov'è il corpo adesso.
 func reset_ragdoll() -> void:
-	if ragdoll == null:
-		return
-	ragdoll.queue_free()
-	ragdoll = null
-	var anim := model.get_node_or_null(^"AnimationPlayer") as AnimationPlayer
-	if anim != null:
-		anim.active = true
-	model.update_locomotion(0.0, false, true, 0.0, false, &"a_terra", &"")
+	_death.reset()
 
 
 # --- Azioni -----------------------------------------------------------------
@@ -763,36 +679,6 @@ func caught_stealing(victim: Node) -> void:
 
 
 # --- Interni ----------------------------------------------------------------
-
-## Ogni tanto guarda se ha un soffitto sopra (al chiuso) e di chi è la casa.
-func _update_house(delta: float) -> void:
-	_house_check_left -= delta
-	if _house_check_left > 0.0 or not is_inside_tree():
-		return
-	_house_check_left = 0.3
-	var from := global_position + Vector3(0.0, 1.0, 0.0)
-	var space := get_world_3d().direct_space_state
-	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3(0.0, 8.0, 0.0))
-	query.exclude = [get_rid()]
-	var ceiling := not space.intersect_ray(query).is_empty()
-	# sotto una gronda c'è il tetto sopra ma i muri sono da una parte sola: si contano
-	var walls := 0
-	if ceiling:
-		for i in PerceptionRules.WALL_DIRECTIONS:
-			var a := TAU * i / PerceptionRules.WALL_DIRECTIONS
-			query.to = from + Vector3(cos(a), 0.0, sin(a)) * PerceptionRules.WALL_PROBE
-			if not space.intersect_ray(query).is_empty():
-				walls += 1
-	is_indoor = PerceptionRules.is_indoor(ceiling, walls)
-	# "al chiuso" resta com'era (vale anche in miniera, sotto una tettoia, alla fermata);
-	# "in casa di qualcuno" invece solo tra i muri di un edificio, non sotto la sua gronda
-	# o nell'orto accanto (BuildingZones)
-	var in_walls := is_indoor and (WorldState.buildings.is_empty() or WorldState.buildings.building_at(from) != &"")
-	current_house = PerceptionRules.house_owner_at(global_position, WorldState.places, in_walls, game_hour())
-	if character_id == AgentState.PLAYER_ID:
-		WorldState.player_place = WorldState.place_at(global_position, PLAYER_PLACE_RADIUS)
-		WorldState.player_position = global_position
-
 
 func _start_action(action: StringName, base_duration: float) -> void:
 	_busy_left = base_duration / action_speed
