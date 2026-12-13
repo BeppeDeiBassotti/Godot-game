@@ -26,6 +26,9 @@ func run(tool_name: String, input: Variant) -> Dictionary:
 		"panoramica":
 			return _ok(overview())
 		"scheda_abitante":
+			var animal := animal_named(str(args.get("chi", "")))
+			if animal != "":
+				return {"text": "'%s' è un animale (%s), non un abitante: usa lo strumento animali." % [args.get("chi", ""), animal], "error": true}
 			var mind := find_mind(str(args.get("chi", "")))
 			return _missing(args) if mind == null else _ok(npc_sheet(mind))
 		"ricordi_abitante":
@@ -35,6 +38,8 @@ func run(tool_name: String, input: Variant) -> Dictionary:
 			return _ok(game_log(str(args.get("chi", "")), str(args.get("tipo", "")), str(args.get("cerca", "")), int(args.get("quante", DEFAULT_LOG_COUNT))))
 		"giocatore":
 			return _ok(player_sheet())
+		"animali":
+			return _ok(animals(str(args.get("cerca", ""))))
 	return {"text": "Strumento sconosciuto: %s" % tool_name, "error": true}
 
 
@@ -179,6 +184,86 @@ func game_log(who: String, kind: String, search: String, count: int) -> String:
 	for d: Dictionary in picked.slice(-count):
 		var times := int(d.get("volte", 1))
 		lines.append("[%s] %s: %s%s" % [d.get("ora", "?"), d.get("tipo", ""), d.get("testo", ""), (" (×%d)" % times) if times > 1 else ""])
+	return "\n".join(lines)
+
+
+## Se `who` è il nome di un animale con nome ("Otto"), la sua descrizione; altrimenti "".
+static func animal_named(who: String) -> String:
+	var key := who.strip_edges().to_lower()
+	if key == "":
+		return ""
+	for def: AnimalDefinition in animal_definitions():
+		var pet := def.pet_name.to_lower().trim_prefix("la ").trim_prefix("il ")
+		if def.owner_id != &"" and (pet == key or def.pet_name.to_lower() == key or String(def.id) == key):
+			return def.display_name
+	return ""
+
+
+## I tipi di animale (data/animali/*.tres).
+static func animal_definitions() -> Array[AnimalDefinition]:
+	var out: Array[AnimalDefinition] = []
+	for f: String in DirAccess.get_files_at("res://data/animali"):
+		var path := "res://data/animali/" + f.trim_suffix(".remap")
+		if path.ends_with(".tres"):
+			var def := load(path) as AnimalDefinition
+			if def != null:
+				out.append(def)
+	return out
+
+
+func animals(search: String) -> String:
+	var key := search.strip_edges().to_lower()
+	var lines: PackedStringArray = []
+	var now := GameClock.time.total_hours
+	var player := _player()
+	var seen_ids: Dictionary = {}
+	lines.append("Animali in giro adesso (nome · padrone · cosa fa · salute · distanza):")
+	var shown := 0
+	if _tree != null:
+		for node in _tree.get_nodes_in_group(&"animal"):
+			var a := node as Animal
+			if a == null or a.definition == null:
+				continue
+			var def := a.definition
+			var owner := a.owner_id()
+			var mode := String(AnimalBrain.Mode.keys()[a.brain.mode]).to_lower() if a.brain != null else "?"
+			var row := "- %s [%s]%s · %s · salute %.0f%s%s" % [def.display_name, def.id, (" · di " + String(owner)) if owner != &"" else " · senza padrone",
+				"MORTO (il corpo sparisce dopo 90 s)" if mode == "dead" else mode, a.brain.health if a.brain != null else 0.0,
+				_distance(player, a), (" · registro: " + String(a.animal_id)) if a.animal_id != &"" else ""]
+			if a.animal_id != &"":
+				seen_ids[a.animal_id] = true
+			if key != "" and not row.to_lower().contains(key):
+				continue
+			lines.append(row)
+			shown += 1
+	if shown == 0:
+		lines.append("(nessuno%s)" % (" con '%s'" % search if key != "" else ""))
+	# il registro: gli animali con nome che contano per la simulazione e il salvataggio
+	var reg: Dictionary = WorldState.animals.animals
+	if not reg.is_empty():
+		lines.append("")
+		lines.append("Registro degli animali con nome (resta anche quando il corpo non c'è più):")
+		for id: StringName in reg:
+			var d: Dictionary = reg[id]
+			var row := "- %s · di %s · %s%s%s%s" % [id, d.get("owner", ""),
+				"MORTO" if bool(d.get("dead", false)) else ("manca (sparito)" if WorldState.animals.is_missing(id, now) else "vivo"),
+				(" · ucciso da " + str(d["killed_by"])) if str(d.get("killed_by", "")) != "" else "",
+				(" · il padrone lo sa" if bool(d.get("owner_knows", false)) else " · il padrone NON lo sa ancora") if bool(d.get("dead", false)) else "",
+				"" if seen_ids.has(id) else " · nessun corpo in scena"]
+			if key == "" or row.to_lower().contains(key):
+				lines.append(row)
+	# i tipi con un padrone che non sono né in scena né nel registro: morti e spariti
+	for def: AnimalDefinition in animal_definitions():
+		if def.owner_id == &"":
+			continue
+		var present := false
+		if _tree != null:
+			for node in _tree.get_nodes_in_group(&"animal"):
+				var a := node as Animal
+				if a != null and a.definition != null and a.definition.id == def.id:
+					present = true
+		if not present and not reg.has(def.id) and (key == "" or def.display_name.to_lower().contains(key)):
+			lines.append("- %s: nessun corpo in scena e non è nel registro: se è stato ucciso, il corpo è sparito e la simulazione non tiene altro (solo il ricordo 'una bestia' di chi l'ha saputo)." % def.display_name)
 	return "\n".join(lines)
 
 

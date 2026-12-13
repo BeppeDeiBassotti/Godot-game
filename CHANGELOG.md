@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- **La sfera conosce gli animali** (PR in arrivo): nuovo strumento "animali" con Otto (il cane di Ottavio), la Contessa, Bianchina, Ginevra, il cavallo e le bestie senza nome: vivo o morto, chi l'ha ucciso, se il padrone lo sa, cosa fa, dove è. "Otto" non viene più scambiato per Ottavio.
+
 ### Interazione
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
