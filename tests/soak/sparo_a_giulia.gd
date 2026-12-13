@@ -93,12 +93,35 @@ func _process(_delta: float) -> bool:
 				_count = 0
 		2:
 			_count += 1
+			_answer_officer()
 			if _count >= AFTER_FRAMES:
 				print("--- dopo lo sparo ---")
 				_print_events()
 				_check()
 				return _report()
 	return false
+
+
+## L'appuntato che lo raggiunge prima gli contesta il fatto (LawTalk): il giocatore
+## della prova accetta, e si conta che il colloquio c'è stato.
+var _hearings := 0
+
+func _answer_officer() -> void:
+	var box := get_first_node_in_group(&"dialogue_box")
+	if box == null or _count % 30 != 0:
+		return
+	var session: RefCounted = box.get(&"session")
+	if session == null:
+		return
+	if (session.get(&"law_ask") as Dictionary).is_empty():
+		# un altro discorso rimasto aperto: quando l'appuntato lo cerca il giocatore lo chiude
+		if (_ws.law as LawBook).pursuit == AgentState.PLAYER_ID:
+			box.call(&"close")
+		return
+	_hearings += 1
+	if _hearings == 1:
+		print(">>> L'APPUNTATO CONTESTA: «%s» · il giocatore accetta" % session.get(&"npc_line"))
+	box.call(&"choose", 0)
 
 
 func _arm() -> void:
@@ -170,6 +193,8 @@ func _check() -> void:
 	print("L'appuntato: %s" % law.describe(now))
 	if _scene != "sparo" and law.pursuit != AgentState.PLAYER_ID and not law.is_jailed(AgentState.PLAYER_ID) and not law.settled.has(AgentState.PLAYER_ID):
 		_fail("l'appuntato lo sa ma non si è mosso (né multa né arresto)")
+	if (law.is_jailed(AgentState.PLAYER_ID) or law.settled.has(AgentState.PLAYER_ID)) and _hearings == 0:
+		_fail("l'appuntato l'ha multato o portato in cella senza prima sentirlo")
 	if saw + heard == 0:
 		_fail("nessuno ha visto né sentito lo sparo")
 	# se chi ha visto l'ha gridato a tutti, non serve che qualcuno vada a vedere

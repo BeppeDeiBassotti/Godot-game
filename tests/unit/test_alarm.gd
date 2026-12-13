@@ -375,6 +375,14 @@ func test_a_named_animal_killed_is_reported() -> void:
 	alarm.worsen(Alarm.KIND_ANIMAL, &"ottavio", ArmedRules.Threat.BLADE)
 	assert_eq(alarm.victim, &"giulia")
 	assert_eq(Alarm.from_dict(alarm.to_dict()).animal, &"cane_ottavio", "la bestia si salva")
+	# una bestia solo ferita, anche da uno col fucile in mano: si denuncia, non si scappa
+	var hurt := Alarm.new()
+	hurt.kind = Alarm.KIND_ANIMAL
+	hurt.threat = ArmedRules.Threat.GUN
+	assert_false(hurt.is_minor())
+	hurt.animal_hurt_only = true
+	assert_true(hurt.is_minor())
+	assert_true(Alarm.from_dict(hurt.to_dict()).animal_hurt_only)
 
 
 ## Affrontare in proporzione: contro un'arma da fuoco a distanza, per una scazzottata lo

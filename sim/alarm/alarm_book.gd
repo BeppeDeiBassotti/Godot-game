@@ -69,7 +69,7 @@ func sense(alarm: Alarm, mind: NpcMind, saw: bool, distance: float, now: float, 
 	if saw:
 		kind = &"sparo_visto" if alarm.kind == Alarm.KIND_SHOT else &"aggressione_vista"
 		if alarm.animal != &"" and alarm.kind in [Alarm.KIND_ANIMAL, Alarm.KIND_SHOT]:
-			kind = &"bestia_uccisa_vista"
+			kind = &"bestia_ferita_vista" if alarm.animal_hurt_only and alarm.kind == Alarm.KIND_ANIMAL else &"bestia_uccisa_vista"
 	_event(mind.npc_id, kind, {"chi": alarm.culprit if saw else &"", "vittima": note.victim, "bestia": alarm.animal if saw else &"", "distanza": distance, "luogo": alarm.place, "colpi": note.shots, "dorme": mind.is_asleep()})
 	if mind.npc_id == LawRules.authority({mind.npc_id: mind}) and note.knows_who():
 		_authority_knows(alarm, mind.npc_id, now)
@@ -470,7 +470,7 @@ func _pass_memories(alarm: Alarm, speaker: NpcMind, listener: NpcMind, rng: Rand
 	for m: Memory in speaker.memory.memories:
 		if m.subject != who or m.emotional_weight > AlarmRules.FACT_WEIGHT or m.game_time < alarm.hour - 0.05 or listener.memory.knows(m.key()):
 			continue
-		var heard := m.retold(speaker.npc_id, 0.0, rng)
+		var heard := m.retold(speaker.npc_id, 0.0, rng, listener._now)
 		heard.reliability = maxf(heard.reliability, 0.8)  # gridato sul momento, col fiato corto: ci si crede
 		listener.memory.add(heard)
 		out.append(heard)

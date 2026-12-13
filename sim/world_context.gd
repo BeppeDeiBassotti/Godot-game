@@ -51,6 +51,9 @@ var debts: DebtBook
 var secrets: SecretBook
 ## Le emergenze in corso (scheda 26): chi sa cosa. Null nei test che non le usano.
 var alarms: AlarmBook
+## Lo stato della legge (LawBook): il colloquio aperto dall'appuntato (LawTalk). Null nei
+## test che non lo usano.
+var law: LawBook
 var minds: Dictionary = {}
 ## Chi è in cella adesso (id -> true, da LawBook): non va da nessuna parte.
 var jailed: Dictionary = {}

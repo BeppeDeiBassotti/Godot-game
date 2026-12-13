@@ -22,6 +22,8 @@ var culprit: StringName = &""
 var victim: StringName = &""
 ## La bestia ammazzata (KIND_ANIMAL), o &"".
 var animal: StringName = &""
+## La bestia è solo ferita (finché nessun colpo la ammazza).
+var animal_hurt_only := false
 var threat: int = ArmedRules.Threat.NONE
 var pos := Vector3.ZERO
 var place: StringName = &""
@@ -48,7 +50,7 @@ func note_of(npc_id: StringName) -> AlarmNote:
 ## Una cosa da poco per il paese: uno picchiato a mani nude, ancora vivo (niente armi).
 func is_minor() -> bool:
 	if kind == KIND_ANIMAL:
-		return threat != ArmedRules.Threat.GUN  # una bestia ammazzata non a fucilate: si denuncia, non si scappa
+		return animal_hurt_only or threat != ArmedRules.Threat.GUN  # una bestia ferita, o ammazzata non a fucilate: si denuncia, non si scappa
 	return kind == KIND_WOUND and threat == ArmedRules.Threat.NONE
 
 
@@ -68,7 +70,7 @@ func to_dict() -> Dictionary:
 	for npc_id: StringName in notes:
 		ns[String(npc_id)] = (notes[npc_id] as AlarmNote).to_dict()
 	return {
-		"id": id, "kind": String(kind), "culprit": String(culprit), "victim": String(victim), "animal": String(animal), "threat": threat,
+		"id": id, "kind": String(kind), "culprit": String(culprit), "victim": String(victim), "animal": String(animal), "animal_hurt_only": animal_hurt_only, "threat": threat,
 		"pos": [pos.x, pos.y, pos.z], "place": String(place), "hour": hour, "warned_by": String(warned_by),
 		"warned_hour": warned_hour, "last_change": last_change, "asker": String(asker), "notes": ns,
 	}
@@ -81,6 +83,7 @@ static func from_dict(d: Dictionary) -> Alarm:
 	a.culprit = StringName(d.get("culprit", ""))
 	a.victim = StringName(d.get("victim", ""))
 	a.animal = StringName(d.get("animal", ""))
+	a.animal_hurt_only = bool(d.get("animal_hurt_only", false))
 	a.threat = int(d.get("threat", 0))
 	var p: Array = d.get("pos", [0.0, 0.0, 0.0])
 	a.pos = Vector3(float(p[0]), float(p[1]), float(p[2]))

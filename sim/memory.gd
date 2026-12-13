@@ -19,6 +19,9 @@ var game_time: float = 0.0       # ore di gioco totali (vedi GameTime)
 var first_time: float = -1.0
 var source: Source = Source.SEEN
 var heard_from: StringName = &""
+## Quando l'ha saputo, se non c'era (una voce sentita ore dopo il fatto: game_time resta
+## l'ora del fatto). -1 = l'ha saputo sul momento (vedi learned()).
+var learned_time: float = -1.0
 ## Chi ha messo in giro il fatto per primo (il testimone o chi l'ha inventato).
 var origin: StringName = &""
 var reliability: float = 1.0     # 0..1
@@ -47,8 +50,14 @@ func started() -> float:
 	return first_time if first_time >= 0.0 else game_time
 
 
+## L'ora in cui chi ricorda l'ha saputo: quella del fatto, se non l'ha sentito dopo.
+func learned() -> float:
+	return learned_time if learned_time >= 0.0 else game_time
+
+
 ## Copia del ricordo come la racconterebbe `by`, con deformazione casuale.
-## `distortion` è la probabilità (0..1) che un dettaglio cambi.
+## `distortion` è la probabilità (0..1) che un dettaglio cambi. `now`: l'ora in cui lo
+## racconta (chi ascolta ricorda quando l'ha sentito, non solo quando è successo).
 ## Quanto pesa di più una voce esagerata, a ogni passaggio in cui scatta.
 const EXAGGERATED := 1.5
 ## Chi l'ha appena raccontata ci ha messo del suo in questo passaggio (non si salva:
@@ -56,7 +65,7 @@ const EXAGGERATED := 1.5
 var just_distorted := false
 
 
-func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Memory:
+func retold(by: StringName, distortion: float, rng: RandomNumberGenerator, now: float = -1.0) -> Memory:
 	var copy := Memory.new()
 	copy.id = id
 	copy.subject = subject
@@ -70,6 +79,7 @@ func retold(by: StringName, distortion: float, rng: RandomNumberGenerator) -> Me
 	copy.is_true = is_true
 	copy.source = Source.HEARD
 	copy.heard_from = by
+	copy.learned_time = now
 	copy.origin = origin if origin != &"" else by
 	copy.reliability = reliability * 0.8
 	copy.salience = 1.0
@@ -90,7 +100,7 @@ func to_dict() -> Dictionary:
 	return {
 		"id": String(id), "subject": String(subject), "verb": String(verb), "object": String(object),
 		"place": String(place), "about": String(about), "game_time": game_time, "first_time": first_time, "source": Source.keys()[source],
-		"heard_from": String(heard_from), "origin": String(origin), "reliability": reliability,
+		"heard_from": String(heard_from), "learned_time": learned_time, "origin": String(origin), "reliability": reliability,
 		"emotional_weight": emotional_weight, "salience": salience, "is_true": is_true,
 		"times_retold": times_retold, "times": times, "apologized": apologized, "distorted": SaveCodec.plain(distorted),
 	}
@@ -108,6 +118,7 @@ static func from_dict(d: Dictionary) -> Memory:
 	m.first_time = float(d.get("first_time", -1.0))
 	m.source = Source.get(String(d.get("source", "SEEN")), Source.SEEN) as Source
 	m.heard_from = StringName(d.get("heard_from", ""))
+	m.learned_time = float(d.get("learned_time", -1.0))
 	m.origin = StringName(d.get("origin", ""))
 	m.reliability = float(d.get("reliability", 1.0))
 	m.emotional_weight = float(d.get("emotional_weight", 0.0))
