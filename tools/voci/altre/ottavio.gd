@@ -485,6 +485,8 @@ static func lines() -> Dictionary:
 		"allarme_chiede_teso": ["Fermo. Lo sparo. E quell'arma?", "Hai sparato tu? Giù l'arma."],
 		"allarme_chiede_calmo": ["Sentito? Uno sparo. Hai visto chi?", "Eri qui. Cos'è successo?"],
 		"allarme_chiama": ["Ehi. Tu. Fermo.", "Aspetta. Una cosa."],
+		"allarme_perche": ["Visto tutto. Perché.", "Fermo. Spiega."],
+		"porta_aprite": ["Aprite.", "Ehi. Chi c'è. Aprite."],
 		"allarme_niente": ["Nessuno. Ma hanno sparato.", "Niente. Strano."],
 		"allarme_scagiona": ["Non è stato lui. Cercate.", "Lui no. Quello che spara è in giro."],
 		"allarme_denuncia": ["{autorita}. Presto. È stato {colpevole}. Visto io.", "{autorita}. {colpevole}. Ha un'arma. Corri."],

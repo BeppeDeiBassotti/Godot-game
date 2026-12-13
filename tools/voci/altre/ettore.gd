@@ -522,6 +522,8 @@ static func lines() -> Dictionary:
 		"allarme_chiede_teso": ["Fermo, per carità. Cos'era quello sparo? E quell'arma?", "<<Metta|Metti>> giù quell'arma, ho il cuore debole. <<Ha sparato lei|Hai sparato tu>>?"],
 		"allarme_chiede_calmo": ["<<Ha|Hai>> sentito anche <<lei|tu>>? Hanno sparato! C'è qualcuno ferito? <<Ha|Hai>> visto chi è stato?", "<<Era|Eri>> qui? Cos'è successo? Devo sapere se serve la borsa."],
 		"allarme_chiama": ["<<Scusi|Scusa>>! <<Si fermi|Fermati>> un attimo!", "Ehi! <<Aspetti|Aspetta>>! Non posso correre, ho le carte!"],
+		"allarme_perche": ["<<L'ho vista|Ti ho visto>>, sa? Perché <<l'ha|l'hai>> fatto? <<Me lo dica|Dimmelo>>, prima che mi venga un colpo.", "<<Fermo|Fermo>> lì. Sono un medico, ne ho viste tante. Ma questa <<me la spiega|me la spieghi>>."],
+		"porta_aprite": ["Aprite! Sono il dottore! C'è un ferito?", "Aprite, per carità! Ogni minuto conta!"],
 		"allarme_niente": ["Nessuno. Nessun ferito. Meglio. Ma lo sparo l'ho sentito.", "Niente. Eppure... sarà stata la pressione? No. Era uno sparo."],
 		"allarme_scagiona": ["Dice che non è stato lui! Cercate in giro!", "Lui non c'entra, diagnosi mia! Chi ha sparato è ancora in giro!"],
 		"allarme_denuncia": ["{autorita}! Presto: è stato {colpevole}! L'ho visto io!", "{autorita}, corra! {colpevole}! Ha un'arma, e io ho il cuore debole!"],

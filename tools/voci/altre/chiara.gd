@@ -560,6 +560,8 @@ static func lines() -> Dictionary:
 		"allarme_chiede_teso": ["<<Si fermi|Fermati>>, per favore. Cos'era quello sparo? E quell'arma?", "<<Ha sparato lei|Hai sparato tu>>? <<Metta|Metti>> giù quell'arma, per piacere."],
 		"allarme_chiede_calmo": ["<<Ha|Hai>> sentito anche <<lei|tu>>? Hanno sparato! <<Ha|Hai>> visto chi è stato?", "Scusi... <<lei era|tu eri>> qui? Cos'è successo?"],
 		"allarme_chiama": ["<<Scusi|Scusa>>! <<Aspetti|Aspetta>> un momento!", "Ehi! <<Si fermi|Fermati>>, per favore, devo <<chiederle|chiederti>> una cosa!"],
+		"allarme_perche": ["<<L'ho vista|Ti ho visto>>. Non <<si muova|ti muovere>>. Perché <<l'ha|l'hai>> fatto? Voglio una risposta.", "<<Mi guardi|Guardami>>. Cos'<<ha|hai>> fatto, e perché? <<Me lo dica|Dimmelo>> adesso."],
+		"porta_aprite": ["Aprite! C'è qualcuno? Rispondete!", "Ehi! Aprite la porta, per favore! Cosa succede lì dentro?"],
 		"allarme_niente": ["Non c'è nessuno... eppure l'ho sentito, non sono matta.", "Niente. Meglio così, forse. Ma lo sparo c'era."],
 		"allarme_scagiona": ["Dice che non è stato lui! Guardate in giro, vi prego!", "Lui non c'entra! Chi ha sparato è ancora qui da qualche parte!"],
 		"allarme_denuncia": ["{autorita}! Venga, presto: è stato {colpevole}! Ha un'arma!", "{autorita}, corra! {colpevole}! L'ho visto io, non mi sbaglio!"],
