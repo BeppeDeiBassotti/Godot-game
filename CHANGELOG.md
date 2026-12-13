@@ -23,11 +23,14 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Colpi e morti più realistici** (PR #288): chi viene colpito reagisce dove l'hai preso (testa all'indietro, si piega in due, braccio che scatta, ginocchio che cede); chi va a terra crolla sulle ginocchia e poi di schiena, e da moribondo si tiene la ferita e si muove. Chi muore prima ha un attimo di morte (testa all'indietro per uno sparo alla testa, in ginocchio per uno al busto, la gamba che cede) e poi cade come un fantoccio spinto proprio nel punto colpito.
 
 ### Interazione
+- **Al banco si compra e si vende sempre** (PR #286): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
 - **Le voci origliate dicono chi parla e a chi** (PR #293): l'avviso non è più "Hai sentito: …" ma "Hai sentito Rosa dire a Gigi: …"; chi non si è ancora presentato è "uno sconosciuto" ("Hai sentito uno sconosciuto dire a uno sconosciuto: …").
 - **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
+- **Il pensiero del paese costa il 40% in meno** (PR #300): chi ha un bisogno urgente o un impegno in arrivo, e non trova niente di meglio di quello che sta facendo, non si rimette a scegliere a ogni pensiero ma ogni pochi minuti di gioco; i controlli dello stesso fotogramma usano una sola fotografia del mondo e le botteghe si aggiornano una volta per giro. Con 16 abitanti da 3,4 a 2 millisecondi al secondo.
+- **Il costo del pensiero è in CI** (PR #300): `costo_dei_tick` gira a ogni PR con un limite relativo alla macchina (un lavoro di riferimento fisso), al ritmo vero del gioco.
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
