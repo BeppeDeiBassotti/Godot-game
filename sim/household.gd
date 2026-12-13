@@ -117,7 +117,9 @@ func can_open(agent_id: StringName, has_spare_key: bool = false) -> bool:
 ## Aggiorna luci e serratura in base a chi è in casa, a cosa fa e all'ora.
 ## owner_home: qualcuno di casa è dentro; asleep: chi è dentro dorme tutto.
 ## Con più abitanti li riassume `update_family()`.
-func update(hour: float, owner_home: bool, asleep: bool) -> void:
+## wary: qualcuno di casa, dentro, vuole la porta chiusa a chiave (HomeLock: va a letto,
+## ha paura, è solo col buio).
+func update(hour: float, owner_home: bool, asleep: bool, wary := false) -> void:
 	var dark := hour < 7.0 or hour >= 18.5
 	lights_on = owner_home and dark and not asleep
 	var night := hour < 6.5 or hour >= 21.5
@@ -131,22 +133,29 @@ func update(hour: float, owner_home: bool, asleep: bool) -> void:
 	# La sera chi è in casa si chiude dentro a chiave, qualunque sia l'abitudine di
 	# giorno (richiesta dell'utente del 10/12/2026); dopo un furto o uno spavento
 	# (Terror.terrify -> become_cautious) la porta resta chiusa sempre.
-	if (owner_home and hour >= LOCK_IN_FROM) or is_cautious():
+	if (owner_home and (hour >= LOCK_IN_FROM or wary)) or is_cautious():
 		door_locked = true
 
 
 ## Come update(), da dove sono tutti quelli di casa: `home` e `asleep` sono
 ## npc_id -> bool. Le luci restano accese se qualcuno in casa è sveglio; la notte la
 ## porta la chiude chi va a letto per ultimo (cioè quando dormono tutti quelli dentro).
-func update_family(hour: float, home: Dictionary, asleep: Dictionary) -> void:
+## `wary` (npc_id -> bool, facoltativo): chi è dentro e vuole chiudere (HomeLock).
+## Basta uno che dorme o va a letto perché la porta si chiuda a chiave.
+func update_family(hour: float, home: Dictionary, asleep: Dictionary, wary := {}) -> void:
 	var anyone_home := false
 	var awake_home := false
+	var want_lock := false
 	for id: StringName in members:
 		if home.get(id, false):
 			anyone_home = true
 			if not asleep.get(id, false):
 				awake_home = true
-	update(hour, anyone_home, anyone_home and not awake_home)
+			else:
+				want_lock = true
+			if wary.get(id, false):
+				want_lock = true
+	update(hour, anyone_home, anyone_home and not awake_home, want_lock)
 
 
 ## Dopo un furto: per `hours` ore di gioco la porta resta chiusa a chiave.

@@ -101,6 +101,16 @@ func _save_key() -> void:
 	_question.grab_focus()
 
 
+## Copia la conversazione come testo semplice ("Tu: …", "Sfera: …") negli appunti.
+func _copy_chat() -> void:
+	var text := _log.get_parsed_text().strip_edges()
+	if text == "":
+		_status.text = "La chat è vuota: non c'è niente da copiare."
+		return
+	DisplayServer.clipboard_set(text)
+	_status.text = "Chat copiata: incollala dove vuoi con Ctrl+V."
+
+
 func _refresh_key_box() -> void:
 	_key_box.visible = not link.has_key()
 
@@ -186,6 +196,11 @@ func _build() -> void:
 		_log.clear()
 		_update_cost())
 	bottom.add_child(fresh)
+	var copy := Button.new()
+	copy.text = "Copia chat"
+	copy.tooltip_text = "Copia tutta la conversazione negli appunti, da incollare con Ctrl+V"
+	copy.pressed.connect(_copy_chat)
+	bottom.add_child(copy)
 	var change := Button.new()
 	change.text = "Cambia chiave"
 	change.pressed.connect(func() -> void: _key_box.visible = true)

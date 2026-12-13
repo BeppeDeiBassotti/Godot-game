@@ -18,6 +18,10 @@ scrivi. Mentre pensa diventa dorata; se qualcosa va storto lampeggia di rosso.
 
 ## Dove resta scritta la chat
 
+Per incollare la chat da un'altra parte (per esempio qui nella chat con Claude) premi
+**Copia chat** in basso nella finestra della sfera: tutta la conversazione va negli appunti,
+come testo semplice ("Tu: …", "Sfera: …"), e la incolli con **Ctrl+V**.
+
 Ogni partita salva tutto, così dopo si può sistemare quello che non va:
 
 - nel **registro della partita** (F4, file `registri/partita_<data>_<ora>.txt`) una riga
