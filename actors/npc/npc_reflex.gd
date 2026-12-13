@@ -52,7 +52,7 @@ func notice(kind: StringName, pos: Vector3, radius: float) -> void:
 	if mind == null or mind.is_dead() or mind.is_knocked_out() or not _npc.is_inside_tree():
 		return
 	var distance := pos.distance_to(_npc.global_position)
-	var g := Reflex.grade(kind, distance, radius, mind.is_asleep(), ArmedRules.is_night(GameClock.time.hour()))
+	var g := Reflex.grade(kind, distance, radius, mind.is_asleep(), ArmedRules.is_night(GameClock.time.hour()) or WorldState.alarms.on_guard(mind.npc_id, GameClock.time.total_hours))
 	if g == Reflex.Grade.NONE:
 		return
 	var p := mind.personality
