@@ -39,6 +39,8 @@ jobs:
         run: tools/ci/reazioni_umane.sh ./godot
       - name: Scene recitate (terrorizzato che non si ferma a parlare)
         run: tools/ci/scene_recitate.sh ./godot
+      - name: Ferite in scena (zoppica, striscia, soccorso, morte e fantoccio)
+        run: tools/ci/ferite_in_scena.sh ./godot
       - name: Reattività (un rumore, una cosa che cade, uno a terra fanno voltare chi è lì)
         run: tools/ci/reattivita.sh ./godot
       - name: Registro della partita (sparo e nota F8 finiscono nel file)

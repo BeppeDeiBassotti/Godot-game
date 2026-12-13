@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Combattimento
+- **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.
+- **Zoppicare e strisciare** (PR #288): animazioni nuove per chi zoppica (gamba rigida, mano sulla coscia) e per chi non si regge (a pancia in giù, si trascina con le braccia). L'abitante a terra con le gambe ferite chiama aiuto; un altro abitante (il medico per primo) o tu con E gli date il primo soccorso e si rialza zoppicando.
+- **Colpi e morti più realistici** (PR #288): chi viene colpito reagisce dove l'hai preso (testa all'indietro, si piega in due, braccio che scatta, ginocchio che cede); chi va a terra crolla sulle ginocchia e poi di schiena, e da moribondo si tiene la ferita e si muove. Chi muore prima ha un attimo di morte (testa all'indietro per uno sparo alla testa, in ginocchio per uno al busto, la gamba che cede) e poi cade come un fantoccio spinto proprio nel punto colpito.
+
 ### Interazione
 - **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
