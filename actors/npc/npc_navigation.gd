@@ -340,6 +340,38 @@ func spot_near(center: Vector3) -> Vector3:
 	return spot
 
 
+## Due corpi non ricompaiono nello stesso punto (salto dell'ora): messi uno dentro
+## l'altro la fisica li spinge in alto, fin sul soffitto, e da lì non si scende più
+## (Gigi e Rosa al bancone dell'osteria: lui non arrivava più dall'appuntato). Se entro
+## BODY_GAP da `point` c'è già qualcuno (`taken`), cerca lì attorno un punto libero della
+## navmesh allo stesso piano; se non c'è resta `point`.
+const BODY_GAP := 0.7
+
+func free_spot(point: Vector3, taken: Array[Vector3]) -> Vector3:
+	if _is_free(point, taken) or not _navmesh_ready():
+		return point
+	var map := agent.get_navigation_map()
+	var base := NavigationServer3D.map_get_closest_point(map, point)
+	var angle := deg_to_rad(float(String(_npc.character_id).hash() % 360))
+	for radius: float in [0.9, 1.4, 1.9]:
+		for i in 8:
+			var probe := point + Vector3(radius, 0.0, 0.0).rotated(Vector3.UP, angle + TAU * float(i) / 8.0)
+			var p := NavigationServer3D.map_get_closest_point(map, probe)
+			if _flat(p - probe).length() > 0.3 or absf(p.y - base.y) > 0.3 or in_doorway(p):
+				continue
+			var spot := Vector3(p.x, point.y, p.z)
+			if _is_free(spot, taken) and not NavigationServer3D.map_get_path(map, base, p, true).is_empty():
+				return spot
+	return point
+
+
+func _is_free(point: Vector3, taken: Array[Vector3]) -> bool:
+	for other: Vector3 in taken:
+		if _flat(other - point).length() < BODY_GAP and absf(other.y - point.y) < 1.5:
+			return false
+	return true
+
+
 ## Il segnaposto sta su una soglia o in cima a una scala: cerca attorno, sempre più
 ## lontano, un punto della navmesh allo stesso piano che non lo sia.
 func _clear_spot(map: RID, center: Vector3, base: Vector3, angle: float, fallback: Vector3) -> Vector3:
