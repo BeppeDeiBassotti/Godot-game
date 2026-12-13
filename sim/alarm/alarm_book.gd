@@ -20,6 +20,9 @@ var next_id := 1
 ## Il dopo: npc_id -> ora di gioco fino a cui resta in guardia (AlarmRules.GUARD_HOURS).
 ## Dura più dell'emergenza, che dopo EXPIRE_HOURS si chiude.
 var guard: Dictionary = {}
+## Di cosa: npc_id -> {kind, place, hour} dell'emergenza più grave di cui ha saputo
+## (AlarmAftermath: ne parla finché resta in guardia).
+var after: Dictionary = {}
 ## [{npc, kind, detail}] da svuotare con drain().
 var events: Array[Dictionary] = []
 
@@ -89,6 +92,7 @@ func step(now: float, minds: Dictionary, positions: Dictionary, rng: RandomNumbe
 	for npc_id: StringName in guard.keys():
 		if now >= float(guard[npc_id]):
 			guard.erase(npc_id)
+			after.erase(npc_id)
 	if alarms.is_empty():
 		return
 	var authority := LawRules.authority(minds)
@@ -305,7 +309,7 @@ func to_dict() -> Dictionary:
 	var g := {}
 	for npc_id: StringName in guard:
 		g[String(npc_id)] = guard[npc_id]
-	return {"next_id": next_id, "alarms": list, "guard": g}
+	return {"next_id": next_id, "alarms": list, "guard": g, "after": SaveCodec.plain(after)}
 
 
 static func from_dict(d: Dictionary) -> AlarmBook:
@@ -316,6 +320,10 @@ static func from_dict(d: Dictionary) -> AlarmBook:
 	var g: Dictionary = d.get("guard", {})
 	for npc_id: String in g:
 		book.guard[StringName(npc_id)] = float(g[npc_id])
+	var after_saved: Dictionary = d.get("after", {})
+	for npc_id: String in after_saved:
+		var rec: Dictionary = after_saved[npc_id]
+		book.after[StringName(npc_id)] = {"kind": StringName(String(rec.get("kind", ""))), "place": StringName(String(rec.get("place", ""))), "hour": float(rec.get("hour", 0.0))}
 	return book
 
 
@@ -349,7 +357,12 @@ func _decide(alarm: Alarm, mind: NpcMind, note: AlarmNote, authority: StringName
 ## Il dopo: chi ha saputo resta in guardia, e la porta di casa sua resta chiusa a chiave.
 func _put_on_guard(alarm: Alarm, mind: NpcMind, now: float) -> void:
 	var hours := AlarmRules.guard_hours(alarm.kind, alarm.is_minor())
-	if hours <= 0.0 or now + hours <= float(guard.get(mind.npc_id, -1.0)):
+	if hours <= 0.0:
+		return
+	var known: Dictionary = after.get(mind.npc_id, {})
+	if known.is_empty() or int(Alarm.RANK.get(alarm.kind, 0)) >= int(Alarm.RANK.get(known.get("kind", &""), 0)):
+		after[mind.npc_id] = {"kind": alarm.kind, "place": alarm.place, "hour": alarm.hour}
+	if now + hours <= float(guard.get(mind.npc_id, -1.0)):
 		return
 	if not guard.has(mind.npc_id):
 		_event(mind.npc_id, &"resta_in_guardia", {"ore": hours, "luogo": alarm.place})
