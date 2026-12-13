@@ -9,7 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **Al banco si compra e si vende sempre** (PR in arrivo): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
+- **Al banco si compra e si vende sempre** (PR #286): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
+
+### Strumenti
+- **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
 - **Ernesto parla con Claude** (PR #281): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
@@ -59,6 +62,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Meno frasi uguali tra abitanti** (PR #258): circa 140 battute che più abitanti dicevano identiche sono riscritte nella voce di ognuno (restano uguali solo i monosillabi). Corretti anche gli anni di miniera di Ernesto (22), il "pari da vent'anni" di Gigi con Bill, il Lei della Pina e il tu di Rosa.
 
 ### IA NPC
+- **Spingere piano gli abitanti** (PR #280): camminando contro un abitante lo sposti un poco (circa mezzo metro al secondo), così se uno resta incastrato puoi liberarlo tu. Chi è seduto, a terra o morto non si sposta.
+- **Scheda F3 più chiara** (PR #280): chi dopo un torto ti scansa adesso è segnato "scappa se ti vede" (prima "in fuga", anche mentre mangiava tranquillo a casa senza vederti); mentre uno corre a soccorrere qualcuno i punteggi delle scelte compaiono come "dopo, riprenderà", perché non sono il motivo di quello che fa in quel momento.
+- **Chi esce di cella esce davvero** (PR #280): un abitante che finisce la pena lo porta fuori l'appuntato. Prima, se era da solo, la porta si apriva ma poi si richiudeva da sola mentre lui dormiva, e restava chiuso dentro tutta la notte (è successo a Bill).
+- **Niente più abitanti piantati sulle soglie all'alba** (PR #280): chi sentiva una porta aprirsi di notte andava a "vedere cos'era", si fermava sulla soglia, la porta si richiudeva facendo di nuovo rumore e si ricominciava. Per una porta adesso ci si gira a guardare e basta.
 - **Le cose che cadono si sentono sempre** (PR #275): un oggetto che cade su un pendio e rimbalza o rotola via ora fa comunque girare chi è vicino (prima a volte non contava come caduta).
 - **Nessuno resta più sulla porta** (PR #274): chi entra in una casa, nel negozio, in caserma o nella baita va davvero dentro e non si ferma più a meno di 1,7 metri dal vano della porta. Il motivo principale: all'avvio ognuno si segnava il suo posto nei luoghi prima che la mappa dei percorsi fosse pronta, e restava con il punto esatto del segnaposto, a volte proprio sulla soglia (Nino al negozio, Tóni alla baita, l'appuntato in caserma). Chi è **terrorizzato** torna a casa, **sale fino al letto**, non usa le panche fuori dalla porta e resta chiuso a chiave dentro.
 - **Niente più cuore sopra chi viene colpito** (PR #272): Don Livio, Rosa e gli altri che di solito nascondono quello che provano, presi a colpi d'ascia o spaventati da uno sparo, mostravano il cuore (il loro "sorriso di comodo"). Ora uno spavento vero (colpi, spari, un morto, un'arma puntata, la fuga) mostra sempre il punto esclamativo; il sorriso finto resta solo nelle chiacchiere, quando mentono o gli fai una domanda scomoda.

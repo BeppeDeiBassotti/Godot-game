@@ -7,16 +7,20 @@ extends RefCounted
 
 ## VEDE, SENTE e VOCI sono i sensi degli abitanti: chi si accorge di chi (e con cosa in mano),
 ## chi sente un rumore e da che distanza, chi racconta cosa a chi.
-enum Kind { ERRORE, AVVISO, BLOCCO, IA, PRESTAZIONI, NOTA, EVENTO, AZIONE, ORA, VEDE, SENTE, VOCI }
+enum Kind { ERRORE, AVVISO, BLOCCO, IA, PRESTAZIONI, NOTA, EVENTO, AZIONE, ORA, VEDE, SENTE, VOCI, SFERA }
 
 ## Come si scrive la categoria nel file (larghezza fissa, così le righe si leggono in colonna).
 const TAGS := {
 	Kind.ERRORE: "ERRORE", Kind.AVVISO: "AVVISO", Kind.BLOCCO: "BLOCCO", Kind.IA: "IA",
 	Kind.PRESTAZIONI: "LENTO", Kind.NOTA: "NOTA", Kind.EVENTO: "EVENTO", Kind.AZIONE: "AZIONE",
 	Kind.ORA: "ORA", Kind.VEDE: "VEDE", Kind.SENTE: "SENTE", Kind.VOCI: "VOCI",
+	Kind.SFERA: "SFERA",
 }
 ## I problemi: quelli che contano a fine partita nel riassunto.
 const PROBLEMS: Array[Kind] = [Kind.ERRORE, Kind.AVVISO, Kind.BLOCCO, Kind.IA, Kind.PRESTAZIONI, Kind.NOTA]
+## Le righe che restano nel file anche quando è diventato grande (i problemi e le
+## domande alla sfera onnisciente, che servono a capire cosa non va).
+const KEEP_WHEN_BIG: Array[Kind] = [Kind.ERRORE, Kind.AVVISO, Kind.BLOCCO, Kind.IA, Kind.PRESTAZIONI, Kind.NOTA, Kind.SFERA]
 ## La stessa riga entro tanti millisecondi non si ripete: sale il conto ("×3").
 const REPEAT_MS := 10000
 ## Quante righe tiene in memoria per la finestra.
