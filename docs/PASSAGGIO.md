@@ -169,6 +169,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Movimento e corpo (`movimento_e_corpo.md`)
 - Navmesh cotta all'avvio, scale con `NavigationLink3D`, porte che si aprono al passaggio, aggiramento tra personaggi, punti personali nei luoghi, rimedi a gradi quando uno è bloccato (`StuckTracker`) fino alla richiesta d'aiuto.
+- 13/12/2026 (revisione C3, I10): Gigi non resta più appeso tra lavello e frigo di Rosa (frigo accostato in tutte le cucine), caduta con un tetto, si esce in fila dalle porte; in CI la prova corta `prova_mattina.sh` fallisce per un solo `RESCUE`. Resta da capire: Giulia e Chiara incastrate scappando dopo uno sparo nella prova dell'utente (non riprodotto con `spari=0.1`), Tóni fermo 5 s contro la sua credenza andando a bere di sera.
 - **Corpo condiviso** giocatore/NPC (`Character`), omino low-poly animato con decine di animazioni (elenco in `tools/build_character_model.gd`, galleria F6), oggetti di scena per attività, bambini più piccoli, barbe.
 
 ### Dialoghi (`dialoghi.md`, il sistema più grande)

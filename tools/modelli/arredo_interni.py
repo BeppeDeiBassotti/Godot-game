@@ -374,7 +374,10 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double
 	if kind == "casa":
 		# con la cantina nel sottoscala il frigo va dall'altra parte del lavello: tra la scala
 		# e il muro di fondo c'è il corridoio per la porta della cantina, che il frigo chiudeva
-		frigo_x = sink_x + s * 0.95 if st.cellar else sink_x - s * 0.95
+		# accostato al lavello (2 cm): tra i due non deve restare una fessura stretta in cui un
+		# abitante resta incastrato (Gigi, in casa di Rosa, ogni mattina: revisione C3)
+		gap = 0.45 + 0.31 + 0.02  # mezzo lavello + mezzo frigo + 2 cm
+		frigo_x = sink_x + s * gap if st.cellar else sink_x - s * gap
 		house.contenitori.append({"kind": "frigo", "pos": (frigo_x, 0.0, -zi + 0.32), "rot": 0.0})
 	if kind in ("casa", "stalla"):
 		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
