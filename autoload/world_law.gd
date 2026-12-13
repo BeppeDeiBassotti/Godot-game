@@ -8,6 +8,7 @@ extends RefCounted
 ## - confront(): il corpo (NpcLaw) è arrivato dal colpevole: multa o cella.
 ## - update(): ogni fotogramma, chi ha finito la pena esce e chi ha aperto la cella è evaso.
 ## - pay_bail(): il giocatore paga la cauzione dalla porta della cella.
+## - bars_forced() / broke_out(): le sbarre della finestrella (world/sbarre_cella.gd).
 
 var _w: Node  # WorldState
 ## Contro chi l'appuntato ha la pistola puntata adesso (&"" = nessuno): i suoi colpi
@@ -275,6 +276,54 @@ func _shut_cell() -> void:
 		door.call(&"close")
 	_w.locks.repair(Justice.CELL_LOCK)
 	_w.locks.set_locked(Justice.CELL_LOCK, true)
+	# e rimette a posto le sbarre della finestrella, forzate o divelte
+	(_w.fixtures as FixtureStates).set_level(BARS_ID, 0.0)
+
+
+# --- La finestrella della cella ----------------------------------------------------
+
+## L'id delle sbarre della finestrella in WorldState.fixtures (quanto sono forzate, 0..1).
+const BARS_ID := &"sbarre_cella"
+## Raggio (m) in cui si sente forzarle.
+const BARS_NOISE_RADIUS := 9.0
+
+
+## `by` ha dato uno strattone alle sbarre: chi è vicino sente il rumore; se l'appuntato
+## è sveglio in caserma capisce chi è (la cella la vede dalla scrivania): lo sgrida e se
+## lo segna, e quando sarà fuori gliene chiederà conto (Justice.ARREST_HOURS).
+func bars_forced(by_id: StringName, pos: Vector3) -> void:
+	_w.make_noise(pos, BARS_NOISE_RADIUS, &"sbarre", RumorBus.make_fact(LockRules.SOMEONE, Justice.VERB_FORCING_NOISE, Justice.CELL_PLACE, Justice.OFFICER_PLACE, -2.0))
+	if not officer_on_watch():
+		return
+	var cop := officer()
+	RumorBus.report(RumorBus.make_fact(by_id, Justice.VERB_TAMPERED, Justice.CELL_PLACE, Justice.OFFICER_PLACE, Justice.WEIGHT_TAMPERED), [cop] as Array[StringName])
+	_officer_says(&"legge_sbarre", by_id)
+
+
+## Vero se l'appuntato adesso sente chi forza le sbarre (sveglio e in caserma).
+func officer_on_watch() -> bool:
+	var cop := officer()
+	var mind: NpcMind = _w.minds.get(cop)
+	return mind != null and not mind.is_asleep() and not mind.is_knocked_out() \
+		and _w.npc_places.get(cop, &"") in [Justice.OFFICER_PLACE, Justice.CELL_PLACE]
+
+
+## `id` è uscito dalla finestrella con le sbarre divelte. Se era in cella è un'evasione
+## (come aprire la porta) e in più le sbarre rotte: l'appuntato lo scopre subito, il paese
+## dalle voci. Chi non era in cella (rientrato da fuori, o già evaso) ha solo rotto le sbarre.
+func broke_out(id: StringName) -> void:
+	var book: LawBook = _w.law
+	var cop := officer()
+	var witnesses: Array[StringName] = []
+	if cop != &"":
+		witnesses.append(cop)
+	for m: NpcMind in _w.seeing(id):
+		if not witnesses.has(m.npc_id):
+			witnesses.append(m.npc_id)
+	if book.is_jailed(id):
+		_escape(id)
+	if not witnesses.is_empty():
+		RumorBus.report(RumorBus.make_fact(id, Justice.VERB_BROKE_BARS, Justice.CELL_PLACE, Justice.OFFICER_PLACE, Justice.WEIGHT_BROKE_BARS), witnesses)
 
 
 ## Il corpo di `id` (il giocatore o un abitante), o null.

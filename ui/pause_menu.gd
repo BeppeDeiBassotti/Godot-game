@@ -28,6 +28,10 @@ var _load_button: Button
 var _hour_label: Label
 var _skip_note: Label
 var _speed_button: Button
+## Il riquadro del tempo e il titolo: con T (open_time) si vede solo quello.
+var _time_frame: Control
+var _title: Label
+var _hint: Label
 ## L'ora del giorno scelta per il salto (0..24, a passi di TimeSkip.PICK_STEP).
 var _pick_hour := 8.0
 
@@ -59,6 +63,7 @@ func _ready() -> void:
 	var title := UiStyle.label("Pausa", 24, UiStyle.HIGHLIGHT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	_title = title
 	box.add_child(_gap(6))
 
 	_main = VBoxContainer.new()
@@ -105,6 +110,7 @@ func _ready() -> void:
 	var hint := UiStyle.label("Esc: riprendi", 12, UiStyle.TEXT_DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
+	_hint = hint
 
 
 func is_open() -> bool:
@@ -129,6 +135,17 @@ func open() -> void:
 	_lock(true)
 
 
+## T: il menu con il solo riquadro "far passare il tempo" (stesse regole di open()).
+func open_time() -> void:
+	open()
+	if not visible:
+		return
+	_title.text = "Tempo"
+	_hint.text = "T o Esc: torna a giocare"
+	for c in _main.get_children():
+		(c as Control).visible = c == _time_frame
+
+
 ## Chiude il menu e il gioco riparte.
 func close() -> void:
 	if not visible:
@@ -140,7 +157,10 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"ui_cancel"):
+	if visible and event.is_action_pressed(&"time_skip") and not _confirm.visible:
+		close()
+		get_viewport().set_input_as_handled()
+	elif visible and event.is_action_pressed(&"ui_cancel"):
 		if _confirm.visible:
 			_back()
 		else:
@@ -185,6 +205,7 @@ func _build_time_box(parent: VBoxContainer) -> void:
 	style.set_border_width_all(2)
 	frame.add_theme_stylebox_override("panel", style)
 	parent.add_child(frame)
+	_time_frame = frame
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", 8)
 	frame.add_child(inner)
@@ -297,6 +318,10 @@ func _back() -> void:
 	_confirm.visible = false
 	_gameplay.visible = false
 	_main.visible = true
+	for c in _main.get_children():
+		(c as Control).visible = true
+	_title.text = "Pausa"
+	_hint.text = "Esc: riprendi"
 
 
 func _open_gameplay() -> void:

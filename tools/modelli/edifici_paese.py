@@ -431,6 +431,10 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	return h, extra, col
 
 
+# La finestrella della cella sul muro di fondo: s0, s1 (lungo il muro), y0, y1.
+CELLA_FINESTRA = (1.2, 2.0, 1.0, 1.85)
+
+
 def caserma() -> tuple[House, Mesh, Mesh]:
 	"""La stazione dei carabinieri: intonaco grigio, le inferriate al piano terra, la
 	tabella blu sopra la porta e la bandiera. Dentro l'ufficio dell'appuntato e la cella
@@ -444,6 +448,9 @@ def caserma() -> tuple[House, Mesh, Mesh]:
 		balcony=False, stair_side=-1, door_s=0.6,
 		windows={"front": 1, "back": 1, "left": 1, "right": 1},
 		upper_windows={"front": 2, "back": 1, "left": 1, "right": 1},
+		# la finestrella della cella sul retro, accanto alla branda (s lungo il muro di
+		# fondo, che va da x = +W/2 verso -W/2): centro a x = 2,4
+		extra_openings=[("back", CELLA_FINESTRA[0], CELLA_FINESTRA[1], CELLA_FINESTRA[2], CELLA_FINESTRA[3], "sbarre_cella")],
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
@@ -451,6 +458,10 @@ def caserma() -> tuple[House, Mesh, Mesh]:
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
 	inferriata(extra, h)
+	# le sbarre della finestrella: un nodo che si forza fino a romperle (world/sbarre_cella.gd)
+	s0, s1, y0, y1 = CELLA_FINESTRA
+	h.mobili.append({"script": "res://world/sbarre_cella.gd", "name": "Sbarre",
+		"pos": (W / 2 - (s0 + s1) / 2, y0, -D / 2 + t / 2), "size": (s1 - s0, y1 - y0, t)})
 	# --- la cella nell'angolo di fondo a destra: sbarre su due lati, porta a sbarre
 	cx0, cz1 = 0.9, -0.7  # angolo della cella verso la stanza
 	gap0, gap1 = 1.3, 2.1  # vano della porta, sul lato davanti della cella
@@ -470,6 +481,11 @@ def caserma() -> tuple[House, Mesh, Mesh]:
 	col.box((xi - 0.75, 0.0, -zi + 0.2), (xi - 0.05, 0.45, -zi + 2.1), "ferro")
 	extra.box((xi - 0.7, 0.45, -zi + 0.25), (xi - 0.1, 0.55, -zi + 0.6), "crema")
 	extra.lathe([(0.0, 0.0), (0.14, 0.0), (0.17, 0.32), (0.0, 0.32)], 8, "acciaio_scuro", center=(cx0 + 0.4, 0.0, -zi + 0.35))
+	# la branda si usa per dormire (world/mobile_uso.gd) e il muro sopra il secchio per
+	# incidere le tacche dei giorni (sul muro di fondo, accanto alla finestrella), il passatempo del carcerato (world/tacche_cella.gd)
+	h.mobili.append({"activity": "dormire", "name": "Branda", "pos": (xi - 0.4, 0.0, -zi + 1.15), "size": (0.7, 0.5, 1.9)})
+	h.mobili.append({"script": "res://world/tacche_cella.gd", "name": "Tacche",
+		"pos": (1.4, 0.9, -zi + 0.04), "size": (0.8, 0.7, 0.08)})
 	# --- l'ufficio: scrivania con la macchina da scrivere, rivolta alla porta
 	ox, oz = 2.2, 1.2
 	scrivania(extra, col, ox, oz, half_x=0.6, half_z=0.35)
