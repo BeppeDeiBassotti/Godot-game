@@ -47,7 +47,8 @@ static func check(mind: NpcMind, now: float, moving: bool) -> Dictionary:
 	if Terror.is_terrified(mind, now):
 		var situation: StringName = TERROR_SITUATIONS.get(Terror.cause_of(mind), &"tira_dritto_terrore")
 		return {"situation": situation, "values": {}, "why": &"terrore"}
-	if moving:
+	# chi ti deve chiedere conto di un torto (ExplainTalk) si ferma anche se ha fretta
+	if moving and ExplainTalk.pending(mind, AgentState.PLAYER_ID) == null:
 		var hurry := Hurry.reason(mind, now)
 		if not hurry.is_empty():
 			return {"situation": &"tira_dritto_fretta", "values": {"motivo": hurry["motivo"]}, "why": &"fretta"}

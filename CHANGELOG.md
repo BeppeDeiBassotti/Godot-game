@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **Chi hai picchiato ti lascia spiegare** (PR in arrivo, scheda 24): dopo un pugno l'abitante non è più "contento": resta scosso se è scappato, arrabbiato se ha reagito, e l'umore cala subito. Chi è scappato, passato un quarto d'ora, ti lascia avvicinare se vai piano e a mani vuote ("Stammi lontano"), così puoi fermarlo e spiegarti; di corsa o armato scappa ancora. Chi ti deve chiedere conto si ferma anche se ha fretta. Quando non vuole più sentirti lo dice a parole ("Con te non parlo più"). Chi è scappato non va più avanti e indietro al confine dei 15 metri per tornare dove sei tu (Gigi restava bloccato vicino all'osteria): aspetta a distanza.
+
 ### Strumenti
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
