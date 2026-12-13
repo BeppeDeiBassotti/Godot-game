@@ -90,7 +90,8 @@ func test_the_brave_confront_instead_of_hiding() -> void:
 		_saw_shooting(m, 10.0)
 		var brave := Offense.stance(m, AgentState.PLAYER_ID) == Offense.Stance.AGGRESSIVE
 		Terror.on_culprit_seen(m, AgentState.PLAYER_ID, 15.0)
-		assert_eq(Terror.is_terrified(m, 15.2), not brave, "%s: chi ha fegato ti affronta, gli altri si chiudono in casa" % id)
+		# l'appuntato non si rintana mai (Terror.on_duty): è il suo mestiere
+		assert_eq(Terror.is_terrified(m, 15.2), not brave and not Terror.on_duty(m), "%s: chi ha fegato ti affronta, gli altri si chiudono in casa" % id)
 
 
 ## Scheda 24, A3: è la mente che sceglie di restare a casa, non il corpo che la scavalca.
@@ -169,3 +170,12 @@ func test_courage_sets_the_panic_threshold_and_how_long_it_lasts() -> void:
 	assert_true(Assault.courage(p, 0.0, 100.0, false) >= Assault.FIGHT_AT, "chi ha coraggio affronta")
 	assert_true(Assault.courage(q, 0.0, 100.0, false) < Assault.FIGHT_AT, "chi non ne ha cede")
 	assert_true(Assault.courage(Personality.new(), 0.0, 100.0, false) == 40.0, "a carattere tutto 50 come prima")
+
+
+func test_the_officer_does_not_hide() -> void:
+	var cop := _mind(&"cuccurullo")
+	assert_false(Terror.on_corpse(cop, 3, 5.0), "tre morti: l'appuntato non si rintana")
+	assert_false(Terror.is_terrified(cop, 5.5))
+	Terror.on_shot(cop, true, 6.0)
+	Terror.on_shot(cop, true, 6.01)
+	assert_false(Terror.is_terrified(cop, 6.1), "e nemmeno per gli spari")

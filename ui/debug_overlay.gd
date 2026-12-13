@@ -5,7 +5,7 @@ extends CanvasLayer
 ##   COMPATTA: orologio e una riga per NPC, piccola, in alto a sinistra;
 ##   COMPLETA: scheda dell'NPC più vicino (bisogni a barre, cosa fa e perché,
 ##     a cosa pensa, cosa ricorda, cosa pensa di te) e una riga per gli altri;
-## TODO(milestone 2): grafo delle relazioni e memorie sopra la testa degli NPC.
+## TODO(strumenti): grafo delle relazioni e memorie sopra la testa degli NPC.
 
 enum Mode { COMPATTA, COMPLETA, NASCOSTA }
 

@@ -105,6 +105,10 @@ func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLA
 	var beast := AnimalHarm.situation_for(_npc.mind, other_id, level)
 	if beast != &"":
 		return _npc.line_for(beast, AnimalHarm.LINES[beast], other_id)
+	# ha paura per un'arma, non per un furto: non grida "al ladro" (ArmedRules)
+	var armed := ArmedRules.situation_for(_npc.mind, other_id, level)
+	if armed != &"":
+		return _npc.line_for(armed, ArmedRules.FEAR_LINES[armed], other_id)
 	if not SITUATIONS.has(level):
 		return "..."
 	# la roba non era sua: non dice "ridammelo", dice "non è tuo, mettilo a posto"
@@ -173,7 +177,7 @@ func _on_corpse_found(npc_id: StringName, _dead_id: StringName) -> void:
 func _on_armed_seen(npc_id: StringName, situation: StringName, values: Dictionary) -> void:
 	if npc_id != _npc.mind.npc_id or not can_speak():
 		return
-	var fallback: String = WorldTalk.LINES.get(situation, SubstanceSight.LINES.get(situation, SubstanceHabits.LINES.get(situation, Ordinances.LINES.get(situation, Terror.LINES.get(situation, "")))))
+	var fallback: String = WorldTalk.LINES.get(situation, SubstanceSight.LINES.get(situation, SubstanceHabits.LINES.get(situation, Ordinances.LINES.get(situation, Terror.LINES.get(situation, AlarmRules.LINES.get(situation, ""))))))
 	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, fallback), values))
 	hush(2.0)
 

@@ -63,7 +63,7 @@ func seeing(id: StringName) -> Array[NpcMind]:
 		if mind.npc_id == id or mind.is_asleep() or mind.is_knocked_out():
 			continue
 		var aw: Awareness = mind.awareness.get(id)
-		if aw != null and aw.detected:
+		if aw != null and aw.watching(GameClock.time.total_hours):
 			out.append(mind)
 	return out
 

@@ -232,7 +232,7 @@ Oggi `actors/npc/perception.gd` misura solo il giocatore, dieci volte al secondo
 - **Assenza notata** (scheda 2): `sim/social/absence.gd`, nuova. Ognuno si aspetta di vedere certe persone (chi abita con lui la sera, chi lavora con lui, i compagni di carte): dopo due appuntamenti saltati senza notizie comincia a chiedere in giro; dopo un giorno nasce il fatto `went_missing` e parte la ricerca, come già per Ginevra e Bianchina (`GoalTriggers`).
 - I segnali `saw` / `heard` di `perception.gd` diventano fatti con `RumorBus.report()` solo per le cose interessanti (R10: una volta, non a ogni giro).
 
-**Prestazioni**: oggi 0,24 ms a tick con 14 menti e tick più lungo 6,7 ms su 8. Si rimisura alla fine di questo passo; se si sfora, i raggi scendono a due e il giro a ogni 1,5 s.
+**Prestazioni**: il 13/12/2026 0,15 ms a tick con 16 menti e tick più lungo 2,5–4 ms su 8. Si rimisura alla fine di questo passo; se si sfora, i raggi scendono a due e il giro a ogni 1,5 s.
 
 ## 8. Gli oggetti per terra nella simulazione (`WorldItems`, fatto in questa PR)
 

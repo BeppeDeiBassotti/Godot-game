@@ -212,12 +212,33 @@ func _watch_sight(id: StringName, mind: NpcMind) -> void:
 			now_seen[target] = true
 	for target: Variant in now_seen:
 		if not was.has(target):
-			add(EventLog.Kind.VEDE, "%s vede %s%s (%s)" % [mind.display_name, _who(StringName(target)), _holding(StringName(target)),
-				_distance_text(id, StringName(target))], [id, StringName(target)] as Array[StringName])
+			var state := ", " + player_state() if StringName(target) == AgentState.PLAYER_ID else ""
+			add(EventLog.Kind.VEDE, "%s vede %s%s (%s%s)" % [mind.display_name, _who(StringName(target)), _holding(StringName(target)),
+				_distance_text(id, StringName(target)), state], [id, StringName(target)] as Array[StringName])
 	for target: Variant in was:
 		if not now_seen.has(target):
 			add(EventLog.Kind.VEDE, "%s non vede più %s" % [mind.display_name, _who(StringName(target))], [id, StringName(target)] as Array[StringName])
 	_sight[id] = now_seen
+
+
+## Com'è messo il giocatore in questo momento, per le righe "vede" e "testimoni":
+## "tu accovacciato, in luce, al chiuso". Serve a capire se uno ti ha visto quando
+## credevi di essere nascosto.
+func player_state() -> String:
+	var player := get_tree().get_first_node_in_group(&"player") as Character
+	if player == null:
+		return "tu ?"
+	var h: Household = WorldState.household_of(player.current_house)
+	var light := PerceptionRules.light_at(GameClock.time.hour(), player.is_indoor, h != null and h.lights_on)
+	return "tu %s, %s, %s" % ["accovacciato" if player.is_crouching else "in piedi",
+		"al buio" if light < 0.3 else "in luce", "al chiuso" if player.is_indoor else "all'aperto"]
+
+
+## Quello che l'indicatore in alto direbbe adesso al giocatore: "VISTO" se almeno un
+## abitante l'ha scoperto, altrimenti "NASCOSTO" (ui/stealth_indicator.gd).
+func indicator_text() -> String:
+	var aw: Awareness = WorldState.strongest_awareness_of(AgentState.PLAYER_ID).get("awareness")
+	return "VISTO" if aw != null and aw.detected else "NASCOSTO"
 
 
 ## " con il fucile in mano" se `who` (il giocatore o un abitante) tiene qualcosa.

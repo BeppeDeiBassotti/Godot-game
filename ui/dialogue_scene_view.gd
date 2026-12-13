@@ -83,7 +83,7 @@ func choose(index: int) -> void:
 	box._log(mind.npc_id, "tu: «%s» (scena%s)" % [LineGrammar.player_line(_fill(choice.text), mind),
 		", prova %s %s" % [choice.check, "riuscita" if passed else "fallita"] if choice.is_check() else ""])
 	run.choose(choice, passed)
-	# TODO(milestone 6): con InkSceneRun.free_topic acceso e WorldState.scene_works.free_voice
+	# TODO(0.12): con InkSceneRun.free_topic acceso e WorldState.scene_works.free_voice
 	# pronto, qui il giocatore scriverà e l'abitante risponderà con la voce libera (LLM).
 	_queue = run.spoken.duplicate()
 	show_next()
