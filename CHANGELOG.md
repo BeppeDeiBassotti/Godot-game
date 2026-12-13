@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **Gli indizi sono oggetti veri da esaminare** (PR in arrivo): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
+- **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 
 ### Strumenti
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
