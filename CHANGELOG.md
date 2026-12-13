@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
+
 ### Strumenti
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
