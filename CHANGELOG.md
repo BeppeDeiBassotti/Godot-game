@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### IA NPC
+- **Niente più ressa muta davanti a una porta chiusa**: quando in tanti correvano alla stessa porta chiusa a chiave si spingevano attorno allo stesso punto e nessuno bussava; ora chi è già vicino alla porta aspetta accanto, bussa, e chi può (l'appuntato, chi ha un'accetta) la sfonda. E l'appuntato che sente gridare chi è stato ne ha anche il fatto, così lo cerca davvero.
 - **Chi va a vedere non si ferma più davanti al muro**: chi correva a vedere cosa succedeva in una casa chiusa si fermava a cinque metri, fuori, non vedeva niente e se ne andava. Ora arriva alla porta, bussa, e chi può la sfonda.
 - **Chi soccorre un ferito sa chi è stato**: se un abitante arriva per primo, sfonda la porta e rimette in piedi uno che hai colpito, la vittima gli dice che sei stato tu e la cosa arriva all'appuntato. Prima, se nessuno aveva gridato, non lo sapeva nessuno.
 - **Gli abitanti si cambiano**: dal loro armadio prendono il pigiama per la notte, i vestiti di casa la sera, quelli da lavoro per spaccare la legna, zappare e mungere, l'abito della festa la domenica. Si cambiano solo dentro casa. Se gli rubi il pigiama, dorme vestito.

@@ -12,6 +12,8 @@ const WAIT_METERS := 1.9
 const CHECK_SECONDS := 0.5
 ## Così vicino al punto d'attesa è arrivato.
 const ARRIVED := 0.6
+## Entro questi metri dal punto d'attesa un altro lo occupa.
+const CROWD := 1.2
 
 var _npc: Npc
 var _check_left := 0.0
@@ -58,7 +60,26 @@ func waiting() -> bool:
 		return false
 	var to: Vector3 = (_wait_at as Vector3) - _npc.global_position
 	to.y = 0.0
-	return to.length() <= ARRIVED
+	if to.length() <= ARRIVED:
+		return true
+	# il posto davanti alla porta l'ha preso un altro: chi è già a portata di porta aspetta
+	# lì accanto. Prima si accalcavano in cinque attorno allo stesso punto, nessuno ci
+	# arrivava, e l'appuntato non bussava né sfondava (prova "porta sfondata", 13/12/2026)
+	var at_door := _npc.global_position - _door.doorway_center()
+	at_door.y = 0.0
+	return at_door.length() <= BreakIn.AT_DOOR and _spot_taken(_wait_at as Vector3)
+
+
+## Un altro è già nel punto d'attesa (o lì a un passo).
+func _spot_taken(spot: Vector3) -> bool:
+	for id: StringName in WorldState.npc_positions:
+		if id == _npc.mind.npc_id:
+			continue
+		var d: Vector3 = (WorldState.npc_positions[id] as Vector3) - spot
+		d.y = 0.0
+		if d.length() <= CROWD:
+			return true
+	return false
 
 
 ## La porta davanti a cui aspetta (per guardarla), o null.
