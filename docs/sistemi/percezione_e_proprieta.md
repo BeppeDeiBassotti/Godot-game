@@ -104,6 +104,8 @@ Dove: `sim/world/bell_alarm.gd` (`BellAlarm`, regole pure, stato in `WorldState.
 
 ## Testimoni: bisogna guardare
 
+Dal 13/12/2026 c'è un posto solo che dice chi sta guardando qualcuno: `WorldState.seeing(id)` (`WorldProperty.seeing`: sveglio, in piedi, `Awareness.watching`). Lo usano colpi, colpi dell'appuntato, bestie ferite, furti e roba spostata: un controllo nuovo sui testimoni passa da lì, non da un giro scritto a mano sulle menti. Chi è svenuto, moribondo o morto non percepisce niente (`actors/npc/perception.gd` esce subito e spegne `seeing`). La vista parte dalla **testa** (`Npc.gaze_forward()`: se un riflesso gli ha fatto girare la testa, vede da quella parte), e il raggio non si ferma sugli oggetti (strato `Pickup.ITEM_LAYER`) né su un altro personaggio in mezzo (fino a `SEE_PAST`).
+
 `Awareness.detected` ("scoperto", quello che mostra l'indicatore VISTO) resta vero per un paio di secondi dopo che uno è sparito dietro un muro, e finché lo si sente muoversi. Per fare da **testimone** di una cosa (colpi, spari, bestie ferite, borseggi, roba portata via) non basta: serve `Awareness.watching(now)`, cioè scoperto e sotto gli occhi adesso o un attimo fa (`GLANCE_HOURS`). Il registro della partita scrive per ogni fatto del giocatore chi erano i testimoni, a che distanza, se lo guardavano, se lui era in piedi o accovacciato e cosa diceva l'indicatore (`RumorBus.fact_witnessed` → `GameLogEvents`); se l'indicatore diceva NASCOSTO o un testimone non guardava, una riga di AVVISO.
 
 **Armi**: conta solo quello che uno ha in mano (`ArmedRules.BELT_SHOWS` falso): un'arma nella barra rapida non si vede addosso, quindi nessuno la nota.

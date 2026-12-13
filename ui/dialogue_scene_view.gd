@@ -46,6 +46,7 @@ func show_next() -> void:
 	var who := StringName(s.get("speaker", &""))
 	var text := _fill(String(s.get("text", "")))
 	var narrator := who == SceneBeat.NARRATOR
+	box._log(mind.npc_id, ("(%s)" % text) if narrator else "%s: «%s» [scena]" % [_name_of(who), text])
 	box.line_label.text = text if narrator else "«%s»" % text
 	box.line_label.add_theme_color_override(&"font_color", NARRATOR_COLOR if narrator else LINE_COLOR)
 	if not narrator:
@@ -79,6 +80,8 @@ func choose(index: int) -> void:
 	if choice.is_check():
 		var kind: Persuasion.Kind = Persuasion.Kind[String(choice.check)]
 		passed = Persuasion.passes(float(_options[index]["chance"]), mind.npc_id, kind, WorldState.make_context())
+	box._log(mind.npc_id, "tu: «%s» (scena%s)" % [LineGrammar.player_line(_fill(choice.text), mind),
+		", prova %s %s" % [choice.check, "riuscita" if passed else "fallita"] if choice.is_check() else ""])
 	run.choose(choice, passed)
 	# TODO(0.12): con InkSceneRun.free_topic acceso e WorldState.scene_works.free_voice
 	# pronto, qui il giocatore scriverà e l'abitante risponderà con la voce libera (LLM).

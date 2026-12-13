@@ -275,6 +275,7 @@ satisfies = {
 target_place = &"prato_capre"
 duration_hours = 0.75
 animation = &"guardarsi_intorno"
+needs_animal = &"cane_ottavio"
 
 [sub_resource type="Resource" id="Resource_obkkk"]
 script = ExtResource("4_05gxs")

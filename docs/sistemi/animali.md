@@ -24,6 +24,17 @@ velocità, fermo rallentato quando dorme, caduta alla morte (mucca e cavallo); p
 camminano con il dondolio di `Animal._animate()` come gli animali generati. Tre pecore e un cavallo pascolano con
 mucche e capre (`world/natura.tscn`).
 
+## Il padrone e la sua bestia
+
+Regole in `sim/combat/animal_harm.gd`, stato in `AnimalRegistry` (salvato).
+
+- **Guaito**: ogni bestia colpita fa lo stimolo `guaito` (`WorldState.noise_made`, raggio `YELP_RADIUS` 22 m): chi sente si gira (`Reflex.KINDS`), uno va a vedere (`Investigate.CHECKS`).
+- **Uccisa vicino al padrone**: il registro ricorda dove è morta (`dead_at`); il padrone sveglio entro `NOTICE_METERS` la trova anche se non ha visto chi è stato (`notice_dead` con la posizione), oltre che tornando a casa.
+- **Ferita di nascosto**: `wound_unseen` nel registro; il padrone la scopre quando è dove sta la bestia (`notice_hurt`): umore giù e ricordo «qualcuno ha ferito una mia bestia».
+- **Il collare**: se il padrone vede qualcuno con in mano il collare di una sua bestia che non sapeva morta, capisce insieme che è morta e chi è stato (`notice_collar`).
+- **Le parole**: quando il padrone sa che la bestia è morta, le frasi che la nominano restano fuori (`AnimalHarm.PET_WORDS` → `NpcMind.mourned_words` → `PhraseBook.pick` e le chiuse della voce). Una bestia nuova con un nome aggiunge la sua riga a `PET_WORDS`.
+- **Le azioni**: un'azione che si fa con una bestia (`NpcAction.needs_animal`, in `tools/build_npcs.gd` con `with_animal(...)`) non si fa più se è morta.
+
 ## Carezze
 
 Regola (utente, 02/12/2026): gli animali si possono accarezzare.

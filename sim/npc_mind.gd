@@ -172,6 +172,9 @@ var warmth: Dictionary = {}
 ## La pazienza consumata dal giocatore mentre ha fretta (Hurry): {"volte", "fino"}. Da salvare.
 var hurry: Dictionary = {}
 var recent_lines: Array[StringName] = []
+## Parole che non dice più (AnimalHarm.mourned_words: il nome della bestia che sa morta).
+## Derivate dal registro degli animali a ogni giro: non si salvano.
+var mourned_words := PackedStringArray()
 ## Come parla (VoiceProfile, da data/dialogue/voci/<id>.tres; null = voce neutra).
 var voice: VoiceProfile
 ## Tic e varianti detti da poco, da non ripetere subito (LineGrammar).

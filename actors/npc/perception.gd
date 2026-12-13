@@ -11,12 +11,16 @@ signal heard(subject: Node3D)
 const UPDATE_SECONDS := 0.1
 ## Frugargli nelle tasche fa un po' di rumore (stimolo d'udito minimo).
 const POCKET_HEARING := 0.3
+## Quante persone in fila può avere davanti senza che gli nascondano il giocatore.
+const SEE_PAST := 3
 
 var _left := 0.0
 var _last_hours := -1.0
 var _was_hearing := false
 ## Già ricordato che il giocatore è entrato in casa (si azzera quando esce).
 var _entry_reported := false
+## Il giocatore, cercato una volta sola (non dieci volte al secondo per abitante).
+var _target: Character
 
 
 func _ready() -> void:
@@ -41,8 +45,17 @@ func _physics_process(delta: float) -> void:
 	var now := GameClock.time.total_hours
 	var dt := 0.0 if _last_hours < 0.0 else now - _last_hours
 	_last_hours = now
-	var target := get_tree().get_first_node_in_group(&"player") as Character
+	if _target == null or not is_instance_valid(_target):
+		_target = get_tree().get_first_node_in_group(&"player") as Character
+	var target := _target
 	if target == null or dt <= 0.0:
+		return
+	# svenuto, moribondo o morto non vede e non sente niente: non è un testimone
+	if mind.is_knocked_out() or mind.is_dying() or mind.is_dead():
+		var gone: Awareness = mind.awareness.get(target.character_id)
+		if gone != null:
+			gone.seeing = false
+		_was_hearing = false
 		return
 	var sight := _sight_of(target, npc, mind)
 	var hearing := 0.0
@@ -71,16 +84,33 @@ func _sight_of(target: Character, npc: Character, mind: NpcMind) -> float:
 		return 0.0
 	var aim := target.global_position + Vector3(0.0, 0.8 if target.is_crouching else 1.4, 0.0)
 	var to := aim - global_position
-	var forward := -npc.global_transform.basis.z
+	# guarda dove guarda la testa (girata da un riflesso, verso chi parla), non il busto
+	var forward: Vector3 = npc.call(&"gaze_forward") if npc.has_method(&"gaze_forward") else -npc.global_transform.basis.z
 	var angle := rad_to_deg(Vector3(forward.x, 0.0, forward.z).angle_to(Vector3(to.x, 0.0, to.z)))
 	if angle > PerceptionRules.PERIPHERAL_HALF_ANGLE or to.length() > PerceptionRules.VIEW_DISTANCE * 1.2:
 		return 0.0
-	var query := PhysicsRayQueryParameters3D.create(global_position, aim)
-	query.exclude = [npc.get_rid(), target.get_rid()]
-	var occluded := not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var occluded := _occluded(aim, npc, target)
 	var h: Household = WorldState.household_of(target.current_house)
 	var light := PerceptionRules.light_at(GameClock.time.hour(), target.is_indoor, h != null and h.lights_on)
 	return PerceptionRules.sight(to.length(), angle, light, target.is_crouching, occluded, PerceptionRules.attention(mind.personality))
+
+
+## C'è un muro (o una porta chiusa) tra gli occhi e `aim`? Una mela sul tavolo non
+## nasconde nessuno (gli oggetti stanno sul loro strato), e nemmeno un altro abitante in mezzo.
+func _occluded(aim: Vector3, npc: Character, target: Character) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(global_position, aim)
+	query.collision_mask = 0xFFFFFFFF & ~Pickup.ITEM_LAYER
+	var skip: Array[RID] = [npc.get_rid(), target.get_rid()]
+	for i in SEE_PAST:
+		query.exclude = skip
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():
+			return false
+		var body := hit.get("collider") as Character
+		if body == null:
+			return true
+		skip.append(body.get_rid())
+	return true
 
 
 ## La prima volta che vede il giocatore in casa sua se lo ricorda (R10: una volta per visita).

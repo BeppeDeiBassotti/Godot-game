@@ -246,6 +246,22 @@ func test_after_a_fright_no_cheerful_small_talk() -> void:
 	assert_true(small.is_empty(), "niente chiacchiere sul tempo")
 
 
+func test_a_far_shot_counts_half_and_the_woods_do_not_terrify() -> void:
+	# revisione I2: a 5 m e a 100 m era lo stesso, e anche a caccia nel bosco
+	assert_eq(Terror.shot_share(10.0, 100.0, true, false), 1.0, "vicino conta intero")
+	assert_eq(Terror.shot_share(80.0, 100.0, true, false), Terror.FAR_SHARE, "lontano conta metà")
+	assert_eq(Terror.shot_share(80.0, 100.0, true, true), 1.0, "chi vede sparare in paese conta intero")
+	assert_eq(Terror.shot_share(10.0, 100.0, false, false), 0.0, "nel bosco chi sente non si spaventa")
+	var rosa := _mind(&"rosa")
+	assert_false(Terror.on_shot(rosa, false, 10.0, Terror.FAR_SHARE))
+	assert_false(Terror.on_shot(rosa, false, 10.01, Terror.FAR_SHARE), "due colpi lontani non bastano")
+	assert_false(Terror.on_shot(rosa, false, 10.02, 0.0), "uno nel bosco non conta")
+	assert_false(Terror.is_terrified(rosa, 10.03))
+	assert_true(Terror.on_shot(rosa, false, 10.03, 1.0), "poi uno vicino: terrore")
+	var gigi := _mind(&"gigi")
+	assert_false(Terror.on_shot(gigi, false, 1.0, Terror.FAR_SHARE), "anche il pauroso regge un colpo lontano")
+
+
 func test_the_officer_does_not_hide() -> void:
 	var cop := _mind(&"cuccurullo")
 	assert_false(Terror.on_corpse(cop, 3, 5.0), "tre morti: l'appuntato non si rintana")

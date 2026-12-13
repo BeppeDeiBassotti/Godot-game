@@ -18,7 +18,7 @@ static func pick(books: Array[PhraseBook], situation: StringName, mind: NpcMind,
 		if book == null:
 			continue
 		for line in book.lines:
-			if line.matches(situation, mind, hour, about_need, about_person, state):
+			if line.matches(situation, mind, hour, about_need, about_person, state) and not _mourned(line.text, mind):
 				candidates.append(line)
 	if candidates.is_empty():
 		return null
@@ -67,6 +67,14 @@ static func narrow(candidates: Array[DialogueLine]) -> Array[DialogueLine]:
 		return dark
 	var bright := candidates.filter(func(l: DialogueLine) -> bool: return l.is_bright())
 	return bright if bright.size() >= BRIGHT_MIN else candidates
+
+
+## La frase nomina una bestia che lui sa morta ("Otto ti guarda")? Non la dice più.
+static func _mourned(text: String, mind: NpcMind) -> bool:
+	for word in mind.mourned_words:
+		if text.containsn(word):
+			return true
+	return false
 
 
 static func _key(line: DialogueLine) -> StringName:

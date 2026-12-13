@@ -32,6 +32,9 @@ const TIMID := 25.0
 const SHOTS_WINDOW_HOURS := 0.5
 ## Chi ha visto chi sparava conta ogni colpo doppio.
 const SAW_FACTOR := 2
+## Entro questa parte del raggio dello sparo il colpo conta intero; oltre conta FAR_SHARE.
+const NEAR_PART := 0.4
+const FAR_SHARE := 0.5
 ## Ore di terrore per carattere medio.
 const SHOTS_HOURS := 3.0
 const CORPSE_HOURS := 5.0
@@ -72,14 +75,28 @@ static func cause_of(mind: NpcMind) -> StringName:
 	return MoodRules.cause_of(mind, MoodRules.TERRIFIED)
 
 
-## Un colpo sentito (`saw` = vedeva chi sparava). Al secondo colpo ravvicinato: terrore.
-static func on_shot(mind: NpcMind, saw: bool, now: float) -> bool:
+## Quanto conta un colpo per chi lo sente a `distance` metri, se si sente fino a `radius`:
+## pieno da vicino, metà da lontano. Fuori dal paese (a caccia, agli zombie nel bosco) chi
+## sente soltanto non si spaventa: si gira e se lo ricorda; chi vede sparare conta metà.
+static func shot_share(distance: float, radius: float, in_village: bool, saw: bool) -> float:
+	if not in_village:
+		return FAR_SHARE if saw else 0.0
+	if saw or radius <= 0.0 or distance <= radius * NEAR_PART:
+		return 1.0
+	return FAR_SHARE
+
+
+## Un colpo sentito (`saw` = vedeva chi sparava; `share` = quanto conta, shot_share).
+## Al secondo colpo ravvicinato: terrore.
+static func on_shot(mind: NpcMind, saw: bool, now: float, share := 1.0) -> bool:
 	if mind == null or mind.is_knocked_out():
 		return false
-	var count := int(mind.reaction_watch.get("shots_heard", 0))
+	if share <= 0.0:
+		return false
+	var count := float(mind.reaction_watch.get("shots_heard", 0.0))
 	if now - float(mind.reaction_watch.get("shots_heard_at", -INF)) > SHOTS_WINDOW_HOURS:
-		count = 0
-	count += SAW_FACTOR if saw else 1
+		count = 0.0
+	count += (float(SAW_FACTOR) if saw else 1.0) * share
 	mind.reaction_watch["shots_heard"] = count
 	mind.reaction_watch["shots_heard_at"] = now
 	if count < shots_to_panic(mind):
