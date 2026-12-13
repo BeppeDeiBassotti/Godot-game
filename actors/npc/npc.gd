@@ -478,6 +478,8 @@ func interact(player: Node) -> void:
 func brushes_off() -> bool:
 	if AlarmTalk.stoppable(mind, WorldState.make_context()) != null:
 		return false  # il messaggero fermato: la corsa aspetta
+	if WorldState.law.hearing.get("officer", &"") == mind.npc_id:
+		return false  # l'appuntato che contesta un fatto: è lui che ha aperto il discorso
 	var gate := TalkGate.check(mind, GameClock.time.total_hours, is_walking())
 	if gate.is_empty():
 		return false

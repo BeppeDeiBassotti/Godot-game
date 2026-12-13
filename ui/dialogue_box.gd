@@ -152,7 +152,9 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 		npc = null
 		player = null
 		return
-	if not at_door and not threshold and _start_scene(mind):
+	# l'appuntato che contesta un fatto (LawTalk) non lascia il posto a una scena scritta
+	var hearing: bool = WorldState.law.hearing.get("officer", &"") == mind.npc_id
+	if not at_door and not threshold and not hearing and _start_scene(mind):
 		return
 	_ai.refresh()  # la chiave può essere arrivata dalla sfera dopo il primo dialogo
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)

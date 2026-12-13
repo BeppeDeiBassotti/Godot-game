@@ -42,6 +42,7 @@ func _process(_delta: float) -> bool:
 	if _player == null:
 		_setup()
 		return false
+	_answer_officer()
 	if _until.is_valid():
 		_until_frames -= 1
 		if not _until.call() and _until_frames > 0:
@@ -81,6 +82,30 @@ func _now() -> float:
 	return (root.get_node(^"GameClock").time as GameTime).total_hours
 
 
+## Prima di multa o cella l'appuntato contesta il fatto (LawTalk): il giocatore della
+## prova accetta. Quanti colloqui ci sono stati lo contano i controlli.
+var _hearings := 0
+
+func _answer_officer() -> void:
+	var box := get_first_node_in_group(&"dialogue_box")
+	if box == null or _f % 15 != 0:
+		return
+	var session: RefCounted = box.get(&"session")
+	if session == null:
+		return
+	if (session.get(&"law_ask") as Dictionary).is_empty():
+		if bool(session.get(&"over")):
+			box.call(&"close")  # sentita la risposta dell'appuntato, chiude la finestra
+		return
+	if not _heard_now:
+		_heard_now = true
+		_hearings += 1
+	box.call(&"choose", 0)
+
+
+var _heard_now := false
+
+
 func _check(ok: bool, what: String) -> void:
 	print("  %s %s" % ["ok " if ok else "NO ", what])
 	if not ok:
@@ -113,6 +138,8 @@ func _run_step() -> bool:
 			_cop_knows(Assault.VERB_HIT, &"rosa")
 			_wait_for(func() -> bool: return book.is_jailed(P), 60.0)
 		2:
+			_check(_hearings == 1, "prima di arrestarlo gli contesta il fatto e lo lascia rispondere")
+			_heard_now = false
 			_check(book.is_jailed(P), "l'appuntato raggiunge chi ha picchiato Rosa e lo arresta (%s)" % book.describe(_now()))
 			_check(_in_cell(_player.global_position), "il giocatore è nella cella (%s)" % _player.global_position)
 			_check(_ws.locks.is_locked(Justice.CELL_LOCK), "la cella è chiusa a chiave")
@@ -143,6 +170,7 @@ func _run_step() -> bool:
 			_wait_for(func() -> bool: return (_ws.agent_for(P) as AgentState).money < _money_before or book.is_jailed(P), 60.0)
 		5:
 			var agent: AgentState = _ws.agent_for(P)
+			_check(_hearings == 2, "anche prima della multa lo sente")
 			_check(agent.money == _money_before - 25, "per un furto la multa: 25 euro (%d -> %d)" % [_money_before, agent.money])
 			_check(not book.is_jailed(P), "e niente cella")
 			_check(book.pursuit == &"", "il caso è chiuso")

@@ -13,6 +13,12 @@ var settled: Dictionary = {}
 var retry_at: Dictionary = {}
 ## id -> {until: ora di uscita, bail: euro per ora (0 = niente cauzione), prev: settled di prima}
 var jailed: Dictionary = {}
+## Il colloquio in corso tra l'appuntato e chi ha raggiunto (LawTalk): {officer, culprit,
+## fatto, seen, arrest, asked, outcome, said}. Vuoto = nessuno. Non si salva: dopo un
+## caricamento l'appuntato lo riapre quando lo raggiunge.
+var hearing: Dictionary = {}
+## id -> ora dell'ultimo colloquio: per lo stesso inseguimento se ne fa uno solo.
+var heard: Dictionary = {}
 
 
 func settled_until(id: StringName) -> float:
@@ -26,6 +32,18 @@ func is_jailed(id: StringName) -> bool:
 ## Sta aspettando a riprovarci con `id`? (dopo un inseguimento andato a vuoto)
 func waiting(id: StringName, now: float = -INF) -> bool:
 	return retry_at.has(id) and (now == -INF or now < float(retry_at[id]))
+
+
+## L'appuntato deve ancora sentire `id` per l'inseguimento in corso?
+func needs_hearing(id: StringName) -> bool:
+	return float(heard.get(id, -INF)) < pursuit_since
+
+
+## Il colloquio è finito (o non c'è stato): per questo inseguimento non si rifà.
+func close_hearing(now: float) -> void:
+	if hearing.has("culprit"):
+		heard[hearing["culprit"]] = now
+	hearing = {}
 
 
 func start_pursuit(id: StringName, now: float) -> void:
@@ -110,6 +128,8 @@ func to_dict() -> Dictionary:
 func load_dict(d: Dictionary) -> void:
 	pursuit = StringName(String(d.get("pursuit", "")))
 	pursuit_since = float(d.get("pursuit_since", 0.0))
+	hearing = {}
+	heard.clear()
 	settled.clear()
 	retry_at.clear()
 	jailed.clear()

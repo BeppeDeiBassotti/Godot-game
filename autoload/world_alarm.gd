@@ -54,16 +54,18 @@ func on_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatRules
 	_flush()
 
 
-## Una bestia con un nome e un padrone ammazzata (WorldCombat.report_animal_hit):
-## `witnesses` chi l'ha visto fare. Chi ha visto lo grida e qualcuno corre dall'autorità
-## (il ricordo `killed_animal` passa con la denuncia: Justice fa il resto).
-func on_animal_killed(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, pos: Vector3, witnesses: Array[StringName]) -> void:
+## Una bestia con un nome e un padrone ferita o ammazzata (WorldCombat.report_animal_hit):
+## `witnesses` chi l'ha visto fare. Chi ha visto lo grida e qualcuno corre subito
+## dall'autorità (il ricordo `hurt_animal` / `killed_animal` passa con la denuncia: Justice
+## fa il resto). Una bestia solo ferita è sempre una cosa da denuncia, non da fuga.
+func on_animal_hit(attacker_id: StringName, animal_id: StringName, owner_npc: StringName, killed: bool, pos: Vector3, witnesses: Array[StringName]) -> void:
 	if attacker_id != AgentState.PLAYER_ID or witnesses.is_empty():
 		return
 	var now: float = GameClock.time.total_hours
 	var held := ArmedRules.carried(_w.agent_for(attacker_id))
 	var threat: int = ArmedRules.threat_of(held.definition) if held != null else ArmedRules.Threat.NONE
 	var alarm: Alarm = _w.alarms.open(Alarm.KIND_ANIMAL, attacker_id, owner_npc, threat, pos, _w.place_at(pos, 8.0), now)
+	alarm.animal_hurt_only = not killed and (alarm.animal == &"" or alarm.animal_hurt_only)
 	alarm.animal = animal_id
 	for id: StringName in witnesses:
 		_w.alarms.sense(alarm, _w.minds.get(id), true, _distance(id, pos), now, _w.rng)

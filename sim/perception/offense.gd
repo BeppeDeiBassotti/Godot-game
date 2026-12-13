@@ -280,7 +280,7 @@ static func denounce(accuser: NpcMind, listener: NpcMind, m: Memory, rng: Random
 	elif b < REJECT_BELOW and not is_stranger(listener, about):
 		# di uno che non conosce un sospetto le viene comunque: non ha motivo di difenderlo
 		verdict = Verdict.REJECTS
-	var heard := m.retold(accuser.npc_id, 0.0, rng)
+	var heard := m.retold(accuser.npc_id, 0.0, rng, listener._now)
 	var rel := listener.relationship_with(about)
 	match verdict:
 		Verdict.CONVINCED:

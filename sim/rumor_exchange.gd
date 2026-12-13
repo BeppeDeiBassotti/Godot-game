@@ -37,13 +37,13 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 			var goat := RumorDistortion.scapegoat(speaker, listener, m, rules)
 			if goat == &"":
 				continue
-			heard = RumorDistortion.blame(m, speaker.npc_id, goat, rng)
+			heard = RumorDistortion.blame(m, speaker.npc_id, goat, rng, now)
 			if listener.memory.knows(heard.key()):
 				continue
 		else:
 			# spente: il tiro si fa lo stesso (probabilità zero), così il resto del paese
 			# non cambia accendendo o spegnendo l'opzione
-			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker) if distort else 0.0, rng)
+			heard = m.retold(speaker.npc_id, RumorDistortion.chance(speaker) if distort else 0.0, rng, now)
 			if distort:
 				RumorDistortion.cap_weight(heard, m)
 				RumorDistortion.detail(heard, m, speaker, listener, homes)
