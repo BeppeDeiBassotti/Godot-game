@@ -95,6 +95,7 @@ Dove: `sim/voice/live_voice.gd` (`LiveVoice`, logica pura), `sim/voice/live_voic
 - **Ripiego**: senza chiave, offline, errore o oltre 20 secondi si mostra la battuta scritta del gioco, con il motivo in piccolo. Chi è terrorizzato o di fretta non apre il dialogo (TalkGate) anche con Claude.
 - **Chiave**: la stessa della sfera onnisciente, in `user://sfera_onnisciente.cfg` (sezione `[claude]`) o nella variabile `ANTHROPIC_API_KEY`; mai nel repository (è pubblico). La prima volta si incolla nel campo del dialogo con Ernesto (testo che comincia con `sk-ant-`). `[voce_ai] attiva = false` nello stesso file la spegne.
 - **Memoria della chiacchierata**: gli ultimi scambi con ogni abitante restano finché il gioco è aperto (non si salvano: quello che conta per la simulazione è già nei ricordi). Le battute del menu restano quelle scritte; solo le frasi scritte passano da Claude.
+- **Si vede chi ha scritto**: una battuta detta da Claude è azzurra nella finestra di dialogo (`DialogueBox.AI_LINE_COLOR`), quelle del gioco restano bianche (richiesta dell'utente del 12/12/2026).
 - **Un abitante nuovo**: basta una scheda `data/voce_ai/<id>.tres` (solo fatti che direbbe a chiunque).
 
 ## Parole grosse e parole dolci

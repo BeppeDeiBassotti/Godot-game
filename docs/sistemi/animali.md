@@ -58,3 +58,14 @@ Il nodo è `AudioBirds` (`autoload/audio_birds.gd`, aiutante dell'autoload `Audi
 ## Funghi, fiori e frutti nel salvataggio
 
 Le fonti che si riformano (`world/items/item_spawner.gd`, gruppo `fonti`: punti del bosco `bosco_natura.gd`, legna) salvano il loro stato con `SpawnerState` (`sim/nature/spawner_state.gd`): i pezzi rimasti (scena, posto, età) e le ore dall'ultima nascita. Sezione `fonti` (ordine 96) di `SaveSystem`, chiave = percorso della fonte nella scena. Il bosco nasce due fotogrammi dopo la scena, quindi lo stato non ancora usato aspetta in `item_spawner.pending` e la fonte lo prende appena nasce (scartato dopo 10 s). I pezzi delle fonti non sono nella sezione `oggetti_a_terra`. Un salvataggio senza la sezione lascia le fonti come nascono.
+
+
+## Cavalcare il cavallo
+
+Regola dell'utente (12/12/2026): il cavallo si monta **solo con la sella**, e la sella sta soltanto nella cascina.
+
+- **La sella** è un oggetto (`data/items/sella.tres`, modello `sella()` in `tools/modelli/genera_oggetti.py`, 7 kg, `volume` fissato a 30 l in `VOLUME_FISSO` così sta in tasca): sta sulla mangiatoia in fondo alla stalla della cascina (`sella_cascina` in `world/paese.tscn`, messa dal generatore del paese). Non ha un padrone, come il resto della cascina: se il paese avrà un proprietario della cascina, basta `owner_id` sul nodo e il furto lo gestiscono le regole che già ci sono. Il fienile vero e proprio (il piano di sopra) non ha scale: per ora la sella sta al piano terra.
+- **E sul cavallo** (`RideRules.action`, `Animal.interact`): senza sella lo accarezzi (il suggerimento aggiunge «serve una sella per montarlo»); con la sella in tasca gliela metti (l'oggetto sparisce dalle tasche con `Inventory.consume`, il fatto sta nel registro: `AnimalRegistry.set_saddled`, salvato con `animals`) e sali; già sellato, basta E. Non si monta un cavallo che scappa.
+- **In sella** (`Animal._ride`, `Player._ride_tick`): il giocatore sta sopra il cavallo (`Animal.seat_position`), il suo corpo non collide; WASD dice dove va il cavallo (passo 3,4 m/s, galoppo con Maiusc 8,5 m/s, indietro piano), il mouse guarda in giro; il cavallo prende le animazioni di passo e corsa (`AnimalAnim.update_ridden`). Se il giocatore finisce a terra o muore, cade giù. **E scende**, a sinistra del cavallo, che si fida e resta lì dov'è.
+- Prova sulla scena vera: `tests/soak/cavalcata.gd` (`tools/ci/cavalcata.sh`); regole pure in `tests/unit/test_ride.gd`.
+- Da fare se serve: conseguenze se il cavallo ha un padrone (furto di cavalcatura), scala o botola per il fienile, salire dal lato, saltare ostacoli, NPC che cavalcano.

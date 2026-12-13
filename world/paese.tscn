@@ -1,4 +1,4 @@
-[gd_scene load_steps=158 format=3]
+[gd_scene load_steps=159 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -115,6 +115,7 @@
 [ext_resource type="PackedScene" path="res://assets/oggetti/guida_funghi.tscn" id="113_guida_funghi"]
 [ext_resource type="Script" path="res://world/indizio.gd" id="114_indizio"]
 [ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="115_pianta_canapa"]
+[ext_resource type="PackedScene" path="res://assets/oggetti/sella.tscn" id="116_sella"]
 
 [sub_resource type="BoxShape3D" id="forma_fontana_bere"]
 size = Vector3(3.5, 1.0, 3.5)
@@ -3935,3 +3936,6 @@ transform = Transform3D(0.2675, 0, 0.9636, 0, 1.0000, 0, -0.9636, 0, 0.2675, -56
 
 [node name="Canapa3" parent="Mobili" instance=ExtResource("115_pianta_canapa")]
 transform = Transform3D(-0.8569, 0, 0.5155, 0, 1.0000, 0, -0.5155, 0, -0.8569, -55.200, 0.000, -27.600)
+
+[node name="sella_cascina" parent="Mobili" instance=ExtResource("116_sella")]
+transform = Transform3D(-0.3894, 0, 0.9211, 0, 1.0000, 0, -0.9211, 0, -0.3894, -64.400, 4.189, 44.500)
