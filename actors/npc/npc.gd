@@ -17,7 +17,6 @@ const HELP_LINE := "Ehi! Non riesco a passare, qualcuno mi dà una mano?"
 @export var arrive_distance := 1.2
 
 var mind: NpcMind
-var _say_timer := 0.0
 ## Oggetto da raccogliere per l'azione corrente (null = nessuno / già fatto).
 var _fetch_target: Pickup
 var _fetch_done := false
@@ -28,30 +27,10 @@ var navigation: NpcNavigation
 ## Con chi sta parlando in un dialogo (null = nessuno): intanto sta fermo e lo guarda.
 var conversation_partner: Node3D
 var _player_cache: Character
-## Distanze delle reazioni al giocatore (metri).
-const FLEE_DISTANCE := 15.0
-const CHASE_DISTANCE := 12.0
-## Chi scappa ma ti lascia avvicinare (Assault.keeps_fleeing): sotto WARY_DISTANCE
-## indietreggia, sotto WARY_SPEAK ti dice di stargli lontano.
-const WARY_DISTANCE := 1.6
-const WARY_SPEAK := 6.0
-## Oltre FLEE_DISTANCE, per tanto ancora non si riavvicina a chi lo spaventa.
-const FLEE_WAIT_MARGIN := 6.0
-## Quello che fa il corpo quando reagisce al giocatore, per la scritta (revisione I7).
-const REACT_DOING := {
-	Hostility.Level.FLEEING: "scappa da te", Hostility.Level.HOSTILE: "ce l'ha con te",
-	Hostility.Level.ATTACKING: "ti mena", Hostility.Level.WARNING: "ti tiene d'occhio",
-}
 
 ## Cosa fa il corpo adesso quando non segue la mente (scappa, trema, soccorre...), per la
 ## scritta sopra la testa; "" = fa quello che dice mind.current (revisione 13/12/2026, I7).
 var body_doing := ""
-const CHASE_STOP := 1.8
-const WARN_DISTANCE := 6.0
-## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
-const FACE_LOOK_DISTANCE := 8.0
-## Oltre questa distanza dal giocatore viso e testa non si aggiornano: non si vedono.
-const FACE_DETAIL_DISTANCE := 25.0
 ## Sopra questa velocità (m/s) sta camminando: chi ha fretta non si ferma a parlare (TalkGate).
 const WALKING_SPEED := 0.6
 const LATE_CHECK_SECONDS := 1.0
@@ -122,10 +101,13 @@ func _ready() -> void:
 		if not CharacterOverride.apply(model, definition.id):
 			CharacterOutfit.apply(model, definition)
 		wardrobe = NpcLook.new(self)
-		_make_gaze_pivot()
-	# TODO(milestone 3): collegare perception.saw/heard a RumorBus.report().
+		head_look.make_gaze_pivot()
 
 
+## Testa, sguardo e scritta sopra la testa (actors/npc/npc_head.gd).
+var head_look := NpcHead.new(self)
+## Le reazioni al giocatore che vengono prima della routine (actors/npc/npc_player_reaction.gd).
+var player_reaction := NpcPlayerReaction.new(self)
 ## Va ad aprire la porta quando bussano (actors/npc/npc_door_visit.gd).
 var door_visit: NpcDoorVisit
 ## Le battute dette ad alta voce per quello che succede (actors/npc/npc_voice.gd).
@@ -142,7 +124,6 @@ var manners: NpcManners
 var approach: NpcApproach
 ## Mena chi l'ha aggredito (actors/npc/npc_fight.gd).
 var fight: NpcFight
-var _stare_left := 0.0
 ## Come sta davanti a chi ha fatto una cosa grave: aggredisce, trema, scappa (NpcDread).
 var dread: NpcDread
 ## Corre a dire di un morto a chi di dovere (NpcReport).
@@ -179,7 +160,7 @@ func _physics_process(delta: float) -> void:
 ## disegnato e non a ogni passo della fisica (su un PC lento la fisica fa anche due o
 ## tre passi per fotogramma, e ognuno rifaceva tutto).
 func _process(delta: float) -> void:
-	_update_label(delta)
+	head_look.update(delta)
 
 
 ## Il "cervello" del corpo: legge mind.current e imposta le intenzioni.
@@ -238,10 +219,8 @@ func _think(delta: float) -> void:
 	if door_visit.update(delta):
 		body_doing = "alla porta"
 		return
-	if _react_to_player(delta):
+	if player_reaction.update(delta):
 		_stand_if_moving()
-		if body_doing == "":
-			body_doing = REACT_DOING.get(mind.hostility_toward(AgentState.PLAYER_ID), "ti guarda")
 		return
 	if manners.update(delta, _player()):
 		_stand_if_moving()
@@ -565,16 +544,12 @@ func on_caught_stealing(thief: Character) -> void:
 ## Si ferma a guardare `id` per `seconds` secondi (per ora solo il giocatore).
 func look_at_for(id: StringName, seconds: float) -> void:
 	if id == AgentState.PLAYER_ID and not seated:
-		_stare_left = seconds
-
-
-func flee_point(to: Vector3) -> Vector3:
-	return _flee_point(to)
+		player_reaction.stare(seconds)
 
 
 ## Dove scappa lontano dal giocatore (`to` = dal corpo al giocatore): via di corsa;
 ## un bambino corre da un genitore, se ce n'è uno a portata (Childhood).
-func _flee_point(to: Vector3) -> Vector3:
+func flee_point(to: Vector3) -> Vector3:
 	if unharmable:
 		var parents := {}
 		for id in Childhood.parents_of(mind):
@@ -626,84 +601,6 @@ func _keep_seat() -> void:
 func _stand_if_moving() -> void:
 	if seated and move_input.length() > 0.01:
 		spot.release()
-
-
-## Reazioni al giocatore che vengono prima della routine: scappa, lo insegue,
-## lo avverte o si gira a guardare se ha sentito qualcosa. True se se ne occupa.
-func _react_to_player(delta: float) -> bool:
-	voice.tick(delta)
-	var player := _player()
-	if player == null or mind.is_asleep():
-		return false
-	voice.passing(player)
-	var to := player.global_position - global_position
-	to.y = 0.0
-	var dist := to.length()
-	var level := mind.hostility_toward(player.character_id)
-	if unharmable and level in [Hostility.Level.ATTACKING, Hostility.Level.HOSTILE]:
-		level = Hostility.Level.FLEEING  # un bambino non mena e non insegue: scappa
-	var aw: Awareness = mind.awareness.get(player.character_id)
-	if level != Hostility.Level.ATTACKING and dread.update(delta, player, dist, aw != null and aw.detected):
-		body_doing = "ha paura di te"
-		return true
-	if _stare_left > 0.0:
-		# si ferma a guardarlo mentre gli dice qualcosa (un rimprovero, "cosa ci fai lì?")
-		_stare_left -= delta
-		face(player.global_position, delta)
-		return true
-	match level:
-		Hostility.Level.ATTACKING:
-			if fight.update(delta, player, dist):
-				voice.react(level)
-				return true
-		Hostility.Level.FLEEING:
-			if dist < FLEE_DISTANCE:
-				var running := player.wants_sprint and player.horizontal_speed() > 0.5
-				var armed := ArmedRules.carried(player.agent) != null
-				if unharmable or Assault.keeps_fleeing(mind.relationships.get(player.character_id), armed, running):
-					move_input = steer_to(_flee_point(to))
-					wants_sprint = true
-					voice.react(level)
-					return true
-				# viene piano e a mani vuote: lo tiene d'occhio, indietreggia se gli sta
-				# addosso, ma lo lascia arrivare a distanza di parola (ExplainTalk)
-				face(player.global_position, delta)
-				if dist < WARY_DISTANCE:
-					move_input = steer_to(_flee_point(to))
-				if dist < WARY_SPEAK and voice.can_speak():
-					say_line(line_for(&"rissa_diffida", Assault.LINES[&"rissa_diffida"]))
-					voice.hush(3.0)
-				return true
-			# non torna verso chi lo ha fatto scappare: se la sua meta gli è vicina,
-			# aspetta a distanza (prima andava e tornava al confine, e restava bloccato)
-			var goal := _target_position()
-			if dist < FLEE_DISTANCE + FLEE_WAIT_MARGIN and not _reached(goal) and goal.distance_to(player.global_position) < dist:
-				face(player.global_position, delta)
-				return true
-		Hostility.Level.HOSTILE:
-			if dist < CHASE_DISTANCE:
-				if dist > CHASE_STOP:
-					move_input = steer_to(player.global_position)
-					wants_sprint = dist > 4.0
-				else:
-					face(player.global_position, delta)
-				voice.react(level)
-				return true
-		Hostility.Level.WARNING:
-			if dist < WARN_DISTANCE and aw != null and aw.detected:
-				face(player.global_position, delta)
-				voice.react(level)
-				return true
-	# Ha sentito o intravisto qualcosa: si ferma e si gira a guardare.
-	if aw != null and not aw.detected and aw.state() == Awareness.State.SUSPICIOUS:
-		if aw.seeing:
-			return false  # lo vede arrivare in piena vista: lo segue con lo sguardo, non chiede "chi c'è?"
-		face(player.global_position, delta)
-		if voice.can_speak():
-			say_line(line_for(&"insospettito", "Chi c'è?"))
-			voice.hush(2.0)
-		return true
-	return false
 
 
 ## Una battuta detta ad alta voce, con la voce dell'abitante (LineGrammar);
@@ -775,104 +672,19 @@ func shown_name() -> String:
 
 
 func say_line(text: String) -> void:
-	label.text = "%s: %s" % [shown_name(), text]
-	_say_timer = 6.0
+	head_look.say(text)
 
 
-func _update_label(delta: float) -> void:
-	_bubble.follow(mind.reaction, delta)
-	_scale_label()
-	if visage != null and _near_player(FACE_DETAIL_DISTANCE):
-		var look: Variant = reflex.look_point()
-		if look != null:
-			pass  # un rumore, uno sparo: guarda là, anche mentre parla
-		elif conversation_partner != null:
-			look = conversation_partner.global_position + Vector3(0, 1.6, 0)
-		elif glance.look_point() != null:
-			look = glance.look_point()  # uno che passa
-		elif _player() != null and _player().global_position.distance_to(global_position) < FACE_LOOK_DISTANCE:
-			look = _player().global_position + Vector3(0, 1.6, 0)
-		visage.follow(mind, look, delta)
-		_turn_head(look, delta)
-	if conversation_partner != null:
-		return  # le battute sono nella finestra di dialogo
-	if _say_timer > 0.0:
-		_say_timer -= delta
-		return
-	var doing := "morto" if mind.is_dead() else ("moribondo" if is_dying() else ("a terra" if is_knocked_out() else (body_doing if body_doing != "" else (mind.current.display_name if mind.current != null else "..."))))
-	label.text = "%s\n%s" % [shown_name(), doing]
-
-
-func _near_player(distance: float) -> bool:
+## Vero se il giocatore è entro `distance` (o non c'è, o ci sta parlando): viso e
+## sguardo si aggiornano solo da vicino.
+func near_player(distance: float) -> bool:
 	var p := _player()
 	return p == null or conversation_partner != null or p.global_position.distance_squared_to(global_position) < distance * distance
 
 
-## Quanto gira la testa verso chi guarda (oltre agli occhi) e quanto in fretta.
-const HEAD_TURN_MAX := deg_to_rad(40.0)
-const HEAD_TILT_MAX := deg_to_rad(15.0)
-const HEAD_TURN_SPEED := 5.0
-## Un perno sotto la testa animata: l'animazione muove "Head", lo sguardo gira questo.
-var _gaze_pivot: Node3D
-
-
-func _make_gaze_pivot() -> void:
-	var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D
-	if head == null:
-		return
-	_gaze_pivot = Node3D.new()
-	_gaze_pivot.name = "Sguardo"
-	var parts := head.get_children()
-	head.add_child(_gaze_pivot)
-	for part in parts:
-		part.reparent(_gaze_pivot, false)
-
-
 ## Dove guarda la testa, in pianta (la vista parte da qui: actors/npc/perception.gd).
-## Sdraiato o senza testa da girare vale la direzione del corpo.
 func gaze_forward() -> Vector3:
-	var body := -global_transform.basis.z
-	if _gaze_pivot == null or not _gaze_pivot.is_inside_tree():
-		return body
-	var head := -_gaze_pivot.global_transform.basis.z
-	head.y = 0.0
-	# un capo chino (dorme, zappa) non guarda per terra: conta dove punta il corpo più il giro della testa
-	return body.rotated(Vector3.UP, _gaze_pivot.rotation.y) if head.length() < 0.5 or head.dot(body) < 0.0 else head.normalized()
-
-
-## Gira un po' la testa verso `look` (dove guarda, o null = dritto davanti).
-func _turn_head(look: Variant, delta: float) -> void:
-	if _gaze_pivot == null:
-		return
-	var yaw := 0.0
-	var pitch := 0.0
-	if look is Vector3 and not is_knocked_out() and not mind.is_dead():
-		var head := _gaze_pivot.get_parent() as Node3D
-		var local := head.global_transform.affine_inverse() * (look as Vector3)
-		if local.z < 0.0:  # davanti: dietro le spalle non si gira
-			yaw = clampf(atan2(-local.x, -local.z), -HEAD_TURN_MAX, HEAD_TURN_MAX)
-			pitch = clampf(atan2(local.y, Vector2(local.x, local.z).length()), -HEAD_TILT_MAX, HEAD_TILT_MAX)
-	var k := clampf(HEAD_TURN_SPEED * delta, 0.0, 1.0)
-	_gaze_pivot.rotation.y = lerp_angle(_gaze_pivot.rotation.y, yaw, k)
-	_gaze_pivot.rotation.x = lerp_angle(_gaze_pivot.rotation.x, pitch, k)
-
-
-## La scritta sopra la testa segue la testa (seduto, chino, a terra), sempre alla
-## stessa distanza sopra di lei, in proporzione alla statura (cappelli compresi).
-const LABEL_ABOVE_HEAD := 0.72
-
-
-func _follow_head_with_label() -> void:
-	var head := model.get_node_or_null(^"Hips/Spine/Head") as Node3D if model != null else null
-	if head == null:
-		return
-	label.global_position = head.global_position + Vector3.UP * (LABEL_ABOVE_HEAD * body_scale())
-
-
-## Grandezza della scritta: le regole comuni di FloatingLabel (si legge anche da lontano).
-func _scale_label() -> void:
-	_follow_head_with_label()
-	FloatingLabel.fit(label)
+	return head_look.gaze_forward()
 
 
 ## Come il giocatore: ciò che raccoglie lo tiene in mano, se la mano è libera

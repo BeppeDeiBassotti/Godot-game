@@ -4,9 +4,6 @@ extends Node3D
 ## Il risultato vive nella mente: mind.awareness_of(id) (Awareness), così lo
 ## leggono furti, allerta, dialoghi e salvataggio (R1). Per ora osserva solo il giocatore.
 
-signal saw(subject: Node3D)
-signal heard(subject: Node3D)
-
 ## Ogni quanti secondi reali guarda e ascolta.
 const UPDATE_SECONDS := 0.1
 ## Frugargli nelle tasche fa un po' di rumore (stimolo d'udito minimo).
@@ -16,7 +13,6 @@ const SEE_PAST := 3
 
 var _left := 0.0
 var _last_hours := -1.0
-var _was_hearing := false
 ## Già ricordato che il giocatore è entrato in casa (si azzera quando esce).
 var _entry_reported := false
 ## Il giocatore, cercato una volta sola (non dieci volte al secondo per abitante).
@@ -55,7 +51,6 @@ func _physics_process(delta: float) -> void:
 		var gone: Awareness = mind.awareness.get(target.character_id)
 		if gone != null:
 			gone.seeing = false
-		_was_hearing = false
 		return
 	var sight := _sight_of(target, npc, mind)
 	var hearing := 0.0
@@ -68,11 +63,7 @@ func _physics_process(delta: float) -> void:
 		if sight <= 0.0 and hearing <= 0.0:
 			return
 		aw = mind.awareness_of(target.character_id)
-	if aw.update(sight, hearing, dt, now, target.current_house, mind.npc_id):
-		saw.emit(target)
-	if hearing > 0.0 and not _was_hearing:
-		heard.emit(target)
-	_was_hearing = hearing > 0.0
+	aw.update(sight, hearing, dt, now, target.current_house, mind.npc_id)
 	var on_stairs := _watch_threshold(target, npc, mind, aw, sight > 0.0 or hearing > 0.0)
 	_remember_entry(target, mind, aw, on_stairs)
 	_watch_yard(target, mind, aw, dt, now)

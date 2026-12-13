@@ -16,6 +16,7 @@ signal door_knocked(owner_id: StringName, visitor_id: StringName, door: Node3D, 
 ## `owner_id` ha trovato `intruder_id` in casa sua: `reaction` è VisitRules.Intrusion.
 signal intruder_found(owner_id: StringName, intruder_id: StringName, reaction: int)
 ## `owner_id` si è accorto che gli manca `item_id` (sospettato: &"" se nessuno).
+@warning_ignore("unused_signal")
 signal thing_missed(owner_id: StringName, item_id: StringName, suspect: StringName)
 ## Qualcuno ha in mano, si porta via o ha rimesso a posto una cosa d'altri (Offense):
 ## `lines` = chi dice cosa (npc_id -> situazione di Offense.LINES).
@@ -62,6 +63,7 @@ signal debts_changed
 ## Lo ascolta il registro di gioco. `detail`: StringName per persone e luoghi, float per le distanze.
 @warning_ignore("unused_signal")
 signal npc_event(npc_id: StringName, kind: StringName, detail: Dictionary)
+@warning_ignore("unused_signal")
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
@@ -140,6 +142,8 @@ var house_works := WorldHouse.new(self)
 ## salva nella sezione `scene`), e la colla che le fa girare (autoload/world_scenes.gd).
 var scenes := SceneBook.new()
 var scene_works := WorldScenes.new(self)
+## I controlli dopo il tick di ogni abitante (autoload/world_checks.gd).
+var checks := WorldChecks.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
@@ -445,22 +449,6 @@ func _owner_at_home(victim: NpcMind) -> bool:
 	return NpcTheft.owner_in_building(buildings.building_at(home.position), buildings.building_at(npc_positions[victim.npc_id]))
 
 
-## Chi ha in agenda il dispetto e trova il padrone in casa (anche di sotto, al lavoro)
-## ci rinuncia per oggi invece di salirgli in camera: riproverà un altro giorno.
-func _check_spite_visit(mind: NpcMind) -> void:
-	var now := GameClock.time.total_hours
-	var due := mind.agenda.due(now)
-	if due.is_empty() or due.get("goal", "") == "":
-		return
-	var def: GoalDefinition = mind.goals.definitions.get(StringName(due["goal"]))
-	var goal := mind.goals.find(StringName(due["goal"]))
-	if def == null or goal == null or def.intention != Intention.SPITE:
-		return
-	var victim: NpcMind = minds.get(goal.about)
-	if victim != null and not victim.is_asleep() and _owner_at_home(victim):
-		Agenda.give_up(due, now)
-
-
 ## Un impegno preso in due (invito) si è chiuso: resta il ricordo della serata o della buca.
 func _on_commitment_resolved(entry: Dictionary, mind: NpcMind) -> void:
 	var other: NpcMind = minds.get(StringName(entry.get("with", "")))
@@ -613,20 +601,7 @@ func _process(delta: float) -> void:
 			_frame_ctx = make_context()
 		minds[npc_id].tick(delta_hours, _frame_ctx)
 		_update_household(minds[npc_id])
-		_check_missing_keys(minds[npc_id])
-		_check_armed(minds[npc_id])
-		_check_high(minds[npc_id])
-		_check_culprit(minds[npc_id])
-		_check_act_up(minds[npc_id])
-		_check_stolen_items(minds[npc_id])
-		property.check_denounce(minds[npc_id])
-		combat.check_dead_animals(minds[npc_id])
-		combat.check_corpses(minds[npc_id])
-		policing.check(minds[npc_id])
-		lending.check(minds[npc_id])
-		_check_covert_seen(minds[npc_id])
-		_check_spite_visit(minds[npc_id])
-		ordinance_watch.check(minds[npc_id])
+		checks.after_tick(minds[npc_id])
 	if _frame_ctx != null:
 		_frame_ctx = null
 		_update_shops()  # una volta per giro: chi è al banco cambia con i tick appena fatti
@@ -649,122 +624,6 @@ func _tick_player(now: float) -> void:
 	NeedRules.step(agent, now - _player_last_hours, player_doing)
 	SubstanceRules.step(agent, now - _player_last_hours, now)  # la canapa mette fame, la cocaina tiene svegli
 	_player_last_hours = now
-
-
-## Un abitante che vede il giocatore armato (ArmedRules.notice): la prima volta del
-## giorno resta il ricordo "girava armato", e lo dice ad alta voce.
-func _check_armed(mind: NpcMind) -> void:
-	# il contesto costa: prima i controlli che non ne hanno bisogno
-	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
-	if aw == null or not aw.detected or not ArmedRules.is_due(mind, GameClock.time.total_hours):
-		return
-	var seen := ArmedRules.notice(mind, _context())
-	if seen.is_empty():
-		return
-	if seen["first"]:
-		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, ArmedRules.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-	armed_seen.emit(mind.npc_id, seen["situation"], {"arma": MemoryText.that(seen["item"].display_name)})
-
-
-## Scheda 24, gioco punitivo: un abitante che vede il giocatore dopo una cosa grave (ha
-## sparato in paese, ha ammazzato) torna terrorizzato (Terror.on_culprit_seen) e lo
-## grida: chi è lì intorno e sa chi è si rinchiude anche lui. Chi ha fegato lo affronta.
-func _check_culprit(mind: NpcMind) -> void:
-	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
-	if aw == null or not aw.detected:
-		return
-	var now := GameClock.time.total_hours
-	if not Terror.on_culprit_seen(mind, AgentState.PLAYER_ID, now):
-		return
-	armed_seen.emit(mind.npc_id, &"rivede_colpevole", {})
-	var here: Vector3 = npc_positions.get(mind.npc_id, Vector3.INF)
-	for other: NpcMind in minds.values():
-		if other != mind and here.distance_to(npc_positions.get(other.npc_id, Vector3.INF)) <= Terror.SHOUT_RADIUS:
-			Terror.on_culprit_shouted(other, AgentState.PLAYER_ID, now)
-
-
-## Un abitante che vede il giocatore ubriaco o fatto (SubstanceSight.notice): la prima
-## volta del giorno resta il ricordo "l'ho visto conciato", e lo dice ad alta voce
-## (stesso segnale delle armi: NpcVoice cerca la battuta della situazione).
-func _check_high(mind: NpcMind) -> void:
-	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
-	var player: AgentState = agents.get(AgentState.PLAYER_ID)
-	if aw == null or not aw.detected or player == null or player.condition.effects.is_empty():
-		return
-	if not SubstanceSight.is_due(mind, GameClock.time.total_hours):
-		return
-	var seen := SubstanceSight.notice(mind, _context())
-	if seen.is_empty():
-		return
-	if seen["first"] and float(seen["weight"]) != 0.0:
-		var fact := RumorBus.make_fact(AgentState.PLAYER_ID, SubstanceSight.VERB, mind.npc_id, npc_places.get(mind.npc_id, &""), seen["weight"])
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-	armed_seen.emit(mind.npc_id, seen["situation"], {})
-
-
-## Un abitante ubriaco o strafatto combina qualcosa (SubstanceHabits.act_up): la scenata
-## a chi gli sta antipatico, o canta e sproloquia; chi c'era se lo ricorda e lo racconta.
-func _check_act_up(mind: NpcMind) -> void:
-	if mind.agent.condition.effects.is_empty():
-		return
-	var ctx := _context()
-	var done := SubstanceHabits.act_up(mind, ctx)
-	if done.is_empty():
-		return
-	var witnesses: Array[StringName] = done["witnesses"]
-	if done["kind"] == &"scenata":
-		var other: NpcMind = minds.get(done["with"])
-		if other != null:
-			SocialIntentions.outburst(mind, other, ctx.total_hours())
-	else:
-		armed_seen.emit(mind.npc_id, done["situation"], {})
-	if not witnesses.is_empty():
-		var fact := RumorBus.make_fact(mind.npc_id, SubstanceSight.VERB, &"", npc_places.get(mind.npc_id, &""), SubstanceHabits.WITNESS_WEIGHT)
-		RumorBus.report(fact, witnesses)
-
-
-## Un NPC a casa si accorge se una sua chiave non è più né addosso né nei suoi cassetti.
-func _check_missing_keys(mind: NpcMind) -> void:
-	var missing := LockRules.missing_keys(mind.npc_id, locks, items, container_owners())
-	var at_home: bool = mind.home_place != &"" and npc_places.get(mind.npc_id, &"") == mind.home_place
-	for key in LockRules.newly_noticed(missing, at_home, mind.noticed_missing_keys):
-		var fact := RumorBus.make_fact(mind.npc_id, &"missing_key", key.item_id, mind.home_place, -30.0)
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-
-
-## Un NPC si accorge, ore dopo, che gli manca qualcosa: dalle tasche (TheftRules)
-## o da casa quando ci torna (HomeTheft). Se sospetta di qualcuno, il ricordo ha il
-## suo nome (e gira come voce); altrimenti "qualcuno".
-func _check_stolen_items(mind: NpcMind) -> void:
-	if mind.stolen_items.is_empty():
-		return
-	var now := GameClock.time.total_hours
-	var at_home := is_at_home(mind.npc_id)
-	var noticed := TheftRules.newly_noticed(mind, now)
-	noticed.append_array(HomeTheft.newly_noticed(mind, now, at_home, _uids_owned_by(mind.npc_id)))
-	for rec in noticed:
-		var suspect: StringName = rec["suspect"]
-		var fact := RumorBus.make_fact(suspect if suspect != &"" else &"qualcuno", &"missing_item", rec["item"], npc_places.get(mind.npc_id, &""), HomeTheft.rumor_weight(suspect))
-		if rec.get("seen", false):
-			# l'aveva visto portarsela via: non è un sospetto, è un furto
-			fact = RumorBus.make_fact(suspect, &"stole_from", mind.npc_id, npc_places.get(mind.npc_id, &""), -60.0)
-		RumorBus.report(fact, [mind.npc_id] as Array[StringName])
-		thing_missed.emit(mind.npc_id, rec["item"], suspect)
-
-
-## uid degli oggetti che `owner_id` ha addosso o nei suoi contenitori.
-func _uids_owned_by(owner_id: StringName) -> Dictionary:
-	var out := {}
-	var agent: AgentState = agents.get(owner_id)
-	if agent != null:
-		for item: ItemInstance in agent.inventory.items:
-			out[item.uid] = true
-	for id: StringName in containers:
-		if containers[id]["owner"] == owner_id:
-			for item: ItemInstance in (containers[id]["inventory"] as Inventory).items:
-				out[item.uid] = true
-	return out
 
 
 ## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): il padrone, se è in
@@ -997,26 +856,6 @@ func player_witnessed(npc_id: StringName) -> void:
 	var s := mind.secret(CovertRules.current_secret(mind, GameClock.time.total_hours))
 	if s != null:
 		CovertRules.witnessed(player_knowledge, s, mind.current.id, GameClock.time.total_hours)
-
-
-## Un abitante che non c'entra si trova davanti `mind` mentre fa la sua cosa nascosta
-## (è arrivato dopo: prima, lui avrebbe rinunciato): il fatto gira come ogni altro.
-func _check_covert_seen(mind: NpcMind) -> void:
-	var now: float = GameClock.time.total_hours
-	if not CovertRules.is_doing(mind, now):
-		return
-	var s := mind.secret(CovertRules.current_secret(mind, now))
-	if s == null or not s.has_fact():
-		return
-	var place: StringName = npc_places.get(mind.npc_id, &"")
-	for id: StringName in minds:
-		var other: NpcMind = minds[id]
-		if place == &"" or id == mind.npc_id or npc_places.get(id, &"") != place or other.is_asleep():
-			continue
-		var m := CovertRules.fact_for_witness(other, s, now)
-		if m != null:
-			m.place = place
-			RumorBus.report(m, [id] as Array[StringName])
 
 
 ## A ogni ora: i segreti che sono usciti (SecretAftermath). Il padrone che scopre la
