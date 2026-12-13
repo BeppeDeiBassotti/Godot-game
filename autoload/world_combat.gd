@@ -36,6 +36,7 @@ func report_hit(attacker_id: StringName, victim_id: StringName, outcome: CombatR
 		var child := Childhood.is_child(victim)
 		if outcome != CombatRules.Outcome.DEAD:
 			reactions[victim_id] = Childhood.on_hit(victim, attacker_id) if child else Assault.on_hit(victim, attacker_id, gun)
+			Assault.mood_after_hit(victim, reactions[victim_id], GameClock.time.total_hours)
 		for mind: NpcMind in _w.minds.values():
 			if mind == victim or mind.npc_id == attacker_id or mind.is_asleep() or mind.is_knocked_out():
 				continue

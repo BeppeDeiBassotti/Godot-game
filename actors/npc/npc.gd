@@ -31,6 +31,12 @@ var _player_cache: Character
 ## Distanze delle reazioni al giocatore (metri).
 const FLEE_DISTANCE := 15.0
 const CHASE_DISTANCE := 12.0
+## Chi scappa ma ti lascia avvicinare (Assault.keeps_fleeing): sotto WARY_DISTANCE
+## indietreggia, sotto WARY_SPEAK ti dice di stargli lontano.
+const WARY_DISTANCE := 1.6
+const WARY_SPEAK := 6.0
+## Oltre FLEE_DISTANCE, per tanto ancora non si riavvicina a chi lo spaventa.
+const FLEE_WAIT_MARGIN := 6.0
 const CHASE_STOP := 1.8
 const WARN_DISTANCE := 6.0
 ## Entro questa distanza gli occhi seguono il giocatore (se il carattere lo porta).
@@ -426,7 +432,9 @@ func interact(player: Node) -> void:
 	# chi è ostile o spaventato per qualcosa di meno ti lascia spiegare, una volta per
 	# torto (ExplainTalk); a chi non ha più niente da spiegare, e a chi sta menando, no
 	if Hostility.refuses_talk(level) and (level == Hostility.Level.ATTACKING or ExplainTalk.pending(mind, who) == null):
-		say_line(voice.reaction_line(level))
+		# chi mena urla; gli altri dicono a parole che con te non parlano più
+		var refusal := level != Hostility.Level.ATTACKING
+		say_line(line_for(&"rissa_non_parlo", Assault.LINES[&"rissa_non_parlo"]) if refusal else voice.reaction_line(level))
 		return
 	DialogueBox.open_for(self, player)
 
@@ -593,9 +601,27 @@ func _react_to_player(delta: float) -> bool:
 				return true
 		Hostility.Level.FLEEING:
 			if dist < FLEE_DISTANCE:
-				move_input = steer_to(_flee_point(to))
-				wants_sprint = true
-				voice.react(level)
+				var running := player.wants_sprint and player.horizontal_speed() > 0.5
+				var armed := ArmedRules.carried(player.agent) != null
+				if unharmable or Assault.keeps_fleeing(mind.relationships.get(player.character_id), armed, running):
+					move_input = steer_to(_flee_point(to))
+					wants_sprint = true
+					voice.react(level)
+					return true
+				# viene piano e a mani vuote: lo tiene d'occhio, indietreggia se gli sta
+				# addosso, ma lo lascia arrivare a distanza di parola (ExplainTalk)
+				face(player.global_position, delta)
+				if dist < WARY_DISTANCE:
+					move_input = steer_to(_flee_point(to))
+				if dist < WARY_SPEAK and voice.can_speak():
+					say_line(line_for(&"rissa_diffida", Assault.LINES[&"rissa_diffida"]))
+					voice.hush(3.0)
+				return true
+			# non torna verso chi lo ha fatto scappare: se la sua meta gli è vicina,
+			# aspetta a distanza (prima andava e tornava al confine, e restava bloccato)
+			var goal := _target_position()
+			if dist < FLEE_DISTANCE + FLEE_WAIT_MARGIN and not _reached(goal) and goal.distance_to(player.global_position) < dist:
+				face(player.global_position, delta)
 				return true
 		Hostility.Level.HOSTILE:
 			if dist < CHASE_DISTANCE:

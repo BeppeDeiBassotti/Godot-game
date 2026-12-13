@@ -46,7 +46,7 @@ signal denounced(accuser_id: StringName, listener_id: StringName, about: StringN
 ## Un legame tra due abitanti è cambiato: `what` = Bonds.TOGETHER, Bonds.LET_DOWN o &"broke_up".
 signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 ## Il giocatore ha origliato una voce da `speaker_id`.
-signal overheard(memory: Memory, speaker_id: StringName)
+signal overheard(memory: Memory, speaker_id: StringName, listener_id: StringName)
 ## Una bottega ha aperto o chiuso (ShopRules): la porta la segue.
 signal shop_changed(place_id: StringName, open: bool)
 ## Un salvataggio è stato appena caricato: chi mostra lo stato (porte, luci, interfaccia) si riallinea.
@@ -521,12 +521,12 @@ func _on_broke_up(other_id: StringName, mind: NpcMind) -> void:
 
 
 ## Il giocatore era a portata d'orecchio mentre `speaker_id` raccontava una voce a un
-## altro abitante: ora la sa anche lui (una volta sola per voce).
-func overhear(memory: Memory, speaker_id: StringName) -> void:
+## altro abitante (`listener_id`): ora la sa anche lui (una volta sola per voce).
+func overhear(memory: Memory, speaker_id: StringName, listener_id: StringName = &"") -> void:
 	if player_knowledge == null or player_knowledge.rumors.knows(memory.key()):
 		return
 	player_knowledge.hear(memory.retold(speaker_id, 0.0, rng), GameClock.time.total_hours)
-	overheard.emit(memory, speaker_id)
+	overheard.emit(memory, speaker_id, listener_id)
 
 
 ## id dell'abitante -> età (per Bonds).
