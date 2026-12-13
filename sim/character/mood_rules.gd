@@ -127,6 +127,8 @@ static func action_factor(mind: NpcMind, action: NpcAction, ctx: WorldContext, n
 	var place: PlaceInfo = ctx.places.get(action.target_place)
 	var home := place != null and Household.same_home(place.owner_id, mind.npc_id, ctx.households)
 	factor *= MindMemory.place_factor(mind, action.target_place, home)
+	# nelle ore dopo un'emergenza, col buio si sta più volentieri in casa (AlarmAftermath)
+	factor *= AlarmAftermath.night_factor(mind, ctx, home, now)
 	# l'orto o il cortile di casa sono fuori: chi ha paura sta tra i muri (revisione, I4)
 	if has(mind, TERRIFIED, now) and not shelters(mind, place, ctx.households, ctx.buildings):
 		factor *= TERRIFIED_AWAY

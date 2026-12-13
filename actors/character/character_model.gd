@@ -34,7 +34,6 @@ const SOCKETS := {
 
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
-var _shadow_suppressed := false
 var _action := &""  # animazione "una tantum" in corso (es. raccogliere)
 var _shown: Dictionary = {}  # slot -> Node3D mostrato
 var _prop: StringName = &""   # oggetto di scena mostrato (sim/activity_props.gd)
@@ -74,23 +73,9 @@ func apply_appearance(skin: Color, shirt: Color, pants: Color, hair: Color, shoe
 
 func set_shadow_only(value: bool) -> void:
 	shadow_only = value
+	var mode := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if value else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for mi in _meshes(self):
-		mi.cast_shadow = _shadow_mode()
-
-
-## Spegne del tutto l'ombra del corpo (il giocatore con la torcia accesa: la luce parte
-## da dentro il suo corpo e ne illuminerebbe l'ombra, soprattutto puntandola in basso).
-func set_shadow_suppressed(value: bool) -> void:
-	if value == _shadow_suppressed:
-		return
-	_shadow_suppressed = value
-	set_shadow_only(shadow_only)
-
-
-func _shadow_mode() -> GeometryInstance3D.ShadowCastingSetting:
-	if _shadow_suppressed:
-		return GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.cast_shadow = mode
 
 
 ## Sceglie l'animazione in base al movimento. `activity` è l'animazione
@@ -167,7 +152,7 @@ func set_prop(prop: StringName) -> void:
 		_prop_nodes.append(node)
 		covered.append(piece.get("socket", &""))
 		for mi in _meshes(node):
-			mi.cast_shadow = _shadow_mode()
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for slot: StringName in _shown:
 		var shown: Node3D = _shown[slot]
 		if is_instance_valid(shown):
@@ -236,7 +221,7 @@ func set_slot_item(slot: StringName, scene: PackedScene) -> void:
 		if piece.get("socket", &"") == slot:
 			node.visible = false  # durante l'attività in mano c'è l'oggetto di scena
 	for mi in _meshes(node):
-		mi.cast_shadow = _shadow_mode()
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _play(anim_name: StringName, anim_speed: float) -> void:
