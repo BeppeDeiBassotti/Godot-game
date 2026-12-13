@@ -359,8 +359,17 @@ func _update_household(mind: NpcMind) -> void:
 		if m != null:
 			home[id] = is_at_home(id)
 			asleep[id] = m.is_asleep()
+	# chi è in casa ci pensa: chiudo a chiave? (HomeLock: letto, paura, buio da solo)
+	var wary := {}
+	var inside := 0
+	for id: StringName in home:
+		if home[id]:
+			inside += 1
+	for id: StringName in home:
+		if home[id]:
+			wary[id] = HomeLock.wants_locked(minds[id], GameClock.time.hour(), GameClock.time.total_hours, inside == 1)
 	var was_locked := mind.household.door_locked
-	mind.household.update_family(GameClock.time.hour(), home, asleep)
+	mind.household.update_family(GameClock.time.hour(), home, asleep, wary)
 	# La porta vera (LockRegistry) segue l'abitudine solo quando il padrone decide di
 	# chiudere o aprire: se nel frattempo qualcuno l'ha aperta o forzata, resta così.
 	if mind.household.door_locked != was_locked or not _doors_synced.has(mind.npc_id):
