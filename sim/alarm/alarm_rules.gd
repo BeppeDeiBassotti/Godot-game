@@ -180,6 +180,26 @@ static func holds_warn(mind: NpcMind, note: AlarmNote, culprit: StringName, mino
 	return note.fought and mind.agent.condition.health >= BEATEN_HEALTH
 
 
+## Dopo aver interrogato chi ha colto sul fatto (AlarmTalk), cosa fa `mind`, dal carattere
+## (regola dell'utente del 13/12/2026: "prima di decidere se picchiarti o scappare o
+## chiamare l'appuntato"). Se gli ha creduto lascia perdere, ma chi ha il senso del
+## dovere lo dirà lo stesso all'autorità. Se no: l'impulsivo coraggioso gli va addosso,
+## il pauroso scappa, gli altri vanno a chiamare l'autorità.
+const JUDGE_DUTY := 60.0     ## moralità da cui lo dice comunque all'autorità
+const JUDGE_ATTACK := 115.0  ## coraggio + impulsività da cui passa alle mani
+const JUDGE_FLEE := 40.0     ## coraggio sotto cui scappa
+
+static func judge(mind: NpcMind, believed: bool) -> Role:
+	var p := mind.personality if mind.personality != null else Personality.new()
+	if believed:
+		return Role.WARN if p.morality >= JUDGE_DUTY else Role.WATCH
+	if p.courage + p.impulsivity >= JUDGE_ATTACK:
+		return Role.CONFRONT
+	if p.courage < JUDGE_FLEE:
+		return Role.FLEE
+	return Role.WARN
+
+
 ## Come lo affronta chi si è preso quella parte, in proporzione (`gun_in_hand`: adesso ha
 ## un'arma da fuoco in mano): contro un'arma da fuoco nessuno gli va addosso a mani nude,
 ## lo tiene d'occhio da lontano e gli grida; per una scazzottata lo caccia; contro una

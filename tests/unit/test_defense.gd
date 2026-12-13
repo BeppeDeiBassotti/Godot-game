@@ -167,3 +167,54 @@ func test_the_hearing_offers_lines_and_checks_them() -> void:
 	assert_true(s.over)
 	assert_eq(book.hearing["outcome"], LawTalk.RELEASED, "va a verificare")
 	assert_true(bool(book.hearing["check"]["holds"]), "e Gigi confermerà")
+
+
+## Un abitante che ha colto il giocatore sul fatto, dopo averlo sentito, decide dal carattere.
+func test_a_villager_judges_by_character() -> void:
+	var m := _mind(&"ernesto")
+	m.personality.morality = 80.0
+	assert_eq(AlarmRules.judge(m, true), AlarmRules.Role.WARN, "gli crede, ma l'autorità lo deve sapere")
+	m.personality.morality = 30.0
+	assert_eq(AlarmRules.judge(m, true), AlarmRules.Role.WATCH, "gli crede e lascia perdere")
+	m.personality.courage = 80.0
+	m.personality.impulsivity = 70.0
+	assert_eq(AlarmRules.judge(m, false), AlarmRules.Role.CONFRONT, "non gli crede: gli va addosso")
+	m.personality.courage = 20.0
+	m.personality.impulsivity = 30.0
+	assert_eq(AlarmRules.judge(m, false), AlarmRules.Role.FLEE, "non gli crede e ha paura: scappa")
+	m.personality.courage = 55.0
+	assert_eq(AlarmRules.judge(m, false), AlarmRules.Role.WARN, "non gli crede: va a chiamare l'autorità")
+
+
+func test_a_villager_asks_why_before_deciding() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var ernesto := _mind(&"ernesto")
+	ernesto.personality.courage = 85.0
+	ernesto.personality.impulsivity = 75.0
+	var ctx := WorldContext.new()
+	ctx.rng = rng
+	ctx.day = 5
+	ctx.hour = 4.0
+	ctx.items = ItemRegistry.new()
+	ctx.player = AgentState.create(P)
+	ctx.places[&"piazza"] = PlaceInfo.new()
+	ctx.player_place = &"piazza"
+	ctx.npc_places[&"ernesto"] = &"piazza"
+	ctx.minds = {&"ernesto": ernesto}
+	ctx.alarms = book
+	var now := ctx.total_hours()
+	var alarm := book.open(Alarm.KIND_WOUND, P, &"don_livio", ArmedRules.Threat.BLADE, Vector3.ZERO, &"piazza", now)
+	book.sense(alarm, ernesto, true, 3.0, now, rng)
+	var note := alarm.note_of(&"ernesto")
+	note.asked = P
+	var base: PhraseBook = load("res://data/dialogue/base_phrases.tres")
+	var menu: DialogueMenu = load("res://data/dialogue/scelte_base.tres")
+	var s := DialogueSession.start(ernesto, ctx, [base], menu, rng, {})
+	assert_true(bool(s.alarm_ask.get("why", false)), "l'ha visto: chiede perché, non chi: %s" % s.npc_line)
+	var moves := s.options().map(func(o: DialogueOption) -> int: return o.move)
+	assert_true(moves.has(AlarmTalk.Move.SELF_DEFENSE) and moves.has(AlarmTalk.Move.ACCIDENT) and moves.has(AlarmTalk.Move.REFUSE))
+	assert_false(moves.has(AlarmTalk.Move.PAY), "senza soldi non si compra nessuno")
+	s.choose_option(s.options().filter(func(o: DialogueOption) -> bool: return o.move == AlarmTalk.Move.SELF_DEFENSE)[0], ctx, rng)
+	assert_true(s.over and note.questioned)
+	assert_eq(note.role, AlarmRules.Role.CONFRONT, "non risulta che Don Livio abbia cominciato: Ernesto gli va addosso")

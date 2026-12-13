@@ -202,6 +202,13 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.CONVINCE, Defense.bribe_chance(s.mind, s.law_ask), LawTalk.explain_factors(s))
 				elif o.move == LawTalk.Move.THREATEN:
 					_mark(o, Kind.INTIMIDATE, LawTalk.threat_chance(s, ctx), _threat_factors(s, ctx))
+			DialogueOption.Kind.ALARM when bool(s.alarm_ask.get("why", false)):
+				if o.move == AlarmTalk.Move.ACCIDENT:
+					_mark(o, Kind.CONVINCE, AlarmTalk.accident_chance(s), AlarmTalk.deny_factors(s))
+				elif o.move == AlarmTalk.Move.PAY:
+					_mark(o, Kind.CONVINCE, AlarmTalk.pay_chance(s), AlarmTalk.deny_factors(s))
+				elif o.move == AlarmTalk.Move.THREATEN:
+					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
 			DialogueOption.Kind.ALARM:
 				if o.move == AlarmTalk.Move.DENY:
 					var alarm: Alarm = s.alarm_ask.get("alarm")

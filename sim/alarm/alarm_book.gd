@@ -269,6 +269,30 @@ func answered(alarm: Alarm, npc_id: StringName, said: String, outcome: String, n
 		note.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
 
 
+## `npc_id` aveva colto sul fatto il giocatore e l'ha interrogato (AlarmTalk): adesso
+## decide dal carattere (AlarmRules.judge) e lo grida. Restituisce la parte che si prende
+## (CONFRONT = gli va addosso: il corpo lo fa subito, NpcAlarm).
+func questioned(alarm: Alarm, npc_id: StringName, mind: NpcMind, said: String, outcome: String, believed: bool, now: float, rng: RandomNumberGenerator) -> AlarmRules.Role:
+	var note := alarm.note_of(npc_id)
+	if note == null:
+		return AlarmRules.Role.NONE
+	note.questioned = true
+	note.answered = true
+	note.decide_at = -1.0
+	if alarm.asker == npc_id:
+		alarm.asker = &""
+	var role := AlarmRules.Role.WATCH if note.silenced else AlarmRules.judge(mind, believed)
+	if role == AlarmRules.Role.WARN and (alarm.is_warned() or LawRules.authority({npc_id: mind}) == npc_id):
+		role = AlarmRules.Role.WATCH
+	_event(npc_id, &"interroga", {"risposta": said, "esito": outcome, "decide": String(AlarmRules.ROLE_NAMES[role]), "colpevole": note.culprit})
+	_set_role(alarm, npc_id, note, role, now, false)
+	if role == AlarmRules.Role.FLEE:
+		Terror.terrify(mind, Terror.CORPSE_HOURS, Terror.CAUSE_SHOTS, now)
+	if role in [AlarmRules.Role.WARN, AlarmRules.Role.FLEE]:
+		note.shout_at = now + AlarmRules.hours(rng.randf_range(AlarmRules.SHOUT_SECONDS.x, AlarmRules.SHOUT_SECONDS.y))
+	return role
+
+
 ## Chi doveva rispondere a `npc_id` è scappato via: con un'arma in mano è una confessione,
 ## senza resta il sospetto.
 func ran_off(alarm: Alarm, npc_id: StringName, who: StringName, armed: bool, now: float, rng: RandomNumberGenerator) -> bool:

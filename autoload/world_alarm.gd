@@ -151,7 +151,30 @@ func asking(npc_id: StringName) -> bool:
 	if alarm == null:
 		return false
 	var note := alarm.note_of(npc_id)
-	return note.asked == AgentState.PLAYER_ID and not note.answered and not note.knows_who()
+	return note.asked == AgentState.PLAYER_ID and not note.answered
+
+
+## Oltre tanti metri l'autorità "non c'è": ci si arrangia da soli.
+const AUTHORITY_FAR := 60.0
+
+## `npc_id` è arrivato davanti al giocatore che ha colto sul fatto: prima di decidere lo
+## interroga lui? Sì se l'autorità non è a portata (non c'è, dorme, è a terra, è lontana)
+## e non l'ha già fatto (regola dell'utente del 13/12/2026). Da qui la domanda è aperta.
+func wants_question(npc_id: StringName) -> bool:
+	var alarm: Alarm = _w.alarms.errand_of(npc_id)
+	if alarm == null or alarm.culprit != AgentState.PLAYER_ID:
+		return false
+	var note := alarm.note_of(npc_id)
+	if note.questioned or not note.knows_who() or LawRules.authority(_w.minds) == npc_id:
+		return false
+	var chief := warn_target(npc_id)
+	if chief != &"" and _distance(chief, _w.npc_positions.get(npc_id, alarm.pos)) <= AUTHORITY_FAR:
+		return false
+	note.asked = AgentState.PLAYER_ID
+	note.answered = false
+	_say(npc_id, &"allarme_chiama", note)
+	_flush()
+	return true
 
 
 ## Il giocatore se n'è andato (o non si lascia avvicinare) senza rispondere a `npc_id`:
@@ -159,6 +182,12 @@ func asking(npc_id: StringName) -> bool:
 func ran_off(npc_id: StringName, fled: bool) -> void:
 	var alarm: Alarm = _w.alarms.alarm_for(npc_id)
 	if alarm == null:
+		return
+	var asker := alarm.note_of(npc_id)
+	if asker != null and asker.knows_who() and not asker.answered:
+		# l'aveva colto sul fatto e voleva sentirlo: se ne va senza rispondere, decide da sé
+		_w.alarms.questioned(alarm, npc_id, _w.minds.get(npc_id), "(se ne va senza rispondere)", "non risponde", false, GameClock.time.total_hours, _w.rng)
+		_flush()
 		return
 	var held := ArmedRules.carried(_w.agent_for(AgentState.PLAYER_ID))
 	var armed := fled and held != null and ArmedRules.threat_of(held.definition) >= ArmedRules.Threat.BLADE
