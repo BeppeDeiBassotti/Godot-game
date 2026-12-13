@@ -43,7 +43,8 @@ func consider(kind: StringName, point: Vector3, grade: Reflex.Grade) -> Investig
 	var entry := _entry(point)
 	var going: int = entry["count"] if not entry.is_empty() else 0
 	var role := Investigate.role(kind, grade, point.distance_to(_npc.global_position), Assault.courage(p, 0.0, 100.0, false),
-		p.curiosity if p != null else 50.0, Childhood.is_child(mind), going)
+		p.curiosity if p != null else 50.0, Childhood.is_child(mind), going,
+		kind == AnimalHarm.YELP_KIND and WorldState.combat.yelp_owner(mind.npc_id, point))
 	if role != Investigate.Role.GO:
 		return role
 	if entry.is_empty():

@@ -42,7 +42,10 @@ static func info(kind: StringName) -> Dictionary:
 
 ## La parte di un abitante davanti a uno stimolo: `grade` il suo riflesso (solo chi si è
 ## girato o ha sobbalzato si pone la domanda), `going` quanti ci stanno già andando.
-static func role(kind: StringName, grade: Reflex.Grade, distance: float, courage: float, curiosity: float, child: bool, going: int) -> Role:
+## `own`: è la sua bestia che si lamenta: ci va sempre, chiunque sia e quanti che siano.
+static func role(kind: StringName, grade: Reflex.Grade, distance: float, courage: float, curiosity: float, child: bool, going: int, own := false) -> Role:
+	if own and grade >= Reflex.Grade.GLANCE:
+		return Role.GO
 	if grade < Reflex.Grade.TURN or NEVER.has(kind):
 		return Role.NONE
 	if child or distance > MAX_DISTANCE or going >= int(info(kind)["max"]):
