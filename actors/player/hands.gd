@@ -279,7 +279,7 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 
 ## La mano secondaria mostra l'oggetto a sinistra: si tiene e basta (le armi lì non
 ## sparano e non feriscono), salvo la torcia che fa luce. F scambia le mani.
-## TODO(milestone 4): altri usi della mano secondaria (scudo, lanterna da appendere...).
+## TODO(0.11): altri usi della mano secondaria (scudo, lanterna da appendere...).
 func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	_update_torch()
 	if slot != AgentState.SLOT_OFF:
@@ -503,7 +503,7 @@ func _refresh_hud() -> void:
 
 static func _ensure_action(action: StringName, event: InputEvent) -> void:
 	# Azioni aggiunte a runtime se project.godot non le definisce già.
-	# TODO(milestone 3): spostarle in project.godot.
+	# Restano qui: così una cartella con un project.godot vecchio ha comunque i tasti.
 	if InputMap.has_action(action):
 		return
 	InputMap.add_action(action)

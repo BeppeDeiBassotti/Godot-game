@@ -14,6 +14,7 @@ func _init(game_log: Node) -> void:
 func connect_all() -> void:
 	RumorBus.fact_created.connect(func(m: Memory) -> void:
 		_ev(EventLog.Kind.EVENTO, "fatto: " + MemoryText.describe(m, RumorBus.names()), [m.subject, m.object]))
+	RumorBus.fact_witnessed.connect(_on_fact_witnessed)
 	RumorBus.rumor_spread.connect(func(from_id: StringName, to_id: StringName, m: Memory) -> void:
 		_ev(EventLog.Kind.VOCI, "%s racconta a %s: %s%s" % [_n(from_id), _n(to_id), MemoryText.describe(m, RumorBus.names()),
 			" (deformata: %s)" % ", ".join(m.distorted) if not m.distorted.is_empty() else ""], [from_id, to_id, m.subject]))
@@ -54,8 +55,8 @@ func connect_all() -> void:
 		_ev(EventLog.Kind.EVENTO, "%s mette in guardia %s su %s" % [_n(accuser), _n(listener), _n(about)], [accuser, listener, about]))
 	WorldState.bond_changed.connect(func(a: StringName, b: StringName, what: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "legame tra %s e %s: %s" % [_n(a), _n(b), what], [a, b]))
-	WorldState.overheard.connect(func(m: Memory, speaker: StringName) -> void:
-		_ev(EventLog.Kind.VOCI, "origli %s: %s" % [_n(speaker), MemoryText.describe(m, RumorBus.names())], [speaker]))
+	WorldState.overheard.connect(func(m: Memory, speaker: StringName, listener: StringName) -> void:
+		_ev(EventLog.Kind.VOCI, "origli %s che dice a %s: %s" % [_n(speaker), _n(listener), MemoryText.describe(m, RumorBus.names())], [speaker, listener]))
 	WorldState.shop_changed.connect(func(place: StringName, open: bool) -> void:
 		_ev(EventLog.Kind.AZIONE, "%s %s" % [MemoryText.pretty(place), "apre" if open else "chiude"]))
 	WorldState.armed_seen.connect(func(npc: StringName, situation: StringName, values: Dictionary) -> void:
@@ -79,6 +80,34 @@ func connect_all() -> void:
 		_ev(EventLog.Kind.EVENTO, "partita caricata"))
 	GameClock.time_skipped.connect(func(hours: float) -> void:
 		_ev(EventLog.Kind.EVENTO, "passano %.1f ore (salto di tempo)" % hours))
+
+
+## Una cosa fatta dal giocatore e vista da qualcuno: chi sono i testimoni, a che
+## distanza, se lo stavano guardando proprio allora, e com'era messo lui (in piedi o
+## accovacciato, cosa diceva l'indicatore). Se l'indicatore diceva NASCOSTO, o un
+## testimone non lo stava guardando, è un difetto: riga di AVVISO.
+func _on_fact_witnessed(m: Memory, witnesses: Array[StringName]) -> void:
+	if m.subject != AgentState.PLAYER_ID or witnesses.is_empty():
+		return
+	var now: float = GameClock.time.total_hours
+	var parts: PackedStringArray = []
+	var blind: PackedStringArray = []
+	for id in witnesses:
+		var mind: NpcMind = WorldState.minds.get(id)
+		if mind == null:
+			continue
+		var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
+		var looking := aw != null and aw.watching(now)
+		var how := "ti guardava" if looking else ("è quello a cui l'hai fatto" if id == m.object else "non ti guardava")
+		parts.append("%s (%s, %s)" % [_n(id), _log.call(&"_distance_text", id, AgentState.PLAYER_ID), how])
+		if not looking and id != m.object:
+			blind.append(_n(id))
+	var indicator := String(_log.call(&"indicator_text"))
+	_ev(EventLog.Kind.VEDE, "testimoni di «%s»: %s · %s, indicatore %s" % [MemoryText.describe(m, RumorBus.names()),
+		", ".join(parts), _log.call(&"player_state"), indicator], witnesses)
+	if indicator == "NASCOSTO" or not blind.is_empty():
+		_ev(EventLog.Kind.AVVISO, "testimoni sospetti per «%s»: %s" % [MemoryText.describe(m, RumorBus.names()),
+			"l'indicatore diceva NASCOSTO" if blind.is_empty() else "non ti stavano guardando: " + ", ".join(blind)], witnesses)
 
 
 func _ev(kind: EventLog.Kind, text: String, who: Array[StringName] = []) -> void:

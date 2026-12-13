@@ -46,7 +46,7 @@ signal denounced(accuser_id: StringName, listener_id: StringName, about: StringN
 ## Un legame tra due abitanti è cambiato: `what` = Bonds.TOGETHER, Bonds.LET_DOWN o &"broke_up".
 signal bond_changed(a_id: StringName, b_id: StringName, what: StringName)
 ## Il giocatore ha origliato una voce da `speaker_id`.
-signal overheard(memory: Memory, speaker_id: StringName)
+signal overheard(memory: Memory, speaker_id: StringName, listener_id: StringName)
 ## Una bottega ha aperto o chiuso (ShopRules): la porta la segue.
 signal shop_changed(place_id: StringName, open: bool)
 ## Un salvataggio è stato appena caricato: chi mostra lo stato (porte, luci, interfaccia) si riallinea.
@@ -55,6 +55,12 @@ signal loaded
 ## Un debito è nato, cambiato o stato saldato (per chi li mostra: taccuino, F3).
 @warning_ignore("unused_signal")
 signal debts_changed
+## Una cosa che un abitante ha percepito, saputo o deciso (scheda 26: sparo_visto,
+## sparo_sentito, aggressione_vista, grido_sentito, riferisce, decide, fugge, va_a_vedere,
+## arriva_e_vede, chiede_spiegazioni, grida, ci_ripensa, avverte_autorita, autorita_sa).
+## Lo ascolta il registro di gioco. `detail`: StringName per persone e luoghi, float per le distanze.
+@warning_ignore("unused_signal")
+signal npc_event(npc_id: StringName, kind: StringName, detail: Dictionary)
 signal armed_seen(npc_id: StringName, situation: StringName, values: Dictionary)
 @warning_ignore("unused_signal")
 signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out: bool, reactions: Dictionary)
@@ -112,6 +118,9 @@ var secrets := SecretBook.new()
 var law := LawBook.new()
 ## Le porte della legge: casi, multe, cella, cauzione, evasioni (autoload/world_law.gd).
 var policing := WorldLaw.new(self)
+## Le emergenze in corso e cosa ne sa ognuno (scheda 26, sim/alarm/); la colla è `alarm_watch`.
+var alarms := AlarmBook.new()
+var alarm_watch := WorldAlarm.new(self)
 ## Il registro dei debiti: chi deve quanto a chi (sim/economy/debt_book.gd), e le sue
 ## porte in paese: saldi, solleciti, credito perso, prestiti (autoload/world_debts.gd).
 var debts := DebtBook.new()
@@ -150,6 +159,8 @@ const GAME_SETTINGS_PATH := "user://impostazioni_gioco.cfg"
 var containers: Dictionary = {}
 
 var _next_tick_in: Dictionary = {}     # npc_id -> secondi reali
+## La fotografia del mondo condivisa dai tick dello stesso fotogramma (_context()).
+var _frame_ctx: WorldContext = null
 var _last_tick_hours: Dictionary = {}  # npc_id -> ore di gioco totali
 
 
@@ -512,12 +523,12 @@ func _on_broke_up(other_id: StringName, mind: NpcMind) -> void:
 
 
 ## Il giocatore era a portata d'orecchio mentre `speaker_id` raccontava una voce a un
-## altro abitante: ora la sa anche lui (una volta sola per voce).
-func overhear(memory: Memory, speaker_id: StringName) -> void:
+## altro abitante (`listener_id`): ora la sa anche lui (una volta sola per voce).
+func overhear(memory: Memory, speaker_id: StringName, listener_id: StringName = &"") -> void:
 	if player_knowledge == null or player_knowledge.rumors.knows(memory.key()):
 		return
 	player_knowledge.hear(memory.retold(speaker_id, 0.0, rng), GameClock.time.total_hours)
-	overheard.emit(memory, speaker_id)
+	overheard.emit(memory, speaker_id, listener_id)
 
 
 ## id dell'abitante -> età (per Bonds).
@@ -528,6 +539,10 @@ func ages() -> Dictionary:
 	return out
 
 
+## Una fotografia nuova del mondo per chi la chiede da fuori (dialoghi, regista, salti di
+## tempo: chi la modifica, come WorldSkip, ne ha una sua). Dentro _process i tick e i
+## controlli dello stesso fotogramma ne usano una sola (_context()): costa circa un
+## quinto di un tick, rifarla per ogni controllo era la voce più cara dopo la mente.
 func make_context() -> WorldContext:
 	var ctx := WorldContext.new()
 	ctx.day = GameClock.time.day()
@@ -541,7 +556,6 @@ func make_context() -> WorldContext:
 	ctx.player_place = player_place
 	ctx.player = agents.get(AgentState.PLAYER_ID)
 	ctx.secrets = secrets
-	ctx.ages = ages()
 	ctx.agents = agents
 	ctx.stalker = stalker if stalker_enabled else null  # spento: in paese non se ne parla
 	ctx.ordinances = ordinances
@@ -549,28 +563,37 @@ func make_context() -> WorldContext:
 	ctx.quest_defs = quest_defs
 	ctx.debts = debts
 	ctx.minds = minds
-	ctx.jailed.clear()
-	for id: StringName in minds:
-		if law.is_jailed(id):
-			ctx.jailed[id] = true
 	ctx.house = house
 	ctx.house_jobs = house_jobs
+	# un giro solo sulle menti: età (Bonds), umore in faccia, chi dorme, chi è in cella
 	for id: StringName in minds:
-		ctx.moods[id] = (minds[id] as NpcMind).satisfaction
-		if (minds[id] as NpcMind).is_asleep():
+		var mind: NpcMind = minds[id]
+		ctx.ages[id] = mind.age
+		ctx.moods[id] = mind.satisfaction
+		if mind.is_asleep():
 			ctx.asleep[id] = true
+		if law.is_jailed(id):
+			ctx.jailed[id] = true
 	for id in locks.locked_ids():
 		if places.has(id):
 			ctx.locked_places[id] = locks.definition(id).owner_id
 	for id: StringName in shops:
 		ctx.on_duty[id] = ShopRules.keepers_on_duty(id, minds)
-	# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
-	for id: StringName in shops:
+		# una bottega chiusa senza serratura: non ci entra nessuno, tranne chi ci lavora
 		if not shops[id] and not ctx.locked_places.has(id):
 			var keepers := ShopRules.keepers(id, minds)
 			ctx.locked_places[id] = keepers[0] if not keepers.is_empty() else &""
 	ctx.rng = rng
+	ctx.alarms = alarms
 	return ctx
+
+
+## La fotografia del fotogramma in corso: dentro _process è una sola per tutti i tick e
+## i controlli (nessuno di loro la modifica); fuori è nuova come make_context().
+func _context() -> WorldContext:
+	if _frame_ctx == null:
+		return make_context()
+	return _frame_ctx
 
 
 func _process(delta: float) -> void:
@@ -584,9 +607,10 @@ func _process(delta: float) -> void:
 		var now := GameClock.time.total_hours
 		var delta_hours: float = now - _last_tick_hours[npc_id]
 		_last_tick_hours[npc_id] = now
-		minds[npc_id].tick(delta_hours, make_context())
+		if _frame_ctx == null:
+			_frame_ctx = make_context()
+		minds[npc_id].tick(delta_hours, _frame_ctx)
 		_update_household(minds[npc_id])
-		_update_shops()
 		_check_missing_keys(minds[npc_id])
 		_check_armed(minds[npc_id])
 		_check_high(minds[npc_id])
@@ -601,7 +625,11 @@ func _process(delta: float) -> void:
 		_check_covert_seen(minds[npc_id])
 		_check_spite_visit(minds[npc_id])
 		ordinance_watch.check(minds[npc_id])
+	if _frame_ctx != null:
+		_frame_ctx = null
+		_update_shops()  # una volta per giro: chi è al banco cambia con i tick appena fatti
 	combat.watch_the_fallen(delta)
+	alarm_watch.update()
 	policing.update()
 	_tick_player(GameClock.time.total_hours)
 
@@ -628,7 +656,7 @@ func _check_armed(mind: NpcMind) -> void:
 	var aw: Awareness = mind.awareness.get(AgentState.PLAYER_ID)
 	if aw == null or not aw.detected or not ArmedRules.is_due(mind, GameClock.time.total_hours):
 		return
-	var seen := ArmedRules.notice(mind, make_context())
+	var seen := ArmedRules.notice(mind, _context())
 	if seen.is_empty():
 		return
 	if seen["first"]:
@@ -664,7 +692,7 @@ func _check_high(mind: NpcMind) -> void:
 		return
 	if not SubstanceSight.is_due(mind, GameClock.time.total_hours):
 		return
-	var seen := SubstanceSight.notice(mind, make_context())
+	var seen := SubstanceSight.notice(mind, _context())
 	if seen.is_empty():
 		return
 	if seen["first"] and float(seen["weight"]) != 0.0:
@@ -678,7 +706,7 @@ func _check_high(mind: NpcMind) -> void:
 func _check_act_up(mind: NpcMind) -> void:
 	if mind.agent.condition.effects.is_empty():
 		return
-	var ctx := make_context()
+	var ctx := _context()
 	var done := SubstanceHabits.act_up(mind, ctx)
 	if done.is_empty():
 		return
@@ -802,7 +830,7 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	var witnesses: Array[StringName] = []
 	for mind: NpcMind in minds.values():
 		var aw: Awareness = mind.awareness.get(taker_id)
-		if mind.npc_id != taker_id and aw != null and aw.detected:
+		if mind.npc_id != taker_id and aw != null and aw.watching(GameClock.time.total_hours):
 			witnesses.append(mind.npc_id)
 	# tra abitanti non c'è ancora la vista: chi chiama dice chi era lì (NpcTheft)
 	for id in seen_by:

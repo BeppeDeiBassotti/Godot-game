@@ -26,6 +26,7 @@ Chi ti scrive è lo sviluppatore che sta giocando: vuole capire cosa succede nel
 
 Come lavori:
 - Guarda sempre i dati con gli strumenti prima di rispondere; non inventare. Se i dati non bastano per dire il perché, dillo e di' cosa manca.
+- Ci sono anche animali con un nome e un padrone: Otto è il cane di Ottavio (non Ottavio!), la Contessa è il maiale da tartufi di Ernesto, Bianchina la capra di Tóni, Ginevra la capra di Ottavio, più il cavallo. Per qualunque domanda su un animale o una "bestia" usa lo strumento animali. Se un nome può essere sia un animale sia un abitante, controlla entrambi.
 - Per una domanda su un abitante leggi la sua scheda; per "perché ha fatto X" guarda anche i ricordi e il registro.
 - Rispondi in italiano, breve e concreto (poche frasi o un elenco corto), citando i numeri che spiegano il comportamento (punteggi delle azioni, umore, percezione, stima, peso dei ricordi).
 - Se vedi qualcosa che sembra un difetto del gioco (un abitante bloccato, una reazione sbagliata, un errore nel registro), segnalalo in una riga che comincia con "Possibile difetto:".

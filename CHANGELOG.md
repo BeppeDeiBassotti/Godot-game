@@ -8,18 +8,47 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Strumenti
+- **La sfera conosce gli animali** (PR #297): nuovo strumento "animali" con Otto (il cane di Ottavio), la Contessa, Bianchina, Ginevra, il cavallo e le bestie senza nome: vivo o morto, chi l'ha ucciso, se il padrone lo sa, cosa fa, dove è. "Otto" non viene più scambiato per Ottavio.
+
+### IA NPC
+- **Chi hai picchiato ti lascia spiegare** (PR #295, scheda 24): dopo un pugno l'abitante non è più "contento": resta scosso se è scappato, arrabbiato se ha reagito, e l'umore cala subito. Chi è scappato, passato un quarto d'ora, ti lascia avvicinare se vai piano e a mani vuote ("Stammi lontano"), così puoi fermarlo e spiegarti; di corsa o armato scappa ancora. Chi ti deve chiedere conto si ferma anche se ha fretta. Quando non vuole più sentirti lo dice a parole ("Con te non parlo più"). Chi ti ha visto fare un furto o una violenza ad altri (anche ferire una bestia) te lo dice in faccia la prima volta che gli parli nei due giorni dopo, anche se con te non ce l'ha. Chi è scappato non va più avanti e indietro al confine dei 15 metri per tornare dove sei tu (Gigi restava bloccato vicino all'osteria): aspetta a distanza.
+
+### Combattimento
+- **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.
+- **Zoppicare e strisciare** (PR #288): animazioni nuove per chi zoppica (gamba rigida, mano sulla coscia) e per chi non si regge (a pancia in giù, si trascina con le braccia). L'abitante a terra con le gambe ferite chiama aiuto; un altro abitante (il medico per primo) o tu con E gli date il primo soccorso e si rialza zoppicando.
+- **Colpi e morti più realistici** (PR #288): chi viene colpito reagisce dove l'hai preso (testa all'indietro, si piega in due, braccio che scatta, ginocchio che cede); chi va a terra crolla sulle ginocchia e poi di schiena, e da moribondo si tiene la ferita e si muove. Chi muore prima ha un attimo di morte (testa all'indietro per uno sparo alla testa, in ginocchio per uno al busto, la gamba che cede) e poi cade come un fantoccio spinto proprio nel punto colpito.
+
 ### Interazione
 - **Bere, dormire e il secchio funzionano davvero** (PR #299): premendo E sul rubinetto, sulla fontana, sul secchio o sul materasso lo stesso tasto faceva cominciare e subito smettere, così la sete non saliva mai. Ora si comincia con E e si smette con un secondo E (o Esc, o salto).
+- **Al banco si compra e si vende sempre** (PR #286): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
+- **Le voci origliate dicono chi parla e a chi** (PR #293): l'avviso non è più "Hai sentito: …" ma "Hai sentito Rosa dire a Gigi: …"; chi non si è ancora presentato è "uno sconosciuto" ("Hai sentito uno sconosciuto dire a uno sconosciuto: …").
 - **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
+- **Pulizia del codice e dei documenti** (PR #303): i `TODO` hanno la versione della roadmap invece delle vecchie milestone (tolti quelli già fatti), commenti fermi a regole vecchie corretti, tolta una funzione usata solo dai test; `CLAUDE.md` non ripete più lo stato (sta in `docs/PASSAGGIO.md`) e indica la cartella giusta sul PC, `Godot-game-bk`.
+
+### Natura
+- **Funghi e fiori seguono il mese giusto** (PR #303): il gioco comincia il 1 ottobre, ma la natura contava un mese indietro e faceva nascere le specie di settembre.
+
+### Strumenti
+- **Il pensiero del paese costa il 40% in meno** (PR #300): chi ha un bisogno urgente o un impegno in arrivo, e non trova niente di meglio di quello che sta facendo, non si rimette a scegliere a ogni pensiero ma ogni pochi minuti di gioco; i controlli dello stesso fotogramma usano una sola fotografia del mondo e le botteghe si aggiornano una volta per giro. Con 16 abitanti da 3,4 a 2 millisecondi al secondo.
+- **Il costo del pensiero è in CI** (PR #300): `costo_dei_tick` gira a ogni PR con un limite relativo alla macchina (un lavoro di riferimento fisso), al ritmo vero del gioco.
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
+- **Le bestie con un nome contano** (PR #298): Otto (il cane di Ottavio) e la Contessa (il maiale di Ernesto) ora sono bestie con un nome come Ginevra e Bianchina. Se muoiono restano morte anche dopo un caricamento (prima Otto tornava vivo), il corpo non sparisce, e in paese si dice «ha ammazzato Otto, il cane di Ottavio» invece di «una bestia». Il collare è roba del padrone e si riconosce. Gli animali senza nome restano come prima.
+- **Testimone è solo chi ti sta guardando** (PR #298): per contare come testimone di un colpo, di uno sparo, di una bestia ferita o di un furto bisogna averti sotto gli occhi in quel momento. Prima bastava averti scoperto qualche secondo prima, o sentirti muovere dietro un muro.
+- **Un'arma nell'inventario non si vede** (PR #298): nessuno ti sgrida più per il fucile che tieni nella barra rapida; conta solo quello che hai in mano.
 - **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
 - **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
 - **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.
+- **Voci per l'allarme** (PR #287): ogni abitante ha parole sue per gridare, scappare, chiamare l'appuntato, chiederti conto e risponderti (570 battute nuove, due per situazione). Chi ha paura di te per un'arma non grida più «Al ladro!»: grida che sei armato.
+- **L'appuntato sa solo quello che sa** (PR #287, punto I3 della revisione del 13/12): decide se puntarti la pistola dalle violenze che ha visto, che gli hanno detto o gridato, non da un registro che sapeva tutto; e ora si salva con la sua memoria.
+- **"Sei stato tu?"** (scheda 26, PR #287): chi viene a vedere dopo uno sparo e ti trova lì senza prove ti viene incontro e te lo chiede, con un tono teso se hai un'arma in mano. Puoi negare (con la percentuale a destra: conta quanto si fida, il suo carattere, l'arma in mano, uno a terra), confessare, minacciarlo perché stia zitto o non rispondere. Se ti crede lo grida agli altri e non te lo richiedono; se non ti crede resta il sospetto, o ti accusa; se lo zittisci se ne va a casa e non parla; se te ne vai con l'arma in mano senza rispondere, per lui sei stato tu. L'appuntato te lo chiede sempre per conto suo.
+- **Aggressioni denunciate** (scheda 26, PR #287): chi viene picchiato a mani nude, o chi lo vede, va dall'appuntato a denunciare, e l'appuntato si muove (multa o cella). Per una scazzottata il paese non si mette in piedi: grida solo chi c'era, nessuno si chiude in casa terrorizzato, e si mette in mezzo solo chi vuole bene alla vittima.
+- **L'allarme di paese, primo pezzo** (scheda 26, PR #287): per uno sparo in paese o per uno colpito dal giocatore ogni abitante sa solo quello che ha visto, sentito o saputo da un grido, e da lì sceglie la sua parte secondo il carattere: scappa e si chiude in casa, resta a guardare, va a vedere, ti affronta, corre dall'appuntato. Chi prende una parte la grida, e chi lo sente viene a sapere chi è stato e cosa sta andando a fare l'altro, poi decide a sua volta. Chi ha solo sentito lo sparo viene a vedere: se ti trova con l'arma in mano accanto a uno a terra ti considera colpevole, altrimenti ti chiede conto. L'appuntato viene avvertito sempre: se nessuno è partito, dopo venti secondi uno ci ripensa e ci va. Tutto finisce nel registro di gioco (cosa vede, cosa sente e cosa viene a sapere ognuno). L'appuntato non si rintana più in casa terrorizzato per spari e morti: resta in piedi e va a vedere.
 - **Ernesto parla con Claude** (PR #281): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
 
 ### Strumenti
@@ -48,7 +77,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Vestiti di Ernesto rifatti, con tre abiti** (PR #265): gilet chiuso con tre bottoni gialli per parte, taschini e fibbia sulla cintura; abito da lavoro con bretelle continue, maniche rimboccate e stivali; pigiama con berretto da notte. Cambia da solo: pigiama per dormire e la sera in casa, lavoro per legna e orto, grembiule solo quando intaglia. Nuovi pezzi di corpo: `BodyMesh.sweep` (strisce continue), `OutfitRules`, `NpcLook`.
 
 ### Interazione
@@ -109,9 +137,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
 - **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri e cestello di gerani, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; cinque tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, aiuola, vaso alto). Tutto in volumi veri, niente superfici piatte.
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Arredi della piazza rifatti** (PR #262): panchina con quattro assi sul schienale e montanti dietro, lampione di ferro battuto con lanterna a sei vetri, bacheca con tettuccio e avvisi, carretto, botte con cannello, cartello d'ingresso in legno, fontana con teste di pietra e muschio; quattro tipi di fioriera sparsi per la piazza (vaso, cassetta, tinozza, vaso alto). Tutto in volumi veri, niente superfici piatte.
 
 ### Strumenti
@@ -132,8 +158,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Lavori di Ernesto più veri** (PR #263): zappando e spaccando la legna tiene l'attrezzo con tutte e due le mani davanti al corpo, con la lama girata verso il colpo; la scure sale sopra la spalla destra senza coprire il viso e cala sul ceppo, la zappa (con la lama larga e spessa) fa lo stesso colpo dritto, con meno carica e più in basso, e tira indietro la zolla; intagliando passa il coltello lungo il ciocco, lo gira e lo alza a guardarlo. Le braccia dei personaggi hanno un polso. Corretto: cambiando abito mentre lavora, l'attrezzo in mano non prende più il colore della pelle.
 - **Animali nuovi di Quaternius** (PR #233): la mucca e il maiale di Ernesto hanno i modelli gratuiti (CC0) di Quaternius al posto di quelli fatti da codice, e alla cascina pascolano anche tre pecore e un cavallo, con il loro verso. Mucca e cavallo camminano, corrono e cadono con animazioni vere. Crediti in `docs/CREDITI_MODELLI.md`.
 
@@ -268,8 +292,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - **Visi più diversi e braccia meno rigide**: nasone per Ernesto, Gigi, Aldo e Tóni, orecchie a sventola per Ottavio, Nino, Cuccurullo e Bill; a riposo le braccia sono un po' piegate al gomito invece che dritte come bastoni; il gilet di Ernesto è più chiaro, così nell'ombra non sembra un buco (PR #200).
 - **Luce del giorno più calda e meno blu**: il sole d'autunno è più forte e caldo, le ombre restano fredde ma non tingono più tutto di azzurro. Pelle, intonaci, legno e foglie hanno di nuovo il loro colore e il lastricato della piazza non è più bianco abbagliante. Colori più pieni (tonemap AgX). La notte resta blu con le finestre gialle, e i lampioni illuminano un po' più di prima (PR #180).
 - **Abitanti rifatti da zero**: niente più omini di scatole. Corpo a facce piene con spalle, petto e vita, braccia e gambe che si assottigliano, mani con il pollice, scarpe con tacco e punta, maniche lunghe col polsino e cintura; testa con mascella, naso, orecchie e capelli a calotta, un po' più grande del vero (stile caricaturale). Cappelli, gonne, tonaca, camice, grembiuli, sciarpe, fascia del sindaco e barbe rifatti con la stessa forma; Gigi, il sindaco e l'appuntato hanno la pancia. Tutte le animazioni restano. Costo: circa +2% di triangoli sulla piazza, stesse chiamate di disegno (PR #176).
@@ -388,8 +410,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Interni più caldi: pavimenti in legno chiaro nelle case, nell'osteria, nella chiesa e negli edifici nuovi (prima erano pietra). Corretto un difetto: lo zoccolo di pietra scura copriva tutta la pianta di chiesa, osteria, case e baita del margaro e nascondeva il pavimento; ora è solo il bordo. I banchi della chiesa sono in legno chiaro (PR #132).
 
 ### Mondo
@@ -544,8 +564,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Valle più ricca: 7000 arbusti di sette tipi riempiono il bosco in basso (noccioli, rovi con le more, felci arrugginite, sambuchi lungo il torrente; ginepri e rododendri in alto; ciuffi d'erba secca dappertutto), più fitti sotto gli alberi e a macchie, mai su strade e sentieri; ci si passa attraverso. La strada sterrata ora è ghiaia scura con i solchi delle ruote e l'erba in mezzo, i bordi di strade e sentieri hanno l'erba calpestata e i prati chiazze d'erba secca e muschio. Le montagne lontane sono su tre file di massicci larghi con spalle e canaloni di neve, non più punte tutte uguali (PR #80).
 - Gli abitanti hanno in mano quello che usano: Giulia lavora in piazza seduta sulla panchina con il portatile sulle ginocchia (prima batteva sui tasti nell'aria), fotografa con la macchina fotografica, don Livio legge il breviario, Ernesto zappa con la zappa, spacca la legna con l'accetta e intaglia con coltello e pezzo di legno, Rosa cucina col mestolo e serve con bottiglia e bicchiere, a carte si tengono le carte, a tavola la forchetta e il bicchiere, Ottavio munge col secchio e al pascolo mangia un panino. L'oggetto si vede solo mentre fanno l'attività; dove il mobile ce l'ha già (il portatile sul tavolo di Giulia, la macchina sul treppiede) non se ne aggiunge un secondo (PR #77).
 
@@ -701,8 +719,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Postazioni della routine, seconda parte: orto con aiuole rialzate, vialetti, cancelletto, zappa e annaffiatoio (Ernesto e, nuovo, dietro la canonica), ceppo con l'accetta davanti alla catasta, statuine e trucioli sul banco da intaglio, portatile e macchina fotografica sul tavolo di Giulia e il suo treppiede dietro casa, breviario sulla panchina di don Livio e libri sul suo tavolo, un catino con specchio al piano di sopra di ogni casa, cassetta della posta alla fermata. Ognuno ha il suo punto per l'NPC (`zappare`, `spaccare_legna`, `intagliare`, `scrivere`, `fotografare`, `leggere`, `lavarsi`, `posta`). Ora si arriva anche dietro il banco dell'osteria e dietro l'altare (PR #44).
 - Meno sfarfallii: le facce sovrapposte dei modelli (panchine, cartelli, case, fioriere) vengono separate da sole quando si generano (`lowpoly.fix_coplanar`); capelli e fronte degli NPC non si compenetrano più (PR #30).
 - Ante delle porte, botola, comodino, baule, credenza, frigorifero d'epoca; 15 ricordi raccoglibili (lettere, fotografie, diari, banconote, barattolo di monete) con una storia per ogni casa (PR #19).
@@ -759,8 +775,6 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
-- **Esportare i personaggi in .glb per Blender** (strumento `tools/esporta/esporta_personaggi.gd`, guida `docs/ESPORTARE_BLENDER.md`): un file per abitante e per abito. I file di partenza stanno in `modelli_blender/personaggi/`; un file con lo stesso nome in `assets/modelli/personaggi/`, se ritoccato in Blender, il gioco li usa al posto dei pezzi costruiti da codice (`CharacterOverride`).
-- **Panchina ritoccata in Blender**: tolta la texture doppia `panchina_palette.png` (il file ha già la palette dentro).
 - Modelli low-poly generati da codice (`tools/modelli/`, guida in `docs/MODELLI.md`): sei case visitabili dentro (5 NPC + giocatore) e la fontana, con anteprima in `world/anteprima_modelli.tscn` (PR #3).
 
 ### Mondo

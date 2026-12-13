@@ -17,7 +17,9 @@ const TERRIFIED := &"terrorizzato"
 ## in fondo alla scala (passo nervoso).
 const SHAKEN := &"scosso"
 const ANGRY := &"arrabbiato"
-const NAMES := {&"terrorizzato": "terrorizzato", &"scosso": "scosso"}
+## Scosso e arrabbiato possono anche essere messi per qualche ora con set_for() (un
+## pugno preso: Assault.mood_after_hit), oltre che calcolati.
+const NAMES := {&"terrorizzato": "terrorizzato", &"scosso": "scosso", &"arrabbiato": "arrabbiato"}
 ## Quante ore resta scosso dopo la fine del terrore.
 const SHAKEN_HOURS := 6.0
 ## Soddisfazione sotto cui è arrabbiato (l'ultima soglia di WORDS).
@@ -30,12 +32,8 @@ const SHAKEN_SOCIAL := 0.4
 
 ## La parola dell'umore adesso: un umore forte se c'è, poi scosso, altrimenti la scala.
 static func word(mind: NpcMind, now: float) -> String:
-	for key: String in (mind.reaction_watch.get("status", {}) as Dictionary):
-		if has(mind, StringName(key), now):
-			return NAMES.get(StringName(key), key)
-	if is_shaken(mind, now):
-		return NAMES[SHAKEN]
-	return scale_word(mind.satisfaction)
+	var s := state(mind, now)
+	return NAMES.get(s, String(s)) if s != &"" else scale_word(mind.satisfaction)
 
 
 ## Lo stato del momento, uno solo, quello che conta di più: terrorizzato, scosso,
@@ -47,15 +45,16 @@ static func state(mind: NpcMind, now: float) -> StringName:
 		return TERRIFIED
 	if is_shaken(mind, now):
 		return SHAKEN
-	if mind.satisfaction < ANGRY_BELOW:
+	if has(mind, ANGRY, now) or mind.satisfaction < ANGRY_BELOW:
 		return ANGRY
 	return &""
 
 
-## Il terrore è passato da meno di SHAKEN_HOURS ore.
+## Il terrore è passato da meno di SHAKEN_HOURS ore, o qualcosa l'ha lasciato scosso
+## per qualche ora (set_for SHAKEN).
 static func is_shaken(mind: NpcMind, now: float) -> bool:
 	var until := until_of(mind, TERRIFIED)
-	return now >= until and now < until + SHAKEN_HOURS
+	return (now >= until and now < until + SHAKEN_HOURS) or (has(mind, SHAKEN, now) and not has(mind, TERRIFIED, now))
 
 
 ## L'andatura dello stato: {"sprint": corre, "pace": moltiplica la velocità}.

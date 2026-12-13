@@ -294,6 +294,29 @@ func test_typed_buy_and_offer() -> void:
 
 # --- Al banco (CounterTalk) -----------------------------------------------------------------
 
+func test_at_the_counter_buy_and_sell_always_on_top() -> void:
+	var m := _mind("pina")
+	var s := _start(m)
+	s.at_counter = true
+	var rows := s.options()
+	assert_eq(rows[0].trade_op, TradeTalk.OPEN_BUY, "comprare in cima, anche con la vetrina vuota")
+	assert_eq(rows[1].trade_op, TradeTalk.OPEN_SELL, "vendere subito sotto, anche a tasche vuote")
+	s.choose_option(rows[1], ctx, rng)
+	assert_eq(s.trade_view, -1, "niente da vendere: resta nel menu principale")
+	assert_false(s.npc_line.is_empty())
+
+
+func test_at_the_counter_no_barter() -> void:
+	var m := _mind("pina")
+	_give(m.agent, &"zucca", &"pina")
+	_give(player, &"mela", AgentState.PLAYER_ID)
+	Money.pay(null, player, 30)
+	var s := _start(m)
+	s.at_counter = true
+	s.choose_option(_trade_rows(s, TradeTalk.OPEN_BUY)[0], ctx, rng)
+	s.choose_option(_trade_rows(s, TradeTalk.PICK)[0], ctx, rng)
+	assert_true(_trade_rows(s, TradeTalk.OPEN_BARTER).is_empty(), "al banco niente baratto")
+
 func test_at_the_counter_no_haggling_and_anything_else() -> void:
 	var m := _mind("pina")
 	_give(m.agent, &"zucca", &"pina")
