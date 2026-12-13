@@ -183,3 +183,32 @@ func test_owner_finds_his_animal_dead_at_home() -> void:
 	var back := AnimalRegistry.new()
 	back.load_dict(reg.to_dict())
 	assert_eq(back.dead_unknown_to(&"ottavio").size(), 0, "e se lo ricorda anche dopo il salvataggio")
+
+
+func _fact(verb: StringName, object: StringName, at: float) -> Memory:
+	var m := Memory.new()
+	m.id = StringName("%s_%d" % [verb, int(at * 100.0)])
+	m.subject = P
+	m.verb = verb
+	m.object = object
+	m.game_time = at
+	return m
+
+
+func test_owner_of_a_hurt_animal_does_not_say_give_it_back() -> void:
+	# Ernesto, colpita la Contessa, diceva "Ridammelo subito": la battuta dei furti.
+	var ernesto := _mind(&"ernesto")
+	var W := Hostility.Level.WARNING
+	assert_eq(AnimalHarm.situation_for(ernesto, P, W), &"", "senza il fatto, niente")
+	ernesto.memory.add(_fact(AnimalHarm.VERB_HURT, &"ernesto", 10.0))
+	assert_eq(AnimalHarm.situation_for(ernesto, P, W), &"bestia_avvertimento")
+	assert_eq(AnimalHarm.situation_for(ernesto, P, Hostility.Level.HOSTILE), &"bestia_ostile")
+	assert_eq(AnimalHarm.situation_for(ernesto, P, Hostility.Level.SUSPICIOUS), &"", "il sospetto resta quello di sempre")
+	# la bestia di un altro non è affar suo, e un furto più recente torna a contare
+	var rosa := _mind(&"rosa")
+	rosa.memory.add(_fact(AnimalHarm.VERB_HURT, &"ernesto", 10.0))
+	assert_eq(AnimalHarm.situation_for(rosa, P, W), &"")
+	ernesto.memory.add(_fact(&"stole_from", &"ernesto", 12.0))
+	assert_eq(AnimalHarm.situation_for(ernesto, P, W), &"", "dopo un furto: ridammelo")
+	for s: StringName in AnimalHarm.SITUATIONS.values():
+		assert_true(AnimalHarm.LINES.has(s))

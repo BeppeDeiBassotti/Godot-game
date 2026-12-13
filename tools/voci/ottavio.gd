@@ -161,6 +161,8 @@ static func voice() -> VoiceProfile:
 		"furto_sospetto": ["Mh. Ti guardo."],
 		"furto_avvertimento": ["Ehi. Ridammelo. Subito."],
 		"furto_ostile": ["Ladro! Via!"],
+		"bestia_avvertimento": ["Ehi. Le bestie no. Lasciale stare."],
+		"bestia_ostile": ["Via dalle mie bestie! Via!"],
 		"furto_fuga": ["Aiuto! Al ladro!"],
 		"rissa_avverte": ["Giù le mani. Ho tirato fuori vitelli più grossi di te."],
 		"rissa_ostile": ["Via! Fuori!"],

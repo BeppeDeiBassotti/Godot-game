@@ -98,6 +98,8 @@ definition = ExtResource("11_pecora")
 [node name="Cavallo" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, 55)
 definition = ExtResource("12_cavallo")
+animal_id = &"cavallo"
+home_place = &"cascina"
 
 [node name="Ginevra" parent="Fauna" instance=ExtResource("2_animale")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -14)

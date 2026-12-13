@@ -10,11 +10,14 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Interazione
 - **Al banco si compra e si vende sempre** (PR #286): parlando con chi sta al banco (la Pina al negozio, Rosa o Gigi all'osteria) le prime due righe sono sempre «Vorrei comprare qualcosa…» e «Vorrei vendere delle mie cose…». Al banco il prezzo è quello: niente trattativa e niente baratto.
+- **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
+- **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
+- **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
 - **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.
 - **Ernesto parla con Claude** (PR #281): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
 
@@ -28,6 +31,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
 - **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
+
+### Interazione
+- **Il cavallo si cavalca, ma solo con la sella**: la sella (oggetto nuovo, 7 kg, in tasca) sta sulla mangiatoia in fondo alla stalla della cascina. Con la sella in tasca, E sul cavallo gliela mette e sali; il suggerimento sotto il mirino lo dice (senza sella: «serve una sella per montarlo»). In sella: WASD per andare, il mouse guarda in giro, Maiusc galoppa, E scende. Il cavallo resta sellato anche dopo il salvataggio. Regole in `sim/nature/ride_rules.gd`, pagina `docs/sistemi/animali.md`, prova `tools/ci/cavalcata.sh`.
 
 ### Interazione
 - **Il rubinetto si usa anche guardando il lavandino** (PR #285): prima "E: bere" compariva solo mirando il tubo sopra la pietra, perché il lavandino copriva il mobile; ora basta guardare il lavandino (vale anche per lavelli, gabinetti e latrine di tutte le case).
@@ -57,6 +63,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Comandi sui cadaveri** (PR #250): guardando un morto caduto a fantoccio ricompaiono «fruga nelle tasche» e «tieni E: trascinalo», da qualunque lato lo guardi (prima i pezzi del fantoccio lo coprivano al mirino).
 
 ### Dialoghi
+- **Chi tocca una bestia non è un ladro** (PR #289): colpendo il maiale di Ernesto lui gridava «Ridammelo subito», la frase dei furti. Ora il padrone di una bestia ferita dice la sua: Ernesto «Giù le mani dalla Contessa!», Tóni per la Bianchina, Ottavio per le sue bestie, e una frase di riserva per tutti gli altri.
 - **I dialoghi seguono le ultime decisioni sui personaggi** (PR #264): l'Ines è nata in paese, è stata a Genova da ragazza e si è sposata là a vent'anni (non "salita da Genova" a ventidue); Gigi non beve più dal 2017 e nelle battute non si versa più da bere (tonica); il cane di Ottavio si chiama **Otto** e il maiale di Ernesto **la Contessa**, anche quando li accarezzi.
 - **Il primo riflesso ha la voce di ognuno** (PR #264): a uno sparo, un rumore, una cosa che cade o uno che va a terra, ogni abitante reagisce con parole sue (Ernesto "Boja! Chi spara?", l'Ines "Madonna santa! Michele!", il dottore "Lasciatemi passare, sono... sono il dottore!"). 128 battute nuove.
 - **L'umore comanda le parole** (PR #258): chi è giù di morale o ce l'ha con te non ti saluta più allegro tre volte su quattro: dice solo le battute di quello stato. Nelle ore dopo uno spavento è "scosso" e parla da scosso. Nelle giornate buone saluta, chiacchiera e ti congeda da contento.
