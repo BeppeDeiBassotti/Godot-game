@@ -4920,6 +4920,204 @@
 			{
 				"testo": "Minacci Bill? Capo, Bill parla con tutti i muri del paese!"
 			}
+		],
+		"controllo_vado": [
+			{
+				"testo": "Vado a vedere io, capo. Tanto."
+			},
+			{
+				"testo": "Guardo io, capo. Piano piano."
+			}
+		],
+		"controllo_niente": [
+			{
+				"testo": "Niente, capo. Sarà stato il gatto. O ero io."
+			},
+			{
+				"testo": "Nessuno. Eh eh. Meno male."
+			}
+		],
+		"controllo_a_terra": [
+			{
+				"testo": "Capo! Ehi! Mi senti?"
+			},
+			{
+				"testo": "Su, capo, su. Per terra fa freddo. Lo so io."
+			}
+		],
+		"modi_addosso": [
+			{
+				"testo": "Piano, capo. Non ho niente in tasca."
+			},
+			{
+				"testo": "Mi stai sui piedi, capo."
+			}
+		],
+		"modi_addosso_amico": [
+			{
+				"testo": "Capo, mi stai addosso. Puzzo, lo sai."
+			},
+			{
+				"testo": "Aria, capo. Eh eh."
+			}
+		],
+		"modi_permesso": [
+			{
+				"testo": "Permesso, capo."
+			},
+			{
+				"testo": "Passo, capo. Passo e sparisco."
+			}
+		],
+		"modi_seguito": [
+			{
+				"testo": "Mi segui, capo? Non ho fatto niente."
+			},
+			{
+				"testo": "Perché mi vieni dietro? Non ho un euro."
+			}
+		],
+		"modi_mira_paura": [
+			{
+				"testo": "No, capo! No! Non ho niente!"
+			},
+			{
+				"testo": "Giù, capo, ti prego. Ho solo questo cappotto."
+			}
+		],
+		"modi_mira_sfida": [
+			{
+				"testo": "Mettila giù, capo. Io ho già perso tutto."
+			},
+			{
+				"testo": "Spara, capo. O abbassa. Per me è uguale. Quasi."
+			}
+		],
+		"riflesso_guaito": [
+			{
+				"testo": "Chi è che fa male alla bestia? Capo, l'hai sentita?"
+			},
+			{
+				"testo": "Oh no. Una bestia che piange. È peggio di un cristiano, quella."
+			}
+		],
+		"controllo_guaito": [
+			{
+				"testo": "Ehi, ehi. Buona. Bill è qui. Bill non ti fa niente."
+			},
+			{
+				"testo": "Chi ti ha fatto male, eh? Anche a me fanno male. Siamo in due."
+			}
+		],
+		"bestia_avvertimento": [
+			{
+				"testo": "Ehi, capo! Le bestie no. Le bestie sono amiche di Bill."
+			},
+			{
+				"testo": "Lascia stare la bestia, capo. Prendi me, piuttosto. Scherzo. Non prendermi."
+			}
+		],
+		"bestia_ostile": [
+			{
+				"testo": "Basta, capo! Basta! Con le bestie no!"
+			},
+			{
+				"testo": "Vai via, capo. Vai via, che Bill si arrabbia. Si arrabbia poco, ma si arrabbia."
+			}
+		],
+		"bestia_fuga": [
+			{
+				"testo": "Scappa, bestia, scappa! E anch'io scappo!"
+			},
+			{
+				"testo": "Aiuto! Ammazza le bestie! Poi tocca a Bill!"
+			}
+		],
+		"bestia_morta": [
+			{
+				"testo": "È morta, capo. Le davo le croste. Adesso a chi le do?"
+			},
+			{
+				"testo": "L'hanno ammazzata. Così. Come niente. Brutto mondo, capo."
+			}
+		],
+		"banco_niente_baratto": [
+			{
+				"testo": "Niente scambi, capo. Euro. Lo so io meglio di tutti."
+			},
+			{
+				"testo": "Coi baratti, capo, ci ho perso un cappotto. Soldi, soldi."
+			}
+		],
+		"commercio_niente_tuo": [
+			{
+				"testo": "Ma non hai niente, capo. Come me. Siamo in due."
+			},
+			{
+				"testo": "Vendere cosa, capo? Le tasche? Ci ho provato. Non le vuole nessuno."
+			}
+		],
+		"dopo_non_si_sa": [
+			{
+				"testo": "Hai sentito, capo? {quando} {cosa}. E nessuno sa chi. Io no. Giuro. Io no."
+			},
+			{
+				"testo": "{quando} {cosa}, capo. Io ero alla fermata. Tutto il tempo. Chiedi alla fermata."
+			}
+		],
+		"rissa_diffida": [
+			{
+				"testo": "Stai lontano, capo. Ti prego."
+			},
+			{
+				"testo": "Indietro, capo. Bill ne ha prese abbastanza nella vita."
+			}
+		],
+		"rissa_non_parlo": [
+			{
+				"testo": "Con te non parlo, capo. Neanche per un euro."
+			},
+			{
+				"testo": "No, capo. Ho visto. Bill non parla con chi mena."
+			}
+		],
+		"tra_allarme": [
+			{
+				"testo": "Hai saputo, {chi}? {quando} {cosa}. Io non c'entro."
+			},
+			{
+				"testo": "{chi}, {chi}! {quando} {cosa}! E guardano tutti me."
+			}
+		],
+		"tra_allarme_risposta": [
+			{
+				"testo": "Io dormo alla fermata. La fermata non ha porta, capo."
+			},
+			{
+				"testo": "Eh eh. Eh. Speriamo bene. Speriamo."
+			}
+		],
+		"tra_saluto_teso": [
+			{
+				"testo": "{chi}. Eh."
+			},
+			{
+				"testo": "Oh, {chi}. Brutta giornata, eh? Brutta."
+			},
+			{
+				"testo": "{chi}... non ho fatto niente, eh."
+			},
+			{
+				"testo": "Ciao {chi}. Piano. Parliamo piano, oggi."
+			}
+		],
+		"porta_sfondo": [
+			{
+				"testo": "Indietro! Bill sfonda! Bill è magro ma è duro!"
+			},
+			{
+				"testo": "La butto giù, capo! Uno... due..."
+			}
 		]
 	}
 }

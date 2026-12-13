@@ -183,6 +183,9 @@ func _read_sources() -> void:
 				for key: Variant in table:
 					if table[key] is String:
 						_add(String(key), path, table[key])
+					elif table[key] is Array and not (table[key] as Array).is_empty() and (table[key] as Array)[0] is String:
+						# le tabelle con più ripieghi (riflessi, controlli, modi): conta il primo
+						_add(String(key), path, (table[key] as Array)[0])
 
 
 func _add(id: String, path: String, fallback: String) -> void:
