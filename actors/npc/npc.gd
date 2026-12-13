@@ -313,9 +313,19 @@ func _current_place() -> StringName:
 		# chi tremava in camera risultava per strada e non rispondeva alla porta). Non
 		# quando la meta è la casa stessa: lì cammina fino al posto, non si ferma all'ingresso.
 		if _place_cache == &"" and mind.home_place != &"" and target != mind.home_place \
-				and current_house != &"" and Household.same_home(current_house, mind.npc_id, WorldState.households):
+				and current_house != &"" and _inside_own_home():
 			_place_cache = mind.home_place
 	return _place_cache
+
+
+## Vero se è tra i muri dello stesso edificio della sua casa: non basta un edificio
+## della famiglia (l'osteria di Rosa non è "casa" per chi ci va a bere).
+func _inside_own_home() -> bool:
+	var home: PlaceInfo = WorldState.places.get(mind.home_place)
+	if home == null:
+		return false
+	var here := WorldState.buildings.building_at(global_position + Vector3.UP * 0.5)
+	return here != &"" and here == WorldState.buildings.building_at(home.position + Vector3.UP * 0.5)
 
 
 ## Arrivato a `point`: a due passi, allo stesso piano, o fermato lì vicino (c'è un mobile).
