@@ -69,6 +69,8 @@ const GRAB_AT := 0.45
 var move_input := Vector3.ZERO
 var wants_sprint := false
 var wants_crouch := false
+## La bestia che sta cavalcando (un Animal), o null. Vedi RideRules.
+var steed: Node3D
 ## Su o giù per una corda (-1..1), quando ci è appeso (start_climb).
 var climb_input := 0.0
 ## Animazione dell'attività in corso quando sta fermo (es. &"intagliare"). &"" = nessuna.
@@ -145,6 +147,10 @@ var _climb := CharacterClimb.new(self)
 var ragdoll_on_death := false
 ## Il fantoccio, quando è morto (null = vivo o senza fantoccio).
 var ragdoll: Ragdoll
+## L'attimo della morte prima del fantoccio (CharacterCombat._react → begin_death).
+var _death_left := 0.0
+var _death_bone := &""
+var _death_kick := Vector3.ZERO
 ## Chi trascina un cadavere va più piano (Player.drag_corpse).
 var drag_slow := 1.0
 ## L'andatura dello stato d'animo (MoodRules.gait): scosso più lento, arrabbiato più svelto.
@@ -175,6 +181,13 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if ragdoll_on_death and model != null and is_dead():
+		if _death_left > 0.0:
+			_death_left -= delta  # l'attimo della morte: la posa, poi il fantoccio
+			velocity.x = move_toward(velocity.x, 0.0, braking * delta)
+			velocity.z = move_toward(velocity.z, 0.0, braking * delta)
+			velocity.y -= gravity * delta
+			move_and_slide()
+			return
 		_ragdoll_tick()
 		return
 	if seated:
@@ -225,7 +238,20 @@ func _physics_process(delta: float) -> void:
 	_update_busy(delta)
 	_update_house(delta)
 	if model != null:
-		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, &"a_terra" if down else activity, &"" if down else activity_prop)
+		model.gait = _wound_gait()
+		model.update_locomotion(horizontal_speed(), is_crouching, is_on_floor(), velocity.y, wants_sprint, (&"agonia" if is_dying() else &"a_terra") if down else activity, &"" if down else activity_prop)
+
+
+## Il passo che le ferite impongono (CharacterModel.gait): zoppicare o strisciare.
+func _wound_gait() -> StringName:
+	var w := wounds()
+	if w == null or w.is_empty() or _combat.is_knocked_out():
+		return &""
+	if not w.can_stand():
+		return CharacterModel.GAIT_CRAWL
+	if w.limps():
+		return &"zoppica_dx" if w.bad_leg() == Wounds.LEG_R else &"zoppica_sx"
+	return &""
 
 
 ## Muove il corpo. Chi sta fermo a terra (senza spinta, velocità nulla, nessuno l'ha
@@ -292,8 +318,19 @@ func start_ragdoll() -> void:
 	ragdoll = Ragdoll.new()
 	ragdoll.name = &"Fantoccio"
 	add_child(ragdoll)
-	ragdoll.build(model, velocity)
+	ragdoll.build(model, velocity, _death_bone, _death_kick)
 	velocity = Vector3.ZERO
+	_death_kick = Vector3.ZERO
+
+
+## Comincia a morire: `anim` (morte_testa, morte_busto…; &"" = subito fantoccio) per
+## la sua durata, poi il fantoccio, con la spinta `kick` (m/s) sul pezzo `bone`.
+func begin_death(anim: StringName, bone: StringName, kick: Vector3) -> void:
+	_death_bone = bone
+	_death_kick = kick
+	_death_left = 0.0
+	if anim != &"" and model != null and model.anim.has_animation(anim):
+		_death_left = model.play_action(anim)
 
 
 ## Toglie il fantoccio (il caricamento sposta il corpo): rinasce dov'è il corpo adesso.
@@ -496,6 +533,42 @@ func _give_starting_items() -> void:
 # --- Domande sullo stato ----------------------------------------------------
 
 ## Vero durante un'azione "una tantum" (raccogliere): non può camminare né saltare.
+## Chi può cavalcare dice qui dove vuole andare (mondo) e se va indietro: il corpo del
+## cavallo lo chiede a ogni passo. Il giocatore lo legge dai tasti (player.gd).
+func ride_input() -> Vector3:
+	return Vector3.ZERO
+
+
+func ride_backwards() -> bool:
+	return false
+
+
+## Comandi bloccati da finestre e dialoghi: solo il giocatore li blocca (player.gd).
+func controls_locked() -> bool:
+	return false
+
+
+## Sale in sella a `animal` (che ha già deciso di farsi montare: Animal._mount).
+func mount(animal: Node3D) -> void:
+	steed = animal
+	velocity = Vector3.ZERO
+	if collision != null:
+		collision.set_deferred(&"disabled", true)
+
+
+## Scende e si ritrova a `where`.
+func dismount(where: Vector3) -> void:
+	steed = null
+	global_position = where
+	velocity = Vector3.ZERO
+	if collision != null:
+		collision.set_deferred(&"disabled", false)
+
+
+func is_riding() -> bool:
+	return steed != null
+
+
 func is_busy() -> bool:
 	return _busy_left > 0.0
 
@@ -505,7 +578,16 @@ func horizontal_speed() -> float:
 
 
 func current_speed() -> float:
-	return _base_speed() * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow * mood_pace
+	var w := wounds()
+	if w != null and not w.can_stand():
+		return Wounds.CRAWL_SPEED * drag_slow  # le gambe non tengono: si trascina a terra
+	var hurt := w.speed_factor() if w != null else 1.0
+	return _base_speed() * hurt * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow * mood_pace
+
+
+## Le ferite per parte del corpo (Wounds), o null se non è un agente.
+func wounds() -> Wounds:
+	return agent.condition.wounds if agent != null else null
 
 
 func _base_speed() -> float:
@@ -513,7 +595,7 @@ func _base_speed() -> float:
 		return crouch_speed
 	if _combat.blocking:
 		return walk_speed * BlockRules.GUARD_MOVE
-	if wants_sprint and _combat.may_sprint() and GrabRules.may_run(_grab.carried_definition()):
+	if wants_sprint and _combat.may_sprint() and GrabRules.may_run(_grab.carried_definition()) and (agent == null or agent.condition.wounds.may_run()):
 		return sprint_speed
 	return walk_speed
 
@@ -606,6 +688,11 @@ func is_dying() -> bool:
 	return agent != null and agent.condition.is_dying()
 
 
+## Ha bisogno di soccorso: moribondo, o le gambe non lo reggono (Wounds).
+func needs_rescue() -> bool:
+	return agent != null and agent.condition.needs_rescue()
+
+
 func is_dead() -> bool:
 	return agent != null and agent.condition.is_dead()
 
@@ -613,10 +700,10 @@ func is_dead() -> bool:
 ## Soccorre un moribondo (giocatore e NPC, stessa azione): qualche secondo chinato su
 ## di lui, poi WorldState.rescue(). False se non c'è niente da soccorrere o è occupato.
 func rescue(target: Character) -> bool:
-	if target == null or not target.is_dying() or is_busy() or is_knocked_out():
+	if target == null or not target.needs_rescue() or is_busy() or is_knocked_out():
 		return false
 	start_long_action(&"armeggiare", CombatRules.RESCUE_SECONDS, func() -> void:
-		if is_instance_valid(target) and target.is_dying():
+		if is_instance_valid(target) and target.needs_rescue():
 			WorldState.rescue(target.character_id, character_id))
 	return true
 
@@ -751,9 +838,11 @@ func _finish_pick_up() -> void:
 
 ## Accovacciarsi accorcia la capsula; per rialzarsi serve spazio sopra la testa.
 func _update_crouch() -> void:
-	if wants_crouch == is_crouching:
+	# chi non sta più in piedi per le ferite alle gambe resta giù (Wounds.can_stand)
+	var want := wants_crouch or (agent != null and not agent.condition.wounds.can_stand())
+	if want == is_crouching:
 		return
-	if wants_crouch:
+	if want:
 		is_crouching = true
 		_set_capsule_height(crouch_height)
 	elif not test_move(global_transform, Vector3.UP * (stand_height - crouch_height)):

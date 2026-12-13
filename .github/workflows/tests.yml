@@ -43,6 +43,8 @@ jobs:
         run: tools/ci/sparo_a_giulia.sh ./godot
       - name: Pugno a Gigi (la vittima va a denunciare, l'appuntato si muove, il paese non impazzisce)
         run: tools/ci/sparo_a_giulia.sh ./godot pugno
+      - name: Ferite in scena (zoppica, striscia, soccorso, morte e fantoccio)
+        run: tools/ci/ferite_in_scena.sh ./godot
       - name: Reattività (un rumore, una cosa che cade, uno a terra fanno voltare chi è lì)
         run: tools/ci/reattivita.sh ./godot
       - name: Registro della partita (sparo e nota F8 finiscono nel file)
@@ -55,6 +57,8 @@ jobs:
         run: tools/ci/segreti_scopribili.sh ./godot
       - name: Arena degli zombie (leva, ondate, premio, uscita)
         run: tools/ci/arena_ondate.sh ./godot
+      - name: Il cavallo cavalcabile (sella, in sella, galoppo, giù)
+        run: tools/ci/cavalcata.sh ./godot
       - name: La legge (arresto, multa, cauzione, evasione)
         run: tools/ci/legge_in_paese.sh ./godot
       - name: Scena in Ink nella finestra di dialogo (Bill, "Sei anni")

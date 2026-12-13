@@ -896,6 +896,13 @@ def main() -> None:
 	# davanti alle arcate della stalla e dentro il pascolo
 	dx, dz = rot_y(c_th, 0.0, 6.0)
 	sc.place("cascina", cx + dx, ground(cx + dx, cz + dz), cz + dz, [])
+	# la sella del cavallo: appoggiata sulla mangiatoia in fondo alla stalla, dentro la
+	# cascina (RideRules). Senza padrone, come il resto della cascina.
+	sx, sz = rot_y(c_th, -4.5, -2.4)
+	sc.node("\n".join([
+		f'[node name="sella_cascina" parent="Mobili" instance=ExtResource("{sc.res("res://assets/oggetti/sella.tscn")}")]',
+		f"transform = {tr(cx + sx, max(ground(cx + sx, cz + sz), 0.0) + 0.72, cz + sz, c_th + 0.4)}",
+	]))
 	sc.place("pascolo", rx, ground(rx, rz), rz, [])
 
 	# posti a sedere dentro gli edifici (banchi della chiesa, panche delle tavolate)

@@ -212,6 +212,8 @@ func _think(delta: float) -> void:
 	if rescuer.update(delta):
 		_stand_if_moving()
 		return
+	if rescuer.crippled(delta):
+		return  # a terra con le gambe ferite: chiama aiuto e aspetta chi arriva
 	if door_visit.update(delta):
 		return
 	if _react_to_player(delta):
@@ -406,8 +408,8 @@ func door_blocked(_door: Node) -> void:
 ## Accovacciato invece prova a frugargli nelle tasche (Player.open_pockets()).
 ## Chi è ostile o scappa non si ferma a parlare.
 func interact(player: Node) -> void:
-	if is_dying() and player is Character:
-		(player as Character).rescue(self)
+	if needs_rescue() and player is Character:
+		(player as Character).rescue(self)  # moribondo, o ferito alle gambe che non si regge
 		return
 	var can_rob := is_knocked_out() or (player is Character and (player as Character).is_crouching)
 	if can_rob and player.has_method("open_pockets"):
@@ -482,6 +484,8 @@ func interaction_hint() -> String:
 		return "E: soccorri %s, che sta morendo" % shown_name()
 	if is_knocked_out():
 		return "E: fruga nelle tasche di %s (svenuto, si riprenderà)" % shown_name()
+	if needs_rescue():
+		return "E: aiuta %s, che non si regge sulle gambe" % shown_name()
 	var player := _player()
 	if player != null and player.is_crouching:
 		var r := TheftRules.can_attempt(mind, player.character_id, true)

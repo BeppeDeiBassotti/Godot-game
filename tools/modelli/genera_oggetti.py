@@ -1145,6 +1145,23 @@ def damigiana() -> Mesh:
 	return m
 
 
+def sella() -> Mesh:
+	"""Sella da cavallo, appoggiata sull'arcione: coperta rossa sotto, seduta di cuoio con pomo
+	davanti (verso -Z) e dietro alto, due falde spesse ai lati e il sottopancia. Solo volumi
+	chiusi, ognuno un pezzo unico. Origine sul fondo, al centro."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.3), (0.2, 0.03, 0.3), "rosso_scuri")  # la coperta sotto
+	m.box((-0.13, 0.03, -0.26), (0.13, 0.1, 0.26), "legno_scuro")  # l'arcione, imbottito
+	m.box((-0.12, 0.1, -0.2), (0.12, 0.125, 0.22), "legno")  # la seduta
+	m.frustum((0, 0, 0), 0.05, 0.035, 0.1, 0.2, 8, "legno", rot=0.0)  # pomo davanti...
+	m.box((-0.12, 0.1, 0.18), (0.12, 0.18, 0.24), "legno")  # ...e il dietro più alto
+	for sx in (-1, 1):
+		m.box((min(sx * 0.13, sx * 0.17), -0.08, -0.17), (max(sx * 0.13, sx * 0.17), 0.1, 0.17), "legno_chiaro")  # la falda
+		m.box((min(sx * 0.17, sx * 0.19), -0.2, -0.02), (max(sx * 0.17, sx * 0.19), 0.1, 0.03), "legno_scuro")  # il fondino per la staffa
+	m.box((-0.2, -0.03, -0.015), (0.2, 0.0, 0.015), "legno_scuro")  # il sottopancia che pende
+	return m
+
+
 def sacco() -> Mesh:
 	"""Sacco di juta pieno (farina, patate), legato in cima."""
 	m = Mesh()
@@ -1422,6 +1439,7 @@ CATALOGO = [
 	Item("trinciato", "Busta di trinciato", "sostanza", 0.05, trinciato),
 	Item("pipa", "Pipa", "attrezzo", 0.08, pipa),
 	Item("torcia", "Torcia", "attrezzo", 0.35, torcia),
+	Item("sella", "Sella", "attrezzo", 7.0, sella),
 	Item("canna", "Canna", "sostanza", 0.01, canna),
 	Item("cime_canapa", "Cime di canapa", "sostanza", 0.03, cime_canapa),
 	Item("cocaina", "Bustina di cocaina", "sostanza", 0.01, cocaina),
@@ -1578,6 +1596,7 @@ DESCRIZIONI = {
 	"sigaretta": ("Una sigaretta col filtro arancione.", ("tabacco", "da_fumare")),
 	"trinciato": ("Trinciato forte da pipa. Senza la pipa non serve a niente.", ("tabacco", "da_fumare")),
 	"pipa": ("Una pipa di radica, consumata dai denti.", ()),
+	"sella": ("Una sella di cuoio vecchio, con la coperta rossa. Serve un cavallo.", ("sella",)),
 	"torcia": ("Una torcia elettrica. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
 	"mazzo_carte": ("Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette.", ("carte",)),
 	"scacchiera": ("Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo.", ("scacchi",)),
@@ -1685,6 +1704,11 @@ def volume_litri(mesh: Mesh) -> float:
 	return max(0.01, round(v * 1000.0, 2))
 
 
+# Volumi scelti a mano (litri) dove la scatola del modello esagera: la sella si porta a spalla,
+# quindi sta in tasca (ItemSize.POCKET_LITRES) e non è "ingombrante".
+VOLUME_FISSO = {"sella": 30.0}
+
+
 def _definition_tres(item: Item, mesh: Mesh) -> str:
 	desc, extra_tags = DESCRIZIONI.get(item.id, ("", ()))
 	desc = desc.replace('"', '\\"')
@@ -1700,7 +1724,7 @@ id = &"{item.id}"
 display_name = "{item.name}"
 description = "{desc}"
 weight = {item.weight}
-volume = {volume_litri(mesh)}
+volume = {VOLUME_FISSO.get(item.id, volume_litri(mesh))}
 scene_path = "res://assets/oggetti/{item.id}.tscn"
 tags = Array[StringName]([{tag_list}])
 {carry}'''

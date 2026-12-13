@@ -8,13 +8,21 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Combattimento
+- **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.
+- **Zoppicare e strisciare** (PR #288): animazioni nuove per chi zoppica (gamba rigida, mano sulla coscia) e per chi non si regge (a pancia in giù, si trascina con le braccia). L'abitante a terra con le gambe ferite chiama aiuto; un altro abitante (il medico per primo) o tu con E gli date il primo soccorso e si rialza zoppicando.
+- **Colpi e morti più realistici** (PR #288): chi viene colpito reagisce dove l'hai preso (testa all'indietro, si piega in due, braccio che scatta, ginocchio che cede); chi va a terra crolla sulle ginocchia e poi di schiena, e da moribondo si tiene la ferita e si muove. Chi muore prima ha un attimo di morte (testa all'indietro per uno sparo alla testa, in ginocchio per uno al busto, la gamba che cede) e poi cade come un fantoccio spinto proprio nel punto colpito.
+
 ### Interazione
+- **Gli indizi sono oggetti veri da esaminare** (PR #294): non si scoprono più passando vicino a un posto. Dove c'è un indizio c'è l'oggetto (la lattina piena di monete dietro la panca della fermata, la giacca appesa all'ingresso di Ernesto, la bara nel ripostiglio del dottore…, 46 modelli per 81 indizi): lo guardi col mirino, premi **E: esamina** e si apre una pagina che spiega cosa vedi e lo segna nel taccuino. Quelli chiusi nei mobili li tiri fuori aprendo il mobile e li esamini davanti. Corretto anche il biglietto della lattina di Bill: «per Sofia, 6 anni».
 - **"Nascosto / visto" solo da accovacciato**: la scritta in alto con la barra compare solo quando ti accovacci (o frughi nelle tasche di qualcuno), non più quando qualcuno ti nota mentre cammini in piedi (`ui/stealth_indicator.gd`).
 
 ### Strumenti
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
+- **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
+- **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
 - **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.
 - **"Sei stato tu?"** (scheda 26, PR #287): chi viene a vedere dopo uno sparo e ti trova lì senza prove ti viene incontro e te lo chiede, con un tono teso se hai un'arma in mano. Puoi negare (con la percentuale a destra: conta quanto si fida, il suo carattere, l'arma in mano, uno a terra), confessare, minacciarlo perché stia zitto o non rispondere. Se ti crede lo grida agli altri e non te lo richiedono; se non ti crede resta il sospetto, o ti accusa; se lo zittisci se ne va a casa e non parla; se te ne vai con l'arma in mano senza rispondere, per lui sei stato tu. L'appuntato te lo chiede sempre per conto suo.
 - **Aggressioni denunciate** (scheda 26, PR #287): chi viene picchiato a mani nude, o chi lo vede, va dall'appuntato a denunciare, e l'appuntato si muove (multa o cella). Per una scazzottata il paese non si mette in piedi: grida solo chi c'era, nessuno si chiude in casa terrorizzato, e si mette in mezzo solo chi vuole bene alla vittima.
@@ -31,6 +39,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Modelli e asset
 - **Panchine di nuovo visibili**: rimessa `panchina_palette.png` (la crea Godot importando il `.glb` e il modello la usa); corretta la guida Blender.
 - **Doppietta: mirino pulito e sparo profondo**: nervatura solida fino al pallino d'ottone (più grosso, stessa linea di mira), chiave d'apertura abbassata, tolti gli anelli sottili alla bocca; lo sparo non è più il suono giocattolo scaricato ma un tonfo basso che scende, con l'eco lunga della valle (PR in arrivo).
+
+### Interazione
+- **Il cavallo si cavalca, ma solo con la sella**: la sella (oggetto nuovo, 7 kg, in tasca) sta sulla mangiatoia in fondo alla stalla della cascina. Con la sella in tasca, E sul cavallo gliela mette e sali; il suggerimento sotto il mirino lo dice (senza sella: «serve una sella per montarlo»). In sella: WASD per andare, il mouse guarda in giro, Maiusc galoppa, E scende. Il cavallo resta sellato anche dopo il salvataggio. Regole in `sim/nature/ride_rules.gd`, pagina `docs/sistemi/animali.md`, prova `tools/ci/cavalcata.sh`.
 
 ### Interazione
 - **Il rubinetto si usa anche guardando il lavandino** (PR #285): prima "E: bere" compariva solo mirando il tubo sopra la pietra, perché il lavandino copriva il mobile; ora basta guardare il lavandino (vale anche per lavelli, gabinetti e latrine di tutte le case).
