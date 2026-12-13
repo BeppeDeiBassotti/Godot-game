@@ -30,6 +30,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 		# mentre soccorre qualcuno il corpo non segue la scelta di tutti i giorni (Npc._think):
 		# i punteggi sono quelli che riprenderà dopo, non il motivo di quello che fa ora
 		lines.append(("  dopo, riprenderà: " if mind.rescuing != &"" else "  perché: ") + why)
+	var flavor := DayFlavor.describe(mind)
+	if flavor != "":
+		lines.append("  oggi: " + flavor)
 	var agenda := mind.agenda_lines()
 	if not agenda.is_empty():
 		lines.append("  agenda (prossimo: %s):" % (mind.next_commitment() if mind.next_commitment() != "" else "niente"))

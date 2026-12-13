@@ -15,6 +15,9 @@ const MERGE_METERS := 60.0
 ## Un'emergenza si chiude dopo queste ore di gioco.
 const EXPIRE_HOURS := 6.0
 
+## Il fatto nudo che arriva all'autorità per ogni tipo di emergenza (_bare_fact).
+const BARE_VERBS := {Alarm.KIND_WOUND: &"hit", Alarm.KIND_DEATH: &"killed", Alarm.KIND_SHOT: &"shot_in_village"}
+
 var alarms: Array[Alarm] = []
 var next_id := 1
 ## Il dopo: npc_id -> ora di gioco fino a cui resta in guardia (AlarmRules.GUARD_HOURS).
@@ -145,6 +148,24 @@ func errand_of(npc_id: StringName) -> Alarm:
 	return alarm if alarm.note_of(npc_id).role in [AlarmRules.Role.CHECK, AlarmRules.Role.WARN, AlarmRules.Role.CONFRONT] else null
 
 
+## `mind` ha appena soccorso `victim_id`: la vittima gli dice chi è stato. Se c'è
+## un'emergenza aperta per lei e la vittima sa il colpevole, il soccorritore lo sa come chi
+## l'ha visto e decide la sua parte (spesso corre dall'autorità). Senza, chi arrivava per
+## primo, prima di ogni grido, lo rimetteva in piedi e non lo diceva a nessuno. True se
+## gliel'ha detto.
+func told_by_victim(victim_id: StringName, mind: NpcMind, now: float, rng: RandomNumberGenerator) -> bool:
+	if mind == null:
+		return false
+	for i in range(alarms.size() - 1, -1, -1):
+		var alarm := alarms[i]
+		var said := alarm.note_of(victim_id)
+		if alarm.victim != victim_id or said == null or not said.knows_who():
+			continue
+		sense(alarm, mind, true, 0.0, now, rng)
+		return true
+	return false
+
+
 ## Chi sa che `victim_id` è stato colpito (l'ha visto, o gliel'hanno gridato): tra loro si
 ## cerca chi lo soccorre anche se da dove sono non lo vedono (Mortality.rescuer_for).
 func informed_of(victim_id: StringName) -> Array[StringName]:
@@ -242,6 +263,10 @@ func tell(alarm: Alarm, informer: NpcMind, chief: NpcMind, now: float, rng: Rand
 		alarm.notes[chief.npc_id] = theirs
 	_merge(theirs, mine)
 	var facts := _pass_memories(alarm, informer, chief, rng)
+	if facts.is_empty() and mine.knows_who():
+		var bare := _bare_fact(alarm, mine, informer, chief, now)
+		if bare != null:
+			facts.append(bare)
 	mine.knows_warned = true
 	theirs.knows_warned = true
 	alarm.warned_by = informer.npc_id
@@ -521,7 +546,9 @@ func _hear(alarm: Alarm, speaker: NpcMind, said: AlarmNote, listener: NpcMind, d
 			note.warner_hour = now
 			news.append("%s corre dall'autorità" % speaker.npc_id)
 	if said.knows_who():
-		_pass_memories(alarm, speaker, listener, rng)
+		var passed := _pass_memories(alarm, speaker, listener, rng)
+		if passed.is_empty() and listener.npc_id == authority:
+			_bare_fact(alarm, said, speaker, listener, now)
 	if news.is_empty():
 		return {}
 	if listener.npc_id == authority and note.knows_who():
@@ -567,6 +594,32 @@ func _pass_memories(alarm: Alarm, speaker: NpcMind, listener: NpcMind, rng: Rand
 		listener.memory.add(heard)
 		out.append(heard)
 	return out
+
+
+## Chi grida ha visto chi è stato ma non ne ha ancora il ricordo (il grido parte prima
+## che il colpo arrivi alla memoria): all'autorità arriva comunque il fatto nudo, chi ha
+## fatto cosa a chi, altrimenti sa il nome ma non ha un caso e non lo cerca. Dalla prova
+## "porta sfondata" (13/12/2026). Null se non c'è niente da dire o lo sa già.
+func _bare_fact(alarm: Alarm, said: AlarmNote, speaker: NpcMind, listener: NpcMind, now: float) -> Memory:
+	var verb: StringName = BARE_VERBS.get(alarm.kind, &"")
+	if verb == &"" or said.culprit == &"" or said.culprit == listener.npc_id:
+		return null
+	var m := Memory.new()
+	m.id = StringName("allarme_%d_%s" % [alarm.id, listener.npc_id])
+	m.subject = said.culprit
+	m.verb = verb
+	m.object = said.victim if said.victim != &"" else alarm.victim
+	m.place = alarm.place
+	m.game_time = alarm.hour
+	m.learned_time = now
+	m.source = Memory.Source.HEARD
+	m.heard_from = speaker.npc_id
+	m.reliability = 0.8
+	m.emotional_weight = -60.0
+	if listener.memory.knows(m.key()):
+		return null
+	listener.memory.add(m)
+	return m
 
 
 func _authority_knows(alarm: Alarm, authority: StringName, now: float) -> void:

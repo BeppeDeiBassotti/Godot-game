@@ -10,6 +10,7 @@ extends SceneTree
 const SETTLE_FRAMES := 600
 const AFTER_FRAMES := 5400
 const HOUSE := &"casa_don_livio"
+const SEED := 1974
 const VICTIM := &"don_livio"
 
 var _frame := 0
@@ -31,6 +32,11 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	if current_scene == null:
 		return false
+	if _frame == 0:
+		# scena recitata: lo stesso paese a ogni giro. Il seme del mondo decide anche il tipo
+		# di giornata di ognuno (DayFlavor): con un seme a caso Don Livio a volte usciva per
+		# due passi e chi poteva sentire era altrove, e la prova cambiava da un giro all'altro
+		(root.get_node(^"WorldState").get(&"rng") as RandomNumberGenerator).seed = SEED
 	var region := get_first_node_in_group(&"navigazione")
 	if _frame != 59 or region == null or bool(region.get(&"baked")):
 		_frame += 1

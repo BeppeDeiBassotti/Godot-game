@@ -135,7 +135,7 @@ func _check(delta: float, alarm: Alarm) -> bool:
 	to.y = 0.0
 	var aw: Awareness = _npc.mind.awareness.get(AgentState.PLAYER_ID)
 	var player_near := aw != null and aw.detected and _npc.global_position.distance_to(WorldState.player_position) <= SPOT and WorldState.player_position.distance_to(alarm.pos) <= WorldAlarm.SEE_METERS * 2.0
-	if to.length() > REACH and not player_near and _walking < PATIENCE:
+	if (to.length() > REACH or _walled_off(alarm.pos)) and not player_near and _walking < PATIENCE:
 		_npc.move_input = _npc.steer_to(alarm.pos)
 		_npc.wants_sprint = to.length() > 25.0  # da lontano corre, poi si avvicina guardingo
 		return true
@@ -180,3 +180,12 @@ func _look(at: Vector3) -> void:
 	_stare = STARE_SECONDS
 	_stare_at = at
 	_npc.navigation.reset()
+
+
+## Il posto da vedere è dentro un edificio e lui è ancora fuori (o in un altro): a cinque
+## metri ma di là dal muro non ha visto niente. Continua verso la porta, e se è chiusa a
+## chiave bussa e, chi può, la sfonda (NpcBreakIn). Dalla prova "porta sfondata": chi
+## arrivava davanti alla casa di Don Livio chiusa dava "niente" e se ne andava.
+func _walled_off(pos: Vector3) -> bool:
+	var there: StringName = WorldState.buildings.building_at(pos + Vector3.UP)
+	return there != &"" and WorldState.buildings.building_at(_npc.global_position + Vector3.UP) != there

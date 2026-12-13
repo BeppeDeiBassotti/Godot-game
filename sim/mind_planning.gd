@@ -19,6 +19,7 @@ static func plan(mind: NpcMind, ctx: WorldContext) -> void:
 	var planned := mind.agenda.planned_day
 	mind.agenda.plan_day(ctx.day, mind.schedule, impulsivity, ctx.rng, now)
 	if mind.agenda.planned_day != planned:
+		DayFlavor.plan_day(mind, ctx)  # prima dei segreti: gli impegni nascosti non si toccano
 		CovertRules.after_plan(mind, ctx.day)
 		SecretAftermath.after_plan(mind, ctx.day)
 	for id in mind.first_goals:
@@ -26,6 +27,7 @@ static func plan(mind: NpcMind, ctx: WorldContext) -> void:
 	mind.first_goals.clear()
 	var born := GoalTriggers.spawn(mind, ctx)
 	if born != null:
+		DayFlavor.make_room(mind)
 		mind.goal_changed.emit(GoalBook.Event.BORN, born)
 	apply_goal_events(mind, mind.goals.plan(mind.agenda, mind.agent.inventory, now, _homes(ctx)), ctx)
 
@@ -46,6 +48,8 @@ static func close_commitments(mind: NpcMind, ctx: WorldContext) -> void:
 	var now := ctx.total_hours()
 	SocialIntentions.note_company(mind, ctx)
 	for e in mind.agenda.resolve(now):
+		if e.has("flavor") and e["outcome"] != "RESPECTED":
+			continue  # un'uscita per voglia del giorno non fatta: era solo una voglia
 		SocialIntentions.after_gathering(mind, e, now)
 		var importance: float = e["importance"]
 		mind.agent.add_mood(Agenda.mood_effect(e))

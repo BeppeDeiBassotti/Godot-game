@@ -122,6 +122,8 @@ var guests: Dictionary = {}
 ## Impegni fissi (modelli condivisi, non si modificano) e agenda viva di questi giorni.
 var schedule: Array[Commitment] = []
 var agenda := Agenda.new()
+## Il tipo di giornata di oggi (DayFlavor): {"day", "kind", "skipped"}. Da salvare.
+var day_plan: Dictionary = {}
 var _now := 0.0                      # ore di gioco totali all'ultimo tick
 ## Obiettivi a medio termine (giorni o settimane): i loro passi entrano in agenda.
 var goals := GoalBook.new()
@@ -594,7 +596,7 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	last_scores.clear()
 	for a in actions:
 		var mood := MoodRules.action_factor(self, a, ctx, now)
-		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood
+		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood * DayFlavor.action_factor(self, a, ctx)
 		var pull := agenda.pull(a.id, now) * mood
 		if CovertRules.is_covert_action(self, a.id):
 			s = 0.0  # una cosa nascosta si fa solo quando l'impegno la chiama

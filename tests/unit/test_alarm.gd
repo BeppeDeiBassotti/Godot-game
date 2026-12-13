@@ -561,3 +561,40 @@ func test_afterwards_the_village_talks_about_it() -> void:
 	assert_eq(AlarmBook.from_dict(book.to_dict()).after[&"rosa"]["kind"], Alarm.KIND_SHOT)
 	book.step(now + 30.0, minds, positions, rng)
 	assert_true(book.after.is_empty(), "finita la guardia non se lo porta più dietro")
+
+
+## Dalla prova "porta sfondata" (13/12/2026): Ernesto passava di lì, ha sentito, ha
+## sfondato la porta e rimesso in piedi Don Livio prima che qualcuno gridasse. Ora la
+## vittima gli dice chi è stato, e la cosa arriva all'autorità.
+func test_the_rescuer_learns_who_did_it() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"don_livio", &"ernesto", &"cuccurullo"])
+	var positions := {&"don_livio": Vector3.ZERO, &"ernesto": Vector3(1, 0, 0), &"cuccurullo": Vector3(200, 0, 0)}
+	var alarm := book.open(Alarm.KIND_WOUND, PLAYER, &"don_livio", ArmedRules.Threat.BLADE, Vector3.ZERO, &"casa_don_livio", 10.0)
+	book.sense(alarm, minds[&"don_livio"], true, 0.0, 10.0, rng)
+	assert_false(book.told_by_victim(&"nessuno", minds[&"ernesto"], 10.1, rng), "per uno che nessuno ha colpito non c'è niente da dire")
+	assert_true(book.told_by_victim(&"don_livio", minds[&"ernesto"], 10.1, rng))
+	var note := alarm.note_of(&"ernesto")
+	assert_true(note != null and note.culprit == PLAYER, "Ernesto adesso sa chi è stato")
+	_run(book, minds, positions, rng, 10.1, 60.0)
+	assert_true(book.informed_of(&"don_livio").has(&"ernesto"))
+	assert_true(alarm.notes.values().any(func(n: AlarmNote) -> bool: return n.role == AlarmRules.Role.WARN), "qualcuno corre dall'autorità")
+
+
+## Dalla prova "porta sfondata" (13/12/2026): Ernesto ha visto e grida chi è stato prima
+## di averne il ricordo. L'appuntato che lo sente sa il nome e ha anche il fatto, così ha
+## un caso e lo cerca.
+func test_the_officer_gets_the_fact_even_from_a_hasty_shout() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"ernesto", &"cuccurullo"])
+	var positions := {&"ernesto": Vector3.ZERO, &"cuccurullo": Vector3(6, 0, 0)}
+	var alarm := book.open(Alarm.KIND_WOUND, PLAYER, &"don_livio", ArmedRules.Threat.BLADE, Vector3.ZERO, &"casa_don_livio", 10.0)
+	book.sense(alarm, minds[&"ernesto"], true, 0.0, 10.0, rng)
+	_run(book, minds, positions, rng, 10.0, 30.0)
+	var officer: NpcMind = minds[&"cuccurullo"]
+	assert_true(alarm.note_of(&"cuccurullo") != null and alarm.note_of(&"cuccurullo").culprit == PLAYER, "l'appuntato ha sentito chi è stato")
+	assert_true(officer.memory.about(PLAYER).any(func(m: Memory) -> bool: return m.verb == &"hit"), "e ne ha il fatto")
+	var case := Justice.case_for(officer, PLAYER, 0.0, {})
+	assert_true(int(case["sanction"]) != Justice.Sanction.NONE, "quindi ha un caso e lo cerca")

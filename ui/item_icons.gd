@@ -82,6 +82,8 @@ static func model_of(def: ItemDefinition) -> Node3D:
 	if scene == null:
 		return null
 	var node := scene.instantiate()
+	if node.has_method(&"shape_for") and node.get_node_or_null(^"Forma") == null:
+		node.call(&"shape_for", def)  # scena condivisa (i vestiti): il modello lo fa il tipo
 	node.set_script(null)
 	if node is RigidBody3D:
 		(node as RigidBody3D).freeze = true

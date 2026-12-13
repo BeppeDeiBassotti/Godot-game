@@ -249,7 +249,7 @@ static func _use_hint(item: ItemInstance) -> String:
 func _on_overheard(m: Memory, speaker: StringName, listener: StringName) -> void:
 	var key := "%s|%s" % [m.subject, m.object]
 	var old: Variant = _overheard_toasts.get(key)
-	if old is PanelContainer and is_instance_valid(old):
+	if is_instance_valid(old) and old is PanelContainer:
 		(old as PanelContainer).queue_free()
 	_overheard_toasts[key] = toast(Acquaintance.overheard_text(WorldState.player_knowledge, speaker, _person_name(speaker), listener, _person_name(listener), MemoryText.describe(m, {})))
 

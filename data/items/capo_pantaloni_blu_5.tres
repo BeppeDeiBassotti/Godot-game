@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_r2u48"]
+
+[resource]
+script = ExtResource("1_r2u48")
+id = &"capo_pantaloni_blu_5"
+display_name = "Pantaloni blu"
+description = "Si porta sulle gambe. Clic destro nell'inventario: Indossa."
+weight = 0.6
+volume = 3.0
+scene_path = "res://world/items/capo.tscn"
+tags = Array[StringName]([&"vestito"])
+wear_slot = &"gambe"
+wear_color = Color(0.22, 0.24, 0.3, 1)
+wear_accent = Color(0.4, 0.36, 0.24, 1)

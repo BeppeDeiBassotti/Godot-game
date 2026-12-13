@@ -65,6 +65,11 @@ var carrying_away := false
 ## Cosa c'è in ciascuna mano (null = vuota). Lo zaino è inventory.capacity_item.
 var _hands: Dictionary = {SLOT_MAIN: null, SLOT_OFF: null}
 var _last_back: ItemInstance  # per accorgersi quando lo zaino cambia
+## I vestiti che ha addosso (ClothingRules): un capo per posto del corpo. Non occupano le
+## caselle dell'inventario; si mettono e si tolgono solo con Inventory.transfer().
+var worn: Inventory
+## Vero dopo che il suo guardaroba è nato (ClothingRules.dress_first_time): non si rifà.
+var dressed := false
 
 
 static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots: int = BASE_SLOTS) -> AgentState:
@@ -73,6 +78,7 @@ static func create(p_id: StringName, max_weight: float = BASE_WEIGHT, max_slots:
 	a.inventory = Inventory.create(p_id, max_weight, max_slots)
 	a.inventory.changed.connect(a._on_inventory_changed)
 	a.hotbar = Hotbar.create(a.inventory)
+	a.worn = Inventory.create(p_id, 20.0, ClothingRules.SLOTS.size())
 	return a
 
 
@@ -265,7 +271,8 @@ func to_dict() -> Dictionary:
 			"personality_axis": String(n.personality_axis), "weight": n.weight}
 	return {"inventory": inventory.to_dict(), "hands": hands, "hotbar": hotbar.to_dict(),
 		"needs": need_rows, "satisfaction": satisfaction, "mood_bonus": mood_bonus,
-		"accidents": accidents, "money": money, "condition": condition.to_dict()}
+		"accidents": accidents, "money": money, "condition": condition.to_dict(),
+		"worn": worn.to_dict(), "dressed": dressed}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -297,6 +304,9 @@ func load_dict(d: Dictionary) -> void:
 		money_changed.emit(money)
 	if d.has("condition"):
 		condition = AgentCondition.from_dict(d["condition"])
+	if d.has("worn"):
+		worn.load_dict(d["worn"])
+	dressed = bool(d.get("dressed", dressed))
 	for slot in SLOTS:
 		equipment_changed.emit(slot, equipped_in(slot))
 
