@@ -77,7 +77,7 @@ func _report_theft(victim: Node, mind: NpcMind, _item_id: StringName) -> void:
 	witnesses.append_array(TheftRules.bystanders(WorldState.minds.values(), mind, _body.character_id))
 	var place: StringName = WorldState.npc_places.get(mind.npc_id, &"")
 	var fact := RumorBus.make_fact(_body.character_id, &"stole_from", mind.npc_id, place, -60.0)
-	# TODO(milestone 4): ricordare anche quale oggetto (Memory ha un solo "object").
+	# TODO(0.10): ricordare anche quale oggetto (Memory ha un solo "object").
 	RumorBus.report(fact, witnesses)
 	if victim.has_method("on_caught_stealing"):
 		victim.on_caught_stealing(_body)

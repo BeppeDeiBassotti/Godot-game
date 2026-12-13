@@ -5,7 +5,7 @@ extends RefCounted
 ## terrorizzato, o chi cammina di fretta verso un impegno o un bisogno che non aspetta,
 ## la finestra del dialogo non la apre nemmeno: tira dritto e dice una battuta fuori
 ## dalla finestra (la scritta sopra la testa). Se il terrore arriva mentre parla, taglia
-## e se ne va (breaks_off).
+## e se ne va (interruption, chiesta da Npc.breaks_off).
 ## Qui si decide solo se e quale battuta; la dice il corpo (Npc.say_line). Le varianti
 ## per abitante andranno nei frasari con le stesse situazioni; qui c'è il ripiego.
 ## Chi tace per un fatto grave (Offense.shuns) o per ostilità lo decide prima il corpo:
@@ -72,10 +72,6 @@ static func interruption(mind: NpcMind, now: float) -> StringName:
 	if urgent != &"":
 		return urgent
 	return &"scappa_dal_dialogo" if Terror.is_terrified(mind, now) else &""
-
-
-static func breaks_off(mind: NpcMind, now: float) -> bool:
-	return interruption(mind, now) != &""
 
 
 ## Le cose che vengono prima di tutto, anche della paura: una vita da salvare, un morto

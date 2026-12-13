@@ -3,7 +3,7 @@ extends RefCounted
 ## Quanto un NPC si è accorto di un altro personaggio (di solito il giocatore).
 ## È un "misuratore" 0..1 che sale con ciò che vede e sente e scende quando non
 ## percepisce niente: è la base di furti, allerta e, in futuro, fiducia e proprietà.
-## Il tempo è in ore di gioco (R11): 1 secondo reale = 1/60 di ora.
+## Il tempo è in ore di gioco (R11): 1 secondo reale = 1/150 di ora (GameTime.REAL_SECONDS_PER_GAME_HOUR).
 
 enum State { UNAWARE, SUSPICIOUS, DETECTED }
 
