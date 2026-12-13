@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### IA NPC
+- **Chi hai picchiato ti lascia spiegare** (PR #295, scheda 24): dopo un pugno l'abitante non è più "contento": resta scosso se è scappato, arrabbiato se ha reagito, e l'umore cala subito. Chi è scappato, passato un quarto d'ora, ti lascia avvicinare se vai piano e a mani vuote ("Stammi lontano"), così puoi fermarlo e spiegarti; di corsa o armato scappa ancora. Chi ti deve chiedere conto si ferma anche se ha fretta. Quando non vuole più sentirti lo dice a parole ("Con te non parlo più"). Chi ti ha visto fare un furto o una violenza ad altri (anche ferire una bestia) te lo dice in faccia la prima volta che gli parli nei due giorni dopo, anche se con te non ce l'ha. Chi è scappato non va più avanti e indietro al confine dei 15 metri per tornare dove sei tu (Gigi restava bloccato vicino all'osteria): aspetta a distanza.
+
 ### Combattimento
 - **Ferite per zona** (PR #288): testa, busto, braccia e gambe, ognuna con graffio, ferita o grave. Un proiettile in una gamba fa zoppicare, due gambe ferite (o una grave) non reggono più e ci si trascina a terra, vivi; un braccio ferito lascia cadere quello che tiene e fa mirare peggio; un colpo caricato alla testa fa svenire, uno normale stordisce; ferito al busto un moribondo resiste meno. Le ferite guariscono piano, il medico le medica, si salvano. Vale anche per te (avviso a schermo); gli NPC in F3.
 - **Zoppicare e strisciare** (PR #288): animazioni nuove per chi zoppica (gamba rigida, mano sulla coscia) e per chi non si regge (a pancia in giù, si trascina con le braccia). L'abitante a terra con le gambe ferite chiama aiuto; un altro abitante (il medico per primo) o tu con E gli date il primo soccorso e si rialza zoppicando.
