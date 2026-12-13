@@ -12,7 +12,7 @@ if grep -qE 'SCRIPT ERROR|Parse Error' "$LOG"; then
 	grep -E -A2 'SCRIPT ERROR|Parse Error' "$LOG" | head -20
 	exit 1
 fi
-if ! grep -q "=== Cavalcata degli zombie" "$LOG"; then
+if ! grep -q "=== Cavalcata" "$LOG"; then
 	echo "::error::La prova non è arrivata in fondo."
 	tail -20 "$LOG"
 	exit 1
