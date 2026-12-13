@@ -19,6 +19,7 @@ Ogni riga ha l'ora del gioco, una categoria e un testo in italiano. Le categorie
 | `EVENTO` | i fatti del paese: fatti nuovi, furti visti, bussate, intrusi, cose sparite, colpi con le reazioni, morti, soccorsi, denunce, legami, regista, armi viste, umori forti (terrorizzato, scosso, arrabbiato, con la causa), reazioni dopo un'interazione, salti di tempo | `autoload/game_log_events.gd` |
 | `AZIONE` | cosa fa ogni abitante quando cambia azione, botteghe che aprono, porte e cose che cadono | `GameLog._watch_minds` |
 | `ORA` | il cambio d'ora; nel file, a ogni ora, una riga per abitante: azione, meta, dove è, umore | `GameClock.hour_changed` |
+| `SFERA` | le domande alla sfera onnisciente (F2) e le sue risposte, tagliate a 300 caratteri; la chat intera è nel file compagno `sfera_<data>_<ora>.md` (vedi sotto). Restano anche quando il file è diventato grande (`EventLog.KEEP_WHEN_BIG`) | `ClaudeLink._record_question` / `_record_reply` (`ui/debug_sphere/`) |
 
 Il segnale facoltativo `WorldState.npc_event(npc_id, kind, detail)` (lo dichiara chi costruisce le reazioni alle emergenze) diventa una riga: i `kind` con "vist"/"vede" vanno in `VEDE`, quelli con "sentit"/"sente" in `SENTE`, gli altri in `EVENTO`. Nel `detail` le persone e i luoghi come `StringName`, le distanze `float`, le posizioni `Vector3`. `GameLog` lo collega solo se esiste (`has_signal`).
 
@@ -34,7 +35,7 @@ F8 fa una foto dello schermo, segna dove sei e l'abitante più vicino (con cosa 
 
 ## Dove sta il file
 
-Un file per partita, `partita_<data>_<ora>.txt`, con le foto in `foto/`. Si tengono gli ultimi 20.
+Un file per partita, `partita_<data>_<ora>.txt`, con le foto in `foto/`. Accanto, con lo stesso orario nel nome, la chat con la sfera onnisciente di quella partita: `sfera_<data>_<ora>.md` (domande, cosa ha guardato, risposte ed errori interi, il costo; mai la chiave API), creata alla prima domanda. Un sistema che vuole un suo file compagno lo chiede a `GameLog.companion_path(prefisso, estensione)`. Si tengono le ultime 20 partite: con un registro vecchio se ne vanno anche le sue foto e i suoi file compagni.
 
 - Giocando dall'editor di Godot (come fa l'utente): nella cartella del progetto, in `registri/` (su Windows `Documenti\GitHub\Godot-game\registri`). La cartella è nel `.gitignore` (GitHub Desktop non la mostra) e ha un `.gdignore` (Godot non importa le foto). Claude la legge direttamente dal PC dell'utente quando il PC è collegato; altrimenti l'utente trascina il file nella chat.
 - Da un gioco esportato: `user://registri/`.

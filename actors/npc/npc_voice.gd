@@ -101,6 +101,10 @@ func reaction_line(level: Hostility.Level, other_id: StringName = AgentState.PLA
 	var fight := Assault.situation_for(level)
 	if fight != &"" and rel != null and rel.has_tag(Assault.TAG):
 		return _npc.line_for(fight, Assault.LINES[fight], other_id)
+	# gli ha toccato una bestia: non è un furto, niente "ridammelo" (AnimalHarm)
+	var beast := AnimalHarm.situation_for(_npc.mind, other_id, level)
+	if beast != &"":
+		return _npc.line_for(beast, AnimalHarm.LINES[beast], other_id)
 	if not SITUATIONS.has(level):
 		return "..."
 	# la roba non era sua: non dice "ridammelo", dice "non è tuo, mettilo a posto"

@@ -89,6 +89,15 @@ func entries_since(serial: int) -> Array[Dictionary]:
 	return events.since(serial)
 
 
+## Il percorso di un file compagno di questa partita, con lo stesso orario nel nome:
+## companion_path("sfera", "md") = registri/sfera_<orario>.md. Vuoto se il registro è spento.
+## Si cancella insieme al registro quando la partita è tra le più vecchie (KEEP_FILES).
+func companion_path(prefix: String, extension: String) -> String:
+	if not enabled or file_path == "":
+		return ""
+	return "%s/%s_%s.%s" % [_folder, prefix, _stamp, extension]
+
+
 ## "g2 14:05": il giorno e l'ora del gioco.
 static func clock_text() -> String:
 	var t := GameClock.time
@@ -415,7 +424,7 @@ func _open_file() -> void:
 	_file.store_line("Iniziata: %s" % Time.get_datetime_string_from_system(false, true))
 	_file.store_line("Codice: %s" % _git_version())
 	_file.store_line("Godot %s · %s · %s" % [Engine.get_version_info()["string"], OS.get_name(), RenderingServer.get_video_adapter_name()])
-	_file.store_line("Righe: ora del gioco, categoria (ERRORE, AVVISO, BLOCCO, IA, LENTO, NOTA, EVENTO, AZIONE, ORA), testo.")
+	_file.store_line("Righe: ora del gioco, categoria (ERRORE, AVVISO, BLOCCO, IA, LENTO, NOTA, EVENTO, AZIONE, ORA, VEDE, SENTE, VOCI, SFERA), testo.")
 	_file.store_line("")
 	_file.flush()
 
@@ -426,7 +435,7 @@ func _write(line: String, kind: EventLog.Kind) -> void:
 	if not _small and _file.get_length() > MAX_BYTES:
 		_small = true
 		_file.store_line("… il file è grande: da qui solo i problemi")
-	if _small and not EventLog.PROBLEMS.has(kind):
+	if _small and not EventLog.KEEP_WHEN_BIG.has(kind):
 		return
 	_file.store_line(line)
 	_file.flush()
@@ -467,6 +476,10 @@ func _clean_old() -> void:
 		var old: String = files.pop_front()
 		DirAccess.remove_absolute(_folder + "/" + old)
 		var stamp := old.trim_prefix("partita_").trim_suffix(".txt")
+		# i file compagni della stessa partita (la chat con la sfera: companion_path)
+		for side: String in DirAccess.get_files_at(_folder):
+			if side != old and side.contains("_" + stamp + "."):
+				DirAccess.remove_absolute(_folder + "/" + side)
 		for photo: String in DirAccess.get_files_at(_folder + "/foto"):
 			if photo.begins_with(stamp):
 				DirAccess.remove_absolute(_folder + "/foto/" + photo)

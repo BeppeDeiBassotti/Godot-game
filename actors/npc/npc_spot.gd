@@ -28,6 +28,16 @@ const BED := &"letto"
 ## Entro quanti metri dal posto in cui dorme cerca il letto (il segnaposto è accanto al letto).
 const BED_SEARCH := 3.0
 
+## Chi beve senza postazione (alla fontana) va al bordo della fonte più vicina e la
+## guarda fisso finché beve: una fonte è un mobile da usare (world/mobile_uso.gd) che fa bere.
+const DRINK := &"bere"
+## Entro quanti metri dal luogo cerca la fonte.
+const WATER_SEARCH := 8.0
+## A che distanza dal bordo della vasca si ferma.
+const WATER_GAP := 0.7
+## Da quanto vicino al punto si ferma: il più possibile, la vasca lo ferma comunque.
+const WATER_REACH := 0.2
+
 ## Strato di collisione di chi è seduto (il 6): nessuno ci sbatte contro, ma i colpi
 ## (raggi su tutti gli strati) lo prendono lo stesso.
 const SEATED_LAYER := 32
@@ -50,6 +60,8 @@ var _failed := false         # nessun posto: fa l'attività dov'è fino alla pro
 var _action: NpcAction       # l'azione per cui ha preso il posto
 var _layer := 1              # strati di collisione da rimettere quando si alza
 var _mask := 1
+var _water: Node3D           # la fonte a cui beve (null = nessuna)
+var _water_point := Vector3.ZERO
 
 
 func _init(body: Character, navigation: NpcNavigation) -> void:
@@ -61,12 +73,19 @@ func is_taken() -> bool:
 	return spot != null
 
 
+## Sta bevendo alla fonte (arrivato al bordo): la testa resta giù, niente occhiate in giro.
+func is_drinking() -> bool:
+	return settled and _water != null
+
+
 ## Da chiamare a ogni passo mentre l'azione si svolge nel luogo `place`. Porta il
 ## corpo al posto giusto (imposta `move_input` tramite `steer`) e restituisce
 ## l'animazione da fare adesso (&"" mentre ci sta andando).
 func use(delta: float, place: StringName, action: NpcAction, steer: Callable) -> StringName:
 	var wants_seat := SEATED.has(action.animation) or action.animation == LYING
 	if action.station == &"" and not wants_seat:
+		if action.animation == DRINK:
+			return _drink(delta, action, steer)
 		return action.animation
 	animation = &"seduto_panca" if action.animation == &"seduto" else action.animation
 	prop = ActivityProps.for_action(action)
@@ -151,8 +170,78 @@ func release() -> void:
 	_walk = 0.0
 	_failed = false
 	_action = null
+	_water = null
 	animation = &""
 	prop = &""
+
+
+## Bere alla fonte: va al bordo dalla parte da cui arriva, poi resta girato verso
+## l'acqua. Senza una fonte vicina beve dov'è, come prima.
+func _drink(delta: float, action: NpcAction, steer: Callable) -> StringName:
+	_action = action
+	if _water == null and not _failed:
+		_water = _water_source()
+		_failed = _water == null
+		if _water != null:
+			_water_point = _edge_point(_water)
+	if _water == null or not is_instance_valid(_water):
+		return action.animation
+	if not settled:
+		var left := _flat_distance(_water_point)
+		if left <= SNAP:
+			_near += delta  # a due passi va bene lo stesso (c'è gente, il bordo è più largo)
+		if left > WATER_REACH and _walk <= WALK_SECONDS and _near <= NEAR_SECONDS:
+			_walk += delta
+			var move: Vector3 = steer.call(_water_point)
+			if move.length() > 0.01 or _walk < 1.0:
+				_body.move_input = move
+				return &""
+			# la navigazione si è fermata lì vicino (qualcuno davanti): beve da lì
+		settled = true
+		_return = _body.global_position
+	var to := _water.global_position - _body.global_position
+	to.y = 0.0
+	if to.length() > 0.05:
+		_body.rotation.y = atan2(-to.x, -to.z)
+	return action.animation
+
+
+## La fonte più vicina: un mobile da usare che fa bere, entro WATER_SEARCH metri.
+func _water_source() -> Node3D:
+	var best: Node3D = null
+	var best_d := WATER_SEARCH
+	for node in _body.get_tree().get_nodes_in_group(&"mobili_uso"):
+		var fx := node as Node3D
+		var act: NpcAction = fx.get(&"activity") if fx != null else null
+		if act == null or act.id != DRINK:
+			continue
+		var d := _flat_distance(fx.global_position)
+		if d < best_d:
+			best_d = d
+			best = fx
+	return best
+
+
+## Il punto appena fuori dal bordo della fonte più vicino a chi arriva (la forma della
+## fonte è una scatola: si prende il punto del bordo e ci si scosta di WATER_GAP).
+func _edge_point(fx: Node3D) -> Vector3:
+	var half := Vector3(0.5, 0.0, 0.5)
+	for child in fx.get_children():
+		var shape := child as CollisionShape3D
+		if shape != null and shape.shape is BoxShape3D:
+			half = (shape.shape as BoxShape3D).size * 0.5
+	var local := fx.to_local(_body.global_position)
+	local.y = 0.0
+	if local.length() < 0.01:
+		local = Vector3(0.0, 0.0, 1.0)
+	var edge := Vector3(clampf(local.x, -half.x, half.x), 0.0, clampf(local.z, -half.z, half.z))
+	var out := local - edge
+	if out.length() < 0.01:
+		out = local  # già dentro la scatola: esce verso dov'era
+	edge += out.normalized() * WATER_GAP
+	var point := fx.to_global(edge)
+	point.y = _body.global_position.y
+	return point
 
 
 func _flat_distance(point: Vector3) -> float:
