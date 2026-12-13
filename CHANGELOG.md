@@ -15,6 +15,8 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
+- **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
+- **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
 - **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.
 - **Ernesto parla con Claude** (PR #281): con Ernesto il campo per scrivere c'è sempre (T); scrivi quello che vuoi e risponde Claude Haiku con il suo carattere, il suo modo di parlare, l'umore, l'ora, cosa sta facendo e cosa ricorda di te. Cosa dice e cosa succede lo decide sempre il gioco (affetto, sospetto, minacce, affari); i suoi segreti non arrivano mai a Claude. Senza chiave o senza internet risponde con le battute scritte di sempre. La chiave è la stessa della sfera onnisciente; la prima volta si incolla nel campo del dialogo. Guida: `docs/VOCE_CLAUDE.md`.
 
