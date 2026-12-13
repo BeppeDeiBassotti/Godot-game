@@ -31,6 +31,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **La chat con la sfera resta scritta per ogni partita** (PR #282): ogni domanda e risposta della sfera onnisciente è una riga `SFERA` nel registro della partita, e la chat intera finisce in `registri/sfera_<data>_<ora>.md`, accanto al registro con lo stesso orario. Si cancella insieme al registro quando la partita è tra le più vecchie.
 
 ### IA NPC
+- **Le bestie con un nome contano** (PR #298): Otto (il cane di Ottavio) e la Contessa (il maiale di Ernesto) ora sono bestie con un nome come Ginevra e Bianchina. Se muoiono restano morte anche dopo un caricamento (prima Otto tornava vivo), il corpo non sparisce, e in paese si dice «ha ammazzato Otto, il cane di Ottavio» invece di «una bestia». Il collare è roba del padrone e si riconosce. Gli animali senza nome restano come prima.
+- **Testimone è solo chi ti sta guardando** (PR #298): per contare come testimone di un colpo, di uno sparo, di una bestia ferita o di un furto bisogna averti sotto gli occhi in quel momento. Prima bastava averti scoperto qualche secondo prima, o sentirti muovere dietro un muro.
+- **Un'arma nell'inventario non si vede** (PR #298): nessuno ti sgrida più per il fucile che tieni nella barra rapida; conta solo quello che hai in mano.
 - **Le risposte di Claude si riconoscono** (PR #284): nella finestra di dialogo una battuta scritta da Claude è azzurra; quelle scritte dal gioco restano bianche.
 - **Ernesto e la chiave della sfera** (PR #284): se la chiave di Claude si mette nella sfera (F2) dopo aver già parlato con qualcuno, Ernesto adesso la trova lo stesso (prima serviva riavviare il gioco).
 - **Chi beve alla fontana la guarda** (PR #285): gli abitanti che vanno a bere in piazza si avvicinano al bordo della vasca dalla parte da cui arrivano, restano girati verso l'acqua finché bevono e non si guardano più in giro.

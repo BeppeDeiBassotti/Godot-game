@@ -819,7 +819,7 @@ func report_item_taken(taker_id: StringName, item: ItemInstance, place_id: Strin
 	var witnesses: Array[StringName] = []
 	for mind: NpcMind in minds.values():
 		var aw: Awareness = mind.awareness.get(taker_id)
-		if mind.npc_id != taker_id and aw != null and aw.detected:
+		if mind.npc_id != taker_id and aw != null and aw.watching(GameClock.time.total_hours):
 			witnesses.append(mind.npc_id)
 	# tra abitanti non c'è ancora la vista: chi chiama dice chi era lì (NpcTheft)
 	for id in seen_by:

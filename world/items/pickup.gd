@@ -50,7 +50,7 @@ var _still_for := 0.0
 ## (Reflex, stimolo `caduta`). Conta lo scossone: la velocità che cambia di colpo di più
 ## di IMPACT_SPEED m/s da un passo all'altro (anche se rimbalza o rotola via su un pendio,
 ## dove la velocità non cala quasi); al massimo una volta al secondo.
-const IMPACT_SPEED := 2.5
+const IMPACT_SPEED := 1.8
 const IMPACT_RADIUS := 6.0
 var _last_velocity := Vector3.ZERO
 var _impact_quiet := 0.0
