@@ -95,10 +95,10 @@ func _ready() -> void:
 	bends_to_pick_up = false  # il giocatore raccoglie al volo, senza chinarsi
 	pushes_npcs = true  # camminando contro un abitante lo sposta un po'
 	super._ready()
-	# in prima persona il proprio corpo non getta ombra: era scura e dava fastidio (e con la torcia
-	# in mano si illuminava da sola); le ombre degli altri e degli oggetti restano
+	# in prima persona il proprio corpo non c'è: la sua ombra era scura e dava fastidio (e con la
+	# torcia in mano si illuminava da sola); le ombre degli altri e degli oggetti restano
 	if model != null:
-		model.set_shadow_suppressed(true)
+		model.visible = false  # niente corpo: né visibile né con l'ombra
 	landed.connect(_on_landed)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Il raggio non deve colpire il proprio corpo.

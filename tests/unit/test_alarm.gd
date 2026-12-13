@@ -507,3 +507,43 @@ func test_survives_save() -> void:
 	assert_eq(a.note_of(&"rosa").source, AlarmNote.Source.SAW)
 	assert_eq(a.note_of(&"rosa").role, alarm.note_of(&"rosa").role)
 	assert_eq(a.note_of(&"rosa").culprit, PLAYER)
+
+
+## Il dopo, seconda parte: finché resta in guardia chi non sa chi è stato ne parla con il
+## giocatore e con gli altri, e col buio esce meno volentieri; chi sa che è stato lui no.
+func test_afterwards_the_village_talks_about_it() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var minds := _minds([&"rosa", &"ernesto", &"cuccurullo"])
+	var rosa: NpcMind = minds[&"rosa"]
+	var ernesto: NpcMind = minds[&"ernesto"]
+	var positions := {&"rosa": Vector3.ZERO, &"ernesto": Vector3(5, 0, 0), &"cuccurullo": Vector3(200, 0, 0)}
+	var ctx := _talk_ctx(book, rng, false)
+	var t0 := ctx.total_hours()
+	var alarm := book.open(Alarm.KIND_SHOT, PLAYER, &"", ArmedRules.Threat.GUN, Vector3.ZERO, &"piazzetta", t0)
+	book.sense(alarm, rosa, false, 20.0, t0, rng)
+	_run(book, minds, positions, rng, t0, 3.0)
+	ctx.hour = 15.0
+	var now := ctx.total_hours()
+	assert_eq(AlarmAftermath.record(book, &"rosa", now).get("kind"), Alarm.KIND_SHOT)
+	var fact := AlarmAftermath.talk_fact(rosa, ctx)
+	assert_true(fact != null and fact.situation == &"dopo_non_si_sa", "chi non sa chi è stato lo racconta al giocatore")
+	assert_eq(fact.values["quando"], "oggi")
+	assert_true(WorldTalk.collect(rosa, ctx).any(func(f: TalkFact) -> bool: return f.kind == &"allarme"))
+	assert_true(AlarmAftermath.talk_fact(ernesto, ctx) == null, "chi non ne sa niente non ne parla")
+	# tra abitanti: al posto del tempo che fa
+	var script := Chatter.script(rosa, ernesto, [], [] as Array[Memory], ctx)
+	assert_true(script.any(func(r: Dictionary) -> bool: return r["situation"] == &"tra_allarme"), "ne parla con gli altri")
+	# col buio fuori casa vale meno, di giorno e in casa no
+	assert_eq(AlarmAftermath.night_factor(rosa, ctx, false, now), 1.0)
+	ctx.hour = 21.0
+	assert_eq(AlarmAftermath.night_factor(rosa, ctx, false, ctx.total_hours()), AlarmAftermath.NIGHT_OUT)
+	assert_eq(AlarmAftermath.night_factor(rosa, ctx, true, ctx.total_hours()), 1.0)
+	assert_eq(AlarmAftermath.night_factor(ernesto, ctx, false, ctx.total_hours()), 1.0)
+	# se sa che è stato il giocatore non glielo racconta come una novità
+	_saw(rosa, Gunfire.VERB_VILLAGE, &"", t0)
+	assert_true(AlarmAftermath.talk_fact(rosa, ctx) == null, "a chi è stato non lo racconta")
+	# si salva, e passa con la guardia
+	assert_eq(AlarmBook.from_dict(book.to_dict()).after[&"rosa"]["kind"], Alarm.KIND_SHOT)
+	book.step(now + 30.0, minds, positions, rng)
+	assert_true(book.after.is_empty(), "finita la guardia non se lo porta più dietro")

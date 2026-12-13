@@ -47,6 +47,8 @@ const LINES := {
 	&"tra_sera": "Si è fatto buio presto, stasera.",
 	&"tra_notte": "Ancora in piedi, a quest'ora?",
 	&"tra_giu": "Lascia stare, oggi non è giornata.",
+	&"tra_allarme": "[[Hai saputo? {quando} {cosa}.|Io non ci dormo: {quando} {cosa}.|{quando} {cosa}. Qui, da noi.]]",
+	&"tra_allarme_risposta": "[[Io la porta la chiudo a chiave.|Non me ne parlare. Col buio non esco più.|E chi se lo scorda.|Speriamo che l'appuntato si dia una mossa.]]",
 	&"tra_congedo": "Ci vediamo.",
 	&"tra_nome_diverso": "{sentito}? Ma a me ha detto che si chiama {nome}!",
 }
@@ -104,7 +106,12 @@ static func script(a: NpcMind, b: NpcMind, said: Array, told: Array[Memory], ctx
 		_add(out, a, b, &"tra_segreto", names, {"voce": MemoryText.describe(m, names)}, m)
 		_add(out, b, a, &"tra_segreto_zitto", names)
 	if out.size() <= 2:
-		if tense:
+		# nelle ore dopo un'emergenza si parla di quello, non del tempo (AlarmAftermath)
+		var after := AlarmAftermath.chatter_values(a, ctx)
+		if not after.is_empty():
+			_add(out, a, b, &"tra_allarme", names, after)
+			_add(out, b, a, &"tra_allarme_risposta", names)
+		elif tense:
 			_add(out, a, b, &"tra_giu", names)
 		else:
 			_add(out, a, b, _small_talk(a, ctx), names, _small_values(a, ctx))
