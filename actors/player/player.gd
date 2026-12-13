@@ -144,10 +144,6 @@ func _look_around(delta: float) -> void:
 		var w := node as Workstation
 		if w != null and w.global_position.distance_to(global_position) <= PlayerKnowledge.SEEN_RADIUS:
 			WorldState.player_knowledge.see(PlayerKnowledge.thing_id(w.kind, w.place_id), GameClock.time.total_hours)
-	for node in get_tree().get_nodes_in_group(&"indizi"):
-		var spot := node as ClueSpot
-		if spot != null and spot.in_sight_of(global_position):
-			WorldState.player_knowledge.see(spot.thing, GameClock.time.total_hours)
 	_watch_covert()
 	_announce_clues()
 
