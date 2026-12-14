@@ -80,10 +80,10 @@ func _box(at: NodePath, label: String, size: Vector3, pos: Vector3, color: Color
 
 
 ## Un solido già fatto (triangoli di BodyMesh) appeso al nodo `at` del modello.
-func _add(at: NodePath, label: String, tris: Array, color: Color, pos := Vector3.ZERO, rot_deg := Vector3.ZERO) -> void:
+func _add(at: NodePath, label: String, tris: Array, color: Color, pos := Vector3.ZERO, rot_deg := Vector3.ZERO) -> MeshInstance3D:
 	var parent := _model.get_node_or_null(at) as Node3D
 	if parent == null or tris.is_empty():
-		return
+		return null
 	var mi := MeshInstance3D.new()
 	mi.name = label
 	mi.mesh = BodyMesh.to_mesh(tris)
@@ -93,13 +93,20 @@ func _add(at: NodePath, label: String, tris: Array, color: Color, pos := Vector3
 	mi.position = pos
 	mi.rotation_degrees = rot_deg
 	parent.add_child(mi)
+	return mi
 
 
 ## Solido lungo Y appeso al nodo `at` (sezioni come BodyMesh.loft_y).
-func _loft(at: NodePath, label: String, sections: Array, color: Color, bevel := BodyMesh.BEVEL) -> void:
+func _loft(at: NodePath, label: String, sections: Array, color: Color, bevel := BodyMesh.BEVEL) -> MeshInstance3D:
 	var tris: Array = []
 	BodyMesh.loft_y(tris, sections, bevel)
-	_add(at, label, tris, color)
+	return _add(at, label, tris, color)
+
+
+## Come `_loft`, ma il capo pende e oscilla (GarmentSway): `hem` è il punto dell'orlo.
+func _loft_sway(at: NodePath, label: String, sections: Array, color: Color, hem: Vector3, top: Vector3, bevel := BodyMesh.BEVEL, settings: Dictionary = {}) -> void:
+	var mi := _loft(at, label, sections, color, bevel)
+	GarmentSway.attach(_model, mi, color, hem, top, settings)
 
 
 func _hide_hair() -> void:
@@ -176,11 +183,13 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 			# corporatura: la maglia gonfia davanti, sopra la cintura
 			_loft(SPINE, "Pancia", [[-0.02, 0.32, 0.205, 0.0], [0.08, 0.345, 0.2 + belly * 2.0, -belly], [0.2, 0.355, 0.2 + belly * 2.0, -belly * 0.9], [0.33, 0.37, 0.235, -0.01]], def.shirt_color, 0.3)
 		&"gonna":
-			_loft(HIPS, "Gonna", [[0.08, 0.33, 0.215], [-0.05, 0.37, 0.25], [-0.32, 0.43, 0.3], [-0.34, 0.425, 0.295]], c, 0.3)
+			_loft_sway(HIPS, "Gonna", [[0.08, 0.33, 0.215], [-0.05, 0.37, 0.25], [-0.32, 0.43, 0.3], [-0.34, 0.425, 0.295]], c, Vector3(0, -0.34, 0), Vector3(0, 0.08, 0), 0.3)
 		&"grembiule":
 			# sulla pancia il grembiule sporge e ricade dritto
 			_loft(SPINE, "Grembiule alto", [[0.1 if belly > 0.0 else 0.0, 0.27, 0.02, -0.115 - belly * 2.0], [0.22, 0.25, 0.02, -0.125 - belly * 1.6], [0.3, 0.24, 0.02, -0.132 - belly * 0.2], [0.33, 0.22, 0.02, -0.128]], c, 0.2)
-			_loft(HIPS, "Grembiule basso", [[0.17 if belly > 0.0 else 0.07, 0.28, 0.02, -0.115 - belly * 2.0], [0.07, 0.3, 0.02, -0.11 - belly * 1.4], [-0.1, 0.33, 0.02, -0.12 - belly * 0.6], [-0.38, 0.36, 0.02, -0.125 - belly * 0.6]], c, 0.2)
+			var top_y := 0.17 if belly > 0.0 else 0.07
+			_loft_sway(HIPS, "Grembiule basso", [[top_y, 0.28, 0.02, -0.115 - belly * 2.0], [0.07, 0.3, 0.02, -0.11 - belly * 1.4], [-0.1, 0.33, 0.02, -0.12 - belly * 0.6], [-0.38, 0.36, 0.02, -0.125 - belly * 0.6]], c,
+				Vector3(0, -0.38, -0.125 - belly * 0.6), Vector3(0, top_y, -0.115 - belly * 2.0), 0.2, {"hang": 0.5, "max": 0.17, "k": 110.0, "c": 7.0})
 		&"gilet":
 			_loft(SPINE, "Gilet", [[-0.02, 0.322, 0.207], [0.12, 0.312, 0.202], [0.3, 0.382, 0.247, -0.008], [0.43, 0.405, 0.236, -0.002], [0.46, 0.37, 0.22]], c, 0.28)
 		&"sciarpa":
@@ -189,9 +198,9 @@ func _garment(kind: StringName, def: NpcDefinition) -> void:
 			BodyMesh.loft_between(tail, Vector3(0.07, 0.48, -0.125), Vector3(0.09, 0.26, -0.135), [[0.0, 0.075, 0.025], [1.0, 0.07, 0.02]], 0.2)
 			_add(SPINE, "Capo", tail, c)
 		&"tonaca":
-			_loft(HIPS, "Tonaca", [[0.09, 0.325, 0.21], [-0.1, 0.36, 0.24], [-0.7, 0.44, 0.31], [-0.74, 0.435, 0.305]], def.shirt_color, 0.3)
+			_loft_sway(HIPS, "Tonaca", [[0.09, 0.325, 0.21], [-0.1, 0.36, 0.24], [-0.7, 0.44, 0.31], [-0.74, 0.435, 0.305]], def.shirt_color, Vector3(0, -0.74, 0), Vector3(0, 0.09, 0), 0.3, {"max": 0.2})
 		&"camice":
-			_loft(HIPS, "Camice", [[0.09, 0.33, 0.215], [-0.1, 0.355, 0.235], [-0.45, 0.4, 0.27], [-0.47, 0.395, 0.265]], def.shirt_color, 0.3)
+			_loft_sway(HIPS, "Camice", [[0.09, 0.33, 0.215], [-0.1, 0.355, 0.235], [-0.45, 0.4, 0.27], [-0.47, 0.395, 0.265]], def.shirt_color, Vector3(0, -0.47, 0), Vector3(0, 0.09, 0), 0.3)
 			_loft(SPINE, "Camice alto", [[-0.02, 0.322, 0.207], [0.12, 0.312, 0.202], [0.3, 0.382, 0.247, -0.008], [0.43, 0.405, 0.236, -0.002], [0.5, 0.34, 0.2, 0.005]], def.shirt_color, 0.28)
 		&"fascia":
 			# tricolore di traverso, dalla spalla destra al fianco sinistro, aderente al busto
