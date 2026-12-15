@@ -516,7 +516,9 @@ def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 	"""Gli oggetti veri che un edificio lascia in giro (punti["oggetti"]: tipo, x, y, z, yaw in
 	coordinate del modello, e se c'è un sesto valore il padrone, "" = di nessuno), come il
 	ceppo di Ernesto con l'accetta e la legna: Pickup sotto Mobili, del padrone
-	dell'edificio. Quelli piccoli si raccolgono, il ceppo si sposta."""
+	dell'edificio. Quelli piccoli si raccolgono, il ceppo si sposta. Quelli posati in alto
+	(su un ripiano o un tavolo: y > 0,2 m) partono fermi (`freeze`), così non scivolano
+	giù: si sbloccano quando qualcuno li prende."""
 	for name, (x, z, th, punti) in where.items():
 		for k, entry in enumerate((punti or {}).get("oggetti", [])):
 			kind, lx, ly, lz, yaw = entry[:5]
@@ -529,6 +531,8 @@ def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 			]
 			if owner:
 				lines.append(f'owner_id = &"{owner}"')
+			if ly > 0.2:
+				lines.append("freeze = true")
 			sc.node("\n".join(lines))
 
 

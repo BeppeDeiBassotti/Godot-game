@@ -1255,6 +1255,7 @@ static func lines() -> Dictionary:
 			"Ah sì? Allora fuori dai piedi. E il conto lo lascio aperto.",
 			"Bella risposta. Me la segno, vicino alle barzellette che non fanno ridere.",
 		],
+		"spiega_fiero": ["E lo rifaresti pure? Bravo. Al bancone di gente così non ne servo.", "Almeno sei sincero. È l'unico pregio che ti trovo, e lo cerco ancora."],
 		"strafatto_sproloquio": [
 			"Zitti... sento i bicchieri che parlano tra loro. Dicono che li asciugo troppo.",
 			"Guarda, campione: la trota! Era lunga così! Adesso vola! Vola sopra il campanile!",

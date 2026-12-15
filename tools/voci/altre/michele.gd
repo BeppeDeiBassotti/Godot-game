@@ -301,6 +301,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Bugia. Vai."],
 		"spiega_ripreso": ["Questo è mio. Lo riprendo.", "Torna a casa con me."],
 		"spiega_sfida": ["Allora vai via.", "Me lo ricordo."],
+		"spiega_fiero": ["(fa un passo indietro)", "Allora sei cattivo."],
 		# sfida per la roba d'altri
 		"sfida_al_padrone": ["Allora lo chiedo a {padrone}.", "Va bene. Lo dico a {padrone}."],
 		"sfida_chiede": ["{oggetto}. È di {padrone}. (indica)", "Quello è di {padrone}. Come mai?"],

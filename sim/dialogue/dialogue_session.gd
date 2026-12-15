@@ -113,6 +113,8 @@ var turns: int = 0
 var soured := false
 ## È al banco della sua bottega: niente trattativa né chiacchiere, "Desidera altro?" (CounterTalk).
 var at_counter := false
+## Tiene bottega ma adesso non è al banco: non vende e non compra (CounterTalk.off_shift).
+var off_shift := false
 ## Chi traduce in un Claim le risposte scritte a mano (di serie cerca parole chiave;
 ## un altro traduttore, anche un modello linguistico, si mette qui e nient'altro cambia).
 var reader: PhraseReader = KeywordReader.new()
@@ -187,6 +189,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	s.here = ctx.player_place
 	RoleRules.update(p_mind, ctx)  # dove è adesso: al lavoro, a casa, fuori (le battute ne tengono conto)
 	s.at_counter = CounterTalk.at_counter(p_mind, ctx)
+	s.off_shift = not s.at_counter and CounterTalk.keeps_shop(p_mind, ctx)
 	s.lexicon.names = p_names
 	s.lexicon.listener = p_mind.npc_id
 	s.lexicon.hour = ctx.hour

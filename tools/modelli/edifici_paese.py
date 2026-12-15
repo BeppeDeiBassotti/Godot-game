@@ -133,9 +133,11 @@ def carte(m: Mesh, cx: float, y: float, cz: float, n: int = 3, seed: int = 0) ->
 		m.obox((cx + 0.02 * k, y + 0.006 + k * 0.012, cz - 0.015 * k), (math.cos(a), 0, math.sin(a)), UP, 0.22, 0.01, 0.3, "crema" if k % 2 == 0 else "cartone")
 
 
-def scaffale(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float, facing: int, h: float = 1.9, y: float = 0.0, merce: bool = True, libri: bool = False) -> None:
+def scaffale(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float, facing: int, h: float = 1.9, y: float = 0.0, merce: bool = True, libri: bool = False, aperto: bool = False) -> None:
 	"""Scaffale a ripiani contro un muro di fondo o davanti (lungo X). facing: verso dove
-	guarda (+1 = +Z). Sui ripiani barattoli e scatole (merce) o libri."""
+	guarda (+1 = +Z). Sui ripiani barattoli e scatole (merce) o libri. `aperto`: ripiani
+	vuoti con la collisione solo su fianchi e ripiani, per metterci sopra oggetti veri
+	(Pickup) che si vedono, si prendono e si rubano (la merce del negozio)."""
 	d = 0.38
 	z0, z1 = sorted((z_wall, z_wall + facing * d))
 	for x in (x0, x1 - 0.04):
@@ -149,7 +151,7 @@ def scaffale(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float, facing: in
 		if k == len(shelves) - 1:
 			break
 		x = x0 + 0.08
-		while x < x1 - 0.12:
+		while (libri or merce) and x < x1 - 0.12:
 			if libri:
 				w = 0.04 + 0.02 * ((i * 7) % 3)
 				hh = 0.2 + 0.03 * ((i * 5) % 3)
@@ -164,7 +166,24 @@ def scaffale(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float, facing: in
 					m.box((x, sy, z0 + 0.06), (x + 0.16, sy + 0.22 + 0.04 * (i % 2), z1 - 0.06), c)
 				x += 0.22
 			i += 1
-	col.box((x0, y, z0), (x1, y + h, z1), "legno")
+	if not aperto:
+		col.box((x0, y, z0), (x1, y + h, z1), "legno")
+		return
+	for x in (x0, x1 - 0.04):
+		col.box((x, y, z0), (x + 0.04, y + h, z1), "legno")
+	for sy in shelves:
+		col.box((x0, sy - 0.03, z0), (x1, sy, z1), "legno")
+
+
+def ripiani(h: float = 1.9, y: float = 0.0) -> list[float]:
+	"""Le altezze dei ripiani di scaffale() su cui si posa qualcosa (non quello in cima)."""
+	return [y + 0.08 + k * (h - 0.12) / 4 for k in range(4)]
+
+
+# La merce esposta sugli scaffali del negozio della Pina (oggetti veri, suoi, rubabili):
+# un po' di tutto quello che vende, ripetuto finché i ripiani sono pieni.
+MERCE_NEGOZIO = ["pane", "formaggio", "salame", "latte", "mela", "pera", "pomodoro", "uva", "patata", "carota",
+	"cipolla", "vino", "torcia", "fiaccola", "mazzo_carte", "dama", "tombola", "borraccia"]
 
 
 def scaffale_lato(m: Mesh, col: Mesh, x_wall: float, z0: float, z1: float, facing: int, **kw) -> None:
@@ -402,8 +421,24 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	extra.prism_y((b0 + 1.3, 0, z_front - 0.3), 0.095, 8, 1.3, 1.34, "geranio")
 	h.punti["postazioni"].append(("dietro_banco", (b0 + b1) / 2, 0.0, z_front - 1.05, math.pi))
 	# scaffali: sul muro di fondo dietro il banco e lungo il muro di sinistra
-	scaffale(extra, col, b0 + 0.05, b1 + 0.3, -zi, 1)
-	scaffale_lato(extra, col, -xi, z_front + 0.35, zi - 1.3, 1)
+	# (ripiani vuoti e aperti: sopra c'è la merce vera, MERCE_NEGOZIO, che si prende e si ruba)
+	scaffale(extra, col, b0 + 0.05, b1 + 0.3, -zi, 1, merce=False, aperto=True)
+	scaffale_lato(extra, col, -xi, z_front + 0.35, zi - 1.3, 1, merce=False, aperto=True)
+	k = 0
+	oggetti = h.punti.setdefault("oggetti", [])
+	for sy in ripiani():
+		# dietro il banco, lungo il muro di fondo
+		x = b0 + 0.25
+		while x < b1 + 0.15:
+			oggetti.append((MERCE_NEGOZIO[k % len(MERCE_NEGOZIO)], x, sy + 0.02, -zi + 0.19, 0.0))
+			k += 1
+			x += 0.32
+		# dalla parte dei clienti, lungo il muro di sinistra
+		z = z_front + 0.55
+		while z < zi - 1.45:
+			oggetti.append((MERCE_NEGOZIO[k % len(MERCE_NEGOZIO)], -xi + 0.19, sy + 0.02, z, math.pi / 2))
+			k += 1
+			z += 0.32
 	# la merce che si vende sta nella dispensa del retro (come quella dell'osteria)
 	h.contenitori.append({"kind": "credenza", "pos": (b1 + 0.95, 0.0, -zi + 0.3), "rot": 0.0, "name": "Dispensa del negozio"})
 	# sacchi di farina e cassette nel retro

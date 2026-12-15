@@ -56,6 +56,8 @@ static func note(mind: NpcMind, until: float) -> void:
 ## fretta, te lo fa notare (e se lo ricorda); quando le battute concesse sono finite
 ## ti manda via e chiude. Restituisce la battuta da mettere al posto del saluto, o "".
 static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	if s.at_counter:
+		return ""  # al banco non ha fretta: il turno è servire te (CounterTalk)
 	var mind := s.mind
 	var now := ctx.total_hours()
 	var n := times(mind, now)
