@@ -8,8 +8,11 @@ dove sta. Quattro modi di dirlo:
   ("p", edificio, nome del punto, raggio)        un punto con un nome (letto, dentro, cantina…)
   ("m", (x, z), raggio)                          un punto del mondo, a terra
 
-Il raggio non conta più (dal 13/12/2026 non basta passare vicino: l'indizio è un oggetto
-vero da esaminare con E), resta per ricordare quanto è grande la zona.
+Il raggio non serve più a vederlo (dal 13/12/2026 non basta passare vicino: l'indizio è un
+oggetto vero da esaminare con E): dentro un edificio dice quanto lontano dal punto l'oggetto
+può cercarsi un mobile su cui stare (un tavolo, un bancone, un comò, un letto: ClueSpot.search).
+0 = resta per terra. Il "dentro" di un edificio è appena oltre la porta: lì l'oggetto si cerca
+un mobile a partire dal centro della stanza.
 
 OGGETTI dice com'è fatto l'oggetto: la forma del modello (world/clue_shapes.gd, ClueShapes)
 e come si chiama a parole. Più indizi nello stesso punto si mettono uno accanto all'altro.
@@ -32,7 +35,7 @@ INDIZI: dict[str, tuple] = {
 	"lettera_del_provveditorato": ("in", "osteria", "credenza", 1),
 	"bozze_del_margaro": ("in", "casa_maestra", "baule", 1),
 	"scaffale_fiamma": ("p", "negozio", "dentro", 2.5),
-	"registro_del_fondo": ("a", "municipio", (0.0, 0.0, -2.8), 1.2),  # la cattedra della scuola
+	"registro_del_fondo": ("a", "municipio", (0.0, 0.0, -2.8), 2.5),  # la cattedra della scuola
 	"lettere_di_minaccia": ("in", "casa_maestra", "comodino", 1),
 	# --- Aldo ---
 	"lettera_della_provincia": ("in", "municipio", "credenza", 2),  # l'archivio comunale
@@ -57,7 +60,7 @@ INDIZI: dict[str, tuple] = {
 	"foto_dei_larici": ("in", "casa_giulia", "comodino", 1),
 	"latta_nel_pollaio": ("in", "casa_ernesto", "baule", 1),
 	"spago_alla_fermata": ("m", "panca_fermata", 1.3),
-	"puzza_di_chimica": ("p", "casa_ernesto", "dentro", 1.5),
+	"puzza_di_chimica": ("a", "casa_ernesto", (-2.3, 0.0, 2.85), 0.0),  # l'attaccapanni nell'angolo dell'ingresso
 	"disegno_di_michele": ("a", "municipio", (0.0, 0.0, -2.8), 2.5),
 	"quaderno_del_nonno": ("in", "casa_giulia", "baule", 1),
 	"alambicco": ("p", "casa_ernesto", "cantina", 1.5),
@@ -88,7 +91,7 @@ INDIZI: dict[str, tuple] = {
 	"lettera_avvocato_genova": ("in", "osteria", "credenza", 1),
 	"assegno_cesira": ("in", "casa_ernesto", "comodino", 1),
 	"buste_cesira": ("a", "negozio", (-1.1, 0.0, -2.5), 1.5),
-	"rivista_segnata": ("a", "casa_ernesto", (2.05, 0.0, -1.8), 1.3),  # in cucina
+	"rivista_segnata": ("a", "casa_ernesto", (2.05, 0.0, -1.8), 2.5),  # in cucina
 	# --- Ettore ---
 	"lettera_del_cugino": ("in", "ambulatorio", "comodino", 1),
 	"diploma_anno_sbagliato": ("a", "ambulatorio", (-1.95, 0.0, -0.95), 1.8),  # accanto al lettino
@@ -120,7 +123,7 @@ INDIZI: dict[str, tuple] = {
 	# --- Michele ---
 	# TODO(milestone 2): nella storia è "sotto il ponte"; il ponte arriva con la mappa nuova
 	"latta_sotto_il_ponte": ("m", "carretto", 1.2),
-	"quaderno_nel_banco": ("a", "municipio", (0.0, 0.0, -2.8), 1.2),
+	"quaderno_nel_banco": ("a", "municipio", (0.0, 0.0, -2.8), 3.5),
 	"disegno_in_classe": ("a", "municipio", (0.0, 0.0, -2.8), 2.5),
 	"matite_consumate": ("a", "casa_ernesto", (-0.2, 2.8, 1.85), 1.3),  # il letto di Michele
 }
@@ -238,6 +241,7 @@ def scrivi(sc, where: dict, world, mondo: dict, contenitori: dict, script: str) 
 	usati: dict[tuple[float, float, float], int] = {}
 	for thing, row in INDIZI.items():
 		inside = ""
+		search = 0.0
 		if row[0] == "in":
 			_k, building, kind, nth = row
 			inside = contenitori[(building, kind, nth)]
@@ -245,10 +249,14 @@ def scrivi(sc, where: dict, world, mondo: dict, contenitori: dict, script: str) 
 		elif row[0] == "a":
 			_k, building, local, radius = row
 			x, y, z = world(building, local)
+			search = radius
 		elif row[0] == "p":
 			_k, building, point, radius = row
 			local = CANTINA_ERNESTO if point == "cantina" else where[building][3][point]
+			if point == "dentro":  # appena oltre la porta: si parte dal centro, e si cerca largo
+				local, radius = (0.0, local[1], 0.0), 3.5
 			x, y, z = world(building, local)
+			search = radius
 		else:
 			_k, point, radius = row
 			x, y, z = mondo[point]
@@ -269,4 +277,6 @@ def scrivi(sc, where: dict, world, mondo: dict, contenitori: dict, script: str) 
 		]
 		if inside:
 			lines.append(f'inside = &"{inside}"')
+		elif search > 0.0:
+			lines.append(f"search = {search}")
 		sc.node("\n".join(lines))
