@@ -3,13 +3,17 @@ extends RefCounted
 ## L'occasione di spiegarsi (aiutante di DialogueSession come ChallengeTalk): chi ha
 ## visto il giocatore combinare qualcosa, o l'ha saputo e ci crede, glielo dice in
 ## faccia appena gli parla, anche se è ostile, e lo lascia rispondere: è stato uno
-## sbaglio, chiedo scusa, non sono stato io, non sono affari tuoi. Come la prende
+## sbaglio; sì, sono stato io ma ho sbagliato; sì, e lo rifarei; non sono stato io;
+## non sono affari tuoi. Ogni riga risponde alla domanda ("è vero?", "me lo spieghi?"):
+## le scuse vanno insieme all'ammissione, non al posto della risposta (segnalazione
+## dell'utente del 15/12/2026). Come la prende
 ## dipende da quanto era grave (Offense), dal carattere, dalla stima e da quante volte
 ## ha già sentito le sue scuse. Una volta per torto; dopo MAX_CHANCES non ascolta più.
 ## Per i fatti gravi (un morto, una bestia ammazzata) non c'è niente da spiegare:
 ## Offense.shuns() e NpcDread. Vedi docs/sistemi/percezione_e_proprieta.md.
 
-enum Move { MISTAKE, SORRY, DENY, DEFY }
+## SORRY = "sì, sono stato io, ma ho sbagliato"; PROUD = "sì, e lo rifarei".
+enum Move { MISTAKE, SORRY, DENY, DEFY, PROUD }
 enum Outcome { ACCEPTS, COLD, REJECTS }
 
 ## Scuse già sentite (per fatti che ricorda ancora) dopo cui non ascolta più.
@@ -38,16 +42,27 @@ const LIE_AFFECTION := -4.0
 const LIE_TRUST := -6.0
 ## Dopo scuse prese a metà resta questa parte del ricordo.
 const COLD_LEFT := 0.85
+## Ammettere una voce che si poteva negare: un po' di clemenza per la sincerità.
+const HONEST_BONUS := 5.0
+## "Sì, e lo rifarei": peggio che "non sono affari tuoi", e la voce diventa certa.
+const PROUD_AFFECTION := -8.0
+const PROUD_TRUST := -4.0
+const PROUD_SUSPICION := 15.0
+## Sotto questo coraggio, davanti a chi si vanta di una violenza, ha paura e si scansa.
+const PROUD_SCARED_BELOW := 35.0
 ## Verbi per cui "è stato uno sbaglio" ha senso (roba e posti, non botte e minacce).
 const MISTAKES: Array[StringName] = [&"moved_thing", &"took_away", &"stole_from", &"stole", &"carries_item_of", &"entered_home", &"loitered", &"opened_window", &"missing_item"]
 
 ## Le righe del giocatore.
 const LABELS := {
 	Move.MISTAKE: "È stato uno sbaglio: non volevo. Rimetto tutto a posto.",
-	Move.SORRY: "<<Le|Ti>> chiedo scusa. Non succederà più.",
+	Move.SORRY: "Sì, sono stato io, ma è stato un errore. <<Le|Ti>> chiedo scusa.",
+	Move.PROUD: "Sì, sono stato io. E lo rifarei.",
 	Move.DENY: "Non sono stato io.",
 	Move.DEFY: "Non sono affari <<suoi|tuoi>>.",
 }
+## L'ordine delle righe nel menu.
+const ORDER: Array[Move] = [Move.MISTAKE, Move.SORRY, Move.PROUD, Move.DENY, Move.DEFY]
 ## Come glielo dice in faccia: [fatto ad altri, fatto a lui]. {padrone} = l'altro.
 const TO_YOUR_FACE := {
 	&"moved_thing": ["<<l'ho vista|ti ho visto>> con le mani sulla roba di {padrone}", "<<l'ho vista|ti ho visto>> con le mani sulla mia roba"],
@@ -74,6 +89,7 @@ const LINES := {
 	&"spiega_bugia": "[[<<L'ho vista|Ti ho visto>> con questi occhi! E adesso mi <<prende|prendi>> anche in giro?|Ah, non <<è stato lei|sei stato tu>>? C'ero io, lì!]]",
 	&"spiega_crede": "[[Mah. In effetti {chi} parla tanto. Va bene, niente.|Sarà come <<dice|dici>>. Le voci sono voci.]]",
 	&"spiega_sfida": "[[Ah sì? Allora fuori dai piedi.|Bella risposta. Me la ricordo.]]",
+	&"spiega_fiero": "[[Ah. E me lo <<dice|dici>> pure in faccia. Adesso so chi <<è|sei>>.|E <<lo rifarebbe|lo rifaresti>>, anche. Bene, me lo segno.|Almeno <<non mente|non menti>>. Ma <<mi stia|stammi>> lontano.]]",
 	&"spiega_ripreso": "[[E questo me lo riprendo.|Ecco, questo torna a casa.]]",
 }
 
@@ -133,7 +149,7 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 	if m == null:
 		return out
 	var heard := m.source == Memory.Source.HEARD
-	for move: int in [Move.MISTAKE, Move.SORRY, Move.DENY, Move.DEFY]:
+	for move: Move in ORDER:
 		if move == Move.MISTAKE and (heard or not MISTAKES.has(m.verb)):
 			continue
 		var o := DialogueOption.make(DialogueOption.Kind.EXPLAIN, LABELS[move])
@@ -156,6 +172,8 @@ static func mercy(mind: NpcMind, other: StringName, m: Memory, move: Move, gave_
 		v += MISTAKE_BONUS
 	if gave_back:
 		v += GAVE_BACK_BONUS
+	if move == Move.SORRY and m.source == Memory.Source.HEARD:
+		v += HONEST_BONUS
 	return v
 
 
@@ -172,6 +190,8 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 	var move := o.move as Move
 	var heard := m.source == Memory.Source.HEARD
 	match move:
+		Move.PROUD:
+			return _proud(s, m, rel, values, ctx, rng)
 		Move.DEFY:
 			m.apologized = true
 			rel.adjust(-5.0, -5.0)
@@ -199,6 +219,9 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 			Hostility.lower(rel)
 			mind.memory.version += 1
 			return s.say_or(&"spiega_fredda", ctx, rng, LINES[&"spiega_fredda"], values)
+	# ammettere conferma quello che aveva solo sentito dire
+	if heard:
+		m.reliability = 1.0
 	# scuse, o "è stato uno sbaglio": se ha addosso roba sua gliela rende adesso
 	var gave_back := _give_back(s, ctx)
 	var line := ""
@@ -226,6 +249,28 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 	mind.memory.version += 1
 	s.over = true
 	return line + s.say_or(&"spiega_rifiuta", ctx, rng, LINES[&"spiega_rifiuta"], values)
+
+
+## "Sì, sono stato io. E lo rifarei.": niente più dubbi (la voce è certa e fresca, e
+## passa di bocca in bocca come vera), stima e fiducia giù, ostile; chi ha poco fegato,
+## davanti a uno che si vanta di una violenza, ha paura e si scansa.
+static func _proud(s: DialogueSession, m: Memory, rel: Relationship, values: Dictionary, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	var mind := s.mind
+	m.apologized = true
+	m.reliability = 1.0
+	m.salience = maxf(m.salience, 1.0)
+	rel.add_suspicion(PROUD_SUSPICION)
+	rel.adjust_lasting(PROUD_AFFECTION, PROUD_TRUST)
+	var level := mind.hostility_toward(AgentState.PLAYER_ID)
+	var violent := Offense.grade_for(mind, m) >= Offense.Grade.VIOLENCE
+	var courage := mind.personality.courage if mind.personality != null else 50.0
+	if violent and courage < PROUD_SCARED_BELOW and level != Hostility.Level.ATTACKING:
+		Hostility.raise(rel, Hostility.Level.FLEEING)
+	elif Hostility.rank(level) < Hostility.rank(Hostility.Level.HOSTILE) and level != Hostility.Level.FLEEING:
+		Hostility.raise(rel, Hostility.Level.HOSTILE)
+	s.over = true
+	mind.memory.version += 1
+	return s.say_or(&"spiega_fiero", ctx, rng, LINES[&"spiega_fiero"], values)
 
 
 ## Rende all'NPC la roba sua che il giocatore ha in tasca. True se gli ha reso qualcosa.

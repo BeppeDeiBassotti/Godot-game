@@ -1284,6 +1284,7 @@ static func lines() -> Dictionary:
 			"Ah, è così che rispondi? Allora fuori dai piedi.",
 			"Bella risposta. Me la scrivo nel quaderno della spesa, alla voce debiti.",
 		],
+		"spiega_fiero": ["E me lo dici pure in faccia, con quella faccia. Adesso so chi sei, caro.", "Lo rifaresti? Allora tienilo lontano da casa mia e da Michele. Sono stata chiara?"],
 		# toni
 		"tono_diretto_bene": [
 			"Ecco, finalmente uno che parla chiaro. Qui gli uomini girano attorno alle cose come le mosche attorno al burro.",

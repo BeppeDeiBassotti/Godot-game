@@ -690,6 +690,7 @@ static func lines() -> Dictionary:
 			"Ah, così? Allora fuori dai piedi, e non <<torni|tornare>>.",
 			"Bella risposta. Me la ricordo quando <<le|ti>> servirà un favore.",
 		],
+		"spiega_fiero": ["<<Lo rifarebbe|Lo rifaresti>>? Allora sappi che ci sono anch'io, e non sono Pina.", "Me lo <<dice|dici>> pure in faccia. Va bene. Adesso so con chi ho a che fare."],
 		# toni (ToneTalk)
 		"tono_diretto_bene": ["Bene. Dritto come un palo. Così mi piace."],
 		"tono_diretto_male": ["Piano con quel tono. Non sono il <<suo|tuo>> mulo."],

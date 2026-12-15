@@ -257,6 +257,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Troppo comodo. Questa giustificazione la firmavi da solo. Via."],
 		"spiega_ripreso": ["Questo me lo riprendo, grazie. Torna al suo posto, come il gesso nella scatola.", "Ecco. Questo torna a casa, e noi due ne riparliamo un'altra volta."],
 		"spiega_sfida": ["Ah, è così? Allora vai via. Lezione finita.", "Bella risposta. Me la segno, e non a margine."],
+		"spiega_fiero": ["E lo rifaresti, anche. Ecco, adesso so che voto darti.", "Almeno non menti. È l'unica cosa giusta che hai detto. Stammi lontano."],
 		"scuse_accettate": ["Scuse accettate. Pagina girata, ma l'orecchia la lascio."],
 		"scuse_fredde": ["Le scuse le ho ricevute. Il voto lo do più avanti."],
 

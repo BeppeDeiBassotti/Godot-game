@@ -499,6 +499,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Troppo comodo. No. Vai."],
 		"spiega_ripreso": ["E questo lo riprendo io.", "Questo torna a casa. Con me."],
 		"spiega_sfida": ["Ah, così? Ok. Via di qui.", "Bella risposta. Me la segno."],
+		"spiega_fiero": ["Lo rifaresti. Ok. Adesso è chiaro. Stammi lontano.", "Almeno non menti. Ma non ti voglio vedere vicino."],
 		# tono (ToneTalk)
 		"tono_diretto_bene": ["Diretto, finalmente. Così risparmiamo tempo."],
 		"tono_diretto_male": ["Ok, il tono. Non serve, davvero."],

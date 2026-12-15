@@ -398,6 +398,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Troppo comodo. Dichiarazione irricevibile. Si allontani."],
 		"spiega_ripreso": ["Questo lo ritiro io. Restituzione d'ufficio.", "Ecco, questo torna al legittimo proprietario. Cioè a me."],
 		"spiega_sfida": ["Bene. Allora si allontani. È un'ordinanza.", "Bella risposta. La metto agli atti, e la ricorderò."],
+		"spiega_fiero": ["E lo dice pure al sindaco. Lo metto agli atti, parola per parola.", "Lo rifarebbe? Allora da oggi, per il municipio, lei non esiste."],
 
 		# tono (ToneTalk)
 		"tono_diretto_bene": ["Chiaro e conciso. Con lei ci si capisce, finalmente."],
