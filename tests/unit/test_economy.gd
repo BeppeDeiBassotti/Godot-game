@@ -306,6 +306,22 @@ func test_at_the_counter_buy_and_sell_always_on_top() -> void:
 	assert_false(s.npc_line.is_empty())
 
 
+func test_shopkeeper_off_shift_does_not_trade() -> void:
+	var m := _mind("pina")
+	_give(m.agent, &"zucca", &"pina")
+	_give(player, &"mela", AgentState.PLAYER_ID)
+	var s := _start(m)
+	s.at_counter = false
+	s.off_shift = true  # tiene bottega ma non è al banco
+	assert_true(TradeTalk.root_options(s).is_empty(), "fuori dal turno niente compra e vendi")
+	var c := Claim.new()
+	c.act = PhraseActs.BUY
+	c.text = "vorrei comprare una zucca"
+	c.amount = -1
+	TradeTalk.say_text(s, c, ctx, rng)
+	assert_true(s.deal == null, "neanche scrivendo")
+
+
 func test_at_the_counter_no_barter() -> void:
 	var m := _mind("pina")
 	_give(m.agent, &"zucca", &"pina")

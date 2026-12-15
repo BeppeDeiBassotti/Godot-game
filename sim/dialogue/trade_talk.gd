@@ -109,8 +109,8 @@ static func root_options(s: DialogueSession) -> Array[DialogueOption]:
 		out.append(_row(OPEN_BUY, "Vorrei comprare qualcosa…"))
 		out.append(_row(OPEN_SELL, "Vorrei vendere delle mie cose…"))
 		return out
-	if not willing(s):
-		return out
+	if not willing(s) or s.off_shift:
+		return out  # chi tiene bottega fuori dal turno non commercia (CounterTalk)
 	if not for_sale(s).is_empty():
 		out.append(_row(OPEN_BUY, "Cosa <<vende|vendi>>?…"))
 	if not offerable(s).is_empty():
@@ -280,6 +280,8 @@ static func say_text(s: DialogueSession, c: Claim, ctx: WorldContext, rng: Rando
 		if total >= 0 and s.deal.side == Deal.Side.BUY:
 			total += s.deal.barter_value  # "ci aggiungo 3 euro"
 		return offer(s, total, ctx, rng)
+	if s.off_shift:
+		return CounterTalk.off_shift_line(s, ctx, rng)
 	if not willing(s):
 		return _say(s, &"commercio_rifiuta", ctx, rng)
 	var side: int = Deal.Side.SELL if c.act == PhraseActs.SELL else Deal.Side.BUY
