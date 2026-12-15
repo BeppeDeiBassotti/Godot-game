@@ -371,6 +371,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Questa scusa è più debole del polso di un moribondo. Vada."],
 		"spiega_ripreso": ["Questo me lo riprendo. Era mio.", "Ecco, questo torna a casa. Con me."],
 		"spiega_sfida": ["Ah sì? Allora fuori dai piedi. E non si ammali.", "Bella risposta. Me la ricorderò, quando verrà in ambulatorio."],
+		"spiega_fiero": ["Lo rifarebbe. Lo annoto come un sintomo. Brutto sintomo.", "Almeno non mente. Ma se viene in ambulatorio, porti qualcun altro a garantire."],
 
 		# scrivere a mano
 		"scritto_chi": ["Di chi parla? Mi faccia un nome, non posso indovinare.", "Chi? Un nome, per favore. Non sono un veggente."],

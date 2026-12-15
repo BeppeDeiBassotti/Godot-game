@@ -4057,6 +4057,14 @@
 				"testo": "Bella risposta, capo. Me la ricordo. Me la scrivo sul muro."
 			}
 		],
+		"spiega_fiero": [
+			{
+				"testo": "Lo rifaresti, capo? Allora io sto di là. Lontano. Più lontano."
+			},
+			{
+				"testo": "Almeno non me la racconti, capo. Ma io le botte le conosco. Ciao."
+			}
+		],
 		"stanza_basta": [
 			{
 				"testo": "Te l'avevo detto, capo! Detto detto! Me la ricordo, questa."

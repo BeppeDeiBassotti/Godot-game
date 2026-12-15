@@ -508,7 +508,8 @@ func brushes_off() -> bool:
 		return false  # il messaggero fermato: la corsa aspetta
 	if WorldState.law.hearing.get("officer", &"") == mind.npc_id:
 		return false  # l'appuntato che contesta un fatto: è lui che ha aperto il discorso
-	var gate := TalkGate.check(mind, GameClock.time.total_hours, is_walking())
+	var at_counter := CounterTalk.at_counter(mind, WorldState.make_context())
+	var gate := TalkGate.check(mind, GameClock.time.total_hours, is_walking(), at_counter)
 	if gate.is_empty():
 		return false
 	var situation: StringName = gate["situation"]

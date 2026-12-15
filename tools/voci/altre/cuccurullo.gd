@@ -398,6 +398,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Troppo comodo. Non me la racconta giusta. Via."],
 		"spiega_ripreso": ["E questo lo prendo io. In custodia.", "Questo torna al proprietario. Lo porto io, per sicurezza."],
 		"spiega_sfida": ["Ah sì? Allora fuori dai piedi. Ci vediamo in tribunale. Cioè, in caserma.", "Bella risposta. Me la ricordo. Me la scrivo, anzi."],
+		"spiega_fiero": ["Lo rifarebbe? Davanti a un pubblico ufficiale? Questa è una confessione, sa.", "Me lo dice in faccia. Bene. Il sottoscritto prende nota, e La tiene d'occhio."],
 		# il tono
 		"tono_diretto_bene": ["Ecco, così si parla. Con Lei almeno si capisce subito."],
 		"tono_diretto_male": ["Non c'è bisogno di dirlo così. Un po' di garbo, prego."],

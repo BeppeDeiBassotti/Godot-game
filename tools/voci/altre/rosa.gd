@@ -176,6 +176,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["No, no. Questa non me la bevo. Fuori dai piedi."],
 		"spiega_ripreso": ["E questo torna a me. Grazie, eh.", "Questo me lo riprendo, tesoro. Era mio prima, e lo resta."],
 		"spiega_sfida": ["Ah, è così? Allora vattene. E stasera lo racconto.", "Bella risposta. Me la ricorderò. Io ricordo tutto."],
+		"spiega_fiero": ["E lo rifaresti pure? Bene, stasera all'osteria lo sanno tutti, parola per parola.", "Me lo dici in faccia, eh. Almeno non sei bugiardo. Solo una bestia."],
 		# eventi del regista
 		"evento_castagnata": ["Castagnata, castagnata! Stasera castagne calde e vino nuovo all'osteria. Chi manca, se ne pente!"],
 		"evento_giro": ["Gente! Un giro per tutti, lo offro io! Godetevelo, che non ricapita presto."],

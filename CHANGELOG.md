@@ -9,9 +9,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **"Ruba" anche da in piedi**: guardando un abitante, accanto a "E parla" compare "Ctrl+E ruba" quando potresti rubargli qualcosa, senza doverti prima accovacciare (`actors/npc/npc.gd`).
+- **"Ruba" anche da in piedi** (PR #326): guardando un abitante, accanto a "E parla" compare "Ctrl+E ruba" quando potresti rubargli qualcosa, senza doverti prima accovacciare (`actors/npc/npc.gd`).
+- **Al banco sempre disponibile** (PR #327): la Pina (e Rosa o Gigi all'osteria) mentre lavora non dice più «devo andare, ho il lavoro» dopo qualche battuta o quando torni a comprare: puoi comprare e vendere quante volte vuoi. Fuori servizio non commercia.
+- **Merce sugli scaffali del negozio** (PR #327): gli scaffali della Pina, dietro il banco e lungo il muro, sono pieni di roba vera (pane, formaggio, salame, frutta, verdura, vino, torce, carte, giochi…): si vede, si prende e si ruba, con le solite conseguenze se qualcuno ti vede.
 
 ### IA NPC
+- **"È vero che…?": ora puoi rispondere davvero**: quando un abitante ti chiede conto di una cosa vista o sentita dire ("È vero che hai messo le mani addosso a Pina o è una chiacchiera?"), al posto del solo "ti chiedo scusa, non succederà più" ci sono "Sì, sono stato io, ma è stato un errore. Ti chiedo scusa." e "Sì, sono stato io. E lo rifarei.", oltre a "Non sono stato io" e "Non sono affari tuoi". Ammettere conferma la voce (e un po' di sincerità conta per il perdono); vantarsene costa stima e fiducia, la voce gira come vera, e chi ha poco fegato, se era una violenza, ha paura di te. Una battuta nuova per ognuno dei 16 abitanti.
 - **Niente più ressa muta davanti a una porta chiusa**: quando in tanti correvano alla stessa porta chiusa a chiave si spingevano attorno allo stesso punto e nessuno bussava; ora chi è già vicino alla porta aspetta accanto, bussa, e chi può (l'appuntato, chi ha un'accetta) la sfonda. E l'appuntato che sente gridare chi è stato ne ha anche il fatto, così lo cerca davvero.
 - **Chi va a vedere non si ferma più davanti al muro**: chi correva a vedere cosa succedeva in una casa chiusa si fermava a cinque metri, fuori, non vedeva niente e se ne andava. Ora arriva alla porta, bussa, e chi può la sfonda.
 - **Chi soccorre un ferito sa chi è stato**: se un abitante arriva per primo, sfonda la porta e rimette in piedi uno che hai colpito, la vittima gli dice che sei stato tu e la cosa arriva all'appuntato. Prima, se nessuno aveva gridato, non lo sapeva nessuno.

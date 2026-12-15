@@ -187,6 +187,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Storie. Va' a raccontarle alle mucche."],
 		"spiega_ripreso": ["E questo me lo riprendo.", "Mh. Questo torna a casa sua."],
 		"spiega_sfida": ["Ah sì? Allora fuori dai piedi.", "Bella risposta. Me la ricordo, neh."],
+		"spiega_fiero": ["Lo rifaresti. Neanche il caprone, che almeno chiede scusa a modo suo.", "Almeno non racconti storie. Ma stai lontano dalle mie bestie, neh."],
 		"mondo_pipi": ["Ehi! Non lì! Neanche la capra la fa davanti a tutti.", "Che porcheria. C'è il gabinetto, o almeno un cespuglio!"],
 
 		# eventi del regista
