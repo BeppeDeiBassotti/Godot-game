@@ -511,6 +511,8 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No. L'accesso all'alloggio è riservato. Regolamento.", "Negativo. Su non sale nessuno, manco il maresciallo."],
 		"soglia_scusa": ["Bene. Si dà atto del ravvedimento.", "Capita. Si archivia senza seguito."],
 		"soglia_sfida": ["Non sono affari miei? Sono un pubblico ufficiale! <<Provi|Prova>> a salire.", "Uè, questa è resistenza! Un altro gradino e <<la|ti>> arresto."],
+		"insulto_pesante_mena": ["Uè! Oltraggio e pure in faccia? Adesso te lo spiego io, con le mani!", "Questo non lo metto a verbale. Questo lo sistemo subito!"],
+		"legge_difesa_creduta": ["Uè. Testimoni non ne tengo, ma la faccia di uno che le ha prese la riconosco. Vado a sentire {vittima}.", "Vabbuò: allora sarebbe stato {vittima} a cominciare. Adesso le domande le faccio a {vittima}, eh."],
 		"soglia_scusa_creduta": ["Uè, vabbuò. Il bagno sta fuori. Per stavolta.", "Mh. Ci credo. Ma la tengo d'occhio, eh."],
 		"soglia_scusa_smascherata": ["Uè, a me queste non le racconta. Giù, e subito.", "Scusa da manuale. Ne ho sentite mille in caserma. Scenda."],
 		"soglia_ignorata": ["Alt! Dico a lei! Si fermi in nome della legge!", "Uè! Resistenza a pubblico ufficiale! Torni qui!"],

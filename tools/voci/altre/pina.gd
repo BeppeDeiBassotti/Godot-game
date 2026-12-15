@@ -493,6 +493,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No no. Di sopra no. Qui sotto quello che <<vuole|vuoi>>, anche i biscotti.", "Neanche per idea. Casa mia non è in vendita, neanche a etti."],
 		"soglia_scusa": ["Ecco, così. <<Torni|Torna>> al banco, che <<le|ti>> faccio vedere il salamino.", "Bene, bene. Capita a tutti di sbagliare scala."],
 		"soglia_sfida": ["Come non sono affari miei? È casa mia! <<Provi|Prova>> a salire e <<vedrà|vedrai>> la bilancia volare.", "Ah, così? Un altro passo e lo sa tutto il paese entro sera."],
+		"insulto_pesante_mena": ["Verme a me? Nel mio negozio? Adesso ti peso io, sulla bilancia!", "Ripeta, se ha coraggio! Ah, l'ha ripetuto? Allora prenda!"],
 		"soglia_scusa_creduta": ["Ah, il bagno! È fuori, in fondo al cortile. Prego, prego.", "Ah, ecco. Capita. Le mie scale ingannano tutti, sono troppo belle."],
 		"soglia_scusa_smascherata": ["Sì, e io vendo il pane a metà prezzo. Giù.", "Questa me la segno sul quaderno, insieme ai debiti. Giù!"],
 		"soglia_ignorata": ["Ehi! Dico a <<lei|te>>! Ma è sordo? Giù!", "Non <<faccia|fare>> finta di niente! Lo sa tutto il paese entro sera!"],

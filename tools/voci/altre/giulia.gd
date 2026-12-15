@@ -595,6 +595,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No, sorry. Di sopra non sale nessuno. Policy della casa.", "Cioè, no. Quello che ti serve è qui sotto, giuro."],
 		"soglia_scusa": ["Ok, tranqui. Capita. Ma di sopra no.", "Perfetto, grazie. Qui sotto quanto vuoi."],
 		"soglia_sfida": ["Non sono affari miei? È casa mia! Prova a salire e chiamo l'appuntato.", "Wow. Un altro gradino e faccio un video e lo mando a tutto il paese."],
+		"insulto_pesante_mena": ["Come scusa? Ok, adesso ti meno. Davvero!", "Ripetilo in faccia! Ah, l'hai già fatto? Allora prendi!"],
 		"soglia_scusa_creduta": ["Ah, ok, il bagno. È di là. Tranquillo.", "Ah. Va beh, capita. Le scale sono uguali."],
 		"soglia_scusa_smascherata": ["Seriamente? Questa scusa è vecchia come il paese. Giù.", "No, dai. Non ci credo nemmeno un po'. Scendi."],
 		"soglia_ignorata": ["Ehi! Ma mi senti? Giù!", "Non fare finta di niente! Torna giù!"],

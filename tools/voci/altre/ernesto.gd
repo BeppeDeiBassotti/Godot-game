@@ -810,6 +810,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No. Di sopra non sale nessuno, neh. Neanche il prete.", "Boja, no. Casa mia è casa mia, come la pietra è pietra."],
 		"soglia_scusa": ["Mh. Va bene. Qui sotto quanto <<vuole|vuoi>>, neh.", "Succede. Ma di sopra no. Siamo intesi."],
 		"soglia_sfida": ["Non sono affari miei? Boja, è casa mia! <<Salga|Sali>>, e vediamo.", "Un altro gradino e <<scende|scendi>> più in fretta di quanto <<è salito|sei salito>>, neh."],
+		"insulto_pesante_mena": ["Boja! Ripetilo, neh! Ripetilo, che adesso te le do!", "A me? Vieni qui, che ti spacco come la legna!"],
 		"soglia_scusa_creduta": ["Mh. Il bagno è fuori, neh. Giù.", "Va bene. Capita. Ma giù."],
 		"soglia_scusa_smascherata": ["Boja, me la conti a me? Giù, neh.", "Mh. Questa non la bevo. Giù, e non ci riprovare."],
 		"soglia_ignorata": ["Ehi! Dico a te, neh! Giù!", "Boja fauss, fai finta di niente? Torna giù!"],

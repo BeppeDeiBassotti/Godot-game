@@ -63,6 +63,7 @@ const LINES := {
 	&"legge_pulito": "[[Niente. Mh. Questo va a suo favore.|Pulito. Lo metto a verbale.]]",
 	&"legge_trovato": "[[E questo cos'è? {cosa}. Bella faccia tosta.|Niente da nascondere, eh? E {cosa}?]]",
 	&"legge_difesa": "[[Mi risulta, sì: ha cominciato {vittima}. Legittima difesa. Vada.|È vero, me l'hanno detto anche altri: {vittima} le è venuto addosso per primo. Chiuso.]]",
+	&"legge_difesa_creduta": "[[Mh. Nessuno me l'ha detto, ma lei ha l'aria di uno che le ha prese. Vado a sentire {vittima}.|Così sarebbe stato {vittima} a cominciare. Va bene: adesso le domande le faccio a {vittima}.]]",
 	&"legge_difesa_no": "[[Difeso? A me non risulta proprio.|Non c'è nessuno che lo dica. Solo lei.]]",
 	&"legge_colpa_creduta": "[[{altro}? Mh. Non mi stupirebbe. Vado a sentire {altro}.|{altro}, dice. Va bene. Per ora lei può andare.]]",
 	&"legge_colpa_no": "[[Dare la colpa agli altri. Comodo. Non le credo, e questo peggiora le cose.|{altro}? Ma mi faccia il piacere. Bugie a un pubblico ufficiale!]]",
@@ -257,6 +258,11 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 			values["vittima"] = MemoryText.name_of(h.get("victim", &""), s.names)
 			if proof != null:
 				situation = &"legge_difesa"
+				outcome = EXCUSED
+			elif Persuasion.passes(Defense.self_defense_chance(cop, h), cop.npc_id, Persuasion.Kind.DECEIVE, ctx):
+				# nessuno lo può dire, ma gli crede: ora è l'altro ad aver cominciato
+				s.pending_facts.append(Defense.attacked_first_memory(h, ctx.total_hours()))
+				situation = &"legge_difesa_creduta"
 				outcome = EXCUSED
 			else:
 				situation = &"legge_difesa_no"

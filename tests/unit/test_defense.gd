@@ -218,3 +218,69 @@ func test_a_villager_asks_why_before_deciding() -> void:
 	s.choose_option(s.options().filter(func(o: DialogueOption) -> bool: return o.move == AlarmTalk.Move.SELF_DEFENSE)[0], ctx, rng)
 	assert_true(s.over and note.questioned)
 	assert_eq(note.role, AlarmRules.Role.CONFRONT, "non risulta che Don Livio abbia cominciato: Ernesto gli va addosso")
+
+
+## Richiesta dell'utente del 15/12/2026: senza testimoni la legittima difesa passa dal
+## carisma; se l'appuntato ci crede, ora è la vittima ad aver cominciato.
+func test_self_defense_without_witness_is_charisma() -> void:
+	var cop := _mind(&"cuccurullo")
+	var unseen := Defense.self_defense_chance(cop, _charge())
+	var seen := Defense.self_defense_chance(cop, _charge(true))
+	assert_true(unseen > seen and seen > 0.0, "più difficile se l'ha visto: %.2f > %.2f" % [unseen, seen])
+	cop.relationship_with(P).trust = 80.0
+	assert_true(Defense.self_defense_chance(cop, _charge()) > unseen, "chi si fida ci crede di più")
+	var first := Defense.attacked_first_memory(_charge(), 101.0)
+	assert_eq(first.subject, &"don_livio")
+	assert_eq(first.object, P)
+	assert_true(first.game_time < 100.0, "prima del fatto")
+	assert_true(Justice.credible(first), "basta per muoversi")
+	assert_false(Justice.proves(first), "ma sentito dire non basta per la cella")
+	# con quel ricordo il pugno del giocatore diventa legittima difesa
+	var punch := Memory.new()
+	punch.subject = P
+	punch.verb = &"hit"
+	punch.object = &"don_livio"
+	punch.game_time = 100.0
+	punch.source = Memory.Source.SEEN
+	cop.memory.add(punch)
+	assert_false(Justice.self_defense(cop, punch))
+	cop.memory.add(first)
+	assert_true(Justice.self_defense(cop, punch), "si è solo difeso")
+
+
+## Nel colloquio la riga senza testimone porta la percentuale; se regge si chiude con
+## EXCUSED e il fatto nuovo arriva all'appuntato.
+func test_believed_self_defense_turns_the_case() -> void:
+	var cop := _mind(&"cuccurullo")
+	cop.relationship_with(P).trust = 100.0
+	var book := LawBook.new()
+	book.start_pursuit(P, 100.2)
+	var ctx := WorldContext.new()
+	ctx.rng = seeded_rng()
+	ctx.day = 5
+	ctx.hour = 4.5
+	ctx.items = ItemRegistry.new()
+	ctx.player = AgentState.create(P)
+	ctx.places[&"piazza"] = PlaceInfo.new()
+	ctx.player_place = &"piazza"
+	ctx.npc_places[cop.npc_id] = &"piazza"
+	ctx.minds = {&"cuccurullo": cop}
+	ctx.law = book
+	book.hearing = _charge()
+	book.hearing.merge({"officer": cop.npc_id, "culprit": P, "asked": false, "outcome": "", "said": "", "in_cell": false, "liar": false,
+		"places": [] as Array[StringName], "people": [] as Array[StringName]})
+	var base: PhraseBook = load("res://data/dialogue/base_phrases.tres")
+	var menu: DialogueMenu = load("res://data/dialogue/scelte_base.tres")
+	var s := DialogueSession.start(cop, ctx, [base], menu, ctx.rng, {})
+	var all := s.options()
+	Persuasion.annotate(all, s, ctx)
+	var row: DialogueOption = all.filter(func(o: DialogueOption) -> bool: return o.move == LawTalk.Move.SELF_DEFENSE)[0]
+	assert_true(row.chance > 0, "senza testimoni c'è la percentuale")
+	var believed := Persuasion.passes(Defense.self_defense_chance(cop, book.hearing), cop.npc_id, Persuasion.Kind.DECEIVE, ctx)
+	s.choose_option(row, ctx, ctx.rng)
+	assert_true(s.over)
+	if believed:
+		assert_eq(book.hearing["outcome"], LawTalk.EXCUSED)
+		assert_eq(s.last_situation, &"legge_difesa_creduta")
+	else:
+		assert_eq(s.last_situation, &"legge_difesa_no")

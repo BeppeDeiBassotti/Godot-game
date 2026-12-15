@@ -183,7 +183,7 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 				if wrong != null:
 					_mark(o, Kind.CONVINCE, apology_chance(s.mind, wrong), _apology_factors(s.mind, wrong), true)
 			DialogueOption.Kind.PRESS:
-				if o.act == PhraseActs.THREAT:
+				if o.act == PhraseActs.THREAT or o.act == PhraseActs.DEATH_THREAT:
 					_mark(o, Kind.INTIMIDATE, threat_chance(s, ctx), _threat_factors(s, ctx))
 				elif o.act == PhraseActs.CALM:
 					_mark(o, Kind.CONVINCE, PressTalk.calm_chance(s, ctx), _calm_factors(s, ctx))
@@ -200,6 +200,9 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.CONVINCE, LawTalk.search_chance(s), LawTalk.explain_factors(s))
 				elif o.move == LawTalk.Move.BLAME and o.person != &"":
 					_mark(o, Kind.DECEIVE, LawTalk.blame_chance(s, o, ctx), LawTalk.explain_factors(s))
+				elif o.move == LawTalk.Move.SELF_DEFENSE and Defense.attacked_first(ctx.minds, s.law_ask) == null:
+					# con un testimone regge da sé (niente percentuale); senza, è carisma
+					_mark(o, Kind.DECEIVE, Defense.self_defense_chance(s.mind, s.law_ask), LawTalk.explain_factors(s))
 				elif o.move == LawTalk.Move.BRIBE:
 					_mark(o, Kind.CONVINCE, Defense.bribe_chance(s.mind, s.law_ask), LawTalk.explain_factors(s))
 				elif o.move == LawTalk.Move.THREATEN:

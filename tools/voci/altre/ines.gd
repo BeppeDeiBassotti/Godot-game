@@ -1473,6 +1473,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No, di sopra non sale nessuno. Neanche la Rosa.", "Neanche per idea. Quello che ti serve è qui sotto."],
 		"soglia_scusa": ["Ecco, bravo. Di sopra non c'è niente per te.", "Va bene, capita. Ma su non si sale, su."],
 		"soglia_sfida": ["Non sono affari miei? È casa mia! Prova a salire e chiamo Ernesto.", "Bella questa! Un gradino ancora e vedi il mattarello."],
+		"insulto_pesante_mena": ["Madonna santa! Vieni qui, che il mattarello ce l'ho in mano!", "A me? Adesso ti do una lezione che tua madre non ti ha dato!"],
 		"soglia_scusa_creduta": ["Ah, il bagno! È di là, caro. In fondo.", "Ah, va bene. Capita, capita."],
 		"soglia_scusa_smascherata": ["Sì, sì, raccontala a un altro. Giù.", "Credi che sia nata ieri? Scendi."],
 		"soglia_ignorata": ["Ehi! Dico a te! Giù subito!", "Non fare il sordo! Ernesto!"],

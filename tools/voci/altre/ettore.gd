@@ -507,6 +507,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No. Di sopra non salgono neanche i pazienti gravi.", "Neanche per idea. Lassù è zona sterile. Cioè, casa mia."],
 		"soglia_scusa": ["Ecco. <<Torni|Torna>> pure giù. Nessun danno, per ora.", "Va bene. Capita a tutti di sbagliare scala. A me no, ma capita."],
 		"soglia_sfida": ["Non sono affari miei? È casa mia! <<Salga|Sali>> ancora e chiamo l'appuntato.", "Bella questa. Un altro passo e la diagnosi <<gliela|te la>> faccio io. E non <<Le|ti>> piacerà."],
+		"insulto_pesante_mena": ["Come mi ha chiamato? Adesso le rompo il naso e poi glielo rimetto a posto io!", "Primo, non nuocere. Ma per lei faccio un'eccezione!"],
 		"soglia_scusa_creduta": ["Ah. Il bagno è al piano di sotto, in fondo. Prego.", "Capisco. Un errore di orientamento, succede."],
 		"soglia_scusa_smascherata": ["Diagnosi: bugia. Prognosi: scende subito.", "Non mi convince. Per niente. Giù, per favore."],
 		"soglia_ignorata": ["Ehi! Dico a lei! Lassù non si sale!", "Non faccia il sordo, ho studiato anche le orecchie. Giù!"],

@@ -1477,6 +1477,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No, campione. Di sopra non sale nessuno. Neanche io, senza permesso.", "Neanche per idea. Quello che ti serve è qui sotto, nel bicchiere."],
 		"soglia_scusa": ["Ecco, bravo campione. Qui sotto si sta meglio, c'è il vino.", "Capita. Ai miei tempi sbagliavo porta anch'io. Ogni sera."],
 		"soglia_sfida": ["Non sono affari miei? È casa mia, campione! Prova a salire e vedi.", "Bella questa. Un gradino ancora e chiamo la Rosa. E lei è peggio di me."],
+		"insulto_pesante_mena": ["Verme a me, campione? Vieni qui che te lo faccio vedere io il verme!", "Adesso basta! Fuori le mani, che te le do!"],
 		"soglia_scusa_creduta": ["Ah, il bagno! Di là, campione. In fondo.", "Ah, ok, ok. Capita a tutti. A me anche da sobrio."],
 		"soglia_scusa_smascherata": ["Sì, sì, e io sono il papa. Giù, campione.", "Questa la racconti alla Rosa. Vedi se ci crede. Giù."],
 		"soglia_ignorata": ["Ehi! Campione! Dico a te!", "Oh! Fai finta di niente? Torna giù!"],
