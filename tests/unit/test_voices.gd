@@ -64,7 +64,7 @@ const OTHERS := {
 	"accusa_offeso": [], "accusa_nega": [], "accusa_basta": [],
 	# parolacce e insulti (CrudeTalk), corteggiamento (FlirtTalk, IntentTalk)
 	"parolaccia_offeso": [], "parolaccia_basta": [], "parolaccia_ride": [], "parolaccia_niente": [],
-	"insulto_pesante_caccia": [], "insulto_pesante_ferito": [], "insulto_pesante_gelo": [],
+	"insulto_pesante_caccia": [], "insulto_pesante_ferito": [], "insulto_pesante_gelo": [], "insulto_pesante_mena": [],
 	"flirt_gelo": [], "flirt_impegnato": ["chi"], "flirt_troppo": [], "flirt_basta": [], "flirt_ride": [],
 	"flirt_imbarazzo": [], "flirt_arrossisce": [], "flirt_gradito": [], "flirt_ricambia": [], "flirt_bambino": [],
 	"intento_corte": ["ora"],

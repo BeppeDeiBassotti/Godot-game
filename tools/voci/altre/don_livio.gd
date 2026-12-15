@@ -486,6 +486,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No, figliolo. Cioè, mi dispiace, ma in canonica non sale nessuno.", "Ehm, no. Quello che le serve è qui, in chiesa. Lassù non c'è niente."],
 		"soglia_scusa": ["Ecco, bene. Ehm, può capitare. Qui sotto quanto vuole.", "Deo gratias. Cioè, grazie. Di sopra non c'è niente per lei, davvero."],
 		"soglia_sfida": ["Non sono affari miei? Ehm, è casa mia! Cioè, della Curia. Ma ci abito io!", "Santo cielo! Un altro gradino e suono la campana. Cioè, chiamo gente!"],
+		"insulto_pesante_mena": ["Che il Signore mi perdoni, ma adesso le do uno schiaffo!", "Porgere l'altra guancia? Prima porgo la mano! Venga qui!"],
 		"soglia_scusa_creduta": ["Ah, ehm, certo. Il bagno è fuori, in fondo al cortile. Il Signore la accompagni.", "Oh, un equivoco. Succede, succede anche a me. Cioè, no. Ma succede."],
 		"soglia_scusa_smascherata": ["Figliolo, la bugia ha le gambe corte. E le scale sono lunghe. Giù.", "Mh. Questa la porto in confessione al posto suo. Scenda, per carità."],
 		"soglia_ignorata": ["Ehi! Ehm, dico a lei! Santo cielo, scenda!", "Non faccia finta di niente! Il Signore vede tutto. E anch'io!"],

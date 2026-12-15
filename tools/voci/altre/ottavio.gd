@@ -470,6 +470,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No. Su non sale nessuno.", "No. Neanche Ginevra sale."],
 		"soglia_scusa": ["Mh. Bene. Resta giù.", "Va bene. Giù si sta meglio."],
 		"soglia_sfida": ["Non sono affari miei? È casa mia. Prova.", "Un gradino. Uno. E vedi."],
+		"insulto_pesante_mena": ["Ah sì? Vieni qui.", "Ripetilo. Da vicino."],
 		"soglia_scusa_creduta": ["Mh. Fuori. Il bagno.", "Va bene."],
 		"soglia_scusa_smascherata": ["No. Giù.", "Non ci credo. Giù."],
 		"soglia_ignorata": ["Ehi. Ehi!", "Giù. Ho detto giù."],

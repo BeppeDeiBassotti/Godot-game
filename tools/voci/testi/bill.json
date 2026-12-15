@@ -5158,6 +5158,14 @@
 			{
 				"testo": "Dopo, capo. Dopo."
 			}
+		],
+		"insulto_pesante_mena": [
+			{
+				"testo": "Capo! Così no! Adesso Bill te le dà, eh!"
+			},
+			{
+				"testo": "Verme a Bill? Bill ti fa vedere il verme, capo!"
+			}
 		]
 	}
 }

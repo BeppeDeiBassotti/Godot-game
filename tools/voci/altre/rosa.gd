@@ -449,6 +449,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["No, tesoro, no. Di sopra non sale nessuno. Nessuno!", "Madonna, no. Quello che ti serve è qui sotto, al banco."],
 		"soglia_scusa": ["Ecco, così. Torna giù, tesoro, che ti offro un caffè.", "Capita, capita. Ma di sopra no, eh. Qui sotto quanto vuoi."],
 		"soglia_sfida": ["Non sono affari miei? È casa mia, tesoro! Prova a salire e ti tiro il mestolo!", "Bella questa! Un altro gradino e chiamo mezzo paese. Mezzo!"],
+		"insulto_pesante_mena": ["Come mi hai chiamata, tesoro? Adesso ti insegno io il mestolo!", "Ripetilo! Ripetilo che ti faccio nero!"],
 		"soglia_scusa_creduta": ["Ah, il bagno, tesoro! Fuori, in fondo.", "Ah, va bene, capita. Le scale fanno brutti scherzi."],
 		"soglia_scusa_smascherata": ["Sì, tesoro, e io sono la regina. Giù.", "Questa scusa la conosco: me la diceva Gigi. Giù!"],
 		"soglia_ignorata": ["Ehi! Tesoro! Dico a te!", "Non fare finta di niente! Giù, o ti tiro il mestolo!"],

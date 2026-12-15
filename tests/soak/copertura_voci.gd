@@ -46,7 +46,9 @@ const ONLY := {
 ## Situazioni che un bambino non dice mai (inizio dell'id).
 const NOT_FOR_CHILDREN: Array[String] = ["flirt_", "tra_corte", "tra_saluto_coppia", "tra_saluto_cotta", "chiedi_legame_coppia", "chiedi_legame_cotta", "chiedi_legame_ex", "intento_corte", "offerta_si", "offerta_indignato", "offerta_no", "commercio_",
 	# nell'allarme di paese un bambino scappa e basta (AlarmRules.scores)
-	"allarme_a", "allarme_c", "allarme_d", "allarme_g", "allarme_m", "allarme_n", "allarme_p", "allarme_s", "allarme_v", "allarme_z"]
+	"allarme_a", "allarme_c", "allarme_d", "allarme_g", "allarme_m", "allarme_n", "allarme_p", "allarme_s", "allarme_v", "allarme_z",
+	# un bambino non risponde a un insulto con le mani (CrudeTalk.swings)
+	"insulto_pesante_mena"]
 ## Situazioni che dice solo un bambino.
 const ONLY_CHILDREN: Array[String] = ["offerta_bambino", "flirt_bambino"]
 ## Segnaposto che ogni battuta può usare, qualunque situazione sia.

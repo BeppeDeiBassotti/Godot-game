@@ -28,6 +28,12 @@ const CHECK_HOURS := 1.0
 const LIE_FACTOR := 1.25
 ## Quanto aiuta farsi perquisire ed essere puliti.
 const CLEAN_BONUS := 0.25
+## Legittima difesa senza testimoni: da dove si parte, se l'appuntato ha visto il fatto,
+## quanto aiuta che la vittima sia nota per menare, e quanto prima del fatto la si mette.
+const SELF_DEFENSE_BASE := 0.45
+const SELF_DEFENSE_SEEN_BASE := 0.2
+const SELF_DEFENSE_RECORD := 0.25
+const SELF_DEFENSE_LEAD_HOURS := 0.05
 ## Dare la colpa a un altro: da qui si parte.
 const BLAME_BASE := 0.15
 const BLAME_THERE := 0.25    ## l'altro era lì
@@ -51,7 +57,7 @@ const MAX_CHOICES := 5
 static func charge_from(worst: Memory, arrest: bool, fact_text: String, hours: float, fine: int, bail: bool) -> Dictionary:
 	return {
 		"verb": worst.verb if worst != null else &"", "victim": worst.object if worst != null else &"",
-		"place": worst.place if worst != null else &"", "hour": worst.game_time if worst != null else 0.0,
+		"place": worst.place if worst != null else &"", "hour": worst.started() if worst != null else 0.0,
 		"seen": worst != null and worst.source == Memory.Source.SEEN,
 		"source": worst.heard_from if worst != null else &"",
 		"arrest": arrest, "fatto": fact_text, "hours": hours, "fine": fine, "bail": bail,
@@ -154,6 +160,41 @@ static func attacked_first(minds: Dictionary, charge: Dictionary) -> Memory:
 			if gap >= 0.0 and gap <= Justice.SELF_DEFENSE_HOURS:
 				return first
 	return null
+
+
+## "Mi sono solo difeso: ha cominciato lui" senza nessuno che lo possa dire
+## (richiesta dell'utente del 15/12/2026: discolparsi con il carisma e far incolpare
+## l'altro): quanto è credibile (0..1). Meno se l'appuntato ha visto il fatto, di più se
+## sa che la vittima è una che mena (Offense) e se si fida del giocatore.
+static func self_defense_chance(asker: NpcMind, charge: Dictionary) -> float:
+	var victim: StringName = charge.get("victim", &"")
+	if victim == &"" or victim == asker.npc_id:
+		return 0.0
+	var c := SELF_DEFENSE_SEEN_BASE if bool(charge.get("seen", false)) else SELF_DEFENSE_BASE
+	c += asker.trust_for(AgentState.PLAYER_ID) / 150.0
+	if Offense.grade(asker, victim) >= Offense.Grade.VIOLENCE:
+		c += SELF_DEFENSE_RECORD
+	return clampf(c, 0.0, 0.9)
+
+
+## Il ricordo che l'appuntato si fa quando crede alla legittima difesa: la vittima ha
+## colpito per prima il giocatore, poco prima del fatto. Sentito dire dal giocatore: da
+## solo non basta per la cella (Justice.proves), ma se l'appuntato aveva visto la
+## vittima menare il giocatore, quello sì, e allora va a prendere lei.
+static func attacked_first_memory(charge: Dictionary, now: float) -> Memory:
+	var m := Memory.new()
+	m.subject = charge["victim"]
+	m.verb = &"hit"
+	m.object = AgentState.PLAYER_ID
+	m.place = charge["place"]
+	m.game_time = float(charge["hour"]) - SELF_DEFENSE_LEAD_HOURS
+	m.learned_time = now
+	m.source = Memory.Source.HEARD
+	m.heard_from = AgentState.PLAYER_ID
+	m.origin = AgentState.PLAYER_ID
+	m.reliability = 0.6
+	m.emotional_weight = -30.0
+	return m
 
 
 ## Dare la colpa a `other`: quanto è credibile (0..1). Zero se chi interroga ha visto.

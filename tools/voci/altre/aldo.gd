@@ -517,6 +517,7 @@ static func lines() -> Dictionary:
 		"soglia_rifiuta": ["Richiesta respinta. Di sopra non si sale.", "No. Non è prevista deroga."],
 		"soglia_scusa": ["Bene. Errore di percorso, capita. L'ufficio è da questa parte.", "Si prende atto. Si archivia senza conseguenze."],
 		"soglia_sfida": ["Non sono affari miei? È il mio domicilio! Un altro passo e procedo.", "Ah, sì? Si sale e si chiama l'appuntato. A norma di legge."],
+		"insulto_pesante_mena": ["Verme a me? A me, il sindaco? Adesso le faccio vedere io!", "Questo è troppo! Venga qui, che le do la lezione che merita!"],
 		"soglia_scusa_creduta": ["Ah. Capisco. Il bagno è fuori, sul retro. Ma faccia attenzione dove mette i piedi.", "Va bene. Un equivoco. Mettiamola così."],
 		"soglia_scusa_smascherata": ["Non mi racconti storie. Ne ho sentite di migliori in consiglio comunale. Giù.", "Mh. Una scusa così la scrivo nel verbale delle cose ridicole. Scenda."],
 		"soglia_ignorata": ["Dico a lei! Ehi! Questa è violazione di domicilio!", "Non faccia finta di non sentire! Ne risponderà!"],
