@@ -7,6 +7,9 @@ extends RefCounted
 ##   niente baratto: è un'attività, si paga in soldi (13/12/2026);
 ## - "Vorrei comprare qualcosa…" e "Vorrei vendere delle mie cose…" stanno sempre in
 ##   cima al menu (TradeTalk.root_options);
+## - al banco è sempre disponibile (14/12/2026): il turno non gli mette fretta, non taglia
+##   corto dopo qualche battuta (TalkEnd, Hurry) e non tira dritto (TalkGate). Restano
+##   solo le urgenze vere (terrore, soccorso, un morto da denunciare);
 ## - mentre lavora non si mette a chiacchierare: "Non vorrei essere scortese, ma ora sto
 ##   lavorando. Vuoi comprare qualcosa? Se vuoi fare due chiacchiere troviamo un momento
 ##   più adatto", ognuno con la sua voce;

@@ -185,6 +185,21 @@ func test_important_commitment_cuts_the_talk_short() -> void:
 	assert_true(s.npc_line.contains("la messa"), s.npc_line)
 
 
+func test_at_the_counter_never_in_a_hurry() -> void:
+	var pina := _mind("pina")
+	pina.agenda.add(&"negozio", "Il negozio", [&"x"], ctx.total_hours() - 0.1, 8.0, 0.9)
+	(pina.agent.needs[&"fame"] as Need).value = 5.0
+	var s := _start(pina)
+	s.at_counter = true  # al lavoro dietro il banco
+	s.turns = TalkEnd.LONG_TURNS + 20
+	assert_true(TalkEnd.reason(s, ctx).is_empty(), "al banco non taglia corto: il suo lavoro è servire")
+	pina.hurry = {"volte": 5.0, "fino": ctx.total_hours() + 4.0}
+	assert_eq(Hurry.opening(s, ctx, rng), "", "e non manda via chi torna a comprare")
+	assert_false(s.over)
+	assert_true(TalkGate.check(pina, ctx.total_hours(), true, true).is_empty(), "al banco non tira dritto")
+	assert_false(TalkGate.check(pina, ctx.total_hours(), true, false).is_empty(), "fuori dal banco con fretta sì")
+
+
 func test_minor_commitment_does_not() -> void:
 	var giulia := _mind("giulia")
 	giulia.agenda.add(&"giro", "Un giro", [&"x"], ctx.total_hours() - 0.1, 1.0, 0.3)
