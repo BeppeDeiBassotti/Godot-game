@@ -10,6 +10,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Interazione
 - **Al banco sempre disponibile** (PR #327): la Pina (e Rosa o Gigi all'osteria) mentre lavora non dice più «devo andare, ho il lavoro» dopo qualche battuta o quando torni a comprare: puoi comprare e vendere quante volte vuoi. Fuori servizio non commercia.
+- **Merce sugli scaffali del negozio** (PR #327): gli scaffali della Pina, dietro il banco e lungo il muro, sono pieni di roba vera (pane, formaggio, salame, frutta, verdura, vino, torce, carte, giochi…): si vede, si prende e si ruba, con le solite conseguenze se qualcuno ti vede.
 
 ### IA NPC
 - **Niente più ressa muta davanti a una porta chiusa**: quando in tanti correvano alla stessa porta chiusa a chiave si spingevano attorno allo stesso punto e nessuno bussava; ora chi è già vicino alla porta aspetta accanto, bussa, e chi può (l'appuntato, chi ha un'accetta) la sfonda. E l'appuntato che sente gridare chi è stato ne ha anche il fatto, così lo cerca davvero.
