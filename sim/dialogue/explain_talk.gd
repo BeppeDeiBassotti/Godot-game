@@ -74,6 +74,7 @@ const TO_YOUR_FACE := {
 	&"hit": ["<<ha|hai>> messo le mani addosso a {padrone}", "mi <<ha|hai>> messo le mani addosso"],
 	&"knocked_out": ["<<ha|hai>> pestato {padrone}", "mi <<ha|hai>> pestato"],
 	&"threatened": ["<<ha|hai>> minacciato {padrone}", "mi <<ha|hai>> minacciato"],
+	&"intimidated": ["<<ha|hai>> fatto il prepotente con {padrone}", "<<ha|hai>> fatto il prepotente con me"],
 	&"hurt_animal": ["<<ha|hai>> fatto male a una bestia di {padrone}", "<<ha|hai>> fatto male a una mia bestia"],
 	&"killed_animal": ["<<ha|hai>> ammazzato una bestia di {padrone}", "<<ha|hai>> ammazzato una mia bestia"],
 }

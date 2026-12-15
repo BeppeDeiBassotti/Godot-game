@@ -202,9 +202,11 @@ func test_threat_scares_the_meek_and_ends_the_talk() -> void:
 	assert_eq(livio.hostility_toward(ME), Hostility.Level.FLEEING)
 	var told := false
 	for m in s.pending_facts:
-		told = told or m.verb == PressTalk.VERB_THREAT
+		told = told or m.verb == PressTalk.VERB_INTIMIDATED  # a mani vuote: una prepotenza
 	assert_true(told, "e lo racconterà")
-	assert_true(MemoryText.VERBS.has(PressTalk.VERB_THREAT) and MindMemory.JUDGED.has(PressTalk.VERB_THREAT))
+	for verb: StringName in [PressTalk.VERB_THREAT, PressTalk.VERB_INTIMIDATED]:
+		assert_true(MemoryText.VERBS.has(verb) and MindMemory.JUDGED.has(verb), String(verb))
+	assert_eq(Offense.GRADES[PressTalk.VERB_INTIMIDATED], Offense.Grade.NUISANCE, "non è violenza")
 
 
 func test_threat_is_a_challenge_for_the_fierce() -> void:

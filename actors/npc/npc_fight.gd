@@ -13,6 +13,7 @@ extends RefCounted
 ## TODO(dopo la 1.0): armi da fuoco in mano agli abitanti.
 ## Chi è venuto ad affrontarti per una cosa fatta a un altro (allarme di paese, scheda 26)
 ## mena a mani nude: mette via quello che ha in mano (AlarmRules.bare_handed).
+## Nessuno mena chi è in cella, né chi l'appuntato sta interrogando (Justice.holds_back).
 
 ## Oltre questa distanza lascia perdere e torna alle sue cose (il grado scende col tempo).
 const ENGAGE_DISTANCE := 20.0
@@ -47,6 +48,8 @@ func update(delta: float, target: Character, dist: float) -> bool:
 		_lower_guard()
 		_put_away()
 		return false
+	if target.agent != null and Justice.holds_back(_npc.mind.npc_id, target.agent.id, WorldState.law, WorldState.policing.officer()):
+		return _hold_back(delta, target)
 	if target.agent != null and WorldState.alarm_watch.bare_handed(_npc.mind.npc_id, target.agent.id):
 		_stow()
 	else:
@@ -72,6 +75,23 @@ func update(delta: float, target: Character, dist: float) -> bool:
 		_npc.announce_swing(_windup)
 		if _npc.model != null:
 			_npc.model.play_action(&"pugno")
+	return true
+
+
+## Si trattiene (Justice.holds_back): con l'appuntato che gli parla aspetta lì e lo
+## guarda storto (true: se ne sta occupando); con l'altro in cella lascia perdere e torna
+## alle sue cose (false). In tutti e due i casi glielo dice, una volta.
+func _hold_back(delta: float, target: Character) -> bool:
+	_windup = -1.0
+	_lower_guard()
+	if _npc.voice.can_speak():
+		_npc.say_line(_npc.line_for(&"rissa_trattenuta", Justice.LINES[&"rissa_trattenuta"]))
+		_npc.voice.hush(6.0)
+	if WorldState.law.is_jailed(target.agent.id):
+		_put_away()
+		return false
+	_npc.move_input = Vector3.ZERO
+	_npc.face(target.global_position, delta)
 	return true
 
 

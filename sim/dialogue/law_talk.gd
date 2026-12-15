@@ -290,6 +290,21 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 	return line
 
 
+
+## Il giocatore ha chiuso il colloquio senza rispondere (Esc, CallOut.walked_off): ha
+## rotto il discorso per passare all'azione. Fuori dalla cella è resistenza, come "Io con
+## lei non vengo" (qualche secondo di vantaggio, poi lo insegue); in cella è silenzio.
+## Restituisce la battuta che l'appuntato gli grida dietro.
+static func walk_off(s: DialogueSession) -> StringName:
+	var h := s.law_ask
+	var in_cell := bool(h.get("in_cell", false))
+	h["outcome"] = NOT_BELIEVED if in_cell else REFUSED
+	h["said"] = "(se ne va senza rispondere)"
+	h["step"] = ""
+	s.law_ask = {}
+	s.over = true
+	return &"legge_non_creduto" if in_cell else &"legge_resiste"
+
 ## L'esito di un alibi o di un testimone: colto subito se chi interroga lo sa già (l'ha
 ## visto lui), altrimenti va a verificare e il verdetto arriva dopo (hearing["check"]).
 ## Restituisce [situazione, esito].

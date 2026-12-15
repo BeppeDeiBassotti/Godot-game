@@ -173,7 +173,7 @@ func excuse(culprit: StringName) -> void:
 
 ## L'appuntato ha raggiunto chi inseguiva: multa (se può pagarla) o cella. Restituisce la
 ## battuta da dire {situation, values}, o {} se non c'è più niente da fare.
-func confront(culprit: StringName) -> Dictionary:
+func confront(culprit: StringName, confessed := false) -> Dictionary:
 	var book: LawBook = _w.law
 	var cop_id := officer()
 	var cop: NpcMind = _w.minds.get(cop_id)
@@ -206,6 +206,12 @@ func confront(culprit: StringName) -> Dictionary:
 		jail(culprit, hours, Justice.BAIL_PER_HOUR)
 		values["ore"] = str(int(hours))
 		return {"situation": &"legge_multa_niente", "values": values}
+	if not bool(c.get("proven", true)) and not confessed and not book.is_liar(culprit):
+		# solo sentito dire, non ha confessato e non è stato colto a mentire: senza prove
+		# niente cella, una diffida (regola dell'utente del 15/12/2026)
+		book.settle(culprit, now)
+		_w.npc_event.emit(cop_id, &"diffida", {"chi": culprit, "fatto": fact_text})
+		return {"situation": &"legge_diffida", "values": values}
 	var h: float = c["hours"]
 	values["ore"] = str(int(ceilf(h)))
 	jail(culprit, h, c["bail"])

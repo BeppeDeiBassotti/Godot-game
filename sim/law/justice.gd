@@ -43,6 +43,11 @@ const ARREST_HOURS := {
 	# spaccio, e chi ha investito uno ed è scappato
 	&"cooks_drugs": 24.0, &"impersonates": 12.0, &"deals": 12.0, &"ran_over": 48.0,
 }
+## Senza prove niente cella (regola dell'utente del 15/12/2026): un fatto da cella solo
+## sentito dire (la parola della vittima, una voce) porta al colloquio e a una diffida,
+## non all'arresto, a meno che confessi o sia colto a mentire (WorldLaw.confront). Fanno eccezione i fatti così gravi
+## che basta il sospetto: un morto, uno quasi ammazzato, spari in paese.
+const GRAVE_ON_SUSPICION: Array[StringName] = [&"killed", &"nearly_killed", &"shot_in_village", &"ran_over"]
 ## Fatti per cui non c'è cauzione.
 const NO_BAIL: Array[StringName] = [&"nearly_killed", &"killed", &"ran_over", &"shot_in_village"]
 ## Più di così in cella non si sta in una volta.
@@ -83,6 +88,8 @@ const RETRY_HOURS := 4.0
 ## Battute di ripiego (situazioni di frasario facoltative, stesso id). {chi} = il
 ## colpevole, {fatto}, {multa}, {ore}.
 const LINES := {
+	&"legge_diffida": "[[Prove non ne ho, e senza prove in cella non ci va nessuno. Ma la diffido: {fatto}, e se succede ancora ci rivediamo.|Per stavolta è la sua parola contro un'altra. La diffido, e lo metto a verbale. Righi dritto.]]",
+	&"rissa_trattenuta": "[[<<Ringrazi|Ringrazia>> che c'è l'appuntato, <<sa|sai>>!|Con <<lei|te>> faccio i conti dopo, <<stia|stai>> tranquillo.|Fortuna <<sua|tua>> che c'è gente. Ma non finisce qui.]]",
 	&"legge_alt": "[[Alt! <<Lei|Tu>>! Fermo dove <<sta|stai>>!|Ehi, <<Lei|tu>>! In nome della legge, fermo!|Fermo lì! Favorisca i documenti!]]",
 	&"legge_multa": "[[Si dà atto che {fatto}. Sono {multa} di multa.|Favorisca i documenti. Per il fatto che {fatto}: {multa}, e ringrazi.|Verbale: {fatto}. La multa è di {multa}.]]",
 	&"legge_multa_niente": "[[Non ha i soldi? Allora la multa la sconta in cella. Prego, mi segua.|Senza soldi si paga in un altro modo. Andiamo in caserma.]]",
@@ -91,6 +98,20 @@ const LINES := {
 	&"legge_evaso": "[[È scappato dalla cella! Lo riprendo, parola mia!|Evaso! Qui! Sotto il mio naso!]]",
 	&"legge_sbarre": "[[Ehi! Giù le mani da quelle sbarre!|Che fa là dentro? Le sbarre lasci stare, che le metto a verbale!|Lo sento, sa? Smetta subito con la finestra!]]",
 }
+
+
+## Chi mena `target` si trattiene (regole dell'utente del 15/12/2026): nessuno picchia
+## chi è in cella, attraverso le sbarre; e mentre l'appuntato gli contesta un fatto
+## (LawBook.hearing aperto e senza risposta) chi ce l'ha con lui aspetta, non lo mena
+## sotto gli occhi della legge. L'appuntato stesso non si trattiene.
+static func holds_back(fighter: StringName, target: StringName, book: LawBook, officer_id: StringName) -> bool:
+	if book == null or fighter == officer_id or target == &"":
+		return false
+	if book.is_jailed(target):
+		return true
+	var h := book.hearing
+	return not h.is_empty() and h.get("culprit", &"") == target and h.get("officer", &"") == officer_id \
+			and String(h.get("outcome", "")) == ""
 
 
 ## Chi fa rispettare la legge adesso: il primo vivo che lavora in caserma, o &"".
@@ -149,16 +170,19 @@ static func self_defense(mind: NpcMind, m: Memory) -> bool:
 
 ## Il caso contro `culprit` per quello che `mind` sa dopo `since`. `ages`: id -> età
 ## (per sapere se la vittima è un bambino). Restituisce
-## {sanction, hours, fine, bail (euro per ora, 0 = niente cauzione), worst: Memory}.
+## {sanction, hours, fine, bail (euro per ora, 0 = niente cauzione), worst: Memory,
+## proven: c'è una prova per la cella (proves), senza la quale c'è solo la diffida}.
 static func case_for(mind: NpcMind, culprit: StringName, since: float, ages: Dictionary, ordinance_fines: Dictionary = {}) -> Dictionary:
 	var hours := 0.0
 	var fine := 0
 	var bail := true
 	var worst: Memory = null
 	var worst_score := 0.0
+	var proven := false
 	for m: Memory in open_facts(mind, culprit, since, ordinance_fines):
 		var score := 0.0
 		if ARREST_HOURS.has(m.verb):
+			proven = proven or proves(m)
 			var h: float = ARREST_HOURS[m.verb]
 			if Childhood.is_child_age(int(ages.get(m.object, 0))):
 				h *= CHILD_FACTOR
@@ -177,8 +201,14 @@ static func case_for(mind: NpcMind, culprit: StringName, since: float, ages: Dic
 	var sanction := Sanction.ARREST if hours > 0.0 else (Sanction.FINE if fine > 0 else Sanction.NONE)
 	return {
 		"sanction": sanction, "hours": minf(hours, MAX_HOURS), "fine": fine,
-		"bail": BAIL_PER_HOUR if bail else 0, "worst": worst,
+		"bail": BAIL_PER_HOUR if bail else 0, "worst": worst, "proven": proven,
 	}
+
+
+## Questo ricordo basta per mettere uno in cella: l'ha visto (o capito dai fatti)
+## chi indaga, oppure è un fatto così grave che basta il sospetto (GRAVE_ON_SUSPICION).
+static func proves(m: Memory) -> bool:
+	return m != null and (m.source != Memory.Source.HEARD or GRAVE_ON_SUSPICION.has(m.verb))
 
 
 ## Chi inseguire per primo tra quelli di cui `mind` sa qualcosa: il caso più pesante

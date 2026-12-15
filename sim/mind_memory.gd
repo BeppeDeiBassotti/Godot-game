@@ -14,7 +14,7 @@ extends RefCounted
 const JUDGED := {
 	&"insulted": 1.0, &"stole": 1.0, &"stole_from": 1.0, &"lied_about": 1.0,
 	&"gave": 1.0, &"comforted": 1.0, &"visited": 1.0, &"thanked": 1.0, &"made_peace": 1.0, &"kept_company": 1.0, &"stood_up": 1.0, &"turned_down": 0.5, &"badmouthed": 1.0, &"broke_promise": 1.0, &"helped": 1.0, &"made_a_scene": 0.6, &"treated": 1.0, &"suspected": 1.0, &"invites_all": 0.5, &"calmed": 1.0, &"told_off": 0.8, &"entered_home": 1.0, &"forced_lock": 1.0,
-	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5, &"hit": 1.0, &"knocked_out": 1.0, &"came_armed": 0.6, &"carries_item_of": 0.8, &"passed_on": 0.6, &"threatened": 1.0, &"accused": 0.8, &"flirted_with": 0.5, &"made_jealous": 0.8, &"cured": 1.0, &"cursed_at": 1.0, &"gave_back": 0.6, &"broke_up_with": 1.0, &"let_down": 0.6,
+	&"picked_lock": 0.7, &"climbed_window": 0.7, &"opened_window": 0.5, &"hit": 1.0, &"knocked_out": 1.0, &"came_armed": 0.6, &"carries_item_of": 0.8, &"passed_on": 0.6, &"threatened": 1.0, &"intimidated": 0.8, &"accused": 0.8, &"flirted_with": 0.5, &"made_jealous": 0.8, &"cured": 1.0, &"cursed_at": 1.0, &"gave_back": 0.6, &"broke_up_with": 1.0, &"let_down": 0.6,
 	&"shots_fired": 0.8, &"shot_in_village": 1.0, &"blew_up": 1.0, &"hurt_animal": 1.0, &"killed_animal": 1.0,
 	&"nearly_killed": 1.0, &"killed": 1.0, &"saved": 1.0,
 	&"missing_item": 0.6, &"took": 0.3, &"asked_about": 1.0,
@@ -73,7 +73,7 @@ const VENT := 0.5
 ## ("missing_item", "suspected"), curiosità ("asked_about") o impressioni ("came_armed").
 const APOLOGY_VERBS: Array[StringName] = [
 	&"insulted", &"stole", &"stole_from", &"lied_about", &"entered_home", &"forced_lock",
-	&"picked_lock", &"climbed_window", &"hit", &"knocked_out", &"threatened", &"accused",
+	&"picked_lock", &"climbed_window", &"hit", &"knocked_out", &"threatened", &"intimidated", &"accused",
 	&"cursed_at", &"broke_promise", &"stood_up", &"lowballed", &"gave_false_name",
 	&"hurt_animal", &"killed_animal", &"blew_up", &"nearly_killed", &"badmouthed", &"made_a_scene",
 	&"moved_thing", &"took_away", &"loitered",

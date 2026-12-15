@@ -32,6 +32,10 @@ Il giocatore può **denunciare** un segreto che è un reato con "Quello che so�
 
 La multa di un fatto la dice `Justice.fine_for(verbo, ordinanze)`.
 
+**Senza prove niente cella** (regola dell'utente del 15/12/2026). Un fatto da cella che l'appuntato sa solo per sentito dire (la parola della vittima, una voce) non basta: lo ferma, gli contesta il fatto e lo lascia rispondere come sempre, ma alla fine c'è una **diffida** (`legge_diffida`, nel registro `diffida`; i fatti si chiudono come dopo una multa). In cella ci va solo se c'è una prova (`Justice.proves`: l'ha visto o capito lui), se confessa ("È vero, appuntato") o se è stato colto a mentire. Fanno eccezione i fatti così gravi che basta il sospetto (`Justice.GRAVE_ON_SUSPICION`: un morto, uno quasi ammazzato, spari in paese, un investito). `Justice.case_for` dice `proven`, `WorldLaw.confront(colpevole, confessato)` decide.
+
+**Prepotenza o minaccia** (15/12/2026, "questo non è una vera minaccia"): "(Minaccia) Parla, o finisce male" detto a mani vuote è una prepotenza (`intimidated`, grado NUISANCE: al massimo una multa); con una lama o un'arma da fuoco in mano che l'altro vede è una minaccia vera (`threatened`, cella). Vedi `PressTalk.armed_threat`.
+
 Se la vittima è un bambino le ore raddoppiano e la **cauzione** non c'è; non c'è nemmeno per "quasi ammazzato" e "ammazzato". In una volta al massimo 96 ore. Chi non ha i soldi della multa va in cella per un'ora ogni 10 €. Il giocatore e gli abitanti si possono arrestare; i bambini no, l'appuntato nemmeno.
 
 `Justice.next_culprit()` sceglie chi inseguire: prima gli arresti, poi le multe più alte.
@@ -76,6 +80,7 @@ Il colloquio non è più "spiegati e tira una percentuale": ogni difesa è una c
   - *Bustarella* (costo dal grado del fatto) e *minaccia*: percentuali a destra della riga, come le altre leve.
 - **La verifica**: alibi e testimone non si decidono sul momento. L'appuntato ti lascia andare e controlla (`LawBook.start_check`, un'ora di gioco, `Defense.CHECK_HOURS`): se regge sei libero (`versione_verificata` nel registro), se era una bugia riparte a cercarti, la pena cresce (`Defense.LIE_FACTOR`) e nel colloquio successivo non hai più difese (`LawBook.is_liar`): solo seguirlo o rifiutarti. Chi viene preso in castagna sul momento (`Verdict.CAUGHT`) non ha nemmeno la verifica.
 - **In cella**: chi fa resistenza (si rifiuta, scappa) viene portato dentro senza colloquio e l'interrogatorio si fa **lì** (`LawBook.cell_pending`, `NpcLaw._cell_hearing`): l'appuntato viene davanti alle sbarre e le difese sono le stesse; se reggono esci, se menti la cella si allunga (`LawBook.extend_jail`).
+- **Il colloquio non si perde per sbaglio** (15/12/2026): si apre anche a qualche metro e resta aperto fino a 11 m; se si chiude senza risposta e non con Esc, l'appuntato lo riapre (`CallOut.RETRIES`); Esc vuol dire rifiutarsi (`LawTalk.walk_off`). Mentre ti parla nessuno ti mena, e in cella nessuno ti picchia attraverso le sbarre (`Justice.holds_back`). Vedi `dialoghi.md`, "Dialoghi forzati".
 - **Prova**: `tests/soak/interrogatorio.gd` (in CI con `tools/ci/interrogatorio.sh`): alibi vero, alibi falso, resistenza e interrogatorio in cella. Regole pure in `tests/unit/test_defense.gd`.
 - **Non fatto**: il testimone che ti ha coperto non ne paga le conseguenze; la bustarella rifiutata non è un reato a sé; il colloquio per un colpevole che non è il giocatore.
 

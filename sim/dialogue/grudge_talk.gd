@@ -32,6 +32,7 @@ const TO_YOUR_FACE := {
 	&"hit": "mi <<ha|hai>> messo le mani addosso",
 	&"knocked_out": "mi <<ha|hai>> pestato fino a lasciarmi a terra",
 	&"threatened": "mi <<ha|hai>> minacciato",
+	&"intimidated": "<<ha|hai>> fatto il prepotente con me",
 	&"accused": "mi <<ha|hai>> dato del delinquente",
 	&"cursed_at": "mi <<ha|hai>> coperto di insulti",
 	&"lowballed": "per la mia roba mi <<ha|hai>> offerto due soldi",
