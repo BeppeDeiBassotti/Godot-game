@@ -129,6 +129,7 @@ func _ready() -> void:
 	_ensure_action(&"aim", _mouse(MOUSE_BUTTON_RIGHT))
 	_ensure_action(&"reload", _key(KEY_R))
 	_ensure_action(&"next_item", _key(KEY_Q))
+	_ensure_action(&"light", _key(KEY_L))
 	for i in Hotbar.SIZE:
 		_ensure_action(StringName("hotbar_%d" % (i + 1)), _key(KEY_1 + i))
 	add_to_group(&"mani")
@@ -167,6 +168,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		reload()
 	elif event.is_action_pressed(&"next_item"):
 		cycle(1)
+	elif event.is_action_pressed(&"light"):
+		_toggle_light()
 	elif event is InputEventKey:
 		for i in Hotbar.SIZE:
 			if event.is_action_pressed(StringName("hotbar_%d" % (i + 1))):
@@ -177,6 +180,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			cycle(1)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			cycle(-1)
+
+
+## L: accende o spegne la luce in mano (torcia elettrica, fiaccola, lanterna).
+func _toggle_light() -> void:
+	var text := _light.toggle(_character)
+	if text == "" or _character == null:
+		return
+	for c in _character.get_children():
+		if c is GameHud:
+			(c as GameHud).toast(text, true)
+			return
 
 
 # --- impugnare ---------------------------------------------------------------------------
@@ -202,9 +216,14 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 		# le armi lunghe (fucili, lanciamissili) un po' più avanti: il calcio resta appena
 		# fuori dalla vista invece di riempire mezzo schermo
 		pose.origin.z -= maxf(0.0, HandsEffects.find_back(model) - LONG_GUN_BACK)
+	var grip := HandsEffects.grip_of(model, category)
+	if item_id == &"lanterna":
+		# la lanterna si tiene alta, da sopra, per il manico
+		pose = HandsLight.LANTERN_POSE
+		grip = HandsLight.handle_grip(model)
 	_view = HandsEffects.make_view("Impugnato", pose, model)
 	_view.set_meta(&"posa", _view.transform)
-	_view.add_child(HandsEffects.make_arm(pose.basis, HandsEffects.grip_of(model, category)))
+	_view.add_child(HandsEffects.make_arm(pose.basis, grip))
 	_weapons.rig.add_child(_view)
 	weapon = WeaponData.for_item(item_id)
 	firearm = null
