@@ -314,7 +314,14 @@ func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	if model == null:
 		return
 	# la posa della mano destra, specchiata a sinistra
-	_off_view = HandsEffects.make_view("ManoSecondaria", off_hand_pose, model)
+	var pose := off_hand_pose
+	var grip := HandsEffects.grip_of(model, _category_of(item.definition))
+	if item.item_id == &"lanterna":
+		# come a destra ma specchiata: alta, tenuta da sopra per il manico
+		pose = Transform3D(Basis.from_euler(Vector3(0.05, -0.3, 0.0)), Vector3(-0.24, HandsLight.LANTERN_POSE.origin.y, HandsLight.LANTERN_POSE.origin.z))
+		grip = HandsLight.handle_grip(model)
+	_off_view = HandsEffects.make_view("ManoSecondaria", pose, model)
+	_off_view.add_child(HandsEffects.make_arm(pose.basis, grip))
 	add_child(_off_view)
 
 
