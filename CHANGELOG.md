@@ -9,7 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
-- **Indizi in posti sensati** (PR in arrivo): dentro le case gli indizi non stanno più appena oltre la porta o per terra in mezzo alla stanza, ma sul mobile più vicino a dove li vuole la storia: il bancone, la scrivania, la cattedra, un comò o uno scaffale. Le cose da terra (l'alambicco, la bara, la giacca sull'attaccapanni nell'angolo dell'ingresso, le carte sotto il letto) restano a terra; la latta sotto il carretto ora è davvero sotto.
+- **Indizi in posti sensati** (PR #330): dentro le case gli indizi non stanno più appena oltre la porta o per terra in mezzo alla stanza, ma sul mobile più vicino a dove li vuole la storia: il bancone, la scrivania, la cattedra, un comò o uno scaffale. Le cose da terra (l'alambicco, la bara, la giacca sull'attaccapanni nell'angolo dell'ingresso, le carte sotto il letto) restano a terra; la latta sotto il carretto ora è davvero sotto.
 
 ### IA NPC
 - **Niente più ressa muta davanti a una porta chiusa**: quando in tanti correvano alla stessa porta chiusa a chiave si spingevano attorno allo stesso punto e nessuno bussava; ora chi è già vicino alla porta aspetta accanto, bussa, e chi può (l'appuntato, chi ha un'accetta) la sfonda. E l'appuntato che sente gridare chi è stato ne ha anche il fatto, così lo cerca davvero.
