@@ -44,6 +44,13 @@ const SHAPES: Array[StringName] = [
 	&"canapa", &"toma", &"croste", &"fede", &"matite", &"disegni",
 ]
 
+## Le cose che stanno per terra anche dentro casa (non si cercano un mobile): un alambicco,
+## una bara, un tino, una giacca sull'attaccapanni, un cristallo caduto, carte sotto il letto…
+const FLOOR_SHAPES: Array[StringName] = [
+	&"giacca", &"alambicco", &"tino", &"bara", &"scatoloni", &"sacco", &"canapa", &"cartello",
+	&"fede", &"cristallo", &"cartacce", &"croste", &"toma",
+]
+
 
 ## Il modello di una forma (un Node3D con i pezzi). Una forma sconosciuta = un foglio.
 static func build(shape: StringName) -> Node3D:
