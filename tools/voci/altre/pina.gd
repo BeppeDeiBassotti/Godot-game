@@ -373,6 +373,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Troppo comodo. Fuori dal mio negozio, e torni quando ha una storia migliore."],
 		"spiega_ripreso": ["E questo me lo riprendo. Torna sullo scaffale.", "Questo è mio, torna a casa. Senza interessi. Per stavolta."],
 		"spiega_sfida": ["Ah sì? Allora fuori. E sul quaderno ci finisce in rosso.", "Bella risposta. Me la ricordo, e me la segno."],
+		"spiega_fiero": ["Lo rifarebbe, anche? E viene a dirlo a me. Fuori dal mio negozio.", "Almeno è sincero. Ma a lei d'ora in poi non vendo neanche un fiammifero."],
 
 		# chiedere conto della roba d'altri (Challenge, ClaimJudge)
 		"sfida_al_padrone": ["Come vuole. Lo chiedo a {padrone}, che passa dal negozio tutti i giorni.", "Va bene, non me lo dice. Domani lo chiedo a {padrone}, e poi vediamo."],
