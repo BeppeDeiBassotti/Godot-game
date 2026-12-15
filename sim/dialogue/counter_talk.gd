@@ -7,19 +7,23 @@ extends RefCounted
 ##   niente baratto: è un'attività, si paga in soldi (13/12/2026);
 ## - "Vorrei comprare qualcosa…" e "Vorrei vendere delle mie cose…" stanno sempre in
 ##   cima al menu (TradeTalk.root_options);
+## - al banco è sempre disponibile (14/12/2026): il turno non gli mette fretta, non taglia
+##   corto dopo qualche battuta (TalkEnd, Hurry) e non tira dritto (TalkGate). Restano
+##   solo le urgenze vere (terrore, soccorso, un morto da denunciare);
 ## - mentre lavora non si mette a chiacchierare: "Non vorrei essere scortese, ma ora sto
 ##   lavorando. Vuoi comprare qualcosa? Se vuoi fare due chiacchiere troviamo un momento
 ##   più adatto", ognuno con la sua voce;
 ## - dopo ogni affare chiede "Desidera altro?" e ripropone subito la merce, così si
 ##   continua a comprare (o a vendergli roba) senza riaprire il dialogo.
 ## Situazioni facoltative `banco_chiacchiere`, `banco_prezzo_fisso`, `banco_altro`,
-## `banco_altro_vendi`, `banco_niente_baratto`, con ripiego in LINES.
+## `banco_altro_vendi`, `banco_niente_baratto`, `banco_fuori_turno`, con ripiego in LINES.
 
 const LINES := {
 	&"banco_chiacchiere": "Non <<vorrei|voglio>> essere scortese, ma ora sto lavorando. <<Vuole|Vuoi>> comprare qualcosa? Se <<vuole|vuoi>> fare due chiacchiere, troviamo un momento più adatto.",
 	&"banco_prezzo_fisso": "Al banco i prezzi sono questi: {prezzo}. Non si tratta.",
 	&"banco_altro": "<<Desidera|Vuoi>> altro?",
 	&"banco_altro_vendi": "<<Ha|Hai>> altro da vendermi?",
+	&"banco_fuori_turno": "Adesso non lavoro. Se <<ha|hai>> bisogno di qualcosa, <<passi|passa>> in bottega quando è aperta.",
 	&"banco_niente_baratto": "Qui si paga in soldi. Niente baratti, mi spiace.",
 }
 
@@ -28,6 +32,15 @@ const LINES := {
 static func at_counter(mind: NpcMind, ctx: WorldContext) -> bool:
 	var place := ctx.place_of(mind.npc_id)
 	return place != &"" and ShopRules.is_shop(ctx.places.get(place)) and RoleRules.on_duty(mind, place)
+
+
+## Tiene bottega (un suo posto di lavoro è una bottega)? Fuori dal turno non commercia:
+## "quando non sta lavorando non vende e non compra nulla" (regola dell'utente, 14/12/2026).
+static func keeps_shop(mind: NpcMind, ctx: WorldContext) -> bool:
+	for place_id: StringName in mind.workplaces:
+		if ShopRules.is_shop(ctx.places.get(StringName(place_id))):
+			return true
+	return false
 
 
 ## La riga "Due chiacchiere…" al banco: non apre le chiacchiere, ti risponde che lavora.
@@ -61,3 +74,8 @@ static func anything_else(s: DialogueSession, side: int, ctx: WorldContext, rng:
 static func no_barter(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	s.bartering = false
 	return s.say_or(&"banco_niente_baratto", ctx, rng, LINES[&"banco_niente_baratto"], {Challenge.LISTENER: Challenge.LISTENER_PLAYER})
+
+
+## Gli chiedi di comprare o vendere fuori dal turno: non commercia, ti manda in bottega.
+static func off_shift_line(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	return s.say_or(&"banco_fuori_turno", ctx, rng, LINES[&"banco_fuori_turno"], {Challenge.LISTENER: Challenge.LISTENER_PLAYER})
