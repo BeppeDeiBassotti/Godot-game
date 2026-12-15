@@ -368,6 +368,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["Troppo comodo. Fuori dai piedi."],
 		"spiega_ripreso": ["Questo me lo riprendo.", "Ecco. Torna a casa. Lui."],
 		"spiega_sfida": ["Ah sì? Allora via.", "Bella risposta. Me la ricordo."],
+		"spiega_fiero": ["Lo rifaresti. Mh. Allora stai lontano. Da me e da Otto.", "Almeno non menti. È poco. Ma è già qualcosa."],
 		# alcol e sostanze (SubstanceHabits)
 		"sbronza_canto": ["♪ Quel mazzolin di fiori... che vien dalla montagna... ♪ Ginevra, canta!", "Un brindisi! A Ginevra! La prima, la seconda... a tutte!"],
 		"strafatto_sproloquio": ["Le lettere... le lettere volano. Come rondini. Le ho viste.", "Otto parla. Parla in latino. Come il medico. Zitti!"],

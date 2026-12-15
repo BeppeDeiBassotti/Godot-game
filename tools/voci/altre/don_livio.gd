@@ -388,6 +388,7 @@ static func lines() -> Dictionary:
 		"spiega_rifiuta": ["No, figliolo. Questa storia non sta in piedi. Neanche in ginocchio. Vada."],
 		"spiega_ripreso": ["Questo, se permette, me lo riprendo. Grazie. Cioè, non grazie. Me lo riprendo.", "Ecco, torna a casa sua. Come la pecorella smarrita. Deo gratias."],
 		"spiega_sfida": ["Ah, così? Bene. Allora fuori, figliolo. E non torni senza essersi pentito.", "Bella risposta. Me la segno. La rileggerò quando verrà a chiedermi qualcosa."],
+		"spiega_fiero": ["Lo rifarebbe, figliolo? Che Dio abbia pietà. Io per ora non ne ho.", "Almeno è sincero. È già qualcosa. Ma si tenga lontano dalla mia chiesa."],
 		# tono (ToneTalk)
 		"tono_diretto_bene": ["Ah, finalmente uno che non gira intorno alle cose. Qui girano tutti. Io per primo."],
 		"tono_diretto_male": ["Piano, figliolo. Le parole dure sono come le pietre: poi bisogna raccoglierle."],
