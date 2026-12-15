@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Interazione
+- **"Ruba" anche da in piedi** (PR #326): guardando un abitante, accanto a "E parla" compare "Ctrl+E ruba" quando potresti rubargli qualcosa, senza doverti prima accovacciare (`actors/npc/npc.gd`).
 - **Al banco sempre disponibile** (PR #327): la Pina (e Rosa o Gigi all'osteria) mentre lavora non dice più «devo andare, ho il lavoro» dopo qualche battuta o quando torni a comprare: puoi comprare e vendere quante volte vuoi. Fuori servizio non commercia.
 - **Merce sugli scaffali del negozio** (PR #327): gli scaffali della Pina, dietro il banco e lungo il muro, sono pieni di roba vera (pane, formaggio, salame, frutta, verdura, vino, torce, carte, giochi…): si vede, si prende e si ruba, con le solite conseguenze se qualcuno ti vede.
 

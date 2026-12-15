@@ -550,7 +550,8 @@ func is_walking() -> bool:
 	return Vector2(velocity.x, velocity.z).length() > WALKING_SPEED
 
 
-## Suggerimento sotto il mirino: parlare o, accovacciati, rubare; a terra si deruba.
+## Suggerimento sotto il mirino: parlare e, se si può, rubare (Ctrl+E, anche da in piedi);
+## accovacciati, frugare nelle tasche; a terra si deruba.
 func interaction_hint() -> String:
 	if mind.is_dead():
 		return "E: fruga nelle tasche di %s (morto) · tieni E: trascinalo" % shown_name()
@@ -561,10 +562,13 @@ func interaction_hint() -> String:
 	if needs_rescue():
 		return "E: aiuta %s, che non si regge sulle gambe" % shown_name()
 	var player := _player()
-	if player != null and player.is_crouching:
-		var r := TheftRules.can_attempt(mind, player.character_id, true)
+	if player == null:
+		return "E: parla"
+	var r := TheftRules.can_attempt(mind, player.character_id, true)
+	if player.is_crouching:
 		return "E: fruga nelle tasche di %s" % shown_name() if r == TheftRules.Result.OK else TheftRules.MESSAGES[r]
-	return "E: parla"
+	# in piedi si vede lo stesso che si può rubare (Ctrl tenuto = accovacciato), richiesta dell'utente del 15/12/2026
+	return "E: parla · Ctrl+E: ruba" if r == TheftRules.Result.OK else "E: parla"
 
 
 ## Il giocatore è stato sorpreso a rubargli qualcosa: si gira e reagisce.
