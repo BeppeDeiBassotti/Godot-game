@@ -100,6 +100,7 @@ const VERBS := {
 	&"said_mine": "{s} dice che è sua una cosa di {o}",
 	&"passed_on": "{s} avrebbe dato via roba di {o}",
 	&"threatened": "{s} ha minacciato {o}{luogo}",
+	&"intimidated": "{s} ha fatto il prepotente con {o}{luogo}",
 	&"blackmailed": "{s} ha ricattato {o}",
 	&"betrayed_secret": "{s} ha tradito la parola data a {o}",
 	&"accused": "{s} ha dato del delinquente a {o}",

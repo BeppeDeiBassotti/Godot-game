@@ -8,6 +8,9 @@ extends RefCounted
 
 ## Verbi dei ricordi che restano (soggetto = il giocatore, oggetto = l'abitante).
 const VERB_THREAT := &"threatened"
+## La stessa frase senza un'arma in mano (regola dell'utente del 15/12/2026: "Parla, o
+## finisce male" detto così non è una minaccia vera): una prepotenza, grado NUISANCE.
+const VERB_INTIMIDATED := &"intimidated"
 const VERB_ACCUSED := &"accused"
 const WEIGHT_THREAT := -30.0
 const WEIGHT_ACCUSED := -12.0
@@ -86,7 +89,7 @@ static func threaten(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGen
 	var scared := Persuasion.passes(Persuasion.threat_chance(s, ctx), mind.npc_id, Persuasion.Kind.INTIMIDATE, ctx)
 	rel.adjust_lasting(THREAT_AFFECTION, THREAT_TRUST)
 	rel.add_suspicion(THREAT_SUSPICION)
-	s.remember(VERB_THREAT, WEIGHT_THREAT)
+	s.remember(VERB_THREAT if armed_threat(ctx) else VERB_INTIMIDATED, WEIGHT_THREAT)
 	s.over = true
 	var now := ctx.total_hours()
 	if scared:
@@ -158,3 +161,12 @@ static func accuse(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGener
 
 static func _say(s: DialogueSession, situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
 	return s.say_or(situation, ctx, rng, LINES[situation], {Challenge.LISTENER: Challenge.LISTENER_PLAYER})
+
+
+## Una minaccia vera: detta con un'arma (lama o da fuoco) in mano, che l'altro vede.
+## Senza, è una prepotenza a parole (VERB_INTIMIDATED).
+static func armed_threat(ctx: WorldContext) -> bool:
+	if ctx == null or ctx.player == null:
+		return false
+	var seen := ArmedRules.sight(ctx.player, false, ctx.hour)
+	return bool(seen.get("drawn", false)) and int(seen.get("threat", ArmedRules.Threat.NONE)) >= ArmedRules.Threat.BLADE

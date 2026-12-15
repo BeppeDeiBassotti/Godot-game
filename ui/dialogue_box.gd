@@ -19,8 +19,11 @@ const PHRASE_MODEL: PhraseModel = preload("res://data/dialogue/modello_frasi.tre
 ## La casualità delle parole storpiate (non tocca quella della simulazione).
 var _rng := RandomNumberGenerator.new()
 var type_speed: float = 90.0
-## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo.
-const MAX_DISTANCE := 4.0
+## Oltre questa distanza (m) dall'NPC il dialogo si chiude da solo (CallOut).
+const MAX_DISTANCE := CallOut.TALK_DISTANCE
+## Quella di questo dialogo: più lunga se l'ha aperto l'abitante chiamando il giocatore
+## (dialogo forzato: le scale, l'appuntato, un allarme).
+var _keep_distance := MAX_DISTANCE
 ## Ogni quanti secondi guarda se l'abitante deve tagliare e andarsene (Npc.breaks_off).
 const BREAK_CHECK_SECONDS := 0.5
 var _check_left := 0.0
@@ -159,6 +162,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	_ai.refresh()  # la chiave può essere arrivata dalla sfera dopo il primo dialogo
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)
 	session.at_door = at_door
+	_keep_distance = CallOut.keep_distance(threshold or hearing or CallOut.pending(session))
 	session.reader = ModelReader.new(PHRASE_MODEL)
 	session.player_inventory = p_player.get(&"inventory") as Inventory
 	session.stock = WorldState.stock_of(mind.npc_id)  # quello che può vendere dai suoi mobili qui
@@ -218,6 +222,20 @@ func close() -> void:
 		if player.has_method("lock_controls"):
 			player.lock_controls(&"dialogo", false)
 	npc = null
+
+
+## Esc su un dialogo forzato ancora senza risposta: il giocatore tira dritto e passa
+## all'azione (CallOut.walked_off). Non è un incidente: ha le sue conseguenze, e
+## l'abitante glielo grida dietro.
+func _walk_off() -> void:
+	if session == null or not CallOut.pending(session) or not is_instance_valid(npc):
+		return
+	var situation := CallOut.walked_off(session, WorldState.make_context())
+	if situation == &"":
+		return
+	_log(session.mind.npc_id, "te ne vai senza rispondere a %s (%s)" % [session.mind.display_name, situation])
+	if npc.has_method(&"say_line"):
+		npc.say_line(LineGrammar.finish(npc.line_for(situation, CallOut.fallback(situation)), {}))
 
 
 func choose(index: int) -> void:
@@ -321,7 +339,7 @@ func _process(delta: float) -> void:
 	if not is_open():
 		return
 	if not is_instance_valid(npc) or not is_instance_valid(player) \
-			or npc.global_position.distance_to(player.global_position) > MAX_DISTANCE:
+			or npc.global_position.distance_to(player.global_position) > _keep_distance:
 		close()
 		return
 	_check_left -= delta
@@ -352,6 +370,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+		_walk_off()
 		close()
 		return
 	if _waiting_ai:
@@ -545,7 +564,8 @@ func _field_hint() -> String:
 
 
 func _update_hint() -> void:
-	var hint := "1–%d o clic: rispondi · Esc: chiudi" % choices_box.get_child_count()
+	var hint := "1–%d o clic: rispondi · %s" % [choices_box.get_child_count(),
+		"Esc: tiri dritto (ha le sue conseguenze)" if CallOut.pending(session) else "Esc: chiudi"]
 	if _answer_edit.visible:
 		hint = "T: rispondi con parole tue · " + hint
 	if _understood != "":

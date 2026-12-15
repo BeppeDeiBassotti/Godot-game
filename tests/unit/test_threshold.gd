@@ -100,7 +100,7 @@ func test_dialogue_opens_with_the_question() -> void:
 	assert_eq(s.last_situation, &"soglia_chiede")
 	assert_true(s.npc_line != "", "dice qualcosa")
 	var rows := s.options()
-	assert_eq(rows.size(), 4, "solo le risposte alla domanda")
+	assert_eq(rows.size(), 6, "solo le risposte alla domanda")
 	for o in rows:
 		assert_eq(o.kind, DialogueOption.Kind.THRESHOLD)
 
@@ -152,6 +152,60 @@ func test_defying_ends_the_talk_and_makes_her_wary() -> void:
 	assert_true(s.over)
 	assert_true(pina.hostility_toward(P) != Hostility.Level.NONE)
 	assert_true(pina.relationship_with(P).has_tag(&"refused_at_door"), "se poi sale è peggio")
+
+
+func test_excuse_shows_a_deceive_percentage() -> void:
+	var pina := _mind("pina")
+	var s := _start(pina)
+	var rows := s.options()
+	Persuasion.annotate(rows, s, ctx)
+	for o in rows:
+		if o.move == ThresholdTalk.Move.EXCUSE:
+			assert_true(o.chance >= 0, "la scusa mostra la percentuale")
+			assert_eq(o.chance_kind, Persuasion.Kind.DECEIVE)
+			assert_true(ThresholdTalk.EXCUSES.has(o.label))
+
+
+func test_excuse_believed_or_caught_follows_the_percentage() -> void:
+	var pina := _mind("pina")
+	var s := _start(pina)
+	var chance := ThresholdTalk.excuse_chance(pina)
+	var believed := Persuasion.passes(chance, pina.npc_id, Persuasion.Kind.DECEIVE, ctx)
+	var before := pina.relationship_with(P).suspicion
+	s.choose_option(_row(s, ThresholdTalk.Move.EXCUSE), ctx, rng)
+	assert_eq(s.last_situation, &"soglia_scusa_creduta" if believed else &"soglia_scusa_smascherata")
+	assert_eq(pina.relationship_with(P).suspicion > before, not believed, "smascherata = sospetto")
+	assert_false(s.over, "torna giù: si può continuare a parlare")
+
+
+func test_second_excuse_is_harder_to_swallow() -> void:
+	var pina := _mind("pina")
+	var first := ThresholdTalk.excuse_chance(pina)
+	var label := ThresholdTalk.excuse_label(pina)
+	pina.relationship_with(P).add_tag(&"threshold_excuse")
+	assert_true(ThresholdTalk.excuse_chance(pina) < first)
+	assert_true(ThresholdTalk.excuse_label(pina) != label, "un'altra scusa")
+
+
+func test_ignoring_her_closes_and_makes_climbing_an_intrusion_at_once() -> void:
+	var pina := _mind("pina")
+	var s := _start(pina)
+	var trust := pina.trust_for(P)
+	s.choose_option(_row(s, ThresholdTalk.Move.IGNORE), ctx, rng)
+	assert_true(s.over)
+	assert_eq(s.last_situation, &"soglia_ignorata")
+	assert_true(pina.trust_for(P) < trust)
+	assert_eq(ThresholdRules.step(pina, P, true, 100.0, 100.001), S.INTRUSION, "niente tempo per tornare giù")
+
+
+func test_escape_key_counts_as_ignoring() -> void:
+	var pina := _mind("pina")
+	var s := _start(pina)
+	assert_true(CallOut.pending(s), "aspetta una risposta")
+	assert_eq(CallOut.walked_off(s, ctx), &"soglia_ignorata")
+	assert_false(CallOut.pending(s))
+	assert_true(pina.relationship_with(P).has_tag(&"threshold_ignored"))
+	assert_eq(CallOut.walked_off(s, ctx), &"", "una volta sola")
 
 
 func test_all_fallback_lines_are_well_formed() -> void:

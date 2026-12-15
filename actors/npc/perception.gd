@@ -119,7 +119,8 @@ func _remember_entry(target: Character, mind: NpcMind, aw: Awareness, on_stairs 
 
 
 ## Il giocatore comincia a salire verso casa sua da una bottega o da un ufficio aperti
-## (ThresholdRules): se lui è lì dentro e se ne accorge lo ferma e gli chiede dove va
+## (ThresholdRules): se lui è lì dentro e se ne accorge lo chiama da dove si trova
+## (CallOut, fino a CALL_DISTANCE: dal bancone va bene) e gli chiede dove va
 ## (ThresholdTalk); se dopo sale lo stesso è un intruso. True se è oltre la soglia.
 func _watch_threshold(target: Character, npc: Character, mind: NpcMind, aw: Awareness, senses: bool) -> bool:
 	if WorldState.property.threshold_public(mind, target.global_position) == null:
@@ -129,6 +130,9 @@ func _watch_threshold(target: Character, npc: Character, mind: NpcMind, aw: Awar
 	# un salto tra gli scaffali non è salire le scale
 	var grounded := target.is_on_floor() or not target.is_physics_processing()
 	if talking or not inside or _entry_reported or not grounded:
+		return true
+	# lo chiama da dove si trova, anche dal bancone (CallOut): troppo lontano non lo ferma
+	if not CallOut.can_call(npc.global_position.distance_to(target.global_position), inside):
 		return true
 	match WorldState.property.threshold_step(mind, target.character_id, senses or aw.detected):
 		ThresholdRules.Step.ASK:

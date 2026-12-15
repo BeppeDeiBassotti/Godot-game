@@ -22,7 +22,7 @@ const LEG_SECONDS := 75.0
 const ARM_SLACK := 0.6
 ## Con il colloquio già aperto, quanto può scostarsi senza che si perda.
 const HEARING_SLACK := 1.5
-## Da così vicino alla cella parla con chi è dentro (sotto DialogueBox.MAX_DISTANCE).
+## Da così vicino alla cella parla con chi è dentro (sotto CallOut.TALK_DISTANCE).
 const CELL_TALK_METERS := 3.4
 
 var _npc: Npc
@@ -42,6 +42,12 @@ var _last_check: Dictionary = {}
 ## Quante volte ha provato ad aprire il colloquio in cella senza riuscirci.
 var _cell_tries := 0
 const CELL_TRIES := 5
+## Quante volte il colloquio per strada si è chiuso senza una risposta e senza che il
+## giocatore se ne andasse (spinto lontano in una rissa, un'altra finestra): lo riapre
+## (CallOut.RETRIES) invece di prenderlo per un silenzio.
+var _hear_tries := 0
+## Al colloquio ha ammesso il fatto ("È vero, appuntato"): vale come prova (Justice.proves).
+var _confessed := false
 
 
 func _init(npc: Npc) -> void:
@@ -83,6 +89,7 @@ func update(delta: float) -> bool:
 		return false
 	if _chasing != book.pursuit:
 		_chasing = book.pursuit
+		_hear_tries = 0
 		_called = false
 		_check_left = 0.0
 		_has_target = false
@@ -156,7 +163,8 @@ func update(delta: float) -> bool:
 	if book.pursuit != who:
 		_chasing = &""
 		return true  # gli ha creduto: il conto è chiuso
-	var said := WorldState.policing.confront(who)
+	var said := WorldState.policing.confront(who, _confessed)
+	_confessed = false
 	if not said.is_empty():
 		var situation: StringName = said["situation"]
 		_npc.say_line(LineGrammar.finish(_npc.line_for(situation, Justice.LINES[situation], who), said["values"]))
@@ -186,10 +194,18 @@ func _hear(who: StringName) -> bool:
 	if busy:
 		return true  # stanno parlando
 	var outcome := String(book.hearing.get("outcome", ""))
+	if outcome == "" and _hear_tries < CallOut.RETRIES:
+		# la finestra si è chiusa da sola (non con Esc: quello è un "rifiuta"): ci riprova
+		_hear_tries += 1
+		book.hearing = {}
+		WorldState.npc_event.emit(_npc.mind.npc_id, &"colloquio_interrotto", {"con": who, "tentativo": _hear_tries})
+		return true
+	_hear_tries = 0
 	var said := String(book.hearing.get("said", ""))
 	_last_check = book.hearing.get("check", {})
 	book.close_hearing(GameClock.time.total_hours)
 	WorldState.npc_event.emit(_npc.mind.npc_id, &"colloquio", {"con": who, "risposta": said, "esito": outcome if outcome != "" else "non risponde"})
+	_confessed = outcome == LawTalk.ACCEPTED
 	match outcome:
 		LawTalk.EXCUSED:
 			WorldState.policing.excuse(who)

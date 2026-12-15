@@ -40,6 +40,8 @@ const GRADES := {
 	&"left_unpaid": Grade.NUISANCE,  # debiti non pagati (DebtRules)
 	&"stole_from": Grade.THEFT, &"stole": Grade.THEFT, &"missing_item": Grade.THEFT, &"forced_lock": Grade.THEFT,
 	&"hit": Grade.VIOLENCE, &"knocked_out": Grade.VIOLENCE, &"threatened": Grade.VIOLENCE,
+	# a parole, senza un'arma in mano (PressTalk): una prepotenza, non una minaccia vera
+	&"intimidated": Grade.NUISANCE,
 	# le leve sui segreti (SecretTalk): ricattare, e non tenere la bocca chiusa dopo averlo promesso
 	&"blackmailed": Grade.VIOLENCE, &"betrayed_secret": Grade.NUISANCE,
 	&"hurt_animal": Grade.VIOLENCE, &"blew_up": Grade.VIOLENCE,

@@ -354,6 +354,9 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ## 10. Cosa resta da fare
 
+### Dialoghi forzati e legge proporzionata (thread "Far fermare il giocatore con dialoghi a distanza", 15/12)
+Regole dell'utente del 15/12/2026: certi dialoghi li apre l'abitante e ti fermano anche da qualche metro (Pina dal bancone sulle scale; l'appuntato), con righe chiare per rompere il dialogo e passare all'azione, scusarsi, inventarsi una scusa; nessuno ti picchia attraverso le sbarre; **senza prove l'appuntato non arresta** (diffida), salvo fatti gravissimi come un morto; "Parla, o finisce male" a mani vuote non è una minaccia vera. Fatto nella PR di `CallOut` (vedi `docs/sistemi/dialoghi.md`, "Dialoghi forzati", e `legge.md`). **Prossima PR**, chiesta dall'utente: se un abitante ti mena e l'appuntato vede solo quello, convincerlo (percentuale) che è stato lui e farlo mettere in cella; una riga per insultare pesantemente (chi ha fegato può menarti); minacce vere come riga del dialogo (con un'arma, "ti ammazzo"), con le loro conseguenze. Altri dialoghi forzati possibili: Pina che grida "Non ha pagato!", il padrone che ti vede toccare la sua roba dall'altra parte della stanza.
+
 ### Per chiudere la 0.7
 1. Ordinanze, bacheca, suono della pipì, Bill e Bianchina che sparisce: **fatti** (#160, #168). Di Bill restano per dopo: rubare per dispetto solo a chi lo tratta male (oggi vale la regola di tutti, `NpcTheft`), l'appuntato che forse compra da lui, il legame con il sindaco Aldo proposto nei segreti (PR #164, da approvare).
 2. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.

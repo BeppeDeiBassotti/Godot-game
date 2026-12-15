@@ -5118,6 +5118,38 @@
 			{
 				"testo": "La butto giù, capo! Uno... due..."
 			}
+		],
+		"soglia_scusa_creduta": [
+			{
+				"testo": "Ah, il bagno, capo! Fuori. Anch'io lo cerco sempre."
+			},
+			{
+				"testo": "Ok ok, capo. Capita. A Bill capita sempre."
+			}
+		],
+		"soglia_scusa_smascherata": [
+			{
+				"testo": "Capo, Bill le bugie le conosce. Giù."
+			},
+			{
+				"testo": "Eh eh, no, capo. Questa no. Giù."
+			}
+		],
+		"soglia_ignorata": [
+			{
+				"testo": "Capo! Capo! Dico a te!"
+			},
+			{
+				"testo": "Ehi, capo, fai il sordo? Giù!"
+			}
+		],
+		"rissa_trattenuta": [
+			{
+				"testo": "C'è l'appuntato, capo. Bill sta buono. Per ora."
+			},
+			{
+				"testo": "Dopo, capo. Dopo."
+			}
 		]
 	}
 }
