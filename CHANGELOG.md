@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Interazione
+- **"Ruba" anche da in piedi**: guardando un abitante, accanto a "E parla" compare "Ctrl+E ruba" quando potresti rubargli qualcosa, senza doverti prima accovacciare (`actors/npc/npc.gd`).
+
 ### IA NPC
 - **Niente più ressa muta davanti a una porta chiusa**: quando in tanti correvano alla stessa porta chiusa a chiave si spingevano attorno allo stesso punto e nessuno bussava; ora chi è già vicino alla porta aspetta accanto, bussa, e chi può (l'appuntato, chi ha un'accetta) la sfonda. E l'appuntato che sente gridare chi è stato ne ha anche il fatto, così lo cerca davvero.
 - **Chi va a vedere non si ferma più davanti al muro**: chi correva a vedere cosa succedeva in una casa chiusa si fermava a cinque metri, fuori, non vedeva niente e se ne andava. Ora arriva alla porta, bussa, e chi può la sfonda.
