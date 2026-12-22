@@ -214,9 +214,11 @@ static func confront_mode(minor: bool, gun_in_hand: bool) -> StringName:
 ## In proporzione anche le mani (G3): chi è andato ad affrontare il colpevole per una cosa
 ## fatta a un altro mena a mani nude, anche se ha un'accetta in mano o una lama in tasca:
 ## pugni contro pugni e contro le lame, le armi da fuoco restano all'autorità (NpcGun). Chi
-## le ha prese lui (`npc_id` è la vittima) si difende come decide Assault.
+## le ha prese lui (`npc_id` è la vittima) si difende come decide Assault. Vale anche per
+## strada, prima di arrivargli davanti, e per chi lo teneva d'occhio da lontano: se la rissa
+## comincia lì, la lama resta in tasca lo stesso.
 static func bare_handed(note: AlarmNote, npc_id: StringName) -> bool:
-	return note != null and note.confronted and note.victim != npc_id
+	return note != null and (note.confronted or note.role == Role.CONFRONT) and note.victim != npc_id
 
 
 ## Per quante ore di gioco resta in guardia chi ha saputo di un'emergenza di questo tipo.

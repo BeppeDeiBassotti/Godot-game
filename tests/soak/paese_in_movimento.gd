@@ -125,7 +125,8 @@ func _watch(npc: Node3D, now: float) -> void:
 		_arrived += 1
 		_trips.erase(id)
 	elif _trips.has(id) and now - float(_trips[id]["start"]) > MAX_TRIP_HOURS:
-		_lost_trips.append("%s non è mai arrivato a %s per \"%s\" (partito alle %s)" % [id, _trips[id]["target"], _trips[id]["action"], _clock(_trips[id]["start"])])
+		# dov'è e cosa sta facendo il corpo: senza, un viaggio perso di notte non si spiega
+		_lost_trips.append("%s non è mai arrivato a %s per \"%s\" (partito alle %s; ora è in %s, luogo \"%s\", il corpo: \"%s\" %s)" % [id, _trips[id]["target"], _trips[id]["action"], _clock(_trips[id]["start"]), npc.global_position.snappedf(0.1), world.npc_places.get(id, &""), npc.get(&"body_doing"), npc.get(&"activity")])
 		_trips.erase(id)
 	_watch_airborne(npc, id, now)
 	var wants_to_move := (npc.get(&"move_input") as Vector3).length() > 0.1
