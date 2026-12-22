@@ -157,12 +157,19 @@ func is_inside(point: Vector3) -> bool:
 	return absf(p.x) <= HALF + 0.3 and absf(p.z) <= HALF + 0.3 and p.y < INSIDE_BELOW
 
 
-## Giù appena comincia l'ondata e il giocatore è dentro, su appena è finita.
+## Giù appena comincia l'ondata e il giocatore e gli zombie usciti dalle tane sono tutti
+## dentro (uno rimasto sulla rampa non rientrerebbe più, e l'ondata non finirebbe mai), su
+## appena è finita.
 func _update_gate(player: Character) -> void:
 	if WorldState.waves.phase != WaveState.Phase.FIGHT:
 		gate.set_closed(false)
-	elif is_inside(player.global_position) and to_local(player.global_position).z < HALF - GATE_CLEAR:
+	elif _is_past_gate(player) and standing().all(_is_past_gate):
 		gate.set_closed(true)
+
+
+## È nella fossa, oltre la soglia del cancello?
+func _is_past_gate(who: Character) -> bool:
+	return is_inside(who.global_position) and to_local(who.global_position).z < HALF - GATE_CLEAR
 
 
 ## Gli zombie dell'orda ancora in piedi.

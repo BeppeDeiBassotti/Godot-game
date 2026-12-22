@@ -9,7 +9,8 @@ extends SceneTree
 ##     attorno e lo raggiungono tutti, e riescono a morderlo.
 ##     Il cancello in fondo alla rampa è giù durante le ondate, su prima, in pausa e dopo.
 ##  6. Il giocatore esce dalla fossa: dopo qualche secondo l'orda si scioglie e resta il primato.
-##  7. Un'altra orda, e il giocatore va a terra: il cancello si riapre.
+##  7. Un'altra orda: con uno zombie sulla rampa il cancello lo aspetta, poi cade. Il giocatore
+##     va a terra: si riapre.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/arena_ondate.gd
 
 const FPS := 30
@@ -40,6 +41,8 @@ var _shelter := -1
 var _since := 0
 var _bites := 0
 var _paused_for := 0
+## Lo zombie lasciato sulla rampa mentre il giocatore rientra nella fossa.
+var _stray: CharacterBody3D
 
 
 func _initialize() -> void:
@@ -149,15 +152,34 @@ func _run() -> bool:
 			_wait = 5
 			_step = 8
 		8:
+			# il giocatore è sulla rampa quando comincia l'ondata: gli zombie gli vanno incontro
 			_lever().interact(_player)
-			_wait = FPS
+			_place(Vector3(0.0, 0.1, _half + _ramp + 1.0))
+			_since = 0
 			_step = 9
 		9:
-			_check(s.is_running() and not _way_out(), "una nuova orda richiude il cancello")
-			_player.call(&"take_hit", 9999.0, _player.global_position + Vector3.UP, Vector3.FORWARD, &"morso_zombie", &"zombie")
-			_wait = FPS
+			_since += 1
+			if _standing().is_empty() and _since < FPS * 7:
+				return false
+			_check(s.is_running() and not _standing().is_empty() and _way_out(), "col giocatore sulla rampa il cancello resta aperto")
+			if _standing().is_empty():
+				return _finish()
+			_stray = _standing()[0]
+			_stray.global_position = _arena.to_global(Vector3(0.0, -_depth * 0.5, _half + 5.0))
+			_place(Vector3(0.0, -_depth + 0.1, 9.0))
+			_wait = 10
 			_step = 10
 		10:
+			_check(_way_out(), "il giocatore è rientrato ma uno zombie è sulla rampa: il cancello lo aspetta")
+			_stray.global_position = _arena.to_global(Vector3(3.0, -_depth + 0.1, 9.0))
+			_wait = 10
+			_step = 11
+		11:
+			_check(s.is_running() and not _way_out(), "rientrato anche lui, il cancello cade")
+			_player.call(&"take_hit", 9999.0, _player.global_position + Vector3.UP, Vector3.FORWARD, &"morso_zombie", &"zombie")
+			_wait = FPS
+			_step = 12
+		12:
 			_check(not s.is_running() and _way_out(), "il giocatore a terra: l'orda finisce e il cancello si riapre")
 			return _finish()
 	return false
