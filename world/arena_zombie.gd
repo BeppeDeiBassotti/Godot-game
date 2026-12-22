@@ -11,6 +11,8 @@ extends Node3D
 ## appena cade; il corpo sparisce da solo.
 ## L'orda finisce quando il giocatore resta fuori dalla fossa per WaveRules.LEAVE_GRACE
 ## secondi, o va a terra: gli zombie rimasti si disfano e restano i primati.
+## Durante un'ondata il cancello in fondo alla rampa è giù (world/cancello_arena.gd,
+## ArenaGate) e non si esce; nella pausa e a orda finita è su.
 ##
 ## L'origine del nodo è il centro della fossa, al livello del terreno attorno; il
 ## fondo è DEPTH metri sotto. Sulla mappa sta nella cava a nord (world/arena_cava.tscn,
@@ -35,6 +37,8 @@ const GATES := [Vector2(-4.0, -13.6), Vector2(4.0, -13.6), Vector2(-13.6, -4.5),
 const GATE_AWAY := 9.0
 ## Sotto questa quota (rispetto al terreno) il giocatore è "nella fossa".
 const INSIDE_BELOW := -0.8
+## Il cancello si chiude solo quando il giocatore è dentro di tanto: mai addosso, mai fuori.
+const GATE_CLEAR := 0.6
 const LEVER_AT := Vector3(3.4, -DEPTH, 14.2)
 const PRIZE_AT := Vector3(-3.6, -DEPTH, 13.6)
 
@@ -53,6 +57,7 @@ const WOOD := Color(0.36, 0.25, 0.15)
 @export var data: ZombieData
 
 var lever: ArenaLever
+var gate: ArenaGate
 var _body: StaticBody3D
 var _horde: Node3D
 var _board: Label3D
@@ -88,6 +93,12 @@ func _ready() -> void:
 	lever.position = LEVER_AT
 	add_child(lever)
 	lever.pulled.connect(_on_lever)
+	gate = ArenaGate.new()
+	gate.name = "Cancello"
+	gate.width = RAMP_HALF * 2.0
+	gate.depth = DEPTH
+	gate.position = Vector3(0.0, -DEPTH, HALF + 0.3)
+	add_child(gate)
 	_horde = Node3D.new()
 	_horde.name = "Orda"
 	add_child(_horde)
@@ -103,6 +114,7 @@ func _physics_process(delta: float) -> void:
 	if not s.is_running():
 		if not _zombies.is_empty():
 			_dissolve()  # dopo un caricamento, o un'orda chiusa da fuori
+		gate.set_closed(false)
 		_refresh()
 		return
 	var player := _find_player()
@@ -135,6 +147,7 @@ func _physics_process(delta: float) -> void:
 				_reward(player, int(e["wave"]), e["reward"])
 			&"started":
 				_announce(int(e["wave"]))
+	_update_gate(player)
 	_refresh()
 
 
@@ -142,6 +155,21 @@ func _physics_process(delta: float) -> void:
 func is_inside(point: Vector3) -> bool:
 	var p := to_local(point)
 	return absf(p.x) <= HALF + 0.3 and absf(p.z) <= HALF + 0.3 and p.y < INSIDE_BELOW
+
+
+## Giù appena comincia l'ondata e il giocatore e gli zombie usciti dalle tane sono tutti
+## dentro (uno rimasto sulla rampa non rientrerebbe più, e l'ondata non finirebbe mai), su
+## appena è finita.
+func _update_gate(player: Character) -> void:
+	if WorldState.waves.phase != WaveState.Phase.FIGHT:
+		gate.set_closed(false)
+	elif _is_past_gate(player) and standing().all(_is_past_gate):
+		gate.set_closed(true)
+
+
+## È nella fossa, oltre la soglia del cancello?
+func _is_past_gate(who: Character) -> bool:
+	return is_inside(who.global_position) and to_local(who.global_position).z < HALF - GATE_CLEAR
 
 
 ## Gli zombie dell'orda ancora in piedi.
@@ -174,7 +202,7 @@ func _on_lever(by: Node) -> void:
 
 func _announce(wave: int) -> void:
 	Audio.play_at(&"campana", to_global(Vector3(0.0, 0.0, -HALF)), 0.0, 120.0)
-	var extra := ""
+	var extra := " Il cancello si chiude." if wave == 1 else ""
 	if WaveRules.brutes(wave) > 0 and WaveRules.brutes(wave) > WaveRules.brutes(wave - 1):
 		extra = " Trema la terra: ne arriva uno grosso."
 	elif wave == WaveRules.RUNNERS_FROM:
@@ -191,13 +219,13 @@ func _spawn(kind: StringName, wave: int) -> void:
 	z.roam_radius = HALF - 5.0
 	z.nav_map = _nav_map
 	_horde.add_child(z)
-	var gate := _pick_gate()
-	z.global_position = gate + Vector3.UP * 0.1
+	var den := _pick_gate()
+	z.global_position = den + Vector3.UP * 0.1
 	z.look_at(Vector3(z.home.x, z.global_position.y, z.home.z), Vector3.UP)
 	_dress(z, kind)
 	_zombies.append(z)
-	PixelFx.burst(self, gate + Vector3.UP * 0.4, Vector3.UP, &"polvere", false, 2.5)
-	Audio.play_at(&"zombie_verso", gate, -2.0)
+	PixelFx.burst(self, den + Vector3.UP * 0.4, Vector3.UP, &"polvere", false, 2.5)
+	Audio.play_at(&"zombie_verso", den, -2.0)
 
 
 ## Corridori smunti con la camicia rossa, bruti grossi e scuri: si riconoscono da lontano.
@@ -250,6 +278,7 @@ func _reward(player: Character, wave: int, prize: Dictionary) -> void:
 func _end(reason: StringName) -> void:
 	var end := WaveRules.stop(WorldState.waves, reason)
 	_dissolve()
+	gate.set_closed(false)
 	_out_for = 0.0
 	_warned = false
 	if end.is_empty():

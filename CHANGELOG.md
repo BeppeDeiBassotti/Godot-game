@@ -22,6 +22,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Sangue, bende e stecca; ti soccorrono** (PR #333): le ferite da lama e da sparo sanguinano e tolgono salute col tempo (al busto e alla testa di più); a zero un abitante resta moribondo, tu muori e ti risvegli. Le **bende** fermano il sangue, la **stecca** ti rimette in piedi zoppicando: si usano col clic e due rotoli di bende e una stecca li trovi nella credenza di casa tua, altri nell'armadietto del medico. Se non ti reggi sulle gambe, un abitante che ti vede (il medico per primo) viene a soccorrerti, a meno che non ce l'abbia con te.
 - **Chi ti affronta per un altro non tira più fuori il coltello**: succedeva ogni tanto se la rissa cominciava prima che ti arrivasse davanti, o dopo averti tenuto d'occhio da lontano perché avevi il fucile. (#335)
 - **Ostacoli nell'arena degli zombie**: un masso al centro, pilastri di pietra, palizzate alte e barricate basse di tronchi dietro cui ripararsi e da cui sparare; gli zombie ci girano attorno e ti raggiungono. (#345)
+- **Cancello dell'arena**: una saracinesca di tronchi in fondo alla rampa cade quando comincia un'ondata e si rialza quando è finita, o se vai a terra: a metà ondata non si scappa più. (#347)
 
 ### Mondo
 - **Ombre negli angoli** (PR #342): in Esc, Gameplay c'è l'interruttore "Ombre negli angoli", spento all'inizio. Acceso scurisce in tempo reale angoli, incavi e il punto dove persone e oggetti toccano terra; costa un po' di fotogrammi.
