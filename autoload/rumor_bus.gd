@@ -90,7 +90,11 @@ func conversation(a_id: StringName, b_id: StringName) -> void:
 		# il forestiero è la novità del paese: come si chiama passa di bocca in bocca
 		told.append_array(PlayerNames.gossip(a, b, WorldState.rng, GameClock.time.total_hours))
 	# quello che si sono detti davvero diventa un copione che si legge e si origlia
-	lines_spoken.emit(Chatter.script(a, b, said, told, WorldState.make_context(), _names()))
+	# (vuoto se oggi si sono già parlati e non c'è niente di nuovo)
+	var lines := Chatter.script(a, b, said, told, WorldState.make_context(), _names())
+	if not lines.is_empty():
+		Chatter.note_spoken(a, b, GameClock.time.total_hours)
+		lines_spoken.emit(lines)
 	if row:
 		return
 	var ages := WorldState.ages()

@@ -345,7 +345,7 @@ static func _scene_path(item: ItemInstance) -> String:
 static func _category_of(def: ItemDefinition) -> StringName:
 	if def == null:
 		return &"attrezzo"
-	for tag: StringName in [&"esplosivo", &"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo", &"sostanza"]:
+	for tag: StringName in [&"esplosivo", &"arma_da_fuoco", &"arma_bianca", &"attrezzo", &"munizioni", &"cibo", &"sostanza", &"medicina"]:
 		if def.has_tag(tag):
 			return tag
 	return &"attrezzo"
@@ -366,6 +366,8 @@ func use() -> void:
 		_weapons.melee.begin_charge()  # il colpo parte al rilascio: tenendo premuto si carica
 	elif category == &"cibo" or category == &"sostanza":
 		_eat()
+	elif category == &"medicina":
+		_medicate()
 
 
 func reload() -> void:
@@ -394,6 +396,24 @@ func _punch_hit() -> void:
 	if _character.is_staggered():
 		return
 	_character.punch(_camera.global_position, -_camera.global_basis.z)
+
+
+## Bende e stecca su di sé (FirstAid): si consumano solo se servono.
+func _medicate() -> void:
+	if _character == null or _character.agent == null:
+		return
+	_busy = 1.2
+	var r := FirstAid.apply(_character.agent.condition, item_id)
+	var said: String = r[1]
+	if said != "":
+		_toast(said)
+	if not bool(r[0]):
+		return
+	item_used.emit(item_id)
+	var item := _item
+	if item != null:
+		_character.equip(null)
+		Inventory.consume(item, _character.inventory, _character.character_id, _character.game_hour())
 
 
 func _eat() -> void:

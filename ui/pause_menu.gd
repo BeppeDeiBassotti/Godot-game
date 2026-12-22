@@ -24,6 +24,7 @@ var _gameplay: VBoxContainer
 var _fullscreen: Button
 var _lungo_button: Button
 var _bill_button: Button
+var _shade_button: Button
 var _rumors_button: Button
 var _load_button: Button
 var _hour_label: Label
@@ -94,6 +95,7 @@ func _ready() -> void:
 	_lungo_button = _button(_gameplay, "", _toggle_lungo)
 	_rumors_button = _button(_gameplay, "", _toggle_rumors)
 	_bill_button = _button(_gameplay, "", _toggle_bill)
+	_shade_button = _button(_gameplay, "", _toggle_shade)
 	_gameplay.add_child(_gap(4))
 	_button(_gameplay, "Indietro", _back)
 
@@ -129,6 +131,7 @@ func open() -> void:
 	_refresh_lungo()
 	_refresh_rumors()
 	_refresh_bill()
+	_refresh_shade()
 	_load_button.disabled = SaveSystem.latest_slot() == ""
 	_pick_hour = fposmod(floorf(GameClock.time.hour()) + 1.0, 24.0)  # di solito: l'ora dopo
 	_refresh_time()
@@ -322,6 +325,17 @@ func _refresh_bill() -> void:
 		state = "acceso" if AiPilot.has_key() else "acceso (manca la chiave API)"
 	_bill_button.text = "Bill AI: " + state
 	_bill_button.tooltip_text = "Acceso: le scelte e le parole di Bill le decide Claude Haiku (serve internet e la chiave API, la stessa della sfera: F2). Spento, o senza chiave: Bill fa come sempre. Le decisioni si leggono in F4."
+
+
+## L'ombra negli angoli in tempo reale (CornerShade): bella ma costa fotogrammi.
+func _toggle_shade() -> void:
+	CornerShade.set_enabled(not CornerShade.is_enabled(), get_viewport().find_world_3d().environment)
+	_refresh_shade()
+
+
+func _refresh_shade() -> void:
+	_shade_button.text = "Ombre negli angoli: accese" if CornerShade.is_enabled() else "Ombre negli angoli: spente"
+	_shade_button.tooltip_text = "Scurisce angoli, incavi e il punto dove le cose toccano terra. Se il gioco va a scatti, spegnile."
 
 
 func _ask(question: String, action: Callable) -> void:
