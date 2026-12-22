@@ -189,6 +189,8 @@ static func _roll_temptations(mind: NpcMind, ctx: WorldContext) -> void:
 		if held == null or held.born_day >= ctx.day or not STEWING.has(held.kind):
 			continue
 		var chance := spite_chance(mind.personality, -mind.regard_for(person))
+		if Loathing.dormant(mind, person):
+			chance *= Loathing.STANDING_SPITE
 		if chance <= 0.0:
 			continue
 		book.tempt_rolled[person] = ctx.day
@@ -230,6 +232,7 @@ static func carry_out(doer: NpcMind, other: NpcMind, kind: StringName, now: floa
 	var warmth := 1.0
 	match kind:
 		Intention.TELL_OFF:
+			Loathing.reveal(doer, other.npc_id)  # detto in faccia: la maschera è caduta
 			MindMemory.vent(doer, other.npc_id)
 			_remember(doer, doer.npc_id, &"told_off", other.npc_id, OWN_OUTBURST, now)
 		Intention.HELP:
@@ -502,6 +505,14 @@ static func _want(mind: NpcMind, person: StringName, day: int = 0) -> Dictionary
 		best = _made(_grudge_kind(p, -regard, person != AgentState.PLAYER_ID and mind.intentions.is_tempted(person, day)), -regard * STRENGTH_PER_GRUDGE, _worst_memory(mind, person))
 		if _jealous_confront(mind, person):
 			best["kind"] = Intention.TELL_OFF  # il geloso va a dirglielo in faccia
+		elif Loathing.dormant(mind, person):
+			# un odio vecchio senza un torto nuovo: niente sfuriate dal nulla, lo porta
+			# come sa (alle spalle o alla larga) e non gli riempie la testa
+			if best["kind"] != Intention.SPITE:
+				best["kind"] = Loathing.standing_kind(mind, person)
+			best["strength"] = float(best["strength"]) * Loathing.STANDING_STRENGTH
+		elif best["kind"] == Intention.TELL_OFF and Loathing.hides(mind, person):
+			best["kind"] = Intention.BADMOUTH  # chi nasconde non lo dice in faccia
 	elif p.morality >= FAIR_MORALITY and _own_wrong(mind, person) != null:
 		best = _made(Intention.MAKE_PEACE, REMORSE_STRENGTH * lerpf(0.8, 1.2, p.morality / 100.0), _own_wrong(mind, person))
 	elif Bonds.wants_to_court(mind, person) > 0.0:

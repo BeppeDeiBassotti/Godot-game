@@ -242,7 +242,8 @@ static func pick_partner(mind: NpcMind, candidates: Array[StringName], rng: Rand
 	var weights: Array[float] = []
 	var total := 0.0
 	for other in candidates:
-		var regard := regard_for(mind, other)
+		# chi detesta di nascosto in faccia è cortese: ci parla come con uno qualunque
+		var regard := Loathing.shown_regard(mind, other)
 		var w := 0.0 if regard < GRUDGE else 1.0 + maxf(regard, 0.0) / 25.0
 		weights.append(w)
 		total += w
@@ -262,7 +263,8 @@ static func pick_partner(mind: NpcMind, candidates: Array[StringName], rng: Rand
 static func place_cost(mind: NpcMind, people: Array[StringName], place: StringName = &"") -> float:
 	var cost := 1.0 + DREAD * dread(mind, place)
 	for other in people:
-		var regard := regard_for(mind, other)
+		# chi nasconde non cambia strada: si vedrebbe
+		var regard := Loathing.shown_regard(mind, other)
 		if regard < GRUDGE:
 			cost += DETOUR * clampf(regard / CANT_STAND, 0.0, 1.0)
 	return cost
@@ -277,7 +279,7 @@ static func will_to_attend(mind: NpcMind, ctx: WorldContext, place: StringName) 
 	if mind.personality == null or mind.personality.impulsivity < SKIPS_IMPULSIVITY:
 		return 1.0
 	for other in ctx.people_at(place, mind.npc_id):
-		if regard_for(mind, other) < GRUDGE:
+		if Loathing.shown_regard(mind, other) < GRUDGE:
 			return 0.0
 	return 1.0
 

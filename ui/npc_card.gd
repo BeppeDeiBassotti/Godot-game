@@ -51,6 +51,9 @@ static func detailed(lines: PackedStringArray, mind: NpcMind, place: StringName,
 	var bonds := Bonds.lines(mind, names)
 	if not bonds.is_empty():
 		lines.append("  legami: " + ", ".join(bonds))
+	var loathed := Loathing.lines(mind, names)
+	if not loathed.is_empty():
+		lines.append("  detesta: " + ", ".join(loathed))
 	var would_say := WorldTalk.describe(mind, ctx) if ctx != null else ""
 	if would_say != "":
 		lines.append("  direbbe: " + would_say)
