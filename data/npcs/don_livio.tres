@@ -941,7 +941,7 @@ goals = Array[ExtResource("8_0s2fw")]([SubResource("Resource_coota"), SubResourc
 favours = Array[ExtResource("8_0s2fw")]([SubResource("Resource_k8nkx")])
 life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
 initial_relationships = {
-&"aldo": Vector2(15, 25),
+&"aldo": Vector2(-50, 20),
 &"bill": Vector2(30, 5),
 &"chiara": Vector2(35, 35),
 &"cuccurullo": Vector2(15, 25),
@@ -956,6 +956,9 @@ initial_relationships = {
 &"pina": Vector2(25, 30),
 &"rosa": Vector2(20, -20),
 &"toni": Vector2(10, 15)
+}
+loathing = {
+&"aldo": &"nascosto"
 }
 workplaces = {
 &"chiesa": "parroco"
