@@ -1,0 +1,116 @@
+"""Le stanze di ogni edificio, scritte in data/terreno/stanze.json (scheda 20).
+
+Le scatole vengono dalle piante vere (`House.vani`, riempito da kit_casa.py e dalle
+latrine) e restano nelle coordinate dell'edificio: la scena le mette al loro posto con
+la trasformazione della casa (RoomMap.set_frame). Qui si dice solo che cosa è ogni vano,
+di chi è e quanto è riservato; il formato è quello di sim/world/room_info.gd.
+
+Lo chiama genera_paese.py alla fine; da solo non fa niente.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+FORMAT = 1
+PLAYER = "player"  # AgentState.PLAYER_ID
+
+# Che cosa è ogni vano, casa per casa: vano -> (kind, label, access, keepers).
+# I vani che una casa non nomina prendono quelli di COMUNI.
+COMUNI = {
+	"davanti": ("cucina", "cucina", "GUESTS", []),
+	"dietro": ("dispensa", "dispensa", "PRIVATE", []),
+	"cantina": ("cantina", "cantina", "PRIVATE", []),
+	"camera": ("camera", "camera da letto", "PRIVATE", []),
+	"pianerottolo": ("pianerottolo", "pianerottolo", "PRIVATE", []),
+	"bagno": ("bagno", "bagno", "PRIVATE", []),
+	"retro": ("ripostiglio", "ripostiglio", "PRIVATE", []),
+	"latrina": ("latrina", "latrina", "PRIVATE", []),
+}
+CASE = {
+	"casa_ernesto": ("ernesto", {
+		"davanti": ("cucina", "cucina e tinello", "GUESTS", []),
+		# la cantina nel sottoscala: solo Ernesto, nemmeno Ines (scheda 20)
+		"cantina": ("cantina", "cantina", "FORBIDDEN", ["ernesto"]),
+		"camera": ("camera", "camera di Ernesto e Ines", "PRIVATE", []),
+		"retro": ("camera", "camera di Michele", "PRIVATE", ["michele"]),
+	}),
+	"casa_rosa": ("rosa", {
+		"dietro": ("tinello", "tinello", "GUESTS", []),
+		"camera": ("camera", "camera di Rosa e Gigi", "PRIVATE", []),
+		"retro": ("guardaroba", "guardaroba", "PRIVATE", []),
+	}),
+	"casa_don_livio": ("don_livio", {
+		"dietro": ("studio", "studio", "PRIVATE", []),
+	}),
+	"casa_giulia": ("giulia", {
+		"davanti": ("soggiorno", "soggiorno e cucina", "GUESTS", []),
+		"dietro": ("camera_oscura", "camera oscura", "PRIVATE", []),
+	}),
+	"casa_ottavio": ("ottavio", {}),
+	# la casa della zia: tutto del giocatore, ogni stanza un pezzo da sistemare (0.11)
+	"casa_giocatore": (PLAYER, {
+		"davanti": ("stanzone", "stanzone", "GUESTS", []),
+		"dietro": ("cucina", "cucina rotta", "GUESTS", []),
+		"retro": ("soffitta", "soffitta", "PRIVATE", []),
+	}),
+}
+# Edifici che non hanno ancora la pianta a stanze (H9): un vano solo grande come la casa,
+# più la latrina dove c'è. edificio -> (padrone, luogo, kind, label, access, apre, chiude)
+INTERI = {
+	"osteria": ("rosa", "osteria", "sala", "sala dell'osteria", "PUBLIC", 7.0, 24.0),
+	"baita_margaro": ("toni", "baita_margaro", "stanza", "baita", "GUESTS", 0.0, 24.0),
+}
+# le latrine di chi non è di casa: quella dell'osteria è dei clienti
+LATRINE_PUBBLICHE = {"osteria": (7.0, 24.0)}
+
+
+def _box(v: dict) -> list[float]:
+	return [round(v["x0"], 3), round(v["y0"], 3), round(v["z0"], 3), round(v["x1"], 3), round(v["y1"], 3), round(v["z1"], 3)]
+
+
+def _room(building: str, place: str, owner: str, vano: str, v: dict, what: tuple, open_close=(0.0, 24.0)) -> dict:
+	kind, label, access, keepers = what
+	return {
+		"id": f"{building}_{vano}", "building": building, "place": place, "owner": owner,
+		"kind": kind, "label": label, "access": access, "storey": int(v.get("piano", 0)),
+		"outdoor": access == "OPEN", "box": _box(v), "keepers": list(keepers),
+		"open": open_close[0], "close": open_close[1],
+	}
+
+
+def stanze(houses: dict) -> list[dict]:
+	"""Le voci di stanze.json, dagli edifici già costruiti (nome -> House)."""
+	out: list[dict] = []
+	for building, (owner, names) in CASE.items():
+		house = houses.get(building)
+		if house is None:
+			continue
+		for vano, v in house.vani.items():
+			what = names.get(vano, COMUNI.get(vano))
+			if what is None:
+				raise ValueError(f"{building}: il vano {vano} non ha un nome in stanze_paese.py")
+			out.append(_room(building, building, owner, vano, v, what))
+	for building, (owner, place, kind, label, access, a, c) in INTERI.items():
+		house = houses.get(building)
+		if house is None:
+			continue
+		st = house.st
+		whole = {"x0": -st.width / 2, "x1": st.width / 2, "z0": -st.depth / 2, "z1": st.depth / 2, "y0": 0.0, "y1": st.h_ground, "piano": 0}
+		out.append(_room(building, place, owner, "dentro", whole, (kind, label, access, []), (a, c)))
+		if "latrina" in house.vani:
+			if building in LATRINE_PUBBLICHE:
+				what = ("latrina", "latrina dei clienti", "PUBLIC", [])
+				out.append(_room(building, place, owner, "latrina", house.vani["latrina"], what, LATRINE_PUBBLICHE[building]))
+			else:
+				out.append(_room(building, place, owner, "latrina", house.vani["latrina"], COMUNI["latrina"]))
+	return out
+
+
+def scrivi(houses: dict, root: Path) -> Path:
+	path = root / "data" / "terreno" / "stanze.json"
+	rooms = stanze(houses)
+	path.write_text(json.dumps({"format": FORMAT, "rooms": rooms}, ensure_ascii=False, indent="\t") + "\n")
+	print(f"{path.relative_to(root)}: {len(rooms)} stanze")
+	return path

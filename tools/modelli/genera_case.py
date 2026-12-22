@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, stufa, tavolata, tavolo_carte  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, stufa, tavolata, tavolo_carte, vano_latrina  # noqa: E402
 from edifici_paese import EDIFICI  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
@@ -427,7 +427,7 @@ def cantina_ernesto(h: House, m: Mesh, col: Mesh) -> None:
 def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	"""Baita in pietra a secco, bassa e chiusa come il suo padrone."""
 	st = Style(
-		width=5.6, depth=6.6, h_upper=1.9, pitch_deg=30,
+		width=7.6, depth=9.3, h_ground=2.7, h_upper=2.2, pitch_deg=30, piante=True,
 		upper_mat="pietra", gable_mat="pietra", upper_inner_mat="intonaco_sporco",
 		inner_mat="intonaco_sporco", floor_mat="ceppi",
 		shutter_mat="legno", frame_mat="pietra_chiara", log_corners=False, balcony=False,
@@ -438,10 +438,18 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Ernesto e Ines
-	# Michele dorme di sopra, sulla brandina dall'altra parte della stanza (scheda 14)
-	h.punti.setdefault("postazioni", []).extend(letto(extra, col, -1.4, -0.6, 0.95, 2.75, st.h_ground))
-	h.punti.setdefault("letti_extra", {})["michele"] = (-0.2, st.h_ground, 1.85)
+	# Michele dorme di sopra, nella stanzetta dietro, sulla brandina contro il muro di fondo
+	# (scheda 14; la camera di Michele, scheda 20)
+	r = h.vani["retro"]
+	s = -st.stair_side
+	free = s * (st.width / 2 - st.wall_t)
+	lo, hi = sorted((free, free - s * 0.95))
+	h.punti.setdefault("postazioni", []).extend(letto(extra, col, lo, hi, r["z0"] + 0.06, r["z0"] + 1.86, st.h_ground))
+	h.punti.setdefault("letti_extra", {})["michele"] = ((lo + hi) / 2 - s * 0.9, st.h_ground, r["z0"] + 0.95)
+	h.punti["letto_michele"] = ((lo + hi) / 2, st.h_ground + 0.5, r["z0"] + 1.0)
 	cantina_ernesto(h, extra, col)
+	ex0, ez0, ex1, ez1 = h.cellar["inside"]
+	h.punti["cantina"] = ((ex0 + ex1) / 2, 0.3, (ez0 + ez1) / 2)
 	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
 	post = h.punti.setdefault("postazioni", [])
 	# il ceppo davanti alla catasta: si spacca guardando verso la legnaia (+X)
@@ -454,7 +462,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	"""Casa intonacata color rosa antico, balcone in ferro con i gerani."""
 	st = Style(
-		width=6.4, depth=7.4, h_ground=2.9, h_upper=2.5, pitch_deg=28,
+		width=8.2, depth=9.6, h_ground=2.9, h_upper=2.5, pitch_deg=28, piante=True,
 		ground_mat="intonaco_rosa", upper_mat="intonaco_rosa", gable_mat="intonaco_rosa",
 		upper_inner_mat="intonaco_bianco", floor_mat="ceppi", upper_floor_mat="legno_chiaro",
 		shutter_mat="verde_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
@@ -477,7 +485,7 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 	"""Canonica bianca e simmetrica, con la meridiana in facciata."""
 	st = Style(
-		width=6.8, depth=7.0, h_ground=3.0, h_upper=2.6, pitch_deg=26,
+		width=8.4, depth=9.6, h_ground=2.9, h_upper=2.6, pitch_deg=26, piante=True,
 		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_ocra", upper_inner_mat="intonaco_bianco",
 		floor_mat="ceppi", upper_floor_mat="legno",
@@ -512,7 +520,7 @@ def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 def casa_giulia() -> tuple[House, Mesh, Mesh]:
 	"""Casa walser del nonno: base in pietra, tronchi scuri, mezza ristrutturata."""
 	st = Style(
-		width=6.6, depth=7.6, h_ground=2.7, h_upper=2.5, pitch_deg=34, overhang=0.8,
+		width=7.8, depth=9.4, h_ground=2.7, h_upper=2.5, pitch_deg=34, overhang=0.8, piante=True,
 		ground_mat="pietra", upper_mat="legno_scuro", gable_mat="legno_scuro",
 		upper_inner_mat="legno", floor_mat="legno_chiaro", upper_floor_mat="legno_chiaro",
 		shutter_mat=None, frame_mat="legno_chiaro", log_corners=True, balcony=True,
@@ -540,7 +548,7 @@ def casa_giulia() -> tuple[House, Mesh, Mesh]:
 def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	"""Stalla in pietra con l'abitazione sopra, il rascard e il recinto delle capre."""
 	st = Style(
-		width=7.0, depth=8.0, h_ground=2.8, h_upper=2.2, pitch_deg=30, overhang=0.7,
+		width=8.4, depth=9.4, h_ground=2.8, h_upper=2.3, pitch_deg=30, overhang=0.7, piante=True,
 		ground_mat="pietra", upper_mat="legno_vecchio", gable_mat="legno_vecchio",
 		inner_mat="pietra", upper_inner_mat="legno_vecchio", floor_mat="paglia",
 		upper_floor_mat="legno", shutter_mat="rosso_scuri", frame_mat="legno_vecchio",
@@ -565,7 +573,8 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	# (tipo, x, y, z, yaw, luogo): si munge seduti sullo sgabello, verso la mangiatoia
 	h.punti.setdefault("postazioni", []).append(("mungere", mx, 0.0, mz, 0.0, "stalla"))
 	# la latrina di assi accanto alla stalla, per chi lavora fuori tutto il giorno
-	wc = latrina(extra, col, -st.width / 2 - 1.5, 5.6)
+	wc = latrina(extra, col, -st.width / 2 - 1.5, st.depth / 2 + 1.6, doors=h.doors)
+	h.vani["latrina"] = vano_latrina(wc)
 	h.punti["postazioni"].append((*wc, "stalla"))
 	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
 	for i in range(3):
@@ -580,7 +589,7 @@ def casa_giocatore() -> tuple[House, Mesh, Mesh]:
 	"""La casa della zia: stessa struttura, ma in rovina. Da ristrutturare."""
 	# TODO(milestone 5): varianti "ristrutturate" di tetto, scuri e vetri, legate ai lavori del giocatore.
 	st = Style(
-		width=6.0, depth=7.0, ground_mat="pietra", upper_mat="legno_vecchio",
+		width=7.6, depth=9.4, ground_mat="pietra", upper_mat="legno_vecchio", piante=True,
 		gable_mat="legno_vecchio", inner_mat="intonaco_sporco", upper_inner_mat="legno_vecchio",
 		floor_mat="pietra", upper_floor_mat="legno_vecchio", shutter_mat="verde_scuri",
 		frame_mat="intonaco_sporco", balcony=True, balcony_mat="legno_vecchio",
@@ -591,7 +600,8 @@ def casa_giocatore() -> tuple[House, Mesh, Mesh]:
 	h.punti = arreda_casa(h, extra, col, "rovina")
 	edera(extra, h)
 	# piode cadute a terra
-	for x, z, a in ([(2.4, 4.2, 0.3), (3.4, 3.0, 1.1), (-3.6, -2.0, 2.0), (3.6, -1.0, 0.7)]):
+	hw, hd = st.width / 2, st.depth / 2
+	for x, z, a in ([(hw - 0.6, hd + 0.5, 0.3), (hw + 0.6, hd - 1.2, 1.1), (-hw - 0.6, -2.0, 2.0), (hw + 0.6, -1.0, 0.7)]):
 		extra.prism_y((x, 0, z), 0.35, 5, 0.0, 0.07, "piode_scura", rot=a)
 	return h, extra, col
 
@@ -637,7 +647,8 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		extra.obox((base[0] + sx * 0.32, base[1] + 0.3, base[2]), (sx, 0.2, 0), (0, 0, 1), 0.3, 0.05, 0.05, "crema")
 		extra.obox((base[0] + sx * 0.2, base[1] + 0.48, base[2]), (sx * 0.3, 1, 0), (0, 0, 1), 0.05, 0.25, 0.05, "crema")
 	# la latrina dei clienti, fuori sul fianco destro
-	wc = latrina(extra, col, W / 2 + 1.4, -D / 2 + 1.6)
+	wc = latrina(extra, col, W / 2 + 1.4, -D / 2 + 1.6, doors=h.doors)
+	h.vani["latrina"] = vano_latrina(wc)
 	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
 	# panca e tavolino fuori, contro la facciata
 	extra.box((2.0, 0, D / 2 + 0.1), (3.8, 0.45, D / 2 + 0.5), "legno")

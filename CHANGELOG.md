@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Case e stanze (0.10)
+- **Case con stanze vere** (PR #337): le sei case (Ernesto, Rosa, Don Livio, Giulia, Ottavio e la casa della zia) sono più grandi, circa 8×9,5 m, e hanno muri interni con le porte: di sotto la cucina e una stanza dietro la scala (la dispensa di Ernesto, il tinello di Rosa, lo studio di Don Livio, la camera oscura di Giulia), di sopra la camera, il pianerottolo, il bagno con la sua porta e una stanza dietro (a casa di Ernesto è la camera di Michele, col suo letto). Le case attorno alla piazza si sono allargate un po' per starci. Le latrine di Ottavio, dell'osteria e della baita hanno quattro pareti e una porta. Il gioco ora sa stanza per stanza di chi è ogni posto e quanto è riservato (`data/terreno/stanze.json`): chi ci può stare arriva con la prossima PR.
+- **Non si inciampa più nella frutta del negozio** (PR #337): chi usciva dalla Pina verso la fermata provava a camminare sopra le cassette di frutta e restava incastrato lì davanti; ora ci gira attorno. Il sacco e la cassa stanno contro il muro.
+
 ### Modelli e asset
 - **Natura in stile cartoon** (PR #335): alberi grossi con tronco contorto, radici e chioma larga sfaccettata, abeti slanciati a sette balze, cespugli con i fiori, e un **prato vero** con ciuffi d'erba a "cornetto" (fili curvi e tondi che si muovono appena col vento), fiori a chiazze e sassi col muschio. L'erba cresce solo dove c'è prato (mai su strade, pietre, mobili o dentro le case), nasce attorno a te ovunque vai e all'ombra si scurisce col terreno. Sole più chiaro, cielo più azzurro e colori più vivi nei giorni sereni. Alberi e cespugli lontani sono in versione leggera: il peso resta tra 1,2 e 1,5 volte quello di prima (`world/nature/`, `sim/world/meadow_rules.gd`, `world/pineta.gd`, `world/sottobosco.gd`, `world/day_night.gd`).
 
