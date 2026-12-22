@@ -30,6 +30,19 @@ Il cantiere è un cavalletto con due assi dentro la casa del giocatore: un nodo 
 
 La pagina **Casa** del taccuino (`NotebookScreen._fill_house`, righe di `RenovationView.notebook()`) ha una voce per parte della casa; il numero sulla linguetta sono i lavori finiti. A lavoro finito il cantiere lo dice con un avviso.
 
+## Dove si trovano i materiali
+
+Dove: `tools/modelli/genera_paese.py` (`CONTENUTI`, `MATERIALI_SPARSI`, `materiali_sparsi()`, `materiali_luoghi()`, `CAPIENZA`), controllato da `tests/unit/test_house_materials_in_world.gd` (legge `world/paese.tscn`: per ogni materiale ce ne sono almeno quanti ne servono a tutta la casa, gli attrezzi sono in casa, la dispensa del negozio e la credenza della zia tengono tutto).
+
+- **Dalla Pina**, in vendita dalla dispensa del negozio (`credenza_pina_2`): chiodi, vetri, mastice, guarnizioni, il rubinetto, calce, tela, tubi dell'acqua, cardini e qualche asse. La dispensa ora ha 48 caselle e 200 kg (`CAPIENZA`), prima la merce in più si perdeva.
+- **Da Ernesto**: otto assi affiancate nel cortile, accanto al ceppo. Sono sue: prenderle senza chiedere è rubare.
+- **Alla miniera**: sei mattoni refrattari e due tubi da stufa vecchi accanto al banco del fabbro, di nessuno.
+- **Alla cascina**: cinque fasci di paglia davanti alla stalla, di nessuno.
+- **Attorno alla casa della zia**: dieci piode cadute dal tetto, dietro la casa, del giocatore.
+- **Gli attrezzi della zia** (martello, sega, cacciavite, chiave inglese, secchio) sono nella credenza di casa.
+
+I mucchi per terra si mettono **fuori dai muri** in coordinate dell'edificio (la metà della larghezza e della profondità si aggiunge da sola): seguono la pianta se le case cambiano misura.
+
 ## Cosa manca
 
-I materiali esistono come oggetti (`data/items/`, tag `materiale`, prezzi nel listino) ma non sono ancora in nessun posto del paese (`genera_paese.py`): fino ad allora si provano solo dando gli oggetti al giocatore. Mancano anche l'animazione del lavoro, l'aiuto a pagamento, gli effetti sui bisogni, il modello della casa che cambia, il paese che ne parla. Ordine nella scheda 21, sezione 7.
+Mancano l'animazione del lavoro, l'aiuto a pagamento, gli effetti sui bisogni, il modello della casa che cambia, il paese che ne parla. Ordine nella scheda 21, sezione 7.
