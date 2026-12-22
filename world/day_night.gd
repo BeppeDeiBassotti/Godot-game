@@ -75,6 +75,7 @@ func _ready() -> void:
 	# Copie: le risorse della scena non vanno modificate.
 	_env = we.environment.duplicate()
 	we.environment = _env
+	CornerShade.apply(_env, CornerShade.is_enabled())
 	if _env.sky != null and _env.sky.sky_material is ProceduralSkyMaterial:
 		_env.sky = _env.sky.duplicate()
 		_sky = _env.sky.sky_material.duplicate() as ProceduralSkyMaterial

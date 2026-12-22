@@ -217,7 +217,9 @@ Regole nate dal controllo notturno dei dialoghi (dicembre 2026): ogni battuta de
 
 Dove: `PlayerTalk.MEMORY_OF_LINES`, `PlayerTalk.note_said()`, `PhraseBook.pick()`.
 
-- Ogni mente tiene in `recent_lines` le ultime 40 frasi dette (salvate con la mente), ognuna una volta sola, la più recente in fondo. Chi fa dire una frase la segna con `PlayerTalk.note_said()`, non scrive nell'elenco a mano.
+- Ogni mente tiene in `recent_lines` le ultime 120 frasi dette, nella finestra e ad alta voce (salvate con la mente), ognuna una volta sola, la più recente in fondo. Chi fa dire una frase la sceglie con `PlayerTalk.choose_line()` (sceglie e segna; la usano `PlayerTalk.say()` e `Npc.line_for()`), non scrive nell'elenco a mano.
+- **Gli incontri tra abitanti** (`Chatter.script()`): saluto e congedo una volta al giorno per coppia (`NpcMind.spoke_with`, salvato). Chi si è già parlato oggi si dice solo le novità; senza novità due parole (`tra_due_parole`) se sono passate `Chatter.AGAIN_AFTER_HOURS` ore, se no niente. Al primo incontro del tempo si parla una volta sì e una no. Le battute in più per gli incontri stanno in `tools/voci/incontri/<abitante>.gd` (Bill nel JSON).
+- **Come contare le ripetizioni**: due battute con lo stesso testo e un nome o un intercalare diverso ("Ciao, Nino! E pensa alla trota" / "Ciao, Giulia! E pensa alla trota") per chi ascolta sono la stessa frase: si conta la frase del frasario, non il testo finito.
 - `PhraseBook.pick()` sceglie tra le frasi non dette; se le ha dette tutte prende quella detta da più tempo. Chi ha una sola frase sua per una situazione, quando l'ha appena detta, usa anche quelle comuni.
 - Il giro del giocatore (`tests/soak/giro_del_giocatore.gd`) conta le battute di almeno quattro parole tornate uguali nello stesso giorno di gioco, per abitante; con `ripetute=N` fallisce sopra N volte.
 

@@ -266,3 +266,12 @@ func test_spawner_state_round_trip_keeps_picked_mushrooms_gone() -> void:
 	assert_eq(float(odd.items[0]["born"]), 50.0)
 	# fonte svuotata: salvata vuota resta vuota
 	assert_eq(SpawnerState.from_dict(_through_json(SpawnerState.new().to_dict()), 0.0).items.size(), 0)
+
+
+func test_half_turn_is_saved_the_same_way_after_a_reload() -> void:
+	# la paglia girata di mezzo giro: 3,142 supera PI e tornava come -3,141
+	for a: float in [PI, -PI, 3.1412, -3.1412, 3.14, 1.5708, 0.0]:
+		var saved := SaveCodec.angle(a)
+		assert_true(absf(saved) < PI, "%f resta dentro il mezzo giro" % a)
+		assert_eq(SaveCodec.angle(Basis(Vector3.UP, saved).get_euler().y), saved, "%f torna uguale" % a)
+		assert_true(absf(angle_difference(a, saved)) < 0.002, "%f è lo stesso verso" % a)
