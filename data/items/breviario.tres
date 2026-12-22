@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"breviario"
+display_name = "Breviario"
+description = "Il breviario di don Livio, col segnalibro rosso."
+weight = 0.3
+volume = 1.25
+scene_path = "res://assets/oggetti/breviario.tscn"
+tags = Array[StringName]([&"libro", &"carta"])

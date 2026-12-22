@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"ritratto"
+display_name = "Ritratto del presidente"
+description = "Il presidente della Repubblica, in cornice. Sorride come chi non è mai salito fin quassù."
+weight = 2.0
+volume = 20.88
+scene_path = "res://assets/oggetti/ritratto.tscn"
+tags = Array[StringName]([&"casalingo"])

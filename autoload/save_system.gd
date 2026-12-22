@@ -278,6 +278,10 @@ func _save_pickups() -> Dictionary:
 		# portata via avrebbe per posto il punto in cui è stata lasciata
 		# (chi non l'ha ancora annotato, un mobile fermo, è al suo posto)
 		row["home"] = (p.home_position if p.home_position != Vector3.INF else p.global_position).snappedf(0.001)
+		# le cose posate in ordine su scaffali e tavoli stanno ferme finché nessuno le tocca
+		row["frozen"] = p.freeze
+		if p.solid:
+			row["solid"] = true
 		row["home_house"] = p.home_house
 		row["home_house_known"] = p.home_house_known
 		rows.append(row)
@@ -305,6 +309,8 @@ func _load_pickups(d: Dictionary) -> void:
 			continue
 		node.instance = item
 		node.owner_id = item.owner_id
+		node.freeze = bool(row.get("frozen", false))
+		node.solid = bool(row.get("solid", false))
 		parent.add_child(node)
 		node.global_position = SaveCodec.vec3(row.get("pos"), Vector3.ZERO)
 		node.global_rotation = SaveCodec.vec3(row.get("rot"), Vector3.ZERO)

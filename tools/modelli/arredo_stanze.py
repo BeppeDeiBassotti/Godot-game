@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 
 from arredo_interni import tavolo
-from edifici_paese import ripiani, scaffale
+from edifici_paese import pile_di_libri, ripiani, scaffale
 from kit_casa import House
 from lowpoly import Mesh, by_normal
 
@@ -173,7 +173,19 @@ class Stanza:
 		self.oggetti.append((kind, px, py, pz, yaw))
 
 	def a_terra(self, kind: str, x: float, z: float, yaw: float = 0.0) -> None:
-		self.oggetti.append((kind, x, self.y, z, yaw))
+		self.oggetti.append((kind, x, self.y + 0.04, z, yaw))
+
+	def libri(self, move, w: float, h: float = 1.9, kinds: tuple = ("libro", "libro_vecchio")) -> None:
+		"""Pile di libri veri sui ripiani di uno scaffale largo w già posato."""
+		n = int((w - 0.3) / 0.38)
+		o, f = move((0.0, 0.0, 0.0)), move((0.0, 0.0, 1.0))
+		yaw = math.atan2(f[0] - o[0], f[2] - o[2])
+		for j, sy in enumerate(ripiani(h)):
+			for i in range(n):
+				if (i * 3 + j * 2) % 5 == 0:
+					continue
+				px, py, pz = move((-w / 2 + 0.25 + i * (w - 0.5) / max(1, n - 1), sy, 0.19))
+				pile_di_libri(self.oggetti, px, py, pz, yaw, 1 + (i + j) % 3, i + j, None, kinds)
 
 	def riempi(self, move, w: float, piani: dict, h: float = 1.9, passo: float = 0.3) -> None:
 		"""Mette in fila gli oggetti sui ripiani di uno scaffale largo w: piani = {ripiano: [tipi]}."""
@@ -185,7 +197,7 @@ class Stanza:
 
 
 def scaffale_vuoto(m: Mesh, col: Mesh, w: float = 1.6, h: float = 1.9) -> None:
-	scaffale(m, col, -w / 2, w / 2, 0.0, 1, h=h, merce=False, aperto=True)
+	scaffale(m, col, -w / 2, w / 2, 0.0, 1, h=h)
 
 
 # Una stanza per funzione --------------------------------------------------------------
@@ -199,6 +211,7 @@ def dispensa_ernesto(r: Stanza) -> None:
 	t = r.al_libero(banco_lavoro, (r.z0 + r.z1) / 2 + 0.35, 1.7)
 	r.oggetto(t, "salame", -0.35, 0.86, 0.3)
 	r.oggetto(t, "coltello", 0.2, 0.86, 0.3, 20)
+	r.oggetto(t, "corda", 0.6, 0.86, 0.3)
 	r.a_terra("damigiana", r.chiuso(0.45), r.z1 - 0.9)
 	r.a_terra("cassa", r.chiuso(0.5), r.z1 - 1.75, 90)
 
@@ -209,7 +222,7 @@ def camera_michele(r: Stanza) -> None:
 	r.oggetto(t, "zanna_di_cinghiale", -0.3, 0.7, 0.2)
 	r.oggetto(t, "castagna", 0.0, 0.7, 0.2)
 	s = r.al_tramezzo(scaffale_vuoto, r.libero(1.0), 1.2, 1.1)
-	r.riempi(s, 1.2, {1: ["castagna", "castagna"], 2: ["mela"]}, h=1.1)
+	r.riempi(s, 1.2, {0: ["libro"], 1: ["castagna", "castagna"], 2: ["quaderno", "campanaccio"]}, h=1.1)
 
 
 def tinello_rosa(r: Stanza) -> None:
@@ -220,6 +233,8 @@ def tinello_rosa(r: Stanza) -> None:
 	r.al_libero(poltrona, mid + 1.0, 0.8)
 	tavolo(r.m, r.col, r.libero(3.0), mid + 0.05, 0.5, 0.35, 0.45)
 	r.al_chiuso(armadio, mid - 0.4, 1.3, 1.9)
+	r.oggetti.append(("vaso_lavanda", r.libero(3.0), 0.45, mid + 0.05, 0.0))
+	r.oggetti.append(("libro", r.libero(2.7), 0.45, mid + 0.05, 0.3))
 	r.al_tramezzo(armadio, r.libero(3.0), 0.9, 1.3)
 
 
@@ -227,8 +242,10 @@ def guardaroba_rosa(r: Stanza) -> None:
 	"""Il guardaroba: due armadi, lo specchio, il tavolo da cucito sotto la finestra."""
 	mid = (r.z0 + r.z1) / 2
 	r.al_libero(armadio, mid - 0.3, 1.5, 2.0)
-	r.al_fondo(banco_lavoro, r.libero(2.2), 1.2, 0.55, 0.78)
+	t = r.al_fondo(banco_lavoro, r.libero(2.2), 1.2, 0.55, 0.78)
 	r.a_terra("sgabello", r.libero(2.2), r.z0 + 0.9)
+	r.oggetto(t, "vaso_lavanda", 0.4, 0.78, 0.15)
+	r.oggetto(t, "candela", -0.4, 0.78, 0.15)
 	r.al_fondo(armadio, r.libero(3.65), 1.2, 2.0)
 	r.al_tramezzo(specchiera, r.libero(1.3))
 
@@ -239,8 +256,12 @@ def studio_livio(r: Stanza) -> None:
 	r.posa(tappeto, r.libero(2.0), mid - 0.6, 0, 1.8, 1.6, "verde_scuri")
 	t = r.al_libero(banco_lavoro, mid + 0.1, 1.6, 0.75, 0.78)
 	r.a_terra("sedia", r.libero(1.15), mid + 0.1, 90)
-	r.al_fondo(scaffale_vuoto, r.libero(3.85), 1.9)
-	r.al_chiuso(scaffale_vuoto, mid - 0.2, 1.9)
+	r.oggetto(t, "breviario", 0.0, 0.78, 0.42)
+	r.oggetto(t, "fogli", 0.4, 0.78, 0.4)
+	r.oggetto(t, "calamaio", -0.35, 0.78, 0.2)
+	r.oggetto(t, "candela", -0.6, 0.78, 0.25)
+	r.libri(r.al_fondo(scaffale_vuoto, r.libero(3.85), 1.9), 1.9, kinds=("libro_vecchio", "libro_vecchio", "libro"))
+	r.libri(r.al_chiuso(scaffale_vuoto, mid - 0.2, 1.9), 1.9, kinds=("libro_vecchio", "libro"))
 	r.al_tramezzo(inginocchiatoio, r.libero(2.6))
 	r.al_tramezzo(armadio, r.libero(0.9), 1.1, 1.9)
 
@@ -263,13 +284,16 @@ def camera_oscura(r: Stanza) -> None:
 	s = r.al_fondo(scaffale_vuoto, r.chiuso(1.3), 1.8)
 	r.riempi(s, 1.8, {0: ["secchio"], 2: ["torcia"]})
 	r.a_terra("sgabello", r.libero(1.05), mid - 0.2)
-	r.al_chiuso(banco_lavoro, mid + 0.5, 1.3)
+	r.oggetto(t, "fogli", -0.6, 0.86, 0.3)
+	c = r.al_chiuso(banco_lavoro, mid + 0.5, 1.3)
+	r.oggetto(c, "libro", -0.3, 0.86, 0.3)
+	r.oggetto(c, "scodella", 0.2, 0.86, 0.3)
 
 
 def ripostiglio_giulia(r: Stanza) -> None:
 	"""Il ripostiglio di Giulia: attrezzi da montagna e quelli del cantiere del nonno."""
 	s = r.al_libero(scaffale_vuoto, r.z1 - 0.85, 1.6)
-	r.riempi(s, 1.6, {0: ["secchio"], 1: ["borraccia", "torcia"], 2: ["martello"]}, passo=0.45)
+	r.riempi(s, 1.6, {0: ["secchio"], 1: ["borraccia", "torcia"], 2: ["corda"]}, passo=0.45)
 	r.al_fondo(armadio, r.libero(1.25), 1.1, 1.95, "legno_chiaro")
 
 
@@ -289,13 +313,16 @@ def dispensa_ottavio(r: Stanza) -> None:
 
 def ripostiglio_ottavio(r: Stanza) -> None:
 	s = r.al_libero(scaffale_vuoto, r.z1 - 0.85, 1.6)
-	r.riempi(s, 1.6, {0: ["secchio"], 1: ["lanterna", "borraccia"]}, passo=0.5)
+	r.riempi(s, 1.6, {0: ["secchio"], 1: ["lanterna", "borraccia"], 2: ["corda", "campanaccio"]}, passo=0.5)
 	r.al_fondo(armadio, r.libero(1.5), 1.2, 1.9, "legno_vecchio")
 
 
 def cucina_rotta(r: Stanza) -> None:
 	"""La cucina che la zia non usava più: un banco storto, l'armadio con l'anta mangiata."""
-	r.al_libero(banco_lavoro, (r.z0 + r.z1) / 2, 1.8)
+	t = r.al_libero(banco_lavoro, (r.z0 + r.z1) / 2, 1.8)
+	r.oggetto(t, "pentola", -0.5, 0.86, 0.3)
+	r.oggetto(t, "scodella", 0.3, 0.86, 0.3)
+	r.oggetto(t, "piatto", 0.6, 0.86, 0.3)
 	r.al_fondo(armadio, r.chiuso(1.2), 1.2, 1.85, "legno_vecchio")
 	r.al_fondo(scaffale_vuoto, r.libero(1.6), 1.6, 1.6)
 
