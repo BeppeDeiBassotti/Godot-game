@@ -13,6 +13,7 @@ import math
 
 import numpy as np
 
+import strade
 from lowpoly import Mesh, newell
 
 SIZE = 1000.0  # lato del terreno in metri
@@ -97,15 +98,13 @@ HAIRPIN_R = 3.5  # raggio dei tornanti (più stretto = meno dislivello da fare n
 # tutti i vertici nella parte piana, quindi il terreno non buca mai la strada.
 CORRIDOR_FLAT = CELL * 1.45
 CORRIDOR_BANK = 4.0
-ROAD_LIFT = 0.12  # spessore visibile della strada sopra il terreno
-PATH_LIFT = 0.08  # spessore visibile del sentiero
+# (la forma vera di strade e sentieri, bordi compresi, sta in strade.py)
+ROAD_LIFT = 0.12  # quota della cima di una strada sul terreno, scritta in valle.json
+PATH_LIFT = 0.08  # lo stesso per un sentiero
 SKIRT = 0.5  # i fianchi scendono almeno così sotto il terreno: nessuna fessura
 # Pendenza massima lungo strade e sentieri: oltre, a piedi non si sale senza saltare
 # (i tornanti seguivano il versante e arrivavano al 100%).
 MAX_GRADE = 0.3
-# Rampetta solo nella collisione, dal bordo della striscia al terreno: il gradino di
-# ROAD_LIFT / PATH_LIFT non ferma più chi ci sale di traverso.
-EDGE_RAMP = 0.6
 # Spianate: (x, z, raggio). Cascina con i pascoli, piazzale sotto la miniera, radura della
 # legna; quella dell'imbocco della miniera, in cima ai tornanti, la aggiunge mine_spot().
 FLATS = [(-66.0, 44.0, 30.0), (-22.0, -72.0, 12.0), (-29.7, -26.8, 7.0)]
@@ -461,8 +460,8 @@ def road_points(direction: int) -> list:
 	return [(x, y, z) for x, y, z in pts]
 
 
-def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
-	"""Restituisce (terreno, strade e piazza, collisione delle strade)."""
+def build_terrain() -> tuple[Mesh, Mesh, Mesh, Mesh]:
+	"""Restituisce (terreno, strade e piazza, i loro sassi e ciuffi, collisione delle strade)."""
 	n = int(SIZE / CELL)
 	xs = np.linspace(-SIZE / 2, SIZE / 2, n + 1)
 	X, Z = np.meshgrid(xs, xs, indexing="ij")
@@ -475,7 +474,7 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 	color_noise = NOISE(X / 25.0 + 100.0, Z / 25.0)
 	# seconda macchia, più fine: chiazze d'erba secca e di muschio tra i prati
 	fine_noise = NOISE(X / 9.0 + 700.0, Z / 9.0)
-	# bordo di strade e sentieri: erba calpestata e più scura
+	# bordo di strade e sentieri
 	verge = path_distance(X, Z)
 	terrain = Mesh()
 	for i in range(n):
@@ -493,23 +492,8 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh]:
 					tri = tuple(reversed(tri))
 					nrm = newell(tri)
 				terrain.faces.append((list(tri), _terrain_color(tri, nrm, cn, fn, near_path)))
-	roads, road_col = Mesh(), Mesh()
-	for pts, half, lift, color in CORRIDORS:
-		_strip(roads, road_col, pts, half, lift, color)
-		if half == ROAD_W / 2:
-			_road_marks(roads, pts, lift)
-	# piazza lastricata: anelli concentrici di pietra, il bordo più scuro
-	rings = [0.0, 2.6, 5.5, 8.0, 9.6, 10.5]
-	colors = ["pietra_chiara", "pietra", "pietra_chiara", "pietra", "pietra_scura"]
-	for (r0, r1), color in zip(zip(rings, rings[1:]), colors):
-		for i in range(24):
-			a0, a1 = math.tau * i / 24, math.tau * (i + 1) / 24
-			pts = [(math.cos(a0) * r0, 0.03, math.sin(a0) * r0), (math.cos(a0) * r1, 0.03, math.sin(a0) * r1), (math.cos(a1) * r1, 0.03, math.sin(a1) * r1)]
-			if r0 > 0:
-				pts.append((math.cos(a1) * r0, 0.03, math.sin(a1) * r0))
-			roads.faces.append((pts, color))
-	_fix_up(roads)
-	return terrain, roads, road_col
+	roads, road_details, road_col = strade.build(CORRIDORS, strade.Ground(X, Z, H, SIZE, CELL), ROAD_W)
+	return terrain, roads, road_details, road_col
 
 
 def build_river(step: float = 6.0) -> Mesh:
@@ -538,9 +522,7 @@ def _fix_up(m: Mesh) -> None:
 	m.faces = out
 
 
-def _facing(pts, want) -> list:
-	n = newell(pts)
-	return pts if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0 else list(reversed(pts))
+VERGE_W = 1.2  # fascia ai lati di strade e sentieri, sempre a prato (m dal bordo)
 
 
 def _terrain_color(tri, nrm, cn: float, fn: float = 0.5, near_path: bool = False) -> str:
@@ -551,7 +533,7 @@ def _terrain_color(tri, nrm, cn: float, fn: float = 0.5, near_path: bool = False
 	if slope > 0.38 or y > 250:
 		return "roccia_monte" if cn > 0.45 else "roccia_monte_scura"
 	if near_path and y < 150:
-		return "erba_scura" if fn > 0.3 else "terra"
+		return "erba"  # prato fin contro il bordo
 	if y > 150 + cn * 40:
 		return "erba_secca" if fn > 0.72 else "prato_monte"
 	if fn > 0.78:
@@ -593,69 +575,6 @@ def strip_sections(pts, half: float, lift: float) -> list:
 		low_r = min(y, _lowest_around(x + px, z + pz)) - SKIRT
 		sides.append(((x - px, top, z - pz), (x + px, top, z + pz), (x - px, low_l, z - pz), (x + px, low_r, z + pz)))
 	return sides
-
-
-def _strip(m: Mesh, col, pts, half: float, lift: float, color: str) -> None:
-	"""Striscia con spessore: piano in cima `lift` sopra il terreno spianato e due fianchi
-	di pietra che entrano nel terreno (niente fessure, niente bordi sospesi)."""
-	sides = strip_sections(pts, half, lift)
-	for s0, s1 in zip(sides, sides[1:]):
-		quad = _facing([s0[0], s0[1], s1[1], s1[0]], (0.0, 1.0, 0.0))
-		m.faces.append((quad, color))
-		if col is not None:
-			col.faces.append((quad, color))
-		out_l = (s0[0][0] - s0[1][0], 0.0, s0[0][2] - s0[1][2])  # verso il fianco sinistro
-		m.faces.append((_facing([s0[2], s0[0], s1[0], s1[2]], out_l), "pietra"))
-		m.faces.append((_facing([s0[1], s0[3], s1[3], s1[1]], (-out_l[0], 0.0, -out_l[2])), "pietra"))
-		if col is not None:
-			for ramp in _edge_ramps(s0, s1, lift):
-				col.faces.append((ramp, color))
-
-
-def _edge_ramps(s0, s1, lift: float) -> list:
-	"""Le due rampette (sinistra e destra) di un pezzo di striscia, solo dove il terreno
-	accanto è alla quota della striscia: sopra un muretto non c'è niente da salire."""
-	out = []
-	for top, other in ((0, 1), (1, 0)):
-		a, b = s0[top], s1[top]
-		dx, dz = s0[top][0] - s0[other][0], s0[top][2] - s0[other][2]
-		ln = math.hypot(dx, dz) or 1.0
-		ox, oz = dx / ln * EDGE_RAMP, dz / ln * EDGE_RAMP
-		fa = (a[0] + ox, a[2] + oz)
-		fb = (b[0] + ox, b[2] + oz)
-		ga, gb = (float(v) for v in height(np.array([fa[0], fb[0]]), np.array([fa[1], fb[1]])))
-		if a[1] - ga > lift + 0.15 or b[1] - gb > lift + 0.15 or ga > a[1] or gb > b[1]:
-			continue
-		# appena sotto il terreno in fondo, così il piede ci passa sopra senza scalino
-		quad = [a, b, (fb[0], gb - 0.02, fb[1]), (fa[0], ga - 0.02, fa[1])]
-		out.append(_facing(quad, (0.0, 1.0, 0.0)))
-	return out
-
-
-VERGE_W = 1.2  # fascia d'erba calpestata ai lati di strade e sentieri (m dal bordo)
-RUTS = ((-0.7, 0.14, "solco"), (0.7, 0.14, "solco"), (0.0, 0.12, "erba_scura"))  # (scostamento, mezza larghezza, colore)
-MARK_LIFT = 0.025  # i solchi stanno 2,5 cm sopra la strada: niente sfarfallio (docs/STILE.md)
-
-
-def _road_marks(m: Mesh, pts, lift: float) -> None:
-	"""Solchi delle ruote e la striscia d'erba in mezzo alla strada sterrata (solo vista,
-	nessuna collisione): spezzano la striscia uniforme di ghiaia."""
-	n = len(pts)
-	for off, hw, color in RUTS:
-		prev = None
-		for k in range(n):
-			x, y, z = pts[k]
-			a, b = pts[max(k - 1, 0)], pts[min(k + 1, n - 1)]
-			dx, dz = b[0] - a[0], b[2] - a[2]
-			ln = math.hypot(dx, dz) or 1.0
-			px, pz = -dz / ln, dx / ln
-			top = y + lift + MARK_LIFT
-			cx, cz = x + px * off, z + pz * off
-			cur = ((cx - px * hw, top, cz - pz * hw), (cx + px * hw, top, cz + pz * hw))
-			# la striscia d'erba si interrompe a tratti, i solchi no
-			if prev is not None and (color != "erba_scura" or (k // 3) % 3 != 0):
-				m.faces.append((_facing([prev[0], prev[1], cur[1], cur[0]], (0.0, 1.0, 0.0)), color))
-			prev = cur
 
 
 def mine_spot(paths: list) -> tuple[float, float, float, float, float]:

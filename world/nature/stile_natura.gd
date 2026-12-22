@@ -8,6 +8,11 @@ extends Node
 const TERRAIN_SHADER := preload("res://world/nature/terreno_cartoon.gdshader")
 ## Nodi il cui terreno prende il verde nuovo.
 const GROUND_ROOTS: Array[StringName] = [&"Terreno", &"Montagne"]
+## Pezzi di strada in terreno.glb (tools/modelli/strade.py): rasoterra, niente ombra propria;
+## sassi e ciuffi lungo i bordi spariscono da lontano (metri).
+const ROAD_PREFIX := "Strade"
+const ROAD_DETAIL_PREFIX := "SassiStrada"
+const ROAD_DETAIL_END := 130.0
 ## Cartella dei modelli di alberi: un nodo che viene da lì prende la chioma nuova.
 const TREE_MODELS := "res://assets/modelli/paesaggio/"
 const TREE_SPECIES: Array[String] = ["tiglio", "larice", "abete_alto", "abete_medio", "abete_basso", "betulla", "faggio", "castagno", "quercia", "pioppo"]
@@ -33,6 +38,10 @@ func _ground(scene: Node) -> void:
 			var mi := m as MeshInstance3D
 			if mi.mesh == null:
 				continue
+			if mi.name.begins_with(ROAD_PREFIX) or mi.name.begins_with(ROAD_DETAIL_PREFIX):
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if mi.name.begins_with(ROAD_DETAIL_PREFIX):
+				mi.visibility_range_end = ROAD_DETAIL_END
 			for s in mi.mesh.get_surface_count():
 				var old := mi.get_active_material(s) as StandardMaterial3D
 				if old == null or old.albedo_texture == null:
