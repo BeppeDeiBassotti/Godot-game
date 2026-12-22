@@ -108,11 +108,13 @@ func _grow(eye: Vector3) -> void:
 
 ## Dirada i ciuffi lontani e butta i quadrati rimasti indietro.
 func _thin_and_prune(eye: Vector3) -> void:
+	# in pianta, come in `_grow`: con la distanza in 3D, da molto in alto i quadrati appena
+	# fatti erano già "lontani" e si buttavano e rifacevano senza fine
 	var drop := MeadowRules.END + MeadowRules.TILE * 3.0
 	for tile: Vector2i in _tiles.keys():
 		var e: Dictionary = _tiles[tile]
 		var dist := (e["center"] as Vector3).distance_to(eye)
-		if dist > drop:
+		if MeadowRules.tile_center(tile).distance_to(Vector2(eye.x, eye.z)) > drop:
 			for n: Node in e["nodes"]:
 				n.queue_free()
 			_tiles.erase(tile)
