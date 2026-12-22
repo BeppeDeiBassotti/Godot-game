@@ -113,7 +113,7 @@ Ogni bottega e ogni ufficio con la casa sopra (negozio, caserma, comune, ambulat
 
 ### Latrine e bagni
 
-- **Latrina esterna** (Ottavio, osteria, baita): casotto con **quattro pareti, tetto e porta** (`Door` senza serratura, con il chiavistello). È una stanza `latrina`: `PRIVATE` quelle di casa, `PUBLIC` quella dell'osteria.
+- **Latrina esterna** (Ottavio, osteria, baita): casotto con **quattro pareti, tetto e porta** (`Door` senza serratura, con il chiavistello). È una stanza `latrina`: tutte `PUBLIC` (22/12/2026: stanno fuori dai muri, e fuori dai muri non si è mai in casa di nessuno).
 - **Bagno in casa**: una stanza vera con tramezzo e porta al posto del paravento.
 - **Occupato**: chi la usa chiude la porta; finché c'è dentro qualcuno la porta dice "Occupato" e chi apre lo stesso si sente dire `latrina_occupata` e lascia un fatto `barged_in` (grado stramberia). Vale per abitanti e giocatore. È il tono del gioco: niente è vietato.
 - Il gabinetto del giocatore in casa della zia resta il secchio dietro il lenzuolo finché non la sistema (0.11).
@@ -293,7 +293,7 @@ Da fare con gli agganci:
 | --- | --- | --- | --- |
 | **H0** | Questa scheda; `RoomInfo`, `RoomMap`, `RoomRules`, `RoomWatch`, `Alertness`, `WorldItems` con i test. Nessun aggancio | solo file nuovi | Fable (fatta) |
 | **H1** | Tramezzi e porte interne in `kit_casa.py`; piante nuove delle sei case; `stanze.json`; latrine e bagni con muri e porta. **Fatta** (22/12/2026), tranne le sedie come oggetti, che passano a H9 | generatori, `paese.tscn` | Opus (fatta) |
-| **H2** | Agganci delle stanze: `WorldState.rooms`, `Character.current_room`, `current_house` da `is_in_house()`, gradini in `perception.gd`, `RoomWatch` in `Awareness` e `MindSave`, verbi in `Offense.GRADES`, F3 | `character.gd`, `perception.gd`, `awareness.gd`, `offense.gd`, `world_state.gd` | Fable, **dopo S5–S6** della scheda 18 (stessi file) |
+| **H2** | **Fatta** (22/12/2026; la soglia di sopra resta a `ThresholdRules`, che apre il dialogo). Agganci delle stanze: `WorldState.rooms`, `Character.current_room`, `current_house` da `is_in_house()`, gradini in `perception.gd`, `RoomWatch` in `Awareness` e `MindSave`, verbi in `Offense.GRADES`, F3 | `character.gd`, `perception.gd`, `awareness.gd`, `offense.gd`, `world_state.gd` | Fable, **dopo S5–S6** della scheda 18 (stessi file) |
 | **H3** | Il dialogo "cosa ci fai qui?" (`TrespassTalk`), cortili come stanze `OPEN`, il padrone che viene incontro | `yard_rules.gd`, dialoghi | Fable, dopo H2 |
 | **H4** | Agganci dell'allerta: `NpcMind.alertness`, stimoli dalle porte di R6, azione `controllare`, abitudini della casa, battute, F3 | `npc_mind.gd`, `mind_save.gd`, `build_npcs.gd`, `world_state.gd` | Fable |
 | **H5** | `WorldItems` collegato a `Pickup` e al salvataggio; il posto vuoto notato; S-a chiuso | `pickup.gd`, `save_system.gd` | Fable |

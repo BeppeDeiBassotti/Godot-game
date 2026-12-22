@@ -26,7 +26,7 @@ COMUNI = {
 	"pianerottolo": ("pianerottolo", "pianerottolo", "PRIVATE", []),
 	"bagno": ("bagno", "bagno", "PRIVATE", []),
 	"retro": ("ripostiglio", "ripostiglio", "PRIVATE", []),
-	"latrina": ("latrina", "latrina", "PRIVATE", []),
+	"latrina": ("latrina", "latrina", "PUBLIC", []),  # è fuori dai muri: usarla non è entrare in casa
 }
 CASE = {
 	"casa_ernesto": ("ernesto", {
@@ -130,7 +130,7 @@ MISTI["chiesa"] = ("don_livio", 6.0, 21.0, {
 MISTI["baita_margaro"] = ("toni", 0.0, 24.0, {
 	"stanza": ("stanza", "baita", "GUESTS", "baita_margaro"),
 	"casera": ("casera", "casera di Tóni", "PRIVATE", "baita_margaro"),
-	"latrina": ("latrina", "latrina", "PRIVATE", "baita_margaro"),
+	"latrina": ("latrina", "latrina", "PUBLIC", "baita_margaro"),
 })
 
 
@@ -166,8 +166,10 @@ def stanze(houses: dict) -> list[dict]:
 			continue
 		for vano, v in house.vani.items():
 			kind, label, access, place = names[vano]
-			hours = (a, c) if access == "PUBLIC" else (0.0, 24.0)
-			out.append(_room(building, place, owner, vano, v, (kind, label, access, []), hours))
+			hours = (a, c) if access == "PUBLIC" and kind != "latrina" else (0.0, 24.0)
+			# la chiesa è di nessuno: aperta o chiusa non è mai casa di Don Livio
+			whose = "" if kind == "navata" else owner
+			out.append(_room(building, place, whose, vano, v, (kind, label, access, []), hours))
 	return out
 
 

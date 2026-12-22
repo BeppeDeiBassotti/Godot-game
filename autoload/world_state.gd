@@ -26,6 +26,10 @@ signal thing_meddled(taker_id: StringName, owner_id: StringName, item_id: String
 ## (YardRules): `situation` = cortile_saluto, cortile_chiede, cortile_via, cortile_basta.
 @warning_ignore("unused_signal")
 signal yard_event(owner_id: StringName, who: StringName, situation: StringName)
+## `owner_id` dice qualcosa a `who`, visto in una stanza di casa sua dove non deve stare
+## (RoomRules.situation): prima dell'intrusione vera, che passa da intruder_found.
+@warning_ignore("unused_signal")
+signal room_event(owner_id: StringName, who: StringName, situation: StringName, room_name: String)
 ## `npc_id` ha trovato il corpo di `dead_id` (WorldCombat.check_corpses).
 @warning_ignore("unused_signal")
 signal corpse_found(npc_id: StringName, dead_id: StringName)
@@ -85,6 +89,9 @@ var minds: Dictionary = {}        # npc_id -> NpcMind
 var places: Dictionary = {}       # place_id -> PlaceInfo
 ## Dove finiscono i muri di ogni edificio (le scatole le registra world/navigazione.gd).
 var buildings := BuildingZones.new()
+## Le stanze di ogni edificio (data/terreno/stanze.json); dove sta ogni edificio lo dice
+## world/navigazione.gd, come per `buildings`. Vuota nelle scene di prova senza paese.
+var rooms := RoomMap.new()
 var npc_places: Dictionary = {}   # npc_id -> place_id (&"" se in cammino)
 var npc_positions: Dictionary = {}
 ## I corpi dei morti: id -> posizione (la dice il corpo, Npc). Chi ci arriva vicino lo trova.
@@ -677,14 +684,18 @@ func door_host(owner_id: StringName) -> StringName:
 
 ## Il padrone di casa vede `intruder_id` in casa sua (una volta per visita, dalla
 ## percezione). Se non è ospite né di casa si allarma, e il fatto diventa un ricordo.
-func report_intrusion(intruder_id: StringName, owner_id: StringName) -> void:
+## `verdict` e `room` vengono dalle stanze (WorldProperty.report_room): il padrone ha già
+## avvertito, quindi niente benvenuti, e il fatto dipende da dove l'ha trovato.
+func report_intrusion(intruder_id: StringName, owner_id: StringName, verdict := RoomRules.Verdict.FREE, room: RoomInfo = null) -> void:
 	var host: NpcMind = minds.get(owner_id)
 	if host == null:
 		return
 	_share_guest(host, intruder_id)
-	var reaction := VisitRules.on_intruder(host, intruder_id, GameClock.time.total_hours)
+	var now: float = GameClock.time.total_hours
+	var warned := room != null
+	var reaction := VisitRules.on_intruder(host, intruder_id, now, RoomRules.anger_extra(verdict, room, now) if warned else 0.0, warned)
 	if reaction == VisitRules.Intrusion.ALARMED:
-		var fact := RumorBus.make_fact(intruder_id, &"entered_home", owner_id, host.home_place, -20.0)
+		var fact := RumorBus.make_fact(intruder_id, RoomRules.offense_verb(verdict) if warned else RoomRules.VERB_ENTERED, owner_id, host.home_place, -20.0)
 		RumorBus.report(fact, [owner_id] as Array[StringName])
 	intruder_found.emit(owner_id, intruder_id, reaction)
 

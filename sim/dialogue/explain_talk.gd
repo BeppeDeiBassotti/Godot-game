@@ -51,7 +51,7 @@ const PROUD_SUSPICION := 15.0
 ## Sotto questo coraggio, davanti a chi si vanta di una violenza, ha paura e si scansa.
 const PROUD_SCARED_BELOW := 35.0
 ## Verbi per cui "è stato uno sbaglio" ha senso (roba e posti, non botte e minacce).
-const MISTAKES: Array[StringName] = [&"moved_thing", &"took_away", &"stole_from", &"stole", &"carries_item_of", &"entered_home", &"loitered", &"opened_window", &"missing_item"]
+const MISTAKES: Array[StringName] = [&"moved_thing", &"took_away", &"stole_from", &"stole", &"carries_item_of", &"entered_home", &"snooped_room", &"entered_forbidden", &"loitered", &"opened_window", &"missing_item"]
 
 ## Le righe del giocatore.
 const LABELS := {
@@ -69,6 +69,8 @@ const TO_YOUR_FACE := {
 	&"took_away": ["<<l'ho vista|ti ho visto>> portare via la roba di {padrone}", "<<l'ho vista|ti ho visto>> portare via la mia roba"],
 	&"stole_from": ["<<l'ho vista|ti ho visto>> rubare a {padrone}", "<<mi ha|mi hai>> rubato"],
 	&"carries_item_of": ["<<gira|giri>> con roba di {padrone}", "<<gira|giri>> con roba mia"],
+	&"snooped_room": ["<<ha|hai>> ficcato il naso nelle stanze di {padrone}", "mi <<ha|hai>> ficcato il naso in giro per casa"],
+	&"entered_forbidden": ["<<è|sei>> entrato dove {padrone} non fa entrare nessuno", "mi <<è|sei>> entrato dove non deve entrare nessuno"],
 	&"entered_home": ["<<è|sei>> entrato in casa di {padrone} senza permesso", "mi <<è|sei>> entrato in casa"],
 	&"loitered": ["<<girava|giravi>> attorno a casa di {padrone}", "<<girava|giravi>> attorno a casa mia"],
 	&"hit": ["<<ha|hai>> messo le mani addosso a {padrone}", "mi <<ha|hai>> messo le mani addosso"],

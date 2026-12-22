@@ -33,6 +33,7 @@ const WEIGHT_LOITERED := -8.0
 ## Il grado di ogni fatto, a ricordo vivo.
 const GRADES := {
 	&"moved_thing": Grade.ODD, &"loitered": Grade.ODD, &"opened_window": Grade.ODD,
+	&"snooped_room": Grade.ODD, &"entered_forbidden": Grade.NUISANCE,  # le stanze di casa (RoomRules)
 	&"peed_in_public": Grade.ODD, &"foraged_unlicensed": Grade.ODD,  # ordinanze (scheda 17)
 	&"took_away": Grade.NUISANCE, &"entered_home": Grade.NUISANCE, &"climbed_window": Grade.NUISANCE,
 	&"picked_lock": Grade.NUISANCE, &"rang_bell": Grade.NUISANCE, &"carries_item_of": Grade.NUISANCE, &"escaped_cell": Grade.NUISANCE,
@@ -61,7 +62,7 @@ const LABELS := {
 	Grade.VIOLENCE: "un violento", Grade.GRAVE: "un assassino",
 }
 ## Etichette che dipendono dal fatto più che dal grado.
-const VERB_LABELS := {&"shot_in_village": "quello che ha sparato in paese", &"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
+const VERB_LABELS := {&"snooped_room": "un ficcanaso", &"shot_in_village": "quello che ha sparato in paese", &"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
 	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino",
 	&"odd_habit": "un tipo strambo", &"lied_about_self": "un contaballe", &"served_time": "uno che è stato dentro",
 	&"cheats_on": "uno che ha l'amante", &"fathered": "uno con un figlio nascosto", &"hides_kin": "uno che rinnega i suoi",

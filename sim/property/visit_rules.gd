@@ -117,11 +117,12 @@ static func answer_situation(owner: NpcMind, visitor_id: StringName, answer: Ans
 
 
 ## Il padrone ti vede in casa sua per la prima volta in questa visita.
-## Ospite o amico: niente. Altrimenti si allarma secondo il carattere.
-static func on_intruder(owner: NpcMind, intruder_id: StringName, now: float) -> Intrusion:
-	if is_guest(owner, intruder_id, now):
+## Ospite o amico: niente. Altrimenti si allarma secondo il carattere. `warned` = l'aveva
+## già ripreso (RoomRules.step): non conta più che fosse ospite; `extra_anger` viene dalla stanza.
+static func on_intruder(owner: NpcMind, intruder_id: StringName, now: float, extra_anger := 0.0, warned := false) -> Intrusion:
+	if not warned and is_guest(owner, intruder_id, now):
 		return Intrusion.GUEST
-	if owner.trust_for(intruder_id) >= WELCOME_TRUST and owner.hostility_toward(intruder_id) == Hostility.Level.NONE:
+	if not warned and owner.trust_for(intruder_id) >= WELCOME_TRUST and owner.hostility_toward(intruder_id) == Hostility.Level.NONE:
 		return Intrusion.WELCOME
 	var rel := owner.relationship_with(intruder_id)
 	var was_refused := rel.has_tag(&"refused_at_door")
@@ -129,7 +130,7 @@ static func on_intruder(owner: NpcMind, intruder_id: StringName, now: float) -> 
 	rel.intrusions += 1
 	rel.add_tag(&"intruder")
 	# Bussare e poi entrare lo stesso, o farlo di nuovo, è peggio.
-	var extra := INTRUSION_ANGER + (20.0 if was_refused else 0.0) + (rel.intrusions - 1) * 15.0
+	var extra := INTRUSION_ANGER + (20.0 if was_refused else 0.0) + (rel.intrusions - 1) * 15.0 + extra_anger
 	# la prima volta al più avverte; da recidivo (o già colto a rubare) diventa ostile
 	var level := Hostility.reaction_to_theft(owner.personality, rel.affection, rel.thefts_seen + rel.intrusions - 1, extra)
 	if level == Hostility.Level.FLEEING:

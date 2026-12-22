@@ -694,7 +694,7 @@
 			"owner": "ottavio",
 			"kind": "latrina",
 			"label": "latrina",
-			"access": "PRIVATE",
+			"access": "PUBLIC",
 			"storey": 0,
 			"outdoor": false,
 			"box": [
@@ -2004,14 +2004,14 @@
 				-3.0
 			],
 			"keepers": [],
-			"open": 7.0,
+			"open": 0.0,
 			"close": 24.0
 		},
 		{
 			"id": "chiesa_navata",
 			"building": "chiesa",
 			"place": "chiesa",
-			"owner": "don_livio",
+			"owner": "",
 			"kind": "navata",
 			"label": "chiesa",
 			"access": "PUBLIC",
@@ -2102,7 +2102,7 @@
 			"owner": "toni",
 			"kind": "latrina",
 			"label": "latrina",
-			"access": "PRIVATE",
+			"access": "PUBLIC",
 			"storey": 0,
 			"outdoor": false,
 			"box": [

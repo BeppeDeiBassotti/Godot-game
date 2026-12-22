@@ -65,7 +65,11 @@ func _physics_process(delta: float) -> void:
 		aw = mind.awareness_of(target.character_id)
 	aw.update(sight, hearing, dt, now, target.current_house, mind.npc_id)
 	var on_stairs := _watch_threshold(target, npc, mind, aw, sight > 0.0 or hearing > 0.0)
-	_remember_entry(target, mind, aw, on_stairs)
+	if target.current_room != null:
+		_watch_rooms(target, mind, aw, on_stairs, dt, now)
+	else:
+		aw.room_watch.hours = maxf(0.0, aw.room_watch.hours - dt * RoomRules.COOL_FACTOR)
+		_remember_entry(target, mind, aw, on_stairs)
 	_watch_yard(target, mind, aw, dt, now)
 
 
@@ -102,6 +106,28 @@ func _occluded(aim: Vector3, npc: Character, target: Character) -> bool:
 			return true
 		skip.append(body.get_rid())
 	return true
+
+
+## Il giocatore in una stanza di casa sua (RoomRules): chi ci può stare è salutato una
+## volta per visita, gli altri vengono prima rimandati di là, poi interrogati, poi messi
+## alla porta; solo chi resta è un intruso. Mentre parlano il conto sta fermo.
+func _watch_rooms(target: Character, mind: NpcMind, aw: Awareness, on_stairs: bool, dt: float, now: float) -> void:
+	var room := target.current_room
+	var who := target.character_id
+	var ours := room.owner_id != &"" and (room.owner_id == mind.npc_id or Household.same_home(room.owner_id, mind.npc_id, WorldState.households))
+	if on_stairs:
+		return  # ci pensa la soglia (ThresholdRules)
+	var v := WorldState.property.room_verdict(mind, who, room) if ours else RoomRules.Verdict.FREE
+	if v == RoomRules.Verdict.FREE:
+		_entry_reported = false
+	elif RoomRules.allowed(v) and aw.detected and not _entry_reported:
+		_entry_reported = true
+		WorldState.report_intrusion(who, mind.npc_id)  # ospite o amico: lo saluta e basta
+	var talking: bool = target.has_method(&"controls_locked") and target.call(&"controls_locked")
+	if talking and not RoomRules.allowed(v):
+		return
+	var event := RoomRules.step(mind, who, aw.room_watch, v, room, aw.detected, dt, now)
+	WorldState.property.report_room(mind.npc_id, who, event, v, room)
 
 
 ## La prima volta che vede il giocatore in casa sua se lo ricorda (R10: una volta per visita).
