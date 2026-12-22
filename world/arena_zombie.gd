@@ -39,7 +39,8 @@ const LEVER_AT := Vector3(3.4, -DEPTH, 14.2)
 const PRIZE_AT := Vector3(-3.6, -DEPTH, 13.6)
 
 const EARTH := Color(0.33, 0.27, 0.2)
-const GRASS := Color(0.3, 0.42, 0.28)
+## Il verde "erba" della tavolozza come lo disegna `terreno_cartoon.gdshader`: uguale al prato vicino.
+const GRASS := Color(0.37, 0.54, 0.215)
 const DIRT := Color(0.42, 0.35, 0.26)
 const WOOD := Color(0.36, 0.25, 0.15)
 
@@ -72,6 +73,7 @@ func _ready() -> void:
 	WaveRules.stop(WorldState.waves, WaveRules.END_LEFT)
 	_body = StaticBody3D.new()
 	_body.name = "Fossa"
+	_body.add_to_group(Meadow.LAWN_GROUP)  # sui lastroni attorno alla fossa cresce il prato
 	add_child(_body)
 	_build_pit()
 	_build_gates()
@@ -395,7 +397,8 @@ func _box(size: Vector3, at: Vector3, color: Color, yaw := 0.0, grass := false) 
 	var m := _deco(size, at, color, yaw)
 	m.set_meta(&"shape", shape)
 	if grass:
-		_deco(Vector3(size.x, 0.04, size.z), at + Vector3(0.0, size.y / 2.0 - 0.015, 0.0), GRASS, yaw)
+		var lawn := _deco(Vector3(size.x, 0.04, size.z), at + Vector3(0.0, size.y / 2.0 - 0.015, 0.0), GRASS, yaw)
+		lawn.add_to_group(Meadow.LAWN_GROUP)
 	return m
 
 
