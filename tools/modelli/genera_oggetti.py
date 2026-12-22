@@ -1397,6 +1397,277 @@ ATTIVITA = {
 OUT_ATTIVITA = ROOT / "assets" / "modelli" / "attivita"
 
 
+# --- Le cose di casa e di bottega (prima erano disegnate dentro i modelli delle case) ----------
+# Ogni cosa che si vede su un tavolo, uno scaffale o un banco è un oggetto vero, che si prende
+# (regola dell'utente, 05/12 e 22/12/2026). Origine sul fondo, al centro, dove non detto.
+
+def pentola() -> Mesh:
+	"""Pentola di rame con il coperchio e i due manici."""
+	m = Mesh()
+	r, h = 0.13, 0.17
+	m.prism_y((0, 0, 0), r, 8, 0.0, h, "rame")
+	m.prism_y((0, 0, 0), r * 1.04, 8, h, h + 0.025, "brunito")
+	m.box((-0.02, h + 0.025, -0.02), (0.02, h + 0.06, 0.02), "brunito")
+	for sx in (-1, 1):
+		x0, x1 = sorted((sx * (r - 0.01), sx * (r + 0.05)))
+		m.box((x0, h - 0.06, -0.02), (x1, h - 0.03, 0.02), "brunito")
+	return m
+
+
+def piatto() -> Mesh:
+	"""Piatto di ceramica bianca, col bordo rialzato."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.07, 0.11, 0.0, 0.018, 10, "bianco")
+	return m
+
+
+def scodella() -> Mesh:
+	"""Scodella di terracotta smaltata, vuota."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.05, 0.0), (0.08, 0.06), (0.085, 0.09), (0.0, 0.09)], 8, "crema")
+	return m
+
+
+def brocca() -> Mesh:
+	"""Brocca smaltata del lavabo, col beccuccio."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.06, 0.0), (0.07, 0.12), (0.04, 0.2), (0.05, 0.24), (0.0, 0.24)], 8, "bianco")
+	m.box((0.035, 0.08, -0.012), (0.09, 0.2, 0.012), "bianco")  # il manico
+	return m
+
+
+def _libro(cover: str, w: float = 0.16, d: float = 0.23, h: float = 0.04, ribbon: bool = False) -> Mesh:
+	"""Libro chiuso in piano: la copertina e il blocco delle pagine chiaro."""
+	m = Mesh()
+	m.box((-w / 2, 0.0, -d / 2), (w / 2, h, d / 2), cover)
+	m.box((-w / 2 + 0.008, h * 0.15, -d / 2 - 0.002), (w / 2 + 0.002, h * 0.85, d / 2 + 0.002), "crema")
+	if ribbon:
+		m.box((-0.006, 0.0, d / 2), (0.006, 0.004, d / 2 + 0.05), "rosso_scuri")
+	return m
+
+
+def libro() -> Mesh:
+	return _libro("rosso_scuri")
+
+
+def libro_vecchio() -> Mesh:
+	return _libro("legno_scuro", h=0.05)
+
+
+def quaderno() -> Mesh:
+	return _libro("azzurro", w=0.17, d=0.23, h=0.012)
+
+
+def breviario_chiuso() -> Mesh:
+	return _libro("nero", w=0.14, d=0.2, h=0.035, ribbon=True)
+
+
+def fogli() -> Mesh:
+	"""Una pila di fogli e una cartellina."""
+	m = Mesh()
+	m.box((-0.11, 0.0, -0.15), (0.11, 0.012, 0.15), "cartone")
+	m.box((-0.1, 0.012, -0.14), (0.1, 0.03, 0.14), "crema")
+	return m
+
+
+def candela() -> Mesh:
+	"""Candela di cera sul suo piattino d'ottone."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.045, 8, 0.0, 0.015, "ottone")
+	m.prism_y((0, 0, 0), 0.016, 6, 0.015, 0.16, "crema")
+	m.prism_y((0, 0, 0), 0.004, 4, 0.16, 0.175, "nero")  # lo stoppino
+	return m
+
+
+def vaso_caramelle() -> Mesh:
+	"""Il vaso di vetro delle caramelle col coperchio rosso."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.09, 8, 0.0, 0.2, "vetro_lume")
+	m.prism_y((0, 0, 0), 0.075, 8, 0.01, 0.14, "geranio")  # le caramelle
+	m.prism_y((0, 0, 0), 0.095, 8, 0.2, 0.24, "rosso_scuri")
+	return m
+
+
+def bilancia() -> Mesh:
+	"""Bilancia da banco: la base, il piatto e il quadrante."""
+	m = Mesh()
+	m.box((-0.18, 0.0, -0.12), (0.18, 0.07, 0.13), "acciaio")
+	m.prism_y((0, 0, 0.0), 0.16, 8, 0.07, 0.09, "acciaio")
+	m.box((-0.08, 0.07, -0.13), (0.08, 0.33, -0.07), "bianco")
+	return m
+
+
+def registratore_cassa() -> Mesh:
+	"""Registratore di cassa d'ottone, coi tasti e il cassetto."""
+	m = Mesh()
+	m.box((-0.175, 0.0, -0.15), (0.175, 0.2, 0.15), by_normal("ottone", "rame"))
+	m.box((-0.15, 0.2, -0.13), (0.15, 0.27, 0.0), "rame")
+	m.box((-0.12, 0.05, 0.15), (0.12, 0.12, 0.17), "ottone")  # il cassetto
+	return m
+
+
+def macchina_scrivere() -> Mesh:
+	"""Macchina da scrivere nera col foglio infilato."""
+	m = Mesh()
+	m.box((-0.2, 0.0, -0.15), (0.2, 0.12, 0.15), "nero")
+	m.box((-0.15, 0.12, -0.12), (0.15, 0.27, -0.1), "crema")  # il foglio
+	m.box((-0.22, 0.1, -0.15), (0.22, 0.14, -0.09), "acciaio_scuro")  # il rullo
+	return m
+
+
+def timbro() -> Mesh:
+	"""Il timbro del comune: manico di legno e base."""
+	m = Mesh()
+	m.box((-0.035, 0.0, -0.025), (0.035, 0.02, 0.025), "nero")
+	m.prism_y((0, 0, 0), 0.015, 6, 0.02, 0.07, "legno_scuro")
+	m.prism_y((0, 0, 0), 0.022, 6, 0.07, 0.09, "legno_scuro")
+	return m
+
+
+def tampone() -> Mesh:
+	"""Il tampone d'inchiostro per i timbri."""
+	m = Mesh()
+	m.box((-0.1, 0.0, -0.065), (0.1, 0.02, 0.065), "nero")
+	return m
+
+
+def stetoscopio() -> Mesh:
+	"""Lo stetoscopio arrotolato: un anello di gomma e la campana d'acciaio."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.07, 0.07, 0.0, 0.015, 8, "nero")
+	m.prism_y((0.0, 0, 0.0), 0.05, 8, 0.0, 0.016, "nero")
+	m.prism_y((0.09, 0, 0.0), 0.025, 8, 0.0, 0.02, "acciaio")
+	return m
+
+
+def ricettario() -> Mesh:
+	"""Il ricettario del medico: un blocchetto nero."""
+	return _libro("nero", w=0.12, d=0.2, h=0.02)
+
+
+def gesso() -> Mesh:
+	m = Mesh()
+	m.box((-0.05, 0.0, -0.012), (0.05, 0.022, 0.012), "bianco")
+	return m
+
+
+def penna() -> Mesh:
+	"""La penna rossa della maestra."""
+	m = Mesh()
+	m.box((-0.006, 0.0, -0.07), (0.006, 0.012, 0.07), "geranio")
+	return m
+
+
+def annaffiatoio() -> Mesh:
+	"""Annaffiatoio di latta col beccuccio lungo verso +X."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.12, 0.0), (0.11, 0.24), (0.0, 0.24)], 8, "acciaio")
+	m.obox((0.2, 0.2, 0.0), (1, 1.1, 0), (0, 0, 1), 0.3, 0.03, 0.03, "acciaio")
+	m.prism_y((0.31, 0, 0.0), 0.04, 6, 0.3, 0.34, "acciaio_scuro")
+	m.obox((-0.03, 0.3, 0.0), (1, 0, 0), (0, 1, 0), 0.2, 0.08, 0.02, "acciaio_scuro")
+	return m
+
+
+def cassetta() -> Mesh:
+	"""Cassetta bassa della frutta, con la paglia fino quasi al bordo: la frutta ci sta sopra."""
+	m = Mesh()
+	w, h, d = 0.55, 0.22, 0.4
+	m.box((-w / 2 + 0.02, 0.0, -d / 2 + 0.02), (w / 2 - 0.02, 0.17, d / 2 - 0.02), by_normal("paglia", "legno_scuro"))
+	for y0 in (0.0, 0.12):
+		for s in (-1, 1):
+			z0, z1 = sorted((s * d / 2, s * (d / 2 - 0.02)))
+			m.box((-w / 2, y0, z0), (w / 2, y0 + 0.1, z1), "legno_chiaro")
+			x0, x1 = sorted((s * w / 2, s * (w / 2 - 0.02)))
+			m.box((x0, y0, -d / 2 + 0.02), (x1, y0 + 0.1, d / 2 - 0.02), "legno_chiaro")
+	return m
+
+
+def lattina() -> Mesh:
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.035, 8, 0.0, 0.12, "acciaio")
+	return m
+
+
+def borsa_spesa() -> Mesh:
+	"""Un sacchetto pieno di roba, annodato in cima."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.14, 0.0), (0.17, 0.12), (0.06, 0.26), (0.08, 0.32), (0.0, 0.32)], 6, "bianco")
+	return m
+
+
+def calamaio() -> Mesh:
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.028, 6, 0.0, 0.045, "nero")
+	return m
+
+
+def bandierina() -> Mesh:
+	"""La bandierina tricolore da scrivania, col suo piedino."""
+	m = Mesh()
+	m.prism_y((0, 0, 0), 0.045, 8, 0.0, 0.015, "legno_scuro")
+	m.prism_y((0, 0, 0), 0.008, 6, 0.015, 0.33, "ottone")
+	for k, c in enumerate(("verde_scuri", "bianco", "geranio")):
+		m.box((-0.005, 0.18, 0.006 + k * 0.06), (0.005, 0.31, 0.066 + k * 0.06), c)
+	return m
+
+
+def vaso_lavanda() -> Mesh:
+	"""Vaso di terracotta con la lavanda."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.25), (0.0, 0.25)], 6, "cotto")
+	m.prism_y((0, 0, 0), 0.12, 5, 0.25, 0.45, "uva")
+	return m
+
+
+def cassa_munizioni() -> Mesh:
+	"""Cassa militare verde con la fascia gialla."""
+	m = Mesh()
+	s = 0.6
+	m.box((-s / 2, 0.0, -0.27), (s / 2, 0.57, 0.27), "verde_scuri")
+	m.box((-s / 2 - 0.01, 0.24, -0.28), (s / 2 + 0.01, 0.3, 0.28), "giallo")
+	return m
+
+
+def bidone() -> Mesh:
+	"""Bidone di lamiera rosso con il cerchio di ferro."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.3, 0.3, 0.0, 0.9, 8, "rosso_scuri")
+	m.frustum((0, 0, 0), 0.31, 0.31, 0.3, 0.34, 8, "ferro")
+	return m
+
+
+def carriola() -> Mesh:
+	"""Carriola: la vasca di ferro, la ruota davanti (−Z), i due manici e le gambe."""
+	m = Mesh()
+	base = [(-0.2, 0.28, -0.3), (0.2, 0.28, -0.3), (0.2, 0.28, 0.25), (-0.2, 0.28, 0.25)]
+	cima = [(-0.32, 0.55, -0.48), (0.32, 0.55, -0.48), (0.32, 0.55, 0.35), (-0.32, 0.55, 0.35)]
+	esaedro(m, base, cima, by_normal("acciaio_scuro", "ferro"))
+	ruota = Mesh()
+	ruota.frustum((0, 0, 0), 0.17, 0.17, -0.03, 0.03, 10, "nero")
+	for pts, name in ruota.faces:
+		m.faces.append(([(p[1], 0.17 + p[0], -0.5 + p[2]) for p in pts], name))
+	for sx in (-1, 1):
+		m.box((sx * 0.22 - 0.02, 0.24, -0.45), (sx * 0.22 + 0.02, 0.28, 0.75), "legno")
+		m.box((sx * 0.22 - 0.02, 0.0, 0.2), (sx * 0.22 + 0.02, 0.24, 0.24), "ferro")
+	return m
+
+
+def corda() -> Mesh:
+	"""Un rotolo di corda di canapa."""
+	m = Mesh()
+	m.frustum((0, 0, 0), 0.12, 0.12, 0.0, 0.08, 8, "fieno")
+	m.prism_y((0, 0, 0), 0.05, 6, 0.0, 0.082, "legno_scuro")
+	return m
+
+
+def campanaccio() -> Mesh:
+	"""Il campanaccio di ottone con la cinghia (origine in cima, dove si appende)."""
+	m = Mesh()
+	m.lathe([(0.0, -0.14), (0.08, -0.14), (0.06, 0.0), (0.0, 0.0)], 6, "ottone")
+	m.box((-0.012, 0.0, -0.03), (0.012, 0.04, 0.03), "legno_scuro")
+	return m
+
+
 # --- Catalogo -------------------------------------------------------------------------------
 @dataclass
 class Item:
@@ -1552,6 +1823,43 @@ CATALOGO = [
 	Item("rubinetto", "Rubinetto d'ottone", "materiale", 0.5, rubinetto),
 	Item("paglia", "Fascio di paglia", "materiale", 1.0, paglia),
 	Item("tela", "Telo di sacco", "materiale", 0.5, tela),
+	# Le cose di casa e di bottega: prima erano disegnate nei modelli delle case, ora si prendono
+	Item("pentola", "Pentola di rame", "casalingo", 1.5, pentola),
+	Item("piatto", "Piatto", "casalingo", 0.3, piatto),
+	Item("scodella", "Scodella", "casalingo", 0.3, scodella),
+	Item("bicchiere", "Bicchiere di vino", "casalingo", 0.2, bicchiere),
+	Item("brocca", "Brocca", "casalingo", 0.6, brocca),
+	Item("candela", "Candela", "casalingo", 0.15, candela),
+	Item("vaso_caramelle", "Vaso di caramelle", "casalingo", 0.9, vaso_caramelle),
+	Item("libro", "Libro", "libro", 0.4, libro),
+	Item("libro_vecchio", "Libro vecchio", "libro", 0.5, libro_vecchio),
+	Item("quaderno", "Quaderno", "libro", 0.1, quaderno),
+	Item("breviario", "Breviario", "libro", 0.3, breviario_chiuso),
+	Item("ricettario", "Ricettario", "libro", 0.1, ricettario),
+	Item("fogli", "Fogli e pratiche", "libro", 0.2, fogli),
+	Item("bilancia", "Bilancia da banco", "attrezzo", 4.0, bilancia),
+	Item("registratore_cassa", "Registratore di cassa", "attrezzo", 12.0, registratore_cassa),
+	Item("macchina_scrivere", "Macchina da scrivere", "attrezzo", 6.0, macchina_scrivere),
+	Item("timbro", "Timbro del comune", "attrezzo", 0.2, timbro),
+	Item("tampone", "Tampone per timbri", "attrezzo", 0.15, tampone),
+	Item("stetoscopio", "Stetoscopio", "attrezzo", 0.2, stetoscopio),
+	Item("gesso", "Gesso", "attrezzo", 0.02, gesso),
+	Item("penna", "Penna rossa", "attrezzo", 0.02, penna),
+	Item("annaffiatoio", "Annaffiatoio", "attrezzo", 1.0, annaffiatoio),
+	Item("zappa", "Zappa", "attrezzo", 1.4, zappa),
+	Item("corda", "Rotolo di corda", "attrezzo", 1.0, corda),
+	Item("campanaccio", "Campanaccio", "attrezzo", 0.6, campanaccio),
+	Item("cassetta", "Cassetta della frutta", "mobile", 3.0, cassetta, carry="ingombrante"),
+	Item("lattina", "Lattina", "casalingo", 0.3, lattina),
+	Item("borsa_spesa", "Sacchetto di Bill", "casalingo", 1.0, borsa_spesa),
+	Item("calamaio", "Calamaio", "casalingo", 0.1, calamaio),
+	Item("bandierina", "Bandierina", "casalingo", 0.2, bandierina),
+	Item("vaso_lavanda", "Vaso di lavanda", "casalingo", 2.5, vaso_lavanda),
+	Item("cassa_munizioni", "Cassa militare", "mobile", 22.0, cassa_munizioni, carry="ingombrante"),
+	Item("bidone", "Bidone", "mobile", 18.0, bidone, carry="ingombrante"),
+	Item("carriola", "Carriola", "mobile", 14.0, carriola, carry="ingombrante"),
+	Item("portatile", "Computer portatile", "oggetto", 2.0, portatile),
+	Item("macchina_fotografica", "Macchina fotografica", "oggetto", 0.8, macchina_fotografica),
 ]
 # Carte e ricordi chiusi nei contenitori delle case (vedi CONTENUTI in genera_paese.py).
 RICORDI = [
@@ -1666,6 +1974,42 @@ DESCRIZIONI = {
 	"razzo": ("Un razzo per il lanciamissili.", ()),
 	"scatola_proiettili": ("Una scatola di proiettili per pistola.", ()),
 	"scatola_cartucce": ("Una scatola di cartucce da caccia.", ()),
+	"pentola": ("Una pentola di rame col coperchio, annerita sotto dal fuoco.", ("cucina",)),
+	"piatto": ("Un piatto bianco, con una sbeccatura sul bordo.", ("stoviglie",)),
+	"scodella": ("Una scodella smaltata, per la minestra o il latte.", ("stoviglie",)),
+	"bicchiere": ("Un bicchiere da osteria con un dito di rosso dentro.", ("stoviglie",)),
+	"brocca": ("La brocca smaltata del lavabo. L'acqua dentro è fredda.", ("stoviglie",)),
+	"candela": ("Una candela di cera sul suo piattino d'ottone.", ()),
+	"vaso_caramelle": ("Il vaso delle caramelle del negozio. I bambini lo guardano da sotto il banco.", ()),
+	"libro": ("Un libro con la copertina rossa, gli angoli consumati.", ()),
+	"libro_vecchio": ("Un libro vecchio, rilegato in pelle scura. Odora di cantina.", ()),
+	"quaderno": ("Un quaderno a righe, pieno di compiti da correggere.", ("carta",)),
+	"breviario": ("Il breviario di don Livio, col segnalibro rosso.", ("carta",)),
+	"ricettario": ("Il blocchetto delle ricette del medico. Firmato in bianco, qualcuno.", ("carta",)),
+	"fogli": ("Fogli, moduli e pratiche in una cartellina. Timbri dappertutto.", ("carta",)),
+	"bilancia": ("Una bilancia da banco col piatto d'acciaio. Segna sempre un etto in più, dicono.", ()),
+	"registratore_cassa": ("Il registratore di cassa d'ottone. Pesa come un vitello.", ()),
+	"macchina_scrivere": ("Una macchina da scrivere nera, con un verbale a metà nel rullo.", ()),
+	"timbro": ("Il timbro del comune di Pianvecchio. Con questo si fa quasi tutto.", ()),
+	"tampone": ("Il tampone dell'inchiostro, viola e appiccicoso.", ()),
+	"stetoscopio": ("Lo stetoscopio del medico, freddo come il ghiaccio.", ()),
+	"gesso": ("Un gessetto bianco della lavagna.", ()),
+	"penna": ("La penna rossa della maestra, quella degli errori.", ()),
+	"annaffiatoio": ("Un annaffiatoio di latta, ammaccato.", ()),
+	"zappa": ("Una zappa da orto, la lama lucida di terra.", ()),
+	"corda": ("Un rotolo di corda di canapa, ruvida e forte.", ()),
+	"campanaccio": ("Il campanaccio di una capra. Suona anche se lo guardi.", ()),
+	"cassetta": ("Una cassetta bassa con la paglia sul fondo, per la frutta.", ()),
+	"lattina": ("Una lattina di birra. Vuota, o quasi.", ()),
+	"borsa_spesa": ("Un sacchetto annodato con dentro tutto quello che Bill possiede. Più o meno.", ()),
+	"calamaio": ("Un calamaio con l'inchiostro secco. Nessuno lo usa dal dopoguerra.", ()),
+	"bandierina": ("Il tricolore da scrivania del sindaco.", ()),
+	"vaso_lavanda": ("Un vaso di lavanda. Profuma ancora.", ()),
+	"cassa_munizioni": ("Una cassa militare inchiodata. Suona piena.", ()),
+	"bidone": ("Un bidone di lamiera rosso. Vuoto, rimbomba.", ()),
+	"carriola": ("Una carriola di ferro con la ruota che cigola.", ()),
+	"portatile": ("Un computer portatile, l'unico del paese. Quassù prende poco.", ()),
+	"macchina_fotografica": ("Una reflex nera con l'obiettivo graffiato.", ()),
 }
 MODELLI_RICORDI = {"lettera": lettera, "fotografia": fotografia, "diario": diario, "banconote": banconote, "barattolo": barattolo}
 for _id, _name, _glb, _desc in RICORDI:
@@ -1729,9 +2073,10 @@ def volume_litri(mesh: Mesh) -> float:
 	return max(0.01, round(v * 1000.0, 2))
 
 
-# Volumi scelti a mano (litri) dove la scatola del modello esagera: la sella si porta a spalla,
+# Volumi scelti a mano (litri) dove la scatola del modello esagera (la zappa ha la lama di
+# traverso, come la pala). La sella si porta a spalla,
 # quindi sta in tasca (ItemSize.POCKET_LITRES) e non è "ingombrante".
-VOLUME_FISSO = {"sella": 30.0}
+VOLUME_FISSO = {"sella": 30.0, "zappa": 25.0, "carriola": 180.0}
 
 
 def _definition_tres(item: Item, mesh: Mesh) -> str:

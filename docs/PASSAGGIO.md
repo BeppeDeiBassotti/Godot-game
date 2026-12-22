@@ -302,6 +302,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Il ruolo del giocatore (osservatore, membro, destabilizzante) emerge dalle scelte.
 
 ### Mondo e stile
+- **Ogni oggetto in gioco è raccoglibile** (22/12/2026, "MOLTO IMPORTANTE"): niente cose sciolte disegnate nei modelli, solo `Pickup` veri (`docs/sistemi/oggetti_ed_economia.md`). Restano da convertire: la cantina di Ernesto, il suo banco da intaglio e gli orti, la roba sui tavoli di Don Livio e Giulia, la stalla di Ottavio, le piode cadute della casa della zia.
 - Modelli **generati da codice**, case **visitabili dentro**, ogni casa con 1–2 ingressi alternativi, si bussa alle porte.
 - Terreno: valle a terrazze fatta a mano e migliorata in codice, facce piatte. **Terrain3D rifiutato**: non riproporlo.
 - Meteo: sole, nebbia, notti blu. Flora per quota e distanza dal torrente.

@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, stufa, tavolata, tavolo_carte  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, oggetto, stufa, tavolata, tavolo_carte  # noqa: E402
 from edifici_paese import EDIFICI  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
@@ -613,15 +613,16 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
 	# bancone sul fondo a destra, tavolate nella sala, stufa nell'angolo
-	bancone(extra, col, 0.7, xi - 0.05, -zi + 1.5, -zi)
+	ogg: list = []  # gli oggetti veri della sala: bottiglie, bicchieri, carte, pentole (di Rosa)
+	bancone(extra, col, 0.7, xi - 0.05, -zi + 1.5, -zi, ogg)
 	sedili = tavolata(extra, col, -1.8, -0.7)
 	sedili += tavolata(extra, col, -1.8, 1.8)
 	carte = tavolata(extra, col, 3.0, 1.5, half_z=0.6)
 	sedili += carte
 	# il tavolo del giovedì: partita a carte già iniziata
-	tavolo_carte(extra, 3.0, 1.5)
+	tavolo_carte(ogg, 3.0, 1.5)
 	# cucina sul fondo, a sinistra del bancone
-	cucina = fornello(extra, col, -1.2, -0.1, -zi)  # tra fornello e bancone si passa (0,8 m)
+	cucina = fornello(extra, col, -1.2, -0.1, -zi, ogg)  # tra fornello e bancone si passa (0,8 m)
 	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
 	h.stufa = (-xi + 0.4, -zi + 0.4)
 	# la dispensa di Rosa: contro il muro di destra, subito davanti al bancone. Quello
@@ -651,6 +652,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		# postazioni (tipo, x, y, z, yaw): yaw 0 = chi ci sta guarda verso −Z
 		"postazioni": [("dietro_banco", (0.7 + xi) / 2 - 0.3, 0.0, -zi + 0.5, math.pi), ("cucina", *cucina)]
 		+ [("carte", *p) for p in carte] + [wc],
+		"oggetti": ogg,
 	}
 	return h, extra, col
 
@@ -748,8 +750,9 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	# altare staccato dal muro: dietro deve passarci il prete (1 m)
 	extra.box((-0.9, 0.2, -zi + 1.0), (0.9, 1.15, -zi + 1.7), by_normal("bianco", "pietra_chiara"))
 	col.box((-0.9, 0.2, -zi + 1.0), (0.9, 1.15, -zi + 1.7), "pietra")
+	candele: list = []  # le candele dell'altare: oggetti veri (della chiesa, cioè di don Livio)
 	for x in (-0.6, 0.6):
-		extra.prism_y((x, 0, -zi + 1.35), 0.04, 6, 1.15, 1.45, "crema")
+		oggetto(candele, "candela", x, 1.15, -zi + 1.35, 0.0, "don_livio")
 	extra.box((-0.06, 2.0, -zi), (0.06, 3.8, -zi + 0.06), "legno_scuro")
 	extra.box((-0.5, 3.1, -zi), (0.5, 3.22, -zi + 0.06), "legno_scuro")
 	# banchi ai due lati della navata, con i posti a sedere rivolti all'altare (−Z)
@@ -791,6 +794,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 			("altare", 0.0, 0.2, -zi + 0.5, math.pi),  # dietro l'altare, rivolto ai banchi
 			("campana", rx + 0.45, 0.0, bz, math.pi / 2),  # davanti alla corda, rivolto alla torre
 		],
+		"oggetti": candele,
 	}
 	return h, extra, col
 

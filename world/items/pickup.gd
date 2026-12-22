@@ -29,6 +29,12 @@ const FELL_OUT := 15.0
 const AT_REST := 0.2
 ## Secondi da fermo dopo i quali un mobile (oggetto ingombrante) si blocca dov'è.
 const STILL_TO_FREEZE := 0.6
+## Un oggetto poggia su un altro (free_above) se il suo fondo sta al più tanto sopra la
+## cima dell'altro, o tanto sotto (la frutta dentro il bordo della cassetta); si guarda
+## solo entro NEAR_ABOVE metri.
+const RESTS_ON := 0.05
+const SINKS_IN := 0.08
+const NEAR_ABOVE := 1.5
 
 ## Dove era il centro al passo di fisica prima e dove è stato fermo l'ultima volta:
 ## i piccoli oggetti, con la fisica di Godot, a volte passano attraverso il terreno
@@ -128,6 +134,35 @@ func _put_back(at: Vector3) -> void:
 	_prev = at
 
 
+## La sua scatola nel mondo (quanto occupa adesso).
+func world_box() -> AABB:
+	var col := get_node_or_null(^"Collisione") as CollisionShape3D
+	if col == null or not (col.shape is BoxShape3D):
+		return AABB(center() - Vector3.ONE * 0.05, Vector3.ONE * 0.1)
+	var size := (col.shape as BoxShape3D).size
+	return col.global_transform * AABB(-size / 2.0, size)
+
+
+## Chi lo porta via toglie l'appoggio a quello che ci sta sopra: gli oggetti fermi
+## (`freeze`) posati qui si sbloccano, e così quelli sopra di loro. Senza, tolto il libro
+## in fondo alla pila gli altri resterebbero sospesi a mezz'aria.
+func free_above() -> void:
+	var mine := world_box()
+	for node in get_tree().get_nodes_in_group(&"pickup"):
+		var p := node as Pickup
+		if p == null or p == self or not p.freeze or p.is_queued_for_deletion() \
+				or p.global_position.distance_squared_to(global_position) > NEAR_ABOVE * NEAR_ABOVE:
+			continue
+		var other := p.world_box()
+		var gap := other.position.y - mine.end.y
+		if gap < -SINKS_IN or gap > RESTS_ON or other.position.x > mine.end.x or other.end.x < mine.position.x \
+				or other.position.z > mine.end.z or other.end.z < mine.position.z:
+			continue
+		p.freeze = false
+		p.sleeping = false
+		p.free_above()
+
+
 ## Chiamato dal giocatore quando preme E guardandolo (un tocco: tenuto premuto è
 ## Character.grab()). Una cosa ingombrante non va in tasca: lo dice e basta.
 func interact(who: Node) -> void:
@@ -177,6 +212,7 @@ func center() -> Vector3:
 func start_hold(by: Node) -> void:
 	if home_position == Vector3.INF:
 		home_position = global_position
+	free_above()
 	holder = by
 	freeze = false
 	gravity_scale = 0.0

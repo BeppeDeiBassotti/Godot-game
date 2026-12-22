@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"corda"
+display_name = "Rotolo di corda"
+description = "Un rotolo di corda di canapa, ruvida e forte."
+weight = 1.0
+volume = 4.72
+scene_path = "res://assets/oggetti/corda.tscn"
+tags = Array[StringName]([&"attrezzo"])

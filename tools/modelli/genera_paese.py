@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import edifici_paese
+from arredo_interni import SOPRA_CONTENITORI  # noqa: E402
 import indizi_paese  # noqa: E402
 import genera_case  # noqa: E402
 import valle  # noqa: E402
@@ -281,6 +282,17 @@ MOBILI = {
 	"negozio": [("sacco", 1.4, 1.4, 20), ("cassa", -1.4, 1.4, 0)],
 }
 
+# Oggetti veri attorno ai modelli del paesaggio (genera_paesaggio.py), come punti["oggetti"]
+# degli edifici: tipo, x, y, z, giro, padrone, fermo. Il riparo di Bill e la cascina.
+CASCINA_W = 14.0  # come in genera_paesaggio.cascina()
+OGGETTI_FUORI = {
+	"riparo": [
+		("cassetta", 0.8, 0.0, -0.45, 0.0, "bill", True), ("vino", 0.66, 0.175, -0.5, 0.0, "bill", True), ("lattina", 0.92, 0.175, -0.38, 0.0, "bill", True),
+		("borsa_spesa", 0.68, 0.0, 0.2, 0.3, "bill", True), ("borsa_spesa", 1.02, 0.0, 0.35, 1.4, "bill", True),
+	],
+	"cascina": [("carriola", CASCINA_W / 2 + 0.95, 0.0, 3.0, 0.2, "", True), ("forcone", CASCINA_W / 2 + 0.15, 0.0, 2.0, math.pi / 2, "", True)],
+}
+
 # Serrature delle case: la chiave ha id "chiave_<lock_id>" (data/items/, la crea il sistema delle chiavi).
 SERRATURE = {
 	"casa_ernesto": "casa_ernesto", "casa_rosa": "casa_rosa", "casa_don_livio": "casa_don_livio",
@@ -522,18 +534,35 @@ def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 	for name, (x, z, th, punti) in where.items():
 		for k, entry in enumerate((punti or {}).get("oggetti", [])):
 			kind, lx, ly, lz, yaw = entry[:5]
-			owner = entry[5] if len(entry) > 5 else ABITANTI.get(name, PADRONI.get(name, ""))
+			owner = entry[5] if len(entry) > 5 and entry[5] is not None else ABITANTI.get(name, PADRONI.get(name, ""))
+			frozen = entry[6] if len(entry) > 6 and entry[6] is not None else ly > 0.2
 			dx, dz = rot_y(th, lx, lz)
 			wx, wz = x + dx, z + dz
+			# ly è dove poggia il fondo: l'origine di molti modelli sta al centro, si alza
+			# di quanto il modello scende sotto l'origine (o una bottiglia affonda nel ripiano)
+			lift = 0.005 - _fondo_oggetto(kind) if frozen else 0.02 - _fondo_oggetto(kind)
 			lines = [
 				f'[node name="{kind}_{name}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
-				f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.02 + ly, wz, th + yaw)}",
+				f"transform = {tr(wx, max(ground(wx, wz), 0.0) + lift + ly, wz, th + yaw)}",
 			]
 			if owner:
 				lines.append(f'owner_id = &"{owner}"')
-			if ly > 0.2:
+			if frozen:
 				lines.append("freeze = true")
 			sc.node("\n".join(lines))
+
+
+_FONDI: dict[str, float] = {}
+
+
+def _fondo_oggetto(kind: str) -> float:
+	"""Quanto scende sotto l'origine il modello di un oggetto (genera_oggetti.py): 0 per
+	quelli fatti a mano (la legna) e per chi ha l'origine sul fondo."""
+	if not _FONDI:
+		import genera_oggetti
+		for item in genera_oggetti.CATALOGO:
+			_FONDI[item.id] = min(0.0, item.model().bounds()[0][1])
+	return _FONDI.get(kind, 0.0)
 
 
 def _scena_oggetto(kind: str) -> str:
@@ -612,6 +641,13 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			if items:
 				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
 			sc.node("\n".join(lines))
+			# sopra il mobile di casa (non sugli archivi e le dispense con un nome) le cose vere:
+			# la candela sul comodino, piatti e bottiglia sulla credenza
+			if not cdef.get("name") and getattr(house, "punti", None) is not None:
+				sopra = house.punti.setdefault("oggetti", [])
+				for okind, ox, oy, oz, oyaw in SOPRA_CONTENITORI.get(kind, []):
+					rx, rz = rot_y(cdef["rot"], ox, oz)
+					sopra.append((okind, cx + rx, cy + oy, cz + rz, cdef["rot"] + oyaw))
 		# stufa da accendere con la legna: un corpo sopra quella del modello
 		if house.stufa is not None:
 			sx, sz = house.stufa
@@ -1016,7 +1052,11 @@ def main() -> None:
 	sc.instance("Armeria", f"{nav}/Case", "res://world/armeria.tscn", tr(ax, ground(ax, az), az, 0.0))
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
-	oggetti_sparsi(sc, where)
+	fuori = {
+		"riparo": (*RIPARO, {"oggetti": OGGETTI_FUORI["riparo"]}),
+		"cascina": (*valle.CASCINA, {"oggetti": OGGETTI_FUORI["cascina"]}),
+	}
+	oggetti_sparsi(sc, {**where, **fuori})
 	# --- gli indizi da guardare da vicino (scheda 18): la tabella è in indizi_paese.py ---
 	def a_terra(x: float, z: float) -> tuple[float, float, float]:
 		return (x, max(ground(x, z), 0.0), z)

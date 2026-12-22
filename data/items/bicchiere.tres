@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bicchiere"
+display_name = "Bicchiere di vino"
+description = "Un bicchiere da osteria con un dito di rosso dentro."
+weight = 0.2
+volume = 0.46
+scene_path = "res://assets/oggetti/bicchiere.tscn"
+tags = Array[StringName]([&"casalingo", &"stoviglie"])

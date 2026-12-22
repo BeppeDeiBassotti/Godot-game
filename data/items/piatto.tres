@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"piatto"
+display_name = "Piatto"
+description = "Un piatto bianco, con una sbeccatura sul bordo."
+weight = 0.3
+volume = 0.92
+scene_path = "res://assets/oggetti/piatto.tscn"
+tags = Array[StringName]([&"casalingo", &"stoviglie"])
