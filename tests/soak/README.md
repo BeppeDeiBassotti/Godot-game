@@ -202,3 +202,7 @@ dai muri di casa sua e che chi è in casa sua risulti "a casa". Prova breve, non
 `fuori_dalla_porta.gd` (prova di gioco del 13/12/2026): il giocatore è chiuso in casa di Don Livio,
 porta chiusa a chiave, e l'appuntato lo insegue. Pretende che aspetti davanti alla porta, fuori,
 senza rimedi da bloccato contro l'anta. Quaranta secondi, in CI (`tools/ci/fuori_dalla_porta.sh`).
+
+`strada_senza_gradini.gd` (22/12/2026): centinaia di capsule come il giocatore attraversano strade,
+sentieri e bordo della piazza su `terreno.glb` da solo; nessuna deve piantarsi contro un bordo.
+Dieci secondi, in CI (`tools/ci/strada_senza_gradini.sh`).

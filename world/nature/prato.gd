@@ -10,7 +10,7 @@ extends Node3D
 
 ## Attorno a questo punto (il centro della piazza) non cresce niente entro `core_radius` metri.
 @export var core_center := Vector3.ZERO
-@export var core_radius := 12.8
+@export var core_radius := 11.4
 ## Quanti quadrati d'erba al massimo si costruiscono per fotogramma.
 @export var tiles_per_frame := 2
 ## Sassi e cespugli sparsi si vedono fino a questa distanza.
