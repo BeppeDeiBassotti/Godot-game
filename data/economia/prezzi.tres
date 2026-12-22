@@ -62,7 +62,9 @@ by_item = {
 &"guarnizione": 1,
 &"rubinetto": 15,
 &"paglia": 1,
-&"tela": 4
+&"tela": 4,
+&"bende": 3,
+&"stecca": 6
 }
 by_tag = {
 &"arma_bianca": 25,

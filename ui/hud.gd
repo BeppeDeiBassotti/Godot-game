@@ -237,6 +237,8 @@ static func _use_hint(item: ItemInstance) -> String:
 		return "clic: tira"
 	if def.has_tag(&"bevanda"):
 		return "clic: bevi"
+	if def.has_tag(&"medicina"):
+		return "clic: medicati"
 	if def.has_tag(&"cibo") or def.has_tag(&"sostanza"):
 		return "clic: mangia" if def.has_tag(&"cibo") else "clic: prendi"
 	if def.is_key():
