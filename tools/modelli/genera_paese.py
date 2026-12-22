@@ -408,16 +408,35 @@ CONTENUTI = {
 # Contenitori più capienti del solito (container_id -> caselle, kg): la dispensa del negozio
 # tiene tutta la merce della Pina, la credenza della zia anche i suoi attrezzi.
 CAPIENZA = {"credenza_pina_2": (48, 200.0), "credenza_player": (20, 60.0)}
-# I materiali per la casa della zia che stanno in giro per il paese (scheda 21, C2b), per
-# edificio: (oggetto, quanti, x, z, verso) in coordinate dell'edificio, dove x e z sono
-# "fuori dai muri" (la metà della larghezza e della profondità si aggiunge da sola, col
-# segno: così seguono la pianta se la casa cambia misura), e il padrone ("" = di nessuno).
-# Le assi di Ernesto sono sue (prenderle è rubare), le piode cadute dal tetto della zia
-# sono del giocatore, il resto è di nessuno: mattoni e tubi vecchi al banco della miniera,
-# la paglia della cascina.
+# I materiali per la casa della zia che stanno in giro per il paese (scheda 21, C2b), messi
+# in ordine come li terrebbe chi li ha: le assi di Ernesto accatastate contro il muro accanto
+# alla legnaia, le piode cadute dal tetto della zia impilate dietro la casa, i mattoni
+# refrattari e i tubi da stufa accanto al banco della miniera, i fasci di paglia nella stalla
+# della cascina. Ogni mucchio è una Catasta; quelli degli edifici sono in coordinate
+# dell'edificio con un `ancoraggio` (-1/0/+1 per la metà della larghezza e della
+# profondità, così seguono la pianta se la casa cambia misura). Le assi di Ernesto sono sue
+# (prenderle è rubare), le piode del giocatore, il resto di nessuno.
+class Catasta:
+	def __init__(self, kind: str, count: int, per_row: int, step: float, layer_h: float,
+			x: float = 0.0, z: float = 0.0, yaw: float = 0.0, owner: str = "", anchor: tuple = (0, 0)):
+		self.kind, self.count, self.per_row, self.step, self.layer_h = kind, count, per_row, step, layer_h
+		self.x, self.z, self.yaw, self.owner, self.anchor = x, z, yaw, owner, anchor
+
+	def pieces(self) -> list[tuple[float, float, float]]:
+		"""(di fianco, in su, verso) di ogni pezzo rispetto al centro della catasta: file da
+		`per_row` affiancate di `step`, una sopra l'altra di `layer_h`."""
+		out = []
+		for k in range(self.count):
+			row = min(self.per_row, self.count - (k // self.per_row) * self.per_row)
+			out.append(((k % self.per_row - (row - 1) / 2) * self.step, (k // self.per_row) * self.layer_h, 0.0))
+		return out
+
+
 MATERIALI_SPARSI = {
-	"casa_ernesto": [("asse", 8, -1.0, -1.9, 0.0, "ernesto")],
-	"casa_giocatore": [("pioda", 5, -0.4, -1.0, 0.0, "player"), ("pioda", 5, 1.0, -1.0, 0.4, "player")],
+	# otto assi di un metro, quattro per strato, contro il muro ovest accanto alla legnaia
+	"casa_ernesto": [Catasta("asse", 8, 4, 0.125, 0.026, x=-0.3, z=1.95, owner="ernesto", anchor=(-1, 0))],
+	# dieci piode in due pile da cinque, contro il muro di dietro
+	"casa_giocatore": [Catasta("pioda", 10, 2, 0.5, 0.031, x=-0.3, z=-0.35, owner="player", anchor=(0, -1))],
 }
 NOMI_CONTENITORI = {"frigo": "Frigorifero", "credenza": "Credenza", "comodino": "Comodino", "baule": "Baule"}
 # Edifici con le luci alle finestre (il luogo è lo stesso nome dell'edificio).
@@ -557,52 +576,39 @@ def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 			sc.node("\n".join(lines))
 
 
-# Come si mettono in fila i materiali per terra: oggetto -> (quanti per fila, passo tra
-# uno e l'altro, passo tra le file, girati di traverso). Le assi stanno tutte affiancate.
-FILA_MATERIALI = {"asse": (8, 0.24, 1.4, False), "paglia": (3, 0.6, 0.6, True)}
-FILA_PREDEFINITA = (4, 0.3, 0.45, True)
-
-
-def _in_fila(kind: str, k: int) -> tuple[float, float, float]:
-	"""Dove va il k-esimo pezzo di un mucchio (x, z rispetto al primo) e di quanto si gira."""
-	per_row, step, row_step, across = FILA_MATERIALI.get(kind, FILA_PREDEFINITA)
-	return (k % per_row) * step, (k // per_row) * row_step, math.pi / 2 if across else 0.0
+def _catasta(sc: "Scene", c: Catasta, node: str, ox: float, oz: float, th: float) -> None:
+	"""Mette i pezzi della catasta `c` attorno a (ox, oz) nel mondo, girata di `th`: tutti
+	fermi (`freeze`), si sbloccano quando qualcuno li prende."""
+	for k, (side, up, _f) in enumerate(c.pieces()):
+		dx, dz = rot_y(th + c.yaw, side, 0.0)
+		wx, wz = ox + dx, oz + dz
+		lines = [
+			f'[node name="{node}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(c.kind))}")]',
+			f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.005 + up, wz, th + c.yaw)}",
+		]
+		if c.owner:
+			lines.append(f'owner_id = &"{c.owner}"')
+		lines.append("freeze = true")
+		sc.node("\n".join(lines))
 
 
 def materiali_sparsi(sc: "Scene", houses: dict, where: dict) -> None:
-	"""I materiali della casa della zia per terra (MATERIALI_SPARSI): mucchi di Pickup sotto
-	Mobili, appena fuori dai muri dell'edificio, in fila (FILA_MATERIALI)."""
-	for name, rows in MATERIALI_SPARSI.items():
+	"""Le cataste di MATERIALI_SPARSI accanto agli edifici, in coordinate dell'edificio."""
+	for name, piles in MATERIALI_SPARSI.items():
 		x, z, th, _p = where[name]
 		st = houses[name].st
-		for r, (kind, count, ox, oz, yaw, owner) in enumerate(rows):
-			lx = ox + math.copysign(st.width / 2, ox)
-			lz = oz + math.copysign(st.depth / 2, oz)
-			for k in range(count):
-				fx, fz, turn = _in_fila(kind, k)
-				dx, dz = rot_y(th, lx + fx, lz + fz)
-				wx, wz = x + dx, z + dz
-				lines = [
-					f'[node name="{kind}_{name}_mucchio{r + 1}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
-					f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.05, wz, th + yaw + turn)}",
-				]
-				if owner:
-					lines.append(f'owner_id = &"{owner}"')
-				sc.node("\n".join(lines))
+		for r, c in enumerate(piles):
+			lx = c.anchor[0] * st.width / 2 + c.x
+			lz = c.anchor[1] * st.depth / 2 + c.z
+			dx, dz = rot_y(th, lx, lz)
+			_catasta(sc, c, f"{c.kind}_{name}_catasta{r + 1}", x + dx, z + dz, th)
 
 
 def materiali_luoghi(sc: "Scene", spots: list) -> None:
-	"""Materiali per terra in un posto che non è un edificio (la miniera, la cascina):
-	(oggetto, quanti, x, z, verso) in coordinate del mondo, di nessuno."""
-	for kind, count, x0, z0, th in spots:
-		for k in range(count):
-			fx, fz, turn = _in_fila(kind, k)
-			px, pz = rot_y(th, fx, fz)
-			wx, wz = x0 + px, z0 + pz
-			sc.node("\n".join([
-				f'[node name="{kind}_luogo_{int(abs(x0))}_{int(abs(z0))}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
-				f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.05, wz, th + turn)}",
-			]))
+	"""Cataste in un posto che non è un edificio (la miniera, la cascina): (Catasta, x, z,
+	verso) in coordinate del mondo."""
+	for c, x0, z0, th in spots:
+		_catasta(sc, c, f"{c.kind}_luogo_{int(abs(x0))}_{int(abs(z0))}", x0, z0, th)
 
 
 def _scena_oggetto(kind: str) -> str:
@@ -1088,18 +1094,20 @@ def main() -> None:
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
 	oggetti_sparsi(sc, where)
-	# i materiali della casa della zia (scheda 21, C2b): mucchi accanto alle case, e i
+	# i materiali della casa della zia (scheda 21, C2b): cataste accanto alle case, e i
 	# mattoni refrattari e i tubi da stufa vecchi accanto al banco della miniera, la paglia
-	# davanti alla cascina
+	# nella stalla della cascina
 	materiali_sparsi(sc, houses, where)
 	mx, mz, m_th = MINIERA[:3]
 	cx, cz, c_th = valle.CASCINA
 	spots = []
-	for kind, count, lx, lz in (("mattone", 6, 3.6, 6.0), ("tubo_stufa", 2, 3.6, 7.6)):
+	# accanto al banco della miniera: sei mattoni in due strati, due tubi da stufa in piedi
+	for c, lx, lz in ((Catasta("mattone", 6, 3, 0.23, 0.061), 3.4, 6.2), (Catasta("tubo_stufa", 2, 2, 0.15, 0.0), 3.4, 7.0)):
 		dx, dz = rot_y(m_th, lx, lz)
-		spots.append((kind, count, mx + dx, mz + dz, m_th))
-	dx, dz = rot_y(c_th, 5.5, 5.0)
-	spots.append(("paglia", 5, cx + dx, cz + dz, c_th))
+		spots.append((c, mx + dx, mz + dz, m_th))
+	# nella stalla della cascina, accanto alla mangiatoia della sella: cinque fasci, tre sotto e due sopra
+	dx, dz = rot_y(c_th, -3.2, -2.6)
+	spots.append((Catasta("paglia", 5, 3, 0.21, 0.19), cx + dx, cz + dz, c_th))
 	materiali_luoghi(sc, spots)
 	# --- gli indizi da guardare da vicino (scheda 18): la tabella è in indizi_paese.py ---
 	def a_terra(x: float, z: float) -> tuple[float, float, float]:

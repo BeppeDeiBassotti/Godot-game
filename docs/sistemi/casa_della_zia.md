@@ -35,13 +35,13 @@ La pagina **Casa** del taccuino (`NotebookScreen._fill_house`, righe di `Renovat
 Dove: `tools/modelli/genera_paese.py` (`CONTENUTI`, `MATERIALI_SPARSI`, `materiali_sparsi()`, `materiali_luoghi()`, `CAPIENZA`), controllato da `tests/unit/test_house_materials_in_world.gd` (legge `world/paese.tscn`: per ogni materiale ce ne sono almeno quanti ne servono a tutta la casa, gli attrezzi sono in casa, la dispensa del negozio e la credenza della zia tengono tutto).
 
 - **Dalla Pina**, in vendita dalla dispensa del negozio (`credenza_pina_2`): chiodi, vetri, mastice, guarnizioni, il rubinetto, calce, tela, tubi dell'acqua, cardini e qualche asse. La dispensa ora ha 48 caselle e 200 kg (`CAPIENZA`), prima la merce in più si perdeva.
-- **Da Ernesto**: otto assi affiancate nel cortile, accanto al ceppo. Sono sue: prenderle senza chiedere è rubare.
-- **Alla miniera**: sei mattoni refrattari e due tubi da stufa vecchi accanto al banco del fabbro, di nessuno.
-- **Alla cascina**: cinque fasci di paglia davanti alla stalla, di nessuno.
-- **Attorno alla casa della zia**: dieci piode cadute dal tetto, dietro la casa, del giocatore.
+- **Da Ernesto**: otto assi accatastate in due strati contro il muro ovest, accanto alla legnaia. Sono sue: prenderle senza chiedere è rubare.
+- **Alla miniera**: sei mattoni refrattari in due strati e due tubi da stufa in piedi, accanto al banco del fabbro, di nessuno.
+- **Alla cascina**: cinque fasci di paglia impilati nella stalla, accanto alla mangiatoia, di nessuno.
+- **Dietro la casa della zia**: dieci piode cadute dal tetto, impilate in due pile contro il muro, del giocatore.
 - **Gli attrezzi della zia** (martello, sega, cacciavite, chiave inglese, secchio) sono nella credenza di casa.
 
-I mucchi per terra si mettono **fuori dai muri** in coordinate dell'edificio (la metà della larghezza e della profondità si aggiunge da sola): seguono la pianta se le case cambiano misura.
+I materiali per terra non sono sparsi: sono **cataste** ordinate (`Catasta` in `genera_paese.py`: quanti per strato, passo, altezza di uno strato), tutte ferme (`freeze`) finché qualcuno non prende un pezzo. Quelle accanto alle case sono in coordinate dell'edificio con un `anchor` (-1/0/+1 per la metà della larghezza e della profondità): seguono la pianta se le case cambiano misura.
 
 ## Cosa manca
 
