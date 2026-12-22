@@ -5,10 +5,17 @@ extends SceneTree
 ##     dalle tane e gli vanno addosso.
 ##  3. Abbattuti tutti, l'ondata è superata: soldi in tasca, munizioni sulla pietra, pausa.
 ##  4. La leva durante la pausa chiama subito la seconda ondata, più numerosa.
-##  5. Il giocatore esce dalla fossa: dopo qualche secondo l'orda si scioglie e resta il primato.
+##  5. Il giocatore si ripara dietro ogni ostacolo e ci sale sopra: gli zombie ci girano
+##     attorno e lo raggiungono tutti, e riescono a morderlo.
+##  6. Il giocatore esce dalla fossa: dopo qualche secondo l'orda si scioglie e resta il primato.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/arena_ondate.gd
 
 const FPS := 30
+## Dove si ripara (x, z dal centro, altezza dal fondo): dietro il masso, una palizzata, un
+## pilastro, una barricata, e in piedi su una barricata.
+const SHELTERS := [[Vector2(0.0, 2.6), 0.1], [Vector2(-10.2, -0.4), 0.1], [Vector2(10.6, -0.8), 0.1], [Vector2(5.4, 4.6), 0.1], [Vector2(-9.0, 8.9), 0.1], [Vector2(0.0, 5.4), 1.0]]
+## In quanti secondi devono arrivargli tutti addosso.
+const REACH_SECONDS := 22.0
 
 var _f := 0
 var _step := 0
@@ -27,6 +34,9 @@ var _pickups := 0
 var _closest := INF
 var _first_far := 0.0
 var _seen := 0
+var _shelter := -1
+var _since := 0
+var _bites := 0
 
 
 func _initialize() -> void:
@@ -37,7 +47,7 @@ func _process(_delta: float) -> bool:
 	_f += 1
 	if _f < FPS:
 		return false
-	if _f > FPS * 240:
+	if _f > FPS * 420:
 		_no("la prova non finisce (passo %d)" % _step)
 		return _finish()
 	if _player == null:
@@ -110,7 +120,11 @@ func _run() -> bool:
 				_wait = FPS * 4
 				_step = 6
 		6:
-			_check(s.wave == 3 and not _standing().is_empty(), "la terza ondata è in corso")
+			if _shelter < 0:
+				_check(s.wave == 3 and not _standing().is_empty(), "la terza ondata è in corso")
+				_player.connect(&"got_hit", func(_who: StringName, _damage: float, _down: bool) -> void: _bites += 1)
+			if not _hunted():
+				return false
 			_place(Vector3(0.0, 0.1, 42.0))
 			_wait = int(FPS * (WaveRules.LEAVE_GRACE + 2.0))
 			_step = 7
@@ -122,6 +136,34 @@ func _run() -> bool:
 			_check(back.best_wave == 2 and not back.is_running(), "che si salvano")
 			return _finish()
 	return false
+
+
+## Un riparo dopo l'altro: false finché non li ha provati tutti. Il giocatore non si muove e
+## non muore; ci devono essere almeno tre zombie, e arrivare tutti a portata.
+func _hunted() -> bool:
+	(_player.get(&"agent") as AgentState).condition.health = 100.0
+	var far := 0.0
+	for z: CharacterBody3D in _standing():
+		far = maxf(far, Vector2(z.global_position.x - _player.global_position.x, z.global_position.z - _player.global_position.z).length())
+	if _shelter >= 0:
+		var spot: Vector2 = SHELTERS[_shelter][0]
+		_hold(spot, SHELTERS[_shelter][1])
+		_since += 1
+		var there := _standing().size() >= 3 and far < 3.0 and _bites > 0
+		if not there and _since < FPS * REACH_SECONDS:
+			return false
+		_check(there, "riparo %s: gli arrivano addosso in %.0f s (il più lontano a %.1f m, %d zombie, %d morsi)" % [spot, _since / float(FPS), far, _standing().size(), _bites])
+	_shelter += 1
+	_since = 0
+	_bites = 0
+	return _shelter >= SHELTERS.size()
+
+
+func _hold(spot: Vector2, height: float) -> void:
+	var at := _arena.to_global(Vector3(spot.x, -_depth + height, spot.y))
+	if _since == 0 or Vector2(at.x - _player.global_position.x, at.z - _player.global_position.z).length() > 0.3:
+		_player.global_position = at
+		_player.velocity = Vector3.ZERO
 
 
 ## La rampa dal bordo al fondo: a ogni mezzo metro c'è terra sotto i piedi e non c'è mai
