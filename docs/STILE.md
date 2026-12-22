@@ -11,11 +11,11 @@ Una valle alpina **fredda, quieta e un po' inquietante**: bella da guardare, ma 
 ## 2. Palette
 
 - Un'**unica texture**, `assets/modelli/palette.png`, generata da `PALETTE` / `PALETTE_NATURA` in `tools/modelli/lowpoly.py`. Mai texture a parte né colori "a occhio" nei materiali: un colore nuovo si aggiunge **in fondo** alla lista (vedi `docs/MODELLI.md`).
-- **Famiglie, come oggi:** pietre e piode grigio-azzurre (base di tutto), legni bruni, intonaci smorzati (bianco sporco, rosa antico, ocra), verdi scuri di abeti ed edera, azzurro-acqua.
-- **Regola dei caldi:** i toni saturi caldi (`giallo`, `larice`, `geranio`, `rosso_scuri`, `ottone`) stanno su **piccole superfici**: scuri, fiori, un albero, una luce. Mai su grandi pareti o su terreno.
+- **Famiglie, come oggi** (dal 22/12/2026, stile alpino da cartone scelto dall'utente): pietre calde grigio-beige, tetti grigio-ardesia, legni color miele e bruno caldo, intonaci pieni (crema, rosa, ocra), scuri e fiori saturi, azzurro-acqua.
+- **Regola dei caldi:** i toni saturi caldi (`giallo`, `larice`, `geranio`, `rosso_scuri`, `ottone`) stanno su **piccole superfici**: scuri, fiori, un albero, una luce. Mai su terreno; tra le grandi pareti solo gli intonaci ocra e rosa.
 - **Regola dei freddi:** le grandi superfici (terreno, montagne, tetti, strada) restano nei grigio-blu e nei verdi spenti. Niente bianco puro (`bianco`) su superfici grandi: per la neve c'è `neve`.
 - **Contrasto:** tetto sempre più scuro dei muri; muri più chiari del terreno circostante; legno scuro per gli infissi. Così le case si leggono anche nella nebbia.
-- **Contare i colori:** un modello usa al massimo 5–6 colori della palette. Se ne servono di più, di solito il modello sta facendo troppo.
+- **Contare i colori:** un modello usa al massimo 5–6 colori della palette (le case di più, ma sono toni vicini dello stesso materiale). Se ne servono di più, di solito il modello sta facendo troppo.
 
 ## 3. Forme, proporzioni e scala
 
