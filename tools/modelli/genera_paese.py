@@ -710,14 +710,14 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				# porta interna della pianta a stanze (il bagno, scheda 20): niente serratura,
 				# gli abitanti la aprono da soli
 				node = f"{d['node']}_{name}"
-				props = {"display_name": NOMI_PORTE_INTERNE.get((d["node"], name), NOMI_PORTE_INTERNE.get(d["node"], "Porta")), "angle": 100.0}
+				props = {"display_name": NOMI_PORTE_INTERNE.get((d["node"], name), NOMI_PORTE_INTERNE.get(d["node"], "Porta")), "angle": 100.0, "inner": True}
 				if d.get("aperta"):
 					props["start_open"] = True  # le stanze di tutti: aula, biblioteca, sala
 			elif d.get("node"):
 				# porta interna con il suo nome (la cella della caserma): chiusa, la serratura
 				# arriva con chi ne ha la chiave
 				node = f"{d['node']}_{name}"
-				props = {"display_name": "Porta della " + d["node"], "npc_auto_open": False, "angle": 100.0}
+				props = {"display_name": "Porta della " + d["node"], "npc_auto_open": False, "angle": 100.0, "inner": True}
 				if d["node"] in SERRATURE_INTERNE:
 					props["lock_id"] = SERRATURE_INTERNE[d["node"]]
 			elif name in SERRATURE:

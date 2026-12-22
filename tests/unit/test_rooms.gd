@@ -154,7 +154,8 @@ func test_at_night_the_kitchen_counts_as_private() -> void:
 	VisitRules.invite(e, P, NIGHT - 1.0)
 	var kitchen: RoomInfo = m.room(&"e_cucina")
 	assert_eq(RoomRules.effective_access(kitchen, NIGHT), A.PRIVATE)
-	assert_eq(RoomRules.verdict(e, P, kitchen, NIGHT), V.OUT_OF_BOUNDS, "un ospite rimasto oltre l'ora")
+	assert_eq(RoomRules.verdict(e, P, kitchen, NIGHT), V.GUEST, "invitato di sera, in cucina resta un ospite")
+	assert_eq(RoomRules.verdict(e, P, m.room(&"e_camera"), NIGHT), V.OUT_OF_BOUNDS, "in camera no")
 	assert_true(RoomRules.is_serious(V.INTRUDER, kitchen, NIGHT))
 	assert_false(RoomRules.is_serious(V.INTRUDER, kitchen, NOON))
 

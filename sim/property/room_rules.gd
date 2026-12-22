@@ -143,6 +143,9 @@ static func verdict(host: NpcMind, who: StringName, room: RoomInfo, now: float, 
 	if trust >= PRIVATE_TRUST:
 		return Verdict.WELCOME
 	if guest:
+		# invitato di sera: nella stanza degli ospiti resta un ospite finché dura l'invito
+		if room.access == RoomInfo.Access.GUESTS:
+			return Verdict.GUEST
 		return Verdict.GUEST if trust >= PRIVATE_GUEST_TRUST else Verdict.OUT_OF_BOUNDS
 	return Verdict.INTRUDER
 

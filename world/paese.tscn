@@ -1466,6 +1466,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_casa_giocatore"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_casa_giocatore" instance=ExtResource("39_casa_giocatore_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1544,6 +1545,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_casa_rosa"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_casa_rosa" instance=ExtResource("47_casa_rosa_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1642,6 +1644,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_casa_ottavio"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_casa_ottavio" instance=ExtResource("56_casa_ottavio_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1656,6 +1659,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_latrina_casa_ottavio"
 open_angle_deg = -100.0
 display_name = "Porta della latrina"
+inner = true
 
 [node name="Anta" parent="Porte/porta_latrina_casa_ottavio" instance=ExtResource("57_casa_ottavio_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1761,6 +1765,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_dietro_osteria"
 open_angle_deg = 100.0
 display_name = "Cucina dell'osteria"
+inner = true
 
 [node name="Anta" parent="Porte/porta_dietro_osteria" instance=ExtResource("60_osteria_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1775,6 +1780,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_scala_osteria"
 open_angle_deg = 100.0
 display_name = "Porta delle scale"
+inner = true
 
 [node name="Anta" parent="Porte/porta_scala_osteria" instance=ExtResource("61_osteria_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1789,6 +1795,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_osteria"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_osteria" instance=ExtResource("62_osteria_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1803,6 +1810,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_dispensa_osteria"
 open_angle_deg = 100.0
 display_name = "Dispensa"
+inner = true
 
 [node name="Anta" parent="Porte/porta_dispensa_osteria" instance=ExtResource("63_osteria_4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1817,6 +1825,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_latrina_osteria"
 open_angle_deg = -100.0
 display_name = "Porta della latrina"
+inner = true
 
 [node name="Anta" parent="Porte/porta_latrina_osteria" instance=ExtResource("64_osteria_5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -1906,6 +1915,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_casa_giulia"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_casa_giulia" instance=ExtResource("66_casa_giulia_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2004,6 +2014,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_sacrestia_chiesa"
 open_angle_deg = 100.0
 display_name = "Sacrestia"
+inner = true
 
 [node name="Anta" parent="Porte/porta_sacrestia_chiesa" instance=ExtResource("69_chiesa_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2033,6 +2044,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_casa_don_livio"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_casa_don_livio" instance=ExtResource("71_casa_don_livio_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2131,6 +2143,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_casa_ernesto"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_casa_ernesto" instance=ExtResource("74_casa_ernesto_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2261,6 +2274,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_casa_aldo_municipio"
 open_angle_deg = 100.0
 display_name = "Porta di casa di Aldo"
+inner = true
 
 [node name="Anta" parent="Porte/porta_casa_aldo_municipio" instance=ExtResource("79_municipio_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2275,6 +2289,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_scala_municipio"
 open_angle_deg = 100.0
 display_name = "Porta delle scale"
+inner = true
 
 [node name="Anta" parent="Porte/porta_scala_municipio" instance=ExtResource("80_municipio_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2289,6 +2304,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_ufficio_municipio"
 open_angle_deg = -100.0
 display_name = "Ufficio del sindaco"
+inner = true
 
 [node name="Anta" parent="Porte/porta_ufficio_municipio" instance=ExtResource("81_municipio_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2303,6 +2319,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_sala_municipio"
 open_angle_deg = -100.0
 display_name = "Sala del consiglio"
+inner = true
 start_open = true
 
 [node name="Anta" parent="Porte/porta_sala_municipio" instance=ExtResource("82_municipio_4")]
@@ -2318,6 +2335,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_archivio_municipio"
 open_angle_deg = 100.0
 display_name = "Archivio"
+inner = true
 
 [node name="Anta" parent="Porte/porta_archivio_municipio" instance=ExtResource("83_municipio_5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2332,6 +2350,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_biblioteca_municipio"
 open_angle_deg = 100.0
 display_name = "Biblioteca"
+inner = true
 start_open = true
 
 [node name="Anta" parent="Porte/porta_biblioteca_municipio" instance=ExtResource("84_municipio_6")]
@@ -2347,6 +2366,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_aula_municipio"
 open_angle_deg = 100.0
 display_name = "Aula"
+inner = true
 start_open = true
 
 [node name="Anta" parent="Porte/porta_aula_municipio" instance=ExtResource("85_municipio_7")]
@@ -2362,6 +2382,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_pubblico_municipio"
 open_angle_deg = 100.0
 display_name = "Bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_pubblico_municipio" instance=ExtResource("86_municipio_8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2376,6 +2397,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_salotto_municipio"
 open_angle_deg = -100.0
 display_name = "Porta del salotto"
+inner = true
 
 [node name="Anta" parent="Porte/porta_salotto_municipio" instance=ExtResource("87_municipio_9")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2390,6 +2412,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_studio_municipio"
 open_angle_deg = -100.0
 display_name = "Porta dello studio"
+inner = true
 
 [node name="Anta" parent="Porte/porta_studio_municipio" instance=ExtResource("88_municipio_10")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2404,6 +2427,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_municipio"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_municipio" instance=ExtResource("89_municipio_11")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2418,6 +2442,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_camera_municipio"
 open_angle_deg = 100.0
 display_name = "Porta della camera"
+inner = true
 
 [node name="Anta" parent="Porte/porta_camera_municipio" instance=ExtResource("90_municipio_12")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2432,6 +2457,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_ospiti_municipio"
 open_angle_deg = 100.0
 display_name = "Porta della camera degli ospiti"
+inner = true
 
 [node name="Anta" parent="Porte/porta_ospiti_municipio" instance=ExtResource("91_municipio_13")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2446,6 +2472,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_guardaroba_municipio"
 open_angle_deg = 100.0
 display_name = "Porta del guardaroba"
+inner = true
 
 [node name="Anta" parent="Porte/porta_guardaroba_municipio" instance=ExtResource("92_municipio_14")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2551,6 +2578,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_dietro_caserma"
 open_angle_deg = 100.0
 display_name = "Cella e reperti"
+inner = true
 
 [node name="Anta" parent="Porte/porta_dietro_caserma" instance=ExtResource("95_caserma_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2565,6 +2593,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_scala_caserma"
 open_angle_deg = 100.0
 display_name = "Porta delle scale"
+inner = true
 
 [node name="Anta" parent="Porte/porta_scala_caserma" instance=ExtResource("96_caserma_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2579,6 +2608,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_caserma"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_caserma" instance=ExtResource("97_caserma_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2594,6 +2624,7 @@ door_id = &"cella_caserma"
 open_angle_deg = 100.0
 display_name = "Porta della cella"
 npc_auto_open = false
+inner = true
 lock_id = &"cella"
 
 [node name="Anta" parent="Porte/cella_caserma" instance=ExtResource("98_caserma_4")]
@@ -2725,6 +2756,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_dietro_negozio"
 open_angle_deg = 100.0
 display_name = "Porta del retrobottega"
+inner = true
 
 [node name="Anta" parent="Porte/porta_dietro_negozio" instance=ExtResource("103_negozio_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2739,6 +2771,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_scala_negozio"
 open_angle_deg = -100.0
 display_name = "Porta delle scale"
+inner = true
 
 [node name="Anta" parent="Porte/porta_scala_negozio" instance=ExtResource("104_negozio_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2753,6 +2786,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_negozio"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_negozio" instance=ExtResource("105_negozio_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2848,6 +2882,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_casa_maestra"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_casa_maestra" instance=ExtResource("108_casa_maestra_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2941,6 +2976,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_dietro_ambulatorio"
 open_angle_deg = 100.0
 display_name = "Studio del medico"
+inner = true
 
 [node name="Anta" parent="Porte/porta_dietro_ambulatorio" instance=ExtResource("111_ambulatorio_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2955,6 +2991,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_scala_ambulatorio"
 open_angle_deg = -100.0
 display_name = "Porta delle scale"
+inner = true
 
 [node name="Anta" parent="Porte/porta_scala_ambulatorio" instance=ExtResource("112_ambulatorio_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -2969,6 +3006,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_bagno_ambulatorio"
 open_angle_deg = 100.0
 display_name = "Porta del bagno"
+inner = true
 
 [node name="Anta" parent="Porte/porta_bagno_ambulatorio" instance=ExtResource("113_ambulatorio_3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -3074,6 +3112,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_casera_baita_margaro"
 open_angle_deg = 100.0
 display_name = "Casera"
+inner = true
 
 [node name="Anta" parent="Porte/porta_casera_baita_margaro" instance=ExtResource("117_baita_margaro_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -3088,6 +3127,7 @@ script = ExtResource("37_porta")
 door_id = &"porta_latrina_baita_margaro"
 open_angle_deg = -100.0
 display_name = "Porta della latrina"
+inner = true
 
 [node name="Anta" parent="Porte/porta_latrina_baita_margaro" instance=ExtResource("118_baita_margaro_2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
