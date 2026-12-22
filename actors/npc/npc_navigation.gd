@@ -495,6 +495,13 @@ func _start_pass(groups: Array[StringName] = MOVING_GROUPS) -> void:
 	_pass_left = PASS_SECONDS
 
 
+## Si fa largo subito tra gli abitanti, senza aspettare di restare bloccato: chi ha appena
+## sfondato una porta non si ferma dietro al curioso rimasto nel vano. Il giocatore no: è
+## un muro come sempre.
+func make_way() -> void:
+	_start_pass([&"npc"])
+
+
 func _update_pass(delta: float) -> void:
 	if _pass_left <= 0.0:
 		return
