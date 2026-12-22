@@ -165,7 +165,8 @@ func _build_targets() -> void:
 		var depth: float = arena.get(&"DEPTH")
 		var top := _strip_point(ARENA_PATH, 0)
 		var bottom := arena.to_global(Vector3(0.0, -depth, half - 2.0))
-		var middle := arena.to_global(Vector3(0.0, -depth, 0.0))
+		# al centro c'è il masso (ArenaObstacles): ci si ferma nello spiazzo prima della barricata
+		var middle := arena.to_global(Vector3(0.0, -depth, 8.0))
 		_add("fossa_arena", [_strip_leg(ROAD_NORTH, _strip_point(ARENA_PATH, _strips[ARENA_PATH][0].size() - 1)),
 			_strip_leg(ARENA_PATH, top), {"to": bottom, "direct": true}, {"to": middle, "direct": true}], middle)
 	# le finestre: da fuori si apre e si scavalca, e da lì si va in casa

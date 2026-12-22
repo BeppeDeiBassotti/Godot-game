@@ -17,7 +17,7 @@ extends Node3D
 ## messa da tools/modelli/genera_paese.py dove dice terreno.ARENA): il generatore del
 ## terreno scava sotto la fossa e spiana attorno, e l'arena ci costruisce sopra fondo,
 ## muri, rampa e un bordo di terra. La scena di prova world/arena_zombie.tscn la mette
-## su un prato.
+## su un prato. Gli ostacoli nella fossa sono in world/ostacoli_arena.gd (ArenaObstacles).
 
 const ZOMBIE_SCENE := preload("res://actors/zombie/zombie.tscn")
 
@@ -63,6 +63,9 @@ var _out_for := 0.0
 var _warned := false
 var _player: Character
 var _board_text := ""
+var _obstacles := ArenaObstacles.new()
+## La mappa di navigazione della fossa: gli zombie la seguono per girare attorno agli ostacoli.
+var _nav_map := RID()
 
 
 func _ready() -> void:
@@ -76,6 +79,8 @@ func _ready() -> void:
 	_body.add_to_group(Meadow.LAWN_GROUP)  # sui lastroni attorno alla fossa cresce il prato
 	add_child(_body)
 	_build_pit()
+	_obstacles.build(self, _body, -DEPTH)
+	_nav_map = _obstacles.bake(AABB(Vector3(-HALF, -DEPTH - 0.4, -HALF), Vector3(HALF * 2.0, DEPTH, HALF * 2.0 + RAMP_LENGTH)))
 	_build_gates()
 	_build_signs()
 	lever = ArenaLever.new()
@@ -87,6 +92,10 @@ func _ready() -> void:
 	_horde.name = "Orda"
 	add_child(_horde)
 	_refresh()
+
+
+func _exit_tree() -> void:
+	_obstacles.free_map()
 
 
 func _physics_process(delta: float) -> void:
@@ -180,6 +189,7 @@ func _spawn(kind: StringName, wave: int) -> void:
 	z.data = WaveRules.zombie_for(data, wave, kind)
 	z.home = to_global(Vector3(0.0, -DEPTH, 0.0))
 	z.roam_radius = HALF - 5.0
+	z.nav_map = _nav_map
 	_horde.add_child(z)
 	var gate := _pick_gate()
 	z.global_position = gate + Vector3.UP * 0.1
