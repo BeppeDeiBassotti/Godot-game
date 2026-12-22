@@ -30,6 +30,9 @@ extends Resource
 @export var family: Dictionary = {}
 ## Relazioni iniziali: altro_id -> Vector2(affetto, fiducia).
 @export var initial_relationships: Dictionary = {}
+## Chi detesta dall'inizio e come lo porta: altro_id -> Loathing.MODE_HIDDEN (di nascosto)
+## o Loathing.MODE_OPEN (apertamente). L'affetto basso sta in `initial_relationships`.
+@export var loathing: Dictionary = {}
 ## Dove lavora: place_id -> mestiere da dire ("osteria" -> "ostessa"). Lì il suo ruolo
 ## è "lavoro" (RoleRules): le battute @lavoro valgono solo lì, e se il posto è una
 ## bottega (tag &"bottega") è aperta solo quando lui c'è (ShopRules).

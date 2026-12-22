@@ -13,16 +13,17 @@ extends Node3D
 ## secondi, o va a terra: gli zombie rimasti si disfano e restano i primati.
 ##
 ## L'origine del nodo è il centro della fossa, al livello del terreno attorno; il
-## fondo è DEPTH metri sotto. Con `with_ground` costruisce anche il terreno attorno
-## (per la scena di prova world/arena_zombie.tscn): nella mappa vera il terreno lo
-## scava il generatore del paese.
+## fondo è DEPTH metri sotto. Sulla mappa sta nella cava a nord (world/arena_cava.tscn,
+## messa da tools/modelli/genera_paese.py dove dice terreno.ARENA): il generatore del
+## terreno scava sotto la fossa e spiana attorno, e l'arena ci costruisce sopra fondo,
+## muri, rampa e un bordo di terra. La scena di prova world/arena_zombie.tscn la mette
+## su un prato.
 
 const ZOMBIE_SCENE := preload("res://actors/zombie/zombie.tscn")
 
-## Mezza larghezza della fossa, profondità, mezza larghezza del terreno attorno.
+## Mezza larghezza della fossa e profondità (uguali in tools/modelli/terreno.py, ARENA_*).
 const HALF := 15.0
 const DEPTH := 3.2
-const GROUND := 60.0
 ## La rampa: un corridoio largo 2 × RAMP_HALF scavato nel lato sud (+Z), lungo RAMP_LENGTH.
 const RAMP_HALF := 2.0
 const RAMP_LENGTH := 12.0
@@ -42,8 +43,12 @@ const GRASS := Color(0.3, 0.42, 0.28)
 const DIRT := Color(0.42, 0.35, 0.26)
 const WOOD := Color(0.36, 0.25, 0.15)
 
-## Costruisce anche il terreno attorno alla fossa (scena di prova).
+## Costruisce anche il terreno attorno alla fossa: un bordo di terra largo fino a
+## `ground_half` metri dal centro. Nella scena di prova è grande (prato tutto attorno);
+## sulla mappa (world/arena_cava.tscn) copre solo la cava che terreno.py scava sotto.
 @export var with_ground := true
+## Mezzo lato del bordo di terra: almeno HALF + RAMP_LENGTH + 2.
+@export var ground_half := 60.0
 @export var data: ZombieData
 
 var lever: ArenaLever
@@ -321,11 +326,12 @@ func _build_pit() -> void:
 			_box(Vector3(1.0, thick, RAMP_LENGTH), Vector3(sx * (RAMP_HALF + 0.5), -thick / 2.0, HALF + RAMP_LENGTH / 2.0), EARTH)
 		return
 	# il terreno attorno: quattro lastroni, con il corridoio della rampa aperto a sud
-	var deep := GROUND - HALF
-	_box(Vector3(GROUND * 2.0, thick, deep), Vector3(0.0, -thick / 2.0, -HALF - deep / 2.0), EARTH, 0.0, true)
+	var size := maxf(ground_half, HALF + RAMP_LENGTH + 2.0)
+	var deep := size - HALF
+	_box(Vector3(size * 2.0, thick, deep), Vector3(0.0, -thick / 2.0, -HALF - deep / 2.0), EARTH, 0.0, true)
 	_box(Vector3(deep, thick, HALF * 2.0), Vector3(-HALF - deep / 2.0, -thick / 2.0, 0.0), EARTH, 0.0, true)
 	_box(Vector3(deep, thick, HALF * 2.0), Vector3(HALF + deep / 2.0, -thick / 2.0, 0.0), EARTH, 0.0, true)
-	var wing := GROUND - RAMP_HALF
+	var wing := size - RAMP_HALF
 	for sx: float in [-1.0, 1.0]:
 		_box(Vector3(wing, thick, deep), Vector3(sx * (RAMP_HALF + wing / 2.0), -thick / 2.0, HALF + deep / 2.0), EARTH, 0.0, true)
 	_box(Vector3(RAMP_HALF * 2.0, thick, deep - RAMP_LENGTH), Vector3(0.0, -thick / 2.0, HALF + RAMP_LENGTH + (deep - RAMP_LENGTH) / 2.0), EARTH, 0.0, true)
