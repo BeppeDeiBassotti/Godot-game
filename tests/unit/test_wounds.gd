@@ -102,3 +102,60 @@ func test_wounds_are_saved() -> void:
 	assert_eq(back.wounds.level(Wounds.ARM_R), Wounds.Level.WOUND)
 	assert_eq(back.wounds.by, P, "e chi è stato")
 	assert_true(AgentCondition.from_dict({}).wounds.is_empty(), "un salvataggio vecchio carica senza ferite")
+
+
+func test_bullets_and_blades_bleed_fists_do_not() -> void:
+	var w := Wounds.new()
+	w.hit(Wounds.ARM_L, 20.0, &"pugno", P)
+	assert_false(w.is_bleeding(), "un pugno non fa sangue")
+	w.hit(Wounds.LEG_R, 20.0, &"sparo", P)
+	assert_true(w.is_bleeding(), "un proiettile sì")
+	var torso := Wounds.new()
+	torso.hit(Wounds.TORSO, 20.0, &"sparo", P)
+	assert_true(torso.bleed_rate() > w.bleed_rate(), "al busto si perde più sangue che a una gamba")
+
+
+func test_bleeding_drains_health_until_dying_and_bandages_stop_it() -> void:
+	var c := AgentCondition.new()
+	c.update(0.0)
+	c.wounds.hit(Wounds.TORSO, 45.0, &"sparo", P)
+	c.health = 60.0
+	c.update(2.0)
+	assert_true(c.health < 60.0, "dopo due ore ha perso sangue (%.1f)" % c.health)
+	c.update(20.0)
+	assert_true(c.is_dying() and not c.is_dead(), "dissanguato: a terra moribondo, si può ancora soccorrere")
+	assert_eq(c.hurt_by(), P, "e si sa chi è stato")
+	var b := AgentCondition.new()
+	b.update(0.0)
+	b.wounds.hit(Wounds.LEG_L, 20.0, &"lama", P)
+	b.health = 50.0
+	var r := FirstAid.apply(b, FirstAid.BANDAGES)
+	assert_true(bool(r[0]), "le bende servono")
+	assert_false(b.wounds.is_bleeding(), "il sangue si ferma")
+	b.update(4.0)
+	assert_true(b.health > 55.0, "fasciato si riprende (%.1f)" % b.health)
+	assert_false(bool(FirstAid.apply(b, FirstAid.BANDAGES)[0]), "una seconda volta non si spreca")
+
+
+func test_wound_closes_by_itself_while_mending() -> void:
+	var w := Wounds.new()
+	w.hit(Wounds.LEG_R, 17.0, &"lama", P)
+	assert_true(w.is_bleeding())
+	w.mend(2.0)
+	assert_false(w.is_bleeding(), "una ferita leggera si richiude guarendo")
+
+
+func test_splint_puts_you_back_on_your_feet() -> void:
+	var c := AgentCondition.new()
+	c.wounds.hit(Wounds.LEG_R, 60.0, &"sparo", P)
+	assert_false(c.wounds.can_stand())
+	assert_true(bool(FirstAid.apply(c, FirstAid.SPLINT)[0]), "la stecca serve")
+	assert_true(c.wounds.can_stand() and c.wounds.limps(), "in piedi, zoppicando")
+	assert_false(bool(FirstAid.apply(c, FirstAid.SPLINT)[0]), "non c'è altro da steccare")
+
+
+func test_bleeding_is_saved() -> void:
+	var c := AgentCondition.new()
+	c.wounds.hit(Wounds.ARM_R, 25.0, &"lama", P)
+	var back := AgentCondition.from_dict(JSON.parse_string(JSON.stringify(SaveCodec.plain(c.to_dict()))))
+	assert_true(back.wounds.is_bleeding(), "il sangue resta dopo il caricamento")
