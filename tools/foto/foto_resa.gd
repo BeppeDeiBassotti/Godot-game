@@ -63,6 +63,17 @@ func _plan() -> void:
 	_shots.append(["piazza_sud_" + tag, Vector3(0, 1.7, 2), Vector3(0, 3, 28)])
 	_shots.append(["piazza_nord_" + tag, Vector3(0, 1.7, -4), Vector3(0, 3, -27)])
 	_shots.append(["dall_alto_" + tag, Vector3(-10, 38, 48), Vector3(-6, 0, 0)])
+	# in mezzo al prato e verso il bosco (altezza d'occhi sul terreno vero)
+	for s: Array in [["prato_est_" + tag, Vector3(22, 0, 6), Vector3(45, 0, 14)], ["bosco_nord_" + tag, Vector3(-14, 0, -24), Vector3(-30, 0, -48)], ["prato_basso_" + tag, Vector3(-20, 0, 14), Vector3(-34, 0, 26)]]:
+		var from: Vector3 = s[1]
+		var to: Vector3 = s[2]
+		from.y = _ground_y(from) + 1.6
+		to.y = _ground_y(to) + 2.5
+		_shots.append([s[0], from, to])
+	# il prato nasce un po' per fotogramma attorno alla camera: per le foto, tutto subito
+	var meadow := get_tree().current_scene.find_child("Prato", true, false)
+	if meadow is Meadow:
+		(meadow as Meadow).tiles_per_frame = 16
 	# gli abitanti più vicini alla piazza: un primo piano e una figura intera
 	var people := _npcs()
 	people.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.length() < b.global_position.length())
@@ -113,6 +124,12 @@ func _process(_delta: float) -> void:
 		_i += 1
 	if _cam != null and _i > 0 and _i <= _shots.size():
 		_aim(_shots[_i - 1])
+
+
+func _ground_y(pos: Vector3) -> float:
+	var space := (get_tree().current_scene as Node3D).get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 80.0, pos + Vector3.DOWN * 80.0))
+	return (hit["position"] as Vector3).y if not hit.is_empty() else pos.y
 
 
 ## Mette la camera sull'inquadratura; con un abitante, posizioni relative a lui.

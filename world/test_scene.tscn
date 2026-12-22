@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://world/day_night.gd" id="2_sun"]
 [ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="3_player"]
@@ -25,6 +25,8 @@
 [ext_resource type="Script" path="res://ui/interaction_prompt.gd" id="9_prompt"]
 [ext_resource type="PackedScene" path="res://world/paese.tscn" id="11_paese"]
 [ext_resource type="PackedScene" path="res://world/natura.tscn" id="20_natura"]
+[ext_resource type="Script" path="res://world/nature/stile_natura.gd" id="40_stile_natura"]
+[ext_resource type="Script" path="res://world/nature/prato.gd" id="41_prato"]
 [ext_resource type="Script" path="res://world/zona_zombie.gd" id="21_zombie"]
 [ext_resource type="Script" path="res://actors/stalker/stalker.gd" id="22_lungo"]
 [ext_resource type="Script" path="res://world/cantiere_casa.gd" id="23_cantiere"]
@@ -75,6 +77,12 @@ script = ExtResource("2_sun")
 [node name="Paese" parent="." instance=ExtResource("11_paese")]
 
 [node name="Natura" parent="." instance=ExtResource("20_natura")]
+
+[node name="StileNatura" type="Node" parent="."]
+script = ExtResource("40_stile_natura")
+
+[node name="Prato" type="Node3D" parent="."]
+script = ExtResource("41_prato")
 
 [node name="ZonaZombie" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 21.9, -340)

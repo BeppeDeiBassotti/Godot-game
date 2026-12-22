@@ -2,8 +2,8 @@ extends Node3D
 ## Sparge tanti alberi attorno al paese, in modo deterministico (stesso seme = stesso bosco).
 ## Ogni albero viene appoggiato sul terreno con un raggio verso il basso: niente alberi
 ## sulle strade (corpi con "Strade" nel nome), sui pendii troppo ripidi o sopra il limite del bosco.
-## Usa una MultiMesh per ogni tipo di albero (veloce da disegnare) e un solo
-## StaticBody3D con un cilindro per tronco, così non si attraversano.
+## Il bosco è diviso a quadrati (forme rifinite da vicino, leggere da lontano, vedi
+## `_make_multimeshes`) e ha un solo StaticBody3D con un cilindro per tronco, così non si attraversano.
 
 ## Modelli degli alberi (glb generati da tools/modelli/genera_paesaggio.py).
 @export var tree_scenes: Array[PackedScene] = []
@@ -28,6 +28,11 @@ extends Node3D
 ## (chiave "trees": [x, y, z, indice in tree_scenes, scala, rotazione]). Così la simulazione
 ## (TerrainZones) sa esattamente dove sono gli alberi.
 @export_file("*.json") var layout_json := ""
+## Oltre questa distanza (metri, dal centro del quadrato) gli alberi passano alla versione leggera.
+@export var near_distance := 64.0
+
+## Lato dei quadrati in cui è diviso il bosco (metri).
+const TILE := 64.0
 
 
 func _ready() -> void:
@@ -105,17 +110,72 @@ func _build_from_layout(body: StaticBody3D, trunk: Shape3D, transforms: Array) -
 		body.add_child(shape)
 
 
+## Il bosco si disegna a quadrati di TILE metri. Da vicino ogni quadrato ha una MultiMesh per
+## specie e variante con la forma rifinita (`NatureShapes`); oltre `near_distance` tutto il
+## quadrato diventa una sola forma fusa e leggera (un solo disegno), con le stesse chiome.
+## I modelli glb di `tree_scenes` danno solo il nome della specie e l'altezza.
 func _make_multimeshes(meshes: Array[Mesh], transforms: Array) -> void:
+	var near_groups: Dictionary = {}
+	var far_groups: Dictionary = {}
+	var near_meshes: Array = []
+	var far_meshes: Array = []
 	for i in meshes.size():
+		var species := tree_scenes[i].resource_path.get_file().get_basename()
+		var height := maxf(meshes[i].get_aabb().end.y, 1.0)
+		var near_set: Array[Mesh] = []
+		var far_set: Array[Mesh] = []
+		for v in NatureShapes.VARIANTS:
+			near_set.append(NatureShapes.tree(species, v, height))
+			far_set.append(NatureShapes.tree(species, v, height, true))
+		near_meshes.append(near_set)
+		far_meshes.append(far_set)
+		for j: int in transforms[i].size():
+			var t: Transform3D = transforms[i][j]
+			var tile := Vector2i(floori(t.origin.x / TILE), floori(t.origin.z / TILE))
+			var v := j % NatureShapes.VARIANTS
+			var key := Vector4i(tile.x, tile.y, i, v)
+			if not near_groups.has(key):
+				near_groups[key] = []
+			(near_groups[key] as Array).append(t)
+			if not far_groups.has(tile):
+				far_groups[tile] = []
+			(far_groups[tile] as Array).append([i, v, t])
+	var centers: Dictionary = {}
+	for tile: Vector2i in far_groups:
+		var list: Array = far_groups[tile]
+		var mean_y := 0.0
+		for e: Array in list:
+			mean_y += (e[2] as Transform3D).origin.y / list.size()
+		var center := Vector3((tile.x + 0.5) * TILE, mean_y, (tile.y + 0.5) * TILE)
+		centers[tile] = center
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for e: Array in list:
+			var t: Transform3D = e[2]
+			st.append_from(far_meshes[e[0]][e[1]], 0, Transform3D(t.basis, t.origin - center))
+		var merged := st.commit()
+		merged.surface_set_material(0, NatureShapes.material_shared())
+		var far := MeshInstance3D.new()
+		far.name = "Lontani_%d_%d" % [tile.x, tile.y]
+		far.mesh = merged
+		far.position = center
+		far.visibility_range_begin = near_distance
+		add_child(far)
+	for key: Vector4i in near_groups:
+		var list: Array = near_groups[key]
+		var center: Vector3 = centers[Vector2i(key.x, key.y)]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = meshes[i]
-		mm.instance_count = transforms[i].size()
-		for j: int in transforms[i].size():
-			mm.set_instance_transform(j, transforms[i][j])
+		mm.mesh = near_meshes[key.z][key.w]
+		mm.instance_count = list.size()
+		for j in list.size():
+			var t: Transform3D = list[j]
+			mm.set_instance_transform(j, Transform3D(t.basis, t.origin - center))
 		var inst := MultiMeshInstance3D.new()
-		inst.name = "Alberi%d" % i
+		inst.name = "Alberi%d_%d_%d_%d" % [key.z, key.w, key.x, key.y]
 		inst.multimesh = mm
+		inst.position = center
+		inst.visibility_range_end = near_distance
 		add_child(inst)
 
 
