@@ -118,3 +118,33 @@ func test_meet_logs_who_said_what() -> void:
 	assert_eq(said[0]["kind"], Intention.TELL_OFF)
 	var lines := _script(said)
 	assert_true(String(lines[2]["values"]["motivo"]).contains("insultato"), String(lines[2]["values"]["motivo"]))
+
+
+func test_greetings_are_once_a_day() -> void:
+	var now := ctx.total_hours()
+	assert_true(_situations(_script()).has(&"tra_congedo"))
+	Chatter.note_spoken(rosa, ottavio, now)
+	assert_eq(_script().size(), 0, "già salutati e niente di nuovo: silenzio")
+	Chatter.note_spoken(rosa, ottavio, now - Chatter.AGAIN_AFTER_HOURS - 0.1)
+	assert_eq(_situations(_script()), [&"tra_due_parole"] as Array[StringName], "dopo un po' due parole, senza saluto")
+	Chatter.note_spoken(rosa, ottavio, now - 24.0)
+	assert_true(_situations(_script()).has(&"tra_congedo"), "il giorno dopo ci si saluta di nuovo")
+
+
+func test_news_is_told_even_after_the_greeting() -> void:
+	Chatter.note_spoken(rosa, ottavio, ctx.total_hours())
+	var s := _situations(_script([{"who": &"rosa", "kind": Intention.THANK, "answer": &"", "reason": ""}]))
+	assert_eq(s, [&"tra_grazie", &"tra_grazie_risposta"] as Array[StringName])
+
+
+func test_lines_said_aloud_are_remembered() -> void:
+	var book := PhraseBook.new()
+	for t: String in ["uno", "due", "tre"]:
+		var l := DialogueLine.new()
+		l.situation = &"tra_congedo"
+		l.text = t
+		book.lines.append(l)
+	var said := {}
+	for i in 3:
+		said[PlayerTalk.choose_line([book] as Array[PhraseBook], &"tra_congedo", rosa, ctx.total_hours(), ctx.hour, seeded_rng(i)).text] = true
+	assert_eq(said.size(), 3, "tre congedi di fila, tre frasi diverse")
