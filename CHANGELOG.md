@@ -11,6 +11,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Combattimento
 - **Sangue, bende e stecca; ti soccorrono** (PR #333): le ferite da lama e da sparo sanguinano e tolgono salute col tempo (al busto e alla testa di più); a zero un abitante resta moribondo, tu muori e ti risvegli. Le **bende** fermano il sangue, la **stecca** ti rimette in piedi zoppicando: si usano col clic e due rotoli di bende e una stecca li trovi nella credenza di casa tua, altri nell'armadietto del medico. Se non ti reggi sulle gambe, un abitante che ti vede (il medico per primo) viene a soccorrerti, a meno che non ce l'abbia con te.
 
+### Mondo
+- **Ombre negli angoli** (PR #342): in Esc, Gameplay c'è l'interruttore "Ombre negli angoli", spento all'inizio. Acceso scurisce in tempo reale angoli, incavi e il punto dove persone e oggetti toccano terra; costa un po' di fotogrammi.
+
 ### Interazione
 - **Indizi in posti sensati** (PR #330): dentro le case gli indizi non stanno più appena oltre la porta o per terra in mezzo alla stanza, ma sul mobile più vicino a dove li vuole la storia: il bancone, la scrivania, la cattedra, un comò o uno scaffale. Le cose da terra (l'alambicco, la bara, la giacca sull'attaccapanni nell'angolo dell'ingresso, le carte sotto il letto) restano a terra; la latta sotto il carretto ora è davvero sotto.
 - **"Ruba" anche da in piedi** (PR #326): guardando un abitante, accanto a "E parla" compare "Ctrl+E ruba" quando potresti rubargli qualcosa, senza doverti prima accovacciare (`actors/npc/npc.gd`).
