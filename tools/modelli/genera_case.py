@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, stufa, tavolata, tavolo_carte, vano_latrina  # noqa: E402
+from arredo_stanze import arreda_dietro  # noqa: E402
 from edifici_paese import EDIFICI  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
@@ -456,6 +457,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	post.append(ceppo(h.punti.setdefault("oggetti", []), -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
 	post.append(banco(extra, col, -1.0, st.depth / 2 + 1.6))
 	post += orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
+	arreda_dietro("casa_ernesto", h, extra, col)
 	return h, extra, col
 
 
@@ -479,6 +481,7 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	gerani(extra, 0.6, 1.9, y, z + 0.14)
 	ds = -st.width / 2 + st.door_s * st.width
 	cassetta_posta(extra, ds + 0.95, 1.2, st.depth / 2)
+	arreda_dietro("casa_rosa", h, extra, col)
 	return h, extra, col
 
 
@@ -514,6 +517,7 @@ def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 	post.append(("leggere", *seat))
 	# l'orto della canonica, dietro casa (il cancelletto verso la finestra sul retro)
 	post += orto(extra, col, -st.width / 2 + 0.3, -st.depth / 2 - 4.4, 0.6, -st.depth / 2 - 1.2, gate="x1")
+	arreda_dietro("casa_don_livio", h, extra, col)
 	return h, extra, col
 
 
@@ -542,6 +546,7 @@ def casa_giulia() -> tuple[House, Mesh, Mesh]:
 	post.append(("scrivere", *seat))
 	# dietro casa il treppiede puntato verso le montagne (−Z)
 	post.append(treppiede(extra, col, -1.8, -st.depth / 2 - 2.6, (0.0, -1.0)))
+	arreda_dietro("casa_giulia", h, extra, col)
 	return h, extra, col
 
 
@@ -582,6 +587,7 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 		extra.box((x, 0, 2.2), (x + 1.0, 0.5, 2.8), "fieno")
 	extra.box((st.width / 2 + 1.5, 0.5, 2.2), (st.width / 2 + 2.5, 1.0, 2.8), "fieno")
 	col.box((st.width / 2 + 1.0, 0, 2.2), (st.width / 2 + 4.3, 1.0, 2.8), "pietra")
+	arreda_dietro("casa_ottavio", h, extra, col)
 	return h, extra, col
 
 
@@ -603,6 +609,7 @@ def casa_giocatore() -> tuple[House, Mesh, Mesh]:
 	hw, hd = st.width / 2, st.depth / 2
 	for x, z, a in ([(hw - 0.6, hd + 0.5, 0.3), (hw + 0.6, hd - 1.2, 1.1), (-hw - 0.6, -2.0, 2.0), (hw + 0.6, -1.0, 0.7)]):
 		extra.prism_y((x, 0, z), 0.35, 5, 0.0, 0.07, "piode_scura", rot=a)
+	arreda_dietro("casa_giocatore", h, extra, col)
 	return h, extra, col
 
 
