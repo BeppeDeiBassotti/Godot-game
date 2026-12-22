@@ -40,6 +40,11 @@ const BANCHI := [
 	[&"scatola_cecchino", Vector2(3.15, 0.9), TABLE_TOP, 0.0],
 	[&"razzo", Vector2(1.9, -0.4), FLOOR, 0.0],
 	[&"razzo", Vector2(1.9, 0.4), FLOOR, 0.0],
+	# le casse e il bidone negli angoli: ingombranti, si spostano tenendo premuto E
+	[&"cassa_munizioni", Vector2(2.9, -2.3), FLOOR, 0.0],
+	[&"cassa_munizioni", Vector2(2.9, -1.65), FLOOR, 0.0],
+	[&"cassa_munizioni", Vector2(2.95, -2.0), FLOOR + 0.575, 0.0],
+	[&"bidone", Vector2(2.9, 2.3), FLOOR, 0.0],
 ]
 
 ## Le lame si appoggiano di piatto (il modello le ha in piedi, lama verso +Y).

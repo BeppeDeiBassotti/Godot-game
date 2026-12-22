@@ -51,6 +51,8 @@ jobs:
         run: tools/ci/interrogatorio.sh ./godot
       - name: Ferite in scena (zoppica, striscia, soccorso, morte e fantoccio)
         run: tools/ci/ferite_in_scena.sh ./godot
+      - name: Oggetti raccoglibili (tutto quello che sta su scaffali, tavoli e banchi si prende)
+        run: tools/ci/oggetti_raccoglibili.sh ./godot
       - name: Reattività (un rumore, una cosa che cade, uno a terra fanno voltare chi è lì)
         run: tools/ci/reattivita.sh ./godot
       - name: Costo del pensiero (i tick di tutti gli abitanti stanno nel limite)

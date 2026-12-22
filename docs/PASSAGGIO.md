@@ -302,6 +302,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Il ruolo del giocatore (osservatore, membro, destabilizzante) emerge dalle scelte.
 
 ### Mondo e stile
+- **Ogni oggetto in gioco è raccoglibile** (22/12/2026, "MOLTO IMPORTANTE"): niente cose sciolte disegnate nei modelli, solo `Pickup` veri (`docs/sistemi/oggetti_ed_economia.md`). Le case con le piante nuove sono fatte, e anche quadri, specchi, gerani in vaso, ciocchi delle cataste, botti, balle di fieno e bicicletta. Restano fissi i mobili grandi, le fioriere della piazza e le piante radicate.
 - Modelli **generati da codice**, case **visitabili dentro**, ogni casa con 1–2 ingressi alternativi, si bussa alle porte.
 - Terreno: valle a terrazze fatta a mano e migliorata in codice, facce piatte. **Terrain3D rifiutato**: non riproporlo.
 - Meteo: sole, nebbia, notti blu. Flora per quota e distanza dal torrente.

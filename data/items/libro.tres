@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"libro"
+display_name = "Libro"
+description = "Un libro con la copertina rossa, gli angoli consumati."
+weight = 0.4
+volume = 1.52
+scene_path = "res://assets/oggetti/libro.tscn"
+tags = Array[StringName]([&"libro"])

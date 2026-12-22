@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"bilancia"
+display_name = "Bilancia da banco"
+description = "Una bilancia da banco col piatto d'acciaio. Segna sempre un etto in più, dicono."
+weight = 4.0
+volume = 38.02
+scene_path = "res://assets/oggetti/bilancia.tscn"
+tags = Array[StringName]([&"attrezzo"])
