@@ -353,7 +353,9 @@ CONTENUTI = {
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
-		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia", "fiaccola", "lanterna", "bende", "bende", "stecca"],
+		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia", "fiaccola", "lanterna", "bende", "bende", "stecca",
+			# gli attrezzi della zia per i lavori di casa (scheda 21): ci sono già tutti
+			"martello", "sega", "cacciavite", "chiave_inglese", "secchio"],
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
@@ -364,7 +366,12 @@ CONTENUTI = {
 		"comodino": ["barattolo_monete"],
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
 			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia", "fiaccola", "lanterna",
-			"mazzo_carte", "mazzo_carte", "dama", "tombola", "scacchiera"],
+			"mazzo_carte", "mazzo_carte", "dama", "tombola", "scacchiera",
+			# la ferramenta per la casa della zia (scheda 21, C2b): quello che non si trova in giro
+			"chiodi", "chiodi", "chiodi", "chiodi", "chiodi", "chiodi", "vetro", "vetro", "vetro", "vetro",
+			"mastice", "mastice", "guarnizione", "guarnizione", "guarnizione", "rubinetto",
+			"calce", "calce", "calce", "calce", "tela", "tela", "tubo", "tubo", "tubo",
+			"cardine", "cardine", "cardine", "cardine", "asse", "asse", "asse", "asse"],
 	},
 	"municipio": {
 		"frigo": ["formaggio", "pane"],
@@ -398,6 +405,39 @@ CONTENUTI = {
 		# in fondo il mazzo delle carte del giovedì (Interests)
 		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino", "mazzo_carte"],
 	},
+}
+# Contenitori più capienti del solito (container_id -> caselle, kg): la dispensa del negozio
+# tiene tutta la merce della Pina, la credenza della zia anche i suoi attrezzi.
+CAPIENZA = {"credenza_pina_2": (48, 200.0), "credenza_player": (20, 60.0)}
+# I materiali per la casa della zia che stanno in giro per il paese (scheda 21, C2b), messi
+# in ordine come li terrebbe chi li ha: le assi di Ernesto accatastate contro il muro accanto
+# alla legnaia, le piode cadute dal tetto della zia impilate dietro la casa, i mattoni
+# refrattari e i tubi da stufa accanto al banco della miniera, i fasci di paglia nella stalla
+# della cascina. Ogni mucchio è una Catasta; quelli degli edifici sono in coordinate
+# dell'edificio con un `ancoraggio` (-1/0/+1 per la metà della larghezza e della
+# profondità, così seguono la pianta se la casa cambia misura). Le assi di Ernesto sono sue
+# (prenderle è rubare), le piode del giocatore, il resto di nessuno.
+class Catasta:
+	def __init__(self, kind: str, count: int, per_row: int, step: float, layer_h: float,
+			x: float = 0.0, z: float = 0.0, yaw: float = 0.0, owner: str = "", anchor: tuple = (0, 0)):
+		self.kind, self.count, self.per_row, self.step, self.layer_h = kind, count, per_row, step, layer_h
+		self.x, self.z, self.yaw, self.owner, self.anchor = x, z, yaw, owner, anchor
+
+	def pieces(self) -> list[tuple[float, float, float]]:
+		"""(di fianco, in su, verso) di ogni pezzo rispetto al centro della catasta: file da
+		`per_row` affiancate di `step`, una sopra l'altra di `layer_h`."""
+		out = []
+		for k in range(self.count):
+			row = min(self.per_row, self.count - (k // self.per_row) * self.per_row)
+			out.append(((k % self.per_row - (row - 1) / 2) * self.step, (k // self.per_row) * self.layer_h, 0.0))
+		return out
+
+
+MATERIALI_SPARSI = {
+	# otto assi di un metro, quattro per strato, contro il muro ovest accanto alla legnaia
+	"casa_ernesto": [Catasta("asse", 8, 4, 0.125, 0.026, x=-0.3, z=1.95, owner="ernesto", anchor=(-1, 0))],
+	# dieci piode in due pile da cinque, contro il muro di dietro
+	"casa_giocatore": [Catasta("pioda", 10, 2, 0.5, 0.031, x=-0.3, z=-0.35, owner="player", anchor=(0, -1))],
 }
 NOMI_CONTENITORI = {"frigo": "Frigorifero", "credenza": "Credenza", "comodino": "Comodino", "baule": "Baule"}
 # Edifici con le luci alle finestre (il luogo è lo stesso nome dell'edificio).
@@ -537,6 +577,41 @@ def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 			sc.node("\n".join(lines))
 
 
+def _catasta(sc: "Scene", c: Catasta, node: str, ox: float, oz: float, th: float) -> None:
+	"""Mette i pezzi della catasta `c` attorno a (ox, oz) nel mondo, girata di `th`: tutti
+	fermi (`freeze`), si sbloccano quando qualcuno li prende."""
+	for k, (side, up, _f) in enumerate(c.pieces()):
+		dx, dz = rot_y(th + c.yaw, side, 0.0)
+		wx, wz = ox + dx, oz + dz
+		lines = [
+			f'[node name="{node}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(c.kind))}")]',
+			f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.005 + up, wz, th + c.yaw)}",
+		]
+		if c.owner:
+			lines.append(f'owner_id = &"{c.owner}"')
+		lines.append("freeze = true")
+		sc.node("\n".join(lines))
+
+
+def materiali_sparsi(sc: "Scene", houses: dict, where: dict) -> None:
+	"""Le cataste di MATERIALI_SPARSI accanto agli edifici, in coordinate dell'edificio."""
+	for name, piles in MATERIALI_SPARSI.items():
+		x, z, th, _p = where[name]
+		st = houses[name].st
+		for r, c in enumerate(piles):
+			lx = c.anchor[0] * st.width / 2 + c.x
+			lz = c.anchor[1] * st.depth / 2 + c.z
+			dx, dz = rot_y(th, lx, lz)
+			_catasta(sc, c, f"{c.kind}_{name}_catasta{r + 1}", x + dx, z + dz, th)
+
+
+def materiali_luoghi(sc: "Scene", spots: list) -> None:
+	"""Cataste in un posto che non è un edificio (la miniera, la cascina): (Catasta, x, z,
+	verso) in coordinate del mondo."""
+	for c, x0, z0, th in spots:
+		_catasta(sc, c, f"{c.kind}_luogo_{int(abs(x0))}_{int(abs(z0))}", x0, z0, th)
+
+
 def _scena_oggetto(kind: str) -> str:
 	"""La scena di un oggetto: assets/oggetti/ (generati) o world/items/ (fatti a mano, la legna)."""
 	gen = ROOT / "assets" / "oggetti" / f"{kind}.tscn"
@@ -608,6 +683,8 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			]
 			if cdef.get("name"):
 				lines.append(f'display_name = "{cdef["name"]}"')
+			if cid in CAPIENZA:
+				lines += [f"max_slots = {CAPIENZA[cid][0]}", f"max_weight = {CAPIENZA[cid][1]:.1f}"]
 			# il secondo dello stesso tipo prende il suo contenuto da "<tipo>_2" (la dispensa del negozio)
 			items = contents.get(kind, []) if first else contents.get(f"{kind}_{nth}", [])
 			if items:
@@ -1018,6 +1095,21 @@ def main() -> None:
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
 	oggetti_sparsi(sc, where)
+	# i materiali della casa della zia (scheda 21, C2b): cataste accanto alle case, e i
+	# mattoni refrattari e i tubi da stufa vecchi accanto al banco della miniera, la paglia
+	# nella stalla della cascina
+	materiali_sparsi(sc, houses, where)
+	mx, mz, m_th = MINIERA[:3]
+	cx, cz, c_th = valle.CASCINA
+	spots = []
+	# accanto al banco della miniera: sei mattoni in due strati, due tubi da stufa in piedi
+	for c, lx, lz in ((Catasta("mattone", 6, 3, 0.23, 0.061), 3.4, 6.2), (Catasta("tubo_stufa", 2, 2, 0.15, 0.0), 3.4, 7.0)):
+		dx, dz = rot_y(m_th, lx, lz)
+		spots.append((c, mx + dx, mz + dz, m_th))
+	# nella stalla della cascina, accanto alla mangiatoia della sella: cinque fasci, tre sotto e due sopra
+	dx, dz = rot_y(c_th, -3.2, -2.6)
+	spots.append((Catasta("paglia", 5, 3, 0.21, 0.19), cx + dx, cz + dz, c_th))
+	materiali_luoghi(sc, spots)
 	# --- gli indizi da guardare da vicino (scheda 18): la tabella è in indizi_paese.py ---
 	def a_terra(x: float, z: float) -> tuple[float, float, float]:
 		return (x, max(ground(x, z), 0.0), z)

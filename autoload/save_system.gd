@@ -204,7 +204,7 @@ func _save_bodies() -> Dictionary:
 	for node in get_tree().get_nodes_in_group(&"character"):
 		var c := node as Character
 		if c != null and c.character_id != &"" and not c is Zombie:
-			out[String(c.character_id)] = {"pos": c.global_position.snappedf(0.001), "yaw": snappedf(c.rotation.y, 0.001)}
+			out[String(c.character_id)] = {"pos": c.global_position.snappedf(0.001), "yaw": SaveCodec.angle(c.rotation.y)}
 	return out
 
 
@@ -273,7 +273,7 @@ func _save_pickups() -> Dictionary:
 	var rows: Array[Dictionary] = []
 	for p in _loose_pickups():
 		var item := p.preview_item()
-		var row := {"item": item.to_dict(), "pos": p.global_position.snappedf(0.001), "rot": p.global_rotation.snappedf(0.001)}
+		var row := {"item": item.to_dict(), "pos": p.global_position.snappedf(0.001), "rot": SaveCodec.angles(p.global_rotation)}
 		# il suo posto (Pickup.home_position): senza, dopo un caricamento una cassa
 		# portata via avrebbe per posto il punto in cui è stata lasciata
 		# (chi non l'ha ancora annotato, un mobile fermo, è al suo posto)
