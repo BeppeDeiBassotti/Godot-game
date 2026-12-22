@@ -299,7 +299,7 @@ Da fare con gli agganci:
 | **H5** | `WorldItems` collegato a `Pickup` e al salvataggio; il posto vuoto notato; S-a chiuso | `pickup.gd`, `save_system.gd` | Fable |
 | **H6** | Vedere abitanti, oggetti e corpi (`NoticeRules`); misura delle prestazioni | `perception.gd` | Fable |
 | **H7** | Assenza notata | `sim/social/` | Fable |
-| **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava | `terreno.py`, `genera_paese.py`, `zona_zombie.gd` | Sonnet |
+| **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava (fatta, PR #336: la zona degli zombie è spostata oltre la cava invece che tolta) | `terreno.py`, `genera_paese.py`, `test_scene.tscn` | fatta |
 | **H9** | Piante degli altri edifici (osteria, negozio, municipio, caserma, ambulatorio, maestra, baita, sacrestia); luci nelle stanze | generatori | Sonnet |
 | **H10** | Chiusura: salvataggi vecchi, controllo notturno sulla mappa nuova, `docs/sistemi/` | | Fable |
 
