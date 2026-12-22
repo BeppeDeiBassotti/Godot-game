@@ -19,12 +19,13 @@ static func material() -> StandardMaterial3D:
 	return m
 
 
-## Aggiunge un triangolo a facce piane.
+## Aggiunge un triangolo a facce piane. a, b, c in senso antiorario visti da fuori: la normale
+## esce dal solido e i vertici si scrivono al contrario, perché per Godot il davanti è orario.
 static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
 	var n := (b - a).cross(c - a).normalized()
 	if n == Vector3.ZERO:
 		return
-	for p: Vector3 in [a, b, c]:
+	for p: Vector3 in [a, c, b]:
 		st.set_color(col)
 		st.set_normal(n)
 		st.add_vertex(p)
@@ -114,8 +115,8 @@ static func _trunk(st: SurfaceTool, from: Vector3, to: Vector3, r0: float, r1: f
 		var B: Array[Vector3] = ring_pts[i + 1]
 		for s in sides:
 			var s2 := (s + 1) % sides
-			_tri(st, A[s], B[s], B[s2], col_i)
-			_tri(st, A[s], B[s2], A[s2], col_i)
+			_tri(st, A[s], B[s2], B[s], col_i)
+			_tri(st, A[s], A[s2], B[s2], col_i)
 	# tappi
 	var bot: Array[Vector3] = ring_pts[0]
 	var top: Array[Vector3] = ring_pts[rings]
@@ -124,25 +125,20 @@ static func _trunk(st: SurfaceTool, from: Vector3, to: Vector3, r0: float, r1: f
 		_tri(st, top[0], top[s], top[s + 1], col_top)
 
 
-## Cono a balze (abete): base frastagliata e un po' cadente, punte chiare.
-static func _tier(st: SurfaceTool, y: float, h: float, r: float, dark: Color, light: Color, sides := 8, droop := 0.18, tilt := Vector3.ZERO) -> void:
-	var apex := Vector3(0, y + h, 0) + tilt
+## Una balza d'abete: una gonna a facce piane col bordo netto, chiusa sotto. Le facce di sopra
+## sono un po' una diversa dall'altra, il sotto è scuro: così le balze si staccano tra loro.
+static func _tier(st: SurfaceTool, y: float, h: float, r: float, dark: Color, light: Color, sides: int, turn: float) -> void:
+	var apex := Vector3(0, y + h, 0)
 	var rim: Array[Vector3] = []
-	var inner: Array[Vector3] = []
 	for s in sides:
-		var a := TAU * s / sides + _rng.randf() * 0.25
-		var rr := r * (1.0 + _rng.randf_range(-0.12, 0.12))
-		rim.append(Vector3(cos(a) * rr, y - droop * h * _rng.randf_range(0.6, 1.2), sin(a) * rr))
-		inner.append(Vector3(cos(a) * rr * 0.45, y + h * 0.12, sin(a) * rr * 0.45))
+		var a := TAU * s / sides + turn + _rng.randf_range(-0.08, 0.08)
+		var rr := r * (1.0 + _rng.randf_range(-0.07, 0.07))
+		rim.append(Vector3(cos(a) * rr, y + h * _rng.randf_range(-0.05, 0.05), sin(a) * rr))
+	var under := Vector3(0, y + h * 0.2, 0)
 	for s in sides:
 		var s2 := (s + 1) % sides
-		var c1 := _shade(dark, light, 0.55 + _rng.randf() * 0.35, 0.03)
-		_tri(st, apex, rim[s2], rim[s], c1)
-		# sotto della balza, chiuso verso il tronco: scuro
-		_tri(st, rim[s], rim[s2], inner[s2], dark.darkened(0.25))
-		_tri(st, rim[s], inner[s2], inner[s], dark.darkened(0.25))
-	for s in range(1, sides - 1):
-		_tri(st, inner[0], inner[s], inner[s + 1], dark.darkened(0.3))
+		_tri(st, apex, rim[s2], rim[s], _shade(dark, light, 0.45 + _rng.randf() * 0.4, 0.015))
+		_tri(st, rim[s], rim[s2], under, dark.darkened(0.45))
 
 
 static var _mat: StandardMaterial3D
@@ -192,44 +188,51 @@ static func _begin(seed_value: int) -> SurfaceTool:
 
 # --- alberi ---------------------------------------------------------------
 
-## Latifoglia a chioma tonda fatta di 4–7 grumi (faggio, castagno, quercia, tiglio).
-## `far`: versione per lontano, stessa chioma (stessi grumi) ma tronco semplice, senza rami e radici.
+## Latifoglia grossa (quercia, castagno, faggio, tiglio): tronco scuro e contorto che si allarga
+## in radici, rami in vista e una chioma larga e schiacciata fatta di tanti grumi sfaccettati.
+## `far`: stessa chioma (stessi grumi, con meno facce) e tronco semplice, senza rami e radici.
 static func broadleaf(seed_value: int, height: float, dark: Color, light: Color, wide := 1.0, fine := false, far := false) -> ArrayMesh:
 	var st := _begin(seed_value)
-	var bark := Color(0.40, 0.27, 0.18)
-	var trunk_h := height * 0.42
-	var lean := Vector3(_rng.randf_range(-0.2, 0.2), 0, _rng.randf_range(-0.2, 0.2))
-	var cy := trunk_h + height * 0.22
-	var crown_r := height * 0.3 * wide
-	var blobs := 5 + _rng.randi() % 3
-	var y0 := trunk_h - height * 0.05
-	var y1 := height
-	var spots: Array = []
-	for k in blobs:
-		var a := TAU * k / blobs + _rng.randf() * 0.5
-		var d := Vector3(cos(a), 0, sin(a))
-		var p := lean + d * crown_r * _rng.randf_range(0.55, 0.8) + Vector3(0, cy + _rng.randf_range(-0.12, 0.18) * height, 0)
-		spots.append([p, crown_r * _rng.randf_range(0.5, 0.7)])
+	var bark := Color(0.16, 0.11, 0.09)
+	var bark_top := Color(0.27, 0.19, 0.14)
+	var h := height
+	var lean := Vector3(_rng.randf_range(-0.04, 0.04), 0, _rng.randf_range(-0.04, 0.04)) * h
+	var fork := Vector3(0, h * 0.34, 0) + lean
+	var reach := h * 0.29 * wide
+	# grumi: uno in mezzo, uno in cima, un giro largo tutt'attorno: [centro, raggio, schiacciamento, fitto]
+	var spots: Array = [
+		[lean + Vector3(0, h * 0.68, 0), h * 0.26 * wide, 0.68, true],
+		[lean + Vector3(_rng.randf_range(-0.06, 0.06) * h, h * 0.83, _rng.randf_range(-0.06, 0.06) * h), h * 0.2 * wide, 0.7, true],
+	]
+	var around := 6
+	var turn := _rng.randf() * TAU
+	for k in around:
+		var a := turn + TAU * k / around + _rng.randf_range(-0.2, 0.2)
+		var p := lean + Vector3(cos(a), 0, sin(a)) * reach * _rng.randf_range(0.85, 1.15) + Vector3(0, h * _rng.randf_range(0.56, 0.7), 0)
+		spots.append([p, h * _rng.randf_range(0.145, 0.19) * wide, _rng.randf_range(0.66, 0.8), k % 2 == 0])
 	_rng.seed = seed_value * 7 + 1
 	if far:
-		_trunk(st, Vector3(0, -0.3, 0), Vector3(0, trunk_h + height * 0.1, 0) + lean, height * 0.06, height * 0.03, bark.darkened(0.15), bark, 5, Vector3.ZERO, 1)
+		_trunk(st, Vector3(0, -0.3, 0), fork + Vector3(0, h * 0.2, 0), h * 0.075, h * 0.04, bark, bark_top, 5, Vector3.ZERO, 1)
 	else:
-		_trunk(st, Vector3(0, -0.3, 0), Vector3(0, trunk_h, 0) + lean, height * 0.06, height * 0.035, bark.darkened(0.15), bark, 7, Vector3(0.15, 0, 0), 4)
-		# radici: tre piccoli prismi che si allargano alla base
-		for k in 3:
-			var a := TAU * k / 3.0 + _rng.randf() * 0.6
+		var twist := Vector3(_rng.randf_range(-1.0, 1.0), 0, _rng.randf_range(-1.0, 1.0)).normalized() * h * 0.045
+		_trunk(st, Vector3(0, -0.3, 0), fork, h * 0.085, h * 0.052, bark, bark_top, 7, twist, 4)
+		# radici grosse che escono dal piede del tronco
+		for k in 4:
+			var a := turn + TAU * k / 4.0 + _rng.randf_range(-0.3, 0.3)
 			var d := Vector3(cos(a), 0, sin(a))
-			_trunk(st, Vector3(0, height * 0.12, 0) + d * height * 0.01, d * height * 0.1 + Vector3(0, -0.15, 0), height * 0.03, height * 0.012, bark.darkened(0.15), bark.darkened(0.1), 5, Vector3.ZERO, 1)
-		# rami verso i grumi
-		for sp: Array in spots:
-			var p: Vector3 = sp[0]
-			var s: float = sp[1]
-			_trunk(st, Vector3(0, trunk_h * 0.85, 0) + lean * 0.8, p * Vector3(0.7, 1, 0.7) - Vector3(0, s * 0.3, 0), height * 0.022, height * 0.012, bark, bark, 5, Vector3.ZERO, 1)
+			_trunk(st, d * h * 0.03 + Vector3(0, h * 0.13, 0), d * h * _rng.randf_range(0.14, 0.18) + Vector3(0, -0.2, 0), h * 0.042, h * 0.013, bark_top.darkened(0.35), bark, 5, d * h * -0.025, 2)
+		# rami che dalla forcella vanno dentro i grumi del giro
+		for k in range(2, spots.size(), 2):
+			var p: Vector3 = spots[k][0]
+			var side := Vector3(p.x, 0, p.z).normalized()
+			_trunk(st, fork - Vector3(0, h * 0.05, 0), p - Vector3(0, h * 0.04, 0), h * 0.038, h * 0.014, bark_top, bark_top, 5, side * h * 0.03 - Vector3(0, h * 0.035, 0), 3)
+		# il ramo maestro sale in mezzo
+		_trunk(st, fork - Vector3(0, h * 0.03, 0), lean + Vector3(0, h * 0.66, 0), h * 0.05, h * 0.022, bark_top, bark_top, 6, Vector3(h * 0.03, 0, 0), 2)
 	_rng.seed = seed_value * 7 + 2
-	_blob(st, Vector3(0, cy + height * 0.08, 0) + lean, Vector3(crown_r, crown_r * 0.85, crown_r), dark, light, y0, y1, 0.12 if fine else 0.2, fine)
 	for sp: Array in spots:
-		var s: float = sp[1]
-		_blob(st, sp[0], Vector3(s, s * 0.8, s), dark, light, y0, y1)
+		var r: float = sp[1]
+		var detailed: bool = (bool(sp[3]) or fine) and not far
+		_blob(st, sp[0], Vector3(r, r * float(sp[2]), r), dark, light, h * 0.5, h * 0.95, 0.09 if detailed else 0.16, detailed)
 	return _commit(st)
 
 
@@ -267,22 +270,22 @@ static func poplar(seed_value: int, height: float, far := false) -> ArrayMesh:
 	return _commit(st)
 
 
-## Abete a balze: 4–5 coni sovrapposti con bordo cadente.
+## Abete: tronco sottile e scuro, scoperto in basso, e tante balze che si stringono verso la punta.
 static func fir(seed_value: int, height: float, dark: Color, light: Color, slim := 1.0, far := false) -> ArrayMesh:
 	var st := _begin(seed_value)
-	var bark := Color(0.36, 0.24, 0.16)
-	_trunk(st, Vector3(0, -0.3, 0), Vector3(0, height * 0.35, 0), height * 0.045, height * 0.03, bark.darkened(0.1), bark, 4 if far else 6, Vector3.ZERO, 1 if far else 2)
+	var bark := Color(0.17, 0.12, 0.1)
+	_trunk(st, Vector3(0, -0.3, 0), Vector3(0, height * 0.45, 0), height * 0.03, height * 0.018, bark, bark.lightened(0.12), 4 if far else 6, Vector3.ZERO, 1 if far else 2)
 	_rng.seed = seed_value * 7 + 2
-	var tiers := 4 + _rng.randi() % 2
-	var base := height * 0.16
+	var tiers := 4 if far else 7
+	var base := height * 0.17
 	var span := height - base
+	var step := span / (tiers + 0.9)
 	for k in tiers:
 		var t := float(k) / tiers
-		var y := base + span * t * 0.82
-		var h := span * (0.42 - t * 0.12)
-		var r := height * 0.27 * slim * (1.0 - t * 0.72)
-		var tilt := Vector3(_rng.randf_range(-0.08, 0.08), 0, _rng.randf_range(-0.08, 0.08)) * height * 0.1
-		_tier(st, y, h, r, dark, light, 6 if far else 8, 0.22, tilt)
+		var y := base + step * k
+		var h := step * (2.0 if k < tiers - 1 else 1.9)
+		var r := height * 0.2 * slim * (1.0 - t * 0.74)
+		_tier(st, y, h, r, dark, light, 6 if far else 9, k * 0.37)
 	return _commit(st)
 
 
@@ -480,12 +483,12 @@ static func rock(seed_value: int, size: float, moss := true) -> ArrayMesh:
 
 # --- quale forma per quale pianta -------------------------------------------
 
-const _GREEN0 := Color(0.1, 0.34, 0.08)
-const _GREEN1 := Color(0.36, 0.68, 0.12)
-const _LIME0 := Color(0.22, 0.46, 0.06)
-const _LIME1 := Color(0.6, 0.8, 0.16)
-const _TEAL0 := Color(0.06, 0.26, 0.16)
-const _TEAL1 := Color(0.2, 0.52, 0.22)
+const _GREEN0 := Color(0.07, 0.19, 0.03)
+const _GREEN1 := Color(0.3, 0.5, 0.09)
+const _LIME0 := Color(0.14, 0.29, 0.04)
+const _LIME1 := Color(0.5, 0.66, 0.13)
+const _TEAL0 := Color(0.03, 0.15, 0.13)
+const _TEAL1 := Color(0.09, 0.29, 0.22)
 const _AUTUMN0 := Color(0.6, 0.22, 0.05)
 const _AUTUMN1 := Color(0.98, 0.56, 0.12)
 ## Quante varianti ha ogni specie d'albero (cambiano forma e, per alcune, colore d'autunno).
