@@ -682,7 +682,7 @@ schedule = Array[ExtResource("14_6iwsb")]([SubResource("Resource_bigj2"), SubRes
 goals = Array[ExtResource("8_di1bt")]([SubResource("Resource_b11io"), SubResource("Resource_k0vsd"), SubResource("Resource_fqpxo"), SubResource("Resource_v10wi"), SubResource("Resource_j36tw")])
 life_goal = "Arrivare a domani. E dopodomani, se avanza qualcosa"
 initial_relationships = {
-&"aldo": Vector2(-10, -20),
+&"aldo": Vector2(-60, -30),
 &"chiara": Vector2(10, 5),
 &"cuccurullo": Vector2(-10, -25),
 &"don_livio": Vector2(20, 25),
@@ -697,6 +697,9 @@ initial_relationships = {
 &"pina": Vector2(-5, -5),
 &"rosa": Vector2(10, 5),
 &"toni": Vector2(20, 15)
+}
+loathing = {
+&"aldo": &"palese"
 }
 phrase_book = SubResource("Resource_a03j0")
 starting_items = Array[ExtResource("16_uoqeq")]([ExtResource("17_t3vai"), ExtResource("17_t3vai"), ExtResource("17_t3vai"), ExtResource("17_t3vai"), ExtResource("17_t3vai"), ExtResource("18_frp0o"), ExtResource("19_d1pvr"), ExtResource("19_d1pvr")])

@@ -247,6 +247,8 @@ static func from_definition(def: NpcDefinition) -> NpcMind:
 	for other: Variant in def.initial_relationships:
 		var v: Vector2 = def.initial_relationships[other]
 		mind.relationships[StringName(other)] = Relationship.create(v.x, v.y)
+	for other: Variant in def.loathing:
+		Loathing.start(mind, StringName(other), StringName(def.loathing[other]))
 	for other: Variant in def.family:
 		mind.family[StringName(other)] = StringName(def.family[other])
 	Bonds.start_family(mind)

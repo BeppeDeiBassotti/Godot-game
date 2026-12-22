@@ -29,7 +29,7 @@ const ABOUT_ME := -40.0
 ## chiacchiera, o null. Lo dice anche se non è in vena di parlare.
 static func pick(speaker: NpcMind, listener: NpcMind) -> Memory:
 	for i in speaker.intentions.of_kind(Intention.BADMOUTH):
-		if i.toward == listener.npc_id:
+		if i.toward == listener.npc_id or Loathing.holds_tongue(speaker, listener, i.toward):
 			continue
 		var dirt := _worst_news(speaker, listener, func(m: Memory) -> bool: return m.subject == i.toward)
 		if dirt != null:
@@ -54,7 +54,8 @@ static func protects(speaker: NpcMind, m: Memory) -> bool:
 ## Una voce cattiva su un amico la crede meno, e chi la porta gli piace meno; se
 ## l'altro stava sparlando, si ricorda anche quello. Una maldicenza su di lui brucia.
 static func hear(speaker: NpcMind, listener: NpcMind, heard: Memory, badmouthing: bool, now: float) -> void:
-	if heard.verb == &"badmouthed" and heard.object == listener.npc_id:
+	# da uno che detesta già se l'aspetta: è un'altra goccia, non una pugnalata
+	if heard.verb == &"badmouthed" and heard.object == listener.npc_id and not Loathing.standing(listener, heard.subject):
 		heard.emotional_weight = minf(heard.emotional_weight, ABOUT_ME)
 	if not _is_blame(heard) or heard.subject == listener.npc_id:
 		return

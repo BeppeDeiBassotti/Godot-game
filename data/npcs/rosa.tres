@@ -730,7 +730,7 @@ family = {
 initial_relationships = {
 &"aldo": Vector2(15, 10),
 &"bill": Vector2(0, -15),
-&"chiara": Vector2(20, 15),
+&"chiara": Vector2(-50, 5),
 &"cuccurullo": Vector2(15, 15),
 &"don_livio": Vector2(10, 30),
 &"ernesto": Vector2(30, 20),
@@ -743,6 +743,9 @@ initial_relationships = {
 &"ottavio": Vector2(-10, 20),
 &"pina": Vector2(30, 15),
 &"toni": Vector2(10, 15)
+}
+loathing = {
+&"chiara": &"nascosto"
 }
 workplaces = {
 &"osteria": "ostessa"
