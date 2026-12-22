@@ -15,9 +15,9 @@ extends DirectionalLight3D
 ## schiacciava tutti nello stesso grigio-blu (docs/STILE.md, sezione 5).
 const WEATHER := {
 	Weather.Kind.SERENO: {
-		"top": Color(0.26, 0.48, 0.82), "horizon": Color(0.72, 0.82, 0.90),
-		"fog": Color(0.70, 0.78, 0.86), "density": 0.0008, "ambient": 0.38,
-		"ambient_color": Color(0.66, 0.68, 0.74), "sun": 1.2, "sun_color": Color(1.0, 0.88, 0.72),
+		"top": Color(0.22, 0.5, 0.88), "horizon": Color(0.72, 0.86, 0.96),
+		"fog": Color(0.78, 0.87, 0.96), "density": 0.0012, "ambient": 0.62,
+		"ambient_color": Color(0.8, 0.84, 0.92), "sun": 1.04, "sun_color": Color(1.0, 0.94, 0.82),
 	},
 	Weather.Kind.VELATO: {
 		"top": Color(0.50, 0.57, 0.64), "horizon": Color(0.72, 0.75, 0.77),
@@ -40,14 +40,14 @@ const NIGHT_AMBIENT := 0.25
 const NIGHT_AMBIENT_COLOR := Color(0.46, 0.56, 0.86)
 ## Quanta luce ambiente viene dal cielo (il resto è il colore "ambient_color"): tutta
 ## dal cielo azzurro tingeva di blu ogni ombra.
-const SKY_AMBIENT_SHARE := 0.3
+const SKY_AMBIENT_SHARE := 0.25
 ## Esposizione: di giorno un filo sotto 1 (il lastricato chiaro al sole non si brucia),
 ## di notte più alta, perché il tonemap AgX schiaccia gli scuri e i lampioni sparivano.
-const DAY_EXPOSURE := 0.92
+const DAY_EXPOSURE := 1.0
 const NIGHT_EXPOSURE := 1.35
 ## Saturazione: di notte più alta, così la luce gialla di finestre e lampioni resta calda
 ## (AgX la sbiadisce).
-const DAY_SATURATION := 1.12
+const DAY_SATURATION := 1.28
 const NIGHT_SATURATION := 1.4
 const DUSK_HORIZON := Color(0.86, 0.56, 0.40)
 ## La luna: luce fredda e debole (night_energy), sempre dall'alto.

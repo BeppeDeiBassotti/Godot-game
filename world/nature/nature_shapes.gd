@@ -1,0 +1,536 @@
+class_name NatureShapes
+extends RefCounted
+## Forme della natura in stile "cartoon low-poly": alberi a grumi sfaccettati, abeti a balze,
+## cespugli, sassi col muschio, fiori ed erba a "cornetto" (fili curvi e tondi).
+## Le forme nascono da codice all'avvio (non sono glb): stesso seme = stessa forma. Ogni pianta
+## ha una versione rifinita da vicino e una leggera da lontano con la stessa sagoma.
+## Regole d'arte: solo volumi veri e chiusi, mai piani senza spessore; colore nei vertici.
+## Ogni forma è un solido chiuso a facce piane, colori nei vertici (niente texture).
+
+static var _rng := RandomNumberGenerator.new()
+
+
+static func material() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.roughness = 0.85
+	m.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+	m.metallic_specular = 0.25
+	return m
+
+
+## Aggiunge un triangolo a facce piane.
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	var n := (b - a).cross(c - a).normalized()
+	if n == Vector3.ZERO:
+		return
+	for p: Vector3 in [a, b, c]:
+		st.set_color(col)
+		st.set_normal(n)
+		st.add_vertex(p)
+
+
+static func _shade(base: Color, top: Color, t: float, jitter: float) -> Color:
+	var c := base.lerp(top, clampf(t, 0.0, 1.0))
+	var j := _rng.randf_range(-jitter, jitter)
+	return Color(clampf(c.r + j, 0, 1), clampf(c.g + j * 1.2, 0, 1), clampf(c.b + j * 0.6, 0, 1))
+
+
+## Icosfera (suddivisa una volta) deformata: un "grumo" di chioma o un sasso.
+static func _icosphere(subdiv := true) -> Array:
+	var t := (1.0 + sqrt(5.0)) / 2.0
+	var v: Array[Vector3] = [
+		Vector3(-1, t, 0), Vector3(1, t, 0), Vector3(-1, -t, 0), Vector3(1, -t, 0),
+		Vector3(0, -1, t), Vector3(0, 1, t), Vector3(0, -1, -t), Vector3(0, 1, -t),
+		Vector3(t, 0, -1), Vector3(t, 0, 1), Vector3(-t, 0, -1), Vector3(-t, 0, 1)]
+	for i in v.size():
+		v[i] = v[i].normalized()
+	var f := [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4],
+		[11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
+		[4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+	if not subdiv:
+		return [v, f]
+	var mid := {}
+	var faces: Array = []
+	for tri: Array in f:
+		var m: Array[int] = []
+		for k in 3:
+			var a: int = tri[k]
+			var b: int = tri[(k + 1) % 3]
+			var key := "%d_%d" % [mini(a, b), maxi(a, b)]
+			if not mid.has(key):
+				v.append(((v[a] + v[b]) * 0.5).normalized())
+				mid[key] = v.size() - 1
+			m.append(mid[key])
+		faces.append([tri[0], m[0], m[2]])
+		faces.append([tri[1], m[1], m[0]])
+		faces.append([tri[2], m[2], m[1]])
+		faces.append([m[0], m[1], m[2]])
+	return [v, faces]
+
+
+## Un grumo di chioma: sfera deformata, scura sotto e chiara sopra.
+static func _blob(st: SurfaceTool, center: Vector3, size: Vector3, dark: Color, light: Color, y0: float, y1: float, bumpy := 0.18, fine := false) -> void:
+	var data := _icosphere(fine)
+	var v: Array[Vector3] = []
+	for p: Vector3 in data[0]:
+		var r := 1.0 + _rng.randf_range(-bumpy, bumpy)
+		v.append(center + Vector3(p.x * size.x, p.y * size.y, p.z * size.z) * r)
+	for f: Array in data[1]:
+		var a: Vector3 = v[f[0]]
+		var b: Vector3 = v[f[1]]
+		var c: Vector3 = v[f[2]]
+		var mid := (a + b + c) / 3.0
+		var n := (b - a).cross(c - a).normalized()
+		# luce "dipinta": in alto e verso l'esterno più chiaro
+		var t := inverse_lerp(y0, y1, mid.y) * 0.7 + maxf(n.y, 0.0) * 0.45
+		_tri(st, a, b, c, _shade(dark, light, t, 0.025))
+
+
+## Prisma rastremato chiuso (tronco, ramo, stelo), leggermente piegato.
+static func _trunk(st: SurfaceTool, from: Vector3, to: Vector3, r0: float, r1: float, col: Color, col_top: Color, sides := 6, bend := Vector3.ZERO, rings := 3, bands: Array = []) -> void:
+	var axis := (to - from)
+	var up := axis.normalized()
+	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+	var fwd := up.cross(side).normalized()
+	var ring_pts: Array = []
+	for i in rings + 1:
+		var t := float(i) / rings
+		var c := from + axis * t + bend * sin(t * PI)
+		var r := lerpf(r0, r1, t)
+		var pts: Array[Vector3] = []
+		for s in sides:
+			var a := TAU * s / sides + 0.3 * i
+			var rr := r * (1.0 + _rng.randf_range(-0.08, 0.08))
+			pts.append(c + (side * cos(a) + fwd * sin(a)) * rr)
+		ring_pts.append(pts)
+	for i in rings:
+		var t := (float(i) + 0.5) / rings
+		var col_i := _shade(col, col_top, t, 0.02)
+		for b: Array in bands:
+			if t >= float(b[0]) and t < float(b[1]):
+				col_i = b[2]
+		var A: Array[Vector3] = ring_pts[i]
+		var B: Array[Vector3] = ring_pts[i + 1]
+		for s in sides:
+			var s2 := (s + 1) % sides
+			_tri(st, A[s], B[s], B[s2], col_i)
+			_tri(st, A[s], B[s2], A[s2], col_i)
+	# tappi
+	var bot: Array[Vector3] = ring_pts[0]
+	var top: Array[Vector3] = ring_pts[rings]
+	for s in range(1, sides - 1):
+		_tri(st, bot[0], bot[s + 1], bot[s], col)
+		_tri(st, top[0], top[s], top[s + 1], col_top)
+
+
+## Cono a balze (abete): base frastagliata e un po' cadente, punte chiare.
+static func _tier(st: SurfaceTool, y: float, h: float, r: float, dark: Color, light: Color, sides := 8, droop := 0.18, tilt := Vector3.ZERO) -> void:
+	var apex := Vector3(0, y + h, 0) + tilt
+	var rim: Array[Vector3] = []
+	var inner: Array[Vector3] = []
+	for s in sides:
+		var a := TAU * s / sides + _rng.randf() * 0.25
+		var rr := r * (1.0 + _rng.randf_range(-0.12, 0.12))
+		rim.append(Vector3(cos(a) * rr, y - droop * h * _rng.randf_range(0.6, 1.2), sin(a) * rr))
+		inner.append(Vector3(cos(a) * rr * 0.45, y + h * 0.12, sin(a) * rr * 0.45))
+	for s in sides:
+		var s2 := (s + 1) % sides
+		var c1 := _shade(dark, light, 0.55 + _rng.randf() * 0.35, 0.03)
+		_tri(st, apex, rim[s2], rim[s], c1)
+		# sotto della balza, chiuso verso il tronco: scuro
+		_tri(st, rim[s], rim[s2], inner[s2], dark.darkened(0.25))
+		_tri(st, rim[s], inner[s2], inner[s], dark.darkened(0.25))
+	for s in range(1, sides - 1):
+		_tri(st, inner[0], inner[s], inner[s + 1], dark.darkened(0.3))
+
+
+static var _mat: StandardMaterial3D
+static var _grass_mat: ShaderMaterial
+
+const GRASS_SHADER := preload("res://world/nature/erba.gdshader")
+
+
+static func grass_material() -> ShaderMaterial:
+	if _grass_mat == null:
+		_grass_mat = ShaderMaterial.new()
+		_grass_mat.shader = GRASS_SHADER
+	return _grass_mat
+
+
+static func _commit(st: SurfaceTool, grass := false) -> ArrayMesh:
+	st.index()
+	var mesh := st.commit()
+	if _mat == null:
+		_mat = material()
+	var mat: Material = _mat
+	if grass:
+		mat = grass_material()
+	mesh.surface_set_material(0, mat)
+	return mesh
+
+
+static func material_shared() -> StandardMaterial3D:
+	if _mat == null:
+		_mat = material()
+	return _mat
+
+
+static func tris(mesh: Mesh) -> int:
+	var arr := mesh.surface_get_arrays(0)
+	if arr[Mesh.ARRAY_INDEX] != null:
+		return floori((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3.0)
+	return floori((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3.0)
+
+
+static func _begin(seed_value: int) -> SurfaceTool:
+	_rng.seed = seed_value
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return st
+
+
+# --- alberi ---------------------------------------------------------------
+
+## Latifoglia a chioma tonda fatta di 4–7 grumi (faggio, castagno, quercia, tiglio).
+## `far`: versione per lontano, stessa chioma (stessi grumi) ma tronco semplice, senza rami e radici.
+static func broadleaf(seed_value: int, height: float, dark: Color, light: Color, wide := 1.0, fine := false, far := false) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var bark := Color(0.40, 0.27, 0.18)
+	var trunk_h := height * 0.42
+	var lean := Vector3(_rng.randf_range(-0.2, 0.2), 0, _rng.randf_range(-0.2, 0.2))
+	var cy := trunk_h + height * 0.22
+	var crown_r := height * 0.3 * wide
+	var blobs := 5 + _rng.randi() % 3
+	var y0 := trunk_h - height * 0.05
+	var y1 := height
+	var spots: Array = []
+	for k in blobs:
+		var a := TAU * k / blobs + _rng.randf() * 0.5
+		var d := Vector3(cos(a), 0, sin(a))
+		var p := lean + d * crown_r * _rng.randf_range(0.55, 0.8) + Vector3(0, cy + _rng.randf_range(-0.12, 0.18) * height, 0)
+		spots.append([p, crown_r * _rng.randf_range(0.5, 0.7)])
+	_rng.seed = seed_value * 7 + 1
+	if far:
+		_trunk(st, Vector3(0, -0.3, 0), Vector3(0, trunk_h + height * 0.1, 0) + lean, height * 0.06, height * 0.03, bark.darkened(0.15), bark, 5, Vector3.ZERO, 1)
+	else:
+		_trunk(st, Vector3(0, -0.3, 0), Vector3(0, trunk_h, 0) + lean, height * 0.06, height * 0.035, bark.darkened(0.15), bark, 7, Vector3(0.15, 0, 0), 4)
+		# radici: tre piccoli prismi che si allargano alla base
+		for k in 3:
+			var a := TAU * k / 3.0 + _rng.randf() * 0.6
+			var d := Vector3(cos(a), 0, sin(a))
+			_trunk(st, Vector3(0, height * 0.12, 0) + d * height * 0.01, d * height * 0.1 + Vector3(0, -0.15, 0), height * 0.03, height * 0.012, bark.darkened(0.15), bark.darkened(0.1), 5, Vector3.ZERO, 1)
+		# rami verso i grumi
+		for sp: Array in spots:
+			var p: Vector3 = sp[0]
+			var s: float = sp[1]
+			_trunk(st, Vector3(0, trunk_h * 0.85, 0) + lean * 0.8, p * Vector3(0.7, 1, 0.7) - Vector3(0, s * 0.3, 0), height * 0.022, height * 0.012, bark, bark, 5, Vector3.ZERO, 1)
+	_rng.seed = seed_value * 7 + 2
+	_blob(st, Vector3(0, cy + height * 0.08, 0) + lean, Vector3(crown_r, crown_r * 0.85, crown_r), dark, light, y0, y1, 0.12 if fine else 0.2, fine)
+	for sp: Array in spots:
+		var s: float = sp[1]
+		_blob(st, sp[0], Vector3(s, s * 0.8, s), dark, light, y0, y1)
+	return _commit(st)
+
+
+## Betulla: tronco bianco a bande scure (colore della faccia, non strisce sopra) e chioma leggera.
+static func birch(seed_value: int, height: float, far := false) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var white := Color(0.92, 0.9, 0.84)
+	var dark := Color(0.2, 0.2, 0.2)
+	_trunk(st, Vector3(0, -0.3, 0), Vector3(0, height * 0.75, 0), height * 0.035, height * 0.02, white, white, 4 if far else 6, Vector3(0.25, 0, 0.1), 9,
+		[[0.15, 0.22, dark], [0.38, 0.43, dark], [0.6, 0.64, dark], [0.8, 0.85, dark]])
+	_rng.seed = seed_value * 7 + 2
+	var g0 := Color(0.34, 0.6, 0.16)
+	var g1 := Color(0.72, 0.9, 0.28)
+	for k in 5:
+		var a := TAU * k / 5.0 + _rng.randf() * 0.4
+		var p := Vector3(cos(a) * height * 0.12, height * _rng.randf_range(0.6, 0.85), sin(a) * height * 0.12)
+		var s := height * _rng.randf_range(0.11, 0.15)
+		_blob(st, p, Vector3(s, s * 1.15, s), g0, g1, height * 0.45, height)
+	_blob(st, Vector3(0.1, height * 0.9, 0), Vector3(height * 0.12, height * 0.14, height * 0.12), g0, g1, height * 0.45, height)
+	return _commit(st)
+
+
+## Pioppo: chioma alta e stretta.
+static func poplar(seed_value: int, height: float, far := false) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var bark := Color(0.45, 0.38, 0.3)
+	_trunk(st, Vector3(0, -0.3, 0), Vector3(0, height * 0.35, 0), height * 0.04, height * 0.03, bark.darkened(0.1), bark, 4 if far else 6, Vector3.ZERO, 1 if far else 2)
+	_rng.seed = seed_value * 7 + 2
+	var g0 := Color(0.22, 0.48, 0.16)
+	var g1 := Color(0.62, 0.84, 0.26)
+	for k in 4:
+		var y := height * (0.4 + k * 0.15)
+		var s := height * (0.14 - k * 0.018)
+		_blob(st, Vector3(_rng.randf_range(-0.2, 0.2), y + s, _rng.randf_range(-0.2, 0.2)), Vector3(s, s * 1.6, s), g0, g1, height * 0.3, height)
+	return _commit(st)
+
+
+## Abete a balze: 4–5 coni sovrapposti con bordo cadente.
+static func fir(seed_value: int, height: float, dark: Color, light: Color, slim := 1.0, far := false) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var bark := Color(0.36, 0.24, 0.16)
+	_trunk(st, Vector3(0, -0.3, 0), Vector3(0, height * 0.35, 0), height * 0.045, height * 0.03, bark.darkened(0.1), bark, 4 if far else 6, Vector3.ZERO, 1 if far else 2)
+	_rng.seed = seed_value * 7 + 2
+	var tiers := 4 + _rng.randi() % 2
+	var base := height * 0.16
+	var span := height - base
+	for k in tiers:
+		var t := float(k) / tiers
+		var y := base + span * t * 0.82
+		var h := span * (0.42 - t * 0.12)
+		var r := height * 0.27 * slim * (1.0 - t * 0.72)
+		var tilt := Vector3(_rng.randf_range(-0.08, 0.08), 0, _rng.randf_range(-0.08, 0.08)) * height * 0.1
+		_tier(st, y, h, r, dark, light, 6 if far else 8, 0.22, tilt)
+	return _commit(st)
+
+
+# --- sottobosco -----------------------------------------------------------
+
+## Cespuglio: 3–5 grumi, con qualche fiore. `far`: due grumi grossi, senza fiori.
+static func bush(seed_value: int, size: float, dark: Color, light: Color, blossom: Color = Color(0, 0, 0, 0), far := false) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var n := 3 + _rng.randi() % 3
+	if far:
+		_blob(st, Vector3(-size * 0.12, size * 0.4, 0), Vector3(size * 0.62, size * 0.5, size * 0.55), dark, light.lerp(blossom, 0.25) if blossom.a > 0.0 else light, 0.0, size)
+		_blob(st, Vector3(size * 0.25, size * 0.38, size * 0.1), Vector3(size * 0.5, size * 0.42, size * 0.5), dark, light, 0.0, size)
+		return _commit(st)
+	for k in n:
+		var a := TAU * k / n + _rng.randf() * 0.6
+		var p := Vector3(cos(a) * size * 0.35, size * _rng.randf_range(0.3, 0.5), sin(a) * size * 0.35)
+		var s := size * _rng.randf_range(0.35, 0.5)
+		_blob(st, p, Vector3(s, s * 0.8, s), dark, light, 0.0, size)
+	if blossom.a > 0.0:
+		for k in 6:
+			var a := _rng.randf() * TAU
+			var p := Vector3(cos(a) * size * 0.55, size * _rng.randf_range(0.55, 0.85), sin(a) * size * 0.55)
+			_bud(st, p, size * 0.07, blossom)
+	return _commit(st)
+
+
+## Fiore: bipiramide a 4 punte, solido chiuso.
+static func _bud(st: SurfaceTool, p: Vector3, r: float, col: Color) -> void:
+	var top := p + Vector3(0, r * 0.6, 0)
+	var bot := p - Vector3(0, r * 0.5, 0)
+	var ring: Array[Vector3] = []
+	for s in 4:
+		var a := TAU * s / 4.0 + _rng.randf() * 0.3
+		ring.append(p + Vector3(cos(a), 0, sin(a)) * r)
+	for s in 4:
+		var s2 := (s + 1) % 4
+		_tri(st, top, ring[s2], ring[s], col.lightened(0.15))
+		_tri(st, bot, ring[s], ring[s2], col.darkened(0.2))
+
+
+## Filo d'erba a "cornetto": un corno curvo e tondo, panciuto in basso e a punta in cima.
+## È un solido vero (sezione a `sides` lati lungo un arco), con le normali arrotondate così
+## la luce ci scivola sopra senza spigoli. `dir` è il verso in cui si piega, `bend` di quanto (radianti).
+static func _horn(st: SurfaceTool, base: Vector3, dir: Vector3, h: float, w: float, bend: float, dark: Color, light: Color, sides := 4, ts: Array = [0.0, 0.36, 0.7], cap := true) -> void:
+	var side := Vector3.UP.cross(dir).normalized()
+	var a0 := _rng.randf() * TAU
+	var rings: Array = []
+	var norms: Array = []
+	var cols: Array = []
+	for t: float in ts:
+		var ang := bend * t
+		var c := base + (dir * (1.0 - cos(ang)) + Vector3.UP * sin(ang)) * (h / bend)
+		var tangent := dir * sin(ang) + Vector3.UP * cos(ang)
+		var out := side.cross(tangent).normalized()
+		var r := w * sin(PI * (0.3 + 0.7 * t))
+		var pts: Array[Vector3] = []
+		var ns: Array[Vector3] = []
+		for s in sides:
+			var a := a0 + TAU * s / sides
+			var n := side * cos(a) + out * sin(a) * 0.7
+			pts.append(c + n * r)
+			ns.append((n + tangent * 0.25).normalized())
+		rings.append(pts)
+		norms.append(ns)
+		cols.append(dark.lerp(light, pow(t, 1.25)))
+	var tip := base + (dir * (1.0 - cos(bend)) + Vector3.UP * sin(bend)) * (h / bend)
+	var tip_n := (dir * sin(bend) + Vector3.UP * cos(bend)).normalized()
+	for i in rings.size() - 1:
+		for s in sides:
+			var s2 := (s + 1) % sides
+			_smooth_tri(st, rings[i][s], rings[i + 1][s], rings[i + 1][s2], norms[i][s], norms[i + 1][s], norms[i + 1][s2], cols[i], cols[i + 1], cols[i + 1])
+			_smooth_tri(st, rings[i][s], rings[i + 1][s2], rings[i][s2], norms[i][s], norms[i + 1][s2], norms[i][s2], cols[i], cols[i + 1], cols[i])
+	var last: int = rings.size() - 1
+	for s in sides:
+		var s2 := (s + 1) % sides
+		_smooth_tri(st, rings[last][s], tip, rings[last][s2], norms[last][s], tip_n, norms[last][s2], cols[last], light, cols[last])
+	# fondo chiuso (sta sotto terra; da lontano si risparmia)
+	var cap_range: Array = range(1, sides - 1) if cap else []
+	for s: int in cap_range:
+		_smooth_tri(st, rings[0][0], rings[0][s], rings[0][s + 1], Vector3.DOWN, Vector3.DOWN, Vector3.DOWN, dark, dark, dark)
+
+
+static func _smooth_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, na: Vector3, nb: Vector3, nc: Vector3, ca: Color, cb: Color, cc: Color) -> void:
+	# verso delle facce: sempre verso fuori (lo decide la normale media)
+	var pts: Array[Vector3] = [a, b, c]
+	var ns: Array[Vector3] = [na, nb, nc]
+	var cs: Array[Color] = [ca, cb, cc]
+	var order: Array[int] = [0, 1, 2]
+	if (b - a).cross(c - a).dot(na + nb + nc) > 0.0:
+		order = [0, 2, 1]
+	for i in order:
+		st.set_color(cs[i])
+		st.set_normal(ns[i])
+		st.add_vertex(pts[i])
+
+
+## Vecchio filo a piramide: resta per le foglioline dei fiori viste da lontano.
+static func _blade(st: SurfaceTool, base: Vector3, h: float, w: float, lean: Vector3, dark: Color, light: Color) -> void:
+	var d := Vector3(lean.x, 0, lean.z)
+	if d.length() < 0.001:
+		d = Vector3.RIGHT
+	_horn(st, base, d.normalized(), h, w, clampf(d.length() / maxf(h, 0.01) * 1.6, 0.3, 1.5), dark, light, 3, [0.0, 0.5])
+
+
+## Ciuffo d'erba: fili a cornetto che si aprono a ventaglio, i più alti al centro.
+## `lod` 0 = da vicino (7 fili tondi), 1 = da lontano (5 fili più semplici, stessa sagoma).
+static func grass_tuft(seed_value: int, size: float, lod := 0) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var dark := Color(0.075, 0.3, 0.035)
+	var light := Color(0.3, 0.62, 0.1)
+	var n := 7
+	var params: Array = []
+	for k in n:
+		var a := k * 2.399 + _rng.randf_range(-0.35, 0.35)
+		var out := sqrt((k + 0.3) / n)
+		params.append([a, out, _rng.randf_range(0.85, 1.15), _rng.randf(), _rng.randf()])
+	var keep := n if lod == 0 else 4
+	for j in keep:
+		var k: int = j if lod == 0 else j * 2
+		var p: Array = params[k]
+		var a: float = p[0]
+		var out: float = p[1]
+		var d := Vector3(cos(a), 0, sin(a))
+		var base := d * size * 0.24 * out - Vector3(0, 0.04, 0)
+		var h := size * lerpf(1.0, 0.55, out) * float(p[2])
+		var bend := lerpf(0.35, 1.25, out) + float(p[3]) * 0.25
+		var tip_col := light.lerp(Color(0.52, 0.8, 0.16), float(p[4]) * 0.7)
+		_rng.seed = seed_value * 31 + k
+		if lod == 0:
+			_horn(st, base, d, h, size * 0.078, bend, dark, tip_col, 4)
+		else:
+			_horn(st, base, d, h * 1.05, size * 0.105, bend, dark, tip_col, 3, [0.0, 0.5], false)
+	return _commit(st, true)
+
+
+## Felce: fronde lunghe e arcuate che ricadono verso fuori.
+static func fern(seed_value: int, size: float, far := false) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var dark := Color(0.12, 0.36, 0.12)
+	var light := Color(0.42, 0.72, 0.2)
+	for k in 5 if far else 7:
+		var a := TAU * k / (5.0 if far else 7.0) + _rng.randf() * 0.4
+		var d := Vector3(cos(a), 0, sin(a))
+		if far:
+			_horn(st, Vector3.ZERO, d, size * 1.05, size * 0.11, 1.7, dark, light, 3, [0.0, 0.5])
+		else:
+			_horn(st, Vector3.ZERO, d, size * 1.05, size * 0.1, 1.7 + _rng.randf() * 0.3, dark, light, 4, [0.0, 0.3, 0.6, 0.85])
+	return _commit(st, true)
+
+
+## Fiorellini di campo: stelo (prisma) e testa (bipiramide).
+static func flowers(seed_value: int, size: float, col: Color) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var stem := Color(0.25, 0.5, 0.15)
+	for k in 3 + _rng.randi() % 3:
+		var a := _rng.randf() * TAU
+		var p := Vector3(cos(a), 0, sin(a)) * size * _rng.randf_range(0.05, 0.3)
+		var h := size * _rng.randf_range(0.6, 1.0)
+		var top := p + Vector3(_rng.randf_range(-0.05, 0.05), h, _rng.randf_range(-0.05, 0.05))
+		_trunk(st, p - Vector3(0, 0.03, 0), top, size * 0.025, size * 0.018, stem, stem.lightened(0.2), 3, Vector3.ZERO, 1)
+		_bud(st, top, size * 0.12, col)
+		for j in 2:
+			var b := _rng.randf() * TAU
+			_blade(st, p, size * 0.4, size * 0.05, Vector3(cos(b), 0, sin(b)) * size * 0.22, stem.darkened(0.1), Color(0.6, 0.85, 0.25))
+	return _commit(st, true)
+
+
+## Sasso: sfera schiacciata e spigolosa, grigio caldo con muschio sopra.
+static func rock(seed_value: int, size: float, moss := true) -> ArrayMesh:
+	var st := _begin(seed_value)
+	var data := _icosphere()
+	var v: Array[Vector3] = []
+	var sq := Vector3(_rng.randf_range(0.9, 1.3), _rng.randf_range(0.5, 0.75), _rng.randf_range(0.8, 1.1))
+	for p: Vector3 in data[0]:
+		var r := 1.0 + _rng.randf_range(-0.22, 0.22)
+		var q := Vector3(p.x * sq.x, p.y * sq.y, p.z * sq.z) * r * size
+		if q.y < -size * 0.15:
+			q.y = -size * 0.15 - (q.y + size * 0.15) * 0.2
+		v.append(q + Vector3(0, size * 0.1, 0))
+	var grey0 := Color(0.46, 0.45, 0.44)
+	var grey1 := Color(0.72, 0.7, 0.66)
+	var moss0 := Color(0.3, 0.55, 0.14)
+	var moss1 := Color(0.55, 0.78, 0.2)
+	for f: Array in data[1]:
+		var a: Vector3 = v[f[0]]
+		var b: Vector3 = v[f[1]]
+		var c: Vector3 = v[f[2]]
+		var n := (b - a).cross(c - a).normalized()
+		var col := _shade(grey0, grey1, n.y * 0.6 + 0.4, 0.04)
+		if moss and n.y > 0.72:
+			col = _shade(moss0, moss1, n.y, 0.04)
+		_tri(st, a, b, c, col)
+	return _commit(st)
+
+
+# --- quale forma per quale pianta -------------------------------------------
+
+const _GREEN0 := Color(0.1, 0.34, 0.08)
+const _GREEN1 := Color(0.36, 0.68, 0.12)
+const _LIME0 := Color(0.22, 0.46, 0.06)
+const _LIME1 := Color(0.6, 0.8, 0.16)
+const _TEAL0 := Color(0.06, 0.26, 0.16)
+const _TEAL1 := Color(0.2, 0.52, 0.22)
+const _AUTUMN0 := Color(0.6, 0.22, 0.05)
+const _AUTUMN1 := Color(0.98, 0.56, 0.12)
+## Quante varianti ha ogni specie d'albero (cambiano forma e, per alcune, colore d'autunno).
+const VARIANTS := 3
+
+
+## Albero di una specie (nome del modello: "abete_alto", "faggio"...), alto `height` metri.
+static func tree(species: String, variant: int, height: float, far := false) -> ArrayMesh:
+	var s := species.hash() % 1000 + variant * 7 + 1
+	if species.begins_with("abete"):
+		var dark := _GREEN0 if variant == 1 else _TEAL0
+		var light := _GREEN1 if variant == 1 else _TEAL1
+		return fir(s, height, dark, light, 0.85 if species == "abete_alto" else 1.0, far)
+	match species:
+		"larice":
+			return fir(s, height, _LIME0, _AUTUMN1 if variant == 2 else _LIME1, 0.8, far)
+		"betulla":
+			return birch(s, height, far)
+		"pioppo":
+			return poplar(s, height, far)
+		"tiglio":
+			return broadleaf(s, height, _GREEN0, _GREEN1, 1.1, not far, far)
+	# faggio, castagno, quercia: una variante verde scuro, una chiara, una d'autunno (solo il castagno)
+	var d := _GREEN0 if variant == 0 else (_LIME0 if variant == 1 else _AUTUMN0)
+	var l := _GREEN1 if variant == 0 else (_LIME1 if variant == 1 else _AUTUMN1)
+	if species != "castagno" and variant == 2:
+		d = _GREEN0
+		l = _GREEN1
+	return broadleaf(s, height, d, l, 1.15 if species == "quercia" else 1.0, false, far)
+
+
+## Arbusto del sottobosco (nome del modello: "arbusto_nocciolo"...), alto `size` metri.
+static func shrub(species: String, size: float, far := false) -> ArrayMesh:
+	var s := 500 + species.hash() % 100
+	match species.trim_prefix("arbusto_"):
+		"nocciolo":
+			return bush(s, size, Color(0.15, 0.4, 0.1), Color(0.5, 0.78, 0.2), Color(0, 0, 0, 0), far)
+		"rovo":
+			return bush(s, size, Color(0.12, 0.32, 0.1), Color(0.4, 0.66, 0.18), Color(0.55, 0.1, 0.35), far)
+		"felce":
+			return fern(s, size, far)
+		"ginepro":
+			return fir(s, size, Color(0.08, 0.3, 0.2), Color(0.3, 0.56, 0.32), 1.3, far)
+		"rododendro":
+			return bush(s, size, Color(0.1, 0.32, 0.12), Color(0.35, 0.62, 0.2), Color(0.95, 0.4, 0.65), far)
+		"sambuco":
+			return bush(s, size, Color(0.15, 0.42, 0.1), Color(0.55, 0.82, 0.25), Color(0.96, 0.94, 0.82), far)
+	return grass_tuft(s, size, 1 if far else 0)
