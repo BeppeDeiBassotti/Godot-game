@@ -220,6 +220,7 @@ display_name = "Cucinare per casa"
 considerations = Array[ExtResource("2_3imyr")]([SubResource("Resource_8hje5")])
 routine_bonus = SubResource("Curve_ju1kv")
 satisfies = {
+&"divertimento": 12.0,
 &"scopo": 18.0
 }
 target_place = &"casa_ernesto"
@@ -243,6 +244,7 @@ base_weight = 0.9
 considerations = Array[ExtResource("2_3imyr")]([SubResource("Resource_dai00")])
 routine_bonus = SubResource("Curve_gms8a")
 satisfies = {
+&"divertimento": 10.0,
 &"scopo": 10.0,
 &"socialita": 18.0
 }

@@ -52,3 +52,12 @@ func test_comes_down_twice_a_week() -> void:
 	assert_eq(down.size(), 2, "la toma alla Pina e il bicchiere")
 	for c: Commitment in down:
 		assert_eq(c.days, [1, 5] as Array[int], "il martedì e il sabato")
+	# la toma si porta a bottega aperta: prima delle 15:30 la porta è chiusa e lui se ne va
+	var pina := load("res://data/npcs/pina.tres") as NpcDefinition
+	var opens := 24.0
+	for c: Commitment in pina.schedule:
+		if c.action_id == &"bottega" and c.start_hour > 12.0:
+			opens = minf(opens, c.start_hour)
+	for c: Commitment in down:
+		if c.action_id == &"toma_pina":
+			assert_true(c.start_hour >= opens, "la Pina apre alle %.2f, lui arriva alle %.2f" % [opens, c.start_hour])
