@@ -29,7 +29,7 @@ const ABOUT_ME := -40.0
 ## chiacchiera, o null. Lo dice anche se non è in vena di parlare.
 static func pick(speaker: NpcMind, listener: NpcMind) -> Memory:
 	for i in speaker.intentions.of_kind(Intention.BADMOUTH):
-		if i.toward == listener.npc_id:
+		if i.toward == listener.npc_id or Loathing.holds_tongue(speaker, listener, i.toward):
 			continue
 		var dirt := _worst_news(speaker, listener, func(m: Memory) -> bool: return m.subject == i.toward)
 		if dirt != null:

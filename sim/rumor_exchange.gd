@@ -51,6 +51,8 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 				RumorDistortion.detail(heard, m, speaker, listener, homes)
 		_deliver(speaker, listener, heard, m, now)
 		return heard
+	# niente da raccontare: chi detesta qualcuno ne parla male lo stesso (Loathing)
+	Loathing.slander(speaker, listener, now)
 	return null
 
 

@@ -55,7 +55,8 @@ static func measure(minds: Dictionary, ctx: WorldContext) -> VillagePulse:
 			var regard := mind.regard_for(other)
 			regard_sum += regard
 			pairs += 1
-			counted[other] = _grudge(regard)
+			# un odio vecchio è lo sfondo del paese, non una crisi di oggi
+			counted[other] = _grudge(regard) * (Loathing.STANDING_TENSION if Loathing.dormant(mind, other) else 1.0)
 			p._add("rancori", counted[other])
 		# Con il giocatore conta il più grave tra rancore e ostilità, non la somma.
 		var grudge := _grudge(mind.regard_for(AgentState.PLAYER_ID))

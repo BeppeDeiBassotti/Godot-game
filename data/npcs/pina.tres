@@ -711,7 +711,7 @@ initial_relationships = {
 &"don_livio": Vector2(25, 35),
 &"ernesto": Vector2(20, 30),
 &"ettore": Vector2(25, 25),
-&"gigi": Vector2(15, 30),
+&"gigi": Vector2(-55, 10),
 &"giulia": Vector2(30, 20),
 &"ines": Vector2(30, 25),
 &"michele": Vector2(10, 5),
@@ -719,6 +719,9 @@ initial_relationships = {
 &"ottavio": Vector2(15, 25),
 &"rosa": Vector2(20, 10),
 &"toni": Vector2(20, 25)
+}
+loathing = {
+&"gigi": &"nascosto"
 }
 workplaces = {
 &"negozio": "bottegaia"
