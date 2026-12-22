@@ -33,6 +33,9 @@ var _ws: Node
 var _player: CharacterBody3D
 var _victim: CharacterBody3D
 var _events: Array[Dictionary] = []
+## Chi è partito per andare a vedere, anche se per strada ha poi sentito gridare chi è
+## stato e ha cambiato parte: alla fine della scena la sua parte dice già un'altra cosa.
+var _went_to_check: Dictionary[StringName, bool] = {}
 var _failures: Array[String] = []
 
 
@@ -60,7 +63,10 @@ func _process(_delta: float) -> bool:
 	match _phase:
 		0:
 			_ws = root.get_node(^"WorldState")
-			_ws.npc_event.connect(func(npc_id: StringName, kind: StringName, detail: Dictionary) -> void: _events.append({"npc": npc_id, "kind": kind, "detail": detail}))
+			_ws.npc_event.connect(func(npc_id: StringName, kind: StringName, detail: Dictionary) -> void:
+				_events.append({"npc": npc_id, "kind": kind, "detail": detail})
+				if kind == &"va_a_vedere":
+					_went_to_check[npc_id] = true)
 			_ws.armed_seen.connect(func(npc_id: StringName, situation: StringName, _values: Dictionary) -> void:
 				if not String(situation).begins_with("allarme_"):
 					_events.append({"npc": npc_id, "kind": &"arma_vista", "detail": {"reazione": situation}}))
@@ -224,7 +230,7 @@ func _check() -> void:
 			_fail("%s sa dell'emergenza ma non ha deciso niente" % id)
 		if note.role == AlarmRules.Role.FLEE and not Terror.is_terrified(mind, now):
 			_fail("%s scappa ma non è terrorizzato" % id)
-		if note.checked or note.role == AlarmRules.Role.CHECK:
+		if note.checked or note.role == AlarmRules.Role.CHECK or _went_to_check.has(id):
 			checkers += 1
 		elif note.source == AlarmNote.Source.HEARD and not note.knows_who():
 			in_the_dark += 1
