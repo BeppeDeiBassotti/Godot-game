@@ -991,6 +991,15 @@ USI = {
 	"tinello": (None, "perline", 0.95),
 	"studio": (None, "perline", 1.25),
 	"stalla": ("paglia", None, 0.0),
+	# il municipio
+	"atrio": ("pietra_chiara", None, 0.0),
+	"ufficio": (None, "perline", 1.25),
+	"sala": (None, "perline", 1.25),
+	"aula": (None, "perline", 0.95),
+	"biblioteca": (None, "perline", 0.95),
+	"archivio": ("pietra", None, 0.0),
+	"bagno_pubblico": ("maiolica", "maiolica", 1.35),
+	"salotto": (None, "perline", 0.95),
 }
 
 
