@@ -49,6 +49,10 @@ CASE = {
 		"dietro": ("camera_oscura", "camera oscura", "PRIVATE", []),
 	}),
 	"casa_ottavio": ("ottavio", {}),
+	"casa_maestra": ("chiara", {
+		"davanti": ("cucina", "cucina e tinello", "GUESTS", []),
+		"dietro": ("studio", "studio della maestra", "PRIVATE", []),
+	}),
 	# la casa della zia: tutto del giocatore, ogni stanza un pezzo da sistemare (0.11)
 	"casa_giocatore": (PLAYER, {
 		"davanti": ("stanzone", "stanzone", "GUESTS", []),
@@ -80,6 +84,34 @@ MISTI = {
 		"guardaroba": ("guardaroba", "guardaroba", "PRIVATE", _CASA_ALDO),
 	}),
 }
+
+
+def _sopra(who: str, casa: str) -> dict:
+	"""Le stanze di chi abita sopra la sua bottega (edifici_paese.arreda_appartamento)."""
+	return {
+		"scala": ("ingresso", f"scala di casa {who}", "PRIVATE", casa),
+		"pianerottolo": ("pianerottolo", f"pianerottolo {who}", "PRIVATE", casa),
+		"camera": ("cucina", f"cucina e soggiorno {who}", "GUESTS", casa),
+		"retro": ("camera", f"camera {who}", "PRIVATE", casa),
+		"bagno": ("bagno", f"bagno {who}", "PRIVATE", casa),
+	}
+
+
+MISTI["negozio"] = ("pina", 7.5, 19.5, {
+	"davanti": ("bottega", "negozio", "PUBLIC", "negozio"),
+	"dietro": ("retrobottega", "retrobottega", "PRIVATE", "negozio"),
+	**_sopra("della Pina", "casa_pina"),
+})
+MISTI["caserma"] = ("cuccurullo", 7.0, 21.0, {
+	"davanti": ("ufficio", "ufficio dell'appuntato", "PUBLIC", "caserma"),
+	"dietro": ("archivio", "cella e reperti", "PRIVATE", "caserma"),
+	**_sopra("dell'appuntato", "casa_cuccurullo"),
+})
+MISTI["ambulatorio"] = ("ettore", 8.0, 19.0, {
+	"davanti": ("attesa", "sala d'attesa", "PUBLIC", "ambulatorio"),
+	"dietro": ("studio", "studio del medico", "PUBLIC", "ambulatorio"),
+	**_sopra("del dottore", "casa_ettore"),
+})
 # Edifici che non hanno ancora la pianta a stanze (H9): un vano solo grande come la casa,
 # più la latrina dove c'è. edificio -> (padrone, luogo, kind, label, access, apre, chiude)
 INTERI = {

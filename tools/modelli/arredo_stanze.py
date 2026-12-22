@@ -332,7 +332,28 @@ def soffitta_zia(r: Stanza) -> None:
 	r.al_fondo(scaffale_vuoto, r.libero(1.8), 1.2, 1.3)
 
 
+def studio_maestra(r: Stanza) -> None:
+	"""Lo studio di Chiara: la scrivania sotto la finestra e libri fino al soffitto."""
+	mid = (r.z0 + r.z1) / 2
+	t = r.al_fondo(banco_lavoro, r.libero(3.35), 1.5, 0.65, 0.78)
+	r.a_terra("sedia", r.libero(3.35), r.z0 + 1.0, math.pi)
+	r.oggetto(t, "quaderno", 0.3, 0.78, 0.35)
+	r.oggetto(t, "fogli", -0.3, 0.78, 0.35)
+	r.oggetto(t, "candela", 0.6, 0.78, 0.2)
+	r.libri(r.al_libero(scaffale_vuoto, mid - 0.2, 2.2), 2.2)
+	r.libri(r.al_fondo(scaffale_vuoto, r.chiuso(1.3), 1.8), 1.8)
+	r.posa(poltrona, r.libero(1.2), r.z1, 180, 0.8, "azzurro")
+
+
+def ripostiglio_maestra(r: Stanza) -> None:
+	r.al_libero(armadio, r.z1 - 0.9, 1.3, 1.9, "legno_chiaro")
+	t = r.al_fondo(banco_lavoro, r.libero(3.2), 1.2, 0.5, 0.78)
+	r.oggetto(t, "vaso_lavanda", 0.3, 0.78, 0.2)
+	r.oggetto(t, "libro", -0.2, 0.78, 0.25)
+
+
 STANZE = {
+	"casa_maestra": {"dietro": studio_maestra, "retro": ripostiglio_maestra},
 	"casa_ernesto": {"dietro": dispensa_ernesto, "retro": camera_michele},
 	"casa_rosa": {"dietro": tinello_rosa, "retro": guardaroba_rosa},
 	"casa_don_livio": {"dietro": studio_livio, "retro": ripostiglio_livio},

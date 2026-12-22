@@ -51,8 +51,8 @@ LAYOUT = [
 	# gli edifici dei nuovi abitanti (scheda 14), nel secondo giro attorno alla piazza
 	("municipio", 244, 35.0),  # 16×12 m, tra la chiesa e la canonica: si vede dalla piazza
 	("caserma", 345, 30.5),
-	("negozio", 10, 30.5),
-	("casa_maestra", 168, 29.0),
+	("negozio", 14, 32.0),
+	("casa_maestra", 168, 31.0),
 	("ambulatorio", 192, 28.0),  # staccato dalla corda del campanile: la corda resta a 3,7 m dal muro
 ]
 # La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
@@ -288,7 +288,7 @@ MOBILI = {
 	"casa_don_livio": [("sedia", -1.3, 1.4, 170)],
 	"osteria": [("sedia", 1.6, 1.8, 180), ("sedia", 2.3, 1.9, 150), ("sedia", -1.6, 1.8, 200), ("damigiana", -2.4, 1.3, 0)],
 	# contro il muro, di fianco alle cassette di frutta: davanti chiudevano il giro attorno alla frutta
-	"negozio": [("sacco", 3.0, 0.8, 20), ("cassa", -1.45, 0.8, 0)],
+	"negozio": [("sacco", 3.6, 0.8, 20), ("cassa", -1.45, 0.8, 0)],
 }
 
 # Oggetti veri attorno ai modelli del paesaggio (genera_paesaggio.py), come punti["oggetti"]
@@ -691,7 +691,10 @@ NOMI_PORTE_INTERNE = {
 	"porta_sala": "Sala del consiglio", "porta_archivio": "Archivio", "porta_biblioteca": "Biblioteca", "porta_aula": "Aula",
 	"porta_bagno_pubblico": "Bagno", "porta_salotto": "Porta del salotto", "porta_studio": "Porta dello studio",
 	"porta_ospiti": "Porta della camera degli ospiti", "porta_guardaroba": "Porta del guardaroba",
-	"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta"}
+	"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta",
+	# (nome della porta, edificio): dove il nome generico non dice abbastanza
+	("porta_dietro", "negozio"): "Porta del retrobottega", ("porta_dietro", "caserma"): "Cella e reperti",
+	("porta_dietro", "ambulatorio"): "Studio del medico"}
 
 
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
@@ -705,7 +708,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				# porta interna della pianta a stanze (il bagno, scheda 20): niente serratura,
 				# gli abitanti la aprono da soli
 				node = f"{d['node']}_{name}"
-				props = {"display_name": NOMI_PORTE_INTERNE.get(d["node"], "Porta"), "angle": 100.0}
+				props = {"display_name": NOMI_PORTE_INTERNE.get((d["node"], name), NOMI_PORTE_INTERNE.get(d["node"], "Porta")), "angle": 100.0}
 				if d.get("aperta"):
 					props["start_open"] = True  # le stanze di tutti: aula, biblioteca, sala
 			elif d.get("node"):

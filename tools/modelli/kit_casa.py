@@ -83,6 +83,9 @@ class Style:
 	bagno_w: float = 2.2  # larghezza del bagno di sopra, dal muro della scala
 	# i vani che hanno una porta vera (world/porta.gd) e non solo il passaggio
 	porte_interne: tuple = ("bagno",)
+	# la scala chiusa da un tramezzo con la sua porta ("porta_scala"): sotto c'è un locale
+	# di tutti, di sopra abita qualcuno (botteghe e uffici)
+	scala_chiusa: bool = False
 
 
 @dataclass
@@ -519,6 +522,14 @@ class House:
 		self.tramezzo_x(fx0, fx1, sz0 - PT, sz0, 0.0, ceil, [door_a], inner, "dietro" in st.porte_interne, "dietro")
 		self.vani["davanti"] = {"x0": -xi, "x1": xi, "z0": sz0, "z1": zi, "y0": 0.0, "y1": hg, "piano": 0}
 		self.vani["dietro"] = {"x0": -xi, "x1": xi, "z0": -zi, "z1": sz0 - PT, "y0": 0.0, "y1": hg, "piano": 0}
+		if st.scala_chiusa:
+			wx0, wx1 = lo_hi(xs, xs + s * PT)
+			# la porta è ai piedi della scala e si apre verso la stanza, così non ingombra i gradini
+			self.tramezzo_z_porta(wx0, wx1, sz0, zi, zi - PASSAGGIO / 2 - 0.06, inner, "scala", int(s))
+			a, b = lo_hi(xs + s * PT, free)
+			self.vani["davanti"].update({"x0": a, "x1": b})
+			a, b = lo_hi(wall_side, xs)
+			self.vani["scala"] = {"x0": a, "x1": b, "z0": sz0, "z1": zi, "y0": 0.0, "y1": hg, "piano": 0}
 		if st.cellar and self.cellar:
 			ex0, ez0, ex1, ez1 = self.cellar["inside"]
 			self.vani["cantina"] = {"x0": ex0, "x1": ex1, "z0": ez0, "z1": ez1, "y0": 0.0, "y1": hg - FLOOR_T, "piano": 0}

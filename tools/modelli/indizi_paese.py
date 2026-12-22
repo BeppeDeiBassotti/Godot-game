@@ -40,7 +40,7 @@ INDIZI: dict[str, tuple] = {
 	"ricevuta_dell_ordine": ("in", "municipio", "baule", 1),
 	"diploma_col_sigillo_storto": ("p", "municipio", "dentro", 2.0),
 	# --- Cuccurullo ---
-	"registro_corretto": ("a", "caserma", (2.2, 0.0, 0.6), 1.2),  # la scrivania
+	"registro_corretto": ("a", "caserma", (2.3, 0.0, 0.7), 1.2),  # la scrivania
 	"sacchetto_leggero": ("in", "caserma", "credenza", 2),  # l'armadio dei reperti
 	"foglio_di_trasferimento": ("in", "caserma", "credenza", 2),
 	"lettere_a_mamma": ("in", "caserma", "comodino", 1),
@@ -66,8 +66,8 @@ INDIZI: dict[str, tuple] = {
 	"patentino_con_la_croce": ("in", "casa_ernesto", "credenza", 1),
 	# --- Gigi ---
 	"foto_gigi_bambino": ("in", "casa_rosa", "comodino", 1),
-	"riga_nel_quaderno": ("a", "negozio", (-1.1, 0.0, -2.5), 1.2),  # dietro il banco della Pina
-	"paghero_di_gigi": ("a", "ambulatorio", (0.0, 0.0, -2.15), 1.2),  # la scrivania del dottore
+	"riga_nel_quaderno": ("a", "negozio", (-1.1, 0.0, 0.05), 1.2),  # dietro il banco della Pina
+	"paghero_di_gigi": ("a", "ambulatorio", (0.9, 0.0, -3.05), 1.2),  # la scrivania del dottore
 	"cassa_che_non_torna": ("a", "osteria", (2.125, 0.0, -3.15), 1.2),
 	"volantino_luigini": ("in", "casa_rosa", "baule", 1),
 	"cilindro_in_soffitta": ("p", "casa_rosa", "letto", 2.0),
@@ -77,7 +77,7 @@ INDIZI: dict[str, tuple] = {
 	"cartella_di_rosa": ("in", "ambulatorio", "credenza", 2),
 	"pastiglie_nel_cassetto": ("in", "casa_rosa", "credenza", 1),
 	"scatoloni_bertoldi": ("in", "osteria", "credenza", 1),  # la dispensa
-	"ordine_nel_quaderno": ("a", "negozio", (-1.1, 0.0, -2.5), 1.2),
+	"ordine_nel_quaderno": ("a", "negozio", (-1.1, 0.0, 0.05), 1.2),
 	# --- Giulia ---
 	"capitoli_stampati": ("in", "casa_giulia", "comodino", 1),
 	"ritaglio_viale_monza": ("in", "casa_giulia", "baule", 1),
@@ -87,12 +87,12 @@ INDIZI: dict[str, tuple] = {
 	"foto_di_nozze": ("in", "casa_ernesto", "baule", 1),
 	"lettera_avvocato_genova": ("in", "osteria", "credenza", 1),
 	"assegno_cesira": ("in", "casa_ernesto", "comodino", 1),
-	"buste_cesira": ("a", "negozio", (-1.1, 0.0, -2.5), 1.5),
+	"buste_cesira": ("a", "negozio", (-1.1, 0.0, 0.05), 1.5),
 	"rivista_segnata": ("p", "casa_ernesto", "tavola", 2.5),  # in cucina
 	# --- Ettore ---
 	"lettera_del_cugino": ("in", "ambulatorio", "comodino", 1),
-	"diploma_anno_sbagliato": ("a", "ambulatorio", (-1.95, 0.0, -0.95), 1.8),  # accanto al lettino
-	"bara_nel_ripostiglio": ("a", "ambulatorio", (-2.4, 0.0, -2.4), 1.2),  # in fondo, dietro l'armadietto
+	"diploma_anno_sbagliato": ("a", "ambulatorio", (-2.55, 0.0, -2.4), 1.8),  # accanto al lettino
+	"bara_nel_ripostiglio": ("a", "ambulatorio", (-1.5, 0.0, -3.2), 1.2),  # in fondo, dietro l'armadietto
 	"ricevuta_pompe_funebri": ("in", "ambulatorio", "baule", 1),
 	"mazzo_segnato": ("in", "ambulatorio", "credenza", 2),  # l'armadietto dei farmaci
 	# --- Ottavio ---
@@ -101,8 +101,8 @@ INDIZI: dict[str, tuple] = {
 	"foglio_di_scarcerazione": ("in", "casa_ottavio", "baule", 1),
 	"ritaglio_incendio": ("in", "casa_ernesto", "baule", 1),
 	# --- Pina ---
-	"due_quaderni": ("a", "negozio", (-1.1, 0.0, -2.5), 1.0),
-	"somme_a_matita": ("a", "negozio", (-1.1, 0.0, -2.5), 1.5),
+	"due_quaderni": ("a", "negozio", (-1.1, 0.0, 0.05), 1.0),
+	"somme_a_matita": ("a", "negozio", (-1.1, 0.0, 0.05), 1.5),
 	"giacca_di_bruno": ("p", "negozio", "scala_su", 1.8),
 	"orario_della_corriera": ("m", "fermata", 2.0),
 	"schedina_incorniciata": ("in", "negozio", "credenza", 2),  # la dispensa del negozio
