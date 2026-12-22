@@ -84,9 +84,15 @@ func _add_tile(mesh: Mesh, far_mesh: Mesh, key: Vector3i, transforms: Array) -> 
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
 	mm.instance_count = transforms.size()
+	var far_mm := MultiMesh.new()
+	far_mm.transform_format = MultiMesh.TRANSFORM_3D
+	far_mm.mesh = far_mesh
+	far_mm.instance_count = transforms.size()
 	for j in transforms.size():
 		var t: Transform3D = transforms[j]
-		mm.set_instance_transform(j, Transform3D(t.basis, t.origin - center))
+		var local := Transform3D(t.basis, t.origin - center)
+		mm.set_instance_transform(j, local)
+		far_mm.set_instance_transform(j, local)
 	var small := key.x in SMALL
 	# aggiungo mezza diagonale del quadrato
 	var end := (small_view_distance if small else view_distance) + TILE * 0.71
@@ -99,11 +105,6 @@ func _add_tile(mesh: Mesh, far_mesh: Mesh, key: Vector3i, transforms: Array) -> 
 	if small:
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
-	var far_mm := MultiMesh.new()
-	far_mm.transform_format = MultiMesh.TRANSFORM_3D
-	far_mm.mesh = far_mesh
-	far_mm.instance_count = mm.instance_count
-	far_mm.buffer = mm.buffer
 	var far := MultiMeshInstance3D.new()
 	far.position = center
 	far.name = "ArbustiLontani_%d_%d_%d" % [key.x, key.y, key.z]

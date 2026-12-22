@@ -15,6 +15,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ### Modelli e asset
 - **Natura in stile cartoon** (PR #335): alberi grossi con tronco contorto, radici e chioma larga sfaccettata, abeti slanciati a sette balze, cespugli con i fiori, e un **prato vero** con ciuffi d'erba a "cornetto" (fili curvi e tondi che si muovono appena col vento), fiori a chiazze e sassi col muschio. L'erba cresce solo dove c'è prato (mai su strade, pietre, mobili o dentro le case), nasce attorno a te ovunque vai e all'ombra si scurisce col terreno. Sole più chiaro, cielo più azzurro e colori più vivi nei giorni sereni. Alberi e cespugli lontani sono in versione leggera: il peso resta tra 1,2 e 1,5 volte quello di prima (`world/nature/`, `sim/world/meadow_rules.gd`, `world/pineta.gd`, `world/sottobosco.gd`, `world/day_night.gd`).
+- **Prato attorno all'arena degli zombie**: lo spiazzo era un quadrato verde-grigio spoglio, ora ha il colore, l'erba e i sassi del prato vicino; nella fossa e sulla rampa niente erba. (#343)
 
 ### Combattimento
 - **L'arena degli zombie è a nord, con l'armeria** (PR #336): sali per la strada nord oltre il bivio della miniera. Sulla destra c'è la vecchia armeria, spostata dalla fermata, con le stesse armi; un centinaio di metri più su, a sinistra, un sentiero porta alla cava infossata con la leva che chiama l'orda. Gli zombie che vagano stanno un po' più in là, nel bosco oltre la cava, e sono tre invece di otto; da lì ogni tanto uno scende in paese di notte. La scena di prova dell'arena resta.
