@@ -57,17 +57,25 @@ def stufa(m: Mesh, col: Mesh, cx: float, cz: float, h_ceiling: float) -> None:
 	col.box((cx - 0.3, 0, cz - 0.3), (cx + 0.3, 0.85, cz + 0.3), "pietra")
 
 
-def pentola(m: Mesh, cx: float, y: float, cz: float, r: float = 0.13, h: float = 0.17) -> None:
-	"""Pentola di rame con il coperchio, appoggiata a quota y."""
-	m.prism_y((cx, 0, cz), r, 8, y, y + h, "rame")
-	m.prism_y((cx, 0, cz), r * 1.04, 8, y + h, y + h + 0.025, "brunito")
-	m.box((cx - 0.02, y + h + 0.025, cz - 0.02), (cx + 0.02, y + h + 0.06, cz + 0.02), "brunito")
-	for sx in (-1, 1):
-		m.box((cx + sx * r, y + h - 0.06, cz - 0.02), (cx + sx * (r + 0.05), y + h - 0.03, cz + 0.02), "brunito")
+def oggetto(lista: list, kind: str, x: float, y: float, z: float, yaw: float = 0.0, owner: str | None = None, freeze: bool | None = None, solid: bool = False, steso: bool = False) -> None:
+	"""Mette un oggetto vero (un Pickup di genera_oggetti.py) dove prima c'era un pezzo di
+	modello: tipo, posizione del fondo dell'oggetto (coordinate del modello) e giro. owner:
+	None = il padrone dell'edificio, "" = di nessuno. freeze: None = fermo se sta in alto
+	(su un tavolo, un ripiano), True/False per deciderlo. solid: finché nessuno lo tocca
+	ferma chi cammina (botti, balle, cataste: Pickup.solid); per gli abitanti ci vuole anche
+	un ostacolo() sotto. steso: coricato sul fianco (un coltello sul banco).
+	genera_paese.oggetti_sparsi lo monta."""
+	lista.append((kind, x, y, z, yaw, owner, freeze, solid, steso))
 
 
-def fornello(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float) -> tuple[float, float, float, float]:
-	"""Cucina economica a legna contro il muro (davanti = +Z), con due pentole.
+def ostacolo(punti: dict, x0: float, z0: float, x1: float, z1: float, h: float = 1.0) -> None:
+	"""Un rettangolo a terra in cui la navmesh non passa: sotto gli oggetti `solid`, che non
+	sono parte dei muri e la navmesh da sola non li vede (coordinate del modello)."""
+	punti.setdefault("ostacoli", []).append((min(x0, x1), min(z0, z1), max(x0, x1), max(z0, z1), h))
+
+
+def fornello(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float, ogg: list) -> tuple[float, float, float, float]:
+	"""Cucina economica a legna contro il muro (davanti = +Z), con due pentole (oggetti veri, in ogg).
 	Restituisce la postazione "cucina" (x, y, z, yaw) davanti ai fuochi."""
 	z0, z1 = z_wall, z_wall + 0.62
 	m.box((x0, 0, z0), (x1, 0.85, z1), by_normal("ferro", "brunito"))
@@ -75,25 +83,21 @@ def fornello(m: Mesh, col: Mesh, x0: float, x1: float, z_wall: float) -> tuple[f
 	m.box((x0 + 0.1, 0.25, z1), (x0 + 0.45, 0.55, z1 + 0.02), "ruggine")  # sportello del forno
 	m.box((x1 - 0.4, 0.12, z1), (x1 - 0.1, 0.32, z1 + 0.02), "ruggine")  # sportello del fuoco
 	m.box((x0, 0.89, z0), (x1, 1.4, z0 + 0.04), "cotto")  # alzatina di piastrelle
-	pentola(m, x0 + 0.3, 0.89, z0 + 0.32)
-	pentola(m, x1 - 0.3, 0.89, z0 + 0.32, r=0.1, h=0.12)
+	oggetto(ogg, "pentola", x0 + 0.3, 0.89, z0 + 0.32)
+	oggetto(ogg, "pentola", x1 - 0.3, 0.89, z0 + 0.32, 0.7)
 	col.box((x0, 0, z0), (x1, 0.89, z1), "pietra")
 	return ((x0 + x1) / 2, 0.0, z1 + 0.45, 0.0)
 
 
-def tavolo_carte(m: Mesh, cx: float, cz: float, h: float = 0.78) -> None:
-	"""Partita a carte sul tavolo: mazzo, carte calate, bicchieri e una bottiglia."""
-	y = h + 0.012  # sopra il piano, staccate abbastanza da non sfarfallare
-	m.box((cx - 0.04, y - 0.01, cz - 0.06), (cx + 0.04, y + 0.03, cz + 0.06), "crema")  # mazzo
-	for i, (dx, dz, c) in enumerate([(-0.14, -0.2, "crema"), (-0.1, 0.18, "rosso_scuri"), (0.12, -0.16, "crema"), (0.15, 0.2, "crema"), (0.0, 0.05, "rosso_scuri")]):
-		m.obox((cx + dx, y + 0.002 * i, cz + dz), (math.cos(i), 0, math.sin(i)), UP, 0.07, 0.004, 0.1, c)
+def tavolo_carte(ogg: list, cx: float, cz: float, h: float = 0.78) -> None:
+	"""Partita a carte sul tavolo: il mazzo, i bicchieri e una bottiglia, tutti oggetti veri."""
+	oggetto(ogg, "mazzo_carte", cx, h, cz, 0.3)
 	for dx, dz in ((-0.28, -0.4), (0.28, 0.42), (-0.28, 0.4), (0.27, -0.42)):
-		m.prism_y((cx + dx, 0, cz + dz), 0.03, 6, h, h + 0.08, "bianco")
-	m.prism_y((cx + 0.02, 0, cz - 0.45), 0.045, 6, h, h + 0.24, "verde_cavolo")
-	m.prism_y((cx + 0.02, 0, cz - 0.45), 0.016, 5, h + 0.24, h + 0.32, "verde_cavolo")
+		oggetto(ogg, "bicchiere", cx + dx, h, cz + dz)
+	oggetto(ogg, "vino", cx + 0.02, h, cz - 0.45)
 
 
-def lavello(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> None:
+def lavello(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1, ogg: list | None = None) -> None:
 	"""Lavello di pietra contro il muro, con il rubinetto di rame. facing: verso dove guarda (+1 = +Z)."""
 	z0, z1 = sorted((z_wall, z_wall + facing * 0.55))
 	m.box((cx - 0.45, 0, z0), (cx + 0.45, 0.85, z1), by_normal("pietra_chiara", "pietra"))
@@ -103,13 +107,14 @@ def lavello(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> No
 	m.box((cx - 0.03, 1.1, min(zt, zt + facing * 0.2)), (cx + 0.03, 1.15, max(zt, zt + facing * 0.2)), "rame")
 	# mensola con le stoviglie
 	m.box((cx - 0.5, 1.5, min(z_wall, z_wall + facing * 0.25)), (cx + 0.5, 1.55, max(z_wall, z_wall + facing * 0.25)), "legno")
+	col.box((cx - 0.5, 1.5, min(z_wall, z_wall + facing * 0.25)), (cx + 0.5, 1.55, max(z_wall, z_wall + facing * 0.25)), "legno")
 	for i in range(3):
-		x = cx - 0.3 + i * 0.3
-		m.prism_y((x, 0, z_wall + facing * 0.12), 0.08, 6, 1.55, 1.72, "crema")
+		if ogg is not None:
+			oggetto(ogg, "scodella", cx - 0.3 + i * 0.3, 1.55, z_wall + facing * 0.12)
 	col.box((cx - 0.45, 0, z0), (cx + 0.45, 0.85, z1), "pietra")
 
 
-def catino(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: int) -> tuple:
+def catino(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: int, ogg: list | None = None) -> tuple:
 	"""Lavabo all'antica contro un muro laterale: mobiletto, catino e brocca smaltati,
 	specchio e asciugamano. facing: verso dove guarda il mobile (+1 = +X).
 	Restituisce la postazione "lavarsi" davanti (tipo, x, y, z, yaw)."""
@@ -118,21 +123,17 @@ def catino(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: int) 
 	m.box((x0 - 0.01, y + 0.78, cz - 0.32), (x1 + 0.01, y + 0.81, cz + 0.32), "pietra_chiara")
 	cx = (x0 + x1) / 2
 	m.lathe([(0.08, 0.0), (0.17, 0.08), (0.17, 0.1), (0.15, 0.1), (0.07, 0.02), (0.0, 0.02)], 10, "bianco", center=(cx, y + 0.81, cz - 0.05))
-	m.lathe([(0.0, 0.0), (0.06, 0.0), (0.07, 0.12), (0.04, 0.2), (0.05, 0.24), (0.0, 0.24)], 8, "bianco", center=(cx, y + 0.81, cz + 0.22))
-	# specchio con la cornice sul muro
-	xm = x_wall + facing * 0.012
-	m.box((min(xm, x_wall), y + 1.05, cz - 0.24), (max(xm, x_wall), y + 1.6, cz + 0.24), "legno_scuro")
-	xg = x_wall + facing * 0.02
-	m.box((min(xg, xm), y + 1.09, cz - 0.2), (max(xg, xm), y + 1.56, cz + 0.2), "acciaio")
-	# asciugamano appeso di lato
-	xt = x_wall + facing * 0.03
-	m.box((min(xt, x_wall), y + 0.45, cz + 0.32), (max(xt, x_wall), y + 0.75, cz + 0.5), "crema")
+	if ogg is not None:
+		oggetto(ogg, "brocca", cx, y + 0.81, cz + 0.22, facing * math.pi / 2)
+		# lo specchio sul muro e l'asciugamano appeso di lato
+		oggetto(ogg, "specchio", x_wall + facing * 0.02, y + 1.05, cz, facing * math.pi / 2, None, True)
+		oggetto(ogg, "asciugamano", x_wall + facing * 0.02, y + 0.45, cz + 0.42, facing * math.pi / 2, None, True)
 	col.box((x0, y, cz - 0.3), (x1, y + 0.81, cz + 0.3), "legno")
 	# chi si lava sta davanti al mobile e guarda verso il muro (yaw 0 = −Z)
 	return ("lavarsi", x_wall + facing * 0.85, y, cz, facing * math.pi / 2)
 
 
-def gabinetto(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: int) -> tuple:
+def gabinetto(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: int, ogg: list | None = None) -> tuple:
 	"""Gabinetto di sopra, contro un muro laterale: tazza smaltata con l'asse di legno,
 	il tubo che scende nel pavimento, la carta di giornale infilata in un chiodo e un
 	paravento di assi verso il catino. facing: verso dove guarda chi ci sta (+1 = +X).
@@ -149,8 +150,8 @@ def gabinetto(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: in
 	m.box((min(x_wall, x_wall + facing * 0.2), y + 1.8, cz - 0.22), (max(x_wall, x_wall + facing * 0.2), y + 2.05, cz + 0.22), "bianco")
 	m.box((x_wall + facing * 0.17 - 0.005, y + 1.2, cz + 0.15), (x_wall + facing * 0.17 + 0.005, y + 1.8, cz + 0.16), "ottone")
 	# fogli di giornale infilzati su un chiodo
-	xg = x_wall + facing * 0.02
-	m.box((min(xg, xg + facing * 0.015), y + 0.75, cz + 0.3), (max(xg, xg + facing * 0.015), y + 0.98, cz + 0.46), "crema")
+	if ogg is not None:
+		oggetto(ogg, "giornale", x_wall + facing * 0.02, y + 0.75, cz + 0.38, facing * math.pi / 2, None, True)
 	# paravento di assi tra il gabinetto e il catino
 	zs = cz - 0.5
 	x0, x1 = sorted((x_wall, x_wall + facing * 0.62))
@@ -285,18 +286,17 @@ def cassapanca(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0) -> None
 	col.box((cx - 0.5, y, cz - 0.25), (cx + 0.5, y + 0.5, cz + 0.25), "legno")
 
 
-def bottiglie(m: Mesh, x0: float, x1: float, y: float, z: float) -> None:
-	colors = ["verde_cavolo", "uva", "legno_chiaro", "edera"]
+def bottiglie(ogg: list, x0: float, x1: float, y: float, z: float) -> None:
+	"""Una fila di bottiglie vere su una mensola."""
 	x = x0
 	i = 0
 	while x < x1:
-		m.prism_y((x, 0, z), 0.04, 6, y, y + 0.22, colors[i % len(colors)])
-		m.prism_y((x, 0, z), 0.015, 5, y + 0.22, y + 0.3, colors[i % len(colors)])
+		oggetto(ogg, "vino", x, y, z, 0.4 * i)
 		x += 0.14
 		i += 1
 
 
-def bancone(m: Mesh, col: Mesh, x0: float, x1: float, z_front: float, z_back_wall: float) -> None:
+def bancone(m: Mesh, col: Mesh, x0: float, x1: float, z_front: float, z_back_wall: float, ogg: list) -> None:
 	"""Bancone dell'osteria con le mensole delle bottiglie sul muro dietro."""
 	z0, z1 = z_front - 0.6, z_front
 	m.box((x0, 0, z0), (x1, 1.0, z1), by_normal("legno_scuro", "legno"))
@@ -306,14 +306,15 @@ def bancone(m: Mesh, col: Mesh, x0: float, x1: float, z_front: float, z_back_wal
 	# spina della birra e un paio di bicchieri
 	m.box((x1 - 0.8, 1.08, z0 + 0.2), (x1 - 0.7, 1.45, z0 + 0.3), "ottone")
 	for i in range(3):
-		m.prism_y((x0 + 0.5 + i * 0.25, 0, z0 + 0.35), 0.04, 6, 1.08, 1.2, "bianco")
+		oggetto(ogg, "bicchiere", x0 + 0.5 + i * 0.25, 1.08, z0 + 0.35)
 	col.box((x0, 0, z0), (x1, 1.08, z1), "legno")
 	# mensole sul muro di fondo
 	for y in (1.3, 1.75):
 		m.box((x0, y, z_back_wall), (x1, y + 0.04, z_back_wall + 0.25), "legno")
-		bottiglie(m, x0 + 0.1, x1 - 0.1, y + 0.04, z_back_wall + 0.12)
-	# botte sul cavalletto all'estremità
-	m.lathe([(0.0, 0.0), (0.3, 0.0), (0.36, 0.35), (0.3, 0.7), (0.0, 0.7)], 10, "legno", center=(x1 - 0.4, 0.0, z_back_wall + 0.4))
+		# (senza collisione: chiuderebbe la navmesh a chi serve dietro il banco; le bottiglie stanno ferme)
+		bottiglie(ogg, x0 + 0.1, x1 - 0.1, y + 0.04, z_back_wall + 0.12)
+	# la botte del vino all'estremità, in piedi
+	oggetto(ogg, "botte", x1 - 0.4, 0.0, z_back_wall + 0.4, 0.0, None, True)
 
 
 def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double_bed: bool = False) -> dict:
@@ -366,10 +367,10 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double
 		stufa(extra, col, s * (xi - 0.4), -zi + 0.4, st.h_ground - 0.2)
 		house.stufa = (s * (xi - 0.4), -zi + 0.4)
 		# si cucina sulla stufa: una pentola sopra e la postazione davanti
-		pentola(extra, s * (xi - 0.4), 0.85, -zi + 0.52)
+		oggetto(punti.setdefault("oggetti", []), "pentola", s * (xi - 0.4), 0.85, -zi + 0.52)
 		punti.setdefault("postazioni", []).append(("cucina", s * (xi - 0.4), 0.0, -zi + 1.15, 0.0))
 	sink_x = mid - s * 0.5
-	lavello(extra, col, sink_x, -zi, facing=1)
+	lavello(extra, col, sink_x, -zi, facing=1, ogg=punti.setdefault("oggetti", []))
 	punti["acqua"] = (sink_x, 0.0, -zi + 1.0)
 	punti["sedili"] = sedili
 	# letto e cassapanca al piano di sopra, contro il muro di fondo
@@ -381,9 +382,9 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double
 	punti["letto"] = ((lo + hi) / 2 - s * (bed_w / 2 + 0.4), st.h_ground, -zi + 1.0)
 	# di sopra, contro il muro laterale dalla parte del letto: il catino per lavarsi
 	wash_z = min(1.1, zi - 0.8)
-	punti.setdefault("postazioni", []).append(catino(extra, col, s * xi, st.h_ground, wash_z, -s))
+	punti.setdefault("postazioni", []).append(catino(extra, col, s * xi, st.h_ground, wash_z, -s, punti.setdefault("oggetti", [])))
 	# accanto al catino, dietro un paravento, il gabinetto
-	wc = gabinetto(extra, col, s * xi, st.h_ground, wash_z + 0.95, -s)
+	wc = gabinetto(extra, col, s * xi, st.h_ground, wash_z + 0.95, -s, punti["oggetti"])
 	punti["postazioni"].append(wc)
 	punti["luce_bagno"] = (s * xi - s * 0.45, st.h_ground + 1.75, wash_z + 0.95 - 0.32)
 	house.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": (wc[1], wc[2], wc[3]), "size": (0.42, 0.45, 0.42)})
@@ -432,6 +433,7 @@ def arreda_stanze(house: House, extra: Mesh, col: Mesh, kind: str, double_bed: b
 		"sedili": [],
 	}
 	post = punti.setdefault("postazioni", [])
+	ogg = punti.setdefault("oggetti", [])
 	cam = v["camera"]
 	cz0 = cam["z0"]
 	if kind == "rovina":
@@ -460,10 +462,10 @@ def arreda_stanze(house: House, extra: Mesh, col: Mesh, kind: str, double_bed: b
 	# la cucina contro il tramezzo: stufa nell'angolo, lavello a metà, frigo in mezzo
 	stufa(extra, col, s * (xi - 0.4), zk + 0.4, hg - 0.2)
 	house.stufa = (s * (xi - 0.4), zk + 0.4)
-	pentola(extra, s * (xi - 0.4), 0.85, zk + 0.52)
+	oggetto(ogg, "pentola", s * (xi - 0.4), 0.85, zk + 0.52)
 	post.append(("cucina", s * (xi - 0.4), 0.0, zk + 1.15, 0.0))
 	sink_x = mid - s * 0.3
-	lavello(extra, col, sink_x, zk, facing=1)
+	lavello(extra, col, sink_x, zk, facing=1, ogg=ogg)
 	punti["acqua"] = (sink_x, 0.0, zk + 1.0)
 	if kind == "casa":
 		house.contenitori.append({"kind": "frigo", "pos": (sink_x + s * (0.45 + 0.31 + 0.02), 0.0, zk + 0.32), "rot": 0.0})
@@ -479,8 +481,8 @@ def arreda_stanze(house: House, extra: Mesh, col: Mesh, kind: str, double_bed: b
 	# il bagno, con la sua porta: catino in fondo, gabinetto verso la porta, paravento in mezzo
 	bagno = v["bagno"]
 	wall = -s * xi
-	post.append(catino(extra, col, wall, hg, bagno["z0"] + 0.6, s))
-	wc = gabinetto(extra, col, wall, hg, bagno["z1"] - 0.65, s)
+	post.append(catino(extra, col, wall, hg, bagno["z0"] + 0.6, s, ogg))
+	wc = gabinetto(extra, col, wall, hg, bagno["z1"] - 0.65, s, ogg)
 	post.append(wc)
 	punti["luce_bagno"] = (wall + s * 0.45, hg + 1.75, bagno["z1"] - 0.65 - 0.32)
 	house.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": (wc[1], wc[2], wc[3]), "size": (0.42, 0.45, 0.42)})
@@ -513,9 +515,7 @@ def comodino() -> tuple[Mesh, tuple]:
 	m.box((-w / 2 + 0.03, 0.1, d / 2), (w / 2 - 0.03, h - 0.2, d / 2 + 0.015), "legno")
 	m.box((-0.02, h - 0.13, d / 2 + 0.015), (0.02, h - 0.1, d / 2 + 0.035), "ottone")
 	m.box((w / 2 - 0.08, 0.28, d / 2 + 0.015), (w / 2 - 0.06, 0.34, d / 2 + 0.035), "ottone")
-	# candela sul piano
-	m.prism_y((0.1, 0, -0.05), 0.04, 6, h, h + 0.02, "ottone")
-	m.prism_y((0.1, 0, -0.05), 0.015, 6, h + 0.02, h + 0.12, "crema")
+	# la candela sul piano è un oggetto vero (SOPRA_CONTENITORI)
 	return m, (w + 0.04, h, d + 0.04)
 
 
@@ -547,11 +547,7 @@ def credenza() -> tuple[Mesh, tuple]:
 		m.box((x0, h - 0.21, d / 2), (x1, h - 0.08, d / 2 + 0.015), "legno")
 		m.box((sx * 0.08 - 0.012, 0.38, d / 2 + 0.015), (sx * 0.08 + 0.012, 0.5, d / 2 + 0.03), "ottone")
 		m.box((sx * w / 4 - 0.03, h - 0.16, d / 2 + 0.015), (sx * w / 4 + 0.03, h - 0.13, d / 2 + 0.03), "ottone")
-	# piatti e una bottiglia sul piano
-	for i in range(3):
-		m.prism_y((-0.35 + i * 0.03, 0, -0.08 + i * 0.01), 0.11, 8, h + 0.005 + i * 0.012, h + 0.015 + i * 0.012, "bianco")
-	m.prism_y((0.35, 0, -0.05), 0.04, 6, h, h + 0.22, "verde_cavolo")
-	m.prism_y((0.35, 0, -0.05), 0.015, 5, h + 0.22, h + 0.3, "verde_cavolo")
+	# i piatti e la bottiglia sul piano sono oggetti veri (SOPRA_CONTENITORI)
 	return m, (w + 0.06, h, d + 0.04)
 
 
@@ -575,3 +571,11 @@ def frigo() -> tuple[Mesh, tuple]:
 
 
 CONTENITORI = {"comodino": comodino, "baule": baule, "credenza": credenza, "frigo": frigo}
+
+# Gli oggetti veri appoggiati sopra un contenitore, in coordinate del contenitore (origine alla
+# base, davanti +Z): tipo, x, y, z, giro. genera_paese.py li mette sopra ogni contenitore di
+# casa (non sugli archivi e le dispense con un nome: lì il piano resta sgombro).
+SOPRA_CONTENITORI = {
+	"comodino": [("candela", 0.1, 0.55, -0.05, 0.0)],
+	"credenza": [("piatto", -0.35, 0.92, -0.08, 0.0), ("piatto", -0.32, 0.94, -0.07, 0.0), ("piatto", -0.29, 0.96, -0.06, 0.0), ("vino", 0.35, 0.92, -0.05, 0.0)],
+}

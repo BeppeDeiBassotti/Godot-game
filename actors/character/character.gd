@@ -722,6 +722,7 @@ func _finish_pick_up() -> void:
 		return
 	var item := target.preview_item()
 	if Inventory.transfer(item, null, inventory, character_id, game_hour()):
+		target.free_above()
 		target.queue_free()
 		# Uno zaino raccolto si indossa subito, se la schiena è libera.
 		if item.definition != null and item.definition.is_backpack() and agent.equipped_in(AgentState.SLOT_BACK) == null:

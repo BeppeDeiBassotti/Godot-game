@@ -22,8 +22,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import edifici_paese
+from arredo_interni import SOPRA_CONTENITORI  # noqa: E402
 import indizi_paese  # noqa: E402
 import stanze_paese  # noqa: E402
+from vestito_casa import vasi_di_gerani  # noqa: E402
 import genera_case  # noqa: E402
 import valle  # noqa: E402
 from terreno import ARENA, ARENA_COLLAR, ARMERIA, MINE, arena_level, height  # noqa: E402
@@ -219,6 +221,9 @@ class Scene:
 			f'place_id = &"{place}"'
 		)
 
+	# Lo sgabello vero su cui ci si siede a certe postazioni: se l'hanno portato via, si lavora in piedi.
+	SEDUTI_SU = {"intagliare": "ceppo", "mungere": "sgabello"}
+
 	def station(self, name: str, kind: str, x: float, y: float, z: float, yaw: float, place: str) -> None:
 		"""Postazione di un'attività (world/postazione.gd): dove l'NPC si mette per farla."""
 		self.node(
@@ -227,6 +232,7 @@ class Scene:
 			f'script = ExtResource("{self.res("res://world/postazione.gd", "Script")}")\n'
 			f'kind = &"{kind}"\n'
 			f'place_id = &"{place}"'
+			+ (f'\nseat_item = &"{self.SEDUTI_SU[kind]}"' if kind in self.SEDUTI_SU else "")
 		)
 
 	def stair_link(self, name: str, a: tuple, b: tuple) -> None:
@@ -284,6 +290,17 @@ MOBILI = {
 	"osteria": [("sedia", 1.6, 1.8, 180), ("sedia", 2.3, 1.9, 150), ("sedia", -1.6, 1.8, 200), ("damigiana", -2.4, 1.3, 0)],
 	# contro il muro, di fianco alle cassette di frutta: davanti chiudevano il giro attorno alla frutta
 	"negozio": [("sacco", 3.0, 0.8, 20), ("cassa", -1.45, 0.8, 0)],
+}
+
+# Oggetti veri attorno ai modelli del paesaggio (genera_paesaggio.py), come punti["oggetti"]
+# degli edifici: tipo, x, y, z, giro, padrone, fermo. Il riparo di Bill e la cascina.
+CASCINA_W = 14.0  # come in genera_paesaggio.cascina()
+OGGETTI_FUORI = {
+	"riparo": [
+		("cassetta", 0.8, 0.0, -0.45, 0.0, "bill", True), ("vino", 0.66, 0.175, -0.5, 0.0, "bill", True), ("lattina", 0.92, 0.175, -0.38, 0.0, "bill", True),
+		("borsa_spesa", 0.68, 0.0, 0.2, 0.3, "bill", True), ("borsa_spesa", 1.02, 0.0, 0.35, 1.4, "bill", True),
+	],
+	"cascina": [("carriola", CASCINA_W / 2 + 0.95, 0.0, 3.0, 0.2, "", True), ("forcone", CASCINA_W / 2 + 0.15, 0.0, 2.0, math.pi / 2, "", True)],
 }
 
 # Serrature delle case: la chiave ha id "chiave_<lock_id>" (data/items/, la crea il sistema delle chiavi).
@@ -567,18 +584,63 @@ def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 	for name, (x, z, th, punti) in where.items():
 		for k, entry in enumerate((punti or {}).get("oggetti", [])):
 			kind, lx, ly, lz, yaw = entry[:5]
-			owner = entry[5] if len(entry) > 5 else ABITANTI.get(name, PADRONI.get(name, ""))
+			owner = entry[5] if len(entry) > 5 and entry[5] is not None else ABITANTI.get(name, PADRONI.get(name, ""))
+			frozen = entry[6] if len(entry) > 6 and entry[6] is not None else ly > 0.2
+			solid = len(entry) > 7 and entry[7]
+			steso = len(entry) > 8 and entry[8]
 			dx, dz = rot_y(th, lx, lz)
 			wx, wz = x + dx, z + dz
+			# ly è dove poggia il fondo: l'origine di molti modelli sta al centro, si alza
+			# di quanto il modello scende sotto l'origine (o una bottiglia affonda nel ripiano)
+			lift = (0.005 if frozen else 0.02) - _fondo_oggetto(kind, steso)
+			wy = max(ground(wx, wz), 0.0) + lift + ly
 			lines = [
 				f'[node name="{kind}_{name}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
-				f"transform = {tr(wx, max(ground(wx, wz), 0.0) + 0.02 + ly, wz, th + yaw)}",
+				f"transform = {tr_steso(wx, wy, wz, th + yaw) if steso else tr(wx, wy, wz, th + yaw)}",
 			]
 			if owner:
 				lines.append(f'owner_id = &"{owner}"')
-			if ly > 0.2:
+			if frozen:
 				lines.append("freeze = true")
+			if solid:
+				lines.append("solid = true")
 			sc.node("\n".join(lines))
+		for k, (x0, z0, x1, z1, h) in enumerate((punti or {}).get("ostacoli", [])):
+			corners = [rot_y(th, px, pz) for px, pz in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+			ostacolo_navmesh(sc, f"{name}_{k + 1}", [(x + dx, z + dz) for dx, dz in corners], h)
+
+
+def ostacolo_navmesh(sc: "Scene", name: str, corners: list, h: float) -> None:
+	"""Un buco nella navmesh sotto degli oggetti `solid` (NavigationObstacle3D che agisce solo
+	alla cottura): chi cammina ci gira attorno come faceva con il mobile disegnato."""
+	y = min(max(ground(x, z), 0.0) for x, z in corners) - 0.3
+	flat = ", ".join(f"{x:.3f}, 0, {z:.3f}" for x, z in corners)
+	sc.node(
+		f'[node name="{name}" type="NavigationObstacle3D" parent="Navigazione/Ostacoli"]\n'
+		f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {y:.3f}, 0)\n"
+		f"height = {h + 0.6:.2f}\nvertices = PackedVector3Array({flat})\n"
+		"affect_navigation_mesh = true\navoidance_enabled = false"
+	)
+
+
+def tr_steso(x: float, y: float, z: float, yaw: float) -> str:
+	"""Come tr(), ma l'oggetto è coricato sul fianco: la sua altezza (+Y) va verso −X."""
+	c, s = math.cos(yaw), math.sin(yaw)
+	return f"Transform3D(0, {-c:.5f}, {s:.5f}, 1, 0, 0, 0, {s:.5f}, {c:.5f}, {x:.3f}, {y:.3f}, {z:.3f})"
+
+
+_FONDI: dict[str, tuple[float, float]] = {}
+
+
+def _fondo_oggetto(kind: str, steso: bool = False) -> float:
+	"""Quanto scende sotto l'origine il modello di un oggetto (genera_oggetti.py): 0 per
+	quelli fatti a mano (la legna) e per chi ha l'origine sul fondo."""
+	if not _FONDI:
+		import genera_oggetti
+		for item in genera_oggetti.CATALOGO:
+			low = item.model().bounds()[0]
+			_FONDI[item.id] = (min(0.0, low[1]), min(0.0, low[0]))
+	return _FONDI.get(kind, (0.0, 0.0))[1 if steso else 0]
 
 
 def _catasta(sc: "Scene", c: Catasta, node: str, ox: float, oz: float, th: float) -> None:
@@ -703,6 +765,13 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 			if items:
 				lines.append("content_ids = Array[StringName]([" + ", ".join(f'&"{i}"' for i in items) + "])")
 			sc.node("\n".join(lines))
+			# sopra il mobile di casa (non sugli archivi e le dispense con un nome) le cose vere:
+			# la candela sul comodino, piatti e bottiglia sulla credenza
+			if not cdef.get("name") and getattr(house, "punti", None) is not None:
+				sopra = house.punti.setdefault("oggetti", [])
+				for okind, ox, oy, oz, oyaw in SOPRA_CONTENITORI.get(kind, []):
+					rx, rz = rot_y(cdef["rot"], ox, oz)
+					sopra.append((okind, cx + rx, cy + oy, cz + rz, cdef["rot"] + oyaw))
 		# stufa da accendere con la legna: un corpo sopra quella del modello
 		if house.stufa is not None:
 			sx, sz = house.stufa
@@ -790,12 +859,14 @@ def main() -> None:
 	for name, deg, r in LAYOUT:
 		house = builders[name]()[0]
 		houses[name] = house
+		vasi_di_gerani(house)
 		x, z = polar(r, deg)
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
 		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
 	bx, bz, b_th = BAITA
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
+	vasi_di_gerani(houses["baita_margaro"])
 	where["baita_margaro"] = (bx, bz, b_th, houses["baita_margaro"].punti)
 	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th), muri(houses["baita_margaro"]))
 	# le stanze di ogni edificio, nelle sue coordinate (scheda 20)
@@ -846,10 +917,6 @@ def main() -> None:
 	put("bacheca", "Bacheca", x, z, face_center(x, z))
 	x, z = polar(12.5, 180 + 18)
 	put("carretto", "Carretto", x, z, math.radians(30))
-	# botti davanti all'osteria
-	for k, (r, deg) in enumerate([(13.4, 124), (13.9, 127), (13.2, 129)]):
-		x, z = polar(r, deg)
-		put("botte", f"Botte{k + 1}", x, z, k)
 	# qualche albero tra le case (fuori dagli edifici della 0.7)
 	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (26, 240, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
 		x, z = polar(r, deg)
@@ -1096,6 +1163,9 @@ def main() -> None:
 		"",
 		'[node name="Postazioni" type="Node3D" parent="."]',
 		"",
+		# dove la navmesh non passa: sotto le cataste, le botti e le balle, che sono oggetti
+		f'[node name="Ostacoli" type="Node3D" parent="{nav}"]',
+		"",
 		# sedie, casse, damigiane: oggetti veri (world/items/pickup.gd), fuori da Navigazione
 		'[node name="Mobili" type="Node3D" parent="."]',
 		"",
@@ -1109,7 +1179,15 @@ def main() -> None:
 	sc.instance("Armeria", f"{nav}/Case", "res://world/armeria.tscn", tr(ax, ground(ax, az), az, 0.0))
 	sc.place("armeria", ax, ground(ax, az), az, [])
 	mobili(sc, houses, where)
-	oggetti_sparsi(sc, where)
+	fuori = {
+		"riparo": (*RIPARO, {"oggetti": OGGETTI_FUORI["riparo"]}),
+		"cascina": (*valle.CASCINA, {"oggetti": OGGETTI_FUORI["cascina"]}),
+	}
+	# le botti di Rosa davanti all'osteria: oggetti veri, pesanti, che si spostano afferrandoli
+	for k, (r, deg) in enumerate([(13.4, 124), (13.9, 127), (13.2, 129)]):
+		x, z = polar(r, deg)
+		fuori[f"piazza_{k + 1}"] = (x, z, 0.0, {"oggetti": [("botte", 0.0, 0.0, 0.0, k, "rosa", True, True)], "ostacoli": [(-0.36, -0.36, 0.36, 0.36, 0.8)]})
+	oggetti_sparsi(sc, {**where, **fuori})
 	# i materiali della casa della zia (scheda 21, C2b): cataste accanto alle case, e i
 	# mattoni refrattari e i tubi da stufa vecchi accanto al banco della miniera, la paglia
 	# nella stalla della cascina

@@ -11,6 +11,10 @@ extends RigidBody3D
 @export var definition: ItemDefinition
 ## Proprietario legittimo (&"" = di nessuno). Prenderlo non lo rende tuo.
 @export var owner_id: StringName = &""
+## Una cosa grossa al suo posto (una botte, una balla, i ciocchi di una catasta): finché
+## nessuno la tocca ferma chi cammina, come un mobile. Appena la si muove torna un oggetto
+## come gli altri, che i corpi attraversano: così nessuno chiude una porta con una botte.
+@export var solid := false
 
 ## L'oggetto "vero" (con id e storia). Creato la prima volta che serve, oppure
 ## già presente se l'oggetto era stato raccolto e poi posato.
@@ -29,6 +33,17 @@ const FELL_OUT := 15.0
 const AT_REST := 0.2
 ## Secondi da fermo dopo i quali un mobile (oggetto ingombrante) si blocca dov'è.
 const STILL_TO_FREEZE := 0.6
+## Un oggetto poggia su un altro (free_above) se il suo fondo sta al più tanto sopra la
+## cima dell'altro, o tanto sotto (la frutta dentro il bordo della cassetta); si guarda
+## solo entro NEAR_ABOVE metri.
+const RESTS_ON := 0.05
+const SINKS_IN := 0.08
+const NEAR_ABOVE := 1.5
+## Da lontano un oggetto non si disegna: metri per litro di volume, da VIEW_MIN a VIEW_MAX.
+## Sono più di mille: una candela a cento metri costa come una casa e non si vede.
+const VIEW_PER_LITRE := 3.0
+const VIEW_MIN := 35.0
+const VIEW_MAX := 140.0
 
 ## Dove era il centro al passo di fisica prima e dove è stato fermo l'ultima volta:
 ## i piccoli oggetti, con la fisica di Godot, a volte passano attraverso il terreno
@@ -68,13 +83,17 @@ var display_name: String:
 
 func _ready() -> void:
 	add_to_group(&"pickup")
-	collision_layer = ITEM_LAYER
+	collision_layer = ITEM_LAYER | (1 if solid else 0)
 	collision_mask = 1 | ITEM_LAYER  # mondo, personaggi e altri oggetti
 	# Scene condivise (es. chiave.tscn) prendono il tipo dall'oggetto posato.
 	if definition == null and instance != null:
 		definition = instance.definition
 	if definition == null:
 		push_warning("%s: Pickup senza ItemDefinition" % name)
+		return
+	var view := clampf(ItemSize.volume(definition) * VIEW_PER_LITRE, VIEW_MIN, VIEW_MAX)
+	for mesh: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		mesh.visibility_range_end = view
 
 
 func _physics_process(delta: float) -> void:
@@ -128,6 +147,44 @@ func _put_back(at: Vector3) -> void:
 	_prev = at
 
 
+## La sua scatola (quanto occupa adesso) vista da `frame`.
+func box_in(frame: Transform3D) -> AABB:
+	for child in get_children():
+		var col := child as CollisionShape3D
+		if col != null and col.shape != null:
+			return frame.affine_inverse() * col.global_transform * col.shape.get_debug_mesh().get_aabb()
+	return frame.affine_inverse() * AABB(center() - Vector3.ONE * 0.05, Vector3.ONE * 0.1)
+
+
+## Chi lo porta via toglie l'appoggio a quello che ci sta sopra: gli oggetti fermi
+## (`freeze`) posati qui si sbloccano, e così quelli sopra di loro. Senza, tolto il libro
+## in fondo alla pila gli altri resterebbero sospesi a mezz'aria. Le scatole si confrontano
+## girate come questo oggetto: in una catasta di traverso i ciocchi accanto restano fermi.
+func free_above() -> void:
+	var frame := Transform3D(Basis(Vector3.UP, global_rotation.y), global_position)
+	var mine := box_in(frame)
+	for node in get_tree().get_nodes_in_group(&"pickup"):
+		var p := node as Pickup
+		if p == null or p == self or not p.freeze or p.is_queued_for_deletion() \
+				or p.global_position.distance_squared_to(global_position) > NEAR_ABOVE * NEAR_ABOVE:
+			continue
+		var other := p.box_in(frame)
+		var gap := other.position.y - mine.end.y
+		if gap < -SINKS_IN or gap > RESTS_ON or other.position.x > mine.end.x or other.end.x < mine.position.x \
+				or other.position.z > mine.end.z or other.end.z < mine.position.z:
+			continue
+		p.loosen()
+		p.free_above()
+
+
+## Smette di stare fermo al suo posto: da qui in poi cade, rotola e non ferma chi passa.
+func loosen() -> void:
+	freeze = false
+	sleeping = false
+	solid = false
+	collision_layer = ITEM_LAYER
+
+
 ## Chiamato dal giocatore quando preme E guardandolo (un tocco: tenuto premuto è
 ## Character.grab()). Una cosa ingombrante non va in tasca: lo dice e basta.
 func interact(who: Node) -> void:
@@ -177,8 +234,9 @@ func center() -> Vector3:
 func start_hold(by: Node) -> void:
 	if home_position == Vector3.INF:
 		home_position = global_position
+	free_above()
 	holder = by
-	freeze = false
+	loosen()
 	gravity_scale = 0.0
 	can_sleep = false
 	sleeping = false

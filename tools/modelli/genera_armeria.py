@@ -105,18 +105,6 @@ def rastrelliera(m: Mesh, x: float, z0: float, z1: float) -> None:
 		k += 0.45
 
 
-def casse(m: Mesh, c: Mesh) -> None:
-	"""Casse di munizioni e un bidone in un angolo, per riempire."""
-	for x, z, s, col in ((2.9, -2.3, 0.6, "verde_scuri"), (2.9, -1.65, 0.6, "verde_scuri"), (2.95, -2.0, 0.5, "verde_scuri")):
-		y = 0.0 if s == 0.6 else 0.6
-		m.box((x - s / 2, y, z - s / 2 * 0.9), (x + s / 2, y + s * 0.95, z + s / 2 * 0.9), col)
-		m.box((x - s / 2 - 0.01, y + s * 0.4, z - s / 2 * 0.9 - 0.01), (x + s / 2 + 0.01, y + s * 0.5, z + s / 2 * 0.9 + 0.01), "giallo")
-	c.box((2.6, 0, -2.6), (3.2, 1.2, -1.35), "legno")
-	m.frustum((2.9, 0, 2.3), 0.3, 0.3, 0.0, 0.9, 8, "rosso_scuri")
-	m.frustum((2.9, 0, 2.3), 0.31, 0.31, 0.3, 0.34, 8, "ferro")
-	c.box((2.6, 0, 2.0), (3.2, 0.9, 2.6), "ferro")
-
-
 def armeria() -> tuple[Mesh, Mesh]:
 	m, c = Mesh(), Mesh()
 	muri(m, c)
@@ -126,7 +114,6 @@ def armeria() -> tuple[Mesh, Mesh]:
 	banco(m, c, -2.6, 2.2, LZ / 2 - T - 0.95, LZ / 2 - T - 0.05)
 	banco(m, c, 2.4, 3.3, -1.1, 1.1)
 	rastrelliera(m, LX / 2 - T, -1.2, 1.2)
-	casse(m, c)
 	# lampada appesa
 	m.box((-0.01, 2.6, -0.01), (0.01, H, 0.01), "ferro")
 	m.frustum((0, 0, 0), 0.25, 0.08, 2.45, 2.6, 8, "ferro")

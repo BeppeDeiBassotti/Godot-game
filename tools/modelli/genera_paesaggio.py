@@ -262,14 +262,8 @@ def riparo() -> tuple[Mesh, Mesh]:
 	m.box((-1.05, 0.03, -0.7), (-0.35, 0.16, 0.5), "verde_scuri")
 	m.box((-1.0, 0.16, -0.7), (-0.4, 0.2, -0.1), "verde_cavolo")
 	m.box((-0.95, 0.03, -0.78), (-0.45, 0.2, -0.68), "intonaco_sporco")
-	# una cassetta rovesciata per tavolo, una bottiglia, una lattina, il sacchetto
-	m.box((0.55, 0.0, -0.7), (1.05, 0.38, -0.25), "legno")
-	c.box((0.55, 0.0, -0.7), (1.05, 0.38, -0.25), "legno")
-	m.prism_y((0.7, 0, -0.5), 0.045, 6, 0.38, 0.62, "abete")
-	m.prism_y((0.7, 0, -0.5), 0.018, 6, 0.62, 0.72, "abete")
-	m.prism_y((0.92, 0, -0.38), 0.04, 6, 0.38, 0.5, "acciaio")
-	m.box((0.5, 0.0, 0.1), (0.85, 0.3, 0.4), "bianco")
-	m.box((0.95, 0.0, 0.2), (1.2, 0.22, 0.45), "giallo")
+	# la cassa per tavolo, la bottiglia, la lattina e i sacchetti sono oggetti veri:
+	# OGGETTI_FUORI in genera_paese.py
 	return m, c
 
 
@@ -442,9 +436,7 @@ def cascina() -> tuple[Mesh, Mesh]:
 	c.box((2.0, 0, D / 2 + 1.2), (4.4, 0.6, D / 2 + 1.9), "pietra")
 	m.frustum((W / 2 + 2.6, 0, 1.0), 1.8, 0.6, 0.0, 1.1, 7, "letame")
 	c.prism_y((W / 2 + 2.6, 0, 1.0), 1.4, 7, 0.0, 1.0, "pietra")
-	# carriola e forca appoggiata
-	m.box((W / 2 + 0.6, 0.3, 2.6), (W / 2 + 1.3, 0.6, 3.6), "ferro")
-	m.obox((W / 2 + 0.15, 1.0, 2.0), (0, 1, 0.2), (1, 0, 0), 0.05, 1.9, 0.05, "legno")
+	# la carriola e la forca appoggiata al muro sono oggetti veri: OGGETTI_FUORI in genera_paese.py
 	return m, c
 
 

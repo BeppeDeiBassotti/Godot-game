@@ -46,6 +46,21 @@ SCURI = {
 }
 
 
+FIORIERA_FONDO = -0.17  # il piano su cui poggiano i vasi, sotto il bordo della cassetta
+FIORIERA_PROF = 0.22
+
+
+def vasi_di_gerani(house) -> None:
+	"""I vasi veri dentro le fioriere del vestito: oggetti da raccogliere, in punti["oggetti"]."""
+	from arredo_interni import oggetto
+	ogg = house.punti.setdefault("oggetti", [])
+	for c, u, n, largo in Vestito(house, "").fioriere():
+		k = max(2, round(largo / 0.3))
+		for i in range(k):
+			x, _y, z = add(c, add(mul(u, -largo / 2 + largo * (i + 0.5) / k), mul(n, FIORIERA_PROF / 2)))
+			oggetto(ogg, "vaso_geranio", x, c[1] + FIORIERA_FONDO, z, 0.9 * i, None, True)
+
+
 class Vestito:
 	def __init__(self, house, seme: str) -> None:
 		self.h = house
@@ -154,6 +169,8 @@ class Vestito:
 					self._porta(muro, o, lato)
 				else:
 					self._finestra(muro, o, lato)
+		for posto in self.fioriere():
+			self._fioriera(*posto)
 		self._spigoli()
 		if st.ground_mat in INTONACI:
 			self._zoccolo()
@@ -491,13 +508,13 @@ class Vestito:
 		self._tono(0.04)
 		if legno:
 			c = "calce_crema" if st.shutter_mat else "asse_miele_c"
-			f, sp = 0.1, 0.125
+			f, sp = self._sporgenza(o)
 			for s0, s1 in ((o.s0 - f, o.s0), (o.s1, o.s1 + f)):
 				self.pezzo([P(s0, o.y0), P(s1, o.y0), P(s1, o.y1), P(s0, o.y1)], muro.n, sp, 0.015, c)
 			self.pezzo([P(o.s0 - f - 0.05, o.y1), P(o.s1 + f + 0.05, o.y1), P(o.s1 + f + 0.02, o.y1 + 0.13), P(cs, o.y1 + 0.18), P(o.s0 - f - 0.02, o.y1 + 0.13)], muro.n, sp + 0.02, 0.015, c)
 			self.pezzo([P(o.s0 - f - 0.05, o.y0 - 0.09), P(o.s1 + f + 0.05, o.y0 - 0.09), P(o.s1 + f + 0.05, o.y0), P(o.s0 - f - 0.05, o.y0)], muro.n, sp + 0.05, 0.02, c)
 		else:
-			f, sp = 0.13, 0.1
+			f, sp = self._sporgenza(o)
 			for s0, s1 in ((o.s0 - f, o.s0), (o.s1, o.s1 + f)):
 				self._tono(0.05)
 				k = rng.uniform(-0.012, 0.012)
@@ -516,10 +533,6 @@ class Vestito:
 			return
 		if st.shutter_mat:
 			self._scuri(muro, o, f, sp)
-		fiori = lato == "front" and o.kind == "finestra" and st.shutter_mat not in ("legno", "legno_vecchio")
-		if fiori and not (st.balcony and o.y0 > st.h_ground):
-			self._fioriera(P(cs, o.y0 - 0.13, sp + 0.04), muro.u, muro.n, w + 0.1)
-
 	def _scuri(self, muro, o, f: float, sp: float) -> None:
 		"""Due ante di assi, aperte contro il muro ma non del tutto: stanno sul cardine."""
 		rng = self.rng
@@ -558,25 +571,43 @@ class Vestito:
 			x, y, k = o.s1 + 0.16, o.y0 - 0.12, 0.09
 			self.pezzo([P(x + k, y), P(x + k + w / 2, y + 0.05), P(x + w / 2, y + a + 0.05), P(x, y + a)], muro.n, 0.045, 0.01, c, 0.1)
 
+	def _sporgenza(self, o) -> tuple[float, float]:
+		"""Larghezza e sporgenza della cornice di una finestra."""
+		return (0.1, 0.125) if self._su_legno(o) else (0.13, 0.1)
+
+	def fioriere(self) -> list[tuple]:
+		"""Dove stanno le cassette dei gerani: (centro in alto contro il muro, u, n, larghezza)."""
+		h, st = self.h, self.st
+		out = []
+		if st.ruined:
+			return out
+		if st.shutter_mat not in ("legno", "legno_vecchio"):
+			muro = h.walls["front"]
+			for o in h.aperture.get("front", []):
+				if o.kind == "finestra" and not (st.balcony and o.y0 > st.h_ground):
+					out.append((muro.point((o.s0 + o.s1) / 2, o.y0 - 0.13, self._sporgenza(o)[1] + 0.04), muro.u, muro.n, o.s1 - o.s0 + 0.1))
+		if st.balcony and st.balcony_mat != "legno_vecchio":
+			bw = min(st.width - 0.4, 4.2)
+			for cx in (-bw / 4, bw / 4):
+				out.append(((cx, st.h_ground + 0.92, st.depth / 2 + 1.11), (1, 0, 0), (0, 0, 1), bw * 0.4))
+		return out
+
 	def _fioriera(self, c, u, n, largo: float) -> None:
-		"""Cassetta di assi piena di gerani, su due mensoline."""
-		rng = self.rng
-		self._tono(0.05)
+		"""Cassetta di assi su due mensoline. È vuota: i vasi sono oggetti veri (vasi_di_gerani)."""
 		v = lambda x, y, z: add(c, add(mul(u, x), add((0, y, 0), mul(n, z))))
 		m = largo / 2
-		# la cassetta: più larga in alto
-		self.pezzo([v(-m + 0.03, -0.17, 0), v(m - 0.03, -0.17, 0), v(m, 0.0, 0), v(-m, 0.0, 0)], n, 0.19, 0.015, "asse_miele_b")
+		self._tono(0.05)
+		dentro = mul(n, -1.0)
+		# fondo, sponda davanti, due fianchi
+		self.pezzo([v(-m, FIORIERA_FONDO - 0.03, 0), v(m, FIORIERA_FONDO - 0.03, 0), v(m, FIORIERA_FONDO - 0.03, FIORIERA_PROF), v(-m, FIORIERA_FONDO - 0.03, FIORIERA_PROF)], UP, 0.03, 0.005, "asse_miele_b")
+		self._tono(0.05)
+		self.pezzo([v(-m - 0.03, FIORIERA_FONDO - 0.03, FIORIERA_PROF + 0.025), v(m + 0.03, FIORIERA_FONDO - 0.03, FIORIERA_PROF + 0.025), v(m + 0.03, FIORIERA_FONDO + 0.1, FIORIERA_PROF + 0.025), v(-m - 0.03, FIORIERA_FONDO + 0.1, FIORIERA_PROF + 0.025)], dentro, 0.025, 0.006, "asse_miele_b")
+		for x in (-m - 0.025, m):
+			self._segna()
+			self.m.extrude([v(x, FIORIERA_FONDO - 0.03, 0), v(x, FIORIERA_FONDO - 0.03, FIORIERA_PROF), v(x, FIORIERA_FONDO + 0.095, FIORIERA_PROF), v(x, FIORIERA_FONDO + 0.095, 0)], mul(u, 0.025), "asse_miele_b")
 		for x in (-m * 0.6, m * 0.6):
 			self._segna()
-			self.m.extrude([v(x - 0.03, -0.17, -0.08), v(x - 0.03, -0.17, 0.13), v(x - 0.03, -0.33, -0.08)], mul(u, 0.06), "asse_scura_b")
-		k = max(3, round(largo / 0.24))
-		for i in range(k):
-			x = -m + largo * (i + 0.5) / k
-			self._tono(0.12)
-			self.ciuffo(v(x, 0.06 + rng.uniform(-0.01, 0.03), 0.1), rng.uniform(0.13, 0.165), "geranio_foglia", 0.75)
-			for _ in range(3):
-				self._tono(0.12)
-				self.ciuffo(v(x + rng.uniform(-0.11, 0.11), 0.13 + rng.uniform(-0.05, 0.07), 0.13 + rng.uniform(-0.03, 0.09)), rng.uniform(0.045, 0.065), rng.choice(["geranio", "geranio", "geranio_rosa"]), 0.9)
+			self.m.extrude([v(x - 0.03, FIORIERA_FONDO - 0.03, -0.08), v(x - 0.03, FIORIERA_FONDO - 0.03, 0.17), v(x - 0.03, FIORIERA_FONDO - 0.2, -0.08)], mul(u, 0.06), "asse_scura_b")
 
 	def _porta(self, muro, o, lato: str) -> None:
 		st, rng = self.st, self.rng
@@ -865,9 +896,6 @@ class Vestito:
 			r = 0.045 if ferro else 0.085
 			self._segna()
 			self.m.lathe([(0.0, -0.1), (r, -0.1), (r, alto + 0.05), (r * 1.35, alto + 0.09), (r * 1.35, alto + 0.15), (0.0, alto + 0.24)], 4 if not ferro else 6, "ferro_caldo" if ferro else scuro[0], center=(px, y, z1 - 0.05), rot=math.pi / 4)
-		if not st.ruined and st.balcony_mat != "legno_vecchio":
-			for cx in (-bw / 4, bw / 4):
-				self._fioriera((cx, y + alto - 0.08, z1 + 0.01), (1, 0, 0), (0, 0, 1), bw * 0.4)
 
 	def _camino(self) -> None:
 		h, st, rng = self.h, self.st, self.rng

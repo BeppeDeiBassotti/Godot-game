@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"carta_geografica"
+display_name = "Carta d'Italia"
+description = "La carta d'Italia della scuola. Pianvecchio ce l'hanno aggiunto a penna."
+weight = 1.5
+volume = 28.35
+scene_path = "res://assets/oggetti/carta_geografica.tscn"
+tags = Array[StringName]([&"casalingo"])

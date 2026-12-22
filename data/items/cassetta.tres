@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"cassetta"
+display_name = "Cassetta della frutta"
+description = "Una cassetta bassa con la paglia sul fondo, per la frutta."
+weight = 3.0
+volume = 48.4
+scene_path = "res://assets/oggetti/cassetta.tscn"
+tags = Array[StringName]([&"mobile"])
+carry = &"ingombrante"
