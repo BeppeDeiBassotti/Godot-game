@@ -760,10 +760,10 @@ schedule = Array[ExtResource("14_0euye")]([SubResource("Resource_sf3mx"), SubRes
 goals = Array[ExtResource("8_s8ylw")]([SubResource("Resource_hrju7"), SubResource("Resource_a0sug"), SubResource("Resource_6ovfb"), SubResource("Resource_dtpjo"), SubResource("Resource_2w5vq")])
 life_goal = "Che nessuno scopra mai che Pianvecchio non esiste più sulle carte"
 initial_relationships = {
-&"bill": Vector2(-12, -25),
+&"bill": Vector2(-55, -40),
 &"chiara": Vector2(30, 30),
 &"cuccurullo": Vector2(0, 10),
-&"don_livio": Vector2(25, 30),
+&"don_livio": Vector2(-50, 15),
 &"ernesto": Vector2(10, 25),
 &"ettore": Vector2(25, 30),
 &"gigi": Vector2(20, 20),
@@ -775,6 +775,10 @@ initial_relationships = {
 &"pina": Vector2(20, 25),
 &"rosa": Vector2(20, 15),
 &"toni": Vector2(-5, 5)
+}
+loathing = {
+&"bill": &"palese",
+&"don_livio": &"nascosto"
 }
 workplaces = {
 &"municipio": "sindaco"

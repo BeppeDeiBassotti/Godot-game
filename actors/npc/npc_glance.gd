@@ -81,7 +81,7 @@ func tick(delta: float) -> void:
 	_target = body
 	_left = Glance.hold(kind, _rng)
 	var greeted_ago := now - float(_greeted[id]) if _greeted.has(id) else INF
-	if _can_wave() and Glance.greets(mind.regard_for(id), greeted_ago, p.sociability if p != null else 50.0, _rng):
+	if _can_wave() and Glance.greets(Loathing.shown_regard(mind, id), greeted_ago, p.sociability if p != null else 50.0, _rng):
 		_greeted[id] = now
 		_npc.model.play_action(&"salutare")
 		_npc.get_tree().create_timer(WAVE_SECONDS).timeout.connect(_npc.model.stop_action)

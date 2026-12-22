@@ -34,7 +34,8 @@ func _run(days: int, stir: Callable = Callable(), with_events: bool = true) -> D
 	# resta da sparlare di Ottavio per un torto nuovo e piccolo, "ha dato buca a Don Livio").
 	# Con Ottavio portalettere (06/12) su sei semi provati passano 4, 5, 6 e 8; con il 9 il
 	# regista fa 8 eventi in due settimane (uno in più del tetto), con il 7 l'insulto non si
-	# spegne. Torna il 4.
+	# spegne. Torna il 4. Dal 22/12 il tetto è 8 eventi (vedi la prova): non serve più
+	# cambiare seme per quello.
 	ctx.rng = seeded_rng(4)
 	ctx.places = TestPlaces.village()
 	ctx.items = ItemRegistry.new()
@@ -152,7 +153,10 @@ func test_two_quiet_weeks_some_social_life_and_no_feuds_out_of_nowhere() -> void
 	assert_true(done["serate"] >= 2, "e almeno una serata in due andata a buon fine: %s" % done)
 	assert_true(float(r["peak"]) < DirectorLogic.HIGH_TENSION, "da solo il paese non diventa teso: picco %.1f" % r["peak"])
 	var events: Array = r["events"]
-	assert_true(events.size() >= 2 and events.size() <= 7, "il regista fa succedere qualcosa ogni due o tre giorni, non di più: %s" % [events])
+	# otto è lo stesso ritmo dei dodici in tre settimane della prova più sotto. Il 22/12, su
+	# otto semi, ne uscivano da 6 a 8 (media 6,6 senza chi si detesta, 7,0 con): un tetto di 7
+	# stava sulla media, e bastava cambiare un impegno qualsiasi per superarlo.
+	assert_true(events.size() >= 2 and events.size() <= 8, "il regista fa succedere qualcosa ogni due o tre giorni, non di più: %s" % [events])
 	for id in IDS:
 		var o: Dictionary = r["outcomes"][id]
 		var total: int = o["RESPECTED"] + o["LATE"] + o["MISSED"]
@@ -186,7 +190,9 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 	for id in IDS:
 		var mind: NpcMind = minds[id]
 		for kind: StringName in [Intention.TELL_OFF, Intention.BADMOUTH]:
-			assert_true(mind.intentions.of_kind(kind).is_empty(), "dopo tre settimane %s non ha più conti aperti: %s" % [id, SocialIntentions.lines(mind, {})])
+			# chi si detesta da sempre (Loathing) continua a parlarne male: non viene dal torto
+			var left := mind.intentions.of_kind(kind).filter(func(i: Intention) -> bool: return not Loathing.standing(mind, i.toward))
+			assert_true(left.is_empty(), "dopo tre settimane %s non ha più conti aperti: %s" % [id, SocialIntentions.lines(mind, {})])
 	var end := _mean_regard(minds)
 	assert_true(end >= float(r["start"]) - 4.0, "e il paese non si è guastato: stima media da %.1f a %.1f" % [r["start"], end])
 	_release(minds)

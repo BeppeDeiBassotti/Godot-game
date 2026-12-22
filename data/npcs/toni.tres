@@ -341,11 +341,11 @@ days = Array[int]([1, 5])
 
 [sub_resource type="Resource" id="Resource_f6rf3"]
 script = ExtResource("4_g1cka")
-open_hour = 14.5
-close_hour = 17.0
+open_hour = 15.5
+close_hour = 17.5
 
 [sub_resource type="Curve" id="Curve_ngeyt"]
-_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.5833333, 0), 0.0, 23.999989, 1, 1, Vector2(0.625, 1), 23.999989, 0.0, 1, 1, Vector2(0.6666667, 1), 0.0, -24.000023, 1, 1, Vector2(0.7083333, 0), -24.000023, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.6145833, 0), 0.0, 23.999989, 1, 1, Vector2(0.65625, 1), 23.999989, 0.0, 1, 1, Vector2(0.6875, 1), 0.0, -23.999989, 1, 1, Vector2(0.7291667, 0), -23.999989, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
 point_count = 6
 
 [sub_resource type="Resource" id="Resource_o8f7x"]
@@ -775,7 +775,7 @@ id = &"paese"
 label = "La toma alla Pina"
 action_id = &"toma_pina"
 days = Array[int]([1, 5])
-start_hour = 15.0
+start_hour = 15.75
 duration_hours = 0.5
 tolerance_hours = 1.0
 importance = 0.7
@@ -827,9 +827,12 @@ initial_relationships = {
 &"ines": Vector2(20, 20),
 &"michele": Vector2(30, 25),
 &"nino": Vector2(15, 10),
-&"ottavio": Vector2(-10, 25),
+&"ottavio": Vector2(-50, 5),
 &"pina": Vector2(25, 30),
 &"rosa": Vector2(10, 10)
+}
+loathing = {
+&"ottavio": &"palese"
 }
 workplaces = {
 &"alpeggio": "pastore",

@@ -114,6 +114,23 @@ const RELATIONS_N9 := {
 	&"toni": {&"bill": Vector2(15, 5)},
 	&"cuccurullo": {&"bill": Vector2(-10, -30)},
 }
+## Chi detesta chi dall'inizio (richiesta dell'utente del 22/12/2026): [affetto e fiducia,
+## come lo porta]. Sotto Loathing.DETESTS; "palese" = lo sa tutto il paese, "nascosto" =
+## in faccia è cortese e ne parla male alle spalle (sim/social/loathing.gd). I motivi
+## vengono dalla bibbia dei personaggi: i due pastori che si contendono i pascoli; Bill
+## cacciato di casa dal sindaco; Ernesto che non sopporta "uno che non ha mai sudato";
+## il prete e il sindaco, soci che si disprezzano; Rosa e la maestra "troppo brava";
+## la Pina che a Gigi non perdona Bruno. Vale più delle tabelle sopra.
+const DETESTA := {
+	&"ottavio": {&"toni": [Vector2(-55, 10), Loathing.MODE_OPEN]},
+	&"toni": {&"ottavio": [Vector2(-50, 5), Loathing.MODE_OPEN]},
+	&"ernesto": {&"aldo": [Vector2(-50, 10), Loathing.MODE_OPEN]},
+	&"bill": {&"aldo": [Vector2(-60, -30), Loathing.MODE_OPEN]},
+	&"aldo": {&"bill": [Vector2(-55, -40), Loathing.MODE_OPEN], &"don_livio": [Vector2(-50, 15), Loathing.MODE_HIDDEN]},
+	&"don_livio": {&"aldo": [Vector2(-50, 20), Loathing.MODE_HIDDEN]},
+	&"rosa": {&"chiara": [Vector2(-50, 5), Loathing.MODE_HIDDEN]},
+	&"pina": {&"gigi": [Vector2(-55, 10), Loathing.MODE_HIDDEN]},
+}
 ## Quello che Bill ha addosso all'inizio, e quanta roba gli porta quello della corriera
 ## (ogni giorno tranne la domenica) finché non ne ha BILL_STASH. Le tasche tengono 12 cose.
 const BILL_METH := 5
@@ -174,6 +191,7 @@ func _init() -> void:
 		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7, RELATIONS_N8, RELATIONS_N9]:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
+		add_loathing(def)
 		add_interests(def)
 		add_leisure(def)
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
@@ -856,6 +874,14 @@ func add_interests(d: NpcDefinition) -> NpcDefinition:
 	return d
 
 
+## Chi detesta dall'inizio (DETESTA): l'affetto basso e come lo porta.
+func add_loathing(d: NpcDefinition) -> void:
+	d.loathing = {}
+	for other: StringName in DETESTA.get(d.id, {}):
+		d.initial_relationships[other] = DETESTA[d.id][other][0]
+		d.loathing[other] = DETESTA[d.id][other][1]
+
+
 func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso"],
 		{&"lavoro": 75.0, &"famiglia": 60.0, &"verita": 35.0, &"comunita": 35.0}, [&"intagliare", &"bosco", &"zappare"], [&"miniera", &"fotografare"])
@@ -865,6 +891,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	d.family = {&"ines": &"moglie", &"michele": &"figlio"}
 	for other: StringName in NEW_RELATIONS_ERNESTO:
 		d.initial_relationships[other] = NEW_RELATIONS_ERNESTO[other]
+	add_loathing(d)
 	var has_bladder := false
 	for n in d.needs:
 		if n.id == &"energia":
@@ -963,9 +990,11 @@ func ines() -> NpcDefinition:
 	d.pantry_start = 3
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_ernesto", [[22.5, 24.0], [0.0, 6.5]], [[6.5, 7.0]], [[7.0, 7.5], [12.5, 13.5], [19.5, 20.5]])
+	# cucinare e rammendare in compagnia le piacciono (e la svagano): senza, lo svago le finiva
+	# a zero e mollava pentole e pranzo per andare a passeggio nel bosco
 	d.actions.append_array([
-		at_station(act(A, &"cucinare", "Cucinare per casa", &"cucinare", &"casa_ernesto", 1.0, 1.0, {&"scopo": 18.0}, [window(10.0, 12.5)], [[11.0, 12.0]]), &"cucina"),
-		act(T, &"rammendare", "Rammendare in piazza con chi passa", &"seduto_panca", &"piazzetta", 1.5, 0.9, {&"scopo": 10.0, &"socialita": 18.0}, [window(14.5, 18.0)], [[15.0, 17.0]]),
+		at_station(act(A, &"cucinare", "Cucinare per casa", &"cucinare", &"casa_ernesto", 1.0, 1.0, {&"scopo": 18.0, &"divertimento": 12.0}, [window(10.0, 12.5)], [[11.0, 12.0]]), &"cucina"),
+		act(T, &"rammendare", "Rammendare in piazza con chi passa", &"seduto_panca", &"piazzetta", 1.5, 0.9, {&"scopo": 10.0, &"socialita": 18.0, &"divertimento": 10.0}, [window(14.5, 18.0)], [[15.0, 17.0]]),
 		act(A, &"faccende", "Le faccende di casa", &"armeggiare", &"casa_ernesto", 1.0, 0.6, {&"scopo": 14.0}, [window(8.0, 11.0)], [[8.0, 10.0]]),
 		act(T, &"osteria", "Un bicchiere all'osteria", &"bere_seduto", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [need_c(&"socialita"), window(18.0, 22.0)], [[19.0, 21.0]]),
 		sunday_mass(1.2),
@@ -1292,7 +1321,7 @@ func toni() -> NpcDefinition:
 		act(A, &"pascolo", "All'alpeggio con Bianchina", &"guardarsi_intorno", &"alpeggio", 3.0, 1.3, {&"scopo": 10.0, &"divertimento": 10.0, &"socialita": 6.0}, [window(9.0, 17.0)], [[10.0, 14.5]]),
 		act(A, &"pranzo_sacco", "Pane e toma al pascolo", &"mangiare", &"alpeggio", 0.5, 1.2, {&"fame": 90.0}, [need_c(&"fame"), window(11.5, 14.5)], [[12.0, 13.0]]),
 		with_animal(act(A, &"bianchina", "Parlare con Bianchina", &"parlare", &"baita_margaro", 0.75, 0.7, {&"socialita": 25.0, &"divertimento": 15.0}, [need_c(&"socialita"), window(18.5, 20.75)], [[20.25, 20.75]]), &"bianchina"),
-		act(T, &"toma_pina", "Portare la toma alla Pina", &"parlare", &"negozio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 8.0}, [days([1, 5]), window(14.5, 17.0)], [[15.0, 16.0]]),
+		act(T, &"toma_pina", "Portare la toma alla Pina", &"parlare", &"negozio", 0.5, 1.2, {&"scopo": 15.0, &"socialita": 8.0}, [days([1, 5]), window(15.5, 17.5)], [[15.75, 16.5]]),
 		act(T, &"osteria", "Un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [days([1, 5]), window(16.0, 19.5)], [[16.5, 18.5]]),
 		canna, pipa, piante,
 		# solo quando Bianchina sparisce (storylet bianchina_sparisce): la voce d'agenda la chiama
@@ -1302,7 +1331,7 @@ func toni() -> NpcDefinition:
 		commit(&"mungitura", "Mungere Bianchina", &"mungere", 6.0, 0.6, 0.8, TUTTI, 0.75),
 		commit(&"toma", "La toma", &"toma", 7.25, 1.5, 0.9, TUTTI, 0.75),
 		commit(&"alpeggio", "All'alpeggio", &"pascolo", 10.0, 4.0, 0.7, TUTTI, 1.25),
-		commit(&"paese", "La toma alla Pina", &"toma_pina", 15.0, 0.5, 0.7, [1, 5] as Array[int], 1.0),
+		commit(&"paese", "La toma alla Pina", &"toma_pina", 15.75, 0.5, 0.7, [1, 5] as Array[int], 1.0),
 		commit(&"osteria", "Il bicchiere in paese", &"osteria", 16.5, 1.25, 0.5, [1, 5] as Array[int], 1.0),
 		bedtime(21.25),
 	]
