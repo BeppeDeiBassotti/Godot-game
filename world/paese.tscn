@@ -1,4 +1,4 @@
-[gd_scene load_steps=205 format=3]
+[gd_scene load_steps=206 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_giocatore.glb" id="1_casa_giocatore"]
 [ext_resource type="PackedScene" path="res://assets/modelli/casa_rosa.glb" id="2_casa_rosa"]
@@ -150,6 +150,7 @@
 [ext_resource type="PackedScene" path="res://assets/oggetti/paglia.tscn" id="148_paglia"]
 [ext_resource type="Script" path="res://world/indizio.gd" id="149_indizio"]
 [ext_resource type="PackedScene" path="res://world/nature/pianta_canapa.tscn" id="150_pianta_canapa"]
+[ext_resource type="PackedScene" path="res://world/arena_cava.tscn" id="151_arena_cava"]
 
 [sub_resource type="BoxShape3D" id="forma_fontana_bere"]
 size = Vector3(3.5, 1.0, 3.5)
@@ -3570,10 +3571,10 @@ kind = &"letto"
 place_id = &"riparo_bill"
 
 [node name="Armeria" parent="Navigazione/Case" instance=ExtResource("116_armeria")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, 15.000, -0.002, 46.000)
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1.0000, 0, -0.0000, 0, 1.0000, -24.000, 10.080, -168.000)
 
 [node name="armeria" type="Marker3D" parent="Luoghi"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.000, -0.002, 46.000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.000, 10.080, -168.000)
 script = ExtResource("36_place_marker")
 place_id = &"armeria"
 
@@ -4912,3 +4913,7 @@ transform = Transform3D(0.2675, 0, 0.9636, 0, 1.0000, 0, -0.9636, 0, 0.2675, -56
 
 [node name="Canapa3" parent="Mobili" instance=ExtResource("150_pianta_canapa")]
 transform = Transform3D(-0.8569, 0, 0.5155, 0, 1.0000, 0, -0.5155, 0, -0.8569, -55.200, 0.000, -27.600)
+
+[node name="ArenaCava" parent="." instance=ExtResource("151_arena_cava")]
+transform = Transform3D(0.0000, 0, 1.0000, 0, 1.0000, 0, -1.0000, 0, 0.0000, -95.000, 16.442, -262.000)
+ground_half = 30.0

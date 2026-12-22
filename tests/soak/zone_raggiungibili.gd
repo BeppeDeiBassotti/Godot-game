@@ -3,7 +3,7 @@ extends SceneTree
 ## (avanti, chinarsi, saltare), in ogni posto del paese: ogni luogo (case, piani di sopra,
 ## edifici della 0.7, osteria, chiesa, stalla, cascina, pascolo, bosco), la cantina di
 ## Ernesto fino alla botola, l'imbocco della miniera in cima ai tornanti, la fine di ogni
-## sentiero, il cartello della zona degli zombie; poi apre e scavalca ogni finestra da fuori.
+## sentiero, il cartello della zona degli zombie, il fondo della cava dell'arena; poi apre e scavalca ogni finestra da fuori.
 ## Il percorso lo dà la navmesh del paese (fuori dall'area cotta: le strisce di strade e
 ## sentieri in data/terreno/valle.json); le porte che incontra le apre (chiavi a parte: qui
 ## si chiede se ci si arriva, non se è permesso). Le persone e gli zombie stanno fermi
@@ -14,10 +14,15 @@ extends SceneTree
 
 const SPAWN := Vector3(1.2, 0.1, 22.0)
 const VALLE := "res://data/terreno/valle.json"
-## Strisce di valle.json: 1 = strada nord, 2..6 = sentieri (6 = tornanti della miniera).
+## Strisce di valle.json: 1 = strada nord, 2..6 = sentieri (6 = tornanti della miniera),
+## 7 = il sentiero dalla strada nord alla cava dell'arena (comincia in cima alla rampa).
 const ROAD_NORTH := 1
 const MINE_PATH := 6
+const ARENA_PATH := 7
 const TRAILS := [2, 3, 4, 5, 6]
+## L'armeria (a nord, fuori dalla navmesh): quanto davanti alla porta, dal centro, si
+## comincia ad andare dritti (metà del capanno in genera_armeria.py più un paio di metri).
+const ARMORY_DOOR := 6.0
 ## Dove il sentiero della miniera si stacca dalla strada nord.
 const MINE_PATH_START := Vector3(-26.9, 0.0, -120.0)
 ## Cantina di Ernesto, in coordinate della casa (vedi kit_casa.py, sottoscala()):
@@ -124,7 +129,12 @@ func _build_targets() -> void:
 		if m == null:
 			continue
 		var id := String(m.get(&"place_id"))
-		if id == "imbocco_miniera":
+		if id == "armeria":
+			# fuori dalla navmesh, a nord: strada nord, davanti alla porta (−X del capanno), dentro
+			var shed := m.global_transform
+			var outside := shed * Vector3(-ARMORY_DOOR, 0.0, 0.0)
+			_add(id, [_strip_leg(ROAD_NORTH, outside), {"to": outside, "direct": true}, {"to": m.global_position, "direct": true}], m.global_position)
+		elif id == "imbocco_miniera":
 			# in cima ai tornanti: strada nord, poi il sentiero della miniera
 			_add(id, [_strip_leg(ROAD_NORTH, MINE_PATH_START), _strip_leg(MINE_PATH, m.global_position), {"to": m.global_position}], m.global_position)
 		else:
@@ -148,6 +158,16 @@ func _build_targets() -> void:
 	if zone != null:
 		var sign_at: Vector3 = zone.global_position + (zone.get(&"sign_offset") as Vector3)
 		_add("cartello_zombie", [_strip_leg(ROAD_NORTH, sign_at), {"to": sign_at, "direct": true}], sign_at, false, 2.5)
+	# la cava dell'arena: strada nord, il sentiero fino alla rampa, giù in fondo alla fossa
+	var arena := current_scene.find_child("ArenaCava", true, false) as Node3D
+	if arena != null and _strips.size() > ARENA_PATH:
+		var half: float = arena.get(&"HALF")
+		var depth: float = arena.get(&"DEPTH")
+		var top := _strip_point(ARENA_PATH, 0)
+		var bottom := arena.to_global(Vector3(0.0, -depth, half - 2.0))
+		var middle := arena.to_global(Vector3(0.0, -depth, 0.0))
+		_add("fossa_arena", [_strip_leg(ROAD_NORTH, _strip_point(ARENA_PATH, _strips[ARENA_PATH][0].size() - 1)),
+			_strip_leg(ARENA_PATH, top), {"to": bottom, "direct": true}, {"to": middle, "direct": true}], middle)
 	# le finestre: da fuori si apre e si scavalca, e da lì si va in casa
 	for node in get_nodes_in_group(&"porte"):
 		if node.has_method(&"climb_through"):

@@ -26,7 +26,7 @@ import indizi_paese  # noqa: E402
 import stanze_paese  # noqa: E402
 import genera_case  # noqa: E402
 import valle  # noqa: E402
-from terreno import MINE, height  # noqa: E402
+from terreno import ARENA, ARENA_COLLAR, ARMERIA, MINE, arena_level, height  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "world" / "paese.tscn"
@@ -134,8 +134,9 @@ FERMATA = (3.6, 36.0)
 RIPARO = (-6.0, 38.5, math.pi / 2)
 # la bacheca delle ordinanze davanti al municipio, a destra della porta (coordinate dell'edificio)
 BACHECA_ORDINANZE = (2.7, 0.0, 5.0)
-# l'armeria (genera_armeria.py + world/armeria.tscn), oltre la fermata, con la porta verso la strada (−X)
-ARMERIA = (15.0, 46.0)  # fermata della corriera, sulla strada che arriva da sud
+# l'armeria (genera_armeria.py + world/armeria.tscn) e la cava dell'arena degli zombie
+# (world/arena_cava.tscn) stanno a nord: posizioni in terreno.py (ARMERIA, ARENA), che
+# spiana e scava il terreno sotto.
 # davanti alla cassetta della posta della fermata (coordinate del modello, guarda verso −Z)
 FERMATA_POSTA = (-0.7, 0.0, 0.7)
 
@@ -1147,6 +1148,11 @@ def main() -> None:
 	# le piante di canapa di Tóni (fuori da Navigazione: le cime si raccolgono e ricrescono)
 	for i, (cx, cz) in enumerate(CANAPA):
 		sc.instance(f"Canapa{i + 1}", "Mobili", "res://world/nature/pianta_canapa.tscn", tr(cx, ground(cx, cz), cz, i * 1.3))
+	# la cava dell'arena, per ultima (le risorse di prima tengono il loro numero): fuori dalla
+	# Navigazione (gli abitanti non ci vanno, gli zombie dell'orda camminano dritti), con il
+	# bordo di terra largo quanto lo scavo di terreno.py
+	cx, cz, c_th = ARENA
+	sc.instance("ArenaCava", ".", "res://world/arena_cava.tscn", tr(cx, arena_level(), cz, c_th), f"ground_half = {ARENA_COLLAR:.1f}")
 	body[0:0] = sc.subs
 	# l'intestazione si scrive alla fine, quando tutte le risorse esterne sono note
 	head = f"[gd_scene load_steps={len(sc.ext) + len(sc.subs) + 2} format=3]\n\n" + "\n".join(sc.ext) + "\n\n"
