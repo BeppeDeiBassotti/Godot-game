@@ -300,7 +300,7 @@ Da fare con gli agganci:
 | **H6** | Vedere abitanti, oggetti e corpi (`NoticeRules`); misura delle prestazioni | `perception.gd` | Fable |
 | **H7** | Assenza notata | `sim/social/` | Fable |
 | **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava. **Passata al thread dell'arena degli zombie** (22/12/2026) | `terreno.py`, `genera_paese.py`, `zona_zombie.gd` | thread dell'arena |
-| **H9** | Piante degli altri edifici (osteria, negozio, municipio, caserma, ambulatorio, maestra, baita, sacrestia); luci nelle stanze; sedie e sgabelli come oggetti. Oggi osteria e baita sono una stanza sola più la latrina | generatori | Sonnet |
+| **H9** | **Municipio fatto** (22/12/2026: l'utente lo vuole molto più grosso, 16×12 m). Restano le piante degli altri edifici (osteria, negozio, caserma, ambulatorio, maestra, baita, sacrestia); luci nelle stanze; sedie e sgabelli come oggetti. Oggi osteria e baita sono una stanza sola più la latrina | generatori | Sonnet |
 | **H10** | Chiusura: salvataggi vecchi, controllo notturno sulla mappa nuova, `docs/sistemi/` | | Fable |
 
 H2, H4 e H5 toccano file diversi tra loro e si possono fare in parallelo; H1 e H8–H9 sono lo stesso padrone del generatore, in fila. La 0.9 (voci) non tocca nessuno di questi file.

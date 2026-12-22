@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 
 from arredo_interni import catino, fornello, gabinetto, latrina, vano_latrina, lavello, giacigli, letto, panca, pentola, stufa, tavolata, tavolo
-from kit_casa import UP, House, Opening, Style, _slots
+from kit_casa import FLOOR_T, PT, UP, House, Opening, Style, _slots
 from lowpoly import Mesh, by_normal
 
 # I colori della bandiera, piccoli come vuole la regola dei caldi (docs/STILE.md)
@@ -269,94 +269,252 @@ def inferriata(m: Mesh, house: House) -> None:
 
 
 # --- Gli edifici ---------------------------------------------------------------
+# Punti del municipio usati anche dagli indizi (indizi_paese.py), in coordinate dell'edificio
+AULA_X = 2.05  # il centro della lavagna e del banco di mezzo
+BANCHI_Z = -2.75  # la fila dei banchi
+SCRIVANIA_SINDACO = (-5.15, 2.6)
+
+
+class Municipio(House):
+	"""La pianta del Comune (16×12 m). Di sotto: atrio al centro, corridoio, ufficio del
+	sindaco e sala del consiglio davanti; archivio, biblioteca, aula e bagno dietro. La scala
+	per la casa del sindaco sta in un vano chiuso a sinistra, con la sua porta sulla facciata
+	e una porta verso l'ufficio. Di sopra: cucina, salotto e studio davanti; bagno, camera,
+	camera degli ospiti e guardaroba dietro."""
+
+	def interni(self) -> None:
+		st = self.st
+		xi, zi = st.width / 2 - st.wall_t, st.depth / 2 - st.wall_t
+		hg, top, ceil = st.h_ground, self.h_ridge, st.h_ground - FLOOR_T
+		sz0, sz1 = self.stair_range()
+		mat, upper = st.inner_mat, st.upper_inner_mat
+		p = PT
+
+		def vano(name: str, x0: float, x1: float, z0: float, z1: float, piano: int = 0) -> None:
+			self.vani[name] = {"x0": x0, "x1": x1, "z0": z0, "z1": z1, "y0": hg * piano, "y1": top if piano else hg, "piano": piano}
+
+		# --- piano terra: le stanze davanti (z > cf) e quelle dietro (z < cb), in mezzo il corridoio
+		cf, cb = 0.7, -0.9
+		vs = -xi + 1.05  # il muro del vano scala
+		ux, ax = -2.6, 2.48  # i muri tra ufficio e atrio, tra atrio e sala
+		self.tramezzo_z_porta(vs, vs + p, cb, zi, zi - 0.75, mat, "scala", 1)
+		self.tramezzo_x(vs + p, ux + p, cf, cf + p, 0.0, ceil, [-3.6], mat, True, "ufficio", verso=1)
+		self.tramezzo_x(ax, xi, cf, cf + p, 0.0, ceil, [3.6], mat, True, "sala", verso=1)
+		self.tramezzo_z(ux, ux + p, cf + p, zi, 0.0, mat)
+		self.tramezzo_z(ax, ax + p, cf + p, zi, 0.0, mat)
+		b1, b2, b3 = -5.1, -1.3, 5.3  # i muri tra archivio, biblioteca, aula e bagno
+		self.tramezzo_x(-xi, xi, cb - p, cb, 0.0, ceil, [-5.8, -3.14, -0.5, 6.1], mat, True, ["archivio", "biblioteca", "aula", "bagno_pubblico"])
+		for bx in (b1, b2, b3):
+			self.tramezzo_z(bx, bx + p, -zi, cb - p, 0.0, mat)
+		vano("scala", -xi, vs, sz0, zi)
+		vano("corridoio", vs + p, xi, cb, cf)
+		vano("atrio", ux + p, ax, cf, zi)
+		vano("ufficio", vs + p, ux, cf + p, zi)
+		vano("sala", ax + p, xi, cf + p, zi)
+		vano("archivio", -xi, b1, -zi, cb - p)
+		vano("biblioteca", b1 + p, b2, -zi, cb - p)
+		vano("aula", b2 + p, b3, -zi, cb - p)
+		vano("bagno_pubblico", b3 + p, xi, -zi, cb - p)
+		# --- di sopra: il corridoio davanti alla cima della scala, poi le stanze
+		ux0 = self.stair_x()[1]
+		uf, ub = sz0, sz0 - 1.35
+		self.tramezzo_z(ux0, ux0 + p, uf, zi, hg, upper)
+		self.tramezzo_x(ux0, xi, uf - p, uf, hg, top, [-5.8, -0.8, 4.6], upper, [False, True, True], ["cucina", "salotto", "studio"], tetto=True, verso=1)
+		self.tramezzo_x(-xi, xi, ub - p, ub, hg, top, [-5.8, -4.1, 1.3, 5.5], upper, True, ["bagno", "camera", "ospiti", "guardaroba"], tetto=True)
+		f1, f2 = -1.7, 3.6
+		g1, g2, g3 = -5.1, 0.4, 4.6
+		for wx in (f1, f2):
+			self.tramezzo_z(wx, wx + p, uf, zi, hg, upper)
+		for wx in (g1, g2, g3):
+			self.tramezzo_z(wx, wx + p, -zi, ub - p, hg, upper)
+		vano("pianerottolo", -xi, xi, ub, uf - p, 1)
+		vano("cucina", ux0 + p, f1, uf, zi, 1)
+		vano("salotto", f1 + p, f2, uf, zi, 1)
+		vano("studio", f2 + p, xi, uf, zi, 1)
+		vano("bagno", -xi, g1, -zi, ub - p, 1)
+		vano("camera", g1 + p, g2, -zi, ub - p, 1)
+		vano("ospiti", g2 + p, g3, -zi, ub - p, 1)
+		vano("guardaroba", g3 + p, xi, -zi, ub - p, 1)
+
+
+def _casa_del_sindaco(h: House, extra: Mesh, col: Mesh) -> dict:
+	"""L'appartamento di Aldo sopra il Comune. Restituisce i punti come arreda_sopra()."""
+	st, y = h.st, h.st.h_ground
+	zi = st.depth / 2 - st.wall_t
+	v = h.vani
+	sx0, sx1 = h.stair_x()
+	sz0, sz1 = h.stair_range()
+	punti: dict = {
+		"ingresso": (0.0, 0.0, st.depth / 2 + 1.2), "dentro": (0.0, 0.0, zi - 1.2),
+		"scala_giu": ((sx0 + sx1) / 2, 0.0, sz1 + 0.4), "scala_su": ((sx0 + sx1) / 2, y, sz0 - 0.5),
+	}
+	post = []
+	# camera: il letto contro il muro in fondo, comodino e baule
+	bx1 = v["camera"]["x1"] - 0.15
+	post.extend(letto(extra, col, bx1 - 1.0, bx1, -zi + 0.06, -zi + 2.0, y))
+	punti["letto"] = (bx1 - 1.4, y, -zi + 1.0)
+	h.contenitori.append({"kind": "baule", "pos": (v["camera"]["x0"] + 0.6, y, -zi + 0.4), "rot": 0.0})
+	h.contenitori.append({"kind": "comodino", "pos": (bx1 - 1.32, y, -zi + 0.22), "rot": 0.0})
+	# il letto degli ospiti, che nessuno usa da anni
+	letto(extra, col, v["ospiti"]["x1"] - 1.15, v["ospiti"]["x1"] - 0.15, -zi + 0.06, -zi + 2.0, y)
+	# guardaroba: scaffali lungo il muro in fondo
+	g = v["guardaroba"]
+	scaffale(extra, col, g["x0"] + 0.1, g["x1"] - 0.1, -zi, 1, y=y, merce=False)
+	# bagno
+	bx = v["bagno"]["x0"]
+	post.append(catino(extra, col, bx, y, -zi + 0.6, 1))
+	wc = gabinetto(extra, col, bx, y, -zi + 1.75, 1)
+	post.append(wc)
+	punti["luce_bagno"] = (bx + 0.5, y + 1.75, -zi + 1.4)
+	h.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": wc[1:4], "size": (0.42, 0.45, 0.42)})
+	# cucina: lavello, fornello e frigo in fila sul muro verso il corridoio
+	k = v["cucina"]
+	sink = k["x0"] + 1.9
+	_sopra(lavello, h, extra, col, sink, k["z0"], 1)
+	punti["acqua"] = (sink, y, k["z0"] + 1.0)
+	c = _sopra(fornello, h, extra, col, sink + 0.5, sink + 1.5, k["z0"])
+	post.append(("cucina", c[0], y, c[2], c[3]))
+	h.contenitori.append({"kind": "frigo", "pos": (sink + 1.95, y, k["z0"] + 0.32), "rot": 0.0})
+	h.contenitori.append({"kind": "credenza", "pos": (k["x1"] - 0.7, y, zi - 0.24), "rot": math.pi})
+	seats = _sopra(tavolata, h, extra, col, (k["x0"] + k["x1"]) / 2, 3.0, 0.7)
+	sedili = [(sx, y, sz, yaw) for sx, _sy, sz, yaw in seats]
+	# salotto: due panche con il tavolo basso, libri al muro; il balcone dei discorsi
+	s = v["salotto"]
+	scaffale_lato(extra, col, s["x1"], 1.2, 3.4, -1, y=y, h=1.6, merce=False, libri=True)
+	_sopra(panca, h, extra, col, s["x0"] + 0.35, 2.2, 0.9)
+	for dz in (-0.45, 0.45):
+		sedili.append((s["x0"] + 0.35, y, 2.2 + dz, -math.pi / 2))
+	# studio: la scrivania dove Aldo prova i discorsi
+	d = v["studio"]
+	scrivania(extra, col, 5.9, 3.0, half_x=0.4, half_z=0.7, y=y)
+	sedia(extra, col, 6.6, 3.0, (-1.0, 0.0), y=y)
+	scaffale_lato(extra, col, d["x0"], 1.6, 4.2, 1, y=y, merce=False, libri=True)
+	punti["postazioni"] = [(*p, CASA_SOPRA) for p in post]
+	punti["sedili"] = [(*p, CASA_SOPRA) for p in sedili]
+	return punti
+
+
 def municipio() -> tuple[House, Mesh, Mesh]:
-	"""Il Comune: piano terra di pietra chiara con l'ufficio del sindaco e la scuoletta,
-	sopra l'appartamento del sindaco. Il balcone di ferro per i discorsi, il tricolore,
-	l'orologio fermo sul timpano e il campaniletto a vela sul colmo."""
+	"""Il Comune, l'edificio più grande del paese (16×12 m): atrio, ufficio del sindaco,
+	sala del consiglio, scuoletta, biblioteca, archivio e bagno; sopra, l'appartamento del
+	sindaco con la sua porta. Il balcone di ferro per i discorsi, il tricolore, l'orologio
+	fermo sul timpano e il campaniletto a vela sul colmo. La pianta è in Municipio."""
+	W, D = 16.0, 12.0
+
+	def front(x: float, half: float = 0.4) -> tuple[float, float]:
+		return (x + W / 2 - half, x + W / 2 + half)
+
+	def back(x: float, half: float = 0.4) -> tuple[float, float]:
+		return (W / 2 - x - half, W / 2 - x + half)
+
 	st = Style(
-		width=10.0, depth=8.0, h_ground=3.0, h_upper=2.5, pitch_deg=24, overhang=0.6,
+		width=W, depth=D, h_ground=3.2, h_upper=2.5, pitch_deg=24, overhang=0.6,
 		ground_mat="pietra_chiara", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
 		floor_mat="ceppi", upper_floor_mat="legno", roof_mat="piode",
 		shutter_mat="verde_scuri", frame_mat="pietra_chiara", log_corners=False, quoins=True,
-		balcony=True, balcony_mat="ferro", stair_side=-1, door_s=0.5,
-		windows={"front": 2, "back": 2, "left": 1, "right": 2},
-		upper_windows={"front": 2, "back": 2, "left": 1, "right": 1},
+		balcony=True, balcony_mat="ferro", stair_side=-1, door_s=0.5, scala_davanti=1.5,
+		piante=True, windows={}, upper_windows={},
+		extra_openings=[
+			("front", *front(-7.12, 0.45), 0.0, 2.1, "porta"),  # la porta di casa del sindaco
+			*[("front", *front(x), 1.0, 2.0, "finestra") for x in (-4.5, 4.0, 6.2)],
+			# in biblioteca la finestra che si apre: l'ingresso alternativo
+			*[("back", *back(x), 1.0, 2.0, "finestra") for x in (-3.14, -0.3, 4.6, 6.5)],
+			*[("right", s - 0.4, s + 0.4, 1.0, 2.0, "finestra") for s in (2.4, 5.75)],
+		],
+		extra_upper=[
+			*[("front", *front(x, 0.35), 0.8, 1.7, "finestra") for x in (-4.2, 5.6)],
+			*[("back", *back(x, 0.35), 0.8, 1.7, "finestra") for x in (-6.4, -2.4, 2.0)],
+			("right", 2.3, 3.0, 0.8, 1.7, "finestra"),
+		],
 	)
-	h = House(st).build()
+	h = Municipio(st).build()
+	# le stanze di tutti restano spalancate, quella di Aldo ha il suo nome
+	for d in h.doors:
+		if d.get("node") in ("porta_aula", "porta_biblioteca", "porta_sala"):
+			d["aperta"] = True
+	h.doors[1].update({"node": "porta_casa_aldo", "interna": True})
 	extra, col = Mesh(), Mesh()
-	h.punti = arreda_sopra(h, extra, col)
-	W, D, t = st.width, st.depth, st.wall_t
+	h.punti = _casa_del_sindaco(h, extra, col)
+	t = st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
+	v = h.vani
 	post = h.punti["postazioni"]
-	# --- la scuoletta, nella metà di fondo: lavagna, cattedra e tre banchi
-	lx = 0.0
+	sedili = []
+	oggetti = h.punti.setdefault("oggetti", [])
+	# --- la scuoletta: lavagna, cattedra e tre banchi
+	lx = AULA_X
 	extra.box((lx - 1.25, 0.85, -zi), (lx + 1.25, 2.1, -zi + 0.04), "legno")
 	extra.box((lx - 1.18, 0.92, -zi + 0.04), (lx + 1.18, 2.03, -zi + 0.06), "erba_scura")
 	extra.box((lx - 1.2, 0.85, -zi + 0.04), (lx + 1.2, 0.89, -zi + 0.14), "legno_scuro")
-	extra.box((lx - 0.6, 0.89, -zi + 0.08), (lx - 0.5, 0.91, -zi + 0.11), "bianco")  # il gesso
-	# due righe scritte col gesso: i conti di ieri
-	for k, w in enumerate((1.2, 0.8)):
-		extra.box((lx - 0.95, 1.75 - k * 0.22, -zi + 0.065), (lx - 0.95 + w, 1.78 - k * 0.22, -zi + 0.075), "bianco")
 	post.append(("insegnare", lx, 0.0, -zi + 0.85, math.pi))  # alla lavagna, rivolta ai banchi
 	# cattedra sulla pedana, di lato
-	cx, cz = -3.0, -zi + 1.15
+	cx, cz = lx + 2.35, -zi + 1.15
 	extra.box((cx - 0.75, 0, cz - 0.9), (cx + 0.75, 0.12, cz + 0.6), "legno")
 	col.box((cx - 0.75, 0, cz - 0.9), (cx + 0.75, 0.12, cz + 0.6), "legno")
 	scrivania(extra, col, cx, cz - 0.25, half_x=0.6, half_z=0.3, y=0.12)
-	carte(extra, cx - 0.2, 0.9, cz - 0.25, 2, 1)
-	extra.prism_y((cx + 0.35, 0, cz - 0.2), 0.08, 8, 0.9, 1.0, "mela")  # la mela sulla cattedra
 	sedia(extra, col, cx, cz + 0.3, (0.0, -1.0), y=0.12)
-	sedili = []
-	for bx in (-1.5, 0.0, 1.5):
-		bz = -0.55
-		# banco di legno a due posti con il piano inclinato e il calamaio
+	oggetti.append(("mela", cx + 0.35, 0.92, cz - 0.2, 0.0, ""))  # la mela sulla cattedra
+	for k in (-1, 0, 1):
+		bx, bz = lx + k * 1.5, BANCHI_Z
+		# banco di legno a due posti con il piano inclinato
 		extra.box((bx - 0.55, 0.62, bz - 0.22), (bx + 0.55, 0.68, bz + 0.22), by_normal("legno_chiaro", "legno"))
 		extra.box((bx - 0.5, 0.0, bz - 0.2), (bx - 0.44, 0.62, bz + 0.2), "ferro")
 		extra.box((bx + 0.44, 0.0, bz - 0.2), (bx + 0.5, 0.62, bz + 0.2), "ferro")
-		extra.prism_y((bx + 0.35, 0, bz - 0.12), 0.025, 6, 0.68, 0.72, "nero")
 		col.box((bx - 0.55, 0, bz - 0.22), (bx + 0.55, 0.68, bz + 0.22), "legno")
 		panca(extra, col, bx, bz + 0.5, half_z=0.55, along_z=False)
 		for dx in (-0.27, 0.27):
 			sedili.append((bx + dx, 0.0, bz + 0.5, 0.0))
-			if bx == 0.0:
+			if k == 0:
 				# il banco di mezzo, davanti alla maestra: i posti degli scolari (Michele e Nino),
 				# rivolti alla lavagna (−Z). Coincidono con i posti a sedere.
 				post.append(("banco_scuola", bx + dx, 0.0, bz + 0.5, 0.0))
-	# carta geografica d'Italia appesa (un rettangolo verde e azzurro)
-	extra.box((-xi, 1.1, -2.6), (-xi + 0.03, 2.0, -1.9), "crema")
-	extra.box((-xi + 0.03, 1.2, -2.5), (-xi + 0.045, 1.9, -2.0), "azzurro")
-	extra.obox((-xi + 0.05, 1.55, -2.25), (0, 0.9, -0.4), (0, 0.4, 0.9), 0.55, 0.12, 0.01, "erba")
-	# --- l'ufficio del sindaco, nella metà davanti a destra
-	ox, oz = 3.3, 1.2
+	# carta geografica d'Italia appesa al muro della biblioteca
+	mx = v["aula"]["x0"]
+	extra.box((mx, 1.1, -4.4), (mx + 0.03, 2.0, -3.7), "crema")
+	extra.box((mx + 0.03, 1.2, -4.3), (mx + 0.045, 1.9, -3.8), "azzurro")
+	extra.obox((mx + 0.05, 1.55, -4.05), (0, 0.9, -0.4), (0, 0.4, 0.9), 0.55, 0.12, 0.02, "erba")
+	# --- l'ufficio del sindaco: scrivania verso la porta, ritratto alle spalle, schedario
+	ox, oz = SCRIVANIA_SINDACO
+	wx = v["ufficio"]["x0"]
 	scrivania(extra, col, ox, oz, half_x=0.4, half_z=0.7)
-	carte(extra, ox - 0.1, 0.78, oz + 0.25, 4, 2)
-	extra.box((ox - 0.15, 0.78, oz - 0.35), (ox - 0.05, 0.84, oz - 0.25), "legno_scuro")  # il timbro
-	extra.box((ox - 0.18, 0.78, oz - 0.55), (ox + 0.02, 0.8, oz - 0.42), "nero")  # il tampone
-	# bandierina sulla scrivania
-	extra.box((ox + 0.25, 0.78, oz - 0.55), (ox + 0.27, 1.1, oz - 0.53), "ottone")
-	for k, c in enumerate(TRICOLORE):
-		extra.box((ox + 0.27, 0.95, oz - 0.53 + k * 0.06), (ox + 0.28, 1.08, oz - 0.47 + k * 0.06), c)
-	sedia(extra, col, ox + 0.65, oz, (-1.0, 0.0))
-	post.append(("timbrare", ox + 0.65, 0.0, oz, math.pi / 2))  # seduto, rivolto alla stanza (−X)
-	# ritratto del presidente sopra la scrivania, e lo schedario di ferro
-	extra.box((xi - 0.03, 1.55, oz - 0.5), (xi, 2.15, oz + 0.1), "ottone")
-	extra.box((xi - 0.045, 1.6, oz - 0.45), (xi - 0.03, 2.1, oz + 0.05), "pietra")
-	extra.box((xi - 0.5, 0, -1.4), (xi, 1.3, -0.8), by_normal("acciaio_scuro", "acciaio"))
-	col.box((xi - 0.5, 0, -1.4), (xi, 1.3, -0.8), "ferro")
+	sedia(extra, col, ox - 0.65, oz, (1.0, 0.0))
+	post.append(("timbrare", ox - 0.65, 0.0, oz, -math.pi / 2))  # seduto, rivolto alla stanza (+X)
+	extra.box((wx, 1.55, oz - 0.3), (wx + 0.03, 2.15, oz + 0.3), "ottone")
+	extra.box((wx + 0.03, 1.6, oz - 0.25), (wx + 0.045, 2.1, oz + 0.25), "pietra")
+	ex = v["ufficio"]["x1"]
+	extra.box((ex - 0.5, 0, 2.3), (ex, 1.3, 2.9), by_normal("acciaio_scuro", "acciaio"))
+	col.box((ex - 0.5, 0, 2.3), (ex, 1.3, 2.9), "ferro")
 	for k in range(3):
-		extra.box((xi - 0.51, 0.2 + k * 0.38, -1.25), (xi - 0.5, 0.25 + k * 0.38, -0.95), "acciaio")
-	# l'archivio comunale, contro il muro di destra verso il fondo
-	h.contenitori.append({"kind": "credenza", "pos": (xi - 0.24, 0.0, -2.4), "rot": -math.pi / 2, "name": "Archivio comunale"})
-	# la biblioteca comunale: uno scaffale di libri basso contro il muro di destra, tra lo
-	# schedario e la scrivania; sopra, la guida ai funghi (senza padrone: è di tutti, si
-	# prende in prestito) che serve per la missione dei porcini di Tóni (MushroomLore)
-	scaffale_lato(extra, col, xi, -0.7, 0.4, -1, h=1.35, merce=False, libri=True)
-	h.punti.setdefault("oggetti", []).append(("guida_funghi", xi - 0.2, 1.4, -0.15, math.pi / 2, ""))
-	# panca d'attesa sotto la finestra davanti
-	panca(extra, col, 2.6, zi - 0.35, half_z=0.7, along_z=False)
-	for dx in (-0.35, 0.35):
-		sedili.append((2.6 + dx, 0.0, zi - 0.35, math.pi))
+		extra.box((ex - 0.52, 0.2 + k * 0.38, 2.45), (ex - 0.5, 0.25 + k * 0.38, 2.75), "acciaio")
+	# --- la sala del consiglio: il tavolo lungo con le panche, la sedia del sindaco a capotavola
+	sx = (v["sala"]["x0"] + xi) / 2
+	sedili.extend(tavolata(extra, col, sx, 3.4, 1.3))
+	sedia(extra, col, sx, 5.1, (0.0, -1.0))
+	sedili.append((sx, 0.0, 5.1, 0.0))
+	# --- la biblioteca: libri sui due muri e il tavolo per leggere. Sullo scaffale basso la
+	# guida ai funghi (senza padrone: è di tutti, si prende in prestito) che serve per la
+	# missione dei porcini di Tóni (MushroomLore)
+	b = v["biblioteca"]
+	scaffale_lato(extra, col, b["x0"], -5.2, -1.9, 1, merce=False, libri=True)
+	scaffale_lato(extra, col, b["x1"], -4.9, -1.9, -1, h=1.35, merce=False, libri=True)
+	oggetti.append(("guida_funghi", b["x1"] - 0.2, 1.4, -3.4, math.pi / 2, ""))
+	lib_x = (b["x0"] + b["x1"]) / 2
+	tavolo(extra, col, lib_x, -3.3)
+	for side in (-1, 1):
+		oggetti.append(("sgabello", lib_x + side * 0.62, 0.05, -3.3, 0.0, ""))
+	# --- l'archivio comunale: faldoni al muro e la credenza chiusa in fondo
+	a = v["archivio"]
+	scaffale_lato(extra, col, a["x0"], -4.9, -1.5, 1, merce=False, libri=True)
+	h.contenitori.append({"kind": "credenza", "pos": (a["x1"] - 0.75, 0.0, -zi + 0.24), "rot": 0.0, "name": "Archivio comunale"})
+	# --- il bagno di tutti, in fondo al corridoio
+	catino(extra, col, xi, 0.0, -2.4, -1)
+	wc = gabinetto(extra, col, xi, 0.0, -4.3, -1)
+	h.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": wc[1:4], "size": (0.42, 0.45, 0.42)})
+	# --- l'atrio: la panca di chi aspetta il sindaco
+	panca(extra, col, v["atrio"]["x1"] - 0.3, 3.0, half_z=0.9)
+	for dz in (-0.5, 0.5):
+		sedili.append((v["atrio"]["x1"] - 0.3, 0.0, 3.0 + dz, math.pi / 2))
 	h.punti["sedili"] = sedili + h.punti["sedili"]
 	# --- fuori: insegna, bandiera, orologio, campaniletto, lapide
 	h.punti["insegna"] = (0.0, 2.55, D / 2 + 0.07)

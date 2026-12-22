@@ -48,7 +48,7 @@ LAYOUT = [
 	("casa_don_livio", 262, 20.0),
 	("casa_ernesto", 307, 19.5),
 	# gli edifici dei nuovi abitanti (scheda 14), nel secondo giro attorno alla piazza
-	("municipio", 284, 31.5),
+	("municipio", 244, 35.0),  # 16×12 m, tra la chiesa e la canonica: si vede dalla piazza
 	("caserma", 345, 30.5),
 	("negozio", 10, 30.5),
 	("casa_maestra", 168, 29.0),
@@ -133,7 +133,7 @@ FERMATA = (3.6, 36.0)
 # dopo la fermata, con l'apertura verso la strada (+X): (x, z, rotazione)
 RIPARO = (-6.0, 38.5, math.pi / 2)
 # la bacheca delle ordinanze davanti al municipio, a destra della porta (coordinate dell'edificio)
-BACHECA_ORDINANZE = (2.7, 0.0, 5.0)
+BACHECA_ORDINANZE = (2.7, 0.0, 7.0)
 # l'armeria (genera_armeria.py + world/armeria.tscn), oltre la fermata, con la porta verso la strada (−X)
 ARMERIA = (15.0, 46.0)  # fermata della corriera, sulla strada che arriva da sud
 # davanti alla cassetta della posta della fermata (coordinate del modello, guarda verso −Z)
@@ -546,7 +546,12 @@ def _scena_oggetto(kind: str) -> str:
 
 
 # Come si chiamano a schermo le porte interne delle case a stanze (kit_casa.interni).
-NOMI_PORTE_INTERNE = {"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta"}
+NOMI_PORTE_INTERNE = {
+	"porta_casa_aldo": "Porta di casa di Aldo", "porta_scala": "Porta delle scale", "porta_ufficio": "Ufficio del sindaco",
+	"porta_sala": "Sala del consiglio", "porta_archivio": "Archivio", "porta_biblioteca": "Biblioteca", "porta_aula": "Aula",
+	"porta_bagno_pubblico": "Bagno", "porta_salotto": "Porta del salotto", "porta_studio": "Porta dello studio",
+	"porta_ospiti": "Porta della camera degli ospiti", "porta_guardaroba": "Porta del guardaroba",
+	"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta"}
 
 
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
@@ -561,6 +566,8 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				# gli abitanti la aprono da soli
 				node = f"{d['node']}_{name}"
 				props = {"display_name": NOMI_PORTE_INTERNE.get(d["node"], "Porta"), "angle": 100.0}
+				if d.get("aperta"):
+					props["start_open"] = True  # le stanze di tutti: aula, biblioteca, sala
 			elif d.get("node"):
 				# porta interna con il suo nome (la cella della caserma): chiusa, la serratura
 				# arriva con chi ne ha la chiave
@@ -694,6 +701,17 @@ def muri(house) -> str:
 	return f"metadata/muri = Vector2({house.st.width:.3f}, {house.st.depth:.3f})"
 
 
+def controlla_terreno(name: str, house, x: float, z: float, th: float) -> None:
+	"""Il terreno sotto un edificio deve stare sotto il pavimento (4 cm): se il versante ci
+	entra ci si ferma qui, invece di trovare l'erba in salotto."""
+	w, d = house.st.width / 2, house.st.depth / 2
+	for i in range(9):
+		for k in range(9):
+			dx, dz = rot_y(th, -w + i * w / 4, -d + k * d / 4)
+			if ground(x + dx, z + dz) > 0.03:
+				raise ValueError(f"{name}: il terreno sale sopra il pavimento, spostalo in LAYOUT")
+
+
 def main() -> None:
 	sc = Scene()
 	sc.subs.append('[sub_resource type="BoxShape3D" id="forma_fontana_bere"]\nsize = Vector3(3.5, 1.0, 3.5)\n')
@@ -714,6 +732,7 @@ def main() -> None:
 		x, z = polar(r, deg)
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
+		controlla_terreno(name, house, x, z, th)
 		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
 	bx, bz, b_th = BAITA
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
@@ -772,7 +791,7 @@ def main() -> None:
 		x, z = polar(r, deg)
 		put("botte", f"Botte{k + 1}", x, z, k)
 	# qualche albero tra le case (fuori dagli edifici della 0.7)
-	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (26, 240, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
+	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (38, 268, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
 		x, z = polar(r, deg)
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
 	# l'albero gigante: un abete bianco molto più alto di tutti gli altri, ben visibile dalla piazza

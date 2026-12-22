@@ -32,11 +32,11 @@ INDIZI: dict[str, tuple] = {
 	"lettera_del_provveditorato": ("in", "osteria", "credenza", 1),
 	"bozze_del_margaro": ("in", "casa_maestra", "baule", 1),
 	"scaffale_fiamma": ("p", "negozio", "dentro", 2.5),
-	"registro_del_fondo": ("a", "municipio", (0.0, 0.0, -2.8), 2.5),  # la cattedra della scuola
+	"registro_del_fondo": ("a", "municipio", (2.05, 0.0, -2.75), 2.5),  # la cattedra della scuola
 	"lettere_di_minaccia": ("in", "casa_maestra", "comodino", 1),
 	# --- Aldo ---
 	"lettera_della_provincia": ("in", "municipio", "credenza", 2),  # l'archivio comunale
-	"timbro_fatto_a_mano": ("a", "municipio", (3.95, 0.0, 1.2), 1.3),  # il banco dei timbri
+	"timbro_fatto_a_mano": ("a", "municipio", (-5.15, 0.0, 2.6), 1.3),  # il banco dei timbri
 	"ricevuta_dell_ordine": ("in", "municipio", "baule", 1),
 	"diploma_col_sigillo_storto": ("p", "municipio", "dentro", 2.0),
 	# --- Cuccurullo ---
@@ -50,7 +50,7 @@ INDIZI: dict[str, tuple] = {
 	"lettere_nel_breviario": ("a", "chiesa", (0.0, 0.2, -5.15), 1.2),  # sull'altare
 	# --- Ernesto e la miniera ---
 	"quaderno_delle_consegne": ("in", "municipio", "credenza", 2),
-	"registro_trasferte": ("a", "municipio", (3.95, 0.0, 1.2), 1.3),
+	"registro_trasferte": ("a", "municipio", (-5.15, 0.0, 2.6), 1.3),
 	"chiave_cancello_miniera": ("in", "municipio", "credenza", 2),
 	"banconote_nella_busta": ("p", "chiesa", "dentro", 1.5),
 	"cristallo_azzurro": ("p", "casa_ernesto", "cantina", 1.5),
@@ -58,7 +58,7 @@ INDIZI: dict[str, tuple] = {
 	"latta_nel_pollaio": ("in", "casa_ernesto", "baule", 1),
 	"spago_alla_fermata": ("m", "panca_fermata", 1.3),
 	"puzza_di_chimica": ("p", "casa_ernesto", "attaccapanni", 0.0),  # l'attaccapanni nell'angolo dell'ingresso
-	"disegno_di_michele": ("a", "municipio", (0.0, 0.0, -2.8), 2.5),
+	"disegno_di_michele": ("a", "municipio", (2.05, 0.0, -2.75), 2.5),
 	"quaderno_del_nonno": ("in", "casa_giulia", "baule", 1),
 	"alambicco": ("p", "casa_ernesto", "cantina", 1.5),
 	"odore_in_cantina": ("p", "casa_ernesto", "cantina", 2.0),
@@ -120,8 +120,8 @@ INDIZI: dict[str, tuple] = {
 	# --- Michele ---
 	# TODO(milestone 2): nella storia è "sotto il ponte"; il ponte arriva con la mappa nuova
 	"latta_sotto_il_ponte": ("m", "carretto", 1.2),
-	"quaderno_nel_banco": ("a", "municipio", (0.0, 0.0, -2.8), 3.5),
-	"disegno_in_classe": ("a", "municipio", (0.0, 0.0, -2.8), 2.5),
+	"quaderno_nel_banco": ("a", "municipio", (2.05, 0.0, -2.75), 3.5),
+	"disegno_in_classe": ("a", "municipio", (2.05, 0.0, -2.75), 2.5),
 	"matite_consumate": ("p", "casa_ernesto", "letto_michele", 1.3),  # il letto di Michele
 }
 

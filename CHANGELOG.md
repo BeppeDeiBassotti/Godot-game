@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Case e stanze (0.10)
+- **Municipio molto più grande** (PR #NUM): da 10×8 a 16×12 metri, con una stanza per ogni uso. Sotto: atrio con la panca d'attesa, ufficio del sindaco, sala del consiglio, aula della scuoletta, biblioteca con il tavolo per leggere (la guida ai funghi è lì), archivio e bagno. Sopra, la casa di Aldo: cucina, salotto con il balcone, studio, camera, camera degli ospiti, guardaroba e bagno, con la sua porta sulla facciata e un'altra dall'ufficio. Ora sta tra la chiesa e la canonica: al posto di prima, così grande, finiva dentro la montagna.
 - **Case con stanze vere** (PR #337): le sei case (Ernesto, Rosa, Don Livio, Giulia, Ottavio e la casa della zia) sono più grandi, circa 8×9,5 m, e hanno muri interni con le porte: di sotto la cucina e una stanza dietro la scala (la dispensa di Ernesto, il tinello di Rosa, lo studio di Don Livio, la camera oscura di Giulia), di sopra la camera, il pianerottolo, il bagno con la sua porta e una stanza dietro (a casa di Ernesto è la camera di Michele, col suo letto). Le case attorno alla piazza si sono allargate un po' per starci. Le latrine di Ottavio, dell'osteria e della baita hanno quattro pareti e una porta. Il gioco ora sa stanza per stanza di chi è ogni posto e quanto è riservato (`data/terreno/stanze.json`): chi ci può stare arriva con la prossima PR.
 
 ### Interazione

@@ -342,6 +342,9 @@ func test_real_rooms_file_loads_clean() -> void:
 	assert_true(michele.keepers.has(&"michele"))
 	assert_eq(m.room(&"osteria_latrina").access, A.PUBLIC)
 	assert_eq(m.room(&"casa_giocatore_davanti").owner_id, P)
+	assert_eq(m.room(&"municipio_archivio").access, A.PRIVATE)
+	assert_eq(m.room(&"municipio_aula").access, A.PUBLIC)
+	assert_eq(m.room(&"municipio_cucina").place_id, &"casa_aldo", "di sopra è casa di Aldo")
 	# senza trasformazioni le coordinate sono quelle della casa: in cucina e in camera
 	assert_eq(m.room_at(Vector3(1.0, 0.0, 2.0)) != null, true)
 	for r: RoomInfo in m.rooms_of(&"casa_rosa"):

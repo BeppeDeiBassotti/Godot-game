@@ -80,7 +80,8 @@ RECINTO = (-62.0, 62.0)  # centro dello steccato del pascolo (26 x 20 m)
 # La baita del margaro con il recinto della capra (genera_paese.py, BAITA).
 # Il riparo di Bill e la fermata della corriera (genera_paese.py, RIPARO e FERMATA):
 # un cespuglio copriva la tettoia (05/12/2026).
-SGOMBRI = [(15.0, 46.0, 7.5), (-49.0, -22.0, 9.0), (-6.0, 38.5, 4.0), (3.6, 36.0, 3.5)]
+SGOMBRI = [(15.0, 46.0, 7.5), (-49.0, -22.0, 9.0), (-6.0, 38.5, 4.0), (3.6, 36.0, 3.5),
+	(-31.5, -15.3, 11.5)]  # il municipio (genera_paese.py, LAYOUT)
 RADURE = [(31.0, 1.1, 13.0), (-22.0, -72.0, 9.0), (T.MINE[0], T.MINE[1], 10.0), (-29.7, -26.8, 3.0), (CASCINA[0], CASCINA[1], 13.0), (RECINTO[0], RECINTO[1], 16.0)]
 
 
