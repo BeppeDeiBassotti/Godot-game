@@ -18,6 +18,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Merce sugli scaffali del negozio** (PR #327): gli scaffali della Pina, dietro il banco e lungo il muro, sono pieni di roba vera (pane, formaggio, salame, frutta, verdura, vino, torce, carte, giochi…): si vede, si prende e si ruba, con le solite conseguenze se qualcuno ti vede.
 
 ### IA NPC
+- **Ines finisce di cucinare e pranza** (PR #338): cucinare e rammendare in compagnia ora la svagano, come dice il suo carattere. Prima lo svago le finiva a zero e mollava le pentole e il pranzo per andare a passeggio nel bosco: in due settimane simulate saltava 22 impegni su 80, ora 1.
 - **La toma alla Pina a bottega aperta** (PR #338): il martedì e il sabato Tóni scendeva con la toma alle 15, trovava il negozio ancora chiuso (la Pina riapre alle 15:30) e se ne andava senza consegnarla. Ora arriva alle 15:45, poi va a bere il suo bicchiere all'osteria. Trovato con la prova lunga del 22/12.
 - **Discolparsi con l'appuntato e far incolpare l'altro**: se qualcuno ti mena e tu reagisci, all'appuntato puoi dire "Mi sono solo difeso" anche senza testimoni: la riga ha la percentuale di riuscita (più facile se si fida di te o sa che l'altro è uno che mena, più difficile se ha visto tutto). Se ti crede il caso si gira: se aveva visto l'altro menarti va a prendere lui e lo mette in cella.
 - **Insulti pesanti e minacce vere come righe**: in "Cambia registro…" ci sono "(Insulta) Sei un verme schifoso" e "(Minaccia sul serio) Ti ammazzo". Chi ha fegato e la mano lesta (Gigi, Giulia, Ines, Ottavio, Pina…) all'insulto ti mena; i bambini mai. "Ti ammazzo" conta come minaccia vera anche a mani vuote (con le conseguenze da cella), "Parla, o finisce male" resta una prepotenza.
@@ -42,6 +43,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Il tuo corpo non getta più ombra** in prima persona (era scura e fastidiosa, e con la torcia in mano si illuminava da sola); le ombre degli altri restano.
 
 ### Strumenti
+- **Viaggi persi spiegati** (PR #338): quando nella prova lunga un abitante non arriva mai dove voleva, il resoconto dice anche dov'è e cosa sta facendo il corpo.
 - **Copia la chat della sfera** (PR #310): nella finestra della sfera (F2) il pulsante "Copia chat" mette tutta la conversazione negli appunti, da incollare con Ctrl+V.
 - **I dialoghi nel registro della partita** (PR #296): il registro (F4 e file in `registri/`) scrive ogni dialogo battuta per battuta: con chi parli, il suo umore e la stima per te, le righe che il gioco ti offre, quella che scegli, le frasi che scrivi e come le ha capite, cosa risponde l'abitante (e se ha parlato Claude), le scene scritte. Prima c'era solo "hai parlato con Gigi". Sistemata anche la grammatica delle righe: niente più "Gigi trova tu in casa" o "Rosa ora è terrorizzato" (il giocatore è "il giocatore", gli umori sono nomi: terrore, spavento, rabbia).
 

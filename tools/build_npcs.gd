@@ -963,9 +963,11 @@ func ines() -> NpcDefinition:
 	d.pantry_start = 3
 	d.needs = needs({&"socialita": &"sociability"})
 	d.actions = common(&"casa_ernesto", [[22.5, 24.0], [0.0, 6.5]], [[6.5, 7.0]], [[7.0, 7.5], [12.5, 13.5], [19.5, 20.5]])
+	# cucinare e rammendare in compagnia le piacciono (e la svagano): senza, lo svago le finiva
+	# a zero e mollava pentole e pranzo per andare a passeggio nel bosco
 	d.actions.append_array([
-		at_station(act(A, &"cucinare", "Cucinare per casa", &"cucinare", &"casa_ernesto", 1.0, 1.0, {&"scopo": 18.0}, [window(10.0, 12.5)], [[11.0, 12.0]]), &"cucina"),
-		act(T, &"rammendare", "Rammendare in piazza con chi passa", &"seduto_panca", &"piazzetta", 1.5, 0.9, {&"scopo": 10.0, &"socialita": 18.0}, [window(14.5, 18.0)], [[15.0, 17.0]]),
+		at_station(act(A, &"cucinare", "Cucinare per casa", &"cucinare", &"casa_ernesto", 1.0, 1.0, {&"scopo": 18.0, &"divertimento": 12.0}, [window(10.0, 12.5)], [[11.0, 12.0]]), &"cucina"),
+		act(T, &"rammendare", "Rammendare in piazza con chi passa", &"seduto_panca", &"piazzetta", 1.5, 0.9, {&"scopo": 10.0, &"socialita": 18.0, &"divertimento": 10.0}, [window(14.5, 18.0)], [[15.0, 17.0]]),
 		act(A, &"faccende", "Le faccende di casa", &"armeggiare", &"casa_ernesto", 1.0, 0.6, {&"scopo": 14.0}, [window(8.0, 11.0)], [[8.0, 10.0]]),
 		act(T, &"osteria", "Un bicchiere all'osteria", &"bere_seduto", &"osteria", 1.0, 0.3, {&"socialita": 15.0, &"divertimento": 10.0}, [need_c(&"socialita"), window(18.0, 22.0)], [[19.0, 21.0]]),
 		sunday_mass(1.2),
