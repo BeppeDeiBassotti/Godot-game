@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Combattimento
+- **L'arena degli zombie è a nord, con l'armeria** (PR #336): sali per la strada nord oltre il bivio della miniera. Sulla destra c'è la vecchia armeria, spostata dalla fermata, con le stesse armi; un centinaio di metri più su, a sinistra, un sentiero porta alla cava infossata con la leva che chiama l'orda. Gli zombie che vagano stanno un po' più in là, nel bosco oltre la cava, e sono tre invece di otto; da lì ogni tanto uno scende in paese di notte. La scena di prova dell'arena resta.
 - **Sangue, bende e stecca; ti soccorrono** (PR #333): le ferite da lama e da sparo sanguinano e tolgono salute col tempo (al busto e alla testa di più); a zero un abitante resta moribondo, tu muori e ti risvegli. Le **bende** fermano il sangue, la **stecca** ti rimette in piedi zoppicando: si usano col clic e due rotoli di bende e una stecca li trovi nella credenza di casa tua, altri nell'armadietto del medico. Se non ti reggi sulle gambe, un abitante che ti vede (il medico per primo) viene a soccorrerti, a meno che non ce l'abbia con te.
 
 ### Mondo
