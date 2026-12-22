@@ -36,7 +36,7 @@ const STANDING_STRENGTH := 0.6
 ## convive da anni, non ruba qualcosa ogni settimana.
 const STANDING_SPITE := 0.15
 ## Quanto pesa sul polso del paese rispetto a un rancore nato adesso.
-const STANDING_TENSION := 0.3
+const STANDING_TENSION := 0.1
 ## Peso, in chi ascolta, del ricordo "ha parlato male di X" detto senza un fatto.
 const SLANDER := -8.0
 
