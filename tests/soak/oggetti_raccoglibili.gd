@@ -97,11 +97,15 @@ func _can_be_seen(item: RigidBody3D) -> bool:
 
 ## Prende il piatto in fondo a una pila di tre, su una credenza.
 func _pull_the_bottom() -> void:
-	for item in _items:
-		if item.get(&"item_id") == &"piatto":
-			_pile.append(item)
-			if _pile.size() == 3:
-				break
+	var plates := _items.filter(func(item: RigidBody3D) -> bool: return item.get(&"item_id") == &"piatto")
+	for base: RigidBody3D in plates:
+		# un piatto da solo su un tavolo non è una pila: servono tre vicini
+		_pile.assign(plates.filter(func(p: RigidBody3D) -> bool:
+			return p.global_position.distance_to(base.global_position) < 0.15))
+		if _pile.size() >= 3:
+			_pile.sort_custom(func(p: RigidBody3D, q: RigidBody3D) -> bool: return p.global_position.y < q.global_position.y)
+			_pile.resize(3)
+			break
 	if _pile.size() < 3:
 		_problem("non trovo la pila di piatti")
 		return
