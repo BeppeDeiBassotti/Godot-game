@@ -1299,7 +1299,7 @@ transform = Transform3D(0.4695, 0, -0.8829, 0, 1.0000, 0, 0.8829, 0, 0.4695, 10.
 container_id = &"credenza_player"
 owner_id = &"player"
 place_id = &"casa_giocatore"
-content_ids = Array[StringName]([&"lettera_zia", &"chiave_casa_giocatore", &"pane", &"formaggio", &"mela", &"mela", &"borraccia", &"torcia", &"fiaccola", &"lanterna"])
+content_ids = Array[StringName]([&"lettera_zia", &"chiave_casa_giocatore", &"pane", &"formaggio", &"mela", &"mela", &"borraccia", &"torcia", &"fiaccola", &"lanterna", &"bende", &"bende", &"stecca"])
 
 [node name="materasso_casa_giocatore" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(-0.8829, 0, -0.4695, 0, 1.0000, 0, 0.4695, 0, -0.8829, 11.641, 0.000, 15.556)
@@ -2389,7 +2389,7 @@ container_id = &"credenza_ettore_2"
 owner_id = &"ettore"
 place_id = &"ambulatorio"
 display_name = "Armadietto dei farmaci"
-content_ids = Array[StringName]([&"arnica", &"arnica", &"grappa"])
+content_ids = Array[StringName]([&"arnica", &"arnica", &"grappa", &"bende", &"bende", &"bende", &"stecca", &"stecca"])
 
 [node name="gabinetto_ambulatorio" type="StaticBody3D" parent="Navigazione/Contenitori"]
 transform = Transform3D(0.9781, 0, 0.2079, 0, 1.0000, 0, -0.2079, 0, 0.9781, -8.124, 2.800, -24.803)
@@ -3621,11 +3621,11 @@ transform = Transform3D(0.2924, 0, -0.9563, 0, 1.0000, 0, 0.9563, 0, 0.2924, 14.
 owner_id = &"rosa"
 
 [node name="sacco_negozio_1" parent="Mobili" instance=ExtResource("120_sacco")]
-transform = Transform3D(-0.8660, 0, -0.5000, 0, 1.0000, 0, 0.5000, 0, -0.8660, 4.034, 0.020, 25.294)
+transform = Transform3D(-0.8660, 0, -0.5000, 0, 1.0000, 0, 0.5000, 0, -0.8660, 2.623, 0.020, 26.507)
 owner_id = &"pina"
 
 [node name="cassa_negozio_2" parent="Mobili" instance=ExtResource("118_cassa")]
-transform = Transform3D(-0.9848, 0, -0.1736, 0, 1.0000, 0, 0.1736, 0, -0.9848, 6.791, 0.020, 24.808)
+transform = Transform3D(-0.9848, 0, -0.1736, 0, 1.0000, 0, 0.1736, 0, -0.9848, 6.996, 0.020, 25.685)
 owner_id = &"pina"
 
 [node name="ceppo_casa_ernesto_1" parent="Mobili" instance=ExtResource("122_ceppo")]
