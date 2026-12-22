@@ -21,7 +21,7 @@ from edifici_paese import EDIFICI, pile_di_libri, ripiani, scaffale, scaffale_la
 from kit_casa import PT, UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, fix_coplanar, save_glb, write_palette  # noqa: E402
 from stanze_paese import CASE, COMUNI, MISTI  # noqa: E402
-from vestito_casa import Interni, Vestito, ombre, suddividi  # noqa: E402
+from vestito_casa import BAGNI, Interni, Vestito, ombre, suddividi  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
 
@@ -882,7 +882,7 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	fuori = vestito.costruisci()
 	fuori.colori = ombre(fuori, vestito.tinte, vis)
 	# dentro: pavimenti, perline, battiscopa e cornici; le stesse ombre anche su muri e mobili
-	pelle = Interni(house, name + "_dentro", usi(name))
+	pelle = Interni(house, name + "_dentro", usi(name), BAGNI.get(name, "piastrelle_bianche"))
 	dentro = pelle.costruisci()
 	dentro.colori = ombre(dentro, pelle.tinte, vis, portata=1.2, forza=1.5)
 	vis.faces = fix_coplanar(vis.faces)

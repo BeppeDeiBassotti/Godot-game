@@ -1004,7 +1004,20 @@ PAVIMENTI = {
 	"pietra": ["muro_a", "muro_b", "muro_d"],
 	"pietra_scura": ["muro_b", "muro_d", "muro_d"],
 	"pietra_chiara": CONCI,
-	"maiolica": ["calce_crema", "calce_crema", "scuro_azzurro"],
+	# ogni bagno è di un colore solo, con le mattonelle appena diverse tra loro
+	"piastrelle_bianche": ["piastrella_bianca_a", "piastrella_bianca_b"],
+	"piastrelle_azzurre": ["piastrella_azzurra_a", "piastrella_azzurra_b"],
+	"piastrelle_blu": ["piastrella_blu_a", "piastrella_blu_b"],
+}
+# il colore del bagno di ogni edificio (chi non c'è lo ha bianco)
+BAGNI = {
+	"casa_ernesto": "piastrelle_azzurre",
+	"casa_rosa": "piastrelle_blu",
+	"casa_giulia": "piastrelle_azzurre",
+	"casa_ottavio": "piastrelle_blu",
+	"casa_maestra": "piastrelle_azzurre",
+	"negozio": "piastrelle_blu",
+	"osteria": "piastrelle_azzurre",
 }
 
 
@@ -1014,7 +1027,7 @@ USI = {
 	"cucina": ("cotto", None, 0.0),
 	"dispensa": ("pietra", None, 0.0),
 	"cantina": ("pietra", None, 0.0),
-	"bagno": ("maiolica", "maiolica", 1.35),
+	"bagno": ("piastrelle", "piastrelle", 1.35),
 	"camera": (None, "perline", 0.95),
 	"tinello": (None, "perline", 0.95),
 	"studio": (None, "perline", 1.25),
@@ -1026,7 +1039,7 @@ USI = {
 	"aula": (None, "perline", 0.95),
 	"biblioteca": (None, "perline", 0.95),
 	"archivio": ("pietra", None, 0.0),
-	"bagno_pubblico": ("maiolica", "maiolica", 1.35),
+	"bagno_pubblico": ("piastrelle", "piastrelle", 1.35),
 	"salotto": (None, "perline", 0.95),
 	"corridoio": ("pietra_chiara", None, 0.0),
 	# gli altri edifici
@@ -1042,8 +1055,9 @@ class Interni(Vestito):
 	e davanzali. Legge i vani della casa (`House.vani`), le aperture e i tramezzi; una casa
 	senza vani è una stanza sola per piano. `usi` dice a cosa serve ogni vano."""
 
-	def __init__(self, house, seme: str, usi: dict[str, str] | None = None) -> None:
+	def __init__(self, house, seme: str, usi: dict[str, str] | None = None, bagno: str = "piastrelle_bianche") -> None:
 		super().__init__(house, seme)
+		self.bagno = bagno
 		self.usi = usi or {}
 
 	def costruisci(self) -> Mesh:
@@ -1083,6 +1097,8 @@ class Interni(Vestito):
 		h, st = self.h, self.st
 		alto = v["piano"] == 1
 		terra, fascia, quota = USI.get(self.usi.get(nome, ""), (None, None, 0.0))
+		if terra == "piastrelle":
+			terra = fascia = self.bagno
 		if st.ruined:
 			terra, fascia = None, None  # la casa della zia aspetta i lavori
 		stalla = not alto and st.floor_mat == "paglia"
@@ -1174,7 +1190,7 @@ class Interni(Vestito):
 		for s0, s1 in tratti:
 			qui = [o for o in ops if o.s1 > s0 + 0.02 and o.s0 < s1 - 0.02 and o.y1 > y0 + 0.05 and o.y0 < tetto]
 			if s1 - s0 > 0.1:
-				self._parete(muro, s0, s1, y0, tetto, qui, mat, 0.0, cima, battiscopa and fascia != "maiolica")
+				self._parete(muro, s0, s1, y0, tetto, qui, mat, 0.0, cima, battiscopa and not _piastrelle(fascia))
 				if fascia and mat not in LEGNI:
 					self._fascia(muro, s0, s1, y0, y0 + quota, qui, fascia)
 
@@ -1183,7 +1199,7 @@ class Interni(Vestito):
 		rng = self.rng
 		dentro = mul(muro.n, -1.0)
 		P = lambda s, y: muro.point(s, y, 0.0)
-		piastrelle = tipo == "maiolica"
+		piastrelle = _piastrelle(tipo)
 		cornice = 0.09
 		buchi = [type(o)(o.s0 - cornice, o.s1 + cornice, o.y0 - (0.07 if o.y0 > y0 + 0.3 else 0.0), o.y1 + 0.1, o.kind) for o in ops]
 		if piastrelle:
@@ -1200,13 +1216,19 @@ class Interni(Vestito):
 				if fila[0][0] + 0.1 < o.y0 < y1 and o.s0 >= s0 and o.s1 <= s1:
 					pezzi.append((0, fila[0][0], o.y0, o.s0, o.s1))
 		for i, a, b, p, q in pezzi:
+			if not piastrelle and q - p > 0.03:
+				# una tavola scura dietro: nelle fughe tra le perline non si vede il muro chiaro
+				self.pezzo([P(p + 0.006, a + 0.006), P(q - 0.006, a + 0.006), P(q - 0.006, b - 0.006), P(p + 0.006, b - 0.006)], dentro, 0.009, 0.001, "asse_scura_c")
 			k = max(1, round((q - p) / passo))
 			for j in range(k):
 				c, d = p + (q - p) * j / k + 0.004, p + (q - p) * (j + 1) / k - 0.004
 				if d - c < 0.02:
 					continue
-				self._tono(0.035 if piastrelle else 0.07)
-				colore = ("scuro_azzurro" if i == len(fila) - 1 else "calce_crema") if piastrelle else rng.choice(LEGNI["legno"])
+				self._tono(0.045 if piastrelle else 0.07)
+				if tipo == "maiolica":  # in cucina: bianca, con la fila in alto azzurra
+					colore = "scuro_azzurro" if i == len(fila) - 1 else "calce_crema"
+				else:
+					colore = rng.choice(PAVIMENTI[tipo] if piastrelle else LEGNI["legno"])
 				self.pezzo([P(c, a + 0.004), P(d, a + 0.004), P(d, b - 0.004), P(c, b - 0.004)], dentro, 0.018, 0.005, colore)
 		for p, q in self._liberi(s0, s1, y1, y1 + 0.05, buchi):
 			self._tono(0.03)
@@ -1278,9 +1300,13 @@ class Interni(Vestito):
 	def _lastricato(self, x0, z0, x1, z1, y, colori) -> None:
 		"""Mattonelle o lastre a corsi sfalsati."""
 		rng = self.rng
-		cotto = colori[0].startswith(("cotto", "calce"))
+		cotto = colori[0].startswith(("cotto", "piastrella"))
 		passo = 0.3 if cotto else 0.52
 		n = max(1, round((z1 - z0) / passo))
+		if colori[0].startswith("piastrella"):
+			# la malta sotto: nelle fughe non si vede il solaio di legno
+			self._tono(0.0)
+			self.pezzo([(x0, y - 0.012, z0), (x1, y - 0.012, z0), (x1, y - 0.012, z1), (x0, y - 0.012, z1)], UP, 0.014, 0.001, "malta_chiara")
 		for i in range(n):
 			p, q = z0 + (z1 - z0) * i / n + 0.006, z0 + (z1 - z0) * (i + 1) / n - 0.006
 			x = x0 - (passo / 2 if i % 2 else 0.0)
@@ -1289,8 +1315,12 @@ class Interni(Vestito):
 				u, v = max(x, x0) + 0.006, min(e, x1) - 0.006
 				x = e
 				if v - u > 0.04:
-					self._tono(0.08)
+					self._tono(0.05 if colori[0].startswith("piastrella") else 0.08)
 					self.pezzo([(u, y - 0.012, p), (v, y - 0.012, p), (v, y - 0.012, q), (u, y - 0.012, q)], UP, 0.02, 0.006, rng.choice(colori))
+
+
+def _piastrelle(tipo: str | None) -> bool:
+	return tipo == "maiolica" or (tipo or "").startswith("piastrelle")
 
 
 def suddividi(mesh: Mesh, passo: float = 0.5) -> Mesh:
