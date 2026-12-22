@@ -229,9 +229,10 @@ def campanella(m: Mesh, col: Mesh, x: float, y: float, z: float) -> None:
 
 def orologio(m: Mesh, x: float, y: float, z: float, r: float = 0.42) -> None:
 	"""Quadrante dell'orologio sul timpano (guarda verso +Z): cornice, numeri e lancette."""
-	m.obox((x, y, z + 0.02), (1, 0, 0), UP, 2 * r + 0.12, 2 * r + 0.12, 0.04, "pietra_chiara")
-	m.obox((x, y, z + 0.045), (1, 0, 0), UP, 2 * r, 2 * r, 0.02, "bianco")
-	m.obox((x, y, z + 0.045), (1, 1, 0), (-1, 1, 0), 1.41 * r, 1.41 * r, 0.02, "bianco")
+	tondo = lambda q: [(x + math.cos(math.tau * k / 16) * q, y + math.sin(math.tau * k / 16) * q, z) for k in range(16)]
+	z += 0.05
+	m.extrude(tondo(r + 0.12), (0, 0, 0.04), "concio_a")
+	m.extrude(tondo(r), (0, 0, 0.065), "bianco")
 	for k in range(12):
 		ang = k * math.tau / 12
 		m.obox((x + math.sin(ang) * r * 0.82, y + math.cos(ang) * r * 0.82, z + 0.06), (1, 0, 0), UP, 0.035, 0.035, 0.01, "nero")
@@ -242,8 +243,9 @@ def orologio(m: Mesh, x: float, y: float, z: float, r: float = 0.42) -> None:
 
 def targa(m: Mesh, x: float, y: float, z: float, w: float, h: float, board: str = "legno_scuro", rim: str = "legno") -> None:
 	"""Tavola per un'insegna sulla facciata (+Z): il testo è un Label3D in genera_paese.py."""
-	m.box((x - w / 2 - 0.04, y - h / 2 - 0.04, z), (x + w / 2 + 0.04, y + h / 2 + 0.04, z + 0.04), rim)
-	m.box((x - w / 2, y - h / 2, z + 0.04), (x + w / 2, y + h / 2, z + 0.07), board)
+	# sporge più delle pietre e degli architravi (vestito_casa.py), così non ci affonda dentro
+	m.box((x - w / 2 - 0.04, y - h / 2 - 0.04, z), (x + w / 2 + 0.04, y + h / 2 + 0.04, z + 0.13), rim)
+	m.box((x - w / 2, y - h / 2, z + 0.13), (x + w / 2, y + h / 2, z + 0.16), board)
 
 
 def inferriata(m: Mesh, house: House) -> None:
@@ -359,17 +361,17 @@ def municipio() -> tuple[House, Mesh, Mesh]:
 		sedili.append((2.6 + dx, 0.0, zi - 0.35, math.pi))
 	h.punti["sedili"] = sedili + h.punti["sedili"]
 	# --- fuori: insegna, bandiera, orologio, campaniletto, lapide
-	h.punti["insegna"] = (0.0, 2.55, D / 2 + 0.07)
+	h.punti["insegna"] = (0.0, 2.55, D / 2 + 0.16)
 	targa(extra, 0.0, 2.55, D / 2, 2.2, 0.32, "pietra_chiara", "pietra")
 	bandiera(extra, (-1.5, st.h_ground + 0.6, D / 2 + 0.05), (0.0, 1.0))
 	gy = h.h_eave + (h.h_ridge - h.h_eave) * 0.42
 	orologio(extra, 0.0, gy, D / 2)
 	campanella(extra, col, 0.0, h.h_ridge + st.roof_t - 0.1, D / 2 - 0.4)
 	# la lapide dei caduti accanto alla porta
-	extra.box((-3.4, 0.9, D / 2), (-2.4, 1.8, D / 2 + 0.06), "pietra_scura")
-	extra.box((-3.3, 1.0, D / 2 + 0.06), (-2.5, 1.7, D / 2 + 0.08), "pietra_chiara")
+	extra.box((-3.4, 0.9, D / 2), (-2.4, 1.8, D / 2 + 0.2), "asse_scura_a")
+	extra.box((-3.3, 1.0, D / 2 + 0.2), (-2.5, 1.7, D / 2 + 0.22), "pietra_chiara")
 	for k in range(4):
-		extra.box((-3.2, 1.55 - k * 0.14, D / 2 + 0.08), (-2.6 - 0.1 * (k % 2), 1.58 - k * 0.14, D / 2 + 0.09), "nero")
+		extra.box((-3.2, 1.55 - k * 0.14, D / 2 + 0.22), (-2.6 - 0.1 * (k % 2), 1.58 - k * 0.14, D / 2 + 0.23), "nero")
 	return h, extra, col
 
 
@@ -454,8 +456,8 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 		extra.obox((x0 + 0.15, y0 + 0.18, D / 2 + 0.45), (1, 0, 0), (0, 0.45, 1), 0.3, 1.0, 0.03, c)
 	for x in (door_x - 1.35, door_x + 1.35):
 		extra.box((x - 0.02, y0 - 0.05, D / 2), (x + 0.02, y0 + 0.4, D / 2 + 0.9), "ferro")
-	h.punti["insegna"] = (1.9, 2.55, D / 2 + 0.07)
-	targa(extra, 1.9, 2.55, D / 2, 2.2, 0.3)
+	h.punti["insegna"] = (1.9, 2.52, D / 2 + 0.16)
+	targa(extra, 1.9, 2.52, D / 2, 2.2, 0.3)
 	ox = door_x + 1.2
 	for k, frutto in enumerate(("mela", "patata", "carota")):
 		cx = ox + k * 0.55
@@ -539,7 +541,7 @@ def caserma() -> tuple[House, Mesh, Mesh]:
 	extra.box((-0.35, 1.55, -zi + 0.03), (0.15, 2.05, -zi + 0.045), "pietra")
 	extra.box((-xi, 1.2, -0.4), (-xi + 0.03, 1.9, 0.6), "cartone")  # la bacheca è sul muro sinistro, sopra la scala
 	# --- fuori: la tabella blu e la bandiera
-	h.punti["insegna"] = (0.6, 2.5, D / 2 + 0.07)
+	h.punti["insegna"] = (0.6, 2.5, D / 2 + 0.16)
 	targa(extra, 0.6, 2.5, D / 2, 2.4, 0.3, "pannello", "bianco")
 	bandiera(extra, (2.6, st.h_ground + 0.5, D / 2 + 0.05), (0.0, 1.0))
 	# lampione con la scritta, accanto alla porta
@@ -644,7 +646,7 @@ def ambulatorio() -> tuple[House, Mesh, Mesh]:
 	extra.box((door_x - 0.17, ly - 0.05, D / 2 + 0.2), (door_x + 0.17, ly + 0.25, D / 2 + 0.5), "bianco")
 	extra.box((door_x - 0.04, ly + 0.01, D / 2 + 0.5), (door_x + 0.04, ly + 0.19, D / 2 + 0.52), "geranio")
 	extra.box((door_x - 0.1, ly + 0.07, D / 2 + 0.5), (door_x + 0.1, ly + 0.13, D / 2 + 0.52), "geranio")
-	h.punti["insegna"] = (0.0, 2.5, D / 2 + 0.07)
+	h.punti["insegna"] = (0.0, 2.5, D / 2 + 0.16)
 	return h, extra, col
 
 
@@ -744,16 +746,12 @@ class Baita(House):
 				(self.door if o.kind == "porta" else self.window)(wall, o)
 		self.gables()
 		xi, zi = W / 2 - t, D / 2 - t
-		self.vis.box((-xi, 0, -zi), (xi, 0.04, zi), st.floor_mat)
+		self.vis.box((-xi, 0, -zi), (xi, 0.036, zi), "fuliggine")
+		self.pavimenti.append((-xi, -zi, xi, zi, 0.04, st.floor_mat))
 		self.col.box((-xi - t, -0.2, -zi - t), (xi + t, 0.04, zi + t), "pietra")
 		# travi del tetto a vista e il solaio del fienile sopra metà stanza
 		self.roof()
 		self.chimney()
-		# zoccolo di pietra scura: solo il bordo esterno (se coprisse tutta la pianta nasconderebbe il pavimento)
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, -D / 2 + 0.01), "pietra_scura")
-		self.vis.box((-W / 2 - 0.06, 0, D / 2 - 0.01), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (-W / 2 + 0.01, 0.3, D / 2 + 0.06), "pietra_scura")
-		self.vis.box((W / 2 - 0.01, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
 		return self
 
 

@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from lowpoly import GLASS, Mesh, add, by_normal, cross, mul, norm, sub
 
 UP = (0.0, 1.0, 0.0)
+# il muro dietro la pelle esterna: si intravede solo nelle fughe tra le pietre
+SOTTO_VESTITO = {"pietra": "malta", "pietra_chiara": "malta_chiara"}
 FLOOR_T = 0.2  # spessore del solaio tra i piani
 STEP_RISE = 0.18
 PT = 0.12  # spessore dei tramezzi
@@ -105,6 +107,9 @@ class House:
 		# finestre che si aprono e si scavalcano (world/finestra.gd): ingresso alternativo
 		self.windows: list[dict] = []
 		self.cellar: dict = {}
+		self.pavimenti: list[tuple] = []  # (x0, z0, x1, z1, quota, materiale): li veste vestito_casa.Interni
+		self.annessi: list[tuple] = []  # costruzioni piccole con lo stesso vestito: (House, posizione)
+		self.torri: list[tuple] = []  # campanili: (x, z, mezzo lato, y0, y1, guglia da, a, cornici)
 		# contenitori apribili: {"kind", "pos" (x, y, z), "rot" (radianti attorno a Y)}
 		self.contenitori: list[dict] = []
 		# mobili che si usano col tasto E (world/mobile_uso.gd): {"activity", "alt"?,
@@ -114,7 +119,7 @@ class House:
 		self.stufa: tuple | None = None
 		# tutte le aperture dei muri esterni, per lato, in quote assolute (piano terra e
 		# piano alto insieme): le legge chi disegna l'aspetto di fuori
-		self.aperture: dict[str, list[Opening]] = {}
+		self.aperture: dict[str, list[Opening]] = {"front": [], "back": [], "right": [], "left": []}
 		# funzioni chiamate con la casa alla fine di build() (es. il "vestito" esterno)
 		self.dopo_build: list = []
 		# i vani della pianta a stanze (Style.piante): nome -> {"x0", "x1", "z0", "z1",
@@ -137,6 +142,8 @@ class House:
 	# --- muri con aperture -------------------------------------------------
 	def wall_segment(self, wall: Wall, y0: float, y1: float, openings: list[Opening], out_mat: str, in_mat: str, collide: bool = True) -> None:
 		t = self.st.wall_t
+		self.aperture[self._side_of(wall)].extend(openings)
+		out_mat = SOTTO_VESTITO.get(out_mat, out_mat)
 		cuts = {0.0, wall.length}
 		for o in openings:
 			cuts.update((max(0.0, o.s0), min(wall.length, o.s1)))
@@ -154,6 +161,9 @@ class House:
 				spans.append((y, y1))
 			for s_y0, s_y1 in spans:
 				self._wall_box(wall, a, b, s_y0, s_y1, color, collide)
+
+	def _side_of(self, wall: Wall) -> str:
+		return next(k for k, w in self.walls.items() if w is wall)
 
 	def _wall_color(self, wall: Wall, out_mat: str, in_mat: str):
 		n = wall.n
@@ -181,29 +191,9 @@ class House:
 		w, h = o.s1 - o.s0, o.y1 - o.y0
 		cs = (o.s0 + o.s1) / 2
 		cy = (o.y0 + o.y1) / 2
-		fw = 0.1
-		# cornice sporgente
-		for (s, y, bw, bh) in [
-			(cs, o.y1 + fw / 2, w + 2 * fw, fw),
-			(cs, o.y0 - fw / 2, w + 2 * fw + 0.1, fw),
-			(o.s0 - fw / 2, cy, fw, h),
-			(o.s1 + fw / 2, cy, fw, h),
-		]:
-			self.vis.obox(wall.point(s, y, 0.03), wall.u, UP, bw, bh, 0.06, st.frame_mat)
-		# davanzale
-		self.vis.obox(wall.point(cs, o.y0 - 0.04, 0.08), wall.u, UP, w + 0.3, 0.08, 0.16, "pietra_chiara")
 		mid = -t / 2
+		# cornice, davanzale, scuri e assi inchiodate li disegna vestito_casa.py
 		if st.ruined:
-			# assi inchiodate di traverso
-			ang = math.atan2(h, w)
-			diag = math.hypot(w, h)
-			for sign in (1, -1):
-				u = add(mul(wall.u, math.cos(ang)), (0, sign * math.sin(ang), 0))
-				self.vis.obox(wall.point(cs, cy, 0.05), u, _perp(u, wall.n), diag, 0.14, 0.03, "legno_vecchio")
-			if st.shutter_mat:
-				# un'anta storta, l'altra mancante
-				u = add(mul(wall.u, math.cos(0.5)), (0, -math.sin(0.5), 0))
-				self.vis.obox(wall.point(o.s1 + w / 2 + 0.1, cy - 0.15, 0.06), u, _perp(u, wall.n), w / 2, h, 0.04, st.shutter_mat)
 			return
 		if o.kind == "sbarre_cella":
 			return  # niente vetro né scuri: le sbarre le mette world/sbarre_cella.gd
@@ -217,11 +207,6 @@ class House:
 			})
 		else:
 			self._glazing(wall, o, cs, cy, mid, w, h)
-		# scuri aperti contro il muro
-		if st.shutter_mat:
-			for s in (o.s0 - fw - w / 4, o.s1 + fw + w / 4):
-				self.vis.obox(wall.point(s, cy, 0.05), wall.u, UP, w / 2, h, 0.04, st.shutter_mat)
-				self.vis.obox(wall.point(s, cy, 0.08), wall.u, UP, w / 2 - 0.08, 0.04, 0.02, "legno_scuro")
 
 	def _glazing(self, wall: Wall, o: Opening, cs: float, cy: float, mid: float, w: float, h: float) -> None:
 		# vetro e telaio a croce
@@ -235,11 +220,6 @@ class House:
 		t = st.wall_t
 		w, h = o.s1 - o.s0, o.y1 - o.y0
 		cs = (o.s0 + o.s1) / 2
-		fw = 0.14
-		frame = "pietra_chiara" if o.kind == "porta" else st.frame_mat
-		self.vis.obox(wall.point(cs, o.y1 + fw / 2, 0.03), wall.u, UP, w + 2 * fw, fw, 0.06, frame)
-		for s in (o.s0 - fw / 2, o.s1 + fw / 2):
-			self.vis.obox(wall.point(s, o.y0 + h / 2, 0.03), wall.u, UP, fw, h, 0.06, frame)
 		if o.kind == "porta":
 			# soglia
 			self.vis.obox(wall.point(cs, 0.02, -t / 2), wall.u, UP, w, 0.04, t + 0.1, "pietra_chiara")
@@ -304,8 +284,6 @@ class House:
 					break
 
 		# muri
-		for side in self.walls:
-			self.aperture[side] = list(ground_ops[side]) + [Opening(o.s0, o.s1, o.y0 + hg, o.y1 + hg, o.kind) for o in upper_ops[side]]
 		for side, wall in self.walls.items():
 			self.wall_segment(wall, 0.0, hg, ground_ops[side], st.ground_mat, st.inner_mat)
 			upper = [Opening(o.s0, o.s1, o.y0 + hg, o.y1 + hg, o.kind) for o in upper_ops[side]]
@@ -320,20 +298,10 @@ class House:
 		if st.piante:
 			self.interni()
 		self.roof()
-		if st.log_corners:
-			self.log_corner_ends()
-		if st.quoins:
-			self.quoin_stones()
 		if st.balcony:
 			self.balcony_front()
 		if st.chimney:
 			self.chimney()
-		# zoccolo in pietra attorno alla base
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, -D / 2 + 0.01), "pietra_scura")
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (-W / 2 + 0.01, 0.3, D / 2 + 0.06), "pietra_scura")
-		self.vis.box((W / 2 - 0.01, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
-		self.vis.box((-W / 2 - 0.06, 0, D / 2 - 0.01), (-W / 2 + ds - 0.64, 0.3, D / 2 + 0.06), "pietra_scura")
-		self.vis.box((-W / 2 + ds + 0.64, 0, D / 2 - 0.01), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
 		for f in self.dopo_build:
 			f(self)
 		return self
@@ -366,15 +334,14 @@ class House:
 			tri = [(-W / 2, self.h_eave, z), (W / 2, self.h_eave, z), (0.0, self.h_ridge, z)]
 			self.vis.extrude(tri, (0, 0, -sign * t), _gable_color(st, sign))
 			self.col.extrude(tri, (0, 0, -sign * t), "pietra")
-		# finestrella tonda (ottagonale) nel timpano posteriore: solo decorazione
-		self.vis.obox((0, self.h_eave + (self.h_ridge - self.h_eave) * 0.4, -D / 2 - 0.03), (1, 0, 0), UP, 0.5, 0.35, 0.05, "nero")
 
 	def floors(self) -> None:
 		st = self.st
 		W, D, t = st.width, st.depth, st.wall_t
 		xi, zi = W / 2 - t, D / 2 - t
 		# pavimento del piano terra
-		self.vis.box((-xi, 0, -zi), (xi, 0.04, zi), st.floor_mat)
+		self.vis.box((-xi, 0, -zi), (xi, 0.036, zi), "fuliggine")
+		self.pavimenti.append((-xi, -zi, xi, zi, 0.04, st.floor_mat))
 		self.col.box((-xi - t, -0.2, -zi - t), (xi + t, 0.04, zi + t), "pietra")
 		# solaio con il buco della scala
 		y0, y1 = st.h_ground - FLOOR_T, st.h_ground
@@ -382,7 +349,8 @@ class House:
 		sz0, sz1 = self.stair_range()
 		color = by_normal(st.upper_floor_mat, "legno_scuro", "legno_scuro")
 		for mn, mx in _rect_minus((-xi, -zi, xi, zi), (sx0, sz0, sx1, sz1)):
-			self.vis.box((mn[0], y0, mn[1]), (mx[0], y1, mx[1]), color)
+			self.vis.box((mn[0], y0, mn[1]), (mx[0], y1 - 0.004, mx[1]), color)
+			self.pavimenti.append((mn[0], mn[1], mx[0], mx[1], y1, st.upper_floor_mat))
 			self.col.box((mn[0], y0, mn[1]), (mx[0], y1, mx[1]), "pietra")
 		# travi a vista sotto il solaio
 		n = max(2, int(D / 1.2))
@@ -594,10 +562,11 @@ class House:
 		st = self.st
 		W, D = st.width, st.depth
 		ov, rt = st.overhang, st.roof_t
+		deck = 0.1  # il tavolato: le lose ci stanno sopra (vestito_casa.py)
 		x_e = W / 2 + ov
 		y_low = self.h_eave - ov * self.tan
 		z0, z1 = -D / 2 - ov, D / 2 + ov
-		color = by_normal(st.roof_mat, "piode_scura", "legno_scuro")
+		color = by_normal("fuliggine", "legno_scuro", "legno_scuro")
 		segments = [(z0, z1)]
 		if st.ruined:
 			# tetto bucato: mancano alcune file di piode
@@ -607,46 +576,20 @@ class House:
 			for a, b in segments:
 				if st.ruined and sign > 0 and a > 0:
 					continue
-				prof = [(sign * x_e, y_low, a), (0.0, self.h_ridge, a), (0.0, self.h_ridge + rt, a), (sign * x_e, y_low + rt, a)]
+				prof = [(sign * x_e, y_low, a), (0.0, self.h_ridge, a), (0.0, self.h_ridge + deck, a), (sign * x_e, y_low + deck, a)]
 				self.vis.extrude(prof, (0, 0, b - a), color)
 			prof = [(sign * x_e, y_low, z0), (0.0, self.h_ridge, z0), (0.0, self.h_ridge + rt, z0), (sign * x_e, y_low + rt, z0)]
 			self.col.extrude(prof, (0, 0, z1 - z0), "pietra")
-		# colmo
-		self.vis.box((-0.15, self.h_ridge + rt - 0.05, z0), (0.15, self.h_ridge + rt + 0.08, z1), "piode_scura")
 		# travi (puntoni) sotto le piode, visibili da dentro e dai buchi
 		for i in range(5):
 			z = z0 + 0.3 + i * (z1 - z0 - 0.6) / 4
 			for sign in (-1, 1):
-				a = (sign * (W / 2 + ov * 0.9), y_low - 0.12 + ov * 0.1 * self.tan, z)
+				a = (sign * (W / 2 - 0.1), self.h_eave - 0.12 + 0.1 * self.tan, z)
 				b = (0.0, self.h_ridge - 0.02, z)
 				mid = mul(add(a, b), 0.5)
 				dirv = norm(sub(b, a))
 				length = math.dist(a, b)
 				self.vis.obox(mid, dirv, (0, 0, 1), length, 0.12, 0.12, "trave")
-
-	def log_corner_ends(self) -> None:
-		st = self.st
-		W, D = st.width, st.depth
-		y = st.h_ground + 0.15
-		while y < self.h_eave - 0.1:
-			for sx in (-1, 1):
-				for sz in (-1, 1):
-					self.vis.box((sx * W / 2 - 0.12, y, sz * D / 2 - 0.12), (sx * W / 2 + 0.12, y + 0.16, sz * D / 2 + 0.12), "legno_scuro")
-			y += 0.32
-
-	def quoin_stones(self) -> None:
-		st = self.st
-		W, D = st.width, st.depth
-		y = 0.3
-		i = 0
-		while y < self.h_eave - 0.2:
-			long = 0.45 if i % 2 == 0 else 0.28
-			for sx in (-1, 1):
-				for sz in (-1, 1):
-					x0, x1 = sorted((sx * W / 2, sx * (W / 2 - long)))
-					self.vis.box((x0, y, sz * D / 2 - 0.03), (x1, y + 0.3, sz * D / 2 + 0.03), "pietra_chiara")
-			y += 0.34
-			i += 1
 
 	def balcony_front(self) -> None:
 		st = self.st
@@ -656,31 +599,8 @@ class House:
 		bw = min(W - 0.4, 4.2)
 		x0, x1 = -bw / 2, bw / 2
 		z0, z1 = D / 2, D / 2 + depth
-		mat = st.balcony_mat
-		self.vis.box((x0, y - 0.12, z0), (x1, y, z1), by_normal(mat, "legno_scuro", "legno_scuro"))
 		self.col.box((x0, y - 0.12, z0), (x1, y, z1), "pietra")
-		# mensole
-		for x in (x0 + 0.2, 0.0, x1 - 0.2):
-			self.vis.box((x - 0.06, y - 0.35, z0), (x + 0.06, y - 0.12, z1 - 0.1), "trave")
-		# ringhiera
 		h = 1.0
-		if mat == "ferro":
-			self.vis.box((x0, y + h - 0.05, z1 - 0.05), (x1, y + h, z1), "ferro")
-			for x in _frange(x0 + 0.05, x1, 0.14):
-				self.vis.box((x - 0.012, y, z1 - 0.04), (x + 0.012, y + h, z1 - 0.01), "ferro")
-			for z in _frange(z0 + 0.12, z1, 0.14):
-				for x in (x0 + 0.02, x1 - 0.02):
-					self.vis.box((x - 0.012, y, z - 0.012), (x + 0.012, y + h, z + 0.012), "ferro")
-			for x in (x0, x1 - 0.05):
-				self.vis.box((x, y + h - 0.05, z0), (x + 0.05, y + h, z1), "ferro")
-		else:
-			self.vis.box((x0, y + h - 0.08, z1 - 0.08), (x1, y + h, z1), "legno_scuro")
-			for x in _frange(x0 + 0.05, x1, 0.2):
-				self.vis.box((x - 0.04, y, z1 - 0.06), (x + 0.04, y + h - 0.08, z1 - 0.02), mat)
-			for x in (x0, x1 - 0.08):
-				self.vis.box((x, y + h - 0.08, z0), (x + 0.08, y + h, z1), "legno_scuro")
-				for z in _frange(z0 + 0.15, z1, 0.2):
-					self.vis.box((x + 0.02, y, z - 0.04), (x + 0.06, y + h - 0.08, z + 0.04), mat)
 		self.col.box((x0, y, z1 - 0.06), (x1, y + h, z1), "pietra")
 		self.col.box((x0, y, z0), (x0 + 0.06, y + h, z1), "pietra")
 		self.col.box((x1 - 0.06, y, z0), (x1, y + h, z1), "pietra")
@@ -693,21 +613,14 @@ class House:
 		x0, x1 = cx - 0.3, cx + 0.3
 		z0, z1 = cz - 0.3, cz + 0.3
 		y0 = self.h_eave + (W / 2 - (cx + 0.3)) * self.tan - 0.2
-		self.vis.box((x0, y0, z0), (x1, top, z1), "pietra")
 		self.col.box((x0, y0, z0), (x1, top, z1), "pietra")
-		# cappello di piode
-		self.vis.box((x0 - 0.12, top + 0.25, z0 - 0.12), (x1 + 0.12, top + 0.33, z1 + 0.12), "piode_scura")
-		for px in (x0 + 0.05, x1 - 0.13):
-			for pz in (z0 + 0.05, z1 - 0.13):
-				self.vis.box((px, top, pz), (px + 0.08, top + 0.25, pz + 0.08), "pietra_scura")
-		self.vis.box((x0 + 0.1, top - 0.01, z0 + 0.1), (x1 - 0.1, top + 0.01, z1 - 0.1), "nero")
 
 
 def _gable_color(st: Style, sign: int):
 	def pick(n) -> str:
 		if n[2] * sign < -0.5:
 			return st.upper_inner_mat
-		return st.gable_mat
+		return SOTTO_VESTITO.get(st.gable_mat, st.gable_mat)
 
 	return pick
 
