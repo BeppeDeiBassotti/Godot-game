@@ -8,7 +8,7 @@
 
 ## Rigenerare i modelli
 
-Serve Python 3 con Pillow (`pip install pillow`). Dalla cartella del progetto:
+Serve Python 3 con Pillow; per le case anche numpy ed embreex, che calcolano le ombre negli angoli (`pip install pillow numpy embreex`). Dalla cartella del progetto:
 
 ```
 python3 tools/modelli/genera_case.py
@@ -20,7 +20,17 @@ Poi apri Godot: si accorge che i file sono cambiati e li reimporta da solo.
 
 Ogni casa è una funzione in `tools/modelli/genera_case.py` (`casa_ernesto()`, `casa_rosa()`, ...) che riempie uno `Style` con i parametri: misure, materiali dei muri, colore degli scuri, balcone sì/no, lato della scala, posizione della porta, casa in rovina. Cambia un numero, rilancia lo script, guarda il risultato nella scena di anteprima.
 
-I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camino) stanno in `tools/modelli/kit_casa.py`. La scrittura del `.glb` sta in `tools/modelli/lowpoly.py`.
+I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camino) stanno in `tools/modelli/kit_casa.py`. La scrittura del `.glb` sta in `tools/modelli/lowpoly.py`. `genera_case.py casa_rosa osteria` rigenera solo gli edifici nominati.
+
+### Struttura e vestito
+
+`kit_casa.py` fa solo la **struttura** (muri dritti, solai, scala, tramezzi, collisioni). Quello che si vede lo costruisce `tools/modelli/vestito_casa.py` leggendo muri, aperture e vani della casa, quindi si adatta da solo a una pianta nuova. Sono tutti volumi chiusi, niente piani appoggiati.
+
+- `Vestito`: fuori. Pietre una per una, intonaco, tronchi e assi, cornici, scuri, fioriere, balcone, camino, tetto di lastre di pietra sovrapposte, campanile. Non contiene collisioni: quelle del kit non cambiano.
+- `Interni`: dentro, stanza per stanza. Il tipo di stanza viene da `stanze_paese.py` e la tabella `USI` dice pavimento e rivestimento: cotto e piastrelle in cucina, maiolica in bagno, assi e perline in camera, tinello e studio, pietra in dispensa. Una stanza di tipo nuovo = una riga in `USI`.
+- `ombre()`: l'ombra negli angoli, calcolata una volta e scritta nei colori dei vertici. Durante il gioco non costa niente. Quella in tempo reale è un'altra cosa (`world/ombra_angoli.gd`).
+
+Nel `.glb` escono i nodi `Casa` (muri e mobili fissi), `Interni`, `Vestito`, `Vetri` e la collisione. All'importazione passa `tools/importa_casa.gd` (scritto nel `.import`): fa leggere al materiale i colori dei vertici, che altrimenti Godot ignora, toglie le ombre portate a `Vestito` e `Interni` (le fa già `Casa`) e nasconde `Interni` oltre i 30 metri. Un edificio nuovo va importato una volta e poi rigenerato, così il suo `.import` riceve lo script.
 
 ## Palette
 
