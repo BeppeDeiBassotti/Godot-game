@@ -99,6 +99,8 @@ func _say_wounds() -> void:
 			text += ". Le gambe non ti reggono."
 		elif w.limps():
 			text += ". Zoppichi."
+		if w.is_bleeding():
+			text += " Perdi sangue: fasciati con delle bende, o vai dal medico."
 		for c in _player.get_children():
 			if c.has_method(&"toast"):
 				c.toast(text)

@@ -232,7 +232,8 @@ func kill(npc_id: StringName, cause: StringName, killer_id: StringName = &"") ->
 ## fatto (`saved`) gira in paese. False se non c'era niente da fare (già morto, o in piedi).
 func rescue(victim_id: StringName, rescuer_id: StringName) -> bool:
 	var victim: NpcMind = _w.minds.get(victim_id)
-	if victim == null or not victim.agent.condition.rescue(GameClock.time.total_hours, CombatRules.RESCUED_REST_HOURS):
+	var cond: AgentCondition = victim.agent.condition if victim != null else _player_condition(victim_id)
+	if cond == null or not cond.rescue(GameClock.time.total_hours, CombatRules.RESCUED_REST_HOURS):
 		return false
 	Mortality.on_rescued(victim, _w.minds.get(rescuer_id), rescuer_id)
 	for mind: NpcMind in _w.minds.values():
@@ -269,6 +270,29 @@ func watch_the_fallen(delta: float) -> void:
 			if who != &"":
 				(_w.minds[who] as NpcMind).rescuing = id
 				_w.rescue_started.emit(who, id)
+	_watch_the_player()
+
+
+## Il giocatore che non si regge sulle gambe (Wounds): anche per lui si cerca chi lo vede
+## e lo vuole aiutare, con le stesse regole (Mortality.rescuer_for). Lui non resta mai
+## moribondo (muore e si risveglia), quindi qui conta solo chi è a terra ferito.
+func _watch_the_player() -> void:
+	var cond := _player_condition(AgentState.PLAYER_ID)
+	if cond == null or not cond.needs_rescue() or _someone_rescuing(AgentState.PLAYER_ID):
+		return
+	var attacker := cond.hurt_by()
+	var who := Mortality.rescuer_for(_w.minds, AgentState.PLAYER_ID, attacker, _w.npc_positions, _w.player_position,
+		_w.npc_positions.get(attacker), _w.alarms.informed_of(AgentState.PLAYER_ID))
+	if who != &"":
+		(_w.minds[who] as NpcMind).rescuing = AgentState.PLAYER_ID
+		_w.rescue_started.emit(who, AgentState.PLAYER_ID)
+
+
+func _player_condition(id: StringName) -> AgentCondition:
+	if id != AgentState.PLAYER_ID:
+		return null
+	var agent: AgentState = _w.agents.get(id)
+	return agent.condition if agent != null else null
 
 
 func _someone_rescuing(victim_id: StringName) -> bool:
