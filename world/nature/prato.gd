@@ -16,6 +16,9 @@ extends Node3D
 ## Sassi e cespugli sparsi si vedono fino a questa distanza.
 @export var big_view_distance := 90.0
 
+## Un prato fatto da una scena e non dal terreno: ci sta dentro il suo corpo fisico e ogni
+## piano d'erba (MeshInstance3D). L'erba cresce lì come sul terreno.
+const LAWN_GROUP := &"prato_piano"
 ## Lato delle caselle degli indici (metri).
 const CELL := 4.0
 const THIN_EVERY := 0.2
@@ -38,6 +41,7 @@ var _near_tufts: Array[Mesh] = []
 var _far_tufts: Array[Mesh] = []
 var _flowers: Array[Mesh] = []
 var _big_meshes: Array[Mesh] = []
+var _lawns: Array[Array] = []  # [trasformata inversa, scatola] di ogni prato piano
 var _thin_timer := 0.0
 
 
@@ -57,6 +61,7 @@ func _ready() -> void:
 		NatureShapes.bush(970, 1.1, Color(0.13, 0.38, 0.1), Color(0.5, 0.8, 0.2))]
 	var scene := get_tree().current_scene if get_tree().current_scene != null else get_parent()
 	_index_terrain(scene)
+	_index_lawns()
 	_index_low_things(scene)
 	_ready_to_grow = _grid_n > 0
 
@@ -298,7 +303,26 @@ func _index_terrain(scene: Node) -> void:
 		_tri_center[slot] = Vector2(c.x, c.z)
 
 
+## I prati piani fatti a parte dal terreno (gruppo LAWN_GROUP: attorno alla fossa dell'arena).
+func _index_lawns() -> void:
+	for n in get_tree().get_nodes_in_group(LAWN_GROUP):
+		var mi := n as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			_lawns.append([mi.global_transform.affine_inverse(), mi.mesh.get_aabb()])
+
+
+func _on_lawn(x: float, z: float) -> bool:
+	for l: Array in _lawns:
+		var p := (l[0] as Transform3D) * Vector3(x, 0.0, z)
+		var b: AABB = l[1]
+		if p.x >= b.position.x and p.x <= b.end.x and p.z >= b.position.z and p.z <= b.end.z:
+			return true
+	return false
+
+
 func _meadow_at(x: float, z: float) -> bool:
+	if _on_lawn(x, z):
+		return true
 	var gx := floori((x - _grid_origin) / CELL)
 	var gz := floori((z - _grid_origin) / CELL)
 	if gx < 0 or gz < 0 or gx >= _grid_n or gz >= _grid_n:
@@ -369,6 +393,10 @@ func _down(space: PhysicsDirectSpaceState3D, from: Vector3, depth: float, throug
 			return {}
 		if path.contains("Terreno"):
 			return hit
+		if col.is_in_group(LAWN_GROUP):
+			# lo stesso corpo fa anche il fondo della fossa e la rampa: lì niente erba
+			var at: Vector3 = hit["position"]
+			return hit if _on_lawn(at.x, at.z) else {}
 		if not through_all and not (col is CharacterBody3D or col is RigidBody3D or col.name == &"Tronchi"):
 			return {}
 		q.exclude = q.exclude + [hit["rid"]]
