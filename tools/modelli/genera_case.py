@@ -33,6 +33,19 @@ def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool
 		mn, mx = (x - d, 0, z - length / 2), (x, h, z + length / 2)
 	else:
 		mn, mx = (x - length / 2, 0, z - d), (x + length / 2, h, z)
+	ciocchi(m, mn, mx, along_z)
+	m.box((mn[0] - 0.15, h + 0.15, mn[2] - 0.15), (mx[0] + 0.1, h + 0.22, mx[2] + 0.15), "piode_scura")
+	for px, pz in [(mn[0] - 0.1, mn[2] - 0.1), (mn[0] - 0.1, mx[2] + 0.02)] if along_z else [(mn[0] - 0.1, mn[2] - 0.1), (mx[0] + 0.02, mn[2] - 0.1)]:
+		m.box((px, 0, pz), (px + 0.08, h + 0.15, pz + 0.08), "trave")
+	col.box(mn, mx, "pietra")
+
+
+def ciocchi(m: Mesh, mn: tuple, mx: tuple, along_z: bool) -> None:
+	"""I ciocchi impilati dentro la scatola mn–mx, senza la tettoia: roba sciolta, un
+	giorno saranno oggetti da raccogliere."""
+	x, z = (mx[0], (mn[2] + mx[2]) / 2) if along_z else ((mn[0] + mx[0]) / 2, mx[2])
+	h = mx[1]
+	d, length = (mx[0] - mn[0], mx[2] - mn[2]) if along_z else (mx[2] - mn[2], mx[0] - mn[0])
 	# ciocchi veri: tondi e mezzi tondi impilati, con la testa chiara verso fuori
 	rng = random.Random(round(x * 97 + z * 31))
 	r = 0.088
@@ -54,10 +67,6 @@ def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool
 			k += 2 * r
 		yy += r * 1.76
 		riga += 1
-	m.box((mn[0] - 0.15, h + 0.15, mn[2] - 0.15), (mx[0] + 0.1, h + 0.22, mx[2] + 0.15), "piode_scura")
-	for px, pz in [(mn[0] - 0.1, mn[2] - 0.1), (mn[0] - 0.1, mx[2] + 0.02)] if along_z else [(mn[0] - 0.1, mn[2] - 0.1), (mx[0] + 0.02, mn[2] - 0.1)]:
-		m.box((px, 0, pz), (px + 0.08, h + 0.15, pz + 0.08), "trave")
-	col.box(mn, mx, "pietra")
 
 
 def banco(m: Mesh, col: Mesh, x: float, z: float) -> tuple:
