@@ -364,7 +364,7 @@ CONTENUTI = {
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
-		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia", "fiaccola", "lanterna"],
+		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia", "fiaccola", "lanterna", "bende", "bende", "stecca"],
 	},
 	# quello che Rosa vende al banco (E2 lo farà rifornire dal suo mestiere)
 	# gli edifici nuovi: contenitori vuoti e senza padrone finché non arriva chi ci abita
@@ -392,7 +392,7 @@ CONTENUTI = {
 		"frigo": ["latte", "formaggio", "mela"],
 		"credenza": ["pane", "vino"],
 		"comodino": ["barattolo_monete"],
-		"credenza_2": ["arnica", "arnica", "grappa"],
+		"credenza_2": ["arnica", "arnica", "grappa", "bende", "bende", "bende", "stecca", "stecca"],
 	},
 	# le sostanze (scheda 16): canne nella baita di Tóni, i reperti sequestrati in caserma
 	# di sopra la roba dell'appuntato, giù l'armadio dei reperti (credenza_2)

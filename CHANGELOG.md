@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Combattimento
+- **Sangue, bende e stecca; ti soccorrono** (PR #333): le ferite da lama e da sparo sanguinano e tolgono salute col tempo (al busto e alla testa di più); a zero un abitante resta moribondo, tu muori e ti risvegli. Le **bende** fermano il sangue, la **stecca** ti rimette in piedi zoppicando: si usano col clic e due rotoli di bende e una stecca li trovi nella credenza di casa tua, altri nell'armadietto del medico. Se non ti reggi sulle gambe, un abitante che ti vede (il medico per primo) viene a soccorrerti, a meno che non ce l'abbia con te.
+
 ### Interazione
 - **Ogni oggetto si può prendere** (PR #NNN): quello che si vedeva sui tavoli, sui banchi, sugli scaffali e sulle mensole ma era solo disegnato ora è vero, con un padrone: bilancia, registratore di cassa e caramelle della Pina, le cassette di frutta fuori dal negozio, le bottiglie e i bicchieri dell'osteria, le carte sul tavolo, pentole, piatti, scodelle, brocche e candele nelle case, i libri della biblioteca e della maestra, timbri e carte degli uffici, la macchina da scrivere, lo stetoscopio, le tome di Tóni, le candele della chiesa, le casse dell'armeria, la roba di Bill, la carriola della cascina. Da 118 a più di 400 oggetti; le cose pesanti si spostano tenendo premuto E. Se togli il piatto in fondo alla pila, gli altri cadono.
 - **Corretto: bottiglie affondate negli scaffali del negozio** (PR #NNN): ora poggiano sul ripiano; dopo un caricamento le cose restano in ordine dove stavano.

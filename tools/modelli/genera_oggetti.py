@@ -224,6 +224,23 @@ def sigaretta() -> Mesh:
 	return m
 
 
+def bende() -> Mesh:
+	"""Un rotolo di bende di garza, bianco."""
+	m = Mesh()
+	cil_z(m, (0, 0, 0), 0.026, -0.03, 0.03, "bianco", 10)
+	return m
+
+
+def stecca() -> Mesh:
+	"""Due assicelle di legno tenute insieme da due fasce: per tenere ferma una gamba rotta."""
+	m = Mesh()
+	m.box((-0.035, -0.008, -0.18), (-0.008, 0.008, 0.18), "legno_chiaro")
+	m.box((0.008, -0.008, -0.18), (0.035, 0.008, 0.18), "legno_chiaro")
+	m.box((-0.04, -0.012, -0.12), (0.04, 0.012, -0.09), "bianco")  # le fasce, un blocco solo per parte
+	m.box((-0.04, -0.012, 0.09), (0.04, 0.012, 0.12), "bianco")
+	return m
+
+
 def trinciato() -> Mesh:
 	"""La busta del trinciato forte, piegata."""
 	m = Mesh()
@@ -1730,6 +1747,9 @@ CATALOGO = [
 	Item("sigaretta", "Sigaretta", "sostanza", 0.01, sigaretta),
 	Item("trinciato", "Busta di trinciato", "sostanza", 0.05, trinciato),
 	Item("pipa", "Pipa", "attrezzo", 0.08, pipa),
+	# Medicine (sim/health/first_aid.gd): si usano su di sé col clic
+	Item("bende", "Bende", "medicina", 0.1, bende),
+	Item("stecca", "Stecca", "medicina", 0.4, stecca),
 	Item("torcia", "Torcia elettrica", "attrezzo", 0.35, torcia),
 	Item("fiaccola", "Fiaccola", "attrezzo", 0.5, fiaccola),
 	Item("lanterna", "Lanterna a olio", "attrezzo", 0.8, lanterna),
@@ -1906,6 +1926,8 @@ DESCRIZIONI = {
 	"rubinetto": ("Un rubinetto d'ottone nuovo, che si apre con due dita.", ("ferramenta",)),
 	"paglia": ("Un fascio di paglia asciutta, legato con lo spago.", ("fieno",)),
 	"tela": ("Un telo di sacco robusto, piegato in quattro.", ("stoffa",)),
+	"bende": ("Un rotolo di garza pulita. Ferma il sangue di una ferita.", ()),
+	"stecca": ("Due assicelle e due fasce: tengono ferma una gamba o un braccio rotti, quanto basta per tornare in piedi.", ()),
 	"mela": ("Una mela rossa, un po' acerba.", ("frutta",)),
 	"pera": ("Una pera gialla, dolce e un po' farinosa.", ("frutta",)),
 	"uva": ("Un grappolo d'uva nera, dell'ultima vendemmia.", ("frutta",)),
