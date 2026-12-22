@@ -212,6 +212,13 @@ func building() -> StringName:
 	return _building
 
 
+## Vero se è una porta tra due stanze dello stesso edificio: non fa entrare nessuno da fuori.
+func is_inner() -> bool:
+	if building() == &"":
+		return false
+	return WorldState.buildings.building_at(outside_point(1.2) + Vector3.UP * 0.5) == building()
+
+
 ## Un punto davanti alla porta, dalla parte di fuori, `distance` metri dalla soglia.
 func outside_point(distance: float) -> Vector3:
 	return inside_point(-distance)

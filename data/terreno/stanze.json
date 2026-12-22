@@ -1810,7 +1810,7 @@
 			"close": 24.0
 		},
 		{
-			"id": "osteria_dentro",
+			"id": "osteria_davanti",
 			"building": "osteria",
 			"place": "osteria",
 			"owner": "rosa",
@@ -1820,15 +1820,169 @@
 			"storey": 0,
 			"outdoor": false,
 			"box": [
-				-4.5,
+				-3.83,
 				0.0,
-				-4.0,
-				4.5,
+				-0.45,
+				4.85,
 				3.0,
-				4.0
+				4.95
 			],
 			"keepers": [],
 			"open": 7.0,
+			"close": 24.0
+		},
+		{
+			"id": "osteria_dietro",
+			"building": "osteria",
+			"place": "osteria",
+			"owner": "rosa",
+			"kind": "cucina",
+			"label": "cucina dell'osteria",
+			"access": "PRIVATE",
+			"storey": 0,
+			"outdoor": false,
+			"box": [
+				-4.85,
+				0.0,
+				-4.95,
+				1.4,
+				3.0,
+				-0.57
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "osteria_scala",
+			"building": "osteria",
+			"place": "osteria",
+			"owner": "rosa",
+			"kind": "ingresso",
+			"label": "scala delle camere",
+			"access": "GUESTS",
+			"storey": 0,
+			"outdoor": false,
+			"box": [
+				-4.85,
+				0.0,
+				-0.45,
+				-3.95,
+				3.0,
+				4.95
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "osteria_camera",
+			"building": "osteria",
+			"place": "osteria",
+			"owner": "rosa",
+			"kind": "camera",
+			"label": "camera grande dei forestieri",
+			"access": "GUESTS",
+			"storey": 1,
+			"outdoor": false,
+			"box": [
+				-3.83,
+				3.0,
+				-0.33,
+				4.85,
+				7.936,
+				4.95
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "osteria_pianerottolo",
+			"building": "osteria",
+			"place": "osteria",
+			"owner": "rosa",
+			"kind": "pianerottolo",
+			"label": "pianerottolo delle camere",
+			"access": "GUESTS",
+			"storey": 1,
+			"outdoor": false,
+			"box": [
+				-4.85,
+				3.0,
+				-1.55,
+				4.85,
+				7.936,
+				-0.45
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "osteria_bagno",
+			"building": "osteria",
+			"place": "osteria",
+			"owner": "rosa",
+			"kind": "bagno",
+			"label": "bagno dei forestieri",
+			"access": "GUESTS",
+			"storey": 1,
+			"outdoor": false,
+			"box": [
+				-4.85,
+				3.0,
+				-4.95,
+				-2.65,
+				7.936,
+				-1.67
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "osteria_retro",
+			"building": "osteria",
+			"place": "osteria",
+			"owner": "rosa",
+			"kind": "camera",
+			"label": "camera piccola dei forestieri",
+			"access": "GUESTS",
+			"storey": 1,
+			"outdoor": false,
+			"box": [
+				-2.53,
+				3.0,
+				-4.95,
+				4.85,
+				7.936,
+				-1.67
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "osteria_dispensa",
+			"building": "osteria",
+			"place": "osteria",
+			"owner": "rosa",
+			"kind": "dispensa",
+			"label": "dispensa dell'osteria",
+			"access": "PRIVATE",
+			"storey": 0,
+			"outdoor": false,
+			"box": [
+				1.52,
+				0.0,
+				-4.95,
+				4.85,
+				3.0,
+				-0.57
+			],
+			"keepers": [],
+			"open": 0.0,
 			"close": 24.0
 		},
 		{
@@ -1842,19 +1996,63 @@
 			"storey": 0,
 			"outdoor": false,
 			"box": [
-				5.15,
+				5.85,
 				0.0,
-				-3.1,
-				6.65,
+				-4.4,
+				7.35,
 				2.2,
-				-1.7
+				-3.0
 			],
 			"keepers": [],
 			"open": 7.0,
 			"close": 24.0
 		},
 		{
-			"id": "baita_margaro_dentro",
+			"id": "chiesa_navata",
+			"building": "chiesa",
+			"place": "chiesa",
+			"owner": "don_livio",
+			"kind": "navata",
+			"label": "chiesa",
+			"access": "PUBLIC",
+			"storey": 0,
+			"outdoor": false,
+			"box": [
+				-3.15,
+				0.0,
+				-3.9,
+				3.15,
+				6.0,
+				6.4
+			],
+			"keepers": [],
+			"open": 6.0,
+			"close": 21.0
+		},
+		{
+			"id": "chiesa_sacrestia",
+			"building": "chiesa",
+			"place": "chiesa",
+			"owner": "don_livio",
+			"kind": "sacrestia",
+			"label": "sacrestia",
+			"access": "PRIVATE",
+			"storey": 0,
+			"outdoor": false,
+			"box": [
+				-3.15,
+				0.0,
+				-6.4,
+				3.15,
+				2.7,
+				-4.02
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "baita_margaro_stanza",
 			"building": "baita_margaro",
 			"place": "baita_margaro",
 			"owner": "toni",
@@ -1864,12 +2062,34 @@
 			"storey": 0,
 			"outdoor": false,
 			"box": [
-				-3.0,
+				-4.15,
 				0.0,
-				-2.7,
-				3.0,
+				-2.35,
+				1.4,
 				2.3,
-				2.7
+				2.35
+			],
+			"keepers": [],
+			"open": 0.0,
+			"close": 24.0
+		},
+		{
+			"id": "baita_margaro_casera",
+			"building": "baita_margaro",
+			"place": "baita_margaro",
+			"owner": "toni",
+			"kind": "casera",
+			"label": "casera di Tóni",
+			"access": "PRIVATE",
+			"storey": 0,
+			"outdoor": false,
+			"box": [
+				1.52,
+				0.0,
+				-2.35,
+				4.15,
+				2.3,
+				2.35
 			],
 			"keepers": [],
 			"open": 0.0,
@@ -1886,10 +2106,10 @@
 			"storey": 0,
 			"outdoor": false,
 			"box": [
-				3.85,
+				5.35,
 				0.0,
 				1.7,
-				5.35,
+				6.85,
 				2.2,
 				3.1
 			],

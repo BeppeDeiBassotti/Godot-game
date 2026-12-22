@@ -47,7 +47,7 @@ INDIZI: dict[str, tuple] = {
 	"carta_d_identita_appuntato": ("in", "caserma", "baule", 1),
 	# --- Don Livio ---
 	"lettera_da_buenos_aires": ("in", "casa_don_livio", "comodino", 1),
-	"lettere_nel_breviario": ("a", "chiesa", (0.0, 0.2, -5.15), 1.2),  # sull'altare
+	"lettere_nel_breviario": ("a", "chiesa", (0.0, 0.2, -3.4), 1.2),  # sull'altare
 	# --- Ernesto e la miniera ---
 	"quaderno_delle_consegne": ("in", "municipio", "credenza", 2),
 	"registro_trasferte": ("a", "municipio", (-5.15, 0.0, 2.6), 1.3),
@@ -62,18 +62,18 @@ INDIZI: dict[str, tuple] = {
 	"quaderno_del_nonno": ("in", "casa_giulia", "baule", 1),
 	"alambicco": ("p", "casa_ernesto", "cantina", 1.5),
 	"odore_in_cantina": ("p", "casa_ernesto", "cantina", 2.0),
-	"bottiglie_senza_etichetta": ("a", "osteria", (2.125, 0.0, -3.15), 1.2),  # dietro il banco
+	"bottiglie_senza_etichetta": ("a", "osteria", (2.5, 0.0, 0.05), 1.2),  # dietro il banco
 	"patentino_con_la_croce": ("in", "casa_ernesto", "credenza", 1),
 	# --- Gigi ---
 	"foto_gigi_bambino": ("in", "casa_rosa", "comodino", 1),
 	"riga_nel_quaderno": ("a", "negozio", (-1.1, 0.0, 0.05), 1.2),  # dietro il banco della Pina
 	"paghero_di_gigi": ("a", "ambulatorio", (0.9, 0.0, -3.05), 1.2),  # la scrivania del dottore
-	"cassa_che_non_torna": ("a", "osteria", (2.125, 0.0, -3.15), 1.2),
+	"cassa_che_non_torna": ("a", "osteria", (2.5, 0.0, 0.05), 1.2),
 	"volantino_luigini": ("in", "casa_rosa", "baule", 1),
 	"cilindro_in_soffitta": ("p", "casa_rosa", "letto", 2.0),
 	# --- Rosa ---
-	"moka_senza_caffe": ("a", "osteria", (-0.65, 0.0, -2.58), 1.2),  # la cucina dell'osteria
-	"buste_incollate_due_volte": ("a", "osteria", (2.125, 0.0, -3.15), 1.2),
+	"moka_senza_caffe": ("a", "osteria", (-1.75, 0.0, -3.9), 1.2),  # la cucina dell'osteria
+	"buste_incollate_due_volte": ("a", "osteria", (2.5, 0.0, 0.05), 1.2),
 	"cartella_di_rosa": ("in", "ambulatorio", "credenza", 2),
 	"pastiglie_nel_cassetto": ("in", "casa_rosa", "credenza", 1),
 	"scatoloni_bertoldi": ("in", "osteria", "credenza", 1),  # la dispensa
@@ -111,7 +111,7 @@ INDIZI: dict[str, tuple] = {
 	"disegno_papa_carabiniere": ("in", "negozio", "baule", 1),
 	"carte_di_caramelle": ("a", "negozio", (0.4, 2.9, 2.6), 1.2),  # sotto il letto di Nino
 	"dito_di_gesso": ("in", "negozio", "credenza", 1),
-	"mano_incollata": ("a", "chiesa", (0.0, 0.2, -5.15), 2.5),
+	"mano_incollata": ("a", "chiesa", (0.0, 0.2, -3.4), 2.5),
 	# --- Tóni ---
 	"cime_in_soffitta": ("in", "baita_margaro", "baule", 1),
 	"canapaia_grande": ("m", "canapaia", 3.0),

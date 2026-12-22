@@ -47,6 +47,8 @@ func goal_for(target: Vector3, delta: float) -> Variant:
 		var d0 := node as Door
 		if d0 == null or d0 is HouseWindow or d0.building() != there:
 			continue
+		if d0.is_inner():
+			continue  # la porta della cucina è aperta, ma da fuori non ci si arriva
 		if d0.lets_through(_npc):
 			return null  # c'è una porta da cui passa: la navmesh fa il resto
 		var d := _npc.global_position.distance_to(d0.doorway_center())

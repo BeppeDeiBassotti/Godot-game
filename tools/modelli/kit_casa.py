@@ -610,10 +610,11 @@ class House:
 		self.col.box((x0, y0, z0), (x1, y1, z1), "pietra")
 		self.tramezzi.append((x0, z0, x1, z1, y0, y1))
 
-	def tramezzo_z_porta(self, x0: float, x1: float, z0: float, z1: float, door: float, mat: str, name: str, verso: int = 1) -> None:
+	def tramezzo_z_porta(self, x0: float, x1: float, z0: float, z1: float, door: float, mat: str, name: str, verso: int = 1, y1: float | None = None) -> None:
 		"""Tramezzo lungo Z al piano terra con un passaggio centrato su z = `door` e la sua
 		porta. `verso` = da che parte sta la stanza oltre (+1 = verso +X): si apre di là."""
-		y1 = self.st.h_ground - FLOOR_T
+		if y1 is None:
+			y1 = self.st.h_ground - FLOOR_T
 		a, b = door - PASSAGGIO / 2, door + PASSAGGIO / 2
 		for lo, hi, ya in ((z0, a, 0.0), (b, z1, 0.0), (a, b, DOOR_H)):
 			if hi - lo > 1e-3:

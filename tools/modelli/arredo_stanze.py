@@ -332,6 +332,21 @@ def soffitta_zia(r: Stanza) -> None:
 	r.al_fondo(scaffale_vuoto, r.libero(1.8), 1.2, 1.3)
 
 
+def sacrestia(house: House, extra: Mesh, col: Mesh) -> None:
+	"""La sacrestia dietro l'altare: l'armadio dei paramenti, il banco con il vino da messa e
+	le candele di scorta, i registri dei battesimi."""
+	r = Stanza(house, extra, col, "sacrestia")
+	r.posa(armadio, r.x0, (r.z0 + r.z1) / 2, 90, 1.6, 2.0)
+	t = r.al_fondo(banco_lavoro, -0.6, 1.8, 0.6, 0.9)
+	for k in range(3):
+		r.oggetto(t, "candela", -0.7 + k * 0.2, 0.9, 0.2)
+	r.oggetto(t, "vino", 0.1, 0.9, 0.2)
+	r.oggetto(t, "vino", 0.25, 0.9, 0.2)
+	r.oggetto(t, "breviario", 0.6, 0.9, 0.35)
+	s = r.al_fondo(scaffale_vuoto, 1.6, 1.5)
+	r.libri(s, 1.5, kinds=("libro_vecchio",))
+
+
 def studio_maestra(r: Stanza) -> None:
 	"""Lo studio di Chiara: la scrivania sotto la finestra e libri fino al soffitto."""
 	mid = (r.z0 + r.z1) / 2

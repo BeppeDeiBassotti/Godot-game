@@ -42,10 +42,10 @@ LAYOUT = [
 	# giro è passato da 18 a 19,5 m e il secondo si è allargato di poco; nessuno ha cambiato lato
 	("casa_giocatore", 28, 19.5),
 	("casa_rosa", 69, 19.5),
-	("casa_ottavio", 88, 32.5),
-	("osteria", 107, 20.5),
-	("casa_giulia", 147, 19.5),
-	("chiesa", 222, 21.0),
+	("casa_ottavio", 76, 32.5),
+	("osteria", 110, 21.5),
+	("casa_giulia", 149, 19.5),
+	("chiesa", 221, 20.5),
 	("casa_don_livio", 262, 20.0),
 	("casa_ernesto", 307, 19.5),
 	# gli edifici dei nuovi abitanti (scheda 14), nel secondo giro attorno alla piazza
@@ -694,7 +694,8 @@ NOMI_PORTE_INTERNE = {
 	"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta",
 	# (nome della porta, edificio): dove il nome generico non dice abbastanza
 	("porta_dietro", "negozio"): "Porta del retrobottega", ("porta_dietro", "caserma"): "Cella e reperti",
-	("porta_dietro", "ambulatorio"): "Studio del medico"}
+	("porta_dietro", "ambulatorio"): "Studio del medico", ("porta_dietro", "osteria"): "Cucina dell'osteria",
+	"porta_dispensa": "Dispensa", "porta_sacrestia": "Sacrestia", "porta_casera": "Casera"}
 
 
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
@@ -1046,7 +1047,7 @@ def main() -> None:
 	x, y, z = world("casa_ottavio", (-ow / 2 - 3.75, 0.0, 4.8))
 	sc.place("stalla", x, y, z, ["bagno"])  # c'è la latrina di Ottavio
 	# pascolo delle capre di Ottavio, oltre la stalla
-	x, y, z = world("casa_ottavio", (-ow / 2 - 10.0, 0.0, 10.0))
+	x, y, z = world("casa_ottavio", (-ow / 2 - 12.0, 0.0, 2.0))
 	sc.place("prato_capre", x, ground(x, z), z, [])
 	sc.place("bosco", BOSCO[0], ground(*BOSCO), BOSCO[1], [])
 	px, pz = PIAZZALE_MINIERA

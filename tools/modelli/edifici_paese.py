@@ -664,7 +664,7 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	for sy in ripiani():
 		# dietro il banco, contro il tramezzo
 		x = b0 + 0.25
-		while x < b1 + 0.05:
+		while x < b1 - 0.05:
 			oggetti.append((MERCE_NEGOZIO[k % len(MERCE_NEGOZIO)], x, sy + 0.02, zk + 0.19, 0.0))
 			k += 1
 			x += 0.32
@@ -974,7 +974,7 @@ def casa_maestra() -> tuple[House, Mesh, Mesh]:
 
 
 class Baita(House):
-	"""Baita a un piano solo, bassa e larga: una stanza, il tetto fino quasi a terra."""
+	"""Baita a un piano solo, bassa e larga: la stanza e la casera, il tetto fino quasi a terra."""
 
 	def build(self) -> "Baita":
 		st = self.st
@@ -982,7 +982,8 @@ class Baita(House):
 		ops: dict[str, list[Opening]] = {k: [] for k in self.walls}
 		ds = st.door_s * W
 		ops["front"].append(Opening(ds - 0.5, ds + 0.5, 0.0, 2.0, "porta"))
-		ops["front"].append(Opening(W * 0.78 - 0.35, W * 0.78 + 0.35, 1.0, 1.7))
+		for k in (0.46, 0.8):  # una finestra per stanza
+			ops["front"].append(Opening(W * k - 0.35, W * k + 0.35, 1.0, 1.7))
 		s = self.walls["right"].length / 2
 		ops["right"].append(Opening(s - 0.35, s + 0.35, 0.95, 1.65, "finestra_apribile"))
 		s = self.walls["back"].length / 2
@@ -1009,19 +1010,25 @@ class Baita(House):
 def baita_margaro() -> tuple[House, Mesh, Mesh]:
 	"""La baita di Tóni: pietra a secco e legno grigio, tetto di piode scure che scende
 	basso, la caldaia di rame per il formaggio sul fuoco, le forme sulla mensola.
+	Di là dal tramezzo la casera, dove si fa e si stagiona la toma.
 	Fuori l'abbeveratoio, la latrina, la legnaia e il recinto della capra."""
 	st = Style(
-		width=6.0, depth=5.4, h_ground=2.3, h_upper=0.0, pitch_deg=36, overhang=0.8,
+		width=9.0, depth=5.4, h_ground=2.3, h_upper=0.0, pitch_deg=36, overhang=0.8,
 		ground_mat="pietra", upper_mat="pietra", gable_mat="legno_vecchio",
 		inner_mat="pietra", upper_inner_mat="pietra", floor_mat="pietra_scura",
 		roof_mat="piode_scura", shutter_mat="legno_vecchio", frame_mat="legno_vecchio",
-		log_corners=False, balcony=False, chimney=True, door_s=0.32,
+		log_corners=False, balcony=False, chimney=True, door_s=0.21,
 	)
 	from genera_case import legnaia, recinto
 	h = Baita(st).build()
 	extra, col = Mesh(), Mesh()
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
+	# il tramezzo tra la stanza (a sinistra) e la casera
+	xr = 1.4
+	h.tramezzo_z_porta(xr, xr + PT, -zi, zi, 0.9, "pietra", "casera", 1, st.h_ground + 0.5)
+	h.vani["stanza"] = {"x0": -xi, "x1": xr, "z0": -zi, "z1": zi, "y0": 0.0, "y1": st.h_ground, "piano": 0}
+	h.vani["casera"] = {"x0": xr + PT, "x1": xi, "z0": -zi, "z1": zi, "y0": 0.0, "y1": st.h_ground, "piano": 0}
 	door_x = -W / 2 + st.door_s * W
 	punti: dict = {
 		"ingresso": (door_x, 0.0, D / 2 + 1.2),
@@ -1034,13 +1041,13 @@ def baita_margaro() -> tuple[House, Mesh, Mesh]:
 	punti["letto"] = (-xi + 1.45, 0.0, -zi + 1.0)
 	h.contenitori.append({"kind": "baule", "pos": (-xi + 0.52, 0.0, -zi + 2.4), "rot": 0.0})
 	# la stufa nell'angolo di fondo a destra, con la pentola
-	stufa(extra, col, xi - 0.4, -zi + 0.4, st.h_ground)
-	h.stufa = (xi - 0.4, -zi + 0.4)
+	stufa(extra, col, xr - 0.4, -zi + 0.4, st.h_ground)
+	h.stufa = (xr - 0.4, -zi + 0.4)
 	ogg = punti.setdefault("oggetti", [])
-	oggetto(ogg, "pentola", xi - 0.4, 0.85, -zi + 0.52)
-	punti["postazioni"].append(("cucina", xi - 0.4, 0.0, -zi + 1.15, 0.0))
-	# la caldaia di rame sul focolare, contro il muro di destra: qui si fa la toma
-	cx, cz = xi - 0.55, 0.55
+	oggetto(ogg, "pentola", xr - 0.4, 0.85, -zi + 0.52)
+	punti["postazioni"].append(("cucina", xr - 0.4, 0.0, -zi + 1.15, 0.0))
+	# --- la casera: la caldaia di rame sul focolare, contro il muro di destra: qui si fa la toma
+	cx, cz = xi - 0.55, -1.1
 	extra.box((cx - 0.5, 0.0, cz - 0.5), (cx + 0.5, 0.25, cz + 0.5), "pietra_scura")
 	extra.box((cx - 0.3, 0.25, cz - 0.3), (cx + 0.3, 0.3, cz + 0.3), "nero")
 	extra.lathe([(0.0, 0.25), (0.3, 0.3), (0.42, 0.55), (0.44, 0.85), (0.4, 0.85), (0.0, 0.85)], 10, "rame", center=(cx, 0.0, cz))
@@ -1049,12 +1056,19 @@ def baita_margaro() -> tuple[House, Mesh, Mesh]:
 	col.box((cx - 0.5, 0.0, cz - 0.5), (cx + 0.5, 0.85, cz + 0.5), "pietra")
 	punti["postazioni"].append(("caseificare", cx - 0.95, 0.0, cz, -math.pi / 2))  # rivolto alla caldaia (+X)
 	# la mensola delle forme di toma, sul muro di fondo
-	extra.box((-0.9, 1.35, -zi), (0.9, 1.4, -zi + 0.35), "legno_vecchio")
-	col.box((-0.9, 1.35, -zi), (0.9, 1.4, -zi + 0.35), "legno")
-	for k in range(4):
-		oggetto(ogg, "toma_margaro", -0.65 + k * 0.43, 1.4, -zi + 0.18, 0.8 * k)
+	for my in (0.75, 1.35):
+		extra.box((xr + 0.2, my, -zi), (xr + 1.5, my + 0.05, -zi + 0.35), "legno_vecchio")
+		col.box((xr + 0.2, my, -zi), (xr + 1.5, my + 0.05, -zi + 0.35), "legno")
+		for k in range(3):
+			oggetto(ogg, "toma_margaro", xr + 0.45 + k * 0.42, my + 0.05, -zi + 0.18, 0.8 * k)
+	# il banco dove si preme la toma, sotto la finestra davanti, e i secchi del latte
+	scaffale(extra, col, xr + 0.9, xi - 0.1, zi, -1, h=1.0)
+	for k in range(3):
+		oggetto(ogg, "latte", xr + 1.2 + k * 0.3, ripiani(h=1.0)[2], zi - 0.19)
+	oggetto(ogg, "toma_margaro", xr + 1.3, 0.96, zi - 0.19)
+	oggetto(ogg, "secchio", xi - 0.35, 0.04, 0.9)
 	# tavolo con la panca e la credenza
-	sedili = tavolata(extra, col, -0.4, 0.75, half_z=0.55)
+	sedili = tavolata(extra, col, -0.75, 0.9, half_z=0.55)
 	punti["sedili"] = sedili
 	h.contenitori.append({"kind": "credenza", "pos": (-xi + 0.24, 0.0, zi - 1.2), "rot": math.pi / 2})
 	# un bastone e il campanaccio appesi accanto alla porta

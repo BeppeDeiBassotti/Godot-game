@@ -112,14 +112,26 @@ MISTI["ambulatorio"] = ("ettore", 8.0, 19.0, {
 	"dietro": ("studio", "studio del medico", "PUBLIC", "ambulatorio"),
 	**_sopra("del dottore", "casa_ettore"),
 })
-# Edifici che non hanno ancora la pianta a stanze (H9): un vano solo grande come la casa,
-# più la latrina dove c'è. edificio -> (padrone, luogo, kind, label, access, apre, chiude)
-INTERI = {
-	"osteria": ("rosa", "osteria", "sala", "sala dell'osteria", "PUBLIC", 7.0, 24.0),
-	"baita_margaro": ("toni", "baita_margaro", "stanza", "baita", "GUESTS", 0.0, 24.0),
-}
-# le latrine di chi non è di casa: quella dell'osteria è dei clienti
-LATRINE_PUBBLICHE = {"osteria": (7.0, 24.0)}
+MISTI["osteria"] = ("rosa", 7.0, 24.0, {
+	"davanti": ("sala", "sala dell'osteria", "PUBLIC", "osteria"),
+	"dietro": ("cucina", "cucina dell'osteria", "PRIVATE", "osteria"),
+	"dispensa": ("dispensa", "dispensa dell'osteria", "PRIVATE", "osteria"),
+	"latrina": ("latrina", "latrina dei clienti", "PUBLIC", "osteria"),
+	"scala": ("ingresso", "scala delle camere", "GUESTS", "osteria"),
+	"pianerottolo": ("pianerottolo", "pianerottolo delle camere", "GUESTS", "osteria"),
+	"camera": ("camera", "camera grande dei forestieri", "GUESTS", "osteria"),
+	"retro": ("camera", "camera piccola dei forestieri", "GUESTS", "osteria"),
+	"bagno": ("bagno", "bagno dei forestieri", "GUESTS", "osteria"),
+})
+MISTI["chiesa"] = ("don_livio", 6.0, 21.0, {
+	"navata": ("navata", "chiesa", "PUBLIC", "chiesa"),
+	"sacrestia": ("sacrestia", "sacrestia", "PRIVATE", "chiesa"),
+})
+MISTI["baita_margaro"] = ("toni", 0.0, 24.0, {
+	"stanza": ("stanza", "baita", "GUESTS", "baita_margaro"),
+	"casera": ("casera", "casera di Tóni", "PRIVATE", "baita_margaro"),
+	"latrina": ("latrina", "latrina", "PRIVATE", "baita_margaro"),
+})
 
 
 def _box(v: dict) -> list[float]:
@@ -156,19 +168,6 @@ def stanze(houses: dict) -> list[dict]:
 			kind, label, access, place = names[vano]
 			hours = (a, c) if access == "PUBLIC" else (0.0, 24.0)
 			out.append(_room(building, place, owner, vano, v, (kind, label, access, []), hours))
-	for building, (owner, place, kind, label, access, a, c) in INTERI.items():
-		house = houses.get(building)
-		if house is None:
-			continue
-		st = house.st
-		whole = {"x0": -st.width / 2, "x1": st.width / 2, "z0": -st.depth / 2, "z1": st.depth / 2, "y0": 0.0, "y1": st.h_ground, "piano": 0}
-		out.append(_room(building, place, owner, "dentro", whole, (kind, label, access, []), (a, c)))
-		if "latrina" in house.vani:
-			if building in LATRINE_PUBBLICHE:
-				what = ("latrina", "latrina dei clienti", "PUBLIC", [])
-				out.append(_room(building, place, owner, "latrina", house.vani["latrina"], what, LATRINE_PUBBLICHE[building]))
-			else:
-				out.append(_room(building, place, owner, "latrina", house.vani["latrina"], COMUNI["latrina"]))
 	return out
 
 
