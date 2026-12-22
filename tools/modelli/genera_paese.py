@@ -25,6 +25,7 @@ import edifici_paese
 from arredo_interni import SOPRA_CONTENITORI  # noqa: E402
 import indizi_paese  # noqa: E402
 import stanze_paese  # noqa: E402
+from vestito_casa import vasi_di_gerani  # noqa: E402
 import genera_case  # noqa: E402
 import valle  # noqa: E402
 from terreno import ARENA, ARENA_COLLAR, ARMERIA, MINE, arena_level, height  # noqa: E402
@@ -882,6 +883,7 @@ def main() -> None:
 	for name, deg, r in LAYOUT:
 		house = builders[name]()[0]
 		houses[name] = house
+		vasi_di_gerani(house)
 		x, z = polar(r, deg)
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
@@ -889,6 +891,7 @@ def main() -> None:
 		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
 	bx, bz, b_th = BAITA
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
+	vasi_di_gerani(houses["baita_margaro"])
 	where["baita_margaro"] = (bx, bz, b_th, houses["baita_margaro"].punti)
 	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th), muri(houses["baita_margaro"]))
 	# le stanze di ogni edificio, nelle sue coordinate (scheda 20)

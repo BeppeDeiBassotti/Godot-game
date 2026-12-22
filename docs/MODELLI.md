@@ -8,7 +8,7 @@
 
 ## Rigenerare i modelli
 
-Serve Python 3 con Pillow (`pip install pillow`). Dalla cartella del progetto:
+Serve Python 3 con Pillow; per le case anche numpy ed embreex, che calcolano le ombre negli angoli (`pip install pillow numpy embreex`). Dalla cartella del progetto:
 
 ```
 python3 tools/modelli/genera_case.py
@@ -20,7 +20,17 @@ Poi apri Godot: si accorge che i file sono cambiati e li reimporta da solo.
 
 Ogni casa è una funzione in `tools/modelli/genera_case.py` (`casa_ernesto()`, `casa_rosa()`, ...) che riempie uno `Style` con i parametri: misure, materiali dei muri, colore degli scuri, balcone sì/no, lato della scala, posizione della porta, casa in rovina. Cambia un numero, rilancia lo script, guarda il risultato nella scena di anteprima.
 
-I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camino) stanno in `tools/modelli/kit_casa.py`. La scrittura del `.glb` sta in `tools/modelli/lowpoly.py`.
+I pezzi comuni (muri con aperture, solaio, scala, tetto in piode, balcone, camino) stanno in `tools/modelli/kit_casa.py`. La scrittura del `.glb` sta in `tools/modelli/lowpoly.py`. `genera_case.py casa_rosa osteria` rigenera solo gli edifici nominati.
+
+### Struttura e vestito
+
+`kit_casa.py` fa solo la **struttura** (muri dritti, solai, scala, tramezzi, collisioni). Quello che si vede lo costruisce `tools/modelli/vestito_casa.py` leggendo muri, aperture e vani della casa, quindi si adatta da solo a una pianta nuova. Sono tutti volumi chiusi, niente piani appoggiati.
+
+- `Vestito`: fuori. Pietre una per una, intonaco, tronchi e assi, cornici, scuri, fioriere, balcone, camino, tetto di lastre di pietra sovrapposte, campanile. Non contiene collisioni: quelle del kit non cambiano.
+- `Interni`: dentro, stanza per stanza. Il tipo di stanza viene da `stanze_paese.py` e la tabella `USI` dice pavimento e rivestimento: cotto e piastrelle in cucina, maiolica in bagno, assi e perline in camera, tinello e studio, pietra in dispensa. Una stanza di tipo nuovo = una riga in `USI`.
+- `ombre()`: l'ombra negli angoli, calcolata una volta e scritta nei colori dei vertici. Durante il gioco non costa niente. Quella in tempo reale è un'altra cosa (`world/ombra_angoli.gd`).
+
+Nel `.glb` escono i nodi `Casa` (muri e mobili fissi), `Interni`, `Vestito`, `Vetri` e la collisione. All'importazione passa `tools/importa_casa.gd` (scritto nel `.import`): fa leggere al materiale i colori dei vertici, che altrimenti Godot ignora, toglie le ombre portate a `Vestito` e `Interni` (le fa già `Casa`) e nasconde `Interni` oltre i 30 metri. Un edificio nuovo va importato una volta e poi rigenerato, così il suo `.import` riceve lo script.
 
 ## Palette
 
@@ -83,7 +93,7 @@ Alberi, cespugli ed erba che si vedono in gioco **non sono più i glb**: le form
 - **Bosco** (`world/pineta.gd`): a quadrati di 64 m. Entro `near_distance` (64 m dal centro del quadrato) una MultiMesh per specie e variante con la forma rifinita; oltre, tutto il quadrato è **una sola forma fusa e leggera** con le stesse chiome (un disegno per quadrato).
 - **Sottobosco** (`world/sottobosco.gd`): ogni quadrato ha la forma rifinita fino a 40 m e una leggera senza ombra fino alla distanza di vista.
 - **Alberi messi a mano e verde del terreno** (`world/nature/stile_natura.gd`, nodo `StileNatura` della scena di gioco): i tigli e gli alberi dell'arredo prendono la chioma nuova; terreno e montagne passano allo shader `terreno_cartoon.gdshader`, che rende brillante il verde dei prati lasciando la tavolozza com'è.
-- **Prato** (`world/nature/prato.gd`, nodo `Prato`; regole pure in `sim/world/meadow_rules.gd`, test `tests/unit/test_meadow.gd`): ciuffi d'erba a "cornetto" (fili curvi e tondi, `NatureShapes._horn`), fiori a chiazze, sassi e cespugli sparsi. Nasce a quadrati di 8 m attorno alla camera (due per fotogramma) e sparisce dietro; ogni quadrato dà sempre gli stessi ciuffi. Ciuffi rifiniti entro 12 m, poi leggeri e sempre più radi fino a 32 m. **Cresce solo dove il terreno è prato** (colore verde della tavolozza), mai su strade e sentieri, sotto mobili e oggetti bassi, dentro le case, nel torrente, sopra i sassi, né entro 12,8 m dal centro della piazza. Solo decorazione: niente collisioni, navmesh o salvataggio.
+- **Prato** (`world/nature/prato.gd`, nodo `Prato`; regole pure in `sim/world/meadow_rules.gd`, test `tests/unit/test_meadow.gd`): ciuffi d'erba a "cornetto" (fili curvi e tondi, `NatureShapes._horn`), fiori a chiazze, sassi e cespugli sparsi. Nasce a quadrati di 8 m attorno alla camera (due per fotogramma) e sparisce dietro; ogni quadrato dà sempre gli stessi ciuffi. Ciuffi rifiniti entro 12 m, poi leggeri e sempre più radi fino a 32 m. **Cresce solo dove il terreno è prato** (colore verde della tavolozza), mai su strade e sentieri, sotto mobili e oggetti bassi, dentro le case, nel torrente, sopra i sassi, né entro 12,8 m dal centro della piazza. Solo decorazione: niente collisioni, navmesh o salvataggio. Un prato piano fatto da una scena e non dal terreno (lo spiazzo attorno all'arena) entra nel gruppo `Meadow.LAWN_GROUP`: sia il corpo fisico sia i piani d'erba.
 - **Ombra**: lo shader dell'erba (`world/nature/erba.gdshader`) prende meno luce diffusa del terreno, soprattutto alla base dei fili, così all'ombra l'erba si scurisce col prato (l'utente la vedeva "chiara"). Muove anche le punte con un filo di vento.
 - **Peso** (triangoli per inquadratura, `tools/foto/foto_resa.gd`): prima 0,9–1,5 milioni, ora 1,3–2,0 (da 1,2 a 1,5 volte). Se serve alleggerire: `near_distance` di pineta e sottobosco, `MeadowRules.END` e `PER_SIDE`.
 
