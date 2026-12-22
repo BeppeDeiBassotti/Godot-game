@@ -953,3 +953,138 @@ def ombre(mesh: Mesh, tinte: list[float], ostacoli: Mesh, raggi: int = 40, porta
 			i += 1
 		colori.append(fila)
 	return colori
+
+
+# --- dentro casa -------------------------------------------------------------------
+PAVIMENTI = {
+	"legno": ["asse_scura_c", "asse_miele_b", "asse_scura_c"],
+	"legno_chiaro": ["asse_miele_a", "asse_miele_c", "asse_miele_b"],
+	"legno_vecchio": ["asse_grigia_a", "asse_grigia_b", "asse_grigia_c"],
+	"ceppi": ["asse_miele_c", "asse_miele_a", "asse_miele_c"],
+	"cotto": ["cotto_a", "cotto_b", "cotto_c"],
+	"pietra": ["muro_a", "muro_b", "muro_d"],
+	"pietra_scura": ["muro_b", "muro_d", "muro_d"],
+	"pietra_chiara": CONCI,
+}
+
+
+class Interni(Vestito):
+	"""La pelle di dentro: pavimenti ad assi o a lastre, battiscopa, perline sulle pareti di
+	legno, cornici e davanzali. Legge i muri (anche i tramezzi) come il vestito di fuori."""
+
+	def costruisci(self) -> Mesh:
+		h, st = self.h, self.st
+		for x0, z0, x1, z1, y, mat in h.pavimenti:
+			if mat in PAVIMENTI:
+				(self._assito if "legno" in mat or mat == "ceppi" else self._lastricato)(x0, z0, x1, z1, y, PAVIMENTI[mat])
+		piani = [(0.04, st.h_ground - 0.2, st.inner_mat)]
+		if h.h_eave > st.h_ground + 0.5:
+			piani.append((st.h_ground, h.h_eave, st.upper_inner_mat))
+		t = st.wall_t
+		for lato, muro in h.walls.items():
+			s0, s1 = (t, muro.length - t) if lato in ("front", "back") else (0.0, muro.length)
+			for y0, y1, mat in piani:
+				ops = [o for o in h.aperture[lato] if o.y1 > y0 + 0.05 and o.y0 < y1]
+				self._parete(muro, s0, s1, y0, y1, ops, mat, -t)
+		self._tinta = 1.0
+		self._segna()
+		self._segna()
+		return self.m
+
+	def _parete(self, muro, s0, s1, y0, y1, ops, mat, fondo: float) -> None:
+		rng = self.rng
+		dentro = mul(muro.n, -1.0)
+		P = lambda s, y: muro.point(s, y, fondo)
+		legno = mat in LEGNI
+		zocc = [o for o in ops if o.y0 < y0 + 0.3]
+		if legno:
+			# perline verticali, tagliate attorno alle aperture
+			bordi = sorted({s0, s1} | {min(max(o.s0, s0), s1) for o in ops} | {min(max(o.s1, s0), s1) for o in ops})
+			for a, b in zip(bordi, bordi[1:]):
+				if b - a < 0.02:
+					continue
+				n = max(1, round((b - a) / 0.2))
+				for i in range(n):
+					p, q = a + (b - a) * i / n + 0.004, a + (b - a) * (i + 1) / n - 0.004
+					tratti = [(y0, y1)]
+					for o in ops:
+						if o.s0 < (p + q) / 2 < o.s1:
+							tratti = [(c, d) for c, d in ((y0, o.y0), (o.y1, y1)) if d - c > 0.04]
+					for c, d in tratti:
+						self._tono(0.07)
+						self.pezzo([P(p, c), P(q, c), P(q, d), P(p, d)], dentro, 0.022, 0.007, rng.choice(LEGNI[mat]))
+		for p, q in self._liberi(s0, s1, y0, y0 + 0.14, zocc):
+			p = p + 0.09 if any(abs(p - o.s1) < 0.01 for o in zocc) else p
+			q = q - 0.09 if any(abs(q - o.s0) < 0.01 for o in zocc) else q
+			if q - p > 0.08:
+				self._tono(0.04)
+				self.pezzo([P(p, y0), P(q, y0), P(q, y0 + 0.13), P(p, y0 + 0.13)], dentro, 0.035, 0.012, "asse_scura_c" if not legno else "asse_scura_a")
+		for o in ops:
+			c = "asse_miele_b" if not legno else "asse_scura_c"
+			f = 0.085
+			self._tono(0.04)
+			for a, b in ((o.s0 - f, o.s0), (o.s1, o.s1 + f)):
+				self.pezzo([P(a, o.y0), P(b, o.y0), P(b, o.y1), P(a, o.y1)], dentro, 0.045, 0.012, c)
+			self.pezzo([P(o.s0 - f - 0.03, o.y1), P(o.s1 + f + 0.03, o.y1), P(o.s1 + f + 0.03, o.y1 + 0.1), P(o.s0 - f - 0.03, o.y1 + 0.1)], dentro, 0.055, 0.012, c)
+			if o.y0 > y0 + 0.3:
+				self.pezzo([P(o.s0 - f - 0.05, o.y0 - 0.06), P(o.s1 + f + 0.05, o.y0 - 0.06), P(o.s1 + f + 0.05, o.y0), P(o.s0 - f - 0.05, o.y0)], dentro, 0.12, 0.015, c)
+
+	def _assito(self, x0, z0, x1, z1, y, colori) -> None:
+		"""Assi per il lato lungo, con le teste sfalsate."""
+		rng = self.rng
+		lungo_x = x1 - x0 > z1 - z0
+		a0, a1, b0, b1 = (x0, x1, z0, z1) if lungo_x else (z0, z1, x0, x1)
+		n = max(1, round((b1 - b0) / 0.21))
+		for i in range(n):
+			p, q = b0 + (b1 - b0) * i / n + 0.004, b0 + (b1 - b0) * (i + 1) / n - 0.004
+			a = a0 - rng.uniform(0, 1.6)
+			while a < a1:
+				e = a + rng.uniform(1.5, 2.6)
+				u, v = max(a, a0) + 0.004, min(e, a1) - 0.004
+				a = e
+				if v - u < 0.03:
+					continue
+				self._tono(0.09)
+				giro = [(u, p), (v, p), (v, q), (u, q)]
+				self.pezzo([(s, y - 0.012, w) if lungo_x else (w, y - 0.012, s) for s, w in giro], UP, 0.02, 0.005, rng.choice(colori))
+
+	def _lastricato(self, x0, z0, x1, z1, y, colori) -> None:
+		"""Mattonelle o lastre a corsi sfalsati."""
+		rng = self.rng
+		cotto = colori[0].startswith("cotto")
+		passo = 0.3 if cotto else 0.52
+		n = max(1, round((z1 - z0) / passo))
+		for i in range(n):
+			p, q = z0 + (z1 - z0) * i / n + 0.006, z0 + (z1 - z0) * (i + 1) / n - 0.006
+			x = x0 - (passo / 2 if i % 2 else 0.0)
+			while x < x1:
+				e = x + (passo if cotto else passo * rng.uniform(0.8, 1.7))
+				u, v = max(x, x0) + 0.006, min(e, x1) - 0.006
+				x = e
+				if v - u > 0.04:
+					self._tono(0.08)
+					self.pezzo([(u, y - 0.012, p), (v, y - 0.012, p), (v, y - 0.012, q), (u, y - 0.012, q)], UP, 0.02, 0.006, rng.choice(colori))
+
+
+def suddividi(mesh: Mesh, passo: float = 0.7) -> Mesh:
+	"""Divide le facce grandi a quattro lati: senza vertici in mezzo l'ombra degli angoli
+	non avrebbe dove posarsi."""
+	out = Mesh()
+	for pts, c in mesh.faces:
+		if len(pts) != 4:
+			out.faces.append((pts, c))
+			continue
+		a, b, d, e = pts
+		lato = lambda p, q: math.dist(p, q)
+		nu = min(14, max(1, math.ceil(max(lato(a, b), lato(e, d)) / passo)))
+		nv = min(14, max(1, math.ceil(max(lato(b, d), lato(a, e)) / passo)))
+		if min(lato(a, b), lato(b, d)) < 0.3 or nu * nv == 1:
+			out.faces.append((pts, c))
+			continue
+		def q(i, j):
+			u, v = i / nu, j / nv
+			return add(mul(add(mul(a, 1 - u), mul(b, u)), 1 - v), mul(add(mul(e, 1 - u), mul(d, u)), v))
+		for i in range(nu):
+			for j in range(nv):
+				out.faces.append(([q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1)], c))
+	return out

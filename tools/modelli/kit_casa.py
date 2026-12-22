@@ -97,6 +97,7 @@ class House:
 		self.cellar: dict = {}
 		# tutte le aperture per lato, in quote assolute (piano terra e piano alto): le legge
 		# il vestito esterno (vestito_casa.py), che disegna cornici, scuri e pelle dei muri
+		self.pavimenti: list[tuple] = []  # (x0, z0, x1, z1, quota, materiale): li veste vestito_casa.Interni
 		self.annessi: list[tuple] = []  # costruzioni piccole con lo stesso vestito: (House, posizione)
 		self.torri: list[tuple] = []  # campanili: (x, z, mezzo lato, y0, y1, guglia da, a, cornici)
 		self.aperture: dict[str, list[Opening]] = {k: [] for k in ("front", "back", "left", "right")}
@@ -315,7 +316,8 @@ class House:
 		W, D, t = st.width, st.depth, st.wall_t
 		xi, zi = W / 2 - t, D / 2 - t
 		# pavimento del piano terra
-		self.vis.box((-xi, 0, -zi), (xi, 0.04, zi), st.floor_mat)
+		self.vis.box((-xi, 0, -zi), (xi, 0.036, zi), "fuliggine")
+		self.pavimenti.append((-xi, -zi, xi, zi, 0.04, st.floor_mat))
 		self.col.box((-xi - t, -0.2, -zi - t), (xi + t, 0.04, zi + t), "pietra")
 		# solaio con il buco della scala
 		y0, y1 = st.h_ground - FLOOR_T, st.h_ground
@@ -323,7 +325,8 @@ class House:
 		sz0, sz1 = self.stair_range()
 		color = by_normal(st.upper_floor_mat, "legno_scuro", "legno_scuro")
 		for mn, mx in _rect_minus((-xi, -zi, xi, zi), (sx0, sz0, sx1, sz1)):
-			self.vis.box((mn[0], y0, mn[1]), (mx[0], y1, mx[1]), color)
+			self.vis.box((mn[0], y0, mn[1]), (mx[0], y1 - 0.004, mx[1]), color)
+			self.pavimenti.append((mn[0], mn[1], mx[0], mx[1], y1, st.upper_floor_mat))
 			self.col.box((mn[0], y0, mn[1]), (mx[0], y1, mx[1]), "pietra")
 		# travi a vista sotto il solaio
 		n = max(2, int(D / 1.2))

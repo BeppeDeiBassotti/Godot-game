@@ -154,6 +154,9 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("ferro_caldo", (52, 48, 50)),
 	("fuliggine", (38, 34, 34)),
 	("malta_chiara", (150, 138, 120)),
+	("cotto_a", (190, 104, 72)),
+	("cotto_b", (170, 90, 62)),
+	("cotto_c", (206, 122, 86)),
 ]
 # Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
 # aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).

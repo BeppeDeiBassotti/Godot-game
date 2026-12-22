@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, stufa, tavolata, tavolo_carte  # noqa: E402
 from edifici_paese import EDIFICI  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
-from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
-from vestito_casa import Vestito, ombre  # noqa: E402
+from lowpoly import GLASS, Mesh, by_normal, fix_coplanar, save_glb, write_palette  # noqa: E402
+from vestito_casa import Interni, Vestito, ombre, suddividi  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
 
@@ -670,7 +670,8 @@ class Chiesa(House):
 				(self.door if o.kind == "porta" else self.window)(wall, o)
 		self.gables()
 		xi, zi = W / 2 - t, D / 2 - t
-		self.vis.box((-xi, 0, -zi), (xi, 0.04, zi), st.floor_mat)
+		self.vis.box((-xi, 0, -zi), (xi, 0.036, zi), "fuliggine")
+		self.pavimenti.append((-xi, -zi, xi, zi, 0.04, st.floor_mat))
 		self.col.box((-xi - t, -0.2, -zi - t), (xi + t, 0.04, zi + t), "pietra")
 		self.roof()
 		return self
@@ -867,8 +868,15 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	vestito = Vestito(house, name)
 	fuori = vestito.costruisci()
 	fuori.colori = ombre(fuori, vestito.tinte, vis)
+	# dentro: pavimenti, perline, battiscopa e cornici; le stesse ombre anche su muri e mobili
+	pelle = Interni(house, name + "_dentro")
+	dentro = pelle.costruisci()
+	dentro.colori = ombre(dentro, pelle.tinte, vis, portata=1.1)
+	vis.faces = fix_coplanar(vis.faces)
+	casa = suddividi(vis)
+	casa.colori = ombre(casa, [1.06] * len(casa.faces), dentro, portata=1.1)
 	# i vetri in un nodo a parte: di notte world/luci_casa.gd li accende
-	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Vestito", fuori, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
+	save_glb(OUT / f"{name}.glb", [("Casa", casa, True), ("Interni", dentro, True), ("Vestito", fuori, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
 	for k, d in enumerate(house.doors):
 		leaf = anta_sbarre(d["width"], d["height"]) if d.get("kind") == "sbarre" else anta(d["width"], d["height"], d["mat"])
 		save_glb(OUT / "porte" / f"{name}_{k}.glb", [("Anta", leaf, True)], "../palette.png")
@@ -879,7 +887,7 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 		save_glb(OUT / "porte" / f"{name}_cantina.glb", [("Anta", anta(c["door"]["width"], c["door"]["height"], c["door"]["mat"], rustic=True), True)], "../palette.png")
 		t = c["trapdoor"]
 		save_glb(OUT / "porte" / f"{name}_botola.glb", [("Anta", botola(t["width"], t["height"]), True)], "../palette.png")
-	return vis.triangle_count() + fuori.triangle_count()
+	return casa.triangle_count() + dentro.triangle_count() + fuori.triangle_count()
 
 
 # i toni delle assi di una porta, dal colore dell'anta

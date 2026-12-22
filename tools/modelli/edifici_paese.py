@@ -746,7 +746,8 @@ class Baita(House):
 				(self.door if o.kind == "porta" else self.window)(wall, o)
 		self.gables()
 		xi, zi = W / 2 - t, D / 2 - t
-		self.vis.box((-xi, 0, -zi), (xi, 0.04, zi), st.floor_mat)
+		self.vis.box((-xi, 0, -zi), (xi, 0.036, zi), "fuliggine")
+		self.pavimenti.append((-xi, -zi, xi, zi, 0.04, st.floor_mat))
 		self.col.box((-xi - t, -0.2, -zi - t), (xi + t, 0.04, zi + t), "pietra")
 		# travi del tetto a vista e il solaio del fienile sopra metà stanza
 		self.roof()
