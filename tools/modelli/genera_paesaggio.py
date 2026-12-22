@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
+from strade import chunks  # noqa: E402
 from terreno import PATHS, build_river, build_terrain  # noqa: E402
 from valle import RECINTO  # noqa: E402
 from arredo_piazza import bacheca, botte, carretto, cartello, fioriera, fioriera_alta, fioriera_cassetta, fioriera_tinozza, lampione, panchina  # noqa: E402
@@ -670,11 +671,19 @@ def main() -> None:
 		vis, col = fn()
 		save_glb(OUT / f"{name}.glb", [("Modello", vis, True), ("Collisione-colonly", col, False)], PALETTE_URI)
 		print(f"{name}.glb: {vis.triangle_count()} triangoli")
-	# Il suffisso "-col" crea anche la collisione con la forma esatta del terreno.
-	terrain, roads, road_col = build_terrain()
-	river = build_river()
-	save_glb(OUT / "terreno.glb", [("Terreno-col", terrain, True), ("Strade", roads, True), ("StradeCollisione-colonly", road_col, False), ("Torrente", river, True)], PALETTE_URI)
-	print(f"terreno.glb: {terrain.triangle_count() + roads.triangle_count()} triangoli")
+	terreno_glb()
+
+
+def terreno_glb() -> None:
+	"""Terreno, strade e torrente. Il suffisso "-col" crea anche la collisione con la forma
+	esatta del terreno; strade e dettagli sono a pezzi, così si disegnano solo quelli in vista."""
+	terrain, roads, details, road_col = build_terrain()
+	parts = [("Terreno-col", terrain, True)]
+	parts += [(f"Strade{i}", m, True) for i, m in enumerate(chunks(roads))]
+	parts += [(f"SassiStrada{i}", m, True) for i, m in enumerate(chunks(details))]
+	parts += [("StradeCollisione-colonly", road_col, False), ("Torrente", build_river(), True)]
+	save_glb(OUT / "terreno.glb", parts, PALETTE_URI)
+	print(f"terreno.glb: {terrain.triangle_count()} triangoli di terreno, {roads.triangle_count()} di strade, {details.triangle_count()} di sassi e ciuffi")
 
 
 if __name__ == "__main__":
