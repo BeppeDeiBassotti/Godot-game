@@ -86,7 +86,9 @@ func update(now: float) -> void:
 			sick = true
 	effects = effects.filter(func(e: Dictionary) -> bool: return now < e.end)
 	if not is_dying():
+		_bleed(now - from, now)
 		wounds.mend(now - from)
+	sick = sick or wounds.is_bleeding()  # chi perde sangue non si riprende
 	if not sick and not is_dead() and not is_dying():
 		health = minf(100.0, health + REGEN_PER_HOUR * (now - from))
 	health = maxf(health, 0.0)
@@ -139,6 +141,25 @@ func breathe(seconds: float, sprinting: bool) -> void:
 ## Ore che restano a un moribondo senza soccorso (0 se non lo è).
 func dying_hours_left(now: float) -> float:
 	return maxf(0.0, dying_since + dying_hours() - now) if is_dying() else 0.0
+
+
+## Il sangue delle ferite (Wounds.bleed_rate) per `hours` ore: a zero non si muore
+## subito, si resta a terra moribondi (soccorso possibile), come per un colpo.
+func _bleed(hours: float, now: float) -> void:
+	var rate := wounds.bleed_rate()
+	if rate <= 0.0 or is_dead() or health <= 0.0:
+		return
+	health = maxf(health - rate * hours, 0.0)
+	if health <= 0.0:
+		knocked_out_until = -1.0
+		dying_since = now
+		dying_by = wounds.by
+
+
+## Muore adesso (il giocatore che si dissangua non resta moribondo: ui/condition_overlay.gd).
+func die_now(cause: StringName, killer: StringName) -> void:
+	if not is_dead():
+		_die(cause, killer)
 
 
 ## Ha bisogno di qualcuno: moribondo, o vivo ma con le gambe che non lo reggono.
