@@ -25,7 +25,7 @@ const OTHERS := {
 	"tra_grazie": ["chi", "motivo"], "tra_grazie_risposta": ["chi"], "tra_sfuriata": ["chi", "motivo"],
 	"tra_sfuriata_risposta": ["chi"], "tra_pace": ["chi"], "tra_pace_risposta": ["chi"], "tra_invito": ["chi"],
 	"tra_corte": ["chi"], "tra_invito_si": ["chi"], "tra_invito_no": ["chi"], "tra_impegno": ["chi", "impegno"],
-	"tra_tempo_nebbia": ["chi"], "tra_tempo_sereno": ["chi"], "tra_giu": ["chi"], "tra_congedo": ["chi"],
+	"tra_tempo_nebbia": ["chi"], "tra_tempo_sereno": ["chi"], "tra_giu": ["chi"], "tra_congedo": ["chi"], "tra_due_parole": ["chi"],
 	# la sfida sugli oggetti degli altri (Challenge.LINES)
 	"sfida_chiede": ["oggetto", "padrone"], "sfida_chiede_mio": ["oggetto", "padrone"],
 	"sfida_insiste": [], "sfida_indaga": [], "sfida_lascia": [], "sfida_crede": [],
