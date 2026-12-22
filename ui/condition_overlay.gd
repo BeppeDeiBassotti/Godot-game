@@ -130,6 +130,9 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("dark", dark)
 	_mat.set_shader_parameter("time", _t)
 	_rect.visible = nausea > 0.0 or trip > 0.0 or dark > 0.0 or green > 0.0 or drunk > 0.0 or wired > 0.0 or wasted > 0.0
+	if cond.is_dying():
+		# il giocatore non resta moribondo: chi si dissangua muore e si risveglia (Wounds)
+		cond.die_now(Wounds.CAUSE_BLED, cond.dying_by)
 	if cond.is_dead() and _dead_left < 0.0:
 		_dead_left = 6.0
 		player.lock_controls(&"morte", true)
@@ -174,6 +177,8 @@ func _process(delta: float) -> void:
 
 ## Di cosa è morto il giocatore, a parole: un fungo, o chi l'ha ucciso e con cosa.
 static func _cause_text(cond: AgentCondition) -> String:
+	if cond.cause_of_death == Wounds.CAUSE_BLED:
+		return "Hai perso troppo sangue."
 	if cond.killed_by != &"":
 		if ZombieData.is_zombie_id(cond.killed_by):
 			return "Ti hanno sbranato."

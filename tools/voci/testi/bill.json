@@ -4194,6 +4194,18 @@
 			},
 			{
 				"testo": "Ciao {chi}. Se trovi un euro, sai dove abito."
+			},
+			{
+				"testo": "Vai, capo. Io tengo d'occhio la strada."
+			},
+			{
+				"testo": "Ciao {chi}. Torna, eh. Qui non mi muovo."
+			},
+			{
+				"testo": "Alla prossima, {chi}. Io ci sono sempre, è il mio mestiere."
+			},
+			{
+				"testo": "Ciao capo. Saluta chi incontri. Tranne quello in divisa."
 			}
 		],
 		"tra_corte": [
@@ -4246,6 +4258,12 @@
 			},
 			{
 				"testo": "Devo andare, {chi}: {impegno}. Sì, anch'io."
+			},
+			{
+				"testo": "Aspetta, {chi}: {impegno}. Lo so, fa ridere. Ma ce l'ho."
+			},
+			{
+				"testo": "Non adesso, capo. Tra poco ho da fare: {impegno}. Sono un uomo occupato."
 			}
 		],
 		"tra_invito": [
@@ -4295,6 +4313,12 @@
 			},
 			{
 				"testo": "Oh, {chi}. Di notte. Eh eh. Non ti ho visto, e tu non hai visto me."
+			},
+			{
+				"testo": "{chi}! Di notte! Allora non dormi neanche tu, capo."
+			},
+			{
+				"testo": "Shh, {chi}. Di notte si sente tutto. Anche i passi di chi non c'è."
 			}
 		],
 		"tra_pace": [
@@ -4331,6 +4355,18 @@
 			},
 			{
 				"testo": "Eccolo, {chi}. Passi di qui? Passano tutti."
+			},
+			{
+				"testo": "{chi}! Capo! Ti ho visto da lontano. Io vedo tutto, da qui."
+			},
+			{
+				"testo": "Oh, {chi}. Bella giornata per passare, eh, capo?"
+			},
+			{
+				"testo": "{saluto}, capo. Cioè, {chi}. Capo {chi}."
+			},
+			{
+				"testo": "Ehi, {chi}. Hai da accendere? No? Fa niente, non ho da fumare."
 			}
 		],
 		"tra_saluto_amico": [
@@ -4342,6 +4378,18 @@
 			},
 			{
 				"testo": "Oh, {chi}! Ti stavo pensando. Cioè, pensavo a niente, ma poi sei arrivato."
+			},
+			{
+				"testo": "{chi}! Guarda chi c'è! Il mio capo preferito!"
+			},
+			{
+				"testo": "Oh, {chi}! Giuro, stamattina ho detto: oggi passa {chi}."
+			},
+			{
+				"testo": "{chi}! Vieni, capo, che ti racconto cosa ho visto. Quasi niente, ma bene."
+			},
+			{
+				"testo": "Ecco {chi}! Oggi la giornata gira, capo."
 			}
 		],
 		"tra_saluto_coppia": [
@@ -4350,6 +4398,12 @@
 			},
 			{
 				"testo": "{chi}! Finalmente. Eh eh. Mi sono lavato le mani. Una."
+			},
+			{
+				"testo": "{chi}. Eh eh. Mi sono pettinato. Con le dita, ma conta."
+			},
+			{
+				"testo": "Oh, {chi}! Ti ho tenuto la metà buona del panino. Giuro."
 			}
 		],
 		"tra_saluto_cotta": [
@@ -4390,6 +4444,12 @@
 			},
 			{
 				"testo": "Si è fatto scuro, {chi}. Adesso comincia il mio turno."
+			},
+			{
+				"testo": "Viene buio, {chi}. Adesso il paese è mio, capo."
+			},
+			{
+				"testo": "Sera, {chi}. Tutti a casa. Io sono già a casa. Eh eh."
 			}
 		],
 		"tra_sfuriata": [
@@ -4426,6 +4486,12 @@
 			},
 			{
 				"testo": "{chi}, con questa nebbia ti ho sentito prima di vederti. Hai i passi pesanti."
+			},
+			{
+				"testo": "Nebbia, capo. Oggi sono invisibile. Più del solito."
+			},
+			{
+				"testo": "Che nebbia, {chi}. Ho parlato dieci minuti con un palo. Simpatico."
 			}
 		],
 		"tra_tempo_sereno": [
@@ -4440,6 +4506,12 @@
 			},
 			{
 				"testo": "{chi}, che cielo. Si vede fino al fondovalle. Si vede anche la corriera che non arriva."
+			},
+			{
+				"testo": "Che sole, {chi}. Oggi si sta da signori, capo."
+			},
+			{
+				"testo": "Cielo pulito, {chi}. Ho messo le scarpe ad asciugare. Tutte e due."
 			}
 		],
 		"tra_tempo_velato": [
@@ -4454,6 +4526,12 @@
 			},
 			{
 				"testo": "Nuvole, {chi}. Sposto la roba sotto la lamiera. Per sicurezza."
+			},
+			{
+				"testo": "Nuvole, {chi}. Le conosco una per una, capo. Quella lì porta acqua."
+			},
+			{
+				"testo": "Cielo chiuso, {chi}. Giornata storta. Come me, eh eh."
 			}
 		],
 		"tra_voce": [
@@ -5165,6 +5243,38 @@
 			},
 			{
 				"testo": "Verme a Bill? Bill ti fa vedere il verme, capo!"
+			}
+		],
+		"tra_due_parole": [
+			{
+				"testo": "Ho trovato un bottone, capo. Vale? Secondo me vale."
+			},
+			{
+				"testo": "Oggi ho contato i passi fino alla fontana. Poi ho perso il conto, eh eh."
+			},
+			{
+				"testo": "{chi}, tu li senti gli uccelli? Parlano di noi, capo."
+			},
+			{
+				"testo": "Il cartone nuovo è meglio del vecchio. Più morbido. Giuro."
+			},
+			{
+				"testo": "Capo, ho sognato la corriera. Era in orario. Che sogno strano."
+			},
+			{
+				"testo": "Mi prude il naso, {chi}. Vuol dire soldi. O raffreddore."
+			},
+			{
+				"testo": "Un cane mi ha guardato come un amico, stamattina. Poi ha visto che non avevo niente."
+			},
+			{
+				"testo": "Ho una scarpa che ride, capo. Guarda. Ride, eh eh."
+			},
+			{
+				"testo": "Sai cosa mi manca, {chi}? Boh. Ma mi manca."
+			},
+			{
+				"testo": "Oggi non ho chiesto niente a nessuno. Quasi."
 			}
 		]
 	}

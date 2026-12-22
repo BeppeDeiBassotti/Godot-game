@@ -77,8 +77,11 @@ script = ExtResource("2_sun")
 [node name="Natura" parent="." instance=ExtResource("20_natura")]
 
 [node name="ZonaZombie" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110, 15.3, -190)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 21.9, -340)
 script = ExtResource("21_zombie")
+count = 3
+radius = 22.0
+sign_offset = Vector3(40, 0, 6)
 
 [node name="Lungo" type="Node3D" parent="."]
 script = ExtResource("22_lungo")

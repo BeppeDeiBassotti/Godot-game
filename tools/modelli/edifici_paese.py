@@ -620,7 +620,8 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 		extra.box((cx - 0.24, 0.0, D / 2 + 0.25), (cx + 0.24, 0.3, D / 2 + 0.65), "cartone")
 		for j in range(3):
 			extra.prism_y((cx - 0.12 + j * 0.12, 0, D / 2 + 0.45), 0.07, 6, 0.3, 0.38, frutto)
-	col.box((ox - 0.26, 0.0, D / 2 + 0.23), (ox + 1.36, 0.38, D / 2 + 0.67), "legno")
+	# più alto delle cassette: a 0,38 m la navmesh ci passava sopra e gli abitanti ci sbattevano
+	col.box((ox - 0.26, 0.0, D / 2 + 0.23), (ox + 1.36, 0.6, D / 2 + 0.67), "legno")
 	return h, extra, col
 
 
