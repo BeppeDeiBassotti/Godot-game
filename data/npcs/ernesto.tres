@@ -940,7 +940,7 @@ family = {
 &"michele": &"figlio"
 }
 initial_relationships = {
-&"aldo": Vector2(0, 10),
+&"aldo": Vector2(-50, 10),
 &"bill": Vector2(-5, -15),
 &"chiara": Vector2(25, 25),
 &"cuccurullo": Vector2(-5, 5),
@@ -955,6 +955,9 @@ initial_relationships = {
 &"pina": Vector2(20, 25),
 "rosa": Vector2(20, -10),
 &"toni": Vector2(40, 45)
+}
+loathing = {
+&"aldo": &"palese"
 }
 phrase_book = ExtResource("8_0naos")
 starting_items = Array[ExtResource("22_itemdef")]([ExtResource("20_chiave"), ExtResource("21_cantina"), ExtResource("21_accetta"), ExtResource("22_7pj0s"), ExtResource("22_7pj0s"), ExtResource("22_7pj0s"), ExtResource("22_7pj0s")])

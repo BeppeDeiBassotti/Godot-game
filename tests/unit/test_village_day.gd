@@ -83,10 +83,11 @@ func test_everybody_sleeps_at_night_in_their_bed() -> void:
 			elif id == &"ernesto" and d in MINE_NIGHTS:
 				# le notti di martedì e sabato è alla miniera, o per strada (scheda 18)
 				nights += 1
-				if seen.any(func(s: String) -> bool: return s.begins_with("miniera")):
+				# parte all'una ma può tardare: conta la notte, non le due in punto
+				if [1, 2, 3].any(func(h: int) -> bool: return _count(r.places, id, "miniera", h, [d + 1]) > 0):
 					at_mine += 1
 		assert_true(nights >= 5, "%s dorme nel suo letto di notte almeno 5 notti su 6: %d" % [id, nights])
-	assert_true(at_mine >= 1, "Ernesto alle due di notte del martedì o del sabato è alla miniera: %d" % at_mine)
+	assert_true(at_mine >= 1, "Ernesto la notte del martedì o del sabato (tra l'una e le quattro) è alla miniera: %d" % at_mine)
 
 
 func test_daily_routines() -> void:

@@ -178,7 +178,7 @@ static func _greeting(mind: NpcMind, other_id: StringName) -> StringName:
 			return &"tra_saluto_cotta"
 		Bonds.Kind.FRIEND:
 			return &"tra_saluto_amico"
-	var regard := mind.regard_for(other_id)
+	var regard := Loathing.shown_regard(mind, other_id)
 	if regard >= WARM:
 		return &"tra_saluto_amico"
 	return &"tra_saluto_rancore" if regard < MindMemory.GRUDGE else &"tra_saluto"
