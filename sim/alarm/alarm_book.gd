@@ -343,7 +343,7 @@ func confronted(alarm: Alarm, npc_id: StringName, mode: StringName, now: float) 
 		_event(npc_id, &"non_lo_trova", {"colpevole": note.culprit, "luogo": alarm.place})
 	else:
 		_event(npc_id, &"affronta", {"modo": String(mode).replace("_", " "), "colpevole": note.culprit, "luogo": alarm.place})
-		note.confronted = mode == AlarmRules.MODE_ATTACK or mode == AlarmRules.MODE_CHASE
+		note.confronted = true
 	_set_role(alarm, npc_id, note, AlarmRules.Role.WATCH, now, false)
 
 

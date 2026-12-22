@@ -73,6 +73,18 @@ Dentro ogni casa `tools/modelli/arredo_interni.py` mette tavolo e panche, stufa,
 
 Gli alberi si spargono con il nodo `world/pineta.gd`. Nel paese la pineta legge le posizioni da `data/terreno/valle.json` (vedi "Zone della valle"); senza JSON sceglie lei: modelli, quanti alberi e l'anello in cui metterli. Ogni albero si appoggia al terreno con un raggio verso il basso e salta strade, pendii troppo ripidi e quote sopra il limite del bosco. Stesso seme = stesso bosco. Usa una MultiMesh (migliaia di alberi costano pochissimo) e un cilindro di collisione per tronco.
 
+### Stile cartoon della natura (dal 22/12/2026)
+
+Alberi, cespugli ed erba che si vedono in gioco **non sono più i glb**: le forme nascono da codice all'avvio in `world/nature/nature_shapes.gd` (`NatureShapes`: chiome a grumi sfaccettati scure sotto e chiare sopra, abeti a balze, betulle a bande, cespugli con fiori, sassi col muschio, fiori, erba). I glb di alberi e arbusti restano e danno solo **il nome della specie e l'altezza** (`NatureShapes.tree(specie, variante, altezza)`, `NatureShapes.shrub(specie, altezza)`): una specie nuova è un glb nuovo più una riga lì. Colore nei vertici, niente texture; solo volumi veri e chiusi.
+
+- **Riferimento degli alberi** (immagine mandata dall'utente il 22/12/2026): abeti slanciati con tronco sottile e scuro e sette balze nette (`fir`); albero grosso con tronco scuro e contorto, radici, rami in vista e chioma larga e schiacciata (`broadleaf`: quercia, castagno, faggio, tiglio). Ogni forma deve avere le facce in fuori: lo controlla `tests/unit/test_nature_shapes.gd`.
+- **Bosco** (`world/pineta.gd`): a quadrati di 64 m. Entro `near_distance` (64 m dal centro del quadrato) una MultiMesh per specie e variante con la forma rifinita; oltre, tutto il quadrato è **una sola forma fusa e leggera** con le stesse chiome (un disegno per quadrato).
+- **Sottobosco** (`world/sottobosco.gd`): ogni quadrato ha la forma rifinita fino a 40 m e una leggera senza ombra fino alla distanza di vista.
+- **Alberi messi a mano e verde del terreno** (`world/nature/stile_natura.gd`, nodo `StileNatura` della scena di gioco): i tigli e gli alberi dell'arredo prendono la chioma nuova; terreno e montagne passano allo shader `terreno_cartoon.gdshader`, che rende brillante il verde dei prati lasciando la tavolozza com'è.
+- **Prato** (`world/nature/prato.gd`, nodo `Prato`; regole pure in `sim/world/meadow_rules.gd`, test `tests/unit/test_meadow.gd`): ciuffi d'erba a "cornetto" (fili curvi e tondi, `NatureShapes._horn`), fiori a chiazze, sassi e cespugli sparsi. Nasce a quadrati di 8 m attorno alla camera (due per fotogramma) e sparisce dietro; ogni quadrato dà sempre gli stessi ciuffi. Ciuffi rifiniti entro 12 m, poi leggeri e sempre più radi fino a 32 m. **Cresce solo dove il terreno è prato** (colore verde della tavolozza), mai su strade e sentieri, sotto mobili e oggetti bassi, dentro le case, nel torrente, sopra i sassi, né entro 12,8 m dal centro della piazza. Solo decorazione: niente collisioni, navmesh o salvataggio.
+- **Ombra**: lo shader dell'erba (`world/nature/erba.gdshader`) prende meno luce diffusa del terreno, soprattutto alla base dei fili, così all'ombra l'erba si scurisce col prato (l'utente la vedeva "chiara"). Muove anche le punte con un filo di vento.
+- **Peso** (triangoli per inquadratura, `tools/foto/foto_resa.gd`): prima 0,9–1,5 milioni, ora 1,3–2,0 (da 1,2 a 1,5 volte). Se serve alleggerire: `near_distance` di pineta e sottobosco, `MeadowRules.END` e `PER_SIDE`.
+
 Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6** (esegui la scena corrente): si gira a piedi come nel gioco.
 
 ## Zone della valle

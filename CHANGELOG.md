@@ -8,9 +8,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Modelli e asset
+- **Natura in stile cartoon** (PR #335): alberi grossi con tronco contorto, radici e chioma larga sfaccettata, abeti slanciati a sette balze, cespugli con i fiori, e un **prato vero** con ciuffi d'erba a "cornetto" (fili curvi e tondi che si muovono appena col vento), fiori a chiazze e sassi col muschio. L'erba cresce solo dove c'è prato (mai su strade, pietre, mobili o dentro le case), nasce attorno a te ovunque vai e all'ombra si scurisce col terreno. Sole più chiaro, cielo più azzurro e colori più vivi nei giorni sereni. Alberi e cespugli lontani sono in versione leggera: il peso resta tra 1,2 e 1,5 volte quello di prima (`world/nature/`, `sim/world/meadow_rules.gd`, `world/pineta.gd`, `world/sottobosco.gd`, `world/day_night.gd`).
+
 ### Combattimento
 - **L'arena degli zombie è a nord, con l'armeria** (PR #336): sali per la strada nord oltre il bivio della miniera. Sulla destra c'è la vecchia armeria, spostata dalla fermata, con le stesse armi; un centinaio di metri più su, a sinistra, un sentiero porta alla cava infossata con la leva che chiama l'orda. Gli zombie che vagano stanno un po' più in là, nel bosco oltre la cava, e sono tre invece di otto; da lì ogni tanto uno scende in paese di notte. La scena di prova dell'arena resta.
 - **Sangue, bende e stecca; ti soccorrono** (PR #333): le ferite da lama e da sparo sanguinano e tolgono salute col tempo (al busto e alla testa di più); a zero un abitante resta moribondo, tu muori e ti risvegli. Le **bende** fermano il sangue, la **stecca** ti rimette in piedi zoppicando: si usano col clic e due rotoli di bende e una stecca li trovi nella credenza di casa tua, altri nell'armadietto del medico. Se non ti reggi sulle gambe, un abitante che ti vede (il medico per primo) viene a soccorrerti, a meno che non ce l'abbia con te.
+- **Chi ti affronta per un altro non tira più fuori il coltello**: succedeva ogni tanto se la rissa cominciava prima che ti arrivasse davanti, o dopo averti tenuto d'occhio da lontano perché avevi il fucile. (#335)
 
 ### Mondo
 - **Ombre negli angoli** (PR #342): in Esc, Gameplay c'è l'interruttore "Ombre negli angoli", spento all'inizio. Acceso scurisce in tempo reale angoli, incavi e il punto dove persone e oggetti toccano terra; costa un po' di fotogrammi.
