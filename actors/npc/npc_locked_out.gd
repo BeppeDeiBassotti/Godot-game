@@ -14,11 +14,15 @@ const CHECK_SECONDS := 0.5
 const ARRIVED := 0.6
 ## Entro questi metri dal punto d'attesa un altro lo occupa.
 const CROWD := 1.2
+## Chi è lì solo per la sua giornata (il pranzo all'osteria, la spesa) dopo questi secondi
+## reali davanti alla porta chiusa lascia perdere e sceglie altro.
+const PATIENCE_SECONDS := 12.0
 
 var _npc: Npc
 var _check_left := 0.0
 var _wait_at: Variant = null   # Vector3 davanti alla porta, o null = cammina come sempre
 var _door: Door
+var _waited := 0.0
 
 
 func _init(npc: Npc) -> void:
@@ -68,6 +72,21 @@ func waiting() -> bool:
 	var at_door := _npc.global_position - _door.doorway_center()
 	at_door.y = 0.0
 	return at_door.length() <= BreakIn.AT_DOOR and _spot_taken(_wait_at as Vector3)
+
+
+## Per chi segue la sua mente e non ha niente di urgente di là: vero quando ha aspettato
+## abbastanza. Prima restava lì finché non gli veniva un bisogno urgente: la mente non
+## sapeva della porta (Aldo un'ora e mezza davanti all'osteria chiusa, prova del 22/12/2026).
+func tired_of_waiting(delta: float) -> bool:
+	if not (_wait_at is Vector3) or _npc.break_in.urgent():
+		_waited = 0.0
+		return false
+	if waiting():
+		_waited += delta  # si somma: voltarsi a guardare qualcosa non fa ricominciare da capo
+	if _waited < PATIENCE_SECONDS:
+		return false
+	_waited = 0.0
+	return true
 
 
 ## Un altro è già nel punto d'attesa (o lì a un passo).

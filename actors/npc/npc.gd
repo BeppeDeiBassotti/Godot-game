@@ -264,6 +264,8 @@ func _think(delta: float) -> void:
 		# anche arrivato, se è sulla soglia fa ancora due passi dentro: lì chiude il passo e la porta
 		move_input = steer_to(_target_position())
 		wants_sprint = _is_late(delta) or bool(_gait.get("sprint", false))  # in ritardo o terrorizzato: corre (scheda 24, A3)
+		if locked_out.tired_of_waiting(delta):
+			mind.door_blocked(WorldState.make_context())  # ha trovato chiuso: sceglie altro
 		return
 	if _fetch_item(delta):
 		return
