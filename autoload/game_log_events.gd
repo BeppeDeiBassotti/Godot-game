@@ -45,6 +45,8 @@ func connect_all() -> void:
 		_ev(EventLog.Kind.EVENTO, "%s tocca roba di %s: %s" % [_n(taker), _n(owner), MemoryText.pretty(item)], [taker, owner]))
 	WorldState.yard_event.connect(func(owner: StringName, who: StringName, situation: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "%s a %s nel cortile: %s" % [_n(owner), _n(who), situation], [owner, who]))
+	WorldState.room_event.connect(func(owner: StringName, who: StringName, situation: StringName, room_name: String) -> void:
+		_ev(EventLog.Kind.EVENTO, "%s a %s (%s): %s" % [_n(owner), _n(who), room_name, situation], [owner, who]))
 	WorldState.corpse_found.connect(func(npc: StringName, dead: StringName) -> void:
 		_ev(EventLog.Kind.EVENTO, "%s trova il corpo di %s" % [_n(npc), _n(dead)], [npc, dead]))
 	WorldState.report_started.connect(func(npc: StringName, dead: StringName) -> void:

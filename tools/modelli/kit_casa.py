@@ -73,6 +73,9 @@ class Style:
 	# "sbarre_cella": il buco con la cornice, senza vetro né scuri; le sbarre sono un nodo
 	# a parte che si rompe (world/sbarre_cella.gd, la finestra della cella della caserma)
 	extra_openings: list = field(default_factory=list)
+	# lo stesso per il piano alto, con le quote dal pavimento di sopra
+	extra_upper: list = field(default_factory=list)
+	scala_davanti: float = 0.9  # spazio tra il piede della scala e il muro davanti
 	# Pianta a stanze (scheda 20): tramezzi e porte interne. Di sopra il pianerottolo in
 	# cima alla scala, la camera davanti e due stanze dietro (il bagno dalla parte della
 	# scala); di sotto la stanza davanti con la scala e quella dietro. Senza, la casa è
@@ -82,6 +85,9 @@ class Style:
 	bagno_w: float = 2.2  # larghezza del bagno di sopra, dal muro della scala
 	# i vani che hanno una porta vera (world/porta.gd) e non solo il passaggio
 	porte_interne: tuple = ("bagno",)
+	# la scala chiusa da un tramezzo con la sua porta ("porta_scala"): sotto c'è un locale
+	# di tutti, di sopra abita qualcuno (botteghe e uffici)
+	scala_chiusa: bool = False
 
 
 @dataclass
@@ -270,6 +276,8 @@ class House:
 			avoid = (W / 2 - 0.9, W / 2 + 0.9) if side == "front" and st.balcony else None
 			for s in _slots(wall.length, count, avoid=avoid):
 				upper_ops[side].append(Opening(s - 0.35, s + 0.35, 0.8, 1.7))
+		for side, s0, s1, y0, y1, kind in st.extra_upper:
+			upper_ops[side].append(Opening(s0, s1, y0, y1, kind))
 		# la scala non deve finire contro una finestra laterale
 		stair_wall = "left" if st.stair_side < 0 else "right"
 		ground_ops[stair_wall] = [o for o in ground_ops[stair_wall] if not self._under_stair(stair_wall, o)]
@@ -317,7 +325,7 @@ class House:
 	def stair_range(self) -> tuple[float, float]:
 		st = self.st
 		run = (st.h_ground / STEP_RISE) * 0.27
-		z_hi = st.depth / 2 - st.wall_t - 0.9  # parte vicino alla porta
+		z_hi = st.depth / 2 - st.wall_t - st.scala_davanti  # parte vicino alla porta
 		return (z_hi - run, z_hi)
 
 	def stair_x(self) -> tuple[float, float]:
@@ -478,6 +486,14 @@ class House:
 		self.tramezzo_x(fx0, fx1, sz0 - PT, sz0, 0.0, ceil, [door_a], inner, "dietro" in st.porte_interne, "dietro")
 		self.vani["davanti"] = {"x0": -xi, "x1": xi, "z0": sz0, "z1": zi, "y0": 0.0, "y1": hg, "piano": 0}
 		self.vani["dietro"] = {"x0": -xi, "x1": xi, "z0": -zi, "z1": sz0 - PT, "y0": 0.0, "y1": hg, "piano": 0}
+		if st.scala_chiusa:
+			wx0, wx1 = lo_hi(xs, xs + s * PT)
+			# la porta è ai piedi della scala e si apre verso la stanza, così non ingombra i gradini
+			self.tramezzo_z_porta(wx0, wx1, sz0, zi, zi - PASSAGGIO / 2 - 0.06, inner, "scala", int(s))
+			a, b = lo_hi(xs + s * PT, free)
+			self.vani["davanti"].update({"x0": a, "x1": b})
+			a, b = lo_hi(wall_side, xs)
+			self.vani["scala"] = {"x0": a, "x1": b, "z0": sz0, "z1": zi, "y0": 0.0, "y1": hg, "piano": 0}
 		if st.cellar and self.cellar:
 			ex0, ez0, ex1, ez1 = self.cellar["inside"]
 			self.vani["cantina"] = {"x0": ex0, "x1": ex1, "z0": ez0, "z1": ez1, "y0": 0.0, "y1": hg - FLOOR_T, "piano": 0}
@@ -557,6 +573,26 @@ class House:
 		self.vis.box((x0, y0, z0), (x1, y1, z1), mat)
 		self.col.box((x0, y0, z0), (x1, y1, z1), "pietra")
 		self.tramezzi.append((x0, z0, x1, z1, y0, y1))
+
+	def tramezzo_z_porta(self, x0: float, x1: float, z0: float, z1: float, door: float, mat: str, name: str, verso: int = 1, y1: float | None = None) -> None:
+		"""Tramezzo lungo Z al piano terra con un passaggio centrato su z = `door` e la sua
+		porta. `verso` = da che parte sta la stanza oltre (+1 = verso +X): si apre di là."""
+		if y1 is None:
+			y1 = self.st.h_ground - FLOOR_T
+		a, b = door - PASSAGGIO / 2, door + PASSAGGIO / 2
+		for lo, hi, ya in ((z0, a, 0.0), (b, z1, 0.0), (a, b, DOOR_H)):
+			if hi - lo > 1e-3:
+				self.vis.box((x0, ya, lo), (x1, y1, hi), mat)
+				self.col.box((x0, ya, lo), (x1, y1, hi), "pietra")
+				if ya == 0.0:
+					self.tramezzi.append((x0, lo, x1, hi, 0.0, DOOR_H))
+		self.vis.box((x0 - 0.02, DOOR_H, a - 0.06), (x1 + 0.02, DOOR_H + 0.08, b + 0.06), "trave")
+		self.doors.append({
+			"hinge": (x1 - 0.03 if verso > 0 else x0 + 0.03, 0.0, a + 0.03),
+			"u": (0.0, 0.0, 1.0), "n": (float(-verso), 0.0, 0.0),
+			"width": PASSAGGIO - 0.06, "height": DOOR_H - 0.02, "mat": self.st.door_mat,
+			"node": "porta_" + name, "interna": True,
+		})
 
 	def roof(self) -> None:
 		st = self.st

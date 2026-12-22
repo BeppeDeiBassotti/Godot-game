@@ -17,6 +17,8 @@ const TO_YOUR_FACE := {
 	&"insulted": "mi <<ha|hai>> insultato",
 	&"stole_from": "mi <<ha|hai>> derubato",
 	&"stole": "<<ha|hai>> rubato",
+	&"snooped_room": "mi <<ha|hai>> ficcato il naso in giro per casa",
+	&"entered_forbidden": "mi <<è|sei>> entrato dove non deve entrare nessuno",
 	&"entered_home": "mi <<è|sei>> entrato in casa",
 	&"moved_thing": "<<metteva|mettevi>> le mani sulla roba d'altri",
 	&"took_away": "<<si è|ti sei>> portato via roba non <<sua|tua>>",

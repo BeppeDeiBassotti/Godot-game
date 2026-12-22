@@ -43,17 +43,17 @@ LAYOUT = [
 	# giro è passato da 18 a 19,5 m e il secondo si è allargato di poco; nessuno ha cambiato lato
 	("casa_giocatore", 28, 19.5),
 	("casa_rosa", 69, 19.5),
-	("casa_ottavio", 88, 32.5),
-	("osteria", 107, 20.5),
-	("casa_giulia", 147, 19.5),
-	("chiesa", 222, 21.0),
+	("casa_ottavio", 76, 32.5),
+	("osteria", 110, 21.5),
+	("casa_giulia", 149, 19.5),
+	("chiesa", 221, 20.5),
 	("casa_don_livio", 262, 20.0),
 	("casa_ernesto", 307, 19.5),
 	# gli edifici dei nuovi abitanti (scheda 14), nel secondo giro attorno alla piazza
-	("municipio", 284, 31.5),
+	("municipio", 244, 35.0),  # 16×12 m, tra la chiesa e la canonica: si vede dalla piazza
 	("caserma", 345, 30.5),
-	("negozio", 10, 30.5),
-	("casa_maestra", 168, 29.0),
+	("negozio", 14, 32.0),
+	("casa_maestra", 168, 31.0),
 	("ambulatorio", 192, 28.0),  # staccato dalla corda del campanile: la corda resta a 3,7 m dal muro
 ]
 # La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
@@ -135,7 +135,7 @@ FERMATA = (3.6, 36.0)
 # dopo la fermata, con l'apertura verso la strada (+X): (x, z, rotazione)
 RIPARO = (-6.0, 38.5, math.pi / 2)
 # la bacheca delle ordinanze davanti al municipio, a destra della porta (coordinate dell'edificio)
-BACHECA_ORDINANZE = (2.7, 0.0, 5.0)
+BACHECA_ORDINANZE = (2.7, 0.0, 7.0)
 # l'armeria (genera_armeria.py + world/armeria.tscn) e la cava dell'arena degli zombie
 # (world/arena_cava.tscn) stanno a nord: posizioni in terreno.py (ARMERIA, ARENA), che
 # spiana e scava il terreno sotto.
@@ -289,7 +289,7 @@ MOBILI = {
 	"casa_don_livio": [("sedia", -1.3, 1.4, 170)],
 	"osteria": [("sedia", 1.6, 1.8, 180), ("sedia", 2.3, 1.9, 150), ("sedia", -1.6, 1.8, 200), ("damigiana", -2.4, 1.3, 0)],
 	# contro il muro, di fianco alle cassette di frutta: davanti chiudevano il giro attorno alla frutta
-	"negozio": [("sacco", 3.0, 0.8, 20), ("cassa", -1.45, 0.8, 0)],
+	"negozio": [("sacco", 3.6, 0.8, 20), ("cassa", -1.45, 0.8, 0)],
 }
 
 # Oggetti veri attorno ai modelli del paesaggio (genera_paesaggio.py), come punti["oggetti"]
@@ -594,8 +594,10 @@ def oggetti_sparsi(sc: "Scene", where: dict) -> None:
 			# di quanto il modello scende sotto l'origine (o una bottiglia affonda nel ripiano)
 			lift = (0.005 if frozen else 0.02) - _fondo_oggetto(kind, steso)
 			wy = max(ground(wx, wz), 0.0) + lift + ly
+			# le cose di MOBILI (davanti alla porta) hanno già preso lo stesso nome
+			tag = "_dentro" if k < len(MOBILI.get(name, [])) and MOBILI[name][k][0] == kind else ""
 			lines = [
-				f'[node name="{kind}_{name}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
+				f'[node name="{kind}_{name}{tag}_{k + 1}" parent="Mobili" instance=ExtResource("{sc.res(_scena_oggetto(kind))}")]',
 				f"transform = {tr_steso(wx, wy, wz, th + yaw) if steso else tr(wx, wy, wz, th + yaw)}",
 			]
 			if owner:
@@ -685,7 +687,16 @@ def _scena_oggetto(kind: str) -> str:
 
 
 # Come si chiamano a schermo le porte interne delle case a stanze (kit_casa.interni).
-NOMI_PORTE_INTERNE = {"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta"}
+NOMI_PORTE_INTERNE = {
+	"porta_casa_aldo": "Porta di casa di Aldo", "porta_scala": "Porta delle scale", "porta_ufficio": "Ufficio del sindaco",
+	"porta_sala": "Sala del consiglio", "porta_archivio": "Archivio", "porta_biblioteca": "Biblioteca", "porta_aula": "Aula",
+	"porta_bagno_pubblico": "Bagno", "porta_salotto": "Porta del salotto", "porta_studio": "Porta dello studio",
+	"porta_ospiti": "Porta della camera degli ospiti", "porta_guardaroba": "Porta del guardaroba",
+	"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta",
+	# (nome della porta, edificio): dove il nome generico non dice abbastanza
+	("porta_dietro", "negozio"): "Porta del retrobottega", ("porta_dietro", "caserma"): "Cella e reperti",
+	("porta_dietro", "ambulatorio"): "Studio del medico", ("porta_dietro", "osteria"): "Cucina dell'osteria",
+	"porta_dispensa": "Dispensa", "porta_sacrestia": "Sacrestia", "porta_casera": "Casera"}
 
 
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
@@ -699,12 +710,14 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				# porta interna della pianta a stanze (il bagno, scheda 20): niente serratura,
 				# gli abitanti la aprono da soli
 				node = f"{d['node']}_{name}"
-				props = {"display_name": NOMI_PORTE_INTERNE.get(d["node"], "Porta"), "angle": 100.0}
+				props = {"display_name": NOMI_PORTE_INTERNE.get((d["node"], name), NOMI_PORTE_INTERNE.get(d["node"], "Porta")), "angle": 100.0, "inner": True}
+				if d.get("aperta"):
+					props["start_open"] = True  # le stanze di tutti: aula, biblioteca, sala
 			elif d.get("node"):
 				# porta interna con il suo nome (la cella della caserma): chiusa, la serratura
 				# arriva con chi ne ha la chiave
 				node = f"{d['node']}_{name}"
-				props = {"display_name": "Porta della " + d["node"], "npc_auto_open": False, "angle": 100.0}
+				props = {"display_name": "Porta della " + d["node"], "npc_auto_open": False, "angle": 100.0, "inner": True}
 				if d["node"] in SERRATURE_INTERNE:
 					props["lock_id"] = SERRATURE_INTERNE[d["node"]]
 			elif name in SERRATURE:
@@ -842,6 +855,17 @@ def muri(house) -> str:
 	return f"metadata/muri = Vector2({house.st.width:.3f}, {house.st.depth:.3f})"
 
 
+def controlla_terreno(name: str, house, x: float, z: float, th: float) -> None:
+	"""Il terreno sotto un edificio deve stare sotto il pavimento (4 cm): se il versante ci
+	entra ci si ferma qui, invece di trovare l'erba in salotto."""
+	w, d = house.st.width / 2, house.st.depth / 2
+	for i in range(9):
+		for k in range(9):
+			dx, dz = rot_y(th, -w + i * w / 4, -d + k * d / 4)
+			if ground(x + dx, z + dz) > 0.03:
+				raise ValueError(f"{name}: il terreno sale sopra il pavimento, spostalo in LAYOUT")
+
+
 def main() -> None:
 	sc = Scene()
 	sc.subs.append('[sub_resource type="BoxShape3D" id="forma_fontana_bere"]\nsize = Vector3(3.5, 1.0, 3.5)\n')
@@ -863,6 +887,7 @@ def main() -> None:
 		x, z = polar(r, deg)
 		th = face_center(x, z)
 		where[name] = (x, z, th, house.punti)
+		controlla_terreno(name, house, x, z, th)
 		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
 	bx, bz, b_th = BAITA
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
@@ -918,7 +943,7 @@ def main() -> None:
 	x, z = polar(12.5, 180 + 18)
 	put("carretto", "Carretto", x, z, math.radians(30))
 	# qualche albero tra le case (fuori dagli edifici della 0.7)
-	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (26, 240, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
+	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (38, 268, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
 		x, z = polar(r, deg)
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
 	# l'albero gigante: un abete bianco molto più alto di tutti gli altri, ben visibile dalla piazza
@@ -1025,7 +1050,7 @@ def main() -> None:
 	x, y, z = world("casa_ottavio", (-ow / 2 - 3.75, 0.0, 4.8))
 	sc.place("stalla", x, y, z, ["bagno"])  # c'è la latrina di Ottavio
 	# pascolo delle capre di Ottavio, oltre la stalla
-	x, y, z = world("casa_ottavio", (-ow / 2 - 10.0, 0.0, 10.0))
+	x, y, z = world("casa_ottavio", (-ow / 2 - 12.0, 0.0, 2.0))
 	sc.place("prato_capre", x, ground(x, z), z, [])
 	sc.place("bosco", BOSCO[0], ground(*BOSCO), BOSCO[1], [])
 	px, pz = PIAZZALE_MINIERA

@@ -20,6 +20,8 @@ signal closed(by: Node)
 ## Qualcuno ha provato ad aprirla ma è chiusa a chiave (o sigillata).
 signal blocked(by: Node)
 
+## È tra due stanze dello stesso edificio (lo scrive il generatore del paese).
+@export var inner := false
 @export var door_id: StringName
 ## Serratura (WorldState.locks). Vuoto = nessuna serratura.
 @export var lock_id: StringName
@@ -210,6 +212,11 @@ func building() -> StringName:
 	if _building == &"_":
 		_building = WorldState.buildings.building_at(inside_point(1.2) + Vector3.UP * 0.5)
 	return _building
+
+
+## Vero se è una porta tra due stanze dello stesso edificio: non fa entrare nessuno da fuori.
+func is_inner() -> bool:
+	return inner
 
 
 ## Un punto davanti alla porta, dalla parte di fuori, `distance` metri dalla soglia.

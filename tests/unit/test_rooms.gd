@@ -154,7 +154,8 @@ func test_at_night_the_kitchen_counts_as_private() -> void:
 	VisitRules.invite(e, P, NIGHT - 1.0)
 	var kitchen: RoomInfo = m.room(&"e_cucina")
 	assert_eq(RoomRules.effective_access(kitchen, NIGHT), A.PRIVATE)
-	assert_eq(RoomRules.verdict(e, P, kitchen, NIGHT), V.OUT_OF_BOUNDS, "un ospite rimasto oltre l'ora")
+	assert_eq(RoomRules.verdict(e, P, kitchen, NIGHT), V.GUEST, "invitato di sera, in cucina resta un ospite")
+	assert_eq(RoomRules.verdict(e, P, m.room(&"e_camera"), NIGHT), V.OUT_OF_BOUNDS, "in camera no")
 	assert_true(RoomRules.is_serious(V.INTRUDER, kitchen, NIGHT))
 	assert_false(RoomRules.is_serious(V.INTRUDER, kitchen, NOON))
 
@@ -341,9 +342,56 @@ func test_real_rooms_file_loads_clean() -> void:
 	assert_eq(michele.label, "camera di Michele")
 	assert_true(michele.keepers.has(&"michele"))
 	assert_eq(m.room(&"osteria_latrina").access, A.PUBLIC)
+	assert_eq(m.room(&"casa_ottavio_latrina").access, A.PUBLIC, "la latrina sta fuori dai muri: non è entrare in casa")
+	assert_eq(m.room(&"chiesa_navata").owner_id, &"", "la chiesa non è casa di nessuno")
 	assert_eq(m.room(&"casa_giocatore_davanti").owner_id, P)
+	assert_eq(m.room(&"municipio_archivio").access, A.PRIVATE)
+	assert_eq(m.room(&"municipio_aula").access, A.PUBLIC)
+	assert_eq(m.room(&"municipio_cucina").place_id, &"casa_aldo", "di sopra è casa di Aldo")
 	# senza trasformazioni le coordinate sono quelle della casa: in cucina e in camera
 	assert_eq(m.room_at(Vector3(1.0, 0.0, 2.0)) != null, true)
 	for r: RoomInfo in m.rooms_of(&"casa_rosa"):
 		assert_eq(r.place_id, &"casa_rosa")
 		assert_true(r.storey == 0 or r.storey == 1, "%s: piano strano" % r.id)
+
+
+## Il cliente che dalla bottega aperta si infila nel retro è fuori posto, non un ladro
+## entrato di nascosto; a bottega chiusa, di sopra, o con chi ce l'ha con lui, sì.
+func test_customer_strays_into_the_back() -> void:
+	var rosa := NpcMind.from_definition(ROSA)
+	var back := RoomInfo.create(&"negozio_dietro", &"negozio", &"retro", A.PRIVATE, AABB(Vector3.ZERO, Vector3.ONE), &"rosa", &"negozio")
+	assert_eq(RoomRules.from_counter(rosa, P, V.INTRUDER, back, true), V.OUT_OF_BOUNDS)
+	assert_eq(RoomRules.from_counter(rosa, P, V.INTRUDER, back, false), V.INTRUDER, "a bottega chiusa")
+	assert_eq(RoomRules.from_counter(rosa, P, V.WELCOME, back, true), V.WELCOME)
+	back.storey = 1
+	assert_eq(RoomRules.from_counter(rosa, P, V.INTRUDER, back, true), V.INTRUDER, "di sopra è casa")
+	back.storey = 0
+	Hostility.raise(rosa.relationship_with(P), Hostility.Level.HOSTILE)
+	assert_eq(RoomRules.from_counter(rosa, P, V.INTRUDER, back, true), V.INTRUDER, "con chi ce l'ha già con lui")
+
+
+## Chi è stato avvertito e resta è un intruso anche se era un ospite.
+func test_warned_guest_becomes_an_intruder() -> void:
+	var ernesto := NpcMind.from_definition(ERNESTO)
+	ernesto.guests[P] = NOON + 2.0
+	assert_eq(VisitRules.on_intruder(ernesto, P, NOON), VisitRules.Intrusion.GUEST)
+	assert_eq(VisitRules.on_intruder(ernesto, P, NOON, RoomRules.ANGER_GUESTS, true), VisitRules.Intrusion.ALARMED)
+	assert_eq(ernesto.relationship_with(P).intrusions, 1)
+
+
+func test_room_watch_is_saved_with_awareness() -> void:
+	var aw := Awareness.create(P)
+	aw.room_watch.room_id = &"casa_ernesto_dietro"
+	aw.room_watch.hours = 0.15
+	aw.room_watch.stage = RoomRules.Stage.ORDERED
+	aw.room_watch.seen_hour = NOON
+	var back := Awareness.from_dict(JSON.parse_string(JSON.stringify(SaveCodec.plain(aw.to_dict()))))
+	assert_eq(back.room_watch.room_id, &"casa_ernesto_dietro")
+	assert_eq(back.room_watch.stage, RoomRules.Stage.ORDERED as int)
+	assert_almost(back.room_watch.hours, 0.15, 0.001)
+	assert_eq(Awareness.from_dict({"target": "player"}).room_watch.stage, 0, "un salvataggio vecchio si carica")
+
+
+func test_new_room_facts_are_graded() -> void:
+	assert_eq(Offense.GRADES[RoomRules.VERB_SNOOPED], Offense.Grade.ODD)
+	assert_eq(Offense.GRADES[RoomRules.VERB_FORBIDDEN], Offense.Grade.NUISANCE)

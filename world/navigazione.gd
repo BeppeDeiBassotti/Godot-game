@@ -52,9 +52,11 @@ func _register_buildings() -> void:
 	var houses := get_node_or_null(^"Case")
 	if houses == null:
 		return
+	WorldState.rooms.load_file(RoomMap.FILE)
 	for house in houses.get_children():
 		if not house is Node3D:
 			continue
+		WorldState.rooms.set_frame(StringName(house.name), (house as Node3D).global_transform)
 		var into_house := (house as Node3D).global_transform.affine_inverse()
 		var box := AABB()
 		var found := false

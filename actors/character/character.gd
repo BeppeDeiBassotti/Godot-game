@@ -128,6 +128,8 @@ var _ground_speed := 0.0
 ## si ricavano dalla posizione (R9) e servono alla percezione degli NPC.
 var current_house: StringName = &""
 var is_indoor := false
+## La stanza in cui si trova (RoomMap), null = all'aperto o in una scena senza piante.
+var current_room: RoomInfo = null
 var _capsule: CapsuleShape3D
 ## Aiutanti che tengono i gesti più lunghi fuori da questo file.
 var _lock_actions := CharacterLocks.new(self)

@@ -92,6 +92,8 @@ func _full(lines: PackedStringArray) -> void:
 		lines.append("Il Lungo: %s%s" % [WorldState.stalker.describe(),
 			(" · ti segue (%s)" % Stalker.Phase.keys()[lungo.phase].to_lower()) if lungo != null and lungo.haunting else ""])
 	lines.append("Arena degli zombie: %s" % WorldState.waves.describe())
+	if player != null:
+		lines.append("Stanza: " + _room_line(player))
 	lines.append("Legge: %s" % WorldState.law.describe(GameClock.time.total_hours))
 	lines.append("Debiti: %s" % WorldState.debts.describe(GameClock.time.total_hours))
 	lines.append("Ordinanze: %s" % WorldState.ordinances.describe(GameClock.time.day(), GameClock.time.total_hours))
@@ -148,6 +150,15 @@ func _full(lines: PackedStringArray) -> void:
 	_deaths(lines)
 	lines.append("")
 	lines.append("F3 nascondi · E raccogli/parla · G posa · Esc libera il mouse")
+
+
+## In che stanza sei, di chi è e come ci stai agli occhi del padrone (RoomRules).
+func _room_line(player: Character) -> String:
+	var room := player.current_room
+	var host: NpcMind = WorldState.minds.get(room.owner_id) if room != null else null
+	if host == null:
+		return RoomRules.describe(room, RoomRules.Verdict.FREE, GameClock.time.hour(), room == null or WorldState.property.room_open(room))
+	return RoomRules.describe(room, WorldState.property.room_verdict(host, player.character_id, room), GameClock.time.hour(), WorldState.property.room_open(room))
 
 
 ## I morti del paese (per sempre: WorldState.deaths), di cosa e per mano di chi.

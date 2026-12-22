@@ -15,11 +15,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, oggetto, ostacolo, stufa, tavolata, tavolo_carte, vano_latrina  # noqa: E402
-from edifici_paese import EDIFICI, pile_di_libri  # noqa: E402
-from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, catino, fornello, gabinetto, latrina, lavello, letto, oggetto, ostacolo, stufa, tavolata, tavolo, tavolo_carte, vano_latrina  # noqa: E402
+from arredo_stanze import arreda_dietro, sacrestia  # noqa: E402
+from edifici_paese import EDIFICI, pile_di_libri, ripiani, scaffale, scaffale_lato  # noqa: E402
+from kit_casa import PT, UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, fix_coplanar, save_glb, write_palette  # noqa: E402
-from stanze_paese import CASE, COMUNI  # noqa: E402
+from stanze_paese import CASE, COMUNI, MISTI  # noqa: E402
 from vestito_casa import Interni, Vestito, ombre, suddividi  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
@@ -394,6 +395,7 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	post.append(ceppo(h.punti.setdefault("oggetti", []), -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
 	post.append(banco(extra, col, -1.0, st.depth / 2 + 1.6, h.punti))
 	post += orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6, h.punti["oggetti"])
+	arreda_dietro("casa_ernesto", h, extra, col)
 	return h, extra, col
 
 
@@ -413,6 +415,7 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Rosa e Gigi
 	ds = -st.width / 2 + st.door_s * st.width
 	cassetta_posta(extra, ds + 0.95, 1.2, st.depth / 2)
+	arreda_dietro("casa_rosa", h, extra, col)
 	return h, extra, col
 
 
@@ -448,6 +451,7 @@ def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 	post.append(("leggere", *seat))
 	# l'orto della canonica, dietro casa (il cancelletto verso la finestra sul retro)
 	post += orto(extra, col, -st.width / 2 + 0.3, -st.depth / 2 - 4.4, 0.6, -st.depth / 2 - 1.2, h.punti["oggetti"], gate="x1")
+	arreda_dietro("casa_don_livio", h, extra, col)
 	return h, extra, col
 
 
@@ -477,6 +481,7 @@ def casa_giulia() -> tuple[House, Mesh, Mesh]:
 	post.append(("scrivere", *seat))
 	# dietro casa il treppiede puntato verso le montagne (−Z)
 	post.append(treppiede(ogg, -1.8, -st.depth / 2 - 2.6, (0.0, -1.0)))
+	arreda_dietro("casa_giulia", h, extra, col)
 	return h, extra, col
 
 
@@ -515,6 +520,7 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	for x, y in ((bx, 0.0), (bx + 1.05, 0.0), (bx + 2.1, 0.0), (bx + 0.52, 0.5)):
 		oggetto(ogg, "balla_fieno", x, y, 2.5, 0.0, None, True, True)
 	ostacolo(h.punti, bx - 0.5, 2.2, bx + 2.6, 2.8, 1.0)
+	arreda_dietro("casa_ottavio", h, extra, col)
 	return h, extra, col
 
 
@@ -532,41 +538,78 @@ def casa_giocatore() -> tuple[House, Mesh, Mesh]:
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "rovina")
 	edera(extra, h)
+	arreda_dietro("casa_giocatore", h, extra, col)
 	return h, extra, col
 
 
 def osteria() -> tuple[House, Mesh, Mesh]:
-	"""Osteria "Al Cervo": grande, intonaco ocra, insegna con le corna sopra la porta."""
+	"""Osteria "Al Cervo": grande, intonaco ocra, insegna con le corna sopra la porta. La sala
+	con il bancone davanti, la cucina e la dispensa dietro, le camere dei forestieri di sopra."""
 	st = Style(
-		width=9.0, depth=8.0, h_ground=3.0, h_upper=2.4, pitch_deg=26,
+		width=10.4, depth=10.6, h_ground=3.0, h_upper=2.4, pitch_deg=26,
 		ground_mat="intonaco_ocra", upper_mat="intonaco_ocra", gable_mat="intonaco_ocra",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco",
 		floor_mat="ceppi", upper_floor_mat="legno",
 		shutter_mat="rosso_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
 		balcony=False, stair_side=-1, door_s=0.5, open_window=False,
+		piante=True, scala_chiusa=True, porte_interne=("bagno", "dietro"),
 		windows={"front": 2, "back": 1, "left": 1, "right": 2},
 		upper_windows={"front": 3, "back": 2, "left": 1, "right": 1},
 	)
 	h = House(st).build()
+	# dietro, un altro tramezzo: la cucina dalla parte della scala, la dispensa oltre la porta
+	zk, zb, xd = h.vani["davanti"]["z0"], h.vani["dietro"]["z1"], 1.4
+	h.tramezzo_z_porta(xd, xd + PT, h.vani["dietro"]["z0"], zb, zb - 1.0, st.inner_mat, "dispensa", 1)
+	h.vani["dispensa"] = {**h.vani["dietro"], "x0": xd + PT}
+	h.vani["dietro"]["x1"] = xd
 	extra, col = Mesh(), Mesh()
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
-	# bancone sul fondo a destra, tavolate nella sala, stufa nell'angolo
+	# --- la sala: bancone contro il tramezzo a destra, tavolate, stufa nell'angolo davanti
 	ogg: list = []  # gli oggetti veri della sala: bottiglie, bicchieri, carte, pentole (di Rosa)
-	bancone(extra, col, 0.7, xi - 0.05, -zi + 1.5, -zi, ogg)
-	sedili = tavolata(extra, col, -1.8, -0.7)
-	sedili += tavolata(extra, col, -1.8, 1.8)
-	carte = tavolata(extra, col, 3.0, 1.5, half_z=0.6)
+	bancone(extra, col, 0.9, xi - 0.05, zk + 1.5, zk, ogg)
+	sedili = tavolata(extra, col, -1.6, 0.8)
+	sedili += tavolata(extra, col, -1.6, 3.0)
+	carte = tavolata(extra, col, 2.9, 3.1, half_z=0.6)
 	sedili += carte
 	# il tavolo del giovedì: partita a carte già iniziata
-	tavolo_carte(ogg, 3.0, 1.5)
-	# cucina sul fondo, a sinistra del bancone
-	cucina = fornello(extra, col, -1.2, -0.1, -zi, ogg)  # tra fornello e bancone si passa (0,8 m)
-	stufa(extra, col, -xi + 0.4, -zi + 0.4, st.h_ground - 0.2)
-	h.stufa = (-xi + 0.4, -zi + 0.4)
-	# la dispensa di Rosa: contro il muro di destra, subito davanti al bancone. Quello
-	# che vende sta qui (WorldState.stock_of): chi lo prende senza pagare ruba.
-	h.contenitori.append({"kind": "credenza", "pos": (xi - 0.24, 0.0, -zi + 2.35), "rot": -math.pi / 2, "name": "Dispensa dell'osteria"})
+	tavolo_carte(ogg, 2.9, 3.1)
+	stufa(extra, col, xi - 0.4, zi - 0.4, st.h_ground - 0.2)
+	h.stufa = (xi - 0.4, zi - 0.4)
+	# --- la cucina, dietro: fuochi e lavello contro il muro di fondo, il tavolo da lavoro
+	cucina = fornello(extra, col, -2.3, -1.2, -zi, ogg)
+	lavello(extra, col, -3.2, -zi, 1, ogg)
+	tavolo(extra, col, -0.9, -2.3, 0.45, 0.75)
+	for kind, tx, tz in (("coltello", -1.0, -2.0), ("cipolla", -0.8, -2.2), ("carota", -0.75, -2.45), ("pentola", -1.0, -2.75)):
+		oggetto(ogg, kind, tx, 0.78, tz)
+	scaffale_lato(extra, col, xd, -zi + 0.3, -zi + 2.0, -1)
+	for j, sy in enumerate(ripiani()):
+		for k in range(4):
+			oggetto(ogg, ("piatto", "scodella", "bicchiere", "piatto")[(j + k) % 4], xd - 0.19, sy, -zi + 0.55 + k * 0.4)
+	# --- la dispensa di Rosa. Quello che vende sta qui, nella credenza (WorldState.stock_of):
+	# chi lo prende senza pagare ruba. Attorno, scaffali, damigiane e salumi
+	h.contenitori.append({"kind": "credenza", "pos": (xi - 0.24, 0.0, -2.6), "rot": -math.pi / 2, "name": "Dispensa dell'osteria"})
+	scaffale(extra, col, xd + 0.4, xi - 0.3, -zi, 1)
+	for j, sy in enumerate(ripiani()):
+		for k in range(6):
+			if (j + k) % 3:
+				oggetto(ogg, ("vino", "formaggio", "salame", "patata", "grappa", "pane")[(j * 2 + k) % 6], xd + 0.7 + k * 0.44, sy, -zi + 0.19)
+	oggetto(ogg, "damigiana", xi - 0.4, 0.04, zb - 0.5)
+	oggetto(ogg, "damigiana", xi - 1.05, 0.04, zb - 0.45)
+	oggetto(ogg, "sacco", xi - 1.7, 0.04, zb - 0.45)
+	# --- di sopra le camere dei forestieri: quella grande a due letti, quella piccola, il bagno
+	y = st.h_ground
+	cam, ret, bag = h.vani["camera"], h.vani["retro"], h.vani["bagno"]
+	for x in (xi - 1.05, xi - 2.75):
+		letto(extra, col, x, x + 1.0, cam["z0"] + 0.06, cam["z0"] + 2.0, y)
+		h.contenitori.append({"kind": "comodino", "pos": (x - 0.33, y, cam["z0"] + 0.22), "rot": 0.0})
+	letto(extra, col, xi - 1.05, xi - 0.05, -zi + 0.06, -zi + 2.0, y)
+	h.contenitori.append({"kind": "comodino", "pos": (xi - 1.38, y, -zi + 0.22), "rot": 0.0})
+	catino(extra, col, -xi, y, bag["z0"] + 0.6, 1, ogg)
+	wc_su = gabinetto(extra, col, -xi, y, bag["z1"] - 0.65, 1, ogg)
+	h.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": wc_su[1:4], "size": (0.42, 0.45, 0.42)})
+	sx0, sx1 = h.stair_x()
+	sz0, sz1 = h.stair_range()
 	# insegna sopra la porta, con le corna del cervo
 	y = 2.62
 	extra.box((-1.2, y - 0.25, D / 2), (1.2, y + 0.25, D / 2 + 0.15), "asse_scura_a")
@@ -586,11 +629,13 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	h.punti = {
 		"ingresso": (0.0, 0.0, D / 2 + 1.2),
 		"dentro": (0.0, 0.0, zi - 1.2),
-		"bancone": (2.4, 0.0, -zi + 2.3),
-		"insegna": (0.0, y, D / 2 + 0.16),
+		"bancone": (2.4, 0.0, zk + 2.3),
+		"scala_giu": ((sx0 + sx1) / 2, 0.0, sz1 + 0.4),
+		"scala_su": ((sx0 + sx1) / 2, y, sz0 - 0.5),
+		"insegna": (0.0, 2.62, D / 2 + 0.16),
 		"sedili": sedili,
 		# postazioni (tipo, x, y, z, yaw): yaw 0 = chi ci sta guarda verso −Z
-		"postazioni": [("dietro_banco", (0.7 + xi) / 2 - 0.3, 0.0, -zi + 0.5, math.pi), ("cucina", *cucina)]
+		"postazioni": [("dietro_banco", (0.9 + xi) / 2 - 0.3, 0.0, zk + 0.5, math.pi), ("cucina", *cucina)]
 		+ [("carte", *p) for p in carte] + [wc],
 		"oggetti": ogg,
 	}
@@ -681,9 +726,9 @@ def rosone(m: Mesh, y: float, z: float) -> None:
 
 
 def chiesa() -> tuple[House, Mesh, Mesh]:
-	"""Chiesetta bianca a navata unica con il campanile di pietra."""
+	"""Chiesetta bianca a navata unica con il campanile di pietra e la sacrestia dietro l'altare."""
 	st = Style(
-		width=7.0, depth=12.0, h_ground=6.0, h_upper=0.0, pitch_deg=32, overhang=0.5,
+		width=7.0, depth=13.5, h_ground=6.0, h_upper=0.0, pitch_deg=32, overhang=0.5,
 		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_bianco", upper_inner_mat="intonaco_bianco", floor_mat="ceppi",
 		shutter_mat=None, frame_mat="pietra_chiara", log_corners=False, quoins=True,
@@ -693,22 +738,28 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	extra, col = Mesh(), Mesh()
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
+	# la sacrestia: un tramezzo alto fino al tetto dietro l'altare, con la porta di lato
+	zp = -zi + 2.5
+	h.tramezzo_x(-xi, xi, zp - PT, zp, 0.0, st.h_ground, [xi - 0.75], st.inner_mat, True, "sacrestia", tetto=True)
+	extra.box((-xi, 2.7, -zi), (xi, 2.85, zp - PT), by_normal("intonaco_bianco", "trave"))
+	h.vani["navata"] = {"x0": -xi, "x1": xi, "z0": zp, "z1": zi, "y0": 0.0, "y1": st.h_ground, "piano": 0}
+	h.vani["sacrestia"] = {"x0": -xi, "x1": xi, "z0": -zi, "z1": zp - PT, "y0": 0.0, "y1": 2.7, "piano": 0}
 	# rosone sopra la porta
 	rosone(extra, 4.45, D / 2 + 0.01)
 	# presbiterio: gradino, altare, candele e croce
-	extra.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
-	col.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
+	extra.box((-xi, 0, zp), (xi - 1.35, 0.2, zp + 2.2), "pietra")
+	col.box((-xi, 0, zp), (xi - 1.35, 0.2, zp + 2.2), "pietra")
 	# altare staccato dal muro: dietro deve passarci il prete (1 m)
-	extra.box((-0.9, 0.2, -zi + 1.0), (0.9, 1.15, -zi + 1.7), by_normal("bianco", "pietra_chiara"))
-	col.box((-0.9, 0.2, -zi + 1.0), (0.9, 1.15, -zi + 1.7), "pietra")
+	extra.box((-0.9, 0.2, zp + 1.0), (0.9, 1.15, zp + 1.7), by_normal("bianco", "pietra_chiara"))
+	col.box((-0.9, 0.2, zp + 1.0), (0.9, 1.15, zp + 1.7), "pietra")
 	candele: list = []  # le candele dell'altare: oggetti veri (della chiesa, cioè di don Livio)
 	for x in (-0.6, 0.6):
-		oggetto(candele, "candela", x, 1.15, -zi + 1.35, 0.0, "don_livio")
-	extra.box((-0.06, 2.0, -zi), (0.06, 3.8, -zi + 0.06), "legno_scuro")
-	extra.box((-0.5, 3.1, -zi), (0.5, 3.22, -zi + 0.06), "legno_scuro")
+		oggetto(candele, "candela", x, 1.15, zp + 1.35, 0.0, "don_livio")
+	extra.box((-0.06, 2.0, zp), (0.06, 3.8, zp + 0.06), "legno_scuro")
+	extra.box((-0.5, 3.1, zp), (0.5, 3.22, zp + 0.06), "legno_scuro")
 	# banchi ai due lati della navata, con i posti a sedere rivolti all'altare (−Z)
 	sedili = []
-	z = -zi + 3.0
+	z = zp + 3.0
 	while z < zi - 1.6:
 		for sx in (-1, 1):
 			x0, x1 = sorted((sx * 0.65, sx * (xi - 0.25)))
@@ -743,11 +794,12 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 		"dentro": (0.0, 0.0, 0.5),
 		"sedili": sedili,
 		"postazioni": [
-			("altare", 0.0, 0.2, -zi + 0.5, math.pi),  # dietro l'altare, rivolto ai banchi
+			("altare", 0.0, 0.2, zp + 0.5, math.pi),  # dietro l'altare, rivolto ai banchi
 			("campana", rx + 0.45, 0.0, bz, math.pi / 2),  # davanti alla corda, rivolto alla torre
 		],
 		"oggetti": candele,
 	}
+	sacrestia(h, extra, col)
 	return h, extra, col
 
 
@@ -812,6 +864,8 @@ def collega_importatore(path: Path) -> None:
 def usi(name: str) -> dict[str, str]:
 	"""A cosa serve ogni vano della casa (vano -> kind), come in stanze.json."""
 	nomi = {**COMUNI, **(CASE[name][1] if name in CASE else {})}
+	if name in MISTI:
+		nomi = MISTI[name][3]
 	return {vano: what[0] for vano, what in nomi.items()}
 
 

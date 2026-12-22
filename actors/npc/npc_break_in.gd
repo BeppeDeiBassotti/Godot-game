@@ -87,5 +87,6 @@ func update(delta: float) -> bool:
 	WorldState.noise_made.emit(at, LockRules.FORCE_NOISE_RADIUS, &"forzare")
 	WorldState.npc_event.emit(_npc.mind.npc_id, &"sfonda_porta", {"porta": _door.door_id, "con": tool.definition.id if tool != null else &"spallate"})
 	_door.open(_npc)
+	_npc.navigation.make_way()
 	_door = null
 	return true

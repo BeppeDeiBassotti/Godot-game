@@ -181,6 +181,51 @@ func report_loitering(owner_id: StringName, who: StringName, event: YardRules.Ev
 	_w.yard_event.emit(owner_id, who, YardRules.SITUATIONS[event])
 
 
+# --- Le stanze di casa (RoomRules) ----------------------------------------------
+
+## Il locale di questa stanza adesso è aperto davvero? (una bottega vuole qualcuno al banco)
+func room_open(room: RoomInfo) -> bool:
+	if room.kind == &"latrina":
+		return true
+	var place: PlaceInfo = _w.places.get(room.place_id)
+	return place == null or not place.has_tag(&"bottega") or _w.is_shop_open(room.place_id)
+
+
+## Di chi è la casa in cui si trova chi sta in questa stanza: &"" all'aperto e nei locali
+## aperti a tutti (RoomRules.is_in_house, la sola definizione).
+func house_of_room(room: RoomInfo) -> StringName:
+	return room.owner_id if RoomRules.is_in_house(room, GameClock.time.hour(), room_open(room)) else &""
+
+
+## Nello stesso edificio di questa stanza c'è adesso un locale aperto a tutti?
+func public_open_beside(room: RoomInfo) -> bool:
+	var hour: float = GameClock.time.hour()
+	for r: RoomInfo in _w.rooms.rooms_of(room.building):
+		if r.access == RoomInfo.Access.PUBLIC and r.is_open(hour) and room_open(r) and r.kind != &"latrina":
+			return true
+	return false
+
+
+## Come sta `who` nella stanza `room` agli occhi di `host`, uno di casa.
+func room_verdict(host: NpcMind, who: StringName, room: RoomInfo) -> RoomRules.Verdict:
+	var law: LawBook = _w.law
+	if who == AgentState.PLAYER_ID and room.building == Justice.OFFICER_PLACE and law.is_jailed(who):
+		return RoomRules.Verdict.FREE  # in cella ce l'ha messo lui
+	var now: float = GameClock.time.total_hours
+	var v := RoomRules.verdict(host, who, room, now, _w.household_of(host.npc_id), room_open(room))
+	return RoomRules.from_counter(host, who, v, room, public_open_beside(room))
+
+
+## `owner_id` fa un passo con `who`, visto dove non deve stare: le parole le dice il
+## corpo (room_event), l'intrusione passa dalla porta di sempre.
+func report_room(owner_id: StringName, who: StringName, event: RoomRules.Event, v: RoomRules.Verdict, room: RoomInfo) -> void:
+	if event == RoomRules.Event.NONE:
+		return
+	if event == RoomRules.Event.OFFENSE:
+		_w.report_intrusion(who, owner_id, v, room)
+	_w.room_event.emit(owner_id, who, RoomRules.situation(event, v), room.title())
+
+
 # --- Convincere chi si ha vicino (Offense.denounce) -------------------------------
 
 ## Un abitante che sa qualcosa di brutto sul giocatore, e ce l'ha davanti, lo dice a

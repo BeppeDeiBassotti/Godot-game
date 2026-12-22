@@ -1028,6 +1028,12 @@ USI = {
 	"archivio": ("pietra", None, 0.0),
 	"bagno_pubblico": ("maiolica", "maiolica", 1.35),
 	"salotto": (None, "perline", 0.95),
+	"corridoio": ("pietra_chiara", None, 0.0),
+	# gli altri edifici
+	"attesa": (None, "perline", 0.95),
+	"retrobottega": ("pietra", None, 0.0),
+	"casera": ("pietra", None, 0.0),
+	"sacrestia": (None, "perline", 1.25),
 }
 
 

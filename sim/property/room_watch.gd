@@ -2,7 +2,7 @@ class_name RoomWatch
 extends RefCounted
 ## A che punto è il padrone di casa con uno che ha visto in una stanza dove non deve
 ## stare (RoomRules.step): da quanto lo vede lì, e cosa gli ha già detto. Uno per coppia
-## padrone → visitatore; starà nell'Awareness del padrone, accanto al conto del cortile.
+## padrone → visitatore; sta nell'Awareness del padrone, accanto al conto del cortile.
 ## Il tempo è in ore di gioco (R11).
 
 ## L'ultima stanza in cui l'ha visto fuori posto.

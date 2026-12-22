@@ -38,6 +38,7 @@ func _init(npc: Npc) -> void:
 	WorldState.intruder_found.connect(_on_intruder_found)
 	WorldState.thing_meddled.connect(_on_thing_meddled)
 	WorldState.yard_event.connect(_on_yard_event)
+	WorldState.room_event.connect(_on_room_event)
 	WorldState.hit_reported.connect(_on_hit_reported)
 	WorldState.armed_seen.connect(_on_armed_seen)
 	WorldState.agent_died.connect(_on_agent_died)
@@ -242,6 +243,16 @@ func _on_yard_event(owner_id: StringName, who: StringName, situation: StringName
 	# "cosa ci fai lì?": viene a chiedertelo da vicino e apre il dialogo
 	if situation == YardRules.SITUATIONS[YardRules.Event.ASK] and who == AgentState.PLAYER_ID:
 		_npc.approach.call_over(_npc._player())
+
+
+## L'ha visto in una stanza di casa sua dove non deve stare (RoomRules): lo rimanda di
+## là, gli chiede cosa cerca, lo mette alla porta.
+func _on_room_event(owner_id: StringName, who: StringName, situation: StringName, room_name: String) -> void:
+	if owner_id != _npc.mind.npc_id:
+		return
+	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, RoomRules.fallback_line(situation), who), {"stanza": room_name}))
+	_npc.look_at_for(who, 2.5)
+	hush()
 
 
 ## Ti ha trovato in casa sua: se ti eri fatto invitare o sei di casa ti saluta,

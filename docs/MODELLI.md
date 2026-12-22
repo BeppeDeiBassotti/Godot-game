@@ -70,6 +70,8 @@ Gli edifici della 0.7 stanno in `tools/modelli/edifici_paese.py` (`EDIFICI`): le
 
 Dentro ogni casa `tools/modelli/arredo_interni.py` mette tavolo e panche, stufa, lavello con il rubinetto, e al piano di sopra letto e cassapanca (`double_bed=True` per le coppie: matrimoniale largo 1,5 m, nelle case di Ernesto e Rosa; un letto in più per un altro di casa va in `punti["letti_extra"][id]`, e `genera_paese.py` ne fa il luogo `letto_<id>`, come la brandina di Michele e quella di Nino sopra il negozio). Anche il sindaco abita sopra la sua bottega: `("aldo", "municipio")` dà `casa_aldo` e `letto_aldo`, e `municipio` resta il luogo del comune. Chi abita sopra una bottega sta in `CASE_NPC` con l'edificio della bottega (`("pina", "negozio")`): la sua casa diventa il luogo `casa_<id>` (`casa_di()`); lavabo, gabinetto, cucina e tavola dell'appartamento di sopra (`arreda_sopra()`) sono di quella casa (`luogo_di()`), perché il nome dell'edificio è già il luogo della bottega (la casa della zia ha solo un tavolo). `arreda_casa()` restituisce anche i punti utili agli NPC (ingresso, centro della stanza, lavello, letto), che il generatore del paese usa per i luoghi.
 
+Le stanze di dietro delle sei case (dispense, tinello, studio, camera oscura, guardaroba, ripostigli) le arreda `tools/modelli/arredo_stanze.py`: una funzione per stanza nella tabella `STANZE`. I mobili si disegnano con il dietro a z=0 e `Stanza` li posa contro il muro giusto (`al_fondo`, `al_libero` = il muro lontano dalla scala, `al_chiuso`, `al_tramezzo`), così valgono anche per le case specchiate; `Stanza.oggetto()`, `riempi()` e `libri()` ci mettono sopra oggetti veri.
+
 ## Paesaggio
 
 `tools/modelli/genera_paesaggio.py` crea in `assets/modelli/paesaggio/`:

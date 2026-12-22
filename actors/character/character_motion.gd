@@ -98,7 +98,11 @@ func update_house(delta: float, now := false) -> void:
 	# "in casa di qualcuno" invece solo tra i muri di un edificio, non sotto la sua gronda
 	# o nell'orto accanto (BuildingZones)
 	var in_walls := _body.is_indoor and (WorldState.buildings.is_empty() or WorldState.buildings.building_at(from) != &"")
-	_body.current_house = PerceptionRules.house_owner_at(_body.global_position, WorldState.places, in_walls, _body.game_hour())
+	_body.current_room = WorldState.rooms.room_at(_body.global_position)
+	if _body.current_room != null:
+		_body.current_house = WorldState.property.house_of_room(_body.current_room)
+	else:
+		_body.current_house = PerceptionRules.house_owner_at(_body.global_position, WorldState.places, in_walls, _body.game_hour())
 	if _body.character_id == AgentState.PLAYER_ID:
 		WorldState.player_place = WorldState.place_at(_body.global_position, Character.PLAYER_PLACE_RADIUS)
 		WorldState.player_position = _body.global_position
