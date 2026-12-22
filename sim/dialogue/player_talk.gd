@@ -10,9 +10,11 @@ const GREET_AGAIN_AFTER_HOURS := 2.0
 ## Sotto questo valore un bisogno può diventare argomento di lamentela.
 const COMPLAINT_THRESHOLD := 35.0
 ## Quante frasi dette l'NPC tiene a mente per non ripetersi: più o meno quelle di una
-## giornata di chiacchiere. Finché nella situazione ne ha una non detta dice quella;
-## quando le ha dette tutte riparte da quella detta da più tempo (PhraseBook.pick).
-const MEMORY_OF_LINES := 40
+## giornata, tra la finestra di dialogo e le battute dette ad alta voce in giro (saluti
+## tra abitanti, reazioni, battute al passaggio: una sessantina al giorno per i più
+## chiacchieroni). Finché nella situazione ne ha una non detta dice quella; quando le ha
+## dette tutte riparte da quella detta da più tempo (PhraseBook.pick).
+const MEMORY_OF_LINES := 120
 ## Ore di gioco tra due aumenti di affetto dovuti allo stesso gesto, per i gesti senza
 ## un'attesa loro (1 ora = 2,5 minuti reali). Ogni gesto ha la sua attesa e c'è un tetto
 ## al giorno: vedi Warmth (R10).
@@ -80,14 +82,22 @@ static func note_said(mind: NpcMind, key: StringName) -> void:
 		mind.recent_lines.pop_front()
 
 
+## Sceglie la frase dal frasario e la segna come detta: la usano la finestra di dialogo
+## (say) e le battute dette ad alta voce (Npc.line_for), così la memoria è una sola.
+static func choose_line(books: Array[PhraseBook], situation: StringName, mind: NpcMind, now: float, hour: float, rng: RandomNumberGenerator, about_need: StringName = &"", about_person: StringName = &"") -> DialogueLine:
+	var line := PhraseBook.pick(books, situation, mind, hour, rng, about_need, about_person, MoodRules.state(mind, now))
+	if line != null:
+		note_said(mind, PhraseBook._key(line))
+	return line
+
+
 ## Sceglie una frase della situazione, la ricorda tra le recenti e riempie i
 ## segnaposto. Restituisce "" se il frasario non ha niente di adatto.
 ## Il testo passa dalla voce dell'abitante (LineGrammar) prima dei segnaposto.
 static func say(books: Array[PhraseBook], situation: StringName, mind: NpcMind, ctx: WorldContext, rng: RandomNumberGenerator, about_need: StringName = &"", extra: Dictionary = {}, about_person: StringName = &"") -> String:
-	var line := PhraseBook.pick(books, situation, mind, ctx.hour, rng, about_need, about_person, MoodRules.state(mind, ctx.total_hours()))
+	var line := choose_line(books, situation, mind, ctx.total_hours(), ctx.hour, rng, about_need, about_person)
 	if line == null:
 		return ""
-	note_said(mind, PhraseBook._key(line))
 	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))
 	return fill(LineGrammar.render(line.text, mind, rng, listener, line.npc_id != &""), mind, ctx.hour, LineGrammar.registered(extra, mind, listener))
 

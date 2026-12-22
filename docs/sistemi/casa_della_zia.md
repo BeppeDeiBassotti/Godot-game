@@ -30,6 +30,19 @@ Il cantiere è un cavalletto con due assi dentro la casa del giocatore: un nodo 
 
 La pagina **Casa** del taccuino (`NotebookScreen._fill_house`, righe di `RenovationView.notebook()`) ha una voce per parte della casa; il numero sulla linguetta sono i lavori finiti. A lavoro finito il cantiere lo dice con un avviso.
 
+## Dove si trovano i materiali
+
+Dove: `tools/modelli/genera_paese.py` (`CONTENUTI`, `MATERIALI_SPARSI`, `materiali_sparsi()`, `materiali_luoghi()`, `CAPIENZA`), controllato da `tests/unit/test_house_materials_in_world.gd` (legge `world/paese.tscn`: per ogni materiale ce ne sono almeno quanti ne servono a tutta la casa, gli attrezzi sono in casa, la dispensa del negozio e la credenza della zia tengono tutto).
+
+- **Dalla Pina**, in vendita dalla dispensa del negozio (`credenza_pina_2`): chiodi, vetri, mastice, guarnizioni, il rubinetto, calce, tela, tubi dell'acqua, cardini e qualche asse. La dispensa ora ha 48 caselle e 200 kg (`CAPIENZA`), prima la merce in più si perdeva.
+- **Da Ernesto**: otto assi accatastate in due strati contro il muro ovest, accanto alla legnaia. Sono sue: prenderle senza chiedere è rubare.
+- **Alla miniera**: sei mattoni refrattari in due strati e due tubi da stufa in piedi, accanto al banco del fabbro, di nessuno.
+- **Alla cascina**: cinque fasci di paglia impilati nella stalla, accanto alla mangiatoia, di nessuno.
+- **Dietro la casa della zia**: dieci piode cadute dal tetto, impilate in due pile contro il muro, del giocatore.
+- **Gli attrezzi della zia** (martello, sega, cacciavite, chiave inglese, secchio) sono nella credenza di casa.
+
+I materiali per terra non sono sparsi: sono **cataste** ordinate (`Catasta` in `genera_paese.py`: quanti per strato, passo, altezza di uno strato), tutte ferme (`freeze`) finché qualcuno non prende un pezzo. Quelle accanto alle case sono in coordinate dell'edificio con un `anchor` (-1/0/+1 per la metà della larghezza e della profondità): seguono la pianta se le case cambiano misura.
+
 ## Cosa manca
 
-I materiali esistono come oggetti (`data/items/`, tag `materiale`, prezzi nel listino) ma non sono ancora in nessun posto del paese (`genera_paese.py`): fino ad allora si provano solo dando gli oggetti al giocatore. Mancano anche l'animazione del lavoro, l'aiuto a pagamento, gli effetti sui bisogni, il modello della casa che cambia, il paese che ne parla. Ordine nella scheda 21, sezione 7.
+Mancano l'animazione del lavoro, l'aiuto a pagamento, gli effetti sui bisogni, il modello della casa che cambia, il paese che ne parla. Ordine nella scheda 21, sezione 7.

@@ -149,6 +149,9 @@ var current_elapsed: float = 0.0     # ore passate sul posto
 var current_total: float = 0.0       # ore dall'inizio, viaggio compreso
 ## other_id -> ora di gioco (totale) dell'ultima chiacchierata (vedi TalkAction).
 var last_talk_with: Dictionary = {}
+## Altro abitante -> ore totali dell'ultima volta che si sono detti qualcosa ad alta voce
+## (Chatter): ci si saluta una volta al giorno, non a ogni incontro.
+var spoke_with: Dictionary = {}
 ## place_id -> ora di gioco (totale) in cui ha trovato la porta chiusa (vedi door_blocked()).
 var shut_out_at: Dictionary = {}
 ## Quante volte ha dovuto rinunciare a una meta perché la strada era bloccata (debug e test).

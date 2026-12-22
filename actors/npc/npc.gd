@@ -641,7 +641,7 @@ func _stand_if_moving() -> void:
 ## Una battuta detta ad alta voce, con la voce dell'abitante (LineGrammar);
 ## `listener` = a chi la dice (il giocatore, se non si sa).
 func line_for(situation: StringName, fallback: String, listener: StringName = LineGrammar.PLAYER) -> String:
-	var line := PhraseBook.pick(dialogue_books(), situation, mind, GameClock.time.hour(), WorldState.rng, &"", &"", MoodRules.state(mind, GameClock.time.total_hours))
+	var line := PlayerTalk.choose_line(dialogue_books(), situation, mind, GameClock.time.total_hours, GameClock.time.hour(), WorldState.rng)
 	var text := LineGrammar.render(line.text if line != null else fallback, mind, WorldState.rng, listener, line == null or line.npc_id != &"")
 	return PlayerTalk.with_greeting(text, mind, GameClock.time.hour())
 
