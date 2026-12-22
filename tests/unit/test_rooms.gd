@@ -322,3 +322,28 @@ func test_describe_for_debug() -> void:
 	var text := RoomRules.describe(m.room(&"e_cucina"), V.GUEST, NOON)
 	assert_true(text.contains("cucina") and text.contains("ospite"), text)
 	assert_eq(RoomRules.describe(null, V.FREE, NOON), "all'aperto")
+
+
+## Il file vero scritto da genera_paese.py: si legge, non ha difetti e dice le cose
+## decise nella scheda 20 (la cantina di Ernesto solo sua, la camera di Michele).
+func test_real_rooms_file_loads_clean() -> void:
+	var f := FileAccess.open("res://data/terreno/stanze.json", FileAccess.READ)
+	assert_not_null(f, "manca data/terreno/stanze.json")
+	var d: Variant = JSON.parse_string(f.get_as_text())
+	assert_true(d is Dictionary, "stanze.json non è un oggetto JSON")
+	var m := RoomMap.new()
+	assert_true(m.load_data(d) > 30, "troppe poche stanze")
+	assert_eq(Array(m.check()), [], "difetti in stanze.json")
+	var cantina := m.room(&"casa_ernesto_cantina")
+	assert_eq(cantina.access, A.FORBIDDEN)
+	assert_true(cantina.keepers.has(&"ernesto"))
+	var michele := m.room(&"casa_ernesto_retro")
+	assert_eq(michele.label, "camera di Michele")
+	assert_true(michele.keepers.has(&"michele"))
+	assert_eq(m.room(&"osteria_latrina").access, A.PUBLIC)
+	assert_eq(m.room(&"casa_giocatore_davanti").owner_id, P)
+	# senza trasformazioni le coordinate sono quelle della casa: in cucina e in camera
+	assert_eq(m.room_at(Vector3(1.0, 0.0, 2.0)) != null, true)
+	for r: RoomInfo in m.rooms_of(&"casa_rosa"):
+		assert_eq(r.place_id, &"casa_rosa")
+		assert_true(r.storey == 0 or r.storey == 1, "%s: piano strano" % r.id)

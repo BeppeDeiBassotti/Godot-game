@@ -292,15 +292,15 @@ Da fare con gli agganci:
 | PR | Contenuto | Tocca | Chi |
 | --- | --- | --- | --- |
 | **H0** | Questa scheda; `RoomInfo`, `RoomMap`, `RoomRules`, `RoomWatch`, `Alertness`, `WorldItems` con i test. Nessun aggancio | solo file nuovi | Fable (fatta) |
-| **H1** | Tramezzi e porte interne in `kit_casa.py`; piante nuove delle sei case; `stanze.json`; latrine e bagni con muri e porta; sedie come oggetti | generatori, `paese.tscn` | Sonnet, quando il thread del campanile ha finito con `genera_paese.py` |
+| **H1** | Tramezzi e porte interne in `kit_casa.py`; piante nuove delle sei case; `stanze.json`; latrine e bagni con muri e porta. **Fatta** (22/12/2026), tranne le sedie come oggetti, che passano a H9 | generatori, `paese.tscn` | Opus (fatta) |
 | **H2** | Agganci delle stanze: `WorldState.rooms`, `Character.current_room`, `current_house` da `is_in_house()`, gradini in `perception.gd`, `RoomWatch` in `Awareness` e `MindSave`, verbi in `Offense.GRADES`, F3 | `character.gd`, `perception.gd`, `awareness.gd`, `offense.gd`, `world_state.gd` | Fable, **dopo S5–S6** della scheda 18 (stessi file) |
 | **H3** | Il dialogo "cosa ci fai qui?" (`TrespassTalk`), cortili come stanze `OPEN`, il padrone che viene incontro | `yard_rules.gd`, dialoghi | Fable, dopo H2 |
 | **H4** | Agganci dell'allerta: `NpcMind.alertness`, stimoli dalle porte di R6, azione `controllare`, abitudini della casa, battute, F3 | `npc_mind.gd`, `mind_save.gd`, `build_npcs.gd`, `world_state.gd` | Fable |
 | **H5** | `WorldItems` collegato a `Pickup` e al salvataggio; il posto vuoto notato; S-a chiuso | `pickup.gd`, `save_system.gd` | Fable |
 | **H6** | Vedere abitanti, oggetti e corpi (`NoticeRules`); misura delle prestazioni | `perception.gd` | Fable |
 | **H7** | Assenza notata | `sim/social/` | Fable |
-| **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava | `terreno.py`, `genera_paese.py`, `zona_zombie.gd` | Sonnet |
-| **H9** | Piante degli altri edifici (osteria, negozio, municipio, caserma, ambulatorio, maestra, baita, sacrestia); luci nelle stanze | generatori | Sonnet |
+| **H8** | A nord: la conca vera, `ZombieArena` (PR #188) messa lì, armeria spostata, zona vecchia tolta, scorridore dalla cava. **Passata al thread dell'arena degli zombie** (22/12/2026) | `terreno.py`, `genera_paese.py`, `zona_zombie.gd` | thread dell'arena |
+| **H9** | Piante degli altri edifici (osteria, negozio, municipio, caserma, ambulatorio, maestra, baita, sacrestia); luci nelle stanze; sedie e sgabelli come oggetti. Oggi osteria e baita sono una stanza sola più la latrina | generatori | Sonnet |
 | **H10** | Chiusura: salvataggi vecchi, controllo notturno sulla mappa nuova, `docs/sistemi/` | | Fable |
 
 H2, H4 e H5 toccano file diversi tra loro e si possono fare in parallelo; H1 e H8–H9 sono lo stesso padrone del generatore, in fila. La 0.9 (voci) non tocca nessuno di questi file.

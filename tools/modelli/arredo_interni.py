@@ -168,11 +168,13 @@ def gabinetto(m: Mesh, col: Mesh, x_wall: float, y: float, cz: float, facing: in
 	return ("gabinetto", cx, y, cz, -facing * math.pi / 2)
 
 
-def latrina(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0) -> tuple:
-	"""Casotto di assi con la latrina: tre pareti, il tetto a una falda, la panca col
-	buco sul fondo e il cuore intagliato nella parete. L'apertura guarda verso +Z.
+def latrina(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0, doors: list | None = None) -> tuple:
+	"""Casotto di assi con la latrina: quattro pareti, il tetto a una falda, la panca col
+	buco sul fondo e il cuore intagliato nella parete. La porta guarda verso +Z e si apre
+	in fuori; è un nodo a parte (world/porta.gd): se c'è `doors` ci si annota il cardine,
+	come per le porte interne delle case (scheda 20: le latrine hanno muri e porta).
 	Restituisce la postazione "gabinetto" (tipo, x, y, z, yaw): seduti sulla panca."""
-	w, d, h, t = 0.75, 0.7, 2.0, 0.05
+	w, d, h, t = 0.75, 0.7, 2.2, 0.05
 	x0, x1, z0, z1 = cx - w, cx + w, cz - d, cz + d
 	for a, b in (((x0, y, z0), (x1, y + h, z0 + t)), ((x0, y, z0), (x0 + t, y + h - 0.1, z1)), ((x1 - t, y, z0), (x1, y + h - 0.1, z1))):
 		m.box(a, b, by_normal("legno_vecchio", "legno"))
@@ -181,7 +183,16 @@ def latrina(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0) -> tuple:
 	for sx in (x0 + t, x1 - t - 0.25):
 		m.box((sx, y, z1 - t), (sx + 0.25, y + h - 0.15, z1), "legno_vecchio")
 		col.box((sx, y, z1 - t), (sx + 0.25, y + h - 0.15, z1), "legno")
-	m.box((x0, y + h - 0.3, z1 - t), (x1, y + h - 0.15, z1), "legno_vecchio")
+	m.box((x0, y + h - 0.3, z1 - t), (x1, y + h - 0.1, z1), "legno_vecchio")
+	col.box((x0, y + h - 0.3, z1 - t), (x1, y + h - 0.1, z1), "legno")
+	if doors is not None:
+		# l'anta tra i due stipiti, che si apre verso fuori (+Z)
+		s0, s1 = x0 + t + 0.25, x1 - t - 0.25
+		doors.append({
+			"hinge": (s0 + 0.02, y, z1 + 0.03), "u": (1.0, 0.0, 0.0), "n": (0.0, 0.0, -1.0),
+			"width": s1 - s0 - 0.04, "height": h - 0.32, "mat": "legno_vecchio",
+			"node": "porta_latrina", "interna": True,
+		})
 	# tetto a una falda, più alto davanti
 	m.obox((cx, y + h + 0.02, cz), (1, 0, 0), (0, 0.12, 1), 2 * w + 0.2, 2 * d + 0.3, 0.05, "legno_scuro")
 	# il cuore: due rombi scuri sulla parete di sinistra
@@ -193,6 +204,13 @@ def latrina(m: Mesh, col: Mesh, cx: float, cz: float, y: float = 0.0) -> tuple:
 	m.prism_y((cx, 0, z0 + 0.3), 0.12, 8, y + 0.42, y + 0.425, "nero")
 	col.box((x0 + t, y, z0 + t), (x1 - t, y + 0.42, z0 + 0.55), "legno")
 	return ("gabinetto", cx, y, z0 + 0.3, math.pi)
+
+
+def vano_latrina(wc: tuple) -> dict:
+	"""Il vano della latrina (per stanze.json) dalla postazione che latrina() restituisce."""
+	_k, cx, y, pz, _yaw = wc
+	cz = pz - 0.3 + 0.7  # la panca sta 0,3 m davanti al fondo, il casotto è profondo 1,4 m
+	return {"x0": cx - 0.75, "x1": cx + 0.75, "z0": cz - 0.7, "z1": cz + 0.7, "y0": y, "y1": y + 2.2, "piano": 0}
 
 
 def materasso_lercio(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: float, y: float = 0.0) -> None:
@@ -305,6 +323,8 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double
 	double_bed: letto matrimoniale (1,5 m) per le case di una coppia (scheda 14).
 	Restituisce i punti per i luoghi, in coordinate del modello (x, y, z).
 	"""
+	if house.st.piante:
+		return arreda_stanze(house, extra, col, kind, double_bed)
 	st = house.st
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
@@ -386,6 +406,94 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double
 	punti["scala_giu"] = ((sx0 + sx1) / 2, 0.0, sz1 + 0.4)
 	punti["scala_su"] = ((sx0 + sx1) / 2, st.h_ground, sz0 - 0.4)
 	return punti
+
+
+def arreda_stanze(house: House, extra: Mesh, col: Mesh, kind: str, double_bed: bool) -> dict:
+	"""Come arreda_casa(), per le case con la pianta a stanze (Style.piante, scheda 20):
+	la cucina contro il tramezzo della stanza davanti, il letto nella camera di sopra,
+	catino e gabinetto nel bagno con la sua porta. Stessi punti e stesse postazioni di
+	prima, solo in posti nuovi: le routine non cambiano."""
+	st = house.st
+	W, D, t = st.width, st.depth, st.wall_t
+	xi, zi = W / 2 - t, D / 2 - t
+	hg = st.h_ground
+	s = -st.stair_side  # verso la parte libera dalla scala
+	sx0, sx1 = house.stair_x()
+	sz0, sz1 = house.stair_range()
+	xs = sx1 if st.stair_side < 0 else sx0
+	free = s * xi
+	mid = (xs + free) / 2
+	door_x = -W / 2 + st.door_s * W
+	v = house.vani
+	zk = v["davanti"]["z0"]  # il tramezzo dietro la cucina
+	punti = {
+		"ingresso": (door_x, 0.0, D / 2 + 1.2),
+		"dentro": (door_x, 0.0, zi - 1.2),
+		"sedili": [],
+	}
+	post = punti.setdefault("postazioni", [])
+	cam = v["camera"]
+	cz0 = cam["z0"]
+	if kind == "rovina":
+		# lo stanzone: il tavolo e la credenza della zia, il materasso lercio in un angolo
+		tavolo(extra, col, mid + s * 0.3, (zk + zi) / 2)
+		panca(extra, col, mid + s * 0.95, (zk + zi) / 2)
+		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
+		lo, hi = sorted((free, free - s * 0.95))
+		materasso_lercio(extra, col, lo, hi, zk + 0.1, zk + 2.0)
+		house.mobili.append({"activity": "dormire", "name": "Materasso", "pos": ((lo + hi) / 2, 0.0, zk + 1.05), "size": (0.95, 0.45, 1.9)})
+		# il rubinetto arrugginito sul tramezzo, il secchio dietro un lenzuolo nell'altro angolo
+		tap_x = mid - s * 0.3
+		rubinetto_arrugginito(extra, col, tap_x, zk, facing=1)
+		house.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Rubinetto", "pos": (tap_x, 0.0, zk + 0.25), "size": (0.76, 1.3, 0.5)})
+		bx, bz = s * (xi - 0.35), zi - 2.6
+		secchio_bisogni(extra, col, bx, bz)
+		extra.box((s * xi - s * 0.8 - 0.01, 0.25, bz - 0.55), (s * xi - s * 0.8 + 0.01, 1.75, bz + 0.55), "crema")
+		extra.box((s * xi - s * 0.8 - 0.005, 1.75, bz - 0.6), (s * xi - s * 0.8 + 0.005, 1.77, bz + 0.6), "corteccia")
+		house.mobili.append({"activity": "gabinetto", "name": "Secchio", "pos": (bx, 0.0, bz), "size": (0.45, 0.6, 0.45)})
+		_punti_scala(house, punti)
+		return punti
+	punti["sedili"] = tavolata(extra, col, mid + s * 0.2, (zk + zi) / 2 - 0.2)
+	punti["tavola"] = (mid + s * 0.2, 0.0, (zk + zi) / 2 - 0.2)
+	# l'angolo dell'ingresso accanto alla porta, dalla parte libera (l'attaccapanni)
+	punti["attaccapanni"] = (max(-xi + 0.3, min(xi - 0.3, door_x + s * 0.9)), 0.0, zi - 0.35)
+	# la cucina contro il tramezzo: stufa nell'angolo, lavello a metà, frigo in mezzo
+	stufa(extra, col, s * (xi - 0.4), zk + 0.4, hg - 0.2)
+	house.stufa = (s * (xi - 0.4), zk + 0.4)
+	pentola(extra, s * (xi - 0.4), 0.85, zk + 0.52)
+	post.append(("cucina", s * (xi - 0.4), 0.0, zk + 1.15, 0.0))
+	sink_x = mid - s * 0.3
+	lavello(extra, col, sink_x, zk, facing=1)
+	punti["acqua"] = (sink_x, 0.0, zk + 1.0)
+	if kind == "casa":
+		house.contenitori.append({"kind": "frigo", "pos": (sink_x + s * (0.45 + 0.31 + 0.02), 0.0, zk + 0.32), "rot": 0.0})
+	house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
+	# la camera davanti, di sopra: il letto con la testata contro il tramezzo, dalla parte
+	# del muro libero (la porta è dalla parte della scala)
+	bed_w = 1.5 if double_bed else 1.0
+	lo, hi = sorted((free, free - s * bed_w))
+	post.extend(letto(extra, col, lo, hi, cz0 + 0.06, cz0 + 2.0, hg))
+	punti["letto"] = ((lo + hi) / 2 - s * (bed_w / 2 + 0.4), hg, cz0 + 1.0)
+	house.contenitori.append({"kind": "baule", "pos": ((lo + hi) / 2, hg, cz0 + 2.45), "rot": 0.0})
+	house.contenitori.append({"kind": "comodino", "pos": (free - s * (bed_w + 0.32), hg, cz0 + 0.22), "rot": 0.0})
+	# il bagno, con la sua porta: catino in fondo, gabinetto verso la porta, paravento in mezzo
+	bagno = v["bagno"]
+	wall = -s * xi
+	post.append(catino(extra, col, wall, hg, bagno["z0"] + 0.6, s))
+	wc = gabinetto(extra, col, wall, hg, bagno["z1"] - 0.65, s)
+	post.append(wc)
+	punti["luce_bagno"] = (wall + s * 0.45, hg + 1.75, bagno["z1"] - 0.65 - 0.32)
+	house.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": (wc[1], wc[2], wc[3]), "size": (0.42, 0.45, 0.42)})
+	_punti_scala(house, punti)
+	return punti
+
+
+def _punti_scala(house: House, punti: dict) -> None:
+	"""Piede e cima della scala (si sale verso il retro, −Z): per i NavigationLink3D."""
+	sx0, sx1 = house.stair_x()
+	sz0, sz1 = house.stair_range()
+	punti["scala_giu"] = ((sx0 + sx1) / 2, 0.0, sz1 + 0.4)
+	punti["scala_su"] = ((sx0 + sx1) / 2, house.st.h_ground, sz0 - 0.4)
 
 
 # --- Contenitori apribili ------------------------------------------------------

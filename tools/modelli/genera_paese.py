@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import edifici_paese
 import indizi_paese  # noqa: E402
+import stanze_paese  # noqa: E402
 import genera_case  # noqa: E402
 import valle  # noqa: E402
 from terreno import MINE, height  # noqa: E402
@@ -36,19 +37,21 @@ P = M + "paesaggio/"
 # Angolo 0 = sud (+Z, da dove arriva la strada), 90 = est (+X), 180 = nord (strada per la miniera).
 # Ogni edificio guarda la fontana.
 LAYOUT = [
-	("casa_giocatore", 34, 18.0),
-	("casa_rosa", 68, 18.0),
-	("casa_ottavio", 88, 31.0),
-	("osteria", 106, 19.0),
-	("casa_giulia", 148, 18.0),
+	# dalla 0.10 (scheda 20) le case sono più grandi (circa 8×9,5 m, con le stanze): il primo
+	# giro è passato da 18 a 19,5 m e il secondo si è allargato di poco; nessuno ha cambiato lato
+	("casa_giocatore", 28, 19.5),
+	("casa_rosa", 69, 19.5),
+	("casa_ottavio", 88, 32.5),
+	("osteria", 107, 20.5),
+	("casa_giulia", 147, 19.5),
 	("chiesa", 222, 21.0),
-	("casa_don_livio", 260, 18.0),
-	("casa_ernesto", 305, 18.0),
+	("casa_don_livio", 262, 20.0),
+	("casa_ernesto", 307, 19.5),
 	# gli edifici dei nuovi abitanti (scheda 14), nel secondo giro attorno alla piazza
-	("municipio", 283, 27.0),
-	("caserma", 345, 29.0),
-	("negozio", 15, 28.0),
-	("casa_maestra", 165, 27.0),
+	("municipio", 284, 31.5),
+	("caserma", 345, 30.5),
+	("negozio", 10, 30.5),
+	("casa_maestra", 168, 29.0),
 	("ambulatorio", 192, 28.0),  # staccato dalla corda del campanile: la corda resta a 3,7 m dal muro
 ]
 # La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
@@ -542,6 +545,10 @@ def _scena_oggetto(kind: str) -> str:
 	return f"res://assets/oggetti/{kind}.tscn" if gen.exists() else f"res://world/items/{kind}.tscn"
 
 
+# Come si chiamano a schermo le porte interne delle case a stanze (kit_casa.interni).
+NOMI_PORTE_INTERNE = {"porta_latrina": "Porta della latrina", "porta_bagno": "Porta del bagno", "porta_camera": "Porta della camera", "porta_retro": "Porta della stanza", "porta_dietro": "Porta"}
+
+
 def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 	scrivi_scene_contenitori()
 	for name, house in houses.items():
@@ -549,7 +556,12 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 		for k, d in enumerate(house.doors):
 			props: dict = {"display_name": "Porta"}
 			node = f"porta_{name}" + (f"_{k}" if k else "")
-			if d.get("node"):
+			if d.get("interna"):
+				# porta interna della pianta a stanze (il bagno, scheda 20): niente serratura,
+				# gli abitanti la aprono da soli
+				node = f"{d['node']}_{name}"
+				props = {"display_name": NOMI_PORTE_INTERNE.get(d["node"], "Porta"), "angle": 100.0}
+			elif d.get("node"):
 				# porta interna con il suo nome (la cella della caserma): chiusa, la serratura
 				# arriva con chi ne ha la chiave
 				node = f"{d['node']}_{name}"
@@ -707,6 +719,8 @@ def main() -> None:
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
 	where["baita_margaro"] = (bx, bz, b_th, houses["baita_margaro"].punti)
 	sc.instance("baita_margaro", f"{nav}/Case", f"{M}baita_margaro.glb", tr(bx, 0.0, bz, b_th), muri(houses["baita_margaro"]))
+	# le stanze di ogni edificio, nelle sue coordinate (scheda 20)
+	stanze_paese.scrivi(houses, ROOT)
 
 	def world(name: str, local: tuple[float, float, float]) -> tuple[float, float, float]:
 		x, z, th, _p = where[name]

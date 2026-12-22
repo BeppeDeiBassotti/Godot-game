@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 
-from arredo_interni import catino, fornello, gabinetto, latrina, lavello, giacigli, letto, panca, pentola, stufa, tavolata, tavolo
+from arredo_interni import catino, fornello, gabinetto, latrina, vano_latrina, lavello, giacigli, letto, panca, pentola, stufa, tavolata, tavolo
 from kit_casa import UP, House, Opening, Style, _slots
 from lowpoly import Mesh, by_normal
 
@@ -821,7 +821,8 @@ def baita_margaro() -> tuple[House, Mesh, Mesh]:
 	punti["casa"] = punti["dentro"]  # il luogo di casa sta dentro la baita, non all'abbeveratoio
 	punti["postazioni"].append(("lavarsi", ax - 0.9, 0.0, az + 0.5, -math.pi / 2))
 	h.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Abbeveratoio", "pos": (ax, 0.0, az), "size": (0.8, 0.6, 2.0)})
-	wc = latrina(extra, col, W / 2 + 1.6, D / 2 - 0.3)
+	wc = latrina(extra, col, W / 2 + 1.6, D / 2 - 0.3, doors=h.doors)
+	h.vani["latrina"] = vano_latrina(wc)
 	punti["postazioni"].append(wc)
 	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
 	legnaia(extra, col, -W / 2, -1.2, 2.0)

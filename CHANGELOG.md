@@ -8,6 +8,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Case e stanze (0.10)
+- **Case con stanze vere** (PR #NUM): le sei case (Ernesto, Rosa, Don Livio, Giulia, Ottavio e la casa della zia) sono più grandi, circa 8×9,5 m, e hanno muri interni con le porte: di sotto la cucina e una stanza dietro la scala (la dispensa di Ernesto, il tinello di Rosa, lo studio di Don Livio, la camera oscura di Giulia), di sopra la camera, il pianerottolo, il bagno con la sua porta e una stanza dietro (a casa di Ernesto è la camera di Michele, col suo letto). Le case attorno alla piazza si sono allargate un po' per starci. Le latrine di Ottavio, dell'osteria e della baita hanno quattro pareti e una porta. Il gioco ora sa stanza per stanza di chi è ogni posto e quanto è riservato (`data/terreno/stanze.json`): chi ci può stare arriva con la prossima PR.
+
 ### Interazione
 - **Indizi in posti sensati** (PR #330): dentro le case gli indizi non stanno più appena oltre la porta o per terra in mezzo alla stanza, ma sul mobile più vicino a dove li vuole la storia: il bancone, la scrivania, la cattedra, un comò o uno scaffale. Le cose da terra (l'alambicco, la bara, la giacca sull'attaccapanni nell'angolo dell'ingresso, le carte sotto il letto) restano a terra; la latta sotto il carretto ora è davvero sotto.
 - **"Ruba" anche da in piedi** (PR #326): guardando un abitante, accanto a "E parla" compare "Ctrl+E ruba" quando potresti rubargli qualcosa, senza doverti prima accovacciare (`actors/npc/npc.gd`).
