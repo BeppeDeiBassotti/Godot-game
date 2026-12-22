@@ -110,18 +110,20 @@ Dove: piano 0.10 (`docs/PIANO_1_0.md`: "una zona infossata, un'arena dove si pu�
 - Più duri e più svelti: `health_factor(n)` (+10% a ondata, tetto ×3) e `speed_factor(n)` (+3%, tetto ×1,45), ma nessuno corre più di `MAX_RUN_SPEED` (5,2 m/s: il giocatore di corsa ne fa 6, si scappa sempre).
 - Tre tipi (`KINDS`, `composition(n)` dice chi esce e in che ordine): lo **zombie** di sempre; il **corridore** dalla terza ondata (svelto e fragile, camicia rossa, fino a 4 su 10); il **bruto**, uno in più ogni cinque ondate, grosso, lento, tre volte la salute, esce per ultimo. I numeri di ognuno li fa `zombie_for(base, n, tipo)`: una copia di `data/zombie/zombie.tres`, che non viene toccata.
 - Finita un'ondata (`tick()` restituisce `cleared`): premio `reward(n)` (3 € per numero d'ondata con `Money.pay()`, una scatola di munizioni a giro, una granata ogni tre ondate, 10 € in più e un razzo ogni cinque) e `PAUSE_SECONDS` (20) di pausa.
-- L'orda finisce (`stop()`) se il giocatore resta fuori dalla fossa per `LEAVE_GRACE` (8) secondi o va a terra: gli zombie rimasti si disfano. Niente è vietato: si può uscire quando si vuole, si perde solo l'ondata in corso.
+- L'orda finisce (`stop()`) se il giocatore resta fuori dalla fossa per `LEAVE_GRACE` (8) secondi o va a terra: gli zombie rimasti si disfano. Durante un'ondata però non si esce: il cancello è chiuso (utente, 22/12/2026); si può uscire nella pausa.
 - **Si salva** (sezione `ondate`, ordine 23, in `WorldSave`): solo i primati (ondate superate nell'orda migliore, zombie abbattuti in tutto, orde cominciate, ultima orda). Un'orda in corso non si salva: dopo un caricamento l'arena è ferma. In F3: "Arena degli zombie".
 
 **Corpo** (`world/arena_zombie.gd`, `ZombieArena`): costruisce da codice la fossa (30 × 30 m, profonda 3,2, angoli smussati), un bordo di terra largo fino a `ground_half` dal centro (60 m nella scena di prova, 30 sulla mappa, sopra lo scavo), la rampa sul suo +Z (fuori dalla fossa: chi è sulla rampa è "uscito"), sei tane nei muri, il tabellone sul bordo nord, la pietra dei premi e la leva (`world/leva_arena.gd`, `ArenaLever`: solo il segnale `pulled`). A ogni fotogramma chiama `WaveRules.tick()` e fa quello che dicono gli eventi (`spawn`, `cleared`, `started`); conta uno zombie appena cade (`on_kill()`). Gli zombie sono quelli di `actors/zombie/zombie.gd`: ricevono i numeri dell'ondata, vista lunga quanto la fossa e un corpo che sparisce in fretta; i loro id cominciano per `zombie_arena_`. Escono dalla tana più lontana dal giocatore.
 
 **Ostacoli** (utente, 22/12/2026; `world/ostacoli_arena.gd`, `ArenaObstacles`): un masso al centro, quattro pilastri di pietra, due palizzate alte e quattro barricate basse da cui si spara stando riparati. Le posizioni sono le liste in cima al file, con le regole per spostarli (tane, rampa e leva libere; o troppo alti per salirci o stretti, così nessun posto è al sicuro dai morsi; lontano dai muri). Lo stesso file cuoce la navmesh della fossa su una mappa sua, dalle collisioni: gli zombie dell'orda la ricevono in `Zombie.nav_map`, girano attorno agli ostacoli e di là da un muro non mordono. Gli zombie del bosco non hanno mappa e vanno dritti come prima.
 
+**Cancello** (utente, 22/12/2026: "così che il giocatore non possa scappare"; `world/cancello_arena.gd`, `ArenaGate`): una saracinesca di tronchi in fondo alla rampa, l'unica uscita. `ZombieArena._update_gate()` la fa cadere quando comincia un'ondata e il giocatore e gli zombie in piedi sono tutti dentro (uno zombie chiuso fuori, sulla rampa, non rientrerebbe più e l'ondata non finirebbe; mai addosso a chi è sulla soglia, mai con lui fuori: chi resta fuori perde l'orda dopo `LEAVE_GRACE`), e la alza quando l'ondata è superata, quando lui va a terra o l'orda finisce. Non si salva: dopo un caricamento l'arena è ferma e il cancello su.
+
 Nelle scene di prova (tutto quello che non è la scena principale del gioco) `SaveSystem` non mostra il menu iniziale e non salva: F5 in un'anteprima non finisce sopra la partita vera.
 
 Test: `tests/unit/test_wave_rules.gd`; sulla scena di prova `tests/soak/arena_ondate.gd` (in CI con `tools/ci/arena_ondate.sh`): il terreno regge, la rampa non ha gradini, leva, ondate, premio, ripari (dietro ogni tipo di ostacolo gli zombie arrivano e mordono), uscita. Se tocchi `WaveRules`, l'arena o gli zombie, lanciala.
 
-Mancano: fiaccole per la notte, zombie che aggirano gli ostacoli (oggi la fossa è vuota apposta: vanno dritti), abitanti che ne parlano.
+Mancano: fiaccole per la notte, abitanti che ne parlano.
 
 ## Il Lungo
 

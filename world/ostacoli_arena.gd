@@ -154,7 +154,7 @@ func _palisade(p: Vector2, yaw: float) -> void:
 	for i in n:
 		var h := PALISADE_HEIGHT + _rng.randf_range(0.0, 0.25)
 		var off := along * ((i + 0.5) * LOG_RADIUS * 2.0 - PALISADE_LENGTH / 2.0)
-		_show(_log(h), Vector3(p.x, _floor + h / 2.0, p.y) + off, _rng.randf() * TAU, _paint(WOOD))
+		_show(log_mesh(h), Vector3(p.x, _floor + h / 2.0, p.y) + off, _rng.randf() * TAU, _paint(WOOD))
 	var box := BoxShape3D.new()
 	box.size = Vector3(PALISADE_LENGTH, PALISADE_HEIGHT, LOG_RADIUS * 2.0)
 	_collide(box, Vector3(p.x, _floor + PALISADE_HEIGHT / 2.0, p.y), yaw)
@@ -165,19 +165,20 @@ func _barricade(p: Vector2, yaw: float) -> void:
 	var r := BARRICADE_HEIGHT / 6.0
 	var at := Vector3(p.x, _floor, p.y)
 	for i in 3:
-		var m := _show(_log(BARRICADE_LENGTH + _rng.randf_range(-0.15, 0.15), r * 1.04), at + Vector3.UP * r * (2 * i + 1), 0.0, _paint(WOOD))
+		var m := _show(log_mesh(BARRICADE_LENGTH + _rng.randf_range(-0.15, 0.15), r * 1.04), at + Vector3.UP * r * (2 * i + 1), 0.0, _paint(WOOD))
 		m.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, PI / 2.0) * Basis(Vector3.UP, _rng.randf() * TAU)
 	var turn := Basis(Vector3.UP, yaw)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var off := turn * Vector3(sx * BARRICADE_LENGTH * 0.36, 0.0, sz * (r + 0.07))
-			_show(_log(BARRICADE_HEIGHT, 0.08), at + off + Vector3.UP * BARRICADE_HEIGHT / 2.0, yaw, _paint(WOOD.darkened(0.2)))
+			_show(log_mesh(BARRICADE_HEIGHT, 0.08), at + off + Vector3.UP * BARRICADE_HEIGHT / 2.0, yaw, _paint(WOOD.darkened(0.2)))
 	var box := BoxShape3D.new()
 	box.size = Vector3(BARRICADE_LENGTH, BARRICADE_HEIGHT, BARRICADE_THICK)
 	_collide(box, at + Vector3.UP * BARRICADE_HEIGHT / 2.0, yaw)
 
 
-static func _log(length: float, radius := LOG_RADIUS) -> CylinderMesh:
+## Un tronco sfaccettato (anche per il cancello, ArenaGate).
+static func log_mesh(length: float, radius := LOG_RADIUS) -> CylinderMesh:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = radius * 0.94
 	mesh.bottom_radius = radius
