@@ -75,6 +75,8 @@ const LINES := {
 	&"chiedi_legame_famiglia": "{chi}? È {ruolo}. In famiglia ci si sopporta e ci si vuole bene.",
 	&"chiedi_legame_rancore": "Con {chi} non ci parliamo. {motivo}, ecco perché.",
 	&"chiedi_legame_tace": "Sono cose mie e di {chi}.",
+	&"chiedi_legame_detesta": "{chi}? Non ci possiamo vedere, e lo sa tutto il paese.",
+	&"chiedi_legame_detesta_segreto": "Che resti tra noi: con {chi} non ci posso stare. Ma in paese bisogna pur salutarsi.",
 	&"chiedi_legame_niente": "Con {chi}? Ci si saluta. Niente di più.",
 	&"chiedi_posto_paura": "{luogo}? Non ci vado volentieri, dopo quello che è successo.",
 	&"chiedi_posto_piace": "{luogo}? Ci sto bene. Ci andrei tutti i giorni.",
@@ -275,6 +277,14 @@ static func _bond(s: DialogueSession, person: StringName, ctx: WorldContext, rng
 	var rel: Relationship = mind.relationships.get(person)
 	if rel != null and rel.has_tag(Bonds.TAG_RIVAL):
 		return _say(s, &"chiedi_legame_rivale", ctx, rng, values)
+	if Loathing.hides(mind, person):
+		# detesta di nascosto: lo ammette solo in confidenza, se no mente (e la faccia lo tradisce)
+		if mind.regard_for(AgentState.PLAYER_ID) < WorldTalk.CONFIDES_FROM:
+			s.lied()
+			return _say(s, &"chiedi_legame_niente", ctx, rng, values)
+		return _say(s, &"chiedi_legame_detesta_segreto", ctx, rng, values)
+	if Loathing.detests(mind, person) and MindMemory.reasons(mind, person).is_empty():
+		return _say(s, &"chiedi_legame_detesta", ctx, rng, values)
 	if mind.regard_for(person) < MindMemory.GRUDGE:
 		if closed:
 			return _say(s, &"chiedi_legame_tace", ctx, rng, values)

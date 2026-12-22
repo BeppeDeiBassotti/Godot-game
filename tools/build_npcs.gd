@@ -114,6 +114,23 @@ const RELATIONS_N9 := {
 	&"toni": {&"bill": Vector2(15, 5)},
 	&"cuccurullo": {&"bill": Vector2(-10, -30)},
 }
+## Chi detesta chi dall'inizio (richiesta dell'utente del 22/12/2026): [affetto e fiducia,
+## come lo porta]. Sotto Loathing.DETESTS; "palese" = lo sa tutto il paese, "nascosto" =
+## in faccia è cortese e ne parla male alle spalle (sim/social/loathing.gd). I motivi
+## vengono dalla bibbia dei personaggi: i due pastori che si contendono i pascoli; Bill
+## cacciato di casa dal sindaco; Ernesto che non sopporta "uno che non ha mai sudato";
+## il prete e il sindaco, soci che si disprezzano; Rosa e la maestra "troppo brava";
+## la Pina che a Gigi non perdona Bruno. Vale più delle tabelle sopra.
+const DETESTA := {
+	&"ottavio": {&"toni": [Vector2(-55, 10), Loathing.MODE_OPEN]},
+	&"toni": {&"ottavio": [Vector2(-50, 5), Loathing.MODE_OPEN]},
+	&"ernesto": {&"aldo": [Vector2(-50, 10), Loathing.MODE_OPEN]},
+	&"bill": {&"aldo": [Vector2(-60, -30), Loathing.MODE_OPEN]},
+	&"aldo": {&"bill": [Vector2(-55, -40), Loathing.MODE_OPEN], &"don_livio": [Vector2(-50, 15), Loathing.MODE_HIDDEN]},
+	&"don_livio": {&"aldo": [Vector2(-50, 20), Loathing.MODE_HIDDEN]},
+	&"rosa": {&"chiara": [Vector2(-50, 5), Loathing.MODE_HIDDEN]},
+	&"pina": {&"gigi": [Vector2(-55, 10), Loathing.MODE_HIDDEN]},
+}
 ## Quello che Bill ha addosso all'inizio, e quanta roba gli porta quello della corriera
 ## (ogni giorno tranne la domenica) finché non ne ha BILL_STASH. Le tasche tengono 12 cose.
 const BILL_METH := 5
@@ -174,6 +191,7 @@ func _init() -> void:
 		for table: Dictionary in [RELATIONS_N4, RELATIONS_N5, RELATIONS_N6, RELATIONS_N7, RELATIONS_N8, RELATIONS_N9]:
 			for other: StringName in table.get(def.id, {}):
 				def.initial_relationships[other] = table[def.id][other]
+		add_loathing(def)
 		add_interests(def)
 		add_leisure(def)
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
@@ -856,6 +874,14 @@ func add_interests(d: NpcDefinition) -> NpcDefinition:
 	return d
 
 
+## Chi detesta dall'inizio (DETESTA): l'affetto basso e come lo porta.
+func add_loathing(d: NpcDefinition) -> void:
+	d.loathing = {}
+	for other: StringName in DETESTA.get(d.id, {}):
+		d.initial_relationships[other] = DETESTA[d.id][other][0]
+		d.loathing[other] = DETESTA[d.id][other][1]
+
+
 func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	character(d.personality, [&"burbero", &"leale", &"orgoglioso", &"riservato", &"geloso"],
 		{&"lavoro": 75.0, &"famiglia": 60.0, &"verita": 35.0, &"comunita": 35.0}, [&"intagliare", &"bosco", &"zappare"], [&"miniera", &"fotografare"])
@@ -865,6 +891,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 	d.family = {&"ines": &"moglie", &"michele": &"figlio"}
 	for other: StringName in NEW_RELATIONS_ERNESTO:
 		d.initial_relationships[other] = NEW_RELATIONS_ERNESTO[other]
+	add_loathing(d)
 	var has_bladder := false
 	for n in d.needs:
 		if n.id == &"energia":

@@ -186,7 +186,9 @@ func test_a_real_insult_stirs_the_village_and_then_dies_down() -> void:
 	for id in IDS:
 		var mind: NpcMind = minds[id]
 		for kind: StringName in [Intention.TELL_OFF, Intention.BADMOUTH]:
-			assert_true(mind.intentions.of_kind(kind).is_empty(), "dopo tre settimane %s non ha più conti aperti: %s" % [id, SocialIntentions.lines(mind, {})])
+			# chi si detesta da sempre (Loathing) continua a parlarne male: non viene dal torto
+			var left := mind.intentions.of_kind(kind).filter(func(i: Intention) -> bool: return not Loathing.standing(mind, i.toward))
+			assert_true(left.is_empty(), "dopo tre settimane %s non ha più conti aperti: %s" % [id, SocialIntentions.lines(mind, {})])
 	var end := _mean_regard(minds)
 	assert_true(end >= float(r["start"]) - 4.0, "e il paese non si è guastato: stima media da %.1f a %.1f" % [r["start"], end])
 	_release(minds)

@@ -827,9 +827,12 @@ initial_relationships = {
 &"ines": Vector2(20, 20),
 &"michele": Vector2(30, 25),
 &"nino": Vector2(15, 10),
-&"ottavio": Vector2(-10, 25),
+&"ottavio": Vector2(-50, 5),
 &"pina": Vector2(25, 30),
 &"rosa": Vector2(10, 10)
+}
+loathing = {
+&"ottavio": &"palese"
 }
 workplaces = {
 &"alpeggio": "pastore",
