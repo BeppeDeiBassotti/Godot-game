@@ -16,6 +16,9 @@ extends Node3D
 @export var view_distance := 160.0
 ## Ciuffi d'erba e felci (i più piccoli) spariscono prima.
 @export var small_view_distance := 70.0
+## Fino a questa distanza (dal centro del quadrato) si vede la forma rifinita, poi quella leggera.
+@export var near_distance := 40.0
+@export var small_near_distance := 36.0
 
 const TILE := 64.0
 ## Indici dei modelli piccoli (felce, ciuffo): spariscono prima e non fanno ombra.
@@ -45,9 +48,14 @@ func build() -> void:
 	if not data is Dictionary:
 		push_error("Sottobosco: non riesco a leggere %s" % layout_json)
 		return
+	# le forme vengono da NatureShapes; i glb danno il nome della specie e l'altezza
 	var meshes: Array[Mesh] = []
+	var far_meshes: Array[Mesh] = []
 	for scene in shrub_scenes:
-		meshes.append(_first_mesh(scene.instantiate()))
+		var species := scene.resource_path.get_file().get_basename()
+		var size := maxf(_first_mesh(scene.instantiate()).get_aabb().size.y, 0.4)
+		meshes.append(NatureShapes.shrub(species, size))
+		far_meshes.append(NatureShapes.shrub(species, size, true))
 	# (indice del modello, quadrato) -> trasformazioni
 	var groups: Dictionary = {}
 	for s: Array in data.get("shrubs", []):
@@ -61,10 +69,12 @@ func build() -> void:
 			groups[key] = []
 		groups[key].append(Transform3D(Basis(Vector3.UP, float(s[5])).scaled(Vector3(sc, sc, sc)), pos))
 	for key: Vector3i in groups:
-		_add_tile(meshes[key.x], key, groups[key])
+		_add_tile(meshes[key.x], far_meshes[key.x], key, groups[key])
 
 
-func _add_tile(mesh: Mesh, key: Vector3i, transforms: Array) -> void:
+## Un quadrato di arbusti: la forma rifinita fino a `near_distance`, poi quella leggera
+## (stesse posizioni, senza ombra) fino alla distanza di vista.
+func _add_tile(mesh: Mesh, far_mesh: Mesh, key: Vector3i, transforms: Array) -> void:
 	# il nodo sta al centro del quadrato: la distanza di vista si misura da lì
 	var mean_y := 0.0
 	for t: Transform3D in transforms:
@@ -77,17 +87,32 @@ func _add_tile(mesh: Mesh, key: Vector3i, transforms: Array) -> void:
 	for j in transforms.size():
 		var t: Transform3D = transforms[j]
 		mm.set_instance_transform(j, Transform3D(t.basis, t.origin - center))
+	var small := key.x in SMALL
+	# aggiungo mezza diagonale del quadrato
+	var end := (small_view_distance if small else view_distance) + TILE * 0.71
+	var split := small_near_distance if small else near_distance
 	var inst := MultiMeshInstance3D.new()
 	inst.position = center
 	inst.name = "Arbusti_%d_%d_%d" % [key.x, key.y, key.z]
 	inst.multimesh = mm
-	var small := key.x in SMALL
-	# aggiungo mezza diagonale del quadrato
-	inst.visibility_range_end = (small_view_distance if small else view_distance) + TILE * 0.71
-	inst.visibility_range_end_margin = 10.0
+	inst.visibility_range_end = split
 	if small:
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(inst)
+	var far_mm := MultiMesh.new()
+	far_mm.transform_format = MultiMesh.TRANSFORM_3D
+	far_mm.mesh = far_mesh
+	far_mm.instance_count = mm.instance_count
+	far_mm.buffer = mm.buffer
+	var far := MultiMeshInstance3D.new()
+	far.position = center
+	far.name = "ArbustiLontani_%d_%d_%d" % [key.x, key.y, key.z]
+	far.multimesh = far_mm
+	far.visibility_range_begin = split
+	far.visibility_range_end = end
+	far.visibility_range_end_margin = 10.0
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(far)
 
 
 func _ground(pos: Vector3) -> Vector3:

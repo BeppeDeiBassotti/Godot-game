@@ -418,6 +418,23 @@ func test_confronting_is_proportionate() -> void:
 	assert_false(book.bare_handed(&"ottavio", PLAYER), "non l'ha trovato: niente rissa")
 
 
+## La lama resta in tasca anche se la rissa comincia prima di arrivargli davanti, o dopo
+## averlo tenuto d'occhio da lontano perché aveva il fucile in mano.
+func test_who_confronts_is_bare_handed_on_the_way_and_from_a_distance() -> void:
+	var rng := seeded_rng()
+	var book := AlarmBook.new()
+	var alarm := book.open(Alarm.KIND_WOUND, PLAYER, &"giulia", ArmedRules.Threat.GUN, Vector3.ZERO, &"piazzetta", 10.0)
+	book.sense(alarm, _mind(&"ottavio"), true, 10.0, 10.0, rng)
+	var note := alarm.note_of(&"ottavio")
+	note.role = AlarmRules.Role.WATCH
+	assert_false(book.bare_handed(&"ottavio", PLAYER), "chi guarda e basta non c'entra")
+	note.role = AlarmRules.Role.CONFRONT
+	assert_true(book.bare_handed(&"ottavio", PLAYER), "per strada")
+	book.confronted(alarm, &"ottavio", AlarmRules.MODE_STANDOFF, 10.02)
+	assert_eq(note.role, AlarmRules.Role.WATCH)
+	assert_true(book.bare_handed(&"ottavio", PLAYER), "a distanza")
+
+
 ## Il giocatore ferma chi corre dall'appuntato: una volta sola, può minacciarlo o
 ## lasciarlo andare; lasciato andare riprende la corsa.
 func test_the_messenger_can_be_stopped_once() -> void:
