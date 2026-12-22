@@ -1,5 +1,7 @@
 extends SceneTree
 ## Ferite in scena (sim/combat/wounds.gd): sulla scena vera, breve (pochi secondi di gioco).
+##  0. Il giocatore colpito alle gambe vicino a un abitante: qualcuno viene a soccorrerlo
+##     e lo rimette in piedi; le bende fermano il sangue.
 ##  1. Uno sparo alla gamba destra di Ernesto: zoppica sulla destra.
 ##  2. Uno alla sinistra: non si regge, striscia, ha bisogno d'aiuto.
 ##  3. Il giocatore lo aiuta (E): si rialza zoppicando.
@@ -24,7 +26,7 @@ func _process(_delta: float) -> bool:
 	_f += 1
 	if _f < 30:
 		return false
-	if _f > 30 * 60:
+	if _f > 30 * 90:
 		print("  NO  la prova non finisce (passo %d)" % _step)
 		quit(1)
 		return true
@@ -60,34 +62,67 @@ func _shoot(k: float, side: float) -> void:
 	_npc.call(&"take_hit", 34.0, point, -b.z.rotated(Vector3.UP, PI), &"pistola", AgentState.PLAYER_ID)
 
 
+## Ferisce le gambe del giocatore accanto a un abitante sveglio che non ce l'ha con lui.
+func _wound_the_player() -> void:
+	var ws := root.get_node("WorldState")
+	for n in get_nodes_in_group(&"npc"):
+		var mind: NpcMind = ws.minds.get(n.get(&"character_id"))
+		if mind != null and not mind.is_asleep() and not mind.is_knocked_out() and not Childhood.is_child(mind) \
+				and mind.hostility_toward(AgentState.PLAYER_ID) == Hostility.Level.NONE:
+			_player.global_position = (n as Node3D).global_position + Vector3(2.0, 0.0, 0.0)
+			print("  (vicino a %s)" % mind.npc_id)
+			break
+	var cond: AgentCondition = (_player.get(&"agent") as AgentState).condition
+	cond.wounds.hit(Wounds.LEG_L, 45.0, &"sparo", &"")
+	cond.wounds.hit(Wounds.LEG_R, 45.0, &"sparo", &"")
+	cond.wounds.bandage()  # qui conta il soccorso, non il sangue
+
+
 func _run_step() -> bool:
 	var w: Wounds = _npc.call(&"wounds")
 	var model: Node = _npc.get(&"model")
 	match _step:
 		1:
+			_wound_the_player()  # prima di ogni sparo: nessuno ha ancora paura di lui
+			_wait = 30
+		2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25:
+			var pw: Wounds = _player.call(&"wounds")
+			if pw.can_stand():
+				_check(true, "il giocatore a terra: qualcuno lo soccorre e si rialza (%s)" % pw.describe())
+				_step = 25
+			elif _step == 25:
+				_check(false, "il giocatore a terra: nessuno lo soccorre in 24 secondi")
+			_wait = 30
+		26:
+			var cond: AgentCondition = (_player.get(&"agent") as AgentState).condition
+			cond.wounds = Wounds.new()
+			cond.wounds.hit(Wounds.ARM_L, 20.0, &"lama", AgentState.PLAYER_ID)
+			_check(bool(FirstAid.apply(cond, FirstAid.BANDAGES)[0]) and not cond.wounds.is_bleeding(), "le bende fermano il sangue")
+			cond.wounds = Wounds.new()
+			_player.global_position = _npc.global_position + Vector3(2.0, 0.0, 0.0)
 			_shoot(0.3, 0.06)
 			_wait = 20
-		2:
+		27:
 			_check(w.limps() and w.bad_leg() == Wounds.LEG_R, "gamba destra: zoppica (%s)" % w.describe())
 			_check(model.get(&"gait") == &"zoppica_dx", "e il corpo zoppica sulla destra (%s)" % model.get(&"gait"))
 			_shoot(0.3, -0.06)
 			_wait = 20
-		3:
+		28:
 			_check(not w.can_stand() and _npc.call(&"needs_rescue"), "tutte e due: non si regge e ha bisogno d'aiuto")
 			_check(model.get(&"gait") == &"striscia", "striscia (%s)" % model.get(&"gait"))
 			_check(String(_npc.call(&"interaction_hint")).begins_with("E: aiuta"), "il suggerimento dice di aiutarlo")
 			_player.global_position = _npc.global_position + Vector3(1.0, 0.0, 0.0)
 			_check(_player.call(&"rescue", _npc), "il giocatore comincia a soccorrerlo")
 			_wait = int(30 * (CombatRules.RESCUE_SECONDS + 0.5))
-		4:
+		29:
 			_check(w.can_stand() and w.limps(), "soccorso: si rialza zoppicando (%s)" % w.describe())
 			_shoot(0.92, 0.0)
 			_wait = 3
-		5:
+		30:
 			_check(_npc.call(&"is_dead"), "sparo alla testa: morto")
 			_check(_npc.get(&"ragdoll") == null, "prima l'attimo della morte, non subito il fantoccio")
 			_wait = 30
-		6:
+		31:
 			_check(_npc.get(&"ragdoll") != null, "poi cade come un fantoccio")
 			if _problems.is_empty():
 				print("=== Ferite in scena: tutto bene ===")

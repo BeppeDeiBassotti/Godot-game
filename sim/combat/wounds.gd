@@ -67,8 +67,22 @@ const LEVEL_NAMES := ["niente", "graffio", "ferita", "grave"]
 const FIRST_AID_WORST := WOUND_FROM + 4.0  # zoppica ancora qualche ora
 const FIRST_AID_OTHER := WOUND_FROM - 0.01
 
+## Sangue (PR ferite 2): una ferita da lama, sparo o scoppio sanguina finché qualcuno non
+## la fascia (bende, primo soccorso, medico) o non si richiude da sola guarendo sotto
+## una ferita. Salute persa per ogni ora di gioco, per grado; testa e busto di più.
+const BLEED_PER_HOUR := {Level.WOUND: 3.0, Level.SEVERE: 8.0}
+const BLEED_CORE := 1.5
+## Le ferite che sanguinano.
+const BLEEDING_KINDS: Array[StringName] = [&"lama", &"sparo", &"scoppio"]
+## La causa di morte di chi si dissangua (AgentCondition.cause_of_death).
+const CAUSE_BLED := &"dissanguato"
+## Bende: un po' di salute in più a chi si fascia.
+const BANDAGE_HEAL := 5.0
+
 ## Danno accumulato per parte (solo le parti colpite).
 var damage: Dictionary = {}
+## Le parti che sanguinano (parte -> true).
+var bleeding: Dictionary = {}
 ## Chi ha fatto l'ultima ferita (&"" = nessuno, o non si sa): chi soccorre ne ha paura.
 var by: StringName = &""
 
@@ -119,6 +133,8 @@ func hit(part: StringName, amount: float, kind: StringName, attacker_id: StringN
 		&"sparo":
 			after = maxf(after, BULLET_AT_LEAST)
 	damage[part] = after
+	if BLEEDING_KINDS.has(kind) and level(part) >= Level.WOUND:
+		bleeding[part] = true
 	return level(part)
 
 
@@ -202,6 +218,45 @@ func dying_factor() -> float:
 	return float(TORSO_DYING.get(level(TORSO), 1.0))
 
 
+## Sanguina da qualche parte?
+func is_bleeding() -> bool:
+	return not bleeding.is_empty()
+
+
+## Salute persa per ogni ora di gioco dal sangue (0 = niente).
+func bleed_rate() -> float:
+	var rate := 0.0
+	for part: StringName in bleeding:
+		var per := float(BLEED_PER_HOUR.get(level(part), 0.0))
+		rate += per * (BLEED_CORE if part == HEAD or part == TORSO else 1.0)
+	return rate
+
+
+## Le bende: fermano il sangue di ogni parte. Vero se c'era sangue da fermare.
+func bandage() -> bool:
+	var had := is_bleeding()
+	bleeding.clear()
+	return had
+
+
+## La stecca: rimette in piedi chi non si regge (la gamba peggiore resta una ferita,
+## l'altra un graffio, come il primo soccorso ma solo alle gambe), o se le gambe
+## reggono tiene fermo il braccio peggiore (da grave a ferita). Vero se è servita.
+func splint() -> bool:
+	if not can_stand():
+		var worse := LEG_L if float(damage.get(LEG_L, 0.0)) >= float(damage.get(LEG_R, 0.0)) else LEG_R
+		var other := LEG_R if worse == LEG_L else LEG_L
+		damage[worse] = minf(float(damage.get(worse, 0.0)), FIRST_AID_WORST)
+		if damage.has(other):
+			damage[other] = minf(float(damage[other]), FIRST_AID_OTHER)
+		return true
+	var arm := ARM_L if float(damage.get(ARM_L, 0.0)) >= float(damage.get(ARM_R, 0.0)) else ARM_R
+	if level(arm) >= Level.SEVERE:
+		damage[arm] = FIRST_AID_WORST
+		return true
+	return false
+
+
 ## Fa passare `hours` ore di gioco: ogni parte guarisce un po'.
 func mend(hours: float) -> void:
 	if hours <= 0.0 or damage.is_empty():
@@ -212,12 +267,14 @@ func mend(hours: float) -> void:
 			damage.erase(part)
 		else:
 			damage[part] = left
+		if level(part) < Level.WOUND:
+			bleeding.erase(part)  # guarendo sotto una ferita si richiude da sola
 
 
 ## Il primo soccorso di chi aiuta uno che non sta in piedi: lo rimette in piedi
 ## zoppicante (FIRST_AID_WORST sulla gamba peggiore). Vero se ha cambiato qualcosa.
 func first_aid() -> bool:
-	var had := false
+	var had := bandage()
 	var worse := LEG_L if float(damage.get(LEG_L, 0.0)) >= float(damage.get(LEG_R, 0.0)) else LEG_R
 	for part: StringName in damage.keys():
 		var top := FIRST_AID_WORST
@@ -231,7 +288,7 @@ func first_aid() -> bool:
 
 ## Le cure del medico: ogni parte torna al massimo un graffio. Vero se c'era da curare.
 func treat() -> bool:
-	var had := false
+	var had := bandage()
 	for part: StringName in damage.keys():
 		if float(damage[part]) > TREATED_MAX:
 			damage[part] = TREATED_MAX
@@ -245,7 +302,7 @@ func describe() -> String:
 	for part in PARTS:
 		var l := level(part)
 		if l > Level.NONE:
-			out.append("%s %s" % [NAMES[part], LEVEL_NAMES[l]])
+			out.append("%s %s%s" % [NAMES[part], LEVEL_NAMES[l], " che sanguina" if bleeding.has(part) else ""])
 	return ", ".join(out)
 
 
@@ -253,7 +310,10 @@ func to_dict() -> Dictionary:
 	var parts := {}
 	for part: StringName in damage:
 		parts[String(part)] = float(damage[part])
-	return {"parti": parts, "by": String(by)}
+	var blood: Array[String] = []
+	for part: StringName in bleeding:
+		blood.append(String(part))
+	return {"parti": parts, "by": String(by), "sangue": blood}
 
 
 static func from_dict(d: Dictionary) -> Wounds:
@@ -262,4 +322,6 @@ static func from_dict(d: Dictionary) -> Wounds:
 	for k: Variant in parts:
 		w.damage[StringName(k)] = float(parts[k])
 	w.by = StringName(d.get("by", ""))
+	for part: Variant in d.get("sangue", []):
+		w.bleeding[StringName(part)] = true
 	return w
