@@ -48,7 +48,7 @@ var fought := false
 var stopped := false
 ## Ha già interrogato chi ha colto sul fatto (AlarmTalk, "perché l'hai fatto?"): una volta sola.
 var questioned := false
-## È andato ad affrontare il colpevole e gli è arrivato addosso (AlarmBook.confronted): in
+## È andato ad affrontare il colpevole e l'ha trovato, addosso o a distanza (AlarmBook.confronted): in
 ## quella rissa mena a mani nude (AlarmRules.bare_handed), non è roba sua.
 var confronted := false
 
