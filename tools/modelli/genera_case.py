@@ -9,6 +9,7 @@ sotto e rilancia lo script: Godot reimporta i .glb da solo.
 from __future__ import annotations
 
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina,
 from edifici_paese import EDIFICI  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
+from vestito_casa import Vestito, ombre  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
 
@@ -30,7 +32,27 @@ def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool
 		mn, mx = (x - d, 0, z - length / 2), (x, h, z + length / 2)
 	else:
 		mn, mx = (x - length / 2, 0, z - d), (x + length / 2, h, z)
-	m.box(mn, mx, by_normal("legno_scuro", "ceppi"))
+	# ciocchi veri: tondi e mezzi tondi impilati, con la testa chiara verso fuori
+	rng = random.Random(round(x * 97 + z * 31))
+	r = 0.088
+	riga = 0
+	yy = r
+	while yy + r < h + 0.02:
+		k = (r if riga % 2 == 0 else 2 * r)
+		while k + r <= length + 0.01:
+			rr = r * rng.uniform(0.82, 1.06)
+			giro = rng.uniform(0, 1)
+			spor = rng.uniform(-0.05, 0.03)
+			lati = rng.choice((6, 7, 7, 8))
+			if along_z:
+				poly = [(mx[0], yy + math.sin(giro + math.tau * i / lati) * rr, mn[2] + k + math.cos(giro + math.tau * i / lati) * rr) for i in range(lati)]
+				m.extrude(poly, (-(d + spor), 0, 0), lambda n: "ceppi" if abs(n[0]) > 0.9 else "corteccia")
+			else:
+				poly = [(mn[0] + k + math.cos(giro + math.tau * i / lati) * rr, yy + math.sin(giro + math.tau * i / lati) * rr, mx[2]) for i in range(lati)]
+				m.extrude(poly, (0, 0, -(d + spor)), lambda n: "ceppi" if abs(n[2]) > 0.9 else "corteccia")
+			k += 2 * r
+		yy += r * 1.76
+		riga += 1
 	m.box((mn[0] - 0.15, h + 0.15, mn[2] - 0.15), (mx[0] + 0.1, h + 0.22, mx[2] + 0.15), "piode_scura")
 	for px, pz in [(mn[0] - 0.1, mn[2] - 0.1), (mn[0] - 0.1, mx[2] + 0.02)] if along_z else [(mn[0] - 0.1, mn[2] - 0.1), (mx[0] + 0.02, mn[2] - 0.1)]:
 		m.box((px, 0, pz), (px + 0.08, h + 0.15, pz + 0.08), "trave")
@@ -229,30 +251,19 @@ def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float, gate: s
 	return stations
 
 
-def gerani(m: Mesh, x0: float, x1: float, y: float, z: float) -> None:
-	"""Fioriera con gerani rossi sul parapetto di un balcone."""
-	m.box((x0, y, z - 0.12), (x1, y + 0.18, z + 0.12), "cotto")
-	x = x0 + 0.12
-	while x < x1 - 0.05:
-		m.prism_y((x, 0, z), 0.12, 5, y + 0.18, y + 0.32, "edera")
-		m.prism_y((x + 0.03, 0, z), 0.07, 5, y + 0.32, y + 0.4, "geranio")
-		x += 0.25
-
-
 def cassetta_posta(m: Mesh, x: float, y: float, z: float) -> None:
 	m.box((x - 0.18, y, z), (x + 0.18, y + 0.3, z + 0.14), "giallo")
 	m.box((x - 0.12, y + 0.24, z + 0.14), (x + 0.12, y + 0.26, z + 0.15), "nero")
 
 
 def meridiana(m: Mesh, x: float, y: float, z: float) -> None:
-	"""Meridiana dipinta in facciata, con lo gnomone di ferro."""
-	m.box((x - 0.7, y - 0.55, z), (x + 0.7, y + 0.55, z + 0.02), "intonaco_ocra")
-	m.box((x - 0.65, y + 0.45, z + 0.02), (x + 0.65, y + 0.5, z + 0.025), "rosso_scuri")
+	"""Meridiana in facciata: la lastra ocra con la cornice, le ore in rilievo e lo gnomone."""
+	m.box((x - 0.62, y - 0.55, z), (x + 0.62, y + 0.55, z + 0.075), "concio_a")
+	m.box((x - 0.56, y - 0.49, z), (x + 0.56, y + 0.49, z + 0.095), "calce_ocra")
 	for i in range(7):
 		a = math.radians(-60 + i * 20)
-		length = 0.5
-		m.obox((x + math.sin(a) * length / 2, y + 0.3 - math.cos(a) * length / 2, z + 0.025), (math.sin(a), -math.cos(a), 0), (math.cos(a), math.sin(a), 0), length, 0.025, 0.005, "nero")
-	m.obox((x, y + 0.2, z + 0.15), (0, -0.5, 0.5), (1, 0, 0), 0.4, 0.02, 0.02, "ferro")
+		m.obox((x + math.sin(a) * 0.44, y + 0.3 - math.cos(a) * 0.44, z + 0.1), (math.sin(a), -math.cos(a), 0), (math.cos(a), math.sin(a), 0), 0.3, 0.035, 0.03, "scuro_rosso")
+	m.obox((x, y + 0.2, z + 0.2), (0, -0.5, 0.5), (1, 0, 0), 0.4, 0.03, 0.03, "ferro")
 
 
 def pannello_solare(m: Mesh, house: House) -> None:
@@ -289,7 +300,7 @@ def rastrelliere_fieno(m: Mesh, house: House) -> None:
 			m.box((x - 0.12, st.h_ground + 1.2, -1.5), (x + 0.12, st.h_ground + 1.6, 1.0), "fieno")
 
 
-def rascard(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
+def rascard(house: House, m: Mesh, col: Mesh, cx: float, cz: float) -> None:
 	"""Granaio valdostano su 'funghi' di pietra: pilastrini con una lastra in cima."""
 	w, d = 3.0, 3.4
 	for sx in (-1, 1):
@@ -298,21 +309,12 @@ def rascard(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
 			m.prism_y((x, 0, z), 0.16, 6, 0.0, 0.8, "pietra")
 			m.prism_y((x, 0, z), 0.42, 8, 0.8, 0.9, "pietra_chiara", rot=0.2)
 	y0 = 0.9
-	m.box((cx - w / 2, y0, cz - d / 2), (cx + w / 2, y0 + 2.0, cz + d / 2), by_normal("legno_scuro", "legno_scuro"))
-	# righe dei tronchi
-	y = y0 + 0.2
-	while y < y0 + 2.0:
-		m.box((cx - w / 2 - 0.02, y, cz - d / 2 - 0.02), (cx + w / 2 + 0.02, y + 0.03, cz + d / 2 + 0.02), "trave")
-		y += 0.25
-	m.box((cx - 0.4, y0 + 0.1, cz + d / 2), (cx + 0.4, y0 + 1.6, cz + d / 2 + 0.04), "legno_vecchio")
-	# tetto
+	m.box((cx - w / 2, y0, cz - d / 2), (cx + w / 2, y0 + 2.0, cz + d / 2), "asse_scura_b")
+	m.box((cx - 0.4, y0 + 0.1, cz + d / 2), (cx + 0.4, y0 + 1.6, cz + d / 2 + 0.13), "asse_grigia_a")
 	ridge = y0 + 2.0 + 0.9
-	for sign in (-1, 1):
-		prof = [(cx + sign * (w / 2 + 0.4), y0 + 1.8, cz - d / 2 - 0.4), (cx, ridge, cz - d / 2 - 0.4), (cx, ridge + 0.15, cz - d / 2 - 0.4), (cx + sign * (w / 2 + 0.4), y0 + 1.95, cz - d / 2 - 0.4)]
-		m.extrude(prof, (0, 0, d + 0.8), by_normal("piode", "piode_scura", "legno_scuro"))
-	for sz in (-1, 1):
-		z = cz + sz * d / 2
-		m.extrude([(cx - w / 2, y0 + 2.0, z), (cx + w / 2, y0 + 2.0, z), (cx, ridge, z)], (0, 0, -sz * 0.05), "legno_scuro")
+	# tronchi, timpani e tetto di lose sono quelli delle case, in piccolo (vestito_casa.py)
+	st = Style(width=w, depth=d, h_ground=0.0, h_upper=2.0, pitch_deg=31, overhang=0.45, upper_mat="legno_scuro", gable_mat="legno_scuro", balcony=False, chimney=False)
+	house.annessi.append((House(st), (cx, y0, cz)))
 	col.box((cx - w / 2, 0, cz - d / 2), (cx + w / 2, ridge, cz + d / 2), "pietra")
 
 
@@ -465,10 +467,6 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Rosa e Gigi
-	y = st.h_ground + 1.0
-	z = st.depth / 2 + 1.1
-	gerani(extra, -1.9, -0.6, y, z + 0.14)
-	gerani(extra, 0.6, 1.9, y, z + 0.14)
 	ds = -st.width / 2 + st.door_s * st.width
 	cassetta_posta(extra, ds + 0.95, 1.2, st.depth / 2)
 	return h, extra, col
@@ -551,7 +549,7 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "stalla")
-	rascard(extra, col, st.width / 2 + 3.2, -1.5)
+	rascard(h, extra, col, st.width / 2 + 3.2, -1.5)
 	recinto(extra, col, -st.width / 2 - 6.5, -3.5, -st.width / 2 - 1.0, 3.5, gap=(-st.width / 2 - 4.5, -st.width / 2 - 3.0))
 	# mangiatoia e balle di fieno
 	extra.box((-st.width / 2 - 4.0, 0, -3.0), (-st.width / 2 - 2.2, 0.6, -2.4), by_normal("fieno", "legno_vecchio"))
@@ -629,10 +627,10 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 	h.contenitori.append({"kind": "credenza", "pos": (xi - 0.24, 0.0, -zi + 2.35), "rot": -math.pi / 2, "name": "Dispensa dell'osteria"})
 	# insegna sopra la porta, con le corna del cervo
 	y = 2.62
-	extra.box((-1.2, y - 0.25, D / 2), (1.2, y + 0.25, D / 2 + 0.06), by_normal("legno_scuro", "legno_scuro"))
-	extra.box((-1.25, y - 0.3, D / 2), (1.25, y - 0.25, D / 2 + 0.08), "legno")
+	extra.box((-1.2, y - 0.25, D / 2), (1.2, y + 0.25, D / 2 + 0.15), "asse_scura_a")
+	extra.box((-1.25, y - 0.3, D / 2), (1.25, y - 0.25, D / 2 + 0.17), "asse_miele_b")
 	for sx in (-1, 1):
-		base = (sx * 0.3, y + 0.25, D / 2 + 0.04)
+		base = (sx * 0.3, y + 0.25, D / 2 + 0.1)
 		extra.obox((base[0] + sx * 0.12, base[1] + 0.2, base[2]), (sx * 0.5, 1, 0), (0, 0, 1), 0.06, 0.45, 0.06, "crema")
 		extra.obox((base[0] + sx * 0.32, base[1] + 0.3, base[2]), (sx, 0.2, 0), (0, 0, 1), 0.3, 0.05, 0.05, "crema")
 		extra.obox((base[0] + sx * 0.2, base[1] + 0.48, base[2]), (sx * 0.3, 1, 0), (0, 0, 1), 0.05, 0.25, 0.05, "crema")
@@ -646,7 +644,7 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		"ingresso": (0.0, 0.0, D / 2 + 1.2),
 		"dentro": (0.0, 0.0, zi - 1.2),
 		"bancone": (2.4, 0.0, -zi + 2.3),
-		"insegna": (0.0, y, D / 2 + 0.08),
+		"insegna": (0.0, y, D / 2 + 0.16),
 		"sedili": sedili,
 		# postazioni (tipo, x, y, z, yaw): yaw 0 = chi ci sta guarda verso −Z
 		"postazioni": [("dietro_banco", (0.7 + xi) / 2 - 0.3, 0.0, -zi + 0.5, math.pi), ("cucina", *cucina)]
@@ -675,13 +673,6 @@ class Chiesa(House):
 		self.vis.box((-xi, 0, -zi), (xi, 0.04, zi), st.floor_mat)
 		self.col.box((-xi - t, -0.2, -zi - t), (xi + t, 0.04, zi + t), "pietra")
 		self.roof()
-		if st.quoins:
-			self.quoin_stones()
-		# zoccolo di pietra scura: solo il bordo esterno (se coprisse tutta la pianta nasconderebbe il pavimento)
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, -D / 2 + 0.01), "pietra_scura")
-		self.vis.box((-W / 2 - 0.06, 0, D / 2 - 0.01), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
-		self.vis.box((-W / 2 - 0.06, 0, -D / 2 - 0.06), (-W / 2 + 0.01, 0.3, D / 2 + 0.06), "pietra_scura")
-		self.vis.box((W / 2 - 0.01, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
 		return self
 
 
@@ -696,33 +687,52 @@ def campanile(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
 	"""Torre campanaria in pietra con la cella aperta, la campana e il tetto a punta."""
 	a = CAMPANILE_A
 	cell0, cell1, p = CELL0, CELL1, CELL_PILLAR
-	m.box((cx - a, 0, cz - a), (cx + a, cell0, cz + a), "pietra")
+	m.box((cx - a, 0, cz - a), (cx + a, cell0, cz + a), "malta")
 	# collisione: la torre piena fino al pavimento della cella, i quattro pilastri, il tetto
 	col.box((cx - a, 0, cz - a), (cx + a, cell0 + 0.1, cz + a), "pietra")
 	col.box((cx - a, cell1, cz - a), (cx + a, cell1 + 0.6, cz + a), "pietra")
 	# cornici
 	for y in (4.0, cell0 - 0.2):
-		m.box((cx - a - 0.08, y, cz - a - 0.08), (cx + a + 0.08, y + 0.2, cz + a + 0.08), "pietra_chiara")
+		m.box((cx - a - 0.12, y, cz - a - 0.12), (cx + a + 0.12, y + 0.2, cz + a + 0.12), "concio_a")
 	# cella: quattro pilastri, campana e architrave
 	for sx in (-1, 1):
 		for sz in (-1, 1):
 			lo = (cx + sx * a - (p if sx > 0 else 0), cell0, cz + sz * a - (p if sz > 0 else 0))
 			hi = (cx + sx * a + (p if sx < 0 else 0), cell1, cz + sz * a + (p if sz < 0 else 0))
-			m.box(lo, hi, "pietra")
+			m.box(lo, hi, "muro_a")
 			col.box(lo, hi, "pietra")
 	m.box((cx - a, cell0 - 0.05, cz - a), (cx + a, cell0 + 0.1, cz + a), "pietra_scura")
 	m.lathe([(0.0, cell1 - 0.25), (0.12, cell1 - 0.3), (0.35, cell1 - 0.9), (0.5, cell1 - 1.3), (0.0, cell1 - 1.3)], 10, "rame", center=(cx, 0, cz))
 	m.box((cx - 0.6, cell1 - 0.3, cz - 0.05), (cx + 0.6, cell1 - 0.2, cz + 0.05), "trave")
-	m.box((cx - a - 0.1, cell1, cz - a - 0.1), (cx + a + 0.1, cell1 + 0.5, cz + a + 0.1), "pietra_chiara")
-	m.frustum((cx, 0, cz), (a + 0.3) * 1.414, 0.0, cell1 + 0.5, cell1 + 3.4, 4, "piode", rot=math.pi / 4)
+	m.box((cx - a - 0.1, cell1, cz - a - 0.1), (cx + a + 0.1, cell1 + 0.5, cz + a + 0.1), "concio_a")
+	m.frustum((cx, 0, cz), (a + 0.3) * 1.414, 0.0, cell1 + 0.5, cell1 + 3.4, 4, "losa_e", rot=math.pi / 4)
 	m.box((cx - 0.03, cell1 + 3.3, cz - 0.03), (cx + 0.03, cell1 + 4.2, cz + 0.03), "ferro")
 	m.box((cx - 0.25, cell1 + 3.85, cz - 0.03), (cx + 0.25, cell1 + 3.91, cz + 0.03), "ferro")
 	# orologio sulla faccia davanti
-	m.obox((cx, 7.0, cz + a + 0.03), (1, 0, 0), UP, 1.0, 1.0, 0.05, "bianco")
-	m.obox((cx, 7.15, cz + a + 0.07), (1, 0, 0), UP, 0.06, 0.35, 0.03, "nero")
-	m.obox((cx + 0.1, 7.0, cz + a + 0.07), (1, 0, 0), UP, 0.25, 0.05, 0.03, "nero")
+	tondo = lambda r: [(cx + math.cos(math.tau * k / 16) * r, 7.0 + math.sin(math.tau * k / 16) * r, cz + a) for k in range(16)]
+	m.extrude(tondo(0.72), (0, 0, 0.13), "concio_a")
+	m.extrude(tondo(0.6), (0, 0, 0.16), "bianco")
+	for k in range(12):
+		an = math.tau * k / 12
+		m.obox((cx + math.cos(an) * 0.5, 7.0 + math.sin(an) * 0.5, cz + a + 0.17), (math.cos(an), math.sin(an), 0), (-math.sin(an), math.cos(an), 0), 0.1, 0.035, 0.03, "nero")
+	m.obox((cx, 7.17, cz + a + 0.185), (1, 0, 0), UP, 0.05, 0.42, 0.03, "nero")
+	m.obox((cx + 0.12, 7.0, cz + a + 0.185), (1, 0, 0), UP, 0.3, 0.06, 0.03, "nero")
 	# porticina
-	m.obox((cx, 1.0, cz + a + 0.02), (1, 0, 0), UP, 0.8, 2.0, 0.05, "legno_scuro")
+	m.obox((cx, 1.0, cz + a + 0.05), (1, 0, 0), UP, 0.8, 2.0, 0.12, "asse_scura_a")
+	m.obox((cx, 2.1, cz + a + 0.06), (1, 0, 0), UP, 1.2, 0.22, 0.16, "concio_a")
+
+
+def rosone(m: Mesh, y: float, z: float) -> None:
+	"""Finestra tonda: la ghiera di dodici conci, il vetro azzurro e la raggiera di pietra."""
+	n = 12
+	for k in range(n):
+		a0, a1 = math.tau * (k + 0.03) / n, math.tau * (k + 0.97) / n
+		m.extrude([(math.cos(a) * r, y + math.sin(a) * r, z) for r, a in ((0.6, a0), (0.86, a0), (0.86, a1), (0.6, a1))], (0, 0, 0.13), ("concio_a", "concio_b", "concio_c")[k % 3])
+	m.extrude([(math.cos(math.tau * k / n) * 0.62, y + math.sin(math.tau * k / n) * 0.62, z) for k in range(n)], (0, 0, 0.05), "scuro_azzurro")
+	for k in range(6):
+		a = math.tau * k / 6
+		m.obox((math.cos(a) * 0.36, y + math.sin(a) * 0.36, z + 0.06), (math.cos(a), math.sin(a), 0), (-math.sin(a), math.cos(a), 0), 0.5, 0.055, 0.07, "concio_a")
+	m.extrude([(math.cos(math.tau * k / 8) * 0.15, y + math.sin(math.tau * k / 8) * 0.15, z) for k in range(8)], (0, 0, 0.12), "concio_a")
 
 
 def chiesa() -> tuple[House, Mesh, Mesh]:
@@ -739,9 +749,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	W, D, t = st.width, st.depth, st.wall_t
 	xi, zi = W / 2 - t, D / 2 - t
 	# rosone sopra la porta
-	extra.obox((0, 4.3, D / 2 + 0.03), (1, 0, 0), UP, 1.0, 1.0, 0.06, "pietra_chiara")
-	extra.obox((0, 4.3, D / 2 + 0.06), (1, 0, 0), UP, 0.75, 0.75, 0.04, "azzurro")
-	extra.obox((0, 4.3, D / 2 + 0.07), (1, 1, 0), (-1, 1, 0), 0.75, 0.75, 0.04, "azzurro")
+	rosone(extra, 4.45, D / 2 + 0.01)
 	# presbiterio: gradino, altare, candele e croce
 	extra.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
 	col.box((-xi, 0, -zi), (xi, 0.2, -zi + 2.2), "pietra")
@@ -769,6 +777,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 		z += 1.05
 	bx, bz = W / 2 + 1.5, -D / 2 + 1.5
 	campanile(extra, col, bx, bz)
+	h.torri.append((bx, bz, CAMPANILE_A, 0.0, CELL0, CELL1 + 0.5, CELL1 + 3.4, (4.0, 4.2)))
 	# corda della campana: scende lungo il fianco libero della torre (+X), staccata dalle
 	# cornici, fino a una maniglia di legno all'altezza delle mani. In alto pende da una
 	# trave che esce dall'apertura della cella, sopra la testa di chi ci passa.
@@ -854,8 +863,12 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	col = Mesh()
 	col.add_mesh(house.col)
 	col.add_mesh(extra_col)
+	# la pelle esterna in un nodo a parte, con le ombre nei vertici
+	vestito = Vestito(house, name)
+	fuori = vestito.costruisci()
+	fuori.colori = ombre(fuori, vestito.tinte, vis)
 	# i vetri in un nodo a parte: di notte world/luci_casa.gd li accende
-	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
+	save_glb(OUT / f"{name}.glb", [("Casa", vis, True), ("Vestito", fuori, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
 	for k, d in enumerate(house.doors):
 		leaf = anta_sbarre(d["width"], d["height"]) if d.get("kind") == "sbarre" else anta(d["width"], d["height"], d["mat"])
 		save_glb(OUT / "porte" / f"{name}_{k}.glb", [("Anta", leaf, True)], "../palette.png")
@@ -866,7 +879,11 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 		save_glb(OUT / "porte" / f"{name}_cantina.glb", [("Anta", anta(c["door"]["width"], c["door"]["height"], c["door"]["mat"], rustic=True), True)], "../palette.png")
 		t = c["trapdoor"]
 		save_glb(OUT / "porte" / f"{name}_botola.glb", [("Anta", botola(t["width"], t["height"]), True)], "../palette.png")
-	return vis.triangle_count()
+	return vis.triangle_count() + fuori.triangle_count()
+
+
+# i toni delle assi di una porta, dal colore dell'anta
+ASSI_PORTA = {"legno_scuro": ["asse_scura_b", "asse_scura_a", "asse_scura_c"]}
 
 
 def anta(w: float, h: float, mat: str, rustic: bool = False) -> Mesh:
@@ -874,7 +891,8 @@ def anta(w: float, h: float, mat: str, rustic: bool = False) -> Mesh:
 	spessa 5 cm attorno a z = 0. Maniglia da tutte e due le parti."""
 	m = Mesh()
 	t = 0.025
-	m.box((0, 0, -t), (w, h, t), by_normal(mat, "legno_scuro"))
+	tinte = ASSI_PORTA.get(mat, [mat, "legno_scuro"])
+	m.box((0, 0, -t), (w, h, t), by_normal(mat, "legno_scuro") if rustic else tinte[0])
 	# specchiature (o assi inchiodate, per le porte rustiche)
 	for side in (-1, 1):
 		zf = side * t
@@ -882,11 +900,13 @@ def anta(w: float, h: float, mat: str, rustic: bool = False) -> Mesh:
 			for y in (0.25, h - 0.3):
 				m.box((0.04, y, min(zf, zf + side * 0.02)), (w - 0.04, y + 0.12, max(zf, zf + side * 0.02)), "legno_scuro")
 		else:
-			for y0, y1 in ((0.15, h * 0.45), (h * 0.52, h - 0.15)):
-				m.box((0.12, y0, min(zf, zf + side * 0.012)), (w - 0.12, y0 + 0.04, max(zf, zf + side * 0.012)), "legno_scuro")
-				m.box((0.12, y1 - 0.04, min(zf, zf + side * 0.012)), (w - 0.12, y1, max(zf, zf + side * 0.012)), "legno_scuro")
-				m.box((0.12, y0, min(zf, zf + side * 0.012)), (0.16, y1, max(zf, zf + side * 0.012)), "legno_scuro")
-				m.box((w - 0.16, y0, min(zf, zf + side * 0.012)), (w - 0.12, y1, max(zf, zf + side * 0.012)), "legno_scuro")
+			# assi verticali accostate, ognuna del suo tono, e due fasce di ferro
+			n = 5
+			for i in range(n):
+				x0, x1 = 0.012 + (w - 0.024) * i / n + 0.004, 0.012 + (w - 0.024) * (i + 1) / n - 0.004
+				m.box((x0, 0.012, min(zf, zf + side * 0.014)), (x1, h - 0.012, max(zf, zf + side * 0.014)), tinte[(i * 2 + 1) % len(tinte)])
+			for y in (0.3, h - 0.42):
+				m.box((0.03, y, min(zf, zf + side * 0.022)), (w * 0.8, y + 0.07, max(zf, zf + side * 0.022)), "ferro_caldo")
 		# maniglia e bocchetta della serratura
 		m.box((w - 0.12, 0.98, min(zf, zf + side * 0.05)), (w - 0.09, 1.02, max(zf, zf + side * 0.05)), "ottone")
 		m.box((w - 0.2, 1.0, min(zf + side * 0.04, zf + side * 0.06)), (w - 0.09, 1.025, max(zf + side * 0.04, zf + side * 0.06)), "ottone")
@@ -963,6 +983,7 @@ def main() -> None:
 		mesh, _size = fn()
 		save_glb(OUT / "arredo" / f"{kind}.glb", [("Modello", mesh, True)], "../palette.png")
 	write_palette(OUT / "palette.png")
+	solo = sys.argv[1:]  # nomi di edifici: rigenera solo quelli
 	houses = {
 		"casa_ernesto": casa_ernesto,
 		"casa_rosa": casa_rosa,
@@ -975,6 +996,8 @@ def main() -> None:
 		**EDIFICI,
 	}
 	for name, fn in houses.items():
+		if solo and name not in solo:
+			continue
 		tris = save_house(name, fn())
 		print(f"{name}.glb: {tris} triangoli")
 	nodes = fontana()

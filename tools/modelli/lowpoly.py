@@ -116,6 +116,44 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("castagno_chiaro", (146, 142, 66)),
 	("quercia_chiara", (150, 128, 58)),
 	("pioppo_chiaro", (222, 200, 90)),
+	# il vestito delle case (vestito_casa.py): più toni caldi per ogni materiale
+	("muro_a", (166, 156, 140)),
+	("muro_b", (142, 134, 124)),
+	("muro_c", (188, 174, 148)),
+	("muro_d", (122, 118, 116)),
+	("muro_e", (168, 144, 114)),
+	("malta", (84, 76, 68)),
+	("concio_a", (202, 192, 172)),
+	("concio_b", (186, 174, 154)),
+	("concio_c", (214, 202, 178)),
+	("losa_a", (104, 106, 114)),
+	("losa_b", (88, 92, 102)),
+	("losa_c", (126, 124, 124)),
+	("losa_d", (116, 106, 98)),
+	("losa_e", (74, 78, 90)),
+	("losa_muschio", (112, 122, 70)),
+	("asse_miele_a", (182, 116, 64)),
+	("asse_miele_b", (160, 96, 50)),
+	("asse_miele_c", (200, 136, 80)),
+	("asse_scura_a", (104, 64, 40)),
+	("asse_scura_b", (90, 54, 36)),
+	("asse_scura_c", (124, 78, 48)),
+	("asse_grigia_a", (150, 136, 116)),
+	("asse_grigia_b", (130, 116, 98)),
+	("asse_grigia_c", (168, 154, 132)),
+	("asse_testa", (214, 166, 106)),
+	("calce_crema", (242, 228, 198)),
+	("calce_rosa", (230, 162, 134)),
+	("calce_ocra", (236, 186, 100)),
+	("calce_grigia", (206, 196, 174)),
+	("scuro_verde", (54, 124, 84)),
+	("scuro_rosso", (178, 62, 46)),
+	("scuro_azzurro", (78, 146, 178)),
+	("geranio_foglia", (84, 134, 56)),
+	("geranio_rosa", (236, 112, 128)),
+	("ferro_caldo", (52, 48, 50)),
+	("fuliggine", (38, 34, 34)),
+	("malta_chiara", (150, 138, 120)),
 ]
 # Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
 # aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).
@@ -256,6 +294,8 @@ class Mesh:
 
 	def __init__(self) -> None:
 		self.faces: list[tuple[list, str]] = []
+		# colore di ogni vertice, faccia per faccia (facoltativo): moltiplica la palette
+		self.colori: list | None = None
 
 	def face(self, pts, color) -> None:
 		n = newell(pts)
@@ -404,7 +444,7 @@ class GlbWriter:
 		return len(self.accessors) - 1
 
 
-def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool) -> dict:
+def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool, colori=None) -> dict:
 	pos, nrm, uv, idx = [], [], [], []
 	for pts, name in faces:
 		n = newell(pts)
@@ -419,6 +459,8 @@ def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool) ->
 	attrs = {"POSITION": writer.accessor(pos, "VEC3"), "NORMAL": writer.accessor(nrm, "VEC3")}
 	if with_uv:
 		attrs["TEXCOORD_0"] = writer.accessor(uv, "VEC2")
+	if colori is not None:
+		attrs["COLOR_0"] = writer.accessor([c for fila in colori for c in fila], "VEC3")
 	prim = {"attributes": attrs, "indices": writer.accessor(idx, "SCALAR")}
 	if material is not None:
 		prim["material"] = material
@@ -528,7 +570,9 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 		if not mesh.faces:
 			continue
 		prims = []
-		if visible:
+		if visible and mesh.colori is not None:
+			prims.append(_primitive(w, mesh.faces, 2, True, mesh.colori))
+		elif visible:
 			faces = fix_coplanar(mesh.faces)
 			solid = [f for f in faces if f[1] != GLASS]
 			glass = [f for f in faces if f[1] == GLASS]
@@ -560,6 +604,10 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 				"doubleSided": True,
 				"pbrMetallicRoughness": {"baseColorFactor": [0.62, 0.74, 0.82, 0.3], "metallicFactor": 0.0, "roughnessFactor": 0.15},
 			},
+			{
+				"name": "palette_ombre",
+				"pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 1.0},
+			},
 		],
 		"textures": [{"sampler": 0, "source": 0}],
 		"samplers": [{"magFilter": 9728, "minFilter": 9728, "wrapS": 33071, "wrapT": 33071}],
@@ -568,6 +616,8 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 		"bufferViews": w.views,
 		"buffers": [{"byteLength": len(w.bin)}],
 	}
+	if not any(entry[1].colori is not None for entry in nodes):
+		gltf["materials"].pop()  # il materiale con le ombre nei vertici ce l'hanno solo le case
 	while len(w.bin) % 4:
 		w.bin.append(0)
 	js = json.dumps(gltf, separators=(",", ":")).encode()
