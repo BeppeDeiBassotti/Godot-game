@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import math
 
-from arredo_interni import catino, fornello, gabinetto, latrina, lavello, giacigli, letto, oggetto, panca, stufa, tavolata, tavolo
+from arredo_interni import catino, fornello, gabinetto, latrina, vano_latrina, lavello, giacigli, letto, oggetto, ostacolo, panca, stufa, tavolata, tavolo
 from kit_casa import UP, House, Opening, Style, _slots
 from lowpoly import Mesh, by_normal
 
@@ -70,7 +70,7 @@ def arreda_sopra(house: House, extra: Mesh, col: Mesh) -> dict:
 	wash_z = min(1.1, zi - 0.8)
 	ogg = punti.setdefault("oggetti", [])
 	punti["postazioni"].append(catino(extra, col, s * xi, y, wash_z, -s, ogg))
-	wc = gabinetto(extra, col, s * xi, y, wash_z + 0.95, -s)
+	wc = gabinetto(extra, col, s * xi, y, wash_z + 0.95, -s, ogg)
 	punti["postazioni"].append(wc)
 	punti["luce_bagno"] = (s * xi - s * 0.45, y + 1.75, wash_z + 0.95 - 0.32)
 	house.mobili.append({"activity": "gabinetto", "name": "Gabinetto", "pos": (wc[1], wc[2], wc[3]), "size": (0.42, 0.45, 0.42)})
@@ -312,9 +312,7 @@ def municipio() -> tuple[House, Mesh, Mesh]:
 				# rivolti alla lavagna (−Z). Coincidono con i posti a sedere.
 				post.append(("banco_scuola", bx + dx, 0.0, bz + 0.5, 0.0))
 	# carta geografica d'Italia appesa (un rettangolo verde e azzurro)
-	extra.box((-xi, 1.1, -2.6), (-xi + 0.03, 2.0, -1.9), "crema")
-	extra.box((-xi + 0.03, 1.2, -2.5), (-xi + 0.045, 1.9, -2.0), "azzurro")
-	extra.obox((-xi + 0.05, 1.55, -2.25), (0, 0.9, -0.4), (0, 0.4, 0.9), 0.55, 0.12, 0.01, "erba")
+	oggetto(ogg, "carta_geografica", -xi + 0.025, 1.1, -2.25, math.pi / 2, "", True)
 	# --- l'ufficio del sindaco, nella metà davanti a destra
 	ox, oz = 3.3, 1.2
 	scrivania(extra, col, ox, oz, half_x=0.4, half_z=0.7)
@@ -326,8 +324,7 @@ def municipio() -> tuple[House, Mesh, Mesh]:
 	sedia(extra, col, ox + 0.65, oz, (-1.0, 0.0))
 	post.append(("timbrare", ox + 0.65, 0.0, oz, math.pi / 2))  # seduto, rivolto alla stanza (−X)
 	# ritratto del presidente sopra la scrivania, e lo schedario di ferro
-	extra.box((xi - 0.03, 1.55, oz - 0.5), (xi, 2.15, oz + 0.1), "ottone")
-	extra.box((xi - 0.045, 1.6, oz - 0.45), (xi - 0.03, 2.1, oz + 0.05), "pietra")
+	oggetto(ogg, "ritratto", xi - 0.025, 1.55, oz - 0.2, -math.pi / 2, None, True)
 	extra.box((xi - 0.5, 0, -1.4), (xi, 1.3, -0.8), by_normal("acciaio_scuro", "acciaio"))
 	col.box((xi - 0.5, 0, -1.4), (xi, 1.3, -0.8), "ferro")
 	for k in range(3):
@@ -447,10 +444,12 @@ def negozio() -> tuple[House, Mesh, Mesh]:
 	ox = door_x + 1.2
 	for k, frutto in enumerate(("mela", "patata", "carota")):
 		cx = ox + k * 0.65
-		oggetto(ogg, "cassetta", cx, 0.0, D / 2 + 0.45)
+		oggetto(ogg, "cassetta", cx, 0.0, D / 2 + 0.45, 0.0, None, True, True)
 		for j in range(3):
 			for r in (-0.08, 0.08):
 				oggetto(ogg, frutto, cx - 0.15 + j * 0.15, 0.175, D / 2 + 0.45 + r, 0.9 * j, None, True)
+	# la navmesh gira attorno alle cassette (gli abitanti ci sbattevano)
+	ostacolo(h.punti, ox - 0.28, D / 2 + 0.23, ox + 1.58, D / 2 + 0.67, 0.6)
 	return h, extra, col
 
 
@@ -523,8 +522,7 @@ def caserma() -> tuple[House, Mesh, Mesh]:
 	# armadio dei reperti contro il muro di sinistra, verso il fondo (oltre la scala)
 	h.contenitori.append({"kind": "credenza", "pos": (-xi + 1.3, 0.0, -zi + 0.3), "rot": 0.0, "name": "Armadio dei reperti"})
 	# il ritratto del presidente e la bacheca dei ricercati
-	extra.box((-0.4, 1.5, -zi), (0.2, 2.1, -zi + 0.03), "ottone")
-	extra.box((-0.35, 1.55, -zi + 0.03), (0.15, 2.05, -zi + 0.045), "pietra")
+	oggetto(ogg, "ritratto", -0.1, 1.5, -zi + 0.025, 0.0, None, True)
 	extra.box((-xi, 1.2, -0.4), (-xi + 0.03, 1.9, 0.6), "cartone")  # la bacheca è sul muro sinistro, sopra la scala
 	# --- fuori: la tabella blu e la bandiera
 	h.punti["insegna"] = (0.6, 2.5, D / 2 + 0.07)
@@ -607,10 +605,7 @@ def ambulatorio() -> tuple[House, Mesh, Mesh]:
 	extra.box((-xi + 0.68, 1.5, -zi + 0.25), (-xi + 0.82, 1.7, -zi + 0.26), "geranio")
 	extra.box((-xi + 0.6, 1.57, -zi + 0.25), (-xi + 0.9, 1.63, -zi + 0.26), "geranio")
 	# la tabella per la vista sul muro e la bilancia pesapersone
-	extra.box((1.2, 1.3, -zi), (1.7, 2.0, -zi + 0.02), "bianco")
-	for k in range(5):
-		w = 0.36 - k * 0.06
-		extra.box((1.45 - w / 2, 1.85 - k * 0.12, -zi + 0.02), (1.45 + w / 2, 1.88 - k * 0.12, -zi + 0.03), "nero")
+	oggetto(ogg, "tabella_vista", 1.45, 1.3, -zi + 0.02, 0.0, None, True)
 	extra.box((1.75, 0.0, -zi + 0.9), (2.15, 0.08, -zi + 1.3), "bianco")
 	extra.box((1.92, 0.08, -zi + 0.92), (1.98, 1.35, -zi + 0.98), "acciaio")
 	extra.box((1.85, 1.35, -zi + 0.9), (2.05, 1.5, -zi + 1.0), "bianco")
@@ -635,27 +630,6 @@ def ambulatorio() -> tuple[House, Mesh, Mesh]:
 	extra.box((door_x - 0.1, ly + 0.07, D / 2 + 0.5), (door_x + 0.1, ly + 0.13, D / 2 + 0.52), "geranio")
 	h.punti["insegna"] = (0.0, 2.5, D / 2 + 0.07)
 	return h, extra, col
-
-
-def bicicletta(m: Mesh, col: Mesh, x: float, z: float, along: tuple[float, float]) -> None:
-	"""Bicicletta da donna appoggiata al muro (along = direzione del telaio)."""
-	ux, uz = along
-	side = (-uz, 0.0, ux)
-	for k in (-1, 1):
-		cx, cz = x + ux * 0.5 * k, z + uz * 0.5 * k
-		for j in range(8):
-			a0 = j * math.tau / 8
-			p = (cx + ux * math.cos(a0) * 0.33, 0.34 + math.sin(a0) * 0.33, cz + uz * math.cos(a0) * 0.33)
-			m.obox(p, (ux * -math.sin(a0), math.cos(a0), uz * -math.sin(a0)), side, 0.27, 0.035, 0.035, "nero")
-	m.obox((x - ux * 0.1, 0.55, z - uz * 0.1), (ux, -0.35, uz), side, 0.75, 0.035, 0.035, "azzurro")
-	m.obox((x + ux * 0.1, 0.75, z + uz * 0.1), (ux, 0.0, uz), side, 0.6, 0.035, 0.035, "azzurro")
-	m.obox((x - ux * 0.25, 0.85, z - uz * 0.25), (ux * 0.1, 1.0, uz * 0.1), side, 0.15, 0.06, 0.2, "nero")  # sella
-	m.obox((x + ux * 0.45, 0.95, z + uz * 0.45), side, (0, 1, 0), 0.5, 0.03, 0.03, "acciaio")  # manubrio
-	# il cestino davanti, con dentro un libro
-	m.box((x + ux * 0.62 - 0.14, 0.78, z + uz * 0.62 - 0.14), (x + ux * 0.62 + 0.14, 0.95, z + uz * 0.62 + 0.14), "paglia")
-	lo = (min(x - ux * 0.85, x + ux * 0.85) - 0.1, min(z - uz * 0.85, z + uz * 0.85) - 0.1)
-	hi = (max(x - ux * 0.85, x + ux * 0.85) + 0.1, max(z - uz * 0.85, z + uz * 0.85) + 0.1)
-	col.box((lo[0], 0.0, lo[1]), (hi[0], 0.9, hi[1]), "ferro")
 
 
 def casa_maestra() -> tuple[House, Mesh, Mesh]:
@@ -706,8 +680,10 @@ def casa_maestra() -> tuple[House, Mesh, Mesh]:
 	# --- fuori: la bicicletta col cestino contro il muro davanti, i vasi di lavanda.
 	# La bici sta dall'altra parte rispetto alla porta (prima la sbarrava: non si entrava)
 	# e i vasi tra la porta e lo spigolo.
-	bicicletta(extra, col, door_x - s * 1.75, D / 2 + 0.3, (1.0, 0.0))
-	oggetto(ogg, "libro", door_x - s * 1.75 + 0.62, 0.9, D / 2 + 0.3, 0.3)  # nel cestino
+	bike_x = door_x - s * 1.75
+	oggetto(ogg, "bicicletta", bike_x, 0.0, D / 2 + 0.3, 0.0, None, True, True)
+	ostacolo(h.punti, bike_x - 0.9, D / 2, bike_x + 0.9, D / 2 + 0.55, 0.9)
+	oggetto(ogg, "libro", bike_x + 0.55, 0.98, D / 2 + 0.3, 0.3)  # nel cestino
 	for k in range(3):
 		x = s * (W / 2 - 0.3) - s * k * 0.3
 		oggetto(ogg, "vaso_lavanda", x, 0.0, D / 2 + 0.25, 0.7 * k)
@@ -814,17 +790,19 @@ def baita_margaro() -> tuple[House, Mesh, Mesh]:
 	punti["casa"] = punti["dentro"]  # il luogo di casa sta dentro la baita, non all'abbeveratoio
 	punti["postazioni"].append(("lavarsi", ax - 0.9, 0.0, az + 0.5, -math.pi / 2))
 	h.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Abbeveratoio", "pos": (ax, 0.0, az), "size": (0.8, 0.6, 2.0)})
-	wc = latrina(extra, col, W / 2 + 1.6, D / 2 - 0.3)
+	wc = latrina(extra, col, W / 2 + 1.6, D / 2 - 0.3, doors=h.doors)
+	h.vani["latrina"] = vano_latrina(wc)
 	punti["postazioni"].append(wc)
 	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
-	legnaia(extra, col, -W / 2, -1.2, 2.0)
+	legnaia(extra, col, -W / 2, -1.2, 2.0, punti)
 	# il recinto di Bianchina dietro la baita, con il cancelletto verso la porta di casa
 	r0x, r1x, r0z, r1z = -2.5, 2.5, -D / 2 - 5.2, -D / 2 - 1.0
 	recinto(extra, col, r0x, r0z, r1x, r1z, gap=(-2.2, -1.2))
 	# la tettoia per la capra, nell'angolo del recinto
 	extra.box((r1x - 1.4, 0.0, r0z + 0.1), (r1x - 1.35, 1.2, r0z + 1.3), "legno_vecchio")
 	extra.obox((r1x - 0.75, 1.3, r0z + 0.7), (1, 0.25, 0), (0, 0, 1), 1.5, 1.4, 0.05, "legno_scuro")
-	extra.box((r1x - 1.2, 0.0, r0z + 0.2), (r1x - 0.2, 0.3, r0z + 1.2), "fieno")
+	oggetto(ogg, "balla_fieno", r1x - 0.7, 0.0, r0z + 0.6, 0.0, None, True, True)
+	ostacolo(punti, r1x - 1.2, r0z + 0.3, r1x - 0.2, r0z + 0.9, 0.5)
 	punti["recinto"] = ((r0x + r1x) / 2, 0.0, (r0z + r1z) / 2)
 	h.punti = punti
 	return h, extra, col

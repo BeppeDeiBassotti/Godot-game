@@ -109,6 +109,23 @@ EDGE_RAMP = 0.6
 # Spianate: (x, z, raggio). Cascina con i pascoli, piazzale sotto la miniera, radura della
 # legna; quella dell'imbocco della miniera, in cima ai tornanti, la aggiunge mine_spot().
 FLATS = [(-66.0, 44.0, 30.0), (-22.0, -72.0, 12.0), (-29.7, -26.8, 7.0)]
+# A nord, oltre il bivio della miniera (scheda 20, H8): la vecchia armeria sulla strada e,
+# un centinaio di metri più su, la cava infossata dove si chiama l'orda di zombie
+# (world/arena_zombie.gd). Per spostarle basta cambiare questi numeri e rigenerare
+# genera_paesaggio.py e genera_paese.py: spianate, scavo, sentiero e radure li seguono.
+ARMERIA = (-24.0, -168.0)  # sul lato est della strada nord, la porta (−X) verso la strada
+ARMERIA_FLAT = 9.0
+# Centro della cava (x, z) e rotazione: il +Z dell'arena (dove sale la rampa) guarda la strada.
+ARENA = (-95.0, -262.0, math.pi / 2)
+# Misure come in world/arena_zombie.gd (HALF, DEPTH, RAMP_HALF, RAMP_LENGTH) e mezzo lato del
+# bordo di terra che l'arena costruisce attorno alla fossa (ground_half nella scena).
+ARENA_HALF = 15.0
+ARENA_DEPTH = 3.2
+ARENA_RAMP_HALF = 2.0
+ARENA_RAMP_LENGTH = 12.0
+ARENA_COLLAR = 30.0
+# Sotto la fossa il terreno scende così sotto il fondo: il fondo dell'arena lo copre.
+ARENA_DIG = 1.5
 # Sentiero in cima al quale c'è l'imbocco della miniera (indice in PATHS: 1 = ovest,
 # 3 = sud-ovest sopra la cascina, 4 = nord, dalla strada col cartello "Miniera · Passo").
 MINE_PATH = 4
@@ -122,7 +139,36 @@ def height(x, z):
 	base = _shaped_height(x, z) - river_carve(x, z)
 	d, hc = corridor_query(x, z)
 	m = 1.0 - _smooth(CORRIDOR_FLAT, CORRIDOR_FLAT + CORRIDOR_BANK, d)
-	return base + (hc - base) * m
+	return np.minimum(base + (hc - base) * m, arena_cap(x, z))
+
+
+def arena_level() -> float:
+	"""Quota del bordo della cava (la spianata attorno): l'origine del nodo dell'arena."""
+	return float(_base_height(ARENA[0], ARENA[1]))
+
+
+def arena_local(x, z):
+	"""(x, z) nel riferimento dell'arena: +Z verso la rampa."""
+	cx, cz, th = ARENA
+	dx = np.asarray(x, dtype=float) - cx
+	dz = np.asarray(z, dtype=float) - cz
+	c, s = math.cos(th), math.sin(th)
+	return dx * c - dz * s, dx * s + dz * c
+
+
+def arena_cap(x, z):
+	"""Quota massima del terreno nella cava: sotto la fossa e la rampa scende sotto il
+	fondo, sotto il bordo di terra resta alla quota della spianata; fuori nessun limite.
+	La fossa si allarga di una cella oltre i muri: i triangoli del terreno (4 m) non
+	risalgono mai dentro."""
+	lx, lz = arena_local(x, z)
+	ax, az = np.abs(lx), np.abs(lz)
+	level = arena_level()
+	pit = (ax <= ARENA_HALF + CELL + 1.0) & (az <= ARENA_HALF + CELL + 1.0)
+	ramp = (ax <= ARENA_RAMP_HALF + CELL) & (lz > 0) & (lz <= ARENA_HALF + ARENA_RAMP_LENGTH)
+	collar = (ax <= ARENA_COLLAR + 1.0) & (az <= ARENA_COLLAR + 1.0)
+	deep = level - ARENA_DEPTH - ARENA_DIG
+	return np.where(pit | ramp, deep, np.where(collar, level, np.inf))
 
 
 def _terrace(h):
@@ -204,7 +250,17 @@ def _paths() -> list:
 	# il sentiero della miniera si stacca dalla strada nord (prima cominciava in mezzo al
 	# prato, a 26 m dalla strada, e non si capiva da dove si saliva)
 	paths[4].insert(0, (float(valley_x(-120.0)), -120.0))
+	# dalla strada nord alla cima della rampa della cava (indice 5)
+	paths.append(_arena_path())
 	return [_join_at_first_meeting(p, paths[:i]) for i, p in enumerate(paths)]
+
+
+def _arena_path() -> list:
+	"""Dalla cima della rampa della cava, dritto fino alla strada nord."""
+	cx, cz, th = ARENA
+	reach = ARENA_COLLAR + 1.0
+	sx, sz = cx + math.sin(th) * reach, cz + math.cos(th) * reach
+	return [(sx, sz), (float(valley_x(sz)), sz)]
 
 
 def _join_at_first_meeting(line: list, earlier: list, near: float = 5.0) -> list:
@@ -617,6 +673,9 @@ def mine_spot(paths: list) -> tuple[float, float, float, float, float]:
 PATHS = _paths()
 MINE = mine_spot(PATHS)
 FLATS.append((MINE[3], MINE[4], MINE_FLAT))
+FLATS.append((ARMERIA[0], ARMERIA[1], ARMERIA_FLAT))
+# la cava: la spianata copre tutto il bordo di terra, angoli compresi
+FLATS.append((ARENA[0], ARENA[1], ARENA_COLLAR * 1.45))
 _CSEGS = np.zeros((0, 11))
 CORRIDORS = _corridors()
 

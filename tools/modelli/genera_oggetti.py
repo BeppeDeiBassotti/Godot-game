@@ -1405,6 +1405,158 @@ def tela() -> Mesh:
 	return m
 
 
+def ritratto() -> Mesh:
+	"""Il ritratto del presidente nella cornice dorata (davanti = +Z), da appendere."""
+	m = Mesh()
+	m.box((-0.3, 0.0, -0.02), (0.3, 0.6, 0.01), "ottone")
+	m.box((-0.25, 0.05, 0.01), (0.25, 0.55, 0.02), "pietra")
+	m.box((-0.15, 0.05, 0.02), (0.15, 0.22, 0.032), "nero")  # la giacca
+	m.obox((0.0, 0.33, 0.024), (1, 0, 0), (0, 1, 0), 0.15, 0.2, 0.02, "crema")  # la faccia
+	m.box((-0.08, 0.41, 0.02), (0.08, 0.45, 0.038), "acciaio")  # i capelli bianchi
+	return m
+
+
+def carta_geografica() -> Mesh:
+	"""La carta d'Italia della scuola, su una tavola con la cornice chiara (davanti = +Z)."""
+	m = Mesh()
+	m.box((-0.35, 0.0, -0.02), (0.35, 0.9, 0.005), "crema")
+	m.box((-0.3, 0.1, 0.005), (0.3, 0.8, 0.015), "azzurro")
+	m.obox((0.0, 0.45, 0.018), (0.4, -0.9, 0), (0.9, 0.4, 0), 0.55, 0.12, 0.014, "erba")
+	return m
+
+
+def tabella_vista() -> Mesh:
+	"""La tabella del medico per la vista: righe sempre più corte (davanti = +Z)."""
+	m = Mesh()
+	m.box((-0.25, 0.0, -0.015), (0.25, 0.7, 0.005), "bianco")
+	for k in range(5):
+		w = 0.36 - k * 0.06
+		m.box((-w / 2, 0.55 - k * 0.12, 0.005), (w / 2, 0.58 - k * 0.12, 0.013), "nero")
+	return m
+
+
+def specchio() -> Mesh:
+	"""Specchio da bagno con la cornice di legno (davanti = +Z)."""
+	m = Mesh()
+	m.box((-0.24, 0.0, -0.015), (0.24, 0.55, 0.005), "legno_scuro")
+	m.box((-0.2, 0.04, 0.005), (0.2, 0.51, 0.012), "acciaio")
+	return m
+
+
+def asciugamano() -> Mesh:
+	"""Un asciugamano appeso, con la riga rossa in fondo."""
+	m = Mesh()
+	m.box((-0.09, 0.0, -0.015), (0.09, 0.3, 0.015), "crema")
+	m.box((-0.092, 0.05, -0.017), (0.092, 0.08, 0.017), "rosso_scuri")
+	return m
+
+
+def giornale() -> Mesh:
+	"""Fogli di giornale tagliati, da tenere su un chiodo."""
+	m = Mesh()
+	m.box((-0.08, 0.0, -0.01), (0.08, 0.23, 0.01), "crema")
+	for k in range(4):
+		m.box((-0.06, 0.04 + k * 0.045, 0.01), (0.06, 0.055 + k * 0.045, 0.013), "acciaio_scuro")
+	return m
+
+
+def statuina_omino() -> Mesh:
+	"""Un omino di legno intagliato, con il cappello."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.035, 0.0), (0.04, 0.05), (0.022, 0.12), (0.028, 0.15), (0.045, 0.16), (0.028, 0.17), (0.0, 0.21)], 7, by_normal("legno_chiaro", "legno"))
+	return m
+
+
+def statuina_capra() -> Mesh:
+	"""Una capretta di legno intagliata: il corpo, il collo con la testa, le corna."""
+	m = Mesh()
+	for x in (-0.05, 0.035):
+		for z in (-0.022, 0.008):
+			m.box((x, 0.0, z), (x + 0.015, 0.06, z + 0.014), "legno")
+	m.box((-0.055, 0.055, -0.025), (0.055, 0.105, 0.025), "legno_chiaro")
+	m.obox((0.06, 0.12, 0.0), (0.4, 1, 0), (0, 0, 1), 0.07, 0.03, 0.03, "legno_chiaro")
+	m.obox((0.088, 0.145, 0.0), (1, -0.3, 0), (0, 0, 1), 0.055, 0.03, 0.03, "legno_chiaro")
+	for z in (-0.012, 0.012):
+		m.obox((0.06, 0.17, z), (-0.5, 1, 0), (0, 0, 1), 0.04, 0.009, 0.009, "noce")
+	return m
+
+
+def vaso_geranio() -> Mesh:
+	"""Vasetto di coccio con un geranio rosso."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.07, 0.0), (0.095, 0.14), (0.0, 0.14)], 7, "cotto")
+	m.lathe([(0.0, 0.13), (0.1, 0.17), (0.11, 0.24), (0.0, 0.29)], 6, "edera")
+	for a in (0.3, 2.4, 4.5):
+		m.lathe([(0.0, 0.0), (0.045, 0.02), (0.035, 0.06), (0.0, 0.075)], 6, "geranio", center=(math.cos(a) * 0.055, 0.25, math.sin(a) * 0.055))
+	return m
+
+
+def botte() -> Mesh:
+	"""La botte di vino (la stessa dell'arredo della piazza)."""
+	import arredo_piazza
+	return arredo_piazza.botte()[0]
+
+
+def balla_fieno() -> Mesh:
+	"""Balla di fieno pressata, legata con due giri di spago."""
+	m = Mesh()
+	m.box((-0.5, 0.0, -0.3), (0.5, 0.5, 0.3), by_normal("fieno", "paglia"))
+	for x in (-0.22, 0.2):
+		m.box((x, -0.0, -0.306), (x + 0.025, 0.506, 0.306), "legno_scuro")
+	return m
+
+
+def treppiede() -> Mesh:
+	"""Treppiede da fotografo aperto: tre gambe e la testa su cui sta la macchina."""
+	m = Mesh()
+	top = 1.35
+	for k in range(3):
+		a = k * math.tau / 3 + 0.4
+		fx, fz = 0.32 * math.cos(a), 0.32 * math.sin(a)
+		m.obox((fx / 2, top / 2, fz / 2), (fx, -top, fz), (-math.sin(a), 0, math.cos(a)), math.hypot(0.32, top) - 0.03, 0.025, 0.025, "acciaio_scuro")
+	m.prism_y((0, 0, 0), 0.045, 8, top - 0.06, top, "nero")
+	return m
+
+
+def bicicletta() -> Mesh:
+	"""Bicicletta da donna col cestino davanti (il davanti è +X), in piedi sulle ruote."""
+	m = Mesh()
+	side = (0.0, 0.0, 1.0)
+
+	def tubo_tra(a: tuple[float, float], b: tuple[float, float], w: float = 0.035, color: str = "azzurro", z: float = 0.0) -> None:
+		dx, dy = b[0] - a[0], b[1] - a[1]
+		m.obox(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z), (dx, dy, 0), side, math.hypot(dx, dy) + w * 0.5, w, w, color)
+
+	hub_y, r = 0.33, 0.31
+	for hx in (-0.52, 0.52):
+		# il copertone è un anello solo; quattro raggi e il mozzo
+		ring = [(hx + math.cos(k * math.tau / 14) * r, hub_y + math.sin(k * math.tau / 14) * r) for k in range(14)]
+		for k in range(14):
+			tubo_tra(ring[k], ring[(k + 1) % 14], 0.034, "nero")
+		for k in range(4):
+			a = k * math.pi / 4
+			dx, dy = math.cos(a) * r, math.sin(a) * r
+			tubo_tra((hx - dx, hub_y - dy), (hx + dx, hub_y + dy), 0.008, "acciaio")
+		m.box((hx - 0.025, hub_y - 0.025, -0.05), (hx + 0.025, hub_y + 0.025, 0.05), "acciaio_scuro")
+	pedals, seat, head = (-0.08, 0.29), (-0.2, 0.8), (0.38, 0.8)
+	tubo_tra(pedals, seat)
+	tubo_tra(pedals, (0.4, 0.68))
+	tubo_tra((-0.13, 0.5), (0.39, 0.76))  # la canna bassa da donna
+	tubo_tra(pedals, (-0.52, hub_y), 0.025)
+	tubo_tra((-0.17, 0.66), (-0.52, hub_y), 0.025)
+	tubo_tra((0.52, hub_y), (0.36, 0.95), 0.03)  # forcella e piantone
+	tubo_tra(seat, (-0.215, 0.87), 0.025, "acciaio")
+	m.box((-0.34, 0.87, -0.075), (-0.1, 0.92, 0.075), "nero")  # sella
+	m.box((0.33, 0.94, -0.26), (0.37, 0.975, 0.26), "acciaio")  # manubrio
+	for z0, z1 in ((-0.28, -0.17), (0.17, 0.28)):
+		m.box((0.325, 0.935, z0), (0.375, 0.98, z1), "nero")
+	m.box((pedals[0] - 0.05, pedals[1] - 0.05, -0.03), (pedals[0] + 0.05, pedals[1] + 0.05, 0.03), "acciaio_scuro")
+	for z0, z1, dx in ((-0.16, -0.03, 0.1), (0.03, 0.16, -0.1)):
+		m.box((pedals[0] + dx - 0.04, pedals[1] - 0.015, z0), (pedals[0] + dx + 0.04, pedals[1] + 0.015, z1), "nero")
+	m.box((0.4, 0.76, -0.14), (0.7, 0.97, 0.14), by_normal("paglia", "legno_chiaro"))  # il cestino
+	return m
+
+
 ATTIVITA = {
 	"portatile": portatile, "macchina_fotografica": macchina_fotografica, "breviario": breviario,
 	"zappa": zappa, "scure": scure, "ciocco": ciocco, "mestolo": mestolo, "bottiglia": bottiglia,
@@ -1880,6 +2032,19 @@ CATALOGO = [
 	Item("carriola", "Carriola", "mobile", 14.0, carriola, carry="ingombrante"),
 	Item("portatile", "Computer portatile", "oggetto", 2.0, portatile),
 	Item("macchina_fotografica", "Macchina fotografica", "oggetto", 0.8, macchina_fotografica),
+	Item("treppiede", "Treppiede", "attrezzo", 2.0, treppiede),
+	Item("ritratto", "Ritratto del presidente", "casalingo", 2.0, ritratto),
+	Item("carta_geografica", "Carta d'Italia", "casalingo", 1.5, carta_geografica),
+	Item("tabella_vista", "Tabella per la vista", "casalingo", 0.8, tabella_vista),
+	Item("specchio", "Specchio", "casalingo", 2.0, specchio),
+	Item("asciugamano", "Asciugamano", "casalingo", 0.3, asciugamano),
+	Item("giornale", "Fogli di giornale", "casalingo", 0.1, giornale),
+	Item("statuina_omino", "Omino di legno", "casalingo", 0.2, statuina_omino),
+	Item("statuina_capra", "Capretta di legno", "casalingo", 0.2, statuina_capra),
+	Item("vaso_geranio", "Vaso di gerani", "casalingo", 1.2, vaso_geranio),
+	Item("botte", "Botte di vino", "mobile", 38.0, botte, carry="ingombrante"),
+	Item("balla_fieno", "Balla di fieno", "mobile", 16.0, balla_fieno, carry="ingombrante"),
+	Item("bicicletta", "Bicicletta", "mobile", 14.0, bicicletta, carry="ingombrante"),
 ]
 # Carte e ricordi chiusi nei contenitori delle case (vedi CONTENUTI in genera_paese.py).
 RICORDI = [
@@ -2032,6 +2197,19 @@ DESCRIZIONI = {
 	"carriola": ("Una carriola di ferro con la ruota che cigola.", ()),
 	"portatile": ("Un computer portatile, l'unico del paese. Quassù prende poco.", ()),
 	"macchina_fotografica": ("Una reflex nera con l'obiettivo graffiato.", ()),
+	"treppiede": ("Un treppiede da fotografo, richiudibile. Una vite manca.", ()),
+	"ritratto": ("Il presidente della Repubblica, in cornice. Sorride come chi non è mai salito fin quassù.", ()),
+	"carta_geografica": ("La carta d'Italia della scuola. Pianvecchio ce l'hanno aggiunto a penna.", ()),
+	"tabella_vista": ("Lettere sempre più piccole. L'ultima riga non l'ha mai letta nessuno.", ()),
+	"specchio": ("Uno specchio macchiato, con la cornice di legno.", ()),
+	"asciugamano": ("Un asciugamano ruvido con la riga rossa.", ("stoffa",)),
+	"giornale": ("Fogli di giornale tagliati a misura. Le notizie sono dell'anno scorso.", ()),
+	"statuina_omino": ("Un omino col cappello, intagliato nel larice.", ("legno",)),
+	"statuina_capra": ("Una capretta intagliata nel larice. Le corna sono la parte difficile.", ("legno",)),
+	"vaso_geranio": ("Un vasetto di gerani rossi.", ()),
+	"botte": ("Una botte di vino. Piena non la smuovi, così a fatica sì.", ()),
+	"balla_fieno": ("Una balla di fieno pressata. Pizzica dappertutto.", ()),
+	"bicicletta": ("Una bicicletta da donna col cestino. In salita si spinge.", ()),
 }
 MODELLI_RICORDI = {"lettera": lettera, "fotografia": fotografia, "diario": diario, "banconote": banconote, "barattolo": barattolo}
 for _id, _name, _glb, _desc in RICORDI:
@@ -2098,7 +2276,8 @@ def volume_litri(mesh: Mesh) -> float:
 # Volumi scelti a mano (litri) dove la scatola del modello esagera (la zappa ha la lama di
 # traverso, come la pala). La sella si porta a spalla,
 # quindi sta in tasca (ItemSize.POCKET_LITRES) e non è "ingombrante".
-VOLUME_FISSO = {"sella": 30.0, "zappa": 25.0, "carriola": 180.0}
+VOLUME_FISSO = {"sella": 30.0, "zappa": 25.0, "carriola": 180.0,
+	"botte": 300.0, "bicicletta": 200.0, "treppiede": 20.0}  # la botte è tonda, la bici è vuota, il treppiede si chiude
 
 
 def _definition_tres(item: Item, mesh: Mesh) -> str:

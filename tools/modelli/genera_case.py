@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, oggetto, stufa, tavolata, tavolo_carte  # noqa: E402
-from edifici_paese import EDIFICI  # noqa: E402
+from arredo_interni import CONTENITORI, arreda_casa, bancone, fornello, latrina, letto, oggetto, ostacolo, stufa, tavolata, tavolo_carte, vano_latrina  # noqa: E402
+from edifici_paese import EDIFICI, pile_di_libri  # noqa: E402
 from kit_casa import UP, House, Opening, Style, _slots  # noqa: E402
 from lowpoly import GLASS, Mesh, by_normal, save_glb, write_palette  # noqa: E402
 
@@ -23,39 +23,54 @@ OUT = Path(__file__).resolve().parents[2] / "assets" / "modelli"
 
 
 # --- Accessori ----------------------------------------------------------------
-def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, along_z: bool = True) -> None:
-	"""Catasta di legna con tettoia, appoggiata a un muro."""
+# I ciocchi della catasta (world/items/legna.tscn): mezzo metro, 14 cm di diametro.
+CIOCCO = 0.142
+CATASTA_FILE = 6
+
+
+def legnaia(m: Mesh, col: Mesh, x: float, z: float, length: float, punti: dict) -> None:
+	"""Tettoia della legna contro il muro che sta a x (verso −X), con sotto i ciocchi veri."""
 	d, h = 0.6, 1.6
-	if along_z:
-		mn, mx = (x - d, 0, z - length / 2), (x, h, z + length / 2)
-	else:
-		mn, mx = (x - length / 2, 0, z - d), (x + length / 2, h, z)
-	m.box(mn, mx, by_normal("legno_scuro", "ceppi"))
-	m.box((mn[0] - 0.15, h + 0.15, mn[2] - 0.15), (mx[0] + 0.1, h + 0.22, mx[2] + 0.15), "piode_scura")
-	for px, pz in [(mn[0] - 0.1, mn[2] - 0.1), (mn[0] - 0.1, mx[2] + 0.02)] if along_z else [(mn[0] - 0.1, mn[2] - 0.1), (mx[0] + 0.02, mn[2] - 0.1)]:
-		m.box((px, 0, pz), (px + 0.08, h + 0.15, pz + 0.08), "trave")
-	col.box(mn, mx, "pietra")
+	z0, z1 = z - length / 2, z + length / 2
+	# la tettoia, i due montanti davanti e le due traverse che tengono la legna su da terra
+	m.box((x - d - 0.15, h + 0.15, z0 - 0.15), (x + 0.1, h + 0.22, z1 + 0.15), "piode_scura")
+	for pz in (z0 - 0.1, z1 + 0.02):
+		m.box((x - d - 0.1, 0, pz), (x - d - 0.02, h + 0.15, pz + 0.08), "trave")
+		col.box((x - d - 0.1, 0, pz), (x - d - 0.02, h + 0.15, pz + 0.08), "legno")
+	for px in (x - 0.5, x - 0.16):
+		m.box((px, 0, z0), (px + 0.08, 0.07, z1), "legno_scuro")
+		col.box((px, 0, z0), (px + 0.08, 0.07, z1), "legno")
+	ciocchi(punti.setdefault("oggetti", []), x - 0.3, z0, z1)
+	ostacolo(punti, x - d - 0.1, z0 - 0.1, x, z1 + 0.1, 1.0)
 
 
-def banco(m: Mesh, col: Mesh, x: float, z: float) -> tuple:
-	"""Banco da intaglio con un ciocco, le statuine finite e le schegge per terra.
-	Restituisce la postazione "intagliare" davanti al banco (si guarda verso −Z), sopra il
-	ceppo-sgabello: l'animazione si fa da seduti (NpcSpot.SEATED)."""
+def ciocchi(ogg: list, x: float, z0: float, z1: float) -> None:
+	"""I ciocchi della catasta, uno per uno, incastrati a file alterne: oggetti veri, fermi
+	finché qualcuno non ne sfila uno (poi scendono quelli che ci poggiavano sopra)."""
+	per_row = int((z1 - z0) / CIOCCO)
+	for row in range(CATASTA_FILE):
+		for k in range(per_row - row % 2):
+			cz = z0 + CIOCCO * (0.5 + k + 0.5 * (row % 2)) + (z1 - z0 - per_row * CIOCCO) / 2
+			oggetto(ogg, "legna", x, 0.145 + row * CIOCCO * 0.87, cz, math.pi / 2, None, True, True)
+
+
+def banco(m: Mesh, col: Mesh, x: float, z: float, punti: dict) -> tuple:
+	"""Banco da intaglio con le statuine finite, il pezzo da lavorare e il coltello (oggetti
+	veri) e le schegge per terra. Restituisce la postazione "intagliare" davanti al banco (si
+	guarda verso −Z), seduti sul ceppo-sgabello: se il ceppo non c'è più si lavora in piedi
+	(Workstation.seat_item)."""
+	ogg = punti.setdefault("oggetti", [])
 	m.box((x - 0.8, 0.75, z - 0.3), (x + 0.8, 0.85, z + 0.3), "legno_chiaro")
 	for dx in (-0.7, 0.62):
 		for dz in (-0.22, 0.14):
 			m.box((x + dx, 0, z + dz), (x + dx + 0.08, 0.75, z + dz + 0.08), "legno")
 	# il ceppo che fa da sgabello, proprio dove si siede chi intaglia (la postazione)
-	m.prism_y((x, 0, z + 0.7), 0.2, 7, 0.0, 0.45, by_normal("ceppi", "legno"))
-	m.box((x - 0.3, 0.85, z - 0.05), (x - 0.05, 0.95, z + 0.05), "ceppi")
-	# coltellino accanto al pezzo da intagliare
-	m.box((x + 0.02, 0.85, z + 0.08), (x + 0.12, 0.87, z + 0.1), "manico_rosso")
-	m.box((x + 0.12, 0.85, z + 0.085), (x + 0.2, 0.86, z + 0.095), "acciaio")
-	# statuine finite in fila sul retro del banco: capre, un omino, un cane
-	for k, (dx, hgt, tint) in enumerate([(-0.65, 0.16, "legno_chiaro"), (-0.5, 0.22, "legno"), (-0.36, 0.13, "legno_chiaro"), (0.35, 0.19, "noce"), (0.5, 0.14, "legno_chiaro"), (0.64, 0.24, "legno")]):
-		cx, cz = x + dx, z - 0.2
-		m.lathe([(0.0, 0.0), (0.04, 0.0), (0.035, hgt * 0.65), (0.0, hgt * 0.65)], 6, tint, center=(cx, 0.85, cz), rot=k)
-		m.prism_y((cx, 0, cz), 0.028, 6, 0.85 + hgt * 0.65, 0.85 + hgt, tint, rot=k)
+	oggetto(ogg, "ceppo", x, 0.0, z + 0.7, 0.0, None, True)
+	oggetto(ogg, "legna", x - 0.25, 0.85 + 0.07, z + 0.12, math.pi / 2, None, True)
+	oggetto(ogg, "coltello", x + 0.3, 0.85, z + 0.12, 0.2, None, True, False, True)
+	# statuine finite in fila sul retro del banco
+	for k, dx in enumerate((-0.65, -0.45, -0.25, 0.2, 0.42, 0.64)):
+		oggetto(ogg, ("statuina_capra", "statuina_omino")[k % 2], x + dx, 0.85, z - 0.18, 0.3 * (k % 3 - 1))
 	# schegge e trucioli sotto il banco
 	for k in range(7):
 		a = k * 2.3
@@ -84,47 +99,19 @@ def ceppo(oggetti: list, x: float, z: float, facing: tuple[float, float]) -> tup
 	return ("spaccare_legna", x - fx * 0.8, 0.0, z - fz * 0.8, math.atan2(-fx, -fz))
 
 
-def portatile(m: Mesh, x: float, y: float, z: float, toward: tuple[float, float]) -> None:
-	"""Portatile aperto sul tavolo; `toward` è la direzione (x, z) in cui guarda chi lo usa."""
-	fx, fz = toward
-	px, pz = -fz, fx  # di lato
-	m.obox((x, y + 0.01, z), (px, 0, pz), (fx, 0, fz), 0.32, 0.22, 0.02, "acciaio_scuro")
-	m.obox((x + fx * 0.11, y + 0.12, z + fz * 0.11), (px, 0, pz), (fx * 0.25, 1, fz * 0.25), 0.32, 0.22, 0.015, "acciaio_scuro")
-	m.obox((x + fx * 0.1, y + 0.12, z + fz * 0.1), (px, 0, pz), (fx * 0.25, 1, fz * 0.25), 0.28, 0.18, 0.012, "pannello")
+def verso(toward: tuple[float, float]) -> float:
+	"""Il giro (yaw) di un oggetto col davanti verso −Z perché guardi verso `toward` (x, z)."""
+	return math.atan2(-toward[0], -toward[1])
 
 
-def macchina_fotografica(m: Mesh, x: float, y: float, z: float, toward: tuple[float, float]) -> None:
-	"""Reflex nera con l'obiettivo puntato verso `toward` (x, z)."""
-	fx, fz = toward
-	px, pz = -fz, fx
-	m.obox((x, y + 0.05, z), (px, 0, pz), (0, 1, 0), 0.14, 0.09, 0.07, "nero")
-	m.obox((x - fx * 0.0, y + 0.11, z), (px, 0, pz), (0, 1, 0), 0.05, 0.03, 0.05, "nero")
-	m.obox((x + fx * 0.06, y + 0.05, z + fz * 0.06), (px, 0, pz), (0, 1, 0), 0.06, 0.06, 0.06, "acciaio_scuro")
-
-
-def treppiede(m: Mesh, col: Mesh, x: float, z: float, toward: tuple[float, float]) -> tuple:
+def treppiede(ogg: list, x: float, z: float, toward: tuple[float, float]) -> tuple:
 	"""Treppiede con la macchina fotografica puntata verso `toward`; postazione "fotografare" dietro."""
 	fx, fz = toward
 	n = math.hypot(fx, fz)
 	fx, fz = fx / n, fz / n
-	top = 1.35
-	for k in range(3):
-		a = k * math.tau / 3 + 0.4
-		fxl, fzl = x + 0.32 * math.cos(a), z + 0.32 * math.sin(a)
-		m.obox(((x + fxl) / 2, top / 2, (z + fzl) / 2), (fxl - x, -top, fzl - z), (-math.sin(a), 0, math.cos(a)), math.hypot(0.32, top), 0.025, 0.025, "acciaio_scuro")
-	macchina_fotografica(m, x, top, z, (fx, fz))
-	col.box((x - 0.15, 0, z - 0.15), (x + 0.15, top, z + 0.15), "legno")
+	oggetto(ogg, "treppiede", x, 0.0, z, 0.0, None, True)
+	oggetto(ogg, "macchina_fotografica", x, 1.35, z, verso((fx, fz)))
 	return ("fotografare", x - fx * 0.55, 0.0, z - fz * 0.55, math.atan2(-fx, -fz))
-
-
-def libro(m: Mesh, x: float, y: float, z: float, rot: float, cover: str = "nero", w: float = 0.14, d: float = 0.2, h: float = 0.035, ribbon: bool = False) -> None:
-	"""Libro chiuso appoggiato in piano (breviario se nero col segnalibro rosso)."""
-	u = (math.cos(rot), 0, math.sin(rot))
-	v = (-math.sin(rot), 0, math.cos(rot))
-	m.obox((x, y + h / 2, z), u, (0, 1, 0), w, h, d, cover)
-	m.obox((x + u[0] * 0.006, y + h / 2, z + u[2] * 0.006), u, (0, 1, 0), w - 0.006, h * 0.7, d + 0.002, "crema")
-	if ribbon:
-		m.obox((x + v[0] * (d / 2 + 0.03), y + 0.003, z + v[2] * (d / 2 + 0.03)), u, v, 0.012, 0.06, 0.004, "rosso_scuri")
 
 
 def seat_front(seat: tuple, dist: float) -> tuple[float, float, tuple[float, float]]:
@@ -132,23 +119,6 @@ def seat_front(seat: tuple, dist: float) -> tuple[float, float, tuple[float, flo
 	sx, _sy, sz, yaw = seat
 	fx, fz = -math.sin(yaw), -math.cos(yaw)
 	return sx + fx * dist, sz + fz * dist, (fx, fz)
-
-
-def zappa(m: Mesh, x: float, z: float, lean_x: float) -> None:
-	"""Zappa appoggiata (il manico pende di lean_x verso +X o −X)."""
-	top = (x + lean_x, 1.15, z)
-	mid = ((x + top[0]) / 2, 0.6, z)
-	length = math.hypot(lean_x, 1.15)
-	m.obox(mid, (lean_x, 1.15, 0), (0, 0, 1), length, 0.04, 0.04, "legno_chiaro")
-	m.obox((x, 0.08, z), (0, 1, 0), (0, 0, 1), 0.16, 0.2, 0.025, "ferro")
-
-
-def innaffiatoio(m: Mesh, x: float, y: float, z: float) -> None:
-	"""Annaffiatoio di latta col beccuccio lungo verso +X."""
-	m.lathe([(0.0, 0.0), (0.12, 0.0), (0.11, 0.24), (0.0, 0.24)], 8, "acciaio", center=(x, y, z))
-	m.obox((x + 0.2, y + 0.2, z), (1, 1.1, 0), (0, 0, 1), 0.3, 0.03, 0.03, "acciaio")
-	m.prism_y((x + 0.31, 0, z), 0.04, 6, y + 0.3, y + 0.34, "acciaio_scuro")
-	m.obox((x - 0.03, y + 0.3, z), (1, 0, 0), (0, 1, 0), 0.2, 0.08, 0.02, "acciaio_scuro")
 
 
 def ortaggi(m: Mesh, x0: float, x1: float, z: float, y: float, kind: int) -> None:
@@ -172,7 +142,7 @@ def ortaggi(m: Mesh, x0: float, x1: float, z: float, y: float, kind: int) -> Non
 		x += step
 
 
-def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float, gate: str = "x0") -> list:
+def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float, ogg: list, gate: str = "x0") -> list:
 	"""Orto recintato con aiuole rialzate lungo X e vialetti in mezzo; il cancelletto è
 	sul lato `gate` ("x0" o "x1"), dove un vialetto di traverso porta a tutti gli altri.
 	Restituisce le postazioni "zappare" (tipo, x, y, z, yaw): una per vialetto,
@@ -224,19 +194,17 @@ def orto(m: Mesh, col: Mesh, x0: float, z0: float, x1: float, z1: float, gate: s
 	m.box((min(ox, ox - inward * 0.03), 0.1, gz0 - 0.95), (max(ox, ox - inward * 0.03), 0.75, gz0 - 0.05), "legno_vecchio")
 	# attrezzi: zappa contro lo steccato in fondo, annaffiatoio vicino al cancello
 	far = x1 if gate == "x0" else x0
-	zappa(m, far - inward * 0.18, z0 + 0.6, inward * 0.12)
-	innaffiatoio(m, gx + inward * 0.4, 0.03, z0 + margin + 0.25)
+	oggetto(ogg, "zappa", far - inward * 0.12, 0.03, z0 + 0.6, 0.0 if inward < 0 else math.pi, None, True)
+	oggetto(ogg, "annaffiatoio", gx + inward * 0.4, 0.03, z0 + margin + 0.25, 0.0, None, True)
 	return stations
 
 
-def gerani(m: Mesh, x0: float, x1: float, y: float, z: float) -> None:
-	"""Fioriera con gerani rossi sul parapetto di un balcone."""
-	m.box((x0, y, z - 0.12), (x1, y + 0.18, z + 0.12), "cotto")
-	x = x0 + 0.12
-	while x < x1 - 0.05:
-		m.prism_y((x, 0, z), 0.12, 5, y + 0.18, y + 0.32, "edera")
-		m.prism_y((x + 0.03, 0, z), 0.07, 5, y + 0.32, y + 0.4, "geranio")
-		x += 0.25
+def gerani(m: Mesh, ogg: list, x0: float, x1: float, y: float, z: float) -> None:
+	"""Mensola sul parapetto di un balcone con i vasi di gerani, che si prendono."""
+	m.box((x0, y, z - 0.13), (x1, y + 0.04, z + 0.13), "legno_scuro")
+	n = int((x1 - x0) / 0.25)
+	for k in range(n):
+		oggetto(ogg, "vaso_geranio", x0 + (x1 - x0) * (k + 0.5) / n, y + 0.04, z, 0.9 * k)
 
 
 def cassetta_posta(m: Mesh, x: float, y: float, z: float) -> None:
@@ -363,15 +331,6 @@ def edera(m: Mesh, house: House, seed: int = 3) -> None:
 			m.obox(wall.point(s + w / 2, y + h / 2, 0.04), wall.u, (0, 1, 0), w, h, 0.05, color)
 
 
-def sacco(m: Mesh, col: Mesh, x: float, z: float, h: float = 0.55, r: float = 0.24, rot: float = 0.0) -> None:
-	"""Sacco di juta pieno di qualcosa, legato in cima."""
-	m.prism_y((x, 0, z), r, 7, 0.0, h * 0.75, by_normal("cartone", "fieno"), rot=rot)
-	m.prism_y((x, 0, z), r * 0.8, 7, h * 0.75, h * 0.92, "cartone", rot=rot)
-	m.prism_y((x, 0, z), r * 0.25, 5, h * 0.92, h, "cartone", rot=rot)
-	m.prism_y((x, 0, z), r * 0.27, 5, h * 0.9, h * 0.94, "legno_scuro", rot=rot)
-	col.box((x - r, 0, z - r), (x + r, h * 0.8, z + r), "pietra")
-
-
 def macchia(m: Mesh, x: float, z: float, r: float, seed: int, y: float = 0.045, color: str = "macchia") -> None:
 	"""Macchia scura sul pavimento: qualche poligono schiacciato e sovrapposto."""
 	import random
@@ -382,38 +341,32 @@ def macchia(m: Mesh, x: float, z: float, r: float, seed: int, y: float = 0.045, 
 
 
 def cantina_ernesto(h: House, m: Mesh, col: Mesh) -> None:
-	"""La cantina nel sottoscala di Ernesto: sacchi, attrezzi, macchie e una botola."""
+	"""La cantina nel sottoscala di Ernesto: calce, attrezzi, macchie e una botola."""
 	ex0, ez0, ex1, ez1 = h.cellar["inside"]
 	wall_x = ex0 if h.st.stair_side < 0 else ex1  # muro esterno della casa
 	inward = 1 if h.st.stair_side < 0 else -1
 	cx = (ex0 + ex1) / 2
 	# pavimento di terra battuta (copre la pietra della casa)
 	m.box((ex0, 0.04, ez0), (ex1, 0.045, ez1), "terra")
-	# sacchi verso il fondo, ma solo dove sotto la scala c'è posto: più vicino al piede
-	# la rampa è più bassa del sacco, che spuntava dai gradini e fermava chi saliva
-	sacco(m, col, cx, ez1 - 1.3, 0.5, 0.24, 0.3)
-	sacco(m, col, cx + 0.05, ez1 - 1.8, 0.6, 0.26, 1.1)
-	sacco(m, col, cx - 0.12, ez1 - 2.3, 0.55, 0.22, 2.0)
-	# un sacco aperto con la calce che esce
-	m.prism_y((cx + 0.1, 0, ez1 - 0.95), 0.18, 7, 0.0, 0.2, by_normal("cartone", "fieno"))
-	m.prism_y((cx + 0.15, 0, ez1 - 0.75), 0.2, 6, 0.045, 0.06, "intonaco_bianco")
-	# attrezzi appesi al muro esterno: pala, piccone, una sega, un rotolo di corda
+	ogg = h.punti.setdefault("oggetti", [])
+	# sacchetti di calce in fila verso il piede della scala, dove la rampa è bassa; in mezzo
+	# restano liberi il posto dell'alambicco e degli altri indizi (indizi_paese.py) e la botola
+	for k in range(5):
+		oggetto(ogg, "calce", cx - 0.38 + 0.19 * k, 0.05, ez1 - 1.4, 0.2 * (k % 3 - 1), None, True)
+	m.prism_y((cx + 0.15, 0, ez1 - 1.6), 0.2, 6, 0.045, 0.055, "intonaco_bianco")  # calce rovesciata
+	# attrezzi appesi al muro esterno: pala, piccone e una sega; su una mensola il lume e la corda
 	wx = wall_x + inward * 0.05
-	z = ez0 + 0.45
-	m.box((wx - 0.02, 0.4, z - 0.02), (wx + 0.02, 1.7, z + 0.02), "legno")
-	m.box((wx - 0.02, 0.15, z - 0.12), (wx + 0.02, 0.45, z + 0.12), "acciaio_scuro")
-	z = ez0 + 0.8
-	m.box((wx - 0.02, 0.5, z - 0.02), (wx + 0.02, 1.6, z + 0.02), "legno")
-	m.box((wx - 0.03, 1.55, z - 0.3), (wx + 0.03, 1.62, z + 0.3), "ruggine")
-	m.box((wx - 0.01, 1.2, ez0 + 1.15), (wx + 0.01, 1.32, ez0 + 1.55), "acciaio")
-	m.prism_y((wx + inward * 0.08, 0, ez0 + 1.25), 0.12, 8, 0.9, 0.98, "fieno")
-	m.box((wx - 0.02, 1.75, ez0 + 0.3), (wx + 0.04, 1.78, ez0 + 1.4), "legno_scuro")  # mensola
-	# un lume a petrolio sulla mensola
-	m.prism_y((wx + inward * 0.06, 0, ez0 + 0.6), 0.05, 6, 1.78, 1.92, "ottone")
-	m.prism_y((wx + inward * 0.06, 0, ez0 + 0.6), 0.035, 6, 1.92, 2.0, "vetro_lume")
-	# macchie sospette: a terra, sotto i sacchi e vicino alla botola; un'impronta di mano sulle assi
+	yaw = math.pi / 2
+	oggetto(ogg, "pala", wx, 0.12, ez0 + 0.3, yaw, None, True)
+	oggetto(ogg, "piccone", wx, 0.8, ez0 + 0.65, yaw, None, True)
+	oggetto(ogg, "sega", wx, 0.4, ez0 + 1.15, 0.0, None, True)
+	sx = sorted((wall_x, wall_x + inward * 0.26))
+	m.box((sx[0], 1.1, ez0 + 0.85), (sx[1], 1.14, ez0 + 1.45), "legno_scuro")
+	oggetto(ogg, "lanterna", wall_x + inward * 0.13, 1.14, ez0 + 1.0)
+	oggetto(ogg, "corda", wall_x + inward * 0.13, 1.14, ez0 + 1.28)
+	# macchie sospette: a terra, accanto alla calce e vicino alla botola; un'impronta di mano sulle assi
 	macchia(m, cx, ez0 + 0.55, 0.3, 1)
-	macchia(m, cx - 0.1, ez1 - 1.2, 0.35, 2)
+	macchia(m, cx - 0.1, ez1 - 1.8, 0.35, 2)
 	macchia(m, cx + 0.15, ez0 + 1.95, 0.25, 3)
 	room_x = ex1 if h.st.stair_side < 0 else ex0
 	m.box((room_x - inward * 0.005 - 0.003, 0.7, ez0 + 0.95), (room_x - inward * 0.005 + 0.003, 0.95, ez0 + 1.05), "macchia")
@@ -427,7 +380,7 @@ def cantina_ernesto(h: House, m: Mesh, col: Mesh) -> None:
 def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	"""Baita in pietra a secco, bassa e chiusa come il suo padrone."""
 	st = Style(
-		width=5.6, depth=6.6, h_upper=1.9, pitch_deg=30,
+		width=7.6, depth=9.3, h_ground=2.7, h_upper=2.2, pitch_deg=30, piante=True,
 		upper_mat="pietra", gable_mat="pietra", upper_inner_mat="intonaco_sporco",
 		inner_mat="intonaco_sporco", floor_mat="ceppi",
 		shutter_mat="legno", frame_mat="pietra_chiara", log_corners=False, balcony=False,
@@ -438,23 +391,31 @@ def casa_ernesto() -> tuple[House, Mesh, Mesh]:
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Ernesto e Ines
-	# Michele dorme di sopra, sulla brandina dall'altra parte della stanza (scheda 14)
-	h.punti.setdefault("postazioni", []).extend(letto(extra, col, -1.4, -0.6, 0.95, 2.75, st.h_ground))
-	h.punti.setdefault("letti_extra", {})["michele"] = (-0.2, st.h_ground, 1.85)
+	# Michele dorme di sopra, nella stanzetta dietro, sulla brandina contro il muro di fondo
+	# (scheda 14; la camera di Michele, scheda 20)
+	r = h.vani["retro"]
+	s = -st.stair_side
+	free = s * (st.width / 2 - st.wall_t)
+	lo, hi = sorted((free, free - s * 0.95))
+	h.punti.setdefault("postazioni", []).extend(letto(extra, col, lo, hi, r["z0"] + 0.06, r["z0"] + 1.86, st.h_ground))
+	h.punti.setdefault("letti_extra", {})["michele"] = ((lo + hi) / 2 - s * 0.9, st.h_ground, r["z0"] + 0.95)
+	h.punti["letto_michele"] = ((lo + hi) / 2, st.h_ground + 0.5, r["z0"] + 1.0)
 	cantina_ernesto(h, extra, col)
-	legnaia(extra, col, -st.width / 2, -0.3, 3.0)
+	ex0, ez0, ex1, ez1 = h.cellar["inside"]
+	h.punti["cantina"] = ((ex0 + ex1) / 2, 0.3, (ez0 + ez1) / 2)
+	legnaia(extra, col, -st.width / 2, -0.3, 3.0, h.punti)
 	post = h.punti.setdefault("postazioni", [])
 	# il ceppo davanti alla catasta: si spacca guardando verso la legnaia (+X)
 	post.append(ceppo(h.punti.setdefault("oggetti", []), -st.width / 2 - 1.6, -0.3, (1.0, 0.0)))
-	post.append(banco(extra, col, -1.0, st.depth / 2 + 1.6))
-	post += orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6)
+	post.append(banco(extra, col, -1.0, st.depth / 2 + 1.6, h.punti))
+	post += orto(extra, col, st.width / 2 + 1.0, -2.8, st.width / 2 + 4.2, 1.6, h.punti["oggetti"])
 	return h, extra, col
 
 
 def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	"""Casa intonacata color rosa antico, balcone in ferro con i gerani."""
 	st = Style(
-		width=6.4, depth=7.4, h_ground=2.9, h_upper=2.5, pitch_deg=28,
+		width=8.2, depth=9.6, h_ground=2.9, h_upper=2.5, pitch_deg=28, piante=True,
 		ground_mat="intonaco_rosa", upper_mat="intonaco_rosa", gable_mat="intonaco_rosa",
 		upper_inner_mat="intonaco_bianco", floor_mat="ceppi", upper_floor_mat="legno_chiaro",
 		shutter_mat="verde_scuri", frame_mat="intonaco_bianco", log_corners=False, quoins=True,
@@ -467,8 +428,8 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 	h.punti = arreda_casa(h, extra, col, "casa", double_bed=True)  # Rosa e Gigi
 	y = st.h_ground + 1.0
 	z = st.depth / 2 + 1.1
-	gerani(extra, -1.9, -0.6, y, z + 0.14)
-	gerani(extra, 0.6, 1.9, y, z + 0.14)
+	gerani(extra, h.punti["oggetti"], -1.9, -0.6, y, z + 0.14)
+	gerani(extra, h.punti["oggetti"], 0.6, 1.9, y, z + 0.14)
 	ds = -st.width / 2 + st.door_s * st.width
 	cassetta_posta(extra, ds + 0.95, 1.2, st.depth / 2)
 	return h, extra, col
@@ -477,7 +438,7 @@ def casa_rosa() -> tuple[House, Mesh, Mesh]:
 def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 	"""Canonica bianca e simmetrica, con la meridiana in facciata."""
 	st = Style(
-		width=6.8, depth=7.0, h_ground=3.0, h_upper=2.6, pitch_deg=26,
+		width=8.4, depth=9.6, h_ground=2.9, h_upper=2.6, pitch_deg=26, piante=True,
 		ground_mat="intonaco_bianco", upper_mat="intonaco_bianco", gable_mat="intonaco_bianco",
 		inner_mat="intonaco_ocra", upper_inner_mat="intonaco_bianco",
 		floor_mat="ceppi", upper_floor_mat="legno",
@@ -495,24 +456,24 @@ def casa_don_livio() -> tuple[House, Mesh, Mesh]:
 	col.box((1.0, 0, st.depth / 2 + 0.1), (2.4, 0.45, st.depth / 2 + 0.5), "pietra")
 	post = h.punti.setdefault("postazioni", [])
 	# il breviario sulla panchina: don Livio legge seduto al sole, guardando la piazza
-	libro(extra, 2.15, 0.45, st.depth / 2 + 0.3, 0.2, "nero", ribbon=True)
+	ogg = h.punti["oggetti"]
+	oggetto(ogg, "breviario", 2.15, 0.45, st.depth / 2 + 0.3, 0.2)
 	post.append(("leggere", 1.6, 0.0, st.depth / 2 + 0.3, math.pi))
-	# e in casa, a tavola: breviario aperto davanti al primo posto e una pila di libri
+	# e in casa, a tavola: il libro che sta leggendo davanti al primo posto e una pila di libri
 	seat = h.punti["sedili"][0]
 	bx, bz, d = seat_front(seat, 0.45)
-	libro(extra, bx, 0.78, bz, 0.0, "rosso_scuri", w=0.2, d=0.28, h=0.03)
-	for k, cover in enumerate(("legno_scuro", "verde_scuri", "nero")):
-		libro(extra, bx + d[0] * 0.15 - d[1] * 0.42, 0.78 + k * 0.04, bz + d[1] * 0.15 + d[0] * 0.42, 0.15 * k, cover, w=0.16, d=0.23, h=0.04)
+	oggetto(ogg, "libro", bx, 0.78, bz, seat[3])
+	pile_di_libri(ogg, bx + d[0] * 0.15 - d[1] * 0.42, 0.78, bz + d[1] * 0.15 + d[0] * 0.42, seat[3], 3, kinds=("libro_vecchio", "libro_vecchio", "libro"))
 	post.append(("leggere", *seat))
 	# l'orto della canonica, dietro casa (il cancelletto verso la finestra sul retro)
-	post += orto(extra, col, -st.width / 2 + 0.3, -st.depth / 2 - 4.4, 0.6, -st.depth / 2 - 1.2, gate="x1")
+	post += orto(extra, col, -st.width / 2 + 0.3, -st.depth / 2 - 4.4, 0.6, -st.depth / 2 - 1.2, h.punti["oggetti"], gate="x1")
 	return h, extra, col
 
 
 def casa_giulia() -> tuple[House, Mesh, Mesh]:
 	"""Casa walser del nonno: base in pietra, tronchi scuri, mezza ristrutturata."""
 	st = Style(
-		width=6.6, depth=7.6, h_ground=2.7, h_upper=2.5, pitch_deg=34, overhang=0.8,
+		width=7.8, depth=9.4, h_ground=2.7, h_upper=2.5, pitch_deg=34, overhang=0.8, piante=True,
 		ground_mat="pietra", upper_mat="legno_scuro", gable_mat="legno_scuro",
 		upper_inner_mat="legno", floor_mat="legno_chiaro", upper_floor_mat="legno_chiaro",
 		shutter_mat=None, frame_mat="legno_chiaro", log_corners=True, balcony=True,
@@ -528,19 +489,20 @@ def casa_giulia() -> tuple[House, Mesh, Mesh]:
 	# a tavola: il portatile davanti al primo posto, la macchina fotografica accanto
 	seat = h.punti["sedili"][0]
 	lx, lz, d = seat_front(seat, 0.42)
-	portatile(extra, lx, 0.78, lz, d)
-	macchina_fotografica(extra, lx - d[1] * 0.32, 0.78, lz + d[0] * 0.32, d)
-	libro(extra, lx + d[1] * 0.3, 0.78, lz - d[0] * 0.3, 0.3, "azzurro", w=0.12, d=0.17, h=0.015)
+	ogg = h.punti["oggetti"]
+	oggetto(ogg, "portatile", lx, 0.78, lz, verso(d))
+	oggetto(ogg, "macchina_fotografica", lx - d[1] * 0.32, 0.78, lz + d[0] * 0.32, verso(d))
+	oggetto(ogg, "quaderno", lx + d[1] * 0.3, 0.78, lz - d[0] * 0.3, verso(d) + 0.3)
 	post.append(("scrivere", *seat))
 	# dietro casa il treppiede puntato verso le montagne (−Z)
-	post.append(treppiede(extra, col, -1.8, -st.depth / 2 - 2.6, (0.0, -1.0)))
+	post.append(treppiede(ogg, -1.8, -st.depth / 2 - 2.6, (0.0, -1.0)))
 	return h, extra, col
 
 
 def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	"""Stalla in pietra con l'abitazione sopra, il rascard e il recinto delle capre."""
 	st = Style(
-		width=7.0, depth=8.0, h_ground=2.8, h_upper=2.2, pitch_deg=30, overhang=0.7,
+		width=8.4, depth=9.4, h_ground=2.8, h_upper=2.3, pitch_deg=30, overhang=0.7, piante=True,
 		ground_mat="pietra", upper_mat="legno_vecchio", gable_mat="legno_vecchio",
 		inner_mat="pietra", upper_inner_mat="legno_vecchio", floor_mat="paglia",
 		upper_floor_mat="legno", shutter_mat="rosso_scuri", frame_mat="legno_vecchio",
@@ -557,22 +519,21 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 	extra.box((-st.width / 2 - 4.0, 0, -3.0), (-st.width / 2 - 2.2, 0.6, -2.4), by_normal("fieno", "legno_vecchio"))
 	# sgabello da mungitura a tre piedi e secchio del latte, vicino alla mangiatoia
 	mx, mz = -st.width / 2 - 3.1, -1.5
-	extra.prism_y((mx, 0, mz), 0.15, 8, 0.3, 0.35, "legno")
-	for k in range(3):
-		a = k * math.tau / 3
-		extra.obox((mx + 0.09 * math.cos(a), 0.15, mz + 0.09 * math.sin(a)), (0, 1, 0), (1, 0, 0), 0.035, 0.3, 0.035, "legno_scuro")
-	extra.lathe([(0.0, 0.0), (0.12, 0.0), (0.15, 0.28), (0.0, 0.28)], 8, "acciaio", center=(mx + 0.45, 0.0, mz - 0.1))
+	ogg = h.punti["oggetti"]
+	oggetto(ogg, "sgabello", mx, 0.0, mz, 0.0, None, True)
+	oggetto(ogg, "secchio", mx + 0.45, 0.0, mz - 0.1, 0.0, None, True)
 	# (tipo, x, y, z, yaw, luogo): si munge seduti sullo sgabello, verso la mangiatoia
 	h.punti.setdefault("postazioni", []).append(("mungere", mx, 0.0, mz, 0.0, "stalla"))
 	# la latrina di assi accanto alla stalla, per chi lavora fuori tutto il giorno
-	wc = latrina(extra, col, -st.width / 2 - 1.5, 5.6)
+	wc = latrina(extra, col, -st.width / 2 - 1.5, st.depth / 2 + 1.6, doors=h.doors)
+	h.vani["latrina"] = vano_latrina(wc)
 	h.punti["postazioni"].append((*wc, "stalla"))
 	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
-	for i in range(3):
-		x = st.width / 2 + 1.0 + i * 1.1
-		extra.box((x, 0, 2.2), (x + 1.0, 0.5, 2.8), "fieno")
-	extra.box((st.width / 2 + 1.5, 0.5, 2.2), (st.width / 2 + 2.5, 1.0, 2.8), "fieno")
-	col.box((st.width / 2 + 1.0, 0, 2.2), (st.width / 2 + 4.3, 1.0, 2.8), "pietra")
+	# le balle di fieno accatastate contro il rascard: tre sotto e una sopra
+	bx = st.width / 2 + 1.5
+	for x, y in ((bx, 0.0), (bx + 1.05, 0.0), (bx + 2.1, 0.0), (bx + 0.52, 0.5)):
+		oggetto(ogg, "balla_fieno", x, y, 2.5, 0.0, None, True, True)
+	ostacolo(h.punti, bx - 0.5, 2.2, bx + 2.6, 2.8, 1.0)
 	return h, extra, col
 
 
@@ -580,7 +541,7 @@ def casa_giocatore() -> tuple[House, Mesh, Mesh]:
 	"""La casa della zia: stessa struttura, ma in rovina. Da ristrutturare."""
 	# TODO(milestone 5): varianti "ristrutturate" di tetto, scuri e vetri, legate ai lavori del giocatore.
 	st = Style(
-		width=6.0, depth=7.0, ground_mat="pietra", upper_mat="legno_vecchio",
+		width=7.6, depth=9.4, ground_mat="pietra", upper_mat="legno_vecchio", piante=True,
 		gable_mat="legno_vecchio", inner_mat="intonaco_sporco", upper_inner_mat="legno_vecchio",
 		floor_mat="pietra", upper_floor_mat="legno_vecchio", shutter_mat="verde_scuri",
 		frame_mat="intonaco_sporco", balcony=True, balcony_mat="legno_vecchio",
@@ -590,9 +551,6 @@ def casa_giocatore() -> tuple[House, Mesh, Mesh]:
 	extra, col = Mesh(), Mesh()
 	h.punti = arreda_casa(h, extra, col, "rovina")
 	edera(extra, h)
-	# piode cadute a terra
-	for x, z, a in ([(2.4, 4.2, 0.3), (3.4, 3.0, 1.1), (-3.6, -2.0, 2.0), (3.6, -1.0, 0.7)]):
-		extra.prism_y((x, 0, z), 0.35, 5, 0.0, 0.07, "piode_scura", rot=a)
 	return h, extra, col
 
 
@@ -638,7 +596,8 @@ def osteria() -> tuple[House, Mesh, Mesh]:
 		extra.obox((base[0] + sx * 0.32, base[1] + 0.3, base[2]), (sx, 0.2, 0), (0, 0, 1), 0.3, 0.05, 0.05, "crema")
 		extra.obox((base[0] + sx * 0.2, base[1] + 0.48, base[2]), (sx * 0.3, 1, 0), (0, 0, 1), 0.05, 0.25, 0.05, "crema")
 	# la latrina dei clienti, fuori sul fianco destro
-	wc = latrina(extra, col, W / 2 + 1.4, -D / 2 + 1.6)
+	wc = latrina(extra, col, W / 2 + 1.4, -D / 2 + 1.6, doors=h.doors)
+	h.vani["latrina"] = vano_latrina(wc)
 	h.mobili.append({"activity": "gabinetto", "name": "Latrina", "pos": wc[1:4], "size": (1.3, 0.45, 0.5)})
 	# panca e tavolino fuori, contro la facciata
 	extra.box((2.0, 0, D / 2 + 0.1), (3.8, 0.45, D / 2 + 0.5), "legno")

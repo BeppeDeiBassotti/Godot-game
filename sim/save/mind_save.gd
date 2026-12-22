@@ -38,6 +38,7 @@ static func to_dict(mind: NpcMind) -> Dictionary:
 		"knocks": mind.knocks.duplicate(),
 		"guests": mind.guests.duplicate(),
 		"last_talk_with": mind.last_talk_with.duplicate(),
+		"spoke_with": mind.spoke_with.duplicate(),
 		"shut_out_at": mind.shut_out_at.duplicate(),
 		"blocked_until": mind.blocked_until.duplicate(),
 		"awake_until": mind.awake_until,
@@ -116,6 +117,7 @@ static func load_dict(mind: NpcMind, d: Dictionary) -> void:
 	mind.knocks = SaveCodec.floats_by_id(d.get("knocks", {}))
 	mind.guests = SaveCodec.floats_by_id(d.get("guests", {}))
 	mind.last_talk_with = SaveCodec.floats_by_id(d.get("last_talk_with", {}))
+	mind.spoke_with = SaveCodec.floats_by_id(d.get("spoke_with", {}))
 	mind.shut_out_at = SaveCodec.floats_by_id(d.get("shut_out_at", {}))
 	mind.blocked_until = SaveCodec.floats_by_id(d.get("blocked_until", {}))
 	mind.awake_until = float(d.get("awake_until", -1.0))

@@ -15,6 +15,9 @@ from lowpoly import GLASS, Mesh, add, by_normal, cross, mul, norm, sub
 UP = (0.0, 1.0, 0.0)
 FLOOR_T = 0.2  # spessore del solaio tra i piani
 STEP_RISE = 0.18
+PT = 0.12  # spessore dei tramezzi
+PASSAGGIO = 0.95  # larghezza dei passaggi e delle porte interne
+DOOR_H = 2.05  # altezza dei passaggi interni
 
 
 @dataclass
@@ -68,6 +71,15 @@ class Style:
 	# "sbarre_cella": il buco con la cornice, senza vetro né scuri; le sbarre sono un nodo
 	# a parte che si rompe (world/sbarre_cella.gd, la finestra della cella della caserma)
 	extra_openings: list = field(default_factory=list)
+	# Pianta a stanze (scheda 20): tramezzi e porte interne. Di sopra il pianerottolo in
+	# cima alla scala, la camera davanti e due stanze dietro (il bagno dalla parte della
+	# scala); di sotto la stanza davanti con la scala e quella dietro. Senza, la casa è
+	# come prima: un vano per piano.
+	piante: bool = False
+	pianerottolo: float = 1.1  # profondità del pianerottolo di sopra
+	bagno_w: float = 2.2  # larghezza del bagno di sopra, dal muro della scala
+	# i vani che hanno una porta vera (world/porta.gd) e non solo il passaggio
+	porte_interne: tuple = ("bagno",)
 
 
 @dataclass
@@ -100,6 +112,17 @@ class House:
 		self.mobili: list[dict] = []
 		# stufa a legna (x, z) da accendere (world/stufa.gd), se c'è
 		self.stufa: tuple | None = None
+		# tutte le aperture dei muri esterni, per lato, in quote assolute (piano terra e
+		# piano alto insieme): le legge chi disegna l'aspetto di fuori
+		self.aperture: dict[str, list[Opening]] = {}
+		# funzioni chiamate con la casa alla fine di build() (es. il "vestito" esterno)
+		self.dopo_build: list = []
+		# i vani della pianta a stanze (Style.piante): nome -> {"x0", "x1", "z0", "z1",
+		# "y0", "y1", "piano"}, in coordinate del modello. Nomi: "davanti", "dietro",
+		# "cantina" di sotto; "camera", "pianerottolo", "bagno", "retro" di sopra
+		self.vani: dict[str, dict] = {}
+		# i tramezzi: (x0, z0, x1, z1, y0, y1) della parte piena più bassa, per le prove
+		self.tramezzi: list[tuple] = []
 		W, D, t = st.width, st.depth, st.wall_t
 		self.walls = {
 			"front": Wall((-W / 2, 0, D / 2), (1, 0, 0), (0, 0, 1), W),
@@ -281,6 +304,8 @@ class House:
 					break
 
 		# muri
+		for side in self.walls:
+			self.aperture[side] = list(ground_ops[side]) + [Opening(o.s0, o.s1, o.y0 + hg, o.y1 + hg, o.kind) for o in upper_ops[side]]
 		for side, wall in self.walls.items():
 			self.wall_segment(wall, 0.0, hg, ground_ops[side], st.ground_mat, st.inner_mat)
 			upper = [Opening(o.s0, o.s1, o.y0 + hg, o.y1 + hg, o.kind) for o in upper_ops[side]]
@@ -292,6 +317,8 @@ class House:
 		self.gables()
 		self.floors()
 		self.stairs()
+		if st.piante:
+			self.interni()
 		self.roof()
 		if st.log_corners:
 			self.log_corner_ends()
@@ -307,6 +334,8 @@ class House:
 		self.vis.box((W / 2 - 0.01, 0, -D / 2 - 0.06), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
 		self.vis.box((-W / 2 - 0.06, 0, D / 2 - 0.01), (-W / 2 + ds - 0.64, 0.3, D / 2 + 0.06), "pietra_scura")
 		self.vis.box((-W / 2 + ds + 0.64, 0, D / 2 - 0.01), (W / 2 + 0.06, 0.3, D / 2 + 0.06), "pietra_scura")
+		for f in self.dopo_build:
+			f(self)
 		return self
 
 	def _under_stair(self, side: str, o: Opening) -> bool:
@@ -362,8 +391,13 @@ class House:
 			if sz0 - 0.1 < z < sz1 + 0.1:
 				continue
 			self.vis.box((-xi, y0 - 0.16, z - 0.08), (xi, y0, z + 0.08), "trave")
-		# ringhiera attorno al buco della scala, sul lato verso la stanza
+		# ringhiera attorno al buco della scala, sul lato verso la stanza (con la pianta a
+		# stanze lì c'è il tramezzo della camera)
 		rail_x = sx1 if st.stair_side < 0 else sx0
+		if st.piante:
+			self.vis.box((sx0, y1 + 0.9, sz1 - 0.04), (sx1, y1 + 0.97, sz1 + 0.04), "legno_scuro")
+			self.col.box((sx0, y1, sz1 - 0.04), (sx1, y1 + 1.0, sz1 + 0.04), "pietra")
+			return
 		self.vis.box((rail_x - 0.03, y1, sz0), (rail_x + 0.03, y1 + 0.95, sz0 + 0.06), "legno_scuro")
 		self.vis.box((rail_x - 0.03, y1, sz1 - 0.06), (rail_x + 0.03, y1 + 0.95, sz1), "legno_scuro")
 		self.vis.box((rail_x - 0.04, y1 + 0.9, sz0), (rail_x + 0.04, y1 + 0.97, sz1), "legno_scuro")
@@ -440,6 +474,121 @@ class House:
 			"trapdoor": {"hinge": (cx - 0.35, 0.05, sz0 + 1.6), "u": (0, 0, -1), "axis": (1, 0, 0), "width": 0.7, "height": 0.7},
 			"inside": (ex0, sz0, ex1, sz1),
 		}
+
+	# --- pianta a stanze (scheda 20) ---------------------------------------
+	def roof_under(self, x: float) -> float:
+		"""Quota del sotto del tetto sopra il punto x (il colmo corre lungo Z)."""
+		return self.h_eave + (self.st.width / 2 - abs(x)) * self.tan
+
+	def interni(self) -> None:
+		"""Tramezzi e porte interne. Di sotto: la stanza davanti (con la scala) e quella
+		dietro, divise dietro la cima della scala. Di sopra: il pianerottolo in cima alla
+		scala, la camera davanti (sopra la stanza grande), il bagno e il retro dietro.
+		I passaggi sono larghi PASSAGGIO; i vani in Style.porte_interne hanno la porta vera
+		(annotata in self.doors con "interna", come quella d'ingresso)."""
+		st = self.st
+		W, D, t = st.width, st.depth, st.wall_t
+		xi, zi = W / 2 - t, D / 2 - t
+		hg, top = st.h_ground, self.h_ridge
+		s = -st.stair_side  # verso la parte libera dalla scala
+		sx0, sx1 = self.stair_x()
+		sz0, sz1 = self.stair_range()
+		xs = sx1 if st.stair_side < 0 else sx0  # bordo della scala verso la stanza
+		wall_side = -s * xi  # il muro lungo cui corre la scala
+		free = s * xi
+		inner, upper = st.inner_mat, st.upper_inner_mat
+		ceil = hg - FLOOR_T
+		zl = sz0 - st.pianerottolo  # fronte del muro tra pianerottolo e stanze dietro
+		xb = wall_side + s * st.bagno_w  # tramezzo tra bagno e retro
+
+		def lo_hi(a: float, b: float) -> tuple[float, float]:
+			return (a, b) if a <= b else (b, a)
+
+		fx0, fx1 = lo_hi(xs, free)
+		# di sotto: tramezzo dietro la scala, sulla parte libera; il passaggio vicino alla scala
+		door_a = xs + s * 0.8
+		self.tramezzo_x(fx0, fx1, sz0 - PT, sz0, 0.0, ceil, [door_a], inner, "dietro" in st.porte_interne, "dietro")
+		self.vani["davanti"] = {"x0": -xi, "x1": xi, "z0": sz0, "z1": zi, "y0": 0.0, "y1": hg, "piano": 0}
+		self.vani["dietro"] = {"x0": -xi, "x1": xi, "z0": -zi, "z1": sz0 - PT, "y0": 0.0, "y1": hg, "piano": 0}
+		if st.cellar and self.cellar:
+			ex0, ez0, ex1, ez1 = self.cellar["inside"]
+			self.vani["cantina"] = {"x0": ex0, "x1": ex1, "z0": ez0, "z1": ez1, "y0": 0.0, "y1": hg - FLOOR_T, "piano": 0}
+		# di sopra: la camera davanti, chiusa dal lato della scala e dal pianerottolo
+		cx0, cx1 = lo_hi(xs, xs + s * PT)
+		self.tramezzo_z(cx0, cx1, sz0, zi, hg, upper)
+		door_c = xs + s * 0.85
+		self.tramezzo_x(fx0, fx1, sz0, sz0 + PT, hg, top, [door_c], upper, "camera" in st.porte_interne, "camera", tetto=True, verso=1)
+		# il muro tra il pianerottolo e le stanze dietro, da muro a muro
+		door_b = xb - s * 0.65  # lontano dal muro: l'anta non spazza catino e gabinetto
+		door_r = xb + s * 0.85
+		doors = [door_b, door_r]
+		leaves = ["bagno" in st.porte_interne, "retro" in st.porte_interne]
+		self.tramezzo_x(-xi, xi, zl - PT, zl, hg, top, doors, upper, leaves, ["bagno", "retro"], tetto=True)
+		bx0, bx1 = lo_hi(xb, xb + s * PT)
+		self.tramezzo_z(bx0, bx1, -zi, zl - PT, hg, upper)
+		self.vani["camera"] = {"x0": min(fx0, fx1) + (PT if s > 0 else 0.0), "x1": max(fx0, fx1) - (0.0 if s > 0 else PT), "z0": sz0 + PT, "z1": zi, "y0": hg, "y1": top, "piano": 1}
+		self.vani["pianerottolo"] = {"x0": -xi, "x1": xi, "z0": zl, "z1": sz0, "y0": hg, "y1": top, "piano": 1}
+		b0, b1 = lo_hi(wall_side, xb)
+		r0, r1 = lo_hi(xb + s * PT, free)
+		self.vani["bagno"] = {"x0": b0, "x1": b1, "z0": -zi, "z1": zl - PT, "y0": hg, "y1": top, "piano": 1}
+		self.vani["retro"] = {"x0": r0, "x1": r1, "z0": -zi, "z1": zl - PT, "y0": hg, "y1": top, "piano": 1}
+
+	def tramezzo_x(self, x0: float, x1: float, z0: float, z1: float, y0: float, y1: float, doors: list[float], mat: str, leaves, names, tetto: bool = False, verso: int = -1) -> None:
+		"""Tramezzo lungo X (da x0 a x1, spesso da z0 a z1), con un passaggio largo
+		PASSAGGIO centrato su ogni x di `doors`. `leaves` dice per ogni passaggio se ha
+		la porta vera (bool o lista), `names` come si chiama la stanza oltre (str o lista).
+		Con `tetto` la parte alta segue il sotto del tetto fino al colmo. `verso` è dove sta
+		la stanza oltre (−1 = verso −Z): le porte si aprono da quella parte."""
+		if not isinstance(leaves, list):
+			leaves = [leaves] * len(doors)
+		if not isinstance(names, list):
+			names = [names] * len(doors)
+		holes = sorted((d - PASSAGGIO / 2, d + PASSAGGIO / 2) for d in doors)
+		cuts = [x0]
+		for a, b in holes:
+			cuts += [a, b]
+		cuts.append(x1)
+
+		def piece(a: float, b: float, ya: float) -> None:
+			"""Un pezzo pieno da a a b, da quota ya in su: fino a y1, o al sotto del tetto."""
+			if b - a <= 1e-3:
+				return
+			if not tetto:
+				self.vis.box((a, ya, z0), (b, y1, z1), mat)
+				self.col.box((a, ya, z0), (b, y1, z1), "pietra")
+				return
+			pts = [(a, ya, z0), (b, ya, z0), (b, self.roof_under(b) - 0.03, z0)]
+			if a < 0.0 < b:
+				pts.append((0.0, self.roof_under(0.0) - 0.03, z0))
+			pts.append((a, self.roof_under(a) - 0.03, z0))
+			self.vis.extrude(pts, (0, 0, z1 - z0), mat)
+			self.col.extrude(pts, (0, 0, z1 - z0), "pietra")
+
+		for i in range(0, len(cuts), 2):
+			piece(cuts[i], cuts[i + 1], y0)
+			if cuts[i + 1] - cuts[i] > 1e-3:
+				self.tramezzi.append((cuts[i], z0, cuts[i + 1], z1, y0, y0 + DOOR_H))
+		for a, b in holes:
+			# architrave sopra il passaggio, con la trave a vista
+			piece(a, b, y0 + DOOR_H)
+			self.vis.box((a - 0.06, y0 + DOOR_H, z0 - 0.02), (b + 0.06, y0 + DOOR_H + 0.08, z1 + 0.02), "trave")
+		for d, leaf, name in zip(doors, leaves, names):
+			if not leaf:
+				continue
+			# la porta si apre verso la stanza oltre, con l'anta a filo del lato di là
+			self.doors.append({
+				"hinge": (d - PASSAGGIO / 2 + 0.03, y0, z0 + 0.03 if verso < 0 else z1 - 0.03),
+				"u": (1.0, 0.0, 0.0), "n": (0.0, 0.0, float(-verso)),
+				"width": PASSAGGIO - 0.06, "height": DOOR_H - 0.02, "mat": self.st.door_mat,
+				"node": "porta_" + name, "interna": True,
+			})
+
+	def tramezzo_z(self, x0: float, x1: float, z0: float, z1: float, y0: float, mat: str) -> None:
+		"""Tramezzo pieno lungo Z, alto fino al sotto del tetto (al piano alto) o al solaio."""
+		y1 = min(self.roof_under(x0), self.roof_under(x1)) - 0.03 if y0 > 0.0 else self.st.h_ground - FLOOR_T
+		self.vis.box((x0, y0, z0), (x1, y1, z1), mat)
+		self.col.box((x0, y0, z0), (x1, y1, z1), "pietra")
+		self.tramezzi.append((x0, z0, x1, z1, y0, y1))
 
 	def roof(self) -> None:
 		st = self.st
