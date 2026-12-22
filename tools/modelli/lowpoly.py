@@ -429,6 +429,16 @@ class GlbWriter:
 		self.bin.extend(data)
 		return len(self.views) - 1
 
+	def colori(self, values) -> int:
+		"""Colori dei vertici in RGBA a 8 bit, come li tiene Godot: un quarto dello spazio
+		dei float. L'alfa sempre piena serve solo ad allineare a 4 byte."""
+		data = bytearray()
+		for v in values:
+			data += bytes(min(255, max(0, round(c * 255))) for c in v) + b"\xff"
+		view = self._push(bytes(data), 34962)
+		self.accessors.append({"bufferView": view, "componentType": 5121, "normalized": True, "count": len(values), "type": "VEC4"})
+		return len(self.accessors) - 1
+
 	def accessor(self, values, kind: str) -> int:
 		if kind == "SCALAR":
 			data = struct.pack(f"<{len(values)}I", *values)
@@ -459,11 +469,15 @@ def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool, co
 			uv.append(t)
 		for i in range(1, len(pts) - 1):
 			idx += [base, base + i, base + i + 1]
+	if colori is not None:
+		# le case pesano: al decimo di millimetro non si vede, e il file si comprime molto meglio
+		pos = [tuple(round(c, 4) for c in p) for p in pos]
+		nrm = [tuple(round(c, 4) for c in n) for n in nrm]
 	attrs = {"POSITION": writer.accessor(pos, "VEC3"), "NORMAL": writer.accessor(nrm, "VEC3")}
 	if with_uv:
 		attrs["TEXCOORD_0"] = writer.accessor(uv, "VEC2")
 	if colori is not None:
-		attrs["COLOR_0"] = writer.accessor([c for fila in colori for c in fila], "VEC3")
+		attrs["COLOR_0"] = writer.colori([c for fila in colori for c in fila])
 	prim = {"attributes": attrs, "indices": writer.accessor(idx, "SCALAR")}
 	if material is not None:
 		prim["material"] = material
