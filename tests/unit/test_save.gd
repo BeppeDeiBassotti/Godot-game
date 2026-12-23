@@ -62,6 +62,24 @@ func test_registry_loads_in_order_and_tolerates_missing_sections() -> void:
 	assert_true(reg.apply(data) != "", "un salvataggio più nuovo si rifiuta")
 
 
+## Un salvataggio di prima che il paese fosse ridisposto: via le posizioni, il resto intatto.
+func test_format_2_drops_positions_and_keeps_the_rest() -> void:
+	var data := SaveRegistry.migrate({"format": 2, "sections": {
+		"corpi": {"player": {"pos": [1.0, 0.0, 2.0]}},
+		"oggetti_a_terra": {"items": [{"pos": [3.0, 0.0, 4.0]}]},
+		"menti": {"ernesto": {"goals": 1}},
+		"contenitori": {"dispensa": {"items": []}},
+	}})
+	var sections: Dictionary = data["sections"]
+	assert_eq(int(data["format"]), SaveRegistry.FORMAT)
+	assert_false(sections.has("corpi"), "i corpi stanno dove li mette la scena")
+	assert_false(sections.has("oggetti_a_terra"), "gli oggetti stanno dove li mette la scena")
+	assert_eq(sections["menti"], {"ernesto": {"goals": 1}})
+	assert_true(sections.has("contenitori"))
+	var today := SaveRegistry.migrate({"format": SaveRegistry.FORMAT, "sections": {"corpi": {"player": {}}}})
+	assert_true((today["sections"] as Dictionary).has("corpi"), "un salvataggio di oggi tiene le posizioni")
+
+
 func test_minds_round_trip_after_three_days() -> void:
 	var world := _village(3.0)
 	var minds: Dictionary = world["minds"]
