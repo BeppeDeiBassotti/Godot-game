@@ -206,14 +206,19 @@ func _drink(delta: float, action: NpcAction, steer: Callable) -> StringName:
 	return action.animation
 
 
-## La fonte più vicina: un mobile da usare che fa bere, entro WATER_SEARCH metri.
+## La fonte più vicina: un mobile da usare che fa bere, entro WATER_SEARCH metri e dalla sua
+## parte dei muri. Tóni in casa sceglieva l'abbeveratoio di là dal muro: ci andava contro,
+## poi si scostava dalla porta, e restava lì a fare avanti e indietro (prova del 24/12/2026).
 func _water_source() -> Node3D:
+	var here := WorldState.buildings.building_at(_body.global_position + Vector3.UP * 0.5)
 	var best: Node3D = null
 	var best_d := WATER_SEARCH
 	for node in _body.get_tree().get_nodes_in_group(&"mobili_uso"):
 		var fx := node as Node3D
 		var act: NpcAction = fx.get(&"activity") if fx != null else null
 		if act == null or act.id != DRINK:
+			continue
+		if WorldState.buildings.building_at(fx.global_position + Vector3.UP * 0.5) != here:
 			continue
 		var d := _flat_distance(fx.global_position)
 		if d < best_d:
