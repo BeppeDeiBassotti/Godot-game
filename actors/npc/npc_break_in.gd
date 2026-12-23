@@ -28,6 +28,12 @@ func urgent() -> bool:
 	return WorldState.alarms.errand_of(id) != null
 
 
+## Ha una cosa urgente di là e la può sfondare: davanti alla folla ferma alla porta non
+## aspetta il suo turno (l'appuntato restava dietro ai curiosi, prova del 23/12/2026).
+func can_break() -> bool:
+	return urgent() and BreakIn.can_force(_npc.mind, WorldState.policing.officer() == _npc.mind.npc_id)
+
+
 ## Una porta chiusa a chiave l'ha fermato: true se ci si mette lui (bussa, chiama, sfonda),
 ## false se non è cosa urgente e fa come sempre (rinuncia e sceglie altro).
 func start(door: Door) -> bool:
@@ -62,8 +68,7 @@ func update(delta: float) -> bool:
 		Audio.play_at(&"bussa", at, 0.0, 25.0)
 		_npc.say_line(LineGrammar.finish(_npc.line_for(&"porta_aprite", BreakIn.LINES[&"porta_aprite"]), {}))
 		WorldState.npc_event.emit(_npc.mind.npc_id, &"bussa_e_chiama", {"porta": _door.door_id})
-	var officer: bool = WorldState.policing.officer() == _npc.mind.npc_id
-	if not BreakIn.can_force(_npc.mind, officer):
+	if not can_break():
 		if _time >= BreakIn.GIVE_UP_SECONDS:
 			_gave_up = _door
 			_door = null
