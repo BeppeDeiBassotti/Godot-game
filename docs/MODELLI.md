@@ -101,6 +101,14 @@ Alberi, cespugli ed erba che si vedono in gioco **non sono più i glb**: le form
 
 Per vederle tutte insieme apri `res://world/anteprima_modelli.tscn` e premi **F6** (esegui la scena corrente): si gira a piedi come nel gioco.
 
+### Cartelli e insegne
+
+- I modelli dei cartelli stanno in `tools/modelli/cartelli.py` (rifà solo quelli: `python3 tools/modelli/cartelli.py`), le tavole delle insegne nei generatori degli edifici.
+- Le scritte non stanno nel modello: sono nodi `Scritta` (`world/scritta.gd`), lettere piene in rilievo. **Niente `Label3D` su cartelli e insegne.** `lettering` sceglie la mano (`intaglio`, `pennello`, `osteria`, `bottega`, `lapide`, `smalto`), `height` l'altezza delle maiuscole, `max_width` la larghezza della tavola: se il testo è lungo si rimpicciolisce.
+- Per cambiare le parole di un cartello: apri la scena in `world/cartelli/`, clicca la scritta e cambia **Text** nell'Ispettore. Le insegne dei negozi stanno nella tabella `INSEGNE` di `genera_paese.py`.
+- I caratteri sono in `assets/font/`, licenze in `assets/font/LICENZE.md`. Un carattere nuovo deve essere semplice: quelli con i bordi ruvidi pesano migliaia di triangoli.
+- Foto di tutti: `tools/foto/foto_cartelli.gd`.
+
 ## Zone della valle
 
 `tools/modelli/valle.py` divide la valle in zone e decide dove sta ogni albero; scrive `data/terreno/valle.json` (quote del terreno, punti del torrente, pascoli, fasce, alberi). Zone, in ordine di priorità:

@@ -77,12 +77,13 @@ def tetto(m: Mesh, c: Mesh) -> None:
 	for x in (-LX / 2, LX / 2 - T):
 		m.extrude([(x, H, -LZ / 2), (x, H, LZ / 2), (x, ridge - 0.05, 0.0)], (T, 0, 0), "legno_vecchio")
 	c.box((-LX / 2, H - 0.05, -LZ / 2), (LX / 2, H + 0.1, LZ / 2), "legno")  # soffitto: "al chiuso"
-	# insegna sopra la porta: tavola gialla
-	sx = -LX / 2 - 0.08
-	m.box((sx - 0.04, DOOR_H + 0.2, -1.1), (sx, DOOR_H + 0.62, 1.1), "giallo")
-	m.box((sx - 0.05, DOOR_H + 0.18, -1.12), (sx - 0.04, DOOR_H + 0.64, -1.08), "trave")
-	m.box((sx - 0.05, DOOR_H + 0.18, 1.08), (sx - 0.04, DOOR_H + 0.64, 1.12), "trave")
-	# la scritta "ARMERIA" è un Label3D in world/armeria.tscn
+	# insegna sopra la porta: due assi vecchie con le teste storte, tenute da due bandelle
+	# di ferro. La scritta "ARMERIA" è una Scritta in world/armeria.gd, davanti a sx − 0,07
+	sx = -LX / 2
+	for y0, y1, za, zb, col in ((DOOR_H + 0.16, DOOR_H + 0.42, -1.16, 1.1, "asse_scura_a"), (DOOR_H + 0.43, DOOR_H + 0.68, -1.1, 1.18, "asse_scura_c")):
+		m.extrude([(sx, y0, za), (sx, y0 + 0.01, zb), (sx, y1, zb - 0.03), (sx, y1 - 0.012, za + 0.03)], (-0.07, 0, 0), col)
+	for z in (-0.98, 0.98):
+		m.box((sx - 0.095, DOOR_H + 0.12, z - 0.035), (sx, DOOR_H + 0.72, z + 0.035), "ferro")
 
 
 def banco(m: Mesh, c: Mesh, xa: float, xb: float, za: float, zb: float) -> None:
