@@ -59,8 +59,7 @@ func _process(_delta: float) -> void:
 		color = SUSPICIOUS_COLOR
 	else:
 		text = "NASCOSTO"
-	var h: Household = WorldState.household_of(_player.current_house)
-	if PerceptionRules.light_at(GameClock.time.hour(), _player.is_indoor, h != null and h.lights_on) < 0.3:
+	if PerceptionRules.light_at(GameClock.time.hour(), _player.is_indoor, WorldState.lamps_on(_player)) < 0.3:
 		text += "  ·  buio"
 	if _player.current_house != &"" and _player.current_house != _player.character_id:
 		text += "  ·  casa d'altri"

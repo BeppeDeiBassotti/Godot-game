@@ -23,6 +23,7 @@ func register(registry: SaveRegistry) -> void:
 	registry.register(&"agenti", _save_agents, _load_agents, 30)
 	registry.register(&"contenitori", _save_containers, _load_containers, 40)
 	registry.register(&"mobili", _save_fixtures, _load_fixtures, 45)
+	registry.register(&"luci", _save_lights, _load_lights, 46)
 	registry.register(&"menti", _save_minds, _load_minds, 50)
 	registry.register(&"legge", _save_law, _load_law, 55)
 	registry.register(&"allarmi", _save_alarms, _load_alarms, 55)
@@ -110,6 +111,14 @@ func _save_fixtures() -> Dictionary:
 
 func _load_fixtures(d: Dictionary) -> void:
 	_w.fixtures.load_dict(d)
+
+
+func _save_lights() -> Dictionary:
+	return _w.lights.to_dict()
+
+
+func _load_lights(d: Dictionary) -> void:
+	_w.lights.load_dict(d)
 
 
 func _save_containers() -> Dictionary:

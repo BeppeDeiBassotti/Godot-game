@@ -83,7 +83,7 @@ LUOGHI_CASE = [
 
 # Case degli NPC: (proprietario, edificio). Per ognuna: "casa_<id>" al lavello (tag acqua e casa:
 # la fontanella di casa, preferita alle altre fonti) e "letto_<id>" accanto al letto, entrambi
-# del proprietario (owner_id), più una luce che la simulazione accende e spegne (world/house_light.gd).
+# del proprietario (owner_id). Le lampade sono in world/luci_stanze.gd, una per stanza.
 # Edifici che sono tutti casa (niente bottega sotto): il luogo di casa ha il nome dell'edificio.
 CASE_INTERE = {"baita_margaro"}
 
@@ -246,31 +246,13 @@ class Scene:
 			"travel_cost = 0.3"
 		)
 
-	def night_light(self, name: str, x: float, y: float, z: float) -> None:
-		"""Lampadina del bagno, sempre accesa e debole: di notte il gabinetto si vede
-		anche quando il resto della casa è spento."""
-		self.node(
-			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
-			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})\n"
-			"light_color = Color(1, 0.8, 0.55, 1)\nlight_energy = 0.8\nomni_range = 2.8"
-		)
-
 	def street_light(self, name: str, x: float, y: float, z: float) -> None:
 		"""Luce di un lampione: si accende da sola quando fa buio (world/luce_lampione.gd)."""
 		self.node(
 			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
 			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})\n"
-			f"visible = false\nlight_color = Color(1, 0.8, 0.52, 1)\nlight_energy = 0.0\nomni_range = 9.0\nomni_attenuation = 1.4\n"
+			f"visible = false\nlight_color = Color(1, 0.8, 0.52, 1)\nlight_energy = 0.0\nomni_range = 12.0\nomni_attenuation = 1.1\n"
 			f'script = ExtResource("{self.res("res://world/luce_lampione.gd", "Script")}")'
-		)
-
-	def house_light(self, name: str, house_id: str, x: float, y: float, z: float, energy: float = 1.4, reach: float = 6.0) -> None:
-		self.node(
-			f'[node name="{name}" type="OmniLight3D" parent="Luci"]\n'
-			f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:.3f}, {y:.3f}, {z:.3f})\n"
-			f"visible = false\nlight_color = Color(1, 0.78, 0.5, 1)\nlight_energy = {energy}\nomni_range = {reach}\n"
-			f'script = ExtResource("{self.res("res://world/house_light.gd", "Script")}")\n'
-			f'house_id = &"{house_id}"'
 		)
 
 
@@ -461,8 +443,6 @@ MATERIALI_SPARSI = {
 	"casa_giocatore": [Catasta("pioda", 10, 2, 0.5, 0.031, x=-0.3, z=-0.35, owner="player", anchor=(0, -1))],
 }
 NOMI_CONTENITORI = {"frigo": "Frigorifero", "credenza": "Credenza", "comodino": "Comodino", "baule": "Baule"}
-# Edifici con le luci alle finestre (il luogo è lo stesso nome dell'edificio).
-LUCI = ["casa_ernesto", "casa_rosa", "casa_don_livio", "casa_giulia", "casa_ottavio"]
 
 
 def _basis(x_axis, y_axis) -> list[tuple]:
@@ -839,13 +819,6 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {h / 2:.3f}, 0)\n"
 				f'shape = SubResource("{sid}")'
 			)
-		# vetri che brillano da fuori quando la casa ha la luce accesa (Household.lights_on)
-		if name in LUCI:
-			sc.node(
-				f'[node name="Finestre" type="Node" parent="Navigazione/Case/{name}"]\n'
-				f'script = ExtResource("{sc.res("res://world/luci_casa.gd", "Script")}")\n'
-				f'house_id = &"{name}"'
-			)
 
 
 def muri(house) -> str:
@@ -1044,11 +1017,14 @@ def main() -> None:
 			sc.place(f"letto_{other}", x, y, z, ["letto"], owner=other)
 		if "scala_giu" in punti:  # la baita è a un piano solo
 			sc.stair_link(f"Scala_{owner}", world(building, punti["scala_giu"]), world(building, punti["scala_su"]))
-		x, y, z = world(building, punti["dentro"])
-		sc.house_light(f"Luce_{owner}", home, x, y + 2.2, z)
-		if "luce_bagno" in punti:
-			x, y, z = world(building, punti["luce_bagno"])
-			sc.night_light(f"LuceBagno_{owner}", x, y, z)
+	# le lampade di ogni stanza (world/luci_stanze.gd) le appende il gioco dalla pianta delle stanze;
+	# qui solo dove il modello ha già la sua lampada a muro: i bagni
+	muro = [world(b, where[b][3]["luce_bagno"]) for b in sorted(where) if "luce_bagno" in where[b][3]]
+	sc.node(
+		'[node name="LuciStanze" type="Node3D" parent="."]\n'
+		f'script = ExtResource("{sc.res("res://world/luci_stanze.gd", "Script")}")\n'
+		"wall_lamps = Array[Vector3]([" + ", ".join(f"Vector3({x:.3f}, {y:.3f}, {z:.3f})" for x, y, z in muro) + "])"
+	)
 	ow = genera_case.casa_ottavio()[0].st.width
 	x, y, z = world("casa_ottavio", (-ow / 2 - 3.75, 0.0, 4.8))
 	sc.place("stalla", x, y, z, ["bagno"])  # c'è la latrina di Ottavio

@@ -156,6 +156,9 @@ var scene_works := WorldScenes.new(self)
 var checks := WorldChecks.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
+## Le lampade accese, stanza per stanza (si salva nella sezione `luci`), e chi le aggiorna.
+var lights := RoomLights.new()
+var light_watch := WorldLights.new(self)
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
 ## Le missioni (docs/sistemi/missioni.md): a che punto è il giocatore (si salva nella
@@ -331,6 +334,11 @@ var player_position := Vector3.ZERO
 ## null = niente. La scrive il mobile (world/), la legge _tick_player().
 var player_doing: NpcAction = null
 var _player_last_hours := -1.0
+
+
+## Dov'è `who` c'è una lampada accesa? (per la vista degli abitanti: PerceptionRules.light_at)
+func lamps_on(who: Character) -> bool:
+	return who.current_room != null and lights.is_lit(who.current_room.id)
 
 
 ## Un NPC è rimasto bloccato e ha rinunciato alla meta: resta nel registro
@@ -628,6 +636,7 @@ func _process(delta: float) -> void:
 	combat.watch_the_fallen(delta)
 	alarm_watch.update()
 	policing.update()
+	light_watch.tick(delta)
 	_tick_player(GameClock.time.total_hours)
 
 
