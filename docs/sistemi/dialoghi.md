@@ -30,6 +30,19 @@ Dove: `sim/dialogue/world_talk.gd`, piano in `docs/schede/11_dialoghi.md`.
 
 Chi sceglie COSA dire non scrive frasi. `WorldTalk.collect(mind, ctx)` raccoglie i fatti di conversazione (`TalkFact`: genere, importanza, situazione di frasario, segnaposto, chiave) da agenda, ricordi, meteo, ora e armi; `opening()` fa dire il più importante dopo il saluto, se `IntentTalk` non aveva già qualcosa (una volta al giorno per fatto: `NpcMind.told_player`; i riservati solo da `RESERVED_FROM`). Le parole passano sempre da `DialogueSession.say_or(situazione, …, ripiego, valori)`: situazioni facoltative `mondo_*` con ripiego in `WorldTalk.LINES`; le varianti per abitante le scrive il thread delle voci nei frasari, non qui. Una fonte nuova è una funzione `_qualcosa(out, mind, ctx)` in `collect()` e una riga in `LINES`. **Armi addosso al giocatore**: `ArmedRules.sight(ctx.player, in_casa_sua, ora)` (in mano; alla cintura = barra rapida, solo armi vere; un attrezzo è un'arma in casa d'altri o di notte) e `ArmedRules.stance()` (fegato di `Assault.courage` + stima: `CALM`, `WARY`, `AFRAID`); `ArmedRules.confront()` è l'unico posto dove un'arma vista tocca la mente (sospetto, una volta al giorno): lo usano `WorldTalk.armed_opening()` (prende il posto del saluto, lascia il ricordo `came_armed`, chiude il discorso se ha paura o è in casa sua) e `ArmedRules.notice()` (fuori dal dialogo, da `WorldState._check_armed()`: chi ti vede armato reagisce, lo dice ad alta voce con `WorldState.armed_seen` → `NpcVoice`, e davanti a un'arma da fuoco in mano chi ha paura scappa). Il giocatore visto dalla mente è `ctx.player` (`AgentState`). In F3: "direbbe: …".
 
+## I ricordi lunghi
+
+Dove: `sim/dialogue/old_memories.gd` (`OldMemories`, una fonte di `WorldTalk.collect()`), battute in `tools/voci/ricordi/<abitante>.gd` (Bill nel suo JSON).
+
+Quello che il giocatore ha fatto ieri lo commentano `mondo_ricordo_bene` / `mondo_ricordo_male`. Dopo `OLD_DAYS` (3 giorni) il fatto diventa un **ricordo lungo**: la famiglia del verbo sceglie la situazione (`passato_morto`, `_spari`, `_botte`, `_botte_altri`, `_furto`, `_minaccia`, `_tradito`, `_insulto`, `_bestia`, `_salvato`, `_aiuto`, `_compagnia`, `_abitudine`, `_perdonato`).
+
+- Esce dopo il saluto, il più pesante per primo; mai due nello stesso giorno, e lo stesso non prima di `EVERY_DAYS` (6 giorni): le date stanno in `NpcMind.told_player`, già salvato.
+- Conta il **peso** del ricordo, non quanto è vivo: anche un fatto sbiadito, se l'abitante lo sa ancora (`MemoryStore`), può tornare fuori.
+- **Acqua passata** (`passato_perdonato`): il giocatore ha chiesto scusa, o adesso l'abitante gli vuole bene. Non vale per i segni e per morti, spari e pestaggi di altri (`UNFORGIVEN`).
+- Chi maschera o nasconde quando è ferito tace, tranne che per un segno. I riservati parlano solo dei fatti pesanti. Con chi non gli va a genio nessuno fa il nostalgico.
+- `{quando}` è un avverbio ("qualche giorno fa", "la settimana scorsa"): nelle battute non va mai dopo "di", "da" o "dopo" (si scrive "di quella volta", "da quel giorno").
+- Un verbo nuovo che merita di essere ricordato è una riga in `TO_ME` o `TO_OTHERS`. Test: `test_old_memories.gd`.
+
 ## La sfida per le cose d'altri
 
 Dove: `sim/dialogue/challenge.gd`, scheda 11 sezione 2c.
