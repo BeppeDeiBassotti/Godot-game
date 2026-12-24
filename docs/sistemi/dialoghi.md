@@ -282,7 +282,7 @@ Controlli: `InkSceneCheck` percorre **tutte** le strade (ogni riga, anche spenta
 
 **Nel gioco ci sono tutte le 22 scene di `docs/storia/scene.md`**, più tre brevi seguiti (`carta_buona`, `tre_anni_di_posta`, `la_nipote`). La tabella in fondo a quel documento dice quando può succedere ognuna.
 
-**Come comincia una scena** (`WorldScenes`, `autoload/world_scenes.gd`): solo con chi hai già conosciuto, sveglio, non ostile, che non ti evita e non ha un torto di cui chiederti conto; mai alla porta, sulla soglia, davanti all'appuntato che ti interroga o in una stanza d'altri.
+**Come comincia una scena** (`WorldScenes`, `autoload/world_scenes.gd`): solo con chi hai già conosciuto, sveglio, non ostile, che non ti evita e non ha un torto di cui chiederti conto; mai alla porta, sulla soglia, davanti all'appuntato che ti interroga, mentre ti insegue o in una stanza d'altri.
 - *al saluto* (`greeting()`): parte quando gli parli;
 - *incontro* (`wants_to_approach()`, chiesto da `NpcApproach` dopo le intenzioni e le sfide): ti viene incontro lui se siete nello stesso luogo; se gli parli prima tu, parte lo stesso;
 - *riga* (`DialogueSession.scene_row`, `DialogueOption.Kind.SCENE`): una riga in cima al menu.

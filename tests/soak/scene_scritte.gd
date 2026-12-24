@@ -106,6 +106,10 @@ func _starts() -> void:
 		_problems.append("Nino non ti viene incontro (azione %s)" % npc.mind.current.id if npc.mind.current != null else "Nino non ti viene incontro")
 	if _world.scene_works.wants_to_approach(npc.mind, &"bosco") != null:
 		_problems.append("Nino ti viene incontro anche se sei altrove")
+	_world.law.pursuit = AgentState.PLAYER_ID
+	if _world.scene_works.wants_to_approach(npc.mind, &"piazzetta") != null:
+		_problems.append("Nino ti ferma mentre l'appuntato ti insegue")
+	_world.law.pursuit = &""
 
 
 ## Finisce di scrivere e legge tutto quello che c'è da leggere.

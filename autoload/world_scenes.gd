@@ -75,6 +75,8 @@ func ready(mind: NpcMind, starts: StringName, here: StringName = &"") -> TalkSce
 	if mind == null or not _has_scene(mind.npc_id, starts) or not _w.player_knowledge.has_met(mind.npc_id):
 		return null
 	var me := AgentState.PLAYER_ID
+	if _w.law.pursuit == me:
+		return null  # l'appuntato gli corre dietro: non è il momento
 	if mind.is_asleep() or mind.hostility_toward(me) != Hostility.Level.NONE or Offense.shuns(mind, me) or ExplainTalk.pending(mind, me) != null:
 		return null
 	return (_w.scenes as SceneBook).pick(library, mind.npc_id, starts, values(mind, here))
