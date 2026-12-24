@@ -121,7 +121,7 @@ func latest_slot() -> String:
 ## posto di quello vecchio, che resta come .bak: se il gioco si chiude a metà, il
 ## salvataggio di prima è ancora intero.
 func save_game(slot: String = SLOT_MANUAL) -> bool:
-	if busy or not _in_village():
+	if busy or not _in_village() or _player_dead():
 		return false
 	_name_pickups()
 	var t := GameClock.time
@@ -142,6 +142,12 @@ func save_game(slot: String = SLOT_MANUAL) -> bool:
 	DirAccess.rename_absolute(path + ".tmp", path)
 	saved.emit(slot)
 	return true
+
+
+## Da morti non si salva: una partita così non si potrebbe riprendere (Survival).
+func _player_dead() -> bool:
+	var player := get_tree().get_first_node_in_group(&"player") as Character
+	return player != null and player.is_dead()
 
 
 ## Carica la casella `slot`: ricarica la scena e ci versa sopra lo stato salvato.

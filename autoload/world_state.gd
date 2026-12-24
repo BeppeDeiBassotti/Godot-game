@@ -172,6 +172,8 @@ var waves := WaveState.new()
 ## Il Lungo si accende dal menu di pausa: di base è spento (per chi non ama l'horror). È una
 ## preferenza di chi gioca, non della partita: sta in GAME_SETTINGS_PATH, non nel salvataggio.
 var stalker_enabled := false
+## La modalità di gioco (Esc, Gameplay): vero = Survival (SurvivalRules), falso = Highlander.
+var survival := false
 const GAME_SETTINGS_PATH := "user://impostazioni_gioco.cfg"
 ## Contenitori (comodini, bauli, frighi): id -> {inventory, place, owner}.
 var containers: Dictionary = {}
@@ -194,6 +196,7 @@ func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
 		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))
+		survival = bool(cfg.get_value("gioco", "survival", false))
 
 
 ## Dopo un caricamento: dimentica i conti del momento (tick, porte già allineate,
@@ -796,6 +799,15 @@ func set_stalker_enabled(on: bool) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(GAME_SETTINGS_PATH)
 	cfg.set_value("gioco", "lungo", on)
+	cfg.save(GAME_SETTINGS_PATH)
+
+
+## Sceglie la modalità Survival o Highlander e la ricorda per le prossime partite.
+func set_survival(on: bool) -> void:
+	survival = on
+	var cfg := ConfigFile.new()
+	cfg.load(GAME_SETTINGS_PATH)
+	cfg.set_value("gioco", "survival", on)
 	cfg.save(GAME_SETTINGS_PATH)
 
 
