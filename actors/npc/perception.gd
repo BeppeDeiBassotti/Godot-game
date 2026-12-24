@@ -139,6 +139,8 @@ func _ask_in_room(target: Character, npc: Character, mind: NpcMind, event: RoomR
 		return
 	if PlayerTalk.is_busy(mind) or Hostility.rank(mind.hostility_toward(target.character_id)) >= Hostility.rank(Hostility.Level.WARNING):
 		return  # sta facendo altro di serio, o con lui non parla più
+	if WorldState.law.pursuit == target.character_id:
+		return  # l'appuntato gli corre dietro: non è il momento di fermarlo a spiegarsi
 	if not CallOut.can_call(npc.global_position.distance_to(target.global_position), _same_building(npc, target)):
 		return
 	target.velocity = Vector3.ZERO
