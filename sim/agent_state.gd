@@ -146,6 +146,34 @@ func equipped_in(slot: StringName) -> ItemInstance:
 	return _hands.get(slot)
 
 
+## Le braccia ferite permettono di tenere `item` lì (Survival, Wounds.arm_out)? Con un
+## braccio solo c'è una mano sola, la principale, e niente cose a due mani; senza
+## braccia si riesce appena a stringere una benda coi denti.
+func can_hold(item: ItemInstance, slot: StringName) -> bool:
+	if item == null or slot == SLOT_BACK:
+		return true
+	match condition.wounds.working_arms():
+		2:
+			return true
+		1:
+			return slot == SLOT_MAIN and not needs_two_hands(item)
+	return slot == SLOT_MAIN and FirstAid.is_medicine(item.item_id)
+
+
+## Perché non lo può tenere, a parole ("" = può).
+func why_not_hold(item: ItemInstance, slot: StringName) -> String:
+	if can_hold(item, slot):
+		return ""
+	if condition.wounds.working_arms() == 0:
+		return "Non riesci a usare le braccia."
+	return "Ci vogliono due mani, e un braccio non lo usi." if needs_two_hands(item) else "Quel braccio non lo usi: hai una mano sola."
+
+
+static func needs_two_hands(item: ItemInstance) -> bool:
+	var weapon := WeaponData.for_item(item.item_id)
+	return (weapon != null and weapon.two_handed) or (item.definition != null and item.definition.is_bulky())
+
+
 ## In quale slot si trova l'oggetto (&"" = solo nell'inventario).
 func slot_of(item: ItemInstance) -> StringName:
 	if item == null:
@@ -163,6 +191,8 @@ func equip(item: ItemInstance, slot: StringName) -> bool:
 	if not SLOTS.has(slot):
 		return false
 	if item != null and not inventory.has(item):
+		return false
+	if not can_hold(item, slot):
 		return false
 	if item == equipped_in(slot):
 		return true
@@ -199,6 +229,8 @@ func swap_hands() -> bool:
 	var main: ItemInstance = _hands[SLOT_MAIN]
 	var off: ItemInstance = _hands[SLOT_OFF]
 	if main == null and off == null:
+		return false
+	if condition.wounds.working_arms() < 2:
 		return false
 	var index := hotbar.pile_index(main) if hotbar != null and main != null else (hotbar.selected if hotbar != null else -1)
 	if hotbar != null and main != null:

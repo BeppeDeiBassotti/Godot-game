@@ -33,8 +33,9 @@ const SLEEP_DECAY := 0.4
 const RESTED := 98.0
 
 ## Gli abitanti non muoiono di stenti (la morte è per sempre: un baco non deve
-## svuotare il paese): la fame e la sete li lasciano deboli, non sotto questa salute.
-const NPC_STARVING_FLOOR := 15.0
+## svuotare il paese), e nemmeno il giocatore in Highlander: fame e sete lasciano
+## deboli, non sotto questa salute. In Survival uccidono (SurvivalRules).
+const STARVING_FLOOR := 15.0
 ## Danno per ora di gioco con la fame o la sete a zero (la salute torna da sola
 ## di AgentCondition.REGEN_PER_HOUR: a zero si va giù di 4 punti l'ora per bisogno).
 const STARVING_DAMAGE := 6.0
@@ -171,7 +172,7 @@ static func hours_needed(agent: AgentState, action: NpcAction) -> float:
 ## Quello che succede quando un bisogno è a zero, dopo che i bisogni sono calati
 ## (la chiama AgentState.decay_needs, per tutti). `hours_at_zero`: per ogni bisogno,
 ## quante delle ore appena passate le ha passate a zero. Fame e sete a zero tolgono
-## salute (agli abitanti fino a NPC_STARVING_FLOOR); la vescica a zero "si svuota da
+## salute (fino a STARVING_FLOOR; in Survival il giocatore ne muore); la vescica a zero "si svuota da
 ## sola": igiene a terra e umore giù (AgentState.accidents conta quante volte).
 static func hardship(agent: AgentState, hours_at_zero: Dictionary) -> void:
 	if agent == null:
@@ -179,8 +180,10 @@ static func hardship(agent: AgentState, hours_at_zero: Dictionary) -> void:
 	var hurt := 0.0
 	for id: StringName in [&"fame", &"sete"]:
 		hurt += STARVING_DAMAGE * float(hours_at_zero.get(id, 0.0))
-	if agent.id != AgentState.PLAYER_ID:
-		hurt = minf(hurt, maxf(agent.condition.health - NPC_STARVING_FLOOR, 0.0))
+	if agent.condition.harsh:
+		hurt = SurvivalRules.starving_damage(float(hours_at_zero.get(&"sete", 0.0)), float(hours_at_zero.get(&"fame", 0.0)))
+	else:
+		hurt = minf(hurt, maxf(agent.condition.health - STARVING_FLOOR, 0.0))
 	if hurt > 0.0:
 		agent.condition.suffer(hurt, CAUSE_STARVED)
 	var bladder: Need = agent.needs.get(BLADDER)

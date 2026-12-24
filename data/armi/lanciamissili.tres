@@ -10,6 +10,7 @@ damage = 0.0
 fire_interval = 1.0
 impulse = 0.0
 noise_radius = 250.0
+two_handed = true
 magazine_size = 1
 reload_time = 3.2
 pellets = 1
