@@ -755,6 +755,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	candele: list = []  # le candele dell'altare: oggetti veri (della chiesa, cioè di don Livio)
 	for x in (-0.6, 0.6):
 		oggetto(candele, "candela", x, 1.15, zp + 1.35, 0.0, "don_livio")
+	oggetto(candele, "fiammiferi", 0.42, 1.15, zp + 1.35, 0.3, "don_livio")
 	extra.box((-0.06, 2.0, zp), (0.06, 3.8, zp + 0.06), "legno_scuro")
 	extra.box((-0.5, 3.1, zp), (0.5, 3.22, zp + 0.06), "legno_scuro")
 	# banchi ai due lati della navata, con i posti a sedere rivolti all'altare (−Z)
