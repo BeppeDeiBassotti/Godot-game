@@ -99,6 +99,10 @@ func _say_wounds() -> void:
 			text += ". Le gambe non ti reggono."
 		elif w.limps():
 			text += ". Zoppichi."
+		if w.working_arms() == 0:
+			text += " Non riesci a usare le braccia."
+		elif w.working_arms() == 1:
+			text += " Il %s non lo usi più." % Wounds.NAMES[Wounds.ARM_R if w.arm_out(Wounds.ARM_R) else Wounds.ARM_L]
 		if w.is_bleeding():
 			text += " Perdi sangue: fasciati con delle bende, o vai dal medico."
 		for c in _player.get_children():

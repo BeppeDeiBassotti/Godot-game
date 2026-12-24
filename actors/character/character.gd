@@ -284,6 +284,8 @@ func jump(from_air := false) -> bool:
 		return false
 	if not GrabRules.may_run(_grab.carried_definition()):
 		return false  # con una sedia in braccio non si salta
+	if agent != null and not agent.condition.wounds.may_jump():
+		return false
 	velocity.y = jump_velocity
 	jumped.emit()
 	return true
@@ -367,6 +369,11 @@ func drop(item: ItemInstance = null) -> Pickup:
 ## regole in GrabRules, gesto in CharacterGrab). Restituisce "" se ci riesce, altrimenti
 ## il motivo (troppo pesante, qualcuno ci è seduto) o "" se semplicemente non si può.
 func grab(target: Pickup) -> String:
+	var arms := agent.condition.wounds.working_arms() if agent != null else 2
+	if arms == 0:
+		return "Non riesci a usare le braccia."
+	if arms == 1 and target != null and not GrabRules.may_run(target.definition):
+		return "Ci vogliono due mani, e un braccio non lo usi."
 	return _grab.grab(target)
 
 
@@ -400,6 +407,29 @@ func grab_anchor() -> Transform3D:
 ## lo zaino quando le cose non ci starebbero più).
 func equip(item: ItemInstance, slot: StringName = AgentState.SLOT_MAIN) -> bool:
 	return agent != null and agent.equip(item, slot)
+
+
+## Dopo una ferita alle braccia (Survival): cade quello che non si riesce più a tenere.
+## `hand` è la mano colpita (&"" = nessuna); se era la destra, la sinistra diventa quella
+## che si usa e ci resta quello che teneva.
+func lose_grip(hand: StringName = &"") -> void:
+	if agent == null:
+		return
+	release_grab()
+	if hand != &"":
+		_let_fall(hand)
+	var off := agent.equipped_in(AgentState.SLOT_OFF)
+	if off != null and not agent.can_hold(off, AgentState.SLOT_OFF):
+		if agent.equipped_in(AgentState.SLOT_MAIN) != null or not equip(off, AgentState.SLOT_MAIN):
+			_let_fall(AgentState.SLOT_OFF)
+	if not agent.can_hold(agent.equipped_in(AgentState.SLOT_MAIN), AgentState.SLOT_MAIN):
+		_let_fall(AgentState.SLOT_MAIN)
+
+
+func _let_fall(slot: StringName) -> void:
+	var item := agent.equipped_in(slot)
+	if item != null and drop(item) == null:
+		equip(null, slot)  # non si può posare adesso: almeno non è più in mano
 
 
 ## In quale slot è l'oggetto (&"" = solo nell'inventario).
@@ -510,8 +540,10 @@ func horizontal_speed() -> float:
 func current_speed() -> float:
 	var w := wounds()
 	if w != null and not w.can_stand():
-		return Wounds.CRAWL_SPEED * drag_slow  # le gambe non tengono: si trascina a terra
+		return w.crawl_speed() * drag_slow  # le gambe non tengono: si trascina a terra
 	var hurt := w.speed_factor() if w != null else 1.0
+	if agent != null and agent.condition.harsh:
+		hurt *= SurvivalRules.needs_speed(agent.needs)  # affamato, assetato o senza sonno
 	return _base_speed() * hurt * substance_speed() * GrabRules.speed_factor(_grab.carried_weight()) * drag_slow * mood_pace
 
 

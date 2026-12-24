@@ -85,6 +85,9 @@ var damage: Dictionary = {}
 var bleeding: Dictionary = {}
 ## Chi ha fatto l'ultima ferita (&"" = nessuno, o non si sa): chi soccorre ne ha paura.
 var by: StringName = &""
+## Regole della modalità Survival (SurvivalRules), solo per il giocatore. Non si salva:
+## la rimette AgentCondition.harsh.
+var harsh := false
 
 
 ## La parte colpita da un punto: `k` = altezza dai piedi in frazione dell'altezza del
@@ -132,6 +135,9 @@ func hit(part: StringName, amount: float, kind: StringName, attacker_id: StringN
 			after = minf(after, maxf(before, BLUNT_MAX))
 		&"sparo":
 			after = maxf(after, BULLET_AT_LEAST)
+		&"lama":
+			if harsh and amount >= SCRATCH_FROM:
+				after = maxf(after, WOUND_FROM)  # in Survival una lama taglia davvero
 	damage[part] = after
 	if BLEEDING_KINDS.has(kind) and level(part) >= Level.WOUND:
 		bleeding[part] = true
@@ -163,6 +169,8 @@ func is_empty() -> bool:
 func can_stand() -> bool:
 	var l := level(LEG_L)
 	var r := level(LEG_R)
+	if harsh:
+		return l < Level.WOUND or r < Level.WOUND  # su una gamba sola si va, pianissimo
 	return l < Level.SEVERE and r < Level.SEVERE and not (l >= Level.WOUND and r >= Level.WOUND)
 
 
@@ -177,8 +185,36 @@ func speed_factor() -> float:
 	if not can_stand():
 		return 0.0
 	if limps():
-		return LIMP_SEVERE_SPEED if maxi(level(LEG_L), level(LEG_R)) >= Level.SEVERE else LIMP_SPEED
+		var severe := maxi(level(LEG_L), level(LEG_R)) >= Level.SEVERE
+		if harsh:
+			return SurvivalRules.LIMP_SEVERE_SPEED if severe else SurvivalRules.LIMP_SPEED
+		return LIMP_SEVERE_SPEED if severe else LIMP_SPEED
 	return 1.0
+
+
+## Metri al secondo di chi striscia.
+func crawl_speed() -> float:
+	return SurvivalRules.CRAWL_SPEED if harsh else CRAWL_SPEED
+
+
+## Può saltare? In Survival non con una gamba ferita.
+func may_jump() -> bool:
+	return not harsh or not limps()
+
+
+## Il braccio è fuori uso? Solo in Survival, da una ferita in su.
+func arm_out(part: StringName) -> bool:
+	return harsh and level(part) >= Level.WOUND
+
+
+## Le braccia che si possono usare (0..2).
+func working_arms() -> int:
+	return int(not arm_out(ARM_L)) + int(not arm_out(ARM_R))
+
+
+## Perde sangue e non ha una mano per fasciarsi bene: ha bisogno di qualcuno.
+func helpless() -> bool:
+	return is_bleeding() and working_arms() == 0
 
 
 ## Può correre? Non zoppicando né strisciando.
@@ -227,7 +263,8 @@ func is_bleeding() -> bool:
 func bleed_rate() -> float:
 	var rate := 0.0
 	for part: StringName in bleeding:
-		var per := float(BLEED_PER_HOUR.get(level(part), 0.0))
+		var table := SurvivalRules.BLEED_PER_HOUR if harsh else BLEED_PER_HOUR
+		var per := float(table.get(level(part), 0.0))
 		rate += per * (BLEED_CORE if part == HEAD or part == TORSO else 1.0)
 	return rate
 
@@ -262,7 +299,7 @@ func mend(hours: float) -> void:
 	if hours <= 0.0 or damage.is_empty():
 		return
 	for part: StringName in damage.keys():
-		var left := float(damage[part]) - MEND_PER_HOUR * hours
+		var left := float(damage[part]) - (SurvivalRules.MEND_PER_HOUR if harsh else MEND_PER_HOUR) * hours
 		if left < SCRATCH_FROM:
 			damage.erase(part)
 		else:
