@@ -29,11 +29,11 @@ static func can_call(distance: float, same_building: bool) -> bool:
 
 
 ## Il dialogo è stato aperto dall'abitante e aspetta ancora una risposta: la domanda
-## sulle scale, il colloquio con l'appuntato, il "perché l'hai fatto?" dell'allarme.
+## sulle scale, "cosa ci fai qui?", il colloquio con l'appuntato, il "perché l'hai fatto?" dell'allarme.
 static func pending(s: DialogueSession) -> bool:
 	if s == null or s.over:
 		return false
-	return not s.threshold.is_empty() or not s.alarm_ask.is_empty() \
+	return not s.threshold.is_empty() or not s.trespass.is_empty() or not s.alarm_ask.is_empty() \
 			or (not s.law_ask.is_empty() and String(s.law_ask.get("outcome", "")) == "")
 
 
@@ -45,6 +45,7 @@ static func keep_distance(forced: bool) -> float:
 ## Il giocatore ha chiuso (Esc) un dialogo forzato senza rispondere: ha tirato dritto.
 ## Restituisce la situazione della battuta che l'abitante gli grida dietro, o &"".
 ## - Sulle scale: come la riga "[Fai finta di niente e sali]" (ThresholdTalk.ignore).
+## - In una stanza o nel cortile d'altri: come "[Fai finta di niente]" (TrespassTalk.ignore).
 ## - Con l'appuntato: è resistenza, come "Io con lei non vengo" (LawTalk.walk_off).
 ## - Dopo un allarme: non ha voluto spiegarsi; lo decide AlarmTalk come un "non rispondo".
 static func walked_off(s: DialogueSession, ctx: WorldContext) -> StringName:
@@ -52,6 +53,8 @@ static func walked_off(s: DialogueSession, ctx: WorldContext) -> StringName:
 		return &""
 	if not s.threshold.is_empty():
 		return ThresholdTalk.ignore(s, ctx)
+	if not s.trespass.is_empty():
+		return TrespassTalk.ignore(s, ctx)
 	if not s.law_ask.is_empty():
 		return LawTalk.walk_off(s)
 	return &""
@@ -61,4 +64,6 @@ static func walked_off(s: DialogueSession, ctx: WorldContext) -> StringName:
 static func fallback(situation: StringName) -> String:
 	if ThresholdRules.LINES.has(situation):
 		return ThresholdRules.LINES[situation]
+	if TrespassTalk.LINES.has(situation):
+		return TrespassTalk.LINES[situation]
 	return LawTalk.LINES.get(situation, "Ehi!")

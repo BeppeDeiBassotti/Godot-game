@@ -22,6 +22,12 @@ func reset() -> void:
 	seen_hour = -1.0
 
 
+## Fuori dalla stanza il conto cala, ma il tempo in più che gli è stato lasciato per
+## andarsene (ore sotto zero, TrespassTalk.settle) resta.
+func cool(delta_hours: float) -> void:
+	hours = maxf(minf(hours, 0.0), hours - delta_hours)
+
+
 func to_dict() -> Dictionary:
 	return {"room": String(room_id), "hours": hours, "stage": RoomRules.Stage.keys()[stage], "seen": seen_hour}
 

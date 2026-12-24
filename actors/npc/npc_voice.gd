@@ -248,7 +248,8 @@ func _on_yard_event(owner_id: StringName, who: StringName, situation: StringName
 ## L'ha visto in una stanza di casa sua dove non deve stare (RoomRules): lo rimanda di
 ## là, gli chiede cosa cerca, lo mette alla porta.
 func _on_room_event(owner_id: StringName, who: StringName, situation: StringName, room_name: String) -> void:
-	if owner_id != _npc.mind.npc_id:
+	# se l'ha fermato aprendo il dialogo (TrespassTalk) le parole sono già lì
+	if owner_id != _npc.mind.npc_id or DialogueBox.talking_with(_npc):
 		return
 	_npc.say_line(LineGrammar.finish(_npc.line_for(situation, RoomRules.fallback_line(situation), who), {"stanza": room_name}))
 	_npc.look_at_for(who, 2.5)

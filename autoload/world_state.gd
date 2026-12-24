@@ -661,7 +661,7 @@ func knock_on_door(owner_id: StringName, visitor: Character, door: Node3D) -> vo
 
 
 ## L'ospite di uno di casa è ospite di tutti: chi l'ha fatto entrare l'ha detto agli altri.
-func _share_guest(host: NpcMind, visitor_id: StringName) -> void:
+func share_guest(host: NpcMind, visitor_id: StringName) -> void:
 	var h := household_of(host.npc_id)
 	if h == null:
 		return
@@ -679,7 +679,7 @@ func report_intrusion(intruder_id: StringName, owner_id: StringName, verdict := 
 	var host: NpcMind = minds.get(owner_id)
 	if host == null:
 		return
-	_share_guest(host, intruder_id)
+	share_guest(host, intruder_id)
 	var now: float = GameClock.time.total_hours
 	var warned := room != null
 	var reaction := VisitRules.on_intruder(host, intruder_id, now, RoomRules.anger_extra(verdict, room, now) if warned else 0.0, warned)
