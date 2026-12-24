@@ -13,6 +13,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Le accendi anche tu** (PR #360): a casa tua e nei bagni la luce si accende entrando; altrove guarda la lampada e premi E. In una stanza accesa gli abitanti ti vedono meglio.
 - **Finestre accese stanza per stanza** (PR #360): di notte da fuori si capisce in quale stanza c'è qualcuno sveglio, e da vicino si vede dentro.
 - **Sole, tramonto e notte rifatti** (PR #360): il sole è più basso e fa ombre lunghe, il tramonto è caldo e dura fino alle 19:30 circa (prima alle 18:30 era già notte), la notte è meno nera, le lanterne dei lampioni brillano e di giorno le stanze non sono più grigie.
+
 ### Dialoghi
 - **Gli abitanti si ricordano di te dopo settimane** (PR #357): chi hai salvato, picchiato, derubato, minacciato, insultato o tradito ogni tanto te lo ritira fuori, giorni o mesi dopo, con parole sue. Vale anche per il bello: un favore, una serata in compagnia, il fatto che passi sempre. Se hai chiesto scusa o adesso ti vuole bene, è acqua passata; morti e spari in piazza no.
 - **Ogni segreto ha le sue battute** (PR #357): chi metti davanti al suo segreto non risponde più con una frase buona per tutto. Ammette raccontando com'è andata, nega con la sua scusa, ringrazia o paga a modo suo. L'appuntato ha due risposte per ogni reato che gli denunci, con la prova e senza.
