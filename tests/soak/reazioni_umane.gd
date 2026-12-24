@@ -124,6 +124,26 @@ func _open_spot(distance: float) -> Vector3:
 	return _chair_home + Vector3.RIGHT * distance
 
 
+## Il giocatore è fermo nell'orto: Ernesto arriva lì accanto e apre la domanda.
+func _step_yard_talk() -> void:
+	var approach: Object = _ernesto.get(&"approach")
+	_place(_ernesto, _player.global_position + Vector3(1.5, 0.0, 0.0))
+	approach.call(&"call_over", _player)
+	for i in 40:
+		approach.call(&"update", 0.05, _player, &"")
+	var box := get_first_node_in_group(&"dialogue_box")
+	var s: DialogueSession = box.get(&"session") if box != null else null
+	_check(s != null and not s.trespass.is_empty(), "gli si avvicina e gli chiede conto nel dialogo (%s)" % (s.npc_line if s != null else "nessun dialogo"))
+	if s == null:
+		return
+	for o in s.options():
+		if o.move == TrespassTalk.Move.SORRY:
+			s.choose_option(o, _ws.call(&"make_context"), _ws.get(&"rng"))
+			break
+	box.call(&"close")
+	_check(_mind.awareness_of(P).loiter_hours <= 0.0, "si scusa: ha di nuovo tutto il tempo di andarsene")
+
+
 func _level() -> Hostility.Level:
 	return _mind.hostility_toward(P)
 
@@ -157,6 +177,8 @@ func _run_step() -> bool:
 		3:
 			_check(_yard.size() == 1 and _yard[0] == &"cortile_chiede", "dopo un bel po' nell'orto gli chiede cosa ci fa (%s)" % [_yard])
 			_check(Hostility.rank(_level()) <= Hostility.rank(Hostility.Level.SUSPICIOUS), "e non lo tratta da ladro (%s)" % Hostility.Level.keys()[_level()])
+			# 2b. gli va incontro e apre il dialogo: "cosa ci fai lì?" (TrespassTalk)
+			_step_yard_talk()
 			# 3. la sedia di Don Livio
 			_mind.relationships.erase(P)
 			_mind.awareness.erase(P)

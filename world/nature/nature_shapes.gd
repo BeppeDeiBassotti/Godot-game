@@ -236,23 +236,89 @@ static func broadleaf(seed_value: int, height: float, dark: Color, light: Color,
 	return _commit(st)
 
 
-## Betulla: tronco bianco a bande scure (colore della faccia, non strisce sopra) e chioma leggera.
+## I tre piani della chioma della betulla, dal basso: quanto sporge, a che altezza, quanto è grosso
+## un grumo (parti dell'altezza).
+const BIRCH_OUT: Array[float] = [0.12, 0.115, 0.07]
+const BIRCH_Y: Array[float] = [0.52, 0.66, 0.79]
+const BIRCH_SIZE: Array[float] = [0.125, 0.12, 0.095]
+
+
+## Betulla: tronco chiaro e liscio con qualche segno scuro, corto e sottile, sparso qua e là
+## (sono facce della corteccia, non fasce attorno al tronco); piede scuro e chioma leggera.
 static func birch(seed_value: int, height: float, far := false) -> ArrayMesh:
 	var st := _begin(seed_value)
-	var white := Color(0.92, 0.9, 0.84)
-	var dark := Color(0.2, 0.2, 0.2)
-	_trunk(st, Vector3(0, -0.3, 0), Vector3(0, height * 0.75, 0), height * 0.035, height * 0.02, white, white, 4 if far else 6, Vector3(0.25, 0, 0.1), 9,
-		[[0.15, 0.22, dark], [0.38, 0.43, dark], [0.6, 0.64, dark], [0.8, 0.85, dark]])
+	var crown := Vector3(_rng.randf_range(-0.04, 0.04), 0, _rng.randf_range(-0.04, 0.04)) * height
+	_birch_trunk(st, height, crown, far)
 	_rng.seed = seed_value * 7 + 2
-	var g0 := Color(0.34, 0.6, 0.16)
-	var g1 := Color(0.72, 0.9, 0.28)
-	for k in 5:
-		var a := TAU * k / 5.0 + _rng.randf() * 0.4
-		var p := Vector3(cos(a) * height * 0.12, height * _rng.randf_range(0.6, 0.85), sin(a) * height * 0.12)
-		var s := height * _rng.randf_range(0.11, 0.15)
-		_blob(st, p, Vector3(s, s * 1.15, s), g0, g1, height * 0.45, height)
-	_blob(st, Vector3(0.1, height * 0.9, 0), Vector3(height * 0.12, height * 0.14, height * 0.12), g0, g1, height * 0.45, height)
+	var g0 := Color(0.2, 0.36, 0.06)
+	var g1 := Color(0.56, 0.7, 0.16)
+	# chioma stretta e allungata, a grumi piccoli su tre piani, col tronco che si vede tra uno e l'altro
+	var turn := _rng.randf() * TAU
+	for k in 9:
+		var level := floori(k / 3.0)
+		var a := turn + TAU * k / 3.0 + level * 1.05 + _rng.randf_range(-0.25, 0.25)
+		var out := height * BIRCH_OUT[level] * _rng.randf_range(0.9, 1.15)
+		var y := height * (BIRCH_Y[level] + _rng.randf_range(-0.03, 0.03))
+		var s := height * BIRCH_SIZE[level] * _rng.randf_range(0.75, 1.2)
+		var p := crown * (y / height) + Vector3(cos(a) * out, y, sin(a) * out)
+		if not far:
+			var fork := crown * (y / height) + Vector3(0, y - height * 0.13, 0)
+			_trunk(st, fork, p, height * 0.009, height * 0.004, Color(0.45, 0.42, 0.38), Color(0.3, 0.26, 0.22), 4, Vector3.ZERO, 1)
+		_blob(st, p, Vector3(s, s * 0.85, s), g0, g1, height * 0.42, height, 0.15, not far and k % 2 == 0)
+	var top := height * 0.09
+	_blob(st, crown * 0.9 + Vector3(0, height * 0.9, 0), Vector3(top, top * 1.05, top), g0, g1, height * 0.42, height, 0.12, not far)
 	return _commit(st)
+
+
+## Il tronco della betulla: un solido unico a 8 lati. I segni scuri sono anelli bassi pochi
+## centimetri dove solo uno o due lati sono scuri, stretti ai capi come una lente.
+static func _birch_trunk(st: SurfaceTool, height: float, lean: Vector3, far: bool) -> void:
+	var white := Color(0.86, 0.84, 0.78)
+	var mark := Color(0.16, 0.14, 0.13)
+	var sides := 5 if far else 8
+	var top := height * 0.88
+	# quote degli anelli: [altezza, primo lato scuro, quanti lati] (-1 = nessun segno sopra quell'anello)
+	var levels: Array = [[-0.3, 0, sides], [height * 0.012, -1, 0]]
+	if not far:
+		var y := height * 0.07
+		var turn := _rng.randi() % sides
+		while y < height * 0.62:
+			var thick := height * _rng.randf_range(0.005, 0.011)
+			# girano attorno al tronco, così da ogni parte se ne vede qualcuno
+			turn += 2 + _rng.randi() % 3
+			levels.append([y, turn % sides, 1 + _rng.randi() % 2])
+			levels.append([y + thick, -1, 0])
+			y += thick + height * _rng.randf_range(0.01, 0.03)
+	levels.append([top, -1, 0])
+	var rings: Array = []
+	for l: Array in levels:
+		var y: float = l[0]
+		var t := clampf(y / top, 0.0, 1.0)
+		var r := height * lerpf(0.03, 0.008, t) * (1.35 if y < 0.0 else 1.0)
+		var c := Vector3(0, y, 0) + lean * t
+		var pts: Array[Vector3] = []
+		for s in sides:
+			var a := TAU * s / sides
+			pts.append(c + Vector3(cos(a), 0, sin(a)) * r)
+		rings.append(pts)
+	for i in rings.size() - 1:
+		var A: Array[Vector3] = rings[i]
+		var B: Array[Vector3] = rings[i + 1]
+		var first: int = levels[i][1]
+		var count: int = levels[i][2]
+		for s in sides:
+			var s2 := (s + 1) % sides
+			var dark := first >= 0 and posmod(s - first, sides) < count
+			var col := mark if dark else white
+			if i == 0:
+				col = Color(0.3, 0.27, 0.24)
+			_tri(st, A[s], B[s2], A[s2], col)
+			_tri(st, A[s], B[s], B[s2], col)
+	var bot: Array[Vector3] = rings[0]
+	var cap: Array[Vector3] = rings[rings.size() - 1]
+	for s in range(1, sides - 1):
+		_tri(st, bot[0], bot[s], bot[s + 1], mark)
+		_tri(st, cap[0], cap[s + 1], cap[s], white)
 
 
 ## Pioppo: chioma alta e stretta.
@@ -290,27 +356,6 @@ static func fir(seed_value: int, height: float, dark: Color, light: Color, slim 
 
 
 # --- sottobosco -----------------------------------------------------------
-
-## Cespuglio: 3–5 grumi, con qualche fiore. `far`: due grumi grossi, senza fiori.
-static func bush(seed_value: int, size: float, dark: Color, light: Color, blossom: Color = Color(0, 0, 0, 0), far := false) -> ArrayMesh:
-	var st := _begin(seed_value)
-	var n := 3 + _rng.randi() % 3
-	if far:
-		_blob(st, Vector3(-size * 0.12, size * 0.4, 0), Vector3(size * 0.62, size * 0.5, size * 0.55), dark, light.lerp(blossom, 0.25) if blossom.a > 0.0 else light, 0.0, size)
-		_blob(st, Vector3(size * 0.25, size * 0.38, size * 0.1), Vector3(size * 0.5, size * 0.42, size * 0.5), dark, light, 0.0, size)
-		return _commit(st)
-	for k in n:
-		var a := TAU * k / n + _rng.randf() * 0.6
-		var p := Vector3(cos(a) * size * 0.35, size * _rng.randf_range(0.3, 0.5), sin(a) * size * 0.35)
-		var s := size * _rng.randf_range(0.35, 0.5)
-		_blob(st, p, Vector3(s, s * 0.8, s), dark, light, 0.0, size)
-	if blossom.a > 0.0:
-		for k in 6:
-			var a := _rng.randf() * TAU
-			var p := Vector3(cos(a) * size * 0.55, size * _rng.randf_range(0.55, 0.85), sin(a) * size * 0.55)
-			_bud(st, p, size * 0.07, blossom)
-	return _commit(st)
-
 
 ## Fiore: bipiramide a 4 punte, solido chiuso.
 static func _bud(st: SurfaceTool, p: Vector3, r: float, col: Color) -> void:
@@ -493,6 +538,8 @@ const _AUTUMN0 := Color(0.6, 0.22, 0.05)
 const _AUTUMN1 := Color(0.98, 0.56, 0.12)
 ## Quante varianti ha ogni specie d'albero (cambiano forma e, per alcune, colore d'autunno).
 const VARIANTS := 3
+## I ciuffi alti del bosco, rispetto al modello: poco più alti dell'erba del prato.
+const TUFT_SHRUB := 0.6
 
 
 ## Albero di una specie (nome del modello: "abete_alto", "faggio"...), alto `height` metri.
@@ -521,19 +568,12 @@ static func tree(species: String, variant: int, height: float, far := false) -> 
 
 
 ## Arbusto del sottobosco (nome del modello: "arbusto_nocciolo"...), alto `size` metri.
+## Le forme dei cespugli stanno in `BushShapes`; qui le felci e i ciuffi d'erba.
 static func shrub(species: String, size: float, far := false) -> ArrayMesh:
 	var s := 500 + species.hash() % 100
 	match species.trim_prefix("arbusto_"):
-		"nocciolo":
-			return bush(s, size, Color(0.15, 0.4, 0.1), Color(0.5, 0.78, 0.2), Color(0, 0, 0, 0), far)
-		"rovo":
-			return bush(s, size, Color(0.12, 0.32, 0.1), Color(0.4, 0.66, 0.18), Color(0.55, 0.1, 0.35), far)
 		"felce":
 			return fern(s, size, far)
-		"ginepro":
-			return fir(s, size, Color(0.08, 0.3, 0.2), Color(0.3, 0.56, 0.32), 1.3, far)
-		"rododendro":
-			return bush(s, size, Color(0.1, 0.32, 0.12), Color(0.35, 0.62, 0.2), Color(0.95, 0.4, 0.65), far)
-		"sambuco":
-			return bush(s, size, Color(0.15, 0.42, 0.1), Color(0.55, 0.82, 0.25), Color(0.96, 0.94, 0.82), far)
-	return grass_tuft(s, size, 1 if far else 0)
+		"ciuffo":
+			return grass_tuft(s, size * TUFT_SHRUB, 1 if far else 0)
+	return BushShapes.bush(species.trim_prefix("arbusto_"), s, size, far)
