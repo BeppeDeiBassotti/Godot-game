@@ -9,10 +9,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Luce
-- **Una lampada in ogni stanza** (PR #NUM): col buio chi è sveglio accende la luce della stanza in cui sta e la spegne quando esce o va a dormire. Prima ogni casa aveva una sola luce al piano terra, e osteria, chiesa, botteghe e casa tua nessuna: per questo gli abitanti stavano al buio.
-- **Le accendi anche tu** (PR #NUM): a casa tua e nei bagni la luce si accende entrando; altrove guarda la lampada e premi E. In una stanza accesa gli abitanti ti vedono meglio.
-- **Finestre accese stanza per stanza** (PR #NUM): di notte da fuori si capisce in quale stanza c'è qualcuno sveglio, e da vicino si vede dentro.
-- **Sole, tramonto e notte rifatti** (PR #NUM): il sole è più basso e fa ombre lunghe, il tramonto è caldo e dura fino alle 19:30 circa (prima alle 18:30 era già notte), la notte è meno nera, le lanterne dei lampioni brillano e di giorno le stanze non sono più grigie.
+- **Una lampada in ogni stanza** (PR #360): col buio chi è sveglio accende la luce della stanza in cui sta e la spegne quando esce o va a dormire. Prima ogni casa aveva una sola luce al piano terra, e osteria, chiesa, botteghe e casa tua nessuna: per questo gli abitanti stavano al buio.
+- **Le accendi anche tu** (PR #360): a casa tua e nei bagni la luce si accende entrando; altrove guarda la lampada e premi E. In una stanza accesa gli abitanti ti vedono meglio.
+- **Finestre accese stanza per stanza** (PR #360): di notte da fuori si capisce in quale stanza c'è qualcuno sveglio, e da vicino si vede dentro.
+- **Sole, tramonto e notte rifatti** (PR #360): il sole è più basso e fa ombre lunghe, il tramonto è caldo e dura fino alle 19:30 circa (prima alle 18:30 era già notte), la notte è meno nera, le lanterne dei lampioni brillano e di giorno le stanze non sono più grigie.
 
 ### Case e stanze (0.10)
 - **Municipio molto più grande** (PR #346): da 10×8 a 16×12 metri, con una stanza per ogni uso. Sotto: atrio con la panca d'attesa, ufficio del sindaco, sala del consiglio, aula della scuoletta, biblioteca con il tavolo per leggere (la guida ai funghi è lì), archivio e bagno. Sopra, la casa di Aldo: cucina, salotto con il balcone, studio, camera, camera degli ospiti, guardaroba e bagno, con la sua porta sulla facciata e un'altra dall'ufficio. Ora sta tra la chiesa e la canonica: al posto di prima, così grande, finiva dentro la montagna.
