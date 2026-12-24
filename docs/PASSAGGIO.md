@@ -1,6 +1,6 @@
 # Pianvecchio: riepilogo completo per Claude Code
 
-Aggiornato al **5 dicembre 2026**. `main` è alla PR **#160** (ordinanze del sindaco), con **1021 test** unitari. Il 05/12 l'utente ha deciso la direzione fino alla 1.0: **leggi `docs/PIANO_1_0.md`**.
+Aggiornato al **24 dicembre 2026**. `main` è alla PR **#364**, con oltre **1.700 test** unitari. Il 05/12 l'utente ha deciso la direzione fino alla 1.0: **leggi `docs/PIANO_1_0.md`**.
 
 Questo documento è il passaggio di consegne per chi riprende il lavoro (Claude Code o un'altra sessione). Riassume idea, personaggi, sistemi già fatti, cosa funziona e cosa no, le decisioni prese dall'utente e quello che resta da fare. I dettagli tecnici stanno nel repository: qui ci sono i rimandi giusti e soprattutto le cose che **non** stanno nel codice (decisioni, preferenze, regole di lavoro).
 
@@ -262,6 +262,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **S-a**: gli oggetti per terra esistono solo come nodi `Pickup`; il salvataggio li raccoglie dalla scena ma la simulazione non sa dove sono. Serve `WorldState.world_items` prima di NPC che cercano oggetti.
 
 **Note aperte delle revisioni** (da verificare, non bloccanti):
+- **Bill di notte** (24/12/2026): ogni tanto uno zombie lo terrorizza mentre va alla piazzetta a sciacquarsi. Il corpo corre a casa, giusto, ma la mente resta su "sciacquarsi" per un'ora e mezza. Ipotesi non verificata: il bisogno urgente la fa riscegliere anche nel terrore (`NpcMind._interrupt_for_urgent_need`). La prova lunga del movimento non lo conta più come viaggio perso.
+- **Luci della notte** (24/12/2026): all'osteria di notte i triangoli da disegnare passano da 2,2 a 4,2 milioni, mai provato sulla scheda dell'utente (GTX 1050 Ti). Se va a scatti si parte da `world/luci_stanze.gd` (distanza della luce, ombre).
 - Edifici `pubblico` (municipio, caserma, ambulatorio): entrarci alle 3 di notte non conta come intrusione; andrebbero gli orari di apertura come per le botteghe (`perception_rules.gd`).
 - Piccole della legge: `legge_rilascio` e `legge_evaso` si sentono anche se l'appuntato dorme di sopra; la cauzione mostra due avvisi; un NPC arrestato da seduto tiene il posto prenotato; `confront()` non ricontrolla che il colpevole sia vivo.
 - `test_village_social.gd` è fragile rispetto al seme casuale (spostato al seme 4); il ritmo del regista con 14 abitanti a volte supera "un evento ogni due o tre giorni". Il 04/12 dare a Tóni l'azione "pipì dietro il recinto" lo faceva fallire con i semi 4 e 5 (Rosa che a tre settimane vuole ancora sparlare di Ottavio): l'azione è stata tolta. Con Bill (15° abitante, 05/12) il seme resta il 4 (passano il 4 e il 9, non il 6 e il 10: a Rosa resta la voglia di sparlare di Ottavio, oppure la tensione rientra di poco meno della metà). Bill che chiacchierava in piazza e all'osteria faceva da megafono alle voci e il torto non si ricuciva più con nessun seme: per questo le sue azioni `bighellonare` e `osteria` non sono chiacchiere (solo `elemosina` lo è). La prova resta fragile: da rendere robusta (media su più semi) nel prossimo controllo notturno. Con la miniera di notte di Ernesto (05/12 sera) il seme è passato al 9 (il 4 non passa più: a Rosa resta un conto aperto con Ottavio per un torto nuovo e piccolo); con 5, 6, 10 e 11 falliscono anche le prove sul ritmo del regista, come prima.
