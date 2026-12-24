@@ -121,6 +121,9 @@ func _watch(npc: Node3D, now: float) -> void:
 	var mind: NpcMind = npc.get(&"mind")
 	var id := mind.npc_id
 	var world := root.get_node(^"WorldState")
+	if _trips.has(id) and ZombieScare.is_panicking(mind, now):
+		# terrorizzato corre a casa (NpcZombieFlight) e la meta di prima aspetta: non è un viaggio perso
+		_trips[id]["start"] = now
 	if _trips.has(id) and world.npc_places.get(id, &"") == _trips[id]["target"]:
 		_arrived += 1
 		_trips.erase(id)
