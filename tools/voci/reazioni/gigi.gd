@@ -43,4 +43,12 @@ static func lines() -> Dictionary:
 		# banco e commercio (CounterTalk, TradeTalk)
 		"banco_niente_baratto": ["Si paga in soldi, campione. Le barzellette non valgono, ho provato.", "Niente scambi. Rosa mi ammazza."],
 		"commercio_niente_tuo": ["Ma non hai niente da vendere, campione!", "Vendere cosa? Le barzellette? Quelle le regalo io."],
+
+		# chi bussa: rispondere da fuori, aprire dopo il sì, dire dov'è il padrone (VisitRules, DoorTalk)
+		"porta_fuori": ["Ehi, campione! Sono qua fuori. Dentro non c'è niente da rubare, giuro.", "Oh! Qua! Bussi alla porta sbagliata, io sono da questa parte."],
+		"porta_apro": ["Vieni, ti apro io. La Rosa mi ha lasciato la chiave. Per sbaglio.", "Andiamo, campione, apro io. Tu fai finta di essere un cliente."],
+		"porta_altro_fuori": ["La Rosa è qua fuori. Se ti chiede dei soldi, io non ti conosco.", "La Rosa? Qua fuori. Io sto dentro, così non mi trova niente da fare."],
+		"porta_altro_dorme": ["La Rosa dorme. Parla piano, che se si sveglia è peggio per tutti e due.", "La Rosa dorme. È l'unico momento in cui comando io."],
+		"porta_altro_posto": ["La Rosa non c'è. Sarà {luogo}. Lavora sempre, lei. Io la guardo.", "Non c'è, la Rosa. Prova {luogo}. E dille che io stavo lavorando."],
+		"porta_altro_via": ["La Rosa non c'è. Ci sono io, che è quasi uguale. No, scherzo.", "La Rosa è fuori. Dove, a me non lo dice. Dice che poi lo racconto."],
 	}

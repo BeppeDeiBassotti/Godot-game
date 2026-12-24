@@ -43,4 +43,12 @@ static func lines() -> Dictionary:
 
 		# banco e commercio (CounterTalk, TradeTalk)
 		"banco_niente_baratto": ["Mamma dice che si paga coi soldi. Sempre. Anche le caramelle.", "Niente scambi! Soldi! Lo dice mamma."],
+
+		# chi bussa: rispondere da fuori, aprire dopo il sì, dire dov'è il padrone (VisitRules, DoorTalk)
+		"porta_fuori": ["Sono qua! Qua fuori! Mi vedi?", "Ehi! In casa non c'è nessuno, ci sono io qua fuori!"],
+		"porta_apro": ["Apro io! So dov'è la chiave. Non dirlo alla mamma.", "Vieni! Apro io, sono capace. Quasi sempre."],
+		"porta_altro_fuori": ["La mamma è qua fuori. Io non ho fatto niente, eh.", "La mamma? È qua fuori! Mamma! C'è uno!"],
+		"porta_altro_dorme": ["La mamma dorme. Shhh. Se la svegli si arrabbia con me.", "La mamma dorme. Io no. Io non dormo mai."],
+		"porta_altro_posto": ["La mamma non c'è. È {luogo}. Io sono grande, sto da solo.", "La mamma è {luogo}. Ha detto di non aprire a nessuno. Ops."],
+		"porta_altro_via": ["La mamma non c'è. Torna subito, ha detto. Lo dice sempre.", "La mamma non c'è. Vuoi vedere la mia capra di legno?"],
 	}

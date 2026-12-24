@@ -42,6 +42,8 @@ const ONLY := {
 	"evento_ginevra": [&"ottavio"], "evento_bianchina": [&"toni"],
 	# la risposta di chi fa da autorità a chi viene ad avvertirlo (LawRules.authority)
 	"allarme_saputo": [&"cuccurullo", &"aldo"],
+	# chi apre la porta di casa al posto del padrone (DoorTalk): solo chi abita in casa d'altri
+	"porta_altro_": [&"ines", &"michele", &"gigi", &"nino"],
 }
 ## Situazioni che un bambino non dice mai (inizio dell'id).
 const NOT_FOR_CHILDREN: Array[String] = ["flirt_", "tra_corte", "tra_saluto_coppia", "tra_saluto_cotta", "chiedi_legame_coppia", "chiedi_legame_cotta", "chiedi_legame_ex", "intento_corte", "offerta_si", "offerta_indignato", "offerta_no", "commercio_",
