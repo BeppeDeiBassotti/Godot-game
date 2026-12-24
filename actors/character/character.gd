@@ -358,7 +358,13 @@ func drop(item: ItemInstance = null) -> Pickup:
 	if not wall.is_empty():
 		at = (wall["position"] as Vector3) - forward * 0.15
 	node.global_position = at
-	node.linear_velocity = forward * 1.5 + velocity
+	if FireRules.is_candle(item) and FireRules.is_lit(item, game_hour()):
+		# accesa la si appoggia dritta su quello che c'è sotto, non la si lascia cadere
+		var below := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 2.0, 1, [get_rid()]))
+		if not below.is_empty():
+			node.global_position = (below["position"] as Vector3) + Vector3.UP * 0.01
+	else:
+		node.linear_velocity = forward * 1.5 + velocity
 	dropped.emit(item)
 	return node
 

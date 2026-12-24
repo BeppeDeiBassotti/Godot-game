@@ -576,6 +576,6 @@ CONTENITORI = {"comodino": comodino, "baule": baule, "credenza": credenza, "frig
 # base, davanti +Z): tipo, x, y, z, giro. genera_paese.py li mette sopra ogni contenitore di
 # casa (non sugli archivi e le dispense con un nome: lì il piano resta sgombro).
 SOPRA_CONTENITORI = {
-	"comodino": [("candela", 0.1, 0.55, -0.05, 0.0)],
+	"comodino": [("candela", 0.1, 0.55, -0.05, 0.0), ("fiammiferi", -0.04, 0.55, 0.06, 0.4)],
 	"credenza": [("piatto", -0.35, 0.92, -0.08, 0.0), ("piatto", -0.32, 0.94, -0.07, 0.0), ("piatto", -0.29, 0.96, -0.06, 0.0), ("vino", 0.35, 0.92, -0.05, 0.0)],
 }

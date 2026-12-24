@@ -94,6 +94,29 @@ func _ready() -> void:
 	var view := clampf(ItemSize.volume(definition) * VIEW_PER_LITRE, VIEW_MIN, VIEW_MAX)
 	for mesh: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
 		mesh.visibility_range_end = view
+	Flame.attach(self, instance, true)  # posata (o caricata) accesa
+
+
+## Una candela: con L si accende e si spegne dov'è, senza prenderla.
+func is_candle() -> bool:
+	return definition != null and definition.has_tag(FireRules.CANDLE)
+
+
+func is_lit() -> bool:
+	return instance != null and FireRules.is_lit(instance, GameClock.time.total_hours)
+
+
+## Accende o spegne la candela posata; dice cosa è successo.
+func toggle_flame(by: AgentState, lantern_lit: bool) -> String:
+	var now: float = GameClock.time.total_hours
+	if is_lit():
+		FireRules.put_out(instance, now)
+		return "Candela spenta."
+	if global_basis.y.normalized().y < Flame.UPRIGHT:
+		return "È rovesciata: tieni premuto E e rimettila dritta."
+	var text := FireRules.light(by, preview_item(), now, false, lantern_lit)
+	Flame.attach(self, instance, true)
+	return text
 
 
 func _physics_process(delta: float) -> void:
@@ -202,7 +225,10 @@ func interaction_hint() -> String:
 		return "E: lascia · Clic: lancia"
 	if not GrabRules.can_pocket(definition):
 		return "Tieni E: sposta %s" % display_name
-	return "E: raccogli %s · Tieni E: afferra" % display_name
+	var text := "E: raccogli %s · Tieni E: afferra" % display_name
+	if is_candle():
+		text += " · L: spegni" if is_lit() else " · L: accendi"
+	return text
 
 
 ## Vero se nessuno lo sta già raccogliendo o tenendo in mano.

@@ -348,7 +348,7 @@ INSEGNE = {
 CONTENUTI = {
 	"casa_ernesto": {
 		"frigo": ["patata", "patata", "cipolla", "cavolo"],
-		"credenza": ["coltello", "lettera_ines", "chiave_casa_ernesto"],
+		"credenza": ["coltello", "lettera_ines", "chiave_casa_ernesto", "pietra_focaia"],
 		"comodino": ["foto_squadra_1974", "chiave_cantina_ernesto"],
 		# la grappa clandestina di Ernesto, nascosta (scheda 16)
 		"baule": ["rotolo_banconote", "sega", "grappa", "grappa", "grappa"],
@@ -368,7 +368,7 @@ CONTENUTI = {
 	"casa_giulia": {
 		"frigo": ["pomodoro", "mela", "pera"],
 		"credenza": ["lettera_licenziamento", "chiave_casa_giulia"],
-		"comodino": ["taccuino_giulia", "foto_nonno", "sigaretta", "sigaretta", "sigaretta"],
+		"comodino": ["taccuino_giulia", "foto_nonno", "sigaretta", "sigaretta", "sigaretta", "accendino"],
 		"baule": ["cacciavite"],
 	},
 	"casa_ottavio": {
@@ -377,7 +377,7 @@ CONTENUTI = {
 		"baule": ["barattolo_monete", "chiave_casa_ottavio", "scatola_cartucce"],
 	},
 	"casa_giocatore": {
-		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia", "fiaccola", "lanterna", "bende", "bende", "stecca",
+		"credenza": ["lettera_zia", "chiave_casa_giocatore", "pane", "formaggio", "mela", "mela", "borraccia", "torcia", "fiaccola", "lanterna", "candela", "fiammiferi", "bende", "bende", "stecca",
 			# gli attrezzi della zia per i lavori di casa (scheda 21): ci sono già tutti
 			"martello", "sega", "cacciavite", "chiave_inglese", "secchio"],
 	},
@@ -390,6 +390,7 @@ CONTENUTI = {
 		"comodino": ["barattolo_monete"],
 		"credenza_2": ["pane", "pane", "pane", "formaggio", "formaggio", "salame", "salame", "latte", "latte",
 			"patata", "patata", "patata", "carota", "carota", "cipolla", "mela", "mela", "pera", "pomodoro", "uva", "vino", "torcia", "fiaccola", "lanterna",
+			"candela", "candela", "candela", "fiammiferi", "fiammiferi", "accendino",
 			"mazzo_carte", "mazzo_carte", "dama", "tombola", "scacchiera",
 			# la ferramenta per la casa della zia (scheda 21, C2b): quello che non si trova in giro
 			"chiodi", "chiodi", "chiodi", "chiodi", "chiodi", "chiodi", "vetro", "vetro", "vetro", "vetro",
@@ -418,16 +419,16 @@ CONTENUTI = {
 	# di sopra la roba dell'appuntato, giù l'armadio dei reperti (credenza_2)
 	"caserma": {
 		"frigo": ["latte", "formaggio"],
-		"credenza": ["pane", "pane", "sigaretta", "sigaretta"],
+		"credenza": ["pane", "pane", "sigaretta", "sigaretta", "accendino"],
 		"credenza_2": ["cocaina", "cocaina", "metanfetamina"],
 	},
 	"baita_margaro": {
-		"credenza": ["canna", "canna", "canna", "canna", "cime_canapa", "formaggio", "formaggio", "pane"],
+		"credenza": ["pietra_focaia", "canna", "canna", "canna", "canna", "cime_canapa", "formaggio", "formaggio", "pane"],
 		"baule": ["chiave_baita_margaro", "trinciato"],
 	},
 	"osteria": {
 		# in fondo il mazzo delle carte del giovedì (Interests)
-		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino", "mazzo_carte"],
+		"credenza": ["minestra", "minestra", "minestra", "pane", "pane", "pane", "formaggio", "salame", "salame", "vino", "vino", "vino", "mazzo_carte", "fiammiferi"],
 	},
 }
 # Contenitori più capienti del solito (container_id -> caselle, kg): la dispensa del negozio
