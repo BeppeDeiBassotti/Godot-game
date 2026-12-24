@@ -176,6 +176,15 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("piastrella_azzurra_b", (152, 197, 214)),
 	("piastrella_blu_a", (58, 104, 164)),
 	("piastrella_blu_b", (50, 93, 150)),
+	# torrente (fiume.py): tinte sotto 0,11 o quasi grigie, o lo shader del terreno le fa verdi
+	("greto_a", (186, 176, 162)),
+	("greto_b", (168, 158, 146)),
+	("greto_c", (200, 188, 170)),
+	("fondo_a", (132, 122, 108)),
+	("fondo_b", (116, 108, 98)),
+	("masso_a", (150, 150, 154)),
+	("masso_b", (130, 132, 140)),
+	("masso_c", (168, 164, 160)),
 ]
 # Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
 # aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).

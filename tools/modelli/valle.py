@@ -203,6 +203,18 @@ def _cleared(x: float, z: float) -> bool:
 	return any(math.hypot(x - cx, z - cz) < cr for cx, cz, cr in SGOMBRI)
 
 
+def _wet(x: float, z: float, margin: float = 1.0) -> bool:
+	"""Nell'acqua o sulla ghiaia? Le anse del torrente le scrive tools/modelli/fiume.py."""
+	river = ROOT / "data" / "terreno" / "torrente.json"
+	if not river.exists():
+		return False
+	rows = np.array(json.loads(river.read_text())["righe"])
+	mid, half = (rows[:, 0:2] + rows[:, 2:4]) / 2, np.hypot(rows[:, 0] - rows[:, 2], rows[:, 1] - rows[:, 3]) / 2
+	d = np.hypot(mid[:, 0] - x, mid[:, 1] - z)
+	i = int(np.argmin(d))
+	return bool(d[i] < half[i] + margin)
+
+
 def export(clearings=tuple(RADURE)) -> dict:
 	n = int(T.SIZE / T.CELL)
 	xs = np.linspace(-T.SIZE / 2, T.SIZE / 2, n + 1)
@@ -212,7 +224,7 @@ def export(clearings=tuple(RADURE)) -> dict:
 	trees = place_trees(clearings=clearings)
 	shrubs = place_shrubs(trees)
 	trees = [t for t in trees if not _cleared(t[0], t[2])]
-	shrubs = [t for t in shrubs if not _cleared(t[0], t[2])]
+	shrubs = [t for t in shrubs if not _cleared(t[0], t[2]) and not _wet(t[0], t[2])]
 	data = {
 		"descrizione": "Zone della valle di Pianvecchio. Generato da tools/modelli/valle.py: non modificare a mano.",
 		"size": T.SIZE,

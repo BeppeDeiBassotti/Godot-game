@@ -12,6 +12,12 @@ const GROUND_ROOTS: Array[StringName] = [&"Terreno", &"Montagne"]
 ## sassi e ciuffi lungo i bordi spariscono da lontano (metri).
 const ROAD_PREFIX := "Strade"
 const ROAD_DETAIL_PREFIX := "SassiStrada"
+## Letto del torrente e suoi massi (tools/modelli/fiume.py): il letto non fa ombra, i massi sì.
+const BED_PREFIX := "Greto"
+const BED_DETAIL_PREFIX := "SassiGreto"
+const BED_DETAIL_END := 160.0
+## La striscia azzurra di terreno.glb, sostituita in gioco dall'acqua che scorre (StreamWater).
+const OLD_WATER := "Torrente"
 const ROAD_DETAIL_END := 130.0
 ## Cartella dei modelli di alberi: un nodo che viene da lì prende la chioma nuova.
 const TREE_MODELS := "res://assets/modelli/paesaggio/"
@@ -24,6 +30,7 @@ func _ready() -> void:
 		await scene.ready
 	_ground(scene)
 	_trees(scene)
+	_water(scene)
 
 
 func _ground(scene: Node) -> void:
@@ -38,10 +45,12 @@ func _ground(scene: Node) -> void:
 			var mi := m as MeshInstance3D
 			if mi.mesh == null:
 				continue
-			if mi.name.begins_with(ROAD_PREFIX) or mi.name.begins_with(ROAD_DETAIL_PREFIX):
+			if mi.name.begins_with(ROAD_PREFIX) or mi.name.begins_with(ROAD_DETAIL_PREFIX) or mi.name.begins_with(BED_PREFIX):
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if mi.name.begins_with(ROAD_DETAIL_PREFIX):
 				mi.visibility_range_end = ROAD_DETAIL_END
+			elif mi.name.begins_with(BED_DETAIL_PREFIX):
+				mi.visibility_range_end = BED_DETAIL_END
 			for s in mi.mesh.get_surface_count():
 				var old := mi.get_active_material(s) as StandardMaterial3D
 				if old == null or old.albedo_texture == null:
@@ -50,6 +59,17 @@ func _ground(scene: Node) -> void:
 				sm.shader = TERRAIN_SHADER
 				sm.set_shader_parameter(&"pal", old.albedo_texture)
 				mi.set_surface_override_material(s, sm)
+
+
+
+func _water(scene: Node) -> void:
+	var old := scene.find_child(OLD_WATER, true, false) as MeshInstance3D
+	if old == null:
+		return
+	old.visible = false
+	var water := StreamWater.new()
+	water.name = "AcquaTorrente"
+	old.get_parent().add_child(water)
 
 
 ## Gli alberi messi a mano nella scena (istanze dei glb del paesaggio) cambiano forma:
