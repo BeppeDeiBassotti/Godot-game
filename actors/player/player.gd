@@ -239,7 +239,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target != null and Character.lock_id_of(target) != &"":
 			use_lock(target)
 		elif agent != null and not is_grabbing():
-			agent.swap_hands()
+			if agent.condition.wounds.working_arms() < 2:
+				UsableFixture._toast(self, "Quel braccio non lo usi: hai una mano sola.")
+			else:
+				agent.swap_hands()
 	elif event.is_action_pressed("knock"):
 		var door := looked_at()
 		if door != null and door.has_method(&"knock"):

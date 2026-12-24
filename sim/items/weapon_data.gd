@@ -28,6 +28,10 @@ const PROJECTILE_GRENADE := &"granata"
 ## Metri entro cui gli abitanti sentono il colpo (WorldState.report_shot); 0 = silenziosa.
 @export var noise_radius := 0.0
 
+## Ci vogliono due mani (fucili, spade lunghe, attrezzi dal manico lungo): con un braccio
+## fuori uso non si tiene (modalità Survival, AgentState.can_hold).
+@export var two_handed := false
+
 @export_group("Corpo a corpo")
 ## Portata in metri dal centro della vista.
 @export var reach := 1.6

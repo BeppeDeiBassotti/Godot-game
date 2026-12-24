@@ -6,8 +6,8 @@
 script = ExtResource("1_def")
 id = &"candela"
 display_name = "Candela"
-description = "Una candela di cera sul suo piattino d'ottone."
+description = "Una candela di cera sul suo piattino d'ottone. Si accende con L, se hai una fiamma, e dura una notte."
 weight = 0.15
 volume = 1.42
 scene_path = "res://assets/oggetti/candela.tscn"
-tags = Array[StringName]([&"casalingo"])
+tags = Array[StringName]([&"casalingo", &"candela"])

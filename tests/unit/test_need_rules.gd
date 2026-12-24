@@ -49,15 +49,15 @@ func test_food_by_tags() -> void:
 	assert_true((a.needs[&"bagno"] as Need).value < 90.0, "e prima o poi bisognerà andare in bagno")
 
 
-func test_starving_hurts_and_can_kill() -> void:
+func test_starving_weakens_in_highlander() -> void:
 	var a := _player()
 	(a.needs[&"fame"] as Need).value = 0.0
 	(a.needs[&"sete"] as Need).value = 0.0
 	NeedRules.step(a, 2.0)
 	assert_almost(a.condition.health, 100.0 - NeedRules.STARVING_DAMAGE * 2.0 * 2.0, 0.01, "fame e sete a zero fanno male")
-	NeedRules.step(a, 20.0)
-	assert_true(a.condition.is_dead(), "di stenti si muore")
-	assert_eq(a.condition.cause_of_death, NeedRules.CAUSE_STARVED)
+	NeedRules.step(a, 100.0)
+	assert_false(a.condition.is_dead(), "ma in Highlander di stenti non si muore")
+	assert_almost(a.condition.health, NeedRules.STARVING_FLOOR, 0.01)
 
 
 func test_villagers_get_weak_but_do_not_starve_to_death() -> void:
@@ -66,7 +66,7 @@ func test_villagers_get_weak_but_do_not_starve_to_death() -> void:
 	(a.needs[&"fame"] as Need).value = 0.0
 	a.decay_needs(48.0)
 	assert_false(a.condition.is_dead(), "un abitante non muore di fame (la morte è per sempre)")
-	assert_almost(a.condition.health, NeedRules.NPC_STARVING_FLOOR, 0.01, "ma resta debole")
+	assert_almost(a.condition.health, NeedRules.STARVING_FLOOR, 0.01, "ma resta debole")
 
 
 func test_only_time_at_zero_hurts() -> void:

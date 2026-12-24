@@ -1674,6 +1674,30 @@ def candela() -> Mesh:
 	return m
 
 
+def accendino() -> Mesh:
+	"""Accendino a benzina: il corpo d'ottone e il cappuccio d'acciaio, in piedi."""
+	m = Mesh()
+	m.box((-0.018, 0.0, -0.007), (0.018, 0.036, 0.007), "ottone")
+	m.box((-0.018, 0.036, -0.007), (0.018, 0.056, 0.007), "acciaio")
+	return m
+
+
+def fiammiferi() -> Mesh:
+	"""Scatola di fiammiferi: il cassettino di cartone che sporge dalla fascia rossa."""
+	m = Mesh()
+	m.box((-0.032, 0.002, -0.019), (0.032, 0.015, 0.019), "cartone")
+	m.box((-0.026, 0.0, -0.021), (0.022, 0.017, 0.021), "rosso_scuri")
+	return m
+
+
+def pietra_focaia() -> Mesh:
+	"""Pietra focaia: una scheggia di selce scura e l'acciarino di ferro accanto."""
+	m = Mesh()
+	m.lathe([(0.0, 0.0), (0.022, 0.003), (0.026, 0.012), (0.012, 0.026), (0.0, 0.028)], 5, "piode_scura", center=(-0.02, 0, 0))
+	m.box((0.018, 0.0, -0.03), (0.03, 0.009, 0.03), "ferro")
+	return m
+
+
 def vaso_caramelle() -> Mesh:
 	"""Il vaso di vetro delle caramelle col coperchio rosso."""
 	m = Mesh()
@@ -1882,6 +1906,8 @@ class Item:
 PARATA = {"coltello": 0.45, "cacciavite": 0.25, "secchio": 0.4, "rastrello": 0.5, "sega": 0.4, "falcetto": 0.45,
 	"martello": 0.5, "chiave_inglese": 0.5, "accetta": 0.65, "roncola": 0.6, "randello": 0.75, "pala": 0.75, "forcone": 0.7,
 	"piccone": 0.65, "machete": 0.72, "katana": 0.85, "spada": 0.9}
+# servono due mani: con un braccio ferito non si tengono (modalità Survival)
+DUE_MANI = {"ak47", "fucile", "fucile_cecchino", "lanciamissili", "forcone", "pala", "piccone", "rastrello", "spada", "katana"}
 LAME = {"sega", "forcone", "cacciavite", "coltello", "accetta", "roncola", "piccone", "falcetto", "machete", "katana", "spada"}
 
 
@@ -2028,6 +2054,9 @@ CATALOGO = [
 	Item("bicchiere", "Bicchiere di vino", "casalingo", 0.2, bicchiere),
 	Item("brocca", "Brocca", "casalingo", 0.6, brocca),
 	Item("candela", "Candela", "casalingo", 0.15, candela),
+	Item("accendino", "Accendino", "casalingo", 0.05, accendino),
+	Item("fiammiferi", "Scatola di fiammiferi", "casalingo", 0.02, fiammiferi),
+	Item("pietra_focaia", "Pietra focaia", "casalingo", 0.12, pietra_focaia),
 	Item("vaso_caramelle", "Vaso di caramelle", "casalingo", 0.9, vaso_caramelle),
 	Item("libro", "Libro", "libro", 0.4, libro),
 	Item("libro_vecchio", "Libro vecchio", "libro", 0.5, libro_vecchio),
@@ -2143,7 +2172,7 @@ DESCRIZIONI = {
 	"sella": ("Una sella di cuoio vecchio, con la coperta rossa. Serve un cavallo.", ("sella",)),
 	"torcia": ("Una torcia elettrica a pile. Tienila nella mano sinistra (F) e hai luce e mani libere.", ("luce",)),
 	"lanterna": ("Una lanterna a olio col vetro affumicato. Tienila in mano e fa una luce calda e ferma.", ("lanterna",)),
-	"fiaccola": ("Un bastone con la testa di stracci e pece. Si accende avvicinandola a una stufa accesa e brucia circa un'ora.", ("fiaccola",)),
+	"fiaccola": ("Un bastone con la testa di stracci e pece. Si accende con una fiamma o avvicinandola a una stufa accesa, e brucia circa un'ora.", ("fiaccola",)),
 	"mazzo_carte": ("Carte piacentine, un po' unte agli angoli. Per la briscola, la scopa e il tresette.", ("carte",)),
 	"scacchiera": ("Una scacchiera di legno con i pezzi. Manca un alfiere, sostituito da un tappo.", ("scacchi",)),
 	"dama": ("Una damiera con le pedine rosse e nere.", ("dama",)),
@@ -2192,7 +2221,10 @@ DESCRIZIONI = {
 	"scodella": ("Una scodella smaltata, per la minestra o il latte.", ("stoviglie",)),
 	"bicchiere": ("Un bicchiere da osteria con un dito di rosso dentro.", ("stoviglie",)),
 	"brocca": ("La brocca smaltata del lavabo. L'acqua dentro è fredda.", ("stoviglie",)),
-	"candela": ("Una candela di cera sul suo piattino d'ottone.", ()),
+	"candela": ("Una candela di cera sul suo piattino d'ottone. Si accende con L, se hai una fiamma, e dura una notte.", ("candela",)),
+	"accendino": ("Un accendino a benzina, d'ottone. Accende candele e fiaccole.", ("accende",)),
+	"fiammiferi": ("Una scatola da venti. Un fiammifero, una fiamma.", ("accende",)),
+	"pietra_focaia": ("Selce e acciarino, come i nonni. Due colpi, una scintilla, e accende candele e fiaccole.", ("accende",)),
 	"vaso_caramelle": ("Il vaso delle caramelle del negozio. I bambini lo guardano da sotto il banco.", ()),
 	"libro": ("Un libro con la copertina rossa, gli angoli consumati.", ()),
 	"libro_vecchio": ("Un libro vecchio, rilegato in pelle scura. Odora di cantina.", ()),
@@ -2345,6 +2377,8 @@ def _weapon_tres(item: Item) -> str:
 	for key in ("head_factor", "noise_radius"):
 		if key in w:
 			lines.append(f'{key} = {float(w[key])}')
+	if item.id in DUE_MANI:
+		lines.append('two_handed = true')
 	if w["kind"] == "corpo_a_corpo":
 		lines.append(f'reach = {float(w["reach"])}')
 		lines.append(f'sweep_deg = {float(w.get("sweep_deg", 0.0))}')

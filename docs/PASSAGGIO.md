@@ -207,6 +207,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - **Morte permanente con soccorso**: moribondo per qualche ora, si salva se soccorso; arma da fuoco alla testa uccide subito. Lutto, piani cancellati. Abitanti che tirano fuori la loro arma bianca (Ernesto accetta, Ottavio coltello).
 - **Bambini non feribili**: il colpo si vede, il bambino scappa dal genitore, il paese lo sa come aggressione grave.
 - **Ferite per zona, zoppia e morti realistiche** (13/12/2026, PR #288, richiesta dell'utente): testa, busto, braccia e gambe con graffio, ferita, grave (`Wounds`); una gamba ferita fa zoppicare, una grave o tutte e due fanno strisciare a terra vivi e chiedere aiuto (primo soccorso di un abitante o del giocatore con E); un braccio ferito molla l'arma; **regola dell'utente: alla testa si sviene solo con un colpo caricato**, un colpo normale stordisce, lo sparo alla testa uccide. Reazioni ai colpi per zona, crollo a terra, agonia del moribondo, attimo della morte (testa all'indietro, in ginocchio, gamba che cede) prima del fantoccio con la spinta nel punto colpito. Seconda parte (22/12/2026, richiesta dell'utente): sangue che si perde col tempo, bende e stecca in casa del giocatore e nell'armadietto del medico, il giocatore a terra soccorso dagli abitanti. **Resta**: bende e stecca usate dagli abitanti su altri, venderle anche dalla Pina, un tasto per chiamare aiuto.
+- **Modalità Survival e Highlander** (24/12/2026, richiesta dell'utente): si scelgono in Esc, Gameplay; di base Highlander. Highlander = com'era, con più resistenza agli spari e senza morire di fame o sete. Survival = solo per il giocatore: braccio ferito fuori uso, gamba ferita lentissima, tutte e due quasi fermo, sparo in testa mortale, busto secondo arma e punto, sangue da fermare in pochi minuti, fame e sete che uccidono in qualche giorno e rallentano da basse. **Scelta nostra, da confermare**: in Survival la morte non ha risveglio, si carica una partita. I numeri sono in `SurvivalRules`, l'utente li ritocca provando.
 - **Un morto in paese**: chi lo trova grida e corre ad avvertire l'autorità (appuntato, o il sindaco se l'appuntato non c'è), facendo il nome del colpevole se l'ha visto.
 - **Zombie** nella zona lontana, duri contro le armi da fuoco; ogni tanto uno scende in paese di notte (porte chiuse, fughe, chiacchiere).
 - **Arena degli zombie a ondate** (06/12, prima parte della 0.10; al suo posto il 22/12, H8 della scheda 20): regole in `WaveRules` (ondate che crescono, corridori e bruti, pausa, premio, primati salvati). Sulla mappa è nella cava a nord, sul lato ovest della strada, con la vecchia armeria un centinaio di metri prima; zona degli zombie e scorridore oltre la cava. Posizioni in `tools/modelli/terreno.py` (`ARMERIA`, `ARENA`): l'utente rifarà la mappa, per spostarle si cambiano lì e si rigenera (vedi `docs/sistemi/combattimento.md`). Scena di prova `world/arena_zombie.tscn` (F6) ancora lì.
@@ -352,6 +353,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Armi viste solo in mano o anche nella barra rapida.
 - Scheda 20 (case e stanze, 05/12), quattro domande in fondo alla scheda. Si procede con le proposte.
 - Gratis o a pagamento, e dove pubblicare.
+- **Candele (24/12/2026)**: si accendono (L) solo con una fiamma: accendino, fiammiferi, pietra focaia o un'altra fiamma accesa in mano; la torcia elettrica no. Regole in `docs/sistemi/oggetti_ed_economia.md`, "Accendere una fiamma".
 
 ---
 
@@ -392,6 +394,9 @@ L'utente ha detto che dopo le PR asset #165–#171 la grafica non era migliorata
 
 ### Strada, sentieri e piazza (thread "Migliorare terreno e strada", 22/12)
 L'utente: la strada era brutta e bisognava saltare per salirci. Rifatte in `tools/modelli/strade.py`: niente gradini (prova `tools/ci/strada_senza_gradini.sh`), terra battuta, lastre in paese, piazza lastricata. Seguono le linee centrali: se la pianta del paese cambia si toccano solo `PATHS` / `_road_line` in `terreno.py`. Resta da fare, se l'utente lo chiede: i versanti e le rocce, ancora a grandi facce.
+
+### Torrente (thread "Migliorare fiume, terreno e strada", 24/12)
+L'utente: "il fiume fa ancora veramente schifo". Rifatto in `tools/modelli/fiume.py` (letto, sponde, massi) e `world/nature/torrente.gd` (acqua che scorre, rumore): vedi `docs/MODELLI.md`, "Torrente". Aspetta il suo parere. Versanti e rocce lontani dal fiume non sono stati toccati.
 
 ### Domande degli abitanti al giocatore (thread "Far fare domande agli abitanti sul giocatore", 06/12)
 Fatti: fondamenta (#196), domande di gusti, interesse di ogni abitante per le cose in mano, riflessione prima delle domande profonde (vedi `docs/sistemi/dialoghi.md`). Deciso da Giacomo: storia vera "misto" (casa della zia fissa, il resto dalla prima risposta); domande personali solo con confidenza; domande sciocche e di gusti che muovono l'affetto; gli abitanti ricordano tutto e se lo raccontano. Restano: bugie sui fatti con la percentuale, battute che ricordano le risposte, pagina del taccuino "Cosa ho detto a chi", fermarti per strada. Quando arriva il catalogo dei temi del lavoro sull'affetto (`Interests`), le domande di gusto possono leggere anche quello.

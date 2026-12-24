@@ -6,6 +6,8 @@ extends SceneTree
 ##  2. Uno alla sinistra: non si regge, striscia, ha bisogno d'aiuto.
 ##  3. Il giocatore lo aiuta (E): si rialza zoppicando.
 ##  4. Uno sparo alla testa: prima l'attimo della morte (niente fantoccio), poi il fantoccio.
+##  5. Modalità Survival: uno sparo al braccio destro fa cadere la pistola e lascia una mano
+##     sola; uno alla testa uccide sul colpo e apre il menu di chi è morto, senza risveglio.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/ferite_in_scena.gd
 
 const VICTIM := &"ernesto"
@@ -60,6 +62,21 @@ func _shoot(k: float, side: float) -> void:
 	var b := _npc.global_basis
 	var point := _npc.global_position + Vector3.UP * float(_npc.get(&"stand_height")) * k + b.x * side
 	_npc.call(&"take_hit", 34.0, point, -b.z.rotated(Vector3.UP, PI), &"pistola", AgentState.PLAYER_ID)
+
+
+## Mette un oggetto nell'inventario del giocatore e prova a impugnarlo.
+func _give_and_hold(id: StringName) -> void:
+	var agent: AgentState = _player.get(&"agent")
+	var item: ItemInstance = root.get_node("WorldState").get(&"items").call(&"create", ItemDefinition.find(id))
+	Inventory.transfer(item, null, agent.inventory, AgentState.PLAYER_ID, 0.0)
+	_player.call(&"equip", item)
+
+
+## Uno sparo di pistola al giocatore (stesse misure di _shoot).
+func _shoot_player(k: float, side: float) -> void:
+	var b := _player.global_basis
+	var point := _player.global_position + Vector3.UP * float(_player.get(&"stand_height")) * k + b.x * side
+	_player.call(&"take_hit", 34.0, point, b.z, &"pistola", &"")
 
 
 ## Ferisce le gambe del giocatore accanto a un abitante sveglio che non ce l'ha con lui.
@@ -124,6 +141,34 @@ func _run_step() -> bool:
 			_wait = 30
 		31:
 			_check(_npc.get(&"ragdoll") != null, "poi cade come un fantoccio")
+			root.get_node("WorldState").set(&"survival", true)  # senza scriverlo nelle impostazioni
+			(_player.get(&"agent") as AgentState).condition.revive(100.0)
+			_give_and_hold(&"pistola")
+			_wait = 5
+		32:
+			var agent: AgentState = _player.get(&"agent")
+			_check(agent.condition.harsh and agent.equipped_in(AgentState.SLOT_MAIN) != null, "Survival: il giocatore ha la pistola in mano")
+			_shoot_player(0.65, 0.2)
+			_wait = 5
+		33:
+			var agent: AgentState = _player.get(&"agent")
+			_check(agent.equipped_in(AgentState.SLOT_MAIN) == null, "colpito al braccio destro: la pistola cade")
+			_give_and_hold(&"ak47")
+			_check(agent.equipped_in(AgentState.SLOT_MAIN) == null, "con un braccio solo il fucile non si tiene")
+			_give_and_hold(&"coltello")
+			_check(agent.equipped_in(AgentState.SLOT_MAIN) != null, "un coltello sì, con la sinistra")
+			_wait = 5
+		34:
+			for mani in get_nodes_in_group(&"mani"):
+				var view: Node3D = mani.call(&"view")
+				_check(view != null and view.position.x < 0.0, "e si vede a sinistra")
+			_shoot_player(0.92, 0.0)
+			_wait = 30 * 7
+		35:
+			var cond: AgentCondition = (_player.get(&"agent") as AgentState).condition
+			_check(cond.is_dead(), "sparo in testa: morto sul colpo")
+			var menu := _player.get_node_or_null(^"MenuPausa") as CanvasLayer  # senza il tipo: gli autoload non ci sono ancora
+			_check(menu != null and menu.visible and paused, "niente risveglio: c'è il menu di chi è morto")
 			if _problems.is_empty():
 				print("=== Ferite in scena: tutto bene ===")
 				quit(0)

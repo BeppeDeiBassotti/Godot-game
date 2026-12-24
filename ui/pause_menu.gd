@@ -24,6 +24,10 @@ var _gameplay: VBoxContainer
 var _fullscreen: Button
 var _lungo_button: Button
 var _bill_button: Button
+var _mode_button: Button
+## Survival: il giocatore è morto; il menu offre solo caricare, ricominciare o uscire.
+var _death := false
+var _death_rows: Array[Button] = []
 var _shade_button: Button
 var _rumors_button: Button
 var _load_button: Button
@@ -82,8 +86,9 @@ func _ready() -> void:
 	_main.add_child(_gap(4))
 	_button(_main, "Salva partita", _save)
 	_load_button = _button(_main, "Carica partita", func() -> void: _ask("Caricare la partita salvata? Quello che hai fatto dopo si perde.", _load))
-	_button(_main, "Nuova partita", func() -> void: _ask("Cominciare una nuova partita? Quello che non hai salvato si perde.", _restart))
-	_button(_main, "Esci dal gioco", func() -> void: _ask("Uscire dal gioco? La partita in corso si perde.", _quit))
+	_death_rows.append(_load_button)
+	_death_rows.append(_button(_main, "Nuova partita", func() -> void: _ask("Cominciare una nuova partita? Quello che non hai salvato si perde.", _restart)))
+	_death_rows.append(_button(_main, "Esci dal gioco", func() -> void: _ask("Uscire dal gioco? La partita in corso si perde.", _quit)))
 
 	_gameplay = VBoxContainer.new()
 	_gameplay.add_theme_constant_override("separation", 8)
@@ -92,6 +97,7 @@ func _ready() -> void:
 	var sub := UiStyle.label("Gameplay", 16, UiStyle.TEXT)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_gameplay.add_child(sub)
+	_mode_button = _button(_gameplay, "", _toggle_mode)
 	_lungo_button = _button(_gameplay, "", _toggle_lungo)
 	_rumors_button = _button(_gameplay, "", _toggle_rumors)
 	_bill_button = _button(_gameplay, "", _toggle_bill)
@@ -128,6 +134,7 @@ func open() -> void:
 		return
 	_back()
 	_refresh_fullscreen()
+	_refresh_mode()
 	_refresh_lungo()
 	_refresh_rumors()
 	_refresh_bill()
@@ -152,6 +159,20 @@ func open_time() -> void:
 		(c as Control).visible = c == _time_frame
 
 
+## Survival, da morti: il menu con `text` e le sole righe Carica, Nuova partita, Esci.
+## Non si chiude: lo richiama ui/condition_overlay.gd quando il buio è calato.
+func open_death(text: String) -> void:
+	if _death:
+		return
+	_death = true
+	_load_button.disabled = SaveSystem.latest_slot() == ""
+	_back()
+	_title.text = text
+	visible = true
+	get_tree().paused = true
+	_lock(true)
+
+
 ## Chiude il menu e il gioco riparte.
 func close() -> void:
 	if not visible:
@@ -163,11 +184,11 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(&"time_skip") and not _confirm.visible:
+	if visible and event.is_action_pressed(&"time_skip") and not _confirm.visible and not _death:
 		close()
 		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed(&"ui_cancel"):
-		if _confirm.visible:
+		if _confirm.visible or _death:
 			_back()
 		else:
 			close()
@@ -290,6 +311,17 @@ func _refresh_fullscreen() -> void:
 	_fullscreen.text = "Finestra" if full else "Schermo intero"
 
 
+## Highlander (permissiva) o Survival (SurvivalRules): vale subito, anche a partita iniziata.
+func _toggle_mode() -> void:
+	WorldState.set_survival(not WorldState.survival)
+	_refresh_mode()
+
+
+func _refresh_mode() -> void:
+	_mode_button.text = "Modalità: Survival" if WorldState.survival else "Modalità: Highlander"
+	_mode_button.tooltip_text = "Highlander: reggi più spari, fame e sete non uccidono, se muori ti risvegli.\nSurvival: un braccio ferito non lo usi, una gamba ferita ti rallenta molto, uno sparo in testa uccide, il sangue va fermato in fretta, fame e sete uccidono in qualche giorno. Se muori carichi la partita."
+
+
 ## Il Lungo, la creatura horror del bosco di notte: si spegne per chi non ama la paura.
 func _toggle_lungo() -> void:
 	WorldState.set_stalker_enabled(not WorldState.stalker_enabled)
@@ -350,9 +382,10 @@ func _back() -> void:
 	_gameplay.visible = false
 	_main.visible = true
 	for c in _main.get_children():
-		(c as Control).visible = true
-	_title.text = "Pausa"
-	_hint.text = "Esc: riprendi"
+		(c as Control).visible = not _death or _death_rows.has(c)
+	_hint.text = "In Survival non ci si risveglia." if _death else "Esc: riprendi"
+	if not _death:
+		_title.text = "Pausa"
 
 
 func _open_gameplay() -> void:

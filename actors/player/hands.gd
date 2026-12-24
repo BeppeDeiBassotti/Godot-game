@@ -107,9 +107,11 @@ var _item: ItemInstance
 var _camera: Camera3D
 var _effects := HandsEffects.new()
 var _off_view: Node3D
-## Le luci in mano: torcia elettrica e fiaccola (hands_light.gd).
+## Le luci in mano: torcia elettrica, lanterna, fiaccola e candela (hands_light.gd).
 var _light := HandsLight.new()
 var _weapons: HandsWeapons
+## Si usa la mano sinistra (vedi _check_side).
+var _left_handed := false
 
 
 func _ready() -> void:
@@ -137,6 +139,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_busy = maxf(0.0, _busy - delta)
+	_check_side()
 	# l'inventario nasce nel _ready di Character, che arriva dopo quello dei figli
 	if _character != null and _character.inventory != null and not _character.inventory.changed.is_connected(_refresh_hud):
 		_character.inventory.changed.connect(_refresh_hud)
@@ -182,9 +185,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			cycle(-1)
 
 
-## L: accende o spegne la luce in mano (torcia elettrica, fiaccola, lanterna).
+## L: accende o spegne la candela che guarda, o la luce in mano (torcia elettrica, fiaccola,
+## candela, lanterna).
 func _toggle_light() -> void:
-	var text := _light.toggle(_character)
+	var target: Node = _character.call(&"looked_at") if _character != null and _character.has_method(&"looked_at") else null
+	var text := _light.toggle(_character, target)
 	if text == "" or _character == null:
 		return
 	for c in _character.get_children():
@@ -212,6 +217,8 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 	if BLADE_ANGLES.has(item_id):
 		pose.basis = _blade(BLADE_ANGLES[item_id])
 	pose.origin += ITEM_OFFSETS.get(item_id, Vector3.ZERO)
+	if _left_handed:
+		pose.origin.x = -pose.origin.x  # il braccio destro è fuori uso (Survival)
 	if category == &"arma_da_fuoco":
 		# le armi lunghe (fucili, lanciamissili) un po' più avanti: il calcio resta appena
 		# fuori dalla vista invece di riempire mezzo schermo
@@ -237,6 +244,16 @@ func hold(scene: PackedScene, item: ItemInstance = null) -> void:
 			firearm = _loose_firearm
 		_muzzle = HandsEffects.find_muzzle(model)
 	_refresh_hud()
+
+
+## Col braccio destro fuori uso (Survival, Wounds.arm_out) si usa la mano sinistra: le
+## cose in mano passano dall'altra parte dello schermo.
+func _check_side() -> void:
+	var left := _character != null and _character.agent != null and _character.agent.condition.wounds.arm_out(Wounds.ARM_R)
+	if left == _left_handed or _busy > 0.0:
+		return
+	_left_handed = left
+	_on_equipped_changed(_character.equipped)
 
 
 func clear() -> void:
@@ -267,8 +284,9 @@ func select_hotbar(index: int, toggle := true) -> void:
 	var bar := _character.agent.hotbar
 	var held := _character.equipped if toggle else null
 	var it := bar.choose(index, held)
-	if it != _character.equipped:
-		_character.equip(it)
+	if it != _character.equipped and not _character.equip(it):
+		_character.equip(null)
+		_toast(_character.agent.why_not_hold(it, AgentState.SLOT_MAIN))
 	_refresh_hud()
 
 
@@ -297,7 +315,7 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 
 
 ## La mano secondaria mostra l'oggetto a sinistra: si tiene e basta (le armi lì non
-## sparano e non feriscono), salvo le luci (torcia, fiaccola). F scambia le mani.
+## sparano e non feriscono), salvo le luci (torcia, fiaccola, candela). F scambia le mani.
 ## TODO(0.11): altri usi della mano secondaria (scudo, lanterna da appendere...).
 func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	if slot != AgentState.SLOT_OFF:
@@ -380,12 +398,14 @@ func _punch() -> void:
 		return
 	_busy = CombatRules.PUNCH_INTERVAL
 	var fist := HandsEffects.make_fist()
+	if _left_handed:
+		fist.position.x = -fist.position.x
 	add_child(fist)
 	# senza fiato il pugno parte più piano (il fiato lo spende Character.punch)
 	var windup := 0.09 * (BlockRules.TIRED_WINDUP if _character.stamina() < BlockRules.swing_cost(null) else 1.0)
 	_character.announce_swing(windup)
 	var t := create_tween()
-	t.tween_property(fist, "position", Vector3(0.06, -0.12, -0.62), windup)
+	t.tween_property(fist, "position", Vector3(-0.06 if _left_handed else 0.06, -0.12, -0.62), windup)
 	t.tween_callback(_punch_hit)
 	t.tween_property(fist, "position", fist.position, 0.18)
 	t.tween_callback(fist.queue_free)
