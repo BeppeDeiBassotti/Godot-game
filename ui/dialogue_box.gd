@@ -86,13 +86,14 @@ const CHANCE_MARGIN := 12.0
 ## Crea la finestra la prima volta che serve: non va messa a mano nelle scene.
 ## `at_door`: l'NPC è venuto ad aprire perché il giocatore ha bussato (VisitRules).
 ## `threshold`: l'ha fermato mentre saliva verso casa sua (ThresholdTalk).
-static func open_for(p_npc: Node3D, p_player: Node, at_door := false, threshold := false) -> void:
+## `trespass`: l'ha trovato in una stanza o nel cortile di casa sua (TrespassTalk.in_room() / in_yard()).
+static func open_for(p_npc: Node3D, p_player: Node, at_door := false, threshold := false, trespass := {}) -> void:
 	var tree := p_npc.get_tree()
 	var box := tree.get_first_node_in_group(&"dialogue_box") as DialogueBox
 	if box == null:
 		box = (load(SCENE_PATH) as PackedScene).instantiate() as DialogueBox
 		tree.current_scene.add_child(box)
-	box.start(p_npc, p_player as Node3D, at_door, threshold)
+	box.start(p_npc, p_player as Node3D, at_door, threshold, trespass)
 
 
 var _shown_labels: PackedStringArray = []
@@ -140,7 +141,13 @@ func is_open() -> bool:
 	return session != null or scene_view != null
 
 
-func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false) -> void:
+## Sta parlando proprio con questo abitante?
+static func talking_with(p_npc: Node3D) -> bool:
+	var box := p_npc.get_tree().get_first_node_in_group(&"dialogue_box") as DialogueBox
+	return box != null and box.is_open() and box.npc == p_npc
+
+
+func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false, trespass := {}) -> void:
 	if is_open() or p_npc == null or p_player == null:
 		return
 	npc = p_npc
@@ -157,10 +164,10 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 		return
 	# l'appuntato che contesta un fatto (LawTalk) non lascia il posto a una scena scritta
 	var hearing: bool = WorldState.law.hearing.get("officer", &"") == mind.npc_id
-	if not at_door and not threshold and not hearing and _start_scene(mind):
+	if not at_door and not threshold and trespass.is_empty() and not hearing and _start_scene(mind):
 		return
 	_ai.refresh()  # la chiave può essere arrivata dalla sfera dopo il primo dialogo
-	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold)
+	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold, trespass)
 	session.at_door = at_door
 	_keep_distance = CallOut.keep_distance(threshold or hearing or CallOut.pending(session))
 	session.reader = ModelReader.new(PHRASE_MODEL)
@@ -169,7 +176,7 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	_learned_shown = 0
 	_heard_shown = 0
 	_log(mind.npc_id, "parli con %s%s · umore %s · stima per te %.0f" % [mind.display_name,
-		" (alla porta)" if at_door else (" (sulla soglia)" if threshold else ""),
+		" (alla porta)" if at_door else (" (sulla soglia)" if threshold else (" (fuori posto)" if not trespass.is_empty() else "")),
 		MoodRules.word(mind, GameClock.time.total_hours), mind.regard_for(AgentState.PLAYER_ID)])
 	_report_facts()
 	if player.has_method("lock_controls"):

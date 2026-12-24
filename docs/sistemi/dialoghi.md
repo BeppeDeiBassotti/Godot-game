@@ -60,7 +60,7 @@ Regola dell'utente (09/12/2026): chi è **terrorizzato** (`Terror`, umore forte 
 
 ## Dialoghi forzati: l'abitante ti chiama
 
-Dove: `sim/dialogue/call_out.gd` (`CallOut`). Richiesta dell'utente del 15/12/2026: certi dialoghi li apre l'abitante, non il giocatore, e lo fermano anche a qualche metro di distanza, nello stesso locale. Oggi sono tre: la domanda sulle scale della parte privata (`ThresholdTalk`, Pina dal bancone), il colloquio con l'appuntato prima di una multa o della cella (`LawTalk`) e il "perché l'hai fatto?" dopo un allarme (`AlarmTalk`).
+Dove: `sim/dialogue/call_out.gd` (`CallOut`). Richiesta dell'utente del 15/12/2026: certi dialoghi li apre l'abitante, non il giocatore, e lo fermano anche a qualche metro di distanza, nello stesso locale. Oggi sono quattro: "cosa ci fai qui?" in una stanza o nel cortile d'altri (`TrespassTalk`), la domanda sulle scale della parte privata (`ThresholdTalk`, Pina dal bancone), il colloquio con l'appuntato prima di una multa o della cella (`LawTalk`) e il "perché l'hai fatto?" dopo un allarme (`AlarmTalk`).
 
 - **Da dove chiama**: fino a `CallOut.CALL_DISTANCE` (9 m) nello stesso edificio (`CallOut.can_call`), se ti vede o ti sente. Più lontano non ti ferma.
 - **Quanto resta aperto**: un dialogo normale si chiude oltre `CallOut.TALK_DISTANCE` (4 m, `DialogueBox.MAX_DISTANCE`); uno forzato regge fino a `KEEP_DISTANCE` (11 m), così le spinte di una rissa non lo chiudono più.
@@ -69,6 +69,18 @@ Dove: `sim/dialogue/call_out.gd` (`CallOut`). Richiesta dell'utente del 15/12/20
 - **Chi ti mena si trattiene** (`Justice.holds_back`, in `NpcFight.update`): mentre l'appuntato ti sta contestando un fatto chi ce l'ha con te aspetta lì e lo dice (`rissa_trattenuta`); e nessuno ti picchia attraverso le sbarre della cella.
 
 Un dialogo forzato nuovo: si apre con `DialogueBox.open_for()` come gli altri; se aspetta una risposta, va in `CallOut.pending` e in `walked_off` la sua conseguenza.
+
+## "Cosa ci fai qui?"
+
+Dove: `sim/dialogue/trespass_talk.gd` (`TrespassTalk`), scheda 20 H3. Si apre con `DialogueBox.open_for(..., trespass = TrespassTalk.in_room(stanza, giudizio, duro))` quando il padrone di casa chiede o mette alla porta (`_ask_in_room` in `actors/npc/perception.gd`), e con `TrespassTalk.in_yard()` quando ti viene incontro nel cortile (`NpcApproach.call_over()`). La domanda è quella di sempre (`intruso`, `stanza_chiede`, `stanza_fuori`, `cortile_chiede`); le righe:
+
+- **Scusarsi**: ha circa venti secondi veri per uscire.
+- **Una scusa** (`EXCUSES`, secondo il tipo di stanza; percentuale "ingannare", più bassa la seconda volta e nelle stanze private): creduta, mezzo minuto; smascherata, una decina di secondi, sospetto e fiducia persa.
+- **"Cercavo proprio te"**: il dialogo continua con i menu di sempre. Non c'è quando ti ha già messo alla porta.
+- **"Posso restare?"** (percentuale "convincere", la stessa di "Posso entrare?"): se sì sei suo ospite; nel cortile puoi solo fermarti un altro po'. In una stanza privata c'è solo con fiducia da `RoomRules.PRIVATE_GUEST_TRUST` in su, e non si chiede a un bambino.
+- **Rispondere male, o far finta di niente** (la riga, o Esc): pochi secondi, poi è un'intrusione.
+
+Il tempo che resta lo scrive `TrespassTalk.settle()` nel conto di chi ha chiesto (`RoomWatch`, `Awareness.loiter_hours`) e in quello degli altri di casa che ti hanno visto, così nessuno ricomincia a chiedere. Non si apre nella stanza proibita, oltre i 9 metri, con chi ha altro di serio per la testa o ce l'ha già con te, e mentre l'appuntato ti insegue: lì resta la battuta gridata. Parole: situazioni `fuoriposto_*`, due per abitante.
 
 ## Spiegarsi
 
