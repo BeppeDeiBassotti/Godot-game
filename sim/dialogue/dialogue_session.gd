@@ -91,6 +91,8 @@ var alarm_ask: Dictionary = {}
 var law_ask: Dictionary = {}
 ## La domanda aperta di chi l'ha fermato sulle scale di casa sua (ThresholdTalk), o {}.
 var threshold: Dictionary = {}
+## La domanda aperta di chi l'ha trovato dove non deve stare (TrespassTalk): {where, room, verdict, hard}, o {}.
+var trespass: Dictionary = {}
 ## Ha appena detto una bugia (in questa battuta): la reazione provata è l'allarme.
 ## Quante domande "Chiedi di…" ha già fatto in questa conversazione (AskAbout).
 var asked: int = 0
@@ -176,7 +178,7 @@ var _followup: DialogueTopic
 var _invent_person: StringName = &""
 
 
-static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null, p_threshold := false) -> DialogueSession:
+static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook], p_menu: DialogueMenu, rng: RandomNumberGenerator, p_names: Dictionary = {}, p_topics: TopicBook = null, p_knowledge: PlayerKnowledge = null, p_threshold := false, p_trespass := {}) -> DialogueSession:
 	var s := DialogueSession.new()
 	s.mind = p_mind
 	s.books = p_books
@@ -220,6 +222,9 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 	# fermato sulle scale di casa sua: niente saluti, chiede dove va (ThresholdTalk)
 	if p_threshold and accuse == "" and not PlayerTalk.UNAVAILABLE.has(opening[1]):
 		opening = [ThresholdTalk.opening(s, ctx, rng), &"soglia"]
+	# trovato in una stanza o nel cortile di casa sua: gli chiede conto (TrespassTalk)
+	elif not p_trespass.is_empty() and accuse == "" and not PlayerTalk.UNAVAILABLE.has(opening[1]):
+		opening = [TrespassTalk.opening(s, p_trespass, ctx, rng), &"fuoriposto"]
 	s.npc_line = opening[0]
 	s.busy = PlayerTalk.UNAVAILABLE.has(opening[1])
 	# chi sa come si chiama il giocatore lo saluta per nome (NameTalk)
@@ -228,7 +233,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		if by_name != "":
 			s.npc_line = by_name
 	s.remember(&"talked_to", 0.0)
-	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and s.law_ask.is_empty() and s.threshold.is_empty():
+	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and s.law_ask.is_empty() and s.threshold.is_empty() and s.trespass.is_empty():
 		# un'arma addosso al giocatore viene prima del saluto, e può chiudere il discorso
 		var high := ""
 		var armed := WorldTalk.armed_opening(s, ctx, rng)
@@ -280,7 +285,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 				s.npc_line = in_mind
 			elif in_mind != "":
 				s.then(in_mind)
-	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and s.law_ask.is_empty() and not s.over:
+	if not s.busy and s.explain.is_empty() and s.alarm_ask.is_empty() and s.law_ask.is_empty() and s.trespass.is_empty() and not s.over:
 		# lo stai fermando di nuovo mentre ha fretta: te lo fa notare, o ti manda via (Hurry)
 		var hurried := Hurry.opening(s, ctx, rng)
 		if hurried != "":
@@ -325,6 +330,8 @@ func options() -> Array[DialogueOption]:
 		return ExplainTalk.options(self)
 	if not threshold.is_empty():
 		return ThresholdTalk.options(self)
+	if not trespass.is_empty():
+		return TrespassTalk.options(self)
 	if not challenge.is_empty():
 		return ChallengeTalk.options(self)
 	if name_question != &"":
@@ -782,6 +789,9 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = CuriousTalk.answer(self, o, ctx, rng)
 		DialogueOption.Kind.THRESHOLD:
 			npc_line = ThresholdTalk.answer(self, o, ctx, rng)
+			view = View.ROOT
+		DialogueOption.Kind.TRESPASS:
+			npc_line = TrespassTalk.answer(self, o, ctx, rng)
 			view = View.ROOT
 	if o.npc_answers():
 		mind.last_player_talk = ctx.total_hours()

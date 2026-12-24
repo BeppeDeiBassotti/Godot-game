@@ -46,7 +46,7 @@ static func step(owner: NpcMind, aw: Awareness, in_yard: bool, delta_hours: floa
 	if not in_yard or not aw.detected or VisitRules.knocked_recently(owner, aw.target_id, now):
 		# fuori dal cortile il conto cala: passarci davanti più volte non si somma, e chi
 		# ha appena bussato sta aspettando alla porta
-		aw.loiter_hours = maxf(0.0, aw.loiter_hours - delta_hours * COOL_FACTOR)
+		aw.loiter_hours = maxf(minf(aw.loiter_hours, 0.0), aw.loiter_hours - delta_hours * COOL_FACTOR)
 		if aw.loiter_seen_hour >= 0.0 and now - aw.loiter_seen_hour > FORGET_HOURS:
 			aw.loiter_hours = 0.0
 			aw.loiter_stage = Stage.NONE

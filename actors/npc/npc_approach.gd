@@ -43,7 +43,7 @@ func is_active() -> bool:
 
 
 ## Il giocatore è fermo nel suo orto o cortile e gli ha chiesto cosa ci fa lì: gli va
-## incontro e, se il giocatore si ferma, apre il dialogo con le solite righe.
+## incontro e, se il giocatore si ferma, apre il dialogo (TrespassTalk, se è ancora lì).
 func call_over(player: Character) -> void:
 	if is_active() or player == null or _mind.is_asleep():
 		return
@@ -97,8 +97,10 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 	_still = _still + delta if _player.velocity.length() < STILL_SPEED else 0.0
 	if _still >= STILL_SECONDS and not _player.call(&"controls_locked"):
 		var who := _player
+		# è ancora lì nel cortile: la domanda è "cosa ci fai lì?" (TrespassTalk)
+		var there := _yard and WorldState.property.in_yard_of(_mind, who.global_position)
 		_stop()
-		DialogueBox.open_for(_npc, who)
+		DialogueBox.open_for(_npc, who, false, false, TrespassTalk.in_yard() if there else {})
 	return true
 
 

@@ -245,7 +245,7 @@ static func thresholds(v: Verdict, room: RoomInfo, hour: float, patience_factor 
 ## la applica chi chiama passando dalla porta di sempre (WorldState.report_intrusion()).
 static func step(host: NpcMind, who: StringName, watch: RoomWatch, v: Verdict, room: RoomInfo, seen: bool, delta_hours: float, now: float, alert_patience := 1.0) -> Event:
 	if room == null or allowed(v) or not seen:
-		watch.hours = maxf(0.0, watch.hours - delta_hours * COOL_FACTOR)
+		watch.cool(delta_hours * COOL_FACTOR)
 		if watch.seen_hour >= 0.0 and now - watch.seen_hour > FORGET_HOURS:
 			watch.reset()
 		return Event.NONE

@@ -4065,6 +4065,70 @@
 				"testo": "Almeno non me la racconti, capo. Ma io le botte le conosco. Ciao."
 			}
 		],
+		"fuoriposto_scusa": [
+			{
+				"testo": "Bravo, capo. Niente guai. Vai, vai."
+			},
+			{
+				"testo": "Scuse prese, capo. Messe in tasca. Ciao."
+			}
+		],
+		"fuoriposto_creduta": [
+			{
+				"testo": "Ah, beh, capo. Allora ok ok. Però vai."
+			},
+			{
+				"testo": "Bill ti crede, capo. Bill crede a tutti. Vai, su."
+			}
+		],
+		"fuoriposto_smascherata": [
+			{
+				"testo": "Eh no, capo! Le balle le so contare. Questa è una."
+			},
+			{
+				"testo": "Capo capo. Bill beve tutto, ma questa no. Via."
+			}
+		],
+		"fuoriposto_cercavi_me": [
+			{
+				"testo": "Me? Cercavi Bill? Nessuno cerca Bill! Dimmi, capo!"
+			},
+			{
+				"testo": "Eccomi, capo. Porti da bere o porti guai?"
+			}
+		],
+		"fuoriposto_resta": [
+			{
+				"testo": "Resta, capo, resta. Ma le mie cose stanno dove stanno."
+			},
+			{
+				"testo": "Ok, un momento. Posto ce n'è. Poco poco."
+			}
+		],
+		"fuoriposto_no": [
+			{
+				"testo": "No, capo. Oggi no no."
+			},
+			{
+				"testo": "Eh, capo, no. Bill vuole stare tranquillo. Vai."
+			}
+		],
+		"fuoriposto_sfida": [
+			{
+				"testo": "Ehi ehi, capo! Questo buco è di Bill! Fuori!"
+			},
+			{
+				"testo": "Dove ti pare no, capo! Qui pare a me!"
+			}
+		],
+		"fuoriposto_ignorata": [
+			{
+				"testo": "Capo? Ohi, capo! Ho chiesto!"
+			},
+			{
+				"testo": "Ehi! Anche tu parli con quelli che non ci sono?"
+			}
+		],
 		"stanza_basta": [
 			{
 				"testo": "Te l'avevo detto, capo! Detto detto! Me la ricordo, questa."
