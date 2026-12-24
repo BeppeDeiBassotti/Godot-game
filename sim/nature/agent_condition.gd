@@ -46,6 +46,12 @@ var last_dose: Dictionary = {}
 ## Le ferite per parte del corpo (sim/combat/wounds.gd): zoppicare, strisciare, braccio
 ## che molla la presa, busto che fa morire prima.
 var wounds := Wounds.new()
+## Vale la modalità Survival (SurvivalRules)? Solo per il giocatore: la rimette a ogni
+## fotogramma ui/condition_overlay.gd da WorldState.survival, quindi non si salva.
+var harsh := false:
+	set(on):
+		harsh = on
+		wounds.harsh = on
 var _last_update: float = -1.0
 
 
@@ -164,7 +170,7 @@ func die_now(cause: StringName, killer: StringName) -> void:
 
 ## Ha bisogno di qualcuno: moribondo, o vivo ma con le gambe che non lo reggono.
 func needs_rescue() -> bool:
-	return is_dying() or (not is_dead() and not wounds.can_stand())
+	return is_dying() or (not is_dead() and (not wounds.can_stand() or wounds.helpless()))
 
 
 ## Chi l'ha ridotto così (per chi soccorre e ha paura di lui).
@@ -239,7 +245,7 @@ func suffer(amount: float, cause: StringName) -> void:
 ## False se non c'era niente da soccorrere.
 func rescue(now: float, rest_hours: float) -> bool:
 	if not is_dying():
-		return not is_dead() and not wounds.can_stand() and wounds.first_aid()  # rimesso in piedi, zoppo
+		return needs_rescue() and wounds.first_aid()  # rimesso in piedi, zoppo
 	wounds.first_aid()
 	dying_since = -1.0
 	health = CombatRules.WAKE_HEALTH
@@ -292,6 +298,7 @@ func revive(p_health: float = 50.0) -> void:
 	dying_since = -1.0
 	knocked_out_until = -1.0
 	wounds = Wounds.new()
+	wounds.harsh = harsh
 
 
 func to_dict() -> Dictionary:

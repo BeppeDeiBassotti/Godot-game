@@ -49,13 +49,18 @@ func tick(delta: float) -> void:
 
 
 func can_punch() -> bool:
-	return _left <= 0.0 and _staggered <= 0.0 and not is_knocked_out() and not _body.seated
+	return _left <= 0.0 and _staggered <= 0.0 and not is_knocked_out() and not _body.seated and _has_arm()
+
+
+## Ha almeno un braccio che funziona (Survival, Wounds.arm_out)?
+func _has_arm() -> bool:
+	return _body.agent == null or _body.agent.condition.wounds.working_arms() > 0
 
 
 # --- guardia e fiato ---------------------------------------------------------------------------
 ## Alza o abbassa la guardia. La parata a tempo conta da quando si alza.
 func set_blocking(on: bool) -> void:
-	if on and (is_knocked_out() or _body.seated or _staggered > 0.0):
+	if on and (is_knocked_out() or _body.seated or _staggered > 0.0 or not _has_arm()):
 		on = false
 	if on and not blocking:
 		_raised_at = _clock
@@ -164,12 +169,17 @@ func take_hit(damage: float, point: Vector3, dir: Vector3, item_id: StringName, 
 	var weapon := WeaponData.for_item(item_id) if item_id != CombatRules.FIST else null
 	# la parte colpita (Wounds): altezza dai piedi e quanto è di lato rispetto all'asse
 	var local := _body.global_basis.inverse() * (point - _body.global_position)
-	var part := Wounds.part_at((point.y - feet) / maxf(_body.stand_height, 0.1), local.x)
+	var height := (point.y - feet) / maxf(_body.stand_height, 0.1)
+	var part := Wounds.part_at(height, local.x)
 	var zone := Wounds.zone_of(part)
 	# un'esplosione (razzo, granata) prende tutto il corpo: niente zone
 	var blast := weapon != null and weapon.explodes()
 	var charged := weapon != null and not weapon.is_firearm() and not blast and damage >= weapon.damage * CHARGED_FROM
 	var amount := CombatRules.blast_damage(damage) if blast else CombatRules.damage_for(item_id, zone, damage, weapon.head_factor if weapon != null else -1.0)
+	if cond.harsh:
+		amount = SurvivalRules.damage_for(weapon, part, amount, SurvivalRules.is_vital(height, local.x))
+	elif _body.character_id == AgentState.PLAYER_ID and weapon != null and weapon.is_firearm() and not blast:
+		amount *= SurvivalRules.HIGHLANDER_GUN_FACTOR
 	amount *= CombatRules.resist_factor(weapon, _body.resistance)
 	var guard := _guard(weapon, dir, amount, attacker_id)
 	if guard <= 0.0:
@@ -240,6 +250,7 @@ func _wound(part: StringName, amount: float, weapon: WeaponData, blast: bool, ch
 		cond.wounds.hit(Wounds.LEG_L, amount * BLAST_LEGS, kind, attacker_id)
 		cond.wounds.hit(Wounds.LEG_R, amount * BLAST_LEGS, kind, attacker_id)
 		return outcome
+	var arm_was_out := cond.wounds.arm_out(part)
 	cond.wounds.hit(part, amount, kind, attacker_id)
 	if outcome != CombatRules.Outcome.HURT:
 		return outcome
@@ -248,6 +259,10 @@ func _wound(part: StringName, amount: float, weapon: WeaponData, blast: bool, ch
 			return CombatRules.Outcome.KNOCKED_OUT
 		stagger(HEAD_DAZE_SECONDS)
 	var hand := cond.wounds.drops_from(part)
+	if cond.harsh:
+		if hand != &"" and not arm_was_out and _body.is_inside_tree():
+			_body.lose_grip.call_deferred(hand)  # quel braccio non si usa più
+		return outcome
 	if hand != &"" and _body.is_inside_tree():
 		var held: ItemInstance = _body.agent.equipped_in(hand)
 		if held != null:

@@ -27,5 +27,5 @@ static func apply(cond: AgentCondition, item_id: StringName) -> Array:
 			var could_stand := cond.wounds.can_stand()
 			if not cond.wounds.splint():
 				return [false, "Non hai niente di rotto da steccare."]
-			return [true, "Leghi la stecca. Zoppicando, ti rimetti in piedi." if not could_stand else "Leghi la stecca al braccio. Fa meno male."]
+			return [true, "Leghi la stecca. Zoppicando, ti rimetti in piedi." if not could_stand else "Leghi la stecca al braccio. %s" % ("Per usarlo dovrà guarire." if cond.wounds.harsh else "Fa meno male.")]
 	return [false, ""]
