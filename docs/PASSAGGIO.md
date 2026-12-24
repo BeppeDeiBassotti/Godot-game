@@ -75,6 +75,8 @@ Riferimenti fotografici per il futuro rifacimento della mappa: `/mnt/project-fil
 
 Quindici abitanti (con Bill, dal 05/12), ognuno un `.tres` in `data/npcs/` generato da `tools/build_npcs.gd` (un nuovo abitante è un `.tres`, mai una classe). Voci in `tools/voci/<id>.gd` (generate in `data/dialogue/voci/<id>.tres` da `tools/build_voices.gd`), argomenti in `tools/argomenti/<id>.gd` (generati in `data/dialogue/argomenti/<id>.tres` da `tools/build_topics.gd`).
 
+> **Dal 09/12/2026 la fonte su chi sono gli abitanti è `docs/personaggi/`** (bibbia dei personaggi: passato, carattere, gusti, paure, memoria, rapporti; bozza da approvare, le proposte sono segnate 💡). Le righe qui sotto restano come riassunto.
+
 ### Famiglia Bonfanti (casa di Ernesto)
 - **Ernesto Bonfanti**, 74, ex minatore. Burbero, leale, orgoglioso, riservato, **geloso**. Barbone bianco. Orto, intaglio sul ceppo, legna, osteria la sera. Grappa clandestina nel baule (il martedì e il sabato sera se ne beve una, ogni tanto esagera). Parla "Cerea", "neh", "boja"; dà del Lei, poi del tu da intesa 60. Ha un maiale da tartufi.
 - **Ines**, 33, sua moglie. Cucina, rammenda in piazzetta, va a messa. Finisce le frasi del marito, "Madonna santa".
@@ -364,6 +366,9 @@ Regole dell'utente del 15/12/2026: certi dialoghi li apre l'abitante e ti ferman
 ### Per chiudere la 0.7
 1. Ordinanze, bacheca, suono della pipì, Bill e Bianchina che sparisce: **fatti** (#160, #168). Di Bill restano per dopo: rubare per dispetto solo a chi lo tratta male (oggi vale la regola di tutti, `NpcTheft`), l'appuntato che forse compra da lui, il legame con il sindaco Aldo proposto nei segreti (PR #164, da approvare).
 2. Passi di "versione chiusa" (`docs/ROADMAP.md`, punto 4): sezione 0.7 con data in `CHANGELOG.md` e registro online, `docs/ROADMAP.md` aggiornata, giro della direzione artistica sulle schermate nuove, ZIP della versione per l'utente.
+
+### Personaggi (thread "Rivedere a fondo i personaggi", dal 09/12)
+L'utente vuole migliorare i dialoghi partendo dai personaggi. Bozza della bibbia in `docs/personaggi/` (una scheda per abitante + `rapporti.md`), con sei domande per l'utente in fondo al `README.md`. Dopo l'approvazione: correggere i dati rimasti indietro (⚠️ nelle schede: tratti `impulsivo` e `curioso` che non esistono, `pettegolo` alla Pina, scopo di vita di Don Livio, gusti da pastore di Ottavio, descrizione di Giulia), poi i campi nuovi per la simulazione (paure, stile di panico, profilo della memoria, ricordi di partenza, desideri, regali). Bill non si tocca nei dati finché l'utente non dà il via (sta scrivendo i suoi argomenti nell'editor).
 
 ### Ernesto parla con Claude (thread "Far parlare Ernesto con Haiku", dal 12/12)
 Richiesta dell'utente del 12/12/2026 sera: collegare Ernesto a Claude Haiku "con il suo carattere e tutto quanto" (prima aveva detto no a dare l'intelligenza vera agli abitanti con Haiku, poi ha chiesto di provarla su Ernesto). Fatto il primo passo: `LiveVoice` + scheda `data/voce_ai/ernesto.tres` + `DialogueAiVoice` nella finestra di dialogo (`docs/sistemi/dialoghi.md`, "Voce con Claude"). Il gioco decide cosa, Claude come; segreti mai inviati. **Non ancora provato con la chiave vera** (il cloud non ce l'ha): aspetta la prima prova dell'utente. Prossimi passi possibili, se l'utente li vuole: anche le righe del menu dette da Claude, altri abitanti (una scheda ciascuno), la chiacchierata salvata, le schede del carattere prese dalla bibbia quando sarà approvata (PR #242).
