@@ -80,6 +80,8 @@ Dove: `sim/world/room_info.gd`, `sim/world/room_map.gd`, `sim/property/room_rule
 Come gira: `world/navigazione.gd` carica `WorldState.rooms` e dice dove sta ogni edificio; `Character.current_room` è la stanza dove sta il corpo e `current_house` ne discende (`WorldProperty.house_of_room()`; fuori dalle stanze, o in una scena senza piante, vale ancora `PerceptionRules.house_owner_at()`). `actors/npc/perception.gd` (`_watch_rooms`) fa i gradini per chi è di casa; le parole le dice `NpcVoice` dal segnale `WorldState.room_event`, l'intrusione vera passa da `report_intrusion()` con il fatto giusto: `entered_home`, `snooped_room` (stramberia) o `entered_forbidden` (bravata). Mentre il giocatore parla il conto sta fermo.
 
 - **Il cliente nel retro** (`RoomRules.from_counter()`): chi da una bottega o un ufficio aperti si infila nella stanza privata a pianterreno è *fuori posto*, non un intruso: viene prima rimandato di qua.
+- **Quando chiede o ti mette alla porta apre il dialogo** (H3, `TrespassTalk`, vedi `dialoghi.md`, "Cosa ci fai qui?"): la risposta decide quanto tempo ti resta per andartene. Lo stesso nel cortile, quando ti viene incontro.
+- **L'ospite di uno è ospite di tutta la casa**: `WorldProperty.room_verdict()` passa l'invito agli altri (`WorldState.share_guest()`).
 - **Di sopra** alle botteghe aperte vale ancora la soglia (`ThresholdRules`), che apre il dialogo.
 - **Chi è in cella** non è un intruso. La **chiesa** non è casa di nessuno. Le **latrine** stanno fuori dai muri: usarle non è entrare in casa.
 - F3 dice in che stanza sei, di chi è e come ci stai ("cucina e tinello di ernesto (per gli ospiti): intruso").

@@ -22,6 +22,7 @@ extends Node3D
 ## su un prato. Gli ostacoli nella fossa sono in world/ostacoli_arena.gd (ArenaObstacles).
 
 const ZOMBIE_SCENE := preload("res://actors/zombie/zombie.tscn")
+const SIGN_SCENE := preload("res://world/cartelli/cartello_divieto.tscn")
 
 ## Mezza larghezza della fossa e profondità (uguali in tools/modelli/terreno.py, ARENA_*).
 const HALF := 15.0
@@ -60,7 +61,7 @@ var lever: ArenaLever
 var gate: ArenaGate
 var _body: StaticBody3D
 var _horde: Node3D
-var _board: Label3D
+var _board: Scritta
 var _zombies: Array[Zombie] = []
 var _rng := RandomNumberGenerator.new()
 var _made := 0
@@ -392,35 +393,27 @@ func _build_gates() -> void:
 
 
 func _build_signs() -> void:
-	# il tabellone in piedi sul bordo nord, leggibile da chi scende dalla rampa
-	_deco(Vector3(9.0, 2.6, 0.12), Vector3(0.0, 1.8, -HALF - 0.3), WOOD)
+	# il tabellone in piedi sul bordo nord, leggibile da chi scende dalla rampa: assi
+	# grosse di due toni, tenute da due montanti davanti e due pali dietro
+	for i in 5:
+		_deco(Vector3(9.0 - 0.12 * (i % 2), 0.5, 0.12), Vector3(0.05 * (i % 3), 0.76 + i * 0.52, -HALF - 0.3), WOOD if i % 2 == 0 else WOOD.lightened(0.09))
 	for sx: float in [-1.0, 1.0]:
 		_deco(Vector3(0.2, 3.1, 0.2), Vector3(sx * 4.0, 1.55, -HALF - 0.45), WOOD)
-	_board = Label3D.new()
+		_deco(Vector3(0.14, 2.7, 0.06), Vector3(sx * 4.3, 1.8, -HALF - 0.21), WOOD.darkened(0.25))
+	_board = Scritta.make("", &"pennello", 0.36, Color(0.93, 0.88, 0.72), 8.0)
 	_board.name = "Tabellone"
-	_board.font_size = 96
-	_board.pixel_size = 0.0065
-	_board.outline_size = 0
-	_board.modulate = Color(0.93, 0.88, 0.72)
-	_board.double_sided = false
-	_board.position = Vector3(0.0, 1.8, -HALF - 0.22)
+	_board.position = Vector3(0.0, 1.8, -HALF - 0.24)
 	add_child(_board)
 	# la pietra dei premi accanto all'imbocco della rampa
 	_box(Vector3(1.6, 0.3, 1.0), PRIZE_AT + Vector3(0.0, 0.15, 0.0), Color(0.5, 0.5, 0.48))
 	# il cartello in cima alla rampa, per chi arriva dal sentiero (da sud)
-	var at := Vector3(RAMP_HALF + 1.4, 0.0, HALF + RAMP_LENGTH + 0.8)
-	_deco(Vector3(0.12, 2.2, 0.12), at + Vector3(0.0, 1.1, 0.0), WOOD)
-	_deco(Vector3(1.9, 0.9, 0.06), at + Vector3(0.0, 1.8, 0.08), Color(0.55, 0.42, 0.26))
-	var label := Label3D.new()
-	label.name = "Cartello"
-	label.text = "ARENA\nchi tira la leva\nli chiama tutti"
-	label.font_size = 40
-	label.pixel_size = 0.0038
-	label.outline_size = 0
-	label.modulate = Color(0.6, 0.06, 0.05)
-	label.double_sided = false
-	label.position = at + Vector3(0.0, 1.8, 0.115)
-	add_child(label)
+	var sign_node: Node3D = SIGN_SCENE.instantiate()
+	sign_node.name = "Cartello"
+	sign_node.position = Vector3(RAMP_HALF + 1.4, 0.0, HALF + RAMP_LENGTH + 0.8)
+	(sign_node.get_node("Riga1") as Scritta).text = "ARENA"
+	(sign_node.get_node("Riga2") as Scritta).text = "chi tira la leva"
+	(sign_node.get_node("Riga3") as Scritta).text = "li chiama tutti"
+	add_child(sign_node)
 
 
 ## Un blocco pieno (muro, fondo, terreno): collisione + scatola colorata. Con `grass`

@@ -175,6 +175,11 @@ static func annotate(options: Array[DialogueOption], s: DialogueSession, ctx: Wo
 					_mark(o, Kind.CONVINCE, enter_chance(s.mind, ctx.hour), _enter_factors(s.mind, ctx.hour), true)
 				elif o.move == ThresholdTalk.Move.EXCUSE:
 					_mark(o, Kind.DECEIVE, ThresholdTalk.excuse_chance(s.mind), _people_factors(s.mind))
+			DialogueOption.Kind.TRESPASS:
+				if o.move == TrespassTalk.Move.STAY:
+					_mark(o, Kind.CONVINCE, enter_chance(s.mind, ctx.hour), _enter_factors(s.mind, ctx.hour), true)
+				elif o.move == TrespassTalk.Move.EXCUSE:
+					_mark(o, Kind.DECEIVE, TrespassTalk.excuse_chance(s.mind, s.trespass), _people_factors(s.mind))
 			DialogueOption.Kind.ASK_FAVOUR:
 				if o.favour != null:
 					_mark(o, Kind.CONVINCE, favour_chance(s, o.favour), _favour_factors(s), true)

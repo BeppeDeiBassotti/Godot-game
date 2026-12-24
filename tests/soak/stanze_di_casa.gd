@@ -1,17 +1,21 @@
 extends SceneTree
 ## Le stanze sulla scena vera (scheda 20, H2): il giocatore messo in una stanza sotto gli
-## occhi del padrone riceve prima le parole e solo se resta passa per intruso; il cliente
+## occhi del padrone viene fermato con il dialogo "cosa ci fai qui?" (TrespassTalk), risponde,
+## e solo se resta passa per intruso; chi si scusa ed esce non lascia niente; il cliente
 ## nel retro del negozio viene rimandato di qua; in cantina da Ernesto basta farsi vedere.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/stanze_di_casa.gd
 
-const FPS := 30
+## Passi di fisica al secondo.
+const FPS := 60
 const NOON := 24.0 * 3 + 12.0
-## stanza, chi guarda, prima cosa detta, fatto che resta se non se ne va.
+## stanza, chi guarda, prima cosa detta, fatto che resta se non se ne va, domanda del
+## dialogo che si apre (&"" = nessuno), risposta, se poi esce.
 const CASES: Array = [
-	[&"casa_ernesto_davanti", &"ernesto", &"intruso", &"entered_home"],
-	[&"casa_giulia_camera", &"giulia", &"stanza_fuori", &"entered_home"],
-	[&"negozio_dietro", &"pina", &"stanza_di_la_no", &"snooped_room"],
-	[&"casa_ernesto_cantina", &"ernesto", &"stanza_proibita", &"entered_forbidden"],
+	[&"casa_ernesto_davanti", &"ernesto", &"intruso", &"entered_home", &"intruso", TrespassTalk.Move.DEFY, false],
+	[&"casa_ernesto_davanti", &"ernesto", &"intruso", &"entered_home", &"intruso", TrespassTalk.Move.SORRY, true],
+	[&"casa_giulia_camera", &"giulia", &"stanza_fuori", &"entered_home", &"stanza_fuori", TrespassTalk.Move.IGNORE, false],
+	[&"negozio_dietro", &"pina", &"stanza_di_la_no", &"snooped_room", &"stanza_chiede", TrespassTalk.Move.EXCUSE, false],
+	[&"casa_ernesto_cantina", &"ernesto", &"stanza_proibita", &"entered_forbidden", &"", -1, false],
 ]
 ## Secondi veri massimi per arrivare all'intrusione (la pazienza li allunga).
 const MAX_SECONDS := 150
@@ -23,6 +27,11 @@ var _i := -1
 var _t := 0
 var _said: Array[StringName] = []
 var _errors := 0
+var _asked: StringName = &""
+## Quando è uscito (fotogramma), -1 = è ancora lì.
+var _left := -1
+## Secondi veri fuori dalla stanza dopo cui è chiaro che non è successo niente.
+const CALM_SECONDS := 6
 
 
 func _initialize() -> void:
@@ -58,6 +67,14 @@ func _physics_process(_delta: float) -> bool:
 		_fail("il giocatore non risulta in %s" % c[0])
 		return _next()
 	var done := mind.memory.knows("%s|%s|%s" % [AgentState.PLAYER_ID, c[3], c[1]])
+	if _answer(c, mind):
+		return false
+	if _left >= 0 and _t - _left > CALM_SECONDS * FPS:
+		if done:
+			_fail("%s: si è scusato ed è uscito, ma passa per intruso" % c[0])
+		else:
+			print("  ok  %s: %s, si scusa, esce e non resta niente" % [c[0], _said])
+		return _next()
 	if done and _said.is_empty():
 		_fail("%s: intruso senza una parola" % c[0])
 		return _next()
@@ -66,10 +83,36 @@ func _physics_process(_delta: float) -> bool:
 			_fail("%s: dopo %d s non è ancora un'intrusione (detto: %s)" % [c[0], MAX_SECONDS, _said])
 		elif _said[0] != c[2]:
 			_fail("%s: comincia con %s invece di %s" % [c[0], _said[0], c[2]])
+		elif _asked != c[4]:
+			_fail("%s: il dialogo si apre con «%s» invece di «%s»" % [c[0], _asked, c[4]])
 		else:
 			print("  ok  %s: %s, poi %s dopo %.0f s" % [c[0], _said, c[3], _t / float(FPS)])
 		return _next()
 	return false
+
+
+## Se il padrone l'ha fermato risponde come dice il caso, e se deve esce di casa.
+func _answer(c: Array, mind: NpcMind) -> bool:
+	var box := get_first_node_in_group(&"dialogue_box")
+	if box == null or not box.call(&"is_open"):
+		return false
+	var s: DialogueSession = box.get(&"session")
+	if _asked != &"":
+		_fail("%s: chiede due volte (%s)" % [c[0], s.last_situation])
+	_asked = s.last_situation
+	if s.mind != mind or s.trespass.is_empty():
+		_fail("%s: si apre un altro dialogo (%s)" % [c[0], s.last_situation])
+	print("      %s: «%s»" % [mind.display_name, s.npc_line])
+	for o in s.options():
+		if o.move == c[5]:
+			s.choose_option(o, _ws.call(&"make_context"), _ws.get(&"rng"))
+			print("      tu: «%s» · %s: «%s»" % [o.label, mind.display_name, s.npc_line])
+			break
+	box.call(&"close")
+	if c[6]:
+		_left = _t
+		_player.global_position = _ws.rooms.center_of(c[0]) + Vector3(0.0, 0.1, 40.0)
+	return true
 
 
 func _next() -> bool:
@@ -80,12 +123,15 @@ func _next() -> bool:
 		return true
 	_t = 0
 	_said.clear()
+	_asked = &""
+	_left = -1
 	var c: Array = CASES[_i]
 	var clock: Node = root.get_node(^"GameClock")
 	(clock.get(&"time") as GameTime).total_hours = NOON
 	_ws.shops[&"negozio"] = true
 	var mind: NpcMind = _ws.minds[c[1]]
 	mind.relationships.erase(AgentState.PLAYER_ID)
+	mind.memory.memories.assign(mind.memory.memories.filter(func(m: Memory) -> bool: return m.subject != AgentState.PLAYER_ID))
 	mind.awareness.erase(AgentState.PLAYER_ID)
 	for n in get_nodes_in_group(&"npc"):
 		var mine: bool = n.get(&"character_id") == c[1]

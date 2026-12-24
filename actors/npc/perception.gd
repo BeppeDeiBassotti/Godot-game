@@ -66,9 +66,9 @@ func _physics_process(delta: float) -> void:
 	aw.update(sight, hearing, dt, now, target.current_house, mind.npc_id)
 	var on_stairs := _watch_threshold(target, npc, mind, aw, sight > 0.0 or hearing > 0.0)
 	if target.current_room != null:
-		_watch_rooms(target, mind, aw, on_stairs, dt, now)
+		_watch_rooms(target, npc, mind, aw, on_stairs, dt, now)
 	else:
-		aw.room_watch.hours = maxf(0.0, aw.room_watch.hours - dt * RoomRules.COOL_FACTOR)
+		aw.room_watch.cool(dt * RoomRules.COOL_FACTOR)
 		_remember_entry(target, mind, aw, on_stairs)
 	_watch_yard(target, mind, aw, dt, now)
 
@@ -111,7 +111,7 @@ func _occluded(aim: Vector3, npc: Character, target: Character) -> bool:
 ## Il giocatore in una stanza di casa sua (RoomRules): chi ci può stare è salutato una
 ## volta per visita, gli altri vengono prima rimandati di là, poi interrogati, poi messi
 ## alla porta; solo chi resta è un intruso. Mentre parlano il conto sta fermo.
-func _watch_rooms(target: Character, mind: NpcMind, aw: Awareness, on_stairs: bool, dt: float, now: float) -> void:
+func _watch_rooms(target: Character, npc: Character, mind: NpcMind, aw: Awareness, on_stairs: bool, dt: float, now: float) -> void:
 	var room := target.current_room
 	var who := target.character_id
 	var ours := room.owner_id != &"" and (room.owner_id == mind.npc_id or Household.same_home(room.owner_id, mind.npc_id, WorldState.households))
@@ -127,7 +127,31 @@ func _watch_rooms(target: Character, mind: NpcMind, aw: Awareness, on_stairs: bo
 	if talking and not RoomRules.allowed(v):
 		return
 	var event := RoomRules.step(mind, who, aw.room_watch, v, room, aw.detected, dt, now)
+	if TrespassTalk.asks(event, v):
+		_ask_in_room(target, npc, mind, event, v, room)
 	WorldState.property.report_room(mind.npc_id, who, event, v, room)
+
+
+## L'ha trovato dove non deve stare: lo ferma da dove si trova (CallOut) e gli chiede
+## conto (TrespassTalk). Se è troppo lontano, o ha altro per la testa, resta la battuta gridata.
+func _ask_in_room(target: Character, npc: Character, mind: NpcMind, event: RoomRules.Event, v: RoomRules.Verdict, room: RoomInfo) -> void:
+	if target.character_id != AgentState.PLAYER_ID or not npc.has_method(&"begin_conversation"):
+		return
+	if PlayerTalk.is_busy(mind) or Hostility.rank(mind.hostility_toward(target.character_id)) >= Hostility.rank(Hostility.Level.WARNING):
+		return  # sta facendo altro di serio, o con lui non parla più
+	if WorldState.law.pursuit == target.character_id:
+		return  # l'appuntato gli corre dietro: non è il momento di fermarlo a spiegarsi
+	if not CallOut.can_call(npc.global_position.distance_to(target.global_position), _same_building(npc, target)):
+		return
+	target.velocity = Vector3.ZERO
+	if npc.has_method(&"face"):
+		npc.call(&"face", target.global_position, 1.0)
+	DialogueBox.open_for(npc, target, false, false, TrespassTalk.in_room(room, v, event == RoomRules.Event.ORDER_OUT))
+
+
+func _same_building(a: Node3D, b: Node3D) -> bool:
+	var up := Vector3(0.0, 1.0, 0.0)
+	return WorldState.buildings.building_at(a.global_position + up) == WorldState.buildings.building_at(b.global_position + up)
 
 
 ## La prima volta che vede il giocatore in casa sua se lo ricorda (R10: una volta per visita).
@@ -152,7 +176,7 @@ func _watch_threshold(target: Character, npc: Character, mind: NpcMind, aw: Awar
 	if WorldState.property.threshold_public(mind, target.global_position) == null:
 		return false
 	var talking: bool = target.has_method(&"controls_locked") and target.call(&"controls_locked")
-	var inside: bool = WorldState.buildings.building_at(npc.global_position + Vector3(0.0, 1.0, 0.0)) == WorldState.buildings.building_at(target.global_position + Vector3(0.0, 1.0, 0.0))
+	var inside := _same_building(npc, target)
 	# un salto tra gli scaffali non è salire le scale
 	var grounded := target.is_on_floor() or not target.is_physics_processing()
 	if talking or not inside or _entry_reported or not grounded:
