@@ -98,7 +98,7 @@ func update(delta: float, player: Character, here: StringName) -> bool:
 	if _still >= STILL_SECONDS and not _player.call(&"controls_locked"):
 		var who := _player
 		# è ancora lì nel cortile: la domanda è "cosa ci fai lì?" (TrespassTalk)
-		var there := _yard and WorldState.property.in_yard_of(_mind, who.global_position)
+		var there := _yard and WorldState.law.pursuit != who.character_id and WorldState.property.in_yard_of(_mind, who.global_position)
 		_stop()
 		DialogueBox.open_for(_npc, who, false, false, TrespassTalk.in_yard() if there else {})
 	return true
