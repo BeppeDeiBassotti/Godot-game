@@ -107,7 +107,7 @@ var _item: ItemInstance
 var _camera: Camera3D
 var _effects := HandsEffects.new()
 var _off_view: Node3D
-## Le luci in mano: torcia elettrica e fiaccola (hands_light.gd).
+## Le luci in mano: torcia elettrica, lanterna, fiaccola e candela (hands_light.gd).
 var _light := HandsLight.new()
 var _weapons: HandsWeapons
 
@@ -182,9 +182,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			cycle(-1)
 
 
-## L: accende o spegne la luce in mano (torcia elettrica, fiaccola, lanterna).
+## L: accende o spegne la candela che guarda, o la luce in mano (torcia elettrica, fiaccola,
+## candela, lanterna).
 func _toggle_light() -> void:
-	var text := _light.toggle(_character)
+	var target: Node = _character.call(&"looked_at") if _character != null and _character.has_method(&"looked_at") else null
+	var text := _light.toggle(_character, target)
 	if text == "" or _character == null:
 		return
 	for c in _character.get_children():
@@ -297,7 +299,7 @@ func _on_equipped_changed(item: ItemInstance) -> void:
 
 
 ## La mano secondaria mostra l'oggetto a sinistra: si tiene e basta (le armi lì non
-## sparano e non feriscono), salvo le luci (torcia, fiaccola). F scambia le mani.
+## sparano e non feriscono), salvo le luci (torcia, fiaccola, candela). F scambia le mani.
 ## TODO(0.11): altri usi della mano secondaria (scudo, lanterna da appendere...).
 func _on_equipment_changed(slot: StringName, item: ItemInstance) -> void:
 	if slot != AgentState.SLOT_OFF:

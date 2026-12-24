@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/inventory/item_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"fiammiferi"
+display_name = "Scatola di fiammiferi"
+description = "Una scatola da venti. Un fiammifero, una fiamma."
+weight = 0.02
+volume = 0.05
+scene_path = "res://assets/oggetti/fiammiferi.tscn"
+tags = Array[StringName]([&"casalingo", &"accende"])
