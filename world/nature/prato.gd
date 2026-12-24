@@ -22,6 +22,13 @@ const LAWN_GROUP := &"prato_piano"
 ## Lato delle caselle degli indici (metri).
 const CELL := 4.0
 const THIN_EVERY := 0.2
+## Quale delle cose sparse è il cespuglio, e fino a dove (dal centro del quadrato) ha le foglie.
+const BUSH_KIND := 3
+const BUSH_NEAR := 36.0
+## Altezza del ciuffo più basso dei quattro e differenza tra uno e il successivo (metri): erba
+## da prato, alla caviglia.
+const GRASS_SIZE := 0.24
+const GRASS_STEP := 0.04
 
 var _zones: TerrainZones
 var _ready_to_grow := false
@@ -41,6 +48,7 @@ var _near_tufts: Array[Mesh] = []
 var _far_tufts: Array[Mesh] = []
 var _flowers: Array[Mesh] = []
 var _big_meshes: Array[Mesh] = []
+var _far_bush: Mesh
 var _lawns: Array[Array] = []  # [trasformata inversa, scatola] di ogni prato piano
 var _thin_timer := 0.0
 
@@ -52,13 +60,14 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	_zones = TerrainZones.shared()
 	for v in 4:
-		_near_tufts.append(NatureShapes.grass_tuft(900 + v, 0.46 + v * 0.08, 0))
-		_far_tufts.append(NatureShapes.grass_tuft(900 + v, 0.46 + v * 0.08, 1))
-	var sizes: Array[float] = [0.4, 0.35, 0.38, 0.38]
+		_near_tufts.append(NatureShapes.grass_tuft(900 + v, GRASS_SIZE + v * GRASS_STEP, 0))
+		_far_tufts.append(NatureShapes.grass_tuft(900 + v, GRASS_SIZE + v * GRASS_STEP, 1))
+	var sizes: Array[float] = [0.32, 0.28, 0.3, 0.3]
 	for k in MeadowRules.FLOWER_COLORS.size():
 		_flowers.append(NatureShapes.flowers(950 + k, sizes[k], MeadowRules.FLOWER_COLORS[k]))
 	_big_meshes = [NatureShapes.rock(960, 0.5), NatureShapes.rock(961, 0.9), NatureShapes.rock(962, 0.32),
-		NatureShapes.bush(970, 1.1, Color(0.13, 0.38, 0.1), Color(0.5, 0.8, 0.2))]
+		BushShapes.bush("prato", 970, 1.0)]
+	_far_bush = BushShapes.bush("prato", 970, 1.0, true)
 	var scene := get_tree().current_scene if get_tree().current_scene != null else get_parent()
 	_index_terrain(scene)
 	_index_lawns()
@@ -218,10 +227,18 @@ func _build_big(tile: Vector2i) -> void:
 			continue
 		center.y = list[0].origin.y
 		var inst := _instance(_big_meshes[kind], list, center)
+		nodes.append(inst)
+		if kind == BUSH_KIND:
+			# le foglie si vedono solo da vicino, poi basta la sagoma
+			inst.visibility_range_end = BUSH_NEAR
+			inst = _instance(_far_bush, list, center)
+			inst.visibility_range_begin = BUSH_NEAR
+			inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			nodes.append(inst)
 		inst.visibility_range_end = big_view_distance
 		inst.visibility_range_end_margin = 10.0
-		nodes.append(inst)
-		add_child(inst)
+	for n in nodes:
+		add_child(n)
 	_big[tile] = nodes
 	_blockers[tile] = placed
 

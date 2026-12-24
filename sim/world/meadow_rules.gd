@@ -16,6 +16,10 @@ const THIN_FROM := 13.0
 const MIN_KEEP := 0.18
 ## Ciuffi per lato di un quadrato (griglia mossa: prato pieno in modo uniforme).
 const PER_SIDE := 12
+## I ciuffi si raccolgono a gruppetti: quanti centri per quadrato e quanto li attirano (0–1).
+## Tra un gruppo e l'altro resta terreno libero.
+const CLUMPS := 16
+const CLUMP_PULL := 0.45
 ## Lato dei quadrati di sassi e cespugli sparsi (metri) e quanti tentativi per quadrato.
 const BIG_TILE := 32.0
 const BIG_TRIES := 88
@@ -58,13 +62,19 @@ static func candidates(tile: Vector2i) -> Array[Dictionary]:
 	# i fiori crescono a chiazze: ogni zona ha la sua abbondanza
 	var bloom := noise(floori(tile.x / 2.0), floori(tile.y / 2.0), 7)
 	var flower_share := 0.02 + 0.16 * bloom * bloom
+	var corner := Vector2(tile) * TILE
+	var clumps: Array[Vector2] = []
+	for i in CLUMPS:
+		clumps.append(corner + Vector2(rng.randf(), rng.randf()) * TILE)
 	var out: Array[Dictionary] = []
 	for gx in PER_SIDE:
 		for gz in PER_SIDE:
+			var at := corner + Vector2(gx + rng.randf(), gz + rng.randf()) * step
+			at = at.lerp(_nearest(clumps, at), CLUMP_PULL)
 			out.append({
-				"x": tile.x * TILE + (gx + rng.randf()) * step,
-				"z": tile.y * TILE + (gz + rng.randf()) * step,
-				"scale": lerpf(0.6, 1.4, pow(rng.randf(), 1.3)),
+				"x": at.x,
+				"z": at.y,
+				"scale": lerpf(0.65, 1.3, pow(rng.randf(), 1.3)),
 				"stretch": rng.randf_range(0.85, 1.2),
 				"yaw": rng.randf() * TAU,
 				"flower": rng.randf() < flower_share,
@@ -76,6 +86,14 @@ static func candidates(tile: Vector2i) -> Array[Dictionary]:
 		out[i] = out[j]
 		out[j] = tmp
 	return out
+
+
+static func _nearest(points: Array[Vector2], to: Vector2) -> Vector2:
+	var best := points[0]
+	for p in points:
+		if p.distance_squared_to(to) < best.distance_squared_to(to):
+			best = p
+	return best
 
 
 ## Quale dei quattro ciuffi (per forma e altezza) usa un quadrato.
