@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from lowpoly import Mesh, add, by_normal, dot, mul, newell, save_glb, sub, write_palette  # noqa: E402
+from lowpoly import Mesh, add, by_normal, cross, dot, mul, newell, save_glb, sub, write_palette  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_GLB = ROOT / "assets" / "modelli" / "oggetti"
@@ -584,250 +584,276 @@ def prof_x(m: Mesh, pts, x0: float, x1: float, color) -> None:
 	m.extrude([(x0, y, z) for z, y in pts], (x1 - x0, 0, 0), color)
 
 
-def loft(m: Mesh, a, b, color) -> None:
-	"""Scatola rastremata tra due rettangoli (xmin, xmax, ymin, ymax, z): chiusa, facce piane."""
-	def corners(r):
-		x0, x1, y0, y1, z = r
-		return [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
-	pa, pb = corners(a), corners(b)
-	c = tuple(sum(p[i] for p in pa + pb) / 8 for i in range(3))
-	quads = [pa, pb] + [[pa[i], pa[(i + 1) % 4], pb[(i + 1) % 4], pb[i]] for i in range(4)]
-	for q in quads:
-		mid = tuple(sum(p[i] for p in q) / len(q) for i in range(3))
-		if dot(newell(q), sub(mid, c)) < 0:
-			q = list(reversed(q))
-		m.face(q, color)
+# Regola dell'utente (dicembre 2026): niente lastre, strisce o righe appoggiate sopra i pezzi.
+# Ogni parte di un'arma è UN solido chiuso, con uno spessore vero: si disegna la sagoma
+# intera (anche concava) e la si stende in larghezza, con gli spigoli smussati.
+def _triangoli(pts: list) -> list:
+	"""Divide in triangoli un poligono 2D anche concavo (senso antiorario): indici dei vertici."""
+	def area(a, b, c) -> float:
+		return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+	idx, out = list(range(len(pts))), []
+	while len(idx) > 3:
+		for k in range(len(idx)):
+			i, j, l = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+			a, b, c = pts[i], pts[j], pts[l]
+			if area(a, b, c) <= 1e-12:
+				continue
+			altri = [pts[o] for o in idx if pts[o] not in (a, b, c)]
+			if any(area(a, b, p) >= 0 and area(b, c, p) >= 0 and area(c, a, p) >= 0 for p in altri):
+				continue
+			out.append((i, j, l))
+			idx.pop(k)
+			break
+		else:
+			raise ValueError("sagoma che si incrocia da sola")
+	return out + [tuple(idx)]
+
+
+def _solido(m: Mesh, facce: list, color) -> None:
+	"""Aggiunge un solido chiuso girando le facce verso l'esterno (volume positivo)."""
+	vol = sum(dot(p[0], cross(p[i], p[i + 1])) for p, _c in facce for i in range(1, len(p) - 1))
+	for p, c in facce:
+		m.face(p if vol > 0 else list(reversed(p)), c or color)
+
+
+def sagoma(m: Mesh, pts, w0: float, w1: float, color, smusso: float = 0.0, asse: str = "x") -> None:
+	"""Un solido solo da una sagoma, anche concava. asse "x": pts sono coppie (z, y) viste di
+	fianco e il pezzo va da x = w0 a w1; asse "z": coppie (x, y) viste da dietro, da z = w0 a w1.
+	`smusso` toglie gli spigoli lungo tutto il contorno. Un buco si fa percorrendo il
+	contorno esterno, poi lo stesso lato di ponte avanti e indietro attorno al buco."""
+	pts = [tuple(p) for p in pts]
+	n = len(pts)
+	if sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)) < 0:
+		pts.reverse()
+	dentro = []  # la sagoma rientrata dello smusso
+	for i in range(n):
+		(ax, ay), (bx, by), (cx, cy) = pts[i - 1], pts[i], pts[(i + 1) % n]
+		l1, l2 = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+		n1, n2 = (-(by - ay) / l1, (bx - ax) / l1), (-(cy - by) / l2, (cx - bx) / l2)
+		k = smusso / max(1 + n1[0] * n2[0] + n1[1] * n2[1], 0.35)
+		dentro.append((bx + (n1[0] + n2[0]) * k, by + (n1[1] + n2[1]) * k))
+	def p3(p, w):
+		return (w, p[1], p[0]) if asse == "x" else (p[0], p[1], w)
+	facce = []
+	for tri in _triangoli(dentro):
+		facce.append(([p3(dentro[i], w1) for i in tri], None))
+		facce.append(([p3(dentro[i], w0) for i in reversed(tri)], None))
+	lati = {(pts[i], pts[(i + 1) % n]) for i in range(n)}
+	for i in range(n):
+		j = (i + 1) % n
+		if (pts[j], pts[i]) in lati:
+			continue  # il ponte verso un buco: non è un bordo
+		fasce = [(pts[i], pts[j], w0 + smusso, pts[i], pts[j], w1 - smusso)]
+		if smusso > 0:
+			fasce += [(dentro[i], dentro[j], w0, pts[i], pts[j], w0 + smusso), (pts[i], pts[j], w1 - smusso, dentro[i], dentro[j], w1)]
+		for a, b, wa, c, d, wb in fasce:
+			q = [p3(a, wa), p3(b, wa), p3(d, wb), p3(c, wb)]
+			nq = newell(q)
+			if max(abs(dot(nq, sub(p, q[0]))) for p in q) < 1e-7:
+				facce.append((q, None))
+			else:
+				facce += [(q[:3], None), ([q[0], q[2], q[3]], None)]
+	_solido(m, facce, color)
+
+
+def _con_foro(esterno: list, foro: list) -> list:
+	"""Contorno per sagoma() di un pezzo bucato: esterno antiorario, foro orario, uniti da un
+	ponte tra i loro primi punti."""
+	return esterno + [esterno[0]] + foro + [foro[0]]
+
+
+def nastro(m: Mesh, path, spessore: float, w: float, color, smusso: float = 0.0, x: float = 0.0) -> None:
+	"""Una barretta piegata lungo un percorso (z, y): ponticelli e grilletti in un pezzo solo."""
+	sopra, sotto = [], []
+	for i, (z, y) in enumerate(path):
+		(z0, y0), (z1, y1) = path[max(i - 1, 0)], path[min(i + 1, len(path) - 1)]
+		n = math.hypot(z1 - z0, y1 - y0)
+		nz, ny = -(y1 - y0) / n * spessore / 2, (z1 - z0) / n * spessore / 2
+		sopra.append((z + nz, y + ny))
+		sotto.append((z - nz, y - ny))
+	sagoma(m, sopra + sotto[::-1], x - w, x + w, color, smusso)
+
+
+def tornito(m: Mesh, c, profilo, color, sides: int = 10) -> None:
+	"""Un solido tornito attorno all'asse Z (canne, tubi, cannocchiale): profilo = (z, raggio[,
+	colore della fascia che arriva lì]) percorso dal fondo alla bocca; rientrando con il
+	raggio e tornando indietro con z si scava un foro vero. Le facce restano piatte."""
+	def anello(z, r):
+		return [(c[0] + math.cos(math.tau * (i + 0.5) / sides) * r, c[1] + math.sin(math.tau * (i + 0.5) / sides) * r, z) for i in range(sides)]
+	facce = []
+	fasce = [(*p, None)[:3] for p in profilo]
+	prima = anello(*fasce[0][:2])
+	facce.append((prima, fasce[0][2]))
+	for z, r, col in fasce[1:]:
+		dopo = anello(z, r)
+		facce += [([dopo[i], dopo[(i + 1) % sides], prima[(i + 1) % sides], prima[i]], col) for i in range(sides)]
+		prima = dopo
+	facce.append((prima[::-1], fasce[-1][2]))
+	_solido(m, facce, color)
 
 
 def pistola() -> Mesh:
-	"""Semiautomatica: carrello smussato con le zigrinature, fusto con la guida, impugnatura a guancette."""
+	"""Semiautomatica: fusto e impugnatura in un pezzo solo, carrello smussato, guancette in noce."""
 	m = Mesh()
-	# impugnatura inclinata con le guancette, dorso rialzato e il fondo del caricatore
-	grip = Mesh()
-	grip.box((-0.014, -0.1, -0.02), (0.014, 0.0, 0.022), "brunito")
-	grip.box((-0.0155, -0.088, -0.014), (0.0155, -0.012, 0.016), "noce")
-	grip.box((-0.0125, -0.1, 0.02), (0.0125, -0.0, 0.027), "brunito")  # dorso
-	grip.box((-0.0155, -0.112, -0.024), (0.0155, -0.1, 0.027), "nero")  # fondello
-	m.add_mesh(grip.transformed(lambda p: (p[0], p[1] * math.cos(0.25) + p[2] * math.sin(0.25), -p[1] * math.sin(0.25) + p[2] * math.cos(0.25))))
-	# coda del fusto dietro la guida, sopra la mano
-	m.box((-0.0115, -0.004, 0.012), (0.0115, 0.006, 0.034), "brunito")
-	m.box((-0.009, 0.0, 0.03), (0.009, 0.012, 0.04), "nero")  # lingua di rinculo
-	# fusto sotto il carrello, con la guida per gli accessori
-	m.box((-0.0125, -0.012, -0.15), (0.0125, 0.0, 0.02), "acciaio_scuro")
-	# carrello: sezione smussata in alto, fronte inclinata
-	slide = [(-0.014, 0.0), (0.014, 0.0), (0.014, 0.031), (0.0105, 0.04), (-0.0105, 0.04), (-0.014, 0.031)]
-	m.extrude([(x, y, -0.17) for x, y in slide], (0, 0, 0.2), "brunito")
-	m.box((-0.0115, 0.0, -0.176), (0.0115, 0.028, -0.17), "acciaio_scuro")  # bocca
-	# canna che esce dal bocchello
-	cil_z(m, (0, 0.017, 0), 0.0075, -0.182, -0.176, "acciaio", 6)
-	cil_z(m, (0, 0.017, 0), 0.0045, -0.1825, -0.1815, "nero", 6)
-	# zigrinature dietro e davanti, finestra d'espulsione
-	# cane e sicura
-	m.box((-0.004, 0.02, 0.03), (0.004, 0.036, 0.04), "acciaio_scuro")
-	# mirino davanti (lama con il puntino bianco) e tacca di mira dietro (due denti): la linea
-	# di mira passa a y = 0.05 e non va toccata (TACCHE)
-	m.box((-0.0016, 0.04, -0.162), (0.0016, 0.05, -0.152), "acciaio_scuro")
-	m.box((-0.0012, 0.0455, -0.1518), (0.0012, 0.0485, -0.1514), "bianco")
-	for sx in (-1, 1):
-		m.box((sx * 0.0025 if sx > 0 else -0.008, 0.04, 0.012), (0.008 if sx > 0 else -0.0025, 0.0505, 0.022), "acciaio_scuro")
-		m.box((sx * 0.0045 - 0.001, 0.0465, 0.0221), (sx * 0.0045 + 0.001, 0.0485, 0.0224), "bianco")
-	m.box((-0.008, 0.04, 0.012), (0.008, 0.044, 0.022), "acciaio_scuro")
-	# ponticello squadrato con la punta in avanti, grilletto, pulsante del caricatore
-	prof_x(m, [(-0.082, -0.004), (-0.078, -0.03), (-0.02, -0.03), (-0.014, -0.012), (-0.014, -0.004)], -0.0035, 0.0035, "brunito")
-	m.box((-0.003, -0.022, -0.047), (0.003, -0.002, -0.041), "acciaio")
+	# fusto: guida sotto il carrello, codolo sopra la mano, impugnatura inclinata indietro
+	sagoma(m, [(-0.162, 0.002), (0.032, 0.002), (0.045, 0.005), (0.046, -0.002), (0.03, -0.018), (0.029, -0.04), (0.051, -0.104),
+		(0.008, -0.114), (-0.016, -0.034), (-0.018, -0.017), (-0.15, -0.017), (-0.162, -0.009)], -0.0128, 0.0128, "brunito", 0.003)
+	sagoma(m, [(-0.0065, -0.028), (0.021, -0.024), (0.022, -0.042), (0.0405, -0.096), (0.014, -0.102)], -0.0162, 0.0162, "noce", 0.002)
+	sagoma(m, [(0.004, -0.107), (0.052, -0.0965), (0.055, -0.108), (0.004, -0.1205)], -0.0145, 0.0145, "nero", 0.002)  # fondello
+	# carrello, con la finestra d'espulsione che sporge sulla destra
+	sagoma(m, [(-0.174, 0.001), (0.036, 0.001), (0.036, 0.034), (0.031, 0.04), (-0.166, 0.04), (-0.174, 0.031)], -0.0142, 0.0142, "acciaio_scuro", 0.0035)
+	m.box((0.002, 0.021, -0.088), (0.0152, 0.0412, -0.05), "acciaio")
+	tornito(m, (0, 0.019, 0), [(-0.16, 0.0085), (-0.182, 0.0085), (-0.182, 0.0055), (-0.17, 0.0055, "nero")], "acciaio", 8)
+	nastro(m, [(0.03, 0.012), (0.04, 0.022), (0.043, 0.034)], 0.008, 0.004, "brunito", 0.001)  # cane
+	# mirino davanti e tacca di mira dietro, ognuno un solido solo: la linea di mira passa
+	# a y = 0.05 e non va toccata (TACCHE)
+	sagoma(m, [(-0.166, 0.038), (-0.149, 0.038), (-0.152, 0.05), (-0.159, 0.05)], -0.0016, 0.0016, "brunito")
+	m.box((-0.001, 0.0455, -0.156), (0.001, 0.0485, -0.1497), "bianco")
+	sagoma(m, [(-0.008, 0.038), (0.008, 0.038), (0.008, 0.0505), (0.0025, 0.0505), (0.0025, 0.044), (-0.0025, 0.044), (-0.0025, 0.0505), (-0.008, 0.0505)],
+		0.012, 0.023, "brunito", asse="z")
+	for x in (-0.0052, 0.0052):
+		m.box((x - 0.001, 0.0462, 0.019), (x + 0.001, 0.0482, 0.0238), "bianco")
+	nastro(m, [(-0.078, -0.012), (-0.081, -0.03), (-0.072, -0.043), (-0.035, -0.044), (-0.012, -0.036)], 0.006, 0.0045, "brunito", 0.0012)
+	nastro(m, [(-0.043, -0.012), (-0.047, -0.022), (-0.053, -0.034)], 0.006, 0.0032, "acciaio", 0.0008)
 	return m
 
 
 def fucile() -> Mesh:
-	"""Doppietta da caccia: canne affiancate rastremate, bindella col mirino a pallino, bascula incisa,
-	astina e calcio in noce con l'impugnatura a pistola."""
+	"""Doppietta da caccia: due canne forate, bindella col pallino, bascula, astina e calcio in noce."""
 	m = Mesh()
-	for x in (-0.011, 0.011):
-		cil_z(m, (x, 0.02, 0), 0.0112, -0.36, -0.02, "brunito", 8)
-		cil_z(m, (x, 0.02, 0), 0.0102, -0.72, -0.36, "brunito", 8)
-		cil_z(m, (x, 0.02, 0), 0.0066, -0.7215, -0.72, "nero", 8)  # la bocca
-	# bindella in mezzo sopra le canne, con le righe, il mirino a pallino in punta
-	m.box((-0.0055, 0.026, -0.715), (0.0055, 0.0345, -0.03), "acciaio_scuro")
+	for x in (-0.0112, 0.0112):
+		tornito(m, (x, 0.02, 0), [(-0.08, 0.0122), (-0.3, 0.0122), (-0.72, 0.0108), (-0.72, 0.0078), (-0.68, 0.0078, "nero")], "brunito", 10)
+	# bindella: un listello pieno tra le canne, fino al pallino
+	sagoma(m, [(-0.716, 0.018), (-0.716, 0.0335), (-0.05, 0.0345), (-0.05, 0.018)], -0.005, 0.005, "brunito", 0.001)
 	sfera(m, (0, 0.0375, -0.708), 0.0045, "ottone", 8)  # il mirino a pallino: la cima resta a y = 0.042
-	# fascette che tengono insieme le canne e anello per l'astina
-	for z in (-0.6, -0.4):
-		m.box((-0.0235, 0.007, z - 0.006), (0.0235, 0.031, z + 0.006), "brunito")
-	m.box((-0.0245, 0.003, -0.4), (0.0245, 0.009, -0.394), "ottone")
-	# astina sotto le canne, con la punta tonda e la presa
-	prof_x(m, [(-0.4, 0.008), (-0.388, -0.012), (-0.34, -0.018), (-0.14, -0.022), (-0.12, -0.01), (-0.12, 0.012), (-0.39, 0.012)], -0.019, 0.019, "noce")
-	prof_x(m, [(-0.4, 0.008), (-0.394, 0.012), (-0.39, 0.012), (-0.388, -0.012)], -0.0195, 0.0195, "nero")  # fondello
-	# bascula arrotondata con le placche incise e la chiave d'apertura sopra
-	m.box((-0.022, -0.012, -0.12), (0.022, 0.033, 0.0), "acciaio")
-	m.box((-0.005, 0.033, -0.02), (0.005, 0.0365, 0.015), "acciaio_scuro")  # chiave d'apertura, bassa: non copre la mira
-	m.box((-0.008, 0.033, 0.008), (0.008, 0.0365, 0.016), "acciaio_scuro")
-	# calcio: collo dietro la mano, poi più alto e largo verso la spalla (+Z)
-	# (il dorso scende verso la spalla: mirando l'occhio sta sopra, e il calcio non copre la vista)
-	m.extrude([(-0.017, 0.024, 0.0), (0.017, 0.024, 0.0), (0.017, -0.06, 0.0), (-0.017, -0.06, 0.0)], (0, 0, 0.06), "noce")
-	prof_x(m, [(0.06, 0.02), (0.32, 0.0), (0.33, -0.13), (0.15, -0.08), (0.06, -0.06)], -0.02, 0.02, "noce")
-	m.box((-0.021, -0.135, 0.325), (0.021, 0.003, 0.345), "nero")  # calciolo in gomma
-	m.box((-0.018, -0.052, 0.002), (0.018, -0.044, 0.058), "nero")  # calotta dell'impugnatura
-	# grilletti e ponticello a goccia
-	m.box((-0.003, -0.05, -0.07), (0.003, -0.01, -0.064), "acciaio")
-	m.box((-0.003, -0.05, -0.045), (0.003, -0.01, -0.039), "acciaio")
-	prof_x(m, [(-0.105, -0.012), (-0.1, -0.058), (-0.02, -0.058), (0.0, -0.03), (0.0, -0.012)], -0.0035, 0.0035, "brunito")
-	# cani esterni, ai lati e sotto la linea di mira (non devono coprire il pallino)
-	for x in (-0.017, 0.017):
-		m.box((x - 0.0035, 0.024, -0.01), (x + 0.0035, 0.036, 0.004), "acciaio_scuro")
-	# anello per la cinghia sotto il calcio
-	m.box((-0.003, -0.05, 0.28), (0.003, -0.034, 0.288), "ottone")
+	# bascula smussata, chiave d'apertura bassa (non copre la mira) e cani esterni ai lati
+	sagoma(m, [(-0.125, 0.034), (-0.006, 0.034), (0.014, 0.025), (0.014, -0.022), (-0.1, -0.022), (-0.125, -0.012)], -0.0235, 0.0235, "acciaio", 0.0045)
+	sagoma(m, [(-0.026, 0.026), (-0.022, 0.0358), (0.004, 0.0358), (0.02, 0.0285), (0.02, 0.016), (-0.01, 0.016)], -0.0045, 0.0045, "brunito", 0.0012)
+	for x in (-0.0205, 0.0205):
+		sagoma(m, [(-0.03, 0.006), (-0.006, 0.006), (0.0, 0.026), (0.012, 0.0335), (0.005, 0.0385), (-0.01, 0.035), (-0.02, 0.02)], x - 0.005, x + 0.005, "brunito", 0.0012)
+	# astina sotto le canne
+	sagoma(m, [(-0.4, 0.014), (-0.392, -0.002), (-0.36, -0.015), (-0.27, -0.0215), (-0.14, -0.0215), (-0.12, -0.014), (-0.12, 0.014)], -0.0215, 0.0215, "noce", 0.006)
+	# calcio in un pezzo solo: collo con l'impugnatura e pala. Il dorso scende verso la spalla:
+	# mirando l'occhio sta sopra, e il calcio non copre la vista
+	sagoma(m, [(0.002, 0.024), (0.05, 0.014), (0.12, 0.004), (0.332, -0.014), (0.336, -0.134), (0.3, -0.132), (0.15, -0.074), (0.095, -0.055),
+		(0.068, -0.076), (0.04, -0.076), (0.022, -0.04), (0.002, -0.021)], -0.0195, 0.0195, "noce", 0.006)
+	sagoma(m, [(0.33, -0.012), (0.35, -0.013), (0.354, -0.137), (0.334, -0.137)], -0.0205, 0.0205, "nero", 0.004)  # calciolo
+	# ponticello e i due grilletti
+	nastro(m, [(-0.096, -0.018), (-0.098, -0.044), (-0.084, -0.056), (-0.03, -0.056), (-0.004, -0.044), (0.02, -0.032)], 0.006, 0.0048, "brunito", 0.0012)
+	for z in (-0.064, -0.038):
+		nastro(m, [(z, -0.018), (z - 0.003, -0.032), (z - 0.009, -0.045)], 0.0055, 0.003, "acciaio", 0.0008)
 	return m
 
 
 def fucile_cecchino() -> Mesh:
-	"""Fucile a otturatore con cannocchiale, calcio con poggiaguancia e bipiede chiuso."""
+	"""Fucile a otturatore: calciatura verde in un pezzo solo, cannocchiale con le lenti, bipiede chiuso."""
 	m = Mesh()
-	cil_z(m, (0, 0.03, 0), 0.0125, -0.5, -0.2, "brunito", 8)
-	cil_z(m, (0, 0.03, 0), 0.0098, -0.95, -0.5, "brunito", 8)
-	# freno di bocca con le feritoie
-	cil_z(m, (0, 0.03, 0), 0.017, -0.99, -0.95, "nero", 8)
-	for z in (-0.985, -0.97, -0.955):
-		m.box((-0.0175, 0.022, z), (0.0175, 0.038, z + 0.006), "acciaio_scuro")
-	cil_z(m, (0, 0.03, 0), 0.007, -0.9905, -0.99, "nero", 8)
-	# castello e leva dell'otturatore piegata con il pomolo
-	m.box((-0.022, 0.005, -0.25), (0.022, 0.055, 0.04), "nero")
-	m.box((-0.012, 0.055, -0.24), (0.012, 0.062, 0.03), "acciaio_scuro")
-	cil_z(m, (0.03, 0.04, 0), 0.006, -0.06, -0.02, "acciaio", 6)
-	m.box((0.022, 0.036, -0.062), (0.044, 0.044, -0.054), "acciaio")
-	sfera(m, (0.048, 0.04, -0.06), 0.013, "acciaio", 6)
-	# cannocchiale con torrette, lenti e anelli
-	cil_z(m, (0, 0.1, 0), 0.02, -0.2, 0.0, "nero", 8)
-	cil_z(m, (0, 0.1, 0), 0.026, -0.27, -0.2, "nero", 8, 0.02)
-	cil_z(m, (0, 0.1, 0), 0.024, 0.0, 0.05, "nero", 8)
-	cil_z(m, (0, 0.1, 0), 0.02, -0.271, -0.268, "azzurro", 8)
-	cil_z(m, (0, 0.1, 0), 0.0215, -0.115, -0.1, "acciaio_scuro", 8)  # anello centrale
-	m.box((-0.006, 0.118, -0.12), (0.006, 0.134, -0.095), "acciaio_scuro")  # torretta alta
-	m.box((0.018, 0.094, -0.12), (0.034, 0.106, -0.098), "acciaio_scuro")  # torretta laterale
-	for z in (-0.17, -0.04):
-		m.box((-0.008, 0.055, z - 0.01), (0.008, 0.085, z + 0.01), "brunito")
-		m.box((-0.021, 0.082, z - 0.008), (0.021, 0.12, z + 0.008), "acciaio_scuro")
-	# astina e calcio
-	prof_x(m, [(-0.64, -0.02), (-0.64, 0.01), (-0.25, 0.02), (-0.25, -0.03), (-0.5, -0.034)], -0.024, 0.024, "verde_scuri")
-	m.extrude([(-0.02, y, z) for z, y in [(0.04, 0.03), (0.38, 0.05), (0.38, -0.14), (0.2, -0.09), (0.08, -0.1), (0.04, -0.03)]], (0.04, 0, 0), "verde_scuri")
-	m.box((-0.022, 0.03, 0.16), (0.022, 0.07, 0.34), "verde_scuri")  # poggiaguancia
-	m.box((-0.023, -0.14, 0.38), (0.023, 0.05, 0.4), "nero")
-	# caricatore a scatola, impugnatura e ponticello
-	m.box((-0.014, -0.05, -0.2), (0.014, 0.005, -0.12), "brunito")
-	m.box((-0.0145, -0.062, -0.202), (0.0145, -0.05, -0.118), "acciaio_scuro")
-	m.extrude([(-0.015, 0.0, -0.02), (0.015, 0.0, -0.02), (0.015, -0.1, 0.02), (-0.015, -0.1, 0.02)], (0, 0, 0.035), "verde_scuri")
-	prof_x(m, [(-0.12, 0.0), (-0.115, -0.045), (-0.04, -0.05), (-0.02, -0.03), (-0.02, 0.0)], -0.0035, 0.0035, "brunito")
-	m.box((-0.003, -0.04, -0.06), (0.003, 0.0, -0.055), "acciaio")
-	# bipiede chiuso sotto l'astina, con i piedini
-	for x in (-0.02, 0.02):
-		m.box((x - 0.004, -0.048, -0.6), (x + 0.004, -0.034, -0.4), "acciaio_scuro")
-		m.box((x - 0.005, -0.05, -0.605), (x + 0.005, -0.04, -0.59), "nero")
+	# canna con il freno di bocca: le feritoie sono gole vere nel tornito
+	tornito(m, (0, 0.03, 0), [(-0.2, 0.0135), (-0.42, 0.0125), (-0.94, 0.0098), (-0.94, 0.0165, "nero"), (-0.954, 0.0165, "nero"), (-0.954, 0.011, "nero"),
+		(-0.96, 0.011, "nero"), (-0.96, 0.0165, "nero"), (-0.972, 0.0165, "nero"), (-0.972, 0.011, "nero"), (-0.978, 0.011, "nero"), (-0.978, 0.0165, "nero"),
+		(-0.99, 0.0165, "nero"), (-0.99, 0.0065, "nero"), (-0.95, 0.0065, "nero")], "brunito", 10)
+	# castello e otturatore con la leva piegata
+	sagoma(m, [(-0.021, 0.0), (0.021, 0.0), (0.021, 0.042), (0.013, 0.056), (-0.013, 0.056), (-0.021, 0.042)], -0.25, 0.045, "brunito", 0.002, "z")
+	tornito(m, (0, 0.038, 0), [(0.075, 0.009), (0.02, 0.0125)], "acciaio", 8)
+	sagoma(m, [(0.012, 0.034), (0.034, 0.028), (0.052, 0.016), (0.056, 0.024), (0.038, 0.038), (0.012, 0.045)], -0.03, -0.018, "acciaio", 0.002, "z")
+	sfera(m, (0.057, 0.018, -0.024), 0.0115, "acciaio_scuro", 8)
+	# cannocchiale: un tornito solo, con le due lenti in fondo a una svasatura vera
+	tornito(m, (0, 0.1, 0), [(0.038, 0.019, "azzurro"), (0.05, 0.02), (0.05, 0.0245), (0.012, 0.0245), (-0.004, 0.0165), (-0.195, 0.0165), (-0.225, 0.027),
+		(-0.285, 0.027), (-0.285, 0.0225), (-0.27, 0.021), (-0.2701, 0.0205, "azzurro")], "nero", 12)
+	tornito(m, (0, 0.1, 0), [(-0.082, 0.02), (-0.118, 0.02)], "acciaio_scuro", 12)  # sella delle torrette
+	cil_y(m, (0, 0, -0.1), 0.0105, 0.115, 0.134, "acciaio_scuro", 8)
+	sagoma(m, [(-0.1 + math.cos(a * math.tau / 8) * 0.0105, 0.1 + math.sin(a * math.tau / 8) * 0.0105) for a in range(8)], 0.015, 0.034, "acciaio_scuro")
+	for z in (-0.17, -0.032):  # attacchi: piede e anello insieme
+		sagoma(m, [(-0.013, 0.052), (0.013, 0.052), (0.011, 0.075), (0.0205, 0.088), (0.0205, 0.112), (0.01, 0.1225), (-0.01, 0.1225), (-0.0205, 0.112), (-0.0205, 0.088), (-0.011, 0.075)],
+			z - 0.009, z + 0.009, "acciaio_scuro", 0.0015, "z")
+	# calciatura: astina, impugnatura, poggiaguancia e pala tutti in una sagoma
+	sagoma(m, [(-0.64, 0.014), (-0.64, -0.008), (-0.6, -0.022), (-0.27, -0.032), (-0.08, -0.026), (-0.028, -0.024), (-0.012, -0.05), (0.002, -0.106), (0.038, -0.11),
+		(0.05, -0.07), (0.075, -0.05), (0.18, -0.075), (0.3, -0.13), (0.382, -0.138), (0.382, 0.044), (0.35, 0.066), (0.17, 0.066), (0.14, 0.04), (0.062, 0.03), (0.045, 0.012)],
+		-0.0235, 0.0235, "verde_scuri", 0.006)
+	sagoma(m, [(0.376, 0.046), (0.4, 0.046), (0.402, -0.142), (0.376, -0.14)], -0.0245, 0.0245, "nero", 0.004)
+	# caricatore, ponticello e grilletto
+	sagoma(m, [(-0.205, -0.01), (-0.125, -0.01), (-0.121, -0.066), (-0.201, -0.072)], -0.0145, 0.0145, "brunito", 0.003)
+	nastro(m, [(-0.118, -0.02), (-0.112, -0.052), (-0.095, -0.06), (-0.045, -0.06), (-0.014, -0.046)], 0.006, 0.0048, "brunito", 0.0012)
+	nastro(m, [(-0.055, -0.022), (-0.059, -0.036), (-0.066, -0.05)], 0.006, 0.003, "acciaio", 0.0008)
+	# bipiede chiuso sotto l'astina: attacco e due gambe con il piedino
+	m.box((-0.018, -0.036, -0.6), (0.018, -0.012, -0.572), "brunito")
+	for x in (-0.0125, 0.0125):
+		sagoma(m, [(-0.594, -0.032), (-0.574, -0.032), (-0.4, -0.036), (-0.385, -0.032), (-0.378, -0.044), (-0.4, -0.05), (-0.594, -0.046)], x - 0.005, x + 0.005, "nero", 0.0015)
 	return m
 
 
 def ak47() -> Mesh:
-	"""Fucile d'assalto: legno chiaro, castello stampato, caricatore curvo a coste, tacca di mira e mirino veri."""
+	"""Fucile d'assalto: legno chiaro, castello stampato, caricatore a banana, tacca di mira e mirino veri."""
 	m = Mesh()
-	cil_z(m, (0, 0.03, 0), 0.008, -0.62, -0.3, "brunito", 6)
-	# freno di bocca obliquo con le feritoie
-	cil_z(m, (0, 0.03, 0), 0.011, -0.665, -0.62, "nero", 6)
-	cil_z(m, (0, 0.03, 0), 0.006, -0.6655, -0.664, "nero", 6)
-	# mirino: base sulla canna, lama al centro, orecchie ai lati che la proteggono
-	m.box((-0.008, 0.03, -0.615), (0.008, 0.046, -0.595), "brunito")
-	m.box((-0.0015, 0.046, -0.607), (0.0015, 0.066, -0.603), "brunito")
-	for sx in (-1, 1):
-		m.box((sx * 0.0075 - 0.0015, 0.044, -0.612), (sx * 0.0075 + 0.0015, 0.07, -0.598), "brunito")
-	# attacco per la baionetta e bacchetta di pulizia sotto la canna
-	m.box((-0.004, 0.012, -0.585), (0.004, 0.03, -0.57), "acciaio_scuro")
-	cil_z(m, (0, 0.016, 0), 0.0035, -0.58, -0.4, "acciaio", 4)
-	# blocco del gas e tubo, coperto dal paramano superiore (sotto la linea di mira)
-	m.box((-0.009, 0.026, -0.49), (0.009, 0.06, -0.455), "brunito")
-	m.box((-0.0095, 0.02, -0.48), (0.0095, 0.04, -0.468), "acciaio_scuro")  # cinghietta del blocco
-	cil_z(m, (0, 0.05, 0), 0.0075, -0.46, -0.24, "brunito", 6)
-	# paramano in legno: inferiore pieno con le scanalature, superiore con la copertura del tubo
-	prof_x(m, [(-0.42, 0.01), (-0.4, 0.0), (-0.22, 0.0), (-0.22, 0.046), (-0.42, 0.046)], -0.022, 0.022, "legno_chiaro")
-	prof_x(m, [(-0.4, 0.046), (-0.39, 0.058), (-0.25, 0.058), (-0.24, 0.046)], -0.0165, 0.0165, "legno_chiaro")
-	m.box((-0.0225, 0.006, -0.426), (0.0225, 0.044, -0.42), "acciaio_scuro")  # fascetta anteriore
-	m.box((-0.0225, 0.006, -0.226), (0.0225, 0.044, -0.22), "acciaio_scuro")  # fascetta posteriore
-	# castello stampato con il coperchio nervato e i rivetti
-	m.box((-0.022, 0.0, -0.22), (0.022, 0.05, 0.05), "brunito")
-	prof_x(m, [(-0.16, 0.05), (-0.15, 0.056), (0.03, 0.056), (0.04, 0.05)], -0.02, 0.02, "acciaio_scuro")
-	m.box((0.022, 0.034, -0.14), (0.03, 0.042, -0.1), "acciaio")  # maniglia d'armamento
-	m.box((0.026, 0.034, -0.125), (0.034, 0.046, -0.115), "acciaio")
-	m.box((0.022, 0.014, -0.06), (0.03, 0.026, -0.04), "acciaio_scuro")  # selettore
-	# tacca di mira: alzo sul castello con la U in mezzo, sotto la linea dei denti
-	m.box((-0.012, 0.05, -0.22), (0.012, 0.06, -0.17), "brunito")
-	for sx in (-1, 1):
-		m.box((-0.011 if sx < 0 else 0.0025, 0.06, -0.192), (-0.0025 if sx < 0 else 0.011, 0.0685, -0.186), "brunito")
-	m.box((-0.011, 0.06, -0.192), (0.011, 0.0635, -0.186), "brunito")
-	# caricatore a banana: un solo corpo pieno che si curva in avanti, spessore costante
-	curva = [(-0.092, 0.004), (-0.095, -0.04), (-0.106, -0.082), (-0.126, -0.116)]
-	lati = []
-	for i, (z, y) in enumerate(curva):
-		(z0, y0), (z1, y1) = curva[max(i - 1, 0)], curva[min(i + 1, len(curva) - 1)]
-		tz, ty = z1 - z0, y1 - y0
-		n = math.hypot(tz, ty)
-		nz, ny = ty / n, -tz / n  # normale al percorso
-		lati.append(((z + nz * 0.017, y + ny * 0.017), (z - nz * 0.017, y - ny * 0.017)))
-	for (a1, b1), (a2, b2) in zip(lati, lati[1:]):
-		prof_x(m, [a1, b1, b2, a2], -0.0125, 0.0125, "brunito")
-	# impugnatura e ponticello
-	m.extrude([(-0.014, 0.0, 0.0), (0.014, 0.0, 0.0), (0.014, -0.1, 0.05), (-0.014, -0.1, 0.05)], (0, 0, 0.03), "legno")
-	m.box((-0.0145, -0.106, 0.046), (0.0145, -0.1, 0.084), "nero")  # tallone
-	m.box((-0.0035, -0.046, -0.08), (0.0035, -0.04, 0.012), "brunito")
-	m.box((-0.0035, -0.046, -0.08), (0.0035, 0.0, -0.074), "brunito")
-	m.box((-0.0035, -0.046, 0.006), (0.0035, -0.01, 0.012), "brunito")
-	m.box((-0.003, -0.035, -0.04), (0.003, 0.0, -0.035), "acciaio")
-	# calcio con il calciolo e la maglietta della cinghia
-	m.extrude([(-0.018, y, z) for z, y in [(0.05, 0.034), (0.32, -0.005), (0.32, -0.1), (0.12, -0.04), (0.05, -0.005)]], (0.036, 0, 0), "legno_chiaro")
-	m.box((-0.019, -0.1, 0.32), (0.019, 0.002, 0.33), "brunito")
-	m.box((-0.003, -0.07, 0.2), (0.003, -0.055, 0.23), "acciaio_scuro")
-	m.box((-0.003, -0.11, 0.06), (0.003, -0.1, 0.09), "acciaio_scuro")
+	# canna e freno di bocca in un tornito solo, con il foro
+	tornito(m, (0, 0.03, 0), [(-0.2, 0.0085), (-0.618, 0.0085), (-0.618, 0.0115, "nero"), (-0.665, 0.0115, "nero"), (-0.665, 0.006, "nero"), (-0.63, 0.006, "nero")], "brunito", 8)
+	# mirino: base, orecchie e lama al centro tutte in un pezzo (cima della lama a y = 0.066, TACCHE)
+	sagoma(m, [(-0.009, 0.02), (0.009, 0.02), (0.0095, 0.07), (0.006, 0.07), (0.0055, 0.047), (0.0015, 0.047), (0.0015, 0.066), (-0.0015, 0.066),
+		(-0.0015, 0.047), (-0.0055, 0.047), (-0.006, 0.07), (-0.0095, 0.07)], -0.614, -0.598, "brunito", asse="z")
+	tornito(m, (0, 0.0155, 0), [(-0.38, 0.0035), (-0.6, 0.0035)], "acciaio", 6)  # bacchetta, infilata sotto il mirino
+	# presa del gas e tubo, sotto la linea di mira
+	sagoma(m, [(-0.5, 0.012), (-0.452, 0.012), (-0.452, 0.06), (-0.468, 0.06), (-0.5, 0.044)], -0.0095, 0.0095, "brunito", 0.002)
+	tornito(m, (0, 0.05, 0), [(-0.2, 0.008), (-0.46, 0.008)], "brunito", 8)
+	# paramano: sotto con la pancia per la mano, sopra a coprire il tubo
+	sagoma(m, [(-0.42, 0.044), (-0.42, 0.006), (-0.395, -0.004), (-0.33, -0.009), (-0.25, -0.004), (-0.212, 0.002), (-0.212, 0.044)], -0.0225, 0.0225, "legno_chiaro", 0.006)
+	sagoma(m, [(-0.017, 0.042), (0.017, 0.042), (0.017, 0.051), (0.009, 0.0605), (-0.009, 0.0605), (-0.017, 0.051)], -0.405, -0.225, "legno_chiaro", 0.0015, "z")
+	sagoma(m, [(-0.434, 0.046), (-0.434, 0.004), (-0.418, 0.002), (-0.418, 0.046)], -0.0205, 0.0205, "brunito", 0.003)
+	# castello, coperchio bombato, leva d'armamento e selettore a destra
+	sagoma(m, [(-0.222, 0.05), (0.046, 0.05), (0.054, 0.04), (0.054, -0.004), (-0.05, -0.004), (-0.222, 0.0)], -0.0215, 0.0215, "brunito", 0.003)
+	sagoma(m, [(-0.0195, 0.044), (0.0195, 0.044), (0.0195, 0.051), (0.012, 0.0585), (-0.012, 0.0585), (-0.0195, 0.051)], -0.166, 0.042, "acciaio_scuro", 0.002, "z")
+	sagoma(m, [(-0.13, 0.033), (-0.116, 0.033), (-0.112, 0.038), (-0.116, 0.043), (-0.13, 0.043), (-0.134, 0.038)], 0.015, 0.042, "acciaio", 0.0015)
+	sagoma(m, [(-0.115, 0.018), (-0.03, 0.026), (-0.02, 0.022), (-0.024, 0.012), (-0.11, 0.01)], 0.018, 0.0262, "acciaio_scuro", 0.0015)
+	# tacca di mira: alzo sul castello e dente con la U, sotto la linea di mira
+	sagoma(m, [(-0.226, 0.046), (-0.168, 0.046), (-0.172, 0.056), (-0.184, 0.0615), (-0.2, 0.0615), (-0.226, 0.057)], -0.012, 0.012, "brunito", 0.0015)
+	sagoma(m, [(-0.011, 0.056), (0.011, 0.056), (0.011, 0.0685), (0.0025, 0.0685), (0.0025, 0.0635), (-0.0025, 0.0635), (-0.0025, 0.0685), (-0.011, 0.0685)],
+		-0.194, -0.185, "brunito", asse="z")
+	# caricatore a banana: un solo corpo che si curva in avanti
+	nastro(m, [(-0.09, 0.008), (-0.091, -0.02), (-0.096, -0.05), (-0.106, -0.08), (-0.121, -0.108), (-0.14, -0.132)], 0.038, 0.0135, "brunito", 0.003)
+	# impugnatura inclinata indietro, ponticello, grilletto
+	sagoma(m, [(0.0, 0.002), (0.034, 0.002), (0.038, -0.03), (0.068, -0.096), (0.062, -0.106), (0.036, -0.106), (0.014, -0.05)], -0.0145, 0.0145, "legno", 0.004)
+	nastro(m, [(-0.072, 0.0), (-0.07, -0.036), (-0.058, -0.045), (-0.016, -0.045), (0.012, -0.034)], 0.006, 0.0048, "brunito", 0.0012)
+	nastro(m, [(-0.026, 0.0), (-0.029, -0.016), (-0.036, -0.032)], 0.006, 0.003, "acciaio", 0.0008)
+	# calcio e calciolo
+	sagoma(m, [(0.048, 0.036), (0.1, 0.026), (0.322, 0.004), (0.324, -0.104), (0.296, -0.104), (0.15, -0.048), (0.048, -0.002)], -0.0185, 0.0185, "legno_chiaro", 0.0055)
+	sagoma(m, [(0.318, 0.006), (0.332, 0.005), (0.334, -0.107), (0.32, -0.107)], -0.0195, 0.0195, "brunito", 0.003)
 	return m
 
 
 def lanciamissili() -> Mesh:
 	"""Tubo lanciarazzi a spalla, con il razzo che spunta davanti e le tacche di mira a sinistra."""
 	m = Mesh()
-	cil_z(m, (0, 0.05, 0.1), 0.045, -0.55, 0.45, "verde_scuri", 8)
-	cil_z(m, (0, 0.05, 0.1), 0.052, -0.6, -0.55, "nero", 8)
-	cil_z(m, (0, 0.05, 0.1), 0.052, 0.45, 0.5, "nero", 8)
-	cil_z(m, (0, 0.05, 0.1), 0.049, 0.1, 0.25, "nero", 8)  # paraspalla
-	# testata del razzo
-	cil_z(m, (0, 0.05, 0.1), 0.04, -0.68, -0.6, "verde_scuri", 8, 0.045)
-	cil_z(m, (0, 0.05, 0.1), 0.012, -0.74, -0.68, "ottone", 8, 0.04)
-	# impugnature e grilletto
-	m.extrude([(-0.014, 0.0, -0.02), (0.014, 0.0, -0.02), (0.014, -0.1, 0.0), (-0.014, -0.1, 0.0)], (0, 0, 0.035), "nero")
-	m.extrude([(-0.014, 0.0, -0.3), (0.014, 0.0, -0.3), (0.014, -0.09, -0.29), (-0.014, -0.09, -0.29)], (0, 0, 0.03), "nero")
-	m.box((-0.003, -0.04, -0.045), (0.003, 0.0, -0.04), "acciaio")
-	m.box((-0.004, -0.05, -0.07), (0.004, -0.045, 0.0), "nero")
-	# tacche di mira ribaltabili sul fianco sinistro: telaio davanti con la punta gialla al centro,
-	# diottra dietro; la linea di mira passa per (cx, h) (TACCHE)
+	# il tubo è un tornito solo, svasato e cavo dietro; le fasce cambiano colore, non sporgono come lastre
+	tornito(m, (0, 0.05, 0), [(0.5, 0.034, "nero"), (0.6, 0.048, "nero"), (0.6, 0.056, "nero"), (0.54, 0.053, "nero"), (0.52, 0.045, "nero"), (0.36, 0.045),
+		(0.355, 0.051, "nero"), (0.2, 0.051, "nero"), (0.195, 0.045, "nero"), (0.12, 0.045), (0.09, 0.045, "giallo"), (-0.45, 0.045),
+		(-0.455, 0.052, "nero"), (-0.5, 0.052, "nero"), (-0.5, 0.045, "nero")], "verde_scuri", 10)
+	tornito(m, (0, 0.05, 0), [(-0.48, 0.038), (-0.53, 0.044), (-0.575, 0.04), (-0.62, 0.02), (-0.62, 0.012, "ottone"), (-0.64, 0.012, "ottone")], "verde_scuri", 10)
+	# impugnature, ponticello e grilletto
+	sagoma(m, [(-0.02, 0.012), (0.016, 0.012), (0.02, -0.03), (0.036, -0.1), (0.004, -0.104), (-0.014, -0.04)], -0.0145, 0.0145, "nero", 0.004)
+	sagoma(m, [(-0.3, 0.012), (-0.264, 0.012), (-0.262, -0.03), (-0.252, -0.09), (-0.284, -0.093), (-0.296, -0.04)], -0.0145, 0.0145, "nero", 0.004)
+	nastro(m, [(-0.078, 0.01), (-0.078, -0.036), (-0.066, -0.046), (-0.03, -0.046), (-0.002, -0.036)], 0.006, 0.0048, "nero", 0.0012)
+	nastro(m, [(-0.04, 0.01), (-0.043, -0.016), (-0.05, -0.032)], 0.006, 0.003, "acciaio", 0.0008)
+	# tacche di mira ribaltabili sul fianco sinistro, ognuna col braccio fino al tubo: telaio davanti
+	# con la punta gialla al centro, diottra dietro; la linea di mira passa per (cx, h) (TACCHE)
 	cx, h = -0.07, 0.11
-	for z in (-0.3, 0.02):
-		m.box((-0.05, 0.06, z - 0.01), (-0.035, 0.072, z + 0.01), "nero")  # staffa sul tubo
-		m.box((cx + 0.004, 0.062, z - 0.004), (-0.05, 0.072, z + 0.004), "nero")
-	for sx in (-1, 1):
-		m.box((cx + sx * 0.0095 - 0.002, 0.062, -0.304), (cx + sx * 0.0095 + 0.002, h + 0.015, -0.296), "nero")
-	m.box((cx - 0.0115, h + 0.012, -0.304), (cx + 0.0115, h + 0.015, -0.296), "nero")
-	m.box((cx - 0.0015, h - 0.02, -0.303), (cx + 0.0015, h, -0.297), "giallo")  # punta del mirino
-	m.box((cx - 0.0015, 0.062, -0.303), (cx + 0.0015, h - 0.02, -0.297), "nero")
-	m.box((cx - 0.005, 0.062, 0.016), (cx + 0.005, h - 0.01, 0.024), "nero")
-	for sx in (-1, 1):
-		m.box((cx + sx * 0.0035 - 0.0015, h - 0.01, 0.016), (cx + sx * 0.0035 + 0.0015, h + 0.01, 0.024), "nero")
-	m.box((cx - 0.005, h + 0.01, 0.016), (cx + 0.005, h + 0.014, 0.024), "nero")
-	m.box((-0.03, 0.095, 0.0), (0.03, 0.105, 0.2), "giallo")  # striscia d'avviso
+	def telaio(z0: float, z1: float, r: float, foro: float, y0: float, y1: float, cima: float) -> None:
+		est = [(cx - r, cima), (cx - r, 0.056), (-0.036, 0.056), (-0.036, 0.07), (cx + r, 0.07), (cx + r, cima)]
+		buco = [(cx - foro, y1), (cx + foro, y1), (cx + foro, y0), (cx - foro, y0)]
+		sagoma(m, _con_foro(est, buco), z0, z1, "nero", asse="z")
+	telaio(-0.306, -0.294, 0.0115, 0.0075, 0.074, h + 0.012, h + 0.016)
+	telaio(0.014, 0.026, 0.0055, 0.002, h - 0.01, h + 0.01, h + 0.0145)
+	m.box((cx - 0.0015, 0.068, -0.303), (cx + 0.0015, h, -0.297), "giallo")  # punta del mirino
 	return m
 
 
 def granata() -> Mesh:
-	"""Granata a frammentazione: corpo a spicchi, leva e anello della sicura."""
+	"""Granata a frammentazione: corpo a fasce, leva piegata e anello della sicura."""
 	m = Mesh()
-	m.lathe([(0.0, -0.045), (0.026, -0.04), (0.033, -0.015), (0.033, 0.015), (0.026, 0.035), (0.012, 0.045)], 8, "verde_scuri")
-	for a in range(4):
-		ang = a * math.pi / 4
-		m.obox((0, 0, 0), (math.cos(ang), 0, math.sin(ang)), (0, 1, 0), 0.068, 0.07, 0.004, "erba_scura")
-	cil_y(m, (0, 0, 0), 0.011, 0.045, 0.065, "acciaio_scuro", 6)
-	m.box((0.008, 0.02, -0.006), (0.016, 0.068, 0.006), "acciaio")  # leva
-	m.box((-0.03, 0.05, -0.002), (-0.012, 0.068, 0.002), "acciaio")  # anello
+	m.lathe([(0.0, -0.045), (0.022, -0.043), (0.031, -0.026), (0.028, -0.022), (0.028, -0.018), (0.034, -0.014), (0.034, 0.004), (0.029, 0.008),
+		(0.029, 0.012), (0.031, 0.016), (0.022, 0.034), (0.012, 0.042), (0.012, 0.066)], 8, "verde_scuri")
+	nastro(m, [(0.0, 0.066), (0.02, 0.066), (0.034, 0.048), (0.038, 0.01)], 0.006, 0.006, "acciaio", 0.0012)
+	est = [(-0.022 + math.cos(a * math.tau / 8) * 0.013, 0.056 + math.sin(a * math.tau / 8) * 0.013) for a in range(8)]
+	buco = [(-0.022 + math.cos(a * math.tau / 8) * 0.008, 0.056 + math.sin(a * math.tau / 8) * 0.008) for a in range(8)]
+	sagoma(m, _con_foro(est, buco[::-1]), -0.002, 0.002, "acciaio", asse="z")
 	return m
 
 
@@ -2399,7 +2425,7 @@ def main() -> None:
 		d.mkdir(parents=True, exist_ok=True)
 	for item in CATALOGO:
 		mesh = item.model()
-		save_glb(OUT_GLB / f"{item.glb or item.id}.glb", [("Modello", mesh, True)], "../palette.png")
+		save_glb(OUT_GLB / f"{item.glb or item.id}.glb", [("Modello", mesh, True)], "../palette.png", a_filo=True)
 		(OUT_SCN / f"{item.id}.tscn").write_text(_scene(item, mesh))
 		(OUT_ITEMS / f"{item.id}.tres").write_text(_definition_tres(item, mesh))
 		if item.weapon:
@@ -2408,7 +2434,7 @@ def main() -> None:
 	OUT_ATTIVITA.mkdir(parents=True, exist_ok=True)
 	for name, model in ATTIVITA.items():
 		mesh = model()
-		save_glb(OUT_ATTIVITA / f"{name}.glb", [("Modello", mesh, True)], "../palette.png")
+		save_glb(OUT_ATTIVITA / f"{name}.glb", [("Modello", mesh, True)], "../palette.png", a_filo=True)
 		print(f"attivita/{name}: {mesh.triangle_count()} triangoli")
 
 
