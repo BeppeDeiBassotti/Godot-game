@@ -188,12 +188,14 @@ class Scene:
 	def instance(self, name: str, parent: str, path: str, transform: str, extra: str = "") -> None:
 		self.node(f'[node name="{name}" parent="{parent}" instance=ExtResource("{self.res(path)}")]\ntransform = {transform}' + (f"\n{extra}" if extra else ""))
 
-	def label(self, name: str, parent: str, transform: str, text: str, size: int = 64, pixel: float = 0.004, color: str = "Color(0.1, 0.1, 0.12, 1)", one_side: bool = False) -> None:
-		"""Una scritta 3D. `one_side` = si legge solo da davanti (i cartelli: da dietro niente scritta a specchio)."""
-		extra = "\ndouble_sided = false" if one_side else ""
+	def scritta(self, name: str, parent: str, at: tuple[float, float, float], text: str, lettering: str, height: float, width: float, color: str) -> None:
+		"""Una scritta in rilievo (world/scritta.gd) con il davanti verso +Z del genitore.
+		`height` = altezza delle maiuscole, `width` = larghezza massima, in metri."""
 		self.node(
-			f'[node name="{name}" type="Label3D" parent="{parent}"]\ntransform = {transform}\n'
-			f'pixel_size = {pixel}\nmodulate = {color}\nfont_size = {size}\noutline_size = 0{extra}\ntext = "{text}"'
+			f'[node name="{name}" type="MeshInstance3D" parent="{parent}"]\n'
+			f'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {at[0]:.3f}, {at[1]:.3f}, {at[2]:.3f})\n'
+			f'script = ExtResource("{self.res("res://world/scritta.gd", "Script")}")\n'
+			f'text = "{text}"\nlettering = &"{lettering}"\nheight = {height}\nmax_width = {width}\ncolor = Color({color}, 1)'
 		)
 
 	def place(self, place_id: str, x: float, y: float, z: float, tags: list[str], open_h: float = 0.0, close_h: float = 24.0, owner: str = "") -> None:
@@ -334,11 +336,12 @@ PUBBLICI = {"chiesa", "municipio", "ambulatorio", "caserma"}
 # serratura). Vedi sim/world/shop_rules.gd. Apre e chiude con la Pina.
 BOTTEGHE = {"osteria", "negozio"}
 # Insegne sulle facciate: edificio → (testo, grandezza, colore)
+# edificio: (testo, mano di Scritta, altezza delle maiuscole, larghezza massima, colore)
 INSEGNE = {
-	"osteria": ("Al Cervo", 72, "Color(0.95, 0.85, 0.55, 1)"),
-	"municipio": ("MUNICIPIO", 64, "Color(0.2, 0.2, 0.22, 1)"),
-	"negozio": ("ALIMENTARI", 64, "Color(0.9, 0.84, 0.66, 1)"),
-	"caserma": ("CARABINIERI", 64, "Color(0.92, 0.92, 0.88, 1)"),
+	"osteria": ("Al Cervo", "osteria", 0.27, 2.0, "0.95, 0.82, 0.5"),
+	"municipio": ("MUNICIPIO", "lapide", 0.17, 1.9, "0.24, 0.22, 0.21"),
+	"negozio": ("Alimentari", "bottega", 0.2, 1.9, "0.95, 0.87, 0.66"),
+	"caserma": ("CARABINIERI", "smalto", 0.19, 2.1, "0.95, 0.95, 0.92"),
 }
 # Cosa c'è nei contenitori di ogni casa all'inizio. Una copia della chiave di casa sta
 # sempre dentro casa; l'altra la porta addosso il proprietario.
@@ -906,9 +909,9 @@ def main() -> None:
 		return x + dx, local[1], z + dz
 
 	# insegne: l'osteria, il comune, il negozio, la caserma
-	for building, (text, size, color) in INSEGNE.items():
-		ins = where[building][3]["insegna"]
-		sc.label("Insegna", f"{nav}/Case/{building}", f"Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {ins[0]:.3f}, {ins[1] - 0.02:.3f}, {ins[2] + 0.03:.3f})", text, size, 0.005 if building == "osteria" else 0.004, color)
+	for building, (text, lettering, height, width, color) in INSEGNE.items():
+		ix, iy, iz = where[building][3]["insegna"]
+		sc.scritta("Insegna", f"{nav}/Case/{building}", (ix, iy, iz), text, lettering, height, width, color)
 
 	# --- arredo della piazza --------------------------------------------------
 	def put(kind: str, name: str, x: float, z: float, th: float = 0.0, s: float = 1.0, y: float | None = None) -> None:
@@ -962,15 +965,17 @@ def main() -> None:
 			"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)\n"
 			'shape = SubResource("forma_tronco")'
 		)
-	# cartelli sulle due strade
-	# la parte bianca dentro il bordo è larga 1,4 m: la scritta resta sotto 1,25 m
-	# (pixel_size piccolo) e sta davanti alla tavola, con i pali dietro
-	put("cartello", "CartelloPaese", 3.4, 48.0, 0.0)
-	sc.label("NomePaese", f"{nav}/Arredo/CartelloPaese", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)", "PIANVECCHIO", 64, 0.0028, one_side=True)
-	put("cartello", "CartelloUscita", -3.4, -45.0, math.pi)
-	sc.label("Uscita", f"{nav}/Arredo/CartelloUscita", "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.04)", "Miniera  ·  Passo", 56, 0.0024, one_side=True)
+	# cartelli sulle due strade (world/cartelli/: il modello e le sue scritte)
+	def sign(scene: str, name: str, x: float, z: float, th: float) -> None:
+		sc.instance(name, f"{nav}/Arredo", f"res://world/cartelli/{scene}.tscn", tr(x, ground(x, z), z, th))
+
+	sign("cartello_paese", "CartelloPaese", 3.4, 48.0, 0.0)
+	# il segnavia a nord si legge uscendo dal paese: girato di 45° verso la strada, così
+	# le frecce della miniera e del passo puntano avanti e quella del paese torna indietro
+	sign("segnavia", "CartelloUscita", -3.4, -45.0, math.pi / 4)
 	# fermata della corriera, rivolta verso la strada
 	put("fermata", "Fermata", FERMATA[0], FERMATA[1], -math.pi / 2)  # stesso angolo della postazione "posta"
+	sc.scritta("Scritta", f"{nav}/Arredo/Fermata", (0.0, 2.13, 0.075), "FERMATA", "smalto", 0.1, 0.52, "0.96, 0.96, 0.94")
 	put("riparo", "RiparoBill", RIPARO[0], RIPARO[1], RIPARO[2])
 	# la bacheca delle ordinanze (world/bacheca_ordinanze.gd): si legge con E
 	bx, _by, bz = world("municipio", BACHECA_ORDINANZE)
@@ -1024,6 +1029,7 @@ def main() -> None:
 	# miniera in cima ai tornanti, con l'ingresso verso chi sale
 	mx, mz, m_th = MINIERA[:3]
 	put("miniera", "Miniera", mx, mz, m_th, y=ground(mx, mz))
+	sc.scritta("Scritta", f"{nav}/Arredo/Miniera", (1.9, 1.18, 0.835), "PERICOLO\\nDI CROLLO", "smalto", 0.085, 0.82, "0.55, 0.08, 0.06")
 
 	# --- luoghi ---------------------------------------------------------------
 	# "strada": i posti all'aperto dove Bill la fa (azione pipi_fuori, scheda 17)
