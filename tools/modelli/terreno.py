@@ -10,9 +10,11 @@ fino al bosco alto tagliando le scarpate. Più lontano i versanti tornano natura
 from __future__ import annotations
 
 import math
+import sys
 
 import numpy as np
 
+import fiume
 import strade
 from lowpoly import Mesh, newell
 
@@ -472,8 +474,9 @@ def road_points(direction: int) -> list:
 	return [(x, y, z) for x, y, z in pts]
 
 
-def build_terrain() -> tuple[Mesh, Mesh, Mesh, Mesh]:
-	"""Restituisce (terreno, strade e piazza, i loro sassi e ciuffi, collisione delle strade)."""
+def build_terrain() -> tuple:
+	"""Restituisce (terreno, strade e piazza, i loro sassi e ciuffi, collisione delle strade,
+	il torrente di `fiume.build`)."""
 	n = int(SIZE / CELL)
 	xs = np.linspace(-SIZE / 2, SIZE / 2, n + 1)
 	X, Z = np.meshgrid(xs, xs, indexing="ij")
@@ -504,8 +507,9 @@ def build_terrain() -> tuple[Mesh, Mesh, Mesh, Mesh]:
 					tri = tuple(reversed(tri))
 					nrm = newell(tri)
 				terrain.faces.append((list(tri), _terrain_color(tri, nrm, cn, fn, near_path)))
-	roads, road_details, road_col = strade.build(CORRIDORS, strade.Ground(X, Z, H, SIZE, CELL), ROAD_W)
-	return terrain, roads, road_details, road_col
+	ground = strade.Ground(X, Z, H, SIZE, CELL)
+	roads, road_details, road_col = strade.build(CORRIDORS, ground, ROAD_W)
+	return terrain, roads, road_details, road_col, fiume.build(sys.modules[__name__], ground)
 
 
 def build_river(step: float = 6.0) -> Mesh:
