@@ -10,8 +10,12 @@ extends RefCounted
 ## o si rifiuta di seguirlo (e allora l'interrogatorio si fa in cella). Chi è colto a
 ## mentire paga di più e non viene più ascoltato. L'esito va in `LawBook.hearing`: multa,
 ## cella, verifica o inseguimento li fa il corpo dell'appuntato (NpcLaw) alla chiusura.
+## L'ultima parola (regola dell'utente del 24/12/2026): quando non c'è più niente da dire e
+## l'appuntato lo porterebbe in cella (will_arrest), il colloquio non si chiude da solo: gli
+## dice "con le buone o con le cattive" e restano solo tre righe, lasciarsi arrestare,
+## tentare la fuga, resistere con la forza (STEP_FINAL).
 
-enum Move { ACCEPT, ALIBI, WITNESS, SEARCH, SELF_DEFENSE, BLAME, BRIBE, THREATEN, REFUSE, BACK }
+enum Move { ACCEPT, ALIBI, WITNESS, SEARCH, SELF_DEFENSE, BLAME, BRIBE, THREATEN, REFUSE, BACK, SURRENDER, FLEE, FIGHT }
 
 const LABELS := {
 	Move.ACCEPT: "È vero, appuntato. Faccia quello che deve.",
@@ -24,18 +28,26 @@ const LABELS := {
 	Move.THREATEN: "Stia attento a quello che fa, appuntato.",
 	Move.REFUSE: "Io con lei non vengo da nessuna parte.",
 	Move.BACK: "(Ci ripenso.)",
+	Move.SURRENDER: "(Lasciati arrestare) Va bene. Vengo con lei.",
+	Move.FLEE: "(Tenta la fuga) Mi prenda, se ci riesce.",
+	Move.FIGHT: "(Resisti con la forza) Giù le mani!",
 }
+## Ammettere una cosa da cella: come va a finire si sceglie dopo, all'ultima parola.
+const CONFESS_LABEL := "È vero, appuntato. Sono stato io."
 ## In cella non c'è da rifiutarsi di seguirlo: si può solo tacere.
 const SILENT_LABEL := "Non ho niente da dire."
 ## I passi in cui si sceglie un posto o una persona (hearing["step"]).
 const STEP_ALIBI := "alibi"
 const STEP_WITNESS := "testimone"
 const STEP_BLAME := "colpa"
+## L'ultima parola: farsi arrestare oppure no.
+const STEP_FINAL := "ultima"
 ## Gli esiti scritti in LawBook.hearing["outcome"].
 const ACCEPTED := "accetta"
 const EXCUSED := "creduto"
 const NOT_BELIEVED := "non_creduto"
 const REFUSED := "rifiuta"
+const RESISTED := "resiste"    ## gli mette le mani addosso, e poi scappa o mena (NpcLaw)
 const RELEASED := "verifica"   ## lo lascia andare e va a controllare (hearing["check"])
 const LIED := "mentito"        ## colto a mentire: si procede, e la pena cresce
 ## Quanto è credibile chi si spiega: da qui si parte.
@@ -56,6 +68,10 @@ const LINES := {
 	&"legge_creduto": "[[Mh. Può darsi che mi abbiano riferito male. Per stavolta vada. Ma la tengo d'occhio.|Va bene. Metto a verbale la sua versione. E che non succeda più.]]",
 	&"legge_non_creduto": "[[Non mi convince. La legge è legge.|Belle parole. Ma i fatti sono fatti.]]",
 	&"legge_resiste": "[[Ah, è così? Allora la vengo a prendere io!|Resistenza a pubblico ufficiale! Peggio per lei!]]",
+	&"legge_ultimatum": "[[Adesso lei viene con me in caserma. Con le buone o con le cattive?|Basta parole. La porto in cella. Viene da solo o la devo prendere io?]]",
+	&"legge_ultimatum_multa": "[[Sono {multa} di multa, e lei quei soldi non li ha. Allora si va in cella: con le buone o con le cattive?|{multa}, e in tasca non li ha. La sconta in cella. Viene da solo o la devo prendere io?]]",
+	&"legge_si_arrende": "[[Bravo. Mani avanti, e andiamo.|Ecco. Senza storie. Venga.]]",
+	&"legge_aggredito": "[[Ehi! Le mani addosso a me? Adesso sono guai seri!|Mi ha messo le mani addosso! Fermo! Fermo lì!]]",
 	&"legge_verifico": "[[Va bene. Vado a sentire. Lei intanto non si allontani dal paese.|Lo metto a verbale e controllo. Se è vero, finisce qui. Se no, ci rivediamo.]]",
 	&"legge_verifico_cella": "[[Controllo. Lei intanto resta qui.|Vado a sentire. Se è vero la faccio uscire.]]",
 	&"legge_colto": "[[No. {chi} l'ha vista lì. Mi sta mentendo, e questo peggiora le cose.|Non me la racconti: {chi} c'era, e l'ha vista. Bugie a un pubblico ufficiale!]]",
@@ -94,6 +110,7 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 	h["step"] = ""
 	h["can_bribe"] = ctx.player != null and ctx.player.money >= Defense.bribe_cost(h)
 	s.law_ask = h
+	h["confess_jails"] = will_arrest(h, ACCEPTED, ctx.player)
 	var situation := &"legge_contesta"
 	var source: StringName = h.get("source", &"")
 	if bool(h.get("liar", false)):
@@ -104,7 +121,42 @@ static func opening(s: DialogueSession, ctx: WorldContext, rng: RandomNumberGene
 		situation = &"legge_contesta_visto"
 	elif source != &"" and source != AgentState.PLAYER_ID and ctx.minds.has(source):
 		situation = &"legge_contesta_fonte"
-	return s.say_or(situation, ctx, rng, LINES[situation], _values(s, h))
+	var line := s.say_or(situation, ctx, rng, LINES[situation], _values(s, h))
+	if bool(h.get("liar", false)) and will_arrest(h, NOT_BELIEVED, ctx.player):
+		return _last_word(s, h, NOT_BELIEVED, line, ctx, rng)  # le sue storie non le ascolta più
+	return line
+
+
+## Se il colloquio finisse adesso con `outcome`, l'appuntato lo porterebbe in cella? Le
+## stesse regole di WorldLaw.confront: per una cosa da cella ci vuole una prova, una
+## confessione o una bugia; per una multa, che non abbia i soldi. In cella c'è già.
+static func will_arrest(h: Dictionary, outcome: String, player: AgentState) -> bool:
+	if bool(h.get("in_cell", false)):
+		return false
+	var lied := outcome == LIED or bool(h.get("liar", false))
+	if bool(h.get("arrest", false)):
+		return bool(h.get("proven", false)) or lied or outcome == ACCEPTED
+	return player != null and player.money < _fine(h, lied)
+
+
+static func _fine(h: Dictionary, lied: bool) -> int:
+	var fine := int(h.get("fine", 0))
+	return int(ceilf(fine * Defense.LIE_FACTOR)) if lied else fine
+
+
+## Non c'è più niente da dire: dopo `before` (la sua ultima risposta, anche vuota) gli dice
+## che lo porta via, e restano solo le tre righe di STEP_FINAL. `verdict` è l'esito che il
+## colloquio avrebbe avuto: resta in hearing["verdict"].
+static func _last_word(s: DialogueSession, h: Dictionary, verdict: String, before: String, ctx: WorldContext, rng: RandomNumberGenerator) -> String:
+	h["step"] = STEP_FINAL
+	h["verdict"] = verdict
+	var values := _values(s, h)
+	var situation := &"legge_ultimatum"
+	if not bool(h.get("arrest", false)) and not bool(h.get("threatened", false)):
+		situation = &"legge_ultimatum_multa"
+		values["multa"] = Money.text(_fine(h, verdict == LIED or bool(h.get("liar", false))))
+	var line := s.say_or(situation, ctx, rng, LINES[situation], values)
+	return line if before == "" else "%s %s" % [before, line]
 
 
 ## Le righe: le linee di difesa, o (dopo "ero altrove", "chieda a", "è stato") i posti e
@@ -114,6 +166,10 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 	var h := s.law_ask
 	var in_cell := bool(h.get("in_cell", false))
 	var step := String(h.get("step", ""))
+	if step == STEP_FINAL:
+		for move: int in [Move.SURRENDER, Move.FLEE, Move.FIGHT]:
+			out.append(_option(move, String(LABELS[move])))
+		return out
 	if step == STEP_ALIBI:
 		for place: StringName in h.get("places", []):
 			var o := _option(Move.ALIBI, "Ero %s." % _at(place))
@@ -129,7 +185,7 @@ static func options(s: DialogueSession) -> Array[DialogueOption]:
 			out.append(o)
 		out.append(_option(Move.BACK, String(LABELS[Move.BACK])))
 		return out
-	out.append(_option(Move.ACCEPT, String(LABELS[Move.ACCEPT])))
+	out.append(_option(Move.ACCEPT, CONFESS_LABEL if bool(h.get("confess_jails", false)) else String(LABELS[Move.ACCEPT])))
 	if not bool(h.get("liar", false)):
 		if not (h.get("places", []) as Array).is_empty():
 			out.append(_option(Move.ALIBI, String(LABELS[Move.ALIBI])))
@@ -282,19 +338,33 @@ static func answer(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 				outcome = EXCUSED
 			else:
 				s.pending_facts.append(_threat_memory(cop.npc_id, ctx))
+				h["threatened"] = true  # una minaccia a lui è già di per sé una cosa da cella
 				situation = &"legge_minaccia_fallita"
 				outcome = LIED
 		Move.REFUSE:
 			situation = &"legge_non_creduto" if in_cell else &"legge_resiste"
 			outcome = NOT_BELIEVED if in_cell else REFUSED
+			if will_arrest(h, NOT_BELIEVED, ctx.player):
+				return _last_word(s, h, NOT_BELIEVED, "", ctx, rng)
+		Move.SURRENDER:
+			situation = &"legge_si_arrende"
+			outcome = String(h.get("verdict", NOT_BELIEVED))
+		Move.FLEE:
+			situation = &"legge_resiste"
+			outcome = REFUSED
+		Move.FIGHT:
+			situation = &"legge_aggredito"
+			outcome = RESISTED
 	var line := s.say_or(situation, ctx, rng, LINES[situation], values)
+	if step != STEP_FINAL and outcome in [ACCEPTED, NOT_BELIEVED, LIED] \
+			and (will_arrest(h, outcome, ctx.player) or (bool(h.get("threatened", false)) and not in_cell)):
+		return _last_word(s, h, outcome, line, ctx, rng)
 	h["outcome"] = outcome
 	h["said"] = said
 	h["step"] = ""
 	s.law_ask = {}
 	s.over = true
 	return line
-
 
 
 ## Il giocatore ha chiuso il colloquio senza rispondere (Esc, CallOut.walked_off): ha
@@ -310,6 +380,7 @@ static func walk_off(s: DialogueSession) -> StringName:
 	s.law_ask = {}
 	s.over = true
 	return &"legge_non_creduto" if in_cell else &"legge_resiste"
+
 
 ## L'esito di un alibi o di un testimone: colto subito se chi interroga lo sa già (l'ha
 ## visto lui), altrimenti va a verificare e il verdetto arriva dopo (hearing["check"]).

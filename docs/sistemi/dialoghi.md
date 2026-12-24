@@ -30,6 +30,19 @@ Dove: `sim/dialogue/world_talk.gd`, piano in `docs/schede/11_dialoghi.md`.
 
 Chi sceglie COSA dire non scrive frasi. `WorldTalk.collect(mind, ctx)` raccoglie i fatti di conversazione (`TalkFact`: genere, importanza, situazione di frasario, segnaposto, chiave) da agenda, ricordi, meteo, ora e armi; `opening()` fa dire il più importante dopo il saluto, se `IntentTalk` non aveva già qualcosa (una volta al giorno per fatto: `NpcMind.told_player`; i riservati solo da `RESERVED_FROM`). Le parole passano sempre da `DialogueSession.say_or(situazione, …, ripiego, valori)`: situazioni facoltative `mondo_*` con ripiego in `WorldTalk.LINES`; le varianti per abitante le scrive il thread delle voci nei frasari, non qui. Una fonte nuova è una funzione `_qualcosa(out, mind, ctx)` in `collect()` e una riga in `LINES`. **Armi addosso al giocatore**: `ArmedRules.sight(ctx.player, in_casa_sua, ora)` (in mano; alla cintura = barra rapida, solo armi vere; un attrezzo è un'arma in casa d'altri o di notte) e `ArmedRules.stance()` (fegato di `Assault.courage` + stima: `CALM`, `WARY`, `AFRAID`); `ArmedRules.confront()` è l'unico posto dove un'arma vista tocca la mente (sospetto, una volta al giorno): lo usano `WorldTalk.armed_opening()` (prende il posto del saluto, lascia il ricordo `came_armed`, chiude il discorso se ha paura o è in casa sua) e `ArmedRules.notice()` (fuori dal dialogo, da `WorldState._check_armed()`: chi ti vede armato reagisce, lo dice ad alta voce con `WorldState.armed_seen` → `NpcVoice`, e davanti a un'arma da fuoco in mano chi ha paura scappa). Il giocatore visto dalla mente è `ctx.player` (`AgentState`). In F3: "direbbe: …".
 
+## I ricordi lunghi
+
+Dove: `sim/dialogue/old_memories.gd` (`OldMemories`, una fonte di `WorldTalk.collect()`), battute in `tools/voci/ricordi/<abitante>.gd` (Bill nel suo JSON).
+
+Quello che il giocatore ha fatto ieri lo commentano `mondo_ricordo_bene` / `mondo_ricordo_male`. Dopo `OLD_DAYS` (3 giorni) il fatto diventa un **ricordo lungo**: la famiglia del verbo sceglie la situazione (`passato_morto`, `_spari`, `_botte`, `_botte_altri`, `_furto`, `_minaccia`, `_tradito`, `_insulto`, `_bestia`, `_salvato`, `_aiuto`, `_compagnia`, `_abitudine`, `_perdonato`).
+
+- Esce dopo il saluto, il più pesante per primo; mai due nello stesso giorno, e lo stesso non prima di `EVERY_DAYS` (6 giorni): le date stanno in `NpcMind.told_player`, già salvato.
+- Conta il **peso** del ricordo, non quanto è vivo: anche un fatto sbiadito, se l'abitante lo sa ancora (`MemoryStore`), può tornare fuori.
+- **Acqua passata** (`passato_perdonato`): il giocatore ha chiesto scusa, o adesso l'abitante gli vuole bene. Non vale per i segni e per morti, spari e pestaggi di altri (`UNFORGIVEN`).
+- Chi maschera o nasconde quando è ferito tace, tranne che per un segno. I riservati parlano solo dei fatti pesanti. Con chi non gli va a genio nessuno fa il nostalgico.
+- `{quando}` è un avverbio ("qualche giorno fa", "la settimana scorsa"): nelle battute non va mai dopo "di", "da" o "dopo" (si scrive "di quella volta", "da quel giorno").
+- Un verbo nuovo che merita di essere ricordato è una riga in `TO_ME` o `TO_OTHERS`. Test: `test_old_memories.gd`.
+
 ## La sfida per le cose d'altri
 
 Dove: `sim/dialogue/challenge.gd`, scheda 11 sezione 2c.
@@ -60,7 +73,7 @@ Regola dell'utente (09/12/2026): chi è **terrorizzato** (`Terror`, umore forte 
 
 ## Dialoghi forzati: l'abitante ti chiama
 
-Dove: `sim/dialogue/call_out.gd` (`CallOut`). Richiesta dell'utente del 15/12/2026: certi dialoghi li apre l'abitante, non il giocatore, e lo fermano anche a qualche metro di distanza, nello stesso locale. Oggi sono tre: la domanda sulle scale della parte privata (`ThresholdTalk`, Pina dal bancone), il colloquio con l'appuntato prima di una multa o della cella (`LawTalk`) e il "perché l'hai fatto?" dopo un allarme (`AlarmTalk`).
+Dove: `sim/dialogue/call_out.gd` (`CallOut`). Richiesta dell'utente del 15/12/2026: certi dialoghi li apre l'abitante, non il giocatore, e lo fermano anche a qualche metro di distanza, nello stesso locale. Oggi sono quattro: "cosa ci fai qui?" in una stanza o nel cortile d'altri (`TrespassTalk`), la domanda sulle scale della parte privata (`ThresholdTalk`, Pina dal bancone), il colloquio con l'appuntato prima di una multa o della cella (`LawTalk`) e il "perché l'hai fatto?" dopo un allarme (`AlarmTalk`).
 
 - **Da dove chiama**: fino a `CallOut.CALL_DISTANCE` (9 m) nello stesso edificio (`CallOut.can_call`), se ti vede o ti sente. Più lontano non ti ferma.
 - **Quanto resta aperto**: un dialogo normale si chiude oltre `CallOut.TALK_DISTANCE` (4 m, `DialogueBox.MAX_DISTANCE`); uno forzato regge fino a `KEEP_DISTANCE` (11 m), così le spinte di una rissa non lo chiudono più.
@@ -69,6 +82,18 @@ Dove: `sim/dialogue/call_out.gd` (`CallOut`). Richiesta dell'utente del 15/12/20
 - **Chi ti mena si trattiene** (`Justice.holds_back`, in `NpcFight.update`): mentre l'appuntato ti sta contestando un fatto chi ce l'ha con te aspetta lì e lo dice (`rissa_trattenuta`); e nessuno ti picchia attraverso le sbarre della cella.
 
 Un dialogo forzato nuovo: si apre con `DialogueBox.open_for()` come gli altri; se aspetta una risposta, va in `CallOut.pending` e in `walked_off` la sua conseguenza.
+
+## "Cosa ci fai qui?"
+
+Dove: `sim/dialogue/trespass_talk.gd` (`TrespassTalk`), scheda 20 H3. Si apre con `DialogueBox.open_for(..., trespass = TrespassTalk.in_room(stanza, giudizio, duro))` quando il padrone di casa chiede o mette alla porta (`_ask_in_room` in `actors/npc/perception.gd`), e con `TrespassTalk.in_yard()` quando ti viene incontro nel cortile (`NpcApproach.call_over()`). La domanda è quella di sempre (`intruso`, `stanza_chiede`, `stanza_fuori`, `cortile_chiede`); le righe:
+
+- **Scusarsi**: ha circa venti secondi veri per uscire.
+- **Una scusa** (`EXCUSES`, secondo il tipo di stanza; percentuale "ingannare", più bassa la seconda volta e nelle stanze private): creduta, mezzo minuto; smascherata, una decina di secondi, sospetto e fiducia persa.
+- **"Cercavo proprio te"**: il dialogo continua con i menu di sempre. Non c'è quando ti ha già messo alla porta.
+- **"Posso restare?"** (percentuale "convincere", la stessa di "Posso entrare?"): se sì sei suo ospite; nel cortile puoi solo fermarti un altro po'. In una stanza privata c'è solo con fiducia da `RoomRules.PRIVATE_GUEST_TRUST` in su, e non si chiede a un bambino.
+- **Rispondere male, o far finta di niente** (la riga, o Esc): pochi secondi, poi è un'intrusione.
+
+Il tempo che resta lo scrive `TrespassTalk.settle()` nel conto di chi ha chiesto (`RoomWatch`, `Awareness.loiter_hours`) e in quello degli altri di casa che ti hanno visto, così nessuno ricomincia a chiedere. Non si apre nella stanza proibita, oltre i 9 metri, con chi ha altro di serio per la testa o ce l'ha già con te: lì resta la battuta gridata. Parole: situazioni `fuoriposto_*`, due per abitante.
 
 ## Spiegarsi
 
