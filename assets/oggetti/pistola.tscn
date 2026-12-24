@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/modelli/oggetti/pistola.glb" id="3_mod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ogg"]
-size = Vector3(0.0310, 0.1650, 0.2364)
+size = Vector3(0.0324, 0.1710, 0.2370)
 
 [node name="Pistola" type="RigidBody3D"]
 mass = 0.9
@@ -14,7 +14,7 @@ script = ExtResource("1_ogg")
 definition = ExtResource("2_def")
 
 [node name="Collisione" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.0320, -0.0643)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0000, -0.0350, -0.0635)
 shape = SubResource("BoxShape3D_ogg")
 
 [node name="Modello" parent="." instance=ExtResource("3_mod")]
