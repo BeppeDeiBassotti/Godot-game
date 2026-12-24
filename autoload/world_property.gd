@@ -212,6 +212,8 @@ func room_verdict(host: NpcMind, who: StringName, room: RoomInfo) -> RoomRules.V
 	if who == AgentState.PLAYER_ID and room.building == Justice.OFFICER_PLACE and law.is_jailed(who):
 		return RoomRules.Verdict.FREE  # in cella ce l'ha messo lui
 	var now: float = GameClock.time.total_hours
+	if not VisitRules.is_guest(host, who, now):
+		_w.share_guest(host, who)  # l'ha fatto entrare un altro di casa
 	var v := RoomRules.verdict(host, who, room, now, _w.household_of(host.npc_id), room_open(room))
 	return RoomRules.from_counter(host, who, v, room, public_open_beside(room))
 
