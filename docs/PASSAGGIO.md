@@ -392,6 +392,9 @@ L'utente ha detto che dopo le PR asset #165–#171 la grafica non era migliorata
 ### Strada, sentieri e piazza (thread "Migliorare terreno e strada", 22/12)
 L'utente: la strada era brutta e bisognava saltare per salirci. Rifatte in `tools/modelli/strade.py`: niente gradini (prova `tools/ci/strada_senza_gradini.sh`), terra battuta, lastre in paese, piazza lastricata. Seguono le linee centrali: se la pianta del paese cambia si toccano solo `PATHS` / `_road_line` in `terreno.py`. Resta da fare, se l'utente lo chiede: i versanti e le rocce, ancora a grandi facce.
 
+### Torrente (thread "Migliorare fiume, terreno e strada", 24/12)
+L'utente: "il fiume fa ancora veramente schifo". Rifatto in `tools/modelli/fiume.py` (letto, sponde, massi) e `world/nature/torrente.gd` (acqua che scorre, rumore): vedi `docs/MODELLI.md`, "Torrente". Aspetta il suo parere. Versanti e rocce lontani dal fiume non sono stati toccati.
+
 ### Domande degli abitanti al giocatore (thread "Far fare domande agli abitanti sul giocatore", 06/12)
 Fatti: fondamenta (#196), domande di gusti, interesse di ogni abitante per le cose in mano, riflessione prima delle domande profonde (vedi `docs/sistemi/dialoghi.md`). Deciso da Giacomo: storia vera "misto" (casa della zia fissa, il resto dalla prima risposta); domande personali solo con confidenza; domande sciocche e di gusti che muovono l'affetto; gli abitanti ricordano tutto e se lo raccontano. Restano: bugie sui fatti con la percentuale, battute che ricordano le risposte, pagina del taccuino "Cosa ho detto a chi", fermarti per strada. Quando arriva il catalogo dei temi del lavoro sull'affetto (`Interests`), le domande di gusto possono leggere anche quello.
 

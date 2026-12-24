@@ -389,7 +389,7 @@ func _down(space: PhysicsDirectSpaceState3D, from: Vector3, depth: float, throug
 			return {}
 		var col := hit["collider"] as Node
 		var path := String(col.get_path())
-		if path.contains("Strade"):
+		if path.contains("Strade") or path.contains("Greto"):
 			return {}
 		if path.contains("Terreno"):
 			return hit
@@ -426,7 +426,5 @@ func _meadow_point(space: PhysicsDirectSpaceState3D, x: float, z: float, margin:
 		if _down(space, Vector3(x + o.x, pos.y + 1.2, z + o.y), 2.0, false).is_empty():
 			return null
 	if _thing_at(pos, margin):
-		return null
-	if _zones.distance_to_river(pos) < _zones.river_half_width + 1.0:
 		return null
 	return pos
