@@ -8,6 +8,6 @@ id = &"pistola"
 display_name = "Pistola"
 description = "Una pistola semiautomatica da otto colpi."
 weight = 0.9
-volume = 1.21
+volume = 1.31
 scene_path = "res://assets/oggetti/pistola.tscn"
 tags = Array[StringName]([&"arma_da_fuoco", &"arma"])

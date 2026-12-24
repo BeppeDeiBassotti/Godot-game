@@ -16,6 +16,10 @@ const CELL_RADIUS := 1.2
 const NOTICE_DISTANCE := 3.0
 ## Dopo un "io con lei non vengo" resta un attimo di sasso (secondi) prima di corrergli dietro.
 const HEAD_START := 2.5
+## Chi resiste con la forza gli dà un colpo: barcolla tanto (secondi) prima di reagire.
+const FORCE_STAGGER := 5.0
+## Da più lontano (metri) il colpo non arriva: resta solo la fuga.
+const FORCE_REACH := 2.6
 ## Se in tanti secondi non arriva a un posto dove cercare (strada sbarrata), prova il prossimo.
 const LEG_SECONDS := 75.0
 ## Quanto oltre Justice.REACH (metri) lo ferma lo stesso, se tra i due non c'è niente.
@@ -203,9 +207,11 @@ func _hear(who: StringName) -> bool:
 	_hear_tries = 0
 	var said := String(book.hearing.get("said", ""))
 	_last_check = book.hearing.get("check", {})
+	# se scappa o resiste conta lo stesso quello che ha detto prima (LawTalk, l'ultima parola)
+	var verdict := String(book.hearing.get("verdict", outcome))
 	book.close_hearing(GameClock.time.total_hours)
 	WorldState.npc_event.emit(_npc.mind.npc_id, &"colloquio", {"con": who, "risposta": said, "esito": outcome if outcome != "" else "non risponde"})
-	_confessed = outcome == LawTalk.ACCEPTED
+	_confessed = verdict == LawTalk.ACCEPTED
 	match outcome:
 		LawTalk.EXCUSED:
 			WorldState.policing.excuse(who)
@@ -216,12 +222,30 @@ func _hear(who: StringName) -> bool:
 		LawTalk.LIED:
 			WorldState.policing.caught_lying(who)
 			return false  # colto a mentire: si procede, con la pena cresciuta
-		LawTalk.REFUSED:
+		LawTalk.REFUSED, LawTalk.RESISTED:
+			if verdict == LawTalk.LIED:
+				WorldState.policing.caught_lying(who)
 			_head_start = HEAD_START
+			if outcome == LawTalk.RESISTED and _struck_by(player):
+				_head_start = FORCE_STAGGER
 			_called = false
 			book.cell_pending[who] = true  # l'interrogatorio lo farà in cella
 			return true
 	return false  # ha accettato, non gli ha creduto o non ha risposto: si procede
+
+
+## Il giocatore resiste con la forza: gli dà un pugno vero (Character.take_hit, la porta
+## unica: chi vede lo ricorda, e all'appuntato resta un fatto in più) e lui barcolla. In
+## quei secondi il giocatore scappa o continua a menare. False se è troppo lontano.
+func _struck_by(player: Node3D) -> bool:
+	var to := _npc.global_position - player.global_position
+	to.y = 0.0
+	if to.length() > FORCE_REACH:
+		return false
+	_npc.stagger(FORCE_STAGGER)
+	var chest := _npc.global_position + Vector3.UP * _npc.stand_height * 0.7
+	_npc.take_hit(CombatRules.FIST_DAMAGE[CombatRules.Zone.TORSO], chest, to.normalized(), CombatRules.FIST, AgentState.PLAYER_ID)
+	return true
 
 
 ## Chi ha fatto resistenza viene interrogato in cella (regola dell'utente del
