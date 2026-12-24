@@ -99,6 +99,7 @@ func open_hearing(culprit: StringName, in_cell := false) -> bool:
 	if cop == null or culprit == &"":
 		return false
 	var charge: Dictionary = {}
+	var proven := false
 	if in_cell:
 		# in cella i conti sono già chiusi: si riparte dall'accusa dell'arresto
 		charge = (book.charges.get(culprit, {}) as Dictionary).duplicate()
@@ -109,6 +110,7 @@ func open_hearing(culprit: StringName, in_cell := false) -> bool:
 		if c["sanction"] == Justice.Sanction.NONE:
 			return false
 		var worst: Memory = c["worst"]
+		proven = bool(c["proven"])
 		charge = Defense.charge_from(worst, c["sanction"] == Justice.Sanction.ARREST,
 			MemoryText.describe(worst, RumorBus.names()) if worst != null else "ha combinato un guaio",
 			float(c["hours"]), int(c["fine"]), int(c["bail"]) > 0)
@@ -119,7 +121,7 @@ func open_hearing(culprit: StringName, in_cell := false) -> bool:
 	book.hearing = charge
 	book.hearing.merge({
 		"officer": cop_id, "culprit": culprit, "asked": false, "outcome": "", "said": "",
-		"in_cell": in_cell, "liar": book.is_liar(culprit) and not in_cell,
+		"proven": proven, "in_cell": in_cell, "liar": book.is_liar(culprit) and not in_cell,
 		"places": Defense.alibi_places(book.trail, charge, known),
 		"people": Defense.people(_w.minds, charge, cop_id, _w.ages()),
 	})

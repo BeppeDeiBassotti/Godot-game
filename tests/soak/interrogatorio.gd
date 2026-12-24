@@ -5,7 +5,10 @@ extends SceneTree
 ##     lo lascia andare, verifica, e il conto è chiuso.
 ##  2. Di nuovo, ma l'alibi è falso (al negozio non l'ha visto nessuno): lo lascia andare,
 ##     verifica, scopre la bugia e torna a cercarlo; stavolta non ascolta difese.
-##  3. Il giocatore si rifiuta di seguirlo: preso, e l'interrogatorio si fa in cella.
+##  3. Restano solo le tre righe dell'ultima parola. Il giocatore tenta la fuga: preso, e l'interrogatorio si fa in cella.
+##  4. Fuori di nuovo, colto sul fatto: ammette, e all'ultima parola resiste con la forza.
+##     L'appuntato prende il colpo e barcolla, il giocatore non finisce in cella da solo;
+##     poi lo riprende.
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/interrogatorio.gd
 
 const P := &"player"  # AgentState.PLAYER_ID
@@ -34,7 +37,7 @@ func _process(_delta: float) -> bool:
 	_f += 1
 	if _f < 30:
 		return false
-	if _f > 30 * 280:
+	if _f > 30 * 400:
 		print("  NO  la prova non finisce (passo %d)" % _step)
 		quit(1)
 		return true
@@ -96,10 +99,9 @@ func _answer() -> void:
 			_seen_options.append(o.move)
 	# la finestra può non prendere la scelta mentre scrive la battuta: si riprova finché
 	# il colloquio non va avanti, senza cambiare idea
-	var want: int = _plan[0] if not _plan.is_empty() else LawTalk.Move.ACCEPT
 	for i in options.size():
 		var o: DialogueOption = options[i]
-		if o.move != want or (o.place != &"" and o.place != _plan_place):
+		if not _plan.has(o.move) or (o.place != &"" and o.place != _plan_place):
 			continue
 		if _last_said != o.label:
 			_last_said = o.label
@@ -109,6 +111,7 @@ func _answer() -> void:
 
 
 var _last_said := ""
+var _health := 0.0
 
 
 func _check(ok: bool, what: String) -> void:
@@ -122,11 +125,16 @@ func _wait_for(cond: Callable, seconds: float) -> void:
 	_until_frames = int(seconds * 30.0)
 
 
-## L'appuntato viene a sapere da Rosa (sentito dire) che il giocatore l'ha picchiata all'osteria.
-func _accuse() -> void:
+## L'appuntato viene a sapere da Rosa (sentito dire) che il giocatore l'ha picchiata
+## all'osteria; con `seen` l'ha visto lui.
+func _accuse(seen := false) -> void:
 	var cop: NpcMind = _ws.minds[COP]
 	var fact: Memory = root.get_node(^"RumorBus").make_fact(P, Assault.VERB_HIT, &"rosa", &"osteria", -50.0)
 	fact.game_time = _now()
+	if seen:
+		cop.memory.add(fact)
+		_seen_options.clear()
+		return
 	var told := fact.retold(&"rosa", 0.0, _ws.rng, _now())
 	told.reliability = 0.9
 	cop.memory.add(told)
@@ -177,13 +185,14 @@ func _run_step() -> bool:
 			_wait_for(func() -> bool: return book.is_liar(P), 10.0)
 		5:
 			_check(book.is_liar(P), "scopre la bugia")
-			_plan = [LawTalk.Move.REFUSE]
+			_plan = [LawTalk.Move.FLEE]
 			_seen_options.clear()
 			_place(_cop, _player.global_position + Vector3(0.0, 0.0, 8.0))
 			_wait_for(func() -> bool: return book.is_jailed(P), 90.0)
 		6:
 			_check(book.is_jailed(P), "torna a prenderlo e lo porta in cella")
 			_check(not _seen_options.is_empty() and not _seen_options.has(LawTalk.Move.ALIBI), "a chi ha mentito non offre più difese (%s)" % [_seen_options])
+			_check(_seen_options == ([LawTalk.Move.SURRENDER, LawTalk.Move.FLEE, LawTalk.Move.FIGHT] as Array[int]), "resta solo farsi arrestare, scappare o resistere")
 			_check(book.cell_pending.has(P), "ha fatto resistenza: l'interrogatorio si farà in cella")
 			_plan = [LawTalk.Move.SEARCH]
 			_seen_options.clear()
@@ -192,6 +201,22 @@ func _run_step() -> bool:
 			_check(_has_event(&"colloquio", "dove", "in cella"), "l'appuntato lo interroga in cella")
 			_check(_seen_options.has(LawTalk.Move.SEARCH), "in cella le difese ci sono (%s)" % [_seen_options])
 			print("  %s" % book.describe(_now()))
+			# 4. resistere con la forza
+			_ws.policing.release(P, false)
+			_place(_player, Vector3(2.0, 0.0, 4.0))
+			_place(_cop, Vector3(2.0, 0.0, 10.0))
+			_accuse(true)
+			_events.clear()
+			_health = (_ws.minds[COP] as NpcMind).agent.condition.health
+			_plan = [LawTalk.Move.ACCEPT, LawTalk.Move.FIGHT]
+			_wait_for(func() -> bool: return _has_event(&"colloquio"), 60.0)
+		8:
+			_check(_has_event(&"colloquio", "esito", LawTalk.RESISTED), "ammette, e all'ultima parola resiste con la forza")
+			_check((_ws.minds[COP] as NpcMind).agent.condition.health < _health, "l'appuntato ha preso il colpo")
+			_check(not book.is_jailed(P), "e il giocatore è ancora libero")
+			_wait_for(func() -> bool: return book.is_jailed(P), 60.0)
+		9:
+			_check(book.is_jailed(P), "poi lo riprende e lo porta in cella")
 			print("=== Fine: %d problemi ===" % _problems.size())
 			quit(1 if not _problems.is_empty() else 0)
 			return true
