@@ -30,6 +30,50 @@ func _init(world: Node) -> void:
 	_w = world
 
 
+## Vero se `id` è adesso tra i muri della casa di questa porta (non in giardino o nell'orto:
+## "in casa" vuol dire dentro i muri). Senza la pianta degli edifici vale il luogo.
+func inside_house(id: StringName, door: Node3D) -> bool:
+	var building: StringName = door.call(&"building") if door != null and door.has_method(&"building") else &""
+	if building == &"" or not _w.npc_positions.has(id):
+		return _w.is_at_home(id)
+	return _w.buildings.building_at(_w.npc_positions[id] + Vector3(0.0, 1.0, 0.0)) == building
+
+
+## Chi risponde a una bussata alla porta di casa di `owner_id` e come (VisitRules.who_answers):
+## {"id", "reply"}. Chi è dentro apre; se dentro non c'è nessuno sveglio, chi è fuori lì
+## vicino chiama da dov'è.
+func door_answer(owner_id: StringName, door: Node3D) -> Dictionary:
+	var order: Array[StringName] = [owner_id]
+	var h: Household = _w.household_of(owner_id)
+	if h != null:
+		for id: StringName in h.members:
+			if id not in order:
+				order.append(id)
+	var people: Array[Dictionary] = []
+	for id in order:
+		var m: NpcMind = _w.minds.get(id)
+		if m == null or m.is_dead():
+			continue
+		people.append({"id": id, "inside": inside_house(id, door), "distance": _door_distance(id, door),
+			"awake": not m.is_asleep() and not m.is_knocked_out() and not m.is_dying()})
+	return VisitRules.who_answers(people)
+
+
+## Dov'è `sought` per chi apre al posto suo la porta di casa (VisitRules.Whereabouts).
+func whereabouts(sought: StringName, door: Node3D) -> VisitRules.Whereabouts:
+	var m: NpcMind = _w.minds.get(sought)
+	if m == null:
+		return VisitRules.Whereabouts.AWAY
+	return VisitRules.whereabouts(inside_house(sought, door), m.is_asleep(), _door_distance(sought, door))
+
+
+func _door_distance(id: StringName, door: Node3D) -> float:
+	if door == null or not _w.npc_positions.has(id):
+		return INF
+	var to: Vector3 = _w.npc_positions[id] - door.global_position
+	return Vector2(to.x, to.z).length()
+
+
 ## Il locale aperto a tutti (bottega, ufficio) sotto la casa di `host`, se `pos` è tra i
 ## muri di quell'edificio e oltre la soglia della parte privata (ThresholdRules); null
 ## se no. Finché non ci sono le stanze vere il locale è il luogo con l'id dell'edificio.

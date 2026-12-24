@@ -43,4 +43,8 @@ static func lines() -> Dictionary:
 		# banco e commercio (CounterTalk, TradeTalk)
 		"banco_niente_baratto": ["Qui si paga in soldi, tesoro. Il baratto lo faccio solo con le chiacchiere.", "Niente scambi! Le patate non mi pagano il vino."],
 		"commercio_niente_tuo": ["Ma non hai niente da vendere, tesoro!", "Vendere cosa? Tu hai le tasche vuote e io gli occhi buoni."],
+
+		# chi bussa: rispondere da fuori, aprire dopo il sì, dire dov'è il padrone (VisitRules, DoorTalk)
+		"porta_fuori": ["Tesoro, sono qua fuori! Non buttarmi giù la porta.", "Ehi! Di qua! Per i clienti sono sempre in casa. Cioè, fuori."],
+		"porta_apro": ["Vieni, tesoro, ti apro io.", "Andiamo, tesoro, apro io. Entra, che fuori si gela."],
 	}

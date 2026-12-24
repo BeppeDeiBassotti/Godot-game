@@ -164,6 +164,21 @@ godot --headless --fixed-fps 30 --path . --script res://tests/soak/porte_richius
 
 La CI lo lancia con `tools/ci/porte_richiuse.sh`.
 
+## Chi bussa
+
+`chi_bussa.gd` rifà la prova dell'utente del 24/12/2026: il giocatore bussa da Ernesto mentre
+Ernesto è in giardino. Pretende che Ernesto risponda da fuori e gli vada incontro senza
+rientrare, che dopo il sì apra lui la porta, che la porta resti aperta finché il giocatore
+è ancora fuori e si richiuda quando è entrato; poi, con Ines in casa, che apra lei e dica
+dov'è il marito. Dura meno di un minuto.
+
+```
+godot --headless --fixed-fps 30 --path . --script res://tests/soak/chi_bussa.gd
+```
+
+La CI lo lancia con `tools/ci/chi_bussa.sh`. Se tocchi `VisitRules`, `NpcDoorVisit`, le porte
+o `DoorTalk`, lancialo.
+
 ## Panico in piazza
 
 `panico_in_piazza.gd` (scheda 24, prestazioni) porta il giocatore in piazza alle 10.30,
