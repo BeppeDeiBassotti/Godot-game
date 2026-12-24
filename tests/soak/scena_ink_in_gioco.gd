@@ -43,6 +43,7 @@ func _run() -> void:
 	# mezzogiorno, sotto la tettoia, con i disegni visti
 	clock.time.total_hours = floorf(clock.time.total_hours / 24.0) * 24.0 + 12.0
 	world.npc_places[&"bill"] = &"riparo_bill"
+	world.player_knowledge.meet(&"bill", 12.0)
 	world.player_knowledge.find_clue(&"disegni_di_bill", clock.time.total_hours, "prova")
 	player.global_position = bill.global_position + Vector3(1.2, 0.0, 0.0)
 	var box: Node = get_first_node_in_group(&"dialogue_box")

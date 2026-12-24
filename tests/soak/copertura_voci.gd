@@ -318,12 +318,12 @@ func _read_scenes(npcs: Array[StringName]) -> Dictionary:
 		out[scene.npc_id].append("%s (%d finali, %d prove)" % [scene.id, m["endings"], m["checks"]])
 	# le scene scritte in Ink (data/dialogue/ink/*.json, esportate da Inky)
 	for scene in InkSceneRun.load_dir(InkSceneRun.DIR):
-		for p in InkSceneCheck.problems(scene, npcs):
+		var mi := InkSceneCheck.explore(scene, npcs)
+		for p in InkSceneCheck.problems_of(mi):
 			_errors.append("scena %s (Ink): %s" % [scene.id, p])
-		var mi := InkSceneCheck.measure(scene)
 		if not out.has(scene.npc_id):
 			out[scene.npc_id] = [] as Array[String]
-		out[scene.npc_id].append("%s (Ink, %d finali, %d prove)" % [scene.id, mi["endings"], mi["checks"]])
+		out[scene.npc_id].append("%s (Ink, %d finali, %d prove)" % [scene.id, mi["endings"].size(), mi["checks"]])
 	return out
 
 

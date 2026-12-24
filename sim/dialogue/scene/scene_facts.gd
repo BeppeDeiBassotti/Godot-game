@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Tutto quello che una scena può chiedere su `mind` e sul giocatore, adesso.
 ## `here` = il luogo dove si parla; `book` = il registro delle scene; `catalog` = i segreti.
-static func collect(mind: NpcMind, ctx: WorldContext, knowledge: PlayerKnowledge, player: AgentState, here: StringName = &"", book: SceneBook = null, catalog: SecretCatalog = null) -> Dictionary:
+static func collect(mind: NpcMind, ctx: WorldContext, knowledge: PlayerKnowledge, player: AgentState, here: StringName = &"", book: SceneBook = null, catalog: SecretCatalog = null, debts: DebtBook = null) -> Dictionary:
 	var values := {}
 	if mind == null:
 		return values
@@ -27,9 +27,21 @@ static func collect(mind: NpcMind, ctx: WorldContext, knowledge: PlayerKnowledge
 		values[SceneGate.HOUR] = ctx.hour
 		values[SceneGate.DAY] = ctx.day
 		values[SceneGate.PRESENT] = ctx.people_at(here, mind.npc_id) if here != &"" else ([] as Array[StringName])
+		values[SceneGate.MONTH_DAY] = GameTime.day_of_month_of(ctx.day)
 	var carried := SecretRules.carried_ids(player)
 	values[SceneGate.ITEM] = carried
 	values[SceneGate.MONEY] = player.money if player != null else 0
+	var states: Array[StringName] = []
+	if player != null and ArmedRules.carried(player) != null:
+		states.append(&"armato")
+	if not (values.get(SceneGate.PRESENT, []) as Array).any(func(id: StringName) -> bool: return id != me):
+		states.append(&"solo")
+	values[SceneGate.STATE] = states
+	if debts != null:
+		var owed := {}
+		for d in debts.of_debtor(me):
+			owed[d.creditor] = debts.owed(me, d.creditor)
+		values[SceneGate.DEBT] = owed
 	if knowledge != null:
 		values[SceneGate.KNOWS] = knowledge.facts.keys()
 		values[SceneGate.CLUE] = knowledge.clues.keys()

@@ -100,7 +100,7 @@ func test_apply_goes_through_the_doors() -> void:
 	assert_eq(mind.affection_for(ME), 12.0)
 	assert_eq(mind.trust_for(ME), -6.0)
 	assert_eq(mind.relationship_with(ME).suspicion, 8.0)
-	assert_eq(mind.satisfaction, 74.0)
+	assert_eq(mind.agent.mood_bonus, 10.0)
 	assert_true(knowledge.knows(&"fatto_x"))
 	assert_true(knowledge.has_clue(&"indizio_y"))
 	assert_true(mind.agent.inventory.has(mela), "la mela è passata all'abitante")

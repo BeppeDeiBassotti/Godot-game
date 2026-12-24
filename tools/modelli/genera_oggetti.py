@@ -1226,6 +1226,11 @@ def sella() -> Mesh:
 	return m
 
 
+def sacco_piccolo() -> Mesh:
+	"""Un sacchetto di juta che si porta in spalla: le lettere di Tóni, la roba della miniera."""
+	return sacco().transformed(lambda p: (p[0] * 0.5, p[1] * 0.5, p[2] * 0.5))
+
+
 def sacco() -> Mesh:
 	"""Sacco di juta pieno (farina, patate), legato in cima."""
 	m = Mesh()
@@ -2027,6 +2032,8 @@ CATALOGO = [
 	Item("ceppo", "Ceppo", "mobile", 30.0, ceppo, carry="ingombrante"),
 	Item("damigiana", "Damigiana", "mobile", 18.0, damigiana, carry="ingombrante"),
 	Item("sacco", "Sacco di farina", "mobile", 25.0, sacco, carry="ingombrante"),
+	Item("sacco_lettere", "Sacco di lettere", "ricordo", 1.5, sacco_piccolo),
+	Item("sacco_miniera", "Sacco della miniera", "ricordo", 1.5, sacco_piccolo),
 	Item("scatola_proiettili", "Scatola di proiettili", "munizioni", 0.3, scatola_proiettili),
 	Item("scatola_cartucce", "Scatola di cartucce", "munizioni", 0.5, scatola_cartucce),
 	Item("scatola_7_62", "Caricatori 7,62", "munizioni", 0.9, scatola_7_62),
@@ -2119,6 +2126,10 @@ RICORDI = [
 	("taccuino_giulia", "Taccuino di Giulia", "diario", "Appunti fitti: i nomi dei minatori del 1974, orari, e una riga sottolineata due volte: \"chi era il caposquadra?\""),
 	("foto_nonno", "Fotografia del nonno", "fotografia", "Un minatore giovane con il casco in mano. Dietro, a matita: \"Papà, 1973\"."),
 	("lettera_licenziamento", "Lettera da Milano", "lettera", "\"Siamo spiacenti di comunicarle la cessazione del rapporto di lavoro.\" Spiegazzata e poi stirata con la mano."),
+	# le scene scritte a mano (docs/storia/scene.md): nascono quando qualcuno te le dà
+	("poesia_michele", "Poesia di Michele", "lettera", "A matita, piccola e diritta: \"Sei arrivato con la corriera delle sei / che non porta mai nessuno. / La zia aveva le tende gialle. / Le hai lasciate. / Hai fatto bene.\""),
+	("lettera_don_livio", "Foglio piegato in quattro", "lettera", "\"Cara Giuseppina, oggi ha pesato le mele con una cura che io non metto neanche nell'Eucaristia...\" Non è firmato. Profuma di incenso."),
+	("diploma_onorario", "Diploma di cittadino onorario", "lettera", "\"Il Comune di Pianvecchio conferisce la cittadinanza onoraria.\" Firma del sindaco, e un timbro tondo che sa un po' di patata."),
 	# il Comune (scheda 17): lo fa il sindaco in municipio, non sta in nessun contenitore
 	("patentino_funghi", "Patentino per i funghi", "lettera", "Comune di Pianvecchio. Autorizzazione alla raccolta dei funghi epigei, valida un anno. Timbro, firma e una macchia di caffè."),
 	# la biblioteca del municipio: senza, il giocatore non riconosce i funghi (MushroomLore)
@@ -2211,6 +2222,8 @@ DESCRIZIONI = {
 	"ceppo": ("Un ceppo largo e segnato dai colpi: ci si spacca la legna sopra.", ()),
 	"damigiana": ("Una damigiana di vino nella sua veste di paglia. Pesa come un bambino.", ()),
 	"sacco": ("Un sacco di farina da venticinque chili. Portarlo è un lavoro.", ()),
+	"sacco_lettere": ("Tre anni di posta per la baita del margaro. Le buste in fondo sono ingiallite. Nessuna è stata aperta.", ("carta",)),
+	"sacco_miniera": ("Pesa, sa di pino e di qualcosa che punge il naso. Va in cantina da Ernesto. Meglio non farselo trovare addosso.", ("droga",)),
 	"scatola_7_62": ("Due caricatori da trenta colpi per l'AK-47.", ()),
 	"scatola_cecchino": ("Una scatola di cartucce per il fucile da cecchino.", ()),
 	"razzo": ("Un razzo per il lanciamissili.", ()),

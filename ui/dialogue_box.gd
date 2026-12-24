@@ -173,6 +173,8 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 		npc.door_opening(session)  # apre uno di famiglia: dice dov'è il padrone (DoorTalk)
 	_keep_distance = CallOut.keep_distance(threshold or hearing or CallOut.pending(session))
 	session.reader = ModelReader.new(PHRASE_MODEL)
+	if not at_door and not threshold and trespass.is_empty() and not hearing:
+		session.scene_row = WorldState.scene_works.ready(mind, TalkScene.ON_ROW, WorldState.npc_places.get(mind.npc_id, &""))
 	session.player_inventory = p_player.get(&"inventory") as Inventory
 	session.stock = WorldState.stock_of(mind.npc_id)  # quello che può vendere dai suoi mobili qui
 	_learned_shown = 0
@@ -190,32 +192,45 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	_show_line()
 
 
-## Se c'è una scena scritta pronta per il saluto (WorldScenes.ready), parte quella al posto
-## della conversazione di sempre. Vero se è partita.
+## Se c'è una scena scritta pronta quando gli si parla (WorldScenes.greeting), parte quella
+## al posto della conversazione di sempre. Vero se è partita.
 func _start_scene(mind: NpcMind) -> bool:
 	var here: StringName = WorldState.npc_places.get(mind.npc_id, &"")
-	var waiting := WorldState.scene_works.ready(mind, TalkScene.ON_GREETING, here)
+	var waiting := WorldState.scene_works.greeting(mind, here)
 	if waiting == null:
 		return false
+	_play_scene(waiting, mind, here)
+	return true
+
+
+## Fa partire la scena `waiting` nella finestra: dal saluto o da una riga del menu.
+func _play_scene(waiting: TalkScene, mind: NpcMind, here: StringName) -> void:
 	scene_view = DialogueSceneView.new(self, WorldState.scene_works.begin(waiting, mind, here), mind, here)
 	_log(mind.npc_id, "parli con %s: parte la scena scritta «%s» (%s)" % [mind.display_name, waiting.title, waiting.id])
 	if player.has_method("lock_controls"):
 		player.lock_controls(&"dialogo", true)
 	npc.begin_conversation(player)
+	for other in get_tree().get_nodes_in_group(&"npc"):
+		if other != npc and other.get(&"mind") != null and waiting.with.has(other.mind.npc_id):
+			other.begin_conversation(player)
+			scene_view.others.append(other)
+	_keep_distance = CallOut.keep_distance(false)
 	name_label.text = Acquaintance.shown_name(WorldState.player_knowledge, mind.npc_id, mind.display_name)
 	root.visible = true
+	_answer_edit.visible = false
 	_prepare_babble(mind)
 	scene_view.show_next()
-	return true
 
 
-func close() -> void:
+## `by_player`: è il giocatore che chiude o si allontana (a metà di una scena scritta conta
+## come andarsene). Falso = è l'abitante che taglia corto.
+func close(by_player := true) -> void:
 	if not is_open():
 		return
 	if scene_view != null:
 		var view := scene_view
 		scene_view = null
-		view.finish()
+		view.finish(by_player)
 	if is_instance_valid(npc) and npc.get(&"mind") != null:
 		_log((npc.mind as NpcMind).npc_id, "fine del dialogo con %s" % (npc.mind as NpcMind).display_name)
 	session = null
@@ -263,6 +278,12 @@ func choose(index: int) -> void:
 		index = SubstanceTalk.misfire(index, _choices.size(), _rng)  # strafatto: parte un'altra riga
 	var asked_entry := session.entry_answer
 	_log_choice(index)
+	if _choices[index].kind == DialogueOption.Kind.SCENE:
+		var scene := session.scene_row
+		var who := session.mind
+		session = null
+		_play_scene(scene, who, WorldState.npc_places.get(who.npc_id, &""))
+		return
 	session.last_situation = &""  # così nel registro si vede la situazione di questa risposta, se c'è
 	var row_label := _shown_labels[index] if index < _shown_labels.size() else _choices[index].label
 	var spoke := session.choose_option(_choices[index], WorldState.make_context(), WorldState.rng)
@@ -356,7 +377,7 @@ func _process(delta: float) -> void:
 		_check_left = BREAK_CHECK_SECONDS
 		# il terrore arriva a dialogo aperto (uno sparo, un morto): taglia e se ne va
 		if npc.has_method(&"breaks_off") and npc.call(&"breaks_off"):
-			close()
+			close(false)
 			return
 	if player.has_method("face_point"):
 		player.face_point(npc.head_position())

@@ -13,8 +13,12 @@ const MAX_DEPTH := 40
 
 ## I problemi di `scene` (vuoto = va bene). `known_npcs` = gli abitanti che possono parlare.
 static func problems(scene: TalkScene, known_npcs: Array[StringName] = []) -> Array[String]:
+	return problems_of(explore(scene, known_npcs))
+
+
+## I problemi di una scena già percorsa con explore().
+static func problems_of(report: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	var report := explore(scene, known_npcs)
 	out.append_array(report["problems"])
 	if report["endings"].size() < SceneCheck.MIN_ENDINGS:
 		out.append("servono almeno %d finali diversi (ce ne sono %d)" % [SceneCheck.MIN_ENDINGS, report["endings"].size()])
@@ -29,9 +33,10 @@ static func measure(scene: TalkScene) -> Dictionary:
 	return {"endings": report["endings"].size(), "checks": report["checks"], "paths": report["paths"]}
 
 
-## Percorre la scena. Restituisce {problems, endings, choice_points, checks, paths}.
+## Percorre la scena. Restituisce {problems, endings, choice_points, checks, paths,
+## requests: finale -> le conseguenze della prima strada che ci arriva}.
 static func explore(scene: TalkScene, known_npcs: Array[StringName] = []) -> Dictionary:
-	var report := {"problems": [] as Array[String], "endings": [] as Array[StringName], "choice_points": 0, "checks": 0, "paths": 0}
+	var report := {"problems": [] as Array[String], "endings": [] as Array[StringName], "choice_points": 0, "checks": 0, "paths": 0, "requests": {}}
 	if scene == null or not scene.is_ink():
 		report["problems"].append("non è una scena in Ink")
 		return report
@@ -39,9 +44,10 @@ static func explore(scene: TalkScene, known_npcs: Array[StringName] = []) -> Dic
 	var seen_checks := {}
 	var seen_problems := {}
 	var queue: Array = [[]]  # strade da provare: elenchi di [indice riga, riuscita]
+	var story := InkSceneRun.make_story(InkSceneRun.read_json(scene.ink_path))
 	while not queue.is_empty() and report["paths"] < MAX_PATHS:
 		var steps: Array = queue.pop_back()
-		var run := InkSceneRun.begin_ink(scene, {})
+		var run := InkSceneRun.begin_ink(scene, {}, false, "", story)
 		var where := "inizio"
 		_look(run, scene, known_npcs, where, report, seen_problems)
 		for step: Array in steps:
@@ -56,6 +62,7 @@ static func explore(scene: TalkScene, known_npcs: Array[StringName] = []) -> Dic
 			else:
 				if not report["endings"].has(run.ending):
 					report["endings"].append(run.ending)
+					report["requests"][run.ending] = run.requests.duplicate()
 				if not _has_lasting(run.requests):
 					_add(report, seen_problems, "finale «%s»: non lascia niente nel paese (serve una conseguenza che resta, come #stima o #indizio)" % run.ending)
 			continue
