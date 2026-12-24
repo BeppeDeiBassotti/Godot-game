@@ -13,6 +13,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from lowpoly import Mesh, by_normal, newell, save_glb, write_palette  # noqa: E402
+import fiume  # noqa: E402
 from strade import chunks  # noqa: E402
 from terreno import PATHS, build_river, build_terrain  # noqa: E402
 from valle import RECINTO  # noqa: E402
@@ -672,12 +673,18 @@ def main() -> None:
 def terreno_glb() -> None:
 	"""Terreno, strade e torrente. Il suffisso "-col" crea anche la collisione con la forma
 	esatta del terreno; strade e dettagli sono a pezzi, così si disegnano solo quelli in vista."""
-	terrain, roads, details, road_col = build_terrain()
+	terrain, roads, details, road_col, (bed, rocks, bed_col, bank_col, water) = build_terrain()
 	parts = [("Terreno-col", terrain, True)]
 	parts += [(f"Strade{i}", m, True) for i, m in enumerate(chunks(roads))]
 	parts += [(f"SassiStrada{i}", m, True) for i, m in enumerate(chunks(details))]
+	parts += [(f"Greto{i}", m, True) for i, m in enumerate(chunks(bed))]
+	parts += [(f"SassiGreto{i}", m, True) for i, m in enumerate(chunks(rocks))]
+	# le sponde a parte: lì il prato ci cresce (world/nature/prato.gd salta strade e greto)
+	parts += [("GretoCollisione-colonly", bed_col, False), ("SpondeCollisione-colonly", bank_col, False)]
 	parts += [("StradeCollisione-colonly", road_col, False), ("Torrente", build_river(), True)]
 	save_glb(OUT / "terreno.glb", parts, PALETTE_URI)
+	fiume.write_water(OUT.parents[2] / "data" / "terreno" / "torrente.json", water)
+	print(f"torrente: {bed.triangle_count()} triangoli di letto, {rocks.triangle_count()} di massi e ciuffi")
 	print(f"terreno.glb: {terrain.triangle_count()} triangoli di terreno, {roads.triangle_count()} di strade, {details.triangle_count()} di sassi e ciuffi")
 
 
