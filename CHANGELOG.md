@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Dialoghi
+- **Gli abitanti si ricordano di te dopo settimane** (PR #357): chi hai salvato, picchiato, derubato, minacciato, insultato o tradito ogni tanto te lo ritira fuori, giorni o mesi dopo, con parole sue. Vale anche per il bello: un favore, una serata in compagnia, il fatto che passi sempre. Se hai chiesto scusa o adesso ti vuole bene, è acqua passata; morti e spari in piazza no.
+- **Ogni segreto ha le sue battute** (PR #357): chi metti davanti al suo segreto non risponde più con una frase buona per tutto. Ammette raccontando com'è andata, nega con la sua scusa, ringrazia o paga a modo suo. L'appuntato ha due risposte per ogni reato che gli denunci, con la prova e senza.
+- **Chi si detesta lo dice con parole sue** (PR #357): se chiedi a qualcuno di una persona che non sopporta, risponde da par suo; chi lo nasconde te lo confida solo se si fida.
+
 ### Case e stanze (0.10)
 - **Municipio molto più grande** (PR #346): da 10×8 a 16×12 metri, con una stanza per ogni uso. Sotto: atrio con la panca d'attesa, ufficio del sindaco, sala del consiglio, aula della scuoletta, biblioteca con il tavolo per leggere (la guida ai funghi è lì), archivio e bagno. Sopra, la casa di Aldo: cucina, salotto con il balcone, studio, camera, camera degli ospiti, guardaroba e bagno, con la sua porta sulla facciata e un'altra dall'ufficio. Ora sta tra la chiesa e la canonica: al posto di prima, così grande, finiva dentro la montagna.
 - **Gli abitanti guardano in che stanza sei** (PR #346): in cucina ti chiedono cosa cerchi, in camera ti mettono alla porta, nel retro di una bottega ti rimandano di qua, e nella cantina di Ernesto basta farsi vedere. Sei un intruso, con tutte le conseguenze, solo se resti dopo che te l'hanno detto. Prima bastava mettere un piede in casa. La latrina e la chiesa non contano come casa di qualcuno.

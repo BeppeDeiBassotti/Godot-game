@@ -70,6 +70,9 @@ static func collect(mind: NpcMind, ctx: WorldContext, names: Dictionary = {}) ->
 	_armed(out, mind, ctx)
 	_events(out, mind, now, names)
 	_about_player(out, mind, now)
+	var past := OldMemories.talk_fact(mind, ctx, names)
+	if past != null:
+		out.append(past)
 	_player_state(out, mind, ctx)
 	_commitments(out, mind, ctx)
 	_bonds(out, mind, ctx, names)
@@ -297,4 +300,5 @@ static func _tell(s: DialogueSession, f: TalkFact, ctx: WorldContext, rng: Rando
 	s.mind.told_player[f.key] = ctx.day
 	if f.memory != null and not s.knowledge.rumors.knows(f.memory.key()):
 		s.knowledge.hear(f.memory.retold(s.mind.npc_id, 0.0, rng), ctx.total_hours())
-	return s.say_or(f.situation, ctx, rng, LINES[f.situation], f.values)
+	var fallback: String = LINES[f.situation] if LINES.has(f.situation) else OldMemories.LINES[f.situation]
+	return s.say_or(f.situation, ctx, rng, fallback, f.values)
