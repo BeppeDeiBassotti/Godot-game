@@ -1882,6 +1882,8 @@ class Item:
 PARATA = {"coltello": 0.45, "cacciavite": 0.25, "secchio": 0.4, "rastrello": 0.5, "sega": 0.4, "falcetto": 0.45,
 	"martello": 0.5, "chiave_inglese": 0.5, "accetta": 0.65, "roncola": 0.6, "randello": 0.75, "pala": 0.75, "forcone": 0.7,
 	"piccone": 0.65, "machete": 0.72, "katana": 0.85, "spada": 0.9}
+# servono due mani: con un braccio ferito non si tengono (modalità Survival)
+DUE_MANI = {"ak47", "fucile", "fucile_cecchino", "lanciamissili", "forcone", "pala", "piccone", "rastrello", "spada", "katana"}
 LAME = {"sega", "forcone", "cacciavite", "coltello", "accetta", "roncola", "piccone", "falcetto", "machete", "katana", "spada"}
 
 
@@ -2345,6 +2347,8 @@ def _weapon_tres(item: Item) -> str:
 	for key in ("head_factor", "noise_radius"):
 		if key in w:
 			lines.append(f'{key} = {float(w[key])}')
+	if item.id in DUE_MANI:
+		lines.append('two_handed = true')
 	if w["kind"] == "corpo_a_corpo":
 		lines.append(f'reach = {float(w["reach"])}')
 		lines.append(f'sweep_deg = {float(w.get("sweep_deg", 0.0))}')

@@ -599,7 +599,8 @@ func _toggle_slot(item: ItemInstance, slot: StringName) -> void:
 		if slot == AgentState.SLOT_BACK or character.slot_of(item) == AgentState.SLOT_BACK:
 			_show_status("Senza zaino non ci sta tutto: posa prima qualcosa.")
 		else:
-			_show_status("Non si può.")
+			var why := character.agent.why_not_hold(item, slot)
+			_show_status(why if why != "" else "Non si può.")
 	_refresh()
 
 
