@@ -81,5 +81,7 @@ jobs:
         run: tools/ci/legge_in_paese.sh ./godot
       - name: Scena in Ink nella finestra di dialogo (Bill, "Sei anni")
         run: tools/ci/scena_ink.sh ./godot
+      - name: Le scene scritte a mano nel paese (conseguenze di ogni finale, come cominciano, chi parte)
+        run: tools/ci/scene_scritte.sh ./godot
       - name: Copertura delle voci (situazioni mai chieste, scene scritte a mano, frasi perse)
         run: tools/ci/copertura_voci.sh ./godot

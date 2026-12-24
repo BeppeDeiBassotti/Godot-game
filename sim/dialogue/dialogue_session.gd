@@ -52,6 +52,9 @@ var npc_beats := PackedStringArray()
 var busy: bool = false
 var over: bool = false
 var view: View = View.ROOT
+## La scena scritta a mano che può cominciare con una riga (TalkScene.ON_ROW), o null: la
+## mette e la fa partire la finestra (DialogueBox), qui compare solo tra le righe.
+var scene_row: TalkScene
 ## Fatti nuovi da ricordare, come Memory senza ora: chi usa la sessione li
 ## prende con take_facts() e li manda a RumorBus.report().
 var pending_facts: Array[Memory] = []
@@ -346,6 +349,8 @@ func options() -> Array[DialogueOption]:
 		View.ROOT:
 			if at_door and entry_answer < 0:
 				out.append(DialogueOption.make(DialogueOption.Kind.ASK_ENTER, "Posso entrare?"))
+			if scene_row != null:
+				out.append(DialogueOption.make(DialogueOption.Kind.SCENE, scene_row.row))
 			if at_counter:
 				out.append_array(TradeTalk.root_options(self))  # al banco: comprare e vendere sempre in cima
 			out.append_array(IntentTalk.root_options(self))

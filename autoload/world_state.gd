@@ -77,6 +77,9 @@ signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out:
 ## Un abitante è morto (per sempre) o è stato soccorso, o qualcuno va a soccorrerlo.
 @warning_ignore("unused_signal")
 signal agent_died(npc_id: StringName, killer_id: StringName)
+## Un abitante ha lasciato il paese per sempre (Departures).
+@warning_ignore("unused_signal")
+signal agent_left(npc_id: StringName, where: String)
 @warning_ignore("unused_signal")
 signal rescued(victim_id: StringName, rescuer_id: StringName)
 @warning_ignore("unused_signal")
@@ -152,6 +155,8 @@ var house_works := WorldHouse.new(self)
 ## salva nella sezione `scene`), e la colla che le fa girare (autoload/world_scenes.gd).
 var scenes := SceneBook.new()
 var scene_works := WorldScenes.new(self)
+## Chi ha lasciato il paese per sempre (Departures); si salva con il mondo.
+var departures := Departures.new()
 ## I controlli dopo il tick di ogni abitante (autoload/world_checks.gd).
 var checks := WorldChecks.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
@@ -188,6 +193,7 @@ func _ready() -> void:
 			locks.register(load(path) as LockDefinition)
 	ordinance_watch.post_all()
 	GameClock.hour_changed.connect(_on_hour_secrets)
+	GameClock.hour_changed.connect(scene_works.on_hour)
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
 		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))

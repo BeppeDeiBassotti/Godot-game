@@ -1404,6 +1404,37 @@ Non è lavoro di questo documento, ma chi scrive i dati lo trova qui in un posto
 - **Battute lunghe**: nove battute superano le 60 parole che il controllo delle scene accetta (Don Livio in "Lino", Rosa nella cartella, Giulia su viale Monza, Gigi, Ettore, Bill, Cuccurullo, Ernesto). Nei dati si spezzano in due momenti con il seguito (`next`), senza cambiare le parole.
 - **Condizioni nuove** che oggi `SceneGate` non ha: "è il primo del mese", "ha parlato oggi con Rosa", "ti ha visto parlare con l'appuntato", "le devi dei soldi" (dopo la 0.11). Dove non si possono fare, si tolgono i fattori: le percentuali restano sensate anche senza.
 
+# Nel gioco (dal 24/12/2026)
+
+Tutte e 22 le scene sono scritte in Ink in `data/dialogue/ink/`. Dopo il 6 dicembre case, stanze e orari sono cambiati, quindi qualche "quando" è stato spostato dove l'abitante si trova davvero. Le battute sono quelle approvate, con piccoli ritocchi dove il posto o l'ora non tornavano.
+
+| # | File | Quando può succedere |
+| ---: | --- | --- |
+| 1 | `il_primo_bicchiere` | A casa di Ernesto, 18–22, stima 35 |
+| 2 | `la_bacheca` | In piazza di giorno (Ernesto ci passa verso le 7), dopo che ti ha chiesto della bacheca o col giornale al contrario |
+| 3 | `il_laboratorio` | Alla miniera, tra mezzanotte e le 5, nelle notti di Ernesto |
+| 4 | `teli_dell_altare` | In chiesa di notte (Don Livio ci va il lunedì verso le 22:30) |
+| 5 | `lino` | In chiesa o in canonica di giorno, da soli |
+| 6 | `lettera_da_consegnare` | In piazza di giorno, stima 50 |
+| 7 | `il_quarto_uomo` | In municipio, 8–13 |
+| 8 | `cittadino_onorario` | In municipio |
+| 9 | `guglielmo` | In piazza, con Aldo e Bill tutti e due lì (verso mezzogiorno) |
+| 10 | `il_ponte` | Fuori casa, di giorno (Ines è in piazza dalle 15) |
+| 11 | `la_poesia` | In piazza o nel bosco, di giorno |
+| 12 | `il_papa_carabiniere` | In piazza (Nino ci gioca dalle 14:30) |
+| 13 | `la_busta_del_mese` | Al negozio il primo martedì del mese, verso le 16:30, con Pina, Rosa e Gigi |
+| 14 | `il_mare` | All'osteria dopo le 21, quando Gigi non c'è. Gigi russa "di là", non "di sopra" |
+| 15 | `il_quaderno` | Al negozio quando devi davvero dei soldi alla Pina: la cifra è quella del tuo debito. In più c'è "me lo segni ancora" |
+| 16 | `la_bicicletta` | In piazza dalle 21 alle 2 (Giulia ci va il martedì e il venerdì alle 22:30) |
+| 17 | `ginevra_dice_di_no` | Alla stalla o a casa di Ottavio |
+| 18 | `la_posta_di_oggi` | Di giorno. Basta aver trovato la lettera, non serve averla in tasca |
+| 19 | `l_ultimo_esame` | In ambulatorio |
+| 20 | `la_toma_sul_sasso` | 17–21, all'alpeggio, alla baita o nel bosco |
+| 21 | `mamma` | In caserma, di giorno |
+| 22 | `sei_anni` | Sotto la tettoia di Bill o alla fermata |
+
+Tre brevi seguiti, scritti dopo per le conseguenze già previste qui: `carta_buona` (dai alla Pina la lettera di Don Livio), `tre_anni_di_posta` (porti il sacco a Tóni), `la_nipote` (dici ad Aldo di Sofia).
+
 # Decisioni dell'utente (06/12/2026)
 
 Regola: **si può fare qualunque cosa, ma ogni cosa ha le sue conseguenze.** Da qui:

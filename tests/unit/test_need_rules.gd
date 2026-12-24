@@ -133,6 +133,24 @@ func test_villager_goes_to_the_toilet_when_it_presses() -> void:
 	assert_true((mind.needs[&"bagno"] as Need).value > 80.0, "e torna libera: %.1f" % (mind.needs[&"bagno"] as Need).value)
 
 
+## Succede in ogni giornata, che ci sia un impegno a chiamarla o no (prima, nelle
+## giornate senza impegni, il lavoro vinceva sul bagno).
+func test_urgent_need_wins_with_or_without_commitments() -> void:
+	for s: int in 12:
+		var mind := NpcMind.from_definition(load("res://data/npcs/giulia.tres"))
+		var ctx := WorldContext.new()
+		ctx.rng = seeded_rng(s)
+		ctx.places = TestPlaces.village()
+		ctx.households[mind.household.house_id] = mind.household
+		ctx.day = 2
+		ctx.hour = 16.0
+		for n: Need in mind.needs.values():
+			n.value = 80.0
+		(mind.needs[&"bagno"] as Need).value = 8.0
+		mind.tick(0.05, ctx)
+		assert_eq(mind.current.id, &"gabinetto", "giornata %d" % s)
+
+
 func test_villagers_have_the_toilet() -> void:
 	for id: StringName in [&"ernesto", &"rosa", &"don_livio", &"giulia", &"ottavio", &"ines", &"michele", &"gigi", &"pina", &"nino", &"aldo", &"chiara", &"ettore", &"toni", &"cuccurullo", &"bill"]:
 		var d: NpcDefinition = load("res://data/npcs/%s.tres" % id)

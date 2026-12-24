@@ -155,6 +155,9 @@ const RELATIONS_N4 := {
 	&"gigi": {&"pina": Vector2(30, 40), &"nino": Vector2(60, 45)},
 }
 ## Le sere del grappino di Ernesto (martedì e sabato) e le bottiglie che ha addosso.
+const MARTEDI: Array[int] = [1]
+## Le notti in cui Giulia non dorme e sta in piazza (scena "La bicicletta").
+const NOTTI_GIULIA: Array[int] = [1, 4]
 const GRAPPA_DAYS: Array[int] = [1, 5]
 const GRAPPA_ON_HIM := 4
 ## Pranzo e cena valgono a casa o all'osteria (e al sacco, per chi ce l'ha).
@@ -194,8 +197,9 @@ func _init() -> void:
 		add_loathing(def)
 		add_interests(def)
 		add_leisure(def)
+		add_scene_life(def)
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
-	_check(ResourceSaver.save(add_leisure(add_interests(patch_ernesto(load("res://data/npcs/ernesto.tres")))), "res://data/npcs/ernesto.tres"), &"ernesto")
+	_check(ResourceSaver.save(add_scene_life(add_leisure(add_interests(patch_ernesto(load("res://data/npcs/ernesto.tres"))))), "res://data/npcs/ernesto.tres"), &"ernesto")
 	for id: StringName in ASPETTI:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
@@ -857,6 +861,45 @@ func add_leisure(d: NpcDefinition) -> NpcDefinition:
 	if d.age >= 16 and not ids.has(&"passeggiata_bosco"):
 		d.actions.append(act(A, &"passeggiata_bosco", "Passeggiata nel bosco", &"guardarsi_intorno", &"bosco", 1.0, 0.22, {&"divertimento": 14.0}, [need_c(&"divertimento"), window(9.5, 17.5)], []))
 	return d
+
+
+## Quello che serve alle scene scritte a mano (scheda 19, docs/storia/scene.md): i momenti
+## in cui possono succedere (il primo martedì del mese Gigi e Rosa al negozio, Rosa che
+## resta a chiudere l'osteria, Giulia che non dorme) e gli obiettivi che una scena può far
+## nascere ("obiettivo id"): da soli non partono mai.
+func add_scene_life(d: NpcDefinition) -> NpcDefinition:
+	match d.id:
+		&"gigi", &"rosa":
+			_once(d, act(T, &"giro_negozio", "Fare la spesa al negozio", &"guardarsi_intorno", &"negozio", 0.75, 0.0, {&"socialita": 8.0}, [days(MARTEDI), window(16.0, 18.0)], []),
+				monthly(commit(&"spesa_del_mese", "La spesa del mese", &"giro_negozio", 16.5, 0.75, 0.6, MARTEDI, 1.0)))
+			if d.id == &"rosa":
+				_once(d, null, commit(&"chiusura", "Chiudere l'osteria", &"servire", 22.1, 0.9, 0.5, TUTTI, 0.75))
+		&"giulia":
+			_once(d, act(A, &"notte_in_piazza", "Prendere aria quando non dorme", &"guardarsi_intorno", &"piazzetta", 0.75, 0.0, {&"divertimento": 6.0}, [days(NOTTI_GIULIA), window(22.0, 24.0)], []),
+				commit(&"notte_in_piazza", "Prendere aria", &"notte_in_piazza", 22.5, 0.75, 0.45, NOTTI_GIULIA, 1.0))
+		&"ernesto":
+			_once(d, act(A, &"studiare", "Copiare le lettere dell'alfabeto", &"scrivere", &"casa_ernesto", 0.75, 0.0, {&"scopo": 12.0}, [window(17.0, 20.0)], []))
+			_goal_once(d, GoalDefinition.create(&"imparare_a_leggere", "Imparare a leggere", [step("Una lettera al giorno", &"studiare", 6.0, 17.5, 19.5, 0.75)], 21, 0.5))
+		&"ettore":
+			_once(d, act(A, &"studiare", "Studiare anatomia patologica", &"scrivere", &"ambulatorio", 1.0, 0.0, {&"scopo": 12.0}, [window(16.0, 20.0)], []))
+			_goal_once(d, GoalDefinition.create(&"studiare_esame", "Studiare per l'ultimo esame", [step("Sul libro, con lo scheletro", &"studiare", 10.0, 17.0, 19.5, 1.0)], 30, 0.5))
+		&"ottavio":
+			_once(d, act(A, &"sacco_a_toni", "Portare il sacco delle lettere a Tóni", &"guardarsi_intorno", &"baita_margaro", 1.0, 0.0, {&"scopo": 15.0}, [window(13.0, 17.0)], []))
+			_goal_once(d, GoalDefinition.create(&"portare_sacco", "Portare le lettere a Tóni", [step("Su alla baita col sacco", &"sacco_a_toni", 1.0, 13.5, 16.5, 1.0)], 4, 0.8))
+	return d
+
+
+## Aggiunge un'azione e il suo impegno, se non ci sono già (le schede si rigenerano sopra sé stesse).
+static func _once(d: NpcDefinition, action: NpcAction, commitment: Commitment = null) -> void:
+	if action != null and not d.actions.any(func(a: NpcAction) -> bool: return a.id == action.id):
+		d.actions.append(action)
+	if commitment != null and not d.schedule.any(func(c: Commitment) -> bool: return c.id == commitment.id):
+		d.schedule.append(commitment)
+
+
+static func _goal_once(d: NpcDefinition, goal_def: GoalDefinition) -> void:
+	if not d.goals.any(func(g: GoalDefinition) -> bool: return g.id == goal_def.id):
+		d.goals.append(goal_def)
 
 
 func add_interests(d: NpcDefinition) -> NpcDefinition:

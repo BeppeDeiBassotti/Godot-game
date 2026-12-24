@@ -7,7 +7,7 @@ Spostato qui da `CLAUDE.md` (revisione dopo la 0.6). Chi cambia uno di questi si
 
 Dove: 0..100, 100 = soddisfatto.
 
-Fame, sete, energia, igiene, bagno, socialità, divertimento, scopo (sentirsi utili: lavoro, progetti). Ogni `Need` ha un `weight` nella soddisfazione.
+Fame, sete, energia, igiene, bagno, socialità, divertimento, scopo (sentirsi utili: lavoro, progetti). Ogni `Need` ha un `weight` nella soddisfazione. **Un bisogno urgente** (sotto `NpcMind.URGENT_NEED`) vince sempre: sugli impegni e anche sul lavoro o lo svago liberi, senza tirare a sorte (`NpcMind.choose_action()`).
 
 ## Bisogni del corpo, uguali per tutti
 

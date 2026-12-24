@@ -66,6 +66,7 @@ enum Kind {
 	LAW,            ## l'appuntato gli contesta un fatto prima di multa o cella: risponde `move` (LawTalk)
 	ALARM,          ## dopo uno sparo l'NPC gli chiede "sei stato tu?": risponde `move` (AlarmTalk, scheda 26)
 	TRESPASS,       ## trovato in una stanza o nel cortile d'altri: cosa risponde (TrespassTalk)
+	SCENE,          ## apre una scena scritta a mano che comincia con una riga (TalkScene.ON_ROW, scheda 19)
 }
 
 var kind: Kind

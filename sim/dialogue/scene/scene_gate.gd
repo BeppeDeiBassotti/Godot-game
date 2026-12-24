@@ -16,6 +16,7 @@ const MOOD := &"mood"            ## l'umore dell'abitante (0..100)
 const HOUR := &"hour"            ## l'ora (se at_least > at_most scavalca la mezzanotte)
 const DAY := &"day"              ## il giorno della partita, da 1
 const MONEY := &"money"          ## gli euro in tasca al giocatore
+const MONTH_DAY := &"month_day"  ## il giorno del mese (1..31)
 ## Elenchi: vale se `key` c'è.
 const KNOWS := &"knows"          ## il giocatore sa il fatto `key` (PlayerKnowledge)
 const CLUE := &"clue"            ## ha trovato l'indizio `key` (Clue.id)
@@ -26,13 +27,15 @@ const ENDING := &"ending"        ## la scena "id_scena:finale" è finita così (
 const PRESENT := &"present"      ## l'abitante `key` è lì e sente
 const ROLE := &"role"            ## il ruolo dell'abitante adesso (RoleRules: lavoro, casa…)
 const PLACE := &"place"          ## il luogo dove si parla
+const STATE := &"state"          ## com'è il giocatore adesso: armato (arma in mano), solo (nessun altro sente)
 ## Tabelle chiave -> numero: vale se il numero di `key` sta tra `at_least` e `at_most`.
 const SECRET := &"secret"        ## quanto il giocatore sa del segreto `key` (SecretRules.level: 0..3)
 const BOND := &"bond"            ## la stima dell'abitante per la persona `key`
+const DEBT := &"debt"            ## quanti euro il giocatore deve a `key` (DebtBook.owed)
 
-const NUMBERS: Array[StringName] = [REGARD, TRUST, RAPPORT, SUSPICION, MOOD, HOUR, DAY, MONEY]
-const LISTS: Array[StringName] = [KNOWS, CLUE, ITEM, REMEMBERS, FLAG, ENDING, PRESENT, ROLE, PLACE]
-const TABLES: Array[StringName] = [SECRET, BOND]
+const NUMBERS: Array[StringName] = [REGARD, TRUST, RAPPORT, SUSPICION, MOOD, HOUR, DAY, MONEY, MONTH_DAY]
+const LISTS: Array[StringName] = [KNOWS, CLUE, ITEM, REMEMBERS, FLAG, ENDING, PRESENT, ROLE, PLACE, STATE]
+const TABLES: Array[StringName] = [SECRET, BOND, DEBT]
 
 @export var kind: StringName
 @export var key: StringName = &""

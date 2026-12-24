@@ -62,6 +62,8 @@ func _ready() -> void:
 	picked_up.connect(_on_picked_up)
 	WorldState.register_npc(mind)
 	WorldState.door_knocked.connect(_on_door_knocked)
+	WorldState.agent_left.connect(func(id: StringName, _where: String) -> void: _leave_if(id))
+	WorldState.loaded.connect(func() -> void: _leave_if(mind.npc_id if WorldState.departures.is_gone(mind.npc_id) else &""))
 	GameClock.time_skipped.connect(_on_time_skipped)
 	door_visit = NpcDoorVisit.new(self)
 	approach = NpcApproach.new(self, mind)
@@ -167,6 +169,15 @@ func _physics_process(delta: float) -> void:
 ## tre passi per fotogramma, e ognuno rifaceva tutto).
 func _process(delta: float) -> void:
 	head_look.update(delta)
+
+
+## Ha lasciato il paese per sempre (Departures): il corpo non c'è più.
+func _leave_if(id: StringName) -> void:
+	if mind == null or id != mind.npc_id:
+		return
+	spot.release()
+	remove_from_group(&"npc")
+	queue_free()
 
 
 ## Il "cervello" del corpo: legge mind.current e imposta le intenzioni.
