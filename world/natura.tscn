@@ -27,11 +27,11 @@ animal_id = &"gatto"
 home_place = &"piazzetta"
 
 [node name="CaneOttavio" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.9, 0, 21.0)
 definition = ExtResource("3_cane_ottavio")
 
 [node name="MaialeErnesto" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0, 28.5)
 definition = ExtResource("8_maiale_ernesto")
 
 [node name="Bianchina" parent="Fauna" instance=ExtResource("2_animale")]
@@ -104,7 +104,7 @@ animal_id = &"cavallo"
 home_place = &"cascina"
 
 [node name="Ginevra" parent="Fauna" instance=ExtResource("2_animale")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0, 6.0)
 definition = ExtResource("4_capra")
 animal_id = &"ginevra"
 keeper_id = &"ottavio"

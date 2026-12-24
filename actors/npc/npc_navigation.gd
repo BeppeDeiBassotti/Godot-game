@@ -502,6 +502,14 @@ func make_way() -> void:
 	_start_pass([&"npc"])
 
 
+## Si era accontentato di fermarsi lì vicino perché gli altri gli chiudevano la strada:
+## non si accontenta più e passa in mezzo a loro.
+func push_through() -> void:
+	_settled_target = Vector3.INF
+	if _pass_left <= 0.0:
+		make_way()
+
+
 func _update_pass(delta: float) -> void:
 	if _pass_left <= 0.0:
 		return

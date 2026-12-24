@@ -45,6 +45,10 @@ func update(delta: float) -> bool:
 		_npc.say_line(_npc.line_for(&"soccorso_corre", Mortality.LINES[&"soccorso_corre"]))
 	if to.length() > REACH:
 		_npc.move_input = _npc.steer_to(_target.global_position)
+		# il percorso a volte finisce un paio di metri prima (chi è a terra sta sul bordo della
+		# strada, contro un muro): per un luogo basta, per soccorrere no. L'ultimo pezzo va dritto
+		if _npc.navigation.is_settled_at(_target.global_position):
+			_npc.move_input = to.normalized()
 		_npc.wants_sprint = to.length() > 3.0
 		return true
 	_npc.face(_target.global_position, delta)

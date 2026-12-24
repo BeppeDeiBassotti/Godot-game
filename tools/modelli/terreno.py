@@ -237,10 +237,21 @@ def _trace_path(start, target_alt: float, first_side: int, switch_len: float = 3
 	return pts
 
 
+# Vialetti dalla piazza alle case private (genera_paese.LAYOUT): Ottavio, Rosa, Don Livio, e
+# il raccordo dietro il municipio verso la baita di Tóni. Quello della cascina è il primo di _paths().
+VIALETTI = [
+	[(9.0, 4.2), (14.0, 5.6), (18.5, 7.0), (21.6, 10.5), (22.4, 18.0)],
+	[(8.0, -6.6), (14.0, -10.0), (20.0, -12.6), (24.5, -16.6)],
+	[(-8.0, -6.4), (-13.0, -11.0), (-19.0, -12.4), (-23.4, -17.0)],
+	[(-19.0, -12.4), (-27.0, -10.6), (-34.0, -6.0)],
+]
+
+
 # Sentieri: dal paese alla cascina (dritto) e tre a tornanti sul versante ovest,
 # più uno sul versante est oltre il torrente, dalla strada che sale a nord.
 def _paths() -> list:
-	paths = [[(-36.0, 26.0), (-48.0, 33.0), (-60.0, 40.0)]]
+	# il primo parte dalla piazza: un vialetto solo fino alla cascina
+	paths = [[(-7.6, 6.6), (-12.5, 9.8), (-19.0, 11.6), (-26.0, 14.0), (-31.5, 19.0), (-36.0, 26.0), (-48.0, 33.0), (-60.0, 40.0)]]
 	for (sx, sz), side, alt in (((-50.0, -8.0), 1, 95.0), ((-44.0, -40.0), -1, 80.0), ((-48.0, 70.0), 1, 70.0), ((2.0, -120.0), 1, 70.0)):
 		paths.append(_trace_path((sx, sz), alt, side))
 	# primo tratto in piano dal bordo del paese all'inizio del sentiero
@@ -251,7 +262,8 @@ def _paths() -> list:
 	paths[4].insert(0, (float(valley_x(-120.0)), -120.0))
 	# dalla strada nord alla cima della rampa della cava (indice 5)
 	paths.append(_arena_path())
-	return [_join_at_first_meeting(p, paths[:i]) for i, p in enumerate(paths)]
+	out = [_join_at_first_meeting(p, paths[:i]) for i, p in enumerate(paths)]
+	return out + VIALETTI
 
 
 def _arena_path() -> list:

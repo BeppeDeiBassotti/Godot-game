@@ -35,26 +35,26 @@ OUT = ROOT / "world" / "paese.tscn"
 M = "res://assets/modelli/"
 P = M + "paesaggio/"
 
-# Edifici attorno alla piazza: (nome del modello, angolo in gradi, distanza dal centro).
-# Angolo 0 = sud (+Z, da dove arriva la strada), 90 = est (+X), 180 = nord (strada per la miniera).
-# Ogni edificio guarda la fontana.
+# Edifici del paese, disposizione scelta dall'utente il 23/12/2026. Sulla piazza stanno gli
+# edifici di tutti: (nome del modello, angolo in gradi, distanza dal centro), girati verso la
+# fontana (angolo 0 = sud, +Z, da dove arriva la strada; 90 = est, +X; 180 = nord, miniera).
+# Le case private stanno lungo la strada e sui vialetti (terreno.VIALETTI): (nome, x, z, verso
+# in gradi), dove il verso è la direzione in cui guarda la porta (0 = +Z, 90 = +X).
+# Tra i muri di due edifici restano almeno 5 metri.
 LAYOUT = [
-	# dalla 0.10 (scheda 20) le case sono più grandi (circa 8×9,5 m, con le stanze): il primo
-	# giro è passato da 18 a 19,5 m e il secondo si è allargato di poco; nessuno ha cambiato lato
-	("casa_giocatore", 28, 19.5),
-	("casa_rosa", 69, 19.5),
-	("casa_ottavio", 76, 32.5),
-	("osteria", 110, 21.5),
-	("casa_giulia", 149, 19.5),
-	("chiesa", 221, 20.5),
-	("casa_don_livio", 262, 20.0),
-	("casa_ernesto", 307, 19.5),
-	# gli edifici dei nuovi abitanti (scheda 14), nel secondo giro attorno alla piazza
-	("municipio", 244, 35.0),  # 16×12 m, tra la chiesa e la canonica: si vede dalla piazza
-	("caserma", 345, 30.5),
-	("negozio", 14, 32.0),
-	("casa_maestra", 168, 31.0),
-	("ambulatorio", 192, 28.0),  # staccato dalla corda del campanile: la corda resta a 3,7 m dal muro
+	("chiesa", 213, 24.0),
+	("municipio", -22.0, -1.0, 90),
+	("caserma", -13.5, 19.0, 135),  # non a 125: la navmesh perdeva il passaggio per la cella
+	("negozio", 42, 21.0),
+	("osteria", 96, 21.5),
+	("ambulatorio", 148, 21.5),
+	("casa_giocatore", 11.8, 33.0, -90),
+	("casa_ernesto", -13.0, 35.5, 90),
+	("casa_giulia", 12.0, -35.5, -90),
+	("casa_maestra", -12.0, -37.5, 90),
+	("casa_don_livio", -31.0, -19.5, 90),
+	("casa_rosa", 30.5, -21.0, -55),
+	("casa_ottavio", 31.5, 18.5, -90),
 ]
 # La baita del margaro sta fuori dal paese, a ovest sul sentiero del bosco, con la porta
 # verso il paese (+X): (x, z, rotazione). Il terreno lì è già in piano a quota 0.
@@ -130,10 +130,10 @@ MINIERA = MINE
 # abitanti (Giulia ci va a fotografarla), dentro la navmesh. L'imbocco è troppo in alto e
 # troppo lontano per la navmesh del paese: lassù ci arriva solo il giocatore.
 PIAZZALE_MINIERA = (-15.4, -71.1)
-FERMATA = (3.6, 36.0)
+FERMATA = (3.6, 43.0)
 # il riparo di Bill (N9): la tettoia di lamiera dall'altra parte della strada, pochi metri
 # dopo la fermata, con l'apertura verso la strada (+X): (x, z, rotazione)
-RIPARO = (-6.0, 38.5, math.pi / 2)
+RIPARO = (-6.0, 47.5, math.pi / 2)
 # la bacheca delle ordinanze davanti al municipio, a destra della porta (coordinate dell'edificio)
 BACHECA_ORDINANZE = (2.7, 0.0, 7.0)
 # l'armeria (genera_armeria.py + world/armeria.tscn) e la cava dell'arena degli zombie
@@ -880,12 +880,15 @@ def main() -> None:
 	}
 	where: dict[str, tuple[float, float, float, dict]] = {}
 	houses = {}
-	for name, deg, r in LAYOUT:
+	for name, *dove in LAYOUT:
 		house = builders[name]()[0]
 		houses[name] = house
 		vasi_di_gerani(house)
-		x, z = polar(r, deg)
-		th = face_center(x, z)
+		if len(dove) == 2:
+			x, z = polar(dove[1], dove[0])
+			th = face_center(x, z)
+		else:
+			x, z, th = dove[0], dove[1], math.radians(dove[2])
 		where[name] = (x, z, th, house.punti)
 		controlla_terreno(name, house, x, z, th)
 		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
@@ -943,11 +946,11 @@ def main() -> None:
 	x, z = polar(12.5, 180 + 18)
 	put("carretto", "Carretto", x, z, math.radians(30))
 	# qualche albero tra le case (fuori dagli edifici della 0.7)
-	for k, (r, deg, kind) in enumerate([(26, 48, "larice"), (33, -30, "abete_medio"), (38, 268, "larice"), (27, 130, "abete_medio"), (31, 300, "abete_medio"), (31, 150, "larice")]):
+	for k, (r, deg, kind) in enumerate([(31, 40, "larice"), (31, -57, "abete_medio"), (37, 268, "larice"), (31, 158, "abete_medio"), (38, 288, "abete_medio"), (33, 105, "larice")]):
 		x, z = polar(r, deg)
 		put(kind, f"Albero{k + 1}", x, z, k * 1.3, 0.8)
 	# l'albero gigante: un abete bianco molto più alto di tutti gli altri, ben visibile dalla piazza
-	x, z = polar(38, 55)
+	x, z = (34.0, 36.0)
 	put("abete_medio", "AlberoGigante", x, z, 0.4, 2.6)
 	# i tronchi sono solidi (la chioma no): un cilindro per albero, che scala con lui;
 	# come quelli della pineta (world/pineta.gd), e la navmesh ci gira attorno
@@ -1209,7 +1212,7 @@ def main() -> None:
 		"cascina": (*valle.CASCINA, {"oggetti": OGGETTI_FUORI["cascina"]}),
 	}
 	# le botti di Rosa davanti all'osteria: oggetti veri, pesanti, che si spostano afferrandoli
-	for k, (r, deg) in enumerate([(13.4, 124), (13.9, 127), (13.2, 129)]):
+	for k, (r, deg) in enumerate([(15.2, 76), (15.7, 74), (15.0, 73)]):
 		x, z = polar(r, deg)
 		fuori[f"piazza_{k + 1}"] = (x, z, 0.0, {"oggetti": [("botte", 0.0, 0.0, 0.0, k, "rosa", True, True)], "ostacoli": [(-0.36, -0.36, 0.36, 0.36, 0.8)]})
 	oggetti_sparsi(sc, {**where, **fuori})

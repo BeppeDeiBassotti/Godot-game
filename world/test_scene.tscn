@@ -101,47 +101,47 @@ script = ExtResource("23_cantiere")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.1, 22)
 
 [node name="Ernesto" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.1, 7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.1, 34.3)
 definition = ExtResource("5_ernesto")
 
 [node name="Rosa" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0.1, 7.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2, 0.1, -17.8)
 definition = ExtResource("20_rosa")
 
 [node name="DonLivio" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0, 0.1, -3.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.4, 0.1, -19.5)
 definition = ExtResource("21_don_livio")
 
 [node name="Ines" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0.1, 8.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.1, 36.5)
 definition = ExtResource("30_ines")
 
 [node name="Michele" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.1, 9.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 0.1, 35.1)
 definition = ExtResource("31_michele")
 
 [node name="Gigi" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0.1, 8.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.0, 0.1, -15.7)
 definition = ExtResource("32_gigi")
 
 [node name="Pina" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0.1, 21.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 0.1, 9.0)
 definition = ExtResource("33_pina")
 
 [node name="Nino" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.1, 20.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.1, 9.9)
 definition = ExtResource("34_nino")
 
 [node name="Aldo" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, 0.1, 5.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 0.1, -1.0)
 definition = ExtResource("35_aldo")
 
 [node name="Chiara" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0.1, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.1, -36.0)
 definition = ExtResource("36_chiara")
 
 [node name="Ettore" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.1, -20.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.1, -12.2)
 definition = ExtResource("37_ettore")
 
 [node name="Toni" parent="." instance=ExtResource("4_npc")]
@@ -149,19 +149,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.0, 0.1, -21.0)
 definition = ExtResource("38_toni")
 
 [node name="Cuccurullo" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 0.1, 25.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.7, 0.1, 13.1)
 definition = ExtResource("39_cuccurullo")
 
 [node name="Bill" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.1, 38.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.1, 47.8)
 definition = ExtResource("40_bill")
 
 [node name="Giulia" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.1, -16.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.1, -34.1)
 definition = ExtResource("22_giulia")
 
 [node name="Ottavio" parent="." instance=ExtResource("4_npc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.0, 0.1, 0.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.7, 0.1, 19.3)
 definition = ExtResource("23_ottavio")
 
 [node name="Oggetti" type="Node3D" parent="."]

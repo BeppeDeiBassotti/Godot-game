@@ -107,6 +107,23 @@ func _place(body: CharacterBody3D, pos: Vector3) -> void:
 	_ws.npc_positions[body.get(&"character_id")] = body.global_position
 
 
+## Un punto a `distance` metri dalla sedia dove si arriva dritti e che Ernesto vede: attorno
+## alla casa ci sono altri edifici, e dietro un muro non si accorgerebbe di niente.
+func _open_spot(distance: float) -> Vector3:
+	var space := _player.get_world_3d().direct_space_state
+	for k in 16:
+		var spot := _chair_home + Vector3.RIGHT.rotated(Vector3.UP, TAU * k / 16.0) * distance
+		var free := true
+		for from: Vector3 in [_chair_home, _ernesto.global_position]:
+			var ray := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 1.2, spot + Vector3.UP * 1.2, 1)
+			ray.exclude = [_player.get_rid(), _ernesto.get_rid(), _chair.get_rid()]
+			free = free and space.intersect_ray(ray).is_empty()
+		if free:
+			return spot
+	_check(false, "attorno alla sedia c'è un punto libero in vista")
+	return _chair_home + Vector3.RIGHT * distance
+
+
 func _level() -> Hostility.Level:
 	return _mind.hostility_toward(P)
 
@@ -159,7 +176,7 @@ func _run_step() -> bool:
 			_check(Hostility.rank(_level()) <= Hostility.rank(Hostility.Level.SUSPICIOUS), "per una sedia in mano niente di più (%s)" % Hostility.Level.keys()[_level()])
 			_check(Offense.grade(_mind, P) == Offense.Grade.ODD, "per lui è 'un tipo strambo' (%s)" % Offense.label(_mind, P))
 			# 4. se la porta via
-			_walk_to = _chair_home + Vector3(GrabRules.TAKEN_DISTANCE + 2.0, 0.0, 2.0)
+			_walk_to = _open_spot(GrabRules.TAKEN_DISTANCE + 2.5)
 		6:
 			_wait = 3 * 30
 		7:

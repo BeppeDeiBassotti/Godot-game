@@ -173,7 +173,7 @@ func test_player_clues_are_saved() -> void:
 func test_old_save_format_drops_stored_exposure() -> void:
 	var old := {"format": 1, "sections": {"menti": {"ernesto": {"secrets": {"miniera_1974": 25.0}, "now": 3.0}}}}
 	var data := SaveRegistry.migrate(old)
-	assert_eq(int(data["format"]), 2)
+	assert_eq(int(data["format"]), SaveRegistry.FORMAT)
 	assert_false((data["sections"]["menti"]["ernesto"] as Dictionary).has("secrets"))
 	assert_almost(float(data["sections"]["menti"]["ernesto"]["now"]), 3.0)
 	var mind := NpcMind.from_definition(load("res://data/npcs/ernesto.tres"))

@@ -55,7 +55,7 @@ Tono: misterioso, assurdo, sandbox sociale (Twin Peaks, Kentucky Route Zero, Unt
 
 Generato da codice (`tools/modelli/genera_paese.py` → `world/paese.tscn`; valle da `tools/modelli/valle.py` → `data/terreno/valle.json`). Tutti gli edifici sono **visitabili dentro** (insistenza dell'utente), ognuno con **1–2 ingressi alternativi** (cantina, scala esterna, finestra).
 
-- **Piazza** con fontana, lampioni, panchine, mobili spostabili.
+- **Piazza** con fontana, lampioni, panchine, mobili spostabili. Attorno ci sono gli edifici di tutti; le case private stanno lungo la strada e in fondo ai vialetti (disposizione approvata dall'utente il 23/12/2026, PR #350; come si cambia: `docs/MODELLI.md`).
 - **Osteria "Al Cervo"** (Rosa e Gigi), **negozio** alimentari (Pina), **municipio** con la **scuoletta** (sindaco e maestra), **caserma** con la **cella** (appuntato), **ambulatorio** con la casa del medico, **casa della maestra**.
 - Case di Ernesto (con cantina nel sottoscala e botola sigillata), Rosa, Don Livio, Giulia, Ottavio (con stalla), casa del giocatore.
 - **Chiesetta** con campanile (la campana a volte suona da sola di notte).

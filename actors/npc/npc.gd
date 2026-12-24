@@ -390,6 +390,9 @@ func steer_to(target: Vector3) -> Vector3:
 			face(locked_out.door().doorway_center(), delta)
 			body_doing = "aspetta alla porta"
 			return Vector3.ZERO
+		# i curiosi davanti alla porta gli chiudono la strada: chi la può sfondare si fa largo
+		if navigation.is_settled_at(outside as Vector3) and break_in.can_break():
+			navigation.push_through()
 		return navigation.steer(outside as Vector3, delta)
 	return navigation.steer(target, delta)
 
