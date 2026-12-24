@@ -26,7 +26,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ### Modelli e asset
 - **Strada, sentieri e piazza rifatti** (PR #349): la strada è terra battuta coi bordi mossi, i solchi scavati, sassi e ciuffi d'erba ai lati; dentro il paese le ruote corrono su due file di lastre di pietra, e la piazza è lastricata pietra per pietra. L'erba arriva fino al bordo.
 - **Corretto: bisognava saltare per salire sulla strada** (PR #349): dove la strada comincia, ai due lati della piazza, c'era uno scalino; altri erano agli incroci coi sentieri. Ora i bordi scendono dentro il prato e si sale camminando da ogni parte.
-- **Alberi più puliti e definiti** (PR #NUM): le chiome sono fatte di ciuffi rotondi e ordinati con l'orlo a foglie, al posto dei grumi con gli spigoli a caso; tronchi e rami sono lisci. Il pioppo, che era un blocco verde su un palo, è rifatto.
+- **Alberi più puliti e definiti** (PR #NUM): le chiome sono fatte di ciuffi tondi e ordinati, curvi anche sotto, al posto dei grumi con gli spigoli a caso; tronchi e rami sono lisci. Il pioppo, che era un blocco verde su un palo, è rifatto.
 - **Cespugli rifatti** (PR #358): non sono più sassoni verdi. Hanno rametti, foglie una per una, fiori e bacche, e ogni specie si riconosce: nocciolo, sambuco, rododendro, rovo con le more, ginepro.
 - **Erba più bassa** (PR #358): alta circa la metà, a gruppetti con il prato libero in mezzo.
 - **Betulle rifatte** (PR #358): il tronco è chiaro e intero, con piccoli segni scuri sparsi al posto delle fasce bianche e nere, e la chioma è più fitta.

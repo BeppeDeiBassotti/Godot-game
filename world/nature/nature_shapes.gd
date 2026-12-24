@@ -88,61 +88,46 @@ static func _blob(st: SurfaceTool, center: Vector3, size: Vector3, dark: Color, 
 		_tri(st, a, b, c, _shade(dark, light, t, 0.025))
 
 
-## Un ciuffo di chioma: cupola rotonda e regolare, con l'orlo a punte di foglia che ricade e il
-## sotto cavo e scuro. `size` = raggio, altezza, raggio. Nessun vertice a caso: la sagoma è netta
-## e i ciuffi si leggono uno per uno. `far`: stessa cupola con meno facce e l'orlo liscio.
+## Il profilo di un ciuffo, dall'alto in basso ([raggio, altezza] di ogni anello), e il suo fondo.
+const TUFT_NEAR: Array = [[0.5, 0.88], [0.86, 0.52], [1.0, 0.06], [0.88, -0.38], [0.52, -0.68]]
+const TUFT_FAR: Array = [[0.9, 0.42], [0.88, -0.34]]
+const TUFT_LOW := -0.8
+
+
+## Un ciuffo di chioma: una forma tonda e regolare, curva sopra e anche sotto (l'utente non la
+## vuole tagliata piatta o a punte in basso). `size` = raggio, altezza, raggio. Nessun vertice a
+## caso: la sagoma è netta e i ciuffi si leggono uno per uno. `far`: stessa forma con meno facce.
 static func _tuft(st: SurfaceTool, center: Vector3, size: Vector3, dark: Color, light: Color, y0: float, y1: float, turn := 0.0, far := false, sides := 9) -> void:
 	var n := 6 if far else sides
-	var profile: Array = [[0.82, 0.6]] if far else [[0.5, 0.88], [0.84, 0.54], [1.0, 0.12]]
+	# anelli dall'alto in basso: [raggio, altezza]
+	var profile: Array = TUFT_FAR if far else TUFT_NEAR
 	var rings: Array = []
 	for i in profile.size():
 		rings.append(_ring_at(center, size, float(profile[i][0]), float(profile[i][1]), n, turn + (i % 2) * PI / n))
-	var hem: Array[Vector3] = []
-	var last_turn := turn + ((profile.size() - 1) % 2) * PI / n
-	if far:
-		hem = _ring_at(center, size, 1.0, -0.12, n, last_turn)
-	else:
-		# le punte scendono sotto le facce, tra una e l'altra l'orlo rientra
-		var tips := _ring_at(center, size, 1.05, -0.3, n, last_turn)
-		var notches := _ring_at(center, size, 0.93, -0.04, n, last_turn + PI / n)
-		for k in n:
-			hem.append(tips[k])
-			hem.append(notches[k])
-	var top := center + Vector3(0, size.y, 0)
-	var low := center - Vector3(0, size.y * 0.1, 0)
 	# luce "dipinta": ogni ciuffo va dallo scuro in basso al chiaro in cima, e quelli più in alto
 	# nella chioma sono più chiari
 	var lift := clampf(inverse_lerp(y0, y1, center.y), 0.0, 1.0) * 0.3
-	var paint := func(level: float) -> Color: return dark.lerp(light, clampf(lift + level * 0.7, 0.0, 1.0))
+	var paint := func(y: float) -> Color:
+		var level := clampf(inverse_lerp(TUFT_LOW, 1.0, y), 0.0, 1.0)
+		return dark.darkened(0.25 * (1.0 - level)).lerp(light, clampf((lift + 0.7) * level * level, 0.0, 1.0))
+	var top := center + Vector3(0, size.y, 0)
+	var low := center + Vector3(0, size.y * TUFT_LOW, 0)
 	var first: Array[Vector3] = rings[0]
+	var last: Array[Vector3] = rings[rings.size() - 1]
 	for k in n:
 		_tri(st, top, first[(k + 1) % n], first[k], paint.call(1.0))
+		_tri(st, last[k], last[(k + 1) % n], low, paint.call(TUFT_LOW))
 	for i in rings.size() - 1:
 		var a: Array[Vector3] = rings[i]
 		var b: Array[Vector3] = rings[i + 1]
-		var odd := i % 2
+		var ya := float(profile[i][1])
+		var yb := float(profile[i + 1][1])
 		for k in n:
 			var k2 := (k + 1) % n
-			var upper := k2 if odd == 0 else k
-			_tri(st, a[k], a[k2], b[k if odd == 0 else k2], paint.call(0.8 - i * 0.3))
-			_tri(st, a[upper], b[k2], b[k], paint.call(0.7 - i * 0.3))
-	var rim: Array[Vector3] = rings[rings.size() - 1]
-	var under := dark.darkened(0.3)
-	for k in n:
-		var k2 := (k + 1) % n
-		if far:
-			_tri(st, rim[k], rim[k2], hem[k2], paint.call(0.4))
-			_tri(st, rim[k], hem[k2], hem[k], paint.call(0.4))
-			_tri(st, hem[k], hem[k2], low, under)
-			continue
-		var tip := hem[k * 2]
-		var notch := hem[k * 2 + 1]
-		var tip2 := hem[(k * 2 + 2) % hem.size()]
-		_tri(st, rim[k], notch, tip, paint.call(0.12))
-		_tri(st, rim[k], rim[k2], notch, paint.call(0.24))
-		_tri(st, rim[k2], tip2, notch, paint.call(0.12))
-		_tri(st, tip, notch, low, under)
-		_tri(st, notch, tip2, low, under)
+			# gli anelli sono sfalsati di mezza faccia: triangoli tutti uguali
+			var even := i % 2 == 0
+			_tri(st, a[k], a[k2], b[k if even else k2], paint.call(lerpf(ya, yb, 0.35)))
+			_tri(st, a[k2 if even else k], b[k2], b[k], paint.call(lerpf(ya, yb, 0.65)))
 
 
 static func _ring_at(center: Vector3, size: Vector3, r: float, y: float, sides: int, turn: float) -> Array[Vector3]:
@@ -295,11 +280,11 @@ static func broadleaf(seed_value: int, height: float, dark: Color, light: Color,
 	_tuft(st, lean + Vector3(0, h * 0.64, 0), Vector3(heart, heart * 0.75, heart), dark, light, y0, y1, turn, far)
 	for k in low.size():
 		var r: float = low[k][1]
-		_tuft(st, low[k][0], Vector3(r, r * 0.86, r), dark, light, y0, y1, turn + k, far)
+		_tuft(st, low[k][0], Vector3(r, r * 0.8, r), dark, light, y0, y1, turn + k, far)
 	if not far:
 		for k in high.size():
 			var r: float = high[k][1]
-			_tuft(st, high[k][0], Vector3(r, r * 0.86, r), dark, light, y0, y1, turn + k * 1.3, false)
+			_tuft(st, high[k][0], Vector3(r, r * 0.8, r), dark, light, y0, y1, turn + k * 1.3, false)
 	var top := h * (0.2 if far else 0.165) * wide
 	_tuft(st, lean + Vector3(0, h * (0.8 if far else 0.855), 0), Vector3(top, h * (0.2 if far else 0.145), top), dark, light, y0, y1, turn + 0.5, far)
 	return _commit(st)
