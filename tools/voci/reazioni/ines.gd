@@ -43,4 +43,12 @@ static func lines() -> Dictionary:
 		# banco e commercio (CounterTalk, TradeTalk)
 		"banco_niente_baratto": ["Qui si paga in soldi. Gli scambi li facciamo tra noi, al massimo.", "Niente baratti, mi dispiace."],
 		"commercio_niente_tuo": ["Ma non <<ha|hai>> niente da vendere.", "Vendere cosa? Non vedo niente."],
+
+		# chi bussa: rispondere da fuori, aprire dopo il sì, dire dov'è il padrone (VisitRules, DoorTalk)
+		"porta_fuori": ["Sono qua fuori! Madonna santa, un attimo che arrivo.", "Ehi, di qua! In casa non c'è anima viva, sono tutti in giro."],
+		"porta_apro": ["Vieni, ti apro io. Pulisciti le scarpe, però.", "Su, vieni, che apro io. Madonna santa, dove ho messo la chiave?"],
+		"porta_altro_fuori": ["Ernesto è qua fuori, col suo legno. Chiamalo forte, che fa finta di non sentire.", "Mio marito è qua fuori. Se non risponde, tiragli la manica."],
+		"porta_altro_dorme": ["Ernesto dorme. E quando dorme lui, Madonna santa, non lo sveglia neanche la campana.", "Mio marito dorme. Torna più tardi, che se lo sveglio brontola fino a sera."],
+		"porta_altro_posto": ["Ernesto non c'è. Sarà {luogo}, a dire la sua.", "Mio marito non c'è. Prova {luogo}. E digli che la cena è alle sette."],
+		"porta_altro_via": ["Ernesto non c'è. Dove sia, a me non lo dice mai.", "Mio marito non c'è. È uscito e non ha detto dove, come sempre."],
 	}

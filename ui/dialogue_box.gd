@@ -169,6 +169,8 @@ func start(p_npc: Node3D, p_player: Node3D, at_door := false, threshold := false
 	_ai.refresh()  # la chiave può essere arrivata dalla sfera dopo il primo dialogo
 	session = DialogueSession.start(mind, WorldState.make_context(), npc.dialogue_books(), MENU, WorldState.rng, _names(), npc.dialogue_topics(), WorldState.player_knowledge, threshold, trespass)
 	session.at_door = at_door
+	if at_door and npc.has_method(&"door_opening"):
+		npc.door_opening(session)  # apre uno di famiglia: dice dov'è il padrone (DoorTalk)
 	_keep_distance = CallOut.keep_distance(threshold or hearing or CallOut.pending(session))
 	session.reader = ModelReader.new(PHRASE_MODEL)
 	session.player_inventory = p_player.get(&"inventory") as Inventory

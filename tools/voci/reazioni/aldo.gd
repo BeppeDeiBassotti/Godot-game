@@ -40,4 +40,8 @@ static func lines() -> Dictionary:
 		# banco e commercio (CounterTalk, TradeTalk)
 		"banco_niente_baratto": ["Qui si paga in moneta corrente, come da normativa.", "Il baratto non è previsto dal regolamento. Soldi, prego."],
 		"commercio_niente_tuo": ["Lei non ha merce da dichiarare. Pratica respinta.", "Vendere cosa? Primo: serve la merce. Secondo: torni con la merce."],
+
+		# chi bussa: rispondere da fuori, aprire dopo il sì, dire dov'è il padrone (VisitRules, DoorTalk)
+		"porta_fuori": ["Sono qua fuori! Oggi lo sportello è all'aperto.", "Ehi! Da questa parte. Il sindaco riceve anche in cortile."],
+		"porta_apro": ["Prego, apro io. La chiave è regolarmente protocollata.", "Mi segua, apro io. Dall'ingresso principale, come da regolamento."],
 	}

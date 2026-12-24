@@ -601,18 +601,33 @@ func flee_point(to: Vector3) -> Vector3:
 	return global_position - to.normalized() * 6.0
 
 
-## Bussano alla porta di casa sua: se è in casa e sveglio va ad aprire.
+## Bussano alla porta di casa sua e tocca a lui rispondere (WorldState.knock_on_door).
+## Se è dentro va ad aprire; se è fuori lì vicino (in giardino) chiama da dov'è e va
+## incontro a chi ha bussato, senza rientrare. Se la casa è di un altro di famiglia,
+## sulla soglia dice dov'è (NpcDoorVisit, DoorTalk).
 func _on_door_knocked(owner_id: StringName, visitor_id: StringName, door: Door, visitor: Node3D) -> void:
-	if owner_id != mind.npc_id or door_visit.is_active():
+	if owner_id != mind.npc_id or door_visit.is_active() or mind.is_asleep():
 		return
-	var at_home: bool = WorldState.is_at_home(mind.npc_id)
-	var shout := TalkGate.door(mind, GameClock.time.total_hours) if at_home else &""
+	var inside: bool = WorldState.property.inside_house(mind.npc_id, door)
+	var shout := TalkGate.door(mind, GameClock.time.total_hours)
 	if shout != &"":
-		say_line(line_for(shout, TalkGate.LINES[shout]))  # grida da dentro, non viene ad aprire
+		if inside:
+			say_line(line_for(shout, TalkGate.LINES[shout]))  # grida da dentro, non viene ad aprire
 		return
-	if VisitRules.comes_to_door(mind, visitor_id, at_home):
+	if not VisitRules.comes_to_door(mind, visitor_id, true):
+		return
+	var house_owner := door.house_owner()
+	var sought: StringName = house_owner if house_owner != mind.npc_id else &""
+	if inside:
 		say_line(line_for(&"porta_chiede", VisitRules.LINES[&"porta_chiede"]))
-		door_visit.start(door, visitor)
+	else:
+		say_line(line_for(&"porta_fuori", VisitRules.LINES[&"porta_fuori"]))
+	door_visit.start(door, visitor, not inside, sought)
+
+
+## Il dialogo alla porta si apre: chi ha aperto al posto del padrone dice dov'è.
+func door_opening(session: DialogueSession) -> void:
+	door_visit.opening(session)
 
 
 ## Risposta data sulla soglia (DialogueBox, "Posso entrare?").

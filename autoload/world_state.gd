@@ -649,11 +649,15 @@ func _tick_player(now: float) -> void:
 	_player_last_hours = now
 
 
-## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): il padrone, se è in
-## casa e sveglio, va ad aprire (il suo corpo ascolta door_knocked).
+## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): risponde chi è dentro
+## e sveglio, o chi è fuori lì vicino (WorldProperty.door_answer); il suo corpo ascolta
+## door_knocked. Se non risponde nessuno la bussata resta al padrone.
 func knock_on_door(owner_id: StringName, visitor: Character, door: Node3D) -> void:
-	var host: NpcMind = minds.get(door_host(owner_id))
-	if host == null or visitor == null:
+	if visitor == null or not minds.has(owner_id):
+		return
+	var answer := property.door_answer(owner_id, door)
+	var host: NpcMind = minds.get(answer["id"] if answer["reply"] != VisitRules.Reply.NOBODY else owner_id)
+	if host == null:
 		return
 	VisitRules.knock(host, visitor.character_id, GameClock.time.total_hours)
 	door_knocked.emit(host.npc_id, visitor.character_id, door, visitor)
@@ -668,21 +672,6 @@ func share_guest(host: NpcMind, visitor_id: StringName) -> void:
 		var m: NpcMind = minds.get(id)
 		if m != null and m != host and m.guests.has(visitor_id):
 			host.guests[visitor_id] = maxf(float(host.guests.get(visitor_id, 0.0)), float(m.guests[visitor_id]))
-
-
-## Chi viene ad aprire alla casa di `owner_id`: il primo di casa che è dentro e
-## sveglio (in ordine: padrone, poi gli altri), altrimenti il padrone stesso.
-func door_host(owner_id: StringName) -> StringName:
-	var h := household_of(owner_id)
-	if h == null:
-		return owner_id
-	var order: Array[StringName] = [owner_id]
-	order.append_array(h.members)
-	for id: StringName in order:
-		var m: NpcMind = minds.get(id)
-		if m != null and not m.is_asleep() and is_at_home(id):
-			return id
-	return owner_id
 
 
 ## Il padrone di casa vede `intruder_id` in casa sua (una volta per visita, dalla

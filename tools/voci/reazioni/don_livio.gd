@@ -43,4 +43,8 @@ static func lines() -> Dictionary:
 		# banco e commercio (CounterTalk, TradeTalk)
 		"banco_niente_baratto": ["Qui si paga in soldi, figliolo. Anche la chiesa, purtroppo.", "Niente scambi, mi dispiace. Non sono io a deciderlo. Cioè, sì. Ma a malincuore."],
 		"commercio_niente_tuo": ["Ma lei non ha niente da vendere, figliolo. Beati i poveri, comunque.", "Vendere cosa? Le mani sono vuote. Come la cassetta delle offerte."],
+
+		# chi bussa: rispondere da fuori, aprire dopo il sì, dire dov'è il padrone (VisitRules, DoorTalk)
+		"porta_fuori": ["Figliolo! Sono qua fuori. Il Signore è dappertutto, io no.", "Ehm, da questa parte! Sono qua fuori, non in casa."],
+		"porta_apro": ["Venga, figliolo, le apro io. La chiave ce l'ho. Da qualche parte.", "Andiamo, figliolo, apro io. Ehm, spinga lei, che la porta è pesante."],
 	}
