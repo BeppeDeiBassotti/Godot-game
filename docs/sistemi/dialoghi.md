@@ -93,7 +93,7 @@ Dove: `sim/dialogue/trespass_talk.gd` (`TrespassTalk`), scheda 20 H3. Si apre co
 - **"Posso restare?"** (percentuale "convincere", la stessa di "Posso entrare?"): se sì sei suo ospite; nel cortile puoi solo fermarti un altro po'. In una stanza privata c'è solo con fiducia da `RoomRules.PRIVATE_GUEST_TRUST` in su, e non si chiede a un bambino.
 - **Rispondere male, o far finta di niente** (la riga, o Esc): pochi secondi, poi è un'intrusione.
 
-Il tempo che resta lo scrive `TrespassTalk.settle()` nel conto di chi ha chiesto (`RoomWatch`, `Awareness.loiter_hours`) e in quello degli altri di casa che ti hanno visto, così nessuno ricomincia a chiedere. Non si apre nella stanza proibita, oltre i 9 metri, con chi ha altro di serio per la testa o ce l'ha già con te: lì resta la battuta gridata. Parole: situazioni `fuoriposto_*`, due per abitante.
+Il tempo che resta lo scrive `TrespassTalk.settle()` nel conto di chi ha chiesto (`RoomWatch`, `Awareness.loiter_hours`) e in quello degli altri di casa che ti hanno visto, così nessuno ricomincia a chiedere. Non si apre nella stanza proibita, oltre i 9 metri, con chi ha altro di serio per la testa o ce l'ha già con te, e mentre l'appuntato ti insegue: lì resta la battuta gridata. Parole: situazioni `fuoriposto_*`, due per abitante.
 
 ## Spiegarsi
 
