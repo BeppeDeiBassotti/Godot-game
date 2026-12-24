@@ -304,7 +304,7 @@ def orologio(m: Mesh, x: float, y: float, z: float, r: float = 0.42) -> None:
 
 
 def targa(m: Mesh, x: float, y: float, z: float, w: float, h: float, board: str = "legno_scuro", rim: str = "legno") -> None:
-	"""Tavola per un'insegna sulla facciata (+Z): il testo è un Label3D in genera_paese.py."""
+	"""Tavola per un'insegna sulla facciata (+Z): il testo è una Scritta in genera_paese.py."""
 	# sporge più delle pietre e degli architravi (vestito_casa.py), così non ci affonda dentro
 	m.box((x - w / 2 - 0.04, y - h / 2 - 0.04, z), (x + w / 2 + 0.04, y + h / 2 + 0.04, z + 0.13), rim)
 	m.box((x - w / 2, y - h / 2, z + 0.13), (x + w / 2, y + h / 2, z + 0.16), board)

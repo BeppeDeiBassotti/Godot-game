@@ -351,6 +351,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Armi viste solo in mano o anche nella barra rapida.
 - Scheda 20 (case e stanze, 05/12), quattro domande in fondo alla scheda. Si procede con le proposte.
 - Gratis o a pagamento, e dove pubblicare.
+- **Candele (24/12/2026)**: si accendono (L) solo con una fiamma: accendino, fiammiferi, pietra focaia o un'altra fiamma accesa in mano; la torcia elettrica no. Regole in `docs/sistemi/oggetti_ed_economia.md`, "Accendere una fiamma".
 
 ---
 

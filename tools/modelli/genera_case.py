@@ -755,6 +755,7 @@ def chiesa() -> tuple[House, Mesh, Mesh]:
 	candele: list = []  # le candele dell'altare: oggetti veri (della chiesa, cioè di don Livio)
 	for x in (-0.6, 0.6):
 		oggetto(candele, "candela", x, 1.15, zp + 1.35, 0.0, "don_livio")
+	oggetto(candele, "fiammiferi", 0.42, 1.15, zp + 1.35, 0.3, "don_livio")
 	extra.box((-0.06, 2.0, zp), (0.06, 3.8, zp + 0.06), "legno_scuro")
 	extra.box((-0.5, 3.1, zp), (0.5, 3.22, zp + 0.06), "legno_scuro")
 	# banchi ai due lati della navata, con i posti a sedere rivolti all'altare (−Z)
@@ -889,7 +890,7 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	casa = suddividi(vis)
 	# (senza la pelle tra gli ostacoli: il muro nascosto dietro le perline sporcherebbe quello sopra)
 	casa.colori = ombre(casa, [1.06] * len(casa.faces), Mesh(), raggi=80, portata=1.2, forza=1.5, liscia=True)
-	# i vetri in un nodo a parte: di notte world/luci_casa.gd li accende
+	# i vetri in un nodo a parte: di notte world/luci_stanze.gd li accende
 	save_glb(OUT / f"{name}.glb", [("Casa", casa, True), ("Interni", dentro, True), ("Vestito", fuori, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
 	collega_importatore(OUT / f"{name}.glb.import")
 	for k, d in enumerate(house.doors):

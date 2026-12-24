@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/modelli/paesaggio/cartello.glb" id="1_modello"]
+[ext_resource type="Script" path="res://world/scritta.gd" id="2_scritta"]
+
+[node name="CartelloPaese" type="Node3D"]
+
+[node name="Modello" parent="." instance=ExtResource("1_modello")]
+
+[node name="Nome" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 1.64, 0.13)
+script = ExtResource("2_scritta")
+text = "PIANVECCHIO"
+lettering = &"intaglio"
+height = 0.24
+max_width = 1.52
+color = Color(1, 0.94, 0.78, 1)
+
+[node name="Quota" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, -0.0000, 0.0000, 0.0000, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000, 0, 1.38, 0.13)
+script = ExtResource("2_scritta")
+text = "1300 m s.l.m."
+lettering = &"intaglio"
+height = 0.1
+max_width = 1.2
+color = Color(1, 0.94, 0.78, 1)

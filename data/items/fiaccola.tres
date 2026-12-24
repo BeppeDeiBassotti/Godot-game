@@ -6,7 +6,7 @@
 script = ExtResource("1_def")
 id = &"fiaccola"
 display_name = "Fiaccola"
-description = "Un bastone con la testa di stracci e pece. Si accende avvicinandola a una stufa accesa e brucia circa un'ora."
+description = "Un bastone con la testa di stracci e pece. Si accende con una fiamma o avvicinandola a una stufa accesa, e brucia circa un'ora."
 weight = 0.5
 volume = 2.85
 scene_path = "res://assets/oggetti/fiaccola.tscn"

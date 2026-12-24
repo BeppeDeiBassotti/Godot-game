@@ -57,15 +57,10 @@ func _ready() -> void:
 	add_child(holder)
 	for slot: Array in BANCHI:
 		_place(holder, slot[0], slot[1], slot[2], slot[3])
-	# la scritta sull'insegna gialla sopra la porta, leggibile da fuori (−X)
-	var sign_label := Label3D.new()
+	# la scritta sulle assi sopra la porta, leggibile da fuori (−X)
+	var sign_label := Scritta.make("ARMERIA", &"pennello", 0.27, Color(1.0, 0.93, 0.76), 1.75)
 	sign_label.name = "Insegna"
-	sign_label.text = "ARMERIA"
-	sign_label.font_size = 64
-	sign_label.pixel_size = 0.006
-	sign_label.outline_size = 0
-	sign_label.modulate = Color(0.1, 0.1, 0.12)
-	sign_label.position = Vector3(-4.135, 2.71, 0.0)
+	sign_label.position = Vector3(-4.07, 2.72, 0.0)
 	sign_label.rotation.y = -PI / 2.0
 	add_child(sign_label)
 	# la lampada appesa al centro (nel modello) fa luce davvero: dentro non ci sono finestre grandi

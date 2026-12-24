@@ -97,6 +97,9 @@ by_item = {
 &"botte": 60,
 &"balla_fieno": 8,
 &"bicicletta": 80,
+&"accendino": 6,
+&"fiammiferi": 1,
+&"pietra_focaia": 5,
 &"bende": 3,
 &"stecca": 6
 }
