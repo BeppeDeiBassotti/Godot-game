@@ -1129,12 +1129,12 @@ func _expose(t: DialogueTopic, level: int, hour: float) -> void:
 		ClueBook.testimony(knowledge, other, mind.npc_id, hour)
 
 
-func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}) -> String:
+func say_or(situation: StringName, ctx: WorldContext, rng: RandomNumberGenerator, fallback: String, extra: Dictionary = {}, topic: StringName = &"") -> String:
 	last_situation = situation
 	# ogni battuta al giocatore può chiamarlo per nome: {tuo_nome} (NameTalk, PlayerNames)
 	if not extra.has("tuo_nome"):
 		extra = extra.merged({"tuo_nome": mind.player_alias.name if mind.player_alias.name != "" else "forestiero"})
-	var text := PlayerTalk.say(books, situation, mind, ctx, rng, &"", extra)
+	var text := PlayerTalk.say(books, situation, mind, ctx, rng, topic, extra)
 	if text != "":
 		return text
 	var listener: StringName = StringName(extra.get("ascolta", LineGrammar.PLAYER))

@@ -80,7 +80,7 @@ Chi ha un segreto, o ne custodisce uno, **non lo racconta** chiacchierando (`Sec
 
 - **Il ricatto alla rovescia** (`SecretTalk.opening()`): chi sa che il giocatore sa (gliel'ha ammesso), non ha la sua promessa, ha poco fegato (sotto `Assault.FIGHT_AT`) e i soldi in tasca, la prima volta che gli parli ti offre lui dei soldi perché tu stia zitto (lo stesso prezzo del ricatto). Due righe in cima: accettare (paga con `Money.pay()`, patto `silenzio` con `paid`: romperlo è un tradimento) o rifiutare (non costa niente, resta in pensiero). Una volta sola per segreto (voce `offerta` in `SecretBook.fired`); non è un reato per nessuno.
 
-La percentuale a destra la mette `Persuasion.annotate()` (convincere per il confronto, intimidire per il ricatto), con i motivi di `SecretTalk.factors()`. Le battute di ripiego sono in `SecretTalk.LINES` (`segreto_*`, `ricatto_*`); le voci per abitante sono da scrivere.
+La percentuale a destra la mette `Persuasion.annotate()` (convincere per il confronto, intimidire per il ricatto), con i motivi di `SecretTalk.factors()`. Le battute di ripiego sono in `SecretTalk.LINES` (`segreto_*`, `ricatto_*`, `denuncia_*`). Ogni abitante ha due battute sue per tutti i segreti e una **per ognuno dei segreti in cui è dentro**: la chiave è `situazione:segreto` (`segreto_ammette:gemello`, `ricatto_paga:bara`; per l'appuntato `denuncia_presa:canapaia`), in `tools/voci/ricordi/<abitante>.gd`. `PhraseBook.precise()` dice prima quella precisa, e quella per tutti se l'ha appena detta. Un segreto nuovo vuole le sue battute: lo controlla `test_old_memories.gd`.
 
 ## Quando esce (S6, prima parte)
 

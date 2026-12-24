@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Dialoghi
+- **Gli abitanti si ricordano di te dopo settimane** (PR #357): chi hai salvato, picchiato, derubato, minacciato, insultato o tradito ogni tanto te lo ritira fuori, giorni o mesi dopo, con parole sue. Vale anche per il bello: un favore, una serata in compagnia, il fatto che passi sempre. Se hai chiesto scusa o adesso ti vuole bene, è acqua passata; morti e spari in piazza no.
+- **Ogni segreto ha le sue battute** (PR #357): chi metti davanti al suo segreto non risponde più con una frase buona per tutto. Ammette raccontando com'è andata, nega con la sua scusa, ringrazia o paga a modo suo. L'appuntato ha due risposte per ogni reato che gli denunci, con la prova e senza.
+- **Chi si detesta lo dice con parole sue** (PR #357): se chiedi a qualcuno di una persona che non sopporta, risponde da par suo; chi lo nasconde te lo confida solo se si fida.
+
 ### Case e stanze (0.10)
 - **Chi è in giardino non rientra per aprirti** (PR #362): se bussi e il padrone è fuori lì vicino, ti dice "Ehi! Sono qua fuori!" e ti viene incontro; gli parli lì, e se ti fa entrare va lui ad aprire la porta. Prima rientrava in casa da un'altra parte per aprirti da dentro. Vale per tutte le case.
 - **Se il padrone non è in casa apre chi c'è** (PR #362): la moglie, il marito o il figlio vengono alla porta e ti dicono dov'è: "Papà è qua fuori", "Mio marito dorme", "Mio marito non c'è. Sarà all'osteria".
