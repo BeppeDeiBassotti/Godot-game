@@ -554,6 +554,60 @@ def _fix_coplanar_pass(faces: list, tol: float, gap: float) -> tuple:
 	return out, len(shift)
 
 
+def taglia_coplanari(faces: list, tol: float = 1e-4) -> list:
+	"""Come fix_coplanar() toglie lo sfarfallio, ma senza muovere niente: dove due facce
+	rivolte dallo stesso lato stanno sullo stesso piano e si coprono, la più grande viene
+	ritagliata attorno alla più piccola. È la via per gli oggetti che si guardano da vicino
+	(armi in mano): lì una faccia spostata di 5 mm è una lastra che vola accanto al pezzo."""
+	info = []
+	for i, (pts, c) in enumerate(faces):
+		n = newell(pts)
+		if n != (0.0, 0.0, 0.0) and c != GLASS:
+			info.append((i, n, dot(n, pts[0]), _area(pts, n)))
+	pezzi = {i: [f[0]] for i, f in enumerate(faces)}
+	for a in range(len(info)):
+		for b in range(a + 1, len(info)):
+			fa, fb = info[a], info[b]
+			if abs(fa[2] - fb[2]) > tol or dot(fa[1], fb[1]) < 0.99999:
+				continue
+			if not _overlap_2d(faces[fa[0]][0], faces[fb[0]][0], fa[1], 5e-5):
+				continue
+			# a parità di misura vince il pezzo aggiunto dopo (il dettaglio sopra la base)
+			small, big = (fa, fb) if fa[3] < fb[3] - 1e-10 else (fb, fa)
+			taglio = faces[small[0]][0]
+			pezzi[big[0]] = [q for p in pezzi[big[0]] for q in _sottrai(p, taglio, small[1])]
+	return [(p, c) for i, (_pts, c) in enumerate(faces) for p in pezzi[i]]
+
+
+def _sottrai(poly: list, taglio: list, n) -> list:
+	"""Il poligono convesso `poly` senza la parte coperta da `taglio` (convesso, stesso piano,
+	normale n): da zero a tanti pezzi convessi quanti sono i lati di `taglio`."""
+	fuori, resto = [], list(poly)
+	for i, a in enumerate(taglio):
+		b = taglio[(i + 1) % len(taglio)]
+		verso = norm(cross(sub(b, a), n))  # punta fuori dal taglio
+		if verso == (0.0, 0.0, 0.0):
+			continue
+		dentro, esterno = [], []
+		for k, p in enumerate(resto):
+			q = resto[(k + 1) % len(resto)]
+			dp, dq = dot(sub(p, a), verso), dot(sub(q, a), verso)
+			if dp >= -1e-7:
+				esterno.append(p)
+			if dp <= 1e-7:
+				dentro.append(p)
+			if (dp > 1e-7 and dq < -1e-7) or (dp < -1e-7 and dq > 1e-7):
+				x = add(p, mul(sub(q, p), dp / (dp - dq)))
+				esterno.append(x)
+				dentro.append(x)
+		if len(esterno) >= 3 and _area(esterno, n) > 1e-10:
+			fuori.append(esterno)
+		if len(dentro) < 3 or _area(dentro, n) <= 1e-10:
+			return fuori if len(fuori) else []
+		resto = dentro
+	return fuori
+
+
 def _area(pts, n) -> float:
 	"""Area di un poligono piano con normale (unitaria) n."""
 	acc = (0.0, 0.0, 0.0)
@@ -562,8 +616,8 @@ def _area(pts, n) -> float:
 	return abs(dot(acc, n)) / 2.0
 
 
-def _overlap_2d(pa, pb, n) -> bool:
-	"""Le due facce (sullo stesso piano, normale n) si coprono per più di 2 mm?
+def _overlap_2d(pa, pb, n, minimo: float = 0.002) -> bool:
+	"""Le due facce (sullo stesso piano, normale n) si coprono per più di `minimo` metri?
 	Assi separatori sui lati dei due poligoni (convessi): due triangoli dello stesso
 	quadrato si toccano solo sul lato comune e non contano."""
 	ax = (1.0, 0.0, 0.0) if abs(n[0]) < 0.9 else (0.0, 1.0, 0.0)
@@ -571,9 +625,9 @@ def _overlap_2d(pa, pb, n) -> bool:
 	v = cross(n, u)
 	a2 = [(dot(p, u), dot(p, v)) for p in pa]
 	b2 = [(dot(p, u), dot(p, v)) for p in pb]
-	if min(max(p[0] for p in a2), max(p[0] for p in b2)) - max(min(p[0] for p in a2), min(p[0] for p in b2)) <= 0.002:
+	if min(max(p[0] for p in a2), max(p[0] for p in b2)) - max(min(p[0] for p in a2), min(p[0] for p in b2)) <= minimo:
 		return False
-	if min(max(p[1] for p in a2), max(p[1] for p in b2)) - max(min(p[1] for p in a2), min(p[1] for p in b2)) <= 0.002:
+	if min(max(p[1] for p in a2), max(p[1] for p in b2)) - max(min(p[1] for p in a2), min(p[1] for p in b2)) <= minimo:
 		return False
 	for poly in (a2, b2):
 		for k in range(len(poly)):
@@ -586,15 +640,18 @@ def _overlap_2d(pa, pb, n) -> bool:
 			ex, ey = ex / le, ey / le
 			pa_ = [x * ex + y * ey for x, y in a2]
 			pb_ = [x * ex + y * ey for x, y in b2]
-			if min(max(pa_), max(pb_)) - max(min(pa_), min(pb_)) <= 0.002:
+			if min(max(pa_), max(pb_)) - max(min(pa_), min(pb_)) <= minimo:
 				return False
 	return True
 
 
-def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str = "palette.png") -> None:
+def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str = "palette.png", a_filo: bool = False) -> None:
 	"""nodes: (nome nodo, mesh, è_visibile[, posizione]). I nodi non visibili sono collisioni.
 	La posizione facoltativa (x, y, z) sposta il nodo: la mesh resta attorno alla sua
 	origine, che diventa il perno (serve per girare testa e braccia da codice).
+
+	`a_filo`: le facce sullo stesso piano si ritagliano invece di spostarsi in fuori
+	(taglia_coplanari); per tutto quello che si tiene in mano.
 
 	Godot riconosce il suffisso "-colonly" nel nome e crea un corpo statico
 	con la forma della mesh, senza disegnarla.
@@ -609,7 +666,7 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 		if visible and mesh.colori is not None:
 			prims.append(_primitive(w, mesh.faces, 2, True, mesh.colori))
 		elif visible:
-			faces = fix_coplanar(mesh.faces)
+			faces = taglia_coplanari(mesh.faces) if a_filo else fix_coplanar(mesh.faces)
 			solid = [f for f in faces if f[1] != GLASS]
 			glass = [f for f in faces if f[1] == GLASS]
 			if solid:
