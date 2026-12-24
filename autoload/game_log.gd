@@ -228,8 +228,7 @@ func player_state() -> String:
 	var player := get_tree().get_first_node_in_group(&"player") as Character
 	if player == null:
 		return "tu ?"
-	var h: Household = WorldState.household_of(player.current_house)
-	var light := PerceptionRules.light_at(GameClock.time.hour(), player.is_indoor, h != null and h.lights_on)
+	var light := PerceptionRules.light_at(GameClock.time.hour(), player.is_indoor, WorldState.lamps_on(player))
 	return "tu %s, %s, %s" % ["accovacciato" if player.is_crouching else "in piedi",
 		"al buio" if light < 0.3 else "in luce", "al chiuso" if player.is_indoor else "all'aperto"]
 

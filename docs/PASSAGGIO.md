@@ -359,6 +359,8 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ## 10. Cosa resta da fare
 
+**Luce (24/12/2026, thread "Migliorare l'illuminazione del gioco").** L'utente, giocando, ha detto che l'illuminazione in generale non gli piace e che di notte gli abitanti stanno in casa a luce spenta. Fatto: una lampada per stanza (`RoomLights`), finestre accese per stanza, sole basso, tramonto lungo, notte meno nera (`docs/STILE.md`, sezione 5). Da sapere da lui: se i fotogrammi reggono sulla sua GTX 1050 Ti e se la notte è ancora troppo scura o troppo chiara (`NIGHT_AMBIENT` in `world/day_night.gd`).
+
 **Stile cartoon della grafica (22/12/2026).** L'utente ha scelto sulle foto lo stile dei pack "justcreate3d": natura cartoon low-poly ed erba a "cornetto" (PR #335, vedi `docs/MODELLI.md`, "Stile cartoon della natura"). Sue richieste, rispettate: niente erba su pietre e sentieri, filo d'erba tondo e curvo, erba che all'ombra non resti chiara. Resta: le **case** (alpine con colori da cartone, thread "Migliorare la grafica delle case"; la luce del giorno sereno è già quella nuova in `world/day_night.gd`, chi tocca le case parta da lì), provare il peso sulla GTX 1050 Ti dell'utente (se va piano: accorciare le distanze indicate in `docs/MODELLI.md`), un interruttore "erba" nel menu se servisse, uccelli che si posano ancora alle altezze dei vecchi alberi.
 
 ### Dialoghi forzati e legge proporzionata (thread "Far fermare il giocatore con dialoghi a distanza", 15/12)

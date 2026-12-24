@@ -65,6 +65,7 @@ func _full(lines: PackedStringArray) -> void:
 	for h: Household in WorldState.households.values():
 		houses.append("%s: dispensa %d%s%s" % [", ".join(h.members), h.pantry, " · luce" if h.lights_on else "", " · chiusa" if h.door_locked else ""])
 	lines.append("Case: " + "  |  ".join(houses))
+	lines.append("Luci accese: %s" % (", ".join(WorldState.lights.lit.keys()) if not WorldState.lights.lit.is_empty() else "nessuna"))
 	var shops: PackedStringArray = []
 	for id: StringName in WorldState.shops:
 		shops.append("%s %s" % [MemoryText.pretty(id), "aperta" if WorldState.shops[id] else "chiusa"])
