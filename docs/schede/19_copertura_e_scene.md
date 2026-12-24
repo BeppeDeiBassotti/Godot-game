@@ -212,9 +212,9 @@ La tabella dice se le battute **ci sono**; il criterio del piano chiede anche ch
 | **P2** | Riempire la tabella: prima le 43 situazioni che nessuno ha, le opinioni sui familiari, i doppioni tra le voci della 0.7; poi abitante per abitante fino a "piena" | Opus, di notte | `tools/voci/<abitante>.gd` (divisi dalla #184) | Subito |
 | **P3** | Luoghi e fatti chiesti dal codice (`@su=` sui posti, `commento_<grado>`) | Fable | `ask_about.gd`, `dialogue_session.gd`, `chatter.gd` | Dopo S6 |
 | **P4a** ✅ | Le scene accanto al mondo: `SceneFacts`, `SceneApply`, `WorldScenes`, registro in `WorldState.scenes`, sezione `scene` del salvataggio, riga in F3 (PR #204) | Fable | `autoload/world_scenes.gd`, `autoload/world_save.gd` | Fatto |
-| **P4b** ✅ | Le scene nella finestra: sessione, finestra, taccuino, patti e intenzioni, giro del giocatore | Fable | `dialogue_session.gd`, `ui/dialogue_box.gd` | Fatto (PR #360) |
+| **P4b** ✅ | Le scene nella finestra: sessione, finestra, taccuino, patti e intenzioni, giro del giocatore | Fable | `dialogue_session.gd`, `ui/dialogue_box.gd` | Fatto (PR #361) |
 | **P5** ✅ | Non ripetersi dal vivo: conto nel giro del giocatore (`ripetute=N` per farlo fallire), memoria di 40 frasi (PR #204). Resta: accendere la soglia in CI quando la tabella è piena | Fable | `giro_del_giocatore.gd`, `player_talk.gd` | Fatto |
-| **P6** ✅ | Le scene: documento per l'utente (una per abitante, tre per Don Livio, Aldo ed Ernesto), poi i dati | Opus, poi Fable per la revisione | `docs/storia/scene.md` (approvato dall'utente il 06/12), poi `data/dialogue/ink/` | Fatto: tutte in Ink (PR #225 e #360) |
+| **P6** ✅ | Le scene: documento per l'utente (una per abitante, tre per Don Livio, Aldo ed Ernesto), poi i dati | Opus, poi Fable per la revisione | `docs/storia/scene.md` (approvato dall'utente il 06/12), poi `data/dialogue/ink/` | Fatto: tutte in Ink (PR #225 e #361) |
 | **P7** | Chiusura: tabella piena, minimo della CI a 100, giro del giocatore senza ripetizioni | Fable | `tools/ci/copertura_voci.sh` | Fine 0.9 |
 
 Chi scrive voci (P2) lavora così: lancia la prova con `solo=<abitante>`, scrive le caselle dell'elenco in `tools/voci/<abitante>.gd`, rigenera con `tools/build_voices.gd`, rilancia finché l'abitante è pieno, alza `MINIMO` in `tools/ci/copertura_voci.sh`. Non serve leggere il codice.
