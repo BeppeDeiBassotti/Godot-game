@@ -17,10 +17,11 @@ extends Node3D
 ## Ciuffi d'erba e felci (i più piccoli) spariscono prima.
 @export var small_view_distance := 70.0
 ## Fino a questa distanza (dal centro del quadrato) si vede la forma rifinita, poi quella leggera.
-@export var near_distance := 40.0
-@export var small_near_distance := 36.0
+## Dev'essere più della mezza diagonale del quadrato (23 m), se no si vede leggera anche da vicino.
+@export var near_distance := 42.0
+@export var small_near_distance := 34.0
 
-const TILE := 64.0
+const TILE := 32.0
 ## Indici dei modelli piccoli (felce, ciuffo): spariscono prima e non fanno ombra.
 const SMALL := [2, 6]
 

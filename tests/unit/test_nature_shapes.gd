@@ -35,11 +35,48 @@ func test_every_shape_faces_out() -> void:
 		"quercia": NatureShapes.tree("quercia", 0, 10.0),
 		"betulla": NatureShapes.tree("betulla", 0, 10.0),
 		"pioppo": NatureShapes.tree("pioppo", 0, 10.0),
-		"cespuglio": NatureShapes.shrub("arbusto_rovo", 1.0),
 		"sasso": NatureShapes.rock(1, 1.0),
 		"fiori": NatureShapes.flowers(1, 0.4, Color.WHITE),
 		"erba": NatureShapes.grass_tuft(1, 0.5),
 	}
+	for species: String in ["nocciolo", "rovo", "sambuco", "rododendro", "ginepro", "felce", "ciuffo", "prato"]:
+		shapes[species] = NatureShapes.shrub("arbusto_" + species, 1.0)
+		shapes[species + " lontano"] = NatureShapes.shrub("arbusto_" + species, 1.0, true)
 	for what: String in shapes:
 		_assert_faces_out(shapes[what], what)
 		assert_true(_volume(shapes[what]) > 0.0, what + ": il volume deve essere positivo")
+
+
+## Da lontano la pianta deve costare molto meno e avere la stessa sagoma: se no si vede il cambio.
+func test_far_bush_is_lighter_and_as_big() -> void:
+	for species: String in ["nocciolo", "rovo", "sambuco", "rododendro", "ginepro", "prato"]:
+		var near := BushShapes.bush(species, 7, 1.5)
+		var far := BushShapes.bush(species, 7, 1.5, true)
+		assert_true(NatureShapes.tris(far) * 1.5 < NatureShapes.tris(near), species + ": da lontano meno facce")
+		var a := near.get_aabb().size.y
+		var b := far.get_aabb().size.y
+		assert_true(absf(a - b) < a * 0.3, "%s: stessa altezza (%.2f e %.2f)" % [species, a, b])
+
+
+## La corteccia della betulla è quasi tutta chiara: i segni scuri sono pochi e piccoli.
+func test_birch_bark_is_mostly_white() -> void:
+	var arr := NatureShapes.birch(3, 10.0).surface_get_arrays(0)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var cs: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var white := 0.0
+	var dark := 0.0
+	for f in floori(idx.size() / 3.0):
+		var a := vs[idx[f * 3]]
+		var b := vs[idx[f * 3 + 1]]
+		var c := vs[idx[f * 3 + 2]]
+		if minf(a.y, minf(b.y, c.y)) < 0.05 or maxf(a.y, maxf(b.y, c.y)) > 9.0 or absf(a.x) > 0.6:
+			continue
+		var area := (b - a).cross(c - a).length() * 0.5
+		var col := cs[idx[f * 3]]
+		if col.v > 0.8 and col.s < 0.2:
+			white += area
+		elif col.v < 0.25 and col.s < 0.3:
+			dark += area
+	assert_true(dark > 0.0, "qualche segno scuro c'è")
+	assert_true(dark < white * 0.12, "ma il tronco è chiaro (scuro %.2f, chiaro %.2f m²)" % [dark, white])
