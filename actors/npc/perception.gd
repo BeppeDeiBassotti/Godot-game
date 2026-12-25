@@ -85,8 +85,7 @@ func _sight_of(target: Character, npc: Character, mind: NpcMind) -> float:
 	if angle > PerceptionRules.PERIPHERAL_HALF_ANGLE or to.length() > PerceptionRules.VIEW_DISTANCE * 1.2:
 		return 0.0
 	var occluded := _occluded(aim, npc, target)
-	var h: Household = WorldState.household_of(target.current_house)
-	var light := PerceptionRules.light_at(GameClock.time.hour(), target.is_indoor, h != null and h.lights_on)
+	var light := PerceptionRules.light_at(GameClock.time.hour(), target.is_indoor, WorldState.lamps_on(target))
 	return PerceptionRules.sight(to.length(), angle, light, target.is_crouching, occluded, PerceptionRules.attention(mind.personality))
 
 

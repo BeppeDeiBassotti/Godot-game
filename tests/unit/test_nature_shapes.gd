@@ -2,6 +2,9 @@ extends TestCase
 ## Le forme della natura (world/nature/nature_shapes.gd) devono essere solidi col davanti in fuori.
 
 
+const TREES: Array[String] = ["abete_alto", "larice", "betulla", "faggio", "castagno", "quercia", "tiglio", "pioppo"]
+
+
 ## Per Godot il davanti di un triangolo è quello in senso orario: la normale scritta nei vertici
 ## deve stare da quella parte, se no si vede il solido da dentro (tronchi che bucano le chiome).
 func _assert_faces_out(mesh: ArrayMesh, what: String) -> void:
@@ -31,14 +34,13 @@ func _volume(mesh: ArrayMesh) -> float:
 
 func test_every_shape_faces_out() -> void:
 	var shapes := {
-		"abete": NatureShapes.tree("abete_alto", 0, 10.0),
-		"quercia": NatureShapes.tree("quercia", 0, 10.0),
-		"betulla": NatureShapes.tree("betulla", 0, 10.0),
-		"pioppo": NatureShapes.tree("pioppo", 0, 10.0),
 		"sasso": NatureShapes.rock(1, 1.0),
 		"fiori": NatureShapes.flowers(1, 0.4, Color.WHITE),
 		"erba": NatureShapes.grass_tuft(1, 0.5),
 	}
+	for species: String in TREES:
+		shapes[species] = NatureShapes.tree(species, 0, 10.0)
+		shapes[species + " lontano"] = NatureShapes.tree(species, 0, 10.0, true)
 	for species: String in ["nocciolo", "rovo", "sambuco", "rododendro", "ginepro", "felce", "ciuffo", "prato"]:
 		shapes[species] = NatureShapes.shrub("arbusto_" + species, 1.0)
 		shapes[species + " lontano"] = NatureShapes.shrub("arbusto_" + species, 1.0, true)
@@ -80,3 +82,16 @@ func test_birch_bark_is_mostly_white() -> void:
 			dark += area
 	assert_true(dark > 0.0, "qualche segno scuro c'è")
 	assert_true(dark < white * 0.12, "ma il tronco è chiaro (scuro %.2f, chiaro %.2f m²)" % [dark, white])
+
+
+## L'albero da vicino e quello da lontano hanno la stessa sagoma, e la chioma non costa troppo.
+func test_far_tree_keeps_the_same_shape() -> void:
+	for species in TREES:
+		var near := NatureShapes.tree(species, 1, 10.0)
+		var far := NatureShapes.tree(species, 1, 10.0, true)
+		var a := near.get_aabb().size
+		var b := far.get_aabb().size
+		assert_true(absf(a.y - b.y) < 1.0, "%s: stessa altezza (%.1f e %.1f)" % [species, a.y, b.y])
+		assert_true(absf(a.x - b.x) < a.x * 0.3, "%s: stessa larghezza (%.1f e %.1f)" % [species, a.x, b.x])
+		assert_true(NatureShapes.tris(near) < 1800, "%s: %d facce da vicino" % [species, NatureShapes.tris(near)])
+		assert_true(NatureShapes.tris(far) < 300, "%s: %d facce da lontano" % [species, NatureShapes.tris(far)])

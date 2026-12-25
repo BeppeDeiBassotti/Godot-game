@@ -18,6 +18,9 @@ const STARTS: Array[StringName] = [ON_GREETING, ON_ROW, ON_APPROACH]
 @export var id: StringName
 ## L'abitante della scena: è lui che parla dove `speaker` è vuoto.
 @export var npc_id: StringName
+## Gli altri abitanti che ci parlano: devono esserci anche loro perché cominci, e
+## finché dura stanno fermi ad ascoltare.
+@export var with: Array[StringName] = []
 ## Come la chiama il taccuino dopo che è successa.
 @export var title: String
 @export var starts: StringName = ON_GREETING
@@ -60,4 +63,7 @@ func endings() -> Array[StringName]:
 ## Può cominciare adesso? `values` come in SceneGate.holds(); una scena già finita
 ## (SceneGate.ENDING con la sua chiave) non ricomincia: lo dice SceneBook.can_open().
 func is_open(values: Dictionary) -> bool:
+	for who in with:
+		if not SceneGate.make(SceneGate.PRESENT, who).holds(values):
+			return false
 	return SceneGate.all_hold(opens, values)

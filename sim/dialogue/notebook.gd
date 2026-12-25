@@ -76,6 +76,20 @@ static func people(knowledge: PlayerKnowledge, names: Dictionary, titles: Dictio
 	return out
 
 
+# --- Momenti -------------------------------------------------------------------
+
+## Le scene scritte a mano già vissute, dalla più recente: {title, who, day, left}.
+## `left` = il giocatore se n'è andato a metà.
+static func moments(book: SceneBook, scenes: Array[TalkScene], names: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for s in scenes:
+		if s != null and book.has_played(s.id):
+			out.append({"title": s.title, "who": MemoryText.name_of(s.npc_id, names), "day": int(book.played[s.id]["day"]),
+				"left": book.ending_of(s.id) == SceneBook.LEFT_HALFWAY})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["day"] > b["day"] if a["day"] != b["day"] else a["title"] < b["title"])
+	return out
+
+
 # --- Indizi --------------------------------------------------------------------
 
 ## I fatti imparati (non le opinioni), dal più recente:

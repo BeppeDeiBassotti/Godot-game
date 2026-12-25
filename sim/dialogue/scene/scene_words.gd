@@ -9,32 +9,43 @@ extends RefCounted
 ##
 ## Condizioni ("quando", "serve", "fattore"), in minuscolo:
 ##   stima >= 30 · fiducia <= -10 · ora 18-22 · soldi >= 13     numeri (stima, fiducia,
-##       intesa, sospetto, umore, ora, giorno, soldi), con >=, <=, >, <, = o un intervallo a-b
+##       intesa, sospetto, umore, ora, giorno, giornomese, soldi), con >=, <=, >, <, = o un intervallo a-b
 ##   indizio disegni_di_bill · sa ernesto_fa_grappa · ha grappa  elenchi (sa, indizio, ha,
-##       ricorda, segno, finale, presente, ruolo, luogo)
-##   segreto lattina >= 2 · legame aldo >= 20                    tabelle (segreto, legame)
+##       ricorda, segno, finale, presente, ruolo, luogo, stato: armato, solo)
+##   segreto lattina >= 2 · legame aldo >= 20 · debito pina >= 1 tabelle (segreto, legame, debito)
 ##   non presente ines                                           al contrario
 ##   indizio lattina_alla_fermata o stima >= 30                  almeno una delle due
 ##   sempre                                                      vale sempre
 ##
 ## Conseguenze (tag su una battuta o su una riga del giocatore):
-##   stima +30 · fiducia -5 · sospetto +10 · umore -10           numeri
+##   stima +30 · fiducia -5 · sospetto +10 · umore -10           numeri; con un nome in fondo
+##       ("stima +15 don_livio") valgono per quell'abitante invece che per chi parla
 ##   ricorda helped 6                                            l'abitante ricorda (verbo, peso)
 ##   impara fatto · indizio id · segno id · obiettivo id · intenzione tipo
 ##   dà oggetto · prende oggetto · paga -13 (meno = paga il giocatore)
-##   voce soggetto verbo oggetto [peso] · patto segreto silenzio|ricatto
+##   voce soggetto verbo oggetto [peso] · patto segreto silenzio|ricatto [abitante]
+##   fatto chi verbo cosa peso testimoni…     un fatto del paese ("giocatore" = chi gioca;
+##       testimoni: nomi, "presenti" o "paese")
+##   svela segreto chi…                       quegli abitanti lo vengono a sapere ("paese" = tutti)
+##   legame uno due +15                       la stima tra due abitanti, da tutte e due le parti
+##   sospende segreto 4                       niente attività nascosta per quattro giorni
+##   nega segreto                             il padrone lo negherà per sempre
+##   salda 10                                 il giocatore paga i suoi debiti con lui, più il 10%
+##   parte torino                             l'abitante lascia il paese per sempre
+##   dopo 3 <conseguenza> · dopo domenica <conseguenza>      la stessa cosa, ma più avanti
 
 const NUMBERS := {
 	"stima": SceneGate.REGARD, "fiducia": SceneGate.TRUST, "intesa": SceneGate.RAPPORT,
 	"sospetto": SceneGate.SUSPICION, "umore": SceneGate.MOOD, "ora": SceneGate.HOUR,
-	"giorno": SceneGate.DAY, "soldi": SceneGate.MONEY,
+	"giorno": SceneGate.DAY, "soldi": SceneGate.MONEY, "giornomese": SceneGate.MONTH_DAY,
 }
 const LISTS := {
 	"sa": SceneGate.KNOWS, "indizio": SceneGate.CLUE, "ha": SceneGate.ITEM,
 	"ricorda": SceneGate.REMEMBERS, "segno": SceneGate.FLAG, "finale": SceneGate.ENDING,
 	"presente": SceneGate.PRESENT, "ruolo": SceneGate.ROLE, "luogo": SceneGate.PLACE,
+	"stato": SceneGate.STATE,
 }
-const TABLES := {"segreto": SceneGate.SECRET, "legame": SceneGate.BOND}
+const TABLES := {"segreto": SceneGate.SECRET, "legame": SceneGate.BOND, "debito": SceneGate.DEBT}
 
 const EFFECT_NUMBERS := {
 	"stima": SceneEffect.REGARD, "fiducia": SceneEffect.TRUST,
@@ -45,6 +56,9 @@ const EFFECT_KEYS := {
 	"dà": SceneEffect.GIVE, "da": SceneEffect.GIVE, "prende": SceneEffect.TAKE,
 	"obiettivo": SceneEffect.GOAL, "intenzione": SceneEffect.INTENT,
 }
+## Le conseguenze che si scrivono con più parole (le legge _long_effect).
+const LONG_EFFECTS: Array[String] = ["ricorda", "voce", "patto", "fatto", "svela", "legame", "sospende", "nega", "salda", "parte", "dopo"]
+const WEEKDAYS: Array[String] = ["lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"]
 ## Le prove, con i nomi di SceneChoice.
 const CHECKS := {"convinci": SceneChoice.CONVINCE, "inganna": SceneChoice.DECEIVE, "intimidisci": SceneChoice.INTIMIDATE}
 const STARTS := {"saluto": TalkScene.ON_GREETING, "riga": TalkScene.ON_ROW, "incontro": TalkScene.ON_APPROACH}
@@ -52,7 +66,7 @@ const STARTS := {"saluto": TalkScene.ON_GREETING, "riga": TalkScene.ON_ROW, "inc
 ## I tag che non sono conseguenze.
 const LINE_TAGS: Array[String] = ["finale", "faccia", "libero"]
 const CHOICE_TAGS: Array[String] = ["prova", "fattore", "serve", "spenta"]
-const HEADER_TAGS: Array[String] = ["scena", "abitante", "titolo", "comincia", "riga", "quando", "priorità", "segreto"]
+const HEADER_TAGS: Array[String] = ["scena", "abitante", "titolo", "comincia", "riga", "quando", "priorità", "segreto", "con"]
 
 
 ## "stima +5" -> ["stima", "+5"]; "titolo: Sei anni" -> ["titolo", "Sei anni"].
@@ -149,15 +163,31 @@ static func effect(tag: String, errors: Array[String] = []) -> SceneEffect:
 	var rest := parts[1]
 	var words := Array(rest.split(" ", false))
 	if EFFECT_NUMBERS.has(word):
-		if not rest.is_valid_float():
+		if words.is_empty() or words.size() > 2 or not String(words[0]).is_valid_float() or (words.size() == 2 and word == "paga"):
 			errors.append("«%s»: ci va un numero, come «%s +5»" % [tag, word])
 			return null
-		return SceneEffect.make(EFFECT_NUMBERS[word], rest.to_float())
+		var n := SceneEffect.make(EFFECT_NUMBERS[word], String(words[0]).to_float())
+		if words.size() == 2:
+			n.subject = _who(words[1])
+		return n
 	if EFFECT_KEYS.has(word):
 		if words.size() != 1:
 			errors.append("«%s»: dopo «%s» ci va una parola sola" % [tag, word])
 			return null
 		return SceneEffect.make(EFFECT_KEYS[word], StringName(words[0]))
+	return _long_effect(word, words, tag, errors) if LONG_EFFECTS.has(word) else null
+
+
+## "giocatore" è chi gioca; gli altri nomi sono id di abitanti.
+static func _who(word: String) -> StringName:
+	return AgentState.PLAYER_ID if word == "giocatore" else StringName(word)
+
+
+static func _names_in(words: Array) -> String:
+	return " ".join(PackedStringArray(words.map(func(w: String) -> String: return String(_who(w)))))
+
+
+static func _long_effect(word: String, words: Array, tag: String, errors: Array[String]) -> SceneEffect:
 	match word:
 		"ricorda":
 			if words.size() != 2 or not String(words[1]).is_valid_float():
@@ -173,12 +203,74 @@ static func effect(tag: String, errors: Array[String] = []) -> SceneEffect:
 			e.object = StringName(words[2])
 			return e
 		"patto":
-			if words.size() != 2 or not ["silenzio", "ricatto"].has(words[1]):
+			if words.size() < 2 or words.size() > 3 or not ["silenzio", "ricatto"].has(words[1]):
 				errors.append("«%s»: si scrive «patto segreto silenzio» o «patto segreto ricatto»" % tag)
 				return null
 			var p := SceneEffect.make(SceneEffect.PACT, StringName(words[0]))
 			p.text = words[1]
+			if words.size() == 3:
+				p.subject = _who(words[2])
 			return p
+		"fatto":
+			if words.size() < 5 or not String(words[3]).is_valid_float():
+				errors.append("«%s»: si scrive «fatto chi verbo cosa peso testimoni»" % tag)
+				return null
+			var f := SceneEffect.make(SceneEffect.FACT, StringName(words[1]), String(words[3]).to_float())
+			f.subject = _who(words[0])
+			f.object = _who(words[2])
+			f.text = _names_in(words.slice(4))
+			return f
+		"svela":
+			if words.size() < 2:
+				errors.append("«%s»: si scrive «svela segreto chi»" % tag)
+				return null
+			var r := SceneEffect.make(SceneEffect.REVEAL, StringName(words[0]))
+			r.text = _names_in(words.slice(1))
+			return r
+		"legame":
+			if words.size() != 3 or not String(words[2]).is_valid_float():
+				errors.append("«%s»: si scrive «legame uno due +15»" % tag)
+				return null
+			var b := SceneEffect.make(SceneEffect.BETWEEN, String(words[2]).to_float())
+			b.subject = StringName(words[0])
+			b.object = StringName(words[1])
+			return b
+		"sospende":
+			if words.size() != 2 or not String(words[1]).is_valid_float():
+				errors.append("«%s»: si scrive «sospende segreto giorni»" % tag)
+				return null
+			return SceneEffect.make(SceneEffect.PAUSE, StringName(words[0]), String(words[1]).to_float())
+		"nega":
+			if words.size() != 1:
+				errors.append("«%s»: si scrive «nega segreto»" % tag)
+				return null
+			return SceneEffect.make(SceneEffect.DENY, StringName(words[0]))
+		"salda":
+			if words.size() > 1 or (words.size() == 1 and not String(words[0]).is_valid_float()):
+				errors.append("«%s»: si scrive «salda 0», o la percentuale in più" % tag)
+				return null
+			return SceneEffect.make(SceneEffect.SETTLE, String(words[0]).to_float() if words.size() == 1 else 0.0)
+		"parte":
+			if words.is_empty():
+				errors.append("«%s»: si scrive «parte dove»" % tag)
+				return null
+			var d := SceneEffect.make(SceneEffect.DEPART)
+			d.text = " ".join(PackedStringArray(words))
+			return d
+		"dopo":
+			var when := String(words[0]) if not words.is_empty() else ""
+			if words.size() < 3 or not (when.is_valid_float() or WEEKDAYS.has(when)):
+				errors.append("«%s»: si scrive «dopo 3 conseguenza» o «dopo domenica conseguenza»" % tag)
+				return null
+			var then := effect(" ".join(PackedStringArray(words.slice(1))), errors)
+			if then == null:
+				if errors.is_empty():
+					errors.append("«%s»: dopo il giorno ci va una conseguenza" % tag)
+				return null
+			var l := SceneEffect.make(SceneEffect.LATER, when.to_float() if when.is_valid_float() else 0.0)
+			l.text = "" if when.is_valid_float() else when
+			l.later = then
+			return l
 	return null
 
 
@@ -187,7 +279,7 @@ static func is_known(tag: String, on_choice: bool) -> bool:
 	var word := split(tag)[0]
 	if LINE_TAGS.has(word) or (on_choice and CHOICE_TAGS.has(word)):
 		return true
-	return EFFECT_NUMBERS.has(word) or EFFECT_KEYS.has(word) or ["ricorda", "voce", "patto"].has(word)
+	return EFFECT_NUMBERS.has(word) or EFFECT_KEYS.has(word) or LONG_EFFECTS.has(word)
 
 
 ## La scena descritta dai tag in cima al file .ink (i "tag globali" di Ink).
@@ -203,6 +295,9 @@ static func header(tags: Array, errors: Array[String] = []) -> TalkScene:
 			"titolo": s.title = rest
 			"riga": s.row = rest
 			"segreto": s.secret_id = StringName(rest)
+			"con":
+				for who in rest.split(" ", false):
+					s.with.append(StringName(who))
 			"priorità", "priorita":
 				s.priority = rest.to_int()
 			"comincia":

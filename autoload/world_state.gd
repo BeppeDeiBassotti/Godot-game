@@ -77,6 +77,9 @@ signal hit_reported(attacker_id: StringName, victim_id: StringName, knocked_out:
 ## Un abitante è morto (per sempre) o è stato soccorso, o qualcuno va a soccorrerlo.
 @warning_ignore("unused_signal")
 signal agent_died(npc_id: StringName, killer_id: StringName)
+## Un abitante ha lasciato il paese per sempre (Departures).
+@warning_ignore("unused_signal")
+signal agent_left(npc_id: StringName, where: String)
 @warning_ignore("unused_signal")
 signal rescued(victim_id: StringName, rescuer_id: StringName)
 @warning_ignore("unused_signal")
@@ -152,10 +155,15 @@ var house_works := WorldHouse.new(self)
 ## salva nella sezione `scene`), e la colla che le fa girare (autoload/world_scenes.gd).
 var scenes := SceneBook.new()
 var scene_works := WorldScenes.new(self)
+## Chi ha lasciato il paese per sempre (Departures); si salva con il mondo.
+var departures := Departures.new()
 ## I controlli dopo il tick di ogni abitante (autoload/world_checks.gd).
 var checks := WorldChecks.new(self)
 ## Porte aperte e stufe accese (i nodi le scrivono qui e le rileggono dopo un caricamento).
 var fixtures := FixtureStates.new()
+## Le lampade accese, stanza per stanza (si salva nella sezione `luci`), e chi le aggiorna.
+var lights := RoomLights.new()
+var light_watch := WorldLights.new(self)
 ## Quello che sa il giocatore: argomenti sbloccati, voci sentite (vedi PlayerKnowledge).
 var player_knowledge := PlayerKnowledge.new()
 ## Le missioni (docs/sistemi/missioni.md): a che punto è il giocatore (si salva nella
@@ -190,6 +198,7 @@ func _ready() -> void:
 			locks.register(load(path) as LockDefinition)
 	ordinance_watch.post_all()
 	GameClock.hour_changed.connect(_on_hour_secrets)
+	GameClock.hour_changed.connect(scene_works.on_hour)
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
 		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))
@@ -334,6 +343,11 @@ var player_position := Vector3.ZERO
 ## null = niente. La scrive il mobile (world/), la legge _tick_player().
 var player_doing: NpcAction = null
 var _player_last_hours := -1.0
+
+
+## Dov'è `who` c'è una lampada accesa? (per la vista degli abitanti: PerceptionRules.light_at)
+func lamps_on(who: Character) -> bool:
+	return who.current_room != null and lights.is_lit(who.current_room.id)
 
 
 ## Un NPC è rimasto bloccato e ha rinunciato alla meta: resta nel registro
@@ -631,6 +645,7 @@ func _process(delta: float) -> void:
 	combat.watch_the_fallen(delta)
 	alarm_watch.update()
 	policing.update()
+	light_watch.tick(delta)
 	_tick_player(GameClock.time.total_hours)
 
 
@@ -649,11 +664,15 @@ func _tick_player(now: float) -> void:
 	_player_last_hours = now
 
 
-## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): il padrone, se è in
-## casa e sveglio, va ad aprire (il suo corpo ascolta door_knocked).
+## Qualcuno bussa alla porta di casa di `owner_id` (VisitRules): risponde chi è dentro
+## e sveglio, o chi è fuori lì vicino (WorldProperty.door_answer); il suo corpo ascolta
+## door_knocked. Se non risponde nessuno la bussata resta al padrone.
 func knock_on_door(owner_id: StringName, visitor: Character, door: Node3D) -> void:
-	var host: NpcMind = minds.get(door_host(owner_id))
-	if host == null or visitor == null:
+	if visitor == null or not minds.has(owner_id):
+		return
+	var answer := property.door_answer(owner_id, door)
+	var host: NpcMind = minds.get(answer["id"] if answer["reply"] != VisitRules.Reply.NOBODY else owner_id)
+	if host == null:
 		return
 	VisitRules.knock(host, visitor.character_id, GameClock.time.total_hours)
 	door_knocked.emit(host.npc_id, visitor.character_id, door, visitor)
@@ -668,21 +687,6 @@ func share_guest(host: NpcMind, visitor_id: StringName) -> void:
 		var m: NpcMind = minds.get(id)
 		if m != null and m != host and m.guests.has(visitor_id):
 			host.guests[visitor_id] = maxf(float(host.guests.get(visitor_id, 0.0)), float(m.guests[visitor_id]))
-
-
-## Chi viene ad aprire alla casa di `owner_id`: il primo di casa che è dentro e
-## sveglio (in ordine: padrone, poi gli altri), altrimenti il padrone stesso.
-func door_host(owner_id: StringName) -> StringName:
-	var h := household_of(owner_id)
-	if h == null:
-		return owner_id
-	var order: Array[StringName] = [owner_id]
-	order.append_array(h.members)
-	for id: StringName in order:
-		var m: NpcMind = minds.get(id)
-		if m != null and not m.is_asleep() and is_at_home(id):
-			return id
-	return owner_id
 
 
 ## Il padrone di casa vede `intruder_id` in casa sua (una volta per visita, dalla

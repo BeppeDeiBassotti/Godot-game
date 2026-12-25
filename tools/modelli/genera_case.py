@@ -890,7 +890,7 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	casa = suddividi(vis)
 	# (senza la pelle tra gli ostacoli: il muro nascosto dietro le perline sporcherebbe quello sopra)
 	casa.colori = ombre(casa, [1.06] * len(casa.faces), Mesh(), raggi=80, portata=1.2, forza=1.5, liscia=True)
-	# i vetri in un nodo a parte: di notte world/luci_casa.gd li accende
+	# i vetri in un nodo a parte: di notte world/luci_stanze.gd li accende
 	save_glb(OUT / f"{name}.glb", [("Casa", casa, True), ("Interni", dentro, True), ("Vestito", fuori, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
 	collega_importatore(OUT / f"{name}.glb.import")
 	for k, d in enumerate(house.doors):

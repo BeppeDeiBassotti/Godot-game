@@ -29,6 +29,8 @@ var spare_key_spot: StringName = &"cassapanca"
 ## TODO: quando ci saranno i contenitori veri, diventano oggetti nel contenitore "frigo".
 var pantry: int = 4
 var pantry_capacity: int = 6
+## Fuori è buio e qualcuno di casa è dentro sveglio. Le lampade vere sono stanza per stanza
+## (RoomLights, WorldState.lights).
 var lights_on: bool = false
 var door_locked: bool = false
 ## Ore di gioco di prudenza rimaste dopo un furto in casa: intanto la porta resta

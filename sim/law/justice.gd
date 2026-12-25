@@ -63,7 +63,7 @@ const VERB_FINES := {
 	&"embezzled": 100, &"fakes_profession": 200,
 }
 ## Cose che il paese giudica ma la legge no: l'appuntato alza le spalle.
-const NOT_A_CRIME: Array[StringName] = [&"fathered", &"hides_kin", &"gambles", &"cheats_on", &"harmed", &"betrayed_secret"]
+const NOT_A_CRIME: Array[StringName] = [&"fathered", &"hides_kin", &"gambles", &"cheats_on", &"harmed", &"betrayed_secret", &"mocked", &"told_child", &"in_the_way", &"left_village"]
 ## Quanto vale un'ora di cella per chi non paga la multa.
 const FINE_PER_HOUR := 10
 ## Cauzione: euro per ogni ora che resta.

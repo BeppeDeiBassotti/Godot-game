@@ -42,6 +42,8 @@ const ONLY := {
 	"evento_ginevra": [&"ottavio"], "evento_bianchina": [&"toni"],
 	# la risposta di chi fa da autorità a chi viene ad avvertirlo (LawRules.authority)
 	"allarme_saputo": [&"cuccurullo", &"aldo"],
+	# chi apre la porta di casa al posto del padrone (DoorTalk): solo chi abita in casa d'altri
+	"porta_altro_": [&"ines", &"michele", &"gigi", &"nino"],
 }
 ## Situazioni che un bambino non dice mai (inizio dell'id).
 const NOT_FOR_CHILDREN: Array[String] = ["flirt_", "tra_corte", "tra_saluto_coppia", "tra_saluto_cotta", "chiedi_legame_coppia", "chiedi_legame_cotta", "chiedi_legame_ex", "intento_corte", "offerta_si", "offerta_indignato", "offerta_no", "commercio_",
@@ -316,12 +318,12 @@ func _read_scenes(npcs: Array[StringName]) -> Dictionary:
 		out[scene.npc_id].append("%s (%d finali, %d prove)" % [scene.id, m["endings"], m["checks"]])
 	# le scene scritte in Ink (data/dialogue/ink/*.json, esportate da Inky)
 	for scene in InkSceneRun.load_dir(InkSceneRun.DIR):
-		for p in InkSceneCheck.problems(scene, npcs):
+		var mi := InkSceneCheck.explore(scene, npcs)
+		for p in InkSceneCheck.problems_of(mi):
 			_errors.append("scena %s (Ink): %s" % [scene.id, p])
-		var mi := InkSceneCheck.measure(scene)
 		if not out.has(scene.npc_id):
 			out[scene.npc_id] = [] as Array[String]
-		out[scene.npc_id].append("%s (Ink, %d finali, %d prove)" % [scene.id, mi["endings"], mi["checks"]])
+		out[scene.npc_id].append("%s (Ink, %d finali, %d prove)" % [scene.id, mi["endings"].size(), mi["checks"]])
 	return out
 
 

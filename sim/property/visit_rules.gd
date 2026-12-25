@@ -13,6 +13,20 @@ extends RefCounted
 
 enum Answer { LET_IN, REFUSE }
 enum Intrusion { WELCOME, GUEST, ALARMED }
+## Come risponde chi sente bussare: nessuno, uno che è dentro viene ad aprire, uno che è
+## fuori lì vicino (in giardino, nell'orto) chiama da dov'è e viene incontro.
+enum Reply { NOBODY, OPENS, CALLS }
+## Dov'è il padrone di casa quando alla porta viene un altro di famiglia.
+enum Whereabouts { HERE, OUTSIDE, ASLEEP, AWAY }
+
+## Fin dove, da fuori, uno di casa sente bussare alla sua porta e risponde (metri).
+const CALL_METERS := 22.0
+## Dopo il sì la porta resta aperta per chi è stato invitato: secondi reali al massimo.
+const HOLD_SECONDS := 60.0
+## Se l'invitato si allontana più di così, il padrone richiude.
+const HOLD_LEAVE_METERS := 12.0
+## Passata la soglia di tanto (metri), l'invitato è entrato: la porta si può richiudere.
+const ENTERED_METERS := 1.3
 
 ## Per quante ore di gioco dura l'invito dopo essere stati fatti entrare.
 const GUEST_HOURS := 3.0
@@ -44,6 +58,13 @@ const LINES := {
 	&"porta_rifiuta": "Non è il momento. Arrivederci.",
 	&"porta_ostile": "Vattene, non apro a gente come te!",
 	&"porta_chiede": "Sì? Chi è?",
+	&"porta_fuori": "Ehi! Sono qua fuori!",
+	&"porta_apro": "<<Venga, le|Vieni, ti>> apro io.",
+	# apre uno di famiglia al posto del padrone e dice dov'è (DoorTalk)
+	&"porta_altro_fuori": "{chi} è qua fuori.",
+	&"porta_altro_dorme": "{chi} dorme.",
+	&"porta_altro_posto": "{chi} non c'è. Sarà {luogo}.",
+	&"porta_altro_via": "{chi} non c'è.",
 	&"intruso": "Ehi! Chi <<le|ti>> ha fatto entrare in casa mia?",
 	&"intruso_amico": "Oh, sei tu. Entra pure, fai come a casa tua.",
 }
@@ -72,6 +93,38 @@ static func knock(owner: NpcMind, visitor_id: StringName, now: float) -> void:
 ## Il padrone viene ad aprire? Solo se è in casa, sveglio e non scappa da te.
 static func comes_to_door(owner: NpcMind, visitor_id: StringName, at_home: bool) -> bool:
 	return at_home and not owner.is_asleep() and owner.hostility_toward(visitor_id) != Hostility.Level.FLEEING
+
+
+## Chi risponde a una bussata. `people`: quelli di casa, il padrone per primo, ognuno
+## {"id", "inside" (tra i muri di casa), "awake", "distance" (metri dalla porta)}.
+## Chi è dentro e sveglio viene ad aprire (il padrone, se c'è, prima degli altri); se
+## dentro non c'è nessuno sveglio risponde il più vicino tra quelli fuori entro
+## CALL_METERS, che non rientra per aprire: chiama da dov'è. Restituisce {"id", "reply"}.
+static func who_answers(people: Array[Dictionary]) -> Dictionary:
+	for p in people:
+		if bool(p.get("awake", false)) and bool(p.get("inside", false)):
+			return {"id": p["id"], "reply": Reply.OPENS}
+	var best := {"id": &"", "reply": Reply.NOBODY}
+	var best_distance := CALL_METERS
+	for p in people:
+		if bool(p.get("awake", false)) and float(p.get("distance", INF)) <= best_distance:
+			best_distance = float(p["distance"])
+			best = {"id": p["id"], "reply": Reply.CALLS}
+	return best
+
+
+## Dov'è il padrone per chi apre al posto suo: in casa che dorme, qua fuori, o via.
+static func whereabouts(inside: bool, asleep: bool, distance: float) -> Whereabouts:
+	if inside:
+		return Whereabouts.ASLEEP if asleep else Whereabouts.HERE
+	return Whereabouts.OUTSIDE if distance <= CALL_METERS and not asleep else Whereabouts.AWAY
+
+
+## La porta tenuta aperta per l'invitato si può lasciare andare? Sì quando è entrato
+## (`inside_by`: metri oltre la soglia, negativi se è ancora fuori), quando se n'è andato
+## o quando è passato troppo tempo.
+static func hold_over(inside_by: float, distance: float, seconds_left: float) -> bool:
+	return inside_by >= ENTERED_METERS or distance > HOLD_LEAVE_METERS or seconds_left <= 0.0
 
 
 ## Quanto ha voglia di farti entrare: fiducia e affetto verso di te, socievolezza

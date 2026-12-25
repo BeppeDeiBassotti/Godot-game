@@ -622,6 +622,12 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 			scored.append([s, a])
 	if top_committed > 0.0:
 		MindPlanning.let_urgent_need_win(self, scored, top_committed, now)
+	else:
+		# anche senza impegni: chi non ne può più molla il lavoro o lo svago e ci pensa
+		var lowest := lowest_need()
+		if lowest != null and lowest.value < URGENT_NEED:
+			var best_free: float = scored.reduce(func(high: float, x: Array) -> float: return maxf(high, x[0]), 0.0)
+			MindPlanning.let_urgent_need_win(self, scored, best_free, now)
 	if home_place != &"" and MoodRules.has(self, MoodRules.TERRIFIED, now):
 		if _hide == null or _hide.target_place != home_place:
 			_hide = MoodRules.hide_action(home_place)
@@ -639,6 +645,9 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	var best: float = scored[0][0]
 	if agenda.is_committed((scored[0][1] as NpcAction).id, now):
 		return scored[0][1]  # un impegno che vince non si tira a sorte
+	var pressing := lowest_need()
+	if pressing != null and pressing.value < URGENT_NEED and really_satisfies(scored[0][1], pressing.id):
+		return scored[0][1]  # e nemmeno quello che risolve un bisogno urgente
 	var top := scored.slice(0, 3).filter(func(x: Array) -> bool: return x[0] >= best * PICK_WITHIN)
 	return _weighted_pick(top, ctx.rng)
 

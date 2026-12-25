@@ -39,6 +39,8 @@ func distortion_setup() -> RumorDistortion.Setup:
 	var dead: Array[StringName] = []
 	for id: Variant in WorldState.deaths.dead:
 		dead.append(StringName(id))
+	for id: StringName in WorldState.departures.gone:
+		dead.append(id)
 	return RumorDistortion.setup(WorldState.minds, dead, distortion_enabled)
 
 

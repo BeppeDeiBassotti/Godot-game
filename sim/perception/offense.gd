@@ -45,6 +45,9 @@ const GRADES := {
 	&"intimidated": Grade.NUISANCE,
 	# le leve sui segreti (SecretTalk): ricattare, e non tenere la bocca chiusa dopo averlo promesso
 	&"blackmailed": Grade.VIOLENCE, &"betrayed_secret": Grade.NUISANCE,
+	# le scene scritte a mano (scheda 19)
+	&"mocked": Grade.ODD, &"in_the_way": Grade.NUISANCE, &"padded_bills": Grade.NUISANCE,
+	&"told_child": Grade.VIOLENCE, &"preyed_on_sick": Grade.VIOLENCE,
 	&"hurt_animal": Grade.VIOLENCE, &"blew_up": Grade.VIOLENCE,
 	&"shot_in_village": Grade.GRAVE,  # scheda 24: sparare in paese, visto
 	&"nearly_killed": Grade.GRAVE, &"killed": Grade.GRAVE, &"killed_animal": Grade.GRAVE,
@@ -62,7 +65,7 @@ const LABELS := {
 	Grade.VIOLENCE: "un violento", Grade.GRAVE: "un assassino",
 }
 ## Etichette che dipendono dal fatto più che dal grado.
-const VERB_LABELS := {&"snooped_room": "un ficcanaso", &"shot_in_village": "quello che ha sparato in paese", &"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
+const VERB_LABELS := {&"snooped_room": "un ficcanaso", &"shot_in_village": "quello che ha sparato in paese", &"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"preyed_on_sick": "uno sciacallo", &"told_child": "uno senza cuore", &"mocked": "uno che prende in giro i vecchi", &"padded_bills": "una che gonfia i conti", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
 	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino",
 	&"odd_habit": "un tipo strambo", &"lied_about_self": "un contaballe", &"served_time": "uno che è stato dentro",
 	&"cheats_on": "uno che ha l'amante", &"fathered": "uno con un figlio nascosto", &"hides_kin": "uno che rinnega i suoi",

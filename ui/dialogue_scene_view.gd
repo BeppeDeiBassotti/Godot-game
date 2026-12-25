@@ -15,6 +15,8 @@ var box: DialogueBox
 var run: SceneRun
 var mind: NpcMind
 var here: StringName
+## Gli altri abitanti della scena (TalkScene.with), fermi finché dura.
+var others: Array[Node] = []
 var _queue: Array[Dictionary] = []
 var _options: Array[Dictionary] = []
 
@@ -90,9 +92,12 @@ func choose(index: int) -> void:
 
 
 ## La scena è finita o il giocatore chiude: le conseguenze passano dalle porte di sempre.
-func finish() -> void:
+func finish(walked_off := false) -> void:
 	box.line_label.remove_theme_color_override(&"font_color")
-	WorldState.scene_works.finish(run, mind, here)
+	for other in others:
+		if is_instance_valid(other):
+			other.call(&"end_conversation")
+	WorldState.scene_works.finish(run, mind, here, walked_off)
 
 
 func _clear_choices() -> void:

@@ -85,7 +85,7 @@ Regole per il generatore (un solo thread tocca `genera_paese.py`, `genera_case.p
 - **Sedie e sgabelli diventano oggetti** (`Pickup` ingombranti), non parte del modello.
 - Le postazioni di oggi (letto, catino, cucina, tavola, banco, ceppo, orto) restano con gli stessi id: cambiano solo posizione. Le routine non si riscrivono.
 - Ogni casa tiene il suo **ingresso alternativo** (finestra apribile, porta sul retro, cantina).
-- **Luci dentro le case** (rinviate qui dall'utente): una per stanza, accesa da chi c'è dentro (`Household.lights_on` diventa per stanza solo se serve; di partenza resta per casa).
+- **Luci dentro le case** (FATTE il 24/12/2026, una per stanza: `RoomLights`, vedi `docs/sistemi/vita_quotidiana.md`; prima idea:): una per stanza, accesa da chi c'è dentro (`Household.lights_on` diventa per stanza solo se serve; di partenza resta per casa).
 
 | Edificio | Piano terra | Sopra | Fuori (`OPEN`) | Note |
 | --- | --- | --- | --- | --- |
