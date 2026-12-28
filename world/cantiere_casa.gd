@@ -55,6 +55,7 @@ func _on_job_done(job_id: StringName) -> void:
 	for c in player.get_children():
 		if c.has_method("toast"):
 			c.toast("Casa: fatto «%s»." % job.label)
+			c.toast("Adesso %s." % HouseComfort.benefit_text(job))
 			return
 
 

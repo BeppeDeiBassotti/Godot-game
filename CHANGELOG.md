@@ -19,6 +19,17 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Le voci non tornano a chi le ha fatte nascere** (PR #369): nessuno va più a raccontare a Ernesto quello che ha fatto Ernesto. E "ha parlato male di…" gira solo verso l'interessato e chi lo stima: prima erano quattro voci su cinque.
 - **Chi è solo o non sa che fare di sé fa qualcosa** (PR #369): cerca due chiacchiere in piazza, o si mette a sistemare casa. Prima la maestra passava la domenica con la compagnia a zero senza muoversi.
 - **Piccole cose** (PR #369): "Don Livio" e non "Don" nelle battute; all'osteria bere toglie la sete; ricreazione a scuola alle 10:30; Michele fa i compiti a casa; colazione per Don Livio; a casa propria ci si siede a tavola anche scendendo dal piano di sopra; i vestiti non cambiano più a ogni passaggio sulla soglia; Tóni munge accovacciato accanto alla capra; il gabinetto di casa prima di quello d'altri.
+### Casa della zia
+- **Ogni lavoro finito si vede** (PR #367): il buco nel tetto si chiude, prima con le assi nuove e poi con le piode; i vetri prendono il posto delle assi inchiodate; gli scuri tornano dritti; il materasso sui bancali diventa un letto vero; tubi e rubinetto nuovi; la stufa arrugginita torna a funzionare.
+- **E fa vivere meglio** (PR #367): in un letto buono si recupera di più e, dopo una buona notte, ci si stanca meno per mezza giornata; con la casa calda si guarisce dormendo; l'acqua pulita disseta di più. Nella casa in rovina invece si dorme e ci si lava peggio di prima.
+- **La stufa di casa si accende** (PR #367): quando canna e focolare sono rifatti, con un pezzo di legna. Scalda, cura, tira su il morale e fa fumare il camino.
+- **La finestra dei lavori dice a cosa serve ogni lavoro** (PR #367), e al risveglio leggi com'è andata la notte.
+
+### Missioni
+- **Cinque missioni nuove sui segreti del paese** (PR #368): Tóni vuole sapere perché da tre anni non gli arriva la posta, Chiara aspetta una lettera che non arriva, Gigi perde a carte ogni giovedì sempre con il dottore, a Ines è sparito il ditale d'argento, e l'appuntato cerca chi fa la roba di Bill. Te le chiedono quando gli stai abbastanza simpatico.
+- **Più modi di finirle, e la scelta pesa** (PR #368): scoperta la cosa decidi tu a chi dirla. A chi te l'ha chiesto, al colpevole (che può rimediare, o pagarti), a Rosa che lo racconta a tutti, all'appuntato; oppure menti. Ogni finale lascia cose diverse: liti, amicizie, soldi, la maestra che parte, tre arresti.
+- **Il menu (M) racconta com'è finita** (PR #368): per ogni missione chiusa il nome del finale e due righe su cosa è rimasto nel paese.
+- **Corretto: le scene che si aprono quando sai un segreto** (PR #368): alcune scene scritte a mano (il laboratorio, il sindaco, la sacrestia, il gemello) non partivano anche se avevi scoperto abbastanza. Adesso sì.
 
 ### Luce
 - **Una lampada in ogni stanza** (PR #360): col buio chi è sveglio accende la luce della stanza in cui sta e la spegne quando esce o va a dormire. Prima ogni casa aveva una sola luce al piano terra, e osteria, chiesa, botteghe e casa tua nessuna: per questo gli abitanti stavano al buio.

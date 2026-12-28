@@ -161,6 +161,9 @@ var curious: Dictionary = {}
 var quests: QuestLog
 var quest_defs: Dictionary = {}
 var quest_offer: QuestDefinition
+## Il mondo di quando si è aperto il dialogo, per le condizioni delle missioni (i finali
+## leggono scene vissute e denunce: QuestFacts). Null nei test che non ne hanno bisogno.
+var quest_ctx: WorldContext
 var curious_count: int = 0
 ## Il giocatore (soldi e tasche), da ctx.player.
 var player_agent: AgentState
@@ -207,6 +210,7 @@ static func start(p_mind: NpcMind, ctx: WorldContext, p_books: Array[PhraseBook]
 		s.secret_book = ctx.secrets
 	s.quests = ctx.quests
 	s.quest_defs = ctx.quest_defs
+	s.quest_ctx = ctx
 	# quello che sa per certo di un segreto lo può raccontare ("Ho sentito una cosa…")
 	SecretTalk.make_tellable(s.knowledge, SecretRules.carried_ids(ctx.player), ctx.total_hours())
 	var before := ReactionRules.snapshot(p_mind, AgentState.PLAYER_ID)
@@ -355,7 +359,7 @@ func options() -> Array[DialogueOption]:
 				out.append_array(TradeTalk.root_options(self))  # al banco: comprare e vendere sempre in cima
 			out.append_array(IntentTalk.root_options(self))
 			out.append_array(SecretTalk.offer_options(self))
-			out.append_array(QuestTalk.root_options(self))
+			out.append_array(QuestTalk.root_options(self, quest_ctx))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))
@@ -770,7 +774,7 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = OfferTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.PERMIT:
 			npc_line = PermitTalk.choose(self, ctx, rng)
-		DialogueOption.Kind.QUEST_ASK, DialogueOption.Kind.QUEST_YES, DialogueOption.Kind.QUEST_NO, DialogueOption.Kind.QUEST_TURN_IN:
+		DialogueOption.Kind.QUEST_ASK, DialogueOption.Kind.QUEST_YES, DialogueOption.Kind.QUEST_NO, DialogueOption.Kind.QUEST_TURN_IN, DialogueOption.Kind.QUEST_END:
 			npc_line = QuestTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.ALARM:
 			npc_line = AlarmTalk.answer(self, o, ctx, rng)

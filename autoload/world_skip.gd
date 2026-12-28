@@ -77,4 +77,5 @@ func _step_player(player: AgentState, hours: float, now: float) -> void:
 	if player == null or hours <= 0.0:
 		return
 	TimeSkip.step_player(player, hours, _w.player_doing, now)
+	_w.house_works.warm_up(player, hours)
 	_w._player_last_hours = now

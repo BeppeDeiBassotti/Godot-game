@@ -1,0 +1,240 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/quests/quest_ending.gd" id="1_2bh46"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_effect.gd" id="2_shhl5"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_gate.gd" id="3_qtnhr"]
+[ext_resource type="Script" path="res://sim/quests/quest_objective.gd" id="4_fw742"]
+[ext_resource type="Script" path="res://sim/quests/quest_definition.gd" id="5_k5qjt"]
+
+[sub_resource type="Resource" id="Resource_1n0pm"]
+script = ExtResource("2_shhl5")
+kind = &"give"
+key = &"libro"
+
+[sub_resource type="Resource" id="Resource_rmgr1"]
+script = ExtResource("2_shhl5")
+kind = &"remember"
+key = &"did_quest"
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_xjvbf"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:torino"
+
+[sub_resource type="Resource" id="Resource_nd5tk"]
+script = ExtResource("1_2bh46")
+id = &"torino"
+title = "A riveder le stelle"
+when = Array[ExtResource("3_qtnhr")]([SubResource("Resource_xjvbf")])
+epilogue = "Chiara ha saputo della lettera e fa la valigia: tra pochi giorni parte per Torino, e la scuola di Pianvecchio chiude. Prima di andare ti ha lasciato un libro."
+effects = Array[ExtResource("2_shhl5")]([SubResource("Resource_1n0pm"), SubResource("Resource_rmgr1")])
+
+[sub_resource type="Resource" id="Resource_7k12w"]
+script = ExtResource("2_shhl5")
+kind = &"give"
+key = &"libro"
+
+[sub_resource type="Resource" id="Resource_6jc7f"]
+script = ExtResource("2_shhl5")
+kind = &"remember"
+key = &"did_quest"
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_k36hv"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:resto_per_ora"
+
+[sub_resource type="Resource" id="Resource_ymnpw"]
+script = ExtResource("1_2bh46")
+id = &"resta"
+title = "Per ora"
+when = Array[ExtResource("3_qtnhr")]([SubResource("Resource_k36hv")])
+epilogue = "Chiara ha la lettera in tasca e resta. Per ora: è una locuzione che non promette niente. Ti ha regalato un libro."
+effects = Array[ExtResource("2_shhl5")]([SubResource("Resource_7k12w"), SubResource("Resource_6jc7f")])
+
+[sub_resource type="Resource" id="Resource_ib1ke"]
+script = ExtResource("2_shhl5")
+kind = &"remember"
+key = &"did_quest"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_78drk"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:il_primo_del_mese"
+
+[sub_resource type="Resource" id="Resource_jtexm"]
+script = ExtResource("1_2bh46")
+id = &"ci_pensa"
+title = "Il condizionale"
+when = Array[ExtResource("3_qtnhr")]([SubResource("Resource_78drk")])
+epilogue = "Chiara sa della lettera e non ha ancora fatto la valigia. Deciderà lei, quando avrà finito di coniugare il verbo partire."
+effects = Array[ExtResource("2_shhl5")]([SubResource("Resource_ib1ke")])
+
+[sub_resource type="Resource" id="Resource_dv25s"]
+script = ExtResource("2_shhl5")
+kind = &"reveal"
+key = &"posta_aperta"
+text = "chiara"
+
+[sub_resource type="Resource" id="Resource_rricg"]
+script = ExtResource("2_shhl5")
+kind = &"between"
+key = &"lite"
+amount = -30.0
+subject = &"chiara"
+object = &"rosa"
+
+[sub_resource type="Resource" id="Resource_ppljl"]
+script = ExtResource("2_shhl5")
+kind = &"clue"
+key = &"confessato@trasferimento"
+
+[sub_resource type="Resource" id="Resource_fkin3"]
+script = ExtResource("2_shhl5")
+kind = &"regard"
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_41esn"]
+script = ExtResource("2_shhl5")
+kind = &"remember"
+key = &"did_quest"
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_q2fp8"]
+script = ExtResource("2_shhl5")
+kind = &"fact"
+key = &"made_a_scene"
+amount = -12.0
+subject = &"chiara"
+object = &"rosa"
+text = "chiara rosa gigi"
+
+[sub_resource type="Resource" id="Resource_e4m1g"]
+script = ExtResource("2_shhl5")
+kind = &"later"
+key = &"dopo"
+amount = 1.0
+later = SubResource("Resource_q2fp8")
+
+[sub_resource type="Resource" id="Resource_klytt"]
+script = ExtResource("3_qtnhr")
+kind = &"clue"
+key = &"lettera_del_provveditorato"
+
+[sub_resource type="Resource" id="Resource_okdce"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:penelope"
+
+[sub_resource type="Resource" id="Resource_sbhtk"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:andato_via"
+
+[sub_resource type="Resource" id="Resource_6st3a"]
+script = ExtResource("3_qtnhr")
+any_of = Array[ExtResource("3_qtnhr")]([SubResource("Resource_okdce"), SubResource("Resource_sbhtk")])
+
+[sub_resource type="Resource" id="Resource_a6o82"]
+script = ExtResource("1_2bh46")
+id = &"detto_tardi"
+title = "Nel cassetto della Rosa"
+npc = &"chiara"
+label = "La tua lettera è arrivata un mese fa. È in un cassetto dell'osteria."
+when = Array[ExtResource("3_qtnhr")]([SubResource("Resource_klytt"), SubResource("Resource_6st3a")])
+line = "Un mese. In un cassetto. Non dirmi cosa c'è scritto, voglio leggerlo io. Ogni mattina 'buongiorno, c'è posta?', e lei: 'niente, tesoro'. Vado a prendermela. E stavolta il congiuntivo non lo uso."
+epilogue = "Chiara è andata a riprendersi la lettera all'osteria. Se parte o se resta lo deciderà lei; con Rosa, intanto, non si salutano più."
+effects = Array[ExtResource("2_shhl5")]([SubResource("Resource_dv25s"), SubResource("Resource_rricg"), SubResource("Resource_ppljl"), SubResource("Resource_fkin3"), SubResource("Resource_41esn"), SubResource("Resource_e4m1g")])
+
+[sub_resource type="Resource" id="Resource_ibeng"]
+script = ExtResource("2_shhl5")
+kind = &"pay"
+amount = 40.0
+
+[sub_resource type="Resource" id="Resource_m8r4a"]
+script = ExtResource("2_shhl5")
+kind = &"pact"
+key = &"posta_aperta"
+text = "silenzio"
+
+[sub_resource type="Resource" id="Resource_f51xq"]
+script = ExtResource("2_shhl5")
+kind = &"trust"
+amount = 10.0
+
+[sub_resource type="Resource" id="Resource_ib7m2"]
+script = ExtResource("3_qtnhr")
+kind = &"clue"
+key = &"lettera_del_provveditorato"
+
+[sub_resource type="Resource" id="Resource_jjsk6"]
+script = ExtResource("1_2bh46")
+id = &"patto_con_rosa"
+title = "Niente, tesoro"
+npc = &"rosa"
+label = "Nel tuo cassetto c'è una lettera per la maestra, Rosa."
+when = Array[ExtResource("3_qtnhr")]([SubResource("Resource_ib7m2")])
+line = "Ssst! Abbassa la voce, tesoro. Sì, c'è. E ci resta. Se la maestra parte la scuola chiude, e senza scuola questo paese è un ospizio con la fontana. L'ho fatto per tutti. Anche per i pranzi dei bambini, va bene, anche per quelli. Tu non hai visto niente: tieni, questi sono per il disturbo."
+epilogue = "Hai preso i soldi di Rosa. La lettera resta nel cassetto, Chiara continua a chiedere ogni mattina se c'è posta, e la scuola resta aperta."
+effects = Array[ExtResource("2_shhl5")]([SubResource("Resource_ibeng"), SubResource("Resource_m8r4a"), SubResource("Resource_f51xq")])
+
+[sub_resource type="Resource" id="Resource_q1xrx"]
+script = ExtResource("3_qtnhr")
+kind = &"clue"
+key = &"lettera_del_provveditorato"
+
+[sub_resource type="Resource" id="Resource_f8bo8"]
+script = ExtResource("4_fw742")
+id = &"lettera"
+kind = 4
+text = "Trova la lettera del Provveditorato"
+hint = "La posta del paese passa dall'osteria. Guarda nei cassetti, quando Rosa non guarda te."
+when = Array[ExtResource("3_qtnhr")]([SubResource("Resource_q1xrx")])
+
+[sub_resource type="Resource" id="Resource_6uoui"]
+script = ExtResource("4_fw742")
+id = &"decidi"
+kind = 5
+text = "Decidi a chi dirlo"
+hint = "A Chiara, che la aspetta. Oppure a Rosa, che la tiene."
+
+[sub_resource type="Resource" id="Resource_15ul7"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:torino"
+negate = true
+
+[sub_resource type="Resource" id="Resource_w3wqy"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:resto_per_ora"
+negate = true
+
+[sub_resource type="Resource" id="Resource_5m4yk"]
+script = ExtResource("3_qtnhr")
+kind = &"ending"
+key = &"la_posta_di_oggi:il_primo_del_mese"
+negate = true
+
+[resource]
+script = ExtResource("5_k5qjt")
+id = &"lettera_della_maestra"
+title = "C'è posta per la maestra"
+giver = &"chiara"
+summary = "Chiara ha chiesto il trasferimento a Torino e aspetta da settimane la risposta del Provveditorato. La posta del paese passa dall'osteria, prima di arrivare a lei."
+min_affection = 8.0
+ask_label = "Aspetti una lettera?"
+turn_in_label = "Per la tua lettera…"
+objectives = Array[ExtResource("4_fw742")]([SubResource("Resource_f8bo8"), SubResource("Resource_6uoui")])
+reward_text = "Dipende da come la chiudi"
+endings = Array[ExtResource("1_2bh46")]([SubResource("Resource_nd5tk"), SubResource("Resource_ymnpw"), SubResource("Resource_jtexm"), SubResource("Resource_a6o82"), SubResource("Resource_jjsk6")])
+offer_when = Array[ExtResource("3_qtnhr")]([SubResource("Resource_15ul7"), SubResource("Resource_w3wqy"), SubResource("Resource_5m4yk")])
+lines = {
+"accettata": "Grazie. 'Chi cerca trova' è un periodo ipotetico travestito da proverbio. Se la trovi, dimmelo prima che a chiunque altro.",
+"offerta": "Si vede così tanto? Ho chiesto il trasferimento a Torino, e la risposta del Provveditorato doveva arrivare settimane fa. La posta sale con Ottavio e passa dall'osteria. Io ho chiesto, richiesto, ho coniugato il verbo chiedere in tutti i tempi. Tu giri, parli con tutti: guarda se si è persa per strada. E non dirlo al sindaco.",
+"promemoria": "Niente lettera, vero? La posta passa dall'osteria, prima di arrivare a me. Se si è fermata, si è fermata lì.",
+"rifiutata": "Va bene. Aspetterò. Il futuro semplice è il tempo della mia vita."
+}

@@ -135,6 +135,14 @@ func finish(run: SceneRun, mind: NpcMind, here: StringName = &"", walked_off := 
 	left_over.clear()
 	_run(run.requests, mind, here, run.scene.id)
 	(_w.scenes as SceneBook).record(run, GameClock.time.day())
+	_w.quest_works.check()  # una missione può chiudersi per come è finita la scena
+
+
+## Le conseguenze di una missione chiusa (WorldQuests): le stesse richieste delle scene,
+## dalle stesse porte. `source_id` = l'id della missione, per quelle rimandate.
+func carry_out(requests: Array, mind: NpcMind, here: StringName, source_id: StringName) -> void:
+	left_over.clear()
+	_run(requests, mind, here, source_id)
 
 
 ## Esegue le richieste: prima quelle che bastano le menti (SceneApply), poi quelle che

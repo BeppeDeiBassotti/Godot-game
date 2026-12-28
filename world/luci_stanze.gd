@@ -151,8 +151,11 @@ func _find_windows() -> void:
 	var village := get_parent()
 	for building: StringName in WorldState.rooms.by_building:
 		var house := village.get_node_or_null(NodePath("Navigazione/Case/%s" % building))
-		var glass := house.get_node_or_null(^"Vetri") as MeshInstance3D if house != null else null
-		if glass != null:
+		if house == null:
+			continue
+		# "Vetri", e nella casa della zia quelli che si montano con i lavori: il riquadro acceso
+		# è figlio del vetro, quindi finché il vetro non c'è non si vede
+		for glass: MeshInstance3D in house.find_children("*Vetri", "MeshInstance3D", true, false):
 			_split(glass, building, false)
 	for leaf: Node in village.find_children("*", "", true, false):
 		if leaf is HouseWindow:

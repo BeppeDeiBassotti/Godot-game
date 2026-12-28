@@ -1,25 +1,27 @@
 [gd_resource type="Resource" script_class="QuestDefinition" format=3]
 
-[ext_resource type="Script" path="res://sim/quests/quest_objective.gd" id="1_5jwr3"]
-[ext_resource type="Script" path="res://sim/quests/quest_definition.gd" id="2_3jc66"]
+[ext_resource type="Script" path="res://sim/quests/quest_ending.gd" id="1_xngu4"]
+[ext_resource type="Script" path="res://sim/quests/quest_objective.gd" id="2_dxs7c"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_gate.gd" id="3_cnrye"]
+[ext_resource type="Script" path="res://sim/quests/quest_definition.gd" id="4_xujvt"]
 
-[sub_resource type="Resource" id="Resource_xngu4"]
-script = ExtResource("1_5jwr3")
+[sub_resource type="Resource" id="Resource_pmh5j"]
+script = ExtResource("2_dxs7c")
 id = &"guida"
 text = "Prendi la guida ai funghi nella biblioteca del municipio"
 hint = "È sullo scaffale dei libri, al piano terra del municipio, contro il muro di destra."
 fact_id = &"oggetto_guida_funghi"
 
-[sub_resource type="Resource" id="Resource_dxs7c"]
-script = ExtResource("1_5jwr3")
+[sub_resource type="Resource" id="Resource_24j4u"]
+script = ExtResource("2_dxs7c")
 id = &"patentino"
 kind = 2
 text = "Fai il patentino per i funghi dal sindaco (30 €)"
 hint = "Senza, se l'appuntato ti vede raccogliere funghi, sono 40 € di multa."
 optional = true
 
-[sub_resource type="Resource" id="Resource_cnrye"]
-script = ExtResource("1_5jwr3")
+[sub_resource type="Resource" id="Resource_t2bfr"]
+script = ExtResource("2_dxs7c")
 id = &"porcini"
 kind = 1
 text = "Raccogli tre porcini, di qualunque tipo"
@@ -28,21 +30,21 @@ item_ids = Array[StringName]([&"porcino", &"porcino_estivo", &"porcino_nero", &"
 count = 3
 decoy_tag = &"fungo"
 
-[sub_resource type="Resource" id="Resource_xujvt"]
-script = ExtResource("1_5jwr3")
+[sub_resource type="Resource" id="Resource_c7aut"]
+script = ExtResource("2_dxs7c")
 id = &"consegna"
 kind = 3
 text = "Porta i porcini a Tóni"
 hint = "Di giorno sta alla baita o all'alpeggio, con la capra."
 
 [resource]
-script = ExtResource("2_3jc66")
+script = ExtResource("4_xujvt")
 id = &"porcini_toni"
 title = "I porcini di Tóni"
 giver = &"toni"
 summary = "Tóni vuole tre porcini, di qualunque tipo, purché porcini veri. Tu i funghi non li conosci: nella biblioteca del municipio c'è una guida. E senza patentino, se l'appuntato ti vede raccogliere, è multa."
 turn_in_label = "Per i porcini…"
-objectives = Array[ExtResource("1_5jwr3")]([SubResource("Resource_xngu4"), SubResource("Resource_dxs7c"), SubResource("Resource_cnrye"), SubResource("Resource_xujvt")])
+objectives = Array[ExtResource("2_dxs7c")]([SubResource("Resource_pmh5j"), SubResource("Resource_24j4u"), SubResource("Resource_t2bfr"), SubResource("Resource_c7aut")])
 reward_items = {
 &"toma_margaro": 1
 }

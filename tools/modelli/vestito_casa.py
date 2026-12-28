@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 import random
+from contextlib import contextmanager
 
 from lowpoly import Mesh, add, mul, norm, sub, cross
 
@@ -69,6 +70,24 @@ class Vestito:
 		self.rng = random.Random(seme)
 		self.tinte: list[float] = []  # luminosità di ogni faccia, attorno a 1
 		self._tinta = 1.0
+		# i pezzi che cambiano con i lavori (Style.lavori): nome -> (modello, tinte, caso)
+		self.pezzi: dict[str, tuple[Mesh, list[float], random.Random]] = {}
+
+	@contextmanager
+	def altrove(self, nome: str | None):
+		"""Quello che si disegna qui dentro finisce nel pezzo `nome` e non nella pelle della casa
+		(None = nella pelle, come sempre). Ha i suoi dadi: il resto della casa non cambia."""
+		if nome is None:
+			yield
+			return
+		self._segna()
+		prima = (self.m, self.tinte, self.rng, self._tinta, self._tinta_prec)
+		self.m, self.tinte, self.rng = self.pezzi.setdefault(nome, (Mesh(), [], random.Random(nome)))
+		self._tinta = self._tinta_prec = 1.0
+		yield
+		self._segna()
+		self._segna()
+		self.m, self.tinte, self.rng, self._tinta, self._tinta_prec = prima
 
 	# --- attrezzi ------------------------------------------------------------
 	def _tono(self, ampiezza: float = 0.07) -> None:
@@ -527,7 +546,14 @@ class Vestito:
 			self._tono(0.05)
 			self.pezzo([P(o.s0 - f - 0.08, o.y0 - 0.12), P(o.s1 + f + 0.08, o.y0 - 0.12), P(o.s1 + f + 0.08, o.y0), P(o.s0 - f - 0.08, o.y0)], muro.n, sp + 0.055, 0.025, rng.choice(CONCI))
 		if st.ruined:
-			self._assi_inchiodate(muro, o)
+			with self.altrove("finestre_vetri_prima" if st.lavori else None):
+				self._assi_inchiodate(muro, o)
+			if st.shutter_mat:
+				with self.altrove("finestre_scuri_prima" if st.lavori else None):
+					self._scuro_storto(muro, o)
+				if st.lavori:
+					with self.altrove("finestre_scuri_dopo"):
+						self._scuri(muro, o, f, sp)
 			return
 		if o.kind == "sbarre_cella":
 			return
@@ -565,11 +591,14 @@ class Vestito:
 			y0 = o.y0 + y * a
 			self._tono(0.12)
 			self.pezzo([P(o.s0 - 0.12, y0 - storta), P(o.s1 + 0.12, y0 + storta), P(o.s1 + 0.12, y0 + storta + 0.16), P(o.s0 - 0.12, y0 - storta + 0.16)], muro.n, 0.04, 0.01, self.rng.choice(LEGNI["legno_vecchio"]), 0.1)
-		if self.st.shutter_mat:
-			c = SCURI.get(self.st.shutter_mat, self.st.shutter_mat)
-			P = muro.point
-			x, y, k = o.s1 + 0.16, o.y0 - 0.12, 0.09
-			self.pezzo([P(x + k, y), P(x + k + w / 2, y + 0.05), P(x + w / 2, y + a + 0.05), P(x, y + a)], muro.n, 0.045, 0.01, c, 0.1)
+
+	def _scuro_storto(self, muro, o) -> None:
+		"""L'unico scuro rimasto, che pende da un cardine solo."""
+		w, a = o.s1 - o.s0, o.y1 - o.y0
+		c = SCURI.get(self.st.shutter_mat, self.st.shutter_mat)
+		P = muro.point
+		x, y, k = o.s1 + 0.16, o.y0 - 0.12, 0.09
+		self.pezzo([P(x + k, y), P(x + k + w / 2, y + 0.05), P(x + w / 2, y + a + 0.05), P(x, y + a)], muro.n, 0.045, 0.01, c, 0.1)
 
 	def _sporgenza(self, o) -> tuple[float, float]:
 		"""Larghezza e sporgenza della cornice di una finestra."""
@@ -687,28 +716,11 @@ class Vestito:
 					a, b = z + 0.008, z + w - 0.008
 					z += w
 					if any(sx == bx and math.hypot(d0 + 0.25 - bd, (a + b) / 2 - bz) < br for bx, bd, bz, br in buchi):
+						if st.lavori:
+							with self.altrove("tetto_piode_dopo"):
+								self._losa(falda, sx, r, d0, a, b, w, base, esp, lungo, "losa_a")
 						continue
-					j = rng.uniform(-0.045, 0.03)
-					sp = rng.uniform(0.045, 0.075)
-					testa = min(d0 + esp + 0.16, lungo + 0.04)
-					# la losa si appoggia su quella sotto: alta in gronda, bassa in testa
-					l0, l1 = base + 0.075 + rng.uniform(0, 0.018), base + 0.012
-					taglio = rng.uniform(0.03, 0.09)
-					giu = [(d0 + j + taglio, a), (d0 + j + rng.uniform(-0.01, 0.012), a + taglio * 1.3), (d0 + j + rng.uniform(-0.01, 0.012), b - taglio * 1.3), (d0 + j + taglio * rng.uniform(0.6, 1.2), b)]
-					su = [(testa, b), (testa, a)]
-					if w < 0.45:
-						giu = [(d0 + j + 0.02, a), (d0 + j, b)]
-					sotto = [falda(sx, d, zz, l0 if i < len(giu) else l1) for i, (d, zz) in enumerate(giu + su)]
-					sopra = [falda(sx, d, zz, (l0 if i < len(giu) else l1) + sp) for i, (d, zz) in enumerate(giu + su)]
-					c = rng.choice(LOSE)
-					# il muschio cresce a chiazze, verso la gronda e di più sulla falda in ombra
-					zm = (a + b) / 2
-					chiazza = math.sin(zm * 1.1 + fase[sx]) + 0.6 * math.sin(zm * 2.7 + 2 * fase[sx]) - r * 0.42
-					if chiazza > (0.1 if st.ruined else 0.75) and rng.random() < 0.75:
-						c = "losa_muschio"
-					self._tono(0.05)
-					self._segna()
-					self._lastra(sotto, sopra, c, r == 0)
+					self._losa(falda, sx, r, d0, a, b, w, base, esp, lungo, None, fase[sx])
 		# colmo: lose a capanna a cavallo delle due falde, un pezzo per volta
 		z = z0 - 0.09
 		while z < z1 + 0.05:
@@ -734,6 +746,32 @@ class Vestito:
 				self._tono(0.1)
 				self.ciuffo(falda(sx, d, zz, base + 0.2), rng.uniform(0.12, 0.17), rng.choice(PIETRE), 0.7)
 		self._gronde(falda, lungo, z0, z1, pend)
+
+	def _losa(self, falda, sx: int, r: int, d0: float, a: float, b: float, w: float, base: float, esp: float, lungo: float, nuova: str | None, fase: float = 0.0) -> None:
+		"""Una losa della fila `r`, da a a b lungo il tetto. `nuova` = il colore di una losa
+		appena rimessa, senza muschio."""
+		st, rng = self.st, self.rng
+		j = rng.uniform(-0.045, 0.03)
+		sp = rng.uniform(0.045, 0.075)
+		testa = min(d0 + esp + 0.16, lungo + 0.04)
+		# la losa si appoggia su quella sotto: alta in gronda, bassa in testa
+		l0, l1 = base + 0.075 + rng.uniform(0, 0.018), base + 0.012
+		taglio = rng.uniform(0.03, 0.09)
+		giu = [(d0 + j + taglio, a), (d0 + j + rng.uniform(-0.01, 0.012), a + taglio * 1.3), (d0 + j + rng.uniform(-0.01, 0.012), b - taglio * 1.3), (d0 + j + taglio * rng.uniform(0.6, 1.2), b)]
+		su = [(testa, b), (testa, a)]
+		if w < 0.45:
+			giu = [(d0 + j + 0.02, a), (d0 + j, b)]
+		sotto = [falda(sx, d, zz, l0 if i < len(giu) else l1) for i, (d, zz) in enumerate(giu + su)]
+		sopra = [falda(sx, d, zz, (l0 if i < len(giu) else l1) + sp) for i, (d, zz) in enumerate(giu + su)]
+		c = nuova or rng.choice(LOSE)
+		# il muschio cresce a chiazze, verso la gronda e di più sulla falda in ombra
+		zm = (a + b) / 2
+		chiazza = math.sin(zm * 1.1 + fase) + 0.6 * math.sin(zm * 2.7 + 2 * fase) - r * 0.42
+		if not nuova and chiazza > (0.1 if st.ruined else 0.75) and rng.random() < 0.75:
+			c = "losa_muschio"
+		self._tono(0.05)
+		self._segna()
+		self._lastra(sotto, sopra, c, r == 0)
 
 	def _lastra(self, sotto, sopra, colore, prima: bool) -> None:
 		"""Losa chiusa: sopra, sotto e bordi."""

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 
+import casa_zia
 from kit_casa import UP, House
 from lowpoly import Mesh, by_normal
 
@@ -214,38 +215,6 @@ def vano_latrina(wc: tuple) -> dict:
 	return {"x0": cx - 0.75, "x1": cx + 0.75, "z0": cz - 0.7, "z1": cz + 0.7, "y0": y, "y1": y + 2.2, "piano": 0}
 
 
-def materasso_lercio(m: Mesh, col: Mesh, x0: float, x1: float, z0: float, z1: float, y: float = 0.0) -> None:
-	"""Il letto del giocatore: un materasso sfondato buttato per terra su due bancali,
-	pieno di macchie, con una coperta militare appallottolata."""
-	m.box((x0, y, z0), (x1, y + 0.12, z1), "legno_vecchio")
-	m.box((x0 + 0.04, y + 0.12, z0 + 0.04), (x1 - 0.04, y + 0.3, z1 - 0.04), by_normal("faggio", "faggio_scuro"))
-	for k, (fx, fz, r) in enumerate(((0.3, 0.25, 0.16), (0.7, 0.6, 0.22), (0.4, 0.8, 0.12))):
-		mx, mz = x0 + (x1 - x0) * fx, z0 + (z1 - z0) * fz
-		m.prism_y((mx, 0, mz), r, 6, y + 0.3, y + 0.32, "macchia", rot=k)
-	m.box((x0 + 0.15, y + 0.3, z1 - 0.75), (x1 - 0.1, y + 0.42, z1 - 0.2), "verde_oliva")
-	col.box((x0, y, z0), (x1, y + 0.3, z1), "legno")
-
-
-def rubinetto_arrugginito(m: Mesh, col: Mesh, cx: float, z_wall: float, facing: int = 1) -> tuple:
-	"""Un vecchio lavandino di pietra, a 85 cm, con un tubo che esce dal muro e
-	un rubinetto di metallo chiaro macchiato di ruggine (si legge da lontano sul muro
-	sporco). facing: verso dove guarda (+1 = +Z). Restituisce dove si sta (x, z) e lo
-	yaw di chi beve (verso il muro)."""
-	z0, z1 = sorted((z_wall, z_wall + facing * 0.5))
-	m.box((cx - 0.38, 0, z0), (cx + 0.38, 0.85, z1), by_normal("pietra", "pietra"))
-	m.box((cx - 0.3, 0.7, z0 + 0.06), (cx + 0.3, 0.86, z1 - 0.06), "acqua")
-	zt = z_wall + facing * 0.05
-	m.box((cx - 0.03, 0.86, min(zt, zt + facing * 0.03)), (cx + 0.03, 1.25, max(zt, zt + facing * 0.03)), "acciaio")
-	m.box((cx - 0.03, 1.2, min(zt, zt + facing * 0.24)), (cx + 0.03, 1.25, max(zt, zt + facing * 0.24)), "acciaio")
-	m.box((cx - 0.08, 1.25, zt + facing * 0.1 - 0.02), (cx + 0.08, 1.29, zt + facing * 0.1 + 0.02), "acciaio")
-	# ruggine sul rubinetto e una colatura sul muro (a 2 cm dal muro)
-	m.box((cx - 0.035, 1.05, min(zt, zt + facing * 0.035) - 0.002), (cx + 0.035, 1.12, max(zt, zt + facing * 0.035) + 0.002), "ruggine")
-	zr = z_wall + facing * 0.02
-	m.box((cx - 0.1, 0.9, min(zr, zr + facing * 0.01)), (cx + 0.02, 1.15, max(zr, zr + facing * 0.01)), "ruggine")
-	col.box((cx - 0.38, 0, z0), (cx + 0.38, 0.85, z1), "pietra")
-	return (cx, z_wall + facing * 0.9, 0.0 if facing > 0 else math.pi)
-
-
 def secchio_bisogni(m: Mesh, col: Mesh, cx: float, cz: float) -> None:
 	"""Il secchio per... ci siamo capiti: latta ammaccata con un'asse di traverso,
 	dietro un lenzuolo appeso a una corda."""
@@ -320,7 +289,8 @@ def bancone(m: Mesh, col: Mesh, x0: float, x1: float, z_front: float, z_back_wal
 def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double_bed: bool = False) -> dict:
 	"""Arreda il piano terra (e il letto di sopra) di una casa del kit.
 
-	kind: "casa" (completa), "stalla" (stufa e credenza, niente frigo), "rovina" (solo un tavolo).
+	kind: "casa" (completa), "stalla" (stufa e credenza, niente frigo), "rovina" (la casa
+	della zia, solo con la pianta a stanze: tools/modelli/casa_zia.py).
 	double_bed: letto matrimoniale (1,5 m) per le case di una coppia (scheda 14).
 	Restituisce i punti per i luoghi, in coordinate del modello (x, y, z).
 	"""
@@ -340,28 +310,6 @@ def arreda_casa(house: House, extra: Mesh, col: Mesh, kind: str = "casa", double
 		"dentro": (door_x, 0.0, zi - 1.2),
 		"sedili": [],
 	}
-	if kind == "rovina":
-		tavolo(extra, col, mid + s * 0.3, -0.4)
-		panca(extra, col, mid + s * 0.95, -0.4)
-		# la vecchia credenza della zia, ancora in piedi
-		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
-		# per tirare avanti: un materasso lercio nell'angolo in fondo, il rubinetto
-		# arrugginito sul muro di fondo e il secchio dietro un lenzuolo (world/mobile_uso.gd)
-		mx1 = s * xi
-		mx0 = mx1 - s * 0.95
-		lo, hi = sorted((mx0, mx1))
-		materasso_lercio(extra, col, lo, hi, -zi + 0.1, -zi + 2.0)
-		house.mobili.append({"activity": "dormire", "name": "Materasso", "pos": ((lo + hi) / 2, 0.0, -zi + 1.05), "size": (0.95, 0.45, 1.9)})
-		tap_x = mid - s * 0.6
-		rubinetto_arrugginito(extra, col, tap_x, -zi, facing=1)
-		house.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Rubinetto", "pos": (tap_x, 0.0, -zi + 0.25), "size": (0.76, 1.3, 0.5)})
-		bx, bz = s * (xi - 0.35), 0.6
-		secchio_bisogni(extra, col, bx, bz)
-		# il lenzuolo sulla corda, tra il secchio e il resto della stanza
-		extra.box((s * xi - s * 0.8 - 0.01, 0.25, bz - 0.55), (s * xi - s * 0.8 + 0.01, 1.75, bz + 0.55), "crema")
-		extra.box((s * xi - s * 0.8 - 0.005, 1.75, bz - 0.6), (s * xi - s * 0.8 + 0.005, 1.77, bz + 0.6), "corteccia")
-		house.mobili.append({"activity": "gabinetto", "name": "Secchio", "pos": (bx, 0.0, bz), "size": (0.45, 0.6, 0.45)})
-		return punti
 	sedili = tavolata(extra, col, mid + s * 0.4, -0.3)
 	if True:  # anche il pastore si scalda e si fa da mangiare
 		stufa(extra, col, s * (xi - 0.4), -zi + 0.4, st.h_ground - 0.2)
@@ -437,17 +385,13 @@ def arreda_stanze(house: House, extra: Mesh, col: Mesh, kind: str, double_bed: b
 	cam = v["camera"]
 	cz0 = cam["z0"]
 	if kind == "rovina":
-		# lo stanzone: il tavolo e la credenza della zia, il materasso lercio in un angolo
+		# lo stanzone: il tavolo e la credenza della zia
 		tavolo(extra, col, mid + s * 0.3, (zk + zi) / 2)
 		panca(extra, col, mid + s * 0.95, (zk + zi) / 2)
 		house.contenitori.append({"kind": "credenza", "pos": (s * (xi - 0.24), 0.0, zi - 1.15), "rot": -s * math.pi / 2})
-		lo, hi = sorted((free, free - s * 0.95))
-		materasso_lercio(extra, col, lo, hi, zk + 0.1, zk + 2.0)
-		house.mobili.append({"activity": "dormire", "name": "Materasso", "pos": ((lo + hi) / 2, 0.0, zk + 1.05), "size": (0.95, 0.45, 1.9)})
-		# il rubinetto arrugginito sul tramezzo, il secchio dietro un lenzuolo nell'altro angolo
-		tap_x = mid - s * 0.3
-		rubinetto_arrugginito(extra, col, tap_x, zk, facing=1)
-		house.mobili.append({"activity": "bere", "alt": "sciacquarsi", "name": "Rubinetto", "pos": (tap_x, 0.0, zk + 0.25), "size": (0.76, 1.3, 0.5)})
+		# letto, stufa e acqua cambiano con i lavori del giocatore
+		casa_zia.arreda(house, extra, col, free, zk, mid - s * 0.3)
+		# il secchio dietro un lenzuolo, nell'altro angolo
 		bx, bz = s * (xi - 0.35), zi - 2.6
 		secchio_bisogni(extra, col, bx, bz)
 		extra.box((s * xi - s * 0.8 - 0.01, 0.25, bz - 0.55), (s * xi - s * 0.8 + 0.01, 1.75, bz + 0.55), "crema")

@@ -26,6 +26,14 @@ extends Resource
 ## Affetto in più quando la chiudi (oltre alla ricompensa), e peso del ricordo.
 @export var reward_affection: float = 8.0
 @export var memory_weight: float = 6.0
+## I modi di finirla (QuestEnding). Vuoto = una missione "a consegna", come i porcini:
+## si chiude portando le cose a chi l'ha data.
+@export var endings: Array[QuestEnding] = []
+## Oltre all'affetto: le condizioni perché chi la dà te la proponga (SceneGate sui
+## valori del dialogo: un segno, un'ora, un posto).
+@export var offer_when: Array[SceneGate] = []
+## La propone solo dopo che hai finito quest'altra missione (&"" = subito).
+@export var after: StringName = &""
 ## Le battute di ripiego per i momenti di QuestTalk.MOMENTS (le varianti per abitante
 ## stanno nel suo frasario, situazione "missione_<id>_<momento>").
 @export var lines: Dictionary = {}
@@ -52,4 +60,11 @@ func items_objective() -> QuestObjective:
 	for o in objectives:
 		if o.kind == QuestObjective.Kind.HAVE_ITEMS:
 			return o
+	return null
+
+
+func ending(ending_id: StringName) -> QuestEnding:
+	for e in endings:
+		if e != null and e.id == ending_id:
+			return e
 	return null

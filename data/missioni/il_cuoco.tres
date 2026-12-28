@@ -1,0 +1,220 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/quests/quest_ending.gd" id="1_gbu0q"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_effect.gd" id="2_yvh2k"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_gate.gd" id="3_ae41d"]
+[ext_resource type="Script" path="res://sim/quests/quest_objective.gd" id="4_uc44g"]
+[ext_resource type="Script" path="res://sim/quests/quest_definition.gd" id="5_37hxn"]
+
+[sub_resource type="Resource" id="Resource_7l4mx"]
+script = ExtResource("2_yvh2k")
+kind = &"pay"
+amount = 60.0
+
+[sub_resource type="Resource" id="Resource_w5tfm"]
+script = ExtResource("2_yvh2k")
+kind = &"trust"
+amount = 25.0
+
+[sub_resource type="Resource" id="Resource_xx8y1"]
+script = ExtResource("2_yvh2k")
+kind = &"regard"
+amount = 20.0
+
+[sub_resource type="Resource" id="Resource_w4bsq"]
+script = ExtResource("2_yvh2k")
+kind = &"remember"
+key = &"did_quest"
+amount = 10.0
+
+[sub_resource type="Resource" id="Resource_iq4gt"]
+script = ExtResource("3_ae41d")
+kind = &"denounced"
+key = &"miniera"
+
+[sub_resource type="Resource" id="Resource_yqsny"]
+script = ExtResource("1_gbu0q")
+id = &"verbale"
+title = "Il verbale"
+when = Array[ExtResource("3_ae41d")]([SubResource("Resource_iq4gt")])
+epilogue = "Hai denunciato il laboratorio della miniera. L'appuntato ha il caso che aspettava da anni: per Ernesto, il prete e il sindaco adesso parla la legge. Metà paese ti ringrazia, l'altra metà non ti saluta più."
+effects = Array[ExtResource("2_yvh2k")]([SubResource("Resource_7l4mx"), SubResource("Resource_w5tfm"), SubResource("Resource_xx8y1"), SubResource("Resource_w4bsq")])
+
+[sub_resource type="Resource" id="Resource_y4gyl"]
+script = ExtResource("2_yvh2k")
+kind = &"pay"
+amount = 30.0
+
+[sub_resource type="Resource" id="Resource_v45xu"]
+script = ExtResource("2_yvh2k")
+kind = &"trust"
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_feyqo"]
+script = ExtResource("2_yvh2k")
+kind = &"remember"
+key = &"did_quest"
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_vk0au"]
+script = ExtResource("3_ae41d")
+kind = &"denounced"
+key = &"roba_a_bill"
+
+[sub_resource type="Resource" id="Resource_orf7u"]
+script = ExtResource("1_gbu0q")
+id = &"il_vecchio"
+title = "Il vecchio con la barba"
+when = Array[ExtResource("3_ae41d")]([SubResource("Resource_vk0au")])
+epilogue = "All'appuntato hai dato solo Ernesto, per la roba venduta a Bill. Della miniera non hai detto niente: il prete e il sindaco restano dove sono."
+effects = Array[ExtResource("2_yvh2k")]([SubResource("Resource_y4gyl"), SubResource("Resource_v45xu"), SubResource("Resource_feyqo")])
+
+[sub_resource type="Resource" id="Resource_qr8tp"]
+script = ExtResource("2_yvh2k")
+kind = &"suspicion"
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_pao4i"]
+script = ExtResource("3_ae41d")
+kind = &"flag"
+key = &"quarto_del_giro"
+
+[sub_resource type="Resource" id="Resource_uehxl"]
+script = ExtResource("1_gbu0q")
+id = &"quarto_uomo"
+title = "Il quarto uomo"
+when = Array[ExtResource("3_ae41d")]([SubResource("Resource_pao4i")])
+epilogue = "Chi la fa lo sai benissimo: adesso lavori con loro. All'appuntato non dirai mai niente, e lui prima o poi si chiederà perché."
+effects = Array[ExtResource("2_yvh2k")]([SubResource("Resource_qr8tp")])
+
+[sub_resource type="Resource" id="Resource_4dtwg"]
+script = ExtResource("2_yvh2k")
+kind = &"pay"
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_0coe7"]
+script = ExtResource("2_yvh2k")
+kind = &"trust"
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_nb7y6"]
+script = ExtResource("2_yvh2k")
+kind = &"remember"
+key = &"did_quest"
+amount = 4.0
+
+[sub_resource type="Resource" id="Resource_vjegn"]
+script = ExtResource("3_ae41d")
+kind = &"clue"
+key = &"bill@roba_a_bill"
+
+[sub_resource type="Resource" id="Resource_bvd8m"]
+script = ExtResource("3_ae41d")
+kind = &"secret"
+key = &"roba_a_bill"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_gw8ha"]
+script = ExtResource("3_ae41d")
+kind = &"secret"
+key = &"miniera"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_728m0"]
+script = ExtResource("3_ae41d")
+any_of = Array[ExtResource("3_ae41d")]([SubResource("Resource_vjegn"), SubResource("Resource_bvd8m"), SubResource("Resource_gw8ha")])
+
+[sub_resource type="Resource" id="Resource_bb44g"]
+script = ExtResource("1_gbu0q")
+id = &"corriera"
+title = "Quello della corriera"
+npc = &"cuccurullo"
+label = "Viene da fuori, appuntato. La porta su uno con la corriera."
+when = Array[ExtResource("3_ae41d")]([SubResource("Resource_728m0")])
+line = "Quello della corriera. Si dà atto. E io che pensavo a un cuoco di qua... Peccato, era un bel caso. Metterò un uomo alla fermata. Cioè, mi ci metto io, che sono l'unico. Grazie lo stesso: tenga, per il disturbo."
+epilogue = "Hai mandato l'appuntato a guardare la fermata. È una mezza verità: di notte la montagna continua a fumare, e lui guarda dall'altra parte."
+effects = Array[ExtResource("2_yvh2k")]([SubResource("Resource_4dtwg"), SubResource("Resource_0coe7"), SubResource("Resource_nb7y6")])
+
+[sub_resource type="Resource" id="Resource_p15cp"]
+script = ExtResource("3_ae41d")
+kind = &"clue"
+key = &"bill@roba_a_bill"
+
+[sub_resource type="Resource" id="Resource_rlju1"]
+script = ExtResource("3_ae41d")
+kind = &"secret"
+key = &"roba_a_bill"
+at_least = 1.0
+
+[sub_resource type="Resource" id="Resource_sw2ej"]
+script = ExtResource("3_ae41d")
+kind = &"secret"
+key = &"miniera"
+at_least = 1.0
+
+[sub_resource type="Resource" id="Resource_p8cvt"]
+script = ExtResource("3_ae41d")
+any_of = Array[ExtResource("3_ae41d")]([SubResource("Resource_p15cp"), SubResource("Resource_rlju1"), SubResource("Resource_sw2ej")])
+
+[sub_resource type="Resource" id="Resource_am46w"]
+script = ExtResource("4_uc44g")
+id = &"bill"
+kind = 4
+text = "Scopri da chi compra Bill"
+hint = "Bill sta alla fermata della corriera. Parla solo con chi si fida, o quando non è in sé."
+when = Array[ExtResource("3_ae41d")]([SubResource("Resource_p8cvt")])
+
+[sub_resource type="Resource" id="Resource_ocv6s"]
+script = ExtResource("3_ae41d")
+kind = &"secret"
+key = &"miniera"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_vb3el"]
+script = ExtResource("4_uc44g")
+id = &"chi"
+kind = 4
+text = "Scopri chi la fa, e dove"
+hint = "Il martedì e il sabato notte qualcuno sale verso la miniera: seguilo senza farti vedere. Oppure guarda in chiesa il lunedì sera tardi, o tra le carte del municipio."
+when = Array[ExtResource("3_ae41d")]([SubResource("Resource_ocv6s")])
+
+[sub_resource type="Resource" id="Resource_yluoy"]
+script = ExtResource("3_ae41d")
+kind = &"secret"
+key = &"miniera"
+at_least = 3.0
+
+[sub_resource type="Resource" id="Resource_k46te"]
+script = ExtResource("4_uc44g")
+id = &"prova"
+kind = 4
+text = "Trova una prova"
+hint = "Con una prova l'appuntato ti crede di sicuro. A parole dipende da quanto si fida di te."
+optional = true
+when = Array[ExtResource("3_ae41d")]([SubResource("Resource_yluoy")])
+
+[sub_resource type="Resource" id="Resource_qcyhs"]
+script = ExtResource("4_uc44g")
+id = &"decidi"
+kind = 5
+text = "Decidi da che parte stare"
+hint = "Puoi denunciarli all'appuntato (parlando con lui, «Quello che so…»), mandarlo su una pista falsa, o andare a parlare con loro."
+
+[resource]
+script = ExtResource("5_37hxn")
+id = &"il_cuoco"
+title = "Troppo pulita"
+giver = &"cuccurullo"
+summary = "L'appuntato ha sequestrato una bustina a Bill: roba troppo pulita per venire dalla città. Qualcuno la fa qui vicino. A lui in paese non parla nessuno; con te sì."
+min_affection = 10.0
+ask_label = "Qualcosa non Le torna, appuntato?"
+turn_in_label = "Per quella bustina…"
+objectives = Array[ExtResource("4_uc44g")]([SubResource("Resource_am46w"), SubResource("Resource_vb3el"), SubResource("Resource_k46te"), SubResource("Resource_qcyhs")])
+reward_text = "Dipende da che parte stai"
+endings = Array[ExtResource("1_gbu0q")]([SubResource("Resource_yqsny"), SubResource("Resource_orf7u"), SubResource("Resource_uehxl"), SubResource("Resource_bb44g")])
+lines = {
+"accettata": "Uè, bravo. Cominci dal Bill: sta alla fermata. Io gliel'ho chiesto in dieci modi, e in dieci modi è stato zitto. A verbale non c'è niente: questa cosa resta tra me e Lei.",
+"offerta": "Si dà atto che Lei è uno che osserva. A me serve uno che osserva. Ho sequestrato una bustina al soggetto detto Bill. Roba troppo pulita: quella che sale dalla città arriva tagliata col gesso. Questa no. Questa la fanno qua vicino. A me in paese non parla nessuno: vedono la divisa e parlano del tempo. Con Lei parlano. Mi trovi chi la fa, e il sottoscritto se ne ricorda.",
+"promemoria": "Novità sul cuoco? Si ricordi: roba pulita, fatta vicino. Il Bill sa da chi la prende. E di notte, su per la montagna, ogni tanto c'è una luce che non è la luna.",
+"rifiutata": "Si dà atto del rifiuto. Peccato. Ci pensi: da queste parti un amico in caserma serve più dell'ombrello."
+}

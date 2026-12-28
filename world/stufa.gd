@@ -11,6 +11,9 @@ const FUEL_ID := &"legna"
 @export var hours_per_log := 3.0
 ## Ore di fuoco al massimo (non si riempie all'infinito).
 @export var max_hours := 9.0
+## Il lavoro della casa della zia che la rimette in funzione (&"" = funziona già): finché
+## non è finito non si accende.
+@export var needs_job: StringName = &""
 
 ## Ore di gioco totali in cui si spegne: lo stato sta in WorldState.fixtures (R1), così
 ## si salva e un domani un abitante può sapere se la stufa è accesa.
@@ -62,13 +65,23 @@ func is_lit() -> bool:
 	return GameClock.time.total_hours < _burn_until
 
 
+## Rotta finché il giocatore non finisce il lavoro che la rifà.
+func is_broken() -> bool:
+	return needs_job != &"" and not WorldState.house.is_done(needs_job)
+
+
 func interaction_hint() -> String:
+	if is_broken():
+		return "La stufa è rotta: prima va rifatta"
 	if is_lit():
 		return "E: aggiungi legna alla stufa"
 	return "E: accendi la stufa (serve legna)"
 
 
 func interact(by: Node) -> void:
+	if is_broken():
+		_say("Così non si accende: canna e focolare sono da rifare.")
+		return
 	var agent: AgentState = by.get(&"agent") if by != null else null
 	var log_item: ItemInstance = agent.inventory.find(FUEL_ID) if agent != null else null
 	if log_item == null:
