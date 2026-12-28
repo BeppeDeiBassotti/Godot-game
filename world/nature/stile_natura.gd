@@ -6,6 +6,7 @@ extends Node
 ## `world/sottobosco.gd`), il prato è in `world/nature/prato.gd`.
 
 const TERRAIN_SHADER := preload("res://world/nature/terreno_cartoon.gdshader")
+const GRASS_MARKS := preload("res://world/nature/segni_erba.png")
 ## Nodi il cui terreno prende il verde nuovo.
 const GROUND_ROOTS: Array[StringName] = [&"Terreno", &"Montagne"]
 ## Pezzi di strada in terreno.glb (tools/modelli/strade.py): rasoterra, niente ombra propria;
@@ -58,6 +59,7 @@ func _ground(scene: Node) -> void:
 				var sm := ShaderMaterial.new()
 				sm.shader = TERRAIN_SHADER
 				sm.set_shader_parameter(&"pal", old.albedo_texture)
+				sm.set_shader_parameter(&"segni", GRASS_MARKS)
 				mi.set_surface_override_material(s, sm)
 
 
