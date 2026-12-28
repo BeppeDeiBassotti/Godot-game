@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Erba
+- **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
+
+
 ### Vita degli abitanti
 - **A ognuno le sue paure** (PR #242): Giulia non regge le biciclette, Ottavio il fuoco, Ernesto la campana suonata fuori orario, Ettore il sangue. Quando gli capita davanti restano scossi per un'ora e te lo dicono; nel tempo libero girano alla larga da quello che temono.
 - **A ognuno il suo modo di andare nel panico** (PR #242): Rosa raduna la gente all'osteria, Don Livio corre in chiesa a pregare, Michele sparisce nel bosco, Chiara si porta dietro i bambini, il sindaco dà ordini e si chiude dentro per primo, Ettore si riprende presto. Prima correvano tutti a casa allo stesso modo.
