@@ -185,6 +185,13 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 	("masso_a", (150, 150, 154)),
 	("masso_b", (130, 132, 140)),
 	("masso_c", (168, 164, 160)),
+	# suolo.py: i verdi del prato attorno al paese e la terra nuda (sotto 0,12 di tinta: resta marrone)
+	("suolo_a", (88, 116, 70)),
+	("suolo_b", (68, 98, 64)),
+	("suolo_c", (104, 120, 70)),
+	("suolo_secco", (110, 106, 72)),
+	("zolla_a", (122, 106, 84)),
+	("zolla_b", (108, 92, 73)),
 ]
 # Natura (funghi, fiori, animali): caselle riservate da NATURA_START in poi, così chi
 # aggiunge colori in fondo a PALETTE non sposta questi (e viceversa).
@@ -327,6 +334,9 @@ class Mesh:
 		self.faces: list[tuple[list, str]] = []
 		# colore di ogni vertice, faccia per faccia (facoltativo): moltiplica la palette
 		self.colori: list | None = None
+		# una pelle sola, come il terreno: nessuna faccia sta sopra un'altra, quindi save_glb
+		# salta la ricerca delle facce complanari (che su un prato piano dura minuti)
+		self.pelle = False
 
 	def face(self, pts, color) -> None:
 		n = newell(pts)
@@ -485,7 +495,7 @@ class GlbWriter:
 		return len(self.accessors) - 1
 
 
-def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool, colori=None) -> dict:
+def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool, colori=None, decimali: int | None = None) -> dict:
 	pos, nrm, uv, idx = [], [], [], []
 	for pts, name in faces:
 		n = newell(pts)
@@ -497,6 +507,9 @@ def _primitive(writer: GlbWriter, faces, material: int | None, with_uv: bool, co
 			uv.append(t)
 		for i in range(1, len(pts) - 1):
 			idx += [base, base + i, base + i + 1]
+	if decimali is not None:
+		pos = [tuple(round(c, decimali) for c in p) for p in pos]
+		nrm = [tuple(round(c, decimali) for c in n) for n in nrm]
 	if colori is not None:
 		# le case pesano: al decimo di millimetro non si vede, e il file si comprime molto meglio
 		pos = [tuple(round(c, 4) for c in p) for p in pos]
@@ -674,6 +687,8 @@ def save_glb(path: Path, nodes: list[tuple[str, Mesh, bool]], palette_uri: str =
 		prims = []
 		if visible and mesh.colori is not None:
 			prims.append(_primitive(w, mesh.faces, 2, True, mesh.colori))
+		elif visible and mesh.pelle:
+			prims.append(_primitive(w, mesh.faces, 0, True, None, 3))
 		elif visible:
 			faces = taglia_coplanari(mesh.faces) if a_filo else fix_coplanar(mesh.faces)
 			solid = [f for f in faces if f[1] != GLASS]

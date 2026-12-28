@@ -16,6 +16,7 @@ import numpy as np
 
 import fiume
 import strade
+import suolo
 from lowpoly import Mesh, newell
 
 SIZE = 1000.0  # lato del terreno in metri
@@ -475,7 +476,7 @@ def road_points(direction: int) -> list:
 
 
 def build_terrain() -> tuple:
-	"""Restituisce (terreno, strade e piazza, i loro sassi e ciuffi, collisione delle strade,
+	"""Restituisce (terreno lontano, terreno fine attorno al paese, strade e piazza, i loro sassi e ciuffi, collisione delle strade,
 	il torrente di `fiume.build`)."""
 	n = int(SIZE / CELL)
 	xs = np.linspace(-SIZE / 2, SIZE / 2, n + 1)
@@ -492,8 +493,12 @@ def build_terrain() -> tuple:
 	# bordo di strade e sentieri
 	verge = path_distance(X, Z)
 	terrain = Mesh()
+	ground = strade.Ground(X, Z, H, SIZE, CELL)
+	near, pebbles, ground = suolo.build(sys.modules[__name__], ground)
 	for i in range(n):
 		for j in range(n):
+			if suolo.covers(i, j, n):
+				continue
 			a = (X[i, j], H[i, j], Z[i, j])
 			b = (X[i + 1, j], H[i + 1, j], Z[i + 1, j])
 			c = (X[i + 1, j + 1], H[i + 1, j + 1], Z[i + 1, j + 1])
@@ -507,9 +512,9 @@ def build_terrain() -> tuple:
 					tri = tuple(reversed(tri))
 					nrm = newell(tri)
 				terrain.faces.append((list(tri), _terrain_color(tri, nrm, cn, fn, near_path)))
-	ground = strade.Ground(X, Z, H, SIZE, CELL)
 	roads, road_details, road_col = strade.build(CORRIDORS, ground, ROAD_W)
-	return terrain, roads, road_details, road_col, fiume.build(sys.modules[__name__], ground)
+	road_details.faces.extend(pebbles.faces)
+	return terrain, near, roads, road_details, road_col, fiume.build(sys.modules[__name__], ground)
 
 
 def build_river(step: float = 6.0) -> Mesh:
