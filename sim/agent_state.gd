@@ -49,6 +49,8 @@ var satisfaction: float = 70.0
 var mood_bonus: float = 0.0
 ## Quante volte la vescica ha ceduto (NeedRules.hardship): l'HUD se ne accorge da qui.
 var accidents: int = 0
+## Ore da sveglio in cui ci si stanca ancora di meno dopo una buona notte (HouseComfort).
+var rested_hours: float = 0.0
 ## Salute e malesseri (avvelenamenti da funghi): sim/nature/agent_condition.gd.
 var condition := AgentCondition.new()
 ## La barra rapida (tasti 1–6): quali oggetti dell'inventario stanno a portata di mano.
@@ -303,7 +305,7 @@ func to_dict() -> Dictionary:
 			"personality_axis": String(n.personality_axis), "weight": n.weight}
 	return {"inventory": inventory.to_dict(), "hands": hands, "hotbar": hotbar.to_dict(),
 		"needs": need_rows, "satisfaction": satisfaction, "mood_bonus": mood_bonus,
-		"accidents": accidents, "money": money, "condition": condition.to_dict(),
+		"accidents": accidents, "rested_hours": rested_hours, "money": money, "condition": condition.to_dict(),
 		"worn": worn.to_dict(), "dressed": dressed}
 
 
@@ -331,6 +333,7 @@ func load_dict(d: Dictionary) -> void:
 	satisfaction = float(d.get("satisfaction", satisfaction))
 	mood_bonus = float(d.get("mood_bonus", 0.0))
 	accidents = int(d.get("accidents", 0))
+	rested_hours = float(d.get("rested_hours", 0.0))
 	if d.has("money"):
 		money = int(d["money"])
 		money_changed.emit(money)

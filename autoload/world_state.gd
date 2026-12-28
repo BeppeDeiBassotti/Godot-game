@@ -664,6 +664,7 @@ func _tick_player(now: float) -> void:
 		_player_last_hours = now
 		return
 	NeedRules.step(agent, now - _player_last_hours, player_doing)
+	house_works.warm_up(agent, now - _player_last_hours)
 	SubstanceRules.step(agent, now - _player_last_hours, now)  # la canapa mette fame, la cocaina tiene svegli
 	_player_last_hours = now
 

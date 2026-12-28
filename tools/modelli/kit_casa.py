@@ -64,6 +64,9 @@ class Style:
 	door_s: float = 0.65  # posizione della porta lungo la facciata (0..1)
 	chimney: bool = True
 	ruined: bool = False
+	# i pezzi che cambiano con i lavori del giocatore (House.pezzo) si salvano a parte, in
+	# due versioni: com'è prima e com'è dopo ogni lavoro (tools/modelli/casa_zia.py)
+	lavori: bool = False
 	cellar: bool = False  # cantina chiusa nel sottoscala (scala vuota sotto, con la porta)
 	glass: bool = True
 	open_window: bool = True  # una finestra del piano terra apribile (ingresso alternativo)
@@ -114,6 +117,7 @@ class House:
 		self.windows: list[dict] = []
 		self.cellar: dict = {}
 		self.pavimenti: list[tuple] = []  # (x0, z0, x1, z1, quota, materiale): li veste vestito_casa.Interni
+		self.pezzi: dict[str, Mesh] = {}  # "<lavoro>_prima" / "<lavoro>_dopo" -> modello (Style.lavori)
 		self.annessi: list[tuple] = []  # costruzioni piccole con lo stesso vestito: (House, posizione)
 		self.torri: list[tuple] = []  # campanili: (x, z, mezzo lato, y0, y1, guglia da, a, cornici)
 		# contenitori apribili: {"kind", "pos" (x, y, z), "rot" (radianti attorno a Y)}
@@ -123,6 +127,8 @@ class House:
 		self.mobili: list[dict] = []
 		# stufa a legna (x, z) da accendere (world/stufa.gd), se c'è
 		self.stufa: tuple | None = None
+		# il lavoro che la rimette in funzione ("" = funziona già)
+		self.stufa_lavoro = ""
 		# tutte le aperture dei muri esterni, per lato, in quote assolute (piano terra e
 		# piano alto insieme): le legge chi disegna l'aspetto di fuori
 		self.aperture: dict[str, list[Opening]] = {"front": [], "back": [], "right": [], "left": []}
@@ -144,6 +150,10 @@ class House:
 		self.h_eave = st.h_ground + st.h_upper
 		self.tan = math.tan(math.radians(st.pitch_deg))
 		self.h_ridge = self.h_eave + (W / 2) * self.tan
+
+	def pezzo(self, nome: str) -> Mesh:
+		"""Il pezzo di casa che si vede solo prima o solo dopo un lavoro ("tetto_piode_dopo")."""
+		return self.pezzi.setdefault(nome, Mesh())
 
 	# --- muri con aperture -------------------------------------------------
 	def wall_segment(self, wall: Wall, y0: float, y1: float, openings: list[Opening], out_mat: str, in_mat: str, collide: bool = True) -> None:
@@ -200,6 +210,8 @@ class House:
 		mid = -t / 2
 		# cornice, davanzale, scuri e assi inchiodate li disegna vestito_casa.py
 		if st.ruined:
+			if st.lavori:
+				self._glazing(wall, o, cs, cy, mid, w, h, self.pezzo("finestre_vetri_dopo"), self.pezzo("finestre_vetri_dopo_Vetri"))
 			return
 		if o.kind == "sbarre_cella":
 			return  # niente vetro né scuri: le sbarre le mette world/sbarre_cella.gd
@@ -212,14 +224,14 @@ class House:
 				"width": w - 0.04, "height": h - 0.02, "mat": "legno_scuro",
 			})
 		else:
-			self._glazing(wall, o, cs, cy, mid, w, h)
+			self._glazing(wall, o, cs, cy, mid, w, h, self.vis, self.glass if st.glass else None)
 
-	def _glazing(self, wall: Wall, o: Opening, cs: float, cy: float, mid: float, w: float, h: float) -> None:
+	def _glazing(self, wall: Wall, o: Opening, cs: float, cy: float, mid: float, w: float, h: float, vis: Mesh, glass: Mesh | None) -> None:
 		# vetro e telaio a croce
-		if self.st.glass:
-			self.glass.obox(wall.point(cs, cy, mid), wall.u, UP, w, h, 0.02, GLASS)
-		self.vis.obox(wall.point(cs, cy, mid), wall.u, UP, 0.05, h, 0.06, "legno_scuro")
-		self.vis.obox(wall.point(cs, cy + h * 0.1, mid), wall.u, UP, w, 0.05, 0.06, "legno_scuro")
+		if glass is not None:
+			glass.obox(wall.point(cs, cy, mid), wall.u, UP, w, h, 0.02, GLASS)
+		vis.obox(wall.point(cs, cy, mid), wall.u, UP, 0.05, h, 0.06, "legno_scuro")
+		vis.obox(wall.point(cs, cy + h * 0.1, mid), wall.u, UP, w, 0.05, 0.06, "legno_scuro")
 
 	def door(self, wall: Wall, o: Opening, leaf_mat: str | None = None) -> None:
 		st = self.st
@@ -603,17 +615,22 @@ class House:
 		y_low = self.h_eave - ov * self.tan
 		z0, z1 = -D / 2 - ov, D / 2 + ov
 		color = by_normal("fuliggine", "legno_scuro", "legno_scuro")
-		segments = [(z0, z1)]
+		segments = tutti = [(z0, z1)]
 		if st.ruined:
 			# tetto bucato: mancano alcune file di piode
 			step = (z1 - z0) / 6
-			segments = [(z0 + i * step, z0 + (i + 1) * step) for i in range(6) if i not in (2, 4)]
+			tutti = [(z0 + i * step, z0 + (i + 1) * step) for i in range(6)]
+			segments = [f for i, f in enumerate(tutti) if i not in (2, 4)]
 		for sign in (-1, 1):
-			for a, b in segments:
-				if st.ruined and sign > 0 and a > 0:
+			for a, b in tutti:
+				rotto = (a, b) not in segments or (st.ruined and sign > 0 and a > 0)
+				if rotto and not st.lavori:
 					continue
 				prof = [(sign * x_e, y_low, a), (0.0, self.h_ridge, a), (0.0, self.h_ridge + deck, a), (sign * x_e, y_low + deck, a)]
-				self.vis.extrude(prof, (0, 0, b - a), color)
+				# dove il tetto è bucato il tavolato nuovo, d'assi chiare, arriva con il lavoro
+				(self.pezzo("tetto_travi_dopo") if rotto else self.vis).extrude(prof, (0, 0, b - a), "asse_miele_c" if rotto else color)
+				if rotto:
+					self._travetti(sign, (a + b) / 2)
 			prof = [(sign * x_e, y_low, z0), (0.0, self.h_ridge, z0), (0.0, self.h_ridge + rt, z0), (sign * x_e, y_low + rt, z0)]
 			self.col.extrude(prof, (0, 0, z1 - z0), "pietra")
 		# travi (puntoni) sotto le piode, visibili da dentro e dai buchi
@@ -626,6 +643,19 @@ class House:
 				dirv = norm(sub(b, a))
 				length = math.dist(a, b)
 				self.vis.obox(mid, dirv, (0, 0, 1), length, 0.12, 0.12, "trave")
+
+	def _travetti(self, sign: int, z: float) -> None:
+		"""Un travetto della parte bucata del tetto: spezzato a metà prima del lavoro, nuovo dopo."""
+		a = (sign * (self.st.width / 2 - 0.1), self.h_eave - 0.12 + 0.1 * self.tan, z)
+		b = (0.0, self.h_ridge - 0.02, z)
+		dirv = norm(sub(b, a))
+		length = math.dist(a, b)
+		self.pezzo("tetto_travi_dopo").obox(mul(add(a, b), 0.5), dirv, (0, 0, 1), length, 0.13, 0.13, "asse_miele_b")
+		rotto = self.pezzo("tetto_travi_prima")
+		rotto.obox(add(a, mul(dirv, length * 0.17)), dirv, (0, 0, 1), length * 0.34, 0.12, 0.12, "trave")
+		# il moncone di sopra ha ceduto e pende verso il basso
+		giu = norm(add(mul(dirv, -1.0), (0, -0.45, 0)))
+		rotto.obox(add(b, mul(giu, length * 0.15)), giu, (0, 0, 1), length * 0.3, 0.12, 0.12, "legno_vecchio")
 
 	def balcony_front(self) -> None:
 		st = self.st

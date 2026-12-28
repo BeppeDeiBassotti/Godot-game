@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Casa della zia
+- **Ogni lavoro finito si vede** (PR #367): il buco nel tetto si chiude, prima con le assi nuove e poi con le piode; i vetri prendono il posto delle assi inchiodate; gli scuri tornano dritti; il materasso sui bancali diventa un letto vero; tubi e rubinetto nuovi; la stufa arrugginita torna a funzionare.
+- **E fa vivere meglio** (PR #367): in un letto buono si recupera di più e, dopo una buona notte, ci si stanca meno per mezza giornata; con la casa calda si guarisce dormendo; l'acqua pulita disseta di più. Nella casa in rovina invece si dorme e ci si lava peggio di prima.
+- **La stufa di casa si accende** (PR #367): quando canna e focolare sono rifatti, con un pezzo di legna. Scalda, cura, tira su il morale e fa fumare il camino.
+- **La finestra dei lavori dice a cosa serve ogni lavoro** (PR #367), e al risveglio leggi com'è andata la notte.
+
 ### Missioni
 - **Cinque missioni nuove sui segreti del paese** (PR #368): Tóni vuole sapere perché da tre anni non gli arriva la posta, Chiara aspetta una lettera che non arriva, Gigi perde a carte ogni giovedì sempre con il dottore, a Ines è sparito il ditale d'argento, e l'appuntato cerca chi fa la roba di Bill. Te le chiedono quando gli stai abbastanza simpatico.
 - **Più modi di finirle, e la scelta pesa** (PR #368): scoperta la cosa decidi tu a chi dirla. A chi te l'ha chiesto, al colpevole (che può rimediare, o pagarti), a Rosa che lo racconta a tutti, all'appuntato; oppure menti. Ogni finale lascia cose diverse: liti, amicizie, soldi, la maestra che parte, tre arresti.

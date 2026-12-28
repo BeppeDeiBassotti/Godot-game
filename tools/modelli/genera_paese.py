@@ -780,6 +780,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				f'[node name="stufa_{name}" type="StaticBody3D" parent="Navigazione/Contenitori"]\n'
 				f"transform = {tr(x + dx, 0.0, z + dz, th)}\n"
 				f'script = ExtResource("{sc.res("res://world/stufa.gd", "Script")}")'
+				+ (f'\nneeds_job = &"{house.stufa_lavoro}"' if house.stufa_lavoro else "")
 			)
 			sc.node(
 				f'[node name="Forma" type="CollisionShape3D" parent="Navigazione/Contenitori/stufa_{name}"]\n'
@@ -869,6 +870,12 @@ def main() -> None:
 		where[name] = (x, z, th, house.punti)
 		controlla_terreno(name, house, x, z, th)
 		sc.instance(name, f"{nav}/Case", f"{M}{name}.glb", tr(x, 0.0, z, th), muri(house))
+		if house.st.lavori:
+			# i pezzi che cambiano con i lavori del giocatore, e da dove esce il fumo del camino
+			sc.instance("Lavori", f"{nav}/Case/{name}", f"{M}{name}_lavori.glb", tr(0.0, 0.0, 0.0, 0.0),
+				f'script = ExtResource("{sc.res("res://world/aspetto_casa.gd", "Script")}")\n'
+				f"chimney = Vector3({house.st.width / 4:.3f}, {house.h_ridge + 1.05:.3f}, {-house.st.depth / 4:.3f})\n"
+				f'stove_id = &"stufa_{name}"')
 	bx, bz, b_th = BAITA
 	houses["baita_margaro"] = builders["baita_margaro"]()[0]
 	vasi_di_gerani(houses["baita_margaro"])
