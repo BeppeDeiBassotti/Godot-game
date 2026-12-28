@@ -199,6 +199,36 @@ func test_waiting_before_a_shared_start_does_not_count() -> void:
 	assert_almost(float(mass["started_at"]), 10.0)
 
 
+func test_when_the_mass_is_over_everybody_gets_up() -> void:
+	var mass := _action(&"messa", &"scopo", 8.0)
+	mass.duration_hours = 1.5
+	var sit := _action(&"riposare", &"energia", 2.0)
+	sit.base_weight = 0.1
+	var mind := _mind([_need(&"scopo", 70.0), _need(&"energia", 90.0)], [mass, sit])
+	var ctx := _ctx(9.4)
+	var entry := mind.agenda.add(&"messa", "Messa", [&"messa"] as Array[StringName], 10.0, 1.0, 0.8, 0.5)
+	entry["together"] = true
+	for i in 18:  # dalle 9:24 alle 11:12, arrivato in anticipo
+		mind.tick(0.1, ctx)
+		_advance(ctx, 0.1)
+	assert_eq(entry["outcome"], "RESPECTED")
+	assert_eq(mind.current.id, &"riposare", "finita la messa non ne comincia un'altra da solo")
+
+
+func test_nobody_goes_to_bed_before_time_unless_exhausted() -> void:
+	var sleep := _action(&"dormire", &"energia", 14.0)
+	sleep.animation = &"dormire"
+	var c := Curve.new()
+	for pt: Array in [[0.0, 1.0], [7.0, 1.0], [8.0, 0.0], [21.0, 0.0], [22.0, 1.0], [24.0, 1.0]]:
+		c.add_point(Vector2(pt[0] / 24.0, pt[1]), 0, 0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+	sleep.routine_bonus = c
+	var mind := _mind([_need(&"energia", 60.0)], [sleep])
+	assert_true(SleepRules.too_early(mind, sleep, 18.75), "alle 18:45, non stanco: niente letto")
+	assert_false(SleepRules.too_early(mind, sleep, 23.0), "alle 23 sì")
+	mind.needs[&"energia"].value = 20.0
+	assert_false(SleepRules.too_early(mind, sleep, 18.75), "chi crolla va a letto anche presto")
+
+
 func test_the_villagers_cards_say_it() -> void:
 	var livio: NpcDefinition = load("res://data/npcs/don_livio.tres")
 	assert_eq(livio.short_name, "Don Livio")

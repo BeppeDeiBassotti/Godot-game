@@ -897,8 +897,10 @@ func add_daily_sense(d: NpcDefinition) -> NpcDefinition:
 			c.alternatives = c.alternatives.filter(func(x: StringName) -> bool: return x != &"pranzo_osteria")
 	if ids.has(&"scuola") or ids.has(&"insegnare"):
 		if not ids.has(&"ricreazione"):
-			d.actions.append(act(T, &"ricreazione", "La ricreazione in piazza", &"guardarsi_intorno", &"piazzetta", 0.25, 0.0, {&"divertimento": 15.0, &"socialita": 8.0}, [days(LUN_SAB), window(10.25, 11.0)], []))
-			d.schedule.append(commit(&"ricreazione", "Ricreazione", &"ricreazione", 10.5, 0.25, 0.4, LUN_SAB, 0.25))
+			d.actions.append(act(T, &"ricreazione", "La ricreazione in piazza", &"guardarsi_intorno", &"piazzetta", 0.25, 0.0, {&"divertimento": 15.0, &"socialita": 8.0}, [days(LUN_SAB), window(10.25, 11.4)], []))
+			var pausa := commit(&"ricreazione", "Ricreazione", &"ricreazione", 10.5, 0.25, 0.4, LUN_SAB, 0.6)
+			pausa.together = true  # escono tutti alle dieci e mezza
+			d.schedule.append(pausa)
 	# chi resta solo cerca qualcuno; chi non ha concluso niente si mette a sistemare casa
 	if not ids.has(&"compagnia") and d.home_place != &"" and d.id != &"bill":
 		d.actions.append(act(T, &"compagnia", "Cercare due chiacchiere in piazza", &"parlare", &"piazzetta", 0.75, 0.45, {&"socialita": 22.0, &"divertimento": 6.0}, [need_c(&"socialita"), window(9.0, 20.5)], []))
@@ -1050,7 +1052,7 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.5, TUTTI, 1.0, PASTO),  # con l'Ines e Michele
 		commit(&"legna", "Legna", &"legna", 14.0, 0.9, 0.4, LUN_SAB, 1.0),
 		commit(&"intaglio", "Intaglio", &"intagliare", 15.5, 2.0, 0.5, TUTTI, 1.0),
-		commit(&"cena", "Cena", &"mangiare", 18.75, 0.5, 0.4, TUTTI, 0.75, PASTO),  # tutti e tre, anche prima della miniera
+		commit(&"cena", "Cena", &"mangiare", 19.0, 0.5, 0.4, TUTTI, 0.5, PASTO),  # tutti e tre, anche prima della miniera; alle 19 per lasciare libero il tardo pomeriggio
 		# le sere di martedì e sabato niente osteria: a letto con le galline (vedi sotto)
 		commit(&"osteria", "Osteria", &"osteria", 19.5, 1.25, 0.4, [0, 2, 3, 4, 6], 1.0),
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.8, GIOVEDI),
@@ -1093,7 +1095,7 @@ func ines() -> NpcDefinition:
 		commit(&"cucina", "Cucinare il pranzo", &"cucinare", 11.0, 0.9, 0.6, TUTTI, 0.75),
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.5, TUTTI, 1.0, PASTO),
 		commit(&"piazza", "Rammendo in piazza", &"rammendare", 15.0, 1.5, 0.5, LUN_SAB, 1.0),
-		commit(&"cena", "Cena", &"mangiare", 18.75, 0.5, 0.4, TUTTI, 0.75, PASTO),
+		commit(&"cena", "Cena", &"mangiare", 19.0, 0.5, 0.4, TUTTI, 0.75, PASTO),
 		bedtime(22.5),
 	]
 	d.life_goal = "Tenere insieme la famiglia, e che Michele un giorno parli"
@@ -1133,7 +1135,7 @@ func michele() -> NpcDefinition:
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.6, TUTTI, 1.0, PASTO),
 		commit(&"compiti", "I compiti", &"compiti", 14.0, 0.6, 0.5, LUN_SAB, 0.75),
 		commit(&"bosco", "Il bosco", &"bosco", 15.5, 2.0, 0.5, TUTTI, 1.0),
-		commit(&"cena", "Cena", &"mangiare", 18.75, 0.5, 0.5, TUTTI, 0.75),
+		commit(&"cena", "Cena", &"mangiare", 19.0, 0.5, 0.5, TUTTI, 0.75),
 		commit(&"bosco_notte", "Il bosco di notte", &"bosco_notte", 23.0, 0.9, 0.8, TUTTI, 0.75),
 		bedtime(0.5),
 	]

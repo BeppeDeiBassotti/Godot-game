@@ -53,6 +53,8 @@ static func close_commitments(mind: NpcMind, ctx: WorldContext) -> void:
 		if MealRules.skipped_gladly(mind, e):
 			mind.commitment_resolved.emit(e)
 			continue  # il pranzo saltato da sazio non è una mancanza
+		if e.has("together") and mind.current != null and (e["actions"] as Array).has(String(mind.current.id)):
+			mind.finish_current()  # una cosa fatta insieme finisce per tutti: non ne fa un'altra ora da solo
 		SocialIntentions.after_gathering(mind, e, now)
 		var importance: float = e["importance"]
 		mind.agent.add_mood(Agenda.mood_effect(e))

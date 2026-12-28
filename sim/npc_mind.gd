@@ -579,6 +579,12 @@ func _current_is_finished() -> bool:
 		or current_total >= current.duration_hours + GIVE_UP_EXTRA_HOURS
 
 
+## Quello che stava facendo è finito adesso (la messa è finita: ci si alza tutti insieme).
+func finish_current() -> void:
+	if current != null:
+		current_elapsed = maxf(current_elapsed, current.duration_hours)
+
+
 ## Cambia azione adesso, da fuori (MindPilot.apply_now: la decisione del modello).
 func switch_to(action: NpcAction, ctx: WorldContext) -> void:
 	_set_current(action, ctx)
@@ -611,6 +617,8 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 	for a in actions:
 		var mood := MoodRules.action_factor(self, a, ctx, now)
 		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood * DayFlavor.action_factor(self, a, ctx)
+		if SleepRules.too_early(self, a, fposmod(now, 24.0)):
+			s = 0.0  # non è ora e non crolla: a letto ci va solo se lo chiama l'agenda
 		var again := RepeatRules.willingness(self, a, now)
 		if again < 1.0 and s > 0.0:
 			just_done.append([s, a])  # appena fatta: per un po' niente (RepeatRules)

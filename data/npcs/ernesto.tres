@@ -325,6 +325,51 @@ target_place = &"casa_ernesto"
 duration_hours = 0.75
 animation = &"scrivere"
 
+[sub_resource type="Resource" id="Resource_iatw7"]
+script = ExtResource("3_xpe4c")
+need_id = &"socialita"
+
+[sub_resource type="Resource" id="Resource_u1u0c"]
+script = ExtResource("4_jrx67")
+open_hour = 9.0
+close_hour = 20.5
+
+[sub_resource type="Resource" id="Resource_3a6vl"]
+script = ExtResource("5_6waec")
+id = &"compagnia"
+display_name = "Cercare due chiacchiere in piazza"
+base_weight = 0.45
+considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_iatw7"), SubResource("Resource_u1u0c")])
+satisfies = {
+&"divertimento": 6.0,
+&"socialita": 22.0
+}
+target_place = &"piazzetta"
+duration_hours = 0.75
+animation = &"parlare"
+
+[sub_resource type="Resource" id="Resource_1mewo"]
+script = ExtResource("3_xpe4c")
+need_id = &"scopo"
+
+[sub_resource type="Resource" id="Resource_jpwg1"]
+script = ExtResource("4_jrx67")
+open_hour = 8.0
+close_hour = 20.5
+
+[sub_resource type="Resource" id="Resource_yeu76"]
+script = ExtResource("1_x545o")
+id = &"lavoretti"
+display_name = "Sistemare le cose di casa"
+base_weight = 0.4
+considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_1mewo"), SubResource("Resource_jpwg1")])
+satisfies = {
+&"scopo": 18.0
+}
+target_place = &"casa_ernesto"
+duration_hours = 0.75
+animation = &"armeggiare"
+
 [sub_resource type="Curve" id="Curve_dj0ou"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5, 0.1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 3
@@ -566,51 +611,6 @@ satisfies = {
 }
 target_place = &"osteria"
 animation = &"bere_seduto"
-
-[sub_resource type="Resource" id="Resource_iatw7"]
-script = ExtResource("3_xpe4c")
-need_id = &"socialita"
-
-[sub_resource type="Resource" id="Resource_u1u0c"]
-script = ExtResource("4_jrx67")
-open_hour = 9.0
-close_hour = 20.5
-
-[sub_resource type="Resource" id="Resource_3a6vl"]
-script = ExtResource("5_6waec")
-id = &"compagnia"
-display_name = "Cercare due chiacchiere in piazza"
-base_weight = 0.45
-considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_iatw7"), SubResource("Resource_u1u0c")])
-satisfies = {
-&"divertimento": 6.0,
-&"socialita": 22.0
-}
-target_place = &"piazzetta"
-duration_hours = 0.75
-animation = &"parlare"
-
-[sub_resource type="Resource" id="Resource_1mewo"]
-script = ExtResource("3_xpe4c")
-need_id = &"scopo"
-
-[sub_resource type="Resource" id="Resource_jpwg1"]
-script = ExtResource("4_jrx67")
-open_hour = 8.0
-close_hour = 20.5
-
-[sub_resource type="Resource" id="Resource_yeu76"]
-script = ExtResource("1_x545o")
-id = &"lavoretti"
-display_name = "Sistemare le cose di casa"
-base_weight = 0.4
-considerations = Array[ExtResource("2_ywqdo")]([SubResource("Resource_1mewo"), SubResource("Resource_jpwg1")])
-satisfies = {
-&"scopo": 18.0
-}
-target_place = &"casa_ernesto"
-duration_hours = 0.75
-animation = &"armeggiare"
 
 [sub_resource type="Resource" id="Resource_l8wsl"]
 script = ExtResource("9_30f1e")
@@ -956,9 +956,8 @@ id = &"cena"
 label = "Cena"
 action_id = &"mangiare"
 alternatives = Array[StringName]([&"pranzo_osteria", &"pranzo_sacco"])
-start_hour = 18.75
+start_hour = 19.0
 duration_hours = 0.5
-tolerance_hours = 0.75
 importance = 0.4
 
 [sub_resource type="Resource" id="Resource_et4v2"]
@@ -1027,7 +1026,7 @@ description = "Ex minatore. Burbero, leale, orgoglioso. Vuole che nessuno riapra
 personality = SubResource("Resource_etoqq")
 home_place = &"casa_ernesto"
 needs = Array[ExtResource("6_n2m2x")]([SubResource("Resource_fmuqd"), SubResource("Resource_r5kv6"), SubResource("Resource_25ltq"), SubResource("Resource_3porc"), SubResource("Resource_o6646"), SubResource("Resource_y0agh"), SubResource("Resource_re4ww"), SubResource("Resource_efiba")])
-actions = Array[ExtResource("1_x545o")]([SubResource("Resource_3miac"), SubResource("Resource_2crlu"), SubResource("Resource_k74u2"), SubResource("Resource_clptg"), SubResource("Resource_lybw3"), SubResource("Resource_gxkfl"), SubResource("Resource_uh0yx"), SubResource("Resource_2l724"), SubResource("Resource_e2df3"), SubResource("Resource_km5y2"), SubResource("Resource_adutr"), SubResource("Resource_l5gwn"), SubResource("Resource_nvj6v"), SubResource("Resource_hm82a"), SubResource("Resource_hmxee"), SubResource("Resource_vgsfl"), SubResource("Resource_i8sp2"), SubResource("Resource_th1ve"), SubResource("Resource_81r1h"), SubResource("Resource_8b43m"), SubResource("Resource_k0akv"), SubResource("Resource_fl344"), SubResource("Resource_puriq"), SubResource("Resource_bm8uy"), SubResource("Resource_3a6vl"), SubResource("Resource_yeu76")])
+actions = Array[ExtResource("1_x545o")]([SubResource("Resource_3miac"), SubResource("Resource_2crlu"), SubResource("Resource_k74u2"), SubResource("Resource_clptg"), SubResource("Resource_lybw3"), SubResource("Resource_gxkfl"), SubResource("Resource_uh0yx"), SubResource("Resource_2l724"), SubResource("Resource_e2df3"), SubResource("Resource_km5y2"), SubResource("Resource_adutr"), SubResource("Resource_l5gwn"), SubResource("Resource_nvj6v"), SubResource("Resource_hm82a"), SubResource("Resource_3a6vl"), SubResource("Resource_yeu76"), SubResource("Resource_hmxee"), SubResource("Resource_vgsfl"), SubResource("Resource_i8sp2"), SubResource("Resource_th1ve"), SubResource("Resource_81r1h"), SubResource("Resource_8b43m"), SubResource("Resource_k0akv"), SubResource("Resource_fl344"), SubResource("Resource_puriq"), SubResource("Resource_bm8uy")])
 schedule = Array[ExtResource("11_mf3sp")]([SubResource("Resource_dfc73"), SubResource("Resource_rylok"), SubResource("Resource_q4qrg"), SubResource("Resource_xsin3"), SubResource("Resource_8j0b1"), SubResource("Resource_be7bm"), SubResource("Resource_wn1r7"), SubResource("Resource_lxwpe"), SubResource("Resource_et4v2"), SubResource("Resource_l7xyj"), SubResource("Resource_0wp7w"), SubResource("Resource_yqvi0"), SubResource("Resource_ypn8h")])
 goals = Array[ExtResource("8_rvh4o")]([SubResource("Resource_p1xxp"), SubResource("Resource_1h5hc"), SubResource("Resource_70b1u"), SubResource("Resource_hfsnf"), SubResource("Resource_cf66v"), SubResource("Resource_88m7w"), SubResource("Resource_32jre")])
 favours = Array[ExtResource("8_rvh4o")]([SubResource("Resource_d181i")])

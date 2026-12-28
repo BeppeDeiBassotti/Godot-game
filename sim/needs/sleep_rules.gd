@@ -33,3 +33,17 @@ static func done(age: int, slept: float, still_night: bool) -> bool:
 	if slept < need:
 		return false
 	return not still_night or slept >= need + LIE_IN_HOURS
+
+
+## Fuori dalla sua fascia del sonno a letto ci va solo chi crolla: energia sotto questo valore.
+const NAP_BELOW := 35.0
+
+
+## Non è ora di dormire e non sta crollando: il letto non lo tenta. Senza questo, chi aveva
+## appena fatto tutto il resto (RepeatRules) andava a letto alle 18:45 e saltava la cena.
+## Non tocca la chiamata dell'agenda: chi ha "a letto alle 19:45" ci va lo stesso.
+static func too_early(mind: NpcMind, action: NpcAction, hour: float) -> bool:
+	if action.animation != &"dormire" or action.routine_bonus == null or action.in_routine(hour):
+		return false
+	var energy: Need = mind.needs.get(&"energia")
+	return energy != null and energy.value >= NAP_BELOW

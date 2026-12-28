@@ -387,7 +387,7 @@ days = Array[int]([0, 1, 2, 3, 4, 5])
 [sub_resource type="Resource" id="Resource_d0uii"]
 script = ExtResource("4_05gxs")
 open_hour = 10.25
-close_hour = 11.0
+close_hour = 11.4
 
 [sub_resource type="Resource" id="Resource_68803"]
 script = ExtResource("5_i2nvn")
@@ -577,8 +577,9 @@ action_id = &"ricreazione"
 days = Array[int]([0, 1, 2, 3, 4, 5])
 start_hour = 10.5
 duration_hours = 0.25
-tolerance_hours = 0.25
+tolerance_hours = 0.6
 importance = 0.4
+together = true
 
 [resource]
 script = ExtResource("13_3o00h")
