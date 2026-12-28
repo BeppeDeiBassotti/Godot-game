@@ -2,8 +2,8 @@
 
 Audio semplice e **in stile cartoon**, come la grafica low poly (scelta dell'utente, 01/12/2026: suoni credibili ma puliti, non realistici). I suoni vengono da due fonti e li fa suonare un piccolo autoload guidato dagli eventi:
 
-- **registrazioni CC0** (`.ogg`): passi, porte, oggetti, botte, fendenti e parate (Kenney, SFX Kit di Wyzowl); animali, zombie, pistola e fucile giocattolo, esplosione, mangiare, legna, zappa, grilli, uccelli e fiume (OpenGameArt, autori nei crediti). Pubblico dominio: si possono tenere nel repository senza obblighi; i crediti sono comunque in `docs/CREDITI_AUDIO.md`;
-- **suoni generati da codice** (`.wav`): ambiente, campana, animali, armi da fuoco, esplosioni, zombie, il Lungo (`lungo_ramo`, `lungo_respiro`, `lungo_stridio`, `lungo_sussurro`), mangiare, la pipì (`pipi`).
+- **registrazioni CC0** (`.ogg`): passi, porte, oggetti, botte, fendenti e parate (Kenney, SFX Kit di Wyzowl); animali, zombie, pistola e fucile giocattolo, esplosione, mangiare, legna, zappa, grilli, uccelli e fiume (OpenGameArt, autori nei crediti); dal terzo giro (28/12/2026) anche campana, bussare, serrature, monete, pagine, carte, pentole, acqua, fusa, cinguettii, il Lungo, le altre armi e le finestre. Pubblico dominio: si possono tenere nel repository senza obblighi; i crediti sono comunque in `docs/CREDITI_AUDIO.md`;
+- **un solo suono generato da codice** (`.wav`): `sparo_fucile`, il tonfo profondo della doppietta. È voluto (PR #276: il suono giocattolo non piaceva), non un provvisorio da sostituire.
 
 ## Dove sta cosa
 
@@ -30,7 +30,7 @@ Rigenerare i suoni: `python3 tools/audio/genera_suoni.py` (sintetici) e `python3
 - **Armi**: sparo (`sparo_<id arma>`, se manca quello della pistola), fendente a vuoto, colpo su un bersaglio, mangiare.
 - **Niente vento di fondo e niente scroscio della fontana**: tolti il 12/12/2026 su richiesta dell'utente perché sembravano il mare. Non rimetterli.
 - **Attività degli abitanti** che fanno rumore (`SoundRules.ACTIVITY_SOUNDS`, animazione → suono, ogni quanto, volume, distanza): spaccare la legna, zappare, intagliare, bere, lavarsi, mangiare, cucinare, mungere, le carte, e chi dorme russa. Li suona `Audio._update_activities()` guardando `Character.activity`.
-- **Mobili del giocatore** (`world/mobile_uso.gd` con `SoundRules.fixture_sound()` / `fixture_end_sound()`): bere, sciacquarsi, lo sciacquone alla fine (non nelle latrine). **Stufa** accesa: `fuoco` in continuo.
+- **Mobili del giocatore** (`world/mobile_uso.gd` con `SoundRules.fixture_sound()` / `fixture_end_sound()`): bere, sciacquarsi, lo sciacquone alla fine (non nelle latrine). **Stufa** accesa: `fuoco` in loop, solo scoppiettii con il silenzio in mezzo (un fruscio continuo sembrerebbe il mare).
 - **Soldi** del giocatore che cambiano (`AgentState.money_changed`): `monete`. **Bussare**: `bussa`.
 - **Finestre**: `ui_apri` / `ui_chiudi` (inventario, menu di pausa), `pagina` (taccuino), `ui_clic` (pulsanti dei menu, righe del dialogo). Un oggetto col tag `bevanda` usato dalle mani fa `bevi` invece di `mangia` (`SoundRules.use_sound()`).
 
@@ -53,7 +53,7 @@ Si guarda il collisore sotto i piedi: prima il metadato `superficie` (`erba`, `p
 
 ## Aggiungere un suono
 
-- **Da un pacchetto CC0**: una riga in `SUONI` di `tools/audio/sorgenti_cc0.py` (per le varianti `_serie(...)`), poi `python3 tools/audio/importa_cc0.py`. Il pacchetto nuovo va in `PACCHETTI` con la copia su GitHub, il commit e la fonte originale; da una raccolta di autori diversi (le copie di OpenGameArt) metti `autore` e `fonte` nella riga del suono. Un suono d'ambiente continuo ha `loop=True`: non si taglia e il loop finisce nel suo `.ogg.import`, da committare. L'importatore scarica solo i file elencati, non i pacchetti interi. Solo licenza **CC0** e stile cartoon/pulito. L'importatore toglie da solo il `.wav` generato con lo stesso id e riscrive i crediti.
+- **Da un pacchetto CC0**: una riga in `SUONI` di `tools/audio/sorgenti_cc0.py` (per le varianti `_serie(...)`), poi `python3 tools/audio/importa_cc0.py`. Il pacchetto nuovo va in `PACCHETTI` con la copia su GitHub, il commit e la fonte originale; da una raccolta di autori diversi (le copie di OpenGameArt) metti `autore` e `fonte` nella riga del suono. Un suono d'ambiente continuo ha `loop=True`: non si taglia e il loop finisce nel suo `.ogg.import`, da committare. L'importatore scarica solo i file elencati, non i pacchetti interi. Solo licenza **CC0** e stile cartoon/pulito. Per ritoccare un suono senza riconvertire gli altri: `python3 tools/audio/importa_cc0.py cartella_cache id` (es. `campana`). Le opzioni della riga (`inizio`, `taglia`, `passa_alto`, `semitoni`, `ripeti`, `soglia`, `spinta`) sono spiegate in testa a `SUONI`. L'importatore toglie da solo il `.wav` generato con lo stesso id e riscrive i crediti.
 - **Sintetico**: una funzione nel generatore e `save("nome", ...)` in `main()`. Per le varianti: `nome_1`, `nome_2`, ...
 
 Poi apri Godot (importa i file nuovi) e usa `Audio.play_at(&"nome", ...)`. Per lo stesso id non mescolare `.ogg` e `.wav`. `test_sound_rules.gd` controlla che i suoni chiamati per nome esistano.

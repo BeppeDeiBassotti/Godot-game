@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Suoni
+- **Finiti i suoni provvisori** (PR #371): campana, bussare, grimaldello, monete, pagine, carte, pentole, bere, lavarsi, sciacquone, mungere, russare, fusa, uccelli, finestre e pulsanti, armi e ricariche ora sono suoni veri in stile cartoon, tutti CC0. Molti hanno più varianti, così non si ripetono uguali.
+- **Il Lungo ha suoni nuovi** (PR #371): il ramo che si spezza, il respiro, lo strillo e le parole che non si capiscono.
+- **La stufa scoppietta soltanto** (PR #371): niente più fruscio continuo di fondo. Lo sparo profondo della doppietta resta com'era.
+
 ### Erba
 - **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
 
