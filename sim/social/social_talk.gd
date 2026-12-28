@@ -90,3 +90,12 @@ static func _worst_news(speaker: NpcMind, listener: NpcMind, filter: Callable) -
 		if worst == null or MemoryStore.interest(m) > MemoryStore.interest(worst):
 			worst = m
 	return worst
+
+
+## "X ha parlato male di Y" raccontato a uno a cui di Y non importa: non è una notizia.
+## Gira solo verso l'interessato e verso chi lo stima; quello che dice il giocatore gira
+## sempre. Prima erano 49 voci su 59 in due giorni di paese (diario del 28/12/2026).
+static func idle_slander(m: Memory, listener: NpcMind) -> bool:
+	if m.verb != &"badmouthed" or m.subject == AgentState.PLAYER_ID or m.object == listener.npc_id:
+		return false
+	return listener.regard_for(m.object) < PROTECTS_FROM

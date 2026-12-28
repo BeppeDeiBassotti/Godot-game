@@ -34,6 +34,9 @@ extends Resource
 ## Solo nella prima settimana del mese (giorni 1–7): "il primo lunedì del mese" è
 ## `days = [0]` con questo acceso.
 @export var first_week_only: bool = false
+## Una cosa che si fa insieme a un'ora precisa (la messa della domenica): il tempo passato
+## lì prima dell'inizio è attesa e non conta, così si comincia e si finisce tutti insieme.
+@export var together: bool = false
 
 
 func applies_on(weekday: int) -> bool:

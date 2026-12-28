@@ -198,8 +198,9 @@ func _init() -> void:
 		add_interests(def)
 		add_leisure(def)
 		add_scene_life(def)
+		add_daily_sense(def)
 		_check(ResourceSaver.save(def, "res://data/npcs/%s.tres" % def.id), def.id)
-	_check(ResourceSaver.save(add_scene_life(add_leisure(add_interests(patch_ernesto(load("res://data/npcs/ernesto.tres"))))), "res://data/npcs/ernesto.tres"), &"ernesto")
+	_check(ResourceSaver.save(add_daily_sense(add_scene_life(add_leisure(add_interests(patch_ernesto(load("res://data/npcs/ernesto.tres")))))), "res://data/npcs/ernesto.tres"), &"ernesto")
 	for id: StringName in ASPETTI:
 		var path := "res://data/npcs/%s.tres" % id
 		_check(ResourceSaver.save(patch_aspetto(load(path)), path), id)
@@ -555,7 +556,7 @@ static func toilet_action() -> NpcAction:
 	c.curve.add_point(Vector2(1.0, 1.0))
 	var a := at_station(act(A, &"gabinetto", "Andare in bagno", &"seduto", &"", 0.15, 1.4, {&"bagno": 700.0}, [c], []), &"gabinetto")
 	a.target_tag = &"bagno"
-	a.home_preference = 0.5
+	a.home_preference = 0.3  # il gabinetto di casa, se appena si può (non la latrina d'altri a mezzanotte)
 	return a
 
 
@@ -572,7 +573,7 @@ static func osteria_meal(base: float) -> NpcAction:
 
 
 static func sunday_mass(base: float) -> NpcAction:
-	return act(T, &"messa", "Messa della domenica", &"seduto", &"chiesa", 1.0, base, {&"socialita": 12.0, &"scopo": 8.0}, [days(DOMENICA), window(9.5, 11.0)], [[9.5, 11.0]])
+	return act(T, &"messa", "Messa della domenica", &"seduto", &"chiesa", 1.0, base, {&"socialita": 12.0, &"scopo": 8.0}, [days(DOMENICA), window(9.75, 11.25)], [[10.0, 11.0]])
 
 
 static func definition(id: StringName, name: String, age: int, desc: String, p: Personality, home: StringName, habit: H, spare: StringName, rel: Dictionary) -> NpcDefinition:
@@ -647,7 +648,7 @@ func don_livio() -> NpcDefinition:
 		{&"ernesto": Vector2(50, 40), &"rosa": Vector2(20, -20), &"giulia": Vector2(30, 30), &"ottavio": Vector2(40, 50),
 			&"ines": Vector2(35, 40), &"michele": Vector2(25, 20), &"gigi": Vector2(20, 10)})
 	d.needs = needs({&"socialita": &"sociability"})
-	d.actions = common(&"casa_don_livio", [[22.0, 24.0], [0.0, 5.5]], [[6.0, 6.5]], [[12.0, 13.0], [19.5, 20.5]])
+	d.actions = common(&"casa_don_livio", [[22.0, 24.0], [0.0, 5.5]], [[6.0, 6.5]], [[6.25, 6.9], [12.0, 13.0], [19.5, 20.5]])
 	var visite := act(T, &"visite", "Visita alle case", &"parlare", &"", 1.0, 1.0, {&"scopo": 15.0, &"socialita": 15.0}, [days(LUN_SAB), window(15.0, 18.5)], [[16.0, 17.5]])
 	visite.target_tag = &"casa"
 	visite.owner_filter = NpcAction.OwnerFilter.OTHERS
@@ -660,7 +661,7 @@ func don_livio() -> NpcDefinition:
 		at_station(act(A, &"orto_canonica", "Curare l'orto della canonica", &"zappare", &"casa_don_livio", 1.0, 0.5, {&"scopo": 12.0, &"divertimento": 8.0}, [need_c(&"scopo"), window(8.0, 18.5)], [[10.0, 11.5]]), &"zappare"),
 		at_station(act(A, &"campana", "Suonare la campana", &"suonare_campana", &"chiesa", 0.4, 1.0, {&"scopo": 10.0}, [window(18.0, 20.0)], [[18.5, 19.5]]), &"campana"),
 		weigh_packets(),
-		at_station(act(T, &"messa", "Celebrare la messa", &"celebrare", &"chiesa", 1.5, 3.0, {&"scopo": 30.0, &"socialita": 10.0}, [days(DOMENICA), window(9.0, 11.5)], [[9.5, 11.5]]), &"altare"),
+		at_station(act(T, &"messa", "Celebrare la messa", &"celebrare", &"chiesa", 1.5, 3.0, {&"scopo": 30.0, &"socialita": 10.0}, [days(DOMENICA), window(9.75, 11.75)], [[10.0, 11.5]]), &"altare"),
 		cards(),
 		act(T, &"osteria", "Briscola all'osteria", &"parlare", &"osteria", 1.0, 0.6, {&"socialita": 15.0, &"divertimento": 25.0}, [need_c(&"socialita"), window(11.0, 24.0)], [[20.5, 22.0]]),
 	])
@@ -680,6 +681,7 @@ func don_livio() -> NpcDefinition:
 		giving(step("Cavare due cipolle per il forestiero", &"orto_canonica", 1.0, 8.5, 18.0, 1.0), &"cipolla", 2),
 	], 4)]
 	d.schedule = [
+		commit(&"colazione", "Colazione", &"mangiare", 6.4, 0.4, 0.3, TUTTI, 0.4),
 		commit(&"messa_mattina", "Messa del mattino", &"messa_mattina", 7.0, 1.0, 0.9, LUN_SAB),
 		commit(&"orto", "Orto della canonica", &"orto_canonica", 10.0, 1.5, 0.4, LUN_SAB, 0.75),
 		commit(&"messa", "Messa della domenica", &"messa", 10.0, 1.5, 1.0, DOMENICA, 0.25),
@@ -696,6 +698,7 @@ func don_livio() -> NpcDefinition:
 		bedtime(22.25, MAR_DOM),
 		bedtime(23.5, LUNEDI),
 	]
+	d.short_name = "Don Livio"  # non "Don" e basta (NpcMind.first_name())
 	d.workplaces = {&"chiesa": "parroco"}
 	d.life_goal = "Ritrovare la fede, o almeno andarsene in pace con il paese"
 	d.phrase_book = phrases(&"don_livio", [
@@ -863,6 +866,49 @@ func add_leisure(d: NpcDefinition) -> NpcDefinition:
 	return d
 
 
+## Le azioni che sono turni di lavoro o il modo di stare di qualcuno: si rifanno di fila
+## (NpcAction.shift). Tutto il resto, appena finito, per un po' non si rifà (RepeatRules).
+const SHIFTS: Array[StringName] = [&"servire", &"banco", &"bottega", &"scuola", &"insegnare", &"ambulatorio", &"timbrare",
+	&"verbali", &"lavoro_remoto", &"pascolo", &"riposare", &"elemosina", &"bighellonare", &"giro_notte", &"bosco", &"bosco_notte"]
+## All'osteria si beve: queste azioni tolgono anche un po' di sete.
+const DRINKS_AT_OSTERIA := 40.0
+
+
+## Il buon senso di tutti i giorni (controllo del 28/12/2026): i turni, la messa e le carte
+## che si fanno insieme, il bicchiere che toglie la sete, i bambini che all'osteria da soli
+## ci mangiano solo se non c'è altro, si cucina solo con la dispensa, la ricreazione a
+## scuola, e qualcosa da fare per chi è solo o non sa che fare di sé.
+func add_daily_sense(d: NpcDefinition) -> NpcDefinition:
+	var ids: Array[StringName] = []
+	var child := d.age > 0 and d.age < SleepRules.CHILD_AGE
+	for a: NpcAction in d.actions:
+		ids.append(a.id)
+		a.shift = SHIFTS.has(a.id)
+		if (a.target_place == &"osteria" and (a.id == &"osteria" or a.id == &"carte")) or a.id == &"grappa":
+			a.quenches = DRINKS_AT_OSTERIA
+		if a.id == &"cucinare" and a.target_place == d.home_place:
+			a.needs_pantry = true
+		if child and a.id == &"pranzo_osteria":
+			a.base_weight = 0.15  # un bambino da solo all'osteria: solo se a casa non c'è niente
+	for c: Commitment in d.schedule:
+		if c.action_id == &"messa" or c.action_id == &"carte":
+			c.together = true
+		if child and c.alternatives.has(&"pranzo_osteria"):
+			c.alternatives = c.alternatives.filter(func(x: StringName) -> bool: return x != &"pranzo_osteria")
+	if ids.has(&"scuola") or ids.has(&"insegnare"):
+		if not ids.has(&"ricreazione"):
+			d.actions.append(act(T, &"ricreazione", "La ricreazione in piazza", &"guardarsi_intorno", &"piazzetta", 0.25, 0.0, {&"divertimento": 15.0, &"socialita": 8.0}, [days(LUN_SAB), window(10.25, 11.4)], []))
+			var pausa := commit(&"ricreazione", "Ricreazione", &"ricreazione", 10.5, 0.25, 0.4, LUN_SAB, 0.6)
+			pausa.together = true  # escono tutti alle dieci e mezza
+			d.schedule.append(pausa)
+	# chi resta solo cerca qualcuno; chi non ha concluso niente si mette a sistemare casa
+	if not ids.has(&"compagnia") and d.home_place != &"" and d.id != &"bill":
+		d.actions.append(act(T, &"compagnia", "Cercare due chiacchiere in piazza", &"parlare", &"piazzetta", 0.75, 0.45, {&"socialita": 22.0, &"divertimento": 6.0}, [need_c(&"socialita"), window(9.0, 20.5)], []))
+	if not ids.has(&"lavoretti") and not child and d.home_place != &"" and d.id != &"bill":
+		d.actions.append(act(A, &"lavoretti", "Sistemare le cose di casa", &"armeggiare", d.home_place, 0.75, 0.4, {&"scopo": 18.0}, [need_c(&"scopo"), window(8.0, 20.5)], []))
+	return d
+
+
 ## Quello che serve alle scene scritte a mano (scheda 19, docs/storia/scene.md): i momenti
 ## in cui possono succedere (il primo martedì del mese Gigi e Rosa al negozio, Rosa che
 ## resta a chiudere l'osteria, Giulia che non dorme) e gli obiettivi che una scena può far
@@ -1003,9 +1049,10 @@ func patch_ernesto(d: NpcDefinition) -> NpcDefinition:
 		commit(&"orto", "Orto", &"orto", 8.0, 3.0, 0.7, [0, 1, 3, 4, 5], 0.75),
 		commit(&"orto", "Orto", &"orto", 9.75, 1.75, 0.6, [2], 1.0),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.8, DOMENICA),
-		commit(&"pranzo", "Pranzo", &"mangiare", 12.5, 0.6, 0.5, TUTTI, 1.0, PASTO),
+		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.5, TUTTI, 1.0, PASTO),  # con l'Ines e Michele
 		commit(&"legna", "Legna", &"legna", 14.0, 0.9, 0.4, LUN_SAB, 1.0),
 		commit(&"intaglio", "Intaglio", &"intagliare", 15.5, 2.0, 0.5, TUTTI, 1.0),
+		commit(&"cena", "Cena", &"mangiare", 19.0, 0.5, 0.4, TUTTI, 0.5, PASTO),  # tutti e tre, anche prima della miniera; alle 19 per lasciare libero il tardo pomeriggio
 		# le sere di martedì e sabato niente osteria: a letto con le galline (vedi sotto)
 		commit(&"osteria", "Osteria", &"osteria", 19.5, 1.25, 0.4, [0, 2, 3, 4, 6], 1.0),
 		commit(&"carte", "Carte all'osteria", &"carte", 21.0, 1.25, 0.8, GIOVEDI),
@@ -1048,6 +1095,7 @@ func ines() -> NpcDefinition:
 		commit(&"cucina", "Cucinare il pranzo", &"cucinare", 11.0, 0.9, 0.6, TUTTI, 0.75),
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.5, TUTTI, 1.0, PASTO),
 		commit(&"piazza", "Rammendo in piazza", &"rammendare", 15.0, 1.5, 0.5, LUN_SAB, 1.0),
+		commit(&"cena", "Cena", &"mangiare", 19.0, 0.5, 0.4, TUTTI, 0.75, PASTO),
 		bedtime(22.5),
 	]
 	d.life_goal = "Tenere insieme la famiglia, e che Michele un giorno parli"
@@ -1085,7 +1133,9 @@ func michele() -> NpcDefinition:
 		commit(&"scuola", "Scuola", &"scuola", 8.5, 3.75, 0.9, LUN_SAB, 0.5),
 		commit(&"messa", "Messa", &"messa", 10.0, 1.0, 0.7, DOMENICA),
 		commit(&"pranzo", "Pranzo", &"mangiare", 12.75, 0.6, 0.6, TUTTI, 1.0, PASTO),
+		commit(&"compiti", "I compiti", &"compiti", 14.0, 0.6, 0.5, LUN_SAB, 0.75),
 		commit(&"bosco", "Il bosco", &"bosco", 15.5, 2.0, 0.5, TUTTI, 1.0),
+		commit(&"cena", "Cena", &"mangiare", 19.0, 0.5, 0.5, TUTTI, 0.75),
 		commit(&"bosco_notte", "Il bosco di notte", &"bosco_notte", 23.0, 0.9, 0.8, TUTTI, 0.75),
 		bedtime(0.5),
 	]
@@ -1359,7 +1409,7 @@ func toni() -> NpcDefinition:
 	piante.pick_up_item = &"cime_canapa"
 	piante.pick_up_limit = 3
 	d.actions.append_array([
-		act(A, &"mungere", "Mungere Bianchina", &"mungere", &"alpeggio", 0.5, 1.2, {&"scopo": 15.0}, [window(5.5, 7.5)], [[6.0, 6.6]]),
+		act(A, &"mungere", "Mungere Bianchina", &"accovacciato", &"alpeggio", 0.5, 1.2, {&"scopo": 15.0}, [window(5.5, 7.5)], [[6.0, 6.6]]),
 		at_station(act(A, &"toma", "Fare la toma alla caldaia", &"cucinare", &"baita_margaro", 1.5, 1.3, {&"scopo": 25.0}, [window(6.5, 10.0)], [[7.25, 8.75]]), &"caseificare"),
 		act(A, &"pascolo", "All'alpeggio con Bianchina", &"guardarsi_intorno", &"alpeggio", 3.0, 1.3, {&"scopo": 10.0, &"divertimento": 10.0, &"socialita": 6.0}, [window(9.0, 17.0)], [[10.0, 14.5]]),
 		act(A, &"pranzo_sacco", "Pane e toma al pascolo", &"mangiare", &"alpeggio", 0.5, 1.2, {&"fame": 90.0}, [need_c(&"fame"), window(11.5, 14.5)], [[12.0, 13.0]]),
@@ -1494,7 +1544,7 @@ func bill() -> NpcDefinition:
 		act(A, &"sciacquarsi", "Sciacquarsi alla fontana", &"lavarsi", &"piazzetta", 0.25, 0.5, {&"igiene": 160.0}, [need_c(&"igiene")], []),
 		act(A, &"riposare", "Stare seduto", &"seduto", &"", 0.5, 0.1, {&"energia": 2.0}, [], []),
 		act(T, &"elemosina", "Chiedere spiccioli in piazza", &"parlare", &"piazzetta", 1.5, 1.2, {&"scopo": 20.0, &"socialita": 12.0}, [window(11.5, 14.5)], [[12.0, 14.0]]),
-		act(A, &"panchina", "Stare sulla panchina della fermata", &"seduto", &"fermata", 1.0, 0.6, {&"energia": 3.0, &"divertimento": 10.0, &"scopo": 5.0}, [], [[15.5, 16.5], [2.0, 3.0]]),
+		act(A, &"panchina", "Starsene rannicchiato alla fermata", &"accovacciato", &"fermata", 1.0, 0.6, {&"energia": 3.0, &"divertimento": 10.0, &"scopo": 5.0}, [], [[15.5, 16.5], [2.0, 3.0]]),
 		act(A, &"bighellonare", "Bighellonare in piazza", &"guardarsi_intorno", &"piazzetta", 1.0, 0.8, {&"divertimento": 15.0, &"socialita": 12.0, &"scopo": 6.0}, [window(16.0, 21.0)], [[17.5, 20.0]]),
 		act(A, &"osteria", "Scroccare un bicchiere all'osteria", &"parlare", &"osteria", 1.0, 0.6, {&"socialita": 18.0, &"divertimento": 18.0}, [need_c(&"socialita"), window(20.5, 23.5)], [[21.0, 22.75]]),
 		act(A, &"giro_notte", "Girare per il paese di notte", &"guardarsi_intorno", &"piazzetta", 1.0, 0.7, {&"divertimento": 14.0, &"scopo": 10.0}, [window(23.5, 3.0)], [[0.0, 2.0]]),

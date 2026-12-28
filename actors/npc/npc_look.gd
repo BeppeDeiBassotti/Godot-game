@@ -7,11 +7,14 @@ extends RefCounted
 ## al secondo, non a ogni passo. Chi ha solo i vecchi `looks` cambia come prima.
 
 const CHECK_EVERY := 0.5
+## Secondi reali tra un cambio d'abito e il successivo (75 s = mezz'ora di gioco).
+const MIN_BETWEEN_CHANGES := 75.0
 
 var _npc: Npc
 var _look: StringName = &""
 var _worn_key := "-"
 var _left := 0.0
+var _since_change := INF
 
 
 func _init(npc: Npc) -> void:
@@ -41,7 +44,13 @@ func update(delta: float) -> void:
 	# fuori casa ancora in pigiama o in pantofole (dopo un salto di tempo il corpo ricompare
 	# già fuori): si dà per cambiato prima di uscire
 	var stuck_home_clothes := not inside and want != _look and (_look == &"pigiama" or _look == &"casa" or _wearing_home_look(def, agent))
+	# appena cambiato non si ricambia: chi attraversava la soglia di casa si spogliava e si
+	# rivestiva a ogni passaggio (Michele, 18 cambi in 34 ore: diario del 28/12/2026)
+	_since_change += CHECK_EVERY
+	if _look != &"" and _since_change < MIN_BETWEEN_CHANGES and not stuck_home_clothes:
+		return
 	if (inside or stuck_home_clothes) and want != _look:
+		_since_change = 0.0
 		ClothingRules.change_to(def, want, def.id, agent.worn, WorldClothes.wardrobe_of(def.id), GameClock.time.total_hours)
 		_look = want
 	var key := ",".join(PackedStringArray(agent.worn.items.map(func(i: ItemInstance) -> String: return str(i.uid))))

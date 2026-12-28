@@ -109,3 +109,13 @@ static func newly_noticed(missing: Array[ItemInstance], at_home: bool, noticed: 
 			noticed[key.uid] = true
 			out.append(key)
 	return out
+
+
+## Una porta chiusa a chiave ferma il viaggio di chi ci è arrivato davanti solo se è la
+## porta dell'edificio dove deve arrivare, o di quello da cui sta uscendo. Una porta
+## d'altri incontrata lungo la strada non conta: si tira dritto. `door_building` vuoto
+## (un cancello, una porta che non è di nessun edificio) vale come prima: ferma.
+static func door_stops_trip(door_building: StringName, target_building: StringName, here_building: StringName) -> bool:
+	if door_building == &"":
+		return true
+	return door_building == target_building or door_building == here_building

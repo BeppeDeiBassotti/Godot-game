@@ -8,6 +8,17 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Vita degli abitanti
+- **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
+- **Si dorme secondo l'età, fino all'ora solita** (PR #369): i bambini nove ore e mezza, gli adulti sette e mezza, gli anziani sette; chi ha finito le sue ore quando per lui è ancora notte resta a letto. Prima dormivano tutti sette ore esatte e Nino era in piedi alle 4:20.
+- **Una cosa appena fatta non si rifà subito** (PR #369): niente più campana suonata per un'ora, febbre misurata per due, tre lavate di fila. Restano di fila solo i turni di lavoro (il banco, la scuola, il pascolo) e quello che risolve un bisogno che preme.
+- **Si mangia quando si ha fame** (PR #369): chi è sazio non si mette a tavola nemmeno all'ora di pranzo, e saltare un pasto da sazi non pesa sull'umore. Due pasti di fila (a casa e poi all'osteria) non succedono più.
+- **La dispensa è per tutta la famiglia** (PR #369): la spesa e la capienza contano quanti abitano in casa, e si cucina solo se in dispensa c'è qualcosa. Prima l'Ines cucinava due ore e poi mangiavano tutti e tre all'osteria, ognuno per conto suo.
+- **Famiglie a tavola insieme, bambini non soli all'osteria** (PR #369): Ernesto pranza alla stessa ora dell'Ines e di Michele, c'è la cena di famiglia (anche prima delle notti alla miniera), e Michele e Nino all'osteria da soli ci mangiano solo se a casa non c'è niente.
+- **La messa della domenica si fa insieme** (PR #369): comincia alle 10 per tutti; chi arriva prima aspetta. Prima Don Livio cominciava alle 9 da solo e ognuno faceva la sua ora. Lo stesso per le carte del giovedì.
+- **Le voci non tornano a chi le ha fatte nascere** (PR #369): nessuno va più a raccontare a Ernesto quello che ha fatto Ernesto. E "ha parlato male di…" gira solo verso l'interessato e chi lo stima: prima erano quattro voci su cinque.
+- **Chi è solo o non sa che fare di sé fa qualcosa** (PR #369): cerca due chiacchiere in piazza, o si mette a sistemare casa. Prima la maestra passava la domenica con la compagnia a zero senza muoversi.
+- **Piccole cose** (PR #369): "Don Livio" e non "Don" nelle battute; all'osteria bere toglie la sete; ricreazione a scuola alle 10:30; Michele fa i compiti a casa; colazione per Don Livio; a casa propria ci si siede a tavola anche scendendo dal piano di sopra; i vestiti non cambiano più a ogni passaggio sulla soglia; Tóni munge accovacciato accanto alla capra; il gabinetto di casa prima di quello d'altri.
 ### Casa della zia
 - **Ogni lavoro finito si vede** (PR #367): il buco nel tetto si chiude, prima con le assi nuove e poi con le piode; i vetri prendono il posto delle assi inchiodate; gli scuri tornano dritti; il materasso sui bancali diventa un letto vero; tubi e rubinetto nuovi; la stufa arrugginita torna a funzionare.
 - **E fa vivere meglio** (PR #367): in un letto buono si recupera di più e, dopo una buona notte, ci si stanca meno per mezza giornata; con la casa calda si guarisce dormendo; l'acqua pulita disseta di più. Nella casa in rovina invece si dorme e ci si lava peggio di prima.

@@ -99,6 +99,8 @@ Per il giocatore: con "È vero che…?" chi c'era **rimette a posto il luogo** (
 
 Prove: `tests/unit/test_rumor_distortion.gd`, `test_ask_about.gd`. Se tocchi queste regole rilancia `test_village_social.gd`: un posto sbagliato non deve mai far nascere rancori da solo.
 
+**A chi non si racconta** (PR #369): un fatto vero non si racconta a chi l'ha fatto (`RumorExchange.tell()`: `m.subject == listener` con `is_true`; una bugia su di lui invece gli arriva, e se la prende). "Ha parlato male di X" gira solo verso X e verso chi stima X almeno `SocialTalk.PROTECTS_FROM` (`SocialTalk.idle_slander()`); quello che dice il giocatore gira sempre.
+
 ## Un abitante guidato da un modello (Bill AI, esperimento del 13/12/2026)
 
 Dove: `sim/pilot/mind_pilot.gd` (`MindPilot`), `sim/pilot/pilot_prompt.gd` (`PilotPrompt`), `autoload/ai_pilot.gd` (`AiPilot`). Guida: `docs/BILL_AI.md`.

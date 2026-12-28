@@ -8,6 +8,8 @@ extends RefCounted
 
 ## Entro quanti metri cerca un posto a sedere libero nel luogo.
 const SEAT_SEARCH := 8.0
+## In casa propria cerca una sedia in tutta la casa.
+const HOME_SEAT_SEARCH := 20.0
 ## Entro quanti metri cerca la postazione (l'orto è dietro casa, la campana in fondo alla chiesa).
 const STATION_SEARCH := 40.0
 ## Da quanto vicino si accomoda su un sedile (i banchi sono troppo stretti per la navmesh).
@@ -276,7 +278,11 @@ func _find_any(place: StringName, action: NpcAction, wants_seat: bool) -> Marker
 		var station := Workstation.nearest_free(tree, _body.global_position, action.station, place, STATION_SEARCH)
 		if station != null or not wants_seat:
 			return station
-	return Seat.nearest_free(tree, _body.global_position, SEAT_SEARCH, place)
+	# a casa sua la tavola la sa trovare anche dal piano di sopra: prima chi si svegliava
+	# affamato mangiava in piedi in camera (diario del 28/12/2026)
+	var info: PlaceInfo = WorldState.places.get(place)
+	var at_home := info != null and info.has_tag(&"casa") and Household.same_home(info.owner_id, _body.get(&"mind").npc_id if _body.get(&"mind") != null else &"", WorldState.households)
+	return Seat.nearest_free(tree, _body.global_position, HOME_SEAT_SEARCH if at_home else SEAT_SEARCH, place)
 
 
 ## Senza posto: vedi SeatRules.without_seat (niente seduti sul nulla).
