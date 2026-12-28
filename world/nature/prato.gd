@@ -21,6 +21,9 @@ extends Node3D
 const LAWN_GROUP := &"prato_piano"
 ## Lato delle caselle degli indici (metri).
 const CELL := 4.0
+## Il terreno fine attorno al paese e i quadrati in cui se ne cercano i triangoli.
+const NEAR_PREFIX := "TerrenoVicino"
+const NEAR_CELL := 1.0
 const THIN_EVERY := 0.2
 ## Quale delle cose sparse è il cespuglio, e fino a dove (dal centro del quadrato) ha le foglie.
 const BUSH_KIND := 3
@@ -32,6 +35,10 @@ const GRASS_STEP := 0.04
 
 var _zones: TerrainZones
 var _ready_to_grow := false
+## Il suolo fine attorno al paese: per ogni casella, i suoi triangoli, e quali sono prato.
+var _near := {}
+var _near_tris := PackedVector2Array()
+var _near_green := PackedByteArray()
 ## Per ogni casella del terreno, i suoi due triangoli: è prato? e dov'è il centro di ognuno.
 var _green := PackedByteArray()
 var _tri_center := PackedVector2Array()
@@ -271,13 +278,18 @@ func _instance(mesh: Mesh, transforms: Array[Transform3D], center: Vector3) -> M
 # --- dove può crescere l'erba ------------------------------------------------
 
 ## Legge il terreno una volta: per ogni triangolo, dal colore della tavolozza, se è prato.
+## Quello lontano è a quadrati di CELL metri; attorno al paese (nodi TerrenoVicino…, da
+## tools/modelli/suolo.py) i triangoli sono piccoli e si tengono tutti.
 func _index_terrain(scene: Node) -> void:
-	var mi: MeshInstance3D = null
 	for m in scene.find_children("Terreno", "MeshInstance3D", true, false):
-		mi = m as MeshInstance3D
+		_index_far(m as MeshInstance3D)
 		break
-	if mi == null or mi.mesh == null:
-		return
+	for m in scene.find_children(NEAR_PREFIX + "*", "MeshInstance3D", true, false):
+		_index_near(m as MeshInstance3D)
+
+
+## La tavolozza del terreno, come immagine da leggere.
+func _palette_of(mi: MeshInstance3D) -> Image:
 	var img: Image = null
 	var mat := mi.get_active_material(0)
 	if mat is ShaderMaterial:
@@ -285,10 +297,50 @@ func _index_terrain(scene: Node) -> void:
 		img = tex.get_image() if tex != null else null
 	elif mat is StandardMaterial3D and (mat as StandardMaterial3D).albedo_texture != null:
 		img = (mat as StandardMaterial3D).albedo_texture.get_image()
+	if img != null and img.is_compressed():
+		img.decompress()
+	return img
+
+
+## Il colore è prato? `by_uv` ricorda le caselle della tavolozza già guardate.
+func _is_green(img: Image, uv: Vector2, by_uv: Dictionary) -> int:
+	var w := img.get_width()
+	var h := img.get_height()
+	var px := Vector2i(clampi(int(uv.x * w), 0, w - 1), clampi(int(uv.y * h), 0, h - 1))
+	if not by_uv.has(px):
+		by_uv[px] = 1 if MeadowRules.is_meadow_color(img.get_pixelv(px)) else 0
+	return by_uv[px]
+
+
+func _index_near(mi: MeshInstance3D) -> void:
+	var img := _palette_of(mi) if mi.mesh != null else null
 	if img == null:
 		return
-	if img.is_compressed():
-		img.decompress()
+	var arr := mi.mesh.surface_get_arrays(0)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var xf := mi.global_transform
+	var by_uv: Dictionary = {}
+	for f in range(0, idx.size(), 3):
+		var a := xf * vs[idx[f]]
+		var b := xf * vs[idx[f + 1]]
+		var c := xf * vs[idx[f + 2]]
+		var first := _near_tris.size()
+		_near_tris.append_array(PackedVector2Array([Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z)]))
+		_near_green.append(_is_green(img, uvs[idx[f]], by_uv))
+		for gx in range(floori(minf(a.x, minf(b.x, c.x)) / NEAR_CELL), floori(maxf(a.x, maxf(b.x, c.x)) / NEAR_CELL) + 1):
+			for gz in range(floori(minf(a.z, minf(b.z, c.z)) / NEAR_CELL), floori(maxf(a.z, maxf(b.z, c.z)) / NEAR_CELL) + 1):
+				var key := Vector2i(gx, gz)
+				if not _near.has(key):
+					_near[key] = []
+				(_near[key] as Array).append(first)
+
+
+func _index_far(mi: MeshInstance3D) -> void:
+	var img := _palette_of(mi) if mi.mesh != null else null
+	if img == null:
+		return
 	var arr := mi.mesh.surface_get_arrays(0)
 	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
@@ -300,8 +352,6 @@ func _index_terrain(scene: Node) -> void:
 	_green.fill(2)
 	_tri_center.resize(_grid_n * _grid_n * 2)
 	var by_uv: Dictionary = {}
-	var w := img.get_width()
-	var h := img.get_height()
 	for f in floori(idx.size() / 3.0):
 		var i0 := idx[f * 3]
 		var c := xf * ((vs[i0] + vs[idx[f * 3 + 1]] + vs[idx[f * 3 + 2]]) / 3.0)
@@ -309,14 +359,10 @@ func _index_terrain(scene: Node) -> void:
 		var gz := floori((c.z - _grid_origin) / CELL)
 		if gx < 0 or gz < 0 or gx >= _grid_n or gz >= _grid_n:
 			continue
-		var uv := uvs[i0]
-		var px := Vector2i(clampi(int(uv.x * w), 0, w - 1), clampi(int(uv.y * h), 0, h - 1))
-		if not by_uv.has(px):
-			by_uv[px] = 1 if MeadowRules.is_meadow_color(img.get_pixelv(px)) else 0
 		var slot := (gz * _grid_n + gx) * 2
 		if _green[slot] != 2:
 			slot += 1
-		_green[slot] = by_uv[px]
+		_green[slot] = _is_green(img, uvs[i0], by_uv)
 		_tri_center[slot] = Vector2(c.x, c.z)
 
 
@@ -340,12 +386,15 @@ func _on_lawn(x: float, z: float) -> bool:
 func _meadow_at(x: float, z: float) -> bool:
 	if _on_lawn(x, z):
 		return true
+	var p := Vector2(x, z)
+	for first: int in _near.get(Vector2i(floori(x / NEAR_CELL), floori(z / NEAR_CELL)), []):
+		if Geometry2D.point_is_inside_triangle(p, _near_tris[first], _near_tris[first + 1], _near_tris[first + 2]):
+			return _near_green[floori(first / 3.0)] == 1
 	var gx := floori((x - _grid_origin) / CELL)
 	var gz := floori((z - _grid_origin) / CELL)
 	if gx < 0 or gz < 0 or gx >= _grid_n or gz >= _grid_n:
 		return false
 	var slot := (gz * _grid_n + gx) * 2
-	var p := Vector2(x, z)
 	if _green[slot + 1] != 2 and _tri_center[slot + 1].distance_squared_to(p) < _tri_center[slot].distance_squared_to(p):
 		slot += 1
 	return _green[slot] == 1

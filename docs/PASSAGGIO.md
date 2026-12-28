@@ -399,6 +399,9 @@ L'utente ha detto che dopo le PR asset #165–#171 la grafica non era migliorata
 ### Strada, sentieri e piazza (thread "Migliorare terreno e strada", 22/12)
 L'utente: la strada era brutta e bisognava saltare per salirci. Rifatte in `tools/modelli/strade.py`: niente gradini (prova `tools/ci/strada_senza_gradini.sh`), terra battuta, lastre in paese, piazza lastricata. Seguono le linee centrali: se la pianta del paese cambia si toccano solo `PATHS` / `_road_line` in `terreno.py`. Resta da fare, se l'utente lo chiede: i versanti e le rocce, ancora a grandi facce.
 
+### Terreno (thread "Migliorare fiume, terreno e strada", 28/12)
+L'utente voleva un terreno più sfaccettato e realistico **senza texture**, per mettere meno erba. Tra due prove in foto ha scelto "Terreno più marcato" (28/12). Fatto in `tools/modelli/suolo.py` (vedi `docs/MODELLI.md`, "Suolo attorno al paese"), fino a 120 m dalla piazza; più lontano resta com'era. Da sentire: se gli piace giocando, e se adesso vuole ancora meno erba (non è stata toccata). Non misurato sul suo PC: nelle foto i triangoli crescono al massimo del 5%.
+
 ### Torrente (thread "Migliorare fiume, terreno e strada", 24/12)
 L'utente: "il fiume fa ancora veramente schifo". Rifatto in `tools/modelli/fiume.py` (letto, sponde, massi) e `world/nature/torrente.gd` (acqua che scorre, rumore): vedi `docs/MODELLI.md`, "Torrente". Aspetta il suo parere. Versanti e rocce lontani dal fiume non sono stati toccati.
 

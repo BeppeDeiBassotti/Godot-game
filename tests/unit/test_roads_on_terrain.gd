@@ -69,8 +69,7 @@ func _load_terrain() -> void:
 	for node in scene.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if String(mi.name).begins_with("Terreno"):
-			_tris = mi.mesh.get_faces()
-			break
+			_tris.append_array(mi.mesh.get_faces())
 	scene.free()
 	for i in range(0, _tris.size(), 3):
 		var a := _tris[i]
