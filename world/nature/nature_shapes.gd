@@ -188,8 +188,13 @@ static func _tier(st: SurfaceTool, y: float, h: float, r: float, dark: Color, li
 
 static var _mat: StandardMaterial3D
 static var _grass_mat: ShaderMaterial
+static var _leafy_mat: ShaderMaterial
 
 const GRASS_SHADER := preload("res://world/nature/erba.gdshader")
+const LEAFY_SHADER := preload("res://world/nature/fronde.gdshader")
+## La parte bassa di una pianta che il vento non muove, e da che altezza si piega in pieno (metri).
+const STIFF_PART := 0.12
+const FULL_BEND_HEIGHT := 9.0
 
 
 static func grass_material() -> ShaderMaterial:
@@ -211,10 +216,34 @@ static func _commit(st: SurfaceTool, grass := false) -> ArrayMesh:
 	return mesh
 
 
-static func material_shared() -> StandardMaterial3D:
-	if _mat == null:
-		_mat = material()
-	return _mat
+## Il materiale di alberi e cespugli: si muovono col vento (`fronde.gdshader`).
+static func leafy_material() -> ShaderMaterial:
+	if _leafy_mat == null:
+		_leafy_mat = ShaderMaterial.new()
+		_leafy_mat.shader = LEAFY_SHADER
+	return _leafy_mat
+
+
+## Quanto si piega col vento un punto alto `y` di una pianta alta `height` (0–1): il piede del
+## tronco sta fermo, la cima si muove di più, e una pianta bassa si muove meno di un albero.
+static func bend_at(y: float, height: float) -> float:
+	var t := clampf((y / maxf(height, 0.01) - STIFF_PART) / (1.0 - STIFF_PART), 0.0, 1.0)
+	return pow(t, 1.4) * clampf(height / FULL_BEND_HEIGHT, 0.12, 1.0)
+
+
+## Chiude una pianta alta `height`: scrive nell'alfa dei vertici quanto si piegano.
+static func _commit_leafy(st: SurfaceTool, height: float) -> ArrayMesh:
+	st.index()
+	var arrays := st.commit_to_arrays()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	for i in points.size():
+		colors[i].a = bend_at(points[i].y, height)
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, leafy_material())
+	return mesh
 
 
 static func tris(mesh: Mesh) -> int:
@@ -287,7 +316,7 @@ static func broadleaf(seed_value: int, height: float, dark: Color, light: Color,
 			_tuft(st, high[k][0], Vector3(r, r * 0.8, r), dark, light, y0, y1, turn + k * 1.3, false)
 	var top := h * (0.2 if far else 0.165) * wide
 	_tuft(st, lean + Vector3(0, h * (0.8 if far else 0.855), 0), Vector3(top, h * (0.2 if far else 0.145), top), dark, light, y0, y1, turn + 0.5, far)
-	return _commit(st)
+	return _commit_leafy(st, height)
 
 
 ## I tre piani della chioma della betulla, dal basso: quanto sporge, a che altezza, quanto è grosso
@@ -321,7 +350,7 @@ static func birch(seed_value: int, height: float, far := false) -> ArrayMesh:
 		_tuft(st, p, Vector3(r, r * 1.05, r), g0, g1, height * 0.42, height * 0.95, turn + k, far, 8)
 	var top := height * 0.085
 	_tuft(st, crown * 0.88 + Vector3(0, height * 0.87, 0), Vector3(top, height * 0.13, top), g0, g1, height * 0.42, height * 0.95, turn, far, 8)
-	return _commit(st)
+	return _commit_leafy(st, height)
 
 
 ## Il tronco della betulla: un solido unico a 8 lati. I segni scuri sono anelli bassi pochi
@@ -400,7 +429,7 @@ static func poplar(seed_value: int, height: float, far := false) -> ArrayMesh:
 			var p := Vector3(cos(a) * r * 0.62, y + h * 0.018 * k, sin(a) * r * 0.62)
 			_tuft(st, p, Vector3(r, h * 0.15, r), g0, g1, h * 0.2, h * 0.95, a, false, 7)
 	_tuft(st, Vector3(0, h * 0.8, 0), Vector3(h * 0.055, h * 0.2, h * 0.055), g0, g1, h * 0.2, h * 0.95, turn, far, 7)
-	return _commit(st)
+	return _commit_leafy(st, height)
 
 
 ## Abete: tronco sottile e scuro, scoperto in basso, e tante balze che si stringono verso la punta.
@@ -419,7 +448,7 @@ static func fir(seed_value: int, height: float, dark: Color, light: Color, slim 
 		var h := step * (2.0 if k < tiers - 1 else 1.9)
 		var r := height * 0.2 * slim * (1.0 - t * 0.74)
 		_tier(st, y, h, r, dark, light, 6 if far else 10, k * PI / 10.0)
-	return _commit(st)
+	return _commit_leafy(st, height)
 
 
 # --- sottobosco -----------------------------------------------------------
