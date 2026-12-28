@@ -97,6 +97,7 @@ static func offered(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rn
 	var now := ctx.total_hours()
 	var item := o.item
 	var before := Relapse.stage(mind)
+	var was_quitting := Relapse.is_quitting(mind)  # on_drink lo azzera: va letto prima
 	var chance := Relapse.yield_chance(mind, AgentState.PLAYER_ID, ctx.weekday())
 	if not Persuasion.grants(chance, mind.npc_id, ctx):
 		Relapse.refused(mind)
@@ -110,7 +111,7 @@ static func offered(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rn
 	Relapse.on_drink(mind, item.item_id, AgentState.PLAYER_ID, ctx.day)
 	s.remember(&"shared_substance", OfferTalk.SHARED_WEIGHT)
 	PlayerTalk.gain_affection(mind, OfferTalk.AFFECTION, now, &"offerta")
-	var yes := &"offerta_ex_si" if before == Relapse.Stage.CLEAN or Relapse.is_quitting(mind) else &"offerta_ex_ancora"
+	var yes := &"offerta_ex_si" if before == Relapse.Stage.CLEAN or was_quitting else &"offerta_ex_ancora"
 	return s.say_or(yes, ctx, rng, Relapse.LINES[yes])
 
 

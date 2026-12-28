@@ -262,7 +262,8 @@ static func daily(mind: NpcMind, day: int) -> Array[Dictionary]:
 	if now_stage == Stage.CLEAN:
 		return events
 	if is_quitting(mind):
-		if day - int(st["last_day"]) > CLEAN_AFTER and not is_out(mind):
+		# anche da fuori casa: pulito lo diventa lo stesso, che la moglie lo riprenda o no
+		if day - int(st["last_day"]) > CLEAN_AFTER:
 			_reset(st)
 			events.append({"kind": EVENT_CLEAN, "stage": Stage.CLEAN})
 		elif not bool(st["firm"]) and breaks(mind):
@@ -356,7 +357,7 @@ static func throw_out(mind: NpcMind) -> void:
 
 ## La moglie lo riprende: è asciutto da BACK_AFTER giorni e stanno ancora insieme.
 static func should_take_back(mind: NpcMind, spouse: NpcMind, day: int) -> bool:
-	if not is_out(mind) or not is_quitting(mind) or spouse == null or spouse.is_dead():
+	if not is_out(mind) or wants_drink(mind) or spouse == null or spouse.is_dead():
 		return false
 	return day - int(mind.vice.get("last_day", 0)) >= BACK_AFTER and Bonds.partner_of(spouse) == mind.npc_id
 
@@ -365,7 +366,8 @@ static func should_take_back(mind: NpcMind, spouse: NpcMind, day: int) -> bool:
 static func take_back(mind: NpcMind) -> void:
 	var st := state(mind)
 	st["out"] = false
-	st["stage"] = Stage.VISIBLE
+	if stage(mind) != Stage.CLEAN:
+		st["stage"] = Stage.VISIBLE
 	st["drink_days"] = 0
 
 
@@ -387,7 +389,7 @@ static func child_saw(mind: NpcMind, day: int) -> StringName:
 ## del segreto, o &"". Da HEAVY, dopo che l'hanno cacciato dal lavoro di fuori, alterna
 ## con quello.
 static func blurt(mind: NpcMind, listeners: int, day: int, now: float) -> StringName:
-	if stage(mind) < Stage.TALKS or listeners <= 0 or mind.is_asleep():
+	if stage(mind) < Stage.TALKS or listeners <= 0 or mind.is_asleep() or mind.is_knocked_out():
 		return &""
 	var st := state(mind)
 	if int(st.get("blurt_day", 0)) == day or SubstanceRules.signs(mind.agent.condition, now) < SubstanceRules.Sign.TIPSY:
@@ -402,7 +404,7 @@ static func blurt(mind: NpcMind, listeners: int, day: int, now: float) -> String
 
 ## Una battuta cattiva al giorno, da brillo, da quando si vede.
 static func nasty_joke(mind: NpcMind, listeners: int, day: int, now: float) -> bool:
-	if stage(mind) < Stage.VISIBLE or listeners <= 0 or mind.is_asleep():
+	if stage(mind) < Stage.VISIBLE or listeners <= 0 or mind.is_asleep() or mind.is_knocked_out():
 		return false
 	var st := state(mind)
 	if int(st.get("joke_day", 0)) == day or SubstanceRules.signs(mind.agent.condition, now) < SubstanceRules.Sign.TIPSY:

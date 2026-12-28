@@ -37,6 +37,11 @@ func check(mind: NpcMind) -> void:
 		spouse = null
 	if int(mind.vice.get("day", 0)) != ctx.day:
 		_new_day(mind, spouse, ctx)
+	if spouse != null and Relapse.should_take_back(mind, spouse, ctx.day):
+		Relapse.take_back(mind)
+		_home(mind)
+		_say(spouse.npc_id, &"ricaduta_ripreso")
+		_log("%s riprende %s in casa" % [spouse.first_name(), mind.first_name()], [mind.npc_id, spouse.npc_id])
 	if Relapse.stage(mind) == Relapse.Stage.CLEAN:
 		return
 	var place: StringName = _w.npc_places.get(mind.npc_id, &"")
@@ -71,11 +76,6 @@ func check(mind: NpcMind) -> void:
 		_home(mind)
 		_say(spouse.npc_id, &"ricaduta_cacciato")
 		_log("%s butta %s fuori di casa" % [spouse.first_name(), mind.first_name()], [mind.npc_id, spouse.npc_id])
-	elif spouse != null and Relapse.should_take_back(mind, spouse, ctx.day):
-		Relapse.take_back(mind)
-		_home(mind)
-		_say(spouse.npc_id, &"ricaduta_ripreso")
-		_log("%s riprende %s in casa" % [spouse.first_name(), mind.first_name()], [mind.npc_id, spouse.npc_id])
 
 
 ## Il giorno nuovo: la moglie che lo sa lo stima un po' meno, lui scende o risale, e il

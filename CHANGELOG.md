@@ -13,6 +13,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Dal primo bicchiere scende a gradini** (PR #372): beve di nascosto in cantina; poi si vede, fa battute cattive e prende soldi dalla cassa; poi da brillo gli scappa che Nino è suo figlio davanti a chi c'è; poi passa alla grappa di Ernesto e lo cacciano dal matrimonio di Torino; alla fine Rosa lo butta fuori di casa e dorme alla fermata.
 - **Se ne può uscire** (PR #372): "Basta bere.", "Pensa a Nino." se sai il segreto, dirlo a Rosa finché è presto. E se Nino lo vede bere, Gigi smette per davvero, oppure crolla del tutto se è già alla grappa.
 - **Il paese sa chi è stato** (PR #372): chi c'era al primo bicchiere, e Rosa quando lo scopre, se lo ricorda e lo racconta.
+
 ### Erba
 - **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
 

@@ -16,8 +16,6 @@ extends NpcAction
 @export var spans: Array = []
 ## Vale solo per chi è fuori di casa (dormire per strada).
 @export var only_out: bool = false
-## Chi è fuori di casa la fa qui invece che in `target_place`.
-@export var out_place: StringName = &""
 ## A chi paga la bottiglia, se ha i soldi (&"" = non la paga), e quanto.
 @export var pay_to: StringName = &""
 @export var price: int = 0
@@ -78,12 +76,6 @@ func score(mind: NpcMind, ctx: WorldContext) -> float:
 		if energy != null:
 			s *= clampf((100.0 - energy.value) / 50.0, 0.1, 2.0)
 	return s
-
-
-func choose_target(mind: NpcMind, ctx: WorldContext) -> StringName:
-	if out_place != &"" and Relapse.is_out(mind):
-		return out_place
-	return super.choose_target(mind, ctx)
 
 
 func start(mind: NpcMind, ctx: WorldContext) -> void:

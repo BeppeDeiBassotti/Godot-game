@@ -184,6 +184,50 @@ func test_rosa_throws_him_out_and_takes_him_back() -> void:
 	assert_false(Relapse.is_out(gigi))
 
 
+func test_out_of_home_and_alone_he_still_gets_clean() -> void:
+	var gigi := _fallen(Relapse.Stage.HEAVY)
+	var rosa := _mind("rosa")
+	Bonds.left(rosa, &"gigi", ctx.total_hours())  # non stanno più insieme
+	assert_eq(Bonds.partner_of(rosa), &"")
+	Relapse.notice(gigi, &"rosa")
+	Relapse.throw_out(gigi)
+	Relapse.quit(gigi, ctx.day, true)  # giurato: non ci ricasca da solo
+	for i in Relapse.CLEAN_AFTER + 1:
+		ctx.day += 1
+		Relapse.daily(gigi, ctx.day)
+		assert_false(Relapse.should_take_back(gigi, rosa, ctx.day), "la coppia è rotta: non lo riprende")
+	assert_eq(Relapse.stage(gigi), Relapse.Stage.CLEAN, "asciutto da una settimana è pulito anche da fuori casa")
+	assert_true(Relapse.is_out(gigi), "ma fuori casa ci resta")
+	var wife := _mind("rosa")  # la Rosa della scheda, ancora sua moglie
+	assert_true(Relapse.should_take_back(gigi, wife, ctx.day), "pulito, se stanno insieme lo riprende")
+	Relapse.take_back(gigi)
+	assert_eq(Relapse.stage(gigi), Relapse.Stage.CLEAN)
+
+
+func test_quitting_and_giving_in_says_the_first_glass_line() -> void:
+	var gigi := _fallen(Relapse.Stage.VISIBLE)
+	Relapse.quit(gigi, ctx.day)
+	gigi.agent.mood_bonus = -AgentState.MOOD_LIMIT
+	gigi.relationship_with(ME).adjust_lasting(100.0, 100.0)
+	var chance := Relapse.yield_chance(gigi, ME, 0)
+	var s := _offer(gigi, &"vino")
+	if Persuasion.grants(chance, &"gigi", ctx):
+		assert_true(Relapse.wants_drink(gigi))
+		assert_false(s.npc_line.contains("Tanto ormai") or s.npc_line.contains("Riempi") or s.npc_line.contains("decimo"), "chi stava smettendo non dice «versa, versa»: %s" % s.npc_line)
+
+
+func test_knocked_out_he_says_nothing() -> void:
+	var gigi := _fallen(Relapse.Stage.TALKS)
+	var now := ctx.total_hours()
+	SubstanceRules.take(gigi.agent.condition, &"vino", now)
+	SubstanceRules.take(gigi.agent.condition, &"vino", now)
+	gigi.agent.condition.knock_out(now, 2.0, &"")
+	gigi.tick(0.0, ctx)
+	assert_true(gigi.is_knocked_out())
+	assert_eq(Relapse.blurt(gigi, 2, ctx.day, now), &"")
+	assert_false(Relapse.nasty_joke(gigi, 2, ctx.day, now))
+
+
 func test_nino_stops_him_early_and_breaks_him_late() -> void:
 	var early := _fallen(Relapse.Stage.TALKS)
 	assert_eq(Relapse.child_saw(early, ctx.day), Relapse.CHILD_QUITS)
