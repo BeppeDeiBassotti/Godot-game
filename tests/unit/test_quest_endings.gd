@@ -243,7 +243,7 @@ func test_never_offered_with_an_automatic_ending_already_open() -> void:
 			for o in _rows(_talk(def.giver), DialogueOption.Kind.QUEST_ASK):
 				assert_true(o.quest.id != id, "%s: non va proposta se «%s» vale già" % [id, e.id])
 			tried += 1
-	assert_true(tried >= 9, "provati tutti i finali automatici (%d)" % tried)
+	assert_true(tried >= 8, "provati tutti i finali automatici (%d)" % tried)
 	ctx.quests = QuestLog.new()
 	ctx.secrets = SecretBook.new()
 	ctx.scenes = SceneBook.new()

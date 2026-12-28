@@ -24,7 +24,7 @@ Chieste dall'utente il 28/12/2026: "quattro o cinque, legate ai segreti del paes
 
 **Come funzionano**
 
-- Chi la dà la propone come le altre (affetto, più le condizioni `offer_when` e, se c'è, una missione da finire prima: `after`). Una proposta alla volta per abitante.
+- Chi la dà la propone come le altre (affetto, più le condizioni `offer_when` e, se c'è, una missione da finire prima: `after`). Una proposta alla volta per abitante. Una missione **non viene proposta se un suo finale che si chiude da solo vale già** (la scena è già finita così, la denuncia è già fatta): si chiuderebbe appena usciti dal dialogo, con il premio, senza aver fatto niente (`QuestRules.can_offer`).
 - I passi sono **condizioni** (`QuestObjective.Kind.WHEN`, le stesse `SceneGate` delle scene scritte a mano): un indizio trovato, quanto sai di un segreto (1 sospetto, 2 lo sai, 3 hai la prova), una scena finita in un certo modo. L'ultimo passo è sempre **la scelta** (`DECIDE`).
 - Una missione ha **più finali** (`QuestEnding`, almeno tre). Due tipi:
   - **detto a qualcuno**: quando le condizioni valgono, parlando con quell'abitante compare la riga ("Il dottore bara. Il mazzo è segnato."). Sceglierla chiude la missione: lui risponde con la sua battuta e partono le conseguenze. Lo stesso segreto si può portare a persone diverse, ed è lì la scelta: a chi ha chiesto, al colpevole, a chi lo racconta a tutti.

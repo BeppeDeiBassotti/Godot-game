@@ -44,7 +44,7 @@ static func root_options(s: DialogueSession, ctx: WorldContext = null) -> Array[
 		var active := s.quests.is_active(def.id)
 		if not mine and not (active and QuestRules.closers(def).has(s.mind.npc_id)):
 			continue
-		if values.is_empty() and (active or not def.offer_when.is_empty()):
+		if values.is_empty() and (active or not def.offer_when.is_empty() or not def.endings.is_empty()):
 			values = QuestFacts.collect(s.mind, ctx, s.knowledge, s.player_agent, s.here)
 		if active:
 			for e in QuestRules.open_endings(def, s.mind.npc_id, values):
