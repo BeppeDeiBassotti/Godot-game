@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Erba
+- **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
+
+
 ### Vita degli abitanti
 - **Tre posti che mancavano sulla mappa** (PR #NNN): Don Livio pesa le bustine al banco della sacrestia e non più in mezzo alla chiesa; alla fermata la panchina sotto il tettuccio è una panchina vera e Bill ci si siede; all'alpeggio Tóni ha il suo sgabello e il secchio, e munge seduto.
 - **A tavola si beve** (PR #NNN): un pasto toglie anche un po' di sete. Prima Ottavio pranzava a casa assetato e ripartiva per il pascolo senza bere.
