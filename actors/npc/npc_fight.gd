@@ -9,8 +9,7 @@ extends RefCounted
 ## WeaponData); qui non si decide niente. Se vede arrivare il colpo dell'altro
 ## (Character.swing_coming) può alzare la guardia, con un attimo di ritardo e secondo
 ## il carattere e il fiato (BlockRules.npc_block_chance); senza fiato carica più piano.
-## Le armi da fuoco in mano agli abitanti sono solo dell'appuntato (NpcGun); per gli altri
-## TODO(dopo la 1.0): armi da fuoco in mano agli abitanti.
+## Le armi da fuoco sono dell'appuntato (NpcGun) e di chi ne tiene una in casa (NpcHomeGun).
 ## Chi è venuto ad affrontarti per una cosa fatta a un altro (allarme di paese, scheda 26)
 ## mena a mani nude: mette via quello che ha in mano (AlarmRules.bare_handed).
 ## Nessuno mena chi è in cella, né chi l'appuntato sta interrogando (Justice.holds_back).

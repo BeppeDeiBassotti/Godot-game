@@ -105,7 +105,7 @@ Regola dell'utente (05/12): fermi a quindici abitanti più Bill, e niente doppio
 
 ## Le armi in casa (deciso il 12/12/2026)
 
-Oltre all'appuntato, tre abitanti hanno un'arma da fuoco e la vanno a prendere se serve. **Ernesto** ha la doppietta in cantina per difendere la famiglia. **Tóni** ha il fucile in baita per difendere le bestie e il larice. **Don Livio** ha una pistola in sacrestia, avuta dal Biondo, per difendere la miniera. Ognuno ha motivi e modi diversi; i dettagli sono nelle schede. 💡 Per la simulazione: campo `arma` e `NpcGun` allargato oltre l'appuntato.
+Oltre all'appuntato, tre abitanti hanno un'arma da fuoco e la vanno a prendere se serve. **Ernesto** ha la doppietta nel baule per difendere la famiglia. **Tóni** ha il fucile in baita per difendere le bestie e il larice. **Don Livio** ha una pistola in sacrestia, avuta dal Biondo, per difendere la miniera. Ognuno ha motivi e modi diversi; i dettagli sono nelle schede. Sono nel gioco (`HomeGuns`, `docs/sistemi/combattimento.md`, "Le armi in casa").
 
 ## Domande per l'utente
 

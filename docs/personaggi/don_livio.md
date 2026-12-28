@@ -56,14 +56,15 @@ Vuole **salvare qualcuno** (Bill, prima di tutti) per pareggiare i conti con que
 - **Concrete**: la campana di notte, le divise (l'appuntato in sacrestia lo fa sudare), il fuoco nel laboratorio, le lettere con il francobollo argentino.
 - **Profonde**: che la madre scopra lo scambio; che Bill muoia della sua roba; l'inferno no (non ci crede), ma **la vergogna** sì.
 
-## La pistola (deciso il 12/12/2026)
+## La pistola (deciso il 12/12/2026, nel gioco dalla PR #375)
 
-Don Livio **ha una pistola**. L'utente ha lasciato a Claude la scelta di chi: un prete con la pistola è giusto per Lino, il gemello che fa il chimico per la miniera. I dettagli sono proposte 💡.
+Don Livio **ha una pistola**. L'utente ha lasciato a Claude la scelta di chi: un prete con la pistola è giusto per Lino, il gemello che fa il chimico per la miniera.
 
-- 💡 **Da dove viene**: gliel'ha data il Biondo, tramite Aldo, nel 2015, "per sicurezza, Padre". Una Beretta vecchia, avvolta in un purificatoio nel cassetto della sacrestia, sotto le bustine (L1). Non l'ha mai provata.
-- 💡 **Quando la prende**: solo quando qualcuno scopre la sacrestia di notte (L1), o minaccia la miniera e i suoi due complici. Per tutto il resto prega.
-- 💡 **Come**: la tira fuori tremando, la tiene con due mani e la punta. Parla latino a voce bassa. Se l'altro non se ne va, **spara**, e mira male. Dopo si chiude in chiesa e si confessa da solo.
-- 💡 **Il paese**: non lo sa nessuno. Se si viene a sapere è uno scandalo, e Cuccurullo ha un filo nuovo per arrivare alla miniera.
+- **Da dove viene**: gliel'ha data il Biondo, tramite Aldo, nel 2015, "per sicurezza, Padre". Una Beretta vecchia nel cassetto della sacrestia. Non l'ha mai provata.
+- **Quando la prende**: solo se ti scopre in chiesa mentre fa le sue cose di notte (L1). Per tutto il resto prega.
+- **Come**: la tira fuori tremando e avverte balbettando. Se non te ne vai **spara**, e mira male. Poi la rimette nel cassetto.
+- **Il paese**: non lo sa nessuno. Se spara non è una difesa: è uno scandalo, con l'allarme e l'appuntato.
+- 💡 **Non ancora in gioco**: la prende anche per chi minaccia i suoi due complici; dopo si chiude in chiesa e si confessa da solo.
 
 ## Emozioni
 
@@ -112,7 +113,7 @@ L1 la ricetta, L2 il gemello, L3 le lettere alla Pina. Sa B1 e B2 (Bill), sospet
 | --- | --- |
 | fears | `campana`, `divise`, `fuoco`, `lettere_argentina` |
 | panic_style | `prega` + `balbetta` (apre la chiesa) |
-| arma | `pistola` (cassetto della sacrestia, sotto le bustine): solo per difendere il segreto della miniera, trema e mira male |
+| arma | `pistola` (cassetto della sacrestia, `comodino_chiesa`): solo per difendere il segreto della miniera, trema e mira male |
 | memory | rancore 25, gratitudine 80, non_dimentica `hurt_bill` (nuovo), `told_truth` (nuovo) |
 | desires | piccolo `bill_mangia`, medio `tetto_chiesa`, grande `salvare_bill` |
 | gifts | amati `libro_scienza`, `scacchiera`, `te`; odiati `rosario`, `santino` |

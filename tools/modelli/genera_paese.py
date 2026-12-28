@@ -333,7 +333,8 @@ CONTENUTI = {
 		"credenza": ["coltello", "lettera_ines", "chiave_casa_ernesto", "pietra_focaia"],
 		"comodino": ["foto_squadra_1974", "chiave_cantina_ernesto"],
 		# la grappa clandestina di Ernesto, nascosta (scheda 16)
-		"baule": ["rotolo_banconote", "sega", "grappa", "grappa", "grappa"],
+		# la doppietta del padre, mai denunciata (HomeGuns)
+		"baule": ["rotolo_banconote", "sega", "grappa", "grappa", "grappa", "fucile"],
 	},
 	"casa_rosa": {
 		"frigo": ["pomodoro", "uva", "mela", "mela"],
@@ -406,7 +407,11 @@ CONTENUTI = {
 	},
 	"baita_margaro": {
 		"credenza": ["pietra_focaia", "canna", "canna", "canna", "canna", "cime_canapa", "formaggio", "formaggio", "pane"],
-		"baule": ["chiave_baita_margaro", "trinciato"],
+		"baule": ["chiave_baita_margaro", "trinciato", "fucile"],
+	},
+	# il cassetto della sacrestia: la pistola del Biondo, sotto i paramenti (HomeGuns)
+	"chiesa": {
+		"comodino": ["pistola"],
 	},
 	"osteria": {
 		# in fondo il mazzo delle carte del giovedì (Interests)
@@ -750,7 +755,7 @@ def porte_e_contenitori(sc: "Scene", houses: dict, where: dict) -> None:
 				f'[node name="{cid}" parent="Navigazione/Contenitori" instance=ExtResource("{sc.res(path)}")]',
 				f"transform = {tr(x + dx, cy, z + dz, th + cdef['rot'])}",
 				f'container_id = &"{cid}"',
-				f'owner_id = &"{owner}"',
+				f'owner_id = &"{cdef.get("owner", owner)}"',
 				f'place_id = &"{name}"',
 			]
 			if cdef.get("name"):

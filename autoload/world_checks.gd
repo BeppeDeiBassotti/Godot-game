@@ -24,6 +24,7 @@ func after_tick(mind: NpcMind) -> void:
 	_feared(mind)
 	_act_up(mind)
 	_w.relapse.check(mind)
+	_w.home_guns.check(mind)
 	_stolen_items(mind)
 	_w.property.check_denounce(mind)
 	_w.combat.check_dead_animals(mind)

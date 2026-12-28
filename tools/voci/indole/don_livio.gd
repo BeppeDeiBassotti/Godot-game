@@ -15,4 +15,9 @@ static func lines() -> Dictionary:
 		"panico_inizio": ["Domine, Domine! In chiesa! Venite in chiesa, è aperta!", "Signore, pietà! Pietà e... e in fretta!"],
 		"paura_campana": ["No... no, la corda è in canonica. La corda ce l'ho io!", "Chi suona? Non sono io. Vi giuro, stavolta non sono io."],
 		"paura_fuoco": ["La fiamma! Lontano, La prego, la tenga lontano... dai paramenti, ecco.", "Spenga, spenga! Basta una scintilla, Lei non ha idea di che cosa brucia."],
+		# l'arma che tiene in casa (HomeGuns)
+		"arma_prende": ["No, no, no... Non doveva vedere. Signore, dove l'ho messa...", "Il cassetto. Sì. Cioè, no. Oh, Signore, sì, il cassetto."],
+		"arma_avverte": ["<<Se ne vada, la prego... la prego!|Vattene, ti prego... ti prego!>> Miserere mei... Non so nemmeno se è carica!", "Fermo! Non... non <<mi costringa. Mi tremano le mani, lo vede? Lo vede?!|costringermi. Mi tremano le mani, lo vedi? Lo vedi?!>>"],
+		"arma_ripone": ["Cosa stavo per fare. Cosa stavo per fare, Signore.", "Ecco. Nel cassetto. Sotto i paramenti. Non è mai successo."],
+		"arma_sparita": ["Non c'è. Oh, Signore, non c'è più. Qualcuno sa.", "Il cassetto è vuoto... Allora l'hanno trovata. Allora sanno."],
 	}

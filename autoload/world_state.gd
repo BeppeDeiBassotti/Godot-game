@@ -153,6 +153,8 @@ var house_jobs := RenovationCatalog.load_all()
 var house_works := WorldHouse.new(self)
 ## La ricaduta di chi aveva smesso di bere (Relapse): chi lo vede, chi lo caccia di casa.
 var relapse := WorldRelapse.new(self)
+## Le armi tenute in casa (HomeGuns): chi le prende, perché, dove si mette.
+var home_guns := WorldHomeGuns.new(self)
 ## Le scene scritte a mano (scheda 19): quali sono successe e com'è finita ognuna (si
 ## salva nella sezione `scene`), e la colla che le fa girare (autoload/world_scenes.gd).
 var scenes := SceneBook.new()

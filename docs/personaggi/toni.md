@@ -57,14 +57,14 @@ Vuole **essere lasciato in pace lassù**, con le bestie e i proverbi. Gli serve 
 - **Concrete**: le luci del Lungo, la puzza dal bosco, l'appuntato che fa domande, la vanga di un altro vicino al larice, i lupi (💡 non ce ne sono, ma lui ci crede).
 - **Profonde**: che scavino sotto il larice; morire prima di aver detto a qualcuno come si chiamava.
 
-## Il fucile (deciso il 12/12/2026)
+## Il fucile (deciso il 12/12/2026, nel gioco dalla PR #375)
 
-Anche Tóni **ha un fucile**. I dettagli sono proposte 💡.
+Anche Tóni **ha un fucile**: vecchio, da caccia, "per le volpi e per i lupi", in fondo al baule della baita.
 
-- 💡 **Cos'è**: un vecchio fucile da caccia a una canna, "per le volpi e per i lupi", appeso sopra la porta della baita.
-- 💡 **Quando lo prende**: qualcosa attacca le bestie (zombie, cani, una volpe, qualcuno che fa del male a Bianchina); qualcuno sale all'alpeggio e si avvicina al **larice** (T3) o alla canapaia (T1); il Lungo, di notte.
-- 💡 **Come**: non avverte. Spara un colpo in aria e poi, se quello non scappa, spara davvero. Vicino al larice non spara in aria.
-- 💡 **Il paese**: è il fucile del pastore e nessuno ci fa caso. Il colpo che si sente dall'alpeggio di notte "sarà una volpe".
+- **Quando lo prende**: uno zombie vicino a lui o alla baita; qualcuno che fa del male a una sua bestia; spari o feriti vicino alla baita; un intruso di notte; qualcuno che gira attorno al **larice** (T3) sotto i suoi occhi.
+- **Come**: per una bestia va incontro a chi è stato. Avverte e spara un colpo in aria; se quello non scappa, spara davvero. Vicino al larice non spara in aria.
+- **Il paese**: è il fucile del pastore e nessuno ci fa caso, finché difende le bestie. Se spara per il larice è uno che ha sparato e basta, con l'allarme e l'appuntato.
+- 💡 **Non ancora in gioco**: la canapaia (T1), il Lungo di notte, i cani e le volpi.
 
 ## Emozioni
 
@@ -114,7 +114,7 @@ T1 la canapaia, T2 la toma per il Lungo, T3 il larice. Vede le luci della minier
 | --- | --- |
 | fears | `luci_del_lungo`, `puzza_bosco`, `divise`, `scavi_al_larice` (nuovo), `lupi` |
 | panic_style | `si_chiude` (in baita con le bestie, fucile in mano) |
-| arma | `fucile` (sopra la porta della baita): difende le bestie e il larice, colpo in aria poi spara |
+| arma | `fucile` (nel `baule_toni`): difende le bestie e il larice, colpo in aria poi spara |
 | memory | rancore 75, gratitudine 70, non_dimentica `hurt_animal`, `asked_about_wife` (nuovo), `brought_letter` |
 | desires | piccolo `toma_mangiata`, medio `una_lettera`, grande `sotto_il_larice` |
 | gifts | amati `tabacco`, `campanaccio`, `sale`, `pipa`; odiati `macchina_foto`, `fiori_montagna` |
