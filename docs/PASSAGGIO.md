@@ -245,7 +245,7 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 - Giorno/notte, meteo deterministico (sereno, nebbia, notti blu), lampioni, vetri accesi di notte, porte e stufe con stato salvato.
 - HUD (barra rapida, salute, fiato, avvisi, ora), bisogni, **"Il paese adesso"** come prima colonna del Tab (`ui/village_panel.gd`: cosa fa ognuno, umore, cosa pensa di te; il giocatore l'ha voluto lì e non sempre a schermo, 05/12/2026), bacheche leggibili in piazza e al municipio (`NoticeBoard`), cursore audio **Animali** (parte basso), mirino che si apre con la dispersione, taccuino, inventario, menu di pausa, impostazioni F10, **F3 debug** (strumento di design: ogni sistema nuovo ci si fa vedere).
 - **Salvataggio**: `SaveSystem` con sezioni registrate (`orologio` 10, `lungo` 22, `mondo` 20, `agenti` 30, `contenitori` 40, `mobili` 45, `menti` 50, `legge` 55, `ordinanze` 56, `regista` 60, `corpi` 90, `oggetti_a_terra` 95); casella manuale + automatica ogni 6 ore; un salvataggio della 0.6 si carica nella 0.7.
-- **Audio** cartoon: CC0 registrati (`tools/audio/importa_cc0.py`) + generati (`genera_suoni.py`).
+- **Audio** cartoon: tutti CC0 registrati (`tools/audio/importa_cc0.py`), tranne lo sparo della doppietta, generato di proposito (`genera_suoni.py`). Mai rumori continui di vento o acqua in sottofondo (utente, 12/12/2026).
 - **Modelli** tutti generati da Python (`tools/modelli/`, un'unica `palette.png`).
 
 ---

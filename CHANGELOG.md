@@ -8,6 +8,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Suoni
+- **Finiti i suoni provvisori** (PR #371): campana, bussare, grimaldello, monete, pagine, carte, pentole, bere, lavarsi, sciacquone, mungere, russare, fusa, uccelli, finestre e pulsanti, armi e ricariche ora sono suoni veri in stile cartoon, tutti CC0. Molti hanno più varianti, così non si ripetono uguali.
+- **Il Lungo ha suoni nuovi** (PR #371): il ramo che si spezza, il respiro, lo strillo e le parole che non si capiscono.
+- **La stufa scoppietta soltanto** (PR #371): niente più fruscio continuo di fondo. Lo sparo profondo della doppietta resta com'era.
+
 ### Vita degli abitanti
 - **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
 - **Si dorme secondo l'età, fino all'ora solita** (PR #369): i bambini nove ore e mezza, gli adulti sette e mezza, gli anziani sette; chi ha finito le sue ore quando per lui è ancora notte resta a letto. Prima dormivano tutti sette ore esatte e Nino era in piedi alle 4:20.
