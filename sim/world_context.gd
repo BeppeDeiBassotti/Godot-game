@@ -65,6 +65,9 @@ var ordinances: OrdinanceBook
 ## hanno bisogno.
 var quests: QuestLog
 var quest_defs: Dictionary = {}
+## Il registro delle scene scritte a mano (SceneBook): le missioni leggono come sono
+## finite (QuestFacts). Null nei test che non ne hanno bisogno.
+var scenes: SceneBook
 ## La casa della zia (scheda 21): a che punto sono i lavori e i loro modelli, per i
 ## dialoghi (chiedere una mano). Null nei test che non ne hanno bisogno.
 var house: HouseState

@@ -1,0 +1,281 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/quests/quest_ending.gd" id="1_bp42w"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_effect.gd" id="2_oqh07"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_gate.gd" id="3_v6xxw"]
+[ext_resource type="Script" path="res://sim/quests/quest_objective.gd" id="4_hjiug"]
+[ext_resource type="Script" path="res://sim/quests/quest_definition.gd" id="5_u5xn6"]
+
+[sub_resource type="Resource" id="Resource_gr2bg"]
+script = ExtResource("2_oqh07")
+kind = &"give"
+key = &"toma_margaro"
+
+[sub_resource type="Resource" id="Resource_8x04h"]
+script = ExtResource("2_oqh07")
+kind = &"remember"
+key = &"did_quest"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_ytcj7"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"tre_anni_di_posta:guerra"
+
+[sub_resource type="Resource" id="Resource_kfl0k"]
+script = ExtResource("1_bp42w")
+id = &"guerra"
+title = "La guerra della posta"
+when = Array[ExtResource("3_v6xxw")]([SubResource("Resource_ytcj7")])
+epilogue = "Hai portato il sacco a Tóni e gli hai detto chi lo teneva. Ha tre anni di lettere da leggere e un vicino a cui non rivolge più la parola. Ti ha dato una toma."
+effects = Array[ExtResource("2_oqh07")]([SubResource("Resource_gr2bg"), SubResource("Resource_8x04h")])
+
+[sub_resource type="Resource" id="Resource_uqn58"]
+script = ExtResource("2_oqh07")
+kind = &"give"
+key = &"toma_margaro"
+
+[sub_resource type="Resource" id="Resource_y2edv"]
+script = ExtResource("2_oqh07")
+kind = &"remember"
+key = &"did_quest"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_krepm"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"tre_anni_di_posta:non_te_lo_dico"
+
+[sub_resource type="Resource" id="Resource_wkh2g"]
+script = ExtResource("1_bp42w")
+id = &"postino_muto"
+title = "Chi porta e non parla"
+when = Array[ExtResource("3_v6xxw")]([SubResource("Resource_krepm")])
+epilogue = "Hai portato il sacco e non hai fatto nomi. Tóni ha la sua posta, Ottavio ti deve un favore e nessuno ha litigato. Ti ha dato una toma."
+effects = Array[ExtResource("2_oqh07")]([SubResource("Resource_uqn58"), SubResource("Resource_y2edv")])
+
+[sub_resource type="Resource" id="Resource_famsd"]
+script = ExtResource("2_oqh07")
+kind = &"give"
+key = &"toma_margaro"
+
+[sub_resource type="Resource" id="Resource_ukgtj"]
+script = ExtResource("2_oqh07")
+kind = &"remember"
+key = &"did_quest"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_mityc"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"ginevra_dice_di_no:ginevra_dice_di_si"
+
+[sub_resource type="Resource" id="Resource_enb7f"]
+script = ExtResource("1_bp42w")
+id = &"pace"
+title = "Ginevra dice di sì"
+npc = &"toni"
+label = "Ottavio ha una cosa da portarti, su alla baita. Aspettalo."
+when = Array[ExtResource("3_v6xxw")]([SubResource("Resource_mityc")])
+line = "L'Ottavio? Da me? Mh. Allora metto su il caffè, che due ore di salita le sente anche lui. Cosa mi porta non me lo dici, eh. Va bene. Chi ha aspettato tre anni aspetta due giorni. Eh, Bianchina? Tieni, intanto: questa è per il disturbo."
+epilogue = "Ottavio porta su il sacco da solo. Tu a Tóni hai detto solo di aspettarlo: se dopo tanti anni si parleranno, sarà affare loro. Ti ha dato una toma."
+effects = Array[ExtResource("2_oqh07")]([SubResource("Resource_famsd"), SubResource("Resource_ukgtj")])
+
+[sub_resource type="Resource" id="Resource_jdwg2"]
+script = ExtResource("2_oqh07")
+kind = &"reveal"
+key = &"lettere_di_toni"
+text = "toni"
+
+[sub_resource type="Resource" id="Resource_ls5jd"]
+script = ExtResource("2_oqh07")
+kind = &"between"
+key = &"lite"
+amount = -35.0
+subject = &"toni"
+object = &"ottavio"
+
+[sub_resource type="Resource" id="Resource_sfsl7"]
+script = ExtResource("2_oqh07")
+kind = &"regard"
+amount = -20.0
+subject = &"ottavio"
+
+[sub_resource type="Resource" id="Resource_cldus"]
+script = ExtResource("2_oqh07")
+kind = &"give"
+key = &"toma_margaro"
+
+[sub_resource type="Resource" id="Resource_18me5"]
+script = ExtResource("2_oqh07")
+kind = &"remember"
+key = &"did_quest"
+amount = 6.0
+
+[sub_resource type="Resource" id="Resource_u4m1a"]
+script = ExtResource("2_oqh07")
+kind = &"fact"
+key = &"made_a_scene"
+amount = -25.0
+subject = &"toni"
+object = &"ottavio"
+text = "toni ottavio rosa gigi"
+
+[sub_resource type="Resource" id="Resource_5mo27"]
+script = ExtResource("2_oqh07")
+kind = &"later"
+key = &"dopo"
+amount = 1.0
+later = SubResource("Resource_u4m1a")
+
+[sub_resource type="Resource" id="Resource_fk4yf"]
+script = ExtResource("3_v6xxw")
+kind = &"secret"
+key = &"lettere_di_toni"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_qn8ux"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"ginevra_dice_di_no:ginevra_dice_di_si"
+negate = true
+
+[sub_resource type="Resource" id="Resource_rkfs6"]
+script = ExtResource("3_v6xxw")
+kind = &"item"
+key = &"sacco_lettere"
+negate = true
+
+[sub_resource type="Resource" id="Resource_rp0oh"]
+script = ExtResource("1_bp42w")
+id = &"detto_a_toni"
+title = "Detto in faccia"
+npc = &"toni"
+label = "La tua posta è in un sacco, nel fienile di Ottavio."
+when = Array[ExtResource("3_v6xxw")]([SubResource("Resource_fk4yf"), SubResource("Resource_qn8ux"), SubResource("Resource_rkfs6")])
+line = "Nel fienile. Tre anni. Mh. Chi ruba la posta ruba le feste, i morti e la pensione. Bianchina, tu resti qui. Io scendo. Tu hai fatto il tuo: tieni la toma. Il resto lo faccio io, e non sarà una cosa bella."
+epilogue = "Hai detto a Tóni dov'è la sua posta. È sceso in paese a riprendersela, e tra lui e Ottavio adesso è guerra aperta. Ti ha dato una toma."
+effects = Array[ExtResource("2_oqh07")]([SubResource("Resource_jdwg2"), SubResource("Resource_ls5jd"), SubResource("Resource_sfsl7"), SubResource("Resource_cldus"), SubResource("Resource_18me5"), SubResource("Resource_5mo27")])
+
+[sub_resource type="Resource" id="Resource_powb4"]
+script = ExtResource("2_oqh07")
+kind = &"mood"
+amount = -15.0
+
+[sub_resource type="Resource" id="Resource_ohj6y"]
+script = ExtResource("2_oqh07")
+kind = &"pact"
+key = &"lettere_di_toni"
+subject = &"ottavio"
+text = "silenzio"
+
+[sub_resource type="Resource" id="Resource_7c4pa"]
+script = ExtResource("2_oqh07")
+kind = &"trust"
+amount = 10.0
+subject = &"ottavio"
+
+[sub_resource type="Resource" id="Resource_amr5a"]
+script = ExtResource("3_v6xxw")
+kind = &"secret"
+key = &"lettere_di_toni"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_v2gi6"]
+script = ExtResource("1_bp42w")
+id = &"nessuno_scrive"
+title = "Nessuno gli scrive"
+npc = &"toni"
+label = "Ho guardato dappertutto. Non c'è niente, Tóni: non ti scrive nessuno."
+when = Array[ExtResource("3_v6xxw")]([SubResource("Resource_amr5a")])
+line = "Mh. Lo sapevo. Chi sta in alto lo dimenticano per primo. Grazie lo stesso, che hai guardato. Eh, Bianchina. Siamo io e te."
+epilogue = "Hai detto a Tóni che non c'è niente. Il sacco resta nel fienile, Tóni resta convinto che nessuno gli scriva, e Ottavio sa che tu lo sai."
+effects = Array[ExtResource("2_oqh07")]([SubResource("Resource_powb4"), SubResource("Resource_ohj6y"), SubResource("Resource_7c4pa")])
+
+[sub_resource type="Resource" id="Resource_c62jg"]
+script = ExtResource("3_v6xxw")
+kind = &"clue"
+key = &"sacco_di_lettere"
+
+[sub_resource type="Resource" id="Resource_s1p4i"]
+script = ExtResource("3_v6xxw")
+kind = &"secret"
+key = &"lettere_di_toni"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_lvbt7"]
+script = ExtResource("3_v6xxw")
+any_of = Array[ExtResource("3_v6xxw")]([SubResource("Resource_c62jg"), SubResource("Resource_s1p4i")])
+
+[sub_resource type="Resource" id="Resource_i00wv"]
+script = ExtResource("4_hjiug")
+id = &"sacco"
+kind = 4
+text = "Scopri dove finisce la posta di Tóni"
+hint = "La posta la porta su Ottavio dalla fermata. Guarda dove tiene le sue cose: la stalla, il fienile."
+when = Array[ExtResource("3_v6xxw")]([SubResource("Resource_lvbt7")])
+
+[sub_resource type="Resource" id="Resource_olcpj"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"ginevra_dice_di_no:ginevra_dice_di_si"
+
+[sub_resource type="Resource" id="Resource_w8svn"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"ginevra_dice_di_no:il_postino_sei_tu"
+
+[sub_resource type="Resource" id="Resource_cmo4f"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"ginevra_dice_di_no:posta_a_domicilio"
+
+[sub_resource type="Resource" id="Resource_0c8oq"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"ginevra_dice_di_no:ginevra_ti_guarda_storto"
+
+[sub_resource type="Resource" id="Resource_i5s3k"]
+script = ExtResource("3_v6xxw")
+kind = &"ending"
+key = &"ginevra_dice_di_no:andato_via"
+
+[sub_resource type="Resource" id="Resource_mx2kg"]
+script = ExtResource("3_v6xxw")
+any_of = Array[ExtResource("3_v6xxw")]([SubResource("Resource_olcpj"), SubResource("Resource_w8svn"), SubResource("Resource_cmo4f"), SubResource("Resource_0c8oq"), SubResource("Resource_i5s3k")])
+
+[sub_resource type="Resource" id="Resource_wq6vt"]
+script = ExtResource("4_hjiug")
+id = &"ottavio"
+kind = 4
+text = "Parlane con Ottavio"
+hint = "Con il sacco visto con i tuoi occhi, parlando con lui compare una riga in più."
+optional = true
+when = Array[ExtResource("3_v6xxw")]([SubResource("Resource_mx2kg")])
+
+[sub_resource type="Resource" id="Resource_71p0o"]
+script = ExtResource("4_hjiug")
+id = &"decidi"
+kind = 5
+text = "Decidi come chiuderla"
+hint = "Puoi dirlo a Tóni, portargli il sacco, lasciare che rimedi Ottavio, o tenerti la cosa per te."
+
+[resource]
+script = ExtResource("5_u5xn6")
+id = &"posta_di_toni"
+title = "La posta che non arriva"
+giver = &"toni"
+summary = "Da tre anni alla baita di Tóni non arriva una lettera: né la sorella da Cuneo, né la pensione. La posta la porta su Ottavio dalla corriera. Tóni vuole sapere dove si ferma."
+min_affection = 10.0
+ask_label = "Aspetti qualcuno, Tóni?"
+turn_in_label = "Per la tua posta…"
+objectives = Array[ExtResource("4_hjiug")]([SubResource("Resource_i00wv"), SubResource("Resource_wq6vt"), SubResource("Resource_71p0o")])
+reward_text = "Dipende da come la chiudi"
+endings = Array[ExtResource("1_bp42w")]([SubResource("Resource_kfl0k"), SubResource("Resource_wkh2g"), SubResource("Resource_enb7f"), SubResource("Resource_rp0oh"), SubResource("Resource_v2gi6")])
+after = &"porcini_toni"
+lines = {
+"accettata": "Bene. Chi cerca trova, e chi non cerca resta col dubbio. Comincia da dove passa la posta, neh.",
+"offerta": "Mh. La posta. Tre anni che non mi arriva una riga. Né mia sorella da Cuneo, né la pensione. Uno pensa: si sono dimenticati. Ma tutti insieme, lo stesso mese? La posta la porta su l'Ottavio, dalla corriera. Guarda un po' tu dove si ferma. Io scendo poco, e Bianchina di lettere non ne capisce.",
+"promemoria": "Allora, la mia posta? L'Ottavio la prende alla corriera. Guarda dove la posa, neh.",
+"rifiutata": "Mh. Come vuoi. Tre anni ho aspettato, aspetto ancora."
+}

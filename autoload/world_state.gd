@@ -170,6 +170,8 @@ var player_knowledge := PlayerKnowledge.new()
 ## sezione `missioni`) e i modelli di data/missioni/ (senza stato).
 var quests := QuestLog.new()
 var quest_defs := QuestRules.load_all()
+## La colla delle missioni con i finali: conseguenze e chiusure da sole (autoload/world_quests.gd).
+var quest_works := WorldQuests.new(self)
 ## Il Lungo e il giocatore (StalkerRules): inquietudine, avvistamenti, notti.
 var stalker := StalkerState.new()
 ## L'orda a ondate dell'arena degli zombie (WaveRules): ondata in corso e primati.
@@ -199,6 +201,7 @@ func _ready() -> void:
 	ordinance_watch.post_all()
 	GameClock.hour_changed.connect(_on_hour_secrets)
 	GameClock.hour_changed.connect(scene_works.on_hour)
+	GameClock.hour_changed.connect(quest_works.on_hour)
 	var cfg := ConfigFile.new()
 	if cfg.load(GAME_SETTINGS_PATH) == OK:
 		stalker_enabled = bool(cfg.get_value("gioco", "lungo", false))
@@ -586,6 +589,7 @@ func make_context() -> WorldContext:
 	ctx.ordinances = ordinances
 	ctx.quests = quests
 	ctx.quest_defs = quest_defs
+	ctx.scenes = scenes
 	ctx.debts = debts
 	ctx.minds = minds
 	ctx.house = house

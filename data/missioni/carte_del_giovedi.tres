@@ -1,0 +1,288 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Script" path="res://sim/quests/quest_ending.gd" id="1_vdsao"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_effect.gd" id="2_k5lcd"]
+[ext_resource type="Script" path="res://sim/dialogue/scene/scene_gate.gd" id="3_abrb6"]
+[ext_resource type="Script" path="res://sim/quests/quest_objective.gd" id="4_a1o2l"]
+[ext_resource type="Script" path="res://sim/quests/quest_definition.gd" id="5_w6jqh"]
+
+[sub_resource type="Resource" id="Resource_sf6fj"]
+script = ExtResource("2_k5lcd")
+kind = &"reveal"
+key = &"carte_segnate"
+text = "gigi"
+
+[sub_resource type="Resource" id="Resource_w0lhk"]
+script = ExtResource("2_k5lcd")
+kind = &"between"
+key = &"lite"
+amount = -30.0
+subject = &"gigi"
+object = &"ettore"
+
+[sub_resource type="Resource" id="Resource_hepq7"]
+script = ExtResource("2_k5lcd")
+kind = &"regard"
+amount = -20.0
+subject = &"ettore"
+
+[sub_resource type="Resource" id="Resource_wju32"]
+script = ExtResource("2_k5lcd")
+kind = &"pay"
+amount = 25.0
+
+[sub_resource type="Resource" id="Resource_umdl2"]
+script = ExtResource("2_k5lcd")
+kind = &"remember"
+key = &"did_quest"
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_7c12w"]
+script = ExtResource("2_k5lcd")
+kind = &"fact"
+key = &"made_a_scene"
+amount = -20.0
+subject = &"gigi"
+object = &"ettore"
+text = "gigi ettore rosa don_livio"
+
+[sub_resource type="Resource" id="Resource_f23fo"]
+script = ExtResource("2_k5lcd")
+kind = &"later"
+key = &"dopo"
+text = "giovedì"
+later = SubResource("Resource_7c12w")
+
+[sub_resource type="Resource" id="Resource_pe4p4"]
+script = ExtResource("3_abrb6")
+kind = &"secret"
+key = &"carte_segnate"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_4r6dy"]
+script = ExtResource("1_vdsao")
+id = &"detto_a_gigi"
+title = "Il tavolo rovesciato"
+npc = &"gigi"
+label = "Il dottore bara. Il mazzo è segnato: puntini d'ago sul dorso."
+when = Array[ExtResource("3_abrb6")]([SubResource("Resource_pe4p4")])
+line = "Segnato. Con l'ago. Lui, che dice 'primum non nocere'! Sai cosa fa il baro quando lo scoprono? Ride. No, quello lo faccio io. Eh eh. Giovedì gli giro il tavolo, al dottore. Tieni: questi sono i primi che non perdo."
+epilogue = "Gigi sa del mazzo segnato. Giovedì all'osteria non si gioca: si litiga, e il dottore dovrà ridare quello che ha vinto. Gigi ti ha dato venticinque euro."
+effects = Array[ExtResource("2_k5lcd")]([SubResource("Resource_sf6fj"), SubResource("Resource_w0lhk"), SubResource("Resource_hepq7"), SubResource("Resource_wju32"), SubResource("Resource_umdl2"), SubResource("Resource_f23fo")])
+
+[sub_resource type="Resource" id="Resource_r1gk2"]
+script = ExtResource("2_k5lcd")
+kind = &"pact"
+key = &"carte_segnate"
+text = "silenzio"
+
+[sub_resource type="Resource" id="Resource_akcwp"]
+script = ExtResource("2_k5lcd")
+kind = &"clue"
+key = &"confessato@carte_segnate"
+
+[sub_resource type="Resource" id="Resource_4s26l"]
+script = ExtResource("2_k5lcd")
+kind = &"trust"
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_rs126"]
+script = ExtResource("2_k5lcd")
+kind = &"between"
+key = &"pace"
+amount = 10.0
+subject = &"gigi"
+object = &"ettore"
+
+[sub_resource type="Resource" id="Resource_viry0"]
+script = ExtResource("2_k5lcd")
+kind = &"mood"
+amount = 20.0
+subject = &"gigi"
+
+[sub_resource type="Resource" id="Resource_p5vod"]
+script = ExtResource("2_k5lcd")
+kind = &"later"
+key = &"dopo"
+amount = 7.0
+later = SubResource("Resource_viry0")
+
+[sub_resource type="Resource" id="Resource_jg7gr"]
+script = ExtResource("3_abrb6")
+kind = &"secret"
+key = &"carte_segnate"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_odif8"]
+script = ExtResource("1_vdsao")
+id = &"terapia"
+title = "La terapia"
+npc = &"ettore"
+label = "Dottore, so del mazzo. Ridia i soldi a Gigi e io non ne parlo con nessuno."
+when = Array[ExtResource("3_abrb6")]([SubResource("Resource_jg7gr")])
+line = "Il mazzo. Ah. Vedremo, ved... no. <<Ha|Hai>> visto bene. È una debolezza, <<sa|sai>>? Non il denaro: vincere. Alla mia età non si vince più niente. Glieli ridò tutti, un po' per giovedì, che non se ne accorga. Lui crederà di essere diventato bravo. Mi sembra una buona terapia."
+epilogue = "Il dottore perderà apposta finché Gigi non avrà riavuto tutto. Gigi crederà di essere diventato bravo, e tu non gli hai detto niente."
+effects = Array[ExtResource("2_k5lcd")]([SubResource("Resource_r1gk2"), SubResource("Resource_akcwp"), SubResource("Resource_4s26l"), SubResource("Resource_rs126"), SubResource("Resource_p5vod")])
+
+[sub_resource type="Resource" id="Resource_2km7s"]
+script = ExtResource("2_k5lcd")
+kind = &"pact"
+key = &"carte_segnate"
+text = "ricatto"
+
+[sub_resource type="Resource" id="Resource_wmwg0"]
+script = ExtResource("2_k5lcd")
+kind = &"clue"
+key = &"confessato@carte_segnate"
+
+[sub_resource type="Resource" id="Resource_ukevu"]
+script = ExtResource("2_k5lcd")
+kind = &"pay"
+amount = 30.0
+
+[sub_resource type="Resource" id="Resource_t3kwi"]
+script = ExtResource("2_k5lcd")
+kind = &"remember"
+key = &"blackmailed"
+amount = -25.0
+
+[sub_resource type="Resource" id="Resource_lxih7"]
+script = ExtResource("2_k5lcd")
+kind = &"regard"
+amount = -25.0
+
+[sub_resource type="Resource" id="Resource_rc5p4"]
+script = ExtResource("3_abrb6")
+kind = &"secret"
+key = &"carte_segnate"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_fbgyu"]
+script = ExtResource("1_vdsao")
+id = &"soci"
+title = "Soci"
+npc = &"ettore"
+label = "So del mazzo, dottore. Da giovedì facciamo a metà."
+when = Array[ExtResource("3_abrb6")]([SubResource("Resource_rc5p4")])
+line = "A metà. Capisco. La diagnosi è ricatto, la prognosi è lunga. <<Tenga|Tieni>>: questo è l'acconto. Ma <<badi|bada>> che un medico sa sempre dove fa male, e a chi."
+epilogue = "Prendi la tua parte delle vincite del dottore. Gigi continua a perdere ogni giovedì, e il dottore non dimentica."
+effects = Array[ExtResource("2_k5lcd")]([SubResource("Resource_2km7s"), SubResource("Resource_wmwg0"), SubResource("Resource_ukevu"), SubResource("Resource_t3kwi"), SubResource("Resource_lxih7")])
+
+[sub_resource type="Resource" id="Resource_xb2nn"]
+script = ExtResource("2_k5lcd")
+kind = &"reveal"
+key = &"incasso_carte"
+text = "rosa"
+
+[sub_resource type="Resource" id="Resource_piw0i"]
+script = ExtResource("2_k5lcd")
+kind = &"between"
+key = &"lite"
+amount = -25.0
+subject = &"rosa"
+object = &"gigi"
+
+[sub_resource type="Resource" id="Resource_ggknu"]
+script = ExtResource("2_k5lcd")
+kind = &"regard"
+amount = -30.0
+subject = &"gigi"
+
+[sub_resource type="Resource" id="Resource_rjuip"]
+script = ExtResource("2_k5lcd")
+kind = &"trust"
+amount = -30.0
+subject = &"gigi"
+
+[sub_resource type="Resource" id="Resource_wkv6e"]
+script = ExtResource("2_k5lcd")
+kind = &"regard"
+amount = 10.0
+
+[sub_resource type="Resource" id="Resource_egvap"]
+script = ExtResource("2_k5lcd")
+kind = &"fact"
+key = &"made_a_scene"
+amount = -15.0
+subject = &"rosa"
+object = &"gigi"
+text = "rosa gigi ettore"
+
+[sub_resource type="Resource" id="Resource_iji7f"]
+script = ExtResource("2_k5lcd")
+kind = &"later"
+key = &"dopo"
+amount = 1.0
+later = SubResource("Resource_egvap")
+
+[sub_resource type="Resource" id="Resource_pajnh"]
+script = ExtResource("3_abrb6")
+kind = &"secret"
+key = &"incasso_carte"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_fkelo"]
+script = ExtResource("1_vdsao")
+id = &"detto_a_rosa"
+title = "La cassa della Rosa"
+npc = &"rosa"
+label = "Rosa, lo sai dove finisce l'incasso del giovedì?"
+when = Array[ExtResource("3_abrb6")]([SubResource("Resource_pajnh")])
+line = "L'incasso. 'Ho pagato il fornitore in contanti', mi diceva. E io che gli credevo, tesoro, io che so sempre tutto. Alle carte, col dottore! Stasera il Gigi dorme in cantina, con le sue trote. Hai fatto bene a dirmelo. Male per lui, bene per la cassa."
+epilogue = "Hai detto a Rosa dove finisce l'incasso. Lei ha chiuso la cassa a chiave, Gigi dorme in cantina, e sa benissimo chi ha parlato."
+effects = Array[ExtResource("2_k5lcd")]([SubResource("Resource_xb2nn"), SubResource("Resource_piw0i"), SubResource("Resource_ggknu"), SubResource("Resource_rjuip"), SubResource("Resource_wkv6e"), SubResource("Resource_iji7f")])
+
+[sub_resource type="Resource" id="Resource_1ri6f"]
+script = ExtResource("3_abrb6")
+kind = &"secret"
+key = &"carte_segnate"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_juc2m"]
+script = ExtResource("4_a1o2l")
+id = &"mazzo"
+kind = 4
+text = "Scopri come fa il dottore a vincere sempre"
+hint = "Il mazzo lo porta lui: di solito sta nella sua borsa, in ambulatorio. E il giovedì sera, all'osteria, guardalo giocare."
+when = Array[ExtResource("3_abrb6")]([SubResource("Resource_1ri6f")])
+
+[sub_resource type="Resource" id="Resource_sx7fh"]
+script = ExtResource("3_abrb6")
+kind = &"secret"
+key = &"incasso_carte"
+at_least = 2.0
+
+[sub_resource type="Resource" id="Resource_8pb7c"]
+script = ExtResource("4_a1o2l")
+id = &"incasso"
+kind = 4
+text = "Scopri che soldi si gioca Gigi"
+hint = "Il dottore tiene i pagherò in un cassetto. E il venerdì, all'osteria, c'è una cassa che non torna."
+optional = true
+when = Array[ExtResource("3_abrb6")]([SubResource("Resource_sx7fh")])
+
+[sub_resource type="Resource" id="Resource_tm34q"]
+script = ExtResource("4_a1o2l")
+id = &"decidi"
+kind = 5
+text = "Decidi cosa farne"
+hint = "Gigi aspetta una risposta. Ma ci sono anche il dottore, che ha qualcosa da perdere, e Rosa, che non sa dove finisce l'incasso."
+
+[resource]
+script = ExtResource("5_w6jqh")
+id = &"carte_del_giovedi"
+title = "Le carte del giovedì"
+giver = &"gigi"
+summary = "Ogni giovedì sera, all'osteria, Gigi perde a carte con il dottore. Sempre con lui, sempre all'ultima mano. Vuole sapere come fa. Rosa non deve saperne niente."
+min_affection = 8.0
+ask_label = "Come vanno le carte, Gigi?"
+turn_in_label = "Per le carte del giovedì…"
+objectives = Array[ExtResource("4_a1o2l")]([SubResource("Resource_juc2m"), SubResource("Resource_8pb7c"), SubResource("Resource_tm34q")])
+reward_text = "Dipende da come la chiudi"
+endings = Array[ExtResource("1_vdsao")]([SubResource("Resource_4r6dy"), SubResource("Resource_odif8"), SubResource("Resource_fbgyu"), SubResource("Resource_fkelo")])
+lines = {
+"accettata": "Bravo. Il mazzo lo porta sempre lui, nella borsa. Io intanto giovedì gioco lo stesso: se smetto di colpo, capisce.",
+"offerta": "Le carte? Benissimo! Cioè, male. Sai la barzelletta di quello che perde sempre? Sono io. Eh eh. Ogni giovedì il dottore mi pela. Sempre lui, sempre all'ultima mano. Dice che è statistica. Io la statistica non la conosco, ma la sfortuna sì, e questa non le somiglia. Dagli un'occhiata tu, a come gioca. Ma alla Rosa non una parola, eh.",
+"promemoria": "Allora, il dottore? Guarda il mazzo, quello suo. E guarda cosa fa con le mani quando dà le carte.",
+"rifiutata": "Va beh. Perderò con dignità. Eh eh. No, con dignità no."
+}

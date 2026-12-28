@@ -95,6 +95,12 @@ La percentuale a destra la mette `Persuasion.annotate()` (convincere per il conf
 
 La vergogna sta in `NpcMind.covert["vergogna"]` (già salvato con le attività nascoste).
 
+## Le missioni sui segreti
+
+Cinque missioni partono da un segreto e si chiudono in modi diversi secondo a chi lo porti (`docs/sistemi/missioni.md`, "Le missioni con i finali"). Usano le leve e le scene che ci sono già: una denuncia presa sul serio dall'appuntato (`SecretBook.fired`, voce `denunciato`) la leggono con la condizione `SceneGate.DENOUNCED`.
+
+**Corretto il 28/12/2026**: nel gioco le condizioni delle scene "segreto … >= N" non valevano mai, perché `SceneFacts` cercava il catalogo dei segreti in `PlayerKnowledge.catalog`, che nel gioco nessuno riempie. Ora usa `PlayerKnowledge.secrets_catalog()`. Le scene che si aprivano solo per quella strada (Il laboratorio, Il quarto uomo, I teli dell'altare, Lino) adesso si aprono anche così.
+
 ## Salvataggio e F3
 
 Sezione `segreti` (ordine 57): `SecretBook` con i patti (silenzio, ricatto: S5) e le conseguenze già scattate (S6). `SaveRegistry.FORMAT` è 2: il vecchio campo `secrets` delle menti si butta. In F3, nella scheda dell'abitante più vicino: ogni segreto con quanto ne sai, quanto è uscito e il patto che c'è sopra (silenzio, ricatto e quante volte, rotto) le conseguenze già scattate e quanto è in pensiero.

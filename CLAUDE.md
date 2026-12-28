@@ -90,7 +90,7 @@ Le descrizioni dei sistemi stanno in `docs/sistemi/`, una pagina per gruppo. **P
 | `docs/sistemi/legge.md` | L'appuntato, multe, arresti, cella, cauzione, evasione |
 | `docs/sistemi/casa_della_zia.md` | I lavori sulla casa del giocatore: materiali, attrezzi, ore, aiuto degli abitanti |
 | `docs/sistemi/registro_partita.md` | Il registro della partita: cosa finisce nel file `registri/`, la finestra "Cosa succede" (F4), segnare un problema (F8), come leggerlo da fuori |
-| `docs/sistemi/missioni.md` | Le missioni (tasto M): chi le propone e quando, passi, consegna e ricompensa; la prima, i porcini di Tóni; i funghi senza nome finché non hai la guida |
+| `docs/sistemi/missioni.md` | Le missioni (tasto M): chi le propone e quando, passi, consegna e ricompensa; i porcini di Tóni; le cinque missioni sui segreti con più finali (`QuestEnding`, `WorldQuests`); i funghi senza nome finché non hai la guida |
 
 Regole che attraversano tutti i sistemi (i dettagli sono nelle pagine):
 
@@ -130,6 +130,7 @@ Regole che attraversano tutti i sistemi (i dettagli sono nelle pagine):
 - **Porte richiuse** (`tests/soak/porte_richiuse.gd`, in CI con `tools/ci/porte_richiuse.sh`): tre ore di sera sulla scena vera; ogni porta aperta da un abitante deve richiudersi quando nessuno ci passa più. Se tocchi porte o il modo in cui gli abitanti si fermano nei luoghi, lanciala.
 - **Chi bussa** (`tests/soak/chi_bussa.gd`, in CI con `tools/ci/chi_bussa.sh`): il giocatore bussa da Ernesto in giardino, poi con Ines in casa; pretende la risposta da fuori, il familiare che apre e la porta aperta finché si entra. Meno di un minuto. Se tocchi `VisitRules`, `NpcDoorVisit`, le porte o `DoorTalk`, lanciala.
 - **Scene scritte** (`tests/soak/scene_scritte.gd`, in CI con `tools/ci/scene_scritte.sh`): sulla scena vera esegue le conseguenze di ogni finale delle scene in Ink, i modi di cominciare e le partenze. Se tocchi `WorldScenes`, `SceneApply` o una scena, lanciala.
+- **Missioni a bivi** (`tests/soak/missioni_a_bivi.gd`, in CI con `tools/ci/missioni_a_bivi.sh`): sulla scena vera Gigi propone la missione delle carte, con il segreto saputo compare la riga del finale e le conseguenze arrivano; poi esegue le conseguenze di ogni finale di ogni missione. Pochi secondi. Se tocchi `sim/quests/`, `QuestTalk`, `WorldQuests`, una missione o `SceneFacts`, lanciala.
 - **Luci delle stanze** (`tests/soak/luci_stanze.gd`, in CI con `tools/ci/luci_stanze.sh`): chi è sveglio col buio sta in una stanza accesa, dove si dorme è spento, di giorno è tutto spento. Se tocchi `RoomLights`, le stanze o le lampade, lanciala.
 - **Ferite in scena** (`tests/soak/ferite_in_scena.gd`, in CI con `tools/ci/ferite_in_scena.sh`): sulla scena vera spara alle gambe di Ernesto (zoppica, striscia, il giocatore lo soccorre) e alla testa (attimo della morte, poi il fantoccio), e prova la modalità Survival. Pochi secondi. Se tocchi `Wounds`, `CharacterCombat`, il fantoccio o le animazioni di colpi e morte, lanciala.
 - **Strada senza gradini** (`tests/soak/strada_senza_gradini.gd`, in CI con `tools/ci/strada_senza_gradini.sh`): attraversa strade, sentieri, bordo della piazza e prato attorno al paese con la capsula del giocatore; nessuno deve piantarsi. Venti secondi. Se tocchi `terreno.py`, `suolo.py`, `strade.py` o `fiume.py`, lanciala.
