@@ -81,6 +81,8 @@ jobs:
         run: tools/ci/arena_ondate.sh ./godot
       - name: Il cavallo cavalcabile (sella, in sella, galoppo, giù)
         run: tools/ci/cavalcata.sh ./godot
+      - name: Le bestie cadono come fantocci
+        run: tools/ci/animali_fantoccio.sh ./godot
       - name: La legge (arresto, multa, cauzione, evasione)
         run: tools/ci/legge_in_paese.sh ./godot
       - name: Scena in Ink nella finestra di dialogo (Bill, "Sei anni")

@@ -19,6 +19,11 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 - **Il Lungo ha suoni nuovi** (PR #371): il ramo che si spezza, il respiro, lo strillo e le parole che non si capiscono.
 - **La stufa scoppietta soltanto** (PR #371): niente più fruscio continuo di fondo. Lo sparo profondo della doppietta resta com'era.
 
+### Animali
+- **Tutte le bestie nello stesso stile** (PR #373): cinghiale, lepre, gatto, cane e capre sono rifatti con le forme di mucca, maiale, pecora e cavallo, al posto delle scatole.
+- **Hanno uno scheletro e camminano con le zampe** (PR #373): anche il maiale e la pecora, che prima scivolavano.
+- **Quando muoiono cadono come un fantoccio** (PR #373), spinte dalla parte del colpo e sul terreno com'è, come gli abitanti.
+
 ### Erba
 - **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
 

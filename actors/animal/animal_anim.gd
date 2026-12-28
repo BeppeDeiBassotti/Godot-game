@@ -1,8 +1,8 @@
 class_name AnimalAnim
 extends RefCounted
-## Le animazioni vere di un animale con lo scheletro (i modelli CC0 di Quaternius, vedi
-## docs/CREDITI_MODELLI.md): fermo, passo, passo lento, corsa, morte. Gli animali generati
-## da codice non ne hanno e restano al dondolio di Animal._animate().
+## Le animazioni di un animale: fermo, passo, passo lento, corsa. Quelle che il modello non
+## ha (bestie generate da codice, maiale, pecora) le fa AnimalGait. Da morto non c'è
+## animazione: cade come un fantoccio (AnimalRagdoll).
 
 const PREFIX := "Armature|"
 ## Sotto questa velocità (m/s) l'animale è fermo; sopra RUN corre.
@@ -13,18 +13,22 @@ var _player: AnimationPlayer
 var _current := ""
 
 
-## Null se il modello non ha un AnimationPlayer con almeno "Idle".
-static func from_model(model: Node) -> AnimalAnim:
+## Vero se il passo è quello del modello (mucca, cavallo) e non di AnimalGait.
+var native_walk := false
+
+
+## Null se il modello non ha lo scheletro.
+static func from_model(model: Node3D, walk_speed: float) -> AnimalAnim:
 	if model == null:
 		return null
 	var found := model.find_children("*", "AnimationPlayer", true, false)
-	if found.is_empty():
-		return null
-	var p := found[0] as AnimationPlayer
-	if not p.has_animation(PREFIX + "Idle"):
+	var native := not found.is_empty() and (found[0] as AnimationPlayer).has_animation(PREFIX + "Walk")
+	var p := AnimalGait.ensure_clips(model, walk_speed)
+	if p == null or not p.has_animation(PREFIX + "Idle"):
 		return null
 	var a := AnimalAnim.new()
 	a._player = p
+	a.native_walk = native
 	# negli FBX le animazioni arrivano senza ripetizione: tutte tranne la morte e il salto girano
 	for n: String in ["Idle", "Walk", "WalkSlow", "Run"]:
 		if p.has_animation(PREFIX + n):
@@ -34,21 +38,9 @@ static func from_model(model: Node) -> AnimalAnim:
 	return a
 
 
-## Vero se sa camminare da solo (mucca, cavallo): allora niente dondolio finto.
-func walks() -> bool:
-	return _player.has_animation(PREFIX + "Walk")
-
-
-## Vero se ha un'animazione per cadere morto.
-func can_die() -> bool:
-	return _player.has_animation(PREFIX + "Death")
-
-
 ## A ogni passo: sceglie l'animazione dalla velocità; `asleep` la rallenta.
 func update(speed: float, walk_speed: float, asleep: bool) -> void:
-	if _current == "Death":
-		return
-	if asleep or speed < STILL or not walks():
+	if asleep or speed < STILL:
 		_play("Idle", 0.35 if asleep else 1.0)
 	elif speed > RUN and _player.has_animation(PREFIX + "Run"):
 		_play("Run", clampf(speed / 6.0, 0.6, 1.5))
@@ -60,18 +52,12 @@ func update(speed: float, walk_speed: float, asleep: bool) -> void:
 
 ## Come update() ma per chi è in sella: passo fino a una certa velocità, poi galoppo.
 func update_ridden(speed: float) -> void:
-	if _current == "Death":
-		return
-	if speed < STILL or not walks():
+	if speed < STILL:
 		_play("Idle", 1.0)
 	elif speed > 4.5 and _player.has_animation(PREFIX + "Run"):
 		_play("Run", clampf(speed / 7.0, 0.9, 1.4))
 	else:
 		_play("Walk", clampf(speed / 2.4, 0.7, 1.6))
-
-
-func die() -> void:
-	_play("Death", 1.0)
 
 
 func _play(anim: String, speed: float) -> void:

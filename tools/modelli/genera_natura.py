@@ -37,6 +37,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import bestie  # noqa: E402
 from genera_oggetti import Item, _scene, cil_y, sfera, volume_litri  # noqa: E402
 from lowpoly import Mesh, save_glb, write_palette  # noqa: E402
 
@@ -431,134 +432,54 @@ BOTTINO = [
 class Animale:
 	id: str
 	nome: str
-	size: tuple  # larghezza, altezza al garrese, lunghezza (m)
-	pelo: str
-	muso: str = "muso"
-	extra: dict = field(default_factory=dict)
+	size: tuple  # larghezza, altezza al garrese, lunghezza (m): la scatola degli urti
 	behaviour: dict = field(default_factory=dict)
 	loot: dict = field(default_factory=dict)
 	# Modello CC0 al posto di quello generato (tools/modelli/importa_cc0.py lo scarica in
 	# assets/modelli/animali/cc0/): {"file": "mucca.fbx", "scala": 0.27}. Il modello guarda
 	# verso +Z: la scena che lo avvolge lo gira verso −Z e lo porta alla misura giusta.
+	# Senza, la forma è in bestie.py (con lo stesso stile e lo stesso scheletro).
 	cc0: dict = field(default_factory=dict)
 
 
-def _sagoma(m: Mesh, x0: float, x1: float, pts_yz: list, color) -> None:
-	"""Prisma largo da x0 a x1 la cui sagoma vista di lato (y, z) è un poligono convesso."""
-	m.extrude([(x0, y, z) for y, z in pts_yz], (x1 - x0, 0.0, 0.0), color)
-
-
-def quadrupede(a: Animale) -> Mesh:
-	"""Un quadrupede low-poly: testa verso −Z (il davanti in Godot), zampe a terra a y=0.
-	Corpo a botte (petto più alto della groppa), collo che unisce testa e corpo, zampe a due
-	pezzi con lo zoccolo scuro, occhi e naso: le facce restano piane, ma la sagoma si legge."""
-	m = Mesh()
-	w, h, L = a.size
-	e = a.extra
-	leg_h = h * e.get("zampe", 0.5)
-	body_h = h - leg_h
-	lw = w * 0.24
-	pelo = a.pelo
-	zampa = e.get("colore_zampe", pelo)
-	# zampe: coscia più larga, stinco sottile, zoccolo scuro
-	hoof = min(0.05, leg_h * 0.12)
-	for sx in (-1, 1):
-		for sz in (-1, 1):
-			cx, cz = sx * (w / 2 - lw * 0.7), sz * (L / 2 - lw * 1.3)
-			front = sz < 0
-			top = leg_h + 0.04
-			mid = leg_h * 0.45
-			m.box((cx - lw * 0.55, mid, cz - lw * 0.6), (cx + lw * 0.55, top, cz + lw * 0.6), zampa)
-			k = 0.38 if front else 0.34
-			m.box((cx - lw * k, hoof, cz - lw * k), (cx + lw * k, mid + 0.01, cz + lw * k), zampa)
-			m.box((cx - lw * 0.46, 0.0, cz - lw * 0.46), (cx + lw * 0.46, hoof, cz + lw * 0.5), "muso")
-	# corpo a botte: sagoma di lato estrusa per tutta la larghezza
-	y0, y1 = leg_h, h
-	_sagoma(m, -w / 2, w / 2, [
-		(y0 + body_h * 0.12, -L / 2), (y1, -L / 2 + L * 0.07), (y1 - body_h * 0.05, L / 2 - L * 0.08),
-		(y1 - body_h * 0.14, L / 2), (y0 + body_h * 0.3, L / 2 - L * 0.02), (y0, L / 2 - L * 0.2), (y0, -L / 2 + L * 0.22),
-	], pelo)
-	if "macchie" in e:
-		for x, z in ((0.3, -0.2), (-0.3, 0.15), (0.1, 0.3)):
-			m.box((w * x - w * 0.14, h - 0.002, L * z - L * 0.09), (w * x + w * 0.14, h + 0.004, L * z + L * 0.09), e["macchie"])
-			m.box((w / 2 - 0.002, leg_h + body_h * 0.3, L * z - L * 0.08), (w / 2 + 0.004, leg_h + body_h * 0.75, L * z + L * 0.08), e["macchie"])
-	# testa e collo
-	hs = e.get("testa", 0.45) * h
-	hy = h - hs * 0.2 if not e.get("testa_bassa") else leg_h + body_h * 0.3
-	hz = -L / 2 - hs * 0.3
-	nk = hs * 0.42
-	_sagoma(m, -nk, nk, [(y1 - body_h * 0.05, -L / 2 + L * 0.2), (y1, -L / 2 + L * 0.05), (hy + hs * 0.35, hz + hs * 0.2), (hy - hs * 0.45, hz + hs * 0.3), (y0 + body_h * 0.4, -L / 2 + L * 0.02)], pelo)
-	hx = hs * 0.45
-	_sagoma(m, -hx, hx, [(hy - hs * 0.5, hz - hs * 0.45), (hy + hs * 0.4, hz - hs * 0.4), (hy + hs * 0.42, hz + hs * 0.45), (hy - hs * 0.5, hz + hs * 0.5)], pelo)
-	# muso che si restringe
-	sl = e.get("muso_lungo", 0.4) * hs
-	mc = a.muso if e.get("muso_colore", True) else pelo
-	_sagoma(m, -hs * 0.26, hs * 0.26, [(hy - hs * 0.45, hz - hs * 0.45 - sl), (hy - hs * 0.08, hz - hs * 0.45 - sl * 0.85), (hy - hs * 0.04, hz - hs * 0.4), (hy - hs * 0.5, hz - hs * 0.4)], mc)
-	m.box((-hs * 0.1, hy - hs * 0.2, hz - hs * 0.45 - sl - 0.004), (hs * 0.1, hy - hs * 0.05, hz - hs * 0.45 - sl + 0.01), "orbita")  # naso
-	# occhi
-	for sx in (-1, 1):
-		ex = sx * (hx + 0.003)
-		m.box((ex - 0.006, hy + hs * 0.12, hz - hs * 0.28), (ex + 0.006, hy + hs * 0.27, hz - hs * 0.14), "orbita")
-	# orecchie
-	ear = e.get("orecchie", 0.3) * hs
-	for sx in (-1, 1):
-		m.obox((sx * hs * 0.32, hy + hs * 0.4 + ear / 2, hz + hs * 0.25), (1, 0, 0), (sx * 0.25, 1, 0.1), ear * 0.4, ear, 0.012, e.get("colore_orecchie", pelo))
-	# corna
-	if "corna" in e:
-		for sx in (-1, 1):
-			m.obox((sx * hs * 0.25, hy + hs * 0.5 + e["corna"] / 2, hz + hs * 0.1), (1, 0, 0), (sx * 0.3, 1, 0.4), 0.02, e["corna"], 0.02, "corno")
-	# zanne
-	if e.get("zanne"):
-		for sx in (-1, 1):
-			m.obox((sx * hs * 0.27, hy - hs * 0.15, hz - hs * 0.45 - sl * 0.7), (1, 0, 0), (sx * 0.3, 1, -0.3), 0.012, hs * 0.25, 0.012, "osso")
-	# coda
-	t = e.get("coda", 0.25) * L
-	su = 1.2 if e.get("coda_su") else -0.7  # il gatto la tiene alta, gli altri la lasciano cadere
-	m.obox((0, h - 0.06 - (0 if su > 0 else t * 0.3), L / 2 + t * 0.4), (1, 0, 0), (0, su, 1), 0.035, t, 0.035, e.get("colore_coda", pelo))
-	# collare
-	if e.get("collare"):
-		m.box((-nk * 1.05, hy - hs * 0.5, hz + hs * 0.3), (nk * 1.05, hy - hs * 0.25, hz + hs * 0.5), "collare_rosso")
-	return m
-
-
 ANIMALI = [
-	Animale("cinghiale", "Cinghiale", (0.45, 0.8, 1.2), "pelo_cinghiale", extra={"zampe": 0.35, "testa": 0.55, "muso_lungo": 0.6, "zanne": True, "orecchie": 0.25, "coda": 0.15},
+	Animale("cinghiale", "Cinghiale", (0.45, 0.8, 1.2),
 		behaviour={"walk_speed": 1.3, "run_speed": 6.5, "health": 120.0, "flee_distance": 14.0, "wander_radius": 30.0, "sleep_from": 9, "sleep_to": 17, "charges_when_hurt": True, "charge_damage": 20.0, "sound": "cinghiale"},
 		loot={"carne_cruda": 4, "zanna_di_cinghiale": 2}),
-	Animale("lepre", "Lepre", (0.18, 0.3, 0.5), "pelo_lepre", "pelo_lepre", extra={"zampe": 0.35, "testa": 0.5, "orecchie": 1.3, "coda": 0.12, "colore_coda": "bianco"},
+	Animale("lepre", "Lepre", (0.18, 0.3, 0.5),
 		behaviour={"walk_speed": 1.0, "run_speed": 9.0, "health": 15.0, "flee_distance": 10.0, "wander_radius": 20.0, "sleep_from": 10, "sleep_to": 16},
 		loot={"carne_cruda": 1, "pelle_di_lepre": 1}),
-	Animale("gatto", "Gatto della piazza", (0.14, 0.28, 0.42), "pelo_gatto", "pelo_gatto", extra={"zampe": 0.45, "testa": 0.45, "muso_lungo": 0.15, "orecchie": 0.45, "coda": 0.8, "coda_su": True, "macchie": "bianco"},
+	Animale("gatto", "Gatto della piazza", (0.14, 0.28, 0.42),
 		behaviour={"walk_speed": 0.7, "run_speed": 5.0, "health": 15.0, "flee_distance": 2.5, "wander_radius": 14.0, "sleep_from": 13, "sleep_to": 16, "sound": "",
 			"pet_name": "il gatto", "pet_reaction": "fa le fusa", "pet_sound": "fusa"},
 		loot={}),
-	Animale("cane_ottavio", "Otto, il cane di Ottavio", (0.22, 0.55, 0.75), "pelo_cane", extra={"zampe": 0.5, "testa": 0.45, "muso_lungo": 0.6, "orecchie": 0.4, "coda": 0.4, "collare": True},
+	Animale("cane_ottavio", "Otto, il cane di Ottavio", (0.22, 0.55, 0.75),
 		behaviour={"walk_speed": 1.4, "run_speed": 6.0, "health": 40.0, "wander_radius": 6.0, "owner_id": "ottavio", "sleep_from": 23, "sleep_to": 6, "sound": "cane",
 			"pet_name": "Otto", "pet_reaction": "scodinzola tutto contento"},
 		loot={"collare": 1}),
-	Animale("maiale_ernesto", "La Contessa, il maiale da tartufi di Ernesto", (0.4, 0.6, 1.0), "rosa_maiale", "rosa_maiale", extra={"zampe": 0.3, "testa": 0.5, "muso_lungo": 0.35, "orecchie": 0.35, "coda": 0.1},
+	Animale("maiale_ernesto", "La Contessa, il maiale da tartufi di Ernesto", (0.4, 0.6, 1.0),
 		behaviour={"walk_speed": 1.0, "run_speed": 3.0, "health": 80.0, "wander_radius": 6.0, "owner_id": "ernesto", "sleep_from": 21, "sleep_to": 6, "truffle_finder": True, "sound": "maiale",
 			"pet_name": "la Contessa", "pet_reaction": "grugnisce contenta"},
 		loot={"carne_cruda": 5}, cc0={"file": "maiale.fbx", "scala": 0.17}),
-	Animale("mucca", "Mucca", (0.6, 1.35, 1.9), "pezzato_mucca", "rosa_maiale", extra={"zampe": 0.45, "testa": 0.38, "muso_lungo": 0.5, "orecchie": 0.3, "corna": 0.12, "macchie": "nero", "coda": 0.4, "testa_bassa": True},
+	Animale("mucca", "Mucca", (0.6, 1.35, 1.9),
 		behaviour={"walk_speed": 0.5, "run_speed": 2.5, "health": 200.0, "wander_radius": 7.0, "sound": "mucca", "sleep_from": 21, "sleep_to": 5,
 			"pet_name": "la mucca", "pet_reaction": "ti annusa la mano"},
 		loot={"carne_cruda": 8}, cc0={"file": "mucca.fbx", "scala": 0.27}),
 	# pecore e cavallo della cascina (modelli di Quaternius, dicembre 2026)
-	Animale("pecora", "Pecora", (0.4, 0.8, 1.0), "bianco",
+	Animale("pecora", "Pecora", (0.4, 0.8, 1.0),
 		behaviour={"walk_speed": 0.6, "run_speed": 3.5, "health": 45.0, "flee_distance": 3.0, "wander_radius": 7.0, "sound": "pecora", "sleep_from": 21, "sleep_to": 5,
 			"pet_name": "la pecora", "pet_reaction": "bela e si lascia grattare la lana"},
 		loot={"carne_cruda": 3}, cc0={"file": "pecora.fbx", "scala": 0.2}),
-	Animale("cavallo", "Cavallo", (0.6, 1.6, 2.2), "pelo_cane",
+	Animale("cavallo", "Cavallo", (0.6, 1.6, 2.2),
 		behaviour={"walk_speed": 0.8, "run_speed": 6.0, "health": 220.0, "flee_distance": 4.0, "wander_radius": 9.0, "sound": "cavallo", "sleep_from": 22, "sleep_to": 5, "rideable": True,
 			"pet_name": "il cavallo", "pet_reaction": "sbuffa e abbassa il muso"},
 		loot={"carne_cruda": 9}, cc0={"file": "cavallo.fbx", "scala": 0.28}),
-	Animale("capra", "Capra", (0.3, 0.75, 0.9), "pelo_capra", extra={"zampe": 0.5, "testa": 0.42, "muso_lungo": 0.5, "orecchie": 0.35, "corna": 0.18, "coda": 0.12},
+	Animale("capra", "Capra", (0.3, 0.75, 0.9),
 		behaviour={"walk_speed": 0.7, "run_speed": 4.0, "health": 50.0, "flee_distance": 3.0, "wander_radius": 7.0, "sound": "capra", "sleep_from": 21, "sleep_to": 5,
 			"pet_name": "la capra", "pet_reaction": "ti dà una testata affettuosa"},
 		loot={"carne_cruda": 3}),
 	# la capra di Tóni il margaro (scheda 14, N7): bianca, col collare, lo segue dappertutto
-	Animale("bianchina", "Bianchina, la capra di Tóni", (0.28, 0.72, 0.85), "bianco", extra={"zampe": 0.5, "testa": 0.42, "muso_lungo": 0.5, "orecchie": 0.35, "corna": 0.15, "coda": 0.12, "collare": True},
+	Animale("bianchina", "Bianchina, la capra di Tóni", (0.28, 0.72, 0.85),
 		behaviour={"walk_speed": 1.2, "run_speed": 4.0, "health": 50.0, "flee_distance": 2.0, "wander_radius": 3.0, "owner_id": "toni", "follows_owner": True, "sound": "capra", "sleep_from": 21, "sleep_to": 5,
 			"pet_name": "Bianchina", "pet_reaction": "ti bruca la manica e poi torna da Tóni"},
 		loot={"collare": 1}),
@@ -713,8 +634,8 @@ def main() -> None:
 			(OUT_ANIMALI / f"{a.id}.tres").write_text(_animal_tres(a))
 			print(f"animale {a.id}: modello CC0 {a.cc0['file']}")
 			continue
-		mesh = quadrupede(a)
-		save_glb(OUT_ANIMALI_GLB / f"{a.id}.glb", [("Modello", mesh, True)], "../palette.png")
+		mesh = bestie.quadrupede(bestie.SPECIE[a.id]())
+		bestie.save_skinned_glb(OUT_ANIMALI_GLB / f"{a.id}.glb", mesh)
 		(OUT_ANIMALI / f"{a.id}.tres").write_text(_animal_tres(a))
 		print(f"animale {a.id}: {mesh.triangle_count()} triangoli")
 
