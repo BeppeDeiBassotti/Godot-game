@@ -56,6 +56,7 @@ Ordine di principio: prima `sim/` e dati, poi corpi e interfaccia, per ultima la
 | `tools/segreti/<abitante>.gd` → `data/segreti/*.tres` (dalla S1 della scheda 18) | Un file per abitante: i segreti non passano più da `tools/build_npcs.gd`. Lì restano solo gli impegni nascosti (la miniera di notte), che tocca un thread solo |
 | `sim/dialogue/dialogue_session.gd`, `ui/dialogue_box.gd`, `sim/perception/offense.gd`, `sim/law/justice.gd` | Li toccano S2, S5 e S6 della scheda 18: in fila, non insieme |
 | `actors/npc/perception.gd`, `sim/perception/awareness.gd`, `actors/character/character.gd` | Li toccano H2, H4 e H6 della scheda 20: H2 per primo, gli altri si adattano |
+| `tools/build_quests.gd` → `data/missioni/*.tres` | Le missioni (dal 28/12/2026 sei: i porcini e le cinque sui segreti). Chi ne aggiunge una aggiunge una funzione e rigenera; chi cambia una scena in Ink nominata da una missione (finali, segni) rilancia `test_quest_endings.gd`, che controlla che esistano ancora |
 | `sim/agent_state.gd`, `sim/save/mind_save.gd` | Ogni stato nuovo nasce salvabile con il suo test di andata e ritorno; se cambia la forma del file, `SaveRegistry.FORMAT` sale |
 
 | Lavoro | Aspetta |

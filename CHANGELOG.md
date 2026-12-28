@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Missioni
+- **Cinque missioni nuove sui segreti del paese** (PR #368): Tóni vuole sapere perché da tre anni non gli arriva la posta, Chiara aspetta una lettera che non arriva, Gigi perde a carte ogni giovedì sempre con il dottore, a Ines è sparito il ditale d'argento, e l'appuntato cerca chi fa la roba di Bill. Te le chiedono quando gli stai abbastanza simpatico.
+- **Più modi di finirle, e la scelta pesa** (PR #368): scoperta la cosa decidi tu a chi dirla. A chi te l'ha chiesto, al colpevole (che può rimediare, o pagarti), a Rosa che lo racconta a tutti, all'appuntato; oppure menti. Ogni finale lascia cose diverse: liti, amicizie, soldi, la maestra che parte, tre arresti.
+- **Il menu (M) racconta com'è finita** (PR #368): per ogni missione chiusa il nome del finale e due righe su cosa è rimasto nel paese.
+- **Corretto: le scene che si aprono quando sai un segreto** (PR #368): alcune scene scritte a mano (il laboratorio, il sindaco, la sacrestia, il gemello) non partivano anche se avevi scoperto abbastanza. Adesso sì.
+
 ### Luce
 - **Una lampada in ogni stanza** (PR #360): col buio chi è sveglio accende la luce della stanza in cui sta e la spegne quando esce o va a dormire. Prima ogni casa aveva una sola luce al piano terra, e osteria, chiesa, botteghe e casa tua nessuna: per questo gli abitanti stavano al buio.
 - **Le accendi anche tu** (PR #360): a casa tua e nei bagni la luce si accende entrando; altrove guarda la lampada e premi E. In una stanza accesa gli abitanti ti vedono meglio.

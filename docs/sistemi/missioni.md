@@ -1,6 +1,6 @@
 # Missioni
 
-Un abitante, quando gli piaci abbastanza, ti chiede una mano: una **missione** con dei passi, una ricompensa e le sue battute. Il menu delle missioni si apre con **M**. Per ora c'è una missione sola, quella dei porcini di Tóni; il sistema è fatto per aggiungerne altre senza toccare il codice.
+Un abitante, quando gli piaci abbastanza, ti chiede una mano: una **missione** con dei passi, una ricompensa e le sue battute. Il menu delle missioni si apre con **M**. Ci sono due tipi di missione: quelle **a consegna** (i porcini di Tóni: porti le cose e prendi la ricompensa) e quelle **con i finali** (le cinque sui segreti del paese, dal 28/12/2026: scopri una cosa e decidi tu cosa farne, e ogni scelta lascia qualcosa di diverso nel paese). Il sistema è fatto per aggiungerne altre senza toccare il codice.
 
 ## Regole decise
 
@@ -18,23 +18,53 @@ Un abitante, quando gli piaci abbastanza, ti chiede una mano: una **missione** c
 - **Il patentino** è un passo **facoltativo**: si fa dal sindaco in municipio per 30 € (`PermitTalk`, scheda 17). Senza, se l'appuntato sa che hai raccolto funghi, sono 40 € di multa (`Ordinances`).
 - **Ricompensa**: una **Toma del margaro**, una forma intera (oggetto nuovo `toma_margaro`, si mangia), più affetto.
 
+## Le missioni con i finali (28/12/2026)
+
+Chieste dall'utente il 28/12/2026: "quattro o cinque, legate ai segreti del paese, con scelte che pesano e più modi di finirle". Non inventano niente: ognuna parte da un segreto della storia approvata (`docs/storia/segreti.md`) e dalle sue leve, e dove c'è già una scena scritta a mano la usa.
+
+**Come funzionano**
+
+- Chi la dà la propone come le altre (affetto, più le condizioni `offer_when` e, se c'è, una missione da finire prima: `after`). Una proposta alla volta per abitante.
+- I passi sono **condizioni** (`QuestObjective.Kind.WHEN`, le stesse `SceneGate` delle scene scritte a mano): un indizio trovato, quanto sai di un segreto (1 sospetto, 2 lo sai, 3 hai la prova), una scena finita in un certo modo. L'ultimo passo è sempre **la scelta** (`DECIDE`).
+- Una missione ha **più finali** (`QuestEnding`, almeno tre). Due tipi:
+  - **detto a qualcuno**: quando le condizioni valgono, parlando con quell'abitante compare la riga ("Il dottore bara. Il mazzo è segnato."). Sceglierla chiude la missione: lui risponde con la sua battuta e partono le conseguenze. Lo stesso segreto si può portare a persone diverse, ed è lì la scelta: a chi ha chiesto, al colpevole, a chi lo racconta a tutti.
+  - **da sola**: si chiude quando succede una cosa (una scena scritta a mano finisce in un certo modo, una denuncia all'appuntato presa sul serio). Si controlla alla fine di ogni dialogo, di ogni scena e a ogni ora.
+- Le **conseguenze** sono le stesse richieste delle scene (`SceneEffect`: chi viene a saperlo, stima e fiducia, liti tra due abitanti, patti di silenzio o di ricatto, soldi, oggetti, cose che arrivano giorni dopo) e passano dalle stesse porte (`WorldScenes.carry_out`, R6). Da lì voci, stima, legge e `SecretAftermath` fanno il resto come per ogni altro fatto.
+- Se non c'è più nessuno con cui chiuderla (morti, partiti) la missione è **persa** (`QuestLog.LOST`).
+- Nel menu (M) una missione finita mostra **com'è finita** e due righe su cosa è rimasto. L'avviso a schermo dice il nome del finale. Il finale si salva con la missione.
+
+**Le cinque missioni**
+
+| Missione | Chi la dà | Segreto | Finali |
+| --- | --- | --- | --- |
+| **La posta che non arriva** (`posta_di_toni`) | Tóni, dopo i porcini, affetto +10 | Le lettere di Tóni nel fienile di Ottavio (O2) | Dirlo a Tóni (guerra tra i due) · portargli il sacco dicendo chi è stato, o tacendo (scene "Ginevra dice di no" e "Tre anni di posta") · lasciare che lo porti su Ottavio · dire a Tóni che non c'è niente |
+| **C'è posta per la maestra** (`lettera_della_maestra`) | Chiara, affetto +8 | Il trasferimento (Ch1): Rosa tiene la lettera nel cassetto | Dirlo a Chiara (scena "La posta di oggi": parte per Torino e la scuola chiude, resta, ci pensa) · dirglielo dopo, se la scena è già passata · mettersi d'accordo con Rosa per 40 € |
+| **Le carte del giovedì** (`carte_del_giovedi`) | Gigi, affetto +8 | Il mazzo segnato del dottore (Et3) e l'incasso che Gigi si gioca (G2) | Dirlo a Gigi (lite, 25 €) · far ridare i soldi al dottore senza che Gigi lo sappia · fare a metà col dottore (ricatto) · dire a Rosa dove finisce l'incasso |
+| **Il ditale d'argento** (`cose_sparite`) | Ines, affetto +6 | La gazza di Michele (Mi1) | Dirlo a Ines · accordarsi con Michele, che riporta tutto di notte e ti dice una frase intera · raccontarlo a Rosa, cioè a tutto il paese |
+| **Troppo pulita** (`il_cuoco`) | L'appuntato, affetto +10 | Il laboratorio della miniera | Denunciare tutti e tre («Quello che so…» con l'appuntato) · denunciare solo Ernesto per la roba a Bill · mandare l'appuntato a guardare la fermata · entrare nel giro (scena "Il quarto uomo") |
+
+Scelte fatte senza chiedere all'utente (sono dati, si cambiano in `tools/build_quests.gd`): quali cinque segreti, le soglie di affetto, i premi (toma, libro, minestra, da 15 a 60 €), i numeri di stima e fiducia. Il laboratorio come posto non serve a nessuna delle cinque. La missione della miniera non si chiude se ricatti i tre: resti libero di denunciarli dopo.
+
 ## Dove sta il codice
 
 | Cosa | Dove |
 | --- | --- |
 | Modello della missione e dei passi | `sim/quests/quest_definition.gd`, `sim/quests/quest_objective.gd` |
-| Stato (presa, finita) | `sim/quests/quest_log.gd`, in `WorldState.quests`, sezione di salvataggio `missioni` (61) |
+| I finali e i loro valori | `sim/quests/quest_ending.gd`, `sim/quests/quest_facts.gd` (gli stessi valori delle scene, più le denunce: `SceneGate.DENOUNCED`) |
+| La colla nel paese | `autoload/world_quests.gd` (`WorldState.quest_works`): conseguenze, chiusure da sole, missioni perse, riga nel registro (F4) |
+| Stato (presa, finita, come) | `sim/quests/quest_log.gd`, in `WorldState.quests`, sezione di salvataggio `missioni` (61) |
 | Regole (proporre, passi, consegna) | `sim/quests/quest_rules.gd` |
-| Dialogo | `sim/dialogue/quest_talk.gd` (righe `QUEST_ASK`, `QUEST_YES`, `QUEST_NO`, `QUEST_TURN_IN`) |
+| Dialogo | `sim/dialogue/quest_talk.gd` (righe `QUEST_ASK`, `QUEST_YES`, `QUEST_NO`, `QUEST_TURN_IN`, e `QUEST_END` per i finali) |
 | Funghi senza nome | `sim/nature/mushroom_lore.gd` |
 | Menu (M) | `ui/quest_screen.gd`, azione `missions` in `project.godot` |
 | Dati | `data/missioni/<id>.tres`, generati da `tools/build_quests.gd` |
 | Battute | `tools/voci/<chi la dà>.gd`, situazioni `missione_<id>_<momento>` (momenti in `QuestTalk.MOMENTS`) |
 | Guida e toma | `RICORDI` e `CATALOGO` di `tools/modelli/genera_oggetti.py`; lo scaffale in `municipio()` di `tools/modelli/edifici_paese.py` |
-| Test | `tests/unit/test_quests.gd` |
+| Test | `tests/unit/test_quests.gd`, `tests/unit/test_quest_endings.gd` (i dati stanno in piedi: ogni segreto, indizio, scena e finale nominato esiste), `tests/soak/missioni_a_bivi.gd` sulla scena vera (in CI con `tools/ci/missioni_a_bivi.sh`) |
 
 ## Come si aggiunge una missione
 
 1. Una funzione in `tools/build_quests.gd` (copia `porcini_toni()`), una riga nell'elenco di `_init()`, e si rilancia: `godot --headless --path . --script res://tools/build_quests.gd`.
 2. Le battute nella voce di chi la dà: in `tools/voci/<abitante>.gd`, una chiave `missione_<id>_<momento>` per ognuno dei momenti (offerta, accettata, rifiutata, promemoria, sbagliati, finita, niente_posto), poi `tools/build_voices.gd`. Senza, l'abitante dice le battute di ripiego della missione.
-3. Se serve un tipo di passo nuovo (parlare con qualcuno, andare in un posto, un'ora precisa): una voce in `QuestObjective.Kind` e un caso in `QuestRules.is_done()`.
+3. Per una missione **con i finali** copia `carte_del_giovedi()`: i passi con `step(id, testo, consiglio, [condizioni])`, in fondo `decide(…)`, e i finali con `ending(id, titolo, abitante, riga del giocatore, [condizioni], battuta, epilogo, [conseguenze])`. Abitante vuoto = si chiude da sola. Le battute di un finale si possono scrivere anche nella voce dell'abitante: situazione `missione_<id>_fine_<finale>`.
+4. Se serve un tipo di passo nuovo (parlare con qualcuno, andare in un posto, un'ora precisa): una voce in `QuestObjective.Kind` e un caso in `QuestRules.is_done()`.

@@ -7,8 +7,15 @@ extends RefCounted
 ## prendi la ricompensa, altrimenti ti ricorda cosa manca, o ti dice che hai portato la
 ## roba sbagliata.
 ##
+##
+## Le missioni con i finali (QuestDefinition.endings) non si consegnano: con ogni
+## abitante che può chiuderle compaiono le righe dei finali le cui condizioni valgono
+## adesso ("È stato Ottavio.", "Non ho trovato niente."). Sceglierne una chiude la
+## missione in quel modo: le conseguenze le esegue il paese (QuestLog.ended, WorldQuests).
+##
 ## Le parole: situazione "missione_<id>_<momento>" nel frasario di chi la dà, con la
-## battuta di ripiego scritta nella missione (QuestDefinition.lines).
+## battuta di ripiego scritta nella missione (QuestDefinition.lines); per un finale,
+## "missione_<id>_fine_<finale>" e la battuta scritta nel finale.
 
 const MOMENTS: Array[StringName] = [&"offerta", &"accettata", &"rifiutata", &"promemoria", &"sbagliati", &"finita", &"niente_posto"]
 ## Ripiego dei ripieghi, se la missione non ha la sua battuta.
@@ -23,17 +30,35 @@ const FALLBACK := {
 }
 
 
-## Le righe dell'elenco principale: chiedere se c'è da fare, o tornarci sopra.
-static func root_options(s: DialogueSession) -> Array[DialogueOption]:
+## Le righe dell'elenco principale: chiedere se c'è da fare, tornarci sopra, o chiuderla
+## in uno dei suoi modi.
+static func root_options(s: DialogueSession, ctx: WorldContext = null) -> Array[DialogueOption]:
 	var out: Array[DialogueOption] = []
 	if s.quests == null or s.mind == null:
 		return out
-	for def in QuestRules.given_by(s.quest_defs, s.mind.npc_id):
+	var values := {}
+	var asked := false
+	for id: StringName in s.quest_defs:
+		var def: QuestDefinition = s.quest_defs[id]
+		var mine := def.giver == s.mind.npc_id
+		var active := s.quests.is_active(def.id)
+		if not mine and not (active and QuestRules.closers(def).has(s.mind.npc_id)):
+			continue
+		if values.is_empty() and (active or not def.offer_when.is_empty()):
+			values = QuestFacts.collect(s.mind, ctx, s.knowledge, s.player_agent, s.here)
+		if active:
+			for e in QuestRules.open_endings(def, s.mind.npc_id, values):
+				var row := DialogueOption.make(DialogueOption.Kind.QUEST_END, e.label)
+				row.quest = def
+				row.answer = e.id
+				out.append(row)
 		var o: DialogueOption = null
-		if s.quests.is_active(def.id):
+		if active and mine:
 			o = DialogueOption.make(DialogueOption.Kind.QUEST_TURN_IN, def.turn_in_label)
-		elif QuestRules.can_offer(def, s.mind, s.quests, s.knowledge):
+		elif mine and not asked and QuestRules.can_offer(def, s.mind, s.quests, s.knowledge, values):
+			# una proposta alla volta: la seconda aspetta che la prima sia presa
 			o = DialogueOption.make(DialogueOption.Kind.QUEST_ASK, def.ask_label)
+			asked = true
 		if o != null:
 			o.quest = def
 			out.append(o)
@@ -68,11 +93,26 @@ static func choose(s: DialogueSession, o: DialogueOption, ctx: WorldContext, rng
 			return say(s, def, &"rifiutata", ctx, rng)
 		DialogueOption.Kind.QUEST_TURN_IN:
 			return _turn_in(s, def, ctx, rng, now)
+		DialogueOption.Kind.QUEST_END:
+			return _end(s, def, def.ending(o.answer), ctx, rng, now)
 	return ""
+
+
+## Chiude la missione con `ending`: lui dice la sua, e il registro avvisa il paese, che
+## esegue le conseguenze.
+static func _end(s: DialogueSession, def: QuestDefinition, ending: QuestEnding, ctx: WorldContext, rng: RandomNumberGenerator, now: float) -> String:
+	if ending == null or not s.quests.is_active(def.id):
+		return ""
+	var text := s.say_or(StringName("missione_%s_fine_%s" % [def.id, ending.id]), ctx, rng, ending.line)
+	s.quests.finish(def.id, now, ending.id, s.mind.npc_id)
+	return text
 
 
 static func _turn_in(s: DialogueSession, def: QuestDefinition, ctx: WorldContext, rng: RandomNumberGenerator, now: float) -> String:
 	var player := s.player_agent
+	if not def.endings.is_empty():
+		# una missione con i finali non si consegna: qui ti ricorda solo cosa voleva
+		return say(s, def, &"promemoria", ctx, rng)
 	var is_ready := QuestRules.ready(def, player, s.knowledge, ctx.ordinances, now)
 	if not is_ready:
 		var wanted := def.items_objective()

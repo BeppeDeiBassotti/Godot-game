@@ -234,6 +234,7 @@ func close(by_player := true) -> void:
 	if is_instance_valid(npc) and npc.get(&"mind") != null:
 		_log((npc.mind as NpcMind).npc_id, "fine del dialogo con %s" % (npc.mind as NpcMind).display_name)
 	session = null
+	WorldState.quest_works.check()  # una denuncia o una scena appena finita può chiudere una missione
 	_waiting_ai = false
 	_answer_edit.release_focus()
 	_answer_edit.visible = false

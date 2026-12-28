@@ -228,7 +228,9 @@ Per ogni voce la pagina di `docs/sistemi/` ha regole e file.
 
 ### Missioni (`missioni.md`, 12/12/2026)
 - Menu con **M**; missioni come dati (`data/missioni/`, da `tools/build_quests.gd`), proposte nel dialogo da chi le dà quando l'affetto per il giocatore arriva alla soglia, passi fatti/da fare, consegna e ricompensa, stato salvato (sezione `missioni`).
-- **Una sola missione** (richiesta dell'utente): i **porcini di Tóni** (affetto +5): guida ai funghi nella biblioteca del municipio (senza, i funghi sono "Fungo sconosciuto"), patentino facoltativo, tre porcini veri di qualunque tipo, ricompensa una toma intera. Altre missioni: solo quando l'utente le chiede.
+- **I porcini di Tóni** (affetto +5), a consegna: guida ai funghi nella biblioteca del municipio (senza, i funghi sono "Fungo sconosciuto"), patentino facoltativo, tre porcini veri di qualunque tipo, ricompensa una toma intera.
+- **Cinque missioni sui segreti, con più finali** (28/12/2026, l'utente: "quattro o cinque, legate ai segreti del paese, con scelte che pesano e più modi di finirle"): la posta di Tóni (O2), la lettera della maestra (Ch1), le carte del giovedì (Et3, G2), il ditale d'argento (Mi1), "Troppo pulita" dell'appuntato (la miniera). Si chiudono dicendo la cosa a persone diverse o per come finisce una scena scritta a mano; conseguenze dalle porte delle scene (`WorldQuests`). Tabella e regole in `docs/sistemi/missioni.md`. Premi, soglie e numeri sono scelte mie, da ritoccare quando l'utente le prova. Inizio e fine del gioco: "non ancora" (utente, 28/12), quindi nessuna missione ne dipende.
+- Mancano: le voci per abitante delle battute delle missioni (ora ognuna ha la battuta scritta nella missione, già nella sua parlata), righe spente con il motivo come nelle scene, una missione che usi il laboratorio come posto (aspetta la mappa nuova).
 
 ### Sostanze (scheda 16)
 - **Grappa** (oltre una soglia la visuale si rovescia), vino, **sigarette**, **pipa e trinciato**, **canapa** (velocità ×0,5 e schermo verde), **cocaina** (×2), **metanfetamina** (×3, perde salute, parole storpiate). Chi ti vede ubriaco o fatto se ne accorge.

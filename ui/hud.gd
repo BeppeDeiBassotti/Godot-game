@@ -59,7 +59,10 @@ func _ready() -> void:
 func _on_quest_changed(quest_id: StringName, state: int) -> void:
 	var def: QuestDefinition = WorldState.quest_defs.get(quest_id)
 	var title := def.title if def != null else String(quest_id)
-	toast(("Missione nuova: %s (M)" if state == QuestLog.State.ACTIVE else "Missione finita: %s") % title)
+	var how := def.ending(WorldState.quests.ending_of(quest_id)) if def != null else null
+	if how != null:
+		title += ". " + how.title
+	toast(("Missione nuova: %s (M)" if state == QuestLog.State.ACTIVE else "Missione finita: %s (M)") % title)
 
 
 func _build() -> void:

@@ -35,13 +35,18 @@ static func given_by(defs: Dictionary, giver: StringName) -> Array[QuestDefiniti
 
 
 ## `mind` te la propone adesso? Ti deve conoscere, non dev'essere un bambino, gli devi
-## piacere almeno quanto chiede la missione, e non l'hai già presa.
-static func can_offer(def: QuestDefinition, mind: NpcMind, book: QuestLog, knowledge: PlayerKnowledge) -> bool:
+## piacere almeno quanto chiede la missione, e non l'hai già presa. `values` = i valori
+## del dialogo (QuestFacts), per le condizioni in più della missione (`offer_when`).
+static func can_offer(def: QuestDefinition, mind: NpcMind, book: QuestLog, knowledge: PlayerKnowledge, values: Dictionary = {}) -> bool:
 	if def == null or mind == null or book == null or mind.npc_id != def.giver:
 		return false
 	if book.state(def.id) != QuestLog.State.NONE or Childhood.is_child(mind):
 		return false
 	if knowledge != null and not knowledge.has_met(mind.npc_id):
+		return false
+	if def.after != &"" and not book.is_done(def.after):
+		return false
+	if not SceneGate.all_hold(def.offer_when, values):
 		return false
 	return mind.affection_for(AgentState.PLAYER_ID) >= def.min_affection
 
@@ -68,9 +73,12 @@ static func decoys(inv: Inventory, obj: QuestObjective) -> Array[ItemInstance]:
 	return out
 
 
-## Il passo `obj` è fatto? DELIVER non è mai fatto da solo: lo chiude la consegna.
-static func is_done(obj: QuestObjective, player: AgentState, knowledge: PlayerKnowledge, ordinances: OrdinanceBook, now: float) -> bool:
+## Il passo `obj` è fatto? DELIVER e DECIDE non sono mai fatti da soli: li chiude la
+## consegna, o uno dei finali. `values` = i valori di QuestFacts, per i passi WHEN.
+static func is_done(obj: QuestObjective, player: AgentState, knowledge: PlayerKnowledge, ordinances: OrdinanceBook, now: float, values: Dictionary = {}) -> bool:
 	match obj.kind:
+		QuestObjective.Kind.WHEN:
+			return SceneGate.all_hold(obj.when, values)
 		QuestObjective.Kind.KNOW_FACT:
 			return knowledge != null and knowledge.knows(obj.fact_id)
 		QuestObjective.Kind.HAVE_ITEMS:
@@ -81,26 +89,55 @@ static func is_done(obj: QuestObjective, player: AgentState, knowledge: PlayerKn
 
 
 ## Si può consegnare: tutti i passi obbligatori (tranne la consegna) sono fatti.
-static func ready(def: QuestDefinition, player: AgentState, knowledge: PlayerKnowledge, ordinances: OrdinanceBook, now: float) -> bool:
+static func ready(def: QuestDefinition, player: AgentState, knowledge: PlayerKnowledge, ordinances: OrdinanceBook, now: float, values: Dictionary = {}) -> bool:
 	for obj in def.objectives:
-		if obj.optional or obj.kind == QuestObjective.Kind.DELIVER:
+		if obj.optional or obj.kind == QuestObjective.Kind.DELIVER or obj.kind == QuestObjective.Kind.DECIDE:
 			continue
-		if not is_done(obj, player, knowledge, ordinances, now):
+		if not is_done(obj, player, knowledge, ordinances, now, values):
 			return false
 	return true
 
 
 ## Le righe del menu: una per passo, {text, hint, done, optional, have, count}. Con la
 ## missione finita tutti i passi sono fatti.
-static func progress(def: QuestDefinition, book: QuestLog, player: AgentState, knowledge: PlayerKnowledge, ordinances: OrdinanceBook, now: float) -> Array[Dictionary]:
+static func progress(def: QuestDefinition, book: QuestLog, player: AgentState, knowledge: PlayerKnowledge, ordinances: OrdinanceBook, now: float, values: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var finished := book != null and book.is_done(def.id)
 	for obj in def.objectives:
-		var done := finished or is_done(obj, player, knowledge, ordinances, now)
+		var done := finished or is_done(obj, player, knowledge, ordinances, now, values)
 		var text := obj.text
 		if obj.kind == QuestObjective.Kind.HAVE_ITEMS and not finished:
 			text += " (%d di %d)" % [mini(count_items(player.inventory if player != null else null, obj.item_ids), obj.count), obj.count]
 		out.append({"text": text, "hint": obj.hint if not done else "", "done": done, "optional": obj.optional})
+	return out
+
+
+## I finali che si possono scegliere adesso parlando con `npc_id`: le loro condizioni
+## valgono con i valori di quel dialogo. Nell'ordine dei dati.
+static func open_endings(def: QuestDefinition, npc_id: StringName, values: Dictionary) -> Array[QuestEnding]:
+	var out: Array[QuestEnding] = []
+	for e in def.endings:
+		if e != null and e.npc == npc_id and npc_id != &"" and e.is_open(values):
+			out.append(e)
+	return out
+
+
+## Il finale che chiude la missione da sola, adesso (il primo dei dati le cui condizioni
+## valgono), o null.
+static func auto_ending(def: QuestDefinition, values: Dictionary) -> QuestEnding:
+	for e in def.endings:
+		if e != null and e.npc == &"" and e.is_open(values):
+			return e
+	return null
+
+
+## Gli abitanti che servono ancora per chiudere `def`: chi l'ha data e quelli dei finali.
+## Se non c'è più nessuno di loro (morti, partiti) la missione è persa.
+static func closers(def: QuestDefinition) -> Array[StringName]:
+	var out: Array[StringName] = [def.giver]
+	for e in def.endings:
+		if e != null and e.npc != &"" and not out.has(e.npc):
+			out.append(e.npc)
 	return out
 
 

@@ -17,6 +17,8 @@ var is_open := false
 var _root: Control
 var _page: VBoxContainer
 var _date: Label
+## I valori delle condizioni dei passi (QuestFacts), presi una volta per apertura.
+var _values: Dictionary = {}
 
 
 func _ready() -> void:
@@ -64,6 +66,7 @@ func close() -> void:
 
 
 func refresh() -> void:
+	_values = {}
 	_date.text = GameClock.time.formatted()
 	for child in _page.get_children():
 		_page.remove_child(child)
@@ -97,14 +100,24 @@ func _quest(def: QuestDefinition, finished: bool) -> void:
 	_page.add_child(UiStyle.label(def.title, 18, UiStyle.TEXT_DIM if finished else UiStyle.HIGHLIGHT))
 	var giver := _giver_name(def.giver)
 	_page.add_child(_line(("Te l'ha chiesta %s. " % giver if not giver.begins_with("?") else "") + def.summary, 13, UiStyle.TEXT_DIM))
-	if not finished:
-		for row in QuestRules.progress(def, WorldState.quests, player, knowledge, WorldState.ordinances, now):
+	if finished:
+		var how := WorldState.quests.ending_of(def.id)
+		var ending := def.ending(how)
+		if ending != null:
+			_page.add_child(_line("Com'è finita: %s" % ending.title, 15, UiStyle.TEXT))
+			_page.add_child(_line(ending.epilogue, 13, UiStyle.TEXT_DIM))
+		elif how == QuestLog.LOST:
+			_page.add_child(_line("Non c'è più nessuno a cui dirlo.", 13, UiStyle.TEXT_DIM))
+	else:
+		if _values.is_empty():
+			_values = WorldState.quest_works.values()
+		for row in QuestRules.progress(def, WorldState.quests, player, knowledge, WorldState.ordinances, now, _values):
 			var ok := bool(row["done"])
 			var text := "%s  %s%s" % [DONE_MARK if ok else TODO_MARK, String(row["text"]), "  (facoltativo)" if bool(row["optional"]) else ""]
 			_page.add_child(_line(text, 15, UiStyle.TEXT_DIM if ok else UiStyle.TEXT))
 			if String(row["hint"]) != "":
 				_page.add_child(_line("      " + String(row["hint"]), 12, UiStyle.TEXT_DIM))
-	if def.reward_text != "":
+	if def.reward_text != "" and not (finished and not def.endings.is_empty()):
 		_page.add_child(_line(("Ricompensa: " if not finished else "Hai avuto: ") + def.reward_text, 13, UiStyle.WARNING if not finished else UiStyle.TEXT_DIM))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
