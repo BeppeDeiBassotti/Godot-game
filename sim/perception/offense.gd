@@ -39,6 +39,7 @@ const GRADES := {
 	&"picked_lock": Grade.NUISANCE, &"rang_bell": Grade.NUISANCE, &"carries_item_of": Grade.NUISANCE, &"escaped_cell": Grade.NUISANCE,
 	&"tampered_bars": Grade.NUISANCE, &"forcing_bars": Grade.ODD, &"broke_bars": Grade.THEFT,  # la finestrella della cella
 	&"left_unpaid": Grade.NUISANCE,  # debiti non pagati (DebtRules)
+	&"drinks_again": Grade.ODD, &"made_relapse": Grade.NUISANCE,  # la ricaduta di chi aveva smesso (Relapse)
 	&"stole_from": Grade.THEFT, &"stole": Grade.THEFT, &"missing_item": Grade.THEFT, &"forced_lock": Grade.THEFT,
 	&"hit": Grade.VIOLENCE, &"knocked_out": Grade.VIOLENCE, &"threatened": Grade.VIOLENCE,
 	# a parole, senza un'arma in mano (PressTalk): una prepotenza, non una minaccia vera
@@ -65,7 +66,7 @@ const LABELS := {
 	Grade.VIOLENCE: "un violento", Grade.GRAVE: "un assassino",
 }
 ## Etichette che dipendono dal fatto più che dal grado.
-const VERB_LABELS := {&"snooped_room": "un ficcanaso", &"shot_in_village": "quello che ha sparato in paese", &"left_unpaid": "uno che non paga i debiti", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"preyed_on_sick": "uno sciacallo", &"told_child": "uno senza cuore", &"mocked": "uno che prende in giro i vecchi", &"padded_bills": "una che gonfia i conti", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
+const VERB_LABELS := {&"snooped_room": "un ficcanaso", &"shot_in_village": "quello che ha sparato in paese", &"left_unpaid": "uno che non paga i debiti", &"drinks_again": "uno che ha ripreso a bere", &"made_relapse": "uno che fa bere chi aveva smesso", &"threatened": "un molestatore", &"blackmailed": "un ricattatore", &"preyed_on_sick": "uno sciacallo", &"told_child": "uno senza cuore", &"mocked": "uno che prende in giro i vecchi", &"padded_bills": "una che gonfia i conti", &"betrayed_secret": "uno che non tiene la bocca chiusa", &"escaped_cell": "un evaso", &"killed_animal": "uno che ammazza le bestie", &"hurt_animal": "uno che fa male alle bestie",
 	&"peed_in_public": "uno che la fa per strada", &"foraged_unlicensed": "uno che va a funghi senza patentino",
 	&"odd_habit": "un tipo strambo", &"lied_about_self": "un contaballe", &"served_time": "uno che è stato dentro",
 	&"cheats_on": "uno che ha l'amante", &"fathered": "uno con un figlio nascosto", &"hides_kin": "uno che rinnega i suoi",

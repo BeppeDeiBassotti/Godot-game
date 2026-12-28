@@ -89,5 +89,7 @@ jobs:
         run: tools/ci/scene_scritte.sh ./godot
       - name: Missioni con i finali nel paese (proposta, finale nel dialogo, conseguenze di ogni finale)
         run: tools/ci/missioni_a_bivi.sh ./godot
+      - name: La ricaduta di Gigi (primo bicchiere, Rosa, Nino, il segreto che scappa, fuori di casa)
+        run: tools/ci/ricaduta_di_gigi.sh ./godot
       - name: Copertura delle voci (situazioni mai chieste, scene scritte a mano, frasi perse)
         run: tools/ci/copertura_voci.sh ./godot

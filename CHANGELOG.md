@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### La ricaduta di Gigi
+- **Gigi non beve dal 2017, e tu puoi farlo ricadere** (PR #NNN): a "Offri: vino" dice di no, con la percentuale a destra della riga. Cede se è giù di morale, se ti vuole bene, se gliel'hai già chiesto altre volte, il venerdì dopo aver perso a carte.
+- **Dal primo bicchiere scende a gradini** (PR #NNN): beve di nascosto in cantina; poi si vede, fa battute cattive e prende soldi dalla cassa; poi da brillo gli scappa che Nino è suo figlio davanti a chi c'è; poi passa alla grappa di Ernesto e lo cacciano dal matrimonio di Torino; alla fine Rosa lo butta fuori di casa e dorme alla fermata.
+- **Se ne può uscire** (PR #NNN): "Basta bere.", "Pensa a Nino." se sai il segreto, dirlo a Rosa finché è presto. E se Nino lo vede bere, Gigi smette per davvero, oppure crolla del tutto se è già alla grappa.
+- **Il paese sa chi è stato** (PR #NNN): chi c'era al primo bicchiere, e Rosa quando lo scopre, se lo ricorda e lo racconta.
+
 ### Vita degli abitanti
 - **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
 - **Si dorme secondo l'età, fino all'ora solita** (PR #369): i bambini nove ore e mezza, gli adulti sette e mezza, gli anziani sette; chi ha finito le sue ore quando per lui è ancora notte resta a letto. Prima dormivano tutti sette ore esatte e Nino era in piedi alle 4:20.

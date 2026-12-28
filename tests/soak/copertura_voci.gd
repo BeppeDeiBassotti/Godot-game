@@ -44,6 +44,9 @@ const ONLY := {
 	"allarme_saputo": [&"cuccurullo", &"aldo"],
 	# chi apre la porta di casa al posto del padrone (DoorTalk): solo chi abita in casa d'altri
 	"porta_altro_": [&"ines", &"michele", &"gigi", &"nino"],
+	# la ricaduta (Relapse): chi aveva smesso di bere, e sua moglie
+	"offerta_ex_": [&"gigi"], "ricaduta_battuta": [&"gigi"], "ricaduta_scappa": [&"gigi"], "ricaduta_bambino_": [&"gigi"], "ricaduta_basta_": [&"gigi"],
+	"ricaduta_moglie_": [&"rosa"], "ricaduta_cacciato": [&"rosa"], "ricaduta_ripreso": [&"rosa"], "ricaduta_detto_moglie": [&"rosa"],
 }
 ## Situazioni che un bambino non dice mai (inizio dell'id).
 const NOT_FOR_CHILDREN: Array[String] = ["flirt_", "tra_corte", "tra_saluto_coppia", "tra_saluto_cotta", "chiedi_legame_coppia", "chiedi_legame_cotta", "chiedi_legame_ex", "intento_corte", "offerta_si", "offerta_indignato", "offerta_no", "commercio_",
