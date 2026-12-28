@@ -8,6 +8,12 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Casa della zia
+- **Ogni lavoro finito si vede** (PR #367): il buco nel tetto si chiude, prima con le assi nuove e poi con le piode; i vetri prendono il posto delle assi inchiodate; gli scuri tornano dritti; il materasso sui bancali diventa un letto vero; tubi e rubinetto nuovi; la stufa arrugginita torna a funzionare.
+- **E fa vivere meglio** (PR #367): in un letto buono si recupera di più e, dopo una buona notte, ci si stanca meno per mezza giornata; con la casa calda si guarisce dormendo; l'acqua pulita disseta di più. Nella casa in rovina invece si dorme e ci si lava peggio di prima.
+- **La stufa di casa si accende** (PR #367): quando canna e focolare sono rifatti, con un pezzo di legna. Scalda, cura, tira su il morale e fa fumare il camino.
+- **La finestra dei lavori dice a cosa serve ogni lavoro** (PR #367), e al risveglio leggi com'è andata la notte.
+
 ### Luce
 - **Una lampada in ogni stanza** (PR #360): col buio chi è sveglio accende la luce della stanza in cui sta e la spegne quando esce o va a dormire. Prima ogni casa aveva una sola luce al piano terra, e osteria, chiesa, botteghe e casa tua nessuna: per questo gli abitanti stavano al buio.
 - **Le accendi anche tu** (PR #360): a casa tua e nei bagni la luce si accende entrando; altrove guarda la lampada e premi E. In una stanza accesa gli abitanti ti vedono meglio.

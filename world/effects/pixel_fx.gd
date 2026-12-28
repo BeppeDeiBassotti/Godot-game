@@ -61,6 +61,21 @@ static func trail(parent: Node) -> CPUParticles3D:
 	return p
 
 
+## Il filo di fumo di un camino: continuo, lento, sale dritto e si allarga. Si accende e si
+## spegne con `emitting`.
+static func chimney(parent: Node) -> CPUParticles3D:
+	var p := _make([26, 4.5, 0.35, 0.7, 14.0, 0.22, 0.1, 0.26, [Color(0.78, 0.77, 0.75), Color(0.7, 0.69, 0.68), Color(0.6, 0.6, 0.6)]], 1.0)
+	p.direction = Vector3.UP
+	p.damping_min = 0.0
+	p.damping_max = 0.1
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.12
+	p.local_coords = false
+	p.emitting = false
+	parent.add_child(p)
+	return p
+
+
 ## Smette di emettere e se ne va quando l'ultima particella è sparita.
 static func stop_trail(p: CPUParticles3D) -> void:
 	if p == null or not is_instance_valid(p):

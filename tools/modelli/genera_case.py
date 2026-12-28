@@ -525,14 +525,14 @@ def casa_ottavio() -> tuple[House, Mesh, Mesh]:
 
 
 def casa_giocatore() -> tuple[House, Mesh, Mesh]:
-	"""La casa della zia: stessa struttura, ma in rovina. Da ristrutturare."""
-	# TODO(milestone 5): varianti "ristrutturate" di tetto, scuri e vetri, legate ai lavori del giocatore.
+	"""La casa della zia: stessa struttura, ma in rovina. Quello che i lavori del giocatore
+	trasformano (tetto, scuri, vetri, letto, stufa, acqua) è a parte: casa_zia.py."""
 	st = Style(
 		width=7.6, depth=9.4, ground_mat="pietra", upper_mat="legno_vecchio", piante=True,
 		gable_mat="legno_vecchio", inner_mat="intonaco_sporco", upper_inner_mat="legno_vecchio",
 		floor_mat="pietra", upper_floor_mat="legno_vecchio", shutter_mat="verde_scuri",
 		frame_mat="intonaco_sporco", balcony=True, balcony_mat="legno_vecchio",
-		ruined=True, glass=False, door_s=0.35, stair_side=1,
+		ruined=True, lavori=True, glass=False, door_s=0.35, stair_side=1,
 	)
 	h = House(st).build()
 	extra, col = Mesh(), Mesh()
@@ -893,6 +893,8 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 	# i vetri in un nodo a parte: di notte world/luci_stanze.gd li accende
 	save_glb(OUT / f"{name}.glb", [("Casa", casa, True), ("Interni", dentro, True), ("Vestito", fuori, True), ("Vetri", house.glass, True), ("Collisione-colonly", col, False)])
 	collega_importatore(OUT / f"{name}.glb.import")
+	if house.st.lavori:
+		salva_lavori(name, house, vestito, vis)
 	for k, d in enumerate(house.doors):
 		leaf = anta_sbarre(d["width"], d["height"]) if d.get("kind") == "sbarre" else anta(d["width"], d["height"], d["mat"])
 		save_glb(OUT / "porte" / f"{name}_{k}.glb", [("Anta", leaf, True)], "../palette.png")
@@ -904,6 +906,29 @@ def save_house(name: str, built: tuple[House, Mesh, Mesh]) -> int:
 		t = c["trapdoor"]
 		save_glb(OUT / "porte" / f"{name}_botola.glb", [("Anta", botola(t["width"], t["height"]), True)], "../palette.png")
 	return casa.triangle_count() + dentro.triangle_count() + fuori.triangle_count()
+
+
+def salva_lavori(name: str, house: House, vestito: Vestito, ostacoli: Mesh) -> None:
+	"""I pezzi della casa che cambiano con i lavori, un nodo ciascuno (casa_zia.py), con le
+	stesse ombre nei vertici del resto della casa."""
+	nodi = []
+	for pezzo in sorted({*house.pezzi, *vestito.pezzi}):
+		if pezzo.endswith("_Vetri"):
+			nodi.append((pezzo, house.pezzi[pezzo], True))
+			continue
+		m = Mesh()
+		if pezzo in house.pezzi:
+			m.faces = fix_coplanar(house.pezzi[pezzo].faces)
+		tinte = [1.0] * len(m.faces)
+		if pezzo in vestito.pezzi:
+			pelle, toni, _dadi = vestito.pezzi[pezzo]
+			m.add_mesh(pelle)
+			tinte += toni
+		m.colori = ombre(m, tinte, ostacoli)
+		nodi.append((pezzo, m, True))
+	save_glb(OUT / f"{name}_lavori.glb", nodi)
+	collega_importatore(OUT / f"{name}_lavori.glb.import")
+	print(f"{name}_lavori.glb: {sum(m.triangle_count() for _n, m, _v in nodi)} triangoli in {len(nodi)} pezzi")
 
 
 # i toni delle assi di una porta, dal colore dell'anta

@@ -18,6 +18,8 @@ extends RefCounted
 
 ## Quanti lavori al massimo si propongono insieme nel dialogo: i più urgenti.
 const MAX_ASKED := 2
+## La stufa di casa in WorldState.fixtures (il nome del nodo in world/paese.tscn).
+const STOVE_ID := &"stufa_casa_giocatore"
 
 var _w: Node  # WorldState
 ## I favori d'aiuto, uno per lavoro: modelli condivisi da tutte le menti.
@@ -74,6 +76,30 @@ func work_slice(job_id: StringName) -> float:
 	if used > 0.0:
 		_w.skipping.skip_to(GameClock.time.total_hours + used)
 	return used
+
+
+## L'attività di un mobile di casa del giocatore come rende adesso (HouseComfort): il letto
+## sfondato riposa poco, l'acqua color ruggine disseta poco.
+func adapted(action: NpcAction) -> NpcAction:
+	return HouseComfort.adapted(action, _w.house_jobs, _w.house, _weather())
+
+
+## Il giocatore si alza dal letto di casa dopo `hours` ore. Restituisce come si sveglia.
+func wake_up(hours: float) -> String:
+	return HouseComfort.wake_up(_w.agents.get(AgentState.PLAYER_ID), hours, _w.house_jobs, _w.house, _weather())
+
+
+## Le ore passate in casa con la stufa accesa fanno bene (da WorldState._tick_player).
+func warm_up(player: AgentState, hours: float) -> void:
+	if not _w.fixtures.is_lit(STOVE_ID, GameClock.time.total_hours):
+		return
+	var room: RoomInfo = _w.rooms.room_at(_w.player_position)
+	if room != null and room.building == RenovationHelp.HOUSE_PLACE and not room.outdoor:
+		HouseComfort.by_the_fire(player, hours, _w.house_jobs, _w.house)
+
+
+func _weather() -> Weather.Kind:
+	return Weather.for_day(GameClock.time.day())
 
 
 ## Rimette in pari i favori d'aiuto di tutti gli abitanti con lo stato dei lavori.
