@@ -8,6 +8,10 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 
 ## In arrivo
 
+### Erba
+- **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
+
+
 ### Vita degli abitanti
 - **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
 - **Si dorme secondo l'età, fino all'ora solita** (PR #369): i bambini nove ore e mezza, gli adulti sette e mezza, gli anziani sette; chi ha finito le sue ore quando per lui è ancora notte resta a letto. Prima dormivano tutti sette ore esatte e Nino era in piedi alle 4:20.
