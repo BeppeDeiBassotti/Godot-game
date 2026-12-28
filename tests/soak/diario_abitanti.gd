@@ -128,7 +128,7 @@ func _on_talk(other: StringName, npc: Node3D) -> void:
 
 func _on_goal(event: int, goal: Goal, npc: Node3D) -> void:
 	var mind: NpcMind = npc.get(&"mind")
-	_row(["G", "%.3f" % _now(), mind.npc_id, GoalBook.Event.keys()[event], goal.definition.id if goal != null and goal.definition != null else &""])
+	_row(["G", "%.3f" % _now(), mind.npc_id, GoalBook.Event.keys()[event], goal.goal_id if goal != null else &""])
 
 
 func _on_lines(lines: Array[Dictionary]) -> void:

@@ -34,6 +34,15 @@ enum OwnerFilter { ANY, OWN, OTHERS }
 @export var uses_pantry: bool = false
 ## Fare la spesa: porzioni che porta a casa nella dispensa.
 @export var restocks_pantry: int = 0
+## Cucinare per casa: si fa solo se in dispensa c'è qualcosa (non consuma porzioni).
+@export var needs_pantry: bool = false
+## Intanto si beve (il bicchiere all'osteria, le carte): punti di sete l'ora. Non è in
+## `satisfies` perché non è il motivo per cui ci va, e non lo rende una cosa "per vivere"
+## (Livelihood.is_essential): chi non ha soldi il bicchiere non lo prende lo stesso.
+@export var quenches: float = 0.0
+## Un turno di lavoro (il banco, la scuola, il pascolo): finita un'ora se ne fa un'altra
+## di fila. Le altre azioni appena finite per un po' non si rifanno (RepeatRules).
+@export var shift: bool = false
 @export_group("")
 @export var duration_hours: float = 1.0
 ## Se falso, l'azione non si interrompe per parlare col giocatore (es. dormire).
@@ -79,7 +88,7 @@ func is_available(mind: NpcMind, ctx: WorldContext) -> bool:
 		return false  # nessun luogo adatto aperto
 	if target_tag == &"" and target_place != &"" and not _can_enter(mind, ctx, target_place):
 		return false  # porta chiusa a chiave o appena trovata chiusa
-	if uses_pantry:
+	if uses_pantry or needs_pantry:
 		var home := ctx.household_of(mind.npc_id)
 		if home != null and home.pantry <= 0:
 			return false  # dispensa vuota: prima bisogna fare la spesa
@@ -88,6 +97,11 @@ func is_available(mind: NpcMind, ctx: WorldContext) -> bool:
 	if not Livelihood.affordable(self, mind, null, ctx):
 		return false  # costa e non ha i soldi (il cibo invece si prende lo stesso)
 	return true
+
+
+## L'ora del giorno `hour` (0..24) è dentro la fascia della sua routine.
+func in_routine(hour: float) -> bool:
+	return routine_bonus != null and routine_bonus.sample(fposmod(hour, 24.0) / 24.0) >= 0.95
 
 
 func score(mind: NpcMind, ctx: WorldContext) -> float:
@@ -214,3 +228,7 @@ func perform(mind: NpcMind, delta_hours: float, _ctx: WorldContext) -> void:
 		var need: Need = mind.needs.get(StringName(key))
 		if need != null:
 			need.satisfy(float(satisfies[key]) * delta_hours)
+	if quenches > 0.0:
+		var thirst: Need = mind.needs.get(&"sete")
+		if thirst != null:
+			thirst.satisfy(quenches * delta_hours)

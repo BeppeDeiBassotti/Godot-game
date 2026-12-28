@@ -50,6 +50,9 @@ static func close_commitments(mind: NpcMind, ctx: WorldContext) -> void:
 	for e in mind.agenda.resolve(now):
 		if e.has("flavor") and e["outcome"] != "RESPECTED":
 			continue  # un'uscita per voglia del giorno non fatta: era solo una voglia
+		if MealRules.skipped_gladly(mind, e):
+			mind.commitment_resolved.emit(e)
+			continue  # il pranzo saltato da sazio non è una mancanza
 		SocialIntentions.after_gathering(mind, e, now)
 		var importance: float = e["importance"]
 		mind.agent.add_mood(Agenda.mood_effect(e))

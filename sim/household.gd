@@ -28,7 +28,10 @@ var spare_key_spot: StringName = &"cassapanca"
 ## Porzioni di cibo in dispensa (frigo/credenza).
 ## TODO: quando ci saranno i contenitori veri, diventano oggetti nel contenitore "frigo".
 var pantry: int = 4
+## Capienza a testa: la casa ne tiene `pantry_capacity` per ogni abitante (capacity()).
 var pantry_capacity: int = 6
+## Porzioni che ogni abitante in più porta in dispensa quando viene a stare qui.
+const PORTIONS_PER_MEMBER := 4
 ## Fuori è buio e qualcuno di casa è dentro sveglio. Le lampade vere sono stanza per stanza
 ## (RoomLights, WorldState.lights).
 var lights_on: bool = false
@@ -53,6 +56,7 @@ static func create(house: StringName, owner: StringName, habit: KeyHabit, spare_
 func add_member(id: StringName) -> void:
 	if id != &"" and not id in members:
 		members.append(id)
+		pantry += PORTIONS_PER_MEMBER  # una bocca in più: la dispensa parte più piena
 
 
 func has_member(id: StringName) -> bool:
@@ -101,13 +105,19 @@ func take_portion() -> bool:
 	return true
 
 
+## `portions` sono quelle per una persona: la spesa si fa per tutti quelli di casa.
 func restock(portions: int) -> void:
-	pantry = mini(pantry + portions, pantry_capacity)
+	pantry = mini(pantry + portions * maxi(members.size(), 1), capacity())
+
+
+## Quante porzioni ci stanno: `pantry_capacity` a testa.
+func capacity() -> int:
+	return pantry_capacity * maxi(members.size(), 1)
 
 
 ## 0 = piena, 1 = vuota: input per la voglia di fare la spesa.
 func pantry_need() -> float:
-	return 1.0 - float(pantry) / float(pantry_capacity)
+	return 1.0 - float(pantry) / float(capacity())
 
 
 ## Chi può aprire la porta adesso: chi ci abita (chiave addosso), chiunque se la porta

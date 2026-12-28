@@ -158,6 +158,9 @@ var shut_out_at: Dictionary = {}
 var blocked_paths := 0
 ## place_id -> ore di gioco fino a cui non riprova ad andarci (strada bloccata).
 var blocked_until: Dictionary = {}
+## Le azioni finite da poco: chiave (RepeatRules.key_of) -> ora di gioco totale. Una cosa
+## appena fatta non si rifà subito (RepeatRules).
+var done_at: Dictionary = {}
 var _was_terrified := false          # al tick prima era terrorizzato (non salvato: al caricamento ci ripensa)
 var _hide: NpcAction                  # "Stare chiuso in casa" (MoodRules.hide_action), fatta al primo bisogno
 ## Fino a quest'ora di gioco non si rimette a dormire (wake()).
@@ -446,6 +449,8 @@ func tick(delta_hours: float, ctx: WorldContext) -> void:
 		return
 
 	if _current_is_finished():
+		if current != null and current_elapsed >= current.duration_hours:
+			RepeatRules.note_done(self, current, _now)  # fatta davvero, non lasciata a metà
 		_set_current(choose_action(ctx), ctx)
 	elif pilot != null and pilot.active:
 		# guidato da fuori: bisogni urgenti e impegni non lo interrompono da soli, glieli
@@ -567,6 +572,9 @@ static func _satisfies(action: NpcAction, need_id: StringName) -> bool:
 func _current_is_finished() -> bool:
 	if current == null:
 		return true
+	if current.animation == &"dormire" and _started:
+		# le ore dell'età, e a letto fino all'ora solita se per lui è ancora notte (SleepRules)
+		return SleepRules.done(age, current_elapsed, current.in_routine(fposmod(_now, 24.0)))
 	return current_elapsed >= current.duration_hours \
 		or current_total >= current.duration_hours + GIVE_UP_EXTRA_HOURS
 
@@ -597,12 +605,20 @@ func _set_current(action: NpcAction, ctx: WorldContext) -> void:
 func choose_action(ctx: WorldContext) -> NpcAction:
 	var now := ctx.total_hours()
 	var scored: Array = []
+	var just_done: Array = []
 	var top_committed := 0.0
 	last_scores.clear()
 	for a in actions:
 		var mood := MoodRules.action_factor(self, a, ctx, now)
 		var s := a.score(self, ctx) * CharacterTraits.action_factor(personality, a) * mood * DayFlavor.action_factor(self, a, ctx)
+		var again := RepeatRules.willingness(self, a, now)
+		if again < 1.0 and s > 0.0:
+			just_done.append([s, a])  # appena fatta: per un po' niente (RepeatRules)
+		s *= again
 		var pull := agenda.pull(a.id, now) * mood
+		if MealRules.too_full(self, a):
+			s = 0.0  # è sazio: non si mette a tavola nemmeno se è l'ora
+			pull = 0.0
 		if CovertRules.is_covert_action(self, a.id):
 			s = 0.0  # una cosa nascosta si fa solo quando l'impegno la chiama
 		if now < awake_until and a.animation == &"dormire":
@@ -639,6 +655,8 @@ func choose_action(ctx: WorldContext) -> NpcAction:
 		var piloted := pilot.take(self, ctx)
 		if piloted != null:
 			return piloted
+	if scored.is_empty():
+		scored = just_done  # non c'è proprio altro da fare: allora la rifà
 	if scored.is_empty():
 		return null
 	scored.sort_custom(func(x: Array, y: Array) -> bool: return x[0] > y[0])
