@@ -22,6 +22,8 @@ NEAR, NEAR_SPLIT = 18, 5  # quadrati da 4 m dal centro (72 m), parti per lato
 FAR, FAR_SPLIT = 30, 2  # 120 m
 RELIEF = (0.40, 0.20, 0.24)  # metri: gobbe larghe 7 m, gobbe da 3 m, tremolio di ogni vertice
 JITTER = 0.35  # quanto un vertice si sposta di lato (parte del lato di una faccia)
+MAX_BUMP = 0.55  # pendenza massima di una gobba (29 gradi): oltre, camminando ci si pianta
+CLIFF = 1.3  # da questa pendenza (52 gradi) è una parete
 BUILDINGS = "Navigazione/Case"
 
 
@@ -92,9 +94,10 @@ class _Patch:
 		slope = np.hypot(*np.gradient(y, self.step))
 		k = T._smooth(0.6, 4.0, self.path) * T._smooth(8.8, 12.0, self.river) * T._smooth(27.0, 36.0, np.hypot(x, z))
 		k = k * (1.0 - 0.8 * T._smooth(0.25, 0.5, slope)) * _clear_of(things, x, z, max(0.6, self.step)) * inner
-		self.k = k
 		waves = RELIEF[0] * _wave(T, x, z, 7.0, 31.0) + RELIEF[1] * _wave(T, x, z, 3.2, 57.0)
-		self.y = y + k * (waves + (rng.random(x.shape) - 0.5) * RELIEF[2])
+		waves += (rng.random(x.shape) - 0.5) * RELIEF[2]
+		self.k = k = self._walkable(y, k, waves)
+		self.y = y + k * waves
 		self.tone = T.NOISE(x / 11.0 + 300.0, z / 11.0)
 		self.dirt = T.NOISE(x / 5.0 + 900.0, z / 5.0)
 		self.wear = T.NOISE(x / 2.4 + 50.0, z / 2.4)
@@ -106,6 +109,32 @@ class _Patch:
 		self.tris = np.stack([
 			np.stack([pick(a, a), pick(d, d), pick(c, b)], axis=2),
 			np.stack([pick(a, d), pick(c, c), pick(b, b)], axis=2)], axis=2)
+
+	def _walkable(self, y, k, waves):
+		"""Abbassa le gobbe dove una faccia verrebbe troppo ripida: due facce ripide che si
+		guardano fermano chi cammina. Un pendio già ripido di suo non lo diventa di più; le
+		pareti di roccia, dove non si sale comunque, restano come sono."""
+		steep = self._steepness(y)
+		limit = np.maximum(MAX_BUMP, steep * 1.02)
+		for _ in range(16):
+			bad = (self._steepness(y + k * waves) > limit) & (steep < CLIFF)
+			if not bad.any():
+				break
+			touched = np.zeros(k.shape, dtype=bool)
+			for a, b in ((0, 0), (1, 0), (0, 1), (1, 1)):
+				touched[a:a + bad.shape[0], b:b + bad.shape[1]] |= bad
+			k = np.where(touched, k * 0.75, k)
+		return k
+
+	def _steepness(self, y):
+		"""Per ogni quadratino, la pendenza della più ripida delle facce possibili."""
+		p = np.stack([self.x, y, self.z], axis=-1)
+		a, b, c, d = p[:-1, :-1], p[1:, :-1], p[1:, 1:], p[:-1, 1:]
+		worst = np.zeros(a.shape[:2])
+		for tri in ((a, b, c), (a, c, d), (a, b, d), (b, c, d)):
+			n = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+			worst = np.maximum(worst, np.hypot(n[..., 0], n[..., 2]) / np.maximum(np.abs(n[..., 1]), 1e-6))
+		return worst
 
 	def fill(self, out, x, z) -> None:
 		"""Scrive in `out` la quota dei triangoli sotto i punti che cadono in questo quadrato."""
