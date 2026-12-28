@@ -83,3 +83,20 @@ func test_station_script_has_kind_and_place() -> void:
 	assert_false(w.is_free(), "occupata")
 	w.occupant.free()
 	w.free()
+
+
+## I tre posti che mancavano (controllo della vita degli abitanti, 28/12/2026): le bustine
+## si pesano al banco della sacrestia, Tóni munge sullo sgabello al pascolo, e alla fermata
+## c'è una panchina vera su cui Bill si siede.
+func test_missing_spots_of_daily_life_exist() -> void:
+	var st := _stations()
+	assert_eq(_count(st, "bustine", "chiesa"), 1, "banco della sacrestia")
+	assert_eq(_count(st, "mungere", "alpeggio"), 1, "sgabello al pascolo")
+	var text := FileAccess.get_file_as_string(SCENE)
+	var re := RegEx.create_from_string('parent="Sedili"\\]\\ntransform = [^\\n]+\\nscript = [^\\n]+\\nplace_id = &"fermata"')
+	assert_eq(re.search_all(text).size(), 2, "due posti sulla panchina della fermata")
+	var station := &""
+	for a in (load("res://data/npcs/don_livio.tres") as NpcDefinition).actions:
+		if a.id == &"pesare_bustine":
+			station = a.station
+	assert_eq(station, &"bustine", "le bustine si pesano alla postazione della sacrestia")

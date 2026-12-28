@@ -9,6 +9,9 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Vita degli abitanti
+- **Tre posti che mancavano sulla mappa** (PR #NNN): Don Livio pesa le bustine al banco della sacrestia e non più in mezzo alla chiesa; alla fermata la panchina sotto il tettuccio è una panchina vera e Bill ci si siede; all'alpeggio Tóni ha il suo sgabello e il secchio, e munge seduto.
+- **A tavola si beve** (PR #NNN): un pasto toglie anche un po' di sete. Prima Ottavio pranzava a casa assetato e ripartiva per il pascolo senza bere.
+- **Spiegata la notte di terrore di Bill** (PR #NNN): non era un difetto. È lo zombie che di notte scende in paese: Bill è l'unico sveglio in piazzetta, lo vede e corre al riparo. Il diario degli abitanti ora scrive anche di cosa uno ha paura.
 - **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
 - **Si dorme secondo l'età, fino all'ora solita** (PR #369): i bambini nove ore e mezza, gli adulti sette e mezza, gli anziani sette; chi ha finito le sue ore quando per lui è ancora notte resta a letto. Prima dormivano tutti sette ore esatte e Nino era in piedi alle 4:20.
 - **Una cosa appena fatta non si rifà subito** (PR #369): niente più campana suonata per un'ora, febbre misurata per due, tre lavate di fila. Restano di fila solo i turni di lavoro (il banco, la scuola, il pascolo) e quello che risolve un bisogno che preme.

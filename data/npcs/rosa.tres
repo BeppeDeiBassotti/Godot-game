@@ -92,6 +92,7 @@ satisfies = {
 }
 target_place = &"casa_rosa"
 uses_pantry = true
+quenches = 30.0
 duration_hours = 0.75
 animation = &"mangiare_seduto"
 
@@ -181,6 +182,7 @@ satisfies = {
 &"fame": 60.0
 }
 target_place = &"osteria"
+quenches = 30.0
 duration_hours = 0.75
 animation = &"mangiare_seduto"
 
