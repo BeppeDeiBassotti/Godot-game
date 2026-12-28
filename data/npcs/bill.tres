@@ -160,6 +160,7 @@ base_weight = 0.1
 satisfies = {
 &"energia": 2.0
 }
+shift = true
 duration_hours = 0.5
 animation = &"seduto"
 
@@ -184,6 +185,7 @@ satisfies = {
 &"socialita": 12.0
 }
 target_place = &"piazzetta"
+shift = true
 duration_hours = 1.5
 animation = &"parlare"
 
@@ -194,7 +196,7 @@ point_count = 10
 [sub_resource type="Resource" id="Resource_sink6"]
 script = ExtResource("1_v52gp")
 id = &"panchina"
-display_name = "Stare sulla panchina della fermata"
+display_name = "Starsene rannicchiato alla fermata"
 base_weight = 0.6
 routine_bonus = SubResource("Curve_kckai")
 satisfies = {
@@ -203,7 +205,7 @@ satisfies = {
 &"scopo": 5.0
 }
 target_place = &"fermata"
-animation = &"seduto"
+animation = &"accovacciato"
 
 [sub_resource type="Resource" id="Resource_he376"]
 script = ExtResource("3_db7n0")
@@ -227,6 +229,7 @@ satisfies = {
 &"socialita": 12.0
 }
 target_place = &"piazzetta"
+shift = true
 animation = &"guardarsi_intorno"
 
 [sub_resource type="Resource" id="Resource_cmn4r"]
@@ -254,6 +257,7 @@ satisfies = {
 &"socialita": 18.0
 }
 target_place = &"osteria"
+quenches = 40.0
 animation = &"parlare"
 
 [sub_resource type="Resource" id="Resource_dmhq1"]
@@ -277,6 +281,7 @@ satisfies = {
 &"scopo": 10.0
 }
 target_place = &"piazzetta"
+shift = true
 animation = &"guardarsi_intorno"
 
 [sub_resource type="Curve" id="Curve_5l4ns"]

@@ -33,6 +33,10 @@ static func tell(speaker: NpcMind, listener: NpcMind, rng: RandomNumberGenerator
 	for m in candidates:
 		if listener.memory.knows(m.key()) or GoalTalk.is_private_trouble(speaker, m) or SecretRules.keeps(speaker, m):
 			continue  # già sentita, un guaio suo che un riservato si tiene, o un segreto
+		if m.subject == listener.npc_id and m.is_true:
+			continue  # una cosa che ha fatto lui: non gliela si viene a raccontare
+		if SocialTalk.idle_slander(m, listener):
+			continue  # "ha parlato male di": interessa solo a chi ci tiene
 		var heard: Memory
 		if SocialTalk.protects(speaker, m):
 			# il male di un amico se lo tiene, o lo scarica su uno che non sopporta

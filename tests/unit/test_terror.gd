@@ -188,7 +188,8 @@ func test_terror_makes_the_mind_choose_again_and_hide() -> void:
 	# chiusa in casa, o qualcosa che fa in casa sua (lavarsi, mangiare): mai fuori
 	assert_eq(rosa.current_target, rosa.home_place, "sceglie subito qualcosa in casa, non resta su %s" % (rosa.current.display_name if rosa.current != null else "niente"))
 	assert_true(rosa.last_scores.has(MoodRules.HIDE_ID), "stare chiusa in casa è tra le scelte")
-	MoodRules.set_for(rosa, MoodRules.TERRIFIED, ctx.total_hours() - 0.01, &"morti")
+	# il terrore finisce adesso (set_for non accorcia: si scrive la scadenza)
+	rosa.reaction_watch["status"][String(MoodRules.TERRIFIED)]["until"] = ctx.total_hours() - 0.01
 	rosa.tick(0.05, ctx)
 	assert_true(rosa.current == null or rosa.current.id != MoodRules.HIDE_ID, "passato il terrore torna alla sua vita")
 

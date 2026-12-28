@@ -480,6 +480,13 @@ func door_blocked(door: Node) -> void:
 	# (solo la porta della casa dove deve arrivare, non una qualsiasi sulla strada)
 	if door is Door and locked_out.door() == door and break_in.start(door as Door):
 		return
+	# una porta chiusa incontrata per strada non è la meta: Ernesto di notte passava accanto
+	# alla porta della maestra e rinunciava alla miniera, 37 metri più in là (diario del 28/12)
+	if door is Door:
+		var zones: BuildingZones = WorldState.buildings
+		var up := Vector3.UP * 0.5
+		if not LockRules.door_stops_trip((door as Door).building(), zones.building_at(_target_position() + up), zones.building_at(global_position + up)):
+			return
 	mind.door_blocked(WorldState.make_context())
 
 
