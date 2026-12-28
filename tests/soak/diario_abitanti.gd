@@ -104,7 +104,7 @@ func _sample(npc: Node3D, now: float) -> void:
 		("luce" if lights.is_lit(room.id) else "buio") if room != null else "-",
 		npc.get(&"activity"), "seduto" if bool(npc.get(&"seated")) else "-",
 		"dorme" if mind.is_asleep() else "-",
-		MoodRules.state(mind, now), "%d" % int(mind.satisfaction),
+		_mood(mind, now), "%d" % int(mind.satisfaction),
 		npc.get(&"body_doing"),
 		"%.1f,%.1f,%.1f" % [npc.global_position.x, npc.global_position.y, npc.global_position.z],
 		"%.2f" % (npc as CharacterBody3D).velocity.length(),
@@ -133,3 +133,12 @@ func _on_goal(event: int, goal: Goal, npc: Node3D) -> void:
 
 func _on_lines(lines: Array[Dictionary]) -> void:
 	_row(["L", "%.3f" % _now(), JSON.stringify(lines)])
+
+
+## L'umore, e per il terrore anche la causa ("terrorizzato:zombie"): serve a capire di cosa
+## ha paura uno che corre a casa di notte.
+func _mood(mind: NpcMind, now: float) -> String:
+	var state := MoodRules.state(mind, now)
+	if state == MoodRules.TERRIFIED:
+		return "%s:%s" % [state, MoodRules.cause_of(mind, MoodRules.TERRIFIED)]
+	return String(state)

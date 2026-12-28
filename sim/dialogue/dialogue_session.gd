@@ -365,6 +365,8 @@ func options() -> Array[DialogueOption]:
 			out.append_array(QuestTalk.root_options(self, quest_ctx))
 			out.append_array(GoalTalk.root_options(self))
 			out.append_array(GrudgeTalk.root_options(self))
+			# in alto, prima degli argomenti: al banco le righe sono tante e in fondo non ci starebbero
+			out.append_array(RelapseTalk.root_options(self))
 			out.append_array(PermitTalk.root_options(self))
 			out.append_array(ActivityTalk.root_options(self))
 			# prima le domande su quello che sta facendo, poi quelle mai fatte, poi le già fatte
@@ -383,7 +385,7 @@ func options() -> Array[DialogueOption]:
 			out.append_array(GiftTalk.root_options(self))
 			# "Offri…" in basso, accanto al commercio: appena comprata una cosa non è
 			# la prima che viene in mente di dargli indietro
-			out.append_array(OfferTalk.root_options(self))
+			out.append_array(OfferTalk.root_options(self).filter(func(o: DialogueOption) -> bool: return not RelapseTalk.is_guarded(self, o)))
 			if not at_counter:
 				out.append_array(TradeTalk.root_options(self))
 			if not _tellable().is_empty():
@@ -777,6 +779,8 @@ func _choose(o: DialogueOption, ctx: WorldContext, rng: RandomNumberGenerator) -
 			npc_line = NameTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.OFFER:
 			npc_line = OfferTalk.choose(self, o, ctx, rng)
+		DialogueOption.Kind.RELAPSE:
+			npc_line = RelapseTalk.choose(self, o, ctx, rng)
 		DialogueOption.Kind.PERMIT:
 			npc_line = PermitTalk.choose(self, ctx, rng)
 		DialogueOption.Kind.QUEST_ASK, DialogueOption.Kind.QUEST_YES, DialogueOption.Kind.QUEST_NO, DialogueOption.Kind.QUEST_TURN_IN, DialogueOption.Kind.QUEST_END:

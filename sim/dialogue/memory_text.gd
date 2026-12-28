@@ -22,6 +22,7 @@ const VERBS := {
 	&"talks_to_goat": "{s} parla con la sua capra, e la capra risponde",
 	&"debts": "{s} è pieno di debiti",
 	&"left_unpaid": "{s} non ha pagato quello che deve a {o}",
+	&"drinks_again": "{s} ha ripreso a bere", &"made_relapse": "{s} ha rimesso il bicchiere in mano a {o}",
 	&"paid_back": "{s} ha saldato il suo debito con {o}",
 	&"lent_money": "{s} ha prestato dei soldi a {o}",
 	&"forgave_debt": "{s} ha condonato un debito a {o}",

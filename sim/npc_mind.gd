@@ -215,6 +215,8 @@ var attachments: Dictionary = {}
 var player_alias := PlayerAlias.new()
 ## Quello che sa della vita del giocatore: risposte avute, sentite, da chiarire (CuriousTalk).
 var story := StoryHeard.new()
+## La ricaduta di chi aveva smesso di bere (Relapse.state): vuoto per tutti gli altri.
+var vice: Dictionary = {}
 
 
 ## Crea una mente viva da una scheda. Duplica le risorse: due NPC non

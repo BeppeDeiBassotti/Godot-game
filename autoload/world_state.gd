@@ -151,6 +151,8 @@ var house := HouseState.new()
 var house_jobs := RenovationCatalog.load_all()
 ## Le porte dei lavori: posare i materiali, lavorare, l'aiuto degli abitanti (autoload/world_house.gd).
 var house_works := WorldHouse.new(self)
+## La ricaduta di chi aveva smesso di bere (Relapse): chi lo vede, chi lo caccia di casa.
+var relapse := WorldRelapse.new(self)
 ## Le scene scritte a mano (scheda 19): quali sono successe e com'è finita ognuna (si
 ## salva nella sezione `scene`), e la colla che le fa girare (autoload/world_scenes.gd).
 var scenes := SceneBook.new()
@@ -279,6 +281,7 @@ func register_npc(mind: NpcMind) -> void:
 	mind.talked_with.connect(RumorBus.conversation.bind(mind.npc_id))
 	mind.goal_changed.connect(_on_goal_changed.bind(mind))
 	house_works.teach(mind)
+	relapse.teach(mind)
 	mind.commitment_resolved.connect(_on_commitment_resolved.bind(mind))
 	mind.broke_up.connect(_on_broke_up.bind(mind))
 

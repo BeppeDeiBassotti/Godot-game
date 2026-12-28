@@ -47,6 +47,9 @@ const ONLY := {
 	"allarme_saputo": [&"cuccurullo", &"aldo"],
 	# chi apre la porta di casa al posto del padrone (DoorTalk): solo chi abita in casa d'altri
 	"porta_altro_": [&"ines", &"michele", &"gigi", &"nino"],
+	# la ricaduta (Relapse): chi aveva smesso di bere, e sua moglie
+	"offerta_ex_": [&"gigi"], "ricaduta_battuta": [&"gigi"], "ricaduta_scappa": [&"gigi"], "ricaduta_bambino_": [&"gigi"], "ricaduta_basta_": [&"gigi"],
+	"ricaduta_moglie_": [&"rosa"], "ricaduta_cacciato": [&"rosa"], "ricaduta_ripreso": [&"rosa"], "ricaduta_detto_moglie": [&"rosa"],
 	# le paure che qualcosa può toccare sul momento (Fears): solo chi le ha
 	"paura_fuoco": [&"ernesto", &"don_livio", &"ottavio"], "paura_campana": [&"ernesto", &"michele", &"don_livio"],
 	"paura_sangue": [&"ettore"], "paura_biciclette": [&"giulia"],
