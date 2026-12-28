@@ -9,6 +9,7 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### La ricaduta di Gigi
+- **In fondo alla discesa Gigi può morire** (PR #372): buttato fuori di casa, dopo quattro giorni di grappa crolla a terra. Hai tre ore per soccorrerlo, tu o un abitante che lo vede: se si salva prova a smettere, se no muore per sempre.
 - **Gigi non beve dal 2017, e tu puoi farlo ricadere** (PR #372): a "Offri: vino" dice di no, con la percentuale a destra della riga. Cede se è giù di morale, se ti vuole bene, se gliel'hai già chiesto altre volte, il venerdì dopo aver perso a carte.
 - **Dal primo bicchiere scende a gradini** (PR #372): beve di nascosto in cantina; poi si vede, fa battute cattive e prende soldi dalla cassa; poi da brillo gli scappa che Nino è suo figlio davanti a chi c'è; poi passa alla grappa di Ernesto e lo cacciano dal matrimonio di Torino; alla fine Rosa lo butta fuori di casa e dorme alla fermata.
 - **Se ne può uscire** (PR #372): "Basta bere.", "Pensa a Nino." se sai il segreto, dirlo a Rosa finché è presto. E se Nino lo vede bere, Gigi smette per davvero, oppure crolla del tutto se è già alla grappa.

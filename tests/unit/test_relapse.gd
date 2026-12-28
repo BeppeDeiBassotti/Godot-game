@@ -228,6 +228,95 @@ func test_knocked_out_he_says_nothing() -> void:
 	assert_false(Relapse.nasty_joke(gigi, 2, ctx.day, now))
 
 
+## Fa bere la grappa a Gigi per `days` giorni sul fondo.
+func _bottom_days(gigi: NpcMind, days: int) -> void:
+	for i in days:
+		ctx.day += 1
+		Relapse.on_drink(gigi, &"grappa", &"", ctx.day)
+
+
+func test_at_the_bottom_his_body_gives_in() -> void:
+	var gigi := _fallen(Relapse.Stage.HEAVY)
+	var now := ctx.total_hours()
+	SubstanceRules.take(gigi.agent.condition, &"grappa", now)
+	_bottom_days(gigi, Relapse.DEADLY_DAYS + 2)
+	assert_false(Relapse.should_collapse(gigi, now), "alla grappa ma ancora in casa non crolla")
+	Relapse.throw_out(gigi)
+	_bottom_days(gigi, Relapse.DEADLY_DAYS - 1)
+	assert_false(Relapse.should_collapse(gigi, now), "non ancora")
+	_bottom_days(gigi, 1)
+	assert_true(Relapse.should_collapse(gigi, now))
+	assert_true(Relapse.collapse(gigi, now))
+	assert_true(gigi.agent.condition.is_dying(), "a terra moribondo, non morto subito")
+	assert_false(Relapse.should_collapse(gigi, now), "una volta sola")
+	gigi.agent.condition.update(now + CombatRules.DYING_HOURS + 0.1)
+	assert_true(gigi.agent.condition.is_dead(), "nessuno lo soccorre: muore")
+	assert_eq(gigi.agent.condition.cause_of_death, Relapse.CAUSE_DRINK)
+
+
+func test_sober_at_the_bottom_he_does_not_collapse() -> void:
+	var gigi := _fallen(Relapse.Stage.HEAVY)
+	Relapse.throw_out(gigi)
+	_bottom_days(gigi, Relapse.DEADLY_DAYS)
+	assert_false(Relapse.should_collapse(gigi, ctx.total_hours()), "crolla solo con l'alcol in corpo")
+	SubstanceRules.take(gigi.agent.condition, &"grappa", ctx.total_hours())
+	Relapse.quit(gigi, ctx.day)
+	assert_false(Relapse.should_collapse(gigi, ctx.total_hours()), "chi sta smettendo no")
+
+
+func test_rescued_in_time_he_tries_to_stop() -> void:
+	var gigi := _fallen(Relapse.Stage.HEAVY)
+	var now := ctx.total_hours()
+	Relapse.throw_out(gigi)
+	_bottom_days(gigi, Relapse.DEADLY_DAYS)
+	SubstanceRules.take(gigi.agent.condition, &"grappa", now)
+	assert_true(Relapse.collapse(gigi, now))
+	assert_false(Relapse.survived(gigi, ctx.day), "è ancora a terra")
+	assert_true(gigi.agent.condition.rescue(now + 1.0, 2.0))
+	assert_true(Relapse.survived(gigi, ctx.day))
+	assert_true(Relapse.is_quitting(gigi), "ripreso per i capelli, prova a smettere")
+	assert_false(Relapse.survived(gigi, ctx.day), "una volta sola")
+	gigi.agent.condition.update(now + 10.0)
+	assert_false(gigi.agent.condition.is_dead())
+	var back := AgentCondition.from_dict(JSON.parse_string(JSON.stringify(gigi.agent.condition.to_dict())))
+	assert_eq(back.dying_cause, &"")
+
+
+func test_collapse_survives_a_save() -> void:
+	var c := AgentCondition.new()
+	c.update(10.0)
+	assert_true(c.collapse(10.0, Relapse.CAUSE_DRINK))
+	var back := AgentCondition.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())))
+	back.update(10.0)
+	back.update(10.0 + CombatRules.DYING_HOURS + 0.1)
+	assert_eq(back.cause_of_death, Relapse.CAUSE_DRINK)
+
+
+func test_cured_by_the_doctor_then_stabbed_he_dies_of_wounds() -> void:
+	var c := AgentCondition.new()
+	c.update(10.0)
+	assert_true(c.collapse(10.0, Relapse.CAUSE_DRINK))
+	Medicine.treat(c, 10.5)
+	assert_false(c.is_dying())
+	assert_eq(c.take_damage(500.0, 11.0, &"ernesto", 1.0, true), CombatRules.Outcome.DYING)
+	c.update(11.0 + CombatRules.DYING_HOURS + 0.1)
+	assert_true(c.is_dead())
+	assert_eq(c.cause_of_death, CombatRules.CAUSE_WOUNDS, "dopo la cura non muore più d'alcol")
+
+
+func test_kept_alive_through_a_time_skip_he_still_dies_of_drink() -> void:
+	var c := AgentCondition.new()
+	c.update(10.0)
+	assert_true(c.collapse(10.0, Relapse.CAUSE_DRINK))
+	var before := {"dead": false, "health": c.health, "dying_since": c.dying_since}
+	c.update(10.0 + 8.0)  # il salto di tempo lo farebbe morire
+	assert_true(c.is_dead())
+	TimeSkip.keep_alive(c, before, 8.0)
+	assert_true(c.is_dying(), "il salto lo lascia moribondo")
+	c.update(18.0 + CombatRules.DYING_HOURS + 0.1)
+	assert_eq(c.cause_of_death, Relapse.CAUSE_DRINK)
+
+
 func test_nino_stops_him_early_and_breaks_him_late() -> void:
 	var early := _fallen(Relapse.Stage.TALKS)
 	assert_eq(Relapse.child_saw(early, ctx.day), Relapse.CHILD_QUITS)

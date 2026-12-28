@@ -4,6 +4,8 @@ extends SceneTree
 ## Uso: godot --headless --fixed-fps 30 --path . --script res://tests/soak/animali_fantoccio.gd
 
 const FPS := 30
+## Il tronco di una bestia a terra sta a meno di tanto dal suolo (m).
+const GROUND_METERS := 1.2
 
 var _f := 0
 var _dead: Array[Node3D] = []
@@ -36,7 +38,12 @@ func _process(_delta: float) -> bool:
 		if not is_instance_valid(a) or a.get(&"ragdoll") == null:
 			continue
 		var at: Vector3 = a.get(&"ragdoll").torso_position()
-		if at.y < _from[i].y - 1.5 or at.distance_to(_from[i]) > 5.0:
+		# in pendenza il corpo può rotolare giù: conta che stia sul terreno, non la quota
+		var space := root.world_3d.direct_space_state
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.5, at + Vector3.DOWN * GROUND_METERS, 1)
+		if space.intersect_ray(ray).is_empty():
+			_problems.append("%s: il corpo non è appoggiato a niente (%s, era in %s)" % [a.get(&"definition").id, at, _from[i]])
+		if Vector2(at.x - _from[i].x, at.z - _from[i].z).length() > 6.0:
 			_problems.append("%s: il corpo è finito lontano (%s, era in %s)" % [a.get(&"definition").id, at, _from[i]])
 		if Vector2(at.x - a.global_position.x, at.z - a.global_position.z).length() > 0.2:
 			_problems.append("%s: il nodo non segue il corpo" % a.get(&"definition").id)
