@@ -35,7 +35,7 @@ static func bush(species: String, seed_value: int, size: float, far := false) ->
 			_flames(st, size, 4 if far else 7, far)
 		_:
 			_crown(st, _ring(size, 4, 0.36, 0.34, 0.38), size, Color(0.08, 0.23, 0.04), Color(0.38, 0.58, 0.12), 24, 0.27, 0.62, far)
-	return NatureShapes._commit(st)
+	return NatureShapes._commit_leafy(st, size)
 
 
 ## I grumi della chioma: uno in mezzo più alto e `around` attorno. Ognuno è [centro, raggio].

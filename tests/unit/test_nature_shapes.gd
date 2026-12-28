@@ -95,3 +95,21 @@ func test_far_tree_keeps_the_same_shape() -> void:
 		assert_true(absf(a.x - b.x) < a.x * 0.3, "%s: stessa larghezza (%.1f e %.1f)" % [species, a.x, b.x])
 		assert_true(NatureShapes.tris(near) < 1800, "%s: %d facce da vicino" % [species, NatureShapes.tris(near)])
 		assert_true(NatureShapes.tris(far) < 300, "%s: %d facce da lontano" % [species, NatureShapes.tris(far)])
+
+
+## Col vento il piede della pianta sta fermo e la cima si muove, uguale da vicino e da lontano.
+func test_wind_bends_the_top_not_the_foot() -> void:
+	assert_almost(NatureShapes.bend_at(0.0, 10.0), 0.0, 0.001, "il piede sta fermo")
+	assert_true(NatureShapes.bend_at(10.0, 10.0) > 0.99, "la cima di un albero alto si piega in pieno")
+	assert_true(NatureShapes.bend_at(1.0, 1.0) < 0.3, "un cespuglio si muove meno di un albero")
+	for species: String in TREES:
+		for far: bool in [false, true]:
+			var arr := NatureShapes.tree(species, 0, 10.0, far).surface_get_arrays(0)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var cs: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			var top := 0.0
+			for i in vs.size():
+				if vs[i].y < 0.5:
+					assert_true(cs[i].a < 0.01, species + ": il piede del tronco si muove")
+				top = maxf(top, cs[i].a)
+			assert_true(top > 0.7, species + ": la cima deve muoversi")

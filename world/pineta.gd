@@ -154,7 +154,7 @@ func _make_multimeshes(meshes: Array[Mesh], transforms: Array) -> void:
 			var t: Transform3D = e[2]
 			st.append_from(far_meshes[e[0]][e[1]], 0, Transform3D(t.basis, t.origin - center))
 		var merged := st.commit()
-		merged.surface_set_material(0, NatureShapes.material_shared())
+		merged.surface_set_material(0, NatureShapes.leafy_material())
 		var far := MeshInstance3D.new()
 		far.name = "Lontani_%d_%d" % [tile.x, tile.y]
 		far.mesh = merged
