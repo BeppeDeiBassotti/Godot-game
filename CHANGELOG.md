@@ -9,9 +9,13 @@ Come si aggiorna: ogni PR aggiunge le sue righe in cima, sotto **In arrivo**, ra
 ## In arrivo
 
 ### Animali
-- **Tutte le bestie nello stesso stile** (PR #NUM): cinghiale, lepre, gatto, cane e capre sono rifatti con le forme di mucca, maiale, pecora e cavallo, al posto delle scatole.
-- **Hanno uno scheletro e camminano con le zampe** (PR #NUM): anche il maiale e la pecora, che prima scivolavano.
-- **Quando muoiono cadono come un fantoccio** (PR #NUM), spinte dalla parte del colpo e sul terreno com'è, come gli abitanti.
+- **Tutte le bestie nello stesso stile** (PR #373): cinghiale, lepre, gatto, cane e capre sono rifatti con le forme di mucca, maiale, pecora e cavallo, al posto delle scatole.
+- **Hanno uno scheletro e camminano con le zampe** (PR #373): anche il maiale e la pecora, che prima scivolavano.
+- **Quando muoiono cadono come un fantoccio** (PR #373), spinte dalla parte del colpo e sul terreno com'è, come gli abitanti.
+
+### Erba
+- **Erba nuova nei prati** (PR #370): un tappeto di fili corti e fitti, qualche ciuffo più alto e segni dipinti fermi sul verde, scelti dall'utente tra dieci proposte. Ha il colore del terreno sotto, segue la pendenza, si scurisce all'ombra e si piega col vento. Costa il 4–9% di triangoli in più.
+
 
 ### Vita degli abitanti
 - **Una porta chiusa incontrata per strada non ferma più nessuno** (PR #369): Ernesto di notte passava accanto alla porta della maestra, la trovava chiusa e rinunciava alla miniera, 37 metri più in là; poi la domenica gli andava tutta storta. Ora conta solo la porta della casa dove si sta andando.
